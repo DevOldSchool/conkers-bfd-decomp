@@ -1,5 +1,4 @@
 #include "types.h"
-#include <PR/os_cont.h>
 #include "game_functions.h"
 #include "game_view.h"
 #include "game_vec.h"
@@ -627,7 +626,7 @@ void func_15054A94(u8 *arg0) {
     } else {
         ready = state[0x197];
         if (state[0x84] == 0) {
-            index = ((struct127 *)other - D_800CC2D0);
+            index = (struct127 *)other - D_800CC2D0;
             if (index < 4 && !(D_800BE728[index]->button & 0x10)) {
                 ready = 0;
             }
@@ -825,7 +824,7 @@ void func_1505528C(struct127 *arg0) {
                 func_1506E5FC();
             }
             arg0->gravity = 0.0f;
-            // RULE-EXCEPTION: once-used copy, the reference loads pos.y (lwc1 $f2,24(s0) at +0x444) before prevPos.y; t = arg0->pos.y - arg0->prevPos.y scores 657 (555 with oldY left declared)
+            // RULE-EXCEPTION: once-used copy, the reference loads y_position (lwc1 $f2,24(s0) at +0x444) before old_y_position; t = arg0->y_position - arg0->old_y_position scores 657 (555 with oldY left declared)
             oldY = arg0->y_position;
             t = oldY - arg0->old_y_position;
             arg0->y_velocity = 0.0f;
@@ -934,7 +933,7 @@ void func_15055BF8(u8 *arg0) {
     }
 }
 void func_1506160C(u8 *, u8, u8, u8, u8);
-s32 func_1506E46C(u8 *, s32 *, s32);
+s32 func_1506E46C(void *, s32 *, s32);
 void func_15060A30();
 void func_1507CD64(u8 *, s32);
 
@@ -963,7 +962,7 @@ void func_15055D48(u8 *arg0) {
 
     (*(u8 **)(arg0 + 0x31C))[0x36] += D_800BE9A0;
     if ((*(u8 **)(arg0 + 0x31C))[0x36] >= 0x8D) {
-        if ((D_800D18A0 |= (1 << (((struct127 *)arg0 - D_800CC2D0)))) != 0) {
+        if ((D_800D18A0 |= (1 << ((struct127 *)arg0 - D_800CC2D0))) != 0) {
             arg0[0x125] = 0xFF;
             arg0[0x104] = 0xFF;
             arg0[0x89] = 0xFF;

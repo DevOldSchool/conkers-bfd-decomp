@@ -2,6 +2,7 @@
 #include <PR/os_cont.h>
 #include "game_path.h"
 #include "game_functions.h"
+#define F3DEX_GBI_2
 #include <PR/gbi.h>
 
 /*
@@ -211,7 +212,6 @@ void func_150649A0(u32, u32);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 void func_1505E650(struct127 *, u16, f32, f32, f32, f32, s32);
 
-
 void func_150562FC(struct127 *self) {
     Game83300RiderRecord562FC **bank;
     Game83300RiderRecord562FC *records;
@@ -318,7 +318,7 @@ void func_150562FC(struct127 *self) {
         mtx = (struct Game83300RiderMtx562FC *)D_800CC2D0[index].unk1D4;
         offset = self->unk10C / 100;
         if (D_800CC2D0[index].interaction_state != 0x15) {
-            // RULE-EXCEPTION: in-place update, 0x150566A8 addiu $a0,$v1,0x240 is computed before the timer test; mtx = D_800CC2D0[index].mtx + 9 scores 485, &mtx[9] also scores 0
+            // RULE-EXCEPTION: in-place update, 0x150566A8 addiu $a0,$v1,0x240 is computed before the unk21C test; mtx = (struct Game83300RiderMtx562FC *)D_800CC2D0[index].unk1D4 + 9 scores 485, &mtx[9] also scores 0
             mtx += 9;
             if (self->unk21C >= 7) {
                 self->y_position = mtx->transY;
@@ -481,7 +481,6 @@ extern f32 D_80099458;
 extern f32 D_8009945C;
 extern f32 D_80099460;
 extern f32 D_80099464;
-
 
 void func_15056B08(struct127 *arg0) {
     f32 targetX;
@@ -1216,7 +1215,7 @@ void func_15058898(struct127 *actor, f32 arg1) {
             f32 oldZ = actor->z_position;
 
             // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): value holds the flags & 2
-            // mask, then actor->type; both are in $v1 (andi at 0x15058928, lbu at 0x15058B28 and 0x15058B70); a
+            // mask, then actor->id; both are in $v1 (andi at 0x15058928, lbu at 0x15058B28 and 0x15058B70); a
             // separate local scores 296 with frame 0x88, not the ROM's 0x80, and reading the field directly 105.
             value = actor->id;
             if (value == 0x1B || value == 0x7E) {
@@ -1252,8 +1251,9 @@ void func_15058898(struct127 *actor, f32 arg1) {
                     index = func_1505A630(actor->x_position - oldX, oldZ - actor->z_position, 0);
                     actor->unk76 = index - actor->unk76 + index + 0x8000;
                     // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): index holds the
-                    // owner index and the angle, then actor->kind, loaded into the owner index's $a0 at 0x15058C50; a
-                    // separate local scores 235 with frame 0x88, and reading the field directly 40 (kind in $v1).
+                    // owner index and the angle, then actor->interaction_state, loaded into the owner index's $a0 at
+                    // 0x15058C50; a separate local scores 235 with frame 0x88, and reading the field directly 40
+                    // (interaction_state in $v1).
                     index = actor->interaction_state;
                     if (index == 0x21) {
                         actor->xz_velocity *= 0.9f;
@@ -1372,7 +1372,7 @@ void func_15058F24(struct127 *arg0, f32 arg1, f32 scale) {
             }
         }
         minimum = -100.0f * arg1;
-        // RULE-EXCEPTION: reuse, velocity reloads unk_20 for the clamp so both paths share $f0 (lwc1 $fv0,0x20($a0) at 0x150590E0/0x1505910C); comparing the field directly scores 425
+        // RULE-EXCEPTION: reuse, velocity reloads y_velocity for the clamp so both paths share $f0 (lwc1 $fv0,0x20($a0) at 0x150590E0/0x1505910C); comparing the field directly scores 425
         velocity = arg0->y_velocity;
         if (velocity < minimum) {
             arg0->y_velocity = minimum;
@@ -2221,7 +2221,7 @@ void func_1505A9AC(struct127 *actor, f32 floor) {
                 func_15055C88((u8 *)actor);
                 return;
             }
-            // RULE-EXCEPTION: interchangeable, this switch and those on unk_A9 and type emit the same code as if/else but add uopt blocks,
+            // RULE-EXCEPTION: interchangeable, this switch and those on unkA9 and type emit the same code as if/else but add uopt blocks,
             // which orders the 0.0f and -25.0f registers ($fa1/$fa0 at 0x1505A9EC and 0x1505AA58); any one of them as an if scores 240
             switch (D_800BE9F0) {
                 case 0x43:
@@ -3279,7 +3279,7 @@ s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3) {
     if (arg1 & 0x10000) {
         record = func_1505C1A4(D_800D154C);
     }
-    index = ((struct127 *)arg0 - D_800CC2D0);
+    index = (struct127 *)arg0 - D_800CC2D0;
     mask = 1 << index;
     result = mask;
     if (arg1 & 0x80000) {
@@ -3323,7 +3323,7 @@ void func_1505D1C4(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, u16 arg5, s
     D_800D12EC = (arg3 & 0xFF) + 1;
     D_800D1368 = 0.5f;
     D_800D136C = 0.5f;
-    func_1505C7D8((struct127 *)obj, 0x19);
+    func_1505C7D8(obj, 0x19);
     D_800C3E78 = saved_state;
 }
 u32 func_1505E7CC(s32, void *);
@@ -3866,7 +3866,7 @@ extern u16 D_800C5A90[];
 void func_1505E650(struct127 *arg0, u16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6) {
     Game83300AnimationEntry *record;
     s32 index;
-    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x3C that no instruction touches; without this local field_2D0 spills to 0x3C not 0x38 (score 8)
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x3C that no instruction touches; without this local unk2D0 spills to 0x3C not 0x38 (score 8)
     s32 count;
 
     index = arg0->id;
@@ -3878,7 +3878,7 @@ void func_1505E650(struct127 *arg0, u16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
             return;
         }
     }
-    // RULE-EXCEPTION: reread, the reference reloads modelIndex (lbu $v1,0x4($a0) at 0x1505E67C/0x1505E6B4) instead of using index; index here scores 2316
+    // RULE-EXCEPTION: reread, the reference reloads id (lbu $v1,0x4($a0) at 0x1505E67C/0x1505E6B4) instead of using index; index here scores 2316
     if (arg0->id != 0xFF && (count = D_800C5A90[arg0->id]) != 0) {
         // RULE-EXCEPTION: redundant test, the reference tests count again (beqz $v0 at 0x1505E6E8); without it scores 570
         if (arg0->unk2D0 != NULL && count != 0 && arg1 < count) {
@@ -4349,7 +4349,7 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
             }
         }
         // RULE-EXCEPTION: uninitialised read, the ROM loads anim from 0x8C($sp) at 0x1505F61C with no store on the
-        // path where unk_AD is neither 0 nor 1. Setting anim = 0 before the unk_AD test adds a store (score 2880).
+        // path where in_water is neither 0 nor 1. Setting anim = 0 before the in_water test adds a store (score 2880).
         if (anim == 0) {
             speed = 10.0f;
             rate = 1.2f;
@@ -4501,7 +4501,7 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
                         arg0->unk81 = 2;
                     }
                 } else {
-                    // RULE-EXCEPTION: self-restore, the ROM loads speed at 0x1505FC38 and stores it back at 0x1505FC84 (without it
+                    // RULE-EXCEPTION: self-restore, the ROM loads xz_velocity at 0x1505FC38 and stores it back at 0x1505FC84 (without it
                     // score 490).
                     prevSpeed = arg0->xz_velocity;
                     if (D_800CC27C == 0) {
@@ -5032,7 +5032,7 @@ void func_15060F28(u8 *arg0, s32 arg1) {
     }
     if (arg1 == 1) {
         func_1504AF10(arg0, 1, 0);
-        func_1503E260(((struct127 *)arg0 - D_800CC2D0));
+        func_1503E260((struct127 *)arg0 - D_800CC2D0);
     }
     if (((Game83300CleanupActor *)arg0)->slot != 0xFF) {
         if (arg1 != 2) {
@@ -5679,13 +5679,13 @@ typedef struct Game83300SwapChild {
     u8 field197;
 } Game83300SwapChild;
 
+/* Whole actor copies (struct127, 0x32C) and bank arithmetic (this view, 0x9A0) prove the strides. */
 typedef struct Game83300SwapView {
     u8 pad0[0x3D4];
     Game83300SwapChild *child;
     u8 pad3D8[0x5C8];
 } Game83300SwapView;
 
-/* Whole actor copies and bank arithmetic prove strides 0x32C and 0x9A0. */
 void func_15146508(void *, void *);
 void func_15033EC4(s32, s32);
 void func_150615DC(void *);

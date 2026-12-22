@@ -32,7 +32,6 @@ void func_1510B690(void) {
         func_1501B22C(i);
     }
 }
-extern Mtx D_80089470;
 
 typedef struct Game138B40Command {
     u32 word0;

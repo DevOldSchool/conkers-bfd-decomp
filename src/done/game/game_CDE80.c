@@ -24,7 +24,6 @@ typedef struct GameCDE80Listener {
     u8 unk_94A[0x56];
 } GameCDE80Listener;
 
-// ZONE is the zone the loop's index selects (it reads index from the enclosing scope)
 void func_150A09D0(s32 arg0) {
     u32 index;
     s32 remaining;
@@ -106,7 +105,6 @@ void func_150A0D14(struct178 *arg0) {
     arg0->unk_2C = func_150AD78C(temp_fs0);
     arg0->unk_30 = func_150AD780(temp_fs0);
 }
-typedef struct { s32 active; u8 model, kind; } GameCDE80ActorHeader;
 s32 func_150AD9A0(s32, s32, s32);
 void func_15035808(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
 
@@ -269,7 +267,7 @@ void func_150A11C4(struct127 *arg0) {
     if (camera == NULL) {
         slot = 0xFF;
     } else if (D_800D3274 != 0) {
-        func_150A104C((u8 *)camera, (struct178 **)D_800D3270, D_800D3274);
+        func_150A104C((u8 *)camera, D_800D3270, D_800D3274);
     }
     x = arg0->x_position;
     y = arg0->y_position;
@@ -520,7 +518,7 @@ s32 func_150A1DA0(struct127 *actor, struct178 *zone, s32 useRadius) {
     f32 fraction;
     f32 prevTemp, prevRotZ;
 
-    /* The US code reads the disabled flag before the two null checks. */
+    /* The US code reads the disabled flag (unk_14) before the two null checks. */
     if (zone->unk_14 == 1 || actor == NULL || zone == NULL) {
         return 1;
     }
@@ -862,20 +860,6 @@ s32 func_150A2CA4(s32 arg0) {
     }
     return -1;
 }
-typedef struct GameCDE80ActorSnapshot {
-    u8 pad0[0x14];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad20[0xC];
-    f32 field_2C;
-    f32 field_30;
-    f32 field_34;
-    u8 pad38[0x148];
-    f32 field_180;
-    u8 pad184[0x1AC];
-} GameCDE80ActorSnapshot;
-
 extern s32 D_800DBFF0;
 
 s32 func_150A2D84(s32 arg0, s32 arg1) {

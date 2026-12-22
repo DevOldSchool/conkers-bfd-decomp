@@ -90,7 +90,7 @@ void func_150FFB6C(Vec3f *arg0, void *arg1, struct127 *arg2, s32 arg3) {
     s32 actor_index;
     u16 actor_id;
 
-    actor_index = (arg2 - D_800CC2D0);
+    actor_index = arg2 - D_800CC2D0;
     actor_id = arg2->unk7A;
     func_1505D1C4(arg0->x, arg0->y, arg0->z, arg3 | 0x60000,
                   actor_index, actor_id, 0, (s32)arg1);

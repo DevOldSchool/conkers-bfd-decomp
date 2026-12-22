@@ -1,4 +1,5 @@
 #include "types.h"
+#define F3DEX_GBI_2
 #include "PR/gbi.h"
 
 /*

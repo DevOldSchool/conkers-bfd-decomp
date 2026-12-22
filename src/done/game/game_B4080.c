@@ -555,7 +555,7 @@ void func_15087CC0(void) {
     if (D_800872A0 != NULL) {
         for (var_s0 = 0; var_s0 < D_800D2398; var_s0++) {
             temp_a0 = (u8 *)&D_800872A0[var_s0];
-            temp_a1 = D_800CC2D0;
+            temp_a1 = (u8 *)D_800CC2D0;
             temp_a1 += *(s8 *)(temp_a0 + 0x31) * 0x32C;
             if (*(s32 *)(temp_a1 + 0x318) != 0) {
                 if (*(s8 *)(temp_a0 + 0x30) >= 2) {
@@ -667,13 +667,13 @@ s32 func_1508802C(u8 *arg0, u8 *arg1, s32 arg2) {
     if (*(u8 *)((u8 *)object + 0x120) != 0) {
         return 1;
     }
-    if (D_800D18A0 & (1 << (((struct127 *)arg1 - D_800CC2D0)))) {
+    if (D_800D18A0 & (1 << ((struct127 *)arg1 - D_800CC2D0))) {
         return 1;
     }
     *(u8 *)((u8 *)object + 0x84) = 1;
     *(s32 *)arg1 = 0xC;
     *(s8 *)(arg1 + 0x232) = arg2;
-    D_800D154C = arg1;
+    D_800D154C = (struct127 *)arg1;
     D_800C3E78 = *(s8 *)(arg0 + 0x31);
     *(s32 *)(arg1 + 0x218) = func_1507BB28(0, arg2);
     *(s16 *)(arg1 + 0x21C) = 0;

@@ -215,7 +215,7 @@ void func_150C44A4(u8 *arg0) {
         *(Vec3f *)((u8 *)state->child + 0x40) = pos;
     }
     enabled = 1;
-    if (D_800BE9F0 == 2 && func_150A29C8(((struct127 *)owner - D_800CC2D0), 0x4065) == 0) {
+    if (D_800BE9F0 == 2 && func_150A29C8((struct127 *)owner - D_800CC2D0, 0x4065) == 0) {
         enabled = 0;
     }
     if (enabled) {

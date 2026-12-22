@@ -2,6 +2,7 @@
 #include <PR/os_cont.h>
 #include <PR/os_message.h>
 #include "game_functions.h"
+#define F3DEX_GBI_2
 #include <PR/gbi.h>
 
 /*
@@ -91,7 +92,7 @@ extern s16 D_800BEAA8;
 extern u8 D_800BE615;
 extern u8 D_800BE614;
 extern Gfx *D_800BE9C8[2];
-extern s32 D_800BE9CC;
+extern Gfx *D_800BE9CC;
 extern u8 D_800D9AF0;
 extern u8 D_800D9B18;
 extern u8 D_800BEAC0;
@@ -127,7 +128,7 @@ s32 func_1501878C(void) {
         D_800BEAA8--;
         if (D_800BE615 != 0 && D_800BEAA8 == 0) {
             func_10004074((s32)D_800BE9C8[0]);
-            func_10004074(D_800BE9CC);
+            func_10004074((s32)D_800BE9CC);
             D_800BE9C8[0] = 0;
             return 0;
         }
@@ -404,7 +405,7 @@ void func_151749F8(s32, s32);
 extern u8 D_800DCD27;
 extern u8 D_800CC2B0;
 extern s32 D_80082FA0;
-extern s32 D_80043B40[508][2];
+extern s32 D_80043B40[508][2]; // [0] value, [1] counter
 
 s32 func_15019130(void) {
     s32 index;

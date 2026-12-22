@@ -568,7 +568,7 @@ Gfx *func_15090630(Gfx *dl) {
                 func_1510D0EC(D_80091840, &loaded, 3, 0);
                 first = 0;
                 dl = (Gfx *)func_15094F70((s32)dl, &D_800903D4,
-                                                       0, &sprite, 0, 0, 0, 2, 3);
+                                          0, &sprite, 0, 0, 0, 2, 3);
             }
             wave = func_15048A40(D_800D2460[i].phase);
             x = D_800D2460[i].x;
@@ -597,7 +597,7 @@ Gfx *func_15090630(Gfx *dl) {
             if (first != 0) {
                 first = 0;
                 dl = (Gfx *)func_15094F70((s32)dl, &D_80091840,
-                                                       0, &sprite, 0, 0, 0, 2, 3);
+                                          0, &sprite, 0, 0, 0, 2, 3);
             }
             dl = (Gfx *)func_15095A48((s32)dl, &sprite, (f32)x, (f32)y);
             remaining = D_800D2460[i].timer;
@@ -1024,7 +1024,7 @@ typedef struct GameBC510HudFlags {
 Gfx *func_150918EC(Gfx *dl) {
     s32 i;
     // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): besides the loop index, j holds the
-    // unk_128 bits, a model kind and the map texture. The ROM keeps each in $s1 (lbu at 0x150926F0 and 0x15092C18, the
+    // unk128 bits, a model kind and the map texture. The ROM keeps each in $s1 (lbu at 0x150926F0 and 0x15092C18, the
     // D_CF2/D_CF1 address at 0x1509313C-0x15093154) but does not show which local held it: the bits in offset match as
     // well. Locals of their own score 8979 (bits), 544 (kind) and 4041 (texture). The rule checker does not flag it.
     s32 j;

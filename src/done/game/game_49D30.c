@@ -1984,7 +1984,7 @@ void func_1502178C(void *arg0, s32 arg1, s32 arg2) {
             if (actor == NULL || actor != arg0) {
                 continue;
             }
-            slot = ((struct127 *)arg0 - D_800CC2D0);
+            slot = (struct127 *)arg0 - D_800CC2D0;
             old[0] = actor->x;
             old[1] = actor->y;
             old[2] = actor->z;
@@ -2061,7 +2061,6 @@ void func_1502178C(void *arg0, s32 arg1, s32 arg2) {
         D_800C3638 = 1;
     }
 }
-
 
 extern u8 D_800C35EA[2];
 extern void *D_800C35F0[];
@@ -2289,7 +2288,7 @@ void func_15022398(s32 arg0, s32 arg1) {
                     actor = func_1505EEF4(id);
                     if (actor != NULL) {
                         func_1505E650(actor, 0, 0.0f, 0.0f, 0.0f, 0.0f, 1);
-                        func_1502225C(((struct127 *)actor - D_800CC2D0), arg1);
+                        func_1502225C((struct127 *)actor - D_800CC2D0, arg1);
                     }
                 }
             }

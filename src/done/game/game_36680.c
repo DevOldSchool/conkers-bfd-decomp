@@ -57,10 +57,10 @@ void func_150092DC(void) {
     }
 }
 
-typedef struct Game36680PointLink {
-    struct Game36680PointLink *next;
-    struct178 *point;
-} Game36680PointLink;
+typedef struct Game18A8F0SearchNode {
+    struct Game18A8F0SearchNode *next;
+    struct178 *entry;
+} Game18A8F0SearchNode;
 
 extern struct178 *D_800D3098;
 void *func_10003C40(s32, s32, s32, s32);
@@ -125,16 +125,16 @@ void func_15009334(u32 index) {
         }
         break;
     case 15: {
-        Game36680PointLink *link = func_10003C40(sizeof(Game36680PointLink), 1, 0, 0);
-        link->point = &D_800D3098[index];
-        link->next = (Game36680PointLink *)D_800DCD80;
-        D_800DCD80 = (struct Game18A8F0SearchNode *)link;
+        Game18A8F0SearchNode *link = func_10003C40(sizeof(Game18A8F0SearchNode), 1, 0, 0);
+        link->entry = &D_800D3098[index];
+        link->next = D_800DCD80;
+        D_800DCD80 = link;
     } break;
     case 24: {
-        Game36680PointLink *link = func_10003C40(sizeof(Game36680PointLink), 1, 0, 0);
-        link->point = &D_800D3098[index];
-        link->next = (Game36680PointLink *)D_800DCD84;
-        D_800DCD84 = (struct Game18A8F0SearchNode *)link;
+        Game18A8F0SearchNode *link = func_10003C40(sizeof(Game18A8F0SearchNode), 1, 0, 0);
+        link->entry = &D_800D3098[index];
+        link->next = D_800DCD84;
+        D_800DCD84 = link;
     } break;
     }
 }

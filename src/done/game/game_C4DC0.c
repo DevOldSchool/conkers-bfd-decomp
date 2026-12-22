@@ -1,5 +1,4 @@
 #include "types.h"
-#include <PR/os_cont.h>
 #include "game_functions.h"
 #include "game_path.h"
 #include "game_view.h"
@@ -483,6 +482,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 
         for (i = 0; i < D_800D3840 - 2; i++) {
             if (arg2[i + 2] != 0x7FFFFFFF) {
+                /* unk2E4, unk2E8 and unk2EC are three consecutive script words */
                 (&actor->unk2E4.w)[i] = arg2[i + 2];
             }
         }
@@ -982,7 +982,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         ((struct GameC4DC0Owner *)actor->unk31C)->unk_7C = arg2[2];
         break;
     case 0x7F:
-        *(s16 *)actor->unk144 = arg2[2];
+        actor->unk144->unk0 = arg2[2];
         break;
     case 0x80: {
         f32 speed;
@@ -1251,6 +1251,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return 0;
     }
     case 0xB2:
+        /* word 0 to 2: unk2E4, unk2E8, unk2EC */
         return (&obj->unk2E4.w)[arg2[2]];
     case 0xB4:
         return obj->unk_10A;

@@ -2,7 +2,6 @@
 #ifndef F3DEX_GBI_2
 #define F3DEX_GBI_2
 #endif
-#include <PR/mbi.h>
 #include "globals.h"
 
 /*

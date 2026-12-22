@@ -49,7 +49,7 @@ s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     }
     count = func_1502DB20(kind);
     for (i = 0; i < count; i++) {
-        // RULE-EXCEPTION: copy of actor->matrices, the reference reloads lw $v1,0x1D4($t0) once per iteration (0x15184200, 0x151842AC) and indexes from it; indexing actor->matrices directly scores 220 with frame 0x38
+        // RULE-EXCEPTION: copy of actor->unk1D4, the reference reloads lw $v1,0x1D4($t0) once per iteration (0x15184200, 0x151842AC) and indexes from it; indexing actor->unk1D4 directly scores 220 with frame 0x38
         Game184150Matrix *matrices = (Game184150Matrix *)actor->unk1D4;
 
         // RULE-EXCEPTION: in-place update, x/y/z hold the matrix translation and are then reduced in place (0x1518421C sub.s $f0,$f0,$f4 subtracts into the loaded register); the joined subtraction scores 140
@@ -807,7 +807,7 @@ extern Gfx D_8008D410[];
 extern Game1B1600Settings *D_800B0DF0;
 extern Gfx *D_800BE9C8[2];
 extern s32 D_800BEBA4;
-extern Gfx **D_800C48F0[];
+extern Gfx **D_800C48F0[187];
 extern s32 D_800DE01C;
 extern s32 D_800DE020;
 extern s32 D_800DE024;
@@ -890,7 +890,7 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
     mask = 1 << view;
     for (i = 0; i < 25; i++) {
         // RULE-EXCEPTION: interchangeable, the first view test spells out 1 << view and the second uses mask: the ROM
-        // computes field_74 & bit twice (0x151869E8 and 0x15186A08), and one spelling in both tests shares the AND
+        // computes unk74 & bit twice (0x151869E8 and 0x15186A08), and one spelling in both tests shares the AND
         // (score 11364). Setting mask inside the loop, or comparing the second AND with 1 << view, also scores 0.
         if (D_800CC2D0[i].interaction_state == 0 || D_800CC2D0[i].unk1D4 == NULL || (D_800CC2D0[i].unk74 & (1 << view)) ||
             D_800CC2D0[i].unk5 != 0 || (D_800CC2D0[i].unk_66 & 0x10) != 0x10 || (D_800CC2D0[i].unk74 & mask) == mask ||

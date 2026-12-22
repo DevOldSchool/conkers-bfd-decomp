@@ -104,7 +104,7 @@ void func_150347E8(void) {
     struct127 *end;
 
     if (D_800BEAC0 == 0) {
-        actor = (struct127 *)D_800CC2D0;
+        actor = D_800CC2D0;
         end = &D_800D121C;
         do {
             if ((actor->interaction_state != 0) && (actor->unk9C != 0)) {

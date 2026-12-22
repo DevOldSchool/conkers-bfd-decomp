@@ -10,13 +10,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-typedef struct GameA9D90Inner {
-    u8 pad0[0x120];
-    u8 field_120;
-    u8 pad121[3];
-    s16 field_124;
-} GameA9D90Inner;
-
 void func_1507C8E0(struct127 *arg0, s32 arg1) {
     arg0->unk31C->unk120 = 2;
     arg0->unk31C->unk124 = arg1;
@@ -182,7 +175,7 @@ void func_1507CD64(struct127 *arg0, s32 arg1) {
     s32 restart;
 
     if (arg0->unk31C != NULL) {
-        slot = (arg0 - D_800CC2D0);
+        slot = arg0 - D_800CC2D0;
         if (slot < D_8008FD8C) {
             if (arg0->unk31C->unk120 != 0) {
                 if (arg1 != 9) {
@@ -362,22 +355,22 @@ void func_1507D1D8(struct127 *arg0) {
     s8 actorState;
     s8 mode;
     s32 choice;
-    GameA9D90Inner *inner;
+    struct126 *inner;
     s32 slot;
     union { s32 word; s16 halves[2]; } index;
 
-    inner = (GameA9D90Inner *)arg0->unk31C;
+    inner = arg0->unk31C;
     saved = *(s16 *)((u8 *)inner + 0x1AA);
     state = *(s8 *)((u8 *)inner + 0x1B0);
     actorState = arg0->unk_328;
     mode = *(s8 *)((u8 *)inner + 0x1AF);
     if (D_800BE616 != 0) {
-        player = inner->pad0[0x11B];
+        player = inner->unk_11B;
     } else {
         player = -1;
     }
     if (D_800BE9F0 == 0x2B) {
-        slot = (arg0 - D_800CC2D0);
+        slot = arg0 - D_800CC2D0;
         index.word = (s16)slot;
         value = func_150859AC(index.word, 1);
         if (value >= 0x11 && value < 0x21) {
@@ -390,7 +383,7 @@ void func_1507D1D8(struct127 *arg0) {
             }
         }
     }
-    slot = (arg0 - D_800CC2D0);
+    slot = arg0 - D_800CC2D0;
     index.word = slot * 0x30;
     func_15060F28((u8 *)arg0, 0);
     D_800D18A8 = 1;
@@ -419,7 +412,7 @@ void func_1507D1D8(struct127 *arg0) {
     arg0->unk211 = 0xFF;
     arg0->unk232 = 1;
     arg0->unk218 = 0;
-    ((GameA9D90Inner *)arg0->unk31C)->pad0[0x11B] = (s8)player;
+    arg0->unk31C->unk_11B = (s8)player;
     if (D_800BE616 != 0) {
         arg0->immune = 0x96;
         *(u8 *)((u8 *)arg0->unk31C + 0x1B1) = arg0->immune;

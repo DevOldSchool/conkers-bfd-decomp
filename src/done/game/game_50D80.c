@@ -1077,6 +1077,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
         } else if (record->value == 0x49) {
             if (actor != NULL) {
                 if (record->field4 < 3) {
+                    /* word 0 to 2: unk2E4, unk2E8, unk2EC */
                     (&actor->unk2E4.w)[record->field4] = record->unk_6;
                 }
             }
@@ -1329,12 +1330,9 @@ typedef struct Game50D80Link {
     s16 kind;
 } Game50D80Link;
 
-/* struct127 view for the fields inside its pad2D4/pad2F0 */
+/* struct127 view: unk_2F4 as the list of effect links */
 typedef struct Game50D80ActorView {
-    u8 pad0[0x2D8];
-    f32 scale;
-    f32 inverseScale;
-    u8 pad2E0[0x14];
+    u8 pad0[0x2F4];
     Game50D80Link *links;
 } Game50D80ActorView;
 
@@ -1901,8 +1899,8 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
 
                         arg5->unk2EC = 1;
                         scale = delta * 0.5f;
-                        ((Game50D80ActorView *) arg5)->scale = scale;
-                        ((Game50D80ActorView *) arg5)->inverseScale = 1.0f / scale;
+                        arg5->unk_2D8[0] = scale;
+                        arg5->unk_2D8[1] = 1.0f / scale;
                         func_150C4120((u8 *) arg5, delta, arg8, 1);
                     }
                     break;

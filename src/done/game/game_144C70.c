@@ -558,6 +558,8 @@ extern s32 D_800DBEF4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
+/* D_80089260 is the sound table, one row per door type: [0] opening, [1] closing, [2] opened, [3] closed.
+ * D_80089262 is the same table from column 1, so [row][0] there is the closing sound. */
 void func_151189AC(void *arg0, s32 arg1) {
     f32 speed;
     f32 target;

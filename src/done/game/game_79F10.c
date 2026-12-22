@@ -1,5 +1,4 @@
 #include "types.h"
-#include <PR/os_cont.h>
 #include "game_functions.h"
 #include "globals.h"
 
@@ -209,7 +208,7 @@ void func_1507CD64(void *, s32);
 void func_1507FEA0(void *);
 void func_150D5A6C(void *, u8, s32);
 void func_15121490(void *, u16 *);
-s32 func_151279A0(void *, u16 *);
+s32 func_151279A0(struct127 *, OSContPad *);
 
 /* Per-frame update of a player-controlled actor: reads the pad, picks heading and speed for the current state, moves the
  * actor against the world and starts the matching animations. */
@@ -1175,6 +1174,8 @@ void func_1504CB98(struct127 *arg0) {
                         quarter = (arg0->unk76 - D_800CC2D0[D_800CC26C].unk7A + 0x2000) & 0xC000;
                         if (quarter & 0x4000) {
                             D_800CC2D0[D_800CC26C].unk218 = 0;
+                            // RULE-EXCEPTION: value-neutral cast, the store is made through a signed byte; with the plain u8 store the
+                            // compiler picks other registers (first at object offset 0x638, a0 not a2) and the unit listing differs by 72 diff lines.
                             *(s8 *)&D_800CC2D0[D_800CC26C].unk232 = 2;
                             D_800CC2D0[D_800CC26C].unk76 = D_800CC2D0[D_800CC26C].unk7A + quarter;
                             arg0->unk76 = D_800CC2D0[D_800CC26C].unk76;
@@ -1682,7 +1683,7 @@ f32 sqrtf(f32);
 
 /* Tilts an actor standing on a surface: samples the surface slope, eases the
  * actor's pitch and roll toward it, then turns the clamped slope into the
- * tiltX/tiltZ heading. Two constants are written in two ways because the ROM
+ * unk164/unk168 heading (x and z tilt). Two constants are written in two ways because the ROM
  * keeps them apart: 0.7 has a separate pool word for gain (0x800992D8) and for
  * rise (0x800992E0), and the 1 compared with |x| and |z| stays in $f16 while
  * the 1.0f stored to x and z is built again. Equal spellings merge them; which

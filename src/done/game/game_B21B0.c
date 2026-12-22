@@ -85,7 +85,6 @@ f32 func_150ADA68(void);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 
-
 s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, u8 *arg6, s32 *arg7, s32 *arg8, s32 arg9, s32 *arg10) {
     s32 update;
     s32 mask;
@@ -264,7 +263,7 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
     arg0->old_y_position = arg0->y_position;
     arg0->old_z_position = arg0->z_position;
     arg0->unk76 = arg0->unk78 = arg0->unk7A = facing << 8;
-    // RULE-EXCEPTION: compiler-deleted store, the reference stores +0x40 once (swc1 at 0x15085588) and afterwards keeps y in $f0 and 0.0 in $f2 (lwc1 at 0x15085600, mtc1 at 0x150855FC); the single-expression form (f32)(s16)(arg0->unk_7A + 0x4000) * 0.0054931640625f swaps the two registers (probe 1270)
+    // RULE-EXCEPTION: compiler-deleted store, the reference stores +0x40 once (swc1 at 0x15085588) and afterwards keeps y in $f0 and 0.0 in $f2 (lwc1 at 0x15085600, mtc1 at 0x150855FC); the single-expression form (f32)(s16)(arg0->unk7A + 0x4000) * 0.0054931640625f swaps the two registers (probe 1270)
     arg0->unk40 = (s16)(arg0->unk7A + 0x4000);
     arg0->unk40 *= 0.0054931640625f;
     arg0->unkB8 = (yaw * 360) >> 8;

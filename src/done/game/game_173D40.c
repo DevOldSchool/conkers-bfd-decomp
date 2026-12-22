@@ -62,7 +62,7 @@ s32 func_15146970(u32 arg0, void *arg1) {
     case 6: {
         const s32 ids[5] = { 0x401D, 0x401E, 0x401F, 0x4020, 0x4021 };
 
-        if (func_150A2AEC(((struct127 *)arg1 - D_800CC2D0), 5, (s32 *)ids,
+        if (func_150A2AEC((struct127 *)arg1 - D_800CC2D0, 5, (s32 *)ids,
                           (s32)arg1) == -1) {
             return -1;
         }

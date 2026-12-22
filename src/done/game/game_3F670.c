@@ -1,5 +1,4 @@
 #include "types.h"
-#include "PR/gbi.h"
 #include "globals.h"
 
 /*
@@ -59,7 +58,6 @@ void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 /* The raw caller forwards ignored integer arguments to this legacy entry. */
 void func_1510F800();
 void *func_1510FD20(s32, s32);
-extern Mtx D_80089470;
 
 void func_150121C0(s32 arg0) {
     s32 var_s0;

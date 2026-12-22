@@ -356,7 +356,7 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
         if (hit.count >= 2) {
             object = hit.object;
             func_1502EA98(object, 0xFF, 0, 0, 0x90, 0, 1);
-            func_1505D024(object, 0xA0038, 0, ((struct127 *)actor - D_800CC2D0));
+            func_1505D024(object, 0xA0038, 0, (struct127 *)actor - D_800CC2D0);
         }
     } else if (link->effect != NULL) {
         link->effect->sprite->hidden = 1;

@@ -649,7 +649,7 @@ void func_1516CC58(Game197F20Camera *arg0) {
         if (arg0->initialised == 0) {
             arg0->baseX = x;
             arg0->baseY = y;
-            arg0->yaw = *(f32 *)((u8 *)&D_800CC310 + arg0->config->index9 * 0x32C) - D_800DBFF0->unk37C - 180.0f;
+            arg0->yaw = ((f32 (*)[0x32C / 4])&D_800CC310)[arg0->config->index9][0] - D_800DBFF0->unk37C - 180.0f;
             arg0->initialised = 1;
         }
         value = arg0->yaw;

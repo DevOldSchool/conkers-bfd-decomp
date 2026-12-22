@@ -238,10 +238,10 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     if (D_800C3F00 == 15) {
         return;
     }
-    if (mode == 0 && (D_800CC2D0 + (index))->interaction_state != 1) {
+    if (mode == 0 && (D_800CC2D0 + index)->interaction_state != 1) {
         return;
     }
-    actor = (D_800CC2D0 + (index));
+    actor = D_800CC2D0 + index;
     if (actor->unk1D4 == NULL || (actor->unk74 & 15) == 15) {
         return;
     }
@@ -284,7 +284,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     entry->field8 = index;
     entry->fieldB = 0;
     /* Read the ID from the table for both the actor and its attachments. */
-    entry->actorId = (D_800CC2D0 + (index))->unique_id;
+    entry->actorId = (D_800CC2D0 + index)->unique_id;
     matrix = (s32)actor->unk1D4;
     dest = (void *)entry->word;
     func_15034F30((u8 *)actor, (u8 *)entry, mode, (void *)matrix, dest,
@@ -303,7 +303,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     part = (Game623D0Attachment *)D_800C3EE0;
     while (part != NULL) {
         next = part->next;
-        if ((D_800CC2D0 + (index))->unique_id != part->actorId || part->opacity == 0) {
+        if ((D_800CC2D0 + index)->unique_id != part->actorId || part->opacity == 0) {
             part = next;
             continue;
         }
@@ -316,7 +316,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
         entry->field7 = color[2];
         entry->field8 = index;
         entry->fieldB = 1;
-        entry->actorId = (D_800CC2D0 + (index))->unique_id;
+        entry->actorId = (D_800CC2D0 + index)->unique_id;
         entry->attachmentId = part->id;
         if (!func_15031070(part, actor, &matrix, &parentMatrix)) {
             part = next;

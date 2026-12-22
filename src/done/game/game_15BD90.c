@@ -290,7 +290,7 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
                 arg0->unk910 *= 0.25f;
                 arg0->unk914 *= 0.25f;
             } else if (arg0->unk920 & 0x40) {
-                if ((arg0->target)->xz_velocity > 30.0f) {
+                if (arg0->target->xz_velocity > 30.0f) {
                     arg0->unk910 *= 7.0f;
                     arg0->unk914 *= 7.0f;
                 } else {

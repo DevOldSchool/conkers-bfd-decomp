@@ -1,6 +1,5 @@
 #include "types.h"
 #include "globals.h"
-#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_43330.c

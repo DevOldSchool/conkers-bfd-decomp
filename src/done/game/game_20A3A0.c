@@ -1,5 +1,4 @@
 #include "types.h"
-#include "PR/os_message.h"
 #include "globals.h"
 
 /*
@@ -19,7 +18,7 @@ s32 func_151DCEF0(OSMesgQueue *arg0, u8 arg1, s32 arg2, s32 arg3) {
         do {
         } while (func_151DCFD8(1) != 0);
     }
-    D_800E0A20 = (s32)arg0;
+    D_800E0A20 = arg0;
     D_800E0A24 = arg1;
     D_800E0A28 = arg2;
     D_800E0A2C = arg3;
@@ -42,7 +41,7 @@ s32 func_151DCFD8(s32 arg0) {
             D_800E0A2C = 0;
             return 0;
         }
-        if (func_151DD4E0((OSMesgQueue *)D_800E0A20, D_800E0A24, (u8 *)D_800E0A28) != 0) {
+        if (func_151DD4E0(D_800E0A20, D_800E0A24, (u8 *)D_800E0A28) != 0) {
             D_800E0A20 = 0;
             D_800E0A2C = 0;
             return 0;

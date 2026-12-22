@@ -761,7 +761,7 @@ s32 func_1507FFD8(void *arg0) {
                     squared += (z - ((GameAC030Position *)arg0)->position[2]) *
                                (z - ((GameAC030Position *)arg0)->position[2]);
                     if (squared < limit &&
-                        func_15037698(((struct127 *)arg0 - D_800CC2D0), 0, 0, x, y, z,
+                        func_15037698((struct127 *)arg0 - D_800CC2D0, 0, 0, x, y, z,
                                       output, 90.0f, 0, 0) != 0) {
                         return 1;
                     }

@@ -696,7 +696,7 @@ s32 func_15082A44(GameAEB40Config *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
     func_15084488((u8 *)arg0, actor->unk13F, arg3);
     if ((index < D_8008FD8C) || (model == 0x98) || (model == 0x28)) {
         actor->unk31C = (struct126 *)func_10003C40(0x1C0, 1, 0, 0);
-        func_100226F0((GameAEB40NestedState *)actor->unk31C, 0x1C0);
+        func_100226F0(actor->unk31C, 0x1C0);
         ((GameAEB40NestedState *)actor->unk31C)->unk_1B8 = 5.0f;
     }
     actor->unique_id = arg0->unk_28;
@@ -1351,6 +1351,7 @@ s32 func_15084044(struct127 *arg0, s32 arg1) {
                     failed = 1;
                 } else {
                     if (arg0->unk_28C[arg1][0] != 0) {
+                        // RULE-EXCEPTION: register-only cast, unk_28C is already void *; the (s32) round trip keeps its loads in $a3 (0x150841B0 lw $a3,0x28C($s4)), without it they go straight to $a1 (36 instruction diff lines)
                         func_10023A10(D_800D19A0[model], (void *)(s32)arg0->unk_28C[arg1][0], size);
                     } else {
                         arg0->unk_28C[arg1][0] = D_800D19A0[model];
@@ -1382,6 +1383,7 @@ s32 func_15084044(struct127 *arg0, s32 arg1) {
                         break;
                     }
                     if (arg0->unk_28C[arg1][i] != 0) {
+                        // RULE-EXCEPTION: register-only cast, as in the mode 1 copy above; it keeps the loads in $v0 (0x15084214 lw $v0,0x28C($s0)), without it 12 instruction diff lines
                         func_10023A10(D_800D19A0[model], (void *)(s32)arg0->unk_28C[arg1][i], size);
                     } else {
                         arg0->unk_28C[arg1][i] = D_800D19A0[model];

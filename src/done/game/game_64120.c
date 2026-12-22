@@ -585,7 +585,7 @@ s32 func_15037880(s32 arg0, f32 *arg1) {
     s32 temp_t8;
 
     temp_v0 = &D_800CC2D0[arg0];
-    temp_t8 = (temp_v0->unk2F8) & 7;
+    temp_t8 = temp_v0->unk2F8 & 7;
     if (temp_t8 == 1) {
         arg1[0] = *(f32 *)((u8 *)D_800DBFF0 + 0x2F8);
         arg1[1] = *(f32 *)((u8 *)D_800DBFF0 + 0x2FC);
@@ -1619,7 +1619,7 @@ void func_1503A08C(struct127 *arg0) {
         if (func_1503D774(arg0->id, NULL) != 0) {
             return;
         }
-        // RULE-EXCEPTION: in-place update, v takes output and then steps by block; one expression scores 365 (register-only from 0x1503A0CC sll $t6,$v0,2; 0x1503A0F8 lw $v0,0x1D4($s0) loads output into $t4)
+        // RULE-EXCEPTION: in-place update, v takes unk1D4 and then steps by block; one expression scores 365 (register-only from 0x1503A0CC sll $t6,$v0,2; 0x1503A0F8 lw $v0,0x1D4($s0) loads unk1D4 into $t4)
         v = (Game64120Motion *)arg0->unk1D4;
         v += D_800D1C90[arg0->id]->block;
         len = D_800D1C90[arg0->id]->width * arg0->y_scale;
@@ -1977,7 +1977,7 @@ void func_1503A830(struct127 *record) {
                 }
             }
         } else if (record->unk276 == 3) {
-            // Always true for the u16 lookState; the ROM still compares it with -1 (0x1503AD80, beql at 0x1503AD84).
+            // Always true for the u16 unk278; the ROM still compares it with -1 (0x1503AD80, beql at 0x1503AD84).
             if (record->unk278 != -1) {
                 Game64120Motion *target = (Game64120Motion *)record->unk1D4;
 

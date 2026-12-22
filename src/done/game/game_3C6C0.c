@@ -1,5 +1,4 @@
 #include "types.h"
-#include "PR/gbi.h"
 #include "game_functions.h"
 #include "globals.h"
 

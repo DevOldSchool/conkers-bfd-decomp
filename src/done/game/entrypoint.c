@@ -1,5 +1,4 @@
 #include "types.h"
-#include <PR/os_message.h>
 #include "globals.h"
 
 /*
@@ -7,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-void func_10023790(void *, void *, s32);
+void func_10023790(OSMesgQueue *, void *, s32);
 void func_100050A0(void *);
 void func_100051E8(void);
 void func_10008180(void);

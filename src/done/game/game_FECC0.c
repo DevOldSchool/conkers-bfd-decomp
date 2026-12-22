@@ -1,5 +1,4 @@
 #include "types.h"
-#include "PR/gbi.h"
 #include "game_functions.h"
 #include "game_render_view.h"
 #include "globals.h"
@@ -21,7 +20,6 @@ s32 func_150950D4(s32, struct GameC2350Output *, s32, s32, s32, s32, s32, s32, s
 void func_150A7790(void *, s32);
 void func_150A7A48(void *, void *, void *);
 void func_151102CC(void *, f32, f32, f32);
-extern Mtx D_80089470;
 
 GameFECC0Command *func_150D1810(GameFECC0Command *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, f32 arg6) {
     f32 spC0[16];

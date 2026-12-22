@@ -137,6 +137,7 @@ void func_151F00E0(void *, void *, void *);
 void func_151F0140(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 extern Game159940Pose D_800DC2C0[];
 
+/* D_800DCDE0 holds one pair per view: [0] rotation, [1] position. */
 void func_1512C490(Game159940Motion *arg0) {
     f32 matrix[16];
     f32 offsetMatrix[16];

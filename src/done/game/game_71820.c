@@ -140,7 +140,7 @@ void func_15044660(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3) {
         D_800CBDD8 = height;
     } else {
         height += fabsf(arg2 - arg0->y_position);
-        index = (arg0 - D_800CC2D0);
+        index = arg0 - D_800CC2D0;
     }
     if (arg0->unk5 == 5) {
         D_800CBDDC = 0.0f;

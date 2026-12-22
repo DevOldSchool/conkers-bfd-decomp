@@ -486,7 +486,7 @@ s32 func_150D942C(Game105FC0State *arg0) {
                         } else {
                             func_1505D024(target, 0xE0036,
                                           ((u16)(func_150484A0(direction.x, direction.z) * 10430.378f) - 0x4000) | 1,
-                                          ((struct127 *)owner - D_800CC2D0));
+                                          (struct127 *)owner - D_800CC2D0);
                         }
                     }
                     record->position = hit.position;

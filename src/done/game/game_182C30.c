@@ -259,14 +259,14 @@ extern struct127 D_800CC2D0[26];
 
 void func_15156028(u8 *arg0, u8 **arg1, u8 arg2) {
     if (arg2 == 0) {
-        s32 index = ((struct127 *)arg1[0] - D_800CC2D0);
+        s32 index = (struct127 *)arg1[0] - D_800CC2D0;
 
         if (index >= 0 && index < 25 && index == arg0[0x10]) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        s32 first = ((struct127 *)arg1[0] - D_800CC2D0);
-        s32 second = ((struct127 *)arg1[1] - D_800CC2D0);
+        s32 first = (struct127 *)arg1[0] - D_800CC2D0;
+        s32 second = (struct127 *)arg1[1] - D_800CC2D0;
 
         if (first >= 0 && first < 25 && second >= 0 && second < 25) {
             if (first == arg0[0x10]) {

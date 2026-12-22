@@ -62,7 +62,7 @@ void *func_151B9F00(void *arg0, u8 arg1, s32 arg2) {
     request.value1AD = 0x1AD;
     request.variant = 0xFF;
     {
-        s32 actor_index = ((struct127 *)arg0 - D_800CC2D0);
+        s32 actor_index = (struct127 *)arg0 - D_800CC2D0;
 
         if (actor_index < 2 && D_800E0BCE[actor_index] != 0) {
             if (D_8008FD90 == 2) {

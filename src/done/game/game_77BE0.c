@@ -314,7 +314,7 @@ f32 fabsf(f32);
 
 f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
     s8 boost;
-    // RULE-EXCEPTION: uninitialised read, target is stored only in the unk_AD == 1 branch (0x1504B2B4-0x1504B2D4 swc1 0x70($sp)) but 0x1504B80C lwc1 $ft5,0x70($sp) reads it on the other path too; target = 0.0f scores 6147
+    // RULE-EXCEPTION: uninitialised read, target is stored only in the in_water == 1 branch (0x1504B2B4-0x1504B2D4 swc1 0x70($sp)) but 0x1504B80C lwc1 $ft5,0x70($sp) reads it on the other path too; target = 0.0f scores 6147
     f32 target;
     f32 depth;
     f32 result;
@@ -354,7 +354,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
             arg0->y_position += step;
         }
     }
-    // RULE-EXCEPTION: constant spelling, 1U keeps the constant in $v1 across the unk_AD tests (0x1504B22C li $v1,1); plain 1 scores 2735
+    // RULE-EXCEPTION: constant spelling, 1U keeps the constant in $v1 across the in_water tests (0x1504B22C li $v1,1); plain 1 scores 2735
     if (arg0->in_water == 1U) {
         arg0->unk1CC = arg0->y_position;
         if (arg0->unk118 == -10000.0f) {
@@ -482,6 +482,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
             }
             result = arg0->target_speed;
         }
+        // RULE-EXCEPTION: value-neutral (s8) cast, it gives this 1 its own register (0x1504B910 li $t8,1; 0x1504B974 sb $t8,0x80($s0)) and leaves $v1 to the 1U of the in_water tests; without it those tests load 1 into $at (38 instruction diff lines)
         *(s8 *)&arg0->unk80 = 1;
     } else {
         func_15052408(arg0);

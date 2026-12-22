@@ -135,13 +135,13 @@ void func_1505327C(u8 *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4) {
         *(s32 *)(arg0 + 0x218) = 0;
         func_1505E650(actor, 0x32, 1.3f, 4.0f, 0.0f, 0.0f, 0);
         D_800CC2D0[arg0[0x124]].unk31C->unk30 = 0x46;
-        *(f32 *)&D_800CC2D0[arg0[0x124]].unk31C->unk28 = *(f32 *)(arg0 + 0x14);
-        *(f32 *)&D_800CC2D0[arg0[0x124]].unk31C->unk2C = *(f32 *)(arg0 + 0x1C);
+        D_800CC2D0[arg0[0x124]].unk31C->unk28 = *(f32 *)(arg0 + 0x14);
+        D_800CC2D0[arg0[0x124]].unk31C->unk2C = *(f32 *)(arg0 + 0x1C);
         if (*(u8 **)(arg0 + 0x1D4) != NULL && arg4 != -1) {
             source = *(u8 **)(arg0 + 0x1D4) + (arg4 << 6);
             func_15043FF0(&position, (struct Game71240TransformSource *)source);
-            *(f32 *)&D_800CC2D0[arg0[0x124]].unk31C->unk28 = position.x;
-            *(f32 *)&D_800CC2D0[arg0[0x124]].unk31C->unk2C = position.z;
+            D_800CC2D0[arg0[0x124]].unk31C->unk28 = position.x;
+            D_800CC2D0[arg0[0x124]].unk31C->unk2C = position.z;
         }
         D_800CC2D0[arg0[0x124]].unk31C->unk27 = 1;
     }

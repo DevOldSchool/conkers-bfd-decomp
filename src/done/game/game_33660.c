@@ -1,6 +1,4 @@
 #include "types.h"
-#include "PR/os_cont.h"
-#include "PR/os_pfs.h"
 #include "globals.h"
 
 /*

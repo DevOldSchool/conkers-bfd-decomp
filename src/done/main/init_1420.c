@@ -1,5 +1,4 @@
 #include "types.h"
-#include "PR/os_thread.h"
 #include "globals.h"
 
 /*

@@ -103,8 +103,8 @@ typedef struct {
     s16 unk24;
     s8  unk26;
     u8  unk27;
-    s32 unk28;
-    s32 unk2C;
+    f32 unk28;  // x position
+    f32 unk2C;  // z position
     u8  unk30;
     u8  unk31;
     u8  pad32[0x4];
@@ -545,7 +545,7 @@ struct struct127 {
     u8  unk222;
     u8  unk223;  // mode
     s16 unk224;
-    u8  unk226;  // tilt scale
+    u8  unk226;  // tilt scale; for path flyers the height-tracking width (0 off, 0xFF falls)
     u8  pad227;
     u8  unk228;
     u8  unk229;
@@ -604,9 +604,9 @@ struct struct127 {
     u8  unk_275;
     u8  unk276;  // look mode
     u8  pad277;
-    u16 unk278;  // look state
+    u16 unk278;  // look state; kind of a spawned object
     s16 unk27A[4];  // look offsets, used as texture tile origins
-    u16 unk282;  // look timer
+    u16 unk282;  // look timer; countdown of a spawned object
     s8  unk284;  // 0x284-0x287: look offset steps
     s8  unk285;
     s8  unk286;
@@ -646,7 +646,7 @@ struct struct127 {
     struct126 *unk31C; // used (is this actually 127?)
     u8  pad320[0x4];
     void *unk_324;
-    s8  unk_328;  // team
+    s8  unk_328;  // team + 1, 0 if none
     u8  pad329[0x3];
 };
 

@@ -1,4 +1,5 @@
 #include "types.h"
+#define F3DEX_GBI_2
 #include <PR/gbi.h>
 
 /*
@@ -20,7 +21,7 @@ void func_1503DD1C(s32);
 extern Vtx *D_800D19A0[187];
 extern s32 *D_800C4020[];
 extern Gfx **D_800C4488[187];
-extern Gfx **D_800C48F0[];
+extern Gfx **D_800C48F0[187];
 extern s32 D_800C4BE0[];
 extern u8 *D_800C5338[];
 extern s32 D_800C5048[];

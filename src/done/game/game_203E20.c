@@ -1,5 +1,4 @@
 #include "types.h"
-#include "game_functions.h"
 #include "globals.h"
 
 /*

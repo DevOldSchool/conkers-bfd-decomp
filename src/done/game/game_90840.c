@@ -1,5 +1,4 @@
 #include "types.h"
-#include <PR/os_cont.h>
 #include "game_functions.h"
 #include "globals.h"
 
@@ -99,18 +98,6 @@ typedef struct Game90840Anim {
     u8 pad0[0x38];
     s32 field_38;
 } Game90840Anim;
-
-typedef struct Game90840Owner {
-    u8 pad0[0x73C];
-    s16 field_73C;
-} Game90840Owner;
-
-typedef struct Game90840Value {
-    u8 pad0[8];
-    f32 field_8;
-    u8 padC[0xC];
-    f32 field_18;
-} Game90840Value;
 
 u16 func_1505A630(f32, f32, s32);
 
@@ -740,15 +727,15 @@ void func_150642AC(struct127 *arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4) {
 }
 
 void func_150649A0(u32 arg0, u32 arg1) {
-    Game90840Value *first = (struct Game90840Value *)D_800CC2D0[arg1].unk2D0;
-    Game90840Value *second = (struct Game90840Value *)D_800CC2D0[arg0].unk2D0;
+    struct197 *first = D_800CC2D0[arg1].unk2D0;
+    struct197 *second = D_800CC2D0[arg0].unk2D0;
 
     if ((first != 0) && (second != 0)) {
-        f32 limit = first->field_18;
+        f32 limit = first->unk18;
 
-        first->field_8 = second->field_8;
-        if (limit <= first->field_8) {
-            first->field_8 = limit - 1.0f;
+        first->unk8 = second->unk8;
+        if (limit <= first->unk8) {
+            first->unk8 = limit - 1.0f;
         }
     }
 }
@@ -781,7 +768,7 @@ void func_15064A14(struct127 *arg0) {
     } else if (actor[4] == 0x8A) {
         s32 active;
 
-        other = (Game90840Inner *)arg0->unk31C;
+        other = arg0->unk31C;
         if (other != 0 && *(u8 *)((u8 *)other + 0x1B2) != 0) {
             active = 1;
         } else {
@@ -1294,8 +1281,8 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
                     notify = 1;
                 }
             } else if (((Game90840Inner *)actor->unk31C)->field_72 == 0) {
-                if (((Game90840Owner *)actor->camera)->field_73C != 1 &&
-                    ((Game90840Owner *)actor->camera)->field_73C != 3) {
+                if (actor->camera->unk73C != 1 &&
+                    actor->camera->unk73C != 3) {
                     ((Game90840Inner *)actor->unk31C)->field_1B = 0;
                     actor->unk31C->unk11A = 1;
                     anim = D_800996A0[index][0];

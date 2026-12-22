@@ -596,7 +596,7 @@ extern u8 D_800C3E98[];
 extern u8 D_C3E98[];
 extern Gfx **D_800C4488[187];
 extern u16 D_800C4778[];
-extern Gfx **D_800C48F0[];
+extern Gfx **D_800C48F0[187];
 extern u8 D_800D9900;
 extern struct Game18A8F0Light *D_800D9E28[14];
 extern s32 D_800DCD7C;
@@ -996,7 +996,7 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
     }
     func_1502FD70(&D_800CC2D0[arg1]);
     D_800CC2D0[arg1].unk1D4 = (struct255 *)D_800C3E88;
-    // RULE-EXCEPTION: block, the boundary keeps the unk_1D4 store at 0x1502DCF4 before the reload at 0x1502DCF8; both buffers at function scope score 1260. The ROM does not fix where the block ends: closing it at the end of the function also scores 0
+    // RULE-EXCEPTION: block, the boundary keeps the unk1D4 store at 0x1502DCF4 before the reload at 0x1502DCF8; both buffers at function scope score 1260. The ROM does not fix where the block ends: closing it at the end of the function also scores 0
     {
         u8 output[0x320];
         u8 table[0x44];
@@ -1187,7 +1187,7 @@ void func_1502DF38(s32 arg0, s32 arg1) {
     }
     if (arg1 != 0) {
         D_800CC2D0[arg0].unk1D4 = (struct255 *)D_800C3E88;
-        func_10023A10(mtx, (f32 (*)[4][4])D_800CC2D0[arg0].unk1D4, 0x40);
+        func_10023A10(mtx, D_800CC2D0[arg0].unk1D4, 0x40);
         D_800C3E88++;
         D_800C3E7A++;
     } else {
@@ -1862,7 +1862,7 @@ void func_1502FBE8(u8 *actor) {
         }
     }
     selection = (*(u8 **)(actor + 0x2C4))[next];
-    func_150837D4(((struct127 *)actor - D_800CC2D0), selection, 0);
+    func_150837D4((struct127 *)actor - D_800CC2D0, selection, 0);
     actor[0x1C8] = next;
     if (D_800C35EA[0] == 1) {
         D_800C3638 = 0;

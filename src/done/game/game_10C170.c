@@ -23,7 +23,6 @@ typedef struct Game10C170Smoke {
     u8 unk_5A[2];
 } Game10C170Smoke;
 
-
 typedef struct Game10C170Packet {
     f32 unk_0;
     f32 unk_4;

@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_view.h"
 #include "game_render_view.h"
+#define F3DEX_GBI_2
 #include <PR/gbi.h>
 
 /*

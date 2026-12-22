@@ -1,5 +1,4 @@
 #include "types.h"
-#include <PR/os_cont.h>
 #include "game_functions.h"
 #include "game_vec.h"
 #include "globals.h"
@@ -438,9 +437,9 @@ void func_150ED748(struct127 *arg0) {
             radius = ((Game11A680State *)arg0->unk31C)->unk_12A * 400.0f;
             ((Game11A680State *)arg0->unk31C)->unk_1BC -=
                 func_150ED1D0(tilt * 57.295776f + ((Game11A680State *)arg0->unk31C)->unk_12A * 10.0f, ((Game11A680State *)arg0->unk31C)->unk_1BC) * 0.125f;
-            ((Game11A680State *)arg0->unk31C)->unk_1B8 += func_150ED298(arg0, ((Game11A680State *)arg0->unk31C)->unk_1B8 - arg0->unkB8, target->x_position,
-                                                    target->y_position, target->z_position, radius) *
-                                      0.001f;
+            ((Game11A680State *)arg0->unk31C)->unk_1B8 +=
+                func_150ED298(arg0, ((Game11A680State *)arg0->unk31C)->unk_1B8 - arg0->unkB8,
+                              target->x_position, target->y_position, target->z_position, radius) * 0.001f;
             target->x_position -= offsetX;
             target->z_position -= offsetZ;
         } else {

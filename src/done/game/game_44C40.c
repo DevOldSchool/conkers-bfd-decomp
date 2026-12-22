@@ -96,7 +96,7 @@ void func_15017930(s32 arg0) {
     if (D_800D3274 != 0) {
         D_800D3270 = func_10003C40(D_800D3274 * 4, 1, 0, 0);
         if (D_800D3270 != NULL) {
-            struct178 **out = (struct178 **)D_800D3270;
+            struct178 **out = D_800D3270;
 
             index = 0;
             if (D_800D3094 != 0) {

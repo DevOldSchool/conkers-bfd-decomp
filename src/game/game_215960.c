@@ -614,20 +614,19 @@ Game215960Command *func_151E9D18(Game215960Command *arg0, s32 arg1, s32 arg2) {
             red = func_150859AC(0, 6);
             blue = func_150859AC(1, 6);
         } else if (flags & 0x100) {
-            u8 *player = (u8 *)D_800CC2D0;
-
+            struct127 *player = D_800CC2D0;
 
             for (i = 0; i < D_8008FD8C; i++) {
                 score = func_150859AC(i, 3);
                 if (score < 0) {
                     score = 0;
                 }
-                if (player[0x128] == 0) {
+                if (player->unk_128 == 0) {
                     red += score;
                 } else {
                     blue += score;
                 }
-                player += 0x32C;
+                player++;
             }
         } else {
             t = 0x200;

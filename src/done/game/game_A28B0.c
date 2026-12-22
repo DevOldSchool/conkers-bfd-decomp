@@ -910,7 +910,7 @@ void func_15077508(void) {
                 D_800D154C->unk_210 = D_800D154C->unk20F;
                 D_800D154C->unk20F = target;
                 // RULE-EXCEPTION: bare block scope (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM keeps the node
-                // index shift after the unk_20F store (0x15077798 sll) and leaves the bc1f delay slot empty (0x15077800
+                // index shift after the unk20F store (0x15077798 sll) and leaves the bc1f delay slot empty (0x15077800
                 // nop); without the block, function-scope locals score 700.
                 {
                     f32 width = D_800D2350[target].radius * 2.0f;
@@ -1304,7 +1304,7 @@ s32 func_15078A60(s32 arg0) {
         s32 difference;
 
         other = &D_800CC2D0[arg0];
-        // RULE-EXCEPTION: in-place update, heading -= 0x40 as its own statement; (field_7A >> 8) - 0x40 in one expression scores 2420 against the 170 relocation-only baseline (0x15078AC4 mfc1 $a2 becomes $a1)
+        // RULE-EXCEPTION: in-place update, heading -= 0x40 as its own statement; (unk7A >> 8) - 0x40 in one expression scores 2420 against the 170 relocation-only baseline (0x15078AC4 mfc1 $a2 becomes $a1)
         heading = other->unk7A >> 8;
         heading -= 0x40;
         dx = other->x_position - D_800D154C->x_position;
@@ -2174,13 +2174,13 @@ void func_1507B178(void) {
 /* Call context: func_1506BAD8: unique active project prototype */
 /* Call context: func_1506E46C: unique active project prototype */
 void func_1506BAD8(s32, s32);
-s32 func_1506E46C(u8 *, s32 *, s32);
+s32 func_1506E46C(struct127 *, s32 *, s32);
 extern s32 D_800D1580;
 s32 func_1507A3E8(void);
 
 void func_1507B234(void) {
     D_800D1580 = func_1507A3E8();
-    if (func_1506E46C((u8 *) D_800D154C, &D_800D1580, 1) != 0) {
+    if (func_1506E46C(D_800D154C, &D_800D1580, 1) != 0) {
         func_1506BAD8(0x12C, 0x708);
     }
 }
@@ -2189,7 +2189,7 @@ void func_1507B234(void) {
 
 void func_1507B280(void) {
     D_800D1580 = func_1507A3E8();
-    if (func_1506E46C((u8 *) D_800D154C, &D_800D1580, 1) != 0) {
+    if (func_1506E46C(D_800D154C, &D_800D1580, 1) != 0) {
         func_1506BAD8(0x12C, 0xBB8);
     }
 }
@@ -2199,7 +2199,7 @@ void func_1506BA4C(s32, s32);
 
 void func_1507B2CC(void) {
     D_800D1580 = func_1507A3E8();
-    if (func_1506E46C((u8 *) D_800D154C, &D_800D1580, 0) != 0) {
+    if (func_1506E46C(D_800D154C, &D_800D1580, 0) != 0) {
         func_1506BA4C(0x12C, 0x708);
     }
 }
@@ -2208,7 +2208,7 @@ void func_1507B2CC(void) {
 
 void func_1507B318(void) {
     D_800D1580 = func_1507A3E8();
-    if (func_1506E46C((u8 *) D_800D154C, &D_800D1580, 0) != 0) {
+    if (func_1506E46C(D_800D154C, &D_800D1580, 0) != 0) {
         func_1506BA4C(0x12C, 0xBB8);
     }
 }
@@ -2217,7 +2217,7 @@ void func_1507B318(void) {
 
 void func_1507B364(void) {
     D_800D1580 = func_1507A3E8();
-    if (func_1506E46C((u8 *) D_800D154C, &D_800D1580, 1) != 0) {
+    if (func_1506E46C(D_800D154C, &D_800D1580, 1) != 0) {
         func_1506BAD8(0x2BC, 0xFA0);
     }
 }
@@ -2226,7 +2226,7 @@ void func_1507B364(void) {
 
 void func_1507B3B0(void) {
     D_800D1580 = func_1507A3E8();
-    if (func_1506E46C((u8 *) D_800D154C, &D_800D1580, 0) != 0) {
+    if (func_1506E46C(D_800D154C, &D_800D1580, 0) != 0) {
         func_1506BA4C(0x2BC, 0xFA0);
     }
 }
@@ -2235,7 +2235,7 @@ void func_1507B3B0(void) {
 
 void func_1507B3FC(void) {
     D_800D1580 = func_1507A3E8();
-    if (func_1506E46C((u8 *) D_800D154C, &D_800D1580, 1) != 0) {
+    if (func_1506E46C(D_800D154C, &D_800D1580, 1) != 0) {
         func_1506BAD8(0xBB8, 0x1F40);
     }
 }
@@ -2244,7 +2244,7 @@ void func_1507B3FC(void) {
 
 void func_1507B448(void) {
     D_800D1580 = func_1507A3E8();
-    if (func_1506E46C((u8 *) D_800D154C, &D_800D1580, 1) != 0) {
+    if (func_1506E46C(D_800D154C, &D_800D1580, 1) != 0) {
         func_1506BAD8(0xBE, 0x514);
     }
 }
@@ -2253,7 +2253,7 @@ void func_1507B448(void) {
 
 void func_1507B494(void) {
     D_800D1580 = func_1507A3E8();
-    if (func_1506E46C((u8 *) D_800D154C, &D_800D1580, 0) != 0) {
+    if (func_1506E46C(D_800D154C, &D_800D1580, 0) != 0) {
         func_1506BA4C(0xBE, 0x514);
     }
 }
@@ -2262,7 +2262,7 @@ void func_1507B494(void) {
 
 void func_1507B4E0(void) {
     D_800D1580 = func_1507A3E8();
-    if (func_1506E46C((u8 *) D_800D154C, &D_800D1580, 1) != 0) {
+    if (func_1506E46C(D_800D154C, &D_800D1580, 1) != 0) {
         func_1506BAD8(0x64, 0x320);
     }
 }
@@ -2271,7 +2271,7 @@ void func_1507B4E0(void) {
 
 void func_1507B52C(void) {
     D_800D1580 = func_1507A3E8();
-    if (func_1506E46C((u8 *) D_800D154C, &D_800D1580, 0) != 0) {
+    if (func_1506E46C(D_800D154C, &D_800D1580, 0) != 0) {
         func_1506BA4C(0x64, 0x320);
     }
 }
