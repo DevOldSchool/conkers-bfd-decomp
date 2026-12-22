@@ -1818,7 +1818,7 @@ ASSERT(SIZEOF(.game_rodata_83300_188) == 0x4,
 ASSERT(SIZEOF(.game_rodata_83300_18c) == 0x4,
        "game_83300 func_150623F4 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1d0840) == 0x18, "game_1D0840 func_151A37C0 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_1d2b10) == 0x18, "game_1D2B10 func_151A5660 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_1d2b10) == 0x20, "game_1D2B10 func_151A5660 and func_151A6068 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1d3ab0) == 0x10,
        "game_1D3AB0 constant pool extent changed")
 ASSERT(SIZEOF(.game_rodata_1ce2f0_0) == 0x8,

@@ -67329,7 +67329,7 @@
           "vram": "0x151A5F70"
         }
       },
-      "source": "src/game/game_1D2B10.c",
+      "source": "src/done/game/game_1D2B10.c",
       "symbol": "func_151A5F70"
     },
     {
@@ -67347,7 +67347,7 @@
           "vram": "0x151A6068"
         }
       },
-      "source": "src/game/game_1D2B10.c",
+      "source": "src/done/game/game_1D2B10.c",
       "symbol": "func_151A6068"
     },
     {
@@ -72794,22 +72794,21 @@
       "symbol": "func_151A3150"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3944,
-        "reason": "Best final CURRENT3944 after three manual comparisons; complete four-vertex writer with corrected starter stores, setup recovered; frame, pointer homes, constant/FP scheduling remain.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 688,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151A6350",
           "vram": "0x151A6350"
         }
       },
-      "source": "src/game/game_1D2B10.c",
+      "source": "src/done/game/game_1D2B10.c",
       "symbol": "func_151A6350"
     },
     {
@@ -79204,7 +79203,7 @@
           "vram": "0x151A5660"
         }
       },
-      "source": "src/game/game_1D2B10.c",
+      "source": "src/done/game/game_1D2B10.c",
       "symbol": "func_151A5660"
     },
     {
@@ -79222,7 +79221,7 @@
           "vram": "0x151A5CAC"
         }
       },
-      "source": "src/game/game_1D2B10.c",
+      "source": "src/done/game/game_1D2B10.c",
       "symbol": "func_151A5CAC"
     },
     {
@@ -79240,7 +79239,7 @@
           "vram": "0x151A5CEC"
         }
       },
-      "source": "src/game/game_1D2B10.c",
+      "source": "src/done/game/game_1D2B10.c",
       "symbol": "func_151A5CEC"
     },
     {
@@ -79258,7 +79257,7 @@
           "vram": "0x151A5D2C"
         }
       },
-      "source": "src/game/game_1D2B10.c",
+      "source": "src/done/game/game_1D2B10.c",
       "symbol": "func_151A5D2C"
     },
     {
@@ -79276,7 +79275,7 @@
           "vram": "0x151A5D58"
         }
       },
-      "source": "src/game/game_1D2B10.c",
+      "source": "src/done/game/game_1D2B10.c",
       "symbol": "func_151A5D58"
     },
     {

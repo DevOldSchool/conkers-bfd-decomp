@@ -73,11 +73,12 @@ now one unit, `src/game/game_1D2B10.c`: 8 entries, 4,000 bytes, range SHA-1
 - **`func_151A6350` compiles to the ROM bytes only after `func_151A6068`.** With
   the project's compiler and flags, the same C body scores `CURRENT (2809)` as the
   only function of its file and `CURRENT (0)` when the functions before it are in
-  the same file. The difference is which stores make the compiler reload the vertex
-  pointer. IDO's code generator carries that state from one function to the next
-  within a file. No other form of the function tried so far matches, so this is
-  strong but indirect evidence that `func_151A6350` followed `func_151A6068` in
-  one file.
+  the same file. The difference is the reloads of the vertex pointer at
+  `0x4C($sp)`: compiled alone, the second and fourth vertices reload it after
+  each store, and the ROM does not. IDO's code generator carries that state from
+  one function to the next within a file. No other form of the function tried so
+  far matches, so this is strong but indirect evidence that `func_151A6350`
+  followed `func_151A6068` in one file.
 - **Nothing in `.text` marks a boundary.** The words before `0x1A5F70` and
   `0x1A6350` are the `jr $ra` and delay slot of the preceding function, with no
   padding after them. Both functions end on a 16-byte boundary by themselves, so

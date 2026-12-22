@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1D2B10.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151A6350
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct {
@@ -373,7 +368,6 @@ void *func_10022EC0(void *, const void *, u32);
 s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
 f32 func_150ADA68(void);
 extern u8 D_800A4AA0[], D_1000EF40[];
-extern f32 D_800A8D98, D_800A8D9C;
 
 #define RANDOM_U8() ((u8)func_150ADA20())
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
@@ -381,15 +375,12 @@ extern f32 D_800A8D98, D_800A8D9C;
 void func_151A6068(Game1D3420Object *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
     Game1D3420Spawn spawn;
     Game1D3420Extension extension;
-    Game1D3420Extension *payload;
     Game1D3420Effect *result;
-    Game1D3420Light light;
-    s32 position[3];
 
     extension.owner = arg0;
     extension.angle = 0.0f;
     extension.velocity = RAND_RANGE(-380.0f, 80.0f);
-    extension.scale = RAND_RANGE(D_800A8D9C, D_800A8D98);
+    extension.scale = RAND_RANGE(2700.0f, 1300.0f);
     extension.light = 0;
     extension.phase = RANDOM_U8();
     extension.step = (RANDOM_U8() & 3) + 4;
@@ -427,9 +418,13 @@ void func_151A6068(Game1D3420Object *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, 
     result = func_1513D2F0((s32)&spawn, (s32)D_800A4AA0,
         0, 0x28, 0, 0x20, 0, 0, 0, 0x1C, arg4, arg5);
     if (result != NULL) {
-        payload = &result->extension;
+        Game1D3420Extension *payload = &result->extension;
+
         func_10022EC0(payload, &extension, 0x1C);
         if (arg2 != 0) {
+            Game1D3420Light light;
+            s32 position[3];
+
             position[0] = arg0->position[0];
             position[1] = (arg0->height >> 1) + arg0->position[1];
             position[2] = arg0->position[2];
@@ -467,75 +462,69 @@ typedef struct {
     u8 pad120[6];
     u8 alpha;
 } Game1D3800Owner;
-void *func_10022EC0(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 extern f32 D_800DD1D8[], D_800DD1E8[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151A6350 CURRENT (3944) */
-Game1D3800Vertex *func_151A6350(Game1D3800Owner *owner, s32 arg1) {
-    Game1D3800Vertex *vertices, *result;
-    register f32 offsetZ, offsetX, scale, texture;
+Game1D3800Vertex *func_151A6350(Game1D3800Owner *owner, s16 arg1) {
+    Game1D3800Vertex *vertices;
+    Game1D3800Vertex *result;
+    f32 offsetZ;
+    f32 offsetX;
+    s32 firstS;
+    s32 lastS;
     u8 fresh;
-    register s32 firstS, lastS;
-    s32 tableOffset, edge;
-    register Game1D3800Vertex *current, *next;
-    u8 *slot;
 
-    func_151D5D60(owner->buffers, ((s16 *)&arg1)[1], 0x40, (void **)&vertices, &fresh);
+    func_151D5D60(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
-    if (vertices != 0) {
+    if (vertices != NULL) {
         if (fresh) {
-            slot = (u8 *)owner + ((s16 *)&arg1)[1] * 4;
-            func_10022EC0((*(Game1D3800Vertex **)(slot + 0x100)), owner->template, 0x40U);
-            func_10022EC0((*(Game1D3800Vertex **)(slot + 0x100)) + 4, owner->template, 0x40U);
+            func_10022EC0(owner->buffers[arg1], owner->template, 0x40);
+            func_10022EC0(owner->buffers[arg1] + 4, owner->template, 0x40);
         }
-        tableOffset = ((s16 *)&arg1)[1] * 4;
-        edge = 0x7C0;
     } else {
-        return 0;
+        return NULL;
     }
-    offsetZ = *(f32 *)((u8 *)D_800DD1D8 + tableOffset);
-    scale = owner->scale;
-    texture = owner->textureStart;
-    offsetZ *= scale;
-    offsetX = *(f32 *)((u8 *)D_800DD1E8 + tableOffset) * scale;
-    firstS = (s32)texture;
-    lastS = (s32)(texture + owner->textureLength);
-    vertices->x = (s16)(s32)(owner->x + offsetX);
-    vertices->y = (s16)(s32)owner->y;
-    vertices->z = (s16)(s32)(owner->z - offsetZ);
-    vertices->s = firstS;
-    vertices->t = edge;
-    vertices->alpha = owner->alpha;
-    vertices->flag = 0;
-    current = vertices + 1;
-    vertices = current;
-    next = current + 1;
-    current->x = (s16)(s32)(owner->x - offsetX);
-    current->y = (s16)(s32)owner->y;
-    current->t = 0;
-    current->s = firstS;
-    current->z = (s16)(s32)(owner->z + offsetZ);
-    current->flag = 0;
-    current->alpha = owner->alpha;
-    vertices = next;
-    next->x = (s16)(s32)(owner->x - offsetX);
-    vertices->y = (s16)(s32)(owner->y + owner->height);
-    vertices->z = (s16)(s32)(owner->z + offsetZ);
-    vertices->s = lastS;
-    vertices->t = 0;
-    vertices->alpha = 0;
-    vertices->flag = 0;
-    current = vertices + 1;
-    vertices = current;
-    current->x = (s16)(s32)(owner->x + offsetX);
-    current->y = (s16)(s32)(owner->y + owner->height);
-    current->t = edge;
-    current->alpha = 0;
-    current->flag = 0;
-    current->s = lastS;
-    current->z = (s16)(s32)(owner->z - offsetZ);
-    return result;
+    {
+        // Texture t of the bottom edge.
+        // RULE-EXCEPTION: block, the ROM loads 0x7C0 into $a1 at 0x151A63D4, before the D_800DD1D8 address; with the literal at both uses the load moves down to the trunc.w.s at 0x151A6420 (score 60)
+        s16 edge = 0x7C0;
+
+        // RULE-EXCEPTION: value-neutral cast, the s16 casts emit no code, but without them mfc1 $t3,$ft0 at 0x151A6428 uses $v1 and the temporaries after it shift (score 415); as s16 locals the frame is 0x48, not 0x50 (score 240)
+        firstS = (s16)owner->textureStart;
+        lastS = (s16)(owner->textureStart + owner->textureLength);
+        offsetZ = D_800DD1D8[arg1] * owner->scale;
+        offsetX = D_800DD1E8[arg1] * owner->scale;
+        vertices->x = owner->x + offsetX;
+        vertices->y = owner->y;
+        vertices->z = owner->z - offsetZ;
+        vertices->s = firstS;
+        vertices->t = edge;
+        vertices->alpha = owner->alpha;
+        vertices->flag = 0;
+        vertices++;
+        vertices->x = owner->x - offsetX;
+        vertices->y = owner->y;
+        vertices->z = owner->z + offsetZ;
+        vertices->s = firstS;
+        vertices->t = 0;
+        vertices->alpha = owner->alpha;
+        vertices->flag = 0;
+        vertices++;
+        vertices->x = owner->x - offsetX;
+        vertices->y = owner->y + owner->height;
+        vertices->z = owner->z + offsetZ;
+        vertices->s = lastS;
+        vertices->t = 0;
+        vertices->alpha = 0;
+        vertices->flag = 0;
+        vertices++;
+        vertices->x = owner->x + offsetX;
+        vertices->y = owner->y + owner->height;
+        vertices->z = owner->z - offsetZ;
+        vertices->s = lastS;
+        vertices->t = edge;
+        vertices->alpha = 0;
+        vertices->flag = 0;
+        return result;
+    }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151A6350 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1D2B10/func_151A6350.s")

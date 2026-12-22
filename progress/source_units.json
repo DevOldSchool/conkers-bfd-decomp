@@ -15221,15 +15221,15 @@
         "func_151A6068",
         "func_151A6350"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x1A6600",
           "start": "0x1A5660",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_1D2B10.c"
+      "source": "src/done/game/game_1D2B10.c"
     },
     {
       "boundary_evidence": {
