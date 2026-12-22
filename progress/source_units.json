@@ -1542,15 +1542,15 @@
       "functions": [
         "func_150A7CB0"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0xA7D00",
           "start": "0xA7CB0",
-          "state": "raw_asm"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_D5160.c"
+      "source": "src/done/game/game_D5160.c"
     },
     {
       "boundary_evidence": {

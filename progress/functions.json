@@ -5405,22 +5405,21 @@
       "symbol": "func_15007A20"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 60,
-        "reason": "Baseline60 onlyfinal38store scheduling. Volatiletail120; concretefloatmatrix/formals3295 addsFPmoves/stores. Original localtype/function restored60; no useful new hypothesis. Round19 2026-10-22: randomized permuter 60 s (seed 325937670) no exact; best CURRENT (60).",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 80,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150A7CB0",
           "vram": "0x150A7CB0"
         }
       },
-      "source": "src/game/game_D5160.c",
+      "source": "src/done/game/game_D5160.c",
       "symbol": "func_150A7CB0"
     },
     {

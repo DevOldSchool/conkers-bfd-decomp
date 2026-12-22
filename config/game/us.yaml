@@ -260,7 +260,7 @@ segments:
       - [0xA7B80, c, game/game_D5030]
       - [0xA7BC0, c, game/game_D5070]
       - [0xA7C10, c, game/game_D50C0]
-      - [0xA7CB0, c, game/game_D5160]
+      - [0xA7CB0, c, done/game/game_D5160]
       - [0xA7D00, c, game/game_D51B0]
       - [0xA7DA0, c, game/game_D5250]
       - [0xA7DF0, c, game/game_D52A0]
