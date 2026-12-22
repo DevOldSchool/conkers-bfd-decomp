@@ -7,7 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-struct Blood36C3CActor;
 void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);

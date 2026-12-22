@@ -11,7 +11,6 @@ void func_10010630(u16, void *, s32, s16, u16);
 void func_15060F28(u8 *, s32);
 void func_1507CD64(void *, s32);
 void *func_15083E90(u8);
-struct Blood36C3CActor;
 void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
 

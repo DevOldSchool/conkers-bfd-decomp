@@ -857,7 +857,6 @@ s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 void func_1515FC34(s32 arg0, s32 arg1) {
     func_1505D024((void *)arg0, 0x33, 0xC000, -1);
 }
-struct Blood36C3CActor;
 void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
 void func_1507CD64(u8 *, s32);

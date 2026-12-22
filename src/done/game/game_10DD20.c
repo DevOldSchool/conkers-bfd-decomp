@@ -28,7 +28,6 @@ f32 func_150ADA68(void);
 void *func_150E7FEC(f32, s32, void *, void *, s16, u8, u8, u8, u8, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
-struct Blood36C3CActor;
 void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_151D40D4(void *, s32, s32, s32, s32, s32, s32, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);

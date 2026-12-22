@@ -492,7 +492,6 @@ typedef struct GameEC420Spawn {
     f32 field68;
 } GameEC420Spawn;
 
-struct Blood36C3CActor;
 void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_15153634(GameEC420Spawn *, u8, u8, s32);
 

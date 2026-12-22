@@ -675,7 +675,7 @@ struct struct127 {
     s32 unk2E8;
     s32 unk2EC;
     u8  pad2F0[0x4];
-    void *unk_2F4;      // list of attached effects (func_1514EC1C adds, func_1514ECE0 finds)
+    void *unk_2F4;      // attached effects (func_1514EC1C adds, func_1514ECE0 finds); game_83300.c reads the head's first floats as a position
     u16 unk2F8;  // animation flags; wait animation?
     u8  unk2FA;  // visible
     u8  unk2FB;
