@@ -20,7 +20,7 @@ typedef struct Game71820Node {
     u8 padF;
 } Game71820Node;
 
-extern Game71820Node *D_800CBE00;
+extern struct Game71820Node *D_800CBE00;
 extern s32 D_800BE9E4;
 void *func_10003C40(s32, s32, s32, s32);
 void func_100043B4(void *, s32);
@@ -33,26 +33,6 @@ typedef struct Game71820Bounds {
     s16 horizontal_extent;
     s16 depth_extent;
 } Game71820Bounds;
-
-typedef struct Game71820Global {
-    s32 unk_0;
-    u8 unk_4;
-    u8 unk_5;
-    u8 unk_6[0xE];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad20[8];
-    f32 unk_28;
-    u8 unk_2C[0x81];
-    u8 unk_AD;
-    u8 unk_AE[0x4A];
-    u32 flagsF8;
-    u8 padFC[0x179];
-    u8 status275;
-    u8 pad276[0xA6];
-    Game71820Bounds *bounds;
-} Game71820Global;
 
 typedef struct Game71820Volume {
     u8 pad0[6];
@@ -67,23 +47,23 @@ typedef struct Game71820Volume {
     u8 pad17;
 } Game71820Volume;
 
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 void func_15044370(void) {
     D_800CBD9C = 0;
 }
-extern u8 D_80089120;
+extern u8 D_80089120[];
 extern u8 D_80089123;
 extern u8 D_800CBDD3;
 extern f32 D_800CBDF4;
 extern f32 D_800CBDF8;
 extern u8 D_800DBE62;
 void func_1510F800(s32);
-void func_15044660(Game71820Global *, f32, f32, f32);
-s32 func_150AB1F0(f32, f32, f32, Game71820Global *, s32);
-void func_150AC3E4(f32, f32, f32, Game71820Global *, s32);
+void func_15044660(struct127 *, f32, f32, f32);
+s32 func_150AB1F0(f32, f32, f32, struct127 *, s32);
+void func_150AC3E4(f32, f32, f32, struct127 *, s32);
 
-s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, Game71820Global *arg3, s32 arg4, s32 arg5) {
+s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, struct127 *arg3, s32 arg4, s32 arg5) {
     s32 index;
     s32 total;
     s32 saved_mode;
@@ -92,17 +72,17 @@ s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, Game71820Global *arg3, s32 arg4,
     D_800CBDF4 = -32768.0f;
     D_800CBDF8 = -32768.0f;
     total = 0;
-    arg3->status275 = 0;
+    arg3->unk_275 = 0;
     func_15044660(arg3, arg0, arg1, arg2);
     saved_mode = D_800CBDD3;
     for (active = &D_80089123, index = 3; index >= 0; index--, active--) {
-        if (*active == 1 && (index != 3 || !(arg3->flagsF8 & 0x200))) {
+        if (*active == 1 && (index != 3 || !(arg3->unkF8 & 0x200))) {
             func_1510F800(index);
             if (D_800DBE62 == 0) continue;
             total += func_150AB1F0(arg0, arg1, arg2, arg3, arg4);
         }
     }
-    active = &D_80089120;
+    active = D_80089120;
     index = 0;
     if (arg5 != 0) {
         do {
@@ -146,7 +126,7 @@ extern s8 D_8008FD8C;
 extern f32 D_800CBDD8;
 extern f32 D_800CBDDC;
 
-void func_15044660(Game71820Global *arg0, f32 arg1, f32 arg2, f32 arg3) {
+void func_15044660(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3) {
     s16 height;
     s16 width;
     s16 depth;
@@ -155,31 +135,31 @@ void func_15044660(Game71820Global *arg0, f32 arg1, f32 arg2, f32 arg3) {
 
     func_1507C3E0(arg0, &height, &width, &depth);
     // RULE-EXCEPTION: uninitialised read, index is left unset for kinds 0x2C-0x2E and the reference loads it from a slot it never stores (0x150446CC lw $a3,0x20($sp)); initialising it scores 805
-    if (arg0->unk_0 == 0x2D || arg0->unk_0 == 0x2E || arg0->unk_0 == 0x2C) {
+    if (arg0->interaction_state == 0x2D || arg0->interaction_state == 0x2E || arg0->interaction_state == 0x2C) {
         D_800CBDDC = 0.0f;
         D_800CBDD8 = height;
     } else {
-        height += fabsf(arg2 - arg0->y);
-        index = ((u8 *)arg0 - D_800CC2D0) / 0x32C;
+        height += fabsf(arg2 - arg0->y_position);
+        index = arg0 - D_800CC2D0;
     }
-    if (arg0->unk_5 == 5) {
+    if (arg0->unk5 == 5) {
         D_800CBDDC = 0.0f;
         D_800CBDD8 = height;
-    } else if (arg0->unk_AD != 0) {
+    } else if (arg0->in_water != 0) {
         D_800CBDD8 = height;
         D_800CBDDC = height >> 1;
-    } else if (arg0->unk_4 == 0x53) {
+    } else if (arg0->id == 0x53) {
         D_800CBDD8 = height;
         D_800CBDDC = height >> 1;
-    } else if (arg0->unk_4 == 0x28) {
+    } else if (arg0->id == 0x28) {
         // RULE-EXCEPTION: constant-only local, offset = 20 mirrors the 0x25 branch; the literal form swaps $f16/$f18 from 0x150447F0 (add.s $f4,$f18,$f16) and scores 60
         offset = 20;
         D_800CBDD8 = height - offset;
         D_800CBDDC = offset + D_800CBDD8 * 0.5f;
-    } else if (index >= 0 && index < D_8008FD8C && arg0->unk_28 != 0.0f) {
+    } else if (index >= 0 && index < D_8008FD8C && arg0->unk28 != 0.0f) {
         D_800CBDD8 = height;
         D_800CBDDC = height >> 1;
-    } else if (arg0->unk_4 == 0x25) {
+    } else if (arg0->id == 0x25) {
         offset = height / 2;
         D_800CBDD8 = height - offset;
         D_800CBDDC = offset + D_800CBDD8 * 0.5f;
@@ -306,7 +286,7 @@ void func_15044A28(void) {
     }
 }
 s32 func_15044B78(Game71820Volume *arg0) {
-    Game71820Global *global;
+    struct127 *global;
     f32 angle_sin;
     f32 angle_cos;
     f32 delta_x;
@@ -319,14 +299,14 @@ s32 func_15044B78(Game71820Volume *arg0) {
     s32 horizontal_extent;
     s32 depth_extent;
 
-    global = (Game71820Global *)D_800CC2D0;
-    bounds = global->bounds;
+    global = D_800CC2D0;
+    bounds = (Game71820Bounds *)global->unk31C;
     vertical_offset = bounds->vertical_offset >> 1;
     horizontal_extent = bounds->horizontal_extent;
     depth_extent = bounds->depth_extent;
-    delta_x = global->x - arg0->x;
-    adjusted_y = (global->y - arg0->y) + vertical_offset;
-    delta_z = global->z - arg0->z;
+    delta_x = global->x_position - arg0->x;
+    adjusted_y = (global->y_position - arg0->y) + vertical_offset;
+    delta_z = global->z_position - arg0->z;
     angle_sin = func_15048A40(arg0->type);
     angle_cos = func_150489B0(arg0->type);
     temp = (delta_z * angle_cos) + (delta_x * angle_sin);
@@ -371,29 +351,29 @@ s32 func_15044D40(void *arg0) {
     return 0;
 }
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 void func_15044DA0(void) {
-    if ((D_800CC2D0[0x104] == 0) && (D_800CC2D0[0x125] == 0)) {
-        func_1505D024(D_800CC2D0, 5, *(u16 *)(D_800CC2D0 + 0x7A), -1);
+    if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0)) {
+        func_1505D024(D_800CC2D0, 5, D_800CC2D0[0].unk7A, -1);
     }
 }
 /* Call context: func_1505D024: unique active project prototype */
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 
 void func_15044DE8(void) {
-    if ((D_800CC2D0[0x104] == 0) && (D_800CC2D0[0x125] == 0) && (D_800C35EA != 1)) {
-        func_1505D024(D_800CC2D0, 4, *(u16 *)(D_800CC2D0 + 0x7A), -1);
+    if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0) && (D_800C35EA[0] != 1)) {
+        func_1505D024(D_800CC2D0, 4, D_800CC2D0[0].unk7A, -1);
     }
 }
 void func_15044E40(void) {
-    if ((D_800CC2D0[0x104] == 0) && (D_800CC2D0[0x125] == 0)) {
-        func_1505D024(D_800CC2D0, 0x40, *(u16 *)(D_800CC2D0 + 0x7A), -1);
+    if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0)) {
+        func_1505D024(D_800CC2D0, 0x40, D_800CC2D0[0].unk7A, -1);
     }
 }
 void func_15044E88(void) {
-    if ((D_800CC2D0[0x104] == 0) && (D_800CC2D0[0x125] == 0)) {
-        func_1505D024(D_800CC2D0, 1, *(u16 *)(D_800CC2D0 + 0x7A), -1);
+    if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0)) {
+        func_1505D024(D_800CC2D0, 1, D_800CC2D0[0].unk7A, -1);
     }
 }
 
@@ -407,8 +387,8 @@ typedef struct Game71820Candidate {
 s32 func_150A3A70(s32, s32);
 void func_1510F800(s32);
 extern Game71820Candidate D_800D3300[];
-extern u8 *D_800DBE3C;
-extern s32 **D_800DBE5C;
+extern s16 *(*D_800DBE3C)[3];
+extern s32 *D_800DBE5C;
 extern f32 D_800DBE68;
 extern f32 D_800DBE6C;
 extern f32 D_800DBE70;
@@ -464,7 +444,7 @@ s32 func_15044ED0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
             *(s16 *)(output + 8) = point[2];
         }
         {
-            s32 diff = ((u8 *)candidate->sources - D_800DBE3C) / 12;
+            s32 diff = (s16 *(*)[3])candidate->sources - D_800DBE3C;
             arg2->object = (s32)D_800DBE5C[diff];
         }
         arg2->flags |= 5;
@@ -518,7 +498,7 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         u32 copy_index;
         u8 *output;
         s32 offset;
-        s32 **objects;
+        s32 *objects;
 
         candidate = &D_800D3300[best];
         source = candidate->sources;
@@ -534,8 +514,8 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         }
         objects = D_800DBE5C;
         if (objects) {
-            s32 diff = (u8 *)candidate->sources - D_800DBE3C;
-            arg2->object = (s32)objects[diff / 12];
+            s32 diff = (s16 *(*)[3])candidate->sources - D_800DBE3C;
+            arg2->object = objects[diff];
         } else {
             arg2->object = 0;
         }
@@ -739,7 +719,7 @@ void func_150A44F0(s32, void *, s32);
 extern u8 D_800D3830[];
 extern s32 D_800DBEF4;
 
-extern u8 D_800D37E0[];
+extern u16 D_800D37E0[40];
 
 u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     s32 count;
@@ -790,7 +770,7 @@ u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         arg3->field20 = surface_index * 0xA0 + D_800DBEF4;
         materials = ((Game71820Surface *)arg3->field20)->materials;
         if (materials != 0) {
-            s32 triangle_index = ((u8 *)source - D_800DBE3C) / 12 - ((Game71820Surface *)arg3->field20)->first_triangle;
+            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - ((Game71820Surface *)arg3->field20)->first_triangle;
             arg3->object = materials[triangle_index];
         } else {
             arg3->object = ((Game71820Surface *)arg3->field20)->default_material;
@@ -863,7 +843,7 @@ u8 func_15045AE4(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         arg3->field20 = surface_index * 0xA0 + D_800DBEF4;
         materials = ((Game71820Surface *)arg3->field20)->materials;
         if (materials != 0) {
-            s32 triangle_index = ((u8 *)source - D_800DBE3C) / 12 - ((Game71820Surface *)arg3->field20)->first_triangle;
+            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - ((Game71820Surface *)arg3->field20)->first_triangle;
             arg3->object = materials[triangle_index];
         } else {
             arg3->object = ((Game71820Surface *)arg3->field20)->default_material;
@@ -936,7 +916,7 @@ s32 func_15045D48(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         arg3->field20 = surface_index * 0xA0 + D_800DBEF4;
         materials = ((Game71820Surface *)arg3->field20)->materials;
         if (materials != 0) {
-            s32 triangle_index = ((u8 *)source - D_800DBE3C) / 12 - ((Game71820Surface *)arg3->field20)->first_triangle;
+            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - ((Game71820Surface *)arg3->field20)->first_triangle;
             *(s32 *)((u8 *)arg3 + 0x18) = materials[triangle_index];
         } else {
             *(s32 *)((u8 *)arg3 + 0x18) = ((Game71820Surface *)arg3->field20)->default_material;
@@ -1005,7 +985,7 @@ s32 func_15045F8C(Vec3f *arg0, f32 arg1, void *arg2, Game71820Hit *arg3) {
         arg3->field20 = surface_index * 0xA0 + D_800DBEF4;
         materials = ((Game71820Surface *)arg3->field20)->materials;
         if (materials != 0) {
-            s32 triangle_index = ((u8 *)source - D_800DBE3C) / 12 - ((Game71820Surface *)arg3->field20)->first_triangle;
+            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - ((Game71820Surface *)arg3->field20)->first_triangle;
             *(s32 *)((u8 *)arg3 + 0x18) = materials[triangle_index];
         } else {
             *(s32 *)((u8 *)arg3 + 0x18) = ((Game71820Surface *)arg3->field20)->default_material;

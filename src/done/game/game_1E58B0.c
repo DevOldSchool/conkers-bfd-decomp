@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1E58B0.c
@@ -8,7 +9,6 @@
 
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-extern u8 D_800AA490;
 
 typedef struct Game1E58B0SpawnPacket {
     u8 kind;
@@ -92,7 +92,6 @@ void *func_151B8400(void *arg0) {
     }
     return result;
 }
-extern f32 D_800BE9A4;
 
 s32 func_151B85AC(void *arg0) {
     typedef struct {
@@ -117,8 +116,6 @@ s32 func_151B85AC(void *arg0) {
 void func_151B863C(void *arg0, s16 arg1) {
     func_1513FA70(arg0, arg1);
 }
-extern f32 D_800AA4C8;
-extern f32 D_800DCA24;
 
 // Returns func_15134908's result: v0 is left as that call sets it (jal at 0x151B86DC), and func_151C0698 stores it (sw v0,0x8C at 0x151C0E64).
 void *func_151B8668(s32 arg0, u8 arg1, s32 arg2) {
@@ -150,7 +147,6 @@ void func_15143794(s16, s16, f32, void *);
 s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,
                     s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
-extern f32 D_800BE9A8;
 
 void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, void *arg6) {
@@ -204,9 +200,9 @@ typedef struct Game1E58B0ActorDescriptor {
     f32 field24;
     f32 field28;
     f32 field2C;
-    Vec3i field30;
-    Vec3i field3C;
-    Vec3i field48;
+    Vec3f field30;
+    Vec3f field3C;
+    Vec3f field48;
     f32 field54;
     s32 field58;
     s32 field5C;
@@ -221,7 +217,6 @@ typedef struct Game1E58B0ChoiceTable {
 
 struct Game15D730CopyBlock;
 extern Game1E58B0ChoiceTable D_800AA4B8;
-extern Vec3i D_800A5480;
 
 void *func_151B8908(void *arg0) {
     s32 flags;
@@ -246,7 +241,7 @@ void *func_151B8908(void *arg0) {
     descriptor.fields14[7] = 0xFF;
     descriptor.fields14[8] = 0xFF;
     descriptor.field28 = descriptor.field2C = (func_150ADA68() * 500.0f) + 900.0f;
-    descriptor.field30 = *(Vec3i *)((u8 *)arg0 + 0x38);
+    descriptor.field30 = *(Vec3f *)((u8 *)arg0 + 0x38);
     descriptor.field3C = D_800A5480;
     descriptor.field48 = D_800A5480;
     descriptor.field1E = 1;

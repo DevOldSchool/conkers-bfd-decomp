@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_143DE0.c
@@ -26,20 +27,9 @@ void func_15116984(void *arg0) {
         func_151169B4(arg0);
     }
 }
-typedef struct Game143DE0Sound {
-    s16 sound;
-    u8 pad2[6];
-    s16 endSound;
-    s16 threshold;
-} Game143DE0Sound;
-
-extern s32 D_800BE9E4;
-extern Game143DE0Sound D_80089260[];
 void func_15114D24(s32, s32, s32, s16, s32, s32);
 
 void func_15116BAC(u8 *);
-extern s16 D_80089264[][6];
-extern s16 D_80089268[][6];
 
 void func_151169B4(void *arg0) {
     s32 step;
@@ -60,7 +50,7 @@ void func_151169B4(void *arg0) {
         }
         step = *(s32 *)((u8 *)arg0 + 0x3C) & 0xFFFF03FF;
         if (index != 0 && *(u16 *)((u8 *)arg0 + 0x74) == 0) {
-            sound = D_80089260[index].sound;
+            sound = D_80089260[index][0];
             if (sound != 0) {
                 func_15114D24((s32)arg0, sound, 0x5DC0, 0x7D0, 0xFA0, 0);
             }
@@ -116,8 +106,8 @@ void func_15116BAC(u8 *arg0) {
     played = 0;
     maximum = 0;
     rate = *(s32 *)(arg0 + 0x3C) & 0xFFFF03FF;
-    if (soundIndex != 0 && *(u16 *)(arg0 + 0x74) == 0 && D_80089260[soundIndex].sound != 0) {
-        func_15114D24((s32)arg0, D_80089260[soundIndex].sound, 0x5DC0, 0x7D0, 0xFA0, 0);
+    if (soundIndex != 0 && *(u16 *)(arg0 + 0x74) == 0 && D_80089260[soundIndex][0] != 0) {
+        func_15114D24((s32)arg0, D_80089260[soundIndex][0], 0x5DC0, 0x7D0, 0xFA0, 0);
         played = 1;
     }
     current = (s16 *)(arg0 + 0x10);
@@ -146,14 +136,13 @@ void func_15116BAC(u8 *arg0) {
         }
         delta[i] = current[i] - delta[i];
     }
-    if (soundIndex != 0 && D_80089260[soundIndex].endSound != 0) {
-        maximum -= (D_80089260[soundIndex].threshold * rate) >> 1;
+    if (soundIndex != 0 && D_80089260[soundIndex][4] != 0) {
+        maximum -= (D_80089260[soundIndex][5] * rate) >> 1;
         if (maximum <= 0 && (-step < maximum || played != 0)) {
-            func_15114D24((s32)arg0, D_80089260[soundIndex].endSound, 0x5DC0, 0x7D0, 0xFA0, 0);
+            func_15114D24((s32)arg0, D_80089260[soundIndex][4], 0x5DC0, 0x7D0, 0xFA0, 0);
         }
     }
 }
-extern s32 D_800BE9E4;
 
 void func_15116D7C(f32 *arg0) {
     f32 step = *(s32 *)((u8 *)arg0 + 0x3C) * 0.00390625f;
@@ -221,7 +210,6 @@ s32 func_10003C40(s32, s32, s32, s32);
 void func_10004514(s32, s32, s32, s32);
 extern Game143DE0RomRange D_8002AAD0[];
 extern Game143DE0MorphAnim D_80089320[];
-extern u8 D_800BE9C0;
 
 void func_15116EA4(Game143DE0Morph *arg0) {
     s32 size;
@@ -293,7 +281,6 @@ typedef struct Game143DE0Motion {
 
 
 
-extern Game143DE0Sound D_80089260[];
 f32 func_15048A70(f32, f32);
 void func_15114D24(s32, s32, s32, s16, s32, s32);
 f32 fabsf(f32);
@@ -313,8 +300,8 @@ f32 func_151172D8(Game143DE0Motion *arg0, f32 angle) {
     target = (f32)((arg0->packedTarget << 22) >> 22);
     if (angle != target || velocity != 0.0f) {
         if (velocity == 0.0f && (arg0->packedTarget >> 10) != 0) {
-            if (D_80089260[arg0->packedTarget >> 10].sound != 0) {
-                func_15114D24((s32)arg0, D_80089260[arg0->packedTarget >> 10].sound, 0x5DC0, 0xC8, 0x9C4, 0);
+            if (D_80089260[arg0->packedTarget >> 10][0] != 0) {
+                func_15114D24((s32)arg0, D_80089260[arg0->packedTarget >> 10][0], 0x5DC0, 0xC8, 0x9C4, 0);
             }
         }
         angle += velocity * (f32)D_800BE9E4;

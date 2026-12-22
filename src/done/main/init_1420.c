@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/main/init_1420.c
@@ -13,7 +14,7 @@
 #define bootstrap_region D_80043ED0
 #endif
 
-extern s32 bootstrap_region[];
+extern s32 bootstrap_region[508][2];
 void func_80001420(void);
 void func_80004074(s32);
 void func_80005B04(s32);
@@ -22,11 +23,7 @@ void func_800061F8(s32, s32);
 void func_80022C90(void *, s32);
 s32 func_80022DC0(void);
 void func_80022DE0(s32);
-void func_80022E00(void *);
-extern u8 D_1002AAD0;
-extern u8 D_80031AE0;
-extern s32 D_8003BE70;
-extern s32 D_8003BE74;
+void func_80022E00(OSThread *);
 
 void clear_bootstrap_region(void) {
     s32 a = 0;

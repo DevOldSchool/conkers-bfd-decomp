@@ -81,8 +81,8 @@ an existing vertex pointer at `150A45F8..150A4600` or a newly allocated
 vertex-count-times-16 buffer at `150A464C..150A4664`. Object vertex source
 `+28` and count `+16` feed the coordinate transforms and 16-byte output stride
 at `150A47C0..150A4894`. `15114AF4..15114B20` decrements the paired countdown
-or releases/clears an expired pointer. This supports `objectIndex` and
-`cacheSlotOffset`; the reset itself does not release geometry.
+or releases/clears an expired pointer. This supports `objectIndex`,
+which now indexes both arrays; the reset itself does not release geometry.
 
 ## Flag-gated actor masks
 

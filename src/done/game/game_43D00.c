@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_path.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_43D00.c
@@ -9,9 +10,6 @@
 
 /* Raw 1502B7F0 consumes count-selected word varargs and returns its size word. */
 s32 func_1502B7F0(s32 *, s32, ...);
-extern u8 D_800BE590;
-extern u16 D_800BE598[];
-extern s32 D_800BE5A8[];
 typedef struct Game43D00Slot {
     u8 pad0[2];
     u8 inactive;
@@ -34,17 +32,16 @@ typedef struct Game43D00Slot {
 } Game43D00Slot;
 
 extern Game43D00Slot *D_800D20FC;
-extern u8 D_800D2100;
 
 void func_15016850(void) {
     s32 i;
     s32 j;
     s32 found;
-    s32 size;
+    s32 *table;
     s32 id;
 
     D_800BE590 = 0;
-    size = 0;
+    table = NULL;
     for (i = 0; i < D_800D2100; i++) {
         id = D_800D20FC[i].kind;
         found = 0;
@@ -58,10 +55,10 @@ void func_15016850(void) {
             continue;
         }
         if (id < 0xBB) {
-            func_1502B7F0(&size, 2, 0x12, id);
+            func_1502B7F0((s32 *)&table, 2, 0x12, id);
         }
-        if (size != 0) {
-            D_800BE5A8[D_800BE590] = size;
+        if (table != NULL) {
+            D_800BE5A8[D_800BE590] = table;
             D_800BE598[D_800BE590] = id;
             D_800BE590++;
         }
@@ -79,16 +76,6 @@ s32 func_150859AC(s16, s16);
 s32 func_15083DA0(void);
 void func_1508295C(s32, s32, s32);
 void func_15172CA8(s32);
-extern u8 D_1A33F0[], D_1A34E0[], D_1A37E0[];
-extern u8 D_800D2101;
-extern s8 D_8008FD8C;
-extern s8 D_8008FD90;
-extern s32 D_800D1548;
-extern s32 D_800BE9F0;
-extern u16 D_800D2340;
-extern u8 *D_800D210C;
-extern s16 *D_800D2110;
-extern struct127 D_800CC2D0[];
 
 void func_150169A0(s32 arg0) {
     s32 j;
@@ -286,7 +273,6 @@ void func_150169A0(s32 arg0) {
     func_1508295C(arg0, 1, 0);
 }
 
-extern u8 *D_800D2108;
 typedef struct Game43D00Entry {
     s32 offset;
     s32 kind;

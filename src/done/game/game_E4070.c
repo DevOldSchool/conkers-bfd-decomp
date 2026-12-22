@@ -268,7 +268,7 @@ typedef struct {
 } GameE4070Descriptor;
 
 extern u8 D_80091924;
-extern s32 D_800BE638;
+extern s32 D_800BE638[5];
 
 void func_150B7220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     GameE4070Descriptor descriptor;
@@ -297,7 +297,7 @@ void func_150B7220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     descriptor.field35 = 0xFF;
     descriptor.field36 = 7;
     descriptor.field37 = 0x11;
-    width = D_800BE638;
+    width = D_800BE638[0];
     if (arg0 < (width >> 1)) {
         extent = width - arg0;
     } else {

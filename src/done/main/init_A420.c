@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/main/init_A420.c
@@ -11,11 +12,6 @@ f32 sqrtf(f32);
 f32 func_850487E0(f32);
 s32 func_850AD960(s32, s32, s32, s32);
 s32 func_850AD9A0(s32, s32, s32);
-extern f32 D_8002C200;
-extern f64 D_8002C208;
-extern f32 D_8002C210;
-extern f32 D_8002C214;
-extern f64 D_8002C218;
 
 s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
                   s32 distanceX, s32 distanceY, s32 distanceZ,
@@ -98,7 +94,6 @@ typedef struct SpatialPoint {
 } SpatialPoint;
 
 extern SpatialPoint **D_800D2104;
-extern u8 *D_800D2108;
 f32 func_850AD900(f32 *, f32 *);
 f32 func_850AD930(f32 *);
 void func_85049148(f32 *, f32, f32 *);

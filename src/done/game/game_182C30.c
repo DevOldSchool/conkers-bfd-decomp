@@ -40,7 +40,7 @@ Game182C30Effect *func_15155780(s32 arg0, s32 arg1) {
     return effect;
 }
 void *func_15155FD4(s32);
-extern u8 D_800CC37D[];
+extern u8 D_800CC37D;
 
 void func_151557FC(s32 arg0, s32 arg1, f32 arg2) {
     Game182C30Effect *effect;
@@ -51,7 +51,7 @@ void func_151557FC(s32 arg0, s32 arg1, f32 arg2) {
     }
     if (effect != 0) {
         effect->field98 = arg2;
-        if (D_800CC37D[arg0 * 0x32C] != 0) {
+        if ((&D_800CC37D)[arg0 * 0x32C] != 0) {
             effect->fieldE = 0;
             effect->field11 = 0;
             return;
@@ -63,7 +63,7 @@ void func_151557FC(s32 arg0, s32 arg1, f32 arg2) {
 void func_10010F30(s32, s32, s32, s32, s32);
 void *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 extern s32 D_800BE9E4;
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern u8 D_800D2E68;
 
 void func_1515589C(Game182C30Effect *arg0) {
@@ -73,11 +73,11 @@ void func_1515589C(Game182C30Effect *arg0) {
     s32 kind;
     s32 timer;
 
-    actor = D_800CC2D0 + (u8)arg0->field10 * 0x32C;
+    actor = (u8 *)D_800CC2D0 + (u8)arg0->field10 * 0x32C;
     index = (u8)arg0->field10;
     switch (arg0->field11) {
     case 0:
-        owner = *(u8 **)(D_800CC2D0 + index * 0x32C + 0x31C);
+        owner = (u8 *)D_800CC2D0[index].unk31C;
         if (owner != NULL) {
             kind = owner[0x75];
         } else {
@@ -96,7 +96,7 @@ void func_1515589C(Game182C30Effect *arg0) {
     case 1:
         timer = arg0->fieldE;
         timer -= D_800BE9E4;
-        if (timer <= 0 || (*(u8 **)(D_800CC2D0 + index * 0x32C + 0x31C))[0x75] == 0) {
+        if (timer <= 0 || D_800CC2D0[index].unk31C->unk75 == 0) {
             arg0->field11 = 2;
             timer = 0;
         }
@@ -105,7 +105,7 @@ void func_1515589C(Game182C30Effect *arg0) {
         if (arg0->field14 != NULL) {
             f32 height;
 
-            if ((*(u8 **)(D_800CC2D0 + index * 0x32C + 0x31C))[0x75] == 5) {
+            if (D_800CC2D0[index].unk31C->unk75 == 5) {
                 height = 85.0f;
             } else {
                 height = 0.0f;
@@ -119,7 +119,7 @@ void func_1515589C(Game182C30Effect *arg0) {
         }
         break;
     case 2:
-        if ((*(u8 **)(D_800CC2D0 + index * 0x32C + 0x31C))[0x75] == 0) {
+        if (D_800CC2D0[index].unk31C->unk75 == 0) {
             arg0->field11 = 0;
         }
         if (arg0->field14 != NULL) {
@@ -151,27 +151,12 @@ void func_1515589C(Game182C30Effect *arg0) {
 void *func_15096934(void *);
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern u8 D_800BE9C0;
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern s32 *D_800E03E0;
-
-typedef struct Game182C30Owner {
-    u8 pad0[0x75];
-    u8 kind;
-} Game182C30Owner;
-
-typedef struct Game182C30Actor {
-    u8 pad0[0x14];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad20[0x2FC];
-    Game182C30Owner *owner;
-    u8 pad320[0xC];
-} Game182C30Actor;
 
 Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
     u8 state;
-    Game182C30Actor *actor;
+    struct127 *actor;
     f32 angle;
     u8 index;
     f32 height;
@@ -179,8 +164,8 @@ Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
     state = arg1->field11;
     index = arg1->field10;
     if (state == 1 || state == 3) {
-        actor = &((Game182C30Actor *)D_800CC2D0)[index];
-        if (actor->owner->kind == 5) {
+        actor = &D_800CC2D0[index];
+        if (actor->unk31C->unk75 == 5) {
             height = 85.0f;
         } else {
             height = 0.0f;
@@ -189,9 +174,9 @@ Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
         gdl = func_15096934(gdl);
         func_15043D90((s32)&arg1->matrices[D_800BE9C0],
             0.0f, angle, 0.0f, 2.25f, 2.25f, 2.25f,
-            actor->x,
-            (actor->y + 160.0f + height + arg1->field98) + func_15048A40(arg1->field12) * 15.0f,
-            actor->z);
+            actor->x_position,
+            (actor->y_position + 160.0f + height + arg1->field98) + func_15048A40(arg1->field12) * 15.0f,
+            actor->z_position);
         gSPMatrix(gdl++, &arg1->matrices[D_800BE9C0], G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
         gSPClearGeometryMode(gdl++, G_ZBUFFER);
         gSPDisplayList(gdl++, *D_800E03E0);
@@ -255,7 +240,7 @@ typedef struct {
 } Game182C30Block;
 
 extern Game182C30Block D_800DCE50;
-extern Game182C30Block D_800DD190;
+extern s8 D_800DD190;
 
 void *func_15155FD4(s32 arg0) {
     Game182C30Node *node;
@@ -270,18 +255,18 @@ void *func_15155FD4(s32 arg0) {
     }
     return 0;
 }
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 void func_15156028(u8 *arg0, u8 **arg1, u8 arg2) {
     if (arg2 == 0) {
-        s32 index = (arg1[0] - D_800CC2D0) / 0x32C;
+        s32 index = (struct127 *)arg1[0] - D_800CC2D0;
 
         if (index >= 0 && index < 25 && index == arg0[0x10]) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        s32 first = (arg1[0] - D_800CC2D0) / 0x32C;
-        s32 second = (arg1[1] - D_800CC2D0) / 0x32C;
+        s32 first = (struct127 *)arg1[0] - D_800CC2D0;
+        s32 second = (struct127 *)arg1[1] - D_800CC2D0;
 
         if (first >= 0 && first < 25 && second >= 0 && second < 25) {
             if (first == arg0[0x10]) {

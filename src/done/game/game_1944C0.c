@@ -210,9 +210,9 @@ typedef struct Game74F8Entry {
 } Game74F8Entry;
 void func_15168F84(s32, s32 *, s32 *);
 extern s32 D_8003C8E0;
-extern u8 D_80089470[];
+extern Mtx D_80089470;
 extern u8 D_800BE9C0;
-extern s32 D_800BE9C8[];
+extern Gfx *D_800BE9C8[2];
 extern s32 D_800BEBA4;
 extern u8 D_800D2DAB;
 extern u32 D_800DD1B0;
@@ -224,7 +224,9 @@ extern s16 D_800DD1F8;
 extern s32 D_800DD1FC, D_800DD200;
 extern s16 D_800DD204, D_800DD206;
 extern s32 D_800DD208, D_800DD20C, D_800DD210, D_800DD214, D_800DD218, D_800DD21C;
-extern s32 D_800DD220, D_800DD224, D_800DD228;
+extern s32 D_800DD220, D_800DD224;
+struct GameC2350Input;
+extern struct GameC2350Input *D_800DD228;
 
 s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     s32 column;
@@ -239,7 +241,7 @@ s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     s32 overflowed;
     s32 overflow;
 
-    { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDA380003; command->w1 = (u32)D_80089470; }
+    { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDA380003; command->w1 = (u32)&D_80089470; }
     func_15168F84(arg1, &start, &end);
     for (column = start; column < end; column++) {
         if (((Game74F8Entry *)&D_8008B4A8)[column].draw != NULL) {
@@ -254,7 +256,7 @@ s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
                     mark1 = arg0;
                 }
                 D_800D2DAB = 0;
-                D_800DD228 = 0;
+                D_800DD228 = NULL;
                 D_800DD220 = 0;
                 D_800DD224 = 2;
                 D_800DD1B0 = -1;
@@ -289,7 +291,7 @@ s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
                         D_800DD198[D_800DD190] = ((Game1944C0ProcessNode *)node)->next;
                         prev = arg0;
                         arg0 = ((Game74F8Entry *)&D_8008B4A8)[column].draw(arg0, node, arg2);
-                        overflow = (D_800BEBA4 < ((arg0 - D_800BE9C8[D_800BE9C0]) >> 3)) ? 1 : 0;
+                        overflow = (D_800BEBA4 < (Gfx *)arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
                         if (overflow != 0) {
                             overflowed = 1;
                             arg0 = prev;
@@ -313,14 +315,14 @@ s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
                     arg0 = ((Game74F8Entry *)&D_8008B4A8)[column].post(arg0, column, arg2);
                 }
                 if (overflowed != 0) {
-                    overflow = (D_800BEBA4 < ((arg0 - D_800BE9C8[D_800BE9C0]) >> 3)) ? 1 : 0;
+                    overflow = (D_800BEBA4 < (Gfx *)arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
                     if (overflow != 0) {
                         command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xD9FFFFFF; command->w1 = 1;
                         return mark1;
                     }
                 }
                 if (((Game74F8Entry *)&D_8008B4A8)[column].mode == 0) {
-                    overflow = (D_800BEBA4 < ((arg0 - D_800BE9C8[D_800BE9C0]) >> 3)) ? 1 : 0;
+                    overflow = (D_800BEBA4 < (Gfx *)arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
                     if (overflow != 0) {
                         command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xD9FFFFFF; command->w1 = 1;
                         return mark0;
@@ -377,7 +379,7 @@ void func_15167AD8(void *arg0, u8 arg1, s32 arg2) {
     }
 }
 typedef void (*Game1944C0EffectCallback)(void);
-extern Game1944C0EffectCallback D_8008CA20[];
+extern void (*D_8008CA20[])(void);
 
 typedef struct Game1944C0AnimatedEffect {
     u8 pad0[0x10];
@@ -462,11 +464,6 @@ typedef struct {
 } Game1944C0RenderInput;
 
 typedef struct {
-    s32 word0;
-    s32 word1;
-} Game1944C0Flags;
-
-typedef struct {
     s16 values[5];
     u8 field1E;
     u8 pad0B[2];
@@ -485,7 +482,7 @@ typedef struct Game1944C0EffectData {
 s32 func_15142E24(s32, Game1944C0EffectData *, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *func_15142FBC(void *, s32, s32, u8 *);
 void *func_15095760(void *, s16 *);
-extern Game1944C0Flags D_800A4AC8[];
+extern s32 D_800A4AC8[28][2];
 
 void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
     void *object;
@@ -493,7 +490,7 @@ void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
     s32 **table;
     s16 frame;
     s32 value;
-    Game1944C0Flags *flags;
+    s32 *flags;
     s32 mode;
 
     // RULE-EXCEPTION: empty test, compiler-deleted; uopt drops both branches but keeps the shared index
@@ -520,8 +517,8 @@ void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
     } else if (arg1->field22 == 0xFF) {
         mode = 9;
     }
-    flags = &D_800A4AC8[mode];
-    object = func_15142FBC(object, 0x2C00, flags->word1 | flags->word0 | 4, (u8 *) &value);
+    flags = D_800A4AC8[mode];
+    object = func_15142FBC(object, 0x2C00, flags[0] | flags[1] | 4, (u8 *) &value);
     func_15095760(object, vals.values);
 }
 /* Call context: func_10023A10: unique active project prototype */
@@ -536,7 +533,7 @@ void *func_15167D84(void *arg0, s32 arg1, s32 arg2, s8 arg3, u8 arg4, s32 arg5) 
     ((s8 *)v0)[0x48] = arg3;
     return v0;
 }
-extern Game1944C0EffectCallback D_8008C9C8[];
+extern void (*D_8008C9C8[22])(void);
 extern s32 D_800BE9E4;
 
 typedef struct Game1944C0MovingEffect {
@@ -663,7 +660,7 @@ void func_15167E0C(Game1944C0MovingEffect *arg0) {
     }
 }
 extern void *D_800DBFF0;
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 extern u8 D_800907FC[];
 extern u8 D_8009053C[];
 void *func_1513F4E4(void *, u8, u8 *);
@@ -803,7 +800,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
         gdl = func_15142B7C(gdl, G_ZBUFFER | G_SHADE, 0);
         gdl = func_1513F4E4(gdl, kind, &changed);
         cycle = (arg1->flags & 0x200) ? G_CYC_2CYCLE : 0;
-        gdl = func_15142FBC(gdl, cycle | D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE, D_800A4AC8[mode].word0 | D_800A4AC8[mode].word1 | 4, &changed);
+        gdl = func_15142FBC(gdl, cycle | D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE, D_800A4AC8[mode][0] | D_800A4AC8[mode][1] | 4, &changed);
     } else {
         s32 type;
 
@@ -811,19 +808,19 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
         if (type != 5) {
             gdl = func_1513F4E4(gdl, 13, &changed);
             gdl = func_15142FBC(gdl, D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
-                                D_800A4AC8[3].word0 | D_800A4AC8[3].word1 | 4, &changed);
+                                D_800A4AC8[3][0] | D_800A4AC8[3][1] | 4, &changed);
         } else if (type == 3) {
             gdl = func_1513F4E4(gdl, 14, &changed);
             gdl = func_15142FBC(gdl, D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
-                                D_800A4AC8[3].word0 | D_800A4AC8[3].word1 | 4, &changed);
+                                D_800A4AC8[3][0] | D_800A4AC8[3][1] | 4, &changed);
         } else if (arg1->flags & 0x10) {
             gdl = func_1513F4E4(gdl, 13, &changed);
             gdl = func_15142FBC(gdl, D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
-                                D_800A4AC8[18].word0 | D_800A4AC8[18].word1 | 4, &changed);
+                                D_800A4AC8[18][0] | D_800A4AC8[18][1] | 4, &changed);
         } else {
             gdl = func_1513F4E4(gdl, 15, &changed);
             gdl = func_15142FBC(gdl, G_CYC_2CYCLE | D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
-                                D_800A4AC8[17].word0 | D_800A4AC8[17].word1 | 4, &changed);
+                                D_800A4AC8[17][0] | D_800A4AC8[17][1] | 4, &changed);
         }
     }
     red = arg1->red;
@@ -954,8 +951,7 @@ typedef struct Game168870State {
     s8 callback;
 } Game168870State;
 
-typedef void (*Game168870Callback)(void);
-extern Game168870Callback D_8008C9C8[];
+extern void (*D_8008C9C8[22])(void);
 extern u8 *D_8008CA4C[];
 extern s32 D_800BE9E4;
 
@@ -963,7 +959,7 @@ void func_15168870(Game168870State *arg0) {
     s32 speed;
     s32 maximum;
     s32 flags;
-    Game168870Callback callback;
+    void (*callback)(void);
 
     speed = arg0->speed;
     if (speed != 0) {
@@ -1135,8 +1131,7 @@ void func_15168B44(void *arg0)
     a->unk38 = (a2, 0);
   }
 }
-typedef void (*Game1944C0Callback)(void);
-extern Game1944C0Callback D_8008CA20[];
+extern void (*D_8008CA20[])(void);
 
 void func_15168BAC(void *arg0) {
     u8 temp_v0;
@@ -1555,7 +1550,7 @@ Gfx D_8008B480[] = {
 };
 
 Gfx D_8008B498[] = {
-    gsSPMatrix(D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPEndDisplayList(),
 };
 
@@ -2015,7 +2010,7 @@ Game1944C0Class D_8008B4A8[104] = {
         D_8008CB70, NULL, NULL, NULL, NULL, D_8008CB90, NULL, NULL, 1,
     },
 };
-Game1944C0EffectCallback D_8008C9C8[] = {
+void (*D_8008C9C8[22])(void) = {
     (Game1944C0EffectCallback)func_151B9964,
     (Game1944C0EffectCallback)func_151797B0,
     (Game1944C0EffectCallback)func_15168B44,

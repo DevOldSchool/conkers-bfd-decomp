@@ -124,13 +124,13 @@ void func_1507EEB8(u8 arg0, u8 *arg1) {
     }
     arg1[0] = arg0;
 }
-extern void *D_800D154C;
+extern struct127 *D_800D154C;
 
 void func_1507EEF4(void) {
     u8 *temp_v1;
     s32 temp_v0;
 
-    temp_v1 = (void *)(*(void **)((u8 *)D_800D154C + 0x31C));
+    temp_v1 = (u8 *)D_800D154C->unk31C;
     temp_v0 = *(u8 *)((u8 *)temp_v1 + 0x64);
     temp_v1 += 0x58;
     if (temp_v0 == 0) {
@@ -169,7 +169,7 @@ s32 func_1507F4C0(s32);
 void func_1507FF94(void *);
 extern u8 D_800C3E78;
 extern u8 D_800D18C0;
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 typedef struct GameAC030AnimationState {
     u8 mode;
@@ -191,23 +191,6 @@ typedef struct GameAC030NestedState {
     u8 unk_78;
 } GameAC030NestedState;
 
-typedef struct GameAC030RootState {
-    u8 unk_0[4];
-    u8 unk_4;
-    u8 unk_5[0x122];
-    u8 field_127;
-    u8 unk_128[0x11];
-    u8 unk_139;
-    u8 cooldown;
-    u8 unk_13B[0x8F];
-    u8 unk_1CA;
-    u8 unk_1CB[0x12D];
-    u16 unk_2F8;
-    u8 unk_2FA[0x22];
-    GameAC030NestedState *nested;
-    u8 unk_320[0xC];
-} GameAC030RootState;
-
 void func_1507EFD0(void) {
     GameAC030AnimationState *state;
     u8 candidates[40];
@@ -220,19 +203,19 @@ void func_1507EFD0(void) {
     s32 found;
     s32 id;
 
-    state = &((GameAC030RootState *)D_800D154C)->nested->animation;
+    state = &((GameAC030NestedState *)D_800D154C->unk31C)->animation;
     count = 0;
-    if (((GameAC030RootState *)D_800D154C)->cooldown != 0) {
-        if (((GameAC030RootState *)D_800D154C)->unk_139 < 0x21) {
-            func_1507EB80(candidates, &count, ((GameAC030RootState *)D_800D154C)->unk_139);
+    if (D_800D154C->unk_13A != 0) {
+        if (D_800D154C->unk_139 < 0x21) {
+            func_1507EB80(candidates, &count, D_800D154C->unk_139);
         }
     } else if (D_800D18C0 & 2) {
         func_1507EB80(candidates, &count, 3);
         D_800D18C0 = 0;
-    } else if (((GameAC030RootState *)D_800D154C)->nested->animation.delay != 0 &&
-               ((GameAC030RootState *)D_800D154C)->nested->unk_78 == 0) {
+    } else if (((GameAC030NestedState *)D_800D154C->unk31C)->animation.delay != 0 &&
+               D_800D154C->unk31C->unk78 == 0) {
         if (state->timer >= 0x79) {
-            ((GameAC030RootState *)D_800D154C)->nested->animation.delay = 0;
+            ((GameAC030NestedState *)D_800D154C->unk31C)->animation.delay = 0;
             state->timer = 0;
             state->field_C = 0;
             id = 0xC;
@@ -241,20 +224,20 @@ void func_1507EFD0(void) {
             id = 0xB;
         }
         func_1507EB80(candidates, &count, id);
-    } else if (((GameAC030RootState *)D_800D154C)->unk_1CA < 2) {
+    } else if (D_800D154C->health < 2) {
         func_1507EB80(candidates, &count, 0);
-    } else if (func_1515942C(&((GameAC030RootState *)D_800CC2D0)[D_800C3E78], 0, 0, -1, -1, -1) != 0) {
+    } else if (func_1515942C(&D_800CC2D0[D_800C3E78], 0, 0, -1, -1, -1) != 0) {
         func_1507EB80(candidates, &count, 0);
     } else if (state->timer >= func_1507F4C0(state->field_C)) {
         func_1507EEF4();
         choice = -1;
-        if (((GameAC030RootState *)D_800D154C)->unk_2F8 & 0x200) {
+        if (D_800D154C->unk2F8 & 0x200) {
             choice = 2;
-        } else if (((GameAC030RootState *)D_800D154C)->nested->unk_78 == 9) {
+        } else if (D_800D154C->unk31C->unk78 == 9) {
             choice = 5;
-        } else if (((GameAC030RootState *)D_800D154C)->nested->unk_78 == 0x23) {
+        } else if (D_800D154C->unk31C->unk78 == 0x23) {
             choice = 9;
-        } else if (((GameAC030RootState *)D_800D154C)->nested->unk_78 == 0x16) {
+        } else if (D_800D154C->unk31C->unk78 == 0x16) {
             choice = 0xA;
         } else if (func_1503195C(D_800D154C, 0x17, 0) != 0) {
             choice = 6;
@@ -264,7 +247,7 @@ void func_1507EFD0(void) {
             } else {
                 choice = 7;
             }
-        } else if (((GameAC030RootState *)D_800D154C)->unk_4 == 0x96 || D_800BE9F0 == 0x10 ||
+        } else if (D_800D154C->id == 0x96 || D_800BE9F0 == 0x10 ||
                    D_800BE9F0 == 0x1B || D_800BE9F0 == 0x1E || D_800BE9F0 == 0x26 ||
                    D_800BE9F0 == 0x2F || D_800BE9F0 == 0xE || D_800BE9F0 == 0x28 ||
                    D_800BE9F0 == 0x23 || D_800BE9F0 == 0x1C || D_800BE9F0 == 0x36 ||
@@ -316,7 +299,7 @@ s32 func_1507F454(void) {
     u8 sequence;
     s32 next;
 
-    animation = &((GameAC030RootState *)D_800D154C)->nested->animation;
+    animation = &((GameAC030NestedState *)D_800D154C->unk31C)->animation;
     sequence = animation->sequence;
     if (sequence == 0) {
         return 1;
@@ -353,14 +336,14 @@ s32 func_1507F4C0(s32 arg0) {
     random = func_150ADA20(range);
     return (random % range) + base;
 }
-void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
+void func_1505E650(struct127 *, u16, f32, f32, f32, f32, s32);
 extern u8 D_800B85A4[];
 
-void func_1507F54C(u8 *arg0) {
+void func_1507F54C(struct127 *arg0) {
     s32 id;
     s32 index;
 
-    index = arg0[0x13C];
+    index = arg0->unk13C;
     if (index >= 0x64) {
         switch (D_800B85A4[index * 0x32C]) {
         default:
@@ -420,37 +403,10 @@ typedef struct GameAC030Playback {
     u8 unk_1B2;
 } GameAC030Playback;
 
-typedef struct GameAC030Actor {
-    u8 pad0[5];
-    u8 mode;
-    u8 pad6[0x70];
-    u16 unk_76;
-    u8 pad78[2];
-    u16 unk_7A;
-    u8 pad7C[7];
-    u8 unk_83;
-    u8 pad84[5];
-    u8 unk_89;
-    u8 unk_8A;
-    u8 pad8B[0x1F];
-    u8 unk_AA;
-    u8 padAB[0x55];
-    u8 flags;
-    u8 pad101[0x3B];
-    u8 index;
-    u8 pad13D[0x8D];
-    u8 state;
-    u8 pad1CB[0x12D];
-    u16 animationFlags;
-    u8 pad2FA[0x22];
-    GameAC030Playback *playback;
-} GameAC030Actor;
-
-#define CURRENT_ACTOR ((GameAC030Actor *)D_800D154C)
 
 void func_1507CD64(void *, s32);
 extern s8 D_8008FD8C;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 extern u8 D_800BE616;
 
 void func_1507F640(void) {
@@ -463,12 +419,12 @@ void func_1507F640(void) {
 
     duration = 4.0f;
     speed = 1.0f;
-    if (D_800C35EA == 1 || CURRENT_ACTOR->mode == 4 || D_800C3E78 >= D_8008FD8C) {
+    if (D_800C35EA[0] == 1 || D_800D154C->unk5 == 4 || D_800C3E78 >= D_8008FD8C) {
         return;
     }
-    animation = &CURRENT_ACTOR->playback->animation;
+    animation = &((GameAC030Playback *)D_800D154C->unk31C)->animation;
     animation->mode = 1;
-    if ((CURRENT_ACTOR->animationFlags & 0x20) || CURRENT_ACTOR->playback->unk_120) {
+    if ((D_800D154C->unk2F8 & 0x20) || D_800D154C->unk31C->unk120) {
         return;
     }
     if (animation->pad1 > 0) {
@@ -476,24 +432,24 @@ void func_1507F640(void) {
         animation->timer = 0;
         return;
     }
-    if (!CURRENT_ACTOR->state) {
+    if (!D_800D154C->health) {
         func_1507CD64(D_800D154C, 0);
         return;
     }
-    if (CURRENT_ACTOR->unk_89 >= 250) {
-        CURRENT_ACTOR->unk_89 = 0;
+    if (D_800D154C->disable_run >= 250) {
+        D_800D154C->disable_run = 0;
     }
-    if (CURRENT_ACTOR->unk_8A == 255) {
-        CURRENT_ACTOR->unk_8A = 0;
+    if (D_800D154C->disable_jump == 255) {
+        D_800D154C->disable_jump = 0;
     }
-    CURRENT_ACTOR->unk_83 = 0;
-    CURRENT_ACTOR->unk_AA = 0;
-    CURRENT_ACTOR->unk_76 = CURRENT_ACTOR->unk_7A;
-    CURRENT_ACTOR->flags &= 0xFE;
-    CURRENT_ACTOR->animationFlags &= 0xFFF8;
+    D_800D154C->unk83 = 0;
+    D_800D154C->unkAA = 0;
+    D_800D154C->unk76 = D_800D154C->unk7A;
+    D_800D154C->unk100 &= 0xFE;
+    D_800D154C->unk2F8 &= 0xFFF8;
     // rom-evidence: lhu t4,0x2F8(a0) then sh t4,0x2F8(a0) after clearing flags
-    CURRENT_ACTOR->animationFlags = CURRENT_ACTOR->animationFlags;
-    playback = CURRENT_ACTOR->playback;
+    D_800D154C->unk2F8 = D_800D154C->unk2F8;
+    playback = (GameAC030Playback *)D_800D154C->unk31C;
     if (playback->unk_17) {
         s32 choice = 0x4F;
 
@@ -555,7 +511,7 @@ void func_1507F640(void) {
         func_1505E650(D_800D154C, id, speed, duration, 0.0f, 0.0f, 0);
         return;
     }
-    if (CURRENT_ACTOR->index >= 100) {
+    if (D_800D154C->unk13C >= 100) {
         func_1507F54C(D_800D154C);
         return;
     }
@@ -568,7 +524,7 @@ void func_1507F640(void) {
         s32 cursor;
 
         if (func_1507F454()) {
-            playback = CURRENT_ACTOR->playback;
+            playback = (GameAC030Playback *)D_800D154C->unk31C;
             if (playback->unk_198 && !animation->sequence) {
                 switch (playback->kind) {
                 case 3: id = 0x2C; break;
@@ -592,13 +548,13 @@ void func_1507F640(void) {
         frame = &((GameAC030Frame *)D_8009B8B0)[id];
         if (id == 0) {
             choice = -1;
-            playback = CURRENT_ACTOR->playback;
+            playback = (GameAC030Playback *)D_800D154C->unk31C;
             switch (playback->kind) {
             case 9: choice = 0x3A; break;
             case 35: choice = 0x42; break;
             case 22: choice = 0x44; break;
             default:
-                if (CURRENT_ACTOR->state == 1) {
+                if (D_800D154C->health == 1) {
                     choice = 0xE;
                 } else if (playback->unk_1A) {
                     choice = 0x25;
@@ -616,10 +572,9 @@ void func_1507F640(void) {
     }
 }
 
-#undef CURRENT_ACTOR
 typedef struct GameFC2CFrame { u8 pad0[6]; u8 flags; u8 pad7; } GameFC2CFrame;
 typedef struct GameFC2CSequence { u8 pad0[4]; u8 id; u8 frame; u8 flags; u8 pad7; } GameFC2CSequence;
-extern GameFC2CFrame D_8009B8B0[];
+extern struct GameFC2CFrame D_8009B8B0[];
 extern s32 D_800418B0[][16];
 extern u8 D_800419A0;
 extern s32 D_800D18C4;
@@ -640,7 +595,7 @@ void func_1507FC2C(void *arg0) {
     u8 *light;
     s32 changed;
 
-    sequence = (GameFC2CSequence *)((u8 *)((GameAC030RootState *)arg0)->nested + 0x58);
+    sequence = (GameFC2CSequence *)((u8 *)((struct127 *)arg0)->unk31C + 0x58);
     if (sequence->id != 0) {
         group = sequence->id;
         index = sequence->frame;
@@ -690,24 +645,24 @@ void func_1507FC2C(void *arg0) {
 void func_1507FC2C(void *);
 void func_1507FF94(void *);
 extern s32 D_800BE9E4;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 
-void func_1507FEA0(GameAC030RootState *arg0) {
+void func_1507FEA0(struct127 *arg0) {
     GameAC030AnimationState *anim;
     u8 cooldown;
     u16 timer;
     s16 delay;
     s32 limit;
 
-    if ((arg0->nested == NULL) || (arg0->field_127 == 0xFF)) {
+    if ((arg0->unk31C == NULL) || (arg0->unk127 == 0xFF)) {
         return;
     }
-    cooldown = arg0->cooldown;
-    anim = &arg0->nested->animation;
+    cooldown = arg0->unk_13A;
+    anim = &((GameAC030NestedState *)arg0->unk31C)->animation;
     if (cooldown != 0) {
-        arg0->cooldown = cooldown - 1;
+        arg0->unk_13A = cooldown - 1;
     }
-    if ((anim->mode == 1) && (D_800C35EA != 1)) {
+    if ((anim->mode == 1) && (D_800C35EA[0] != 1)) {
         limit = 0xFFFF - D_800BE9E4;
         timer = anim->timer;
         if (timer < limit) {
@@ -720,13 +675,13 @@ void func_1507FEA0(GameAC030RootState *arg0) {
         anim->field_C = 0;
         anim->field_D = 0;
     }
-    delay = arg0->nested->animation.delay;
+    delay = ((GameAC030NestedState *)arg0->unk31C)->animation.delay;
     if (delay != 0) {
         if (D_800BE9E4 < delay) {
-            arg0->nested->animation.delay = delay - D_800BE9E4;
+            ((GameAC030NestedState *)arg0->unk31C)->animation.delay = delay - D_800BE9E4;
         } else {
             func_1507FF94(arg0);
-            arg0->nested->animation.delay = 0;
+            ((GameAC030NestedState *)arg0->unk31C)->animation.delay = 0;
         }
     }
     func_1507FC2C(arg0);
@@ -760,14 +715,14 @@ typedef struct GameAC030TargetGroups {
     s32 entries[3];
 } GameAC030TargetGroups;
 
-s32 func_150A3194(s32, s32, s32, s32, s32);
+struct178 *func_150A3194(s32, s32, s32, s32, s32);
 s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 extern GameAC030TargetGroups D_80086C50;
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern GameAC030Target *D_800DCE50[];
 
 s32 func_1507FFD8(void *arg0) {
-    s32 found;
+    struct178 *found;
     f32 z;
     f32 limit;
     GameAC030TargetGroups groups;
@@ -784,12 +739,12 @@ s32 func_1507FFD8(void *arg0) {
     found = func_150A3194(4, 5, (s32)((GameAC030Position *)arg0)->position[0],
                           (s32)((GameAC030Position *)arg0)->position[1],
                           (s32)((GameAC030Position *)arg0)->position[2]);
-    if (found == 0) {
+    if (found == NULL) {
         found = func_150A3194(4, 11, (s32)((GameAC030Position *)arg0)->position[0],
                               (s32)((GameAC030Position *)arg0)->position[1],
                               (s32)((GameAC030Position *)arg0)->position[2]);
     }
-    if (found != 0) {
+    if (found != NULL) {
         groups = D_80086C50;
         limit = 1000000.0f;
         for (i = 0; i < 3; i++) {
@@ -806,7 +761,7 @@ s32 func_1507FFD8(void *arg0) {
                     squared += (z - ((GameAC030Position *)arg0)->position[2]) *
                                (z - ((GameAC030Position *)arg0)->position[2]);
                     if (squared < limit &&
-                        func_15037698(((u8 *)arg0 - D_800CC2D0) / 812, 0, 0, x, y, z,
+                        func_15037698((struct127 *)arg0 - D_800CC2D0, 0, 0, x, y, z,
                                       output, 90.0f, 0, 0) != 0) {
                         return 1;
                     }

@@ -280,7 +280,7 @@ void func_1519582C(void) {
     D_800E08E8 = D_800E08EC = 0;
     D_800E08F0 = -2;
 }
-extern u32 D_800B0E58[];
+extern s32 D_800B0E58[];
 
 s32 func_15195868(Gfx *commands, s32 texture, s32 occurrence, s32 *count) {
     s32 index;
@@ -381,7 +381,7 @@ s16 func_15195A84(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 s32 func_15195868(Gfx *, s32, s32, s32 *);
 
-s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
+s32 func_15195AA8(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     s32 occurrence;
     s32 index;
     s32 dimensions;
@@ -399,7 +399,7 @@ s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
         occurrence = 0;
     }
     do {
-        index = func_15195868((Gfx *)arg0, arg1, occurrence, &count);
+        index = func_15195868(arg0, arg1, occurrence, &count);
         if (index == -1) {
             arg3 = 0;
             continue;
@@ -416,8 +416,8 @@ s32 func_15195AA8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
         } else {
             key = arg1;
         }
-        dimensions = ((Gfx *)arg0)[index].words.w1;
-        position = ((Gfx *)arg0)[index].words.w0;
+        dimensions = arg0[index].words.w1;
+        position = arg0[index].words.w0;
         panel = (CharacterFlamethrowerPanel *)D_800E08E8;
         while (panel != 0 && panel->identity != 0) {
             panel = (CharacterFlamethrowerPanel *)panel->links.previous;
@@ -1151,7 +1151,7 @@ Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern CharacterFlamethrowerTexel D_800915B0;
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 
 Gfx *func_15197148(u8 *arg0, Gfx *arg1, s16 arg2) {
     Vtx_t *vtx;
@@ -1721,26 +1721,7 @@ typedef struct CharacterFlamethrowerPoint {
     u8 padC[0x18];
 } CharacterFlamethrowerPoint;
 
-typedef struct CharacterFlamethrowerCollisionActor {
-    s32 active;
-    u8 pad4[0x10];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad20[0x1B];
-    u8 generation;
-    u8 pad3C[0x29];
-    u8 disabled;
-    u8 pad66[0x14];
-    u16 unk7A;
-    u8 pad7C[0x68];
-    s16 radius;
-    s16 height;
-    s16 y_offset;
-    u8 padEA[0x242];
-} CharacterFlamethrowerCollisionActor;
-
-extern CharacterFlamethrowerCollisionActor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 s32 func_1505D024(void *, s32, u16, s32);
 s32 func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
@@ -1757,7 +1738,7 @@ s32 func_15198570(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerPoint *points;
     s32 index;
-    CharacterFlamethrowerCollisionActor *actor;
+    struct127 *actor;
     Vec3f position;
     f32 radius;
     f32 height;
@@ -1778,13 +1759,13 @@ s32 func_15198570(CharacterFlamethrowerActor *arg0) {
             index = arg0->point_capacity - 1;
         }
         position = points[index].position;
-        radius = actor->radius;
-        height = actor->height;
-        dx = position.x - actor->x;
-        dz = position.z - actor->z;
+        radius = actor->unkE4;
+        height = actor->unkE6;
+        dx = position.x - actor->x_position;
+        dz = position.z - actor->z_position;
         ratio = radius / height;
         scale = (1.0f + ratio) * 0.5f;
-        dy = position.y - (actor->y + (f32)actor->y_offset);
+        dy = position.y - (actor->y_position + (f32)actor->unkE8);
         dy *= scale;
         distance = dx * dx + dy * dy + dz * dz;
         if (distance < radius * radius) {
@@ -1805,7 +1786,7 @@ s32 func_15198570(CharacterFlamethrowerActor *arg0) {
 s32 func_151987CC(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerPoint *points;
-    CharacterFlamethrowerCollisionActor *actor;
+    struct127 *actor;
     s32 index;
     s32 i;
     Vec3f position;
@@ -1822,7 +1803,7 @@ s32 func_151987CC(CharacterFlamethrowerActor *arg0) {
     points = arg0->points;
     for (i = 0; i < 25; i++) {
         actor = &D_800CC2D0[i];
-        if (actor->active == 0 || actor->disabled != 0 || state->identity->unk3B == actor->generation) {
+        if (actor->interaction_state == 0 || actor->unk65 != 0 || state->identity->unk3B == actor->unique_id) {
             continue;
         }
         index = arg0->point_end;
@@ -1832,13 +1813,13 @@ s32 func_151987CC(CharacterFlamethrowerActor *arg0) {
                 index = arg0->point_capacity - 1;
             }
             position = points[index].position;
-            radius = actor->radius;
-            height = actor->height;
-            dx = position.x - actor->x;
-            dz = position.z - actor->z;
+            radius = actor->unkE4;
+            height = actor->unkE6;
+            dx = position.x - actor->x_position;
+            dz = position.z - actor->z_position;
             ratio = radius / height;
             scale = (1.0f + ratio) * 0.5f;
-            dy = position.y - (actor->y + (f32)actor->y_offset);
+            dy = position.y - (actor->y_position + (f32)actor->unkE8);
             dy *= scale;
             distance = dx * dx + dy * dy + dz * dz;
             if (distance < radius * radius + 2500.0f) {
@@ -2199,7 +2180,7 @@ void func_151993B4(CharacterFlamethrowerActor *arg0) {
     state->flags6 |= 4;
 }
 extern u8 D_800A8A9C;
-extern CharacterFlamethrowerSlot *D_800E0900[];
+extern struct CharacterFlamethrowerSlot *D_800E0900[6];
 
 void func_151993E4(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *temp_v0;
@@ -3157,8 +3138,8 @@ Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern u8 D_800BE616;
 extern u8 D_800D9C10[];
 extern u8 D_80091064[];
-extern s32 D_800A4AC8[][2];
-extern s32 D_800D2C9C;
+extern s32 D_800A4AC8[28][2];
+extern u32 D_800D2C9C;
 
 Gfx *func_1519B4B8(CharacterFlamethrowerActor *arg0, Gfx *arg1, s16 arg2) {
     CharacterFlamethrowerState *state;

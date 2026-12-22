@@ -1,17 +1,10 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_14EE80.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
-
-typedef struct {
-    u8 pad_0[0x14];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad_20[0x30C];
-} Game14EE80Actor;
 
 typedef struct {
     u8 pad_0[0x2BC];
@@ -23,9 +16,6 @@ typedef struct {
     f32 eye_y;
     f32 eye_z;
 } Game14EE80Bounds;
-
-extern s8 D_8008FD8C;
-extern Game14EE80Actor D_800CC2D0[];
 
 void func_151219D0(Game14EE80Bounds *arg0) {
     s32 i;
@@ -47,15 +37,15 @@ void func_151219D0(Game14EE80Bounds *arg0) {
     max_x = -10000.0f;
     sum_y = 0.0f;
     for (i = 0; i < D_8008FD8C; i++) {
-        x = D_800CC2D0[i].x;
+        x = D_800CC2D0[i].x_position;
         if (x < min_x) {
             min_x = x;
         }
         if (max_x < x) {
             max_x = x;
         }
-        z = D_800CC2D0[i].z;
-        sum_y += D_800CC2D0[i].y;
+        z = D_800CC2D0[i].z_position;
+        sum_y += D_800CC2D0[i].y_position;
         if (z < min_z) {
             min_z = z;
         }
@@ -70,11 +60,11 @@ void func_151219D0(Game14EE80Bounds *arg0) {
     arg0->target_z = center_z;
     extent = 0.0f;
     for (i = 0; i < D_8008FD8C; i++) {
-        x_extent = (D_800CC2D0[i].x - max_x) * 0.5f;
+        x_extent = (D_800CC2D0[i].x_position - max_x) * 0.5f;
         if (x_extent < 0.0f) {
             x_extent = 0.0f;
         }
-        z_extent = D_800CC2D0[i].z - center_z;
+        z_extent = D_800CC2D0[i].z_position - center_z;
         if (z_extent < 0.0f) {
             z_extent = -z_extent;
         }
@@ -105,7 +95,6 @@ typedef struct {
 } Game14EE80State;
 
 void func_15049688(void *, f32, void *, f32, f32, f32);
-extern f32 D_800A3430;
 
 void func_15121C00(Game14EE80State *arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4) {
     func_15049688(&arg0->field_37C, arg1, &arg0->field_8C0, arg3,

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1BFDD0.c
@@ -53,7 +54,6 @@ typedef struct Game1BFDD0Emitter {
 
 void *func_15130374(void *, u8, s32, u8, s32);
 f32 func_150ADA68(void);
-extern f32 D_800BE9A4;
 
 void func_151929A4(void *arg0) {
     void *result;

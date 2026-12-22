@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1E6260.c
@@ -25,7 +26,6 @@ typedef struct Game1E6260Vec3 {
 } Game1E6260Vec3;
 
 extern Game1E6260Vec3 D_800AA4E0[];
-extern f32 D_800AA528[];
 
 typedef struct Game1E6260Particle {
     f32 field00, field04, field08, field0C;
@@ -258,7 +258,6 @@ void func_151B8DB0(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800BE9A4;
 
 s32 func_151B9214(u8 *arg0) {
     Osc151B9214 *s;

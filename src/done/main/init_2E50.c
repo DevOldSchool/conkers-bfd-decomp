@@ -1,17 +1,17 @@
 #include "types.h"
 #include "libultra_os.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/main/init_2E50.c
  * Boundary evidence: docs/evidence/boundaries/main/main_system_wrapper_boundaries.md
  */
 
-typedef struct ThreadState ThreadState;
 typedef struct PiHandle PiHandle;
 
 typedef struct DeviceManager {
     s32 active;
-    ThreadState *thread;
+    OSThread *thread;
     OSMesgQueue *commandQueue;
     OSMesgQueue *eventQueue;
     OSMesgQueue *accessQueue;
@@ -30,11 +30,7 @@ typedef struct IoMessage {
     PiHandle *handle;
 } IoMessage;
 
-void func_80022E00(ThreadState *);
-extern ThreadState D_80035910;
-extern volatile u8 D_8003A572;
-extern volatile u8 D_8003A573;
-extern volatile u8 D_8003A575;
+void func_80022E00(OSThread *);
 
 void func_80002E50(void *argument) {
     IoMessage *message;

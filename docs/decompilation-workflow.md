@@ -995,6 +995,10 @@ bytes are never traded for declaration agreement.
   source stays as it is and the case gets a row in
   `config/type-audit-pinned.json`.
 
+Globals declared in a header, such as `include/globals.h`, are audited once and
+reported under "Shared headers"; a pinned row for one names the header as its
+`unit`.
+
 **Pinned declarations.** Each row of `config/type-audit-pinned.json` names
 the `check` (`prototype` or `global`), the `unit`, the `subject`, the
 `declared` type, the `supported` type (the callee's definition for a
@@ -1007,9 +1011,9 @@ recorded; once either changes the audit lists the row as stale, and it should
 be removed. The list covers already-matched code only: a new caller prototype
 that contradicts a callee's C definition is still rejected. Two examples from
 the list: every ROM load of `D_80041FD8` is `lbu`, but matched `func_8000F248`
-needs it `s8` (constant stores, `(u8)` casts at the loads); `D_800D2E43` is an
-odd address inside the object at `D_800D2E40`, so its fix is a struct there,
-not a signedness change.
+needs it `s8` (constant stores, `(u8)` casts at the loads); the definition of
+`func_1505E650` takes parameter 2 as `u16`, but its matched callers in six units
+need it `s32`.
 
 ### IDO source idioms
 
@@ -1022,9 +1026,9 @@ matched example to compare against.
   (`for (i = 0; i < n; i++)` over `table[i]`), and IDO redoes the reduction
   itself. A dead `or vN,zero,zero` before a pointer-compared loop is the
   eliminated counter of such a loop (`func_1517CFC4`, `func_150227BC`,
-  `func_15074980`, `func_1509B704`). Index fixed-stride actor arrays with a row
-  view such as `((u8 (*)[0x32C])&D_800CC2D0)[i]` rather than with integer
-  address arithmetic (`func_150228E4`).
+  `func_15074980`, `func_1509B704`). Index the actor array by its shared type,
+  `D_800CC2D0[i]` (`struct127`, 0x32C bytes), rather than with integer address
+  arithmetic (`func_150228E4`).
 - **Pointer-range traversal.** A raw `bne` against an end symbol can come from
   an indexed loop over the blocks before it. In `func_15155FD4` and
   `func_1515C158`, `for (i = 0; i < 2; i++)` over 0x1A0-byte blocks matched; the
@@ -1064,12 +1068,11 @@ matched example to compare against.
   type on a `u8 *` parameter is enough). Convert a candidate's offset casts to
   members of an existing or source-local struct before tuning anything else;
   the [code rules](code-rules.md) require it anyway (R4). A word that the
-  reference reads both whole and by bytes is a union of the word and a byte
-  struct (`GameCDE80Zone.packed`). The same sensitivity makes a rename unsafe:
-  an element of a padding array and a scalar member at the same offset are
-  different trees too, and turning `state->pad10F[0xBB]` into a `u8` member
-  breaks the matched `func_1507A838`. Name a pad member only through the byte
-  gate, one struct at a time.
+  reference reads both whole and by bytes is a union of the word and its bytes
+  (`struct178.unk_1C`). The same sensitivity makes a rename unsafe: an element
+  of a padding array and a scalar member at the same offset are different trees
+  too and can change the code. Name a pad member only through the byte gate,
+  one struct at a time.
 - **Callee declarations.** A residual next to a call is often a wrong
   prototype rather than a wrong statement. A `void` prototype for a callee
   that returns a value moves the caller's values between `v0` and `v1`

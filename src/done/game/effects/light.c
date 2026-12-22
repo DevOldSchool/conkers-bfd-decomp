@@ -482,7 +482,7 @@ s32 func_15160E30(Light60E30Object *arg0) {
             struct127 *object = hit.object;
 
             if (object->id == 0x9E) {
-                object->unk2E4 = 1;
+                object->unk2E4.w = 1;
             }
         }
         arg0->output->x = hit.position.x;
@@ -750,13 +750,13 @@ s32 func_151619A0(s32 arg0, s16 arg1, u8 arg2, s32 arg3) {
     }
     return result;
 }
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 extern u8 *D_800C3958[];
 
 s32 func_15161A68(void *arg0) {
     u8 *object = arg0;
 
-    if (D_800C35EA == 1) {
+    if (D_800C35EA[0] == 1) {
         f32 *light;
         f32 red;
         f32 green;

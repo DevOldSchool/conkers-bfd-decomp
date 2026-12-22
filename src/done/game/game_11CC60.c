@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_11CC60.c
@@ -140,8 +141,6 @@ typedef struct Game11CC60Spark {
 } Game11CC60Spark;
 
 void func_15143134(f32 *, f32 *, s32);
-extern f32 D_800A1620[][3];
-extern u8 D_800A1638[];
 
 s32 func_150EFA4C(Game11CC60Spark *arg0) {
     Game11CC60Parent *parent;

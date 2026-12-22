@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_135780.c
@@ -49,7 +50,6 @@ typedef struct Game135780Effect {
 void *func_10022EC0(void *, const void *, u32);
 void func_1514373C(f32, f32, f32 *, f32 *);
 f32 func_150ADA68(void);
-extern f32 D_800BE9A4;
 
 void func_151082D0(Game135780Emitter *arg0) {
     f32 random;
@@ -127,7 +127,6 @@ void func_151082D0(Game135780Emitter *arg0) {
     }
 }
 f32 func_150ADA68();                                /* extern */
-extern f32 D_800BE9A4;
 
 s32 func_15108658(u8 *arg0, s32 arg1) {
     f32 *timer;

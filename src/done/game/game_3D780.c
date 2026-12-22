@@ -1,21 +1,18 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_3D780.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_next_compact_units.md
  */
 
-void func_15195AA8(s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 D_800902E8;
-extern s32 D_800902EC;
-extern s32 D_800B0E00;
-extern s32 D_800B0E04;
+void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void func_150102D0(void) {
-    func_15195AA8(D_800B0E00, D_800902E8, 0, -1, 0, 0, 0, -6);
+    func_15195AA8(D_800B0E00[0], D_800902E8, 0, -1, 0, 0, 0, -6);
     func_15195AA8(D_800B0E04, D_800902E8, 0, -1, 0, 1, 0, -6);
-    func_15195AA8(D_800B0E00, D_800902EC, 0, -1, 0, 0, 0, -3);
+    func_15195AA8(D_800B0E00[0], D_800902EC, 0, -1, 0, 0, 0, -3);
     func_15195AA8(D_800B0E04, D_800902EC, 0, -1, 0, 1, 0, -3);
     func_15149130(0x12C, -1, 0x3B, -1, 0, 0, 0, 0xFF, 1);
 }

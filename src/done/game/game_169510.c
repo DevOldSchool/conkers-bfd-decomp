@@ -96,7 +96,7 @@ void *func_10022EC0(void *, const void *, u32);
 void func_1513FFF4(void *, u8, u8);
 void func_151400D0(void *, void *);
 s32 func_1515D480(s32);
-extern u8 D_800A4AA0;
+extern u8 D_800A4AA0[0x28];
 extern s32 D_80082FA0;
 
 // arg0 and arg1 are pointers: arg0 is read through and copied with func_10022EC0;
@@ -394,7 +394,7 @@ Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 s32 func_151462C8(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 extern u32 D_800D2C9C;
 
 Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
@@ -680,7 +680,7 @@ void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
 void *func_1513D4B8(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 arg9) {
     return func_1513D2F0(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0, 0, arg7, arg8, arg9);
 }
-extern u8 D_800A4AA0;
+extern u8 D_800A4AA0[0x28];
 
 void *func_1513D524(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s32 arg6, u8 arg7, s32 arg8) {
     return func_1513D2F0(arg0, &D_800A4AA0, arg1, arg2, arg3, arg4, arg5,
@@ -1796,7 +1796,7 @@ void *func_15140190(Game169510RenderOwner *arg0, s16 arg1) {
     return result;
 }
 void func_15169260(void *arg0, s32 arg1, s32 arg2, u8 arg3);
-extern u8 D_800A5168;
+extern s32 D_800A5168[];
 
 void func_151403A8(void *arg0, u8 arg1) {
     func_15169260(&D_800A5168, 4, (s32) arg0, arg1);

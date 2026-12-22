@@ -5,7 +5,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_units_up_to_64_bytes.md
  */
 
-extern u8 *D_800DD460[2];
+extern struct Game1A8060Entry **D_800DD460[2];
 
 void func_15008DD0(void) {
     s32 i;

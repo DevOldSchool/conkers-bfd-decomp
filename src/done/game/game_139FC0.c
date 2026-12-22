@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_139FC0.c
@@ -12,10 +13,6 @@ typedef struct Game139FC0LevelEntry {
     u8 pad5F4[0x3AC];
 } Game139FC0LevelEntry;
 extern Game139FC0LevelEntry *D_800DBFF0;
-extern s32 D_800BE9E4;
-extern u16 D_800D9E70[][3];
-extern u8 D_800D9E88[][3], D_800D9E98[][3], D_800D9EA8[][3], D_800D9EB4[], D_800D9EB8[][3];
-extern u8 D_800D9B68[][3], D_800D9B78[][3];
 
 void func_1510CB10(s32 arg0) {
     s32 index;
@@ -79,7 +76,6 @@ typedef struct Game139FC0Command {
     u32 w1;
 } Game139FC0Command;
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 Game139FC0Command *func_1510CDB8(Game139FC0Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     { Game139FC0Command *command = arg0++; command->w0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(0xF2, 8, 8) | _SHIFTL(0, 0, 8); command->w1 = _SHIFTL(D_800D9B68[arg3][0], 24, 8) | _SHIFTL(D_800D9B68[arg3][1], 16, 8) | _SHIFTL(D_800D9B68[arg3][2], 8, 8) | _SHIFTL(arg1, 0, 8); }
     { Game139FC0Command *command = arg0++; command->w0 = _SHIFTL(0xFB, 24, 8); command->w1 = _SHIFTL(D_800D9B78[arg3][0], 24, 8) | _SHIFTL(D_800D9B78[arg3][1], 16, 8) | _SHIFTL(D_800D9B78[arg3][2], 8, 8) | _SHIFTL(arg2, 0, 8); }
@@ -192,13 +188,6 @@ void func_10004514(s32, s32, s32, s32);
 void func_10006240(s32, void *, s32);
 u8 *func_1510D374(s32);
 u8 *func_10003C6C(s32, s32, s32, s32, s32);
-extern u8 D_80091D20;
-extern u16 D_800B87A0[];
-extern u8 D_800D9F68[];
-extern s32 D_800B0E58[];
-extern s8 D_800BC448[];
-extern s32 D_800D9F58, D_800D9F5C, D_8003809C;
-extern u8 D_800DBDBA;
 
 s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
     s32 resourceSize;
@@ -217,7 +206,7 @@ s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
     if (arg0 >= 0x1E52 || arg0 < 0) {
         return 0x80000000;
     }
-    resourceSize = ((u16 *)&D_80091D20)[arg0];
+    resourceSize = D_80091D20[arg0];
     if (resourceSize == 0) {
         D_800B0E58[arg0] = 0x80000000;
     } else if (D_800B0E58[arg0] == -1) {
@@ -278,8 +267,6 @@ s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
     }
     return D_800B0E58[arg0];
 }
-extern u8 D_1A37E0;
-extern u8 D_80091D20;
 
 /* Descriptive role: flat_asset_rom_address.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
@@ -288,10 +275,10 @@ u8 *func_1510D374(s32 resourceIndex) {
     u8 *romAddress;
     s32 sizeIndex;
 
-    romAddress = &D_1A37E0;
+    romAddress = D_1A37E0;
     sizeIndex = 0;
     while (sizeIndex < resourceIndex) {
-        romAddress += ((u16 *)&D_80091D20)[sizeIndex];
+        romAddress += D_80091D20[sizeIndex];
         sizeIndex++;
     }
     return romAddress;
@@ -299,11 +286,6 @@ u8 *func_1510D374(s32 resourceIndex) {
 void func_10004074(s32);
 void func_10006240(s32, void *, s32);
 void func_150AD770(void);
-extern s32 D_8003809C, D_8003C8E0;
-extern s32 D_800B0E58[];
-extern s8 D_800BC448[];
-extern s32 D_800D9F58, D_800D9F5C, D_800DBDBC;
-extern u8 D_800D9F60, D_800DBDBA;
 
 void func_1510D404(void) {
     s32 end;
@@ -371,7 +353,6 @@ void func_1510D404(void) {
         D_800DBDBC = -2;
     }
 }
-extern s8 D_800BC448[];
 
 /* Descriptive role: flat_asset_update_nonzero_state.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.

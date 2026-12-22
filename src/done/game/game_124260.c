@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_124260.c
@@ -18,9 +19,6 @@ void func_150F6DB0(void *arg0) {
     sp.sp1C = *(u8 *)((u8 *)arg0 + 0x3B);
     func_151494E0(&sp, 0x3E);
 }
-typedef struct Game124260Copy3 {
-    s32 words[3];
-} Game124260Copy3;
 
 typedef struct Game124260Spawn {
     void *owner;
@@ -49,9 +47,9 @@ typedef struct Game124260Descriptor {
     f32 field24;
     f32 field28;
     f32 field2C;
-    Game124260Copy3 vector30;
-    Game124260Copy3 vector3C;
-    Game124260Copy3 vector48;
+    Vec3f vector30;
+    Vec3f vector3C;
+    Vec3f vector48;
     f32 field54;
     s32 field58;
     s32 field5C;
@@ -69,7 +67,6 @@ typedef struct Game124260Descriptor {
 } Game124260Descriptor;
 
 void *func_10022EC0(void *, const void *, u32);
-extern Game124260Copy3 D_800A5480;
 
 typedef struct Game124260Owner {
     s32 live;
@@ -81,7 +78,7 @@ typedef struct Game124260Owner {
 
 typedef struct Game124260Child {
     u8 pad0[0x40];
-    Game124260Copy3 position;
+    Vec3f position;
     u8 pad4C[0x28];
     s8 mode;
 } Game124260Child;
@@ -167,15 +164,12 @@ void *func_150F6DE4(Game124260Owner *arg0) {
 
 void func_15145740(void *, void *, void *, void *, f32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-extern f32 D_800D9A50[3];
-extern f32 D_800A1BB4, D_800A1BB8;
-extern u8 D_800C35EA;
 
 void func_150F706C(Game124260Root *arg0) {
     Game124260Spawn *state;
     Game124260Owner *owner;
     struct {
-        Game124260Copy3 copied;
+        Vec3f copied;
         Vec3f position;
     } work;
 
@@ -185,7 +179,7 @@ void func_150F706C(Game124260Root *arg0) {
         arg0->status = -1;
         return;
     }
-    if (D_800C35EA == 1) {
+    if (D_800C35EA[0] == 1) {
         if (state->children[0] != 0 && state->children[1] != 0) {
             ((Game124260Child *)state->children[0])->mode = 3;
             ((Game124260Child *)state->children[1])->mode = 3;
@@ -209,7 +203,7 @@ void func_150F706C(Game124260Root *arg0) {
                     ((Game124260Child *)state->children[1])->mode;
                 return;
             }
-            work.copied = *(Game124260Copy3 *)(state->pad10 + 8);
+            work.copied = *(Vec3f *)(state->pad10 + 8);
             ((Game124260Child *)state->children[1])->position = work.copied;
             ((Game124260Child *)state->children[0])->position = work.copied;
             if (state->pad10[0x59] == 1) {

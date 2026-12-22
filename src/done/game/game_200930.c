@@ -370,23 +370,10 @@ void func_151D3E04(void *arg0, f32 *arg1, f32 *arg2, u8 arg3, f32 arg4) {
     *(f32 *)((u8 *)arg1 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 0x18) + arg4);
     *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
 }
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 
-typedef struct Game200930ActorState {
-    u8 unk_00[0x12];
-    s16 unk_12;
-} Game200930ActorState;
-
-typedef struct Game200930Actor {
-    u8 unk_00[0x76];
-    u16 unk_76;
-    u8 unk_78[0x2A4];
-    Game200930ActorState *unk_31C;
-    u8 unk_320[0xC];
-} Game200930Actor;
-
-void func_151D3E6C(Game200930Actor *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
+void func_151D3E6C(struct127 *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
     f32 x;
     f32 y;
     f32 z;
@@ -395,13 +382,13 @@ void func_151D3E6C(Game200930Actor *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
     y = (arg1->y + arg2->y) * 0.5f;
     z = (arg1->z + arg2->z) * 0.5f;
     {
-        s32 index = arg0 - (Game200930Actor *)D_800CC2D0;
+        s32 index = arg0 - D_800CC2D0;
         u16 value;
 
-        if (arg0->unk_31C != NULL) {
-            value = arg0->unk_76 - arg0->unk_31C->unk_12;
+        if (arg0->unk31C != NULL) {
+            value = arg0->unk76 - arg0->unk31C->unk12;
         } else {
-            value = arg0->unk_76;
+            value = arg0->unk76;
         }
         func_1505D1C4(x, y, z, arg3, index, value, 0, 0);
     }
@@ -448,7 +435,7 @@ void func_151D3FF4(f32 *arg0, u8 arg1, s32 arg2) {
 f32 func_150484A0(f32, f32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 
-void func_151D40D4(Vec3f *arg0, Vec3f *arg1, Game200930Actor *arg2, void *arg3,
+void func_151D40D4(Vec3f *arg0, Vec3f *arg1, struct127 *arg2, void *arg3,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     u16 angle;
     Vec3f point;
@@ -468,8 +455,8 @@ void func_151D40D4(Vec3f *arg0, Vec3f *arg1, Game200930Actor *arg2, void *arg3,
         }
         angle = 0;
     }
-    func_1505D1C4(arg0->x, arg0->y, arg0->z, arg5, arg2 - (Game200930Actor *)D_800CC2D0, angle, arg7, (s32)&point);
-    func_1505D1C4(arg0->x, arg0->y, arg0->z, arg6, arg2 - (Game200930Actor *)D_800CC2D0, angle, arg7, (s32)&point);
+    func_1505D1C4(arg0->x, arg0->y, arg0->z, arg5, arg2 - D_800CC2D0, angle, arg7, (s32)&point);
+    func_1505D1C4(arg0->x, arg0->y, arg0->z, arg6, arg2 - D_800CC2D0, angle, arg7, (s32)&point);
 }
 
 f32 func_150484A0(f32, f32);
@@ -1218,7 +1205,7 @@ void func_151D5A18(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4, s32
     }
 }
 s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
-extern s32 (*D_80086C90[])(void *, void *, s32);
+extern s32 (*D_80086C90[5])(struct127 *, void *, s32);
 extern s32 D_800BE9F0;
 
 s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
@@ -1228,7 +1215,7 @@ s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
 
     result = -1;
     for (index = 0; index < 25; index = (index + 1) & 0xFF) {
-        actor = D_800CC2D0 + index * 0x32C;
+        actor = (u8 *)&D_800CC2D0[index];
         if (*(s32 *)actor == 0) {
             continue;
         }
@@ -1244,7 +1231,7 @@ s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
         if (!(*(s32 *)(actor + 0xF8) & 0x40)) {
             continue;
         }
-        if (arg3 != -1 && D_80086C90[arg3](actor, arg2, arg4) == 0) {
+        if (arg3 != -1 && D_80086C90[arg3]((struct127 *)actor, arg2, arg4) == 0) {
             continue;
         }
         {

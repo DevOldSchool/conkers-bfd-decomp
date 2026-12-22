@@ -35,8 +35,8 @@ Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 D_800A4AC8[][2];
-extern s32 D_800D2C9C;
+extern s32 D_800A4AC8[28][2];
+extern u32 D_800D2C9C;
 
 typedef struct Game1FC830Ribbon {
     u8 unk_00[0x25];
@@ -654,8 +654,8 @@ typedef struct Game1FC830Emitter {
     u8 flags;
     u8 unk_01[3];
     Vec3f direction;
-    Vec3i origin;
-    Vec3i target;
+    Vec3f origin;
+    Vec3f target;
     f32 range;
 } Game1FC830Emitter;
 
@@ -723,7 +723,7 @@ typedef struct Game1FC830SparkPacket {
     f32 unk_28;
     f32 unk_2C;
     Vec3f position;
-    Vec3i origin;
+    Vec3f origin;
     Vec3f direction;
     f32 speed;
     s32 unk_58;
@@ -755,7 +755,7 @@ void func_1514F808(u8 *, f32, f32 *);
 void *func_151CEAAC(void *, s32, u8, u8, s32);
 extern Vec3f D_800AAF84;
 extern Vec3f D_800AAF90;
-extern Vec3i D_800A5480;
+extern Vec3f D_800A5480;
 
 void func_151D09A8(Game1FC830RibbonTarget *arg0, u8 arg1, s32 arg2) {
     Vec3f position;
@@ -905,18 +905,18 @@ void func_151D0F34(void *arg0) {
     func_1513175C(arg0);
 }
 
-typedef s32 (*Game1FC830PositionCallback)(void *, Vec3i *);
+typedef s32 (*Game1FC830PositionCallback)(void *, Vec3f *);
 extern Game1FC830PositionCallback D_8008FC30[];
-extern Vec3i D_800A5480;
+extern Vec3f D_800A5480;
 
 typedef struct Game1FC830ParticlePacket {
     void *object;
     u8 object_type;
     u8 pad5[3];
     s32 field_08;
-    Vec3i position;
-    Vec3i callback_position;
-    Vec3i default_position;
+    Vec3f position;
+    Vec3f callback_position;
+    Vec3f default_position;
     f32 field_30;
     u8 type;
     u8 pad35[3];
@@ -988,9 +988,9 @@ void func_151D1138(void *arg0) {
         failed = 1;
         packet->callback_position = packet->position;
     }
-    *(f32 *)&packet->default_position.x = *(f32 *)&packet->callback_position.x - *(f32 *)&packet->position.x;
-    *(f32 *)&packet->default_position.y = *(f32 *)&packet->callback_position.y - *(f32 *)&packet->position.y;
-    *(f32 *)&packet->default_position.z = *(f32 *)&packet->callback_position.z - *(f32 *)&packet->position.z;
+    packet->default_position.x = packet->callback_position.x - packet->position.x;
+    packet->default_position.y = packet->callback_position.y - packet->position.y;
+    packet->default_position.z = packet->callback_position.z - packet->position.z;
     packet->field_30 = func_15143E64(&packet->default_position);
     mode = func_1510F8CC(*(s32 *)((u8 *)actor + 0x184));
     if (packet->field_30 > 300.0f || packet->field_30 <= 0.0f ||
@@ -1073,7 +1073,7 @@ void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void func_151D1448(u8 *arg0) {
     u8 *link;
     struct {
-        Vec3i position;
+        Vec3f position;
         s16 type;
         s16 subtype;
         s32 mode;
@@ -1116,7 +1116,7 @@ void func_151D1448(u8 *arg0) {
     }
     packet.source_value = *(f32 *)(*(u8 **)link + 0x14C);
     packet.value = 0x19;
-    packet.position = *(Vec3i *)(link + 0x18);
+    packet.position = *(Vec3f *)(link + 0x18);
     packet.type = 0x12C;
     packet.subtype = 0x36;
     packet.mode = 0x13;

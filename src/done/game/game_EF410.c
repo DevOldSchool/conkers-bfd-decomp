@@ -1,19 +1,11 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_EF410.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
-
-typedef struct {
-    s32 w0;
-    s32 w1;
-} Gwords;
-typedef union {
-    Gwords words;
-    s64 force_structure_alignment;
-} Gfx;
 
 typedef struct GameC2290Packet {
     f32 floats[9];
@@ -57,16 +49,6 @@ typedef struct {
 
 void func_15150178(s16 *, f32 *, s32, u8, s32);
 void func_15151A38(f32 *, u8, s32);
-extern f32 D_800A0230;
-extern f32 D_800A0234;
-extern f32 D_800A0238;
-extern f32 D_800A023C;
-extern f32 D_800A0240;
-extern f32 D_800A0244;
-extern f32 D_800A0248;
-extern f32 D_800A024C;
-extern f32 D_800A0250;
-extern f32 D_800A0254;
 
 void func_150C1F60(u8 arg0) {
     GameC2290Packet packet;
@@ -164,10 +146,6 @@ void func_150C1F60(u8 arg0) {
 
 
 void func_15151A38(f32 *, u8, s32);
-extern f32 D_800A0258;
-extern f32 D_800A025C;
-extern f32 D_800A0260;
-extern f32 D_800A0264;
 
 void func_150C2290(u8 arg0) {
     GameC2290Packet packet;
@@ -220,8 +198,6 @@ void func_150C2290(u8 arg0) {
 }
 f32 func_150ADA68(void);
 void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
-extern f32 D_800A0268;
-extern f32 D_800A026C;
 
 void func_150C2424(u8 arg0) {
     f32 *p = &D_800A0268;
@@ -280,7 +256,6 @@ s32 func_150C251C(void *arg0) {
     }
     return 1;
 }
-extern f32 D_800A0270;
 
 s32 func_150C2558(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -337,9 +312,6 @@ s32 func_150C2558(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
 
 
 void func_15150178(s16 *, f32 *, s32, u8, s32);
-extern f32 D_800A0274;
-extern f32 D_800A0278;
-extern f32 D_800A027C;
 
 s32 func_150C2700(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -373,8 +345,6 @@ s32 func_150C2700(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     func_15150178(&spawn.field00, spawn.position, 0, arg14, 1);
     return 1;
 }
-extern f32 D_800A0280;
-extern f32 D_800A0284;
 
 typedef struct {
     s32 field_0;
@@ -405,9 +375,6 @@ void func_150C2804(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 arg5) {
     func_15134908(&sp1C, 0, arg4, arg5);
 }
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
-extern f32 D_800A0288;
-extern f32 D_800A028C;
-extern f32 D_800A0290;
 
 void func_150C2898(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, void *arg6) {
@@ -473,14 +440,6 @@ typedef struct GameEF410Emitter {
 } GameEF410Emitter;
 
 void *func_15149550(f32 *, u8, u8, u8, u8, s32);
-extern f32 D_800A02A0;
-extern f32 D_800A02A4;
-extern f32 D_800A02A8;
-extern f32 D_800A02AC;
-extern f32 D_800A02B0;
-extern f32 D_800A02B4;
-extern f32 D_800A02B8;
-extern f32 D_800A02BC;
 
 void func_150C29F0(GameEF410Emitter *arg0) {
     f32 *position;
@@ -527,11 +486,9 @@ void func_150C29F0(GameEF410Emitter *arg0) {
     func_15149550(packet.position, 0xA, 1, 0, arg0->fieldC, arg0->field1);
     arg0->timerE = (func_150ADA20() % 51U) + 25;
 }
-extern f32 D_800BE9A4;
 f32 func_150484A0(f32, f32);
 s32 func_15144B34(s32);
 f32 func_15144C8C(f32, f32);
-extern s32 D_80082FA4;
 void *func_10022EC0(void *, const void *, u32);
 void func_1514373C(f32, f32, f32 *, f32 *);
 typedef struct GameEF410Spawned {
@@ -617,8 +574,6 @@ s32 func_150C2FCC(T150C *arg0) {
     }
     return 1;
 }
-extern f32 D_800A0310;
-extern f32 D_800A0314;
 
 s32 func_150C308C(void *arg0) {
     u8 flag;
@@ -698,11 +653,6 @@ void func_1507C324(void *, void *);
 void func_1508B20C(f32, f32, f32, f32);
 void func_15060F28(u8 *, s32);
 void func_1506AC8C(void *, s32, void *);
-extern u8 D_800BE616;
-extern s32 D_800BE9E4;
-extern u8 D_800C35EA;
-extern u8 D_800CC028[];
-extern u8 D_800CC2D0[];
 
 typedef struct GameEF410Release {
     void *owner;
@@ -710,64 +660,33 @@ typedef struct GameEF410Release {
     s32 index;
 } GameEF410Release;
 
-typedef struct GameEF410Actor {
-    /* 0x000 */ s32 active;
-    /* 0x004 */ u8 unk_004[0x10];
-    /* 0x014 */ Vec3f position;
-    /* 0x020 */ u8 unk_020[8];
-    /* 0x028 */ f32 floor;
-    /* 0x02C */ Vec3f target;
-    /* 0x038 */ u8 unk_038[4];
-    /* 0x03C */ f32 velocity;
-    /* 0x040 */ u8 unk_040[0x25];
-    /* 0x065 */ u8 linkIndex;
-    /* 0x066 */ u8 unk_066[0x1E];
-    /* 0x084 */ u16 kind;
-    /* 0x086 */ u8 unk_086[0x72];
-    /* 0x0F8 */ s32 flags;
-    /* 0x0FC */ u8 unk_0FC[8];
-    /* 0x104 */ u8 unk_104;
-    /* 0x105 */ u8 unk_105[0x1F];
-    /* 0x124 */ u8 ownerIndex;
-    /* 0x125 */ u8 unk_125;
-    /* 0x126 */ u8 unk_126[0x5A];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 unk_184[0x46];
-    /* 0x1CA */ u8 unk_1CA;
-    /* 0x1CB */ u8 unk_1CB[0x57];
-    /* 0x222 */ u8 lastLink;
-    /* 0x223 */ u8 unk_223[0xC1];
-    /* 0x2E4 */ s32 timer;
-    /* 0x2E8 */ u8 unk_2E8[0x44];
-} GameEF410Actor;
-
-void func_150C3230(GameEF410Actor *arg0) {
+void func_150C3230(struct127 *arg0) {
     u32 index;
     s32 mode;
-    GameEF410Actor *linked;
+    struct127 *linked;
     s32 reason;
     GameEF410Release release;
 
-    arg0->flags |= 0x04000000;
-    if (arg0->lastLink != 0 && arg0->linkIndex == 0) {
-        arg0->target.x = ((GameEF410Actor *)D_800CC2D0)[arg0->ownerIndex - 1].position.x;
-        arg0->target.y = ((GameEF410Actor *)D_800CC2D0)[arg0->ownerIndex - 1].position.y;
-        arg0->target.z = ((GameEF410Actor *)D_800CC2D0)[arg0->ownerIndex - 1].position.z;
-        arg0->lastLink = 0;
+    arg0->unkF8 |= 0x04000000;
+    if (arg0->unk222 != 0 && arg0->unk65 == 0) {
+        arg0->old_x_position = D_800CC2D0[arg0->unk124 - 1].x_position;
+        arg0->old_y_position = D_800CC2D0[arg0->unk124 - 1].y_position;
+        arg0->old_z_position = D_800CC2D0[arg0->unk124 - 1].z_position;
+        arg0->unk222 = 0;
     }
     func_15059C84(arg0);
     func_1505A770(arg0);
-    func_15058898((u8 *)arg0, arg0->target.y);
-    func_1505B5F8((u8 *)arg0, arg0->unk_180);
-    if (arg0->floor == 0.0f) {
-        arg0->velocity *= 0.5f;
+    func_15058898((u8 *)arg0, arg0->old_y_position);
+    func_1505B5F8((u8 *)arg0, arg0->unk180);
+    if (arg0->unk28 == 0.0f) {
+        arg0->xz_velocity *= 0.5f;
     }
-    index = arg0->linkIndex;
+    index = arg0->unk65;
     if (index != 0) {
         s32 kind;
 
-        arg0->lastLink = index;
-        kind = ((GameEF410Actor *)D_800CC2D0)[index - 1].kind;
+        arg0->unk222 = index;
+        kind = D_800CC2D0[index - 1].unk84.uh;
         if (kind == 0x1F9) {
             mode = 2;
         } else if (kind == 0x1FB) {
@@ -779,37 +698,37 @@ void func_150C3230(GameEF410Actor *arg0) {
         mode = 0;
     }
     func_1505E650(arg0, mode, 0.0f, 0.0f, 0.0f, 0.0f, 0);
-    if (arg0->linkIndex != 0) {
-        func_1507C324(arg0, &((GameEF410Actor *)D_800CC2D0)[arg0->linkIndex - 1]);
+    if (arg0->unk65 != 0) {
+        func_1507C324(arg0, &D_800CC2D0[arg0->unk65 - 1]);
     }
-    if (arg0->timer != 0) {
-        if (arg0->linkIndex != 0) {
-            linked = &((GameEF410Actor *)D_800CC2D0)[arg0->linkIndex - 1];
-            if (linked->active == 5) {
-                arg0->linkIndex = 0;
-                arg0->timer = 0;
+    if (arg0->unk2E4.w != 0) {
+        if (arg0->unk65 != 0) {
+            linked = &D_800CC2D0[arg0->unk65 - 1];
+            if (linked->interaction_state == 5) {
+                arg0->unk65 = 0;
+                arg0->unk2E4.w = 0;
             }
         } else {
             linked = NULL;
         }
-        if (D_800BE616 == 0 && D_800C35EA == 0 && arg0->linkIndex == 0) {
-            arg0->timer = 0;
+        if (D_800BE616 == 0 && D_800C35EA[0] == 0 && arg0->unk65 == 0) {
+            arg0->unk2E4.w = 0;
         }
-        if (D_800BE9E4 < arg0->timer) {
-            arg0->timer -= D_800BE9E4;
+        if (D_800BE9E4 < arg0->unk2E4.w) {
+            arg0->unk2E4.w -= D_800BE9E4;
             if (D_800BE616 != 0) {
-                func_1508B20C(arg0->position.x, arg0->position.y, arg0->position.z, 900.0f);
+                func_1508B20C(arg0->x_position, arg0->y_position, arg0->z_position, 900.0f);
             }
         } else {
-            release.position.x = arg0->position.x;
-            release.position.y = arg0->position.y;
-            release.position.z = arg0->position.z;
-            release.owner = &((GameEF410Actor *)D_800CC2D0)[arg0->ownerIndex - 1];
-            release.index = arg0->linkIndex;
+            release.position.x = arg0->x_position;
+            release.position.y = arg0->y_position;
+            release.position.z = arg0->z_position;
+            release.owner = &D_800CC2D0[arg0->unk124 - 1];
+            release.index = arg0->unk65;
             if (linked != NULL) {
-                linked->unk_125 = linked->unk_104 = 0;
-                if (linked->unk_1CA != 0) {
-                    linked->unk_1CA = 1;
+                linked->immune = linked->stunned = 0;
+                if (linked->health != 0) {
+                    linked->health = 1;
                 }
             }
             if (D_800BE616 != 0) {
@@ -838,14 +757,6 @@ s32 func_100107F8(u8 *);
 void func_1001091C(u8 *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern f32 D_800A0320;
-extern f32 D_800A0324;
-extern f32 D_800A0328;
-extern f32 D_800A032C;
-extern f32 D_800A0330;
-extern f32 D_800BE9A8;
-extern u8 *D_800D154C;
-extern s32 D_800D1580;
 
 void func_150C3574(u8 *arg0) {
     f32 speed;
@@ -894,7 +805,7 @@ void func_150C3574(u8 *arg0) {
         D_800D1580 = 0xFF020133;
         D_800D154C = D_800CC2D0;
         func_1506E8D8();
-        D_800D154C = arg0;
+        D_800D154C = (struct127 *)arg0;
         *(f32 *)(arg0 + 0x164) = *(f32 *)(arg0 + 0xBC);
         *(f32 *)(arg0 + 0x168) = *(f32 *)(arg0 + 0x148);
         *(f32 *)(arg0 + 0x3C) = 0.0f;
@@ -955,7 +866,6 @@ void func_15188810(u8 *, s32, s32);
 void func_151B9BF0(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
 s32 func_10010344(s32, void *, u32, s16, s32);
 void func_10010630(u16, void *, s32, s32, s32);
-extern f32 D_800A0334;
 
 void func_150C3994(u8 *arg0) {
     if (*(s32 *)arg0 == 0x14) {
@@ -1020,7 +930,6 @@ void func_151709B4(s32, s32, s32, s32, f32, u8, s32);
 void func_15171200(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
-extern f32 D_800A0338;
 
 void func_150C3D5C(u8 *arg0) {
     s32 check;

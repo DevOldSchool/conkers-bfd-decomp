@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_15B5F0.c
@@ -68,9 +69,6 @@ typedef struct Unk1512E140Actor {
     /* 0x92C */ u8 unk92C;
 } Unk1512E140Actor;
 
-extern u8 D_800C3671;
-extern f32 D_800A3720;
-extern f32 D_800DC004;
 void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
 
 void func_1512E140(Unk1512E140Actor *actor) {

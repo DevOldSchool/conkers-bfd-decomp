@@ -37,7 +37,7 @@ scene fields:
 `func_151E30C4` (`src/game/game_20B0D0.c`, `0x151E30F4`/`0x151E3110`) passes
 the returned score to `func_15085710(0, 9, score)` and stores it in
 `D_800BE3E4`, the 16-bit value the save code reads and writes
-(`src/game/game_33990.c`, lines 142–144 and 263–265). It uses the returned
+(`src/done/game/game_33990.c`, lines 137–139 and 258–260). It uses the returned
 descriptor as an index into the 204-record resource descriptor table
 `D_80087430` (`func_1509CC94`, `func_1509CDDC`, `func_1509CA30`,
 `func_1509CA50`; `func_1509CA98` bounds that table at 204). The chapter-select

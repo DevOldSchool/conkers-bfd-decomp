@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_render_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1A5C00.c
@@ -28,9 +29,6 @@ s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern s32 D_80082FA0;
-extern s32 D_800BE9E4;
-extern u8 D_800D9C10[];
 
 typedef struct Game1A5C00Emitter {
     u8 unk_00[0x10];
@@ -153,8 +151,6 @@ void func_151787AC(Game1A5C00Emitter *arg0) {
     }
 }
 
-extern void *D_800DCF38;
-
 void *func_15178B98(u8 arg0) {
     void *var_v1;
     u8 target;
@@ -194,7 +190,6 @@ void func_15178C34(u8 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
         *(s16 *)((u8 *)temp_v0 + 0x30) = arg4;
     }
 }
-extern s32 D_800CC2D0;
 
 s32 func_15178C9C(u8 arg0, s32 arg1) {
     s32 temp_ft2;
@@ -205,7 +200,7 @@ s32 func_15178C9C(u8 arg0, s32 arg1) {
 
     temp_v0 = func_15178B98(arg0);
     if (temp_v0 != 0) {
-        temp_a2 = (arg1 * 0x32C) + (u8 *)&D_800CC2D0;
+        temp_a2 = (u8 *)&D_800CC2D0[arg1];
         temp_ft4 = (s32)(*(f32 *)(temp_a2 + 0x14) -
                              (f32)*(s32 *)(temp_v0 + 0x18));
         temp_ft3 = (s32)(*(f32 *)(temp_a2 + 0x18) -

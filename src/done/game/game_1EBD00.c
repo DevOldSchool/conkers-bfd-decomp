@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1EBD00.c
@@ -43,20 +44,12 @@ typedef struct Game1EBD00Object {
     Game1EBD00Trail trail;
 } Game1EBD00Object;
 
-typedef struct Game1EBD00Settings {
-    u8 pad0[0x19];
-    u8 flags;
-} Game1EBD00Settings;
-
 void *func_10022EC0(void *, const void *, u32);
 void func_1510F800(s32);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_151BEEE0(f32, f32 *, s32, u8, u8, u8, s32, u8, s32);
 s32 func_1510FD20(s32, s32);
 extern Game1EBD00Shades D_800AA8B0;
-extern f32 D_800AA8DC;
-extern s32 D_800BE9F0;
-extern Game1EBD00Settings *D_800D2E4C;
 
 /* The three ROM callers pass seven arguments (0x15013D38, 0x1502460C, 0x150265CC); arg5 and arg6 are never read. */
 s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s32 arg6) {
@@ -68,7 +61,7 @@ s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s3
     if (arg4 >= 3) {
         return 0;
     }
-    if ((D_800D2E4C->flags & 4) || arg4 == 2) {
+    if ((D_800D2E4C[0x19] & 4) || arg4 == 2) {
         Game1EBD00Packet packet;
         Game1EBD00Trail trail;
         Game1EBD00Shades shades;

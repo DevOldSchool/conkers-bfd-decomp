@@ -172,7 +172,7 @@ s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 s32 func_151C8FCC(s32, Sight8FCCVector *, Sight8FCCVector *, u8, u8, u8, s32, u8, u8, s32);
 s32 func_151C87AC(void *, s32, s32, s32, s32, s32, s16 *);
 extern s32 D_800BE9F0;
-extern u8 D_800A4AA0;
+extern u8 D_800A4AA0[0x28];
 
 SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triangle1,
                                Sight71Parameters *owner, Sight71Parameters *target, u8 red, u8 green,

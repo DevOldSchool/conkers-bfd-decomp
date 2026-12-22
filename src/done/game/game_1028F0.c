@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1028F0.c
@@ -93,8 +94,6 @@ typedef struct Game1028F0Particle {
 f32 func_150ADA68(void);
 #define RAND_RANGE(min, range) ((min) + func_150ADA68() * (range))
 void func_1514373C(f32, f32, f32 *, f32 *);
-extern f32 D_800BE9A4;
-extern Vec3f D_800A5480;
 
 void func_150D54C8(Game1028F0Effect *arg0) {
     Game1028F0D5440Packet *state;
@@ -279,9 +278,6 @@ void func_150D6388(f32 *, u8, s32);
 void func_150D6434(s32, u8, s32);
 void func_150D65F0(s32, s32, u8, s32);
 void func_150D66A4(u8, u8, s32);
-extern s32 *D_80089A20[];
-extern s32 D_800A3F14[];
-extern s32 D_80082FA0;
 extern const Game1028F0FragmentKinds D_800A0A30;
 
 void func_150D5A6C(Game1028F0Owner *arg0, u8 arg1, s32 arg2) {
@@ -490,8 +486,6 @@ void func_150D6388(f32 *arg0, u8 arg1, s32 arg2) {
                  (f32)((locals.random % 56U) + 0xC8), 0.0f, arg1, arg2);
 }
 void *func_15154884(void *, f32, f32, f32, u8, s32);
-extern f32 D_800A0AB0;
-extern f32 D_800A0AB4;
 
 void func_150D6434(s32 arg0, u8 arg1, s32 arg2) {
     f32 rand3;
@@ -505,13 +499,6 @@ void func_150D6434(s32 arg0, u8 arg1, s32 arg2) {
                   (rand2 * D_800A0AB0) + D_800A0AB4,
                   (rand3 * 50.0f) + 100.0f, arg1, arg2);
 }
-extern s32 D_80082FA0;
-extern s8 D_8008FD8C;
-extern f32 D_800A0AB8;
-extern f32 D_800A0ABC;
-extern f32 D_800A0AC0;
-extern f32 D_800A0AC4;
-extern f32 D_800A0AC8;
 
 void func_150D64E8(void *arg0, f32 *arg1) {
     *(s32 *)((u8 *)arg0 + 0) = 6;

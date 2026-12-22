@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_61D10.c
@@ -8,7 +9,7 @@
 
 /*
  * Actor fields used by func_15034860; the full actor is 0x32C bytes
- * (see Game61490Actor in game_61490.c).
+ * (see struct127 in include/types.h).
  */
 typedef struct Game61D10Actor {
     u8 pad0[4];
@@ -27,8 +28,6 @@ typedef struct Game61D10Actor {
     s8 unk_209;
 } Game61D10Actor;
 
-extern s16 D_800C3EF0;
-extern s32 D_800BE9E4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 

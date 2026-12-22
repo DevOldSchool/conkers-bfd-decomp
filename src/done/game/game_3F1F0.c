@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_3F1F0.c
@@ -27,8 +28,8 @@ typedef struct Game3F1F0State {
     s16 unk3C;
     u8 pad3E[2];
     f32 positionX;
-    f32 positionY;
     f32 positionZ;
+    f32 radius;
 } Game3F1F0State;
 
 typedef struct Game3F1F0Descriptor {
@@ -40,19 +41,9 @@ typedef struct Game3F1F0Descriptor {
     u8 pad1C[0x24];
 } Game3F1F0Descriptor;
 
-typedef struct Game3F1F0Position {
-    s16 x;
-    s16 pad2;
-    s16 y;
-    s16 z;
-} Game3F1F0Position;
-
 void func_100226F0(void *arg0, s32 arg1);
 void *func_10022EC0(void *, const void *, u32);
-Game3F1F0Position *func_151438D8(s32 arg0, s32 arg1, u16 arg2, Game3F1F0Descriptor *arg3);
-
-extern u8 D_800A1C00[][8];
-extern s32 D_800D3094;
+struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3);
 
 s32 func_15011D60(void *arg0) {
     Game3F1F0State state;
@@ -83,18 +74,18 @@ s32 func_15011D60(void *arg0) {
     state.unk34 = 0.0f;
     state.unk38 = 0.0f;
     {
-        Game3F1F0Position *position;
+        struct178 *position;
 
         descriptor.unk15 = 3;
         descriptor.unk17 = 0x15;
         descriptor.index = state.index;
-        position = func_151438D8(0, D_800D3094, 0x11A0, &descriptor);
+        position = func_151438D8(0, D_800D3094, 0x11A0, (struct178 *)&descriptor);
         if (position != 0) {
-            state.positionX = position->x;
-            state.positionY = position->y;
-            state.positionZ = position->z;
+            state.positionX = position->unk0;
+            state.positionZ = position->unk4;
+            state.radius = position->unk_6;
         } else {
-            state.positionZ = 10.0f;
+            state.radius = 10.0f;
         }
     }
 

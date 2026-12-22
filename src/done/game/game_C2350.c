@@ -83,7 +83,7 @@ typedef struct GameC2350Owner {
     GameC2350Output *field_10;
 } GameC2350Owner;
 
-extern GameC2350Output D_800D2C90;
+extern struct GameC2350Output D_800D2C90;
 
 void func_15095060(GameC2350Input *arg0, s32 arg1, GameC2350Owner *arg2) {
     u32 data;
@@ -112,7 +112,7 @@ extern u8 D_8009DEB0[];
 extern u8 D_8009DEB4[];
 extern u8 D_8009DEB8[];
 extern u8 D_8009DEBC[];
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 
 s32 func_150950D4(Gfx *arg0, GameC2350Output *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
     s32 width;

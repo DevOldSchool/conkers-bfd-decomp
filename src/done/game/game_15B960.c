@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_15B960.c
@@ -7,8 +8,6 @@
 
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
-extern f32 D_800A3730;
-extern u8 D_800CC2D0[];
 
 void func_1512E4B0(void *arg0) {
     s16 angle;
@@ -23,7 +22,7 @@ void func_1512E4B0(void *arg0) {
     if (state[0x23D] == 3) {
         var_a1 = 1;
     }
-    temp_v0 = (var_a1 * 0x32C) + D_800CC2D0;
+    temp_v0 = (u8 *)&D_800CC2D0[var_a1];
     *(f32 *)(state + 0x2BC) = *(f32 *)(temp_v0 + 0x14);
     *(f32 *)(state + 0x2C0) = *(f32 *)(temp_v0 + 0x18) + 150.0f;
     *(f32 *)(state + 0x2C4) = *(f32 *)(temp_v0 + 0x1C);

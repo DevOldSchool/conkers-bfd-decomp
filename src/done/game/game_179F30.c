@@ -373,7 +373,7 @@ extern void (*D_8008AA70[])(void *);
 extern u8 *D_8008AB90[];
 extern u8 D_800A5EC0[];
 extern u8 D_800A5ED8[];
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern u8 D_800BE616;
 
 s32 func_1514D15C(u8 *arg0) {
@@ -432,19 +432,14 @@ typedef struct {
     s16 dispatch_index;
 } Game179F30Node;
 
-typedef struct {
-    u8 pad_0[2];
-    s16 dispatch_id;
-} Game179F30DispatchEntry;
-
 extern void (*D_8008AB58[])(s32);
-extern Game179F30DispatchEntry *D_8008ABE8[];
+extern s16 (*D_8008ABE8[28])[4];
 
 s32 func_1514D310(void *arg0) {
     Game179F30Node *node;
     Game179F30Node *next;
     s16 sentinel;
-    Game179F30DispatchEntry **entries;
+    s16 (**entries)[4];
 
     sentinel = -1;
     node = *(Game179F30Node **)((u8 *)arg0 + 0x2F4);
@@ -453,8 +448,8 @@ s32 func_1514D310(void *arg0) {
         do {
             next = (Game179F30Node *)node->next;
 
-            if (sentinel != entries[node->dispatch_index]->dispatch_id) {
-                D_8008AB58[entries[node->dispatch_index]->dispatch_id](node->field_10);
+            if (sentinel != (*entries[node->dispatch_index])[1]) {
+                D_8008AB58[(*entries[node->dispatch_index])[1]](node->field_10);
             }
             func_1516972C(node);
             node = next;
@@ -473,9 +468,9 @@ s32 func_1514D3B0(void *arg0, s16 arg1, s32 arg2, s32 arg3) {
     node = *(Game179F30Node **)((u8 *)arg0 + 0x2F4);
     while (node != 0) {
         if (arg1 == node->dispatch_index ||
-            func_1514D4B8(*(s16 *)((u8 *)D_8008ABE8[arg1] + 4), node->dispatch_index) != 0) {
-            if (*(s16 *)D_8008ABE8[node->dispatch_index] != -1) {
-                result = D_8008AB64[*(s16 *)D_8008ABE8[node->dispatch_index]](node->field_10, arg2, arg3) != 0 ? 1 : 0;
+            func_1514D4B8((*D_8008ABE8[arg1])[2], node->dispatch_index) != 0) {
+            if ((*D_8008ABE8[node->dispatch_index])[0] != -1) {
+                result = D_8008AB64[(*D_8008ABE8[node->dispatch_index])[0]](node->field_10, arg2, arg3) != 0 ? 1 : 0;
             }
         }
         node = (Game179F30Node *)node->next;
@@ -489,10 +484,10 @@ s32 func_1514D4B8(s16 arg0, s16 arg1) {
     if (arg0 == arg1) {
         return 1;
     }
-    if (func_1514D4B8(*(s16 *)((u8 *)D_8008ABE8[arg0] + 6), arg1) != 0) {
+    if (func_1514D4B8((*D_8008ABE8[arg0])[3], arg1) != 0) {
         return 1;
     }
-    if (func_1514D4B8(*(s16 *)((u8 *)D_8008ABE8[arg0] + 4), arg1) != 0) {
+    if (func_1514D4B8((*D_8008ABE8[arg0])[2], arg1) != 0) {
         return 1;
     }
     return 0;
@@ -901,10 +896,10 @@ void func_1514DE38(s32 arg0) {
 void func_1514DE44(s32 arg0) {
 
 }
-extern void *D_800D2E4C;
+extern u8 *D_800D2E4C;
 
 void func_1514DE50(void *arg0) {
-    if (*(u8 *)((u8 *)D_800D2E4C + 0x11) & 8) {
+    if (D_800D2E4C[0x11] & 8) {
         func_1514DCAC(arg0);
     }
 }
@@ -1483,7 +1478,7 @@ s32 func_1514EC1C(s32 arg0, s32 arg1, s16 arg2) {
                 *(void **)((u8 *)var_t0->field_14 + 0x18) = var_t0;
             }
         } else {
-            temp_v0_2 = D_8008ABE8[arg2]->dispatch_id;
+            temp_v0_2 = (*D_8008ABE8[arg2])[1];
             if (temp_v0_2 != -1) {
                 D_8008AB58[temp_v0_2](arg0);
             } else {
@@ -1893,7 +1888,7 @@ void func_150B0C34(void *);
 void func_150F2C8C(void *);
 void func_1501214C(void *);
 extern u8 D_800A5E60[], D_800A5E64[], D_800A5E68[], D_800A5E74[], D_800A5E78[], D_800A5E7C[], D_800A5E80[], D_800A5E84[], D_800A5E88[], D_800A5E8C[], D_800A5E90[], D_800A5E94[], D_800A5E98[], D_800A5E9C[], D_800A5EA0[], D_800A5EA4[], D_800A5EA8[], D_800A5EAC[], D_800A5EB0[], D_800A5EB4[], D_800A5EB8[], D_800A5EBC[];
-extern Game179F30DispatchEntry D_800A5EF4, D_800A5EFC, D_800A5F04, D_800A5F0C, D_800A5F14, D_800A5F1C, D_800A5F24, D_800A5F2C, D_800A5F34, D_800A5F3C, D_800A5F44, D_800A5F4C, D_800A5F54, D_800A5F5C, D_800A5F64, D_800A5F6C, D_800A5F74, D_800A5F7C, D_800A5F84, D_800A5F8C, D_800A5F94, D_800A5F9C, D_800A5FA4, D_800A5FAC, D_800A5FB4, D_800A5FBC, D_800A5FC4, D_800A5FCC;
+extern s16 D_800A5EF4[4], D_800A5EFC[4], D_800A5F04[4], D_800A5F0C[4], D_800A5F14[4], D_800A5F1C[4], D_800A5F24[4], D_800A5F2C[4], D_800A5F34[4], D_800A5F3C[4], D_800A5F44[4], D_800A5F4C[4], D_800A5F54[4], D_800A5F5C[4], D_800A5F64[4], D_800A5F6C[4], D_800A5F74[4], D_800A5F7C[4], D_800A5F84[4], D_800A5F8C[4], D_800A5F94[4], D_800A5F9C[4], D_800A5FA4[4], D_800A5FAC[4], D_800A5FB4[4], D_800A5FBC[4], D_800A5FC4[4], D_800A5FCC[4];
 
 /*
  * This unit's complete .data section, 0x8008AA70-0x8008AC58 plus end-of-object
@@ -1989,7 +1984,7 @@ u8 *D_8008AB90[] = {
     D_800A5EA8, D_800A5EAC, D_800A5EB0, D_800A5EB4,
     D_800A5EB8, D_800A5EBC,
 };
-Game179F30DispatchEntry *D_8008ABE8[] = {
+s16 (*D_8008ABE8[28])[4] = {
     &D_800A5FCC, &D_800A5FC4, &D_800A5FBC, &D_800A5FAC,
     &D_800A5FA4, &D_800A5FB4, &D_800A5F9C, &D_800A5F94,
     &D_800A5F2C, &D_800A5F34, &D_800A5F3C, &D_800A5F4C,

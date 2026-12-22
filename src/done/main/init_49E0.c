@@ -46,7 +46,7 @@ u32 func_80024A30(void);
 s32 func_80024A40(void *, u64, u64, OSMesgQueue *, void *);
 u32 func_80024B20(u8 *);
 void func_80024BA0(void);
-void func_80024BC0(void *);
+void func_80024BC0(OSMesgQueue *);
 extern s8 D_8003A580;
 extern u8 D_8003A581;
 extern u8 D_8003A583;
@@ -58,7 +58,7 @@ extern OSMesgQueue D_8003B218;
 extern SchedulerClient *D_8003B234;
 extern u8 D_8003B23A;
 extern u8 D_8003B240[];
-extern u8 D_800BE900[];
+extern OSMesgQueue D_800BE900;
 
 void func_800049E0(void *arg0) {
     void *message;
@@ -155,7 +155,7 @@ void func_800049E0(void *arg0) {
             break;
         case 6:
             if (D_8002AC5C == 0) {
-                func_80024BC0(D_800BE900);
+                func_80024BC0(&D_800BE900);
             }
             break;
         }
@@ -200,7 +200,7 @@ extern u8 D_8003A584;
 extern OSMesgQueue *D_8003B230;
 extern u8 D_8003B240[];
 extern s32 D_800BE9E4;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 
 void func_80004F00(void) {
     if (D_8002AC5C == 0) {
@@ -210,7 +210,7 @@ void func_80004F00(void) {
         D_8002AC58 = D_8002AC50;
         D_8003A583 = 1;
         D_8003A584 = 0;
-        if ((D_8003B238 == 0xFF) || ((D_8003B238 >= 0xB) && ((D_8003B238 >= 0x15) || (D_800C35EA != 1)))) {
+        if ((D_8003B238 == 0xFF) || ((D_8003B238 >= 0xB) && ((D_8003B238 >= 0x15) || (D_800C35EA[0] != 1)))) {
             D_8003B238 = 2;
         }
         D_800BE9E4 = D_8003B238;

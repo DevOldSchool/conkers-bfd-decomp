@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/main/init_3BD0.c
@@ -17,12 +18,11 @@ typedef struct AllocatorFreeBlock {
     struct AllocatorFreeBlock *prevFree;
 } AllocatorFreeBlock;
 
-extern u32 D_80038098;
 extern AllocatorFreeBlock *D_800380B0;
 extern AllocatorBlock *D_800380B4;
 extern AllocatorFreeBlock *D_800380B8;
 extern AllocatorFreeBlock *D_800380BC;
-extern AllocatorFreeBlock D_800E9D10;
+extern struct AllocatorFreeBlock D_800E9D10;
 
 void func_80003BD0(void) {
     D_800380B4 = &D_800E9D10.header;

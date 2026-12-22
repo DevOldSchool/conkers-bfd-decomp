@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_113D60.c
@@ -44,11 +45,6 @@ extern Game113D60StartCallback D_80088A20[];
 extern Game113D60EndCallback D_80088A2C[];
 extern Game113D60MotionCallback D_80088A34[];
 extern Game113D60Source D_800A1190[];
-extern f32 D_800A12F8;
-extern f32 D_800A12FC;
-extern f32 D_800A1300;
-extern u8 D_800C35E8;
-extern u8 D_800C35EA;
 f32 func_150ADA68();
 
 void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
@@ -59,7 +55,7 @@ void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     Game113D60Emission emission;
     void *result;
 
-    if ((arg0 != 0) && ((D_800C35EA != 1) || (D_800C35E8 != 9))) {
+    if ((arg0 != 0) && ((D_800C35EA[0] != 1) || (D_800C35E8[0] != 9))) {
         source = &D_800A1190[arg3];
         if ((func_150ADA68() < source->chance) && (source->start != -1)) {
             if (source->end != -1) {
@@ -111,7 +107,6 @@ f32 func_15047D60(f32);
 f32 func_150ADA68();
 f32 func_15144528(f32, f32, f32);
 void *func_150E5FD0(Vec3f *, Vec3f *, f32, f32, f32, u8, s32, u8, u8, s16, s8);
-extern f32 D_800BE9A4;
 
 void func_150E6B84(Game113D60Effect *arg0) {
     Game113D60Emission *emission;
@@ -181,7 +176,6 @@ typedef struct Game113D60Segment {
 extern Game113D60Segment *D_80088A44[];
 extern Game113D60Segment *D_80088A3C;
 extern Game113D60Segment *D_80088A40;
-extern f32 D_800A130C;
 
 void func_150E6E34(Vec3f *arg0) {
     Game113D60Segment *segment;
@@ -199,10 +193,9 @@ void func_150E6E34(Vec3f *arg0) {
         arg0->z = (segment->end.z - segment->start.z) * r + segment->start.z;
     }
 }
-extern s32 D_800D9A20[];
-extern void func_1514470C(s32 arg0, s32 arg1);
+void func_1514470C(void *, Vec3f *);
 
-void func_150E6ED8(s32 arg0) {
+void func_150E6ED8(Vec3f *arg0) {
     func_1514470C(D_800D9A20[func_150ADA20() & 1], arg0);
 }
 void func_150E6F18(Vec3f *arg0) {
@@ -246,11 +239,6 @@ void func_150E70CC(f32 *arg0, f32 *arg1) {
 }
 /* Call context: func_150484A0: unique active project prototype */
 f32 func_150484A0(f32, f32);
-extern f32 D_800A1310;
-extern f32 D_800A1314;
-extern f32 D_800A1318;
-extern f32 D_800A131C;
-extern f32 D_800A1320;
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -270,13 +258,6 @@ void func_150E70EC(s32 arg0, s32 arg1, void *arg2, void *arg3) {
     *(f32 *)((u8 *)arg3 + 0x1C) = (f32) (func_150ADA68() * 0.5f);
 }
 f32 func_150484A0(f32, f32);                        /* extern */
-extern f32 D_800A1324;
-extern f32 D_800A1328;
-extern f32 D_800A132C;
-extern f32 D_800A1330;
-extern f32 D_800A1334;
-extern f32 D_800A1338;
-extern f32 D_800A133C;
 
 void func_150E71E4(s32 arg0, s32 arg1, void *arg2, void *arg3) {
     *(f32 *)((u8 *)arg3 + 0) = func_150484A0(*(f32 *)((u8 *)arg2 + 0), *(f32 *)((u8 *)arg2 + 8));

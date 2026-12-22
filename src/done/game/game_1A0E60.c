@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1A0E60.c
@@ -8,11 +9,6 @@
 
 typedef struct { u8 red, green, blue; } Game1A0E60Color;
 typedef struct {
-    u8 pad0[0xC];
-    Game1A0E60Color color;
-    u8 alpha;
-} Game1A0E60Vertex;
-typedef struct {
     Game1A0E60Color *colors;
     u16 *indices;
     s32 count;
@@ -20,27 +16,20 @@ typedef struct {
 typedef struct { u8 pad0[0x21]; u8 flags; } Game1A0E60State;
 typedef struct {
     u8 pad0[0x20];
-    Game1A0E60Vertex *vertices[2];
+    Vtx *vertices[2];
     u8 pad28[0x2C];
     u16 unk54;
     u8 pad56[0x4A];
 } Game1A0E60Object; /* 0xA0 */
 extern Game1A0E60State *D_800B0DF0;
-extern Game1A0E60Vertex *D_800B0E10;
 extern Game1A0E60Group **D_800B0E30;
-extern u8 *D_800B0E34;
-/* Palette of RGB byte triples; D_800BE524[] gives each object's first triple. */
-extern u8 (*D_800BE510)[3];
-extern Game1A0E60Color ***D_800BE520;
-extern u16 *D_800BE524;
-extern u8 D_800BE9C0;
 extern Game1A0E60Object *D_800DBEF4;
 
 void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 count, flags, start, limit;
     s32 index;
     s32 groupIndex, i;
-    Game1A0E60Vertex *vertices, *vertex;
+    Vtx *vertices, *vertex;
     Game1A0E60Group *groups;
     Game1A0E60Color *source, *colors;
     u8 *color;
@@ -61,7 +50,7 @@ void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             limit = arg3 + 1;
         }
         if (arg1 == 0) {
-            vertices = D_800B0E10;
+            vertices = D_800B0E10[0];
         } else {
             vertices = D_800DBEF4[arg4].vertices[D_800BE9C0];
         }
@@ -72,16 +61,17 @@ void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             for (i = 0; i < groups[groupIndex].count; i++) {
                 index = indices[i];
                 if (!(D_800B0DF0->flags & 4)) {
+                    /* D_800BE524[] gives each object's first triple in the palette. */
                     if (arg1 == 0) color = &D_800BE510[0][index * 3];
-                    else color = &D_800BE510[D_800BE524[arg4]][index * 3];
+                    else color = &((u8 (*)[3])D_800BE510[0])[D_800BE524[arg4]][index * 3];
                 } else {
-                    color = &D_800BE520[arg0][groupIndex][i].red;
+                    color = D_800BE520[arg0][groupIndex][i];
                 }
                 source = &colors[i];
                 vertex = &vertices[index];
-                vertex->color.red = color[0] + (((source->red - color[0]) * arg2) >> 8);
-                vertex->color.green = color[1] + (((source->green - color[1]) * arg2) >> 8);
-                vertex->color.blue = color[2] + (((source->blue - color[2]) * arg2) >> 8);
+                vertex->v.cn[0] = color[0] + (((source->red - color[0]) * arg2) >> 8);
+                vertex->v.cn[1] = color[1] + (((source->green - color[1]) * arg2) >> 8);
+                vertex->v.cn[2] = color[2] + (((source->blue - color[2]) * arg2) >> 8);
             }
         }
     }

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_3E620.c
@@ -7,9 +8,7 @@
  */
 
 void func_150F4D5C(s32, s8, u8, u8, s32);
-extern u8 D_1000EB00;
-extern u8 D_1000EF40;
-extern u8 D_80088B40;
+s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 extern s32 D_800DBFF0;
 
 void func_15011170(void) {
@@ -18,6 +17,6 @@ void func_15011170(void) {
     func_1000FA64(0x6C, -0xDFC, -0x222, -0x17F1, 0x4650, 0x457, 0x44C, (void *)(s32)&D_1000EB00, 0, 0, 8, 0);
     func_1000FA64(0x6C, -0xB71, -0x461, -0x86E, 0x4650, 0x636, 0x62C, (void *)(s32)&D_1000EB00, 0, 0, 8, 0);
     func_1000FA64(0x6C, 0x1F1, -0x42F, -0x839, 0x4650, 0x7F8, 0x7EE, (void *)(s32)&D_1000EB00, 0, 0, 8, 0);
-    func_1000FA64(0x61F, 0x1A, 0, 0, 0x2EE0, 0x9C4, 0x708, (void *)(s32)&D_1000EF40, 0, 0, 0x48, 0);
-    func_1000FA64(0x61F, 0x1B, 0, 0, 0x1F40, 0x7D0, 0x3E8, (void *)(s32)&D_1000EF40, 0, 0, 0x48, 0);
+    func_1000FA64(0x61F, 0x1A, 0, 0, 0x2EE0, 0x9C4, 0x708, D_1000EF40, 0, 0, 0x48, 0);
+    func_1000FA64(0x61F, 0x1B, 0, 0, 0x1F40, 0x7D0, 0x3E8, D_1000EF40, 0, 0, 0x48, 0);
 }

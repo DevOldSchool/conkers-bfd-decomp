@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_DC6B0.c
@@ -7,18 +8,7 @@
  */
 
 s32 func_1505D024(void *, s32, u16, s32);
-typedef struct GameCollisionHeightActor {
-    u8 pad00[0x18];
-    f32 y;
-    u8 pad1C[0x2FC];
-    void *entity;
-    u8 pad31C[0x10];
-} GameCollisionHeightActor;
-
-extern GameCollisionHeightActor D_800CC2D0[];
-extern u8 D_800CC3D4;
 extern s32 D_800DBEF4;
-extern s32 D_800DBF94;
 
 void func_150AF200(s32 arg0, s32 arg1) {
     s32 delta;
@@ -27,13 +17,13 @@ void func_150AF200(s32 arg0, s32 arg1) {
         delta = (s32)((u32)func_151149AC((u8)arg0) - (u32)D_800DBEF4);
         delta /= 160;
         if (*(s32 *)((u32)D_800DBF94 + (u32)delta * 4U) & 1) {
-            func_1505D024(&D_800CC2D0, 0x3F, 0x6E00, -1);
+            func_1505D024(D_800CC2D0, 0x3F, 0x6E00, -1);
             return;
         }
         delta = (s32)((u32)func_151149AC((u8)arg1) - (u32)D_800DBEF4);
         delta /= 160;
         if (*(s32 *)((u32)D_800DBF94 + (u32)delta * 4U) & 1) {
-            func_1505D024(&D_800CC2D0, 0x3F, 0xEE00, -1);
+            func_1505D024(D_800CC2D0, 0x3F, 0xEE00, -1);
         }
     }
 }
@@ -73,7 +63,6 @@ typedef struct GameAF328Extension {
     f32 x, y, scale;
 } GameAF328Extension;
 f32 func_150ADA68(void);
-extern f32 D_800BE9A4;
 void *func_10022EC0(void *, const void *, u32);
 
 void func_150AF328(u8 *arg0) {
@@ -216,9 +205,6 @@ typedef struct GameDC6B0SmokeMotion {
 } GameDC6B0SmokeMotion;
 
 u8 func_151D8E6C(void);
-extern f32 D_8009F7D0;
-extern f32 D_8009F7D4;
-extern s32 D_800BE9E4;
 
 void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
     u8 *result;
@@ -330,9 +316,6 @@ void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s
 void func_150AFC68(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     func_1516D99C(1, 0, 0, 0xD, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0, 1, 0, 0, 0, 0, 0xAA, 0xAA, 0xAA, 0xAA, arg2, arg3, 0, arg0, 0xF0, 0x50, 0x50, 1, 4, 0, 1, 0, 0, 0, arg1, 0, (u8) (s32) arg4, arg5);
 }
-extern u8 D_800C3E78;
-extern void *D_800DCE94;
-extern s8 D_800DD190;
 extern s32 D_800DD198;
 
 void func_150AFDB0(void) {
@@ -352,7 +335,6 @@ void func_150AFDB0(void) {
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8, s32, u8, u8, f32, f32, f32, f32, f32, f32);
 void func_150E2DB4(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
-extern void *D_800D154C;
 
 void func_150AFE64(s32 arg0) {
     f32 near_x;
@@ -366,7 +348,7 @@ void func_150AFE64(s32 arg0) {
     void *matrix[1];
     u8 *matrices;
 
-    matrices = *(u8 **)((u8 *)D_800D154C + 0x1D4);
+    matrices = (u8 *)D_800D154C->unk1D4;
     if (matrices != 0) {
         if (arg0 == 0) {
             index = 3;
@@ -394,7 +376,6 @@ void func_150AFE64(s32 arg0) {
 }
 void func_15179008(s32);
 void func_150AF200(s32, s32);
-extern s32 D_800BE9F0;
 
 void func_150B003C(s32 arg0) {
     if (D_800BE9F0 == 6) {
@@ -437,7 +418,6 @@ void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void func_15145974(void *, f32 *, f32 *);
 void *func_151B7328(void *, u8, u32, u8, s32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
-extern Vec3f D_800A5480;
 
 void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     GameDC6B0Packet packet;
@@ -543,11 +523,6 @@ typedef struct GameDC6B0Emission {
 
 void func_15153634(GameDC6B0Burst *, u8, u8, s32);
 void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
-extern s32 D_8009F790[5];
-extern f32 D_8009F7A4[5];
-extern f32 D_8009F7DC, D_8009F7E0, D_8009F7E4, D_8009F7E8;
-extern f32 D_8009F7EC, D_8009F7F0, D_8009F7F4, D_8009F7F8;
-extern f32 D_8009F7FC, D_8009F800;
 
 void func_150B0348(void *arg0, s32 arg1, s32 arg2) {
     Vec3f position;

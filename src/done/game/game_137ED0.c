@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_137ED0.c
@@ -11,8 +12,6 @@ void func_1510AA20(s32 arg0) {
 }
 /* Call context: func_15114D24: unique active declaration in the allowed source */
 void func_15114D24(s32, s32, s32, s16, s32, s32);
-extern s32 D_800BE3E4;
-extern s32 D_800BE9E4;
 
 typedef struct Game137ED0Clock {
     u8 unk_0[0x8];
@@ -90,7 +89,6 @@ void func_1510AA44(Game137ED0Clock *clock) {
 /* Call context: func_15114D24: unique active project prototype */
 void func_15114D24(s32, s32, s32, s16, s32, s32);
 f32 func_15047C00(f32);                             /* extern */
-extern s32 D_800BE9E4;
 
 void func_1510ADD8(void *arg0) {
     f32 temp_fv0;

@@ -21,7 +21,7 @@ the second pool. `scripts/split_game_rodata.py` splits the object into `.rodata.
 [game rodata literal sub-pools](game_rodata_literal_sub_pools.md). `config/data/us.json` records both owners. No
 reference assembly, compiler flag or verifier change is involved.
 
-`func_1509093C` morphs, colours and bobs the model of display list `0xB9` as the level `D_800CC2D0[0].unk_B2` rises.
+`func_1509093C` morphs, colours and bobs the model of display list `0xB9` as the level `D_800CC2D0[0].unkB2` rises.
 Its raw HI16/LO16 pairs, at `0x150909A0`..`0x15091070`, load `0x8009DD28`..`0x8009DD3C` once each, in that order, and
 no other reference function touches them. The same ROM holds `3CA3D70A 404CCCCD 3E4CCCCD 3E4CCCCD 3F19999A 3E4CCCCD`
 there: the first blend speed `0.02f`, the first drift speed `3.2f`, the two `0.2f` margins below and above the progress

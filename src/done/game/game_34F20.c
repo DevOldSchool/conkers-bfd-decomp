@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_34F20.c
@@ -16,21 +17,13 @@ void func_150175E0(void);
 void func_150177F8(void);
 void func_1503FB08(void);
 void func_15089BB0(void);
-extern u8 D_80087280[];
-extern u8 D_800BE938;
-extern u8 D_800BE9B4;
-extern u8 D_800BE9ED;
-extern s32 D_800BE9F0;
-extern s32 D_800BE9F4;
-extern u8 D_800D18A8;
 extern s32 D_800D2138;
-extern u8 D_800DD2C0;
 
 void func_15007A70(s16 arg0, s16 arg1, s16 arg2) {
     D_800BE9B4 = 2;
     func_1503FB08();
     D_800BE9F0 = D_800BE9F4 = arg2;
-    func_15172C50(D_800DD2C0);
+    func_15172C50(D_800DD2C0[0]);
     func_15008230();
     func_15005270();
     func_15017300(arg0, arg1);
@@ -130,40 +123,8 @@ void func_15017930(s32);
 void func_15085710(s16, s16, s32);
 void func_150A11C4(void *);
 void func_151E81EC(void);
-extern s32 D_8003E384;
-extern s32 D_80082FA0;
 extern void *D_800B0DF0;
-extern u8 D_800BE3E0;
-extern s32 D_800BE3E4;
-extern u8 D_800BE616;
-extern u8 D_800BE619;
-extern u8 D_800BE61A;
-extern s32 D_800BE9E4;
-extern s32 D_800BE9E8;
-extern s32 D_800BE9F8;
-extern u8 D_800BEA0C;
-typedef struct Game34F20Actor {
-    s32 field_0;
-    u8 pad4[0x123];
-    u8 field_127;
-    u8 pad128[0x204];
-} Game34F20Actor;
-
-extern Game34F20Actor D_800CC2D0[];
-extern u8 D_800D121C[];
-extern s16 D_800D2340;
-extern u8 D_800D2456;
-extern u8 D_800D2457;
-extern s8 D_800D2E43;
-extern void *D_800D2E4C;
-extern s32 D_800DC9F0;
-extern u8 D_800DDE38;
-extern s32 D_800E0920;
-extern u8 D_800E0A00;
-extern u8 D_800E0B94;
-extern u8 D_800E0B99;
-extern u8 D_800E0BD1;
-extern u8 D_800C35EA;
+extern struct Game1CA420Effect *D_800E0920;
 
 void func_15007B3C(void) {
     s32 i;
@@ -203,7 +164,7 @@ void func_15007B3C(void) {
         break;
     case 0x13:
         value = 0xEB;
-        if (!(*((u8 *)D_800D2E4C + 0x11) & 4)) {
+        if (!(D_800D2E4C[0x11] & 4)) {
             value = *((s8 *)D_800B0DF0 + 0x11) + 0xEB;
         }
         break;
@@ -219,7 +180,7 @@ void func_15007B3C(void) {
     D_800E0920 = 0;
     func_15008840();
     D_8003E384 = 1;
-    resource = D_800DD2C0;
+    resource = D_800DD2C0[0];
     slot = func_1507E114((s32)&resource);
     if (D_800E0B94 == 2) {
         resource = D_800E0BD1;
@@ -238,7 +199,7 @@ void func_15007B3C(void) {
     } else {
         func_10003ACC(0, 0, 0);
     }
-    if ((D_800BE616 == 0) && !(*((u8 *)D_800D2E4C + 0x18) & 1)) {
+    if ((D_800BE616 == 0) && !(D_800D2E4C[0x18] & 1)) {
         D_800D2457 = D_800D2456 = 3;
         func_15085710(0, 5, 3);
     }
@@ -324,9 +285,9 @@ void func_15007B3C(void) {
     }
     func_151E562C();
     if ((D_800E0B99 != 0) || (D_800DDE38 == 2)) {
-        u32 enabled = 1;
+        s32 enabled = 1;
 
-        if ((D_800C35EA == 1U) || (D_800DDE38 == 1U)) {
+        if ((D_800C35EA[0] == 1) || (D_800DDE38 == 1)) {
             enabled = 0;
         }
         if (enabled) {
@@ -340,7 +301,7 @@ void func_15007B3C(void) {
     func_15017640();
     func_1501CC3C();
     for (i = 0; i < 25; i++) {
-        if ((D_800CC2D0[i].field_0 != 0) && (D_800CC2D0[i].field_127 != 0xFF)) {
+        if ((D_800CC2D0[i].interaction_state != 0) && (D_800CC2D0[i].unk127 != 0xFF)) {
             func_150A11C4(&D_800CC2D0[i]);
         }
     }
@@ -352,40 +313,28 @@ void func_15007B3C(void) {
     D_800BE9F4 = D_800BE9F0;
     func_151D8DE8();
 }
-extern s32 D_800CBE00;
-extern s32 D_800D245C;
-extern s32 D_800D2548;
-extern s32 D_800D3668;
-extern s32 D_800DDD64;
+extern struct Game71820Node *D_800CBE00;
+extern struct GameBC510Node *D_800D245C;
+extern struct Game1AB530Node *D_800DDD64;
 extern s32 D_800DF7C8;
-extern s32 D_800DF7D0;
 
 void func_150081E4(void) {
     s32 i;
 
     D_800D3668 = 0;
-    D_800CBE00 = 0;
+    D_800CBE00 = NULL;
     D_800DDD64 = 0;
     for (i = 0; i < 2; i++) {
         (&D_800DF7C8)[i] = 0;
     }
-    D_800D245C = 0;
+    D_800D245C = NULL;
     D_800D2548 = 0;
 }
-extern u8 D_800C35C4;
-extern u8 D_800C3C88;
 
 void func_15008230(void) {
     D_800C35C4 = 0;
     D_800C3C88 = 0;
 }
-extern u8 D_800C3638;
-extern u8 D_800C3663;
-extern u8 D_800C3670;
-extern u8 D_800C3671;
-extern u8 D_800C3681;
-extern u8 D_800C3682;
-extern u8 D_800C3683;
 typedef struct Game34F20Slot {
     s16 field_0;
     u8 pad2[0xA];
@@ -416,17 +365,13 @@ void func_15008248(s32 arg0) {
 }
 
 void func_1501D348(s32, s32, s32, s32, s32);
-extern u8 D_800C35C5;
-extern u8 D_800C3C90;
-extern s32 D_800C3C94;
-extern s32 D_800BE9F0;
 
 void func_150082CC(void) {
     s32 index = D_800C35C4 - 1;
 
     if (D_800C35C4 != 0) {
         if (D_800C35C5 == 0) {
-            D_800C35EA = 2;
+            D_800C35EA[0] = 2;
         }
         D_800C35C4 = 0;
         func_1501D348(D_800BE9F0, index, 0, D_800C3C90, D_800C3C94);

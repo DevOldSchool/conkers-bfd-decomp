@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/effects/effects_sfx_w1_bee_cavern.c
@@ -45,8 +46,6 @@ typedef struct {
 } BeeCavernPayload;
 
 f32 func_150ADA68(void);
-extern f32 D_800A0000, D_800A0004;
-extern s32 D_800BE9E4;
 
 void func_150BDF0C(u8 *arg0) {
     BeeCavernEffectPacket *state = (BeeCavernEffectPacket *)(arg0 + 0x28);
@@ -128,7 +127,6 @@ void func_150BE150(BeeCavernEffect *arg0, BeeCavernMessage *arg1, u8 arg2) {
         }
     }
 }
-extern f32 D_800BE9A4;
 
 s32 func_150BE1C4(void *arg0) {
     *(f32 *)((u8 *)arg0 + 0x14) = (f32) ((*(f32 *)((u8 *)arg0 + 0x80) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x14));
@@ -158,8 +156,6 @@ void func_150BE210(void *arg0) {
         }
     }
 }
-extern f32 D_800A0068;
-extern s32 D_800BE9E4;
 
 void func_150BE2E8(void *arg0) {
     f32 temp_fa0;
@@ -190,13 +186,12 @@ void func_150BE2E8(void *arg0) {
     *(s16 *)((u8 *)arg0 + 0x3C) = (s16) (s32) (temp_fs0 * 16384.0f);
     *(s16 *)((u8 *)arg0 + 0x3E) = (s16) (s32) (var_fs1 * 16384.0f);
 }
-extern u8 D_800CC2D0;
 
 void *func_150BE438(void *arg0, s32 arg1) {
     u8 *temp_v1;
 
     *(s16 *)arg0 = 0x68;
-    temp_v1 = (arg1 * 0x32C) + &D_800CC2D0;
+    temp_v1 = (u8 *)&D_800CC2D0[arg1];
     *(s16 *)((u8 *)arg0 + 2) = *(s32 *)((u8 *)temp_v1 + 0x2E8);
     *(s16 *)((u8 *)arg0 + 4) = 0xE;
     *(s16 *)((u8 *)arg0 + 6) = *(s32 *)((u8 *)temp_v1 + 0x2E4);
@@ -247,12 +242,6 @@ void func_1504715C(void *, void *);
 void func_1515080C(void *, s32 *, f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
 void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
 void func_15153F18(s16 *, void *, void *, u8, s32);
-extern s32 D_800A0010[], D_800A0060[];
-extern f32 D_800A0038[], D_800A0064[];
-extern f32 D_800A006C, D_800A0070, D_800A0074, D_800A0078;
-extern f32 D_800A007C, D_800A0080, D_800A0084, D_800A0088;
-extern f32 D_800A008C, D_800A0090, D_800A0094, D_800A0098;
-extern f32 D_800A009C, D_800A00A0;
 
 void func_150BE494(void *arg0, u8 arg1, s32 arg2) {
     Vec3i position;

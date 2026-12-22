@@ -640,15 +640,15 @@ void func_150FA520(Game127060Owner *arg0, u8 arg1, u8 arg2, s32 arg3) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 u8 D_80088B60 = 0;
-extern u8 *D_800D3098;
+extern struct178 *D_800D3098;
 
 void func_150FAA40(u8 arg0, s32 arg1) {
-    struct { u8 *first; u8 *second; f32 value; } packet;
+    struct { struct178 *first; struct178 *second; f32 value; } packet;
     u8 *temp_v0;
 
     if (D_80088B60 == 0) {
-        packet.first = D_800D3098 + 0x71C;
-        packet.second = D_800D3098 + 0x6E8;
+        packet.first = &D_800D3098[35];
+        packet.second = &D_800D3098[34];
         packet.value = 0.0f;
         temp_v0 = func_15149130(0x12C, -1, 0x57, -1, 0, 0x46, 0xC, (s32)arg0, arg1);
         if (temp_v0 != 0) {
@@ -719,18 +719,18 @@ void func_150FACE4(void *arg0, s32 arg1, u8 arg2) {
         func_1516972C(arg0);
     }
 }
-extern u8 *D_800D3098;
+extern struct178 *D_800D3098;
 
 void func_150FAD28(void) {
     func_1515F170(8, 0);
     func_1515F170(0xB, 1);
-    func_151494E0(D_800D3098 + 0x514, 0x30);
+    func_151494E0(&D_800D3098[25], 0x30);
     func_151494E0(0, 0x4D);
 }
 void func_150FAD78(void) {
     func_1515F170(8, 1);
     func_1515F170(7, 0);
-    func_151494E0(D_800D3098 + 0x514, 0x31);
+    func_151494E0(&D_800D3098[25], 0x31);
     func_151494E0(0, 0x4C);
 }
 void func_150FADC8(void *arg0, s32 arg1, u8 arg2) {

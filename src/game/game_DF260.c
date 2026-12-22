@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_DF260.c
@@ -9,8 +10,5 @@
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
-
-extern u64 D_8009F8D0;
-extern u64 D_8009F8D8;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_DF260/func_150B1DB0.s")

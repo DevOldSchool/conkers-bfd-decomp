@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_487D0.c
@@ -12,15 +13,9 @@ f32 func_15048A70(f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-extern f32 D_800BE6C0[4];
-extern f32 D_800BE6D0[4];
-extern u8 D_800BEAC0;
-extern s32 D_800DBFF4;
-extern u8 D_800DCD30[4][3];
-
 void func_1501B320(s32 arg0) {
     f32 x;
-    u8 *dir;
+    s8 *dir;
     f32 angle;
     f32 rate;
     f32 pitch;
@@ -33,7 +28,7 @@ void func_1501B320(s32 arg0) {
     if (D_800BEAC0 == 0) {
         if (D_800DBFF0[arg0].unk698 != 0) {
             rate = 0.1f;
-        } else if (D_800DBFF4 != 0) {
+        } else if (*(s32 *)D_800DBFF4 != 0) {
             rate = 1.0f;
         } else {
             rate = 0.03f;

@@ -19,29 +19,6 @@ typedef struct {
     u8 padC[4];
 } Game10EF60Vertex;
 
-typedef struct Game10EF60Anim {
-    u8 unk_00[0x12];
-    s16 base;
-} Game10EF60Anim;
-
-typedef struct Game10EF60Actor {
-    u8 unk_00[0x3B];
-    u8 bank;
-    u8 unk_3C[0x3A];
-    u16 frame;
-    u8 unk_78[0xC];
-    u16 serial;
-    u8 unk_86[0xA1];
-    u8 range;
-    u8 unk_128[0xA9];
-    s8 state;
-    u8 unk_1D2[2];
-    Mtx *matrices;
-    u8 unk_1D8[0x144];
-    Game10EF60Anim *anim;
-    u8 unk_320[0xC];
-} Game10EF60Actor;
-
 typedef struct Game10EF60Effect {
     u8 pad0[0x10];
     Game10EF60Vertex quads[2][4];
@@ -58,7 +35,7 @@ typedef struct Game10EF60Effect {
     s16 fieldD2, fieldD4, fieldD6;
     s16 material;
     u8 fieldDA, fieldDB;
-    Game10EF60Actor *owner;
+    struct127 *owner;
     s16 timeout;
     u8 fieldE2, fieldE3;
     f32 fieldE4, fieldE8, fieldEC, fieldF0, fieldF4, fieldF8;
@@ -116,7 +93,7 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
         effect->fieldFC = arg20;
         effect->fieldFD = 0;
         effect->fieldFE = arg21;
-        effect->owner = (Game10EF60Actor *)arg16;
+        effect->owner = (struct127 *)arg16;
         effect->material = arg12;
         effect->mode = arg13;
         if (effect->mode != 0) {
@@ -185,9 +162,9 @@ s32 func_1510F8CC(s32);
 s32 func_151EF610(void);
 extern u8 D_800BE616;
 extern s32 D_800BE9E4;
-extern Game10EF60Actor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern Game10EF60Range D_800D9960[];
-extern s32 D_800DBE3C;
+extern s16 *(*D_800DBE3C)[3];
 extern s32 D_800DBE4C;
 extern s32 *D_800DBE5C;
 
@@ -225,16 +202,16 @@ void func_150E1D14(void *arg0) {
     distance = 0.0f;
     effect->lifetime -= D_800BE9E4;
     if (effect->lifetime < 0 ||
-        (effect->owner != NULL && effect->timeout != -1 && effect->owner->serial != effect->timeout)) {
+        (effect->owner != NULL && effect->timeout != -1 && effect->owner->unk84.uh != effect->timeout)) {
         func_1516972C(effect);
         return;
     }
     if (effect->mode != 0) {
         if (effect->fieldE3 == 0) {
-            if (effect->owner != NULL && effect->owner->matrices != NULL && effect->owner->bank == effect->fieldDA) {
-                range = effect->owner->range;
+            if (effect->owner != NULL && effect->owner->unk1D4 != NULL && effect->owner->unique_id == effect->fieldDA) {
+                range = effect->owner->unk127;
                 if (range != 0xFF) {
-                    matrix = &effect->owner->matrices[effect->fieldE2];
+                    matrix = &((Mtx *)effect->owner->unk1D4)[effect->fieldE2];
                     func_150A7960(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
                     func_150A7960(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
                     effect->fieldE3 = 3;
@@ -246,10 +223,10 @@ void func_150E1D14(void *arg0) {
         effect->fieldD6 -= D_800BE9E4;
         if (effect->fieldD6 < -effect->fieldD4) {
             effect->fieldD6 = effect->fieldD2;
-            if (effect->owner != NULL && effect->owner->matrices != NULL && effect->owner->bank == effect->fieldDA) {
-                matrix = &effect->owner->matrices[effect->fieldE2];
+            if (effect->owner != NULL && effect->owner->unk1D4 != NULL && effect->owner->unique_id == effect->fieldDA) {
+                matrix = &((Mtx *)effect->owner->unk1D4)[effect->fieldE2];
                 func_150A7960(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
-                range = effect->owner->range;
+                range = effect->owner->unk127;
                 func_150A7960(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
                 hitAlpha = 0.0f;
                 if (effect->fieldFD-- == 0) {
@@ -265,8 +242,8 @@ void func_150E1D14(void *arg0) {
                 }
                 surface = 0;
                 if (range != 0xFF) {
-                    if (effect->owner->frame - effect->owner->anim->base == D_800D9960[range].frame &&
-                        effect->owner->state == D_800D9960[range].state) {
+                    if (effect->owner->unk76 - effect->owner->unk31C->unk12 == D_800D9960[range].frame &&
+                        effect->owner->unk1D1 == D_800D9960[range].state) {
                         effect->target_x = D_800D9960[range].x;
                         effect->target_y = D_800D9960[range].y;
                         effect->target_z = D_800D9960[range].z;
@@ -287,8 +264,8 @@ void func_150E1D14(void *arg0) {
                         }
                         hitAlpha = 1.0f;
                     } else {
-                        angle = effect->owner->state * 200;
-                        func_1505A184(effect->owner->frame - effect->owner->anim->base, 2000.0f, angle * 0.005493164f,
+                        angle = effect->owner->unk1D1 * 200;
+                        func_1505A184(effect->owner->unk76 - effect->owner->unk31C->unk12, 2000.0f, angle * 0.005493164f,
                                       &effect->target_x, &effect->target_z, &effect->target_y);
                         effect->target_x += effect->x;
                         effect->target_y += effect->y;
@@ -310,7 +287,7 @@ void func_150E1D14(void *arg0) {
                             effect->target_y = hitY;
                             effect->target_z = hitZ;
                             hitAlpha = 1.0f;
-                            index = (u32)(hit - D_800DBE3C) / 12;
+                            index = (u32)(hit - (s32)D_800DBE3C) / 12;
                             if (index >= 0 && index < D_800DBE4C && D_800DBE5C != NULL) {
                                 surface = func_1510F8CC(D_800DBE5C[index]);
                             }
@@ -411,7 +388,7 @@ typedef struct Game10EF60Owner {
 s32 func_15094F70(s32, void *, s32, void *, s32, s32, s32, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern u8 D_800BE9C0;
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 
 Gfx *func_150E28DC(Gfx *arg0, Game10EF60Effect *arg1, s16 arg2) {
     Vec3f points[2];

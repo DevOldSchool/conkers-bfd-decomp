@@ -404,7 +404,7 @@ void func_150FC438(Game128D70Actor *arg0, Game128D70Actor *arg1, u8 arg2, u8 arg
 void *func_151D8868(s8 *, s32, u8, s32);
 extern f32 D_800BE9A4;
 extern s32 D_800BE9E4;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 
 void func_150FC614(u8 *arg0) {
     u8 *actor;
@@ -415,7 +415,7 @@ void func_150FC614(u8 *arg0) {
     actor = *(u8 **)(arg0 + 0x28);
     if (*(s32 *)actor == 0 ||
         (owner = (Game128D70Owner *)(arg0 + 0x28), actor[4] == 0xFF) ||
-        owner->type != actor[0x3B] || D_800C35EA == 1) {
+        owner->type != actor[0x3B] || D_800C35EA[0] == 1) {
         *(s16 *)(arg0 + 0xE) = -1;
         return;
     }

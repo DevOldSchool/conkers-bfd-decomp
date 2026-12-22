@@ -1,4 +1,6 @@
 #include "types.h"
+#define F3DEX_GBI_2
+#include "PR/gbi.h"
 #include "game_functions.h"
 
 /*
@@ -28,7 +30,7 @@ typedef struct {
 } Game1A1E50State;
 
 extern void *D_800B0DF0;
-extern s32 D_800B0E00[];
+extern Gfx *D_800B0E00[4];
 extern u8 D_800BE616;
 extern u16 D_800CBD4E;
 extern void (*D_8008CD04[])(s32);
@@ -42,7 +44,7 @@ void func_151749F8(s32 arg0, s32 arg1) {
     u8 callback;
 
     func_15165F70();
-    func_15195FF0(D_800B0E00[0], D_800B0E00[1]);
+    func_15195FF0((s32)D_800B0E00[0], (s32)D_800B0E00[1]);
     func_1510C8A8();
     callback = ((Game1A1E50State *)D_800B0DF0)->update_callback;
     if (callback != 0) {
@@ -64,7 +66,7 @@ typedef union Game1A1E50DisplayCommand {
 
 typedef Game1A1E50DisplayCommand *(*Game1A1E50Callback)(Game1A1E50DisplayCommand *, s32);
 
-extern s32 D_80089470;
+extern Mtx D_80089470;
 extern Game1A1E50Callback D_8008CD74[];
 extern Game1A1E50Callback D_8008CD7C[];
 

@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1CA420.c
@@ -229,9 +230,6 @@ typedef struct Game1CA420Trail {
     Game1CA420TrailData *data;
 } Game1CA420Trail;
 
-extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
-
 s32 func_1519D240(Game1CA420Trail *arg0) {
     s16 delay;
     s32 offset;
@@ -294,7 +292,6 @@ s32 func_1519D240(Game1CA420Trail *arg0) {
     }
     return 1;
 }
-extern f32 D_800BE9A8;
 
 typedef struct Game1CA420Link {
     u8 *actor;
@@ -469,10 +466,6 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-extern u8 D_80090CD4[];
-extern s32 D_800D2C9C;
-extern f32 D_800DD1D8[];
-extern f32 D_800DD1E8[];
 
 Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *arg1, s16 arg2) {
     Game1CA420Vertex *vtx;
@@ -828,25 +821,23 @@ void func_1519E688(void) {
 }
 void func_1519E688(void);
 void *func_10022EC0(void *, const void *, u32);
-extern void *D_800E0920[1];
+extern struct Game1CA420Effect *D_800E0920;
 
 void func_1519E6BC(u8 *arg0) {
     Game1CA420Link link;
-    u8 *result;
+    Game1CA420Effect *result;
 
     func_1519E688();
-    if (D_800E0920[0] == 0) {
+    if (D_800E0920 == 0) {
         link.value = 0;
         link.actor = arg0;
         link.generation = arg0[0x3B];
         result = func_151491F4(0x12C, -1, 9, 0, 4, 0xC, 0xFF, 0);
-        if ((D_800E0920[0] = result) != 0) {
-            func_10022EC0((u8 *)result + 0x28, &link, sizeof(link));
+        if ((D_800E0920 = result) != 0) {
+            func_10022EC0(&result->link, &link, sizeof(link));
         }
     }
 }
-
-extern s32 D_800BE9E4;
 
 void func_1519E754(Game1CA420Effect *arg0) {
     Game1CA420OwnerLink *link;
@@ -870,7 +861,7 @@ void func_1519E754(Game1CA420Effect *arg0) {
         }
     }
     if (remove != 0) {
-        D_800E0920[0] = 0;
+        D_800E0920 = 0;
         arg0->timer = -1;
         arg0->flags |= 1;
     }
@@ -887,7 +878,7 @@ void func_1519E818(void *arg0, void *arg1, u8 arg2) {
             u8 *owner = arg0;
 
             func_1516972C(owner);
-            D_800E0920[0] = 0;
+            D_800E0920 = 0;
         }
     } else if (temp_t6 == 0x2D) {
         if (*(s32 *)arg1 == *(s32 *)temp_v0) {
@@ -913,13 +904,13 @@ void func_1519E8F8(void *arg0) {
     func_15149368(arg0);
 }
 /* Call context: func_1514933C: unique active project prototype */
-extern void *D_800E0920[1];
+extern struct Game1CA420Effect *D_800E0920;
 
 void func_1519E924(void *arg0) {
-    D_800E0920[0] = 0;
+    D_800E0920 = 0;
     func_1514933C(arg0);
 }
 void func_1519E948(void *arg0) {
-    D_800E0920[0] = 0;
+    D_800E0920 = 0;
     func_15149368(arg0);
 }

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1C1150.c
@@ -16,12 +17,9 @@ void func_151C329C(f32 *, u8, s32);
 void func_151DC260(f32 *, void *, u8, u8, s32);
 void func_151DC484(f32 *, void *, u8, u8, s32);
 u32 func_10024770(void);
-extern s32 D_80043B40[];
-extern f32 D_800CC2C0;
-extern f32 D_800CC2C4;
-extern f32 D_800CC2C8;
+extern s32 D_80043B40[508][2];
 void func_150A11C4(void *);
-s32 func_150A1DA0(void *, s32, s32);
+s32 func_150A1DA0(struct127 *, struct178 *, s32);
 
 void func_15193CA0(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 arg3) {
     f32 pos[3];
@@ -46,7 +44,7 @@ void func_15193CA0(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 arg3) {
         }
         if (sum != 0xA3C35D52) {
             // RULE-EXCEPTION: reuse, p holds the checksum cursor then the tamper target; the reference keeps both in $v1 and spills the target to p's home (0x15193D48 sw $v1,0x38($sp)); a separate dst local scores 144, reusing end or sum instead scores 86 / 58
-            p = (u32)&D_80043B40[(func_10024770() & 0xFF) * 8];
+            p = (u32)D_80043B40[(func_10024770() & 0xFF) * 4];
             *(s32 *)p = func_10024770() & 0x3FFFF7;
         }
     }
@@ -84,7 +82,6 @@ void func_151942E8(s32 arg0, s32 arg1, s32 arg2) {
     func_15193CA0((Game1C1150Event *)arg1, 1, 0xFF, 1);
 }
 
-extern u8 D_800A8210;
 void *func_1518D1C0(Game1C1150Event *, s16, s16, u8, u8, s32, void *);
 
 void func_15194320(void *arg0, Game1C1150Event *arg1, s32 arg2) {
@@ -98,7 +95,6 @@ void func_15194320(void *arg0, Game1C1150Event *arg1, s32 arg2) {
             break;
     }
 }
-extern u8 D_800A822C;
 
 void func_15194394(void *arg0, Game1C1150Event *arg1, s32 arg2) {
     switch (arg1->type) {
@@ -202,7 +198,6 @@ void func_15194588(s32 arg0, s32 arg1, s32 arg2) {
     func_15194408(arg0, (Game1C1150Event *)arg1);
 }
 
-extern u8 D_800A3FE6[];
 s32 func_15134070(void *);
 
 void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
@@ -285,9 +280,6 @@ typedef struct {
     u8 pad7;
 } Game1C1150EventPacket;
 
-extern f32 D_800A82E4;
-extern f32 D_800A82E8;
-extern f32 D_800A82EC;
 void *func_151D8868(Game1C1150EventPacket *, s32, u8, s32);
 
 void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
@@ -361,8 +353,6 @@ typedef struct Game1C1150ActorState {
 } Game1C1150ActorState;
 
 void func_15104170(s32, s32, s32);
-extern s8 D_8008FD90;
-extern s32 D_800E9D00;
 
 void func_151949F4(s32 arg0, Game1C1150ActorState *arg1, s32 arg2) {
     if ((D_8008FD90 == 1) && (arg1->field_127 == 0) &&
@@ -431,7 +421,6 @@ void func_15194B94(s32 arg0, void *arg1, s32 arg2) {
 void func_15145A50(u8 *);
 void func_1507CD64(void *, s32);
 void func_15063B64(void *);
-extern u8 D_800CC2D0[];
 
 void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
     switch (*((u8 *)arg1 + 4)) {
@@ -442,7 +431,7 @@ void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
     case 0x7C:
         if (*((u8 *)arg1 + 0x65) != 0) {
             s32 index = *((u8 *)arg1 + 0x65) - 1;
-            u8 *actor = D_800CC2D0 + index * 0x32C;
+            u8 *actor = (u8 *)&D_800CC2D0[index];
             actor[0x232] = 0xA;
             *(s32 *)(actor + 0x218) = 0;
             *((u8 *)arg1 + 0x65) = 0;
@@ -497,8 +486,6 @@ void func_15194D80(s32 arg0, s32 arg1, s32 arg2) {
 void func_15194DA4(s32 arg0, s32 arg1, s32 arg2) {
     func_15194FF4(arg0, arg1, 1);
 }
-extern u8 D_800A8244;
-extern u8 D_800BE616;
 void func_1514B364(f32 *, void *, u8, s32);
 
 void func_15194DC8(s32 arg0, s32 arg1, s32 arg2) {
@@ -623,7 +610,7 @@ void func_15194FF4(s32 arg0, s32 arg1, u8 arg2) {
             info.mode = 5;
             if (((Game1C1150Event *)arg0)->type == 0xFF &&
                 *(u8 *)(arg0 + 0x124) != 0) {
-                info.owner = D_800CC2D0 + *(u8 *)(arg0 + 0x124) * 0x32C - 0x32C;
+                info.owner = &D_800CC2D0[*(u8 *)(arg0 + 0x124) - 1];
             } else {
                 info.owner = (void *)arg0;
             }
@@ -739,7 +726,6 @@ void func_151951E0(Game1C1150Actor *arg0) {
 void func_15137610(void *, void *, void *, s32, u8, s32);
 void func_1514373C(f32, f32, f32 *, f32 *);
 f32 func_150ADA68(void);
-extern f32 D_800A8708;
 
 typedef struct Game1C1150BoundsLocals {
     Vec3f direction;

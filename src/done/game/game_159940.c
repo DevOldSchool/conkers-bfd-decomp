@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_render_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_159940.c
@@ -17,9 +18,7 @@ typedef struct Game159940Object {
 
 typedef struct Game159940Resource Game159940Resource;
 
-extern s32 D_800BE9E4;
 extern Game159940Resource *D_800DC280[];
-extern u32 D_800DC290[];
 
 typedef struct Game159940Target {
     u8 unk_0[0x120];
@@ -136,12 +135,9 @@ void func_1512D2F8(Game159940Object *);
 void func_1512D368(s32);
 void func_151F00E0(void *, void *, void *);
 void func_151F0140(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-extern u8 D_800BE9C0;
-extern u8 *D_800DC2A0[];
-extern LookAt D_800D9B90[];
 extern Game159940Pose D_800DC2C0[];
-extern Game159940Resource D_800DCDE0[];
 
+/* D_800DCDE0 holds one pair per view: [0] position offset, [1] rotation in degrees (pitch, yaw, roll). */
 void func_1512C490(Game159940Motion *arg0) {
     f32 matrix[16];
     f32 offsetMatrix[16];
@@ -296,10 +292,10 @@ void func_1512C490(Game159940Motion *arg0) {
             arg0->target->unk_130.z = outZ;
         }
         if (arg0->target->unk_197 != 0) {
-            func_150A7DF0(matrix, D_800DCDE0[arg0->matrixIndex].position.x, D_800DCDE0[arg0->matrixIndex].position.y,
-                          D_800DCDE0[arg0->matrixIndex].position.z);
-            func_150A7D00(offsetMatrix, D_800DCDE0[arg0->matrixIndex].rotation.x, D_800DCDE0[arg0->matrixIndex].rotation.y,
-                          D_800DCDE0[arg0->matrixIndex].rotation.z);
+            func_150A7DF0(matrix, D_800DCDE0[arg0->matrixIndex][1].x, D_800DCDE0[arg0->matrixIndex][1].y,
+                          D_800DCDE0[arg0->matrixIndex][1].z);
+            func_150A7D00(offsetMatrix, D_800DCDE0[arg0->matrixIndex][0].x, D_800DCDE0[arg0->matrixIndex][0].y,
+                          D_800DCDE0[arg0->matrixIndex][0].z);
             func_151F00E0(matrix, offsetMatrix, matrix);
             func_151F00E0(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), matrix,
                           D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6));
@@ -331,9 +327,9 @@ void func_1512C490(Game159940Motion *arg0) {
                 arg0->unk_398 = arg0->unk_388 * 0.017453292f;
             }
             func_150A7DF0(matrix,
-                          D_800DCDE0[arg0->matrixIndex].position.x + (arg0->unk_5D0 + arg0->unk_3A8 + arg0->unk_38C),
-                          D_800DCDE0[arg0->matrixIndex].position.y + arg0->unk_5E8,
-                          (arg0->unk_5EC + D_800DC2C0[arg0->matrixIndex].height * 0.5f) + D_800DCDE0[arg0->matrixIndex].position.z);
+                          D_800DCDE0[arg0->matrixIndex][1].x + (arg0->unk_5D0 + arg0->unk_3A8 + arg0->unk_38C),
+                          D_800DCDE0[arg0->matrixIndex][1].y + arg0->unk_5E8,
+                          (arg0->unk_5EC + D_800DC2C0[arg0->matrixIndex].height * 0.5f) + D_800DCDE0[arg0->matrixIndex][1].z);
             if (arg0->mode == 0x40000) {
                 func_150A7DF0(matrix, 0.0f, 0.0f, arg0->unk_5EC);
             }
@@ -343,9 +339,9 @@ void func_1512C490(Game159940Motion *arg0) {
         func_1512D070(arg0);
         if (!(arg0->mode & 0x40000)) {
             func_150A7D00(offsetMatrix,
-                          D_800DC2C0[arg0->matrixIndex].offset.x + D_800DCDE0[arg0->matrixIndex].rotation.x,
-                          D_800DC2C0[arg0->matrixIndex].offset.y + D_800DCDE0[arg0->matrixIndex].rotation.y,
-                          D_800DC2C0[arg0->matrixIndex].offset.z + D_800DCDE0[arg0->matrixIndex].rotation.z);
+                          D_800DC2C0[arg0->matrixIndex].offset.x + D_800DCDE0[arg0->matrixIndex][0].x,
+                          D_800DC2C0[arg0->matrixIndex].offset.y + D_800DCDE0[arg0->matrixIndex][0].y,
+                          D_800DC2C0[arg0->matrixIndex].offset.z + D_800DCDE0[arg0->matrixIndex][0].z);
             func_151F00E0(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), offsetMatrix,
                           D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6));
         }
@@ -358,8 +354,6 @@ void func_150A7790(void *, s32);
 f32 func_150AD780(f32);
 f32 func_150AD78C(f32);
 void func_151F00E0(void *, void *, void *);
-extern u8 D_800BE9C0;
-extern u8 *D_800DC2A0[];
 
 void func_1512D070(Game159940Motion *arg0) {
     u32 fixedMatrix[16];

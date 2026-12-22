@@ -12,7 +12,7 @@ payloads and MP3 tables keep their existing records.
 applies: `func_1502AC88` reads eight-byte records of a relative offset, a
 28-bit stored size and four flags. Bank `0x17` is reached through the GAME
 loaders by the main audio initialisation `func_80008180`
-(`src/done/main/init_8180.c`, matched, lines 128–148):
+(`src/done/main/init_8180.c`, matched, lines 116–125):
 `func_8502B020(0, 2, 0x17, n)` for entries 1, 2 and 3,
 `func_8502B9B4(2, 0x17, 0)` and `func_8502B8E0(bank, size, 2, 0x17, 0)` for
 the compressed control (the `0x8502xxxx` names are the main-side aliases of

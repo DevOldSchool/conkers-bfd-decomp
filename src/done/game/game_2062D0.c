@@ -101,10 +101,6 @@ s32 func_151D8FE0(void) {
     return ((u8 *)&sp1C)[func_150ADA20() & 3];
 }
 typedef struct {
-    s32 words[3];
-} Game2062D0Vector3;
-
-typedef struct {
     s32 field00;
     s32 field04;
     s16 field08;
@@ -115,9 +111,9 @@ typedef struct {
     u8 field18, field19, field1A, field1B, field1C, field1D;
     s16 field1E, field20, field22;
     f32 field24, scaleY, scaleX;
-    Game2062D0Vector3 position;
-    Game2062D0Vector3 vector3C;
-    Game2062D0Vector3 vector48;
+    Vec3f position;
+    Vec3f vector3C;
+    Vec3f vector48;
     f32 field54;
     s32 flags;
     s32 field5C;
@@ -146,7 +142,7 @@ typedef struct Game1D9014Effect {
 
 extern s32 (*D_8008FCD0[])(void);
 extern u8 D_800AB330[];
-extern f32 D_800A5480;
+extern Vec3f D_800A5480;
 extern f32 D_800AB43C, D_800AB440, D_800AB444, D_800AB448;
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
@@ -182,9 +178,9 @@ void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 arg3,
     packet.field1A = 0;
     packet.field1B = arg5;
     packet.field1C = 0xFF;
-    packet.position = *(Game2062D0Vector3 *)arg0;
-    packet.vector3C = *(Game2062D0Vector3 *)&D_800A5480;
-    packet.vector48 = *(Game2062D0Vector3 *)arg1;
+    packet.position = *(Vec3f *)arg0;
+    packet.vector3C = D_800A5480;
+    packet.vector48 = *(Vec3f *)arg1;
     packet.field22 = 1;
     packet.field54 = arg3;
     packet.field24 = 1.0f;
@@ -592,7 +588,7 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 arg2, s32 arg3, f32 *arg4,
 f32 func_150ADA68(void);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32,
                    f32, u8, void *, u8, u8, u8, s32);
-extern f32 D_800A5480;
+extern Vec3f D_800A5480;
 extern f32 D_800AB464;
 extern f32 D_800AB468;
 
@@ -603,7 +599,7 @@ void func_151D9EB0(u8 *arg0) {
         (s16)(*(s16 *)(arg0 + 0x28) - D_800BE9E4);
     if (*(s16 *)(arg0 + 0x28) < 0) {
         temp_v1 = arg0 + 0x28;
-        func_151D9014((f32 *)(temp_v1 + 8), &D_800A5480,
+        func_151D9014((f32 *)(temp_v1 + 8), &D_800A5480.x,
                        (s32)temp_v1[0x16],
                        (func_150ADA68() * D_800AB464) + D_800AB468,
                        (func_150ADA20() % 41U) + 0x23,
@@ -691,7 +687,7 @@ void *func_151DA08C(u8 arg0, f32 arg1, f32 arg2, u8 arg3, s16 arg4, s32 arg5, f3
     packet.blue = 0;
     packet.alpha = 0xFF;
     packet.scaleX = packet.scaleY = arg1;
-    *(Game2062D0Vector3 *)packet.position = *(Game2062D0Vector3 *)arg6;
+    *(Vec3f *)packet.position = *(Vec3f *)arg6;
     packet.field40 = 0x0CDC0008;
     packet.magnitude = 1.0f;
     packet.field38 = 1.0f;
@@ -815,7 +811,7 @@ s32 func_151DA6A8(u8 *arg0) {
 
 
 typedef struct {
-    Game2062D0Vector3 position;
+    Vec3f position;
     s16 lifetime, kind;
     s32 enabled;
     s8 mode, variant;
@@ -825,7 +821,7 @@ typedef struct {
 
 typedef struct {
     f32 magnitude;
-    Game2062D0Vector3 vector;
+    Vec3f vector;
     f32 scale, decay;
     u8 flags, mode, alpha, variant;
     s16 field1C, field1E;
@@ -852,7 +848,7 @@ void *func_10022EC0(void *, const void *, u32);
 extern u8 D_800AB3F4[], D_800AB404[], D_800AB330[];
 extern f32 D_800AB498;
 
-void *func_151DA6F8(Game2062D0Vector3 *arg0, Game2062D0Vector3 *arg1,
+void *func_151DA6F8(Vec3f *arg0, Vec3f *arg1,
                     f32 arg2, s16 arg3, u8 arg4, f32 arg5, s32 arg6,
                     u8 arg7, f32 arg8, f32 arg9, u8 arg10, u8 arg11,
                     s32 arg12, s16 arg13, s16 arg14, s32 arg15,
@@ -1003,7 +999,7 @@ typedef struct Game1DAB58Packet {
     s32 field8, fieldC;
     u8 color[4];
     f32 scaleX, scaleY;
-    Game2062D0Vector3 position;
+    Vec3f position;
     f32 direction[3];
     f32 scale[3];
     s32 field40;
@@ -1048,7 +1044,7 @@ void func_151DAB58(u8 arg0, f32 arg1, u8 arg2, f32 *arg3, s32 arg4, u8 arg5, s32
     packet.color[3] = 0xFF;
     packet.variant = arg2;
     packet.alpha = 0xFF;
-    packet.position = *(Game2062D0Vector3 *)arg3;
+    packet.position = *(Vec3f *)arg3;
     if (D_800AB330[arg0] != 0) {
         mode = 0x40000000;
     } else {
@@ -1335,7 +1331,7 @@ void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
         extension.stepX = 0;
         extension.stepY = 0;
         extension.stepZ = 0;
-        extension.amplitude = *(Vec3f *)&D_800A5480;
+        extension.amplitude = D_800A5480;
     }
     D_8008FD38[arg0](&packet);
     packet.field1D = 0x6C;
@@ -1354,9 +1350,9 @@ void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
     packet.field1C = 255;
     packet.scaleX = arg3;
     packet.scaleY = arg3;
-    packet.position = *(Game2062D0Vector3 *)arg1;
-    packet.vector3C = *(Game2062D0Vector3 *)&D_800A5480;
-    packet.vector48 = *(Game2062D0Vector3 *)arg2;
+    packet.position = *(Vec3f *)arg1;
+    packet.vector3C = D_800A5480;
+    packet.vector48 = *(Vec3f *)arg2;
     packet.field54 = arg6;
     packet.field1E = arg9;
     packet.field20 = arg10;
@@ -1438,7 +1434,7 @@ typedef struct {
     s16 field26;
     s16 field28;
     s16 field2A;
-    Game2062D0Vector3 vector;
+    Vec3f vector;
     f32 field38;
     f32 field3C;
     f32 field40;
@@ -1467,7 +1463,7 @@ extern f32 D_800AB4C4;
 extern f32 D_800AB4C8;
 extern f32 D_800AB4CC;
 
-void func_151DBAA8(Game2062D0Vector3 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
+void func_151DBAA8(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     Game2062D0Params params;
 
     params.vector = *arg0;
@@ -1529,12 +1525,7 @@ void func_151DBBD4(f32 *arg0, s32 arg1, u8 *arg2, u8 arg3, s32 arg4) {
         arg3,
         arg4);
 }
-typedef struct Game1DBE80Color {
-    u8 r;
-    u8 g;
-    u8 b;
-} Game1DBE80Color;
-extern Game1DBE80Color D_800AB414[];
+extern u8 D_800AB414[][3];
 
 typedef struct Game1DBCBCPacket {
     s32 flags;
@@ -1559,9 +1550,9 @@ void func_151DBCBC(u8 arg0, f32 arg1, s16 arg2, s32 arg3, f32 *arg4, u8 arg5, s3
     packet.field8 = 0;
     packet.selector = arg2;
     packet.alpha = 0xFF;
-    packet.red = D_800AB414[arg0].r;
-    packet.green = D_800AB414[arg0].g;
-    packet.blue = D_800AB414[arg0].b;
+    packet.red = D_800AB414[arg0][0];
+    packet.green = D_800AB414[arg0][1];
+    packet.blue = D_800AB414[arg0][2];
     packet.flag15 = 0xFF;
     packet.field18 = 0x440001;
     packet.mode = 0;
@@ -1594,9 +1585,9 @@ void func_151DBE80(u8 arg0, f32 arg1, f32 arg2, s16 arg3, s32 *arg4,
     packet.duration = arg3;
     packet.field8 = 0;
     packet.fieldC = 0x4000;
-    packet.red = D_800AB414[arg0].r;
-    packet.green = D_800AB414[arg0].g;
-    packet.blue = D_800AB414[arg0].b;
+    packet.red = D_800AB414[arg0][0];
+    packet.green = D_800AB414[arg0][1];
+    packet.blue = D_800AB414[arg0][2];
     packet.alpha = 0xFF;
     packet.scaleX = 1.0f;
     packet.scaleY = 1.0f;
@@ -1626,7 +1617,7 @@ void func_151DBE80(u8 arg0, f32 arg1, f32 arg2, s16 arg3, s32 *arg4,
 extern u8 D_800AB320[];
 extern u8 D_800AB330[];
 
-void func_151DC034(Game2062D0Vector3 *arg0, f32 arg1, u8 arg2,
+void func_151DC034(Vec3f *arg0, f32 arg1, u8 arg2,
                    s16 arg3, u8 arg4, u8 arg5, s32 arg6) {
     Game1DC034Packet packet;
     s32 random2;
@@ -1652,8 +1643,8 @@ void func_151DC034(Game2062D0Vector3 *arg0, f32 arg1, u8 arg2,
     packet.scaleX = arg1;
     packet.scaleY = arg1;
     packet.position = *arg0;
-    packet.vector3C = *(Game2062D0Vector3 *)&D_800A5480;
-    packet.vector48 = *(Game2062D0Vector3 *)&D_800A5480;
+    packet.vector3C = D_800A5480;
+    packet.vector48 = D_800A5480;
     packet.field1E = 4;
     packet.field20 = 0x3F;
     packet.field22 = 1;
@@ -1683,7 +1674,7 @@ typedef struct {
     s16 field02;
     s16 field04;
     s16 field06;
-    Game2062D0Vector3 vector;
+    Vec3f vector;
     s16 field14;
     s16 field16;
     f32 field18;
@@ -1719,7 +1710,7 @@ extern f32 D_800AB4D8;
 extern f32 D_800AB4DC;
 extern f32 D_800AB4E0;
 
-void func_151DC260(Game2062D0Vector3 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
+void func_151DC260(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     Game2062D0Params params;
 
     params.vector = *arg0;
@@ -1776,7 +1767,7 @@ void func_151DC260(Game2062D0Vector3 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4
     }
 }
 
-void func_151DC484(Game2062D0Vector3 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
+void func_151DC484(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     Game2062D0Params params;
 
     params.vector = *arg0;

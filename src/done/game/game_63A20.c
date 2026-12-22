@@ -10,29 +10,10 @@
  */
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-extern u8 D_800C3FC0[];
+extern Vtx *D_800C3FC0[4];
 extern u8 D_800C3FC4[];
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
-typedef struct Game368C4State {
-    u8 pad0[0x66];
-    u8 mode;
-    u8 pad67[0x1D];
-    u16 unk_84;
-    u8 unk_86[0x14E];
-    u8 *transforms;
-    u8 pad1D8[0xF8];
-    struct197 *unk_2D0;
-    u8 unk_2D4[0x2D];
-    u8 lighting0, lighting1;
-    u8 pad303;
-    s32 lights[4];
-    u8 *lightData;
-    u8 pad318[4];
-    u8 *model;
-} Game368C4State;
-
-#define GAME63A20_STATE(index) ((Game368C4State *)(D_800CC2D0 + (index) * 0x32C))
 
 void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
     f32 x;
@@ -49,9 +30,9 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
     f32 delta;
     f32 blend;
 
-    model = *(Vtx **)(D_800C3FC0 + index * 4);
-    anim = GAME63A20_STATE(index)->unk_84;
-    frame = GAME63A20_STATE(index)->unk_2D0->unk8;
+    model = D_800C3FC0[index];
+    anim = D_800CC2D0[index].unk84.uh;
+    frame = D_800CC2D0[index].unk2D0->unk8;
     position = (s16 *)(D_800C3FC4 + index * 6);
     if (anim == 0x3E || anim == 0x41 ||
         (anim == 0x138 && frame >= 36.0f) ||
@@ -94,7 +75,8 @@ struct GameC2350Input;
 struct GameC2350Owner;
 s32 func_15094F70(s32, struct GameC2350Input *, s32, struct GameC2350Owner *, s32, s32, s32, s32, s32);
 extern Gfx D_80084350[];
-extern u8 D_80089470[], D_800903BC[];
+extern Mtx D_80089470;
+extern u8 D_800903BC[];
 extern u8 D_800BE9C0;
 extern s32 D_800DCD7C;
 
@@ -109,11 +91,11 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     u8 *colors;
     s32 index;
 
-    if (GAME63A20_STATE(arg1)->model[0x75] != 2 &&
-        GAME63A20_STATE(arg1)->model[0x75] != 0x13) {
+    if (D_800CC2D0[arg1].unk31C->unk75 != 2 &&
+        D_800CC2D0[arg1].unk31C->unk75 != 0x13) {
         return arg0;
     }
-    effect = func_1503195C(GAME63A20_STATE(arg1), 8, 0);
+    effect = func_1503195C((&D_800CC2D0[arg1]), 8, 0);
     if (effect == NULL) {
         return arg0;
     }
@@ -122,22 +104,22 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     }
     colors = *(u8 **)(effect + 0x28 + D_800BE9C0 * 4) + 0x300;
     for (index = 0; index < 5; index++) {
-        (*(u8 **)(D_800C3FC0 + arg1 * 4))[index * 0x10 + 0xC] = colors[0xC];
-        (*(u8 **)(D_800C3FC0 + arg1 * 4))[index * 0x10 + 0xD] = colors[0xD];
-        (*(u8 **)(D_800C3FC0 + arg1 * 4))[index * 0x10 + 0xE] = colors[0xE];
+        D_800C3FC0[arg1][index].v.cn[0] = colors[0xC];
+        D_800C3FC0[arg1][index].v.cn[1] = colors[0xD];
+        D_800C3FC0[arg1][index].v.cn[2] = colors[0xE];
     }
-    transform = GAME63A20_STATE(arg1)->transforms;
+    transform = (u8 *)D_800CC2D0[arg1].unk1D4;
     if (transform == NULL) {
         return arg0;
     }
     func_15036570(arg1, transform + 0x240, transform + 0x100);
     { Game63A20Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80084350; }
-    arg0 = (Game63A20Command *)func_1515E544((s32)arg0, GAME63A20_STATE(arg1)->lights[arg2],
-                                                    GAME63A20_STATE(arg1)->lighting0, GAME63A20_STATE(arg1)->lighting1,
-                                                    GAME63A20_STATE(arg1)->lightData + D_800BE9C0 * 8);
-    if ((GAME63A20_STATE(arg1)->mode & 0xC) == 0xC) {
+    arg0 = (Game63A20Command *)func_1515E544((s32)arg0, (s32)D_800CC2D0[arg1].unk_304[arg2],
+                                                    D_800CC2D0[arg1].unk301[0], D_800CC2D0[arg1].unk301[1],
+                                                    (u8 *)D_800CC2D0[arg1].unk_314 + D_800BE9C0 * 8);
+    if ((D_800CC2D0[arg1].unk_66 & 0xC) == 0xC) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
-    } else if ((GAME63A20_STATE(arg1)->mode & 0xC) != 8 && !(effect[4] & 1)) {
+    } else if ((D_800CC2D0[arg1].unk_66 & 0xC) != 8 && !(effect[4] & 1)) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
     } else if (D_800DCD7C != 0) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x20000; }
@@ -145,10 +127,10 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
     }
     arg0 = (Game63A20Command *)func_15094F70((s32)arg0, (struct GameC2350Input *)D_800903BC, 0, NULL, 0, 0, 0, 2, 3);
-    { Game63A20Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)D_80089470; }
-    { Game63A20Command *command = arg0++; command->w0 = 0x01001002; command->w1 = (u32)*(u8 **)(D_800C3FC0 + arg1 * 4); }
+    { Game63A20Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_80089470; }
+    { Game63A20Command *command = arg0++; command->w0 = 0x01001002; command->w1 = (u32)D_800C3FC0[arg1]; }
     { Game63A20Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)(transform + 0x100); }
-    { Game63A20Command *command = arg0++; command->w0 = 0x0100400A; command->w1 = (u32)(*(u8 **)(D_800C3FC0 + arg1 * 4) + 0x10); }
+    { Game63A20Command *command = arg0++; command->w0 = 0x0100400A; command->w1 = (u32)(D_800C3FC0[arg1] + 1); }
     { Game63A20Command *command = arg0++; command->w0 = 0x05000204; command->w1 = 0; }
     { Game63A20Command *command = arg0++; command->w0 = 0x05000608; command->w1 = 0; }
     return arg0;

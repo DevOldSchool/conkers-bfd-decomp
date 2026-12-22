@@ -23,7 +23,7 @@ typedef struct GameC8950List {
     GameC8950Node *tail;
 } GameC8950List;
 
-extern GameC8950List D_800D2F48;
+extern struct GameC8950List D_800D2F48;
 
 void func_15096970(void);
 void func_1509C120(void);
@@ -66,19 +66,19 @@ GameC8950Node *func_1509B8FC(s16);
 void func_1509B810(GameC8950Node *);
 void func_150ADAF0(u16 *, s32);
 void func_100226F0(void *, u16);
-extern void *D_800D2E4C;
+extern u8 *D_800D2E4C;
 
 GameC8950Node *func_1509B5AC(s32 arg0, s32 arg1) {
     GameC8950Node *node;
 
     node = func_1509B704((s16)arg0);
-    if ((arg1 == 0) && (*((arg0 >> 3) + (u8 *)D_800D2E4C) & (1 << (arg0 & 7)))) {
+    if ((arg1 == 0) && (D_800D2E4C[arg0 >> 3] & (1 << (arg0 & 7)))) {
         return NULL;
     }
     if (node == NULL) {
         node = func_1509B8FC((s16)arg0);
         func_1509B810(node);
-        if (!(*(((s32)(node->key & 0xFFFF03FF) >> 3) + (u8 *)D_800D2E4C) & (1 << ((node->key & 0xFFFF03FF) & 7)))) {
+        if (!(D_800D2E4C[(s32)(node->key & 0xFFFF03FF) >> 3] & (1 << ((node->key & 0xFFFF03FF) & 7)))) {
             D_8003C8E0 = 0x06000000;
             func_150ADAF0(&node->key, 0);
             D_8003C8E0 = 0;
@@ -257,7 +257,7 @@ void func_1509BA04(s32 arg0) {
             index = key >> 3;
             mask = 1 << (key & 7);
             next = node->next;
-            if ((*(u8 *)(index + (u32)D_800D2E4C) & mask) && arg0 == 0) {
+            if ((*(index + D_800D2E4C) & mask) && arg0 == 0) {
                 func_1509B764(node);
                 D_800D2E70[key] = 3;
             } else if (arg0 != 0 || (original & 0x8000) ||
@@ -266,7 +266,7 @@ void func_1509BA04(s32 arg0) {
                 func_150ADAF0(&node->key, 3);
                 D_8003C8E0 = 0;
                 func_1509B764(node);
-                if (!(*(u8 *)(index + (u32)D_800D2E4C) & mask)) {
+                if (!(*(index + D_800D2E4C) & mask)) {
                     D_800D2E70[key] = 0;
                 } else {
                     D_800D2E70[key] = 3;
@@ -312,7 +312,7 @@ void func_1509BBA0(s32 mode) {
                 goto loop_tail;
             }
             if (mode == 4) {
-                if (*(u8 *)((key >> 3) + (u32)D_800D2E4C) & (1 << (key & 7))) {
+                if (D_800D2E4C[key >> 3] & (1 << (key & 7))) {
                     D_8003C8E0 = 0x06000002;
                     func_150ADAF0(&node->key, 4);
                     D_8003C8E0 = 0;
@@ -321,7 +321,7 @@ void func_1509BBA0(s32 mode) {
                     node = node->next;
                     goto loop_tail;
                 }
-            } else if (!(*(u8 *)((key >> 3) + (u32)D_800D2E4C) & (1 << (key & 7)))) {
+            } else if (!(D_800D2E4C[key >> 3] & (1 << (key & 7)))) {
                 if (flags & 0x4000) {
                     D_8003C8E0 = 0x06000003;
                     func_150ADAF0(&node->key, 1);
@@ -424,7 +424,7 @@ s32 func_1509BFB0(s32 count, s32 descriptor, s32 first, ...) {
     return result;
 }
 
-extern void *D_800D2E4C;
+extern u8 *D_800D2E4C;
 
 typedef struct {
     void *old;
@@ -455,17 +455,13 @@ void func_1509C120(void) {
         }
     }
 }
-typedef struct {
-    u8 pad0[0xF];
-    u8 flags_F;
-} GameC8950GlobalState;
 
 s32 func_1509BFB0(s32, s32, s32, ...);
 extern u8 D_800D2E68;
 
 void func_1509C228(void) {
     if ((D_800D2E68 & 8) ||
-        (((GameC8950GlobalState *)D_800D2E4C)->flags_F & 1)) {
+        (D_800D2E4C[0xF] & 1)) {
         func_1509BFB0(2, 0x2000, 0x36, 0, 1);
         return;
     }
@@ -498,5 +494,5 @@ void func_1509C3A0(void) {
     }
 }
 s32 func_1509C414(s32 arg0) {
-    return ((*(u8 *)((u8 *)D_800D2E4C + 3) & 1) << 0xA) + arg0 + 0x1400;
+    return ((D_800D2E4C[3] & 1) << 0xA) + arg0 + 0x1400;
 }

@@ -20,13 +20,13 @@ s32 func_15159120(void *arg0, u8 arg1) {
     }
     return var_v1;
 }
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 
 s32 func_15159184(void *arg0, u8 arg1) {
     s32 var_v1;
 
     if ((arg1 == 2) || (arg1 == 3)) {
-        if (D_800C35EA != 1) {
+        if (D_800C35EA[0] != 1) {
             var_v1 = 0;
         } else if ((*(f32 *)((u8 *)arg0 + 0x118) - 75.0f) < *(f32 *)((u8 *)arg0 + 0x18)) {
             var_v1 = 1;

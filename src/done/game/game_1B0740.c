@@ -17,7 +17,7 @@ void func_151839F0(s32, s32);
 void func_15183ACC(s32);
 s32 func_15184118(void *);
 extern u8 D_800DDF5C[];
-extern u8 D_800CC2E4[];
+extern f32 D_800CC2E4;
 extern struct108 *D_800DBFF0;
 
 s32 func_15183290(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8,
@@ -42,7 +42,7 @@ s32 func_15183290(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
         func_15177F90(arg3, 0, 0xFE, arg0, arg1, arg2, 0, 0x7FFF, 0xFF, 1, 0);
         break;
     case 1:
-        func_15177F90(arg3, (s32)D_800CC2E4, 0xFE, arg0, arg1, arg2, 0, 0x7FFF, 0xFF, 1, 0);
+        func_15177F90(arg3, (s32)&D_800CC2E4, 0xFE, arg0, arg1, arg2, 0, 0x7FFF, 0xFF, 1, 0);
         break;
     case 2:
         func_151838B0(0);

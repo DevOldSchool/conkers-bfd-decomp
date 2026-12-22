@@ -206,7 +206,7 @@ Game183640Gfx *func_15142CF0(Game183640Gfx *, s32, s32, s32, s32, s32, s32, u8 *
 Game183640Gfx *func_15142FBC(Game183640Gfx *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 
 Game183640Gfx *func_151564F8(Game183640Gfx *gdl, void *arg1, s16 viewport) {
     f32 scale;

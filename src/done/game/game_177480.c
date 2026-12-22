@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_177480.c
@@ -8,8 +9,6 @@
 
 void *func_10022EC0(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-extern f32 D_800DD1D8[];
-extern f32 D_800DD1E8[];
 
 typedef struct Game177480Vertex {
     s16 x, y, z, flag;
@@ -58,7 +57,6 @@ void *func_15149FD0(Game177480Owner *arg0, s16 arg1) {
     return result;
 }
 f32 func_150ADA68();                                /* extern */
-extern s32 D_800BE9E4;
 
 typedef struct Game177480Interpolation {
     f32 high0, low0, target0;
@@ -149,7 +147,6 @@ s32 func_1514A498(void *arg0) {
     }
     return 1;
 }
-extern f32 D_800BE9A4;
 
 typedef struct {
     f32 x, y, z;

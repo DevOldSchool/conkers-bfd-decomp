@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_439B0.c
@@ -6,27 +7,16 @@
  */
 
 void func_100226F0(void *, s32);
-extern u8 D_800D1940;
-extern u8 D_800D1941;
-extern s32 D_800D1944;
-extern s32 D_800D1948;
-extern s32 D_800D194C;
-extern s32 D_800D1950;
+extern struct GameAD9B0TextResource *D_800D1948;
 extern u8 D_800D1958[];
-extern f32 D_800D1988;
-extern f32 D_800D198C;
-extern f32 D_800D1990;
-extern u8 D_800D1994;
-extern u8 D_800D1995;
-extern s32 D_800D1998;
 
 void func_15016500(void) {
     D_800D1940 = 0;
     D_800D1941 = 0;
     D_800D1944 = 0;
-    D_800D1948 = 0;
+    D_800D1948 = NULL;
     D_800D194C = 0;
-    D_800D1950 = 0;
+    D_800D1950 = NULL;
     func_100226F0(D_800D1958, 0x30);
     D_800D1988 = 0.0f;
     D_800D198C = 0.0f;
@@ -38,9 +28,6 @@ void func_15016500(void) {
 
 void func_100226F0(void *arg0, s32 arg1);
 s32 func_1502B020(s32 *arg0, s32 arg1, ...);
-
-extern u8 D_800BE580[8];
-extern u8 D_800BEAAB;
 
 void func_15016588(void) {
     extern u8 D_800BE580[];

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_125A50.c
@@ -197,16 +198,6 @@ void func_150F887C(Game125A50Owner *arg0, Game125A50Message *arg1, u8 arg2) {
         }
     }
 }
-typedef struct Game125A50Actor {
-    u8 pad0[4];
-    u8 kind;
-    u8 pad5[0x7F];
-    u16 type;
-    u8 pad86[0x19C];
-    u8 busy;
-    u8 pad223[0x109];
-} Game125A50Actor;
-
 typedef struct Game125A50Event {
     u8 type;
     u8 pad1;
@@ -279,10 +270,6 @@ typedef struct Game125A50Smoke {
     f32 field6C;
 } Game125A50Smoke;
 
-extern Game125A50Actor D_800CC2D0[];
-extern s32 D_800BE9E4;
-extern f32 D_800BE9A4;
-extern Vec3f D_800A5480;
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void *func_151D8868(void *, s32, u8, s32);
@@ -298,12 +285,12 @@ void func_150F892C(Game125A50Owner *arg0) {
 
     count = 0;
     {
-        Game125A50Actor *actor;
+        struct127 *actor;
         s32 i;
 
         actor = D_800CC2D0;
         for (i = 0; i < 25; i++) {
-            if (actor->kind == 0x98 && actor->type == 0x1EB && actor->busy == 0) {
+            if (actor->id == 0x98 && actor->unk84.uh == 0x1EB && actor->unk222 == 0) {
                 count++;
             }
             actor++;

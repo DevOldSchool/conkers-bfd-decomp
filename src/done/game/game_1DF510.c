@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1DF510.c
@@ -133,15 +134,13 @@ typedef struct {
     Game1DF510Entry *field_30;
 } Game1DF510State;
 
-extern u8 D_800CC2D0;
-
 s32 func_151B22F4(Game1DF510State *arg0) {
     u8 *owner;
     Game1DF510Entry *entry;
 
     owner = arg0->field_28;
     entry = arg0->field_30;
-    if ((entry->field_65 == ((owner - &D_800CC2D0) / 0x32C + 1)) && (entry->field_5C == 1)) {
+    if ((entry->field_65 == (((struct127 *)owner - D_800CC2D0) + 1)) && (entry->field_5C == 1)) {
         return 1;
     }
     return 2;
@@ -197,16 +196,6 @@ typedef struct Game1DF510Request {
     u8 state;
     u8 pad35[3];
 } Game1DF510Request;
-
-extern Vec3f D_800AA320;
-extern Vec3f D_800AA32C;
-extern Vec3f D_800AA368;
-extern Vec3f D_800AA374;
-extern f32 D_800AA388;
-extern f32 D_800AA38C;
-
-extern Vec3f D_800AA338, D_800AA344, D_800AA350, D_800AA35C;
-extern f32 D_800AA380, D_800AA384;
 
 void func_151B2348(void *arg0) {
     Game1DF510Actor *actor;

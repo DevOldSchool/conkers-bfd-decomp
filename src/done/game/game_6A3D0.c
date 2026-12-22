@@ -1,4 +1,6 @@
 #include "types.h"
+#define F3DEX_GBI_2
+#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_6A3D0.c
@@ -16,10 +18,10 @@ s32 func_1503D774(s32, void *);
 s32 func_1503D660(s32, s32);
 void func_10004074(void *);
 void func_1503DD1C(s32);
-extern s32 D_800D19A0[];
-extern void *D_800C4020[];
-extern u32 **D_800C4488[];
-extern u32 **D_800C48F0[];
+extern Vtx *D_800D19A0[187];
+extern s32 *D_800C4020[];
+extern Gfx **D_800C4488[187];
+extern Gfx **D_800C48F0[187];
 extern s32 D_800C4BE0[];
 extern u8 *D_800C5338[];
 extern s32 D_800C5048[];
@@ -30,13 +32,13 @@ extern u16 D_800C5628[];
 extern u16 D_800C4ED0[];
 extern void *D_800C6360[];
 extern s32 D_800C5C08[];
-extern s32 D_800C6070[];
+extern s32 (*D_800C6070[187])[3];
 
 /* Bank-01 model header: seven relocated offset/size regions, data follows. */
 typedef struct Game6A3D0StreamHeader {
     void *vertices;
     u32 vertexSize;
-    u32 **displayLists;
+    Gfx **displayLists;
     u32 displayListSize;
     s32 joints;
     u32 jointSize;
@@ -44,7 +46,7 @@ typedef struct Game6A3D0StreamHeader {
     u32 textureSize;
     s32 normals;
     u32 normalSize;
-    u32 **altDisplayLists;
+    Gfx **altDisplayLists;
     u32 altDisplayListSize;
     s32 data_address;
     u32 length;
@@ -83,7 +85,7 @@ s32 func_1503CF20(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
     if (header == NULL) {
         return 1;
     }
-    D_800D19A0[arg0] = (s32)(header + 1);
+    D_800D19A0[arg0] = (Vtx *)(header + 1);
     D_800C4020[arg0] = header->vertices;
     D_800C4488[arg0] = header->displayLists;
     D_800C48F0[arg0] = header->altDisplayLists;
@@ -139,11 +141,12 @@ s32 func_1503CF20(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
             D_800C5C08[arg0] = 0;
         }
         if (D_800C6070[arg0] != 0) {
-            func_10004074((void *)D_800C6070[arg0]);
+            // RULE-EXCEPTION: redundant (s32) cast, it keeps the loaded pointer in $v0 (0x1503D304 lw) with the copy move $a0,$v0 at 0x1503D314; without it the pointer loads straight into $a0 (6 diff lines)
+            func_10004074((void *)(s32)D_800C6070[arg0]);
             D_800C6070[arg0] = 0;
         }
         if (D_800D19A0[arg0] != 0) {
-            func_10004074((void *)(D_800D19A0[arg0] - 0x38));
+            func_10004074((Game6A3D0StreamHeader *)D_800D19A0[arg0] - 1);
             D_800D19A0[arg0] = 0;
         }
     }
@@ -217,7 +220,7 @@ void func_1503D484(u8 *routeRecord, s32 modelIndex) {
 }
 extern u8 *D_80084410[];
 extern u8 D_80098888[];
-extern s32 D_800D1588[];
+extern struct Game83300AnimationEntry *D_800D1588[187];
 
 void func_1503D510(s32 arg0) {
     s32 i;
@@ -320,14 +323,14 @@ s32 func_1503D774(s32 arg0, void *arg1) {
     return 0;
 }
 void *func_10003C40(s32, s32, s32, s32);
-extern void *D_800C4020[];
+extern s32 *D_800C4020[];
 extern void *D_800C6360[];
-extern s32 D_800D19A0[];
+extern Vtx *D_800D19A0[187];
 
 s32 func_1503D804(s32 arg0) {
     s32 count;
     s32 selected = -1;
-    u8 *source;
+    Vtx *source;
     u8 *destination;
 
     if (arg0 == 0x24) {
@@ -342,21 +345,21 @@ s32 func_1503D804(s32 arg0) {
     if (D_800C6360[arg0] != 0) {
         return 0;
     }
-    source = (u8 *)D_800D19A0[arg0];
+    source = D_800D19A0[arg0];
     if (selected != -1) {
-        source += *(s32 *)((u8 *)D_800C4020[arg0] + selected * 4) * 0x10;
+        source += *(s32 *)((u8 *)D_800C4020[arg0] + selected * 4);
     }
     if ((D_800C6360[arg0] = func_10003C40(count * 4, 1, 0, 2)) == 0) {
         return 1;
     }
     destination = D_800C6360[arg0];
     for (arg0 = 0; arg0 < count; arg0++) {
-        *(s16 *)(destination + arg0 * 4) = *(s16 *)(((u8 (*)[0x10])source)[arg0] + 8);
-        *(s16 *)(destination + arg0 * 4 + 2) = *(s16 *)(((u8 (*)[0x10])source)[arg0] + 0xA);
+        *(s16 *)(destination + arg0 * 4) = source[arg0].v.tc[0];
+        *(s16 *)(destination + arg0 * 4 + 2) = source[arg0].v.tc[1];
     }
     return 0;
 }
-extern u32 **D_800C4488[];
+extern Gfx **D_800C4488[187];
 extern u16 D_800C5918[];
 
 /* Display-list layers per model; the binary keeps this loop (a1 steps by 4 to 4). */
@@ -366,13 +369,13 @@ void func_1503D984(s32 model) {
     s32 count;
     s32 i;
     s32 j;
-    u32 *dl;
+    Gfx *dl;
     s8 cmd;
 
     count = 0;
     for (i = 0; i < GAME6A3D0_DL_LAYERS; i++) {
         dl = D_800C4488[model][i];
-        for (j = 0; (cmd = dl[j * 2] >> 24) != -0x21; j++) {
+        for (j = 0; (cmd = dl[j].words.w0 >> 24) != -0x21; j++) {
             if (cmd == 5) {
                 count += 1;
             } else if (cmd == 6) {
@@ -384,23 +387,23 @@ void func_1503D984(s32 model) {
     }
     D_800C5918[model] = count;
 }
-extern s32 D_800D19A0[];
+extern Vtx *D_800D19A0[187];
 
 s32 func_1503DA3C(s32 arg0, s32 arg1) {
-    s32 temp_v0;
+    Vtx *temp_v0;
     s32 temp_v0_2;
     u8 var_v1;
-    u32 temp_v1;
+    Game6A3D0StreamHeader *temp_v1;
 
     temp_v0 = D_800D19A0[arg0];
-    temp_v1 = (u32)temp_v0 - 0x38U;
+    temp_v1 = (Game6A3D0StreamHeader *)temp_v0 - 1;
     if (temp_v0 == 0) {
         return 0xFF;
     }
-    if (((Game6A3D0StreamHeader *)temp_v1)->length < ((u32)arg1 + 1U)) {
+    if (temp_v1->length < ((u32)arg1 + 1U)) {
         return 0xFF;
     }
-    temp_v0_2 = ((Game6A3D0StreamHeader *)temp_v1)->data_address;
+    temp_v0_2 = temp_v1->data_address;
     if (temp_v0_2 != 0) {
         var_v1 = *((u8 *)temp_v0_2 + arg1);
     } else {
@@ -422,7 +425,7 @@ s32 func_1503DA9C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *node;
     s32 i;
     s32 result;
-    u32 *dl;
+    Gfx *dl;
 
     node = *(u8 **)(arg0 + 0x144);
     if (D_800D19A0[arg1] == 0) {

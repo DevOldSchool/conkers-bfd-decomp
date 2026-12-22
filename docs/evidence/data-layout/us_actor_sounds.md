@@ -14,7 +14,7 @@ with `func_1502B7F0(&table, 2, 0x12, type)` (`0x15016920`). Loaded pointers go
 to `D_800BE5A8[]` and their types to `D_800BE598[]`; `D_800BE590` counts them.
 `func_15084CB0` returns the index of a type in that list, and the actor setup
 stores it in the actor byte at `+0x288` (`0x1508309C..0x150830A4`,
-`src/game/game_AEB40.c` line 930).
+`src/done/game/game_AEB40.c` line 802).
 
 `func_1506E46C` (`asm/nonmatchings/game_981E0/func_1506E46C.s`) resolves a
 sound request word for an actor. When the request's low 15 bits are 2000 or

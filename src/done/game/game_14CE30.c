@@ -1,11 +1,10 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_14CE30.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_record_transform_state_groups.md
  */
-
-extern s32 D_800DBFC0;
 
 void func_1511F980(void) {
     D_800DBFC0 = 0;
@@ -25,12 +24,6 @@ typedef struct Game14CE30CacheEntry {
 } Game14CE30CacheEntry;
 
 extern Game14CE30CacheEntry D_800DBFC8[4];
-typedef struct Game14CE30Player {
-    u8 unk_000[0x11B];
-    u8 unk_11B;
-} Game14CE30Player;
-
-extern Game14CE30Player *D_800CC5EC;
 
 void func_1511F990(Game14CE30Actor *actor, s32 initial_mode) {
     s8 group;

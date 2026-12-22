@@ -29,26 +29,13 @@ typedef struct Game1AFC80Preset {
     u8 state17;
 } Game1AFC80Preset;
 
-typedef struct Game1AFC80Actor {
-    s32 active00;
-    u8 unknown04[0x10];
-    f32 x14;
-    f32 y18;
-    f32 z1C;
-    u8 unknown20[0x8];
-    f32 unk_28;
-    u8 unknown2C[0x58];
-    u16 kind84;
-    u8 unknown86[0x2A6];
-} Game1AFC80Actor;
-
 extern u8 D_800DDE50;
 extern u8 D_800DDE54[];
 extern Game362B0Sample *D_800DDE60[];
 extern Game1AFC80Preset D_8008D050[];
-extern Game1AFC80Actor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern s32 D_800BE9E4;
-s32 func_15182FDC(Game1AFC80Actor *, s32, s32);
+s32 func_15182FDC(struct127 *, s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -75,9 +62,9 @@ void func_151827D0(void) {
         for (sample = 1; sample < 39; sample++) {
             contributions[sample] = 0;
             for (actorIndex = 0; actorIndex < 4; actorIndex++) {
-                if (D_800CC2D0[actorIndex].active00 != 0) {
+                if (D_800CC2D0[actorIndex].interaction_state != 0) {
                     contribution = func_15182FDC(&D_800CC2D0[actorIndex], sample, bank);
-                    if (D_800CC2D0[actorIndex].kind84 == 75) {
+                    if (D_800CC2D0[actorIndex].unk84.uh == 75) {
                         contribution *= 2;
                     }
                     contributions[sample] += contribution;
@@ -114,10 +101,10 @@ void func_151827D0(void) {
                 D_8008D050[D_800DDE54[bank]].state17 = (func_150ADA20() & 0x3F) + 180;
                 if (D_800DDE54[bank] == 2 || D_800DDE54[bank] == 3) {
                     func_10010F88((func_150ADA20() & 8) + 0x507, 0x5DC0U, 0, 0, 0,
-                                  D_800CC2D0[lastActor - 1].x14, D_800CC2D0[lastActor - 1].y18, D_800CC2D0[lastActor - 1].z1C, 300, 800);
+                                  D_800CC2D0[lastActor - 1].x_position, D_800CC2D0[lastActor - 1].y_position, D_800CC2D0[lastActor - 1].z_position, 300, 800);
                 } else {
                     func_10010F88(15, 0x5DC0U, 0, 0, 0,
-                                  D_800CC2D0[lastActor - 1].x14, D_800CC2D0[lastActor - 1].y18, D_800CC2D0[lastActor - 1].z1C, 300, 800);
+                                  D_800CC2D0[lastActor - 1].x_position, D_800CC2D0[lastActor - 1].y_position, D_800CC2D0[lastActor - 1].z_position, 300, 800);
                 }
             } else if (moving == 0) {
                 if (D_8008D050[D_800DDE54[bank]].state17 != 0) {
@@ -206,7 +193,7 @@ extern s32 D_800DBEF4;
 void func_150A8050(void *, f32, f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-s32 func_15182FDC(Game1AFC80Actor *actor, s32 arg1, s32 arg2) {
+s32 func_15182FDC(struct127 *actor, s32 arg1, s32 arg2) {
     f32 deltaX;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0xa8 that no instruction touches; without this local the frame is 0xa8 not 0xb0 (score 163)
     f32 position;
@@ -222,18 +209,18 @@ s32 func_15182FDC(Game1AFC80Actor *actor, s32 arg1, s32 arg2) {
     s32 sample;
     s32 contribution;
 
-    if (actor->unk_28 > 3.0f) {
+    if (actor->unk28 > 3.0f) {
         return 0;
     }
     index = D_8008D050[D_800DDE54[arg2]].unk_12;
     originX = ((Game1AFC80Placement *)D_800DBEF4)[index].x;
     originY = ((Game1AFC80Placement *)D_800DBEF4)[index].y;
     originZ = ((Game1AFC80Placement *)D_800DBEF4)[index].z;
-    if (actor->y18 < D_800DDE60[arg2][arg1].component2 * 0.0625f + originY - 300.0f || D_800DDE60[arg2][arg1].component2 * 0.0625f + originY + 300.0f < actor->y18) {
+    if (actor->y_position < D_800DDE60[arg2][arg1].component2 * 0.0625f + originY - 300.0f || D_800DDE60[arg2][arg1].component2 * 0.0625f + originY + 300.0f < actor->y_position) {
         return 0;
     }
-    deltaX = actor->x14 - originX;
-    deltaZ = actor->z1C - originZ;
+    deltaX = actor->x_position - originX;
+    deltaZ = actor->z_position - originZ;
     func_150A8050(matrix, 0.0f, D_8008D050[D_800DDE54[arg2]].unk_10, 0.0f);
     func_150A7960(matrix, deltaX, 0.0f, deltaZ, &localX, &localY, &localZ);
     if (localZ > 0.0f || localZ < D_8008D050[D_800DDE54[arg2]].unk_0C || localX < 0.0f || D_8008D050[D_800DDE54[arg2]].unk_0E < localX) {

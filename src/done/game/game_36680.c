@@ -11,21 +11,21 @@ void func_1515D4D4(s32, s32, s32, u8);
 
 extern u8 D_800DCD24[3];
 extern u8 D_800DCD28[3];
-extern u8 D_800DCD30[4][3];
+extern s8 D_800DCD30[][3];
 extern u8 D_800DCD3C;
 extern u8 D_800DCD3D;
 extern u8 D_800DCD40[0x38];
 extern void *D_800DCD78;
 extern s32 D_800DCD7C;
-extern s32 D_800DCD80;
-extern s32 D_800DCD84;
+extern struct Game18A8F0SearchNode *D_800DCD80;
+extern struct Game18A8F0SearchNode *D_800DCD84;
 
 void func_150091D0(void) {
     s32 i;
     D_800DCD78 = 0;
     D_800DCD7C = 1;
-    D_800DCD80 = 0;
-    D_800DCD84 = 0;
+    D_800DCD80 = NULL;
+    D_800DCD84 = NULL;
     func_1515D4D4(0xFF, 0xFF, 0xFF, 0);
     D_800DCD24[0] = 0;
     D_800DCD24[1] = 0;
@@ -56,24 +56,13 @@ void func_150092DC(void) {
         } while (var_s0 < D_800D3094);
     }
 }
-typedef struct Game36680Point {
-    s16 position[3];
-    u8 pad6[0xF];
-    u8 type;
-    u8 flags;
-    u8 pad17;
-    u32 color;
-    u32 settings;
-    u32 action;
-    u8 pad24[0x10];
-} Game36680Point;
 
-typedef struct Game36680PointLink {
-    struct Game36680PointLink *next;
-    Game36680Point *point;
-} Game36680PointLink;
+typedef struct Game18A8F0SearchNode {
+    struct Game18A8F0SearchNode *next;
+    struct178 *entry;
+} Game18A8F0SearchNode;
 
-extern Game36680Point *D_800D3098;
+extern struct178 *D_800D3098;
 void *func_10003C40(s32, s32, s32, s32);
 void func_1500AB5C(s32);
 void func_1500A94C(s32, s32);
@@ -92,32 +81,32 @@ void func_15009334(u32 index) {
     void *light;
     s32 callback;
 
-    type = D_800D3098[index].type >> 2;
+    type = D_800D3098[index].unk_15 >> 2;
     switch (type) {
     case 9:
     case 10:
     case 16:
-        color = D_800D3098[index].color;
+        color = D_800D3098[index].unk_18.w;
         bgr[2] = color & 0xFF;
         bgr[1] = (color >> 8) & 0xFF;
         bgr[0] = (color >> 16) & 0xFF;
-        D_800D3098[index].flags |= 4;
+        D_800D3098[index].unk_16 |= 4;
         switch (type) {
         case 10:
             func_1515D4D4(bgr[2], bgr[1], bgr[0], 0);
-            if (D_800D3098[index].action != 0) {
-                func_1500AB5C(D_800D3098[index].action);
+            if (D_800D3098[index].unk_20 != 0) {
+                func_1500AB5C(D_800D3098[index].unk_20);
             }
             break;
         case 9:
-            x = D_800D3098[index].position[0];
-            y = D_800D3098[index].position[1];
-            z = D_800D3098[index].position[2];
-            settings = (D_800D3098[index].settings >> 8) & 0xFF;
-            strength = (D_800D3098[index].color >> 24) & 0x7F;
-            enabled = (D_800D3098[index].color >> 31) & 1;
-            callback = D_800D3098[index].action & 0xFFFF;
-            duration = (D_800D3098[index].action >> 16) & 0xFFFF;
+            x = D_800D3098[index].unk0;
+            y = D_800D3098[index].unk_2;
+            z = D_800D3098[index].unk4;
+            settings = (D_800D3098[index].unk_1C.w >> 8) & 0xFF;
+            strength = (D_800D3098[index].unk_18.w >> 24) & 0x7F;
+            enabled = (D_800D3098[index].unk_18.w >> 31) & 1;
+            callback = D_800D3098[index].unk_20 & 0xFFFF;
+            duration = (D_800D3098[index].unk_20 >> 16) & 0xFFFF;
             light = func_1515D5AC(x, y, z, settings, bgr[2], bgr[1], bgr[0], strength, enabled, duration);
             if (light != 0 && callback != 0) {
                 func_1500A94C((s32)light, callback);
@@ -127,25 +116,25 @@ void func_15009334(u32 index) {
             D_800DCD24[0] = bgr[2];
             D_800DCD24[1] = bgr[1];
             D_800DCD24[2] = bgr[0];
-            D_800DCD28[0] = D_800D3098[index].settings & 0xFF;
-            D_800DCD28[1] = (D_800D3098[index].settings >> 8) & 0xFF;
-            D_800DCD28[2] = (D_800D3098[index].settings >> 16) & 0xFF;
-            D_800DCD3C = (D_800D3098[index].settings >> 24) & 0xFF;
-            D_800DCD3D = (D_800D3098[index].color >> 24) & 0xFF;
+            D_800DCD28[0] = D_800D3098[index].unk_1C.w & 0xFF;
+            D_800DCD28[1] = (D_800D3098[index].unk_1C.w >> 8) & 0xFF;
+            D_800DCD28[2] = (D_800D3098[index].unk_1C.w >> 16) & 0xFF;
+            D_800DCD3C = (D_800D3098[index].unk_1C.w >> 24) & 0xFF;
+            D_800DCD3D = (D_800D3098[index].unk_18.w >> 24) & 0xFF;
             break;
         }
         break;
     case 15: {
-        Game36680PointLink *link = func_10003C40(sizeof(Game36680PointLink), 1, 0, 0);
-        link->point = &D_800D3098[index];
-        link->next = (Game36680PointLink *)D_800DCD80;
-        D_800DCD80 = (s32)link;
+        Game18A8F0SearchNode *link = func_10003C40(sizeof(Game18A8F0SearchNode), 1, 0, 0);
+        link->entry = &D_800D3098[index];
+        link->next = D_800DCD80;
+        D_800DCD80 = link;
     } break;
     case 24: {
-        Game36680PointLink *link = func_10003C40(sizeof(Game36680PointLink), 1, 0, 0);
-        link->point = &D_800D3098[index];
-        link->next = (Game36680PointLink *)D_800DCD84;
-        D_800DCD84 = (s32)link;
+        Game18A8F0SearchNode *link = func_10003C40(sizeof(Game18A8F0SearchNode), 1, 0, 0);
+        link->entry = &D_800D3098[index];
+        link->next = D_800DCD84;
+        D_800DCD84 = link;
     } break;
     }
 }
@@ -611,7 +600,7 @@ void func_1500AB5C(s32 arg0) {
 void func_100226F0(void *, s32);
 s32 func_1502B8E0(void *, s32, s32, ...);
 extern u8 D_800BE4A0[0x3C];
-extern u8 D_800DD478[0x618];
+extern s32 D_800DD478[390];
 extern u8 D_800DDA90[0xF0];
 
 void func_1500ABA0(s32 arg0) {
@@ -647,7 +636,7 @@ typedef struct Game36680ResourceInfo {
 void *func_1502B020(s32 *, s32, ...);
 extern Game36680ResourceInfo D_80095CE0[];
 extern u16 D_800BE478[];
-extern s16 D_800DDB80[][2];
+extern s16 D_800DDB80[16][2];
 
 void func_1500AC14(void) {
     s32 i;
@@ -952,7 +941,7 @@ void func_1500BC7C(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) 
     }
     D_800DDBD0[arg2] = 0x21;
 }
-extern s32 D_800DDD0C;
+extern u32 D_800DDD0C;
 extern s32 D_800DDD10[];
 
 void func_1500BE40(s32 arg0) {
@@ -992,9 +981,9 @@ extern u8 D_80038080;
 extern s32 D_8008CEB4;
 extern Game36680Creator D_8008CEB8[];
 extern Game36680CreationChoice D_8008CF00[][8];
-extern s16 **D_800DBE3C;
+extern s16 *(*D_800DBE3C)[3];
 extern s32 D_800DBE4C;
-extern u32 *D_800DBE5C;
+extern s32 *D_800DBE5C;
 extern u8 D_800DDC10[];
 extern s16 D_800DDC90[];
 
@@ -1025,7 +1014,7 @@ void func_1500BEC0(void) {
                     variant = (packed >> 20) & 7;
                     D_800DDD20 = D_8008CEB8[D_8008CF00[D_800DDC80[resource]][variant].creator].create(
                         D_8008CF00[D_800DDC80[resource]][variant].count, (u8)variant, resource, ((packed >> 5) & 3) ^ 3,
-                        D_800DDD20, (s16 **)(i * 12 + (u8 *)D_800DBE3C));
+                        D_800DDD20, &D_800DBE3C[i][0]);
                     D_800BE478[resource]++;
                 }
             }

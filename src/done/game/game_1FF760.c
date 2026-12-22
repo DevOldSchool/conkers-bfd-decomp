@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_vec.h"
 #include "game_collision.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1FF760.c
@@ -57,10 +58,6 @@ void func_1504715C(Game71820Hit *, void *);
 void func_1515080C(void *, s32 *, f32 *, s32, void *, u32, u8, u8, s8, s32, f32, u8, u8, u8, s32);
 void func_15152190(void *, s32 *, f32 *, u32, f32, u8, u8, s32);
 void func_15151A38(Game1FF760Spray *, u8, s32);
-extern s32 D_800AB0B0[];
-extern f32 D_800AB0E0[];
-extern s32 D_800AB110[];
-extern f32 D_800AB114[];
 
 void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 arg2) {
     Vec3f position;

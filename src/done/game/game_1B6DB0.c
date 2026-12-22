@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1B6DB0.c
@@ -101,10 +102,6 @@ typedef struct Game1B6DB0Options {
 } Game1B6DB0Options;
 
 f32 func_150ADA68(void);
-extern s32 D_80082FA0;
-extern u8 D_800BE630[];
-extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
 
 void func_15189A00(Game1B6DB0Effect *arg0) {
     Game1B6DB0Effect *effect;

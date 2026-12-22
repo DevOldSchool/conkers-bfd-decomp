@@ -1,11 +1,12 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/entrypoint.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-void func_10023790(void *, void *, s32);
+void func_10023790(OSMesgQueue *, void *, s32);
 void func_100050A0(void *);
 void func_100051E8(void);
 void func_10008180(void);
@@ -28,29 +29,14 @@ void func_151DD970(void);
 void func_151E50C8(void);
 void func_151EEFF0(void);
 
-extern u8 D_800BE615;
-extern u8 D_800BE617;
-extern s32 D_800BE9E8;
-extern s32 D_800BE9F4;
-extern s32 D_800BEA00;
-extern s32 D_800BEA04;
-extern u8 D_800BEA10[];
-extern u8 D_800BEA28[];
-extern s16 D_800BEA68[];
-extern s16 D_800BEAA8;
-extern u8 D_800BEAAA;
-extern u8 D_800BEAAB;
-extern s32 D_800D2C28;
-extern u8 D_800E0B94;
-
 void func_15007830(void) {
     func_15007A20();
-    D_800D2C28 = 0;
-    func_10023790(D_800BEA10, D_800BEA28, 0x10);
-    D_800BEA68[0] = 2;
-    D_800BEA68[16] = 2;
+    D_800D2C28[0] = 0;
+    func_10023790(&D_800BEA10, D_800BEA28, 0x10);
+    D_800BEA68[0][0] = 2;
+    D_800BEA68[1][0] = 2;
     D_800BE617 = 0;
-    func_100050A0(D_800BEA10);
+    func_100050A0(&D_800BEA10);
     func_15003570();
     D_800BEAAB = 0;
     func_10008180();

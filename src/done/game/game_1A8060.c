@@ -1,6 +1,7 @@
 #include "types.h"
 #include <PR/gbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1A8060.c
@@ -17,49 +18,29 @@ typedef struct {
 } Game1A8060Blend;
 
 typedef struct {
-    u8 pad0[4];
-    u8 unk4;
-    u8 pad5[0x1C8 - 0x5];
-    u8 unk1C8;
-    u8 pad1C9[0x260 - 0x1C9];
-    Game1A8060Blend *blend;
-    u8 pad264[0x28C - 0x264];
-    s32 unk28C[2][2];
-    u8 pad29C[0x32C - 0x29C];
-} Game1A8060Actor;
-
-typedef struct {
     u8 set;
     u8 slots;
     u16 vertexCounts[3];
 } Game1A8060Config;
 
-typedef struct {
+typedef struct Game1A8060Entry {
     s32 resource;
     u8 timer;
 } Game1A8060Entry;
 
-extern Game1A8060Entry **D_800DD460[];
-extern Game1A8060Actor D_800CC2D0[];
-extern s32 D_800D19A0[];
-extern s32 *D_800C4020[];
-extern u8 D_800BE9C0;
-extern s32 D_800BE9E4;
-extern u8 D_800BEAC0;
+extern struct Game1A8060Entry **D_800DD460[2];
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_10023D20(void *, s32);
 s32 func_1502B5C8(u32 *, s32, ...);
 
-extern u8 D_800A7230[];
-extern u16 D_800C4310[];
 void func_10004074(s32);
 
 void func_1517ABB0(void) {
     s32 group;
 
     for (group = 0; group != 2; group++) {
-        Game1A8060Config *config = (Game1A8060Config *)&D_800A7230[group * 8];
+        Game1A8060Config *config = (Game1A8060Config *)D_800A7230[group];
         if (D_800DD460[group] != NULL) {
             s32 set;
             s32 setCount = D_800C4310[config->set];
@@ -97,13 +78,13 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
     s16 (*b)[3];
     Vtx *vtxBase;
 
-    type = D_800CC2D0[arg2].unk4;
+    type = D_800CC2D0[arg2].id;
     kind = func_150849A0(&D_800CC2D0[arg2]);
-    index = D_800CC2D0[arg2].unk1C8;
+    index = D_800CC2D0[arg2].unk_1C8;
     config = NULL;
     for (i = 0; i < 2; i++) {
-        if (kind == D_800A7230[i * 8]) {
-            config = (Game1A8060Config *)&D_800A7230[i * 8];
+        if (kind == D_800A7230[i][0]) {
+            config = (Game1A8060Config *)D_800A7230[i];
             group = i;
             break;
         }
@@ -111,11 +92,11 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
     if (config == NULL) {
         return -1;
     }
-    blend = D_800CC2D0[arg2].blend;
+    blend = D_800CC2D0[arg2].unk_260;
     if (index != 0) {
         index = 0;
         type = kind;
-        if (D_800CC2D0[arg2].unk28C[index][D_800BE9C0] == 0 || D_800D19A0[type] == 0) {
+        if (D_800CC2D0[arg2].unk_28C[index][D_800BE9C0] == 0 || D_800D19A0[type] == 0) {
             if (arg0 == blend->cur) {
                 if (D_800BEAC0 == 0) {
                     blend->blend += blend->rate * D_800BE9E4;
@@ -141,7 +122,7 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
     if (D_800D19A0[type] == 0) {
         return -1;
     }
-    if (D_800CC2D0[arg2].unk28C[index][D_800BE9C0] == 0) {
+    if (D_800CC2D0[arg2].unk_28C[index][D_800BE9C0] == 0) {
         return -1;
     }
     if (arg0 == blend->cur && blend->hold == 0) {
@@ -191,7 +172,7 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
     if (blend->blend > 1.0f) {
         blend->blend = 1.0f;
     }
-    vtxBase = (Vtx *)D_800CC2D0[arg2].unk28C[index][D_800BE9C0];
+    vtxBase = D_800CC2D0[arg2].unk_28C[index][D_800BE9C0];
     for (j = 0; j < D_800C4310[config->set]; j++) {
         if (D_800DD460[group][j][blend->cur].resource == 0) {
             D_800DD460[group][j][blend->cur].resource = func_1502B5C8(&size, 4, 0x13, group, j, blend->cur);

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1104D0.c
@@ -16,7 +17,7 @@ typedef struct Game1104D0Anchor {
     Vec3f position;
 } Game1104D0Anchor;
 
-typedef struct {
+typedef struct Game1104D0Slot {
     u8 type;
     u8 unk_01;
     u8 pad2[0xA];
@@ -47,7 +48,7 @@ typedef struct {
     s16 kind;
 } Game1104D0Slot;
 
-extern Game1104D0Slot *D_800D99D0[8];
+extern struct Game1104D0Slot *D_800D99D0[8];
 
 void *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, s32 arg6, f32 arg7, s32 arg8,
@@ -184,7 +185,6 @@ void func_150E3514(u8 *arg0) {
     func_1516972C(arg0);
 }
 extern u8 D_800DCE50[];
-extern s8 D_800DD190;
 extern s32 D_800DD198;
 
 void func_150E35DC(s32 arg0) {
@@ -228,8 +228,6 @@ s32 func_15145128(Vec3f *, Vec3f *, f32 *, f32 *);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
                     u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 void func_15103254(s32, s32, f32, Vec3f *, s32, s32, s32);
-extern s32 D_800BE9E4;
-extern f32 D_800BE9A4;
 
 
 typedef struct Game1104D0Particle {

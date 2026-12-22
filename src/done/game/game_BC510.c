@@ -30,7 +30,7 @@ typedef struct GameBC510Entry {
 
 extern GameBC510Entry D_800D2460[];
 extern u8 D_800D246D;
-extern s8 D_800D247D;
+extern u8 D_800D247D;
 extern s32 D_800D24C0;
 
 void func_1508F060(void) {
@@ -66,7 +66,7 @@ void func_1508F7BC(void);
 void func_1508F9C4(void);
 void func_100043B4(void *, s32);
 void func_10010F30(s32, s32, s32, s32, s32);
-extern GameBC510Node *D_800D245C;
+extern struct GameBC510Node *D_800D245C;
 extern s32 D_800BE9E4;
 extern u8 D_800D2457;
 extern u8 D_800D2456;
@@ -75,8 +75,8 @@ extern s32 D_800D2444;
 extern Vec3f D_800D2428;
 extern s16 D_8009DCB4[];
 extern f32 D_800D2890[];
-extern f32 D_800D2438[];
-extern f32 D_800D2410[];
+extern f32 D_800D2438[3];
+extern f32 D_800D2410[6];
 void func_1508F0D4(void) {
     s32 timer;
     s32 i;
@@ -184,7 +184,7 @@ void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern u8 D_800D2456;
-extern GameBC510Node *D_800D245C;
+extern struct GameBC510Node *D_800D245C;
 extern u8 D_800BE9C0;
 extern Mtx D_800D2590[][2];
 extern f32 D_800D2890[];
@@ -216,7 +216,7 @@ void func_1508F7BC(void) {
     node->fieldA8[2] = (f32)(func_150ADA20() & 0xFU);
     node->fieldB4 = 0x78;
 }
-extern f32 D_800D2410[];
+extern f32 D_800D2410[6];
 extern u8 D_800D2456;
 
 void func_1508F9C4(void) {
@@ -238,30 +238,7 @@ typedef struct GameBC510Model {
 } GameBC510Model;
 
 /* 0x32C-byte player records. */
-typedef struct GameBC510Player {
-    s32 kind;
-    u8 unk_04;
-    u8 pad05[0xF];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad20[0x8D];
-    u8 unk_AD;
-    u8 unk_AE[4];
-    u16 unk_B2;
-    u8 padB4[0x88];
-    u8 unk_13C;
-    u8 pad13D[0x8D];
-    u8 active;
-    u8 pad1CB[0x14D];
-    struct108 *view;
-    GameBC510Model *model;
-    u8 pad320[8];
-    s8 team;
-    u8 pad329[3];
-} GameBC510Player;
-
-extern GameBC510Player D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern s32 D_800BE9E4;
 
 void func_1508F9F4(void) {
@@ -285,8 +262,8 @@ void func_1508F9F4(void) {
         }
         D_800D24C0 = value;
     }
-    if (D_800CC2D0[0].unk_AD != 0) {
-        value = D_800CC2D0[0].unk_B2;
+    if (D_800CC2D0[0].in_water != 0) {
+        value = D_800CC2D0[0].unkB2;
     } else {
         value = 0;
     }
@@ -386,30 +363,26 @@ void func_1508F9F4(void) {
         }
     }
 }
-typedef struct GameBC510Command {
-    u32 w0;
-    u32 w1;
-} GameBC510Command;
-GameBC510Command *func_150900F0(GameBC510Command *, s32);
-GameBC510Command *func_150918EC(GameBC510Command *);
-GameBC510Command *func_150938BC(GameBC510Command *);
-GameBC510Command *func_15093B58(GameBC510Command *, s32, s16 *, s32, u8);
-GameBC510Command *func_15090630(GameBC510Command *);
-GameBC510Command *func_150911F4(GameBC510Command *);
+Gfx *func_150900F0(Gfx *, s32);
+Gfx *func_150918EC(Gfx *);
+Gfx *func_150938BC(Gfx *);
+Gfx *func_15093B58(Gfx *, s32, s16 *, s32, u8);
+Gfx *func_15090630(Gfx *);
+Gfx *func_150911F4(Gfx *);
 void *func_15094F40(void *);
 void *func_15096934(void *);
 void func_1518CA04(s32);
-extern u8 D_8008CD00, D_800BE616, D_800C35EA, D_800D2458;
+extern u8 D_8008CD00, D_800BE616, D_800C35EA[2], D_800D2458;
 extern f32 D_8008FE1C;
 extern Vec3f D_800D2428;
 extern s16 D_8009DCB4[];
 extern u16 D_800D2454;
 extern s32 D_800BE9F0, D_800BEBA4, D_800D2588;
-extern GameBC510Command *D_800BE9C8[];
+extern Gfx *D_800BE9C8[2];
 extern u8 D_800D23D0[];
 
-GameBC510Command *func_1508FD38(register GameBC510Command *arg0) {
-    GameBC510Command *original;
+Gfx *func_1508FD38(register Gfx *arg0) {
+    Gfx *original;
     s32 index;
     s32 step;
     s32 overflow;
@@ -417,8 +390,8 @@ GameBC510Command *func_1508FD38(register GameBC510Command *arg0) {
 
     original = arg0;
     if (D_800BE9F0 == 0x1D) return arg0;
-    { GameBC510Command *packet0 = arg0++; packet0->w0 = 0xDB0E0000; packet0->w1 = D_800D2454; }
-    { GameBC510Command *packet1 = arg0++; packet1->w0 = 0xDA380007; packet1->w1 = (u32)D_800D23D0; }
+    { Gfx *packet0 = arg0++; packet0->words.w0 = 0xDB0E0000; packet0->words.w1 = D_800D2454; }
+    { Gfx *packet1 = arg0++; packet1->words.w0 = 0xDA380007; packet1->words.w1 = (u32)D_800D23D0; }
     if (D_800BE616 != 0) {
         arg0 = func_150918EC(arg0);
         overflow = D_800BEBA4 < arg0 - *(D_800BE9C8 + D_800BE9C0) ? 1 : 0;
@@ -426,7 +399,7 @@ GameBC510Command *func_1508FD38(register GameBC510Command *arg0) {
         return arg0;
     }
     if (D_800D2458 != 0) arg0 = func_150938BC(arg0);
-    if (D_800C35EA == 1) return arg0;
+    if (D_800C35EA[0] == 1) return arg0;
     if (D_8008CD00 != 0) {
         step = 0x400;
         if (D_8008FE1C != 1.0f) {
@@ -461,9 +434,9 @@ extern s16 D_8008FDCC;
 extern s16 D_8009DC90[][3];
 extern f32 D_8009DD1C;
 extern u8 D_800CC49A;
-extern f32 D_800D2438[];
+extern f32 D_800D2438[3];
 
-GameBC510Command *func_150900F0(GameBC510Command *dl, s32 mode) {
+Gfx *func_150900F0(Gfx *dl, s32 mode) {
     s32 i;
     s32 count;
     f32 x;
@@ -478,21 +451,21 @@ GameBC510Command *func_150900F0(GameBC510Command *dl, s32 mode) {
     if (D_800D2588 == 0) {
         D_800D2588 = func_1518C900(0xB8);
     }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xD9F1FDFE; packet->w1 = 0; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xD7000002; packet->w1 = 0xFFFFFFFF; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xD9FFFFFF; packet->w1 = 0x400; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xFA000000; packet->w1 = 0xFF; }
+    { Gfx *packet = dl++; packet->words.w0 = 0xD9F1FDFE; packet->words.w1 = 0; }
+    { Gfx *packet = dl++; packet->words.w0 = 0xD7000002; packet->words.w1 = 0xFFFFFFFF; }
+    { Gfx *packet = dl++; packet->words.w0 = 0xD9FFFFFF; packet->words.w1 = 0x400; }
+    { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
+    { Gfx *packet = dl++; packet->words.w0 = 0xFA000000; packet->words.w1 = 0xFF; }
     if (mode == 0) {
-        { GameBC510Command *packet = dl++; packet->w0 = 0xEF08AC0F; packet->w1 = 0x55204C; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xFC127E24; packet->w1 = 0xFFFFF9FC; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = 0; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xEF08AC0F; packet->words.w1 = 0x55204C; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xFC127E24; packet->words.w1 = 0xFFFFF9FC; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = 0; }
     } else {
-        { GameBC510Command *packet = dl++; packet->w0 = 0xDB0E0000; packet->w1 = D_800D2454; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xDA380007; packet->w1 = (u32)D_800D23D0; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xEF08AC0F; packet->w1 = 0x5041CC; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xFC12D225; packet->w1 = 0xFFA7FFFF; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = (D_8008FDCC & 0xFF) | 0xFFFFFF00; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xDB0E0000; packet->words.w1 = D_800D2454; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xDA380007; packet->words.w1 = (u32)D_800D23D0; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xEF08AC0F; packet->words.w1 = 0x5041CC; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xFC12D225; packet->words.w1 = 0xFFA7FFFF; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = (D_8008FDCC & 0xFF) | 0xFFFFFF00; }
     }
     count = D_800D2456;
     list = D_800D2588;
@@ -504,18 +477,18 @@ GameBC510Command *func_150900F0(GameBC510Command *dl, s32 mode) {
         func_150A8050(base, 50.0f, -20.0f, -20.0f);
         scale = 1.0f;
         {
-            GameBC510Command *cmd;
+            Gfx *cmd;
             u32 op;
 
-            cmd = (GameBC510Command *)list;
+            cmd = (Gfx *)list;
             do {
-                op = (cmd->w0 >> 24) & 0xFF;
+                op = (cmd->words.w0 >> 24) & 0xFF;
                 if (op != 0xEF) {
                     if (op == 0xFC) {
-                        cmd->w0 = 0;
+                        cmd->words.w0 = 0;
                     }
                 } else {
-                    cmd->w1 = 0x5041C8;
+                    cmd->words.w1 = 0x5041C8;
                 }
                 cmd++;
             } while (op != 0xDF);
@@ -537,15 +510,15 @@ GameBC510Command *func_150900F0(GameBC510Command *dl, s32 mode) {
         mtx[3][2] = D_8009DC90[i][2];
         func_150A7A48(mtx, base, mtx);
         func_150A7790(mtx, (s32)&D_800D2590[i][D_800BE9C0]);
-        { GameBC510Command *packet = dl++; packet->w0 = 0xDA380003; packet->w1 = (u32)&D_800D2590[i][D_800BE9C0]; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = list; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xDA380003; packet->words.w1 = (u32)&D_800D2590[i][D_800BE9C0]; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xDE000000; packet->words.w1 = list; }
     }
     if (mode == 0) {
         for (node = D_800D245C; node != NULL; node = node->next) {
             func_15043E68((s32)&node->matrices[D_800BE9C0], node->field9C[0], node->field9C[1], node->field9C[2],
                           node->field84[0], node->field84[1], node->field84[2]);
-            { GameBC510Command *packet = dl++; packet->w0 = 0xDA380003; packet->w1 = (u32)&node->matrices[D_800BE9C0]; }
-            { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = list; }
+            { Gfx *packet = dl++; packet->words.w0 = 0xDA380003; packet->words.w1 = (u32)&node->matrices[D_800BE9C0]; }
+            { Gfx *packet = dl++; packet->words.w0 = 0xDE000000; packet->words.w1 = list; }
         }
     }
     return dl;
@@ -571,7 +544,7 @@ extern f32 D_8009DD20;
 extern f32 D_8009DD24;
 extern s32 D_800BE9E4;
 
-GameBC510Command *func_15090630(GameBC510Command *dl) {
+Gfx *func_15090630(Gfx *dl) {
     GameBC510Sprite sprite;
     s32 i;
     s32 first;
@@ -585,24 +558,24 @@ GameBC510Command *func_15090630(GameBC510Command *dl) {
 
     sprite.alpha = 0xFF;
     sprite.flags = 0;
-    { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xFCFFB5FF; packet->w1 = 0xFFFCFE38; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xEF102C0F; packet->w1 = 0x0C184244; }
+    { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
+    { Gfx *packet = dl++; packet->words.w0 = 0xFCFFB5FF; packet->words.w1 = 0xFFFCFE38; }
+    { Gfx *packet = dl++; packet->words.w0 = 0xEF102C0F; packet->words.w1 = 0x0C184244; }
     first = 1;
     for (i = 0; i < 6; i++) {
         if (D_800D2460[i].state == 1 || D_800D2460[i].state == 2) {
             if (first != 0) {
                 func_1510D0EC(D_80091840, &loaded, 3, 0);
                 first = 0;
-                dl = (GameBC510Command *)func_15094F70((s32)dl, &D_800903D4,
-                                                       0, &sprite, 0, 0, 0, 2, 3);
+                dl = (Gfx *)func_15094F70((s32)dl, &D_800903D4,
+                                          0, &sprite, 0, 0, 0, 2, 3);
             }
             wave = func_15048A40(D_800D2460[i].phase);
             x = D_800D2460[i].x;
             y = D_800D2460[i].y;
             sprite.width = D_800D2460[i].size * ((0.2f * wave) + 1.0f);
             sprite.height = D_800D2460[i].size * ((-0.2f * wave) + 1.0f);
-            dl = (GameBC510Command *)func_15095A48((s32)dl, &sprite, (f32)x, (f32)y);
+            dl = (Gfx *)func_15095A48((s32)dl, &sprite, (f32)x, (f32)y);
         }
     }
     first = 1;
@@ -623,10 +596,10 @@ GameBC510Command *func_15090630(GameBC510Command *dl) {
             sprite.flags = flags;
             if (first != 0) {
                 first = 0;
-                dl = (GameBC510Command *)func_15094F70((s32)dl, &D_80091840,
-                                                       0, &sprite, 0, 0, 0, 2, 3);
+                dl = (Gfx *)func_15094F70((s32)dl, &D_80091840,
+                                          0, &sprite, 0, 0, 0, 2, 3);
             }
-            dl = (GameBC510Command *)func_15095A48((s32)dl, &sprite, (f32)x, (f32)y);
+            dl = (Gfx *)func_15095A48((s32)dl, &sprite, (f32)x, (f32)y);
             remaining = D_800D2460[i].timer;
             remaining -= D_800BE9E4;
             if (remaining < 0) {
@@ -657,7 +630,7 @@ typedef struct GameBC510DisplayState {
     u8 alpha;
     u8 count;
 } GameBC510DisplayState;
-extern GameBC510DisplayState D_800D24C8;
+extern struct GameBC510DisplayState D_800D24C8;
 
 void func_10023A10(void *, void *, s32);
 s32 func_1502FE10(s32, void *, void *, void **, void *, s32, s32);
@@ -703,8 +676,8 @@ void func_1509093C(void) {
     s32 midBlue;
     u16 id;
 
-    if (D_800CC2D0[0].unk_AD != 0) {
-        level = D_800CC2D0[0].unk_B2;
+    if (D_800CC2D0[0].in_water != 0) {
+        level = D_800CC2D0[0].unkB2;
     } else {
         level = 0;
     }
@@ -725,7 +698,7 @@ void func_1509093C(void) {
         D_800D24C8.alpha = 0;
         return;
     }
-    D_800D24C8.progress = D_800CC2D0[0].unk_B2 / 720.0f;
+    D_800D24C8.progress = D_800CC2D0[0].unkB2 / 720.0f;
     if (D_800D24C8.progress > 1.0f) {
         D_800D24C8.progress = 1.0f;
     }
@@ -880,10 +853,10 @@ void func_1509093C(void) {
     }
 }
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern u8 D_80083440[], D_800835C0[], D_80084160[], D_80084190[];
+extern u8 D_80083440[], D_800835C0[];
+extern Gfx D_80084160[], D_80084190[];
 
-
-GameBC510Command *func_150911F4(GameBC510Command *dl) {
+Gfx *func_150911F4(Gfx *dl) {
     s32 address0, address1, address2, address3;
     f32 x;
     s32 loaded;
@@ -934,25 +907,25 @@ GameBC510Command *func_150911F4(GameBC510Command *dl) {
     return dl;
 }
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern u8 D_D16;
+extern u8 D_D16[];
 
-GameBC510Command *func_15091534(GameBC510Command *arg0, s32 arg1, u8 *arg2) {
+Gfx *func_15091534(Gfx *arg0, s32 arg1, u8 *arg2) {
     s32 address;
 
     *arg2 = 0;
     address = func_1510D0EC((s32)&D_D16 + arg1, 0, 3, 0);
     if (address != 0x80000000) {
-        { GameBC510Command *command = arg0++; command->w0 = 0xFD500000; command->w1 = address; }
-        { GameBC510Command *command = arg0++; command->w0 = 0xF5500000; command->w1 = 0x07098260; }
-        { GameBC510Command *command = arg0++; command->w0 = 0xE6000000; command->w1 = 0; }
-        { GameBC510Command *command = arg0++; command->w0 = 0xF3000000; command->w1 = 0x073FF000; }
-        { GameBC510Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-        { GameBC510Command *command = arg0++; command->w0 = 0xF5400800; command->w1 = 0x00098260; }
-        { GameBC510Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = 0x000FC0FC; }
-        { GameBC510Command *command = arg0++; command->w0 = 0xFD100000; command->w1 = address + 0x800; }
-        { GameBC510Command *command = arg0++; command->w0 = 0xE6000000; command->w1 = 0; }
-        { GameBC510Command *command = arg0++; command->w0 = 0xF0000000; command->w1 = 0x0603C000; }
-        { GameBC510Command *command = arg0++; command->w0 = 0xEF00AC3F; command->w1 = 0x00504244; }
+        { Gfx *command = arg0++; command->words.w0 = 0xFD500000; command->words.w1 = address; }
+        { Gfx *command = arg0++; command->words.w0 = 0xF5500000; command->words.w1 = 0x07098260; }
+        { Gfx *command = arg0++; command->words.w0 = 0xE6000000; command->words.w1 = 0; }
+        { Gfx *command = arg0++; command->words.w0 = 0xF3000000; command->words.w1 = 0x073FF000; }
+        { Gfx *command = arg0++; command->words.w0 = 0xE7000000; command->words.w1 = 0; }
+        { Gfx *command = arg0++; command->words.w0 = 0xF5400800; command->words.w1 = 0x00098260; }
+        { Gfx *command = arg0++; command->words.w0 = 0xF2000000; command->words.w1 = 0x000FC0FC; }
+        { Gfx *command = arg0++; command->words.w0 = 0xFD100000; command->words.w1 = address + 0x800; }
+        { Gfx *command = arg0++; command->words.w0 = 0xE6000000; command->words.w1 = 0; }
+        { Gfx *command = arg0++; command->words.w0 = 0xF0000000; command->words.w1 = 0x0603C000; }
+        { Gfx *command = arg0++; command->words.w0 = 0xEF00AC3F; command->words.w1 = 0x00504244; }
         *arg2 = 1;
     }
     return arg0;
@@ -1007,10 +980,6 @@ typedef struct GameBC510Score {
     u8 pad28[0x5C];
 } GameBC510Score;
 
-typedef struct GameBC510Track {
-    u8 pad00[0x20];
-    s32 unk20[4];
-} GameBC510Track;
 
 typedef struct GameBC510Lap {
     u8 pad00[0x46];
@@ -1029,7 +998,7 @@ extern GameBC510Lap *D_8008FDD4;
 extern u8 D_8009DCE8[], D_8009DCEC[], D_8009DCF4[], D_8009DCF8[];
 extern u8 D_800BEAC1;
 extern s8 D_800E0AC0[];
-extern GameBC510Track *D_800E0BD8;
+extern u8 **D_800E0BD8;
 extern s8 D_800E0BE7;
 extern u8 D_CF1[], D_CF2[], D_D13[], D_D14[];
 extern u8 D_800873B4[], D_800873BC[], D_800873C4[], D_800873C8[];
@@ -1052,10 +1021,10 @@ typedef struct GameBC510HudFlags {
     u8 loaded;
 } GameBC510HudFlags;
 
-GameBC510Command *func_150918EC(GameBC510Command *dl) {
+Gfx *func_150918EC(Gfx *dl) {
     s32 i;
     // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): besides the loop index, j holds the
-    // unk_128 bits, a model kind and the map texture. The ROM keeps each in $s1 (lbu at 0x150926F0 and 0x15092C18, the
+    // unk128 bits, a model kind and the map texture. The ROM keeps each in $s1 (lbu at 0x150926F0 and 0x15092C18, the
     // D_CF2/D_CF1 address at 0x1509313C-0x15093154) but does not show which local held it: the bits in offset match as
     // well. Locals of their own score 8979 (bits), 544 (kind) and 4041 (texture). The rule checker does not flag it.
     s32 j;
@@ -1086,7 +1055,7 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
     s8 showCross;
     s8 lap;
     s16 rows[33];
-    GameBC510Player *racer;
+    struct127 *racer;
 
     flags.barMode = 0;
     showCross = 0;
@@ -1116,18 +1085,18 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
                         flags.started = 1;
                         tex = func_1510D0EC((s32)D_D14, NULL, 3, 0);
                         if (tex != 0x80000000) {
-                            { GameBC510Command *packet = dl++; packet->w0 = 0xFD180000; packet->w1 = tex; }
-                            { GameBC510Command *packet = dl++; packet->w0 = 0xF5180000; packet->w1 = 0x07094250; }
-                            { GameBC510Command *packet = dl++; packet->w0 = 0xE6000000; packet->w1 = 0; }
-                            { GameBC510Command *packet = dl++; packet->w0 = 0xF3000000; packet->w1 = 0x073FF000; }
-                            { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
-                            { GameBC510Command *packet = dl++; packet->w0 = 0xF5181000; packet->w1 = 0x00094250; }
-                            { GameBC510Command *packet = dl++; packet->w0 = 0xF2000000; packet->w1 = 0x0007C07C; }
+                            { Gfx *packet = dl++; packet->words.w0 = 0xFD180000; packet->words.w1 = tex; }
+                            { Gfx *packet = dl++; packet->words.w0 = 0xF5180000; packet->words.w1 = 0x07094250; }
+                            { Gfx *packet = dl++; packet->words.w0 = 0xE6000000; packet->words.w1 = 0; }
+                            { Gfx *packet = dl++; packet->words.w0 = 0xF3000000; packet->words.w1 = 0x073FF000; }
+                            { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
+                            { Gfx *packet = dl++; packet->words.w0 = 0xF5181000; packet->words.w1 = 0x00094250; }
+                            { Gfx *packet = dl++; packet->words.w0 = 0xF2000000; packet->words.w1 = 0x0007C07C; }
                             flags.loaded = 1;
                         }
-                        { GameBC510Command *packet = dl++; packet->w0 = 0xEF002C3F; packet->w1 = 0x00504244; }
-                        { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
-                        { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = 0xFFFFFF80; }
+                        { Gfx *packet = dl++; packet->words.w0 = 0xEF002C3F; packet->words.w1 = 0x00504244; }
+                        { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
+                        { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = 0xFFFFFF80; }
                     }
                     x = rows[5] + left;
                     value = func_150859AC(i, 3);
@@ -1149,7 +1118,7 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
                     if (D_8008FE1C != 1.0f) {
                         x += 0x10;
                     }
-                    func_15042D94(x, top, 0x41, D_8009DCEC, D_800E0BD8->unk20[D_800E0AC0[i]]);
+                    func_15042D94(x, top, 0x41, D_8009DCEC, D_800E0BD8[D_800E0AC0[i] + 8]);
                 }
             }
         }
@@ -1165,8 +1134,8 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
                 if (D_8008FDC0 & 4) {
                     racer = &D_800CC2D0[i];
                     count = 1;
-                    kind = racer->model->flags & 0x7F;
-                    if (racer->kind == 0x1F) {
+                    kind = racer->unk31C->unk75 & 0x7F;
+                    if (racer->interaction_state == 0x1F) {
                         kind = 0;
                     }
                     switch (kind) {
@@ -1208,7 +1177,7 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
                     case 0x26:
                     case 0x3A:
                         icon = -1;
-                        if (racer->active != 0) {
+                        if (racer->health != 0) {
                             showCross = 1;
                         }
                         break;
@@ -1217,7 +1186,7 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
                         break;
                     case 0x32:
                     case 0x33:
-                        count = racer->model->unk_1AE;
+                        count = ((GameBC510Model *)racer->unk31C)->unk_1AE;
                         icon = 11;
                         break;
                     case 0x40:
@@ -1233,7 +1202,7 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
                         }
                         break;
                     }
-                    if (racer->unk_13C != 0) {
+                    if (racer->unk13C != 0) {
                         icon = -1;
                     }
                     if (icon >= 0) {
@@ -1296,8 +1265,8 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
                 count = 1;
                 icon = -1;
                 toff = 0;
-                if (racer->kind == 0x1E) {
-                    j = racer->model->unk_128;
+                if (racer->interaction_state == 0x1E) {
+                    j = racer->unk31C->unk128;
                     if (j & 1) {
                         icon = 6;
                         shift = 4;
@@ -1317,14 +1286,14 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
                         if (bars[i]) {}
                         flags.barMode = 1;
                         if (shift > 0) {
-                            bars[i] = racer->model->unk_12C >> shift;
+                            bars[i] = ((GameBC510Model *)racer->unk31C)->unk_12C >> shift;
                         } else {
-                            bars[i] = racer->model->unk_12C << -shift;
+                            bars[i] = ((GameBC510Model *)racer->unk31C)->unk_12C << -shift;
                         }
                     }
                 } else {
                     toff = 3;
-                    switch (racer->model->flags & 0x7F) {
+                    switch (racer->unk31C->unk75 & 0x7F) {
                     case 0x37:
                         icon = 7;
                         break;
@@ -1336,11 +1305,11 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
                         break;
                     case 0x30:
                     case 0x31:
-                        count = racer->model->unk_1AE;
+                        count = ((GameBC510Model *)racer->unk31C)->unk_1AE;
                         icon = 6;
                         break;
                     case 0x3E:
-                        bars[i] = racer->model->unk_12C >> 4;
+                        bars[i] = ((GameBC510Model *)racer->unk31C)->unk_12C >> 4;
                         flags.barMode = 2;
                         break;
                     }
@@ -1374,9 +1343,9 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
         // does not show which local was shared: the inset in j matches as well; a separate local scores 1039. The rule
         // checker does not flag it.
         gDPPipeSync(dl++);
-        { GameBC510Command *packet = dl++; packet->w0 = 0xEF002C3F; packet->w1 = 0x0F0A4004; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xFCFFFFFF; packet->w1 = 0xFFFDF6FB; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xFA000000; packet->w1 = 0xFF0000FF; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xEF002C3F; packet->words.w1 = 0x0F0A4004; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xFCFFFFFF; packet->words.w1 = 0xFFFDF6FB; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xFA000000; packet->words.w1 = 0xFF0000FF; }
         if (flags.barMode == 2) {
             offset = 15;
         } else {
@@ -1392,17 +1361,17 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
     }
     if (showCross) {
         tex = func_1510D0EC((s32)D_D13, NULL, 3, 0);
-        { GameBC510Command *packet = dl++; packet->w0 = 0xFD100000; packet->w1 = tex; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xF5100000; packet->w1 = 0x07094250; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xE6000000; packet->w1 = 0; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xF3000000; packet->w1 = 0x073FF000; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xF5101000; packet->w1 = 0x00094250; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xF2000000; packet->w1 = 0x0007C07C; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xEF002C3F; packet->w1 = 0x00504244; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xFD100000; packet->words.w1 = tex; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xF5100000; packet->words.w1 = 0x07094250; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xE6000000; packet->words.w1 = 0; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xF3000000; packet->words.w1 = 0x073FF000; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xF5101000; packet->words.w1 = 0x00094250; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xF2000000; packet->words.w1 = 0x0007C07C; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xEF002C3F; packet->words.w1 = 0x00504244; }
         for (i = 0; i <= D_80082FA0; i++) {
-            j = D_800CC2D0[i].model->flags & 0x7F;
+            j = D_800CC2D0[i].unk31C->unk75 & 0x7F;
             if (j == 0x26 || j == 0x3A) {
                 x = ((s32)D_800BE628[i].right - 15) << 2;
                 y = ((s32)D_800BE628[i].top + 5) << 2;
@@ -1415,12 +1384,12 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
                     tileT = 0x1E0;
                     break;
                 default:
-                    if (D_800CC2D0[i].unk_04 == 0x75 || D_800CC2D0[i].unk_04 == 0xB1) {
+                    if (D_800CC2D0[i].id == 0x75 || D_800CC2D0[i].id == 0xB1) {
                         rowA = 5;
                         rowB = 20;
                         tileS = 0xC0;
                         tileT = 0x100;
-                    } else if (D_800CC2D0[i].unk_04 == 0x3B) {
+                    } else if (D_800CC2D0[i].id == 0x3B) {
                         rowA = 11;
                         rowB = 14;
                         tileS = 0x200;
@@ -1433,7 +1402,7 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
                     }
                     break;
                 }
-                for (j = 0; j < D_800CC2D0[i].model->unk_19A; j++) {
+                for (j = 0; j < D_800CC2D0[i].unk31C->grenade_count; j++) {
                     gSPScisTextureRectangle(dl++, x, y, (rows[rowA] << 2) + x, (rows[rowB] << 2) + y,
                                             G_TX_RENDERTILE, tileS, tileT, 0x400, step);
                     x -= 0x2C;
@@ -1453,7 +1422,7 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
             x = (s32)D_800BE628[i].left + (width >> 1);
             lap = D_800872A0[i].unk27 + 1;
             if (lap <= total) {
-                func_15042D94(x, y, 0xC1, D_8009DCF4, D_800E0BD8->unk20[D_800E0AC0[i]]);
+                func_15042D94(x, y, 0xC1, D_8009DCF4, D_800E0BD8[D_800E0AC0[i] + 8]);
                 func_15042D94((s32)D_800BE628[i].left + 0x1D, y + 0xE, 0xC1, D_8009DCF8, lap, total);
                 func_150916B4(x, (s32)D_800BE628[i].bottom - 0xC, D_800872A0[i].unk1C, 0xC0);
             }
@@ -1488,40 +1457,40 @@ GameBC510Command *func_150918EC(GameBC510Command *dl) {
             j = (s32)D_CF1;
         }
         tex = func_1510D0EC(j, NULL, 3, 0);
-        { GameBC510Command *packet = dl++; packet->w0 = 0xFD700000; packet->w1 = tex; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xF5700000; packet->w1 = 0x07098260; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xE6000000; packet->w1 = 0; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xF3000000; packet->w1 = 0x077FF000; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xF5681000; packet->w1 = 0x00098260; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xF2000000; packet->w1 = 0x000FC0FC; }
-        { GameBC510Command *packet = dl++; packet->w0 = 0xEF002C3F; packet->w1 = 0x00504244; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xFD700000; packet->words.w1 = tex; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xF5700000; packet->words.w1 = 0x07098260; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xE6000000; packet->words.w1 = 0; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xF3000000; packet->words.w1 = 0x077FF000; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xF5681000; packet->words.w1 = 0x00098260; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xF2000000; packet->words.w1 = 0x000FC0FC; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xEF002C3F; packet->words.w1 = 0x00504244; }
         for (i = 0; i < D_8008FD90; i++) {
             if (func_150859AC(i, 3) > 0) {
                 y = ((s32)D_800BE628[i].top + rows[21] + rows[24]) << 2;
-                { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
-                { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = 0xFFFFFF80; }
-                { GameBC510Command *packet = dl++; packet->w0 = 0xFC129A25; packet->w1 = 0xFF37FFFF; }
+                { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
+                { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = 0xFFFFFF80; }
+                { Gfx *packet = dl++; packet->words.w0 = 0xFC129A25; packet->words.w1 = 0xFF37FFFF; }
                 rectX = x - (rows[32] << 2);
                 rectY = y - (rows[32] << 2);
                 gSPScisTextureRectangle(dl++, rectX, rectY, (size << 2) + rectX, (size << 2) + rectY,
                                         G_TX_RENDERTILE, 0, 0, step, step);
-                { GameBC510Command *packet = dl++; packet->w0 = 0xE7000000; packet->w1 = 0; }
-                { GameBC510Command *packet = dl++; packet->w0 = 0xFC62FEC5; packet->w1 = 0xFFFFFBFD; }
+                { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
+                { Gfx *packet = dl++; packet->words.w0 = 0xFC62FEC5; packet->words.w1 = 0xFFFFFBFD; }
                 for (j = 0; j != 25; j++) {
-                    if (j == i || (j < D_8008FD8C && func_150859AC(j, 3) > 0) || D_800CC2D0[j].team != 0) {
+                    if (j == i || (j < D_8008FD8C && func_150859AC(j, 3) > 0) || D_800CC2D0[j].unk_328 != 0) {
                         gDPPipeSync(dl++);
                         centerY = y + 3.4f;
                         centerX = x + 3.6f;
                         if (j == i) {
-                            { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = 0x00FF00FF; }
+                            { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = 0x00FF00FF; }
                         } else if (j < D_8008FD8C) {
-                            { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = 0xFF0000FF; }
+                            { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = 0xFF0000FF; }
                         } else {
-                            { GameBC510Command *packet = dl++; packet->w0 = 0xFB000000; packet->w1 = 0xFFFFFFFF; }
+                            { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = 0xFFFFFFFF; }
                         }
-                        dx = D_800CC2D0[j].x * scale;
-                        dy = D_800CC2D0[j].z * scale;
+                        dx = D_800CC2D0[j].x_position * scale;
+                        dy = D_800CC2D0[j].z_position * scale;
                         px = (s32)dx;
                         pz = (s32)dy;
                         gSPScisTextureRectangle(dl++, (s32)(centerX + px) - radius, (s32)(centerY + pz) - radius, (s32)(centerX + px) + radius, (s32)(centerY + pz) + radius,
@@ -1570,7 +1539,7 @@ extern u8 D_11AD;
 extern s32 D_800D2450;
 
 #define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
-GameBC510Command *func_150938BC(GameBC510Command *dl) {
+Gfx *func_150938BC(Gfx *dl) {
     // RULE-EXCEPTION: constant-only locals, the reference converts them at run time (0x15093A88 li $t7,0x78 ... cvt.s.w); literal arguments score 1810
     s32 x = 0x78;
     s32 y = 0x81;
@@ -1586,7 +1555,7 @@ GameBC510Command *func_150938BC(GameBC510Command *dl) {
         if (address == 0x80000000) {
             return dl;
         }
-        { GameBC510Command *packet = dl++; packet->w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL(digit * 4, 0, 16); packet->w1 = address; }
+        { Gfx *packet = dl++; packet->words.w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL(digit * 4, 0, 16); packet->words.w1 = address; }
         if (digit == 3) {
             value = (D_800D2450 / 30) / 60;
         } else {
@@ -1595,8 +1564,8 @@ GameBC510Command *func_150938BC(GameBC510Command *dl) {
         digit--;
     } while (digit != 0);
     func_150A7D00((s64 *)&D_800D244C[D_800BE9C0], x, y, z);
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDA380003; packet->w1 = (u32)&D_800D244C[D_800BE9C0]; }
-    { GameBC510Command *packet = dl++; packet->w0 = 0xDE000000; packet->w1 = D_800D2448; }
+    { Gfx *packet = dl++; packet->words.w0 = 0xDA380003; packet->words.w1 = (u32)&D_800D244C[D_800BE9C0]; }
+    { Gfx *packet = dl++; packet->words.w0 = 0xDE000000; packet->words.w1 = D_800D2448; }
     return dl;
 }
 f32 func_15047C00(f32);
@@ -1609,7 +1578,7 @@ extern u8 D_800AB62C[];
 extern u16 D_800E0BCC;
 extern u8 D_CF2[];
 
-GameBC510Command *func_15093B58(GameBC510Command *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
+Gfx *func_15093B58(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
     s32 texture;
     f32 range;
     f32 zoom;
@@ -1622,7 +1591,7 @@ GameBC510Command *func_15093B58(GameBC510Command *dl, s32 step, s16 *rows, s32 m
     f32 dx;
     f32 dz;
     s32 i;
-    GameBC510Player *actor;
+    struct127 *actor;
     s32 dsdx;
     s32 radius;
     s32 size;
@@ -1664,7 +1633,7 @@ GameBC510Command *func_15093B58(GameBC510Command *dl, s32 step, s16 *rows, s32 m
             f32 pz;
             s32 sx;
             s32 sy;
-            GameBC510Player *target;
+            struct127 *target;
             struct108 *camera;
             struct108 *view;
 
@@ -1693,31 +1662,31 @@ GameBC510Command *func_15093B58(GameBC510Command *dl, s32 step, s16 *rows, s32 m
             angle = camera->unk37C * 0.01745328f;
             sinA = func_15047D60(angle);
             cosA = func_15047C00(angle);
-            if (D_800CC2D0[i].kind != 0x25) {
-                px = D_800CC2D0[i].x;
-                pz = D_800CC2D0[i].z;
+            if (D_800CC2D0[i].interaction_state != 0x25) {
+                px = D_800CC2D0[i].x_position;
+                pz = D_800CC2D0[i].z_position;
                 other = -1;
-                level = func_15085DA8(D_800CC2D0[i].y);
+                level = func_15085DA8(D_800CC2D0[i].y_position);
             } else {
                 other = 0;
-                if (D_800CC2D0[i].view != NULL) {
-                    view = D_800CC2D0[i].view;
+                if (D_800CC2D0[i].camera != NULL) {
+                    view = D_800CC2D0[i].camera;
                     if (view->unk23D == 3) {
                         other = 1;
                     }
                 }
                 target = &D_800CC2D0[other];
-                px = target->x;
-                pz = target->z;
-                level = func_15085DA8(target->y);
+                px = target->x_position;
+                pz = target->z_position;
+                level = func_15085DA8(target->y_position);
             }
             for (j = 0; j < 25; j++) {
                 if (j == i || j == other) {
                     continue;
                 }
                 actor = &D_800CC2D0[j];
-                if (actor->kind != 0 && actor->team != 0) {
-                    team = actor->team - 1;
+                if (actor->interaction_state != 0 && actor->unk_328 != 0) {
+                    team = actor->unk_328 - 1;
                     if (j < D_8008FD8C) {
                         if (func_150859AC(j, 3) <= 0) {
                             team = -1;
@@ -1725,24 +1694,24 @@ GameBC510Command *func_15093B58(GameBC510Command *dl, s32 step, s16 *rows, s32 m
                             team = -1;
                         } else if (D_800E0BCC & (1 << j)) {
                             team = -1;
-                        } else if (actor->active == 0) {
+                        } else if (actor->health == 0) {
                             team = -1;
-                        } else if ((actor->model->flags & 0x7F) == 0x21) {
+                        } else if ((actor->unk31C->unk75 & 0x7F) == 0x21) {
                             team = -1;
                         }
                     }
                     if (team != -1) {
                         // RULE-EXCEPTION: in-place update, team becomes the offset of its three-byte colour in its own register (addu $t8,$s0,$s0 at 0x15094378; addu $s0,$t8,$s0 at 0x15094384); a separate local scores 2550, team *= 3 930, D_800AB62C[team][k] 485
                         team += team + team;
-                        dx = (actor->x - px) * range;
-                        dz = (actor->z - pz) * range;
+                        dx = (actor->x_position - px) * range;
+                        dz = (actor->z_position - pz) * range;
                         if (dx * dx + dz * dz < rangeSq) {
                             gDPPipeSync(dl++);
                             gDPSetEnvColor(dl++, D_800AB62C[team], D_800AB62C[team + 1], D_800AB62C[team + 2], 0xFF);
                             sx = (s32)((dx * cosA - dz * sinA) * zoom) + x;
                             sy = (s32)((dx * sinA + dz * cosA) * zoom) + y;
                             gSPScisTextureRectangle(dl++, sx - size, sy - size, sx + size, sy + size, G_TX_RENDERTILE, 0, 0, 0x400, 0x400);
-                            otherLevel = func_15085DA8(actor->y);
+                            otherLevel = func_15085DA8(actor->y_position);
                             if (level != otherLevel) {
                                 gDPPipeSync(dl++);
                                 gDPSetEnvColor(dl++, 0x00, 0x00, 0x00, 0xFF);

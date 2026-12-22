@@ -15,20 +15,13 @@ typedef struct Game13D350ViewWord {
     u32 w1;
 } Game13D350ViewWord;
 
-typedef struct Game13D350ViewAngles {
-    u8 pad0[0xC];
-    f32 pitch;
-    f32 yaw;
-    f32 roll;
-} Game13D350ViewAngles;
-
 typedef struct Game13D350Command *(*Game13D350ViewDraw)(struct Game13D350Command *, f32, f32, f32, f32, f32, f32, s32);
 
 struct Game13D350Command *func_151106A8(struct Game13D350Command *);
 struct Game13D350Command *func_15110544(struct Game13D350Command *, s32, s32, s32, s32, s32, s32, u8);
 s32 func_151108C4(f32, f32, f32, f32, f32);
 void *func_1501A490(void *, s16, s32, s32, s32, s32);
-extern u8 D_800D9B68;
+extern u8 D_800D9B68[4][3];
 extern u8 D_800D9B69;
 extern u8 D_800D9B6A;
 extern u8 D_800D9B6B;
@@ -40,7 +33,7 @@ extern u8 D_800D9B70;
 extern u8 D_800D9B71;
 extern u8 D_800D9B72;
 extern u8 D_800D9B73;
-extern u8 D_800D9B78;
+extern u8 D_800D9B78[4][3];
 extern u8 D_800D9B79;
 extern u8 D_800D9B7A;
 extern u8 D_800D9B7B;
@@ -53,7 +46,7 @@ extern u8 D_800D9B81;
 extern u8 D_800D9B82;
 extern u8 D_800D9B83;
 extern u8 D_800BE635;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 extern u8 D_800C3681;
 extern u8 D_800C3682;
 extern s32 D_80082FA4;
@@ -62,7 +55,7 @@ extern s32 D_800BE620;
 extern s32 D_800BE624;
 extern void *D_800DBFF0;
 extern struct Game13D350Record *D_800BE628;
-extern Game13D350ViewAngles D_800DCDE0[];
+extern Vec3f D_800DCDE0[4][2];
 extern struct Game13D350State *D_800B0DF0;
 extern Game13D350ViewDraw D_800891D8[];
 
@@ -76,10 +69,10 @@ Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
     f32 y;
     f32 z;
 
-    D_800D9B68 = 0;
+    D_800D9B68[0][0] = 0;
     D_800D9B69 = 0;
     D_800D9B6A = 0;
-    D_800D9B78 = 0;
+    D_800D9B78[0][0] = 0;
     D_800D9B79 = 0;
     D_800D9B7A = 0;
     D_800D9B6B = 0;
@@ -106,24 +99,24 @@ Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
     if (D_800BE635 != 0) {
         arg0 = (Game13D350ViewWord *)func_15110544((struct Game13D350Command *)arg0, 0, 0, D_800BE620, D_800BE624, 0, 0, 0);
     }
-    if (D_800C35EA == 1 && D_800C3681 != 0) {
+    if (D_800C35EA[0] == 1 && D_800C3681 != 0) {
         return arg0;
     }
-    pitch = 360.0f - (*(f32 *)((u8 *)D_800DBFF0 + D_80082FA4 * 0x9A0 + 0x388) + D_800DCDE0[D_80082FA4].pitch);
+    pitch = 360.0f - (*(f32 *)((u8 *)D_800DBFF0 + D_80082FA4 * 0x9A0 + 0x388) + D_800DCDE0[D_80082FA4][1].x);
     while (pitch < -180.0f) {
         pitch += 360.0f;
     }
     while (pitch >= 180.0f) {
         pitch -= 360.0f;
     }
-    yaw = 360.0f - (*(f32 *)((u8 *)D_800DBFF0 + D_80082FA4 * 0x9A0 + 0x380) + D_800DCDE0[D_80082FA4].yaw);
+    yaw = 360.0f - (*(f32 *)((u8 *)D_800DBFF0 + D_80082FA4 * 0x9A0 + 0x380) + D_800DCDE0[D_80082FA4][1].y);
     while (yaw < 0.0f) {
         yaw += 360.0f;
     }
     while (yaw >= 360.0f) {
         yaw -= 360.0f;
     }
-    roll = *(f32 *)((u8 *)D_800DBFF0 + D_80082FA4 * 0x9A0 + 0x5EC) + D_800DCDE0[D_80082FA4].roll;
+    roll = *(f32 *)((u8 *)D_800DBFF0 + D_80082FA4 * 0x9A0 + 0x5EC) + D_800DCDE0[D_80082FA4][1].z;
     while (roll < -180.0f) {
         roll += 360.0f;
     }
@@ -251,7 +244,7 @@ extern s32 D_80082FA0;
 extern s32 D_80082FA4;
 extern s32 D_800BE620;
 extern s32 D_800BE624;
-extern s32 D_800BE9C4;
+extern u16 *D_800BE9C4;
 extern u8 D_800BEAC2;
 
 #define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
@@ -260,7 +253,7 @@ Game13D350Command *func_151106A8(Game13D350Command *arg0) {
         { Game13D350Command *command = arg0++; command->w0 = _SHIFTL(0xE7, 24, 8); command->w1 = 0; }
         { Game13D350Command *command = arg0++; command->w0 = 0xEF302C0F; command->w1 = 4; }
         { Game13D350Command *command = arg0++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFE793C; }
-        { Game13D350Command *command = arg0++; command->w0 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(D_800BE620 - 1, 0, 12); command->w1 = D_800BE9C4; }
+        { Game13D350Command *command = arg0++; command->w0 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(D_800BE620 - 1, 0, 12); command->w1 = (u32)D_800BE9C4; }
         { Game13D350Command *command = arg0++; command->w0 = 0xF7000000; command->w1 = 0xFFFCFFFC; }
         arg0 = func_1501A490(arg0, 0xFF, 0, 0, 0, 0);
         { Game13D350Command *command = arg0++; command->w0 = _SHIFTL(0xF6, 24, 8) | _SHIFTL(D_800BE620 - 2, 14, 10) | _SHIFTL(D_800BE624, 2, 10); command->w1 = _SHIFTL(2, 14, 10) | _SHIFTL(0, 2, 10); }
@@ -281,7 +274,7 @@ Game13D350Command *func_151106A8(Game13D350Command *arg0) {
     }
     return arg0;
 }
-extern u8 D_800C35E8;
+extern u8 D_800C35E8[2];
 s32 func_150A29C8(u32, u32);
 
 s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
@@ -352,7 +345,7 @@ s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     }
         break;
     case 0x13:
-        if (D_800C35EA == 1 && (D_800C35E8 == 2 || D_800C35E8 == 1)) {
+        if (D_800C35EA[0] == 1 && (D_800C35E8[0] == 2 || D_800C35E8[0] == 1)) {
             result = 0x140;
         } else if (arg1 < 1900.0f) {
             result = 0x10E;
@@ -390,13 +383,6 @@ typedef struct Game13D350State {
     u8 selection;
 } Game13D350State;
 
-typedef struct Game13D350Vertex {
-    s16 ob[3];
-    u16 flag;
-    s16 tc[2];
-    u8 cn[4];
-} Game13D350Vertex;
-
 typedef struct Game13D350Tile {
     s32 image;
     s32 index;
@@ -410,12 +396,12 @@ extern u8 D_800DBEAC;
 extern void *D_800DBE80;
 extern Game13D350State *D_800B0DF0;
 
-Game13D350Command *func_15110CFC(Game13D350Command *arg0, Game13D350Vertex **arg1, s32 arg2, s32 arg3, s32 arg4,
+Game13D350Command *func_15110CFC(Game13D350Command *arg0, Vtx **arg1, s32 arg2, s32 arg3, s32 arg4,
                                  u32 width, u32 height, u32 tileWidth, u32 tileHeight, f32 arg9, f32 arg10,
                                  f32 arg11, u8 axis, f32 *arg13, s32 limit, s32 *arg15, s32 *arg16,
                                  Game13D350Tile *arg17, s32 *arg18, u8 *arg19, u8 *arg20, s16 *arg21,
                                  u8 *arg22, u8 *arg23, s32 kind) {
-    Game13D350Vertex *vtxBase;
+    Vtx *vtxBase;
     s32 row;
     s32 col;
     s32 lastTile;
@@ -551,30 +537,30 @@ Game13D350Command *func_15110CFC(Game13D350Command *arg0, Game13D350Vertex **arg
                         z2 -= 3;
                         z3 += 3;
                     }
-                    vtxBase[batch + count].ob[0] = x0;
-                    vtxBase[batch + count].ob[1] = y0;
-                    vtxBase[batch + count].ob[2] = z0;
-                    vtxBase[batch + count].tc[1] = 0x10;
-                    vtxBase[batch + count].tc[0] = 0x10;
-                    vtxBase[batch + count].flag = 0;
-                    vtxBase[batch + count + 1].ob[0] = x2;
-                    vtxBase[batch + count + 1].ob[1] = y2;
-                    vtxBase[batch + count + 1].ob[2] = z2;
-                    vtxBase[batch + count + 1].tc[1] = 0x10;
-                    vtxBase[batch + count + 1].tc[0] = tcS;
-                    vtxBase[batch + count + 1].flag = 0;
-                    vtxBase[batch + count + 2].ob[0] = x1;
-                    vtxBase[batch + count + 2].ob[1] = y1;
-                    vtxBase[batch + count + 2].ob[2] = z1;
-                    vtxBase[batch + count + 2].tc[1] = tcT;
-                    vtxBase[batch + count + 2].tc[0] = tcS;
-                    vtxBase[batch + count + 2].flag = 0;
-                    vtxBase[batch + count + 3].ob[0] = x3;
-                    vtxBase[batch + count + 3].ob[1] = y3;
-                    vtxBase[batch + count + 3].ob[2] = z3;
-                    vtxBase[batch + count + 3].tc[1] = tcT;
-                    vtxBase[batch + count + 3].tc[0] = 0x10;
-                    vtxBase[batch + count + 3].flag = 0;
+                    vtxBase[batch + count].v.ob[0] = x0;
+                    vtxBase[batch + count].v.ob[1] = y0;
+                    vtxBase[batch + count].v.ob[2] = z0;
+                    vtxBase[batch + count].v.tc[1] = 0x10;
+                    vtxBase[batch + count].v.tc[0] = 0x10;
+                    vtxBase[batch + count].v.flag = 0;
+                    vtxBase[batch + count + 1].v.ob[0] = x2;
+                    vtxBase[batch + count + 1].v.ob[1] = y2;
+                    vtxBase[batch + count + 1].v.ob[2] = z2;
+                    vtxBase[batch + count + 1].v.tc[1] = 0x10;
+                    vtxBase[batch + count + 1].v.tc[0] = tcS;
+                    vtxBase[batch + count + 1].v.flag = 0;
+                    vtxBase[batch + count + 2].v.ob[0] = x1;
+                    vtxBase[batch + count + 2].v.ob[1] = y1;
+                    vtxBase[batch + count + 2].v.ob[2] = z1;
+                    vtxBase[batch + count + 2].v.tc[1] = tcT;
+                    vtxBase[batch + count + 2].v.tc[0] = tcS;
+                    vtxBase[batch + count + 2].v.flag = 0;
+                    vtxBase[batch + count + 3].v.ob[0] = x3;
+                    vtxBase[batch + count + 3].v.ob[1] = y3;
+                    vtxBase[batch + count + 3].v.ob[2] = z3;
+                    vtxBase[batch + count + 3].v.tc[1] = tcT;
+                    vtxBase[batch + count + 3].v.tc[0] = 0x10;
+                    vtxBase[batch + count + 3].v.flag = 0;
                     // RULE-EXCEPTION: R17, compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM
                     // shows no test here, so its condition is a guess (count > 16 or col == 0 also match). Only the
                     // position is fixed: it gives rows s6 / arg17 s7 and v1 for the tile entry at 0x15111454;
@@ -705,14 +691,14 @@ typedef struct Game13D350Panel {
 } Game13D350Panel;
 
 void func_150A7790(void *, s32);
-Game13D350Command *func_15110CFC(Game13D350Command *, Game13D350Vertex **, s32, s32, s32, u32, u32, u32, u32, f32, f32, f32, u8, f32 *, s32, s32 *, s32 *, Game13D350Tile *, s32 *, u8 *, u8 *, s16 *, u8 *, u8 *, s32);
+Game13D350Command *func_15110CFC(Game13D350Command *, Vtx **, s32, s32, s32, u32, u32, u32, u32, f32, f32, f32, u8, f32 *, s32, s32 *, s32 *, Game13D350Tile *, s32 *, u8 *, u8 *, s16 *, u8 *, u8 *, s32);
 extern s32 D_80082FA0;
 extern s32 D_800BE9F0;
-extern u8 D_800C35E8;
+extern u8 D_800C35E8[2];
 extern u8 D_800BE9C0;
 extern u8 *D_800DBEB0;
 extern Mtx D_80089470;
-extern Game13D350Vertex *D_800DBE88[][2];
+extern Vtx *D_800DBE88[4][2];
 extern Game13D350Panel D_800A2DA0[];
 
 struct Game13D350Command *func_15111AF4(struct Game13D350Command *, f32, f32, f32, f32, f32, f32, s32);
@@ -758,7 +744,7 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
     s32 *textures;
     f32 sp184[16];
     f32 sp144[16];
-    Game13D350Vertex *vertices;
+    Vtx *vertices;
     s32 vertexCount;
     s32 vertexBase;
     Game13D350Tile slots[4];
@@ -786,7 +772,7 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
             arg5 += 360.0f;
         }
     } else if (D_800BE9F0 == 0x3C ||
-               (D_800BE9F0 == 0x13 && D_800C35EA == 1 && (D_800C35E8 == 2 || D_800C35E8 == 1))) {
+               (D_800BE9F0 == 0x13 && D_800C35EA[0] == 1 && (D_800C35E8[0] == 2 || D_800C35E8[0] == 1))) {
         arg0 = func_15110544(arg0, (s32)D_800BE628[D_80082FA4].unk_2C, (s32)D_800BE628[D_80082FA4].unk_24, (s32)(D_800BE628[D_80082FA4].unk_30 - 1.0f),
                              (s32)D_800BE628[D_80082FA4].unk_28, 0, 0, 0);
     }

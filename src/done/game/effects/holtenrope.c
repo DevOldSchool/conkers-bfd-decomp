@@ -132,8 +132,8 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern HoltenRopeRenderCallback D_8008FB10[];
 extern u8 D_80090DE8[];
-extern s32 D_800A4AC8[][2];
-extern s32 D_800D2C9C;
+extern s32 D_800A4AC8[28][2];
+extern u32 D_800D2C9C;
 
 Gfx *func_151B32C8(Gfx *arg0, HoltenRopeEffect *arg1, s16 arg2) {
     s32 flags;
@@ -498,7 +498,7 @@ s32 func_151B3FDC(HoltenRopeEffect *arg0) {
     return 1;
 }
 extern f32 D_800BE9A4;
-extern s32 D_800DBFF4;
+extern u8 D_800DBFF4[4];
 extern Vec3f D_800A5480;
 
 s32 func_151B42A4(HoltenRopeEffect *arg0) {
@@ -602,7 +602,7 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
                         point->velocity.x = 0.0f;
                         point->velocity.y = 0.0f;
                         point->velocity.z = 0.0f;
-                    } else if (D_800DBFF4 != 0) {
+                    } else if (*(s32 *)D_800DBFF4 != 0) {
                         *(Vec3f *)point = pos;
                         point->velocity = D_800A5480;
                     } else {

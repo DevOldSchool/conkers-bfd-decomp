@@ -84,15 +84,11 @@ copy_done:
     }
     return result;
 }
-typedef struct Game16DC80DepthEncoding {
-    s32 shift;
-    s32 base;
-} Game16DC80DepthEncoding;
 s32 func_15144B34(s32);
 s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 void func_151D5D60(void **, s16, s32, void **, u8 *);
 extern s32 (*D_80089F90[])(void *, s16);
-extern Game16DC80DepthEncoding D_80089630[];
+extern DepthEncoding D_80089630[8];
 extern u8 D_800BE9C0;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -201,7 +197,7 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
             dist = sqrtf(toTarget.x * toTarget.x + toTarget.y * toTarget.y + toTarget.z * toTarget.z);
             fade = 1.0f - inner->falloff * dist;
             if (fade > 0.0f) {
-                Game16DC80DepthEncoding *entry;
+                DepthEncoding *entry;
                 u32 limit;
                 s32 ok;
                 s32 delta;
@@ -299,7 +295,8 @@ typedef struct Game1411E4State {
     u8 field_168;
 } Game1411E4State;
 
-void func_1517E134(void *);
+struct Game1AB530Node;
+void func_1517E134(struct Game1AB530Node *);
 typedef void (*Game16DC80Release)(Game1411E4State *);
 extern Game16DC80Release D_80089F9C[];
 extern s32 D_800DC9F0;

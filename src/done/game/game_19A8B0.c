@@ -168,7 +168,7 @@ typedef struct Game19A8B0Sprite {
 } Game19A8B0Sprite;
 
 extern Game19A8B0Resource *D_8008CA4C[];
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 extern u8 D_800D2DA8;
 extern u8 D_800D2DA9;
 extern u8 D_800D2DAA;
@@ -337,25 +337,12 @@ void func_1516D99C(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5, s
     }
 }
 
-typedef struct Game19A8B0Actor {
-    s32 unk_0;
-    u8 unk_4[0x10];
-    f32 unk_14;
-    u8 unk_18[0x24];
-    f32 unk_3C;
-    u8 unk_40[0x36];
-    u16 unk_76;
-    u8 unk_78[0x15C];
-    f32 (*unk_1D4)[4][4];
-    u8 unk_1D8[0x154];
-} Game19A8B0Actor;
-
 typedef union Game19A8B0Velocity {
     s32 word;
     u8 bytes[4];
 } Game19A8B0Velocity;
 
-extern Game19A8B0Actor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern s16 D_800A6E30[][7];
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_15170034(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3);
@@ -458,7 +445,7 @@ void func_1516DB90(void *arg0) {
                         z = emitter->z;
                     }
                 } else {
-                    if (D_800CC2D0[emitter->data[0x1B]].unk_1D4 == NULL) {
+                    if (D_800CC2D0[emitter->data[0x1B]].unk1D4 == NULL) {
                         continue;
                     }
                     startX = D_800A6E30[emitter->x][0];
@@ -470,17 +457,17 @@ void func_1516DB90(void *arg0) {
                     if (D_800A6E30[emitter->x][6] != 0) {
                         endZ += func_150ADA20() & D_800A6E30[emitter->x][6];
                     }
-                    func_150A7960(D_800CC2D0[emitter->data[0x1B]].unk_1D4[emitter->data[0x23]], startX, startY, startZ, &startX, &startY, &startZ);
-                    func_150A7960(D_800CC2D0[emitter->data[0x1B]].unk_1D4[emitter->data[0x23]], endX, endY, endZ, &endX, &endY, &endZ);
+                    func_150A7960(((f32 (*)[4][4])D_800CC2D0[emitter->data[0x1B]].unk1D4)[emitter->data[0x23]], startX, startY, startZ, &startX, &startY, &startZ);
+                    func_150A7960(((f32 (*)[4][4])D_800CC2D0[emitter->data[0x1B]].unk1D4)[emitter->data[0x23]], endX, endY, endZ, &endX, &endY, &endZ);
                     dx = (endX - startX) * 8.0f;
                     dy = (endY - startY) * 8.0f;
                     dz = (endZ - startZ) * 8.0f;
                     velocityY = dy;
-                    heading = 0x40 - D_800CC2D0[emitter->data[0x1B]].unk_76;
+                    heading = 0x40 - D_800CC2D0[emitter->data[0x1B]].unk76;
                     headingCos = func_15048A40(heading);
-                    dx -= D_800CC2D0[emitter->data[0x1B]].unk_3C * headingCos * 64.0f;
+                    dx -= D_800CC2D0[emitter->data[0x1B]].xz_velocity * headingCos * 64.0f;
                     headingSin = func_150489B0(heading);
-                    dz -= D_800CC2D0[emitter->data[0x1B]].unk_3C * headingSin * 64.0f;
+                    dz -= D_800CC2D0[emitter->data[0x1B]].xz_velocity * headingSin * 64.0f;
                     velocity.word = dx;
                     velocityXHigh = velocity.bytes[2];
                     velocityXLow = velocity.bytes[3];
@@ -715,12 +702,12 @@ s32 func_1516ECAC(Game19A8B0Motion *arg0) {
     arg0->scaleX = product >> 7;
     return 0;
 }
-extern u8 D_800CC2D4[];
+extern u8 D_800CC2D4;
 
 void func_1516ED68(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
     s32 state;
 
-    state = *(u8 *)((u32)D_800CC2D4 + (u32)arg0 * 0x32CU);
+    state = (&D_800CC2D4)[arg0 * 0x32C];
     if (state != 0x3A) {
         return;
     }
@@ -1052,7 +1039,7 @@ void func_1516FE1C(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
     s32 kind;
     s16 upper;
     s16 lower;
-    Game19A8B0Actor *actor;
+    struct127 *actor;
     s32 mode;
     s32 index;
     s32 flags;
@@ -1060,14 +1047,14 @@ void func_1516FE1C(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
     actor = &D_800CC2D0[arg0];
     flags = 0;
     index = 0;
-    if (actor->unk_0 == 1) {
+    if (actor->interaction_state == 1) {
         upper = 4;
         lower = 0;
         kind = 0x19;
         mode = 1;
     } else {
-        upper = (s32)&actor->unk_14 >> 16;
-        lower = (s32)&actor->unk_14 & 0xFFFF;
+        upper = (s32)&actor->x_position >> 16;
+        lower = (s32)&actor->x_position & 0xFFFF;
         // RULE-EXCEPTION: reuse, the value stays in $a0 (li a0,255 at 0x1516FEC8, andi s4,a0,0xff at 0x1516FED4); a separate local scores 1039
         arg0 = 0xFF;
         mode = 0x21;

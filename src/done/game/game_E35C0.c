@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_E35C0.c
@@ -39,7 +40,6 @@ typedef struct GameE35C0Descriptor {
 f32 func_150ADA68(void);
 void func_1514373C(f32, f32, f32 *, f32 *);
 s32 func_15106F98(void *, void *, s32, void *, f32, u8, u8, s32);
-extern f32 D_800BE9A4;
 
 void func_150B6110(GameE35C0Object *arg0) {
     GameE35C0Owner *owner;

@@ -173,7 +173,7 @@ typedef struct Game175250Color {
 
 void func_151D5D60(void **, s16, s32, void **, u8 *);
 s32 func_15144B34(s32);
-s32 func_1514306C(s32, s32, s32, u8);
+u32 func_1514306C(s32, s32, s32, u8);
 s32 func_150950D4(Gfx *, void *, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
@@ -184,10 +184,10 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern s32 D_80091564[];
 extern s32 D_800915A4;
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 extern u8 D_800BE9C0;
-extern s32 D_800D2C9C;
-extern s32 D_800DD1B0;
+extern u32 D_800D2C9C;
+extern u32 D_800DD1B0;
 
 Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
     Game175250Motion *motion;
@@ -205,7 +205,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
     f32 length;
     Game175250Color first;
     Game175250Color second;
-    s32 texture;
+    u32 texture;
 
     motion = arg0->motion;
     if (arg0->count >= 2) {

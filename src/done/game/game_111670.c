@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_111670.c
@@ -8,7 +9,6 @@
 
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
-extern s16 D_800D99F0[];
 extern void *D_800DBFF0;
 
 void func_150E41C0(void) {
@@ -45,9 +45,6 @@ s32 func_1510F8CC(s32);
 
 void func_150E4550(f32, f32, f32, s32, s32, s32, s32); /* extern */
 s32 func_1510F8D8(s32, s32, s32, s32 *);        /* extern */
-extern s32 D_800DBE3C;
-extern s32 D_800DBE4C;
-extern s32 *D_800DBE5C;
 
 void func_150E42F8(s32 arg0) {
     s32 x;
@@ -59,9 +56,9 @@ void func_150E42F8(s32 arg0) {
     s32 index;
     s32 i;
     f32 limit;
-    s32 surface;
+    s16 *(*surface)[3];
 
-    surface = 0;
+    surface = NULL;
     limit = -10000.0f;
     baseX = (s32) D_800D99F0[0];
     baseZ = (s32) D_800D99F0[2];
@@ -69,13 +66,13 @@ void func_150E42F8(s32 arg0) {
         y = 10000;
         x = ((s32)func_150ADA20() % 500) + baseX;
         z = ((s32)func_150ADA20() % 500) + baseZ;
-        y = func_1510F8D8(x, y, z, &surface);
-        if ((limit != (f32) y) && (surface != 0)) {
-            index = (s32) (surface - D_800DBE3C) / 12;
+        y = func_1510F8D8(x, y, z, (s32 *)&surface);
+        if ((limit != (f32) y) && (surface != NULL)) {
+            index = surface - D_800DBE3C;
             if ((index >= 0) && (index < D_800DBE4C)) {
                 result = func_1510F8CC(D_800DBE5C[index]);
                 if (result != 0) {
-                    func_150E4550((f32) x, (f32) y, (f32) z, 0, result, surface, 0xFF);
+                    func_150E4550((f32) x, (f32) y, (f32) z, 0, result, (s32)surface, 0xFF);
                 }
             }
         }
@@ -109,9 +106,6 @@ void func_150E4E04(f32, f32, f32, s32, s32, s32, s32);
 void func_15171D4C(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
 void func_15171F04(f32, f32, f32, s32, s16, u16, u8, s32, s32, s32, s32, u8, s32);
 extern GameE4550Material D_800A1070[];
-extern u16 D_800A1110[][2];
-extern f32 D_800A111C[];
-extern u8 D_800D9963[];
 
 void func_150E4550(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     s32 count;
@@ -207,8 +201,6 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1510F800(s32);
 s32 func_151EF610(void);
 void func_1511490C(void *, void *);
-extern f32 D_800A1128;
-extern u8 D_800BE9C0;
 typedef struct GameE4928Surface {
     s32 height;
     u32 *vertexOffsets;
@@ -217,7 +209,7 @@ typedef struct GameE4928Surface {
 } GameE4928Surface;
 
 extern GameE4928Surface D_800D3300[];
-extern s32 D_800DBEF0, D_800DBEF4;
+extern s32 D_800DBEF4;
 
 void func_150E4928(GameE4928State *arg0) {
     s16 selectedIndex;
@@ -274,7 +266,7 @@ void func_150E4928(GameE4928State *arg0) {
 
             if (arg0->materials != NULL) {
                 // RULE-EXCEPTION: reuse, index holds the actor index and then the surface index (as in func_150E42F8); a separate surface local scores 152 (frame 0x128)
-                index = (s32)((u32)selected - D_800DBE3C) / 12;
+                index = (s16 *(*)[3])selected - D_800DBE3C;
                 material = arg0->materials[index - arg0->firstSurface];
             } else {
                 material = arg0->material;
@@ -306,8 +298,6 @@ void func_150E4928(GameE4928State *arg0) {
         }
     }
 }
-
-extern s32 D_800BE9E4;
 
 typedef struct Game111670Fader {
     u8 pad0[0x90];
@@ -367,8 +357,6 @@ void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 f32 func_150ADA68(void);
 void func_15049350();
 void func_150E5558(f32, f32, f32, f32, f32, f32, s32, s32);
-extern f32 D_800CC210, D_800CC214, D_800CC218;
-extern u8 D_8009187C[], D_800918A0[], D_800918AC[], D_80090520[];
 extern u8 D_800D9960[];
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -637,7 +625,6 @@ void func_15049148(void *, f32, void *);
 f32 func_150AD900(f32 *, f32 *);
 f32 func_150AD930(void *);
 void func_15049350(Game111670Triangle);
-extern f32 D_800CC210, D_800CC214, D_800CC218;
 
 s32 func_150E5810(Game111670Motion *motion, s32 unused1, s32 unused2, s32 unused3,
                   f32 height, Game111670PackedPoint *vertices) {

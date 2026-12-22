@@ -1,12 +1,11 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_E8710.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
-
-extern s32 D_800BE9E4;
 
 s32 func_150BB260(f32 *arg0, s32 arg1) {
     s32 count;

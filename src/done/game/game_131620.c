@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_131620.c
@@ -52,8 +53,6 @@ s32 func_10010F30(s32, s32, s32, s32, s32);
 void func_1000E2F4(s32);
 void func_151D66F0(s32, s32);
 void func_151254F4(void *, s32);
-extern s32 D_800BE9E4, D_800BEA08;
-extern u8 D_800BEA0C;
 
 void func_151041E4(Game131620Effect *arg0) {
     Game131620Frame *animation;
@@ -145,11 +144,10 @@ s32 func_1510448C(s32 arg0, Game131620ScaleState *arg1, s16 arg2) {
     }
     return func_1517F08C(arg0, (state->scale * 0x3F) >> 8, 0, 0, 0, arg2);
 }
-extern void *D_800CC5EC;
 
 u8 func_151044F4(void) {
     if (D_800CC5EC != 0) {
-        return *(u8 *)((u8 *)D_800CC5EC + 0x7D);
+        return D_800CC5EC->matrix_physics;
     }
     return 0U;
 }

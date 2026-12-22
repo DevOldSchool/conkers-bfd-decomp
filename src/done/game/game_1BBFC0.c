@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_vec.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1BBFC0.c
@@ -137,7 +138,6 @@ void *func_1518EB10(Game1BBFC0Beam *arg0, s16 arg1) {
     vertices->flag = 0;
     return result;
 }
-extern f32 D_800BE9A4;
 
 s32 func_1518EF54(Game1BBFC0Beam *arg0) {
     Game1BBFC0Motion *motion = &arg0->motion;
@@ -162,8 +162,6 @@ s32 func_1518EF54(Game1BBFC0Beam *arg0) {
     arg0->end.z = arg0->start.z + (arg0->end.z - arg0->start.z) * motion->blend;
     return 1;
 }
-
-extern f32 D_800BE9A4;
 
 s32 func_1518F058(void *arg0) {
     u8 *base = arg0;

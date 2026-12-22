@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_11C2B0.c
@@ -14,9 +15,6 @@ typedef struct Game11C2B0Actor {
 } Game11C2B0Actor;
 
 void *func_150EEF80(Game11C2B0Actor *, u8, u8, s32);
-extern u8 D_800A15F0[];
-extern u8 D_800A1638[];
-extern u8 D_800A163C[];
 
 void func_150EEE00(void *arg0, u8 arg1) {
     typedef struct { u8 beforeFlags[0x94]; s32 flags; } ActorFlags;
@@ -181,8 +179,6 @@ s32 func_150EFEC8(u8 *, u8, u8, u8, u8, s32, u8, s32);
 s32 func_150F0198(u8, u8, u8, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
-extern u8 D_800A4AA0[];
-extern Vec3f D_800A5480;
 
 void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
     Game11C2B0Beam *result;
@@ -302,10 +298,6 @@ f32 func_15144B68(f32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 func_1505D024(void *, s32, u16, s32);
-extern f32 D_800A181C;
-extern f32 D_800A1820;
-extern f32 D_800BE9A4;
-extern u8 D_800CC2D0[];
 
 s32 func_150EF38C(Game11C2B0Beam *arg0) {
     Game11C2B0Link *link;
@@ -364,7 +356,7 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
         if (hit.count >= 2) {
             object = hit.object;
             func_1502EA98(object, 0xFF, 0, 0, 0x90, 0, 1);
-            func_1505D024(object, 0xA0038, 0, (actor - D_800CC2D0) / 0x32C);
+            func_1505D024(object, 0xA0038, 0, (struct127 *)actor - D_800CC2D0);
         }
     } else if (link->effect != NULL) {
         link->effect->sprite->hidden = 1;

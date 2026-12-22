@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_12F400.c
@@ -81,7 +82,6 @@ typedef struct Game12F400Animation {
 
 f32 func_15144B68(f32);
 f32 func_150ADA68(void);
-extern f32 D_800BE9A4;
 
 s32 func_151022AC(u8 *arg0) {
     Game12F400Animation *state;
@@ -138,7 +138,6 @@ s32 func_151022AC(u8 *arg0) {
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800BE9A4;
 
 s32 func_151025F4(u8 *arg0, s32 arg1) {
     f32 second;
@@ -169,10 +168,6 @@ typedef struct {
 } Game12F400Object;
 
 s32 func_15100600(void *, void *, void *, u8, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32);
-extern u8 D_800A21A0[];
-extern u8 D_800A21F4[];
-extern u8 D_800A2248[];
-extern f32 D_800A233C;
 
 s32 func_151026BC(Game12F400Object *arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
     s32 offset;

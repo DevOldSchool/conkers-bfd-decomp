@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1FC5D0.c
@@ -30,7 +31,6 @@ typedef struct {
 } Game1FC5D0Actor;
 
 f32 func_15047D60(f32);
-extern f32 D_800BE9A4;
 
 s32 func_151CF120(Game1FC5D0Actor *arg0) {
     Game1FC5D0Config *config;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_61950.c
@@ -10,37 +11,21 @@ typedef struct Game61950Matrix {
     f32 values[16];
 } Game61950Matrix;
 
-typedef struct Game61950Actor {
-    s32 field_0;
-    u8 kind;
-    u8 mode;
-    u8 pad6[0x96];
-    s32 field_9C;
-    u8 padA0[0x134];
-    Game61950Matrix *matrices;
-    u8 pad1D8[0x10C];
-    s16 field_2E4;
-    s16 field_2E6;
-    u8 pad2E8[0x44];
-} Game61950Actor;
-
-extern Game61950Actor D_800CC2D0[];
-extern u8 D_800CC2D4[];
 void func_1503B9BC(void);
 
 s16 *func_150344A0(s16 *arg0, s32 arg1) {
     s32 value;
 
     arg0[0] = 0x12;
-    value = D_800CC2D0[arg1].field_2E6;
+    value = D_800CC2D0[arg1].unk2E4.h[1];
     arg0[1] = value * 3.640889f;
     arg0[2] = 0xE;
-    value = -D_800CC2D0[arg1].field_2E4;
+    value = -D_800CC2D0[arg1].unk2E4.h[0];
     arg0[3] = value * 3.640889f;
     return arg0 + 4;
 }
 void func_1503453C(s32 arg0) {
-    switch (D_800CC2D4[arg0 * 0x32C]) {
+    switch ((&D_800CC2D4)[arg0 * 0x32C]) {
     case 0:
     case 1:
     case 2:
@@ -56,17 +41,16 @@ void func_15034EB4(void *, s32, s32);
 void func_150DFDA4(void *);
 void func_150F1A00(void *);
 void func_15036310(s32, s32, s32, s32);
-extern u8 D_800BE616;
 
 void func_150345E4(s32 arg0) {
-    if (D_800CC2D0[arg0].matrices != 0) {
-        if (D_800CC2D0[arg0].field_0 == 1 || D_800CC2D0[arg0].mode == 7) {
+    if (D_800CC2D0[arg0].unk1D4 != 0) {
+        if (D_800CC2D0[arg0].interaction_state == 1 || D_800CC2D0[arg0].unk5 == 7) {
             func_1503453C(arg0);
         }
-        if (D_800CC2D0[arg0].field_0 == 0x22) {
+        if (D_800CC2D0[arg0].interaction_state == 0x22) {
             func_1503453C(arg0);
         }
-        switch (D_800CC2D0[arg0].kind) {
+        switch (D_800CC2D0[arg0].id) {
         case 4:
             if (D_800BE616 == 0) {
                 func_15036310(0, arg0, 9, 0);
@@ -87,7 +71,7 @@ void func_150345E4(s32 arg0) {
     }
 }
 
-void func_15034728(Game61950Actor *arg0) {
+void func_15034728(struct127 *arg0) {
     s32 count;
     s32 i;
     s32 row;
@@ -95,15 +79,15 @@ void func_15034728(Game61950Actor *arg0) {
     Game61950Matrix *matrices;
     u8 *matrix;
 
-    if (arg0->matrices != 0 && arg0->field_9C != 0) {
-        count = func_1502DB20(arg0->kind) - 1;
-        matrices = arg0->matrices;
+    if (arg0->unk1D4 != 0 && arg0->unk9C != 0) {
+        count = func_1502DB20(arg0->id) - 1;
+        matrices = (Game61950Matrix *)arg0->unk1D4;
         i = 31;
         if (count < 31) {
             i = count;
         }
         for (; i >= 0; i--) {
-            if (arg0->field_9C & (1U << i)) {
+            if (arg0->unk9C & (1U << i)) {
                 matrix = (i << 6) + (u8 *)matrices;
                 for (row = 0; row < 3; row++) {
                     for (column = 0; column < 3; column++) {
@@ -114,18 +98,16 @@ void func_15034728(Game61950Actor *arg0) {
         }
     }
 }
-extern u8 D_800BEAC0;
-extern Game61950Actor D_800D121C;
 
 void func_150347E8(void) {
-    Game61950Actor *actor;
-    Game61950Actor *end;
+    struct127 *actor;
+    struct127 *end;
 
     if (D_800BEAC0 == 0) {
         actor = D_800CC2D0;
         end = &D_800D121C;
         do {
-            if ((actor->field_0 != 0) && (actor->field_9C != 0)) {
+            if ((actor->interaction_state != 0) && (actor->unk9C != 0)) {
                 func_15034728(actor);
             }
             actor++;

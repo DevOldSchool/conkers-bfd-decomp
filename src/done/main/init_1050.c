@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/main/init_1050.c
@@ -33,7 +34,7 @@
 #define queue_end D_80043ED0
 #endif
 
-void queue_message(void *, s32, void *, s32, void *, s32);
+void queue_message(OSThread *, s32, void *, s32, void *, s32);
 void configure_task(s32, s32);
 void func_800034E0(s32);
 void func_80003920(void);
@@ -44,11 +45,11 @@ s32 func_80003C6C(s32, s32, s32, s32, s32);
 void func_80004470(void);
 void func_80004514(u32, void *, u32, s32);
 void func_80005218(void);
-s32 func_80006240(s32, s32 *, s32);
+s32 func_80006240(s32, void *, s32);
 void func_8000709C(void);
 void func_80022C90(void *, s32);
 void func_80022D10(void *, s32);
-void func_80022BB0(void *, s32);
+void func_80022BB0(OSThread *, s32);
 void func_80001420(void);
 void func_80004074(s32);
 void func_80005B04(s32);
@@ -59,33 +60,15 @@ void reset_task(void);
 void set_interrupt_mask(s32);
 s32 get_interrupt_mask(void);
 void enable_interrupts(s32);
-void start_task(void *);
-extern u8 D_100010F8;
-extern u8 D_10001194;
-extern u8 D_15000000;
-extern u8 D_151FA130;
-extern u8 D_19EA88;
-extern u8 D_42450;
-extern s32 D_80000310;
-extern s32 D_8000030C;
-extern u8 D_8002AC5C;
-extern s32 D_8002AAE8[2];
-extern u8 D_80032B30;
-extern u8 D_80033330;
-extern s32 D_800354F8;
-extern s32 D_800354FC;
-extern s32 D_8003809C;
-extern s32 D_8003BE74;
-extern s32 D_80082B20;
-extern u8 D_800E9D10;
+void start_task(OSThread *);
+extern struct AllocatorFreeBlock D_800E9D10;
 extern u8 bss_start;
 extern u8 task_stack;
-extern u8 task_queue;
-extern u8 D_80031AE0;
-extern u8 queue_end;
+extern OSThread task_queue;
+extern s32 queue_end[508][2];
 
 void func_80001050(void) {
-    queue_start(&bss_start, &queue_end - &bss_start);
+    queue_start(&bss_start, (u8 *)queue_end - &bss_start);
     configure_task(1, 0x1F);
     reset_task();
     set_interrupt_mask(get_interrupt_mask() | 0x20000000 | 0x04000000);
@@ -116,29 +99,30 @@ void func_80001194(s32 arg0) {
     u32 framebufferSize;
 
     func_80005218();
-    clear_size = 0x80400000 - (s32)&queue_end;
+    clear_size = 0x80400000 - (s32)queue_end;
     if (D_8000030C == 0) {
-        queue_start(&queue_end, clear_size);
+        queue_start(queue_end, clear_size);
     } else {
         queue_start(&D_800E9D10, 0x80400000 - (s32)&D_800E9D10);
     }
-    func_80022C90(&queue_end, clear_size);
-    func_80022D10(&queue_end, clear_size);
+    func_80022C90(queue_end, clear_size);
+    func_80022D10(queue_end, clear_size);
     func_80003920();
     func_80003930();
     func_80003BD0();
     func_8000709C();
     framebufferSize = 0x1ECC0;
-    D_8002AAE8[0] = func_80003C6C(framebufferSize, 0xFF, 3, 1, 0);
-    D_8002AAE8[1] = func_80003C6C(framebufferSize, 0xFF, 3, 1, 0);
+    D_8002AAE8[0] = (u16 *)func_80003C6C(framebufferSize, 0xFF, 3, 1, 0);
+    D_8002AAE8[1] = (u16 *)func_80003C6C(framebufferSize, 0xFF, 3, 1, 0);
     func_800034E0(0xFE);
     offset = (s32)&D_42450;
-    func_80004514(offset, &D_80082B20, 0x10U, 1);
-    sp44 = D_80082B20 + offset;
+    func_80004514(offset, D_80082B20, 0x10U, 1);
+    /* The game .data address holds the ROM offset table until func_80006240 unpacks the section there. */
+    sp44 = (s32)D_80082B20[0] + offset;
     sp28 = (u32)&D_19EA88 - sp44;
     sp40 = func_80003C40(sp28, 1, 2, 0);
     func_80004514(sp44, (void *)sp40, sp28, 1);
-    func_80006240(sp40, &D_80082B20, D_8003809C);
+    func_80006240(sp40, D_80082B20, D_8003809C);
     func_80004074(sp40);
     D_800354F8 = ((s32)&D_80033330 + 0xF) & ~0xF;
     block_count = ((u32)&D_151FA130 - (u32)&D_15000000 + 0xFFF) >> 12;

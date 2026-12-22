@@ -1111,11 +1111,15 @@ def address_sites(evidence: Evidence, address: int, size: int) -> list[tuple[int
     return [(offset, site) for offset in range(size) for site in evidence.addresses.get(address + offset, {}).values()]
 
 
-def global_findings(project: Project, evidence: Evidence, unit: Unit) -> list[dict]:
-    """Signedness/width findings for the scalar globals one unit declares in its own file."""
+def global_findings(project: Project, evidence: Evidence, unit: Unit, file: str | None = None) -> list[dict]:
+    """Signedness/width findings for the scalar globals `file` declares, by default the unit's own file.
+
+    `file` may name a header the unit includes, which is how hoisted globals are audited.
+    """
+    file = file or unit.path
     findings: list[dict] = []
     for name, decls in sorted(unit.globals.items()):
-        decl = next((d for d in decls if d.file == unit.path), None)
+        decl = next((d for d in decls if d.file == file), None)
         address = symbol_address(name, project.symbols)
         if decl is None or address is None:
             continue
@@ -1331,13 +1335,22 @@ def analyze(project: Project, targets: list[str], texts: dict[str, str], pins: l
             if finding["check"] in ("field", "global"):
                 finding["in_unmatched"] = sorted(set(finding["functions"]) & set(unmatched))
         units.append({"unit": path, "unmatched": unmatched, "findings": findings})
+    # A header's globals are the same in every unit that includes it: audit each header once.
+    header_units: dict[str, Unit] = {}
+    for path in targets:
+        unit = project.units.get(path)
+        for file in {decl.file for decls in unit.globals.values() for decl in decls} if unit else ():
+            if file.startswith(HEADER_DIR + "/"):
+                header_units.setdefault(file, unit)
     shared = []
-    for file in sorted(fields_by_file):
+    for file in sorted(set(fields_by_file) | set(header_units)):
         if file.startswith(HEADER_DIR + "/"):
-            for finding in fields_by_file[file]:
+            shared_globals = global_findings(project, evidence, header_units[file], file) if file in header_units else []
+            for finding in fields_by_file.get(file, []) + shared_globals:
                 number += 1
                 shared.append(dict(finding, id=f"T{number:04d}", unit=file))
-    stale = apply_pins(units, pins or [])
+    header_entries = [{"unit": file, "findings": [f for f in shared if f["unit"] == file]} for file in sorted(header_units)]
+    stale = apply_pins(units + header_entries, pins or [])
     counts: Counter = Counter()
     pinned: Counter = Counter()
     distinct: dict[str, set] = defaultdict(set)
@@ -1349,6 +1362,9 @@ def analyze(project: Project, targets: list[str], texts: dict[str, str], pins: l
             counts[f"{finding['check']}/{finding['class']}"] += 1
             distinct[f"{finding['check']}/{finding['class']}"].add((finding["subject"], finding["declared"]))
     for finding in shared:
+        if "pinned" in finding:
+            pinned[f"shared-{finding['check']}/{finding['class']}"] += 1
+            continue
         counts[f"shared-{finding['check']}/{finding['class']}"] += 1
     summary = {
         "units_audited": len(units),
@@ -1666,7 +1682,7 @@ def render_markdown(report: dict, verbose: bool = False) -> str:
     if report["shared_headers"]:
         out += ["## Shared headers", ""]
         for finding in report["shared_headers"]:
-            if verbose or finding["class"] not in QUIET_CLASSES:
+            if verbose or (finding["class"] not in QUIET_CLASSES and "pinned" not in finding):
                 out += finding_lines(finding)
         out.append("")
     return "\n".join(out)

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_vec.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1BDC20.c
@@ -188,12 +189,6 @@ void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void func_15143134(f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
 extern Game1BDC20Emitter D_8008FA70[];
-extern f32 D_800A8014;
-extern u8 D_800AB310[];
-extern u8 D_800AB404[];
-extern s32 D_800BE9E4;
-extern f32 D_800BE9A8;
-extern f32 D_800BE9A4;
 extern Game1BDC20Delay D_800A9D40[];
 
 void func_15190898(void *arg0) {
@@ -368,7 +363,6 @@ void func_15190898(void *arg0) {
     }
 }
 /* Call context: func_151423D8: unique active project prototype */
-extern s32 D_800BE9E4;
 
 s32 func_15190F9C(u8 *arg0) {
     u8 angle;
@@ -390,8 +384,6 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern f32 D_800A8018, D_800BE9A8;
-extern u8 D_800DD1D8[], D_800DD1E8[];
 
 void *func_1519108C(u8 *arg0, s16 arg1) {
     void *vertices;
@@ -419,8 +411,8 @@ void *func_1519108C(u8 *arg0, s16 arg1) {
         return 0;
     }
     sign = -1.0f;
-    x = (*(f32 *)(D_800DD1E8 + arg1 * 4) * (*(f32 *)(arg0 + 0x40) - *(f32 *)(arg0 + 0x34)) -
-         (*(f32 *)(arg0 + 0x48) - *(f32 *)(arg0 + 0x3C)) * *(f32 *)(D_800DD1D8 + arg1 * 4)) * D_800BE9A8;
+    x = (D_800DD1E8[arg1] * (*(f32 *)(arg0 + 0x40) - *(f32 *)(arg0 + 0x34)) -
+         (*(f32 *)(arg0 + 0x48) - *(f32 *)(arg0 + 0x3C)) * D_800DD1D8[arg1]) * D_800BE9A8;
     if (x < 0.0f) {
         sign = 1.0f;
         x = -x;
@@ -435,21 +427,21 @@ void *func_1519108C(u8 *arg0, s16 arg1) {
     heightCos = *(f32 *)(arg0 + 0x30) * cosine;
     heightSin = *(f32 *)(arg0 + 0x30) * sine;
     neg = -widthCos;
-    *(s16 *)vertices = (s32)(*(f32 *)(arg0 + 0x34) + *(f32 *)(D_800DD1E8 + arg1 * 4) * neg);
+    *(s16 *)vertices = (s32)(*(f32 *)(arg0 + 0x34) + D_800DD1E8[arg1] * neg);
     *(s16 *)((u8 *)vertices + 2) = (s32)(*(f32 *)(arg0 + 0x38) + widthSin);
-    *(s16 *)((u8 *)vertices + 4) = (s32)(*(f32 *)(arg0 + 0x3C) - *(f32 *)(D_800DD1D8 + arg1 * 4) * neg);
+    *(s16 *)((u8 *)vertices + 4) = (s32)(*(f32 *)(arg0 + 0x3C) - D_800DD1D8[arg1] * neg);
     *(s16 *)((u8 *)vertices + 6) = 0;
-    *(s16 *)((u8 *)vertices + 0x10) = (s32)(*(f32 *)(arg0 + 0x34) + *(f32 *)(D_800DD1E8 + arg1 * 4) * widthCos);
+    *(s16 *)((u8 *)vertices + 0x10) = (s32)(*(f32 *)(arg0 + 0x34) + D_800DD1E8[arg1] * widthCos);
     *(s16 *)((u8 *)vertices + 0x12) = (s32)(*(f32 *)(arg0 + 0x38) - widthSin);
-    *(s16 *)((u8 *)vertices + 0x14) = (s32)(*(f32 *)(arg0 + 0x3C) - *(f32 *)(D_800DD1D8 + arg1 * 4) * widthCos);
+    *(s16 *)((u8 *)vertices + 0x14) = (s32)(*(f32 *)(arg0 + 0x3C) - D_800DD1D8[arg1] * widthCos);
     *(s16 *)((u8 *)vertices + 0x16) = 0;
-    *(s16 *)((u8 *)vertices + 0x20) = (s32)(*(f32 *)(arg0 + 0x34) + *(f32 *)(D_800DD1E8 + arg1 * 4) * (widthCos - heightSin));
+    *(s16 *)((u8 *)vertices + 0x20) = (s32)(*(f32 *)(arg0 + 0x34) + D_800DD1E8[arg1] * (widthCos - heightSin));
     *(s16 *)((u8 *)vertices + 0x22) = (s32)(*(f32 *)(arg0 + 0x38) - widthSin - heightCos);
-    *(s16 *)((u8 *)vertices + 0x24) = (s32)(*(f32 *)(arg0 + 0x3C) - *(f32 *)(D_800DD1D8 + arg1 * 4) * (widthCos - heightSin));
+    *(s16 *)((u8 *)vertices + 0x24) = (s32)(*(f32 *)(arg0 + 0x3C) - D_800DD1D8[arg1] * (widthCos - heightSin));
     *(s16 *)((u8 *)vertices + 0x26) = 0;
-    *(s16 *)((u8 *)vertices + 0x30) = (s32)(*(f32 *)(arg0 + 0x34) + *(f32 *)(D_800DD1E8 + arg1 * 4) * -(widthCos + heightSin));
+    *(s16 *)((u8 *)vertices + 0x30) = (s32)(*(f32 *)(arg0 + 0x34) + D_800DD1E8[arg1] * -(widthCos + heightSin));
     *(s16 *)((u8 *)vertices + 0x32) = (s32)(*(f32 *)(arg0 + 0x38) + widthSin - heightCos);
-    *(s16 *)((u8 *)vertices + 0x34) = (s32)(*(f32 *)(arg0 + 0x3C) - *(f32 *)(D_800DD1D8 + arg1 * 4) * -(widthCos + heightSin));
+    *(s16 *)((u8 *)vertices + 0x34) = (s32)(*(f32 *)(arg0 + 0x3C) - D_800DD1D8[arg1] * -(widthCos + heightSin));
     *(s16 *)((u8 *)vertices + 0x36) = 0;
     return base;
 }
@@ -482,7 +474,6 @@ s32 func_1514672C(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
-extern f32 D_800BE9A4, D_800A801C, D_800A8020;
 
 s32 func_15191520(Game1BDC20Particle *arg0) {
     f32 dx;
@@ -641,7 +632,6 @@ void func_15191A84(void *arg0, void *arg1, u8 arg2) {
     }
 }
 void func_15169260(s32 *, s32, void *, u8);
-extern s32 D_800A8010;
 
 void func_15191B8C(void *arg0, u8 arg1) {
     s32 sp1C;

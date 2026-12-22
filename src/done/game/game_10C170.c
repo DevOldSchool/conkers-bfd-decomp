@@ -23,16 +23,12 @@ typedef struct Game10C170Smoke {
     u8 unk_5A[2];
 } Game10C170Smoke;
 
-typedef struct Game10C170Copy3 {
-    s32 words[3];
-} Game10C170Copy3;
-
 typedef struct Game10C170Packet {
     f32 unk_0;
     f32 unk_4;
     f32 unk_8;
     f32 unk_C;
-    Game10C170Copy3 unk_10;
+    Vec3f unk_10;
     f32 unk_1C;
     f32 unk_20;
     f32 unk_24;
@@ -76,7 +72,7 @@ void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 void func_151D5514(f32 *, u8, s32);
 f32 func_150ADA68(void);
 extern s32 D_80082FA4;
-extern Game10C170Copy3 D_800A5480;
+extern Vec3f D_800A5480;
 extern Vec3f D_800A0D60[15];
 extern f32 D_800A0E14[15];
 extern f32 D_800A0E50[15];

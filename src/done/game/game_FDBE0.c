@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_FDBE0.c
@@ -9,14 +10,10 @@
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150A29C8(u32, u32);
 void func_151827D0(void);
-extern s32 D_800BE9E4;
-extern s32 D_800D3098;
-extern u8 D_800D98F0;
 
 void func_150D0730(s32 arg0) {
     s32 selected = 0;
     u32 random;
-    u8 *entry;
 
     func_151827D0();
     if (D_800D98F0 != 0) {
@@ -43,9 +40,8 @@ void func_150D0730(s32 arg0) {
     if (selected != 0) {
         D_800D98F0 = (func_150ADA20() & 0x7F) + 0x80;
         random = func_150ADA20();
-        entry = ((u8 (*)[0x34])D_800D3098)[selected];
         func_10010F88((random % 3U) + 0x6C, 0x5DC0U, 0, 0, 0,
-                      *(s16 *)(entry + 0), *(s16 *)(entry + 2),
-                      *(s16 *)(entry + 4), 0x320, 0x5DC);
+                      D_800D3098[selected].unk0, D_800D3098[selected].unk_2,
+                      D_800D3098[selected].unk4, 0x320, 0x5DC);
     }
 }

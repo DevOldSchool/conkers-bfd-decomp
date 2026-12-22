@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_FE9E0.c
@@ -7,7 +8,6 @@
  */
 
 s32 func_1509BE40(s32, s32, s32, ...);
-extern s32 D_800BE9F0;
 
 typedef struct GameFE9E0Rider {
     u8 pad0[0x3C];

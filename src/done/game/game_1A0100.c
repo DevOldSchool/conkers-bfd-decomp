@@ -1,13 +1,11 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1A0100.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_slot_view_controller_groups.md
  */
-
-extern s8 D_800DD2B0[];
-extern u8 D_800DD2C0[];
 
 void func_15172C50(s32 arg0) {
     s32 i;
@@ -30,7 +28,6 @@ void func_15172CA8(s32 arg0) {
     }
 }
 void func_15085430(void *, s32, s32);
-extern u8 D_800BE9B4;
 
 void func_15172D28(void *arg0, s32 arg1) {
     void *temp_v0;
@@ -46,30 +43,14 @@ void func_15172D28(void *arg0, s32 arg1) {
 }
 void func_1501C730(s32, s32, s32, s32, s32);
 s32 func_1517F40C(s32);
-extern s32 D_800BE9F0;
 typedef struct Game1A0100Attachment {
     u8 pad0[0x23];
     s8 state;
 } Game1A0100Attachment;
 
-typedef struct Game1A0100Actor {
-    u8 pad0[0x127];
-    u8 slot;
-    u8 pad128[0xA2];
-    u8 active;
-    u8 pad1CB[0x12D];
-    u16 flags;
-    u8 pad2FA[0x1E];
-    void *field318;
-    Game1A0100Attachment *attachment;
-    u8 pad320[0xC];
-} Game1A0100Actor;
-
-extern Game1A0100Actor D_800CC2D0[];
-
 void func_15172D80(s32 arg0) {
     if (D_800DD2B0[arg0] != -1) {
-        if (D_800CC2D0[arg0].active == 0) {
+        if (D_800CC2D0[arg0].health == 0) {
             D_800DD2B0[arg0] = -1;
             func_1517EE40(0, 0, 0, 0x32, 0, arg0);
         }
@@ -83,16 +64,16 @@ void func_15172D80(s32 arg0) {
         }
     }
 }
-void func_15172E7C(Game1A0100Actor *arg0, s32 arg1, s32 arg2) {
+void func_15172E7C(struct127 *arg0, s32 arg1, s32 arg2) {
     s32 slot;
 
-    slot = arg0->slot;
-    if (arg0->active != 0 &&
-        (arg0->attachment == 0 || arg0->attachment->state <= 0)) {
-        if (arg0->field318 != 0) {
+    slot = arg0->unk127;
+    if (arg0->health != 0 &&
+        (arg0->unk31C == 0 || ((Game1A0100Attachment *)arg0->unk31C)->state <= 0)) {
+        if (arg0->camera != 0) {
             if (D_800DD2B0[slot] == -1) {
                 func_1517EE40(0, 0, 0, 0xA, 1, slot);
-                arg0->flags |= 0x10;
+                arg0->unk2F8 |= 0x10;
                 D_800DD2B0[slot] = arg1;
                 D_800DD2C0[slot] = arg2;
             }

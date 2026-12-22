@@ -7,22 +7,17 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-typedef struct GameF4D20GlobalState {
-    u8 pad0[0xA];
-    u8 field_A;
-} GameF4D20GlobalState;
-
 typedef struct GameF4D20Flags {
     u8 pad0[0x73];
     u8 field_73;
 } GameF4D20Flags;
 
 void func_1511650C(void *, s32, s32, f32);
-extern GameF4D20GlobalState *D_800D2E4C;
+extern u8 *D_800D2E4C;
 extern void *D_800DBEF4;
 
 void func_150C7870(void *arg0) {
-    if (!(D_800D2E4C->field_A & 8)) {
+    if (!(D_800D2E4C[0xA] & 8)) {
         if (!(((GameF4D20Flags *)D_800DBEF4)->field_73 & 4)) {
             func_1511650C(arg0, 1, 0x353, 1000.0f);
             return;

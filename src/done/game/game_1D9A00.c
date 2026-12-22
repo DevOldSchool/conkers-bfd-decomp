@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1D9A00.c
@@ -60,7 +61,6 @@ f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32,
                    u8, f32, f32, u8, s32, u8, u8, s32, s32);
-extern s8 D_800A9023[];
 extern Game1D9A00EmitterConfig D_800A9180[];
 
 /* D_8008AA00[12] points here; its existing callback declaration fixes the slots. */
@@ -115,8 +115,6 @@ typedef struct Game1D9A00Quad {
 
 void *func_10022EC0(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-extern f32 D_800DD1D8[];
-extern f32 D_800DD1E8[];
 
 void *func_151AC810(Game1D9A00Quad *arg0, s16 arg1) {
     Game1D9A00Vertex *vertices;
@@ -153,7 +151,6 @@ void *func_151AC810(Game1D9A00Quad *arg0, s16 arg1) {
     vertices[1].z = vertices[2].z = (s32)(arg0->z + offsetZ);
     return result;
 }
-extern f32 D_800BE9A4;
 
 s32 func_151AC9EC(void *arg0) {
     f32 temp_fv0;

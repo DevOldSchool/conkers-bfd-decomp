@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1E73B0.c
@@ -7,13 +8,7 @@
  */
 
 s32 func_15160CDC(s32 arg0, u8 arg1, void *arg2, void *arg3, f32 arg4, u8 arg5, s16 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, s32 arg15);
-extern u8 D_800AA760;
-extern u8 D_800AA76C;
-extern f32 D_800AA82C;
 
-extern s8 D_8008FD90;
-extern s8 D_800E0BCE[];
-extern u8 D_800CC2D0[];
 struct Game168A90SpawnParams;
 void *func_1513B5E0(struct Game168A90SpawnParams *, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
@@ -67,7 +62,7 @@ void *func_151B9F00(void *arg0, u8 arg1, s32 arg2) {
     request.value1AD = 0x1AD;
     request.variant = 0xFF;
     {
-        s32 actor_index = ((u8 *)arg0 - D_800CC2D0) / 0x32C;
+        s32 actor_index = (struct127 *)arg0 - D_800CC2D0;
 
         if (actor_index < 2 && D_800E0BCE[actor_index] != 0) {
             if (D_8008FD90 == 2) {
@@ -101,8 +96,6 @@ void *func_151B9F00(void *arg0, u8 arg1, s32 arg2) {
 void func_150A7790(void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
-extern u8 D_800BE616, D_800BE9C0, D_800C3E90;
-extern f32 D_800D9D10[][4][4];
 
 typedef struct Game1E73B0Point {
     s16 x;
@@ -113,27 +106,9 @@ typedef struct Game1E73B0Point {
     s16 v;
     u8 pad0C[4];
 } Game1E73B0Point;
-typedef struct Game1E73B0Rider {
-    u8 pad000[0x197];
-    u8 active;
-    u8 pad198[0xA5];
-    u8 viewport;
-} Game1E73B0Rider;
 typedef struct Game1E73B0Mtx {
     s32 m[4][4];
 } Game1E73B0Mtx;
-typedef struct Game1E73B0Source {
-    s32 present;
-    u8 pad04[0x37];
-    u8 code;
-    u8 pad3C[0x38];
-    u8 flags;
-    u8 pad75[0x15F];
-    Game1E73B0Mtx *transforms;
-    u8 pad1D8[0x140];
-    Game1E73B0Rider *rider;
-    Game1E73B0Rider *mount;
-} Game1E73B0Source;
 typedef struct Game1E73B0Actor {
     u8 pad00[0x50];
     s32 offset;
@@ -144,7 +119,7 @@ typedef struct Game1E73B0Actor {
 
 s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     Game1E73B0Head *head;
-    Game1E73B0Source *source;
+    struct127 *source;
     Game1E73B0Mtx *transforms;
     f32 matrix[4][4];
     s32 i;
@@ -152,26 +127,26 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
 
     head = (Game1E73B0Head *)((s32)actor + actor->offset + 0xF8);
     source = head->source;
-    if (source->present == 0 || source->code != head->code) {
+    if (source->interaction_state == 0 || source->unique_id != head->code) {
         func_1516972C(actor);
     }
-    transforms = source->transforms;
+    transforms = (Game1E73B0Mtx *)source->unk1D4;
     if (transforms == NULL) {
         return 0;
     }
-    if ((source->flags & 0xF) == 0xF) {
+    if ((source->unk74 & 0xF) == 0xF) {
         return 0;
     }
     if (D_800BE616 != 0) {
-        if (source->rider != NULL && source->mount != NULL && source->mount->active != 0 &&
-            viewport == source->rider->viewport) {
+        if (source->camera != NULL && source->unk31C != NULL && source->unk31C->unk197 != 0 &&
+            viewport == source->camera->unk23D) {
             return 0;
         }
     } else {
-        Game1E73B0Source *player = (Game1E73B0Source *)D_800CC2D0;
+        struct127 *player = D_800CC2D0;
 
-        if (player->rider != NULL && player->mount != NULL && player->mount->active != 0 &&
-            viewport == player->rider->viewport) {
+        if (player->camera != NULL && player->unk31C != NULL && player->unk31C->unk197 != 0 &&
+            viewport == player->camera->unk23D) {
             return 0;
         }
     }
@@ -303,22 +278,6 @@ typedef struct Game1E73B0Particle {
     s32 field7C;
 } Game1E73B0Particle;
 
-extern s32 D_80082FA0;
-extern s8 D_8008FD8C;
-extern Vec3f D_800AA590;
-extern Vec3f D_800AA59C;
-extern Vec3f D_800AA5A8;
-extern Vec3f D_800AA5B4[2];
-extern Vec3f D_800AA5CC[4];
-extern Vec3f D_800AA5FC[4];
-extern f32 D_800AA62C[4];
-extern Vec3f D_800AA63C;
-extern Vec3f D_800AA648[2];
-extern Vec3f D_800AA660[2];
-extern Vec3f D_800AA678[4];
-extern Vec3f D_800AA6A8[4];
-extern Vec3f D_800AA6D8[4];
-extern f32 D_800AA708[4];
 void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1504715C(void *, void *);
 f32 func_150ADA68(void);
@@ -578,7 +537,6 @@ s32 func_1000F568(s32, s32);
 s32 func_10010154(u16, struct127 *, s32, s16, u16);
 s32 func_10010894(struct127 *);
 void func_100111C8(u16);
-extern s32 D_800BE9E4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -749,16 +707,6 @@ typedef struct Game1E73B0Spray {
     f32 field54;
 } Game1E73B0Spray;
 
-extern f32 D_800AA7E0;
-extern f32 D_800AA7E4;
-extern f32 D_800AA7E8;
-extern f32 D_800AA7EC;
-extern f32 D_800AA7F0;
-extern f32 D_800AA7F8;
-extern f32 D_800AA7FC;
-extern f32 D_800AA800;
-extern f32 D_800AA804;
-extern f32 D_800AA808;
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 func_15145C90(s32);
@@ -871,16 +819,6 @@ void func_151BBFBC(s32, s32, u8, s32);
 void func_151C0644(void *, u8, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
-extern s32 D_80082FA0;
-extern s8 D_8008FD8C;
-extern f32 D_800AA80C;
-extern f32 D_800AA810;
-extern f32 D_800AA814;
-extern f32 D_800AA818;
-extern f32 D_800AA81C;
-extern f32 D_800AA820;
-extern f32 D_800AA824;
-extern f32 D_800AA828;
 
 void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
     Vec3f center;
@@ -1070,8 +1008,6 @@ typedef struct Game1E73B0Glow {
 
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 func_15163414(u8 *, f32 *, f32 *, f32 *, s8, u8, u8, u8, u8, u8, u8, u8, s32, u8, s32);
-extern f32 D_800AA830;
-extern f32 D_800DCA24;
 
 void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
     if (D_80082FA0 < 2 && D_8008FD8C < 5) {

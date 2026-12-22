@@ -1,4 +1,7 @@
 #include "types.h"
+#include <PR/os_cont.h>
+#include <PR/os_pfs.h>
+#include <PR/os_message.h>
 
 /*
  * Reviewed source unit: src/game/game_48FD0.c
@@ -10,7 +13,7 @@ u64 func_10026868(u64, u64);
 s32 func_10024A40(void *, u64, u64, void *, void *);
 extern u64 D_8002BD10;
 extern u8 D_80084064;
-extern u8 D_8003B218[];
+extern OSMesgQueue D_8003B218;
 extern u8 D_800BE6E0[];
 extern f32 D_80096960;
 void func_1501C0F0(u8, f32, f32);
@@ -21,33 +24,16 @@ void func_1501BB20(void) {
     if (D_80084064 != 0) {
         temp_ret = func_10026968(25ULL, D_8002BD10);
         temp_ret = func_10026868(temp_ret, 1000000ULL);
-        func_10024A40(D_800BE6E0, temp_ret, 0ULL, D_8003B218, (void *)6);
+        func_10024A40(D_800BE6E0, temp_ret, 0ULL, &D_8003B218, (void *)6);
         D_80084064 = 0;
     }
 }
-/* SDK message queue and per-channel Pak records; see PR/os_message.h and PR/os_pfs.h. */
-typedef struct Game48FD0Queue {
-    void *receiveThreads;
-    void *sendThreads;
-    s32 validCount;
-    s32 first;
-    s32 messageCount;
-    void **messages;
-} Game48FD0Queue;
-
-/* SDK OSContPad layout: a six-byte record, four controller channels. */
-typedef struct Game48FD0Pad {
-    u16 button;
-    s8 stickX;
-    s8 stickY;
-    u8 error;
-} Game48FD0Pad;
-
-s32 func_10023440(Game48FD0Queue *, void **, s32);
-void func_10024C84(Game48FD0Pad *);
+s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
+void func_10024C84(OSContPad *);
 void func_1501C57C(void);
 void func_151DD8C0(void);
-extern Game48FD0Queue D_800BE900;
+/* SDK message queue and per-channel Pak records; see PR/os_message.h and PR/os_pfs.h. */
+extern OSMesgQueue D_800BE900;
 extern void *D_800BE990;
 extern u8 D_80084060[4];
 extern s8 D_8008FD90;
@@ -56,22 +42,23 @@ extern u16 D_800BE708[4];
 extern u16 D_800BE710[4];
 extern u16 D_800BE718[4];
 extern u16 D_800BE720[4];
-extern Game48FD0Pad *D_800BE730[4];
+/* SDK OSContPad: a six-byte record, four controller channels. */
+extern OSContPad *D_800BE730[4];
 extern u8 D_800BE740;
-extern Game48FD0Pad D_800BE748[4];
-extern Game48FD0Pad D_800BE918[4];
+extern OSContPad D_800BE748[4];
+extern OSContPad D_800BE918[4];
 extern u16 D_800BE930[4];
 extern s32 D_800BE9F0;
 extern u8 D_800E0B94;
 extern u8 D_800E0B95;
 
-s32 func_1501BBB8(void) {
+OSContPad **func_1501BBB8(void) {
     s32 channel;
     s32 playerCount;
     s32 mode;
     // RULE-EXCEPTION: same-role reuse (controller index), i also holds the mapped pad number, which keeps $a1 (0x1501BD7C) out of every range of the later loops except their loop-end address; a separate physical scores 3615
     s32 i;
-    Game48FD0Pad pads[4];
+    OSContPad pads[4];
     // RULE-EXCEPTION: variable reuse, value holds the button word and then stick Y, both in $v1 (0x1501BE24/0x1501BE84, 0x1501BF40/0x1501BFA4); a separate y in both loops scores 525 (button moves to $v0), a separate y in only one of them also matches
     s32 value;
     s8 x;
@@ -85,10 +72,10 @@ s32 func_1501BBB8(void) {
     D_80084064 = 1;
     D_800BE740 = 0;
     for (i = 0; i < 4; i++) {
-        if (pads[i].error != 0) {
+        if (pads[i].errno != 0) {
             pads[i].button = 0;
-            pads[i].stickX = 0;
-            pads[i].stickY = 0;
+            pads[i].stick_x = 0;
+            pads[i].stick_y = 0;
         } else {
             D_800BE740 |= 1 << i;
         }
@@ -98,32 +85,32 @@ s32 func_1501BBB8(void) {
         i = D_80084060[channel];
         if (i < 4 && channel < playerCount) {
             D_800BE748[channel].button = pads[i].button;
-            D_800BE748[channel].stickX = pads[i].stickX;
-            D_800BE748[channel].stickY = pads[i].stickY;
+            D_800BE748[channel].stick_x = pads[i].stick_x;
+            D_800BE748[channel].stick_y = pads[i].stick_y;
             D_800BE748[channel].button |= D_800BE720[i];
             D_800BE720[i] = 0;
         } else {
             D_800BE748[channel].button = 0;
-            D_800BE748[channel].stickX = 0;
-            D_800BE748[channel].stickY = 0;
+            D_800BE748[channel].stick_x = 0;
+            D_800BE748[channel].stick_y = 0;
         }
     }
     for (i = 0; i < 4; i++) {
         value = D_800BE748[i].button;
-        x = D_800BE748[i].stickX;
+        x = D_800BE748[i].stick_x;
         D_800BE930[i] = ~D_800BE708[i] & value;
         D_800BE918[i].button = value;
         D_800BE708[i] = value;
         if ((x < 0 ? -x : x) >= 8) {
-            D_800BE918[i].stickX = x - (x < 0 ? -1 : 1) * 7;
+            D_800BE918[i].stick_x = x - (x < 0 ? -1 : 1) * 7;
         } else {
-            D_800BE918[i].stickX = 0;
+            D_800BE918[i].stick_x = 0;
         }
-        value = D_800BE748[i].stickY;
+        value = D_800BE748[i].stick_y;
         if ((value < 0 ? -value : value) >= 8) {
-            D_800BE918[i].stickY = value - (value < 0 ? -1 : 1) * 7;
+            D_800BE918[i].stick_y = value - (value < 0 ? -1 : 1) * 7;
         } else {
-            D_800BE918[i].stickY = 0;
+            D_800BE918[i].stick_y = 0;
         }
     }
     if (D_800E0B94 == 2 || D_800E0B95 == 2) {
@@ -137,21 +124,21 @@ s32 func_1501BBB8(void) {
         D_800BE710[i] = ~D_800BE700[i] & value;
         D_800BE700[i] = value;
         if (mode == 0) {
-            x = D_800BE748[i].stickX;
+            x = D_800BE748[i].stick_x;
             if ((x < 0 ? -x : x) >= 8) {
-                D_800BE748[i].stickX = x - (x < 0 ? -1 : 1) * 7;
+                D_800BE748[i].stick_x = x - (x < 0 ? -1 : 1) * 7;
             } else {
-                D_800BE748[i].stickX = 0;
+                D_800BE748[i].stick_x = 0;
             }
-            value = D_800BE748[i].stickY;
+            value = D_800BE748[i].stick_y;
             if ((value < 0 ? -value : value) >= 8) {
-                D_800BE748[i].stickY = value - (value < 0 ? -1 : 1) * 7;
+                D_800BE748[i].stick_y = value - (value < 0 ? -1 : 1) * 7;
             } else {
-                D_800BE748[i].stickY = 0;
+                D_800BE748[i].stick_y = 0;
             }
         }
     }
-    return (s32) D_800BE730;
+    return D_800BE730;
 }
 
 void func_1501C010(u8 arg0, u8 arg1) {
@@ -202,27 +189,10 @@ void func_1501C17C(u8 arg0) {
         D_800BE93C[temp_v0] = 0;
     }
 }
-typedef struct Game48FD0Pak {
-    s32 status;
-    void *queue;
-    s32 channel;
-    u8 id[32];
-    u8 label[32];
-    s32 version;
-    s32 directorySize;
-    s32 inodeTable;
-    s32 mirrorInodeTable;
-    s32 directoryTable;
-    s32 inodeStartPage;
-    u8 banks;
-    u8 activeBank;
-} Game48FD0Pak;
-
-
-s32 func_100057E0(Game48FD0Queue *, Game48FD0Pak *, s32);
-s32 func_10005570(Game48FD0Pak *);
-s32 func_100056A0(Game48FD0Pak *);
-extern Game48FD0Pak D_800BE760[4];
+s32 func_100057E0(OSMesgQueue *, OSPfs *, s32);
+s32 func_10005570(OSPfs *);
+s32 func_100056A0(OSPfs *);
+extern OSPfs D_800BE760[4];
 extern u8 D_800BE938;
 extern u8 D_800BE940[4];
 extern u8 D_800BE948[4];
@@ -317,11 +287,11 @@ void func_1500727C(void);
 void func_15007360(void);
 void func_15007440(void);
 void func_15007558(void);
-u8 func_151DD460(void *);
+u8 func_151DD460(OSMesgQueue *);
 extern s8 D_80082BB4;
 extern u8 D_80084068;
 extern s8 D_800BE3EC;
-extern s32 D_800BE3F0;
+extern u8 *D_800BE3F0;
 
 void func_1501C57C(void) {
     func_151DCFD8(0);
@@ -382,9 +352,9 @@ void func_1501C57C(void) {
                     break;
             }
             D_80082BB4 = 0;
-            if (D_800BE3F0 != 0) {
-                func_10004074(D_800BE3F0 - 8);
-                D_800BE3F0 = 0;
+            if (D_800BE3F0 != NULL) {
+                func_10004074((s32)(D_800BE3F0 - 8));
+                D_800BE3F0 = NULL;
             }
         }
     }

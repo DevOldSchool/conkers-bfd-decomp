@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1A20A0.c
@@ -35,9 +36,7 @@ typedef struct Game174BF0Actor {
 } Game174BF0Actor;
 u16 func_10010E78(s32, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
-extern s32 D_800DBE3C, D_800DBE5C;
 extern u8 *D_800DBFF0;
-extern u8 D_800A7170[];
 
 void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, s32 arg8) {
     f32 height;
@@ -51,7 +50,7 @@ void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f
     u32 flags;
     f32 delta[3];
     Game174BF0Actor *actor;
-    s32 surface;
+    s16 *(*surface)[3];
 
     height = (f32)arg3;
     delta[0] = (f32)arg2 - *(f32 *)(D_800DBFF0 + 0x2f8 + arg5 * 0x9A0);
@@ -91,9 +90,9 @@ void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f
             actor->surfaceFlags = 0;
             if (arg8 & 1) {
                 actor->flags |= 0x80;
-                actor->baseHeight = (f32)func_1510F8D8(x, arg3, z, &surface);
-                if (surface != 0) {
-                    range = (surface - D_800DBE3C) / 12;
+                actor->baseHeight = (f32)func_1510F8D8(x, arg3, z, (s32 *)&surface);
+                if (surface != NULL) {
+                    range = surface - D_800DBE3C;
                     flags = ((u32 *)D_800DBE5C)[range];
                 } else {
                     flags = 0;
@@ -115,7 +114,6 @@ typedef struct Game174FA4Surface {
 s32 func_150A3A70(s32, s32);
 void func_1510F800(s32);
 extern Game174FA4Surface D_800D3300[];
-extern s32 D_800DDF14;
 
 void func_15174FA4(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7,
@@ -196,7 +194,6 @@ void func_15174FA4(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
         } while (index != arg0);
     }
 }
-extern f32 D_800A7178;
 void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7,
                    s32 arg8, s32 arg9, s32 arg10, u32 arg11, s32 arg12, s32 arg13, s32 arg14,
                    f32 arg15, f32 arg16, s32 arg17) {
@@ -211,7 +208,7 @@ void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     u32 flags;
     f32 delta[3];
     u32 slot;
-    s32 surface;
+    s16 *(*surface)[3];
 
     if (!(arg9 & 0x40) || arg7 > 0) {
         if (arg9 & 0x10000) {
@@ -237,7 +234,7 @@ void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
             z = (z < 0) ? z - arg8 : z + arg8;
             z += arg4;
             if (arg14 == 0 || (arg17 & 1)) {
-                actor->baseHeight = (f32)func_1510F8D8(x, arg3, z, &surface);
+                actor->baseHeight = (f32)func_1510F8D8(x, arg3, z, (s32 *)&surface);
             }
             if (arg14 == 0) {
                 y = (s32)actor->baseHeight;
@@ -297,8 +294,8 @@ void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
             }
             if (arg17 & 1) {
                 actor->flags |= 0x80;
-                if (surface != 0) {
-                    range = (surface - D_800DBE3C) / 12;
+                if (surface != NULL) {
+                    range = surface - D_800DBE3C;
                     flags = ((u32 *)D_800DBE5C)[range];
                 } else {
                     flags = 0;
@@ -348,13 +345,8 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 extern Game17725CState D_8008D0B0[];
-extern u8 D_800DDE80[], D_800DDF5C[], D_800DDF60[];
-extern s8 D_800DDF68[];
-extern s32 D_800BE9E4, D_800DDF78[];
-extern s32 D_800BE9F0, D_800C35B0, D_800D2138;
-extern u8 D_800C35E8, D_800C35EA;
-extern f32 D_800D35E0, D_800D35E4, D_800D9B1C, D_800D9B20;
-extern u8 D_800D9C10[], D_800D9C50[];
+extern u8 D_800DDE80[];
+extern s32 D_800D2138;
 
 void func_15175958(Game174BF0Actor *actor) {
     s32 speed;
@@ -371,7 +363,7 @@ void func_15175958(Game174BF0Actor *actor) {
     u32 model;
     f32 step;
     f32 delta[3];
-    s32 surface;
+    s16 *(*surface)[3];
     Game17725CState *state;
     Game175958Models *models;
     s32 alpha;
@@ -385,13 +377,13 @@ void func_15175958(Game174BF0Actor *actor) {
     }
     alpha = actor->opacity;
     model = actor->modelIndex;
-    if ((model == 8 || model == 9) && D_800BE9F0 == 6 && D_800C35EA != 0 && D_800C35E8 == 0xF) {
+    if ((model == 8 || model == 9) && D_800BE9F0 == 6 && D_800C35EA[0] != 0 && D_800C35E8[0] == 0xF) {
         actor->flags &= ~8;
-        if (D_800C35EA == 0 || D_800C35E8 != 0xF) {
+        if (D_800C35EA[0] == 0 || D_800C35E8[0] != 0xF) {
             func_1516972C(actor);
             return;
         }
-        if (D_800C35B0 >= 0x3C && !(actor->flags & 0x200)) {
+        if (D_800C35B0[0] >= 0x3C && !(actor->flags & 0x200)) {
             actor->flags = (actor->flags & ~0x4C) | 0x200;
             dx = actor->x - -3478.0f;
             dz = actor->z - 3858.0f;
@@ -501,9 +493,9 @@ void func_15175958(Game174BF0Actor *actor) {
         }
     }
     if (actor->flags & 0x80) {
-        actor->baseHeight = func_1510F8D8(actor->x, actor->y, actor->z, &surface);
-        if (surface != 0) {
-            range = (surface - D_800DBE3C) / 12;
+        actor->baseHeight = func_1510F8D8(actor->x, actor->y, actor->z, (s32 *)&surface);
+        if (surface != NULL) {
+            range = surface - D_800DBE3C;
             flags = ((u32 *)D_800DBE5C)[range];
         } else {
             flags = 0;
@@ -598,7 +590,7 @@ void func_15175958(Game174BF0Actor *actor) {
         actor->x = actor->fieldBC * cosine + -3478.0f;
         actor->z = actor->fieldBC * sine + 3858.0f;
         actor->y -= 100.0f / ((actor->fieldBC - 60.0f) + 4.0f);
-        if (actor->y < -3100.0f || D_800C35EA == 0 || D_800C35E8 != 0xF) {
+        if (actor->y < -3100.0f || D_800C35EA[0] == 0 || D_800C35E8[0] != 0xF) {
             func_1516972C(actor);
             return;
         }
@@ -647,13 +639,6 @@ typedef struct Game17685CActor {
     u8 padE8[5];
     u8 model;
 } Game17685CActor;
-typedef struct {
-    u8 pad0[0x14];
-    f32 x, y, z;
-} Game17685CPosition;
-extern Game17685CPosition D_800CC2D0;
-extern u8 D_800DDF5C[];
-extern s8 D_800DDF68[];
 s32 func_150AD960(s32, s32, s32, s32);
 
 void func_1517685C(Game17685CActor *arg0) {
@@ -663,7 +648,7 @@ void func_1517685C(Game17685CActor *arg0) {
         case 0: {
             s32 dist;
 
-            dist = func_150AD960((s32)D_800CC2D0.x, (s32)D_800CC2D0.z, (s32)arg0->x, (s32)arg0->z);
+            dist = func_150AD960((s32)D_800CC2D0[0].x_position, (s32)D_800CC2D0[0].z_position, (s32)arg0->x, (s32)arg0->z);
             if (dist < 400) {
                 arg0->phase = 1;
                 arg0->velocity = -1 - (s32)(func_150ADA20() & 3);
@@ -751,8 +736,7 @@ typedef struct Game176B84Actor {
     u8 fading;
 } Game176B84Actor;
 
-extern u8 D_800DDE80[], D_800DDE84[];
-extern s32 D_800BE9E4, D_800DDF78[];
+extern u8 D_800DDE80[];
 
 void func_15176B84(Game176B84Actor *arg0) {
     s32 alpha;
@@ -786,7 +770,7 @@ void func_15176B84(Game176B84Actor *arg0) {
     D_800DDF68[arg0->slot] = 1;
     switch (arg0->phase) {
     case 0:
-        if (func_150AD960(D_800CC2D0.x, D_800CC2D0.z, arg0->x, arg0->z) < 0xC8) {
+        if (func_150AD960(D_800CC2D0[0].x_position, D_800CC2D0[0].z_position, arg0->x, arg0->z) < 0xC8) {
             arg0->phase = 2;
             arg0->delay = (f32)(func_150ADA20() % arg0->delayRange) + arg0->delayBase;
             arg0->model = D_800DDE88[arg0->slot].model;
@@ -810,11 +794,8 @@ void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 void func_150A7A48(void *, void *, void *);
 void *func_15142FBC(void *, s32, s32, u8 *);
-extern u8 D_800BE9C0, D_800DDE80[], D_800A7170[];
-extern s32 D_800BE9E4, D_800DDF78[];
-extern u32 D_800DDE8C[];
+extern u8 D_800DDE80[];
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 void *func_15176DF0(u32 *gdl, Game174BF0Actor *state, s16 arg2) {
     s32 model;
     f32 second[4][4];
@@ -880,10 +861,6 @@ typedef struct Game1770C8Packet {
 void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
-extern u8 D_800BE9C0;
-extern f32 D_800D35E0, D_800D35E4;
-extern f32 D_800D9B20;
-extern u8 D_800D9C10[];
 extern u8 D_800DDE80[];
 
 void *func_151770C8(u32 *gdl, u8 *arg1, s16 arg2) {

@@ -130,7 +130,7 @@ extern f32 D_800D9B20;
 extern f32 D_800D9B1C;
 extern u8 D_800BE9C0;
 extern s16 D_800DD450;
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 extern Gfx D_8008CDF0[];
 
 void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
@@ -281,13 +281,13 @@ typedef struct {
 
 s32 func_15094F70();
 extern Game1A7490Input D_80090614;
-extern s32 D_800DD1B0;
+extern u32 D_800DD1B0;
 
 s32 func_1517A9A8(s32 arg0, s32 arg1) {
     Game1A7490Owner owner;
 
     if (D_800DD1B0 != arg1) {
-        arg0 = func_15094F70(arg0, &D_80090614, (u32)arg1 << 8, &owner, 0, 0, 0, 2, 3);
+        arg0 = func_15094F70(arg0, &D_80090614, arg1 << 8, &owner, 0, 0, 0, 2, 3);
         D_800DD1B0 = arg1;
     }
     return arg0;

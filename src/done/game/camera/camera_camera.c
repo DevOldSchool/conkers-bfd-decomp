@@ -1,4 +1,5 @@
 #include "types.h"
+#include <PR/os_cont.h>
 #include "game_functions.h"
 #include "game_render_view.h"
 
@@ -18,7 +19,7 @@ extern s32 D_800894B0;
 extern f32 D_800A34D0;
 extern s32 D_800BEA08;
 extern u8 D_800BEAC0;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 extern s32 D_800D2DB4;
 extern u8 *D_800DBFF0;
 
@@ -31,7 +32,7 @@ void func_15122AE0(void) {
         camera = D_800DBFF0 + i * 0x9A0;
         if (func_150859AC((s16)i, 0) != 0 || i == 0) {
             *(f32 *)(camera + 0x7B4) = scale;
-            if (D_800BEAC0 == 0 || D_800C35EA != 0 || D_800D2DB4 != 0) {
+            if (D_800BEAC0 == 0 || D_800C35EA[0] != 0 || D_800D2DB4 != 0) {
                 func_151239CC(camera, 5);
                 func_15122C5C(camera);
             } else {
@@ -73,10 +74,10 @@ void func_151284C4();
 void func_1512317C(u8 *);
 void func_15125924(u8 *);
 extern f32 D_800A34D4;
-extern u16 **D_800BE728;
+extern OSContPad **D_800BE728;
 extern s32 D_800BE9F0;
-extern u8 D_800DBFF4[];
-extern u16 D_800BE710[];
+extern u8 D_800DBFF4[4];
+extern u16 D_800BE710[4];
 
 typedef struct CameraCameraPlayerState {
     u8 unk_0[0x27];
@@ -118,38 +119,6 @@ typedef struct CameraCameraPlayerState {
     u8 unk_1AD[0x6];
     u8 unk_1B3;
 } CameraCameraPlayerState;
-
-typedef struct CameraCameraTarget {
-    u8 pad_0[0x14];
-    f32 field_14;
-    f32 field_18;
-    f32 field_1C;
-    u8 pad_20[0x8];
-    f32 unk_28;
-    u8 unk_2C[0x14];
-    f32 field_40;
-    u8 unk_44[0x21];
-    u8 unk_65;
-    u8 unk_66[0xE];
-    u8 unk_74;
-    u8 unk_75[0xF];
-    u16 unk_84;
-    u8 unk_86[0x27];
-    u8 field_AD;
-    u8 pad_AE[0x54];
-    u8 field_102;
-    u8 unk_103;
-    u8 unk_104;
-    u8 unk_105[0x13];
-    f32 field_118;
-    u8 unk_11C[0xAE];
-    u8 unk_1CA;
-    u8 unk_1CB[0x119];
-    s16 unk_2E4;
-    u8 unk_2E6[0x16];
-    u8 unk_2FC;
-    u8 unk_2FD[0x2F];
-} CameraCameraTarget;
 
 typedef struct CameraCameraBlend {
     u16 unk_0;
@@ -216,7 +185,7 @@ struct CameraCameraControl {
     u8 unk_360[0x8];
     s16 unk_368;
     u16 unk_36A;
-    u16 *unk_36C;
+    OSContPad *unk_36C;
     f32 unk_370;
     f32 unk_374;
     u8 unk_378[0x4];
@@ -231,7 +200,7 @@ struct CameraCameraControl {
     f32 unk_3B4;
     f32 unk_3B8;
     u8 unk_3BC[0x14];
-    CameraCameraTarget *unk_3D0;
+    struct127 *unk_3D0;
     CameraCameraPlayerState *unk_3D4;
     u8 unk_3D8[0x10];
     u8 unk_3E8;
@@ -508,8 +477,8 @@ void func_15123568(CameraCameraControl *arg0) {
         }
     } else if ((arg0->unk_84 & 4) && (arg0->unk_36A & 8) && arg0->unk_DC != 4 &&
                (arg0->unk_6C8 == 0 || arg0->unk_6FC == 4) &&
-               // RULE-EXCEPTION: redundant test, the reference tests unk_1B4 != 1 after the field_AD test and again before the loop (0x15123650, 0x1512365C, 0x1512366C)
-               (arg0->unk_3D0->field_AD != 1 || arg0->unk_1B4 != 1)) {
+               // RULE-EXCEPTION: redundant test, the reference tests unk_1B4 != 1 after the in_water test and again before the loop (0x15123650, 0x1512365C, 0x1512366C)
+               (arg0->unk_3D0->in_water != 1 || arg0->unk_1B4 != 1)) {
         // RULE-EXCEPTION: once-used flag, register-only (tier B; an inverted flag `atFirst = arg0->unk_1B4 == 1; if (!atFirst)` also scores 0): testing arg0->unk_1B4 directly moves the constant 1 from $a1 to $v1 at 0x151235A8 (li a1,1) and scores 230; a block-scoped index local scores 40
         s32 canCycle = arg0->unk_1B4 != 1;
 
@@ -675,7 +644,7 @@ void func_15123A54(CameraCameraControl *arg0) {
             arg0->unk_374 = (arg0->unk_6F8 < arg0->unk_374) ? arg0->unk_6F8 : arg0->unk_374;
         }
         if (arg0->unk_23C == 0) {
-            if ((arg0->unk_5F0 & 0x10) && (*arg0->unk_36C & 0x10)) {
+            if ((arg0->unk_5F0 & 0x10) && (arg0->unk_36C->button & 0x10)) {
                 arg0->unk_374 = 130.0f;
             }
             if ((arg0->unk_73C == 0) && (arg0->unk_5F0 & 0x40)) {
@@ -686,8 +655,8 @@ void func_15123A54(CameraCameraControl *arg0) {
                     arg0->unk_8E4 = 1;
                     arg0->unk_8E8 = 0xB4;
                     arg0->unk_8E0 = 0.0f;
-                } else if ((*arg0->unk_36C & 4) || arg0->unk_8E4) {
-                    if (arg0->unk_8E4 && (*arg0->unk_36C & 4)) {
+                } else if ((arg0->unk_36C->button & 4) || arg0->unk_8E4) {
+                    if (arg0->unk_8E4 && (arg0->unk_36C->button & 4)) {
                         arg0->unk_8E4 += D_800BEA08;
                         arg0->unk_8E4 = (arg0->unk_8E4 >= 0x10) ? 0xF : arg0->unk_8E4;
                     }
@@ -696,20 +665,20 @@ void func_15123A54(CameraCameraControl *arg0) {
                         arg0->unk_7B8 = 0x14;
                         arg0->unk_374 = 300.0f;
                         arg0->unk_348 = 150.0f;
-                        func_15049688(&arg0->unk_37C, arg0->unk_3D0->field_40 - 180.0f, &arg0->unk_8E0, 1.5f, 2.0f, arg0->unk_7B4);
-                        if (!(*arg0->unk_36C & 4)) {
+                        func_15049688(&arg0->unk_37C, arg0->unk_3D0->unk40 - 180.0f, &arg0->unk_8E0, 1.5f, 2.0f, arg0->unk_7B4);
+                        if (!(arg0->unk_36C->button & 4)) {
                             arg0->unk_8E4 = 0;
                         }
                     } else {
-                        func_15049688(&arg0->unk_37C, arg0->unk_3D0->field_40 - 180.0f, &arg0->unk_8E0, 2.0f, 4.0f, arg0->unk_7B4);
+                        func_15049688(&arg0->unk_37C, arg0->unk_3D0->unk40 - 180.0f, &arg0->unk_8E0, 2.0f, 4.0f, arg0->unk_7B4);
                     }
                     arg0->unk_39C = arg0->unk_37C * D_800A34DC;
-                    if ((arg0->unk_8E4 < 0xF) && !(*arg0->unk_36C & 4)) {
+                    if ((arg0->unk_8E4 < 0xF) && !(arg0->unk_36C->button & 4)) {
                         if (arg0->unk_298 == 0) {
                             arg0->unk_8E8 -= D_800BEA08;
                             if (arg0->unk_8E8 <= 0) {
                                 arg0->unk_8E4 = 0;
-                            } else if (fabsf(arg0->unk_37C - (arg0->unk_3D0->field_40 - 180.0f)) <= 2.0f) {
+                            } else if (fabsf(arg0->unk_37C - (arg0->unk_3D0->unk40 - 180.0f)) <= 2.0f) {
                                 arg0->unk_8E4 = 0;
                             }
                         } else {
@@ -736,14 +705,14 @@ void func_15123A54(CameraCameraControl *arg0) {
             arg0->unk_7E0 = 1.0f;
         }
         if ((arg0->unk_3D4->unk_95 != 0) && (arg0->unk_5F0 & 0x40)) {
-            angle = arg0->unk_3D0->field_40 + 180.0f;
+            angle = arg0->unk_3D0->unk40 + 180.0f;
             func_15049688(&arg0->unk_37C, angle, &arg0->unk_844, 2.0f, 4.0f, arg0->unk_7B4);
             angle = arg0->unk_39C = arg0->unk_37C * D_800A34E8;
             arg0->unk_374 = D_800A34EC;
         }
         if (arg0->unk_2C != 0x2000) {
             arg0->unk_370 = sqrtf((arg0->unk_2F8.x - arg0->unk_2BC.x) * (arg0->unk_2F8.x - arg0->unk_2BC.x) + (arg0->unk_2F8.z - arg0->unk_2BC.z) * (arg0->unk_2F8.z - arg0->unk_2BC.z));
-            if ((arg0->unk_73C != 0) || (arg0->unk_23C != 0) || (arg0->unk_3D0->field_102 != 0) || (!(arg0->unk_84 & 0x1000) && (arg0->unk_92C == 0) && !(arg0->unk_84 & 0x40000) && !(arg0->unk_5F0 & 0x80))) {
+            if ((arg0->unk_73C != 0) || (arg0->unk_23C != 0) || (arg0->unk_3D0->unk102 != 0) || (!(arg0->unk_84 & 0x1000) && (arg0->unk_92C == 0) && !(arg0->unk_84 & 0x40000) && !(arg0->unk_5F0 & 0x80))) {
                 f32 direction[3];
                 s16 triangle[9];
                 f32 hit_z;
@@ -834,7 +803,7 @@ void func_15123A54(CameraCameraControl *arg0) {
                     arg0->unk_988 = 0.0f;
                 }
             } else {
-                if ((arg0->unk_7B8 != 0) || (arg0->unk_2C & 0x100) || ((arg0->unk_2C & 0x80) && (*arg0->unk_36C & 0x10))) {
+                if ((arg0->unk_7B8 != 0) || (arg0->unk_2C & 0x100) || ((arg0->unk_2C & 0x80) && (arg0->unk_36C->button & 0x10))) {
                     arg0->unk_3B4 = 6.0f;
                     arg0->unk_3B8 = 10.0f;
                 } else if ((D_800BE616 != 0) || (arg0->unk_84 & 0x200000)) {
@@ -849,7 +818,7 @@ void func_15123A54(CameraCameraControl *arg0) {
                     func_150495B0(&arg0->unk_968, arg0->unk_978, &arg0->unk_988, 1.0f, 2.0f, arg0->unk_7B4);
                     arg0->unk_3B4 = arg0->unk_964;
                     arg0->unk_3B8 = arg0->unk_968;
-                } else if ((arg0->unk_3D0->field_102 != 0) || (arg0->unk_8EC != 0) || ((arg0->unk_92C != 0) && (arg0->unk_920 & 0x40))) {
+                } else if ((arg0->unk_3D0->unk102 != 0) || (arg0->unk_8EC != 0) || ((arg0->unk_92C != 0) && (arg0->unk_920 & 0x40))) {
                     arg0->unk_3B4 = 6.0f;
                     arg0->unk_3B8 = 8.0f;
                 } else if ((arg0->unk_36A & 3) || (arg0->unk_2C & 0x40)) {
@@ -869,7 +838,7 @@ void func_15123A54(CameraCameraControl *arg0) {
                     } else {
                         func_150495B0(&arg0->unk_370, arg0->unk_374, &arg0->unk_258, arg0->unk_3B4, arg0->unk_3B8, arg0->unk_7B4);
                     }
-                } else if ((D_800895B0 == 0.0f) && ((arg0->unk_3E8 != 0) || (arg0->unk_3D0->field_102 != 0))) {
+                } else if ((D_800895B0 == 0.0f) && ((arg0->unk_3E8 != 0) || (arg0->unk_3D0->unk102 != 0))) {
                     func_150495B0(&arg0->unk_370, 200.0f, &arg0->unk_258, 4.0f, 8.0f, arg0->unk_7B4);
                 } else {
                     func_150495B0(&arg0->unk_370, 200.0f, &arg0->unk_258, 0.5f, 1.0f, arg0->unk_7B4);
@@ -879,8 +848,8 @@ void func_15123A54(CameraCameraControl *arg0) {
             arg0->unk_2F8.z = func_15047C00(angle) * arg0->unk_370 + arg0->unk_2BC.z;
             arg0->unk_370 = sqrtf((arg0->unk_2F8.x - arg0->unk_2BC.x) * (arg0->unk_2F8.x - arg0->unk_2BC.x) + (arg0->unk_2F8.z - arg0->unk_2BC.z) * (arg0->unk_2F8.z - arg0->unk_2BC.z));
             if ((2.0f * arg0->unk_374) < arg0->unk_370) {
-                if ((*arg0->unk_36C & 3) && (D_800BE616 == 0)) {
-                    *arg0->unk_36C &= 0xFFFC;
+                if ((arg0->unk_36C->button & 3) && (D_800BE616 == 0)) {
+                    arg0->unk_36C->button &= 0xFFFC;
                     arg0->unk_36A &= 0xFFFC;
                 }
             }
@@ -895,12 +864,12 @@ typedef struct {
     void *field_248;
 } CameraCameraState;
 
-extern u8 D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 
 void func_15124770(CameraCameraState *arg0, s32 arg1) {
     if (arg1 != 0) {
         arg0->field_244 = arg1;
-        arg0->field_248 = D_800CC2D0 + (arg1 * 0x32C);
+        arg0->field_248 = &D_800CC2D0[arg1];
     } else {
         arg0->field_244 = 0;
         arg0->field_248 = 0;
@@ -1270,7 +1239,7 @@ typedef struct CameraCameraTargetState {
     f32 field_2B4;
     f32 field_2B8;
     u8 pad_2BC[0x114];
-    CameraCameraTarget *field_3D0;
+    struct127 *field_3D0;
     u8 pad_3D4[0x22A];
     s16 field_5FE;
 } CameraCameraTargetState;
@@ -1321,7 +1290,7 @@ void func_151254F4(void *arg0, s32 arg1) {
     func_151239CC(arg0, 1);
     *((u8 *)*(void **)((u8 *)arg0 + 0x3D4) + 0x198) = 0;
     *(s16 *)((u8 *)arg0 + 0x73C) = 0;
-    *(void **)((u8 *)arg0 + 0x3D0) = (void *)((u32)D_800CC2D0 + (u32)arg1 * 0x32CU);
+    *(void **)((u8 *)arg0 + 0x3D0) = &D_800CC2D0[(u32)arg1];
     *(f32 *)((u8 *)arg0 + 0x670) = 0.0f;
 }
 extern f32 D_800A3530;
@@ -1345,7 +1314,7 @@ void func_15125608(f32 *arg0) {
     arg0[0x93] = 3.0f;
     arg0[0x94] = 2.5f;
 }
-extern u8 D_800DBFF4[];
+extern u8 D_800DBFF4[4];
 extern u8 D_800DBFF5;
 extern u8 D_800DBFF6[];
 
@@ -1495,7 +1464,7 @@ extern f32 D_800C3614;
 extern f32 D_800C3618;
 extern f32 D_800C361C;
 extern f32 D_800C3624;
-extern s8 D_800C365C;
+extern u8 D_800C365C[2];
 
 void func_15125A6C(struct108 *arg0) {
     f32 offsetCos;
@@ -1535,7 +1504,7 @@ void func_15125A6C(struct108 *arg0) {
         D_800C3624 = -180.0f;
         ((struct168 *)&D_800C3600)->unk8 = 0.0f;
         ((struct168 *)&D_800C3600)->unk28 = yaw - 180.0f;
-        D_800C365C = 0;
+        D_800C365C[0] = 0;
         func_1512D560(arg0, 7, &D_800C3600);
         return;
     }
@@ -1593,7 +1562,7 @@ void func_15125C40(CameraCameraTransition *arg0) {
     }
 }
 extern s16 D_80084480;
-extern u16 D_800BE710[];
+extern u16 D_800BE710[4];
 extern u8 D_800C3671;
 
 void func_15125DB4(CameraCameraControl *arg0) {
@@ -1602,7 +1571,7 @@ void func_15125DB4(CameraCameraControl *arg0) {
     mode = arg0->unk_23E;
     if (arg0->unk_3D4->unk_120 != 0 || D_80084480 != 0) {
         arg0->unk_36A = 0;
-        *arg0->unk_36C &= ~0x1F;
+        arg0->unk_36C->button &= ~0x1F;
         return;
     }
     if (mode != 0) {
@@ -1610,52 +1579,52 @@ void func_15125DB4(CameraCameraControl *arg0) {
             if (mode == 0xF) {
                 func_1509BFB0(3, 0x9000, 0x18, 0x25, 0x13, 0x1E0);
             }
-            *arg0->unk_36C |= 0x10;
+            arg0->unk_36C->button |= 0x10;
             arg0->unk_36A |= 0x10;
-            *arg0->unk_36C &= ~0xF;
+            arg0->unk_36C->button &= ~0xF;
         } else {
             arg0->unk_36A = D_800BE710[arg0->unk_368];
         }
         if (mode == 3 || mode == 0xD || mode == 0x1A || mode == 0x2A) {
             arg0->unk_36A &= ~0xF;
-            *arg0->unk_36C &= ~0xF;
+            arg0->unk_36C->button &= ~0xF;
         }
         if (mode == 0x29) {
-            *arg0->unk_36C |= 0x10;
+            arg0->unk_36C->button |= 0x10;
             arg0->unk_36A |= 0x10;
         }
     } else if (arg0->unk_2C & 0x100) {
         arg0->unk_36A &= ~0xF;
-        *arg0->unk_36C &= ~0xF;
+        arg0->unk_36C->button &= ~0xF;
     }
-    if (arg0->unk_3D0->field_AD == 1 && (arg0->unk_2C & 0x80)) {
+    if (arg0->unk_3D0->in_water == 1 && (arg0->unk_2C & 0x80)) {
         arg0->unk_36A &= ~0x1C;
-        *arg0->unk_36C &= ~0xC;
+        arg0->unk_36C->button &= ~0xC;
     }
     if (arg0->unk_84 & 0x200000) {
         arg0->unk_36A &= ~0xF;
     }
     if (D_800C3671 != 0 || (arg0->unk_5F0 & 0x80)) {
         arg0->unk_36A &= ~0x1F;
-        *arg0->unk_36C &= ~0x1F;
+        arg0->unk_36C->button &= ~0x1F;
     }
     if (arg0->unk_3D4->unk_7D != 0 || arg0->unk_3D4->unk_1AC != 0 || arg0->unk_3D4->unk_27 != 0) {
         arg0->unk_36A &= ~0x10;
-        *arg0->unk_36C &= ~0x10;
+        arg0->unk_36C->button &= ~0x10;
     }
     if (arg0->unk_3D4->unk_95 != 0 || (arg0->unk_5FC != 0 && arg0->unk_3D4->unk_1B3 != 0)) {
         arg0->unk_36A &= ~0x1F;
-        *arg0->unk_36C &= ~0x1F;
+        arg0->unk_36C->button &= ~0x1F;
     }
     if (((arg0->unk_2C & 0x100) && arg0->unk_73C == 0) || arg0->unk_73C == 3) {
         arg0->unk_36A &= ~0x10;
-        *arg0->unk_36C &= ~0x10;
+        arg0->unk_36C->button &= ~0x10;
     }
     if (arg0->unk_2C & 0x40) {
         if (arg0->unk_84A != 0) {
             arg0->unk_84A -= D_800BE9E4;
             arg0->unk_36A &= ~0x10;
-            *arg0->unk_36C &= ~0x10;
+            arg0->unk_36C->button &= ~0x10;
             if (arg0->unk_84A <= 0) {
                 arg0->unk_84A = 0;
             }
@@ -1754,15 +1723,10 @@ typedef struct CameraCameraSoundRecord {
     u16 unk_24;
 } CameraCameraSoundRecord;
 s32 func_151277B0(CameraCameraSoundRecord *, s32, s32, s32, s32, s32, u16 *);
-typedef struct CameraCameraPad {
-    u16 buttons;
-    s8 stick_x;
-    s8 stick_y;
-} CameraCameraPad;
 
 s32 func_15126378(CameraCameraControl *arg0) {
     CameraCameraPlayerState *state;
-    CameraCameraTarget *player;
+    struct127 *player;
     f32 ratio;
     f32 aspect;
     f32 min_zoom;
@@ -1787,25 +1751,25 @@ s32 func_15126378(CameraCameraControl *arg0) {
     min_zoom = -(D_800BE628[arg0->unk_23D].scale_x - 5.0f);
     zoom_step = D_800BE628[arg0->unk_23D].scale_x * 0.02f;
     mode = arg0->unk_23E;
-    if ((mode == 0xC && arg0->unk_3D0->unk_84 != 0x76) || mode == 0x1B) {
+    if ((mode == 0xC && arg0->unk_3D0->unk84.uh != 0x76) || mode == 0x1B) {
         arg0->unk_36A |= 0x10;
-        *arg0->unk_36C |= 0x10;
+        arg0->unk_36C->button |= 0x10;
     }
     if (state->unk_197 == 0 &&
-        (((CameraCameraPad *)arg0->unk_36C)->stick_x != 0 || ((CameraCameraPad *)arg0->unk_36C)->stick_y != 0)) {
+        (arg0->unk_36C->stick_x != 0 || arg0->unk_36C->stick_y != 0)) {
         state->unk_194 = 1;
     }
-    if (arg0->unk_3D0->unk_65 != 0) {
-        player = &((CameraCameraTarget *)D_800CC2D0)[arg0->unk_3D0->unk_65 - 1];
+    if (arg0->unk_3D0->unk65 != 0) {
+        player = &D_800CC2D0[arg0->unk_3D0->unk65 - 1];
     } else {
         player = arg0->unk_3D0;
     }
     active = state->unk_11A == 2 || mode == 0x1B || mode == 0x1F || mode == 0x29;
     if ((mode == 0x23 || mode == 0x24 || mode == 0x16 || mode == 0x18 || mode == 0x41 || mode == 0xC ||
          mode == 0x14 || mode == 0x3F || mode == 0x1B || mode == 0x1F || mode == 0x29) &&
-        (*arg0->unk_36C & 0x10) && active &&
-        ((s32)arg0->unk_3D0->unk_28 == 0 || (s32)player->unk_28 == 0) &&
-        arg0->unk_3D0->unk_104 == 0 && state->unk_197 == 0) {
+        (arg0->unk_36C->button & 0x10) && active &&
+        ((s32)arg0->unk_3D0->unk28 == 0 || (s32)player->unk28 == 0) &&
+        arg0->unk_3D0->stunned == 0 && state->unk_197 == 0) {
         // RULE-EXCEPTION: frame and block local, the reference reserves a home at sp+0x74 that no instruction touches and loads mode (lw a2,0xB4(sp)) at 0x15126B90 after the status load; inlined into the angle expression the frame is 0xc8 not 0xd0 (score 3357), declared at function top 60, inside the inner if 325
         f32 offset;
 
@@ -1813,11 +1777,11 @@ s32 func_15126378(CameraCameraControl *arg0) {
         arg0->unk_3D4->unk_198 = 0;
         arg0->unk_73C = 0;
         if ((mode == 0x1F || mode == 0x29) && !(arg0->unk_5F0 & 4)) {
-            offset = player->unk_2E4 * 0.02f;
-            angle = (player->field_40 - 90.0f) - offset;
+            offset = player->unk2E4.h[0] * 0.02f;
+            angle = (player->unk40 - 90.0f) - offset;
             state->unk_194 = 1;
         } else {
-            angle = arg0->unk_3D0->field_40 - 90.0f;
+            angle = arg0->unk_3D0->unk40 - 90.0f;
         }
         func_15048758(&angle);
         radians = angle * 0.017453292f;
@@ -1829,7 +1793,7 @@ s32 func_15126378(CameraCameraControl *arg0) {
                       arg0->unk_5F0 & 0x10);
         arg0->unk_2BC.x = arg0->unk_2F8.x + func_15047D60(radians) * 100.0f;
         // RULE-EXCEPTION: reload, the reference reloads arg0->unk_3D4 (lw t8,0x3D4(s0)) at 0x151266B0; state here scores 1160
-        arg0->unk_2BC.y = arg0->unk_3D0->field_18 + arg0->unk_3D4->unk_114 * 0.75f;
+        arg0->unk_2BC.y = arg0->unk_3D0->y_position + arg0->unk_3D4->unk_114 * 0.75f;
         arg0->unk_2BC.z = arg0->unk_2F8.z + func_15047C00(radians) * 100.0f;
         state->unk_13C = arg0->unk_2F8;
         state->unk_18C = arg0->unk_37C;
@@ -1879,21 +1843,21 @@ s32 func_15126378(CameraCameraControl *arg0) {
                           *(s32 *)&sound, 0x100, 0);
         }
         player->unk_2FC |= 1 << arg0->unk_23D;
-        player->unk_74 |= 1 << arg0->unk_23D;
+        player->unk74 |= 1 << arg0->unk_23D;
     }
     status = state->unk_197;
     if (status == 0) {
         return 0;
     }
     if (status == 2) {
-        buttons = *arg0->unk_36C;
+        buttons = arg0->unk_36C->button;
         func_1512623C((u8 *)player, (u8 *)arg0->unk_3D4, mode, &arg0->unk_2F8.x, &arg0->unk_2F8.y, &arg0->unk_2F8.z,
                       arg0->unk_5F0 & 0x10);
         ratio = arg0->unk_19C / min_zoom;
         ratio = (ratio < 0.0f) ? 0.0f : ((ratio > 1.0f) ? 1.0f : ratio);
         if (!(buttons & 0x10) || mode == 0 || state->unk_1AC != 0 ||
-            (arg0->unk_3D0->unk_1CA == 0 && mode != 0x29) ||
-            (arg0->unk_3D0->unk_104 != 0 && arg0->unk_3D0->unk_65 == 0 && (s32)arg0->unk_3D0->unk_28 != 0 && mode != 0x1F &&
+            (arg0->unk_3D0->health == 0 && mode != 0x29) ||
+            (arg0->unk_3D0->stunned != 0 && arg0->unk_3D0->unk65 == 0 && (s32)arg0->unk_3D0->unk28 != 0 && mode != 0x1F &&
              mode != 0x29)) {
             func_15127EB8((struct108 *)arg0);
             return 0;
@@ -1906,8 +1870,8 @@ s32 func_15126378(CameraCameraControl *arg0) {
             hi = 90.0f;
         }
         t = 1.0f / ((hi - lo) * ratio + lo);
-        dx = (f32)((CameraCameraPad *)arg0->unk_36C)->stick_x * ((CameraCameraPad *)arg0->unk_36C)->stick_x * (t * t) * ((((CameraCameraPad *)arg0->unk_36C)->stick_x < 0) ? -1 : 1);
-        dy = (f32)((CameraCameraPad *)arg0->unk_36C)->stick_y * ((CameraCameraPad *)arg0->unk_36C)->stick_y * (t * t) * ((((CameraCameraPad *)arg0->unk_36C)->stick_y < 0) ? -1 : 1);
+        dx = (f32)arg0->unk_36C->stick_x * arg0->unk_36C->stick_x * (t * t) * ((arg0->unk_36C->stick_x < 0) ? -1 : 1);
+        dy = (f32)arg0->unk_36C->stick_y * arg0->unk_36C->stick_y * (t * t) * ((arg0->unk_36C->stick_y < 0) ? -1 : 1);
         if (mode == 0x1B) {
             dx *= 0.25f;
             dy *= 0.5f;
@@ -1976,9 +1940,9 @@ s32 func_15126378(CameraCameraControl *arg0) {
         arg0->unk_2BC.x = arg0->unk_2F8.x + dir.x;
         arg0->unk_2BC.y = arg0->unk_2F8.y + dir.y;
         arg0->unk_2BC.z = arg0->unk_2F8.z + dir.z;
-        arg0->unk_2A4 = arg0->unk_3D0->field_14;
-        arg0->unk_2A8 = arg0->unk_3D0->field_18;
-        arg0->unk_2AC = arg0->unk_3D0->field_1C;
+        arg0->unk_2A4 = arg0->unk_3D0->x_position;
+        arg0->unk_2A8 = arg0->unk_3D0->y_position;
+        arg0->unk_2AC = arg0->unk_3D0->z_position;
         state->unk_148 = arg0->unk_2BC;
         state->unk_13C = arg0->unk_2F8;
         state->unk_130 = dir;
@@ -2080,9 +2044,9 @@ s32 func_151277B0(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3,
     if (*arg6 == 0x622) {
         *arg6 = 0;
     }
-    arg0->unk_2 = owner->unk_3D0->field_14;
-    arg0->unk_4 = owner->unk_3D0->field_18;
-    arg0->unk_6 = owner->unk_3D0->field_1C;
+    arg0->unk_2 = owner->unk_3D0->x_position;
+    arg0->unk_4 = owner->unk_3D0->y_position;
+    arg0->unk_6 = owner->unk_3D0->z_position;
     if (owner->unk_3D4->unk_197 == 2) {
         if (previous != current) {
             if (timer < 10U) {
@@ -2128,7 +2092,7 @@ void func_15048758(f32 *);
 void func_15049688(void *, f32, void *, f32, f32, f32);
 void func_150627D4(void *);
 
-s32 func_151279A0(struct127 *arg0, CameraCameraPad *arg1) {
+s32 func_151279A0(struct127 *arg0, OSContPad *arg1) {
     CameraCameraPlayerState *target;
     s32 mode;
     Vec3f point;
@@ -2144,12 +2108,12 @@ s32 func_151279A0(struct127 *arg0, CameraCameraPad *arg1) {
     mode = target->unk_78;
     scale = (f32)D_800BE9E4 * 0.016666668f;
     if (mode == 0xC || mode == 0x1B) {
-        arg1->buttons |= 0x10;
+        arg1->button |= 0x10;
     }
     if ((mode == 0x23 || mode == 0x24 || mode == 0x16 || mode == 0x12 ||
          mode == 0x18 || mode == 0x41 || mode == 0xC || mode == 0x14 ||
          mode == 0x3F || mode == 0x1B || mode == 0x1F || mode == 0x29) &&
-        (arg1->buttons & 0x10) && target->unk_197 == 0) {
+        (arg1->button & 0x10) && target->unk_197 == 0) {
         target->unk_197 = 2;
         // RULE-EXCEPTION: uninitialised read, the reference copies origin's home before any store on this path (0x15127A70 addiu $t3,$sp,0x58; 0x15127A80 lw $at,0x0($t3); 0x15127A88 sw $at,0x13C($s0)); dropping the copy scores 3161 with frame 0x70
         target->unk_13C = origin;
@@ -2166,7 +2130,7 @@ s32 func_151279A0(struct127 *arg0, CameraCameraPad *arg1) {
         return 0;
     }
     if (state == 2) {
-        buttons = arg1->buttons;
+        buttons = arg1->button;
         angle = (arg0->unk40 - 90.0f) * 0.017453292f;
         point.x = arg0->x_position;
         point.y = arg0->y_position + (f32)target->unk_114 * 0.75f;
@@ -2234,19 +2198,19 @@ void func_15127EB8(struct108 *arg0)
   index = v1->unk65;
   if (index)
   {
-    v0 = &((struct127 *)D_800CC2D0)[index - 1];
+    v0 = &D_800CC2D0[index - 1];
   }
   else
   {
     v0 = v1;
   }
-  v0->pad2FC[0] &= ~(1 << arg0->unk23D);
+  v0->unk_2FC &= ~(1 << arg0->unk23D);
   v0->unk74 &= ~(1 << arg0->unk23D);
   arg0->unk23C = 1;
 }
 extern void func_1512A390(void);
 
-void func_15127FEC(void *arg0, void *arg1, void *arg2) {
+void func_15127FEC(void *arg0, s32 arg1, f32 arg2) {
     *(s16 *)((u8 *) arg0 + 0x7F4) = 1;
     *(f32 *)((u8 *) arg0 + 0x7F8) = *(f32 *)((u8 *) arg0 + 0x2A4);
     *(f32 *)((u8 *) arg0 + 0x7FC) = *(f32 *)((u8 *) arg0 + 0x2A8);
@@ -2281,8 +2245,8 @@ s32 func_15128030(CameraCameraControl *arg0) {
     case 0:
         return 0;
     case 1:
-        dx = arg0->unk_2F8.x - arg0->unk_3D0->field_14;
-        dz = arg0->unk_2F8.z - arg0->unk_3D0->field_1C;
+        dx = arg0->unk_2F8.x - arg0->unk_3D0->x_position;
+        dz = arg0->unk_2F8.z - arg0->unk_3D0->z_position;
         state->unk_1C = sqrtf(dx * dx + dz * dz);
         arg0->unk_5E8 = 0.0f;
         arg0->unk_660 = 0.0f;
@@ -2309,16 +2273,16 @@ s32 func_15128030(CameraCameraControl *arg0) {
         func_15123568(arg0);
         state->unk_28 = arg0->unk_374;
         arg0->unk_838 = arg0->unk_348;
-        state->unk_10.x = arg0->unk_3D0->field_14;
+        state->unk_10.x = arg0->unk_3D0->x_position;
         func_15124C38(arg0, &state->unk_10.y);
-        state->unk_10.z = arg0->unk_3D0->field_1C;
+        state->unk_10.z = arg0->unk_3D0->z_position;
         angle = state->unk_2C;
         while (angle < 0.0f) {
             angle += 360.0f;
         }
-        arg0->unk_2A4 = arg0->unk_3D0->field_14;
-        arg0->unk_2A8 = arg0->unk_3D0->field_18;
-        arg0->unk_2AC = arg0->unk_3D0->field_1C;
+        arg0->unk_2A4 = arg0->unk_3D0->x_position;
+        arg0->unk_2A8 = arg0->unk_3D0->y_position;
+        arg0->unk_2AC = arg0->unk_3D0->z_position;
         arg0->unk_390 = angle;
         while (arg0->unk_390 < -360.0f) {
             arg0->unk_390 += 360.0f;
@@ -2392,14 +2356,14 @@ void func_151283B8(void *arg0) {
 
 void func_151284C4(CameraCameraTargetState *arg0) {
     u8 temp_v1;
-    CameraCameraTarget *target;
+    struct127 *target;
 
     func_1512C490(arg0);
     target = arg0->field_3D0;
     temp_v1 = arg0->field_23C;
-    arg0->field_2B0 = target->field_14;
-    arg0->field_2B4 = target->field_18;
-    arg0->field_2B8 = target->field_1C;
+    arg0->field_2B0 = target->x_position;
+    arg0->field_2B4 = target->y_position;
+    arg0->field_2B8 = target->z_position;
     if (temp_v1 != 0) {
         arg0->field_23C = temp_v1 - 1;
     }
@@ -2467,7 +2431,7 @@ void func_15128680(s32 arg0) {
 void func_1512868C(u8 *arg0) {
     s32 var_v1;
     s32 temp_v0;
-    u8 *temp_v1;
+    struct127 *temp_v1;
 
     for (var_v1 = 0; var_v1 < 0x15; var_v1++) {
         *(s16 *)(arg0 + 0x20C + var_v1 * 2) = 0;
@@ -2479,11 +2443,11 @@ void func_1512868C(u8 *arg0) {
     *(s16 *)((u8 *)arg0 + 0x1B4) = 3;
     func_15124B18(arg0);
     temp_v0 = *(u8 *)((u8 *)arg0 + 0x23D);
-    temp_v1 = (void *)((temp_v0 * 0x32C) + D_800CC2D0);
+    temp_v1 = &D_800CC2D0[temp_v0];
     *(void **)((u8 *)arg0 + 0x3D0) = temp_v1;
     *(s16 *)((u8 *)arg0 + 0x3CC) = (s16) temp_v0;
     *(s16 *)((u8 *)arg0 + 0x368) = (s16) temp_v0;
-    *(void **)((u8 *)arg0 + 0x3D4) = *(void **)(temp_v1 + 0x31C);
+    *(void **)((u8 *)arg0 + 0x3D4) = temp_v1->unk31C;
     *(f32 *)((u8 *)arg0 + 0x190) = 0.0f;
     *(f32 *)((u8 *)arg0 + 0x198) = 0.0f;
     *(f32 *)((u8 *)arg0 + 0x18C) = 0.0f;
@@ -2494,7 +2458,7 @@ void func_1512868C(u8 *arg0) {
 }
 extern f32 D_800A35AC;
 
-void func_15128774(CameraCameraTargetState *arg0, CameraCameraTarget *arg1) {
+void func_15128774(CameraCameraTargetState *arg0, struct127 *arg1) {
     u8 *camera = (u8 *)arg0;
     u8 *object = (u8 *)arg1;
     f32 coordinate;

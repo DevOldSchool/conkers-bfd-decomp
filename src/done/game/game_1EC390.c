@@ -441,7 +441,7 @@ s32 func_15181CC8(s32);
 extern f32 D_800AA918, D_800AA91C, D_800AA920;
 extern f32 D_800AA924, D_800AA928, D_800AA92C;
 extern f32 D_800BE9A4;
-extern u8 D_800BE9B4, D_800BEAC0, D_800BEAC1, D_800C35EA;
+extern u8 D_800BE9B4, D_800BEAC0, D_800BEAC1, D_800C35EA[2];
 
 void func_151BF81C(void *arg0) {
     f32 amount;
@@ -453,7 +453,7 @@ void func_151BF81C(void *arg0) {
         return;
     }
     if (!(animation->flags & 1)) {
-        if (D_800C35EA == 1) return;
+        if (D_800C35EA[0] == 1) return;
         if (func_15181CC8(0) == 0) return;
         if (func_1517EF00(0) != 0 || D_800BE9B4 != 0) return;
         animation->flags |= 1;

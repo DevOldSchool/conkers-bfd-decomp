@@ -1,6 +1,7 @@
 #include "types.h"
 #include <PR/gbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1A48C0.c
@@ -22,7 +23,7 @@ typedef struct {
     u8 unk_6F;
 } Game1A48C0Object;
 
-typedef struct {
+typedef struct Game1A48C0Effect {
     u8 objectId;
     u8 flags;
     u8 shared;
@@ -56,9 +57,7 @@ f32 func_15047D60(f32);
 f32 func_150484A0(f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern u8 D_800BE9C0;
-extern Game1A48C0Effect *D_800DD410[];
-extern u8 D_800DD418;
+extern struct Game1A48C0Effect *D_800DD410[2];
 
 /* Register a vertex effect on an object and precompute its per-vertex weights. */
 void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 radius, f32 strength, s8 unk_16,

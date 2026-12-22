@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_11F5A0.c
@@ -8,9 +9,6 @@
 
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_100114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
-extern s32 D_800BE9E4;
-extern u8 D_800CC2D0[];
-extern u8 D_800D98F0;
 
 void func_150F20F0(s32 arg0) {
     f32 temp_fv0;
@@ -20,7 +18,7 @@ void func_150F20F0(s32 arg0) {
     s32 sp44;
     u8 *temp_v0;
 
-    temp_v0 = (arg0 * 0x32C) + D_800CC2D0;
+    temp_v0 = (u8 *)&D_800CC2D0[arg0];
     temp_fv1 = *(f32 *)(temp_v0 + 0x14);
     temp_fv0 = *(f32 *)(temp_v0 + 0x1C);
     temp_fv1 *= temp_fv1;
@@ -35,7 +33,7 @@ void func_150F20F0(s32 arg0) {
         return;
     }
     if (6760000.0f < temp_fv1) {
-        func_100114D0(0, (s32)*(f32 *)(arg0 * 0x32C + D_800CC2D0 + 0x18), 0, 0x7FFF,
+        func_100114D0(0, (s32)D_800CC2D0[arg0].y_position, 0, 0x7FFF,
                        0x4E20, 0x4A38, &sp4C, &sp48, &sp44);
         sp4C += 0x80;
         D_800D98F0 = (func_150ADA20() & 0x7F) + 0x80;

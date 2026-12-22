@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_3BA70.c
@@ -10,22 +11,6 @@ void func_15012470(void);
 void func_15008A10(void);
 void func_15012770(void);
 void func_100226F0(void *, s32);
-extern u8 D_800E0950[];
-extern u8 D_800E0964[];
-extern u8 D_800D9921;
-extern u8 D_800D9920;
-extern u8 D_800D9928[];
-extern u8 D_800D9938[];
-extern u8 D_800D9890;
-extern void *D_800D9894;
-extern s32 D_800D98D0[];
-extern s32 D_80088870;
-extern u8 D_800BE500[];
-extern u8 D_800D9950[];
-extern u8 D_80088980;
-extern s32 D_800D9AA0[];
-extern s32 D_800BE4F0;
-extern u8 D_80088B40;
 
 void func_1500E5C0(void) {
     s32 i;
@@ -44,7 +29,7 @@ void func_1500E5C0(void) {
         D_800D9938[j] = 0;
     }
     {
-        s32 *p = D_800D98D0;
+        void **p = D_800D98D0;
 
         D_800D9890 = 0;
         D_800D9894 = 0;
@@ -68,12 +53,6 @@ void func_1500E70C(s32 arg0) {
         func_15011C70();
     }
 }
-extern s32 D_80082FA0;
-extern s8 D_8008FD8C;
-extern u8 D_800DCA20;
-extern f32 D_800DCA24;
-extern s8 D_800DCA28;
-extern f32 D_800DCA2C;
 
 void func_1500E738(void) {
     switch (D_80082FA0) {                           /* switch 1; irregular */
@@ -148,12 +127,11 @@ typedef struct Game3BA70Descriptor {
 } Game3BA70Descriptor;
 
 void func_15189900(void *, u8);
-void func_15195AA8(s32, s32, s32, s32, s32, s32, s32, s32);
-extern u8 D_1000EF40;
-extern s32 D_800B0E00, D_800B0E04, D_800902E8, D_800BE9F0;
+void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
+s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 void func_1500E8C0(void) {
-    func_15195AA8(D_800B0E00, D_800902E8, 0, -1, 0, 0, 0, -6);
+    func_15195AA8(D_800B0E00[0], D_800902E8, 0, -1, 0, 0, 0, -6);
     func_15195AA8(D_800B0E04, D_800902E8, 0, -1, 0, 1, 0, -6);
     // RULE-EXCEPTION: block, descriptor is block-scoped after the two func_15195AA8 calls (tier B); at function scope, or with the calls inside the block, mtc1 $zero,$f0 at 0x1500E934 moves below the field stores and scores 885
     {
@@ -185,15 +163,12 @@ void func_1500E8C0(void) {
         descriptor.depth = 900.0f - descriptor.z;
         func_15189900(&descriptor, 1);
     }
-    func_1000FA64(0x61F, (D_800BE9F0 == 6) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, &D_1000EF40, 0, 0, 0x48, 0);
+    func_1000FA64(0x61F, (D_800BE9F0 == 6) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, D_1000EF40, 0, 0, 0x48, 0);
 }
 /* Call context: func_15195AA8: unique active project prototype */
-void func_15195AA8(s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 D_80090320;
-extern s32 D_800B0E00;
-extern s32 D_800B0E04;
+void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void func_1500EAA0(void) {
-    func_15195AA8(D_800B0E00, D_80090320, 0, -1, 0, 0, 0, -8);
+    func_15195AA8(D_800B0E00[0], D_80090320, 0, -1, 0, 0, 0, -8);
     func_15195AA8(D_800B0E04, D_80090320, 0, -1, 0, 1, 0, -8);
 }

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1D2B10.c
@@ -74,7 +75,6 @@ typedef struct {
 void *func_15149550(f32 *, u8, u8, u8, u8, s32);
 f32 func_150ADA68(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
-extern f32 D_800BE9A4;
 
 void func_151A5660(u8 *arg0) {
     Game1D2B10Emitter *emitter;
@@ -367,7 +367,7 @@ void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
 f32 func_150ADA68(void);
-extern u8 D_800A4AA0[], D_1000EF40[];
+s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 #define RANDOM_U8() ((u8)func_150ADA20())
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
@@ -463,7 +463,6 @@ typedef struct {
     u8 alpha;
 } Game1D3800Owner;
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-extern f32 D_800DD1D8[], D_800DD1E8[];
 
 Game1D3800Vertex *func_151A6350(Game1D3800Owner *owner, s16 arg1) {
     Game1D3800Vertex *vertices;

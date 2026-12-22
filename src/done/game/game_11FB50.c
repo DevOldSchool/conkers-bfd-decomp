@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_11FB50.c
@@ -32,7 +33,7 @@ void func_150F26A0(u8 *actor) {
             if (actor[0x3E8] == 0) {
                 if (0.5f * *(f32 *)(actor + 0x374) <
                     *(f32 *)(actor + 0x370) - *(f32 *)(actor + 0x374)) {
-                    func_15128774((struct CameraCameraTargetState *) actor, *(struct CameraCameraTarget **)(actor + 0x3D0));
+                    func_15128774((struct CameraCameraTargetState *) actor, *(struct127 **)(actor + 0x3D0));
                 }
             }
         }
@@ -82,7 +83,6 @@ void func_150F26A0(u8 *actor) {
     *(u32 *)(actor + 0x84) &= ~0x10U;
 }
 s32 func_1509BFB0(s32, s32, s32, ...);
-extern void *D_800D2E4C;
 
 void func_150F2994(s32 arg0, s32 arg1) {
     register s32 index;
@@ -98,7 +98,7 @@ void func_150F2994(s32 arg0, s32 arg1) {
     } while (index != limit);
     func_1509BFB0(0, 0x405D, saved_arg1);
     func_1509BFB0(0, 0x405F, saved_arg1);
-    if (*(u8 *)((u8 *)D_800D2E4C + 0x15) & 8) {
+    if (D_800D2E4C[0x15] & 8) {
         func_1509BFB0(0, 0x4063, saved_arg1);
         func_1509BFB0(0, 0x4064, saved_arg1);
         func_1509BFB0(0, 0x4065, saved_arg1);

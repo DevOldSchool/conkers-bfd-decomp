@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_A9820.c
@@ -33,35 +34,10 @@ typedef struct GameA9820Owner {
     f32 field_960;
 } GameA9820Owner;
 
-typedef struct GameA9820Actor {
-    s32 field_0;
-    u8 field_4;
-    u8 field_5;
-    u8 pad6[0x36];
-    f32 field_3C;
-    u8 pad40[0x6D];
-    u8 field_AD;
-    u8 padAE[0x36];
-    s16 field_E4;
-    s16 field_E6;
-    u8 padE8[0x54];
-    u8 field_13C;
-    u8 pad13D[0xF];
-    f32 field_14C;
-    f32 field_150;
-    u8 pad154[0x1C4];
-    GameA9820Owner *owner;
-    GameA9820Nested *nested;
-    u8 pad320[0xC];
-} GameA9820Actor;
-
-extern s8 D_8008FD8C;
-extern GameA9820Actor D_800CC2D0[];
-
-void func_1507C3E0(GameA9820Actor *, s16 *, s16 *, s16 *);
+void func_1507C3E0(struct127 *, s16 *, s16 *, s16 *);
 
 void func_1507C370(void) {
-    GameA9820Actor *actor;
+    struct127 *actor;
     GameA9820Nested *nested;
     s32 index;
 
@@ -69,7 +45,7 @@ void func_1507C370(void) {
     index = 0;
     if (D_8008FD8C > 0) {
         do {
-            nested = actor->nested;
+            nested = (GameA9820Nested *)actor->unk31C;
             if (nested != 0) {
                 func_1507C3E0(actor, &nested->field_114, &nested->field_116,
                               &nested->field_118);
@@ -79,7 +55,6 @@ void func_1507C370(void) {
         } while (index < D_8008FD8C);
     }
 }
-extern u8 D_800BE616;
 
 void func_15048758(f32 *);
 void func_150492CC(f32, f32, f32);
@@ -90,7 +65,7 @@ void func_150492CC(f32, f32, f32);
  * MATCH-PENDING, not a natural match: the block marked "Deleted section" below is a placeholder. The rule checker does not
  * flag that block, so this function has to be listed as MATCH-PENDING by hand. The rest of the code follows the ROM.
  */
-void func_1507C3E0(GameA9820Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) {
+void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) {
     f32 height;
     f32 width;
     f32 depth;
@@ -118,23 +93,23 @@ void func_1507C3E0(GameA9820Actor *actor, s16 *heightOut, s16 *widthOut, s16 *de
     // RULE-EXCEPTION: write-only local (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM stores 0.0f to 0x64($sp) at 0x1507C404
     // and never reads it; what the local was for is not known; without it 830.
     unused = 0.0f;
-    if (actor->field_0 == 0) {
+    if (actor->interaction_state == 0) {
         width = depth = 60.0f;
         height = 180.0f;
-    } else if (actor->field_0 == 0x2D) {
-        height = actor->owner->field_960;
-        width = depth = actor->owner->field_95C;
-    } else if (actor->field_0 == 4) {
-        height = actor->field_E6 * 6.0f;
-        width = depth = actor->field_E4 * 3.0f;
-    } else if (actor->field_0 == 0x2C) {
+    } else if (actor->interaction_state == 0x2D) {
+        height = ((GameA9820Owner *)actor->camera)->field_960;
+        width = depth = ((GameA9820Owner *)actor->camera)->field_95C;
+    } else if (actor->interaction_state == 4) {
+        height = actor->unkE6 * 6.0f;
+        width = depth = actor->unkE4 * 3.0f;
+    } else if (actor->interaction_state == 0x2C) {
         width = depth = 80.0f;
         height = 160.0f;
-    } else if (actor->field_5 == 5) {
-        height = actor->field_E6 * 2.0f;
-        width = depth = actor->field_E4;
+    } else if (actor->unk5 == 5) {
+        height = actor->unkE6 * 2.0f;
+        width = depth = actor->unkE4;
     } else {
-        switch (actor->field_4) {
+        switch (actor->id) {
         case 0x0:
         case 0x1:
         case 0x2:
@@ -156,14 +131,14 @@ void func_1507C3E0(GameA9820Actor *actor, s16 *heightOut, s16 *widthOut, s16 *de
         case 0xB1:
         case 0xB2:
         case 0xB4:
-            nested = actor->nested;
+            nested = (GameA9820Nested *)actor->unk31C;
             if (nested != NULL && nested->field_4 != 0) {
                 width = depth = 60.0f;
                 height = 80.0f;
             } else if (nested != NULL && nested->field_17 != 0) {
                 width = depth = 70.0f;
                 height = 300.0f;
-            } else if (actor->field_AD != 0) {
+            } else if (actor->in_water != 0) {
                 height = 180.0f;
                 width = 90.0f;
                 depth = 90.0f;
@@ -171,7 +146,7 @@ void func_1507C3E0(GameA9820Actor *actor, s16 *heightOut, s16 *widthOut, s16 *de
                 depth = width = 60.0f;
                 height = 180.0f;
                 if (nested != NULL) {
-                    if ((actor->owner != NULL && actor->owner->field_73C != 0) || nested->field_197 != 0 ||
+                    if ((actor->camera != NULL && actor->camera->unk73C != 0) || nested->field_197 != 0 ||
                         nested->field_1B3 != 0) {
                         width *= 2.0f;
                         depth *= 2.0f;
@@ -180,7 +155,7 @@ void func_1507C3E0(GameA9820Actor *actor, s16 *heightOut, s16 *widthOut, s16 *de
                 }
             }
             if (nested != NULL && (nested->field_4E & 0xF) == 1 && nested->field_4F == 0 &&
-                actor->field_3C < 40.0f) {
+                actor->xz_velocity < 40.0f) {
                 width = depth = 110.0f;
                 height = 500.0f;
             }
@@ -224,18 +199,18 @@ void func_1507C3E0(GameA9820Actor *actor, s16 *heightOut, s16 *widthOut, s16 *de
             break;
         default:
             scale = FALSE;
-            height = actor->field_E6 * 2.0f;
-            width = depth = actor->field_E4;
+            height = actor->unkE6 * 2.0f;
+            width = depth = actor->unkE4;
             break;
         }
-        if (actor->field_13C > 100 && D_800CC2D0[actor->field_13C - 100].field_4 == 0x13) {
-            depth += 120.0f * actor->field_14C;
-            height += 100.0f * actor->field_150;
+        if (actor->unk13C > 100 && D_800CC2D0[actor->unk13C - 100].id == 0x13) {
+            depth += 120.0f * actor->xz_scale;
+            height += 100.0f * actor->y_scale;
         }
         if (scale) {
-            height *= actor->field_150;
-            width *= actor->field_14C;
-            depth *= actor->field_14C;
+            height *= actor->y_scale;
+            width *= actor->xz_scale;
+            depth *= actor->xz_scale;
         }
     }
     // Deleted section.

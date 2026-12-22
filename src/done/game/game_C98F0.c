@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_C98F0.c
@@ -12,18 +13,11 @@ void func_1501D348(s32, s32, s32, s32, s32);
 void func_15022190(s16, s16, s16, f32);
 void func_150221E8(s16, s16, s16, f32);
 void func_1509C8FC(s32, s32);
-extern s32 D_800BE9F0;
-extern u8 D_800C35C2;
-extern u8 D_800C35C3;
-extern u8 D_800C3C99;
-extern u8 D_800C3C9C;
-extern s32 D_800D3840;
-extern u8 D_800C35EA;
 
 s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {
     case 1:
-        if (D_800C35EA == 0) {
+        if (D_800C35EA[0] == 0) {
             s32 value;
 
             value = D_800BE9F0;
@@ -41,7 +35,7 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 0;
     case 4:
-        if (D_800C35EA == 0) {
+        if (D_800C35EA[0] == 0) {
             s32 saved;
 
             if (D_800D3840 == 6) {
@@ -55,7 +49,7 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 0;
     case 3:
-        if (D_800C35EA == 0) {
+        if (D_800C35EA[0] == 0) {
             s32 value;
             s32 flags;
             s32 extra;
@@ -108,12 +102,6 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
     }
     // RULE-EXCEPTION: fall-off, cases 2/5/6/default reach 0x1509C7B4 with $v0 unset; a final return 0 adds move $v0,$zero and scores 1435
 }
-extern u8 D_800C35C4;
-extern u8 D_800C35E8;
-extern u8 D_800C35EA;
-extern u8 D_800C3C98;
-
-extern u8 D_800C3672;
 
 s32 func_1509C7C8(s32 arg0, s32 arg1, s32 arg2) {
     switch (arg1) {
@@ -121,7 +109,7 @@ s32 func_1509C7C8(s32 arg0, s32 arg1, s32 arg2) {
         if (D_800C35C4 != 0) {
             return 0;
         }
-        if (D_800C35EA == 0) {
+        if (D_800C35EA[0] == 0) {
             return 1;
         }
         if (arg0 == D_800C3C98) {
@@ -129,21 +117,21 @@ s32 func_1509C7C8(s32 arg0, s32 arg1, s32 arg2) {
         }
         return 1;
     case 2:
-        if ((D_800C35EA == 1) && (arg0 == D_800C3C98)) {
+        if ((D_800C35EA[0] == 1) && (arg0 == D_800C3C98)) {
             return 1;
         }
         return 0;
     case 3:
-        if ((D_800C35EA == 1) && (arg0 == D_800C35E8)) {
+        if ((D_800C35EA[0] == 1) && (arg0 == D_800C35E8[0])) {
             return 1;
         }
         return 0;
     case 4:
-        return D_800C35EA != 1;
+        return D_800C35EA[0] != 1;
     case 5:
         return D_800C3672;
     case 6:
-        if ((D_800C35EA == 1) && (arg0 == D_800C35E8)) {
+        if ((D_800C35EA[0] == 1) && (arg0 == D_800C35E8[0])) {
             return 1;
         }
         return 0;

@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1FA770.c
@@ -102,9 +103,6 @@ void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
 }
 
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-extern f32 D_800AAFB4;
-extern f32 D_800AAFB8;
-extern f32 D_800AAFBC;
 
 typedef struct Game1CD4C0Spawn {
     Vec3f position;
@@ -181,8 +179,6 @@ typedef struct Game1FA770Particle {
     f32 angle;
 } Game1FA770Particle;
 
-extern f32 D_800BE9A4;
-
 s32 func_151CD674(u8 *actor) {
     u8 *owner;
     Game1FA770Particle *particles;
@@ -237,7 +233,6 @@ s32 func_151CD674(u8 *actor) {
 f32 func_15047D60(f32);
 f32 func_150ADA68();                                /* extern */
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800BE9A4;
 
 typedef struct Game1FA770Position {
     f32 x, z;
@@ -422,10 +417,6 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern Game1FA770TextureInfo D_80090B60[];
-extern s32 D_800AAEE0[];
-extern s32 D_800A4AC8[][2];
-extern s32 D_800D2C9C;
-extern f32 D_800DD1D8[], D_800DD1E8[];
 
 /*
  * Draws the trail as a ribbon of quads, two vertices per particle.
@@ -633,9 +624,7 @@ void func_151CE51C(void *arg0, void *arg1) {
         }
     }
 }
-extern s32 D_800A5760[];
 extern u8 D_800DCE50[];
-extern s8 D_800DD190[];
 
 void *func_151CE634(s32 arg0) {
     u8 i;

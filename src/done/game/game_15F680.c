@@ -171,9 +171,9 @@ typedef struct {
 
 void func_100043B4(void *, s32);
 void func_151325C8(void *);
-extern Game15F680ListNode *D_800DC460;
-extern Game15F680ListNode *D_800DC464;
-extern s16 D_800DC468[];
+extern struct Game15F680ListNode *D_800DC460;
+extern struct Game15F680ListNode *D_800DC464;
+extern s16 D_800DC468[233];
 extern s32 D_800DC63C;
 extern u8 D_800DC640[];
 
@@ -431,8 +431,8 @@ void *func_15142C10(void *, s32, s32, s32, s32, u8 *);
 s32 func_151462C8(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
 typedef s32 *(*Game15F680Draw)(s32 *, Game15F680TransformState *, s32);
 extern Game15F680Draw D_800899A4[];
-extern u8 D_80083740;
-extern u8 D_800838C0;
+extern u8 D_80083740[];
+extern u8 D_800838C0[];
 
 typedef struct Game15F680Command {
     u32 w0;
@@ -747,7 +747,7 @@ s32 func_151337C0(void *arg0) {
 s32 func_151337C0(void *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 typedef s32 (*Game15F680MotionCallback)(void *, f32, f32, f32, f32, void *);
-extern Game15F680MotionCallback D_80089934[];
+extern s32 (*D_80089934[])(void *, f32, f32, f32, f32, void *);
 
 s8 func_15133894(Game15F680TransformState *state) {
     s8 result;

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_CB1C0.c
@@ -49,7 +50,6 @@ s32 func_1509DDC4(s32 arg0, u16 arg1) {
 void func_15178BE4(u8, void *, s16);
 void func_15178C34(u8, s32, s32, s32, s16);
 s32 func_15084000(s32);
-extern u8 D_800CC2D0;
 
 typedef struct GameCB1C0WordPair { s16 unk0; s16 unk2; } GameCB1C0WordPair;
 typedef struct struct215 { u8 pad0[8]; s32 unk8; union { GameCB1C0WordPair s; struct { s32 unk0; } i; } unkC; s32 unk10; s32 unk14; } struct215;
@@ -58,7 +58,7 @@ s32 func_1509DDFC(s32 arg0, s32 arg1, struct215 *arg2) {
     switch (arg1) {
     case 0: {
         s32 mask = ~0x2000;
-        func_15178BE4(arg0 & 0xFF, &((struct127 *)((u8 *)&D_800CC2D0 + func_15084000(arg2->unk8 & mask) * 0x32C))->x_position, arg2->unkC.s.unk2);
+        func_15178BE4(arg0 & 0xFF, &D_800CC2D0[func_15084000(arg2->unk8 & mask)].x_position, arg2->unkC.s.unk2);
         return 1;
     }
     case 1:

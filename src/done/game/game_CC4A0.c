@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_CC4A0.c
@@ -14,7 +15,6 @@ void func_1509F47C(s32, s32, s32, s32, s32, s32);
 void func_1509F5F4(s32, u32, s32, s32, s32, s32);
 s32 func_1509F6E8(s32, s32, s32, s32, s32);
 void func_15103C14(s32, s32, u32, s32, s32);
-extern s32 D_800D3840;
 
 s32 func_1509EFF0(s32 arg0, s32 *arg1) {
     s32 result;
@@ -149,20 +149,19 @@ void func_1509F47C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
 }
 s32 func_1000F568(s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 D_800D3098;
 
 s32 func_1509F4E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
-    u8 *entry;
+    struct178 *entry;
     s32 limit;
 
-    entry = arg3 * 0x34 + (u8 *)D_800D3098;
-    limit = *(s16 *)(entry + 6);
+    entry = &D_800D3098[arg3];
+    limit = entry->unk_6;
     if (arg4 >= (u32)limit) {
         arg4 = (u32)(limit - 1);
     }
     return func_10010F88(func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF), arg2,
                    0, 0, 0,
-                   *(s16 *)(entry + 0), *(s16 *)(entry + 2), *(s16 *)(entry + 4),
+                   entry->unk0, entry->unk_2, entry->unk4,
                    (s32)arg4, limit);
 }
 /* Call context: func_10010F30: unique active project prototype */

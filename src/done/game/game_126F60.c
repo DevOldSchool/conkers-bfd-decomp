@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_126F60.c
@@ -13,7 +14,6 @@ typedef struct Game126F60Command {
 void func_15110360(s32, void *, f32, f32, f32);
 Game126F60Command *func_15110544(Game126F60Command *, s32, s32, s32, s32, s32, s32, u8);
 void func_150FB4C0(void *, f32 *);
-extern s32 D_80082FA4;
 extern s32 D_800BE628;
 
 typedef struct {

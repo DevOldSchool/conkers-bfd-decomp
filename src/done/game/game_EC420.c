@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_EC420.c
@@ -37,7 +38,6 @@ void func_150BEF7C(s32 arg0) {
         var_s0 = -var_s0;
     } while (var_s1 != 2);
 }
-extern s32 D_800BE9E4;
 
 s32 func_150BF0F4(void *arg0) {
     s32 var_v1;
@@ -128,10 +128,6 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A7A48(void *, void *, void *);
 void func_150A7DA0(void *, f32, f32, f32);
 void func_15043F6C(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern f32 D_800BE9A4;
-extern u8 D_800BE9B4;
-extern u8 D_800BE9C0;
-extern u8 D_800C35E8, D_800C35EA;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -154,9 +150,9 @@ void func_150BF21C(Game150BF21CObj *arg0) {
     spE4 = arg0->pos;
     scale = 0.0f;
     rate = step;
-    if (D_800C35EA == 0) {
+    if (D_800C35EA[0] == 0) {
         skip = 0;
-    } else if (D_800C35E8 == 1) {
+    } else if (D_800C35E8[0] == 1) {
         skip = 0;
     } else {
         skip = 1;
@@ -242,8 +238,6 @@ s32 func_150825C0(s32, s32);
 s32 func_15083E0C(u8);
 void *func_15083E90(u8);
 void func_1511B51C(void *);
-extern s32 D_800902B8;
-extern f32 D_800A0124, D_800A0128, D_800A012C, D_800A0130;
 extern u8 *D_800D20FC;
 
 void func_150BF760(u8 *arg0) {
@@ -253,7 +247,7 @@ void func_150BF760(u8 *arg0) {
     s32 index;
     f32 ratio = 0.0f;
 
-    if (D_800C35EA != 1 || D_800C35E8 == 1) {
+    if (D_800C35EA[0] != 1 || D_800C35E8[0] == 1) {
         func_1511B51C(arg0);
         if (*(void **)(arg0 + 0x124) == 0) {
             *(void **)(arg0 + 0x124) = func_15195FB0((struct CharacterFlamethrowerDispatch *)arg0, D_800902B8, 1, -1, 0, 0, -8);
@@ -346,8 +340,6 @@ void func_1518B6B0(f32, f32, f32, u8, s32);
 void func_1518CD20(void *, u8, s32);
 void *func_151D8868(u8 *, s32, u8, s32);
 s32 func_151EF610(void);
-extern u8 D_800BE9EB;
-extern struct127 D_800CC2D0[];
 extern GameEC420Lift *D_800DBEF4;
 
 /* Move the platform and keep its paired section at the same displacement. */
@@ -525,12 +517,6 @@ typedef struct GameEC420Spawn {
 struct Blood36C3CActor;
 void func_15136C3C(struct Blood36C3CActor *, u8, u8, u8, u8, u8, u8, s32);
 void func_15153634(GameEC420Spawn *, u8, u8, s32);
-extern f32 D_800A0134;
-extern f32 D_800A0138;
-extern f32 D_800A013C;
-extern f32 D_800A0140;
-extern f32 D_800A0144;
-extern f32 D_800A0148;
 
 void func_150BFFE0(void *arg0) {
     f32 position[3];
@@ -727,15 +713,6 @@ typedef struct GameEC420Packet {
 
 void func_15150400(s32 *, s16 *, u8, s32);
 extern GameEC420Head D_800A0108;
-extern f32 D_800A0170;
-extern f32 D_800A0174;
-extern f32 D_800A0178;
-extern f32 D_800A017C;
-extern f32 D_800A0180;
-extern f32 D_800A0184;
-extern f32 D_800A0188;
-extern f32 D_800A018C;
-extern f32 D_800A0190;
 
 void func_150C04C0(void *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s32 arg5) {
     GameEC420Packet packet;
@@ -815,14 +792,6 @@ typedef struct GameEC420CollisionPacket {
 f32 func_150ADA68(void);
 s32 func_15133B98(void *, f32, f32, f32, f32, s32);
 extern GameEC420Head D_800A010C;
-extern f32 D_800A0194;
-extern f32 D_800A0198;
-extern f32 D_800A019C;
-extern f32 D_800A01A0;
-extern f32 D_800A01A4;
-extern f32 D_800A01A8;
-extern f32 D_800A01AC;
-extern f32 D_800A01B0;
 
 s32 func_150C0648(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     s32 enabled;

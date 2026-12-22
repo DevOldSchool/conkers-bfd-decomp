@@ -1,18 +1,14 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_44A90.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
 
-extern u8 D_800BE616;
-extern u8 D_800D2456;
-extern u8 D_800D2457;
-extern void *D_800D2E4C;
-
 void func_150175E0(void) {
-    if ((D_800BE616 == 0) && !(*(u8 *)((u8 *)D_800D2E4C + 0x18) & 1)) {
+    if ((D_800BE616 == 0) && !(D_800D2E4C[0x18] & 1)) {
         D_800D2457 = D_800D2456 = 3;
         return;
     }
@@ -22,23 +18,9 @@ void func_150175E0(void) {
 void func_100226F0(void *arg0, s32 arg1, void *arg2);
 void func_15048134(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 
-extern f32 D_800968B0;
-
-extern s16 D_8009DCB4[3];
-extern u8 D_800D23D0;
-extern f32 D_800D2410;
-extern Vec3f D_800D2428;
-extern Vec3f D_800D2438;
-extern s32 D_800D2444;
-extern u8 D_800D2454;
-extern u8 D_800D2458;
-extern s32 D_800D245C;
+extern struct GameBC510Node *D_800D245C;
 extern u8 D_800D2460;
-extern u8 D_800D246D;
-extern u8 D_800D247D;
-extern s32 D_800D24C0;
-extern u8 D_800D24C8;
-extern s32 D_800D2588;
+extern struct GameBC510DisplayState D_800D24C8;
 
 void func_15017640(void) {
     f32 *value;
@@ -47,17 +29,17 @@ void func_15017640(void) {
 
     D_800D2458 = 0;
     D_800D2588 = 0;
-    D_800D2438.x = 0.0f;
-    D_800D2438.y = 0.0f;
-    D_800D2438.z = 0.0f;
+    D_800D2438[0] = 0.0f;
+    D_800D2438[1] = 0.0f;
+    D_800D2438[2] = 0.0f;
     D_800D2428.x = D_8009DCB4[0];
     D_800D2428.y = D_8009DCB4[1];
     D_800D2428.z = D_8009DCB4[2];
     D_800D2444 = 0;
-    D_800D245C = 0;
+    D_800D245C = NULL;
 
     for (entryIndex = 0; entryIndex < 6; entryIndex++) {
-        (&D_800D2410)[entryIndex] = 1.0f;
+        D_800D2410[entryIndex] = 1.0f;
     }
 
     for (entryIndex = 0; entryIndex < 6; entryIndex++) {
@@ -66,6 +48,6 @@ void func_15017640(void) {
     }
     D_800D24C0 = 0;
 
-    func_100226F0(&D_800D24C8, 0xC0, &D_800D2438);
+    func_100226F0(&D_800D24C8, 0xC0, D_800D2438);
     func_15048134(&D_800D23D0, &D_800D2454, 50.0f, 60.6f, 53.0f, D_800968B0, 1.0f);
 }

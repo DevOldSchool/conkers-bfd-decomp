@@ -22,7 +22,7 @@ typedef union Game70200Command {
     u64 alignment;
 } Game70200Command;
 
-s32 func_15043384(Gfx *dl);
+Gfx *func_15043384(Gfx *dl);
 extern s32 D_800CBD64;
 void *func_10022EC0(void *, const void *, u32);
 
@@ -353,13 +353,13 @@ void func_150428D4(void *, s32 *, s32 *, s32 *);
 s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
 void *func_151ED430(void *, Game70200TextureInfo *, s32, s32, s32, s32, f32, s32);
 extern s32 D_80082FA4;
-extern u8 D_800859A0[];
+extern Gfx D_800859A0[];
 extern f32 D_8008FE1C;
 extern f32 D_8008FE20;
 extern s32 D_800BE9AC;
 extern Game70200TextureInfo D_80090060;
 
-s32 func_15043384(Gfx *dl) {
+Gfx *func_15043384(Gfx *dl) {
     /* The unit's last .data word, 0x80085CD0 (evidence: docs/evidence/data-layout/game_unit_data.md). */
     static s32 frameCounter = 0;
     s32 width;
@@ -494,7 +494,7 @@ s32 func_15043384(Gfx *dl) {
     D_800CBD64 = 0;
     D_800CBD68 = 0;
     D_800CBD78 = 0;
-    return (s32)dl;
+    return dl;
 }
 typedef struct Game70200Entry {
     s32 field_0;

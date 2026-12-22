@@ -151,8 +151,8 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern u8 D_80090D70[];
-extern s32 D_800A4AC8[][2];
-extern s32 D_800D2C9C;
+extern s32 D_800A4AC8[28][2];
+extern u32 D_800D2C9C;
 
 typedef struct {
     u8 pad0[0xC];

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_path.h"
 
 /*
  * Reviewed source unit: src/game/game_50D80.c
@@ -47,8 +48,8 @@ typedef struct Game50D80FadeOwner {
     Game50D80Fade *fade;
 } Game50D80FadeOwner;
 void func_10004074(s32);
-extern s32 D_800BE9E4, D_800C35B0[], D_800C3640[];
-extern u8 D_800C35E8[], D_800C3C88, D_800C3C89;
+extern s32 D_800BE9E4, D_800C35B0[2], D_800C3640[];
+extern u8 D_800C35E8[2], D_800C3C88, D_800C3C89;
 extern Game50D80DispatchState *D_800C3958[];
 
 s32 func_150238D8(Game50D80FadeOwner *arg0, s32 arg1, u32 *arg2,
@@ -309,7 +310,7 @@ void func_150241B4(Game50D80QueueEntry *queue, s32 *count, s32 record, s32 track
 void func_15024130(s32, s32);
 void func_150241B4(Game50D80QueueEntry *, s32 *, s32, s32, s32, s32, s32);
 extern s32 D_800C35B8[];
-extern u8 D_800C35C0[], D_800C35EA[], D_800C363A[], D_800C3C8C;
+extern u8 D_800C35C0[], D_800C35EA[2], D_800C363A[], D_800C3C8C;
 extern u8 D_800C3638;
 
 void func_150242F8(s32 mode, s32 owner) {
@@ -418,62 +419,6 @@ typedef struct Game50D80ActorLink {
     s8 unk_4E;
 } Game50D80ActorLink;
 
-typedef struct Game50D80Actor {
-    u8 pad0[4];
-    u8 type;
-    u8 unk_5;
-    u8 pad6[0x1A];
-    f32 unk_20;
-    f32 unk_24;
-    u8 pad28[0x13];
-    u8 unk_3B;
-    f32 unk_3C;
-    u8 pad40[0x1C];
-    u32 unk_5C;
-    u8 pad60[5];
-    u8 unk_65;
-    u8 pad66[2];
-    s8 unk_68[4];
-    s8 unk_6C[0x28];
-    s32 unk_94;
-    u8 pad98[4];
-    s32 unk_9C;
-    void *unk_A0;
-    u8 unk_A4;
-    u8 unk_A5[3];
-    u8 padA8;
-    s8 unk_A9;
-    u8 padAA[0x1E];
-    f32 unk_C8;
-    s16 unk_CC;
-    u8 padCE[0x2A];
-    s32 unk_F8;
-    u8 padFC[5];
-    u8 unk_101;
-    u8 pad102[0x22];
-    s8 unk_124;
-    u8 pad125[0xF];
-    s8 unk_134;
-    s8 unk_135;
-    u8 pad136[6];
-    s8 unk_13C;
-    u8 pad13D[0x8C];
-    s8 unk_1C9;
-    u8 pad1CA[0x35];
-    u8 unk_1FF;
-    u8 pad200;
-    s8 unk_201;
-    u8 pad202[4];
-    u8 unk_206;
-    u8 pad207;
-    s8 unk_208;
-    u8 pad209[0xDB];
-    s32 unk_2E4[3];
-    u8 pad2F0[0x2C];
-    Game50D80ActorLink *link;
-    u8 pad320[0xC];
-} Game50D80Actor;
-
 typedef struct Game50D80Object {
     u8 pad0[0x6E];
     u8 unk_6E;
@@ -502,7 +447,7 @@ typedef struct Game50D80Model {
 } Game50D80Model;
 
 typedef struct Game50D80ActorRef {
-    Game50D80Actor *actor;
+    struct127 *actor;
     u8 type;
 } Game50D80ActorRef;
 
@@ -561,61 +506,58 @@ void *func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
 extern s8 D_800E0BF4;
 extern u8 D_800BEAAB;
 extern s32 D_80090214[];
-extern u8 **D_800C35E0[];
+extern u8 **D_800C35E0[2];
 extern Game50D80DispatchEntry *D_800C35F0[];
 extern u8 D_800C35F8;
-extern u8 D_800DBFF4;
+extern u8 D_800DBFF4[4];
 extern struct108 *D_800DBFF0;
 extern Game50D80Pad8 *D_800B0DF0;
 extern Game50D80Model *D_800D1C90[];
-extern Game50D80Actor D_800CC2D0[];
+extern struct127 D_800CC2D0[26];
 extern s32 D_80041FDC;
 extern s32 D_800BE9E8;
-extern s8 D_800BE9ED;
+extern u8 D_800BE9ED;
 extern s32 D_800BE9F0;
-extern s8 D_800BEA0C;
-extern s8 D_800C35C2;
-extern s8 D_800C35C3;
+extern u8 D_800BEA0C;
+extern u8 D_800C35C2;
+extern u8 D_800C35C3;
 extern f32 D_800C364C;
 extern f32 D_800C3650;
-extern u8 D_800C3654[];
-extern u8 D_800C3656[];
-extern u8 D_800C3658[];
+extern u8 D_800C3654[2];
+extern u8 D_800C3656[2];
+extern u8 D_800C3658[2];
 extern u8 D_800C365A[];
-extern u8 D_800C365C[];
-extern u8 D_800C365E[];
-extern u8 D_800C3660[];
-extern s8 D_800C3662;
+extern u8 D_800C365C[2];
+extern u8 D_800C365E[2];
+extern u8 D_800C3660[2];
+extern u8 D_800C3662;
 extern f32 D_800C3674;
 extern f32 D_800C3678;
 extern s32 D_800C367C;
 extern u8 D_800C3680;
-extern s8 D_800C3681;
-extern s8 D_800C3682;
-extern s8 D_800C3683;
+extern u8 D_800C3681;
+extern u8 D_800C3682;
+extern u8 D_800C3683;
 extern u8 D_800C3C8B;
 extern u8 D_800C3C8D;
 extern u8 D_800C3C9D;
 extern s16 D_800C3C9E;
 extern u8 D_800C3E78;
-extern void *D_800D154C;
-extern s8 D_800D18D0;
+extern struct127 *D_800D154C;
+extern u8 D_800D18D0;
 extern s32 D_800D2450;
-typedef struct Game50D80Entry34 {
-    u8 pad0[0x34];
-} Game50D80Entry34;
-extern Game50D80Entry34 *D_800D3098;
+extern struct178 *D_800D3098;
 extern u8 D_800D9890;
 extern f32 D_800D9B1C;
 extern f32 D_800D9B20;
 extern u8 D_800DBEAC;
-extern s16 D_800DDE08;
-extern s16 D_800DDE10;
-extern void *D_800DDE18;
+extern u16 D_800DDE08;
+extern u16 D_800DDE10[4];
+extern f32 *D_800DDE18;
 extern u8 D_800DDE40;
-extern void *D_800DDE44;
-extern void *D_800DDE48;
-extern void *D_800DDE4C;
+extern f32 *D_800DDE44;
+extern f32 *D_800DDE48;
+extern f32 *D_800DDE4C;
 
 /*
  * This unit's .data section runs from 0x80084110 to 0x8008415A plus end-of-object padding to
@@ -626,7 +568,7 @@ extern void *D_800DDE4C;
 u8 D_80084110[6] = { 0x00, 0x00, 0x00, 0xFF, 0xFF, 0xFF };
 
 s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
-                  Game50D80Actor *actor, Game50D80Object *object, void *state, s32 flag) {
+                  struct127 *actor, Game50D80Object *object, void *state, s32 flag) {
     if (D_800E0BF4 != 0 && (record->kind == 7 || record->kind == 0xE || record->kind == 0xF ||
                             record->kind == 0x10 || record->kind == 0x12)) {
         s32 index;
@@ -756,7 +698,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
         }
         if (D_800C35F0[arg4][record->value].kind == 1 && D_800C35F8 != record->value) {
             D_800C35F8 = record->value;
-            D_800DBFF4 = 4;
+            D_800DBFF4[0] = 4;
             D_800DBFF0->unk5F0 |= 4;
         }
     } else if (record->kind == 9) {
@@ -774,7 +716,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
         if (value == 0) {
             value = 0xFF;
         }
-        actor->unk_1C9 = value;
+        actor->unk1C9 = value;
     } else if (record->kind == 5) {
         if (record->value == 0x3B) {
             if (record->field4 == 0) {
@@ -810,9 +752,9 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 return 1;
             }
             if (record->field4 == 0) {
-                actor->unk_A5[0] = tint[record->field5][0];
-                actor->unk_A5[1] = tint[record->field5][1];
-                actor->unk_A5[2] = tint[record->field5][2];
+                actor->unk_A5 = tint[record->field5][0];
+                actor->unk_A6 = tint[record->field5][1];
+                actor->unk_A7 = tint[record->field5][2];
                 actor->unk_A4 = 1;
                 actor->unk_A0 = &D_800C3958[arg4][arg1].unk_30;
             } else {
@@ -835,9 +777,9 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             if (actor == NULL) {
                 return 1;
             }
-            actor->unk_1FF = !record->field4;
-            if (actor->unk_1FF) {
-                actor->unk_1FF += record->field5;
+            actor->unk1FF = !record->field4;
+            if (actor->unk1FF) {
+                actor->unk1FF += record->field5;
             }
             if (record->field4 == 0) {
                 actor->unk_201 = record->unk_6;
@@ -978,7 +920,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                     Game50D80ActorRef ref;
 
                     ref.actor = actor;
-                    ref.type = actor->unk_3B;
+                    ref.type = actor->unique_id;
                     func_15191B8C(&ref, 0x50);
                 } break;
             }
@@ -1019,7 +961,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 Game50D80ActorRef ref;
 
                 ref.actor = actor;
-                ref.type = actor->unk_3B;
+                ref.type = actor->unique_id;
                 func_15147D64((s32)&ref, 7);
             }
         } else if (record->value == 0x30) {
@@ -1074,11 +1016,11 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 mask <<= 16;
                 mask |= record->unk_6;
                 if (record->field5 == 0) {
-                    actor->unk_94 = mask;
+                    actor->unk94 = mask;
                 } else if (record->field5 == 1) {
-                    actor->unk_94 |= mask;
+                    actor->unk94 |= mask;
                 } else {
-                    actor->unk_94 &= ~(mask | 1);
+                    actor->unk94 &= ~(mask | 1);
                 }
             }
         } else if (record->value == 0x3D) {
@@ -1088,12 +1030,12 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 if (record->field4 == 0) {
                     slot = func_15083FB0(record->unk_6);
                     if (slot != -1) {
-                        actor->unk_101 |= 4;
-                        actor->unk_65 = slot + 1;
-                        actor->unk_5C = record->field5;
+                        actor->unk101 |= 4;
+                        actor->unk65 = slot + 1;
+                        actor->unk5C = record->field5;
                     }
                 } else {
-                    actor->unk_65 = 0;
+                    actor->unk65 = 0;
                 }
             }
         } else if (record->value == 0x42) {
@@ -1135,12 +1077,13 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
         } else if (record->value == 0x49) {
             if (actor != NULL) {
                 if (record->field4 < 3) {
-                    actor->unk_2E4[record->field4] = record->unk_6;
+                    /* word 0 to 2: unk2E4, unk2E8, unk2EC */
+                    (&actor->unk2E4.w)[record->field4] = record->unk_6;
                 }
             }
         } else if (record->value == 0x4B) {
             if (actor != NULL) {
-                actor->unk_9C = (record->unk_6 & 0xFFFF) | ((record->field5 & 0xFF) << 16) | ((record->field4 & 0xFF) << 24);
+                actor->unk9C = (record->unk_6 & 0xFFFF) | ((record->field5 & 0xFF) << 16) | ((record->field4 & 0xFF) << 24);
             }
         } else if (record->value == 0x4A) {
             if (record->field4 == 0) {
@@ -1156,24 +1099,24 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             D_800C3C8B = 1;
         } else if (record->value == 0x5A) {
             D_800C3E78 = actor - D_800CC2D0;
-            if (actor->type == 0x53) {
-                actor->unk_124 = 0;
+            if (actor->id == 0x53) {
+                actor->unk124 = 0;
                 func_15052F9C(actor, 156.0f, 1, 4, 0, 0xA, 0xFF, 0, 1, 0);
-            } else if (actor->type == 0x28) {
-                actor->unk_124 = 0;
+            } else if (actor->id == 0x28) {
+                actor->unk124 = 0;
                 func_15052F9C(actor, 180.0f, 5, 0x44, 1, 1, 0xFF, 0, 1, 0);
-            } else if (actor->type == 0x21) {
-                actor->unk_124 = 0;
+            } else if (actor->id == 0x21) {
+                actor->unk124 = 0;
                 func_15052F9C(actor, 156.0f, 0x19, 4, 0, 0xF, 0xFF, 0, 1, 0);
             }
         } else if (record->value == 0x71) {
-            D_800CC2D0[0].unk_CC = 0;
-            D_800CC2D0[0].link->unk_4E = 0;
-            D_800CC2D0[0].unk_65 = 0;
-            D_800CC2D0[0].link->unk_27 = 0;
-            D_800CC2D0[0].unk_F8 &= ~0x01000000;
+            D_800CC2D0[0].unkCC = 0;
+            ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_4E = 0;
+            D_800CC2D0[0].unk65 = 0;
+            ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_27 = 0;
+            D_800CC2D0[0].unkF8 &= ~0x01000000;
             if (actor != NULL) {
-                actor->unk_13C = 0;
+                actor->unk13C = 0;
             }
         } else if (record->value == 0x37) {
             s32 time;
@@ -1191,7 +1134,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 func_1517F488(glow[record->field5][0], glow[record->field5][1], glow[record->field5][2],
                               alpha, time, 0);
             } else {
-                D_800DDE10 = 0;
+                D_800DDE10[0] = 0;
             }
         } else if (record->value == 0x38) {
             s32 time;
@@ -1262,30 +1205,30 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
         } else if (record->value == 0x69) {
             if (actor != NULL) {
                 if (record->field4 == 0) {
-                    actor->unk_24 = 4.0f;
-                    actor->unk_20 = 20.0f;
+                    actor->gravity = 4.0f;
+                    actor->y_velocity = 20.0f;
                 } else if (record->field4 == 1) {
-                    actor->unk_24 = 0.0f;
-                    actor->unk_20 = 0.0f;
+                    actor->gravity = 0.0f;
+                    actor->y_velocity = 0.0f;
                 } else if (record->field4 == 2) {
                     func_150836CC(actor, 0x11);
-                    actor->unk_A9 = 0;
+                    actor->unkA9 = 0;
                 } else if (record->field4 == 3) {
                     D_800C3E78 = actor - D_800CC2D0;
-                    D_800CC2D0[0].unk_13C = D_800C3E78 + 100;
-                    D_800CC2D0[0].unk_3C = 0.0f;
-                    D_800CC2D0[0].link->unk_18 = 0;
+                    D_800CC2D0[0].unk13C = D_800C3E78 + 100;
+                    D_800CC2D0[0].xz_velocity = 0.0f;
+                    ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_18 = 0;
                     func_1505959C(actor, 0, &D_800C3E78);
-                    actor->unk_5C = 9;
-                    actor->unk_65 = 1;
-                    actor->unk_101 |= 4;
+                    actor->unk5C = 9;
+                    actor->unk65 = 1;
+                    actor->unk101 |= 4;
                 } else if (record->field4 == 4) {
-                    D_800CC2D0[0].link->unk_17 = 1;
+                    ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_17 = 1;
                 } else if (record->field4 == 5) {
                     D_800D154C = actor;
                     func_15073F1C();
                 } else if (record->field4 == 6) {
-                    actor->link->unk_4E = 0;
+                    ((Game50D80ActorLink *)actor->unk31C)->unk_4E = 0;
                 }
             }
         } else if (record->value == 0x6A) {
@@ -1307,7 +1250,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             D_800C3C8C = 1;
         } else if (record->value == 0x72) {
             if (actor != NULL) {
-                actor->unk_C8 = D_800D1C90[actor->type]->unk_6;
+                actor->unk_C8 = D_800D1C90[actor->id]->unk_6;
             }
         } else if (record->value == 0x78) {
             D_800C3C8D = 1;
@@ -1324,7 +1267,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
         } else if (record->value == 0x7D) {
             if (actor != NULL) {
                 if (record->field4 == 0) {
-                    actor->unk_5 = 1;
+                    actor->unk5 = 1;
                 }
             }
         } else if (record->value == 0x7E) {
@@ -1387,17 +1330,9 @@ typedef struct Game50D80Link {
     s16 kind;
 } Game50D80Link;
 
-typedef struct Game50D80KindInfo {
-    u8 pad0[4];
-    s16 group;
-} Game50D80KindInfo;
-
-/* struct127 view for the fields inside its pad2D4/pad2F0 */
+/* struct127 view: unk_2F4 as the list of effect links */
 typedef struct Game50D80ActorView {
-    u8 pad0[0x2D8];
-    f32 scale;
-    f32 inverseScale;
-    u8 pad2E0[0x14];
+    u8 pad0[0x2F4];
     Game50D80Link *links;
 } Game50D80ActorView;
 
@@ -1509,11 +1444,11 @@ void func_151C329C(f32 *, u8, s32);
 void *func_151C62D0(void *, u8, u8, void *, s16, u8, s32);
 void func_151CFA4C(void *, u8, s32);
 void func_151DBAA8(f32 *, s32, u8, u8, s32);
-extern Game50D80KindInfo *D_8008ABE8[];                             /* unknown layout; byte-addressed storage */
+extern s16 (*D_8008ABE8[28])[4];                             /* s16 ids per kind: query, signal, two parent kinds; -1 = none */
 extern s32 D_8008CA50;
-extern u8 D_800AAA90[];                             /* unknown layout; byte-addressed storage */
-extern s16 *D_800C3868[][30];                             /* unknown layout; byte-addressed storage */
-extern u8 *D_800C3960[][30];                             /* unknown layout; byte-addressed storage */
+extern f32 D_800AAA90[3];
+extern GameSpatialPoint *D_800C3868[2][30];
+extern u8 *D_800C3960[2][30];
 
 typedef struct Game50D80Packet6D4 {
     s32 unk00;
@@ -1733,9 +1668,9 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 Vec3f from;
                 Vec3f to;
 
-                from.x = D_800C3868[arg4][arg1][0];
-                from.y = D_800C3868[arg4][arg1][1];
-                from.z = D_800C3868[arg4][arg1][2];
+                from.x = D_800C3868[arg4][arg1]->x;
+                from.y = D_800C3868[arg4][arg1]->y;
+                from.z = D_800C3868[arg4][arg1]->z;
                 to.x = D_800C3958[arg4][arg1].x;
                 to.y = D_800C3958[arg4][arg1].y + D_800C3958[arg4][arg1].unk_38;
                 to.z = D_800C3958[arg4][arg1].z;
@@ -1744,7 +1679,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 break;
             case 0:
             default:
-                func_150E1AB0(0, D_800C3868[arg4][arg1][0], D_800C3868[arg4][arg1][1], D_800C3868[arg4][arg1][2], D_800C3958[arg4][arg1].x, D_800C3958[arg4][arg1].y + D_800C3958[arg4][arg1].unk_38, D_800C3958[arg4][arg1].z, 40.0f, 0.0f, 8.0f, 60.0f, 0x258, 0x23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                func_150E1AB0(0, D_800C3868[arg4][arg1]->x, D_800C3868[arg4][arg1]->y, D_800C3868[arg4][arg1]->z, D_800C3958[arg4][arg1].x, D_800C3958[arg4][arg1].y + D_800C3958[arg4][arg1].unk_38, D_800C3958[arg4][arg1].z, 40.0f, 0.0f, 8.0f, 60.0f, 0x258, 0x23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                 break;
             }
         } else if (arg0->id == 0x1C) {
@@ -1964,8 +1899,8 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
 
                         arg5->unk2EC = 1;
                         scale = delta * 0.5f;
-                        ((Game50D80ActorView *) arg5)->scale = scale;
-                        ((Game50D80ActorView *) arg5)->inverseScale = 1.0f / scale;
+                        arg5->unk_2D8[0] = scale;
+                        arg5->unk_2D8[1] = 1.0f / scale;
                         func_150C4120((u8 *) arg5, delta, arg8, 1);
                     }
                     break;
@@ -2036,9 +1971,9 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     Vec3f from;
                     Vec3i to;
 
-                    from.x = D_800C3868[arg4][arg1][0];
-                    from.y = D_800C3868[arg4][arg1][1];
-                    from.z = D_800C3868[arg4][arg1][2];
+                    from.x = D_800C3868[arg4][arg1]->x;
+                    from.y = D_800C3868[arg4][arg1]->y;
+                    from.z = D_800C3868[arg4][arg1]->z;
                     to.x = D_800C3958[arg4][arg1].x;
                     to.y = D_800C3958[arg4][arg1].y;
                     to.z = D_800C3958[arg4][arg1].z;
@@ -2190,7 +2125,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     kind = 0xD;
                 }
                 for (link = ((Game50D80ActorView *) arg5)->links; link != NULL; link = link->next) {
-                    if (link->kind == kind || func_1514D4B8(D_8008ABE8[kind]->group, link->kind) != 0) {
+                    if (link->kind == kind || func_1514D4B8((*D_8008ABE8[kind])[2], link->kind) != 0) {
                         link->target->effect = func_1519E970(delta, (s32) link->target, 0, (s32) &D_800C3958[arg4][arg1].unk_30, (s32) &D_800C3958[arg4][arg1].unk_20, arg8, 0);
                     }
                 }
@@ -2204,7 +2139,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             }
             delta = func_15023BB0((u32) arg0, arg0->type, arg1, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
-                func_1516F2F8((Game50D80Actor *) arg5 - D_800CC2D0, delta, delta, 0, arg8, 0);
+                func_1516F2F8(arg5 - D_800CC2D0, delta, delta, 0, arg8, 0);
             }
         } else if (arg0->id == 0x22) {
             s32 delta;
@@ -2215,7 +2150,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             }
             delta = func_15023BB0((u32) arg0, arg0->type, arg1, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
-                func_1516F1C0((Game50D80Actor *) arg5 - D_800CC2D0, delta, arg8, 0);
+                func_1516F1C0(arg5 - D_800CC2D0, delta, arg8, 0);
             }
         } else if (arg0->id == 0x52) {
             if (arg5 == NULL) {
@@ -2262,7 +2197,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                             f32 *source;
                             f32 *dest;
 
-                            source = (f32 *) D_800AAA90;
+                            source = D_800AAA90;
                             dest = &pos.x;
                             if (func_1514654C(arg5, node, 0, &source, &dest, 1) != 0) {
                                 func_151C5588((s32) arg5, (s32) &pos, 0x46, arg8, 1);
@@ -2716,7 +2651,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             }
             if (arg0->mode == 0) {
                 delta = func_15023BB0((u32) arg0, arg0->type, arg1, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
-                func_1516ED68((Game50D80Actor *) arg5 - D_800CC2D0, delta, arg8, 0);
+                func_1516ED68(arg5 - D_800CC2D0, delta, arg8, 0);
             }
         } else if (arg0->id == 0x39) {
             s32 delta;
@@ -2761,7 +2696,7 @@ void func_15188810(u8 *, s32, s32);
 void func_15188AD0(s32);
 void func_151557FC(s32, s32, f32);
 void func_15155F90(void);
-extern u8 D_800C3C8A;
+extern s8 D_800C3C8A;
 extern u16 D_800C3C8E;
 extern u8 D_800C3E78;
 s32 func_150238D8(Game50D80FadeOwner *, s32, u32 *, s32, s32, s32, s16 *);
@@ -3036,7 +2971,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
 
 
 
-extern u8 D_800C35E8[];
+extern u8 D_800C35E8[2];
 extern Game50D80DispatchEntry *D_800C35F0[];
 extern Game50D80DispatchState *D_800C3958[];
 extern u8 D_800C3C88;

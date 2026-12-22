@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1D3AB0.c
@@ -38,9 +39,6 @@ void func_1508B20C(f32, f32, f32, f32);
 f32 func_15144528(f32, f32, f32);
 f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
-extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
-extern f32 D_800A8DA0, D_800A8DA4, D_800A8DA8, D_800A8DAC;
 
 s32 func_151A6600(u8 *arg0) {
     Game1D3AB0State *state;
@@ -107,13 +105,13 @@ s32 func_151A6600(u8 *arg0) {
     return 1;
 }
 void func_1000FD38(void *, void *, s32, void *);
-extern u8 D_1000EF40;
+s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 void func_151A6AB8(void *arg0) {
     void *temp_a0;
 
     *(s8 *)(*(u8 **)((u8 *)arg0 + 0x110) + 0x14) = 1;
-    func_1000FD38(&D_1000EF40, *(void **)((u8 *)arg0 + 0x110), 0, arg0);
+    func_1000FD38(D_1000EF40, *(void **)((u8 *)arg0 + 0x110), 0, arg0);
     temp_a0 = *(void **)((u8 *)arg0 + 0x120);
     if (temp_a0 != 0) {
         func_1516972C(temp_a0);

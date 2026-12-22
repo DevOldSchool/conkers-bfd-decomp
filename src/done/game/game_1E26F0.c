@@ -70,11 +70,11 @@ f32 sqrtf(f32);
 extern u8 D_8008FB80;
 extern u8 D_8008FB84;
 extern u8 D_80090F68[];
-extern s32 D_800A4AC8[][2];
+extern s32 D_800A4AC8[28][2];
 extern f32 D_800AA400[];
 extern f32 D_800AA40C[];
 extern u8 D_800BE9C0;
-extern s32 D_800D2C9C;
+extern u32 D_800D2C9C;
 
 Gfx *func_151B5328(Gfx *gdl, u8 *arg1, s16 arg2) {
     Game1E26F0State *state;

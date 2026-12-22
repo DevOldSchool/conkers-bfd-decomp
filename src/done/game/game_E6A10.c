@@ -1,15 +1,11 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_E6A10.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
-
-extern f32 D_8009FDD4;
-extern f32 D_8009FDD8;
-extern f32 D_8009FDDC;
-extern f32 D_800BE9A4;
 
 s32 func_150B9560(void *arg0) {
     f32 *p = (f32 *)((u8 *)arg0 + 0x110);
@@ -87,16 +83,6 @@ typedef struct GameE6A10Splash {
     u8 pad150[0x18];
     s32 field168;
 } GameE6A10Splash;
-typedef struct GameE6A10Target {
-    s32 active;
-    u8 pad04[0x10];
-    Vec3f position;
-    u8 pad20[0x1B];
-    u8 state;
-    f32 speed;
-    u8 pad40[0x36];
-    u16 yaw;
-} GameE6A10Target;
 typedef struct GameE6A10Descriptor {
     u8 kind;
     u8 field01;
@@ -147,17 +133,6 @@ void *func_15083E90(u8);
 f32 func_150ADA68(void);
 void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 void func_15151A38(GameE6A10Burst *, u8, s32);
-extern GameE6A10Target *D_80088720;
-extern Vec3f D_80088724;
-extern GameE6A10Target *D_80088730;
-extern s32 D_80088740;
-extern f32 D_8009FDE0;
-extern f32 D_8009FDEC;
-extern f32 D_8009FDF0;
-extern f32 D_8009FDF4;
-extern f32 D_8009FDF8;
-extern f32 D_8009FDFC;
-extern u8 D_800A4AA0[];
 
 s32 func_150B963C(GameE6A10Splash *arg0) {
     f32 distance;
@@ -168,32 +143,32 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
     f32 cosine;
     Vec3f probe;
 
-    if (D_80088730 == NULL || D_80088730->active == 0 || D_80088730->state != 1) {
+    if (D_80088730 == NULL || D_80088730->interaction_state == 0 || D_80088730->unique_id != 1) {
         D_80088730 = func_15083E90(1);
     }
     if (D_80088730 != NULL) {
-        x = D_80088730->position.x;
-        y = D_80088730->position.y;
-        z = D_80088730->position.z;
+        x = D_80088730->x_position;
+        y = D_80088730->y_position;
+        z = D_80088730->z_position;
         distance = (arg0->origin.x - x) * (arg0->origin.x - x) + (arg0->origin.y - y) * (arg0->origin.y - y) +
                    (arg0->origin.z - z) * (arg0->origin.z - z);
         if (distance < arg0->radius * arg0->radius + D_8009FDE0) {
-            if (D_80088730->speed > 15.0f && (func_150ADA20() & 1)) {
+            if (D_80088730->xz_velocity > 15.0f && (func_150ADA20() & 1)) {
                 // RULE-EXCEPTION: block-scope externs, these declarations open a -g3 block here; declared at file scope
                 // 0x150B9870 is `beqz` with `li t2,25` in its delay slot, not `beqzl` with `addiu a0,sp,116` (630)
                 extern f32 D_8009FDE4;
                 extern f32 D_8009FDE8;
 
-                sine = func_151423D8(D_80088730->yaw >> 8);
-                cosine = func_151423D8((D_80088730->yaw >> 8) + 0x40);
+                sine = func_151423D8(D_80088730->unk76 >> 8);
+                cosine = func_151423D8((D_80088730->unk76 >> 8) + 0x40);
                 arg0->field71 = 1;
                 arg0->flags |= 0x7D;
                 arg0->field73 = 1;
                 arg0->field75 = 1;
                 arg0->field78 = 0;
-                arg0->velocity.x = D_80088730->speed * sine * D_8009FDE4;
+                arg0->velocity.x = D_80088730->xz_velocity * sine * D_8009FDE4;
                 arg0->velocity.y = func_150ADA68() * 15.0f + 10.0f;
-                arg0->velocity.z = D_80088730->speed * cosine * D_8009FDE8;
+                arg0->velocity.z = D_80088730->xz_velocity * cosine * D_8009FDE8;
                 arg0->field64 = 0x12C;
                 arg0->flags |= 0x80;
                 arg0->position.x = 0.0f;
@@ -299,13 +274,13 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
             return 0;
         }
     }
-    if (D_80088720 == NULL || D_80088720->active == 0 || D_80088720->state != 1) {
+    if (D_80088720 == NULL || D_80088720->interaction_state == 0 || D_80088720->unique_id != 1) {
         D_80088720 = func_15083E90(1);
     }
     if (D_80088720 != NULL) {
-        D_80088724.x = D_80088720->position.x;
-        D_80088724.y = D_80088720->position.y + 50.0f;
-        D_80088724.z = D_80088720->position.z;
+        D_80088724.x = D_80088720->x_position;
+        D_80088724.y = D_80088720->y_position + 50.0f;
+        D_80088724.z = D_80088720->z_position;
     }
     arg0->position.x += 0.2f * (D_80088724.x - arg0->position.x);
     arg0->position.y += 0.2f * (D_80088724.y - arg0->position.y);

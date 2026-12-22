@@ -144,9 +144,9 @@ words, `research/scan_neighbours.txt`). For 3512:
   arithmetic, so no base constant just below the ID was found either. The
   nearest constants are five `li` of 3500 (`0x15018748`, `0x151185BC`,
   `0x15118610`, `0x1511C230`, `0x1511C31C`); in the C sources they read as a
-  store to the global `D_8002AC64` (`src/game/game_45B80.c:44`) and the
+  store to the global `D_8002AC64` (`src/done/game/game_45B80.c:44`) and the
   second half of the sound-range argument pair `0x5DC, 0xDAC`
-  (`src/done/game/game_144C70.c:498`, `game_1483E0.c:678`), not as resource
+  (`src/done/game/game_144C70.c:455`, `game_1483E0.c:632`), not as resource
   bases.
 - Boot segment (ROM `0x1000..0x42450`): no immediate equals 3512.
 - GAME data: no halfword at an even offset equals 3512 outside the size
@@ -156,7 +156,7 @@ words, `research/scan_neighbours.txt`). For 3512:
   words `0x00000DB8` are RZIP size headers and offset tables
   (`research/scan_refs.txt`).
 - The per-level preload lists behind `D_80082B20` (loop at the end of
-  `func_150031EC`, `src/game/game_305D0.c:142`, loader call at `0x15003468`)
+  `func_150031EC`, `src/done/game/game_305D0.c:139`, loader call at `0x15003468`)
   do not contain the ID.
 
 IDs computed at run time and lists built on the stack remain unexamined. A

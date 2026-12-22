@@ -1,4 +1,6 @@
 #include "types.h"
+#define F3DEX_GBI_2
+#include "PR/gbi.h"
 #include "game_functions.h"
 
 /*
@@ -7,10 +9,10 @@
  */
 
 extern s32 D_800B0E30;
-extern s32 D_800B0E34;
-extern s32 D_800B0E00[];
+extern u8 *D_800B0E34;
+extern Gfx *D_800B0E00[4];
 extern s32 D_800D3300[];
-void func_15001460(s32);
+void func_15001460(s8 *);
 void func_15001970(void);
 void func_15002754(void);
 void func_1510F800(s32);
@@ -25,14 +27,14 @@ void func_15003120(s32 arg0, s32 arg1, s32 arg2) {
     s32 i;
 
     ((s32 *)D_800B0E30)[arg0] = arg2;
-    ((u8 *)D_800B0E34)[arg0] = 0;
+    D_800B0E34[arg0] = 0;
     if (arg2 != 0) {
         ((Game305D0Reloc **)D_800B0E30)[arg0] = (Game305D0Reloc *)((u8 *)((Game305D0Reloc **)D_800B0E30)[arg0] + arg1);
         for (i = 0; ((Game305D0Reloc **)D_800B0E30)[arg0][i].start != 0; i++) {
             ((Game305D0Reloc **)D_800B0E30)[arg0][i].start += arg1;
             ((Game305D0Reloc **)D_800B0E30)[arg0][i].end += arg1;
         }
-        ((u8 *)D_800B0E34)[arg0] = i;
+        D_800B0E34[arg0] = i;
     }
 }
 typedef struct {
@@ -56,13 +58,13 @@ typedef struct {
     u8 assetList;
 } Game305D0Scene;
 
-extern s32 D_800B0E10[4];
+extern Vtx *D_800B0E10[4];
 extern s32 D_800B0E20[4];
 extern u32 D_800B0E40[4];
 extern u8 D_800B0E38;
 extern Game305D0AssetEntry *D_800B0E50;
 extern Game305D0Scene *D_800B0DF0;
-extern s32 *D_80082B20[];
+extern s32 *D_80082B20[5];
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_15003120(s32, s32, s32);
@@ -80,7 +82,7 @@ void func_150031EC(s32 level) {
     s32 success;
     u32 index;
     s32 i;
-    s32 commands;
+    Gfx *commands;
     s32 ignored;
     s32 value;
     s32 offset;
@@ -91,15 +93,15 @@ void func_150031EC(s32 level) {
     entries = func_1502B6BC(&success, 0, &count, 2, 4, level);
     D_800B0E50 = entries;
     for (i = 1; i < 4; i++) {
-        D_800B0E00[i] = 0;
-        D_800B0E10[i] = 0;
+        D_800B0E00[i] = NULL;
+        D_800B0E10[i] = NULL;
         D_800B0E40[i] = 0;
     }
     func_150034B4();
     if (success != 0) {
         D_800B0E30 = (s32)func_10003C40(count * 4, 1, 0, 0);
-        D_800B0E34 = (s32)func_10003C40(count, 1, 0, 0);
-        func_100226F0((void *)D_800B0E34, count);
+        D_800B0E34 = func_10003C40(count, 1, 0, 0);
+        func_100226F0(D_800B0E34, count);
         func_100226F0((void *)D_800B0E30, count);
         D_800B0E38 = count;
         for (index = 0; index < count; index++) {
@@ -116,18 +118,18 @@ void func_150031EC(s32 level) {
                 }
                 func_15003120(index, (s32)asset, asset->field20);
                 if (index < 4) {
-                    D_800B0E00[index] = asset->commands;
+                    D_800B0E00[index] = (Gfx *)asset->commands;
                     // RULE-EXCEPTION: re-read, commands is reloaded from the slot just stored (register-only: storing a commands local first scores 190, temporaries from 0x15003374 lui $t5,%hi(D_800B0E10) shift down one)
                     commands = D_800B0E00[index];
-                    D_800B0E10[index] = (s32)(asset + 1);
+                    D_800B0E10[index] = (Vtx *)(asset + 1);
                     D_800B0E40[index] = ((u32)commands - (u32)(asset + 1)) >> 4;
                     D_800B0E20[index] = asset->field8;
                     if (index == 0) {
                         func_150039BC(asset->resource);
                         commands = D_800B0E00[index];
                     }
-                    func_150049A4((void *)commands, D_800B0E10[index] + 0xFF000000U, (s32)asset);
-                    func_1510CE60(D_800B0E00[index], 0, 1, 0x3F, 0);
+                    func_150049A4(commands, (s32)D_800B0E10[index] + 0xFF000000U, (s32)asset);
+                    func_1510CE60((s32)D_800B0E00[index], 0, 1, 0x3F, 0);
                 } else {
                     func_150049A4((void *)asset->commands, 0, (s32)asset);
                 }
@@ -169,7 +171,7 @@ void func_150034B4(void) {
 void func_10004074(s32);
 void *func_10003C40(s32, s32, s32, s32);
 void func_10004514(s32, s32, s32, s32);
-extern u8 D_1A37E0;
+extern u8 D_1A37E0[];
 extern u16 D_80091D20[];
 extern u16 D_800B87A0[];
 
@@ -213,14 +215,14 @@ typedef struct {
 
 void func_150026E8(s32);
 s32 func_15002878(void);
-extern s32 D_8003809C;
-extern s32 D_800D2C2C;
+extern u32 D_8003809C;
+extern u32 D_800D2C2C;
 extern u8 D_800D2C68;
-extern s32 D_800D3668[1];
+extern u8 *D_800D3668;
 extern s32 D_800D366C;
 extern s32 D_800DBE38;
-extern s32 D_800DBE3C;
-extern s8 D_800DBE62;
+extern s16 *(*D_800DBE3C)[3];
+extern u8 D_800DBE62;
 extern s32 D_800DBEF0;
 extern Game305D0Record *D_800DBEF4;
 
@@ -236,14 +238,14 @@ void func_15003668(s32 arg0) {
     func_15001970();
     D_800D2C68 = 0;
     func_150026C4(0);
-    func_15002724(D_800B0E00[0]);
+    func_15002724((s32)D_800B0E00[0]);
     func_15002754();
-    func_15001460(D_800B0E00[0]);
+    func_15001460((s8 *)D_800B0E00[0]);
     func_150026E8(0);
     func_150026C4(1);
-    func_15002724(D_800B0E00[3]);
+    func_15002724((s32)D_800B0E00[3]);
     func_15002754();
-    func_15001460(D_800B0E00[3]);
+    func_15001460((s8 *)D_800B0E00[3]);
     func_150026E8(1);
     func_150026C4(2);
     for (index = 0, offset = 0; index < D_800DBEF0; index++, offset += 0xA0) {
@@ -261,7 +263,7 @@ void func_15003668(s32 arg0) {
         if ((record->flags & 0x60) != 0x20) {
             start = D_800DBE38;
             record->start = D_800DBE38;
-            func_15001460(((Game305D0Record *)((u32)D_800DBEF4 + secondOffset))->resource);
+            func_15001460((s8 *)((Game305D0Record *)((u32)D_800DBEF4 + secondOffset))->resource);
             ((Game305D0Record *)((u32)D_800DBEF4 + secondOffset))->length = D_800DBE38 - start;
         } else {
             record->start = 0;
@@ -271,11 +273,11 @@ void func_15003668(s32 arg0) {
     func_150026E8(2);
     D_800D2C68 = 0;
     D_800D3300[0] = 0;
-    D_800D3300[1] = D_800DBE3C << 8;
+    D_800D3300[1] = (s32)D_800DBE3C << 8;
     func_1510F800(0);
     size = (func_15002878() + 7) & ~7;
-    D_800D3668[0] = D_8003809C;
-    D_800D366C = D_800D3668[0] + size;
+    D_800D3668 = (u8 *)D_8003809C;
+    D_800D366C = (s32)(D_800D3668 + size);
     func_1510F800(2);
 }
 void func_15001A08(void);
@@ -284,7 +286,7 @@ void func_15001CEC(s32);
 void func_150025FC(void);
 extern s16 D_800DBE2A;
 extern s16 D_800DBE2C;
-extern s8 D_800DBE62;
+extern u8 D_800DBE62;
 
 void func_150038A0(void) {
     func_15001A08();
@@ -311,16 +313,16 @@ s32 func_1500390C(s32 cachedAddress) {
 void func_150039B0(s32 arg0) {
 
 }
-extern s32 D_800DBE5C;
+extern s32 *D_800DBE5C;
 
 void func_150039BC(s32 arg0) {
     s32 v;
 
     v = arg0;
-    D_800DBE5C = v;
+    D_800DBE5C = (s32 *)v;
     if (v != 0) {
         v = (s32)(((u32)v + 8U) & 0xFFFFFFFFFFFFFFFFu);
-        D_800DBE5C = v;
+        D_800DBE5C = (s32 *)v;
     }
 }
 
@@ -330,4 +332,4 @@ void func_150039BC(s32 arg0) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 extern s32 D_8009016C[], D_80090184[], D_800901C4[], D_80090150[];
-s32 *D_80082B20[] = { NULL, D_8009016C, D_80090184, D_800901C4, D_80090150 };
+s32 *D_80082B20[5] = { NULL, D_8009016C, D_80090184, D_800901C4, D_80090150 };

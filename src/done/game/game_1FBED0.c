@@ -1,12 +1,11 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1FBED0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
-
-extern f32 D_800BE9A4;
 
 s32 func_151CEA20(void *arg0) {
     typedef struct {

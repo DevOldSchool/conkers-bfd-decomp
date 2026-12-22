@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1D3FC0.c
@@ -8,20 +9,13 @@
 
 void func_151A6AB8(void *arg0);
 
-typedef struct Game1D3FC0Actor {
-    u8 pad0[0x7A];
-    u16 field_7A;
-    u8 pad7C[0x2B0];
-} Game1D3FC0Actor;
-
 typedef struct Game1D3FC0Node {
     u8 pad0[0x38];
-    Game1D3FC0Actor *field_38;
+    struct127 *field_38;
 } Game1D3FC0Node;
 
 s32 func_1505D024(void *, s32, u16, s32);
 Game1D3FC0Node *func_151A6BD8(s32);
-extern Game1D3FC0Actor D_800CC2D0[];
 
 void func_151A6B10(void *arg0) {
     func_151A6AB8(arg0);
@@ -31,9 +25,9 @@ void func_151A6B3C(void *arg0) {
     func_151A6AB8(arg0);
     func_1513CAA0(arg0);
 }
-void func_151A6B68(Game1D3FC0Actor *arg0, s32 arg1) {
+void func_151A6B68(struct127 *arg0, s32 arg1) {
     Game1D3FC0Node *node;
-    Game1D3FC0Actor *actor = 0;
+    struct127 *actor = 0;
     s32 actor_index;
 
     node = func_151A6BD8(arg1);
@@ -45,9 +39,8 @@ void func_151A6B68(Game1D3FC0Actor *arg0, s32 arg1) {
     } else {
         actor_index = -1;
     }
-    func_1505D024(arg0, 0x60034, arg0->field_7A, actor_index);
+    func_1505D024(arg0, 0x60034, arg0->unk7A, actor_index);
 }
-extern s32 D_800A5770[];
 extern u8 D_800DCE50[];
 
 Game1D3FC0Node *func_151A6BD8(s32 arg0) {

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_E8C10.c
@@ -708,12 +709,6 @@ s32 func_150BCFB8(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     }
     return 1;
 }
-typedef struct GameE8C10Zone {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[0x2E];
-} GameE8C10Zone;
 
 typedef struct GameE8C10Spawn {
     f32 field00;
@@ -801,8 +796,6 @@ typedef struct GameE8C10SmokeObject {
     f32 scale;
 } GameE8C10SmokeObject;
 
-extern GameE8C10Zone *D_800D3098;
-extern Vec3f D_800A5480;
 void *func_10022EC0(void *, const void *, u32);
 void func_15143794(s16, s16, f32, void *);
 void func_1514470C(void *, Vec3f *);
@@ -810,7 +803,7 @@ void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 
 void func_150BD070(u8 owner, s32 list) {
-    GameE8C10Zone *zones[2];
+    struct178 *zones[2];
     const u8 ids[2] = { 0x4C, 0x4D };
 
     zones[0] = &D_800D3098[ids[0]];
@@ -913,13 +906,13 @@ void func_150BD070(u8 owner, s32 list) {
                 }
                 count--;
             }
-            position.x = zones[0]->x;
-            position.y = zones[0]->y;
-            position.z = zones[0]->z;
+            position.x = zones[0]->unk0;
+            position.y = zones[0]->unk_2;
+            position.z = zones[0]->unk4;
             func_151D5334(&position, 0.0f, 1000.0f, 0.001f, 5, owner, list);
-            origin.x = zones[0]->x;
-            origin.y = zones[0]->y;
-            origin.z = zones[0]->z;
+            origin.x = zones[0]->unk0;
+            origin.y = zones[0]->unk_2;
+            origin.z = zones[0]->unk4;
             func_151D5404(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, owner, list);
         }
     }
@@ -927,9 +920,6 @@ void func_150BD070(u8 owner, s32 list) {
 f32 func_150ADA68(void);
 void func_15143134(f32 *, f32 *, s32);
 void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
-extern f32 D_8009FF40[12];
-extern f32 D_8009FF70[12];
-extern f32 D_8009FFA0[12];
 
 void func_150BD740(u8 *arg0, u8 arg1, s32 arg2) {
     f32 pointsA[12];
@@ -972,7 +962,6 @@ void func_150BD740(u8 *arg0, u8 arg1, s32 arg2) {
     }
 }
 f32 func_150ADA68(void);
-extern f32 D_8009FFD0, D_8009FFD4, D_8009FFD8, D_8009FFDC, D_8009FFE0, D_8009FFE4;
 
 typedef struct GameE8C10Emission {
     s32 zero, enabled, flags, kind, field10, field14, field18;

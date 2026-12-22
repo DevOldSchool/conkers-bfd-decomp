@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_12FDD0.c
@@ -31,8 +32,6 @@ typedef struct Game12FDD0Particle {
 s32 func_1510F8CC(s32);
 void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32,
     u8, u8, s32, s32, s32, u8, s32);
-extern f32 D_800A2340;
-extern s32 D_800BE9F0;
 
 void *func_15102920(f32 arg0, u8 arg1, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 arg9) {
     void *result;
@@ -118,8 +117,8 @@ typedef struct Game12FDD0Extra {
     s32 count;
     u8 field14;
     u8 pad15[3];
-    Game12FDD0Copy3 field18;
-    Game12FDD0Copy3 field24;
+    Vec3f field18;
+    Vec3f field24;
 } Game12FDD0Extra;
 
 typedef struct Game12FDD0Effect {
@@ -153,8 +152,6 @@ typedef struct Game12FDD0Effect {
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_15103254(s32, s32, f32, s32, s32, u8, s32);
-extern u8 D_800A4AA0;
-extern s32 D_800A5480[3];
 
 void *func_15102B38(Game12FDD0Object *arg0, u8 arg1, Game12FDD0Copy3 *arg2,
     Game12FDD0Copy3 *arg3, Game12FDD0Copy2 *arg4, s16 arg5, u8 arg6,
@@ -168,8 +165,8 @@ void *func_15102B38(Game12FDD0Object *arg0, u8 arg1, Game12FDD0Copy3 *arg2,
         return 0;
     }
     extra.field14 = 0;
-    extra.field18 = *(Game12FDD0Copy3 *)D_800A5480;
-    extra.field24 = *(Game12FDD0Copy3 *)D_800A5480;
+    extra.field18 = D_800A5480;
+    extra.field24 = D_800A5480;
     extra.count = arg1;
     extra.object = arg0;
     extra.fieldC = arg11;

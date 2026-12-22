@@ -29,7 +29,7 @@ typedef struct ColourFramebufferGroup {
 extern ColourFramebufferGroup D_800DCF20[];
 extern ColourFramebufferEffect *D_800DD198[];
 extern s8 D_800DD190;
-extern u8 D_800C35EA;
+extern u8 D_800C35EA[2];
 extern void (*D_8008B0D8[])(ColourFramebufferEffect *, s32);
 s32 func_1517EF00(s32);
 s32 func_15181CC8(s32);
@@ -48,7 +48,7 @@ void func_1515FDA0(s32 arg0) {
             } else if (effect->payload.unk_02 != -1) {
                 u8 enabled = 1;
 
-                if ((effect->payload.unk_00 & 2) && D_800C35EA == 1) {
+                if ((effect->payload.unk_00 & 2) && D_800C35EA[0] == 1) {
                     enabled = 0;
                 }
                 if ((effect->payload.unk_00 & 8) && (func_15181CC8(0) == 0 || func_1517EF00(0) != 0)) {
