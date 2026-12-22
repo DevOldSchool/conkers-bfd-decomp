@@ -25,7 +25,7 @@ With these entries and the existing bank-index family, every byte of bank 05
 
 A row of a visibility bitstream is `stride` Huffman-coded flag bytes, with
 `stride = align16(ceil(node_count / 8))` (`func_150025FC`,
-`src/done/game/game_2DF70.c:760`). Decoding all 19 populated streams with the
+`src/done/game/game_2DF70.c:745`). Decoding all 19 populated streams with the
 geometry-derived dimensions gives:
 
 | | Rows | Applied bytes/row `ceil(n/8)` | Skipped bytes/row | Non-zero skipped bytes |
@@ -52,7 +52,7 @@ searches").
 
 ## Native evidence
 
-**Stride and loads.** `func_150038A0` (`src/game/game_305D0.c:302`) builds the
+**Stride and loads.** `func_150038A0` (`src/done/game/game_305D0.c:291`) builds the
 mode-zero quadtree with `func_15001BC8(0, &D_800DBE2A, &D_800DBE2C)`, selects it
 with `func_1510F800(0)` and calls `func_150025FC`, which loads bank-05 entries
 `scene * 2` and `scene * 2 + 1`, computes the stride from the node count
@@ -81,20 +81,20 @@ It decodes exactly `ceil(N / 8)` symbols per row, `N` being the number of nodes
 on that list.
 
 **The list has `node_count` nodes.** `func_15001B10`
-(`src/done/game/game_2DF70.c:460`) allocates every node, counts it in
-`D_800B0DCC` and clears both links. `func_15001DE0` (`:559`) sets the child link
+(`src/done/game/game_2DF70.c:446`) allocates every node, counts it in
+`D_800B0DCC` and clears both links. `func_15001DE0` (`:545`) sets the child link
 of an interior node and the sibling links of its first three children.
-`func_15002560` (`:729`) threads each last child to its parent's successor and
+`func_15002560` (`:715`) threads each last child to its parent's successor and
 leaves the final node's link zero. The list is thus one preorder pass over all
-nodes. `func_15001BC8` (`:490`) stores that same counter into `D_800DBE2A`, the
+nodes. `func_15001BC8` (`:476`) stores that same counter into `D_800DBE2A`, the
 value the stride is computed from, and stores the root in `D_800DBE08[0]`, which
 `func_150A49F4` (`asm/nonmatchings/game_D0F20/func_150A44F0.s`, `0x150A4A4C`)
 copies to `D_800DBE48`.
 
 **No other reader.** The GAME code contains one `jal func_150A6760`
-(`0x1510FCE8`, in `func_1510FC34`, `src/game/game_13BB20.c:243`) and one
+(`0x1510FCE8`, in `func_1510FC34`, `src/done/game/game_13BB20.c:591`) and one
 `jal func_1510FC34` (`0x15019240`, in `func_15019130`,
-`src/game/game_45B80.c:448–450`, directly after `func_1510F800(0)`). A scan of
+`src/done/game/game_45B80.c:442–444`, directly after `func_1510F800(0)`). A scan of
 the GAME code and of the uncompressed main segment for `lui 0x800C` followed by
 a load, store or address with low half `0xE5D0` finds only the store in
 `func_150183D0`, the clearing store in `func_150025FC` (`0x1500269C`) and the

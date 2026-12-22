@@ -1,7 +1,7 @@
 # US game_80B80 switch tables and constants
 
 `func_150538CC` updates a thrown or homing object. It switches on the object
-mode (`unk_278`) twice: the outer dispatch at `0x15053F78..0x15053F94`
+mode (`struct127.unk278`) twice: the outer dispatch at `0x15053F78..0x15053F94`
 (`addiu t3,v0,-2`, `sltiu at,t3,17`, `sll t3,t3,2`) loads
 `jtbl_80099378_game` and the inner one at `0x15054058..0x15054078`
 (`addiu t7,v0,-3`, `sltiu at,t7,15`) loads `jtbl_800993C0_game`. Its

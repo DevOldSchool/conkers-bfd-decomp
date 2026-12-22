@@ -191,7 +191,7 @@ by the next directly referenced label.
 | `D_800D3010` | 120 | `GameCD5A0Record[10]` | `game_CD5A0` | `func_150A00F0` clears ten 12-byte records up to `D_800D3088`; `func_150A019C` loops over the same ten. |
 | `D_800D9898` | 40 | `void *[10]` | `game_E4070` | `func_150B6C90` clears ten words and `func_150B6D78` walks them; both stop at `D_800D98C0`. The unit's other functions index slots 0 to 9. |
 | `D_800DC1F0`, `D_800DC1F4`, `D_800DC1F8` | 4 each | `f32` | `game_157840` | `func_1512AD54` passes the three addresses to `func_1501A764` as `f32 *` outputs (`0x1512AD84`, `0x1512ADEC`, `0x1512ADE4`) and reads each back with `lwc1`. |
-| `D_800E0BA0` | 16 | `Game20F9A0Actor *[4]` | `game_20B0D0` | `func_151E81EC` clears four words; `D_800E0BB0` is the next referenced label. |
+| `D_800E0BA0` | 16 | `struct127 *[4]` | `game_20B0D0` | `func_151E81EC` clears four words; `D_800E0BB0` is the next referenced label. |
 | `D_800E0BE0` | 23 | `s8[23]` | `game_20AE20`, `game_20B0D0` | Both copy loops move 23 bytes from `D_8008FE54` (limit `D_8008FE6B`); `func_151DD9E4` range-checks indices 0 to 22. The next referenced label is `D_800E0BFC`. |
 
 ## Entries with statics

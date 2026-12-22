@@ -123,14 +123,14 @@ the host has none. `--fail-on-pending` exits 1 when any function is
 
 The tool moves a global into `include/globals.h` when every unit declares it
 alike (an unbounded array agrees with one bounded form, which the header
-takes), every type it names is visible to the header (`types.h`,
-`game_vec.h`), and no macro, function (in C or still `GLOBAL_ASM`) or other
-header uses the name. It removes the moved declarations from their units and
+takes), every type it names is one the tool knows (the base types and those of
+`types.h` and `game_vec.h`), and no macro, function (in C or still
+`GLOBAL_ASM`) or other header uses the name. It removes the moved declarations from their units and
 adds `#include "globals.h"`. A block-scope `extern` stays in its block,
 because with `-g3` the declaration opens a scope that changes the emitted code
 (`func_150B963C`). A global that stays is reported with its reason: declared
-with different types, or naming a unit-private type. Run it after matching new
-functions; it needs a host `cc`. With `--apply` it builds every file first and
+with different types, or naming a type the tool does not know. Run it after
+matching new functions; it needs a host `cc`. With `--apply` it builds every file first and
 writes them only when all succeed, so an error changes nothing.
 
 The tool rewrites only the header's generated section, between its
@@ -138,6 +138,12 @@ The tool rewrites only the header's generated section, between its
 section` lines. Add hand-written declarations, and any `#include` they need,
 outside that section: the tool keeps them as written and never generates a
 global declared there.
+
+Globals of SDK types (`Gfx`, `Mtx`, `OSMesgQueue`, `OSContPad` and others) are
+in the hand-written part. It selects `F3DEX_GBI_2` before the first GBI include
+and includes the SDK headers those types need. The tool does not recognize SDK
+types by itself, so add such a global there by hand; `--apply` then removes the
+agreeing unit declarations.
 
 A global declared with different types can often take one declaration
 without changing any code:

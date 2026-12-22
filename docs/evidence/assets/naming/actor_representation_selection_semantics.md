@@ -175,14 +175,13 @@ for a model-150-created list. The generic selector-six stores at
 costume, appearance, enum or asset name is introduced.
 
 
-## Source-local model-byte fields
+## Model-byte field
 
-`Game83300Actor.modelIndex`, `GameA28B0State.modelIndex` and
-`GameB21B0Object.modelIndex` name existing unsigned bytes at `+4`; no shared ABI
-is introduced. The latter two partial views remain size `0x320`, alignment four,
-with inner pointers at `+0x31C`; the pool stride is `0x32C`, so the last twelve
-bytes are outside those views. `modelIndex` is mutable and includes sentinel
-`0xFF`, separate from actor slot, kind, override selector, ordinal and byte `+6`.
+`struct127.id` (`include/types.h`) names the unsigned byte at `+4`. The shared
+structure is `0x32C` bytes, the pool stride, and replaced the source-local views
+in `game_83300.c`, `game_A28B0.c` and `game_B21B0.c`, which called this byte
+`modelIndex`. The value is mutable and includes sentinel `0xFF`, separate from
+actor slot, kind, override selector, ordinal and byte `+6`.
 
 ## Actor provenance and every member access
 

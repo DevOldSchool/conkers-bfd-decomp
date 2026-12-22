@@ -50,7 +50,9 @@ family retype for separate review.
   arithmetic and pointer subtraction against `D_800CC2D0`), `game_A28B0.c`
   through about 200 `GameA28B0State` member accesses, ten other files as
   `void *`. Any single type rewrites hundreds of matched expressions; the fix
-  is a shared actor structure, which is type-reconstruction work.
+  is a shared actor structure, which is type-reconstruction work. Resolved
+  later: every unit now declares it `struct127 *`, and `GameA28B0State` was
+  removed.
 - `func_151494E0` calls in `func_1507FF94` (`game_AC030.c`), `func_151AA17C`
   and `func_151AA210` (`game_1D6E80.c`) keep `(s32 *)(s32)&x`: a plain `&x`
   scores CURRENT (331), (300) and (300), the same integer-address effect as

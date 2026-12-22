@@ -52,7 +52,7 @@ all. Nothing in the game treats 253 specially. Whole-program result
 - The whole GAME code has 55 instructions that compare with or load 252..254;
   none is in one of the 24 functions.
 - Every matched reader compares a neighbour byte with `0xFF` only
-  (`src/game/game_B4080.c` lines 775, 997, 1027, 1143 and 1941;
+  (`src/done/game/game_B4080.c` lines 966, 1188, 1218, 1329 and 2138;
   `src/done/game/game_15BD90.c` lines 245–247). `func_15086098` reads each
   byte at `0x150861F4`, branches on 255 at `0x150861FC` and otherwise adds
   `byte * 16` to `D_800D2350` (`0x15086200..0x15086204`) without comparing it

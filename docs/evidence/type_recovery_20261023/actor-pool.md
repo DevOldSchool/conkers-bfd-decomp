@@ -78,6 +78,10 @@ with the rest of the neutral trial.
 | Entity-id byte records | Matched `GameA9D90EntityIdRecord` and `GameB4080EntityIdRecord` use `D_800CC40F`, which is pool base + 0x13F, with the same 0x32C stride. | Their byte at local offset zero is an interior entity-id alias, not evidence that the pool's active-state word should become a byte. |
 | Position/search and yaw layout clusters | Several equal-size records are sparse views or use different field spellings. The nested pointer at 0x31C also has distinct partial pointee views. | The workflow's identical-field-name and non-partial-view promotion criteria do not permit merging them by matched member renames. Resolve owner/extension contracts first. |
 
+Later change: `GameA9D90EntityIdRecord` and `GameB4080EntityIdRecord` were
+removed. `D_800CC40F` is now a plain `u8` alias in `game_A9D90.c` and
+`game_B4080.c`, and actor views use the shared `struct127` (`id` at `+4`).
+
 ## Validation and restored state
 
 All measured candidates in the focused trials compiled. No trial reached zero,

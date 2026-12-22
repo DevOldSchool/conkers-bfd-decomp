@@ -14,8 +14,8 @@ No other reference function touches it. The checksum-validated US ROM (SHA1
 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base `0x80082B20`) holds `3E4CCCCD` there, the single-precision
 value of the literal `0.2f` in `zone->radius * 0.2f`. `100.0f`, `150.0f` and `255.0f` are built with `lui`. With
 `extern f32 D_8009F5A8` the candidate scored CURRENT 1208; with the literal (and the actor's leading `active`, `model`
-and `kind` fields named in `GameCDE80Actor`, replacing a 0x14-byte pad with the same layout) the function is
-`CURRENT (0)`.
+and `kind` fields named in the then-local `GameCDE80Actor`, now the shared `struct127`, replacing a 0x14-byte pad with
+the same layout) the function is `CURRENT (0)`.
 
 With only this literal the generated `game_CDE80.o` had 0x10 bytes of `.rodata`: the constant and 12 zero alignment
 bytes. The preceding words `0x8009F5A0`/`0x8009F5A4` stay extern reads and are not owned by this unit's object.
