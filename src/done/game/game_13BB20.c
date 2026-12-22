@@ -8,19 +8,12 @@
  *
  */
 
-typedef struct Game13BB20Hit {
-    s32 height;
-    s16 *(*tri)[3];
-    s32 base;
-    s32 id;
-} Game13BB20Hit;
-
 void func_150AD8B0(f32 *, f32 *, f32 *);
-extern Game13BB20Hit D_800D3300[];
+extern SurfaceCandidate D_800D3300[40];
 
 s32 func_1510E670(s32 arg0) {
     s16 *(*tri)[3];
-    s32 offset;
+    u8 *base;
     s16 *v0;
     s16 *v1;
     s16 *v2;
@@ -30,11 +23,11 @@ s32 func_1510E670(s32 arg0) {
     f32 normal_y;
 
     tri = D_800D3300[arg0].tri;
-    offset = D_800D3300[arg0].base;
+    base = D_800D3300[arg0].base;
     if (tri != NULL) {
-        v0 = (s16 *)((s32)(*tri)[0] + offset);
-        v1 = (s16 *)((s32)(*tri)[1] + offset);
-        v2 = (s16 *)((s32)(*tri)[2] + offset);
+        v0 = (s16 *)((s32)(*tri)[0] + base);
+        v1 = (s16 *)((s32)(*tri)[1] + base);
+        v2 = (s16 *)((s32)(*tri)[2] + base);
         edge1[0] = v1[0] - v0[0];
         edge1[1] = v1[1] - v0[1];
         edge1[2] = v1[2] - v0[2];
@@ -116,7 +109,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
     f32 height;
     s16 *(*surface)[3];
     s32 pending;
-    s32 base;
+    u8 *base;
     s32 numLayers;
     s32 flags;
     f32 ceiling;
@@ -124,11 +117,11 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
     f32 top;
     s32 platform;
     s32 defaultFlags;
-    Game13BB20Hit *hit;
+    SurfaceCandidate *hit;
     s32 index;
     s16 *(*tri)[3];
     f32 gap;
-    Game13BB20Hit *floorHit;
+    SurfaceCandidate *floorHit;
     s32 actorIndex;
     s32 fallbackIndex;
     s32 fallbackLayer;
@@ -204,7 +197,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                     }
                     if (*arg4 != -10000.0f && arg2 != NULL) {
                         s16 *(*floorTri)[3];
-                        s32 floorBase;
+                        u8 *floorBase;
                         s16 *vertex;
 
                         floorHit = &D_800D3300[floorIndex];
@@ -295,18 +288,18 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                     surface = hit->tri;
                     base = hit->base;
                     if (layer != 3) {
-                        if (arg12 != NULL && base == 0) {
+                        if (arg12 != NULL && base == NULL) {
                             arg12->unk_19E = hit->tri - D_800DBE3C;
                         }
                     } else if (arg12 != NULL) {
                         arg12->unk_19E = (s32 (*)[3])hit->tri - D_800C6070[D_800CC2D0[hit->id].id];
                     }
-                    if (base == 0 && arg0 != NULL) {
+                    if (base == NULL && arg0 != NULL) {
                         *arg0 = hit->tri;
                     }
                 } else {
                     *arg3 = -10000.0f;
-                    base = 0;
+                    base = NULL;
                     if (arg0 != NULL) {
                         *arg0 = D_800DBE3C;
                     }
@@ -443,16 +436,7 @@ f32 func_1510F648(f32 arg0, f32 arg1, f32 arg2) {
     }
     return result;
 }
-typedef struct Game13BB20Node {
-    u8 pad0[4];
-    s16 sibling_offset_4;
-    u16 size_6;
-    s16 x_8;
-    s16 y_A;
-    s16 child_offset_C;
-} Game13BB20Node;
-
-extern Game13BB20Node *D_800DBE48;
+extern SpatialNode *D_800DBE48;
 
 #define GAME13BB20_ABS(x) ((x) < 0 ? -(x) : (x))
 s32 func_1510F720(s32 arg0, s32 arg1, s32 arg2, void **arg3) {
@@ -460,27 +444,27 @@ s32 func_1510F720(s32 arg0, s32 arg1, s32 arg2, void **arg3) {
     s32 r;
     s32 next;
     s32 count;
-    Game13BB20Node *node;
+    SpatialNode *node;
 
     node = D_800DBE48;
     count = 0;
     while (node != NULL) {
-        d = GAME13BB20_ABS(node->x_8 - arg0);
+        d = GAME13BB20_ABS(node->x - arg0);
         r = arg2;
-        r += node->size_6;
-        if (d < r && GAME13BB20_ABS(node->y_A - arg1) < r) {
-            if (node->child_offset_C != 0) {
-                next = node->child_offset_C;
+        r += node->size;
+        if (d < r && GAME13BB20_ABS(node->z - arg1) < r) {
+            if (node->childOffset != 0) {
+                next = node->childOffset;
             } else {
                 *arg3++ = node;
                 count++;
-                next = node->sibling_offset_4;
+                next = node->siblingOffset;
             }
         } else {
-            next = node->sibling_offset_4;
+            next = node->siblingOffset;
         }
         if (next != 0) {
-            node = (Game13BB20Node *)((u8 *)node + next);
+            node = (SpatialNode *)((u8 *)node + next);
         } else {
             node = NULL;
         }
@@ -549,15 +533,15 @@ s32 func_1510F8D8(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
     return D_800D3300[best].height * 0.00390625f;
 }
 
-Game13BB20Node *func_1510FD20(s32, s32);
-s32 func_1510FE30(Game13BB20Node *);
+SpatialNode *func_1510FD20(s32, s32);
+s32 func_1510FE30(SpatialNode *);
 void func_150A6760(s32);
 void func_150F33F8(s32);
-extern Game13BB20Node *D_800DBDC8;
+extern SpatialNode *D_800DBDC8;
 extern struct108 *D_800DBFF0;
 
 void func_1510FC34(s32 arg0) {
-    Game13BB20Node *node;
+    SpatialNode *node;
     s32 x;
     s32 z;
     s32 index;
@@ -579,33 +563,33 @@ void func_1510FC34(s32 arg0) {
         func_150F33F8(arg0);
     }
 }
-Game13BB20Node *func_1510FD20(s32 arg0, s32 arg1) {
-    Game13BB20Node *node;
+SpatialNode *func_1510FD20(s32 arg0, s32 arg1) {
+    SpatialNode *node;
     s32 off;
 
     node = D_800DBE48;
     while (node != NULL) {
-        off = node->child_offset_C;
+        off = node->childOffset;
         if (off != 0) {
-            if (GAME13BB20_ABS(arg0 - node->x_8) <= node->size_6 &&
-                GAME13BB20_ABS(arg1 - node->y_A) <= node->size_6) {
-                node = (Game13BB20Node *)((u8 *)node + off);
+            if (GAME13BB20_ABS(arg0 - node->x) <= node->size &&
+                GAME13BB20_ABS(arg1 - node->z) <= node->size) {
+                node = (SpatialNode *)((u8 *)node + off);
                 continue;
             }
-            off = node->sibling_offset_4;
+            off = node->siblingOffset;
             if (off != 0) {
-                node = (Game13BB20Node *)((u8 *)node + off);
+                node = (SpatialNode *)((u8 *)node + off);
             } else {
                 node = NULL;
             }
         } else {
-            if (GAME13BB20_ABS(arg0 - node->x_8) <= node->size_6 &&
-                GAME13BB20_ABS(arg1 - node->y_A) <= node->size_6) {
+            if (GAME13BB20_ABS(arg0 - node->x) <= node->size &&
+                GAME13BB20_ABS(arg1 - node->z) <= node->size) {
                 return node;
             }
-            off = node->sibling_offset_4;
+            off = node->siblingOffset;
             if (off != 0) {
-                node = (Game13BB20Node *)((u8 *)node + off);
+                node = (SpatialNode *)((u8 *)node + off);
             } else {
                 node = NULL;
             }
@@ -613,10 +597,10 @@ Game13BB20Node *func_1510FD20(s32 arg0, s32 arg1) {
     }
     return NULL;
 }
-s32 func_1510FE30(Game13BB20Node *arg0) {
+s32 func_1510FE30(SpatialNode *arg0) {
     s16 offset;
     s32 index;
-    Game13BB20Node *node;
+    SpatialNode *node;
 
     node = D_800DBE48;
     index = 0;
@@ -624,12 +608,12 @@ s32 func_1510FE30(Game13BB20Node *arg0) {
         if (node == arg0) {
             return index;
         }
-        offset = node->child_offset_C;
+        offset = node->childOffset;
         if (offset != 0) {
-            node = (Game13BB20Node *)((u8 *)node + offset);
+            node = (SpatialNode *)((u8 *)node + offset);
         } else {
-            offset = node->sibling_offset_4;
-            node = (Game13BB20Node *)((u8 *)node + offset);
+            offset = node->siblingOffset;
+            node = (SpatialNode *)((u8 *)node + offset);
             if (offset != 0) {
                 index++;
             } else {

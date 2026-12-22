@@ -7,7 +7,7 @@
  */
 
 void func_100226F0(void *arg0, s32 arg1);
-extern u8 D_800D2138[];
+extern PlayerState D_800D2138;
 
 /* Call context: func_100226F0: unique active declaration in the allowed source */
 /* Call context: func_1501748C: unique active declaration in the allowed source */
@@ -17,10 +17,10 @@ void func_15085710(s16, s16, s32);
 
 void func_15017300(s16 arg0, s16 arg1) {
     s32 i;
-    s32 *state = (s32 *)D_800D2138;
+    PlayerState *state = &D_800D2138;
 
     func_100226F0(state, 0x20C);
-    *state = arg0;
+    state->unk_00 = arg0;
     for (i = 0; i < 16; i++) {
         if ((1 << i) & arg1) {
             func_15085710(i, 0, D_80087270[i]);
@@ -40,7 +40,7 @@ void func_1501748C(s16 arg0) {
 
 }
 void func_15017498(void) {
-    func_100226F0(D_800D2138, 0x20C);
+    func_100226F0(&D_800D2138, 0x20C);
 }
 
 typedef struct Game447B0Record {

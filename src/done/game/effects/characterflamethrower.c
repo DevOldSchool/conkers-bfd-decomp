@@ -1811,7 +1811,7 @@ typedef struct CharacterFlamethrowerFlame {
     u8 unk_0C[0x85];
     s8 unk_91;
     s16 unk_92;
-    s32 unk_94;
+    Vtx *unk_94;
     Vec3f position;
     u8 unk_A4[0x4];
     f32 unk_A8;
@@ -1824,18 +1824,10 @@ typedef struct CharacterFlamethrowerFlame {
     u8 unk_ED;
 } CharacterFlamethrowerFlame;
 
-typedef struct CharacterFlamethrowerModelSlot {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    void *unk_10;
-} CharacterFlamethrowerModelSlot;
-
 extern CharacterFlamethrowerGroups D_8008F8A0;
 extern EffectLink *D_800DCE50[2][104];
 extern EffectLink *D_800DD198[6];
-extern CharacterFlamethrowerModelSlot D_800DDE80[];
+extern ModelSlot D_800DDE80[11];
 void func_15183ACC(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 
@@ -1899,7 +1891,7 @@ s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
                     func_15183ACC(5);
                     func_15168B10(node, 0x18);
                     node->unk_ED = 5;
-                    node->unk_94 = D_800DDE80[5].unk_08;
+                    node->unk_94 = D_800DDE80[5].downVertices;
                     node->unk_92 = 9;
                     node->unk_B8 = 40.0f;
                     node->unk_A8 = 40.0f;

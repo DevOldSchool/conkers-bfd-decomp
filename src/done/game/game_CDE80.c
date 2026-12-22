@@ -828,7 +828,7 @@ u32 func_150A2AEC(u32 arg0, s32 arg1, s32 *arg2) {
 }
 
 u64 func_10026800(u64, u64);
-extern u8 D_800D2138[];
+extern PlayerState D_800D2138;
 
 s32 func_150A2CA4(s32 arg0) {
     s32 i;
@@ -841,7 +841,7 @@ s32 func_150A2CA4(s32 arg0) {
         return -1;
     }
     for (i = 0; i != 16; i++) {
-        if (*(u16 *)(D_800D2138 + 0x208) & (1 << i)) {
+        if (D_800D2138.playerMask & (1 << i)) {
             if (func_10026800(((u64 (*)[3])D_800D30F0)[i][index >> 6], index & 0x3F) & 1) {
                 return i;
             }

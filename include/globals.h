@@ -4295,7 +4295,7 @@ extern s8 D_800E0AAA;
 extern s8 D_800E0AB0[];
 extern s8 D_800E0AC0[4];
 extern s16 D_800E0AD0[4];
-extern u8 D_800E0AF0[];
+extern MenuState D_800E0AF0;
 extern u8 **D_800E0B88;
 extern u8 D_800E0B8C;
 extern s8 D_800E0B90[];

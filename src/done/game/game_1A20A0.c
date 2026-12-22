@@ -8,7 +8,7 @@
  */
 
 typedef struct Game17725CEntry {
-    u8 *model;
+    Vtx *model;
     u8 pad[0x10];
 } Game17725CEntry;
 extern Game17725CEntry D_800DDE88[];
@@ -18,7 +18,7 @@ typedef struct Game174BF0Actor {
     s32 matrices[2][16];
     u8 group, phase;
     s16 flags;
-    u8 *model;
+    Vtx *model;
     f32 x, y, z;
     s16 timer, enabled;
     f32 pitch, yaw, roll, velocity, yawStep, fieldBC, scale;
@@ -106,14 +106,9 @@ void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f
         } while (index != arg0);
     }
 }
-typedef struct Game174FA4Surface {
-    s32 height;
-    u8 pad04[0xC];
-} Game174FA4Surface;
-
 s32 func_150A3A70(s32, s32);
 void func_1510F800(s32);
-extern Game174FA4Surface D_800D3300[];
+extern SurfaceCandidate D_800D3300[40];
 
 void func_15174FA4(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7,
@@ -155,7 +150,7 @@ void func_15174FA4(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
             actor->fieldBC = 0.0f;
             actor->yawStep = 3.0f;
             actor->scale = (f32)(s32)(func_150ADA20() & 0xFFFF) * 0.000030517578125f * arg9 + arg8;
-            actor->model = (u8 *)D_800DDF14;
+            actor->model = (Vtx *)D_800DDF14;
             actor->modelIndex = 7;
             count = func_150A3A70(x, z);
             if (count == 0) {
@@ -325,12 +320,6 @@ typedef struct Game17725CState {
     f32 firstRadius;
     f32 secondRadius;
 } Game17725CState;
-typedef struct Game175958Models {
-    s32 enabled;
-    u8 *upModel;
-    u8 *downModel;
-    u8 pad0C[8];
-} Game175958Models;
 
 s32 func_1000F3D0(u16);
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
@@ -345,8 +334,8 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 extern Game17725CState D_8008D0B0[];
-extern u8 D_800DDE80[];
-extern s32 D_800D2138;
+extern ModelSlot D_800DDE80[11];
+extern PlayerState D_800D2138;
 
 void func_15175958(Game174BF0Actor *actor) {
     s32 speed;
@@ -365,13 +354,13 @@ void func_15175958(Game174BF0Actor *actor) {
     f32 delta[3];
     s16 *(*surface)[3];
     Game17725CState *state;
-    Game175958Models *models;
+    ModelSlot *models;
     s32 alpha;
     f32 dx;
     f32 dz;
     u16 sound;
 
-    if (*(s32 *)(D_800DDE80 + actor->modelIndex * 0x14) == 0 || D_800DDF78[actor->modelIndex] == 0) {
+    if (D_800DDE80[actor->modelIndex].resource == NULL || D_800DDF78[actor->modelIndex] == 0) {
         func_1516972C(actor);
         return;
     }
@@ -413,7 +402,7 @@ void func_15175958(Game174BF0Actor *actor) {
         }
         actor->opacity = alpha;
     }
-    models = (Game175958Models *)(D_800DDE80 + actor->modelIndex * 0x14);
+    models = &D_800DDE80[actor->modelIndex];
     state = &D_8008D0B0[actor->modelIndex];
     D_800DDF68[actor->modelIndex] = 1;
     sound = actor->sound;
@@ -560,13 +549,13 @@ void func_15175958(Game174BF0Actor *actor) {
         if (actor->pitch >= 0) {
             // RULE-EXCEPTION: frame, limit fills its reference home at sp+0x94; reading state->flapLimit directly moves the alpha/dx/dz homes (sw v1,104(sp) at 0x15175A88) and scores 412, an unused declaration also 412
             limit = state->flapLimit;
-            if (actor->model == models->upModel && state->scale < limit && -limit < state->scale) {
-                actor->model = models->downModel;
+            if (actor->model == models->upVertices && state->scale < limit && -limit < state->scale) {
+                actor->model = models->downVertices;
             }
         } else {
             limit = state->flapLimit;
-            if (actor->model == models->downModel && state->scale < limit && -limit < state->scale) {
-                actor->model = models->upModel;
+            if (actor->model == models->downVertices && state->scale < limit && -limit < state->scale) {
+                actor->model = models->upVertices;
             }
         }
     } else {
@@ -616,7 +605,7 @@ void func_15175958(Game174BF0Actor *actor) {
     }
     if ((actor->flags & 2) &&
         func_1510AEE0((f32 *)D_800D9C10, actor->x, actor->y, actor->z, D_800D9B20, D_800D9B1C, D_800D35E0, D_800D35E4, NULL, NULL) != 0 &&
-        (D_800D2138 != 1 ||
+        (D_800D2138.unk_00 != 1 ||
          func_1510AEE0((f32 *)D_800D9C50, actor->x, actor->y, actor->z, D_800D9B20, D_800D9B1C, D_800D35E0, D_800D35E4, NULL, NULL) != 0)) {
         func_1516972C(actor);
     }
@@ -719,7 +708,7 @@ typedef struct Game176B84Actor {
     u8 pad0[0x90];
     u8 group, phase;
     u8 pad92[2];
-    u8 *model;
+    Vtx *model;
     f32 x, y, z;
     u8 padA4[0x24];
     f32 floor;
@@ -736,12 +725,12 @@ typedef struct Game176B84Actor {
     u8 fading;
 } Game176B84Actor;
 
-extern u8 D_800DDE80[];
+extern ModelSlot D_800DDE80[11];
 
 void func_15176B84(Game176B84Actor *arg0) {
     s32 alpha;
 
-    if (*(s32 *)(D_800DDE80 + arg0->slot * 0x14) == 0 || D_800DDF78[arg0->slot] == 0) {
+    if (D_800DDE80[arg0->slot].resource == NULL || D_800DDF78[arg0->slot] == 0) {
         func_1516972C(arg0);
         return;
     }
@@ -775,7 +764,7 @@ void func_15176B84(Game176B84Actor *arg0) {
             arg0->delay = (f32)(func_150ADA20() % arg0->delayRange) + arg0->delayBase;
             arg0->model = D_800DDE88[arg0->slot].model;
         } else {
-            arg0->model = *(u8 **)(D_800DDE84 + arg0->slot * 0x14);
+            arg0->model = *(Vtx **)(D_800DDE84 + arg0->slot * 0x14);
         }
         break;
     case 4:
@@ -794,7 +783,7 @@ void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 void func_150A7A48(void *, void *, void *);
 void *func_15142FBC(void *, s32, s32, u8 *);
-extern u8 D_800DDE80[];
+extern ModelSlot D_800DDE80[11];
 
 void *func_15176DF0(u32 *gdl, Game174BF0Actor *state, s16 arg2) {
     s32 model;
@@ -805,7 +794,7 @@ void *func_15176DF0(u32 *gdl, Game174BF0Actor *state, s16 arg2) {
     s32 target;
 
     model = state->modelIndex;
-    if (*(s32 *)(D_800DDE80 + model * 0x14) == 0 || D_800DDF78[model] == 0) {
+    if (D_800DDE80[model].resource == NULL || D_800DDF78[model] == 0) {
         return gdl;
     }
     func_150A8050(first, 0.0f, state->yaw, 0.0f);
@@ -861,7 +850,7 @@ typedef struct Game1770C8Packet {
 void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
-extern u8 D_800DDE80[];
+extern ModelSlot D_800DDE80[11];
 
 void *func_151770C8(u32 *gdl, u8 *arg1, s16 arg2) {
     Game1770C8Packet packet;
@@ -879,8 +868,8 @@ void *func_151770C8(u32 *gdl, u8 *arg1, s16 arg2) {
             packet.m[3][2] = *(f32 *)(arg1 + 0xA0);
             func_150A7790(&packet, (s32)((arg1 + 0x10) + (D_800BE9C0 << 6)));
             { u32 *g = gdl; gdl += 2; g[0] = 0xDA380003; g[1] = (u32)((arg1 + 0x10) + (D_800BE9C0 << 6)); }
-            { u32 *g = gdl; gdl += 2; g[0] = 0xDB060004; g[1] = *(u32 *)(D_800DDE80 + 0xCC); }
-            { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = *(u32 *)(D_800DDE80 + 0xD4); }
+            { u32 *g = gdl; gdl += 2; g[0] = 0xDB060004; g[1] = (u32)D_800DDE80[10].upVertices; }
+            { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)D_800DDE80[10].displayList; }
             break;
         case 1:
         case 2:
@@ -905,7 +894,7 @@ void func_1517725C(u8 arg0) {
     f32 trig;
     Game17725CState *state;
     f32 radians;
-    u8 *model;
+    Vtx *model;
     f32 cs;
 
     state = &D_8008D0B0[arg0];
@@ -917,14 +906,14 @@ void func_1517725C(u8 arg0) {
     cs = func_150AD780(radians);
     x = state->firstRadius * cs;
     y = state->firstRadius * trig;
-    *(s16 *)(model + 0xA0) = -x;
-    *(s16 *)(model + 0xB0) = -x;
-    *(s16 *)(model + 0x110) = x;
-    *(s16 *)(model + 0x120) = x;
-    *(s16 *)(model + 0x112) = y;
-    *(s16 *)(model + 0x122) = y;
-    *(s16 *)(model + 0xA2) = y;
-    *(s16 *)(model + 0xB2) = y;
+    model[10].v.ob[0] = -x;
+    model[11].v.ob[0] = -x;
+    model[17].v.ob[0] = x;
+    model[18].v.ob[0] = x;
+    model[17].v.ob[1] = y;
+    model[18].v.ob[1] = y;
+    model[10].v.ob[1] = y;
+    model[11].v.ob[1] = y;
     radians = (state->angle - 30.0f) * 0.017453292f;
     state->scale = func_150AD78C(radians) * state->magnitude;
     radians = state->scale * 0.017453292f;
@@ -932,10 +921,10 @@ void func_1517725C(u8 arg0) {
     cs = func_150AD780(radians);
     x = state->secondRadius * cs;
     y = state->secondRadius * trig;
-    *(s16 *)(model + 0xE0) = -x;
-    *(s16 *)(model + 0x130) = x;
-    *(s16 *)(model + 0xE2) = y;
-    *(s16 *)(model + 0x132) = y;
+    model[14].v.ob[0] = -x;
+    model[19].v.ob[0] = x;
+    model[14].v.ob[1] = y;
+    model[19].v.ob[1] = y;
     state->angle += state->increment;
     if (state->angle >= 360.0f) {
         state->angle -= 360.0f;

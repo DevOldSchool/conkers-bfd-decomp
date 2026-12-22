@@ -929,14 +929,10 @@ typedef struct GameBC510Score {
 } GameBC510Score;
 
 
-typedef struct GameBC510Lap {
-    u8 pad00[0x46];
-    s16 laps[4];
-} GameBC510Lap;
 
 s32 func_150859AC(s16, s16);
 extern GameBC510Score *D_800872A0;
-extern GameBC510Lap *D_8008FDD4;
+extern MenuState *D_8008FDD4;
 /*
  * D_80087390 opens this unit's .data; the four zero bytes at 0x800873B0 are the initializer of the local bars, which
  * func_150918EC copies whole into its frame (0x15091920). The tables at the end of this file complete the section.
@@ -1046,7 +1042,7 @@ Gfx *func_150918EC(Gfx *dl) {
                     if (D_8008FE1C != 1.0f) {
                         x -= 8;
                     }
-                    func_15042D94(x, top, 0x41, D_8009DCE8, D_8008FDD4->laps[i]);
+                    func_15042D94(x, top, 0x41, D_8009DCE8, D_8008FDD4->scores[i]);
                 }
                 if (D_8008FDC0 & 0x800) {
                     x = (width >> 1) + left + 0x10;

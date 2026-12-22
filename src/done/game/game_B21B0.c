@@ -60,12 +60,7 @@ typedef struct GameB21B0Spawn {
     u8 unk_17;
 } GameB21B0Spawn;
 
-typedef struct GameB21B0Rules {
-    u8 unk_0[0x42];
-    s8 unk_42;
-} GameB21B0Rules;
-
-extern GameB21B0Rules *D_8008FDD4;
+extern MenuState *D_8008FDD4;
 extern GameB21B0Spawn *D_800D212C;
 f32 func_150ADA68(void);
 f32 func_15047C00(f32);
@@ -88,7 +83,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
         update = 0;
         D_800D18A8 = 0;
     }
-    if (D_800BE616 != 0 && D_8008FDD4->unk_42 == 0 && D_800E0BE3 != 0) {
+    if (D_800BE616 != 0 && D_8008FDD4->rules == 0 && D_800E0BE3 != 0) {
         update = 0;
     }
     if (arg0 != 0xFF) {
@@ -150,7 +145,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
                 }
             }
             inner = (GameB21B0Inner *)D_800CC2D0[arg0].unk31C;
-            if (D_8008FDD4->unk_42 != 0 || D_800E0BE3 == 0) {
+            if (D_8008FDD4->rules != 0 || D_800E0BE3 == 0) {
                 arg1 = candidates[best];
             }
             inner->unk_1B0 = arg1;
@@ -283,90 +278,68 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
     descriptor.kind = arg0->unique_id;
     func_15169040((s32)&descriptor, 4);
 }
-/* Fields recovered from the shared 0x1C-byte player records. */
-typedef struct GameB21B0PlayerRecord {
-    s32 field_0;
-    s32 field_4;
-    s8 field_8;
-    s8 field_9;
-    u8 field_A;
-    u8 padB;
-    s32 field_C;
-    u8 pad10[0xC];
-} GameB21B0PlayerRecord;
-
-extern GameB21B0PlayerRecord D_800D213C[];
-
-/* D_800D2138: 0x20C-byte player state block (cleared as one unit elsewhere). */
-typedef struct GameB21B0PlayerState {
-    s32 field_0;
-    GameB21B0PlayerRecord records[18];
-    u8 pad1FC[0xC];
-    u16 field_208;
-    u8 pad20A[2];
-} GameB21B0PlayerState;
-
-extern GameB21B0PlayerState D_800D2138;
+extern PlayerRecord D_800D213C[];
+extern PlayerState D_800D2138;
 
 /* Takes s16 player and selector and a full-word value: the prologue narrows a0/a1
  * (sll/sra at 0x15085714..0x15085724) but never a2, which cases 0/1/9 store as a word
  * (0x15085768, 0x15085784, 0x15085920) and cases 10/11 add or subtract as a word. */
 void func_15085710(s16 arg0, s16 arg1, s32 arg2) {
-    GameB21B0PlayerRecord *record = &D_800D2138.records[arg0];
+    PlayerRecord *record = &D_800D2138.records[arg0];
 
     if (arg0 >= 0xFF) {
         return;
     }
     switch (arg1) {
     case 0:
-        record->field_0 = arg2;
+        record->unk_00 = arg2;
         break;
     case 1:
-        record->field_4 = arg2;
+        record->unk_04 = arg2;
         break;
     case 2:
         if (D_8008FDBC & 1) {
             arg2 = 6;
         }
-        record->field_8 = arg2;
+        record->unk_08 = arg2;
         break;
     case 3:
-        record->field_8 += arg2;
-        record->field_8 = (record->field_8 > 100) ? 100 : record->field_8;
+        record->unk_08 += arg2;
+        record->unk_08 = (record->unk_08 > 100) ? 100 : record->unk_08;
         break;
     case 4:
         if (!(D_8008FDBC & 1)) {
-            record->field_8 -= arg2;
+            record->unk_08 -= arg2;
         }
         break;
     case 5:
-        record->field_9 = arg2;
+        record->unk_09 = arg2;
         break;
     case 6:
-        record->field_9 += arg2;
-        record->field_9 = (record->field_9 > 99) ? 99 : record->field_9;
+        record->unk_09 += arg2;
+        record->unk_09 = (record->unk_09 > 99) ? 99 : record->unk_09;
         break;
     case 7:
-        record->field_9 -= arg2;
-        record->field_9 = (record->field_9 < 0) ? 0 : record->field_9;
+        record->unk_09 -= arg2;
+        record->unk_09 = (record->unk_09 < 0) ? 0 : record->unk_09;
         break;
     case 8:
-        record->field_A = arg2;
+        record->unk_0A = arg2;
         break;
     case 9:
-        record->field_C = arg2;
+        record->unk_0C = arg2;
         break;
     case 10:
         if (D_800BE616 == 0 || D_800E0C20 == 0) {
-            // RULE-EXCEPTION: block, its end keeps sw $t9,0xC($v0) out of the jr delay slot the reference leaves as nop (0x15085960, 0x15085968); record->field_C += arg2 without the block scores 320 (60 is the relocation-only baseline)
-            s32 *score = &record->field_C;
+            // RULE-EXCEPTION: block, its end keeps sw $t9,0xC($v0) out of the jr delay slot the reference leaves as nop (0x15085960, 0x15085968); record->unk_0C += arg2 without the block scores 320 (60 is the relocation-only baseline)
+            s32 *score = &record->unk_0C;
 
             *score += arg2;
         }
         break;
     case 11:
-        record->field_C -= arg2;
-        record->field_C = (record->field_C < 0) ? 0 : record->field_C;
+        record->unk_0C -= arg2;
+        record->unk_0C = (record->unk_0C < 0) ? 0 : record->unk_0C;
         break;
     }
 }
@@ -379,17 +352,17 @@ s32 func_150859AC(s16 arg0, s16 arg1) {
     case 0:
         return D_800D2340 & (1 << arg0);
     case 1:
-        return D_800D213C[arg0].field_0;
+        return D_800D213C[arg0].unk_00;
     case 2:
-        return D_800D213C[arg0].field_4;
+        return D_800D213C[arg0].unk_04;
     case 3:
-        return D_800D213C[arg0].field_8;
+        return D_800D213C[arg0].unk_08;
     case 4:
-        return D_800D213C[arg0].field_9;
+        return D_800D213C[arg0].unk_09;
     case 5:
-        return D_800D213C[arg0].field_A;
+        return D_800D213C[arg0].unk_0A;
     case 6:
-        return D_800D213C[arg0].field_C;
+        return D_800D213C[arg0].unk_0C;
     }
 }
 

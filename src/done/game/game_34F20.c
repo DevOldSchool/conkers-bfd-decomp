@@ -17,7 +17,7 @@ void func_150175E0(void);
 void func_150177F8(void);
 void func_1503FB08(void);
 void func_15089BB0(void);
-extern s32 D_800D2138;
+extern PlayerState D_800D2138;
 
 void func_15007A70(s16 arg0, s16 arg1, s16 arg2) {
     D_800BE9B4 = 2;
@@ -27,7 +27,7 @@ void func_15007A70(s16 arg0, s16 arg1, s16 arg2) {
     func_15008230();
     func_15005270();
     func_15017300(arg0, arg1);
-    func_15015F40(D_80087280[D_800D2138], arg2);
+    func_15015F40(D_80087280[D_800D2138.unk_00], arg2);
     func_150175E0();
     func_150177F8();
     func_15089BB0();

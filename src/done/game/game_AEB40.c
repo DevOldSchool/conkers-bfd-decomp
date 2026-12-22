@@ -434,15 +434,10 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
     }
     return 2;
 }
-typedef struct GameAEB40Block2138 {
-    u8 unk_000[0x208];
-    u16 unk_208;
-} GameAEB40Block2138;
-
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 extern GameRenderView *D_800BE628;
-extern GameAEB40Block2138 D_800D2138;
+extern PlayerState D_800D2138;
 extern SpawnRecord *D_800D20FC;
 
 s32 func_150825C0(s32 arg0, s32 arg1) {
@@ -487,7 +482,7 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
                 if (D_800CC2D0[i].unk127 == 0xFF) {
                     continue;
                 }
-                if ((1 << D_800CC2D0[i].unk127) & D_800D2138.unk_208) {
+                if ((1 << D_800CC2D0[i].unk127) & D_800D2138.playerMask) {
                     dx = D_800CC2D0[i].x_position - D_800D20FC[arg0].x;
                     dz = D_800CC2D0[i].z_position - D_800D20FC[arg0].z;
                     // RULE-EXCEPTION: in-place update, the reference squares dx and dz in their own registers (0x150827C8 mul.s $f0,$f0,$f0); dx * dx + dz * dz scores 30

@@ -9,17 +9,17 @@
 void func_100226F0(void *arg0, s32 arg1);
 
 extern u8 D_800CC298[];
-extern s32 D_800D2138;
+extern PlayerState D_800D2138;
 
 void func_150162B0(void) {
     func_100226F0(D_800CC2D0, 0x4F4C);
     D_80086000 = 0;
 
-    if (D_800D2138 == 2) {
+    if (D_800D2138.unk_00 == 2) {
         *(u8 *)&D_800CC26E = 2;
-    } else if (D_800D2138 == 3) {
+    } else if (D_800D2138.unk_00 == 3) {
         *(u8 *)&D_800CC26E = 3;
-    } else if (D_800D2138 == 4) {
+    } else if (D_800D2138.unk_00 == 4) {
         *(u8 *)&D_800CC26E = 4;
     } else {
         *(u8 *)&D_800CC26E = 0;

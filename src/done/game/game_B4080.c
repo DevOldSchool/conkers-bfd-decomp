@@ -1410,93 +1410,10 @@ void func_150896EC(void *arg0, void *arg1, s32 arg2) {
     packet->unk_2C = 0.0f;
     func_1512D560(((GameB4080RailActor *)arg1)->field_318, 7, packet);
 }
-typedef struct {
-    f32 radiusSq;
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} GameB4080Entry;
-
-typedef struct {
-    u8 unk_00[4];
-    s32 unk_04;
-    u8 unk_08[8];
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C[16];
-    s32 unk_5C[16];
-    s32 unk_9C[16];
-    u8 unk_DC[0x40];
-    s32 unk_11C[16];
-    s32 unk_15C[16];
-    s32 unk_19C[16];
-    u8 unk_1DC[0x40];
-    s32 unk_21C[16];
-    s32 unk_25C[16];
-    s32 unk_29C[16];
-    u8 unk_2DC[0x40];
-    s32 unk_31C[16];
-    s32 unk_35C[16];
-    s32 unk_39C[16];
-    s32 unk_3DC[16];
-    s32 unk_41C[16];
-    s32 unk_45C[16];
-    s32 unk_49C[16];
-    s32 unk_4DC[16];
-    s32 unk_51C[16];
-    s32 unk_55C[16];
-    s32 unk_59C[16];
-    s32 unk_5DC[256];
-    s32 unk_9DC[256];
-    s32 unk_DDC[16];
-    u8 unk_E1C[0x48];
-    s32 unk_E64[16];
-    s32 unk_EA4;
-    s32 unk_EA8;
-    s32 unk_EAC;
-    s32 unk_EB0[16];
-    s32 unk_EF0[32];
-    s32 unk_F70[32];
-    s32 unk_FF0[32];
-    s32 unk_1070[32];
-    s32 unk_10F0[32];
-    s32 unk_1170;
-    s32 unk_1174[32];
-    s32 unk_11F4[32];
-    s32 unk_1274[32];
-    s32 unk_12F4[32];
-    s32 unk_1374[32];
-    s32 unk_13F4[32];
-    s32 unk_1474[32];
-    s32 unk_14F4[32];
-    s32 unk_1574[16];
-    u8 unk_15B4[0x100];
-    f32 unk_16B4;
-    f32 unk_16B8;
-    s16 unk_16BC;
-    u8 unk_16BE[2];
-    s32 unk_16C0[16];
-    u8 unk_1700[4];
-    s8 unk_1704;
-    s8 unk_1705[16];
-    s8 unk_1715[16];
-    s8 unk_1725[16];
-    s8 unk_1735[16];
-    s8 count;
-    u8 pad1746[2];
-    GameB4080Entry entries[8];
-    f32 unk_17A8[16];
-    f32 unk_17E8[16];
-    f32 unk_1828[16];
-    f32 unk_1868[16];
-} GameB4080Table;
-
-extern GameB4080Table *D_800D23B0;
+extern BotTable *D_800D23B0;
 
 void func_15089BB0(void) {
-    D_800D23B0 = 0;
+    D_800D23B0 = NULL;
 }
 void *func_1509B570(s32);
 void func_1508BC20(void);
@@ -1533,27 +1450,27 @@ s32 func_15089BC0(void) {
         D_800D23B0 = resource;
         break;
     default:
-        D_800D23B0 = 0;
+        D_800D23B0 = NULL;
         return 0;
     }
     func_1508BC20();
-    *(s8 *)((u8 *)D_800D23B0 + 0x1700) = 0;
-    *(s8 *)((u8 *)D_800D23B0 + 0x1701) = 0;
-    *(s8 *)((u8 *)D_800D23B0 + 0x1703) = 0;
-    *(s8 *)((u8 *)D_800D23B0 + 0x1702) = 0;
-    *(s8 *)((u8 *)D_800D23B0 + 0x1704) = 0;
-    *(s16 *)((u8 *)D_800D23B0 + 0x16BC) = id;
-    *(f32 *)((u8 *)D_800D23B0 + 0x16B8) = D_800872B0[D_800E0BD0];
-    *(s8 *)((u8 *)D_800D23B0 + 0x1745) = 0;
+    D_800D23B0->unk_1700 = 0;
+    D_800D23B0->unk_1701 = 0;
+    D_800D23B0->unk_1703 = 0;
+    D_800D23B0->unk_1702 = 0;
+    D_800D23B0->unk_1704 = 0;
+    D_800D23B0->unk_16BC = id;
+    D_800D23B0->unk_16B8 = D_800872B0[D_800E0BD0];
+    D_800D23B0->pointCount = 0;
     scales = D_800872F8;
     for (i = 0; i < 16; i++) {
-        *(s32 *)((u8 *)D_800D23B0 + i * 4 + 0x16C0) = 0;
-        *(f32 *)((u8 *)D_800D23B0 + i * 4 + 0x1868) = scales[D_800E0BD0];
-        *(f32 *)((u8 *)D_800D23B0 + i * 4 + 0x17A8) = 0.0f;
-        *(f32 *)((u8 *)D_800D23B0 + i * 4 + 0x17E8) = 0.0f;
-        *(f32 *)((u8 *)D_800D23B0 + i * 4 + 0x1828) = 0.0f;
+        D_800D23B0->unk_16C0[i] = 0;
+        D_800D23B0->unk_1868[i] = scales[D_800E0BD0];
+        D_800D23B0->unk_17A8[i] = 0.0f;
+        D_800D23B0->unk_17E8[i] = 0.0f;
+        D_800D23B0->unk_1828[i] = 0.0f;
     }
-    *(s32 *)((u8 *)D_800D23B0 + 0xC) = D_800872F0[D_800E0BD0];
+    D_800D23B0->unk_0C = D_800872F0[D_800E0BD0];
     return 0;
 }
 
@@ -1576,10 +1493,10 @@ s32 func_15089F9C(s32 arg0) {
     f32 dx;
     f32 dz;
 
-    cursor = (s32 *)((u8 *)D_800D23B0 + 0xE64);
-    mask = *(s32 *)((u8 *)D_800D23B0 + 0x14);
-    count = *(s32 *)((u8 *)D_800D23B0 + 0x10);
-    if (*(s32 *)((u8 *)D_800D23B0 + arg0 * 4 + 0x15C) == 0) {
+    cursor = D_800D23B0->unk_E64;
+    mask = D_800D23B0->unk_14;
+    count = D_800D23B0->unk_10;
+    if (D_800D23B0->unk_15C[arg0] == 0) {
         minimum = 750.0f;
         maximum = 3500.0f;
     } else {
@@ -1591,7 +1508,7 @@ s32 func_15089F9C(s32 arg0) {
     for (index = 0; index < count; index++) {
         bit = 1 << index;
         if (cursor[index] != 3 && (mask & bit) &&
-            (*(s32 *)((u8 *)D_800D23B0 + arg0 * 4 + 0x16C0) & (bit << 16))) {
+            (D_800D23B0->unk_16C0[arg0] & (bit << 16))) {
             other = &D_800CC2D0[index];
             if (other != NULL) {
                 actor = &D_800CC2D0[arg0];
@@ -1975,34 +1892,31 @@ s32 func_1508A6FC(void) {
     }
     return result;
 }
-extern s32 D_8008FDD4;
+extern MenuState *D_8008FDD4;
 
 s16 func_1508B194(s32 arg0) {
-    s32 offset;
-
     if (arg0 >= D_8008FD90) {
         return 0;
     }
-    offset = arg0 * 0xC;
-    return *(s16 *)((u8 *)(D_8008FDD4 + offset) + 0x70);
+    return D_8008FDD4->players[arg0].unk_0A;
 }
-extern s32 D_8008FDD4;
+extern MenuState *D_8008FDD4;
 
 void func_1508B1D4(s32 arg0) {
     if (arg0 < D_8008FD90) {
-        *(s16 *)((u8 *)(D_8008FDD4 + (arg0 * 0xC)) + 0x70) = 0;
+        D_8008FDD4->players[arg0].unk_0A = 0;
     }
 }
 void func_1508B20C(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     s32 i;
 
     if (D_800D23B0 != NULL) {
-        if (D_800D23B0->count < 8) {
-            i = D_800D23B0->count++;
-            D_800D23B0->entries[i].x = arg0;
-            D_800D23B0->entries[i].y = arg1;
-            D_800D23B0->entries[i].z = arg2;
-            D_800D23B0->entries[i].radiusSq = arg3 * arg3;
+        if (D_800D23B0->pointCount < 8) {
+            i = D_800D23B0->pointCount++;
+            D_800D23B0->points[i].x = arg0;
+            D_800D23B0->points[i].y = arg1;
+            D_800D23B0->points[i].z = arg2;
+            D_800D23B0->points[i].radiusSq = arg3 * arg3;
         }
     }
 }
@@ -2067,18 +1981,18 @@ void func_1508B3F8(void) {
     f32 dx;
     f32 dz;
     GameB4080FloodState search;
-    GameB4080Entry *entries;
+    BotPoint *entries;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0xa4 that no instruction touches; without this local the frame is 0x138 not 0x140 (score 229)
     f32 dy;
 
     nodes = D_800D23B0->unk_55C;
-    entries = D_800D23B0->entries;
+    entries = D_800D23B0->points;
     for (i = 0; i < D_8008FD8C; i++) {
         if (nodes[i] != -1) {
             nodes[i] = -2;
         }
     }
-    for (i = 0; i < D_800D23B0->count; i++) {
+    for (i = 0; i < D_800D23B0->pointCount; i++) {
         searched = 0;
         search.radiusSq = entries[i].radiusSq;
         x = entries[i].x;
@@ -2134,7 +2048,7 @@ void func_1508B3F8(void) {
             nodes[i] = -1;
         }
     }
-    D_800D23B0->count = 0;
+    D_800D23B0->pointCount = 0;
 }
 s32 func_1508C5B8(s32, s32);
 
@@ -2157,18 +2071,18 @@ s32 func_1508B9BC(void) {
     f32 value;
 
     mode = 1;
-    count = *(s32 *)((u8 *)D_800D23B0 + 0x10);
-    current = *(s32 *)((u8 *)D_800D23B0 + 4);
-    active = (s32 *)((u8 *)D_800D23B0 + 0x39C);
-    neighbors = (s32 *)((u8 *)D_800D23B0 + 0x5DC);
-    costs = (s32 *)((u8 *)D_800D23B0 + 0x9DC);
-    targets = (s32 *)((u8 *)D_800D23B0 + 0x11C);
+    count = D_800D23B0->unk_10;
+    current = D_800D23B0->unk_04;
+    active = D_800D23B0->unk_39C;
+    neighbors = D_800D23B0->unk_5DC;
+    costs = D_800D23B0->unk_9DC;
+    targets = D_800D23B0->unk_11C;
     if (count >= 9) {
         mode = 4;
     }
     func_1508C5B8(0, mode);
     func_1508A1BC();
-    weights = (u8 *)D_800D23B0 + current * 16 + 0x15B4;
+    weights = &D_800D23B0->unk_15B4[current * 16];
     winner = -1;
     minimum = 10000000;
     index = 0;
@@ -2203,7 +2117,7 @@ s32 func_1508B9BC(void) {
             index++;
         } while (index != count);
     }
-    *(s32 *)((u8 *)D_800D23B0 + current * 4 + 0x49C) = winner;
+    D_800D23B0->unk_49C[current] = winner;
     if (winner != -1) {
         f32 dx;
         f32 dz;
@@ -2215,9 +2129,9 @@ s32 func_1508B9BC(void) {
         dx = actor->x_position - other->x_position;
         dz = actor->z_position - other->z_position;
         distance = sqrtf(dx * dx + dz * dz);
-        *(s32 *)((u8 *)D_800D23B0 + current * 4 + 0x45C) = (s32)distance;
+        D_800D23B0->unk_45C[current] = (s32)distance;
     } else {
-        *(s32 *)((u8 *)D_800D23B0 + current * 4 + 0x45C) = minimum;
+        D_800D23B0->unk_45C[current] = minimum;
     }
     return 0;
 }
@@ -2467,12 +2381,12 @@ void func_1508C1A4(s32 arg0, s32 arg1) {
         }
     }
     if (blocked) {
-        *(s32 *)((u8 *)D_800D23B0 + arg0 * 4 + 0x16C0) |= 1 << arg1;
-        *(s32 *)((u8 *)D_800D23B0 + arg1 * 4 + 0x16C0) |= 1 << arg0;
+        D_800D23B0->unk_16C0[arg0] |= 1 << arg1;
+        D_800D23B0->unk_16C0[arg1] |= 1 << arg0;
     }
     if (seen) {
-        *(s32 *)((u8 *)D_800D23B0 + arg0 * 4 + 0x16C0) |= 0x10000 << arg1;
-        *(s32 *)((u8 *)D_800D23B0 + arg1 * 4 + 0x16C0) |= 0x10000 << arg0;
+        D_800D23B0->unk_16C0[arg0] |= 0x10000 << arg1;
+        D_800D23B0->unk_16C0[arg1] |= 0x10000 << arg0;
     }
 }
 s32 func_1508C5B8(s32 arg0, s32 arg1) {
@@ -2493,8 +2407,8 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
     f32 dist[4];
     s32 *ids;
 
-    a = D_800D23B0->unk_1700[0];
-    b = D_800D23B0->unk_1700[1];
+    a = D_800D23B0->unk_1700;
+    b = D_800D23B0->unk_1701;
     ids = D_800D23B0->unk_E64;
     if (arg1 != 0) {
         for (i = 0; i < D_8008FD90; i++) {
@@ -2557,11 +2471,11 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
         func_1508C1A4(a, b);
         arg1--;
     }
-    D_800D23B0->unk_1700[0] = a;
-    D_800D23B0->unk_1700[1] = b;
+    D_800D23B0->unk_1700 = a;
+    D_800D23B0->unk_1701 = b;
     return D_800D23B0->unk_16C0[arg0];
 }
-extern GameB4080Table *D_800D23B0;
+extern BotTable *D_800D23B0;
 
 s32 func_1508C9CC(void) {
     s8 current;
@@ -2572,7 +2486,7 @@ s32 func_1508C9CC(void) {
 
     scanned = 0;
     found = -1;
-    current = *(s8 *)((u8 *)D_800D23B0 + 0x1702);
+    current = D_800D23B0->unk_1702;
     do {
         current += 1;
         if (current >= D_8008FD8C) {
@@ -2589,16 +2503,16 @@ s32 func_1508C9CC(void) {
         }
         scanned += 1;
     } while (scanned < D_8008FD8C);
-    *(s8 *)((u8 *)D_800D23B0 + 0x1702) = current;
+    D_800D23B0->unk_1702 = current;
     return found;
 }
 
 s8 func_1508CA88(void) {
-    (*(s8 *)((u8 *)D_800D23B0 + 0x1703))++;
-    if (*(s8 *)((u8 *)D_800D23B0 + 0x1703) >= D_8008FD90) {
-        *(s8 *)((u8 *)D_800D23B0 + 0x1703) = 0;
+    D_800D23B0->unk_1703++;
+    if (D_800D23B0->unk_1703 >= D_8008FD90) {
+        D_800D23B0->unk_1703 = 0;
     }
-    return *(s8 *)((u8 *)D_800D23B0 + 0x1703);
+    return D_800D23B0->unk_1703;
 }
 typedef struct GameB4080CameraLink {
     u8 unk_00[0x78];
@@ -3011,41 +2925,32 @@ s32 func_1508DA1C(void) {
     }
 }
 s32 func_1508DAEC(s32 arg0, s32 arg1) {
-    s32 *base;
-    u8 *entry;
-    u8 *actor;
+    struct127 *actor;
     s32 current;
-    s32 offset;
     s32 value;
 
-    base = (s32 *)D_800D23B0;
-    if (base == 0) {
+    if (D_800D23B0 == NULL) {
         return 0;
     }
-    current = (base + arg0)[0x3AC];
+    current = D_800D23B0->unk_EB0[arg0];
     if (current >= 0) {
         if (arg1 < 0) {
             return 1;
         }
-        (base + arg0)[0x3AC] = -1;
-        offset = current * 4;
-        entry = (u8 *)D_800D23B0 + offset;
-        if (!(*(s32 *)(entry + 0x11F4) & 2)) {
-            *(s32 *)(entry + 0xF70) = -1;
-            *(s32 *)((u8 *)D_800D23B0 + offset + 0x10F0) = -1;
-            actor = (u8 *)&D_800CC2D0[arg0];
-            value = *(s32 *)((u8 *)D_800D23B0 + 0xEAC);
+        D_800D23B0->unk_EB0[arg0] = -1;
+        if (!(D_800D23B0->unk_11F4[current] & 2)) {
+            D_800D23B0->unk_F70[current] = -1;
+            D_800D23B0->unk_10F0[current] = -1;
+            actor = &D_800CC2D0[arg0];
+            value = D_800D23B0->unk_EAC;
             if (arg1 == 1) {
-                *(s32 *)((u8 *)D_800D23B0 + offset + 0x12F4) = 0x12C;
-                *(s32 *)((u8 *)D_800D23B0 + offset + 0x1374) =
-                    (s32)*(f32 *)(actor + 0x14);
-                *(s32 *)((u8 *)D_800D23B0 + offset + 0x13F4) =
-                    (s32)(*(f32 *)(actor + 0x18) + 50.0f);
-                *(s32 *)((u8 *)D_800D23B0 + offset + 0x1474) =
-                    (s32)*(f32 *)(actor + 0x1C);
+                D_800D23B0->unk_12F4[current] = 300;
+                D_800D23B0->unk_1374[current] = actor->x_position;
+                D_800D23B0->unk_13F4[current] = actor->y_position + 50.0f;
+                D_800D23B0->unk_1474[current] = actor->z_position;
                 value = 4;
             }
-            *(s32 *)((u8 *)D_800D23B0 + offset + 0x1070) = value;
+            D_800D23B0->unk_1070[current] = value;
         }
     }
     return 0;
@@ -3427,7 +3332,7 @@ s32 func_1508E6D0(s32 arg0) {
     }
 }
 s32 func_1508E780(s32 arg0) {
-    if (*(s16 *)((u8 *)D_800D23B0 + 0x16BC) != 0xB8) {
+    if (D_800D23B0->unk_16BC != 0xB8) {
         switch (arg0) {                             /* switch 1 */
         case 0x14:                                  /* switch 1 */
             return 0x28;

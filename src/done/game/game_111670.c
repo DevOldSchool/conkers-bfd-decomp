@@ -185,14 +185,7 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1510F800(s32);
 s32 func_151EF610(void);
 void func_1511490C(void *, void *);
-typedef struct GameE4928Surface {
-    s32 height;
-    u32 *vertexOffsets;
-    u8 *vertices;
-    s32 owner;
-} GameE4928Surface;
-
-extern GameE4928Surface D_800D3300[];
+extern SurfaceCandidate D_800D3300[40];
 extern PlacedObject *D_800DBEF4;
 
 void func_150E4928(PlacedObject *arg0) {
@@ -202,7 +195,7 @@ void func_150E4928(PlacedObject *arg0) {
     s32 bestHeight;
     GameE4928Vertex *vertices[3];
     // RULE-EXCEPTION: uninitialised read, selected stays unset when no surface beats -0x800000; the reference reads $s2 (beqz at 0x150E4B5C) and initialising it inserts move $s2,$zero at 0x150E4A88 (scores 200)
-    u32 *selected;
+    s16 *(*selected)[3];
     s32 x;
     s32 index;
     s32 z;
@@ -234,7 +227,7 @@ void func_150E4928(PlacedObject *arg0) {
                 while (count--) {
                     if (bestHeight < D_800D3300[count].height) {
                         bestHeight = D_800D3300[count].height;
-                        selected = D_800D3300[count].vertexOffsets;
+                        selected = D_800D3300[count].tri;
                         height = (f32)bestHeight * 0.00390625f;
                     }
                 }
@@ -250,21 +243,21 @@ void func_150E4928(PlacedObject *arg0) {
 
             if (arg0->materials != NULL) {
                 // RULE-EXCEPTION: reuse, index holds the actor index and then the surface index (as in func_150E42F8); a separate surface local scores 152 (frame 0x128)
-                index = (s16 *(*)[3])selected - D_800DBE3C;
+                index = selected - D_800DBE3C;
                 material = arg0->materials[index - arg0->firstTriangle];
             } else {
                 material = arg0->material;
             }
             func_1511490C(matrix, arg0);
             if (selected != NULL) {
-                // RULE-EXCEPTION: in-place update, offset holds each vertex address in turn (addu $v0,$v0,$t0 at 0x150E4B84); vertices[n] = (GameE4928Vertex *)((u8 *)arg0->vertices[D_800BE9C0] + selected[n]) scores 200
-                offset = selected[0];
+                // RULE-EXCEPTION: in-place update, offset holds each vertex address in turn (addu $v0,$v0,$t0 at 0x150E4B84); vertices[n] = (GameE4928Vertex *)((u8 *)arg0->vertices[D_800BE9C0] + (s32)(*selected)[n]) scores 200
+                offset = (s32)(*selected)[0];
                 offset += (u32)arg0->vertices[D_800BE9C0];
                 vertices[0] = (GameE4928Vertex *)offset;
-                offset = selected[1];
+                offset = (s32)(*selected)[1];
                 offset += (u32)arg0->vertices[D_800BE9C0];
                 vertices[1] = (GameE4928Vertex *)offset;
-                offset = selected[2];
+                offset = (s32)(*selected)[2];
                 offset += (u32)arg0->vertices[D_800BE9C0];
                 vertices[2] = (GameE4928Vertex *)offset;
                 for (i = 0; i < 3; i++) {
@@ -276,7 +269,7 @@ void func_150E4928(PlacedObject *arg0) {
                     vertices[i] = &transformed[i];
                 }
                 // RULE-EXCEPTION: reuse, selected switches to the transformed triangle passed to func_150E4550; a separate surface local scores 353 (frame 0x128)
-                selected = (u32 *)vertices;
+                selected = (s16 *(*)[3])vertices;
             }
             func_150E4550((f32)x, height, (f32)z, 1, func_1510F8CC(material), (s32)selected, 0);
         }

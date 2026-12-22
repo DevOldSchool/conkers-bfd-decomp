@@ -247,10 +247,6 @@ typedef struct SpawnRecord {
 } SpawnRecord;
 
 typedef struct {
-    u8 pad[0xEC];
-} struct150;
-
-typedef struct {
     f32 unk0;
     f32 unk4;
     f32 unk8;
@@ -1107,20 +1103,6 @@ typedef struct DepthEncoding {
     s32 base;
 } DepthEncoding;
 
-/* Header in front of every main heap block; blocks are linked in address order. */
-typedef struct AllocatorBlock {
-    struct AllocatorBlock *next;
-    struct AllocatorBlock *prev;
-    u32 taggedSize;  // owner tag in the top byte (0 = free), payload size below
-} AllocatorBlock;
-
-/* A free block also keeps its free-list links at the start of its payload. */
-typedef struct AllocatorFreeBlock {
-    AllocatorBlock header;
-    struct AllocatorFreeBlock *nextFree;
-    struct AllocatorFreeBlock *prevFree;
-} AllocatorFreeBlock;
-
 /* Camera placement of a cutscene, sent to a view as command 7, 8 or 10 (func_15128CB0). */
 typedef struct CameraPacket {
     /* 0x00 */ s32 unk_0;  // 1: 0x20 to 0x28 are angles in degrees; 0 or 2: they are the target
@@ -1457,5 +1439,220 @@ typedef struct EffectLink {
     struct EffectLink *prev;
     struct EffectLink *next;
 } EffectLink;
+
+/* State of the menu camera, the menu pages and the match being set up, D_8008FDD4 points to it. */
+typedef struct MenuPlayerStats {
+    s16 unk_00;
+    s16 unk_02;
+    s16 unk_04;
+    s16 unk_06;
+    s16 unk_08;
+    s16 unk_0A;
+} MenuPlayerStats;
+typedef struct MenuState {
+    f32 turn;  // 0 to 1, progress between two stops
+    f32 turnSpeed;
+    f32 travel;  // 0 to 1, progress towards the page; the page fades in from 0.5
+    f32 travelSpeed;
+    f32 sway;
+    f32 swayDir[3];
+    u16 buttons;  // of the first player
+    u16 playerButtons[4];
+    s8  route;
+    s8  stop;
+    s8  page;  // page of the nearest stop
+    s8  unk_2D;  // stop the page was taken from
+    s8  stickX[4];
+    s8  stickY[4];
+    s8  holdX[4];  // time the stick has been held
+    s8  holdY[4];
+    s8  mode;  // 0 main menu, 1 match setup
+    s8  unk_3F;  // screen of the match setup
+    s8  unk_40;  // copy of unk_3F
+    s8  cursor;
+    s8  rules;  // index of the chosen rules in D_800AB68C
+    s8  unk_43;
+    s8  unk_44;
+    u8  pad45;
+    s16 scores[16];
+    MenuPlayerStats players[4];
+} MenuState;
+
+/* One player's match values, written by func_15085710 and read by func_150859AC. */
+typedef struct PlayerRecord {
+    s32 unk_00;
+    s32 unk_04;
+    s8  unk_08;
+    s8  unk_09;
+    u8  unk_0A;
+    u8  pad0B;
+    s32 unk_0C;
+    u8  pad10[0xC];
+} PlayerRecord;
+/* The player block at D_800D2138, cleared as one unit of 0x20C bytes. */
+typedef struct PlayerState {
+    s32 unk_00;  // 1 to 4, selects an entry of D_80087280
+    PlayerRecord records[16];
+    u8  pad1C4[0x44];
+    u16 playerMask;  // one bit per player; code also reaches it as D_800D2340
+} PlayerState;
+
+struct Game13AAE0ValueList;
+/* Start of a loaded model with two poses. */
+typedef struct ModelResource {
+    Vtx *upVertices;
+    s32 unk_04;
+    Vtx *downVertices;
+    s32 unk_0C;
+    Gfx *unk_10;  // display list
+    s32 unk_14;
+    Gfx *displayList;
+} ModelResource;
+/* One of the 11 model slots at D_800DDE80. */
+typedef struct ModelSlot {
+    ModelResource *resource;  // NULL when the slot is free
+    Vtx *upVertices;
+    Vtx *downVertices;
+    Gfx *displayList;
+    struct Game13AAE0ValueList *unk_10;  // list from func_1510CE60, freed by func_1510D630
+} ModelSlot;
+
+/* One surface found below or above a point, D_800D3300 holds the last search. */
+typedef struct SurfaceCandidate {
+    s32 height;  // in 1/256 units
+    s16 *(*tri)[3];  // the triangle: an address or an offset from base for each vertex
+    u8  *base;  // vertices of a placed object, NULL for the level
+    s32 id;  // index of the object or actor
+} SurfaceCandidate;
+
+/* A circle added by func_1508B20C; it sends the computer players in it to a path node. */
+typedef struct BotPoint {
+    f32 radiusSq;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad0A;
+} BotPoint;
+/*
+ * State of the computer players in a match, D_800D23B0 points to it. The arrays of 16 have one element per
+ * player, those of 32 one per item.
+ */
+typedef struct BotTable {
+    u8  pad00[4];
+    s32 unk_04;
+    u8  pad08[4];
+    s32 unk_0C;
+    s32 unk_10;
+    s32 unk_14;
+    s32 unk_18;
+    s32 unk_1C[16];
+    s32 unk_5C[16];
+    s32 unk_9C[16];
+    u8  padDC[0x40];
+    s32 unk_11C[16];
+    s32 unk_15C[16];
+    s32 unk_19C[16];
+    u8  pad1DC[0x40];
+    s32 unk_21C[16];
+    s32 unk_25C[16];
+    s32 unk_29C[16];
+    u8  pad2DC[0x40];
+    s32 unk_31C[16];
+    s32 unk_35C[16];
+    s32 unk_39C[16];
+    s32 unk_3DC[16];
+    s32 unk_41C[16];
+    s32 unk_45C[16];
+    s32 unk_49C[16];
+    s32 unk_4DC[16];
+    s32 unk_51C[16];
+    s32 unk_55C[16];
+    s32 unk_59C[16];
+    s32 unk_5DC[256];
+    s32 unk_9DC[256];
+    s32 unk_DDC[16];
+    u8  padE1C[0x48];
+    s32 unk_E64[16];
+    s32 unk_EA4;
+    s32 unk_EA8;
+    s32 unk_EAC;
+    s32 unk_EB0[16];
+    s32 unk_EF0[32];
+    s32 unk_F70[32];
+    s32 unk_FF0[32];
+    s32 unk_1070[32];
+    s32 unk_10F0[32];
+    s32 unk_1170;
+    s32 unk_1174[32];
+    s32 unk_11F4[32];
+    s32 unk_1274[32];
+    s32 unk_12F4[32];
+    s32 unk_1374[32];
+    s32 unk_13F4[32];
+    s32 unk_1474[32];
+    s32 unk_14F4[32];
+    s32 unk_1574[16];
+    u8  unk_15B4[0x100];
+    f32 unk_16B4;
+    f32 unk_16B8;
+    s16 unk_16BC;
+    u8  pad16BE[2];
+    s32 unk_16C0[16];
+    u8  unk_1700;
+    u8  unk_1701;
+    s8  unk_1702;
+    s8  unk_1703;
+    s8  unk_1704;
+    s8  unk_1705[16];
+    s8  unk_1715[16];
+    s8  unk_1725[16];
+    s8  unk_1735[16];
+    s8  pointCount;
+    u8  pad1746[2];
+    BotPoint points[8];
+    f32 unk_17A8[16];
+    f32 unk_17E8[16];
+    f32 unk_1828[16];
+    f32 unk_1868[16];
+} BotTable;
+
+/* Best result of one save slot, D_800BE3F8 holds the three slots. */
+typedef struct SlotRecord {
+    u32 time;  // in seconds
+    s32 score;
+    s32 index;  // save counter, -1 when the slot is empty
+    u8  status;
+    u8  count;
+    s8  character;
+    u8  pad0F;
+} SlotRecord;
+
+/*
+ * One node of the level's area tree at D_800DBE48. The offsets are in bytes from the node itself, 0 for none; the
+ * triangle list of a leaf follows the node.
+ */
+typedef struct SpatialNode {
+    s16 unk_00;  // one bit per player, written by func_150A6760
+    s16 flags;
+    s16 siblingOffset;
+    u16 size;  // half the side of the square around x, z
+    s16 x;
+    s16 z;
+    s16 childOffset;
+} SpatialNode;
+
+/* Header in front of every main heap block; blocks are linked in address order. */
+typedef struct AllocatorBlock {
+    struct AllocatorBlock *next;
+    struct AllocatorBlock *prev;
+    u32 taggedSize;  // owner tag in the top byte (0 = free), payload size below
+} AllocatorBlock;
+
+/* A free block also keeps its free-list links at the start of its payload. */
+typedef struct AllocatorFreeBlock {
+    AllocatorBlock header;
+    struct AllocatorFreeBlock *nextFree;
+    struct AllocatorFreeBlock *prevFree;
+} AllocatorFreeBlock;
 
 #endif

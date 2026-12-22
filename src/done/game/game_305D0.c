@@ -10,7 +10,7 @@
  */
 
 extern s32 D_800B0E30;
-extern s32 D_800D3300[];
+extern SurfaceCandidate D_800D3300[40];
 void func_15001460(s8 *);
 void func_15001970(void);
 void func_15002754(void);
@@ -226,8 +226,8 @@ void func_15003668(s32 arg0) {
     }
     func_150026E8(2);
     D_800D2C68 = 0;
-    D_800D3300[0] = 0;
-    D_800D3300[1] = (s32)D_800DBE3C << 8;
+    D_800D3300[0].height = 0;
+    D_800D3300[0].tri = (s16 *(*)[3])((s32)D_800DBE3C << 8);
     func_1510F800(0);
     size = (func_15002878() + 7) & ~7;
     D_800D3668 = (u8 *)D_8003809C;
