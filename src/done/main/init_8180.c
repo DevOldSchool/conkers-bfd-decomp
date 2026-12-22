@@ -81,7 +81,6 @@ void func_80017944(s32, s32);
 void *func_8502B020(s32 *, s32, ...);
 s32 func_8502B8E0(void *, s32, s32, ...);
 s32 func_8502B9B4(s32, ...);
-extern ALBank *D_8003E368;
 extern AudioHeap D_8003E370;
 s32 func_80003C40(s32, s32, s32, s32);
 void func_80004074(void *);

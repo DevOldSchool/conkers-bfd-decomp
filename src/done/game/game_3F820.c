@@ -10,7 +10,6 @@
 
 void func_151EF954(void *, f32, f32, f32, f32, f32, f32, f32);
 extern u8 *D_800BE628;
-extern Mtx D_800DCC10[4];
 
 void func_15012370(void) {
     s32 i;

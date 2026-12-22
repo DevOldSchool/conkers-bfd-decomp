@@ -11,9 +11,6 @@
 void func_10023790(OSMesgQueue *, void *, s32);
 void func_100237C0(s32, OSMesgQueue *, s32);
 void func_15007644(void);
-extern OSMesgQueue D_800BE900;
-extern OSContPad *D_800BE730[4];
-extern OSContPad D_800BE748[4];
 
 void func_150061B0(void) {
     func_10023790(&D_800BE900, D_800BE2D0, 8);
@@ -29,8 +26,6 @@ s32 func_10025340(OSMesgQueue *, u8 *, OSContStatus *);
 s32 func_10027660(OSMesgQueue *, OSPfs *, s32);
 s32 func_100057E0(OSMesgQueue *, OSPfs *, s32);
 s32 func_10005570(OSPfs *);
-extern OSContStatus D_800BE2C0[4];
-extern OSPfs D_800BE760[4];
 
 void func_15006234(void) {
     s32 channel;

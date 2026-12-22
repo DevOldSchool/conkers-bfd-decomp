@@ -31,8 +31,6 @@ void func_100226F0(void *, s32);
 void func_15012C84(Vtx *, s32);
 void func_15012ED8(Gfx *);
 extern Game3FC60Scene *D_800B0DF0;
-extern Gfx *D_800B0E00[4];
-extern Vtx *D_800B0E10[4];
 extern Game3FC60Group **D_800B0E30;
 extern Game3FC60Record *D_800DBEF4;
 

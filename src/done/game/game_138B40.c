@@ -65,12 +65,7 @@ void func_1510B958(s32 arg0) {
     D_800D35E4 = (((record->value_y / record->scale_y) - 1.0f) * -1.0f) + record->base_y;
 }
 extern u8 *D_800DBFF0;
-extern LookAt D_800D9B90[2];
-extern Ambient D_800D9BD0[4][2];
 extern struct Game18A8F0Light *D_800D9E28[14];
-extern Gfx *D_800B0E00[4];
-extern Gfx *D_800B0E04;
-extern Gfx *D_800B0E08;
 
 void func_1510CB10(s32);
 Gfx *func_1510CDB8(Gfx *, s32, s32, s32);

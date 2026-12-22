@@ -54,8 +54,6 @@ void func_1501A220(s32 arg0, s32 arg1) {
     D_800BE635 = 0;
     func_1510B070(arg1);
 }
-extern Gfx *D_800BE9C8[2];
-extern Gfx *D_800BE9D8[2];
 
 void func_1501A39C(void) {
     s32 i;
@@ -74,7 +72,6 @@ void func_1501A39C(void) {
 /* Call context: func_1501AF44: unique active project prototype */
 void func_1501AF44(f32 *, f32 *, f32 *, f32 *);
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 Gfx *func_1501A490(Gfx *arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     { Gfx *command = arg0++; command->words.w0 = 0xE7000000; command->words.w1 = 0; }
     if (arg1 == 0xFF) {

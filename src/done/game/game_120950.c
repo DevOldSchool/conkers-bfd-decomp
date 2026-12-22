@@ -37,8 +37,6 @@ void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
 void func_15073FA0(void);
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
-extern OSContPad **D_800BE728;
-extern OSContPad *D_800CC284;
 extern struct127 D_800CC2D0[26];
 extern struct127 *D_800D154C;
 

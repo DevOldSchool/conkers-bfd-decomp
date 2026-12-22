@@ -308,7 +308,6 @@ Gfx *func_1516C934(Gfx *, Game197F20Camera *, u8, u8, u8, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 extern u8 D_800BE9C0;
-extern Gfx *D_800BE9C8[2];
 
 Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
     Game197F20Sprite sprite;
@@ -534,7 +533,6 @@ u8 *func_1516C878(void *arg0, s32 arg1, s16 arg2) {
     return cursor;
 }
 Gfx *func_150417AC(Gfx *, f32, f32, u8 *, u8, u8, u8, u8, f32, f32, s32);
-extern Gfx D_800859A0[];
 
 Gfx *func_1516C934(Gfx *arg0, Game197F20Camera *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     Gfx *original;

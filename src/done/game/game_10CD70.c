@@ -33,7 +33,6 @@ void *func_15083E90(u8);
 void func_150A2864(u32, s32);
 void func_150A3444(s32, s16, s16, s16);
 void func_151749A0(s32, s32);
-extern Gfx *D_800B0E00[4];
 
 void func_150DF920(s32 arg0) {
     Game10CD70Actor *actor;

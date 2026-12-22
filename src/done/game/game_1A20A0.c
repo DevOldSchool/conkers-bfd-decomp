@@ -798,7 +798,6 @@ void *func_15142FBC(void *, s32, s32, u8 *);
 extern u8 D_800BE9C0;
 extern u8 D_800DDE80[];
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 void *func_15176DF0(u32 *gdl, Game174BF0Actor *state, s16 arg2) {
     s32 model;
     f32 second[4][4];

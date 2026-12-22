@@ -191,7 +191,6 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
 GameCCD00Node *func_1509B704(s16);
 s32 func_151E5F64(s32);
 f32 func_150ADA68(void);
-extern OSContPad D_800BE918[4];
 
 s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {

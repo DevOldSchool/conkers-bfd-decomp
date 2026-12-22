@@ -8,11 +8,6 @@
 
 typedef struct Game203340Command { u32 first, second; } Game203340Command;
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
-#define MIN(a, b) (((a) < (b)) ? (a) : (b))
-#define MAX(a, b) (((a) > (b)) ? (a) : (b))
-#define TXL2WORDS(txls, b_txl) MAX(1, ((txls) * (b_txl) / 8))
-#define CALC_DXT(width, b_txl) (((1 << 11) + TXL2WORDS(width, b_txl) - 1) / TXL2WORDS(width, b_txl))
 Game203340Command *func_151D5E90(Game203340Command *arg0, u16 *arg1, s32 arg2, s32 arg3) {
     u32 width;
     u32 y;

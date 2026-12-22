@@ -130,8 +130,6 @@ typedef struct Game3BA70Descriptor {
 void func_15189900(void *, u8);
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
-extern Gfx *D_800B0E00[4];
-extern Gfx *D_800B0E04;
 
 void func_1500E8C0(void) {
     func_15195AA8(D_800B0E00[0], D_800902E8, 0, -1, 0, 0, 0, -6);
@@ -170,8 +168,6 @@ void func_1500E8C0(void) {
 }
 /* Call context: func_15195AA8: unique active project prototype */
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
-extern Gfx *D_800B0E00[4];
-extern Gfx *D_800B0E04;
 
 void func_1500EAA0(void) {
     func_15195AA8(D_800B0E00[0], D_80090320, 0, -1, 0, 0, 0, -8);

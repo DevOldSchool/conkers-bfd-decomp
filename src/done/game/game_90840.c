@@ -319,8 +319,6 @@ s16 func_150639BC(struct127 *arg0) {
     return D_800CC2B2;
 }
 
-extern OSContPad *D_800CC284;
-
 s32 func_15063A38(struct127 *arg0, s32 arg1, s32 arg2) {
     s16 temp_v1;
     u16 temp_t0;

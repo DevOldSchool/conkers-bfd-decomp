@@ -12,8 +12,6 @@ void *func_10003C40(s32, s32, s32, s32);
 void func_1510F800(s32);
 s32 func_1510FD20(s32, s32);
 s32 func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
-extern Gfx *D_800B0E00[4];
-extern Gfx *D_800B0E04;
 
 void func_15010FB0(void) {
     D_800BE4F0 = func_10003C40(0x10, 1, 0, 0);

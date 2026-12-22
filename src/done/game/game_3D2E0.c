@@ -45,8 +45,6 @@ void func_1500FF9C(void) {
 void *func_10022EC0(void *, const void *, u32);
 void func_1500FE30(void);
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
-extern Gfx *D_800B0E00[4];
-extern Gfx *D_800B0E04;
 
 void func_1500FFCC(void) {
     f32 first;

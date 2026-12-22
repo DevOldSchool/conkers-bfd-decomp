@@ -65,8 +65,6 @@ void func_15085710(s16, s16, s32);
 void func_150A11C4(void *);
 void func_150A278C(void *);
 extern Game77BE0Config *D_800B0DF0;
-extern OSContPad **D_800BE728;
-extern OSContPad *D_800CC284;
 extern struct127 D_800CC2D0[26];
 extern struct127 *D_800D154C;
 extern s32 D_800DBEF4;
@@ -228,9 +226,7 @@ void func_1504A730(void) {
 }
 void func_100226F0(void *, s32);
 void func_150ED578(void *);
-extern OSContPad **D_800BE728;
 extern struct127 D_800CC2D0[26];
-extern OSContPad *D_800CC284;
 extern struct127 *D_800D154C;
 
 void func_1504ADD0(void) {

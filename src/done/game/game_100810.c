@@ -308,7 +308,6 @@ typedef struct Game100810Trail {
     Game100810Link *link;
 } Game100810Trail;
 
-extern OSContPad **D_800BE728;
 extern struct127 D_800CC2D0[26];
 void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 arg4);
 

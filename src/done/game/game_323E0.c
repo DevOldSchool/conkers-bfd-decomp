@@ -8,7 +8,6 @@
  */
 
 void func_100226F0(void *, s32);
-extern Vtx *D_800D19A0[187];
 extern u8 D_800D1C90[];
 extern struct Game83300AnimationEntry *D_800D1588[187];
 extern u8 D_800C5C08[];

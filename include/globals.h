@@ -12,6 +12,86 @@
  * keeps them and never generates a global declared there.
  */
 
+/*
+ * Globals of SDK types. IDO needs the F3DEX2 command set selected before the
+ * first GBI include, and this header may be the first.
+ */
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
+#include <PR/os_thread.h>
+#include <PR/os_message.h>
+#include <PR/os_pi.h>
+#include <PR/os_cont.h>
+#include <PR/os_pfs.h>
+#include <PR/libaudio.h>
+
+extern OSThread *D_1600389C;
+extern OSThread *D_8002BDFC;
+extern OSThread *D_8002BE00;
+extern OSThread D_80031AE0;
+extern OSThread D_80035910;
+extern OSMesgQueue D_80036B40;
+extern OSThread D_80036BA0;
+extern OSMesgQueue D_800388B0;
+extern OSMesgQueue D_800388C8;
+extern OSIoMesg D_800388E0;
+extern OSMesgQueue D_80038908[3];
+extern OSMesgQueue D_8003B1E8;
+extern OSMesgQueue D_8003B200;
+extern OSMesgQueue D_8003B218;
+extern OSMesgQueue *D_8003B230;
+extern ALBank *D_8003E368;
+extern OSMesgQueue D_8003E5D0;
+extern OSMesgQueue D_8003E608;
+extern OSMesgQueue D_80041298;
+extern OSMesgQueue D_800416F0;
+extern OSMesgQueue D_800428F8;
+extern Gfx D_80084160[];
+extern Gfx D_80084190[];
+extern Gfx D_80084350[];
+extern Gfx D_800859A0[];
+extern Gfx D_80086B80[];
+extern Gfx D_800873D0[];
+extern Gfx D_80087408[];
+extern Mtx D_80089470;
+extern Gfx *D_8008AFB8[];
+extern Vtx D_8008B3E0[];
+extern Gfx D_8008CDF0[];
+extern Gfx D_8008CFA0[];
+extern Gfx D_8008D018[];
+extern Vp D_8008D3E8[];
+extern Gfx D_8008D410[];
+extern Gfx D_8008D448[];
+extern Gfx *D_800B0E00[4];
+extern Gfx *D_800B0E04;
+extern Gfx *D_800B0E08;
+extern Vtx *D_800B0E10[4];
+extern OSContStatus D_800BE2C0[4];
+extern OSContPad **D_800BE728;
+extern OSContPad *D_800BE730[4];
+extern OSContPad D_800BE748[4];
+extern OSPfs D_800BE760[4];
+extern OSMesgQueue D_800BE900;
+extern OSContPad D_800BE918[4];
+extern Gfx *D_800BE9C8[2];
+extern Gfx *D_800BE9D0;
+extern Gfx *D_800BE9D8[2];
+extern OSMesgQueue D_800BEA10;
+extern Gfx **D_800C4488[187];
+extern Gfx **D_800C48F0[];
+extern OSContPad *D_800CC284;
+extern Vtx *D_800D19A0[187];
+extern Mtx *D_800D244C;
+extern Mtx D_800D2590[][2];
+extern LookAt D_800D9B90[2];
+extern Ambient D_800D9BD0[4][2];
+extern Vtx *D_800DBE88[4][2];
+extern Vtx **D_800DBEF8;
+extern Mtx D_800DCC10[4];
+extern Vp D_800DF090[];
+
 /* BEGIN hoist-externs generated section: ./conker hoist-externs rewrites it */
 #include "game_vec.h"
 
@@ -3452,7 +3532,6 @@ extern f32 D_800C4008[3];
 extern s32 *D_800C4020[];
 extern u16 D_800C4310[];
 extern u16 D_800C4778[];
-extern u32 **D_800C48F0[];
 extern s32 D_800C4BE0[];
 extern u16 D_800C4ED0[];
 extern s32 D_800C5048[];
@@ -3649,7 +3728,7 @@ extern f32 D_800D1990;
 extern u8 D_800D1994;
 extern u8 D_800D1995;
 extern u16 *D_800D1998;
-extern void *D_800D199C;
+extern struct178 *D_800D199C;
 extern u8 D_800D1F80[];
 extern u8 D_800D2040[187];
 extern u8 D_800D2100;
@@ -3745,7 +3824,7 @@ extern u64 D_800D30A0[];
 extern u64 D_800D30B8[];
 extern u16 D_800D30D0[16];
 extern u8 D_800D30F0[];
-extern u8 **D_800D3270;
+extern struct178 **D_800D3270;
 extern s32 D_800D3274;
 extern s32 D_800D3278;
 extern u8 D_800D35DC;

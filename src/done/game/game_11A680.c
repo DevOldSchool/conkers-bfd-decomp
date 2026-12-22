@@ -136,7 +136,6 @@ f32 func_150ED298(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 a
     }
     return result;
 }
-extern OSContPad **D_800BE728;
 extern struct127 D_800CC2D0[26];
 
 void func_150ED578(void *arg0) {
@@ -201,7 +200,6 @@ s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32
 s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern OSContPad D_800BE748[4];
 extern Game11A680Camera *D_800DBFF0;
 
 void func_150ED748(struct127 *arg0) {

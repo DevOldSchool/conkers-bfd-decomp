@@ -31,7 +31,6 @@ typedef struct IoMessage {
 } IoMessage;
 
 void func_80022E00(OSThread *);
-extern OSThread D_80035910;
 
 void func_80002E50(void *argument) {
     IoMessage *message;

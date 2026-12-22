@@ -7,15 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-typedef struct {
-    s32 w0;
-    s32 w1;
-} Gwords;
-typedef union {
-    Gwords words;
-    s64 force_structure_alignment;
-} Gfx;
-
 typedef struct GameC2290Packet {
     f32 floats[9];
     s16 shorts[10];

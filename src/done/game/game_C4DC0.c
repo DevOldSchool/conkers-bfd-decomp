@@ -170,7 +170,6 @@ void *func_1518BA90(void *, u8, s32);
 void func_1518BBF4(void *);
 void func_15193660(u8 *, u8, s32);
 void func_151D6BFC(u8 *, u8, s32);
-extern OSContPad **D_800BE728;
 extern struct127 D_800CC2D0[26];
 extern struct127 *D_800D154C;
 

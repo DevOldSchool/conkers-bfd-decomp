@@ -522,7 +522,6 @@ void func_150836CC(u8 *, s32);
 void func_1507C324(void *, void *);
 s32 func_151026BC(void *, s16, u8, u8, u8, s32);
 void func_15188810(u8 *, s32, s32);
-extern OSContPad **D_800BE728;
 
 void func_15054A94(u8 *arg0) {
     u8 *anim;

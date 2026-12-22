@@ -25,7 +25,6 @@ void func_80022C90(void *, s32);
 s32 func_80022DC0(void);
 void func_80022DE0(s32);
 void func_80022E00(OSThread *);
-extern OSThread D_80031AE0;
 
 void clear_bootstrap_region(void) {
     s32 a = 0;

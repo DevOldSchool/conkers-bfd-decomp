@@ -10,11 +10,6 @@ typedef struct Game12E5F0Command { u32 first, second; } Game12E5F0Command;
 void *func_1501A490(void *, s16, s32, s32, s32, s32);
 void *func_1501A680(void *);
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
-#define MIN(a, b) (((a) < (b)) ? (a) : (b))
-#define MAX(a, b) (((a) > (b)) ? (a) : (b))
-#define TXL2WORDS(txls, b_txl) MAX(1, ((txls) * (b_txl) / 8))
-#define CALC_DXT(width, b_txl) (((1 << 11) + TXL2WORDS(width, b_txl) - 1) / TXL2WORDS(width, b_txl))
 Game12E5F0Command *func_1512E5F0(Game12E5F0Command *arg0, u8 *arg1) {
     { Game12E5F0Command *command = arg0++; command->first = _SHIFTL(0xE7, 24, 8); command->second = 0; }
     { Game12E5F0Command *command = arg0++; command->first = 0xEF202CFF; command->second = 0; }

@@ -68,7 +68,6 @@ typedef struct GameD2830State {
 } GameD2830State;
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 void *func_151D2830(GameD2830Command *arg0, GameD2830State *arg1, s16 arg2) {
     s32 resource;
 

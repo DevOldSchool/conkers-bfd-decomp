@@ -9,7 +9,6 @@
 
 s32 func_80022DC0(void);
 void func_80022DE0(s32);
-extern OSThread *D_8002BDFC;
 
 void func_800037F0(OSThread *thread, s32 id, void (*entry)(void *),
                    void *argument, void *stack, s32 priority) {

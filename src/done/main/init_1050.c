@@ -66,7 +66,6 @@ extern u8 D_800E9D10;
 extern u8 bss_start;
 extern u8 task_stack;
 extern OSThread task_queue;
-extern OSThread D_80031AE0;
 extern s32 queue_end[508][2];
 
 void func_80001050(void) {

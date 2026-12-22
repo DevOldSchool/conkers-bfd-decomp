@@ -149,7 +149,6 @@ s32 func_151DD710(OSMesgQueue *arg0, u16 *arg1) {
     ((u8 *)arg1)[2] = request.status;
     return ((u8 *)arg1)[3];
 }
-extern OSContPad D_800BE748[4];
 
 void func_151DD8C0(void) {
     typedef struct { s8 x; s8 y; u16 time; u16 buttons; } Entry;

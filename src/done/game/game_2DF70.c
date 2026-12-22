@@ -31,7 +31,6 @@ s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_15111858(void);
 s32 func_1502B7F0(void **, s32, ...);
 extern Game2DF70State *D_800B0DF0;
-extern Vtx *D_800DBE88[4][2];
 
 void func_15000AD0(s32 arg0) {
     s32 mode;
@@ -834,9 +833,7 @@ typedef struct Game2DF70Batch {
     u32 matrix;
 } Game2DF70Batch;
 
-extern Gfx **D_800C4488[187];
 extern Game2DF70Batch *D_800C5C08[];
-extern Vtx *D_800D19A0[187];
 
 s32 func_150028BC(s32 arg0) {
     s32 j;

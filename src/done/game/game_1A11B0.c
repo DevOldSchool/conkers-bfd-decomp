@@ -7,12 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_preserved_helper_groups.md
  */
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
-#define MIN(a, b) (((a) < (b)) ? (a) : (b))
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-#define MAX(a, b) (((a) > (b)) ? (a) : (b))
-#define TXL2WORDS(txls, b_txl) MAX(1, ((txls) * (b_txl) / 8))
-#define CALC_DXT(width, b_txl) (((1 << 11) + TXL2WORDS(width, b_txl) - 1) / TXL2WORDS(width, b_txl))
 
 typedef struct Game1A11B0Command {
     u32 w0;

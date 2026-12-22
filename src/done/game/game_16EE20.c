@@ -2260,7 +2260,6 @@ s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32,
                    s32, void *, s32, s32, s32, s32);
 s32 func_1515E544(s32, s32, u8, u8, void *);
 extern u8 D_800BE9C0;
-extern Ambient D_800D9BD0[4][2];
 
 s32 func_151462C8(s32 arg0, u8 *arg1, u8 arg2, u8 *arg3,
                    u8 arg4, s16 arg5, f32 *arg6, u8 arg7, s32 arg8) {

@@ -23,7 +23,6 @@ void func_150A7A48(void *, void *, void *);
 void func_151102CC(void *, f32, f32, f32);
 extern Mtx D_80089470;
 extern u8 D_800BE9C0;
-extern Vtx *D_800DBE88[4][2];
 
 GameFECC0Command *func_150D1810(GameFECC0Command *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, f32 arg6) {
     f32 spC0[16];

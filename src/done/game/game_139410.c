@@ -153,10 +153,7 @@ typedef struct {
 } Game139410Record;
 
 extern Game139410Record *D_800D9E60[];
-extern Vtx *D_800B0E10[4];
 void *func_10003C40(s32, s32, s32, s32);
-extern Gfx *D_800B0E00[4];
-extern Gfx *D_800B0E04;
 
 Game139410Record *func_1510C4AC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Vtx *vertices;

@@ -18,15 +18,10 @@ typedef struct {
     void *piHandle;
 } TransferIoMessage;
 
-extern OSThread *D_8002BE00;
 void func_80022D10(void *, s32);
 s32 func_80024920(TransferIoMessage *, s32, s32, u32, void *, u32, OSMesgQueue *);
 
-extern OSMesgQueue D_800388C8;
-
 void func_800030A0(s32, OSMesgQueue *, void **, s32);
-extern OSMesgQueue D_800388B0;
-extern OSMesgQueue D_80038908[3];
 
 void func_80004470(void) {
     s32 index;
@@ -126,7 +121,6 @@ typedef union {
     u16 half[2];
 } TransferWord;
 
-extern OSThread D_80035910;
 void func_80022A60(OSThread *);
 
 void func_8000480C(u32 source, void *destination, u32 size) {

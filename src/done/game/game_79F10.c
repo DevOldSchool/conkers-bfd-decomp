@@ -212,7 +212,6 @@ void func_1507FEA0(void *);
 void func_150D5A6C(void *, u8, s32);
 void func_15121490(void *, u16 *);
 s32 func_151279A0(void *, u16 *);
-extern OSContPad *D_800CC284;
 extern struct127 D_800CC2D0[26];
 
 /* Per-frame update of a player-controlled actor: reads the pad, picks heading and speed for the current state, moves the

@@ -152,7 +152,6 @@ typedef struct Game30E90ModelEntry {
 } Game30E90ModelEntry;
 
 extern s32 D_800DBEF4;
-extern Vtx **D_800DBEF8;
 extern Game30E90Callback D_80088C90[];
 extern Game30E90Type D_800A26C0[];
 extern Game30E90ModelEntry *D_800B0E50;
@@ -545,7 +544,6 @@ void func_150049A4(s8 *arg0, s32 arg1, s32 arg2) {
         }
     }
 }
-extern Vtx **D_800DBEF8;
 
 /* Semantic role: placed_object_reset_vertex_cache_slots.
  * Clear per-object cache-pointer/countdown slots without freeing payloads.
