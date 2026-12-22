@@ -1135,8 +1135,9 @@ them in the ledger:
   subtract at the dispatch.
 - A `u16` load kept in a compiler temporary and used twice, as high and low
   byte (`lhu t6; andi t7,t6,0xFF00; sra t8,t7,8; sb t8; sb t6`): every C form
-  tried puts the value in `v0`/`v1` (`func_151564F8`, `func_15130A9C`,
-  `func_1513DB00`).
+  tried puts the value in `v0`/`v1` (`func_151564F8`, `func_1513DB00`).
+  `func_15130A9C` had the same residual and matched with the low byte written
+  first and masked: `preset = modes & 0xFF; combine = (modes & 0xFF00) >> 8;`.
 - A leaf function colours its values in order of first reference, so a
   parameter that must take the earlier register has to be referenced before
   the statement that the reference emits first (`func_1505A3A8`: `arg3` before

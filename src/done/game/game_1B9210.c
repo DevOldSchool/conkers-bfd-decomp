@@ -4,15 +4,9 @@
 /*
  * Reviewed source unit: src/game/game_1B9210.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1518BD60
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 f32 func_150ADA68(void);
-extern f32 D_800A7440;
 extern s32 D_800BE9E4;
 
 typedef struct {
@@ -42,88 +36,13 @@ typedef struct {
     u8 unknown1E[2];
 } Game1B9210Setup;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1518BD60 CURRENT (2874) */
-void func_1518BD60(u8 *arg0) {
-    f32 speed;
-    f32 scale;
-    f32 sine;
-    u32 angle;
-    u8 index;
-    f32 cosine;
-    Game1B9210Spawn spawn;
-    Game1B9210Motion motion;
-    s32 positionOffset;
-    Game1B9210Setup setup;
-    u32 alphaStep;
-    f32 randomFloat;
-    u8 *slot;
-    u8 *actor;
-
-    scale = D_800A7440;
-    index = 0;
-    do {
-        slot = arg0 + index * 4;
-        positionOffset = *(s32 *)(slot + 0x2C) - D_800BE9E4;
-        *(s32 *)(slot + 0x2C) = positionOffset;
-        actor = *(u8 **)(arg0 + 0x24);
-        if (actor != 0 && *(s32 *)actor != 0 && *(s32 *)(actor + 0x1D4) != 0 && arg0[0x28] == actor[0x3B]) {
-            if (positionOffset < 0) {
-                angle = func_150ADA20() % (u32)(1 + *(s16 *)(arg0 + 0x22));
-                sine = func_151423D8((u8)angle);
-                cosine = func_151423D8((u8)(angle - 0x40));
-                speed = func_150ADA68() * *(f32 *)(arg0 + 0x14);
-                speed = speed + *(f32 *)(arg0 + 0x10);
-                *(s32 *)(slot + 0x2C) = func_150ADA20() % 23U + 5;
-                setup.field00 = 0;
-                setup.field04 = 1;
-                setup.field08 = 0x160600;
-                setup.field0C = 3;
-                setup.field10 = 0x10;
-                setup.field14 = 0x80;
-                setup.field18 = 0x20;
-                setup.field1C = 0;
-                setup.field1D = 9;
-                spawn.count = func_150ADA20() % (u32)(*(s16 *)(arg0 + 0x20) + 1) + 3;
-                spawn.kind = 1;
-                spawn.flags = 1;
-                spawn.lifetime = func_150ADA20() % 21U + 0x50;
-                motion.color = arg0[0x29];
-                randomFloat = func_150ADA68();
-                motion.vertical = randomFloat * *(f32 *)(arg0 + 0x1C) + *(f32 *)(arg0 + 0x18);
-                motion.zero = 0.0f;
-                motion.scale = scale;
-                motion.x = speed * cosine;
-                motion.z = speed * sine;
-                motion.flags = arg0[0x2A] | 8;
-                motion.opacity = 0xFF;
-                alphaStep = *(u32 *)(*(u8 **)(arg0 + 0x24) + 0x184) >> 5;
-                motion.alpha = 0xFF - (alphaStep << 6);
-                actor = func_15147DA0(&spawn, &motion, spawn.count * 12 + 8, 5, 1, 0, 2, 1, 0, 0, 0, &setup, 0, arg0[0xC], arg0[1]);
-                if (actor != 0) {
-                    actor = *(u8 **)(actor + 0x98) + 0x48;
-                    *(u8 **)actor = arg0;
-                    actor[4] = index;
-                }
-                actor = *(u8 **)(arg0 + 0x24);
-            }
-            positionOffset = index * 6;
-            *(f32 *)(slot + 0x34) = (f32)*(s16 *)(actor + positionOffset + 0x1AC);
-            *(f32 *)(slot + 0x3C) = (f32)*(s16 *)(*(u8 **)(arg0 + 0x24) + positionOffset + 0x1B0);
-        }
-        index++;
-    } while (index < 2);
-}
-#endif /* CONKER_DEFERRED_CANDIDATE func_1518BD60 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1B9210/func_1518BD60.s")
-extern f32 D_800BE9A4;
-f32 sqrtf(f32);
-#pragma intrinsic(sqrtf)
-
 typedef struct Game1B9210Model {
     s32 unk_0;
     u8 unk_4[0x37];
     u8 unk_3B;
-    u8 unk_3C[0x170];
+    u8 unk_3C[0x148];
+    u32 unk_184;
+    u8 unk_188[0x24];
     s16 joints[2][3];
     s8 unk_1B8;
     u8 unk_1B9;
@@ -133,10 +52,22 @@ typedef struct Game1B9210Model {
 } Game1B9210Model;
 
 typedef struct Game1B9210Emitter {
-    u8 unk_0[0x24];
+    u8 unk_0;
+    u8 unk_1;
+    u8 unk_2[0xA];
+    u8 unk_C;
+    u8 unk_D[3];
+    f32 speedBase;
+    f32 speedRange;
+    f32 riseBase;
+    f32 riseRange;
+    s16 countRange;
+    s16 angleRange;
     Game1B9210Model *model;
     u8 unk_28;
-    u8 unk_29[3];
+    u8 unk_29;
+    u8 unk_2A;
+    u8 unk_2B;
     s32 timers[2];
     f32 x[2];
     f32 z[2];
@@ -180,6 +111,76 @@ typedef struct Game1B9210Trail {
     Game1B9210TrailPoint *points;
     Game1B9210TrailEffect *effect;
 } Game1B9210Trail;
+
+void func_1518BD60(u8 *arg0) {
+    Game1B9210Emitter *emitter = (Game1B9210Emitter *)arg0;
+    f32 speed;
+    Game1B9210Spawn spawn;
+    Game1B9210Motion motion;
+    f32 sine;
+    Game1B9210Setup setup;
+    f32 cosine;
+    u32 angle;
+    u8 index;
+    Game1B9210Trail *trail;
+    Game1B9210TrailLink *link;
+    Game1B9210Model *model;
+
+    for (index = 0; index < 2; index++) {
+        emitter->timers[index] -= D_800BE9E4;
+        model = emitter->model;
+        if (model != NULL && model->unk_0 != 0 && model->unk_1D4 != 0 && model->unk_3B == emitter->unk_28) {
+            if (emitter->timers[index] < 0) {
+                angle = func_150ADA20() % (u32)(emitter->angleRange + 1);
+                sine = func_151423D8(angle);
+                cosine = func_151423D8(angle - 0x40);
+                speed = func_150ADA68() * emitter->speedRange + emitter->speedBase;
+                emitter->timers[index] = func_150ADA20() % 23U + 5;
+                setup.field00 = 0;
+                setup.field04 = 1;
+                setup.field08 = 0x160600;
+                setup.field0C = 3;
+                setup.field10 = 0x10;
+                setup.field14 = 0x80;
+                setup.field18 = 0x20;
+                setup.field1C = 0;
+                setup.field1D = 9;
+                spawn.count = func_150ADA20() % (u32)(emitter->countRange + 1) + 3;
+                spawn.kind = 1;
+                spawn.flags = 1;
+                spawn.lifetime = func_150ADA20() % 21U + 0x50;
+                motion.color = emitter->unk_29;
+                motion.vertical = func_150ADA68() * emitter->riseRange + emitter->riseBase;
+                motion.zero = 0.0f;
+                motion.scale = 0.654f;
+                motion.x = speed * cosine;
+                motion.z = speed * sine;
+                motion.flags = emitter->unk_2A | 8;
+                motion.alpha = 0xFF - ((emitter->model->unk_184 >> 5) & 3) * 64;
+                motion.opacity = 0xFF;
+                trail = func_15147DA0(&spawn, &motion, spawn.count * 12 + 8, 5, 1, 0, 2, 1, 0, 0, 0, &setup, 0, emitter->unk_C, emitter->unk_1);
+                // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
+                // here, so its wording and position are a guess. The ROM only shows index, promoted to int, saved at
+                // 0x1518BE24 (or $s4,$s3,$zero) for the store at 0x1518C018 (sb $s4,0x4($v1)), so index is evaluated on every
+                // path of this arm; the test gives the same bytes at each place tried in the arm. Without it 0x1518BE24 is missing.
+                if (index == 0) {
+                }
+                if (trail != NULL) {
+                    link = &trail->effect->link;
+                    link->owner = emitter;
+                    link->index = index;
+                }
+                model = emitter->model;
+            }
+            emitter->x[index] = model->joints[index][0];
+            emitter->z[index] = emitter->model->joints[index][2];
+        }
+    }
+}
+
+extern f32 D_800BE9A4;
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
 
 s32 func_1518C0B8(Game1B9210Trail *arg0) {
     Game1B9210TrailEffect *effect;

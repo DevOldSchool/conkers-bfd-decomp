@@ -12,7 +12,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1517FB9C
- * - func_15181EE0
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -815,7 +814,6 @@ s32 func_15181CC8(s32 arg0) {
     }
     return 0;
 }
-extern f32 D_800A72AC;
 extern f32 D_800DDDD8[];
 extern u8 D_800DDDE8[];
 
@@ -827,13 +825,12 @@ void func_15181D00(s32 arg0, s32 arg1) {
     } else {
         D_800DDDD8[arg0] = 0.0f;
         vector = (Game1AC2F0Vector *)(D_800DDDE8 + (arg0 * 8));
-        D_800DDDC8[arg0] = D_800A72AC;
+        D_800DDDC8[arg0] = 0.73f;
         vector->field_0 = 0.0f;
         vector->field_4 = 0.0f;
     }
     D_800DDE1C[arg0] = arg1;
 }
-extern f32 D_800A72B0;
 extern f32 D_800DDDD8[];
 extern f32 D_800DDDC8[];
 extern u8 D_800DDDE8[];
@@ -842,7 +839,7 @@ extern u8 D_800DDE20[];
 void func_15181D70(s32 arg0) {
     void *temp_v1;
 
-    D_800DDDD8[arg0] = D_800A72B0;
+    D_800DDDD8[arg0] = 0.01f;
     D_800DDDC8[arg0] = 0.0f;
     temp_v1 = D_800DDDE8 + (arg0 * 8);
     *(f32 *)temp_v1 = 0.0f;
@@ -865,7 +862,6 @@ void func_15181DC8(s32 arg0) {
     pair[1] = temp_ft0;
     D_800DDE20[arg0] = 0;
 }
-extern f32 D_800A72B4;
 extern u8 D_800BE616;
 extern u8 D_800DDE3C[];
 
@@ -889,15 +885,11 @@ void func_15181E18(s32 arg0) {
     temp_v0_2 = (arg0 * 8) + D_800DDDE8;
     *(f32 *)((u8 *)temp_v0_2 + 0) = 0.0f;
     *(f32 *)((u8 *)temp_v0_2 + 4) = 0.0f;
-    D_800DDDD8[arg0] = D_800A72B4;
+    D_800DDDD8[arg0] = -0.004f;
 }
 extern s32 D_800902C8;
 extern s32 D_800902CC;
-extern f32 D_800A72B8;
-extern f32 D_800A72BC;
-extern f32 D_800A72C0;
 extern f32 *D_800DDE18;
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15181EE0 CURRENT (2372) */
 Gfx *func_15181EE0(Gfx *gdl) {
     s16 x1;
     s16 y1;
@@ -909,18 +901,18 @@ Gfx *func_15181EE0(Gfx *gdl) {
     s16 right;
     s32 upper;
     s32 lower;
-    s32 upperEnd;
-    s32 lowerStart;
+    f32 upperHeight;
+    f32 lowerHeight;
     s32 dsdx;
-    f32 height;
-    f32 height2;
+    s32 dtdy;
+    f32 scale;
     f32 alpha;
 
     if (D_800DDE18 == NULL) {
         return gdl;
     }
     alpha = *D_800DDE18;
-    alpha *= D_800A72B8;
+    alpha *= 0.01f;
     alpha = (alpha < 0.0f) ? 0.0f : ((alpha > 1.0f) ? 1.0f : alpha);
     if (alpha == 0.0f) {
         return gdl;
@@ -934,26 +926,25 @@ Gfx *func_15181EE0(Gfx *gdl) {
     left = GAME1AC2F0_VIEW(0)->offsetX;
     bottom = GAME1AC2F0_VIEW(0)->bottom;
     right = GAME1AC2F0_VIEW(0)->right;
-    height = GAME1AC2F0_VIEW(0)->unk_08 * D_800A72BC;
-    height += 30.0f;
-    height *= alpha;
-    upper = (GAME1AC2F0_VIEW(0)->offsetY - 30.0f) + height;
-    upperEnd = upper + 30;
+    scale = 0.7f;
+    upperHeight = GAME1AC2F0_VIEW(0)->unk_08 * scale;
+    upperHeight += 30.0f;
+    upperHeight *= alpha;
+    upper = (GAME1AC2F0_VIEW(0)->offsetY - 30.0f) + upperHeight;
     x1 = left;
     y1 = top;
     x2 = right;
     y2 = upper;
-    gdl = func_1517F9F4(gdl, x1, y1, x2, y2, 0);
-    height2 = GAME1AC2F0_VIEW(0)->unk_08 * (1.0f - D_800A72C0);
-    height2 += 30.0f;
-    height2 *= alpha;
-    lower = (GAME1AC2F0_VIEW(0)->bottom + 30.0f) - height2;
-    lowerStart = lower - 30;
+    gdl = func_1517F9F4((Game1AC2F0FillCommand *)gdl, x1, y1, x2, y2, 0);
+    lowerHeight = GAME1AC2F0_VIEW(0)->unk_08 * (1.0f - scale);
+    lowerHeight += 30.0f;
+    lowerHeight *= alpha;
+    lower = (GAME1AC2F0_VIEW(0)->bottom + 30.0f) - lowerHeight;
     x1 = left;
     y1 = lower;
     x2 = right;
     y2 = bottom;
-    gdl = func_1517F9F4(gdl, x1, y1, x2, y2, 0);
+    gdl = func_1517F9F4((Game1AC2F0FillCommand *)gdl, x1, y1, x2, y2, 0);
     gDPPipeSync(gdl++);
     gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetOtherMode(gdl++, 0x2CFF, 0x5011C4);
@@ -964,25 +955,27 @@ Gfx *func_15181EE0(Gfx *gdl) {
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_4b, 8, 0, G_TX_RENDERTILE, 0, G_TX_CLAMP, 7, G_TX_NOLOD, G_TX_CLAMP, 7, G_TX_NOLOD);
     gDPSetTileSize(gdl++, G_TX_RENDERTILE, 2, 2, 0x1FE, 0xFE);
     dsdx = (128.0f / GAME1AC2F0_VIEW(0)->unk_04) * 1024.0f;
+    // A local, not a literal in the macro calls: the ROM frame is 0x100, and the literal gives 0xF0
+    // because the compiler then folds the macro's sign test on dtdy.
+    dtdy = 0x222;
     x1 = left;
-    x2 = right;
     y1 = upper;
-    y2 = upperEnd;
-    gSPScisTextureRectangle(gdl++, x1 << 2, y1 << 2, x2 << 2, y2 << 2, G_TX_RENDERTILE, 0, 0, dsdx, 0x222);
+    x2 = right;
+    y2 = upper + 30;
+    gSPScisTextureRectangle(gdl++, x1 << 2, y1 << 2, x2 << 2, y2 << 2, G_TX_RENDERTILE, 0, 0, dsdx, dtdy);
     gDPSetTextureImage(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, func_1510D0EC(D_800902CC, NULL, 3, 0));
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, 0, 0, 0, 0, 0, 0);
     gDPLoadBlock(gdl++, G_TX_LOADTILE, 0, 0, 0x7FF, 0);
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_4b, 8, 0, G_TX_RENDERTILE, 0, G_TX_CLAMP, 7, G_TX_NOLOD, G_TX_CLAMP, 7, G_TX_NOLOD);
     gDPSetTileSize(gdl++, G_TX_RENDERTILE, 2, 2, 0x1FE, 0xFE);
+    x1 = left;
+    y1 = lower - 30;
     x2 = right;
-    y1 = lowerStart;
     y2 = lower;
-    gSPScisTextureRectangle(gdl++, left << 2, y1 << 2, x2 << 2, y2 << 2, G_TX_RENDERTILE, 0, 0, dsdx, 0x222);
+    gSPScisTextureRectangle(gdl++, x1 << 2, y1 << 2, x2 << 2, y2 << 2, G_TX_RENDERTILE, 0, 0, dsdx, dtdy);
     gSPSetGeometryMode(gdl++, G_ZBUFFER);
     return gdl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15181EE0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1AC2F0/func_15181EE0.s")
 void *func_10022EC0(void *, const void *, u32);
 
 void func_15182670(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
