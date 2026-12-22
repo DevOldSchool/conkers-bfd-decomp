@@ -4,11 +4,6 @@
 /*
  * Reviewed source unit: src/game/game_1DC150.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151AECA0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct {
@@ -32,68 +27,86 @@ void func_1504715C(void *, void *);
 s32 func_15046C80(void *, u16, f32, void *);
 f32 func_150ADA68(void);
 void func_15153F18(s16 *, void *, void *, u8, s32);
-void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
+// The definition in game_2062D0.c takes the fourth argument as `s32` and casts it to `void *`. The ROM passes an address
+// here and needs the pointer form: with `s32` and a cast the address is computed early and spilled (score 750).
+void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 void *func_15136698(f32, f32, u8, u8, s16, void *, void *, u8, u8, u8, s32);
-extern f32 D_800A9DA8, D_800A9DAC, D_800A9DB0, D_800A9DB4, D_800A9DB8;
-extern f32 D_800A9DBC, D_800A9DC0, D_800A9DC4, D_800A9DC8;
-
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151AECA0 CURRENT (9215) */
-typedef struct {
-    s16 angles[4];
-    Vec3f position;
-    f32 values[6];
-    s16 ranges[8];
-    u8 flags, pad35[3];
-    f32 scale;
-    s16 mode, count;
-    s32 word40;
-} Game1DC150Packet;
 
 void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 arg2) {
     Game1DC150Hit hit;
-    Game1DC150Packet params;
+    Game1DC150Params params;
+    s16 angles[4];
     s32 count;
     Vec3f top;
     Vec3f pos;
     Vec3f base;
     Vec3f baseTop;
+    // RULE-EXCEPTION: frame, the reference reserves 72 bytes at sp+0x74..0xBB that no instruction touches; without these
+    // locals the frame is 0x118, not 0x160 (score 3603). The ROM shows only the size: any unused 72-byte local gives the
+    // same bytes. Two 0x24 surface records are a guess from the near-twin func_151B03B8, which declares and uses them.
+    Game1DC150Hit probe;
+    Game1DC150Hit baseProbe;
 
-    if (arg0 == 0) {
+    if (arg0 == NULL) {
         return;
     }
     func_1504715C(&hit, arg0);
+    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING), all 20 empty `hit.kind` tests
+    // below: the ROM shows no test here, so their wording, number and position are a guess (21 tests, or 20 empty tests
+    // of `arg1`, give the same bytes). They only raise the basic-block count that uopt weighs callee-saved registers
+    // by; without them &hit, the angle, 100.0f and 155.0f take saved registers the ROM does not use (score 7472).
+    if (hit.kind == 0) {}
+    if (hit.kind == 1) {}
+    if (hit.kind == 2) {}
+    if (hit.kind == 3) {}
+    if (hit.kind == 4) {}
+    if (hit.kind == 5) {}
+    if (hit.kind == 6) {}
+    if (hit.kind == 7) {}
+    if (hit.kind == 8) {}
+    if (hit.kind == 9) {}
+    if (hit.kind == 10) {}
+    if (hit.kind == 11) {}
+    if (hit.kind == 12) {}
+    if (hit.kind == 13) {}
+    if (hit.kind == 14) {}
+    if (hit.kind == 15) {}
+    if (hit.kind == 16) {}
+    if (hit.kind == 17) {}
+    if (hit.kind == 18) {}
+    if (hit.kind == 19) {}
     params.position.x = arg0->position.x;
     params.position.y = arg0->position.y;
     params.position.z = arg0->position.z;
-    params.values[0] = D_800A9DA8;
+    params.values[0] = 5.08f;
     params.ranges[0] = 10;
-    params.angles[1] = 255;
-    params.angles[2] = -63;
+    angles[1] = 255;
+    angles[2] = -63;
     params.ranges[1] = 0;
-    params.angles[0] = 0;
-    params.angles[3] = 45;
+    angles[0] = 0;
+    angles[3] = 45;
     params.ranges[2] = 3;
     params.ranges[3] = 2;
     params.ranges[4] = 40;
     params.ranges[5] = 20;
     params.ranges[6] = 155;
     params.ranges[7] = 100;
-    params.flags = 0;
     params.mode = 16;
     params.count = 15;
     params.word40 = 0;
-    params.values[1] = D_800A9DAC;
-    params.values[2] = D_800A9DB0;
-    params.values[3] = D_800A9DB4;
+    params.flags = 0;
+    params.values[1] = 3.02f;
+    params.values[2] = 0.80700004f;
+    params.values[3] = 0.70100003f;
     params.values[4] = 18.0f;
-    params.values[5] = D_800A9DB8;
+    params.values[5] = 11.8f;
     params.scale = 0.5f;
-    func_15153F18(params.angles, &params.position, &hit, 255, 1);
+    func_15153F18(angles, &params.position, &hit, 255, 1);
     count = func_150ADA20() % 6U + 7;
     top.y = arg0->position.y + 100.0f;
     if (count != 0) {
         for (;;) {
-            func_15143874((s16) (func_150ADA20() & 0xFF), func_150ADA68() * 59.0f + 90.0f, &pos.x, &pos.z);
+            func_15143874((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 59.0f + 90.0f, &pos.x, &pos.z);
             pos.x += arg0->position.x;
             pos.z += arg0->position.z;
             top.x = pos.x;
@@ -101,14 +114,15 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 arg2) {
             if (func_15046C80(&top, 0, arg0->position.y - 500.0f, &hit) == 0) {
                 return;
             }
+            pos.y = hit.height;
             if (hit.kind == 3) {
                 return;
             }
-            pos.y = hit.height + 10.0f;
+            pos.y += 10.0f;
             if (func_150ADA20() & 1) {
-                func_151D9B8C(0, func_150ADA68() * 4.5f + 15.0f, func_150ADA68() * 100 + 155, (s32) hit.vertices, &pos.x, 100, 0, 1, 0, arg1, arg2);
+                func_151D9B8C(0, func_150ADA68() * 4.5f + 15.0f, func_150ADA68() * 100 + 155, hit.vertices, &pos.x, 100, 0, 1, 0, arg1, arg2);
             } else {
-                func_151DAB58(0, func_150ADA68() * D_800A9DBC + D_800A9DC0, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, arg2);
+                func_151DAB58(0, func_150ADA68() * 5.9f + 6.1f, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, arg2);
             }
             count--;
             if (count == 0) {
@@ -125,11 +139,10 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 arg2) {
     if (func_15046C80(&baseTop, 0, base.y - 500.0f, &hit) == 0) {
         return;
     }
+    base.y = hit.height;
     if (hit.kind == 3) {
         return;
     }
-    base.y = hit.height + 10.0f;
-    func_15136698((func_150ADA68() * 30.0f + 90.0f) * D_800A9DC4, (func_150ADA68() * 103.0f + 103.0f) * D_800A9DC8, func_150ADA20() % 101U + 0x9B, func_150ADA20() % 101U + 0x64, func_150ADA20() % 56U + 0x46, hit.vertices, &base, 0, 1, arg1, arg2);
+    base.y += 10.0f;
+    func_15136698((func_150ADA68() * 30.0f + 90.0f) * 0.001f, (func_150ADA68() * 103.0f + 103.0f) * 0.00001f, func_150ADA20() % 101U + 0x9B, func_150ADA20() % 101U + 0x64, func_150ADA20() % 56U + 0x46, hit.vertices, &base, 0, 1, arg1, arg2);
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151AECA0 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_1DC150/func_151AECA0.s")

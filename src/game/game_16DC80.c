@@ -5,11 +5,6 @@
 /*
  * Reviewed source unit: src/game/game_16DC80.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151408A4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game16DC80Descriptor {
@@ -94,19 +89,16 @@ typedef struct Game16DC80DepthEncoding {
     s32 base;
 } Game16DC80DepthEncoding;
 s32 func_15144B34(s32);
-s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, s32);
-void func_151D5D60(Vtx **, s16, s32, Vtx **, u8 *);
+s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
+void func_151D5D60(void **, s16, s32, void **, u8 *);
 extern s32 (*D_80089F90[])(void *, s16);
 extern Game16DC80DepthEncoding D_80089630[];
-extern f32 D_800A51F8;
-extern f32 D_800A51FC;
 extern u8 D_800BE9C0;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_151408A4 CURRENT (10574) */
 Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
     Vtx *vtx;
     Vtx *result;
@@ -127,21 +119,20 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
     f32 fade;
     f32 invDist;
     f32 offset;
-    f32 sy;
+    f32 lean;
     f32 upX;
     f32 sideX;
     f32 upY;
     f32 upZ;
     f32 sideZ;
     f32 invHoriz;
-    f32 tint;
+    f32 invBoth;
     f32 scaleX;
     f32 screen[2];
     f32 depth;
-    f32 unused90;
+    f32 unusedDepth;
     f32 scale;
     s32 visible;
-    u8 fresh;
 
     inner = &arg0->inner;
     if (inner->field59 != -1 && D_80089F90[inner->field59](arg0, arg1) == 0) {
@@ -150,21 +141,27 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
     inner->y[arg1] = -1;
     inner->x[arg1] = -1;
     if (arg0->flags & 2) {
-        visible = func_15144CEC(&arg0->start.x, screen, &depth, &unused90, &scale, arg1);
+        visible = func_15144CEC(&arg0->start.x, screen, &depth, &unusedDepth, &scale, arg1);
         if (visible == 0 || screen[0] < D_800BE628[arg1].left || D_800BE628[arg1].right < screen[0] ||
             screen[1] < D_800BE628[arg1].top || D_800BE628[arg1].bottom < screen[1]) {
             return NULL;
         }
         target = (Vec3f *)func_15144B34(arg1);
-        func_151D5D60(arg0->buffers, arg1, 0x40, &vtx, &fresh);
-        result = vtx;
-        if (vtx != NULL) {
-            if (fresh) {
-                func_10022EC0(arg0->buffers[arg1], arg0->quad, sizeof(arg0->quad));
-                func_10022EC0(arg0->buffers[arg1] + 4, arg0->quad, sizeof(arg0->quad));
+        /* The block starts after target is stored: the ROM stores it (sw at 0x151409EC) before it forms
+         * &fresh (addiu at 0x151409F0); with fresh declared at function scope the two instructions swap. */
+        {
+            u8 fresh;
+
+            func_151D5D60((void **)arg0->buffers, arg1, sizeof(arg0->quad), (void **)&vtx, &fresh);
+            result = vtx;
+            if (vtx != NULL) {
+                if (fresh) {
+                    func_10022EC0(arg0->buffers[arg1], arg0->quad, sizeof(arg0->quad));
+                    func_10022EC0(arg0->buffers[arg1] + 4, arg0->quad, sizeof(arg0->quad));
+                }
+            } else {
+                return NULL;
             }
-        } else {
-            return NULL;
         }
         if (!(arg0->flags & 4)) {
             f32 dz;
@@ -200,93 +197,95 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
         if (dot == 0.0f && !(arg0->flags & 0x10000)) {
             return NULL;
         }
-        if (D_800A51F8 < fabsf(toTarget.x) || D_800A51F8 < fabsf(toTarget.z)) {
+        if (0.0001f < fabsf(toTarget.x) || 0.0001f < fabsf(toTarget.z)) {
             dist = sqrtf(toTarget.x * toTarget.x + toTarget.y * toTarget.y + toTarget.z * toTarget.z);
             fade = 1.0f - inner->falloff * dist;
             if (fade > 0.0f) {
-                    Game16DC80DepthEncoding *entry;
-                    u32 limit;
-                    s32 ok;
-                    s32 delta;
-                    s16 z;
-                    u16 packed;
+                Game16DC80DepthEncoding *entry;
+                u32 limit;
+                s32 ok;
+                s32 delta;
+                s16 z;
+                u16 packed;
+                s16 tint;
 
-                    packed = inner->value[arg1];
-                    entry = &D_80089630[packed >> 13];
-                    limit = (u32)(entry->base + (((packed >> 2) & 0x7FF) << entry->shift)) >> 3;
-                    ok = 1;
-                    if (arg0->flags & 0x10) {
-                        if (visible) {
-                            inner->x[arg1] = screen[0];
-                            inner->y[arg1] = screen[1];
-                            z = (D_800BE628[arg1].viewports[D_800BE9C0].vp.vtrans[2] +
-                                 depth * scale * D_800BE628[arg1].viewports[D_800BE9C0].vp.vscale[2]) * 32.0f;
-                        } else {
-                            inner->x[arg1] = -1;
-                            inner->y[arg1] = -1;
-                            ok = 0;
-                        }
-                        delta = z - limit;
-                        if (delta >= 0x1F) {
-                            ok = 0;
-                        }
-                        if (ok) {
-                            inner->alpha[arg1] += (0xFF - inner->alpha[arg1]) >> 3;
-                        } else {
-                            inner->alpha[arg1] -= inner->alpha[arg1] >> 3;
-                        }
+                packed = inner->value[arg1];
+                entry = &D_80089630[packed >> 13];
+                limit = (u32)(entry->base + (((packed >> 2) & 0x7FF) << entry->shift)) >> 3;
+                ok = 1;
+                if (arg0->flags & 0x10) {
+                    if (visible) {
+                        inner->x[arg1] = screen[0];
+                        inner->y[arg1] = screen[1];
+                        z = (depth * scale * D_800BE628[arg1].viewports[D_800BE9C0].vp.vscale[2] +
+                             D_800BE628[arg1].viewports[D_800BE9C0].vp.vtrans[2]) * 32.0f;
                     } else {
-                        inner->alpha[arg1] = 0xFF;
+                        inner->x[arg1] = -1;
+                        inner->y[arg1] = -1;
+                        ok = 0;
                     }
-                    invDist = 1.0f / dist;
-                    horiz = sqrtf(toTarget.z * toTarget.z + toTarget.x * toTarget.x);
-                    dot *= fade * invDist * D_800A51FC;
-                    offset = inner->offset_far + (inner->offset_near - inner->offset_far) * dot;
-                    cx = arg0->start.x + offset * toTarget.x;
-                    centerY = arg0->start.y + offset * toTarget.y;
-                    cz = arg0->start.z + offset * toTarget.z;
-                    width = (inner->width_far + (inner->width_near - inner->width_far) * dot) * inner->size;
-                    height = (inner->height_far + (inner->height_near - inner->height_far) * dot) * inner->size;
-                    invHoriz = 1.0f / horiz;
-                    scaleX = width * invHoriz;
-                    sy = height * invHoriz * invDist;
-                    upY = height * horiz * invDist;
-                    upX = -toTarget.x * toTarget.y * sy;
-                    sideX = -toTarget.z * scaleX;
-                    vtx->v.ob[0] = upX + sideX + cx;
-                    vtx->v.ob[1] = upY + centerY;
-                    upZ = -toTarget.z * toTarget.y * sy;
-                    sideZ = -toTarget.x * scaleX;
-                    vtx->v.ob[2] = upZ - sideZ + cz;
-                    vtx->v.flag = 0;
-                    vtx++;
-                    vtx->v.ob[0] = upX - sideX + cx;
-                    vtx->v.ob[1] = upY + centerY;
-                    vtx->v.ob[2] = upZ + sideZ + cz;
-                    vtx->v.flag = 0;
-                    vtx++;
-                    vtx->v.ob[0] = -upX - sideX + cx;
-                    vtx->v.ob[1] = centerY - upY;
-                    vtx->v.ob[2] = -upZ + sideZ + cz;
-                    vtx->v.flag = 0;
-                    vtx++;
-                    vtx->v.ob[0] = -upX + sideX + cx;
-                    vtx->v.ob[1] = centerY - upY;
-                    vtx->v.ob[2] = -upZ - sideZ + cz;
-                    vtx->v.flag = 0;
-                    tint = inner->tint_far + (inner->tint_near - inner->tint_far) * dot;
-                    arg0->unk5C = (inner->alpha[arg1] * (s16)(tint * 255.0f)) >> 8;
-                    if (inner->field_44 != NULL) {
-                        inner->field_44->alpha = (arg0->unk5C * arg0->unk2B) >> 8;
+                    delta = z - limit;
+                    if (delta >= 0x1F) {
+                        ok = 0;
                     }
+                    if (ok) {
+                        s16 step = 0xFF - inner->alpha[arg1];
+
+                        inner->alpha[arg1] += step >> 3;
+                    } else {
+                        inner->alpha[arg1] -= inner->alpha[arg1] >> 3;
+                    }
+                } else {
+                    inner->alpha[arg1] = 0xFF;
+                }
+                horiz = sqrtf(toTarget.x * toTarget.x + toTarget.z * toTarget.z);
+                invDist = 1.0f / dist;
+                invHoriz = 1.0f / horiz;
+                invBoth = invHoriz * invDist;
+                dot *= fade * invDist * 0.002f;
+                offset = inner->offset_far + (inner->offset_near - inner->offset_far) * dot;
+                cx = arg0->start.x + offset * toTarget.x;
+                centerY = arg0->start.y + offset * toTarget.y;
+                cz = arg0->start.z + offset * toTarget.z;
+                width = (inner->width_far + (inner->width_near - inner->width_far) * dot) * inner->size;
+                height = (inner->height_far + (inner->height_near - inner->height_far) * dot) * inner->size;
+                scaleX = width * invHoriz;
+                lean = height * invBoth;
+                upX = -toTarget.x * toTarget.y * lean;
+                upZ = -toTarget.z * toTarget.y * lean;
+                upY = height * horiz * invDist;
+                sideX = -toTarget.z * scaleX;
+                sideZ = -toTarget.x * scaleX;
+                vtx->v.ob[0] = upX + sideX + cx;
+                vtx->v.ob[1] = upY + centerY;
+                vtx->v.ob[2] = upZ - sideZ + cz;
+                vtx->v.flag = 0;
+                vtx++;
+                vtx->v.ob[0] = upX - sideX + cx;
+                vtx->v.ob[1] = upY + centerY;
+                vtx->v.ob[2] = upZ + sideZ + cz;
+                vtx->v.flag = 0;
+                vtx++;
+                vtx->v.ob[0] = -upX - sideX + cx;
+                vtx->v.ob[1] = centerY - upY;
+                vtx->v.ob[2] = -upZ + sideZ + cz;
+                vtx->v.flag = 0;
+                vtx++;
+                vtx->v.ob[0] = -upX + sideX + cx;
+                vtx->v.ob[1] = centerY - upY;
+                vtx->v.ob[2] = -upZ - sideZ + cz;
+                vtx->v.flag = 0;
+                tint = (inner->tint_far + (inner->tint_near - inner->tint_far) * dot) * 255.0f;
+                arg0->unk5C = (inner->alpha[arg1] * tint) >> 8;
+                if (inner->field_44 != NULL) {
+                    inner->field_44->alpha = (arg0->unk5C * arg0->unk2B) >> 8;
+                }
                 return result;
             }
         }
     }
     return NULL;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_151408A4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_16DC80/func_151408A4.s")
 void func_151411A4(void *arg0) {
     func_1513CA6C(arg0);
 }

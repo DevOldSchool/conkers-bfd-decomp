@@ -520,7 +520,6 @@ void func_1516A3F4(void *);
 void func_1516A538(u8 *);
 s32 func_1516A648(u8 *);
 void func_1516AA70(struct Game197F20Camera *);
-void *func_1516B6BC(void *, void *, s16);
 void func_1516D400(void);
 void func_1516D678(struct Game19A8B0Motion *);
 struct Game19A8B0Command *func_1516D738(struct Game19A8B0Command *, struct Game19A8B0Motion *, s32);

@@ -72,7 +72,7 @@ that other units read beyond it stay `extern`.
 | `game_B21B0` (partial) | `0x80087240`-`0x80087260` | 28 | seven model-group pointers |
 | `game_B3020` (partial) | `0x80087290`-`0x800872A0` | 13 (16) | two `s16` image sizes and two `u8` point indices |
 | `game_B4080` (partial) | `0x800872A0`-`0x80087390` | 228 | record pointer, eight five-entry tables indexed by `D_800E0BD0`, a 5x3 range table, `func_1508DC24`'s counter, two byte tables and a count |
-| `game_BC510` (partial) | `0x80087390`-`0x800873D0` | 60 | one display list and five byte tables |
+| `game_BC510` (partial) | `0x80087390`-`0x800873D0` | 60 | one display list, the four-byte initializer of the local `bars` array in `func_150918EC` (`0x800873B0`) and four byte tables |
 | `game_C2350` (partial) | `0x800873D0`-`0x80087410` | 64 | two display lists |
 | `game_D5650` (partial) | `0x80088540`-`0x800885B0` | 108 | 17 state words and an unreferenced five-entry handler table |
 | `game_DAE50` (partial) | `0x800885B0`-`0x800885C0` | 8 | `s64` random seed |

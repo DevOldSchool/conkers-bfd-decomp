@@ -13,8 +13,10 @@
 
 struct Game1944C0Node;
 struct Game15D730ColorState;
+struct Game197F20Camera;
 
 Gfx *func_15130A9C(Gfx *, struct Game15D730ColorState *, s16);
+Gfx *func_1516B6BC(Gfx *, struct Game197F20Camera *, s16);
 
 typedef void (*Game1944C0NodeCallback)(struct Game1944C0Node *);
 typedef s32 (*Game1944C0DrawCallback)(s32, struct Game1944C0Node *, s16);
