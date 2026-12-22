@@ -11491,17 +11491,16 @@
       "symbol": "func_151407D0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10574,
-        "reason": "Restored Round-42 candidate from feature/p7-151408a4@835eebbe8e (scored 10574 in its own context). p7 D2 pass: 10574 (was 13103). Slot map: candidate has 9 CSE/PRE temp slots vs 8 in the reference; the extra is upY's product (e569, height*horiz*invDist used twice); the reference has a named word at 0x58 instead.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2304,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151408A4",
           "vram": "0x151408A4"
         }
@@ -31221,17 +31220,16 @@
       "symbol": "func_15090630"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10320,
-        "reason": "Restored Round-42 candidate from feature/p4-1509093c@8fc67ae88a (scored 10320 in its own context). round-42 p4 group M: natural candidate CURRENT 10320 (start 15183); colour-block propagation and level spill residual; literals 0x8009DD28-3C read as externs; see build/us/manual-attempts/p4-1509093c/LEDGER.md",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2232,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1509093C",
           "vram": "0x1509093C"
         }
@@ -31294,17 +31292,16 @@
       "symbol": "func_150916B4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 48668,
-        "reason": "Score-reduction pass (70293 -> 48668): declaration order and block-scoped temporaries give the reference 0x278 frame and slot homes; display-list parameter used as the cursor, D_80087270[player] indexed directly, one s32 player counter, s3 temporaries merged as in the ROM registers, single D_800E0BD8->unk20[idx] dereference, gDPSetOtherMode/gDPFillRectangle for the raw 0xEF/0xF6 words, marker initialised before the minimap loop; generic m2c locals are shared across sections where the reference registers coincide; residual is register pressure in the first two per-player loops (0xF5180000 kept in a saved register, var_s2 in t0)",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 7980,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150918EC",
           "vram": "0x150918EC"
         }
@@ -59279,17 +59276,16 @@
       "symbol": "func_150E1AB0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 7549,
-        "reason": "Restored Round-42 candidate from feature/p12-150e1d14@03243a64a2 (scored 7107 in its own context). p12 AA5: 10063 -> 7207 with integer zero literals: effect->speed != 0 at all three tests (8597; one site alone gives the same, two give 10063 - the count of 0.0f literals shifts float temp numbering), effect->dx/dy/dz = 0 (7422), the func_150E1AB0 alpha argument 0 (7207). No gain: 0 == / 1 == / 0 != operand orders, hitAlpha = 1, func_150AC9C0 last arg 0, dirY/dirZ 0 +, reversed float compares; dir",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 3016,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150E1D14",
           "vram": "0x150E1D14"
         }
@@ -90440,17 +90436,16 @@
       "symbol": "func_1516AA70"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 11297,
-        "reason": "Restored Round-42 candidate from feature/p10-1516b6bc@8e13e9abdd (scored 15677 in its own context). R4: CURRENT 15677; frame 0x88 of 0x98 with real locals (x/y, fullB/fullC); 5 more register-only words needed; address colour order open. See build/us/manual-attempts/func_1516B6BC/NOTES.md",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 4540,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1516B6BC",
           "vram": "0x1516B6BC"
         }
@@ -92663,17 +92658,16 @@
       "symbol": "func_15100600"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 9215,
-        "reason": "CURRENT (9215), improved from 12830 by porting the matched sibling func_151B03B8: one packet struct for the angle block and params, u8 arg1, inline random calls and a for(;;) loop. The reference reloads its float constants inside the particle loop; every loop form tried hoists them into saved registers.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1488,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_151AECA0",
           "vram": "0x151AECA0"
         }
