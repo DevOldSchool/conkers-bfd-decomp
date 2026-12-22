@@ -120,7 +120,7 @@ typedef struct {
     u8 pad_320[0xC];
 } Game11A680Position;
 
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 
 f32 func_150ED234(Game11A680Position *arg0, Game11A680Position *arg1) {
     return func_150ED1D0((f32)(func_1505A630(arg1->pos.x - arg0->pos.x,

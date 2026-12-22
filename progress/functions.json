@@ -75975,26 +75975,25 @@
           "vram": "0x1504CA60"
         }
       },
-      "source": "src/game/game_79F10.c",
+      "source": "src/done/game/game_79F10.c",
       "symbol": "func_1504CA60"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 76261,
-        "reason": "Restored Round-42 candidate from feature/p10-1504cb98@fff4054cba (scored 76261 in its own context). JJ4: CURRENT 76261 under the -Olimit 2000 directive; frame 0x1C0, arg0 in s0 after splitting var_a1_2 out of temp_v0_2. Left: block_589 goto, temp renames. See shared notes p10-func_1504CB98.md",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 18000,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1504CB98",
           "vram": "0x1504CB98"
         }
       },
-      "source": "src/game/game_79F10.c",
+      "source": "src/done/game/game_79F10.c",
       "symbol": "func_1504CB98"
     },
     {
@@ -76012,7 +76011,7 @@
           "vram": "0x150511E8"
         }
       },
-      "source": "src/game/game_79F10.c",
+      "source": "src/done/game/game_79F10.c",
       "symbol": "func_150511E8"
     },
     {
@@ -76030,7 +76029,7 @@
           "vram": "0x15051558"
         }
       },
-      "source": "src/game/game_79F10.c",
+      "source": "src/done/game/game_79F10.c",
       "symbol": "func_15051558"
     },
     {
@@ -76048,7 +76047,7 @@
           "vram": "0x1505210C"
         }
       },
-      "source": "src/game/game_79F10.c",
+      "source": "src/done/game/game_79F10.c",
       "symbol": "func_1505210C"
     },
     {

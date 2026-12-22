@@ -636,7 +636,7 @@ void func_15087DCC(s32 arg0, s32 arg1) {
     }
 }
 /* Call context: func_1505A630: unique active project prototype */
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 
 void func_15087E54(s32 arg0, u8 *arg1) {
     s32 angle;

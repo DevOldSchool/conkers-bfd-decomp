@@ -11,7 +11,7 @@
 /* Call context: func_1505A630: unique active project prototype */
 /* Call context: func_1505E650: unique active project prototype */
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 extern u8 D_800CC2D0;
 extern f32 D_800CC2E8;
@@ -175,7 +175,7 @@ void func_150B1484(u8 *arg0) {
 /* Call context: func_150AD78C: unique active project prototype */
 void func_15056B08(u8 *);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 f32 func_150AD78C(f32);
 
 void func_1505A770(void *);

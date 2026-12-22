@@ -50,7 +50,7 @@ units in address order.
   | US range | Contents | Read by functions of |
   | --- | --- | --- |
   | `0x800AB7D4..0x800AB7FF` | strings | first |
-  | `0x800AB800..0x800AB89B` | strings | second |
+  | `0x800AB800..0x800AB89B` | strings and the count table `D_800AB804` | second |
   | `0x800AB89C..0x800AB907` | strings | third |
   | `0x800AB908..0x800AB95F` | three tables | third |
   | `0x800AB960..0x800AB9E3` | jump tables, one float | second |

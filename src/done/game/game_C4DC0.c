@@ -1243,7 +1243,7 @@ typedef struct GameC4DC0Node {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 u8 func_15085420(void *);
 u8 func_15085DA8(f32);
 s32 func_15086098(f32, f32, f32, s8, s8, u8 *, u8 *);

@@ -586,18 +586,18 @@ void func_15076768(void) {
     }
     }
 }
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 extern struct127 D_800CC2D0[];
 extern u16 D_800CC34A;
 
 void func_150767F4(void) {
     GameA28B0State *other;
-    u16 angle;
+    s32 angle;
 
     other = (GameA28B0State *) ((u8 *)&D_800CC2D0 + D_800D154C->field_222 * 0x32C);
     angle = func_1505A630(other->position_x - D_800D154C->position_x,
                         D_800D154C->position_z - other->position_z, 0);
-    if ((((angle >> 8) -
+    if (((((u16) angle >> 8) -
            (*(u16 *)((u8 *)&D_800CC34A + D_800D154C->field_222 * 0x32C) >> 8) +
           D_800D1891) & 0xFF) < D_800D1891 * 2) {
         func_15075400(D_800D1890);
@@ -1524,7 +1524,7 @@ void func_150791F0(void) {
 }
 /* Call context: func_1505A630: unique active project prototype */
 /* Call context: func_1505D024: unique active project prototype */
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 s32 func_1505D024();
 extern s32 D_800D3098;
 
@@ -1734,7 +1734,7 @@ void func_15079A58(void) {
 }
 
 /* Call context: func_1505A630: unique active declaration in the allowed source */
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 
 s32 func_15079A98(s32 arg0) {
     u8 *temp_v0;

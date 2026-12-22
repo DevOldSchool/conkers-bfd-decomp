@@ -116,7 +116,7 @@ void func_15056B08(u8 *);
 void func_150585F0(u8 *, f32);
 void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
 void func_15059140(u8 *);
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 void func_150D7790(u8 *, s32);
 
 extern s8 D_8008FD90;

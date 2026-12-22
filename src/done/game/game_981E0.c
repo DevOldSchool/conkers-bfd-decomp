@@ -277,7 +277,7 @@ void func_1506B370(void) {
 void func_1506B3B0(void) {
 }
 /* Call context: func_1505A630: unique active declaration in the allowed source */
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 extern u8 D_80099A3C;
 extern u8 D_80099A3E;
 extern u8 D_80099A43;
@@ -4853,7 +4853,7 @@ void func_15074F30(u8 *arg0, u8 *arg1, s32 arg2) {
 }
 /* Call context: func_1505A630: unique active project prototype */
 /* Call context: func_15194408: unique active project prototype */
-s32 func_1505A630(f32, f32, s32);
+u16 func_1505A630(f32, f32, s32);
 void func_15194408(s32, s32);
 extern f32 D_8009A108;
 extern f32 D_8009A10C;
