@@ -682,7 +682,7 @@ extern u16 D_800CC382;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1509093C CURRENT (10320) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1509093C CURRENT (9895) */
 void func_1509093C(void) {
     GameBC510MorphVertex *base;
     GameBC510MorphVertex *target;
@@ -695,14 +695,14 @@ void func_1509093C(void) {
     s32 fade;
     f32 delta;
     u32 *header;
-    u8 sp73;
+    u32 red;
     Vtx *vertices;
     s32 sp68;
     s32 sp64;
     s32 sp60;
     f32 limit;
     f32 step;
-    u32 red;
+    u8 sp73;
     u32 green;
     u32 blue;
     u32 midRed;
@@ -710,24 +710,25 @@ void func_1509093C(void) {
     u32 midBlue;
     u16 id;
     GameBC510MorphVertex **frame;
-
     if (D_800CC2D0[0].unk_AD != 0) {
         value = D_800CC2D0[0].unk_B2;
-    } else {
+    }
+    else {
         value = 0;
     }
     if (value >= 0x5B) {
         if (D_800D24C8.alpha == 0) {
             D_800D24C8.alpha = 0xFF;
             D_800D24C8.blend = 0;
-            D_800D24C8.x = 0.0f;
             D_800D24C8.blendSpeed = D_8009DD28;
             D_800D24C8.y = 0.0f;
             D_800D24C8.ySpeed = 0.0f;
             D_800D24C8.fieldA4 = D_8009DD2C;
+            D_800D24C8.x = 0.0f;
             D_800D24C8.timer = (func_150ADA20() & 0x3F) + 0x3C;
         }
-    } else {
+    }
+    else {
         D_800D24C8.alpha = 0;
         return;
     }
@@ -743,26 +744,27 @@ void func_1509093C(void) {
         }
         if (D_800D24C8.blend <= limit) {
             D_800D24C8.blendSpeed = -D_800D24C8.blendSpeed;
-            D_800D24C8.blend = 2.0f * limit - D_800D24C8.blend;
-        } else {
+            D_800D24C8.blend = (2.0f * limit) - D_800D24C8.blend;
+        }
+        else {
             limit = D_800D24C8.progress + D_8009DD34;
             if (limit > 1.0f) {
                 limit = 1.0f;
             }
             if (limit <= D_800D24C8.blend) {
                 D_800D24C8.blendSpeed = -D_800D24C8.blendSpeed;
-                D_800D24C8.blend = 2.0f * limit - D_800D24C8.blend;
+                D_800D24C8.blend = (2.0f * limit) - D_800D24C8.blend;
             }
         }
     }
     if (D_800D24C8.displayList == 0) {
-        func_1502FE10(0xB9, &header, &sp73, (void **)&vertices, &sp68, (s32)&sp64, (s32)&sp60);
+        func_1502FE10(0xB9, &header, &sp73, (void **) (&vertices), &sp68, (s32) (&sp64), (s32) (&sp60));
         D_800D24C8.displayList = *header;
-        D_800D24C8.count = ((u32)header - (u32)vertices) / sizeof(Vtx);
-        D_800D24C8.buffers[0] = (u32)vertices;
-        D_800D24C8.buffers[1] = (u32)func_10003C40(D_800D24C8.count * sizeof(Vtx), 1, 2, 0);
-        func_10023A10(vertices, (void *)D_800D24C8.buffers[1], D_800D24C8.count * sizeof(Vtx));
-        record = func_10003C40(D_800D24C8.count * sizeof(GameBC510MorphVertex), 1, 0, 0);
+        D_800D24C8.count = (((u32) header) - ((u32) vertices)) / (sizeof(Vtx));
+        D_800D24C8.buffers[0] = (u32) vertices;
+        D_800D24C8.buffers[1] = (u32) func_10003C40(D_800D24C8.count * (sizeof(Vtx)), 1, 2, 0);
+        func_10023A10(vertices, (void *) D_800D24C8.buffers[1], D_800D24C8.count * (sizeof(Vtx)));
+        record = func_10003C40(D_800D24C8.count * (sizeof(GameBC510MorphVertex)), 1, 0, 0);
         D_800D24C8.frames[0] = record;
         for (i = 0; i < D_800D24C8.count; i++) {
             record->pos[0] = vertices[i].v.ob[0];
@@ -774,19 +776,22 @@ void func_1509093C(void) {
             record->color[3] = vertices[i].v.cn[3];
             record++;
         }
+
         for (i = 1, frame = &D_800D24C8.frames[1]; i < 2; i++, frame++) {
-            func_1502B7F0((void **)frame, 2, 0x18, i - 1);
+            func_1502B7F0((void **) frame, 2, 0x18, i - 1);
         }
+
     }
     base = D_800D24C8.frames[0];
-    out = (Vtx *)D_800D24C8.buffers[D_800BE9C0];
+    out = (Vtx *) D_800D24C8.buffers[D_800BE9C0];
     target = D_800D24C8.frames[1];
     step = D_800D24C8.blend;
     for (i = 0; i < D_800D24C8.count; i++) {
-        out[i].v.ob[0] = base[i].pos[0] + (target[i].pos[0] - (f32)base[i].pos[0]) * step;
-        out[i].v.ob[1] = base[i].pos[1] + (target[i].pos[1] - (f32)base[i].pos[1]) * step;
-        out[i].v.ob[2] = base[i].pos[2] + (target[i].pos[2] - (f32)base[i].pos[2]) * step;
+        out[i].v.ob[0] = base[i].pos[0] + ((target[i].pos[0] - ((f32) base[i].pos[0])) * step);
+        out[i].v.ob[1] = base[i].pos[1] + ((target[i].pos[1] - ((f32) base[i].pos[1])) * step);
+        out[i].v.ob[2] = base[i].pos[2] + ((target[i].pos[2] - ((f32) base[i].pos[2])) * step);
     }
+
     if (value < 0x1E0) {
         id = D_8009026E;
         D_800D24C8.resources[3] = id;
@@ -794,21 +799,26 @@ void func_1509093C(void) {
         id = D_8009025A;
         D_800D24C8.resources[1] = id;
         D_800D24C8.resources[0] = id;
-    } else if (value < 0x3C0) {
+    }
+    else
+        if (value < 0x3C0) {
         id = D_80090272;
         D_800D24C8.resources[3] = id;
         D_800D24C8.resources[2] = id;
         id = D_8009025A;
         D_800D24C8.resources[1] = id;
         D_800D24C8.resources[0] = id;
-    } else if (value < 0x4B0) {
+    }
+    else
+        if (value < 0x4B0) {
         id = D_80090272;
         D_800D24C8.resources[3] = id;
         D_800D24C8.resources[2] = id;
         id = D_80090266;
         D_800D24C8.resources[1] = id;
         D_800D24C8.resources[0] = id;
-    } else {
+    }
+    else {
         id = D_80090272;
         D_800D24C8.resources[3] = id;
         D_800D24C8.resources[2] = id;
@@ -820,62 +830,74 @@ void func_1509093C(void) {
     fade = level / 480;
     if (fade < 0) {
         fade = 0;
-    } else if (fade > 0xFF) {
+    }
+    else
+        if (fade > 0xFF) {
         fade = 0xFF;
     }
-    green = ((fade * -164) >> 8) + 0xFF;
-    red = ((fade * -151) >> 8) + 0xFF;
-    midRed = ((fade * -97) >> 8) + 0xFF;
-    midGreen = ((fade * -94) >> 8) + 0xFF;
-    midBlue = ((fade * -91) >> 8) + 0xFF;
+    green = ((fade * (-164)) >> 8) + 0xFF;
+    red = ((fade * (-151)) >> 8) + 0xFF;
+    midRed = ((fade * (-97)) >> 8) + 0xFF;
+    midGreen = ((fade * (-94)) >> 8) + 0xFF;
+    midBlue = ((fade * (-91)) >> 8) + 0xFF;
     blue = 0xFF;
     for (i = 0; i < D_800D24C8.count; i++) {
         if (i < 0xD0) {
-            out[i].v.cn[0] = (s32)(base[i].color[0] * red) >> 8;
-            out[i].v.cn[1] = (s32)(base[i].color[1] * green) >> 8;
-            out[i].v.cn[2] = (s32)(base[i].color[2] * blue) >> 8;
-        } else if (i >= 0xDC) {
+            out[i].v.cn[0] = ((s32) (base[i].color[0] * red)) >> 8;
+            out[i].v.cn[1] = ((s32) (base[i].color[1] * green)) >> 8;
+            out[i].v.cn[2] = ((s32) (base[i].color[2] * blue)) >> 8;
+        }
+        else
+            if (i >= 0xDC) {
             out[i].v.cn[0] = red;
             out[i].v.cn[1] = green;
             out[i].v.cn[2] = blue;
-        } else {
+        }
+        else {
             out[i].v.cn[0] = midRed;
             out[i].v.cn[1] = midGreen;
             out[i].v.cn[2] = midBlue;
         }
     }
+
     delta = D_800BE9E4;
-    if (level >= 721 * 255) {
+    if (level >= (721 * 255)) {
         D_800D24C8.ySpeed = 0.0f;
-    } else if (level >= 481 * 255) {
+    }
+    else
+        if (level >= (481 * 255)) {
         if (fabsf(D_800D24C8.ySpeed) < D_8009DD38) {
             D_800D24C8.ySpeed = D_8009DD38;
         }
-    } else {
+    }
+    else
         if (D_800D24C8.timer != 0) {
-            timer = D_800D24C8.timer - D_800BE9E4;
-            if (timer <= 0) {
-                timer = 0;
-                D_800D24C8.ySpeed = D_8009DD3C;
-                D_800D24C8.y = delta * D_800D24C8.ySpeed;
-            }
-            D_800D24C8.timer = timer;
+        timer = D_800D24C8.timer - D_800BE9E4;
+        if (timer <= 0) {
+            timer = 0;
+            D_800D24C8.ySpeed = D_8009DD3C;
+            D_800D24C8.y = delta * D_800D24C8.ySpeed;
         }
+        D_800D24C8.timer = timer;
     }
     step = D_800D24C8.ySpeed * delta;
     D_800D24C8.y += step;
     if (D_800D24C8.y > 2.0f) {
         D_800D24C8.ySpeed = -D_800D24C8.ySpeed;
         D_800D24C8.y = 4.0f - D_800D24C8.y;
-    } else if (D_800D24C8.y < -2.0f) {
+    }
+    else
+        if (D_800D24C8.y < (-2.0f)) {
         D_800D24C8.ySpeed = -D_800D24C8.ySpeed;
-        D_800D24C8.y = -4.0f - D_800D24C8.y;
-    } else if (D_800D24C8.timer == 0 && level < 480 * 255 && D_800D24C8.y >= 0.0f && D_800D24C8.y < step) {
+        D_800D24C8.y = (-4.0f) - D_800D24C8.y;
+    }
+    else
+        if ((((D_800D24C8.timer == 0) && (level < (480 * 255))) && (D_800D24C8.y >= 0.0f)) && (D_800D24C8.y < step)) {
         D_800D24C8.timer = (func_150ADA20() & 0x3F) + 0x3C;
         D_800D24C8.y = 0.0f;
         D_800D24C8.ySpeed = 0.0f;
     }
-    if (level >= 720 * 255 && D_800D24C8.x > -22.0f) {
+    if ((level >= (720 * 255)) && (D_800D24C8.x > (-22.0f))) {
         D_800D24C8.fieldA4 -= 0.25f * D_800BE9E4;
         D_800D24C8.x += D_800D24C8.fieldA4;
     }

@@ -31235,8 +31235,8 @@
     {
       "deferred": {
         "candidate_preserved": true,
-        "current_score": 10320,
-        "reason": "Restored Round-42 candidate from feature/p4-1509093c@8fc67ae88a (scored 10320 in its own context). round-42 p4 group M: natural candidate CURRENT 10320 (start 15183); colour-block propagation and level spill residual; literals 0x8009DD28-3C read as externs; see build/us/manual-attempts/p4-1509093c/LEDGER.md",
+        "current_score": 9895,
+        "reason": "Statement and declaration layout from an iterated search, reviewed for behaviour-preserving edits, improves 10320 to 9895.",
         "recorded_revision": "working-tree"
       },
       "overlay": "game",
