@@ -3260,16 +3260,15 @@
       "symbol": "func_15195A84"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 1156,
-        "reason": "CURRENT (1156), improved from 1786 by calling func_15195A84 before clearing status and reading dimensions before the panel pointer. Remaining differences are stack, register and scheduling differences. A later step from 1305 to 1156 came from reordering the local declarations.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
-          "state": "raw_asm",
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "state": "matched",
           "symbol": "func_15195AA8",
           "vram": "0x15195AA8"
         }
@@ -26163,17 +26162,16 @@
       "symbol": "func_150774B4"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 8222,
-        "reason": "Manual navigation candidate corrects m2c phantom RNG arguments, float bit-cast guesses, and route helper signatures. CURRENT (8222); stack allocation and branch/register layout remain.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1000,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15077508",
           "vram": "0x15077508"
         }
@@ -39037,17 +39035,16 @@
       "symbol": "func_1519D240"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 10755,
-        "reason": "Preserved first typed manual trail-particle candidate at 10755; stack layout and scheduling remain.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 1440,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1519D454",
           "vram": "0x1519D454"
         }
@@ -50207,17 +50204,16 @@
       "symbol": "func_1519F7F0"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 12778,
-        "reason": "Restored Round-42 candidate from feature/p11-1519fe6c@c594699043 (scored 12778 in its own context). Round-42 group D1 second pass: CURRENT 15510 -> 12778. Offsets written as expressions (no offsetX/offsetZ locals) give the reference frame 0xF0, 0x24 in s2 and the layout above texcoords; points[last] through the point pointer; loop reload via arg0->points. Remaining: register numbering (points t1 vs t4), base/offset operand order in &points[i], changed at 0x93 vs 0x91, width load placement in the",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2528,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1519FE6C",
           "vram": "0x1519FE6C"
         }
@@ -79754,17 +79750,16 @@
       "symbol": "func_150D7790"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 4070,
-        "reason": "Restored Round-42 candidate from feature/p12-150d7928@3dc827b25e (scored 4070 in its own context). p12 CC5: 4215 -> 4070. Sign test `actor->unk_C4 < 0` (int zero) with the target unk_20 test back to `== 0.0f` (the two int-zero sites cancel: together 4255). Worse: other->unk_20 < 0 (6025 alone, pairs 5285-7385), all four sign/equality sites 6525.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 2440,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_150D7928",
           "vram": "0x150D7928"
         }
@@ -80998,17 +80993,16 @@
       "symbol": "func_1510D374"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 3874,
-        "reason": "Natural cleanup state4089; separate exclusive stop bound3874; explicit guard snapshot is code-neutral. Saved constant/bound allocation, global reload scheduling and frame remain different. Retain smaller valid source; no invented storage.",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 516,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_1510D404",
           "vram": "0x1510D404"
         }
@@ -88812,17 +88806,16 @@
       "symbol": "func_1511FC60"
     },
     {
-      "deferred": {
-        "candidate_preserved": true,
-        "current_score": 19616,
-        "reason": "Restored Round-42 candidate from feature/p12-15120158@22340f1b85 (scored 19616 in its own context). p9 Q5 first draft + second pass: 22204 -> 19616. Camera follow update; Game14D110Camera/State/Target/Player padding split for the used fields (+Game14D110Model, Game14D110Pad); reference-ordered homes (turn, floor, distance, kind, aim, state, reach, outside, cosine, lift, offset, rate, limit, delta, mask, sideZ, pitch, sideX, radius; frame 0xB0); reach/lift stored, cosine computed before the 374 s",
-        "recorded_revision": "working-tree"
-      },
       "overlay": "game",
       "regions": {
         "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
           "size_bytes": 4920,
-          "state": "raw_asm",
+          "state": "matched",
           "symbol": "func_15120158",
           "vram": "0x15120158"
         }

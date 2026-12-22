@@ -7,7 +7,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_1510D0EC
- * - func_1510D404
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -324,22 +323,17 @@ extern s8 D_800BC448[];
 extern s32 D_800D9F58, D_800D9F5C, D_800DBDBC;
 extern u8 D_800D9F60, D_800DBDBA;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1510D404 CURRENT (3874) */
 void func_1510D404(void) {
-    s32 stop;
     s32 end;
     s32 start;
     s32 index;
-    s8 *cursor;
-    s8 state;
-    s32 old_allocation;
 
-    end = D_800D9F5C;
-    if (end != -1 && (D_800DBDBA != 0 || D_800D9F60 == 0)) {
-        if (D_800DBDBA != 0) {
+    if (D_800D9F5C != -1 && (D_800DBDBA || D_800D9F60 == 0)) {
+        if (D_800DBDBA) {
             D_800DBDBA--;
         }
         start = D_800D9F58;
+        end = D_800D9F5C;
         D_800D9F58 = 0xFFFF;
         D_800D9F5C = -1;
         if (start < 0 || end >= 0x1E53) {
@@ -347,50 +341,54 @@ void func_1510D404(void) {
             func_150AD770();
         }
         D_800DBDBC = -1;
-        index = start;
-        if (end >= start) {
-            cursor = &D_800BC448[start];
-            stop = end + 1;
-            do {
-                state = *cursor;
-                if (state != 0) {
-                    if (state < 4) {
-                        *cursor = state - 1;
-                        if (*cursor == 0) {
-                            D_800DBDBC = index;
-                            func_10004074(D_800B0E58[index]);
-                            D_800B0E58[index] = -1;
-                        } else {
-                            if (index < D_800D9F58) {
-                                D_800D9F58 = index;
-                            }
-                            if (D_800D9F5C < index) {
-                                D_800D9F5C = index;
-                            }
-                        }
-                    } else if (state & 0x40) {
-                        old_allocation = *(s32 *)D_800B0E58[index];
-                        func_10006240(old_allocation + *(s32 *)(D_800B0E58[index] + 4),
-                                       (void *)D_800B0E58[index], D_8003809C);
-                        func_10004074(old_allocation);
-                        *cursor &= ~0x40;
+        for (index = start; index <= end; index++) {
+            if (D_800BC448[index] != 0) {
+                if (D_800BC448[index] < 4) {
+                    D_800BC448[index]--;
+                    if (D_800BC448[index] == 0) {
+                        D_800DBDBC = index;
+                        func_10004074(D_800B0E58[index]);
+                        D_800B0E58[index] = -1;
+                    } else {
+                        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): start holds the old low
+                        // bound, then a copy of the current high bound that only the deleted test below reads. The ROM frame is
+                        // 0x60 (0x1510D404), one local smaller than with a separate copy, and D_800D9F5C is loaded at 0x1510D534
+                        // above the low bound compare. It does not show which local was shared; a separate local scores 81
+                        // (frame 0x68), and no copy scores 103.
+                        start = D_800D9F5C;
                         if (index < D_800D9F58) {
                             D_800D9F58 = index;
+                        }
+                        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no
+                        // test here, so its wording and position are a guess; without it -1 is not kept in $s6 (0x1510D414), end + 1
+                        // is not spilled to 0x40($sp) (0x1510D4E4) and the frame shrinks to 0x40 (score 2304).
+                        if (start == -1) {
                         }
                         if (D_800D9F5C < index) {
                             D_800D9F5C = index;
                         }
                     }
+                } else if (D_800BC448[index] & 0x40) {
+                    s32 buffer;
+                    s32 offset;
+
+                    buffer = ((s32 *)D_800B0E58[index])[0];
+                    offset = ((s32 *)D_800B0E58[index])[1];
+                    func_10006240(buffer + offset, (void *)D_800B0E58[index], D_8003809C);
+                    func_10004074(buffer);
+                    D_800BC448[index] &= ~0x40;
+                    if (index < D_800D9F58) {
+                        D_800D9F58 = index;
+                    }
+                    if (D_800D9F5C < index) {
+                        D_800D9F5C = index;
+                    }
                 }
-                index++;
-                cursor++;
-            } while (stop != index);
+            }
         }
         D_800DBDBC = -2;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1510D404 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_139FC0/func_1510D404.s")
 extern s8 D_800BC448[];
 
 /* Descriptive role: flat_asset_update_nonzero_state.

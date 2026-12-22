@@ -4746,6 +4746,16 @@
         }
       },
       {
+        "address": "0x800A3380",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_14D110.c",
+            "src/done/game/game_14D110.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A3420",
         "section": ".rodata",
         "owner": {
@@ -6808,6 +6818,16 @@
           "sources": [
             "src/game/game_1045D0.c",
             "src/done/game/game_1045D0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A0AF0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_104AE0.c",
+            "src/done/game/game_104AE0.c"
           ]
         }
       },
