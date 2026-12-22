@@ -381,12 +381,6 @@ typedef struct Game50D80Object {
     s32 unk_84;
 } Game50D80Object;
 
-typedef struct Game50D80Bone {
-    u8 pad0[0x18];
-    s16 unk_18;
-    s16 unk_1A;
-} Game50D80Bone;
-
 typedef struct Game50D80ActorRef {
     struct127 *actor;
     u8 type;
@@ -396,7 +390,7 @@ void func_10011FB0(s32);
 void func_15023440(TextSlot *, s32);
 TextSlot *func_150234A4(s32, s32);
 void func_1501C730(s32, s32, s32, s32, s32);
-void *func_1503195C(void *, s32, s32);
+ActorAttachment *func_1503195C(struct127 *, s32, s32);
 s32 func_15053430(u8 *);
 void func_1505959C(void *, s32, void *);
 void func_15060F28(u8 *, s32);
@@ -541,7 +535,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             }
         }
     } else if (record->kind == 0xD) {
-        Game50D80Bone *bone;
+        ActorAttachment *bone;
 
         if (actor == NULL) {
             return 1;
@@ -554,9 +548,9 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             bone = func_1503195C(actor, record->value + 1, 0);
             if (bone != NULL) {
                 if (record->field4 == 2) {
-                    bone->unk_18 = D_80090214[record->field5];
+                    bone->textures[0] = D_80090214[record->field5];
                 } else if (record->field4 == 3) {
-                    bone->unk_1A = D_80090214[record->field5];
+                    bone->textures[1] = D_80090214[record->field5];
                 }
             }
         }
@@ -2069,7 +2063,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     case 0x75:
                     case 0x7A:
                     {
-                        void *node;
+                        ActorAttachment *node;
                         Vec3f pos;
 
                         node = func_1503195C(arg5, 0x46, 0);
@@ -2116,7 +2110,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 break;
             case 5:
                 if (arg5 != NULL) {
-                    void *node;
+                    ActorAttachment *node;
 
                     node = NULL;
                     if (arg0->value != 0) {

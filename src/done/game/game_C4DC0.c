@@ -123,12 +123,7 @@ s32 func_150979CC(s32 arg0, void *arg1) {
     }
     return 0xF423F;
 }
-typedef struct GameC4DC0Link {
-    /* 0x00 */ u8 unk_0[0x38];
-    /* 0x38 */ s32 unk_38;
-} GameC4DC0Link;
-
-void *func_1503195C(void *, s32, s32);
+ActorAttachment *func_1503195C(struct127 *, s32, s32);
 void func_15042D78(u8);
 void func_150432CC(s32, s32);
 void func_150432FC(s16, s16);
@@ -737,7 +732,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         // RULE-EXCEPTION: once-used copies, type and count put the loads first (0x150991C8 lw $a1,0x8($s0); 0x150991CC lw $a2,0xC($s0)); inline type scores 354 (unused declaration 290), inline count 204 (unused declaration 140)
         s32 type;
         s32 count;
-        GameC4DC0Link *link;
+        ActorAttachment *link;
 
         type = arg2[2];
         count = arg2[3];
@@ -1669,7 +1664,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         // 895 with arg2[2] and arg2[3] in the call.
         s32 type = arg2[2];
         s32 count = arg2[3];
-        GameC4DC0Link *anim = func_1503195C(obj, type, count);
+        ActorAttachment *anim = func_1503195C(obj, type, count);
 
         if (anim != NULL) {
             return anim->unk_38;

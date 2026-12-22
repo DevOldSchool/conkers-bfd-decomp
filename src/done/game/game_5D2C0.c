@@ -53,7 +53,7 @@ void *func_10003C40(s32, s32, s32, s32);
 void func_10004074(s32);
 void func_10023A10(void *, void *, s32);
 s32 func_1502FE10(s32, void *, void *, void **, void *, s32, s32);
-s32 func_1503F62C(s32, s32, void *, void *, void **, void *, void *);
+s32 func_1503F62C(s32, s32, void *, void *, void **, void *, AttachedModel **);
 
 s32 func_1502FFD8(ActorAttachment *arg0, struct127 *arg1) {
     void *sp3C;
@@ -225,7 +225,7 @@ void func_150A9B0C(void *, f32, f32, f32, f32, f32, f32);
 void func_150A7A48(void *, void *, void *);
 void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
-void func_1503F4B0(void *);
+void func_1503F4B0(AttachedModel *);
 extern AttachmentCallback D_800841C0[];
 
 void func_15030468(void) {
@@ -703,18 +703,19 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
         enabled = 0;
     }
     if (enabled) {
-        if (((s32 *)arg2->unk_304)[arg3] == 0) {
+        // RULE-EXCEPTION: value-neutral casts on the light, the reference keeps the loaded value at 0x50($sp) (0x150314A8, 0x150314C8); with pointer tests it stays in $v1 and gets no stack home
+        if ((s32)arg2->unk_304[arg3] == 0) {
             func_150832AC((u8 *)arg2);
             created = 1;
         } else {
             created = 0;
         }
-        if (((s32 *)arg2->unk_304)[arg3] != 0) {
+        if ((s32)arg2->unk_304[arg3] != 0) {
             flags = (arg2->unk_2FD != 0 || created) ? 0xA : 2;
             if (arg2->unk5 != 5 && arg2->unk301[1] != 0 && (arg2->unk_66 & 0xC) && !created) {
-                dl = (Game5D2C0Command *)func_1515E544((u32 *)dl, ((s32 *)arg2->unk_304)[arg3], arg2->unk301[0], arg2->unk301[1], (s32)arg2->unk_314 + D_800BE9C0 * 8);
+                dl = (Game5D2C0Command *)func_1515E544((u32 *)dl, (s32)arg2->unk_304[arg3], arg2->unk301[0], arg2->unk301[1], (s32)arg2->unk_314 + D_800BE9C0 * 8);
             } else {
-                dl = (Game5D2C0Command *)func_1515D914((s32)dl, arg3, (s32)arg2->x_position, (s32)arg2->y_position, (s32)arg2->z_position, arg2->unk184, ((s32 *)arg2->unk_304)[arg3], arg2->unk301[0], (s32)arg2->unk_314 + D_800BE9C0 * 8, &arg2->unk301[1], 2, (s32)(arg2->unk_1DD), flags, (s32)D_800D9E28);
+                dl = (Game5D2C0Command *)func_1515D914((s32)dl, arg3, (s32)arg2->x_position, (s32)arg2->y_position, (s32)arg2->z_position, arg2->unk184, (s32)arg2->unk_304[arg3], arg2->unk301[0], (s32)arg2->unk_314 + D_800BE9C0 * 8, &arg2->unk301[1], 2, (s32)(arg2->unk_1DD), flags, (s32)D_800D9E28);
             }
         }
     }

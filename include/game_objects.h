@@ -340,7 +340,7 @@ typedef struct TextBankEntry {
         TextDescriptor *descriptor;
         u8 *string;
     } data;
-    u32 unk_04;
+    u32 pad04;
 } TextBankEntry;
 
 /* Vertex distortion of one object, D_800DD410; func_15177410 allocates it. */
@@ -348,18 +348,18 @@ typedef struct VertexEffect {
     u8  objectId;
     u8  flags;
     u8  shared;  // an earlier effect uses the same object
-    u8  unk_03;
+    u8  pad03;
     f32 unk_04;
     f32 unk_08;
     u16 radius;
     s16 x;
     s16 y;
     s16 z;
-    s16 unk_14;
+    u16 unk_14;  // 12-bit phase, each call adds unk_16
     s8  unk_16;
     s8  unk_17;
     u8  unk_18[6];
-    u8  unk_1E[2];
+    u8  pad1E[2];
     f32 *unk_20;  // unk_20, unk_24 and unk_28 have one entry per vertex
     u8  *unk_24;
     u8  *unk_28;
@@ -431,7 +431,7 @@ typedef struct TextSlot {
 /* A text with the sound codes to play with it, from asset section 0x1A. */
 typedef struct TextResource {
     u8  *text;
-    u32 unk_04;
+    u32 pad04;
     u16 *codes;
     u32 codeBytes;
 } TextResource;
@@ -524,7 +524,7 @@ typedef struct MotionTrail {
     u8 filled;  // steps recorded so far
     u8 fade;
     u8 unk_4;  // greatest distance between two steps, 0 for no limit
-    u8 unk_5;
+    u8 pad5;
     s16 timer;
     s32 buffer;  // two frames of length steps, one 0x40 byte matrix per bone
     struct MotionTrail *next;
@@ -549,7 +549,7 @@ typedef struct PointLight {
     u8 unk_A;  // one bit per view that does not get the light
     u8 group;  // func_1515F170 switches the lights of one group
     u8 unk_C;  // one bit per view
-    u8 unk_D;
+    u8 padD;
     s16 position[3];
     s16 cache[4][3];  // position in each view
     u8 unk_2C[3];
@@ -570,7 +570,7 @@ typedef struct FragmentProfile {
     f32 offset[3];  // origin of the fragments, in the space of joint 12
     u16 kind;  // model selector of the burst made by func_15138424
     u8 variant;  // 1 changes the look of the fragments, 2 has no sprays
-    u8 unk_F;
+    u8 padF;
 } FragmentProfile;
 
 /* One of the six bubbles of the air gauge at D_800D2460, 0x10 bytes. */
@@ -596,7 +596,7 @@ typedef struct FallingHealthPiece {
     f32 rotation[3];  // degrees
     f32 spin[3];
     u8 timer;
-    u8 unk_B5[3];
+    u8 padB5[3];
 } FallingHealthPiece;
 
 /* Target position and color of one vertex of a model whose vertices are blended. */
@@ -632,7 +632,7 @@ typedef struct ResolvedTexture {
     u8 format;  // G_IM_FMT_*, or 5 as in TextureSource
     u8 size;  // G_IM_SIZ_*
     u8 frames;  // number of frames, 0x80 is a flag
-    u8 unk_B;
+    u8 padB;
 } ResolvedTexture;
 
 /*
@@ -668,7 +668,7 @@ typedef struct ShotImpact {
 typedef struct PipeOrigin {
     Vec3f position;
     u8 angle;
-    u8 unk_D[3];
+    u8 padD[3];
 } PipeOrigin;
 
 /* One of the ten points of a pipe at D_800DCA30, 0x10 bytes, found by func_150124A0; all 0 when there is none. */
@@ -676,7 +676,7 @@ typedef struct PipePoint {
     f32 x;
     f32 y;
     f32 z;
-    u8 unk_C[4];
+    u8 padC[4];
 } PipePoint;
 
 /* One loaded event script: this header, then its code, constants and data. The list at D_800D2F48 is sorted by key. */
@@ -688,7 +688,7 @@ typedef struct EventScript {
     u16 unk_8;  // offset of the constants
     u16 dataOffset;  // from this header
     u16 unk_C[5];  // offsets of the entries
-    u8 unk_16[2];
+    u8 pad16[2];
     struct EventScript *next;
     struct EventScript *prev;
 } EventScript;

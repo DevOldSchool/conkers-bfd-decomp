@@ -602,19 +602,6 @@ s32 func_15037880(s32 arg0, f32 *arg1) {
     }
     return 0;
 }
-typedef struct Game64120Inner {
-    u8 unk_000[0x3E8];
-    struct Game71240TransformSource *unk_3E8[3];
-    u8 unk_3F4[2];
-    u8 unk_3F6;
-} Game64120Inner;
-
-typedef struct Game64120Actor {
-    u8 unk_00;
-    u8 unk_01[0x47];
-    Game64120Inner *unk_48;
-} Game64120Actor;
-
 typedef struct Game64120Model {
     u8 unk_00[5];
     u8 unk_05;
@@ -637,7 +624,7 @@ typedef struct Game64120FlagNode {
     u16 unk_66;
 } Game64120FlagNode;
 
-void *func_150319CC(s32, void *);
+ActorAttachment *func_150319CC(s32, struct127 *);
 s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
 void func_1507E9E8(s32, s32);
 void *func_15083E90(u8);
@@ -698,15 +685,15 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
         return;
     }
     if (arg3 == 0 && D_800CC2D0[arg3].unk84.uh == 0x81) {
-        Game64120Actor *actor;
-        Game64120Inner *inner;
+        ActorAttachment *actor;
+        AttachedModel *inner;
         struct Game71240TransformSource *source;
         Vec3f target;
         Game64120Model *model;
 
-        if ((actor = func_150319CC(0x1F, record)) != NULL && (inner = actor->unk_48) != NULL &&
-            inner->unk_3F6 != 0 && (source = inner->unk_3E8[D_800BE9C0]) != NULL &&
-            (model = func_15083E90(actor->unk_00)) != NULL) {
+        if ((actor = func_150319CC(0x1F, record)) != NULL && (inner = actor->model) != NULL &&
+            inner->unk_3F6 != 0 && (source = (struct Game71240TransformSource *)inner->matrices[D_800BE9C0]) != NULL &&
+            (model = func_15083E90(actor->actorId)) != NULL) {
             if (model->unk_05 == 5) {
                 target.x = model->unk_14.x;
                 target.y = model->unk_14.y;
@@ -1732,7 +1719,7 @@ void func_1503A7F0(void) {
 
 s32 func_15022024(f32 *, f32 *, s32, s32);
 
-void *func_1503195C(void *, s32, s32);
+ActorAttachment *func_1503195C(struct127 *, s32, s32);
 
 #define APPROACH(cur, target, step)                         \
     {                                                       \
@@ -1897,12 +1884,12 @@ void func_1503A830(struct127 *record) {
             yaw[1] = record->unk286;
             pitch[1] = record->unk287;
         } else if (record->unk276 == 2) {
-            Game64120Actor *linked;
+            ActorAttachment *linked;
 
             aim = TRUE;
             linked = func_1503195C(record, 0x2B, 0);
-            if (linked != NULL && linked->unk_48 != NULL) {
-                Mtx *matrix = (Mtx *)linked->unk_48->unk_3E8[D_800BE9C0];
+            if (linked != NULL && linked->model != NULL) {
+                Mtx *matrix = (Mtx *)linked->model->matrices[D_800BE9C0];
 
                 if (matrix != NULL) {
                     matrix += 2;

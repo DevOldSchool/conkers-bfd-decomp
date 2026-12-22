@@ -12,7 +12,7 @@ void func_1505E0C4(struct127 *, u16 *, u8 *, s32, s32, s32, s32,
 
 void *func_10003C40(s32, s32, s32, s32);
 void func_10004074(s32);
-void func_1502D824(void *, void *, void *);
+void func_1502D824(void *, void *, s32);
 void func_150A81D0(void *, void *, void *, s32, s32, s16 *, s32, s32);
 void func_150A9984(void *, u16);
 void func_1507BDB0(s32, f32, void *, s32);
@@ -33,7 +33,7 @@ void func_1503F4B0(AttachedModel *arg0) {
     if (arg0->parentMatrix[D_800BE9C0] != 0) {
         temp_v0 = func_10003C40(0x320, 1, 2, 2);
         locals.allocation = temp_v0;
-        func_1502D824(arg0, 0, temp_v0);
+        func_1502D824(arg0, 0, (s32)temp_v0);
         locals.value = 0x1000;
         temp_v0 = arg0->parentMatrix[D_800BE9C0];
         locals.matrices = arg0->matrices[D_800BE9C0];

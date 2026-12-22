@@ -894,7 +894,7 @@ void func_1514DE94(struct127 *arg0) {
                   2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 0, 1, 1, 0xFF, 1);
     effect = func_15083568((void *)arg0, 0x3C, 0x3F800000, 0);
     if (D_800BE9B4 == 0) {
-        *(s32 *)((u8 *)effect + 0x38) = 0x960;
+        ((ActorAttachment *)effect)->unk_38 = 0x960;
     }
     effect = func_15160A58((void *)arg0, 0, D_800A58C4, 2, 0x12C,
                            0xB, 0xFF, 0xFF, 0xFF, 2, 0, -1, 0, 0,

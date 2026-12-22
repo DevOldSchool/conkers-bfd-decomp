@@ -2316,23 +2316,11 @@ void func_15146508(struct127 *arg0, struct127 *arg1) {
     sp1C.field9 = arg1->unique_id;
     func_15169040((s32) &sp1C, 0x2D);
 }
-typedef struct Game16EE20TransformNode {
-    u8 pad0[2];
-    u8 transformIndex;
-    u8 pad3[0x1B];
-    u16 child;
-    u16 childTransform;
-    u8 pad22[0x12];
-    s32 transforms;
-    u8 pad38[0x10];
-    u8 *model;
-} Game16EE20TransformNode;
-
-s32 func_15031070(void *, void *, s32 *, s32 *);
-void *func_1503195C(void *, s32, s32);
+s32 func_15031070(ActorAttachment *, struct127 *, s32 *, s32 *);
+ActorAttachment *func_1503195C(struct127 *, s32, s32);
 void func_15145EA4(f32 **, f32 **, s32, s32);
 
-s32 func_1514654C(u8 *arg0, Game16EE20TransformNode *arg1, s32 arg2,
+s32 func_1514654C(struct127 *arg0, ActorAttachment *arg1, s32 arg2,
                    f32 **arg3, f32 **arg4, s32 arg5) {
     f32 (*base)[4][4];
     s32 matrix;
@@ -2342,33 +2330,33 @@ s32 func_1514654C(u8 *arg0, Game16EE20TransformNode *arg1, s32 arg2,
     f32 transform[4][4];
 
     if ((arg0 == 0) || (arg1 == 0) ||
-        ((base = *(f32 (**)[4][4])(arg0 + 0x1D4)) == 0)) {
+        ((base = (f32 (*)[4][4])arg0->unk1D4) == 0)) {
         return 0;
     }
     if (arg1->model != 0) {
-        if (arg1->model[0x3F6] == 0) {
+        if (arg1->model->unk_3F6 == 0) {
             return 0;
         }
-        matrix = ((s32 *)(arg1->model + 0x3E8))[D_800BE9C0] + (arg2 << 6);
-    } else if (arg1->child) {
-        u8 *model;
+        matrix = (s32)arg1->model->matrices[D_800BE9C0] + (arg2 << 6);
+    } else if (arg1->parentId) {
+        ActorAttachment *parent;
 
-        model = func_1503195C(arg0, arg1->child, 0);
-        if (model == 0) {
+        parent = func_1503195C(arg0, arg1->parentId, 0);
+        if (parent == 0) {
             return 0;
         }
-        if (func_15031070(model, arg0, &selected, &auxiliary) == 0) {
+        if (func_15031070(parent, arg0, &selected, &auxiliary) == 0) {
             return 0;
         }
-        if (*(s32 *)(model + 0x48) != 0) {
-            matrix = (arg1->childTransform << 6) + selected;
+        if (parent->model != 0) {
+            matrix = (arg1->parentJoint << 6) + selected;
         } else {
             matrix = selected;
         }
-    } else if (arg1->transforms != 0) {
-        matrix = arg1->transforms + (D_800BE9C0 << 6);
+    } else if (arg1->matrices != 0) {
+        matrix = (s32)arg1->matrices + (D_800BE9C0 << 6);
     } else {
-        func_15145EA4(arg3, arg4, (s32)base[arg1->transformIndex], arg5);
+        func_15145EA4(arg3, arg4, (s32)base[arg1->joint], arg5);
         return 1;
     }
     if (matrix != 0) {

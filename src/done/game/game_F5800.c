@@ -93,7 +93,7 @@ GameF5800Command *func_150C8600(GameF5800Command *arg0) {
     s32 result;
 
     tables = *(PointerPair *)D_80088810;
-    // RULE-EXCEPTION: R4, an index in place of record_offset changes the frame, the registers or the order (about 45 loops tried)
+    // RULE-EXCEPTION: R4, the reference steps a byte offset in $s0 by 0xA (0x150C86FC) and adds it to a reloaded D_800BE4E0 (0x150C8670, 0x150C86B4); an index in place of record_offset changes the frame, the registers or the order (about 45 loops tried)
     for (record_offset = 0, command_offset = 4; command_offset != 0x2C; command_offset += 4, record_offset += sizeof(TextureSwing)) {
         variant = ((TextureSwing *)((u8 *)D_800BE4E0 + record_offset))->pos >> 8;
         if (variant < 0) {

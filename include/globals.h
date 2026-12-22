@@ -40,6 +40,8 @@ extern OSThread *D_8002BDFC;
 extern OSThread *D_8002BE00;
 extern u8 D_8002D4B0[0x400]; /* start of the main .bss */
 extern u8 D_8002D8B0[0x4000];
+/* The three threads are 0x230 bytes each in the ROM: the context saves f0 to f31 as 32 doubles (sdc1 at 0x800073E8). The SDK's
+ * OSThread is 0x1B0 bytes and matches only up to context.fp0: do not use its sizeof or fp2 to fp30. */
 extern OSThread D_800318B0;
 extern OSThread D_80031AE0;
 extern OSThread D_80035910;

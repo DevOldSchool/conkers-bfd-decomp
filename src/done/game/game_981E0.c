@@ -3909,14 +3909,14 @@ void func_15073E2C(void) {
 void func_15073EA4(void) {
     func_1506C460(D_800D154C->unk40, 60.0f, 0.0f, 0.0f, 0x64, 0xC, 40.0f, 0.5f, 0, 0xE, 1);
 }
-void *func_1503195C(void *arg0, s32 arg1, s32 arg2);
+ActorAttachment *func_1503195C(struct127 *, s32, s32);
 
 void func_15073F1C(void) {
-    void *temp_v0;
+    ActorAttachment *temp_v0;
 
     temp_v0 = func_1503195C(D_800D154C, 0x3C, 0);
     if (temp_v0 != 0) {
-        *(s32 *)((u8 *)temp_v0 + 0x38) = 0x960;
+        temp_v0->unk_38 = 0x960;
     }
 }
 void func_15073F54(void) {
@@ -3927,11 +3927,6 @@ void func_15073F5C(void) {
 void func_15073F78(void) {
     D_800D154C->unk10B = (u8) (D_800D154C->unk10B & ~D_800D1580);
 }
-typedef struct Game981E0Animation {
-    u8 unk_0[0x3C];
-    s32 unk_3C;
-} Game981E0Animation;
-
 s32 func_15033BDC(void *, s32, s32 *, s32, s32, s32, s16 *);
 s32 D_1000EE70(void *, s32, s32 *, s32, s32, s32 *, s32);
 void func_100100E0(void *, void *, void *, void *, void *, s32);
@@ -3958,7 +3953,7 @@ void func_15073FA0(void) {
     f32 sp50;
     f32 sp4C;
     s32 angle;
-    Game981E0Animation *model;
+    ActorAttachment *model;
 
     mode = D_800D1580 & 0xFFFF;
     index = func_15083E0C(mode);

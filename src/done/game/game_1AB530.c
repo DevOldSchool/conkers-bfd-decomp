@@ -166,6 +166,7 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
 s32 func_1517E4A8(s32 arg0, FlareNode *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, u8 *arg6) {
+    // RULE-EXCEPTION: once-used copy, the reference has sprite at 0x7C($sp) (0x1517E96C); without the copy it moves to 0x80($sp)
     FlareNode *glow = arg1;
     s32 i;
     f32 dx;

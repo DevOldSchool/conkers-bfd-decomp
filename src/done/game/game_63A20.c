@@ -66,7 +66,7 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
     model[0].v.ob[2] = z;
 }
 
-void *func_1503195C(void *, s32, s32);
+ActorAttachment *func_1503195C(struct127 *, s32, s32);
 void func_15036570(s32, void *, void *);
 s32 func_1515E544(s32, s32, u8, u8, void *);
 struct GameC2350Owner;
@@ -79,7 +79,7 @@ typedef struct Game63A20Command {
 
 Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     u8 *transform;
-    u8 *effect;
+    ActorAttachment *effect;
     u8 *colors;
     s32 index;
 
@@ -87,14 +87,14 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
         D_800CC2D0[arg1].unk31C->unk75 != 0x13) {
         return arg0;
     }
-    effect = func_1503195C((&D_800CC2D0[arg1]), 8, 0);
+    effect = func_1503195C(&D_800CC2D0[arg1], 8, 0);
     if (effect == NULL) {
         return arg0;
     }
     if (arg1 > 0) {
         return arg0;
     }
-    colors = *(u8 **)(effect + 0x28 + D_800BE9C0 * 4) + 0x300;
+    colors = (u8 *)effect->vertices[D_800BE9C0] + 0x300;
     for (index = 0; index < 5; index++) {
         D_800C3FC0[arg1][index].v.cn[0] = colors[0xC];
         D_800C3FC0[arg1][index].v.cn[1] = colors[0xD];
@@ -111,7 +111,7 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
                                                     (u8 *)D_800CC2D0[arg1].unk_314 + D_800BE9C0 * 8);
     if ((D_800CC2D0[arg1].unk_66 & 0xC) == 0xC) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
-    } else if ((D_800CC2D0[arg1].unk_66 & 0xC) != 8 && !(effect[4] & 1)) {
+    } else if ((D_800CC2D0[arg1].unk_66 & 0xC) != 8 && !(effect->flags & 1)) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
     } else if (D_800DCD7C != 0) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x20000; }

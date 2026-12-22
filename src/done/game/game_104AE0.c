@@ -105,11 +105,7 @@ typedef struct Game104AE0State {
     u8 unk_79[0xA1];
     u8 unk_11A;
 } Game104AE0State;
-typedef struct Game104AE0Info {
-    u8 unk_0[6];
-    u8 unk_6;
-} Game104AE0Info;
-void *func_15033E84(void *);
+ActorAttachment *func_15033E84(struct127 *);
 void func_15052490(void *, u16, f32, f32);
 void func_1505327C(void *, f32, f32, s32, s32);
 s32 func_150535F4(void *);
@@ -142,7 +138,7 @@ void func_150D7928(struct127 *actor) {
     f32 savedSpeed;
     s32 i;
     s16 *src;
-    Game104AE0Info *info;
+    ActorAttachment *info;
     s32 volume;
 
     target = actor->unk124;
@@ -152,7 +148,7 @@ void func_150D7928(struct127 *actor) {
     if (type == 0x48) {
         info = func_15033E84(actor);
         if (info != NULL) {
-            variant = info->unk_6;
+            variant = info->id;
         }
     }
     actor->unkB0 = 0x19;
