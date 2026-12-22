@@ -1391,21 +1391,21 @@ s32 func_15089BC0(void) {
         return 0;
     }
     func_1508BC20();
-    D_800D23B0->unk_1700 = 0;
-    D_800D23B0->unk_1701 = 0;
-    D_800D23B0->unk_1703 = 0;
-    D_800D23B0->unk_1702 = 0;
-    D_800D23B0->unk_1704 = 0;
-    D_800D23B0->unk_16BC = id;
-    D_800D23B0->unk_16B8 = D_800872B0[D_800E0BD0];
+    D_800D23B0->sightActorA = 0;
+    D_800D23B0->sightActorB = 0;
+    D_800D23B0->playerCursor = 0;
+    D_800D23B0->actorCursor = 0;
+    D_800D23B0->rankingCursor = 0;
+    D_800D23B0->tableId = id;
+    D_800D23B0->playerCostScale = D_800872B0[D_800E0BD0];
     D_800D23B0->pointCount = 0;
     scales = D_800872F8;
     for (i = 0; i < 16; i++) {
-        D_800D23B0->unk_16C0[i] = 0;
-        D_800D23B0->unk_1868[i] = scales[D_800E0BD0];
-        D_800D23B0->unk_17A8[i] = 0.0f;
-        D_800D23B0->unk_17E8[i] = 0.0f;
-        D_800D23B0->unk_1828[i] = 0.0f;
+        D_800D23B0->sightMasks[i] = 0;
+        D_800D23B0->aimRate[i] = scales[D_800E0BD0];
+        D_800D23B0->aimX[i] = 0.0f;
+        D_800D23B0->aimY[i] = 0.0f;
+        D_800D23B0->aimZ[i] = 0.0f;
     }
     D_800D23B0->unk_0C = D_800872F0[D_800E0BD0];
     return 0;
@@ -1445,7 +1445,7 @@ s32 func_15089F9C(s32 arg0) {
     for (index = 0; index < count; index++) {
         bit = 1 << index;
         if (cursor[index] != 3 && (mask & bit) &&
-            (D_800D23B0->unk_16C0[arg0] & (bit << 16))) {
+            (D_800D23B0->sightMasks[arg0] & (bit << 16))) {
             other = &D_800CC2D0[index];
             if (other != NULL) {
                 actor = &D_800CC2D0[arg0];
@@ -1500,15 +1500,15 @@ s32 func_1508A1BC(void) {
     mask = D_800D23B0->unk_14;
     count = D_800D23B0->unk_10;
     states = D_800D23B0->unk_15C;
-    active = D_800D23B0->unk_39C;
-    teams = D_800D23B0->unk_9C;
-    links = D_800D23B0->unk_5DC;
-    costs = D_800D23B0->unk_9DC;
-    D_800D23B0->unk_1704++;
-    if (D_800D23B0->unk_1704 == D_800D23B0->unk_10) {
-        D_800D23B0->unk_1704 = 0;
+    active = D_800D23B0->health;
+    teams = D_800D23B0->pathGroups;
+    links = D_800D23B0->enemyRanking;
+    costs = D_800D23B0->enemyCosts;
+    D_800D23B0->rankingCursor++;
+    if (D_800D23B0->rankingCursor == D_800D23B0->unk_10) {
+        D_800D23B0->rankingCursor = 0;
     }
-    idx = D_800D23B0->unk_1704;
+    idx = D_800D23B0->rankingCursor;
     row = idx << 4;
     if (!((1 << idx) & mask)) {
         i = 0;
@@ -1521,7 +1521,7 @@ s32 func_1508A1BC(void) {
     n = 0;
     best = 32000;
     mine = cursor[idx];
-    flags = D_800D23B0->unk_16C0[idx];
+    flags = D_800D23B0->sightMasks[idx];
     me = &D_800CC2D0[idx];
     for (i = 0; i < count; i++) {
         if (active[i] > 0 && mine != cursor[i]) {
@@ -1545,11 +1545,11 @@ s32 func_1508A1BC(void) {
                 if (i >= D_8008FD90) {
                     dist *= 2;
                 }
-                if (D_800D23B0->unk_16BC != 0xB8 && (states[i] == 2 || states[i] == 3)) {
+                if (D_800D23B0->tableId != 0xB8 && (states[i] == 2 || states[i] == 3)) {
                     dist = -1;
                 }
             }
-            if (D_800D23B0->unk_16BC == 0xB7) {
+            if (D_800D23B0->tableId == 0xB7) {
                 if (dist == -1) {
                     dist = raw;
                 }
@@ -1561,7 +1561,7 @@ s32 func_1508A1BC(void) {
                 }
             }
             if (i < D_8008FD90 && dist != -1) {
-                dist = dist * D_800D23B0->unk_16B8;
+                dist = dist * D_800D23B0->playerCostScale;
             }
             if (dist >= 0) {
                 j = 0;
@@ -1634,22 +1634,22 @@ s32 func_1508A6FC(void) {
 
     result = 0;
     activeMask = D_800D23B0->unk_14;
-    seenMask = D_800D23B0->unk_18;
+    seenMask = D_800D23B0->seenInactiveMask;
     count = D_800D23B0->unk_10;
     teams = D_800D23B0->unk_E64;
-    flags35C = D_800D23B0->unk_35C;
-    targets = D_800D23B0->unk_31C;
+    flags35C = D_800D23B0->deathHandled;
+    targets = D_800D23B0->aimTargetPlusTwo;
     modes = D_800D23B0->unk_19C;
     timers21C = D_800D23B0->unk_21C;
-    timers29C = D_800D23B0->unk_29C;
+    timers29C = D_800D23B0->fireTimers;
     timers25C = D_800D23B0->unk_25C;
     timers41C = D_800D23B0->unk_41C;
-    inputs = D_800D23B0->unk_3DC;
+    inputs = D_800D23B0->lastAttacker;
     teamCounts = D_800D23B0->unk_DDC;
     timers1574 = D_800D23B0->unk_1574;
     resets = D_800D23B0->unk_1C;
-    links = D_800D23B0->unk_39C;
-    zones = D_800D23B0->unk_9C;
+    links = D_800D23B0->health;
+    zones = D_800D23B0->pathGroups;
     for (i = 0; i < count; i++) {
         bit = 1 << i;
         resets[i] = 0;
@@ -1663,7 +1663,7 @@ s32 func_1508A6FC(void) {
         if ((activeMask & bit) || added) {
             actor = &D_800CC2D0[i];
             team = teams[i];
-            if (team != 0 && D_800D23B0->unk_16BC == 0xB9) {
+            if (team != 0 && D_800D23B0->tableId == 0xB9) {
                 actor->zoneSetId = 1;
             }
             previous = timers29C[i];
@@ -1688,9 +1688,9 @@ s32 func_1508A6FC(void) {
             }
             inputs[i] = D_800E0BB8[i];
             D_800E0BB8[i] &= 0x7F;
-            // RULE-EXCEPTION: always-true test on inline array unk_4DC, asm 1508A9DC beq $t1,$at (-0x4DC) tests its address
-            if (D_800D23B0->unk_4DC != NULL) {
-                D_800D23B0->unk_4DC[i] = actor->extension->grenade_count;
+            // RULE-EXCEPTION: always-true test on inline array grenadeCounts, asm 1508A9DC beq $t1,$at (-0x4DC) tests its address
+            if (D_800D23B0->grenadeCounts != NULL) {
+                D_800D23B0->grenadeCounts[i] = actor->extension->grenade_count;
             }
             links[i] = func_150859AC(i, 4);
             zones[i] = func_15085DA8(actor->y_position);
@@ -1706,14 +1706,14 @@ s32 func_1508A6FC(void) {
                     timers25C[i] = 0;
                     modes[i] = 0;
                     D_800D23B0->unk_5C[i] = 1;
-                    D_800D23B0->unk_11C[i] = -1;
+                    D_800D23B0->targetActors[i] = -1;
                     teamCounts[team]--;
                     slot = inputs[i] & 0x7F;
                     if (slot < count && team != teams[slot]) {
                         teamCounts[teams[slot]]++;
                     }
-                    if (D_800D23B0->unk_16BC != 0xB9) {
-                        D_800D23B0->unk_FF0[i] = 0;
+                    if (D_800D23B0->tableId != 0xB9) {
+                        D_800D23B0->forcedKinds[i] = 0;
                         func_1508DAEC(i, 1);
                     }
                     result |= bit;
@@ -1722,7 +1722,7 @@ s32 func_1508A6FC(void) {
                 flags35C[i] = 0;
             }
             idle = 1;
-            if (targets[i] != 0 && D_800D23B0->unk_16BC != 0xB8) {
+            if (targets[i] != 0 && D_800D23B0->tableId != 0xB8) {
                 s32 limit;
 
                 limit = 0;
@@ -1740,16 +1740,16 @@ s32 func_1508A6FC(void) {
                 }
                 if (state == 5) {
                     timers21C[i] = 0x1E;
-                    D_800D23B0->unk_1868[i] = D_800872F8[D_800E0BD0];
-                    D_800D23B0->unk_17A8[i] = func_150ADA68() * 50.0f + actor->x_position;
-                    D_800D23B0->unk_17E8[i] = actor->y_position + 40.0f;
-                    D_800D23B0->unk_1828[i] = func_150ADA68() * 50.0f + actor->z_position;
+                    D_800D23B0->aimRate[i] = D_800872F8[D_800E0BD0];
+                    D_800D23B0->aimX[i] = func_150ADA68() * 50.0f + actor->x_position;
+                    D_800D23B0->aimY[i] = actor->y_position + 40.0f;
+                    D_800D23B0->aimZ[i] = func_150ADA68() * 50.0f + actor->z_position;
                     if (targets[i] - 2 >= 2) {
                         struct127 *other;
 
                         other = &D_800CC2D0[targets[i] - 2];
-                        D_800D23B0->unk_17A8[i] += (other->x_position - actor->x_position) * 0.5f;
-                        D_800D23B0->unk_1828[i] += (other->z_position - actor->z_position) * 0.5f;
+                        D_800D23B0->aimX[i] += (other->x_position - actor->x_position) * 0.5f;
+                        D_800D23B0->aimZ[i] += (other->z_position - actor->z_position) * 0.5f;
                     }
                 }
             targeted:
@@ -1765,30 +1765,30 @@ s32 func_1508A6FC(void) {
                 if (D_800872C4[D_800E0BD0] != -1 && timers21C[i] >= D_800872C4[D_800E0BD0]) {
                     limit = 1;
                 }
-                D_800D23B0->unk_1725[i] += (D_800D23B0->unk_1705[i] - D_800D23B0->unk_1725[i]) >> 2;
-                D_800D23B0->unk_1735[i] += (D_800D23B0->unk_1715[i] - D_800D23B0->unk_1735[i]) >> 2;
-                if (func_1508CAD8(i, targets[i] - 2, trigger, limit, D_800D23B0->unk_1725[i], D_800D23B0->unk_1735[i]) != 0 &&
+                D_800D23B0->aimSide[i] += (D_800D23B0->wantedAimSide[i] - D_800D23B0->aimSide[i]) >> 2;
+                D_800D23B0->aimDrop[i] += (D_800D23B0->wantedAimDrop[i] - D_800D23B0->aimDrop[i]) >> 2;
+                if (func_1508CAD8(i, targets[i] - 2, trigger, limit, D_800D23B0->aimSide[i], D_800D23B0->aimDrop[i]) != 0 &&
                     modes[i] != 1) {
                     timers21C[i] = 0;
                 }
                 if (timers29C[i] == 0) {
-                    D_800D23B0->unk_1705[i] = 0;
-                    D_800D23B0->unk_1715[i] = 0;
+                    D_800D23B0->wantedAimSide[i] = 0;
+                    D_800D23B0->wantedAimDrop[i] = 0;
                     if (D_800872E8[D_800E0BD0] < (s32)(func_150ADA68() * 100.0f)) {
                         if (func_150ADA68() > 0.5f) {
-                            D_800D23B0->unk_1705[i] = -50;
+                            D_800D23B0->wantedAimSide[i] = -50;
                         } else {
-                            D_800D23B0->unk_1705[i] = 50;
+                            D_800D23B0->wantedAimSide[i] = 50;
                         }
                         if (func_150ADA68() > 0.5f) {
-                            D_800D23B0->unk_1715[i] = 50;
+                            D_800D23B0->wantedAimDrop[i] = 50;
                         } else {
-                            D_800D23B0->unk_1715[i] = 0;
+                            D_800D23B0->wantedAimDrop[i] = 0;
                         }
                     }
                 }
             }
-            if (idle && D_800D23B0->unk_16BC != 0xB8) {
+            if (idle && D_800D23B0->tableId != 0xB8) {
                 timers29C[i] = -D_800872E0[D_800E0BD0];
             }
             hit = actor->unk22C & 0x200;
@@ -1805,17 +1805,17 @@ s32 func_1508A6FC(void) {
             zones[i] = -1;
         }
     }
-    D_800D23B0->unk_18 = seenMask;
+    D_800D23B0->seenInactiveMask = seenMask;
     if (D_800BE9E4 != 0) {
-        D_800D23B0->unk_16B4 = D_800BE9E4;
+        D_800D23B0->frameTime = D_800BE9E4;
     } else {
-        D_800D23B0->unk_16B4 = 1.0f;
+        D_800D23B0->frameTime = 1.0f;
     }
-    // RULE-EXCEPTION: always-true test on inline array unk_55C, asm 1508B00C beql $t1,$at (-0x55C) tests its address
-    if (D_800D23B0->unk_55C != NULL) {
+    // RULE-EXCEPTION: always-true test on inline array exitNodes, asm 1508B00C beql $t1,$at (-0x55C) tests its address
+    if (D_800D23B0->exitNodes != NULL) {
         func_1508B3F8();
     }
-    if (D_800D23B0->unk_16BC == 0xB9) {
+    if (D_800D23B0->tableId == 0xB9) {
         half = (s32)(D_800BE628->right - D_800BE628->left) >> 1;
         func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
         for (index = 0; index <= D_80082FA0; index++) {
@@ -1920,7 +1920,7 @@ void func_1508B3F8(void) {
     // RULE-EXCEPTION: frame, the reference reserves a home at 0xa4 that no instruction touches; without this local the frame is 0x138 not 0x140 (score 229)
     f32 dy;
 
-    nodes = D_800D23B0->unk_55C;
+    nodes = D_800D23B0->exitNodes;
     entries = D_800D23B0->points;
     for (i = 0; i < D_8008FD8C; i++) {
         if (nodes[i] != -1) {
@@ -2008,16 +2008,16 @@ s32 func_1508B9BC(void) {
     mode = 1;
     count = D_800D23B0->unk_10;
     current = D_800D23B0->unk_04;
-    active = D_800D23B0->unk_39C;
-    neighbors = D_800D23B0->unk_5DC;
-    costs = D_800D23B0->unk_9DC;
-    targets = D_800D23B0->unk_11C;
+    active = D_800D23B0->health;
+    neighbors = D_800D23B0->enemyRanking;
+    costs = D_800D23B0->enemyCosts;
+    targets = D_800D23B0->targetActors;
     if (count >= 9) {
         mode = 4;
     }
     func_1508C5B8(0, mode);
     func_1508A1BC();
-    weights = &D_800D23B0->unk_15B4[current * 16];
+    weights = &D_800D23B0->enemyWeights[current * 16];
     winner = -1;
     minimum = 10000000;
     index = 0;
@@ -2088,7 +2088,7 @@ void func_1508BC20(void) {
 
     count = D_8008FD8C;
     scale = count;
-    output = D_800D23B0->unk_15B4;
+    output = D_800D23B0->enemyWeights;
     // RULE-EXCEPTION: reuse, i holds the halved count before the loops (0x1508BC5C sra $v0,$s3,1); a separate local grows the frame 0x88 -> 0x90 and scores 1532
     i = count >> 1;
     if (i < 2) {
@@ -2158,13 +2158,13 @@ s32 func_1508BF14(void) {
     player = D_800D23B0->unk_04;
     count = D_800D23B0->unk_10;
     modes = D_800D23B0->unk_15C;
-    flags = D_800D23B0->unk_39C;
+    flags = D_800D23B0->health;
     teams = D_800D23B0->unk_E64;
     outValue = D_800D23B0->unk_45C;
     outIndex = D_800D23B0->unk_49C;
     team = teams[player];
-    table = D_800D23B0->unk_5DC;
-    weights = D_800D23B0->unk_9DC;
+    table = D_800D23B0->enemyRanking;
+    weights = D_800D23B0->enemyCosts;
     i = 0;
     while (i < count) {
         counters[i++] = 0;
@@ -2316,12 +2316,12 @@ void func_1508C1A4(s32 arg0, s32 arg1) {
         }
     }
     if (blocked) {
-        D_800D23B0->unk_16C0[arg0] |= 1 << arg1;
-        D_800D23B0->unk_16C0[arg1] |= 1 << arg0;
+        D_800D23B0->sightMasks[arg0] |= 1 << arg1;
+        D_800D23B0->sightMasks[arg1] |= 1 << arg0;
     }
     if (seen) {
-        D_800D23B0->unk_16C0[arg0] |= 0x10000 << arg1;
-        D_800D23B0->unk_16C0[arg1] |= 0x10000 << arg0;
+        D_800D23B0->sightMasks[arg0] |= 0x10000 << arg1;
+        D_800D23B0->sightMasks[arg1] |= 0x10000 << arg0;
     }
 }
 s32 func_1508C5B8(s32 arg0, s32 arg1) {
@@ -2342,8 +2342,8 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
     f32 dist[4];
     s32 *ids;
 
-    a = D_800D23B0->unk_1700;
-    b = D_800D23B0->unk_1701;
+    a = D_800D23B0->sightActorA;
+    b = D_800D23B0->sightActorB;
     ids = D_800D23B0->unk_E64;
     if (arg1 != 0) {
         for (i = 0; i < D_8008FD90; i++) {
@@ -2355,10 +2355,10 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
                 dist[j] = 900000000.0f;
             }
             for (j = D_8008FD90; j < D_8008FD8C; j++) {
-                if (ids[i] != ids[j] && !(D_800D23B0->unk_16C0[i] & (0x10001 << j))) {
+                if (ids[i] != ids[j] && !(D_800D23B0->sightMasks[i] & (0x10001 << j))) {
                     dx = ox - D_800CC2D0[i].x_position;
                     dz = oz - D_800CC2D0[i].z_position;
-                    if (i == D_800D23B0->unk_11C[j]) {
+                    if (i == D_800D23B0->targetActors[j]) {
                         dx *= 0.5f;
                         dz *= 0.5f;
                     }
@@ -2377,8 +2377,8 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
             for (j = 0; j < 3; j++) {
                 if (best[j] != -1) {
                     other = best[j];
-                    D_800D23B0->unk_16C0[i] &= ~(0x10001 << other);
-                    D_800D23B0->unk_16C0[other] &= ~(0x10001 << i);
+                    D_800D23B0->sightMasks[i] &= ~(0x10001 << other);
+                    D_800D23B0->sightMasks[other] &= ~(0x10001 << i);
                     func_1508C1A4(i, other);
                 }
             }
@@ -2397,8 +2397,8 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
                 team = D_800CC2D0[a].team;
                 b = a + 1;
             }
-            D_800D23B0->unk_16C0[a] &= ~(0x10001 << b);
-            D_800D23B0->unk_16C0[b] &= ~(0x10001 << a);
+            D_800D23B0->sightMasks[a] &= ~(0x10001 << b);
+            D_800D23B0->sightMasks[b] &= ~(0x10001 << a);
             bits = (1 << a) | (1 << b);
             count++;
         } while (count < 64 && ((D_800D18A0 & bits) ||
@@ -2406,9 +2406,9 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
         func_1508C1A4(a, b);
         arg1--;
     }
-    D_800D23B0->unk_1700 = a;
-    D_800D23B0->unk_1701 = b;
-    return D_800D23B0->unk_16C0[arg0];
+    D_800D23B0->sightActorA = a;
+    D_800D23B0->sightActorB = b;
+    return D_800D23B0->sightMasks[arg0];
 }
 
 s32 func_1508C9CC(void) {
@@ -2420,7 +2420,7 @@ s32 func_1508C9CC(void) {
 
     scanned = 0;
     found = -1;
-    current = D_800D23B0->unk_1702;
+    current = D_800D23B0->actorCursor;
     do {
         current += 1;
         if (current >= D_8008FD8C) {
@@ -2437,16 +2437,16 @@ s32 func_1508C9CC(void) {
         }
         scanned += 1;
     } while (scanned < D_8008FD8C);
-    D_800D23B0->unk_1702 = current;
+    D_800D23B0->actorCursor = current;
     return found;
 }
 
 s8 func_1508CA88(void) {
-    D_800D23B0->unk_1703++;
-    if (D_800D23B0->unk_1703 >= D_8008FD90) {
-        D_800D23B0->unk_1703 = 0;
+    D_800D23B0->playerCursor++;
+    if (D_800D23B0->playerCursor >= D_8008FD90) {
+        D_800D23B0->playerCursor = 0;
     }
-    return D_800D23B0->unk_1703;
+    return D_800D23B0->playerCursor;
 }
 typedef struct GameB4080CameraLink {
     u8 unk_00[0x78];
@@ -2561,7 +2561,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         }
         dx = 0.0f;
         dz = 0.0f;
-        if (D_800D23B0->unk_16BC == 0xB9 || D_800E0BD0 >= 3) {
+        if (D_800D23B0->tableId == 0xB9 || D_800E0BD0 >= 3) {
             switch (actor->extension->currentAction) {
             case 0x18:
             case 0x41:
@@ -2585,19 +2585,19 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
                 dx = target->x - actor->x_position;
                 dz = target->z - actor->z_position;
                 dy = target->y - actor->y_position;
-                amount = sqrtf(dx * dx + dy * dy + dz * dz) * amount / D_800D23B0->unk_16B4;
+                amount = sqrtf(dx * dx + dy * dy + dz * dz) * amount / D_800D23B0->frameTime;
                 dx = (target->x - target->aimX) * amount;
                 dz = (target->z - target->aimZ) * amount;
             }
         }
         if (arg3 == 0) {
-            dx = target->x + dx - D_800D23B0->unk_17A8[arg0];
-            dz = target->z + dz - D_800D23B0->unk_1828[arg0];
+            dx = target->x + dx - D_800D23B0->aimX[arg0];
+            dz = target->z + dz - D_800D23B0->aimZ[arg0];
         } else {
-            dx = target->nodeX + dx - D_800D23B0->unk_17A8[arg0];
-            dz = target->nodeZ + dz - D_800D23B0->unk_1828[arg0];
+            dx = target->nodeX + dx - D_800D23B0->aimX[arg0];
+            dz = target->nodeZ + dz - D_800D23B0->aimZ[arg0];
         }
-        speed = D_800D23B0->unk_1868[arg0] * D_800BE9E4;
+        speed = D_800D23B0->aimRate[arg0] * D_800BE9E4;
         if (kind == 3) {
             speed = 1.0f;
             arg5 = 0;
@@ -2606,10 +2606,10 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         if (speed > 1.0f) {
             speed = 1.0f;
         }
-        D_800D23B0->unk_17A8[arg0] += dx * speed;
-        D_800D23B0->unk_1828[arg0] += dz * speed;
-        dx = D_800D23B0->unk_17A8[arg0] - actor->x_position;
-        dz = D_800D23B0->unk_1828[arg0] - actor->z_position;
+        D_800D23B0->aimX[arg0] += dx * speed;
+        D_800D23B0->aimZ[arg0] += dz * speed;
+        dx = D_800D23B0->aimX[arg0] - actor->x_position;
+        dz = D_800D23B0->aimZ[arg0] - actor->z_position;
         dist = sqrtf(dx * dx + dz * dz);
         if (dist < 1.0f) {
             dist = 1.0f;
@@ -2648,13 +2648,13 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
             turned = 1;
         }
         if (arg3 == 0) {
-            rise = target->y + height - arg5 - D_800D23B0->unk_17E8[arg0];
+            rise = target->y + height - arg5 - D_800D23B0->aimY[arg0];
         } else {
-            rise = (f32)target->nodeY - arg5 - D_800D23B0->unk_17E8[arg0];
+            rise = (f32)target->nodeY - arg5 - D_800D23B0->aimY[arg0];
         }
-        D_800D23B0->unk_17E8[arg0] += rise * speed;
+        D_800D23B0->aimY[arg0] += rise * speed;
         // RULE-EXCEPTION: reuse, rise holds both height offsets (0x1508D128 and 0x1508D15C sub.s $fa1 use the argument register of 0x1508D1A8); passing the second one directly scores 1305
-        rise = ((GameB4080CameraLink *)actor->extension)->height - D_800D23B0->unk_17E8[arg0];
+        rise = ((GameB4080CameraLink *)actor->extension)->height - D_800D23B0->aimY[arg0];
         wanted = (u32)func_1505A630(dist, rise, 0) * 0.005493164f;
         // RULE-EXCEPTION: reuse, current holds the pitch heading here as it held the yaw heading above (0x1508D1F4 lwc1 $fa1,0x170($t6) takes the same register); a separate local scores 4322
         current = ((GameB4080CameraLink *)actor->extension)->angles[1];
@@ -2714,7 +2714,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         }
         if (mode != 0) {
             if (kind == 0x1B) {
-                if (tilt < -50.0f && (D_800D23B0->unk_16C0[arg0] & (0x10001 << arg1))) {
+                if (tilt < -50.0f && (D_800D23B0->sightMasks[arg0] & (0x10001 << arg1))) {
                     ((GameB4080CameraLink *)actor->extension)->buttons |= 0x2000;
                     actor->extension->heldButtonsTicks = 2;
                 }
@@ -2736,11 +2736,11 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
                 actor->facingAngle = actor->moveAngle;
                 actor->yaw = (s16)(actor->facingAngle + 0x4000) * 0.005493164f;
                 func_150DA5EC(actor, rate);
-            } else if (D_800D23B0->unk_29C[arg0] >= 0) {
+            } else if (D_800D23B0->fireTimers[arg0] >= 0) {
                 ((GameB4080CameraLink *)actor->extension)->buttons = 0x2000;
                 if (mode == 1) {
                     actor->extension->heldButtonsTicks = 2;
-                    if (D_800872D8[D_800E0BD0] < D_800D23B0->unk_29C[arg0]) {
+                    if (D_800872D8[D_800E0BD0] < D_800D23B0->fireTimers[arg0]) {
                         ((GameB4080CameraLink *)actor->extension)->buttons &= ~0x2000;
                         actor->extension->heldButtonsTicks = 0;
                     }
@@ -2803,8 +2803,8 @@ s32 func_1508D850(s32 arg0) {
     s16 limit;
     struct127 *self;
 
-    targets = D_800D23B0->unk_11C;
-    timers = D_800D23B0->unk_29C;
+    targets = D_800D23B0->targetActors;
+    timers = D_800D23B0->fireTimers;
     self = &D_800CC2D0[arg0];
     ((GameB4080TargetState *)self->extension)->target129 = targets[arg0];
     index = targets[arg0];
@@ -2826,7 +2826,7 @@ s32 func_1508D850(s32 arg0) {
     limit = D_80087320[D_800E0BD0 * 3 + range];
     if (limit < timers[arg0]) {
         timers[arg0] = 0;
-        if (D_800D23B0->unk_16C0[arg0] & (0x10000 << targets[arg0])) {
+        if (D_800D23B0->sightMasks[arg0] & (0x10000 << targets[arg0])) {
             func_1508EB90(arg0, 0x61, 0x2000);
         }
     }
@@ -2839,18 +2839,18 @@ s32 func_1508D850(s32 arg0) {
 }
 // RULE-EXCEPTION: falling off the end, s32 matches the game_CB3D0.c caller prototype and the reference leaves $v0 unset; void moves or $v0,$a0,$zero (0x1508DA94) into the blez delay slot (scores 290)
 s32 func_1508DA1C(void) {
-    s32 *first = D_800D23B0->unk_EB0;
-    s32 *second = D_800D23B0->unk_F70;
-    s32 *third = D_800D23B0->unk_FF0;
-    s32 *fourth = D_800D23B0->unk_1070;
-    s32 *fifth = D_800D23B0->unk_10F0;
-    s32 *sixth = D_800D23B0->unk_12F4;
+    s32 *first = D_800D23B0->heldItems;
+    s32 *second = D_800D23B0->itemOwners;
+    s32 *third = D_800D23B0->forcedKinds;
+    s32 *fourth = D_800D23B0->itemTimers;
+    s32 *fifth = D_800D23B0->itemPlaces;
+    s32 *sixth = D_800D23B0->dropTimers;
     s32 i;
 
     for (i = 0; i < D_800D23B0->unk_10; i++) {
         first[i] = -1;
     }
-    for (i = 0; i < D_800D23B0->unk_EA4; i++) {
+    for (i = 0; i < D_800D23B0->itemCount; i++) {
         second[i] = -1;
         third[i] = 0;
         fifth[i] = -1;
@@ -2866,25 +2866,25 @@ s32 func_1508DAEC(s32 arg0, s32 arg1) {
     if (D_800D23B0 == NULL) {
         return 0;
     }
-    current = D_800D23B0->unk_EB0[arg0];
+    current = D_800D23B0->heldItems[arg0];
     if (current >= 0) {
         if (arg1 < 0) {
             return 1;
         }
-        D_800D23B0->unk_EB0[arg0] = -1;
-        if (!(D_800D23B0->unk_11F4[current] & 2)) {
-            D_800D23B0->unk_F70[current] = -1;
-            D_800D23B0->unk_10F0[current] = -1;
+        D_800D23B0->heldItems[arg0] = -1;
+        if (!(D_800D23B0->itemFlags[current] & 2)) {
+            D_800D23B0->itemOwners[current] = -1;
+            D_800D23B0->itemPlaces[current] = -1;
             actor = &D_800CC2D0[arg0];
-            value = D_800D23B0->unk_EAC;
+            value = D_800D23B0->itemReturnTime;
             if (arg1 == 1) {
-                D_800D23B0->unk_12F4[current] = 300;
-                D_800D23B0->unk_1374[current] = actor->x_position;
-                D_800D23B0->unk_13F4[current] = actor->y_position + 50.0f;
-                D_800D23B0->unk_1474[current] = actor->z_position;
+                D_800D23B0->dropTimers[current] = 300;
+                D_800D23B0->dropX[current] = actor->x_position;
+                D_800D23B0->dropY[current] = actor->y_position + 50.0f;
+                D_800D23B0->dropZ[current] = actor->z_position;
                 value = 4;
             }
-            D_800D23B0->unk_1070[current] = value;
+            D_800D23B0->itemTimers[current] = value;
         }
     }
     return 0;
@@ -2965,22 +2965,22 @@ s32 func_1508DC24(void) {
     s32 n;
     static s8 D_80087340 = 0;
 
-    assigned = D_800D23B0->unk_EB0;
-    markers = D_800D23B0->unk_EF0;
-    owners = D_800D23B0->unk_F70;
-    carried = D_800D23B0->unk_FF0;
-    timers = D_800D23B0->unk_1070;
-    spawned = D_800D23B0->unk_10F0;
-    items = D_800D23B0->unk_1174;
-    flags = D_800D23B0->unk_11F4;
-    fixed = D_800D23B0->unk_1274;
-    delays = D_800D23B0->unk_12F4;
-    posX = D_800D23B0->unk_1374;
-    posY = D_800D23B0->unk_13F4;
-    posZ = D_800D23B0->unk_1474;
+    assigned = D_800D23B0->heldItems;
+    markers = D_800D23B0->itemObjects;
+    owners = D_800D23B0->itemOwners;
+    carried = D_800D23B0->forcedKinds;
+    timers = D_800D23B0->itemTimers;
+    spawned = D_800D23B0->itemPlaces;
+    items = D_800D23B0->itemKinds;
+    flags = D_800D23B0->itemFlags;
+    fixed = D_800D23B0->fixedItemPlaces;
+    delays = D_800D23B0->dropTimers;
+    posX = D_800D23B0->dropX;
+    posY = D_800D23B0->dropY;
+    posZ = D_800D23B0->dropZ;
     for (i = 0; i < D_800D23B0->unk_10; i++) {
         actor = &D_800CC2D0[i];
-        if (D_800D23B0->unk_16BC == 0xB9 && actor->team != 0) {
+        if (D_800D23B0->tableId == 0xB9 && actor->team != 0) {
             continue;
         }
         prev = actor->extension->availableAction & 0x7F;
@@ -2994,12 +2994,12 @@ s32 func_1508DC24(void) {
             if (assigned[i] != -1) {
                 next = items[assigned[i]];
             } else {
-                next = D_800D23B0->unk_1170;
+                next = D_800D23B0->defaultKind;
             }
         } else if (next == 0x457) {
             next = 0;
         }
-        if (D_800D23B0->unk_16BC == 0xB8) {
+        if (D_800D23B0->tableId == 0xB8) {
             prev = actor->extension->unk128 & ~0x20;
         }
         if (next != prev) {
@@ -3017,7 +3017,7 @@ s32 func_1508DC24(void) {
                 effect &= ~0x1000;
                 func_1508EB90(i, 0x4B, effect);
             }
-            if (D_800D23B0->unk_16BC == 0xB8) {
+            if (D_800D23B0->tableId == 0xB8) {
                 if (prev == 0x80) {
                     func_1502EA50(actor);
                     actor->immune = 0;
@@ -3044,7 +3044,7 @@ s32 func_1508DC24(void) {
                 }
             }
         }
-        if (D_80087340 == i && D_800D23B0->unk_16BC != 0xB8) {
+        if (D_80087340 == i && D_800D23B0->tableId != 0xB8) {
             s32 found;
 
             sound = func_1508E780(next);
@@ -3112,7 +3112,7 @@ s32 func_1508DC24(void) {
     if (D_80087340 >= D_800D23B0->unk_10) {
         D_80087340 = 0;
     }
-    for (i = 0; i < D_800D23B0->unk_EA4; i++) {
+    for (i = 0; i < D_800D23B0->itemCount; i++) {
         marker = func_151149AC(markers[i]);
         if (marker == NULL) {
             continue;
@@ -3136,10 +3136,10 @@ s32 func_1508DC24(void) {
                 } else if (!(flags[i] & 4)) {
                     if (flags[i] & 1) {
                         // RULE-EXCEPTION: reuse, x holds the node count in the out-parameter's home, swc1 0xF0($sp) at 0x1508E384; a separate local scores 1422
-                        x = D_800D23B0->unk_EA8;
+                        x = D_800D23B0->itemPlaceCount;
                         do {
                             value = func_150ADA68() * 0.99999f * x;
-                            for (n = 0; n < D_800D23B0->unk_EA8; n++) {
+                            for (n = 0; n < D_800D23B0->itemPlaceCount; n++) {
                                 if (value == spawned[n]) {
                                     value = -1;
                                     n = 1000;
@@ -3150,7 +3150,7 @@ s32 func_1508DC24(void) {
                         value = fixed[i];
                     }
                     spawned[i] = value;
-                    node = func_15086D48(D_800D23B0->unk_14F4[value]);
+                    node = func_15086D48(D_800D23B0->itemPlaceNodes[value]);
                     if (node != -1) {
                         func_15086CBC(node, &x, &y, &z);
                         marker->x = x;
@@ -3169,11 +3169,11 @@ s32 func_1508DC24(void) {
                     if (D_800CC2D0[target].extension->grenade_count >= 7) {
                         D_800CC2D0[target].extension->grenade_count = 6;
                     }
-                    timers[i] = D_800D23B0->unk_EAC;
+                    timers[i] = D_800D23B0->itemReturnTime;
                 } else {
                     func_1508DAEC(target, 0);
                     if (flags[i] & 2) {
-                        timers[i] = D_800D23B0->unk_EAC;
+                        timers[i] = D_800D23B0->itemReturnTime;
                     } else {
                         timers[i] = -1;
                         owners[i] = target | 0x2000;
@@ -3183,10 +3183,10 @@ s32 func_1508DC24(void) {
                     assigned[target] = i;
                     D_800D23B0->unk_5C[target] = 1;
                 }
-                if (D_800D23B0->unk_16BC == 0xB9) {
+                if (D_800D23B0->tableId == 0xB9) {
                     ((GameB4080PlayerState *)D_800CC2D0[target].extension)->field12C = 600;
                 }
-                if (D_800D23B0->unk_16BC == 0xB8) {
+                if (D_800D23B0->tableId == 0xB8) {
                     u8 current;
 
                     // RULE-EXCEPTION: once-used copy, current takes $a0 for lbu $a0,0x128($v0) at 0x1508E628; the direct field compare scores 60
@@ -3261,7 +3261,7 @@ s32 func_1508E6D0(s32 arg0) {
     }
 }
 s32 func_1508E780(s32 arg0) {
-    if (D_800D23B0->unk_16BC != 0xB8) {
+    if (D_800D23B0->tableId != 0xB8) {
         switch (arg0) {                             /* switch 1 */
         case 0x14:                                  /* switch 1 */
             return 0x28;
@@ -3341,30 +3341,30 @@ s32 func_1508E89C(s32 arg0, s32 arg1) {
             D_800D18A0 |= 1 << arg1;
             func_15085710(arg0, 2, func_150859AC(arg1, 3));
             func_15085710(arg1, 2, 0);
-            if (D_800D23B0->unk_18 != 0) {
-                D_800D23B0->unk_18 &= ~(1 << arg0);
-                D_800D23B0->unk_18 |= 1 << arg1;
+            if (D_800D23B0->seenInactiveMask != 0) {
+                D_800D23B0->seenInactiveMask &= ~(1 << arg0);
+                D_800D23B0->seenInactiveMask |= 1 << arg1;
             }
-            // RULE-EXCEPTION: always-true test on inline array unk_9C, asm 1508E9A0 beqz $t8 tests its address
-            if (D_800D23B0->unk_9C) {
-                D_800D23B0->unk_9C[arg0] = D_800D23B0->unk_9C[arg1];
+            // RULE-EXCEPTION: always-true test on inline array pathGroups, asm 1508E9A0 beqz $t8 tests its address
+            if (D_800D23B0->pathGroups) {
+                D_800D23B0->pathGroups[arg0] = D_800D23B0->pathGroups[arg1];
             }
-            // RULE-EXCEPTION: always-true test on inline array unk_39C, asm 1508E9D0 beqz $t7 tests its address
-            if (D_800D23B0->unk_39C) {
-                D_800D23B0->unk_39C[arg0] = D_800D23B0->unk_39C[arg1];
+            // RULE-EXCEPTION: always-true test on inline array health, asm 1508E9D0 beqz $t7 tests its address
+            if (D_800D23B0->health) {
+                D_800D23B0->health[arg0] = D_800D23B0->health[arg1];
             }
-            // RULE-EXCEPTION: always-true test on inline array unk_3DC, asm 1508E9F0 beqz $t6 tests its address
-            if (D_800D23B0->unk_3DC) {
-                D_800D23B0->unk_3DC[arg0] = D_800D23B0->unk_3DC[arg1];
+            // RULE-EXCEPTION: always-true test on inline array lastAttacker, asm 1508E9F0 beqz $t6 tests its address
+            if (D_800D23B0->lastAttacker) {
+                D_800D23B0->lastAttacker[arg0] = D_800D23B0->lastAttacker[arg1];
             }
-            // RULE-EXCEPTION: always-true test on inline array unk_EB0, asm 1508EA0C beqz $t8 tests its address
-            if (D_800D23B0->unk_EB0) {
-                D_800D23B0->unk_EB0[arg0] = D_800D23B0->unk_EB0[arg1];
-                if (D_800D23B0->unk_EB0[arg0] >= 0) {
-                    D_800D23B0->unk_F70[D_800D23B0->unk_EB0[arg0]] = arg0;
+            // RULE-EXCEPTION: always-true test on inline array heldItems, asm 1508EA0C beqz $t8 tests its address
+            if (D_800D23B0->heldItems) {
+                D_800D23B0->heldItems[arg0] = D_800D23B0->heldItems[arg1];
+                if (D_800D23B0->heldItems[arg0] >= 0) {
+                    D_800D23B0->itemOwners[D_800D23B0->heldItems[arg0]] = arg0;
                 }
             }
-            D_800D23B0->unk_16C0[arg0] = D_800D23B0->unk_16C0[arg1];
+            D_800D23B0->sightMasks[arg0] = D_800D23B0->sightMasks[arg1];
             saved = actor->extension->shotsFired;
             func_15062800(&D_800CC2D0[arg1], actor);
             if (D_800BE9F0 == 0x3F && actor->carriedActor >= 0x64) {

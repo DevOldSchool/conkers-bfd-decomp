@@ -1550,8 +1550,8 @@ typedef struct BotPoint {
 } BotPoint;
 /*
  * State of the computer players in a match, D_800D23B0 points to it. Most arrays of 16 have one element per
- * player and most of 32 one per item; unk_DDC is per team, unk_FF0 is also indexed by player, and unk_14F4
- * holds the path nodes of the unk_EA8 places where items appear.
+ * player and most of 32 one per item; unk_DDC is per team, forcedKinds is also indexed by player, and itemPlaceNodes
+ * holds the path nodes of the itemPlaceCount places where items appear.
  */
 typedef struct BotTable {
     u8  pad00[4];
@@ -1560,76 +1560,76 @@ typedef struct BotTable {
     s32 unk_0C;
     s32 unk_10;
     s32 unk_14;
-    s32 unk_18;
+    /* 0x18 */ s32 seenInactiveMask;  // one bit per actor without its unk_14 bit that had its last update; stays set when the actor gets the unk_14 bit back
     s32 unk_1C[16];
     s32 unk_5C[16];
-    s32 unk_9C[16];
+    /* 0x9C */ s32 pathGroups[16];  // node group for the height of the actor (func_15085DA8), -1 when not updated
     u8  padDC[0x40];
-    s32 unk_11C[16];
+    /* 0x11C */ s32 targetActors[16];  // actor index, -1 for none
     s32 unk_15C[16];
     s32 unk_19C[16];
     u8  pad1DC[0x40];
     s32 unk_21C[16];
     s32 unk_25C[16];
-    s32 unk_29C[16];
+    /* 0x29C */ s32 fireTimers[16];  // ticks since the current firing interval began, negative while the first shot is delayed
     u8  pad2DC[0x40];
-    s32 unk_31C[16];
-    s32 unk_35C[16];
-    s32 unk_39C[16];
-    s32 unk_3DC[16];
+    /* 0x31C */ s32 aimTargetPlusTwo[16];  // actor index plus 2, 0 for none; func_1508CAD8 looks it up as spawnIndex, the same number for players
+    /* 0x35C */ s32 deathHandled[16];  // 1 once the death or the drop-out was handled, also set for a newly placed actor; 0 again while the actor has health
+    /* 0x39C */ s32 health[16];  // 0 when not updated
+    /* 0x3DC */ s32 lastAttacker[16];  // actor index, plus 0x80 in the update after the hit; also 0 before the first hit
     s32 unk_41C[16];
     s32 unk_45C[16];
     s32 unk_49C[16];
-    s32 unk_4DC[16];
+    /* 0x4DC */ s32 grenadeCounts[16];
     s32 unk_51C[16];
-    s32 unk_55C[16];
+    /* 0x55C */ s32 exitNodes[16];  // id of a path node outside the BotPoint circle the actor is in, -1 for none
     s32 unk_59C[16];
-    s32 unk_5DC[256];
-    s32 unk_9DC[256];
+    /* 0x5DC */ s32 enemyRanking[256];  // 16 per actor: actor indexes from the lowest cost, -1 ends the row
+    /* 0x9DC */ s32 enemyCosts[256];  // weighted distances in the order of enemyRanking
     s32 unk_DDC[16];
     u8  padE1C[0x48];
     s32 unk_E64[16];
-    s32 unk_EA4;
-    s32 unk_EA8;
-    s32 unk_EAC;
-    s32 unk_EB0[16];
-    s32 unk_EF0[32];
-    s32 unk_F70[32];
-    s32 unk_FF0[32];
-    s32 unk_1070[32];
-    s32 unk_10F0[32];
-    s32 unk_1170;
-    s32 unk_1174[32];
-    s32 unk_11F4[32];
-    s32 unk_1274[32];
-    s32 unk_12F4[32];
-    s32 unk_1374[32];
-    s32 unk_13F4[32];
-    s32 unk_1474[32];
-    s32 unk_14F4[32];
+    /* 0xEA4 */ s32 itemCount;
+    /* 0xEA8 */ s32 itemPlaceCount;
+    /* 0xEAC */ s32 itemReturnTime;  // ticks until a taken or left item appears again
+    /* 0xEB0 */ s32 heldItems[16];  // item index per actor, -1 for none
+    /* 0xEF0 */ s32 itemObjects[32];  // objectId of the placed object
+    /* 0xF70 */ s32 itemOwners[32];  // actor index, 0x2000 may be set, -1 for none and for a held item with flag 2
+    /* 0xFF0 */ s32 forcedKinds[32];  // per actor: item kind that replaces the one from heldItems, 0 for no replacement, 0x457 for empty hands
+    /* 0x1070 */ s32 itemTimers[32];  // ticks until the item appears, 0 when it can be taken, -1 while it is held (never -1 with flag 2)
+    /* 0x10F0 */ s32 itemPlaces[32];  // place the item is at, -1 for none
+    /* 0x1170 */ s32 defaultKind;  // item kind of actors that hold no item
+    /* 0x1174 */ s32 itemKinds[32];
+    /* 0x11F4 */ s32 itemFlags[32];  // 1 random place, 2 comes back while it is still held, 4 gets no new place when it comes back
+    /* 0x1274 */ s32 fixedItemPlaces[32];  // place index per item, used when itemFlags has neither 1 nor 4
+    /* 0x12F4 */ s32 dropTimers[32];  // ticks a dropped item stays where its owner died, 0 when not dropped
+    /* 0x1374 */ s32 dropX[32];  // where the owner died
+    /* 0x13F4 */ s32 dropY[32];  // 50 units above the owner
+    /* 0x1474 */ s32 dropZ[32];
+    /* 0x14F4 */ s32 itemPlaceNodes[32];  // id of the path node of each place
     s32 unk_1574[16];
-    u8  unk_15B4[0x100];
-    f32 unk_16B4;
-    f32 unk_16B8;
-    s16 unk_16BC;
+    /* 0x15B4 */ u8  enemyWeights[0x100];  // 16 per actor, factor of the enemy cost in units of 1/255
+    /* 0x16B4 */ f32 frameTime;  // D_800BE9E4, but 1 instead of 0
+    /* 0x16B8 */ f32 playerCostScale;  // factor on the cost of local players, from the bot level
+    /* 0x16BC */ s16 tableId;  // id of the script whose data this table is (D_800D2E48), 0xB7 to 0xBE without 0xBC
     u8  pad16BE[2];
-    s32 unk_16C0[16];
-    u8  unk_1700;
-    u8  unk_1701;
-    s8  unk_1702;
-    s8  unk_1703;
-    s8  unk_1704;
-    s8  unk_1705[16];
-    s8  unk_1715[16];
-    s8  unk_1725[16];
-    s8  unk_1735[16];
+    /* 0x16C0 */ s32 sightMasks[16];  // bit n: line of sight to actor n that crosses no link between type 1 path nodes; bit 16 + n: line of sight to actor n
+    /* 0x1700 */ u8  sightActorA;  // pair whose line of sight was tested last
+    /* 0x1701 */ u8  sightActorB;
+    /* 0x1702 */ s8  actorCursor;  // actor that func_1508C9CC looked at last
+    /* 0x1703 */ s8  playerCursor;  // local player that func_1508CA88 returned last
+    /* 0x1704 */ s8  rankingCursor;  // actor whose row of enemyRanking was rebuilt last
+    /* 0x1705 */ s8  wantedAimSide[16];  // -50, 0 or 50; aimSide moves towards it
+    /* 0x1715 */ s8  wantedAimDrop[16];  // 0 or 50; aimDrop moves towards it
+    /* 0x1725 */ s8  aimSide[16];  // units the aim passes beside the target
+    /* 0x1735 */ s8  aimDrop[16];  // units the aim is lowered
     s8  pointCount;
     u8  pad1746[2];
     BotPoint points[8];
-    f32 unk_17A8[16];
-    f32 unk_17E8[16];
-    f32 unk_1828[16];
-    f32 unk_1868[16];
+    /* 0x17A8 */ f32 aimX[16];  // point the actor aims at
+    /* 0x17E8 */ f32 aimY[16];
+    /* 0x1828 */ f32 aimZ[16];
+    /* 0x1868 */ f32 aimRate[16];  // share of the way to the target the aim point moves per tick
 } BotTable;
 
 /* The newest save of one slot, D_800BE3F8 holds the three slots. */
