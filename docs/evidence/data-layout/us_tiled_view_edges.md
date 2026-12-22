@@ -29,7 +29,7 @@ fails closed cites this ruling.
 
 ### What references the tiles
 
-`func_15000AD0` (`src/done/game/game_2DF70.c:27`, matched) prepares mode 4 of
+`func_15000AD0` (`src/done/game/game_2DF70.c:33`, matched) prepares mode 4 of
 the view state. At `0x15000BE0:0x15000BE4` it loads the per-selection format map
 with `func_1502B7F0(&D_800DBE80, 2, 0xD, selection)`. It then tests
 `D_80038080` (`0x15000BEC:0x15000BFC`) and, when nonzero, calls
