@@ -3,11 +3,6 @@
 /*
  * Reviewed source unit: src/game/game_48FD0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_controller_io_group.md
- *
- * TODO: Implement these source-unit functions:
- * - func_1501BBB8
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 u64 func_10026968(u64, u64);
@@ -70,129 +65,94 @@ extern s32 D_800BE9F0;
 extern u8 D_800E0B94;
 extern u8 D_800E0B95;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1501BBB8 CURRENT (13530) */
 s32 func_1501BBB8(void) {
-    Game48FD0Pad pads[4];
-    Game48FD0Pad *input;
-    Game48FD0Pad *output;
-    u16 *history;
-    u16 *edges;
     s32 channel;
     s32 playerCount;
     s32 mode;
-    s32 magnitude;
-    s32 sign;
+    // RULE-EXCEPTION: same-role reuse (controller index), i also holds the mapped pad number, which keeps $a1 (0x1501BD7C) out of every range of the later loops except their loop-end address; a separate physical scores 3615
+    s32 i;
+    Game48FD0Pad pads[4];
+    // RULE-EXCEPTION: variable reuse, value holds the button word and then stick Y, both in $v1 (0x1501BE24/0x1501BE84, 0x1501BF40/0x1501BFA4); a separate y in both loops scores 525 (button moves to $v0), a separate y in only one of them also matches
+    s32 value;
     s8 x;
-    s8 y;
-    u8 physical;
-    u16 buttons;
 
-    input = D_800BE748;
-    history = D_800BE718;
-    do {
-        *history++ = input->button;
-        input++;
-    } while (input < D_800BE748 + 4);
+    for (i = 0; i < 4; i++) {
+        D_800BE718[i] = D_800BE748[i].button;
+    }
     func_10023440(&D_800BE900, &D_800BE990, 1);
     func_10024C84(pads);
     func_1501C57C();
     D_80084064 = 1;
     D_800BE740 = 0;
-    for (channel = 0; channel != 4; channel++) {
-        if (pads[channel].error != 0) {
-            pads[channel].button = 0;
-            pads[channel].stickX = 0;
-            pads[channel].stickY = 0;
+    for (i = 0; i < 4; i++) {
+        if (pads[i].error != 0) {
+            pads[i].button = 0;
+            pads[i].stickX = 0;
+            pads[i].stickY = 0;
         } else {
-            D_800BE740 |= 1 << channel;
+            D_800BE740 |= 1 << i;
         }
     }
-    playerCount = 4;
-    if (D_800BE9F0 != 0x1D) {
-        playerCount = D_8008FD90;
-    }
-    for (channel = 0; channel != 4; channel++) {
-        physical = D_80084060[channel];
-        if (physical < 4 && channel < playerCount) {
-            buttons = pads[physical].button;
-            D_800BE748[channel].stickX = pads[physical].stickX;
-            D_800BE748[channel].stickY = pads[physical].stickY;
-            D_800BE748[channel].button = buttons;
-            D_800BE748[channel].button |= D_800BE720[physical];
-            D_800BE720[physical] = 0;
+    playerCount = (D_800BE9F0 != 0x1D) ? D_8008FD90 : 4;
+    for (channel = 0; channel < 4; channel++) {
+        i = D_80084060[channel];
+        if (i < 4 && channel < playerCount) {
+            D_800BE748[channel].button = pads[i].button;
+            D_800BE748[channel].stickX = pads[i].stickX;
+            D_800BE748[channel].stickY = pads[i].stickY;
+            D_800BE748[channel].button |= D_800BE720[i];
+            D_800BE720[i] = 0;
         } else {
             D_800BE748[channel].button = 0;
             D_800BE748[channel].stickX = 0;
             D_800BE748[channel].stickY = 0;
         }
     }
-    input = D_800BE748;
-    output = D_800BE918;
-    history = D_800BE708;
-    edges = D_800BE930;
-    do {
-        buttons = input->button;
-        x = input->stickX;
-        *edges++ = ~*history & buttons;
-        output->button = buttons;
-        *history = buttons;
-        magnitude = x < 0 ? -x : x;
-        if (magnitude >= 8) {
-            sign = x < 0 ? -1 : 1;
-            output->stickX = x - sign * 7;
+    for (i = 0; i < 4; i++) {
+        value = D_800BE748[i].button;
+        x = D_800BE748[i].stickX;
+        D_800BE930[i] = ~D_800BE708[i] & value;
+        D_800BE918[i].button = value;
+        D_800BE708[i] = value;
+        if ((x < 0 ? -x : x) >= 8) {
+            D_800BE918[i].stickX = x - (x < 0 ? -1 : 1) * 7;
         } else {
-            output->stickX = 0;
+            D_800BE918[i].stickX = 0;
         }
-        y = input->stickY;
-        input++;
-        magnitude = y < 0 ? -y : y;
-        if (magnitude >= 8) {
-            sign = y < 0 ? -1 : 1;
-            output->stickY = y - sign * 7;
+        value = D_800BE748[i].stickY;
+        if ((value < 0 ? -value : value) >= 8) {
+            D_800BE918[i].stickY = value - (value < 0 ? -1 : 1) * 7;
         } else {
-            output->stickY = 0;
+            D_800BE918[i].stickY = 0;
         }
-        output++;
-        history++;
-    } while (output < D_800BE918 + 4);
+    }
     if (D_800E0B94 == 2 || D_800E0B95 == 2) {
         mode = 1;
         func_151DD8C0();
     } else {
         mode = 0;
     }
-    input = D_800BE748;
-    history = D_800BE700;
-    edges = D_800BE710;
-    do {
-        buttons = input->button;
-        *edges++ = ~*history & buttons;
-        *history = buttons;
+    for (i = 0; i < 4; i++) {
+        value = D_800BE748[i].button;
+        D_800BE710[i] = ~D_800BE700[i] & value;
+        D_800BE700[i] = value;
         if (mode == 0) {
-            x = input->stickX;
-            magnitude = x < 0 ? -x : x;
-            if (magnitude >= 8) {
-                sign = x < 0 ? -1 : 1;
-                input->stickX = x - sign * 7;
+            x = D_800BE748[i].stickX;
+            if ((x < 0 ? -x : x) >= 8) {
+                D_800BE748[i].stickX = x - (x < 0 ? -1 : 1) * 7;
             } else {
-                input->stickX = 0;
+                D_800BE748[i].stickX = 0;
             }
-            y = input->stickY;
-            magnitude = y < 0 ? -y : y;
-            if (magnitude >= 8) {
-                sign = y < 0 ? -1 : 1;
-                input->stickY = y - sign * 7;
+            value = D_800BE748[i].stickY;
+            if ((value < 0 ? -value : value) >= 8) {
+                D_800BE748[i].stickY = value - (value < 0 ? -1 : 1) * 7;
             } else {
-                input->stickY = 0;
+                D_800BE748[i].stickY = 0;
             }
         }
-        history++;
-        input++;
-    } while (history != D_800BE700 + 4);
+    }
     return (s32) D_800BE730;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1501BBB8 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_48FD0/func_1501BBB8.s")
 
 void func_1501C010(u8 arg0, u8 arg1) {
     f32 offset;

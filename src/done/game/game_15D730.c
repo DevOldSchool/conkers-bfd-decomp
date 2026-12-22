@@ -4,19 +4,23 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "game_render_view.h"
 
 /*
  * Reviewed source unit: src/game/game_15D730.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_text_view_descriptor_groups.md
  *
- * TODO: Implement these source-unit functions:
- * - func_15130A9C
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
+ * All source-unit functions are implemented.
  */
 
 typedef struct Game15D730ColorState {
-    u8 pad0[0x24];
+    u8 unk_0[0x10];
+    s32 geometry0;
+    s32 geometry1;
+    u16 modes;
+    u8 unk_1A[2];
+    s32 texture1C;
+    u8 unk_20[4];
     u8 field24;
     u8 field25;
     u8 field26;
@@ -26,9 +30,25 @@ typedef struct Game15D730ColorState {
     u8 field2A;
     u8 field2B;
     u8 field2C;
-    u8 pad2D[0x43];
+    u8 textureIndex;
+    u8 unk_2E[0xA];
+    f32 width;
+    f32 height;
+    Vec3f position;
+    Vec3f offset;
+    u8 unk_58[0x10];
+    s32 flags;
+    s16 *visibility;
     u8 mode70;
     u8 mode71;
+    u8 unk_72[2];
+    s8 callback74;
+    u8 unk_75;
+    u8 viewMask;
+    u8 unk_77;
+    s16 minSize;
+    u8 unk_7A[2];
+    f32 maxSize;
 } Game15D730ColorState;
 
 void func_1513137C(s16 *, s16 *, s16 *, s16 *, Game15D730ColorState *);
@@ -222,61 +242,15 @@ void func_151303EC(Game15D730Particle *arg0) {
         func_1516972C(arg0);
     }
 }
-typedef struct Game15D730Sprite {
-    u8 unk_0[0x10];
-    s32 unk_10;
-    s32 unk_14;
-    u16 unk_18;
-    u8 unk_1A[2];
-    s32 frame;
-    u8 unk_20[0xB];
-    u8 alpha;
-    u8 unk_2C;
-    u8 sheet;
-    u8 unk_2E[0xA];
-    f32 scaleX;
-    f32 scaleY;
-    Vec3f position;
-    Vec3f offset;
-    u8 unk_58[0x10];
-    s32 flags;
-    struct Game15D730Owner *owner;
-    u8 unk_70[4];
-    s8 test;
-    u8 unk_75;
-    u8 viewMask;
-    u8 unk_77;
-    s16 minimum;
-    u8 unk_7A[2];
-    f32 maximum;
-} Game15D730Sprite;
-typedef struct Game15D730Owner {
-    s16 unk_0;
-    s16 viewMask;
-} Game15D730Owner;
-typedef struct Game15D730View {
-    u8 unk_0[0x1C];
-    f32 scaleX;
-    f32 scaleY;
-    f32 top;
-    f32 bottom;
-    f32 left;
-    f32 right;
-    u8 unk_34[0xC];
-    Vp viewports[2];
-    u8 unk_60[0x120];
-} Game15D730View;
-typedef struct Game15D730Sheet {
+typedef struct Game15D730TextureInfo {
     u8 unk_0[6];
     u16 width;
     u16 height;
     u8 unk_A[2];
-} Game15D730Sheet;
-typedef struct Game15D730Blend {
-    s32 unk_0;
-    s32 unk_4;
-} Game15D730Blend;
+} Game15D730TextureInfo;
+
 s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
+void func_1513164C(s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, Game15D730ColorState *);
 void func_1515E888(s32, s32, s32, s32, s32, u8 *, u32, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
@@ -284,160 +258,158 @@ Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-void func_1513164C(s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, Game15D730ColorState *);
 extern s32 (*D_80089804[])(Game15D730Particle *, s16);
-extern Game15D730Sheet D_80090B60[];
-extern f32 D_800A37FC;
-extern Game15D730Blend D_800A4AC8[];
-extern Game15D730View *D_800BE628;
+extern Game15D730TextureInfo D_80090B60[];
+extern s32 D_800A4AC8[][2];
 extern u8 D_800BE9C0;
 extern s32 D_800D2C9C;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15130A9C CURRENT (12088) */
-void *func_15130A9C(void *arg0, void *arg1, s16 view) {
-    Gfx *gdl = arg0;
-    Game15D730Sprite *sprite = arg1;
-    Game15D730View *viewport;
-    Vec3f position;
-    u8 sync;
-    u8 blend;
-    u8 mode;
-    s16 red;
-    s16 green;
-    s16 blue;
-    s16 alpha;
-    s16 envRed;
-    s16 envGreen;
-    s16 envBlue;
-    s16 envAlpha;
-    f32 screen[2];
-    f32 depth;
-    f32 w;
-    f32 scale;
-
-    if ((sprite->flags & 0x40000) && !(sprite->viewMask & (1 << view))) {
+Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
+    if ((arg1->flags & 0x40000) && !(arg1->viewMask & (1 << arg2))) {
         return gdl;
-    }
-    sync = 1;
-    mode = (sprite->unk_18 & 0xFF00) >> 8;
-    blend = sprite->unk_18;
-    if (sprite->flags & 0x8000) {
-        if (sprite->test != -1 && D_80089804[sprite->test]((Game15D730Particle *)sprite, view) == 0) {
-            return gdl;
-        }
-    }
-    if (sprite->flags & 0x20000) {
-        if (sprite->owner != NULL && !(sprite->owner->viewMask & (1 << view))) {
-            return gdl;
-        }
-    }
-    if (sprite->flags & 0x1000) {
-        position.x = sprite->position.x + sprite->offset.x;
-        position.y = sprite->position.y + sprite->offset.y;
-        position.z = sprite->position.z + sprite->offset.z;
     } else {
-        position = sprite->position;
-    }
-    if (func_15144CEC(&position.x, screen, &depth, &w, &scale, view) != 0) {
-        f32 halfWidth;
-        f32 halfHeight;
-        f32 left;
-        f32 top;
-        f32 right;
-        f32 bottom;
-        Game15D730Sheet *sheet;
-        u32 width;
-        s32 height;
-        f32 widthF;
-        f32 rangeY;
-        s32 s;
-        s32 t;
-        s32 dsdx;
-        s32 dtdy;
-        u8 light[3];
+        GameRenderView *view;
+        Vec3f position;
+        u8 flag;
+        u8 preset;
+        u8 combine;
+        s16 red;
+        s16 green;
+        s16 blue;
+        s16 alpha;
+        s16 envRed;
+        s16 envGreen;
+        s16 envBlue;
+        s16 envAlpha;
+        f32 screen[2];
+        f32 depth;
+        f32 w;
+        f32 scale;
 
-        viewport = &D_800BE628[view];
-        halfWidth = sprite->scaleX * scale * viewport->scaleX * D_800A37FC;
-        halfHeight = sprite->scaleY * scale * viewport->scaleY * D_800A37FC;
-        if (sprite->flags & 0x200000) {
-            if (sprite->maximum < halfWidth) {
-                halfWidth = sprite->maximum;
-            }
-            if (sprite->maximum < halfHeight) {
-                halfHeight = sprite->maximum;
+        flag = 1;
+        preset = arg1->modes & 0xFF;
+        combine = (arg1->modes & 0xFF00) >> 8;
+        if (arg1->flags & 0x8000) {
+            if (arg1->callback74 != -1 && D_80089804[arg1->callback74]((Game15D730Particle *)arg1, arg2) == 0) {
+                return gdl;
             }
         }
-        if (sprite->flags & 0x400000) {
-            if (halfWidth < sprite->minimum) {
-                halfWidth = sprite->minimum;
-            }
-            if (halfHeight < sprite->minimum) {
-                halfHeight = sprite->minimum;
+        if (arg1->flags & 0x20000) {
+            if (arg1->visibility != NULL && !(arg1->visibility[1] & (1 << arg2))) {
+                return gdl;
             }
         }
-        if (viewport->left <= screen[0] + halfWidth && screen[0] - halfWidth <= viewport->right &&
-            viewport->top <= screen[1] + halfHeight && screen[1] - halfHeight <= viewport->bottom) {
-            left = (screen[0] - halfWidth) * 4.0f;
-            top = (screen[1] - halfHeight) * 4.0f;
-            right = (screen[0] + halfWidth) * 4.0f;
-            bottom = (screen[1] + halfHeight) * 4.0f;
-            if (sync) {
-                gDPPipeSync(gdl++);
-                sync = 0;
+        if (arg1->flags & 0x1000) {
+            position.x = arg1->position.x + arg1->offset.x;
+            position.y = arg1->position.y + arg1->offset.y;
+            position.z = arg1->position.z + arg1->offset.z;
+        } else {
+            position = arg1->position;
+        }
+        if (func_15144CEC(&position.x, screen, &depth, &w, &scale, arg2) != 0) {
+            f32 sizeX;
+            f32 sizeY;
+            f32 xl;
+            f32 yl;
+            f32 xh;
+            f32 yh;
+
+            view = &D_800BE628[arg2];
+            sizeX = arg1->width * scale * view->unk_1C * 16.949001f;
+            sizeY = arg1->height * scale * view->unk_20 * 16.949001f;
+            if (arg1->flags & 0x200000) {
+                if (arg1->maxSize < sizeX) {
+                    sizeX = arg1->maxSize;
+                }
+                if (arg1->maxSize < sizeY) {
+                    sizeY = arg1->maxSize;
+                }
             }
-            gDPSetPrimDepth(gdl++, (s32)((D_800BE628[view].viewports[D_800BE9C0].vp.vtrans[2] +
-                                          depth * scale * D_800BE628[view].viewports[D_800BE9C0].vp.vscale[2]) * 32.0f), 0);
-            sheet = &D_80090B60[sprite->sheet];
-            width = sheet->width;
-            height = sheet->height;
-            widthF = width;
-            if (left < right) {
-                dsdx = (4096.0f * widthF) / (right - left);
-            } else {
-                dsdx = 0;
+            if (arg1->flags & 0x400000) {
+                if (sizeX < arg1->minSize) {
+                    sizeX = arg1->minSize;
+                }
+                if (sizeY < arg1->minSize) {
+                    sizeY = arg1->minSize;
+                }
             }
-            rangeY = bottom - top;
-            if (rangeY > 0.0f) {
-                dtdy = (4096.0f * height) / rangeY;
-            } else {
-                dtdy = 0;
+            xl = screen[0] - sizeX;
+            yl = screen[1] - sizeY;
+            xh = screen[0] + sizeX;
+            yh = screen[1] + sizeY;
+            if (view->left <= xh && xl <= view->right && view->top <= yh && yl <= view->bottom) {
+                Game15D730TextureInfo *info;
+                f32 textureWidth;
+                f32 textureHeight;
+                f32 width;
+                f32 height;
+                s32 s;
+                s32 t;
+                s32 dsdx;
+                s32 dtdy;
+
+                xl *= 4.0f;
+                yl *= 4.0f;
+                xh *= 4.0f;
+                yh *= 4.0f;
+                if (flag) {
+                    gDPPipeSync(gdl++);
+                    flag = 0;
+                }
+                gDPSetPrimDepth(gdl++, (s32)((depth * scale * D_800BE628[arg2].viewports[D_800BE9C0].vp.vscale[2] +
+                                             D_800BE628[arg2].viewports[D_800BE9C0].vp.vtrans[2]) * 32.0f), 0);
+                info = &D_80090B60[arg1->textureIndex];
+                textureWidth = info->width;
+                textureHeight = info->height;
+                width = xh - xl;
+                height = yh - yl;
+                if (xl < xh) {
+                    dsdx = 4096.0f * textureWidth / width;
+                } else {
+                    dsdx = 0;
+                }
+                if (height > 0.0f) {
+                    dtdy = 4096.0f * textureHeight / height;
+                } else {
+                    dtdy = 0;
+                }
+                s = 0;
+                t = 0;
+                if (arg1->flags & 0x40) {
+                    s = (info->width - 1) << 5;
+                    dsdx = -dsdx & 0xFFFF;
+                }
+                if (arg1->flags & 0x80) {
+                    t = (info->height - 1) << 5;
+                    dtdy = -dtdy & 0xFFFF;
+                }
+                if (arg1->flags & 0x10000) {
+                    u8 color[4];
+
+                    func_1513137C(&red, &green, &blue, &alpha, arg1);
+                    func_1515E888(arg2, position.x, position.y, position.z, 0xFF, color, 0, 0);
+                    envRed = color[0];
+                    envGreen = color[1];
+                    envBlue = color[2];
+                    envAlpha = arg1->field2B;
+                } else {
+                    func_1513164C(&red, &green, &blue, &alpha,
+                                  &envRed, &envGreen, &envBlue, &envAlpha, arg1);
+                }
+                gdl = func_1513F4E4(gdl, combine, &flag);
+                gdl = func_15142B7C(gdl, arg1->geometry0, arg1->geometry1 | 0x10000 | 0x100000);
+                gdl = func_15142CF0(gdl, 0, 0, red, green, blue, alpha, &flag);
+                gdl = func_15142C10(gdl, envRed, envGreen, envBlue, envAlpha, &flag);
+                gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[arg1->textureIndex], arg1->texture1C, 2, 0, 0,
+                                           arg1->textureIndex, 0, 0, &flag, (arg1->flags & 0x800000) ? 0x3E : 3);
+                gdl = func_15142FBC(gdl, ((arg1->flags & 0x100) ? 0x100000 : 0) | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
+                                    D_800A4AC8[preset][0] | D_800A4AC8[preset][1] | 4, &flag);
+                gSPScisTextureRectangle(gdl++, (s32)xl, (s32)yl, (s32)xh, (s32)yh, 0, s, t, dsdx, dtdy);
             }
-            s = 0;
-            t = 0;
-            if (sprite->flags & 0x40) {
-                s = (width - 1) << 5;
-                dsdx = -dsdx & 0xFFFF;
-            }
-            if (sprite->flags & 0x80) {
-                t = (height - 1) << 5;
-                dtdy = -dtdy & 0xFFFF;
-            }
-            if (sprite->flags & 0x10000) {
-                func_1513137C(&red, &green, &blue, &alpha, (Game15D730ColorState *)sprite);
-                func_1515E888(view, position.x, position.y, position.z, 0xFF, light, 0, 0);
-                envRed = light[0];
-                envGreen = light[1];
-                envBlue = light[2];
-                envAlpha = sprite->alpha;
-            } else {
-                func_1513164C(&red, &green, &blue, &alpha, &envRed, &envGreen, &envBlue, &envAlpha,
-                              (Game15D730ColorState *)sprite);
-            }
-            gdl = func_1513F4E4(gdl, mode, &sync);
-            gdl = func_15142B7C(gdl, sprite->unk_10, sprite->unk_14 | 0x10000 | 0x100000);
-            gdl = func_15142CF0(gdl, 0, 0, red, green, blue, alpha, &sync);
-            gdl = func_15142C10(gdl, envRed, envGreen, envBlue, envAlpha, &sync);
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[sprite->sheet], sprite->frame, 2, 0, 0,
-                                       sprite->sheet, 0, 0, &sync, (sprite->flags & 0x800000) ? 0x3E : 3);
-            gdl = func_15142FBC(gdl, ((sprite->flags & 0x100) ? 0x100000 : 0) | D_800D2C9C | 0x2CA0,
-                                D_800A4AC8[blend].unk_4 | D_800A4AC8[blend].unk_0 | 4, &sync);
-            gSPScisTextureRectangle(gdl++, left, top, right, bottom, 0, s, t, dsdx, dtdy);
         }
     }
     return gdl;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15130A9C */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_15D730/func_15130A9C.s")
 void func_1513137C(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, Game15D730ColorState *arg4) {
     s16 temp_v0;
     s16 temp_v0_2;

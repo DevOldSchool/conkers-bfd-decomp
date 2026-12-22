@@ -8,11 +8,6 @@
 /*
  * Reviewed source unit: src/game/game_6EA90.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_record_glyph_emitter_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_150428D4
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct Game6EA90Glyph {
@@ -509,113 +504,97 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
     return dl;
 }
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_150428D4 CURRENT (4150) */
-void func_150428D4(u8 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
-    s32 sp68;
-    s32 sp64;
-    s32 sp60;
-    f32 sp5C;
-    s32 sp58;
-    f32 sp54;
-    s32 temp_a0;
-    s32 temp_s3;
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v1;
-    s32 temp_v1_2;
-    s32 var_s0;
-    s32 var_s5;
-    s32 var_t0;
-    u8 *temp_v0_4;
-    u8 *var_s2;
-    u8 var_a0;
-    u8 var_v0;
-    u8 *temp_v0_5;
+void func_150428D4(u8 *text, s32 *width, s32 *height, s32 *depth) {
+    s32 i;
+    s32 lineHeight;
+    s32 maxWidth;
+    u8 glyph;
+    s32 font;
+    s32 draw;
 
-    if (arg0 != NULL) {
-        *arg1 = 0;
-        *arg2 = 0;
-        *arg3 = 0;
-        var_s5 = 0;
-        var_s0 = 0;
-        if (*arg0 == 0) {
-            *arg2 += 0xC;
+    if (text != NULL) {
+        *width = 0;
+        *height = 0;
+        *depth = 0;
+        maxWidth = 0;
+        lineHeight = 0;
+        i = 0;
+        if (*text == 0) {
+            *height += 0xC;
         }
-        var_s2 = arg0;
-        if (*arg0 != 0) {
-            var_a0 = *var_s2;
-            var_v0 = var_a0;
-            do {
-                if (var_v0 == 0xBC) {
-                    var_s2 += 2;
-                } else {
-                    temp_v0 = func_15042C40(var_a0);
-                    temp_v1 = temp_v0 & 0xFF;
-                    temp_s3 = temp_v0 & 0xFF;
-                    var_t0 = 0;
-                    if (temp_v1 == 0x60) {
-                        *arg1 += 4;
-                        if (var_s0 < 0xC) {
-                            var_s0 = 0xC;
-                        }
-                    } else if ((temp_v1 < 0xA1) || (temp_v1 >= 0xA8)) {
-                        if ((temp_v1 >= 0xA8) && (temp_v1 < 0x100)) {
-                            sp68 = 0;
-                            func_150415E0(temp_s3, &sp64, &sp60, &sp5C, &sp58, &sp54);
-                            var_t0 = sp68;
-                            *arg1 = (s32) ((f32) *arg1 + ((f32) sp64 * sp54));
-                            temp_v0_2 = (s32) ((f32) (s32) ((f32) sp60 * sp54) - sp5C) + 1;
-                            if (var_s0 < temp_v0_2) {
-                                var_s0 = temp_v0_2;
-                            }
-                            if ((f32) *arg3 < sp5C) {
-                                *arg3 = (s32) sp5C;
-                            }
-                        } else if (temp_v1 < 0xA1) {
-                            if (*var_s2 == 0xA) {
-                                temp_v0_3 = *arg1;
-                                if (var_s5 < temp_v0_3) {
-                                    var_s5 = temp_v0_3;
-                                }
-                                *arg1 = 0;
-                                if (var_s0 < 0xC) {
-                                    var_s0 = 0xC;
-                                }
-                                *arg2 += var_s0;
-                                var_s0 = 0;
-                            } else {
-                                var_t0 = 1;
-                            }
-                        }
+        while (text[i] != 0) {
+            if (text[i] == 0xBC) {
+                i += 2;
+                continue;
+            }
+            font = 0;
+            glyph = func_15042C40(text[i]);
+            // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
+            // here, so its wording and position are a guess. font is always 0 at this point; func_150417AC, which draws
+            // the same glyph codes, does test `font != 1` (0x15041EB0). `if (font != 1) { ... } else { draw = 1; }` around the
+            // glyph tests gives the same bytes. Without the test, or without its unreachable draw = 1, the draw = 0 at
+            // 0x15042980 (or $t0,$zero,$zero) moves to $s4 in the delay slot at 0x1504296C (score 1452 to 1484).
+            if (font != 1) {
+            } else {
+                draw = 1;
+            }
+            draw = 0;
+            if (glyph == 0x60) {
+                *width += 4;
+                if (lineHeight < 0xC) {
+                    lineHeight = 0xC;
+                }
+            } else if (glyph < 0xA1 || glyph >= 0xA8) {
+                if (glyph >= 0xA8 && glyph < 0x100) {
+                    s32 advance;
+                    s32 glyphHeight;
+                    f32 lift;
+                    s32 opaque;
+                    f32 scale;
+                    s32 extent;
+
+                    func_150415E0(glyph, &advance, &glyphHeight, &lift, &opaque, &scale);
+                    *width += advance * scale;
+                    extent = (s32)((s32)(glyphHeight * scale) - lift) + 1;
+                    if (lineHeight < extent) {
+                        lineHeight = extent;
                     }
-                    var_s2 += 1;
-                    if (var_t0 != 0) {
-                        temp_v1_2 = temp_s3 * 4;
-                        temp_v0_4 = D_80085994[0] + temp_v1_2;
-                        *arg1 = (*arg1 + temp_v0_4[0] + temp_v0_4[2]) - 1;
-                        temp_v0_5 = D_80085994[0] + temp_v1_2;
-                        temp_a0 = temp_v0_5[3] + temp_v0_5[1];
-                        if (temp_a0 >= var_s0) {
-                            var_s0 = temp_a0;
+                    if (*depth < lift) {
+                        *depth = lift;
+                    }
+                } else if (glyph < 0xA1) {
+                    if (text[i] == '\n') {
+                        if (maxWidth < *width) {
+                            maxWidth = *width;
                         }
+                        *width = 0;
+                        if (lineHeight < 0xC) {
+                            lineHeight = 0xC;
+                        }
+                        *height += lineHeight;
+                        lineHeight = 0;
+                    } else {
+                        draw = 1;
                     }
                 }
-                var_a0 = *var_s2;
-                var_v0 = var_a0;
-            } while (var_a0 != 0);
+            }
+            if (draw) {
+                *width += ((Game6EA90Glyph *)D_80085994[font])[glyph].width + ((Game6EA90Glyph *)D_80085994[font])[glyph].xOffset - 1;
+                if (((Game6EA90Glyph *)D_80085994[font])[glyph].height + ((Game6EA90Glyph *)D_80085994[font])[glyph].yOffset >= lineHeight) {
+                    lineHeight = ((Game6EA90Glyph *)D_80085994[font])[glyph].height + ((Game6EA90Glyph *)D_80085994[font])[glyph].yOffset;
+                }
+            }
+            i++;
         }
-        if (*arg1 < var_s5) {
-            *arg1 = var_s5;
+        if (*width < maxWidth) {
+            *width = maxWidth;
         }
-        *arg2 += var_s0;
-        *arg1 = (s32) ((f32) *arg1 * D_800380A0);
-        *arg2 = (s32) ((f32) *arg2 * D_800380A4);
-        *arg3 = (s32) ((f32) *arg3 * D_800380A0);
+        *height += lineHeight;
+        *width *= D_800380A0;
+        *height *= D_800380A4;
+        *depth *= D_800380A0;
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_150428D4 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_6EA90/func_150428D4.s")
 
 s32 func_15042C40(u8 arg0) {
     u8 c;

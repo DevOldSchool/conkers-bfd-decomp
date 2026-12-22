@@ -29,3 +29,15 @@ order, and no other reference function touches them. The same ROM holds `4081999
 bytes (extent 0x30) and `scripts/split_game_rodata.py` adds `.rodata.bc510_20` (0xC bytes), mapped at `0x8009DD40`
 with an exact extent assertion and recorded as owned in `config/data/us.json`. The words `0x8009DD28`..`0x8009DD3C`
 between the second and third pools stay with the raw `func_1509093C`.
+
+`func_15093B58` draws the round radar of each player view and the coloured dots on it. Its raw HI16/LO16 pairs, at
+`0x15093BA8`..`0x15094144`, load `0x8009DE7C`..`0x8009DE90` once each, in that order, and no other reference function
+touches them. The same ROM holds `3C5D2F1A 3FAA1CAD 3CA5E354 3F5BA5E4 3F952F24 3C8EFA2E` there: the range scale
+`0.013499999f`, the zoomed dot scale `1.3290001f`, the wider range scale `0.02025f`, the zoomed size factor
+`0.85800004f`, the zoomed texture step factor `1.1655011f` and the degree-to-radian factor `0.01745328f` (one ROM word
+that differs from the usual `0.017453292f`, `3C8EFA35`). `3136.0f`, `7744.0f` and `1.0f` are built with `lui`. The
+object's `.rodata` grows to 0x44 bytes of payload and 0xC zero alignment bytes (extent 0x50), and
+`scripts/split_game_rodata.py` adds `.rodata.bc510_2c` (0x18 bytes), mapped at `0x8009DE7C` with an exact extent
+assertion and recorded as owned in `config/data/us.json`. The ROM words `0x8009DE94`..`0x8009DE9C` after the pool are
+zero, and `0x8009DEA0` is read by `game_C1D70`. The words between the third and fourth pools stay outside this unit's
+placed ranges.
