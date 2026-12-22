@@ -438,6 +438,31 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(['Actor.mode'], [f['subject'] for f in report['shared_headers']])
         self.assertEqual('include/shared.h', report['shared_headers'][0]['file'])
 
+    def header_globals(self, pins: list[dict]) -> dict:
+        headers = {'include/globals.h': 'extern s8 D_800D0000;\nextern u8 D_800D0001;\n'}
+        source = '#include "globals.h"\nvoid func_%s(void) { }\n'
+        built, texts = project({'src/a.c': source % 'A', 'src/b.c': source % 'B'}, [LISTING], STATES, headers=headers)
+        return audit.analyze(built, ['src/a.c', 'src/b.c'], texts, pins)
+
+    def test_header_globals_are_reported_once_under_shared_headers(self):
+        report = self.header_globals([])
+        self.assertEqual([], findings(report, 'global'))
+        self.assertEqual([('include/globals.h', 'D_800D0000', 'u8')],
+                         [(f['unit'], f['subject'], f['proposed']) for f in report['shared_headers']])
+        self.assertEqual(1, report['summary']['findings']['shared-global/disagree'])
+
+    def test_a_pinned_row_covers_a_header_global(self):
+        pin = {'check': 'global', 'unit': 'include/globals.h', 'subject': 'D_800D0000', 'declared': 's8',
+               'supported': 'u8', 'evidence': 'a matched store needs s8'}
+        report = self.header_globals([pin])
+        self.assertEqual('a matched store needs s8', report['shared_headers'][0]['pinned'])
+        self.assertNotIn('shared-global/disagree', report['summary']['findings'])
+        self.assertEqual({'shared-global/disagree': 1}, report['summary']['pinned'])
+        self.assertEqual([], report['summary']['stale_pins'])
+        self.assertNotIn('D_800D0000', audit.render_markdown(report))
+        stale, = self.header_globals([dict(pin, declared='s16')])['summary']['stale_pins']
+        self.assertEqual('include/globals.h', stale['unit'])
+
 
 class CorrectionTests(unittest.TestCase):
     def test_retype_edits_one_member_of_the_named_struct(self):

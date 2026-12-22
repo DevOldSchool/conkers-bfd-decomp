@@ -995,6 +995,10 @@ bytes are never traded for declaration agreement.
   source stays as it is and the case gets a row in
   `config/type-audit-pinned.json`.
 
+Globals declared in a header, such as `include/globals.h`, are audited once and
+reported under "Shared headers"; a pinned row for one names the header as its
+`unit`.
+
 **Pinned declarations.** Each row of `config/type-audit-pinned.json` names
 the `check` (`prototype` or `global`), the `unit`, the `subject`, the
 `declared` type, the `supported` type (the callee's definition for a
