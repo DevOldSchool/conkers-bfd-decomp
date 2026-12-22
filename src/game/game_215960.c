@@ -823,12 +823,6 @@ Game215960Command *func_151EADFC(Game215960Command *arg0, s32 arg1, s32 arg2, s3
     return arg0;
 }
 
-typedef struct Game215960Scene {
-    u8 unk_00[8];
-    u8 mode;
-    u8 selection;
-} Game215960Scene;
-
 typedef struct Game215960Progress {
     u8 unk_00[0x64];
     s32 stage;
@@ -851,7 +845,7 @@ void func_151EF954(void *, f32, f32, f32, f32, f32, f32, f32);
 Game1ED90CObject *func_151ED90C(s32, s32, s32, f32);
 Gfx *func_151EDBDC(Gfx *, Game1ED90CObject *, f32, f32, f32);
 Game215960Command *func_151ED430(Game215960Command *, void *, s32, s32, s32, s32, f32, s32);
-extern Game215960Scene *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 
 extern Game215960View *D_800BE628;
 

@@ -123,7 +123,7 @@ void func_15017930(s32);
 void func_15085710(s16, s16, s32);
 void func_150A11C4(void *);
 void func_151E81EC(void);
-extern void *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 extern struct Game1CA420Effect *D_800E0920;
 
 void func_15007B3C(void) {
@@ -165,11 +165,11 @@ void func_15007B3C(void) {
     case 0x13:
         value = 0xEB;
         if (!(D_800D2E4C[0x11] & 4)) {
-            value = *((s8 *)D_800B0DF0 + 0x11) + 0xEB;
+            value = D_800B0DF0->unk_11 + 0xEB;
         }
         break;
     default:
-        value = *((s8 *)D_800B0DF0 + 0x11) + 0xEB;
+        value = D_800B0DF0->unk_11 + 0xEB;
         break;
     }
     func_100014C4(value);

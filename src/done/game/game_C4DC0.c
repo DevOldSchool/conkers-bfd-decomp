@@ -68,10 +68,10 @@ typedef struct GameC4DC0Owner {
 
 
 
-s32 func_15082A44(void *, s32, s32, s32, s32);
+s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 s32 func_15083E0C(s32);
 void *func_15083E90(u8);
-extern s32 D_800D20FC;
+extern SpawnRecord *D_800D20FC;
 
 s32 func_15097910(s32 arg0, u8 arg1) {
     s32 result;
@@ -84,8 +84,8 @@ s32 func_15097910(s32 arg0, u8 arg1) {
     if (result != -1) {
         entry = func_15083E90(((u8 *)&selector)[3]);
         if (entry == 0) {
-            *(u8 *)((u8 *)D_800D20FC + result * 0x30 + 2) = 0;
-            if (func_15082A44((void *)(result * 0x30 + D_800D20FC), result, 0, 0, 0) == 0) {
+            D_800D20FC[result].inactive = 0;
+            if (func_15082A44(&D_800D20FC[result], result, 0, 0, 0) == 0) {
                 return -1;
             }
             index = func_15083E0C(((u8 *)&selector)[3]);
@@ -111,7 +111,7 @@ s32 func_150979CC(s32 arg0, void *arg1) {
         return 0;
     }
     if (arg0 < D_800D2100) {
-        *(u8 *)((u8 *)D_800D20FC + arg0 * 0x30 + 2) = 1;
+        D_800D20FC[arg0].inactive = 1;
     }
     if (D_800D3840 == 2) {
         if (*(s32 *)((u8 *)arg1 + 4) == 0) {
@@ -982,7 +982,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         ((struct GameC4DC0Owner *)actor->unk31C)->unk_7C = arg2[2];
         break;
     case 0x7F:
-        actor->unk144->unk0 = arg2[2];
+        actor->unk144->spawnFlags = arg2[2];
         break;
     case 0x80: {
         f32 speed;

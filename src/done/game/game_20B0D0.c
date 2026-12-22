@@ -4207,18 +4207,6 @@ typedef struct Game20F9A0SpawnPosition {
     u8 angle, pad7;
 } Game20F9A0SpawnPosition;
 
-typedef struct Game20F9A0Descriptor {
-    u8 unk_00[4];
-    u8 unk_04;
-    u8 unk_05;
-    s16 unk_06;
-    s16 unk_08;
-    s16 unk_0A;
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E[0x22];
-} Game20F9A0Descriptor;
-
 typedef struct Game20F9A0Menu {
     u8 unk_00[0x2C];
     s8 unk_2C;
@@ -4228,17 +4216,17 @@ void func_15060F28(u8 *, s32);
 s32 func_15083E0C(u8);
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, u32);
-s32 func_15082A44(void *, s32, s32, s32, s32);
+s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 void func_15083384(void *, s32);
 void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
 extern Game20F9A0SpawnConfig D_800AB57C[];
 extern Game20F9A0SpawnPosition D_800AB940[];
-extern Game20F9A0Descriptor *D_800D20FC;
+extern SpawnRecord *D_800D20FC;
 
 void func_151E7F60(s32 arg0, s32 arg1) {
     s32 objectId;
     s32 descriptorId;
-    Game20F9A0Descriptor *descriptor;
+    SpawnRecord *descriptor;
     Game20F9A0SpawnPosition *position;
     s32 model;
     s32 positionId;
@@ -4254,17 +4242,17 @@ void func_151E7F60(s32 arg0, s32 arg1) {
     if (((Game20F9A0Menu *)D_8008FDD4)->unk_2C == 7) {
         positionId = arg0 + 1;
     }
-    descriptor->unk_04 = model;
+    descriptor->kind = model;
     position = &D_800AB940[positionId];
-    descriptor->unk_06 = position->x;
-    descriptor->unk_08 = position->y;
-    descriptor->unk_08 += D_800AB57C[arg1].yOffset;
-    descriptor->unk_0A = position->z;
-    descriptor->unk_0C = position->angle;
+    descriptor->x = position->x;
+    descriptor->y = position->y;
+    descriptor->y += D_800AB57C[arg1].yOffset;
+    descriptor->z = position->z;
+    descriptor->heading = position->angle;
     if (model == 0x53) {
-        descriptor->unk_0D = 0x24;
+        descriptor->unk_D = 0x24;
     } else {
-        descriptor->unk_0D = 0xE;
+        descriptor->unk_D = 0xE;
     }
     objectId = func_15082A44(descriptor, descriptorId, 0, 0, 0);
     if (objectId != 0) {

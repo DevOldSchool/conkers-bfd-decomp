@@ -426,11 +426,6 @@ typedef struct Game50D80Bone {
     s16 unk_1A;
 } Game50D80Bone;
 
-typedef struct Game50D80Pad8 {
-    u8 pad0[8];
-    s8 unk_8;
-} Game50D80Pad8;
-
 typedef struct Game50D80Model {
     u8 pad0[6];
     s16 unk_6;
@@ -495,7 +490,7 @@ void *func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
 
 extern Game50D80DispatchEntry *D_800C35F0[];
 extern struct108 *D_800DBFF0;
-extern Game50D80Pad8 *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 extern Game50D80Model *D_800D1C90[];
 
 /*
@@ -1114,7 +1109,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 }
             }
         } else if (record->value == 0x62) {
-            D_800B0DF0->unk_8 = 0;
+            D_800B0DF0->mode = 0;
         } else if (record->value == 0x7C) {
             D_800C3681 = !record->field4;
         } else if (record->value == 0x84) {

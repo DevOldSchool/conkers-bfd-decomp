@@ -322,9 +322,9 @@ void func_15085430(void *, s32, s32);
 void func_15085710(s16, s16, s32);
 s32 func_150859AC(s32, s16);
 void func_15181DC8(s32);
-s32 func_15082A44(s32, s32, s32, s32, s32);
+s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 void func_15088D58(struct127 *);
-extern s32 D_800D20FC;
+extern SpawnRecord *D_800D20FC;
 extern u8 *D_800DBFF0;
 
 void func_1507D1D8(struct127 *arg0) {
@@ -335,39 +335,34 @@ void func_1507D1D8(struct127 *arg0) {
     s8 actorState;
     s8 mode;
     s32 choice;
-    struct126 *inner;
     s32 slot;
-    union { s32 word; s16 halves[2]; } index;
 
-    inner = arg0->unk31C;
-    saved = *(s16 *)((u8 *)inner + 0x1AA);
-    state = *(s8 *)((u8 *)inner + 0x1B0);
+    saved = *(s16 *)((u8 *)arg0->unk31C + 0x1AA);
+    state = *(s8 *)((u8 *)arg0->unk31C + 0x1B0);
     actorState = arg0->unk_328;
-    mode = *(s8 *)((u8 *)inner + 0x1AF);
+    mode = *(s8 *)((u8 *)arg0->unk31C + 0x1AF);
     if (D_800BE616 != 0) {
-        player = inner->unk_11B;
+        player = arg0->unk31C->unk_11B;
     } else {
         player = -1;
     }
     if (D_800BE9F0 == 0x2B) {
         slot = arg0 - D_800CC2D0;
-        index.word = (s16)slot;
-        value = func_150859AC(index.word, 1);
+        value = func_150859AC((s16)slot, 1);
         if (value >= 0x11 && value < 0x21) {
             choice = (func_150ADA20() & 0xF) + 0x11;
-            func_15085710(index.halves[1], 0, choice);
+            func_15085710(slot, 0, choice);
             if (choice < 0x1D) {
-                *(u8 *)(D_800D20FC + slot * 0x30 + 4) = 0x9C;
+                D_800D20FC[slot].kind = 0x9C;
             } else {
-                *(u8 *)(D_800D20FC + slot * 0x30 + 4) = 0x9D;
+                D_800D20FC[slot].kind = 0x9D;
             }
         }
     }
     slot = arg0 - D_800CC2D0;
-    index.word = slot * 0x30;
     func_15060F28((u8 *)arg0, 0);
     D_800D18A8 = 1;
-    func_15082A44(index.word + D_800D20FC, slot, 0, 0, 0);
+    func_15082A44(&D_800D20FC[slot], slot, 0, 0, 0);
     *(s8 *)((u8 *)arg0->unk31C + 0x1B0) = state;
     *(s8 *)((u8 *)arg0->unk31C + 0x1AF) = mode;
     arg0->unk_328 = actorState;

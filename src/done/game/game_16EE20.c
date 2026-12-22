@@ -2078,13 +2078,13 @@ s32 func_15145AD8(Vec3f *arg0, Vec3f *arg1, Game145AD8Actor *arg2, Vec3f *arg3, 
         }
     }
 }
-extern s32 D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 s32 func_15145C90(s32 arg0) {
     if (arg0 < 0) {
         return 1;
     }
-    return ((((u8 (*)[0xA0])D_800DBEF4)[arg0][0x6F] & 0x80) == 0x80) & 0xFF;
+    return ((D_800DBEF4[arg0].viewMask & 0x80) == 0x80) & 0xFF;
 }
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 

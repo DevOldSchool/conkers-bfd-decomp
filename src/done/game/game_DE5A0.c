@@ -92,14 +92,7 @@ void func_150B12FC(u8 *arg0) {
 }
 void func_15052760(void *, s16);
 void func_150585F0(u8 *, f32);
-extern u8 *D_800D20FC;
-
-/* 0x30-byte records behind D_800D20FC (y at 0x8, as in Game43B20Source). */
-typedef struct GameDE5A0Track {
-    u8 pad0[8];
-    s16 y;
-    u8 padA[0x26];
-} GameDE5A0Track;
+extern SpawnRecord *D_800D20FC;
 
 void func_150B1484(u8 *arg0) {
     u16 original;
@@ -112,7 +105,7 @@ void func_150B1484(u8 *arg0) {
     if (arg0[0x104] == 0) {
         f32 height;
 
-        height = (f32)((GameDE5A0Track *)D_800D20FC)[arg0[0x13F]].y + 210.0f;
+        height = (f32)D_800D20FC[arg0[0x13F]].y + 210.0f;
         if (!(*(u16 *)(arg0 + 0x22C) & 8)) {
             if (arg0[0x223] != 3) {
                 *(f32 *)(arg0 + 0xB8) = *(f32 *)(arg0 + 0x20) * -0.5f;

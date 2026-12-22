@@ -10,28 +10,7 @@
 
 /* Raw 1502B7F0 consumes count-selected word varargs and returns its size word. */
 s32 func_1502B7F0(s32 *, s32, ...);
-typedef struct Game43D00Slot {
-    u8 pad0[2];
-    u8 inactive;
-    u8 unk_03;
-    u8 kind;
-    u8 pad5;
-    s16 x, y, z;
-    u8 heading;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 padF;
-    u8 unk_10;
-    u8 pad11[7];
-    s32 flags;
-    u8 pad1C[4];
-    f32 unk_20;
-    f32 unk_24;
-    u8 id;
-    u8 pad29[7];
-} Game43D00Slot;
-
-extern Game43D00Slot *D_800D20FC;
+extern SpawnRecord *D_800D20FC;
 
 void func_15016850(void) {
     s32 i;
@@ -106,9 +85,9 @@ void func_150169A0(s32 arg0) {
     size = end - start;
     D_800D20FC = func_10003C40(func_1502B9B4(2, 0xE, arg0) + size, 1, 2, 0);
     func_10004514(start, (s32)D_800D20FC, size, 1);
-    D_800D2100 = size / sizeof(Game43D00Slot);
+    D_800D2100 = size / sizeof(SpawnRecord);
     D_800D2101 = D_800D2100;
-    D_800D2100 += func_1502B8E0((s32)&D_800D20FC[D_800D2100], 0, 2, 0xE, arg0) / sizeof(Game43D00Slot);
+    D_800D2100 += func_1502B8E0((s32)&D_800D20FC[D_800D2100], 0, 2, 0xE, arg0) / sizeof(SpawnRecord);
     func_15017114(arg0);
     count = D_800D2100;
     D_800D210C = func_10003C40(count, 1, 0, 0);
@@ -152,13 +131,13 @@ void func_150169A0(s32 arg0) {
                     break;
                 case 37:
                     D_800D20FC[i].kind = 0xB0;
-                    D_800D20FC[i].unk_24 = 0.6f;
-                    D_800D20FC[i].unk_20 = D_800D20FC[i].unk_24;
+                    D_800D20FC[i].yScale = 0.6f;
+                    D_800D20FC[i].xzScale = D_800D20FC[i].yScale;
                     break;
                 case 38:
                     D_800D20FC[i].kind = 0xB1;
-                    D_800D20FC[i].unk_24 = 0.6f;
-                    D_800D20FC[i].unk_20 = D_800D20FC[i].unk_24;
+                    D_800D20FC[i].yScale = 0.6f;
+                    D_800D20FC[i].xzScale = D_800D20FC[i].yScale;
                     break;
                 case 39:
                     D_800D20FC[i].kind = 0xB2;
@@ -177,11 +156,11 @@ void func_150169A0(s32 arg0) {
                     break;
                 case 35:
                     D_800D20FC[i].kind = 0x9B;
-                    D_800D20FC[i].unk_03 = 0x15;
+                    D_800D20FC[i].interactionState = 0x15;
                     break;
                 case 36:
                     D_800D20FC[i].kind = 0x9A;
-                    D_800D20FC[i].unk_03 = 0x15;
+                    D_800D20FC[i].interactionState = 0x15;
                     break;
                 case 17:
                 case 18:
@@ -209,39 +188,39 @@ void func_150169A0(s32 arg0) {
                 case 15:
                     D_800D20FC[i].kind = 0x90;
                     if (i < D_8008FD90) {
-                        D_800D20FC[i].unk_03 = 1;
+                        D_800D20FC[i].interactionState = 1;
                     } else {
-                        D_800D20FC[i].unk_03 = 0xC;
+                        D_800D20FC[i].interactionState = 0xC;
                     }
                     D_800D20FC[i].flags |= 4;
-                    D_800D20FC[i].unk_0D = 0xD;
+                    D_800D20FC[i].unk_D = 0xD;
                     break;
                 case 8:
                     D_800D20FC[i].kind = 0x77;
-                    D_800D20FC[i].unk_03 = 0x1E;
+                    D_800D20FC[i].interactionState = 0x1E;
                     D_800D20FC[i].unk_10 = 0xAA;
                     if (i >= D_8008FD90) {
-                        D_800D20FC[i].unk_0D = 3;
+                        D_800D20FC[i].unk_D = 3;
                     } else {
-                        D_800D20FC[i].unk_0D = 1;
+                        D_800D20FC[i].unk_D = 1;
                     }
                     D_800D20FC[i].flags |= 0x180000;
-                    D_800D20FC[i].unk_0E |= 0x80;
+                    D_800D20FC[i].unk_E |= 0x80;
                     break;
                 case 10:
                     D_800D20FC[i].kind = 0x77;
-                    D_800D20FC[i].unk_03 = 0x25;
+                    D_800D20FC[i].interactionState = 0x25;
                     D_800D20FC[i].unk_10 = 0xA8;
-                    D_800D20FC[i].unk_0D = 3;
+                    D_800D20FC[i].unk_D = 3;
                     D_800D20FC[i].flags |= 0x100000;
                     break;
                 case 9:
                     D_800D20FC[i].kind = 0x53;
-                    D_800D20FC[i].unk_03 = 0x1F;
+                    D_800D20FC[i].interactionState = 0x1F;
                     D_800D20FC[i].unk_10 = 0xA8;
-                    D_800D20FC[i].unk_0D = 2;
-                    D_800D20FC[i].unk_20 = 0.7f;
-                    D_800D20FC[i].unk_24 = 0.7f;
+                    D_800D20FC[i].unk_D = 2;
+                    D_800D20FC[i].xzScale = 0.7f;
+                    D_800D20FC[i].yScale = 0.7f;
                     D_800D20FC[i].flags |= 1;
                     break;
                 }

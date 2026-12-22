@@ -10,64 +10,55 @@
 void func_150EA8E0(s32 arg0) {
     func_150E5AE0();
 }
-extern s32 D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 void func_150EA904(void *arg0, s32 arg1) {
-    short tmp3;
-    void *temp_v0;
-    u8 *tmp1;
-    u8 tmp2;
-
-    temp_v0 = ((u8 (*)[0xA0])D_800DBEF4)[arg1];
-    if (*(u8 *)((u8 *)temp_v0 + 0x72) == 0xE0) {
-        tmp2 = *(u8 *)((u8 *)temp_v0 + 0x73);
-        tmp3 = tmp2;
-        tmp1 = (u8 *)((u8 *)temp_v0 + 0x73);
-        *tmp1 = (u8) (tmp3 | 3);
+    if (D_800DBEF4[arg1].objectId == 0xE0) {
+        D_800DBEF4[arg1].state = (D_800DBEF4[arg1].state & ~3) | 3;
     }
 }
 
-void func_150EA944(void *arg0) {
+void func_150EA944(PlacedObject *arg0) {
     f32 temp_fv0;
     f32 temp_fv1;
     f32 temp_fv1_2;
     f32 temp_fv1_3;
     s32 temp_v0;
 
-    if ((*(u8 *)((u8 *)arg0 + 0x73) & 3) == 3) {
+    if ((arg0->state & 3) == 3) {
         temp_fv0 = (f32) D_800BE9E4;
-        *(f32 *)((u8 *)arg0 + 0) += *(f32 *)((u8 *)arg0 + 0x60) * temp_fv0;
-        temp_fv1 = *(f32 *)((u8 *)arg0 + 0);
+        arg0->angleX += arg0->spinX * temp_fv0;
+        temp_fv1 = arg0->angleX;
         if (temp_fv1 < 0.0f) {
-            *(f32 *)((u8 *)arg0 + 0) = (f32) (temp_fv1 + 360.0f);
+            arg0->angleX = (f32) (temp_fv1 + 360.0f);
         } else if (temp_fv1 >= 360.0f) {
-            *(f32 *)((u8 *)arg0 + 0) = (f32) (temp_fv1 - 360.0f);
+            arg0->angleX = (f32) (temp_fv1 - 360.0f);
         }
-        *(f32 *)((u8 *)arg0 + 4) += *(f32 *)((u8 *)arg0 + 0x64) * temp_fv0;
-        temp_fv1_2 = *(f32 *)((u8 *)arg0 + 4);
+        arg0->angleY += arg0->spinY * temp_fv0;
+        temp_fv1_2 = arg0->angleY;
         if (temp_fv1_2 < 0.0f) {
-            *(f32 *)((u8 *)arg0 + 4) = (f32) (temp_fv1_2 + 360.0f);
+            arg0->angleY = (f32) (temp_fv1_2 + 360.0f);
         } else if (temp_fv1_2 >= 360.0f) {
-            *(f32 *)((u8 *)arg0 + 4) = (f32) (temp_fv1_2 - 360.0f);
+            arg0->angleY = (f32) (temp_fv1_2 - 360.0f);
         }
-        *(f32 *)((u8 *)arg0 + 8) += *(f32 *)((u8 *)arg0 + 0x68) * temp_fv0;
-        temp_fv1_3 = *(f32 *)((u8 *)arg0 + 8);
+        arg0->angleZ += arg0->spinZ * temp_fv0;
+        temp_fv1_3 = arg0->angleZ;
         if (temp_fv1_3 < 0.0f) {
-            *(f32 *)((u8 *)arg0 + 8) = (f32) (temp_fv1_3 + 360.0f);
+            arg0->angleZ = (f32) (temp_fv1_3 + 360.0f);
         } else if (temp_fv1_3 >= 360.0f) {
-            *(f32 *)((u8 *)arg0 + 8) = (f32) (temp_fv1_3 - 360.0f);
+            arg0->angleZ = (f32) (temp_fv1_3 - 360.0f);
         }
-        temp_v0 = *(u8 *)((u8 *)arg0 + 0x8A);
-        *(s16 *)((u8 *)arg0 + 0x5C) = (s16) (*(s16 *)((u8 *)arg0 + 0x5C) - (*(s32 *)((u8 *)arg0 + 0x3C) * D_800BE9E4));
-        *(s16 *)((u8 *)arg0 + 0x10) += *(s16 *)((u8 *)arg0 + 0x5A) * (u32)D_800BE9E4;
-        *(s32 *)((u8 *)arg0 + 0x7C) += *(s16 *)((u8 *)arg0 + 0x5C) * D_800BE9E4;
-        *(s16 *)((u8 *)arg0 + 0x12) = (s16) (*(s32 *)((u8 *)arg0 + 0x7C) >> 3);
-        *(s16 *)((u8 *)arg0 + 0x14) += *(s16 *)((u8 *)arg0 + 0x5E) * (u32)D_800BE9E4;
+        temp_v0 = arg0->alpha;
+        arg0->velocityY = (s16) (arg0->velocityY - (arg0->settings.w * D_800BE9E4));
+        arg0->x += arg0->velocityX * (u32)D_800BE9E4;
+        arg0->unk_7C.w += arg0->velocityY * D_800BE9E4;
+        arg0->y = (s16) (arg0->unk_7C.w >> 3);
+        arg0->z += arg0->velocityZ * (u32)D_800BE9E4;
         temp_v0 -= D_800BE9E4 * 4;
         if (temp_v0 > 0) {
-            *(u8 *)((u8 *)arg0 + 0x8A) = (u8) temp_v0;
+            arg0->alpha = (u8) temp_v0;
             return;
         }
-        *(s8 *)((u8 *)arg0 + 0x6E) = 1;
+        arg0->disabled = 1;
     }
 }

@@ -8,21 +8,19 @@
  */
 
 s32 func_1505D024(void *, s32, u16, s32);
-extern s32 D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 void func_150AF200(s32 arg0, s32 arg1) {
     s32 delta;
 
     if (D_800CC3D4 == 0) {
-        delta = (s32)((u32)func_151149AC((u8)arg0) - (u32)D_800DBEF4);
-        delta /= 160;
-        if (*(s32 *)((u32)D_800DBF94 + (u32)delta * 4U) & 1) {
+        delta = (PlacedObject *)func_151149AC((u8)arg0) - D_800DBEF4;
+        if (D_800DBF94[delta] & 1) {
             func_1505D024(D_800CC2D0, 0x3F, 0x6E00, -1);
             return;
         }
-        delta = (s32)((u32)func_151149AC((u8)arg1) - (u32)D_800DBEF4);
-        delta /= 160;
-        if (*(s32 *)((u32)D_800DBF94 + (u32)delta * 4U) & 1) {
+        delta = (PlacedObject *)func_151149AC((u8)arg1) - D_800DBEF4;
+        if (D_800DBF94[delta] & 1) {
             func_1505D024(D_800CC2D0, 0x3F, 0xEE00, -1);
         }
     }

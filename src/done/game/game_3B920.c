@@ -24,7 +24,7 @@ void func_15008BE0(void);
 void func_1500ABA0(s32);
 void func_15012FE0(void);
 void func_15178EB0(void);
-extern void *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 extern s32 D_800BE4E0;
 extern s32 D_800DD198;
 
@@ -56,7 +56,7 @@ void func_1500E470(s32 arg0) {
     func_15008BE0();
     func_15008B90();
     func_1500E5C0();
-    temp_v0 = *((u8 *)D_800B0DF0 + 0xA);
+    temp_v0 = D_800B0DF0->initializer;
     if (temp_v0 != 0) {
         D_80082D90[temp_v0]();
     }
@@ -72,7 +72,7 @@ void func_1500E470(s32 arg0) {
 
 /*
  * This unit's .data section, 0x80082D90-0x80082E28 plus end-of-object padding to 0x80082E30:
- * the scene initializers func_1500E470 calls by the byte at 0xA of D_800B0DF0 (index 0 is unused).
+ * the scene initializers func_1500E470 calls by D_800B0DF0->initializer (index 0 is unused).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void (*D_80082D90[])(void) = {

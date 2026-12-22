@@ -93,24 +93,13 @@ void func_1510E8BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f
     func_1510E950((s16 *(**)[3])arg0, (s16 (*)[3])arg1, NULL, (f32 *)arg2, (f32 *)arg3, (s32 *)arg4, (s16 *)arg5, arg6, arg7, arg8, arg9,
                   (s32)arg10, (struct127 *)arg11, -10000.0f, 20000.0f, arg14);
 }
-typedef struct Game13BB20Record {
-    u8 unk_0[0x40];
-    s32 defaultFlags;
-    s32 *flags;
-    u8 unk_48[7];
-    u8 state;
-    u8 unk_50[8];
-    u16 start;
-    u8 unk_5A[0x46];
-} Game13BB20Record;
-
 s32 func_150A6568(s16, s16, s32 *, u16, s32, s32, s32, s32);
 s32 func_150A3A70(s32, s32);
 s32 func_150A43E0(s32, s32, s32, void *);
 void func_150A44F0(s32, void *, s32);
 s32 func_150A4FA0(s32, s32);
 void func_1510F800(s32);
-extern Game13BB20Record *D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, f32 *arg4, s32 *arg5, s16 *arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, s32 arg11, struct127 *arg12, f32 arg13, f32 arg14, s32 arg15) {
     s32 j;
@@ -332,10 +321,10 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                     }
                 } else if (layer == 2 && arg5 != NULL) {
                     D_800DBE60 = D_800D3300[bestIndex].id + 1;
-                    if (D_800DBEF4[D_800DBE60 - 1].flags != NULL) {
-                        *arg5 = D_800DBEF4[D_800DBE60 - 1].flags[index - D_800DBEF4[D_800DBE60 - 1].start];
+                    if (D_800DBEF4[D_800DBE60 - 1].materials != NULL) {
+                        *arg5 = D_800DBEF4[D_800DBE60 - 1].materials[index - D_800DBEF4[D_800DBE60 - 1].firstTriangle];
                     } else {
-                        *arg5 = D_800DBEF4[D_800DBE60 - 1].defaultFlags;
+                        *arg5 = D_800DBEF4[D_800DBE60 - 1].material;
                     }
                 } else if (arg5 != NULL) {
                     *arg5 = 0;
@@ -372,10 +361,10 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                             s32 group;
 
                             group = D_800D3300[j].id + 1;
-                            if (D_800DBEF4[group - 1].flags != NULL) {
-                                flags = D_800DBEF4[group - 1].flags[index - D_800DBEF4[group - 1].start];
+                            if (D_800DBEF4[group - 1].materials != NULL) {
+                                flags = D_800DBEF4[group - 1].materials[index - D_800DBEF4[group - 1].firstTriangle];
                             } else {
-                                flags = D_800DBEF4[group - 1].defaultFlags;
+                                flags = D_800DBEF4[group - 1].material;
                             }
                         } else {
                             flags = 0;
@@ -411,7 +400,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
         if (D_800DBE60 != 0 && arg8 - *arg3 < 10.0f) {
             s32 mask;
 
-            D_800DBEF4[D_800DBE60 - 1].state |= 0x84;
+            D_800DBEF4[D_800DBE60 - 1].flags |= 0x84;
             actorIndex = arg12 - D_800CC2D0;
             mask = 1 << actorIndex;
             D_800DBF94[D_800DBE60 - 1] |= mask;

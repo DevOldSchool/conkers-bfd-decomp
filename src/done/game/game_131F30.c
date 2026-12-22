@@ -17,18 +17,12 @@ typedef struct Game131F30Request {
     void *selected;
 } Game131F30Request;
 
-typedef struct Game131F30Slot {
-    u8 unk_0[0x72];
-    u8 kind;
-    u8 unk_73[0x2D];
-} Game131F30Slot;
-
 extern Game131F30Choices D_800A2380;
 extern Game131F30Choices D_800A238C;
 extern Game131F30Choices D_800A2398;
-extern Game131F30Slot *D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
-void func_15104A80(Game131F30Slot *arg0) {
+void func_15104A80(PlacedObject *arg0) {
     struct127 *selected;
     s32 mask;
     s32 index;
@@ -47,28 +41,28 @@ void func_15104A80(Game131F30Slot *arg0) {
             }
         }
     }
-    if ((arg0->kind == 0xF9) || (arg0->kind == 0xF8) || (arg0->kind == 0xF7)) {
+    if ((arg0->objectId == 0xF9) || (arg0->objectId == 0xF8) || (arg0->objectId == 0xF7)) {
         Game131F30Request request;
 
         request.selected = selected;
-        if (arg0->kind == 0xF9) {
+        if (arg0->objectId == 0xF9) {
             Game131F30Choices choicesF9 = D_800A2380;
 
             request.count = 9;
             request.choices = &choicesF9;
-        } else if (arg0->kind == 0xF8) {
+        } else if (arg0->objectId == 0xF8) {
             Game131F30Choices choicesF8 = D_800A238C;
 
             request.count = 9;
             request.choices = &choicesF8;
-        } else if (arg0->kind == 0xF7) {
+        } else if (arg0->objectId == 0xF7) {
             Game131F30Choices choicesF7 = D_800A2398;
 
             request.count = 9;
             request.choices = &choicesF7;
         }
         func_151494E0(&request, 0x35);
-    } else if (arg0->kind == 0xF6) {
+    } else if (arg0->objectId == 0xF6) {
         // RULE-EXCEPTION: frame, the reference reserves homes at sp+0x1C..0x20 below single.selected (sp+0x24) that no instruction touches; without this local the frame is 0x60 not 0x68 (score 117); an unused s32[2] also scores 0
         Game131F30Request single;
 

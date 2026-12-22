@@ -14,10 +14,10 @@ void *func_15083E90(u8);
 struct Blood36C3CActor;
 void func_15136C3C(struct Blood36C3CActor *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
-extern s32 D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 void func_150F2A60(s32 arg0) {
-    s32 resource;
+    PlacedObject *resource;
     s32 i;
     s32 index;
     struct127 *actor;
@@ -26,8 +26,8 @@ void func_150F2A60(s32 arg0) {
     if (D_800CC2D0[0].unk31C != NULL) {
         if (D_800CC5EC->unk120 == 0) {
             for (i = 0; i < 2; i++) {
-                resource = (s32)func_151149AC(0xFA - i);
-                index = (resource - D_800DBEF4) / 160;
+                resource = func_151149AC(0xFA - i);
+                index = resource - D_800DBEF4;
                 if (D_800DBF94[index] & 1) {
                     if (D_800CC40C != 0) {
                         func_15060F28((u8 *)&D_800CC2D0[D_800CC40C - 100], 0);

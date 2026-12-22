@@ -103,7 +103,7 @@ s32 func_1517E4A8(s32, void *, s32, s32, s32, s32, u8 *);
 s32 func_1517EAAC(f32, f32, f32, f32 *, f32 *);
 s32 func_1517EC1C(void *, s32 *);
 extern Game1AB530BytePair D_8008D004, D_8008D008, D_8008D00C;
-extern void *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 
 s32 func_1517E28C(s32 arg0, s32 arg1) {
     s32 depth;
@@ -127,7 +127,7 @@ s32 func_1517E28C(s32 arg0, s32 arg1) {
                 if (D_800DCDD0 == 0) {
                     skip = 1;
                 } else {
-                    position = D_8008CFFC[*((u8 *)D_800B0DF0 + 0x10)];
+                    position = D_8008CFFC[D_800B0DF0->unk_10];
                     if (func_1517EAAC(position[0], position[1], position[2], &node->field_C, &node->field_10) != 1) {
                         skip = 1;
                     }

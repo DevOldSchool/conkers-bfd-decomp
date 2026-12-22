@@ -35,19 +35,12 @@ typedef struct {
     u8 pad9[3];
 } Game1478C0Sequence;
 
-typedef struct Game1478C0Object {
-    u8 unk_00[0x1C];
-    s8 *unk_1C;
-    u8 unk_20[0x34];
-    u16 unk_54;
-} Game1478C0Object;
-
 extern Game1478C0Sequence D_80089324[];
 s32 func_1511A410(s8 *, s32 *);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_1510D874(s32, s32, s32, s32, s32);
 
-void func_1511A494(void *arg0, void *arg1, void *arg2) {
+void func_1511A494(PlacedObject *arg0, void *arg1, void *arg2) {
     s32 i;
     s32 loadedOffset;
     s32 kind;
@@ -73,7 +66,7 @@ void func_1511A494(void *arg0, void *arg1, void *arg2) {
                 kind |= 0x8000;
             }
         }
-        if (kind == 0xFF || kind == ((Game1478C0Object *)arg0)->unk_54) {
+        if (kind == 0xFF || kind == arg0->modelIndex) {
             selected = &D_80089324[i];
             break;
         }
@@ -83,7 +76,7 @@ void func_1511A494(void *arg0, void *arg1, void *arg2) {
     }
     packed = *(s32 *)arg1;
     if (packed == 0) {
-        result = func_1511A410(((Game1478C0Object *)arg0)->unk_1C, &upper);
+        result = func_1511A410((s8 *)arg0->commands, &upper);
         *(s32 *)arg1 = (upper << 16) | result;
     } else {
         upper = (packed >> 16) & 0xFFFF;
@@ -121,24 +114,24 @@ void func_1511A494(void *arg0, void *arg1, void *arg2) {
     *(s32 *)arg2 = (direction << 16) | position;
 }
 void func_15116110(void);
-void func_1511A494(void *, void *, void *);
+void func_1511A494(PlacedObject *, void *, void *);
 
-void func_1511A6FC(void *arg0) {
-    if (*(s32 *)((u8 *)arg0 + 0x3C) != 0) {
+void func_1511A6FC(PlacedObject *arg0) {
+    if (arg0->settings.w != 0) {
         func_15116110();
     }
-    func_1511A494(arg0, (u8 *)arg0 + 0x80, (u8 *)arg0 + 0x84);
+    func_1511A494(arg0, &arg0->unk_80, &arg0->unk_84);
 }
 s32 func_15022B08(s32, s32);
 void func_151162D4(void *);
-extern s32 D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
-void func_1511A738(void *arg0) {
+void func_1511A738(PlacedObject *arg0) {
     if ((D_800C35EA[0] == 1) &&
-        (func_15022B08(((s32)arg0 - D_800DBEF4) / 160, 0) != 0)) {
-        *(s32 *)((u8 *)arg0 + 0x7C) = 0;
-        *(f32 *)((u8 *)arg0 + 0x18) = 0.0f;
+        (func_15022B08(arg0 - D_800DBEF4, 0) != 0)) {
+        arg0->unk_7C.w = 0;
+        arg0->yOffset = 0.0f;
     }
     func_151162D4(arg0);
-    func_1511A494(arg0, (u8 *)arg0 + 0x80, (u8 *)arg0 + 0x84);
+    func_1511A494(arg0, &arg0->unk_80, &arg0->unk_84);
 }

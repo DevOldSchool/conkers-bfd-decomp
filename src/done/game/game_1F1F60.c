@@ -38,7 +38,7 @@ typedef struct Game1F1F60Hit {
     u8 type;
     s8 field_5A;
     u8 pad5B;
-    u8 *field_5C;
+    PlacedObject *field_5C;
     s32 field_60;
 } Game1F1F60Hit;
 
@@ -46,7 +46,7 @@ void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, 
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void func_151C2050(void *, Vec3f *, Vec3f *, s32, f32);
-extern u8 *D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *arg3, f32 *arg4, f32 arg5,
                   u8 arg6, Vec3f *arg7, Vec3f *arg8, u8 *arg9, u8 arg10, f32 arg11, void *arg12, s8 arg13,
@@ -90,7 +90,7 @@ s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *
         if (arg1->field_5C == NULL) {
             index = -1;
         } else {
-            index = (arg1->field_5C - D_800DBEF4) / 160;
+            index = arg1->field_5C - D_800DBEF4;
         }
         if (arg1->type == 0) {
             found = 0;
@@ -136,7 +136,7 @@ s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *
             if (index == -1) {
                 arg1->field_5C = NULL;
             } else {
-                arg1->field_5C = D_800DBEF4 + index * 160;
+                arg1->field_5C = &D_800DBEF4[index];
             }
         } else {
             *arg9 &= ~arg10;

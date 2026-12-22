@@ -111,10 +111,10 @@ typedef struct Game1CC3CEntry {
 
 void func_10004514(s32, s32, s32, s32);
 extern Game1CC3CEntry D_80084078[];
-extern u8 *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 
 void func_1501CC3C(void) {
-    s32 index = D_800B0DF0[0x2B];
+    s32 index = D_800B0DF0->unk_2B;
     s32 adjustment;
     s32 total;
 
@@ -2115,10 +2115,10 @@ void func_150222E0(s32 arg0, s32 arg1) {
 }
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 u8 *func_1505EEF4(s32);
-s32 func_15082A44(void *, s32, s32, s32, s32);
+s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 s32 func_15083E0C(u8);
 void func_1502225C(s32, s32);
-extern u8 *D_800D20FC;
+extern SpawnRecord *D_800D20FC;
 
 void func_15022398(s32 arg0, s32 arg1) {
     u8 *actor;
@@ -2143,7 +2143,7 @@ void func_15022398(s32 arg0, s32 arg1) {
                         *(s32 *)(actor + 0xF4) &= ~0x2A;
                     }
                 } else if (id < D_800D2100) {
-                    func_15082A44(D_800D20FC + id * 0x30, id, 0, arg1, 0);
+                    func_15082A44(&D_800D20FC[id], id, 0, arg1, 0);
                     actor = func_1505EEF4(id);
                     if (actor != NULL) {
                         func_1505E650(actor, 0, 0.0f, 0.0f, 0.0f, 0.0f, 1);
@@ -2233,7 +2233,7 @@ void func_150227BC(s32 arg0) {
 
     count = &D_800C354A[arg0];
     for (i = 0; i < *count; i++) {
-        *(s8 *)((u8 *)func_151149AC(D_800C3550[arg0][i]) + 0x6E) = 1;
+        ((PlacedObject *)func_151149AC(D_800C3550[arg0][i]))->disabled = 1;
     }
 }
 void func_15022398(s32, s32);
@@ -2325,14 +2325,14 @@ s32 func_150229E4(void *arg0) {
     }
     return 0;
 }
-extern s32 D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 s32 func_15022B08(s32 arg0, s32 arg1) {
     s32 i;
 
     for (i = 0; i < D_800C363A[arg1]; i++) {
         if ((((u16 *)D_800C35C8[arg1])[i] != 0) &&
-            (((u8 *)D_800C35F0[arg1])[i * 8 + 2] == ((u8 *)D_800DBEF4)[arg0 * 0xA0 + 0x72])) {
+            (((u8 *)D_800C35F0[arg1])[i * 8 + 2] == D_800DBEF4[arg0].objectId)) {
             return 1;
         }
     }

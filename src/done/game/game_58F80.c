@@ -463,7 +463,7 @@ void func_1502D54C(s32, void *);
 void func_1502D630(struct127 *, s32 *, s32);
 void *func_1502CCFC(Game58F80Command *, s32, void *, s32, s32, s32 *, s32, s32);
 u8 func_150849CC(void *, s32 *);
-extern void *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 
 s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 selected;
@@ -496,7 +496,7 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         func_150849CC((&D_800CC2D0[arg1]), &selected);
     }
     func_1502D54C(arg1, color);
-    if (*(s16 *)((u8 *)D_800B0DF0 + 0x3E) != 0) {
+    if (D_800B0DF0->fogMode != 0) {
         func_1502D630((&D_800CC2D0[arg1]), color, arg2);
     } else {
         color[3] = 0xFF;
@@ -612,7 +612,7 @@ void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 ar
         { Game58F80Command *g = dl++; g->first = 0xD9FFFFFF; g->second = 0x400; }
     }
     enabled = 1;
-    fogMode = *(s16 *)((u8 *)D_800B0DF0 + 0x3E);
+    fogMode = D_800B0DF0->fogMode;
     kind = actor[0x66] & 0xC;
     if (kind == 0xC) {
         { Game58F80Command *g = dl++; g->first = 0xD9FFFFFF; g->second = 0x20000; }

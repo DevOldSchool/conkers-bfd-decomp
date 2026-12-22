@@ -2420,7 +2420,7 @@ void func_1505A9AC(struct127 *actor, f32 floor) {
 }
 
 void func_1506E5FC(void);
-extern void *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 
 void func_1505B5F8(u8 *arg0, f32 arg1) {
     f32 previousSpeed;
@@ -2449,7 +2449,7 @@ void func_1505B5F8(u8 *arg0, f32 arg1) {
         *(f32 *)(arg0 + 0x28) = height - arg1;
         if (height <= arg1) {
             *(s32 *)(arg0 + 0xF4) |= 0x8000;
-            step = ((u8 *)D_800B0DF0)[0x13];
+            step = D_800B0DF0->unk_13;
             if (step != 0 && previousSpeed != 0.0f) {
                 func_15174690(D_800C3E78, 0, 0x1000 / step, 0, 0x199, 4, 0xAA, 0xFF, 0);
             }
@@ -5534,7 +5534,7 @@ void func_150615DC(void *);
 extern Game83300SwapView *D_800DBFF0;
 
 void func_15062800(struct127 *arg0, struct127 *arg1) {
-    struct129 *header;
+    SpawnRecord *header;
     s32 i;
     struct127 copy;
     s32 owner;
@@ -5829,10 +5829,10 @@ void func_15063168(struct127 *arg0) {
         }
     }
 }
-s32 func_15082A44(void *, s32, s32, s32, s32);
+s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 
 void func_15063254(struct127 *arg0, s32 arg1, s32 arg2, f32 arg3) {
-    struct129 *ptr;
+    SpawnRecord *ptr;
     s32 sp50;
     s32 index;
     struct108 *saved;
@@ -5846,11 +5846,11 @@ void func_15063254(struct127 *arg0, s32 arg1, s32 arg2, f32 arg3) {
 
     sp50 = arg0->unk13F;
     ptr = arg0->unk144;
-    ptr->unk4 = arg1;
-    ptr->unk3 = arg2;
-    ptr->unk20 = arg3;
-    ptr->unk24 = arg3;
-    ptr->unk2 = 0;
+    ptr->kind = arg1;
+    ptr->interactionState = arg2;
+    ptr->xzScale = arg3;
+    ptr->yScale = arg3;
+    ptr->inactive = 0;
     saved = arg0->camera;
     x = arg0->x_position;
     y = arg0->y_position;

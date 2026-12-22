@@ -728,7 +728,7 @@ s32 func_1510D0EC(s32, s32 *, s32, s32);
 s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
 u32 *func_1515E544(u32 *, s32, u8, u8, s32);
 Game5D2C0Command *func_15035D6C(Game5D2C0Command *, u8 *, s32, s32, s32);
-extern u8 *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 extern struct Game18A8F0Light *D_800D9E28[14];
 
 s32 func_150311C4(Game5D2C0Command *dl, u8 *arg1, u8 *arg2, s32 arg3, s32 arg4) {
@@ -770,14 +770,14 @@ s32 func_150311C4(Game5D2C0Command *dl, u8 *arg1, u8 *arg2, s32 arg3, s32 arg4) 
         return (s32)dl;
     }
     func_1502D54C((struct127 *)arg2 - D_800CC2D0, color);
-    if (*(s16 *)(D_800B0DF0 + 0x3E) != 0) {
+    if (D_800B0DF0->fogMode != 0) {
         func_1502D630((u8 *)&D_800CC2D0[(struct127 *)arg2 - D_800CC2D0], color, arg3);
     } else {
         color[3] = 0xFF;
     }
     func_1502CC34(arg2, arg3, alpha, color, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
     enabled = 1;
-    fogMode = *(s16 *)(D_800B0DF0 + 0x3E);
+    fogMode = D_800B0DF0->fogMode;
     kind = arg2[0x66] & 0xC;
     if (kind == 0xC) {
         { Game5D2C0Command *g = dl++; g->w0 = 0xD9FFFFFF; g->w1 = 0x20000; }

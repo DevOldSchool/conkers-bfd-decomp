@@ -749,18 +749,13 @@ typedef struct Game1B1600Owner {
     u8 locked;
 } Game1B1600Owner;
 
-typedef struct Game1B1600Settings {
-    u8 unk_00[0x1E];
-    u16 shadowLevel;
-} Game1B1600Settings;
-
 void *func_10003C40(s32, s32, s32, s32);
 s32 func_151873E4(s32, s32, s32, s32, s32, s32, s32);
 void func_10004074(void *);
 void *func_10022EC0(void *, const void *, u32);
 s32 func_1503DA9C(struct127 *, s32, s32, s32);
 u8 func_150849CC(struct127 *, s32 *);
-extern Game1B1600Settings *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 
 /* Rare's packed four-triangle command (0x10): twelve 5-bit vertex indices, the third split across the words. */
 #define gSP4Triangles(pkt, v00, v01, v02, v10, v11, v12, v20, v21, v22, v30, v31, v32)          \
@@ -994,24 +989,10 @@ void func_150A44F0(s32, void *, s32);
 
 s32 func_150A5E44(void *, s32, s32, s32);
 void func_1510F800(s32);
-extern void *D_800DBEF4;
-
-typedef struct {
-    u8 pad0[0x10];
-    s16 x;
-    u8 pad12[2];
-    s16 z;
-    u8 pad16[0x39];
-    u8 flags;
-    u16 width;
-    u16 depth;
-    u8 pad54[0x1A];
-    u8 hidden;
-    u8 pad6F[0x31];
-} Game1873E4Entry;
+extern PlacedObject *D_800DBEF4;
 
 s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    Game1873E4Entry *entry;
+    PlacedObject *entry;
     s32 count;
     s32 i;
     s32 radius;
@@ -1027,8 +1008,8 @@ s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     D_800DF0F4 = arg1 + arg2;
     count = 0;
     for (i = 0; i < D_800DBEF0; i++) {
-        entry = &((Game1873E4Entry *)D_800DBEF4)[i];
-        if (entry->hidden != 0) {
+        entry = &D_800DBEF4[i];
+        if (entry->disabled != 0) {
             continue;
         }
         if (entry->flags & 0x60) {

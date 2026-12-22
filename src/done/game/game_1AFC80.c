@@ -117,26 +117,9 @@ void func_150A8050(void *, f32, f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 f32 func_15182F58(s32, s32);
 
-typedef struct {
-    u8 pad00[0x10];
-    s16 x, y, z;
-    u16 vertexCount;
-    u8 pad18[0x88];
-} Game1AFC80Placement;
+extern PlacedObject *D_800DBEF4;
 
-typedef struct {
-    u8 unk00[0x10];
-    s16 x, y, z;
-    u8 unk16[0xA];
-    Vtx *vertices[2];
-    Vtx *source;
-    u8 unk2C[0x10];
-    s32 bank;
-} Game1AFC80Water;
-
-extern s32 D_800DBEF4;
-
-void func_15182C5C(Game1AFC80Water *water) {
+void func_15182C5C(PlacedObject *water) {
     s32 bank, i, sample, next;
     f32 weighted[2];
     f32 position, fraction;
@@ -145,11 +128,11 @@ void func_15182C5C(Game1AFC80Water *water) {
     s32 height;
     Vtx *vertices;
 
-    bank = water->bank;
+    bank = water->settings.w;
     vertices = water->vertices[D_800BE9C0];
     func_150A8050(matrix, 0.0f, -D_8008D050[D_800DDE54[bank]].unk_10, 0.0f);
-    for (i = 0; i < ((Game1AFC80Placement *)D_800DBEF4)[D_8008D050[D_800DDE54[bank]].unk_12].vertexCount; i++) {
-        position = func_15182F58(water->source[i].v.ob[2], bank);
+    for (i = 0; i < D_800DBEF4[D_8008D050[D_800DDE54[bank]].unk_12].vertexCount; i++) {
+        position = func_15182F58(water->sourceVertices[i].v.ob[2], bank);
         sample = position;
         next = sample + 1;
         if (next >= 40) {
@@ -160,8 +143,8 @@ void func_15182C5C(Game1AFC80Water *water) {
         weighted[1] = D_800DDE60[bank][next].component2 * fraction;
         height = weighted[0] + weighted[1];
         height >>= 4;
-        func_150A7960(matrix, water->source[i].v.ob[0], water->source[i].v.ob[1] + height,
-                      water->source[i].v.ob[2], &x, &y, &z);
+        func_150A7960(matrix, water->sourceVertices[i].v.ob[0], water->sourceVertices[i].v.ob[1] + height,
+                      water->sourceVertices[i].v.ob[2], &x, &y, &z);
         vertices[i].v.ob[0] = water->x + x;
         vertices[i].v.ob[1] = water->y + y;
         vertices[i].v.ob[2] = water->z + z;
@@ -185,7 +168,7 @@ typedef struct {
 } Game1AFC80Contribution;
 
 extern Game1AFC80Contribution D_8008D066[];
-extern s32 D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 void func_150A8050(void *, f32, f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
@@ -209,9 +192,9 @@ s32 func_15182FDC(struct127 *actor, s32 arg1, s32 arg2) {
         return 0;
     }
     index = D_8008D050[D_800DDE54[arg2]].unk_12;
-    originX = ((Game1AFC80Placement *)D_800DBEF4)[index].x;
-    originY = ((Game1AFC80Placement *)D_800DBEF4)[index].y;
-    originZ = ((Game1AFC80Placement *)D_800DBEF4)[index].z;
+    originX = D_800DBEF4[index].x;
+    originY = D_800DBEF4[index].y;
+    originZ = D_800DBEF4[index].z;
     if (actor->y_position < D_800DDE60[arg2][arg1].component2 * 0.0625f + originY - 300.0f || D_800DDE60[arg2][arg1].component2 * 0.0625f + originY + 300.0f < actor->y_position) {
         return 0;
     }

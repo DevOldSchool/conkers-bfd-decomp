@@ -10,7 +10,7 @@ typedef void (*Game32F10Callback)(void *);
 
 /*
  * This unit's .data section, 0x80082B40-0x80082BAC plus end-of-object padding to 0x80082BB0:
- * the scene callbacks func_15005A60 calls by the byte at 0xE of D_800B0DF0 (index 0 is unused).
+ * the scene callbacks func_15005A60 calls by D_800B0DF0->unk_E (index 0 is unused).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Game32F10Callback D_80082B40[] = {
@@ -27,12 +27,12 @@ Game32F10Callback D_80082B40[] = {
     (Game32F10Callback)func_15006010, (Game32F10Callback)func_15006140,
     (Game32F10Callback)func_15006170,
 };
-extern void *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 
 void func_15005A60(void *arg0, s16 arg1) {
     u8 temp_v0;
 
-    temp_v0 = *(u8 *)((u8 *)D_800B0DF0 + 0xE);
+    temp_v0 = D_800B0DF0->unk_E;
     if (temp_v0 != 0) {
         D_80082B40[temp_v0](arg0);
     }

@@ -19,17 +19,11 @@ void func_15000AC0(void) {
     D_800D9E64 = 0;
 }
 
-typedef struct Game2DF70State {
-    u8 unk_0[5];
-    u8 color[3];
-    u8 mode;
-    u8 selection;
-} Game2DF70State;
 s32 func_10003C40(s32, s32, s32, s32);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_15111858(void);
 s32 func_1502B7F0(void **, s32, ...);
-extern Game2DF70State *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 
 void func_15000AD0(s32 arg0) {
     s32 mode;
@@ -988,7 +982,7 @@ s32 func_15002FA0(s32 arg0) {
     return arg0 ^ 0xF0F0F0F0;
 }
 
-extern Game2DF70State *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 void func_150AD770(void);
 void func_151EF040(s32, s32 *);
@@ -1005,7 +999,7 @@ void func_15002FB4(s32 arg0) {
 
     sp3C = func_1502B6BC(&sp34, 0, &sp38, 2, 0x15, arg0);
     if ((sp38 != 0) && ((*(s32 *)((u8 *)sp3C + 4) << 8) != 0)) {
-        D_800B0DF0 = *(void **)sp3C;
+        D_800B0DF0 = *(SceneHeader **)sp3C;
         if (sp34 == 0) {
             D_8003C8E0 = 0x0C000037;
             func_150AD770();
@@ -1018,9 +1012,9 @@ void func_15002FB4(s32 arg0) {
     func_151EF040(func_15002FA0(0x40F0FAAC), &sp2CState.value);
     sp2CState.value = func_15002FA0(sp2CState.value);
     if (sp2CState.value != -0x184FF0F7) {
-        *((u8 *)D_800B0DF0 + 0x12) = (u8)((u32)*((u8 *)D_800B0DF0 + 0x12) >> 1);
+        D_800B0DF0->lookupCount = (u8)((u32)D_800B0DF0->lookupCount >> 1);
     }
-    temp_v1 = *((u8 *)D_800B0DF0 + 0x12);
+    temp_v1 = D_800B0DF0->lookupCount;
     if (temp_v1 != 0) {
         D_800D2F3C = temp_v1;
         D_800D2F40 = *(u16 **)((u8 *)sp3C + 8);
@@ -1028,8 +1022,8 @@ void func_15002FB4(s32 arg0) {
         D_800D2F3C = 0;
         D_800D2F40 = 0;
     }
-    if ((D_8008FD90 >= 2) && (*((u8 *)D_800B0DF0 + 8) == 4)) {
-        *((u8 *)D_800B0DF0 + 8) = 2;
+    if ((D_8008FD90 >= 2) && (D_800B0DF0->mode == 4)) {
+        D_800B0DF0->mode = 2;
     }
 }
 

@@ -17,16 +17,11 @@ typedef struct Game1C2050Owner {
     Game1C2050Player *player;
 } Game1C2050Owner;
 
-typedef struct {
-    u8 pad0[0x2C];
-    s16 id;
-} Game1C2050Scene;
-
 void func_1000E7A0(u32, s32);
 s32 func_100114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 s32 func_1510F8CC(s32);
 s32 func_1000B060(f32, f32, u32);
-extern Game1C2050Scene *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 
 void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
                     Vec3f *arg2, s32 arg3, f32 arg4) {
@@ -40,7 +35,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
 
     if (arg0 != 0) {
         if (D_800BE616 != 0 || (player = arg0->player) == 0) {
-            scene = D_800B0DF0->id;
+            scene = D_800B0DF0->music.tracks[0].id;
             if (scene == 0x24 || scene == 0x13 || scene == 0x4D || scene == 0x85 || scene == 0x93) {
                 func_100114D0((s32)arg1->x, (s32)arg1->y, (s32)arg1->z,
                     0x7FFF, 0x3E8, 0x64, &pan, &volume, 0);
@@ -50,7 +45,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
                 }
             }
         } else {
-            playerScene = D_800B0DF0->id;
+            playerScene = D_800B0DF0->music.tracks[0].id;
             if (playerScene == 0x24 || playerScene == 0x13) {
                 intensity = 255.0f - arg4 * D_800AAA30;
                 if (intensity > 16.0f) {
@@ -1149,10 +1144,10 @@ void func_151C4510(void *arg0, void *arg1, f32 arg2) {
 }
 typedef void (*Game1EF500DoneCallback)(s32);
 extern Game1EF500DoneCallback D_8008FBD0[];
-extern s32 D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 s32 func_151C455C(s32 arg0, u8 *arg1, f32 arg2) {
-    s32 temp_v1;
+    PlacedObject *object;
     s32 var_v1;
     s8 temp_v0;
 
@@ -1160,9 +1155,9 @@ s32 func_151C455C(s32 arg0, u8 *arg1, f32 arg2) {
     *(f32 *)(arg1 + 0x8C) -= arg2;
     if (*(f32 *)(arg1 + 0x8C) <= 0.0f) {
         if ((D_800E0940 != 0) && (arg1[0] & 1)) {
-            temp_v1 = *(s32 *)(arg1 + 0x84);
-            if (temp_v1 != 0) {
-                D_800E0940(arg1 + 0x30, (temp_v1 - D_800DBEF4) / 160);
+            object = *(PlacedObject **)(arg1 + 0x84);
+            if (object != NULL) {
+                D_800E0940(arg1 + 0x30, object - D_800DBEF4);
             }
         }
         if (arg1[0] & 2) {

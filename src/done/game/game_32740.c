@@ -153,7 +153,7 @@ void func_15125924(u8 *);
 void func_1512D66C(void *);
 void func_1512D6F0(void *);
 void func_151298C0(u8 *, s32, void *);
-extern void *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 
 void func_150054C4(u8 *view, u32 index, s16 resource, s32 mode) {
     Game32740View *state = (Game32740View *)view;
@@ -190,7 +190,7 @@ void func_150054C4(u8 *view, u32 index, s16 resource, s32 mode) {
     state->field272 = -1;
     state->field5FA = 1;
     state->field3E8 = 1;
-    state->field67C = (f32)(u32)*(u16 *)((u8 *)D_800B0DF0 + 2);
+    state->field67C = (f32)(u32)D_800B0DF0->unk_2;
     state->field2B0.x = state->field2A4.x;
     state->field2B0.y = state->field2A4.y;
     state->field2B0.z = state->field2A4.z;

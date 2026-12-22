@@ -6,19 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
-typedef struct Game3FC60Scene {
-    u8 pad0[0x21];
-    u8 flags;
-} Game3FC60Scene;
-
-typedef struct Game3FC60Record {
-    u8 pad0[0x16];
-    u16 count;
-    u8 pad18[0x10];
-    Vtx *colors;
-    u8 pad2C[0x74];
-} Game3FC60Record;
-
 typedef struct Game3FC60Group {
     s32 pad0;
     u16 *indices;
@@ -29,9 +16,9 @@ void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_15012C84(Vtx *, s32);
 void func_15012ED8(Gfx *);
-extern Game3FC60Scene *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 extern Game3FC60Group **D_800B0E30;
-extern Game3FC60Record *D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 void func_150127B0(void) {
     s32 total;
@@ -51,7 +38,7 @@ void func_150127B0(void) {
         }
         if (D_800B0DF0->flags & 2) {
             for (i = 0; i < D_800DBEF0; i++) {
-                total += D_800DBEF4[i].count;
+                total += D_800DBEF4[i].vertexCount;
             }
         }
         D_800BE510[0] = func_10003C40(total * 3, 1, 0, 0);
@@ -74,9 +61,9 @@ void func_150127B0(void) {
         if (D_800B0DF0->flags & 2) {
             D_800BE524 = func_10003C40(D_800DBEF0 * 2, 1, 0, 0);
             for (i = 0; i < D_800DBEF0; i++) {
-                if (D_800DBEF4[i].count != 0) {
+                if (D_800DBEF4[i].vertexCount != 0) {
                     D_800BE524[i] = D_800BE528;
-                    func_15012C84(D_800DBEF4[i].colors, D_800DBEF4[i].count);
+                    func_15012C84(D_800DBEF4[i].sourceVertices, D_800DBEF4[i].vertexCount);
                 } else {
                     D_800BE524[i] = 0xFFFF;
                 }
@@ -96,7 +83,7 @@ void func_150127B0(void) {
                     if (i < 4) {
                         colors = D_800B0E10[i];
                     } else {
-                        colors = D_800DBEF4[i - 4].colors;
+                        colors = D_800DBEF4[i - 4].sourceVertices;
                     }
                     for (k = 0; k < groups[j].count; k++) {
                         D_800BE520[i][j][k][0] = colors[groups[j].indices[k]].v.cn[0];

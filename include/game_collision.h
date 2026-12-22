@@ -17,7 +17,7 @@ typedef struct Game71820Hit {
     u8 flags;
     u8 active;
     u8 pad1E[2];
-    s32 field20;
+    PlacedObject *field20;
 } Game71820Hit;
 
 #endif

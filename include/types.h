@@ -4,6 +4,12 @@
 /* Base types come from the pinned SDK (lib/ultralib), so SDK headers can be included. */
 #include "../lib/ultralib/include/PR/ultratypes.h"
 
+/* PlacedObject holds display lists and vertices; IDO needs the F3DEX2 command set selected first. */
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
+
 /*
  * Shared structure layouts used by matched game C.
  * Keep private/partial structures in their owning source file; promote here
@@ -197,20 +203,43 @@ typedef struct {
     s16 unk1AA;
 } struct126;
 
-typedef struct {
-    u16 unk0;
-    u8  unk2;
-    u8  unk3;
-    u8  unk4;
-    u8  pad5[0x9];
-    u8  unkE;
-    u8  unkF;
-    u8  pad10[0x8];
-    s32 unk18;
-    u8  unk1C[0x4];
-    f32 unk20;
-    f32 unk24;
-} struct129;
+/*
+ * One spawn record, 48 bytes. D_800D20FC holds D_800D2100 of them: five for the players, then bank 0E's list of
+ * the current scene. func_15082A44 builds an actor from one and keeps its address in struct127.unk144.
+ * Evidence: docs/evidence/data-layout/us_spawn_records.md
+ */
+typedef struct SpawnRecord {
+    u16 spawnFlags;
+    u8  inactive;
+    u8  interactionState;
+    u8  kind;  // the actor's id
+    u8  unk_5;
+    s16 x;
+    s16 y;
+    s16 z;
+    u8  heading;
+    u8  unk_D;
+    u8  unk_E;
+    u8  unk_F;
+    u8  unk_10;
+    u8  unk_11;
+    u8  unk_12;
+    u8  unk_13;
+    s16 unk_14;
+    u8  unk_16[0x2];
+    s32 flags;  // the actor's unkF8
+    u8  unk_1C;
+    u8  unk_1D;
+    u8  unk_1E[0x2];
+    f32 xzScale;
+    f32 yScale;
+    u8  id;  // the actor's unique_id
+    u8  unk_29;
+    u16 unk_2A;  // radius
+    u16 unk_2C;
+    u8  unk_2E;
+    u8  unk_2F;
+} SpawnRecord;
 
 typedef struct {
     u8 pad[0xEC];
@@ -445,7 +474,7 @@ struct struct127 {
     u8  unk13F;  // used; own index in the actor table
     u8  unk140;
     u8  pad141[0x3];
-    struct129 *unk144; // used
+    SpawnRecord *unk144; // used
     f32 unk148;
     /* 0x14C */ f32 xz_scale;
     /* 0x150 */ f32 y_scale;
@@ -982,5 +1011,145 @@ typedef struct AllocatorFreeBlock {
     struct AllocatorFreeBlock *nextFree;
     struct AllocatorFreeBlock *prevFree;
 } AllocatorFreeBlock;
+
+/*
+ * One placed object of the current level, 0xA0 bytes. func_150039E0 allocates D_800DBEF0 of them behind
+ * D_800DBEF4, the level's own placements first and D_800DBF98 extra ones last.
+ * unk_7C, unk_80 and unk_84 belong to the update callback, so their type depends on the object's kind.
+ */
+typedef struct PlacedObject {
+    f32 angleX;  // degrees
+    f32 angleY;
+    f32 angleZ;
+    void *model;  // NULL when a level model is shared
+    s16 x;
+    s16 y;
+    s16 z;
+    u16 vertexCount;
+    f32 yOffset;
+    Gfx *commands;
+    Vtx *vertices[2];  // one buffer per frame
+    Vtx *sourceVertices;
+    f32 scaleX;
+    f32 scaleY;
+    f32 scaleZ;
+    void (*update)(struct PlacedObject *);
+    union {
+        s32 w;
+        s16 h[2];
+    }   settings;  // packed parameters of the update callback
+    s32 material;  // surface flags of every triangle when materials is NULL
+    s32 *materials;  // surface flags per triangle
+    u8  unk_48[0x4];
+    u8  unk_4C;  // 0 drops the object at unk_94
+    u8  unk_4D;
+    u8  unk_4E;  // 3 has no transform of its own, 0x64 plus an actor index follows that actor
+    u8  flags;
+    u16 width;
+    u16 depth;
+    u16 modelIndex;  // 0x8000 marks a shared level model
+    u16 triangleCount;
+    u16 firstTriangle;  // in D_800DBE3C
+    s16 velocityX;
+    s16 velocityY;
+    s16 velocityZ;
+    f32 spinX;  // degrees
+    f32 spinY;
+    f32 spinZ;
+    u16 effectFlags;
+    u8  disabled;
+    u8  viewMask;  // one bit per view that shows the object; 0x40 calls update
+    u8  flags70;  // 8 removes the object; the upper nibble counts the objects drawn with it
+    u8  index;
+    u8  objectId;
+    u8  state;  // the lower two bits are the state, the others flags
+    u16 sound;
+    u8  unk_76[0x2];
+    void (*contact)(struct PlacedObject *, struct127 *);
+    union {
+        s32 w;
+        f32 f;
+        void *p;
+    }   unk_7C;
+    union {
+        s32 w;
+        f32 f;
+    }   unk_80;
+    union {
+        s32 w;
+        f32 f;
+    }   unk_84;
+    u16 fadeRange;
+    u8  alpha;
+    u8  viewAlpha[4];
+    u8  unk_8F;
+    u16 range;  // draw distance, 0 for the default
+    u8  unk_92;  // 0 ignores contacts by actors whose unk127 is 0xFF
+    u8  unk_93;
+    void *unk_94;  // made by func_1510D970
+    s32 unk_98;
+    s32 unk_9C;
+} PlacedObject;
+
+/* One music track of a scene. */
+typedef struct SceneMusicTrack {
+    s16 id;
+    u16 volume;
+    u16 fade;
+} SceneMusicTrack;
+
+/* The music settings of a scene, copied whole by func_150000B0. */
+typedef struct SceneMusic {
+    SceneMusicTrack tracks[2];
+    u8  mode;
+    u8  unk_D;
+} SceneMusic;
+
+/*
+ * Header of the current scene, the 76-byte first child of its bank 15 record (D_800B0DF0, set by func_15002FB4).
+ * Evidence: docs/evidence/data-layout/us_scene_headers.md
+ */
+typedef struct SceneHeader {
+    u16 unk_0;  // D_800D9B1C, the default draw distance of placed objects
+    u16 unk_2;  // D_800D9B20
+    u8  unk_4;
+    u8  color[3];
+    u8  mode;  // index into D_800891D8
+    u8  selection;  // index into D_800891BC
+    u8  initializer;  // index into D_80082D90, 0 for none
+    u8  updateCallback;  // index into D_8008CD04, 0 for none
+    u8  firstDrawCallback;  // index into D_8008CD74, 0 for none
+    u8  secondDrawCallback;  // index into D_8008CD7C, 0 for none
+    u8  unk_E;  // index into D_80082B40, 0 for none
+    u8  unk_F;  // index into D_80089670, 0 for none
+    u8  unk_10;  // index into D_8008CFFC
+    s8  unk_11;
+    u8  lookupCount;  // number of IDs in the record's second child
+    u8  unk_13;
+    u8  unk_14;  // 1 compares heights with threshold
+    u8  unk_15;
+    s16 threshold;
+    u16 unk_18;  // number of 14-byte records func_1500BEC0 allocates
+    u16 matrixCount;
+    u16 commandCount;  // display-list length, 0 for the default
+    u16 shadowLevel;
+    u8  unk_20;
+    u8  flags;
+    u8  unk_22[0x7];
+    u8  unk_29;  // index into D_800A2CD0
+    u8  unk_2A;
+    u8  unk_2B;
+    SceneMusic music;
+    s16 unk_3A;
+    s16 unk_3C;
+    s16 fogMode;
+    s16 unk_40;
+    u8  unk_42[4];
+    s8  unk_46;  // index into D_8008CC70, -1 for none
+    u8  unk_47[0x2];
+    u8  unk_49;  // index into D_80086004, 0 for none
+    u8  unk_4A;  // index into D_8008600C, 0 for none
+    u8  assetList;  // index into D_80082B20, 0 for none
+} SceneHeader;
 
 #endif

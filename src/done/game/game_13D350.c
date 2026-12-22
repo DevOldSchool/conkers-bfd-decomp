@@ -24,7 +24,7 @@ s32 func_151108C4(f32, f32, f32, f32, f32);
 void *func_1501A490(void *, s16, s32, s32, s32, s32);
 extern void *D_800DBFF0;
 extern struct Game13D350Record *D_800BE628;
-extern struct Game13D350State *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 extern Game13D350ViewDraw D_800891D8[];
 
 Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
@@ -103,7 +103,7 @@ Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
     }
     visible = func_151108C4(x, y, z, pitch, yaw);
     if (visible != 0) {
-        arg0 = (Game13D350ViewWord *)D_800891D8[((u8 *)D_800B0DF0)[8]]((struct Game13D350Command *)arg0, x, y, z, pitch, yaw, roll, visible);
+        arg0 = (Game13D350ViewWord *)D_800891D8[D_800B0DF0->mode]((struct Game13D350Command *)arg0, x, y, z, pitch, yaw, roll, visible);
     }
     arg0 = func_1501A490(arg0, D_80082FA6, 0, 0, 0, 0);
     { Game13D350ViewWord *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x400; }
@@ -325,15 +325,6 @@ s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     }
     return result;
 }
-typedef struct Game13D350State {
-    u8 pad0[5];
-    u8 unk_5;
-    u8 unk_6;
-    u8 unk_7;
-    u8 mode;
-    u8 selection;
-} Game13D350State;
-
 typedef struct Game13D350Tile {
     s32 image;
     s32 index;
@@ -341,7 +332,7 @@ typedef struct Game13D350Tile {
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 s32 func_150A6210(f32 *, f32, f32, f32, f32, f32, f32);
-extern Game13D350State *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 
 Game13D350Command *func_15110CFC(Game13D350Command *arg0, Vtx **arg1, s32 arg2, s32 arg3, s32 arg4,
                                  u32 width, u32 height, u32 tileWidth, u32 tileHeight, f32 arg9, f32 arg10,
@@ -555,7 +546,7 @@ void func_10004074(s32);
 void func_1510D694(s32);
 void func_15111858(void);
 s32 func_1502B7F0(void **, s32, ...);
-extern Game13D350State *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 
 void func_1511172C(s32 arg0) {
     s32 i;
@@ -713,9 +704,9 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
         arg0 = func_15110544(arg0, (s32)D_800BE628[D_80082FA4].unk_2C, (s32)D_800BE628[D_80082FA4].unk_24, (s32)(D_800BE628[D_80082FA4].unk_30 - 1.0f),
                              (s32)D_800BE628[D_80082FA4].unk_28, 0, 0, 0);
     }
-    color[0] = D_800B0DF0->unk_5;
-    color[1] = D_800B0DF0->unk_6;
-    color[2] = D_800B0DF0->unk_7;
+    color[0] = D_800B0DF0->color[0];
+    color[1] = D_800B0DF0->color[1];
+    color[2] = D_800B0DF0->color[2];
     { Game13D350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
     if (color[0] + color[1] + color[2] == 0x2FD) {
         { Game13D350Command *command = arg0++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFCF279; }

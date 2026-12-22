@@ -11,24 +11,12 @@ void func_151150B0(s32 arg0) {
 
 }
 
-typedef struct Game142560Rotation {
-    f32 angleX;
-    f32 angleY;
-    f32 angleZ;
-    u8 pad0C[0x30];
-    s32 packedSpeed;
-    u8 pad40[0x20];
-    f32 deltaX;
-    f32 deltaY;
-    f32 deltaZ;
-} Game142560Rotation;
-
-void func_151150BC(Game142560Rotation *arg0) {
+void func_151150BC(PlacedObject *arg0) {
     f32 angle;
     f32 full_turn = 360.0f;
 
-    arg0->deltaZ = ((arg0->packedSpeed >> 16) * D_800BE9E4) * 0.00390625f;
-    arg0->angleZ = arg0->angleZ + arg0->deltaZ;
+    arg0->spinZ = ((arg0->settings.w >> 16) * D_800BE9E4) * 0.00390625f;
+    arg0->angleZ = arg0->angleZ + arg0->spinZ;
     angle = arg0->angleZ;
     if (angle < 0.0f) {
         arg0->angleZ = angle + full_turn;
@@ -39,12 +27,12 @@ void func_151150BC(Game142560Rotation *arg0) {
     }
 }
 
-void func_1511515C(Game142560Rotation *arg0) {
+void func_1511515C(PlacedObject *arg0) {
     f32 angle;
     f32 full_turn = 360.0f;
 
-    arg0->deltaY = ((arg0->packedSpeed >> 16) * D_800BE9E4) * 0.00390625f;
-    arg0->angleY = arg0->angleY + arg0->deltaY;
+    arg0->spinY = ((arg0->settings.w >> 16) * D_800BE9E4) * 0.00390625f;
+    arg0->angleY = arg0->angleY + arg0->spinY;
     angle = arg0->angleY;
     if (angle < 0.0f) {
         arg0->angleY = angle + full_turn;
@@ -55,12 +43,12 @@ void func_1511515C(Game142560Rotation *arg0) {
     }
 }
 
-void func_151151FC(Game142560Rotation *arg0) {
+void func_151151FC(PlacedObject *arg0) {
     f32 angle;
     f32 full_turn = 360.0f;
 
-    arg0->deltaX = ((arg0->packedSpeed >> 16) * D_800BE9E4) * 0.00390625f;
-    arg0->angleX = arg0->angleX + arg0->deltaX;
+    arg0->spinX = ((arg0->settings.w >> 16) * D_800BE9E4) * 0.00390625f;
+    arg0->angleX = arg0->angleX + arg0->spinX;
     angle = arg0->angleX;
     if (angle < 0.0f) {
         arg0->angleX = angle + full_turn;

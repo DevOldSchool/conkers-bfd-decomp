@@ -1783,7 +1783,7 @@ void func_151644F4(void *arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4) {
     *(s16 *)(*(u8 **)((u8 *)arg0 + 0x14) + 0x10) = (s16)(s32)locals.output[1];
     *(s16 *)(*(u8 **)((u8 *)arg0 + 0x14) + 0x12) = (s16)(s32)locals.output[2];
 }
-extern u8 *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 void func_1511172C(s32);
 
 void func_151645C4(u8 arg0) {
@@ -1800,9 +1800,9 @@ void func_151645C4(u8 arg0) {
             D_800DCD20[0] = D_800886F0[0];
             D_800DCD20[1] = D_800886F0[1];
             D_800DCD20[2] = D_800886F0[2];
-            D_800B0DF0[5] = D_800886F4[0];
-            D_800B0DF0[6] = D_800886F4[1];
-            D_800B0DF0[7] = D_800886F4[2];
+            D_800B0DF0->color[0] = D_800886F4[0];
+            D_800B0DF0->color[1] = D_800886F4[1];
+            D_800B0DF0->color[2] = D_800886F4[2];
             return;
         case 7:
         case 0xC:
@@ -1820,9 +1820,9 @@ void func_151645C4(u8 arg0) {
         D_800DCD20[0] = D_800886F8[0];
         D_800DCD20[1] = D_800886F8[1];
         D_800DCD20[2] = D_800886F8[2];
-        D_800B0DF0[5] = 0xFF;
-        D_800B0DF0[6] = 0xFF;
-        D_800B0DF0[7] = 0xFF;
+        D_800B0DF0->color[0] = 0xFF;
+        D_800B0DF0->color[1] = 0xFF;
+        D_800B0DF0->color[2] = 0xFF;
         return;
     case 0xB:
         func_1511172C(6);

@@ -166,12 +166,6 @@ void func_15188AD0(s32 arg0) {
         } while (temp_s0 != 0);
     }
 }
-typedef struct Game1B5CC0Model {
-    u8 unk_0[0x8A];
-    u8 unk_8A;
-    u8 unk_8B[0x15];
-} Game1B5CC0Model;
-
 typedef struct Game1B5CC0Item {
     u8 type;
     u8 length;
@@ -182,7 +176,7 @@ typedef struct Game1B5CC0Item {
     s16 timer;
     s32 buffer;
     struct Game1B5CC0Item *next;
-    Game1B5CC0Model *owner;
+    PlacedObject *owner;
     s32 unk_14;
 } Game1B5CC0Item;
 
@@ -308,7 +302,7 @@ typedef struct Game1B5CC0Entry {
 } Game1B5CC0Entry;
 
 extern Game1B5CC0Entry **D_80089240[];
-extern Game1B5CC0Model *D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 void func_15188F84(u8 *arg0) {
     // RULE-EXCEPTION: once-used copy, the handler views its u8 * argument as the item; a Game1B5CC0Item * parameter used directly scores 113 (the reference keeps the item in $s2 from 0x15188F94 or $s2,$a0,$zero and count in $s3; the typed parameter swaps them; an unused declaration also 113)
@@ -491,7 +485,7 @@ s32 func_151895F4(s32 arg0, void *arg1, s16 arg2) {
     ((struct127 *)item->owner)->unk94 = previous;
     return arg0;
 }
-s32 func_151137D4(s32, void *, s32, s32, s32, s32);
+s32 func_151137D4(s32, PlacedObject *, s32, s32, s32, s32);
 
 s32 func_151897A4(s32 arg0, Game1B5CC0Item *arg1, s16 arg2) {
     s32 stride;
@@ -501,7 +495,7 @@ s32 func_151897A4(s32 arg0, Game1B5CC0Item *arg1, s16 arg2) {
     s32 total;
     s32 scale;
     s32 step;
-    Game1B5CC0Model *actor;
+    PlacedObject *actor;
     s32 previous;
 
     if (arg1->filled == 0) {
@@ -512,14 +506,14 @@ s32 func_151897A4(s32 arg0, Game1B5CC0Item *arg1, s16 arg2) {
     actor = arg1->owner;
     stride = D_800BE9C0 * scale;
     total = arg1->filled;
-    previous = actor->unk_8A;
+    previous = actor->alpha;
     for (count = 0, phase = step * 0x60; count < total; phase += step << 5, count++) {
         channel = stride + count;
-        arg1->owner->unk_8A = phase >> 8;
+        arg1->owner->alpha = phase >> 8;
         arg0 = func_151137D4(arg0, arg1->owner, arg1->buffer + (channel << 6), arg2, 0, 0);
     }
     actor = arg1->owner;
-    actor->unk_8A = previous;
+    actor->alpha = previous;
     return arg0;
 }
 void func_151898C0(s32 arg0, s32 arg1) {

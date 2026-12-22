@@ -34,29 +34,14 @@ void func_1511AF30(void *arg0) {
     *(f32 *)((u8 *)arg0 + 0) = *(f32 *)((u8 *)arg0 + 0x80) + *(f32 *)((u8 *)arg0 + 0x7C);
 }
 
-typedef struct Game1483E0Hatch {
-    u8 unk_00[0x10];
-    s16 x;
-    u8 unk_12[2];
-    s16 y;
-    u8 unk_16[0x26];
-    s32 mode;
-    u8 unk_40[0x33];
-    u8 state;
-    u16 sound;
-    u8 unk_76[6];
-    s32 targetX;
-    s32 targetY;
-    f32 speed;
-} Game1483E0Hatch;
-
-extern s32 D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 s32 func_15022B08(s32, s32);
 void func_1511F990(void *, s32);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
 void func_100111C8(u16);
 
-void func_1511B07C(Game1483E0Hatch *arg0) {
+/* unk_7C and unk_80 hold the closed x and z, the first with bit 31 set; unk_84 is the speed. */
+void func_1511B07C(PlacedObject *arg0) {
     f32 speed;
     f32 limit;
     s32 state;
@@ -73,17 +58,17 @@ void func_1511B07C(Game1483E0Hatch *arg0) {
     strict = 0;
     sound = 0;
     if (D_800C35EA[0] == 1) {
-        if (func_15022B08(((s32)arg0 - D_800DBEF4) / 160, 0) != 0) {
+        if (func_15022B08(arg0 - D_800DBEF4, 0) != 0) {
             return;
         }
     }
-    if (arg0->targetX == 0) {
-        arg0->targetX = arg0->x | 0x80000000;
-        arg0->targetY = arg0->y;
+    if (arg0->unk_7C.w == 0) {
+        arg0->unk_7C.w = arg0->x | 0x80000000;
+        arg0->unk_80.w = arg0->z;
     }
-    targetX = (s16)arg0->targetX;
-    targetY = arg0->targetY;
-    mode = arg0->mode & 0x3FF;
+    targetX = (s16)arg0->unk_7C.w;
+    targetY = arg0->unk_80.w;
+    mode = arg0->settings.w & 0x3FF;
     if (mode >= 4 && mode < 7) {
         func_1511F990(arg0, 1);
     }
@@ -161,17 +146,17 @@ void func_1511B07C(Game1483E0Hatch *arg0) {
     if (sound != 0) {
         func_15114D24(arg0, sound, 0x7D00, 100, 0x9C4, 1);
     }
-    speed = arg0->speed;
+    speed = arg0->unk_84.f;
     if (state == 0 || state == 3) {
         speed = 0.0f;
         arg0->x = targetX;
-        arg0->y = targetY;
+        arg0->z = targetY;
     }
     if (speed < limit) {
         speed += (limit - speed) * 0.03f;
     }
-    if ((moveX != 0 || targetY == arg0->y) && targetX != arg0->x &&
-        (strict == 0 || targetY == arg0->y)) {
+    if ((moveX != 0 || targetY == arg0->z) && targetX != arg0->x &&
+        (strict == 0 || targetY == arg0->z)) {
         delta = targetX - arg0->x;
         if (delta < -speed) {
             delta = -speed;
@@ -185,14 +170,14 @@ void func_1511B07C(Game1483E0Hatch *arg0) {
                 func_15114D24(arg0, 0x4E, 0x7D00, 100, 0x9C4, 1);
             }
         }
-    } else if (targetY != arg0->y) {
-        delta = targetY - arg0->y;
+    } else if (targetY != arg0->z) {
+        delta = targetY - arg0->z;
         if (delta < -speed) {
             delta = -speed;
         } else if (speed < delta) {
             delta = speed;
         }
-        arg0->y += delta;
+        arg0->z += delta;
     } else if (state == 2 || state == 1) {
         s32 next = (state == 2) ? 3 : 0;
 
@@ -204,7 +189,7 @@ void func_1511B07C(Game1483E0Hatch *arg0) {
             func_15114D24(arg0, 0x4C8, 0x7D00, 100, 0x9C4, 1);
         }
     }
-    arg0->speed = speed;
+    arg0->unk_84.f = speed;
 }
 
 typedef struct Game1483E0Rotation {

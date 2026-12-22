@@ -1333,7 +1333,7 @@ void func_1506DCF8(void) {
 }
 void func_1506DD00(void) {
     if (D_800D1580 == 0) {
-        D_800D154C->unkF8 = D_800D154C->unk144->unk18;
+        D_800D154C->unkF8 = D_800D154C->unk144->flags;
         return;
     }
     D_800D154C->unkF8 |= D_800D1580;
@@ -3287,12 +3287,6 @@ void func_150723E0(void) {
         func_15060F28(temp_v0, 0);
     }
 }
-typedef struct {
-    u8 pad0[2];
-    u8 field2;
-    u8 pad3[0x2D];
-} Game72420Entry;
-
 typedef struct Game981E0ActorState {
     u8 unk_0[0x12];
     s16 unk_12;
@@ -3309,8 +3303,8 @@ typedef struct Game981E0ActorState {
 
 
 void func_1505F188(u8 *);
-s32 func_15082A44(Game72420Entry *, s32, s32, s32, s32);
-extern Game72420Entry *D_800D20FC;
+s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
+extern SpawnRecord *D_800D20FC;
 
 void func_15072420(void) {
     u8 *object;
@@ -3336,7 +3330,7 @@ void func_15072420(void) {
                 func_1505F188(object);
             }
         }
-        D_800D20FC[index].field2 = 0;
+        D_800D20FC[index].inactive = 0;
         result = func_15082A44(&D_800D20FC[index], index, 0, 0, 0);
         if (result != 0) {
             actor = D_800CC2D0 + result - 1;

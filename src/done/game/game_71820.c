@@ -682,20 +682,9 @@ s32 func_15045800(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
         return 1;
     }
 }
-typedef struct Game71820Surface {
-    u8 pad0[0x40];
-    s32 default_material;
-    s32 *materials;
-    u8 pad48[0x10];
-    u16 first_triangle;
-    u8 pad5A[0x15];
-    u8 flags;
-    u8 pad70[0x30];
-} Game71820Surface;
-
 s32 func_150A43E0(s32, s32, s32, void *);
 void func_150A44F0(s32, void *, s32);
-extern s32 D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     s32 count;
@@ -743,19 +732,19 @@ u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
             *(s16 *)(output + 8) = point[2];
         }
         surface_index = candidate->padC;
-        arg3->field20 = surface_index * 0xA0 + D_800DBEF4;
-        materials = ((Game71820Surface *)arg3->field20)->materials;
+        arg3->field20 = &D_800DBEF4[surface_index];
+        materials = arg3->field20->materials;
         if (materials != 0) {
-            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - ((Game71820Surface *)arg3->field20)->first_triangle;
+            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - arg3->field20->firstTriangle;
             arg3->object = materials[triangle_index];
         } else {
-            arg3->object = ((Game71820Surface *)arg3->field20)->default_material;
+            arg3->object = arg3->field20->material;
         }
         arg3->flags |= 6;
         {
             u32 index = candidate->padC;
 
-            if ((((Game71820Surface *)(D_800DBEF4 + index * 0xA0))->flags & 0x80) == 0x80) {
+            if ((D_800DBEF4[index].viewMask & 0x80) == 0x80) {
                 arg3->flags |= 1;
             }
         }
@@ -816,19 +805,19 @@ u8 func_15045AE4(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
             *(s16 *)(output + 8) = point[2];
         }
         surface_index = candidate->padC;
-        arg3->field20 = surface_index * 0xA0 + D_800DBEF4;
-        materials = ((Game71820Surface *)arg3->field20)->materials;
+        arg3->field20 = &D_800DBEF4[surface_index];
+        materials = arg3->field20->materials;
         if (materials != 0) {
-            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - ((Game71820Surface *)arg3->field20)->first_triangle;
+            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - arg3->field20->firstTriangle;
             arg3->object = materials[triangle_index];
         } else {
-            arg3->object = ((Game71820Surface *)arg3->field20)->default_material;
+            arg3->object = arg3->field20->material;
         }
         arg3->flags |= 6;
         {
             u32 index = candidate->padC;
 
-            if ((((Game71820Surface *)(D_800DBEF4 + index * 0xA0))->flags & 0x80) == 0x80) {
+            if ((D_800DBEF4[index].viewMask & 0x80) == 0x80) {
                 arg3->flags |= 1;
             }
         }
@@ -889,16 +878,16 @@ s32 func_15045D48(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
             *(s16 *)(output + 8) = point[2];
         }
         surface_index = candidate->padC;
-        arg3->field20 = surface_index * 0xA0 + D_800DBEF4;
-        materials = ((Game71820Surface *)arg3->field20)->materials;
+        arg3->field20 = &D_800DBEF4[surface_index];
+        materials = arg3->field20->materials;
         if (materials != 0) {
-            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - ((Game71820Surface *)arg3->field20)->first_triangle;
+            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - arg3->field20->firstTriangle;
             *(s32 *)((u8 *)arg3 + 0x18) = materials[triangle_index];
         } else {
-            *(s32 *)((u8 *)arg3 + 0x18) = ((Game71820Surface *)arg3->field20)->default_material;
+            *(s32 *)((u8 *)arg3 + 0x18) = arg3->field20->material;
         }
         arg3->flags |= 6;
-        if ((((Game71820Surface *)arg3->field20)->flags & 0x80) == 0x80) {
+        if ((arg3->field20->viewMask & 0x80) == 0x80) {
             arg3->flags |= 1;
         }
         arg3->active = 3;
@@ -958,16 +947,16 @@ s32 func_15045F8C(Vec3f *arg0, f32 arg1, void *arg2, Game71820Hit *arg3) {
             *(s16 *)(output + 8) = point[2];
         }
         surface_index = candidate->padC;
-        arg3->field20 = surface_index * 0xA0 + D_800DBEF4;
-        materials = ((Game71820Surface *)arg3->field20)->materials;
+        arg3->field20 = &D_800DBEF4[surface_index];
+        materials = arg3->field20->materials;
         if (materials != 0) {
-            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - ((Game71820Surface *)arg3->field20)->first_triangle;
+            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - arg3->field20->firstTriangle;
             *(s32 *)((u8 *)arg3 + 0x18) = materials[triangle_index];
         } else {
-            *(s32 *)((u8 *)arg3 + 0x18) = ((Game71820Surface *)arg3->field20)->default_material;
+            *(s32 *)((u8 *)arg3 + 0x18) = arg3->field20->material;
         }
         arg3->flags |= 6;
-        if ((((Game71820Surface *)arg3->field20)->flags & 0x80) == 0x80) {
+        if ((arg3->field20->viewMask & 0x80) == 0x80) {
             arg3->flags |= 1;
         }
         arg3->active = 3;
@@ -1278,7 +1267,7 @@ typedef struct Game71820CollisionState {
 } Game71820CollisionState;
 
 s32 func_15145C90(s32);
-extern s32 D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 void func_1504715C(Game71820Hit *arg0, Game71820CollisionState *arg1) {
     s32 index;
@@ -1313,7 +1302,7 @@ void func_1504715C(Game71820Hit *arg0, Game71820CollisionState *arg1) {
         s32 active;
 
         arg0->active = 2;
-        arg0->field20 = index * 0xA0 + D_800DBEF4;
+        arg0->field20 = &D_800DBEF4[index];
         if (func_15145C90(index) != 0) {
             active = 1;
         } else {
@@ -1322,7 +1311,7 @@ void func_1504715C(Game71820Hit *arg0, Game71820CollisionState *arg1) {
         arg0->flags |= active;
     } else {
         arg0->active = 1;
-        arg0->field20 = 0;
+        arg0->field20 = NULL;
         arg0->flags |= 1;
     }
 }

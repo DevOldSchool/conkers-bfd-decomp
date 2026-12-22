@@ -19,15 +19,7 @@ typedef struct Game43B20Target {
     s8 unk15;
 } Game43B20Target;
 
-typedef struct Game43B20Source {
-    u8 pad0[6];
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 type;
-} Game43B20Source;
-
-extern Game43B20Source *D_800D20FC;
+extern SpawnRecord *D_800D20FC;
 extern Game43B20Target *D_800D212C;
 
 void func_15016670(void) {
@@ -59,7 +51,7 @@ void func_15016690(s32 arg0) {
             D_800D212C->offsetY = D_800D20FC->y + 100;
             D_800D212C->offsetZ = D_800D20FC->z;
             D_800D212C->unk6 = 0;
-            D_800D212C->type = D_800D20FC->type;
+            D_800D212C->type = D_800D20FC->heading;
             D_800D212C->unk15 = 0;
             return;
         }

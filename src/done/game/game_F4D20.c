@@ -8,66 +8,54 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-typedef struct GameF4D20Flags {
-    u8 pad0[0x73];
-    u8 field_73;
-} GameF4D20Flags;
-
 void func_1511650C(void *, s32, s32, f32);
-extern void *D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 void func_150C7870(void *arg0) {
     if (!(D_800D2E4C[0xA] & 8)) {
-        if (!(((GameF4D20Flags *)D_800DBEF4)->field_73 & 4)) {
+        if (!(D_800DBEF4->state & 4)) {
             func_1511650C(arg0, 1, 0x353, 1000.0f);
             return;
         }
         func_1511650C(arg0, 1, 0x43, 400.0f);
     }
 }
-extern void * D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
-void func_150C78E0(void *arg0) {
-    u8 *state;
+void func_150C78E0(PlacedObject *arg0) {
+    PlacedObject *state;
 
-    if (!(*(u8 *)((u8 *)arg0 + 0x73) & 4)) {
+    if (!(arg0->state & 4)) {
         state = D_800DBEF4;
-        state += 0x1E0;
-        *(s32 *)((u8 *)arg0 + 0x3C) = (s32) (-(*(s32 *)(state + 0x3C) & 0xFFFF0000) & 0xFFFF0000);
+        state += 3;
+        arg0->settings.w = (s32) (-(state->settings.w & 0xFFFF0000) & 0xFFFF0000);
         func_151150BC(arg0);
     }
 }
-extern void *D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
-void func_150C7930(void *arg0) {
-    u8 *temp_v0;
+void func_150C7930(PlacedObject *arg0) {
+    PlacedObject *temp_v0;
 
     temp_v0 = D_800DBEF4;
-    temp_v0 += 0x1E0;
-    *(s32 *)((u8 *)arg0 + 0x3C) = *(s32 *)(temp_v0 + 0x3C) & 0xFFFF0000;
+    temp_v0 += 3;
+    arg0->settings.w = temp_v0->settings.w & 0xFFFF0000;
     func_151150BC(arg0);
 }
-typedef struct {
-    u8 pad_0[0x73];
-    u8 field_73;
-    u8 pad_74[8];
-    void *field_7C;
-} GameF4D20State;
-
-extern void *D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 void func_15116110(void *);
 
-void func_150C7968(GameF4D20State *arg0) {
-    u8 *var_v0;
+void func_150C7968(PlacedObject *arg0) {
+    PlacedObject *var_v0;
     void *temp_v1;
     s32 value;
 
     func_15116110(arg0);
-    if (!(arg0->field_73 & 4)) {
+    if (!(arg0->state & 4)) {
         var_v0 = D_800DBEF4;
-        var_v0 += 0x1E0;
-        temp_v1 = arg0->field_7C;
-        value = *(s16 *)(var_v0 + 0x3C) >> 4;
+        var_v0 += 3;
+        temp_v1 = arg0->unk_7C.p;
+        value = var_v0->settings.h[0] >> 4;
         if (temp_v1 != 0) {
             *(s8 *)((u8 *)temp_v1 + 0x13) = value;
         }

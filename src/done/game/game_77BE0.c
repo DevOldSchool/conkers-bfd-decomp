@@ -16,15 +16,6 @@ typedef struct Game77BE0AttachmentActor {
     u16 attachment;
 } Game77BE0AttachmentActor;
 
-typedef struct Game77BE0Attachment {
-    u8 pad0[0x10];
-    s16 position[3];
-    u8 pad16[0x38];
-    s8 owner;
-    u8 flags;
-    u8 pad50[0x50];
-} Game77BE0Attachment;
-
 typedef struct Game77BE0Inner {
     u8 unk_0[0x1C];
     f32 unk_1C;
@@ -46,12 +37,6 @@ typedef struct Game77BE0Inner {
     u8 unk_198;
 } Game77BE0Inner;
 
-typedef struct Game77BE0Config {
-    u8 unk_0[0x49];
-    u8 unk_49;
-    u8 unk_4A;
-} Game77BE0Config;
-
 void func_100226F0(void *, s32);
 s32 func_1504C8BC(void *);
 void func_1504AF10(Game77BE0AttachmentActor *, s32, s32);
@@ -64,8 +49,8 @@ void func_1508295C(s32, s32, s32);
 void func_15085710(s16, s16, s32);
 void func_150A11C4(void *);
 void func_150A278C(void *);
-extern Game77BE0Config *D_800B0DF0;
-extern s32 D_800DBEF4;
+extern SceneHeader *D_800B0DF0;
+extern PlacedObject *D_800DBEF4;
 
 void func_1504A730(void) {
     s32 i;
@@ -207,7 +192,7 @@ void func_1504A730(void) {
             }
             if (p->unk137 != 0) {
                 if (D_800CBDA0[j] != 0) {
-                    ((Game77BE0Attachment *)D_800DBEF4)[D_800CBDA0[j] - 1].flags |= 0x84;
+                    D_800DBEF4[D_800CBDA0[j] - 1].flags |= 0x84;
                     D_800DBF94[D_800CBDA0[j] - 1] |= 1 << j;
                 }
                 ((Game77BE0Inner *)p->unk31C)->unk_56 = 5;
@@ -262,13 +247,12 @@ s32 func_1504AEF4(s32 arg0, s32 arg1) {
     return 0;
 }
 
-extern s32 D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 void func_1504AF10(Game77BE0AttachmentActor *arg0, s32 arg1, s32 arg2) {
     s32 selected;
     s32 index;
     s32 type;
-    Game77BE0Attachment *entry;
 
     if (arg0->attachment && ((arg1 != 0) || ((arg0->attachment >> 15) == 0))) {
         selected = arg0->attachment & 0x7FFF;
@@ -282,23 +266,21 @@ void func_1504AF10(Game77BE0AttachmentActor *arg0, s32 arg1, s32 arg2) {
         index = arg0->attachment & 0xFFF;
         if (type == 3) {
             if (arg2 != 0) {
-                ((Game77BE0Attachment *)D_800DBEF4)[index].owner = 0;
+                D_800DBEF4[index].unk_4E = 0;
                 arg0->attachment = 0;
                 return;
             }
-            ((Game77BE0Attachment *)D_800DBEF4)[index].owner =
+            D_800DBEF4[index].unk_4E =
                 ((struct127 *)arg0 - D_800CC2D0) + 0x64;
             if (arg1 != 0) {
-                ((Game77BE0Attachment *)D_800DBEF4)[index].owner = 0;
+                D_800DBEF4[index].unk_4E = 0;
                 return;
             }
-            entry = &((Game77BE0Attachment *)D_800DBEF4)[index];
-            entry->flags &= 0xFF9F;
-            entry = &((Game77BE0Attachment *)D_800DBEF4)[index];
-            entry->flags |= 0x20;
-            ((Game77BE0Attachment *)D_800DBEF4)[index].position[0] = (s32)arg0->position[0];
-            ((Game77BE0Attachment *)D_800DBEF4)[index].position[1] = (s32)(arg0->position[1] + arg0->height);
-            ((Game77BE0Attachment *)D_800DBEF4)[index].position[2] = (s32)arg0->position[2];
+            D_800DBEF4[index].flags &= 0xFF9F;
+            D_800DBEF4[index].flags |= 0x20;
+            D_800DBEF4[index].x = (s32)arg0->position[0];
+            D_800DBEF4[index].y = (s32)(arg0->position[1] + arg0->height);
+            D_800DBEF4[index].z = (s32)arg0->position[2];
         }
     }
 }

@@ -52,13 +52,8 @@ typedef struct {
     s32 present;
 } Game305D0AssetEntry;
 
-typedef struct {
-    u8 pad0[0x4B];
-    u8 assetList;
-} Game305D0Scene;
-
 extern Game305D0AssetEntry *D_800B0E50;
-extern Game305D0Scene *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_15003120(s32, s32, s32);
@@ -187,28 +182,14 @@ void func_15003570(void) {
     }
     func_10004074((s32)buffer);
 }
-typedef struct {
-    u8 pad0[0x1C];
-    s32 resource;
-    u8 pad20[0x2F];
-    u8 flags;
-    u8 pad50[6];
-    s16 length;
-    s16 start;
-    u8 pad5A[0x46];
-} Game305D0Record;
-
 void func_150026E8(s32);
 s32 func_15002878(void);
-extern Game305D0Record *D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 void func_15003668(s32 arg0) {
     s32 size;
-    s32 offset;
-    s32 secondOffset;
     s32 index;
     s32 start;
-    Game305D0Record *record;
 
     D_800DBE62 = 0;
     func_15001970();
@@ -224,26 +205,23 @@ void func_15003668(s32 arg0) {
     func_15001460((s8 *)D_800B0E00[3]);
     func_150026E8(1);
     func_150026C4(2);
-    for (index = 0, offset = 0; index < D_800DBEF0; index++, offset += 0xA0) {
-        record = (Game305D0Record *)((u32)D_800DBEF4 + offset);
-        if ((record->flags & 0x60) != 0x20) {
-            func_15002724(record->resource);
+    for (index = 0; index < D_800DBEF0; index++) {
+        if ((D_800DBEF4[index].flags & 0x60) != 0x20) {
+            func_15002724((s32)D_800DBEF4[index].commands);
         }
     }
     func_15002754();
     D_800D2C68 = 1;
     D_800D2C2C = 0;
-    index = 0;
-    for (secondOffset = 0; index < D_800DBEF0; index++, secondOffset += 0xA0) {
-        record = (Game305D0Record *)((u32)D_800DBEF4 + secondOffset);
-        if ((record->flags & 0x60) != 0x20) {
+    for (index = 0; index < D_800DBEF0; index++) {
+        if ((D_800DBEF4[index].flags & 0x60) != 0x20) {
             start = D_800DBE38;
-            record->start = D_800DBE38;
-            func_15001460((s8 *)((Game305D0Record *)((u32)D_800DBEF4 + secondOffset))->resource);
-            ((Game305D0Record *)((u32)D_800DBEF4 + secondOffset))->length = D_800DBE38 - start;
+            D_800DBEF4[index].firstTriangle = D_800DBE38;
+            func_15001460((s8 *)D_800DBEF4[index].commands);
+            D_800DBEF4[index].triangleCount = D_800DBE38 - start;
         } else {
-            record->start = 0;
-            ((Game305D0Record *)((u32)D_800DBEF4 + secondOffset))->length = 0;
+            D_800DBEF4[index].firstTriangle = 0;
+            D_800DBEF4[index].triangleCount = 0;
         }
     }
     func_150026E8(2);

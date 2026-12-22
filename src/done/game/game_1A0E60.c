@@ -13,17 +13,9 @@ typedef struct {
     u16 *indices;
     s32 count;
 } Game1A0E60Group;
-typedef struct { u8 pad0[0x21]; u8 flags; } Game1A0E60State;
-typedef struct {
-    u8 pad0[0x20];
-    Vtx *vertices[2];
-    u8 pad28[0x2C];
-    u16 unk54;
-    u8 pad56[0x4A];
-} Game1A0E60Object; /* 0xA0 */
-extern Game1A0E60State *D_800B0DF0;
+extern SceneHeader *D_800B0DF0;
 extern Game1A0E60Group **D_800B0E30;
-extern Game1A0E60Object *D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 count, flags, start, limit;
@@ -83,15 +75,15 @@ void func_15173C60(s32 arg0, s32 arg1) {
 }
 /* Call context: func_151149AC: unique active project prototype */
 /* Call context: func_151739B0: unique active project prototype */
-extern Game1A0E60Object *D_800DBEF4;
+extern PlacedObject *D_800DBEF4;
 
 void func_15173C90(s32 arg0, s32 arg1, s32 arg2) {
-    Game1A0E60Object *temp_v0;
+    PlacedObject *temp_v0;
     s32 temp_a0;
 
     temp_v0 = func_151149AC(arg2);
     if (temp_v0 != 0) {
-        temp_a0 = temp_v0->unk54 & 0xFFFF7FFF;
+        temp_a0 = temp_v0->modelIndex & 0xFFFF7FFF;
         func_151739B0(temp_a0, 1, arg0, arg1, temp_v0 - D_800DBEF4);
     }
 }
