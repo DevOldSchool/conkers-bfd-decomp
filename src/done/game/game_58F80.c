@@ -393,12 +393,12 @@ void func_1502C6E8(s32 arg0, s16 arg1, s32 arg2) {
 
     actor = (struct127 *)((u32)D_800CC2D0 + arg0 * 0x32C);
     view = D_800DBFF0 + arg1;
-    if (actor->unk1C9 == 0 && actor->unk5 != 7) {
+    if (actor->representationOverride == 0 && actor->unk5 != 7) {
         ranges[0] = 500.0f;
         ranges[1] = D_80096DE0;
         ranges[2] = D_80096DE4;
         ranges[3] = 2000.0f;
-        maximum = actor->unk_2C8 - 1;
+        maximum = actor->automaticRepresentationCount - 1;
         if (maximum != -1) {
             model = func_150849A0(actor);
             delta = view->position.x - actor->x_position;
@@ -439,10 +439,10 @@ void func_1502C6E8(s32 arg0, s16 arg1, s32 arg2) {
                     selected = 0;
                 }
             }
-            if (selected != -1 && selected != actor->unk_1C8) {
-                modelId = actor->unk_2C4[selected];
+            if (selected != -1 && selected != actor->representationIndex) {
+                modelId = actor->representationModels[selected];
                 func_150837D4(arg0, modelId, 0);
-                actor->unk_1C8 = selected;
+                actor->representationIndex = selected;
             }
         }
     }
@@ -480,7 +480,7 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     if (arg3 != 4 && arg3 != 5 && arg3 != 3) {
         func_1502C6E8(arg1, arg2, arg3);
-        selected = D_800CC2D0[arg1].unk_1C8;
+        selected = D_800CC2D0[arg1].representationIndex;
     } else {
         func_150849CC((&D_800CC2D0[arg1]), &selected);
     }

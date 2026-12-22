@@ -595,7 +595,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
         if (value == 0) {
             value = 0xFF;
         }
-        actor->unk1C9 = value;
+        actor->representationOverride = value;
     } else if (record->kind == 5) {
         if (record->value == 0x3B) {
             if (record->field4 == 0) {

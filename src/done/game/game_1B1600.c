@@ -336,9 +336,9 @@ void *func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 bounds[3];
 
     if (D_800CC2D0[arg1].unk127 == 0xFF) {
-        count = D_800CC2D0[arg1].unk_1C8 + 1;
+        count = D_800CC2D0[arg1].representationIndex + 1;
     } else {
-        count = D_800CC2D0[arg1].unk_1C8;
+        count = D_800CC2D0[arg1].representationIndex;
     }
     { Game1B1600Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
     { Game1B1600Command *command = arg0++; command->w0 = 0xFF48003F; command->w1 = D_800DF088; }
@@ -809,7 +809,7 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
         if (D_800CC2D0[i].unk65 != 0 && D_800CC2D0[i].id != 0x62) {
             continue;
         }
-        if (D_800CC2D0[i].unk_2C8 != 0) {
+        if (D_800CC2D0[i].automaticRepresentationCount != 0) {
             model = func_150849CC(&D_800CC2D0[i], &kind);
             func_1503DA9C(&D_800CC2D0[i], model, kind, 0);
         } else {
@@ -836,7 +836,7 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
                 continue;
             }
             gdl = func_15184FA4((Game1B1600Command *)gdl, i, drawn, view);
-            if (D_800CC2D0[i].unk127 != 0xFF && D_800CC2D0[i].unk_1C8 < 2) {
+            if (D_800CC2D0[i].unk127 != 0xFF && D_800CC2D0[i].representationIndex < 2) {
                 split = 1;
             } else if (D_800CC2D0[D_800CC2D0[i].unk124].unk65 == i + 1 &&
                        D_800CC2D0[D_800CC2D0[i].unk124].unk127 != 0xFF && D_800CC2D0[i].id == 0x53) {

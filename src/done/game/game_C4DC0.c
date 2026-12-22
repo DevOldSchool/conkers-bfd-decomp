@@ -708,7 +708,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->unk114 = arg2[3];
         break;
     case 0x49:
-        actor->unk1C9 = arg2[2];
+        actor->representationOverride = arg2[2];
         break;
     case 0x4A:
         func_1507EB4C(actor, arg2[2]);
@@ -921,7 +921,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             break;
         case 2:
             ((struct GameC4DC0Owner *)actor->unk31C)->unk_17 = 1;
-            actor->unk1C9 = 6;
+            actor->representationOverride = 6;
             break;
         case 3: {
             struct127 *other;

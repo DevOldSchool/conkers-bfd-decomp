@@ -535,8 +535,8 @@ struct struct127 {
     u32 pad1BC;
     u32 pad1C0;
     s32 unk_1C4;
-    u8  unk_1C8;  // current level of detail
-    u8  unk1C9;  // level of detail locked
+    /* 0x1C8 */ u8  representationIndex;  // last applied entry of representationModels; 0 at spawn
+    /* 0x1C9 */ u8  representationOverride;  // 0 for automatic, else entry + 1; 0xFF asks for a reset
     /* 0x1CA */ u8  health;
     u8  unk1CB;
     f32 unk1CC;
@@ -658,10 +658,10 @@ struct struct127 {
     s8  unk287;
     /* 0x288 */ u8  unk288;
     u8  pad289[0x3];
-    /* 0x28C */ void *unk_28C[7][2]; // vertex buffers, one per frame, for each level of detail
-    u8  *unk_2C4;  // model id for each level of detail
-    u8  unk_2C8;  // number of levels of detail
-    u8  unk2C9;
+    /* 0x28C */ void *unk_28C[7][2]; // vertex buffers, one per frame, for each entry of representationModels
+    /* 0x2C4 */ u8  *representationModels;  // model ids
+    /* 0x2C8 */ u8  automaticRepresentationCount;  // entries the distance to the view can select
+    /* 0x2C9 */ u8  representationCount;  // all entries
     s8  unk2CA;
     s8  unk2CB;
     s32 unk2CC;  // sound id

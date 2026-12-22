@@ -738,12 +738,12 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
     }
     if ((D_80038080 == 0) && (D_800BE9F0 != 0x1D) && (arg0->unk_2E == 0xFF)) {
-        count = actor->unk2C9;
+        count = actor->representationCount;
         if (count == 0) {
             count = 1;
         }
         for (i = 0; i < count; i++) {
-            D_800D2040[actor->unk_2C4[i]] = 0xFF;
+            D_800D2040[actor->representationModels[i]] = 0xFF;
         }
     }
     if (D_800BE9F0 == 0x1D) {
@@ -1229,7 +1229,7 @@ s32 func_15084044(struct127 *arg0, s32 arg1) {
     } else {
         config = arg0->unk144;
     }
-    model = arg0->unk_2C4[arg1];
+    model = arg0->representationModels[arg1];
     mode = (config != NULL) ? config->unk_10 & 3 : 0;
     if (model == 0) {
         mode = 2;
@@ -1305,7 +1305,7 @@ void func_1508434C(struct127 *arg0) {
     s32 index;
     s32 count;
 
-    count = arg0->unk2C9;
+    count = arg0->representationCount;
     if (count == 0) {
         count = 1;
     }
@@ -1326,7 +1326,7 @@ void func_150843AC(struct127 *arg0, s32 arg1) {
 
     if ((((s32 (*)[2])((u8 *)arg0 + 0x28C))[arg1][0] != 0) ||
         (((s32 (*)[2])((u8 *)arg0 + 0x28C))[arg1][1] != 0)) {
-        resource_index = arg0->unk_2C4[arg1];
+        resource_index = arg0->representationModels[arg1];
         for (i = 0; i < 2; i++) {
             resource = ((s32 (*)[2])((u8 *)arg0 + 0x28C))[arg1][i];
             if (resource == 0) {
@@ -1411,8 +1411,8 @@ void func_15084558(struct127 *arg0) {
 
     model = arg0->id;
     if (model != 0xFF && D_800D19A0[model] != NULL) {
-        count = arg0->unk2C9;
-        list = arg0->unk_2C4;
+        count = arg0->representationCount;
+        list = arg0->representationModels;
         func_1508434C(arg0);
         self = arg0 - D_800CC2D0;
         for (i = 0; i < count; i++) {
@@ -1432,8 +1432,8 @@ void func_15084558(struct127 *arg0) {
                 if (j != self) {
                     other = &D_800CC2D0[j];
                     if (other->interaction_state != 0 && other->id != 0xFF && other->unk5 != 2) {
-                        n = other->unk2C9;
-                        entries = other->unk_2C4;
+                        n = other->representationCount;
+                        entries = other->representationModels;
                         for (k = 0; k < n; k++) {
                             if (entries[k] == list[i]) {
                                 freeShared = 0;
@@ -1539,13 +1539,13 @@ void func_15084A18(void) {
             for (n = 0; n < 0x19; n++) {
                 actor = &D_800CC2D0[n];
                 if (*(s32 *)actor != 0) {
-                    for (j = 0; j < actor->unk2C9; j++) {
+                    for (j = 0; j < actor->representationCount; j++) {
                         for (k = 0; k < 2; k++) {
                             if (((void *(*)[2])((u8 *)actor + 0x28C))[j][k] == D_800D19A0[i]) {
                                 ((void *(*)[2])((u8 *)actor + 0x28C))[j][k] = NULL;
                             }
                         }
-                        if (i == actor->unk_2C4[j]) {
+                        if (i == actor->representationModels[j]) {
                             func_150843AC(actor, j);
                         }
                     }

@@ -1369,11 +1369,11 @@ void func_1507911C(void) {
  * See docs/evidence/assets/naming/actor_representation_selection_semantics.md.
  */
 void func_150791F0(void) {
-    if ((s32) D_800D154C->unk2C9 < (s32) D_800D1890) {
-        D_800D154C->unk1C9 = 0xFF;
+    if ((s32) D_800D154C->representationCount < (s32) D_800D1890) {
+        D_800D154C->representationOverride = 0xFF;
         return;
     }
-    D_800D154C->unk1C9 = D_800D1890;
+    D_800D154C->representationOverride = D_800D1890;
 }
 /* Call context: func_1505A630: unique active project prototype */
 /* Call context: func_1505D024: unique active project prototype */

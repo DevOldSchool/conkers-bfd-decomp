@@ -1619,7 +1619,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
     case 0x27:
         if (desired != actor->unk31C->unk78) {
             actor->unk31C->unk78 = 0x27;
-            actor->unk1C9 = 6;
+            actor->representationOverride = 6;
             ((Game90840Inner *)actor->unk31C)->field_17 = 1;
         }
         break;
