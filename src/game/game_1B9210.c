@@ -42,7 +42,7 @@ typedef struct {
     u8 unknown1E[2];
 } Game1B9210Setup;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1518BD60 CURRENT (1857) */
+#if 0 /* CONKER_DEFERRED_CANDIDATE func_1518BD60 CURRENT (2799) */
 void func_1518BD60(u8 *arg0)
 {
   f32 speed;
@@ -50,7 +50,7 @@ void func_1518BD60(u8 *arg0)
   f32 scale;
   f32 sine;
 
-  char alphaStep;
+  u32 alphaStep;
   u32 angle;
   f32 cosine;
   Game1B9210Spawn spawn;
