@@ -68,12 +68,16 @@ s32 func_151BE210(u8 *arg0) {
     return 1;
 }
 
-void *func_1513FAB4(void *arg0, s32 arg1, f32 *arg2, s16 arg3);
+typedef struct Game169510RibbonScale {
+    f32 width, length;
+} Game169510RibbonScale;
+
+void *func_1513FAB4(void *arg0, u8 arg1, Game169510RibbonScale *arg2, s16 arg3);
 
 void *func_151BE4B8(void *arg0, s16 arg1) {
     Game1EB6C0State *state;
     void *linked;
-    f32 values[2];
+    Game169510RibbonScale scale;
 
     linked = *(void **)((u8 *)arg0 + 0x110);
     if ((*(u8 *)((u8 *)arg0 + 0x114) != *(u8 *)((u8 *)linked + 0x3B)) ||
@@ -84,9 +88,9 @@ void *func_151BE4B8(void *arg0, s16 arg1) {
     if (!(state->field_58 & 1)) {
         return 0;
     }
-    values[0] = state->field_40 * state->field_54;
-    values[1] = state->field_44 * state->field_54;
-    return func_1513FAB4(arg0, 0, values, arg1);
+    scale.width = state->field_40 * state->field_54;
+    scale.length = state->field_44 * state->field_54;
+    return func_1513FAB4(arg0, 0, &scale, arg1);
 }
 void func_151BE558(void *arg0, void *arg1, u8 arg2) {
     s32 temp_t6;

@@ -6,11 +6,6 @@
 /*
  * Reviewed source unit: src/game/game_C4DC0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_callback_families.md
- *
- * TODO: Implement these source-unit functions:
- * - func_15099C14
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef struct GameC4DC0Owner {
@@ -27,7 +22,7 @@ typedef struct GameC4DC0Owner {
     /* 0x01C */ u8 unk_1C[0x4];
     /* 0x020 */ u8 unk_20;
     /* 0x021 */ u8 unk_21[2];
-    /* 0x023 */ u8 unk_23;
+    /* 0x023 */ s8 unk_23;
     /* 0x024 */ u8 unk_24[0xD];
     /* 0x031 */ u8 unk_31;
     /* 0x032 */ u16 unk_32;
@@ -63,16 +58,16 @@ typedef struct GameC4DC0Owner {
     /* 0x128 */ u8 unk_128;
     /* 0x129 */ u8 unk_129;
     /* 0x12A */ u8 unk_12A[0x6B];
-    /* 0x195 */ u8 unk_195;
-    /* 0x196 */ u8 unk_196;
+    /* 0x195 */ s8 unk_195;
+    /* 0x196 */ s8 unk_196;
     /* 0x197 */ u8 unk_197[0x17];
-    /* 0x1AE */ u8 unk_1AE;
+    /* 0x1AE */ s8 unk_1AE;
     /* 0x1AF */ u8 unk_1AF;
 } GameC4DC0Owner;
 
 typedef struct GameC4DC0Actor {
     /* 0x000 */ s32 unk_0;
-    /* 0x004 */ u8 unk_4[0x1];
+    /* 0x004 */ u8 unk_4;
     /* 0x005 */ u8 unk_5;
     /* 0x006 */ u8 unk_6[0xA];
     /* 0x010 */ s16 unk_10;
@@ -175,7 +170,7 @@ typedef struct GameC4DC0Actor {
     /* 0x214 */ u8 unk_214[2];
     /* 0x216 */ s16 unk_216;
     /* 0x218 */ s32 unk_218;
-    /* 0x21C */ s16 unk_21C;
+    /* 0x21C */ u16 unk_21C;
     /* 0x21E */ u8 unk_21E;
     /* 0x21F */ u8 unk_21F[0x2];
     /* 0x221 */ u8 unk_221;
@@ -208,8 +203,8 @@ typedef struct GameC4DC0Actor {
     /* 0x260 */ u8 unk_260[0x15];
     /* 0x275 */ u8 unk_275;
     /* 0x276 */ u8 unk_276[0x54];
-    /* 0x2CA */ s16 unk_2CA;
-    /* 0x2CC */ u8 unk_2CC[0xC];
+    /* 0x2CA */ s8 unk_2CA;
+    /* 0x2CB */ u8 unk_2CB[0xD];
     /* 0x2D8 */ f32 unk_2D8[3];
     /* 0x2E4 */ s32 unk_2E4[3];
     /* 0x2F0 */ u8 unk_2F0[0x8];
@@ -1238,717 +1233,699 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     }
     return 1;
 }
+
 typedef struct GameC4DC0Node {
-    u8 unk_00[7];
-    u8 room;
-    u8 unk_08[8];
+    /* 0x0 */ u8 unk_0[0x7];
+    /* 0x7 */ u8 unk_7;
+    /* 0x8 */ u8 unk_8[0x8];
 } GameC4DC0Node;
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-s32 func_15085420(GameC4DC0Actor *);
-u32 func_150A2AEC(u32, s32, s32 *, s32);
+void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+s32 func_1505A630(f32, f32, s32);
+u8 func_15085420(void *);
 u8 func_15085DA8(f32);
 s32 func_15086098(f32, f32, f32, s8, s8, u8 *, u8 *);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
 f32 func_15086D94(f32, f32, f32, f32, f32);
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+u32 func_150A2AEC(u32, s32, s32 *);
 s32 func_150A3194(s32, s32, s32, s32, s32);
+s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 func_15144BC8(f32);
 s8 func_151E564C(void);
 s8 func_151E565C(void);
-void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
-s32 func_1505A630(f32, f32, s32);
 extern u8 D_80087298;
 extern u8 D_8008729C;
-extern u8 *D_800D2108;
-extern GameC4DC0Node *D_800D2350;
-extern u8 D_800D3098[];
 extern u8 D_800D18A8;
 extern u8 D_800D18A9;
-extern u8 D_800E0AC0[];
+extern u8 *D_800D2108;
+extern GameC4DC0Node *D_800D2350;
+extern s32 D_800D3098;
+extern s8 D_800E0AC0[];
 extern u8 D_800E0BB8[];
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_15099C14 CURRENT (11761) */
 s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
-    GameC4DC0Actor *actor;
+    GameC4DC0Actor *obj;
+    GameC4DC0Actor *other;
+    s32 result;
+    f32 dx;
+    f32 dz;
 
     if (arg1 == 0xB7) {
         return func_15083E0C(arg0 & 0xFF);
     }
-    actor = (GameC4DC0Actor *)func_1505EEF4(arg0);
+    obj = (GameC4DC0Actor *)func_1505EEF4(arg0);
     if (arg1 == 0xB0) {
-        if (actor == NULL) {
+        if (obj == NULL) {
             return 1;
         }
         return 0;
     }
     if (arg1 == 0xB1) {
-        if (actor == NULL) {
+        if (obj == NULL) {
             return 1;
         }
-        if (actor->unk_0 == 8 || actor->unk_0 == 0x27) {
+        if (obj->unk_0 == 8 || obj->unk_0 == 0x27) {
             return 1;
         }
         return 0;
     }
-    if (actor == NULL) {
+    if (obj == NULL) {
         return 0;
     }
     switch (arg1) {
     case 0xA5:
-        return func_150859AC(arg0, ((s16 *)arg2)[5]);
+        return func_150859AC(arg0, arg2[2]);
     case 0x91:
-        return actor->unk_232;
+        return obj->unk_232;
     case 0x92:
-        return actor->unk_21C;
+        return obj->unk_21C;
     case 0x93:
-        return actor->unk_1CA;
+        return obj->unk_1CA;
     case 0xA8:
-        if (actor->unk_104 != 0) {
+        if (obj->unk_104 != 0) {
             return 1;
         }
         break;
     case 0x94:
-        if (actor->unk_13D != 0) {
+        if (obj->unk_13D != 0) {
             return 1;
         }
         break;
     case 0x95:
-        if (actor->unk_13C != 0 && func_15084000(arg2[2] & 0xFFFF0FFF) + 100 == actor->unk_13C) {
+        if (obj->unk_13C != 0 && func_15084000(arg2[2] & 0xFFFF0FFF) + 100 == obj->unk_13C) {
             return 1;
         }
         break;
     case 0x96:
-        if (actor->unk_AD == 1) {
+        if (obj->unk_AD == 1) {
             return 1;
         }
         break;
-    case 0x97:
-        return ((s32)actor->x << 16) | ((s32)actor->z & 0xFFFF);
+    case 0x97: {
+        s32 x = obj->x;
+        s32 z = obj->z;
+
+        return (x << 16) | (z & 0xFFFF);
+    }
     case 0x98:
-        return (s16)actor->y;
-    case 0x99:
-        {
-            GameC4DC0Actor *other;
-            f32 dx;
-            f32 dz;
+        return (s16)obj->y;
+    case 0x99: {
+        s32 range;
 
-            other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
-            dx = actor->x - other->x;
-            dz = actor->z - other->z;
-            if (dx * dx + dz * dz < (f32)(arg2[3] * arg2[3])) {
-                return 1;
-            }
-            return 0;
-        }
-    case 0x9A:
-        {
-            GameC4DC0Actor *other;
-            f32 dx;
-            f32 dz;
-
-            other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
-            if (other == NULL) {
-                return 32000;
-            }
-            dx = actor->x - other->x;
-            dz = actor->z - other->z;
-            return sqrtf(dx * dx + dz * dz);
-        }
-    case 0x9B:
-        {
-            f32 dz;
-            f32 dx;
-
-            dz = actor->z - arg2[3];
-            dx = actor->x - arg2[2];
-            return sqrtf(dz * dz + dx * dx);
-        }
-    case 0x9C:
-        {
-            GameC4DC0Actor *other;
-
-            other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
-            return (func_1505A630(other->x - actor->x, actor->z - other->z, 0) + 0x4000) * 0.005493164f * 65536.0f;
-        }
-    case 0x9D:
-        return (u32)((func_1505A630(arg2[2] - actor->x, actor->z - arg2[3], 0) - 0x4000) & 0xFFFF) * 0.005493164f * 65536.0f;
-    case 0x9E:
-        {
-            s32 ix;
-            s32 iz;
-
-            ix = (s32)actor->x - arg2[2];
-            iz = (s32)actor->z - arg2[3];
-            if (ix * ix + iz * iz < arg2[4] * arg2[4]) {
-                return 1;
-            }
-            return 0;
-        }
-    case 0x9F:
-        return actor->unk_48;
-    case 0xA0:
-        return actor->unk_223;
-    case 0xA1:
-        return actor->unk_234;
-    case 0xB3:
-        return actor->unk_40 * 65536.0f;
-    case 0xA4:
-        return actor->unk_7A;
-    case 0xA2:
-        {
-            s32 result = 0;
-
-            if (actor->owner->unk_57 != 0) {
-                result = 1;
-            }
-            return result;
-        }
-    case 0xA3:
-        return actor->unk_25C & 0x40;
-    case 0xA6:
-        if (actor->unk_1CC - actor->y > 150.0f) {
+        other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
+        range = arg2[3];
+        dx = obj->x - other->x;
+        dz = obj->z - other->z;
+        if (dx * dx + dz * dz < range * range) {
             return 1;
         }
         return 0;
-    case 0xA7:
-        return func_15085420(actor) | 0xD000;
-    case 0xA9:
-        return actor->owner->unk_77;
-    case 0xAA:
-        return actor->owner->unk_78;
-    case 0xAB:
-        return actor->owner->unk_79;
-    case 0xAC:
-        {
-            s32 value;
-
-            value = func_150A2AEC(actor - D_800CC2D0, D_800D3840 - 2, arg2 + 2, sizeof(GameC4DC0Actor));
-            if (value != -1) {
-                return value | 0x4000;
-            }
-            return 0;
+    }
+    case 0x9A:
+        other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
+        if (other == NULL) {
+            return 32000;
         }
+        dx = obj->x - other->x;
+        dz = obj->z - other->z;
+        return sqrtf(dx * dx + dz * dz);
+    case 0x9B:
+        return sqrtf((obj->x - arg2[2]) * (obj->x - arg2[2]) + (obj->z - arg2[3]) * (obj->z - arg2[3]));
+    case 0x9C: {
+        s32 yaw;
+        f32 angle;
+
+        other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
+        yaw = func_1505A630(other->x - obj->x, obj->z - other->z, 0) + 0x4000;
+        angle = yaw * 0.005493164f;
+        return angle * 65536.0f;
+    }
+    case 0x9D: {
+        u16 yaw = func_1505A630(arg2[2] - obj->x, obj->z - arg2[3], 0) - 0x4000;
+        f32 angle = yaw * 0.005493164f;
+
+        return angle * 65536.0f;
+    }
+    case 0x9E: {
+        s32 range = arg2[4];
+        s32 dx = (s32)obj->x - arg2[2];
+        s32 dz = (s32)obj->z - arg2[3];
+
+        if (dx * dx + dz * dz < range * range) {
+            return 1;
+        }
+        return 0;
+    }
+    case 0x9F:
+        return obj->unk_48;
+    case 0xA0:
+        return obj->unk_223;
+    case 0xA1:
+        return obj->unk_234;
+    case 0xB3:
+        return obj->unk_40 * 65536.0f;
+    case 0xA4:
+        return obj->unk_7A;
+    case 0xA2:
+        result = 0;
+        if (obj->owner->unk_57 != 0) {
+            result = 1;
+        }
+        return result;
+    case 0xA3:
+        return obj->unk_25C & 0x40;
+    case 0xA6:
+        return obj->unk_1CC - obj->y > 150.0f;
+    case 0xA7:
+        return func_15085420(obj) | 0xD000;
+    case 0xA9:
+        return obj->owner->unk_77;
+    case 0xAA:
+        return obj->owner->unk_78;
+    case 0xAB:
+        return obj->owner->unk_79;
+    case 0xAC:
+        result = func_150A2AEC(obj - D_800CC2D0, D_800D3840 - 2, &arg2[2]);
+        if (result != -1) {
+            return result | 0x4000;
+        }
+        return 0;
     case 0xAD:
-        return actor->unk_251;
+        return obj->unk_251;
     case 0xAE:
-        return actor->unk_3C;
-    case 0xAF:
-        if (actor->owner->unk_16 != 0) {
+        return obj->unk_3C;
+    case 0xAF: {
+        GameC4DC0Owner *owner = obj->owner;
+
+        if (owner->unk_16 != 0) {
             return 2;
         }
-        if (actor->owner->unk_8 != 0) {
+        if (owner->unk_8 != 0) {
             return 1;
         }
         return 0;
+    }
     case 0xB2:
-        return actor->unk_2E4[arg2[2]];
+        return obj->unk_2E4[arg2[2]];
     case 0xB4:
-        return actor->unk_10A;
+        return obj->unk_10A;
     case 0xB5:
-        {
-            s32 value;
-
-            value = actor->unk_10A;
-            if (value & 0x80) {
-                return D_800CC2D0[value & ~0x80].unk_0;
-            }
-            return 0xFFFF;
+        result = obj->unk_10A;
+        if (result & 0x80) {
+            return D_800CC2D0[result & ~0x80].unk_0;
         }
-    case 0xB6:
-        {
-            u8 *flag = &D_800E0BB8[actor - D_800CC2D0];
-            u8 old = *flag;
+        return 0xFFFF;
+    case 0xB6: {
+        u8 *flags = &D_800E0BB8[obj - D_800CC2D0];
+        s32 value = *flags;
 
-            *flag = old & 0x7F;
-            return old;
-        }
+        *flags &= 0x7F;
+        return value;
+    }
     case 0xB8:
-        return actor->unk_2CA;
-    case 0xB9:
-        {
-            GameSpatialPoint *points;
+        return obj->unk_2CA;
+    case 0xB9: {
+        s32 x = D_800D2104[obj->unk_13F][arg2[2]].x;
+        s32 z = D_800D2104[obj->unk_13F][arg2[2]].z;
 
-            points = &D_800D2104[actor->unk_13F][arg2[2]];
-            return (points->x << 16) | (points->z & 0xFFFF);
-        }
+        return (x << 16) | (z & 0xFFFF);
+    }
     case 0xBA:
-        return D_800D2104[actor->unk_13F][arg2[2]].y;
+        return D_800D2104[obj->unk_13F][arg2[2]].y;
     case 0xBB:
-        if (actor->unk_65 != 0) {
-            return D_800CC2D0[actor->unk_65 - 1].unk_13F;
+        if (obj->unk_65 != 0) {
+            return D_800CC2D0[obj->unk_65 - 1].unk_13F;
         }
         return -1;
     case 0xBC:
-        return actor->unk_13C;
+        return obj->unk_13C;
     case 0xBE:
-        return actor->unk_20;
-    case 0xBD:
-        {
-            GameC4DC0Actor *other;
-            f32 dx;
-            f32 dz;
+        return obj->unk_20;
+    case 0xBD: {
+        GameC4DC0Actor *target = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
 
-            other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
-            dx = actor->x - other->x;
-            dz = actor->z - other->z;
-            return sqrtf(dx * dx + dz * dz);
-        }
+        dx = obj->x - target->x;
+        dz = obj->z - target->z;
+        return sqrtf(dx * dx + dz * dz);
+    }
     case 0xBF:
-        return (s32)actor->unk_28 * 65536.0f;
+        return (s32)obj->unk_28 * 65536.0f;
     case 0xC0:
-        return actor->owner->unk_1B;
+        return obj->owner->unk_1B;
     case 0xC1:
-        return actor->owner->unk_4E;
+        return obj->owner->unk_4E;
     case 0xC2:
-        return actor->unk_3B;
+        return obj->unk_3B;
     case 0xC3:
-        return actor->unk_F4;
+        return obj->unk_F4;
     case 0xC4:
-        return actor->unk_25C;
+        return obj->unk_25C;
     case 0xC5:
-        return actor->unk_89;
+        return obj->unk_89;
     case 0xC7:
-        if (actor->unk_211 == 0xFF) {
+        if (obj->unk_211 == 0xFF) {
             return 1;
         }
-        return actor->unk_25C & 0x800;
+        return obj->unk_25C & 0x800;
     case 0xDB:
         if (arg2[2] == 1) {
-            if (actor->unk_20F == 0xFF) {
+            if (obj->unk_20F == 0xFF) {
                 return 0xFF;
             }
-            return D_800D2350[actor->unk_20F].room;
+            return D_800D2350[obj->unk_20F].unk_7;
         }
-        if (actor->unk_211 == 0xFF) {
+        if (obj->unk_211 == 0xFF) {
             return 0xFF;
         }
-        return D_800D2350[actor->unk_211].room;
-    case 0xC8:
-        {
-            f32 px;
-            f32 py;
-            f32 pz;
-            s32 far;
-            s32 near;
+        return D_800D2350[obj->unk_211].unk_7;
+    case 0xC8: {
+        f32 x;
+        f32 y;
+        f32 z;
+        s32 found;
+        s32 dist;
+        s32 dist2;
 
-            if (actor->unk_20F == 0xFF || actor->unk_211 == 0xFF) {
-                return 0;
-            }
-            if (func_15086CBC(actor->unk_20F, &px, &py, &pz) != 0) {
-                px -= actor->x;
-                py -= actor->y;
-                pz -= actor->z;
-                near = (s32)sqrtf(px * px + py * py + pz * pz) + actor->unk_216;
-                if (actor->unk_20F != actor->unk_211 && func_15086CBC(actor->unk_211, &px, &py, &pz) != 0) {
-                    px -= actor->x;
-                    py -= actor->y;
-                    pz -= actor->z;
-                    far = sqrtf(px * px + py * py + pz * pz);
-                    if (near < far) {
-                        return far;
+        if (obj->unk_20F == 0xFF || obj->unk_211 == 0xFF) {
+            return 0;
+        }
+        found = func_15086CBC(obj->unk_20F, &x, &y, &z);
+        if (found != 0) {
+            x -= obj->x;
+            y -= obj->y;
+            z -= obj->z;
+            dist = (s32)sqrtf(x * x + y * y + z * z) + obj->unk_216;
+            if (obj->unk_20F != obj->unk_211) {
+                found = func_15086CBC(obj->unk_211, &x, &y, &z);
+                if (found != 0) {
+                    x -= obj->x;
+                    y -= obj->y;
+                    z -= obj->z;
+                    dist2 = sqrtf(x * x + y * y + z * z);
+                    if (dist < dist2) {
+                        dist = dist2;
                     }
                 }
-            } else {
-                near = -1;
             }
-            return near;
+        } else {
+            dist = -1;
         }
+        return dist;
+    }
     case 0xC9:
-        return func_15085DA8(actor->y);
-    case 0xCA:
-        {
-            s32 found;
-            s8 node;
+        return func_15085DA8(obj->y);
+    case 0xCA: {
+        u8 none = 0xFF;
 
-            node = -1;
-            if (actor->unk_20F != 0xFF) {
-                return D_800D2350[actor->unk_20F].room;
-            }
-            D_8008729C = actor->unk_213;
-            found = func_15086098(actor->x, actor->y, actor->z, 0, 0, (u8 *)&node, (u8 *)&node);
-            actor->unk_213 = found;
-            if (found != 0xFF) {
-                return D_800D2350[found].room;
-            }
-            return 0xFF;
+        if (obj->unk_20F != 0xFF) {
+            return D_800D2350[obj->unk_20F].unk_7;
         }
-    case 0xCB:
-        {
-            f32 dx;
-            f32 dy;
-            f32 dz;
-            f32 hx;
-            f32 hy;
-            f32 hz;
-            f32 hit;
-            f32 dist;
-            GameC4DC0Actor *other;
+        D_8008729C = obj->unk_213;
+        result = func_15086098(obj->x, obj->y, obj->z, 0, 0, &none, &none);
+        obj->unk_213 = result;
+        if (result != 0xFF) {
+            return D_800D2350[result].unk_7;
+        }
+        return 0xFF;
+    }
+    case 0xCB: {
+        f32 dx;
+        f32 dy;
+        f32 dz;
+        f32 hitX;
+        f32 hitY;
+        f32 hitZ;
+        f32 hitDist;
+        f32 dist;
 
-            other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
-            if (other == NULL) {
+        other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
+        if (other == NULL) {
+            return 0;
+        }
+        dx = other->x - obj->x;
+        dy = other->y - obj->y;
+        dz = other->z - obj->z;
+        dist = sqrtf(dx * dx + dy * dy + dz * dz);
+        if (func_150AC9C0(obj->x, obj->y + 100.0f, obj->z, dx, dy, dz, NULL, NULL, &hitX, &hitY, &hitZ, &hitDist, NULL, NULL, 0.0f) == 0) {
+            return dist;
+        }
+        if (dist < hitDist) {
+            if (func_15086D94(obj->x, obj->y, obj->z, dx, dz) > 0.0f) {
                 return 0;
             }
-            dx = other->x - actor->x;
-            dy = other->y - actor->y;
-            dz = other->z - actor->z;
-            dist = sqrtf(dx * dx + dy * dy + dz * dz);
-            if (func_150AC9C0(actor->x, actor->y + 100.0f, actor->z, dx, dy, dz, NULL, NULL, &hx, &hy, &hz, &hit, NULL, NULL,
-                              0.0f) == 0) {
-                return dist;
-            }
-            if (dist < hit) {
-                if (func_15086D94(actor->x, actor->y, actor->z, dx, dz) > 0.0f) {
-                    return 0;
-                }
-                return dist;
-            }
-            return 0;
+            return dist;
         }
-    case 0xCC:
-        {
-            s32 value;
+        return 0;
+    }
+    case 0xCC: {
+        s32 entry = func_150A3194(3, 11, obj->x, obj->y, obj->z);
+        s32 index;
 
-            value = func_150A3194(3, 0xB, actor->x, actor->y, actor->z);
-            if (value == 0) {
-                return -1;
-            }
-            return (value - (s32)D_800D3098) / 52;
+        if (entry == 0) {
+            return -1;
         }
-    case 0xCF:
-        {
-            s32 nearest;
-            s32 i;
-            s32 count;
-            s8 best;
-            s8 picked;
-            u8 ids[16];
-            u8 found;
+        index = (entry - D_800D3098) / 52;
+        return index;
+    }
+    case 0xCF: {
+        u8 node;
+        s32 i;
+        s32 n;
+        s8 count;
+        s8 extra;
+        u8 list[16];
 
-            picked = 0;
-            count = arg2[2];
-            best = 0;
-            for (i = 0; i < count; i++) {
-                ids[best] = func_15086D48(arg2[3 + i]);
-                if (ids[best] != 0xFF) {
-                    best++;
-                }
+        extra = 0;
+        n = arg2[2];
+        count = 0;
+        for (i = 0; i < n; i++) {
+            list[count] = func_15086D48(arg2[i + 3]);
+            if (list[count] != 0xFF) {
+                count++;
             }
-            nearest = -1;
-            if (best != 0) {
-                found = func_15086098(actor->x, actor->y, actor->z, best, picked, ids, (u8 *)&picked);
-                D_80087298 = 0xFF;
-                if (found != 0xFF) {
-                    func_15086364(found, best, picked, ids, (u8 *)&picked);
-                }
-                if (D_80087298 != 0xFF) {
-                    nearest = D_800D2350[D_80087298].room;
-                }
-            }
-            return nearest;
         }
-    case 0xD0:
-        {
-            f32 px;
-            f32 py;
-            f32 pz;
+        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): n holds the loop bound then the
+        // returned node; the ROM keeps both in t0 and stores both to the one home sp+0x13C (sw at 0x1509A8E4 and
+        // 0x1509A958); a separate local scores 713.
+        n = -1;
+        if (count != 0) {
+            node = func_15086098(obj->x, obj->y, obj->z, count, extra, list, &extra);
+            D_80087298 = 0xFF;
+            if (node != 0xFF) {
+                func_15086364(node, count, extra, list, &extra);
+            }
+            if (D_80087298 != 0xFF) {
+                n = D_800D2350[D_80087298].unk_7;
+            }
+        }
+        return n;
+    }
+    case 0xD0: {
+        s32 dist;
+        f32 x;
+        f32 y;
+        f32 z;
+        s32 point;
 
-            if (func_15086CBC(func_15086D48(arg2[2]), &px, &py, &pz) != 0) {
-                px -= actor->x;
-                pz -= actor->z;
-                return sqrtf(px * px + pz * pz);
-            }
-            return 30000;
+        point = func_15086D48(arg2[2]);
+        if (func_15086CBC(point, &x, &y, &z) != 0) {
+            x -= obj->x;
+            z -= obj->z;
+            dist = sqrtf(x * x + z * z);
+        } else {
+            dist = 30000;
         }
-    case 0xCD:
-        {
-            GameC4DC0Actor *other;
-            f32 dx;
-            f32 dz;
-            f32 angle;
-            f32 facing;
-            f32 delta;
+        return dist;
+    }
+    case 0xCD: {
+        f32 diff;
+        f32 angle;
+        f32 target;
+        f32 facing;
 
-            other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
-            dx = other->x - actor->x;
-            dz = actor->z - other->z;
-            angle = func_1505A630(dx, dz, 0) + 0x4000;
-            facing = actor->unk_40;
-            angle = func_15144BC8(angle * 0.005493164f);
-            delta = func_15144BC8(func_15144BC8(facing) - angle);
-            if (delta > 180.0f) {
-                delta = -360.0f + delta;
-            }
-            if (arg2[3] == 1 && delta < 0.0f) {
-                delta = -delta;
-            }
-            return delta;
+        other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
+        angle = (func_1505A630(other->x - obj->x, obj->z - other->z, 0) + 0x4000) * 0.005493164f;
+        facing = obj->unk_40;
+        target = func_15144BC8(angle);
+        diff = func_15144BC8(facing);
+        diff = func_15144BC8(diff - target);
+        if (diff > 180.0f) {
+            diff = -360.0f + diff;
         }
-    case 0xCE:
-        {
-            GameC4DC0Actor *other;
-            f32 dx;
-            f32 dz;
-            u32 turn;
-            f32 delta;
+        if (arg2[3] == 1 && diff < 0.0f) {
+            diff = -diff;
+        }
+        return diff;
+    }
+    case 0xCE: {
+        f32 dx;
+        f32 dz;
+        f32 dist;
+        f32 angle;
 
-            other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
-            dx = other->x - actor->x;
-            dz = other->z - actor->z;
-            turn = func_1505A630(sqrtf(dx * dx + dz * dz), other->y - actor->y, 0);
-            delta = func_15144BC8(turn * 0.005493164f);
-            if (delta > 180.0f) {
-                delta = -360.0f + delta;
-            }
-            if (arg2[3] == 1 && delta < 0.0f) {
-                delta = -delta;
-            }
-            return delta;
+        other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
+        dx = other->x - obj->x;
+        dz = other->z - obj->z;
+        dist = sqrtf(dx * dx + dz * dz);
+        angle = (u32)func_1505A630(dist, other->y - obj->y, 0) * 0.005493164f;
+        angle = func_15144BC8(angle);
+        if (angle > 180.0f) {
+            angle = -360.0f + angle;
         }
-    case 0xD1:
-        {
-            s32 value;
+        if (arg2[3] == 1 && angle < 0.0f) {
+            angle = -angle;
+        }
+        return angle;
+    }
+    case 0xD1: {
+        s32 flags = obj->unk_22C;
 
-            value = actor->unk_22C;
-            actor->unk_22C = value & ~0x100;
-            return value & 0x100;
-        }
-    case 0xD2:
-        {
-            s32 value;
+        obj->unk_22C = flags & 0xFEFF;
+        return flags & 0x100;
+    }
+    case 0xD2: {
+        s32 flags = obj->unk_22C;
 
-            value = actor->unk_22C;
-            actor->unk_22C = value & ~0x200;
-            return value & 0x200;
-        }
-    case 0xD4:
-        {
-            GameC4DC0Owner *owner;
+        obj->unk_22C = flags & 0xFDFF;
+        return flags & 0x200;
+    }
+    case 0xD4: {
+        GameC4DC0Owner *owner = obj->owner;
+        s32 result = 0;
 
-            owner = actor->owner;
-            if (owner != NULL) {
-                return owner->unk_78;
+        if (owner != NULL) {
+            result = owner->unk_78;
+        }
+        return result;
+    }
+    case 0xD3: {
+        GameC4DC0Owner *owner = obj->owner;
+        s32 result = 0;
+
+        if (owner != NULL) {
+            switch (owner->unk_75 & 0x7F) {
+            case 0x3:
+            case 0x9:
+            case 0x15:
+                return 2;
+            case 0x21:
+            case 0x22:
+                return 3;
+            case 0x14:
+            case 0x16:
+            case 0x18:
+            case 0x23:
+            case 0x24:
+            case 0x37:
+            case 0x38:
+            case 0x39:
+            case 0x3F:
+            case 0x41:
+                result = 1;
+                break;
             }
-            return 0;
         }
-    case 0xD3:
-        {
-            GameC4DC0Owner *owner;
-
-            owner = actor->owner;
-            if (owner != NULL) {
-                switch (owner->unk_75 & 0x7F) {
-                case 0x3:
-                case 0x9:
-                case 0x15:
-                    return 2;
-                case 0x21:
-                case 0x22:
-                    return 3;
-                case 0x14:
-                case 0x16:
-                case 0x18:
-                case 0x23:
-                case 0x24:
-                case 0x37:
-                case 0x38:
-                case 0x39:
-                case 0x3F:
-                case 0x41:
-                    return 1;
-                }
-            }
-            return 0;
-        }
+        return result;
+    }
     case 0xD5:
         return func_151E564C();
     case 0xD6:
         return func_151E565C();
     case 0xD7:
-        if (actor->unk_1CC - actor->y > 600.0f && -10000.0f == actor->unk_118) {
+        if (obj->unk_1CC - obj->y > 600.0f && obj->unk_118 == -10000.0f) {
             return 1;
         }
         return 0;
     case 0xD8:
-        return actor->unk_AD;
+        return obj->unk_AD;
     case 0xD9:
-        if (actor->unk_A9 == 2) {
+        if (obj->unk_A9 == 2) {
             return 1;
         }
         return 0;
     case 0xDA:
-        return actor->unk_180;
+        return obj->unk_180;
     case 0xDC:
-        if (actor->owner->unk_195 != 0) {
-            return actor->owner->unk_196 | 0x80;
+        if (obj->owner->unk_195 != 0) {
+            return obj->owner->unk_196 | 0x80;
         }
         return 0;
     case 0xDD:
-        if (actor->owner != NULL) {
-            return actor->owner->unk_23;
+        if (obj->owner != NULL) {
+            return obj->owner->unk_23;
         }
         return 0;
     case 0xDE:
-        return actor - D_800CC2D0;
-    case 0xC6:
-        {
-            s32 value;
+        return obj - D_800CC2D0;
+    case 0xC6: {
+        s32 index = obj - D_800CC2D0;
 
-            value = actor - D_800CC2D0;
-            if (value >= 0 && value < D_8008FD8C) {
-                return func_150859AC(actor - D_800CC2D0, 6);
-            }
-            break;
+        if (index >= 0 && index < D_8008FD8C) {
+            return func_150859AC(index, 6);
         }
+        break;
+    }
     case 0xDF:
-        if (actor->owner != NULL) {
-            return actor->owner->unk_1AE;
+        if (obj->owner != NULL) {
+            return obj->owner->unk_1AE;
         }
         return 0;
     case 0xE0:
-        return actor->unk_150 * 65536.0f;
+        return obj->unk_150 * 65536.0f;
     case 0xE1:
-        return actor->unk_125;
+        return obj->unk_125;
     case 0xE2:
-        return actor->owner->unk_7D;
+        return obj->owner->unk_7D;
     case 0xE3:
         return D_800D18A9;
     case 0xE4:
         return D_800D18A8;
     case 0xE5:
-        return actor->unk_275;
+        return obj->unk_275;
     case 0xE6:
-        {
-            s32 value;
-            GameC4DC0Actor *other;
-
-            value = actor->unk_275;
-            if (value != 0) {
-                other = &D_800CC2D0[value - 1];
-                actor->unk_275 = 0;
-                if (other->unk_4[0] == arg2[2]) {
-                    return 1;
-                }
-                return 0;
+        if (obj->unk_275 != 0) {
+            other = &D_800CC2D0[obj->unk_275 - 1];
+            obj->unk_275 = 0;
+            if (other->unk_4 == arg2[2]) {
+                return 1;
             }
             return 0;
         }
-    case 0xE7:
-        {
-            GameSpatialPoint *points;
-            s32 count;
-            s32 best;
-            GameC4DC0Actor *other;
-            s32 ox;
-            s32 oz;
-            s32 limit;
-            s32 nearest;
-            s32 i;
-            s32 value;
+        return 0;
+    case 0xE7: {
+        GameSpatialPoint *points = D_800D2104[obj->unk_13F];
+        s32 count = D_800D2108[obj->unk_13F];
+        s32 best = -1;
+        s32 x;
+        s32 z;
+        s32 maxDist;
+        s32 minDist;
+        s32 i;
+        s32 dist;
+        s32 dz;
+        s32 id;
+        GameC4DC0Actor *target;
 
-            points = D_800D2104[actor->unk_13F];
-            count = D_800D2108[actor->unk_13F];
-            best = -1;
-            if (points != NULL && count != 0) {
-                other = (GameC4DC0Actor *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
-                ox = other->x;
-                oz = other->z;
-                limit = 100000000;
-                nearest = -1;
-                if (D_800D3840 >= 4) {
-                    nearest = arg2[3] * arg2[3];
-                    if (D_800D3840 >= 5) {
-                        limit = arg2[4] * arg2[4];
-                    }
-                }
-                for (i = 0; i < count; i++, points++) {
-                    value = (points->z - oz) * (points->z - oz);
-                    value += (points->x - ox) * (points->x - ox);
-                    if (value < limit && nearest < value) {
-                        best = i;
-                        limit = value;
-                    }
+        if (points != NULL && count != 0) {
+            // RULE-EXCEPTION: frame, the ROM frame (0x1E0) has one more home below best (sp+0xCC) that no instruction
+            // touches, so it does not show which value owns it; 712 with the mask in the call.
+            id = arg2[2] & 0xFFFF0FFF;
+            target = (GameC4DC0Actor *)func_1505EEF4(id);
+            x = target->x;
+            z = target->z;
+            maxDist = 100000000;
+            minDist = -1;
+            if (D_800D3840 >= 4) {
+                // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dist holds each range
+                // here, then the x delta and the squared distance in the loop; the ROM keeps all of them in v1 (lw at
+                // 0x1509B004 and 0x1509B01C, subu at 0x1509B054, addu at 0x1509B06C) but stores none, so it does not
+                // show that they share one local; a separate range local scores 55.
+                dist = arg2[3];
+                minDist = dist * dist;
+                if (D_800D3840 >= 5) {
+                    dist = arg2[4];
+                    maxDist = dist * dist;
                 }
             }
-            return best;
+            for (i = 0; i < count; i++, points++) {
+                // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dist holds the x delta
+                // then the squared distance; both are in v1 (0x1509B054, 0x1509B06C), which is register evidence only;
+                // a separate x delta scores 380 at best.
+                dist = points->x - x;
+                dz = points->z - z;
+                dist = dz * dz + dist * dist;
+                if (dist < maxDist && minDist < dist) {
+                    best = i;
+                    maxDist = dist;
+                }
+            }
         }
+        return best;
+    }
     case 0xE8:
-        return actor->unk_84;
+        return obj->unk_84;
     case 0xE9:
-        return actor->owner->unk_51;
-    case 0xEA:
-        {
-            s32 type;
-            s32 count;
-            GameC4DC0Link *link;
+        return obj->owner->unk_51;
+    case 0xEA: {
+        // RULE-EXCEPTION: frame, the ROM frame (0x1E0) has room for two more locals here that no instruction touches;
+        // 895 with arg2[2] and arg2[3] in the call.
+        s32 type = arg2[2];
+        s32 count = arg2[3];
+        GameC4DC0Link *anim = func_1503195C(obj, type, count);
 
-            type = arg2[2];
-            count = arg2[3];
-            link = func_1503195C(actor, type, count);
-            if (link != NULL) {
-                return link->unk_38;
-            }
+        if (anim != NULL) {
+            return anim->unk_38;
         }
         return 0;
-    case 0xEB:
-        {
-            s32 x;
-            s32 z;
-            s32 radius;
-            f32 hit;
-            f32 vec[3];
-            f32 dist;
-            f32 scale;
+    }
+    case 0xEB: {
+        s32 x = arg2[2];
+        s32 z = arg2[3];
+        f32 radius = arg2[4];
+        f32 length;
+        Vec3f *d;
+        Vec3f delta;
+        f32 distSq;
+        f32 scale;
 
-            x = arg2[2];
-            z = arg2[3];
-            radius = arg2[4];
-            hit = radius;
-            vec[1] = 0.0f;
-            vec[0] = actor->x - x;
-            vec[2] = actor->z - z;
-
-            dist = vec[2] * vec[2] + vec[0] * vec[0];
-            if (dist <= hit * hit) {
-                return ((s32)actor->x << 16) | ((s32)actor->z & 0xFFFF);
-            }
-            scale = hit / sqrtf(dist);
-            vec[0] = vec[0] * scale + x;
-            vec[2] = vec[2] * scale + z;
-            return ((s32)vec[0] << 16) | ((s32)vec[2] & 0xFFFF);
+        // RULE-EXCEPTION: interchangeable form, the ROM reloads delta.x and delta.z after storing them (sp+0x7C at
+        // 0x1509B268, sp+0x84 at 0x1509B270), as access through a pointer does; 350 with direct member access.
+        d = &delta;
+        d->x = obj->x - x;
+        d->y = 0.0f;
+        d->z = obj->z - z;
+        distSq = d->z * d->z + d->x * d->x;
+        if (distSq <= radius * radius) {
+            x = obj->x;
+            z = obj->z;
+        } else {
+            // RULE-EXCEPTION: frame, the ROM frame (0x1E0) has one more home above delta that no instruction touches, so
+            // it does not show which value owns it; 712 with sqrtf() in the division.
+            length = sqrtf(distSq);
+            scale = radius / length;
+            d->x *= scale;
+            d->z *= scale;
+            x = d->x + x;
+            z = d->z + z;
         }
+        return (x << 16) | (z & 0xFFFF);
+    }
     case 0xEC:
-        return actor->owner->unk_95;
+        return obj->owner->unk_95;
     case 0xED:
         return D_800BE710[arg0];
-    case 0xEE:
-        {
-            f32 px;
-            f32 py;
-            f32 pz;
+    case 0xEE: {
+        f32 offsetX;
+        f32 offsetY;
+        f32 offsetZ;
+        s16 x;
+        s16 z;
 
-            func_1505A184(actor->unk_7A + 0x8000, arg2[2], 0, &px, &pz, &py);
-            return ((s32)((s16)actor->x + px) << 16) | ((s32)((s16)actor->z + pz) & 0xFFFF);
-        }
+        func_1505A184(obj->unk_7A + 0x8000, arg2[2], 0.0f, &offsetX, &offsetZ, &offsetY);
+        x = (s16)obj->x + offsetX;
+        z = (s16)obj->z + offsetZ;
+        return (x << 16) | (z & 0xFFFF);
+    }
     case 0xEF:
-        return actor->unk_0;
+        return obj->unk_0;
     case 0xF0:
-        return D_800E0AC0[actor->unk_128];
+        return D_800E0AC0[obj->unk_128];
     case 0xF1:
-        return (actor->unk_74 & 0xF) == 0xF;
+        return (obj->unk_74 & 0xF) == 0xF;
     case 0xF2:
-        if (actor->unk_13C != 0) {
-            return D_800CC2D0[actor->unk_13C].unk_13F | 0x2000;
+        if (obj->unk_13C != 0) {
+            return D_800CC2D0[obj->unk_13C].unk_13F | 0x2000;
         }
         return 0;
     case 0xF3:
-        if (actor->unk_A9 == 2) {
+        if (obj->unk_A9 == 2) {
             return 1;
         }
+        return 0;
+    default:
         return 0;
     }
     return 0;
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_15099C14 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_C4DC0/func_15099C14.s")

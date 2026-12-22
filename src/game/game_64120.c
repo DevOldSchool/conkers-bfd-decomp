@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include <PR/gbi.h>
 
 /*
  * Reviewed source unit: src/game/game_64120.c
@@ -7,7 +8,6 @@
  *
  * TODO: Implement these source-unit functions:
  * - func_15038620
- * - func_1503A830
  *
  * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
@@ -142,7 +142,7 @@ void func_15036C70(Game64120InitState *arg0) {
 void func_150379DC(f32 *, s32, s32, s32, f32, s32, s32);
 void func_15038620(s32, s32, f32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern u8 D_800C35EA[];
-extern f32 D_800C3FE8[3];
+f32 D_800C3FE8[3];
 extern void *D_800D154C;
 extern u8 D_800C3E78;
 extern u8 D_800C3FFA;
@@ -1674,7 +1674,11 @@ typedef struct Game64120ModelDesc {
     s16 height;
     u8 unk_02[0x24];
     u8 block;
-    s8 unk_27[9];
+    s8 unk_27[5];
+    s8 yawMin;
+    s8 yawMax;
+    s8 pitchMax;
+    s8 pitchMin;
     s8 radius;
     u8 unk_31[9];
     u8 width;
@@ -1894,43 +1898,47 @@ extern f32 D_800C3FE4;
 extern u8 D_800BE9C0;
 extern s32 D_800BE9E4;
 
-#if 0 /* CONKER_DEFERRED_CANDIDATE func_1503A830 CURRENT (18948) */
+void *func_1503195C(void *, s32, s32);
+
+#define APPROACH(cur, target, step)                         \
+    {                                                       \
+        delta = (target) - (cur);                           \
+        if (((delta < 0) ? -delta : delta) < (step)) {      \
+            (cur) = (target);                               \
+        } else {                                            \
+            (cur) += (step) * ((delta < 0) ? -1 : 1);       \
+        }                                                   \
+    }
+
 void func_1503A830(Game64120Record *record) {
-    s32 model;
-    s32 bone;
-    s32 speed;
-    s32 solve;
-    f32 *matrix;
-    f32 delta[3];
-    f32 yawB;
+    s32 type;
+    s32 joint;
+    s32 mode;
+    s32 findTarget;
+    Game64120Motion *motion;
+    f32 diff[3];
+    f32 yaw[2];
+    f32 pitch[2];
     f32 yawA;
-    f32 pitchB;
+    f32 yawB;
     f32 pitchA;
-    f32 a;
-    f32 b;
-    f32 c;
-    f32 d;
-    s32 target;
-    s32 diff;
-    f32 forward;
-    f32 up;
-    f32 side;
+    f32 pitchB;
+    Game64120ModelDesc *limits;
+    s32 targetPitchB;
+    f32 localX;
+    f32 localY;
+    f32 localZ;
     s32 step;
-    Game64120ModelDesc *desc;
-    Game64120Link *link;
+    s32 speed;
+    s32 delta;
     s32 mirror;
     s32 clamp;
-    s32 fixed;
-    f32 *source;
+    s32 hold;
+    s32 targetPitchA;
+    s32 aim;
     s32 track;
-    s32 free;
-    s32 phaseA;
-    f32 scale;
-    s32 phaseB;
-    f32 sinValue;
-    f32 cosValue;
-    s32 delta2;
-    f32 amount;
+    s32 targetYawB;
+    s32 targetYawA;
 
     if (record->output == NULL) {
         return;
@@ -1938,131 +1946,147 @@ void func_1503A830(Game64120Record *record) {
     D_800C3FE8[0] = D_800C3FD0[0];
     D_800C3FE8[1] = D_800C3FD0[1];
     D_800C3FE8[2] = D_800C3FD0[2];
-    model = record->unk_04;
+    type = record->unk_04;
     step = 8;
-    speed = 0x100;
-    solve = 1;
-    mirror = 1;
-    clamp = 1;
-    fixed = 0;
-    track = 1;
-    free = 1;
-    switch (model) {
+    mode = 0x100;
+    findTarget = TRUE;
+    mirror = TRUE;
+    clamp = TRUE;
+    hold = FALSE;
+    aim = TRUE;
+    track = TRUE;
+    switch (type) {
     case 0x9A:
-        bone = 13;
+        joint = 13;
         break;
     case 0x92:
-        bone = 3;
+        joint = 3;
         break;
     case 0x52:
-        bone = 0;
+        joint = 0;
         break;
     case 0x15:
-        bone = 3;
+        joint = 3;
         break;
     case 0x54:
-        bone = 29;
+        joint = 29;
         break;
     case 0x45:
-        bone = 3;
+        joint = 3;
         break;
     case 0x18:
     case 0x1E:
-        bone = 2;
-        if (model == 0x1E) {
-            speed = 0x22;
+        joint = 2;
+        if (type == 0x1E) {
+            mode = 0x22;
         }
         break;
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
+    case 0x0:
+    case 0x1:
+    case 0x2:
+    case 0x3:
+    case 0x4:
     case 0x82:
     case 0x96:
-        bone = 12;
-        solve = 0;
+        joint = 12;
+        findTarget = FALSE;
         break;
     default:
         return;
     }
-    if (solve) {
-        func_150379DC(D_800C3FE8, bone, bone, record - D_800CC2D0, 90.0f, speed, 0);
+    if (findTarget) {
+        func_150379DC(D_800C3FE8, joint, joint, record - D_800CC2D0, 90.0f, mode, 0);
     }
-    matrix = (f32 *)((u8 *)D_800CC2D0[record - D_800CC2D0].output + (bone << 6));
-    matrix[15] = 1.0f;
-    matrix[11] = 0.0f;
-    matrix[7] = 0.0f;
-    matrix[3] = 0.0f;
-    yawA = 0.0f;
-    pitchA = 0.0f;
-    if (record->lookTimer == 0) {
+    motion = (Game64120Motion *)D_800CC2D0[record - D_800CC2D0].output + joint;
+    motion->one = 1.0f;
+    motion->zero2 = 0.0f;
+    motion->zero1 = 0.0f;
+    motion->zero0 = 0.0f;
+    yaw[0] = pitch[0] = 0.0f;
+    if (!record->lookTimer) {
         record->lookState = 0;
         record->lookOffset[0] = 0;
         record->lookOffset[1] = 0;
         record->lookOffset[2] = 0;
         record->lookOffset[3] = 0;
     }
-    if (record->lookTimer != 0) {
-        track = 0;
+    if (record->lookTimer) {
+        aim = FALSE;
         if (record->lookMode == 0) {
+            s32 hi;
+            f32 sine;
+            f32 cosine;
+            s32 lo;
+            f32 scale;
+            f32 amount;
+
             record->lookAngle[0] -= record->lookOffset[0];
             record->lookAngle[2] -= record->lookOffset[1];
             record->lookAngle[1] -= record->lookOffset[2];
             record->lookAngle[3] -= record->lookOffset[3];
-            phaseB = (record->lookState >> 8) - D_800BE9E4 * 4;
-            phaseA = (record->lookState & 0xFF) + D_800BE9E4 * 3;
-            record->lookState = (phaseB << 8) | phaseA;
+            lo = record->lookState & 0xFF;
+            hi = record->lookState >> 8;
+            lo += D_800BE9E4 * 3;
+            hi -= D_800BE9E4 * 4;
+            record->lookState = (hi << 8) | lo;
             if (record->lookTimer < 30) {
-                amount = (u32)record->lookTimer / 30.0f;
+                scale = record->lookTimer / 30.0f;
             } else {
-                amount = 1.0f;
+                scale = 1.0f;
             }
-            sinValue = func_15048A40(phaseA & 0xFF);
-            cosValue = func_150489B0(phaseA & 0xFF);
-            scale = 11.0f * amount;
-            record->lookOffset[0] = sinValue * scale;
-            record->lookOffset[1] = cosValue * scale;
-            sinValue = func_15048A40(phaseB & 0xFF);
-            cosValue = func_150489B0(phaseB & 0xFF);
-            record->lookOffset[2] = sinValue * scale;
-            record->lookOffset[3] = cosValue * scale;
+            sine = func_15048A40(lo);
+            cosine = func_150489B0(lo);
+            amount = 11.0f * scale;
+            record->lookOffset[0] = sine * amount;
+            record->lookOffset[1] = cosine * amount;
+            sine = func_15048A40(hi);
+            cosine = func_150489B0(hi);
+            record->lookOffset[2] = sine * amount;
+            record->lookOffset[3] = cosine * amount;
         } else if (record->lookMode == 1) {
             if (record->lookState == 0) {
                 record->lookState = 1;
                 record->lookOffset[3] += func_150ADA20() % 20;
             }
-            delta2 = 30;
-            if (record->lookTimer < 0xAE) {
-                delta2 = record->lookTimer / 6 + 1;
+            if (record->lookTimer < 174) {
+                speed = record->lookTimer / 6 + 1;
+            } else {
+                speed = 30;
             }
             record->lookOffset[0] = 0;
-            record->lookOffset[1] += delta2;
-            record->lookOffset[3] += delta2;
+            record->lookOffset[1] += speed;
+            record->lookOffset[3] += speed;
             record->lookOffset[2] = record->lookOffset[0];
-            fixed = 1;
-            yawA = record->lookOffset[0];
-            pitchA = record->lookOffset[1];
-            yawB = record->lookOffset[2];
-            pitchB = record->lookOffset[3];
+            hold = TRUE;
+            yaw[0] = record->lookOffset[0];
+            pitch[0] = record->lookOffset[1];
+            yaw[1] = record->lookOffset[2];
+            pitch[1] = record->lookOffset[3];
         } else if (record->lookMode == 2) {
-            track = 1;
-            link = func_1503195C(record, 0x2B, 0);
-            if (link != NULL && link->views != NULL) {
-                void *view = *(void **)(link->views + D_800BE9C0 * 4 + 0x3E8);
+            Game64120Actor *linked;
 
-                if (view != NULL) {
-                    func_15043FF0((Vec3f *)D_800C3FE8, (struct Game71240TransformSource *)((u8 *)view + 0x80));
-                    free = 0;
+            aim = TRUE;
+            linked = func_1503195C(record, 0x2B, 0);
+            if (linked != NULL && linked->unk_48 != NULL) {
+                Mtx *matrix = (Mtx *)linked->unk_48->unk_3E8[D_800BE9C0];
+
+                if (matrix != NULL) {
+                    matrix += 2;
+                    func_15043FF0((Vec3f *)D_800C3FE8, (struct Game71240TransformSource *)matrix);
+                    track = FALSE;
                 }
             }
         } else if (record->lookMode == 3) {
-            if (record->lookState != 0xFFFF && record->output != NULL) {
-                source = (f32 *)((u8 *)record->output + (record->lookState << 6));
+            // Always true for the u16 lookState; the ROM still compares it with -1 (0x1503AD80, beql at 0x1503AD84).
+            if (record->lookState != -1) {
+                Game64120Motion *target = (Game64120Motion *)record->output;
 
-                D_800C3FE8[0] = source[12];
-                D_800C3FE8[1] = source[13];
-                D_800C3FE8[2] = source[14];
+                if (target != NULL) {
+                    target += record->lookState;
+                    D_800C3FE8[0] = target->x;
+                    D_800C3FE8[1] = target->y;
+                    D_800C3FE8[2] = target->z;
+                }
             }
         } else if (record->lookMode == 4) {
             if (record->unk_84 == 0x26) {
@@ -2074,7 +2098,7 @@ void func_1503A830(Game64120Record *record) {
                     }
                 } else {
                     record->lookOffset[0] += D_800BE9E4 * 3;
-                    if (record->lookOffset[0] >= 21) {
+                    if (record->lookOffset[0] > 20) {
                         record->lookOffset[0] = 20;
                         record->lookState = 0;
                     }
@@ -2082,33 +2106,39 @@ void func_1503A830(Game64120Record *record) {
                 record->lookOffset[3] = 0;
                 record->lookOffset[2] = record->lookOffset[0];
                 record->lookOffset[1] = record->lookOffset[3];
-                fixed = 1;
+                hold = TRUE;
             } else {
                 record->lookTimer = 0;
-                track = 1;
+                aim = TRUE;
             }
         } else if (record->lookMode == 5) {
-            yawA = record->lookOffset[0] * 0.35433072f;
-            yawB = record->lookOffset[2] * 0.35433072f;
-            pitchA = record->lookOffset[1] * 0.23622048f;
-            clamp = 0;
-            mirror = 0;
-            pitchB = record->lookOffset[3] * 0.23622048f;
+            f32 yawScale = 45.0f / 127.0f;
+            f32 pitchScale = 30.0f / 127.0f;
+
+            yaw[0] = record->lookOffset[0] * yawScale;
+            yaw[1] = record->lookOffset[2] * yawScale;
+            pitch[0] = record->lookOffset[1] * pitchScale;
+            pitch[1] = record->lookOffset[3] * pitchScale;
+            clamp = FALSE;
+            mirror = FALSE;
         } else if (record->lookMode == 6) {
             if (record->anim->state == 0x2A) {
-                pitchA = 30.0f;
-                yawA = -6.0f;
-                yawB = 6.0f;
+                pitch[0] = 30.0f;
+                yaw[0] = -6.0f;
+                yaw[1] = 6.0f;
             } else {
-                yawA = 0.0f;
-                yawB = 0.0f;
-                pitchA = 0.0f;
+                // RULE-EXCEPTION: interchangeable, integer 0 for the float stores. The ROM keeps one zero in $f0 for these
+                // three stores (0x1503AF60) and separate temporaries for the earlier 0.0f stores (0x1503AA2C-0x1503AA3C);
+                // with 0.0f here the function scores 8047.
+                yaw[0] = 0;
+                yaw[1] = 0;
+                pitch[0] = 0;
                 if (record->lookAngle[2] == 0) {
                     record->lookMode = 0;
                 }
             }
-            mirror = 0;
-            pitchB = pitchA;
+            mirror = FALSE;
+            pitch[1] = pitch[0];
         }
         if (record->lookTimer != 0xFFFF) {
             if (record->lookTimer >= D_800BE9E4) {
@@ -2118,158 +2148,101 @@ void func_1503A830(Game64120Record *record) {
             }
         }
     }
-    if (track) {
-        if ((record->unk_2FB & 4) && free) {
-            pitchA = 0.0f;
-            yawA = 0.0f;
-        } else if (D_800C3FE8[0] == -99999.0f && D_800C3FE8[1] == -99999.0f && D_800C3FE8[2] == -99999.0f) {
-            step = 4;
-        } else if (D_800C3FDC != 0) {
-            D_800C3FDC = 0;
-            pitchA = D_800C3FE4;
-            yawA = D_800C3FE0;
+    if (aim) {
+        if (!(record->unk_2FB & 4) || !track) {
+            if (D_800C3FE8[0] != -99999.0f || D_800C3FE8[1] != -99999.0f ||
+                D_800C3FE8[2] != -99999.0f) {
+                if (D_800C3FDC != 0) {
+                    D_800C3FDC = 0;
+                    yaw[0] = D_800C3FE0;
+                    pitch[0] = D_800C3FE4;
+                } else {
+                    diff[0] = D_800C3FE8[0] - motion->x;
+                    diff[1] = D_800C3FE8[1] - motion->y;
+                    diff[2] = D_800C3FE8[2] - motion->z;
+                    localX = diff[0] * motion->a[0] + diff[1] * motion->a[1] + diff[2] * motion->a[2];
+                    localY = diff[0] * motion->b[0] + diff[1] * motion->b[1] + diff[2] * motion->b[2];
+                    localZ = diff[0] * motion->c[0] + diff[1] * motion->c[1] + diff[2] * motion->c[2];
+                    yaw[0] = func_150484A0(localX, localZ);
+                    pitch[0] = func_150484A0(localY, sqrtf(localX * localX + localZ * localZ));
+                    yaw[0] *= 57.295776f;
+                    pitch[0] *= 57.295776f;
+                    if (yaw[0] > 180.0f) {
+                        yaw[0] -= 360.0f;
+                    }
+                    if (pitch[0] > 180.0f) {
+                        pitch[0] -= 360.0f;
+                    }
+                }
+            } else {
+                step = 4;
+            }
         } else {
-            delta[0] = D_800C3FE8[0] - matrix[12];
-            delta[1] = D_800C3FE8[1] - matrix[13];
-            delta[2] = D_800C3FE8[2] - matrix[14];
-            forward = matrix[0] * delta[0] + matrix[1] * delta[1] + matrix[2] * delta[2];
-            up = matrix[4] * delta[0] + matrix[5] * delta[1] + matrix[6] * delta[2];
-            side = matrix[8] * delta[0] + matrix[9] * delta[1] + matrix[10] * delta[2];
-            yawA = func_150484A0(forward, side);
-            pitchA = func_150484A0(up, sqrtf(forward * forward + side * side));
-            yawA *= 57.295776f;
-            pitchA *= 57.295776f;
-            if (yawA > 180.0f) {
-                yawA -= 360.0f;
-            }
-            if (pitchA > 180.0f) {
-                pitchA -= 360.0f;
-            }
+            yaw[0] = pitch[0] = 0.0f;
         }
     }
-    if (record->lookTimer == 0) {
-        if (func_15022024(&yawA, &pitchA, record - D_800CC2D0, 0) != 0) {
-            clamp = 1;
-            mirror = 0;
-            fixed = 0;
-            step = 8;
-        }
+    if (record->lookTimer == 0 && func_15022024(yaw, pitch, record - D_800CC2D0, 0) != 0) {
+        clamp = TRUE;
+        mirror = FALSE;
+        hold = FALSE;
+        step = 8;
     }
     if (clamp) {
-        if (yawA < -45.0f) {
-            yawA = -45.0f;
-        } else {
-            yawA = (yawA > 45.0f) ? 45.0f : yawA;
-        }
-        if (pitchA < -15.0f) {
-            pitchA = -15.0f;
-        } else {
-            pitchA = (pitchA > 30.0f) ? 30.0f : pitchA;
-        }
-        if (yawB < -45.0f) {
-            yawB = -45.0f;
-        } else {
-            yawB = (yawB > 45.0f) ? 45.0f : yawB;
-        }
-        if (pitchB < -15.0f) {
-            pitchB = -15.0f;
-        } else {
-            pitchB = (pitchB > 30.0f) ? 30.0f : pitchB;
-        }
+        yaw[0] = (yaw[0] < -45.0f) ? -45.0f : ((yaw[0] > 45.0f) ? 45.0f : yaw[0]);
+        pitch[0] = (pitch[0] < -15.0f) ? -15.0f : ((pitch[0] > 30.0f) ? 30.0f : pitch[0]);
+        yaw[1] = (yaw[1] < -45.0f) ? -45.0f : ((yaw[1] > 45.0f) ? 45.0f : yaw[1]);
+        pitch[1] = (pitch[1] < -15.0f) ? -15.0f : ((pitch[1] > 30.0f) ? 30.0f : pitch[1]);
     }
     if (mirror) {
-        pitchB = pitchA;
-        yawB = yawA;
+        pitch[1] = pitch[0];
+        yaw[1] = yaw[0];
     }
-    desc = D_800D1C90[model];
-    if (desc != NULL) {
-        s32 distance;
-        s32 sign;
-
-        if (yawA >= 0) {
-            a = (yawA * desc->unk_27[6]) / 45.0f;
-        } else {
-            a = (yawA * desc->unk_27[5]) / -45.0f;
-        }
-        if (yawB >= 0) {
-            b = (yawB * desc->unk_27[5]) / 45.0f;
-        } else {
-            b = (yawB * desc->unk_27[6]) / -45.0f;
-        }
-        if (pitchA >= 0) {
-            c = (pitchA * desc->unk_27[7]) / 30.0f;
-        } else {
-            c = (pitchA * desc->unk_27[8]) / -15.0f;
-        }
-        if (pitchB >= 0.0f) {
-            d = (pitchB * desc->unk_27[7]) / 30.0f;
-        } else {
-            d = (pitchB * desc->unk_27[8]) / -15.0f;
-        }
-        target = (s32)-b;
-        diff = target - record->lookAngle[0];
-        distance = diff < 0 ? -diff : diff;
-        if (distance < step) {
-            record->lookAngle[0] = target;
-        } else {
-            sign = 1;
-            if (diff < 0) {
-                sign = -1;
-            }
-            record->lookAngle[0] += step * sign;
-        }
-        target = (s32)a;
-        diff = target - record->lookAngle[1];
-        distance = diff < 0 ? -diff : diff;
-        if (distance < step) {
-            record->lookAngle[1] = target;
-        } else {
-            sign = 1;
-            if (diff < 0) {
-                sign = -1;
-            }
-            record->lookAngle[1] += step * sign;
-        }
-        target = (s32)d;
-        diff = target - record->lookAngle[2];
-        distance = diff < 0 ? -diff : diff;
-        if (distance < step) {
-            record->lookAngle[2] = target;
-        } else {
-            sign = 1;
-            if (diff < 0) {
-                sign = -1;
-            }
-            record->lookAngle[2] += step * sign;
-        }
-        target = (s32)c;
-        diff = target - record->lookAngle[3];
-        distance = diff < 0 ? -diff : diff;
-        if (distance < step) {
-            record->lookAngle[3] = target;
-        } else {
-            sign = 1;
-            if (diff < 0) {
-                sign = -1;
-            }
-            record->lookAngle[3] += step * sign;
-        }
-        if (fixed) {
-            record->lookAngle[0] = record->lookOffset[0];
-            record->lookAngle[2] = record->lookOffset[1];
-            record->lookAngle[1] = record->lookOffset[2];
-            record->lookAngle[3] = record->lookOffset[3];
-        }
-        if (record->lookTimer != 0 && record->lookMode == 0) {
-            record->lookAngle[0] += record->lookOffset[0];
-            record->lookAngle[2] += record->lookOffset[1];
-            record->lookAngle[1] += record->lookOffset[2];
-            record->lookAngle[3] += record->lookOffset[3];
-        }
+    limits = D_800D1C90[type];
+    if (limits == NULL) {
+        return;
+    }
+    if (yaw[0] >= 0.0f) {
+        yawA = limits->yawMax * yaw[0] / 45.0f;
+    } else {
+        yawA = limits->yawMin * yaw[0] / -45.0f;
+    }
+    if (yaw[1] >= 0.0f) {
+        yawB = limits->yawMin * yaw[1] / 45.0f;
+    } else {
+        yawB = limits->yawMax * yaw[1] / -45.0f;
+    }
+    yawB = -yawB;
+    if (pitch[0] >= 0.0f) {
+        pitchA = limits->pitchMax * pitch[0] / 30.0f;
+    } else {
+        pitchA = limits->pitchMin * pitch[0] / -15.0f;
+    }
+    if (pitch[1] >= 0.0f) {
+        pitchB = limits->pitchMax * pitch[1] / 30.0f;
+    } else {
+        pitchB = limits->pitchMin * pitch[1] / -15.0f;
+    }
+    targetYawB = yawB;
+    targetYawA = yawA;
+    targetPitchB = pitchB;
+    targetPitchA = pitchA;
+    APPROACH(record->lookAngle[0], targetYawB, step);
+    APPROACH(record->lookAngle[1], targetYawA, step);
+    APPROACH(record->lookAngle[2], targetPitchB, step);
+    APPROACH(record->lookAngle[3], targetPitchA, step);
+    if (hold) {
+        record->lookAngle[0] = record->lookOffset[0];
+        record->lookAngle[2] = record->lookOffset[1];
+        record->lookAngle[1] = record->lookOffset[2];
+        record->lookAngle[3] = record->lookOffset[3];
+    }
+    if (record->lookTimer != 0 && record->lookMode == 0) {
+        record->lookAngle[0] += record->lookOffset[0];
+        record->lookAngle[2] += record->lookOffset[1];
+        record->lookAngle[1] += record->lookOffset[2];
+        record->lookAngle[3] += record->lookOffset[3];
     }
 }
-#endif /* CONKER_DEFERRED_CANDIDATE func_1503A830 */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_64120/func_1503A830.s")
 s32 func_15037880(s32, f32 *);
 s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
 extern f32 D_800C3FD0[];

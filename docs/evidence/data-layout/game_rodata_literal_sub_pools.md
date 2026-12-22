@@ -46,13 +46,13 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | Unit | Object offset | Size | Runtime address | Kind | ROM words / SHA-256 |
 | --- | --- | --- | --- | --- | --- |
 | game_83300 | 0x0 | 0x8 | 0x80099438 | pool (func_15055E50) | `4E6E6B28 3DCCCCCD` (1e9, 0.1) |
-| game_83300 | 0x8 | 0x4 | 0x800994A4 | pool (func_15058F24) | `3F19999A` (0.6) |
-| game_83300 | 0xC | 0x30 | 0x800994DC | pool (func_1505A770, func_1505A9AC) | `3DCCCCCD 3D4CCCCD 3D4CCCCD`, then 9 words ([record](game_83300_float_constants.md#func_1505a9ac-round-45); round-45) |
-| game_83300 | 0x3C | 0xEC | 0x80099540 | table, sites 0x8CF4 / 0x8CFC | 59 targets ([func_1505E874](game_83300_jump_table.md)) |
-| game_83300 | 0x128 | 0x8 | 0x8009962C | pool (func_1505F188) | `C61C4000 40533333` (-10000.0, 3.3) |
-| game_83300 | 0x130 | 0x58 | 0x80099634 | pool (func_1505F298) | 22 words ([record](game_83300_float_constants.md#func_1505f298-round-45); round-45) |
-| game_83300 | 0x188 | 0x4 | 0x8009968C | pool (func_150611E8) | `3B23D70A` (0.0025) |
-| game_83300 | 0x18C | 0x4 | 0x80099694 | pool (func_150623F4) | `469C4000` (20000.0) |
+| game_83300 | 0x8 | 0x20 | 0x80099488 | pool (func_15058898, func_15058F24) | 7 words ([record](game_83300_float_constants.md#func_15058898-round-45)), then `3F19999A` (0.6); round-45 |
+| game_83300 | 0x28 | 0x30 | 0x800994DC | pool (func_1505A770, func_1505A9AC) | `3DCCCCCD 3D4CCCCD 3D4CCCCD`, then 9 words ([record](game_83300_float_constants.md#func_1505a9ac-round-45); round-45) |
+| game_83300 | 0x58 | 0xEC | 0x80099540 | table, sites 0x8CF4 / 0x8CFC | 59 targets ([func_1505E874](game_83300_jump_table.md)) |
+| game_83300 | 0x144 | 0x8 | 0x8009962C | pool (func_1505F188) | `C61C4000 40533333` (-10000.0, 3.3) |
+| game_83300 | 0x14C | 0x58 | 0x80099634 | pool (func_1505F298) | 22 words ([record](game_83300_float_constants.md#func_1505f298-round-45); round-45) |
+| game_83300 | 0x1A4 | 0x4 | 0x8009968C | pool (func_150611E8) | `3B23D70A` (0.0025) |
+| game_83300 | 0x1A8 | 0x4 | 0x80099694 | pool (func_150623F4) | `469C4000` (20000.0) |
 | blood | 0x0 | 0x204 | 0x800A4350 | table, sites 0x1C / 0x24 | `d321edfc…19b509` |
 | blood | 0x204 | 0x5C | 0x800A4554 | table, sites 0x3C / 0x44 | `5147d2f6…6188c3` |
 | blood | 0x260 | 0x64 | 0x800A45B8 | pool (func_151356D4, func_15135DD0, func_15136404) | 8 + 13 + 4 words (round-23, round-31, below) |
@@ -80,7 +80,9 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_64120 | 0x3DC | 0xC | 0x80098630 | pool (func_150379DC) | `C7C34F80 4EBEBC20 48742400` (-99999.0, 1600000000.0, 250000.0; round-45) |
 | game_64120 | 0x3E8 | 0xC | 0x8009863C | pool (func_150380C0) | `C7C34F80 4EBEBC20 C7C34F80` (-99999.0, 1600000000.0, -99999.0; round-34) |
 | game_64120 | 0x3F4 | 0x4 | 0x80098648 | pool (func_15038468) | `42652EE0` (57.295776) |
-| game_64120 | 0x3F8 | 0x4 | 0x800986EC | pool (func_1503B708) | `C7C34F80` (-99999.0) |
+| game_64120 | 0x3F8 | 0x7C | 0x80098660 | table, sites 0x3CB8 / 0x3CC0 | 31 targets (func_1503A830 cases 0..0x1E; round-45) |
+| game_64120 | 0x474 | 0x10 | 0x800986DC | pool (func_1503A830) | `3EB56AD6 3E71E3C8 C7C34F80 42652EE0` (45/127, 30/127, -99999.0, 57.295776; round-45) |
+| game_64120 | 0x484 | 0x4 | 0x800986EC | pool (func_1503B708) | `C7C34F80` (-99999.0) |
 | game_114B80 | 0x0 | 0x4 | 0x800A1350 | pool (func_150E7C9C) | `3EDCEE77` (0.43150684) |
 | game_114B80 | 0x4 | 0x4 | 0x800A1374 | pool (func_150E8470) | `3A83126F` (0.001, [record](game_114b80_float_constant.md)) |
 | game_200930 | 0x0 | 0x18 | 0x800AB170 | table, sites 0x34 / 0x3C | 6 targets (func_151D3480; round-33, [record](game_200930_float_constants.md)) |
@@ -300,6 +302,15 @@ keep their runtime addresses.
   formerly 22 externs. It takes object offset 0x130 (`.rodata.83300_130`), and
   the last two pools move to 0x188 and 0x18C (`.rodata.83300_188`, `_18c`) at
   unchanged runtime addresses. The object `.rodata` is 0x190 bytes, all payload.
+  `func_15058898` then adds seven literals at 0x80099488..0x800994A3, formerly
+  externs. They end where the `func_15058F24` word starts and precede it in the
+  object, so the range at offset 0x8 (`.rodata.83300_8`) now starts at
+  0x80099488 and is 0x20 bytes. The later ranges move 0x1C in the object to
+  offsets 0x28, 0x58 (table), 0x144, 0x14C, 0x1A4 and 0x1A8 (`.rodata.83300_28`,
+  `_58`, `_144`, `_14c`, `_1a4`, `_1a8`) at unchanged runtime addresses. The
+  object `.rodata` is 0x1B0 bytes: 0x1AC of payload and 4 zero alignment bytes.
+  Of the words 0x80099440..0x800994A3 only 0x80099440..0x80099487 still belong
+  to other functions.
 - **blood:** `func_1513A48C` loads 0.07, -1.004, 0.254 and 23.446 from text
   offsets 0x6420..0x64A0. `func_1513A5E0` loads 0.0201, -0.43, 0.272 and
   20.187 from 0x657C..0x65EC, after its `scale` (4.0f, a `lui` immediate) and
@@ -395,7 +406,7 @@ keep their runtime addresses.
 - **game_64120:** `func_1503B708` fills six vectors with `-99999.0f`
   (one load, text offset of the pair inside the function at +0xC/+0x10). The
   [existing constant record](game_64120_float_constant.md) covers the first
-  word. The words 0x8009864C..0x800986EB belong to unmatched functions and
+  word. The words 0x8009864C..0x8009865F belong to unmatched functions and
   keep their extern symbols.
 - **game_64120 (round-33):** `func_15036F34` loads `1600000000.0f`
   (0x80098360), dispatches `lbu - 5` through the 177-entry table at
@@ -424,6 +435,17 @@ keep their runtime addresses.
   0x3E8, 0x3F4 and 0x3F8. The object `.rodata` grows from 0x3F0 to 0x400
   bytes: 0x3FC of payload and 4 zero alignment bytes. The ranges
   0x80098628..0x8009864B are now contiguous.
+- **game_64120 (round-45, second):** `func_1503A830` dispatches the actor type
+  through the 31-entry table at 0x80098660 (types 0..0x1E; larger types use
+  compares) and loads `45.0f / 127.0f` (0x800986DC), `30.0f / 127.0f`
+  (0x800986E0), `-99999.0f` (0x800986E4) and `57.295776f` (0x800986E8). It sits
+  directly before `func_1503B708` in the file, so its ranges take object
+  offsets 0x3F8 and 0x474 and the `func_1503B708` word moves to 0x484 at an
+  unchanged runtime address. The table site pair is at text offsets
+  0x3CB8 / 0x3CC0. The object `.rodata` grows from 0x400 to 0x490 bytes: 0x488
+  of payload and 8 zero alignment bytes. The ranges 0x80098660..0x800986EF are
+  contiguous; the words 0x8009864C..0x8009865F still belong to unmatched
+  functions through externs.
 - **game_197F20 (round-23):** `func_1516CC58` loads `0.01f`, `0.017453292f`, the double
   `-90.0`, then `0.017453292f`, `3.1415927f`, `1.15f`, `3.1415927f` and `1.04f` in first-use
   order. The checksum-validated ROM holds them at 0x800A6DBC..0x800A6DE3, with the double at the
