@@ -487,6 +487,39 @@ class WideGuardWindowTests(unittest.TestCase):
                 bad[position] = word  # a real move, a live store, a nop
                 self.reject(bad, 4, load=17, target=80)
 
+    # func_150403C8: sltiu at,t0,0x4D; addiu fp/s7, ori s6, addiu s5/s2 finish
+    # loop addresses and constants; li s3,1; beqz at with a move s4,zero delay
+    # slot; sll t0,t0,2; lui/addu/lw/jr (table moved to this test's address).
+    immediates = [0x2D01004D, 0x27DE68A0, 0x26F768A1, 0x36D6005B, 0x26B5C8E0,
+                  0x2652E9C0, 0x24130001, 0x10200007, 0x0000A025, 0x00084080,
+                  0x3C018009, 0x00280821, 0x8C280000, 0x01000008, 0, 0x03E00008, 0]
+
+    def test_loop_immediates_between_guard_and_branch(self):
+        self.assertEqual(self.verify(self.immediates, 0x4D, load=12, target=60),
+                         (0x15000000, [Table(40, 48, (0x1500003C,) * 0x4D)]))
+        # Into at, the index, zero or sp; other immediate and ALU forms.
+        for word in (0x27C168A0, 0x27C868A0, 0x36C1005B, 0x36C8005B, 0x25080001,
+                     0x34210001, 0x27C00001, 0x27BD0010, 0x36DD0001, 0x2AD60001,
+                     0x32D6005B, 0x3AD6005B, 0x3C16005B, 0x02D7B021, 0x8ED60000):
+            for position in (1, 3, 6):
+                with self.subTest(position=position, word=hex(word)):
+                    bad = self.immediates.copy()
+                    bad[position] = word
+                    self.reject(bad, 0x4D, load=12, target=60)
+        # The bound branch's delay slot does not accept them.
+        for word in (0x27DE68A0, 0x36D6005B):
+            with self.subTest(delay=hex(word)):
+                bad = self.immediates.copy()
+                bad[8] = word
+                self.reject(bad, 0x4D, load=12, target=60)
+
+    def test_entries_after_a_wide_guard_are_rejected(self):
+        for target_index in range(1, 15):
+            address = 0x15000000 + target_index * 4
+            with self.subTest(target=target_index):
+                self.reject(self.immediates + [0x08000000 | ((address >> 2) & 0x03FFFFFF), 0],
+                            0x4D, load=12, target=60)
+
     def test_flag_masks_into_unprotected_registers(self):
         self.assertEqual(self.verify(self.masks, 65, load=9),
                          (0x15000000, [Table(28, 36, (0x15000034,) * 65)]))
