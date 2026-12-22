@@ -85,7 +85,7 @@ typedef struct { s16 mul; s16 base; s16 lim; } Game1CE2F0Ramp3;
 typedef struct { s16 lim; s16 mul; } Game1CE2F0Ramp2;
 typedef struct { Game1CE2F0Ramp3 a; Game1CE2F0Ramp3 b; Game1CE2F0Ramp2 c; Game1CE2F0Ramp2 d; } Game1CE2F0RampSet;
 f32 func_150ADA68(void);
-extern u8 D_80090B60[];
+extern TextureSource D_80090B60[];
 
 typedef struct Game1CE2F0SparkSource {
     f32 x, y, z;
@@ -221,7 +221,7 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
             }
             emit.delay = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
             life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
-            emit.scale = D_80090B60[0x1D8] * (0x100 / emit.delay);
+            emit.scale = D_80090B60[39].frames * (0x100 / emit.delay);
             motion.a.base = emit.scale;
             motion.b.base = emit.scale;
             motion.b.lim = motion.b.base >> 1;
@@ -398,7 +398,7 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
             }
             emit.delay = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
             life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
-            emit.scale = D_80090B60[0x1D8] * (0x100 / emit.delay);
+            emit.scale = D_80090B60[39].frames * (0x100 / emit.delay);
             scale = emit.scale;
             fade.a.base = scale;
             fade.a.lim = scale - (scale >> 2);
@@ -534,7 +534,7 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
             }
             emit.delay = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
             life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
-            emit.scale = D_80090B60[0x1D8] * (0x100 / emit.delay);
+            emit.scale = D_80090B60[39].frames * (0x100 / emit.delay);
             fade.ramp.a.base = emit.scale;
             fade.ramp.a.lim = emit.scale - (emit.scale >> 2);
             fade.ramp.b.base = emit.scale;

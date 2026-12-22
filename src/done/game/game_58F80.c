@@ -303,7 +303,7 @@ typedef struct Game58F80Sprite {
 } Game58F80Sprite;
 s32 func_15094F70();
 void *func_15095760(void *, s16 *);
-extern u8 *D_8008CA4C[];
+extern TextureSource *D_8008CA4C[];
 
 void *func_1502C408(void *arg0, s32 arg1) {
     Game58F80Sprite sprite;
@@ -350,7 +350,7 @@ void *func_1502C408(void *arg0, s32 arg1) {
     { Game58F80Command *closing = arg0; arg0 = closing + 1; closing->first = 0xDE000000; closing->second = (u32)D_80087408; }
     return arg0;
 }
-extern u8 *D_8008CA4C[];
+extern TextureSource *D_8008CA4C[];
 
 void func_1502C608(s32 arg0) {
     s32 limit;
@@ -361,7 +361,7 @@ void func_1502C608(s32 arg0) {
         pos = D_800CC2D0[arg0].unk60;
         delta = D_800CC2D0[arg0].unk_62;
         if (D_800CC2D0[arg0].unk7 != 0) {
-            limit = D_8008CA4C[func_1502C3BC(arg0)][4] << 8;
+            limit = D_8008CA4C[func_1502C3BC(arg0)]->frames << 8;
             pos += delta;
             if (pos >= limit) {
                 pos -= limit;

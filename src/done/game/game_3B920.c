@@ -26,13 +26,13 @@ void func_15012FE0(void);
 void func_15178EB0(void);
 extern SceneHeader *D_800B0DF0;
 extern s32 D_800BE4E0;
-extern s32 D_800DD198;
+extern EffectLink *D_800DD198[6];
 
 void func_1500E470(s32 arg0) {
     u8 temp_v0;
 
     D_800DD190 = -1;
-    func_100226F0(&D_800DD198, 0x18);
+    func_100226F0(D_800DD198, sizeof(D_800DD198));
     D_800DD404 = 0xFF;
     D_800DD405 = 0;
     D_800DD406 = 0;

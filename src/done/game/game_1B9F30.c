@@ -21,7 +21,7 @@ typedef struct Game1B9F30Input {
 } Game1B9F30Input;
 
 typedef struct Game1B9F30Packet {
-    s32 resource;
+    TextureSource *resource;
     s32 packed_delta;
     s32 field8;
     s16 fieldC, fieldE;
@@ -39,7 +39,7 @@ typedef struct Game1B9F30Packet {
     u8 pad36[2];
 } Game1B9F30Packet;
 
-extern u8 *D_8008CA4C[];
+extern TextureSource *D_8008CA4C[];
 
 void func_1518CA80(Game1B9F30Input *arg0, u8 arg1) {
     Game1B9F30Packet packet;
@@ -55,7 +55,7 @@ void func_1518CA80(Game1B9F30Input *arg0, u8 arg1) {
     packet.field28 = arg0->field26;
     packet.alpha = arg0->alpha;
     packet.callback = arg0->callback;
-    packet.resource = (s32)D_8008CA4C[0];
+    packet.resource = D_8008CA4C[0];
     packet.fieldC = 0;
     packet.fieldE = 0x100;
     if (arg1 == 1) {

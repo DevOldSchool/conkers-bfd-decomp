@@ -635,15 +635,15 @@ typedef struct Game64120Waypoint {
 } Game64120Waypoint;
 
 typedef struct Game64120Node {
-    u8 unk_00[8];
-    struct Game64120Node *next;
+    EffectLink link;
     u8 unk_0C[0x8C];
     Vec3f unk_98;
 } Game64120Node;
 
 /* The nodes on lists 25 and 72 keep their position at 0x38 and a flag at 0x66. */
 typedef struct Game64120FlagNode {
-    u8 unk_00[0x38];
+    EffectLink link;
+    u8 unk_0C[0x2C];
     Vec3f unk_38;
     u8 unk_44[0x22];
     u16 unk_66;
@@ -654,7 +654,7 @@ s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
 void func_1507E9E8(s32, s32);
 void *func_15083E90(u8);
 extern Game64120Waypoint *D_800C6650;
-extern Game64120Node *D_800DCE50[2][0x68];
+extern EffectLink *D_800DCE50[2][104];
 
 /*
  * This unit's .data section, 0x80084380-0x80084409 plus end-of-object padding to 0x80084410:
@@ -789,7 +789,7 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
         for (group = 0; group < 2; group++) {
             for (slot = 0; slot < 8; slot++) {
                 type = types[slot];
-                for (node = D_800DCE50[group][type]; node != NULL; node = node->next) {
+                for (node = (Game64120Node *)D_800DCE50[group][type]; node != NULL; node = (Game64120Node *)node->link.next) {
                     if (type == 25 || type == 72) {
                         // RULE-EXCEPTION: frame, the ROM has a declaring block with a one-word local here (move $v0,$zero
                         // stays above the bnez at 0x15037ED0, and 0x15037EFC is b with a nop in its delay slot). Casting

@@ -30,8 +30,7 @@ typedef struct Game1BA670Owner {
 } Game1BA670Owner;
 
 typedef struct Game1BA670Node {
-    u8 pad0[8];
-    struct Game1BA670Node *next;
+    EffectLink link;
     u8 padC[0xC];
     Game1BA670Owner *owner;
     u8 group;
@@ -46,8 +45,8 @@ typedef struct Game1BA670Spawn {
     u8 mode;
 } Game1BA670Spawn;
 
-extern Game1BA670Node *D_800DCE50[][104];
-extern Game1BA670Node *D_800DD198[];
+extern EffectLink *D_800DCE50[2][104];
+extern EffectLink *D_800DD198[6];
 void *func_1518E3C4(void **arg0, u8 arg1);
 
 void *func_1518D1C0(Game1BA670Owner *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5, void *arg6) {
@@ -59,14 +58,14 @@ void *func_1518D1C0(Game1BA670Owner *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4,
     }
     if (arg3) {
         for (row = 0; row < 2; row++) {
-            Game1BA670Node *node = D_800DCE50[row][0x21];
+            Game1BA670Node *node = (Game1BA670Node *)D_800DCE50[row][0x21];
             D_800DD190++;
             while (node != NULL) {
-                D_800DD198[D_800DD190] = node->next;
+                D_800DD198[D_800DD190] = node->link.next;
                 if (node->owner == arg0 || node->group == arg0->group) {
                     func_1516972C(node);
                 }
-                node = D_800DD198[D_800DD190];
+                node = (Game1BA670Node *)D_800DD198[D_800DD190];
             }
             D_800DD190--;
         }

@@ -687,8 +687,7 @@ typedef struct GameAC030Position {
 } GameAC030Position;
 
 typedef struct GameAC030Target {
-    u8 pad0[8];
-    struct GameAC030Target *next;
+    EffectLink link;
     u8 padC[0x8C];
     f32 position[3];
 } GameAC030Target;
@@ -700,7 +699,7 @@ typedef struct GameAC030TargetGroups {
 struct178 *func_150A3194(s32, s32, s32, s32, s32);
 s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 extern GameAC030TargetGroups D_80086C50;
-extern GameAC030Target *D_800DCE50[];
+extern EffectLink *D_800DCE50[2][104];
 
 s32 func_1507FFD8(void *arg0) {
     struct178 *found;
@@ -730,7 +729,7 @@ s32 func_1507FFD8(void *arg0) {
         limit = 1000000.0f;
         for (i = 0; i < 3; i++) {
             id = groups.entries[i];
-            target = D_800DCE50[id];
+            target = (GameAC030Target *)D_800DCE50[0][id];
             if (target != 0) {
                 do {
                     x = target->position[0];
@@ -746,7 +745,7 @@ s32 func_1507FFD8(void *arg0) {
                                       output, 90.0f, 0, 0) != 0) {
                         return 1;
                     }
-                    target = target->next;
+                    target = (GameAC030Target *)target->link.next;
                 } while (target != 0);
             }
         }

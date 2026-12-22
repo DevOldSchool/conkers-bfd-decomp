@@ -720,21 +720,11 @@ s16 func_15143044(u8 arg0, s32 arg1) {
     return (s16) (0x7FFF - arg0);
 }
 extern s32 D_800915B0;
-typedef struct {
-    s32 *field0;
-    s32 *field4;
-    s32 *field8;
-} Game16EE20PointerGroup;
-extern Game16EE20PointerGroup D_80090B60[];
-
-typedef union Game16EE20Slot {
-    s32 *table;
-    u32 raw;
-} Game16EE20Slot;
+extern TextureSource D_80090B60[];
 
 u32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     u32 value;
-    s32 *table;
+    u32 *table;
 
     switch (arg3) {
     case 4:
@@ -753,16 +743,16 @@ u32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
         value = arg1;
         break;
     case 6:
-        // RULE-EXCEPTION: once-used copy, the reference copies the slot word (0x151430DC lw $v0,0($a0); 0x151430F0 or $a1,$v0,$zero); slot->table[arg2] directly scores 565
-        table = ((Game16EE20Slot *)arg0)->table;
-        if (((Game16EE20Slot *)arg0)->raw >= 0x10000000U) {
+        // RULE-EXCEPTION: once-used copy, the reference copies the slot word (0x151430DC lw $v0,0($a0); 0x151430F0 or $a1,$v0,$zero); image.table[arg2] directly scores 565
+        table = ((TextureSource *)arg0)->image.table;
+        if (((TextureSource *)arg0)->image.id >= 0x10000000U) {
             value = table[arg2];
         } else {
-            value = ((Game16EE20Slot *)arg0)->raw;
+            value = ((TextureSource *)arg0)->image.id;
         }
         break;
     default:
-        value = D_80090B60[arg1].field0[arg2];
+        value = D_80090B60[arg1].image.table[arg2];
         break;
     }
     return value;
@@ -1195,6 +1185,8 @@ u8 func_15143E94(s32 arg0, s32 arg1) {
     }
     return success;
 }
+
+/* frames of D_80090B60[0]; the code addresses it by its own symbol */
 extern u8 D_80090B64[];
 
 s32 func_1514401C(u8 arg0, s32 *arg1, s32 *arg2, u8 arg3) {
@@ -1202,7 +1194,7 @@ s32 func_1514401C(u8 arg0, s32 *arg1, s32 *arg2, u8 arg3) {
     s32 result = 0;
     u8 w;
 
-    w = D_80090B64[arg0 * 0xC];
+    w = D_80090B64[arg0 * sizeof(TextureSource)];
     boundary = (w << 16) - 1;
     *arg2 += *arg1 * D_800BE9E4;
     if (boundary < *arg2) {

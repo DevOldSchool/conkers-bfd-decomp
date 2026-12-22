@@ -90,13 +90,6 @@ typedef struct Game182140Sprite {
     u8 unk_68;
 } Game182140Sprite;
 
-typedef struct Game182140Texture {
-    u8 unk_00[6];
-    u16 width;
-    u16 height;
-    u8 unk_0A[2];
-} Game182140Texture;
-
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
@@ -107,7 +100,7 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern Game182140Texture D_80090B60[];
+extern TextureSource D_80090B60[];
 
 Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     s32 dsdx;
@@ -265,8 +258,7 @@ typedef struct Game1555Pair {
 
 extern Game1555Pair D_800A6030;
 typedef struct Game182140Object {
-    u8 unk_00[0x8];
-    struct Game182140Object *next;
+    EffectLink link;
     u8 unk_0C[0x10 - 0xC];
     f32 x;
     f32 y;
@@ -276,11 +268,7 @@ typedef struct Game182140Object {
     u8 group;
 } Game182140Object;
 
-typedef struct Game182140Grid {
-    Game182140Object *lists[104];
-} Game182140Grid;
-
-extern Game182140Grid D_800DCE50[2];
+extern EffectLink *D_800DCE50[2][104];
 
 s32 func_151555AC(f32 *arg0, Game182140Extent *arg1, s32 *arg2, s32 arg3) {
     s32 j;
@@ -294,8 +282,8 @@ s32 func_151555AC(f32 *arg0, Game182140Extent *arg1, s32 *arg2, s32 arg3) {
         s32 found;
 
         for (index = 0; index < 2; index++) {
-            for (object = D_800DCE50[j].lists[pair.entries[index]]; object != 0; object = next) {
-                next = object->next;
+            for (object = (Game182140Object *)D_800DCE50[j][pair.entries[index]]; object != 0; object = next) {
+                next = (Game182140Object *)object->link.next;
                 i = arg3;
                 found = 0;
                 while (i > 0 && found == 0) {

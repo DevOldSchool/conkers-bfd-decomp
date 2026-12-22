@@ -43,13 +43,7 @@ typedef struct Game10EF60Effect {
     u8 fieldFC, fieldFD, fieldFE, padFF;
 } Game10EF60Effect;
 
-typedef struct {
-    u8 pad0[6];
-    u16 width;
-    u16 height;
-} Game10EF60Texture;
-
-extern Game10EF60Texture *D_8008CA4C[];
+extern TextureSource *D_8008CA4C[];
 
 /* This unit's complete .data section, one display list at
  * 0x800889E0-0x80088A00. Native code does not reference it; the record at
@@ -380,7 +374,7 @@ typedef struct Game10EF60Owner {
     void *output;
 } Game10EF60Owner;
 
-s32 func_15094F70(s32, void *, s32, void *, s32, s32, s32, s32, s32);
+s32 func_15094F70(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
 Gfx *func_150E28DC(Gfx *arg0, Game10EF60Effect *arg1, s16 arg2) {

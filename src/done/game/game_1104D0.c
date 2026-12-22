@@ -18,9 +18,7 @@ typedef struct Game1104D0Anchor {
 } Game1104D0Anchor;
 
 typedef struct Game1104D0Slot {
-    u8 type;
-    u8 unk_01;
-    u8 pad2[0xA];
+    EffectLink link;
     u8 unk_0C;
     u8 pad0D[3];
     f32 x;
@@ -184,24 +182,24 @@ void func_150E3514(u8 *arg0) {
     }
     func_1516972C(arg0);
 }
-extern u8 D_800DCE50[];
-extern s32 D_800DD198;
+extern EffectLink *D_800DCE50[2][104];
+extern EffectLink *D_800DD198[6];
 
 void func_150E35DC(s32 arg0) {
-    u8 *block;
-    u8 *end;
+    EffectLink *(*block)[104];
+    EffectLink *(*end)[104];
 
     arg0 -= 1;
-    for (block = D_800DCE50, end = D_800DCE50 + 0x340; block != end; block += 0x1A0) {
-        u8 *node = *(u8 **)(block + 0x9C);
+    for (block = D_800DCE50, end = D_800DCE50 + 2; block != end; block++) {
+        Game1104D0Slot *node = (Game1104D0Slot *)(*block)[39];
 
         D_800DD190 += 1;
         while (node != 0) {
-            ((u8 **)&D_800DD198)[D_800DD190] = *(u8 **)(node + 8);
-            if ((arg0 == -1) || (arg0 == node[0x48])) {
-                func_150E3514(node);
+            D_800DD198[D_800DD190] = node->link.next;
+            if ((arg0 == -1) || (arg0 == node->index)) {
+                func_150E3514((u8 *)node);
             }
-            node = ((u8 **)&D_800DD198)[D_800DD190];
+            node = (Game1104D0Slot *)D_800DD198[D_800DD190];
         }
         D_800DD190 -= 1;
     }
@@ -213,7 +211,7 @@ void func_150E36BC(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     arg0--;
     if ((arg0 >= 0) && (arg0 < 8)) {
         slot = D_800D99D0[arg0];
-        if ((slot != 0) && (slot->type == 0x27)) {
+        if ((slot != 0) && (slot->link.type == 0x27)) {
             *arg1 = (s32) slot->x;
             *arg2 = (s32) slot->y;
             *arg3 = (s32) slot->z;
@@ -385,7 +383,7 @@ void func_150E3738(void *arg0) {
             r2 = func_150ADA20();
             if (func_151C229C(&start, NULL, 0, NULL, 0, &particle, 190.0f, 1.0f / 190.0f, u * 50.0f + 10.0f,
                               t * 191.0f + 160.0f, 80.0f, r2 % 176 + 80, 0, 0, 0, 0, 0, 0, 1, (spawned != 0 || slot->reference != 0) ? 2 : 1,
-                              slot->owner, 0.0f, 0xFF, -1, 0, slot->unk_0C, slot->unk_01) != 0) {
+                              slot->owner, 0.0f, 0xFF, -1, 0, slot->unk_0C, slot->link.group) != 0) {
                 spawned = 1;
             }
         }
@@ -396,7 +394,7 @@ void func_150E3738(void *arg0) {
         while (slot->motion[1] > 1.0f) {
             r2 = func_150ADA20();
             func_15103254((s16)((r2 & 3) + 6), (u8)(func_150ADA20() % 156 + 100), func_150ADA68() * 1548.0f + 1093.0f,
-                          (Vec3f *)slot->direction, 0xFF, slot->unk_0C, slot->unk_01);
+                          (Vec3f *)slot->direction, 0xFF, slot->unk_0C, slot->link.group);
             slot->motion[1] -= 1.0f;
         }
     }

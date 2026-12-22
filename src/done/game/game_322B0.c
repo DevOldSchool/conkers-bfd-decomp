@@ -6,27 +6,16 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_multi_function_units.md
  */
 
-typedef struct {
-    s32 field0;
-    s32 field4;
-    s32 field8;
-    u8 padC[3];
-    s8 fieldF;
-} Game322B0Record;
-
-extern s32 D_800C6660;
-extern s32 D_800C6664;
-extern s32 D_800C6668;
-extern Game322B0Record D_800C6670;
+extern DetachedPartSlot D_800C6660[];
 
 void func_15004E00(void) {
     s32 i;
 
     for (i = 0; i < 25; i++) {
-        ((Game322B0Record *)&D_800C6660)[i].field0 = 0;
-        ((Game322B0Record *)&D_800C6660)[i].field4 = 0;
-        ((Game322B0Record *)&D_800C6660)[i].field8 = 0;
-        ((Game322B0Record *)&D_800C6660)[i].fieldF = 0;
+        D_800C6660[i].parts = NULL;
+        D_800C6660[i].mask[0] = 0;
+        D_800C6660[i].mask[1] = 0;
+        D_800C6660[i].state = 0;
     }
 }
 /* Call context: func_10003C40: unique active project prototype */

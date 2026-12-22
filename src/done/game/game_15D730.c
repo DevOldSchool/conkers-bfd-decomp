@@ -129,14 +129,10 @@ typedef struct Game15D730Particle {
     s8 kill73;
 } Game15D730Particle;
 
-typedef struct Game15D730AnimEntry {
-    u8 frames;
-    u8 pad1[0xB];
-} Game15D730AnimEntry;
-
 extern s32 (*D_80089760[])(Game15D730Particle *, Vec3f *);
 extern void (*D_80089800[])(Game15D730Particle *);
-extern Game15D730AnimEntry D_80090B64[];
+/* frames of D_80090B60[0]; the code addresses it by its own symbol */
+extern u8 D_80090B64[];
 
 void func_151303EC(Game15D730Particle *arg0) {
     s32 unused;
@@ -201,7 +197,7 @@ void func_151303EC(Game15D730Particle *arg0) {
     if (!dead) {
         rate = arg0->rate20;
         if (rate != 0) {
-            frames = D_80090B64[arg0->anim2D].frames;
+            frames = D_80090B64[arg0->anim2D * sizeof(TextureSource)];
             max = (frames << 16) - 1;
             arg0->frame1C += rate * D_800BE9E4;
             if (max < arg0->frame1C) {
@@ -241,13 +237,6 @@ void func_151303EC(Game15D730Particle *arg0) {
         func_1516972C(arg0);
     }
 }
-typedef struct Game15D730TextureInfo {
-    u8 unk_0[6];
-    u16 width;
-    u16 height;
-    u8 unk_A[2];
-} Game15D730TextureInfo;
-
 s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 void func_1513164C(s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, Game15D730ColorState *);
 void func_1515E888(s32, s32, s32, s32, s32, u8 *, u32, s32);
@@ -258,7 +247,7 @@ Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 extern s32 (*D_80089804[])(Game15D730Particle *, s16);
-extern Game15D730TextureInfo D_80090B60[];
+extern TextureSource D_80090B60[];
 
 Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
     if ((arg1->flags & 0x40000) && !(arg1->viewMask & (1 << arg2))) {
@@ -334,7 +323,7 @@ Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
             xh = screen[0] + sizeX;
             yh = screen[1] + sizeY;
             if (view->left <= xh && xl <= view->right && view->top <= yh && yl <= view->bottom) {
-                Game15D730TextureInfo *info;
+                TextureSource *info;
                 f32 textureWidth;
                 f32 textureHeight;
                 f32 width;

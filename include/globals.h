@@ -845,7 +845,7 @@ extern s32 D_8008A0B4[];
 extern u8 D_8008A160[];
 extern s32 (*D_8008ADA8)(s32);
 extern s32 D_8008CA50;
-extern s32 D_8008CA64;
+extern TextureSource *D_8008CA64;
 extern s32 D_8008CADC;
 extern s32 D_8008CAE0;
 extern s32 D_8008CB14;

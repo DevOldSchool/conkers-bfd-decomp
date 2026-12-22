@@ -12,15 +12,14 @@
  */
 
 
-struct Game1944C0Node;
 struct Game15D730ColorState;
 struct Game197F20Camera;
 
 Gfx *func_15130A9C(Gfx *, struct Game15D730ColorState *, s16);
 Gfx *func_1516B6BC(Gfx *, struct Game197F20Camera *, s16);
 
-typedef void (*Game1944C0NodeCallback)(struct Game1944C0Node *);
-typedef s32 (*Game1944C0DrawCallback)(s32, struct Game1944C0Node *, s16);
+typedef void (*Game1944C0NodeCallback)(EffectLink *);
+typedef s32 (*Game1944C0DrawCallback)(s32, EffectLink *, s16);
 typedef s32 (*Game1944C0PreCallback)(s32, s32, s32, s16);
 typedef void (*Game1944C0InitCallback)(void);
 typedef void (*Game1944C0EventCallback)(void *, void *, u8);
@@ -46,19 +45,17 @@ typedef struct Game1944C0Class {
 
 extern Game1944C0Class D_8008B4A8[];
 
-typedef struct Game1944C0Struct115 { void (*unk0)(void *); u8 pad4[0x14]; void (*unk18)(void); u8 pad1C[0x18]; } struct115;
-
 void func_15167010(void) {
-    struct115 *var_s0;
-    struct115 *end;
+    Game1944C0Class *var_s0;
+    Game1944C0Class *end;
     void (*func)(void);
     s32 pad;
 
-    var_s0 = (struct115 *)&D_8008B4A8;
-    end = (struct115 *)((u32)var_s0 + 0x1484);
+    var_s0 = D_8008B4A8;
+    end = (Game1944C0Class *)((u32)var_s0 + 101 * sizeof(Game1944C0Class));
     pad = 0;
 loop:
-    func = (void (*)(void))var_s0->unk18;
+    func = var_s0->init;
     if (func != 0) {
         func();
     }
@@ -83,34 +80,22 @@ void func_1516706C(void) {
         var_s0++;
     } while (var_s0 != var_s1);
 }
-struct Game1944C0Node;
-
-typedef struct Game1944C0ProcessNode {
-    u8 pad0[8];
-    struct Game1944C0Node *next;
-} Game1944C0ProcessNode;
-
-typedef struct Game1944C0CallbackEntry {
-    void (*callback)(struct Game1944C0Node *);
-    u8 pad4[0x30];
-} Game1944C0CallbackEntry;
-
-extern struct Game1944C0Node *D_800DCE50[][104];
-extern struct Game1944C0Node *D_800DD198[];
+extern EffectLink *D_800DCE50[2][104];
+extern EffectLink *D_800DD198[6];
 
 void func_151670C0(void) {
-    struct Game1944C0Node *node;
+    EffectLink *node;
     s32 column;
     s32 row;
 
     for (row = 0; row < 2; row++) {
         for (column = 0; column < 0x65; column++) {
-            if (((Game1944C0CallbackEntry *)&D_8008B4A8)[column].callback != 0) {
+            if (D_8008B4A8[column].callback0 != 0) {
                 node = D_800DCE50[row][column];
                 D_800DD190++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = ((Game1944C0ProcessNode *)node)->next;
-                    ((Game1944C0CallbackEntry *)&D_8008B4A8)[column].callback(node);
+                    D_800DD198[D_800DD190] = node->next;
+                    D_8008B4A8[column].callback0(node);
                     node = D_800DD198[D_800DD190];
                 }
                 D_800DD190--;
@@ -118,25 +103,19 @@ void func_151670C0(void) {
         }
     }
 }
-typedef struct Game1944C0CallbackEntry2 {
-    void (*callback0)(struct Game1944C0Node *);
-    void (*callback1)(struct Game1944C0Node *);
-    u8 pad8[0x2C];
-} Game1944C0CallbackEntry2;
-
 void func_151671E8(void) {
-    struct Game1944C0Node *node;
+    EffectLink *node;
     s32 column;
     s32 row;
 
     for (row = 0; row < 2; row++) {
         for (column = 0; column < 0x65; column++) {
-            if (((Game1944C0CallbackEntry2 *)&D_8008B4A8)[column].callback1 != 0) {
+            if (D_8008B4A8[column].callback1 != 0) {
                 node = D_800DCE50[row][column];
                 D_800DD190++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = ((Game1944C0ProcessNode *)node)->next;
-                    ((Game1944C0CallbackEntry2 *)&D_8008B4A8)[column].callback1(node);
+                    D_800DD198[D_800DD190] = node->next;
+                    D_8008B4A8[column].callback1(node);
                     node = D_800DD198[D_800DD190];
                 }
                 D_800DD190--;
@@ -144,18 +123,12 @@ void func_151671E8(void) {
         }
     }
 }
-typedef struct Game1944C0UpdateEntry {
-    u8 pad0[0xC];
-    void (*update)(struct Game1944C0Node *);
-    u8 pad10[0x24];
-} Game1944C0UpdateEntry;
-
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
 extern struct108 *D_800DBFF0;
 
 void func_15167310(void) {
-    struct Game1944C0Node *node;
+    EffectLink *node;
     s32 column;
     s32 row;
 
@@ -174,12 +147,12 @@ void func_15167310(void) {
     }
     for (column = 0; column < 0x68; column++) {
         for (row = 0; row < 2; row++) {
-            if (D_800DCE50[row][column] != 0 && ((Game1944C0UpdateEntry *)&D_8008B4A8)[column].update != 0) {
+            if (D_800DCE50[row][column] != 0 && D_8008B4A8[column].update != 0) {
                 node = D_800DCE50[row][column];
                 D_800DD190++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = ((Game1944C0ProcessNode *)node)->next;
-                    ((Game1944C0UpdateEntry *)&D_8008B4A8)[column].update(node);
+                    D_800DD198[D_800DD190] = node->next;
+                    D_8008B4A8[column].update(node);
                     node = D_800DD198[D_800DD190];
                 }
                 D_800DD190--;
@@ -190,30 +163,16 @@ void func_15167310(void) {
 typedef struct Game74F8Command {
     u32 w0, w1;
 } Game74F8Command;
-typedef struct Game74F8Entry {
-    u8 pad0[8];
-    s32 (*draw)(s32, struct Game1944C0Node *, s16);
-    u8 padC[4];
-    s32 startList;
-    s32 (*pre)(s32, s32, s32, s16);
-    u8 pad18[8];
-    s32 (*post)(s32, s32, s16);
-    s32 endList;
-    u8 pad28[8];
-    s8 mode;
-    u8 pad31[3];
-} Game74F8Entry;
 void func_15168F84(s32, s32 *, s32 *);
 extern Mtx D_80089470;
-struct GameC2350Input;
-extern struct GameC2350Input *D_800DD228;
+extern TextureSource *D_800DD228;
 
 s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     s32 column;
     s32 start;
     s32 end;
-    struct Game1944C0Node **head;
-    struct Game1944C0Node *node;
+    EffectLink **head;
+    EffectLink *node;
     Game74F8Command *command;
     s32 mark0;
     s32 prev;
@@ -224,15 +183,15 @@ s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDA380003; command->w1 = (u32)&D_80089470; }
     func_15168F84(arg1, &start, &end);
     for (column = start; column < end; column++) {
-        if (((Game74F8Entry *)&D_8008B4A8)[column].draw != NULL) {
+        if (D_8008B4A8[column].draw != NULL) {
             head = &D_800DCE50[arg3][column];
             if (*head != NULL) {
                 D_8003C8E0 = (column & 0xFFFFFF) | 0x07000000;
                 overflowed = 0;
-                if (((Game74F8Entry *)&D_8008B4A8)[column].mode == 0) {
+                if (D_8008B4A8[column].mode == 0) {
                     mark0 = arg0;
                 }
-                if (((Game74F8Entry *)&D_8008B4A8)[column].mode == 1) {
+                if (D_8008B4A8[column].mode == 1) {
                     mark1 = arg0;
                 }
                 D_800D2DAB = 0;
@@ -257,20 +216,20 @@ s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
                 D_800DD214 = 0;
                 D_800DD218 = 0;
                 D_800DD21C = 0;
-                if (((Game74F8Entry *)&D_8008B4A8)[column].startList != 0) {
-                    { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDE000000; command->w1 = ((Game74F8Entry *)&D_8008B4A8)[column].startList; }
+                if (D_8008B4A8[column].startList != 0) {
+                    { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDE000000; command->w1 = (u32)D_8008B4A8[column].startList; }
                 }
-                if (((Game74F8Entry *)&D_8008B4A8)[column].pre != NULL) {
-                    arg0 = ((Game74F8Entry *)&D_8008B4A8)[column].pre(arg0, column, arg3, arg2);
+                if (D_8008B4A8[column].pre != NULL) {
+                    arg0 = D_8008B4A8[column].pre(arg0, column, arg3, arg2);
                 }
                 { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
                 node = *head;
-                if (((Game74F8Entry *)&D_8008B4A8)[column].mode == 1) {
+                if (D_8008B4A8[column].mode == 1) {
                     D_800DD190++;
                     while (node != NULL) {
-                        D_800DD198[D_800DD190] = ((Game1944C0ProcessNode *)node)->next;
+                        D_800DD198[D_800DD190] = node->next;
                         prev = arg0;
-                        arg0 = ((Game74F8Entry *)&D_8008B4A8)[column].draw(arg0, node, arg2);
+                        arg0 = D_8008B4A8[column].draw(arg0, node, arg2);
                         overflow = (D_800BEBA4 < (Gfx *)arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
                         if (overflow != 0) {
                             overflowed = 1;
@@ -282,17 +241,17 @@ s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
                 } else {
                     D_800DD190++;
                     while (node != NULL) {
-                        D_800DD198[D_800DD190] = ((Game1944C0ProcessNode *)node)->next;
-                        arg0 = ((Game74F8Entry *)&D_8008B4A8)[column].draw(arg0, node, arg2);
+                        D_800DD198[D_800DD190] = node->next;
+                        arg0 = D_8008B4A8[column].draw(arg0, node, arg2);
                         node = D_800DD198[D_800DD190];
                     }
                     D_800DD190--;
                 }
-                if (((Game74F8Entry *)&D_8008B4A8)[column].endList != 0) {
-                    { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDE000000; command->w1 = ((Game74F8Entry *)&D_8008B4A8)[column].endList; }
+                if (D_8008B4A8[column].endList != 0) {
+                    { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDE000000; command->w1 = (u32)D_8008B4A8[column].endList; }
                 }
-                if (((Game74F8Entry *)&D_8008B4A8)[column].post != NULL) {
-                    arg0 = ((Game74F8Entry *)&D_8008B4A8)[column].post(arg0, column, arg2);
+                if (D_8008B4A8[column].post != NULL) {
+                    arg0 = D_8008B4A8[column].post(arg0, column, arg2);
                 }
                 if (overflowed != 0) {
                     overflow = (D_800BEBA4 < (Gfx *)arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
@@ -301,7 +260,7 @@ s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
                         return mark1;
                     }
                 }
-                if (((Game74F8Entry *)&D_8008B4A8)[column].mode == 0) {
+                if (D_8008B4A8[column].mode == 0) {
                     overflow = (D_800BEBA4 < (Gfx *)arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
                     if (overflow != 0) {
                         command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xD9FFFFFF; command->w1 = 1;
@@ -316,9 +275,7 @@ s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     return arg0;
 }
 typedef struct Game1944C0AllocatedEffect {
-    s8 field_0;
-    s8 field_1;
-    u8 pad2[0xA];
+    EffectLink link;
     u8 field_C;
 } Game1944C0AllocatedEffect;
 
@@ -333,7 +290,7 @@ void *func_15167A68(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, u8 arg5) {
     effect = func_10003C6C(arg2, 1, arg3, 0, arg5);
     result = effect;
     if (effect != 0) {
-        effect->field_1 = arg1;
+        effect->link.group = arg1;
         sp24 = effect;
         func_15168A4C(result, arg0);
         result = sp24;
@@ -435,7 +392,7 @@ void func_15167B44(void *arg0)
 }
 typedef struct {
     u8 pad0[0x10];
-    s32 **table;
+    TextureSource *source;
     s16 frame;
     u8 pad16[2];
     s16 values[5];
@@ -451,22 +408,16 @@ typedef struct {
     u8 pad0E[2];
 } Game1944C0RenderVals;
 
-typedef struct Game1944C0EffectData {
-    u32 texture;
-    u8 pad04[6];
-    u8 type;
-} Game1944C0EffectData;
-
 /* The definition in game_16EE20.c takes the texture record as s32. A pointer here matches the 0x10 field that func_15168118
  * passes; with an s32 parameter and a cast at the call that function scores 2184. */
-s32 func_15142E24(s32, Game1944C0EffectData *, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 func_15142E24(s32, TextureSource *, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *func_15142FBC(void *, s32, s32, u8 *);
 void *func_15095760(void *, s16 *);
 
 void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
     void *object;
     Game1944C0RenderVals vals;
-    s32 **table;
+    TextureSource *source;
     s16 frame;
     s32 value;
     s32 *flags;
@@ -480,9 +431,9 @@ void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
     }
     value = 1;
     frame = arg1->frame;
-    table = arg1->table;
-    object = (void *) func_15142E24(arg0, (Game1944C0EffectData *) table, frame << 8, 2, 0x100, 0x100,
-                          (*table)[frame >> 8], 5, (s32) vals.values,
+    source = arg1->source;
+    object = (void *) func_15142E24(arg0, source, frame << 8, 2, 0x100, 0x100,
+                          source->image.table[frame >> 8], 5, (s32) vals.values,
                           (u8 *) &value, 3);
     vals.values[0] = arg1->values[0];
     vals.values[1] = arg1->values[1];
@@ -646,7 +597,7 @@ f32 fabsf(f32);
 
 typedef struct Game1944C0MovingEffectR42 {
     u8 pad00[0x10];
-    Game1944C0EffectData *data;
+    TextureSource *data;
     s32 unk14;
     s32 unk18;
     s16 frame, step;
@@ -698,7 +649,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
     // lui $v1,0x1000 leaves the entry block for the compare it feeds at 0x15168190 (score 535)
     if (gdl != NULL) {
     }
-    if (arg1->data->texture < 0x10000000U) {
+    if (arg1->data->image.id < 0x10000000U) {
     }
     if (arg1->flags & 4) {
         params.flags = 1;
@@ -709,13 +660,13 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here, so its
     // wording and position are a guess; without it 0x15168140 addiu $t3,$zero,1 takes $t2 and the later temporaries are
     // numbered one lower (score 745), as with the empty test in func_15167C58
-    if (arg1->data->type == 5 || arg1->data->type == 3) {
+    if (arg1->data->format == 5 || arg1->data->format == 3) {
     }
     {
         u32 table;
 
         changed = 1;
-        table = arg1->data->texture;
+        table = arg1->data->image.id;
         if (table < 0x10000000U) {
             texture = table;
         } else {
@@ -771,7 +722,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
     } else {
         s32 type;
 
-        type = arg1->data->type;
+        type = arg1->data->format;
         if (type != 5) {
             gdl = func_1513F4E4(gdl, 13, &changed);
             gdl = func_15142FBC(gdl, D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
@@ -814,11 +765,11 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
     }
     return func_15095760(func_15142C10(gdl, envRed, envGreen, envBlue, 0, &changed), &params.x);
 }
-extern u8 *D_8008CA4C[];
+extern TextureSource *D_8008CA4C[];
 
 void func_1516865C(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     u8 *cursor;
-    u8 **table;
+    TextureSource **table;
     s32 index;
     s16 value0;
     s16 value1;
@@ -828,9 +779,9 @@ void func_1516865C(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
 
     table = D_8008CA4C;
     value0 = 0x2000;
-    value2 = (s16)((*(u16 *)(table[arg0[0xA0]] + 8) + 0x100) << 5);
+    value2 = (s16)((table[arg0[0xA0]]->height + 0x100) << 5);
     value1 = 0x2000;
-    value3 = (s16)((*(u16 *)(table[arg0[0xA0]] + 6) + 0x100) << 5);
+    value3 = (s16)((table[arg0[0xA0]]->width + 0x100) << 5);
     index = 0;
     cursor = arg0;
     do {
@@ -859,11 +810,11 @@ void func_1516865C(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     } while (index != 2);
     if (*(u16 *)(arg0 + 0x98) & 0x80) {
         value2 = 0x2000;
-        value0 = (s16)((*(u16 *)(table[arg0[0xA0]] + 8) + 0x100) << 5);
+        value0 = (s16)((table[arg0[0xA0]]->height + 0x100) << 5);
     }
     if (*(u16 *)(arg0 + 0x98) & 0x100) {
         value3 = 0x2000;
-        value1 = (s16)((*(u16 *)(table[arg0[0xA0]] + 6) + 0x100) << 5);
+        value1 = (s16)((table[arg0[0xA0]]->width + 0x100) << 5);
     }
     *(s16 *)(arg0 + 0x68) = value1;
     *(s16 *)(arg0 + 0x7A) = value0;
@@ -918,7 +869,7 @@ typedef struct Game168870State {
     s8 callback;
 } Game168870State;
 
-extern u8 *D_8008CA4C[];
+extern TextureSource *D_8008CA4C[];
 
 void func_15168870(Game168870State *arg0) {
     s32 speed;
@@ -928,7 +879,7 @@ void func_15168870(Game168870State *arg0) {
 
     speed = arg0->speed;
     if (speed != 0) {
-        flags = D_8008CA4C[arg0->descriptor][4];
+        flags = D_8008CA4C[arg0->descriptor]->frames;
         maximum = (flags << 8) - 1;
         arg0->progress = arg0->progress + speed * D_800BE9E4;
         if (maximum < arg0->progress) {
@@ -970,53 +921,45 @@ void func_15168A2C(void *arg0) {
 }
 void func_15168A9C(void *arg0);
 
-typedef struct Game1944C0Node {
-    u8 field_0;
-    u8 field_1;
-    u8 pad_2[2];
-    struct Game1944C0Node *field_4;
-    struct Game1944C0Node *field_8;
-} Game1944C0Node;
-
-extern Game1944C0Node *D_800DCE50[][104];
+extern EffectLink *D_800DCE50[2][104];
 
 void func_15168A4C(void *arg0, s32 arg1) {
-    Game1944C0Node **temp_v1;
-    Game1944C0Node *node;
+    EffectLink **temp_v1;
+    EffectLink *node;
     s32 group;
 
     node = arg0;
-    group = node->field_1;
+    group = node->group;
     temp_v1 = &D_800DCE50[group][arg1];
-    node->field_8 = *temp_v1;
-    if (node->field_8 != 0) {
-        node->field_8->field_4 = node;
+    node->next = *temp_v1;
+    if (node->next != 0) {
+        node->next->prev = node;
     }
-    node->field_0 = arg1;
-    node->field_4 = 0;
+    node->type = arg1;
+    node->prev = 0;
     *temp_v1 = node;
 }
 void func_15168A9C(void *arg0) {
     u8 row;
     u8 column;
-    Game1944C0Node **head;
-    Game1944C0Node *next;
-    Game1944C0Node *node;
+    EffectLink **head;
+    EffectLink *next;
+    EffectLink *node;
 
     node = arg0;
-    row = node->field_1;
-    column = node->field_0;
+    row = node->group;
+    column = node->type;
     head = &D_800DCE50[row][column];
     if (node == *head) {
-        *head = node->field_8;
+        *head = node->next;
     }
-    next = node->field_8;
+    next = node->next;
     if (next != 0) {
-        next->field_4 = node->field_4;
+        next->prev = node->prev;
     }
-    next = node->field_4;
+    next = node->prev;
     if (next != 0) {
-        next->field_8 = node->field_8;
+        next->next = node->next;
     }
 }
 void func_15168B10(void *arg0, s32 arg1) {
@@ -1247,12 +1190,6 @@ void func_15169070(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 void func_15169040(s32 arg0, u8 arg1) {
     func_15169070(0, 0x68, arg0, arg1);
 }
-typedef struct Game1944C0TraversalEntry {
-    u8 pad0[0x1C];
-    void (*callback)(Game1944C0Node *, s8 *, u8);
-    u8 pad20[0x14];
-} Game1944C0TraversalEntry;
-
 void func_1516968C(void *, u8 *, u8);
 void func_15143D18(s32 *, s32 *, s32, s32);
 
@@ -1262,16 +1199,16 @@ void func_15169070(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
 
     func_15143D18(&arg0, &arg1, 2, 104);
     for (column = arg0; column < arg1; column++) {
-        Game1944C0Node *node;
+        EffectLink *node;
 
         for (row = 0; row < 2; row++) {
-            if (((Game1944C0TraversalEntry *)&D_8008B4A8)[column].callback != 0) {
+            if (D_8008B4A8[column].event != 0) {
                 node = D_800DCE50[row][column];
                 D_800DD190++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = ((Game1944C0ProcessNode *)node)->next;
+                    D_800DD198[D_800DD190] = node->next;
                     func_1516968C(node, (u8 *)arg2, arg3);
-                    ((Game1944C0TraversalEntry *)&D_8008B4A8)[column].callback(node, (s8 *)arg2, arg3);
+                    D_8008B4A8[column].event(node, (s8 *)arg2, arg3);
                     node = D_800DD198[D_800DD190];
                 }
                 D_800DD190--;
@@ -1279,7 +1216,7 @@ void func_15169070(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
                 node = D_800DCE50[row][column];
                 D_800DD190++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = ((Game1944C0ProcessNode *)node)->next;
+                    D_800DD198[D_800DD190] = node->next;
                     func_1516968C(node, (u8 *)arg2, arg3);
                     node = D_800DD198[D_800DD190];
                 }
@@ -1295,17 +1232,17 @@ void func_1516968C(void *, u8 *, u8);
 void func_15169260(s32 *arg0, s32 arg1, u8 *arg2, u8 arg3) {
     s32 row;
     s32 i;
-    Game1944C0Node *node;
+    EffectLink *node;
 
     for (i = 0; i < arg1; i++) {
         for (row = 0; row < 2; row++) {
-            if (((Game1944C0TraversalEntry *)&D_8008B4A8)[arg0[i]].callback != 0) {
+            if (D_8008B4A8[arg0[i]].event != 0) {
                 node = D_800DCE50[row][arg0[i]];
                 D_800DD190++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = ((Game1944C0ProcessNode *)node)->next;
+                    D_800DD198[D_800DD190] = node->next;
                     func_1516968C(node, arg2, arg3);
-                    ((Game1944C0TraversalEntry *)&D_8008B4A8)[arg0[i]].callback(node, (s8 *)arg2, arg3);
+                    D_8008B4A8[arg0[i]].event(node, (s8 *)arg2, arg3);
                     node = D_800DD198[D_800DD190];
                 }
                 D_800DD190--;
@@ -1313,7 +1250,7 @@ void func_15169260(s32 *arg0, s32 arg1, u8 *arg2, u8 arg3) {
                 node = D_800DCE50[row][arg0[i]];
                 D_800DD190++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = ((Game1944C0ProcessNode *)node)->next;
+                    D_800DD198[D_800DD190] = node->next;
                     func_1516968C(node, arg2, arg3);
                     node = D_800DD198[D_800DD190];
                 }
@@ -1324,20 +1261,20 @@ void func_15169260(s32 *arg0, s32 arg1, u8 *arg2, u8 arg3) {
 }
 
 void func_1516944C(s32 arg0, s8 *arg1, u8 arg2) {
-    Game1944C0Node *node;
+    EffectLink *node;
     s32 row;
 
     if (arg0 >= 0x68) {
         arg0 = 0x67;
     }
     for (row = 0; row < 2; row++) {
-        if (((Game1944C0TraversalEntry *)&D_8008B4A8)[arg0].callback != 0) {
+        if (D_8008B4A8[arg0].event != 0) {
             node = D_800DCE50[row][arg0];
             D_800DD190++;
             while (node != 0) {
-                D_800DD198[D_800DD190] = node->field_8;
+                D_800DD198[D_800DD190] = node->next;
                 func_1516968C(node, (u8 *)arg1, arg2);
-                ((Game1944C0TraversalEntry *)&D_8008B4A8)[arg0].callback(node, arg1, arg2);
+                D_8008B4A8[arg0].event(node, arg1, arg2);
                 node = D_800DD198[D_800DD190];
             }
             D_800DD190--;
@@ -1345,7 +1282,7 @@ void func_1516944C(s32 arg0, s8 *arg1, u8 arg2) {
             node = D_800DCE50[row][arg0];
             D_800DD190++;
             while (node != 0) {
-                D_800DD198[D_800DD190] = node->field_8;
+                D_800DD198[D_800DD190] = node->next;
                 func_1516968C(node, (u8 *)arg1, arg2);
                 node = D_800DD198[D_800DD190];
             }
@@ -1381,13 +1318,13 @@ void func_1516968C(void *arg0, u8 *arg1, u8 arg2) {
         func_1516972C(arg0);
     }
 }
-extern Game1944C0Node *D_800DD198[];
-void func_151696DC(struct102 *arg0) {
+extern EffectLink *D_800DD198[6];
+void func_151696DC(EffectLink *arg0) {
     s32 i;
 
     for (i = 0; i < D_800DD190; i = (s8)(i + 1)) {
-        if (arg0 == ((void **)D_800DD198)[i]) {
-            ((void **)D_800DD198)[i] = (void *)arg0->unk8;
+        if (arg0 == D_800DD198[i]) {
+            D_800DD198[i] = arg0->next;
         }
     }
 }
@@ -1398,7 +1335,7 @@ typedef struct Game1944C0DestroyRecord {
 
 extern Game1944C0DestroyRecord D_8008B4D0[];
 extern Game1944C0DestroyRecord D_8008B4D4[];
-void func_151696DC(struct102 *);
+void func_151696DC(EffectLink *);
 
 void func_1516972C(void *arg0) {
     Game1944C0DestroyCallback callback;
@@ -2031,16 +1968,26 @@ Game1944C0EffectCallback D_8008CA20[] = {
     (Game1944C0EffectCallback)func_150F55C8,
 };
 
-u8 *D_8008CA4C[] = {
-    D_8009053C, D_80090388, D_800904FC, D_8009052C, D_800903C8, D_800903D4, D_8009066C, D_80090660,
-    D_80090678, D_80090684, D_8009053C, D_80090600, D_80090634, D_8009053C, NULL, D_8009080C,
-    D_800907FC, D_80090690, D_800906C4, D_800906F8, D_800905C0, D_800905A8, D_800905B4, D_800905CC,
-    D_800905D8, D_800905E4, D_800905F0, D_80090420, NULL, NULL, NULL, NULL, D_8009042C, D_80090438,
-    D_80090444, D_80090450, D_80090494, D_800904C0, D_800904B4, D_800904CC, D_80090730, D_8009075C,
-    D_800904D8, D_800904E4, D_800904F0, D_80090508, D_8009077C, D_80090514, D_8009078C, D_80090798,
-    D_80090704, D_80090710, D_80090520, D_800907EC, D_80091834, D_80091864, D_80091870, D_8009187C,
-    D_80091888, D_80091894, D_800918A0, D_800918AC, D_800918B8, D_800918C4, D_800918D0, D_8009184C,
-    D_80091858, D_8009045C, D_80090468, D_80090474,
+/* include/globals.h still declares the records as u8 []. */
+TextureSource *D_8008CA4C[] = {
+    (TextureSource *)D_8009053C, (TextureSource *)D_80090388, (TextureSource *)D_800904FC, (TextureSource *)D_8009052C,
+    (TextureSource *)D_800903C8, (TextureSource *)D_800903D4, (TextureSource *)D_8009066C, (TextureSource *)D_80090660,
+    (TextureSource *)D_80090678, (TextureSource *)D_80090684, (TextureSource *)D_8009053C, (TextureSource *)D_80090600,
+    (TextureSource *)D_80090634, (TextureSource *)D_8009053C, NULL, (TextureSource *)D_8009080C,
+    (TextureSource *)D_800907FC, (TextureSource *)D_80090690, (TextureSource *)D_800906C4, (TextureSource *)D_800906F8,
+    (TextureSource *)D_800905C0, (TextureSource *)D_800905A8, (TextureSource *)D_800905B4, (TextureSource *)D_800905CC,
+    (TextureSource *)D_800905D8, (TextureSource *)D_800905E4, (TextureSource *)D_800905F0, (TextureSource *)D_80090420,
+    NULL, NULL, NULL, NULL,
+    (TextureSource *)D_8009042C, (TextureSource *)D_80090438, (TextureSource *)D_80090444, (TextureSource *)D_80090450,
+    (TextureSource *)D_80090494, (TextureSource *)D_800904C0, (TextureSource *)D_800904B4, (TextureSource *)D_800904CC,
+    (TextureSource *)D_80090730, (TextureSource *)D_8009075C, (TextureSource *)D_800904D8, (TextureSource *)D_800904E4,
+    (TextureSource *)D_800904F0, (TextureSource *)D_80090508, (TextureSource *)D_8009077C, (TextureSource *)D_80090514,
+    (TextureSource *)D_8009078C, (TextureSource *)D_80090798, (TextureSource *)D_80090704, (TextureSource *)D_80090710,
+    (TextureSource *)D_80090520, (TextureSource *)D_800907EC, (TextureSource *)D_80091834, (TextureSource *)D_80091864,
+    (TextureSource *)D_80091870, (TextureSource *)D_8009187C, (TextureSource *)D_80091888, (TextureSource *)D_80091894,
+    (TextureSource *)D_800918A0, (TextureSource *)D_800918AC, (TextureSource *)D_800918B8, (TextureSource *)D_800918C4,
+    (TextureSource *)D_800918D0, (TextureSource *)D_8009184C, (TextureSource *)D_80091858, (TextureSource *)D_8009045C,
+    (TextureSource *)D_80090468, (TextureSource *)D_80090474,
 };
 void (*D_8008CB64[])(void) = {
     func_15164EE4,

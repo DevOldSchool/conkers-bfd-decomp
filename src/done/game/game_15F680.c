@@ -902,13 +902,6 @@ void func_15133E84(s32 arg0, void *arg1, s32 arg2) {
 void func_15133EB8(s32 arg0, void *arg1, s32 arg2) {
     func_15133EEC(arg0, *(u16 *)((u8 *)arg1 + 0x174), *(u8 *)((u8 *)arg1 + 0x176), *(s32 *)((u8 *)arg1 + 0x178));
 }
-typedef struct Game15F680TextureCommand {
-    s32 *source;
-    u8 pad4[6];
-    u8 mode;
-    u8 count;
-} Game15F680TextureCommand;
-
 typedef struct Game15F680TextureLocals {
     s32 offset;
     u8 pad4[6];
@@ -917,7 +910,7 @@ typedef struct Game15F680TextureLocals {
 } Game15F680TextureLocals;
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern Game15F680TextureCommand D_80090B60[];
+extern TextureSource D_80090B60[];
 
 s32 func_15133EEC(s32 arg0, u16 arg1, u8 arg2, s32 arg3) {
     s32 source;
@@ -926,9 +919,9 @@ s32 func_15133EEC(s32 arg0, u16 arg1, u8 arg2, s32 arg3) {
     s32 result;
     s32 offset;
 
-    source = *D_80090B60[arg1].source;
-    mode = D_80090B60[arg1].mode;
-    count = D_80090B60[arg1].count;
+    source = *D_80090B60[arg1].image.table;
+    mode = D_80090B60[arg1].format;
+    count = D_80090B60[arg1].size;
     result = func_1510D0EC(source, &offset, arg3, 0);
     { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += sizeof(Game15F680Command); command->w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL(arg2 * 4, 0, 16); command->w1 = result; }
     if (mode == 2) {

@@ -8,13 +8,12 @@
  */
 
 typedef struct GameCA630Node {
-    u8 pad0[8];
-    struct GameCA630Node *next;
+    EffectLink link;
     u8 padC[0x3C];
     u8 kind;
 } GameCA630Node;
 
-extern GameCA630Node *D_800DCE50[][104];
+extern EffectLink *D_800DCE50[2][104];
 void func_150E36BC(s32, s32 *, s32 *, s32 *);
 
 typedef struct GameCA630Command {
@@ -466,10 +465,10 @@ s32 func_1509DBBC(s32 arg0, s32 arg1, s32 arg2) {
 
             for (outer = 0; outer < 2; outer++) {
                 for (inner = 0; inner < 3; inner++) {
-                    node = D_800DCE50[outer][D_800A6060[inner]];
+                    node = (GameCA630Node *)D_800DCE50[outer][D_800A6060[inner]];
                     while (node != 0) {
-                        // RULE-EXCEPTION: once-used copy, the reference loads node->next before the kind test (0x1509DC70 lw v1,8(v0)); node = node->next after the test scores 1014 (frame 0x40 -> 0x38)
-                        GameCA630Node *next = node->next;
+                        // RULE-EXCEPTION: once-used copy, the reference loads node->link.next before the kind test (0x1509DC70 lw v1,8(v0)); node = node->link.next after the test scores 1014 (frame 0x40 -> 0x38)
+                        GameCA630Node *next = (GameCA630Node *)node->link.next;
                         if (node->kind == 2) {
                             return 0;
                         }

@@ -31,7 +31,7 @@ s32 *func_1513F4E4(s32 *, u8, u8 *);
 void *func_15142FBC(void *, s32, s32, u8 *);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
-extern s32 D_80090B60[][3];
+extern TextureSource D_80090B60[];
 
 void *func_1515BBF0(s32 *arg0, u8 *arg1, s32 arg2) {
     Gfx *gdl;
@@ -48,7 +48,7 @@ void *func_1515BBF0(s32 *arg0, u8 *arg1, s32 arg2) {
     gdl = func_15142C10(func_15142B7C(arg0, *(s32 *)(arg1 + 0x30), *(s32 *)(arg1 + 0x34)),
         e, f, g, h, &state);
     gdl = func_15142CF0(gdl, 0, 0, a, b, c, d, &state);
-    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80090B60[arg1[0x10]],
+    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[arg1[0x10]],
         *(s32 *)(arg1 + 0x18), 0, 0, 0, arg1[0x10], 0, 0, &state, 3);
     gdl = (Gfx *)func_1513F4E4((s32 *)gdl, arg1[0x2C], &state);
     if (arg1[0x11] & 2) {
@@ -69,7 +69,8 @@ void func_1515BE48(void) {
 void *func_10022EC0(void *, const void *, u32);
 
 typedef struct {
-    u8 pad0[0x10];
+    EffectLink link;
+    u8 padC[4];
     s32 field10;
     s32 field14;
     u8 payload18[8];
@@ -176,16 +177,16 @@ s32 func_1515C0F8(Game1890A0State *arg0, u8 **arg1) {
     }
     return 0;
 }
-extern u8 D_800DCE50[];
+extern EffectLink *D_800DCE50[2][104];
 
 void func_1515C158(void) {
-    u8 *node;
+    EffectLink *node;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        for (node = *(u8 **)(D_800DCE50 + i * 0x1A0 + 0xC8); node != 0; node = *(u8 **)(node + 8)) {
-            *(s32 *)(node + 0x44) = 0;
-            *(s32 *)(node + 0x48) = -1;
+        for (node = D_800DCE50[i][50]; node != 0; node = node->next) {
+            ((Game1890A0Effect *)node)->field44 = 0;
+            ((Game1890A0Effect *)node)->field48 = -1;
         }
     }
 }

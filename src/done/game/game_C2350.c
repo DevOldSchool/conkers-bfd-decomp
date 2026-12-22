@@ -33,32 +33,21 @@ GameC2350Command *func_15094F40(GameC2350Command *arg0) {
     D_800D2CA0 = 0;
     return arg0;
 }
-struct GameC2350Input;
 struct GameC2350Output;
 struct GameC2350Owner;
 
-void func_15095060(struct GameC2350Input *, s32, struct GameC2350Owner *);
+void func_15095060(TextureSource *, s32, struct GameC2350Owner *);
 s32 func_150950D4(Gfx *, struct GameC2350Output *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern struct GameC2350Output D_800D2C90;
 
-s32 func_15094F70(s32 arg0, struct GameC2350Input *arg1, s32 arg2, struct GameC2350Owner *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
+s32 func_15094F70(s32 arg0, TextureSource *arg1, s32 arg2, struct GameC2350Owner *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
     func_15095060(arg1, arg2, arg3);
     return func_150950D4((Gfx *)arg0, &D_800D2C90, arg4, arg5, 0, arg6, arg7, 0x100, 0x100, arg8);
 }
-s32 func_15094FE8(s32 arg0, struct GameC2350Input *arg1, s32 arg2, struct GameC2350Owner *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
+s32 func_15094FE8(s32 arg0, TextureSource *arg1, s32 arg2, struct GameC2350Owner *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
     func_15095060(arg1, arg2, arg3);
     return func_150950D4((Gfx *)arg0, &D_800D2C90, arg4, arg5, 0, arg6, arg7, arg8, arg9, arg10);
 }
-
-typedef struct GameC2350Input {
-    u32 data;
-    u8 field_4;
-    u8 pad5;
-    u16 field_6;
-    u16 field_8;
-    u8 field_A;
-    u8 field_B;
-} GameC2350Input;
 
 typedef struct GameC2350Output {
     u32 data;
@@ -81,23 +70,23 @@ typedef struct GameC2350Owner {
 
 extern struct GameC2350Output D_800D2C90;
 
-void func_15095060(GameC2350Input *arg0, s32 arg1, GameC2350Owner *arg2) {
+void func_15095060(TextureSource *arg0, s32 arg1, GameC2350Owner *arg2) {
     u32 data;
 
     if (arg2 != 0) {
         arg2->field_10 = &D_800D2C90;
     }
-    data = arg0->data;
+    data = arg0->image.id;
     if (data < 0x10000000U) {
         D_800D2C90.data = data;
     } else {
         D_800D2C90.data = ((u32 *)data)[arg1 >> 8];
     }
-    D_800D2C90.field_4 = arg0->field_6;
-    D_800D2C90.field_6 = arg0->field_8;
-    D_800D2C90.field_8 = arg0->field_A;
-    D_800D2C90.field_9 = arg0->field_B;
-    D_800D2C90.field_A = arg0->field_4;
+    D_800D2C90.field_4 = arg0->width;
+    D_800D2C90.field_6 = arg0->height;
+    D_800D2C90.field_8 = arg0->format;
+    D_800D2C90.field_9 = arg0->size;
+    D_800D2C90.field_A = arg0->frames;
 }
 /* Call context: func_1510D0EC: unique active project prototype */
 s32 func_1510D0EC(s32, s32 *, s32, s32);
@@ -379,7 +368,7 @@ s32 func_15095D34(Gfx *arg0, GameC2350Owner *arg1, s32 arg2, s32 arg3, s32 arg4)
  * texture rectangle per tile. flags: 1 = tiles carry a one-texel border,
  * 2 = mirror s, 4 = mirror t.
  */
-Gfx *func_1509629C(Gfx *gdl, GameC2350Input *arg1, f32 scaleX, f32 scaleY, f32 x, f32 y, s32 width, s32 height,
+Gfx *func_1509629C(Gfx *gdl, TextureSource *arg1, f32 scaleX, f32 scaleY, f32 x, f32 y, s32 width, s32 height,
                    s32 flags, s32 arg9, s32 arg10, s32 arg11) {
     s32 curW;
     s32 curH;
@@ -408,10 +397,10 @@ Gfx *func_1509629C(Gfx *gdl, GameC2350Input *arg1, f32 scaleX, f32 scaleY, f32 x
     s32 border;
     s32 sOff;
     f32 wid;
-    GameC2350Input tex;
+    TextureSource tex;
 
-    curW = arg1->field_6;
-    curH = arg1->field_8;
+    curW = arg1->width;
+    curH = arg1->height;
     border = flags & 1;
     if (border) {
         curW -= 2;
@@ -421,42 +410,42 @@ Gfx *func_1509629C(Gfx *gdl, GameC2350Input *arg1, f32 scaleX, f32 scaleY, f32 x
     tileH = curH;
     if (flags & 2) {
         dsdx = (s32)(-4194304.0f / scaleX) & 0xFFFF;
-        sBase = (arg1->field_6 + 0xFF) << 5;
+        sBase = (arg1->width + 0xFF) << 5;
     } else {
         dsdx = 4194304.0f / scaleX;
         sBase = 0x2000;
     }
     if (flags & 4) {
         dtdy = (s32)(-4194304.0f / scaleY) & 0xFFFF;
-        tBase = (arg1->field_8 + 0xFF) << 5;
+        tBase = (arg1->height + 0xFF) << 5;
     } else {
         dtdy = 4194304.0f / scaleY;
         tBase = 0x2000;
     }
     nx = (width + curW - 1) / curW;
     ny = (height + curH - 1) / curH;
-    tex.data = arg1->data;
-    tex.data += arg11 * nx * ny;
+    tex.image.id = arg1->image.id;
+    tex.image.id += arg11 * nx * ny;
     x -= (width * scaleX) / 8192;
     y -= (height * scaleY) / 8192;
-    tex.field_6 = arg1->field_6;
-    tex.field_A = arg1->field_A;
-    tex.field_B = arg1->field_B;
-    tex.field_4 = 1;
+    tex.width = arg1->width;
+    tex.format = arg1->format;
+    tex.size = arg1->size;
+    tex.frames = 1;
     lastH = height - (ny - 1) * curH;
     cx = x;
     for (i = 0; i < nx; i++) {
         if (i == nx - 1) {
             curW = width - (nx - 1) * tileW;
-            tex.field_6 = curW;
+            tex.width = curW;
             if (border) {
-                tex.field_6 += 2;
+                tex.width += 2;
             }
         }
         // RULE-EXCEPTION: same-role reuse, curH is the tile height, then the height of the column's first row; the reference frame is 0x158, a separate row local makes it 0x160 (score 10085)
         curH = lastH;
         hgt = (curH * scaleY) / 4096;
-        tex.field_8 = curH;
+        tex.height = curH;
         cy = y;
         wid = (curW * scaleX) / 4096;
         x2 = cx + wid;
@@ -472,7 +461,7 @@ Gfx *func_1509629C(Gfx *gdl, GameC2350Input *arg1, f32 scaleX, f32 scaleY, f32 x
         if (!border) {
             goto drawRows;
         }
-        tex.field_8 += 2;
+        tex.height += 2;
     drawRows:
         for (j = 0; j < ny; j++) {
             y2 = cy + hgt;
@@ -482,11 +471,11 @@ Gfx *func_1509629C(Gfx *gdl, GameC2350Input *arg1, f32 scaleX, f32 scaleY, f32 x
             }
             yl = (s32)cy;
             gdl = (Gfx *)func_15094F70((s32)gdl, &tex, 0, NULL, 0, 0, 0, 2, 3);
-            tex.data++;
+            tex.image.id++;
             yw = (s32)y2 - yl;
             gSPScisTextureRectangle(gdl++, xl << 2, yl << 2, (xl + xw + arg10) << 2, (yl + yw) << 2, 0, s, t, dsdx, dtdy);
             if (j == 0) {
-                tex.field_8 = arg1->field_8;
+                tex.height = arg1->height;
                 hgt = (tileH * scaleY) / 4096;
             }
             cy = y2;

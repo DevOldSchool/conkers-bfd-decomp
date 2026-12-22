@@ -138,11 +138,6 @@ void func_1516D678(Game19A8B0Motion *arg0) {
     value = (u8)value;
     arg0->yFraction = value;
 }
-typedef struct Game19A8B0Resource {
-    u8 pad0[0xA];
-    u8 type;
-} Game19A8B0Resource;
-
 typedef struct Game19A8B0Command {
     u32 word0;
     u32 word1;
@@ -161,17 +156,17 @@ typedef struct Game19A8B0Sprite {
     s32 unk_10;
 } Game19A8B0Sprite;
 
-extern Game19A8B0Resource *D_8008CA4C[];
+extern TextureSource *D_8008CA4C[];
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *func_15142FBC(void *, s32, s32, u8 *);
 void *func_15095760(void *, Game19A8B0Sprite *);
 
 Game19A8B0Command *func_1516D738(Game19A8B0Command *arg0, Game19A8B0Motion *arg1, s32 arg2) {
     Game19A8B0Sprite sprite;
-    Game19A8B0Resource *resources[2];
+    TextureSource *resources[2];
     s32 sync;
     s32 frame;
-    Game19A8B0Resource *resource;
+    TextureSource *resource;
     s32 mode;
     s32 red;
     s32 green;
@@ -192,7 +187,7 @@ Game19A8B0Command *func_1516D738(Game19A8B0Command *arg0, Game19A8B0Motion *arg1
     }
     arg0 = (Game19A8B0Command *)func_15142E24((s32)arg0, (s32)resources[0], frame << 8,
         2, 0x100, 0x100, 0, 6, (s32)&sprite, (u8 *)&sync, 3);
-    mode = resources[0]->type == 5 ? 2 : 1;
+    mode = resources[0]->format == 5 ? 2 : 1;
     if (mode != D_800DD1BC) {
         if (sync == 0) {
             { Game19A8B0Command *command = arg0++; command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }

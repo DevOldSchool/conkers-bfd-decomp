@@ -254,22 +254,12 @@ s32 func_1517A958(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return arg0;
 }
 typedef struct {
-    u32 data;
-    u8 field_4;
-    u8 pad5;
-    u16 field_6;
-    u16 field_8;
-    u8 field_A;
-    u8 field_B;
-} Game1A7490Input;
-
-typedef struct {
     u8 pad0[0x10];
     void *output;
 } Game1A7490Owner;
 
 s32 func_15094F70();
-extern Game1A7490Input D_80090614;
+extern TextureSource D_80090614;
 
 s32 func_1517A9A8(s32 arg0, s32 arg1) {
     Game1A7490Owner owner;

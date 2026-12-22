@@ -485,22 +485,30 @@ void func_15105BC8(void *arg0) {
                        (f32)*(s16 *)((u8 *)temp_v0 + 4), 0x43FA0000);
     }
 }
-extern u8 D_800DCE50[];
+typedef struct Game131F30Effect {
+    EffectLink link;
+    u8 padC[7];
+    u8 unk_13;
+    u8 pad14[0x14];
+    s32 unk_28;
+} Game131F30Effect;
+
+extern EffectLink *D_800DCE50[2][104];
 
 void *func_15105C24(s32 arg0) {
     u8 var_v0;
     u8 var_v1;
-    void *var_a0;
-    void *(*table)[104];
+    EffectLink *var_a0;
+    EffectLink *(*table)[104];
 
-    table = (void *(*)[104])D_800DCE50; var_v0 = 0; loop_1: var_v1 = 0; loop_2: var_a0 = table[var_v1][D_800A5770[var_v0]];
+    table = D_800DCE50; var_v0 = 0; loop_1: var_v1 = 0; loop_2: var_a0 = table[var_v1][D_800A5770[var_v0]];
     if (var_a0 != 0) {
 loop_3:
-        if ((*(u8 *)((u8 *)var_a0 + 0x13) == 0x2E) &&
-            (arg0 == *(s32 *)((u8 *)var_a0 + 0x28))) {
+        if ((((Game131F30Effect *)var_a0)->unk_13 == 0x2E) &&
+            (arg0 == ((Game131F30Effect *)var_a0)->unk_28)) {
             return var_a0;
         }
-        var_a0 = *(void **)((u8 *)var_a0 + 8);
+        var_a0 = var_a0->next;
         if (var_a0 == 0) {
             goto block_7;
         }

@@ -8,15 +8,14 @@
  */
 
 typedef struct Game1B8F40Node {
-    u8 pad0[8];
-    struct Game1B8F40Node *next;
+    EffectLink link;
     u8 padC[0x18];
     void *owner;
     u8 type;
 } Game1B8F40Node;
 
-extern u8 D_800DCE50[];
-extern Game1B8F40Node *D_800DD198[];
+extern EffectLink *D_800DCE50[2][104];
+extern EffectLink *D_800DD198[6];
 
 typedef struct Game1B8F40Effect {
     u8 pad0[0x2C];
@@ -47,7 +46,7 @@ typedef struct Game1B8F40Owner {
 } Game1B8F40Owner;
 
 Game1B8F40Effect *func_1518BA90(void *arg0, u8 arg1, s32 arg2) {
-    u8 *block;
+    EffectLink *(*block)[104];
     Game1B8F40Spawn spawn;
     Game1B8F40Node *node;
     s32 i;
@@ -57,15 +56,15 @@ Game1B8F40Effect *func_1518BA90(void *arg0, u8 arg1, s32 arg2) {
     }
     i = 0;
     do {
-        block = D_800DCE50 + i * 0x1A0;
-        for (node = *(Game1B8F40Node **)(block + 0x7C); node != 0; node = node->next) {
+        block = &D_800DCE50[i];
+        for (node = (Game1B8F40Node *)(*block)[31]; node != 0; node = (Game1B8F40Node *)node->link.next) {
             if (node->owner == arg0 ||
                 node->type == ((Game1B8F40Owner *)arg0)->type) {
                 return (Game1B8F40Effect *)node;
             }
         }
         i++;
-    } while ((u8 *)&D_800DD190 != D_800DCE50 + i * 0x1A0);
+    } while ((EffectLink *(*)[104])&D_800DD190 != &D_800DCE50[i]);
 
     switch (*(u8 *)((u8 *)arg0 + 4) + 1) {
     case 0:
@@ -103,27 +102,27 @@ Game1B8F40Effect *func_1518BA90(void *arg0, u8 arg1, s32 arg2) {
 }
 
 void func_1518BBF4(void *arg0) {
-    u8 *block;
-    u8 *end;
+    EffectLink *(*block)[104];
+    EffectLink *(*end)[104];
 
     if (arg0 != 0) {
-        for (block = D_800DCE50, end = D_800DCE50 + 0x340; block != end; block += 0x1A0) {
+        for (block = D_800DCE50, end = D_800DCE50 + 2; block != end; block++) {
             Game1B8F40Node *node;
 
-            node = *(Game1B8F40Node **)(block + 0x7C);
+            node = (Game1B8F40Node *)(*block)[31];
             D_800DD190 += 1;
             if (node != 0) {
-                Game1B8F40Node **link;
+                EffectLink **link;
 
                 link = &D_800DD198[D_800DD190];
                 do {
-                    *link = node->next;
+                    *link = node->link.next;
                     node->owner = arg0;
                     if ((arg0 != 0) || (((u8 *)arg0)[0x3B] == ((u8 *)node)[0x28])) {
                         func_1516972C((u8 *)node);
                     }
                     link = &D_800DD198[D_800DD190];
-                    node = *link;
+                    node = (Game1B8F40Node *)*link;
                 } while (node != 0);
             }
             D_800DD190 -= 1;

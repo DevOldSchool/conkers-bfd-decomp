@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
 
-extern s32 D_800DCE50[2][104];
+extern EffectLink *D_800DCE50[2][104];
 
 void func_15008870(s32 arg0) {
     s32 start = 0;
@@ -22,7 +22,7 @@ void func_15008870(s32 arg0) {
 
     for (row = 0; row < 2; row++) {
         for (column = start; column < end; column++) {
-            D_800DCE50[row][column] = 0;
+            D_800DCE50[row][column] = NULL;
         }
     }
 }

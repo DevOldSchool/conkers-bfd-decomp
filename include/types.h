@@ -1050,9 +1050,6 @@ typedef struct {
 
 typedef struct {
     s32 unk0;
-} struct36;
-typedef struct {
-    s32 unk0;
     s32 unk4;
     s32 unk8;
     s32 unkC;
@@ -1074,16 +1071,6 @@ typedef struct {
 
 typedef s32 OSIntMask;
 
-typedef struct struct54 {
-    struct struct54 *unk0; /* used */
-    struct struct54 *unk4;
-    u32 unk8; /* used */
-    s32 unkC; /* used */
-    s32 unk10;
-    s8 unk14; /* used */
-    u8 unk15; /* used */
-    u8 unk16; /* used */
-} struct54;
 /* One trigger zone of the current level's zone table. The shape (unk_15 & 3) is 0 cylinder, 1 sphere, 2 box, 3 plane. */
 typedef struct struct178 {
     s16 unk0;  // x position
@@ -1113,14 +1100,6 @@ typedef struct struct178 {
     f32 unk_2C;  // sine of the yaw
     f32 unk_30;  // cosine of the yaw
 } struct178;
-typedef struct {
-    u8  pad0[0x48];
-    u8  unk48;  // used
-    u8  pad49;
-    u8  pad4A;
-    u8  pad4B;
-    s32 unk4C; // used
-} struct132;
 
 /* One exponent of the packed 16-bit z-buffer format: z = base + (mantissa << shift). */
 typedef struct DepthEncoding {
@@ -1417,5 +1396,66 @@ typedef struct GameSpatialPoint {
     s16 x, y, z;
     u16 unk_6;
 } GameSpatialPoint;
+
+/* One texture: where its image comes from, its size and its format. */
+typedef struct TextureSource {
+    union {
+        u32 id;         // a texture id when below 0x10000000,
+        u32 *table;     // otherwise a table of them, one per frame
+    } image;
+    u8  frames;
+    u8  pad5;
+    u16 width;
+    u16 height;
+    u8  format;         // G_IM_FMT_*; 5 is an RGBA image followed by a 4-bit intensity plane
+    u8  size;           // G_IM_SIZ_*
+} TextureSource;
+
+/* One of the four wave surfaces: 40 samples across, pushed down by the actors on them. */
+typedef struct WaveSurfacePreset {
+    f32 force;
+    f32 damping;
+    f32 scale;          // local z to sample index
+    s16 minZ;           // the surface covers minZ to 0 by 0 to maxX
+    s16 maxX;
+    s16 yaw;
+    s16 placement;      // index into the placements at D_800DBEF4
+    s16 edgeHeight;     // initial height of the last sample
+    s8  push;           // what one actor adds to the sample below it
+    u8  timer;          // frames left until the surface may sound again
+} WaveSurfacePreset;
+
+/* One loose part of an actor's model, moving on its own. */
+typedef struct DetachedPart {
+    f32 startPos[3];
+    f32 startRot[3];
+    f32 startScale[3];
+    f32 pos[3];
+    f32 rot[3];         // degrees
+    f32 scale[3];
+    f32 velocity[3];
+    f32 spin[3];
+    f32 gravity;        // added to velocity[1]
+    u8  active;
+    u8  pad65[3];
+} DetachedPart;
+
+/* The loose parts of one actor. */
+typedef struct DetachedPartSlot {
+    DetachedPart *parts;
+    u32 mask[2];        // the parts to detach, one bit per bone
+    s16 timer;
+    u8  kind;           // row of the part tables in game_6B320.c
+    u8  state;          // 0 is off, 1 moving, 2 requested, 3 waiting to start
+} DetachedPartSlot;
+
+/* The start of every effect object; the payload follows. func_15167A68 fills it in and puts the byte at 0x0C after it. */
+typedef struct EffectLink {
+    u8  type;           // index into the class table D_8008B4A8
+    u8  group;          // 0 or 1
+    u8  pad2[2];
+    struct EffectLink *prev;
+    struct EffectLink *next;
+} EffectLink;
 
 #endif

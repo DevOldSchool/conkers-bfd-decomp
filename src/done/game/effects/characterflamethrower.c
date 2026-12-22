@@ -1807,8 +1807,7 @@ typedef struct CharacterFlamethrowerGroups {
 } CharacterFlamethrowerGroups;
 
 typedef struct CharacterFlamethrowerFlame {
-    u8 unk_00[0x8];
-    struct CharacterFlamethrowerFlame *next;
+    EffectLink link;
     u8 unk_0C[0x85];
     s8 unk_91;
     s16 unk_92;
@@ -1834,8 +1833,8 @@ typedef struct CharacterFlamethrowerModelSlot {
 } CharacterFlamethrowerModelSlot;
 
 extern CharacterFlamethrowerGroups D_8008F8A0;
-extern CharacterFlamethrowerFlame *D_800DCE50[];
-extern CharacterFlamethrowerFlame *D_800DD198[];
+extern EffectLink *D_800DCE50[2][104];
+extern EffectLink *D_800DD198[6];
 extern CharacterFlamethrowerModelSlot D_800DDE80[];
 void func_15183ACC(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
@@ -1873,12 +1872,12 @@ s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
         return 0;
     }
     for (i = 0; i < 3; i++) {
-        if (D_800DCE50[groups.ids[i]] != NULL) {
-            node = D_800DCE50[groups.ids[i]];
+        if (D_800DCE50[0][groups.ids[i]] != NULL) {
+            node = (CharacterFlamethrowerFlame *)D_800DCE50[0][groups.ids[i]];
             index = arg0->point_end;
             D_800DD190++;
             while (node != NULL) {
-                D_800DD198[D_800DD190] = node->next;
+                D_800DD198[D_800DD190] = node->link.next;
                 x = node->position.x;
                 y = node->position.y;
                 z = node->position.z;
@@ -1908,7 +1907,7 @@ s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
                     node->unk_C8 = func_1510F8D8(node->position.x, node->position.y, node->position.z, NULL);
                     node->unk_91 = 4;
                 }
-                node = D_800DD198[D_800DD190];
+                node = (CharacterFlamethrowerFlame *)D_800DD198[D_800DD190];
             }
             D_800DD190--;
         }

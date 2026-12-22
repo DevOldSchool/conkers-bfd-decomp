@@ -8,7 +8,7 @@
  */
 
 typedef struct Game1E6B40Packet {
-    void *resource;
+    TextureSource *resource;
     u32 packed;
     s32 mode;
     s16 flags, scale;
@@ -23,7 +23,7 @@ typedef struct Game1E6B40Packet {
 } Game1E6B40Packet;
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
-extern void *D_8008CA4C[];
+extern TextureSource *D_8008CA4C[];
 
 void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f32 arg6, s16 arg7,
                    s16 arg8, s16 arg9, s16 arg10, s16 arg11, s16 arg12, s16 arg13, s16 arg14, u8 arg15,

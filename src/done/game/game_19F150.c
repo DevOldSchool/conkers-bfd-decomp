@@ -41,15 +41,9 @@ Game19F150Object *func_15171CA0(s16 arg0, u16 arg1, u8 arg2, s32 arg3, s32 arg4,
     var_v1->unk_10[3].v.flag = 0;
     return var_v1;
 }
-typedef struct Game19F150Texture {
-    u8 unk_0[6];
-    u16 width;
-    u16 height;
-} Game19F150Texture;
-
 Game19F150Object *func_15171CA0(s16, u16, u8, s32, s32, s32, u8, s32);
 s32 func_15172B20(s32, f32, f32, f32, f32, s32, s32, u8);
-extern u8 *D_8008CA4C[];
+extern TextureSource *D_8008CA4C[];
 
 void func_15171D4C(f32 arg0, f32 arg1, f32 arg2, s16 arg3,
                     u16 arg4, u8 arg5, f32 arg6, s32 arg7,
@@ -61,7 +55,7 @@ void func_15171D4C(f32 arg0, f32 arg1, f32 arg2, s16 arg3,
     if (object != 0) {
         if (!(arg9 & 2)) {
             if (func_15172B20((s32)object->unk_10, arg0, arg1, arg2, arg6, arg7, arg8,
-                              ((Game19F150Texture *)D_8008CA4C[object->field_58])->width) == 0) {
+                              D_8008CA4C[object->field_58]->width) == 0) {
                 func_1516972C(object);
             }
         } else {
@@ -71,9 +65,9 @@ void func_15171D4C(f32 arg0, f32 arg1, f32 arg2, s16 arg3,
             object->unk_10[0].v.ob[2] = object->unk_10[1].v.ob[2] = arg2 - (f32)arg8;
             object->unk_10[2].v.ob[2] = object->unk_10[3].v.ob[2] = (f32)arg8 + arg2;
             object->unk_10[0].v.tc[0] = object->unk_10[3].v.tc[0] = 0x2000;
-            object->unk_10[1].v.tc[0] = object->unk_10[2].v.tc[0] = (((Game19F150Texture *)D_8008CA4C[arg5])->width + 0x100) << 5;
+            object->unk_10[1].v.tc[0] = object->unk_10[2].v.tc[0] = (D_8008CA4C[arg5]->width + 0x100) << 5;
             object->unk_10[0].v.tc[1] = object->unk_10[1].v.tc[1] = 0x2000;
-            object->unk_10[2].v.tc[1] = object->unk_10[3].v.tc[1] = (((Game19F150Texture *)D_8008CA4C[arg5])->height + 0x100) << 5;
+            object->unk_10[2].v.tc[1] = object->unk_10[3].v.tc[1] = (D_8008CA4C[arg5]->height + 0x100) << 5;
         }
     }
 }
@@ -82,7 +76,7 @@ s32 func_151725FC(Vtx_t *, s32, f32, f32, f32, f32, s32, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_1510E82C(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32);
-extern u8 *D_8008CA4C[];
+extern TextureSource *D_8008CA4C[];
 
 void func_15171F04(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
                    s16 arg4, u16 arg5, u8 arg6, s32 arg7, s32 arg8,
@@ -94,7 +88,7 @@ void func_15171F04(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
     if (object != 0) {
         if (func_151725FC((Vtx_t *)((u8 *)object + 0x10), arg3, arg0, arg1,
                           arg2, 0.0f, arg7,
-                          *(u16 *)((u8 *)D_8008CA4C[object->field_58] + 6)) == 0) {
+                          D_8008CA4C[object->field_58]->width) == 0) {
             func_1516972C(object);
         }
     }
@@ -124,7 +118,7 @@ void func_15171FC0(Game19F150Object *arg0) {
                 }
             }
             arg0->field_52 += arg0->field_54;
-            temp_v0_2 = D_8008CA4C[arg0->field_58][4];
+            temp_v0_2 = D_8008CA4C[arg0->field_58]->frames;
             if (((s16) arg0->field_52 / 256) >= (s32) temp_v0_2) {
                 if (arg0->field_59 & 4) {
                     arg0->field_50 = -3;
@@ -140,7 +134,7 @@ typedef struct Game1720C4Owner {
     void *unk_10;
 } Game1720C4Owner;
 
-s32 func_15094F70(s32, void *, s32, void *, s32, s32, s32, s32, s32);
+s32 func_15094F70(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
 Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
@@ -157,7 +151,7 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
     u32 data;
     s32 frame;
     s32 changed;
-    u8 *descriptor;
+    TextureSource *descriptor;
     s32 modeH;
     s32 modeL;
 
@@ -165,7 +159,7 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
     if (arg1->field_50 >= 2) {
         descriptor = D_8008CA4C[arg1->field_58];
         frame = arg1->field_52 >> 8;
-        word = *(u32 *)descriptor;
+        word = descriptor->image.id;
         data = word;
         if (word >= 0x10000000U) {
             data = ((u32 *)word)[frame];
@@ -183,7 +177,7 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
         } else {
             wantCycle = 2;
         }
-        if (descriptor[0xA] == 5) {
+        if (descriptor->format == 5) {
             wantCycle += 2;
         }
         if (cycle != wantCycle) {
@@ -217,13 +211,13 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
         // RULE-EXCEPTION: cast, changed is a word (0x151720E4 sw $t6,0x8C($sp); 0x151721EC lw $t3,0x8C($sp)) passed as the callee's u8 * (0x151721D8 addiu $a3,$sp,0x8C); a u8 changed scores 1005
         gdl = func_15142FBC(gdl, modeH | G_TP_PERSP | D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_DISABLE, modeL, (u8 *)&changed);
         if (!(arg1->field_59 & 8)) {
-            if (descriptor[0xA] == 0) {
+            if (descriptor->format == 0) {
                 if (arg1->field_56 != 0) {
                     wantCombine = 0x10;
                 } else {
                     wantCombine = 0x20;
                 }
-            } else if (descriptor[0xA] == 5) {
+            } else if (descriptor->format == 5) {
                 if (arg1->field_56 != 0) {
                     wantCombine = 0x60;
                 } else {

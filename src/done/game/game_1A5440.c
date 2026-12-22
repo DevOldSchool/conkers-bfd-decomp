@@ -35,12 +35,12 @@ typedef struct {
     f32 z;
 } Game1A5440Vec;
 
-extern s32 D_8008CA4C[];
+extern TextureSource *D_8008CA4C[];
 
 
 /* Spawn record copied to child + 0x10; the field names follow Game1A5440Actor. */
 typedef struct {
-    /* 0x00 */ s32 resource;
+    /* 0x00 */ TextureSource *resource;
     /* 0x04 */ Game1A5440Target *target;
     /* 0x08 */ s32 field18;
     /* 0x0C */ s16 field1C;

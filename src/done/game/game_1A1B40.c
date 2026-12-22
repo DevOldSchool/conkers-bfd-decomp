@@ -8,7 +8,8 @@
  */
 
 typedef struct Game1A1B40Effect {
-    s32 resource, value, parameter;
+    TextureSource *resource;
+    s32 value, parameter;
     s16 fieldC, fieldE, x, y, z, field16, field18, field1A;
     u8 pad1C[3];
     u8 kind;
@@ -20,7 +21,7 @@ typedef struct Game1A1B40Effect {
 
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
-extern s32 D_8008CA4C;
+extern TextureSource *D_8008CA4C[];
 
 void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 arg7, s32 arg8) {
     f32 angle;
@@ -50,7 +51,7 @@ void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s
         if (arg3 != 0) {
             arg2 += func_150ADA20() % arg3;
         }
-        effect.resource = D_8008CA4C;
+        effect.resource = D_8008CA4C[0];
         effect.value = arg2;
         effect.parameter = arg5;
         effect.fieldC = 0;

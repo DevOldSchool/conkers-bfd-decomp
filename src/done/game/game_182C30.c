@@ -13,7 +13,8 @@
  */
 
 typedef struct Game182C30Effect {
-    u8 pad0[0xE];
+    EffectLink link;
+    u8 padC[2];
     s16 fieldE;
     u8 field10;
     u8 field11;
@@ -218,28 +219,15 @@ void func_15155F90(void) {
         *(u8 *)((u8 *)temp_v0 + 0x11) = 1U;
     }
 }
-typedef struct Game182C30Node {
-    u8 pad_0[8];
-    struct Game182C30Node *next;
-    u8 pad_C[4];
-    u8 field_10;
-} Game182C30Node;
-
-typedef struct {
-    u8 pad_0[0x140];
-    Game182C30Node *field_140;
-    u8 pad_144[0x5C];
-} Game182C30Block;
-
-extern Game182C30Block D_800DCE50;
+extern EffectLink *D_800DCE50[2][104];
 
 void *func_15155FD4(s32 arg0) {
-    Game182C30Node *node;
+    EffectLink *node;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        for (node = (&D_800DCE50)[i].field_140; node != 0; node = node->next) {
-            if (arg0 == node->field_10) {
+        for (node = D_800DCE50[i][80]; node != 0; node = node->next) {
+            if (arg0 == ((Game182C30Effect *)node)->field10) {
                 return node;
             }
         }

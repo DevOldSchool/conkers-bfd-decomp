@@ -258,11 +258,13 @@ typedef struct Game1FA770Owner {
 } Game1FA770Owner;
 
 typedef struct Game1FA770Trail {
-    u8 unk_00[0x10];
+    EffectLink link;
+    u8 unk_0C[4];
     Vec3f position;
     u8 unk_1C[2];
     u16 flags;
-    u8 unk_20[5];
+    s32 unk_20;
+    u8 unk_24;
     u8 capacity;
     u8 unk_26[6];
     s8 count;
@@ -407,16 +409,12 @@ s32 func_151CDB94(void *arg0) {
     } while (i != *(s8 *)((u8 *)arg0 + 0x2E));
     return 1;
 }
-typedef struct Game1FA770TextureInfo {
-    u8 data[0xC];
-} Game1FA770TextureInfo;
-
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern Game1FA770TextureInfo D_80090B60[];
+extern TextureSource D_80090B60[];
 
 /*
  * Draws the trail as a ribbon of quads, two vertices per particle.
@@ -624,20 +622,20 @@ void func_151CE51C(void *arg0, void *arg1) {
         }
     }
 }
-extern u8 D_800DCE50[];
+extern EffectLink *D_800DCE50[2][104];
 
 void *func_151CE634(s32 arg0) {
     u8 i;
     s32 j;
-    u8 *node;
+    EffectLink *node;
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            for (node = ((u8 **)&D_800DCE50[j * 0x1A0])[D_800A5760[i]]; node != 0; node = *(u8 **)(node + 8)) {
-                if (*(s32 *)(node + 0x20) == 0xB) {
-                    u8 *owner = *(u8 **)(node + 0x98);
+            for (node = D_800DCE50[j][D_800A5760[i]]; node != 0; node = node->next) {
+                if (((Game1FA770Trail *)node)->unk_20 == 0xB) {
+                    Game1FA770Owner *owner = ((Game1FA770Trail *)node)->owner;
 
-                    if (arg0 == *(s32 *)(owner + 0x48)) {
+                    if (arg0 == owner->id) {
                         return node;
                     }
                 }

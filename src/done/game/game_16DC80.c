@@ -41,8 +41,7 @@ typedef struct Game16DC80Inner {
 } Game16DC80Inner;
 
 typedef struct Game16DC80Object {
-    u8 pad0[8];
-    struct Game16DC80Object *next;
+    EffectLink link;
     u8 padC[0x1F];
     u8 unk2B;
     u8 pad2C[8];
@@ -318,7 +317,7 @@ void func_15141250(Game1411E4State *arg0) {
     D_800DC9F0 -= 1;
     D_80089FE4[arg0->field_168](arg0);
 }
-extern Game16DC80Object *D_800DCE50[2][0x68];
+extern EffectLink *D_800DCE50[2][104];
 
 void func_151412BC(void) {
     Game16DC80Object *current;
@@ -331,7 +330,7 @@ void func_151412BC(void) {
 
     for (group = 0; group < 2; group++) {
         for (object_index = 0; object_index < 4; object_index++) {
-            object = D_800DCE50[group][D_800A5168[object_index]];
+            object = (Game16DC80Object *)D_800DCE50[group][D_800A5168[object_index]];
             while (object != 0) {
                 flags = object->flags;
                 if (flags & 0x2000) {
@@ -355,7 +354,7 @@ void func_151412BC(void) {
                         }
                     }
                 }
-                object = object->next;
+                object = (Game16DC80Object *)object->link.next;
             }
         }
     }

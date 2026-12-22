@@ -15,8 +15,7 @@ typedef struct ColourFramebufferPayload {
 } ColourFramebufferPayload;
 
 typedef struct ColourFramebufferEffect {
-    u8 pad0[8];
-    struct ColourFramebufferEffect *next;
+    EffectLink link;
     u8 padC[2];
     ColourFramebufferPayload payload;
     u8 pad16[2];
@@ -28,7 +27,7 @@ typedef struct ColourFramebufferGroup {
 } ColourFramebufferGroup;
 
 extern ColourFramebufferGroup D_800DCF20[];
-extern ColourFramebufferEffect *D_800DD198[];
+extern EffectLink *D_800DD198[6];
 extern void (*D_8008B0D8[])(ColourFramebufferEffect *, s32);
 s32 func_1517EF00(s32);
 s32 func_15181CC8(s32);
@@ -41,7 +40,7 @@ void func_1515FDA0(s32 arg0) {
 
         D_800DD190++;
         while (effect != NULL) {
-            D_800DD198[D_800DD190] = effect->next;
+            D_800DD198[D_800DD190] = effect->link.next;
             if (effect->payload.unk_00 & 4) {
                 effect->payload.unk_00 &= ~4;
             } else if (effect->payload.unk_02 != -1) {
@@ -57,7 +56,7 @@ void func_1515FDA0(s32 arg0) {
                     D_8008B0D8[effect->payload.unk_02](effect, arg0);
                 }
             }
-            effect = D_800DD198[D_800DD190];
+            effect = (ColourFramebufferEffect *)D_800DD198[D_800DD190];
         }
         D_800DD190--;
     }

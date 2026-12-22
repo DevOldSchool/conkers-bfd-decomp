@@ -16,6 +16,7 @@ void func_1513CAD4(void *arg0);
 
 extern s32 (*D_80089C70[])(u8 *);
 extern s32 (*D_80089CA8[])(u8 *);
+/* frames of D_80090B60[0]; the code addresses it by its own symbol */
 extern u8 D_80090B64[];
 
 void func_1513C060(u8 *arg0) {
@@ -52,7 +53,7 @@ void func_1513C060(u8 *arg0) {
     if (expired == 0) {
         speed = *(s32 *)(arg0 + 0x24);
         if (speed != 0) {
-            size = D_80090B64[arg0[0x1E] * 12];
+            size = D_80090B64[arg0[0x1E] * sizeof(TextureSource)];
             boundary = (size << 16) - 1;
             *(s32 *)(arg0 + 0x20) += speed * D_800BE9E4;
             if (boundary < *(s32 *)(arg0 + 0x20)) {
@@ -343,16 +344,7 @@ void func_1513CBA4(void *arg0) {
     }
     D_80089F2C[var_v0]();
 }
-
-
-typedef struct {
-    u8 pad0[6];
-    u16 width;
-    u16 height;
-    u8 padA[2];
-} Game169510TextureInfo;
-
-extern Game169510TextureInfo D_80090B60[];
+extern TextureSource D_80090B60[];
 
 struct Game169510DrawOwner {
     u8 pad0[0x10];
@@ -499,7 +491,7 @@ void func_1513CFE4(void *arg0) {
         if (expired == 0) {
             speed = *(s32 *)((u8 *)arg0 + 0x24);
             if (speed != 0) {
-                width = D_80090B64[*((u8 *)arg0 + 0x18) * 12];
+                width = D_80090B64[*((u8 *)arg0 + 0x18) * sizeof(TextureSource)];
                 boundary = (width << 16) - 1;
                 *(s32 *)((u8 *)arg0 + 0x20) += speed * D_800BE9E4;
                 if (boundary < *(s32 *)((u8 *)arg0 + 0x20)) {
@@ -570,9 +562,7 @@ typedef struct Game169510EffectAttachment {
 } Game169510EffectAttachment;
 
 typedef struct Game169510Effect {
-    u8 pad0[4];
-    struct Game169510Effect *prev;
-    struct Game169510Effect *next;
+    EffectLink link;
     u8 padC[4];
     s32 active;
     s32 state;
@@ -1661,7 +1651,7 @@ void func_1513FFF4(void *arg0, u8 arg1, u8 arg2) {
     typedef struct {
         LocalVtx_t v;
     } LocalVtx;
-    Game169510TextureInfo *p;
+    TextureSource *p;
     s32 a;
     u16 w;
     u16 h;
@@ -1828,11 +1818,11 @@ s32 func_15140410(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     vertices[3].flag = 0;
     return (s32)result;
 }
-extern Game169510Effect *D_800DCE50[][0x68];
+extern EffectLink *D_800DCE50[2][104];
 
 s32 func_151406AC(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     Game169510Effect head;
-    Game169510Effect **slot;
+    EffectLink **slot;
     Game169510Effect *it;
     Game169510Effect *node;
     Game169510Effect *next;
@@ -1844,38 +1834,38 @@ s32 func_151406AC(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
         return arg0;
     }
     slot = &D_800DCE50[arg2][arg1];
-    it = *slot;
+    it = (Game169510Effect *)*slot;
     head.descriptor.texture = 0;
     head.descriptor.frame = 0;
-    head.next = it;
-    it->prev = &head;
+    head.link.next = (EffectLink *)it;
+    it->link.prev = (EffectLink *)&head;
     if (it != NULL) {
-        for (node = it->next; node != NULL; node = next) {
-            prev = node->prev;
-            next = node->next;
+        for (node = (Game169510Effect *)it->link.next; node != NULL; node = next) {
+            prev = (Game169510Effect *)node->link.prev;
+            next = (Game169510Effect *)node->link.next;
             key = (node->descriptor.texture << 8) + (node->descriptor.frame >> 16);
-            for (it = prev; it != NULL; it = it->prev) {
+            for (it = prev; it != NULL; it = (Game169510Effect *)it->link.prev) {
                 other = (it->descriptor.texture << 8) + (it->descriptor.frame >> 16);
                 if (key >= other) {
                     if (it != prev) {
-                        prev->next = node->next;
-                        if (node->next != NULL) {
-                            node->next->prev = node->prev;
+                        prev->link.next = node->link.next;
+                        if (node->link.next != NULL) {
+                            node->link.next->prev = node->link.prev;
                         }
-                        node->next = it->next;
-                        if (node->next != NULL) {
-                            node->next->prev = node;
+                        node->link.next = it->link.next;
+                        if (node->link.next != NULL) {
+                            node->link.next->prev = (EffectLink *)node;
                         }
-                        node->prev = it;
-                        it->next = node;
+                        node->link.prev = (EffectLink *)it;
+                        it->link.next = (EffectLink *)node;
                     }
                     break;
                 }
             }
         }
     }
-    *slot = head.next;
-    head.next->prev = NULL;
+    *slot = head.link.next;
+    head.link.next->prev = NULL;
     return arg0;
 }
 
