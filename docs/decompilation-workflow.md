@@ -160,6 +160,22 @@ function in the edited files with full-span US `finish`, confirm a sample of
 with a clean `verify-batch`; a match that changes is reported, not repaired by
 editing its body. Record the batches and rechecked counts in the pull request.
 
+**Ruling of 2026-12-23, objects behind shared globals.** When units describe
+the object behind one global through different private structures, one merged
+structure may go into `include/types.h` without three identical copies,
+provided that:
+
+- the size or stride, and each member's offset, width and sign, come from ROM
+  loads, stores and index arithmetic in matched code;
+- the private views agree when merged by offset, and an offset with two proven
+  widths becomes a union, never a cast in the bodies;
+- the merged structure replaces every private view of that object reached
+  through the global, and a unit that still needs its own view stays local and
+  is reported;
+- untouched ranges are padding, and members are `unk_<HEX>` unless two views
+  agree on a name or the use proves it;
+- every unit still compiles to identical code. Each object gets its own commit.
+
 Use the registered matched C definition as the starting evidence, then audit
 all declaration sites and callers before adopting its signature. A matched body
 can omit unused parameters, so a self-contained signature alone is insufficient
