@@ -7,20 +7,20 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-s32 func_150B9560(void *arg0) {
-    f32 *p = (f32 *)((u8 *)arg0 + 0x110);
+s32 func_150B9560(BeamEffect *arg0) {
+    f32 *p = (f32 *)(arg0 + 1);
     f32 scale;
 
-    if (*(s16 *)((u8 *)arg0 + 0x1C) < 0x50) {
+    if (arg0->timer < 0x50) {
         *p += D_8009FDD4 * D_800BE9A4;
-        *(f32 *)((u8 *)arg0 + 0x38) -= *p;
+        arg0->position.y -= *p;
     }
-    if (*(s16 *)((u8 *)arg0 + 0x1C) >= 0x73) {
+    if (arg0->timer >= 0x73) {
         scale = D_8009FDD8;
-        *(f32 *)((u8 *)arg0 + 0x2C) *= scale;
-        *(f32 *)((u8 *)arg0 + 0x30) *= scale;
-    } else if (*(s16 *)((u8 *)arg0 + 0x1C) < 0x41) {
-        *(f32 *)((u8 *)arg0 + 0x30) += D_8009FDDC;
+        arg0->width *= scale;
+        arg0->height *= scale;
+    } else if (arg0->timer < 0x41) {
+        arg0->height += D_8009FDDC;
     }
     return 1;
 }

@@ -8,7 +8,6 @@
  */
 
 void func_15143134(f32 *, f32 *, s32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 typedef struct Game11C2B0Actor {
     u8 unk_0[0x3B];
     u8 group;
@@ -20,7 +19,7 @@ void func_150EEE00(void *arg0, u8 arg1) {
     typedef struct { u8 beforeFlags[0x94]; s32 flags; } ActorFlags;
     struct {
         s32 position[3];
-        struct { u8 kind; s8 index; s16 life; u8 flags; } descriptor;
+        LightSettings descriptor;
         f32 transformed[3];
     } work;
 
@@ -29,14 +28,14 @@ void func_150EEE00(void *arg0, u8 arg1) {
         if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0) {
             func_15143134((f32 *)&D_800A15F0[arg1 * 0xC], work.transformed,
                            (u32)*(s32 *)((u8 *)arg0 + 0x1D4) + (D_800A1638[arg1] << 6));
-            work.descriptor.kind = 3;
-            work.descriptor.index = -1;
-            work.descriptor.life = (func_150ADA20() % 3U) + 4;
-            work.descriptor.flags = 0;
+            work.descriptor.flags = 3;
+            work.descriptor.updateCallback = -1;
+            work.descriptor.timer = (func_150ADA20() % 3U) + 4;
+            work.descriptor.callbackSet = 0;
             work.position[0] = (s32)work.transformed[0];
             work.position[1] = (s32)work.transformed[1];
             work.position[2] = (s32)work.transformed[2];
-            func_151602C0((u8 *)&work.descriptor, work.position, 0xFF, 0xFF,
+            func_151602C0(&work.descriptor, work.position, 0xFF, 0xFF,
                            0xFF, 0xFF, 0xFF, 0, 0, 0xFF, 1);
             func_150F0A24(work.transformed);
         }
@@ -71,18 +70,6 @@ typedef struct Game11C2B0Glow {
     Game11C2B0Pair unk_28;
 } Game11C2B0Glow;
 
-typedef struct Game11C2B0Effect {
-    u8 pad0[9];
-    u8 hidden;
-    u8 padA[4];
-    s16 position[3];
-} Game11C2B0Effect;
-
-typedef struct Game11C2B0EffectOwner {
-    u8 pad0[0x14];
-    Game11C2B0Effect *sprite;
-} Game11C2B0EffectOwner;
-
 typedef struct Game11C2B0Link {
     u8 *actor;
     u8 group;
@@ -97,7 +84,7 @@ typedef struct Game11C2B0Link {
     Game11C2B0PartHandle *parts[2];
     Game11C2B0Glow *glow;
     s32 unk_28;
-    Game11C2B0EffectOwner *effect;
+    LightEffect *light;
     Vec3f direction;
     f32 distance;
     f32 inverse;
@@ -176,7 +163,7 @@ void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_151A7950(void *, s32, u8, s32);
 void *func_15083E90(u8);
 s32 func_150EFEC8(u8 *, u8, u8, u8, u8, s32, u8, s32);
-s32 func_150F0198(u8, u8, u8, u8, s32, u8, s32);
+LightEffect *func_150F0198(u8, u8, u8, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 
@@ -281,7 +268,7 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
                 func_10022EC0(&dest->glow->unk_28, &pair, sizeof(pair));
             }
             dest->unk_28 = func_150EFEC8((u8 *)arg0, arg1, 0xFF, 0xD9, 0xA0, (s32)result, arg2, arg3);
-            dest->effect = (Game11C2B0EffectOwner *)func_150F0198(0x46, 0xFF, 0x82, 0, (s32)result, arg2, arg3);
+            dest->light = func_150F0198(0x46, 0xFF, 0x82, 0, (s32)result, arg2, arg3);
         }
     }
     return result;
@@ -343,9 +330,9 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
     link->phase14 = angle;
     arg0->alpha = func_15047D60(angle) * 25.0f + 230.0f;
     if (link->flags & 1) {
-        if (link->effect != NULL) {
-            link->effect->sprite->hidden = 0;
-            position = link->effect->sprite->position;
+        if (link->light != NULL) {
+            link->light->light->disabled = 0;
+            position = link->light->light->position;
             position[0] = arg0->start.x;
             position[1] = arg0->start.y;
             position[2] = arg0->start.z;
@@ -358,8 +345,8 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
             func_1502EA98(object, 0xFF, 0, 0, 0x90, 0, 1);
             func_1505D024(object, 0xA0038, 0, (struct127 *)actor - D_800CC2D0);
         }
-    } else if (link->effect != NULL) {
-        link->effect->sprite->hidden = 1;
+    } else if (link->light != NULL) {
+        link->light->light->disabled = 1;
     }
     return 1;
 }

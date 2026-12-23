@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_code_selected_callback_groups.md
  */
 
-void func_151155C0(void *arg0) {
+void func_151155C0(PlacedObject *arg0) {
     s32 divisor;
     s32 count;
     s32 target;
@@ -17,44 +17,44 @@ void func_151155C0(void *arg0) {
     s32 step;
     s16 next;
 
-    divisor = (u8)(*(s32 *)((u8 *)arg0 + 0x3C) >> 16);
-    count = (u8)(*(s32 *)((u8 *)arg0 + 0x3C) >> 24) + 1;
-    target = (s16)*(s32 *)((u8 *)arg0 + 0x3C);
+    divisor = (u8)(arg0->settings.w >> 16);
+    count = (u8)(arg0->settings.w >> 24) + 1;
+    target = (s16)arg0->settings.w;
     enabled = 0;
     crossed = 0;
-    start = *(s16 *)((u8 *)arg0 + 0x12);
-    if ((*(u8 *)((u8 *)arg0 + 0x4F) & 4) == 4) {
+    start = arg0->y;
+    if ((arg0->flags & 4) == 4) {
         enabled = 1;
     }
-    if (*(s32 *)((u8 *)arg0 + 0x7C) == 0) {
-        *(s32 *)((u8 *)arg0 + 0x7C) = *(s16 *)((u8 *)arg0 + 0x12);
+    if (arg0->unk_7C.w == 0) {
+        arg0->unk_7C.w = arg0->y;
     }
-    step = (target - *(s32 *)((u8 *)arg0 + 0x7C)) / divisor;
-    if (*(s32 *)((u8 *)arg0 + 0x80) == 0) {
-        if (*(s32 *)((u8 *)arg0 + 0x7C) == *(s16 *)((u8 *)arg0 + 0x12)) {
+    step = (target - arg0->unk_7C.w) / divisor;
+    if (arg0->unk_80.w == 0) {
+        if (arg0->y == arg0->unk_7C.w) {
             if (enabled) {
-                *(s32 *)((u8 *)arg0 + 0x80) = count;
+                arg0->unk_80.w = count;
             }
         } else {
-            next = *(s16 *)((u8 *)arg0 + 0x12) - step;
-            if (*(s32 *)((u8 *)arg0 + 0x7C) < target) {
-                if (*(s32 *)((u8 *)arg0 + 0x7C) < next) {
+            next = arg0->y - step;
+            if (arg0->unk_7C.w < target) {
+                if (arg0->unk_7C.w < next) {
                     crossed = 1;
                 }
-            } else if (next < *(s32 *)((u8 *)arg0 + 0x7C)) {
+            } else if (next < arg0->unk_7C.w) {
                 crossed = 1;
             }
             if (crossed) {
-                *(s16 *)((u8 *)arg0 + 0x12) = next;
+                arg0->y = next;
             } else {
-                *(s16 *)((u8 *)arg0 + 0x12) = *(s32 *)((u8 *)arg0 + 0x7C);
-                *(s32 *)((u8 *)arg0 + 0x80) = -count;
+                arg0->y = arg0->unk_7C.w;
+                arg0->unk_80.w = -count;
             }
         }
     }
-    if (*(s32 *)((u8 *)arg0 + 0x80) > 0) {
-        next = *(s16 *)((u8 *)arg0 + 0x12) + step;
-        if (*(s32 *)((u8 *)arg0 + 0x7C) < target) {
+    if (arg0->unk_80.w > 0) {
+        next = arg0->y + step;
+        if (arg0->unk_7C.w < target) {
             if (next < target) {
                 crossed = 1;
             }
@@ -62,42 +62,23 @@ void func_151155C0(void *arg0) {
             crossed = 1;
         }
         if (crossed) {
-            *(s16 *)((u8 *)arg0 + 0x12) = next;
-            *(s32 *)((u8 *)arg0 + 0x80) = count;
+            arg0->y = next;
+            arg0->unk_80.w = count;
         } else {
-            *(s16 *)((u8 *)arg0 + 0x12) = target;
-            *(s32 *)((u8 *)arg0 + 0x80) = *(s32 *)((u8 *)arg0 + 0x80) - 1;
+            arg0->y = target;
+            arg0->unk_80.w = arg0->unk_80.w - 1;
         }
     }
-    if (*(s32 *)((u8 *)arg0 + 0x80) < 0) {
-        *(s32 *)((u8 *)arg0 + 0x80) = *(s32 *)((u8 *)arg0 + 0x80) + 1;
+    if (arg0->unk_80.w < 0) {
+        arg0->unk_80.w = arg0->unk_80.w + 1;
     }
-    *(s16 *)((u8 *)arg0 + 0x5C) = *(s16 *)((u8 *)arg0 + 0x12) - start;
+    arg0->velocityY = arg0->y - start;
 }
-typedef struct Game142A70Mover {
-    u8 unk_00[0x10];
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 unk_16[0x26];
-    s32 params;
-    u8 unk_40[0xF];
-    u8 flags;
-    u8 unk_50[0xA];
-    s16 deltaX;
-    s16 deltaY;
-    s16 deltaZ;
-    u8 unk_60[0x1C];
-    s32 home;
-    s32 state;
-    s32 sound;
-} Game142A70Mover;
-
 u16 func_10010E78(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_100111C8(u16);
 
-void func_1511575C(Game142A70Mover *arg0) {
+void func_1511575C(PlacedObject *arg0) {
     u8 speed;
     s16 offX;
     s16 offY;
@@ -118,28 +99,28 @@ void func_1511575C(Game142A70Mover *arg0) {
     s32 handle;
     u16 soundId;
 
-    speed = arg0->params >> 16;
-    offX = (s8)arg0->params << 6;
-    offY = (s8)(arg0->params >> 24) << 6;
-    offZ = (s8)(arg0->params >> 8) << 6;
+    speed = arg0->settings.w >> 16;
+    offX = (s8)arg0->settings.w << 6;
+    offY = (s8)(arg0->settings.w >> 24) << 6;
+    offZ = (s8)(arg0->settings.w >> 8) << 6;
     enabled = 0;
-    soundId = arg0->sound;
-    handle = (arg0->sound >> 16) & 0xFFFF;
+    soundId = arg0->unk_84.w;
+    handle = (arg0->unk_84.w >> 16) & 0xFFFF;
     startX = arg0->x;
     startY = arg0->y;
     startZ = arg0->z;
     if ((arg0->flags & 4) == 4) {
         enabled = 1;
     }
-    if (arg0->home == 0) {
-        arg0->home = (arg0->x << 16) | (arg0->y & 0xFFFF);
-        arg0->state = arg0->z & 0xFFFF;
+    if (arg0->unk_7C.w == 0) {
+        arg0->unk_7C.w = (arg0->x << 16) | (arg0->y & 0xFFFF);
+        arg0->unk_80.w = arg0->z & 0xFFFF;
     }
-    homeX = arg0->home >> 16;
-    homeY = arg0->home;
-    homeZ = arg0->state;
-    timer = (s8)(arg0->state >> 16);
-    alpha = (arg0->state >> 24) & 0xFF;
+    homeX = arg0->unk_7C.w >> 16;
+    homeY = arg0->unk_7C.w;
+    homeZ = arg0->unk_80.w;
+    timer = (s8)(arg0->unk_80.w >> 16);
+    alpha = (arg0->unk_80.w >> 24) & 0xFF;
     targetX = homeX + offX;
     targetY = homeY + offY;
     targetZ = homeZ + offZ;
@@ -194,12 +175,12 @@ void func_1511575C(Game142A70Mover *arg0) {
     if (timer < 0) {
         timer++;
     }
-    arg0->state &= 0xFFFF;
-    arg0->state |= ((timer & 0xFF) << 16) | ((alpha & 0xFF) << 24);
-    arg0->deltaX = arg0->x - startX;
-    arg0->deltaY = arg0->y - startY;
-    arg0->deltaZ = arg0->z - startZ;
-    arg0->sound = (handle << 16) | soundId;
+    arg0->unk_80.w &= 0xFFFF;
+    arg0->unk_80.w |= ((timer & 0xFF) << 16) | ((alpha & 0xFF) << 24);
+    arg0->velocityX = arg0->x - startX;
+    arg0->velocityY = arg0->y - startY;
+    arg0->velocityZ = arg0->z - startZ;
+    arg0->unk_84.w = (handle << 16) | soundId;
 }
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
@@ -238,32 +219,23 @@ void func_15115EDC(PlacedObject *arg0, struct127 *arg1) {
     }
 }
 
-typedef struct PackedClampValue {
-    /* 0x00 */ f32 value;
-    /* 0x04 */ u8 unk_04[0x38];
-    /* 0x3C */ s32 packed;
-    /* 0x40 */ u8 unk_40[0x3C];
-    /* 0x7C */ f32 unk_7C;
-    /* 0x80 */ f32 unk_80;
-} PackedClampValue;
-
-void func_15115F68(PackedClampValue *arg0) {
+void func_15115F68(PlacedObject *arg0) {
     // RULE-EXCEPTION: layout, one declarator per line changes the bytes
-    s8 divisor = arg0->packed, increment = arg0->packed >> 16;
-    s8 upper = arg0->packed >> 8, lower = arg0->packed >> 24;
+    s8 divisor = arg0->settings.w, increment = arg0->settings.w >> 16;
+    s8 upper = arg0->settings.w >> 8, lower = arg0->settings.w >> 24;
 
     if (divisor != 0) {
-        arg0->value += arg0->unk_7C / (f32)divisor + (f32)increment;
+        arg0->angleX += arg0->unk_7C.f / (f32)divisor + (f32)increment;
     } else {
-        arg0->value += (f32)(increment * D_800BE9E4);
+        arg0->angleX += (f32)(increment * D_800BE9E4);
     }
-    if (arg0->value > upper) {
-        arg0->value = upper;
-    } else if (arg0->value < lower) {
-        arg0->value = lower;
+    if (arg0->angleX > upper) {
+        arg0->angleX = upper;
+    } else if (arg0->angleX < lower) {
+        arg0->angleX = lower;
     }
-    arg0->unk_80 = 0.0f;
-    arg0->unk_7C = 0.0f;
+    arg0->unk_80.f = 0.0f;
+    arg0->unk_7C.f = 0.0f;
 }
 
 typedef struct TexScrollRecord {

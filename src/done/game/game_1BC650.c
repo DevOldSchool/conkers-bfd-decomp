@@ -90,9 +90,9 @@ void func_1518F45C(s32 arg0, u8 arg1) {
 
     func_15169260(&sp1C.value, 1, arg0, arg1);
 }
-void func_15169850(s32, u8, void *, void *, void *);
+void func_15169850(void *, u8, void *, void *, void *);
 
-void func_1518F49C(u8 *arg0, s32 arg1, u8 arg2) {
+void func_1518F49C(u8 *arg0, EffectEvent *arg1, u8 arg2) {
     s32 first;
     s32 second;
     u8 first_kind;
@@ -101,9 +101,9 @@ void func_1518F49C(u8 *arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, arg2, arg0 + 0x18, arg0 + 0x1C, arg0);
     if (arg2 == 0x49) {
         first = *(s32 *)((u8 *)arg0 + 0x18);
-        second = *(s32 *)arg1;
+        second = arg1->subject.address;
         first_kind = *(u8 *)((u8 *)arg0 + 0x1C);
-        second_kind = *(u8 *)((u8 *)arg1 + 4);
+        second_kind = arg1->unk_04.key;
         if ((first == second) || (first_kind == second_kind)) {
             func_1516972C(arg0);
         }
@@ -157,7 +157,7 @@ typedef struct Game1BC650Spawn {
 } Game1BC650Spawn;
 
 void *func_10022EC0(void *, const void *, u32);
-s32 func_1519021C(s32, struct127 *, u8, s16, u8, s32);
+LightEffect *func_1519021C(s32, struct127 *, u8, s16, u8, s32);
 void func_151D2AB0(s32);
 void *func_151D2F00(void *, s32, u8, s32);
 
@@ -197,10 +197,10 @@ s32 func_1518F5D0(struct127 *arg0, s32 arg1, s16 arg2, s8 arg3,
         data = (u8 *)result + 0x30;
         func_10022EC0(data, &packet, 0x5CU);
         if (arg5 != -1) {
-            *(s32 *)(data + 0x54) = func_1519021C((s32)result, arg0,
+            *(LightEffect **)(data + 0x54) = func_1519021C((s32)result, arg0,
                 arg5, arg2, arg8, arg9);
         } else {
-            *(s32 *)(data + 0x54) = 0;
+            *(LightEffect **)(data + 0x54) = NULL;
         }
         func_151D2AB0(*(s32 *)(data + 0x48));
         func_1000FA64(0x4D, (s16)(s32)arg0->x_position,
@@ -648,14 +648,6 @@ u8 *func_1519003C(u8 *arg0, s32 *arg1) {
     }
     return var_v1;
 }
-typedef struct Game19021CDescriptor {
-    u8 flags;
-    u8 kind;
-    s16 duration;
-    u8 type;
-    u8 pad5[3];
-} Game19021CDescriptor;
-
 typedef struct Game19021CLocals {
     s32 position[3];
     s32 source;
@@ -663,17 +655,16 @@ typedef struct Game19021CLocals {
     void *node;
     u8 color;
     u8 pad35[3];
-    Game19021CDescriptor descriptor;
-    u8 pad40[4];
+    LightSettings descriptor;
+    u8 pad3E[6];
 } Game19021CLocals;
 
 void *func_10022EC0(void *, const void *, u32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-s32 func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4,
+LightEffect *func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4,
                    s32 arg5) {
     Game19021CLocals locals;
-    s32 result;
+    LightEffect *result;
 
     if (arg2 >= 0x18) {
         return 0;
@@ -688,20 +679,20 @@ s32 func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4,
     locals.values[7] = 0.0f;
     locals.values[6] = 0.2489f;
     locals.descriptor.flags = (arg3 == -1 ? 0 : 1) | 2;
-    locals.descriptor.kind = 0x12;
-    locals.descriptor.duration = arg3 == -1 ? 0x12C : arg3;
-    locals.descriptor.type = 0x25;
+    locals.descriptor.updateCallback = 0x12;
+    locals.descriptor.timer = arg3 == -1 ? 0x12C : arg3;
+    locals.descriptor.callbackSet = 0x25;
     locals.node = arg1;
     locals.color = arg1->unique_id;
     locals.position[0] = (s32)arg1->x_position;
     locals.position[1] = (s32)arg1->y_position;
     locals.position[2] = (s32)arg1->z_position;
-    result = func_151602C0((u8 *)&locals.descriptor, locals.position,
+    result = func_151602C0(&locals.descriptor, locals.position,
                            0, 0xFF, 0xD1, 0, 0xFF, 0, 0x30, arg4, arg5);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, &locals.node, 8);
-        func_10022EC0((u8 *)result + 0x20, locals.values, 0x20);
-        func_10022EC0((u8 *)result + 0x40, &locals.source, 4);
+        func_10022EC0(result + 1, &locals.node, 8);
+        func_10022EC0((u8 *)(result + 1) + 8, locals.values, 0x20);
+        func_10022EC0((u8 *)(result + 1) + 0x28, &locals.source, 4);
     }
     return result;
 }

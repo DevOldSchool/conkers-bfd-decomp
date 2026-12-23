@@ -23,31 +23,31 @@ s32 func_15086D48(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_1511EF40(u8 *arg0) {
+void func_1511EF40(PlacedObject *arg0) {
     u8 *player;
     f32 x, y, z, angle;
     Game11EF40Motion *motion;
     struct108 *actor;
     f32 dx;
 
-    if (*(Game11EF40Motion **)(arg0 + 0x7C) == NULL) {
-        motion = *(Game11EF40Motion **)(arg0 + 0x7C) = (Game11EF40Motion *)func_10003C40(0x24, 1, 0, 0);
+    if (arg0->unk_7C.p == NULL) {
+        motion = arg0->unk_7C.p = (Game11EF40Motion *)func_10003C40(0x24, 1, 0, 0);
         func_100226F0(motion, 0x24);
     } else {
-        motion = *(Game11EF40Motion **)(arg0 + 0x7C);
+        motion = arg0->unk_7C.p;
     }
     if (motion->timer > 0) {
         motion->timer -= D_800BE9E4;
         if (motion->timer <= 0) {
-            actor = &D_800DBFF0[*(s32 *)(arg0 + 0x84)];
+            actor = &D_800DBFF0[arg0->unk_84.w];
             func_151239CC(actor, 0xA);
         }
     }
-    if (*(s32 *)(arg0 + 0x80) == 1) {
-        player = (u8 *)&D_800CC2D0[*(s32 *)(arg0 + 0x84)];
-        *(s16 *)(arg0 + 0x10) = (s32)*(f32 *)(player + 0x14);
-        *(s16 *)(arg0 + 0x12) = (s16)*(f32 *)(player + 0x18) + 100;
-        *(s16 *)(arg0 + 0x14) = (s32)*(f32 *)(player + 0x1C);
+    if (arg0->unk_80.w == 1) {
+        player = (u8 *)&D_800CC2D0[arg0->unk_84.w];
+        arg0->x = (s32)*(f32 *)(player + 0x14);
+        arg0->y = (s16)*(f32 *)(player + 0x18) + 100;
+        arg0->z = (s32)*(f32 *)(player + 0x1C);
         func_15086CBC(func_15086D48(0x28), &x, &y, &z);
         motion->dx = (x - *(f32 *)(player + 0x14)) * 0.5f;
         dx = motion->dx;
@@ -58,18 +58,18 @@ void func_1511EF40(u8 *arg0) {
         motion->z = *(f32 *)(player + 0x1C) + angle;
         motion->radius = sqrtf(dx * dx + angle * angle);
         motion->angle = -90.0f;
-        *(s32 *)(arg0 + 0x80) = 2;
+        arg0->unk_80.w = 2;
         return;
     }
-    if (*(s32 *)(arg0 + 0x80) == 2) {
-        if (D_80082FA0 >= *(s32 *)(arg0 + 0x84)) {
-            actor = &D_800DBFF0[*(s32 *)(arg0 + 0x84)];
+    if (arg0->unk_80.w == 2) {
+        if (D_80082FA0 >= arg0->unk_84.w) {
+            actor = &D_800DBFF0[arg0->unk_84.w];
             if (actor->movementMode != 0x400000) {
                 func_15123934(actor, 0x400000, 0, actor->angleOffsetPreset, 0xA);
             }
-            actor->lookAt.x = *(s16 *)(arg0 + 0x10);
-            actor->lookAt.y = *(s16 *)(arg0 + 0x12);
-            actor->lookAt.z = *(s16 *)(arg0 + 0x14);
+            actor->lookAt.x = arg0->x;
+            actor->lookAt.y = arg0->y;
+            actor->lookAt.z = arg0->z;
             actor->focus = actor->lookAt;
             actor->position.x = 0.0f;
             actor->position.z = 0.0f;
@@ -77,16 +77,16 @@ void func_1511EF40(u8 *arg0) {
             motion->timer = 60;
         }
         angle = (motion->angle * 3.1415927f) / 180.0f;
-        *(s16 *)(arg0 + 0x12) = (s32)(func_15047C00(angle) * motion->radius + motion->y);
+        arg0->y = (s32)(func_15047C00(angle) * motion->radius + motion->y);
         dx = func_15047D60(angle);
-        *(s16 *)(arg0 + 0x10) = (s32)(motion->x + motion->dx * dx);
-        *(s16 *)(arg0 + 0x14) = (s32)(motion->z + motion->dz * dx);
+        arg0->x = (s32)(motion->x + motion->dx * dx);
+        arg0->z = (s32)(motion->z + motion->dz * dx);
         motion->angle += (f32)D_800BE9E4;
         if (motion->angle > 90.0f) {
             motion->angle = 90.0f;
-            *(s32 *)(arg0 + 0x80) = 0;
-            *(s8 *)(arg0 + 0x6E) = 1;
-            if (D_80082FA0 >= *(s32 *)(arg0 + 0x84)) func_151239CC(actor, 0xA);
+            arg0->unk_80.w = 0;
+            arg0->disabled = 1;
+            if (D_80082FA0 >= arg0->unk_84.w) func_151239CC(actor, 0xA);
         }
     }
 }
@@ -238,53 +238,53 @@ void func_1511F4D0(Game14C3F0Entry *arg0) {
     arg0->unk_73 |= state;
 }
 
-void func_1511F768(s32 *arg0, s32 arg1) {
-    if (arg0[0x20] == 0) {
-        arg0[0x20] = 1;
+void func_1511F768(PlacedObject *arg0, struct127 *arg1) {
+    if (arg0->unk_80.w == 0) {
+        arg0->unk_80.w = 1;
     }
 }
 f32 func_15047C00(f32);
 
-void func_1511F788(void *arg0) {
+void func_1511F788(PlacedObject *arg0) {
     s32 state;
     f32 bob;
     s32 limit;
     f32 angle;
     s16 base;
 
-    base = (s16)(s32)(*(f32 *)((u8 *)arg0 + 0x18) + (f32)*(s16 *)((u8 *)arg0 + 0x12));
-    limit = *(s32 *)((u8 *)arg0 + 0x3C);
+    base = (s16)(s32)((f32)arg0->y + arg0->yOffset);
+    limit = arg0->settings.w;
     limit = limit * 60 / 60;
     if (D_800BE9B4 != 0) {
-        *(s32 *)((u8 *)arg0 + 0x7C) = func_150ADA20() & 0xFFFF;
+        arg0->unk_7C.w = func_150ADA20() & 0xFFFF;
     }
-    angle = (f32)*(s32 *)((u8 *)arg0 + 0x7C) * 0.005493164f;
+    angle = (f32)arg0->unk_7C.w * 0.005493164f;
     bob = func_15047C00(angle) * 25.0f;
-    *(f32 *)((u8 *)arg0 + 0x18) = bob;
-    *(s32 *)((u8 *)arg0 + 0x7C) += D_800BE9E4 * 10;
-    state = *(s32 *)((u8 *)arg0 + 0x80);
+    arg0->yOffset = bob;
+    arg0->unk_7C.w += D_800BE9E4 * 10;
+    state = arg0->unk_80.w;
     if (state == 1) {
-        *(s32 *)((u8 *)arg0 + 0x84) += D_800BE9E4;
-        if (limit < *(s32 *)((u8 *)arg0 + 0x84)) {
-            *(s32 *)((u8 *)arg0 + 0x80) = 2;
+        arg0->unk_84.w += D_800BE9E4;
+        if (limit < arg0->unk_84.w) {
+            arg0->unk_80.w = 2;
         }
     } else if (state == 2) {
-        *(s16 *)((u8 *)arg0 + 0x12) -= D_800BE9E4;
-        if (*(s16 *)((u8 *)arg0 + 0x12) < -10000) {
-            *(u8 *)((u8 *)arg0 + 0x6E) = 1;
+        arg0->y -= D_800BE9E4;
+        if (arg0->y < -10000) {
+            arg0->disabled = 1;
         }
     }
-    *(s16 *)((u8 *)arg0 + 0x5C) = (s32)((*(f32 *)((u8 *)arg0 + 0x18) + (f32)*(s16 *)((u8 *)arg0 + 0x12)) - (f32)base);
+    arg0->velocityY = (s32)(((f32)arg0->y + arg0->yOffset) - (f32)base);
 }
 /* Call context: func_151149AC: unique active project prototype */
 
-void func_1511F92C(void *arg0) {
+void func_1511F92C(PlacedObject *arg0) {
     PlacedObject *temp_v0;
 
-    temp_v0 = func_151149AC(*(u8 *)((u8 *)arg0 + 0x3F));
+    temp_v0 = func_151149AC(arg0->settings.b[3]);
     if (temp_v0 != 0) {
-        *(s16 *)((u8 *)arg0 + 0x10) = temp_v0->x;
-        *(s16 *)((u8 *)arg0 + 0x12) = temp_v0->y;
-        *(s16 *)((u8 *)arg0 + 0x14) = temp_v0->z;
+        arg0->x = temp_v0->x;
+        arg0->y = temp_v0->y;
+        arg0->z = temp_v0->z;
     }
 }

@@ -64,22 +64,14 @@ typedef struct Game10D280Effect {
     u8 pad10[0x18];
     Game10D280EffectState state;
 } Game10D280Effect;
-typedef struct Game10D280Light {
-    u8 type;
-    s8 mode;
-    s16 duration;
-    u8 flags;
-} Game10D280Light;
-
 f32 func_150ADA68(void);
 void *func_15107700(void *, s16, s16, s16, s32, f32, f32, s16, s16, u8 *, u8, s32);
 void func_15107B78(void *, s16, s16, u8, s32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_150DFEFC(Game10D280Effect *arg0) {
     Game10D280EffectState *state;
     Game10D280Parent *parent;
-    Game10D280Light light;
+    LightSettings light;
     s32 position[3];
     u32 yaw;
     u8 color[4];
@@ -96,11 +88,11 @@ void func_150DFEFC(Game10D280Effect *arg0) {
         position[0] = parent->position[0];
         position[1] = parent->position[1];
         position[2] = parent->position[2];
-        light.type = 3;
-        light.mode = -1;
-        light.duration = func_150ADA20() % 11U + 5;
-        light.flags = 0;
-        func_151602C0(&light.type, position, func_150ADA20() % 121U + 50,
+        light.flags = 3;
+        light.updateCallback = -1;
+        light.timer = func_150ADA20() % 11U + 5;
+        light.callbackSet = 0;
+        func_151602C0(&light, position, func_150ADA20() % 121U + 50,
                        255, 255, 255, 255, 0, 0, arg0->flags, arg0->kind);
         state->lightTimer = func_150ADA20() % 81U + 69;
     }

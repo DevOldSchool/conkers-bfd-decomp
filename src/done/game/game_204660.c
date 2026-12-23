@@ -142,12 +142,12 @@ typedef struct Game204660D74B0Packet {
     u8 pad37;
 } Game204660D74B0Packet;
 
-void func_151D74B0(void *arg0, u8 arg1, s8 arg2, u8 arg3, s32 arg4) {
+void func_151D74B0(struct127 *arg0, u8 arg1, s8 arg2, u8 arg3, s32 arg4) {
     Game204660D74B0Packet packet;
     s32 temp_v0;
 
     packet.owner = arg0;
-    packet.field34 = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.field34 = arg0->unique_id;
     packet.field35 = arg1;
     packet.field36 = arg2;
     temp_v0 = func_151D71B0(0x12C, 0, 0, 12.0f, 8, (s32)arg3, arg4);
@@ -311,7 +311,7 @@ typedef struct Game204660Link {
 } Game204660Link;
 
 void func_151D7830(void *arg0) {
-    void *result;
+    TrailEffect *result;
     struct {
         Game204660Spawn spawn;
         Game204660Link link;
@@ -336,7 +336,7 @@ void func_151D7830(void *arg0) {
                            *(u8 *)((u8 *)arg0 + 0xC),
                            *(u8 *)((u8 *)arg0 + 1));
     if (result != 0) {
-        source = *(Vec3i **)((u8 *)result + 0x98);
+        source = result->data;
         func_10022EC0(source, &locals.link, 0x1C);
         *(void **)((u8 *)arg0 + 0x28) = result;
     }

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_186080.c
@@ -64,7 +65,7 @@ u8 *func_15158BD0(struct127 *arg0, u8 arg1, s32 arg2) {
 /* Call context: func_1514EDF0: unique active project prototype */
 /* Call context: func_15169804: unique active project prototype */
 
-void func_15158CD4(void *arg0) {
-    func_1514EDF0(arg0, *(void **)((u8 *)arg0 + 0x18));
+void func_15158CD4(ActorStateEffect *arg0) {
+    func_1514EDF0(arg0, arg0->actor);
     func_15169804(arg0);
 }

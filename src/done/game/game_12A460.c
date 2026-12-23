@@ -10,19 +10,8 @@
 void func_150FCFB0(s32 arg0) {
     func_15103828();
 }
-typedef struct Game12A460Actor {
-    u8 unk_0[7];
-    u8 unk_7;
-    u8 unk_8[0xC];
-    Vec3f position;
-    u8 unk_20[0x1B];
-    u8 unk_3B;
-    u8 unk_3C[0x3E];
-    u16 unk_7A;
-} Game12A460Actor;
-
 typedef struct {
-    /* 0x00 */ Game12A460Actor *unk0;
+    /* 0x00 */ struct127 *unk0;
     /* 0x04 */ u8 unk4;
     /* 0x08 */ f32 unk8;
     /* 0x0C */ f32 unkC;
@@ -31,8 +20,8 @@ typedef struct {
     /* 0x18 */ f32 unk18;
     /* 0x1C */ f32 unk1C;
     /* 0x20 */ f32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ u8 *unk28;
+    /* 0x24 */ LightEffect *unk24;
+    /* 0x28 */ BeamEffect *unk28;
     /* 0x2C */ f32 unk2C;
     /* 0x30 */ Game71820Hit hit;
     /* 0x54 */ s16 unk54;
@@ -40,11 +29,6 @@ typedef struct {
     /* 0x58 */ u8 unk58;
     /* 0x59 */ u8 unk59;
 } Sub150FD514;
-
-typedef struct Game12A460Object {
-    u8 unk_0[0x110];
-    Sub150FD514 effect;
-} Game12A460Object;
 
 typedef struct Game12A460Packet {
     u8 unk_0;
@@ -72,14 +56,6 @@ typedef struct Game12A460Packet {
     s16 unk_56;
 } Game12A460Packet;
 
-typedef struct Game12A460Light {
-    u8 unk_0;
-    u8 unk_1;
-    s16 unk_2;
-    u8 unk_4;
-    u8 unk_5[3];
-} Game12A460Light;
-
 void func_1504715C(Game71820Hit *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 s32 func_1505D024(void *, s32, u16, s32);
@@ -87,9 +63,8 @@ f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
-s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
 
-void func_150FCFD4(Game12A460Actor *arg0, u8 arg1, s32 arg2) {
+void func_150FCFD4(struct127 *arg0, u8 arg1, s32 arg2) {
     Game71820Hit hit;
     Vec3f pos;
     u8 grounded;
@@ -97,25 +72,25 @@ void func_150FCFD4(Game12A460Actor *arg0, u8 arg1, s32 arg2) {
     Vec3f top;
     Game12A460Packet packet;
     Sub150FD514 effect;
-    Game12A460Object *object;
+    BeamEffect *object;
 
-    if (arg0->unk_7 >= 0xFF) {
-        pos.x = arg0->position.x;
+    if (arg0->opacity >= 0xFF) {
+        pos.x = arg0->x_position;
         top.x = pos.x;
-        top.y = arg0->position.y + 100.0f;
-        pos.z = arg0->position.z;
+        top.y = arg0->y_position + 100.0f;
+        pos.z = arg0->z_position;
         top.z = pos.z;
         func_1504715C(&hit, arg0);
         if (func_15046C80(&top, 0, -10000.0f, &hit) != 0) {
             pos.y = hit.height;
             grounded = 1;
         } else {
-            pos.y = arg0->position.y;
+            pos.y = arg0->y_position;
             grounded = 0;
         }
-        func_1505D024(arg0, 0x39, arg0->unk_7A, -1);
+        func_1505D024(arg0, 0x39, arg0->facingAngle, -1);
         effect.unk0 = arg0;
-        effect.unk4 = arg0->unk_3B;
+        effect.unk4 = arg0->unique_id;
         effect.unk8 = 60.0f;
         effect.unkC = 50.0f;
         effect.unk10 = func_150ADA68() * 6.2831855f;
@@ -124,7 +99,7 @@ void func_150FCFD4(Game12A460Actor *arg0, u8 arg1, s32 arg2) {
         effect.unk18 = -2048.0f;
         effect.unk1C = func_150ADA68() * 6.2831855f;
         effect.unk20 = func_150ADA68() * 6.2831855f;
-        effect.unk24 = 0;
+        effect.unk24 = NULL;
         effect.unk28 = NULL;
         effect.unk2C = 0.0f;
         effect.hit = hit;
@@ -164,21 +139,21 @@ void func_150FCFD4(Game12A460Actor *arg0, u8 arg1, s32 arg2) {
         packet.size[2] = 1.0f;
         object = func_1513D2F0((s32)&packet, (s32)&D_800A1EEC, 0, 0x2B, 0, 0x24, 0, 0, 0, 0x5C, arg1, arg2);
         if (object != NULL) {
-            Sub150FD514 *data = &object->effect;
+            Sub150FD514 *data = (Sub150FD514 *)(object + 1);
 
             func_10022EC0(data, &effect, sizeof(effect));
             {
-                Game12A460Light light;
+                LightSettings light;
                 s32 coords[3];
 
-                light.unk_0 = 2;
-                light.unk_1 = 2;
-                light.unk_2 = 0x12C;
-                light.unk_4 = 6;
+                light.flags = 2;
+                light.updateCallback = 2;
+                light.timer = 0x12C;
+                light.callbackSet = 6;
                 coords[0] = pos.x;
                 coords[1] = pos.y;
                 coords[2] = pos.z;
-                data->unk24 = func_1516284C(&light.unk_0, coords, 0xFF, 0, 0, 0xFF, 0, 0, 0x17, arg1, arg2);
+                data->unk24 = func_1516284C(&light, coords, 0xFF, 0, 0, 0xFF, 0, 0, 0x17, arg1, arg2);
             }
             if (grounded) {
                 Game12A460Packet glow;
@@ -227,59 +202,59 @@ void func_15107B78(void *, s16, s16, u8, s32);
 f32 func_15144B68(f32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 
-s32 func_150FD514(u8 *arg0) {
-    u8 *obj;
+s32 func_150FD514(BeamEffect *arg0) {
+    struct127 *obj;
     Sub150FD514 *sub;
     f32 z;
     f32 x;
     f32 pos[3];
 
-    obj = *(u8 **)(arg0 + 0x110);
+    obj = *(struct127 **)(arg0 + 1);
     if (obj != NULL) {
-        sub = (Sub150FD514 *)(arg0 + 0x110);
-        if (*(s32 *)obj == 0 || sub->unk4 != obj[0x3B]) {
+        sub = (Sub150FD514 *)(arg0 + 1);
+        if (obj->interaction_state == 0 || obj->unique_id != sub->unk4) {
             sub->unk0 = NULL;
             obj = NULL;
         }
-        x = *(f32 *)(obj + 0x14);
-        z = *(f32 *)(obj + 0x1C);
+        x = obj->x_position;
+        z = obj->z_position;
     } else {
-        sub = (Sub150FD514 *)(arg0 + 0x110);
-        x = *(f32 *)(arg0 + 0x34);
-        z = *(f32 *)(arg0 + 0x3C);
+        sub = (Sub150FD514 *)(arg0 + 1);
+        x = arg0->position.x;
+        z = arg0->position.z;
     }
     if (obj != NULL) {
         func_1502EA98(obj, 0xFF, 0, 0, 0xFF, 0, 4);
         sub->unk2C += (0.091000006f + func_150ADA68() * 0.07f) * D_800BE9A4;
         while (sub->unk2C > 1.0f) {
-            func_15107B78(obj, func_150ADA20() & 0xFF, func_150ADA20() % 101 - 0x3F, arg0[0xC], arg0[1]);
+            func_15107B78(obj, func_150ADA20() & 0xFF, func_150ADA20() % 101 - 0x3F, arg0->unk_0C, arg0->link.group);
             sub->unk2C -= 1.0f;
         }
     }
     if (sub->unkC > 20.0f) {
-        *(f32 *)(arg0 + 0x2C) = (50.0f - sub->unkC) * 0.033333335f * sub->unk8;
+        arg0->width = (50.0f - sub->unkC) * 0.033333335f * sub->unk8;
     } else if (sub->unkC > 10.0f) {
-        *(f32 *)(arg0 + 0x2C) = sub->unk8;
+        arg0->width = sub->unk8;
     } else {
-        *(f32 *)(arg0 + 0x2C) = sub->unkC * 0.1f * sub->unk8;
+        arg0->width = sub->unkC * 0.1f * sub->unk8;
         if (sub->unk58 == 0) {
             if (obj != NULL) {
-                func_1505D024(obj, 0x16, *(u16 *)(obj + 0x7A), -1);
-                func_10010F88(0x69D, 0x7D00, 0, 0, 0, *(f32 *)(arg0 + 0x34), *(f32 *)(arg0 + 0x38), *(f32 *)(arg0 + 0x3C), 500, 3000);
+                func_1505D024(obj, 0x16, obj->facingAngle, -1);
+                func_10010F88(0x69D, 0x7D00, 0, 0, 0, arg0->position.x, arg0->position.y, arg0->position.z, 500, 3000);
             }
             sub->unk58 = 1;
-            func_151D5404(arg0 + 0x34, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, arg0[0xC], arg0[1]);
-            func_151D5334(arg0 + 0x34, 506.0f, 1013.0f, 0.0009871669f, 5, arg0[0xC], arg0[1]);
+            func_151D5404(&arg0->position, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, arg0->unk_0C, arg0->link.group);
+            func_151D5334(&arg0->position, 506.0f, 1013.0f, 0.0009871669f, 5, arg0->unk_0C, arg0->link.group);
             if (sub->unk59 & 1) {
-                pos[0] = *(f32 *)(arg0 + 0x34);
+                pos[0] = arg0->position.x;
                 pos[1] = sub->hit.height;
-                pos[2] = *(f32 *)(arg0 + 0x3C);
-                func_150E7FEC(func_150ADA68() * 78.0f + 125.0f, (func_150ADA20() % 76 + 0xB4) & 0xFF, sub->hit.points, pos, func_150ADA20() % 207 + 0x12E, 0, 1, 0, 0, 0, arg0[0xC], 0);
-                func_150E83AC(pos, func_150ADA20() % 80 + 0xF3, arg0[0xC], arg0[1]);
+                pos[2] = arg0->position.z;
+                func_150E7FEC(func_150ADA68() * 78.0f + 125.0f, (func_150ADA20() % 76 + 0xB4) & 0xFF, sub->hit.points, pos, func_150ADA20() % 207 + 0x12E, 0, 1, 0, 0, 0, arg0->unk_0C, 0);
+                func_150E83AC(pos, func_150ADA20() % 80 + 0xF3, arg0->unk_0C, arg0->link.group);
             }
         }
     }
-    arg0[0x5C] = func_15047D60(sub->unk10) * 57.0f + 198.0f;
+    arg0->alpha = func_15047D60(sub->unk10) * 57.0f + 198.0f;
     sub->unk10 += 0.28500003f * D_800BE9A4;
     sub->unk10 = func_15144B68(sub->unk10);
     sub->unk1C += 0.10700001f * D_800BE9A4;
@@ -289,13 +264,13 @@ s32 func_150FD514(u8 *arg0) {
     sub->unk14 = func_150AD78C(sub->unk1C) * 1666.0f + -4633.0f;
     sub->unk18 = func_150AD78C(sub->unk20) * 1192.0f + 1242.0f;
     if (sub->unk28 != NULL) {
-        *(f32 *)(sub->unk28 + 0x2C) = *(f32 *)(sub->unk28 + 0x30) = *(f32 *)(arg0 + 0x2C) * 0.02f;
-        sub->unk28[0x5C] = arg0[0x5C];
-        *(f32 *)(sub->unk28 + 0x34) = x;
-        *(f32 *)(sub->unk28 + 0x3C) = z;
+        sub->unk28->width = sub->unk28->height = arg0->width * 0.02f;
+        sub->unk28->alpha = arg0->alpha;
+        sub->unk28->position.x = x;
+        sub->unk28->position.z = z;
     }
-    *(f32 *)(arg0 + 0x34) = x;
-    *(f32 *)(arg0 + 0x3C) = z;
+    arg0->position.x = x;
+    arg0->position.z = z;
     sub->unkC -= D_800BE9A4;
     if (sub->unkC < 0.0f) {
         return 0;

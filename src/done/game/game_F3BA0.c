@@ -23,7 +23,7 @@ typedef struct {
     f32 unk1C;
 } GameF3BA0Timer;
 
-void func_150C66F0(void *arg0) {
+void func_150C66F0(ActorStateEffect *arg0) {
     if (*(s32 *)((u8 *)arg0 + 0x6C) != 0) {
         GameF3BA0Timer *timer = (GameF3BA0Timer *)(*(u8 **)((u8 *)arg0 + 0x6C) + 0xB0);
 
@@ -35,12 +35,12 @@ void func_150C66F0(void *arg0) {
 
 f32 func_150ADA68();                                /* extern */
 
-s8 func_150C673C(u8 *arg0) {
+s8 func_150C673C(QuadEffect *arg0) {
     s8 var_a2;
     GameF3BA0Timer *timer;
 
     var_a2 = 1;
-    timer = (GameF3BA0Timer *)(arg0 + 0xB0);
+    timer = (GameF3BA0Timer *)(arg0 + 1);
     if (timer->unk4 == 0) {
         var_a2 = 0;
     }
@@ -50,7 +50,7 @@ s8 func_150C673C(u8 *arg0) {
         timer->unk14 = timer->unk16 + (func_150ADA20() % (u32) (timer->unk18 + 1));
         timer->unk10 = timer->unk8 + (timer->unkC * func_150ADA68());
     }
-    *(s32 *)(arg0 + 0x24) += (s32) ((timer->unk10 - (f32) *(s32 *)(arg0 + 0x24)) * timer->unk1C);
+    arg0->frameSpeed += (s32)((timer->unk10 - (f32)arg0->frameSpeed) * timer->unk1C);
     return var_a2;
 }
 
@@ -64,9 +64,9 @@ s32 func_150C682C(void *arg0) {
     func_1513F6C0(arg0, 0, 0);
     return 0;
 }
-s32 func_150C68C4(void *, void *);
+s32 func_150C68C4(void *, ActorStateEffect *);
 
-void func_150C6870(void *arg0) {
+void func_150C6870(ActorStateEffect *arg0) {
     s32 temp_a2;
 
     temp_a2 = *(s32 *)((u8 *)arg0 + 0x18);
@@ -108,7 +108,7 @@ typedef struct GameF3BA0RayPacket {
     f32 result;
 } GameF3BA0RayPacket;
 
-s32 func_150C68C4(void *arg0, void *arg1) {
+s32 func_150C68C4(void *arg0, ActorStateEffect *arg1) {
     GameF3BA0SpawnPacket packet;
     GameF3BA0RayPacket ray;
     void *spawned;
@@ -122,8 +122,8 @@ s32 func_150C68C4(void *arg0, void *arg1) {
         coordinates[1] = *(f32 *)((u8 *)arg0 + 0x18) + 5000.0f;
         coordinates[2] = *(f32 *)((u8 *)arg0 + 0x1C);
         if (func_15045800(coordinates, 0, *(f32 *)((u8 *)arg0 + 0x18) - 100.0f,
-                          (u8 *)arg1 + 0x34) != 0) {
-            ray.result = *(f32 *)((u8 *)arg1 + 0x34);
+                          &arg1->ground) != 0) {
+            ray.result = arg1->ground.height;
         } else {
             ray.result = *(f32 *)((u8 *)arg0 + 0x18) + 5000.0f;
         }

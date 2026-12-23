@@ -33,7 +33,6 @@ typedef struct Game127060Event {
     u8 pad7;
 } Game127060Event;
 void *func_151D8868(void *, s32, u8, s32);
-struct225 *func_15160A58(struct127 *arg0, u8 arg1, void *arg2, u8 arg3, s16 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s8 argB, s32 argC, u8 argD, u8 argE, s32 argF);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
 
@@ -432,22 +431,22 @@ void func_150FA1B8(Game127060Effect *effect) {
 }
 void func_1515D4D4(s32, s32, s32, u8);
 
-void func_150FA468(void *arg0, s32 arg1, u8 arg2) {
+void func_150FA468(TimedEffect *arg0, s32 arg1, u8 arg2) {
     if (arg2 == 0x4C) {
-        *(s8 *)((u8 *)arg0 + 0x11) = -1;
+        arg0->tickCallback = -1;
         func_1515D4D4(0, 0, 0, 0xFF);
         return;
     }
     if (arg2 == 0x4D) {
-        *(s8 *)((u8 *)arg0 + 0x11) = 0x1E;
+        arg0->tickCallback = 0x1E;
         return;
     }
     if (arg2 == 0x4E) {
-        *(s8 *)((u8 *)arg0 + 0x11) = -1;
+        arg0->tickCallback = -1;
         return;
     }
     if (arg2 == 0x4F) {
-        *(s8 *)((u8 *)arg0 + 0x11) = -1;
+        arg0->tickCallback = -1;
         func_1515D4D4(0xFF, 0xFF, 0xFF, 0xFF);
     }
 }
@@ -655,21 +654,14 @@ void func_150FAA40(u8 arg0, s32 arg1) {
     }
 }
 typedef struct Game127060Emission {
-    s32 first;
-    s32 second;
+    struct178 *first;
+    struct178 *second;
     f32 count;
 } Game127060Emission;
 
 f32 func_150ADA68(void);
-void func_1514470C(s32, void *);
+void func_1514470C(struct178 *, void *);
 void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
-typedef struct GameF4DECChoices {
-    u8 count;
-    u8 pad1[3];
-    u8 *kinds;
-    f32 *scales;
-} GameF4DECChoices;
-
 typedef struct Game127060Emitter {
     u8 unk_0;
     u8 unk_1;
@@ -679,12 +671,11 @@ typedef struct Game127060Emitter {
     Game127060Emission emission;
 } Game127060Emitter;
 
-extern GameF4DECChoices D_80088B20[];
 
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
 
 void func_150FAAEC(Game127060Emitter *arg0) {
-    GameF4DECChoices *choices;
+    ParticleChoices *choices;
     Vec3f first;
     Vec3f second;
     f32 duration;
@@ -700,7 +691,7 @@ void func_150FAAEC(Game127060Emitter *arg0) {
             choices = &D_80088B20[1];
             index = (func_150ADA20() % choices->count) & 0xFF;
             duration = RAND_RANGE(30.0f, 25.0f);
-            func_150F4570(&first, &second, choices->kinds[index * 2 + 1], duration, 1.0f / duration,
+            func_150F4570(&first, &second, choices->kinds[index], duration, 1.0f / duration,
                          choices->scales[index] * RAND_RANGE(1, 1),
                          1, func_150ADA20() % 3U + 750, arg0->unk_C, arg0->unk_1);
             emission->count -= 1.0f;
@@ -726,14 +717,14 @@ void func_150FAD78(void) {
     func_151494E0(&D_800D3098[25], 0x31);
     func_151494E0(0, 0x4C);
 }
-void func_150FADC8(void *arg0, s32 arg1, u8 arg2) {
+void func_150FADC8(BeamEffect *arg0, s32 arg1, u8 arg2) {
 
     if (arg2 == 0x53) {
-        *(s32 *)((u8 *)arg0 + 0x58) = (s32) (*(s32 *)((u8 *)arg0 + 0x58) | 2);
+        arg0->flags = (arg0->flags | 2);
         return;
     }
     if (arg2 == 0x54) {
-        *(s32 *)((u8 *)arg0 + 0x58) = (s32) (*(s32 *)((u8 *)arg0 + 0x58) & ~2);
+        arg0->flags = (arg0->flags & ~2);
     }
 }
 typedef struct {
@@ -814,6 +805,7 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 arg2) {
             Game127060Sprite sprite;
             u8 index;
             Game127060Kinds kinds;
+            ScreenEffect *effect;
 
             kinds = D_800A1D20;
             sprite.flags = 0x29;
@@ -850,9 +842,9 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 arg2) {
             for (index = 0; index < 8; index++) {
                 sprite.x = -65.0f + index * 24.75f;
                 sprite.kind = kinds.values[index];
-                object = func_1515548C(&sprite, 14, 0, 0, 2, arg1, arg2);
-                if (object != 0) {
-                    func_10022EC0(object + 0x70, id, 2);
+                effect = func_1515548C(&sprite, 14, 0, 0, 2, arg1, arg2);
+                if (effect != 0) {
+                    func_10022EC0(effect + 1, id, 2);
                 }
             }
         }

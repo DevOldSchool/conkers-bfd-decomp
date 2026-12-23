@@ -113,17 +113,17 @@ void func_1511A494(PlacedObject *arg0, void *arg1, void *arg2) {
     func_1510D874((s32)arg0, address, secondary, 4, 5);
     *(s32 *)arg2 = (direction << 16) | position;
 }
-void func_15116110(void);
+void func_15116110(PlacedObject *);
 void func_1511A494(PlacedObject *, void *, void *);
 
 void func_1511A6FC(PlacedObject *arg0) {
     if (arg0->settings.w != 0) {
-        func_15116110();
+        func_15116110(arg0);
     }
     func_1511A494(arg0, &arg0->unk_80, &arg0->unk_84);
 }
 s32 func_15022B08(s32, s32);
-void func_151162D4(void *);
+void func_151162D4(PlacedObject *);
 
 void func_1511A738(PlacedObject *arg0) {
     if ((D_800C35EA[0] == 1) &&

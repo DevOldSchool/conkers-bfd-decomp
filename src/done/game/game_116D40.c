@@ -47,24 +47,15 @@ typedef struct Game116D40Burst {
     u8 pad76[10];
 } Game116D40Burst;
 
-typedef struct Game116D40Flash {
-    u8 field0;
-    s8 field1;
-    s16 field2;
-    s8 field4;
-    u8 pad5[3];
-} Game116D40Flash;
-
 f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
 void *func_15130374(s32, u8, s32, u8, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-s32 func_151602C0(void *, Vec3i *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 arg4) {
     Game116D40Spawn spawn;
     Game116D40Burst burst;
-    Game116D40Flash flash;
+    LightSettings flash;
     Vec3i pos;
     s32 i;
 
@@ -144,17 +135,17 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 arg4) {
         burst.acceleration.z = func_150ADA68() * 101.0f + -49.0f;
         func_15132A4C(&burst, 3, 0xFF, 0, arg3, arg4);
     }
-    flash.field0 = 3;
-    flash.field1 = -1;
-    flash.field2 = (func_150ADA20() % 13U) + 8;
-    flash.field4 = 0;
+    flash.flags = 3;
+    flash.updateCallback = -1;
+    flash.timer = (func_150ADA20() % 13U) + 8;
+    flash.callbackSet = 0;
     pos.x = ((Vec3f *)arg0)->x;
     pos.y = ((Vec3f *)arg0)->y;
     pos.z = ((Vec3f *)arg0)->z;
-    func_151602C0(&flash, &pos, (func_150ADA20() % 31U) + 70, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg3, arg4);
+    func_151602C0(&flash, &pos.x, (func_150ADA20() % 31U) + 70, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg3, arg4);
 }
 typedef struct Game116D40EmitterState {
-    s32 target;
+    struct178 *target;
     f32 base;
     f32 range;
     f32 offset;
@@ -163,11 +154,11 @@ typedef struct Game116D40EmitterState {
 } Game116D40EmitterState;
 
 f32 func_150ADA68(void);
-void func_1514470C(s32, void *);
+void func_1514470C(struct178 *, void *);
 void func_15143794(s16, s16, f32, void *);
 void func_150E9890(void *, void *, f32, u8, s32);
 
-void func_150E9E34(u8 *arg0) {
+void func_150E9E34(TimedEffect *arg0) {
     Game116D40EmitterState *state;
     Vec3f sp80;
     Vec3f sp74;
@@ -175,7 +166,7 @@ void func_150E9E34(u8 *arg0) {
     u32 first;
     u32 second;
 
-    state = (Game116D40EmitterState *)(arg0 + 0x28);
+    state = (Game116D40EmitterState *)(arg0 + 1);
     state->accumulator += (state->base + func_150ADA68() * state->range) * D_800BE9A4;
     if (state->accumulator > 1.0f) {
         do {
@@ -187,7 +178,7 @@ void func_150E9E34(u8 *arg0) {
                            (s16)(0x40 - (second % 129U)),
                            func_150ADA68() * 600.0f * 0.01f,
                            &sp74);
-            func_150E9890(&sp80, &sp74, value, arg0[0xC], arg0[1]);
+            func_150E9890(&sp80, &sp74, value, arg0->unk_0C, arg0->link.group);
             state->accumulator -= 1.0f;
         } while (state->accumulator > 1.0f);
     }

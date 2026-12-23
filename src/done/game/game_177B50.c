@@ -513,28 +513,28 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 arg3) {
         }
     }
 }
-s32 func_1514B844(void *arg0) {
+s32 func_1514B844(TrailEffect *arg0) {
     s16 temp_v1;
     s32 temp_a0;
-    void *temp_v0;
+    TrailMotion *motion;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x98);
-    temp_v1 = *(s16 *)((u8 *)arg0 + 0x1C);
+    motion = arg0->data;
+    temp_v1 = arg0->timer;
     if (temp_v1 < 0x10) {
         temp_a0 = temp_v1 * 0x10;
-        if (temp_a0 < (s32) *(u8 *)((u8 *)temp_v0 + 0x1B)) {
-            *(u8 *)((u8 *)temp_v0 + 0x1B) = (u8) temp_a0;
+        if (temp_a0 < motion->alpha) {
+            motion->alpha = temp_a0;
         }
     }
     return 1;
 }
 
-s32 func_1514B87C(void *arg0) {
+s32 func_1514B87C(BeamEffect *arg0) {
     f32 temp_fv0;
 
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x4C) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x2C) = (f32) (*(f32 *)((u8 *)arg0 + 0x2C) + temp_fv0);
-    *(f32 *)((u8 *)arg0 + 0x30) = (f32) (*(f32 *)((u8 *)arg0 + 0x30) + temp_fv0);
+    temp_fv0 = arg0->unk_4C.x * D_800BE9A4;
+    arg0->width = (arg0->width + temp_fv0);
+    arg0->height = (arg0->height + temp_fv0);
     return 1;
 }
 s32 func_1514B8B0(void *arg0) {
@@ -579,7 +579,7 @@ void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 arg2, u8 arg3,
                      Vec3f *arg4, f32 arg5, f32 arg6, f32 arg7,
                      u8 arg8, u8 arg9, u8 arg10, s32 arg11, u8 arg12,
                      s16 arg13, s16 arg14, s32 arg15, u8 arg16, s32 arg17) {
-    void *result;
+    BeamEffect *result;
     Game177B50Descriptor particle;
     Game177B50Motion motion;
     s32 flag1;
@@ -646,7 +646,7 @@ void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 arg2, u8 arg3,
     result = func_1513D2F0((s32)&particle, (s32)D_800A4AA0, arg8, arg9, arg10,
                            0x1C, flag2 | 2, 0, 0, arg15 + 0x50, arg16, arg17);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x110, &motion, 0x50);
+        func_10022EC0((u8 *)(result + 1), &motion, 0x50);
     }
     return result;
 }

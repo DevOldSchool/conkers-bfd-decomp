@@ -20,11 +20,11 @@ s32 func_150C52CC(s32 arg0) {
     }
     return D_8008ADA8(arg0);
 }
-s32 func_150C5310(void *arg0) {
+s32 func_150C5310(ModelEffect *arg0) {
     if (func_150C5280() != 0) {
-        *(s32 *)((u8 *)arg0 + 0x60) = (s32) (*(s32 *)((u8 *)arg0 + 0x60) | 0x20000);
+        arg0->flags = (arg0->flags | 0x20000);
     } else {
-        *(s32 *)((u8 *)arg0 + 0x60) = (s32) (*(s32 *)((u8 *)arg0 + 0x60) & 0xFFFDFFFF);
+        arg0->flags = (s32)(arg0->flags & 0xFFFDFFFF);
     }
     return 1;
 }

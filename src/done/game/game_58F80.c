@@ -60,65 +60,44 @@ Game58F80Command *func_1502BAD0(Game58F80Command *commands, s32 mode, s16 arg2) 
     D_8003C8E0 = 0;
     return commands;
 }
-typedef struct Game58F80BD84Actor {
-    s32 field0;
-    u8 field4;
-    u8 field5;
-    u8 pad6[0x9E];
-    u8 fieldA4;
-    u8 padA5[0x53];
-    s32 fieldF8;
-    u8 padFC[0x38];
-    u8 field134;
-    u8 field135;
-    u8 pad136[0x93];
-    u8 field1C9;
-    u8 pad1CA[0xA];
-    s32 field1D4;
-    u8 pad1D8[0x24];
-    s8 field1FC;
-    u8 pad1FD[0x63];
-    s32 field260;
-} Game58F80BD84Actor;
-
 void func_150345E4(s32);
 void func_1502DF38(s32, s32);
 void func_1502C608(s32);
 void func_1502E4C4(s32);
 void func_1502F264(s32);
-void func_1502FBE8(u8 *);
+void func_1502FBE8(struct127 *);
 void func_1503A08C(void *);
 void func_1503A830(void *);
 void func_1503DF48(s32);
 void func_150A4B04(void *);
 s32 func_1517AD00(s32, s32, s32);
 void func_1502EEF4(s32);
-void func_1502EAFC(void *);
+void func_1502EAFC(struct127 *);
 
-void func_1502BD84(Game58F80BD84Actor *arg0, s32 arg1) {
+void func_1502BD84(struct127 *arg0, s32 arg1) {
     s32 type;
 
-    type = arg0->field5;
-    arg0->field1D4 = 0;
+    type = arg0->unk5;
+    arg0->jointMatrices = 0;
     if (type == 5) {
         func_1502DF38(arg1, 1);
         return;
     }
-    if (arg0->field4 == 0xFF || type == 3) {
+    if (arg0->id == 0xFF || type == 3) {
         return;
     }
     if (type == 2) {
         func_1502C608(arg1);
         return;
     }
-    if (arg0->field1C9 != 0) {
+    if (arg0->representationOverride != 0) {
         func_1502FBE8(arg0);
     }
     func_1502E4C4(arg1);
     func_1502DF38(arg1, 0);
     func_1503A08C(arg0);
-    if (arg0->field1D4 == 0) {
-        arg0->field1FC = 2;
+    if (arg0->jointMatrices == 0) {
+        arg0->motionFlags = 2;
     } else {
         func_150345E4(arg1);
         func_1503A830(arg0);
@@ -126,25 +105,25 @@ void func_1502BD84(Game58F80BD84Actor *arg0, s32 arg1) {
     if (D_800C666F[arg1 * 0x10] != 0) {
         func_1503DF48(arg1);
     }
-    if (arg0->field0 == 0) {
+    if (arg0->interaction_state == 0) {
         return;
     }
     func_1502EEF4(arg1);
     func_1502F264(arg1);
-    if (arg0->fieldA4 != 0) {
+    if (arg0->unk_A4 != 0) {
         func_1502EAFC(arg0);
     }
-    if (arg0->fieldF8 & 0x4000) {
+    if (arg0->unkF8 & 0x4000) {
         func_150A4B04(arg0);
     }
-    if (arg0->field260 == 0) {
+    if (arg0->morphBlend == 0) {
         return;
     }
-    func_1517AD00(arg0->field134, arg0->field135, arg1);
+    func_1517AD00(arg0->unk_134, arg0->unk_135, arg1);
 }
 void func_100226F0(void *, s32);
 void func_1503F964(void);
-void func_1502BD84(Game58F80BD84Actor *, s32);
+void func_1502BD84(struct127 *, s32);
 void func_1502F3C8(void);
 void func_1502F948(void *);
 void func_15030468(void);
@@ -189,7 +168,7 @@ void func_1502BEE4(void) {
                     maximum = depth[i];
                 }
             } else {
-                func_1502BD84((Game58F80BD84Actor *)actor, i);
+                func_1502BD84(actor, i);
             }
         }
     }
@@ -203,7 +182,7 @@ void func_1502BEE4(void) {
             }
         }
         for (i = 0; i < count; i++) {
-            func_1502BD84((Game58F80BD84Actor *)&D_800CC2D0[ordered[i]], ordered[i]);
+            func_1502BD84(&D_800CC2D0[ordered[i]], ordered[i]);
         }
     }
     func_1502F3C8();
@@ -509,9 +488,9 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return arg0;
 }
 
-void func_1502EC34(u8 *, s32 *, s32 *, s32 *, s32 *);
+void func_1502EC34(struct127 *, s32 *, s32 *, s32 *, s32 *);
 
-void func_1502CC34(u8 *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 *arg4, s32 *arg5, s32 *arg6, s32 *arg7, s32 *arg8, s32 *arg9, s32 *arg10, s32 *arg11, s32 *arg12, s32 *arg13) {
+void func_1502CC34(struct127 *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 *arg4, s32 *arg5, s32 *arg6, s32 *arg7, s32 *arg8, s32 *arg9, s32 *arg10, s32 *arg11, s32 *arg12, s32 *arg13) {
     u8 *first;
     u8 *second;
 
@@ -527,7 +506,7 @@ void func_1502CC34(u8 *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 *arg4, s32 *arg5
     *arg11 = 0;
     *arg12 = 0;
     *arg13 = arg3[3];
-    if (arg0[0xA4] != 0) {
+    if (arg0->unk_A4 != 0) {
         func_1502EC34(arg0, arg10, arg11, arg12, arg13);
     }
 }
@@ -583,7 +562,7 @@ void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 ar
     dl = func_1502F9FC(func_1502F01C(dl, arg1), arg1);
     { Game58F80Command *g = dl++; g->first = 0xDB06000C; g->second = arg3; }
     { Game58F80Command *g = dl++; g->first = 0xDB060004; g->second = ((s32 (*)[2])(actor + 0x28C))[lod][view] - 0x38; }
-    func_1502CC34(actor, (s32)arg2, arg4, arg5, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
+    func_1502CC34((struct127 *)actor, (s32)arg2, arg4, arg5, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
     if (arg6 == 5) {
         { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)D_800832C0; }
     } else if (arg6 == 3) {
@@ -1250,90 +1229,90 @@ void func_1502E4C4(s32 arg0) {
 }
 void func_1502E9FC(s32 arg0, s32 arg1) {
 }
-void func_1502EA0C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    arg0[0xA4] = 4;
-    arg0[0xA5] = 0;
-    arg0[0xA6] = arg5;
-    *(s32 *)(arg0 + 0xA0) = (arg4 << 0x18) | (arg1 << 0x10) | (arg2 << 8) | arg3;
-    arg0[0xA7] = 0xFF;
+void func_1502EA0C(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    arg0->unk_A4 = 4;
+    arg0->unk_A5 = 0;
+    arg0->unk_A6 = arg5;
+    arg0->unk_A0.w = (arg4 << 0x18) | (arg1 << 0x10) | (arg2 << 8) | arg3;
+    arg0->unk_A7 = 0xFF;
 }
-void func_1502EA50(u8 *arg0) {
-    arg0[0xA4] = 5;
+void func_1502EA50(struct127 *arg0) {
+    arg0->unk_A4 = 5;
 }
-void func_1502EA60(u8 *arg0, s32 arg1) {
-    arg0[0xA4] = 2;
-    arg0[0xA5] = 0xFF;
-    arg0[0xA6] = arg1;
+void func_1502EA60(struct127 *arg0, s32 arg1) {
+    arg0->unk_A4 = 2;
+    arg0->unk_A5 = 0xFF;
+    arg0->unk_A6 = arg1;
 }
-void func_1502EA7C(u8 *arg0, s32 arg1) {
-    arg0[0xA4] = 3;
-    arg0[0xA5] = 0xFF;
-    arg0[0xA6] = arg1;
+void func_1502EA7C(struct127 *arg0, s32 arg1) {
+    arg0->unk_A4 = 3;
+    arg0->unk_A5 = 0xFF;
+    arg0->unk_A6 = arg1;
 }
-void func_1502EA98(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void func_1502EA98(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     u8 temp_v0;
 
-    temp_v0 = *(u8 *)((u8 *)arg0 + 0xA4);
+    temp_v0 = arg0->unk_A4;
     if ((temp_v0 != 6) && (temp_v0 != 7)) {
         if (arg5 != 0) {
-            *(u8 *)((u8 *)arg0 + 0xA5) = 0xFF;
+            arg0->unk_A5 = 0xFF;
         } else {
-            *(s8 *)((u8 *)arg0 + 0xA5) = 0;
+            arg0->unk_A5 = 0;
         }
-        *(s32 *)((u8 *)arg0 + 0xA0) = (s32) ((arg4 << 0x18) | (arg1 << 0x10) | (arg2 << 8) | arg3);
-        *(s8 *)((u8 *)arg0 + 0xA6) = (s8) arg6;
+        arg0->unk_A0.w = (s32) ((arg4 << 0x18) | (arg1 << 0x10) | (arg2 << 8) | arg3);
+        arg0->unk_A6 = (s8) arg6;
     }
-    *(u8 *)((u8 *)arg0 + 0xA4) = 6U;
+    arg0->unk_A4 = 6U;
 }
 
-void func_1502EAFC(void *arg0) {
-    switch (*(u8 *)((u8 *)arg0 + 0xA4)) {
+void func_1502EAFC(struct127 *arg0) {
+    switch (arg0->unk_A4) {
     case 2:
     case 3: {
-        s32 lo = *(u8 *)((u8 *)arg0 + 0xA6) * D_800BE9E4;
-        u8 v1 = *(u8 *)((u8 *)arg0 + 0xA5);
+        s32 lo = arg0->unk_A6 * D_800BE9E4;
+        u8 v1 = arg0->unk_A5;
 
         if (lo < (s32) v1) {
-            *(u8 *)((u8 *)arg0 + 0xA5) = (u8) (v1 - lo);
+            arg0->unk_A5 = (u8) (v1 - lo);
         } else {
-            *(u8 *)((u8 *)arg0 + 0xA5) = 0U;
+            arg0->unk_A5 = 0U;
         }
     }
         break;
     case 5: {
         s32 t1 = D_800BE9E4 * 0xA;
-        u8 v1 = *(u8 *)((u8 *)arg0 + 0xA7);
+        u8 v1 = arg0->unk_A7;
 
         if (t1 < (s32) v1) {
-            *(u8 *)((u8 *)arg0 + 0xA7) = (u8) (v1 - t1);
+            arg0->unk_A7 = (u8) (v1 - t1);
         } else {
-            *(u8 *)((u8 *)arg0 + 0xA4) = 0U;
+            arg0->unk_A4 = 0U;
         }
     }
         /* fallthrough */
     case 4:
-        *(u8 *)((u8 *)arg0 + 0xA5) += *(u8 *)((u8 *)arg0 + 0xA6) * D_800BE9E4;
+        arg0->unk_A5 += arg0->unk_A6 * D_800BE9E4;
         break;
     case 6: {
-        s32 lo = *(u8 *)((u8 *)arg0 + 0xA6) * D_800BE9E4;
-        u8 v1 = *(u8 *)((u8 *)arg0 + 0xA5);
+        s32 lo = arg0->unk_A6 * D_800BE9E4;
+        u8 v1 = arg0->unk_A5;
 
         if ((s32) v1 < (0xFF - lo)) {
-            *(u8 *)((u8 *)arg0 + 0xA5) = (u8) (v1 + lo);
+            arg0->unk_A5 = (u8) (v1 + lo);
         } else {
-            *(u8 *)((u8 *)arg0 + 0xA5) = 0xFFU;
+            arg0->unk_A5 = 0xFFU;
         }
-        *(u8 *)((u8 *)arg0 + 0xA4) = 7U;
+        arg0->unk_A4 = 7U;
     }
         break;
     case 7: {
-        s32 lo = *(u8 *)((u8 *)arg0 + 0xA6) * D_800BE9E4;
-        u8 v1 = *(u8 *)((u8 *)arg0 + 0xA5);
+        s32 lo = arg0->unk_A6 * D_800BE9E4;
+        u8 v1 = arg0->unk_A5;
 
         if (lo < (s32) v1) {
-            *(u8 *)((u8 *)arg0 + 0xA5) = (u8) (v1 - lo);
+            arg0->unk_A5 = (u8) (v1 - lo);
         } else {
-            *(u8 *)((u8 *)arg0 + 0xA4) = 0U;
+            arg0->unk_A4 = 0U;
         }
     }
         break;
@@ -1341,16 +1320,16 @@ void func_1502EAFC(void *arg0) {
 }
 f32 func_15047C00(f32);
 
-void func_1502EC34(u8 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
+void func_1502EC34(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     f32 value;
     u32 packed;
 
-    switch (arg0[0xA4]) {
+    switch (arg0->unk_A4) {
     case 1:
-        *arg1 = arg0[0xA5];
-        *arg2 = arg0[0xA6];
-        *arg3 = arg0[0xA7];
-        packed = *(u32 *)(arg0 + 0xA0);
+        *arg1 = arg0->unk_A5;
+        *arg2 = arg0->unk_A6;
+        *arg3 = arg0->unk_A7;
+        packed = arg0->unk_A0.w;
         if (packed >= 0x100U) {
             value = *(f32 *)packed;
             value = value < 0.0f ? 0.0f : (value > 255.0f ? 255.0f : value);
@@ -1364,8 +1343,8 @@ void func_1502EC34(u8 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
         *arg1 = 0;
         *arg2 = 0;
         *arg3 = 0;
-        *arg4 = arg0[0xA5];
-        if (arg0[0xA4] == 3) {
+        *arg4 = arg0->unk_A5;
+        if (arg0->unk_A4 == 3) {
             *arg4 = 0xFF - *arg4;
         }
         return;
@@ -1373,23 +1352,23 @@ void func_1502EC34(u8 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     case 5: {
         s32 alpha;
 
-        alpha = (*(s32 *)(arg0 + 0xA0) >> 24) & 0xFF;
-        *arg1 = (*(s32 *)(arg0 + 0xA0) >> 16) & 0xFF;
-        *arg2 = (*(s32 *)(arg0 + 0xA0) >> 8) & 0xFF;
-        *arg3 = *(u32 *)(arg0 + 0xA0) & 0xFF;
-        value = func_15047C00((f32)(u32)arg0[0xA5] * 0.024543693f);
+        alpha = (arg0->unk_A0.w >> 24) & 0xFF;
+        *arg1 = (arg0->unk_A0.w >> 16) & 0xFF;
+        *arg2 = (arg0->unk_A0.w >> 8) & 0xFF;
+        *arg3 = arg0->unk_A0.w & 0xFF;
+        value = func_15047C00((f32)(u32)arg0->unk_A5 * 0.024543693f);
         *arg4 = (s32)((f32)alpha + (64.0f * ((value + 1.0f) * 0.5f)));
-        *arg4 += ((0xFF - *arg4) * (0xFF - arg0[0xA7])) >> 8;
+        *arg4 += ((0xFF - *arg4) * (0xFF - arg0->unk_A7)) >> 8;
     } break;
     case 6:
     case 7: {
         s32 alpha;
 
-        alpha = (*(s32 *)(arg0 + 0xA0) >> 24) & 0xFF;
-        *arg1 = (*(s32 *)(arg0 + 0xA0) >> 16) & 0xFF;
-        *arg2 = (*(s32 *)(arg0 + 0xA0) >> 8) & 0xFF;
-        *arg3 = *(u32 *)(arg0 + 0xA0) & 0xFF;
-        *arg4 = 0xFF - ((arg0[0xA5] * alpha) >> 8);
+        alpha = (arg0->unk_A0.w >> 24) & 0xFF;
+        *arg1 = (arg0->unk_A0.w >> 16) & 0xFF;
+        *arg2 = (arg0->unk_A0.w >> 8) & 0xFF;
+        *arg3 = arg0->unk_A0.w & 0xFF;
+        *arg4 = 0xFF - ((arg0->unk_A5 * alpha) >> 8);
     } break;
     }
 }
@@ -1408,7 +1387,7 @@ s32 func_1502EE8C(s32 arg0, s32 arg1) {
     }
     return r;
 }
-void func_1507E3C0(void *);
+void func_1507E3C0(struct127 *);
 
 void func_1502EEF4(s32 arg0) {
     u8 state;
@@ -1438,7 +1417,7 @@ typedef struct Game58F80TileCommand {
     u32 word1;
 } Game58F80TileCommand;
 
-u8 *func_1507E908(void *, s32);
+u8 *func_1507E908(struct127 *, s32);
 
 void *func_1502F01C(Game58F80Command *arg0, s32 arg1) {
     ModelTexture *tiles;
@@ -1718,38 +1697,38 @@ void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
  * Rejected nonzero selectors remain stored and still inhibit automatic choice.
  * See docs/evidence/assets/naming/actor_representation_selection_semantics.md.
  */
-void func_1502FBE8(u8 *actor) {
+void func_1502FBE8(struct127 *actor) {
     s32 next;
     AnimationRoute *old;
     s32 selection;
 
-    if (actor[0x1C9] == 0) {
+    if (actor->representationOverride == 0) {
         return;
     }
-    old = D_800D1588[actor[4]];
-    if (actor[0x1C9] == 0xFF) {
-        actor[0x1C9] = 0;
+    old = D_800D1588[actor->id];
+    if (actor->representationOverride == 0xFF) {
+        actor->representationOverride = 0;
         next = 0;
     } else {
-        next = actor[0x1C9] - 1;
-        if (next >= actor[0x2C9] || next == actor[0x1C8]) {
+        next = actor->representationOverride - 1;
+        if (next >= actor->representationCount || next == actor->representationIndex) {
             return;
         }
     }
-    selection = (*(u8 **)(actor + 0x2C4))[next];
-    func_150837D4((struct127 *)actor - D_800CC2D0, selection, 0);
-    actor[0x1C8] = next;
+    selection = actor->representationModels[next];
+    func_150837D4(actor - D_800CC2D0, selection, 0);
+    actor->representationIndex = next;
     if (D_800C35EA[0] == 1) {
         D_800C3638 = 0;
     }
     if (old != D_800D1588[selection]) {
-        if (*(u16 *)(actor + 0x84) >= D_800C5A90[selection]) {
-            *(u16 *)(actor + 0x84) = 0xFFFF;
+        if (actor->animationId.uh >= D_800C5A90[selection]) {
+            actor->animationId.uh = 0xFFFF;
             func_1505E650(actor, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
         } else {
-            s32 anim = *(u16 *)(actor + 0x84);
+            s32 anim = actor->animationId.uh;
 
-            *(u16 *)(actor + 0x84) = 0xFFFF;
+            actor->animationId.uh = 0xFFFF;
             func_1505E650(actor, anim, 1.0f, 0.0f, 0.0f, 0.0f, 0);
         }
     }

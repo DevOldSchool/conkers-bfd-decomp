@@ -387,42 +387,34 @@ void func_151D3E6C(struct127 *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
         func_1505D1C4(x, y, z, arg3, index, value, 0, 0);
     }
 }
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-
-typedef struct Game200930Particle {
-    u8 type;
-    s8 subtype;
-    s16 duration;
-    s8 flags;
-} Game200930Particle;
 
 void func_151D3F14(void *arg0, u8 arg1, s32 arg2) {
-    Game200930Particle particle;
+    LightSettings particle;
     Vec3i position;
 
-    particle.type = 3;
-    particle.subtype = -1;
-    particle.duration = (func_150ADA20() % 3U) + 4;
-    particle.flags = 0;
+    particle.flags = 3;
+    particle.updateCallback = -1;
+    particle.timer = (func_150ADA20() % 3U) + 4;
+    particle.callbackSet = 0;
     position.x = (s32)*(f32 *)((u8 *)arg0 + 0);
     position.y = (s32)*(f32 *)((u8 *)arg0 + 4);
     position.z = (s32)*(f32 *)((u8 *)arg0 + 8);
-    func_151602C0((u8 *)&particle, &position.x,
+    func_151602C0(&particle, &position.x,
                    (func_150ADA20() % 13U) + 0x14,
                    0xFF, 0xE8, 0xAB, 0xFF, 0, 0, arg1, arg2);
 }
 void func_151D3FF4(f32 *arg0, u8 arg1, s32 arg2) {
-    Game200930Particle particle;
+    LightSettings particle;
     Vec3i position;
 
-    particle.type = 3;
-    particle.subtype = -1;
-    particle.duration = (func_150ADA20() % 11U) + 0x14;
-    particle.flags = 0;
+    particle.flags = 3;
+    particle.updateCallback = -1;
+    particle.timer = (func_150ADA20() % 11U) + 0x14;
+    particle.callbackSet = 0;
     position.x = (s32)arg0[0];
     position.y = (s32)arg0[1];
     position.z = (s32)arg0[2];
-    func_151602C0((u8 *)&particle, &position.x,
+    func_151602C0(&particle, &position.x,
                    (func_150ADA20() % 24U) + 0x22,
                    0xFF, 0xA1, 0xA2, 0xFF, 0, 0, arg1, arg2);
 }

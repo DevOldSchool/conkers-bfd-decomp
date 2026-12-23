@@ -79,7 +79,7 @@ s32 func_1510FD20(s32, s32);
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 
 void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
-    void *result;
+    BeamEffect *result;
     Game176A00Packet packet;
     Game176A00MotionInit motion;
     s32 flip;
@@ -159,7 +159,7 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     result = func_1513D524(&packet, arg0->kindArg, 0xE, arg0->layerArg, arg1, flip | 2,
                            arg0->size + 0x50, arg4, arg5);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x110, &motion, 0x50);
+        func_10022EC0((u8 *)(result + 1), &motion, 0x50);
     }
     return result;
 }

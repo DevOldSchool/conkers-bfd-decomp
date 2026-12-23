@@ -7,53 +7,23 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
  */
 
-/* Attached object at actor +0x31C; only the tested byte is named. */
-typedef struct GameAB760Attachment {
-    u8 pad0[0x120];
-    u8 unk_120;
-} GameAB760Attachment;
-
-/* Source-local actor byte view; channel order is numeric, not left/right.
- * The expression timer retains its 0xFFFE/0xFFFF sentinel meanings.
- * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
- */
-typedef struct GameAB760State {
-    u8 pad0[0x4];
-    u8 modelIndex;
-    u8 unk_5;
-    u8 pad6[0x64];
-    u8 blinkControl0;
-    u8 blinkControl1;
-    u8 blinkCode0;
-    u8 blinkCode1;
-    u8 unk_6E;
-    u8 expression;
-    u8 field_70;
-    u8 expressionPriority;
-    u16 expressionTimer;
-    u8 pad74[0xB3];
-    u8 unk_127;
-    u8 pad128[0x1F4];
-    GameAB760Attachment *unk_31C;
-} GameAB760State;
-
-void func_1507E2B0(GameAB760State *actor) {
+void func_1507E2B0(struct127 *actor) {
     s32 timer;
     s32 timestep;
 
-    if ((actor->modelIndex != 0x2B) && (D_800C35EA[0] != 1)) {
-        if ((actor->unk_127 != 0xFF) && (actor->unk_31C->unk_120 != 0)) {
-            actor->blinkControl0 = 1;
-            actor->blinkControl1 = 1;
+    if ((actor->id != 0x2B) && (D_800C35EA[0] != 1)) {
+        if ((actor->playerIndex != 0xFF) && (actor->extension->deathStage != 0)) {
+            actor->blinkControl[0] = 1;
+            actor->blinkControl[1] = 1;
             return;
         }
-        if (actor->blinkControl0 >= 3) {
-            actor->blinkControl0 = 0;
+        if (actor->blinkControl[0] >= 3) {
+            actor->blinkControl[0] = 0;
         }
-        if (actor->blinkControl1 >= 3) {
-            actor->blinkControl1 = 0;
+        if (actor->blinkControl[1] >= 3) {
+            actor->blinkControl[1] = 0;
         }
-        timer = actor->unk_6E;
+        timer = actor->blinkTimer;
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
         // only the 1 loaded at 0x1507E340 (addiu $a1,$zero,1); without it the 1 is in $v0 (score 235). Other deleted
         // tests of the timer against an unsigned 1 also score 0, so the original statement is not determined
@@ -61,18 +31,18 @@ void func_1507E2B0(GameAB760State *actor) {
         }
         timestep = D_800BE9E4;
         if (timer >= timestep) {
-            actor->unk_6E = timer - timestep;
+            actor->blinkTimer = timer - timestep;
             return;
         }
-        actor->unk_6E = 0;
-        if (actor->blinkCode0 != 1) {
-            actor->blinkControl0 ^= 1;
-            actor->blinkControl1 ^= 1;
-            if (actor->blinkControl0 == 0) {
-                actor->unk_6E = (func_150ADA20() % 140U) + 0xA;
+        actor->blinkTimer = 0;
+        if (actor->blinkCode[0] != 1) {
+            actor->blinkControl[0] ^= 1;
+            actor->blinkControl[1] ^= 1;
+            if (actor->blinkControl[0] == 0) {
+                actor->blinkTimer = (func_150ADA20() % 140U) + 0xA;
                 return;
             }
-            actor->unk_6E = 1;
+            actor->blinkTimer = 1;
         }
     }
 }
@@ -82,17 +52,17 @@ void func_1507E2B0(GameAB760State *actor) {
  * Evidence: docs/evidence/assets/naming/lady_cog_eye_part_semantics.md.
  * Naming only: the excluded candidate remains unmatched.
  */
-void func_1507E3C0(void *actor) {
+void func_1507E3C0(struct127 *actor) {
     s32 i;
     s32 eyePartStates[2];
     u8 modelIndex;
-    u8 *actorBytes;
+    struct127 *actorBytes;
 
     actorBytes = actor;
-    modelIndex = actorBytes[4];
+    modelIndex = actorBytes->id;
     if ((modelIndex == 0xF) || (modelIndex == 0x46) || (modelIndex == 0x4C)) {
         for (i = 0; i < 2; i++) {
-            eyePartStates[i] = actorBytes[0x6C + i];
+            eyePartStates[i] = actorBytes->blinkCode[i];
             if (eyePartStates[i] >= 0xA) {
                 eyePartStates[i] -= 0xA;
                 if (eyePartStates[i] == 5) {
@@ -106,105 +76,105 @@ void func_1507E3C0(void *actor) {
                 eyePartStates[i] += 1;
             }
         }
-        *(s32 *)(actorBytes + 0x94) |= 0x7E;
+        actorBytes->hiddenParts |= 0x7E;
         if (eyePartStates[0] == 0) {
-            *(s32 *)(actorBytes + 0x94) &= ~8;
+            actorBytes->hiddenParts &= ~8;
         } else if (eyePartStates[0] == 1) {
-            *(s32 *)(actorBytes + 0x94) &= ~0x10;
+            actorBytes->hiddenParts &= ~0x10;
         } else {
-            *(s32 *)(actorBytes + 0x94) &= ~4;
+            actorBytes->hiddenParts &= ~4;
         }
         if (eyePartStates[1] == 0) {
-            *(s32 *)(actorBytes + 0x94) &= ~0x20;
+            actorBytes->hiddenParts &= ~0x20;
         } else if (eyePartStates[1] == 1) {
-            *(s32 *)(actorBytes + 0x94) &= ~0x40;
+            actorBytes->hiddenParts &= ~0x40;
         } else {
-            *(s32 *)(actorBytes + 0x94) &= ~2;
+            actorBytes->hiddenParts &= ~2;
         }
     }
 }
 void func_150302F0(void *, s32);
-void func_1507E5C8(u8 *, s32);
-u8 *func_1507E908(void *, s32);
-void func_1507EA44(void *, s32, s32);
-s32 func_1507E968(void *);
-u8 *func_1507E9F8(void *, s32 *);
+void func_1507E5C8(struct127 *, s32);
+u8 *func_1507E908(struct127 *, s32);
+void func_1507EA44(struct127 *, s32, s32);
+s32 func_1507E968(struct127 *);
+u8 *func_1507E9F8(struct127 *, s32 *);
 
 /* Descriptive role: actor_set_expression.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-void func_1507E500(u8 *actor, s32 expressionIndex, s32 morphDurationOverride) {
+void func_1507E500(struct127 *actor, s32 expressionIndex, s32 morphDurationOverride) {
     u8 *previousExpression;
     u8 *actionIds;
 
     if (expressionIndex < func_1507E968(actor)) {
-        previousExpression = func_1507E908(actor, actor[0x6F]);
+        previousExpression = func_1507E908(actor, actor->expression);
         if (previousExpression[4] != 0) {
             actionIds = func_1507E9F8(actor, 0);
             if (actionIds != 0) {
                 func_150302F0(actor, actionIds[previousExpression[4] - 1]);
             }
         }
-        actor[0x6F] = expressionIndex;
+        actor->expression = expressionIndex;
         func_1507E5C8(actor, morphDurationOverride);
         if (morphDurationOverride != 0) {
-            actor[0x135] = morphDurationOverride;
+            actor->unk_135 = morphDurationOverride;
             return;
         }
-        actor[0x135] = func_1507E908(actor, expressionIndex)[3];
+        actor->unk_135 = func_1507E908(actor, expressionIndex)[3];
     }
 }
 /* Semantic role: actor_apply_current_expression, including its action and selectors.
  * See docs/evidence/assets/naming/character_expression_semantics.md; keep the linked symbol stable.
  */
-void func_1507E5C8(u8 *actor, s32 morphDurationOverride) {
+void func_1507E5C8(struct127 *actor, s32 morphDurationOverride) {
     u8 *expressionRecord;
     u8 value;
 
-    expressionRecord = func_1507E908(actor, actor[0x6F]);
+    expressionRecord = func_1507E908(actor, actor->expression);
     if (expressionRecord != 0) {
         func_1507EA44(actor, expressionRecord[4], *(u16 *)(expressionRecord + 6));
         value = expressionRecord[2];
-        if (value != actor[0x134]) {
-            actor[0x134] = value;
+        if (actor->unk_134 != value) {
+            actor->unk_134 = value;
             if (morphDurationOverride == 0) {
-                actor[0x135] = expressionRecord[3];
+                actor->unk_135 = expressionRecord[3];
             } else {
-                actor[0x135] = morphDurationOverride;
+                actor->unk_135 = morphDurationOverride;
             }
         }
-        actor[0x6C] = expressionRecord[0] + 0xA;
-        actor[0x6D] = expressionRecord[1] + 0xA;
+        actor->blinkCode[0] = expressionRecord[0] + 0xA;
+        actor->blinkCode[1] = expressionRecord[1] + 0xA;
         value = expressionRecord[8];
         if (value != 0) {
-            actor[0x68] = value;
+            actor->textureIndex[0] = value;
         } else {
-            actor[0x68] = D_800D1C90[actor[4]]->texture0;
+            actor->textureIndex[0] = D_800D1C90[actor->id]->texture0;
         }
         value = expressionRecord[9];
         if (value != 0) {
-            actor[0x69] = value;
+            actor->textureIndex[1] = value;
             return;
         }
-        actor[0x69] = D_800D1C90[actor[4]]->texture1;
+        actor->textureIndex[1] = D_800D1C90[actor->id]->texture1;
     }
 }
 
 /* Descriptive role: actor_can_update_blink.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-s32 func_1507E6B8(void *actor) {
+s32 func_1507E6B8(struct127 *actor) {
     s32 representationModelIndex;
     u8 expressionIndex;
 
-    if (*(u8 *)((u8 *)actor + 0x1CA) == 0) {
+    if (actor->health == 0) {
         return 0;
     }
-    if (*(u8 *)((u8 *)actor + 0x70) == *(u8 *)((u8 *)actor + 0x6F)) {
+    if (actor->expression == actor->defaultExpression) {
         return 1;
     }
     representationModelIndex = func_150849A0(actor);
-    expressionIndex = *(u8 *)((u8 *)actor + 0x6F);
+    expressionIndex = actor->expression;
     if (representationModelIndex == 0) {
         if (expressionIndex == 0x15) {
             return 1;
@@ -215,10 +185,13 @@ s32 func_1507E6B8(void *actor) {
     return 0;
 }
 
-void func_1507E73C(GameAB760State *arg0) {
+/* The expression timer retains its 0xFFFE/0xFFFF sentinel meanings; 0xFFFE also skips the blink update.
+ * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
+ */
+void func_1507E73C(struct127 *arg0) {
     s32 t;
 
-    if (arg0->unk_5 != 2) {
+    if (arg0->unk5 != 2) {
         if (arg0->expressionTimer != 0) {
             t = arg0->expressionTimer;
             if (t == 0xFFFE) {
@@ -235,19 +208,19 @@ void func_1507E73C(GameAB760State *arg0) {
         if (func_1507E6B8(arg0) != 0) {
             func_1507E2B0(arg0);
         }
-        if ((arg0->expressionTimer == 0) && (arg0->expression != arg0->field_70)) {
+        if ((arg0->expressionTimer == 0) && (arg0->expression != arg0->defaultExpression)) {
             func_1507EABC(arg0);
         }
     }
 }
-void func_1507E7E4(GameAB760State *actor, u8 expression, u8 priority, u16 timer, s32 morphDuration) {
+void func_1507E7E4(struct127 *actor, u8 expression, u8 priority, u16 timer, s32 morphDuration) {
     u8 *previous;
 
     if ((expression == actor->expression) && (priority == actor->expressionPriority) &&
         (timer == actor->expressionTimer)) {
         return;
     }
-    if ((priority == 3) || (actor->expression == actor->field_70) || (actor->expression == expression) ||
+    if ((priority == 3) || (actor->expression == actor->defaultExpression) || (actor->expression == expression) ||
         (actor->expressionTimer == 0) || (actor->expressionPriority < priority)) {
         if (expression < func_1507E968(actor)) {
             previous = func_1507E908(actor, actor->expression);
@@ -260,7 +233,7 @@ void func_1507E7E4(GameAB760State *actor, u8 expression, u8 priority, u16 timer,
             actor->expression = expression;
             actor->expressionTimer = timer;
             actor->expressionPriority = priority;
-            func_1507E5C8((u8 *)actor, morphDuration);
+            func_1507E5C8(actor, morphDuration);
         }
     }
 }
@@ -274,7 +247,7 @@ typedef struct GameAB760ValueRecord {
 /* Descriptive role: actor_get_expression_record.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-u8 *func_1507E908(void *actor, s32 expressionIndex) {
+u8 *func_1507E908(struct127 *actor, s32 expressionIndex) {
     s32 expressionAddress;
     GameAB760ValueRecord *descriptor;
 
@@ -290,12 +263,12 @@ u8 *func_1507E908(void *actor, s32 expressionIndex) {
 /* Descriptive role: actor_get_expression_count.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-s32 func_1507E968(void *actor) {
+s32 func_1507E968(struct127 *actor) {
     GameAB760ValueRecord *descriptor;
     s32 modelIndex;
     s32 defaultsModelIndex;
 
-    modelIndex = *(u8 *)((u8 *)actor + 4);
+    modelIndex = actor->id;
     if (modelIndex != 0x96) {
         defaultsModelIndex = func_150849A0(actor);
     } else {
@@ -316,7 +289,7 @@ void func_1507E9E8(s32 arg0, s32 arg1) {
 /* Descriptive role: actor_get_expression_action_table.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-u8 *func_1507E9F8(void *actor, s32 *countOut) {
+u8 *func_1507E9F8(struct127 *actor, s32 *countOut) {
     if (func_150849A0(actor) == 0) {
         if (countOut != 0) {
             *countOut = 5;
@@ -328,13 +301,13 @@ u8 *func_1507E9F8(void *actor, s32 *countOut) {
     }
     return 0;
 }
-u8 *func_1507E9F8(void *, s32 *);
+u8 *func_1507E9F8(struct127 *, s32 *);
 s32 func_15083568(void *, s32, f32, s32);
 
 /* Descriptive role: actor_dispatch_expression_action.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-void func_1507EA44(void *actor, s32 actionSelector, s32 actionParameterRaw) {
+void func_1507EA44(struct127 *actor, s32 actionSelector, s32 actionParameterRaw) {
     u8 *actionIds;
 
     if (actionSelector != 0) {
@@ -344,36 +317,36 @@ void func_1507EA44(void *actor, s32 actionSelector, s32 actionParameterRaw) {
         }
     }
 }
-void func_1507E7E4(GameAB760State *, u8, u8, u16, s32);
+void func_1507E7E4(struct127 *, u8, u8, u16, s32);
 
 /* Descriptive role: actor_restore_default_expression.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-void func_1507EABC(GameAB760State *actor) {
-    func_1507E7E4(actor, actor->field_70, 3, 0xFFFF, 0xA);
+void func_1507EABC(struct127 *actor) {
+    func_1507E7E4(actor, actor->defaultExpression, 3, 0xFFFF, 0xA);
     actor->expressionPriority = 0;
     actor->expressionTimer = 0;
-    if (actor->blinkCode0 >= 0xA) {
-        actor->blinkCode0 = 0;
-        actor->blinkControl0 = 0;
+    if (actor->blinkCode[0] >= 0xA) {
+        actor->blinkCode[0] = 0;
+        actor->blinkControl[0] = 0;
     }
-    if (actor->blinkCode1 >= 0xA) {
-        actor->blinkCode1 = 0;
-        actor->blinkControl1 = 0;
+    if (actor->blinkCode[1] >= 0xA) {
+        actor->blinkCode[1] = 0;
+        actor->blinkControl[1] = 0;
     }
 }
-void func_1507EB4C(GameAB760State *arg0, s32 arg1);
+void func_1507EB4C(struct127 *arg0, s32 arg1);
 
 /* Descriptive role: actor_set_default_expression_zero.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-void func_1507EB2C(GameAB760State *actor) {
+void func_1507EB2C(struct127 *actor) {
     func_1507EB4C(actor, 0);
 }
 
-void func_1507EB4C(GameAB760State *arg0, s32 arg1) {
-    if (arg1 != arg0->field_70) {
-        arg0->field_70 = (u8)arg1;
+void func_1507EB4C(struct127 *arg0, s32 arg1) {
+    if (arg1 != arg0->defaultExpression) {
+        arg0->defaultExpression = (u8)arg1;
         func_1507EABC(arg0);
     }
 }

@@ -736,7 +736,7 @@ void *func_15083E90(u8);
 
 void func_1501E73C(s32 arg0) {
     s32 i;
-    u8 *obj;
+    struct127 *obj;
 
     for (i = 0; i < D_800C363A[arg0]; i++) {
         if (D_800C35F0[arg0][i].kind == 2) {
@@ -744,15 +744,15 @@ void func_1501E73C(s32 arg0) {
             if (obj == NULL) {
                 continue;
             }
-            if (obj[0x6C] >= 0xA) {
-                obj[0x6C] = 0;
-                obj[0x6A] = 0;
+            if (obj->blinkCode[0] >= 0xA) {
+                obj->blinkCode[0] = 0;
+                obj->blinkControl[0] = 0;
             }
-            if (obj[0x6D] >= 0xA) {
-                obj[0x6D] = 0;
-                obj[0x6B] = 0;
+            if (obj->blinkCode[1] >= 0xA) {
+                obj->blinkCode[1] = 0;
+                obj->blinkControl[1] = 0;
             }
-            func_1507EABC((struct GameAB760State *)obj);
+            func_1507EABC(obj);
         }
     }
 }
@@ -1963,48 +1963,31 @@ void func_1502225C(s32 arg0, s32 arg1) {
     *(arg1 * 0x19 + D_800C3518 + D_800C3510[arg1]) = arg0;
     D_800C3510[arg1]++;
 }
-typedef struct Game49D30Object {
-    u8 pad0[0x6A];
-    u8 field_6A;
-    u8 field_6B;
-    u8 field_6C;
-    u8 field_6D;
-    u8 pad6E[2];
-    u8 field_70;
-    u8 field_71;
-    u8 pad72[0x208];
-    u16 field_27A;
-    u16 field_27C;
-    u16 field_27E;
-    u16 field_280;
-    u16 field_282;
-} Game49D30Object;
-
-void func_1507E7E4(void *, u8, u8, u16, s32);
+void func_1507E7E4(struct127 *, u8, u8, u16, s32);
 void *func_15083E90(u8);
 
 void func_150222E0(s32 arg0, s32 arg1) {
-    Game49D30Object *temp_v0;
-    Game49D30Object *sp24;
+    struct127 *temp_v0;
+    struct127 *sp24;
     GameTrackChannel *temp_v1;
 
     if (*(u16 *)((u8 *)D_800C35C8[arg1] + (arg0 * 2)) != 0) {
         temp_v1 = &D_800C35F0[arg1][arg0];
         if (temp_v1->kind == 2) {
-            temp_v0 = (Game49D30Object *)func_15083E90(temp_v1->index);
+            temp_v0 = func_15083E90(temp_v1->index);
             if (temp_v0 != 0) {
-                temp_v0->field_6C = 0;
-                temp_v0->field_6D = 0;
-                temp_v0->field_6A = 0;
-                temp_v0->field_6B = 0;
-                temp_v0->field_282 = 0;
-                temp_v0->field_27A = 0;
-                temp_v0->field_27C = 0;
-                temp_v0->field_27E = 0;
-                temp_v0->field_280 = 0;
+                temp_v0->blinkCode[0] = 0;
+                temp_v0->blinkCode[1] = 0;
+                temp_v0->blinkControl[0] = 0;
+                temp_v0->blinkControl[1] = 0;
+                temp_v0->unk282 = 0;
+                temp_v0->tileOffsets[0] = 0;
+                temp_v0->tileOffsets[1] = 0;
+                temp_v0->tileOffsets[2] = 0;
+                temp_v0->tileOffsets[3] = 0;
                 sp24 = temp_v0;
                 func_1507E7E4(temp_v0, 0, 3, 0xFFFF, 0xA);
-                sp24->field_71 = 0;
+                sp24->expressionPriority = 0;
             }
         }
     }
@@ -2542,7 +2525,7 @@ void func_150235DC(s32 arg0) {
 }
 void func_1504A730(void);
 void func_15061B4C(void);
-void func_1507E73C(s32 *);
+void func_1507E73C(struct127 *);
 void func_1507FEA0(s32 *);
 void func_150627D4(void *);
 s32 func_150229E4(void *);
@@ -2561,7 +2544,7 @@ void func_1502378C(void) {
         }
         D_800C3E78 = i;
         func_15022998((s32 *)actor);
-        func_1507E73C((s32 *)actor);
+        func_1507E73C((struct127 *)actor);
         if (func_150229E4(actor) != 0) {
             func_1502178C(actor, 0, -1);
             func_150627D4(actor);

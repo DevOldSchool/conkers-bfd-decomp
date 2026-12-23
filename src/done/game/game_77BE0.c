@@ -43,7 +43,7 @@ void func_1504AF10(Game77BE0AttachmentActor *, s32, s32);
 void func_15060F28(u8 *, s32);
 void func_15061B4C(void);
 void func_1507D4F8(s32);
-void func_1507E73C(void *);
+void func_1507E73C(struct127 *);
 void func_15080C64(void);
 void func_1508295C(s32, s32, s32);
 void func_15085710(s16, s16, s32);
@@ -653,7 +653,7 @@ void func_1504BE2C(Game77BE0State *arg0, u16 *arg1, f32 *arg2, s8 *arg3) {
     D_800CC2B4 = 16.0f;
     if (arg0->field_31C->unk_16 != 0) {
         if (arg0->field_31C->unk_16 == 0) {
-            func_1507EB2C((struct GameAB760State *)arg0);
+            func_1507EB2C((struct127 *)arg0);
             arg0->field_31C->unk_8 = 0;
         }
     }

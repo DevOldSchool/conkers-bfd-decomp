@@ -224,7 +224,7 @@ extern s32 func_1504697C(Vec3f *, u16, f32, Game71820Hit *);
 extern void func_150E83AC(Vec3f *, s16, u8, s32);
 void func_151A9834(Vec3f *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
-void func_150DF334(void *arg0) {
+void func_150DF334(TimedEffect *arg0) {
     Vec3f *position;
     Game71820Hit hit;
     u8 flag;
@@ -233,7 +233,7 @@ void func_150DF334(void *arg0) {
     Vec3f result;
 
     flag = 0;
-    position = (Vec3f *)((u8 *)arg0 + 0x28);
+    position = (Vec3f *)(arg0 + 1);
     start.x = position->x;
     start.y = position->y + 500.0f;
     start.z = position->z;
@@ -244,11 +244,11 @@ void func_150DF334(void *arg0) {
         flag = 1;
     }
     func_150E83AC(flag ? &alternate : position, (s16)((func_150ADA20() % 62U) + 0x78),
-                  *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
+                  arg0->unk_0C, arg0->link.group);
     result = *(flag ? &alternate : position);
     result.y += 500.0f;
     func_151A9834(&result, result.y - 1000.0f, 250.0f, &hit.height, (func_150ADA20() % 3U) + 3, 1, 0,
-                  *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
+                  arg0->unk_0C, arg0->link.group);
 }
 typedef struct Game10C170Particle {
     Vec3f position;

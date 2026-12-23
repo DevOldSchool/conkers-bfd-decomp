@@ -510,13 +510,6 @@ typedef struct Game1EF500EmitterParticle {
     s8 fields70[4];
 } Game1EF500EmitterParticle;
 
-typedef struct Game1EF500EmitterLight {
-    u8 field0;
-    s8 field1;
-    s16 field2;
-    u8 field4;
-} Game1EF500EmitterLight;
-
 typedef struct Game1EF500EmitterState {
     u8 pad0[0x30];
     Vec3f position30;
@@ -537,13 +530,12 @@ typedef struct Game1EF500EmitterOwner {
 } Game1EF500EmitterOwner;
 
 s32 func_15102920(f32, u8, void *, void *, s16, u8, u8, s32, u8, s32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15152B38(void *, u8, s32);
 f32 func_150ADA68();
 
 void func_151C2F48(Game1EF500EmitterOwner *arg0) {
     Game1EF500EmitterState *state;
-    Game1EF500EmitterLight light;
+    LightSettings light;
     s32 coordinates[3];
 
     state = &arg0->state110;
@@ -551,14 +543,14 @@ void func_151C2F48(Game1EF500EmitterOwner *arg0) {
                  (func_150ADA20() % 46U) + 0x19, 1, 1, state->field88,
                  arg0->fieldC, arg0->field1);
     if (func_150ADA68() < D_800AAA3C * D_800DCA24) {
-        light.field0 = 3;
-        light.field1 = -1;
-        light.field2 = (func_150ADA20() % 7U) + 4;
-        light.field4 = 0;
+        light.flags = 3;
+        light.updateCallback = -1;
+        light.timer = (func_150ADA20() % 7U) + 4;
+        light.callbackSet = 0;
         coordinates[0] = (s32)state->position30.x;
         coordinates[1] = (s32)state->position30.y;
         coordinates[2] = (s32)state->position30.z;
-        func_151602C0((u8 *)&light, coordinates, (func_150ADA20() % 9U) + 0xC,
+        func_151602C0(&light, coordinates, (func_150ADA20() % 9U) + 0xC,
                      0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->fieldC, arg0->field1);
         {
             Game1EF500EmitterParticle descriptor;
@@ -652,7 +644,7 @@ typedef struct Game1EF500EmitterSpawn {
 void func_151C329C(Vec3f *arg0, u8 arg1, s32 arg2) {
     Game1EF500EmitterParticle descriptor;
     Game1EF500EmitterSpawn spawn;
-    Game1EF500EmitterLight light;
+    LightSettings light;
     s32 coordinates[3];
 
     descriptor.field0 = 5;
@@ -745,20 +737,20 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 arg2) {
     spawn.fields60[4] = -1;
     spawn.fields60[5] = 4;
     func_15130280(&spawn, 1, 0, 0, arg1, arg2);
-    light.field0 = 3;
-    light.field1 = -1;
-    light.field2 = (func_150ADA20() % 7U) + 6;
-    light.field4 = 0;
+    light.flags = 3;
+    light.updateCallback = -1;
+    light.timer = (func_150ADA20() % 7U) + 6;
+    light.callbackSet = 0;
     coordinates[0] = (s32)arg0->x;
     coordinates[1] = (s32)arg0->y;
     coordinates[2] = (s32)arg0->z;
-    func_151602C0((u8 *)&light, coordinates, (func_150ADA20() & 1) + 5,
+    func_151602C0(&light, coordinates, (func_150ADA20() & 1) + 5,
                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, arg2);
 }
 void func_151C36D8(Vec3f *arg0, u8 arg1, s32 arg2) {
     Game1EF500EmitterParticle descriptor;
     Game1EF500EmitterSpawn spawn;
-    Game1EF500EmitterLight light;
+    LightSettings light;
     s32 coordinates[3];
 
     descriptor.field0 = 8;
@@ -851,14 +843,14 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 arg2) {
     spawn.fields60[4] = -1;
     spawn.fields60[5] = 4;
     func_15130280(&spawn, 1, 0, 0, arg1, arg2);
-    light.field0 = 3;
-    light.field1 = -1;
-    light.field2 = (func_150ADA20() % 7U) + 6;
-    light.field4 = 0;
+    light.flags = 3;
+    light.updateCallback = -1;
+    light.timer = (func_150ADA20() % 7U) + 6;
+    light.callbackSet = 0;
     coordinates[0] = (s32)arg0->x;
     coordinates[1] = (s32)arg0->y;
     coordinates[2] = (s32)arg0->z;
-    func_151602C0((u8 *)&light, coordinates, (func_150ADA20() & 1) + 5,
+    func_151602C0(&light, coordinates, (func_150ADA20() & 1) + 5,
                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, arg2);
 }
 typedef struct Game1EF500ImpactEffect {
@@ -1055,20 +1047,20 @@ void func_151C3B0C(Game1EF500EmitterOwner *arg0, f32 arg1, f32 arg2, f32 arg3, f
         func_15153634(&burst, arg6, arg0->fieldC, arg0->field1);
     }
     if (func_150ADA68() < arg4) {
-        Game1EF500EmitterLight light;
+        LightSettings light;
         s32 coordinates[3];
         const u8 colors[2][3] = { { 0xFF, 0xFF, 0xFF }, { 0xFF, 0xA7, 0xA7 } };
         u8 choice;
 
-        light.field0 = 3;
-        light.field1 = -1;
-        light.field2 = (func_150ADA20() % 6U) + 3;
-        light.field4 = 0;
+        light.flags = 3;
+        light.updateCallback = -1;
+        light.timer = (func_150ADA20() % 6U) + 3;
+        light.callbackSet = 0;
         coordinates[0] = (s32)state->position30.x;
         coordinates[1] = (s32)state->position30.y;
         coordinates[2] = (s32)state->position30.z;
         choice = func_150ADA20() & 1;
-        func_151602C0((u8 *)&light, coordinates, (func_150ADA20() % 6U) + 0xA,
+        func_151602C0(&light, coordinates, (func_150ADA20() % 6U) + 0xA,
                       colors[choice][0], colors[choice][1], colors[choice][2], 0xFF, 0, 0,
                       arg0->fieldC, arg0->field1);
     }

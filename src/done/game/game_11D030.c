@@ -37,13 +37,13 @@ f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
 void *func_1515C2F0(void *, void *, s32, s32, u8, s32);
 
-void func_150EFB80(u8 *arg0) {
+void func_150EFB80(TimedEffect *arg0) {
     Game11D030EmitterState *state;
     u8 *actor;
     Game11D030Motion *m;
     Game11D030Emission spawn;
     Game11D030Motion motion;
-    state = (Game11D030EmitterState *)(arg0 + 0x28);
+    state = (Game11D030EmitterState *)(arg0 + 1);
     state->accumulator += (364.0f + func_150ADA68() * 300.0f) * 0.001f;
     if (state->accumulator > 1.0f) {
         actor = state->actor;
@@ -82,7 +82,7 @@ void func_150EFB80(u8 *arg0) {
                               func_150ADA68() * 15.0f + 25.0f, &motion.direction);
                 motion.size = (func_150ADA68() * 740.0f + -1761.0f) * 0.001f;
                 motion.alpha = func_150ADA20() % 101U + 0x9B;
-                func_1515C2F0(&spawn, NULL, (s32)m, 0, arg0[0xC], arg0[1]);
+                func_1515C2F0(&spawn, NULL, (s32)m, 0, arg0->unk_0C, arg0->link.group);
                 state->accumulator -= 1.0f;
             } while (state->accumulator > 1.0f);
             return;
@@ -223,43 +223,27 @@ s32 func_150F00EC(u8 *arg0) {
     return 1;
 }
 void *func_10022EC0(void *, const void *, u32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-typedef struct Game11D030Locals {
-    s32 payload;
-    s32 position[3];
-    u8 descriptor_0;
-    s8 descriptor_1;
-    s16 descriptor_2;
-    s8 descriptor_4;
-    u8 pad15[3];
-    s32 saved;
-} Game11D030Locals;
-
-s32 func_150F0198(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5, s32 arg6) {
-    s32 value;
+LightEffect *func_150F0198(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5, s32 arg6) {
+    LightEffect *value;
     struct {
         s32 payload;
         s32 position[3];
-        u8 descriptor_0;
-        s8 descriptor_1;
-        s16 descriptor_2;
-        s8 descriptor_4;
-        u8 pad15[3];
+        LightSettings settings;
     } locals;
 
     locals.payload = arg4;
-    locals.descriptor_0 = 2;
-    locals.descriptor_1 = -1;
-    locals.descriptor_2 = 0x12C;
-    locals.descriptor_4 = 0x21;
+    locals.settings.flags = 2;
+    locals.settings.updateCallback = -1;
+    locals.settings.timer = 0x12C;
+    locals.settings.callbackSet = 0x21;
     locals.position[0] = 0;
     locals.position[1] = 0;
     locals.position[2] = 0;
-    value = func_151602C0(&locals.descriptor_0, &locals.position[0], arg0, arg1, arg2,
+    value = func_151602C0(&locals.settings, &locals.position[0], arg0, arg1, arg2,
                           arg3, 0xFF, 0, 4, arg5, arg6);
     if (value != 0) {
-        func_10022EC0((u8 *) value + 0x18, &locals.payload, 4);
+        func_10022EC0(value + 1, &locals.payload, 4);
     }
     return value;
 }

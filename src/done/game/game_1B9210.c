@@ -73,44 +73,16 @@ typedef struct Game1B9210Emitter {
     f32 z[2];
 } Game1B9210Emitter;
 
-typedef struct Game1B9210TrailPoint {
-    Vec3f position;
-    f32 velocity;
-    u16 angle;
-    u8 unk_12[2];
-} Game1B9210TrailPoint;
-
 typedef struct Game1B9210TrailLink {
     Game1B9210Emitter *owner;
     s8 index;
 } Game1B9210TrailLink;
 
-typedef struct Game1B9210TrailEffect {
-    u8 unk_0[4];
-    f32 x;
-    u8 unk_8[4];
-    f32 z;
-    f32 gravity;
-    u8 unk_14[4];
-    u8 flags;
-    u8 unk_19[7];
-    u8 state;
-    u8 unk_21[0x27];
+typedef struct Game1B9210TrailPayload {
+    TrailMotion motion;
     Game1B9210TrailLink link;
     Vec3f velocities[1];
-} Game1B9210TrailEffect;
-
-typedef struct Game1B9210Trail {
-    u8 unk_0[0x25];
-    u8 length;
-    u8 unk_26[6];
-    s8 count;
-    s8 tail;
-    s8 head;
-    u8 unk_2F[0x65];
-    Game1B9210TrailPoint *points;
-    Game1B9210TrailEffect *effect;
-} Game1B9210Trail;
+} Game1B9210TrailPayload;
 
 void func_1518BD60(u8 *arg0) {
     Game1B9210Emitter *emitter = (Game1B9210Emitter *)arg0;
@@ -122,7 +94,7 @@ void func_1518BD60(u8 *arg0) {
     f32 cosine;
     u32 angle;
     u8 index;
-    Game1B9210Trail *trail;
+    TrailEffect *trail;
     Game1B9210TrailLink *link;
     Game1B9210Model *model;
 
@@ -166,7 +138,7 @@ void func_1518BD60(u8 *arg0) {
                 if (index == 0) {
                 }
                 if (trail != NULL) {
-                    link = &trail->effect->link;
+                    link = &((Game1B9210TrailPayload *)trail->data)->link;
                     link->owner = emitter;
                     link->index = index;
                 }
@@ -181,9 +153,9 @@ void func_1518BD60(u8 *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-s32 func_1518C0B8(Game1B9210Trail *arg0) {
-    Game1B9210TrailEffect *effect;
-    Game1B9210TrailPoint *points;
+s32 func_1518C0B8(TrailEffect *arg0) {
+    Game1B9210TrailPayload *payload;
+    TrailMotionPoint *points;
     Game1B9210TrailLink *link;
     Vec3f *velocities;
     s32 i;
@@ -201,9 +173,9 @@ s32 func_1518C0B8(Game1B9210Trail *arg0) {
     u16 step;
 
     points = arg0->points;
-    effect = arg0->effect;
-    link = &effect->link;
-    velocities = effect->velocities;
+    payload = arg0->data;
+    link = &payload->link;
+    velocities = payload->velocities;
     i = arg0->tail;
     if (link->owner->model == NULL || link->owner->model->unk_0 == 0 ||
         link->owner->model->unk_1D4 == 0 || link->owner->model->unk_3B != link->owner->unk_28) {
@@ -228,40 +200,40 @@ s32 func_1518C0B8(Game1B9210Trail *arg0) {
         // RULE-EXCEPTION: in-place update, keeps addu t1,a2,t8 (base first) at 0x1518C288; &velocities[i] or velocities + i scores 10
         velocity = velocities;
         velocity += i;
-        points[i].velocity -= effect->gravity * D_800BE9A4;
-        velocity->x += effect->x * D_800BE9A4;
-        velocity->y += points[i].velocity;
-        velocity->z += effect->z * D_800BE9A4;
+        points[i].velocityY -= payload->motion.gravity * D_800BE9A4;
+        velocity->x += payload->motion.velocityX * D_800BE9A4;
+        velocity->y += points[i].velocityY;
+        velocity->z += payload->motion.velocityZ * D_800BE9A4;
         points[i].position.x = velocity->z * sine + (base.x + velocity->x * cosine);
         points[i].position.y = velocity->y + base.y;
         points[i].position.z = -(velocity->x * sine) + (base.z + velocity->z * cosine);
         i++;
-        if (i == arg0->length) {
+        if (i == arg0->capacity) {
             i = 0;
         }
     }
-    if (arg0->count < arg0->length - 1) {
+    if (arg0->count < arg0->capacity - 1) {
         angle = 0;
         step = 0;
         if (arg0->count != 0) {
             step = 0x1000 / arg0->count;
         }
         points[arg0->head].position = base;
-        points[arg0->head].velocity = 0;
+        points[arg0->head].velocityY = 0;
         velocities[arg0->head].x = 0;
         velocities[arg0->head].y = 0;
         velocities[arg0->head].z = 0;
         arg0->count++;
         arg0->head++;
-        if (arg0->head == arg0->length) {
+        if (arg0->head == arg0->capacity) {
             arg0->head = 0;
         }
         i = arg0->tail;
         while (i != arg0->head) {
-            points[i].angle = angle;
+            points[i].textureOffset = angle;
             i++;
             angle += step;
-            if (i == arg0->length) {
+            if (i == arg0->capacity) {
                 i = 0;
             }
         }
@@ -269,31 +241,31 @@ s32 func_1518C0B8(Game1B9210Trail *arg0) {
         f32 rotatedZ;
 
         rate = 1.0f / D_800BE9A4;
-        rotatedX = effect->x * cosine + effect->z * sine;
-        rotatedZ = effect->z * cosine - effect->x * sine;
+        rotatedX = payload->motion.velocityX * cosine + payload->motion.velocityZ * sine;
+        rotatedZ = payload->motion.velocityZ * cosine - payload->motion.velocityX * sine;
         offsetX = (base.x - link->owner->x[link->index]) * rate;
         offsetZ = (base.z - link->owner->z[link->index]) * rate;
-        effect->x = rotatedX + offsetX;
-        effect->z = rotatedZ + offsetZ;
-        if (effect->flags & 0x17) {
-            effect->state = 3;
+        payload->motion.velocityX = rotatedX + offsetX;
+        payload->motion.velocityZ = rotatedZ + offsetZ;
+        if (payload->motion.flags & 0x17) {
+            payload->motion.update = 3;
         } else {
-            effect->state = 2;
+            payload->motion.update = 2;
         }
     }
     return 1;
 }
-s32 func_1518C540(void *arg0) {
+s32 func_1518C540(TrailEffect *arg0) {
     s32 var_v1;
-    void *temp_v0;
+    TrailMotion *motion;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x98);
-    var_v1 = *(s16 *)((u8 *)arg0 + 0x1C);
+    motion = arg0->data;
+    var_v1 = arg0->timer;
     var_v1 *= 8;
     if (var_v1 >= 0x100) {
         var_v1 = 0xFF;
     }
-    *(s8 *)((u8 *)temp_v0 + 0x1B) = var_v1;
+    motion->alpha = var_v1;
     if ((var_v1 & 0xFF) < 0) {
         return 0;
     }
@@ -322,24 +294,18 @@ typedef struct Game1B9210EffectPacket {
 
 void func_1516865C(void *, u8, u8, u8, u8);
 
-typedef struct Game18C69CPosition {
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 padC[8];
-} Game18C69CPosition;
-s32 func_1518C57C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
+s32 func_1518C57C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     Game1B9210EffectPacket packet;
-    u8 *effect;
-    Game18C69CPosition *positions;
+    TrailMotion *motion;
+    TrailMotionPoint *points;
 
-    effect = *(u8 **)(arg0 + 0x98);
-    positions = *(Game18C69CPosition **)(arg0 + 0x94);
+    motion = arg0->data;
+    points = arg0->points;
     packet.field80 = 0;
     packet.field8A = 0x100;
-    packet.field8C = (s32)positions[*(s8 *)(arg0 + 0x2D)].x;
+    packet.field8C = (s32)points[arg0->tail].position.x;
     packet.field8E = (s32)arg4;
-    packet.field90 = (s32)positions[*(s8 *)(arg0 + 0x2D)].z;
+    packet.field90 = (s32)points[arg0->tail].position.z;
     packet.field92 = packet.field94 = (func_150ADA20() % 21U) + 0x23;
     packet.fieldA2 = -1;
     packet.fieldA0 = 0x12;
@@ -347,8 +313,8 @@ s32 func_1518C57C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     packet.fieldA1 = 0;
     packet.field96 = (s32)arg4;
     func_1516865C(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
-    func_15168800(&packet, arg0[0xC], arg0[1]);
-    effect[0x20] = 4;
+    func_15168800(&packet, arg0->unk_0C, arg0->link.group);
+    motion->update = 4;
     return 1;
 }
 
@@ -356,19 +322,19 @@ u8 func_151D8E20(void);
 f32 func_150ADA68(void);
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 
-s32 func_1518C69C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
+s32 func_1518C69C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                    s32 arg5) {
     Game1B9210EffectPacket packet;
-    u8 *effect;
-    Game18C69CPosition *positions;
+    TrailMotion *motion;
+    TrailMotionPoint *points;
 
-    effect = *(u8 **)(arg0 + 0x98);
-    positions = *(Game18C69CPosition **)(arg0 + 0x94);
+    motion = arg0->data;
+    points = arg0->points;
     packet.field80 = 0;
     packet.field8A = 0x100;
-    packet.field8C = (s32)positions[*(s8 *)(arg0 + 0x2D)].x;
+    packet.field8C = (s32)points[arg0->tail].position.x;
     packet.field8E = (s32)arg4;
-    packet.field90 = (s32)positions[*(s8 *)(arg0 + 0x2D)].z;
+    packet.field90 = (s32)points[arg0->tail].position.z;
     packet.field92 = packet.field94 = (func_150ADA20() % 21U) + 0x23;
     packet.fieldA2 = -1;
     packet.fieldA0 = 0x12;
@@ -376,18 +342,18 @@ s32 func_1518C69C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     packet.fieldA1 = 0;
     packet.field96 = (s32)arg4;
     func_1516865C(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
-    func_15168800(&packet, arg0[0xC], arg0[1]);
-    effect[0x20] = 4;
+    func_15168800(&packet, arg0->unk_0C, arg0->link.group);
+    motion->update = 4;
     {
         u8 kind;
         f32 position[3];
 
-        position[0] = positions[*(s8 *)(arg0 + 0x2D)].x;
+        position[0] = points[arg0->tail].position.x;
         position[1] = arg4;
-        position[2] = positions[*(s8 *)(arg0 + 0x2D)].z;
+        position[2] = points[arg0->tail].position.z;
         kind = func_151D8E20();
         func_151DBCBC(kind, func_150ADA68() * 40.0f + 100.0f, 0xFF,
-                      arg5, position, arg0[0xC], arg0[1]);
+                      arg5, position, arg0->unk_0C, arg0->link.group);
     }
     return 1;
 }

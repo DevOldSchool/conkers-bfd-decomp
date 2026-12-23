@@ -1,0 +1,513 @@
+#ifndef CONKER_GAME_EFFECTS_H
+#define CONKER_GAME_EFFECTS_H
+
+/* Include types.h first. */
+#include "game_collision.h"
+
+/*
+ * Effect objects. func_15167A68(type, group, size, ...) allocates one: a base
+ * structure that belongs to the code which draws and updates that kind of
+ * effect, followed at once by the payload of the unit that asked for it. The
+ * payload of `effect` is therefore `effect + 1`. The class table D_8008B4A8
+ * has one row per type, and the allocation sizes below come from the calls in
+ * the units named with each structure.
+ *
+ * Members called unk_NN have no established purpose. The width of a single one
+ * is what the ROM uses, except for a few bytes that no code was seen to touch;
+ * nor was any seen to touch the unk_NN arrays.
+ */
+
+/* What func_151462C8 needs to light an effect: a set of lights for each view. */
+typedef struct EffectLights {
+    s32 maxLights;
+    u8 count;
+    u8 unk_05[3];
+    void *lights[4];        // from func_1515D480(maxLights), one per view
+    void *ambient;          // from func_1515D440()
+    s32 mask;
+} EffectLights;
+
+/* Types 0x23 and 0x5F, game_1765E0.c. Runs a callback every frame and another when its timer ends. */
+typedef struct TimedEffect {
+    EffectLink link;
+    u8 unk_0C;              // the fifth argument of func_15167A68; events 0xF and 0x10 end the effects with one value
+    u8 flags;               // bit 0: count the timer down
+    s16 timer;
+    s8 expiredCallback;     // row of D_8008A4C0, -1 for none
+    s8 tickCallback;        // row of D_8008A4E8, -1 for none
+    s8 drawCallback;        // row of D_8008A670, -1 for none
+    u8 callbackSet;         // row of D_8008A688, D_8008A7B0 and D_8008A8D8
+    void *buffers[4];       // one vertex buffer per view, for draw callbacks that call func_151D5D60
+    u8 unk_24[4];
+} TimedEffect;              // size 0x28
+
+/*
+ * Type 0x27, game_1104D0.c. A point that moves to a target; shots fly from
+ * source to the ground under the path of the point. D_800D99D0 holds up to
+ * eight of these, and scripts name one by its index plus 1.
+ */
+typedef struct SweepEffect {
+    EffectLink link;
+    u8 unk_0C;              // the fifth argument of func_15167A68
+    u8 unk_0D[3];
+    Vec3f position;
+    Vec3f target;
+    Vec3f source;
+    f32 speed;              // units per 1/60 s
+    f32 startY;             // position.y at the start; nothing reads it
+    struct struct127 *targetActor;  // target follows this actor while it is not NULL
+    s32 unk_40;             // handed to func_151C229C for each shot
+    s32 overrunTimer;       // time left, in 1/60 s, after the point has passed an actor; 0 before
+    u8 index;               // in D_800D99D0; also 0 when all eight places were taken, and then the object is not in the table
+    u8 unk_49;
+    u16 soundHandle;        // from func_1000FA64, 0 for none
+    f32 shotRemainder;      // shots due but not fired yet, a fraction between updates
+    f32 unk_50;             // the same count for the calls of func_15103254 at source
+    Game71820Hit ground;    // under the last shot
+    Vec3f *targetPosition;  // target follows this while targetActor is NULL
+    s16 timer;              // time left, in 1/60 s; -0x63 for no limit
+} SweepEffect;              // size 0x80
+
+/* Types 0x22 and 0x4D, game_174BF0.c. A trail of points that follows a position. */
+typedef struct TrailEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    Vec3f position;
+    s16 timer;
+    u16 flags;              // bit 0: count the timer down
+    s32 callbackSet;        // row of D_8008A2F0, D_8008A340 and D_8008A390
+    s8 unk_24;              // row of D_8008A284, -1 for none
+    u8 capacity;            // points in the ring
+    u8 unk_26[2];
+    s32 unk_28;
+    s8 count;
+    s8 tail;                // the oldest point
+    s8 head;                // the next free place
+    u8 unk_2F;              // row of D_8008A200
+    u8 unk_30;              // row of D_8008A23C
+    u8 unk_31;              // row of D_8008A2A4
+    u8 unk_32[2];
+    EffectLights lights;
+    Vec3f unk_54;           // where func_151462C8 takes the light for
+    Game71820Hit ground;
+    void *buffers[4];
+    void *points;           // the ring, `capacity` entries, after the payload
+    void *data;             // the payload, `effect + 1`
+    u8 unk_9C[4];
+} TrailEffect;              // size 0xA0
+
+/* One point of a trail that TrailMotion draws. */
+typedef struct TrailMotionPoint {
+    Vec3f position;
+    f32 velocityY;
+    u16 textureOffset;
+    u8 unk_12[2];
+} TrailMotionPoint;
+
+/*
+ * Payload of the trails that func_15147DA0 makes and game_175250.c moves and draws. The caller's own data, if any,
+ * follows at `motion + 1`. The callbacks receive the TrailEffect; 0 stands for none.
+ */
+typedef struct TrailMotion {
+    f32 width;              // from the middle to each edge
+    f32 velocityX;
+    f32 velocityY;          // of a new point
+    f32 velocityZ;
+    f32 gravity;
+    f32 unk_14;
+    u8 flags;               // 0x40: fade out at the end
+    u8 texture;             // row of D_80091564
+    u8 intensity;           // of the env colour
+    u8 alpha;
+    s16 fadeOutStart;       // once the timer is below this, alpha is at most timer * fadeOutRate
+    s16 fadeOutRate;
+    u8 update;              // row of D_8008A3E0
+    u8 callback;            // row of D_8008A3F8
+    u8 endCallback;         // row of D_8008A42C
+    u8 hitCallback;         // row of D_8008A430
+    u8 hitCallback3;        // row of D_8008A450, used instead when ground.active is 3
+    u8 unk_25;              // the ninth argument of func_15147DA0; nothing reads it
+    u8 unk_26[2];
+    s32 renderFlags;
+    s32 geometrySet;
+    s32 geometryClear;
+    s32 renderMode;         // row of D_800A4AC8
+    s32 combineMode;        // row of D_800A4BA8
+    s32 renderFlags2;
+    s32 renderFlags3;
+    s8 primMode;            // see func_151441A4
+    s8 envMode;             // see func_151442FC
+    u8 unk_46[2];
+} TrailMotion;              // size 0x48
+
+/* Types 0x1B and 0x4A, game_169510.c. One textured quad that can fade out. */
+typedef struct QuadEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    s32 active;             // bit 0: update and draw
+    s32 unk_14;
+    s32 flags;              // bit 0: count the timer down
+    s16 timer;
+    u8 texture;
+    u8 callbackSet;         // row of D_80089EE8 and D_80089EF0
+    s32 frame;
+    s32 frameSpeed;
+    u8 alpha;
+    u8 intensity;           // of the colour
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
+    u8 unk_2E;
+    u8 unk_2F;
+    s32 unk_30;
+    s32 unk_34;
+    u8 viewMask;            // one bit per view
+    u8 unk_39;
+    s16 fadeTime;
+    s16 fadeRate;
+    u8 unk_3E[2];
+    u8 vertices[0x40];
+    u8 updateCallback;      // row of D_80089C70, 0 for none
+    u8 expiredCallback;     // row of D_80089CA8, 0 for none
+    u8 unk_82[2];
+    EffectLights lights;
+    Vec3f unk_A4;           // where func_151462C8 takes the light for
+} QuadEffect;               // size 0xB0
+
+/* Types 0x1C, 0x49 and 0x56, game_169510.c. A textured quad; its update and vertex callbacks decide what unk_40 and unk_4C mean. */
+typedef struct BeamEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    s32 active;             // bit 0: update and draw
+    s32 unk_14;
+    u8 texture;
+    u8 callbackSet;         // row of D_80089EF8 and D_80089F2C
+    u16 modes;
+    s16 timer;
+    u8 unk_1E;
+    u8 unk_1F;
+    s32 frame;
+    s32 frameSpeed;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
+    f32 width;
+    f32 height;
+    Vec3f position;
+    Vec3f unk_40;
+    Vec3f unk_4C;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;           // of the colour
+    u8 unk_5E;
+    u8 unk_5F;
+    s16 *visibility;
+    u8 viewMask;
+    u8 unk_65[3];
+    s32 unk_68;
+    s16 fadeTime;
+    s16 fadeRate;
+    u8 updateCallback;      // row of D_80089CB8, 0 for none
+    u8 updateCallback2;     // row of D_80089D60
+    u8 expiredCallback;     // row of D_80089E10
+    u8 vertexCallback;      // row of D_80089E1C
+    u8 unk_74;
+    u8 unk_75[3];
+    Game71820Hit ground;
+    EffectLights lights;
+    u8 unk_BC[4];
+    u8 templateVertices[0x40];
+    void *vertexBuffers[4];
+} BeamEffect;               // size 0x110
+
+/* What the makers of a LightEffect are given. func_1516037C copies the six bytes to `settings`. */
+typedef struct LightSettings {
+    u8 flags;               // bit 0: count the timer down and end with it; bit 1: destroying the effect frees the light too
+    s8 updateCallback;      // row of D_8008B0F0, -1 for none
+    s16 timer;              // in 1/60 s
+    u8 callbackSet;         // row of D_8008B150, D_8008B208 and D_8008B2B0
+    u8 unk_05;
+} LightSettings;
+
+/*
+ * Type 0x35, effects/light.c. Moves or changes a light of the level: func_151602C0 makes the light too, func_1516037C
+ * is given one. What follows the object depends on the callbacks.
+ */
+typedef struct LightEffect {
+    EffectLink link;
+    u8 unk_0C;              // the fifth argument of func_15167A68
+    u8 unk_0D;
+    LightSettings settings;
+    struct PointLight *light;
+} LightEffect;              // size 0x18
+
+/* The actor a light belongs to: payload of update row 10, and the start of others. */
+typedef struct LightOwner {
+    struct struct127 *actor;
+    u8 uniqueId;
+    u8 unk_05;              // row of D_8008B358 with callbackSet 0x15
+} LightOwner;
+
+/* Payload of update row 2, and of row 18 after its LightOwner: the range moves to targets picked at random. */
+typedef struct LightFlicker {
+    f32 middle;
+    f32 low;
+    f32 high;
+    f32 target;
+    f32 timer;
+    f32 duration;
+    f32 weight;
+    f32 value;
+} LightFlicker;
+
+/* Types 0x19 and 0x48, game_15F680.c. A model with its own motion. */
+typedef struct ModelEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    f32 unk_10;
+    f32 unk_14;
+    f32 unk_18;
+    f32 unk_1C;
+    Vec3f rotation;
+    Vec3f scale;
+    Vec3f position;
+    Vec3f velocity;
+    Vec3f rotationSpeed;
+    f32 gravity;
+    s32 flags;
+    s16 timer;
+    u16 unk_66;
+    u8 callbackSet;         // row of D_800899B0, D_800899D4 and D_800899F8
+    u8 unk_69[3];
+    s16 *visibility;
+    u8 alpha;
+    u8 unk_71;              // row of D_800898B0
+    u8 unk_72;              // row of D_80089914
+    u8 unk_73;              // row of D_80089934
+    u8 unk_74;              // row of D_80089970
+    u8 unk_75;              // row of D_80089974
+    u8 unk_76;              // row of D_8008997C
+    u8 unk_77;              // row of D_80089988
+    u8 unk_78;              // row of D_8008998C
+    s8 unk_79;              // row of D_800899A4, -1 for none
+    u8 unk_7A;
+    u8 unk_7B;
+    struct struct127 *actor;
+    u8 actorKey;            // the actor's unique_id
+    u8 unk_81;
+    s16 fadeTime;
+    s16 fadeRate;
+    u8 unk_86[2];
+    s32 soundHandle;
+    void *unk_8C;
+    u8 matrices[2][0x40];
+    Game71820Hit ground;
+    Vec3f origin;
+    f32 unk_140;
+    f32 unk_144;
+    u8 unk_148;
+    u8 unk_149;
+    s8 unk_14A;
+    u8 unk_14B;
+    EffectLights lights;
+    u8 unk_16C[4];
+} ModelEffect;              // size 0x170
+
+/* Types 0x2B, 0x47 and 0x52, game_15D730.c. A sprite with its own motion. */
+typedef struct SpriteEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    s32 unk_10;
+    s32 unk_14;
+    u16 modes;
+    s16 timer;
+    s32 frame;
+    s32 frameSpeed;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
+    u8 red2;
+    u8 green2;
+    u8 blue2;
+    u8 alpha;
+    u8 intensity;           // of the first colour
+    u8 texture;
+    s16 fadeTime;
+    s16 fadeRate;
+    s16 unk_32;
+    f32 unk_34;
+    f32 halfWidth;
+    f32 halfHeight;
+    Vec3f position;
+    Vec3f offset;
+    Vec3f velocity;
+    f32 gravity;
+    s32 flags;
+    s16 *visibility;
+    u8 unk_70;
+    u8 unk_71;
+    s8 unk_72;              // row of D_80089760, -1 for none
+    s8 unk_73;              // row of D_80089800, -1 for none
+    s8 unk_74;              // row of D_80089804, -1 for none
+    u8 callbackSet;         // row of D_80089814, D_80089844 and D_80089878
+    u8 viewMask;
+    u8 unk_77;
+    s16 minSize;
+    u8 unk_7A[2];
+    f32 maxSize;
+    Game71820Hit ground;
+    u8 unk_A4[4];
+} SpriteEffect;             // size 0xA8
+
+/* Type 0x2E, game_186080.c and game_1861B0.c. Follows the water, movement and animation state of an actor. */
+typedef struct ActorStateEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    s32 unk_10;
+    s32 unk_14;
+    struct struct127 *actor;
+    u8 actorKey;            // the actor's unique_id
+    u8 id;                  // row of D_8008B02C
+    u8 unk_1E[2];
+    Vec3f position;         // the actor's, as of the last update
+    u8 state[5];
+    u8 flags;
+    u8 unk_32[2];
+    Game71820Hit ground;    // what lies under the actor
+} ActorStateEffect;         // size 0x58
+
+/* Argument of func_1513B5E0, which copies it into the effect. */
+typedef struct MeshEffectParams {
+    u8 flags;               // 1: the effect ends when timer runs out, 2: only the views in viewMask draw it
+    s8 updateCallback;      // row of D_80089C18, -1 for none
+    s8 renderCallback;      // row of D_80089C28, -1 for none
+    u8 unk_03;
+    s16 timer;
+    u8 unk_06[2];
+    s32 unk_08;
+    s32 unk_0C;
+    s32 unk_10;
+    s32 unk_14;
+    s32 unk_18;
+    s32 unk_1C;
+    s32 unk_20;
+    u8 unk_24;
+    u8 unk_25;
+    u8 unk_26[0xA];
+    s32 unk_30;             // unk_30 and unk_34 tell func_1502B6BC which model to load
+    s32 unk_34;
+    u8 kind;                // row of D_80089C44 and D_80089C54
+    u8 viewMask;            // one bit per view
+    u8 unk_3A[2];
+} MeshEffectParams;         // size 0x3C
+
+/* The loaded model: its vertices, then its display list. */
+typedef struct MeshModel {
+    s32 displayList;        // address
+    u8 unk_04[0x24];
+    u8 vertices[1];
+} MeshModel;
+
+/*
+ * Types 0x38 and 0x54, game_168A90.c. A model with its own copies of the vertices, two per view. Those copies come
+ * right after this structure, so the payload is `verticesSize` bytes behind `effect + 1`.
+ */
+typedef struct MeshEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    MeshEffectParams params;
+    MeshModel *model;
+    s32 verticesSize;
+    s32 displayList;
+    void *vertices[2][4];   // by D_800BE9C0 and view
+    u8 matrices[2][0x40];   // by D_800BE9C0
+} MeshEffect;               // size 0xF8
+
+/*
+ * The payload of a MeshEffect whose updateCallback is 3 (func_150F2480) and renderCallback 6 (func_150F2518): the
+ * model stands at `position` and swings about the x and z axes.
+ */
+typedef struct MeshSwing {
+    f32 phaseX, phaseZ;     // radians
+    f32 speedX, speedZ;
+    f32 amplitudeX, amplitudeZ;
+    Vec3f position;
+    f32 angleX, angleZ;     // set by func_150F2480 every frame
+} MeshSwing;                // size 0x2C
+
+/* Types 0x57 and 0x5D, game_182140.c. A flat picture, placed relative to the centre of the view. */
+typedef struct ScreenEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    f32 x;
+    f32 y;
+    f32 halfWidth;
+    f32 halfHeight;
+    u8 texture;
+    u8 unk_21;
+    s16 timer;
+    u16 flags;
+    s16 fadeTime;
+    s16 fadeRate;
+    u8 unk_2A;              // row of D_8008AD04; func_151555AC also looks for effects by it
+    u8 env[4];              // this colour and prim: primMode and envMode pick which one is drawn as which
+    u8 prim[4];
+    u8 unk_33;
+    s32 renderFlags;
+    s32 geometrySet;
+    s32 geometryClear;
+    s32 renderMode;         // row of D_800A4AC8
+    s32 combineMode;        // row of D_800A4BA8
+    s32 renderFlags2;
+    s32 renderFlags3;
+    s8 primMode;            // see func_151441A4
+    s8 envMode;             // see func_151442FC
+    u8 unk_52[2];
+    u8 view;
+    u8 unk_55[3];
+    f32 scaleS;
+    f32 scaleT;
+    f32 offsetS;
+    f32 offsetT;
+    u8 unk_68;              // the low four bits: row of D_8008ACC8
+    u8 unk_69[7];
+} ScreenEffect;             // size 0x70
+
+/*
+ * What a class's event callback (func(effect, event, code)) receives. Codes 0,
+ * 4, 0x1A and 0x2A carry an object and, in unk_04, its key: with code 0 the
+ * object is going away and most effects that belong to it end. Code 0x49 carries
+ * the same, except that func_1502460C sends it with no event at all. Code 0x2D
+ * carries two objects that trade places, with their keys in unk_08 and unk_09.
+ * Other codes may use another layout.
+ */
+typedef struct EffectEvent {
+    union {
+        void *object;
+        struct struct127 *actor;
+        s32 address;        // the object, compared as a number
+        u8 key;             // callbackSet of the lights meant, codes 0x17, 0x18, 0x1C, 0x1F and 0x22 of a LightEffect
+    } subject;
+    union {
+        void *object;
+        struct struct127 *actor;
+        s32 address;
+        u8 key;
+    } unk_04;
+    u8 unk_08;
+    u8 unk_09;
+    u8 unk_0A[2];
+} EffectEvent;
+
+#endif

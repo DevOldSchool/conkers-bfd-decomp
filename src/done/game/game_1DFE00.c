@@ -151,34 +151,34 @@ Gfx *func_151B2974(Gfx *arg0, Game1DFE00Beam *arg1, s16 arg2) {
 void func_151B2EC4(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
-void func_151B2F04(u8 *arg0, u8 *arg1, u8 arg2) {
+void func_151B2F04(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_a2;
     s32 temp_v1;
     s32 replacement;
     u8 *temp_v0;
 
-    temp_v0 = (void *)(arg0 + 0x28);
+    temp_v0 = (u8 *)(arg0 + 1);
     if (arg2 == 0x2D) {
-        temp_v1 = *(s32 *)((u8 *)arg1 + 0);
+        temp_v1 = arg1->subject.address;
         temp_a2 = *(s32 *)temp_v0;
         if (temp_v1 == temp_a2) {
-            *(s32 *)temp_v0 = (s32) *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)temp_v0 + 4) = (u8) *(u8 *)((u8 *)arg1 + 9);
-        } else if ((replacement = *(s32 *)((u8 *)arg1 + 4)) == temp_a2) {
+            *(s32 *)temp_v0 = arg1->unk_04.address;
+            *(u8 *)((u8 *)temp_v0 + 4) = arg1->unk_09;
+        } else if ((replacement = arg1->unk_04.address) == temp_a2) {
             *(s32 *)temp_v0 = temp_v1;
-            *(u8 *)((u8 *)temp_v0 + 4) = (u8) *(u8 *)((u8 *)arg1 + 8);
+            *(u8 *)((u8 *)temp_v0 + 4) = arg1->unk_08;
         }
-        replacement = *(s32 *)(arg1 + 4);
-        temp_v1 = *(s32 *)arg1;
+        replacement = arg1->unk_04.address;
+        temp_v1 = arg1->subject.address;
         temp_a2 = *(s32 *)((u8 *)temp_v0 + 8);
         if (temp_v1 == temp_a2) {
             *(s32 *)((u8 *)temp_v0 + 8) = replacement;
-            *(u8 *)((u8 *)temp_v0 + 0xC) = (u8) *(u8 *)((u8 *)arg1 + 9);
+            *(u8 *)((u8 *)temp_v0 + 0xC) = arg1->unk_09;
             return;
         }
         if (replacement == temp_a2) {
             *(s32 *)((u8 *)temp_v0 + 8) = temp_v1;
-            *(u8 *)((u8 *)temp_v0 + 0xC) = (u8) *(u8 *)((u8 *)arg1 + 8);
+            *(u8 *)((u8 *)temp_v0 + 0xC) = arg1->unk_08;
         }
     }
 }

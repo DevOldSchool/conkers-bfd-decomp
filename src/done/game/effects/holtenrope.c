@@ -19,13 +19,8 @@ typedef struct HoltenRopePoint {
     Vec3f velocity;
 } HoltenRopePoint;
 
-typedef struct HoltenRopeTarget {
-    u8 unk_00[0xA4];
-    u8 mode;
-} HoltenRopeTarget;
-
 typedef struct HoltenRopeLink {
-    HoltenRopeTarget *target;
+    struct127 *target;
     u8 id;
 } HoltenRopeLink;
 
@@ -725,7 +720,7 @@ s32 func_151B498C(s32 arg0, u32 *arg1, u32 *arg2, u32 *arg3, u32 *arg4, u32 *arg
     *arg13 = 0x2B;
     return 1;
 }
-void func_1502EC34(u8 *, s32 *, s32 *, s32 *, s32 *);
+void func_1502EC34(struct127 *, s32 *, s32 *, s32 *, s32 *);
 
 u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
                  u32 *arg4, u32 *arg5, u32 *arg6, u32 *arg7,
@@ -735,15 +730,15 @@ u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
     HoltenRopeEffect *effect = (HoltenRopeEffect *)arg0;
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x5C that no instruction touches; without link the named homes sit one word higher (target at 0x5C not 0x58, score 44)
     HoltenRopeLink *link = &effect->link;
-    HoltenRopeTarget *target = link->target;
+    struct127 *target = link->target;
     s32 value0;
     s32 value1;
     s32 value2;
     s32 value3;
 
     result = 1;
-    func_1502EC34((u8 *)target, &value0, &value1, &value2, &value3);
-    if (target->mode & 1) {
+    func_1502EC34(target, &value0, &value1, &value2, &value3);
+    if (target->unk_A4 & 1) {
         *arg1 = 0x200005;
         *arg2 = 0x60600;
         *arg3 = value0;

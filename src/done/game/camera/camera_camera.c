@@ -1414,7 +1414,7 @@ void func_1512623C(u8 *arg0, u8 *arg1, s32 arg2, f32 *arg3, f32 *arg4,
 void func_15048758(f32 *);
 void func_150627D4(void *);
 void func_1510B32C(s32, f32, f32, f32);
-void func_151C9BA0(u8 *, s32);
+void func_151C9BA0(struct108 *, s32);
 s32 func_15127520(u8 *, s32, s32, s32, s32, s32, u16 *);
 typedef struct CameraCameraSoundRecord {
     u8 unk_0[0x2];
@@ -1494,7 +1494,7 @@ s32 func_15126378(struct108 *arg0) {
         radians = angle * 0.017453292f;
         func_151239CC(arg0, 1);
         state->firstPersonView = 2;
-        func_151C9BA0((u8 *)arg0, mode);
+        func_151C9BA0(arg0, mode);
         // RULE-EXCEPTION: reload, the reference reloads arg0->unk3D4 (lw a1,0x3D4(s0)) at 0x15126668 and 0x15126BCC; state in both calls scores 10514
         func_1512623C((u8 *)player, (u8 *)arg0->unk3D4, mode, &arg0->position.x, &arg0->position.y, &arg0->position.z,
                       arg0->unk5F0 & 0x10);

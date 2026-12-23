@@ -19,8 +19,8 @@ s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3);
 s32 func_150D5124(u8 *, s32, u32 *, s32, s32 *, s32, u16 *);
 
 typedef struct Game100810Link {
-    u8 *id;
-    u8 slot;
+    struct127 *actor;
+    u8 actorKey;            // the unique_id of the actor
     u8 active;
     u8 pad6[2];
     void *handle;
@@ -87,10 +87,10 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
 
-void func_150D3360(void *arg0, u8 arg1, s32 arg2) {
+void func_150D3360(struct127 *arg0, u8 arg1, s32 arg2) {
     Game100810Spawn spawn;
     Game100810Link owner;
-    void *object;
+    TrailEffect *object;
     Vec3f direction;
     Game100810Link *link;
 
@@ -104,9 +104,9 @@ void func_150D3360(void *arg0, u8 arg1, s32 arg2) {
     owner.active = 1;
     owner.effects[0] = 0;
     owner.effects[1] = 0;
-    owner.id = arg0;
-    owner.slot = *(u8 *)((u8 *)arg0 + 0x3B);
-    owner.handle = func_1503195C(arg0, (*(u8 *)((u8 *)arg0 + 4) == 0x48) ? 0x7A : 0x79, 0);
+    owner.actor = arg0;
+    owner.actorKey = arg0->unique_id;
+    owner.handle = func_1503195C(arg0, (arg0->id == 0x48) ? 0x7A : 0x79, 0);
     if (owner.handle == NULL) {
         return;
     }
@@ -124,17 +124,17 @@ void func_150D3360(void *arg0, u8 arg1, s32 arg2) {
     if (object == NULL) {
         return;
     }
-    link = *(Game100810Link **)((u8 *)object + 0x98);
+    link = object->data;
     func_10022EC0(link, &owner, 0x1C);
     if (D_8008FD8C < 5) {
-        func_1000FA64(0x5B3, *(f32 *)(link->id + 0x14), *(f32 *)(link->id + 0x18),
-                      *(f32 *)(link->id + 0x1C), 1000, 1000, 200, func_150D5124, (s32)link, 0x5B3, 0xC, 0);
+        func_1000FA64(0x5B3, link->actor->x_position, link->actor->y_position,
+                      link->actor->z_position, 1000, 1000, 200, func_150D5124, (s32)link, 0x5B3, 0xC, 0);
     }
-    func_1000FA64(0x5B4, *(f32 *)(link->id + 0x14), *(f32 *)(link->id + 0x18),
-                  *(f32 *)(link->id + 0x1C), 1000, 1000, 200, func_150D5124, (s32)link, 0x5B4, 0xC, 0);
-    if (D_8008FD8C < 7 || *(s32 *)((u8 *)arg0 + 0x318) != 0) {
-        func_1000FA64(0x5BC, *(f32 *)(link->id + 0x14), *(f32 *)(link->id + 0x18),
-                      *(f32 *)(link->id + 0x1C), 1000, 1000, 200, func_150D5124, (s32)link, 0x5BC, 0xC, 0);
+    func_1000FA64(0x5B4, link->actor->x_position, link->actor->y_position,
+                  link->actor->z_position, 1000, 1000, 200, func_150D5124, (s32)link, 0x5B4, 0xC, 0);
+    if (D_8008FD8C < 7 || arg0->camera != 0) {
+        func_1000FA64(0x5BC, link->actor->x_position, link->actor->y_position,
+                      link->actor->z_position, 1000, 1000, 200, func_150D5124, (s32)link, 0x5BC, 0xC, 0);
     }
     {
         Game100810EffectParameters glowParameters;
@@ -324,9 +324,9 @@ s32 func_150D3A68(Game100810Trail *arg0) {
 
     link = arg0->link;
     points = arg0->points;
-    actor = (struct127 *)link->id;
+    actor = link->actor;
     key = (s32)link->handle;
-    if (actor->interaction_state == 0 || actor->unique_id != link->slot) {
+    if (actor->interaction_state == 0 || actor->unique_id != link->actorKey) {
         return 0;
     }
     if (D_800BE9E4 > 0) {
@@ -466,7 +466,7 @@ s32 func_150D3FD4(Game100810Trail *arg0) {
     link = arg0->link;
     points = arg0->points;
     if (D_800C35EA[0] != 1) {
-        if (func_1515C0F8((struct Game1890A0State *)link->id, &object) != 0) {
+        if (func_1515C0F8((struct Game1890A0State *)link->actor, &object) != 0) {
             volume = func_15143E64(object);
         } else {
             volume = 0.0f;
@@ -587,7 +587,7 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
     }
     link = arg0->link;
     points = arg0->points;
-    owner = (Game100810TrailOwner *)link->id;
+    owner = (Game100810TrailOwner *)link->actor;
     if (owner->unk_1D4 == 0 || (owner->unk_74 & 0xF) == 0xF) {
         return gdl;
     }
@@ -731,26 +731,25 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
     return gdl;
 }
 
-typedef struct { u8 *a; u8 *b; u8 c8; u8 c9; } Game100810Msg;
-void func_150D49C0(u8 *arg0, Game100810Msg *arg1, u8 arg2) {
+void func_150D49C0(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game100810Link *link;
-    u8 *other;
+    struct127 *other;
 
-    link = *(Game100810Link **)(arg0 + 0x98);
+    link = arg0->data;
     if ((arg2 == 0) || (arg2 == 0x2E) || (arg2 == 3)) {
-        other = arg1->a;
-        if ((other == link->id) || (link->slot == *(u8 *)&arg1->b)) {
+        other = arg1->subject.actor;
+        if ((other == link->actor) || (arg1->unk_04.key == link->actorKey)) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        if (link->id == arg1->a) {
-            link->id = arg1->b;
-            link->slot = arg1->c9;
-            link->handle = func_1503195C(link->id, (link->id[4] == 0x48) ? 0x7A : 0x79, 0);
-        } else if (link->id == arg1->b) {
-            link->id = arg1->a;
-            link->slot = arg1->c8;
-            link->handle = func_1503195C(link->id, (link->id[4] == 0x48) ? 0x7A : 0x79, 0);
+        if (link->actor == arg1->subject.actor) {
+            link->actor = arg1->unk_04.actor;
+            link->actorKey = arg1->unk_09;
+            link->handle = func_1503195C(link->actor, (link->actor->id == 0x48) ? 0x7A : 0x79, 0);
+        } else if (link->actor == arg1->unk_04.actor) {
+            link->actor = arg1->subject.actor;
+            link->actorKey = arg1->unk_08;
+            link->handle = func_1503195C(link->actor, (link->actor->id == 0x48) ? 0x7A : 0x79, 0);
         }
     }
 }

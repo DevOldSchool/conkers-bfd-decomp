@@ -27,13 +27,6 @@ typedef struct Game119370Actor {
     u8 *matrices;
 } Game119370Actor;
 
-typedef struct Game119370Light {
-    u8 kind;
-    s8 mode;
-    s16 lifetime;
-    u8 field4;
-} Game119370Light;
-
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *,
                   void *, f32);
 void func_15145EA4(f32 **, f32 **, s32, s32);
@@ -55,7 +48,7 @@ s32 func_150EBEC0(Game119370Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 *output;
     Vec3f hit;
     f32 scatter[2];
-    Game119370Light light;
+    LightSettings light;
     s32 lightPosition[3];
     f32 motion[2];
     f32 random2;
@@ -113,17 +106,17 @@ s32 func_150EBEC0(Game119370Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
                               arg0, 1, 1, 0, 0, 0, 1, 3, 0x1A, 0.0f, 255, -1, 0, ((u8 *)&arg2)[3],
                               arg3);
         {
-            s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+            LightEffect *func_151602C0(LightSettings *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-            light.kind = 3;
-            light.mode = -1;
-            light.lifetime = func_150ADA20() % 3U + 3;
-            light.field4 = 0;
+            light.flags = 3;
+            light.updateCallback = -1;
+            light.timer = func_150ADA20() % 3U + 3;
+            light.callbackSet = 0;
             lightPosition[0] = position.x;
             lightPosition[1] = position.y;
             lightPosition[2] = position.z;
             scratch = func_150ADA20() % 13U + 90;
-            func_151602C0((u8 *)&light, lightPosition, scratch, 255, 255, 255, 255, 0, 0,
+            func_151602C0(&light, lightPosition, scratch, 255, 255, 255, 255, 0, 0,
                           ((u8 *)&arg2)[3], arg3);
         }
         motion[1] = (func_150ADA68() * 2586.0f + 1758.0f) * 0.001f;

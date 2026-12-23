@@ -216,7 +216,7 @@ void func_150F706C(Game124260Root *arg0) {
                 ((Game124260Child *)state->children[1])->mode = 3;
                 return;
             }
-            func_1502EA98(*(u8 **)state->pad10, 255, 0, 0, 127, 0, 16);
+            func_1502EA98(*(struct127 **)state->pad10, 255, 0, 0, 127, 0, 16);
             ((Game124260Child *)state->children[0])->mode = 3;
             ((Game124260Child *)state->children[1])->mode = -1;
         }

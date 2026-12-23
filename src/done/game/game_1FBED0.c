@@ -67,7 +67,7 @@ void *func_151CEAAC(void *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
         Game1FBED0Link link;
         Game1FBED0Spawn spawn;
     } locals;
-    void *result;
+    TrailEffect *result;
     s8 mode;
 
     locals.spawn.field15 = 0x19;
@@ -103,7 +103,7 @@ void *func_151CEAAC(void *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     result = func_15147A80(locals.spawn.position, (void *)0x28, 0x28,
                            0, 0xF, 0xF, 0, 0, 0, arg3, arg4);
     if (result != 0) {
-        func_10022EC0(*(void **)((u8 *)result + 0x98), &locals.link, 0x28);
+        func_10022EC0(result->data, &locals.link, 0x28);
     }
     return result;
 }

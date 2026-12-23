@@ -3097,7 +3097,7 @@ s32 func_1505C7D8(struct127 *actor, s32 attacker) {
 void func_1505B9C4(struct127 *arg0, struct127 *arg1, Game83300Move *arg2, Game83300Move *arg3, u8 arg4, s32 arg5, u8 arg6);
 void *func_1505C1A4(void *);
 
-s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3) {
+s32 func_1505D024(struct127 *arg0, s32 arg1, u16 arg2, s32 arg3) {
     s32 index;
     s32 result;
     s32 mask;
@@ -3108,17 +3108,17 @@ s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3) {
         return 0;
     }
     if (arg1 & 0x20000) {
-        if (((u8 *)arg0)[0x125]) {
+        if (arg0->immune) {
             return 0;
         }
     }
     if (arg1 & 0x40000) {
-        if (((u8 *)arg0)[0x104]) {
+        if (arg0->stunned) {
             return 0;
         }
     }
     if (!(arg1 & 0x100000)) {
-        if (!((u8 *)arg0)[0x1CA]) {
+        if (!arg0->health) {
             return 0;
         }
     }
@@ -3132,7 +3132,7 @@ s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3) {
     if (arg1 & 0x10000) {
         record = func_1505C1A4(D_800D154C);
     }
-    index = (struct127 *)arg0 - D_800CC2D0;
+    index = arg0 - D_800CC2D0;
     mask = 1 << index;
     result = mask;
     if (arg1 & 0x80000) {

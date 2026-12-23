@@ -688,24 +688,24 @@ s32 func_150BCBBC(u8 *arg0) {
     }
 }
 
-s32 func_150BCFB8(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
+s32 func_150BCFB8(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     f32 temp_fv0;
     f32 temp_fv1;
 
-    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) ((*(f32 *)((u8 *)arg0 + 0x10) * 1.1f) + arg4);
-    if (-2.0f < (temp_fv0 = *(f32 *)((u8 *)arg0 + 0x48))) {
-        *(f32 *)((u8 *)arg0 + 0x44) = 0.0f;
-        *(s32 *)((u8 *)arg0 + 0x60) = (s32) (*(s32 *)((u8 *)arg0 + 0x60) & ~0x6F);
-        *(f32 *)((u8 *)arg0 + 0x48) = 0.0f;
-        *(f32 *)((u8 *)arg0 + 0x4C) = 0.0f;
+    arg0->position.y = ((arg0->unk_10 * 1.1f) + arg4);
+    if (-2.0f < (temp_fv0 = arg0->velocity.y)) {
+        arg0->velocity.x = 0.0f;
+        arg0->flags = (arg0->flags & ~0x6F);
+        arg0->velocity.y = 0.0f;
+        arg0->velocity.z = 0.0f;
     } else {
-        temp_fv1 = *(f32 *)((u8 *)arg0 + 0x14);
-        *(f32 *)((u8 *)arg0 + 0x44) = (f32) (*(f32 *)((u8 *)arg0 + 0x44) * temp_fv1);
-        *(f32 *)((u8 *)arg0 + 0x48) = (f32) (-temp_fv0 * temp_fv1);
-        *(f32 *)((u8 *)arg0 + 0x4C) = (f32) (*(f32 *)((u8 *)arg0 + 0x4C) * temp_fv1);
-        *(f32 *)((u8 *)arg0 + 0x50) = (f32) (*(f32 *)((u8 *)arg0 + 0x50) * temp_fv1);
-        *(f32 *)((u8 *)arg0 + 0x54) = (f32) (*(f32 *)((u8 *)arg0 + 0x54) * temp_fv1);
-        *(f32 *)((u8 *)arg0 + 0x58) = (f32) (*(f32 *)((u8 *)arg0 + 0x58) * temp_fv1);
+        temp_fv1 = arg0->unk_14;
+        arg0->velocity.x = (arg0->velocity.x * temp_fv1);
+        arg0->velocity.y = (f32) (-temp_fv0 * temp_fv1);
+        arg0->velocity.z = (arg0->velocity.z * temp_fv1);
+        arg0->rotationSpeed.x = (arg0->rotationSpeed.x * temp_fv1);
+        arg0->rotationSpeed.y = (arg0->rotationSpeed.y * temp_fv1);
+        arg0->rotationSpeed.z = (arg0->rotationSpeed.z * temp_fv1);
     }
     return 1;
 }
@@ -798,7 +798,7 @@ typedef struct GameE8C10SmokeObject {
 
 void *func_10022EC0(void *, const void *, u32);
 void func_15143794(s16, s16, f32, void *);
-void func_1514470C(void *, Vec3f *);
+void func_1514470C(struct178 *, Vec3f *);
 void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 
@@ -1015,14 +1015,14 @@ s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     func_15147DA0(&emission.x, &emission.angle, 0, 1, 0xB, 0, 0, 0, 0, 0, 0, &emission.zero, 0, arg14, 1);
     return 1;
 }
-s32 func_150BDB3C(void *arg0) {
+s32 func_150BDB3C(TrailEffect *arg0) {
     s32 temp_t6;
-    void *temp_v0;
+    TrailMotion *motion;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x98);
-    temp_t6 = *(s16 *)((u8 *)arg0 + 0x1C) * 8;
-    if (temp_t6 < (s32) *(u8 *)((u8 *)temp_v0 + 0x1B)) {
-        *(u8 *)((u8 *)temp_v0 + 0x1B) = (u8) temp_t6;
+    motion = arg0->data;
+    temp_t6 = arg0->timer * 8;
+    if (temp_t6 < motion->alpha) {
+        motion->alpha = temp_t6;
     }
     return 1;
 }

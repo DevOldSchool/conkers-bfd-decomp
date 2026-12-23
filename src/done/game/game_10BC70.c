@@ -49,8 +49,8 @@ typedef struct Game10BC70Motion {
 typedef struct Game10BC70Link {
     s16 timer;
     u8 pad2[2];
-    s32 source;
-    s32 target;
+    struct178 *source;
+    struct178 *target;
 } Game10BC70Link;
 
 typedef struct Game10BC70Emitter {
@@ -65,7 +65,7 @@ typedef struct Game10BC70Emitter {
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void func_1514470C(s32, void *);
+void func_1514470C(struct178 *, void *);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 extern Game10BC70Pair D_800A0D00;
 

@@ -52,42 +52,6 @@ void func_15154C90(u8 *arg0) {
         func_1516972C(arg0);
     }
 }
-typedef struct Game182140Sprite {
-    u8 unk_00[0x10];
-    f32 x;
-    f32 y;
-    f32 halfWidth;
-    f32 halfHeight;
-    u8 texture;
-    u8 unk_21;
-    s16 timer;
-    u16 flags;
-    s16 unk_26;
-    s16 unk_28;
-    u8 group;
-    u8 env[4];
-    u8 prim[4];
-    u8 unk_33;
-    s32 mode;
-    s32 combineA;
-    s32 combineB;
-    s32 blend;
-    u8 unk_44[3];
-    u8 unk_47;
-    s32 unk_48;
-    s32 unk_4C;
-    s8 unk_50;
-    s8 unk_51;
-    u8 unk_52[2];
-    u8 view;
-    u8 unk_55[3];
-    f32 scaleS;
-    f32 scaleT;
-    f32 offsetS;
-    f32 offsetT;
-    u8 unk_68;
-} Game182140Sprite;
-
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
@@ -99,7 +63,7 @@ Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
+Gfx *func_15154D80(Gfx *gdl, ScreenEffect *sprite, s16 player) {
     s32 dsdx;
     u8 sync;
     f32 xl;
@@ -138,20 +102,20 @@ Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
         gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[texture], 0, (sprite->flags & 0x200) ? 0 : 2, 0, 0,
                              texture, 0, 0, &sync, (sprite->flags & 0x400) ? 0x3E : 3);
     }
-    gdl = func_15142B7C(gdl, sprite->combineA, sprite->combineB);
+    gdl = func_15142B7C(gdl, sprite->geometrySet, sprite->geometryClear);
     func_151441A4(&red, &green, &blue, &alpha,
         sprite->prim[0], sprite->prim[1], sprite->prim[2], sprite->prim[3],
         sprite->env[0], sprite->env[1], sprite->env[2], sprite->env[3],
-        sprite->unk_33, sprite->unk_50);
+        sprite->unk_33, sprite->primMode);
     func_151442FC(&red2, &green2, &blue2, &alpha2,
         sprite->prim[0], sprite->prim[1], sprite->prim[2], sprite->prim[3],
         sprite->env[0], sprite->env[1], sprite->env[2], sprite->env[3],
-        sprite->unk_33, sprite->unk_51);
+        sprite->unk_33, sprite->envMode);
     gdl = func_15142C10(gdl, red2, green2, blue2, alpha2, &sync);
     gdl = func_15142CF0(gdl, 0, 0, red, green, blue, alpha, &sync);
-    gdl = func_1513F4E4(gdl, sprite->unk_47, &sync);
-    gdl = func_15142FBC(gdl, sprite->mode | D_800D2C9C | 0x2000 | 0xC00 | sprite->unk_48 | sprite->unk_4C,
-                        D_800A4AC8[sprite->blend][0] | D_800A4AC8[sprite->blend][1], &sync);
+    gdl = func_1513F4E4(gdl, sprite->combineMode, &sync);
+    gdl = func_15142FBC(gdl, sprite->renderFlags | D_800D2C9C | 0x2000 | 0xC00 | sprite->renderFlags2 | sprite->renderFlags3,
+                        D_800A4AC8[sprite->renderMode][0] | D_800A4AC8[sprite->renderMode][1], &sync);
     x = view->center_x + sprite->x * view->spriteScaleX;
     y = view->center_y + sprite->y * view->spriteScaleY;
     width = sprite->halfWidth * view->spriteScaleX;
@@ -210,7 +174,7 @@ typedef struct Game182140Extent {
 void *func_10022EC0(void *, const void *, u32);
 s32 func_151555AC(f32 *, Game182140Extent *, s32 *, s32);
 
-/* What the callers fill in: Game182140Sprite from x on, without the callback byte at the end. */
+/* What the callers fill in: ScreenEffect from x on, up to unk_68. */
 typedef struct Game182140SpritePacket {
     f32 x;
     f32 y;
@@ -223,8 +187,8 @@ typedef struct Game182140SpritePacket {
     u8 unk_16[0x42];
 } Game182140SpritePacket;
 
-void *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 arg6) {
-    Game182140Sprite *sprite;
+ScreenEffect *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 arg6) {
+    ScreenEffect *sprite;
     Game182140Extent extent;
 
     if ((arg2 != 0) && (arg3 > 0)) {
@@ -234,7 +198,7 @@ void *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, 
             return NULL;
         }
     }
-    sprite = func_15167A68((((Game182140SpritePacket *)arg0)->flags & 0x20) ? 0x57 : 0x5D, arg6, arg4 + 0x70, 1, arg5, 1);
+    sprite = func_15167A68((((Game182140SpritePacket *)arg0)->flags & 0x20) ? 0x57 : 0x5D, arg6, arg4 + sizeof(ScreenEffect), 1, arg5, 1);
     if (sprite == NULL) {
         return NULL;
     }
@@ -244,10 +208,10 @@ void *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, 
     return sprite;
 }
 
-void func_15155564(void *arg0, s32 arg1, u8 arg2) {
+void func_15155564(ScreenEffect *arg0, s32 arg1, u8 arg2) {
     void (*temp_v0)(void *, s32, u8);
 
-    temp_v0 = D_8008AD04[*(u8 *)((u8 *)arg0 + 0x2A)];
+    temp_v0 = D_8008AD04[arg0->unk_2A];
     if (temp_v0 != 0) {
         temp_v0(arg0, arg1, arg2);
     }
@@ -257,35 +221,24 @@ typedef struct Game1555Pair {
 } Game1555Pair;
 
 extern Game1555Pair D_800A6030;
-typedef struct Game182140Object {
-    EffectLink link;
-    u8 unk_0C[0x10 - 0xC];
-    f32 x;
-    f32 y;
-    f32 halfWidth;
-    f32 halfHeight;
-    u8 unk_20[0x2A - 0x20];
-    u8 group;
-} Game182140Object;
-
 s32 func_151555AC(f32 *arg0, Game182140Extent *arg1, s32 *arg2, s32 arg3) {
     s32 j;
 
     for (j = 0; j < 2; j++) {
         Game1555Pair pair = D_800A6030;
-        Game182140Object *object;
-        Game182140Object *next;
+        ScreenEffect *object;
+        ScreenEffect *next;
         u8 index;
         s32 i;
         s32 found;
 
         for (index = 0; index < 2; index++) {
-            for (object = (Game182140Object *)D_800DCE50[j][pair.entries[index]]; object != 0; object = next) {
-                next = (Game182140Object *)object->link.next;
+            for (object = (ScreenEffect *)D_800DCE50[j][pair.entries[index]]; object != 0; object = next) {
+                next = (ScreenEffect *)object->link.next;
                 i = arg3;
                 found = 0;
                 while (i > 0 && found == 0) {
-                    if (object->group == arg2[i - 1]) {
+                    if (object->unk_2A == arg2[i - 1]) {
                         found = 1;
                     } else {
                         i--;
@@ -323,22 +276,22 @@ void func_1515572C(s32 arg0, u8 arg1) {
 typedef void (*Game182140Event)(void *, s32, u8);
 
 s32 func_15134CEC(void *);
-s32 func_1515B994(void *);
-s32 func_15135BF8(u8 *);
+s32 func_1515B994(ScreenEffect *);
+s32 func_15135BF8(ScreenEffect *);
 void func_151CB510(void *);
-s32 func_151CB970(u8 *);
-s32 func_150AFBF4(u8 *);
+s32 func_151CB970(ScreenEffect *);
+s32 func_150AFBF4(ScreenEffect *);
 s32 func_151CBBE0(u8 *);
-s32 func_151CBC60(u8 *);
+s32 func_151CBC60(ScreenEffect *);
 s32 func_151CC77C(void *);
 s32 func_150BE1C4(void *);
-void func_151CD224(u8 *);
+void func_151CD224(ScreenEffect *);
 s32 func_150CF800(void *);
 s32 func_150CFC60(void *);
 s32 func_150FB2E0(void *);
 void func_1515B62C(void *, s16 *, u8);
 void func_150CFBEC(u8 *, f32 *, u8);
-void func_151CAACC(void *, void **, u8);
+void func_151CAACC(ScreenEffect *, EffectEvent *, u8);
 
 /*
  * This unit's complete .data section, 0x8008AC70-0x8008AD28 plus end-of-object

@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_emission_descriptor_groups.md
  */
 
-f32 func_15144A74(void *, void *);                  /* extern */
+f32 func_15144A74(Vec3f *, Vec3f *);                  /* extern */
 s32 func_15144E80(void *, void *, void *, void *);  /* extern */
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);      /* extern */
 
@@ -685,7 +685,7 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 arg2) {
-    void *result;
+    BeamEffect *result;
     Vec3f basis1;
     f32 magnitude1, inverse1;
     Vec3f basis2;
@@ -756,7 +756,7 @@ void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 arg2) {
                                        (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1),
                                        arg0->field60, arg0->field64, 0x20, arg1, arg2);
                 if (result != NULL) {
-                    func_10022EC0((u8 *)result + 0x110, &motion, sizeof(motion));
+                    func_10022EC0((u8 *)(result + 1), &motion, sizeof(motion));
                 }
                 count--;
             } while (count != 0);
@@ -1832,7 +1832,7 @@ void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
 void *func_151541B8(void *arg0, f32 arg1, f32 arg2, f32 arg3,
                     f32 arg4, u8 arg5, s32 arg6) {
-    void *result;
+    ModelEffect *result;
     Game154884Descriptor descriptor;
     Game1541B8Extra extra;
     s8 mode;
@@ -1910,7 +1910,7 @@ void *func_151541B8(void *arg0, f32 arg1, f32 arg2, f32 arg3,
     descriptor.field54 = 0x12C;
     result = func_15132A4C(&descriptor, 0, 0, 0x18, arg5, arg6);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x170, &extra, 0x18U);
+        func_10022EC0((u8 *)(result + 1), &extra, 0x18U);
     }
     return result;
 }

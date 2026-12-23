@@ -235,7 +235,7 @@ void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_1519ED84(f32 *arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4) {
     Game1CBE20SpawnPacket packet;
     f32 *owner;
-    void *result;
+    BeamEffect *result;
 
     owner = arg0;
     packet.field0 = arg1;
@@ -272,7 +272,7 @@ void func_1519ED84(f32 *arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4) {
     result = func_1513D2F0((s32)&packet, (s32)&D_800A4AA0, 0x27, 0, 0,
                           0x17, 0, 3, 0xFF, 4, arg3, arg4);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x110, &owner, 4);
+        func_10022EC0((u8 *)(result + 1), &owner, 4);
     }
 }
 s32 func_1519EF04(void *arg0) {

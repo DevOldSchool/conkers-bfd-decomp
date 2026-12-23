@@ -148,7 +148,7 @@ s32 func_150CE200(void *);
 void func_150CE450(void *, s32);
 void func_151CB110(void *, void *);
 void func_150AF790(s32, s32);
-void func_151CB49C(void *, void *, u8);
+void func_151CB49C(void *, EffectEvent *, u8);
 void func_150CE694(void *, void *, u8);
 
 s32 (*D_8008B0D0[])(void *) = {

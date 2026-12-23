@@ -33,3 +33,11 @@ rom:0x2DE24 reloc:MIPS_LO16 symbol:D_8008857C
 // only its low byte. Every other user reads or writes the s16 at 0x8008FDCC.
 rom:0x1DDFE8 reloc:MIPS_HI16 symbol:D_8008FDCC addend:0x1
 rom:0x1DE184 reloc:MIPS_LO16 symbol:D_8008FDCC addend:0x1
+
+// func_1504CB98 loads the pointer D_800CC284 at 0x1504D9B8 and stores through it
+// at 0x1504DBC4/0x1504DBD4 with a zero offset. Splat carries an earlier `lui` of
+// the same register (0x1504D08C, whose partner is addiu %lo(D_800CC284)) across
+// the branch and names all three D_800D0000. Neither access has a relocation.
+rom:0x4D08C reloc:MIPS_HI16 symbol:D_800CC284
+rom:0x4DBC4 reloc:MIPS_NONE symbol:D_800D0000
+rom:0x4DBD4 reloc:MIPS_NONE symbol:D_800D0000

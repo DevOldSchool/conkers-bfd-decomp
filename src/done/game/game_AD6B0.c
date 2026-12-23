@@ -9,7 +9,7 @@
 void func_15080200(void) {
     D_800D1930 = D_800D1928 = D_800D192C = 0;
 }
-void func_15080430(u8 *, s32, s32);
+void func_15080430(struct127 *, s32, s32);
 s32 func_100126E8(u8 *, s32);
 
 void func_15080228(void) {
@@ -27,7 +27,7 @@ void func_15080228(void) {
                 if (var_a2 == 0) {
                     var_a2 = 0x14;
                 }
-                func_15080430((u8 *)&D_800CC2D0[D_800D18D0],
+                func_15080430(&D_800CC2D0[D_800D18D0],
                               buffer[3] - 1, var_a2);
             }
         } while (func_100126E8(buffer, 0x100) != 0);
@@ -35,29 +35,29 @@ void func_15080228(void) {
 }
 s32 func_151EF610(void);
 
-void func_15080348(u8 *arg0) {
+void func_15080348(struct127 *arg0) {
     s32 var_v1;
     s32 countdown;
 
     if ((D_800D1928 != 0) && (arg0 != 0)) {
         if (D_800D1928 == 1) {
             if (D_800427F0 < 0x3E8) {
-                arg0[0x1FF] = 0;
+                arg0->unk1FF = 0;
             } else {
-                arg0[0x1FF] = 1;
+                arg0->unk1FF = 1;
             }
         } else {
             var_v1 = D_800D192C;
             if (D_800427F0 >= 0x3E9) {
-                countdown = arg0[0x135];
+                countdown = arg0->unk_135;
                 var_v1 += 1;
                 countdown -= D_800BE9E4;
                 if (countdown < 0) {
                 if (var_v1 >= 5) {
                     var_v1 = 0;
                 }
-                arg0[0x134] = (s8)*(&D_8009BD10 + var_v1);
-                arg0[0x135] = (u8)((func_151EF610() % 7) + 4);
+                arg0->unk_134 = (s8)*(&D_8009BD10 + var_v1);
+                arg0->unk_135 = (u8)((func_151EF610() % 7) + 4);
                 D_800D192C = var_v1;
                 }
             }
@@ -65,21 +65,21 @@ void func_15080348(u8 *arg0) {
         D_800427F0 = 0;
     }
 }
-void func_1507E500(u8 *, s32, s32);
-s32 func_1507E968(void *);
+void func_1507E500(struct127 *, s32, s32);
+s32 func_1507E968(struct127 *);
 
-void func_15080430(u8 *arg0, s32 arg1, s32 arg2) {
+void func_15080430(struct127 *arg0, s32 arg1, s32 arg2) {
     s32 active;
 
     if (arg0 != 0) {
         if (func_1507E968(arg0) > 0) {
             if (arg1 == 0) {
                 D_800D1928 = 0;
-                *(s16 *)(arg0 + 0x72) = 0x14;
+                arg0->expressionTimer = 0x14;
                 func_1507E500(arg0, 0, 0xA);
                 return;
             }
-            *(u16 *)(arg0 + 0x72) = 0xFFFE;
+            arg0->expressionTimer = 0xFFFE;
             if (arg1 == 1) {
                 D_800D1928 = 2;
                 return;
@@ -98,7 +98,7 @@ void func_15080430(u8 *arg0, s32 arg1, s32 arg2) {
         active = arg1 != 0;
         D_800D1928 = active;
         if (active == 0) {
-            arg0[0x1FF] = 0;
+            arg0->unk1FF = 0;
         }
     }
 }

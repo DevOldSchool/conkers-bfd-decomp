@@ -150,7 +150,7 @@ void func_150DB9E0(void *arg0, s32 arg1, u8 arg2) {
 }
 
 
-void func_150DBC60(void *arg0) {
+void func_150DBC60(TimedEffect *arg0) {
     Game108E90Packet packet;
 
     packet.field00 = 177.90175f;
@@ -182,5 +182,5 @@ void func_150DBC60(void *arg0) {
     packet.field20 = 5.0f;
     packet.field14 = 0.32f;
     packet.field18 = 0.0f;
-    func_15152F70(&packet, *(u8 *)((u8 *)arg0 + 0xC));
+    func_15152F70(&packet, arg0->unk_0C);
 }

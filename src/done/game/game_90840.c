@@ -1178,8 +1178,8 @@ s32 func_1000FF90(void *, s32, s32);
 void func_10010630(u16, void *, s32, s32, s32);
 void func_10010720(u16, void *, s32, s32, s32, s32);
 s32 func_10010A3C(void *);
-void func_1507E7E4(void *, u8, u8, u16, s32);
-void func_1507EB4C(void *, s32);
+void func_1507E7E4(struct127 *, u8, u8, u16, s32);
+void func_1507EB4C(struct127 *, s32);
 void func_150FC438(void *, void *, u8, u8);
 s32 func_151F2CDC(void);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
@@ -2730,7 +2730,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
             actor->extension->currentAction = 0;
             actor->disable_run = 0xFF;
             actor->unk83 = 0;
-            func_1507EABC((struct GameAB760State *)actor);
+            func_1507EABC(actor);
         } else {
             s32 voices[2] = { 57, 53 };
 

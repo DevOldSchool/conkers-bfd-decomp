@@ -338,7 +338,7 @@ void func_150A7BC0(void *);
 void func_1511490C(void *, void *);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_1510F800(s32);
-void func_151150B0(s32);
+void func_151150B0(PlacedObject *);
 void func_15116058(PlacedObject *);
 void func_15116110(PlacedObject *);
 
@@ -370,7 +370,7 @@ void func_150045C4(s32 arg0) {
             func_10023A10(*D_80089250[D_800BE9C0] + (index << 6),
                          *D_80089250[other] + (index << 6), 0x40);
         }
-        if (object->update == (void (*)(PlacedObject *))func_151150B0) {
+        if (object->update == func_151150B0) {
             object->update = NULL;
         }
         if ((object->flags70 & 1) == 1) {

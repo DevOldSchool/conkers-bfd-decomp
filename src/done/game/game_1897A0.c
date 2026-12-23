@@ -16,8 +16,8 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 void *func_1515C2F0(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
-    void *temp_v0;
-    void *sp3C;
+    TrailEffect *temp_v0;
+    TrailEffect *sp3C;
 
     *(s32 *)((u8 *)arg0 + 0x10) = 0xA;
     temp_v0 = func_15147A80(arg0, (u8 *)arg1 + 0x40, 0x10, 8, 8, 8, 0, 0,
@@ -26,13 +26,9 @@ void *func_1515C2F0(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg
         return 0;
     }
     sp3C = temp_v0;
-    func_10022EC0(*(void **)((u8 *)temp_v0 + 0x98), (void *)arg2, 0x3C);
+    func_10022EC0(temp_v0->data, (void *)arg2, 0x3C);
     return sp3C;
 }
-
-typedef struct Game1897A0Position {
-    s32 values[3];
-} Game1897A0Position;
 
 typedef struct Game1897A0TrailPoint {
     Vec3f position;
@@ -72,26 +68,8 @@ typedef struct Game1897A0TrailSettings {
     s8 updateCallbackIndex; // into D_8008B084, -1 for none
 } Game1897A0TrailSettings;
 
-typedef struct Game1897A0Trail {
-    u8 pad0[0x10];
-    Vec3f position;
-    s16 timer;
-    u8 pad1E[7];
-    u8 capacity;
-    u8 pad26[6];
-    s8 count;
-    s8 tail;
-    s8 head;
-    u8 pad2F[0x25];
-    Vec3f unk_54;
-    u8 unk_60[0x24];
-    void *buffers[4];
-    Game1897A0TrailPoint *points;
-    Game1897A0TrailSettings *settings;
-} Game1897A0Trail;
-
-s32 func_1515C388(Game1897A0Trail *arg0) {
-    Game1897A0TrailSettings *settings = arg0->settings;
+s32 func_1515C388(TrailEffect *arg0) {
+    Game1897A0TrailSettings *settings = arg0->data;
     u8 callbackFailed = 0;
     Game1897A0TrailPoint *points = arg0->points;
     Vec3f initial;
@@ -135,20 +113,19 @@ s32 func_1515C388(Game1897A0Trail *arg0) {
 }
 typedef s32 (*Game1897A0ActionCallback)(void *, void *);
 
-s32 func_1515C534(void *arg0) {
+s32 func_1515C534(TrailEffect *arg0) {
     Game1897A0TrailSettings *settings;
-    Game1897A0Trail *trail = arg0;
     s32 callbackFailed;
     u32 count;
 
-    settings = trail->settings;
+    settings = arg0->data;
     callbackFailed = 0;
     if (settings->updateCallbackIndex != -1) {
         callbackFailed = (D_8008B084[settings->updateCallbackIndex](arg0, settings) == 0) & 0xFF;
     }
     if (callbackFailed == 0) {
         if (settings->flags & 4) {
-            s16 time = trail->timer;
+            s16 time = arg0->timer;
             s32 newValue;
 
             if (time < settings->fadeOutStart) {
@@ -158,7 +135,7 @@ s32 func_1515C534(void *arg0) {
                 }
             }
         }
-        if ((settings->flags & 8) && trail->timer < settings->widthDecayStart && settings->widthDecayPaused == 0) {
+        if ((settings->flags & 8) && arg0->timer < settings->widthDecayStart && settings->widthDecayPaused == 0) {
             count = D_800BE9E4;
             if (count != 0) {
                 do {
@@ -185,7 +162,7 @@ void func_151D5D60(void **, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-Gfx *func_1515C6F4(Game1897A0Trail *arg0, Gfx *gdl, s16 viewport) {
+Gfx *func_1515C6F4(TrailEffect *arg0, Gfx *gdl, s16 viewport) {
     Vtx *vertices;
     Game1897A0TrailSettings *settings;
     u8 changed;
@@ -210,7 +187,7 @@ Gfx *func_1515C6F4(Game1897A0Trail *arg0, Gfx *gdl, s16 viewport) {
     if (arg0->count >= 2) {
         func_151D5D60(arg0->buffers, viewport, (arg0->capacity * 2 + 10) * sizeof(Vtx), (void **)&vertices, NULL);
         if (vertices != NULL) {
-            settings = arg0->settings;
+            settings = arg0->data;
             changed = 1;
             eye = &D_800DBFF0[viewport].position;
             points = arg0->points;
@@ -344,7 +321,7 @@ Gfx *func_1515C6F4(Game1897A0Trail *arg0, Gfx *gdl, s16 viewport) {
     return gdl;
 }
 
-s32 func_1515CF9C(Game1897A0Trail *arg0, Game1897A0TrailSettings *arg1) {
+s32 func_1515CF9C(TrailEffect *arg0, Game1897A0TrailSettings *arg1) {
     s8 count;
 
     count = arg0->count;
@@ -363,17 +340,17 @@ s32 func_1515CF9C(Game1897A0Trail *arg0, Game1897A0TrailSettings *arg1) {
     }
     return 1;
 }
-s32 func_1515D030(void *arg0, s32 arg1) {
+s32 func_1515D030(TrailEffect *arg0, s32 arg1) {
     s32 var_v1;
     s8 temp_v0;
 
-    temp_v0 = *(s8 *)((u8 *)arg0 + 0x2C);
+    temp_v0 = arg0->count;
     var_v1 = 1;
     if (temp_v0 >= 3) {
-        *(s8 *)((u8 *)arg0 + 0x2C) = (s8) (temp_v0 - 1);
-        *(s8 *)((u8 *)arg0 + 0x2E) = (s8) (*(s8 *)((u8 *)arg0 + 0x2E) - 1);
-        if (*(s8 *)((u8 *)arg0 + 0x2E) < 0) {
-            *(s8 *)((u8 *)arg0 + 0x2E) = (s8) (*(u8 *)((u8 *)arg0 + 0x25) - 1);
+        arg0->count = (s8) (temp_v0 - 1);
+        arg0->head = (s8)(arg0->head - 1);
+        if (arg0->head < 0) {
+            arg0->head = (s8)(arg0->capacity - 1);
         }
     } else {
         var_v1 = 0;
@@ -381,11 +358,11 @@ s32 func_1515D030(void *arg0, s32 arg1) {
     return var_v1;
 }
 
-s32 func_1515D088(void *arg0) {
+s32 func_1515D088(struct178 *arg0) {
     s32 temp_v0;
     struct { void *owner; f32 value; s8 selector; } packet;
 
-    packet.selector = (s8)*(s32 *)((u8 *)arg0 + 0x18);
+    packet.selector = (s8)arg0->unk_18.w;
     temp_v0 = (u8)packet.selector;
     if ((temp_v0 < 0) || (temp_v0 >= 2)) {
         return 0;

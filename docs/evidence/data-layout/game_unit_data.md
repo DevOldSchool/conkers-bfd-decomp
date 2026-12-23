@@ -197,7 +197,7 @@ that other units read beyond it stay `extern`.
 | `game_205C90` | `0x8008FCC0`-`0x8008FCD0` | 4 | one-entry callback table |
 | `game_2062D0` | `0x8008FCD0`-`0x8008FD70` | 156 | three 13-entry callback tables |
 | `game_20B0D0` (partial) | `0x8008FEF0`-`0x8008FFC0` | 208 | menu counters and flags, nine RGB page colours, four `s8` row offsets, four menu selector bytes, `func_151E43DC`'s static `s8` stick position, and the per-mode byte and `f32` tables of `func_151E6C1C` |
-| `game_215960` (partial) | `0x8008FFC0`-`0x80090140` | 384 | two 13-entry mode callback tables, a display list, a sprite record, digit and power-of-ten tables, `func_151EB06C`'s static `s8` frame counter, `func_151EC3E8`'s static `u8` fade and sprite-id tables, two display lists, a resource pointer and a word |
+| `game_215960` (partial) | `0x8008FFC0`-`0x80090150` | 392 | two 13-entry mode callback tables, a display list, a sprite record, digit and power-of-ten tables, `func_151EB06C`'s static `s8` frame counter, `func_151EC3E8`'s static `u8` fade and sprite-id tables, two display lists, a resource pointer and a second sprite record |
 
 `game_1861B0` does not meet the end rule on references alone: its last
 referenced address is `0x8008B02C`. The five-entry table there points at the
@@ -301,12 +301,17 @@ this unit too: `func_151EDBDC` calls the display lists at `0x80090110` (pipe
 sync, texture on, end) and `0x80090128` (texture off, end) around its copies,
 `func_151EDF4C` sets and fills the resource pointer at `0x80090138`, which
 `func_151EE184` reads, and `func_151EEBE8` stores and reads the word at
-`0x8009013C`. The block at `0x80090140` (`0x01000040`, `0x00160002`, two zero
-words) has no code or data reference, and the id lists that the word table at
-`0x80082B24` points at begin at `0x80090150`; the end is placed at `0x80090140`, the nearest
-boundary that keeps only this unit's objects. Whether the globals from
-`0x80090140` on that this unit reads belong to the same object stays open; they
-remain `extern`. The two 13-entry tables at
+`0x8009013C`. That word starts a `TextureSource`: `func_151EEBE8` passes its
+address (`addiu` at `0x151EEFBC`) to `func_151ED430`, which reads the size at `+6`
+and `+8` (`lhu` at `0x151ED4B0` and `0x151ED4EC`) and the format after it, so the
+record (id 0, one frame, 64 by 22 texels, RGBA, 16-bit) ends at `0x80090148`. The
+two words from there to `0x80090150` are zero; no instruction forms their address
+and no data word holds it. The end is placed at `0x80090150`, the only 16-byte
+boundary between the record's end and the next referenced address, `0x80090150`
+itself: the id lists that `game_305D0`'s table at `0x80082B20` points at begin
+there, and this unit does not reference them.
+Whether the globals from `0x80090150` on that this unit reads belong to the same
+object stays open; they remain `extern`. The two 13-entry tables at
 `0x8008FFC0` and `0x8008FFF4` are indexed by the same mode byte
 `D_800E0B94` and hold this unit's functions. `0x80090060` is also read by
 `game_70200`, which keeps its `extern`. `func_151EB06C` keeps its frame counter at

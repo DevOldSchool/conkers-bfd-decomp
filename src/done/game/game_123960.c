@@ -36,17 +36,8 @@ typedef struct Game123960Object {
     u8 pad10[0x18];
     Game123960Effect effect;
 } Game123960Object;
-typedef struct Game123960Light {
-    u8 type;
-    s8 callback;
-    s16 duration;
-    u8 flags;
-    u8 pad05;
-} Game123960Light;
-
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15143134(f32 *, f32 *, s32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
 
 void func_150F64DC(Game123960Object *arg0) {
@@ -68,18 +59,18 @@ void func_150F64DC(Game123960Object *arg0) {
             count = (func_150ADA20() & 1) + 2;
             {
             f32 position[3];
-            Game123960Light light;
+            LightSettings light;
             s32 integerPosition[3];
             u8 color[4];
             func_15143134(D_800A1B30, position, actor->transform);
-            light.type = 3;
-            light.callback = -1;
-            light.duration = func_150ADA20() % 9U + 0xA;
-            light.flags = 0;
+            light.flags = 3;
+            light.updateCallback = -1;
+            light.timer = func_150ADA20() % 9U + 0xA;
+            light.callbackSet = 0;
             integerPosition[0] = (s32)position[0];
             integerPosition[1] = (s32)position[1];
             integerPosition[2] = (s32)position[2];
-            func_151602C0((u8 *)&light, integerPosition, func_150ADA20() % 61U + 0x3C,
+            func_151602C0(&light, integerPosition, func_150ADA20() % 61U + 0x3C,
                 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->flags0C, arg0->flags01);
             do {
                 color[0] = 0xA0;
