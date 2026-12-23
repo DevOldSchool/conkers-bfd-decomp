@@ -1,0 +1,97 @@
+# Original object boundaries inside completed GAME units
+
+Some mapped GAME units hold two original objects. This page records each such
+boundary that has been registered, the evidence for it, and what the evidence
+does not show. The splits were registered with
+`./conker split-source-unit --completed-evidence` (see the
+[workflow](../../../decompilation-workflow.md#source-unit-boundaries-and-integration)).
+Extending that command to completed units and registering these boundaries was
+decided by the coordinating session on 2026-12-24 under the user's mandate; it
+is not a maintainer ruling.
+
+## Rule
+
+The rule and its compile tests are on
+[GAME `.rodata` tables](../../data-layout/game_rodata_tables.md):
+
+- IDO 5.3 writes an object's `.rodata` as its `const` objects and strings in
+  source order, then its float literals and switch tables. A `const` table
+  cannot follow a literal inside one object; a switch table can.
+- Each object's `.text` and `.rodata` are 16-byte aligned sections, padded
+  with zero bytes to a multiple of 16. An object begins only on a 16-byte
+  address in both.
+- A float literal exists only where a function of the object loads it, and the
+  literals of one object stand next to each other.
+
+So a unit's `.rodata` that reads literal, eight or more zero bytes up to a
+16-byte address, then more tables or literals, is the `.rodata` of two
+objects: the zero bytes are the first object's section padding. (Four zero
+bytes alone can stand inside one object, in front of an 8-byte aligned
+`double`.) The second object's code starts at a function on a 16-byte code
+address after the last function that loads a literal of the first part and no
+later than the first function that reads the second part. A `const` table says
+less about the functions than a literal does: another object can read it.
+
+The code does not show these boundaries. Mapped units were already cut where
+the code has padding between two objects; in each case below the first
+object's code ends exactly on a 16-byte address, so no padding stands there.
+The word in front of each boundary function is the delay slot of the previous
+function's `jr $ra`, whether it is zero or not.
+
+## What registering a boundary checks
+
+The command compiles each half alone with the project's flags and applies its
+relocations at its ROM addresses. It keeps nothing it wrote unless, for both
+halves, the whole
+`.text` section equals the ROM at the half's code address and the whole
+`.rodata` section, its padding included, equals the ROM at the half's data
+address. The same holds for `.data` where the unit has a reviewed placement
+for it: each half's whole `.data` section equals the ROM, the second half's
+follows the first's, and together they fill the placement. A half that would
+need a section trimmed or a split layout is refused. So is an `extern` that
+stands for the unit's own data: one that reaches, with its offset, into the
+half's own `.rodata` or `.data`, or into the range around the unit's `.rodata`
+in which no other unit has a placement. The second case is needed because a
+half whose literals are all read through `extern` has no `.rodata` of its own
+to compare.
+
+A variable defined above the unit's first function is taken as the first
+object's: its definition is not copied into the new file. One that belongs to
+the second object has to be written between the two objects' functions before
+the split is run.
+
+That check shows the two halves are possible objects. It does not show they
+are the original ones: two objects joined at a different function could pass
+it too. A boundary is registered here only where one function start fits, as
+the table shows.
+
+## Registered boundaries
+
+| Unit | New unit | Boundary function | First object's `.rodata` | Second object's `.rodata` | Function starts that fit |
+| --- | --- | --- | --- | --- | --- |
+
+None yet.
+
+## Seams not registered
+
+The ROM shows these by the same reading. None is registered; a seam whose
+halves link is not registered for that reason alone.
+
+| Unit | First object's `.rodata` ends | Function starts that fit | Why not registered |
+| --- | --- | --- | --- |
+| `game_11D830` | `0x800A18B8`, zero bytes to `0x800A18C0` | `func_150F1A00` | the first half is not a whole object: its `.rodata` starts at `0x800A1838`, off a 16-byte address, and continues the data of the units before it |
+| `game_EF410` | `0x800A0294`, zero bytes to `0x800A02A0` | `func_150C29F0` | `func_150C2424` takes the address of a literal of the first half through an `extern`; writing the literal is function work |
+| `game_EF410` | `0x800A0318`, zero bytes to `0x800A0320` | `func_150C3160`, `func_150C3230` | two starts fit |
+| `game_3F820` | `0x80096564`, zero bytes to `0x80096570` | `func_15012470`, `func_150124A0` | two starts fit |
+| `game_13F9D0` | `0x800A2F58`, zero bytes to `0x800A2F60` | `func_15112A80`, `func_15113180`, `func_15114050` | three starts fit |
+| `game_18A8F0` | `0x800A6528`, zero bytes to `0x800A6530` | `func_1515F170`, `func_1515F1B0`, `func_1515F270`, `func_1515F850` | four starts fit |
+| `game_16EE20` | `0x800A5478`, zero bytes to `0x800A5480` | `func_151422C0`, `func_15142600`, `func_151429E0`, `func_15142A80` | four starts fit |
+| `game_B21B0` | `0x8009D968`, zero bytes to `0x8009D970` | `func_15085410`, `func_15085420`, `func_15085430`, `func_15085710` | four starts fit; the second part starts with a switch table, so this seam rests on the eight zero bytes alone |
+
+An object whose `.rodata` is already a multiple of 16 bytes long leaves no
+zero bytes, so this reading does not find every boundary. One such candidate
+is known: `game_14F8F0` has seven literals at `0x800A3480`, four zero bytes,
+then one literal at `0x800A34A0`, on a 16-byte address, loaded by
+`func_15122980`, which starts on a 16-byte address and is the second of the
+unit's two functions. Four zero bytes are below the eight this page asks for,
+so it is listed here and not registered.

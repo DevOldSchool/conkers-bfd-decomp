@@ -3013,6 +3013,603 @@ def withdraw_source_unit(args: argparse.Namespace) -> None:
     print(f"Withdrew boundary {args.source}; retained {len(members)} raw function work items.")
 
 
+GAME_RODATA_SCRIPT = "config/game/us-rodata.ld"
+DATA_OWNERS_FILE = "config/data/us.json"
+SPLIT_SYMBOL_FILES = ("config/symbols/game-us.txt", "config/symbols/us.txt")
+
+
+def file_scope_statements(text: str) -> list[tuple[int, int]]:
+    """Spans of the statements written at file scope in C text, each up to its closing `;`.
+
+    Comments, string and character literals and preprocessor lines are stepped
+    over, and braces are counted, so an initializer or a struct body stays
+    inside its statement. A span starts at the statement's first character.
+    """
+
+    spans: list[tuple[int, int]] = []
+    start = None
+    depth = 0
+    index = 0
+    line_start = True
+    while index < len(text):
+        char = text[index]
+        if text.startswith("/*", index):
+            end = text.find("*/", index + 2)
+            index = len(text) if end < 0 else end + 2
+            continue
+        if text.startswith("//", index):
+            end = text.find("\n", index)
+            index = len(text) if end < 0 else end
+            continue
+        if char == "#" and line_start and start is None:
+            while index < len(text):
+                end = text.find("\n", index)
+                if end < 0:
+                    index = len(text)
+                    break
+                index = end + 1
+                if not text[:end].rstrip(" \t\r").endswith("\\"):
+                    break
+            continue
+        if char in "\"'":
+            index += 1
+            while index < len(text) and text[index] != char:
+                index += 2 if text[index] == "\\" else 1
+            index += 1
+            line_start = False
+            continue
+        if char == "\n":
+            line_start = True
+            index += 1
+            continue
+        if not char.isspace():
+            line_start = False
+            if start is None:
+                start = index
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+            elif char == ";" and depth == 0:
+                spans.append((start, index + 1))
+                start = None
+        index += 1
+    return spans
+
+
+def drop_object_definitions(text: str, names: set[str]) -> tuple[str, list[str]]:
+    """Remove the file-scope definitions of the objects `names` from C text.
+
+    A split copies the declarations above the first function into the new
+    file. A variable defined there belongs to the first object, so its
+    definition must not be copied: the second object would hold it again.
+    Returns the text without those statements and the names removed. `extern`
+    declarations and typedefs are kept.
+    """
+
+    removed: list[str] = []
+    pieces: list[str] = []
+    position = 0
+    for start, end in file_scope_statements(text):
+        statement = text[start:end]
+        if re.match(r"(?:typedef|extern)\b", statement):
+            continue
+        bare = re.sub(r"/\*.*?\*/|//[^\n]*", " ", statement, flags=re.S)
+        found = [name for name in names
+                 if re.search(rf"\b{re.escape(name)}\b\s*(?:\[[^\]]*\]\s*)*(?:=|;)", bare)]
+        if not found:
+            continue
+        removed += found
+        line_end = text.find("\n", end)
+        stop = end if line_end < 0 or text[end:line_end].strip() else line_end + 1
+        pieces.append(text[position:start])
+        position = stop
+    pieces.append(text[position:])
+    return "".join(pieces), removed
+
+
+def defined_data_objects(candidate: bytes) -> set[str]:
+    """Names of the variables and constants one compiled object defines in its data sections."""
+
+    from objdiff_candidate import Elf
+
+    obj = Elf(candidate)
+    names = set()
+    for name, _value, _size, info, _other, shndx in obj.symbols:
+        if (name and info & 0xF != 3 and 0 < shndx < len(obj.names)
+                and obj.names[shndx] in (".data", ".rodata", ".bss", ".sdata", ".sbss")):
+            names.add(name)
+    return names
+
+
+def compile_split_half(source_path: Path) -> bytes:
+    """Compile one half alone with the project compiler and return its object."""
+
+    import tempfile
+
+    relative = source_path.relative_to(ROOT)
+    with tempfile.TemporaryDirectory(dir=ROOT / "build") as directory:
+        output = Path(directory) / "half.o"
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "compile_c.py"), "--profile", "us",
+             "--output", str(output), str(relative)],
+            cwd=ROOT, capture_output=True, text=True,
+        )
+        if result.returncode or not output.is_file():
+            errors = [line for line in result.stderr.splitlines() if "rror" in line][-3:]
+            raise ProjectStateError(
+                f"{relative} does not compile alone: " + (" | ".join(errors) or "compiler failed")
+            )
+        return output.read_bytes()
+
+
+def game_rom_readers(code_base: int):
+    """Return readers of the checksum-validated US GAME code and data images by address."""
+
+    import rzip_archive
+    import verify_game_rodata
+
+    layout = json.loads((ROOT / "config" / "rzip_layouts.json").read_text())["profiles"]["us"]
+    rom, _ = rzip_archive.normalize_rom((ROOT / layout["default_rom"]).read_bytes())
+    if hashlib.sha1(rom).hexdigest() not in layout["normalized_sha1"]:
+        raise ProjectStateError("a completed split needs a checksum-validated US ROM")
+    code = rzip_archive.parse_game_archive(
+        rom[int(layout["game_start"], 0):int(layout["game_end"], 0)]
+    ).code
+    data, data_base = verify_game_rodata.rom_game_data()
+
+    def read(image: bytes, base: int):
+        def reader(address: int, size: int) -> bytes:
+            start = address - base
+            if start < 0 or start + size > len(image):
+                raise ProjectStateError(f"0x{address:08X} lies outside the GAME image")
+            return image[start:start + size]
+        return reader
+
+    return read(code, code_base), read(data, data_base)
+
+
+def split_external_addresses() -> dict[str, int]:
+    """Addresses of the symbols the reviewed symbol files name."""
+
+    result: dict[str, int] = {}
+    for name in SPLIT_SYMBOL_FILES:
+        path = ROOT / name
+        if path.is_file():
+            for symbol, address in re.findall(
+                r"^\s*([A-Za-z_.$][\w.$]*)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", path.read_text(), re.M
+            ):
+                result.setdefault(symbol, int(address, 16))
+    return result
+
+
+def game_rodata_placements(script: str, stem: str) -> list[tuple[str, int, str]]:
+    """Reviewed `.rodata` placements of one GAME object: (output section, address, input section)."""
+
+    pattern = (rf"\.(game_rodata_\w+)\s+0x([0-9A-Fa-f]+)\s+\(INFO\)\s*:\s*SUBALIGN\(4\)\s*"
+               rf"\{{\s*\*{re.escape(stem)}\.o\((\.rodata[\w.]*)\);?\s*\}}")
+    return [(match[1], int(match[2], 16), match[3]) for match in re.finditer(pattern, script)]
+
+
+def game_placement_pattern(stem: str | None, section: str) -> re.Pattern[str]:
+    """One whole placement statement of `us-rodata.ld`, on one line or several.
+
+    Groups: output section, address, object stem, input section.
+    """
+
+    obj = r"\w+" if stem is None else re.escape(stem)
+    return re.compile(
+        rf"[ \t]*\.(game_rodata_\w+)\s+0x([0-9A-Fa-f]+)\s+\(INFO\)\s*:\s*SUBALIGN\(4\)\s*"
+        rf"\{{\s*\*({obj})\.o\(({section})\);?\s*\}}[ \t]*\n")
+
+
+def remove_placement_claims(script: str, names: set[str]) -> str:
+    """Remove the base symbols, payload sizes and size assertions of the output sections `names`."""
+
+    for name in names:
+        script = re.sub(rf"(?m)^[ \t]*__{name}_(?:base|payload_size)\s*=[^;\n]*;[ \t]*\n", "", script)
+        script = re.sub(rf"(?m)^[ \t]*ASSERT\(SIZEOF\(\.{name}\)[^\"]*\"[^\"]*\"\s*\)[ \t]*;?[ \t]*\n", "", script)
+    return script
+
+
+def game_rodata_own_ground(script: str, stem: str, rodata_start: int) -> tuple[int, int]:
+    """The address range around `rodata_start` in which no other object has a reviewed `.rodata` placement.
+
+    It runs from the end of the nearest placement below to the start of the
+    nearest one above. An `extern` of the unit that reaches into it stands for
+    data that only this unit can define.
+    """
+
+    below: list[int] = []
+    above: list[int] = []
+    for match in game_placement_pattern(None, r"\.rodata[\w.]*").finditer(script):
+        if match[3] == stem:
+            continue
+        address = int(match[2], 16)
+        if address > rodata_start:
+            above.append(address)
+            continue
+        size = re.search(rf"ASSERT\(SIZEOF\(\.{match[1]}\)\s*==\s*0x([0-9A-Fa-f]+)", script)
+        below.append(min(address + (int(size[1], 16) if size else 0), rodata_start))
+    return (max(below) if below else rodata_start, min(above) if above else rodata_start)
+
+
+def rewrite_split_rodata_placements(
+    script: str, stem: str, halves: list[tuple[str, int, int]], comment: str | None = None
+) -> str:
+    """Replace every reviewed `.rodata` placement of `stem` by one whole placement per half.
+
+    `halves` holds (object stem, address, section size) for each half that has
+    a `.rodata`. The size asserted is the whole section, so nothing is trimmed.
+    The new lines take the place of the unit's first placement and keep the
+    comment above it; a comment line directly above a later piece of a split
+    layout goes with that piece. A unit that had no placement gets its halves,
+    under `comment`, after the `.rodata` placement with the nearest lower
+    address; the script is not in address order.
+    """
+
+    inserted = "".join(
+        f"    .game_rodata_{name.removeprefix('game_').lower()} 0x{address:08X} (INFO) : "
+        f"SUBALIGN(4) {{ *{name}.o(.rodata) }}\n"
+        for name, address, _ in halves
+    )
+    matches = list(game_placement_pattern(stem, r"\.rodata[\w.]*").finditer(script))
+    names = {match[1] for match in matches}
+    if matches:
+        pieces: list[str] = []
+        position = 0
+        for index, match in enumerate(matches):
+            start = match.start()
+            if index:
+                line = script.rfind("\n", 0, max(start - 1, 0)) + 1
+                if line >= position and re.fullmatch(r"[ \t]*/\*[^\n]*\*/[ \t]*\n", script[line:start]):
+                    start = line
+            pieces.append(script[position:start])
+            if not index:
+                pieces.append(inserted)
+            position = match.end()
+        pieces.append(script[position:])
+        text = "".join(pieces)
+    else:
+        others = list(game_placement_pattern(None, r"\.rodata[\w.]*").finditer(script))
+        if not others:
+            raise ProjectStateError("config/game/us-rodata.ld has no .rodata placement to follow")
+        first_address = min(address for _, address, _ in halves) if halves else 0
+        lower = [match for match in others if int(match[2], 16) < first_address]
+        position = (max(lower, key=lambda match: int(match[2], 16)).end() if lower else others[0].start())
+        note = f"    /* {comment} */\n" if comment else ""
+        text = script[:position] + note + inserted + script[position:]
+    new_names = {f"game_rodata_{name.removeprefix('game_').lower()}" for name, _, _ in halves}
+    text = remove_placement_claims(text, names | new_names).rstrip("\n") + "\n"
+    for name, _, size in halves:
+        text += (f"ASSERT(SIZEOF(.game_rodata_{name.removeprefix('game_').lower()}) == 0x{size:X}, "
+                 f"\"{name} whole .rodata section changed\")\n")
+    return text
+
+
+def game_data_placement(script: str, stem: str) -> tuple[str, int, int] | None:
+    """Reviewed `.data` placement of one GAME object: (output section, address, asserted size)."""
+
+    match = game_placement_pattern(stem, r"\.data").search(script)
+    if match is None:
+        return None
+    size = re.search(rf"ASSERT\(SIZEOF\(\.{match[1]}\)\s*==\s*0x([0-9A-Fa-f]+)", script)
+    if size is None:
+        raise ProjectStateError(f"{stem}: the .data placement has no size assertion")
+    return match[1], int(match[2], 16), int(size[1], 16)
+
+
+def rewrite_split_data_placements(
+    script: str, stem: str, halves: list[tuple[str, int, int]]
+) -> str:
+    """Replace the reviewed `.data` placement of `stem` by one whole placement per half.
+
+    `halves` holds (object stem, address, section size) for each half that has
+    a `.data`. The new lines and assertions take the place of the old ones. The
+    payload-size symbol is dropped: without it the whole section is compared
+    with the ROM.
+    """
+
+    match = game_placement_pattern(stem, r"\.data").search(script)
+    if match is None:
+        raise ProjectStateError(f"{stem} has no reviewed .data placement to replace")
+    old = match[1]
+    names = {name: f"game_rodata_{name.removeprefix('game_')}_data" for name, _, _ in halves}
+    claim = re.search(rf"(?m)^[ \t]*ASSERT\(SIZEOF\(\.{old}\)[^\"]*\"[^\"]*\"\s*\)[ \t]*;?[ \t]*\n", script)
+    if claim is None or claim.start() < match.end():
+        raise ProjectStateError(f"{stem}: the .data size assertion does not follow its placement")
+    placed = "".join(f"    .{names[name]} 0x{address:08X} (INFO) : SUBALIGN(4) {{ *{name}.o(.data) }}\n"
+                     for name, address, _ in halves)
+    claims = "".join(f"ASSERT(SIZEOF(.{names[name]}) == 0x{size:X}, \"{name} whole .data section changed\")\n"
+                     for name, _, size in halves)
+    tail = remove_placement_claims(script[claim.end():], {old} | set(names.values()))
+    return (script[:match.start()] + placed
+            + remove_placement_claims(script[match.end():claim.start()], {old} | set(names.values()))
+            + claims + tail)
+
+
+def rewrite_split_data_owners(
+    content: str, source: str, halves: list[tuple[str, int]], section: str = ".rodata"
+) -> str:
+    """Replace the owner rows of `source` in `section` by one row per half: (source, address).
+
+    `.rodata` also takes the rows of a split layout (`.rodata.<x>`). The rows
+    of a unit that had none follow the row of that section with the nearest
+    lower address.
+    """
+
+    def in_section(row: dict[str, Any]) -> bool:
+        name = str(row.get("section", ""))
+        return name == section or (section == ".rodata" and name.startswith(".rodata."))
+
+    data = json.loads(content)
+    owners = data["owners"]["game"]
+    replaced = [
+        index for index, row in enumerate(owners)
+        if in_section(row) and source in row.get("owner", {}).get("sources", [])
+    ]
+    rows = []
+    for half_source, address in sorted(halves, key=lambda half: half[1]):
+        raw = half_source.replace("src/done/game/", "src/game/", 1)
+        rows.append({
+            "address": f"0x{address:08X}", "section": section,
+            "owner": {"sources": [raw, half_source] if raw != half_source else [half_source]},
+        })
+    if replaced:
+        position = replaced[0]
+    else:
+        first_address = min((address for _, address in halves), default=0)
+        lower = [index for index, row in enumerate(owners)
+                 if in_section(row) and int(str(row["address"]), 16) < first_address]
+        position = (1 + max(lower, key=lambda index: int(str(owners[index]["address"]), 16)) if lower
+                    else len(owners))
+    # The new rows take the place of the unit's first row; every other row keeps its position.
+    data["owners"]["game"] = [
+        *(row for index, row in enumerate(owners[:position]) if index not in replaced),
+        *rows,
+        *(row for index, row in enumerate(owners[position:], position) if index not in replaced),
+    ]
+    return json.dumps(data, indent=2) + "\n"
+
+
+def split_completed_source_unit(
+    args: argparse.Namespace,
+    functions_data: dict[str, Any],
+    units_data: dict[str, Any],
+    functions: list[dict[str, Any]],
+    units: list[dict[str, Any]],
+    unit: dict[str, Any],
+) -> None:
+    """Split one completed GAME C unit where the ROM shows two original objects.
+
+    The source text, the function records and the boundary evidence move as
+    they are. The split is recorded only when each half, compiled alone,
+    equals the ROM with its whole `.text` and `.rodata` (see
+    `source_unit_split_check`); otherwise every file is put back.
+    """
+
+    import source_unit_split_check
+    import split_game_rodata
+
+    source, new_source = args.source, args.new_source
+    page = args.completed_evidence
+    page_path = ROOT / page
+    if (not page.startswith("docs/evidence/") or not page.endswith(".md") or ".." in Path(page).parts
+            or not page_path.is_file()):
+        raise ProjectStateError("--completed-evidence must name an existing page below docs/evidence/")
+    evidence = unit.get("boundary_evidence")
+    if not isinstance(evidence, dict) or "us" not in evidence:
+        raise ProjectStateError("split requires reviewed US boundary evidence")
+    if set(unit["regions"]) != {"us"} or unit["regions"]["us"].get("state") != "complete":
+        raise ProjectStateError("a completed split needs a complete US-only unit")
+    members = [entry for entry in functions if entry["symbol"] in unit["functions"]]
+    if {member.get("overlay", "main") for member in members} != {"game"}:
+        raise ProjectStateError("completed splits are supported for GAME units only")
+    if not source.startswith("src/done/game/"):
+        raise ProjectStateError("a completed GAME unit lives below src/done/game/")
+    new_parts = Path(new_source).parts
+    if (Path(new_source).parent != Path(source).parent or not new_source.endswith(".c")
+            or ".." in new_parts):
+        raise ProjectStateError("--new-source must be a C file beside the unit that is split")
+    if new_source == source or any(other["source"] == new_source for other in units):
+        raise ProjectStateError(f"source unit already registered: {new_source}")
+    source_path, new_path = ROOT / source, ROOT / new_source
+    if new_path.exists() or new_path.is_symlink():
+        raise ProjectStateError(f"refusing to overwrite existing source: {new_source}")
+    if source_path.is_symlink() or not source_path.is_file():
+        raise ProjectStateError(f"source unit file is missing or symlinked: {source}")
+    stem, new_stem = Path(source).stem, Path(new_source).stem
+    if not re.fullmatch(r"\w+", new_stem):
+        raise ProjectStateError("--new-source must have a plain name: it becomes a section name")
+    if stem in split_game_rodata.LAYOUTS or new_stem in split_game_rodata.LAYOUTS:
+        raise ProjectStateError(
+            f"{stem} still has a reviewed split layout; remove it from scripts/split_game_rodata.py "
+            "and from GAME_SPLIT_RODATA_OBJS in the Makefile first: two whole objects need none"
+        )
+
+    try:
+        split = int(args.us_split, 0)
+    except ValueError as error:
+        raise ProjectStateError("--us-split must be a hexadecimal offset") from error
+    start = int(unit["regions"]["us"]["start"], 0)
+    end = int(unit["regions"]["us"]["end"], 0)
+    alignment = source_unit_alignment("game")
+    if split % alignment:
+        raise ProjectStateError(f"split offset 0x{split:X} must be {alignment}-byte aligned")
+    if not start < split < end:
+        raise ProjectStateError(
+            f"split offset 0x{split:X} must lie strictly inside {format_range(start, end)}"
+        )
+    map_path = profile_map_path("us", "game")
+    if split in {offset for offset, _, _ in mapped_subsegments("us", "game")}:
+        raise ProjectStateError(
+            f"the unit already has a map boundary at 0x{split:X} in {map_path.relative_to(ROOT)}"
+        )
+    old_name = source.removeprefix("src/").removesuffix(".c")
+    new_name = new_source.removeprefix("src/").removesuffix(".c")
+    map_text = map_path.read_text(encoding="utf-8")
+    pattern = (rf"(?m)^([ \t]*-[ \t]*\[)0x{start:X}(,[ \t]*c,[ \t]*)"
+               rf"{re.escape(old_name)}(\][ \t]*)$")
+    mapped = list(re.finditer(pattern, map_text, flags=re.IGNORECASE))
+    if len(mapped) != 1:
+        raise ProjectStateError(f"could not identify one exact C mapping for {source}")
+    line = mapped[0]
+    map_content = (map_text[:line.end()] + f"\n{line[1]}0x{split:X}{line[2]}{new_name}{line[3]}"
+                   + map_text[line.end():])
+
+    by_regional_symbol = {
+        function.symbol: function for function in parse_assembly_functions("us", "game")
+    }
+    member_offsets: dict[str, int] = {}
+    for member in members:
+        function = by_regional_symbol.get(member["regions"]["us"]["symbol"])
+        if function is None:
+            raise ProjectStateError(
+                f"{member['regions']['us']['symbol']} is missing from the US reference assembly"
+            )
+        member_offsets[member["symbol"]] = function.offset
+    if split not in member_offsets.values():
+        starts = ", ".join(f"0x{offset:X}" for offset in sorted(member_offsets.values()))
+        raise ProjectStateError(
+            f"split offset 0x{split:X} is not a member start (members begin at {starts})"
+        )
+    ordered = sorted(members, key=lambda member: member_offsets[member["symbol"]])
+    retained = [member for member in ordered if member_offsets[member["symbol"]] < split]
+    moved = [member for member in ordered if member_offsets[member["symbol"]] >= split]
+    bases = {int(member["regions"]["us"]["vram"], 0) - member_offsets[member["symbol"]]
+             for member in members}
+    if len(bases) != 1:
+        raise ProjectStateError(f"{source} members do not share one code base address")
+    code_base = bases.pop()
+
+    content = source_path.read_text(encoding="utf-8")
+    head, tail = split_source_unit_content(content, source, new_source, page, retained, moved)
+    # A completed unit's header names its path before integration.
+    tail = tail.replace(f" * Reviewed source unit: {new_source}",
+                        f" * Reviewed source unit: {new_source.replace('src/done/game/', 'src/game/', 1)}", 1)
+
+    script_path, owners_path = ROOT / GAME_RODATA_SCRIPT, ROOT / DATA_OWNERS_FILE
+    script = script_path.read_text(encoding="utf-8")
+    placed = game_rodata_placements(script, stem)
+    if getattr(args, "rodata_start", None):
+        try:
+            rodata_start = int(args.rodata_start, 0)
+        except ValueError as error:
+            raise ProjectStateError("--rodata-start must be a hexadecimal address") from error
+    elif placed:
+        rodata_start = min(address for _, address, _ in placed)
+    else:
+        raise ProjectStateError(f"{stem} has no reviewed .rodata placement; give --rodata-start")
+    data_placed = game_data_placement(script, stem)
+
+    moved_ids = [member["symbol"] for member in moved]
+    retained_ids = [member["symbol"] for member in retained]
+    updated_entries = [
+        {**entry, "source": new_source} if entry["symbol"] in moved_ids else entry
+        for entry in functions
+    ]
+    changed = [(old, new) for old, new in zip(functions, updated_entries) if old != new]
+    if (len(updated_entries) != len(functions) or len(changed) != len(moved_ids)
+            or any({**old, "source": new_source} != new for old, new in changed)):
+        raise ProjectStateError("a split may change nothing of a function record but its source")
+    updated_functions = {**functions_data, "functions": updated_entries}
+    first_unit = {
+        **unit,
+        "functions": retained_ids,
+        "regions": {"us": {**unit["regions"]["us"], "end": f"0x{split:X}"}},
+    }
+    second_unit = {
+        "source": new_source,
+        "functions": moved_ids,
+        "integration": "c",
+        "boundary_evidence": {"us": {**json.loads(json.dumps(evidence["us"])), "reference": page}},
+        "regions": {"us": {**unit["regions"]["us"], "start": f"0x{split:X}", "end": f"0x{end:X}"}},
+    }
+    position = units.index(unit)
+    updated_units = {
+        **units_data,
+        "source_units": [*units[:position], first_unit, second_unit, *units[position + 1:]],
+    }
+    validated_functions = validate_functions(updated_functions)
+
+    paths = (source_path, new_path, FUNCTIONS_FILE, SOURCE_UNITS_FILE, SUMMARY_FILE, DOCUMENT_FILE,
+             map_path, script_path, owners_path)
+    snapshots = {path: path.read_bytes() if path.exists() else None for path in paths}
+    try:
+        source_path.write_text(head, encoding="utf-8")
+        first_object = compile_split_half(source_path)
+        # What the first object defines above its first function is its own: the copy in the new
+        # file would define it a second time.
+        moved_text = content[len(head.rstrip("\r\n")):].lstrip("\r\n")
+        if not tail.endswith(moved_text):
+            raise ProjectStateError(f"could not tell the copied declarations of {new_source} from its own text")
+        copied, dropped = drop_object_definitions(
+            tail[:len(tail) - len(moved_text)], defined_data_objects(first_object))
+        tail = copied + moved_text
+        with new_path.open("x", encoding="utf-8") as output:
+            output.write(tail)
+        rom_code, rom_data = game_rom_readers(code_base)
+        externals = split_external_addresses()
+        try:
+            first_half, second_half = source_unit_split_check.check_split(
+                first_object, compile_split_half(new_path),
+                start=code_base + start, split=code_base + split, end=code_base + end,
+                rodata_start=rodata_start, rom_code=rom_code, rom_data=rom_data,
+                resolve=externals.get, labels=(stem, new_stem),
+                data_start=data_placed[1] if data_placed else None,
+                own_ground=game_rodata_own_ground(script, stem, rodata_start),
+            )
+        except source_unit_split_check.SplitCheckError as error:
+            raise ProjectStateError(f"the halves are not two whole objects: {error}") from error
+        halves = [(name, half.rodata_address, half.rodata_size)
+                  for name, half in ((stem, first_half), (new_stem, second_half)) if half.rodata_size]
+        data_halves = [(name, half.data_address, half.data_size)
+                       for name, half in ((stem, first_half), (new_stem, second_half)) if half.data_size]
+        placements = rewrite_split_rodata_placements(
+            script, stem, halves, comment=f"Two original objects: {page}.")
+        owner_sources = {stem: source, new_stem: new_source}
+        owner_rows = rewrite_split_data_owners(
+            owners_path.read_text(encoding="utf-8"), source,
+            [(owner_sources[name], address) for name, address, _ in halves])
+        if data_placed:
+            if sum(size for _, _, size in data_halves) != data_placed[2]:
+                raise ProjectStateError(
+                    f"the halves' .data sections hold 0x{sum(size for _, _, size in data_halves):X} bytes, "
+                    f"not the 0x{data_placed[2]:X} of the unit's reviewed .data placement at "
+                    f"0x{data_placed[1]:08X}; define every variable of that range in one of the halves")
+            placements = rewrite_split_data_placements(placements, stem, data_halves)
+            owner_rows = rewrite_split_data_owners(
+                owner_rows, source, [(owner_sources[name], address) for name, address, _ in data_halves],
+                section=".data")
+        script_path.write_text(placements, encoding="utf-8")
+        owners_path.write_text(owner_rows, encoding="utf-8")
+        map_path.write_text(map_content, encoding="utf-8")
+        validate_source_units(updated_units, validated_functions)
+        validate_deferred_candidate_sources(validated_functions)
+        validate_blocked_raw_sources(validated_functions)
+        write_json(FUNCTIONS_FILE, updated_functions)
+        write_json(SOURCE_UNITS_FILE, updated_units)
+        render_progress(validated_functions)
+    except BaseException:
+        for path, snapshot in snapshots.items():
+            if snapshot is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.write_bytes(snapshot)
+        raise
+    print(
+        f"Split completed source unit {source} at us=0x{split:X}: "
+        f"{source}={format_range(start, split)} ({len(retained)} functions, "
+        f".rodata 0x{first_half.rodata_address:08X}+0x{first_half.rodata_size:X}); "
+        f"{new_source}={format_range(split, end)} ({len(moved)} functions, "
+        f".rodata 0x{second_half.rodata_address:08X}+0x{second_half.rodata_size:X}). "
+        + "".join(f"{name} .data 0x{address:08X}+0x{size:X}. " for name, address, size in data_halves)
+        + (f"Not copied to {new_source}, as {stem} defines them: {', '.join(dropped)}. " if dropped else "")
+        + f"Each half equals the ROM as a whole object. Prune the copied declarations in both files "
+        f"and record the boundary in {page}."
+    )
+
+
 def split_source_unit(args: argparse.Namespace) -> None:
     """Split one reviewed raw-ASM or mixed unit at a proven original object boundary.
 
@@ -3030,6 +3627,12 @@ def split_source_unit(args: argparse.Namespace) -> None:
     if unit is None:
         raise ProjectStateError(f"source unit not registered: {source}")
     integration = unit.get("integration")
+    completed_evidence = getattr(args, "completed_evidence", None)
+    if integration == "c" and completed_evidence:
+        split_completed_source_unit(args, functions_data, units_data, functions, units, unit)
+        return
+    if completed_evidence:
+        raise ProjectStateError("--completed-evidence applies to completed C units only")
     if integration not in {"raw_asm", "mixed"}:
         raise ProjectStateError(
             "split requires a raw-ASM or mixed source unit; completed C units keep their mapped extent"
@@ -4419,6 +5022,16 @@ def parse_args() -> argparse.Namespace:
         dest="us_split",
         required=True,
         help="aligned member start that begins the new unit",
+    )
+    split_unit_parser.add_argument(
+        "--completed-evidence",
+        dest="completed_evidence",
+        help="evidence page for splitting a completed C unit into two whole original objects",
+    )
+    split_unit_parser.add_argument(
+        "--rodata-start",
+        dest="rodata_start",
+        help="address of the first half's .rodata when the unit has no reviewed placement there",
     )
     merge_units_parser = subparsers.add_parser("merge-source-units")
     merge_units_parser.add_argument("--source", required=True, help="first unit in address order")

@@ -1440,8 +1440,56 @@ compile; prune unused copies, recheck moved matches with `diff`, and record
 the padding evidence in the referenced boundary document before
 `verify-batch`. A mixed unit can be split too: the offset must not already be
 a map boundary, and the transaction inserts the new unit's `c` map entry after
-the original one, so both halves stay mixed. Completed C units cannot be split
-(reopen first), and `withdraw-source-unit` remains game-only.
+the original one, so both halves stay mixed. `withdraw-source-unit` remains
+game-only.
+
+A completed C unit keeps its mapped extent, and the command refuses it, unless
+the split names a reviewed evidence page:
+
+```sh
+./conker split-source-unit \
+  --source src/done/game/<unit>.c \
+  --new-source src/done/game/<unit_tail>.c \
+  --us-split <offset> \
+  --completed-evidence docs/evidence/<page>.md
+```
+
+This form is for a completed GAME unit whose `.rodata` shows two original
+objects (the compiler's order and padding rules are on
+[GAME `.rodata` tables](evidence/data-layout/game_rodata_tables.md); the
+registered boundaries are on
+[original object boundaries inside completed GAME units](evidence/boundaries/game/game_object_seams.md)).
+Before running it, write the unit's tables and literals as the two objects
+would hold them and remove the unit from `LAYOUTS` in
+`scripts/split_game_rodata.py` and from `GAME_SPLIT_RODATA_OBJS` in the
+`Makefile`: two whole objects need no split layout. The command then compiles
+each half alone and applies its relocations at its ROM addresses. It records
+the split only
+if both halves are whole objects: each half's `.text`, `.rodata` and `.data`
+start on a 16-byte address and equal the ROM over their whole length, padding
+included; the halves' `.data` sections together fill the unit's reviewed
+`.data` placement; neither half has `.bss` or small-data sections, a
+split-layout section, a payload that would have to be trimmed, or an `extern`
+that reaches into its own `.rodata` or `.data` or into the range around the
+unit's `.rodata` where no other unit has a placement. Otherwise it puts
+every file back and reports which half failed. `--rodata-start <address>`
+gives the first half's data address when the unit has no placement yet.
+
+Variables defined above the unit's first function stay with the first half and
+are not copied into the new file; write a variable of the second object
+between the two objects' functions first. Where the bytes allow a variable in
+either half (a zero variable at the end of the unit's `.data`), the check
+cannot decide, and the evidence page has to say how it was decided.
+
+A recorded split moves the functions from the offset onward, with their
+records and source text unchanged, to the new file; rewrites the unit's
+placements in `config/game/us-rodata.ld` and its owner rows in
+`config/data/us.json` as one whole placement per half and section; inserts the map entry;
+and names the page as the new unit's boundary evidence. The function total
+does not change. Passing the check shows that the halves are possible objects,
+not that the boundary is the original one, so the page must carry the evidence
+for the function chosen. Prune the copied declarations afterwards and run
+`verify-batch` over both units.
 
 When reviewed evidence proves the opposite, that adjacent registered units were
 one original object (for example, one literal pool shared across a boundary

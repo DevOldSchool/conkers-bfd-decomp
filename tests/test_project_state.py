@@ -2458,6 +2458,467 @@ class GameInventoryTests(unittest.TestCase):
         self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
         self.assertFalse((self.root / "src/main/split_test_tail.c").exists())
 
+    SPLIT_PAGE = "docs/evidence/two_objects.md"
+    SPLIT_RODATA = 0x800A1060
+
+    def prepare_completed_split_unit(self) -> str:
+        """One completed GAME unit 0x0-0x40 holding two original objects, with a reviewed split layout."""
+        assembly = self.root / "reference/game/us/asm/sample.s"
+        lines = []
+        for offset, size in ((0x0, 0x10), (0x10, 0x20), (0x30, 0x10)):
+            lines.append(f"glabel func_150000{offset:02X}")
+            lines += [f"    /* {at:X} 150000{at:02X} 00000000 */  nop" for at in range(offset, offset + size, 4)]
+        assembly.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        source = "src/done/game/whole.c"
+        symbols = ["func_15000000", "func_15000010", "func_15000030"]
+        functions = [{"symbol": symbol, "overlay": "game", "source": source, "regions": {"us": {
+            "state": "matched", "symbol": symbol, "vram": f"0x{symbol[5:]}", "size_bytes": 16,
+            "evidence": {"current_differences": 0, "rom_sha1": "a" * 40, "verified_revision": "working-tree"}}}}
+            for symbol in symbols]
+        unit = {"source": source, "functions": symbols, "integration": "c",
+                "boundary_evidence": {"us": {"kind": "structural_analysis", "reference": "docs/evidence/whole.md",
+                                             "reviewed": True}},
+                "regions": {"us": {"start": "0x0", "end": "0x40", "state": "complete"}}}
+        path = self.root / source
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('#include "types.h"\n\n' + project_state.source_unit_header_comment(
+            "src/game/whole.c", "docs/evidence/whole.md", []) + "\n"
+            "f32 helper(f32);\n\n"
+            "f32 func_15000000(void) {\n    return -10000.0f;\n}\n\n"
+            "const s32 table[2] = { 0x00800060, 0x01000100 };\n\n"
+            "f32 func_15000010(void) {\n    return 0.33f;\n}\n\n"
+            "f32 func_15000030(void) {\n    return helper(0.33f);\n}\n", encoding="utf-8")
+        (self.root / "config/game").mkdir(parents=True, exist_ok=True)
+        (self.root / "config/game/us.yaml").write_text(
+            "    subsegments:\n      - [0x0, c, done/game/whole]\n      - [0x40, asm]\n      - [0x100, asm]\n",
+            encoding="utf-8")
+        (self.root / "config/game/us-rodata.ld").write_text(
+            "SECTIONS\n{\n"
+            "    /* First literal. */\n"
+            "    .game_rodata_whole_0 0x800A1060 (INFO) : SUBALIGN(4) { *whole.o(.rodata.whole_0) }\n"
+            "    /* Second literal. */\n"
+            "    .game_rodata_whole_4 0x800A1078 (INFO) : SUBALIGN(4) { *whole.o(.rodata.whole_4) }\n"
+            "    .game_rodata_other 0x800A1080 (INFO) : SUBALIGN(4) { *other.o(.rodata) }\n"
+            "}\n"
+            "__game_rodata_whole_0_base = ADDR(.game_rodata_whole_0);\n"
+            "__game_rodata_whole_4_base = ADDR(.game_rodata_whole_4) - 0x4;\n"
+            "ASSERT(SIZEOF(.game_rodata_whole_0) == 0x4,\n       \"whole first literal changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_whole_4) == 0x4, \"whole second literal changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_other) == 0x10, \"other changed\")\n", encoding="utf-8")
+        (self.root / "config/data").mkdir(parents=True, exist_ok=True)
+        sources = ["src/game/whole.c", source]
+        (self.root / "config/data/us.json").write_text(json.dumps({"owners": {"game": [
+            {"address": "0x80090000", "section": ".data", "owner": {"sources": sources}},
+            {"address": "0x800A1060", "section": ".rodata.whole_0", "owner": {"sources": sources}},
+            {"address": "0x800A1078", "section": ".rodata.whole_4", "owner": {"sources": sources}},
+            {"address": "0x800A1080", "section": ".rodata", "owner": {"sources": ["src/done/game/other.c"]}},
+        ]}}, indent=2) + "\n", encoding="utf-8")
+        (self.root / "include").mkdir(exist_ok=True)
+        (self.root / "include/types.h").write_text("", encoding="utf-8")
+        (self.root / "docs/evidence").mkdir(parents=True, exist_ok=True)
+        (self.root / self.SPLIT_PAGE).write_text("# Two objects\n", encoding="utf-8")
+        project_state.write_json(project_state.FUNCTIONS_FILE, {"schema_version": 1, "functions": functions})
+        project_state.write_json(project_state.SOURCE_UNITS_FILE, {"schema_version": 1, "source_units": [unit]})
+        project_state.validate_project()
+        return source
+
+    def completed_split_arguments(self, source: str, us_split: str = "0x10", **changes: str) -> SimpleNamespace:
+        return SimpleNamespace(**{"source": source, "new_source": "src/done/game/whole_tail.c", "us_split": us_split,
+                                  "completed_evidence": self.SPLIT_PAGE, "rodata_start": None, **changes})
+
+    def run_completed_split(self, arguments: SimpleNamespace, *, second_rodata: bytes | None = None,
+                            data: bytes | None = None, second_addend: int = 8,
+                            unit_data: tuple[bytes | None, bytes | None] | None = None):
+        """Run the split with synthetic halves: the first reads its literal, the second its own."""
+        import struct
+        import test_source_unit_split_check as halves
+        first_rodata = halves.FIRST_RODATA
+        tail_rodata = second_rodata if second_rodata is not None else halves.SECOND_RODATA
+        tail_words = [halves.LUI_AT, halves.lwc1(second_addend), halves.JR_RA] + [halves.NOP] * 9
+        objects = {"whole.c": halves.half(first_rodata, 0),
+                   "whole_tail.c": halves.half(tail_rodata, second_addend, text_words=tail_words)}
+        code = struct.pack(">4I", halves.LUI_AT | 0x800A, halves.lwc1(0x1060), halves.JR_RA, halves.NOP)
+        code += struct.pack(">12I", halves.LUI_AT | 0x800A, halves.lwc1(0x1078), halves.JR_RA, *[halves.NOP] * 9)
+        image = data if data is not None else halves.DATA
+        variables = b""
+        if unit_data is not None:
+            # Each half's .data, or None for a half without one; the ROM holds them one after the other.
+            first_data, second_data = unit_data
+            if first_data is not None:
+                objects["whole.c"] = halves.data_half(first_rodata, 0, first_data, pointer=True)
+            if second_data is not None:
+                objects["whole_tail.c"] = halves.data_half(tail_rodata, second_addend, second_data,
+                                                           text_words=tail_words)
+            variables = halves.FIRST_DATA + halves.SECOND_DATA
+
+        def read_data(address: int, size: int) -> bytes:
+            if address < self.SPLIT_RODATA:
+                return variables[address - 0x80090000:address - 0x80090000 + size]
+            return image[address - self.SPLIT_RODATA:address - self.SPLIT_RODATA + size]
+
+        def readers(code_base: int):
+            self.assertEqual(code_base, 0x15000000)
+            return (lambda address, size: code[address - code_base:address - code_base + size], read_data)
+        with patch.object(project_state, "compile_split_half", side_effect=lambda path: objects[path.name]), \
+                patch.object(project_state, "game_rom_readers", side_effect=readers), \
+                redirect_stdout(io.StringIO()) as output:
+            project_state.split_source_unit(arguments)
+        return output.getvalue()
+
+    def tree(self) -> dict[Path, bytes]:
+        return {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+
+    def assert_completed_split_rejected(self, arguments: SimpleNamespace, message: str, **inputs) -> None:
+        before = self.tree()
+        with self.assertRaisesRegex(project_state.ProjectStateError, message):
+            self.run_completed_split(arguments, **inputs)
+        self.assertEqual(before, self.tree())
+
+    def test_completed_unit_split_keeps_the_default_refusal(self) -> None:
+        source = self.prepare_completed_split_unit()
+        before = self.tree()
+        for arguments in (SimpleNamespace(source=source, new_source="src/done/game/whole_tail.c", us_split="0x10"),
+                          self.completed_split_arguments(source, completed_evidence=None)):
+            with self.assertRaisesRegex(
+                    project_state.ProjectStateError,
+                    "split requires a raw-ASM or mixed source unit; completed C units keep their mapped extent"):
+                project_state.split_source_unit(arguments)
+        self.assertEqual(before, self.tree())
+
+    def test_completed_unit_splits_into_two_whole_objects(self) -> None:
+        source = self.prepare_completed_split_unit()
+        before = json.loads(project_state.FUNCTIONS_FILE.read_text(encoding="utf-8"))["functions"]
+        output = self.run_completed_split(self.completed_split_arguments(source))
+        self.assertIn("src/done/game/whole.c=0x0:0x10 (1 functions, .rodata 0x800A1060+0x10)", output)
+        self.assertIn("src/done/game/whole_tail.c=0x10:0x40 (2 functions, .rodata 0x800A1070+0x10)", output)
+        self.assertEqual(
+            "    subsegments:\n      - [0x0, c, done/game/whole]\n      - [0x10, c, done/game/whole_tail]\n"
+            "      - [0x40, asm]\n      - [0x100, asm]\n",
+            (self.root / "config/game/us.yaml").read_text(encoding="utf-8"))
+        first, second = json.loads(project_state.SOURCE_UNITS_FILE.read_text(encoding="utf-8"))["source_units"]
+        self.assertEqual((first["integration"], first["functions"], first["regions"]["us"]),
+                         ("c", ["func_15000000"], {"start": "0x0", "end": "0x10", "state": "complete"}))
+        self.assertEqual((second["source"], second["integration"], second["functions"], second["regions"]["us"]),
+                         ("src/done/game/whole_tail.c", "c", ["func_15000010", "func_15000030"],
+                          {"start": "0x10", "end": "0x40", "state": "complete"}))
+        self.assertEqual(first["boundary_evidence"]["us"]["reference"], "docs/evidence/whole.md")
+        self.assertEqual(second["boundary_evidence"]["us"],
+                         {"kind": "structural_analysis", "reference": self.SPLIT_PAGE, "reviewed": True})
+        # Function records move as they are: same total, nothing changed but the source of the moved ones.
+        after = json.loads(project_state.FUNCTIONS_FILE.read_text(encoding="utf-8"))["functions"]
+        self.assertEqual(len(after), len(before))
+        self.assertEqual([{**entry, "source": ""} for entry in after], [{**entry, "source": ""} for entry in before])
+        self.assertEqual([entry["source"] for entry in after],
+                         ["src/done/game/whole.c", "src/done/game/whole_tail.c", "src/done/game/whole_tail.c"])
+        head = (self.root / source).read_text(encoding="utf-8")
+        tail = (self.root / "src/done/game/whole_tail.c").read_text(encoding="utf-8")
+        self.assertIn("func_15000000", head)
+        self.assertNotIn("func_15000010", head)
+        self.assertIn(" * Reviewed source unit: src/game/whole_tail.c\n * Boundary evidence: " + self.SPLIT_PAGE, tail)
+        self.assertIn("const s32 table[2] = { 0x00800060, 0x01000100 };\n\nf32 func_15000010(void)", tail)
+        self.assertIn("f32 func_15000030(void) {\n    return helper(0.33f);\n}", tail)
+        self.assertEqual(
+            "SECTIONS\n{\n"
+            "    /* First literal. */\n"
+            "    .game_rodata_whole 0x800A1060 (INFO) : SUBALIGN(4) { *whole.o(.rodata) }\n"
+            "    .game_rodata_whole_tail 0x800A1070 (INFO) : SUBALIGN(4) { *whole_tail.o(.rodata) }\n"
+            "    .game_rodata_other 0x800A1080 (INFO) : SUBALIGN(4) { *other.o(.rodata) }\n"
+            "}\n"
+            "ASSERT(SIZEOF(.game_rodata_other) == 0x10, \"other changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_whole) == 0x10, \"whole whole .rodata section changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_whole_tail) == 0x10, \"whole_tail whole .rodata section changed\")\n",
+            (self.root / "config/game/us-rodata.ld").read_text(encoding="utf-8"))
+        owners = json.loads((self.root / "config/data/us.json").read_text(encoding="utf-8"))["owners"]["game"]
+        self.assertEqual([(row["address"], row["section"], row["owner"]["sources"][-1]) for row in owners], [
+            ("0x80090000", ".data", "src/done/game/whole.c"),
+            ("0x800A1060", ".rodata", "src/done/game/whole.c"),
+            ("0x800A1070", ".rodata", "src/done/game/whole_tail.c"),
+            ("0x800A1080", ".rodata", "src/done/game/other.c")])
+        project_state.validate_project()
+
+    def test_completed_unit_split_rejects_an_address_that_is_no_object_start(self) -> None:
+        source = self.prepare_completed_split_unit()
+        self.assert_completed_split_rejected(self.completed_split_arguments(source, "0x18"), "16-byte aligned")
+        # 0x20 is 16-byte aligned but lies inside func_15000010.
+        self.assert_completed_split_rejected(self.completed_split_arguments(source, "0x20"), "not a member start")
+        self.assert_completed_split_rejected(self.completed_split_arguments(source, "0x40"), "strictly inside")
+        # 0x30 is a member start, but the first half's code would have to end at 0x10.
+        self.assert_completed_split_rejected(
+            self.completed_split_arguments(source, "0x30"), "not two whole objects: whole: .text ends at 0x15000010")
+
+    def test_completed_unit_split_rejects_a_half_that_differs_from_the_rom(self) -> None:
+        import struct
+        source = self.prepare_completed_split_unit()
+        other = struct.pack(">2I", 0x00800060, 0x01000100) + struct.pack(">f", 0.5) + bytes(4)
+        self.assert_completed_split_rejected(
+            self.completed_split_arguments(source),
+            r"not two whole objects: whole_tail: \.rodata differs from the ROM at 0x800A1078", second_rodata=other)
+        self.assert_completed_split_rejected(
+            self.completed_split_arguments(source),
+            r"not two whole objects: whole_tail: \.text differs from the ROM in 1 words", second_addend=4)
+        self.assertFalse((self.root / "src/done/game/whole_tail.c").exists())
+
+    def test_completed_unit_split_rejects_a_half_that_would_need_trimming(self) -> None:
+        import struct
+        import test_source_unit_split_check as halves
+        source = self.prepare_completed_split_unit()
+        # Another object's data stands where the second half's section padding would be.
+        data = halves.FIRST_RODATA + halves.SECOND_RODATA[:12] + struct.pack(">I", 0x3F800000) + bytes(16)
+        self.assert_completed_split_rejected(
+            self.completed_split_arguments(source), "would have to be trimmed", data=data)
+
+    def test_completed_unit_split_rolls_back_every_file_on_a_late_failure(self) -> None:
+        source = self.prepare_completed_split_unit()
+        with redirect_stdout(io.StringIO()):
+            project_state.progress(SimpleNamespace(render=True, check=False))
+        before = self.tree()
+        with patch.object(project_state, "render_progress", side_effect=RuntimeError("render failed")):
+            with self.assertRaisesRegex(RuntimeError, "render failed"):
+                self.run_completed_split(self.completed_split_arguments(source))
+        self.assertEqual(before, self.tree())
+        self.assertFalse((self.root / "src/done/game/whole_tail.c").exists())
+
+    def test_completed_unit_split_rejects_missing_evidence_layouts_and_other_units(self) -> None:
+        import split_game_rodata
+        source = self.prepare_completed_split_unit()
+        self.assert_completed_split_rejected(
+            self.completed_split_arguments(source, completed_evidence="docs/evidence/missing.md"),
+            "existing page below docs/evidence/")
+        self.assert_completed_split_rejected(
+            self.completed_split_arguments(source, completed_evidence="README.md"),
+            "existing page below docs/evidence/")
+        self.assert_completed_split_rejected(
+            self.completed_split_arguments(source, new_source="src/game/whole_tail.c"), "beside the unit")
+        with patch.dict(split_game_rodata.LAYOUTS, {"whole": (8, [(0, 4), (4, 4)])}):
+            self.assert_completed_split_rejected(
+                self.completed_split_arguments(source), "still has a reviewed split layout")
+
+    def place_completed_unit_data(self) -> None:
+        """Give the unit a reviewed .data placement of 0x20 bytes at 0x80090000 with a payload size."""
+        path = self.root / "config/game/us-rodata.ld"
+        script = path.read_text(encoding="utf-8")
+        self.assertEqual(script.count("\n}\n"), 1)
+        script = script.replace(
+            "\n}\n", "\n    .game_rodata_whole_data 0x80090000 (INFO) : SUBALIGN(4) { *whole.o(.data) }\n"
+                     "    .game_rodata_other_data 0x80090020 (INFO) : SUBALIGN(4) { *other.o(.data) }\n}\n")
+        script += ("ASSERT(SIZEOF(.game_rodata_whole_data) == 0x20,\n       \"whole .data extent changed\")\n"
+                   "__game_rodata_whole_data_payload_size = 0x14;\n"
+                   "ASSERT(SIZEOF(.game_rodata_other_data) == 0x10, \"other .data extent changed\")\n")
+        path.write_text(script, encoding="utf-8")
+
+    def test_completed_unit_split_divides_the_units_data_section(self) -> None:
+        import test_source_unit_split_check as halves
+        source = self.prepare_completed_split_unit()
+        self.place_completed_unit_data()
+        output = self.run_completed_split(self.completed_split_arguments(source),
+                                          unit_data=(halves.FIRST_DATA, halves.SECOND_DATA))
+        self.assertIn("whole .data 0x80090000+0x10. whole_tail .data 0x80090010+0x10. ", output)
+        script = (self.root / "config/game/us-rodata.ld").read_text(encoding="utf-8")
+        self.assertIn(
+            "    .game_rodata_whole_data 0x80090000 (INFO) : SUBALIGN(4) { *whole.o(.data) }\n"
+            "    .game_rodata_whole_tail_data 0x80090010 (INFO) : SUBALIGN(4) { *whole_tail.o(.data) }\n"
+            "    .game_rodata_other_data 0x80090020 (INFO) : SUBALIGN(4) { *other.o(.data) }\n}\n", script)
+        self.assertIn(
+            "ASSERT(SIZEOF(.game_rodata_whole_data) == 0x10, \"whole whole .data section changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_whole_tail_data) == 0x10, \"whole_tail whole .data section changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_other_data) == 0x10, \"other .data extent changed\")\n", script)
+        # The whole sections are compared with the ROM, so no payload size remains.
+        self.assertNotIn("__game_rodata_whole_data_payload_size", script)
+        self.assertNotIn("whole .data extent changed", script)
+        owners = json.loads((self.root / "config/data/us.json").read_text(encoding="utf-8"))["owners"]["game"]
+        self.assertEqual([(row["address"], row["section"], row["owner"]["sources"][-1]) for row in owners], [
+            ("0x80090000", ".data", "src/done/game/whole.c"),
+            ("0x80090010", ".data", "src/done/game/whole_tail.c"),
+            ("0x800A1060", ".rodata", "src/done/game/whole.c"),
+            ("0x800A1070", ".rodata", "src/done/game/whole_tail.c"),
+            ("0x800A1080", ".rodata", "src/done/game/other.c")])
+        project_state.validate_project()
+
+    def test_completed_unit_split_rejects_data_the_halves_do_not_fill(self) -> None:
+        import test_source_unit_split_check as halves
+        source = self.prepare_completed_split_unit()
+        # Without a reviewed placement a half with .data has no address to be compared at.
+        self.assert_completed_split_rejected(
+            self.completed_split_arguments(source), r"has a \.data section and no reviewed address",
+            unit_data=(halves.FIRST_DATA, None))
+        self.place_completed_unit_data()
+        # The second half leaves its variable to an extern: 0x10 of the placement's 0x20 would be unowned.
+        self.assert_completed_split_rejected(
+            self.completed_split_arguments(source), r"\.data sections hold 0x10 bytes, not the 0x20",
+            unit_data=(halves.FIRST_DATA, None))
+        # A half whose .data differs from the ROM.
+        self.assert_completed_split_rejected(
+            self.completed_split_arguments(source), r"whole_tail: \.data differs from the ROM at 0x80090010",
+            unit_data=(halves.FIRST_DATA, bytes(16)))
+
+    def test_split_does_not_copy_the_first_objects_definitions(self) -> None:
+        text = ('#include "types.h"\n'
+                "/* A note; with a semicolon. */\n"
+                "typedef struct { s32 a; s32 b; } Pair;\n"
+                "extern s32 D_80000010;\n"
+                "f32 helper(f32);\n\n"
+                "/* The unit's variables. */\n"
+                "s32 D_80000000 = 0;\n"
+                "Pair D_80000004[] = {\n    { 1, 2 }, /* ; */\n    { 3, 4 },\n};\n"
+                "char *D_80000014 = \"a;b\";\n"
+                "s16 D_80000018;  // kept: not named\n"
+                "#define D_80000000_COUNT 4\n")
+        kept, removed = project_state.drop_object_definitions(
+            text, {"D_80000000", "D_80000004", "D_80000010", "D_80000014", "helper"})
+        self.assertEqual(removed, ["D_80000000", "D_80000004", "D_80000014"])
+        self.assertEqual(kept, ('#include "types.h"\n'
+                                "/* A note; with a semicolon. */\n"
+                                "typedef struct { s32 a; s32 b; } Pair;\n"
+                                "extern s32 D_80000010;\n"
+                                "f32 helper(f32);\n\n"
+                                "/* The unit's variables. */\n"
+                                "s16 D_80000018;  // kept: not named\n"
+                                "#define D_80000000_COUNT 4\n"))
+        self.assertEqual(project_state.drop_object_definitions(text, set()), (text, []))
+
+    def test_completed_unit_split_rewrites_the_real_shapes_of_placements(self) -> None:
+        # Two pieces of a split layout under one comment, a placement written over several
+        # lines, a payload size, and the unit's placements as the last lines of SECTIONS.
+        script = ("SECTIONS\n{\n"
+                  "    /* Other. */\n"
+                  "    .game_rodata_other 0x800A0000 (INFO) : SUBALIGN(4) { *other.o(.rodata) }\n"
+                  "    /* Unit evidence. */\n"
+                  "    .game_rodata_whole_0 0x800A1060 (INFO) : SUBALIGN(4) { *whole.o(.rodata.whole_0) }\n"
+                  "    .game_rodata_whole_4 0x800A1078 (INFO) : SUBALIGN(4)\n"
+                  "    {\n"
+                  "        *whole.o(.rodata.whole_4)\n"
+                  "    }\n"
+                  "}\n"
+                  "__game_rodata_whole_0_base = ADDR(.game_rodata_whole_0);\n"
+                  "ASSERT(SIZEOF(.game_rodata_other) == 0x10, \"other changed\")\n"
+                  "ASSERT(SIZEOF(.game_rodata_whole_0) == 0x4,\n       \"whole first literal changed\")\n"
+                  "ASSERT(SIZEOF(.game_rodata_whole_4) == 0x4, \"whole second literal changed\")\n"
+                  "__game_rodata_whole_4_payload_size = 0x4;\n")
+        expected = ("SECTIONS\n{\n"
+                    "    /* Other. */\n"
+                    "    .game_rodata_other 0x800A0000 (INFO) : SUBALIGN(4) { *other.o(.rodata) }\n"
+                    "    /* Unit evidence. */\n"
+                    "    .game_rodata_whole 0x800A1060 (INFO) : SUBALIGN(4) { *whole.o(.rodata) }\n"
+                    "    .game_rodata_whole_tail 0x800A1070 (INFO) : SUBALIGN(4) { *whole_tail.o(.rodata) }\n"
+                    "}\n"
+                    "ASSERT(SIZEOF(.game_rodata_other) == 0x10, \"other changed\")\n"
+                    "ASSERT(SIZEOF(.game_rodata_whole) == 0x10, \"whole whole .rodata section changed\")\n"
+                    "ASSERT(SIZEOF(.game_rodata_whole_tail) == 0x10, \"whole_tail whole .rodata section changed\")\n")
+        halves = [("whole", 0x800A1060, 0x10), ("whole_tail", 0x800A1070, 0x10)]
+        self.assertEqual(project_state.rewrite_split_rodata_placements(script, "whole", halves), expected)
+        # A whole placement that keeps its name loses the payload size that would hide its padding.
+        whole = ("SECTIONS\n{\n"
+                 "    .game_rodata_whole 0x800A1060 (INFO) : SUBALIGN(4)\n    {\n        *whole.o(.rodata)\n    }\n"
+                 "}\n"
+                 "ASSERT(SIZEOF(.game_rodata_whole) == 0x20, \"whole changed\")\n"
+                 "__game_rodata_whole_payload_size = 0x1C;\n")
+        self.assertEqual(
+            project_state.rewrite_split_rodata_placements(whole, "whole", halves),
+            "SECTIONS\n{\n"
+            "    .game_rodata_whole 0x800A1060 (INFO) : SUBALIGN(4) { *whole.o(.rodata) }\n"
+            "    .game_rodata_whole_tail 0x800A1070 (INFO) : SUBALIGN(4) { *whole_tail.o(.rodata) }\n"
+            "}\n"
+            "ASSERT(SIZEOF(.game_rodata_whole) == 0x10, \"whole whole .rodata section changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_whole_tail) == 0x10, \"whole_tail whole .rodata section changed\")\n")
+        # .data written over several lines.
+        data = ("SECTIONS\n{\n"
+                "    .game_rodata_whole_data 0x80090000 (INFO) : SUBALIGN(4)\n    {\n        *whole.o(.data)\n    }\n"
+                "    .game_rodata_other_data 0x80090020 (INFO) : SUBALIGN(4) { *other.o(.data) }\n"
+                "}\n"
+                "ASSERT(SIZEOF(.game_rodata_whole_data) == 0x20, \"whole .data extent changed\")\n"
+                "__game_rodata_whole_data_payload_size = 0x14;\n"
+                "ASSERT(SIZEOF(.game_rodata_other_data) == 0x10, \"other .data extent changed\")\n")
+        self.assertEqual(project_state.game_data_placement(data, "whole"), ("game_rodata_whole_data", 0x80090000, 0x20))
+        self.assertEqual(
+            project_state.rewrite_split_data_placements(
+                data, "whole", [("whole", 0x80090000, 0x10), ("whole_tail", 0x80090010, 0x10)]),
+            "SECTIONS\n{\n"
+            "    .game_rodata_whole_data 0x80090000 (INFO) : SUBALIGN(4) { *whole.o(.data) }\n"
+            "    .game_rodata_whole_tail_data 0x80090010 (INFO) : SUBALIGN(4) { *whole_tail.o(.data) }\n"
+            "    .game_rodata_other_data 0x80090020 (INFO) : SUBALIGN(4) { *other.o(.data) }\n"
+            "}\n"
+            "ASSERT(SIZEOF(.game_rodata_whole_data) == 0x10, \"whole whole .data section changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_whole_tail_data) == 0x10, \"whole_tail whole .data section changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_other_data) == 0x10, \"other .data extent changed\")\n")
+
+    def test_own_ground_runs_between_the_neighbouring_placements(self) -> None:
+        script = ("    .game_rodata_low 0x800A1000 (INFO) : SUBALIGN(4) { *low.o(.rodata) }\n"
+                  "    .game_rodata_whole 0x800A1060 (INFO) : SUBALIGN(4) { *whole.o(.rodata) }\n"
+                  "    .game_rodata_high 0x800A1100 (INFO) : SUBALIGN(4)\n    {\n        *high.o(.rodata)\n    }\n"
+                  "    .game_rodata_far 0x800B0000 (INFO) : SUBALIGN(4) { *far.o(.rodata) }\n"
+                  "    .game_rodata_low_data 0x80090000 (INFO) : SUBALIGN(4) { *low.o(.data) }\n"
+                  "ASSERT(SIZEOF(.game_rodata_low) == 0x30, \"low changed\")\n")
+        self.assertEqual(project_state.game_rodata_own_ground(script, "whole", 0x800A1060), (0x800A1030, 0x800A1100))
+        # With no placement on a side the ground does not reach past the unit's own start.
+        self.assertEqual(project_state.game_rodata_own_ground("", "whole", 0x800A1060), (0x800A1060, 0x800A1060))
+
+    def test_completed_unit_split_keeps_the_order_of_other_owner_rows(self) -> None:
+        def row(address: str, section: str, name: str) -> dict:
+            return {"address": address, "section": section,
+                    "owner": {"sources": [f"src/game/{name}.c", f"src/done/game/{name}.c"]}}
+
+        # The real file is not in address order: later rows may stand before earlier ones.
+        rows = [row("0x800B0000", ".rodata", "late"), row("0x80090000", ".data", "whole"),
+                row("0x800A1060", ".rodata.whole_0", "whole"), row("0x80091000", ".rodata", "early"),
+                row("0x800A1074", ".rodata.whole_4", "whole"), row("0x800A0000", ".rodata", "other")]
+        content = json.dumps({"owners": {"game": rows}}, indent=2) + "\n"
+        updated = json.loads(project_state.rewrite_split_data_owners(
+            content, "src/done/game/whole.c",
+            [("src/done/game/whole_tail.c", 0x800A1070), ("src/done/game/whole.c", 0x800A1060)]))
+        self.assertEqual(updated["owners"]["game"], [
+            rows[0], rows[1], row("0x800A1060", ".rodata", "whole"), row("0x800A1070", ".rodata", "whole_tail"),
+            rows[3], rows[5]])
+        # A unit without a row gets its rows at the end when no .rodata row has a lower address ...
+        added = json.loads(project_state.rewrite_split_data_owners(
+            json.dumps({"owners": {"game": [rows[0], rows[1]]}}), "src/done/game/bare.c",
+            [("src/done/game/bare.c", 0x800A2000), ("src/done/game/bare_tail.c", 0x800A2010)]))
+        self.assertEqual(added["owners"]["game"], [
+            rows[0], rows[1], row("0x800A2000", ".rodata", "bare"), row("0x800A2010", ".rodata", "bare_tail")])
+        # ... or, where rows of the section stand below it, the one with the nearest lower address.
+        added = json.loads(project_state.rewrite_split_data_owners(
+            json.dumps({"owners": {"game": [rows[3], rows[5], rows[0], rows[1]]}}), "src/done/game/bare.c",
+            [("src/done/game/bare.c", 0x800A2000), ("src/done/game/bare_tail.c", 0x800A2010)]))
+        self.assertEqual(added["owners"]["game"], [
+            rows[3], rows[5], row("0x800A2000", ".rodata", "bare"), row("0x800A2010", ".rodata", "bare_tail"),
+            rows[0], rows[1]])
+
+    def test_completed_unit_split_places_a_unit_that_had_no_placement(self) -> None:
+        script = ("SECTIONS\n{\n"
+                  "    .game_rodata_late 0x800B0000 (INFO) : SUBALIGN(4) { *late.o(.rodata) }\n"
+                  "    /* Other. */\n"
+                  "    .game_rodata_other 0x800A0000 (INFO) : SUBALIGN(4) { *other.o(.rodata) }\n"
+                  "    .game_rodata_other_data 0x80090000 (INFO) : SUBALIGN(4) { *other.o(.data) }\n"
+                  "}\n"
+                  "ASSERT(SIZEOF(.game_rodata_other) == 0x10, \"other changed\")\n")
+        self.assertEqual(
+            project_state.rewrite_split_rodata_placements(
+                script, "bare", [("bare", 0x800A2000, 0x10), ("bare_tail", 0x800A2010, 0x20)],
+                comment="Two original objects: docs/evidence/page.md."),
+            "SECTIONS\n{\n"
+            "    .game_rodata_late 0x800B0000 (INFO) : SUBALIGN(4) { *late.o(.rodata) }\n"
+            "    /* Other. */\n"
+            "    .game_rodata_other 0x800A0000 (INFO) : SUBALIGN(4) { *other.o(.rodata) }\n"
+            "    /* Two original objects: docs/evidence/page.md. */\n"
+            "    .game_rodata_bare 0x800A2000 (INFO) : SUBALIGN(4) { *bare.o(.rodata) }\n"
+            "    .game_rodata_bare_tail 0x800A2010 (INFO) : SUBALIGN(4) { *bare_tail.o(.rodata) }\n"
+            "    .game_rodata_other_data 0x80090000 (INFO) : SUBALIGN(4) { *other.o(.data) }\n"
+            "}\n"
+            "ASSERT(SIZEOF(.game_rodata_other) == 0x10, \"other changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_bare) == 0x10, \"bare whole .rodata section changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_bare_tail) == 0x20, \"bare_tail whole .rodata section changed\")\n")
+
+    def test_completed_evidence_option_is_refused_for_raw_units(self) -> None:
+        source = self.register_splittable_main_unit()
+        (self.root / "docs/evidence").mkdir(parents=True, exist_ok=True)
+        (self.root / self.SPLIT_PAGE).write_text("# Two objects\n", encoding="utf-8")
+        before = self.tree()
+        with self.assertRaisesRegex(project_state.ProjectStateError,
+                                    "--completed-evidence applies to completed C units only"):
+            project_state.split_source_unit(SimpleNamespace(
+                source=source, new_source="src/main/split_test_tail.c", us_split="0x10",
+                completed_evidence=self.SPLIT_PAGE, rodata_start=None))
+        self.assertEqual(before, self.tree())
+
     MERGE_BODIES = {
         "first": "typedef struct Shared {\n    s32 value;\n} Shared;\n\nvoid *copy(void *, const void *, u32);\n\n"
                  "void func_15000000(Shared *shared) {\n    shared->value = 0;\n}\n",
