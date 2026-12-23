@@ -103,8 +103,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_83300 | 0x1BC | 0x4 | 0x8009968C | pool (func_150611E8) | `3B23D70A` (0.0025) |
 | game_83300 | 0x1C0 | 0x4 | 0x80099694 | pool (func_150623F4) | `469C4000` (20000.0) |
 | blood | 0x0 | 0x384 | 0x800A3C30 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
-| blood | 0x384 | 0x238 | 0x800A4118 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
-| blood | 0x5BC | 0x24 | 0x800A3FB4 | string literals (func_15135670) | `"power"` and `"../Effects/Blood/blood.c"` |
+| blood | 0x384 | 0x24 | 0x800A3FB4 | string literals (func_15135670) | `"power"` and `"../Effects/Blood/blood.c"` |
+| blood | 0x3A8 | 0x238 | 0x800A4118 | named `const` objects | tables defined in the unit on 2026-12-24, after `func_15135670` ([rows](game_rodata_tables.md)) |
 | blood | 0x5E0 | 0x204 | 0x800A4350 | table, sites 0x1C / 0x24 | `d321edfc…19b509` |
 | blood | 0x7E4 | 0x5C | 0x800A4554 | table, sites 0x3C / 0x44 | `5147d2f6…6188c3` |
 | blood | 0x840 | 0x64 | 0x800A45B8 | pool (func_151356D4, func_15135DD0, func_15136404) | 8 + 13 + 4 words (round-23, round-31, below) |

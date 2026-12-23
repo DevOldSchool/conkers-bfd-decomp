@@ -777,8 +777,8 @@ SECTIONS
     /* Character blood-profile switch: docs/evidence/data-layout/game_blood_jump_tables.md;
      * spray literals: docs/evidence/data-layout/game_rodata_literal_sub_pools.md. */
     .game_rodata_blood_0 0x800A3C30 (INFO) : SUBALIGN(4) { *blood.o(.rodata.blood_0) }
-    .game_rodata_blood_5bc 0x800A3FB4 (INFO) : SUBALIGN(4) { *blood.o(.rodata.blood_5bc) }
-    .game_rodata_blood_384 0x800A4118 (INFO) : SUBALIGN(4) { *blood.o(.rodata.blood_384) }
+    .game_rodata_blood_384 0x800A3FB4 (INFO) : SUBALIGN(4) { *blood.o(.rodata.blood_384) }
+    .game_rodata_blood_3a8 0x800A4118 (INFO) : SUBALIGN(4) { *blood.o(.rodata.blood_3a8) }
     .game_rodata_blood_5e0 0x800A4350 (INFO) : SUBALIGN(4) { *blood.o(.rodata.blood_5e0) }
     .game_rodata_blood_7e4 0x800A4554 (INFO) : SUBALIGN(4) { *blood.o(.rodata.blood_7e4) }
     .game_rodata_blood_840 0x800A45B8 (INFO) : SUBALIGN(4) { *blood.o(.rodata.blood_840) }
@@ -1424,8 +1424,8 @@ __game_rodata_981e0_398_base = ADDR(.game_rodata_981e0_398) - 0x398;
 __game_rodata_981e0_418_base = ADDR(.game_rodata_981e0_418) - 0x418;
 __game_rodata_981e0_430_base = ADDR(.game_rodata_981e0_430) - 0x430;
 __game_rodata_blood_0_base = ADDR(.game_rodata_blood_0);
-__game_rodata_blood_5bc_base = ADDR(.game_rodata_blood_5bc) - 0x5BC;
 __game_rodata_blood_384_base = ADDR(.game_rodata_blood_384) - 0x384;
+__game_rodata_blood_3a8_base = ADDR(.game_rodata_blood_3a8) - 0x3A8;
 __game_rodata_blood_5e0_base = ADDR(.game_rodata_blood_5e0) - 0x5E0;
 __game_rodata_blood_7e4_base = ADDR(.game_rodata_blood_7e4) - 0x7E4;
 __game_rodata_blood_840_base = ADDR(.game_rodata_blood_840) - 0x840;
@@ -1893,8 +1893,8 @@ ASSERT(SIZEOF(.game_rodata_1b1600) == 0x34, "game_1B1600 shadow literal extent c
 
 ASSERT(SIZEOF(.game_rodata_blood_0) == 0x384,
        "blood tables at 800A3C30 extent changed")
-ASSERT(SIZEOF(.game_rodata_blood_5bc) == 0x24, "effects/blood func_15135670 string extent changed")
-ASSERT(SIZEOF(.game_rodata_blood_384) == 0x238,
+ASSERT(SIZEOF(.game_rodata_blood_384) == 0x24, "effects/blood func_15135670 string extent changed")
+ASSERT(SIZEOF(.game_rodata_blood_3a8) == 0x238,
        "blood tables at 800A4118 extent changed")
 ASSERT(SIZEOF(.game_rodata_blood_5e0) == 0x204, "effects/blood first table extent changed")
 ASSERT(SIZEOF(.game_rodata_blood_7e4) == 0x5C, "effects/blood second table extent changed")

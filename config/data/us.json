@@ -5547,7 +5547,7 @@
       },
       {
         "address": "0x800A3FB4",
-        "section": ".rodata.blood_5bc",
+        "section": ".rodata.blood_384",
         "owner": {
           "sources": [
             "src/game/effects/blood.c",
@@ -5557,7 +5557,7 @@
       },
       {
         "address": "0x800A4118",
-        "section": ".rodata.blood_384",
+        "section": ".rodata.blood_3a8",
         "owner": {
           "sources": [
             "src/game/effects/blood.c",

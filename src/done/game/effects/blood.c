@@ -23,8 +23,10 @@ typedef struct BloodA24CLookup {
     u16 values[4];
 } BloodA24CLookup;
 
-/* Tables of the fragment and burst effects, in two runs that stand before and after the strings of
- * func_15135670 and the 20 fragment profiles at D_800A3FD8, which are not defined here.
+/* Tables of the fragment and burst effects. The ROM has them in two runs, with the two strings of
+ * func_15135670 and then the 20 fragment profiles at D_800A3FD8 between them. The compiler writes
+ * tables and string literals in source order, so the second run is defined after func_15135670.
+ * Only the profiles are not defined here.
  *
  * First run, indexed by the profile number func_15134070 gives an actor's model (0 to 19): D_80089A20
  * points to the 20 lists of fragment model ids, D_800A3F14 gives their lengths and D_800A3F64 the
@@ -58,71 +60,6 @@ const s32 D_800A3ED4[7] = { 14, 14, 14, 14, 14, 14, 14 };
 const s32 D_800A3EF0[9] = { 2, 3, 50, 23, 23, 51, 51, 26, 26 };
 const s32 D_800A3F14[20] = { 10, 8, 8, 8, 8, 8, 8, 10, 8, 8, 12, 8, 8, 7, 10, 8, 9, 8, 7, 9 };
 const s32 D_800A3F64[20] = { 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 11, 11, 13, 11, 11, 11, 11, 10, 11 };
-
-/* Second run, in the order of the functions that read it: model ids and part masks of func_15138424,
- * then for each of func_15138E98, func_15139768, func_15139D74, func_1513A6E0, func_1513ABB8 and
- * func_1513B0F8 the masks of the parts that stay on, the model ids of both sets of parts and the
- * joint-space points the parts start from; between them the sound lookup of func_1513A24C and the
- * ids and scales that func_1513A48C and func_1513A5E0 pass on.
- */
-const Blood38424Ids3 D_800A4118 = { { 118, 119, 120 } };
-const Blood38424Ids3 D_800A4124 = { { 132, 131, 130 } };
-const Blood38424Ids4 D_800A4130 = { { 2, 8, 16, 32 } };
-const Blood38424Ids4 D_800A4140 = { { 135, 136, 137, 138 } };
-const Blood38424Ids2 D_800A4150 = { { 2, 8 } };
-const Blood38424Ids2 D_800A4158 = { { 141, 139 } };
-const u8 D_800A4160[6] = { 8, 12, 10, 14, 13, 0 };
-const s32 D_800A4168[4] = { 89, 90, 91, 92 };
-const s32 D_800A4178[4] = { 78, 79, 80, 81 };
-const Vec3f D_800A4188[4] = {
-    { -7.2473803f, 40.4506f, 6.7134f },
-    { 10.305f, 37.725998f, 5.6588f },
-    { -18.678f, 15.5406f, 0.3136f },
-    { 4.6474f, 13.705f, 17.1138f },
-};
-const Vec3f D_800A41B8 = { -0.2532f, 47.663998f, -2.545f };
-const u8 D_800A41C4[4] = { 8, 12, 10, 0 };
-const s32 D_800A41C8[4] = { 97, 98, 99, 100 };
-const s32 D_800A41D8[4] = { 93, 94, 95, 96 };
-const Vec3f D_800A41E8[4] = {
-    { -15.082999f, 50.3348f, 3.2628f },
-    { 14.2554f, 52.1254f, 4.4064f },
-    { -14.681799f, 17.8482f, -1.3326f },
-    { 9.2282f, 23.578999f, 8.4736f },
-};
-const u8 D_800A4218[3] = { 0, 4, 0 };
-const s32 D_800A421C[3] = { 105, 106, 107 };
-const s32 D_800A4228[3] = { 102, 103, 104 };
-const Vec3f D_800A4234[3] = {
-    { 0.06725f, 14.119f, 66.579254f },
-    { 4.36975f, 22.8435f, 17.31975f },
-    { -2.76875f, 8.011f, 10.78625f },
-};
-const BloodA24CLookup D_800A4258 = { { 131, 129, 130, 132 } };
-const s32 D_800A4260[1] = { 57 };
-const f32 D_800A4264[1] = { 1.0f };
-const s32 D_800A4268[2] = { 57, 101 };
-const f32 D_800A4270[2] = { 1.0f, 4.0f };
-const u8 D_800A4278[6] = { 4, 12, 6, 7, 13, 0 };
-const s32 D_800A4280[4] = { 122, 123, 124, 125 };
-const s32 D_800A4290[4] = { 118, 119, 120, 121 };
-const Vec3f D_800A42A0[4] = {
-    { 14.159599f, 51.866f, 11.1582f },
-    { -16.682f, 45.5596f, 13.6838f },
-    { -8.215199f, 13.5648f, 26.177399f },
-    { 16.7724f, 15.549001f, 19.3364f },
-};
-const u8 D_800A42D0[3] = { 0, 1, 2 };
-const s32 D_800A42D4[2][2] = { { 179, 180 }, { 183, 184 } };
-const s32 D_800A42E4[2][2] = { { 181, 182 }, { 185, 186 } };
-const Vec3f D_800A42F4[2][2] = {
-    { { 12.4256f, 18.9344f, 17.148f }, { -17.1182f, 32.8964f, 4.2846003f } },
-    { { 11.5694f, 18.168f, 18.0524f }, { -13.6272f, 34.7778f, 7.015f } },
-};
-const u8 D_800A4324[3] = { 0, 1, 2 };
-const s32 D_800A4328[2] = { 227, 229 };
-const s32 D_800A4330[2] = { 228, 230 };
-const f32 D_800A4338[2][3] = { { -15.369999f, 15.095f, 13.3182f }, { -0.0834f, -19.5498f, 23.541f } };
 
 typedef struct BloodState {
     u8 pad0[0x1C];
@@ -978,6 +915,75 @@ f32 func_15135670(s32 arg0) {
     return (f32)func_151422DC(0, "power", 0, 0x7D0, 0x3E8,
                              "../Effects/Blood/blood.c", 0xB7A) * D_800A45B4;
 }
+
+/* Second run of tables. In the ROM it stands after the strings of func_15135670 and the fragment
+ * profiles; where after that function it stood in the source is not known.
+ *
+ * In the order of the functions that read it: model ids and part masks of func_15138424,
+ * then for each of func_15138E98, func_15139768, func_15139D74, func_1513A6E0, func_1513ABB8 and
+ * func_1513B0F8 the masks of the parts that stay on, the model ids of both sets of parts and the
+ * joint-space points the parts start from; between them the sound lookup of func_1513A24C and the
+ * ids and scales that func_1513A48C and func_1513A5E0 pass on.
+ */
+const Blood38424Ids3 D_800A4118 = { { 118, 119, 120 } };
+const Blood38424Ids3 D_800A4124 = { { 132, 131, 130 } };
+const Blood38424Ids4 D_800A4130 = { { 2, 8, 16, 32 } };
+const Blood38424Ids4 D_800A4140 = { { 135, 136, 137, 138 } };
+const Blood38424Ids2 D_800A4150 = { { 2, 8 } };
+const Blood38424Ids2 D_800A4158 = { { 141, 139 } };
+const u8 D_800A4160[6] = { 8, 12, 10, 14, 13, 0 };
+const s32 D_800A4168[4] = { 89, 90, 91, 92 };
+const s32 D_800A4178[4] = { 78, 79, 80, 81 };
+const Vec3f D_800A4188[4] = {
+    { -7.2473803f, 40.4506f, 6.7134f },
+    { 10.305f, 37.725998f, 5.6588f },
+    { -18.678f, 15.5406f, 0.3136f },
+    { 4.6474f, 13.705f, 17.1138f },
+};
+const Vec3f D_800A41B8 = { -0.2532f, 47.663998f, -2.545f };
+const u8 D_800A41C4[4] = { 8, 12, 10, 0 };
+const s32 D_800A41C8[4] = { 97, 98, 99, 100 };
+const s32 D_800A41D8[4] = { 93, 94, 95, 96 };
+const Vec3f D_800A41E8[4] = {
+    { -15.082999f, 50.3348f, 3.2628f },
+    { 14.2554f, 52.1254f, 4.4064f },
+    { -14.681799f, 17.8482f, -1.3326f },
+    { 9.2282f, 23.578999f, 8.4736f },
+};
+const u8 D_800A4218[3] = { 0, 4, 0 };
+const s32 D_800A421C[3] = { 105, 106, 107 };
+const s32 D_800A4228[3] = { 102, 103, 104 };
+const Vec3f D_800A4234[3] = {
+    { 0.06725f, 14.119f, 66.579254f },
+    { 4.36975f, 22.8435f, 17.31975f },
+    { -2.76875f, 8.011f, 10.78625f },
+};
+const BloodA24CLookup D_800A4258 = { { 131, 129, 130, 132 } };
+const s32 D_800A4260[1] = { 57 };
+const f32 D_800A4264[1] = { 1.0f };
+const s32 D_800A4268[2] = { 57, 101 };
+const f32 D_800A4270[2] = { 1.0f, 4.0f };
+const u8 D_800A4278[6] = { 4, 12, 6, 7, 13, 0 };
+const s32 D_800A4280[4] = { 122, 123, 124, 125 };
+const s32 D_800A4290[4] = { 118, 119, 120, 121 };
+const Vec3f D_800A42A0[4] = {
+    { 14.159599f, 51.866f, 11.1582f },
+    { -16.682f, 45.5596f, 13.6838f },
+    { -8.215199f, 13.5648f, 26.177399f },
+    { 16.7724f, 15.549001f, 19.3364f },
+};
+const u8 D_800A42D0[3] = { 0, 1, 2 };
+const s32 D_800A42D4[2][2] = { { 179, 180 }, { 183, 184 } };
+const s32 D_800A42E4[2][2] = { { 181, 182 }, { 185, 186 } };
+const Vec3f D_800A42F4[2][2] = {
+    { { 12.4256f, 18.9344f, 17.148f }, { -17.1182f, 32.8964f, 4.2846003f } },
+    { { 11.5694f, 18.168f, 18.0524f }, { -13.6272f, 34.7778f, 7.015f } },
+};
+const u8 D_800A4324[3] = { 0, 1, 2 };
+const s32 D_800A4328[2] = { 227, 229 };
+const s32 D_800A4330[2] = { 228, 230 };
+const f32 D_800A4338[2][3] = { { -15.369999f, 15.095f, 13.3182f }, { -0.0834f, -19.5498f, 23.541f } };
+
 typedef struct {
     f32 x, y;
 } Blood356D4Position;
