@@ -109,6 +109,50 @@ class ResidualAnimationCodecTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 codec.decode_descriptor(data, header_variant=name)
 
+    def test_five_bit_root_z_width_exists_only_when_named_and_never_states_the_shared_flag(self):
+        variant = codec.WIDE_ROOT_Z
+        record = clip(root_bit_widths=[3, 0, 16], optional_words={'flag_40': 31248}, translation_joints=None,
+                      separate_frame_decode=codec.UNKNOWN, header_variant=variant)
+        descriptor, stream = codec.encode_clip(record, header_variant=variant)
+        # Byte 7: flag 0x40 and the width 16, whose top bit is the bit the game reads as flag 0x10.
+        self.assertEqual((descriptor[7], descriptor[8], descriptor[9]), (0x50, 1, 0))
+        self.assertEqual(codec.decode_clip(descriptor, stream, 5, header_variant=variant), record)
+        # The game's reading of the same byte, flags 0x40|0x10 and width 0, does not close the stride.
+        with self.assertRaisesRegex(ValueError, 'stride'):
+            codec.decode_descriptor(descriptor)
+        # The ordinary record cannot say 16, and the named record cannot say less or state the flag.
+        plain = {key: value for key, value in record.items() if key != 'header_variant'}
+        refused = [(plain, None), (dict(plain, separate_frame_decode=True), None), (record, None), (plain, variant),
+                   (dict(record, separate_frame_decode=True), variant),
+                   (dict(record, separate_frame_decode=False), variant),
+                   (dict(record, separate_frame_decode=None), variant),
+                   (dict(record, separate_frame_decode='not recoverable'), variant),
+                   (dict(record, root_bit_widths=[3, 0, 15]), variant),
+                   (dict(record, root_bit_widths=[3, 0, 32]), variant),
+                   (dict(record, root_bit_widths=[16, 0, 16]), variant),
+                   (dict(record, header_variant=codec.SHORT_HEADER), variant), (record, codec.SHORT_HEADER)]
+        for index, (source, name) in enumerate(refused):
+            with self.assertRaises(ValueError, msg=str(index)):
+                codec.encode_clip(source, header_variant=name)
+        # Widths 17..31 use the low bits as well; a header without the shared bit is not this variant.
+        wider = clip(root_bit_widths=[3, 0, 21], optional_words={'flag_40': 31248}, translation_joints=None,
+                     separate_frame_decode=codec.UNKNOWN, header_variant=variant)
+        packed = codec.encode_clip(wider, header_variant=variant)
+        self.assertEqual(packed[0][7], 0x55)
+        self.assertEqual(codec.decode_clip(*packed, 5, header_variant=variant), wider)
+        ordinary = codec.encode_descriptor(clip(root_bit_widths=[3, 0, 9]))
+        self.assertEqual(ordinary[7] & 0x10, 0)
+        with self.assertRaisesRegex(ValueError, 'five-bit root Z width'):
+            codec.decode_descriptor(ordinary, header_variant=variant)
+        # An edited travel value changes the bytes and still reparses under the variant only.
+        changed = deepcopy(record); changed['frames'][1]['root_offsets'][2] = 0xffff
+        again = codec.encode_clip(changed, header_variant=variant)
+        self.assertNotEqual(again, (descriptor, stream))
+        self.assertEqual(codec.decode_clip(*again, 5, header_variant=variant), changed)
+        changed['frames'][1]['root_offsets'][2] = 0x10000
+        with self.assertRaises(ValueError):
+            codec.encode_clip(changed, header_variant=variant)
+
     def test_edits_change_bytes_and_reparse(self):
         record = clip()
         original = codec.encode_clip(record)

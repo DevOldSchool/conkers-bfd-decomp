@@ -22,6 +22,17 @@ One other header is accepted, and only when the caller names it with
 It is derived from the stored data of clip 82/0 (maintainer ruling 2026-12-24).
 No game code parses it, and ``func_150A8A18`` would misread such a clip.  The
 record then names the variant and has no ``keyframe_step``.
+
+A second named variant, ``five_bit_root_z_width``, is derived from the stored
+data of clip 83/18 (maintainer ruling 2026-12-24).  Measured: every frame of that
+clip holds 16 bits between root Y and the first rotation, and no four-bit width
+can say 16.  Inferred: the 16 bits are one root Z (travel) field, and its width
+is stored in five bits of byte 7, so that bit ``0x10`` is the top bit of the
+width.  The game reads that bit as the separate-decode flag and four bits of
+width, and would misread such a clip.  Whether the flag is also meant cannot be
+recovered: the stored byte is the same either way.  The record therefore names
+the variant, has a root Z width of 16 to 31 and gives ``separate_frame_decode``
+as the string ``unknown``, never as true or false.
 """
 from __future__ import annotations
 
@@ -32,6 +43,12 @@ HEADER_SIZE = 10         # func_150A8A18: channel table at descriptor + 10 (0x15
 # Data-derived, see the module docstring: descriptor bytes 8 and 9 are absent.
 SHORT_HEADER = 'without_step_and_reserved'
 SHORT_HEADER_SIZE = 8
+# Data-derived, see the module docstring: byte 7 bits 0..4 are the root Z width, so a
+# width of 16..31 sets the bit the game reads as the separate-decode flag.
+WIDE_ROOT_Z = 'five_bit_root_z_width'
+WIDE_ROOT_Z_BIT = 0x10
+# The only value of ``separate_frame_decode`` under WIDE_ROOT_Z: the header cannot say it.
+UNKNOWN = 'unknown'
 CLIP_FIELDS = {'joint_count', 'root_base', 'duration', 'keyframe_step',
                'root_bit_widths', 'optional_words', 'translation_joints',
                'separate_frame_decode', 'rotation_channels', 'frames'}
@@ -106,18 +123,21 @@ def runtime_frame_count(duration: int, keyframe_step: int) -> int:
     return (duration - 1 + keyframe_step - 1) // keyframe_step + 1
 
 
-def _checked_variant(header_variant) -> bool:
-    if header_variant not in (None, SHORT_HEADER):
+def _checked_variant(header_variant) -> tuple[bool, bool]:
+    """(eight-byte header, five-bit root Z width) for a named variant; both false for none."""
+    if header_variant not in (None, SHORT_HEADER, WIDE_ROOT_Z):
         raise ValueError('unknown animation header variant')
-    return header_variant == SHORT_HEADER
+    return header_variant == SHORT_HEADER, header_variant == WIDE_ROOT_Z
 
 
 def _checked_descriptor_fields(record: dict, header_variant) -> tuple[int, list[int]]:
-    short = _checked_variant(header_variant)
-    names = CLIP_FIELDS - {'keyframe_step'} | {'header_variant'} if short else CLIP_FIELDS
+    short, wide = _checked_variant(header_variant)
+    names = CLIP_FIELDS if header_variant is None else CLIP_FIELDS | {'header_variant'}
+    if short:
+        names = names - {'keyframe_step'}
     if type(record) is not dict or set(record) != names:
         raise ValueError('invalid residual animation clip schema')
-    if short and record['header_variant'] != SHORT_HEADER:
+    if header_variant is not None and record['header_variant'] != header_variant:
         raise ValueError('animation record names another header variant')
     joints = _integer(record['joint_count'], 1, MAX_JOINTS, 'joint count')
     for field, size in (('root_base', 3), ('root_bit_widths', 3)):
@@ -129,8 +149,15 @@ def _checked_descriptor_fields(record: dict, header_variant) -> tuple[int, list[
     if not short:
         _integer(record['keyframe_step'], 1, 256, 'keyframe step')
     for axis, value in zip('XYZ', record['root_bit_widths']):
-        _integer(value, 0, 15, f'root {axis} width')
-    if type(record['separate_frame_decode']) is not bool:
+        # Only the named five-bit variant may exceed the nibble, and then it must: a width
+        # below 16 would leave the shared bit clear and is the ordinary layout.
+        low, high = (WIDE_ROOT_Z_BIT, 31) if wide and axis == 'Z' else (0, 15)
+        _integer(value, low, high, f'root {axis} width')
+    if wide:
+        # Not a string compared loosely: true and false are both claims the header cannot back.
+        if type(record['separate_frame_decode']) is not str or record['separate_frame_decode'] != UNKNOWN:
+            raise ValueError('animation separate-decode flag is not recoverable under the five-bit root Z width')
+    elif type(record['separate_frame_decode']) is not bool:
         raise ValueError('animation separate-decode flag must be boolean')
     words = record['optional_words']
     if type(words) is not dict or not set(words) <= {'flag_40', 'flag_20'}:
@@ -171,12 +198,13 @@ def encode_descriptor(record: dict, *, header_variant=None) -> bytes:
         flags = ((0x80 if record['translation_joints'] is not None else 0)
                  | (0x40 if 'flag_40' in record['optional_words'] else 0)
                  | (0x20 if 'flag_20' in record['optional_words'] else 0)
-                 | (0x10 if record['separate_frame_decode'] else 0))
+                 | (0x10 if record['separate_frame_decode'] is True else 0))
+        # Under the five-bit variant the root Z width (16..31) supplies bit 0x10 below.
         x, y, z = record['root_base']
         out = bytearray(struct.pack('>bBbBbBBB', x, record['joint_count'] + 1, y, record['duration'], z,
                                     stride, record['root_bit_widths'][0] << 4 | record['root_bit_widths'][1],
                                     flags | record['root_bit_widths'][2]))
-        if header_variant is None:
+        if header_variant != SHORT_HEADER:
             out.extend((record['keyframe_step'] - 1, 0))
         for key in ('flag_40', 'flag_20'):
             if key in record['optional_words']:
@@ -246,7 +274,7 @@ def encode_clip(record: dict, *, header_variant=None) -> tuple[bytes, bytes]:
 
 def decode_descriptor(descriptor: bytes, *, header_variant=None) -> dict:
     """Decode one descriptor segment; the returned record has no frames yet."""
-    short = _checked_variant(header_variant)
+    short, wide = _checked_variant(header_variant)
     header_size = SHORT_HEADER_SIZE if short else HEADER_SIZE
     if len(descriptor) < header_size or len(descriptor) % SEGMENT_ALIGNMENT:
         raise ValueError('animation descriptor is truncated or unaligned')
@@ -254,6 +282,10 @@ def decode_descriptor(descriptor: bytes, *, header_variant=None) -> dict:
     if not short and descriptor[9]:
         raise ValueError('animation reserved header byte is nonzero')
     flags = flag_byte & 0xf0
+    if wide:
+        if not flag_byte & WIDE_ROOT_Z_BIT:
+            raise ValueError('animation header does not set the bit a five-bit root Z width of 16 or more needs')
+        flags &= ~WIDE_ROOT_Z_BIT
     joints = joints_plus_one - 1
     if not 1 <= joints <= MAX_JOINTS:
         raise ValueError('animation joint count is outside the mask window')
@@ -291,10 +323,12 @@ def decode_descriptor(descriptor: bytes, *, header_variant=None) -> dict:
     if any(descriptor[offset:]) or len(descriptor) - offset != _padding(offset):
         raise ValueError('animation descriptor has unexplained trailing storage')
     record = {'joint_count': joints, 'root_base': [x, y, z], 'duration': duration,
-              **({'header_variant': SHORT_HEADER} if short else {'keyframe_step': descriptor[8] + 1}),
-              'root_bit_widths': [xy_widths >> 4, xy_widths & 15, flag_byte & 0x0f],
+              **({} if header_variant is None else {'header_variant': header_variant}),
+              **({} if short else {'keyframe_step': descriptor[8] + 1}),
+              'root_bit_widths': [xy_widths >> 4, xy_widths & 15, flag_byte & (0x1f if wide else 0x0f)],
               'optional_words': optional, 'translation_joints': translation_joints,
-              'separate_frame_decode': bool(flags & 0x10), 'rotation_channels': channels, 'frames': []}
+              'separate_frame_decode': UNKNOWN if wide else bool(flags & 0x10),
+              'rotation_channels': channels, 'frames': []}
     if frame_stride(record) != stride:
         raise ValueError('animation stride differs from the declared channels')
     if encode_descriptor(record, header_variant=header_variant) != descriptor:

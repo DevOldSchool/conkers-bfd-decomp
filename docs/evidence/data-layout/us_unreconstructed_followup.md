@@ -291,6 +291,12 @@ unaccounted for. A 16-bit root Z would close the stride, but its place is chosen
 nearby places fit almost as well, and there are only eight frames. It stays unknown and
 uncredited.
 
+Superseded later on 2026-12-24: "chosen by fit" holds for the smoothness test only. Read
+with the 16 bits between root Y and the first rotation, frame 0 is the starting pose of
+the credited clips 83/2 and 83/6 in 55 of 55 moving rotation channels; at the frame end
+it is 1 of 55. A second ruling credits the clip. Details:
+[residual clips](us_residual_animation_clips.md#entry-83-pair-18-736-bytes-credited-by-the-second-ruling-of-2026-12-24).
+
 ## The placeholder flats: size prefix read, stream derived (35 bytes)
 
 Correction (2026-12-24): [us_texture_ci8_factored.md](us_texture_ci8_factored.md) had

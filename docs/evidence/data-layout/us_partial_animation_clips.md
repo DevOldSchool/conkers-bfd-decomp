@@ -28,7 +28,8 @@ A later child contract rebuilds the descriptor and the runtime-reached frames
 of pair 36 of entry 124 and pair 21 of entry 146; see
 [residual animation clips](us_residual_animation_clips.md). It rebuilds both duration
 tails since the ruling of 2026-12-23 and the excluded clip of entry 82 since the ruling of
-2026-12-24; the excluded clip of entry 83 stays raw.
+2026-12-24. The excluded clip of entry 83 is rebuilt since a second ruling of 2026-12-24, so
+nothing of these three objects stays raw.
 
 ## Character 146 runtime routing
 

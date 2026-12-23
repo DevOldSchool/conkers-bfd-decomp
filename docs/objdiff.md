@@ -772,8 +772,10 @@ entry 146 pair 21 (43,817 bytes) in the same linker objects, and, since the ruli
 of 2026-12-23, their 590- and 145-byte tails of stored frames the game does not
 fetch. The unrouted clip 82/0 (1,344 bytes) is rebuilt under the ruling of
 2026-12-24 with a data-derived header variant pinned to it. The unrouted clip
-83/18 (736 bytes) stays uncredited: the descriptor consumer does not parse it to
-its stored extent.
+83/18 (736 bytes) is rebuilt under a second ruling of 2026-12-24 with a five-bit
+root Z width pinned to it; the one header bit whose meaning cannot be recovered
+is named unknown in its source. All three objects are then complete, and
+`assets/storage/bank02/unreconstructed` no longer exists.
 
 
 ### MP3 decoder tables

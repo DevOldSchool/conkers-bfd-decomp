@@ -4,19 +4,20 @@ Map of the 131,325 bytes in the ten `assets/storage/*/unreconstructed` units at
 `f8d461e6` (2026-12-23). Every range has one label. Offsets, sizes and reasons are in
 [us_unreconstructed_storage.json](us_unreconstructed_storage.json); it stores no content.
 
-| Label | Bytes at `f8d461e6` | After the ruling of 2026-12-23 | After the ruling of 2026-12-24 |
-| --- | ---: | ---: | ---: |
-| Explained and rebuildable (now rebuilt) | 98,146 | 103,683 | 128,529 |
-| Read by no code we can find | 20,037 | 18,332 | 1,011 |
-| Explained but blocked | 12,541 | 8,709 | 1,757 |
-| Unknown | 601 | 601 | 28 |
-| **Total** | **131,325** | **131,325** | **131,325** |
+| Label | Bytes at `f8d461e6` | After the ruling of 2026-12-23 | After the ruling of 2026-12-24 | After the second ruling of 2026-12-24 |
+| --- | ---: | ---: | ---: | ---: |
+| Explained and rebuildable (now rebuilt) | 98,146 | 103,683 | 128,529 | 129,265 |
+| Read by no code we can find | 20,037 | 18,332 | 1,011 | 275 |
+| Explained but blocked | 12,541 | 8,709 | 1,757 | 1,757 |
+| Unknown | 601 | 601 | 28 | 28 |
+| **Total** | **131,325** | **131,325** | **131,325** | **131,325** |
 
-**2,796 bytes stay unreconstructed and uncredited** (27,642 before the ruling of
-2026-12-24). The group tables below show the state before the ruling of 2026-12-23.
-Its six items (5,537 bytes) and the six groups of the
-[ruling of 2026-12-24](#ruling-of-2026-12-24-maintainer) (24,846 bytes) are rebuilt
-since. A range that a ruling credited keeps the label that describes it in the JSON
+**2,060 bytes stay unreconstructed and uncredited** (2,796 before the
+[second ruling of 2026-12-24](#second-ruling-of-2026-12-24-maintainer-clip-8318), 27,642
+before the first). The group tables below show the state before the ruling of 2026-12-23.
+Its six items (5,537 bytes), the six groups of the
+[ruling of 2026-12-24](#ruling-of-2026-12-24-maintainer) (24,846 bytes) and animation
+clip 83/18 (736 bytes, second ruling) are rebuilt since. A range that a ruling credited keeps the label that describes it in the JSON
 only as history: there it is labelled rebuilt and names its ruling.
 
 Corrections of 2026-12-24 are marked in the tables. An independent check found that
@@ -180,9 +181,13 @@ Group totals: 5,769 + 1,716 + 3,062 + 4,870 + 6,132 + 3,297 = 24,846 bytes.
 
 ### Still out (2,796 bytes)
 
+This table is the state of this ruling. The
+[second ruling](#second-ruling-of-2026-12-24-maintainer-clip-8318) of the same day credits
+its first row and restates the reason for each other row.
+
 | Item | Bytes | Why it stays out |
 | --- | ---: | --- |
-| bank02 clip 83/18 | 736 | 16 bits and one spare bit per frame are unexplained; a 16-bit root Z fits, but its place is chosen by fit and there are only eight frames |
+| bank02 clip 83/18 | 736 | 16 bits and one spare bit per frame are unexplained; a 16-bit root Z fits, but its place is chosen by fit and there are only eight frames (superseded: credited by the second ruling) |
 | bank0C child 7 | 240 | ten equal records whose layout would be guessed from their values; no loader, stride or reader is known |
 | flats 1035, 1036, 1208, 3062, 4018 | 35 | one unread zero byte each; an earlier rebuild was withdrawn as the byte under a name |
 | flat 3312 | 28 | six colour bands; the width is open |
@@ -221,3 +226,78 @@ The first report attempt stopped before measuring anything: 23 objects in the bu
 tree predated a change to `include/globals.h` that the Make rules do not track, and
 the report refuses a candidate that differs from the linker input. Removing those
 objects and rebuilding cleared it; nothing in git changed.
+
+## Second ruling of 2026-12-24 (maintainer): clip 83/18
+
+After the validation above, the last 2,796 bytes were studied once more, read-only, to
+give the maintainer a better basis: for each item what it most probably is, whether a
+source form reproduces its bytes without copying them, what would settle it, and a
+recommendation. Four researchers worked on the items, and a second reader with parsers
+of their own then tried to refute every recommendation to count. The study put two
+items forward: clip 83/18 and flat 1692.
+
+**Answer, relayed through the coordinating session: count animation clip 83/18 (736
+bytes); leave everything else out.** Flat 1692 (466 bytes) and the other 1,594 bytes stay
+uncounted.
+
+### Counted: bank02 clip 83/18 (736 bytes)
+
+Source form: the ordinary typed clip with the header variant `five_bit_root_z_width`,
+pinned to entry 83 pair 18, in the checked form of the other approved groups (hash of
+the rebuilt bytes; a changed value is refused). This changes two earlier answers: the
+round-43 exclusion in the residual-clip record, and the row "its place is chosen by
+fit" in the table above. The new basis is that frame 0, read with 16 bits between root Y
+and the first rotation, is the starting pose of the credited clips 83/2 and 83/6 in 55
+of 55 moving rotation channels and in root X and Y; at the frame end it is 1 of 55.
+
+The ruling has six conditions. The evidence and the place where each is met are in
+[residual clips](us_residual_animation_clips.md#entry-83-pair-18-736-bytes-credited-by-the-second-ruling-of-2026-12-24):
+
+1. The source does not state the separate-decode flag (`0x10` of header byte 7) as true
+   or false. Its value is the string `unknown`: the bit is set by the width, and whether
+   the flag is also meant cannot be recovered.
+2. The width rule is inferred: five bits for this clip only. The game reads four bits
+   and would misread the clip. No exporter behaviour is stated as fact.
+3. Measured (16 bits at bits 21 to 36 of each frame) is kept apart from inferred (one
+   field, and that it is travel).
+4. The travel value of frame 6 is 0 as stored, and nothing explains it.
+5. No route reaches the clip and no game code parses this layout.
+6. The form is pinned to entry 83 pair 18; root Z widths stay 0 to 15 for every other
+   clip.
+
+### Still out (2,060 bytes)
+
+| Item | Bytes | What it most probably is | Why it stays out |
+| --- | ---: | --- | --- |
+| flat 1692 | 466 | a 4-bit 64x128 silhouette next to the textures of model 1/112 | the bytes read as I4 and as IA4, and no stored byte depends on the choice; IA4 is inferred from the neighbouring IDs only. The maintainer left a format that is only inferred uncounted |
+| flat 1586 | 59 | a 16-step colour ramp, RGBA16 | every width from 1 to 16 and 256x1 reads cleanly; a pair test that seemed to favour 16x16 was refuted by the second reader. Not decidable |
+| flat 3312 | 28 | a six-colour strip, RGBA16 | 4x32, 8x16 and 128x1 fit equally; the same refuted test was its only support |
+| flat 1759 | 240 | two concentric discs, 62x62 stored 64 wide | I4 and IA4 give different pictures and nothing chooses between them. Not decidable |
+| bank0C child 7 | 240 | one 24-byte record copied unchanged into ten scenes | no archive loader call can ask for child 7 (all 61 call sites read, see below); a layout of five floats and a zero word would be guessed from the values alone |
+| flats 1035, 1036, 1208, 3062, 4018 | 35 | stubs that keep an ID after a texture was removed | the only decoded-size-1 flats; a source would be "decoded size 1, one zero byte", a record of the container and nothing else. Counting it is a policy question, and the answer was no |
+| flat 3811 | 53 | a four-level CI8 chain | the best layout is 32x16 with four levels, but level 1 agrees with level 0 at 0.056, against a minimum of 0.802 over the 293 credited chains |
+| flat 2687 | 915 | an unfinished export | bytes 0 to 1023 are a recoloured copy of the credited flats 2684, 2685 and 2777, the lower levels hold one index, there is no palette, and 128 bytes at 1392 to 1519 are unexplained and occur nowhere else. No source form exists that does not store those 128 bytes as they are |
+| flat 2647 | 24 | 1,024 zero bytes with three stray values | CI8 is excluded and no format can be measured. Raw bytes we do not understand |
+
+By unit: flat 1,820 and bank0C 240. `assets/storage/bank02/unreconstructed` no longer
+exists. No consumer was found for any item, and no run-time trace is expected to settle
+one: the static code already excludes every direct reader a trace could show.
+
+### Statements of this record that the study corrects
+
+* bank02 clip 83/18, "its place is chosen by fit" (the table of the first ruling and the
+  [follow-up](us_unreconstructed_followup.md#bank-17-marker-lists-and-bank-02-clips-820-and-8318-2736-bytes)):
+  this holds for the smoothness test only. The starting pose fixes place and width.
+* bank0C child 7, "C loads children 2, 3, 4, 5, 6, 8, 9 and 10 by literal number, never
+  7": two loader call sites were open when that was written. Both are closed now. The
+  call at `0x1513B63C` builds a path of depth 2 and its callers pass bank 9; the load at
+  `src/done/game/game_83300.c:3602` uses bank 2 or bank 10. The statement is now checked
+  for all 61 path-loader call sites.
+* flat 2687, "bytes 0-1391 fit the chain exactly" in the follow-up: they fit the sizes of
+  a five-level chain, but only bytes 0 to 1023 are a picture (the recoloured copy named
+  above); the lower levels are one index each.
+
+### Checks
+
+The change was written by one agent and read by a second that had not written it.
+Validation: see below.

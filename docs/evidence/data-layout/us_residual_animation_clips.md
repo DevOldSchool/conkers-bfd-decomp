@@ -12,8 +12,10 @@ frames the game never fetches (see "Unplayed frames").
 
 A third clip, entry 82 pair 0 (1,344 bytes), is rebuilt since the maintainer ruling of 2026-12-24
 with a header variant derived from its data and pinned to it (see "Entry 82 pair 0"). The contract
-now rebuilds 45,896 bytes. The last excluded clip, entry 83 pair 18 (736 bytes), is not
-reconstructed at all (see "Not reconstructed").
+then rebuilt 45,896 bytes. The last excluded clip, entry 83 pair 18 (736 bytes), is rebuilt
+since a second maintainer ruling of 2026-12-24, with a second header variant pinned to it (see
+"Entry 83 pair 18"). The contract now rebuilds 46,632 bytes, and all three linked objects are
+complete.
 
 | ROM span | Bytes | Entry / pair | Linked object | Content | Status |
 | --- | ---: | --- | --- | --- | --- |
@@ -22,14 +24,14 @@ reconstructed at all (see "Not reconstructed").
 | `0xF11867:0xF118F8` | 145 | 146 / 21 | `models/raw/00EEC120` | frame 293 + 6 zero bytes | rebuilt (ruling of 2026-12-23); never fetched by the game |
 | `0xE8F84A:0xE8FA98` | 590 | 124 / 36 | `models/raw/00E86CF8` | frames 65–78 + 2 zero bytes | rebuilt (ruling of 2026-12-23); never fetched by the game |
 | `0xD3CC80:0xD3D1C0` | 1,344 | 82 / 0 | `models/raw/00D3CBA0` | 64-byte descriptor + 75 frames (17 bytes each) + 5 zero bytes | rebuilt (ruling of 2026-12-24); nothing plays it, layout derived from the data |
-| `0xD42D88:0xD43068` | 736 | 83 / 18 | `models/raw/00D3CBA0` | — | raw, no consumer |
+| `0xD42D88:0xD43068` | 736 | 83 / 18 | `models/raw/00D3CBA0` | 248-byte descriptor + 8 frames (61 bytes each) | rebuilt (second ruling of 2026-12-24); nothing plays it, layout derived from the data, one header bit named unknown |
 
 The original US ROM SHA-1 is `4cbadd3c4e0729dec46af64ad018050eada4f47a`. The research audit
 script reproduces every number below and wrote [the JSON record](us_residual_animation_clips.json);
 the research verification script rebuilt the spans from the JSON inputs (both scripts stayed in the
 round's scratch workspace; the production checks are in the modules and tests named below). The
 JSON record is the round-43 snapshot: it predates the rulings of 2026-12-23 and 2026-12-24 and
-still lists 82/0 among its unreviewed clips.
+still lists 82/0 and 83/18 among its unreviewed clips.
 
 ## Consumers
 
@@ -208,30 +210,97 @@ and only the `REVIEWED` row of entry 82 does. A clip the ordinary layout explain
 the variant. `residual/manifest.json` repeats in a `note` that nothing plays the clip and that the
 layout comes from the data. `CREDIT_UNPLAYED_FRAMES` does not concern it.
 
-The family builder regenerates 51,888 of the 52,624 bytes of object `00D3CBA0`. An existing
-checkout needs no recovery step: the build publishes the missing `residual/` child of that object,
-and the inputs of the other two objects are unchanged.
+With clip 82/0 the family builder regenerated 51,888 of the 52,624 bytes of object `00D3CBA0`;
+with clip 83/18 (next section) it regenerates all of them.
 
-## Not reconstructed: entry 83 pair 18 (736 bytes)
+## Entry 83 pair 18 (736 bytes, credited by the second ruling of 2026-12-24)
 
-No bank-0F route selects the clip, and the only descriptor consumer does not parse it to its
-stored extent, so no field meaning can be backed by game code:
+This reverses the exclusion recorded here in round 43 and kept by the first ruling of 2026-12-24.
+The earlier text said that a sixteen-bit root Z would close the stride, "but nothing consumes such
+a width and eight frames are too few to carry the claim", and the storage map said the place of the
+16 bits was "chosen by fit". A later study found evidence that does not rest on fit, a second
+reader with a parser of their own could not refute it, and the maintainer accepted the clip
+([record](us_unreconstructed_storage.md#second-ruling-of-2026-12-24-maintainer-clip-8318)).
+No game code backs the layout; that is still so.
 
-* 83/18: byte 7 is `0x50`; the consumer takes the root Z width from its low nibble
-  (`0x150A8CFC andi $s0, $s1, 0xF`), i.e. width 0 with flag `0x10`, and the channels then need 59
-  bytes against a declared stride of 61. A sixteen-bit root Z would close the stride, but nothing
-  consumes such a width and eight frames are too few to carry the claim.
+**The game's reading does not close.** Byte 7 is `0x50`. `func_150A8A18` takes the root Z width
+from its low nibble (`0x150A8CFC andi $s0, $s1, 0xF`): width 0, with flags `0x40` and `0x10`. The
+ordinary header then parses to the descriptor end at 246 (39 joints, duration 27, step 4), and the
+channels need 471 bits per frame, 59 bytes, against a stored stride of 61. If the game loaded the
+clip it would report no travel and read every rotation 16 bits early.
 
-This reading was proposed in an earlier draft of this lane and rejected in review.
-`decode_descriptor` refuses the descriptor ("stride differs from the declared channels"), also under
-the header variant of 82/0. Object `00D3CBA0` keeps this raw gap.
+**Measured from the stored data.**
+
+| Check | Value |
+| --- | --- |
+| Bits per frame with 16 bits between root Y and the first rotation | 7 + 14 + 16 + 450 = 487, i.e. 61 bytes, the stored stride |
+| Spare bit | zero in 8 of 8 frames |
+| Frames | 488 / 61 = 8, no tail; duration 27 at step 4 also gives 8 |
+| Frame 0 against frame 0 of the credited clips 83/2 and 83/6 | equal in 55 of 55 rotation channels that have a nonzero width, and in root X and Y |
+| The same comparison with the 16 bits at the frame end (the earlier reading) | 1 of 55 |
+| The same comparison with another width at that place (8 to 17 tried) | 0 to 3 of 55 |
+| Largest value of the 16-bit series | needs exactly 16 bits |
+| Rebuild from the typed values | all 736 bytes equal |
+
+The pose comparison is between the values the game would compute (base plus offset, as
+`model_assets.decode_character_animation_frame` does), not between stored words: the channel words
+of the three clips differ. It fixes the place and the width of the field through frame 0. Frames 1
+to 7 are held by the fixed stride and the zero spare bits; they resemble no sibling pose.
+83/18 is the only one of 2,637 parsed bank-02 clips whose channel widths do not give its stride.
+
+**Inferred, not measured.**
+
+* That the 16 bits are one field, and that it is root Z (travel). The header sets the travel flag
+  `0x40` and gives a total of 31,248; the series runs 32,256 from the first to the last frame.
+* The width rule: byte 7 would store the width in five bits, so that 16 is `0x10` and
+  `0x40 | 16 = 0x50`. The game reads four bits. No exporter is known; that a tool overflowed the
+  field is a guess and is stated nowhere as fact.
+
+**What is not known.**
+
+* Whether flag `0x10` (decode the two frames separately) is also meant. `0x50` results either way,
+  and the frames rebuild identically with the flag taken as set or as clear.
+* Why the travel value of frame 6 is 0, between the two largest values of the series. No other
+  travelling clip has such a drop. The rotations of frame 6 are continuous with their neighbours.
+
+**The six conditions of the ruling, and where each is met.**
+
+| # | Condition | Where |
+| ---: | --- | --- |
+| 1 | The source does not state flag `0x10` as true or false | `separate_frame_decode` is the string `"unknown"` in `residual/clips.json`; the codec refuses `true`, `false` and any other value under this variant |
+| 2 | The width rule is called inferred: five bits, for this clip only; the game reads four and would misread the clip | codec docstring, the `note` in `residual/manifest.json`, this section |
+| 3 | Measured and inferred are kept apart | the two lists above; the `note` has a "Measured:" and an "Inferred:" sentence |
+| 4 | The travel value of frame 6 is 0 as stored, unexplained | the `note`; the value is an ordinary typed number in frame 6, and a test pins that it is 0 |
+| 5 | No route reaches the clip and no game code parses the layout | `verify_runtime` reads the route tables of both models that use entry 83 (83 and 165, by the groups of `func_15084D00`) and fails if one names pair 18; the `note` |
+| 6 | The form is pinned to entry 83 pair 18; widths stay 0 to 15 everywhere else | only the `REVIEWED` row of entry 83 names the variant; the codec accepts a root Z width above 15 only under it; of the 37 clips of entry 83 only pair 18 decodes under it |
+
+**Source form.** The ordinary typed clip with `header_variant: "five_bit_root_z_width"`,
+`root_bit_widths: [7, 14, 16]` and `separate_frame_decode: "unknown"`. Every stored byte is a typed
+value or a derived zero. The encoder writes byte 7 as the flags `0x80`, `0x40`, `0x20` plus the
+width; under this variant the width must be 16 to 31, so it always supplies bit `0x10`.
+
+**Checks in `reviewed()`.** Besides the exact rebuild: the ordinary layout must refuse the
+descriptor; the header's duration and step must give the stored frame count; the travel total must
+be nonzero; with the root Z field taken out of the descriptor and of every frame, the accepted clip
+codec must read the same values; and frame 0 must equal frame 0 of pairs 2 and 6 as described
+above. A changed value in `clips.json` fails the hash of the rebuilt bytes.
+
+**Reach.** The bank-0F route tables of models 83 and 165 have 58 routes each and select pairs 0 to
+17 and 19 to 36. `func_1505E650` bounds the animation number by the route count. Not excluded:
+run-time writes to the route tables, and a stale cached clip address in a reused actor slot
+(`func_150837D4` leaves the address at `+0x58` unchanged when the new model has no routes). No
+transfer touched the clip's bytes in the scene tour ([runtime reads](us_unreconstructed_runtime_reads.md)).
+
+An existing checkout needs one recovery step, because the `residual/` child of object `00D3CBA0`
+already exists without this clip: `./conker animation-clips recover --part 00D3CBA0`. The build
+says so when it meets the old inputs. The inputs of the other two objects are unchanged.
 
 ## Representation and validation
 
 `residual/clips.json` holds, per clip: `joint_count`, `root_base`, `duration`, `keyframe_step` (for
-82/0 `header_variant` instead),
+82/0 `header_variant` instead; 83/18 has both),
 `root_bit_widths`, `optional_words` (`flag_40`/`flag_20`), `translation_joints`,
-`separate_frame_decode`, `rotation_channels` (`base`, `bit_width`, `scale_base`,
+`separate_frame_decode` (`"unknown"` for 83/18), `rotation_channels` (`base`, `bit_width`, `scale_base`,
 `scale_bit_width`) and `frames` (`joint_translations`, `root_offsets`, `rotation_offsets`,
 `scale_offsets`). Stride, flag byte, mask words, descriptor alignment and packed alignment bits are
 derived. There is no stored bitstream, tail, token list or patch table; the bank entries are
@@ -252,7 +321,10 @@ Guards: the consumers `0x1502AF04` (284 bytes), `0x1502B110` (276), `0x150A81D0`
 (SHA-1 `a84ff83a4730bab984a037e75f131b74e9c5fcdd`, value 585) are hash-pinned; `verify_runtime`
 re-derives the logical routes from the bank-0F route tables and fails if a reviewed entry loses
 its route or becomes a shared route representative. All 20 endpoint mutations of those spans are
-rejected.
+rejected. Since the second ruling of 2026-12-24 the model selector `0x15084D00` (112 bytes), its
+pointer table at `0x80087240` (28 bytes), the seven groups at `0x8009D920` (52) and their sizes at
+`0x8009D954` (7) are hash-pinned too: for a clip no route selects, `verify_runtime` reads the route
+table of every model that takes its clips from that entry.
 
 The research verification script recovers the records, writes the JSON, re-reads only the JSON,
 re-encodes and compares
