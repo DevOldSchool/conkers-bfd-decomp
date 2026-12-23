@@ -552,7 +552,7 @@ extern u8 D_80084110[];
 extern u8 D_80084404[];
 
 /* src/done/game/game_6A3D0.c */
-extern u8 *D_80084410[];
+extern const u8 *D_80084410[];
 
 /* src/done/game/game_6B320.c */
 extern void (*D_80084430[])(void *, s32);
@@ -1322,12 +1322,12 @@ extern const f32 D_80098754[5];
 extern const f32 D_80098768[5];
 extern const u16 D_8009877C[90];
 extern const u16 D_80098830[3];
-extern u8 D_80098860[];
-extern u8 D_80098874[];
-extern u8 D_80098878[];
-extern u8 D_8009887C[];
-extern u8 D_80098884[];
-extern u8 D_80098888[];
+extern const u8 D_80098860[20];
+extern const u8 D_80098874[3];
+extern const u8 D_80098878[2];
+extern const u8 D_8009887C[5];
+extern const u8 D_80098884[4];
+extern const u8 D_80098888[5];
 extern const s8 D_80098890[31];
 extern const s8 D_800988B0[27];
 extern const s8 D_800988CC[45];
@@ -2481,7 +2481,7 @@ extern f32 D_800A7164;
 extern u8 D_800A7170[];
 extern f32 D_800A7178;
 extern u8 D_800A7230[2][8];
-extern u8 D_800A7250[][7];
+extern const u8 D_800A7250[2][7];
 extern const f32 D_800A7260[4];
 extern const f32 D_800A7270[4];
 extern const u8 D_800A72D0[11];
@@ -2694,7 +2694,7 @@ extern const u8 D_800AB250[4];
 extern const u8 D_800AB254[5];
 extern const f32 D_800AB280[7][3];
 extern const u8 D_800AB2D4[7];
-extern u8 D_800AB300;
+extern const s32 D_800AB300[1];
 extern u8 D_800AB310[];
 extern const u8 D_800AB320[13];
 extern const u8 D_800AB330[13];

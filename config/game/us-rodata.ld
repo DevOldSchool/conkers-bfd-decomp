@@ -1179,6 +1179,14 @@ SECTIONS
     .game_rodata_data_80089630_data 0x80089630 (INFO) : SUBALIGN(4) { *game_data_80089630.o(.data) }
     /* Data-only file, original file unknown (ruling of 2026-12-24): docs/evidence/data-layout/game_data_files.md. */
     .game_rodata_data_8008D690_data 0x8008D690 (INFO) : SUBALIGN(4) { *game_data_8008D690.o(.data) }
+    /* The unit's whole .rodata: five model lists and their lengths. */
+    .game_rodata_6A3D0 0x80098860 (INFO) : SUBALIGN(4) { *game_6A3D0.o(.rodata) }
+    /* The unit's whole .rodata: 17 object indices. */
+    .game_rodata_1227F0 0x800A1AB0 (INFO) : SUBALIGN(4) { *game_1227F0.o(.rodata) }
+    /* The unit's whole .rodata: sprite sizes of two lens flare kinds. */
+    .game_rodata_1AB530 0x800A7250 (INFO) : SUBALIGN(4) { *game_1AB530.o(.rodata) }
+    /* The unit's whole .rodata: one effect kind. */
+    .game_rodata_205C90 0x800AB300 (INFO) : SUBALIGN(4) { *game_205C90.o(.rodata) }
 }
 __game_rodata_b4080_0_base = ADDR(.game_rodata_b4080_0);
 __game_rodata_b4080_4_base = ADDR(.game_rodata_b4080_4) - 0x4;
@@ -2269,3 +2277,7 @@ ASSERT(SIZEOF(.game_rodata_data_80089630_data) == 0x40, "game_data_80089630 .dat
 __game_rodata_data_80089630_data_payload_size = 0x40;
 ASSERT(SIZEOF(.game_rodata_data_8008D690_data) == 0x21B0, "game_data_8008D690 .data extent changed")
 __game_rodata_data_8008D690_data_payload_size = 0x21B0;
+ASSERT(SIZEOF(.game_rodata_6A3D0) == 0x30, "game_6A3D0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_1227F0) == 0x50, "game_1227F0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_1AB530) == 0x10, "game_1AB530 table extent changed")
+ASSERT(SIZEOF(.game_rodata_205C90) == 0x10, "game_205C90 table extent changed")
