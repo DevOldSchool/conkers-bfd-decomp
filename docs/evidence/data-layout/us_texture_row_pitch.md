@@ -3,9 +3,12 @@
 Evidence record for `scripts/texture_row_pitch.py` and the `PITCH_FORCED` rows of
 `scripts/texture_authored_chains.py` (2026-12-23). US ROM SHA-1
 `4cbadd3c4e0729dec46af64ad018050eada4f47a`. IDs are runtime resource IDs.
+It also covers `scripts/texture_pinned_sources.py`, the
+[rows of the ruling of 2026-12-24](#rows-of-the-ruling-of-2026-12-24).
 
-59 flat resources, **100,819 stored bytes**, are rebuilt from PNG sources: 49 single
-images (90,630 bytes) and ten authored mip chains (10,189 bytes). No code that
+61 flat resources, **101,594 stored bytes**, are rebuilt from PNG sources by the
+measured row pitch: 51 single
+images (91,405 bytes) and ten authored mip chains (10,189 bytes). No code that
 selects any of them was found, so the claim is the complete stored source image
 only. Single images rest on maintainer RULING 1 (reviewed format contract) or
 RULING 7 (image review); the chains rest on RULING 6.
@@ -74,8 +77,17 @@ RGBA16, IA16, I8, IA8, I4 and IA4, plus indexed ones where the size allows.
   or above, the low nibble is below the high one in 2 and is F in 73: a saturated
   alpha mask around a dimmer drop. The tests pin these counts.
 - 3775 was refused: its descriptor `80091858` declares and uploads 64x64 only
-  ([remaining consumers](us_texture_remaining_consumers.md)).
-- 3580 and 4179 are likely I4 and I8, but only 135 and 185 texels decide it.
+  ([remaining consumers](us_texture_remaining_consumers.md)). Approved 2026-12-24;
+  this reverses that refusal ([below](#rows-of-the-ruling-of-2026-12-24)).
+- 4179 was held because only 185 rim texels separate I8 from IA8 or IA16. That
+  understated the evidence: it meets the rules above as they stand (61 of 61 rows,
+  low-nibble step 6.67). Approved 2026-12-24.
+- 4245 was held because its image, scattered soft specks, is no recognisable
+  picture. It also meets the rules as they stand. Approved 2026-12-24; "star field"
+  is a judgement, and I4 over IA4 rests on the smooth peaks.
+- 3580: `row_pitch` and `nibble_evidence` together accept I8 32x64, which is wrong,
+  and refuse I4 64x64. It is held here, and `record_contract` refuses every reading
+  of a held resource.
 
 This supersedes the "double width also plausible" refusals of 739, 795, 797, 865,
 3185, 3379-3382, 4262, 4642, 4643 and 7220-7222 in earlier records. 3425 was
@@ -128,7 +140,9 @@ orientation; the PNGs use the family's bottom-left origin.
 | 3739 | 545 | CI8 32x16 | ci8-palette-domain | 16/16 | 0.812 | linear: 0.005 | zlib | the 3738 tube with a blue end |
 | 4033 | 707 | CI8 32x32 | ci8-palette-domain | 32/32 | 1.000 | 64: 0.015 | zlib | grey ribbed barrel shape on transparent black |
 | 4102 | 882 | I8 32x32 | image-review | 32/32 | 0.836 | 512: 0.052 | zlib | grey plaster with a light left edge |
+| 4179 | 486 | I8 64x64 | image-review | 61/61 | 1.000 | linear: 0.030 | zlib | black disc with a soft rim on white |
 | 4194 | 1,179 | I8 64x64 | image-review | 63/64 | 0.993 | 256: 0.005 | gzip | white square with soft dark edges |
+| 4245 | 289 | I4 128x64 | image-review | 22/23 | 0.708 | 256: 0.221 | gzip | scattered soft dim specks |
 | 4262 | 2,908 | RGBA16 64x32 | rgba16-opaque-alpha | 32/32 | 0.894 | linear: 0.052 | zlib | round yellow pebbles in shadow |
 | 4642 | 2,766 | RGBA32 32x32 | rgba32-opaque-alpha | 32/32 | 0.896 | 8: 0.044 | zlib | curled brown fur |
 | 4643 | 1,240 | RGBA16 32x32 | rgba16-opaque-alpha | 32/32 | 0.792 | 256: 0.043 | zlib | rippled sand |
@@ -161,10 +175,71 @@ levels do not regenerate, so each is its own PNG ([RULING 6 record](us_texture_a
 
 1706 stays raw: its size admits three tables and its level-0 rows give no pitch.
 
+## Rows of the ruling of 2026-12-24
+
+On 2026-12-24 the maintainer approved these resources one by one. Each is
+refused by a check of a flat family or cannot be judged by it, so
+`texture_pinned_sources` holds one row per resource with the check it misses and
+the basis used instead. A basis covers only the resources `KINDS` lists for it.
+**No limit or check of another module changed.** `load` recomputes every number
+below and raises when one differs.
+
+| ID | Stored | Reading | Basis | Encoder | Picture |
+| ---: | ---: | --- | --- | --- | --- |
+| 2 | 97 | I8 8x15 | halfword-glyph | zlib | capital A, grave |
+| 3 | 96 | I8 8x15 | halfword-glyph | zlib | capital A, acute |
+| 4 | 100 | I8 8x15 | halfword-glyph | zlib | capital A, circumflex |
+| 5 | 98 | I8 8x15 | halfword-glyph | zlib | capital A, tilde |
+| 6 | 94 | I8 8x15 | halfword-glyph | zlib | capital A, dieresis |
+| 184 | 88 | I8 8x11 | halfword-glyph | gzip | capital C, cedilla |
+| 304 | 1,519 | RGBA32 32x32 | image-review | zlib | opening between two grey posts above an orange plank floor |
+| 2873 | 100 | I4 256x1 | descriptor | zlib | grey ramp up and down |
+| 3352 | 51 | CI4 16x16 | image-review | gzip | small green grenade or bottle with a grey top |
+| 3775 | 632 | I4 64x128 | descriptor | zlib | parachutist below an open parachute |
+| 4679 | 441 | CI8 32x16 | image-review | zlib | green panel, dark slot, five rivets |
+
+**2-6 and 184.** Earlier records called these 16-byte record tables that fit no
+layout. That was wrong. Odd rows exchange the 16-bit halves of each 32-bit word,
+not the 32-bit halves of a 64-bit word. The layout has its own name,
+`odd-row-16bit-swap`; only the I8 codec knows it, and `texture_build` refuses it
+for any other resource. Of the linear, 32-bit and 16-bit readings it has the
+smallest difference between rows in all six, and it is the only one in which
+column 7 repeats column 6 in every row. No consumer is known. The PNGs are
+upright (top-left origin) and named by letter and accent.
+
+**304.** It passes on the picture after missing two numeric gates. `row_pitch`
+returns None: 32 texels is the best pitch (0.803, next 0.109) but only 23 of 32
+rows agree, probability 0.010. Earlier, `texture_tmem_structure` dropped it on a
+layout margin of 1.267, below 1.3
+([review](us_tmem_structure_textures_review.md)). The PNG keeps colour under low
+alpha: 567 of 1,024 texels have alpha below 32 and a colour.
+
+**2873.** CPU texture descriptor `80091100` names it; `func_150D4300` and
+`func_151B7C38` draw that descriptor (their code is hash-checked). The descriptor
+declares I8 256x1 and uploads 256 bytes, past the 128-byte payload; the game
+samples the 128 stored bytes as I8 128x1. Read as 256 four-bit texels the payload
+is an exact palindrome, as bytes it is not. The PNG is the I4 256x1 image. That it
+was authored this way is inference.
+
+**3352.** RULING 7. The indices are exactly 0-4, the eleven other palette slots hold
+one filler, and the non-zero texels form one connected shape at 16x16, ten at 32x8
+and 64x4. The CI4 palette-order test cannot judge a palette with eleven empty slots
+and is unchanged.
+
+**3775.** Descriptor `80091858`, entry `D_8008CA4C[66]`, declares I4 64x64 and
+uploads only the first 64 stored rows. The stored image is 64x128 (121 of 122 rows,
+0.986). The lower half has no known reader. IA4 also gives a clean silhouette, so I4
+rests on the descriptor's format field; the nibble check does not support it (ratio
+0.832, limit 0.8). The nibbles are in four-bit order in 247 places and exchanged in
+none.
+
+**4679.** RULING 7. 32 texels is the best pitch (0.482, next 0.068) but 14 of 16
+rows give probability 0.002, above the limit. The CI8 palette rule holds (48
+indices, one filler). The review found 16 and 64 wide visibly torn.
+
 ## Not rebuilt
 
-29 flat resources (7,627 bytes) remain; see
-[us_unreconstructed_storage.md](us_unreconstructed_storage.md).
+16 flat resources (3,536 bytes) remain.
 
 ## Validation (2026-12-23)
 

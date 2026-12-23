@@ -265,7 +265,7 @@ record when extending the same claim.
 - [US 64x127 CI8 source image without a recovered consumer](us_texture_ci8_factored.md)
 - [US flat textures of the flat-referenced remainder (descriptor, twin, heading, split and storage contracts)](us_texture_referenced_sources.md)
 - [US indexed mip chains with authored reduced levels (RULING 6)](us_texture_authored_chains.md)
-- [US flat textures read by their measured row pitch (RULINGS 1, 6 and 7; no recovered consumer)](us_texture_row_pitch.md)
+- [US flat textures read by their measured row pitch (RULINGS 1, 6 and 7), and the rows of the ruling of 2026-12-24](us_texture_row_pitch.md)
 - [US asset storage map of what is still unreconstructed, with labels and reasons](us_unreconstructed_storage.md)
 - [US unreconstructed storage: run-time read watch of bank 0C, 15, 16 and 17 (documented negative)](us_unreconstructed_runtime_reads.md) · [JSON](us_unreconstructed_runtime_reads.json)
 - [US unreconstructed storage: follow-up findings on the flats, bank 0F and bank 16 (nothing credited)](us_unreconstructed_followup.md)

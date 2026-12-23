@@ -3,7 +3,8 @@
 IDs are runtime compressed-size-table IDs.  No recovered consumer names these
 resources; the contract claims complete stored source images only (maintainer
 RULING 1, 2026-12-20, and RULING 7, 2026-12-21; 3425 also needs the ruling of
-2026-12-23, which lifts its RULING 5 hold on the measured row pitch).
+2026-12-23, which lifts its RULING 5 hold on the measured row pitch; 4179 and
+4245 were held by their image review until the ruling of 2026-12-24).
 
 Textures of this game store odd rows with the two halves of every 64-bit TMEM
 word exchanged (every 128-bit pair for 32-bit texels).  Neighbouring texels of
@@ -108,7 +109,9 @@ RECORDS = (
     (3739, 'ci8-palette-domain', 'ci8', 32, 16, '445302e360ed7e62731d31928be385a4c68e4dd4'),
     (4033, 'ci8-palette-domain', 'ci8', 32, 32, 'f0b21bf29751c4d5122b588872051e661fc7a18a'),
     (4102, 'image-review', 'i8', 32, 32, '1c535215b80f78d44ebb95193fc2ab6149166929'),
+    (4179, 'image-review', 'i8', 64, 64, '4facb54b29478ae559a2fb019bc9059a2c4f5fd5'),
     (4194, 'image-review', 'i8', 64, 64, '71d282a0218394dc7046e0ea3c44635de95fb4fe'),
+    (4245, 'image-review', 'i4', 128, 64, '882c50d0ebbaf02810908481b9b0fb3f27bfae0f'),
     (4262, 'rgba16-opaque-alpha', 'rgba16', 64, 32, '05b29f358bf7c84c2d3b2abeb8d1b3cdda1313bd'),
     (4642, 'rgba32-opaque-alpha', 'rgba32', 32, 32, 'ca4604df925580233f19307d02eaa7c14f12c6d1'),
     (4643, 'rgba16-opaque-alpha', 'rgba16', 32, 32, '86b682e40ea784067ab5a6cd1fe26accbe7a1f69'),
@@ -162,7 +165,9 @@ REVIEW = {
     3739: 'the 3738 tube with a blue end',
     4033: 'grey ribbed barrel shape on transparent black',
     4102: 'grey plaster with a light left edge',
+    4179: 'black disc with a soft rim on white (ruling of 2026-12-24)',
     4194: 'white square with soft dark edges',
+    4245: 'scattered soft dim specks; "star field" is a judgement (ruling of 2026-12-24)',
     4262: 'round yellow pebbles in shadow',
     4642: 'curled brown fur',
     4643: 'rippled sand',
@@ -175,15 +180,15 @@ REVIEW = {
     7704: 'pink and red gore; alpha follows the shapes',
 }
 
-# Measured, but deliberately not wired here.
+# Measured, but deliberately refused here.  3580, 3775 and 4679 fail a check of
+# this module.  For 3580 the checks would even accept a wrong reading, I8 32x64,
+# and refuse I4 64x64, so no reading of a held resource is ever proved here.
 HELD = {
     1692: 'nibbles 0 and 1 only: I4 or IA4 silhouette',
     1759: 'I4 discs or IA4 ring',
-    3580: 'I4 aeroplane silhouette, but only 135 mixed bytes; midpoint ratio 0.93 does not show 4-bit texels',
-    3775: 'I4 parachutist 64x128, but its descriptor 80091858 declares and uploads 64x64 only',
-    4179: 'probably an I8 round mask, but only 185 rim texels distinguish it from IA8 or IA16',
-    4245: 'sparse dim specks: no recognisable image',
-    4679: 'row-pitch sign test above the chance limit (14 of 16 rows)',
+    3580: 'I4 64x64 aeroplane; the nibble check refuses it and accepts the wrong I8 32x64',
+    3775: 'I4 64x128 parachutist, midpoint ratio 0.832 above the limit; see texture_pinned_sources',
+    4679: 'row-pitch sign test above the chance limit (14 of 16 rows); see texture_pinned_sources',
 }
 
 
@@ -253,12 +258,12 @@ def chance(rows) -> tuple[int, int, Fraction]:
     return agree, count, Fraction(sum(comb(count, k) for k in range(agree, count + 1)), 1 << count)
 
 
-def row_pitch(payload: bytes, fmt: str, width: int, height: int) -> dict | None:
-    """Evidence that rows of ``width`` texels are stored in TMEM order, or None."""
+def measure(payload: bytes, fmt: str, width: int, height: int) -> dict | None:
+    """The row-pitch numbers of one reading without the admission limits; None if undefined."""
     costs = word_costs(texels(payload, fmt), fmt)
     word_texels = (128 if fmt == 'rgba32' else 64) // BITS[fmt]
     count = len(costs[0])
-    if width % word_texels or count != width // word_texels * height or height < 8:
+    if width % word_texels or count != width // word_texels * height:
         return None
     pitch = width // word_texels
     committed = agreement(row_costs(costs, pitch))
@@ -268,11 +273,24 @@ def row_pitch(payload: bytes, fmt: str, width: int, height: int) -> dict | None:
                   if count % candidate == 0 and candidate != pitch)
     rival = max(others, key=lambda key: others[key])
     agree, informative, probability = chance(row_costs(costs, pitch))
-    if committed <= others[rival] or committed < AGREEMENT or probability > CHANCE:
+    return {'rows_agreeing': agree, 'rows_with_evidence': informative, 'agreement': committed,
+            'next_pitch': rival, 'next_agreement': others[rival], 'chance': probability}
+
+
+def recorded(measured: dict) -> dict:
+    return {'rows_agreeing': measured['rows_agreeing'],
+            'rows_with_evidence': measured['rows_with_evidence'],
+            'agreement': f"{float(measured['agreement']):.3f}", 'next_pitch': measured['next_pitch'],
+            'next_agreement': f"{float(measured['next_agreement']):.3f}"}
+
+
+def row_pitch(payload: bytes, fmt: str, width: int, height: int) -> dict | None:
+    """Evidence that rows of ``width`` texels are stored in TMEM order, or None."""
+    measured = measure(payload, fmt, width, height) if height >= 8 else None
+    if (measured is None or measured['agreement'] <= measured['next_agreement']
+            or measured['agreement'] < AGREEMENT or measured['chance'] > CHANCE):
         return None
-    return {'rule': 'odd-row word exchange alternates at this pitch', 'rows_agreeing': agree,
-            'rows_with_evidence': informative, 'agreement': f'{float(committed):.3f}',
-            'next_pitch': rival, 'next_agreement': f'{float(others[rival]):.3f}'}
+    return {'rule': 'odd-row word exchange alternates at this pitch', **recorded(measured)}
 
 
 def nibble_measures(payload: bytes, fmt: str, width: int) -> tuple[int, Fraction, Fraction] | None:
@@ -356,6 +374,8 @@ def validate_records(records=None, review=None) -> None:
 def record_contract(record, payload: bytes | None) -> dict:
     """Prove one record against its payload, or raise."""
     resource, kind, fmt, width, height, digest = record
+    if resource in HELD:
+        raise ValueError(f'row-pitch record {resource} is held: {HELD[resource]}')
     if payload is None:
         raise ValueError(f'row-pitch texture {resource} is missing from the flat archive')
     if hashlib.sha1(payload).hexdigest() != digest:

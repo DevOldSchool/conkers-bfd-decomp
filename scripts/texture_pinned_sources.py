@@ -1,0 +1,294 @@
+"""Flat source images admitted row by row, each on its own named basis.
+
+IDs are runtime compressed-size-table IDs.  The maintainer's ruling of
+2026-12-24 approved these resources one by one.  Each of them is refused by a
+check of the other flat families, or cannot be judged by it: its row names the
+check it misses and the basis used instead.  A basis applies only to the
+resources KINDS lists for it; nothing here is a rule for other payloads, and no
+limit of another family changes.
+
+* ``halfword-glyph`` (2-6, 184): capital letters with accents.  They read only
+  when odd rows exchange the 16-bit halves of each 32-bit word, a row layout
+  known from these six resources alone (texture_assets.ROW_LAYOUT_HALFWORD).
+* ``descriptor`` (2873, 3775): the game's own CPU texture descriptor names the
+  resource and its intensity format.  The stored image is not the declared one;
+  ``scope`` says how they differ.
+* ``image-review`` (304, 3352, 4679): RULING 7; the picture decides, after a
+  numeric gate refused the row (304, 4679) or could not apply (3352).
+
+Every number the evidence record quotes is recomputed by ``load``, which raises
+when one differs.  Evidence: docs/evidence/data-layout/us_texture_row_pitch.md.
+"""
+from __future__ import annotations
+
+import hashlib
+import struct
+
+try:
+    from scripts import (hud_assets as h, texture_assets as t, texture_cpu_descriptors as descriptors,
+                         texture_indexed_sources as indexed, texture_native, texture_row_pitch as pitch)
+except ModuleNotFoundError:
+    import hud_assets as h
+    import texture_assets as t
+    import texture_cpu_descriptors as descriptors
+    import texture_indexed_sources as indexed
+    import texture_native
+    import texture_row_pitch as pitch
+
+FAMILY = 'pinned-source-image'
+RULING = 'maintainer ruling of 2026-12-24, for this resource only'
+SCOPE = 'complete-stored-source-image-only; no-runtime-selection-placement-or-appearance-claim'
+TMEM, HALFWORD, LINEAR = t.ROW_LAYOUT_TMEM, t.ROW_LAYOUT_HALFWORD, t.ROW_LAYOUT_LINEAR
+KINDS = {
+    'halfword-glyph': t.HALFWORD_ROW_RESOURCES,
+    'descriptor': frozenset((2873, 3775)),
+    'image-review': frozenset((304, 3352, 4679)),
+}
+
+# resource, kind, format, width, height, row layout, source origin, SHA-1 of the payload
+RECORDS = (
+    (2, 'halfword-glyph', 'i8', 8, 15, HALFWORD, 'top-left', '7df2fb40da1a4318043a8349ee2a41ab3f6f540c'),
+    (3, 'halfword-glyph', 'i8', 8, 15, HALFWORD, 'top-left', 'd421e8de95c172b2dfea018ae6251ef7e33e18f9'),
+    (4, 'halfword-glyph', 'i8', 8, 15, HALFWORD, 'top-left', '48fecfaab860a87597a25a1a85bede99b7b5fae2'),
+    (5, 'halfword-glyph', 'i8', 8, 15, HALFWORD, 'top-left', 'f97cfda7ac3aa9d9fd3816fa47ee36dcf62aaed4'),
+    (6, 'halfword-glyph', 'i8', 8, 15, HALFWORD, 'top-left', '5c9a0229435362c6c17e29f550145f6603d8d0e0'),
+    (184, 'halfword-glyph', 'i8', 8, 11, HALFWORD, 'top-left', '84a7f36f9614c366bdc30c74674f561134f69f80'),
+    (304, 'image-review', 'rgba32', 32, 32, TMEM, 'bottom-left', 'ab6abd5396596e8db23fa321c3c1f610813bf2bc'),
+    (2873, 'descriptor', 'i4', 256, 1, LINEAR, 'bottom-left', 'f9e83064ec08edca79c9be44ba0391dd932e98a9'),
+    (3352, 'image-review', 'ci4', 16, 16, TMEM, 'bottom-left', '1c99df1988ed4c8e58992bd96d544d28860e4039'),
+    (3775, 'descriptor', 'i4', 64, 128, TMEM, 'bottom-left', 'b7ba17d9d8f90d814818444e268e631dfca92a31'),
+    (4679, 'image-review', 'ci8', 32, 16, TMEM, 'bottom-left', '944e7eda9431e6c1d2bae7d474e8e289eac3dfd1'),
+)
+# The letters are part of the reviewed source form and name the PNG files.
+IMAGE_NAMES = {2: 'capital-a-grave', 3: 'capital-a-acute', 4: 'capital-a-circumflex',
+               5: 'capital-a-tilde', 6: 'capital-a-dieresis', 184: 'capital-c-cedilla'}
+REVIEW = {
+    2: 'anti-aliased capital A with grave accent',
+    3: 'anti-aliased capital A with acute accent',
+    4: 'anti-aliased capital A with circumflex',
+    5: 'anti-aliased capital A with tilde',
+    6: 'anti-aliased capital A with dieresis',
+    184: 'anti-aliased capital C with cedilla',
+    304: 'opening between two grey posts above an orange plank floor; soft alpha edge around the opening',
+    2873: 'grey ramp up and down, an exact palindrome of 256 four-bit texels',
+    3352: 'small green grenade or bottle with a grey top on a transparent ground',
+    3775: 'one parachutist hanging below an open parachute',
+    4679: 'green panel with a dark slot and five rivets',
+}
+# What the check of another family says about the row.
+MISSES = {
+    'halfword-glyph': 'no landed row layout: the linear and the 32-bit-swap readings are broken letters',
+    304: 'row_pitch refuses it (sign test, 23 of 32 rows); texture_tmem_structure dropped it earlier '
+         '(layout margin 1.267, below 1.3)',
+    2873: 'one stored row has no row pitch; the descriptor uploads 256 bytes, the payload holds 128',
+    3352: 'the CI4 palette-order test cannot judge a palette with eleven empty slots; it stays unchanged',
+    3775: 'nibble_evidence does not support I4 (midpoint ratio 0.832, limit 0.8)',
+    4679: 'row_pitch refuses it (sign test, 14 of 16 rows)',
+}
+# (rows that agree, rows with evidence) of the committed width, which must also
+# be the strict best of every pitch that divides the payload.
+ROWS_AGREEING = {304: (23, 32), 3775: (121, 122), 4679: (14, 16)}
+# descriptor address, declared width, height, format, size
+DESCRIPTORS = {2873: (0x80091100, 256, 1, 4, 1), 3775: (0x80091858, 64, 64, 4, 0)}
+POINTER_3775 = 0x8008CA4C + 66 * 4
+# Both draw descriptor 0x80091100: address, size, SHA-1.
+DRAWS_2873 = ((0x150D4300, 1728, '006de98781a29f955a016a8872840e45ee011833'),
+              (0x151B7C38, 1684, 'bf01745bc8d1d36403ba4a1368e6de9619add2da'))
+SCOPES = {
+    2873: 'stored as I4 256x1; the game samples the same 128 bytes as I8 128x1 and its descriptor '
+          'uploads 256 bytes, past the payload',
+    3775: 'the descriptor declares and uploads only the first 64 stored rows (2,048 of 4,096 bytes); '
+          'the other 64 rows have no known reader; the I4 format rests on the descriptor',
+}
+
+
+def require(condition, resource: int, message: str) -> None:
+    if not condition:
+        raise ValueError(f'pinned texture {resource}: {message}')
+
+
+def validate_records(records=None) -> None:
+    """Table invariants that need no ROM; a basis covers its named resources only."""
+    records = RECORDS if records is None else records
+    resources = [record[0] for record in records]
+    if resources != sorted(set(resources)) or set(resources) != set(REVIEW):
+        raise ValueError('pinned texture records must be unique, ordered and reviewed')
+    for resource, kind, fmt, _, _, row, origin, digest in records:
+        require(kind in KINDS and resource in KINDS[kind], resource, f'the {kind} basis is not approved for it')
+        require((row == HALFWORD) == (resource in t.HALFWORD_ROW_RESOURCES), resource,
+                'the halfword row layout belongs to its six glyphs')
+        require(origin in ('top-left', 'bottom-left') and fmt in pitch.BITS and len(digest) == 40,
+                resource, 'invalid record')
+
+
+def swap_rows(payload: bytes, row_bytes: int, mask: int) -> list[bytes]:
+    """Rows with byte ``column ^ mask`` read on odd rows."""
+    return [bytes(payload[start + (column ^ (mask if start // row_bytes % 2 else 0))]
+                  for column in range(row_bytes)) for start in range(0, len(payload), row_bytes)]
+
+
+def nibble_order(payload: bytes, width: int) -> tuple[int, int]:
+    """(bytes whose nibbles fit their neighbours as stored, bytes that fit better exchanged).
+
+    Four-bit texels continue across a byte; the low nibble of an 8-bit texel does not.
+    """
+    stored = exchanged = 0
+    for row in swap_rows(payload, width // 2, 4):
+        texels = [nibble for byte in row for nibble in (byte >> 4, byte & 15)]
+        for k in range(2, len(texels) - 2, 2):
+            before, high, low, after = texels[k - 1:k + 3]
+            order = abs(before - high) + abs(low - after) - abs(before - low) - abs(high - after)
+            stored += order < 0
+            exchanged += order > 0
+    return stored, exchanged
+
+
+def shapes(rows: list[list[int]]) -> int:
+    """Connected groups (eight neighbours) of non-zero texels."""
+    left, count = {(x, y) for y, row in enumerate(rows) for x, value in enumerate(row) if value}, 0
+    while left:
+        count += 1
+        queue = [left.pop()]
+        while queue:
+            x, y = queue.pop()
+            near = {(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)} & left
+            left -= near
+            queue.extend(near)
+    return count
+
+
+def glyph_evidence(resource: int, payload: bytes) -> dict:
+    """The halfword exchange is the smoothest row rule and the only one with a repeated last column."""
+    rough, repeated = {}, {}
+    for name, mask in ((LINEAR, 0), (HALFWORD, 2), (TMEM, 4)):
+        rows = swap_rows(payload, 8, mask)
+        rough[name] = sum(abs(a - b) for above, row in zip(rows, rows[1:]) for a, b in zip(above, row))
+        repeated[name] = sum(row[6] == row[7] for row in rows)
+    count = len(payload) // 8
+    require(all(rough[HALFWORD] < value for name, value in rough.items() if name != HALFWORD)
+            and [name for name, value in repeated.items() if value == count] == [HALFWORD],
+            resource, 'the stored rows do not single out the halfword exchange')
+    return {'rule': 'odd rows exchange the 16-bit halves of each 32-bit word',
+            'vertical_difference': rough, 'rows_with_equal_last_columns': repeated}
+
+
+def pitch_evidence(resource: int, payload: bytes, fmt: str, width: int, height: int) -> dict:
+    """The committed width measures best; the pinned count says how far the sign test got."""
+    measured = pitch.measure(payload, fmt, width, height)
+    require(measured is not None and measured['agreement'] > measured['next_agreement']
+            and measured['agreement'] >= pitch.AGREEMENT
+            and (measured['rows_agreeing'], measured['rows_with_evidence']) == ROWS_AGREEING[resource],
+            resource, 'the stored rows no longer measure as reviewed')
+    return {'rule': 'best of every pitch that divides the payload', **pitch.recorded(measured)}
+
+
+def grenade_evidence(resource: int, payload: bytes) -> dict:
+    words = indexed.tlut_words(payload, 'ci4')
+    counts = {}
+    for width, height in ((16, 16), (32, 8), (64, 4)):
+        flat = indexed.indices(payload[:-32], 'ci4', width, height)
+        counts[f'{width}x{height}'] = shapes([flat[k:k + width] for k in range(0, len(flat), width)])
+    used = set(flat)
+    coupling = indexed.coupling(used, words, opaque_when_full=False)
+    require(used == set(range(5)) and coupling is not None
+            and coupling['rule'] == 'unused-slots-share-one-filler'
+            and [size for size, count in counts.items() if count == 1] == ['16x16'],
+            resource, 'palette prefix or connected shape changed')
+    return {'indices': '0-4', 'tlut_coupling': coupling, 'connected_shapes': counts}
+
+
+def descriptor_evidence(resource: int, payload: bytes, game, layout: dict) -> dict:
+    """The descriptor in game data still names the resource as reviewed."""
+    address, width, height, fmt, size = DESCRIPTORS[resource]
+    raw = h.data_slice(game.data, layout['game_data_vram'], address, address + 12)
+    pointer, count, flags, *declared = struct.unpack('>IBBHHBB', raw)
+    if pointer >= 0x80000000:
+        pointer, = struct.unpack('>I', h.data_slice(game.data, layout['game_data_vram'], pointer, pointer + 4))
+    require((pointer, count, flags, declared) == (resource, 1, 0, [width, height, fmt, size]),
+            resource, 'its descriptor changed')
+    evidence = {'descriptor': f'0x{address:08X}',
+                'declared': {'width': width, 'height': height, 'format': fmt, 'size': size},
+                'declared_bytes': width * height * (4 << size) // 8, 'stored_bytes': len(payload)}
+    if resource == 3775:
+        word = h.data_slice(game.data, layout['game_data_vram'], POINTER_3775, POINTER_3775 + 4)
+        order = nibble_order(payload, 64)
+        require(word == struct.pack('>I', address) and order == (247, 0), resource,
+                'its pointer-table entry or nibble order changed')
+        return {**evidence, 'pointer_table_entry': 'D_8008CA4C[66]', 'nibble_order': list(order)}
+    descriptors.verified_descriptors(game.code, layout['game_vram'], game.data, layout['game_data_vram'])
+    for start, length, digest in DRAWS_2873:
+        code = h.data_slice(game.code, layout['game_vram'], start, start + length)
+        require(hashlib.sha1(code).hexdigest() == digest, resource, f'its consumer func_{start:08X} changed')
+    texels = [nibble for byte in payload for nibble in (byte >> 4, byte & 15)]
+    require(texels == texels[::-1] and payload != payload[::-1], resource, 'the four-bit palindrome is gone')
+    return {**evidence, 'four_bit_palindrome': True}
+
+
+def storage_evidence(record, payload: bytes, game, layout: dict) -> dict:
+    resource, kind, fmt, width, height = record[:5]
+    if kind == 'halfword-glyph':
+        return {'rows': glyph_evidence(resource, payload)}
+    if resource == 2873:
+        return descriptor_evidence(resource, payload, game, layout)
+    if resource == 3352:
+        return grenade_evidence(resource, payload)
+    result = {'row_pitch': pitch_evidence(resource, payload, fmt, width, height)}
+    if kind == 'descriptor':
+        result.update(descriptor_evidence(resource, payload, game, layout))
+    if fmt == 'ci8':
+        result['palette_domain'] = pitch.palette_domain(payload)
+        require(result['palette_domain'] is not None, resource, 'the CI8 palette rule fails')
+    return result
+
+
+def packed_size(fmt: str, width: int, height: int) -> int:
+    return width * height * pitch.BITS[fmt] // 8 + {'ci4': 32, 'ci8': 512}.get(fmt, 0)
+
+
+def reversible(contract: dict, payload: bytes) -> bool:
+    """The texture family's PNG codecs restore every byte."""
+    fmt, row, width, height = (contract[key] for key in ('format', 'row_layout', 'width', 'height'))
+    try:
+        if fmt in ('ci4', 'ci8'):
+            encode = t.encode_indexed_png if fmt == 'ci4' else t.encode_ci8_png
+            decode = t.decode_indexed_png if fmt == 'ci4' else t.decode_ci8_png
+            return decode(encode(payload, row, width, height), row, width, height) == payload
+        # The source origin only turns the PNG over.
+        png = texture_native.encode_png(payload, fmt, row, width, height)
+        return texture_native.decode_png(png, fmt, row, width, height) == payload
+    except (ValueError, IndexError):
+        return False
+
+
+def record_contract(record, payload: bytes | None, game, layout: dict) -> dict:
+    """Prove one record against its payload, or raise."""
+    resource, kind, fmt, width, height, row, origin, digest = record
+    require(payload is not None, resource, 'missing from the flat archive')
+    require(hashlib.sha1(payload).hexdigest() == digest, resource, 'differs from its reviewed payload')
+    require(len(payload) == packed_size(fmt, width, height), resource, 'size differs from its reviewed contract')
+    evidence = storage_evidence(record, payload, game, layout)
+    contract = {'format': fmt, 'width': width, 'height': height, 'row_layout': row, 'source_origin': origin}
+    require(reversible(contract, payload), resource, 'no exact PNG inverse')
+    if resource in IMAGE_NAMES:
+        contract['image_name'] = IMAGE_NAMES[resource]
+    consumer = None
+    if resource == 2873:
+        consumer = {'descriptor': '0x80091100',
+                    'native_consumers': {f'func_{address:08X}': sha1 for address, _, sha1 in DRAWS_2873}}
+    return dict(contract, family=FAMILY, consumer=consumer, storage_evidence={
+        'kind': kind, 'ruling': RULING, 'misses': MISSES.get(resource, MISSES.get(kind)), **evidence,
+        'review': REVIEW[resource], 'payload_sha1': digest, 'scope': SCOPES.get(resource, SCOPE)})
+
+
+def load(root, rom: bytes, entries, classified) -> dict[int, dict]:
+    """Contracts for the catalog; a record any other family classifies raises."""
+    _, layout = h.resolve_rom('us', root / 'roms/baserom.us.z64')
+    if hashlib.sha1(rom).hexdigest() not in layout['normalized_sha1']:
+        raise ValueError('pinned texture reference ROM changed')
+    game = h.parse_game_archive(rom[layout['game_start']:layout['game_end']])
+    indexed.verified_resolver(game.code, layout['game_vram'])
+    validate_records()
+    payloads = {entry.index: entry.data for entry in entries}
+    for record in RECORDS:
+        require(record[0] not in classified, record[0], 'already has a contract; remove its record')
+    return {record[0]: record_contract(record, payloads.get(record[0]), game, layout) for record in RECORDS}

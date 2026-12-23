@@ -473,6 +473,11 @@ TLUT order test returns None (more than 9 of 999 permuted orders at or below
 the stored one), and it would also need its 160-byte CI4 size restored in
 `GEOMETRIES` with its own calibration.
 
+Approved 2026-12-24; this reverses the exclusion recorded here: 3352 is credited
+by an image-review row of `texture_pinned_sources`
+([row pitch record](us_texture_row_pitch.md#rows-of-the-ruling-of-2026-12-24)).
+The order test and `GEOMETRIES` are unchanged, and this module still refuses it.
+
 ## Verification
 
 Lane and review (host):

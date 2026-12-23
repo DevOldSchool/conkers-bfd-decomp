@@ -18,7 +18,7 @@ try:
                          texture_unreferenced, texture_referenced_sources,
                          texture_authored_chains,
                          texture_structured_sources, texture_tmem_structure,
-                         texture_row_pitch)
+                         texture_row_pitch, texture_pinned_sources)
 except ModuleNotFoundError:
     import texture_assets as t
     import texture_ci8
@@ -48,6 +48,7 @@ except ModuleNotFoundError:
     import texture_structured_sources
     import texture_tmem_structure
     import texture_row_pitch
+    import texture_pinned_sources
 
 
 def runtime_context(path: Path, rom: bytes):
@@ -217,6 +218,17 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
     # Consumer-less images whose stored odd-row exchange measures the row pitch.
     classified_ids.update(contract['runtime_resource_id'] for _, contract in result.values())
     for resource, contract in texture_row_pitch.load(root, rom, entries, classified_ids).items():
+        entry = by_id[resource]
+        index = ordinals[resource]
+        texture = t.TextureAsset(index, layout['flat_assets_start'] + entry.start,
+                                 layout['flat_assets_start'] + entry.end, entry.data)
+        result[index] = (texture, {'identity': 'runtime-resource',
+                                  'runtime_resource_id': resource, **contract})
+    # Rows of the ruling of 2026-12-24, each on its own named basis because a
+    # check of the families above refuses or cannot judge it.
+    classified = dict.fromkeys(classified_ids)
+    classified.update((contract['runtime_resource_id'], contract) for _, contract in result.values())
+    for resource, contract in texture_pinned_sources.load(root, rom, entries, classified).items():
         entry = by_id[resource]
         index = ordinals[resource]
         texture = t.TextureAsset(index, layout['flat_assets_start'] + entry.start,

@@ -1,0 +1,166 @@
+"""Rows of the ruling of 2026-12-24: one named basis per resource, never a rule for others."""
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from scripts import (rzip_gzip, texture_assets as t, texture_build, texture_catalog, texture_native,
+                     texture_pinned_sources as pinned, texture_row_pitch as pitch, texture_rgba16)
+
+ROOT = Path(__file__).resolve().parents[1]
+ROM = ROOT / 'roms/baserom.us.z64'
+ROM_SHA1 = '4cbadd3c4e0729dec46af64ad018050eada4f47a'
+SEAL = 'a59e8f765b53f54c9f190f8bed32cff715780406'
+STORED = {2: 97, 3: 96, 4: 100, 5: 98, 6: 94, 184: 88, 304: 1519, 2873: 100, 3352: 51, 3775: 632, 4679: 441}
+GZIP = {184, 3352}
+
+
+def gnu_gzip():
+    try:
+        rzip_gzip.require_gnu_gzip()
+    except ValueError:
+        return False
+    return True
+
+
+class TableTests(unittest.TestCase):
+    def test_table_is_exactly_the_approved_rows(self):
+        pinned.validate_records()
+        text = '\n'.join(':'.join(map(str, record)) + ':' + pinned.REVIEW[record[0]] for record in pinned.RECORDS)
+        self.assertEqual(hashlib.sha1(text.encode()).hexdigest(), SEAL)
+        self.assertEqual({record[0] for record in pinned.RECORDS}, set(STORED))
+        self.assertFalse(set(STORED) & {record[0] for record in pitch.RECORDS})
+
+    def test_a_basis_covers_its_named_resources_only(self):
+        for kind in pinned.KINDS:
+            row = (1692, kind, 'i4', 64, 128, pinned.TMEM, 'bottom-left', '0' * 40)
+            with self.subTest(kind=kind), mock.patch.dict(pinned.REVIEW, {1692: 'forged'}), \
+                    self.assertRaisesRegex(ValueError, 'not approved'):
+                pinned.validate_records(tuple(sorted(pinned.RECORDS + (row,))))
+        rows = [r if r[0] != 304 else r[:5] + (pinned.HALFWORD,) + r[6:] for r in pinned.RECORDS]
+        with self.assertRaisesRegex(ValueError, 'halfword row layout'):
+            pinned.validate_records(tuple(rows))
+
+
+class HalfwordRowTests(unittest.TestCase):
+    def test_odd_rows_exchange_the_halves_of_each_32_bit_word(self):
+        stored = bytes(range(16))
+        self.assertEqual(texture_native.convert_row_layout(stored, t.ROW_LAYOUT_HALFWORD, 'i8', 8, 2),
+                         bytes(range(8)) + bytes((10, 11, 8, 9, 14, 15, 12, 13)))
+        png = texture_native.encode_png(stored, 'i8', t.ROW_LAYOUT_HALFWORD, 8, 2)
+        self.assertEqual(texture_native.decode_png(png, 'i8', t.ROW_LAYOUT_HALFWORD, 8, 2), stored)
+
+    def test_every_other_codec_refuses_the_layout(self):
+        self.assertNotIn(t.ROW_LAYOUT_HALFWORD, t.ROW_LAYOUTS)
+        for fmt, size in (('ia8', 16), ('i4', 8), ('ia16', 32), ('rgba32', 64)):
+            with self.subTest(fmt=fmt), self.assertRaisesRegex(ValueError, 'unsupported texture row layout'):
+                texture_native.convert_row_layout(bytes(size), t.ROW_LAYOUT_HALFWORD, fmt, 8, 2)
+        with self.assertRaises(ValueError):
+            t.convert_ci8_row_layout(bytes(16), t.ROW_LAYOUT_HALFWORD, 8, 2)
+        with self.assertRaises(ValueError):
+            t.convert_row_layout(bytes(16), t.ROW_LAYOUT_HALFWORD, 16, 2)
+        with self.assertRaises(ValueError):
+            texture_rgba16.convert_row_layout(bytes(32), t.ROW_LAYOUT_HALFWORD, 8, 2)
+
+    def test_the_build_refuses_the_layout_for_other_resources(self):
+        contract = {'runtime_resource_id': 7, 'format': 'i8', 'width': 8, 'height': 15,
+                    'row_layout': t.ROW_LAYOUT_HALFWORD, 'source_origin': 'top-left'}
+        texture = t.TextureAsset(7, 0, 4, bytes(120))
+        with self.assertRaisesRegex(ValueError, 'named resources only'):
+            texture_build.describe_texture(bytes(4), texture, encoder=texture_build.ENCODERS['zlib'],
+                                           contract=contract)
+
+
+@unittest.skipUnless(ROM.is_file(), 'US ROM is not available')
+class RomTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rom = ROM.read_bytes()
+        if hashlib.sha1(cls.rom).hexdigest() != ROM_SHA1:
+            raise unittest.SkipTest('unexpected ROM')
+        cls.layout, cls.entries, _ = texture_catalog.runtime_context(ROM, cls.rom)
+        cls.by_id = {entry.index: (ordinal, entry) for ordinal, entry in enumerate(cls.entries)}
+        cls.game = pinned.h.parse_game_archive(cls.rom[cls.layout['game_start']:cls.layout['game_end']])
+        cls.contracts = pinned.load(ROOT, cls.rom, cls.entries, {})
+
+    def test_real_build_path_reproduces_every_stored_stream(self):
+        self.assertEqual(set(self.contracts), set(STORED))
+        start, gnu = self.layout['flat_assets_start'], gnu_gzip()
+        encoders = texture_build.json.loads((ROOT / texture_build.ENCODER_CONTRACT).read_text())['encoders']
+        for resource, contract in self.contracts.items():
+            ordinal, entry = self.by_id[resource]
+            texture = t.TextureAsset(ordinal, start + entry.start, start + entry.end, entry.data)
+            stored = self.rom[texture.rom_start:texture.rom_end]
+            self.assertEqual(len(stored), STORED[resource])
+            encoder = encoders[f'{ordinal:04d}']
+            self.assertEqual(encoder, 'gzip' if resource in GZIP else 'zlib')
+            expected = texture_build.describe_texture(
+                self.rom, texture, encoder=texture_build.ENCODERS[encoder], rom_sha1=ROM_SHA1,
+                contract={'runtime_resource_id': resource, 'identity': 'runtime-resource', **contract})
+            with self.subTest(resource=resource), tempfile.TemporaryDirectory() as parent:
+                directory = Path(parent) / 'inputs'
+                texture_build.initialize_inputs(directory, expected, entry.data)
+                if encoder == 'gzip' and not gnu:
+                    # Decode only; the pinned container runs the encoder.
+                    png = (directory / expected['file']).read_bytes()
+                    self.assertEqual(texture_build.source_png(png, expected, decode=True), entry.data)
+                    continue
+                self.assertEqual(texture_build.packed_texture(directory, expected)[0], stored)
+
+    def test_glyph_files_are_named_by_letter_and_accent(self):
+        self.assertEqual({r: c['image_name'] for r, c in self.contracts.items() if 'image_name' in c},
+                         {2: 'capital-a-grave', 3: 'capital-a-acute', 4: 'capital-a-circumflex',
+                          5: 'capital-a-tilde', 6: 'capital-a-dieresis', 184: 'capital-c-cedilla'})
+        _, entry = self.by_id[2]
+        contract = {'runtime_resource_id': 2, **self.contracts[2]}
+        expected = texture_build.describe_texture(self.rom, t.TextureAsset(2, 0, 4, entry.data),
+                                                  encoder=texture_build.ENCODERS['zlib'], contract=contract)
+        self.assertEqual(expected['file'], '0002.capital-a-grave.i8.png')
+
+    def forged(self, resource, **changes):
+        keys = ('resource', 'kind', 'fmt', 'width', 'height', 'row', 'origin', 'digest')
+        record = dict(zip(keys, next(r for r in pinned.RECORDS if r[0] == resource)), **changes)
+        return tuple(record[key] for key in keys)
+
+    def test_other_readings_are_refused(self):
+        for resource, changes in ((304, {'width': 64, 'height': 16}), (304, {'width': 16, 'height': 64}),
+                                  (4679, {'width': 16, 'height': 32}), (4679, {'width': 64, 'height': 8}),
+                                  (3775, {'width': 128, 'height': 64}), (3775, {'width': 32, 'height': 256}),
+                                  (3352, {'fmt': 'i4', 'width': 32, 'height': 16})):
+            with self.subTest(resource=resource, **changes), self.assertRaises(ValueError):
+                pinned.record_contract(self.forged(resource, **changes), self.by_id[resource][1].data,
+                                       self.game, self.layout)
+
+    def test_the_landed_gates_still_refuse_these_rows(self):
+        payload = {resource: self.by_id[resource][1].data for resource in STORED}
+        self.assertIsNone(pitch.row_pitch(payload[304], 'rgba32', 32, 32))
+        self.assertIsNone(pitch.row_pitch(payload[4679], 'ci8', 32, 16))
+        self.assertIsNotNone(pitch.row_pitch(payload[3775], 'i4', 64, 128))
+        self.assertIsNone(pitch.nibble_evidence(payload[3775], 'i4', 64))
+        self.assertIsNone(pinned.indexed.single_level_tlut_order(payload[3352], 'ci4', 16, 16))
+
+    def test_304_keeps_colour_under_low_alpha(self):
+        payload = self.by_id[304][1].data
+        hidden = sum(payload[k + 3] < 32 and any(payload[k:k + 3]) for k in range(0, len(payload), 4))
+        self.assertEqual(hidden, 567)  # of 1,024 texels; the PNG round trip above keeps them
+
+    def test_scope_notes_state_the_descriptor_differences(self):
+        note = {r: self.contracts[r]['storage_evidence'] for r in (2873, 3775)}
+        self.assertEqual((note[2873]['declared_bytes'], note[2873]['stored_bytes']), (256, 128))
+        self.assertIn('past the payload', note[2873]['scope'])
+        self.assertEqual((note[3775]['declared_bytes'], note[3775]['stored_bytes']), (2048, 4096))
+        self.assertIn('no known reader', note[3775]['scope'])
+        self.assertIsNone(self.contracts[3775]['consumer'])
+
+    def test_changed_payload_or_taken_resource_fails(self):
+        payload = bytearray(self.by_id[2][1].data)
+        payload[0] ^= 1
+        with self.assertRaisesRegex(ValueError, 'reviewed payload'):
+            pinned.record_contract(pinned.RECORDS[0], bytes(payload), self.game, self.layout)
+        with self.assertRaisesRegex(ValueError, 'already has a contract'):
+            pinned.load(ROOT, self.rom, self.entries, {304: None})
+
+
+if __name__ == '__main__':
+    unittest.main()
