@@ -7,6 +7,20 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_secondary_stream_families.md
  */
 
+/* The particle kinds and their scales of the two rows of D_80088B20 (3 and 16 choices), from which
+ * func_150F4DEC here and func_150FAAEC in game_127060 pick one at random.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u16 D_800A19F0[3] = { 9, 10, 11 };
+const f32 D_800A19F8[3] = { 1.0f, 1.0f, 1.0f };
+const u16 D_800A1A04[16] = {
+    6, 7, 8, 0x23, 0x24, 0x25, 0x2D, 0x2E, 0x52, 0xA8, 0xA9, 0xAA, 0xAB, 0xBE, 0xBF, 0x95,
+};
+const f32 D_800A1A24[16] = {
+    0.2f, 0.1f, 0.1f, 0.025f, 0.025f, 0.08f, 0.2f, 0.2f,
+    0.1f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.35f, 0.2f,
+};
+
 void *func_10022EC0(void *, const void *, u32);
 
 typedef struct {

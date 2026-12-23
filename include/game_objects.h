@@ -788,8 +788,8 @@ typedef struct PlacedDrawEntry {
 typedef struct ParticleChoices {
     u8 count;
     u8 unk_01[3];
-    u16 *kinds;
-    f32 *scales;
+    const u16 *kinds;
+    const f32 *scales;
 } ParticleChoices;
 
 /* Defaults of one placed-object type, 0x0C bytes, a row of D_800A26C0: func_150039E0 copies each member into the
