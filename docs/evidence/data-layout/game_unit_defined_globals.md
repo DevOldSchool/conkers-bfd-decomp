@@ -247,16 +247,17 @@ modulo 256, as it does for the scheduler unit
 While the unit included `globals.h` and `game_functions.h`, its object changed
 when `globals.h` held 141 to 145 more declarations than main's. It now includes
 `types.h`, `game_functions.h`, `game_render_view.h`, `game_main_loop.h` and its
-own `include/game_157840.h`, which declares the 17 globals it took from
-`globals.h`; `globals.h` includes that header. The object is identical to the
+own `include/game_157840.h`, which declares the globals it took from `globals.h`
+(17 at first, nine since its eight pool words became literals); `globals.h` includes that header. The object is identical to the
 one before the change. Compiled with 0 to 255 extra declarations at the end of
 `globals.h` it is the same every time.
 
 `game_functions.h` has to stay in view: the unit calls three functions that
 header owns, and `tests/test_overlay_headers.py` requires the direct include
-and forbids local prototypes for them. Its size therefore still counts. With 76
-to 80 extra declarations at the end of `game_functions.h` the object changes,
-which is 176 to 180 fewer in the other direction; the unit's note and the
+and forbids local prototypes for them. Its size therefore still counts. With 84
+to 88 extra declarations at the end of `game_functions.h` the object changes,
+which is 168 to 172 fewer in the other direction (76 to 80 and 176 to 180
+before the eight pool words left the header); the unit's note and the
 header record that. Without `game_functions.h` and with the three prototypes in
 the file, the object was the same for all 256 counts of that header too, so
 only that convention keeps the unit exposed.

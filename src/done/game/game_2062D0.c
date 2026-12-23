@@ -202,19 +202,19 @@ void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 arg3,
     packet.field5C = 0;
     packet.field66 = 0xFF;
     packet.field68 = 0;
-    packet.field6C = D_800AB43C;
+    packet.field6C = 10000.0f;
     // RULE-EXCEPTION: value-neutral mask on both angles, without either & 0xFF (or with (u8) casts) the sb t1,0x3E($sp) in the delay slot of jal func_150ADA20 at 0x151D92E4 moves (scores 100)
     motion.angleX = func_150ADA20() & 0xFF;
     motion.angleY = func_150ADA20() & 0xFF;
     if (packet.field1D == 0x40 || packet.field1D == 0x67) {
-        motion.size = packet.scaleY = packet.scaleX = arg6 * D_800AB440;
+        motion.size = packet.scaleY = packet.scaleX = arg6 * 0.7f;
     } else {
         motion.size = packet.scaleY = packet.scaleX = arg6;
     }
     motion.stepX = func_150ADA20() % 6U + 5;
     motion.stepY = func_150ADA20() % 6U + 5;
-    motion.amplitudeX = (func_150ADA68() * 0.25f + D_800AB444) * motion.size;
-    motion.amplitudeY = (func_150ADA68() * 0.25f + D_800AB448) * motion.size;
+    motion.amplitudeX = (func_150ADA68() * 0.25f + 0.2f) * motion.size;
+    motion.amplitudeY = (func_150ADA68() * 0.25f + 0.2f) * motion.size;
     motion.scaleX = arg8;
     motion.kind = arg2;
     motion.scaleY = arg9;
@@ -281,12 +281,12 @@ s32 func_151D9534(SpriteEffect *actor, Vec3f *arg1) {
         if (func_15046C80(&point.x, 0, actor->position.y, &actor->ground) != 0) {
             point.y = actor->ground.height + 2.0f;
             if (((Game1D9014Motion *)(actor + 1))->flags & 2) {
-                damping = D_800AB44C;
-                actor->position.y = actor->halfHeight * D_800AB450 + point.y;
+                damping = 0.39900002f;
+                actor->position.y = actor->halfHeight * 0.060000002f + point.y;
                 actor->velocity.x *= damping;
-                actor->velocity.y *= D_800AB454;
+                actor->velocity.y *= -0.39900002f;
                 actor->velocity.z *= damping;
-                if (fabsf(actor->velocity.y) < D_800AB458) {
+                if (fabsf(actor->velocity.y) < 0.326f) {
                     actor->velocity.x = 0.0f;
                     actor->flags &= ~6;
                     actor->velocity.y = 0.0f;
@@ -301,10 +301,10 @@ s32 func_151D9534(SpriteEffect *actor, Vec3f *arg1) {
                     func_151D9FC0(motion->kind, motion->scaleY * average,
                         actor->alpha, (s32)actor->ground.points, &point.x, actor->unk_0C, actor->link.group);
                 } else if (func_150ADA20() & 1) {
-                    func_151D9B8C(motion->kind, average * D_800AB45C * motion->scaleX,
+                    func_151D9B8C(motion->kind, average * 0.09f * motion->scaleX,
                         actor->alpha, (s32)actor->ground.points, &point.x, 0x64, 0, 1, 0, actor->unk_0C, actor->link.group);
                 } else {
-                    func_151DAB58(motion->kind, average * D_800AB460 * motion->scaleX,
+                    func_151DAB58(motion->kind, average * 0.025f * motion->scaleX,
                         actor->alpha, &point.x, 1, actor->unk_0C, actor->link.group);
                 }
             }
@@ -555,7 +555,7 @@ void func_151D9EB0(u8 *arg0) {
         temp_v1 = (Game2062D0Secondary *)(arg0 + 0x28);
         func_151D9014(&temp_v1->direction.x, &D_800A5480.x,
                        (s32)temp_v1->kind,
-                       (func_150ADA68() * D_800AB464) + D_800AB468,
+                       (func_150ADA68() * 0.157f) + -0.657f,
                        (func_150ADA20() % 41U) + 0x23,
                        (s32)temp_v1->color, temp_v1->size, 0,
                        1.0f, 1.0f, (s32)temp_v1->mode, 0, 1, 0,
@@ -571,7 +571,7 @@ void func_151D9FC0(u8 arg0, f32 arg1, u8 arg2, s32 arg3, f32 *arg4,
                    u8 arg5, s32 arg6) {
     func_151DBCBC(arg0, arg1 * 0.5f, arg2, arg3, arg4, arg5, arg6);
     if ((arg0 != 5) && (arg0 != 2)) {
-        func_151DA08C(arg0, arg1 * D_800AB46C, 1.01f, arg2, 0x64,
+        func_151DA08C(arg0, arg1 * 0.0003f, 1.01f, arg2, 0x64,
                       arg3, arg4, arg5, arg6);
     }
 }
@@ -813,7 +813,7 @@ void *func_151DA6F8(Vec3f *arg0, Vec3f *arg1,
     config.magnitude = arg5;
     config.vector = *arg1;
     config.scale = arg2;
-    config.decay = D_800AB498;
+    config.decay = -10000.0f;
     flagA = D_800AB404[arg11] != 0 ? 0x20 : 0;
     flagB = D_800AB330[arg11] != 0 ? 0x80 : 0;
     config.flags = flagB | 8 | flagA | 0x40;
@@ -984,8 +984,8 @@ void func_151DAB58(u8 arg0, f32 arg1, u8 arg2, f32 *arg3, s32 arg4, u8 arg5, s32
     packet.field47 = 7;
     extension.phase = 0;
     extension.step = (func_150ADA20() % 3U) + 6;
-    extension.scaleX = func_150ADA68() * D_800AB4A0 + D_800AB4A4;
-    extension.scaleY = func_150ADA68() * D_800AB4A8 + D_800AB4AC;
+    extension.scaleX = func_150ADA68() * 0.2f + 0.1f;
+    extension.scaleY = func_150ADA68() * 0.2f + 0.1f;
     packet.mode = 0;
     packet.field48 = 0;
     packet.field4C = 0xFF;
@@ -1022,7 +1022,7 @@ s32 func_151DADA0(BeamEffect *arg0) {
 
     s = func_151423D8((u8)((extension->phase += extension->step * D_800BE9E4) - 0x40));
     arg0->unk_4C.x = extension->scaleX * s + 1.0f;
-    arg0->unk_4C.y = D_800AB4B0 - extension->scaleY * s;
+    arg0->unk_4C.y = 1.3f - extension->scaleY * s;
     return 1;
 }
 typedef struct Game2062D0MeshVertex {
@@ -1379,11 +1379,11 @@ void func_151DBAA8(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     params.field68 = 0x10;
     params.field6A = 0xF;
     params.field6C = 0;
-    params.field3C = D_800AB4C0;
-    params.field40 = D_800AB4C4;
-    params.field44 = D_800AB4C8;
+    params.field3C = 2.9399998f;
+    params.field40 = 0.61300004f;
+    params.field44 = 0.60300004f;
     params.field48 = 10.0f;
-    params.field4C = D_800AB4CC;
+    params.field4C = 10.2f;
     params.field64 = 0.5f;
     params.field60 = arg2;
     func_15153F18(&params.field24, &params.vector, 0, arg3, arg4);
@@ -1612,8 +1612,8 @@ void func_151DC260(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     params.field6A = 0xF;
     params.field6C = 0;
     params.field3C = 4.0f;
-    params.field40 = D_800AB4D0;
-    params.field44 = D_800AB4D4;
+    params.field40 = 0.80700004f;
+    params.field44 = 0.51000005f;
     params.field48 = 12.0f;
     params.field4C = 11.0f;
     params.field64 = 1.0f;
@@ -1638,11 +1638,11 @@ void func_151DC260(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
         secondary.field38 = 1;
         secondary.field39 = arg2;
         secondary.field40 = 1;
-        secondary.field24 = D_800AB4D8;
-        secondary.field28 = D_800AB4DC;
+        secondary.field24 = -1.266f;
+        secondary.field28 = 0.46600002f;
         secondary.field30 = 123.0f;
         secondary.field34 = 134.0f;
-        secondary.field3C = D_800AB4E0;
+        secondary.field3C = 0.6f;
         secondary.field44 = 0.0f;
         func_15150178(&secondary.field00, (f32 *)&secondary.vector, arg1, arg3, arg4);
     }
@@ -1669,8 +1669,8 @@ void func_151DC484(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     params.field6A = 0xF;
     params.field6C = 0;
     params.field3C = 2.0f;
-    params.field40 = D_800AB4E4;
-    params.field44 = D_800AB4E8;
+    params.field40 = 0.642f;
+    params.field44 = 0.314f;
     params.field48 = 8.0f;
     params.field4C = 5.0f;
     params.field64 = 1.0f;
@@ -1695,11 +1695,11 @@ void func_151DC484(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
         secondary.field38 = 1;
         secondary.field18 = 7.0f;
         secondary.field1C = 3.0f;
-        secondary.field24 = D_800AB4EC;
-        secondary.field28 = D_800AB4F0;
+        secondary.field24 = -1.23f;
+        secondary.field28 = 0.47500002f;
         secondary.field39 = arg2;
         secondary.field40 = 1;
-        secondary.field3C = D_800AB4F4;
+        secondary.field3C = 0.6f;
         secondary.field44 = 0.0f;
         func_15150178(&secondary.field00, (f32 *)&secondary.vector, arg1, arg3, arg4);
     }

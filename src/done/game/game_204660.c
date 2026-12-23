@@ -11,6 +11,20 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_render_effect_lifecycles.md
  */
 
+/* Attachment points and their joints.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800AB280[7][3] = {
+    { -21.0f, -12.0f, 32.0f },
+    { -22.0f, -4.0f, 16.0f },
+    { -8.0f, 24.0f, 2.0f },
+    { -24.0f, 16.0f, 18.0f },
+    { 6.0f, 14.0f, 35.0f },
+    { 35.0f, 27.0f, 59.0f },
+    { -79.0f, 18.0f, 36.0f },
+};
+const u8 D_800AB2D4[7] = { 15, 17, 15, 2, 6, 6, 14 };
+
 void *func_10022EC0(void *, const void *, u32);
 
 s32 func_151D71B0(s16 arg0, u8 arg1, u8 arg2, f32 arg3,
@@ -201,7 +215,7 @@ s32 func_151D75C4(void *arg0) {
         link->flags &= ~1;
         return 1;
     }
-    func_15143134((f32 *)((u8 *)D_800AB280 + packet->unk5 * 0xC), link->vector,
+    func_15143134((f32 *)D_800AB280[packet->unk5], link->vector,
                   (*(s32 *)(object + 0x1D4)) + (D_800AB2D4[packet->unk5] << 6));
     link->flags |= 1;
     if (packet->unk6 != -1) {
@@ -537,7 +551,7 @@ s32 func_151D7CD0(Game204660Trail *trail) {
     }
     if (trail->count >= 2) {
         state->angle += -41.0f * D_800BE9A4;
-        state->angle = func_15144528(state->angle, D_800AB2DC, -16384.0f);
+        state->angle = func_15144528(state->angle, 16383.0f, -16384.0f);
         walkDistance = 0.0f;
         walkIndex = trail->end;
         do {
@@ -548,14 +562,14 @@ s32 func_151D7CD0(Game204660Trail *trail) {
             if (walkIndex < 0) walkIndex = trail->capacity - 1;
             walkPoint = &points[walkIndex];
             walkDistance += walkPoint->value10;
-            phase = state->angle + walkDistance * D_800AB2E0;
+            phase = state->angle + walkDistance * 46.879997f;
             walkPoint->value18 = func_15144528(phase,
-                                               D_800AB2E4, -16384.0f);
+                                               16383.0f, -16384.0f);
         } while (walkIndex != trail->start);
     }
     if (trail->count >= 2) {
         fadeDistance = 0.0f;
-        fadeStart = total * D_800AB2E8;
+        fadeStart = total * 0.29900002f;
         fadeIndex = trail->end;
         fadeSpan = total - fadeStart;
         reciprocal = 1.0f / fadeSpan;
@@ -734,8 +748,8 @@ void func_151D8718(void *arg0, f32 *arg1, f32 arg2) {
     f32 temp_fv1;
 
     temp_fv1 = *arg1;
-    *arg1 += D_800AB2EC * arg2;
-    *(f32 *)((u8 *)arg0 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) + ((temp_fv1 * arg2) + (D_800AB2F0 * (arg2 * arg2))));
+    *arg1 += 0.23400001f * arg2;
+    *(f32 *)((u8 *)arg0 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) + ((temp_fv1 * arg2) + (0.117000006f * (arg2 * arg2))));
 }
 void func_151D8764(void *arg0) {
     register void **link = *(void ***)((u8 *)arg0 + 0x98);

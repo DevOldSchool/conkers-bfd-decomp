@@ -75,10 +75,10 @@ void func_150F6B00(Game123FB0Actor *actor) {
         }
         vertical = -20.0f;
         func_1509BFB0(3, 0x4003, 3, (s32) lateral, (s32) vertical,
-                      (s32) (D_800A1B98 * blend + D_800A1B9C));
+                      (s32) (6728.0f * blend + -5530.0f));
         func_15049688(&actor->angle, func_15048FC8(D_800D9A50) - 180.0f,
                       &actor->turnState, 8.0f, 10.0f, actor->turnRate);
-        actor->scaledAngle = actor->angle * D_800A1BA0;
+        actor->scaledAngle = actor->angle * 0.017453292f;
         return;
     }
     actor->flags &= 0x3FFFEFFF;

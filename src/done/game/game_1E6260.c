@@ -7,6 +7,19 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
  */
 
+/* Position and scale of the six effect sites.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800AA4E0[6] = {
+    { 1993.0f, 367.0f, 7294.0f },
+    { 1993.0f, 367.0f, 6183.0f },
+    { 695.0f, 737.0f, -2.0f },
+    { -453.0f, 737.0f, -2.0f },
+    { -1860.0f, 737.0f, 1650.0f },
+    { -1830.0f, 737.0f, 3017.0f },
+};
+const f32 D_800AA528[6] = { 1.0f, 1.0f, 2.0f, 2.0f, 2.0f, 2.0f };
+
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 void func_1510F800(s32);

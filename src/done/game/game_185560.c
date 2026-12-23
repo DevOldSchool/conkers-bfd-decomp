@@ -272,7 +272,7 @@ s32 func_15158920(s32 arg0, Game185560TransformArgs *arg1) {
 
     node = arg0;
     matrix = D_8008AE18;
-    scale = arg1->fieldF8 * D_800A6070;
+    scale = arg1->fieldF8 * 0.003921569f;
     matrix.values[12] = arg1->field48;
     matrix.values[13] = arg1->field4C;
     matrix.values[14] = arg1->field50;

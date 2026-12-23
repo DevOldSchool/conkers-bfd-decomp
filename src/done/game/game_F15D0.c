@@ -83,8 +83,8 @@ void func_150C4120(u8 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         extra.size = 700.0f;
         extra.rateX = (func_150ADA20() % 6U) + 5;
         extra.rateY = (func_150ADA20() % 6U) + 5;
-        extra.field08 = ((func_150ADA68() * 0.25f) + D_800A03AC) * extra.size;
-        extra.field0C = ((func_150ADA68() * 0.25f) + D_800A03B0) * extra.size;
+        extra.field08 = ((func_150ADA68() * 0.25f) + 0.2f) * extra.size;
+        extra.field0C = ((func_150ADA68() * 0.25f) + 0.2f) * extra.size;
         packet.colors[9] = *(choices.values + (func_150ADA20() & 3));
         packet.kind = 0x2203;
         packet.flags = 0x200005;
@@ -120,7 +120,7 @@ void func_150C4120(u8 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         packet.field5C = 0;
         packet.mode66 = 0xFF;
         packet.field68 = 0;
-        packet.field6C = D_800A03B4;
+        packet.field6C = 10000.0f;
         parentData->child = func_15130280(&packet, 1U, NULL, 0x10, arg2, arg3);
         if (parentData->child != NULL) {
             func_10022EC0((u8 *)parentData->child + 0xA8, &extra, 0x10U);

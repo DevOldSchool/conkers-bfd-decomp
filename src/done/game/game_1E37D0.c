@@ -227,8 +227,8 @@ s32 func_151B65D4(Game1E37D0TrailObject *arg0) {
     delta.y = arg0->position.y - state->position.y;
     delta.z = arg0->position.z - state->position.z;
     dist = func_15143E64(&delta);
-    state->distance += dist * D_800AA474 * D_800BE9A4;
-    state->speed += dist * D_800AA478;
+    state->distance += dist * 0.003722f * D_800BE9A4;
+    state->speed += dist * 4.409548f;
     if (state->distance > 1.0f) {
         f32 rollDelta;
         f32 rollStep;
@@ -552,7 +552,7 @@ void func_151B7144(struct127 *arg0, u8 arg1, s32 arg2) {
     spawn.colors[6] = 0x5A;
     spawn.alpha = 0xFF;
     spawn.zero54 = 0.0f;
-    spawn.scale = D_800AA47C;
+    spawn.scale = 1.056747f;
     spawn.position[0] = arg0->x_position;
     spawn.position[1] = arg0->y_position;
     spawn.position[2] = arg0->z_position;
@@ -673,7 +673,7 @@ Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 
         packet.colors[7] = 0xFF;
         packet.alpha = 0xFF;
         size = func_150ADA68();
-        packet.sizeX = packet.sizeY = size * 800.0f + D_800AA480;
+        packet.sizeX = packet.sizeY = size * 800.0f + 1700.0f;
         *(Vec3f *)packet.position = config.position;
         *(Vec3f *)packet.velocity = D_800A5480;
         *(Vec3f *)packet.acceleration = D_800A5480;

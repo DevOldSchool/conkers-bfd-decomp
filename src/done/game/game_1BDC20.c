@@ -272,7 +272,7 @@ void func_15190898(void *arg0) {
             if (alive != 0) {
                 self->accum += emitter->rate * D_800BE9A4;
                 if (self->accum > 1.0f) {
-                    drag = D_800A8014;
+                    drag = 0.2f;
                     {
                         Game1BDC20Delay *shape;
 
@@ -418,7 +418,7 @@ void *func_1519108C(u8 *arg0, s16 arg1) {
         x = -x;
     }
     angle = *(f32 *)(arg0 + 0x12C) * sqrtf(x);
-    if (D_800A8018 < angle) angle = D_800A8018;
+    if (1.5707964f < angle) angle = 1.5707964f;
     angle *= sign;
     sine = func_15047D60(angle);
     cosine = func_15047C00(angle);
@@ -519,11 +519,11 @@ s32 func_15191520(Game1BDC20Particle *arg0) {
                 func_151DBCBC(motion->owner, arg0->width * arg0->height * 0.25f,
                              arg0->alpha, (s32)motion->contact.unk_4, position, arg0->unk_C, arg0->unk_1);
             } else if (func_150ADA20() & 1) {
-                func_151D9B8C(motion->owner, arg0->width * arg0->height * D_800A801C,
+                func_151D9B8C(motion->owner, arg0->width * arg0->height * 0.15f,
                              arg0->alpha, (s32)motion->contact.unk_4, position, func_150ADA20() % 41U + 0x50,
                              1, 1, 0, arg0->unk_C, arg0->unk_1);
             } else {
-                func_151DAB58(motion->owner, arg0->width * arg0->height * D_800A8020,
+                func_151DAB58(motion->owner, arg0->width * arg0->height * 0.05f,
                              arg0->alpha, position, 1, arg0->unk_C, arg0->unk_1);
             }
             alive = 0;

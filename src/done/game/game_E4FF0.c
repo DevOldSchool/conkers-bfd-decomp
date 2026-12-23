@@ -175,7 +175,7 @@ void func_150B7B40(GameE4FF0Owner *arg0, u8 arg1, s32 arg2) {
         }
         particle.kind = 0;
         particle.life = 300;
-        particle.field4 = D_8009FD54;
+        particle.field4 = 0.6f;
         particle.angles.x = arg0->fieldB8;
         particle.angles.y = arg0->field40;
         particle.angles.z = arg0->fieldC4;
@@ -200,7 +200,7 @@ void func_150B7B40(GameE4FF0Owner *arg0, u8 arg1, s32 arg2) {
         particle.field72 = 1;
         particle.field74 = 0xFF;
         particle.acceleration.z = 0.0f;
-        particle.field4C = D_8009FD58;
+        particle.field4C = -1.6f;
         scaleA = arg0->field14C;
         if (scaleA > 1.0f) {
             scaleA = 1.0f;
@@ -234,12 +234,12 @@ void func_150B7B40(GameE4FF0Owner *arg0, u8 arg1, s32 arg2) {
             particle.acceleration.x = 30.0f - func_150ADA68() * 60.0f;
             particle.acceleration.y = 30.0f - func_150ADA68() * 60.0f;
             func_15132A4C(&particle, 3, 2, 0, arg1, 0);
-            scale = ((arg0->field14C + arg0->field150) * 0.5f) / D_8009FD5C;
+            scale = ((arg0->field14C + arg0->field150) * 0.5f) / 0.96f;
             packet.position = targets[i];
             packet.floats[0] = 3.0f * scale;
             packet.floats[1] = 3.0f * scale;
-            packet.floats[2] = D_8009FD60;
-            packet.floats[3] = D_8009FD64;
+            packet.floats[2] = 0.6f;
+            packet.floats[3] = 0.231f;
             packet.floats[4] = 15.0f * scale;
             packet.floats[5] = 10.0f * scale;
             packet.shorts[0] = 4;
@@ -402,7 +402,7 @@ void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
     descriptor.field22 = 0x28;
     descriptor.field64 = -1;
     descriptor.field65 = 0;
-    descriptor.field24 = D_8009FD88;
+    descriptor.field24 = 1.009518f;
     func_15130374((s32)&descriptor, 1, 0, arg3, arg4);
 }
 f32 func_150ADA68(void);
@@ -422,7 +422,7 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.field8 = 0xE03;
     descriptor.flags = 0x200005;
     descriptor.field4 = 0;
-    extra = D_8009FD8C;
+    extra = 0.917241f;
     descriptor.fieldA = (func_150ADA20() & 0xF) + 0x19;
     descriptor.fieldC = 0;
     descriptor.field10 = 0;
@@ -437,7 +437,7 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.alpha = 0xFF;
     descriptor.field60 = 3;
     descriptor.field61 = 3;
-    descriptor.field28 = descriptor.field2C = (func_150ADA68() * D_8009FD90 + D_8009FD94) * D_8009FD98;
+    descriptor.field28 = descriptor.field2C = (func_150ADA68() * 15738.0f + 24699.0f) * 0.01f;
     descriptor.position.x = arg2;
     descriptor.position.y = arg3;
     descriptor.position.z = arg4;
@@ -445,7 +445,7 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.velocity.y = 0.0f;
     descriptor.velocity.z = 0.0f;
     angle = arg8;
-    func_15143874(angle, (func_150ADA68() * 154.0f + 205.0f) * D_8009FD9C,
+    func_15143874(angle, (func_150ADA68() * 154.0f + 205.0f) * 0.1f,
                    &descriptor.acceleration.x, &descriptor.acceleration.z);
     descriptor.acceleration.y = 0.0f;
     descriptor.field54 = 0.0f;
@@ -463,7 +463,7 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.field22 = 0x19;
     descriptor.field64 = -1;
     descriptor.field65 = 0;
-    descriptor.field24 = D_8009FDA0;
+    descriptor.field24 = 1.033333f;
     object = func_15130374((s32)&descriptor, 1, 4, (u8)arg14, 1);
     if (object != 0) {
         func_10022EC0((u8 *)object + 0xA8, &extra, 4);

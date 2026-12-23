@@ -7,6 +7,59 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
  */
 
+/* Positions, velocities, angles and scales of the attachment effects in
+ * func_151BA518's order.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800AA590 = { 0.0f, 131.0f, 0.0f };
+const Vec3f D_800AA59C = { 0.0f, 210.0f, 0.0f };
+const Vec3f D_800AA5A8 = { 0.0f, 116.0f, 200.0f };
+const Vec3f D_800AA5B4[2] = {
+    { 90.0f, 189.0f, 201.0f },
+    { -75.0f, 192.0f, 183.0f },
+};
+const Vec3f D_800AA5CC[4] = {
+    { 128.0f, -29.0f, -67.0f },
+    { -128.0f, -29.0f, -67.0f },
+    { -128.0f, -29.0f, 62.0f },
+    { 128.0f, -29.0f, 62.0f },
+};
+const Vec3f D_800AA5FC[4] = {
+    { 223.0f, 24.0f, -93.0f },
+    { -223.0f, 24.0f, -93.0f },
+    { -205.0f, 8.0f, 119.0f },
+    { 205.0f, 8.0f, 119.0f },
+};
+const f32 D_800AA62C[4] = { 0.6f, 0.6f, 0.5f, 0.5f };
+const Vec3f D_800AA63C = { 0.0f, 132.0f, 0.0f };
+const Vec3f D_800AA648[2] = {
+    { 95.0f, 125.0f, 32.0f },
+    { -95.0f, 125.0f, 32.0f },
+};
+const Vec3f D_800AA660[2] = {
+    { 0.0f, 0.0f, 0.0f },
+    { 0.0f, 180.0f, 0.0f },
+};
+const Vec3f D_800AA678[4] = {
+    { 114.0f, -17.0f, 45.0f },
+    { -114.0f, -17.0f, 45.0f },
+    { 114.0f, -17.0f, -58.0f },
+    { -114.0f, -17.0f, -58.0f },
+};
+const Vec3f D_800AA6A8[4] = {
+    { 198.0f, 20.0f, 104.0f },
+    { -198.0f, 20.0f, 104.0f },
+    { 189.0f, 50.0f, -108.0f },
+    { -189.0f, 50.0f, -108.0f },
+};
+const Vec3f D_800AA6D8[4] = {
+    { 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f },
+    { -21.0f, 179.0f, 0.0f },
+    { -21.0f, 179.0f, 0.0f },
+};
+const f32 D_800AA708[4] = { 0.48900002f, 0.48900002f, 0.62f, 0.62f };
+
 
 void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
@@ -352,8 +405,8 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                     func_150ADA68();
                     gravity = -488.0f * unit;
                     packet.field4C = gravity;
-                    func_15143134(&D_800AA590.x, &packet.position.x, transform);
-                    func_15143134(&D_800AA59C.x, &packet.velocity.x, transform);
+                    func_15143134((f32 *)&D_800AA590.x, &packet.position.x, transform);
+                    func_15143134((f32 *)&D_800AA59C.x, &packet.velocity.x, transform);
                     packet.velocity.x -= packet.position.x;
                     packet.velocity.y -= packet.position.y;
                     packet.velocity.z -= packet.position.z;
@@ -374,8 +427,8 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                     packet.field08 = packet.field0C = 0.5f;
                     func_150ADA68();
                     packet.field4C = gravity;
-                    func_15143134(&D_800AA5A8.x, &packet.position.x, transform);
-                    func_15143134(&D_800AA5B4[func_150ADA20() & 1].x, &packet.velocity.x, transform);
+                    func_15143134((f32 *)&D_800AA5A8.x, &packet.position.x, transform);
+                    func_15143134((f32 *)&D_800AA5B4[func_150ADA20() & 1].x, &packet.velocity.x, transform);
                     packet.velocity.x -= packet.position.x;
                     packet.velocity.y -= packet.position.y;
                     packet.velocity.z -= packet.position.z;
@@ -396,8 +449,8 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                             packet.field08 = packet.field0C = D_800AA62C[i];
                             func_150ADA68();
                             packet.field4C = gravity;
-                            func_15143134(&D_800AA5CC[i].x, &packet.position.x, transform);
-                            func_15143134(&D_800AA5FC[i].x, &packet.velocity.x, transform);
+                            func_15143134((f32 *)&D_800AA5CC[i].x, &packet.position.x, transform);
+                            func_15143134((f32 *)&D_800AA5FC[i].x, &packet.velocity.x, transform);
                             packet.velocity.x -= packet.position.x;
                             packet.velocity.y -= packet.position.y;
                             packet.velocity.z -= packet.position.z;
@@ -412,7 +465,7 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                     }
 
                     packet.field56 = 0x2B;
-                    func_15143134(&D_800AA63C.x, &packet.position.x, transform);
+                    func_15143134((f32 *)&D_800AA63C.x, &packet.position.x, transform);
                     packet.field08 = packet.field0C = 0.551f;
                     for (j = 0; j != 2; j++) {
                         if (func_150ADA20() & 1) {
@@ -421,7 +474,7 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                             packet.field54 = (func_150ADA20() % 36) + 30;
                             func_150ADA68();
                             packet.field4C = gravity;
-                            func_15143134(&D_800AA648[j].x, &packet.velocity.x, transform);
+                            func_15143134((f32 *)&D_800AA648[j].x, &packet.velocity.x, transform);
                             packet.velocity.x -= packet.position.x;
                             packet.velocity.y -= packet.position.y;
                             packet.velocity.z -= packet.position.z;
@@ -447,8 +500,8 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                             packet.field08 = packet.field0C = D_800AA708[k];
                             func_150ADA68();
                             packet.field4C = gravity;
-                            func_15143134(&D_800AA678[k].x, &packet.position.x, transform);
-                            func_15143134(&D_800AA6A8[k].x, &packet.velocity.x, transform);
+                            func_15143134((f32 *)&D_800AA678[k].x, &packet.position.x, transform);
+                            func_15143134((f32 *)&D_800AA6A8[k].x, &packet.velocity.x, transform);
                             packet.velocity.x -= packet.position.x;
                             packet.velocity.y -= packet.position.y;
                             packet.velocity.z -= packet.position.z;
@@ -691,16 +744,16 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             burst.config.fadeSteps = 0xC;
             burst.config.trackSteps = 0x14;
             burst.config.callbackIndex = 0;
-            burst.config.speedBase = D_800AA7E0;
-            burst.config.speedRange = D_800AA7E4;
+            burst.config.speedBase = 0.0609f;
+            burst.config.speedRange = 0.0252f;
             burst.config.sizeBase = 45.0f;
             burst.config.sizeRange = 53.0f;
             burst.config.growthBase = 203.0f;
             burst.config.growthRange = 414.0f;
             burst.config.scatterRadius = 15.0f;
-            burst.config.damping = D_800AA7E8;
-            burst.config.gravityBase = D_800AA7EC;
-            burst.config.gravityRange = D_800AA7F0;
+            burst.config.damping = 0.88000005f;
+            burst.config.gravityBase = -0.39800003f;
+            burst.config.gravityRange = 0.39100003f;
             func_1514FBFC(&burst, arg3, arg4);
             {
             const s32 indices[9] = { 4, 4, 7, 8, 24, 25, 29, 30, 32 };
@@ -717,13 +770,13 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             spray.field34 = 456.0f;
             spray.field38 = 0.020000001f;
             spray.field3C = 0.020000001f;
-            spray.field40 = D_800AA7F8;
-            spray.field44 = D_800AA7FC;
+            spray.field40 = -1.71f;
+            spray.field44 = 0.448f;
             spray.field48 = 0x32;
             spray.field4A = 0x14;
-            spray.field4C = D_800AA800;
-            spray.field50 = D_800AA804;
-            spray.field54 = D_800AA808;
+            spray.field4C = 0.499f;
+            spray.field50 = 0.70100003f;
+            spray.field54 = 21.502f;
             func_15151D6C(&spray, (void *)indices, (void *)factors, 9, arg3, arg4);
             }
         }
@@ -791,9 +844,9 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         effect.field54 = 0xC;
         effect.field56 = 0x14;
         effect.field3C = 15.0f;
-        effect.field40 = D_800AA80C;
-        effect.field44 = D_800AA810;
-        effect.field48 = D_800AA814;
+        effect.field40 = 0.87200004f;
+        effect.field44 = -0.39800003f;
+        effect.field48 = 0.36400002f;
         if (D_80082FA0 >= 2 || D_8008FD8C >= 8) {
             effect.field58 = -1;
         } else {
@@ -829,15 +882,31 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             config.pitchRange = 0x57;
             config.lifeBase = 0x32;
             config.lifeRange = 0xA;
-            config.durationBase = D_800AA818;
-            config.durationRange = D_800AA81C;
-            config.sizeBase = D_800AA820;
-            config.sizeRange = D_800AA824;
-            config.jitter = D_800AA828;
+            config.durationBase = -1.4380001f;
+            config.durationRange = 0.44900003f;
+            config.sizeBase = 0.24800001f;
+            config.sizeRange = 0.09900001f;
+            config.jitter = 22.859001f;
             func_15152190(&config, first, second, 3, 0.0f, 1, arg3, arg4);
         }
     }
 }
+/* End points that func_151BC074 passes to func_15160CDC, four end points that func_151BDD8C of
+ * game_1E9A30 reads, and four choices that func_151BE6CC of game_1EB6C0 copies.
+ * They precede this unit's literals, so this object defines them.
+ */
+const Vec3f D_800AA760 = { 0.0f, 100.0f, 80.0f };
+const Vec3f D_800AA76C = { 0.0f, -90.0f, 450.0f };
+const Vec3f D_800AA778 = { 37.0f, -58.0f, -241.0f };
+const Vec3f D_800AA784 = { -37.0f, -58.0f, -241.0f };
+const Vec3f D_800AA790 = { 45.0f, -58.0f, -300.0f };
+const Vec3f D_800AA79C = { -45.0f, -58.0f, -300.0f };
+typedef struct Game1EB6C0Choices {
+    s32 values[4];
+} Game1EB6C0Choices;
+
+const Game1EB6C0Choices D_800AA7A8 = { { 96, 97, 98, 99 } };
+
 
 void func_151BBEE4(void *arg0, u8 arg1, s32 arg2) {
     LightSettings descriptor;
@@ -876,7 +945,7 @@ void func_151BBFBC(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
 }
 void func_151BC074(struct127 *arg0) {
     if (arg0 != 0) {
-        func_15160CDC(arg0, 1, &D_800AA760, &D_800AA76C, D_800AA82C, 2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
+        func_15160CDC(arg0, 1, (void *)&D_800AA760, (void *)&D_800AA76C, 0.017699f, 2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
     }
 }
 typedef struct Game1E73B0Owner {
@@ -932,7 +1001,7 @@ void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
         spark.z = &arg0->z;
         spark.duration = 0x12C;
         spark.size = 15.0f;
-        spark.scale = D_800AA830 * D_800DCA24;
+        spark.scale = 0.30339998f * D_800DCA24;
         spark.field16 = 4;
         spark.field17 = 4;
         spark.field18 = 1;

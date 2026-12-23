@@ -185,7 +185,31 @@ void *func_1513BAE8(void) {
 }
 typedef struct { s32 first, count; } Game168A90Range;
 typedef struct { s16 x, y, z, flag, u, v; u8 color[4]; } Game168A90Vertex;
-extern Game168A90Range D_800A4A2C[9];
+/* Centre and vertex range of each of the nine patches.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800A49C0[9] = {
+    { -2098.139f, 1487.8055f, -2924.709f },
+    { -4264.652f, 1487.8055f, -1274.1654f },
+    { -3964.0457f, 1487.8055f, 1661.5109f },
+    { -1169.4988f, 1487.8055f, 3118.5642f },
+    { 1248.1896f, 1487.8055f, 3113.1545f },
+    { 3550.895f, 1487.8055f, 2111.7466f },
+    { 3954.7395f, 1487.8055f, -1754.5244f },
+    { 2220.1824f, 1487.8055f, -2979.1628f },
+    { -26.41471f, 1261.8988f, -402.8878f },
+};
+static const Game168A90Range D_800A4A2C[9] = {
+    { 0, 12 },
+    { 12, 16 },
+    { 28, 16 },
+    { 44, 16 },
+    { 60, 16 },
+    { 76, 16 },
+    { 92, 16 },
+    { 108, 16 },
+    { 124, 16 },
+};
 f32 func_15047D60(f32);
 Vec3f *func_15144B34(s32);
 f32 sqrtf(f32);
@@ -199,8 +223,8 @@ s32 func_1513BBFC(MeshEffect *owner, s16 arg1) {
 
     func_1513B968(owner, arg1);
     state = (Game168A90Vector5 *)((u8 *)(owner + 1) + owner->verticesSize);
-    width = func_15047D60(state->field_0C) * D_800A4A74 + D_800A4A78;
-    height = func_15047D60(state->field_10) * D_800A4A7C + D_800A4A80;
+    width = func_15047D60(state->field_0C) * 1.21f + 2.854f;
+    height = func_15047D60(state->field_10) * 1.9940001f + 8.328f;
     position = func_15144B34(arg1);
     wrapX = state->field_00 - (f32)(s32)(state->field_00 * 0.0009765625f) * 1024.0f;
     wrapY = state->field_04 - (f32)(s32)(state->field_04 * 0.0009765625f) * 1024.0f;
@@ -244,13 +268,13 @@ s32 func_1513BEB0(MeshEffect *arg0) {
     Game168A90Vector5 *temp_s0;
 
     temp_s0 = (Game168A90Vector5 *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    temp_s0->field_08 = temp_s0->field_08 + (D_800A4A84 * D_800BE9A4);
+    temp_s0->field_08 = temp_s0->field_08 + (0.037f * D_800BE9A4);
     temp_fv0 = func_15144B68(temp_s0->field_08);
     temp_s0->field_08 = temp_fv0;
-    temp_s0->field_00 = temp_s0->field_00 + (D_800A4A88 * D_800BE9A4);
-    temp_s0->field_04 = func_15047D60(temp_fv0) * D_800A4A8C;
-    temp_s0->field_0C = temp_s0->field_0C + (D_800A4A90 * D_800BE9A4);
-    temp_s0->field_10 = temp_s0->field_10 + (D_800A4A94 * D_800BE9A4);
+    temp_s0->field_00 = temp_s0->field_00 + (1.9f * D_800BE9A4);
+    temp_s0->field_04 = func_15047D60(temp_fv0) * 77.3f;
+    temp_s0->field_0C = temp_s0->field_0C + (0.019000001f * D_800BE9A4);
+    temp_s0->field_10 = temp_s0->field_10 + (0.010000001f * D_800BE9A4);
     temp_s0->field_0C = func_15144B68(temp_s0->field_0C);
     temp_s0->field_10 = func_15144B68(temp_s0->field_10);
     if (temp_s0->field_00 > 4096.0f) {

@@ -19,8 +19,8 @@ void func_150E8A80(void) {
     u8 *temp_v0;
     Game115F30Packet packet;
 
-    packet.field_0 = D_800A137C;
-    packet.field_4 = D_800A1380;
+    packet.field_0 = 1.2e-07f;
+    packet.field_4 = 3.2e-07f;
     packet.field_8 = 0.0f;
     temp_v0 = func_15149130((s16) ((func_150ADA20() % 41U) + 0x1E), -1, 0x33, -1, 1, 0, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
@@ -161,8 +161,8 @@ void func_150E90DC(void) {
     u8 *temp_v0;
     Game115F30Packet packet;
 
-    packet.field_0 = D_800A13B0;
-    packet.field_4 = D_800A13B4;
+    packet.field_0 = 2e-07f;
+    packet.field_4 = 1.5e-07f;
     packet.field_8 = 0.0f;
     temp_v0 = func_15149130((s16) ((func_150ADA20() % 26U) + 5), -1, 0x36, -1, 1, 0, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {

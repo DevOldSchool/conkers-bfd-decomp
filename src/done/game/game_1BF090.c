@@ -7,6 +7,27 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_composite_emitter_timed_groups.md
  */
 
+/* Offset, then colour, size, life and speed parameters of four effect kinds.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800A8030[4] = {
+    { 0.0f, -6.0f, 9.0f },
+    { 0.0f, 12.0f, 30.0f },
+    { 0.0f, -12.0f, 24.0f },
+    { 0.0f, 0.0f, -91.0f },
+};
+const u8 D_800A8060[4] = { 15, 5, 8, 2 };
+const f32 D_800A8064[4] = { 0.110549994f, 0.39999998f, 0.110549994f, 0.110549994f };
+const f32 D_800A8074[4] = { 0.35678f, 0.48718f, 0.35678f, 0.35678f };
+const f32 D_800A8084[4] = { -0.259f, -0.65500003f, -0.259f, -0.259f };
+const f32 D_800A8094[4] = { 0.10300001f, 0.30200002f, 0.10300001f, 0.10300001f };
+const s16 D_800A80A4[4] = { 40, 25, 40, 50 };
+const s16 D_800A80AC[4] = { 0, 15, 0, 30 };
+const f32 D_800A80B4[4] = { 126.1f, 350.6f, 126.1f, 124.0f };
+const f32 D_800A80C4[4] = { 146.0f, 206.7f, 146.0f, 176.2f };
+const f32 D_800A80D4[4] = { 0.011000001f, 0.006f, 0.011000001f, 0.011000001f };
+const u8 D_800A80E4[4] = { 4, 4, 4, 2 };
+
 typedef struct Game1BF090Payload {
     void *owner;
     u8 mode;
@@ -99,13 +120,13 @@ void func_15191D54(u8 *arg0) {
             func_15143134((f32 *)&payload->origin, (f32 *)&position, (s32)((u8 *)transform + payload->radius));
             if (payload->field60 > 0.0f) {
                 if (func_1514672C((f32 *)&position) == 0) {
-                    height = D_800A80E8;
+                    height = -9500.0f;
                 } else {
-                    limit = D_800A80EC;
+                    limit = -9500.0f;
                     height = (func_15046F84((f32 *)&position, 0, limit, payload->scratch) != 0) ? *(f32 *)payload->scratch : limit;
                 }
             } else {
-                height = D_800A80F0;
+                height = -9500.0f;
             }
             do {
                 limit = func_150ADA68();
@@ -229,8 +250,8 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
     fragment.scale = scale;
     fragment.random[2] = func_150ADA20() % 6U + 5;
     fragment.random[3] = func_150ADA20() % 6U + 5;
-    fragment.scaleX = (func_150ADA68() * 0.25f + D_800A80F4) * fragment.scale;
-    fragment.scaleY = (func_150ADA68() * 0.25f + D_800A80F8) * fragment.scale;
+    fragment.scaleX = (func_150ADA68() * 0.25f + 0.2f) * fragment.scale;
+    fragment.scaleY = (func_150ADA68() * 0.25f + 0.2f) * fragment.scale;
     fragment.height = height;
     fragment.body = *body;
     fragment.kind = ((u8 *)&kind)[3];
@@ -381,7 +402,7 @@ s32 func_151925C4(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         break;
     }
     if (kind != -1) {
-        result = func_15191BE0(arg0, &D_800A8030[kind],
+        result = func_15191BE0(arg0, (Vec3i *)&D_800A8030[kind],
                                D_800A8060[kind], D_800A8064[kind],
                                D_800A8074[kind], arg1,
                                D_800A8084[kind], D_800A8094[kind],

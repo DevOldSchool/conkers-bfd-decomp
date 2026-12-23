@@ -217,8 +217,8 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
     if (timers->puff < 0) {
         puff.motion.x = func_150ADA68() * 280.0f + -140.0f;
         puff.motion.y = func_150ADA68() * 50.0f;
-        puff.motion.speed = 2.0f * (func_150ADA68() * D_8009F7D0);
-        puff.motion.angle = func_150ADA68() * D_8009F7D4;
+        puff.motion.speed = 2.0f * (func_150ADA68() * 3.1415927f);
+        puff.motion.angle = func_150ADA68() * 0.268f;
         puff.packet.x = 0.0f;
         puff.packet.y = 0.0f;
         func_150ADA68();
@@ -555,8 +555,8 @@ void func_150B0348(void *arg0, s32 arg1, s32 arg2) {
     burst.field26 = 32;
     burst.field28 = 7;
     burst.field2A = 32;
-    burst.field2C = D_8009F7DC;
-    burst.field30 = D_8009F7E0;
+    burst.field2C = 1.025729f;
+    burst.field30 = 351.0f;
     burst.field34 = 200.0f;
     burst.position = position;
     burst.yaw = 0;
@@ -571,9 +571,9 @@ void func_150B0348(void *arg0, s32 arg1, s32 arg2) {
     burst.field64 = 1;
     burst.speed = 5.0f;
     burst.speedRange = 25.0f;
-    burst.field54 = D_8009F7E4;
-    burst.field58 = D_8009F7E8;
-    burst.field68 = D_8009F7EC;
+    burst.field54 = 0.008f;
+    burst.field58 = 0.266f;
+    burst.field68 = 0.938608f;
     func_15153634(&burst, 255, *((u8 *) &arg1 + 3), arg2);
     emission.count = 36;
     emission.countRange = 10;
@@ -586,11 +586,11 @@ void func_150B0348(void *arg0, s32 arg1, s32 arg2) {
     emission.pitchRange = 20;
     emission.timer = 34;
     emission.timerRange = 15;
-    emission.field24 = D_8009F7F0;
-    emission.field28 = D_8009F7F4;
-    emission.scale = D_8009F7F8;
-    emission.scaleRange = D_8009F7FC;
-    emission.radius = D_8009F800;
+    emission.field24 = -1.09f;
+    emission.field28 = 0.37100002f;
+    emission.scale = 0.30200002f;
+    emission.scaleRange = 0.31800002f;
+    emission.radius = 9.687f;
     func_15152190(&emission, D_8009F790, D_8009F7A4, 5, 65.0f, 0, *((u8 *) &arg1 + 3), arg2);
 }
 

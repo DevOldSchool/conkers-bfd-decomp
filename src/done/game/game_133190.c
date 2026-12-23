@@ -162,8 +162,8 @@ Game133190Object *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 arg
         descriptor.field68 = 0;
         descriptor.field54 = 0.0f;
         descriptor.scale = 1.0f;
-        descriptor.field6C = D_800A2410;
-        descriptor.height = arg0->scale * D_800A2414 * 200.0f;
+        descriptor.field6C = 1000000.0f;
+        descriptor.height = arg0->scale * 0.07692308f * 200.0f;
         descriptor.width = descriptor.height;
         for (index = 0; index < 2; index++) {
             descriptor.position = (&arg0->position)[index == 0 ? 0 : 3];

@@ -77,7 +77,7 @@ void func_15075548(void) {
             D_800D154C->unk44 = 0.5f;
         }
         if ((D_800BE616 != 0) && (D_800D154C->id == 0x28) && (D_800D154C->extension->unk128 & 1)) {
-            D_800D154C->unk44 = (f32) (D_800D154C->unk44 * D_8009A13C);
+            D_800D154C->unk44 = (f32) (D_800D154C->unk44 * 1.4f);
         }
     }
     func_15075498();
@@ -331,7 +331,7 @@ void func_1507602C(void) {
     temp_fa0 = (f32) temp_v1[1].z - D_800D154C->z_position;
     var_fa1 = 2.0f * (sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0)) / D_800D154C->unk44);
     if (var_fa1 < 12.0f) {
-        D_800D154C->unk44 *= var_fa1 * D_8009A140;
+        D_800D154C->unk44 *= var_fa1 * 0.083333f;
         var_fa1 = 12.0f;
     }
     D_800D154C->unk21C = (s16) (u32) (var_fa1 * 100.0f);
@@ -973,7 +973,7 @@ void func_15077C38(void) {
     s32 *entry;
     s32 i;
 
-    best = D_8009A148;
+    best = 9999999.0f;
     D_800D154C->unk222 = 0;
     for (i = 0, entry = (s32 *)D_800CC2D0; i != 25; i++, entry = (s32 *)((u8 *)entry + 0x32C)) {
         if (*entry != 0 && *(u8 *)((u8 *)entry + 0x1CA) != 0 &&
@@ -1711,7 +1711,7 @@ void func_15079FBC(void) {
     if (D_800CC2D0[0].extension->chased != 0) {
         speed = (s32)D_800CC2D0[0].unk44;
     } else {
-        speed = (s32)(D_800CC2D0[0].unk44 * D_8009A1E4);
+        speed = (s32)(D_800CC2D0[0].unk44 * 0.7f);
     }
     if (speed < 17) {
         D_800D1893++;

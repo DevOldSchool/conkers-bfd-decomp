@@ -105,13 +105,13 @@ void func_150FEC28(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4,
     s32 unused;
     s32 random[2];
 
-    speed[1] = (func_150ADA68() * D_800A203C) + D_800A2040;
-    speed[0] = (func_150ADA68() * D_800A2044) + D_800A2048;
+    speed[1] = (func_150ADA68() * 1.001f) + 0.60400003f;
+    speed[0] = (func_150ADA68() * 5.9f) + 14.1f;
     random[0] = func_150ADA20();
     random[1] = func_150ADA20();
     func_15102B38((s32)arg0, (u8)arg1, (s32)arg2, (s32)arg3, speed,
                   (random[0] & 3) + 6, 0xFF,
-                  (func_150ADA68() * 270.0f) + D_800A204C, (s32)arg4, 0xFF, 0,
+                  (func_150ADA68() * 270.0f) + 359.0f, (s32)arg4, 0xFF, 0,
                   -1, (u8)arg5, arg6);
 }
 

@@ -7,6 +7,21 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
  */
 
+/* Ray segment ends, then two muzzle start and end points and their joints.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800A1500[3] = { -40.0f, 0.0f, 57.0f };
+const f32 D_800A150C[3] = { -40.0f, 0.0f, 160.0f };
+const Vec3f D_800A1518[2] = {
+    { 17.0f, 0.0f, 570.0f },
+    { -17.0f, 0.0f, 570.0f },
+};
+const Vec3f D_800A1530[2] = {
+    { 17.0f, 0.0f, 700.0f },
+    { -17.0f, 0.0f, 700.0f },
+};
+const u8 D_800A1548[2] = { 2, 4 };
+
 typedef struct Game119370Actor {
     u8 pad0[0x1D4];
     u8 *matrices;
@@ -50,8 +65,8 @@ s32 func_150EBEC0(Game119370Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg0->matrices == NULL) {
         return 0;
     }
-    inputs[0] = D_800A1500;
-    inputs[1] = D_800A150C;
+    inputs[0] = (f32 *)D_800A1500;
+    inputs[1] = (f32 *)D_800A150C;
     outputs[0] = &start.x;
     outputs[1] = &direction.x;
     func_15145EA4(inputs, outputs, (s32)(arg0->matrices + 0x80), 2);
@@ -62,10 +77,10 @@ s32 func_150EBEC0(Game119370Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
         u8 *bone;
 
         value = ((u8 *)&arg1)[3];
-        input = (f32 *)(D_800A1518 + value * 12);
+        input = (f32 *)&D_800A1518[value];
         output = &position.x;
         scratch = (u32)(arg0->matrices + (D_800A1548[value] << 6));
-        bone = &D_800A1548[value];
+        bone = (u8 *)&D_800A1548[value];
         func_15145EA4(&input, &output, scratch, 1);
         if (func_150AC9C0(start.x, start.y, start.z, direction.x, direction.y, direction.z, NULL,
                           NULL, &hit.x, &hit.y, &hit.z, NULL, NULL, NULL, 0.0f) != 0) {
@@ -86,7 +101,7 @@ s32 func_150EBEC0(Game119370Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
         random1 = func_150ADA68();
         random2 = func_150ADA68();
         func_150ADA20();
-        value = func_151C229C(&position.x, &velocity->x, 0, 0, 0, 0, 130.0f, D_800A154C,
+        value = func_151C229C(&position.x, &velocity->x, 0, 0, 0, 0, 130.0f, 0.0076923077f,
                               random1 * 18.0f + 29.0f, random2 * 400.0f + 262.0f, 100.0f, 255,
                               arg0, 1, 1, 0, 0, 0, 1, 3, 0x1A, 0.0f, 255, -1, 0, ((u8 *)&arg2)[3],
                               arg3);
@@ -104,14 +119,14 @@ s32 func_150EBEC0(Game119370Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
             func_151602C0(&light, lightPosition, scratch, 255, 255, 255, 255, 0, 0,
                           ((u8 *)&arg2)[3], arg3);
         }
-        motion[1] = (func_150ADA68() * D_800A1550 + D_800A1554) * D_800A1558;
-        motion[0] = (func_150ADA68() * D_800A155C + 968.0f) * D_800A1560;
+        motion[1] = (func_150ADA68() * 2586.0f + 1758.0f) * 0.001f;
+        motion[0] = (func_150ADA68() * 1357.0f + 968.0f) * 0.1f;
         scratch = func_150ADA20();
         random = func_150ADA20();
         random1 = func_150ADA68();
-        func_15102B38((s32)arg0, *bone, (s32)(D_800A1518 + ((u8 *)&arg1)[3] * 12),
-                      (s32)(D_800A1530 + ((u8 *)&arg1)[3] * 12), motion, scratch % 6U + 6,
-                      random % 52U + 0xC1, random1 * D_800A1564 + 4000.0f,
+        func_15102B38((s32)arg0, *bone, (s32)((u8 *)D_800A1518 + ((u8 *)&arg1)[3] * 12),
+                      (s32)((u8 *)D_800A1530 + ((u8 *)&arg1)[3] * 12), motion, scratch % 6U + 6,
+                      random % 52U + 0xC1, random1 * 1077.0f + 4000.0f,
                       (s32)&position, 255, 0, -1, ((u8 *)&arg2)[3], arg3);
     }
     return value;

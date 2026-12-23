@@ -7,6 +7,19 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
  */
 
+/* Two effect positions, then four particle positions and textures.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800A1490 = { -304.75f, 304.5f, 6214.25f };
+const Vec3f D_800A149C = { -304.75f, 250.0f, 6214.25f };
+const Vec3f D_800A14A8[4] = {
+    { -309.0f, 335.0f, 6247.0f },
+    { -312.0f, 266.0f, 6251.0f },
+    { -299.0f, 269.0f, 6178.0f },
+    { -299.0f, 348.0f, 6181.0f },
+};
+const u8 D_800A14D8[4] = { 0xA8, 0xA9, 0xAA, 0xAB };
+
 s32 func_150EB484(Vec3f *, f32 *, void *);
 
 s32 func_150EB430(Vec3f *arg0, Vec3f *arg1, void *arg2) {
@@ -86,7 +99,7 @@ void func_150EB614(PlacedObject *arg0) {
                     state->state |= 2;
                     state->settings.w = 0;
                     state->unk_7C.f = 0.5f;
-                    state->unk_80.f = D_800A14DC;
+                    state->unk_80.f = 0.3f;
                     state->unk_84.f = 0.0f;
                 }
                 dz = (f32)state->z - D_800CC2D0[0].z_position;
@@ -96,7 +109,7 @@ void func_150EB614(PlacedObject *arg0) {
                 if (distance > 740.0f) {
                     distance = 740.0f;
                 }
-                target = distance * D_800A14E0 + -40.0f;
+                target = distance * 0.010810811f + -40.0f;
             } else {
                 target = -40.0f;
             }
@@ -114,7 +127,7 @@ void func_150EB614(PlacedObject *arg0) {
                     velocity -= magnitude * acceleration;
                 }
                 velocity *= damping;
-                if (fabsf(delta) < D_800A14E4 && fabsf(velocity) < D_800A14E4) {
+                if (fabsf(delta) < 0.01f && fabsf(velocity) < 0.01f) {
                     velocity = 0.0f;
                     angle = target;
                 } else if (angle < 0.0f) {
@@ -165,10 +178,10 @@ void func_15143794(s16, s16, f32, void *);
 
 void func_150EB8C4(void) {
     func_15164F0C(2, D_800BE9EB, NULL, 255, 1);
-    func_150E83AC(&D_800A149C, (s16)(func_150ADA20() % 62U + 120), 255, 1);
-    func_151D5514(&D_800A1490, 255, 1);
-    func_151D3FF4(&D_800A1490.x, 255, 1);
-    func_151541B8(&D_800A1490, func_150ADA68() * 4.0f + 12.0f, 1.6409999f,
+    func_150E83AC((Vec3f *)&D_800A149C, (s16)(func_150ADA20() % 62U + 120), 255, 1);
+    func_151D5514((Vec3f *)&D_800A1490, 255, 1);
+    func_151D3FF4((f32 *)&D_800A1490.x, 255, 1);
+    func_151541B8((Vec3f *)&D_800A1490, func_150ADA68() * 4.0f + 12.0f, 1.6409999f,
                  (f32)(func_150ADA20() % 56U + 200), 0.0f, 255, 1);
     {
         Game1188E0Particle packet;

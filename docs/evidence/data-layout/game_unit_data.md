@@ -30,6 +30,18 @@ ruling 2026-12-12, one end fixed): the open end goes at the nearest 16-byte
 boundary that keeps only the unit's own defined objects inside, and globals
 that other units read beyond it stay `extern`.
 
+One extent with neither end fixed is owned by a maintainer ruling of 2026-12-23,
+which covers that unit only: `game_C9EC0`'s 204-entry resource descriptor table
+at `0x80087430`-`0x80088420`, marked "(partial)" below. Both ends sit at the
+nearest 16-byte boundaries. The grounds are that no other matched unit names an
+address in the table, and that it holds exactly 204 records of 20 bytes, which
+`game_C9EC0` indexes with a bound of 204. Before it, the string
+`"<NO TASK NAME SET!>"` ends at `0x80087427`; a following definition in the same
+object would sit at `0x80087428`, so the table most likely starts a new object
+at `0x80087430`, but an unreferenced eight-byte object at `0x80087428` is not
+excluded. After it, the handler tables at `0x80088420` stay unassigned. Other
+data with neither end fixed still needs a ruling of its own.
+
 | Unit | Extent | Payload | Objects |
 | --- | --- | --- | --- |
 | `game_305D0` | `0x80082B20`-`0x80082B40` | 20 | five-entry scene asset-list table |
@@ -74,6 +86,7 @@ that other units read beyond it stay `extern`.
 | `game_B4080` (partial) | `0x800872A0`-`0x80087390` | 228 | record pointer, eight five-entry tables indexed by `D_800E0BD0`, a 5x3 range table, `func_1508DC24`'s counter, two byte tables and a count |
 | `game_BC510` (partial) | `0x80087390`-`0x800873D0` | 60 | one display list, the four-byte initializer of the local `bars` array in `func_150918EC` (`0x800873B0`) and four byte tables |
 | `game_C2350` (partial) | `0x800873D0`-`0x80087410` | 64 | two display lists |
+| `game_C9EC0` (partial) | `0x80087430`-`0x80088420` | 4,080 | 204 twenty-byte resource descriptors: name, packed id, two `u16` fields and two dependency-list pointers into the unit's `.rodata` (ruling of 2026-12-23) |
 | `game_D5650` (partial) | `0x80088540`-`0x800885B0` | 108 | 17 state words and an unreferenced five-entry handler table |
 | `game_DAE50` (partial) | `0x800885B0`-`0x800885C0` | 8 | `s64` random seed |
 | `game_DBA60` (partial) | `0x800886E0`-`0x800886F0` | 8 | one entry-list record |
@@ -1144,15 +1157,10 @@ declares `D_8008FD04` as the array it is.
   belong to `game_A28B0`, `game_A9260`, `game_A9820` or `game_A9D90`.
 - `0x80087260`-`0x8008728F`: the bytes `game_447B0`, `game_A9D90`,
   `game_20B0D0` and others read could belong to `game_B21B0` or `game_B3020`.
-- `game_C9EC0` (`0x80087430`-`0x80088420`, 204 twenty-byte resource
-  descriptors): neither end is fixed by the rules above. The string
-  `"<NO TASK NAME SET!>"` ends at `0x80087427`; a following definition in the
-  same object would sit at `0x80087428`, so the descriptors most likely start
-  a new object at `0x80087430`, but an unreferenced eight-byte object between
-  them is not excluded.
 - `0x80088420`-`0x8008850F`: four 15-entry handler tables that `game_DAFA0`
   and `game_C8950` read, holding handlers of `game_C3E20` to `game_CD860`,
-  could belong to `game_C9EC0`, any matched unit after it or `game_CD5A0`; so
+  could belong to `game_C9EC0` (whose descriptor table before them is owned by
+  the ruling of 2026-12-23), any matched unit after it or `game_CD5A0`; so
   `game_CD5A0`'s two `u16[6]` tables at `0x80088510` have neither end fixed.
 - `0x800886F0`-`0x800886FB`: the colours `effects/light` reads could belong to
   `game_DBA60`, the matched units after it or `effects/pipeexplode`.

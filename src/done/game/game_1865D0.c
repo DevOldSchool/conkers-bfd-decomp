@@ -205,7 +205,7 @@ u8 func_15159594(u8 *arg0, s32 arg1) {
             if (found != 0) {
                 position[1] = *(f32 *)(arg0 + 0x80);
                 if (*(u8 *)(arg0 + 0x9D) == 3) {
-                    func_151DBCBC(func_151D8E20() & 0xFF, *(f32 *)(arg0 + 0xA8) * D_800A63A4,
+                    func_151DBCBC(func_151D8E20() & 0xFF, *(f32 *)(arg0 + 0xA8) * 0.2f,
                                   0xFF, (s32)(arg0 + 0x84), position,
                                   *(u8 *)(arg0 + 0xC), *(u8 *)(arg0 + 1));
                 }
@@ -330,13 +330,13 @@ void *func_15159890(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
     motion.size = particle.height;
     motion.step0 = (func_150ADA20() % 5U) + 4;
     motion.step1 = (func_150ADA20() % 5U) + 4;
-    motion.amount0 = (func_150ADA68() * 0.25f + D_800A63A8) * motion.size;
-    motion.amount1 = (func_150ADA68() * 0.25f + D_800A63AC) * motion.size;
+    motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
+    motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
     motion.step2 = (func_150ADA20() % 5U) + 4;
     motion.step3 = (func_150ADA20() % 5U) + 4;
-    motion.amount2 = (func_150ADA68() * D_800A63B0 + D_800A63B4) * motion.size;
-    motion.amount3 = (func_150ADA68() * D_800A63B8 + D_800A63BC) * motion.size;
-    particle.rotation = (func_150ADA68() * 254.0f + 108.0f) * D_800A63C0;
+    motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
+    motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
+    particle.rotation = (func_150ADA68() * 254.0f + 108.0f) * 0.001f;
     result = func_151303BC(&particle, 2, 0x28);
     if (result != NULL) {
         func_10022EC0((u8 *)result + 0xA8, &motion, 0x28);
@@ -555,15 +555,15 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3,
     motion.phase1 = func_150ADA20() & 0xFF;
     motion.step0 = func_150ADA20() % 5U + 4;
     motion.step1 = func_150ADA20() % 5U + 4;
-    motion.amount0 = (func_150ADA68() * 0.25f + D_800A63E4) * motion.size;
+    motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
     amount = func_150ADA68() * 0.25f;
     motion.phase2 = 0;
     motion.phase3 = 0;
-    motion.amount1 = (amount + D_800A63E8) * motion.size;
+    motion.amount1 = (amount + 0.15f) * motion.size;
     motion.step2 = func_150ADA20() % 5U + 4;
     motion.step3 = func_150ADA20() % 5U + 4;
-    motion.amount2 = (func_150ADA68() * D_800A63EC + D_800A63F0) * motion.size;
-    motion.amount3 = (func_150ADA68() * D_800A63F4 + D_800A63F8) * motion.size;
+    motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
+    motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
     particle.velocity = *(Vec3f *)arg1;
     particle.pad64[1] = 0;
     particle.lifetime = ((s16 *)&arg6)[1];
@@ -571,7 +571,7 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3,
     particle.rotation = arg2;
     motion.speed = arg3;
     if (arg1[0] != 0 || arg1[2] != 0) {
-        motion.limit = D_800A63FC;
+        motion.limit = -99999.9f;
     } else {
         if (arg4 != 0) collision = *arg4;
         else ((u8 *)&collision)[0x1C] = 0;
@@ -579,8 +579,8 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3,
             if (func_15046C00(arg0, 0, 19500.0, (u8 *)&collision) != 0) {
                 arg4 = &collision;
                 motion.limit = *(f32 *)&collision;
-            } else motion.limit = D_800A6400;
-        } else motion.limit = D_800A6404;
+            } else motion.limit = 10000.0f;
+        } else motion.limit = 10000.0f;
     }
     result = func_15130280(&particle, 2, (struct Game15D730CopyBlock *)arg4,
                            0x24, ((u8 *)&arg9)[3], arg10);
@@ -631,7 +631,7 @@ u8 func_1515A78C(u8 *arg0, s32 arg1) {
     position[0] = *(f32 *)(arg0 + 0x4C) + *(f32 *)(arg0 + 0x40);
     position[1] = *(f32 *)((u8 *)arg1 + 4);
     position[2] = *(f32 *)(arg0 + 0x54) + *(f32 *)(arg0 + 0x48);
-    if (D_800A6408 == motion->limit) {
+    if (-99999.9f == motion->limit) {
         if (func_1514672C(position) == 0) {
             return 0;
         }
@@ -643,8 +643,8 @@ u8 func_1515A78C(u8 *arg0, s32 arg1) {
         position[1] = motion->limit;
         result = 0;
     }
-    if (result == 0 && func_150ADA68() < D_800A640C && arg0[0x9D] == 3) {
-        func_151DBCBC(func_151D8E20() & 0xFF, motion->size * D_800A6410,
+    if (result == 0 && func_150ADA68() < 0.2f && arg0[0x9D] == 3) {
+        func_151DBCBC(func_151D8E20() & 0xFF, motion->size * 0.2f,
                       arg0[0x2B], (s32)(arg0 + 0x84), position,
                       arg0[0xC], arg0[1]);
     }

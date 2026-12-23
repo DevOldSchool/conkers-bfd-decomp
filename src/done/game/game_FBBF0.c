@@ -72,7 +72,7 @@ void func_150CE740(struct127 *arg0) {
         arg0->unk124 = 0;
         if ((arg0->disable_run == 0) && ((D_800BE616 == 0) || (arg0->extension->computerControlled == 0))) {
             if (D_800BE616 != 0) {
-                D_800CC280 = D_800DBFF0[D_800C3E78].yaw * D_800A0820;
+                D_800CC280 = D_800DBFF0[D_800C3E78].yaw * 182.04445f;
                 sp42 = func_1505A630(D_800CC284->stick_x, D_800CC284->stick_y, 0) + D_800CC280;
                 arg0->unk44 = func_1505A5CC(D_800CC284);
             } else {
@@ -152,7 +152,7 @@ void func_150CE740(struct127 *arg0) {
             var_a0 >>= 1;
         }
     }
-    arg0->roll += ((var_a0 * D_800A0824) - arg0->roll) * D_800A0828;
+    arg0->roll += ((var_a0 * 0.005f) - arg0->roll) * 0.15f;
     if (var_t0) {
         arg0->unk2E4.w += ((s16)((sp40 - arg0->facingAngle) * 4) - (s16)arg0->unk2E4.w) / 8;
         arg0->unk2E8 += (-var_a0 - arg0->unk2E8) / 8;

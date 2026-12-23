@@ -68,7 +68,7 @@ HoltenRopeEffect *func_151B30B0(void *arg0, f32 arg1, s32 arg2, u8 arg3, s32 arg
     func_10022EC0(&result->flags, arg0, 0x38);
     radius = result->radius;
     result->flags |= 0xE;
-    result->doubledRadiusSquared = 2.0f * ((radius * radius) / D_800AA390);
+    result->doubledRadiusSquared = 2.0f * ((radius * radius) / 9.869605f);
     result->scaledRadius = (s32)(radius * arg1 * 4096.0f);
     func_100226F0(result->resetState, 0x10);
     return result;
@@ -393,7 +393,7 @@ s32 func_151B3F28(void *arg0, Vec3f *arg1, u8 arg2) {
         }
     } else {
         arg1->x = 0.0f;
-        arg1->y = D_800AA3AC;
+        arg1->y = 3000.0f;
         arg1->z = 0.0f;
         *(u8 *)((u8 *)arg0 + 0x10) &= ~8;
     }

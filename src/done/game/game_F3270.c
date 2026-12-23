@@ -131,13 +131,13 @@ s32 func_150C5F94(struct127 *arg0, ActorStateEffect *arg1) {
         ray.source = arg1;
         ray.flag = 1;
         coordinates[0] = arg0->x_position;
-        coordinates[1] = arg0->y_position + D_800A0410;
+        coordinates[1] = arg0->y_position + 5000.0f;
         coordinates[2] = arg0->z_position;
         if (func_15045800(coordinates, 0, arg0->y_position - 100.0f,
                           &arg1->ground) != 0) {
             ray.result = arg1->ground.height;
         } else {
-            ray.result = arg0->y_position + D_800A0414;
+            ray.result = arg0->y_position + 5000.0f;
         }
     }
     packet.field_0 = 0;
@@ -149,7 +149,7 @@ s32 func_150C5F94(struct127 *arg0, ActorStateEffect *arg1) {
     packet.field_18 = 0.0f;
     packet.field_1C = 0.0f;
     packet.field_20 = 25.0f;
-    packet.field_24 = D_800A0418;
+    packet.field_24 = 0.132485f;
     packet.field_28 = 0x12C;
     packet.field_2A = 0xA;
     packet.field_2B = 4;
@@ -238,13 +238,13 @@ void func_150C60D8(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.size = burst.width = burst.height = func_150ADA68() * 62.0f + 41.0f;
     motion.count0 = func_150ADA20() % 5U + 4;
     motion.count1 = func_150ADA20() % 5U + 4;
-    motion.amount0 = (func_150ADA68() * 0.25f + D_800A0420) * motion.size;
-    motion.amount1 = (func_150ADA68() * 0.25f + D_800A0424) * motion.size;
+    motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
+    motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
     motion.count2 = func_150ADA20() % 5U + 4;
     motion.count3 = func_150ADA20() % 5U + 4;
-    motion.amount2 = (func_150ADA68() * D_800A0428 + D_800A042C) * motion.size;
-    motion.amount3 = (func_150ADA68() * D_800A0430 + D_800A0434) * motion.size;
-    burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * D_800A0438;
+    motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
+    motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
+    burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC((s32)&burst, 2, 0x28);
     if (spawned != NULL) func_10022EC0((u8 *)spawned + 0xA8, &motion, 0x28);
 }
