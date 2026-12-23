@@ -308,3 +308,8 @@ func_150AE2A0 = 0x150AE2A0; // type:func size:0xBC
 // docs/evidence/boundaries/game/mapping/game_unreferenced_return_stub_splits.md.
 func_15008BE0 = 0x15008BE0; // type:func size:0x8
 func_151787A4 = 0x151787A4; // type:func size:0x8
+// game_C9EC0's resource descriptor table is one object of 204 twenty-byte records
+// (src/done/game/game_C9EC0.c). The code also addresses fields of its first record
+// directly; without the size the reference splits the table at those addresses.
+// See docs/evidence/data-layout/game_unit_data.md (ruling of 2026-12-23).
+D_80087430 = 0x80087430; // size:0xFF0
