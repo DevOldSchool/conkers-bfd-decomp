@@ -41,6 +41,12 @@
 .set gp=64
 .section .text, "ax"
 .balign 4
+/* Values the extracted reference names as D_ symbols although no object is
+ * linked at them: device registers and plain numbers. They are defined here
+ * as absolute values, so %hi and %lo of them assemble to plain immediates
+ * with no relocation, as in the report's reference. */
+.equ D_20000008, 0x20000008
+.equ D_20000040, 0x20000040
 
 .equ FRAME_SIZE,            0x70
 .equ SAVED_S0,              0x10            /* $s0-$s7 at 0x10-0x2C */

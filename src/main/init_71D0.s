@@ -40,15 +40,31 @@
  * Keep the CP0 hazard nops and every delay slot unchanged.
  *
  * Four operands of func_80007DAC are written through the reference's
- * symbols for constants (D_63FFFF, D_19EA88, D_1A33E8, D_80004000) so that
- * the object has the same relocations as the report's target. Their values
- * are fixed by the link and checked against the ROM.
+ * symbols for constants (D_63FFFF, D_19EA88, D_1A33E8, D_80004000). The
+ * first three keep their relocations, as in the report's target; D_80004000
+ * is an absolute value (defined below), as the target has it. All are
+ * checked against the ROM.
  */
 .include "macro.inc"
 .include "cp0.inc"
 .set noat
 .set noreorder
 .set gp=64
+
+/* Values the extracted reference names as D_ symbols although no object is
+ * linked at them: device registers, addresses below the linked images and
+ * plain numbers. They are defined here as absolute values, so %hi and %lo of
+ * them assemble to plain immediates
+ * with no relocation, as in the report's reference. */
+.equ D_80004000, 0x80004000
+.equ D_A4040010, 0xA4040010
+.equ D_A4300000, 0xA4300000
+.equ D_A4300008, 0xA4300008
+.equ D_A430000C, 0xA430000C
+.equ D_A4400010, 0xA4400010
+.equ D_A450000C, 0xA450000C
+.equ D_A4600010, 0xA4600010
+.equ D_A4800018, 0xA4800018
 .section .text, "ax"
 .balign 4
 

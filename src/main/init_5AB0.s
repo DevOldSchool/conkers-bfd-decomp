@@ -39,15 +39,25 @@
  * original's. Keep them and every delay slot unchanged.
  *
  * Two operands are written through the reference's address symbols
- * (D_10001050, D_80000FF0) and not through the constants named below, so
- * that the object has the same relocations as the report's target. Their
- * values are fixed by the link and checked against the ROM.
+ * (D_10001050, D_80000FF0) and not through the constants named below.
+ * D_10001050 is a linked address and keeps its relocation, as in the report's
+ * target; D_80000FF0 lies below the linked image and is an absolute value
+ * (defined below), as the target has it. Both are checked against the ROM.
  */
 .include "macro.inc"
 .include "cp0.inc"
 .set noat
 .set noreorder
 .set gp=64
+
+/* Values the extracted reference names as D_ symbols although no object is
+ * linked at them: device registers, addresses below the linked images and
+ * plain numbers. They are defined here as absolute values, so %hi and %lo of
+ * them assemble to plain immediates
+ * with no relocation, as in the report's reference. */
+.equ D_80000FF0, 0x80000FF0
+.equ D_A4600000, 0xA4600000
+.equ D_A4600010, 0xA4600010
 .section .text, "ax"
 .balign 4
 
