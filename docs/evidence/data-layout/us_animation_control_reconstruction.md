@@ -101,5 +101,6 @@ The later [collision-control subset](us_collision_controls.md) separately
 reconstructs 16 of the initially excluded entries (6,056 stored bytes). The
 original 82-entry family and its editable sources remain unchanged.
 The later [animation-program family](us_animation_programs.md) reconstructs
-the other 54 entries (61,224 stored bytes) in a third child directory; for its own
+the other 54 entries (61,224 stored bytes; entries 21, 40 and 119 under the
+maintainer ruling of 2026-12-24) in a third child directory; for its own
 entries it derives the final zero instructions as record fill.

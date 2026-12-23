@@ -268,6 +268,25 @@ class ResidualAnimationRomTests(unittest.TestCase):
         for text in ('Nothing plays this clip', 'func_150A8A18 contradicts it', 'is inference'):
             self.assertIn(text, clip_row['note'])
 
+    def test_variant_clip_is_packed_from_its_source_and_an_edit_is_refused(self):
+        expected = next(e for e, _ in self.objects if e['part'] == '00D3CBA0')
+        backing = self.rom[expected['rom_start']:expected['rom_end']]
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            (directory / 'backing.bin').write_bytes(backing)
+            child = directory / residual.DIRECTORY
+            child.mkdir()
+            for name, data in residual.input_files(backing, expected).items():
+                (child / name).write_bytes(data)
+            (offset, fresh), = residual.packed_spans(directory, expected)
+            self.assertEqual((expected['rom_start'] + offset, len(fresh)), (0xd3cc80, 1344))
+            self.assertEqual(fresh, self.rom[0xd3cc80:0xd3d1c0])
+            records = json.loads((child / 'clips.json').read_text())
+            records['82']['0']['frames'][0]['rotation_offsets'][3] ^= 1   # a used channel
+            (child / 'clips.json').write_text(json.dumps(records, indent=2) + '\n')
+            with self.assertRaises(ValueError):
+                residual.packed_spans(directory, expected)
+
     def test_header_variant_is_pinned_to_clip_82_0(self):
         self.assertEqual([entry for entry, row in residual.REVIEWED.items() if 'header_variant' in row], [82])
         # The variant explains neither clip 83/18 nor a clip the ordinary layout explains.
@@ -285,7 +304,8 @@ class ResidualAnimationRomTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'a route selects'):
                 residual.verify_runtime(self.rom, self.layout, self.game)
         backing = self.rom[expected['rom_start']:expected['rom_end']]
-        for change in ({'stored_frames': 74}, {'frame_stride': 16}, {'descriptor_size': 72}):
+        for change in ({'stored_frames': 74}, {'frame_stride': 16}, {'descriptor_size': 72},
+                       {'runtime_frames': 1}, {'runtime_duration': 255}, {'logical_indices': [3]}):
             with patch.dict(residual.REVIEWED, {82: dict(row, **change)}), self.assertRaises(ValueError):
                 residual.reviewed(backing, expected)
 

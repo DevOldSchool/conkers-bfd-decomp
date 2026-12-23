@@ -184,6 +184,9 @@ def _checked_variant_clip(descriptor, stream, row):
     if (len(descriptor) != row['descriptor_size'] or stride != row['frame_stride']
             or not count == row['stored_frames'] == head['duration']):
         raise ValueError('residual animation descriptor or frame counts changed')
+    # Nothing plays such a clip, and the manifest repeats these three facts from the row.
+    if row['runtime_frames'] != 0 or row['runtime_duration'] is not None or row['logical_indices'] != []:
+        raise ValueError('animation header variant is pinned to a clip that nothing plays')
     record = codec.decode_clip(descriptor, stream, count, header_variant=variant)
     # Independent agreement: with a step of one and a zero reserved byte put in, the
     # accepted clip codec must read the same frames from the same frame segment.

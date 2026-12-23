@@ -27,7 +27,9 @@ reconstructed at all (see "Not reconstructed").
 The original US ROM SHA-1 is `4cbadd3c4e0729dec46af64ad018050eada4f47a`. The research audit
 script reproduces every number below and wrote [the JSON record](us_residual_animation_clips.json);
 the research verification script rebuilt the spans from the JSON inputs (both scripts stayed in the
-round's scratch workspace; the production checks are in the modules and tests named below).
+round's scratch workspace; the production checks are in the modules and tests named below). The
+JSON record is the round-43 snapshot: it predates the rulings of 2026-12-23 and 2026-12-24 and
+still lists 82/0 among its unreviewed clips.
 
 ## Consumers
 
@@ -175,8 +177,8 @@ No transfer touched its bytes in the scene tour ([runtime reads](us_unreconstruc
 
 **The game's parser contradicts the layout.** `func_150A8A18` starts the channel table at `+10`
 (`0x150A8A3C`) and reads byte 8 as the keyframe step (`0x150A8A80`). Read that way, the 64-byte
-descriptor runs out of words at the 23rd of the 24 rotation words, so the game would misread this
-clip if it ever loaded it.
+descriptor runs out of words after 23 of the 24 rotation words: the 24th would start at offset 64,
+the end of the descriptor. So the game would misread this clip if it ever loaded it.
 
 **With an eight-byte header everything closes.** The variant is the ordinary header without its
 last two bytes, the step and the reserved byte. Every other field keeps its ordinary meaning:

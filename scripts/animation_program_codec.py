@@ -222,9 +222,11 @@ def encode(record, facts=()):
     struct.pack_into('>4I', out, 0, behavior_offset, collision_offset,
                      action_offset, len(actions) * ACTION_SIZE if action_offset else 0)
     align(out, 16)
-    # The stored bytes alone must separate the program from its neighbour again.
+    # The stored bytes alone must separate the program from its neighbour again, and
+    # every value must survive the round trip.
     if unreferenced and decode_record(bytes(out), facts) != record:
-        raise ValueError('unreferenced behavior program cannot be located in its region')
+        raise ValueError('animation entry with an unreferenced program does not round-trip '
+                         '(the program cannot be located in its region, or a value is not exact)')
     return bytes(out)
 
 
