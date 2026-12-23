@@ -93,6 +93,50 @@ the original main BSS, and `scripts/verify_main_sched_bss.py` checks the
 placement and compares the linked code with the ROM. The focused diff does not
 compare `.bss` operands, so that link is what proves the addresses.
 
+### The storage order depends on how many symbols the file declares
+
+IDO 5.3 finishes a file's uninitialised `static` definitions at the end of the
+translation unit, and the order in which it then lays them out in `.bss`
+depends on the number of symbols the file has declared by then, modulo 256.
+For most counts the ten objects (nine at file scope and the function-local
+`static u64` of `func_800052A0`) come out in source order, which is the ROM's.
+For 43 consecutive counts of every 256 the last ones are emitted first. In the
+compiled objects the store to the `static u64` goes to offset 0 where the ROM
+has `0x9C0`, and the first array moves up by 8 bytes, then by `0x238`, `0x258`,
+`0x358`, `0x5A8` and `0x5C8` as the count goes through the range.
+
+While the unit included `globals.h`, every `extern` in that header counted. With
+main's header the unit was 27 declarations short of the range. A branch that
+turned pool `extern`s into literals took 712 declarations out of `globals.h`
+(4,331 to 3,619) and landed inside it: the main build failed in
+`scripts/verify_main_sched_bss.py`, with the wrong addresses in every load and
+store of the unit's storage. The unit therefore includes only
+`types.h`, `libultra_os.h` and `include/main_sched.h`, which declares the 21
+globals and the one type it uses. `globals.h` and `game_objects.h` include that
+header, so a unit that includes `globals.h` sees the same declarations as
+before. Three units include `game_objects.h` without `globals.h`
+(`game_1045D0`, `game_105A40`, `game_1E67C0`) and now see the 21 globals as
+well; none of them defines storage, and the integrated game build is unchanged. Its
+`hoist-externs: leave` note keeps the tool from moving them back
+(`docs/code-rules.md`, "A unit with a `hoist-externs: leave` comment").
+
+Compiled with 0 to 255 extra declarations at the end of `globals.h`, the object
+is now the same every time. The same test on the earlier source gives ten
+different objects, with the wrong ones at 27 to 69 extra declarations. The
+unit's own count is still near a range: with four to 46 more declarations in
+`main_sched.h` the storage moves, with up to three more or up to 209 fewer it
+does not. `types.h`, `libultra_os.h`, the SDK headers they include and the
+unit's own prototypes count in the same way.
+
+The same test was run on the nine other units whose objects have a `.bss` of
+their own and that include `globals.h` (`game_157840`, `game_20AE20`,
+`game_20B0D0`, `game_33990`, `game_49D30`, `game_64120`, `game_C8950`,
+`game_CD5A0`, `game_E4070`). Eight give one object for all 256 counts.
+`game_157840.c` does not: with 141 to 145 more declarations in `globals.h` its
+object changes. It is unchanged here and builds; it needs the same treatment
+before the header grows or shrinks into that range. `init_34E0.c` and
+`game_45B80.c` already carry the note and do not include `globals.h`.
+
 ### The empty function at `0x5298`
 
 `0x80005298` holds a second `jr $ra` and `nop` after the complete epilogue of

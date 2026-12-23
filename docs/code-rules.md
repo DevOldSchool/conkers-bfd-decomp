@@ -207,7 +207,8 @@ more declarations can move the storage a unit defines itself: in
 gates fail for such a unit after a hoist, restore its declarations and add the
 comment with what moved. Such a unit can still share its globals through a small
 header of its own that `globals.h` includes: `game_main_loop.h` for
-`game_45B80.c`, `main_vi.h` for `init_34E0.c`. New shared structures go into
+`game_45B80.c`, `main_vi.h` for `init_34E0.c`, `main_sched.h` for
+`init_50A0.c`. New shared structures go into
 `include/game_objects.h`, because the number of types in `types.h` moves the
 storage of `init_34E0.c` as well. Types shared by a few units of `main` that do
 not use the game's objects can have a header of their own, such as

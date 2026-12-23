@@ -1,6 +1,6 @@
 #include "types.h"
 #include "libultra_os.h"
-#include "globals.h"
+#include "main_sched.h"
 
 /*
  * Reviewed source unit: src/main/init_50A0.c
@@ -10,6 +10,12 @@
  * owns the stacks, threads and queues it defines; config/main/us-sched-bss.ld
  * keeps them at their addresses.
  */
+
+/* hoist-externs: leave, IDO orders this unit's static .bss (0x8003B260 and up) by the number of symbols
+ * the file declares, modulo 256, so a changed globals.h in view can move its stacks, threads and
+ * queues. Its globals come from main_sched.h. The count is close to a bad range: four more
+ * declarations in view (types.h, libultra_os.h, main_sched.h or this file) move the storage, up
+ * to 209 fewer do not. Evidence: docs/evidence/boundaries/main/main_unassigned_code_owners.md */
 
 /* A thread with the 0x80 bytes that follow it; nothing refers to those bytes. */
 typedef union SchedulerThread {

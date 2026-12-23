@@ -6,6 +6,7 @@
 #include "game_effects.h"
 #include "game_main_loop.h"
 #include "main_vi.h"
+#include "main_sched.h"
 
 /*
  * Globals that matched C uses, each declared once (docs/code-rules.md, R2).
@@ -44,8 +45,6 @@ extern u8 D_8002D8B0[0x4000];
 /* The three threads are 0x230 bytes each in the ROM: the context saves f0 to f31 as 32 doubles (sdc1 at 0x800073E8). The SDK's
  * OSThread is 0x1B0 bytes and matches only up to context.fp0: do not use its sizeof or fp2 to fp30. */
 extern OSThread D_800318B0;
-extern OSThread D_80031AE0;
-extern OSThread D_80035910;
 extern OSMesgQueue D_80036B40;
 extern OSTask D_80036B60;
 extern OSMesgQueue D_800388B0;
@@ -53,11 +52,6 @@ extern OSMesgQueue D_800388C8;
 extern OSIoMesg D_800388E0;
 extern OSMesgQueue D_80038908[3];
 extern OSIoMesg D_80038950[300];
-extern OSMesgQueue D_8003B1E8;
-extern OSMesgQueue D_8003B200;
-extern OSMesgQueue D_8003B218;
-extern OSMesgQueue *D_8003B230;
-extern SchedulerClient *D_8003B234;
 extern ALCSeq D_8003CA58[3];
 extern ALSeqFile *D_8003CD40;
 extern ALCSeqMarker D_8003CD48[3][8];
@@ -97,8 +91,6 @@ extern OSContPad D_800BE748[4];
 extern OSContPad D_800BE74E;
 extern OSContPad D_800BE754;
 extern OSContPad D_800BE75A;
-extern OSPfs D_800BE760[4];
-extern OSMesgQueue D_800BE900;
 extern OSContPad D_800BE918[4];
 extern Gfx *D_800BE9C8[2];
 extern Gfx *D_800BE9CC;
@@ -523,7 +515,6 @@ extern ColorRgb *D_80084040[];
 
 /* src/done/game/game_48FD0.c */
 extern u8 D_80084060[4];
-extern u8 D_80084064;
 extern u8 D_80084068;
 
 /* src/done/game/game_49D30.c */
@@ -620,9 +611,6 @@ extern s32 D_80088890;
 extern s32 D_80088894;
 extern s32 D_80088898;
 extern s32 D_8008889C;
-
-/* src/done/main/init_49E0.c */
-extern u8 D_8002AC5C;
 
 /* src/game/game_215960.c */
 extern TextureSource D_80090060;
@@ -793,8 +781,6 @@ extern s32 D_80000300;
 extern s32 D_80000308;
 extern s32 D_8000030C;
 extern s32 D_80000310;
-extern u8 D_8002AAE0;
-extern u8 D_8002AAE4;
 extern s32 D_8002AC30;
 extern s32 D_8002B070;
 extern u8 D_8002B9F4[];
@@ -866,10 +852,6 @@ extern u8 D_8003A584;
 extern u8 D_8003A588;
 extern u16 D_8003A5C8;
 extern u8 D_8003A5E8[];
-extern u8 D_8003B238;
-extern u8 D_8003B239;
-extern u8 D_8003B23A;
-extern u8 D_8003B240[];
 extern u8 D_8003BC30[][64];
 extern u8 D_8003BD30[][64];
 extern u8 D_8003BE30[32];
@@ -3615,13 +3597,10 @@ extern u16 D_800BE930[4];
 extern u8 D_800BE938;
 extern u8 D_800BE93C[4];
 extern u8 D_800BE940[4];
-extern u8 D_800BE944[4];
-extern u8 D_800BE948[4];
 extern f32 D_800BE950[4];
 extern f32 D_800BE960[4];
 extern f32 D_800BE970[4];
 extern f32 D_800BE980[4];
-extern void *D_800BE990;
 extern u8 D_800BE9B4;
 extern s32 D_800BE9E0;
 extern s32 D_800BE9E8;
@@ -4583,7 +4562,6 @@ extern u8 D_D13[];
 extern u8 D_D14[];
 extern u8 D_D16[];
 extern u8 __osRdbWriteOK[];
-extern u32 __osShutdown;
 /* END hoist-externs generated section */
 
 #endif

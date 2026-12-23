@@ -2,6 +2,7 @@
 #define CONKER_GAME_OBJECTS_H
 
 #include "types.h"
+#include "main_sched.h"
 
 /*
  * Objects behind shared globals (docs/decompilation-workflow.md, ruling of 2026-12-23) and argument blocks that several
@@ -10,13 +11,6 @@
  * New shared structures go here and not into types.h: src/done/main/init_34E0.c sees types.h, and IDO moves that
  * unit's static storage when the number of types in view changes.
  */
-
-/* A listener of the scheduler thread, linked in the list at D_8003B234: the SDK OSScClient plus a flag word. */
-typedef struct SchedulerClient {
-    struct SchedulerClient *next;
-    OSMesgQueue *queue;
-    u32 flags;  // bit 0 skips the retrace message
-} SchedulerClient;
 
 /* One ping-pong texture animation of game_F5800.c, D_800BE4E0 points to ten of them. */
 typedef struct TextureSwing {
