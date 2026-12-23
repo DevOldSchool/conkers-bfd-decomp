@@ -499,6 +499,60 @@ confined to ignored `build/` paths. Add a new checked-in specification for each
 reviewed runtime hook rather than embedding ad-hoc debugger commands in
 scripts.
 
+## Watch reads of uncredited asset storage
+
+`./conker asset-read-watch` answers one question at run time: does the game read a
+byte that [the storage map](evidence/data-layout/us_unreconstructed_storage.md) lists
+as not reconstructed? It is a separate in-process front-end
+(`scripts/asset_read_watch.py`) on the same pinned emulator, because the console
+debugger used by `mupen-trace` cannot set memory breakpoints on RDRAM: it translates a
+read breakpoint's address through the guest TLB when the breakpoint is added, and for
+a physical address that raises a TLB refill exception in the game.
+
+```sh
+./conker asset-read-watch --output build/asset-read-watch/boot.jsonl \
+  --seconds 600 --screenshot-every 1500
+```
+
+How it works:
+
+- Execution hooks sit on `osPiRawStartDma` (`0x10023850`), `osEPiRawStartDma`
+  (`0x10023930`) and `func_1000480C` (`0x1000480C`). `func_10004514` uses the last one,
+  programmed I/O, for every read under 200 bytes, so a DMA hook alone misses the scene
+  headers and most small scene tables.
+- Each transfer is mapped onto the map's ROM ranges. A transfer that holds a whole range
+  of a watched group gets one read breakpoint over its RAM copy. Compressed streams are
+  logged as loaded but a watch on them only shows the inflater.
+- The emulator reports memory accesses by aligned word. The tool decodes the load
+  instruction at the reported PC with the live base register, so `lb`, `lh`, `lw`,
+  `lwl`/`lwr` and `lwc1` are resolved to their exact bytes.
+- A watch closes at the next scene load (`func_15007B3C`) or when a later transfer
+  overwrites the buffer, and writes a `watch-closed` record: every reading PC, its
+  instruction, a count and the offsets it read. Reads of credited neighbours are the
+  positive control. A read that overlaps an uncredited range is also written at once as
+  `uncredited-read`, with registers and how much of the buffer still equals the ROM.
+- `FLAT_MISS` (`0x1510D1D8`) logs each flat resource the game inflates; the IDs the map
+  names are reported with the caller's stack.
+
+Options:
+
+- `--press start:length:buttons[:x:y]` writes the controller state at `0x1501BC10`,
+  directly after `osContGetReadData`; times are vertical interrupts.
+- `--force-scenes 0,1,2` stores what `func_1501C730(6, scene, 0, 0, 1)` stores, so the
+  main loop loads each scene in turn and stays `--scene-ticks` in it. This exercises the
+  loaders and the idle frames of a scene, not the play that normally leads there. Some
+  scenes hang when entered this way; the tool records `hang` and stops, and the caller
+  restarts with the remaining scenes.
+- `--watch-ram label:address:size` adds a fixed watch, for example on a descriptor in
+  game data.
+- `--save-state vi:path`, `--load-state path` and `--eeprom-directory` keep their files
+  under ignored `build/` paths. `--headless` uses the dummy video plugin; the game then
+  stalls after its first graphics task.
+
+A silent run counts only together with its controls: the same record must show the range
+loaded and neighbouring fields read. Record the scenes, the inputs and the number of
+vertical interrupts with every result.
+
 ## Evidence standard
 
 Record the exact watchpoint, breakpoint, guest address, relevant register or
