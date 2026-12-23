@@ -3,6 +3,35 @@
   "units": [
     {
       "sources": [
+        "src/main/init_1050.c",
+        "src/done/main/init_1050.c"
+      ],
+      "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
+      "sections": [
+        {
+          "input": ".data",
+          "output": ".main_private_1050_data",
+          "vram": "0x8002AAD0",
+          "rom_offset": "0x2AAD0",
+          "size": 32,
+          "alignment": 16,
+          "flags": 3,
+          "sha256": "0a67dbc0965b9336ddbbb982449ecb841009be881c03a30837edba7fbf2120fd",
+          "relocations": [
+            {
+              "offset": "0x0",
+              "symbol": "D_42450"
+            },
+            {
+              "offset": "0x4",
+              "symbol": "D_19EA88"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sources": [
         "src/main/init_2DB0.c",
         "src/done/main/init_2DB0.c"
       ],

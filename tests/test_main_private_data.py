@@ -250,6 +250,14 @@ class RelocatedAndBssTests(unittest.TestCase):
             image = object_image(data=bytes(16), data_relocations=[(4, 4, 2)])
             self.assertIsNone(private.candidate_sections(Object32(image), unit, rom))
 
+    def test_short_address_names_are_targets_too(self):
+        section = {"size": 16, "relocations": [{"offset": "0x0", "symbol": "D_42450"},
+                                               {"offset": "0x4", "symbol": "D_19EA88"}]}
+        self.assertEqual(private.relocated_words(section), {0: ("D_42450", 0x42450), 4: ("D_19EA88", 0x19EA88)})
+        for symbol in ("D_", "D_123456789", "D_4245g", "d_42450"):
+            with self.subTest(symbol=symbol), self.assertRaisesRegex(ValueError, "relocation"):
+                private.relocated_words({"size": 16, "relocations": [{"offset": "0x0", "symbol": symbol}]})
+
     def test_manifest_refuses_malformed_relocations(self):
         for listed in ([{"offset": "0x2", "symbol": "func_80023390"}], [{"offset": "0x10", "symbol": "func_80023390"}],
                        [{"offset": "0x4", "symbol": "memcpy"}], [{"offset": "0x4", "symbol": "func_80023390", "addend": 4}],

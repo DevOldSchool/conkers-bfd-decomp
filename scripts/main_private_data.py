@@ -25,7 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = "config/main/private-data.json"
 # A relocated word names its target by address, so the manifest alone says
 # which ROM word the link has to produce.
-TARGET = re.compile(r"(?:D|func)_([0-9A-F]{8})")
+# The raw split also names ROM addresses this way with fewer digits (D_42450).
+TARGET = re.compile(r"(?:D|func)_([0-9A-F]{1,8})")
 
 
 def relocated_words(section: dict) -> dict[int, tuple[str, int]]:

@@ -4,6 +4,16 @@
   "owners": {
     "main": [
       {
+        "address": "0x8002AAD0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_1050.c",
+            "src/done/main/init_1050.c"
+          ]
+        }
+      },
+      {
         "address": "0x8002AAF0",
         "section": ".data",
         "owner": {

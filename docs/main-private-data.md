@@ -11,7 +11,7 @@ the user's mandate, for reviewed units only:
 
 - **Pointer words.** A section may list `relocations`: each entry gives the
   `offset` of one word and the `symbol` it points to, named by address
-  (`D_1000B638`, `func_80023390`). The object must hold exactly these
+  (`D_1000B638`, `func_80023390`, or a ROM address such as `D_42450`). The object must hold exactly these
   `R_MIPS_32` relocations, against undefined symbols and with a zero word in
   place; an unlisted, missing, retargeted or differently typed relocation is
   refused. The ROM word at each offset must equal the address in the symbol's

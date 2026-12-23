@@ -34,6 +34,22 @@
 #define queue_end D_80043ED0
 #endif
 
+/* A range of the ROM. */
+typedef struct RomRange {
+    u8 *start;
+    u8 *end;
+} RomRange;
+
+/* The ROM range GAME loads a bank from, by bank number: the first is the
+ * GAME code up to the debugger, the second is empty. GAME func_15116EA4
+ * reads it. */
+RomRange D_8002AAD0[2] = { { &D_42450, &D_19EA88 } };
+/* Set by the pre-NMI thread and by GAME; read by the TLB code and the pre-NMI thread. */
+u8 D_8002AAE0 = 0;
+u8 D_8002AAE4 = 0;
+/* The two framebuffers, allocated below. */
+u16 *D_8002AAE8[2] = { 0, 0 };
+
 void queue_message(OSThread *, s32, void *, s32, void *, s32);
 void configure_task(s32, s32);
 void func_800034E0(s32);

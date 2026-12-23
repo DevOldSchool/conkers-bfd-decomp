@@ -1,6 +1,6 @@
 # Main unit initialized data
 
-Reviewed `.data` and `.rodata` ownership for ten completed main source units. Each extent
+Reviewed `.data` and `.rodata` ownership for eleven completed main source units. Each extent
 is mapped in `config/main/private-data.json` (INFO placement, original bytes
 stay the ROM backing) and in `config/data/us.json`. The checksum-validated US
 ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) supplies every payload;
@@ -23,6 +23,7 @@ References below are the raw `%lo` instructions in `reference/us/asm` and
 
 | Unit | Extent | Payload | Objects |
 | --- | --- | --- | --- |
+| `init_1050` | `0x8002AAD0`-`0x8002AAF0` | 32 | ROM range table, two flags, two framebuffer pointers (partial evidence) |
 | `init_30A0` | `0x8002AB50`-`0x8002AB70` | 32 | PI device manager (28 bytes), PI handle table pointer |
 | `init_34E0` | `0x8002AB70`-`0x8002AB90` | 28 (32) | VI device manager |
 | `init_39C0` | `0x8002AB90`-`0x8002AC30` | 160 | two 80-byte VI modes (NTSC, MPAL) |
@@ -40,6 +41,43 @@ relocation. `init_B1B0`'s section lists its 16 pointer words in the manifest
 Matched C is unchanged apart from replacing each `extern` with its definition
 (and completing `struct VideoMode`); the build proves every linked byte of
 each whole unit against the ROM.
+
+## init_1050 (start of `.data`)
+
+Decided by the coordinating session on 2026-12-24 under the user's mandate,
+as a partial extent under the 2026-12-12 ruling. The evidence is weaker than
+for the other units, and this section says where.
+
+The range is the start of main `.data`; `xprintf.o`'s placed data follows at
+`0x8002AAF0`. Three objects are linked before `xldtob.o`: the entry stub at
+`0x1000`, `init_1050` and `init_1420`.
+
+| Address | Definition | Evidence |
+| --- | --- | --- |
+| `0x8002AAD0` | `RomRange D_8002AAD0[2] = { { &D_42450, &D_19EA88 } }` | GAME `func_15116EA4` takes the address and reads a start and an end for a bank number |
+| `0x8002AAE0` | `u8 D_8002AAE0 = 0` | `sb`/`lbu` in `50A0` and `5AB0` |
+| `0x8002AAE4` | `u8 D_8002AAE4 = 0` | `lbu` in `50A0`, `sb` in GAME `61B0` |
+| `0x8002AAE8` | `u16 *D_8002AAE8[2]` | `init_1050` stores the two framebuffers it allocates; read by `39C0`, `71D0`, the debugger and GAME |
+
+- **For `init_1050`:** it is the only one of the three objects that refers to
+  the range at all (`0x8002AAE8`). The two words at `0x8002AAD0` are the linker
+  addresses `D_42450` and `D_19EA88`, the ROM start of the GAME code and of the
+  debugger; `init_1050` uses the same two symbols in its own code to load the
+  GAME data. With the start fixed, the 2026-12-12 ruling puts the end at the
+  first 16-byte boundary after the unit's own object, which is `0x8002AAF0`.
+- **The entry stub** (80 bytes of handwritten code) clears `.bss`, sets the
+  stack pointer and jumps to `0x80005AB0`. It refers to no initialized data.
+  That it has no `.data` section is an inference from this, not a proof.
+- **`init_1420`** refers to nothing in the range. If the stub has no data and
+  `init_1050` ended at `0x8002AAE0`, the last 16 bytes would be `init_1420`'s;
+  that would leave `init_1050` without the one object it refers to.
+- The second range of the table is zero. Its size of two entries is what the
+  bytes allow, not a bound read from code.
+
+The two flags and the pointer pair are read and written by other units, which
+keep `extern`. The manifest lists the two pointer words. Compiled and linked
+alone at its addresses, the unit equals the ROM in its 976 text bytes and 32
+data bytes.
 
 ## init_30A0 (PI manager)
 
@@ -248,14 +286,10 @@ its ROM addresses: the whole text and the whole section equal the ROM
 
 ## Not mapped
 
-- `0x8002AAD0`-`0x8002AAF0`: the two words at `0x8002AAD0` are linker ROM
-  addresses (`D_42450`, `D_19EA88`, relocations), and the 16 bytes at
-  `0x8002AAE0` are read by `init_1050`, `init_39C0`, `50A0`, `5AB0`, `71D0`,
-  the debugger and GAME. The linked candidates `1000` (handwritten),
-  `init_1050` and `init_1420` cannot be told apart, and pointer
-  initializers need separate support.
 - `0x8002AC70`-`0x8002AE40` and `0x8002C0C0`-`0x8002C1B0` are the data of the
   maintained assembly units `init_71D0` and `init_6240`; see
   [maintained assembly](../boundaries/main/main_maintained_assembly.md#data-of-two-units).
-- `0x8002BBE0` (`n_drvrNew`), `0x8002C930`: SDK member, or no main reference
-  (`0x8002C930` is read only by GAME).
+- `0x8002BBE0`-`0x8002BC10` is the `.data` of the SDK member `n_drvrNew.o`; see
+  [SDK data objects](../libraries/libultra_us_data_object_bounds.md).
+- `0x8002C930`-`0x8002C960`: five display-list commands read only by GAME; no
+  main object refers to them.
