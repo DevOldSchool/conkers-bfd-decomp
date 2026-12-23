@@ -11,7 +11,8 @@ spans and 62,768 bytes. The subsequent
 bootstrap units, main then had 28 reviewed units, 229 registered spans and
 64,112 reviewed source bytes. On 2026-12-23 the
 [owner record](main_unassigned_code_owners.md) added the two empty objects at
-`0x38C0` and `0x39B0`: 30 units, 231 spans and 64,160 bytes.
+`0x38C0` and `0x39B0` and the scheduler object at `0x50A0`: 31 units, 237 spans
+and 65,392 bytes.
 The nineteen custom/privileged spans in the seventh batch and the earlier
 96-byte fixed-TLB routine are separately verified original assembly: twenty
 spans, 9,736 bytes, with no C matching credit. All earlier registration and
@@ -22,9 +23,8 @@ as text-ordered data without assigning an original object owner.
 | Classification in CPU interval `0x1050:0x290D0` | Bytes |
 | --- | ---: |
 | Already exact CPU library text | 98,512 |
-| Reviewed working units | 64,160 |
+| Reviewed working units | 65,392 |
 | Known zero-filled text tail | 64 |
-| One remaining raw range | 1,232 |
 | Total | 163,968 |
 
 The handwritten entry `0x1000:0x1050` lies outside this interval. The existing
@@ -53,13 +53,18 @@ inside their owners rather than becoming overlapping ordinary C work items.
 
 | US ROM range | Bytes | Current result | Required next evidence/action |
 | --- | ---: | --- | --- |
-| `0x50A0:0x5570` | 1,232 | One C object with six functions; its source equals the ROM | A reference label for the empty function at `0x5298`, then registration |
+None. The [owner record](main_unassigned_code_owners.md) settles the three
+ranges that were listed here:
 
-The [owner record](main_unassigned_code_owners.md) holds the evidence. It also
-settles the empty stubs at `0x38C0:0x38E0` and `0x39B0:0x39C0`: the zero words
-that IDO puts only at the end of an object show that each is an object of its
-own. Their callers and names stay unknown. The rest of this section is the
-earlier review of all three ranges.
+| US ROM range | Bytes | Result |
+| --- | ---: | --- |
+| `0x38C0:0x38E0` | 32 | C object with one empty varargs function |
+| `0x39B0:0x39C0` | 16 | C object with one empty function |
+| `0x50A0:0x5570` | 1,232 | C object with six functions. The entry at `0x5298` is an empty function: an explicit `return` in `func_80005218` does not give those bytes |
+
+The zero words that IDO puts only at the end of an object show the object
+ends. Callers and names of the two stubs stay unknown. The rest of this section
+is the earlier review of the three ranges.
 
 At that time the cases needed new positive ownership/entry evidence. The completed
 bounded static scans of the available US main/game images cannot supply it;

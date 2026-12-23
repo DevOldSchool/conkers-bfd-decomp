@@ -7,18 +7,18 @@ Nintendo 64 library code builds from `lib/`, separately from Conker-specific
 
 | Area | Audited bytes | Exact CPU library text | Reviewed source units | Known data/padding | Classified | Unresolved |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Main CPU `0x1050:0x290D0` | 163,968 | 98,512 | 64,160 | 64 | 162,736 (99.2486%) | 1,232 (0.7514%) |
+| Main CPU `0x1050:0x290D0` | 163,968 | 98,512 | 65,392 | 64 | 163,968 (100%) | 0 |
 | Game overlay `0x0:0x1FA130` | 2,072,880 | 48,720 | 2,022,064 | 2,096 | 2,072,880 (100%) | 0 |
 
-**Boundary ownership is separate from matching C.** Main has 30 reviewed
+**Boundary ownership is separate from matching C.** Main has 31 reviewed
 working units; the game overlay has 714. These are evidence-backed working
 families, not a claim that every original filename or compilation unit has
 been recovered. ASM-backed members can have reviewed ownership without a C
 implementation. See generated [implementation progress](progress.md) for matches.
 
-- **Main:** reviewed source units plus exact library text cover 162,672 bytes
-  (99.2096% of the audited CPU interval). Separately classifying the 64-byte
-  zero tail brings classification to 99.2486%; it earns no function credit.
+- **Main:** reviewed source units plus exact library text cover 163,904 bytes
+  (99.9610% of the audited CPU interval). Separately classifying the 64-byte
+  zero tail brings classification to 100%; it earns no function credit.
   Main source units remain canonically raw because mixed main C/ASM integration
   is not supported. Verified original assembly is excluded from C matches.
   See the [main boundary review](evidence/boundaries/main/main_boundary_residual_frontier.md).
@@ -36,15 +36,13 @@ boundary classification or silently change their calculation.
 
 ### Remaining main ownership
 
-| US ROM range | Bytes | Unresolved question |
-| --- | ---: | --- |
-| `0x50A0:0x5570` | 1,232 | One C object with six functions; its source equals the ROM, but registration needs a reference label for the empty function at `0x5298` |
+No main CPU range is left without an owner.
 
 The owned [beta comparison](evidence/boundaries/main/main_boundary_beta_comparison.md) resolves
 the complete 64-byte hardware-init/probe family at `0x38E0:0x3920`.
 The [owner record](evidence/boundaries/main/main_unassigned_code_owners.md) settles
-the two empty objects at `0x38C0` and `0x39B0` by their end padding, and holds the
-evidence for the remaining range.
+the two empty objects at `0x38C0` and `0x39B0` and the scheduler object at
+`0x50A0:0x5570` by their end padding and by compiling them.
 
 ## Library integration
 

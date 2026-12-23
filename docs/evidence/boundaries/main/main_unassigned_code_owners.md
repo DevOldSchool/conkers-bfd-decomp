@@ -13,7 +13,7 @@ the pinned compiler with the project flags.
 | --- | ---: | --- | --- |
 | main `0x38C0:0x38E0` | 32 | C object with one empty varargs function | unit `init_38C0.c` |
 | main `0x39B0:0x39C0` | 16 | C object with one empty function | unit `init_39B0.c` |
-| main `0x50A0:0x5570` | 1,232 | one C object, six functions, own `.bss` | [below](#0x50a00x5570-scheduler-start-and-reset-thread) |
+| main `0x50A0:0x5570` | 1,232 | one C object, six functions, own `.bss` | unit `init_50A0.c`, [below](#0x50a00x5570-scheduler-start-and-reset-thread) |
 | main `0x290D0:0x292F0` | 544 | RSP code built by `librsp` | [below](#0x290d00x292f0-rsp-code) |
 | main `0x226B0:0x226F0` | 64 | zero words, no routine | [below](#0x226b00x226f0-zero-words) |
 | GAME `0xA9C40:0xAA470` | 2,096 | data of a handwritten assembly object | [below](#game-0xa9c400xaa470-sine-table-and-format-strings) |
@@ -82,25 +82,36 @@ linker puts every object at the address the ROM code uses:
 | `0x8003B9F0` | pre-NMI thread, `0x230` bytes |
 | `0x8003BC20` | function-local `static u64`, the time of the reset |
 
-Only this unit refers to these addresses. Two facts tie the six functions into
-one object: the text has no end padding inside the range, and the compiler
-output depends on the globals being defined in the same file. With `extern`
-declarations the address loads differ.
+Only this unit refers to these addresses, so the source defines them `static`,
+as the [VI unit](../../data-layout/main_init_vi_layout.md) does. Two facts tie
+the six functions into one object: the text has no end padding inside the
+range, and the compiler output depends on the storage being defined in the same
+file. With `extern` declarations the address loads differ.
 
-The empty function settles the old `0x5298` question. `0x80005298` is a second
-`jr $ra` and `nop` after the complete epilogue of `func_80005218`, eight bytes
-before the next function. IDO emits that for an empty function. The other known
-source of such a tail, `return` in code compiled with plain `-g`, does not apply:
-the project flags are `-O2 -g3`, and the rest of the object matches with them.
+`config/main/us-sched-bss.ld` places the unit's `.bss` at `0x8003B260` inside
+the original main BSS, and `scripts/verify_main_sched_bss.py` checks the
+placement and compares the linked code with the ROM. The focused diff does not
+compare `.bss` operands, so that link is what proves the addresses.
 
-The source is **not registered yet**. Registration takes the members from
-reference labels, and splat ends `func_80005218` 136 bytes after its start
-because nothing calls `0x80005298`. The missing item is this line in
-`config/symbols/us.txt`:
+### The empty function at `0x5298`
 
-```
-func_80005298 = 0x80005298; // type:func size:0x8
-```
+`0x80005298` holds a second `jr $ra` and `nop` after the complete epilogue of
+`func_80005218`, eight bytes before the next function. Nothing calls it. Two
+sources could give such a tail, and both were compiled:
+
+| Source at the end of `func_80005218` | Flags | Bytes at `0x5298` |
+| --- | --- | --- |
+| `}` followed by `void func_80005298(void) {}` | `-O2 -g3` (project) | `jr $ra`, `nop`: equal to the ROM |
+| explicit `return;` and no further function | `-O2 -g3`, `-O2`, `-O1`, `-g` | nothing; `func_800052A0` starts 8 bytes early |
+| no `return` and no further function | the same four | nothing; `func_800052A0` starts 8 bytes early |
+
+An explicit `return;` leaves no second epilogue here under any of the four flag
+sets. The case of `alCSPGetState`, where `return value;` compiled with plain
+`-g` leaves unreachable epilogues, does not apply: with `-g` the whole function
+is longer than the ROM's, and one object has one set of flags. The two forms do
+not give the same bytes, so the unit has six members. The reference label
+`func_80005298` with `size:0x8` in `config/symbols/us.txt` records this; without
+it splat ends `func_80005218` at `0x52A0`.
 
 The shape of the reset thread, a function-local `static u64` that is compared in
 two empty wait loops, was recognised from `src/lib/reset.c` of the Perfect Dark
