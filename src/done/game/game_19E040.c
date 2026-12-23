@@ -2,6 +2,11 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_19E040.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_call_connected_segments_continued.md
+ */
+
 /* Offset and velocity directions of the six fragments.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -30,11 +35,6 @@ static const Game70F4CEntry D_800A6ED8[6] = {
     { 338, 0, { 19.0f, -59.0f, -89.0f }, { 37.0f, 180.0f, 0.0f } },
     { 338, 0, { -92.0f, -66.0f, 55.0f }, { 36.0f, 300.0f, 0.0f } },
 };
-
-/*
- * Reviewed source unit: src/game/game_19E040.c
- * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_call_connected_segments_continued.md
- */
 
 typedef struct Game70F4CPacket {
     f32 position[3];

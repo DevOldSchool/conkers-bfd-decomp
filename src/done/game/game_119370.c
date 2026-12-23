@@ -2,6 +2,11 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_119370.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
+ */
+
 /* Ray segment ends, then two muzzle start and end points and their joints.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -16,11 +21,6 @@ const Vec3f D_800A1530[2] = {
     { -17.0f, 0.0f, 700.0f },
 };
 const u8 D_800A1548[2] = { 2, 4 };
-
-/*
- * Reviewed source unit: src/game/game_119370.c
- * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
- */
 
 typedef struct Game119370Actor {
     u8 pad0[0x1D4];

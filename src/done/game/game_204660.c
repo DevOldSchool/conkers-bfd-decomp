@@ -6,6 +6,11 @@
 #include <PR/mbi.h>
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_204660.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_render_effect_lifecycles.md
+ */
+
 /* Attachment points and their joints.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -19,11 +24,6 @@ const f32 D_800AB280[7][3] = {
     { -79.0f, 18.0f, 36.0f },
 };
 const u8 D_800AB2D4[7] = { 15, 17, 15, 2, 6, 6, 14 };
-
-/*
- * Reviewed source unit: src/game/game_204660.c
- * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_render_effect_lifecycles.md
- */
 
 void *func_10022EC0(void *, const void *, u32);
 

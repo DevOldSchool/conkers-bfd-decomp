@@ -2,6 +2,11 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_1188E0.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
+ */
+
 /* Two effect positions, then four particle positions and textures.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -14,11 +19,6 @@ const Vec3f D_800A14A8[4] = {
     { -299.0f, 348.0f, 6181.0f },
 };
 const u8 D_800A14D8[4] = { 0xA8, 0xA9, 0xAA, 0xAB };
-
-/*
- * Reviewed source unit: src/game/game_1188E0.c
- * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
- */
 
 s32 func_150EB484(Vec3f *, f32 *, void *);
 

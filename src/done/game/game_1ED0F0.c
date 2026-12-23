@@ -2,6 +2,11 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_1ED0F0.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
+ */
+
 /* Start, middle and end of a path, then three attachment joints and points.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -14,11 +19,6 @@ const Vec3f D_800AA958[3] = {
     { 0.0f, 0.0f, 70.0f },
     { 0.0f, 0.0f, 70.0f },
 };
-
-/*
- * Reviewed source unit: src/game/game_1ED0F0.c
- * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
- */
 
 void func_151BFC40(ParticleSpreadConfig *config, f32 *spread) {
     s32 firstShift;

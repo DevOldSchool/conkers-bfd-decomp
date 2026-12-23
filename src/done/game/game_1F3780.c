@@ -2,6 +2,11 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_1F3780.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_model_anchor_owner_cores.md
+ */
+
 /* Matrix offset and attachment points of the left and right side. No code
  * reads D_800AAB80.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -39,11 +44,6 @@ const Vec3f D_800AAB80[10] = {
     { 37.780003f, 44.479797f, 33.052002f },
     { -37.780003f, 44.479797f, 33.052002f },
 };
-
-/*
- * Reviewed source unit: src/game/game_1F3780.c
- * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_model_anchor_owner_cores.md
- */
 
 typedef struct Game1F3780Owner {
     u8 unk_00[0x23D];

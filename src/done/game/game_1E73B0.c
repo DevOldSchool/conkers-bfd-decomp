@@ -2,6 +2,11 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_1E73B0.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
+ */
+
 /* Positions, velocities, angles and scales of the attachment effects in
  * func_151BA518's order.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -54,11 +59,6 @@ const Vec3f D_800AA6D8[4] = {
     { -21.0f, 179.0f, 0.0f },
 };
 const f32 D_800AA708[4] = { 0.48900002f, 0.48900002f, 0.62f, 0.62f };
-
-/*
- * Reviewed source unit: src/game/game_1E73B0.c
- * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
- */
 
 s32 func_15160CDC(s32 arg0, u8 arg1, void *arg2, void *arg3, f32 arg4, u8 arg5, s16 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, s32 arg15);
 

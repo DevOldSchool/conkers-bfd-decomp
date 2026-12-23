@@ -2,6 +2,11 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_1BF090.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_composite_emitter_timed_groups.md
+ */
+
 /* Offset, then colour, size, life and speed parameters of four effect kinds.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -22,11 +27,6 @@ const f32 D_800A80B4[4] = { 126.1f, 350.6f, 126.1f, 124.0f };
 const f32 D_800A80C4[4] = { 146.0f, 206.7f, 146.0f, 176.2f };
 const f32 D_800A80D4[4] = { 0.011000001f, 0.006f, 0.011000001f, 0.011000001f };
 const u8 D_800A80E4[4] = { 4, 4, 4, 2 };
-
-/*
- * Reviewed source unit: src/game/game_1BF090.c
- * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_composite_emitter_timed_groups.md
- */
 
 typedef struct Game1BF090Payload {
     void *owner;

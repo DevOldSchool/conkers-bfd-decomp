@@ -4,6 +4,11 @@
 #include "game_collision.h"
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_1FF760.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
+ */
+
 /* Burst textures and scales, then the debris texture and scale.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -16,11 +21,6 @@ const f32 D_800AB0E0[12] = {
 };
 const s32 D_800AB110[1] = { 57 };
 const f32 D_800AB114[1] = { 1.0f };
-
-/*
- * Reviewed source unit: src/game/game_1FF760.c
- * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
- */
 
 typedef struct Game1FF760Owner {
     u8 unk_0[0x14C];

@@ -2,6 +2,11 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/*
+ * Reviewed source unit: src/game/game_68C70.c
+ * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_actor_classification_emitter.md
+ */
+
 /* Two sets of segment lengths, two damping sets, bend limits, three curves of
  * five values and the two id lists that field_84 is compared with.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -25,11 +30,6 @@ const u16 D_8009877C[90] = {
     767, 766, 764, 768, 245, 39,
 };
 const u16 D_80098830[3] = { 233, 72, 75 };
-
-/*
- * Reviewed source unit: src/game/game_68C70.c
- * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_actor_classification_emitter.md
- */
 
 typedef struct Game68C70Leaf {
     f32 points[5][3];
