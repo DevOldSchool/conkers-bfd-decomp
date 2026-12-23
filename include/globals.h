@@ -1423,7 +1423,6 @@ extern const Vec3f D_80099B88;
 extern const Vec3f D_80099B94;
 extern const Vec3f D_80099BA0;
 extern const Vec3f D_80099BAC;
-extern const u8 D_80099BB8[4];
 extern const f32 D_80099BBC[3];
 extern const f32 D_80099BC8[3][3];
 extern const s32 D_80099BEC[6];

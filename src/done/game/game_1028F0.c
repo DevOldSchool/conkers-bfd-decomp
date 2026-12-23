@@ -112,7 +112,7 @@ void func_150D54C8(Game1028F0Effect *arg0) {
     f32 sinA;
     f32 px;
     f32 pz;
-    Vec3f *wind;
+    const Vec3f *wind;
     u8 side;
     f32 t;
     f32 dir;

@@ -163,7 +163,7 @@ void func_150C44A4(u8 *arg0) {
     void *posPtr;
     void *bone;
     s32 enabled;
-    Vec3f *wind;
+    const Vec3f *wind;
     Vec3f vel;
 
     state = (GameF15D0State *)(arg0 + 0x28);

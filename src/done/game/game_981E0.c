@@ -48,11 +48,6 @@ const Vec3f D_80099B88 = { 0.0f, 0.0f, 544.0f };
 const Vec3f D_80099B94 = { 0.0f, 0.0f, 700.0f };
 const Vec3f D_80099BA0 = { 0.0f, 0.0f, 278.0f };
 const Vec3f D_80099BAC = { 0.0f, 0.0f, 556.0f };
-const u8 D_80099BB8[4] = { 13, 16, 24, 27 };
-const f32 D_80099BBC[3] = { 0.0f, 17.0f, 7.0f };
-const f32 D_80099BC8[3][3] = { { 0.0f, 2.0f, 145.0f }, { 62.0f, 11.0f, 114.0f }, { -62.0f, 11.0f, 114.0f } };
-const s32 D_80099BEC[6] = { 57, 17, 18, 19, 20, 21 };
-const f32 D_80099C04[6] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 
 typedef struct {
     f32 time;
@@ -2982,22 +2977,24 @@ void func_15143134(const f32 *, f32 *, s32);
 void func_151C329C(f32 *, u8, s32);
 
 void func_150718E4(s32 arg0) {
-    struct {
-        s32 seed;
-        f32 vector[3];
-    } packet;
+    f32 vector[3];
+    const u8 joints[4] = { 13, 16, 24, 27 };
 
-    /* The four joint numbers are copied as one word and then read as bytes. */
-    packet.seed = *(const s32 *)D_80099BB8;
     if ((D_800D154C->jointMatrices != 0) ||
         ((D_800D154C->hiddenViews & 0xF) == 0xF)) {
-        func_15143134(&D_800A5480.x, packet.vector,
+        func_15143134(&D_800A5480.x, vector,
                       (s32)D_800D154C->jointMatrices +
-                      (((u8 *)&packet.seed)[func_150ADA20() & 3] << 6));
-        packet.vector[1] = D_800D154C->groundY + 20.0f;
-        func_151C329C(packet.vector, 0xFF, 1);
+                      (joints[func_150ADA20() & 3] << 6));
+        vector[1] = D_800D154C->groundY + 20.0f;
+        func_151C329C(vector, 0xFF, 1);
     }
 }
+
+/* The tables of the next functions; they stand after the four joint numbers above in the ROM. */
+const f32 D_80099BBC[3] = { 0.0f, 17.0f, 7.0f };
+const f32 D_80099BC8[3][3] = { { 0.0f, 2.0f, 145.0f }, { 62.0f, 11.0f, 114.0f }, { -62.0f, 11.0f, 114.0f } };
+const s32 D_80099BEC[6] = { 57, 17, 18, 19, 20, 21 };
+const f32 D_80099C04[6] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 void func_150FA520(u8 *arg0, u8 arg1, u8 arg2, s32 arg3);
 
 void func_15071998(s32 arg0) {
