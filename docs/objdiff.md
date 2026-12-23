@@ -227,7 +227,10 @@ the link takes. A GAME unit with maintained assembly normally repeats its data
 in the C scaffold, which the data comparison compiles. Where the data cannot
 be written in C (`game_DAFA0`'s tables of labels inside its routine), the unit
 is listed in `GAME_ASSEMBLY_DATA` of `scripts/objdiff_data_targets.py` and its
-candidate is the object the integrated link assembles from the `.s` file.
+candidate is the object the integrated link assembles from the `.s` file,
+compared through a proven copy (see
+[Linked GAME data image](#linked-game-data-image), tables of a maintained
+assembly file).
 
 Output is local under `build/us/objdiff-report/`:
 
@@ -518,6 +521,44 @@ keeps its raw candidate. (`game_1BC650`'s `D_8008D630` holds 19 pointers into
 the 0x5F0-byte `D_800A74D8`; respelled, 18 of them named `D_800A7528` and so
 on where the reference has `D_800A74D8 + 0x50`, and the unit's `.data` scored
 35%.) Main copies do not pass these declarations and respell as before.
+
+Tables of a maintained assembly file (`game_DAFA0`: five jump tables and a
+table of native functions, 284 bytes) are compared through a copy of the
+assembled object as well. The assembled object and the reference describe the
+same bytes with different names, so stock objdiff paired nothing and the unit
+scored 9.6%:
+
+- The file labels a table `jtbl_<address>_game`, the name the GAME code
+  disassembly gives it and the file's code is compared under; the data
+  reference says `jtbl_<address>`. The copy drops the suffix where the label
+  is linked at exactly the address its name states
+  (`linked_aliases.GAME_TABLE`, the rule the code comparison resolves such a
+  name by). A label that states another address is refused.
+- A label without `.size` has size 0 in the object. The copy gives it the
+  extent up to the next label of the section, or the end of the placed
+  payload, as the reference sizes its symbols. No byte is left out.
+- `.word .Lentry` is a relocation against `.text` with the label's offset in
+  place; the reference names the ROM word `func_<address>` with a zero addend
+  (`named_game_code_words`). The copy spells each such entry `func_<linked
+  address>`, where the linked address is the registered address of the
+  routine the offset lies in plus the offset into it. An entry outside the
+  unit's registered code is refused.
+
+Nothing is read from the reference, and the source file and the linker input
+are not changed. The copy is used only when all of this holds: the candidate is
+the file the integrated link took (the manifest of the linked image names that
+object with that hash for the unit's range); the verifier re-derives every
+change from the assembled object and finds no other; and the placed bytes of
+the copy, with each `func_<address>` resolved to the address in its name,
+equal the linked image that `link_game_data.py` compared with the ROM. That
+last check is what stops a wrong entry: an entry at another label than the
+ROM's has a name the image contradicts. It covers every relocated word of the
+tables, including the pointers to routines of other units, and the one plain
+word. If a step fails the unit keeps the assembled object as its candidate and
+`comparison_copy_errors` in `validation.json` gives the reason. Compiled
+objects are not affected: the three rules apply only to a layout marked
+`assembled`, which `canonical_game_candidates` sets for the units of
+`GAME_ASSEMBLY_DATA` alone. Completion is not changed.
 
 Completion and native matching are independent measures. Generation passes the
 verified eligibility through `metadata.complete` to stock objdiff, which computes

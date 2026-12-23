@@ -827,6 +827,131 @@ class GameComparisonCopyTests(unittest.TestCase):
         self.assertNotIn('comparison_copy_error', unit)
 
 
+class GameAssemblyComparisonCopyTests(unittest.TestCase):
+    """Data that only a maintained assembly file defines, with the real copy and verifier."""
+    IMAGE = 'build/game-integrated/us/game.data.bin'
+    SOURCE = 'src/game/game_test.c'
+    OBJECT = 'build/game-integrated/us/src/game/game_test.o'
+    SYMBOLS = 'config/symbols/game-us.txt'
+    RAW_BASE = 'data/800A0100/base.o'
+    FUNCTIONS = {'func_15001000': (0x15001000, 0x30), 'func_15001030': (0x15001030, 0x10),
+                 'func_15000500': (0x15000500, 0x10)}
+
+    def unit(self, **fields):
+        placed = {'kind': 'external_payload', 'linker_mode': 'INFO', 'section': '.data', 'start': 0x800A0100,
+                  'size': 0x20, 'output': '.game_rodata_test_data', 'sha256': 'payload',
+                  'input_selector': '*game_test.o(.data)'}
+        return {**placed, 'key': 'data/800A0100', 'overlay': 'game', 'source': self.SOURCE, 'complete': False,
+                'candidate_origin': 'actual_build_object', 'base_path': self.RAW_BASE,
+                'data_ranges': [dict(placed)], **fields}
+
+    def run_hook(self, unit, *, raw=None, image=None, linked=None, placement=None, functions=None,
+                 listed=True):
+        import hashlib
+        import test_objdiff_game_candidate as fixture
+        raw = fixture.assembled_object() if raw is None else raw
+        image = fixture.assembled_image() if image is None else image
+        linked = raw if linked is None else linked
+        placed = {'provenance': 'linked', 'kind': 'source', 'start': 0x800A0100, 'size': 0x20,
+                  'output': '.game_rodata_test_data', 'sha256': 'payload',
+                  'input_selector': '*game_test.o(.data)', 'object': self.OBJECT,
+                  'object_sha256': hashlib.sha256(linked).hexdigest(), **(placement or {})}
+        manifest = {'image': {'path': self.IMAGE, 'matches_rom': True, 'vram_start': fixture.IMAGE_BASE,
+                              'sha256': hashlib.sha256(image).hexdigest()}, 'ranges': [placed]}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(report, 'ROOT', Path(tmp)), \
+                patch.object(report, 'OUTPUT', Path(tmp) / 'out'), \
+                patch.object(report.objdiff_data_targets, 'ROOT', Path(tmp)), \
+                patch.object(report.objdiff_data_targets, 'GAME_ASSEMBLY_DATA',
+                             frozenset({self.SOURCE} if listed else ())), \
+                patch.dict(sys.modules, {'link_game_data': MagicMock(load_manifest=lambda root: manifest)}), \
+                patch.object(report.objdiff_data_targets, 'registered_game_function_symbols',
+                             return_value=self.FUNCTIONS if functions is None else functions):
+            root = Path(tmp)
+            for path, content in ((self.IMAGE, image), (self.OBJECT, linked), (self.SYMBOLS, b''),
+                                  (self.SOURCE, b''), (self.SOURCE.removesuffix('.c') + '.s', b''),
+                                  ('out/' + self.RAW_BASE, raw)):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_bytes(content)
+            config = {'base_path': unit['base_path']}
+            report.canonical_game_candidates([unit], [config])
+            copies = sorted(path.relative_to(root / 'out').as_posix() for path in (root / 'out').rglob('*.o'))
+            return unit, config, (root / 'out' / unit['base_path']).read_bytes(), raw, copies
+
+    def test_assembled_tables_are_compared_through_a_proven_copy(self):
+        import hashlib
+        unit, config, written, raw, copies = self.run_hook(self.unit())
+        self.assertEqual((unit['base_path'], config['base_path']), ('owned/data/800A0100/base.o',) * 2)
+        self.assertEqual(copies, [self.RAW_BASE, 'owned/data/800A0100/base.o'])
+        self.assertNotIn('comparison_copy_error', unit)
+        proof = unit['comparison_copy']
+        self.assertEqual((proof['candidate'], proof['raw_base_path'], proof['raw_base_sha256']),
+                         ('maintained_assembly_object', self.RAW_BASE, hashlib.sha256(raw).hexdigest()))
+        self.assertEqual(proof['proof_inputs'][self.OBJECT], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(proof['renamed_tables'], {'jtbl_800A0100_game': 'jtbl_800A0100',
+                                                   'jtbl_800A010C_game': 'jtbl_800A010C'})
+        self.assertEqual((proof['canonical_code_words'], proof['semantic_verification']['code_words']), (6, 6))
+        self.assertEqual(unit['base_sha256'], hashlib.sha256(written).hexdigest())
+        copy = report.objdiff_candidate.Elf(written)
+        data = copy.names.index('.data')
+        self.assertEqual([(s[0], s[1], s[2]) for s in copy.symbols if s[5] == data and s[0]],
+                         [('jtbl_800A0100', 0, 0xC), ('jtbl_800A010C', 0xC, 0xC), ('D_800A0118', 0x18, 8)])
+        self.assertEqual([copy.symbols[copy.relocations[(data, at)][1]][0] for at in (0, 4, 8, 0x10, 0x14, 0x18, 0x1C)],
+                         ['func_15001010', 'func_15001018', 'func_15001010', 'func_15001020', 'func_15001024',
+                          'func_15000500', 'func_15001028'])
+        # The copy grants no completion and the linker input is not the file that was rewritten.
+        self.assertFalse(unit['complete'])
+        self.assertNotEqual(written, raw)
+
+    def assert_raw_kept(self, message, **changes):
+        unit, config, written, raw, copies = self.run_hook(self.unit(), **changes)
+        self.assertEqual((unit['base_path'], config['base_path'], written, copies),
+                         (self.RAW_BASE, self.RAW_BASE, raw, [self.RAW_BASE]))
+        self.assertNotIn('comparison_copy', unit)
+        self.assertRegex(unit['comparison_copy_error'], message)
+
+    def test_failed_proof_keeps_the_assembled_object_and_records_the_reason(self):
+        import test_objdiff_game_candidate as fixture
+        # The ROM-checked image holds another label in an entry than the candidate addresses.
+        words = list(fixture.ASSEMBLED_LINKED)
+        words[1] = fixture.TEXT_BASE + 0x1C
+        self.assert_raw_kept('differs from the linked GAME data image', image=fixture.assembled_image(words))
+        # The candidate's entry addresses another label than the image's.
+        entries = list(fixture.ASSEMBLED_ENTRIES)
+        entries[4] = 0x24
+        self.assert_raw_kept('differs from the linked GAME data image', raw=fixture.assembled_object(entries))
+        # An entry outside the unit's linked code: no registered function covers the offset.
+        self.assert_raw_kept('outside the linked code',
+                             functions={'func_15001000': (0x15001000, 0x20), 'func_15001030': (0x15001030, 0x10)})
+        entries[4] = 0x15000500
+        self.assert_raw_kept('outside candidate text', raw=fixture.assembled_object(entries))
+        # The other unit's function is another one in the image.
+        words = list(fixture.ASSEMBLED_LINKED)
+        words[6] = 0x15000510
+        self.assert_raw_kept('differs from the linked GAME data image', image=fixture.assembled_image(words))
+
+    def test_a_candidate_that_the_data_link_did_not_take_is_not_copied(self):
+        import test_objdiff_game_candidate as fixture
+        other = fixture.assembled_object(extra=[('unused', 0, 0, 0x10, '')])
+        self.assert_raw_kept('not the assembled object of the integrated link', linked=other)
+        self.assert_raw_kept('not a linked range', placement={'object_sha256': 'another object'})
+        self.assert_raw_kept('not a linked range', placement={'kind': 'sdk'})
+        self.assert_raw_kept('not a linked range', placement={'start': 0x800A0104})
+        self.assert_raw_kept('not a linked range', placement={'size': 0x24})
+        self.assert_raw_kept('one linked base',
+                             functions={'func_15001000': (0x15001000, 0x30), 'func_15001030': (0x15001034, 0x10)})
+        self.assert_raw_kept('one linked base', functions={})
+
+    def test_only_listed_assembly_data_units_are_copied(self):
+        for changes, listed in (({}, False), ({'overlay': 'main'}, True), ({'kind': 'private_section'}, True),
+                                ({'candidate_origin': 'C_only_assembly_excluded'}, True),
+                                ({'data_ranges': []}, True), ({'source': 'src/game/game_other.c'}, True)):
+            with self.subTest(changes=changes, listed=listed):
+                unit, config, written, raw, copies = self.run_hook(self.unit(**changes), listed=listed)
+                self.assertEqual((unit['base_path'], written, copies), (self.RAW_BASE, raw, [self.RAW_BASE]))
+                self.assertNotIn('comparison_copy', unit)
+                self.assertNotIn('comparison_copy_error', unit)
+
+
 class MainComparisonCopyTests(unittest.TestCase):
     def run_hook(self, unit, canonical=b'canonical', error=None):
         seen = []
