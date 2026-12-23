@@ -4,10 +4,11 @@
  * Reviewed source unit: src/game/game_128970.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  *
- * TODO: Implement these source-unit functions:
- * - func_150FB4C0
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
+ * Inventory/reference scaffold, not a compiled C implementation.
+ * Every member is original assembly. The integrated GAME image and the
+ * objdiff candidate assemble the maintained src/game/game_128970.s; the
+ * GLOBAL_ASM lines are kept for the independent original-span verification.
+ * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_128970/func_150FB4C0.s")
