@@ -7,6 +7,17 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
+typedef struct GameDBA60Entry {
+    u8 field_0;
+    u8 pad_1;
+    s16 field_2;
+} GameDBA60Entry;
+
+/* The five emitters func_150AEB9C attaches to a character: the attachment point and the emitter's kind.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const GameDBA60Entry D_8009F760[5] = { { 0, 0, 0 }, { 16, 0, 18 }, { 23, 0, 24 }, { 25, 0, 40 }, { 26, 0, 50 } };
+
 typedef struct GameDBA60Camera {
     u8 pad00[0x2C];
     s32 flags2C;
@@ -214,15 +225,9 @@ void func_150AE790(GameDBA60Emitter *arg0) {
         }
     }
 }
-typedef struct GameDBA60Entry {
-    u8 field_0;
-    u8 pad_1;
-    s16 field_2;
-} GameDBA60Entry;
-
 typedef struct GameDBA60EntryList {
     s32 count;
-    GameDBA60Entry *entries;
+    const GameDBA60Entry *entries;
 } GameDBA60EntryList;
 
 void func_15001A08(void);
@@ -351,8 +356,6 @@ void func_150AEDF8(void *arg0, void *arg1, u8 arg2) {
         }
     }
 }
-
-extern GameDBA60Entry D_8009F760[];
 
 /*
  * This unit's .data section, 0x800886E0-0x800886E8 plus end-of-object padding

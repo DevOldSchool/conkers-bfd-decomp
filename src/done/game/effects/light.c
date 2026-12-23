@@ -138,9 +138,68 @@ void func_151604A0(void *object, EffectEvent *arg1, u8 arg2) {
 
 s32 func_15160600(LightEffect *arg0) {
     arg0->light->range =
-        func_151422DC(0, &D_800A6690, 0, 0xFF, 0xFF, &D_800A6698, 0x23F);
+        func_151422DC(0, "scale", 0, 0xFF, 0xFF, "../Effects/Light/light.c", 0x23F);
     return 1;
 }
+
+typedef struct GameLightSoundIds {
+    s32 values[10];
+} GameLightSoundIds;
+
+/* Presets of the light effects, which the constructors pick from by a preset number, two fixed offsets, and ten sound ids of which func_151618BC picks one at random. func_1519021C (game_1BC650) also reads the three 24-entry tables.
+ * They stand below func_15160600 because its two strings come first in the ROM.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800A66B4[3] = { 0.0f, -415.0f, 0.0f };
+const f32 D_800A66C0[9] = { 70.0f, 38.0f, 70.0f, 55.0f, 50.0f, 80.0f, 140.0f, 70.0f, 34.0f };
+const GameLightSoundIds D_800A66E4 = { { 1099, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108 } };
+const f32 D_800A670C[3][3] = { { 128.0f, 59.5f, 59.5f }, { 187.0f, 59.5f, 59.5f }, { 128.0f, 17.5f, 0.0f } };
+const f32 D_800A6730[3][3] = { { 128.0f, 128.0f, 128.0f }, { 68.0f, 59.5f, 59.5f }, { 127.0f, 17.5f, 0.0f } };
+const f32 D_800A6754[3] = { 0.0f, 0.1273f, 0.1273f };
+const f32 D_800A6760[24] = {
+    0.0f, 1.0f, 3.0f, 20.0f, 10.0f, 10.0f, 35.0f, 2.0f,
+    0.0f, 1.0f, 5.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 30.0f, 30.0f, 10.0f, 3.0f, 0.0f, 0.0f, 0.0f,
+};
+const f32 D_800A67C0[24] = {
+    0.0f, 12.0f, 10.0f, 30.0f, 25.0f, 18.0f, 55.0f, 25.0f,
+    14.0f, 8.0f, 30.0f, 70.0f, 10.0f, 15.0f, 80.0f, 18.0f,
+    8.0f, 110.0f, 90.0f, 30.0f, 10.0f, 25.0f, 30.0f, 35.0f,
+};
+const f32 D_800A6820[24] = {
+    0.0f, 20.0f, 18.0f, 65.0f, 48.0f, 30.0f, 100.0f, 62.0f,
+    60.0f, 19.0f, 60.0f, 255.0f, 50.0f, 40.0f, 255.0f, 44.0f,
+    15.0f, 210.0f, 170.0f, 100.0f, 18.0f, 45.0f, 60.0f, 70.0f,
+};
+const f32 D_800A6880[5] = { 0.0f, 50.0f, 50.0f, 50.0f, 50.0f };
+const f32 D_800A6894[5] = { 0.0f, 15.0f, 15.0f, 15.0f, 15.0f };
+const f32 D_800A68A8[5] = { 0.0f, 0.0f, 15.5f, 31.0f, 46.5f };
+const f32 D_800A68BC[5] = { 10.0f, 12.0f, 12.0f, 12.0f, 12.0f };
+const f32 D_800A68D0[5] = { 10.0f, 25.0f, 25.0f, 25.0f, 25.0f };
+const f32 D_800A68E4[5] = { 10.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+const f32 D_800A68F8[3] = { 1.0f, 0.165333f, 0.165333f };
+const f32 D_800A6904[3] = { 1.0f, 102.0f, 102.0f };
+const f32 D_800A6910[3] = { 0.0f, 105.0f, 105.0f };
+const s32 D_800A691C[3] = { 5, 1, 1 };
+const s32 D_800A6928[3] = { 0, 4, 4 };
+const f32 D_800A6934[3] = { 1.0f, 6.0f, 6.0f };
+const f32 D_800A6940[3] = { 0.0f, 9.0f, 9.0f };
+const f32 D_800A694C[3] = { 255.0f, 155.0f, 255.0f };
+const f32 D_800A6958[3] = { 0.0f, 100.0f, 0.0f };
+const f32 D_800A6964[14] = {
+    127.0f, 25.0f, 40.0f, 80.0f, 85.0f, 90.0f, 60.0f, 87.0f,
+    21.0f, 35.0f, 40.0f, 120.0f, 25.0f, 17.5f,
+};
+const f32 D_800A699C[14] = {
+    126.0f, 24.0f, 40.0f, 40.0f, 55.0f, 60.0f, 30.0f, 43.0f,
+    20.0f, 35.0f, 30.0f, 50.0f, 15.0f, 12.5f,
+};
+const f32 D_800A69D4[14] = {
+    0.1021f, 0.1021f, 0.1021f, 0.1021f, 0.1021f, 0.1021f, 0.2021f, 0.1021f,
+    0.1021f, 0.39999998f, 0.1021f, 0.1021f, 0.1021f, 0.19999999f,
+};
+const Vec3f D_800A6A0C = { 0.0f, 35.0f, 73.0f };
+
 s32 func_1516065C(LightEffect *arg0) {
     func_15163CF8((LightSwing *)(arg0 + 1), arg0);
     return 1;
@@ -664,12 +723,6 @@ void func_15161860(LightEffect *arg0) {
 }
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
-typedef struct GameLightSoundIds {
-    s32 values[10];
-} GameLightSoundIds;
-
-extern GameLightSoundIds D_800A66E4;
-
 void func_151618BC(u16 arg0, s16 arg1, u8 arg2, s32 arg3,
                    void *arg4, s16 arg5, s16 arg6) {
     GameLightSoundIds sp38;
@@ -857,7 +910,7 @@ void func_151621B8(TimedEffect *arg0) {
 
 LightEffect *func_151623F4(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s8 arg4,
                     s16 arg5, u8 arg6, s32 arg7) {
-    typedef struct { s32 x; s32 y; s32 z; } Triple;
+    typedef struct { f32 x; f32 y; f32 z; } Triple;
     struct { Triple first; Triple second; f32 zero; f32 scale; } values;
     LightSettings descriptor;
     LightEffect *result;
@@ -865,8 +918,8 @@ LightEffect *func_151623F4(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s8 arg4,
     if (arg1 >= 3) {
         return 0;
     }
-    values.first = ((Triple *)D_800A670C)[arg1];
-    values.second = ((Triple *)D_800A6730)[arg1];
+    values.first = ((const Triple *)D_800A670C)[arg1];
+    values.second = ((const Triple *)D_800A6730)[arg1];
     values.zero = 0.0f;
     values.scale = D_800A6754[arg1];
     descriptor.flags = arg3;
@@ -1345,10 +1398,10 @@ LightEffect *func_15163A60(u8 arg0, u8 arg1, s32 arg2) {
     if (sp48 == 0) {
         return 0;
     }
-    values[0] = D_800A697C;
-    values[1] = D_800A69B4;
+    values[0] = D_800A6964[6];
+    values[1] = D_800A699C[6];
     values[2] = func_150ADA68() * D_800A6B08;
-    values[3] = D_800A69EC;
+    values[3] = D_800A69D4[6];
     position[0] = sp48->x;
     position[1] = sp48->y;
     position[2] = sp48->z;
@@ -1356,7 +1409,7 @@ LightEffect *func_15163A60(u8 arg0, u8 arg1, s32 arg2) {
     sp5C.updateCallback = 0x11;
     sp5C.timer = 0x12C;
     sp5C.callbackSet = 5;
-    sp64 = func_151602C0(&sp5C, position, (s32)D_800A697C, 0, 0xFF, 0, 0xFF, 0, 0x14, arg1, arg2);
+    sp64 = func_151602C0(&sp5C, position, (s32)D_800A6964[6], 0, 0xFF, 0, 0xFF, 0, 0x14, arg1, arg2);
     if (sp64 != 0) {
         func_10022EC0(sp64 + 1, values, 0x10);
         func_10022EC0((LightSwing *)(sp64 + 1) + 1, (void *)&sp48, 4);
@@ -1382,10 +1435,10 @@ LightEffect *func_15163BE8(struct127 *arg0, u8 arg1, s32 arg2) {
     LightEffect *var_v1;
     f32 values[4];
 
-    values[0] = D_800A697C;
-    values[1] = D_800A69B4;
+    values[0] = D_800A6964[6];
+    values[1] = D_800A699C[6];
     values[2] = func_150ADA68() * D_800A6B0C;
-    values[3] = D_800A69EC;
+    values[3] = D_800A69D4[6];
     var_v1 = func_15160A58(arg0, 1, &D_800A6A0C, 2, 0x12C, 0x64, 0, 0xFF, 0, 0xFF, 0, 0, 0x10, 1, arg1, arg2);
     if (var_v1 != 0) {
         func_10022EC0((LightJoint *)(var_v1 + 1) + 1, values, 0x10);

@@ -60,6 +60,33 @@ object. The absence of such a gap proves nothing: some objects are packed on
 | `game_1E6260` | `0x800AA4E0`-`0x800AA568` | 96 new | position and scale of six effect sites, then the literals it already owned |
 | `game_1DF510` | `0x800AA320`-`0x800AA390` | 96 new | eight link offsets, then the literals it already owned |
 | `game_75FC0` | `0x80099020`-`0x80099078` | 80 new | numerator and denominator coefficients of two rational approximations, whose constant end terms and a last zero word no code reads, then the literals it already owned |
+| `game_12BD10` | `0x800A2000`-`0x800A2050` | 48 new | four points of a beam and an effect direction, then the literals it already owned |
+| `game_1355D0` | `0x800A2430`-`0x800A2448` | 8 new | one model id and its scale, then the literals it already owned |
+| `game_15F680` | `0x800A3860`-`0x800A3874` | 8 new | two effect kinds, then the literals it already owned |
+| `game_1B5370` | `0x800A7390`-`0x800A739C` | 8 new | eight flash delays, then the literals it already owned |
+| `game_1E37D0` | `0x800AA460`-`0x800AA488` | 16 new | four texture ids, then the literals it already owned |
+| `game_DDF10` | `0x8009F860`-`0x8009F898` | 16 new | emission rate and its random part, two entries each, then the literals it already owned; both tables are read on one line that runs only with index 1, so element 0 of each is not shown to be read |
+| `game_DBA60` | `0x8009F760`-`0x8009F788` | 20 new | attachment point and kind of five emitters, then the literals it already owned |
+| `game_15D730` | `0x800A37F0`-`0x800A3854` | 12 new | three effect kinds, then the switch tables and literals it already owned |
+| `game_123FB0` | `0x800A1B80`-`0x800A1BA4` | 24 new | two ends of a line, then the literals it already owned |
+| `game_1E26F0` | `0x800AA400`-`0x800AA42C` | 24 new | two beam end points, then the literals it already owned |
+| `game_11FF10` | `0x800A1950`-`0x800A1970` | 24 new | start and direction points of an effect, then the literals it already owned |
+| `game_DDB60` | `0x8009F810`-`0x8009F860` | 16 new | model id and size factor of two particle bursts, then the literals it already owned |
+| `game_E4FF0` | `0x8009FD30`-`0x8009FDA4` | 36 new | three joint-space points, then the literals it already owned |
+| `game_12B250` | `0x800A1F70`-`0x800A1FA8` | 36 new | three joint-space points, then the literals it already owned |
+| `game_DC6B0` | `0x8009F790`-`0x8009F804` | 40 new | five model ids and their size factors, then the literals it already owned |
+| `game_100810` | `0x800A09C0`-`0x800A0A2C` | 40 new | four texture ids and two joint-space points, then the literals it already owned |
+| `game_1028F0` | `0x800A0A30`-`0x800A0ACC` | 12 new | three model ids, then the literals it already owned |
+| `game_1B0740` | `0x800A72D0`-`0x800A7344` | 26 new | eleven part numbers, three vertex lists, seven list lengths, then the switch table and literals it already owned |
+| `game_131F30` | `0x800A2380`-`0x800A2404` | 35 new | three nine-entry choice lists, one model id and its scale, then the literals it already owned |
+| `game_19F150` | `0x800A6FD0`-`0x800A7144` | 48 new | three sets of four texture coordinates, then the switch table it already owned |
+| `game_1E58B0` | `0x800AA490`-`0x800AA4DC` | 56 new | four corner colours and four texture ids, then the literals it already owned |
+| `game_12B7D0` | `0x800A1FB0`-`0x800A1FF8` | 60 new | five joint-space points, then the literals it already owned; only `game_981E0` reads the first two points, whose owner rests on their position |
+| `game_12CCF0` | `0x800A2130`-`0x800A219C` | 64 new | four joint-space points and four texture ids, then the literals it already owned; only `game_981E0` reads the third and fourth point, whose owner rests on their position between objects this unit reads |
+| `game_BC510` | `0x8009DC90`-`0x8009DE94` | 97 new | positions of the six pieces of the health display, two display positions, ten text formats, then the switch tables and literals it already owned; readers cover all six display-position values (`game_44A90` the first three, this unit the last three); the six piece rows fit exactly, and the loop over them runs to `D_800D2456`, which two units set to 6 and `game_C4DC0` sets from the actor's health |
+| `game_19A8B0` | `0x800A6E00`-`0x800A6E88` | 128 new | eleven colour thresholds and colours, six emitter offsets, then the literals it already owned; the colour counts rest on the zero that ends each of the two ramps; callers pass offset indices 0 to 5 (`func_1516ED68` passes 5), and the space up to the literal leaves no room for a seventh; `0x800A6DF0`-`0x800A6DFF` before them has no reader and stays unassigned |
+| `game_169510` | `0x800A4AA0`-`0x800A51C4` | 1,764 new | four default corner colours, 28 render-mode pairs, 92 colour-combiner rows, two effect-kind lists, then the switch table and literals it already owned; the last render-mode pair is counted by position, as no code is shown to reach it |
+| `light` | `0x800A6690`-`0x800A6AD4` | 899 new | two strings, presets of the light effects, ten sound ids, two offsets, then the switch tables it already owned |
 
 `game_305D0`: `func_15003570` walks `D_80091D20` with `i < 0x1E52` and adds each
 size to the ROM address `D_1A37E0`. The assets are packed at byte addresses; for an
@@ -71,6 +98,13 @@ with switch tables at `0x80091A50`-`0x80091AEC`, so the table is not its own, an
 much later and uses the header's `extern`. `0x80091AF0`-`0x80091D1F` holds two
 `s32` tables that only `game_2DF70` reads, but they follow its switch tables, so by
 the order above they are not its own. They stay unassigned.
+
+`light`: the two strings are arguments in `func_15160600` and come first in the ROM, so
+the tables are defined below that function.
+
+`game_100810`: with `D_800A09C0` defined at the top of the file, or directly above
+`func_150D4300`, the code of `func_150D4300` changes. The tables are defined above
+`func_150D4AE0`, which reads the two points, and the unit's code equals the ROM.
 
 `game_AE1D0`: only this unit reads the extent, by code or through its own sphere
 list table at `0x80086C60`. `game_AD6B0`'s table ends at `0x8009BD24`, `game_AD9B0`, linked

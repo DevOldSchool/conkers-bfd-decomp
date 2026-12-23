@@ -11,6 +11,32 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_lifecycle_groups.md
  */
 
+/* Colour fade of a sprite effect in func_1516E8CC, two ramps of thresholds that each end at 0, with a colour per threshold. Then the start and end offsets, and a random mask for the end z, of six emitters on a model joint (func_1516DB90).
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800A6E00[11] = { 255, 40, 35, 30, 25, 20, 15, 0, 255, 40, 0 };
+const u8 D_800A6E0C[11][3] = {
+    { 255, 255, 0 },
+    { 255, 255, 0 },
+    { 255, 128, 0 },
+    { 255, 128, 0 },
+    { 255, 0, 0 },
+    { 255, 0, 0 },
+    { 192, 0, 0 },
+    { 128, 0, 0 },
+    { 90, 90, 90 },
+    { 90, 90, 90 },
+    { 0, 0, 0 },
+};
+const s16 D_800A6E30[6][7] = {
+    { 0, 0, 34, 0, 0, 96, 0 },
+    { 0, 0, 190, 0, 0, 0, 0 },
+    { 0, 10, 20, 0, 10, 120, 0 },
+    { 0, 0, -20, 0, 0, -128, 0 },
+    { 0, 0, 0, 0, 0, 0, 0 },
+    { 0, 50, -30, 0, -260, 390, 127 },
+};
+
 typedef struct Game19A8B0Motion {
     u8 pad0[0xE];
     s16 x;
@@ -620,7 +646,7 @@ s32 func_1516E8CC(Game19A8B0Motion *arg0) {
         do {
             if (progress >= *threshold) {
                 amount = (f32)(progress - *threshold) / (f32)(threshold[-1] - *threshold);
-                cursor = D_800A6E0C + index * 3;
+                cursor = D_800A6E0C[index];
                 color = cursor;
                 remaining = 1.0f - amount;
                 arg0->pad1A[2] = (u32)((f32)(u32)color[0] * remaining + (f32)(u32)color[-3] * amount);

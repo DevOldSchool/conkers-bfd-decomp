@@ -8,6 +8,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_lifecycle_groups.md
  */
 
+/* The 11 part numbers func_15183BA4 looks up, three lists of wing vertices, which func_15183D28 reaches through D_8008D3C0, and the list length of each of the seven parts.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800A72D0[11] = { 10, 10, 21, 22, 23, 24, 20, 19, 68, 69, 19 };
+const u8 D_800A72DC[2] = { 13, 16 };
+const u8 D_800A72E0[2] = { 1, 3 };
+const u8 D_800A72E4[4] = { 9, 10, 13, 16 };
+const u8 D_800A72E8[7] = { 2, 2, 2, 2, 2, 2, 4 };
+
 void func_15177F90(u8, s32, u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15174BF0(s32, s32, s32, s32, s32, s32, f32, f32, s32);
 void func_15174FA4(s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
@@ -327,5 +336,6 @@ FlyerPreset D_8008D318[3] = {
       0.0f, 0.0f, 0.3f, 75.0f, 40.0f, 49.0f, 0.0f },
 };
 u8 *D_8008D3C0[] = {
-    D_800A72DC, D_800A72DC, D_800A72E0, D_800A72E0, D_800A72E0, D_800A72E0, D_800A72E4,
+    (u8 *)D_800A72DC, (u8 *)D_800A72DC, (u8 *)D_800A72E0, (u8 *)D_800A72E0,
+    (u8 *)D_800A72E0, (u8 *)D_800A72E0, (u8 *)D_800A72E4,
 };

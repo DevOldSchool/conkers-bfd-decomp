@@ -7,6 +7,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_slot_motion_attachment_groups.md
  */
 
+/* Five points relative to model joint 9 (D_80088B90, D_80088B94). Only func_15071888 (game_981E0) reads the first two; func_150FE49C, func_150FE604 and func_150FE794 read the rest.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800A1FB0 = { 0.0f, -28.0f, 24.0f };
+const Vec3f D_800A1FBC = { 0.0f, 0.0f, 24.0f };
+const Vec3f D_800A1FC8 = { 0.0f, -155.0f, 27.0f };
+const Vec3f D_800A1FD4 = { 0.0f, 10.0f, 27.0f };
+const Vec3f D_800A1FE0 = { 0.0f, -210.0f, 27.0f };
+
 f32 func_150ADA68();
 void func_15145740(void *, void *, void *, void *, f32);
 s32 func_151C229C(Vec3f *, Vec3f *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);

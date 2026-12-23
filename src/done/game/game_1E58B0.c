@@ -7,6 +7,30 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
+/* func_151400D0 (game_169510) stores the four colour fields as bytes of a vertex. */
+typedef struct Game1E58B0VertexColor {
+    s16 red;
+    s16 green;
+    s16 blue;
+    s16 alpha;
+    u16 flag; // vertex flag
+} Game1E58B0VertexColor;
+
+typedef struct Game1E58B0ChoiceTable {
+    s32 values[4];
+} Game1E58B0ChoiceTable;
+
+/* The corner colours of the quad func_151B8400 makes, two opaque white and two transparent white, and the four texture ids func_151B8908 picks from at random.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game1E58B0VertexColor D_800AA490[4] = {
+    { 255, 255, 255, 255, 0 },
+    { 255, 255, 255, 255, 0 },
+    { 255, 255, 255, 0, 0 },
+    { 255, 255, 255, 0, 0 },
+};
+const Game1E58B0ChoiceTable D_800AA4B8 = { { 96, 97, 98, 99 } };
+
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
@@ -206,12 +230,7 @@ typedef struct Game1E58B0ActorDescriptor {
     u8 unknown67[9];
 } Game1E58B0ActorDescriptor;
 
-typedef struct Game1E58B0ChoiceTable {
-    s32 values[4];
-} Game1E58B0ChoiceTable;
-
 struct Game15D730CopyBlock;
-extern Game1E58B0ChoiceTable D_800AA4B8;
 
 void *func_151B8908(ModelEffect *arg0) {
     s32 flags;

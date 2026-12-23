@@ -7,6 +7,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
+typedef struct Game1028F0FragmentKinds {
+    s32 kinds[3];
+} Game1028F0FragmentKinds;
+
+/* The three model ids of the fragments that func_150D5A6C spawns, one of each.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game1028F0FragmentKinds D_800A0A30 = { { 108, 109, 110 } };
+
 void *func_10022EC0(void *, const void *, u32);
 typedef struct Game1028F0D5440Packet {
     void *owner;
@@ -225,10 +234,6 @@ typedef struct Game1028F0HitInfo {
     u8 hit;
 } Game1028F0HitInfo;
 
-typedef struct Game1028F0FragmentKinds {
-    s32 kinds[3];
-} Game1028F0FragmentKinds;
-
 typedef struct Game1028F0Fragment {
     f32 unk_00;
     f32 unk_04;
@@ -278,7 +283,6 @@ void func_150D6388(f32 *, u8, s32);
 void func_150D6434(s32, u8, s32);
 void func_150D65F0(s32, s32, u8, s32);
 void func_150D66A4(u8, u8, s32);
-extern const Game1028F0FragmentKinds D_800A0A30;
 
 void func_150D5A6C(Game1028F0Owner *arg0, u8 arg1, s32 arg2) {
     Vec3f pos;

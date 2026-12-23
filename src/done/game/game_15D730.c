@@ -14,6 +14,17 @@
  * All source-unit functions are implemented.
  */
 
+typedef struct {
+    s32 field_0;
+    s32 field_4;
+    s32 field_8;
+} Game15D730Args;
+
+/* The three effect kinds (0x2B, 0x47, 0x52) that func_15131D4C notifies through func_15169260.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game15D730Args D_800A37F0 = { 43, 71, 82 };
+
 typedef struct Game15D730ColorState {
     u8 unk_0[0x10];
     s32 geometry0;
@@ -711,13 +722,6 @@ void func_15131C84(s16 *arg0, s16 *arg1, s32 arg2, s32 *arg3, s32 *arg4, s32 *ar
     *(f32 *)arg4 = *(f32 *)&arg2 + ((f32 *)arg3)[0] * func_151423D8(((u8 *)arg0)[0] - 0x40);
     *(f32 *)arg5 = *(f32 *)&arg2 + ((f32 *)arg3)[1] * func_151423D8(((u8 *)arg0)[1] - 0x40);
 }
-typedef struct {
-    s32 field_0;
-    s32 field_4;
-    s32 field_8;
-} Game15D730Args;
-
-extern Game15D730Args D_800A37F0;
 void func_15169260(Game15D730Args *, s32, void *, u8);
 
 void func_15131D4C(void *arg0, u8 arg1) {

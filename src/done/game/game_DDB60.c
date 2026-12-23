@@ -7,6 +7,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
+/* The debris model id and its size factor for each of the two particle bursts of func_150B06B0: one pair for actor kind 0xA6, one for the others.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s32 D_8009F810[1] = { 226 };
+const f32 D_8009F814[1] = { 1.0f };
+const s32 D_8009F818[1] = { 57 };
+const f32 D_8009F81C[1] = { 1.0f };
+
 typedef struct GameDDB60Actor {
     u8 pad00[4];
     u8 kind;
