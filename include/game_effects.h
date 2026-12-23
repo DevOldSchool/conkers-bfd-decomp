@@ -791,4 +791,12 @@ typedef struct GameFF0E0Placement {
     f32 scale;
 } GameFF0E0Placement;
 
+/* One row of D_8008A0B4, game_16EE20.c: an effect that the selector callback of an actor's model (D_8008A084) can ask
+ * for. func_15141E38 makes a timed object for it (func_15149130) and attaches it to the actor with id 0x1A;
+ * func_15141A7C then calls handler(actor, its own second argument, the object's timer) for every such object. */
+typedef struct ActorEffectHandler {
+    void (*handler)();      // no parameter list: func_15141A7C calls it with three arguments in its loop and with four directly
+    s32 timer;              // what func_15141E38 sets the object's timer to; when not positive, func_15141A7C makes no object and calls handler(actor, its second argument, 0, effect index) at once
+} ActorEffectHandler;
+
 #endif

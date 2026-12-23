@@ -1702,6 +1702,16 @@
         }
       },
       {
+        "address": "0x8008A080",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_16EE20.c",
+            "src/done/game/game_16EE20.c"
+          ]
+        }
+      },
+      {
         "address": "0x8008A1D0",
         "section": ".data",
         "owner": {

@@ -178,6 +178,7 @@ extern s32 D_8009177C[15];
 extern s32 D_800917D8[3];
 extern f32 D_800859C8[4];
 extern u8 D_800859D8[8];
+extern void (*D_8008A080[1])(void *, s32, s32, s32); /* game_16EE20.c; game_1A11B0.c indexes it, see there */
 
 /* The eleven tables of display-list pairs in game_data_80082FA0.c. They stand here, outside the generated
  * section below, because hoist-externs cannot see the type Gfx there. */
@@ -1026,9 +1027,9 @@ extern s16 D_80089260[16][6];
 extern s16 D_80089262[][6];
 extern s32 D_800894B0;
 extern u8 D_800895D0[9][10];
-extern s32 D_8008A084[];
-extern s32 D_8008A0B4[];
-extern u8 D_8008A160[];
+extern s32 (*D_8008A084[12])();
+extern ActorEffectHandler D_8008A0B4[20];
+extern ColorRgb D_8008A160[9][4];
 extern s32 (*D_8008ADA8)(s32);
 extern s32 D_8008CA50;
 extern TextureSource *D_8008CA64;
