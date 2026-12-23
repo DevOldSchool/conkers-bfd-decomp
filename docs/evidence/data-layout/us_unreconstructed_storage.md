@@ -90,4 +90,3 @@ named as such.
 | bank17 sequence gaps | 232 | all 114 repeat the start of the sequence's own last 1,024-byte block | derived from the typed sequence; nothing reads them |
 
 Status of each item is in the JSON (`ruling_2026_12_23`).
-

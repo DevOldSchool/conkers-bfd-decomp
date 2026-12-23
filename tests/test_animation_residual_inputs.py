@@ -198,9 +198,9 @@ class ResidualAnimationInputsTests(unittest.TestCase):
 
 
 class ResidualAnimationRulingTests(unittest.TestCase):
-    def test_unplayed_frames_are_not_credited_without_a_maintainer_ruling(self):
-        # The only assertion to change if the maintainer rules that stored-but-unplayed frames are creditable.
-        self.assertIs(residual.CREDIT_UNPLAYED_FRAMES, False)
+    def test_unplayed_frames_are_credited_by_the_ruling_of_2026_12_23(self):
+        # Maintainer ruling of 2026-12-23: stored-but-unplayed frames of these two clips count.
+        self.assertIs(residual.CREDIT_UNPLAYED_FRAMES, True)
 
 
 @unittest.skipUnless((ROOT / 'roms/baserom.us.z64').is_file(), 'owned US ROM unavailable')

@@ -8,11 +8,12 @@ backing file stay unchanged, and an object that contains a reviewed clip gains
 Entry 124 pair 36 and entry 146 pair 21 have an ordinary descriptor
 (``func_150A8A18``, 0x150A8A18) and fixed-stride frames (``func_1502D824``,
 0x1502D824), but their frame segment is longer than the tick limit stored by
-``func_1505E0C4`` (0x1505E0C4) reaches.  By default this contract credits the
-descriptor and the frames the game can fetch; the stored frames past that limit
-and the segment alignment stay in ``backing.bin`` and in the unreconstructed
-storage unit.  ``CREDIT_UNPLAYED_FRAMES`` extends the credit to the whole
-segment and is a maintainer ruling, not an engineering default.
+``func_1505E0C4`` (0x1505E0C4) reaches.  The game never fetches the stored frames past that limit
+(14 of entry 124, 1 of entry 146).  ``CREDIT_UNPLAYED_FRAMES`` credits them and
+the segment alignment as well; it is on by the maintainer ruling of 2026-12-23
+(docs/evidence/data-layout/us_unreconstructed_storage.md).  The manifest keeps
+``stored_frames`` and ``runtime_frames`` apart, so the sources say which frames
+are never played.
 
 Entry 82 pair 0 and entry 83 pair 18 (object 00D3CBA0) are not reviewed here:
 no route selects them and the only descriptor consumer contradicts every layout
@@ -42,8 +43,8 @@ FILES = ('manifest.json', 'clips.json')
 # False: credit the descriptor and the frames func_1502D824 can fetch (consumer-reached prefix).
 # True: also credit the stored frames past the runtime limit and the derived zero segment
 # alignment.  Those frames are in the consumer's format but are never fetched, and three
-# accepted records say they stay raw; set this only with the maintainer's explicit ruling.
-CREDIT_UNPLAYED_FRAMES = False
+# accepted records said they stay raw.  Set by the maintainer ruling of 2026-12-23.
+CREDIT_UNPLAYED_FRAMES = True
 # entry: reviewed pair and the values reviewed() re-derives from the descriptor, the segment
 # records and verify_runtime().  ``runtime_duration`` is the tick limit func_1505E0C4 stores
 # at state + 0x18; ``runtime_frames`` is the number of leading frames func_1502D824 can fetch
