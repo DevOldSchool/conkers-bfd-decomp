@@ -60,6 +60,7 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `D_800A2248` | `u8[7]` | 0x7 | one padding byte follows |
 | `D_800A5E60`, `D_800A5E74`, `D_800A5E78`, `D_800A5E7C`, `D_800A5E80`, `D_800A5E88` to `D_800A5EBC` (14 symbols) | `u8[1]` each | 0x1 | three padding bytes follow each |
 | `D_800A5E68`, `D_800A5E84`, `D_800A5EC0` | `u8[9]`, `u8[2]`, `u8[22]` | 0x9, 0x2, 0x16 | padding follows each |
+| `D_800A5FCC` | `s16[4]` | 0x8 | the file's last object; the twelve bytes up to `0x800A5FE0` are the padding of its section |
 | `D_800AB310` | `u8[13]` | 0xD | three padding bytes follow |
 
 Words that have the value of an address without being one, in
@@ -72,12 +73,14 @@ reads as `0x15000000`, the address of the first GAME function:
 | `0x800A94DC` | `0x15000000` | `D_800A92A0[35].joint` and its three padding bytes (`Game1BDC20Point`) | `func_15190898` loads the byte |
 | `0x800A981C` | `0x15000000` | `D_800A95E0[35].joint` and its three padding bytes | `func_15190898` loads the byte |
 
-The fourth word of that list, `0x80087D58`, is `D_80087430[117].packed_id` of
+The list holds words of other units too. One of them, `0x80087D58`, is
+`D_80087430[117].packed_id` of
 `game_C9EC0`'s descriptor table (`game_unit_data.md`). One more word has that
 value and is not in the list: `0x800A5E8C` is `D_800A5E8C[0]` (21) of
 `game_data_800A5E60.c` and its three padding bytes. `D_800A5E8C` is declared one
 byte long (see the sizes above), so the reference holds it as a byte and no
-word is there to be named.
+word is there to be named; the report's reference object for the file has no
+relocation.
 
 ## Files
 

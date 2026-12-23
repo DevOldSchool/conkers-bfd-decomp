@@ -373,3 +373,8 @@ D_800A5EB8 = 0x800A5EB8; // size:0x1
 D_800A5EBC = 0x800A5EBC; // size:0x1
 D_800A5EC0 = 0x800A5EC0; // size:0x16
 D_800AB310 = 0x800AB310; // size:0xD
+
+// The last effect kind record (in address order) of game_data_800A5E60.c,
+// s16[4]; the twelve bytes after it up to 0x800A5FE0 are the padding of the
+// file's section, not part of it.
+D_800A5FCC = 0x800A5FCC; // size:0x8

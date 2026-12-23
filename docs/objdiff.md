@@ -411,7 +411,9 @@ The same reference takes the size of a data object from
 [`config/symbols/game-us.txt`](../config/symbols/game-us.txt) where the
 disassembly alone reads it differently: an odd-sized array that it would pad
 up to the next symbol, an array that pointers or code enter past its start,
-and a word that code also reads in part. A size is declared only where the
+a word that code also reads in part, and the last object of a data-only file,
+which it would extend over the padding of the file's section. A size is
+declared only where the
 definition in the source gives it; padding after an array stays alignment.
 
 In the comparison copy of a completed GAME source, a data word that points at
