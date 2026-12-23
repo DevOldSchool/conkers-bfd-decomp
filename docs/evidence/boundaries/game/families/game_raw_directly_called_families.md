@@ -37,6 +37,11 @@ crosses an endpoint.
 | `src/game/game_1792D0.c` | `0x14BE20:0x14BF50` | 1 | 304 | 2 | 1/1 | 1/1 | `0539aa5c54dba743edcb62e769e40020e36d1a47` |
 | `src/game/game_1238B0.c` | `0xF6400:0xF6420` | 1 | 32 | 2 | 1/1 | 0/0 | `c9a721780becdad6062d72d3d5c6d32ff67c2c8c` |
 
+Later (2026-12-24) the `.rodata` showed two original objects in the range of
+`game_156160.c`; see
+[object boundaries inside completed units](../game_object_seams.md). The row
+gives the range as first registered.
+
 The multi-member ranges have complete call coverage: all five members in
 `0x10D720:0x10D970`, all three in `0x90:0x940` and
 `0x128CB0:0x129C30`, and both members in the remaining pairs. The singleton

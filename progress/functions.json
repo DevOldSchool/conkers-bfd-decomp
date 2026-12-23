@@ -92143,7 +92143,7 @@
           "vram": "0x151298C0"
         }
       },
-      "source": "src/done/game/game_156160.c",
+      "source": "src/done/game/game_156D70.c",
       "symbol": "func_151298C0"
     },
     {
@@ -92161,7 +92161,7 @@
           "vram": "0x15129934"
         }
       },
-      "source": "src/done/game/game_156160.c",
+      "source": "src/done/game/game_156D70.c",
       "symbol": "func_15129934"
     },
     {

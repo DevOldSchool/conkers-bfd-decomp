@@ -70,6 +70,7 @@ the table shows.
 | Unit | New unit | Boundary function | First object's `.rodata` | Second object's `.rodata` | Function starts that fit |
 | --- | --- | --- | --- | --- | --- |
 | `game_111670` (`0xE41C0:0xE4550`, 3 functions) | `game_111A00` (`0xE4550:0xE5AE0`, 6 functions) | `func_150E4550` | `0x800A1060`, 0x10: the literal `-10000.0f` that `func_150E42F8` loads, then twelve zero bytes | `0x800A1070`, 0x100: three tables (`0x800A1070`-`0x800A1128`), seventeen literals, then four zero bytes up to `game_112F90`'s data at `0x800A1170` | `func_150E4550` only: `func_150E42F8` is the last function that loads the first object's literal, `func_150E4550` the first that reads the second object's data (the table at `0x800A1070`), and the one function between them, `func_150E4514`, does not start on a 16-byte address |
+| `game_156160` (`0x128CB0:0x1298C0`, 1 function) | `game_156D70` (`0x1298C0:0x129C30`, 2 functions) | `func_151298C0` | `0x800A35D0`, 0x40: two literals, a switch table of ten targets and the literal `-10000.0f`, all of `func_15128CB0`, then twelve zero bytes | `0x800A3610`, 0x10: four literals that `func_151298C0` and `func_15129934` load, with no padding; `game_1570E0`'s data follows at `0x800A3620` | `func_151298C0` only: it follows `func_15128CB0` directly and loads the first literal of the second object |
 
 Notes on the rows:
 
@@ -88,6 +89,19 @@ Notes on the rows:
   of the three callers mask the index with `0x1F`; the third passes a stored
   byte) and 3 strengths (the three callers pass 0 or 1; nothing known reads the
   third row of `D_800A1110` or `D_800A111C[2]`).
+- `game_156160`: also a literal on each side. `0x800A3600` is a literal of
+  `func_15128CB0` and `0x800A3614` onward are literals of `func_15129934`, with
+  twelve zero bytes and the word `0x800A3610` between, so these two functions
+  are in different objects, and `func_151298C0` is the one 16-byte start
+  between them. The unit also has `.data`, `0x80089520`-`0x80089560`: a
+  counter, two `s32[4]` and a `Vec3f` that `func_15128CB0` alone reads in this
+  unit (0x30 bytes), then an `s16` that only the two functions of the second
+  object read, with fourteen zero bytes. The split gives the `s16` to the
+  second object as its whole `.data` (0x10 at `0x80089550`). The bytes do not
+  decide this: the first object could define the `s16` itself, and its `.data`
+  would then be 0x34 bytes padded to 0x40, the same bytes. It is given to the
+  second object because that object's functions are its only readers in the
+  pair; `game_32740` writes it from outside either way.
 
 ## Seams not registered
 
@@ -96,6 +110,8 @@ halves link is not registered for that reason alone.
 
 | Unit | First object's `.rodata` ends | Function starts that fit | Why not registered |
 | --- | --- | --- | --- |
+| `game_14EE80` | `0x800A3428`, zero bytes to `0x800A3430` | `func_15121C00` | both halves pass the check, but the word after the zero bytes gives the same code as a literal and as an `extern`, so it is not shown to be a literal of the second part; held for a decision (local branch `claude/game-unit-splits-weak`) |
+| `game_14F580` | `0x800A3464`, zero bytes to `0x800A3470` | `func_15122170` | as `game_14EE80`: the word before the zero bytes is not shown to be a literal; held for a decision (local branch `claude/game-unit-splits-weak`) |
 | `game_11D830` | `0x800A18B8`, zero bytes to `0x800A18C0` | `func_150F1A00` | the first half is not a whole object: its `.rodata` starts at `0x800A1838`, off a 16-byte address, and continues the data of the units before it |
 | `game_EF410` | `0x800A0294`, zero bytes to `0x800A02A0` | `func_150C29F0` | `func_150C2424` takes the address of a literal of the first half through an `extern`; writing the literal is function work |
 | `game_EF410` | `0x800A0318`, zero bytes to `0x800A0320` | `func_150C3160`, `func_150C3230` | two starts fit |

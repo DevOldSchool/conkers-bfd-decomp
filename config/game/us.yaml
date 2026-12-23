@@ -544,6 +544,7 @@ segments:
       - [0x122AE0, c, done/game/camera/camera_camera]
       - [0x1287E0, c, done/game/game_155C90]
       - [0x128CB0, c, done/game/game_156160]
+      - [0x1298C0, c, done/game/game_156D70]
       - [0x129C30, c, done/game/game_1570E0]
       - [0x12A390, c, done/game/game_157840]
       - [0x12C490, c, done/game/game_159940]
