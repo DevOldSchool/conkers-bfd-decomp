@@ -975,8 +975,8 @@ s32 func_15135658(f32 *arg0) {
 }
 
 f32 func_15135670(s32 arg0) {
-    return (f32)func_151422DC(0, &D_800A3FB4, 0, 0x7D0, 0x3E8,
-                             &D_800A3FBC, 0xB7A) * D_800A45B4;
+    return (f32)func_151422DC(0, "power", 0, 0x7D0, 0x3E8,
+                             "../Effects/Blood/blood.c", 0xB7A) * D_800A45B4;
 }
 typedef struct {
     f32 x, y;

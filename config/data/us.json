@@ -5506,6 +5506,16 @@
         }
       },
       {
+        "address": "0x800A3FB4",
+        "section": ".rodata.blood_5bc",
+        "owner": {
+          "sources": [
+            "src/game/effects/blood.c",
+            "src/done/game/effects/blood.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A4118",
         "section": ".rodata.blood_384",
         "owner": {
@@ -5517,7 +5527,7 @@
       },
       {
         "address": "0x800A4350",
-        "section": ".rodata.blood_5bc",
+        "section": ".rodata.blood_5e0",
         "owner": {
           "sources": [
             "src/game/effects/blood.c",
@@ -5527,7 +5537,7 @@
       },
       {
         "address": "0x800A4554",
-        "section": ".rodata.blood_7c0",
+        "section": ".rodata.blood_7e4",
         "owner": {
           "sources": [
             "src/game/effects/blood.c",
@@ -5537,7 +5547,7 @@
       },
       {
         "address": "0x800A45B8",
-        "section": ".rodata.blood_81c",
+        "section": ".rodata.blood_840",
         "owner": {
           "sources": [
             "src/game/effects/blood.c",
@@ -5547,7 +5557,7 @@
       },
       {
         "address": "0x800A4634",
-        "section": ".rodata.blood_880",
+        "section": ".rodata.blood_8a4",
         "owner": {
           "sources": [
             "src/game/effects/blood.c",
@@ -5557,7 +5567,7 @@
       },
       {
         "address": "0x800A4650",
-        "section": ".rodata.blood_89c",
+        "section": ".rodata.blood_8c0",
         "owner": {
           "sources": [
             "src/game/effects/blood.c",
@@ -5567,7 +5577,7 @@
       },
       {
         "address": "0x800A4874",
-        "section": ".rodata.blood_a68",
+        "section": ".rodata.blood_a8c",
         "owner": {
           "sources": [
             "src/game/effects/blood.c",
@@ -5577,7 +5587,7 @@
       },
       {
         "address": "0x800A48C4",
-        "section": ".rodata.blood_ab8",
+        "section": ".rodata.blood_adc",
         "owner": {
           "sources": [
             "src/game/effects/blood.c",
@@ -5587,7 +5597,7 @@
       },
       {
         "address": "0x800A4900",
-        "section": ".rodata.blood_aec",
+        "section": ".rodata.blood_b10",
         "owner": {
           "sources": [
             "src/game/effects/blood.c",
@@ -5597,7 +5607,7 @@
       },
       {
         "address": "0x800A4950",
-        "section": ".rodata.blood_b24",
+        "section": ".rodata.blood_b48",
         "owner": {
           "sources": [
             "src/game/effects/blood.c",

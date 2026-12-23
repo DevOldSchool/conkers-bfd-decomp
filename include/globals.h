@@ -2216,8 +2216,6 @@ extern const s32 D_800A3ED4[7];
 extern const s32 D_800A3EF0[9];
 extern const s32 D_800A3F14[20];
 extern const s32 D_800A3F64[20];
-extern u8 D_800A3FB4;
-extern u8 D_800A3FBC;
 extern FragmentProfile D_800A3FD8[20];
 extern FragmentProfile D_800A3FF8;
 extern FragmentProfile D_800A4018;
