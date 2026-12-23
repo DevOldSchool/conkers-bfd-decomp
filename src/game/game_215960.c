@@ -1685,9 +1685,11 @@ void func_151EDB58(void *uiModel) {
 }
 void func_1503F4B0(AttachedModel *);
 
-/* This unit's .data continues from 0x80090110 to 0x80090140 (maintainer ruling
+/* This unit's .data continues from 0x80090110 to 0x80090150 (maintainer ruling
  * 2026-12-12, one end fixed): the two display lists func_151EDBDC calls around
- * the copies and the resource pointer and word that follow. */
+ * the copies, the resource pointer and the sprite record that func_151EEBE8 fills
+ * and draws, plus two zero words up to the 16-byte boundary.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md */
 Gfx D_80090110[] = {
     gsDPPipeSync(),
     gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON),
@@ -1775,7 +1777,7 @@ s32 func_10003C40(s32, s32, s32, s32);
 s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 s32 func_1510CE60(s32, s32, u32, s32, void *);
 Game215960Resource *D_80090138 = NULL;
-s32 D_8009013C = 0;
+TextureSource D_8009013C = { { 0 }, 1, 0, 64, 22, 0, 2 };
 
 /* Descriptive role: ui_text_entry_key_models_load.
  * Loads bank-09 entries 453..482 into thirty 12-byte resource records and
@@ -2128,17 +2130,16 @@ Game215960Command *func_151EEBE8(Game215960Command *arg0, s32 arg1) {
 
         if ((u32)arg1 < func_1502B7F0(&table, 1, 0x1D) >> 1) {
             entries = (u16 *)table;
-            D_8009013C = entries[arg1];
+            D_8009013C.image.id = entries[arg1];
         } else {
-            D_8009013C = 0;
+            D_8009013C.image.id = 0;
         }
         func_10004074(table);
         D_800E0C85 = arg1 + 1;
     }
-    if (D_8009013C != 0) {
+    if (D_8009013C.image.id != 0) {
         gDPPipeSync(arg0++);
-        /* D_8009013C starts a TextureSource whose other 8 bytes lie past the end recorded for this unit's .data. */
-        arg0 = func_151ED430(arg0, (TextureSource *)&D_8009013C, 0x94, 0x60, 1, 2, 1.0f, 0);
+        arg0 = func_151ED430(arg0, &D_8009013C, 0x94, 0x60, 1, 2, 1.0f, 0);
     }
     return arg0;
 }

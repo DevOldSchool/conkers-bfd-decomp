@@ -627,7 +627,7 @@ extern u8 D_8002AC5C;
 /* src/game/game_215960.c */
 extern TextureSource D_80090060;
 extern s32 D_800900FC[];
-extern s32 D_8009013C;
+extern TextureSource D_8009013C;
 
 /* src/game/game_D5650.c */
 extern s64 **D_80088544;
