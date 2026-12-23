@@ -399,11 +399,11 @@ A third correction is reviewed word by word, because no ROM value decides it:
 a word that holds the value of an address without being one, such as a byte
 `0x15` and three padding bytes, which reads as the first GAME function.
 [`config/relocs/game-data-us.txt`](../config/relocs/game-data-us.txt) lists
-each such word with its buffer offset, address, value and the name splat gave
-it; the source type and the reader that prove it are in the comment above the
+each such word with its buffer offset, address, value and the name the
+reference would give it; the source type and the reader that prove it are in the comment above the
 entry. The reference writes a listed row as its number. Generation stops when
 the list is missing, when a listed word is not at that address or does not
-hold that value, when its row is not the one splat named, and when the unit's
+hold that value, when its row would not be given that name, and when the unit's
 linked object relocates the word: a pointer in the source is a pointer,
 whatever the list says. Splat does not read the list.
 

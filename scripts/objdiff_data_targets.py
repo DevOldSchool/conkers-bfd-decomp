@@ -233,10 +233,11 @@ def check_plain_words(entries: dict[int, tuple[int, int, str]], payload: bytes, 
 def plain_word_rows(assembly: str, entries: dict[int, tuple[int, int, str]]) -> set[int]:
     """Buffer offsets of the entries whose row this reference file holds.
 
-    The row must be the one splat named: same offset, address and value in its
-    comment, and the entry's symbol as its operand. An entry whose row is
-    already a number, or carries another name, is refused: it would change
-    nothing, or it was reviewed against a different reference.
+    ``assembly`` is the reference file as it would stand without the list.
+    The row must be the one that was named there: same offset, address and
+    value in its comment, and the entry's symbol as its operand. An entry
+    whose row stays a number, or carries another name, is refused: it would
+    change nothing, or it was reviewed against a different reference.
     """
     found = set()
     for offset, (address, value, symbol) in entries.items():
@@ -525,14 +526,22 @@ def prepare_targets(image: dict, rom: bytes, *, overlay: str = 'main',
         assembly = source.read_text()
         if overlay == 'game':
             physical = (image['vram_start'] & 0x00FFFFFF, GAME_RAM_END & 0x00FFFFFF)
+            ranges = GAME_ADDRESS_RANGES + [(base, base + len(code)), physical]
+
+            def corrected(text: str, plain: frozenset[int]) -> str:
+                text = plain_non_address_words(text, ranges, plain)
+                text = named_game_ram_words(text, image['vram_start'], GAME_RAM_END, plain)
+                return named_game_code_words(text, base, base + len(code), code_symbols, plain)
+
+            # The list is checked against the rows as they would stand without
+            # it: splat names some of these words, the namers below the others.
+            raw, assembly = assembly, corrected(assembly, frozenset())
             rows = plain_word_rows(assembly, plain_entries)
             if rows & named_rows:
                 raise ValueError('a reviewed plain word names rows of two reference files')
             named_rows |= rows
-            assembly = plain_non_address_words(
-                assembly, GAME_ADDRESS_RANGES + [(base, base + len(code)), physical], plain_words)
-            assembly = named_game_ram_words(assembly, image['vram_start'], GAME_RAM_END, plain_words)
-            assembly = named_game_code_words(assembly, base, base + len(code), code_symbols, plain_words)
+            if rows:
+                assembly = corrected(raw, plain_words)
         for symbol, value in reference_definitions(assembly, payload, origin=origin,
                                                   code_symbols=code_symbols).items():
             if symbol in definitions and definitions[symbol] != value:

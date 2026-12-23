@@ -113,7 +113,7 @@ class ReferenceNamesTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'is not at'):
             targets.check_plain_words({8: (0x80000008, 0, 'x')}, bytes(8), 0x80000000)
 
-    def test_plain_word_must_name_the_row_splat_named(self):
+    def test_plain_word_must_name_the_row_that_would_be_named(self):
         entries = {0x220AEC: (0x800A94DC, 0x15000000, 'func_15000000'),
                    0x1FF368: (0x80087D58, 0x8000000D, 'D_8000000D')}
         row = '    /* 220AEC 800A94DC 15000000 */ .word func_15000000\n'
@@ -126,11 +126,13 @@ class ReferenceNamesTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'is not the row'):
                 targets.plain_word_rows(other, entries)
 
-    def test_the_reviewed_game_list_holds_the_four_proven_words(self):
+    def test_the_reviewed_game_list_holds_the_proven_words(self):
         entries = targets.reviewed_plain_words(targets.GAME_PLAIN_WORDS)
         origin = 0x80082B20 - 0x1FA130  # GAME data base less the code that precedes it in the buffer
         self.assertEqual(sorted((address, value, symbol) for address, value, symbol in entries.values()), [
             (0x80087D58, 0x8000000D, 'D_8000000D'),
+            (0x8008F8A0, 0x15161700, 'func_15161700'),
+            (0x8008FF8C, 0x15161718, 'func_15161718'),
             (0x8009AA98, 0x15000000, 'func_15000000'),
             (0x800A94DC, 0x15000000, 'func_15000000'),
             (0x800A981C, 0x15000000, 'func_15000000')])

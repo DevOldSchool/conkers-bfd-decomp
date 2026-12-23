@@ -1035,7 +1035,9 @@ end at `0x8008D0B0`; `game_1B0740`'s seven pointers (`func_15183D28` loops
 (`0x8008D0B0`). The display list at `0x8008CFA0` begins with
 `DA380003 00089470`, the physical address of the matrix `D_80089470`, and the
 `0x8008D3C0` pointers hold `0x800A72DC`-`0x800A72E4`, `.rodata` before
-`game_1B0740`'s placed `.rodata`; both are kept as found.
+`game_1B0740`'s placed `.rodata`. The matrix operand is written `&D_89470`, the
+symbol `game_58F80` and `game_1B1600` use for that physical address; the
+pointers are kept as found.
 
 `game_1B1600` (`0x8008D3E0`-`0x8008D4F0`) reads and writes the word at
 `0x8008D3E0` in `func_15186794`; the next object is a viewport (`0xDC080008`

@@ -340,3 +340,9 @@ D_8009CDE8 = 0x8009CDE8; // size:0x2
 D_8009CDEC = 0x8009CDEC; // size:0x3
 D_8009D910 = 0x8009D910; // size:0x5
 D_800A2248 = 0x800A2248; // size:0x7
+
+// game_1A89B0's ground sprite creators, GroundSpriteCreator[6]
+// (src/done/game/game_1A89B0.c). func_1517BBAC of that unit also addresses the
+// update member of the first one directly; without the size the reference
+// splits the table there.
+D_8008CEB8 = 0x8008CEB8; // size:0x48
