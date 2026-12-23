@@ -74,7 +74,14 @@ ten values). No literal, table or descriptor names them and no layout fits.
 
 ## Open decision
 
-The unread bytes are not credited. Earlier rulings already credit audited unread
-fields under `unconsumed_*` names (RULING 3, RULING 4), family by family; none
-covers the groups above. Counting them would say "the bytes are rebuilt from named
-values", not "we know what they are for".
+None of these bytes is credited. Earlier rulings credit audited unread fields and
+derived tails family by family; none covers the groups here.
+
+| Choice | Bytes | Why |
+| --- | ---: | --- |
+| Known format or derivable from credited data | 2,864 | bank18 785, bank09 738, bank02 tails 735, bank0E 374, bank17 gaps 232. Close to RULING 2 (derived tails) and RULING 3 (named `unconsumed_*` fields) |
+| Flat 3425 | 2,673 | the measured width answers the reason RULING 5 gave |
+| Values without a known meaning | 20,050 | bank0C 11,460, bank16 3,297, bank02 clips 2,080, bank0F 1,718, bank15 804, bank17 markers 656, one-byte flat entries 35. Naming the values would be close to storing the raw bytes |
+
+Counting unread bytes would say "rebuilt from named values", not "we know what
+they are for".
