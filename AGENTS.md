@@ -86,7 +86,8 @@ only exact results through transactional `finish`.
 - Matched C must also read like source: follow the [code-rule profile](docs/code-rules.md).
   A function counts as matched under the rules only when its bytes match and it
   passes every [match] rule (R1 conflicting type definitions, R2 externs, R4
-  offsets, R17 fake code, R18 assembly). Byte-identical but failing is
+  offsets, R17 fake code, R18 assembly, NOTE an exception note marked
+  `MATCH-PENDING`). Byte-identical but failing is
   `MATCH-PENDING`: keep it, report it.
 - Run `./conker rules [--findings] <changed sources>` before handoff and report
   both numbers: bytes matched and matched under the rules. Do not introduce new

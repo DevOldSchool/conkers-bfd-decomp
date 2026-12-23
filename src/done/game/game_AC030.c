@@ -561,7 +561,6 @@ void func_1507F640(void) {
 
 typedef struct GameFC2CFrame { u8 pad0[6]; u8 flags; u8 pad7; } GameFC2CFrame;
 typedef struct GameFC2CSequence { u8 pad0[4]; u8 id; u8 frame; u8 flags; u8 pad7; } GameFC2CSequence;
-extern struct GameFC2CFrame D_8009B8B0[];
 void func_1000E7A0(u32, s32);
 void func_1000E8C4(s32);
 void func_1000D96C(s32, s32, s32);

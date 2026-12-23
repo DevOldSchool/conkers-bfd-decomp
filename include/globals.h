@@ -511,6 +511,9 @@ extern s32 (*D_80082ECC[])(u8 *);
 extern s32 (*D_80082F40[])(u8 *);
 extern void (*D_80082F70[])(void);
 
+/* src/done/game/game_48B10.c */
+extern ColorRgb *D_80084040[];
+
 /* src/done/game/game_48FD0.c */
 extern u8 D_80084060[4];
 extern u8 D_80084064;
@@ -1276,6 +1279,10 @@ extern f32 D_800968E8;
 extern f32 D_800968EC;
 extern f32 D_800968F0;
 extern u8 D_80096920[];
+extern ColorRgb D_80096928[];
+extern ColorRgb D_80096934[];
+extern ColorRgb D_80096940[];
+extern ColorRgb D_8009694C[];
 extern f32 D_80096960;
 extern f32 D_800969C4;
 extern f32 D_800969C8;
@@ -4386,7 +4393,9 @@ extern u8 D_800DDD89;
 extern u8 D_800DDD8A;
 extern u8 D_800DDD8B;
 extern u8 D_800DDD8C;
+extern ColorRgb D_800DDD90[];
 extern u8 D_800DDD9C[];
+extern ColorRgb D_800DDDA0[];
 extern s8 D_800DDDAC[4];
 extern s32 D_800DDDB0[4];
 extern u8 D_800DDDC0[];

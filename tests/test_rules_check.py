@@ -314,5 +314,262 @@ int with_other_rule(int value) {{
         self.assertEqual(self.run_checker("--fail-on-pending").returncode, 1)
 
 
+@unittest.skipUnless(CC, "requires a host C compiler")
+class PrivateTypeExternTests(unittest.TestCase):
+    """R2 accepts an extern whose type and global only its unit uses (ruling of 2026-12-23)."""
+
+    HEADER = """\
+#ifndef SHARED_H
+#define SHARED_H
+typedef signed int s32;
+typedef struct Shared { s32 first; s32 second; } Shared;
+extern s32 D_80001000;
+extern Shared D_80002000[4];
+#endif
+"""
+    TYPE = "typedef struct Slot { s32 id; s32 *data; s32 count; } Slot;\n"
+    USER = "\ns32 func_1(void) {\n    return D_80003000[0].id;\n}\n"
+    UNIT = '#include "shared.h"\n' + TYPE + "extern Slot D_80003000[];\n" + USER
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tools = tempfile.TemporaryDirectory()
+        cls.binary = Path(cls.tools.name) / "rules_check"
+        subprocess.run(
+            [CC, "-std=c99", "-D_POSIX_C_SOURCE=200809L", "-O2", "-Wall", "-Werror",
+             "-o", str(cls.binary), str(SOURCE)],
+            check=True,
+        )
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tools.cleanup()
+
+    def check(self, unit: str, files: dict[str, str] | None = None, paths: tuple[str, ...] = ("src",)):
+        """Run over src/game/unit.c and the other files; return (accepted names, R2 messages, output)."""
+        with tempfile.TemporaryDirectory() as tree:
+            root = Path(tree)
+            sources = {"include/shared.h": self.HEADER, "src/game/unit.c": unit,
+                       "src/game/other.c": "int func_2(void) {\n    return 0;\n}\n", **(files or {})}
+            for name, text in sources.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text)
+            result = subprocess.run([str(self.binary), "--findings", "--accepted", *paths], cwd=root,
+                                    capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = result.stdout.splitlines()
+        accepted = [line.split("'")[1] for line in lines if " R2 [accepted] " in line]
+        messages = [line.split(" R2 [match] ", 1)[1] for line in lines if " R2 [match] " in line]
+        return accepted, messages, result.stdout
+
+    def assert_accepted(self, unit: str, files: dict[str, str] | None = None):
+        accepted, messages, _ = self.check(unit, files)
+        self.assertEqual((accepted, messages), (["D_80003000"], []))
+
+    def assert_refused(self, reason: str, unit: str | None = None, files: dict[str, str] | None = None,
+                       paths: tuple[str, ...] = ("src",)):
+        accepted, messages, output = self.check(unit or self.UNIT, files, paths)
+        self.assertEqual(accepted, [], output)
+        self.assertTrue([message for message in messages if reason in message], messages)
+
+    def declared(self, declaration: str, use: str = "D_80003000") -> str:
+        return f'#include "shared.h"\n{declaration}\ns32 func_1(void) {{\n    return (s32)&{use};\n}}\n'
+
+    def test_accepts_private_struct_types(self):
+        self.assert_accepted(self.UNIT)
+        for declaration in (
+            self.TYPE + "extern Slot D_80003000;",
+            self.TYPE + "extern Slot *D_80003000;",
+            self.TYPE + "extern struct Slot D_80003000[2][3];",
+            self.TYPE + "extern const Slot (*D_80003000)[4];",
+            self.TYPE + "typedef Slot *SlotPointer;\nextern SlotPointer D_80003000;",
+            "union Word { s32 all; signed char bytes[4]; };\nextern union Word D_80003000;",
+            "struct Outer { Shared pair[2]; s32 last; };\nextern struct Outer D_80003000;",
+            # a callback that takes the type does not define it a second time
+            self.TYPE + "typedef void (*SlotCallback)(Slot *slot);\nextern Slot D_80003000[];",
+        ):
+            with self.subTest(declaration=declaration):
+                self.assert_accepted(self.declared(declaration))
+
+    def test_accepts_the_units_own_definition(self):
+        self.assert_accepted(self.UNIT + "Slot D_80003000[2] = { { 1, 0, 2 }, { 3, 0, 4 } };\n")
+
+    def test_reports_accepted_externs_as_their_own_count(self):
+        _, _, output = self.check(self.UNIT)
+        self.assertIn("(ruling of 2026-12-23): 1 in 1 units", output)
+        self.assertIn("matched under the rules:                 2", output)
+
+    def test_refuses_types_that_do_not_qualify(self):
+        for declaration, reason in (
+            ("extern s32 D_80003000;", "'s32' is not a struct type of this unit"),
+            ("extern unsigned char D_80003000[];", "'unsigned' is not a struct type of this unit"),
+            ("typedef s32 Number;\nextern Number D_80003000;", "'s32' is not a struct type"),
+            ("typedef s32 Numbers[4];\nextern Numbers D_80003000;", "'s32' is not a struct type"),
+            ("enum Kind { ONE, TWO };\nextern enum Kind D_80003000;", "'enum' is not a struct type"),
+            ("typedef void (*Callback)(void);\nextern Callback D_80003000[];", "'Callback' is not a struct type"),
+            (self.TYPE + "extern Slot *(*D_80003000)(void);", "it is not a struct"),
+            (self.TYPE + "extern Slot *(*D_80003000[])(Slot *);", "it is not a struct"),
+            (self.TYPE + "extern Slot (*(*D_80003000)(void))[4];", "it is not a struct"),
+            ("extern Shared D_80003000;", "'Shared' is not a struct type of this unit"),
+            ("extern struct Shared *D_80003000;", "does not define 'struct Shared' once"),
+            ("typedef Shared Mine;\nextern Mine D_80003000;", "'Shared' is not a struct type"),
+            ("struct Unknown;\nextern struct Unknown *D_80003000;", "does not define 'struct Unknown' once"),
+            ("extern Missing D_80003000;", "'Missing' is not a struct type of this unit"),
+        ):
+            with self.subTest(declaration=declaration):
+                self.assert_refused(reason, self.declared(declaration))
+
+    def test_refuses_types_in_disguise(self):
+        for declaration in (
+            "typedef struct { s32 value; } Boxed;\nextern Boxed D_80003000;",
+            "typedef struct { s32 value[1]; } Boxed;\nextern Boxed D_80003000;",
+            "typedef struct { Shared value; } Boxed;\nextern Boxed D_80003000;",
+            "typedef struct { struct { s32 value; } inner; } Boxed;\nextern Boxed D_80003000;",
+            "typedef struct { s32 value[0x1]; } Boxed;\nextern Boxed D_80003000;",
+            "typedef struct { Shared value[1u]; } Boxed;\nextern Boxed D_80003000;",
+            "typedef union { s32 first; s32 second; } Boxed;\nextern Boxed D_80003000;",
+            "typedef union { unsigned first; unsigned int second[1]; } Boxed;\nextern Boxed D_80003000;",
+            "typedef union { void (*first)(s32, s32); void (*second)(s32, s32); } Boxed;\nextern Boxed D_80003000;",
+        ):
+            with self.subTest(declaration=declaration):
+                self.assert_refused("only wraps one value", self.declared(declaration))
+
+    def test_refuses_a_copy_of_a_header_type(self):
+        for body in (
+            "s32 first; s32 second;",
+            "s32 first, second;",
+            "int first; const signed int second;",
+            "struct { s32 first; s32 second; } both;",
+            "signed first; long int second;",
+        ):
+            with self.subTest(body=body):
+                self.assert_refused("its type copies 'Shared' of include/shared.h", self.declared(
+                    f"typedef struct {{ {body} }} Mine;\nextern Mine D_80003000;"))
+        header = {"include/block.h": "typedef struct Outer {\n    struct Inner { unsigned char bytes[16]; s32 *next; } inner;\n    s32 last;\n} Outer;\n"}
+        self.assert_refused("its type copies 'Inner' of include/block.h", self.declared(
+            "struct Mine { unsigned char bytes[0x10]; s32 *next; };\nextern struct Mine D_80003000;"), header)
+
+        self.assert_refused("its type copies 'Shared'", self.declared(
+            "struct Copy { s32 first; s32 second; };\nstruct Mine { struct Copy copy; };\nextern struct Mine D_80003000;"))
+
+    def test_different_shapes_are_neither_copies_nor_wrappers(self):
+        header = {"include/flat.h": "typedef struct { s32 key; float level; short mark; } Flat;\n"}
+        for body in (
+            "union Mine { struct { u8 r; u8 g; u8 b; u8 a; } c; u8 first; }",
+            "union Mine { struct { s16 x; s16 y; } a; struct { s16 u; s16 v; } b; s32 all; }",
+            "union Mine { struct LongTagName *pointer; u8 b; }",
+            "struct Mine { union { s32 key; float level; } u; short mark; }",
+            "struct Mine { unsigned first; s32 second; }",
+        ):
+            with self.subTest(body=body):
+                self.assert_accepted(self.declared(f"{body};\nextern {body[:body.index('{')]}D_80003000;"), header)
+
+    def test_lists_a_header_type_with_the_same_member_types(self):
+        unit = self.declared("typedef struct { s32 x; s32 y; } Mine;\nextern Mine D_80003000;")
+        accepted, messages, output = self.check(unit)
+        self.assertEqual((accepted, messages), (["D_80003000"], []))
+        self.assertIn("'D_80003000'; member types as in 'Shared' of include/shared.h", output)
+        inner = unit.replace("} Mine;", "} Pair;\ntypedef struct { Pair pair; } Mine;")
+        self.assertIn("'D_80003000'; member types as in 'Shared' of include/shared.h", self.check(inner)[2])
+        # a pointer member is not the value it points to
+        self.assertNotIn("member types as in", self.check(unit.replace("s32 y", "s32 *y"))[2])
+
+    def test_refuses_a_type_another_file_names(self):
+        for text in (
+            self.TYPE,
+            "struct Slot;\n",
+            "#if 0\n" + self.TYPE + "#endif\n",
+            "#define OTHER Slot\n",
+        ):
+            with self.subTest(text=text):
+                self.assert_refused("src/game/other.c names its type 'Slot' too", files={"src/game/other.c": text})
+        self.assert_refused("include/slot.h names its type 'Slot' too", files={"include/slot.h": self.TYPE})
+        tagged = self.declared("typedef struct SlotTag { s32 id; s32 count; } Slot;\nextern Slot D_80003000[];")
+        self.assert_refused("names its type 'SlotTag' too", tagged, {"src/game/other.c": "struct SlotTag { s32 id; };\n"})
+
+    def test_refuses_a_global_another_file_names(self):
+        for text in (
+            "extern s32 D_80003000[];\n",
+            "typedef struct Other { s32 a; s32 b; } Other;\nextern Other D_80003000[];\n",
+            "s32 D_80003000[4] = { 0 };\n",
+            "static s32 D_80003000;\n",
+            "#define gSlots D_80003000\n",
+            "s32 func_2(void) {\n    extern s32 D_80003000;\n    return D_80003000;\n}\n",
+            "#if 0 /* CONKER_DEFERRED_CANDIDATE func_2 CURRENT (5) */\nint f(void) { return D_80003000; }\n#endif\n",
+            "extern s32 D_8000\\\n3000[];\n",
+        ):
+            with self.subTest(text=text):
+                self.assert_refused("src/game/other.c names it too", files={"src/game/other.c": text})
+        self.assert_refused("include/slots.h names it too", files={"include/slots.h": "extern s32 D_80003000[];\n"})
+
+    def test_a_comment_does_not_count_as_a_use(self):
+        self.assert_accepted(self.UNIT, {"src/game/other.c": "/* Slot, D_80003000 */\n// D_80003000, 0x80003000\n"})
+
+    def test_reads_the_assembly_of_global_asm_functions(self):
+        unit = '#pragma GLOBAL_ASM("asm/nonmatchings/other/func_2.s")\n'
+        self.assert_refused("src/game/other.c names it too", files={
+            "src/game/other.c": unit, "asm/nonmatchings/other/func_2.s": "lui $a0, %hi(D_80003000)\n"})
+        accepted, _, output = self.check(self.UNIT, {"src/game/other.c": unit})
+        self.assertEqual(accepted, ["D_80003000"])
+        self.assertIn("1 GLOBAL_ASM files were not there to be read", output)
+
+    def test_refuses_an_object_another_file_describes_under_another_name(self):
+        for text, reason in (
+            ("s32 func_2(void) {\n    return *(s32 *)0x80003000;\n}\n", "names address 0x80003000 inside it"),
+            ("extern s32 B_80003000;\n", "names address 0x80003000 inside it"),
+            ("extern s32 D_80003008;\n", "names address 0x80003008 inside it"),
+            ("extern s32 D_80002FF0[8];\n", "it lies inside 'D_80002FF0' of src/game/other.c"),
+            ("s32 D_80002FF0[8];\n", "it lies inside 'D_80002FF0' of src/game/other.c"),
+            ("static s32 D_80002FF0[0x8] = { 1, 2 };\n", "it lies inside 'D_80002FF0' of src/game/other.c"),
+            ("extern void (*D_80002FF0[5])(void);\n", "it lies inside 'D_80002FF0' of src/game/other.c"),
+            ("extern s32 (*D_80002FF0[5])[3];\n", "it lies inside 'D_80002FF0' of src/game/other.c"),
+            ("void func_2(void) {\n    extern s32 D_80002FF0[8];\n}\n", "it lies inside 'D_80002FF0' of src/game/other.c"),
+        ):
+            with self.subTest(text=text):
+                self.assert_refused(reason, files={"src/game/other.c": text})
+        # the element is 12 bytes long and the array before it ends where it starts
+        self.assert_accepted(self.UNIT, {"src/game/other.c": "extern s32 D_8000300C;\nextern s32 D_80002FF0[4];\n"})
+        # a size that is not proven does not refuse anything
+        self.assert_accepted(self.UNIT, {"src/game/other.c": "extern s32 D_80002FF0[0x10 - 12];\n"})
+        # a pointer to an array is one pointer
+        self.assert_accepted(self.UNIT, {"src/game/other.c": "extern f32 (*D_80002FFC)[4][4];\n"})
+
+    def test_sizes_a_type_that_points_to_itself(self):
+        for member in ("struct Node *", "struct Node const *", "struct Node (*", "Shared *(*"):
+            with self.subTest(member=member):
+                close = ")(void)" if "(" in member else ""
+                members = " ".join(f"{member}link{index}{close};" for index in range(8))
+                self.assert_accepted(self.declared(f"struct Node {{ {members} s32 last; }};\nextern struct Node D_80003000;"))
+
+    def test_refuses_when_part_of_the_sources_is_read(self):
+        reason = "that takes a run over all of src/"
+        for paths in (("src/game/unit.c",), ("src/game",), ("src/game/unit.c", "src/game/other.c")):
+            with self.subTest(paths=paths):
+                self.assert_refused(reason, paths=paths)
+        self.assert_refused(reason, paths=("include/shared.h", "src"))
+        for paths in ((), ("src",), ("./src/",), ("include", "src")):
+            with self.subTest(paths=paths):
+                self.assertEqual(self.check(self.UNIT, paths=paths)[0], ["D_80003000"])
+
+    def test_refuses_a_second_declaration_or_a_macro_in_the_unit(self):
+        self.assert_refused("declares it more than once", self.UNIT + "extern Slot D_80003000[];\n")
+        self.assert_refused("declares it more than once",
+                            self.UNIT + "s32 func_3(void) {\n    extern Slot D_80003000[];\n    return 0;\n}\n")
+        self.assert_refused("a macro of this unit replaces 'Slot'", self.UNIT.replace("extern", "#define Slot Shared\nextern"))
+        self.assert_refused("a macro of this unit replaces 'D_80003000'",
+                            self.UNIT.replace("extern", "#define D_80003000 D_80004000\nextern"))
+        # also in a branch the checker takes for dropped
+        self.assert_refused("a macro of this unit replaces 'Slot'", self.UNIT.replace(
+            "extern", "#ifndef SHARED_H\n#define Slot Shared\n#endif\nextern"))
+
+    def test_refuses_everything_when_a_file_pastes_tokens(self):
+        self.assert_refused("src/game/other.c pastes tokens with ##", files={
+            "src/game/other.c": "#define GLOBAL(address) D_##address\nextern s32 GLOBAL(80003000)[];\n"})
+
+    def test_block_scope_externs_stay_findings(self):
+        unit = '#include "shared.h"\n' + self.TYPE + "s32 func_1(void) {\n    extern Slot D_80003000[];\n    return D_80003000[0].id;\n}\n"
+        self.assert_refused("block-scope extern 'D_80003000'", unit)
+
+
 if __name__ == "__main__":
     unittest.main()

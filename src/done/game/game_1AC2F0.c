@@ -13,15 +13,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  */
 
-typedef struct Game1AC2F0Color {
-    u8 red;
-    u8 green;
-    u8 blue;
-} Game1AC2F0Color;
-
-extern Game1AC2F0Color D_800DDDA0[];
 void func_1517EE40(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
-    Game1AC2F0Color *temp_a0;
+    ColorRgb *temp_a0;
     s8 *temp_v0;
 
     temp_v0 = &D_800DDDAC[arg5];
@@ -105,7 +98,7 @@ s32 func_1517F08C(s32, s32, s32, s32, s32, s32);
 
 s32 func_1517F3A0(s32 arg0, s32 arg1) {
     s32 intensity;
-    Game1AC2F0Color *color;
+    ColorRgb *color;
 
     intensity = func_1517EF00(arg1);
     if (intensity == 0) {
@@ -127,10 +120,9 @@ void func_1517F448(s32 arg0) {
         D_800DDDB0[arg0] += D_800BE9E4;
     }
 }
-extern Game1AC2F0Color D_800DDD90[];
 
 void func_1517F488(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    Game1AC2F0Color *color = &D_800DDD90[arg5];
+    ColorRgb *color = &D_800DDD90[arg5];
 
     color->red = arg0;
     color->green = arg1;
@@ -778,7 +770,7 @@ void func_15181DC8(s32 arg0) {
 }
 
 void func_15181E18(s32 arg0) {
-    Game1AC2F0Color *temp_v0;
+    ColorRgb *temp_v0;
     void *temp_v0_2;
 
     if (D_800BE616 != 0) {
