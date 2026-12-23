@@ -1471,7 +1471,8 @@ included; the halves' `.data` sections together fill the unit's reviewed
 `.data` placement; neither half has `.bss` or small-data sections, a
 split-layout section, a payload that would have to be trimmed, or an `extern`
 that reaches into its own `.rodata` or `.data` or into the range around the
-unit's `.rodata` where no other unit has a placement. Otherwise it puts
+unit's `.rodata` where no unit has a placement (the other half's `.rodata`
+excepted). Otherwise it puts
 every file back and reports which half failed. `--rodata-start <address>`
 gives the first half's data address when the unit has no placement yet.
 

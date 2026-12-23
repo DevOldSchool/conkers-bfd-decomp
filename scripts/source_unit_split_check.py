@@ -21,10 +21,10 @@ reproduces the ROM with its whole sections:
 - no `extern` stands in for the half's own data: every address the half
   reaches through an undefined symbol lies outside its own `.rodata` and
   `.data` and outside the range the caller names as the unit's own ground
-  (the data between the neighbouring units' placements). A literal the source
-  reads through `extern f32 D_x` would pass the byte comparison but is not
-  the original statement, and a half whose literals are all externs has no
-  `.rodata` of its own to compare;
+  (the data between the neighbouring units' placements), except where the
+  other half defines it. A literal the source reads through `extern f32 D_x`
+  would pass the byte comparison but is not the original statement, and a
+  half whose literals are all externs has no `.rodata` of its own to compare;
 - the halves are adjacent: the second starts where the first ends, in the
   code and in each data section.
 
@@ -165,13 +165,15 @@ def whole_section(label: str, name: str, linked: bytes, address: int, rom_data: 
 
 def check_half(label: str, candidate: bytes, text_address: int, rodata_address: int,
                rom_code: Reader, rom_data: Reader, resolve: Resolver,
-               data_address: int | None = None, own_ground: tuple[int, int] | None = None) -> Half:
+               data_address: int | None = None, own_ground: tuple[int, int] | None = None,
+               other_half: tuple[int, int] | None = None) -> Half:
     """Require one half, compiled alone, to equal the ROM with its whole `.text`, `.rodata` and `.data`.
 
     `data_address` is where the half's `.data` stands; a half with a `.data`
     section and no address for it is refused. `own_ground` is an address range
-    no other unit owns around the unit's `.rodata`: an `extern` that reaches
-    into it stands for data of the unit itself.
+    around the unit's `.rodata` in which no other unit has a placement: an
+    `extern` that reaches into it stands for data nobody else defines, unless
+    it lies in `other_half`, the other half's `.rodata`.
     """
     try:
         obj = Elf(candidate)
@@ -203,9 +205,11 @@ def check_half(label: str, candidate: bytes, text_address: int, rodata_address: 
             return "the object's own .rodata"
         if data_size and data_address <= address < data_address + data_size:
             return "the object's own .data"
+        if other_half and other_half[0] <= address < other_half[1]:
+            return None  # the other object of the pair defines it: an ordinary extern
         if own_ground and own_ground[0] <= address < own_ground[1]:
-            return (f'the unit\'s own ground 0x{own_ground[0]:08X}-0x{own_ground[1]:08X}, '
-                    'which no other unit defines')
+            return (f'the range 0x{own_ground[0]:08X}-0x{own_ground[1]:08X} around the unit\'s .rodata, '
+                    'in which no unit has a placement')
         return None
 
     def resolving(name: str) -> int | None:
@@ -218,7 +222,8 @@ def check_half(label: str, candidate: bytes, text_address: int, rodata_address: 
         if own_data(address):
             raise SplitCheckError(
                 f'{label}: the extern {name} reaches 0x{address:08X} in {own_data(address)}; '
-                'define the data there or write the literal')
+                'if the data is this object\'s, define it or write the literal; if it is another '
+                'object\'s, that object needs its placement first')
 
     text = link_section(obj, '.text', addresses, resolving, external_use)
     if text != rom_code(text_address, text_size):
@@ -252,12 +257,18 @@ def check_split(first: bytes, second: bytes, *, start: int, split: int, end: int
         raise SplitCheckError('the split address lies outside the unit')
     if split % ALIGNMENT:
         raise SplitCheckError(f'the split address 0x{split:08X} is not on a {ALIGNMENT}-byte boundary')
-    head = check_half(labels[0], first, start, rodata_start, rom_code, rom_data, resolve, data_start, own_ground)
+    try:
+        sizes = [section_size(Elf(half), '.rodata') for half in (first, second)]
+    except AnnotationError as error:
+        raise SplitCheckError(str(error)) from error
+    spans = [(rodata_start, rodata_start + sizes[0]), (rodata_start + sizes[0], rodata_start + sum(sizes))]
+    head = check_half(labels[0], first, start, rodata_start, rom_code, rom_data, resolve, data_start, own_ground,
+                      spans[1])
     if start + head.text_size != split:
         raise SplitCheckError(
             f'{labels[0]}: .text ends at 0x{start + head.text_size:08X}, not at the split address 0x{split:08X}')
     tail = check_half(labels[1], second, split, rodata_start + head.rodata_size, rom_code, rom_data, resolve,
-                      None if data_start is None else data_start + head.data_size, own_ground)
+                      None if data_start is None else data_start + head.data_size, own_ground, spans[0])
     if split + tail.text_size != end:
         raise SplitCheckError(
             f'{labels[1]}: .text ends at 0x{split + tail.text_size:08X}, not at the unit end 0x{end:08X}')

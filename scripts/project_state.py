@@ -3019,11 +3019,13 @@ SPLIT_SYMBOL_FILES = ("config/symbols/game-us.txt", "config/symbols/us.txt")
 
 
 def file_scope_statements(text: str) -> list[tuple[int, int]]:
-    """Spans of the statements written at file scope in C text, each up to its closing `;`.
+    """Spans of the statements written at file scope in C text.
 
-    Comments, string and character literals and preprocessor lines are stepped
-    over, and braces are counted, so an initializer or a struct body stays
-    inside its statement. A span starts at the statement's first character.
+    A statement runs to its closing `;`, or to the closing brace of its body
+    when it is a function definition. Comments, string and character literals
+    and preprocessor lines are stepped over, and braces are counted, so an
+    initializer or a struct body stays inside its statement. A span starts at
+    the statement's first character.
     """
 
     spans: list[tuple[int, int]] = []
@@ -3031,6 +3033,8 @@ def file_scope_statements(text: str) -> list[tuple[int, int]]:
     depth = 0
     index = 0
     line_start = True
+    function_body = False
+    last = ""
     while index < len(text):
         char = text[index]
         if text.startswith("/*", index):
@@ -3041,7 +3045,7 @@ def file_scope_statements(text: str) -> list[tuple[int, int]]:
             end = text.find("\n", index)
             index = len(text) if end < 0 else end
             continue
-        if char == "#" and line_start and start is None:
+        if char == "#" and line_start:
             while index < len(text):
                 end = text.find("\n", index)
                 if end < 0:
@@ -3057,6 +3061,7 @@ def file_scope_statements(text: str) -> list[tuple[int, int]]:
                 index += 2 if text[index] == "\\" else 1
             index += 1
             line_start = False
+            last = char
             continue
         if char == "\n":
             line_start = True
@@ -3067,12 +3072,18 @@ def file_scope_statements(text: str) -> list[tuple[int, int]]:
             if start is None:
                 start = index
             if char == "{":
+                if depth == 0 and last == ")":
+                    function_body = True
                 depth += 1
             elif char == "}":
                 depth -= 1
+                if depth == 0 and function_body:
+                    spans.append((start, index + 1))
+                    start, function_body = None, False
             elif char == ";" and depth == 0:
                 spans.append((start, index + 1))
                 start = None
+            last = char
         index += 1
     return spans
 
@@ -3084,7 +3095,10 @@ def drop_object_definitions(text: str, names: set[str]) -> tuple[str, list[str]]
     file. A variable defined there belongs to the first object, so its
     definition must not be copied: the second object would hold it again.
     Returns the text without those statements and the names removed. `extern`
-    declarations and typedefs are kept.
+    declarations, typedefs, prototypes and function bodies are kept. A name is
+    looked for in the declarator only, not inside a struct body or an
+    initializer. A statement that defines a type and an object at once is
+    refused: taking it out would take the type with it.
     """
 
     removed: list[str] = []
@@ -3092,14 +3106,53 @@ def drop_object_definitions(text: str, names: set[str]) -> tuple[str, list[str]]
     position = 0
     for start, end in file_scope_statements(text):
         statement = text[start:end]
-        if re.match(r"(?:typedef|extern)\b", statement):
+        if re.match(r"(?:typedef|extern)\b", statement) or statement.endswith("}"):
             continue
         bare = re.sub(r"/\*.*?\*/|//[^\n]*", " ", statement, flags=re.S)
-        found = [name for name in names
-                 if re.search(rf"\b{re.escape(name)}\b\s*(?:\[[^\]]*\]\s*)*(?:=|;)", bare)]
+        # The declarator: what stands outside braces, up to the initializer.
+        outside, braces, parens, initializer = [], 0, 0, False
+        for char in bare:
+            if char == "{":
+                braces += 1
+                continue
+            if char == "}":
+                braces -= 1
+                continue
+            if braces:
+                continue
+            if char == "(":
+                parens += 1
+            elif char == ")":
+                parens -= 1
+            if initializer:
+                if char == "," and parens == 0:
+                    initializer = False
+                    outside.append(char)
+                continue
+            if char == "=" and parens == 0:
+                initializer = True
+                continue
+            outside.append(char)
+        declarator = "".join(outside).rstrip().rstrip(";") + ";"
+
+        def declared(name: str) -> bool:
+            for match in re.finditer(rf"\b{re.escape(name)}\b", declarator):
+                before, after = declarator[:match.start()], declarator[match.end():]
+                depth = before.count("(") - before.count(")")
+                if depth == 0 and re.match(r"\s*(?:\[[^\]]*\]\s*)*(?:,|;)", after):
+                    return True     # a plain object or array
+                if depth == 1 and re.search(r"\(\s*\*+\s*$", before):
+                    return True     # (*name)(...) or (*name[])(...): a pointer to a function
+            return False
+
+        found = [name for name in sorted(names) if declared(name)]
         if not found:
             continue
-        removed += found
+        if re.match(r"(?:struct|union|enum)\b[^;{]*\{", bare):
+            raise ProjectStateError(
+                f"{found[0]} is defined in one statement with its type; write the type and the object "
+                "as two statements before the split")
+        removed += [name for name in found if name not in removed]
         line_end = text.find("\n", end)
         stop = end if line_end < 0 or text[end:line_end].strip() else line_end + 1
         pieces.append(text[position:start])
@@ -3186,9 +3239,14 @@ def split_external_addresses() -> dict[str, int]:
 def game_rodata_placements(script: str, stem: str) -> list[tuple[str, int, str]]:
     """Reviewed `.rodata` placements of one GAME object: (output section, address, input section)."""
 
-    pattern = (rf"\.(game_rodata_\w+)\s+0x([0-9A-Fa-f]+)\s+\(INFO\)\s*:\s*SUBALIGN\(4\)\s*"
-               rf"\{{\s*\*{re.escape(stem)}\.o\((\.rodata[\w.]*)\);?\s*\}}")
-    return [(match[1], int(match[2], 16), match[3]) for match in re.finditer(pattern, script)]
+    found = [(match[1], int(match[2], 16), match[4])
+             for match in game_placement_pattern(stem, r"\.rodata[\w.]*").finditer(script)]
+    mentions = len(re.findall(rf"\*{re.escape(stem)}\.o\(\.rodata", script))
+    if mentions != len(found):
+        raise ProjectStateError(
+            f"{stem}: {mentions - len(found)} .rodata placement(s) in config/game/us-rodata.ld are not "
+            "in the reviewed one-statement form; the split cannot rewrite them")
+    return found
 
 
 def game_placement_pattern(stem: str | None, section: str) -> re.Pattern[str]:
@@ -3212,12 +3270,14 @@ def remove_placement_claims(script: str, names: set[str]) -> str:
     return script
 
 
-def game_rodata_own_ground(script: str, stem: str, rodata_start: int) -> tuple[int, int]:
+def game_rodata_own_ground(script: str, stem: str, rodata_start: int,
+                           image_end: int | None = None) -> tuple[int, int]:
     """The address range around `rodata_start` in which no other object has a reviewed `.rodata` placement.
 
     It runs from the end of the nearest placement below to the start of the
-    nearest one above. An `extern` of the unit that reaches into it stands for
-    data that only this unit can define.
+    nearest one above, or to `image_end`, the end of the GAME data image, when
+    none stands above. An `extern` of the unit that reaches into it stands for
+    data no placed object defines.
     """
 
     below: list[int] = []
@@ -3231,7 +3291,17 @@ def game_rodata_own_ground(script: str, stem: str, rodata_start: int) -> tuple[i
             continue
         size = re.search(rf"ASSERT\(SIZEOF\(\.{match[1]}\)\s*==\s*0x([0-9A-Fa-f]+)", script)
         below.append(min(address + (int(size[1], 16) if size else 0), rodata_start))
-    return (max(below) if below else rodata_start, min(above) if above else rodata_start)
+    return (max(below) if below else rodata_start,
+            min(above) if above else max(image_end or rodata_start, rodata_start))
+
+
+def game_data_image_end() -> int:
+    """Address just past the GAME data image of the checksum-validated US ROM."""
+
+    import verify_game_rodata
+
+    data, base = verify_game_rodata.rom_game_data()
+    return base + len(data)
 
 
 def rewrite_split_rodata_placements(
@@ -3335,7 +3405,7 @@ def rewrite_split_data_owners(
 
     `.rodata` also takes the rows of a split layout (`.rodata.<x>`). The rows
     of a unit that had none follow the row of that section with the nearest
-    lower address.
+    lower address, or stand before the first higher one.
     """
 
     def in_section(row: dict[str, Any]) -> bool:
@@ -3361,8 +3431,10 @@ def rewrite_split_data_owners(
         first_address = min((address for _, address in halves), default=0)
         lower = [index for index, row in enumerate(owners)
                  if in_section(row) and int(str(row["address"]), 16) < first_address]
+        higher = [index for index, row in enumerate(owners)
+                  if in_section(row) and int(str(row["address"]), 16) > first_address]
         position = (1 + max(lower, key=lambda index: int(str(owners[index]["address"]), 16)) if lower
-                    else len(owners))
+                    else min(higher) if higher else len(owners))
     # The new rows take the place of the unit's first row; every other row keeps its position.
     data["owners"]["game"] = [
         *(row for index, row in enumerate(owners[:position]) if index not in replaced),
@@ -3557,7 +3629,7 @@ def split_completed_source_unit(
                 rodata_start=rodata_start, rom_code=rom_code, rom_data=rom_data,
                 resolve=externals.get, labels=(stem, new_stem),
                 data_start=data_placed[1] if data_placed else None,
-                own_ground=game_rodata_own_ground(script, stem, rodata_start),
+                own_ground=game_rodata_own_ground(script, stem, rodata_start, game_data_image_end()),
             )
         except source_unit_split_check.SplitCheckError as error:
             raise ProjectStateError(f"the halves are not two whole objects: {error}") from error

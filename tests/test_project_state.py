@@ -2528,7 +2528,8 @@ class GameInventoryTests(unittest.TestCase):
 
     def run_completed_split(self, arguments: SimpleNamespace, *, second_rodata: bytes | None = None,
                             data: bytes | None = None, second_addend: int = 8,
-                            unit_data: tuple[bytes | None, bytes | None] | None = None):
+                            unit_data: tuple[bytes | None, bytes | None] | None = None,
+                            first_object: bytes | None = None):
         """Run the split with synthetic halves: the first reads its literal, the second its own."""
         import struct
         import test_source_unit_split_check as halves
@@ -2541,6 +2542,8 @@ class GameInventoryTests(unittest.TestCase):
         code += struct.pack(">12I", halves.LUI_AT | 0x800A, halves.lwc1(0x1078), halves.JR_RA, *[halves.NOP] * 9)
         image = data if data is not None else halves.DATA
         variables = b""
+        if first_object is not None:
+            objects["whole.c"] = first_object
         if unit_data is not None:
             # Each half's .data, or None for a half without one; the ROM holds them one after the other.
             first_data, second_data = unit_data
@@ -2561,6 +2564,7 @@ class GameInventoryTests(unittest.TestCase):
             return (lambda address, size: code[address - code_base:address - code_base + size], read_data)
         with patch.object(project_state, "compile_split_half", side_effect=lambda path: objects[path.name]), \
                 patch.object(project_state, "game_rom_readers", side_effect=readers), \
+                patch.object(project_state, "game_data_image_end", return_value=0x800A1100), \
                 redirect_stdout(io.StringIO()) as output:
             project_state.split_source_unit(arguments)
         return output.getvalue()
@@ -2776,6 +2780,36 @@ class GameInventoryTests(unittest.TestCase):
                                 "#define D_80000000_COUNT 4\n"))
         self.assertEqual(project_state.drop_object_definitions(text, set()), (text, []))
 
+    def test_split_definition_filter_knows_the_forms_a_preamble_can_hold(self) -> None:
+        drop = project_state.drop_object_definitions
+        # Function-pointer objects are definitions like any other.
+        text = ("void (*D_1)(void) = start;\n"
+                "s32 (*D_2[])(u8 *) = { NULL };\n"
+                "void keep(void);\n")
+        self.assertEqual(drop(text, {"D_1", "D_2", "keep"}), ("void keep(void);\n", ["D_1", "D_2"]))
+        # A member or an initializer that carries an object's name does not make a definition.
+        text = ("struct Pair { s32 count; };\n"
+                "s32 other[] = { count };\n"
+                "s32 count = 2;\n")
+        self.assertEqual(drop(text, {"count"}), ("struct Pair { s32 count; };\ns32 other[] = { count };\n", ["count"]))
+        # A function body ends its own statement and stays; so does what follows it.
+        text = ("static s32 helper(void) {\n    return 1;\n}\n"
+                "s32 D_3 = 1;\n"
+                "s32 D_4 = 2;\n")
+        self.assertEqual(drop(text, {"D_3"}), ("static s32 helper(void) {\n    return 1;\n}\ns32 D_4 = 2;\n", ["D_3"]))
+        # A directive inside an initializer is stepped over, quote and all.
+        text = ("s32 D_5[] = {\n#if 0 /* don't */\n    1,\n#endif\n    2,\n};\n"
+                "s32 D_6 = 3;\n")
+        self.assertEqual(drop(text, {"D_6"})[1], ["D_6"])
+        # A parameter that carries an object's name is not a definition, first or not.
+        text = "void f(s32 D_7, s32 other);\nvoid g(s32 other, s32 D_7);\n"
+        self.assertEqual(drop(text, {"D_7"}), (text, []))
+        # Two declarators in one statement, one name listed once.
+        self.assertEqual(drop("s32 D_7 = 1, D_8 = 2;\n", {"D_7", "D_8"}), ("", ["D_7", "D_8"]))
+        # A type and an object in one statement cannot be taken apart safely.
+        with self.assertRaisesRegex(project_state.ProjectStateError, "defined in one statement with its type"):
+            drop("struct Pair { s32 a; } D_9 = { 1 };\n", {"D_9"})
+
     def test_completed_unit_split_rewrites_the_real_shapes_of_placements(self) -> None:
         # Two pieces of a split layout under one comment, a placement written over several
         # lines, a payload size, and the unit's placements as the last lines of SECTIONS.
@@ -2849,8 +2883,106 @@ class GameInventoryTests(unittest.TestCase):
                   "    .game_rodata_low_data 0x80090000 (INFO) : SUBALIGN(4) { *low.o(.data) }\n"
                   "ASSERT(SIZEOF(.game_rodata_low) == 0x30, \"low changed\")\n")
         self.assertEqual(project_state.game_rodata_own_ground(script, "whole", 0x800A1060), (0x800A1030, 0x800A1100))
-        # With no placement on a side the ground does not reach past the unit's own start.
+        # With no placement below, the ground starts at the unit; with none above, it runs to the
+        # end of the data image, so the highest unit of the image is covered too.
         self.assertEqual(project_state.game_rodata_own_ground("", "whole", 0x800A1060), (0x800A1060, 0x800A1060))
+        self.assertEqual(project_state.game_rodata_own_ground("", "whole", 0x800A1060, 0x800A2000),
+                         (0x800A1060, 0x800A2000))
+        self.assertEqual(project_state.game_rodata_own_ground(script, "far", 0x800B0000, 0x800B0100),
+                         (0x800A1100, 0x800B0100))
+
+    def test_completed_unit_split_refuses_a_half_whose_literal_is_an_extern(self) -> None:
+        import struct
+        import test_source_unit_split_check as halves
+        from test_objdiff_game_candidate import elf
+        source = self.prepare_completed_split_unit()
+        # The first half reads its literal through `extern f32 D_800A1060`: it has no .rodata, and
+        # the bytes of both halves compare equal. The range no other unit owns shows the stand-in.
+        words = [halves.LUI_AT, halves.lwc1(0), halves.JR_RA, halves.NOP]
+        bare = elf([(".text", struct.pack(">4I", *words), 6)],
+                   [("", 0, 0, 3, ".text"), ("D_800A1060", 0, 0, 0x10, "")], {".text": [(0, 5, 2), (4, 6, 2)]})
+        script = self.root / "config/game/us-rodata.ld"
+        script.write_text(script.read_text(encoding="utf-8").replace(
+            "    /* First literal. */\n",
+            "    .game_rodata_low 0x800A1000 (INFO) : SUBALIGN(4) { *low.o(.rodata) }\n    /* First literal. */\n")
+            + "ASSERT(SIZEOF(.game_rodata_low) == 0x60, \"low changed\")\n", encoding="utf-8")
+        self.assert_completed_split_rejected(
+            self.completed_split_arguments(source, rodata_start="0x800A1070"),
+            r"whole: the extern D_800A1060 reaches 0x800A1060 in the range 0x800A1060-0x800A1080",
+            first_object=bare)
+
+    def test_completed_unit_split_places_an_unplaced_unit_at_its_given_start(self) -> None:
+        source = self.prepare_completed_split_unit()
+        script_path = self.root / "config/game/us-rodata.ld"
+        owners_path = self.root / "config/data/us.json"
+        # Take the unit's placements and rows away: it reads its data as before, but owns none yet.
+        script_path.write_text(
+            "SECTIONS\n{\n"
+            "    .game_rodata_low 0x800A1000 (INFO) : SUBALIGN(4) { *low.o(.rodata) }\n"
+            "    .game_rodata_other 0x800A1080 (INFO) : SUBALIGN(4) { *other.o(.rodata) }\n"
+            "}\n"
+            "ASSERT(SIZEOF(.game_rodata_low) == 0x60, \"low changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_other) == 0x10, \"other changed\")\n", encoding="utf-8")
+        owners = json.loads(owners_path.read_text(encoding="utf-8"))
+        owners["owners"]["game"] = [row for row in owners["owners"]["game"] if row["section"] == ".rodata"]
+        owners_path.write_text(json.dumps(owners, indent=2) + "\n", encoding="utf-8")
+        self.assert_completed_split_rejected(self.completed_split_arguments(source), "give --rodata-start")
+        output = self.run_completed_split(self.completed_split_arguments(source, rodata_start="0x800A1060"))
+        self.assertIn(".rodata 0x800A1060+0x10", output)
+        self.assertEqual(
+            script_path.read_text(encoding="utf-8"),
+            "SECTIONS\n{\n"
+            "    .game_rodata_low 0x800A1000 (INFO) : SUBALIGN(4) { *low.o(.rodata) }\n"
+            f"    /* Two original objects: {self.SPLIT_PAGE}. */\n"
+            "    .game_rodata_whole 0x800A1060 (INFO) : SUBALIGN(4) { *whole.o(.rodata) }\n"
+            "    .game_rodata_whole_tail 0x800A1070 (INFO) : SUBALIGN(4) { *whole_tail.o(.rodata) }\n"
+            "    .game_rodata_other 0x800A1080 (INFO) : SUBALIGN(4) { *other.o(.rodata) }\n"
+            "}\n"
+            "ASSERT(SIZEOF(.game_rodata_low) == 0x60, \"low changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_other) == 0x10, \"other changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_whole) == 0x10, \"whole whole .rodata section changed\")\n"
+            "ASSERT(SIZEOF(.game_rodata_whole_tail) == 0x10, \"whole_tail whole .rodata section changed\")\n")
+        rows = json.loads(owners_path.read_text(encoding="utf-8"))["owners"]["game"]
+        self.assertEqual([(row["address"], row["owner"]["sources"][-1]) for row in rows], [
+            ("0x800A1060", "src/done/game/whole.c"), ("0x800A1070", "src/done/game/whole_tail.c"),
+            ("0x800A1080", "src/done/game/other.c")])
+
+    def test_completed_unit_split_leaves_the_first_objects_variables_out_of_the_new_file(self) -> None:
+        import struct
+        import test_source_unit_split_check as halves
+        from test_objdiff_game_candidate import elf
+        source = self.prepare_completed_split_unit()
+        path = self.root / source
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("f32 helper(f32);\n", "f32 helper(f32);\ns32 unit_count = 3;\n"), encoding="utf-8")
+        self.place_completed_unit_data()
+        # The first object defines unit_count in .data; the copied preamble must not define it again.
+        words = [halves.LUI_AT, halves.lwc1(0), halves.JR_RA, halves.NOP]
+        first = elf([(".text", struct.pack(">4I", *words), 6), (".rodata", halves.FIRST_RODATA, 2),
+                     (".data", halves.FIRST_DATA[:12] + bytes(4), 3)],
+                    [("", 0, 0, 3, ".text"), ("", 0, 0, 3, ".rodata"), ("unit_count", 0, 4, 0x11, ".data")],
+                    {".text": [(0, 5, 2), (4, 6, 2)], ".data": [(12, 2, 2)]})
+        output = self.run_completed_split(self.completed_split_arguments(source),
+                                          unit_data=(None, halves.SECOND_DATA), first_object=first)
+        self.assertIn("Not copied to src/done/game/whole_tail.c, as whole defines them: unit_count. ", output)
+        tail = (self.root / "src/done/game/whole_tail.c").read_text(encoding="utf-8")
+        self.assertIn("f32 helper(f32);\n\nconst s32 table[2]", tail)
+        self.assertNotIn("unit_count", tail)
+        self.assertIn("s32 unit_count = 3;", path.read_text(encoding="utf-8"))
+
+    def test_split_rejects_placements_it_cannot_rewrite(self) -> None:
+        script = "    .game_rodata_whole 0x800A1060 (INFO) : SUBALIGN(4) { *whole.o(.rodata) } /* note */\n"
+        with self.assertRaisesRegex(project_state.ProjectStateError, "not in the reviewed one-statement form"):
+            project_state.game_rodata_placements(script, "whole")
+        self.assertEqual(project_state.game_rodata_placements(script.replace(" /* note */", ""), "whole"),
+                         [("game_rodata_whole", 0x800A1060, ".rodata")])
+
+    def test_conker_prepares_the_game_reference_for_a_completed_game_unit(self) -> None:
+        script = (Path(__file__).resolve().parents[1] / "scripts/conker.sh").read_text(encoding="utf-8")
+        block = script[script.index("    split-source-unit)"):script.index("    merge-source-units)")]
+        self.assertIn('"$split_source" == src/game/* || "$split_source" == src/done/game/*', block)
+        self.assertIn("make game-asm GAME_REFERENCE_PROFILE=us", block)
+        self.assertIn('"$split_source" != src/game/* && "$split_source" != src/done/game/*', block)
 
     def test_completed_unit_split_keeps_the_order_of_other_owner_rows(self) -> None:
         def row(address: str, section: str, name: str) -> dict:
@@ -2868,12 +3000,12 @@ class GameInventoryTests(unittest.TestCase):
         self.assertEqual(updated["owners"]["game"], [
             rows[0], rows[1], row("0x800A1060", ".rodata", "whole"), row("0x800A1070", ".rodata", "whole_tail"),
             rows[3], rows[5]])
-        # A unit without a row gets its rows at the end when no .rodata row has a lower address ...
+        # A unit without a row gets its rows before the first higher .rodata row ...
         added = json.loads(project_state.rewrite_split_data_owners(
             json.dumps({"owners": {"game": [rows[0], rows[1]]}}), "src/done/game/bare.c",
             [("src/done/game/bare.c", 0x800A2000), ("src/done/game/bare_tail.c", 0x800A2010)]))
         self.assertEqual(added["owners"]["game"], [
-            rows[0], rows[1], row("0x800A2000", ".rodata", "bare"), row("0x800A2010", ".rodata", "bare_tail")])
+            row("0x800A2000", ".rodata", "bare"), row("0x800A2010", ".rodata", "bare_tail"), rows[0], rows[1]])
         # ... or, where rows of the section stand below it, the one with the nearest lower address.
         added = json.loads(project_state.rewrite_split_data_owners(
             json.dumps({"owners": {"game": [rows[3], rows[5], rows[0], rows[1]]}}), "src/done/game/bare.c",

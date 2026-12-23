@@ -2,10 +2,14 @@
 """Trim a GAME object's .rodata to its reviewed size, as the original link packed it.
 
 IDO's as1 (5.3 and 7.1, as built by decompals ido-static-recomp) aligns .rodata to
-16 bytes and pads its size to 16. Conker's GAME data image instead packs each
-object's .rodata on a 4-byte boundary directly after the previous object's:
-game_1C02A0's constants start at 0x800A8194, where game_1BFDD0's end. The
-packing came from a step after assembly, so the build reproduces it here.
+16 bytes and pads its size to 16, and Conker's GAME data image keeps that for
+every original object. Where one mapped unit's constants follow another's off a
+16-byte address (game_1C02A0's start at 0x800A8194, where game_1BFDD0's end),
+the two units are parts of one original object, so the second unit's section
+has no padding of its own in the ROM and the first's has none after it
+(docs/evidence/data-layout/game_rodata_tables.md, the padding count). An
+earlier reading of this, 4-byte packing by a step after assembly, is
+superseded. The build still has to cut the padding of such a unit's section.
 
 A whole-object `.rodata` placement in config/game/us-rodata.ld asserts the
 section's exact size. This tool sets the object's .rodata size to that value

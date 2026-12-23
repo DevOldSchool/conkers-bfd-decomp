@@ -115,11 +115,26 @@ class SplitCheckTests(unittest.TestCase):
                                      rom_code=rom_code, rom_data=rom_data, resolve=resolve, own_ground=ground)
         self.assertEqual(split(None)[0].rodata_size, 0)
         with self.assertRaisesRegex(check.SplitCheckError,
-                                    r"first half: the extern D_800A1060 reaches 0x800A1060 in the unit's own "
-                                    r"ground 0x800A1060-0x800A1080, which no other unit defines"):
+                                    r"first half: the extern D_800A1060 reaches 0x800A1060 in the range "
+                                    r"0x800A1060-0x800A1080 around the unit's \.rodata, in which no unit has a placement"):
             split((RODATA, RODATA + 0x20))
         # Data of another unit, outside the ground, stays an ordinary extern.
         self.assertEqual(split((RODATA + 16, RODATA + 0x20))[0].rodata_size, 0)
+
+    def test_extern_for_the_other_halfs_data_is_an_ordinary_extern(self):
+        # The second half reads the first half's literal by name: the first object defines it.
+        code = CODE[:16] + struct.pack('>4I', LUI_AT | 0x800A, lwc1(0x1060), JR_RA, NOP)
+        reader = half(SECOND_RODATA, 0, symbol='D_800A1060')
+        head, tail = check.check_split(self.first, reader, start=START, split=SPLIT, end=END, rodata_start=RODATA,
+                                       rom_code=lambda a, n: rom_code(a, n, code), rom_data=rom_data,
+                                       resolve=resolve, own_ground=(RODATA, RODATA + 0x40))
+        self.assertEqual((head.rodata_size, tail.rodata_size), (16, 16))
+        # Past both halves, still inside the ground: nobody defines it.
+        code = CODE[:16] + struct.pack('>4I', LUI_AT | 0x800A, lwc1(0x1080), JR_RA, NOP)
+        with self.assertRaisesRegex(check.SplitCheckError, 'D_800A1080 reaches 0x800A1080 in the range'):
+            check.check_split(self.first, half(SECOND_RODATA, 0, symbol='D_800A1080'), start=START, split=SPLIT,
+                              end=END, rodata_start=RODATA, rom_code=lambda a, n: rom_code(a, n, code),
+                              rom_data=rom_data, resolve=resolve, own_ground=(RODATA, RODATA + 0x40))
 
     def test_split_layout_other_sections_and_unknown_names_are_refused(self):
         layout = half(FIRST_RODATA, 0, extra=[('.rodata.x_0', bytes(4), 2)])
@@ -128,9 +143,9 @@ class SplitCheckTests(unittest.TestCase):
         with_data = half(FIRST_RODATA, 0, extra=[('.data', bytes(16), 3)])
         with self.assertRaisesRegex(check.SplitCheckError, r'has a \.data section and no reviewed address'):
             run(with_data, self.second)
-        with_bss = half(FIRST_RODATA, 0, extra=[('.sdata', bytes(16), 3)])
+        with_sdata = half(FIRST_RODATA, 0, extra=[('.sdata', bytes(16), 3)])
         with self.assertRaisesRegex(check.SplitCheckError, r'\.sdata is not empty'):
-            run(with_bss, self.second)
+            run(with_sdata, self.second)
         unknown = half(SECOND_RODATA, 0, symbol='mystery')
         with self.assertRaisesRegex(check.SplitCheckError, 'cannot resolve the external symbol mystery'):
             run(self.first, unknown)
@@ -215,6 +230,17 @@ class SplitDataTests(unittest.TestCase):
         with self.assertRaisesRegex(check.SplitCheckError,
                                     r"extern D_80089530 reaches 0x80089530 in the object's own \.data"):
             run_with_data(self.first, reader)
+
+    def test_pointer_word_through_an_extern_into_the_halfs_own_rodata_is_refused(self):
+        # A .data word relocated against the extern D_800A1070, the second half's own table.
+        words = [LUI_AT, lwc1(8), JR_RA, NOP]
+        pointing = elf([('.text', struct.pack('>4I', *words), 6), ('.rodata', SECOND_RODATA, 2),
+                        ('.data', bytes(16), 3)],
+                       [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.rodata'), ('D_800A1070', 0, 0, 0x10, '')],
+                       {'.text': [(0, 5, 2), (4, 6, 2)], '.data': [(0, 2, 3)]})
+        with self.assertRaisesRegex(check.SplitCheckError,
+                                    r"extern D_800A1070 reaches 0x800A1070 in the object's own \.rodata"):
+            run_with_data(self.first, pointing, image=FIRST_DATA + struct.pack('>I', 0x800A1070) + bytes(12))
 
 
 if __name__ == '__main__':

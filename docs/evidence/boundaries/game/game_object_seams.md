@@ -16,12 +16,15 @@ The rule and its compile tests are on
 
 - IDO 5.3 writes an object's `.rodata` as its `const` objects and strings in
   source order, then its float literals and switch tables. A `const` table
-  cannot follow a literal inside one object; a switch table can.
-- Each object's `.text` and `.rodata` are 16-byte aligned sections, padded
-  with zero bytes to a multiple of 16. An object begins only on a 16-byte
-  address in both.
-- A float literal exists only where a function of the object loads it, and the
-  literals of one object stand next to each other.
+  cannot follow a literal inside one object; a switch table can. - Each
+  object's `.text` and `.rodata` are 16-byte aligned sections, padded with zero
+  bytes to a multiple of 16. An object begins only on a 16-byte address in
+  both. The GAME image keeps this: the count on that page finds no object that
+  follows another off a 16-byte address where the code between them is padded.
+  (The docstring of `scripts/trim_game_rodata.py` used to read the unpadded
+  cases as 4-byte packing by a later build step; they are objects mapped as two
+  units.) - A float literal exists only where a function of the object loads
+  it, and the literals of one object stand next to each other.
 
 So a unit's `.rodata` that reads literal, eight or more zero bytes up to a
 16-byte address, then more tables or literals, is the `.rodata` of two
@@ -42,18 +45,20 @@ function's `jr $ra`, whether it is zero or not.
 
 The command compiles each half alone with the project's flags and applies its
 relocations at its ROM addresses. It keeps nothing it wrote unless, for both
-halves, the whole
-`.text` section equals the ROM at the half's code address and the whole
-`.rodata` section, its padding included, equals the ROM at the half's data
-address. The same holds for `.data` where the unit has a reviewed placement
-for it: each half's whole `.data` section equals the ROM, the second half's
-follows the first's, and together they fill the placement. A half that would
-need a section trimmed or a split layout is refused. So is an `extern` that
-stands for the unit's own data: one that reaches, with its offset, into the
-half's own `.rodata` or `.data`, or into the range around the unit's `.rodata`
-in which no other unit has a placement. The second case is needed because a
-half whose literals are all read through `extern` has no `.rodata` of its own
-to compare.
+halves, the whole `.text` section equals the ROM at the half's code address and
+the whole `.rodata` section, its padding included, equals the ROM at the half's
+data address. The same holds for `.data` where the unit has a reviewed
+placement for it: each half's whole `.data` section equals the ROM, the second
+half's follows the first's, and together they fill the placement. A half that
+would need a section trimmed or a split layout is refused. So is an `extern`
+that stands for the unit's own data: one that reaches, with its offset, into
+the half's own `.rodata` or `.data`, or into the range around the unit's
+`.rodata` in which no unit has a placement: from the end of the nearest
+placement below to the start of the nearest one above (the end of the data
+image for the last unit), less the other half's own `.rodata`. The second case
+is needed because a half whose literals are all read through `extern` has no
+`.rodata` of its own to compare. It also refuses an `extern` for a neighbour's
+table that has no placement yet: that table needs its owner first.
 
 A variable defined above the unit's first function is taken as the first
 object's: its definition is not copied into the new file. One that belongs to
@@ -75,8 +80,10 @@ the table shows.
 Notes on the rows:
 
 - `game_111670`: the strongest case. `0x800A1060` is a literal of
-  `func_150E42F8` and `0x800A112C` onward are literals of `func_150E4E04` (the
-  `extern` form of each gives other code; see [the unit's
+  `func_150E42F8` and `0x800A112C` to `0x800A113C` are literals of
+  `func_150E4E04`, the next eleven words those of `func_150E5558` and
+  `func_150E5810` (the `extern` form of each of the two named functions gives
+  other code; see [the unit's
   literals](../../data-layout/game_111670_float_constants.md)), and zero bytes
   and `const` tables stand between them, so the two functions are in different
   objects whatever holds the tables, and `func_150E4550` is the one 16-byte
@@ -88,20 +95,22 @@ Notes on the rows:
   tables come from exact fit, not from a check in the code: 20 materials (two
   of the three callers mask the index with `0x1F`; the third passes a stored
   byte) and 3 strengths (the three callers pass 0 or 1; nothing known reads the
-  third row of `D_800A1110` or `D_800A111C[2]`).
-- `game_156160`: also a literal on each side. `0x800A3600` is a literal of
-  `func_15128CB0` and `0x800A3614` onward are literals of `func_15129934`, with
-  twelve zero bytes and the word `0x800A3610` between, so these two functions
-  are in different objects, and `func_151298C0` is the one 16-byte start
-  between them. The unit also has `.data`, `0x80089520`-`0x80089560`: a
-  counter, two `s32[4]` and a `Vec3f` that `func_15128CB0` alone reads in this
-  unit (0x30 bytes), then an `s16` that only the two functions of the second
-  object read, with fourteen zero bytes. The split gives the `s16` to the
-  second object as its whole `.data` (0x10 at `0x80089550`). The bytes do not
-  decide this: the first object could define the `s16` itself, and its `.data`
-  would then be 0x34 bytes padded to 0x40, the same bytes. It is given to the
-  second object because that object's functions are its only readers in the
-  pair; `game_32740` writes it from outside either way.
+  third row of `D_800A1110` or `D_800A111C[2]`). - `game_156160`: also a
+  literal on each side. `0x800A3600` is a literal of `func_15128CB0` and
+  `0x800A3614` onward are literals of `func_15129934`, with twelve zero bytes
+  and the word `0x800A3610` between, so these two functions are in different
+  objects, and `func_151298C0` is the one 16-byte start between them. The word
+  `0x800A3610` itself gives the same code as a literal and as an `extern`, so
+  it is not shown to be a literal of `func_151298C0`; the boundary does not
+  rest on it. The unit also has `.data`, `0x80089520`-`0x80089560`: a counter,
+  two `s32[4]` and a `Vec3f` that `func_15128CB0` alone reads in this unit
+  (0x30 bytes), then an `s16` that only the two functions of the second object
+  read, with fourteen zero bytes. The split gives the `s16` to the second
+  object as its whole `.data` (0x10 at `0x80089550`). The bytes do not decide
+  this: the first object could define the `s16` itself, and its `.data` would
+  then be 0x32 bytes padded to 0x40, the same bytes. It is given to the second
+  object because that object's functions are its only readers in the pair;
+  `game_32740` writes it from outside either way.
 
 ## Seams not registered
 

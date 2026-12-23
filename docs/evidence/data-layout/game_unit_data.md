@@ -745,7 +745,8 @@ outside. `camera_camera`'s two `u16[3]` rows end at `0x800894EC` and
 `game_155C90` reads `0x800894F0`. `func_151287E0` reads rows of
 `D_800894F0[][5]`; the second ends at `0x80089518`, and `game_156160`, the next
 unit, reads `0x80089520`, so both rows are `game_155C90`'s and `game_156160`
-starts at `0x80089520`. `game_1570E0`'s placed extent ends `game_156160`;
+starts at `0x80089520`. `game_1570E0`'s placed extent ends `game_156D70` (the second object of the
+former `game_156160`);
 `game_32740` and `game_C3E20` read or write globals inside it (bounded).
 `game_157840` starts at `game_1570E0`'s placed end; its four records and the
 `f32` at `0x800895B0` (also read by `camera_camera`) end at `0x800895B4` and
