@@ -251,6 +251,139 @@ with other games are after masking address fields.
 | `func_150FB4C0` | 1024 | proven | T×1 (`0x150FB59C`), C×4 (`0x150FB798`), WG×5 (`0x150FB5E0`); also F×43, D×19 |
 | `func_151EF000` | 64 | padding | sixteen zero words; not a routine |
 
+## Can a span be split to leave less assembly?
+
+No. Splitting helps only where an ordinary C function sits inside a span. None
+does.
+
+`--pieces` cuts every span after each unconditional exit (`jr`, `eret`, a `j`
+or `b` out of the span) that no branch inside the span crosses, and runs the
+markers over each piece as if it were a routine of its own. Fourteen spans
+have more than one piece, 40 pieces in all. The other 86 spans are one piece
+each, so the [verdict table](#verdicts) already covers them. "Calls" counts
+`jal` sites anywhere in the code.
+
+| Span | Piece | Bytes | Calls | Verdict | Evidence |
+| --- | --- | ---: | ---: | --- | --- |
+| `func_150A3A70` | `0x150A3A70` | 1356 | 6 | assembly | T×15, XB×1, FM×10, R×11, W×69, WG×2 |
+| `func_150A3A70` | `0x150A3FBC` | 8 | 0 | assembly | shared `jr $ra` that `func_150A3FC4` branches back to (`0x150A404C`); off boundary |
+| `func_150A3FC4` | `0x150A3FC4` | 1044 | 9 | assembly | T×15, C×2, XB×2, FM×8, R×8, W×29 |
+| `func_150A3FC4` | `0x150A43D8` | 8 | 0 | assembly | shared `jr $ra` that `func_150A43E0` branches back to (`0x150A43E4`); off boundary |
+| `func_150A44F0` | `0x150A44F0` | 1284 | 12 | assembly | T×3, C×3, RC×17, WG×4 |
+| `func_150A44F0` | `0x150A49F4` | 160 | 1 | assembly | off boundary, so in the object of `func_150A44F0`; C differs in 35 of 40 words at best |
+| `func_150A44F0` | `0x150A4A94` | 112 | 0 | assembly | NR×1, XJ×1, XB×1, FM×10, R×10, W×1 |
+| `func_150A6360` | `0x150A6360` | 352 | 7 | assembly | C×1 |
+| `func_150A6360` | `0x150A64C0` | 8 | 0 | assembly | shared `jr $ra` that `func_150A6568` branches back to (`0x150A6578`) |
+| `func_150A6360` | `0x150A64C8` | 56 | 2 | assembly | off boundary, so in the object of `func_150A6360`; `$ra` at `0x20($sp)` of a 0x28 frame where IDO uses `0x24`; C differs in 7 of 14 words at best |
+| `func_150A6500` | `0x150A6500` | 56 | 1 | assembly | same object as `0x150A6538` and `func_150A6568`, which start off boundary; C differs in 8 of 14 words at best |
+| `func_150A6500` | `0x150A6538` | 48 | 0 | assembly | off boundary; saves `$ra` at `0x20($sp)` of a 0x20 frame, outside the frame; C differs in 8 of 12 |
+| `func_150A6500` | `0x150A6568` | 504 | 4 | assembly | XB×1, FM×9, R×9, W×18 |
+| `func_150AA644` | `0x150AA644` | 52 | 6 | assembly | NR×1, XR×1, R×9, RC×1 |
+| `func_150AA644` | `0x150AA678` | 256 | 6 | assembly | NR×1, XR×1, R×6 |
+| `func_150AA644` | `0x150AA778` | 156 | 3 | assembly | R×16 |
+| `func_150AA814` | `0x150AA814` | 376 | 8 | assembly | NR×1, XR×2, R×54, RC×6 |
+| `func_150AA814` | `0x150AA98C` | 16 | 0 | assembly | T×1, NR×1, R×3, W×1 |
+| `func_150AB1F0` | `0x150AB1F0` | 4436 | 1 | assembly | T×7, C×4, XR×5, RC×6, WG×3 |
+| `func_150AB1F0` | `0x150AC344` | 160 | 2 | assembly | R×9, W×9 |
+| `func_150AC3E4` | `0x150AC3E4` | 156 | 1 | assembly | XJ×1 |
+| `func_150AC3E4` | `0x150AC480` | 1328 | 0 | assembly | NR×1, XJ×1, XB×9, R×15, W×2 |
+| `func_150ADAF0` | `0x150ADAF0` | 160 | 5 | assembly | NR×1 |
+| `func_150ADAF0` | `0x150ADB90` | 1384 | 0 | assembly | T×9, W×25, WG×1 |
+| `func_150ADAF0` | `0x150AE0F8` | 156 | 0 | assembly | W×1 |
+| `func_150ADAF0` | `0x150AE194` | 28 | 0 | assembly | RC×1, W×1 |
+| `func_150ADAF0` | `0x150AE1B0` | 16 | 0 | likely assembly | table handler between two marked handlers; address built with `lui`/`addiu` in `$t2` for one load; C differs in 3 of 4 words at every option set; starts on a boundary, so the object rule is silent |
+| `func_150ADAF0` | `0x150AE1C0` | 28 | 0 | assembly | `dmult`, `dsrlv`; same object as `0x150AE1DC` to `0x150AE234`, which start off boundary and hold trapping `add` |
+| `func_150ADAF0` | `0x150AE1DC` | 24 | 0 | assembly | `dsll`, `ddiv`; off boundary |
+| `func_150ADAF0` | `0x150AE1F4` | 64 | 0 | assembly | T×1 |
+| `func_150ADAF0` | `0x150AE234` | 76 | 0 | assembly | T×1 |
+| `func_800071D0` | `0x800071D0` | 16 | 0 | assembly | NR×1, XR×1, WK×3 |
+| `func_800071D0` | `0x800071E0` | 1436 | 0 | assembly | P×9, T×1, NR×1, XJ×4, XB×2, R×82, WK×102 |
+| `func_8000777C` | `0x8000777C` | 312 | 0 | assembly | P×1, NR×1, XJ×1, XB×1, XR×1, W×1, WK×8 |
+| `func_8000777C` | `0x800078B4` | 292 | 0 | assembly | P×1, NR×1, XJ×1, R×34, WK×21 |
+| `func_80007A38` | `0x80007A38` | 448 | 0 | assembly | P×3, NR×1, W×33, WG×1, WK×91 |
+| `func_80007A38` | `0x80007BF8` | 124 | 0 | assembly | T×1, XR×1, RC×1 |
+| `func_80007C74` | `0x80007C74` | 80 | 9 | assembly | T×4, NR×1, XR×1, RC×2 |
+| `func_80007C74` | `0x80007CC4` | 100 | 6 | assembly | T×3, NR×1, XR×1 |
+| `func_80007C74` | `0x80007D28` | 120 | 2 | assembly | R×5 |
+
+Ten pieces have no proof marker of their own. Each was checked on its own:
+
+- **`0x150A49F4`** (160 bytes, one argument in `$a0`, called once from matched
+  C) was the best lead. It starts at an address that is not a multiple of 16,
+  directly after the body of `func_150A44F0`, so by
+  [the object rule](#the-object-rule) it is in that assembly object. Four C
+  forms were compiled with IDO at 15 option sets and GCC at 6. The best
+  differs in 35 of 40 words: IDO folds each address into the access
+  (`lui`, then `lw` with the low half) and uses `$t6`-`$t9`, where the ROM
+  builds every address with `lui`/`addiu` and reuses `$t1`-`$t3` in place.
+- **`0x150A64C8`, `0x150A6500`, `0x150A6538`** (the wrappers round
+  `func_150A6568`): all three pass their fifth to eighth arguments on the
+  stack as C would, but none keeps `$ra` where a compiler does, and two start
+  off boundary inside assembly objects. `0x150A6500` alone cannot be C: it
+  starts on a boundary, but `0x150A6538` and `func_150A6568` follow it off
+  boundary, so all three are one object, and `func_150A6568` parks `$s0`-`$s7`
+  in FP registers. Compiled C differs in 7 or 8 words of 12 to 14.
+- **`0x150AE1B0`** (16 bytes) is the only one the object rule does not reach.
+  It is one of the handlers that `func_150ADAF0` calls through a table with
+  `jalr $v1`. No C form gives its words. It is counted as likely assembly;
+  splitting it out would add a 16-byte span, not a C function.
+- **`0x150AE1C0`, `0x150AE1DC`** have 64-bit instructions and share an object
+  with handlers that use trapping `add`.
+- **`0x150A3FBC`, `0x150A43D8`, `0x150A64C0`** are each a bare `jr $ra`, `nop`
+  that the following routine branches back to. As bytes they equal an empty C
+  function. They are shared return points of assembly routines, off boundary,
+  and registering them as C would be a false match.
+
+Interior entries that are called but are not cut out as pieces
+(`0x150A5828`, `0x150A8918`, `0x150A8A18`, `0x150ABD20`, `0x150AC1C4`,
+`0x800077B8`) are called only from assembly routines and sit inside bodies
+that branches cross.
+
+### Boundaries I would change
+
+None of these reduces assembly. They only make the inventory describe the
+routines that exist. Nothing was applied.
+
+| Span today | Proposed starts | Why |
+| --- | --- | --- |
+| `func_150AA644` (464) | `0x150AA644`, `0x150AA678`, `0x150AA778` | Three routines with three return registers (`$t9`, `$t8`, `$ra`); 6, 6 and 3 call sites |
+| `func_150A6500` (608) | `0x150A6500`, `0x150A6538`, `0x150A6568` | Two wrappers and the worker; the worker has 4 call sites |
+| `func_150A6360` (416) | `0x150A6360`, `0x150A64C8` | `0x150A64C8` is a wrapper called from matched C |
+| `func_150A44F0` (1556) | `0x150A44F0`, `0x150A49F4`, `0x150A4A94` | `0x150A49F4` is called from matched C; `0x150A4A94` is the body `func_150A3A70` branches into |
+| `func_80007C74` (300) | `0x80007C74`, `0x80007CC4`, `0x80007D28` | Three helpers with 9, 6 and 2 call sites |
+| `func_8000777C` (604) | `0x8000777C`, `0x800078B4` | Fatal path, then the scheduler entry libultra calls |
+| `func_80007A38` (572) | `0x80007A38`, `0x80007BF8` | Dispatcher, then the thread-return trampoline |
+
+`func_150ADAF0`'s handlers and the three shared return points are better left
+inside their spans: they are reached only by branches and table jumps from the
+routine that owns them.
+
+## Can a routine be built from a known source?
+
+Not as things stand.
+
+- **`func_800079D8`, `func_80007A24`:** their instructions are those of
+  `__osEnqueueThread` and `__osPopThread` in `lib/ultralib/src/os/exceptasm.s`,
+  in source order. The library object built from that file
+  (`lib/ultralib/build/G/libultra_rom/src/os/exceptasm.o`) is not the same
+  bytes: the library's assembler pass reorders it and fills the delay slots
+  (`jr $ra` with the last `sw` in its slot), so only 13 of 18 and 2 of 4 words
+  are identical. The ROM has the unscheduled form, with `nop` in every slot.
+- **They cannot be linked as an object of their own.** Both start off boundary
+  inside one object that runs from `0x800071D0` to `0x80007DA0`. The rest of
+  that object is Rare's changed copy of the same file: 59% of
+  `func_800071D0`'s words match the library's `__osException`, 60% of
+  `func_80007A38`'s match `__osDispatchThread`, 33% of `func_8000777C`'s match
+  `__osEnqueueAndYield`.
+- **What would work** is a maintained assembly file for that whole object,
+  written from `exceptasm.s` with Rare's changes and assembled without
+  reordering, in the way `src/debugger/tlb.s` is maintained. That is a rewrite
+  to be proven against the ROM, not a library build, and it needs a decision
+  on whether maintained assembly is wanted for main.
+- **No other routine has an original source.** The Perfect Dark and GoldenEye
+  files are other projects' extracted assembly. The libultra `mgu` routines
+  are different code.
+
 ## Doubtful routines
 
 ### Likely: `func_150A6760` (256 bytes)
@@ -417,6 +550,7 @@ doubtful routines, and supplied the fall-through argument for
 ./conker game-asm --profile us
 python3 scripts/original_asm_audit.py                # control counts and all 100 routines
 python3 scripts/original_asm_audit.py --groups       # object chains
+python3 scripts/original_asm_audit.py --pieces       # spans cut at uncrossed exits
 python3 scripts/original_asm_audit.py --detail func_150A6760
 python3 scripts/original_asm_audit.py --control J    # matched C functions showing a marker
 python3 scripts/original_asm_audit.py --elf build/x/*.o   # the same markers over test objects

@@ -10,6 +10,7 @@ control: a marker says something only when matched C never shows it.
     python3 scripts/original_asm_audit.py --control J  # matched functions with J
     python3 scripts/original_asm_audit.py --elf a.o b.o  # .text of test objects
     python3 scripts/original_asm_audit.py --groups     # object chains by alignment
+    python3 scripts/original_asm_audit.py --pieces     # spans cut at uncrossed returns
 
 Needs the owned ROM and build/game-reference/us/game.code.bin (./conker game-asm).
 """
@@ -617,6 +618,65 @@ def groups(image):
     print(f'chains mixing matched C and original_asm: {mixed}')
 
 
+PROOF = ('P', 'S', 'T', 'C', 'NR', 'XJ', 'XB', 'XR', 'FM', 'R', 'RC', 'W', 'WG', 'WK', 'KA', 'KB')
+OTHER = ('J', 'F', 'KM', 'GO', 'D')
+
+
+def call_sites(image):
+    """jal targets and data words by address: who enters an interior address."""
+    calls, words = collections.Counter(), collections.Counter()
+    for item, us, vram in image.functions():
+        for w in words_of(image.read(item['overlay'], vram, us['size_bytes'])):
+            if w >> 26 == 3:
+                calls[(w & 0x3FFFFFF) << 2] += 1
+    for data in (image.game, image.rom[:0x42450]):
+        for (w,) in struct.iter_unpack('>I', data[:len(data) & ~3]):
+            if 0x15000000 <= w < 0x15200000:
+                words[w] += 1
+            elif 0x80000000 <= w < 0x80042450 or 0x10000000 <= w < 0x10042450:
+                words[w & 0x0FFFFFFF] += 1
+    return calls, words
+
+
+def pieces(image, only=None):
+    """Cut each original_asm span after every unconditional exit no branch crosses."""
+    calls, words = call_sites(image)
+    for item, us, vram in image.functions():
+        if us['state'] != 'original_asm' or (only and us['symbol'] not in only):
+            continue
+        data = image.read(item['overlay'], vram, us['size_bytes'])
+        code = [decode(vram + 4 * k, w) for k, w in enumerate(words_of(data))]
+        end = vram + len(data)
+        spans = [(i.a, i.t) for i in code if i.t is not None and i.n not in CALLS and vram <= i.t < end]
+        cuts = [vram]
+        for k, i in enumerate(code[:-2]):
+            leaves = i.n in ('jr', 'eret') or (i.n == 'j' and not vram <= i.t < end) or (
+                i.w >> 16 == 0x1000 and not vram <= i.t < end)
+            after = code[k + 2].a if i.n != 'eret' else code[k + 1].a
+            if leaves and not any(min(a, t) < after <= max(a, t) for a, t in spans):
+                cuts.append(after)
+        cuts = sorted(set(cuts)) + [end]
+        rows = []
+        for start, stop in zip(cuts, cuts[1:]):
+            body = words_of(data[start - vram:stop - vram])
+            while body and body[-1] == 0 and len(body) > 1 and decode(0, body[-2]).n not in ('jr', 'j', 'jal', 'jalr') \
+                    and decode(0, body[-2]).t is None:
+                body.pop()
+            if not any(body):
+                continue
+            key = start & 0x0FFFFFFF if item['overlay'] == 'main' else start
+            _, hits = analyse(start, body)
+            proof = ' '.join(f'{m}{len(hits[m])}' for m in PROOF if m in hits)
+            other = ' '.join(f'{m}{len(hits[m])}' for m in OTHER if m in hits)
+            rows.append((start, 4 * len(body), calls[key & 0x0FFFFFFF if item['overlay'] != 'main' else key],
+                         words[key], proof, other))
+        if len(rows) > 1 or (only and us['symbol'] in only):
+            print(us['symbol'], us['size_bytes'])
+            for start, size, jal, word, proof, other in rows:
+                flag = '' if proof else ('  <-- no proof marker' if not other else '  <-- only ' + other)
+                print(f'  0x{start:08X} {size:5} bytes  jal {jal:3}  data words {word:2}  [{proof}] ({other}){flag}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--detail', nargs='+', metavar='FUNC')
@@ -624,6 +684,7 @@ def main():
     parser.add_argument('--json', type=Path)
     parser.add_argument('--elf', nargs='+', type=Path)
     parser.add_argument('--groups', action='store_true')
+    parser.add_argument('--pieces', nargs='*', metavar='FUNC')
     args = parser.parse_args()
     if args.elf:
         total = collections.Counter()
@@ -641,6 +702,9 @@ def main():
     image = Image(ROOT)
     if args.groups:
         groups(image)
+        return 0
+    if args.pieces is not None:
+        pieces(image, args.pieces)
         return 0
     control, control_names, audited = collections.Counter(), collections.defaultdict(list), []
     matched = 0
