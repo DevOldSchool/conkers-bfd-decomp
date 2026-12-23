@@ -45,6 +45,7 @@ boundary itself is not changed here.
 | `game_data_80091AF0.c` | `0x80091AF0`-`0x80091D18` | 552 | `game_2DF70` | two `s32` tables of 69 sizes, one per level |
 | `game_data_800A6080.c` | `0x800A6080`-`0x800A6200` | 384 | display lists of `game_185560` | 24 vertices in five arrays |
 | `game_data_8009FF40.c` | `0x8009FF40`-`0x8009FFD0` | 144 | `game_E8C10` | three tables of four points |
+| `game_data_800A21A0.c` | `0x800A21A0`-`0x800A224F` (placed to `0x800A2250`) | 175 | `game_12F400` | seven start points, seven end points, seven styles |
 | `game_data_8009CDD0.c` | `0x8009CDD0`-`0x8009D915` (placed to `0x8009D918`) | 2,885 | `game_AEB40`, `game_5D2C0`, `game_981E0`, `game_58F80`, `game_AB760` | five model index lists, 178 sixteen-byte entries behind 175 lists, five list numbers |
 | `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
 | `game_data_800A3880.c` | `0x800A3880`-`0x800A3C24` | 932 | `game_15F680` | 233 `s32` bank 09 asset indices, one per model resource number |
@@ -153,3 +154,16 @@ through `extern` declarations, then eight zero bytes. That is the order of a
 second object whose first function is at or before `func_150BD740`: constants
 first, then its literals. The unit boundary is not changed here; the six float words stay
 unassigned.
+
+`game_data_800A21A0.c`: `func_151026BC` of `game_12F400` adds `arg2 * 0xC` to
+the two point tables and indexes the style bytes with `arg2`, and passes all
+three to `func_15100600` of `game_12DAB0`, which copies the points as `Vec3f`
+and takes the style as `u8`. Each point table fills `0x54` bytes, seven rows;
+the callers pass 3, 4, 5 and 6. Seven style bytes and one zero byte follow.
+The tables follow `game_12CCF0`'s literals (which end at `0x800A219C`) and
+stand directly before `game_12DAB0`'s first literal (`0x800A2250`).
+`game_12F400`'s own literals stand later, at `0x800A228C`. As the units stand,
+the order rule allows `game_12DAB0`'s object or one of the three units linked
+before it without `.rodata` (`game_12D630`, `game_12D7E0`, `game_12D7F0`); an
+object of its own at that place is as possible. The bytes do not say which,
+and none of the four units refers to the tables.
