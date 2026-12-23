@@ -133,8 +133,8 @@ their own and that include `globals.h` (`game_157840`, `game_20AE20`,
 `game_20B0D0`, `game_33990`, `game_49D30`, `game_64120`, `game_C8950`,
 `game_CD5A0`, `game_E4070`). Eight give one object for all 256 counts.
 `game_157840.c` does not: with 141 to 145 more declarations in `globals.h` its
-object changes. It is unchanged here and builds; it needs the same treatment
-before the header grows or shrinks into that range. `init_34E0.c` and
+object changes. It has the same treatment now:
+[game unit-defined globals](../../data-layout/game_unit_defined_globals.md). `init_34E0.c` and
 `game_45B80.c` already carry the note and do not include `globals.h`.
 
 ### The empty function at `0x5298`

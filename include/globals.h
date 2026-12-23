@@ -7,6 +7,7 @@
 #include "game_main_loop.h"
 #include "main_vi.h"
 #include "main_sched.h"
+#include "game_157840.h"
 
 /*
  * Globals that matched C uses, each declared once (docs/code-rules.md, R2).
@@ -245,9 +246,6 @@ extern void (*D_80088C64[])(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *)
 /* src/done/game/game_121A20.c */
 extern ParticleChoices D_80088B20[];
 
-/* src/done/game/game_13BB20.c */
-extern u8 D_80089120[];
-
 /* src/done/game/game_13D350.c */
 extern s32 *D_800891BC[];
 
@@ -265,9 +263,6 @@ extern s16 D_80089550;
 extern f32 D_80089560[];
 extern f32 D_80089570[];
 extern f32 D_80089580[];
-
-/* src/done/game/game_157840.c */
-extern f32 D_800895B0;
 
 /* src/done/game/game_15D730.c */
 extern void (*D_80089814[])(void);
@@ -979,7 +974,6 @@ extern s16 D_80089264[][6];
 extern s16 D_80089268[][6];
 extern s32 D_800894B0;
 extern u8 D_800895D0[];
-extern DepthEncoding D_80089630[8];
 extern s32 D_8008A084[];
 extern s32 D_8008A0B4[];
 extern u8 D_8008A160[];
@@ -2555,14 +2549,6 @@ extern f32 D_800A35A4;
 extern f32 D_800A35A8;
 extern f32 D_800A35AC;
 extern f32 D_800A3610;
-extern f32 D_800A367C;
-extern f32 D_800A3680;
-extern f32 D_800A3684;
-extern f32 D_800A3688;
-extern f32 D_800A368C;
-extern f32 D_800A3690;
-extern f32 D_800A3694;
-extern f32 D_800A3698;
 extern f32 D_800A3720;
 extern f32 D_800A3730;
 extern f32 D_800A3844;
@@ -3669,7 +3655,6 @@ extern u8 D_800C3662;
 extern u8 D_800C3663;
 extern s32 D_800C3668[];
 extern u8 D_800C3670;
-extern u8 D_800C3671;
 extern u8 D_800C3672;
 extern f32 D_800C3674;
 extern f32 D_800C3678;
@@ -3791,9 +3776,6 @@ extern f32 D_800CBD94;
 extern f32 D_800CBD98;
 extern s32 D_800CBD9C;
 extern u16 D_800CBDA0[];
-extern u8 D_800CBDD2;
-extern u8 D_800CBDD3;
-extern u8 D_800CBDD4;
 extern f32 D_800CBDD8;
 extern f32 D_800CBDDC;
 extern f32 D_800CBDF4;
@@ -4219,8 +4201,6 @@ extern f32 D_800DC004;
 extern struct108 *D_800DC010;
 extern CameraPoint *D_800DC020;
 extern CameraPoint *D_800DC024;
-extern u8 D_800DC204[];
-extern u8 D_800DC206[];
 extern u32 D_800DC290[];
 extern ViewCommandQueue *D_800DC2B0;
 extern CameraShake D_800DC2C0[];
