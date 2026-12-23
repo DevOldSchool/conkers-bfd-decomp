@@ -13,7 +13,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_connected_controller_groups.md
  */
 
-/* The four team colours of the multiplayer score display (RGBA) and the printf formats and one-character labels that game_215960 prints through func_15042D94.
+/* The four team colours of the multiplayer score display (four bytes each; the readers use the first three as
+ * red, green and blue) and the printf formats and one-character labels that game_215960 prints through func_15042D94.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u8 D_800ABA90[4][4] = { { 255, 0, 0, 255 }, { 0, 0, 255, 255 }, { 0, 255, 0, 255 }, { 255, 255, 0, 255 } };
