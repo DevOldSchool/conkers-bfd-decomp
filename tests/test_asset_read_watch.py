@@ -55,6 +55,32 @@ class AssetReadWatchTest(unittest.TestCase):
             self.assertIn(name, groups)
         self.assertIn(2873, flats)
 
+    def test_summary_counts_coverage_and_readers_per_table(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "map.json").write_text(json.dumps({"groups": {
+                "bank0C-child4-00": {"label": "read by no code we can find", "ranges": [[100, 102], [124, 126], [900, 902]]},
+            }}), encoding="utf-8")
+            records = [
+                {"ev": "scene-load", "scene": 5, "vi": 10},
+                {"ev": "transfer", "rom": 100, "size": 48, "whole_ranges": {"bank0C-child4-00": 2}},
+                {"ev": "watch-closed", "fixed": None, "groups": ["bank0C-child4-00"], "scene": 5, "vi_from": 10, "vi_to": 70,
+                 "reads": 9, "uncredited_reads": 0, "undecoded": 0,
+                 "by_pc": [{"pc": "150174F4", "insn": "lhu t0,2(a3)", "count": 9, "offsets": [2, 26]}]},
+                {"ev": "hang", "kind": "no controller read", "scene": 5, "vi": 600},
+                {"ev": "end", "why": "hang", "vi": 600},
+            ]
+            (root / "trace.jsonl").write_text("\n".join(json.dumps(item) for item in records) + "\n{\"ev\": \"tr", encoding="utf-8")
+            summary = watch.summarise([str(root / "trace.jsonl")], str(root / "map.json"))
+        group = summary["groups"]["bank0C-child4-00"]
+        self.assertEqual((3, 2, [2], 1, 60, 9, 0), (group["ranges"], group["ranges_loaded"], group["ranges_never_loaded"],
+                                                    group["scenes_watched"], group["vi_watched"],
+                                                    group["reads_of_other_bytes"], group["reads_of_uncredited_bytes"]))
+        self.assertEqual([{"pc": "150174F4", "insn": "lhu t0,2(a3)", "count": 9, "offsets": [2]}],
+                         summary["readers"]["bank0C-child4-00"])
+        self.assertEqual([5], summary["scenes_loaded"])
+        self.assertEqual("hang", summary["runs"][0]["end"])
+
     def test_public_command_uses_an_ephemeral_container(self) -> None:
         script = (ROOT / "scripts" / "conker.sh").read_text(encoding="utf-8")
         case = script.split("    asset-read-watch)", 1)[1].split("        ;;", 1)[0]

@@ -116,9 +116,88 @@ def ranges_in_transfer(
     return found
 
 
+# Record stride of each watched table; a bank 15 container is not an array of records.
+RECORD_STRIDE = {"bank0C-child2-1C": 68, "bank0C-child4-00": 24, "bank0C-child4-0C": 24, "bank0C-child8-06": 24}
+
+
+def summarise(paths: list[str], map_path: str) -> dict[str, Any]:
+    """Reduce traces to coverage per group and the instructions that read each table."""
+    ranges, _flats = load_ranges(map_path)
+    starts = [item[0] for item in ranges]
+    longest = max(item[1] - item[0] for item in ranges)
+    totals = collections.Counter(item[2] for item in ranges)
+    loaded: dict[str, set[int]] = collections.defaultdict(set)
+    scenes: dict[str, set[int]] = collections.defaultdict(set)
+    numbers: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
+    readers: dict[str, dict[tuple[str, str], dict[str, Any]]] = collections.defaultdict(dict)
+    runs, hangs, flat_targets, fixed, uncredited, flats = [], [], [], [], [], set()
+    scene_loads: collections.Counter[int] = collections.Counter()
+    for path in paths:
+        run: dict[str, Any] = {"trace": Path(path).name, "scenes": [], "forced": []}
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                continue   # a run that was killed can end in a partial line
+            event = record["ev"]
+            if event == "start":
+                run["presses"] = len(record.get("presses", []))
+            elif event == "scene-load":
+                run["scenes"].append(record["scene"])
+                scene_loads[record["scene"]] += 1
+            elif event == "forced-scene":
+                run["forced"].append(record["scene"])
+            elif event == "transfer":
+                for start, end, group, index in ranges_in_transfer(ranges, starts, longest, record["rom"], record["size"]):
+                    if start >= record["rom"] and end <= record["rom"] + record["size"]:
+                        loaded[group].add(index)
+            elif event == "watch-closed" and record["fixed"] is None:
+                table = "+".join(record["groups"])
+                stride = RECORD_STRIDE.get(record["groups"][0])
+                for group in record["groups"]:
+                    numbers[group]["watches"] += 1
+                    numbers[group]["vi_watched"] += record["vi_to"] - record["vi_from"]
+                    numbers[group]["reads_of_other_bytes"] += record["reads"] - record["uncredited_reads"]
+                    numbers[group]["reads_of_uncredited_bytes"] += record["uncredited_reads"]
+                    numbers[group]["undecoded_reads"] += record["undecoded"]
+                    scenes[group].add(record["scene"])
+                for row in record["by_pc"]:
+                    entry = readers[table].setdefault((row["pc"], row["insn"]), {"count": 0, "offsets": set()})
+                    entry["count"] += row["count"]
+                    entry["offsets"].update(offset % stride if stride else offset for offset in row["offsets"])
+            elif event == "watch-closed":
+                fixed.append({"label": record["fixed"], "trace": run["trace"], "readers": record["by_pc"]})
+            elif event == "uncredited-read":
+                uncredited.append({key: record[key] for key in ("pc", "insn", "ea", "width", "ra", "ranges", "scene", "vi",
+                                                              "buffer_equal_bytes", "buffer_size")} | {"trace": run["trace"]})
+            elif event == "hang":
+                hangs.append({"trace": run["trace"], "kind": record["kind"], "scene": record["scene"], "vi": record["vi"]})
+            elif event == "flat-target-load":
+                flat_targets.append({"id": record["id"], "scene": record["scene"], "vi": record["vi"], "ra": record["ra"],
+                                     "trace": run["trace"]})
+            elif event == "flat-loads":
+                flats.update(record["ids"])
+            elif event == "end":
+                run["end"], run["vi"] = record["why"], record["vi"]
+        runs.append(run)
+    groups = {}
+    for group in sorted(totals):
+        groups[group] = {"ranges": totals[group], "ranges_loaded": len(loaded[group]),
+                         "ranges_never_loaded": [index for index in range(totals[group]) if index not in loaded[group]][:64],
+                         "scenes_watched": len(scenes[group]), **{key: numbers[group][key] for key in (
+                             "watches", "vi_watched", "reads_of_other_bytes", "reads_of_uncredited_bytes", "undecoded_reads")}}
+    tables = {table: [{"pc": pc, "insn": text, "count": entry["count"], "offsets": sorted(entry["offsets"])}
+                      for (pc, text), entry in sorted(found.items())] for table, found in sorted(readers.items())}
+    return {"schema_version": 1, "profile": "us", "map": map_path, "runs": runs, "hangs": hangs,
+            "scenes_loaded": sorted(scene_loads), "groups": groups, "readers": tables,
+            "uncredited_reads": uncredited, "flat_target_loads": flat_targets, "fixed_watch_readers": fixed,
+            "distinct_flats_inflated": len(flats)}
+
+
 def parse_arguments(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--output", required=True, help="JSON Lines trace under build/")
+    parser.add_argument("--output", required=True, help="JSON Lines trace under build/, or the summary with --summarise")
+    parser.add_argument("--summarise", nargs="+", metavar="TRACE", help="reduce recorded traces instead of running the game")
     parser.add_argument("--map", default=DEFAULT_MAP)
     parser.add_argument("--headless", action="store_true", help="dummy video; the game stalls after its first frame")
     parser.add_argument("--seconds", type=int, default=600, help="wall-clock limit")
@@ -515,6 +594,16 @@ def run(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_arguments(sys.argv[1:] if argv is None else argv)
+    if os.environ.get("HOME", "/") == "/":
+        # The ephemeral container is read-only apart from /tmp; the core wants a data directory.
+        os.environ["HOME"] = "/tmp/asset-read-watch-home"
+        os.makedirs(os.environ["HOME"], exist_ok=True)
+    if args.summarise:
+        if "build" not in Path(args.output).parts:
+            raise SystemExit("summary output must be under build/")
+        Path(args.output).write_text(json.dumps(summarise(args.summarise, args.map), indent=1, sort_keys=True) + "\n",
+                                     encoding="utf-8")
+        return 0
     if not args.headless and not os.environ.get("DISPLAY"):
         # Angrylion needs a presentation surface; xvfb-run must not be the container's first process.
         import subprocess
