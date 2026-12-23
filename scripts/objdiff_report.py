@@ -508,6 +508,42 @@ def game_assembly_unit(unit: dict) -> bool:
             and objdiff_data_targets.maintained_game_object(ROOT / unit['source']) is not None)
 
 
+def game_assembly_refusal(unit: dict) -> str | None:
+    """Why a data unit of a source in ``GAME_ASSEMBLY_DATA`` gets no copy of its assembled object, or None.
+
+    The C scaffold of such a source defines none of the data, so nothing but
+    `game_assembly_unit` compares it. A unit of that source that holds data
+    and is not selected (another ``kind`` or ``candidate_origin`` than
+    ``objdiff_data_targets.prepare_candidates`` and
+    ``objdiff_ownership.group_units`` leave today, a ``source`` that still
+    names the ``.s`` file, a missing file or candidate) would keep its raw
+    candidate with no trace; the caller records this reason instead.
+
+    None for a selected unit, for any other source, and for a unit without
+    data ranges: the routine of the file is its own original-assembly unit
+    under the same source and has no data to compare.
+    """
+    source = unit.get('source') or ''
+    listed = Path(source).with_suffix('.c').as_posix() if source else ''
+    if listed not in objdiff_data_targets.GAME_ASSEMBLY_DATA or not unit.get('data_ranges'):
+        return None
+    if source != listed:
+        reason = f'its source is {source}, not the listed {listed}'
+    elif unit.get('overlay') != 'game':
+        reason = f"its overlay is {unit.get('overlay')}, not game"
+    elif unit.get('kind') != 'external_payload':
+        reason = f"its kind is {unit.get('kind')}, not external_payload"
+    elif unit.get('candidate_origin') != 'actual_build_object':
+        reason = f"its candidate_origin is {unit.get('candidate_origin')}, not actual_build_object"
+    elif objdiff_data_targets.maintained_game_object(ROOT / source) is None:
+        reason = 'its maintained assembly file is missing'
+    elif not unit.get('base_path'):
+        reason = 'it has no candidate object'
+    else:
+        return None
+    return 'unit of GAME_ASSEMBLY_DATA is not compared through its assembled object: ' + reason
+
+
 def game_assembly_layout(unit: dict, raw: bytes, manifest: dict, functions: dict,
                          declared_extents: dict | None = None) -> tuple:
     """Linked pieces of the object assembled from a maintained GAME assembly file.
@@ -618,7 +654,11 @@ def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
     entry that addresses the object's own code is named ``func_<linked
     address>``. The copy is used only after the verifier found every such
     address in the linked image; otherwise the unit keeps the assembled object
-    as it is, with the reason in ``comparison_copy_error``.
+    as it is, with the reason in ``comparison_copy_error``. A data unit of a
+    listed source that `game_assembly_unit` does not select is recorded the
+    same way (`game_assembly_refusal`) and gets no other copy. An assembled
+    unit takes this path whether or not it is marked ``complete``: the
+    completed-owner path is for compiled objects only.
     """
     image_path = 'build/game-integrated/us/game.data.bin'
     symbol_path = 'config/symbols/game-us.txt'
@@ -626,6 +666,10 @@ def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
     for unit, config in zip(units, configs, strict=True):
         ranges = unit.get('data_ranges') or []
         assembled = game_assembly_unit(unit)
+        refusal = game_assembly_refusal(unit)
+        if refusal is not None:
+            unit['comparison_copy_error'] = refusal
+            continue
         if not (unit.get('overlay') == 'game' and (unit.get('kind') == 'source' or assembled) and ranges
                 and unit.get('base_path')):
             continue

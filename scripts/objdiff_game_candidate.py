@@ -30,6 +30,8 @@ named tables instead: labels without a size, named ``jtbl_<address>_game`` as
 the code disassembly names them, with entries ``.text + offset``. Its copy
 gives each label the reference's name and extent and names each entry
 ``func_<linked address>`` (`table_renames`, `label_extents`, `code_words`).
+A label of such an object that states an address, ``jtbl_<address>_game`` or
+``D_<address>``, must be linked at that address (`stated_addresses`).
 
 No reference object, splat output or ROM byte is read. ``verify`` re-derives
 every permitted change, and checks the copy against the linked GAME data image
@@ -43,9 +45,17 @@ import hashlib
 import re
 import struct
 
-from linked_aliases import GAME_TABLE
 from objdiff_candidate import AnnotationError, Elf, add_labels, rs, rt, signed16
 
+# The GAME code disassembly's name for a jump table; the name states the linked
+# address of the table. This is linked_aliases.GAME_TABLE, repeated here so that
+# this module imports nothing but objdiff_candidate (linked_aliases loads yaml
+# and the compile and layout modules); tests/test_objdiff_game_candidate.py
+# keeps the two equal.
+GAME_TABLE = re.compile(r'jtbl_([0-9A-Fa-f]{8})_game')
+# A data label named by its linked address, as a maintained assembly file
+# writes it (`stated_addresses`).
+DATA_LABEL = re.compile(r'D_([0-9A-Fa-f]{8})')
 BASE_SYMBOL = re.compile(r'__game_rodata_(\w+)_([0-9a-f]+)_base')
 # Sections whose objects IDO can leave unnamed: literals, tables, statics.
 DATA_SECTION = re.compile(r'\.rodata(\.\w+)?|\.data')
@@ -98,9 +108,9 @@ class Layout:
         # The object is assembled from a maintained assembly file, not compiled:
         # its data labels record no size, its tables are named as the code
         # disassembly names them and their entries are `.text + offset`. Only
-        # then do `table_renames`, `label_extents` and `code_words` apply; a
-        # compiled object's copy is the same with or without this module's
-        # handling of assembled objects.
+        # then do `table_renames`, `stated_addresses`, `label_extents` and
+        # `code_words` apply; a compiled object's copy is the same with or
+        # without this module's handling of assembled objects.
         self.assembled = assembled
         self.pieces = {name: sorted(tuple(piece) for piece in items) for name, items in pieces.items()}
         for name, items in self.pieces.items():
@@ -546,6 +556,33 @@ def table_renames(obj: Elf, layout: Layout, taken: set[str]) -> dict[int, str]:
     return result
 
 
+def stated_addresses(obj: Elf, layout: Layout) -> list[str]:
+    """Assembled data labels named ``D_<address>``, each linked at exactly that address.
+
+    A maintained assembly file names a data label by the address the ROM has
+    it at, and the copy keeps that name. Nothing else ties the name to the
+    place: the placed bytes are compared with the image position by position
+    whatever the labels are called, so a label that stands four bytes from
+    where its name says would pass `verify` and reach the comparison with a
+    name that is not true of its bytes. As for ``jtbl_<address>_game``
+    (`table_renames`), a label that states another address than the one it is
+    linked at, or that lies outside the placed payload, fails closed.
+    """
+    result = []
+    if not layout.assembled:
+        return result
+    for name, value, _, info, _, section in obj.symbols:
+        match = DATA_LABEL.fullmatch(name)
+        if (match is None or info & 15 == 3 or not 0 < section < len(obj.names)
+                or not DATA_SECTION.fullmatch(obj.names[section])):
+            continue
+        linked = layout.address(obj.names[section], value)
+        if linked is None or linked != int(match[1], 16):
+            raise AnnotationError('data label is not linked at the address it states: ' + name)
+        result.append(name)
+    return result
+
+
 def code_target(obj: Elf, name: str, text: int, destination: int) -> tuple | None:
     """The candidate's own symbol that already carries a code word's new name, if any.
 
@@ -649,6 +686,7 @@ def canonicalize(candidate: bytes, layout: Layout) -> tuple[bytes, dict]:
     externs = extern_pointer_words(obj, layout)
     code = code_words(obj, layout)
     renamed = table_renames(obj, layout, {entry[0] for entry in added})
+    stated_addresses(obj, layout)
     if not added and not promoted and not resized and not externs and not sized and not code and not renamed:
         return candidate, {'symbols': [], 'destination_labels': []}
     labeled = rename(add_labels(promote(candidate, obj, {**promoted, **resized, **sized}), added), renamed)
@@ -706,14 +744,26 @@ def verify(before: bytes, after: bytes, layout: Layout, image: bytes, image_base
     placed piece of the copy, resolved at its linked address, to equal the
     verified linked GAME data image.
 
-    A name that states an address is resolved to that address for the image
-    comparison, never to the image's own word: a respelled ``D_<address>``, a
-    kept ``D_<address> + offset`` inside a declared extent, and, for an
-    assembled object, ``func_<address>`` (its respelled table entries and its
-    pointers to other units' routines). So the copy cannot carry such a name
+    Three kinds of word against another object are resolved for the image
+    comparison to the address their name states, never to the image's own
+    word: a respelled ``D_<address>``; a kept ``D_<address> + offset`` inside
+    a declared extent (the declared address plus the addend); and, in an
+    assembled object only, ``func_<address>``, both the respelled table
+    entries and the object's own pointers to other units' routines (the
+    address in the name plus the addend). The copy cannot carry one of these
     unless the linked, ROM-checked image holds that address in that word; this
     is the check that keeps a pointer to the wrong place from being compared
     as if it were the right one.
+
+    Every other word against an undefined symbol takes the image's own word,
+    so this function proves nothing about where it points. That includes a
+    ``D_<address>`` extern with a zero addend (or an addend
+    `extern_offset_words` does not read as an offset), a ``func_<address>``
+    word of a compiled object, and an extern with any other name. It is safe
+    only because the copy leaves such a word exactly as the object has it:
+    its relocation and its in-place addend must be unchanged here, so objdiff
+    compares the object's own symbol and addend with the reference's, and a
+    wrong one shows as a difference in the comparison itself.
     """
     left, right = Elf(before), Elf(after)
     symbols = discover(before, layout)
@@ -722,6 +772,9 @@ def verify(before: bytes, after: bytes, layout: Layout, image: bytes, image_base
     promoted = {**promotions(left, symbols), **resizes(left, symbols, layout),
                 **label_extents(left, symbols, layout)}
     renamed = table_renames(left, layout, {entry[0] for entry in added})
+    # The copy keeps every `D_<address>` label of an assembled object by name;
+    # the structure check below then holds the copy to the same names and places.
+    stated_addresses(left, layout)
     expected = [promoted.get(index, symbol) for index, symbol in enumerate(left.symbols)]
     expected = [(renamed.get(index, symbol[0]), *symbol[1:]) for index, symbol in enumerate(expected)]
     if (left.header != right.header or left.names != right.names
@@ -836,7 +889,9 @@ def verify(before: bytes, after: bytes, layout: Layout, image: bytes, image_base
                     value = (int(target[0][5:], 16) + right.word(section, offset)) & 0xFFFFFFFF
                 elif target[5] == 0:
                     # Another object's symbol: unchanged from the linker input, and
-                    # resolved by the integrated link that produced the image.
+                    # resolved by the integrated link that produced the image. This
+                    # takes the image's word and so proves nothing about the word;
+                    # the comparison itself shows the object's symbol and addend.
                     value = int.from_bytes(image[at + offset - start:at + offset - start + 4], 'big')
                 else:
                     owner_name = right.names[target[5]] if target[5] < len(right.names) else ''

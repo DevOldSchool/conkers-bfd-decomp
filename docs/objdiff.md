@@ -517,7 +517,13 @@ and passes them to the copy; the copy code reads no file. The verifier checks
 both spellings against the linked image: a kept word must hold the declared
 address plus its addend, a respelled word the address in its new name, so a
 word that points elsewhere than the ROM does fails either way and the unit
-keeps its raw candidate. (`game_1BC650`'s `D_8008D630` holds 19 pointers into
+keeps its raw candidate. Every other word against another object's symbol (a
+`D_<address>` with a zero addend, a `func_<address>` in a compiled object, an
+extern with any other name) is not checked that way: the verifier takes the
+image's own word for it and so proves nothing about where it points. That is
+safe only because the copy leaves such a word exactly as the object has it, so
+the comparison with the reference itself shows a wrong symbol or addend.
+(`game_1BC650`'s `D_8008D630` holds 19 pointers into
 the 0x5F0-byte `D_800A74D8`; respelled, 18 of them named `D_800A7528` and so
 on where the reference has `D_800A74D8 + 0x50`, and the unit's `.data` scored
 35%.) Main copies do not pass these declarations and respell as before.
@@ -534,6 +540,10 @@ scored 9.6%:
   is linked at exactly the address its name states
   (`linked_aliases.GAME_TABLE`, the rule the code comparison resolves such a
   name by). A label that states another address is refused.
+- A data label the file names `D_<address>` keeps its name, so it must be
+  linked at exactly that address too. The placed bytes are compared with the
+  image position by position whatever the labels are called; without this
+  rule a label four bytes from where its name says would pass the verifier.
 - A label without `.size` has size 0 in the object. The copy gives it the
   extent up to the next label of the section, or the end of the placed
   payload, as the reference sizes its symbols. No byte is left out.
@@ -556,9 +566,22 @@ ROM's has a name the image contradicts. It covers every relocated word of the
 tables, including the pointers to routines of other units, and the one plain
 word. If a step fails the unit keeps the assembled object as its candidate and
 `comparison_copy_errors` in `validation.json` gives the reason. Compiled
-objects are not affected: the three rules apply only to a layout marked
+objects are not affected: these rules apply only to a layout marked
 `assembled`, which `canonical_game_candidates` sets for the units of
 `GAME_ASSEMBLY_DATA` alone. Completion is not changed.
+
+The unit must be the one `prepare_candidates` and `group_units` produce for a
+listed source: a GAME `external_payload` unit whose candidate is the build's
+object and whose source is the listed `.c` scaffold beside the `.s` file. Each
+of its data ranges must be a whole `.data` or `.rodata`, one range per
+section. A data unit of a listed source that is anything else (another `kind`
+or `candidate_origin`, a source that still names the `.s` file, a missing
+file or candidate) gets no copy of any kind, and `comparison_copy_errors`
+says which condition failed; it does not silently keep its raw candidate.
+The file's routine, an original-assembly unit under the same source with no
+data ranges, is not a data unit and is passed over. An assembled unit takes
+this path whether or not it is marked complete; the path of completed
+compiled owners never applies to it.
 
 Completion and native matching are independent measures. Generation passes the
 verified eligibility through `metadata.complete` to stock objdiff, which computes
