@@ -1,29 +1,47 @@
-# Main text zero-tail classification at `0x226B0`
+# The zero words at main `0x226B0`: SDK `parameters.o`
 
-The 64-byte interval `0x226B0:0x226F0` is a known zero-filled text tail.
-It is outside the complete exact 592-byte `n_resample.o` ending at `0x226B0`
-and before independently matched `bzero.o` beginning at `0x226F0`; see the
-[existing object evidence](../libraries/libultrare_us_continued_reconstruction.md).
-The preceding resampler returns before this interval. All sixteen owned ROM
-words are zero. No conditional branch crosses the interval, no main/game
-J/JAL selects an interior address, and initialized main/game data has no
-pointer into it. These negative scans supplement the complete adjacent object
-proofs; they are not a claim of universal runtime unreachability.
+The 64 zero bytes at `0x226B0:0x226F0`, between `n_resample.o` and `bzero.o`,
+are the text of the SDK member `parameters.o`. The coordinating session
+decided on 2026-12-24, under the user's mandate, to place the archive member
+there. An earlier record classified the range as a zero-filled text tail
+with no owner; that record is kept at the end.
 
-The canonical profile classifies it as `data` with explicit `.text` linker
-ordering, preserving its exact position and all 64 bytes. The neutral name
-`main/data/padding_226B0` describes the storage, not its unknown original
-object owner. The independent raw-reference map remains unchanged. No function
-or source unit is invented for the tail, and no C-match credit is awarded.
+## Evidence
 
-This follows the text-resident data representation that the game data tail
-used until its owner was ruled on 2026-12-23:
-[game data tail](../boundaries/game/mapping/game_reconciled_text_data_tail_aa470.md). Full US ROM equality
-is required after regeneration, along with the map and metadata test suites.
+- `lib/ultralib/src/os/parameters.s` defines the boot parameters as absolute
+  symbols (`osTvType` at `0x80000300` to `osAppNMIBuffer` at `0x8000031C`) and
+  ends with `.space 0x40` for versions before 2.0I (`.space 0x60` from 2.0I).
+  Its only section content is that space.
+- The pinned 2.0G object
+  `lib/ultralib/build/G/libultra_rom/src/os/parameters.o` has a `.text` of 64
+  zero bytes, aligned to 16, and defines the eight absolute symbols.
+- Main uses those symbols: `0x8000030C` is loaded at `0x800011B0` and
+  `0x80000300` at `0x80024300`, for example. The link needs the member.
+- The range is directly before `bzero.o`, the first `libultra_2_0G` member of
+  the main link. GAME has the same 64 zero bytes at `0x1EF000`, directly
+  before `piread.o`, the first `libultra_2_0G` member of its link.
+- No C object can produce the range: IDO pads an object's text with at most
+  12 bytes.
 
-The range SHA-1 is `c8d7d0ef0eedfa82d2ea1aa592845b9a6d4b02b7`.
-Regeneration with this classification passes full US ROM equality at
-SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`.
+## Representation
 
-The final suite passes 1,071 tests (12 declared skips); metadata/progress and
-whitespace checks pass. Existing function and source-unit records are preserved.
+`config/profiles/us.yaml` has `[0x226B0, lib, libultra_2_0G, parameters, .text]`
+in place of the `data` entry `main/data/padding_226B0`. The Makefile adds
+`parameters` to the members of `libultra_2_0G.a` and no longer defines
+`osTvType`, `osRomBase`, `osResetType` and `osAppNMIBuffer` with `--defsym`:
+the member defines them. The link produces the 64 bytes from the archive.
+
+No function owns the range. The reference still shows `func_800226B0` there
+because splat reads the first zero word as a routine; it is not a function and
+is not registered. Totals do not change: the 64 bytes were already counted as
+code of the main range, and they move from "known zero-filled text tail" to
+library text.
+
+## Earlier record (superseded)
+
+The range was first classified as `data` with `.text` linker ordering under
+the name `main/data/padding_226B0`, on these negative results: the preceding
+resampler returns before it, no conditional branch crosses it, no main or
+GAME `j`/`jal` selects an address inside it, and initialized data has no
+pointer into it. Those results still hold. The range SHA-1 is
+`c8d7d0ef0eedfa82d2ea1aa592845b9a6d4b02b7`.

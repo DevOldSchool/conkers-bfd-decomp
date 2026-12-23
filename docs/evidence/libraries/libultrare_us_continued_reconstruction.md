@@ -69,8 +69,9 @@ the loop form, math declaration and macro temporary reproduced the object.
 quantization, fractional samples, decoder calls, and the packed command.
 Only the pull function is present: the reference's forwarding parameter helper
 is absent. The complete first candidate has 592 text bytes and ends at
-`0x226B0`. The following 64 zero bytes before `bzero.o` remain raw, outside
-this object's ownership. `n_resample2.c` supplies the immediately preceding
+`0x226B0`. The following 64 zero bytes before `bzero.o` are outside this
+object's ownership; they are the text of SDK `parameters.o`
+([record](../data-layout/main_text_zero_tail_226b0.md)). `n_resample2.c` supplies the immediately preceding
 two-function low-pass/scaling family; its first complete candidate matches
 with the Conker physical-voice offsets and filter parameter IDs 4/17/18/19.
 

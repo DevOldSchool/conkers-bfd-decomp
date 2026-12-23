@@ -15,7 +15,7 @@ the pinned compiler with the project flags.
 | main `0x39B0:0x39C0` | 16 | C object with one empty function | unit `init_39B0.c` |
 | main `0x50A0:0x5570` | 1,232 | one C object, six functions, own `.bss` | unit `init_50A0.c`, [below](#0x50a00x5570-scheduler-start-and-reset-thread) |
 | main `0x290D0:0x292F0` | 544 | RSP code built by `librsp` | [below](#0x290d00x292f0-rsp-code) |
-| main `0x226B0:0x226F0` | 64 | zero words, no routine | [below](#0x226b00x226f0-zero-words) |
+| main `0x226B0:0x226F0` | 64 | text of SDK `parameters.o` | [below](#0x226b00x226f0-zero-words) |
 | GAME `0xA9C40:0xAA470` | 2,096 | data of a handwritten assembly object | part of `src/game/game_D5650.s` by a maintainer ruling of 2026-12-23, [below](#game-0xa9c400xaa470-sine-table-and-format-strings) |
 
 ## How an object end is recognised
@@ -176,15 +176,15 @@ of the 544 bytes, and all 540 match in six functions.
 
 ## `0x226B0:0x226F0`: zero words
 
-The range is 64 zero bytes between `n_resample.o` and `bzero.o`, and the
-[zero-tail record](../../data-layout/main_text_zero_tail_226b0.md) already
-classifies it. IDO pads an object with at most 12 bytes, so the range is not
-the end of a C object. The report counts 4 bytes because splat ends `func_800226B0` at its first `nop`.
+The range is 64 zero bytes between `n_resample.o` and `bzero.o`. IDO pads an
+object with at most 12 bytes, so the range is not the end of a C object. The
+report counted 4 bytes because splat ends `func_800226B0` at its first `nop`.
 
-GAME has the same 64 zero bytes before the SDK object `piread`, recorded as
-original assembly `func_151EF000`. The same treatment is possible here, but it
-needs a `size:0x40` label for `func_800226B0` and the maintainer's approval of
-the state. Until then the 4 bytes stay unassigned.
+On 2026-12-24 the owner was found: the SDK member `parameters.o`, whose text
+is 64 zero bytes before 2.0I. The
+[record](../../data-layout/main_text_zero_tail_226b0.md) has the evidence, and
+the link now takes the bytes from the archive member. GAME has the same member
+at `0x1EF000`, before `piread`.
 
 ## GAME `0xA9C40:0xAA470`: sine table and format strings
 

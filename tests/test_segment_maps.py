@@ -176,7 +176,7 @@ class SegmentMapTests(unittest.TestCase):
         for old_version in ("I", "L"):
             self.assertNotIn(f"libultra_2_0{old_version}", main_map)
             self.assertNotIn(f"libultra_2_0{old_version}", game_map)
-        self.assertEqual(104, main_map.count("libultra_2_0G,"))
+        self.assertEqual(105, main_map.count("libultra_2_0G,"))
         self.assertEqual(4, main_map.count("libultra_2_0G_d,"))
         self.assertEqual(22, game_map.count("libultra_2_0G,"))
         self.assertEqual(16, game_map.count("libultrare,"))
@@ -203,16 +203,21 @@ class SegmentMapTests(unittest.TestCase):
     def test_production_source_tree_has_no_fixture_directory(self) -> None:
         self.assertFalse((ROOT / "src" / "fixtures").exists())
 
-    def test_main_zero_tail_is_text_ordered_data_without_function_credit(self) -> None:
+    def test_main_zero_words_before_bzero_are_the_sdk_parameters_member(self) -> None:
+        # parameters.o ends with 64 zero bytes of text before 2.0I; it is the
+        # first libultra member of the link. No function owns the range.
         profile = load_profile(ROOT / "config/profiles/us.yaml")
         main = next(segment for segment in profile["segments"] if segment.get("name") == "main")
         entries = main["subsegments"]
         index = next(i for i, entry in enumerate(entries)
-                     if isinstance(entry, dict) and entry.get("start") == 0x226B0)
-        self.assertEqual({"start": 0x226B0, "type": "data", "name": "main/data/padding_226B0",
-                          "linker_section_order": ".text"}, entries[index])
+                     if isinstance(entry, list) and entry[0] == 0x226B0)
+        self.assertEqual([0x226B0, "lib", "libultra_2_0G", "parameters", ".text"], entries[index])
         self.assertEqual([0x22460, "lib", "libultrare", "n_resample", ".text"], entries[index - 1])
         self.assertEqual([0x226F0, "lib", "libultra_2_0G", "bzero", ".text"], entries[index + 1])
+        self.assertIn(".space 0x40", (ROOT / "lib/ultralib/src/os/parameters.s").read_text())
+        makefile = (ROOT / "Makefile").read_text()
+        for symbol in ("osTvType", "osRomBase", "osResetType", "osAppNMIBuffer"):
+            self.assertNotIn(f"--defsym={symbol}=", makefile)
         functions = json.loads((ROOT / "progress/functions.json").read_text())["functions"]
         for function in functions:
             region = function.get("regions", {}).get("us")

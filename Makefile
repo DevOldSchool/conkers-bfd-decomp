@@ -280,10 +280,6 @@ PROFILE_LIB_LDFLAGS_us := \
 	--defsym=__osDispatchThread=0x80007A38 \
 	--defsym=__osExceptionPreamble=0x100071D0 \
 	--defsym=osMapTLBRdb=0x80008120 \
-	--defsym=osTvType=0x80000300 \
-	--defsym=osRomBase=0x80000308 \
-	--defsym=osResetType=0x8000030C \
-	--defsym=osAppNMIBuffer=0x8000031C \
 	--defsym=__osPiDevMgr=0x8002AB50 \
 	--defsym=__osPiTable=0x8002AB6C \
 	--defsym=__osHwIntTable=0x8002AC70 \
@@ -1007,7 +1003,7 @@ profile-libs:
 		$(addprefix $(ULTRALIB_DIR)/build/G/libultra_rom/src/io/,$(addsuffix .o,ai aigetstat aisetfreq contpfs contramread contramwrite contreaddata controller crc epirawdma leodiskinit leointerrupt pfschecker pfsinit pfsisplug piacs pidma pigetcmdq pigetstat pirawdma pirawread si siacs sirawdma sirawread sirawwrite sp spgetstat sprawdma spsetpc spsetstat sptaskyield sptaskyielded vi viblack vigetcurrcontext vigetcurrframebuf vigetnextframebuf visetevent visetmode viswapbuf viswapcontext)) \
 		$(addprefix $(ULTRALIB_DIR)/build/G/libultra_rom/src/libc/,$(addsuffix .o,bcopy bzero ldiv ll string xlitob)) \
 		$(addprefix $(ULTRALIB_DIR)/build/G/libultra_rom/src/gu/,$(addsuffix .o,libm_vals sinf sqrtf)) \
-		$(addprefix $(ULTRALIB_DIR)/build/G/libultra_rom/src/os/,$(addsuffix .o,createmesgqueue destroythread getcount getsr getthreadpri gettime interrupt invaldcache invalicache jammesg maptlb probetlb recvmesg sendmesg setcompare seteventmesg setfpccsr sethwinterrupt setintmask setsr setthreadpri settimer startthread stopthread thread timerintr unmaptlb virtualtophysical writebackdcache writebackdcacheall)) \
+		$(addprefix $(ULTRALIB_DIR)/build/G/libultra_rom/src/os/,$(addsuffix .o,createmesgqueue destroythread getcount getsr getthreadpri gettime interrupt invaldcache invalicache jammesg maptlb parameters probetlb recvmesg sendmesg setcompare seteventmesg setfpccsr sethwinterrupt setintmask setsr setthreadpri settimer startthread stopthread thread timerintr unmaptlb virtualtophysical writebackdcache writebackdcacheall)) \
 		$(addprefix $(ULTRALIB_DIR)/build/G/libultra_rom/src/vimodes/,$(addsuffix .o,vimodepallan1 vimodempallan1 vimodentsclan1)) \
 		"$(PROFILE_LIB_DIR_us)/libultra-members/initialize.o"
 	rm -f "$(PROFILE_LIB_GD_us)"
