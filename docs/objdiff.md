@@ -209,6 +209,22 @@ Only zero-filled gaps are permitted. `coverage.json` records each gap's offsets
 and reconciles native symbol bytes plus excluded zero bytes with the complete
 mapped text size. No function is resized to include padding or improve a score.
 
+An SDK member's text without a label is counted the same way. `parameters.o`
+is 64 zero bytes of text with no symbol: the reference names only its first
+word, so the report counts 4 bytes and excludes 60 as zero fill, in main and
+in GAME. All 64 bytes are still linked from the archive member and compared in
+the image check. Until 2026-12-24 GAME's 64 bytes were an inventory function
+(`func_151EF000`, labelled with `size:0x40`) and were counted in full and
+unmatched; main's were always 4. Placing the member therefore changed the code
+total from 2,246,388 to 2,246,328 bytes and matched code from 2,246,000 to
+2,246,008. No rule counts an SDK section by its size: doing so for every SDK
+member would add the 960 zero bytes that 119 of the 174 members end with (120
+of them in the two `parameters.o`, the rest 4 to 12 bytes of alignment each).
+
+The data of a maintained assembly file of main is its own unit beside the
+file's code unit, named `main/init_6240.s.data`; its candidate is the object
+the link takes.
+
 Output is local under `build/us/objdiff-report/`:
 
 - `report.json`: the unmodified native objdiff v2 report.

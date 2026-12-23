@@ -38,6 +38,26 @@ class OwnershipTests(unittest.TestCase):
         _, settings = ownership.group_units([unit], [config], Path('/unused'), Path('/unused'), verify=False)
         self.assertEqual(settings[0]['options'], config['options'])
 
+    def test_maintained_assembly_data_is_reported_beside_its_code_unit(self):
+        # The code of src/main/init_6240.s is the unit main/init_6240.s; its
+        # data must not take the same name, and the two do not merge.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'src/main').mkdir(parents=True)
+            (root / 'src/main/init_6240.s').write_text('/* fixture */')
+            code = {'kind': 'original_asm', 'overlay': 'main', 'key': 'main/006240', 'source': 'src/main/init_6240.c',
+                    'assembly_source': 'src/main/init_6240.s', 'report_code_bytes': 3976, 'complete': True}
+            data = {'kind': 'external_payload', 'overlay': 'main', 'key': 'data/8002C0C0', 'report_code_bytes': 0,
+                    'report_data_bytes': 240, 'base_path': 'data/8002C0C0/base.o',
+                    'owner': {'sources': ['src/main/init_6240.s', 'src/done/main/init_6240.s']}}
+            configs = [{'name': 'main/init_6240.s', 'metadata': {'complete': True, 'progress_categories': ['main']}},
+                       {'name': 'main/data/8002C0C0', 'metadata': {'complete': False, 'progress_categories': ['main-data']}}]
+            units, settings = ownership.group_units([code, data], configs, root, root, verify=False)
+            self.assertEqual([c['name'] for c in settings], ['main/init_6240.s', 'main/init_6240.s.data'])
+            self.assertTrue(settings[0]['metadata']['complete'])
+            self.assertFalse(settings[1]['metadata']['complete'])
+            self.assertEqual(units[1]['report_data_bytes'], 240)
+
     def test_unowned_ranges_never_merge_or_gain_source_credit(self):
         parts=[{'kind':'unassigned','key':str(i),'report_code_bytes':0,'report_data_bytes':8} for i in range(2)]
         cfg=[{'name':str(i),'metadata':{'complete':False}} for i in range(2)]
