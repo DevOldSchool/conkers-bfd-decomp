@@ -113,7 +113,8 @@ class BankIndexTests(unittest.TestCase):
 
     def test_existing_directory_builder_composes_alignment_and_tracks_source(self):
         with tempfile.TemporaryDirectory() as tmp:
-            # bank18: an alignment-only parent with no child family of its own.
+            # bank18 with a stand-in entry: this fixture exercises the alignment only, so its
+            # morph-target child (tests/test_morph_target.py) is not published here.
             root = Path(tmp); directory = root / asset_directory_build.input_directory('bank18')
             directory.mkdir(parents=True)
             source = codec.decode(struct.pack('>II', 8, 3 | 0x80000000))
@@ -124,7 +125,8 @@ class BankIndexTests(unittest.TestCase):
             rom = bytes(8) + payload
             for name, data in asset_directory_build.input_files(rom, expected, source).items():
                 (directory / name).write_bytes(data)
-            with patch.object(asset_directory_build, 'reviewed_directories', return_value=(rom, [(expected, source)])):
+            with patch.object(asset_directory_build, 'reviewed_directories', return_value=(rom, [(expected, source)])), \
+                    patch.object(asset_directory_build.morph_target_inputs, 'ensure_inputs'):
                 asset_directory_build.build_parts(root, include_alignment=True)
             linked = root / 'build/us/assets/asset_bank_18.o'; linked.parent.mkdir(parents=True)
             linked.write_bytes(binary_object.binary_object(payload, 'asset_bank_18.bin'))
