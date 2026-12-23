@@ -20408,6 +20408,32 @@
         }
       },
       "source": "src/main/init_39B0.c"
+    },
+    {
+      "boundary_evidence": {
+        "us": {
+          "kind": "structural_analysis",
+          "reference": "docs/evidence/boundaries/main/main_unassigned_code_owners.md",
+          "reviewed": true
+        }
+      },
+      "functions": [
+        "func_800050A0",
+        "func_800051C8",
+        "func_800051E8",
+        "func_80005218",
+        "func_80005298",
+        "func_800052A0"
+      ],
+      "integration": "raw_asm",
+      "regions": {
+        "us": {
+          "end": "0x5570",
+          "start": "0x50A0",
+          "state": "candidate"
+        }
+      },
+      "source": "src/main/init_50A0.c"
     }
   ]
 }

@@ -99519,6 +99519,114 @@
       },
       "source": "src/main/init_39B0.c",
       "symbol": "func_800039B0"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 296,
+          "state": "matched",
+          "symbol": "func_800050A0",
+          "vram": "0x800050A0"
+        }
+      },
+      "source": "src/main/init_50A0.c",
+      "symbol": "func_800050A0"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 32,
+          "state": "matched",
+          "symbol": "func_800051C8",
+          "vram": "0x800051C8"
+        }
+      },
+      "source": "src/main/init_50A0.c",
+      "symbol": "func_800051C8"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 48,
+          "state": "matched",
+          "symbol": "func_800051E8",
+          "vram": "0x800051E8"
+        }
+      },
+      "source": "src/main/init_50A0.c",
+      "symbol": "func_800051E8"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 128,
+          "state": "matched",
+          "symbol": "func_80005218",
+          "vram": "0x80005218"
+        }
+      },
+      "source": "src/main/init_50A0.c",
+      "symbol": "func_80005218"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 8,
+          "state": "matched",
+          "symbol": "func_80005298",
+          "vram": "0x80005298"
+        }
+      },
+      "source": "src/main/init_50A0.c",
+      "symbol": "func_80005298"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 720,
+          "state": "matched",
+          "symbol": "func_800052A0",
+          "vram": "0x800052A0"
+        }
+      },
+      "source": "src/main/init_50A0.c",
+      "symbol": "func_800052A0"
     }
   ],
   "schema_version": 1
