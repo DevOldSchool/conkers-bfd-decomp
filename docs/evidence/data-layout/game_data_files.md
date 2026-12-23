@@ -43,9 +43,9 @@ boundary itself is not changed here.
 | --- | --- | ---: | --- | --- |
 | `game_data_8008FA70.c` | `.data 0x8008FA70`-`0x8008FAD0`, `.rodata 0x800A92A0`-`0x800A9D68` | 96 + 2,760 | `game_1BDC20` | four emitters, their four tables of joint-relative points (52, 38, 54 and 26) and two delay shapes |
 | `game_data_80091AF0.c` | `0x80091AF0`-`0x80091D18` | 552 | `game_2DF70` | two `s32` tables of 69 sizes, one per level |
-| `game_data_800A6080.c` | `0x800A6080`-`0x800A6200` | 384 | display lists of `game_185560` | 24 vertices in five arrays |
 | `game_data_8009FF40.c` | `0x8009FF40`-`0x8009FFD0` | 144 | `game_E8C10` | three tables of four points |
 | `game_data_800A21A0.c` | `0x800A21A0`-`0x800A224F` (placed to `0x800A2250`) | 175 | `game_12F400` | seven start points, seven end points, seven styles |
+| `game_data_800A6080.c` | `0x800A6080`-`0x800A6200` | 384 | display lists of `game_185560` | 24 vertices in five arrays |
 | `game_data_8009CDD0.c` | `0x8009CDD0`-`0x8009D915` (placed to `0x8009D918`) | 2,885 | `game_AEB40`, `game_5D2C0`, `game_981E0`, `game_58F80`, `game_AB760` | five model index lists, 178 sixteen-byte entries behind 175 lists, five list numbers |
 | `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
 | `game_data_800A3880.c` | `0x800A3880`-`0x800A3C24` | 932 | `game_15F680` | 233 `s32` bank 09 asset indices, one per model resource number |
@@ -137,14 +137,6 @@ adjacent in link order. Since an object's constants stand before its switch
 tables, either a separate object stood between the two, or `game_2DF70` is two
 objects and the tables open the second, which then has no literals of its own.
 
-`game_data_800A6080.c`: no code addresses the vertices. Five display lists in
-`game_185560`'s `.data` load them with `gsSPVertex` (5, 4, 6, 5 and 4
-vertices), and `func_151582C8` submits those lists. The 24 vertices fill the
-range exactly. They follow `game_185560`'s one literal (`0x800A6070`) after
-twelve zero bytes, so they are not part of that object, and run without a gap
-into data that `game_1861B0` reads from `0x800A6200`. `game_186080` and
-`game_1861B0` are the units linked next; neither refers to the vertices.
-
 `game_data_8009FF40.c`: `func_150BD740` of `game_E8C10` passes four points of
 each table to `func_15143134` in a loop of four (stride three floats); nothing
 else refers to the range. The tables follow `game_E8C10`'s `.rodata` placement
@@ -167,3 +159,11 @@ the order rule allows `game_12DAB0`'s object or one of the three units linked
 before it without `.rodata` (`game_12D630`, `game_12D7E0`, `game_12D7F0`); an
 object of its own at that place is as possible. The bytes do not say which,
 and none of the four units refers to the tables.
+
+`game_data_800A6080.c`: no code addresses the vertices. Five display lists in
+`game_185560`'s `.data` load them with `gsSPVertex` (5, 4, 6, 5 and 4
+vertices), and `func_151582C8` submits those lists. The 24 vertices fill the
+range exactly. They follow `game_185560`'s one literal (`0x800A6070`) after
+twelve zero bytes, so they are not part of that object, and run without a gap
+into data that `game_1861B0` reads from `0x800A6200`. `game_186080` and
+`game_1861B0` are the units linked next; neither refers to the vertices.
