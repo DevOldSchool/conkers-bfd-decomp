@@ -28,8 +28,9 @@ order:
 Inside an object the tables and literals follow each other on their own
 alignment, at most 8 bytes. Eight or more zero bytes that reach a 16-byte
 boundary, and that no table can hold as values, therefore mark the end of an
-object. The absence of such a gap proves nothing: some objects are packed on
-4-byte boundaries ([game_rodata_word_packing.md](game_rodata_word_packing.md)).
+object. The absence of such a gap proves nothing: some mapped units are parts
+of one original object, so no gap separates them (see "Which object a table
+that the unit does not read belongs to" below).
 
 ## Tables
 
@@ -95,8 +96,14 @@ object. The absence of such a gap proves nothing: some objects are packed on
 | `game_20A290` | `0x800AB550`-`0x800AB568` | 8 new | one texture id and its scale, then the literals it already owned |
 | `game_6B320` | `0x80098890`-`0x80098930` | 130 new | parents of 31, 27 and 45 body parts, three part masks, three part counts, then the literals it already owned; the number of masks rests on the three that code names and the exact fit, as script data can also give the index |
 | `game_A28B0` | `0x8009A120`-`0x8009A210` | 25 new | a script of five commands, then the literals it already owned; its end rests on the last command, which restarts the script |
+| `game_122B60` | `0x800A1B00`-`0x800A1B70` | 60 new | five joint-space points, then the literals it already owned; `0x800A1B30` is read only by `game_123960` and is in this object by alignment: the literal directly after it, `0x800A1B3C`, which `func_150F56B0` loads, does not start on a 16-byte address (see below) |
 | `game_1AC2F0` | `0x800A7260`-`0x800A72C4` | 32 new | two effect-level limits, each with four entries by the last player number, then the literals it already owned; `0x800A7250`-`0x800A725D` before them is read only by `game_1AB530` and stays unassigned, as the ROM does not show whether an object ends there |
+| `game_1EBD00` | `0x800AA8B0`-`0x800AA8E0` | 43 new | three shades and ten sprite kinds, then the literals it already owned; `0x800AA8B4` is read only by `game_1EC390` and is in this object by alignment: it does not start on a 16-byte address, so it is in the same object as the shades directly before it (see below) |
+| `game_129EE0` | `0x800A1EE0`-`0x800A1F30` | 52 new | direction base and range of three regions, four corner colours, then the literals it already owned; `0x800A1EEC` is read only by `game_12A460` and is in this object by alignment: it does not start on a 16-byte address, so it is in the same object as the directions directly before it (see below) |
+| `game_1861B0` | `0x800A6200`-`0x800A63A4` | 416 new | 28 state-change rules, five callback lists, one emitter preset, then the literals it already owned; `0x800A636C` is read only by `game_1865D0` and is in this object by alignment: it does not start on a 16-byte address, so it is in the same object as the last callback list, `0x800A6350`, directly before it (see below) |
 | `game_2062D0` | `0x800AB320`-`0x800AB4F8` | 267 new | five tables by material number, fifteen lists of texture numbers, an up vector, then the literals it already owned; the count of 13 materials rests on three 13-entry callback tables with the same index and on the spacing; `0x800AB310`-`0x800AB31C` before them, a 13-byte table that only `game_1BDC20` and `game_1DD500` read, stays unassigned |
+| `game_77BE0` | `0x80099140`-`0x80099204` | 104 new | three values for each of 20 ground materials, 16 strafe angles, six sound ids, then the literals it already owned; the 20 rows rest on the start of the next table, as the index mask allows 32; `0x8009917C` is read only by `game_79F10` and `0x8009919C` only by `game_80B80`, and both are in this object by alignment: neither starts on a 16-byte address, so the first is in the same object as the ground table directly before it and the second in the same object as the first (see below); `0x800990C0`-`0x8009913F` before them stays unassigned |
+| `game_203E20` | `0x800AB250`-`0x800AB278` | 9 new | two strings, then the literals it already owned; `0x800AB254` is read only by `game_204310` and is in this object by alignment: it does not start on a 16-byte address, so it is in the same object as the string directly before it (see below) |
 | `game_130B40` | `0x800A2350`-`0x800A236C` | 8 new | one model id and its scale, then the literals it already owned |
 | `game_FBBF0` | `0x800A0810`-`0x800A082C` | 16 new | eight script keys, a script key and two attack settings for two actor types, two bytes no code reads, then the literals it already owned |
 | `game_36680` | `0x80095B60`-`0x80095BDC` | 22 new | six byte tables by light-handler slot, then the literals it already owned |
@@ -104,23 +111,86 @@ object. The absence of such a gap proves nothing: some objects are packed on
 | `game_1C1150` | `0x800A8210`-`0x800A870C` | 70 new | three effect names, then the literals it already owned |
 | `game_F15D0` | `0x800A0340`-`0x800A03E4` | 107 new | four ids, three points and their joints, four points and their joint arguments, then the literals it already owned |
 
-`game_305D0`: `func_15003570` walks `D_80091D20` with `i < 0x1E52` and adds each
-size to the ROM address `D_1A37E0`. The assets are packed at byte addresses; for an
-odd one the function reads from the even address below it and skips a byte.
-The count gives the end, `0x800959C4`; the next 12 bytes are zero up to `game_30E90`'s
-first literal at `0x800959D0`. `game_2DF70`, linked before, ends its `.rodata`
-with switch tables at `0x80091A50`-`0x80091AEC`, so the table is not its own, and
-`game_30E90` reads nothing here. `game_139FC0` also reads the sizes; it links
-much later and uses the header's `extern`. `0x80091AF0`-`0x80091D1F` holds two
-`s32` tables that only `game_2DF70` reads, but they follow its switch tables, so by
-the order above they are not its own. They stay unassigned.
+## Which object a table that the unit does not read belongs to
 
-`light`: the two strings are arguments in `func_15160600` and come first in the ROM, so
-the tables are defined below that function.
+Some tables are read only by another unit. Position alone does not give such a
+table to the unit whose literals follow it. Two facts about the compiler and
+the linker turn position into proof in part of the cases; both were tested
+with scratch sources compiled with the project flags.
 
-`game_100810`: with `D_800A09C0` defined at the top of the file, or directly above
-`func_150D4300`, the code of `func_150D4300` changes. The tables are defined above
-`func_150D4AE0`, which reads the two points, and the unit's code equals the ROM.
+1. Inside one object the `const` objects follow each other on their own
+   alignment, with no padding to 16 bytes between them. A source with
+   `const f32 a[3]`, `const f32 b[3]`, `const u8 c[5]`, `const f32 d[3]`, three
+   functions and one float literal gives `.rodata` offsets `0x0`, `0xC`, `0x18`,
+   `0x20` and the literal at `0x2C`; its functions start at `.text` offsets `0x0`,
+   `0x28` and `0x3C`.
+2. Every object's `.text` and `.rodata` are 16-byte aligned sections, padded to a
+   multiple of 16 (`0x60` and `0x30` for that source). Linked after it, a
+   second object with one `const f32 e[3]` and one function starts both
+   sections on the next 16-byte address (`e` at `0x30`, the function at `0x60`).
+
+Does the GAME image keep that alignment? An earlier page,
+[game_rodata_word_packing.md](game_rodata_word_packing.md), saw that 70 mapped
+units' `.rodata` starts off a 16-byte address and read it as packing by a later
+build step. The code decides between the two readings. An object's `.text` is
+padded to 16 bytes as well, so zero words after a unit's last function (past
+the delay slot of its last `jr $ra`) mark an object end in the code.
+`python3 scripts/game_unit_padding.py` takes the pairs of units that are
+adjacent in link order, both with placed `.rodata` and no unassigned non-zero
+bytes between them, and counts where the second unit's `.rodata` starts:
+
+| Code between the two units | on a 16-byte address | directly after the first, off a 16-byte address | after zero bytes, off a 16-byte address |
+| --- | ---: | ---: | ---: |
+| padded (one or more zero words) | 113 | 0 | 1 |
+| not padded | 42 | 42 | 0 |
+
+The one padded pair off a boundary is `game_6EA90`, `game_70200`: `game_70200`'s
+`.rodata` is placed from `0x80098B98`, but its code also reads the two zero
+words at `0x80098B90`, so its object starts on the 16-byte address too. (The
+pair `game_DB750`, `game_DBA60` is not counted: the reference has no code file
+under `game_DB750`'s own offset.) Under 4-byte packing a padded pair would
+start on a 16-byte address one time in four; all of them do. So the data keeps
+the compiler's alignment, and the 42 pairs that follow each other off a
+16-byte address, with no padding in the code either, are one original object
+mapped as two units. The trimming step stays necessary for those units,
+because each is compiled alone here.
+
+So an original object can begin only on a 16-byte address, in the code and in
+the data, and the objects stand in the same order in both. From that:
+
+- **Alignment.** A data object that does not start on a 16-byte address is in
+  the same original object as the data object directly before it. A table
+  read only by another unit therefore belongs with a table or literal that
+  the unit's own code reads when such steps join the two: going up in
+  address, no object after the lower one, up to and including the higher one,
+  starts on a 16-byte address. The lower one may itself start on one.
+- **Enclosure.** Data that stands between two pieces of one original object
+  is in that object. A literal is always in the object of the function that
+  loads it, so a table between an object's own table and that object's
+  literals is in the object.
+
+The gap in the second test: "code of the unit reads both sides" does not
+prove that the two sides are in one original object. A mapped unit can hold
+two original objects, and a function can read a table that another object
+defines. The test needs the lower side to be the object's own, by the
+alignment test or by the order rule at the top of this page. Where neither
+test applies, ownership rests on position alone. Such a table is not given to
+the unit; if another unit reads it, it gets a typed data-only file marked
+"original file unknown".
+
+Tables in this page's list that only another unit reads:
+
+| Unit | Table | Read by | Test |
+| --- | --- | --- | --- |
+| `game_12B7D0` | `0x800A1FB0`, `0x800A1FBC` | `game_981E0` | alignment: `0x800A1FBC` and `0x800A1FC8` do not start on a 16-byte address, and `func_150FE49C` reads `0x800A1FC8` |
+| `game_12CCF0` | `0x800A2148`, `0x800A2154` | `game_981E0` | alignment: neither starts on a 16-byte address, so both are in the same object as `0x800A213C`, which `func_150FF840` reads. Enclosure agrees: `func_150FFD84` reads `0x800A2160` after them, and no function of the unit after `func_150FF840` starts on a 16-byte address |
+| `game_122B60` | `0x800A1B30` | `game_123960` | alignment: the literal `0x800A1B3C` directly after it, loaded by `func_150F56B0`, does not start on a 16-byte address |
+| `game_1EBD00` | `0x800AA8B4` | `game_1EC390` | alignment: it does not start on a 16-byte address; `func_151BE850` reads `0x800AA8B0` before it and the literal `0x800AA8DC` after it |
+| `game_129EE0` | `0x800A1EEC` | `game_12A460` | alignment: it does not start on a 16-byte address; `func_150FCBC0` reads `0x800A1EE0` before it and the literal `0x800A1F14` after it |
+| `game_1861B0` | `0x800A636C` | `game_1865D0` | alignment: it does not start on a 16-byte address, so it is in the object of `0x800A6350`, which `func_15158D2C` reaches through the unit's own `D_8008B02C[4]`. The unit's literal `0x800A63A0` starts on a 16-byte address, so nothing ties the table to it |
+| `game_203E20` | `0x800AB254` | `game_204310` | alignment: it does not start on a 16-byte address; `func_151D6BFC` reads `0x800AB250` before it |
+| `game_77BE0` | `0x8009917C`, `0x8009919C` | `game_79F10`, `game_80B80` | alignment: neither starts on a 16-byte address; `func_1504BA38` reads `0x80099140` before them and `func_1504A730` the literal `0x800991A8` after them |
+
 
 `game_AE1D0`: only this unit reads the extent, by code or through its own sphere
 list table at `0x80086C60`. `game_AD6B0`'s table ends at `0x8009BD24`, `game_AD9B0`, linked

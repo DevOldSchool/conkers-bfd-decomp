@@ -605,4 +605,30 @@ typedef struct Game1BA670Record {
     Game1BA670Group *unk_8;
 } Game1BA670Record;
 
+/* D_800AA8B4: the sprite kinds of the digits 0 to 9; func_151BF340 copies the whole struct and reads values[digit]. */
+typedef struct Game1EC390Kinds {
+    s32 values[10];
+} Game1EC390Kinds;
+
+/* D_800A636C: the emitter preset of func_1515A974, 0x34 bytes. rate and randomRate go to the emitter descriptor; the
+ * rest is copied to its payload, which func_1515AA84 and func_1515AB88 read. */
+typedef struct Game1865D0EmitterPreset {
+    f32 rate;
+    f32 randomRate;
+    s16 lifeBase;       // duration of the timed effect that emits the particles
+    s16 lifeRange;      // random part of that duration
+    f32 rateBase;
+    f32 rateRange;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 rotationBase;
+    f32 rotationRange;
+    f32 speed;
+    f32 damping;
+    u8 alphaBase;
+    u8 alphaRange;
+    u8 color[3];
+    u8 pad31[3];        // zero, copied but not read
+} Game1865D0EmitterPreset;
+
 #endif

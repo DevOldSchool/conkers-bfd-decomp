@@ -9,6 +9,19 @@ each object with a whole-object `.rodata` placement to its reviewed size with
 4-byte alignment (`scripts/trim_game_rodata.py`), and each such placement's
 `ASSERT(SIZEOF(...))` in `config/game/us-rodata.ld` states that exact size.
 
+> **Superseded (2026-12-24).** The reading on this page, 4-byte packing by a
+> later step of Rare's build, does not hold. The packed neighbours are one
+> original object mapped as two units. Among units that are adjacent in link
+> order, both with placed `.rodata` and no unassigned data between them,
+> every pair with padding in the code between the two has the second unit's
+> object start on a 16-byte address in the data (114 pairs), and the pairs
+> whose pools follow each other off a 16-byte address have no padding in the
+> code either (`python3 scripts/game_unit_padding.py`). See "Which object a
+> table that the unit does not read belongs to" in
+> [game_rodata_tables.md](game_rodata_tables.md). The facts below (the ROM
+> words, the toolchain tests) stand, and the trimming is still what the build
+> needs, because each mapped unit is compiled alone.
+
 ## ROM evidence
 
 Adjacent matched units share no padding between their literal pools:
@@ -50,8 +63,9 @@ Each test compiled the same C files (one to nine `float` literals) at
   assembles IDO's `li.s` output as `lui`/`ori`, not the `lwc1` literal loads in
   Conker's code.
 
-No tested assembler or linker produces the packed layout, so it came from a
-later step in Rare's build, such as a post-link or ROM-building tool. Trimming
+No tested assembler or linker produces the packed layout. This page took that
+to mean a later step in Rare's build; see the note at the top for the reading
+that replaced it. Trimming
 to the reviewed size reproduces the result; the trim refuses unless the removed
 tail is zero and holds no symbol or relocation.
 

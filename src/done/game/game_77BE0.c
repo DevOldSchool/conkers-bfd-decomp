@@ -8,6 +8,37 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
+/* Per-ground-material table of func_1504BA38, three values for each of 20 materials: root offset, speed factor in tenths and speed in percent. Then the strafe angle of each direction-button combination, 0xFFFF for none, read by game_79F10, and six sound ids that game_80B80 picks from.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s8 D_80099140[60] = {
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    0, 0, 0,
+    45, -5, 50,
+    0, 0, 0,
+    0, 0, 0,
+    -6, 0, 90,
+    -6, 0, 90,
+    44, -6, 40,
+    0, 0, 0,
+    -100, 0, 0,
+    44, -4, 80,
+    0, 0, 0,
+    0, 0, 0,
+    44, -4, 80,
+    -100, 0, 30,
+};
+const u16 D_8009917C[16] = {
+    0x0000, 0xC000, 0x4000, 0xFFFF, 0x8000, 0xA000, 0x6000, 0x8000,
+    0x0000, 0xE000, 0x2000, 0x0000, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+};
+const u16 D_8009919C[6] = { 689, 693, 694, 695, 701, 702 };
+
 typedef struct Game77BE0AttachmentActor {
     u8 pad0[0x14];
     f32 position[3];
