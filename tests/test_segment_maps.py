@@ -214,7 +214,6 @@ class SegmentMapTests(unittest.TestCase):
         self.assertEqual([0x226B0, "lib", "libultra_2_0G", "parameters", ".text"], entries[index])
         self.assertEqual([0x22460, "lib", "libultrare", "n_resample", ".text"], entries[index - 1])
         self.assertEqual([0x226F0, "lib", "libultra_2_0G", "bzero", ".text"], entries[index + 1])
-        self.assertIn(".space 0x40", (ROOT / "lib/ultralib/src/os/parameters.s").read_text())
         makefile = (ROOT / "Makefile").read_text()
         for symbol in ("osTvType", "osRomBase", "osResetType", "osAppNMIBuffer"):
             self.assertNotIn(f"--defsym={symbol}=", makefile)
@@ -223,6 +222,11 @@ class SegmentMapTests(unittest.TestCase):
             region = function.get("regions", {}).get("us")
             if function.get("overlay", "main") == "main" and region:
                 self.assertFalse(0x800226B0 <= int(region["vram"], 0) < 0x800226F0)
+
+    @unittest.skipUnless((ROOT / "lib/ultralib/src/os/parameters.s").is_file(),
+                         "requires the libultra submodule")
+    def test_sdk_parameters_source_ends_with_the_zero_words(self) -> None:
+        self.assertIn(".space 0x40", (ROOT / "lib/ultralib/src/os/parameters.s").read_text())
 
     def test_working_maps_preserve_reference_main_boundaries(self) -> None:
         # xprintf's rodata uses an explicit dictionary to preserve linker order.
