@@ -1,4 +1,4 @@
-"""Scene layout families: cylinder-table terminators, and (RULING 4) record alignment and group slot 1."""
+"""Scene layout families: cylinder-table terminators, and the record families admitted by maintainer rulings."""
 import copy
 import hashlib
 import json
@@ -37,9 +37,12 @@ def model_record():
 
 
 def group_records():
-    """A one-member group (slot 1 zero) and a two-member group; bytes 12..23 stay arbitrary."""
-    one = struct.pack('>HHIHH', 0x5555, 1, 0, 0x2001, 0) + b'\xA5' * 12
-    two = struct.pack('>HHIHH', 0x6666, 2, 0, 0x2002, 0x3003) + b'\xA5' * 12
+    """A one-member group (slot 1 zero) and a two-member group; bytes 12..23 stay arbitrary.
+
+    Both select the one record of model_record(): model source index 51, so halfword 0 is 74.
+    """
+    one = struct.pack('>HHIHH', 74, 1, 0, 0x2000, 0) + b'\xA5' * 12
+    two = struct.pack('>HHIHH', 74, 2, 0, 0x2000, 0x3003) + b'\xA5' * 12
     return one + two
 
 
@@ -145,7 +148,7 @@ class CylinderTerminatorInputTests(unittest.TestCase):
         (self.directory / inputs.SOURCES[name]).write_text(json.dumps(source))
 
     def test_family_regenerates_terminators_from_existing_typed_sources(self):
-        self.assertEqual(inputs.FAMILIES, ('cylinder-terminators', 'record-alignment', 'group-reference-slot'))
+        self.assertEqual(inputs.FAMILIES, ('cylinder-terminators', *inputs.RECORD_FAMILIES))
         self.assertEqual(set(self.sources), set(inputs.SOURCES))
         manifest, _ = inputs.reviewed(self.payload, self.parent, 'cylinder-terminators')
         spans = inputs.encoded(self.directory, self.parent, self.payload, 'cylinder-terminators')
@@ -262,6 +265,33 @@ class RecordLayoutCodecTests(unittest.TestCase):
             with self.assertRaises(ValueError): codec.encode_group_slot(counts)
 
 
+    def test_group_halfword_0_is_derived_from_the_model_its_one_kind_2_member_selects(self):
+        models = [{'kind': 0, 'index': index} for index in (0, 1, 2, 3, 4, 0x58, 0x59, 0x5A, 0x5B, 0xFFFF - 23)]
+        groups = [[{'kind': 3, 'index': 99}, {'kind': 2, 'index': index}] for index in range(len(models))]
+        spans = codec.encode_group_model(groups, models)
+        self.assertEqual([at for at, _ in spans], [24 * index for index in range(len(models))])
+        self.assertEqual([struct.unpack('>H', data)[0] for _, data in spans],
+                         [23, 14, 25, 2, 27, 0x6F, 0x71, 0x70, 0x72, 0xFFFF])
+        self.assertEqual(codec.GROUP_MODEL_EXCEPTIONS, {1: 14, 3: 2, 0x59: 0x71, 0x5A: 0x70})
+        # Every group needs exactly one kind-2 member, and it must select a stored kind-0 model record.
+        for members in ([], [{'kind': 3, 'index': 0}], [{'kind': 2, 'index': 0}] * 2, [{'kind': 2, 'index': len(models)}]):
+            with self.assertRaises(ValueError): codec.encode_group_model([members], models)
+        for model in ({'kind': 1, 'index': 4}, {'kind': 2, 'index': 4}, {'kind': 0, 'index': 0x10000 - 23}):
+            with self.assertRaises(ValueError): codec.encode_group_model([[{'kind': 2, 'index': 0}]], [model])
+
+    def test_a_stored_halfword_that_breaks_the_rule_is_refused(self):
+        data = group_records()
+        groups = [value['members'] for value in fields.decode(data, 4)['records']]
+        codec.check_group_model(data, groups, [{'kind': 0, 'index': 51}])
+        for at in (0, 1, 24, 25):
+            bad = bytearray(data); bad[at] ^= 1
+            with self.assertRaisesRegex(ValueError, 'does not follow'):
+                codec.check_group_model(bytes(bad), groups, [{'kind': 0, 'index': 51}])
+        with self.assertRaisesRegex(ValueError, 'does not follow'):
+            codec.check_group_model(data, groups, [{'kind': 0, 'index': 3}])
+        with self.assertRaises(ValueError): codec.check_group_model(data[:24], groups, [{'kind': 0, 'index': 51}])
+
+
 class RecordLayoutInputTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(); self.addCleanup(temp.cleanup)
@@ -276,7 +306,7 @@ class RecordLayoutInputTests(unittest.TestCase):
                       for child in (2, 4, 6)}
 
     def test_families_regenerate_the_ruling_lanes_from_existing_typed_sources(self):
-        self.assertEqual(inputs.RECORD_FAMILIES, ('record-alignment', 'group-reference-slot'))
+        self.assertEqual(inputs.RECORD_FAMILIES, ('record-alignment', 'group-reference-slot', 'group-model-halfword'))
         self.assertEqual(set(self.sources['records']), {'0:2', '0:4', '0:6', '3:2', '3:4', '3:6'})
         alignment = inputs.encoded(self.directory, self.parent, self.payload, 'record-alignment')
         wanted = sorted([(m + a, bytes(b - a)) for m in self.child[2] for a, b in ((0x35, 0x38), (0x3D, 0x3E), (0x42, 0x44))]
@@ -284,14 +314,17 @@ class RecordLayoutInputTests(unittest.TestCase):
         self.assertEqual(alignment, wanted)
         slots = inputs.encoded(self.directory, self.parent, self.payload, 'group-reference-slot')
         self.assertEqual(slots, [(g + 10, b'\0\0') for g in self.child[4]])
+        halfwords = inputs.encoded(self.directory, self.parent, self.payload, 'group-model-halfword')
+        self.assertEqual(halfwords, [(g + a, b'\0\x4A') for g in self.child[4] for a in (0, 24)])
         for family, starts in (('record-alignment', [0x150039E0, 0x15084D70]),
+                               ('group-model-halfword', [0x150174C0, 0x150039E0, 0x1508EDBC]),
                                ('group-reference-slot', [0x150174C0, 0x15017578])):
             manifest, _ = inputs.reviewed(self.payload, self.parent, family)
             self.assertEqual([row['start'] for row in manifest['consumers']], starts)
             self.assertEqual(inputs.input_hashes(self.directory, self.parent, self.payload, family).keys(),
                              {path.as_posix() for path in inputs.RECORD_SOURCES.values()})
         # The families own nothing the scene-field encoder owns.
-        owned = alignment + slots
+        owned = alignment + slots + halfwords
         for key, source in self.sources['records'].items():
             scene, child = map(int, key.split(':'))
             base = dict(inputs.child_tables(self.sources['directories'], self.parent, child))[scene][0]
@@ -309,16 +342,30 @@ class RecordLayoutInputTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'no longer reproduces'):
             inputs.encoded(self.directory, self.parent, self.payload, 'group-reference-slot')
 
+    def test_group_halfword_follows_the_typed_model_source_and_stores_nothing(self):
+        for record in self.sources['records']['0:4']['records']:
+            self.assertEqual(set(record), {'members', 'unconsumed_state_04'})
+        records = copy.deepcopy(self.sources['records'])
+        records['0:2']['records'][0]['model_source']['index'] = 3
+        halfwords = inputs.encode({**self.sources, 'records': records}, self.parent, 'group-model-halfword')
+        self.assertEqual([data for _, data in halfwords], [b'\0\2', b'\0\2', b'\0\x4A', b'\0\x4A'])
+        (self.directory / 'records.json').write_text(json.dumps(records))
+        with self.assertRaisesRegex(ValueError, 'no longer reproduces'):
+            inputs.encoded(self.directory, self.parent, self.payload, 'group-model-halfword')
+        del records['0:2']
+        with self.assertRaisesRegex(ValueError, 'no child 2 records'):
+            inputs.encode({**self.sources, 'records': records}, self.parent, 'group-model-halfword')
+
     def test_planted_bytes_in_the_lanes_are_refused_and_other_bytes_are_not_constrained(self):
         lanes = [a + i for family in inputs.RECORD_FAMILIES
                  for a, data in inputs.encode(self.sources, self.parent, family) for i in range(len(data))]
-        self.assertEqual(len(lanes), 2 * (6 + 1 + 2))
+        self.assertEqual(len(lanes), 2 * (6 + 1 + 2 + 4))
         for at in lanes:
-            changed = bytearray(self.payload); changed[at] = 1
+            changed = bytearray(self.payload); changed[at] ^= 1
             parent = {**self.parent, 'original_sha256': hashlib.sha256(changed).hexdigest()}
-            with self.assertRaisesRegex(ValueError, 'not zero'): inputs.recovered_records(bytes(changed), parent)
-        # Child 2 1C..1F, group bytes 12..23 and the group halfword 0 are outside the description.
-        for at in (self.child[2][0] + 0x1C, self.child[4][0] + 12, self.child[4][0] + 23, self.child[4][0]):
+            with self.assertRaisesRegex(ValueError, 'not zero|does not follow'): inputs.recovered_records(bytes(changed), parent)
+        # Child 2 1C..1F and group bytes 12..23 are outside the description.
+        for at in (self.child[2][0] + 0x1C, self.child[4][0] + 12, self.child[4][0] + 23):
             changed = bytearray(self.payload); changed[at] ^= 0xFF
             parent = {**self.parent, 'original_sha256': hashlib.sha256(changed).hexdigest()}
             for family in inputs.RECORD_FAMILIES:
@@ -357,6 +404,17 @@ class CylinderTerminatorOriginalTests(unittest.TestCase):
         for family, ranges, size in (('record-alignment', 1971, 3504), ('group-reference-slot', 334, 668)):
             manifest, _ = inputs.reviewed(backing, expected, family)
             self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (ranges, size))
+        # Ruling of 2026-12-24: the derived halfword reproduces all 511 groups.
+        manifest, sources = inputs.reviewed(backing, expected, 'group-model-halfword')
+        self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (511, 1022))
+        selected = []
+        for key, source in sources['records'].items():
+            if key.endswith(':4'):
+                groups, models = inputs.group_models(sources['records'], int(key.split(':')[0]))
+                selected += [models[m['index']]['index'] for members in groups for m in members if m['kind'] == 2]
+        self.assertEqual((len(selected), len(set(selected))), (511, 66))
+        self.assertEqual({index: selected.count(index) for index in codec.GROUP_MODEL_EXCEPTIONS},
+                         {0x01: 12, 0x03: 165, 0x59: 1, 0x5A: 1})
 
 
 if __name__ == '__main__':

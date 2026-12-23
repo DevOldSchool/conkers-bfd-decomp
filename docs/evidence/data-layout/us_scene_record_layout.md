@@ -8,7 +8,11 @@ loosens the credit standard, the maintainer directed that they be integrated.
 Credit for the bytes below rests on that ruling, not on a native proof of
 their role. Machine-readable facts: [us_scene_record_layout.json](us_scene_record_layout.json).
 
-The ruling covers exactly candidates A, B1 and C of the round-43 request
+**Update, maintainer ruling of 2026-12-24.** Later sections marked "2026-12-24"
+credit bytes that RULING 4 left raw. Those credits reverse the exclusions
+recorded here on 2026-12-20; the older text did not allow them.
+
+RULING 4 covers exactly candidates A, B1 and C of the round-43 request
 (`build/us/manual-attempts/round-43/bank0C/ruling-candidates/RULING-REQUESTS.md`,
 untracked lane notes). Candidate B2 and the 5,328 bytes that never had a
 candidate stay raw.
@@ -82,7 +86,37 @@ record's bytes `4..7` in the codec; the build accepts only the reviewed value
 (the field digest refuses any other).
 
 **Not proved:** any reader, hence any role for the stored value. Halfword 0
-(1,022 bytes, 66 values, only cleared at `1508EE00`) stays raw.
+(1,022 bytes, 66 values, only cleared at `1508EE00`) stayed raw under RULING 4;
+the next section replaces that.
+
+## Group halfword 0 (approved 2026-12-24)
+
+Unit `assets/scenes/group-model-halfword`: 511 ranges, 1,022 bytes. Approved
+2026-12-24; this reverses the exclusion recorded here on 2026-12-20.
+
+The halfword is derived and no value is stored for it. Each of the 511 groups
+has exactly one kind-2 member. That member selects a child 2 record of the same
+scene, whose `model_source` index is already a typed scene field. The halfword is
+that index plus 23, except for four indexes:
+
+| Model index | Halfword 0 | Records |
+| --- | --- | ---: |
+| `01` | `0E` | 12 |
+| `03` | `02` | 165 |
+| `59` | `71` | 1 |
+| `5A` | `70` | 1 |
+| 62 others | index + 23 | 332 |
+
+The rule reproduces 511 of 511 records. The map from index to halfword is
+one-to-one over the 66 indexes in use; 27 of them occur once. The four
+exceptions are observed constants with no explanation. The encoder refuses a
+group without exactly one kind-2 member, a member with no child 2 record, a
+model source kind other than 0 (all 511 are 0) and a stored halfword that does
+not follow the rule.
+
+**Not proved:** what the halfword means. No code reads it; `func_1508EDBC` only
+clears it. That it is a second numbering of the models is inference from the
+values.
 
 ## Reconstruction
 
@@ -100,7 +134,10 @@ record's bytes `4..7` in the codec; the build accepts only the reviewed value
 - Consumers pinned in the family manifests: `150039E0`/`15084D70`
   (alignment), `150174C0`/`15017578` (slot 1); `scene_field_build.CODE_SPANS`
   gains `1508EDBC` (80 bytes, word 4 store).
-- The two units are prepared with the scene structure units
+- Ruling of 2026-12-24: the derived family `group-model-halfword` follows the same
+  pattern. It reads only `records.json` and the directory tree, so existing input
+  folders need no recovery for it.
+- The derived units are prepared with the scene structure units
   (`prepare_scene_structures`).
 
 Migration: the v1 group schema and the old manifest field ranges are refused;
@@ -118,8 +155,8 @@ backups).
   `spans-group-state.json`; observed `unconsumed_state_04` values `{0}`.
 - `tests/test_scene_layout.py`: lane widths, per-byte refusal of every lane,
   slot ownership moves with member-count edits, unconstrained neighbours
-  (child 2 `1C`, group bytes `12..23`, halfword 0), schema refusals, ROM
-  totals. `tests/test_scene_field_build.py`: the word-4 field round-trips and
+  (child 2 `1C`, group bytes `12..23`), the halfword 0 derivation and its
+  refusals, schema refusals, ROM totals. `tests/test_scene_field_build.py`: the word-4 field round-trips and
   changes only its own four bytes, out-of-range/legacy values are refused.
 
 ## Acceptance (round 44, batch 5)

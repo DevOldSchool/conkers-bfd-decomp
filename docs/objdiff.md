@@ -946,3 +946,7 @@ child 2 and child 6 records, 3,504 bytes) and `assets/scenes/group-reference-slo
 (slot 1 of the one-member groups, 668 bytes); `assets/scenes/fields` also owns the
 typed group field `unconsumed_state_04` (2,044 bytes). Credit rests on the ruling;
 see the [record layout evidence](evidence/data-layout/us_scene_record_layout.md).
+
+The maintainer ruling of 2026-12-24 adds to the bank-`0C` units, on the same page:
+`assets/scenes/group-model-halfword` (halfword 0 of the 511 group records, 1,022
+bytes, derived from the model each group selects; no code reads it).

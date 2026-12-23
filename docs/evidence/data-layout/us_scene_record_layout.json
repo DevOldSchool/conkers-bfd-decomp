@@ -117,9 +117,37 @@
     "without_candidate": {
       "child_2_1C_1F": 2044,
       "child_8_6_11": 2022,
-      "child_4_halfword_0": 1022,
       "child_7": 240
     }
   },
-  "scene_field_typed_bytes_after": 44411
+  "scene_field_typed_bytes_after": 44411,
+  "ruling_2026_12_24": {
+    "basis": "maintainer ruling of 2026-12-24; reverses exclusions recorded under not_covered on 2026-12-20",
+    "group_model_halfword": {
+      "unit": "assets/scenes/group-model-halfword",
+      "format": "scene-group-model-halfword-v1",
+      "record_bytes": [
+        0,
+        2
+      ],
+      "ranges": 511,
+      "bytes": 1022,
+      "representation": "derived: model_source index of the child 2 record selected by the one kind-2 member, plus 23, with four unexplained exceptions; a mismatch is refused",
+      "exceptions": {
+        "0x01": "0x0E",
+        "0x03": "0x02",
+        "0x59": "0x71",
+        "0x5A": "0x70"
+      },
+      "exception_records": {
+        "0x01": 12,
+        "0x03": 165,
+        "0x59": 1,
+        "0x5A": 1
+      },
+      "plain_rule_records": 332,
+      "distinct_indexes": 66,
+      "not_proved": "any reader, hence the meaning of the value"
+    }
+  }
 }
