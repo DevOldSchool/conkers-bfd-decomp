@@ -1,6 +1,6 @@
 # Main unit initialized data
 
-Reviewed `.data` ownership for five completed main source units. Each extent
+Reviewed `.data` and `.rodata` ownership for eight completed main source units. Each extent
 is mapped in `config/main/private-data.json` (INFO placement, original bytes
 stay the ROM backing) and in `config/data/us.json`. The checksum-validated US
 ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) supplies every payload;
@@ -25,9 +25,12 @@ References below are the raw `%lo` instructions in `reference/us/asm` and
 | --- | --- | --- | --- |
 | `init_30A0` | `0x8002AB50`-`0x8002AB70` | 32 | PI device manager (28 bytes), PI handle table pointer |
 | `init_39C0` | `0x8002AB90`-`0x8002AC30` | 160 | two 80-byte VI modes (NTSC, MPAL) |
+| `init_3C40` | `0x8002AC30`-`0x8002AC50` | 26 (32) | largest free block size, two `s16[5]` alignment tables |
 | `init_49E0` | `0x8002AC50`-`0x8002AC70` | 29 (32) | three task pointers, five scheduler flags/values |
 | `init_8F90` | `0x8002AE40`-`0x8002B070` | 548 (560) | five audio counters, the two 66-word effect parameter sets |
 | `init_11FA0` | `0x8002BA10`-`0x8002BA20` | 16 | two `f32[2]` selector pairs |
+| `init_A420` | `0x8002C200`-`0x8002C220` | 32 | `.rodata`: five float and double literals |
+| `init_EB00` | `0x8002C240`-`0x8002C410` | 456 (464) | `.rodata`: sound variant table, 20 halfwords, four float literals |
 
 All objects are zero or plain integers/floats: no section carries a
 relocation, so every mapping fits the relocation-free private-data contract.
@@ -62,6 +65,26 @@ sets); the second record ends exactly at `0x8002AC30`, the first address
 `init_3BD0`, linked between the two units, has no room for `.data`.
 The values are the ROM words: type 0 and `0x1C`, width `0x124` (292) as in
 the unit's framebuffer setup, NTSC and MPAL burst/sync/leap words.
+
+## init_3C40 (allocator)
+
+Both ends are fixed: `init_39C0`'s second VI mode ends at `0x8002AC30` and
+`init_49E0`'s extent starts at `0x8002AC50`. Only this unit refers to the
+range.
+
+| Address | Definition | Evidence |
+| --- | --- | --- |
+| `0x8002AC30` | `s32 D_8002AC30 = 0x10000000` | `lw` at `0x80003D5C`, address at `0x80004208`, `sw` at `0x80004458` |
+| `0x8002AC34` | `s16 offsets[5] = { 3, 7, 0xF, 0x3F, 0x1FFF }` | local of `func_80003C6C`; address at `0x80003C90` |
+| `0x8002AC40` | `s16 masks[5] = { ~3, ~7, ~0xF, ~0x3F, ~0x1FFF }` | local of `func_80003C6C`; address at `0x80003C9C` |
+
+`func_80003C6C` copies ten bytes from each table to its frame and then indexes
+the copies, which is what IDO emits for an initialized local array: the
+initial image goes to `.data` in function order, after the file-scope
+definition. The earlier C copied two `extern` structures that wrapped the
+arrays; the local arrays give the same text. IDO starts each object on a
+four-byte boundary, which gives the two zero bytes at `0x8002AC3E`, and pads
+the section to 16 bytes (`0x8002AC4A`-`0x8002AC50`).
 
 ## init_49E0 (scheduler)
 
@@ -121,6 +144,51 @@ nearest boundary that keeps only this unit's objects. The 16 bytes at
 `0x8002BA00` (zero) stay unassigned. The unit's `.rodata` pool at
 `0x8002C410` keeps its existing contract.
 
+## init_A420 and init_EB00 (`.rodata` literals and tables)
+
+Main `.rodata` follows the same link order: `init_49E0`'s switch table at
+`0x8002C0A0`, `init_B1B0`'s pool at `0x8002C220`
+([record](main_b1b0_literal_pool.md)) and `init_11FA0`'s pool at `0x8002C410`
+were placed earlier. Inside an object IDO emits `const` definitions in source
+order before every float literal and switch table
+([rule](game_rodata_tables.md)).
+
+`init_A420`: `0x8002C200`-`0x8002C220`. The start is the end of the placed
+exception tables (`0x8002C1B0`-`0x8002C200`); the end is `init_B1B0`'s pool.
+`func_8000A420` reads `0x8002C200` (`lwc1` at `0x8000A528`), `0x8002C208`
+(`ldc1` at `0x8000A588`) and `0x8002C210` (`0x8000A600`); `func_8000B060`
+reads `0x8002C214` (`0x8000B074`) and `0x8002C218` (`0x8000B0B4`).
+Nothing else refers to the range. The values are `0.01f`, `128 / pi` as a
+double (`40.74366543152521`), `256 / 360` as a float and again `0.01f` and
+`128 / pi`: literals in function order, each double on an eight-byte boundary.
+The C had read them through `extern` names; with the literals written in place
+the text is the same and the pool is these 32 bytes.
+
+`init_EB00`: `0x8002C240`-`0x8002C410`. Both ends are fixed by the two placed
+pools.
+
+| Address | Definition | Evidence |
+| --- | --- | --- |
+| `0x8002C240` | `const SoundVariant D_8002C240[20][5]` (400 bytes) | address at `0x80011EE4` in `func_80011EB8`, indexed by group (20 bytes) and variant (4 bytes) |
+| `0x8002C3D0` | `const u16 D_8002C3D0[20]` (40 bytes) | not referenced by native code |
+| `0x8002C3F8` | `0.01f`, `0.1f` | `lwc1` at `0x8000F278`, `0x8000F298` |
+| `0x8002C400` | `367.0f`, `0.3f` | `lwc1` at `0x80011A48`, `0x80011A98` |
+
+The 40 bytes at `0x8002C3D0` lie between the unit's table and its first
+literal, so by the order rule they are a `const` object of this unit. No
+`%lo` row in the main, GAME or debugger reference names them; their type is
+unknown beyond 20 halfwords (the last two are zero and are not padding: the
+next literal is already on a four-byte boundary at `0x8002C3F4`). The
+definition only reproduces the ROM bytes. The 20 rows of the variant table are
+a count, not a proven bound: `func_80011EB8` does not check its index, and 20
+rows are what fits before `0x8002C3D0`. The last eight bytes
+(`0x8002C408`-`0x8002C410`) are section padding.
+
+Each of the three units was compiled with the pinned flags and linked alone at
+its ROM addresses: the whole text and the whole section equal the ROM
+(`init_3C40` 2,096 + 32 bytes, `init_A420` 3,472 + 32, `init_EB00`
+13,472 + 464).
+
 ## Not mapped
 
 - `0x8002AAD0`-`0x8002AAF0`: the two words at `0x8002AAD0` are linker ROM
@@ -133,10 +201,10 @@ nearest boundary that keeps only this unit's objects. The 16 bytes at
   `__osViDevMgr`, 28 bytes): the extent is fixed, but the unit also has
   private `.bss` (the VI stack, under `config/main/us-vi-bss.ld`), which the
   private-data focused proof rejects; it needs combined support.
-- `0x8002AC30`-`0x8002AC50` (`init_3C40`) and `0x8002AC70`-`0x8002AE40`
-  (`__osHwIntTable`, font and strings read by `71D0`): units with assembly.
+- `0x8002AC70`-`0x8002AE40` (`__osHwIntTable`, font and strings read by
+  `71D0`): a unit of maintained assembly.
 - `0x8002B070`-`0x8002B9D0` and `0x8002B9E0`-`0x8002BA10` (`init_B1B0`): the
   sequence tables hold GAME function pointers (`0x1000xxxx`), relocations.
-- `0x8002BBE0` (`n_drvrNew`), `0x8002C0C0`, `0x8002C200`, `0x8002C930`: SDK
-  member or assembly units (`6240`, `A420`), or no main reference
-  (`0x8002C930` is read only by GAME).
+- `0x8002BBE0` (`n_drvrNew`), `0x8002C0C0`, `0x8002C930`: SDK member or
+  assembly unit (`6240`), or no main reference (`0x8002C930` is read only by
+  GAME).

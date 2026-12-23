@@ -42,6 +42,16 @@
         }
       },
       {
+        "address": "0x8002AC30",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_3C40.c",
+            "src/done/main/init_3C40.c"
+          ]
+        }
+      },
+      {
         "address": "0x8002AC50",
         "section": ".data",
         "owner": {
@@ -244,12 +254,32 @@
         }
       },
       {
+        "address": "0x8002C200",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/main/init_A420.c",
+            "src/done/main/init_A420.c"
+          ]
+        }
+      },
+      {
         "address": "0x8002C220",
         "section": ".rodata",
         "owner": {
           "sources": [
             "src/main/init_B1B0.c",
             "src/done/main/init_B1B0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8002C240",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/main/init_EB00.c",
+            "src/done/main/init_EB00.c"
           ]
         }
       },

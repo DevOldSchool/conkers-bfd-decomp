@@ -60,6 +60,25 @@
     },
     {
       "sources": [
+        "src/main/init_3C40.c",
+        "src/done/main/init_3C40.c"
+      ],
+      "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
+      "sections": [
+        {
+          "input": ".data",
+          "output": ".main_private_3c40_data",
+          "vram": "0x8002AC30",
+          "rom_offset": "0x2AC30",
+          "size": 32,
+          "alignment": 16,
+          "flags": 3,
+          "sha256": "dd6d46fc8dc0f1e3bb3c6b8bdfcc3383ef44d162381c207d9bd22d39a5a6f006"
+        }
+      ]
+    },
+    {
+      "sources": [
         "src/main/init_49E0.c",
         "src/done/main/init_49E0.c"
       ],
@@ -117,6 +136,25 @@
     },
     {
       "sources": [
+        "src/main/init_A420.c",
+        "src/done/main/init_A420.c"
+      ],
+      "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
+      "sections": [
+        {
+          "input": ".rodata",
+          "output": ".main_private_a420_rodata",
+          "vram": "0x8002C200",
+          "rom_offset": "0x2C200",
+          "size": 32,
+          "alignment": 16,
+          "flags": 2,
+          "sha256": "1ec6a096dc7db2c744f975236628bd773bfd2db91c349bf199079c4b87ca3570"
+        }
+      ]
+    },
+    {
+      "sources": [
         "src/main/init_B1B0.c",
         "src/done/main/init_B1B0.c"
       ],
@@ -131,6 +169,25 @@
           "alignment": 16,
           "flags": 2,
           "sha256": "76a3a9dd9215a4e3ee3e9603efa0b6fa98e48f718d47170c931ae857b27e2092"
+        }
+      ]
+    },
+    {
+      "sources": [
+        "src/main/init_EB00.c",
+        "src/done/main/init_EB00.c"
+      ],
+      "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
+      "sections": [
+        {
+          "input": ".rodata",
+          "output": ".main_private_eb00_rodata",
+          "vram": "0x8002C240",
+          "rom_offset": "0x2C240",
+          "size": 464,
+          "alignment": 16,
+          "flags": 2,
+          "sha256": "6eb4fefbcc1950d244d4589e4c4a98a25bdb0dda8fc691c487a25e27b860d047"
         }
       ]
     }
