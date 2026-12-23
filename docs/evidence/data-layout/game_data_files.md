@@ -42,6 +42,7 @@ boundary itself is not changed here.
 | File | Range | Bytes | Read by | Contents |
 | --- | --- | ---: | --- | --- |
 | `game_data_8008FA70.c` | `.data 0x8008FA70`-`0x8008FAD0`, `.rodata 0x800A92A0`-`0x800A9D68` | 96 + 2,760 | `game_1BDC20` | four emitters, their four tables of joint-relative points (52, 38, 54 and 26) and two delay shapes |
+| `game_data_8009CDD0.c` | `0x8009CDD0`-`0x8009D915` (placed to `0x8009D918`) | 2,885 | `game_AEB40`, `game_5D2C0`, `game_981E0`, `game_58F80`, `game_AB760` | five model index lists, 178 sixteen-byte entries behind 175 lists, five list numbers |
 | `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
 | `game_data_800A3880.c` | `0x800A3880`-`0x800A3C24` | 932 | `game_15F680` | 233 `s32` bank 09 asset indices, one per model resource number |
 
@@ -87,3 +88,34 @@ adjacent in link order and eight zero bytes separate the tables from the
 literals of each, so no present unit holds them; `game_1BDC20` links earlier
 than all four. The four structures (pair, delay, point, emitter) were private to
 `game_1BDC20.c` and are now in `include/game_effects.h`.
+
+`game_data_8009CDD0.c`: three kinds of data that `game_AEB40`'s two pointer
+tables and `game_AB760` reach.
+
+- `D_80086CAC` (in `game_AEB40`'s `.data`) points at five `u8` lists of model
+  indices. `func_150839B8` stores the pointer and a count in the actor.
+  `func_15082A44`, `func_15084044`, `func_150843AC`, `func_15084488`,
+  `func_15084558`, `func_150849A0` and `func_15084A18` of `game_AEB40`,
+  `func_1506BF5C` of `game_981E0` and `func_1502C6E8` and `func_1502FBE8` of
+  `game_58F80` read the bytes. The count is byte 4 plus byte
+  `0x38` of the model's stored defaults. Over the 186 stored bank 11 defaults
+  the largest counts are 7, 6, 6, 2 and 3 for the lists at `0x8009CDD0`,
+  `0x8009CDD8`, `0x8009CDE0`, `0x8009CDE8` and `0x8009CDEC`; the bytes after
+  each are zero up to the next list.
+- `D_80086CC4` holds 175 pointers with counts (three of 2, the rest 1) to
+  16-byte entries. Sorted by address they tile `0x8009CDF0`-`0x8009D910` as 178
+  entries without a gap. `func_15083568` of `game_AEB40` reads bytes 0 to 7, 14
+  and 15 with unsigned byte loads (`func_150836CC` reads bytes 0 and 3), and when byte 3 is
+  not zero `func_15030AF4` of `game_5D2C0` reads the three halfwords at 8, 10
+  and 12. The members are typed from those loads and have no names.
+- `D_8009D910` is five bytes, `5, 6, 7, 10, 11`, which `func_1507E9F8` of
+  `game_AB760` returns with a count of 5.
+
+No other code or data word refers to the range. It follows `game_AEB40`'s last
+switch table (which ends at `0x8009CDCC`) and ends eleven zero bytes before
+`game_B21B0`'s first list (`0x8009D920`). `game_AEB40` defines the pointer
+tables, but an object's constants stand before its switch tables and literals,
+so the block is not part of that object as the unit stands, and the two units
+are adjacent in link order. In `game_AEB40.c` the pointer tables now cast the
+entries to `u8 *`, as their members are declared; the readers still index
+bytes.
