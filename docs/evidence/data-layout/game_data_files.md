@@ -67,7 +67,7 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `D_80090298` | `s32[29]` | 0x74 | code reads twelve elements by their own addresses |
 | `D_80090324` | `s32[13]` | 0x34 | a pointer of `D_80089324` enters it at element 5 |
 | `D_80090394`, `D_800903A0`, `D_800907D4`, `D_800907E0` | `TextureSource` each | 0xC | no code and no pointer names them |
-| `D_8009055C`, `D_8009057C` | `TextureSource[1]`, `TextureSource` | 0xC | code reads the width and height by their own addresses |
+| `D_8009055C`, `D_8009057C` | `TextureSource` each | 0xC | code reads the width of each by its own address |
 | `D_80090B60` | `TextureSource[207]` | 0x9B4 | code names 13 entries and the frames member of the first by their own addresses |
 | `D_800917BC` | `s32[7]` | 0x1C | no code and no pointer names it |
 | `D_80091948` | `TextureSource` | 0xC | the file's last object; the twelve bytes up to `0x80091960` are the padding of its section |
@@ -514,8 +514,8 @@ Ownership. The block stands directly after `game_215960`'s placed `.data`
 (`0x8008FFC0`-`0x80090150`, whose last object ends at `0x80090148`) and before
 16 zero bytes at `0x80091960`, which are where the `.data` of `controller.o`
 falls in link order; `random.o`'s `.data` follows at `0x80091970`. No unit
-linked before `game_215960` can own it, and nothing after it but those two
-objects has data before `0x80091990`. Two readings fit, and the bytes do not
+linked before `game_215960` can own it; after it stand those two objects and
+16 more zero bytes without an owner (`0x80091980`). Two readings fit, and the bytes do not
 decide between them:
 
 - It is the rest of `game_215960`'s `.data`. Then the two zero words at
@@ -530,8 +530,9 @@ decide between them:
   inside `D_80090298`, `D_80090324` and `D_80090B60`, which are one object each.
 
 Nothing shows a boundary inside the block. Every zero byte that precedes a
-16-byte address in it is a member a reader uses (the 0 that ends a list, the
-size member of a record, the low byte of an id), so none is padding. The parts
+16-byte address in it is part of an object (the 0 that ends a list, the size
+or padding member of a record, the low byte of an id), so none is padding
+between objects. The parts
 refer to each other in both directions: `D_80090B60` holds the addresses of
 frame words before and after itself, and `D_8008CA4C` names records on both
 sides of it. That is allowed between objects too. `game_215960` takes the
@@ -559,16 +560,20 @@ them. Four cases are decided:
   the ROM's; written as variables (`id = D_8009026C`) it gives the ROM's bytes.
   The type stays `s32` by the zero high halves and the neighbouring lists;
   `u16` pairs would be read the same way.
-- `D_8009055C` is an array of one record. `game_197F20` reads its width and
-  height 13 times in three functions. Written `D_8009055C.width`, six of the
-  reads (four in `func_1516B6BC`, two in `func_1516CC58`) compile to other code
-  than the ROM's; written as reads of an array element, `D_8009055C[0].width`,
-  all 13 give the ROM's bytes. `D_8009057C`, read beside it, is a plain record:
-  declared as an array of one, its read in `func_1516D0CC` compiles to other
-  code.
+- `D_8009055C` is a plain record like its four neighbours, but six of the 13
+  reads of its width and height in `game_197F20` (four in `func_1516B6BC`, two
+  in `func_1516CC58`) give the ROM's code only through a halfword view of the
+  record, `((u16 *)&D_8009055C)[3]`: written `D_8009055C.width`, the first
+  function compiles to other code (1,770 words) and the second swaps two
+  registers (44 words). The ROM reads both records the same way, so this says
+  nothing about the data. The six reads carry a `RULE-EXCEPTION` note and the
+  two functions count as `MATCH-PENDING`; a spelling through the members that
+  matches has not been found (the operand order was tried).
 
-Counts that rest on fit, 348 bytes. The type comes from a reader; the count is
-the space up to the next object:
+Counts that rest on fit, 420 bytes (the frame tables `D_80090B18` to
+`D_80090B5C` of the table's last 18 entries, 72 bytes, are by fit with those
+entries). The type comes from a reader; the count is the space up to the next
+object:
 
 - `D_80090204`, `s32[2][2]`: two ids of a row are read; two rows fit, and
   `game_10B7D0` does not bound the row.
@@ -608,7 +613,8 @@ they lie inside the run:
 | `0x80091518`-`0x80091520` | 8 | the members of `D_80091514` after its image word, which `func_1514306C` of `game_16EE20` reads |
 | `0x800917BC`-`0x800917D8` | 28 | seven ids that continue the number of `D_800917B8` (`0x14D` to `0x153`) |
 
-The other 5,644 bytes have type and count from a reader. Not traced further:
+The other 5,572 bytes have their type and count from a reader or, for the
+records named next, from their form. Not traced further:
 the records that a unit only stores in an effect or particle descriptor
 (`game_E4070`, `game_1228D0`, `game_137DE0`, `game_109220`, `game_111A00`,
 `game_1CDEC0`, `game_108E90`, `effects/characterflamethrower`, `game_1CE2F0`)

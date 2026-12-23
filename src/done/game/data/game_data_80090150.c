@@ -18,17 +18,19 @@
  *   begin at any 16-byte address inside the block at which an object starts
  *   (97 of the 404 do), outside D_80090298, D_80090324 and D_80090B60.
  * The bytes do not decide, and nothing shows a boundary inside the block: no
- * zero byte in it is padding. The file is one file because the range is one
+ * zero byte in it is padding between objects. The file is one file because the range is one
  * run, not because one object is proven.
- * Read by: 74 units, named in the comments below. game_215960 takes the
+ * Read by: 74 units, named in the comments below (73 name a symbol of the
+ * block; game_1478C0 reaches it through a pointer of its own table). game_215960 takes the
  * addresses of six records (D_800917EC to D_80091828) and reads nothing else
  * of the block; an address taken that way looks the same for a global of the
  * same file and for one of another.
  * Limits of the evidence:
- * - 348 bytes have their type from a reader and their count only by fit up to
- *   the next object ("count by fit" below): D_80090204, D_80090214,
- *   D_800909A0 to D_800909B4, D_80090B60[189] to [206], D_80091564 and
- *   D_80091770.
+ * - 420 bytes have their type from a reader and their count only by fit up to
+ *   the next object ("count by fit" below): D_80090204, D_80090214, the
+ *   five three-frame tables D_800909A0, D_800909A8, D_800909AC, D_800909B0
+ *   and D_800909B4, D_80090B60[189] to [206] with their frame tables
+ *   D_80090B18 to D_80090B5C, D_80091564 and D_80091770.
  * - 156 bytes are read by no code ("not read" below) and are defined because
  *   they lie inside the run: D_8009025C, D_80090268, five words of
  *   D_80090298, D_8009030C, D_80090394, D_800903A0, D_800907AC to
@@ -36,10 +38,10 @@
  * - A word that code reads by its own address mostly compiles the same as a
  *   variable and as an array element with a constant index, so the id words
  *   and lists up to D_80090358 are split where the readers name them. The
- *   code decides four cases: D_80090298 and D_80090324 are one object each
- *   (units load their address and read at offsets), D_80090258 to
- *   D_80090270 are variables, and D_8009055C is an array of one record (see
- *   the comments there).
+ *   code decides three cases: D_80090298 and D_80090324 are one object each
+ *   (units load their address and read at offsets), and the five words that
+ *   func_1509093C reads in D_80090258 to D_80090270 are variables (see the
+ *   comment there).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
@@ -83,7 +85,8 @@ s32 D_80090244[5] = { 0x1259, 0x125A, 0x125B, 0x125C, 0x125D };
 
 /* Seven texture ids, a variable each. func_1509093C of game_BC510 loads the low halves of five of them into
  * the u16 resource numbers of D_800D24C8. Read as elements of one array the function compiles to other code
- * than the ROM's; read as variables it gives the ROM's bytes. D_8009025C and D_80090268 are not read. */
+ * than the ROM's; read as variables it gives the ROM's bytes. D_8009025C and D_80090268 are not read: nothing
+ * shows whether they are variables or part of a neighbour; they are split like the five by default. */
 s32 D_80090258 = 0x791;
 s32 D_8009025C = 0x793; /* not read */
 s32 D_80090260 = 0x79A;
@@ -185,13 +188,13 @@ u32 D_80090538[1] = { 0x721 };
 TextureSource D_8009053C = { { (u32)D_80090538 }, 1, 0, 32, 32, 3, 1 };
 
 /* D_8009054C is the record func_15166F6C of game_193E50 selects. The five after it are drawn by game_197F20,
- * which also reads the width and height of D_8009055C and D_8009057C. D_8009055C is an array of one record:
- * of the 13 reads of its width and height, six in func_1516B6BC and func_1516CC58 give the ROM's code only
- * as reads of an array element. */
+ * which also reads the width and height of D_8009055C and D_8009057C. Six of the 13 reads of D_8009055C's
+ * width and height, in func_1516B6BC and func_1516CC58, give the ROM's code only through a halfword view of
+ * the record; they carry a note there. The record itself is like its four neighbours. */
 u32 D_80090548[1] = { 0x10B3 };
 TextureSource D_8009054C = { { (u32)D_80090548 }, 1, 0, 64, 32, 4, 1 };
 u32 D_80090558[1] = { 0x1047 };
-TextureSource D_8009055C[1] = { { { (u32)D_80090558 }, 1, 0, 64, 64, 3, 1 } };
+TextureSource D_8009055C = { { (u32)D_80090558 }, 1, 0, 64, 64, 3, 1 };
 u32 D_80090568[1] = { 0x1048 };
 TextureSource D_8009056C = { { (u32)D_80090568 }, 1, 0, 64, 64, 3, 1 };
 u32 D_80090578[1] = { 0x1049 };

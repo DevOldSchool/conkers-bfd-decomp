@@ -106,7 +106,7 @@ typedef struct Game1CE2F0SparkOwner {
 } Game1CE2F0SparkOwner;
 
 typedef struct Game1CE2F0SparkEmit {
-    u8 *data;
+    TextureSource *data;
     s32 flags;
     u8 unk_08[4];
     s16 fieldC, delay;
@@ -145,7 +145,7 @@ typedef struct Game1CE2F0SparkTrail {
 } Game1CE2F0SparkTrail;
 
 typedef struct Game1CE2F0SparkTrailEmit {
-    u8 *data;
+    TextureSource *data;
     s32 flags;
     u8 unk_08[4];
     s16 fieldC, delay;

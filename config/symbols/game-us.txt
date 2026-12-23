@@ -388,7 +388,7 @@ D_80099420 = 0x80099420;
 // - Code reads the low half of five id words at +2 (D_80090258, D_80090260,
 //   D_80090264, D_8009026C, D_80090270), elements of D_80090298 and entries
 //   and members of the record table D_80090B60 by their own addresses, and
-//   the width and height of the records D_8009055C and D_8009057C; a pointer
+//   the width of the records D_8009055C and D_8009057C; a pointer
 //   of D_80089324 enters D_80090324 at its sixth element.
 // - No code and no pointer names D_8009025C, D_80090268, D_8009030C,
 //   D_80090394, D_800903A0, D_800907D4, D_800907E0 and D_800917BC, so the
