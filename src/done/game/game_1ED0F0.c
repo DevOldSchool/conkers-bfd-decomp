@@ -15,8 +15,8 @@ void func_151BFC40(ParticleSpreadConfig *config, f32 *spread) {
     firstShift = (D_80082FA0 >= 2) ? 1 : 0;
     config->streamCountRange = (s32) (4 >> firstShift);
     *spread = 494.0f;
-    config->speedBase = (f32) D_800AA97C;
-    config->speedRange = (f32) D_800AA980;
+    config->speedBase = (f32) 0.0609f;
+    config->speedRange = (f32) 0.0252f;
     config->sizeBase = 45.0f;
     config->sizeRange = 53.0f;
     config->growthBase = 203.0f;
@@ -25,9 +25,9 @@ void func_151BFC40(ParticleSpreadConfig *config, f32 *spread) {
     secondShift = ((D_80082FA0 >= 2) || (D_8008FD8C >= 8)) ? 1 : 0;
     config->countRange = (s32) (3 >> secondShift);
     config->scatterRadius = 15.0f;
-    config->damping = (f32) D_800AA984;
-    config->gravityBase = (f32) D_800AA988;
-    config->gravityRange = (f32) D_800AA98C;
+    config->damping = (f32) 0.88000005f;
+    config->gravityBase = (f32) -0.39800003f;
+    config->gravityRange = (f32) 0.39100003f;
     config->lifeBase = 0x19;
     config->lifeRange = 0xF;
     config->alphaBase = 0x64;
@@ -159,9 +159,9 @@ void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
         config.field2C = 203.0f;
         config.field30 = 414.0f;
         config.field3C = 15.0f;
-        config.field40 = D_800AA990;
-        config.field44 = D_800AA994;
-        config.field48 = D_800AA998;
+        config.field40 = 0.87200004f;
+        config.field44 = -0.39800003f;
+        config.field48 = 0.36400002f;
         func_1514FCE8(&config.angleBase, arg3, arg4);
     }
     if ((u8)arg2 != 0 && arg1 != 0) {

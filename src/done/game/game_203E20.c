@@ -81,7 +81,7 @@ void func_151D69B4(PlacedObject *arg0, struct127 *arg1) {
     primary.position[0] = (f32)arg0->x;
     primary.position[1] = (f32)arg0->y;
     primary.position[2] = (f32)arg0->z;
-    primary.field14 = D_800AB25C;
+    primary.field14 = 2.49f;
     primary.field2C = 3;
     primary.field2E = 3;
     primary.field02 = 0xFF;
@@ -98,12 +98,12 @@ void func_151D69B4(PlacedObject *arg0, struct127 *arg1) {
     primary.field46 = 0xF;
     primary.field48 = 0;
     primary.field3C = 9;
-    primary.field18 = D_800AB260;
-    primary.field1C = D_800AB264;
-    primary.field20 = D_800AB268;
+    primary.field18 = 2.03f;
+    primary.field1C = 0.60800004f;
+    primary.field20 = 0.257f;
     primary.field24 = 17.0f;
     primary.field28 = 3.5f;
-    primary.field40 = D_800AB26C;
+    primary.field40 = 0.4f;
     func_15153F18(&primary.field00, &primary.position[0], &hit, 0xFF, 1);
     {
         Game203E20Secondary secondary;
@@ -128,8 +128,8 @@ void func_151D69B4(PlacedObject *arg0, struct127 *arg1) {
         secondary.field44 = secondary.field3C;
         secondary.field18 = 10.0f;
         secondary.field1C = 6.0f;
-        secondary.field24 = D_800AB270;
-        secondary.field28 = D_800AB274;
+        secondary.field24 = -1.506f;
+        secondary.field28 = 0.814f;
         secondary.field30 = 44.0f;
         secondary.field34 = 88.0f;
         func_15150178(&secondary.field00, &secondary.position[0], &hit, 0xFFU, 1);

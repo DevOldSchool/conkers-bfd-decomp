@@ -36,7 +36,7 @@ typedef struct Game209B50Secondary {
 
 void func_151DC6A0(void *arg0, s32 arg1, s32 arg2) {
     func_15103254((s16)((func_150ADA20() % 5U) + 0xC), ((func_150ADA20() % 56U) + 0xC8) & 0xFF,
-                  (func_150ADA68() * 600.0f) + D_800AB518, arg0, 0xFF, ((u8 *)&arg1)[3], arg2);
+                  (func_150ADA68() * 600.0f) + 1700.0f, arg0, 0xFF, ((u8 *)&arg1)[3], arg2);
     {
         Game209B50Secondary packet;
 
@@ -56,11 +56,11 @@ void func_151DC6A0(void *arg0, s32 arg1, s32 arg2) {
         packet.field38 = 0;
         packet.field39 = 0xC;
         packet.field40 = 1;
-        packet.field24 = D_800AB51C;
-        packet.field28 = D_800AB520;
+        packet.field24 = -1.097f;
+        packet.field28 = 0.37f;
         packet.field30 = 280.0f;
         packet.field34 = 390.0f;
-        packet.field3C = D_800AB524;
+        packet.field3C = 0.6f;
         packet.field44 = 1.0f;
         func_15150178(&packet.field00, packet.position.values, 0, ((u8 *)&arg1)[3], arg2);
     }
@@ -121,10 +121,10 @@ void func_151DC97C(u8 *arg0) {
     Game209B50SpawnPacket packet;
 
     state = (Game209B50SpawnState *)(arg0 + 0x28);
-    state->counter += (D_800AB528 + func_150ADA68() * D_800AB52C) * D_800BE9A4;
+    state->counter += (0.136f + func_150ADA68() * 0.12100001f) * D_800BE9A4;
     if (state->counter > 1.0f) {
         Game209B50SpawnExtension extension;
-        extension.z = D_800AB530;
+        extension.z = 0.97047f;
         packet.field1D = 0x6C;
         packet.field08 = 0x5103;
         packet.field00 = 0x200005;
@@ -144,7 +144,7 @@ void func_151DC97C(u8 *arg0) {
         packet.field65 = 0;
         packet.field22 = 0x78;
         packet.field1C = 0xFF;
-        packet.field24 = D_800AB534;
+        packet.field24 = 1.006579f;
         packet.position = state->position;
         packet.field3C = 0.0f;
         packet.field40 = 0.0f;

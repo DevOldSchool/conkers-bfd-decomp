@@ -240,8 +240,8 @@ s32 func_1513BBFC(Game168A90Allocated *owner, s16 arg1) {
 
     func_1513B968((s32)owner, arg1);
     state = (Game168A90Vector5 *)((u8 *)owner + owner->size + 0xF8);
-    width = func_15047D60(state->field_0C) * D_800A4A74 + D_800A4A78;
-    height = func_15047D60(state->field_10) * D_800A4A7C + D_800A4A80;
+    width = func_15047D60(state->field_0C) * 1.21f + 2.854f;
+    height = func_15047D60(state->field_10) * 1.9940001f + 8.328f;
     position = func_15144B34(arg1);
     wrapX = state->field_00 - (f32)(s32)(state->field_00 * 0.0009765625f) * 1024.0f;
     wrapY = state->field_04 - (f32)(s32)(state->field_04 * 0.0009765625f) * 1024.0f;
@@ -287,13 +287,13 @@ s32 func_1513BEB0(u8 *arg0) {
     temp_s0 = arg0;
     temp_s0 += *(s32 *)((u8 *)arg0 + 0x50);
     temp_s0 += 0xF8;
-    *(f32 *)((u8 *)temp_s0 + 8) = (f32) (*(f32 *)(temp_s0 + 8) + (D_800A4A84 * D_800BE9A4));
+    *(f32 *)((u8 *)temp_s0 + 8) = (f32) (*(f32 *)(temp_s0 + 8) + (0.037f * D_800BE9A4));
     temp_fv0 = func_15144B68(*(f32 *)((u8 *)temp_s0 + 8));
     *(f32 *)((u8 *)temp_s0 + 8) = temp_fv0;
-    *(f32 *)((u8 *)temp_s0 + 0) = (f32) (*(f32 *)((u8 *)temp_s0 + 0) + (D_800A4A88 * D_800BE9A4));
-    *(f32 *)((u8 *)temp_s0 + 4) = (f32) (func_15047D60(temp_fv0) * D_800A4A8C);
-    *(f32 *)((u8 *)temp_s0 + 0xC) = (f32) (*(f32 *)((u8 *)temp_s0 + 0xC) + (D_800A4A90 * D_800BE9A4));
-    *(f32 *)((u8 *)temp_s0 + 0x10) = (f32) (*(f32 *)((u8 *)temp_s0 + 0x10) + (D_800A4A94 * D_800BE9A4));
+    *(f32 *)((u8 *)temp_s0 + 0) = (f32) (*(f32 *)((u8 *)temp_s0 + 0) + (1.9f * D_800BE9A4));
+    *(f32 *)((u8 *)temp_s0 + 4) = (f32) (func_15047D60(temp_fv0) * 77.3f);
+    *(f32 *)((u8 *)temp_s0 + 0xC) = (f32) (*(f32 *)((u8 *)temp_s0 + 0xC) + (0.019000001f * D_800BE9A4));
+    *(f32 *)((u8 *)temp_s0 + 0x10) = (f32) (*(f32 *)((u8 *)temp_s0 + 0x10) + (0.010000001f * D_800BE9A4));
     *(f32 *)((u8 *)temp_s0 + 0xC) = func_15144B68(*(f32 *)((u8 *)temp_s0 + 0xC));
     *(f32 *)((u8 *)temp_s0 + 0x10) = func_15144B68(*(f32 *)((u8 *)temp_s0 + 0x10));
     if (*(f32 *)((u8 *)temp_s0 + 0) > 4096.0f) {

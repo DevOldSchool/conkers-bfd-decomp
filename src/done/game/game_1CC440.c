@@ -97,7 +97,7 @@ s32 func_1519EF90(u8 *arg0, u8 arg1, u8 *arg2) {
     }
     dx = state[5] - *(f32 *)(arg0 + 0x20);
     dz = state[7] - *(f32 *)(arg0 + 0x24);
-    if ((D_800A8CE0 < fabsf(dx)) || (D_800A8CE0 < fabsf(dz))) {
+    if ((0.0001f < fabsf(dx)) || (0.0001f < fabsf(dz))) {
         f32 inv;
 
         inv = 1.0f / sqrtf((dx * dx) + (dz * dz));
@@ -117,7 +117,7 @@ s32 func_1519EF90(u8 *arg0, u8 arg1, u8 *arg2) {
     }
     *(f32 *)(arg2 + 0) = state[5] + (dist * dirX);
     *(f32 *)(arg2 + 8) = state[7] - (dist * dirZ);
-    if (state[0x46] < D_800A8CE4) {
+    if (state[0x46] < -9500.0f) {
         *(f32 *)(arg2 + 4) = state[6];
     } else {
         *(f32 *)(arg2 + 4) = state[0x46];
@@ -234,8 +234,8 @@ s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
     config.field34 = 0x19;
     config.field48 = 6;
     config.field4A = 0x325;
-    config.field8 = D_800A8CE8;
-    config.field38 = D_800A8CEC;
+    config.field8 = 0.015000001f;
+    config.field38 = 5.8f;
     config.field3C = 1.0f;
     config.fieldC = 0.0f;
     config.field1C = 0.0f;

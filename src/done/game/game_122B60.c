@@ -30,15 +30,15 @@ s32 func_150F56B0(ActorAttachment *attachment, struct127 *actor) {
             frame = 0;
         } else if ((54.0f < animation->animationTime) && (animation->animationTime <= 60.0f)) {
             weight = animation->animationTime - 54.0f;
-            weight *= D_800A1B3C;
+            weight *= 0.14285715f;
             frame = (s32)(6 * weight);
         } else if ((60.0f < animation->animationTime) && (animation->animationTime <= 65.0f)) {
             weight = animation->animationTime - 60.0f;
-            weight *= D_800A1B40;
+            weight *= 0.16666667f;
             frame = (s32)(2 * weight) + 7;
         } else if ((65.0f < animation->animationTime) && (animation->animationTime <= 67.0f)) {
             weight = animation->animationTime - 65.0f;
-            weight *= D_800A1B44;
+            weight *= 0.33333334f;
             weight = 1.0f - weight;
             frame = (s32)(2 * weight) + 7;
         } else if ((67.0f < animation->animationTime) && (animation->animationTime <= 70.0f)) {
@@ -48,11 +48,11 @@ s32 func_150F56B0(ActorAttachment *attachment, struct127 *actor) {
             frame = (s32)(2 * weight) + 4;
         } else if ((70.0f < animation->animationTime) && (animation->animationTime <= 74.0f)) {
             weight = animation->animationTime - 70.0f;
-            weight *= D_800A1B48;
+            weight *= 0.2f;
             frame = (s32)(2 * weight) + 4;
         } else if ((74.0f < animation->animationTime) && (animation->animationTime <= 119.0f)) {
             weight = animation->animationTime - 74.0f;
-            weight *= D_800A1B4C;
+            weight *= 0.02173913f;
             frame = (s32)(2 * weight) + 7;
         } else if ((119.0f < animation->animationTime) && (animation->animationTime <= 150.0f)) {
             weight = animation->animationTime - 119.0f;
@@ -206,7 +206,7 @@ void func_150F5C98(u8 *arg0) {
         return;
     }
     if (*(s32 *)(actor + 0x1D4) != 0) {
-        *(f32 *)(state + 8) += (D_800A1B50 + func_150ADA68() * D_800A1B54) * D_800BE9A4;
+        *(f32 *)(state + 8) += (0.26000002f + func_150ADA68() * 0.19500001f) * D_800BE9A4;
         if (*(f32 *)(state + 8) > 1.0f) {
             packet.colors[0] = 0xFF;
             packet.colors[1] = 0xFF;
@@ -242,8 +242,8 @@ void func_150F5C98(u8 *arg0) {
             packet.byte66 = 0xFF;
             packet.field_68 = 1000;
             packet.field_6C = 1000.0f;
-            tail = D_800A1B58;
-            packet.scale = D_800A1B5C;
+            tail = 0.973034f;
+            packet.scale = 1.022472f;
             do {
                 n = (s16)(func_150ADA20() % 21U + 20);
                 packet.field_22 = n;

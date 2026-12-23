@@ -537,7 +537,7 @@ s32 func_151D7CD0(Game204660Trail *trail) {
     }
     if (trail->count >= 2) {
         state->angle += -41.0f * D_800BE9A4;
-        state->angle = func_15144528(state->angle, D_800AB2DC, -16384.0f);
+        state->angle = func_15144528(state->angle, 16383.0f, -16384.0f);
         walkDistance = 0.0f;
         walkIndex = trail->end;
         do {
@@ -548,14 +548,14 @@ s32 func_151D7CD0(Game204660Trail *trail) {
             if (walkIndex < 0) walkIndex = trail->capacity - 1;
             walkPoint = &points[walkIndex];
             walkDistance += walkPoint->value10;
-            phase = state->angle + walkDistance * D_800AB2E0;
+            phase = state->angle + walkDistance * 46.879997f;
             walkPoint->value18 = func_15144528(phase,
-                                               D_800AB2E4, -16384.0f);
+                                               16383.0f, -16384.0f);
         } while (walkIndex != trail->start);
     }
     if (trail->count >= 2) {
         fadeDistance = 0.0f;
-        fadeStart = total * D_800AB2E8;
+        fadeStart = total * 0.29900002f;
         fadeIndex = trail->end;
         fadeSpan = total - fadeStart;
         reciprocal = 1.0f / fadeSpan;
@@ -734,8 +734,8 @@ void func_151D8718(void *arg0, f32 *arg1, f32 arg2) {
     f32 temp_fv1;
 
     temp_fv1 = *arg1;
-    *arg1 += D_800AB2EC * arg2;
-    *(f32 *)((u8 *)arg0 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) + ((temp_fv1 * arg2) + (D_800AB2F0 * (arg2 * arg2))));
+    *arg1 += 0.23400001f * arg2;
+    *(f32 *)((u8 *)arg0 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) + ((temp_fv1 * arg2) + (0.117000006f * (arg2 * arg2))));
 }
 void func_151D8764(void *arg0) {
     register void **link = *(void ***)((u8 *)arg0 + 0x98);

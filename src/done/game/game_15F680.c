@@ -350,7 +350,7 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
     if (arg3 != NULL) {
         obj->params = *arg3;
     } else {
-        obj->params.unk0 = D_800A3868;
+        obj->params.unk0 = -10000.0f;
         obj->params.unk20 = 0;
         obj->params.unk1D = 0;
         obj->params.unk1C = 0;
@@ -553,7 +553,7 @@ s32 func_15132DDC(Game15F680TransformState *arg0) {
             if (((u8 *)arg0)[0x12C] & 2) {
                 probe.floor180 = *(f32 *)((u8 *)arg0 + 0x110);
             } else {
-                probe.floor180 = D_800A386C;
+                probe.floor180 = -10000.0f;
             }
             probe.fieldF8 = 0;
             if (func_15044380(prior.x, prior.y, prior.z, &probe, 0, 0) != 0) {
@@ -564,7 +564,7 @@ s32 func_15132DDC(Game15F680TransformState *arg0) {
                         arg0->flags148 |= 0x10;
                         *(f32 *)((u8 *)arg0 + 0x140) = speed;
                         arg0->field144 = 1.0f / speed;
-                        arg0->angle14A = func_150484A0(probe.pos.x - arg0->field38, probe.pos.z - arg0->field40) * D_800A3870;
+                        arg0->angle14A = func_150484A0(probe.pos.x - arg0->field38, probe.pos.z - arg0->field40) * 40.743664f;
                     }
                 }
                 if (((u8 *)arg0)[0x75] != 0 &&

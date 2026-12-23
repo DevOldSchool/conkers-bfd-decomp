@@ -340,7 +340,7 @@ void func_1507EA44(void *actor, s32 actionSelector, s32 actionParameterRaw) {
     if (actionSelector != 0) {
         actionIds = func_1507E9F8(actor, 0);
         if (actionIds != 0) {
-            func_15083568(actor, actionIds[actionSelector - 1], (f32)actionParameterRaw * D_8009B8A0, 0);
+            func_15083568(actor, actionIds[actionSelector - 1], (f32)actionParameterRaw * 0.001f, 0);
         }
     }
 }

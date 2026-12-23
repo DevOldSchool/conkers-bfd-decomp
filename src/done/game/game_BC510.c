@@ -410,7 +410,7 @@ Gfx *func_150900F0(Gfx *dl, s32 mode) {
     if (mode != 0) {
         x = D_8009DCB4[3] - 54.0f;
         y = D_8009DCB4[4] - 52.0f;
-        z = D_8009DCB4[5] - D_8009DD1C;
+        z = D_8009DCB4[5] - 344.7f;
         count = D_800CC49A;
         func_150A8050(base, 50.0f, -20.0f, -20.0f);
         scale = 1.0f;

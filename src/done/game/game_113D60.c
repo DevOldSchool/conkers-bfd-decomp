@@ -82,11 +82,11 @@ void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
                     emission.amplitudeY = 0.0f;
                     emission.phaseY = 0.0f;
                 }
-                emission.rate = func_150ADA68() * D_800A12F8 + D_800A12FC;
+                emission.rate = func_150ADA68() * 0.15f + 0.2f;
                 emission.remaining = 0.0f;
                 emission.position = start;
                 emission.time = 0.0f;
-                emission.scale = (func_150ADA68() * 100.0f + 150.0f) * D_800A1300;
+                emission.scale = (func_150ADA68() * 100.0f + 150.0f) * 0.1f;
                 emission.duration = source->duration;
                 emission.durationRange = source->durationRange;
                 emission.color = source->color;
@@ -176,7 +176,7 @@ extern Game113D60Segment *D_80088A40;
 void func_150E6E34(Vec3f *arg0) {
     Game113D60Segment *segment;
 
-    if (func_150ADA68() < D_800A130C) {
+    if (func_150ADA68() < 0.56322235f) {
         segment = D_80088A3C;
     } else {
         segment = D_80088A40;
@@ -243,25 +243,25 @@ void func_150E70EC(s32 arg0, s32 arg1, Vec3f *arg2, Game113D60Emission *arg3) {
     f32 temp_fv1;
 
     arg3->x = func_150484A0(arg2->x, arg2->z);
-    arg3->amplitudeX = (f32) (func_150ADA68() * D_800A1310);
-    arg3->phaseX = (f32) (func_150ADA68() * D_800A1314);
+    arg3->amplitudeX = (f32) (func_150ADA68() * 0.09f);
+    arg3->phaseX = (f32) (func_150ADA68() * 6.2831855f);
     arg3->speedX = (f32) (func_150ADA68() * 0.5f);
     temp_fv1 = arg2->x;
     temp_ft4 = arg2->z;
-    arg3->y = (func_150484A0(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), arg2->y) - D_800A1318);
-    arg3->amplitudeY = (f32) (func_150ADA68() * D_800A131C);
-    arg3->phaseY = (f32) (func_150ADA68() * D_800A1320);
+    arg3->y = (func_150484A0(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), arg2->y) - 1.5707964f);
+    arg3->amplitudeY = (f32) (func_150ADA68() * 0.07f);
+    arg3->phaseY = (f32) (func_150ADA68() * 6.2831855f);
     arg3->speedY = (f32) (func_150ADA68() * 0.5f);
 }
 f32 func_150484A0(f32, f32);                        /* extern */
 
 void func_150E71E4(s32 arg0, s32 arg1, void *arg2, Game113D60Emission *arg3) {
     arg3->x = func_150484A0(*(f32 *)((u8 *)arg2 + 0), *(f32 *)((u8 *)arg2 + 8));
-    arg3->amplitudeX = (f32) D_800A1324;
-    arg3->phaseX = (f32) (func_150ADA68() * D_800A1328);
-    arg3->speedX = (f32) (func_150ADA68() * D_800A132C);
-    arg3->y = (f32) D_800A1330;
-    arg3->amplitudeY = (f32) D_800A1334;
-    arg3->phaseY = (f32) (func_150ADA68() * D_800A1338);
-    arg3->speedY = (f32) (func_150ADA68() * D_800A133C);
+    arg3->amplitudeX = (f32) 0.47123894f;
+    arg3->phaseX = (f32) (func_150ADA68() * 6.2831855f);
+    arg3->speedX = (f32) (func_150ADA68() * 0.2f);
+    arg3->y = (f32) -0.5654867f;
+    arg3->amplitudeY = (f32) 0.31415927f;
+    arg3->phaseY = (f32) (func_150ADA68() * 6.2831855f);
+    arg3->speedY = (f32) (func_150ADA68() * 0.15f);
 }

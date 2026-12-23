@@ -122,8 +122,8 @@ void func_15146BF8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         if (func_15146890(locals.position, (void *)arg0,
                           (s32)locals.work, (u8)arg1) != 0) {
             func_15141F78((u8)((u8)arg3 != 0 ? 0xC : 0xB), locals.work,
-                          (f32)arg2 * D_800A5720,
-                          (u32)(*(f32 *)((u32)arg0 + 0x40U) * D_800A5724) & 0xFF,
+                          (f32)arg2 * 0.0076923077f,
+                          (u32)(*(f32 *)((u32)arg0 + 0x40U) * 0.7111111f) & 0xFF,
                           locals.position, (u8)arg1);
             if (arg2 >= 0x73) {
                 func_15142180(2, (s32 *)locals.position, locals.work[6], 1.0f, 1.0f);
@@ -266,7 +266,7 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.size0 = packet.size1;
     sp24 = func_150ADA20();
     fraction = func_150ADA68();
-    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 11U) - 0xB), ((fraction * 396.0f) + 202.0f) * D_800A5730, &packet.direction);
+    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 11U) - 0xB), ((fraction * 396.0f) + 202.0f) * 0.01f, &packet.direction);
     packet.flags58 = 0xE05;
     packet.field54 = 0.0f;
     if (func_150ADA20() & 1) {
@@ -280,8 +280,8 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field1E = 0x14;
     packet.field20 = 0xC;
     packet.field22 = 0x1B;
-    packet.field24 = D_800A5734;
-    sp2C = D_800A5738;
+    packet.field24 = 1.02f;
+    sp2C = 0.94000006f;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
         func_10022EC0((u8 *)temp_v0 + 0xA8, &sp2C, 4U);

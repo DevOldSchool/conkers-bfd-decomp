@@ -495,7 +495,7 @@ void func_1504BA38(struct127 *arg0) {
         arg0->targetRootOffsetY = entry[0];
         return;
     }
-    arg0->targetRootOffsetY = (entry[0] - arg0->xz_velocity) * (entry[1] * D_800991D4);
+    arg0->targetRootOffsetY = (entry[0] - arg0->xz_velocity) * (entry[1] * 0.1f);
 }
 void func_1506EBC0(void);
 void func_1507490C(void);
@@ -649,7 +649,7 @@ void func_1504BE2C(Game77BE0State *arg0, u16 *arg1, f32 *arg2, s8 *arg3) {
     f32 sway;
     f32 phase;
 
-    phase = arg0->field_31C->unk_B * D_800991D8;
+    phase = arg0->field_31C->unk_B * 0.024543693f;
     D_800CC2B4 = 16.0f;
     if (arg0->field_31C->unk_16 != 0) {
         if (arg0->field_31C->unk_16 == 0) {
@@ -758,7 +758,7 @@ void func_1504C0E8(u8 *arg0, s32 arg1, f32 arg2) {
             speed = 1.0f;
             start = 0.0f;
             blend = 4.0f;
-            vel = *(f32 *)(arg0 + 0x3C) * D_800991DC + arg2 * D_800991E0;
+            vel = *(f32 *)(arg0 + 0x3C) * 0.4f + arg2 * 0.6f;
             st = *(u8 **)(arg0 + 0x31C);
             if (*(s16 *)(st + 0x46) > 0 || *(st + 0x4E) != 0 || arg0[0x13C] >= 100 || arg1 != 0 ||
                 (*(u16 *)(st + 0x32) & 3) || *(st + 0x78) != 0 || *(st + 0x1A) != 0 ||
@@ -778,10 +778,10 @@ void func_1504C0E8(u8 *arg0, s32 arg1, f32 arg2) {
                 if ((*(st + 0x4E) == 1 || pressed == 0x81) && vel > 1.0f) {
                     arg2 = 10.0f;
                     anim = 0x302;
-                    speed = *(f32 *)(arg0 + 0x3C) / 7.0f + D_800991E4;
+                    speed = *(f32 *)(arg0 + 0x3C) / 7.0f + 0.2f;
                     if (*(f32 *)(arg0 + 0x3C) > 23.0f) {
                         anim = 0x303;
-                        speed = *(f32 *)(arg0 + 0x3C) / 23.0f + D_800991E8;
+                        speed = *(f32 *)(arg0 + 0x3C) / 23.0f + 0.3f;
                     }
                 } else if (*(s8 *)(st + 0x4A) > 0 && vel >= 5.0f) {
                     anim = 0x2B;
@@ -789,21 +789,21 @@ void func_1504C0E8(u8 *arg0, s32 arg1, f32 arg2) {
                 } else if (*(s8 *)(st + 0x4B) > 0 && vel >= 5.0f) {
                     anim = 0xDF;
                     speed = vel / 12.0f;
-                } else if (*(f32 *)(arg0 + 0x118) != D_800991EC && *(f32 *)(arg0 + 0x18) < *(f32 *)(arg0 + 0x118) &&
+                } else if (*(f32 *)(arg0 + 0x118) != -10000.0f && *(f32 *)(arg0 + 0x18) < *(f32 *)(arg0 + 0x118) &&
                            *(f32 *)(arg0 + 0x3C) >= 1.0f && *(st + 0x4E) == 0) {
-                    speed = vel / 18.0f + D_800991F0;
+                    speed = vel / 18.0f + 0.2f;
                     anim = 0x8B;
                     arg0[0xAA] = 0x4B;
                 } else if (vel > 14.0f) {
                     anim = (D_800BE9F0 != 4) ? 2 : 0x1B2;
-                    speed = vel / 23.0f + D_800991F4;
+                    speed = vel / 23.0f + 0.8f;
                 } else if (vel > 6.0f || (arg2 < 1.0f && *(f32 *)(arg0 + 0x3C) > 1.0f)) {
                     anim = 1;
-                    speed = vel * 0.125f + D_800991F8;
+                    speed = vel * 0.125f + 0.3f;
                 } else if (vel > 1.0f) {
                     blend = 15.0f;
                     anim = (arg0[4] == 0x80) ? 1 : 0;
-                    speed = vel * 0.125f + D_800991FC;
+                    speed = vel * 0.125f + 0.1f;
                 } else {
                     anim = func_1504C078();
                 }
@@ -824,7 +824,7 @@ void func_1504C0E8(u8 *arg0, s32 arg1, f32 arg2) {
                 if (*(f32 *)(arg0 + 0x3C) < 3.0f) {
                     *(st + 0x37) = 1;
                 }
-                if (*(f32 *)(arg0 + 0x44) > D_80099200 && *((st = *(u8 **)(arg0 + 0x31C)) + 0x37) != 0) {
+                if (*(f32 *)(arg0 + 0x44) > 2.6f && *((st = *(u8 **)(arg0 + 0x31C)) + 0x37) != 0) {
                     *(s32 *)(st + 4) = 1;
                     arg0[0xAA] = 0x28;
                     blend = 5.0f;

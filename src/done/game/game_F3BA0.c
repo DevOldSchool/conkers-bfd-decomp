@@ -119,13 +119,13 @@ s32 func_150C68C4(void *arg0, void *arg1) {
         ray.source = arg1;
         ray.flag = 1;
         coordinates[0] = *(f32 *)((u8 *)arg0 + 0x14);
-        coordinates[1] = *(f32 *)((u8 *)arg0 + 0x18) + D_800A0450;
+        coordinates[1] = *(f32 *)((u8 *)arg0 + 0x18) + 5000.0f;
         coordinates[2] = *(f32 *)((u8 *)arg0 + 0x1C);
         if (func_15045800(coordinates, 0, *(f32 *)((u8 *)arg0 + 0x18) - 100.0f,
                           (u8 *)arg1 + 0x34) != 0) {
             ray.result = *(f32 *)((u8 *)arg1 + 0x34);
         } else {
-            ray.result = *(f32 *)((u8 *)arg0 + 0x18) + D_800A0454;
+            ray.result = *(f32 *)((u8 *)arg0 + 0x18) + 5000.0f;
         }
     }
     packet.field_0 = 0;
@@ -137,7 +137,7 @@ s32 func_150C68C4(void *arg0, void *arg1) {
     packet.field_18 = 0.0f;
     packet.field_1C = 0.0f;
     packet.field_20 = 80.0f;
-    packet.field_24 = D_800A0458;
+    packet.field_24 = 0.60497f;
     packet.field_28 = 0x12C;
     packet.field_2A = 0xA;
     packet.field_2B = 5;
@@ -226,13 +226,13 @@ void func_150C6A08(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.size = burst.width = burst.height = func_150ADA68() * 62.0f + 41.0f;
     motion.count0 = func_150ADA20() % 5U + 4;
     motion.count1 = func_150ADA20() % 5U + 4;
-    motion.amount0 = (func_150ADA68() * 0.25f + D_800A0460) * motion.size;
-    motion.amount1 = (func_150ADA68() * 0.25f + D_800A0464) * motion.size;
+    motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
+    motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
     motion.count2 = func_150ADA20() % 5U + 4;
     motion.count3 = func_150ADA20() % 5U + 4;
-    motion.amount2 = (func_150ADA68() * D_800A0468 + D_800A046C) * motion.size;
-    motion.amount3 = (func_150ADA68() * D_800A0470 + D_800A0474) * motion.size;
-    burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * D_800A0478;
+    motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
+    motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
+    burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC((s32)&burst, 2, 0x28);
     if (spawned != NULL) func_10022EC0((u8 *)spawned + 0xA8, &motion, 0x28);
 }

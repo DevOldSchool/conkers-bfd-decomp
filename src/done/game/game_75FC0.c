@@ -149,9 +149,9 @@ f32 func_15048FC8(f32 *arg0) {
     angle = (-arg0[0]) / length;
     angle = func_15048C30(angle);
     if (arg0[2] > 0.0f) {
-        angle = 270.0f - (angle * D_80099070);
+        angle = 270.0f - (angle * 57.295776f);
     } else {
-        angle = (angle * D_80099074) + 90.0f;
+        angle = (angle * 57.295776f) + 90.0f;
     }
     angle -= 90.0f;
     if (angle < 0.0f) {

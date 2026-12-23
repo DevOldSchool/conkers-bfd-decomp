@@ -644,7 +644,7 @@ s32 func_151319C4(void *arg0, s32 arg1, void *arg2) {
         }
         if (func_15046C80(position, 0,
                           *(f32 *)((u8 *)arg0 + 0x44) -
-                              (*(f32 *)((u8 *)arg0 + 0x3C) * D_800A3844),
+                              (*(f32 *)((u8 *)arg0 + 0x3C) * 0.060000002f),
                           (u8 *)arg0 + 0x80) != 0) {
             f32 output[3];
             output[0] = position[0];
@@ -676,12 +676,12 @@ f32 fabsf(f32);
 s32 func_15131B7C(void *arg0, s32 arg1, void *arg2, void *arg3) {
     f32 temp_fv0;
 
-    *(f32 *)((u8 *)arg0 + 0x44) = (f32) ((*(f32 *)((u8 *)arg0 + 0x3C) * D_800A3848) + *(f32 *)((u8 *)arg2 + 4));
+    *(f32 *)((u8 *)arg0 + 0x44) = (f32) ((*(f32 *)((u8 *)arg0 + 0x3C) * 0.060000002f) + *(f32 *)((u8 *)arg2 + 4));
     *(f32 *)((u8 *)arg0 + 0x58) *= *(f32 *)((u8 *)arg3 + 4);
     *(f32 *)((u8 *)arg0 + 0x5C) *= -*(f32 *)((u8 *)arg3 + 4);
     temp_fv0 = fabsf(*(f32 *)((u8 *)arg0 + 0x5C));
     *(f32 *)((u8 *)arg0 + 0x60) *= *(f32 *)((u8 *)arg3 + 4);
-    if (temp_fv0 < D_800A384C) {
+    if (temp_fv0 < 1.9970001f) {
         *(f32 *)((u8 *)arg0 + 0x58) = 0.0f;
         *(f32 *)((u8 *)arg0 + 0x5C) = 0.0f;
         *(f32 *)((u8 *)arg0 + 0x60) = 0.0f;
@@ -815,7 +815,7 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 arg3) {
     s32 firstFlag;
 
     fade.elapsed = 0.0f;
-    fade.scale = D_800A3850 * arg1;
+    fade.scale = 594.49f * arg1;
     fade.duration = 2.0f * func_150ADA68() + 5.0f;
     fade.brightness = func_150ADA68() * 15.0f + 240.0f;
     fade.decay = fade.brightness / (fade.duration * fade.duration);

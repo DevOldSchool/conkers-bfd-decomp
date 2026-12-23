@@ -135,7 +135,7 @@ void func_1501C010(u8 arg0, u8 arg1) {
         first = 0.0f;
         second = 99.0f;
     } else {
-        offset = ((f32)arg1 - 1.0f) * D_80096960 * 5.0f;
+        offset = ((f32)arg1 - 1.0f) * 0.16666667f * 5.0f;
         first = offset + 2.0f;
         second = 7.0f - offset;
     }

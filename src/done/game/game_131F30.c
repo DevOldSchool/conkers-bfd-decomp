@@ -120,7 +120,7 @@ void func_15104C44(Game104C44Actor *arg0) {
             func_1000FD38(D_1000EF40, state->owner, 0);
         }
         if (func_151464B8(state->shape) == 0) {
-            state->pending += (D_800A23AC + func_150ADA68() * D_800A23B0) * D_800BE9A4;
+            state->pending += (0.19700001f + func_150ADA68() * 0.3f) * D_800BE9A4;
             if (state->pending > 1.0f) {
                 Game104C44Beam beam;
                 Vec3f point;
@@ -344,14 +344,14 @@ void func_1510558C(Game131F30Emitter *arg0) {
                   part->flags, arg0->mode, arg0->group);
     flags = part->flags;
     if ((flags & 0x1F) == 9) {
-        if (func_150ADA68() < D_800A23C0) {
+        if (func_150ADA68() < 0.4f) {
             func_151C329C(&part->position, arg0->mode, arg0->group);
         }
     } else {
-        if (func_150ADA68() < D_800A23C4) {
+        if (func_150ADA68() < 0.1f) {
             func_151C329C(&part->position, arg0->mode, arg0->group);
         }
-        if (func_150ADA68() < D_800A23C8) {
+        if (func_150ADA68() < 0.4f) {
             work.color = D_800A23A4;
             work.factor = D_800A23A8;
             work.descriptor.count = 1;
@@ -361,16 +361,16 @@ void func_1510558C(Game131F30Emitter *arg0) {
             work.descriptor.velocity.y = -part->velocity.y;
             work.descriptor.velocity.z = -part->velocity.z;
             work.descriptor.surface = part->surface;
-            work.descriptor.field34 = D_800A23CC;
-            work.descriptor.field38 = D_800A23D0;
+            work.descriptor.field34 = 614.0f;
+            work.descriptor.field38 = 0.009000001f;
             work.descriptor.duration = 15;
             work.descriptor.durationRange = 15;
-            work.descriptor.field3C = D_800A23D4;
-            work.descriptor.field40 = D_800A23D8;
-            work.descriptor.field44 = D_800A23DC;
-            work.descriptor.field4C = D_800A23E0;
-            work.descriptor.field50 = D_800A23E4;
-            work.descriptor.field54 = D_800A23E8;
+            work.descriptor.field3C = 0.010000001f;
+            work.descriptor.field40 = -0.90400004f;
+            work.descriptor.field44 = 0.395f;
+            work.descriptor.field4C = 0.060000002f;
+            work.descriptor.field50 = 0.142f;
+            work.descriptor.field54 = 25.777f;
             func_15151D6C(&work.descriptor, &work.color, &work.factor, 1, arg0->mode, arg0->group);
         }
     }

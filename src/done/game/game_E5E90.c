@@ -111,7 +111,7 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
             descriptor.color[2] = 0xFF;
             descriptor.color[3] = 0xFF;
             descriptor.scale14 = descriptor.scale18 =
-                (func_150ADA68() * 25.0f + 25.0f) * D_8009FDB0;
+                (func_150ADA68() * 25.0f + 25.0f) * 0.001f;
             descriptor.flags = 0x0C5C0001;
             descriptor.field44 = 0xFF;
             descriptor.field45 = 0xFF;
@@ -126,7 +126,7 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
             descriptor.acceleration.z = 0.0f;
             descriptor.position.y = arg4;
             descriptor.position.z = arg3;
-            rate = (func_150ADA68() * 80.0f + 50.0f) * D_8009FDB4;
+            rate = (func_150ADA68() * 80.0f + 50.0f) * 1e-05f;
             descriptor.field50 = arg0->field128;
             object = func_1513D594((s32)&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
                                    (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1),
@@ -145,7 +145,7 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                 burst.position.z = arg3;
                 burst.sizeBase = 3.0f;
                 burst.sizeRange = 3.0f;
-                burst.growthBase = D_8009FDB8;
+                burst.growthBase = 0.661f;
                 burst.growthRange = 0;
                 burst.speedBase = 10.0f;
                 burst.speedRange = 10.0f;
@@ -286,7 +286,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     descriptor.color[2] = 0xFF;
                     descriptor.color[3] = 0xFF;
                     descriptor.scale14 = descriptor.scale18 =
-                        (func_150ADA68() * 25.0f + 25.0f) * D_8009FDBC;
+                        (func_150ADA68() * 25.0f + 25.0f) * 0.001f;
                     descriptor.position = hit;
                     descriptor.flags = 0x0C5C0001;
                     descriptor.field44 = 0xFF;
@@ -299,7 +299,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     descriptor.acceleration.x = 0.0f;
                     descriptor.acceleration.y = 0.0f;
                     descriptor.acceleration.z = 0.0f;
-                    rate = (func_150ADA68() * 80.0f + 50.0f) * D_8009FDC0;
+                    rate = (func_150ADA68() * 80.0f + 50.0f) * 1e-05f;
                     descriptor.field50 = arg0->field128;
                     object = func_1513D594((s32)&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
                                            (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1),
@@ -323,10 +323,10 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     burst.position = hit;
                     burst.sizeBase = 3.0f;
                     burst.sizeRange = 3.0f;
-                    burst.growthBase = D_8009FDC4;
-                    burst.growthRange = D_8009FDC8;
-                    burst.speedBase = D_8009FDCC;
-                    burst.speedRange = D_8009FDD0;
+                    burst.growthBase = 0.26500002f;
+                    burst.growthRange = 0.16100001f;
+                    burst.speedBase = 0.0053999997f;
+                    burst.speedRange = 0.013499999f;
                     burst.countBase = 6;
                     burst.countRange = 6;
                     burst.fadeBase = 3;

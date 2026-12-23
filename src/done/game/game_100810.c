@@ -418,7 +418,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
             }
             if (link->active == 0) {
                 if (sub != NULL) {
-                    sub->scale = D_800A0A04;
+                    sub->scale = 2.1f;
                 }
                 link->field18 = 50.0f;
                 if (oldMode != link->active) {
@@ -431,7 +431,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
                 }
             } else if (link->active == 2) {
                 if (sub != NULL) {
-                    sub->scale = D_800A0A08;
+                    sub->scale = 0.2f;
                 }
                 link->field18 = 10.0f;
                 // rom-evidence: lbu $v0,0x5($t0) at 0x150D3F60 reloads active and beq $v0,$a1 at 0x150D3F6C tests it against oldMode; the other arm holds only the join code. Without it 800
@@ -445,7 +445,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
             }
         }
     }
-    link->field14 += (link->field18 - link->field14) * D_800A0A0C;
+    link->field14 += (link->field18 - link->field14) * 0.35000002f;
     return 1;
 }
 
@@ -481,7 +481,7 @@ s32 func_150D3FD4(Game100810Trail *arg0) {
     } else if (volume > 70.0f) {
         limit = 600.0f;
     } else {
-        limit = (volume - 10.0f) * D_800A0A10 * 600.0f;
+        limit = (volume - 10.0f) * 0.016666668f * 600.0f;
     }
     if (arg0->count >= 2) {
         s32 current;
@@ -820,7 +820,7 @@ s32 func_150D4CC4(void *arg0) {
     }
     temp_fv0 = *(f32 *)((u8 *)temp_v1 + 0x48);
     *(f32 *)((u8 *)temp_v1 + 0x48) +=
-        (*(f32 *)((u8 *)arg0 + 0x174) - temp_fv0) * D_800A0A14;
+        (*(f32 *)((u8 *)arg0 + 0x174) - temp_fv0) * 0.65000004f;
     return 1;
 }
 

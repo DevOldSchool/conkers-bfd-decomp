@@ -232,18 +232,18 @@ void func_1514AD9C(Vec3f *arg0, s32 arg1, s32 arg2) {
     particle.field2A = 1;
     particle.field34 = 0x1C;
     particle.field3C = 0.0f;
-    particle.field40 = D_800A57CC;
-    particle.field44 = D_800A57D0;
-    x_scale = (func_150ADA68() * D_800A57D4 + D_800A57D8) * D_800A57DC;
+    particle.field40 = 0.080000006f;
+    particle.field44 = 0.4f;
+    x_scale = (func_150ADA68() * 501.0f + 999.0f) * 0.001f;
     random_y = func_150ADA68();
-    particle.field0C = D_800A57E0 * x_scale;
-    particle.field14 = D_800A57E4 * x_scale;
-    y_scale = (random_y * D_800A57E8 + D_800A57EC) * D_800A57F0;
-    particle.field10 = D_800A57F4 * y_scale;
-    particle.field18 = D_800A57F8 * y_scale;
-    particle.field1C = D_800A57FC * y_scale;
+    particle.field0C = 22.6f * x_scale;
+    particle.field14 = 13.786f * x_scale;
+    y_scale = (random_y * 1007.0f + 1505.0f) * 0.001f;
+    particle.field10 = 57.969f * y_scale;
+    particle.field18 = 42.714f * y_scale;
+    particle.field1C = 118.763f * y_scale;
     particle.field24 = func_150ADA20() % 17U + 0x10;
-    particle.field38 = (func_150ADA68() * D_800A5800 + 50.0f) * D_800A5804;
+    particle.field38 = (func_150ADA68() * 347.0f + 50.0f) * 0.001f;
     particle.field2C = func_150ADA20() % 156U + 0x64;
     func_15149550(&particle.position.x, 10, 0, 0, ((u8 *)&arg1)[3], arg2);
 }
@@ -662,7 +662,7 @@ s32 func_1514BC08(void *arg0, void *arg1) {
         *(f32 *)((u8 *)arg1 + 0x10) = (f32) (*(f32 *)((u8 *)arg1 + 0) + *(f32 *)((u8 *)arg1 + 8) * func_150ADA68());
     }
     temp_fv0 = *(f32 *)((u8 *)arg0 + 0x2C);
-    *(f32 *)((u8 *)arg0 + 0x2C) += (*(f32 *)((u8 *)arg1 + 0x10) - temp_fv0) * D_800A5888;
+    *(f32 *)((u8 *)arg0 + 0x2C) += (*(f32 *)((u8 *)arg1 + 0x10) - temp_fv0) * 0.35f;
     *(f32 *)((u8 *)arg1 + 0x20) = (f32) (*(f32 *)((u8 *)arg1 + 0x20) - D_800BE9A4);
     if (*(f32 *)((u8 *)arg1 + 0x20) < 0.0f) {
         *(f32 *)((u8 *)arg1 + 0x20) = (f32) (func_150ADA68() * 9.0f);
@@ -673,14 +673,14 @@ s32 func_1514BC08(void *arg0, void *arg1) {
         }
     }
     temp_fv0_2 = *(f32 *)((u8 *)arg0 + 0x30);
-    *(f32 *)((u8 *)arg0 + 0x30) += (*(f32 *)((u8 *)arg1 + 0x14) - temp_fv0_2) * D_800A588C;
+    *(f32 *)((u8 *)arg0 + 0x30) += (*(f32 *)((u8 *)arg1 + 0x14) - temp_fv0_2) * 0.4f;
     *(f32 *)((u8 *)arg1 + 0x30) = (f32) (*(f32 *)((u8 *)arg1 + 0x30) - D_800BE9A4);
     if (*(f32 *)((u8 *)arg1 + 0x30) < 0.0f) {
         *(f32 *)((u8 *)arg1 + 0x30) = (f32) (func_150ADA68() * 7.0f);
         *(f32 *)((u8 *)arg1 + 0x2C) = (f32) (*(f32 *)((u8 *)arg1 + 0x24) + *(f32 *)((u8 *)arg1 + 0x28) * func_150ADA68());
     }
     temp_fv0_3 = *(f32 *)((u8 *)arg1 + 0x34);
-    *(f32 *)((u8 *)arg1 + 0x34) += (*(f32 *)((u8 *)arg1 + 0x2C) - temp_fv0_3) * D_800A5890;
+    *(f32 *)((u8 *)arg1 + 0x34) += (*(f32 *)((u8 *)arg1 + 0x2C) - temp_fv0_3) * 0.4f;
     *(s32 *)((u8 *)arg0 + 0x24) = (s32) *(f32 *)((u8 *)arg1 + 0x34);
     return 1;
 }

@@ -912,9 +912,9 @@ void func_151A2F0C(Game1CE2F0EmitterOwner *arg0) {
         descriptor.position8.y += arg0->offset4C.y;
         descriptor.position8.z += arg0->offset4C.z;
     }
-    descriptor.field14 = (arg0->field38 + arg0->field3C) * 0.5f * D_800A8D30;
-    descriptor.field18 = (arg0->field38 + arg0->field3C) * 0.5f * D_800A8D34;
-    descriptor.field1C = D_800A8D38;
+    descriptor.field14 = (arg0->field38 + arg0->field3C) * 0.5f * 0.02f;
+    descriptor.field18 = (arg0->field38 + arg0->field3C) * 0.5f * 0.035299998f;
+    descriptor.field1C = -0.268f;
     descriptor.field20 = 0.0f;
     descriptor.field24 = 8.0f;
     descriptor.field28 = 10.0f;

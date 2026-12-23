@@ -849,11 +849,11 @@ void func_1501EA18(s32 arg0) {
     D_800C3600.unk_28 = owner->yaw;
     if (D_800C3671 == 0) {
         func_1512D560(owner, 7, &D_800C3600);
-        if (D_800C3674 != D_800969C4) {
+        if (D_800C3674 != 999.0f) {
             D_800C3600.returnYaw = D_800C3674;
             func_1512D560(owner, 8, &D_800C3600);
         }
-        if (D_800C3678 != D_800969C8) {
+        if (D_800C3678 != 999.0f) {
             D_800C3600.returnYaw = D_800C3678;
             D_800C3600.blendDuration = D_800C367C;
             func_1512D560(owner, 0xA, &D_800C3600);
@@ -1239,7 +1239,7 @@ void func_1501FC8C(s32 arg0, f32 arg1, f32 *arg2, f32 *arg3, f32 *arg4, s32 arg5
         if (arg1 < 0.0f) {
             arg1 = 0.0f;
         }
-        time = *(f32 *)((u8 *)D_800C3A50[arg5] + ((u32)arg0 << 6)) * arg1 * D_800969D4;
+        time = *(f32 *)((u8 *)D_800C3A50[arg5] + ((u32)arg0 << 6)) * arg1 * 0.01f;
         sample_index = func_1501F72C(arg0, time, positions, arg5, &key_index);
         if (D_800C3868[arg5][arg0][key_index].unk_6 == 0) {
             times = *(f32 **)((u8 *)D_800C3A50[arg5] + ((u32)arg0 << 6) + 0x38) + sample_index;
@@ -1281,7 +1281,7 @@ void func_1501FE68(s32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
     if (arg1 < 0.0f) {
         arg1 = 0.0f;
     }
-    t = *(f32 *)((u8 *)D_800C3A50[arg3] + (arg0 << 6)) * arg1 * D_800969D8;
+    t = *(f32 *)((u8 *)D_800C3A50[arg3] + (arg0 << 6)) * arg1 * 0.01f;
     func_1501F72C(arg0, t, (f32 *)pos, arg3, &key);
     if (D_800C3868[arg3][arg0][key].unk_6 == 0) {
         dx = pos[0].x - pos[1].x;
@@ -1292,7 +1292,7 @@ void func_1501FE68(s32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
         dx = points[2].x - points[1].x;
         dz = points[2].z - points[1].z;
     }
-    *arg2 = func_150484A0(dx, dz) * D_800969DC;
+    *arg2 = func_150484A0(dx, dz) * 57.295776f;
 }
 
 void func_1501FFE8(void *arg0, GameSpatialPoint *arg1, s32 arg2, s32 arg3) {
@@ -1889,7 +1889,7 @@ s32 func_15021DB8(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4, s32 arg5
             arg3[2] = camera->position.z;
             return 0;
         }
-        sentinel = D_80096A10;
+        sentinel = -99999.0f;
         arg3[0] = sentinel;
         arg3[1] = sentinel;
         arg3[2] = sentinel;
@@ -2503,7 +2503,7 @@ void func_150235DC(s32 arg0) {
             temp_v0->unk_54 = 0.0f;
             temp_v0->rootOffsetY = 0;
             temp_v0->attackMoveIndexPlusOne = 0;
-            if ((D_80096A1C != temp_v0->waterY) && (temp_v0->y_position < temp_v0->waterY)) {
+            if ((-10000.0f != temp_v0->waterY) && (temp_v0->y_position < temp_v0->waterY)) {
                 temp_v0->in_water = 1;
                 temp_v0->y_velocity = 0.0f;
                 temp_v0->gravity = 0.0f;

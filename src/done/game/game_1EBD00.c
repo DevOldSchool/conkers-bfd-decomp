@@ -76,7 +76,7 @@ s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s3
         {
             Vec3f offset;
 
-            func_151436B4(arg1 * D_800AA8DC, 0.0f, 39.0f, &offset);
+            func_151436B4(arg1 * 0.017453292f, 0.0f, 39.0f, &offset);
             trail.position.x = arg0->x + offset.x;
             trail.position.y = arg0->y + offset.y - 40.0f;
             trail.position.z = arg0->z + offset.z;

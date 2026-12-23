@@ -1294,15 +1294,15 @@ Gfx *func_15197148(u8 *arg0, Gfx *arg1, s16 arg2) {
     return arg1;
 }
 f32 func_151979F8(s32 arg0) {
-    return D_800A8AA4;
+    return 1.32f;
 }
 
 f32 func_15197A0C(s32 arg0) {
-    return (f32)func_151422C0(0xA, &D_800A8A40, 1, 0x1F4, &D_800A8A48, 0x8CC) * D_800A8AA8;
+    return (f32)func_151422C0(0xA, &D_800A8A40, 1, 0x1F4, &D_800A8A48, 0x8CC) * 0.01f;
 }
 
 f32 func_15197A68(s32 arg0) {
-    return D_800A8AAC;
+    return 10.9f;
 }
 
 void func_15197A7C(CharacterFlamethrowerActor *arg0) {
@@ -3377,7 +3377,7 @@ s32 func_1519C09C(s32 arg0, f32 *arg1, u8 arg2, u8 arg3, u8 arg4,
     values[3] = 1.0f;
     values[4] = 0.0f;
     values[5] = 7.0f;
-    values[6] = D_800A8AF8;
+    values[6] = 0.2489f;
     values[7] = 127.0f;
     position[0] = (s32)arg1[0];
     position[1] = (s32)arg1[1];
@@ -3710,37 +3710,37 @@ void func_1519C9C4(void *arg0) {
     preset.values.field014 = 54.0f;
     preset.values.field01C = -228.0f;
     preset.values.field020 = 80.0f;
-    preset.values.field024 = D_800A8B04;
-    preset.values.field028 = D_800A8B08;
-    preset.values.field02C = D_800A8B0C;
-    preset.values.field040 = D_800A8B10;
-    preset.values.field030 = D_800A8B14;
-    preset.values.field034 = D_800A8B18;
+    preset.values.field024 = 0.87f;
+    preset.values.field028 = 0.697f;
+    preset.values.field02C = 703.0f;
+    preset.values.field040 = 0.56f;
+    preset.values.field030 = 8.400001f;
+    preset.values.field034 = 6.6f;
     preset.values.field044 = -234.0f;
-    preset.values.field048 = D_800A8B1C;
-    preset.values.field058 = D_800A8B20;
-    preset.values.field05C = D_800A8B24;
-    preset.values.field064 = D_800A8B28;
-    preset.values.field06C = D_800A8B2C;
-    preset.values.field068 = D_800A8B30;
-    preset.values.field070 = D_800A8B34;
-    preset.values.field074 = D_800A8B38;
-    preset.values.field078 = D_800A8B3C;
-    preset.values.field07C = D_800A8B40;
-    preset.values.field080 = D_800A8B44;
-    preset.values.field084 = D_800A8B48;
-    preset.values.field088 = D_800A8B4C;
-    preset.values.field090 = D_800A8B50;
-    preset.values.field098 = D_800A8B54;
-    preset.values.field0A8 = D_800A8B58;
-    preset.values.field0AC = D_800A8B5C;
+    preset.values.field048 = 9.58f;
+    preset.values.field058 = 0.00195f;
+    preset.values.field05C = 0.0069999998f;
+    preset.values.field064 = 0.503f;
+    preset.values.field06C = 0.512f;
+    preset.values.field068 = 0.29900002f;
+    preset.values.field070 = 0.39200002f;
+    preset.values.field074 = 0.555f;
+    preset.values.field078 = 0.708f;
+    preset.values.field07C = 0.042000003f;
+    preset.values.field080 = 0.34100002f;
+    preset.values.field084 = 0.973477f;
+    preset.values.field088 = 0.975986f;
+    preset.values.field090 = 0.43600002f;
+    preset.values.field098 = 0.006f;
+    preset.values.field0A8 = 0.20400001f;
+    preset.values.field0AC = 0.40300003f;
     preset.values.field0BC = 4.0f;
     preset.values.field0C0 = 6.0f;
     preset.values.field0CC = 50.0f;
-    preset.values.field0D0 = D_800A8B60;
-    preset.values.field0D4 = D_800A8B64;
+    preset.values.field0D0 = 0.31100002f;
+    preset.values.field0D4 = 0.30800003f;
     preset.values.field009 = 9;
-    preset.values.field0F0 = D_800A8B68;
+    preset.values.field0F0 = 0.351f;
     preset.values.field03E = 0xC8;
     preset.values.field038 = -1;
     preset.values.field03A = -1;
@@ -3789,10 +3789,10 @@ void func_1519C9C4(void *arg0) {
     preset.values.field118 = 0x17;
     preset.values.field11A = 0xB;
     preset.values.field100 = 120.0f;
-    preset.values.field108 = D_800A8B6C;
+    preset.values.field108 = 0.060000002f;
     preset.values.field10C = 43.0f;
     preset.values.field110 = -0.25f;
-    preset.values.field114 = D_800A8B70;
+    preset.values.field114 = 0.178f;
     result = func_151994B8(8, &preset.setup, ((u8 *)arg0)[0xC], ((u8 *)arg0)[1]);
     if (result != NULL) {
         state = ((CharacterFlamethrowerActor *)result)->state;

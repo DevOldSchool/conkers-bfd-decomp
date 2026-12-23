@@ -19,7 +19,7 @@ void func_151A99D0(void *arg0) {
         Vec3f position;
 
         position.x = object->x_position;
-        if (D_800A8F74 < object->waterY) {
+        if (-9500.0f < object->waterY) {
             position.y = object->waterY + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
@@ -45,7 +45,7 @@ void func_151A9AA4(void *arg0) {
 
         position.x = object->x_position;
         height = object->waterY;
-        if (D_800A8F78 < height) {
+        if (-9500.0f < height) {
             position.y = height + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
@@ -71,7 +71,7 @@ void func_151A9BA0(void *arg0) {
 
         position.x = object->x_position;
         height = object->waterY;
-        if (D_800A8F7C < height) {
+        if (-9500.0f < height) {
             position.y = height + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
@@ -94,7 +94,7 @@ void func_151A9CA0(void *arg0) {
     object = *(struct127 **)((u8 *)arg0 + 0x18);
     if ((object->extension == 0) || (object->extension->climbZone == 0)) {
         position.x = object->x_position;
-        if (D_800A8F80 < object->waterY) {
+        if (-9500.0f < object->waterY) {
             position.y = object->waterY + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
@@ -122,7 +122,7 @@ void func_151A9DC0(void *arg0) {
 
         position.x = object->x_position;
         height = object->waterY;
-        if (D_800A8F84 < height) {
+        if (-9500.0f < height) {
             position.y = height + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
@@ -148,7 +148,7 @@ void func_151A9EC0(void *arg0) {
 
         position.x = object->x_position;
         height = object->waterY;
-        if (D_800A8F88 < height) {
+        if (-9500.0f < height) {
             position.y = height + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
@@ -173,7 +173,7 @@ void func_151A9FC8(void *arg0) {
         Vec3f position;
 
         position.x = object->x_position;
-        if (D_800A8F8C < object->waterY) {
+        if (-9500.0f < object->waterY) {
             position.y = object->waterY + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
@@ -195,7 +195,7 @@ void func_151AA09C(void *arg0) {
         Vec3f position;
 
         position.x = object->x_position;
-        if (D_800A8F90 < object->waterY) {
+        if (-9500.0f < object->waterY) {
             position.y = object->waterY + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
@@ -276,7 +276,7 @@ void func_151AA264(struct127 *arg0, void *arg1) {
         packet.vector14.y = 0.0f;
         packet.vector14.z = 0.0f;
         packet.field20 = 25.0f;
-        packet.field24 = D_800A8F94;
+        packet.field24 = 1.21244f;
         packet.field28 = 0x1E;
         packet.field2A = 0xE;
         packet.field2B = 2;
@@ -303,12 +303,12 @@ void func_151AA30C(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
         reference = 0;
     }
     velocity[0] = 0.0f;
-    velocity[1] = -(((func_150ADA68() * 196.0f) + 199.0f) * D_800A8F98 * arg4);
+    velocity[1] = -(((func_150ADA68() * 196.0f) + 199.0f) * 0.001f * arg4);
     velocity[2] = 0.0f;
     position[0] = arg0;
     position[1] = arg1;
     position[2] = arg2;
-    func_1515A238(position, velocity, ((func_150ADA68() * D_800A8F9C) + 454.0f) * D_800A8FA0, 0x3F7901C1,
+    func_1515A238(position, velocity, ((func_150ADA68() * 311.0f) + 454.0f) * 0.001f, 0x3F7901C1,
                    reference, (func_150ADA68() * 101.0f) + 101.0f,
                    (func_150ADA20() % 31U) + 0x32,
                    (func_150ADA20() % 101U) + 0x64, 1,
@@ -383,8 +383,8 @@ void *func_151AA48C(u8 *arg0, void *arg1) {
     desc.field14 = 8.0f;
     desc.field20 = 20.0f;
     desc.field34 = 0.5f;
-    link.field10 = D_800A8FA4;
-    link.field14 = D_800A8FA8;
+    link.field10 = 0.2f;
+    link.field14 = 0.3f;
     result = func_15134DAC(&desc, 0x18);
     if (result != 0) {
         func_10022EC0((u8 *)result + 0x80, &link, 0x18);
@@ -480,7 +480,7 @@ void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
     extra.modes1[0] = 0;
     extra.modes1[1] = 0;
     extra.values0[2] = 3.5f;
-    extra.values0[3] = D_800A8FAC;
+    extra.values0[3] = 0.2857143f;
     particle.velocity.x = (arg1->x - arg0->x) * arg5->speed;
     particle.velocity.y = (arg1->y - arg0->y) * arg5->speed;
     particle.velocity.z = (arg1->z - arg0->z) * arg5->speed;
@@ -495,13 +495,13 @@ void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
     extra.scale = particle.scale0 = particle.scale1 = func_150ADA68() * 39.0f + 31.0f;
     extra.modes0[2] = (func_150ADA20() % 5U) + 4;
     extra.modes0[3] = (func_150ADA20() % 5U) + 4;
-    extra.values0[0] = (func_150ADA68() * 0.25f + D_800A8FB0) * extra.scale;
-    extra.values0[1] = (func_150ADA68() * 0.25f + D_800A8FB4) * extra.scale;
+    extra.values0[0] = (func_150ADA68() * 0.25f + 0.15f) * extra.scale;
+    extra.values0[1] = (func_150ADA68() * 0.25f + 0.15f) * extra.scale;
     extra.modes1[2] = (func_150ADA20() % 5U) + 4;
     extra.modes1[3] = (func_150ADA20() % 5U) + 4;
-    extra.values1[0] = (func_150ADA68() * D_800A8FB8 + D_800A8FBC) * extra.scale;
-    extra.values1[1] = (func_150ADA68() * D_800A8FC0 + D_800A8FC4) * extra.scale;
-    particle.field54 = (func_150ADA68() * 70.0f + 73.0f) * D_800A8FC8;
+    extra.values1[0] = (func_150ADA68() * 0.1f + 0.08f) * extra.scale;
+    extra.values1[1] = (func_150ADA68() * 0.1f + 0.08f) * extra.scale;
+    particle.field54 = (func_150ADA68() * 70.0f + 73.0f) * 0.001f;
     result = func_151303BC((s32)&particle, 2U, 0x28);
     if (result != 0) {
         func_10022EC0((u8 *)result + 0xA8, &extra, 0x28U);
@@ -644,11 +644,11 @@ void func_151AABC4(Game1D6E80ImpactOwner *arg0, s32 arg1) {
 
                 packet.position = position;
                 packet.scale = 2.5f;
-                packet.value18 = D_800A8FCC;
-                packet.value1C = D_800A8FD0;
-                packet.value20 = D_800A8FD4;
-                packet.value24 = D_800A8FD8;
-                packet.value28 = D_800A8FDC;
+                packet.value18 = 1.55f;
+                packet.value1C = 0.791f;
+                packet.value20 = 0.20300001f;
+                packet.value24 = 8.04f;
+                packet.value28 = 3.4499998f;
                 packet.value2C = 3;
                 packet.value2E = 3;
                 packet.alpha = 255;
@@ -846,7 +846,7 @@ void func_151AB1C4(void *arg0) {
 
         position.x = object->x_position;
         height = object->waterY;
-        if (D_800A8FEC < height) {
+        if (-9500.0f < height) {
             position.y = height + 100.0f;
         } else {
             position.y = object->y_position + 150.0f;
@@ -905,7 +905,7 @@ s32 func_151AB2C4(s32 arg0, void *arg1) {
     packet.field_24 = 0.0f;
     packet.field_28 = 0.0f;
     packet.field_2C = 25.0f;
-    packet.field_30 = D_800A8FF0;
+    packet.field_30 = 0.26497f;
     packet.field_34 = 0x12C;
     packet.field_36 = 0xA;
     packet.field_37 = 3;
@@ -994,13 +994,13 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.size = burst.width = burst.height = func_150ADA68() * 62.0f + 41.0f;
     motion.count0 = func_150ADA20() % 5U + 4;
     motion.count1 = func_150ADA20() % 5U + 4;
-    motion.amount0 = (func_150ADA68() * 0.25f + D_800A8FF8) * motion.size;
-    motion.amount1 = (func_150ADA68() * 0.25f + D_800A8FFC) * motion.size;
+    motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
+    motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
     motion.count2 = func_150ADA20() % 5U + 4;
     motion.count3 = func_150ADA20() % 5U + 4;
-    motion.amount2 = (func_150ADA68() * D_800A9000 + D_800A9004) * motion.size;
-    motion.amount3 = (func_150ADA68() * D_800A9008 + D_800A900C) * motion.size;
-    burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * D_800A9010;
+    motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
+    motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
+    burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC((s32)&burst, 2, 0x28);
     if (spawned != NULL) func_10022EC0((u8 *)spawned + 0xA8, &motion, 0x28);
 }

@@ -617,7 +617,7 @@ void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
     func_151400D0(cursor, arg1);
     effect->active = 1;
     effect->state = 0;
-    effect->scale = D_800A5184;
+    effect->scale = -10000.0f;
     effect->field98 = 0;
     effect->flag95 = 0;
     effect->flag94 = 0;
@@ -1384,8 +1384,8 @@ void *func_1513F114(Game169510ScaledOwner *owner, s16 arg1) {
         temp = -temp;
     }
     angle = sqrtf(temp) * owner->sx;
-    if (D_800A51BC < angle) {
-        angle = D_800A51C0;
+    if (1.5707964f < angle) {
+        angle = 1.5707964f;
     }
     angle *= sign;
     sine = func_15047D60(angle);

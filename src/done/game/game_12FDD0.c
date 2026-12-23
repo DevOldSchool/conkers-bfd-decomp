@@ -50,7 +50,7 @@ void *func_15102920(f32 arg0, u8 arg1, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, u
             return 0;
         }
         particle.kind = 0x85;
-        arg0 *= D_800A2340;
+        arg0 *= 0.6f;
         break;
     case 0x26:
         if (temp_v0 == 2) {

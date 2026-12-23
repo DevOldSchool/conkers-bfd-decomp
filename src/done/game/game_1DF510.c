@@ -231,8 +231,8 @@ void func_151B2348(void *arg0) {
     request.callback = 3;
     request.radius = 5.0f;
     request.angle = 80.0f;
-    request.field2C = D_800AA380;
-    request.field30 = D_800AA384;
+    request.field2C = -0.02f;
+    request.field30 = 0.70000005f;
     slots = &((Game1DF510EffectOwner *)arg0)->slots;
     slots->effects[2] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[2] != NULL) {
@@ -314,8 +314,8 @@ void func_151B2690(void *arg0) {
     request.callback = 3;
     request.radius = 5.0f;
     request.angle = 180.0f;
-    request.field2C = D_800AA388;
-    request.field30 = D_800AA38C;
+    request.field2C = -0.01185f;
+    request.field30 = 0.71300006f;
     slots = &((Game1DF510EffectOwner *)arg0)->slots;
     slots->effects[1] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[1] != NULL) {

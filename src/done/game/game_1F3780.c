@@ -77,7 +77,7 @@ void *func_151C62D0(Game1F3780Actor *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg
     }
     func_151D5148(arg0);
     if (!arg2) {
-        func_15145740(arg0, &direction, &side, &up, D_800AABF8);
+        func_15145740(arg0, &direction, &side, &up, 0.81100005f);
     }
     matrix = arg0->unk_1D4;
     if (matrix != 0) {
@@ -118,7 +118,7 @@ void *func_151C62D0(Game1F3780Actor *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg
         if (arg2) {
             return NULL;
         }
-        if ((fabsf(direction.x) > D_800AABFC) || (fabsf(direction.z) > D_800AABFC)) {
+        if ((fabsf(direction.x) > 0.0001f) || (fabsf(direction.z) > 0.0001f)) {
             f32 inv = 1.0f / sqrtf((direction.x * direction.x) + (direction.z * direction.z));
 
             cosv = direction.z * inv;
@@ -166,7 +166,7 @@ void *func_151C62D0(Game1F3780Actor *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg
             func_151C6D70((s32)arg0, arg1, (s32)&position, arg4, arg5, arg6);
         }
     }
-    return func_151C229C(&start, &direction, (s32)outA, outB, 1, 0, 300.0f, D_800AAC00,
+    return func_151C229C(&start, &direction, (s32)outA, outB, 1, 0, 300.0f, 0.0033333334f,
                          (func_150ADA68() * 10.0f) + 25.0f, (func_150ADA68() * 150.0f) + 400.0f, 50.0f,
                          (func_150ADA20() % 156U) + 100, (u8 *)arg0, arg2 ? 0 : 1, arg2 ? 0 : 1,
                          arg2 ? 0 : 1, 8, arg2 ? 0 : 1, 1, 0, 0x1A, 0.0f, 0xFF, -1, 0,
@@ -314,8 +314,8 @@ void func_151C6D70(s32 arg0, u8 arg1, s32 arg2, s16 arg3, u8 arg4,
     u32 random1;
     u32 random0;
 
-    values[1] = (func_150ADA68() * D_800AAC10) + D_800AAC14;
-    values[0] = (func_150ADA68() * D_800AAC18) + D_800AAC1C;
+    values[1] = (func_150ADA68() * 1.001f) + 0.60400003f;
+    values[0] = (func_150ADA68() * 5.9f) + 14.1f;
     random0 = func_150ADA20();
     /* Range form shared with the other func_15102B38 callers; here lo == hi == 0xFF. */
     random1 = func_150ADA20();
@@ -323,6 +323,6 @@ void func_151C6D70(s32 arg0, u8 arg1, s32 arg2, s16 arg3, u8 arg4,
     func_15102B38(arg0, (u32)D_800AAB00[arg1] >> 6,
                   (s32)((u8 *)D_800AAB08 + arg1 * 0xC), (s32)(D_800AAB20 + arg1 * 0xC), values,
                   (random0 % 4U) + 6,
-                  (random1 % 1U) + 0xFF, (angle * 270.0f) + D_800AAC20,
+                  (random1 % 1U) + 0xFF, (angle * 270.0f) + 359.0f,
                   arg2, 0xFF, 0, arg3, arg4, arg5);
 }

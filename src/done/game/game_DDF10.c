@@ -13,7 +13,7 @@ void func_150B0A60(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4, s
     f32 roll;
     f32 spread;
 
-    *arg5 = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x40) * D_8009F870) - 128.0f);
+    *arg5 = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x40) * 0.7111111f) - 128.0f);
     roll = func_150ADA68() * 248.0f;
     spread = func_150ADA68() + -0.5f;
     if (roll < 122.0f) {

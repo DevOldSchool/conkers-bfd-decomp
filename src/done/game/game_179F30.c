@@ -520,14 +520,14 @@ void func_1514D564(struct127 *arg0) {
     head.sp24 = 0.0f;
     head.sp28 = -180.0f;
     head.sp2C = 77.0f;
-    tail.sp34 = D_800A5DE4;
-    tail.sp38 = D_800A5DE8;
-    tail.sp3C = D_800A5DEC;
+    tail.sp34 = -477.0f;
+    tail.sp38 = -2015.0f;
+    tail.sp3C = 2244.0f;
     tail.sp40 = arg0->x_position;
     tail.sp44 = arg0->y_position;
     tail.sp48 = arg0->z_position;
     tail.sp54 = 1;
-    tail.sp50 = D_800A5DF0;
+    tail.sp50 = 0.32f;
     temp_v0 = func_150C5370(&tail.sp34, 0x14);
     if (temp_v0 != 0) {
         func_10022EC0((void *)(temp_v0 + 0xC8), (void *)&head.sp1C, 0x14);
@@ -890,7 +890,7 @@ s32 func_15160CDC(s32, u8, void *, void *, f32, u8, s16, s32, s32, s32, s32, u8,
 void func_1514DE94(struct127 *arg0) {
     void *effect;
 
-    func_15160CDC((s32)arg0, 0xC, D_800A58AC, D_800A58B8, D_800A5E04,
+    func_15160CDC((s32)arg0, 0xC, D_800A58AC, D_800A58B8, 0.008333f,
                   2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 0, 1, 1, 0xFF, 1);
     effect = func_15083568((void *)arg0, 0x3C, 0x3F800000, 0);
     if (D_800BE9B4 == 0) {
@@ -988,7 +988,7 @@ void func_1514E00C(struct127 *arg0) {
     setup.spB8 = 0.0f;
     setup.spBC = 0.5f;
     setup.spC0 = 0.5f;
-    setup.spC4 = D_800A5E08;
+    setup.spC4 = 1e-06f;
     setup.sp49 = arg0->unique_id;
     setup.sp2C = 35.0f;
     setup.sp30 = 27.0f;
@@ -1002,7 +1002,7 @@ void func_1514E00C(struct127 *arg0) {
     setup.spFB = 0;
     setup.sp4A = -1;
     setup.sp34 = 59.0f;
-    setup.sp40 = D_800A5E0C;
+    setup.sp40 = 559.0f;
     setup.spEC = 1.0f;
     func_1514EC1C(func_15189FF0(&setup.sp4C, &setup.spA4, &setup.sp2C, 2, 0U, 0U, 0U), (s32)arg0, 6);
     func_151D74B0(arg0, 5, -1, 0xFF, 1);
@@ -1088,7 +1088,7 @@ void func_1514E194(struct127 *arg0) {
     setup.spB8 = 0.0f;
     setup.spBC = 0.5f;
     setup.spC0 = 0.5f;
-    setup.spC4 = D_800A5E10;
+    setup.spC4 = 1e-06f;
     setup.sp49 = arg0->unique_id;
     setup.sp2C = 35.0f;
     setup.sp30 = 27.0f;
@@ -1102,7 +1102,7 @@ void func_1514E194(struct127 *arg0) {
     setup.spFB = 0;
     setup.sp4A = -1;
     setup.sp34 = 59.0f;
-    setup.sp40 = D_800A5E14;
+    setup.sp40 = 559.0f;
     setup.spEC = 1.0f;
     func_1514EC1C(func_15189FF0(&setup.sp4C, &setup.spA4, &setup.sp2C, 2, 0U, 0U, 0U), (s32)arg0, 6);
     func_151D74B0(arg0, 5, -1, 0xFF, 1);
@@ -1187,8 +1187,8 @@ void func_1514E31C(struct127 *arg0) {
     setup.spF0 = 0.0f;
     setup.spD8 = 55.0f;
     setup.spDC = 25.0f;
-    setup.spEC = D_800A5E18;
-    setup.spF4 = D_800A5E1C;
+    setup.spEC = 0.9f;
+    setup.spF4 = 1e-06f;
     setup.sp79 = arg0->unique_id;
     setup.sp5C = 0.0f;
     setup.sp60 = 0.0f;
@@ -1749,7 +1749,7 @@ void func_1514F308(s32 arg0) {
 
     sp54 = *(Game179F30Vec3 *)D_800A5970;
     sp48 = *(Game179F30Vec3 *)D_800A597C;
-    func_15160CDC(arg0, 5, &sp54, &sp48, D_800A5E58, 2, 0x12C, 0xFF,
+    func_15160CDC(arg0, 5, &sp54, &sp48, 0.023502f, 2, 0x12C, 0xFF,
         0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
 }
 typedef struct Game179F30F3CCPacket {
@@ -1827,7 +1827,7 @@ void func_1514F5CC(Game179F30Actor *arg0) {
     packet.actor = arg0;
     packet.field_4 = 0.0f;
     packet.type = arg0->type;
-    packet.field_10 = D_800A5E5C;
+    packet.field_10 = 0.35f;
     packet.field_14 = 0x14;
     packet.field_16 = 0x12C;
     packet.field_18 = 4;

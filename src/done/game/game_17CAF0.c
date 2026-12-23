@@ -1876,17 +1876,17 @@ void *func_151541B8(void *arg0, f32 arg1, f32 arg2, f32 arg3,
     if (arg4) {
         descriptor.field40 = 0.0f;
     } else {
-        descriptor.field40 = func_150ADA68() * D_800A6004 + D_800A6008;
+        descriptor.field40 = func_150ADA68() * 8.512f + -4.256f;
     }
     if (arg4) {
-        descriptor.field44 = func_150ADA68() * D_800A600C + D_800A6010;
+        descriptor.field44 = func_150ADA68() * 8.512f + -4.256f;
     } else {
         descriptor.field44 = 0.0f;
     }
     if (arg4) {
         descriptor.field48 = 0.0f;
     } else {
-        descriptor.field48 = func_150ADA68() * D_800A6014 + D_800A6018;
+        descriptor.field48 = func_150ADA68() * 8.512f + -4.256f;
     }
     descriptor.field4C = 0.0f;
     descriptor.field50 = 0x100140;
@@ -2011,7 +2011,7 @@ void *func_15154884(Vec3f *arg0, f32 arg1, f32 arg2,
     descriptor.field00 = 1.0f;
     descriptor.field04 = 1.0f;
     payload[2] = arg3;
-    payload[4] = D_800A601C / arg1;
+    payload[4] = 3.1415927f / arg1;
     descriptor.angles.x = func_150ADA68() * 360.0f;
     descriptor.angles.y = func_150ADA68() * 360.0f;
     random = func_150ADA68();
@@ -2025,8 +2025,8 @@ void *func_15154884(Vec3f *arg0, f32 arg1, f32 arg2,
     descriptor.velocity.z = 0.0f;
     random = func_150ADA68();
     descriptor.field44 = 0.0f;
-    descriptor.field40 = (random * D_800A6020) + D_800A6024;
-    descriptor.field48 = func_150ADA68() * D_800A6028 + D_800A602C;
+    descriptor.field40 = (random * 26.296001f) + -13.148001f;
+    descriptor.field48 = func_150ADA68() * 26.296001f + -13.148001f;
     descriptor.field4C = 0.0f;
     descriptor.field50 = 0x140;
     descriptor.field56 = 0x55;

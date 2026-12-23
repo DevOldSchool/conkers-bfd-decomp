@@ -324,9 +324,9 @@ void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
         packet.field18 = 5.0f;
         packet.field24 = 5.0f;
         packet.field14 = 10.0f;
-        packet.field1C = D_800A82E4;
-        packet.field20 = D_800A82E8;
-        packet.field28 = D_800A82EC;
+        packet.field1C = 0.675f;
+        packet.field20 = 0.231f;
+        packet.field28 = 25.1f;
         packet.field40 = 0.5f;
         func_15153F18(&packet.field00, packet.position, (s32)scratch, 0xFF, 1);
         event.field_0 = 1;
@@ -743,7 +743,7 @@ void func_15195528(void *arg0, Game1C1150Position *arg1, s32 arg2) {
     } else {
         angle = func_150ADA68() * 360.0f;
     }
-    func_1514373C(angle * D_800A8708, 1.0f, &locals.direction.x, &locals.direction.z);
+    func_1514373C(angle * 0.017453292f, 1.0f, &locals.direction.x, &locals.direction.z);
     locals.direction.y = 0.0f;
     locals.maximum.x = arg1->x + (locals.direction.x * 20.0f);
     locals.maximum.y = arg1->y + 50.0f;

@@ -118,7 +118,7 @@ s32 func_15159084(void *arg0, u8 arg1) {
     if ((arg1 == 2) || (arg1 == 3)) {
         result = 0;
     } else {
-        if ((D_800A63A0 == *(f32 *)((u8 *)arg0 + 0x118)) && !(flags & 0xA)) {
+        if ((-10000.0f == *(f32 *)((u8 *)arg0 + 0x118)) && !(flags & 0xA)) {
             result = 1;
         } else if ((*(f32 *)((u8 *)arg0 + 0x118) < *(f32 *)((u8 *)arg0 + 0x18)) || (*(u8 *)((u8 *)arg0 + 0x137) != 0)) {
             result = 1;

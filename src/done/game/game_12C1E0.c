@@ -74,7 +74,7 @@ void func_150FED30(f32 *arg0, s32 arg1, s32 arg2) {
             directionSign = -1;
         }
         func_151C229C(endpoint, direction, value0, value1, 1, 0,
-                     300.0f, D_800A2110, random0 * 10.0f + 25.0f,
+                     300.0f, 0.0033333334f, random0 * 10.0f + 25.0f,
                      random1 * 200.0f + 600.0f, 50.0f,
                      ((u32)randomWord % 156U) + 0x64, arg0,
                      0x63, 1, 1, 1, 0, 1, 0, kind, 0.0f, 0xFF,
@@ -150,7 +150,7 @@ void func_150FF084(u8 *arg0, s32 arg1, s32 arg2) {
                         (s32)axis0, (s32)axis1, (s32)output0, (s32)output1,
                         (s32)&value0, (s32)&value1, endpoint, (f32 *)arg0, lookup);
         func_150F7470(position, direction, value0, value1, value1 == 0 ? 0 : 1, 0,
-                        D_800A2114, D_800A2118, 300.0f, arg0, 1, 1, 1, 0,
+                        54.000004f, 0.018518517f, 300.0f, arg0, 1, 1, 1, 0,
                         0x1A, 1, ((u32)func_150ADA20() % 5U) + 0x327, 0,
                         *(u8 *)((u8 *)&arg1 + 3), arg2);
         if (valid != 0) {
@@ -169,7 +169,7 @@ s32 func_150FF288(void *arg0) {
 void func_15145740(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4);
 
 void func_150FF2AC(void *arg0, void *arg1, void *arg2, void *arg3) {
-    func_15145740(arg0, arg1, arg2, arg3, D_800A211C);
+    func_15145740(arg0, arg1, arg2, arg3, 0.81100005f);
 }
 s32 func_150FF6E0(Vec3f *, void *, Vec3f *, Vec3f *, void *, void *, s32);
 void func_151D5174(void *, void *, void *, s32, s32, s32, s32, s32, s32, void *);

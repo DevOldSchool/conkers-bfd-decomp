@@ -100,7 +100,7 @@ void func_150EB614(f32 *arg0) {
                     state->mode |= 2;
                     state->packedTarget = 0;
                     state->damping = 0.5f;
-                    state->acceleration = D_800A14DC;
+                    state->acceleration = 0.3f;
                     state->velocity = 0.0f;
                 }
                 dz = (f32)state->z - D_800CC2D0[0].z_position;
@@ -110,7 +110,7 @@ void func_150EB614(f32 *arg0) {
                 if (distance > 740.0f) {
                     distance = 740.0f;
                 }
-                target = distance * D_800A14E0 + -40.0f;
+                target = distance * 0.010810811f + -40.0f;
             } else {
                 target = -40.0f;
             }
@@ -128,7 +128,7 @@ void func_150EB614(f32 *arg0) {
                     velocity -= magnitude * acceleration;
                 }
                 velocity *= damping;
-                if (fabsf(delta) < D_800A14E4 && fabsf(velocity) < D_800A14E4) {
+                if (fabsf(delta) < 0.01f && fabsf(velocity) < 0.01f) {
                     velocity = 0.0f;
                     angle = target;
                 } else if (angle < 0.0f) {

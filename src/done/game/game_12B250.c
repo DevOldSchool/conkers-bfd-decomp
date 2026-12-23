@@ -32,9 +32,9 @@ s32 func_150FDDA0(void *arg0, u8 arg1, s32 arg2) {
     locals.sp80 = func_150ADA68();
     random = func_150ADA20();
     return func_151C229C(&locals.sp8C, 0, (s32)&locals.sp8C, (s32)&locals.sp98,
-                          0, 0, 300.0f, D_800A1F94,
+                          0, 0, 300.0f, 0.0033333334f,
                           (locals.sp7C * 10.0f) + 25.0f,
-                          (locals.sp80 * 201.0f) + D_800A1F98, 50.0f,
+                          (locals.sp80 * 201.0f) + 601.0f, 50.0f,
                           (random % 56U) + 0xC8, arg0, 1, 1, 0, 0xFF,
                           1, 1, 0, D_800BE9F0 == 0x2B ? 0x27 : 0x1A,
                           0.0f, 0xFF, -1, 0, arg1, arg2);
@@ -100,7 +100,7 @@ void func_150FE0B8(struct127 *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
 
     if ((arg0->jointMatrices != 0) && ((arg0->hiddenViews & 0xF) != 0xF)) {
         values[1] = (func_150ADA68() * 1.5f) + 2.0f;
-        values[0] = (func_150ADA68() * D_800A1F9C) + D_800A1FA0;
+        values[0] = (func_150ADA68() * 10.1f) + 2.06f;
         object = (u8 *)arg0->extension;
         if ((object != 0) && (object[0x197] != 0) &&
             ((object = (u8 *)arg0->camera) != 0)) {
@@ -113,7 +113,7 @@ void func_150FE0B8(struct127 *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
         func_15102B38((s32)arg0, D_80088B80, (s32)&D_800A1F70,
                        (s32)&D_800A1F7C, values,
                        (random0 % 5U) + 6, (random1 % 101U) + 0x9B,
-                       (func_150ADA68() * 199.0f) + D_800A1FA4,
+                       (func_150ADA68() * 199.0f) + 501.0f,
                        (s32)arg1, mask, 0, -1, arg2, arg3);
     }
 }

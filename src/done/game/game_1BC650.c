@@ -38,19 +38,19 @@ s32 func_1518F1A0(Game1BC650InterpolationOwner *arg0) {
             state->target1 = func_150ADA68() * (state->high1 - state->split1) + state->split1;
         }
     }
-    arg0->height += (state->target1 - arg0->height) * D_800A7B68;
+    arg0->height += (state->target1 - arg0->height) * 0.359f;
     state->timer0 -= D_800BE9E4;
     if (state->timer0 < 0) {
         state->timer0 = func_150ADA20() % 17U;
         state->target0 = func_150ADA68() * (state->high0 - state->low0) + state->low0;
     }
-    arg0->scale += (state->target0 - arg0->scale) * D_800A7B6C;
+    arg0->scale += (state->target0 - arg0->scale) * 0.186f;
     state->timer2 -= D_800BE9E4;
     if (state->timer2 < 0) {
         state->timer2 = func_150ADA20() % 15U;
         state->target2 = func_150ADA68() * (state->high2 - state->low2) + state->low2;
     }
-    arg0->integer += (s32)((state->target2 - arg0->integer) * D_800A7B70);
+    arg0->integer += (s32)((state->target2 - arg0->integer) * 0.231f);
     return 1;
 }
 
@@ -75,8 +75,8 @@ s32 func_1518F384(u8 *arg0) {
         state->secondValue = func_150ADA68() * (state->secondHigh - state->secondLow) + state->secondLow;
         state->secondReady = 1;
     }
-    *(f32 *)(arg0 + 0x30) += (state->secondValue - *(f32 *)(arg0 + 0x30)) * D_800A7B74;
-    *(f32 *)(arg0 + 0x2C) += (state->firstValue - *(f32 *)(arg0 + 0x2C)) * D_800A7B78;
+    *(f32 *)(arg0 + 0x30) += (state->secondValue - *(f32 *)(arg0 + 0x30)) * 0.359f;
+    *(f32 *)(arg0 + 0x2C) += (state->firstValue - *(f32 *)(arg0 + 0x2C)) * 0.186f;
     return 1;
 }
 extern void func_15169260(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
@@ -686,7 +686,7 @@ s32 func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4,
     locals.values[5] = 5.0f;
     locals.values[4] = 0.0f;
     locals.values[7] = 0.0f;
-    locals.values[6] = D_800A8004;
+    locals.values[6] = 0.2489f;
     locals.descriptor.flags = (arg3 == -1 ? 0 : 1) | 2;
     locals.descriptor.kind = 0x12;
     locals.descriptor.duration = arg3 == -1 ? 0x12C : arg3;

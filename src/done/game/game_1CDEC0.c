@@ -64,7 +64,7 @@ f32 func_150ADA68(void);
 void func_151A0AF8(Game1CDEC0Emitter *arg0) {
     Game1CDEC0Packet *packet;
 
-    arg0->packet.field_10 += D_800A8D10 * D_800BE9A4;
+    arg0->packet.field_10 += 0.17500001f * D_800BE9A4;
     if (arg0->packet.field_10 > 1.0f) {
         packet = &arg0->packet;
         do {
@@ -126,7 +126,7 @@ s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     cosAngle = func_151423D8((u8)(angle - 0x40));
     sinHeading = func_151423D8(arg8);
     cosHeading = func_151423D8((u8)(arg8 - 0x40));
-    speed = (func_150ADA68() * D_800A8D14) + D_800A8D18;
+    speed = (func_150ADA68() * 503.0f) + 801.0f;
     horizontalSpeed = speed * sinAngle;
     particle.velocityX = (s32)(horizontalSpeed * cosHeading);
     particle.velocityY = (s32)(-speed * cosAngle);

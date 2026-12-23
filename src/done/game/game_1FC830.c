@@ -179,10 +179,10 @@ void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
     void *result;
 
     entity = arg0->camera;
-    if (entity != 0 && func_150ADA68() < D_800AB020) {
+    if (entity != 0 && func_150ADA68() < 0.22200002f) {
         camera = (f32 *)func_15144B34(entity->viewIndex);
         yaw = func_15144AA8(entity->viewIndex);
-        angle = ((func_150ADA68() * 80.0f) + (yaw - 40.0f)) * D_800AB024;
+        angle = ((func_150ADA68() * 80.0f) + (yaw - 40.0f)) * 0.017453292f;
         distance = func_150ADA68() * 2000.0f;
         position.x = camera[0] - (func_15047D60(angle) * distance);
         position.y = arg1;

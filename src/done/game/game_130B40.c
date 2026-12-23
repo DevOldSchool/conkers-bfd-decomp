@@ -55,11 +55,11 @@ void func_151036B4(Vec3i *arg0, u8 arg1, s32 arg2) {
     params.field_1A = 0x5D;
     params.field_2C = 0x14;
     params.field_2E = 0xA;
-    params.field_24 = D_800A2358;
-    params.field_28 = D_800A235C;
-    params.field_30 = D_800A2360;
-    params.field_34 = D_800A2364;
-    params.field_38 = D_800A2368;
+    params.field_24 = -0.70600003f;
+    params.field_28 = 0.32200003f;
+    params.field_30 = 0.25100002f;
+    params.field_34 = 0.19900002f;
+    params.field_38 = 30.696001f;
     func_15152190(&params, &word1, &word2, 1, 0.0f, 1, arg1, arg2);
 }
 s32 func_151037DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {

@@ -25,7 +25,7 @@ void func_151AF4D0(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
             func_15143134((f32 *)(temp_v0 + 4), sp44, temp_a2);
             func_15143134((f32 *)(temp_v0 + 0x10), sp38, temp_a2);
             func_15135DD0(sp44, sp38,
-                          ((func_150ADA68() * 170.0f) + 71.0f) * D_800AA0E4,
+                          ((func_150ADA68() * 170.0f) + 71.0f) * 0.01f,
                           arg2, arg3);
         }
     }

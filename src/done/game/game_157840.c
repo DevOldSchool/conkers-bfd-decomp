@@ -651,11 +651,11 @@ s32 func_1512B730(Game157840Owner *arg0, f32 *arg1, f32 *arg2) {
             }
         }
         result = 1;
-        arg0->unk_26C = D_800A367C;
+        arg0->unk_26C = 0.005f;
     } else {
         D_800DC0C0[arg0->unk_23D].slots[0].state = 4;
         D_800DC0C0[arg0->unk_23D].slots[1].state = 4;
-        *arg1 = *arg1 - *arg1 * D_800A3680;
+        *arg1 = *arg1 - *arg1 * 0.1f;
         arg0->unk_5FE = 0x3C;
     }
     if (arg0->unk_3F0 != 0) {
@@ -667,7 +667,7 @@ s32 func_1512B730(Game157840Owner *arg0, f32 *arg1, f32 *arg2) {
             arg0->unk_3F4 = arg0->unk_374;
             arg0->unk_3F8 = arg0->unk_348;
             arg0->unk_374 = 150.0f;
-            arg0->unk_348 = D_800A3684;
+            arg0->unk_348 = 275.0f;
         }
     } else if (arg0->unk_3F4 != -1.0f) {
         arg0->unk_374 = arg0->unk_3F4;
@@ -801,10 +801,10 @@ void func_1512BB10(u8 *arg0) {
         D_80089120[1] = savedFlag1;
         if (flags != 0) {
             arg0[0x3E8] = 0;
-            *(f32 *) (arg0 + 0x26C) = D_800A3688;
+            *(f32 *) (arg0 + 0x26C) = 0.005f;
         } else {
             arg0[0x3E8] = 1;
-            *(f32 *) (arg0 + 0x26C) += (1.0f - *(f32 *) (arg0 + 0x26C)) * D_800A368C;
+            *(f32 *) (arg0 + 0x26C) += (1.0f - *(f32 *) (arg0 + 0x26C)) * 0.1f;
         }
         *(f32 *) (arg0 + 0x2F8) = probe.x;
         if (*(s32 *) (arg0 + 0x2C) != 0x100) {
@@ -818,7 +818,7 @@ void func_1512BB10(u8 *arg0) {
         if (D_800BE9F0 != 0x1B && flags != 0 && *(s32 *) (arg0 + 0x2C) != 0x100) {
             f32 height;
             func_1510E8BC(0, 0, &height, 0, 0, 0, *(f32 *) (arg0 + 0x2F8), *(f32 *) (arg0 + 0x2FC),
-                          *(f32 *) (arg0 + 0x300), *(f32 *) (arg0 + 0x308), 0, 0, D_800A3690,
+                          *(f32 *) (arg0 + 0x300), *(f32 *) (arg0 + 0x308), 0, 0, -10000.0f,
                           *(f32 *) (arg0 + 0x2FC), 1);
             if (*(f32 *) (arg0 + 0x2FC) < height + 40.0f) {
                 *(f32 *) (arg0 + 0x2FC) = height + 40.0f;
@@ -866,7 +866,7 @@ f32 func_15048A70(f32, f32);                        /* extern */
 void func_1512C150(void *arg0) {
     f32 temp_fv0;
 
-    *(f32 *)((u8 *)arg0 + 0x5CC) = (f32) (*(f32 *)((u8 *)arg0 + 0x5CC) + D_800A3694);
+    *(f32 *)((u8 *)arg0 + 0x5CC) = (f32) (*(f32 *)((u8 *)arg0 + 0x5CC) + 0.006f);
     temp_fv0 = *(f32 *)((u8 *)arg0 + 0x5CC);
     if (temp_fv0 > 1.0f) {
         *(f32 *)((u8 *)arg0 + 0x5CC) = 1.0f;
@@ -874,7 +874,7 @@ void func_1512C150(void *arg0) {
         *(f32 *)((u8 *)arg0 + 0x5CC) = temp_fv0;
     }
     if (*(f32 *)((u8 *)arg0 + 0x5CC) == 1.0f) {
-        *(f32 *)((u8 *)arg0 + 0x384) = (f32) D_800A3698;
+        *(f32 *)((u8 *)arg0 + 0x384) = (f32) 999.0f;
         *(s32 *)((u8 *)arg0 + 0x240) = (s32) (*(s32 *)((u8 *)arg0 + 0x240) & ~2);
         return;
     }

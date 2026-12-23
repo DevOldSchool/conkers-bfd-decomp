@@ -96,7 +96,7 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
         speed = (func_150ADA68() * 30.0f) + 25.0f;
         base = speed;
         if (packet.field0 == 0xBF) {
-            speed = base * D_800A0D58;
+            speed = base * 0.18f;
         }
         motion.velocity.x *= speed;
         motion.velocity.y *= speed;

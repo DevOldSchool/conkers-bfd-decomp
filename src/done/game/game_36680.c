@@ -536,17 +536,17 @@ void func_1500A990(s32 arg0) {
     parameters[4] = 30.0f;
     parameters[5] = 50.0f;
     seed = func_10024770();
-    fraction = (f32)((func_150ADA20() * seed) & 0xFFFFU) * D_80095BB8;
-    parameters[6] = (fraction + fraction) * D_80095BBC;
+    fraction = (f32)((func_150ADA20() * seed) & 0xFFFFU) * 1.5259022e-05f;
+    parameters[6] = (fraction + fraction) * 3.1415927f;
     seed = func_10024770();
-    fraction = (f32)((func_150ADA20() * seed) & 0xFFFFU) * D_80095BC0;
-    parameters[7] = (fraction + fraction) * D_80095BC4;
+    fraction = (f32)((func_150ADA20() * seed) & 0xFFFFU) * 1.5259022e-05f;
+    parameters[7] = (fraction + fraction) * 3.1415927f;
     seed = func_10024770();
-    fraction = (f32)((func_150ADA20() * seed) & 0xFFFFU) * D_80095BC8;
-    parameters[8] = (fraction + fraction) * D_80095BCC;
-    parameters[9] = D_80095BD0;
-    parameters[10] = D_80095BD4;
-    parameters[11] = D_80095BD8;
+    fraction = (f32)((func_150ADA20() * seed) & 0xFFFFU) * 1.5259022e-05f;
+    parameters[8] = (fraction + fraction) * 3.1415927f;
+    parameters[9] = -0.13700001f;
+    parameters[10] = 0.048f;
+    parameters[11] = 0.007f;
     result = func_15149130(0x12C, -1, 0x2D, -1, 0, 0, 0x30, 255, 1);
     if (result != 0) {
         func_10022EC0((u8 *)result + 0x28, parameters, 0x30);

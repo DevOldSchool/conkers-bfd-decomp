@@ -64,7 +64,7 @@ void *func_151BEEE0(f32 arg0, Vec3f *arg1, s32 arg2,
     if (arg4 >= 3) {
         return 0;
     }
-    scale = D_800AA8E4;
+    scale = 0.92300004f;
     {
         s32 flags;
         u8 *transform;
@@ -166,12 +166,12 @@ void func_151BF0C8(f32 *arg0) {
     first.kind = 3;
     first.lifeBase = 65;
     first.lifeRange = 30;
-    first.scaleBase = D_800AA8E8;
-    first.scaleRange = D_800AA8EC;
-    first.spin = D_800AA8F0;
-    first.gravityBase = D_800AA8F4;
-    first.gravityRange = D_800AA8F8;
-    first.damping = D_800AA8FC;
+    first.scaleBase = 0.0626f;
+    first.scaleRange = 0.0581f;
+    first.spin = 10.376f;
+    first.gravityBase = -1.0480001f;
+    first.gravityRange = 0.99500006f;
+    first.damping = 0.942411f;
     func_15150F90(&first, 1, 255, 1);
     second.countBase = 20;
     second.countRange = 8;
@@ -196,7 +196,7 @@ void func_151BF0C8(f32 *arg0) {
     second.field26 = 50;
     second.field28 = 5;
     second.field2A = 50;
-    second.field2C = D_800AA900;
+    second.field2C = 1.017731f;
     second.field30 = 175.0f;
     second.field34 = 160.0f;
     second.position = *(Vec3f *)arg0;
@@ -212,9 +212,9 @@ void func_151BF0C8(f32 *arg0) {
     second.field64 = 1;
     second.field4C = 4.0f;
     second.field50 = 13.0f;
-    second.field54 = D_800AA904;
-    second.field58 = D_800AA908;
-    second.field68 = D_800AA90C;
+    second.field54 = -0.007f;
+    second.field58 = -0.006f;
+    second.field68 = 0.941177f;
     func_15153634(&second, 255, 255, 1);
 }
 
@@ -302,7 +302,7 @@ void func_151BF340(u8 arg0, s32 arg1) {
     animation.primary = NULL;
     func_100226F0(animation.secondary, 8);
     animation.timer = 110.0f;
-    animation.amount = func_15047D60(D_800AA910);
+    animation.amount = func_15047D60(1.9050001f);
     animation.flags = 0;
     object = func_15149130(300, -1, 0x60, -1, 0, 0x49, 0x18, arg0, arg1);
     if (object == NULL) {
@@ -433,10 +433,10 @@ void func_151BF81C(void *arg0) {
         if (func_1517EF00(0) != 0 || D_800BE9B4 != 0) return;
         animation->flags |= 1;
     }
-    if (animation->timer < D_800AA918) {
-        amount = func_15047D60(animation->timer * D_800AA91C * D_800AA920);
-    } else if (D_800AA924 < animation->timer) {
-        amount = func_15047D60((110.0f - animation->timer) * D_800AA928 * D_800AA92C);
+    if (animation->timer < 20.570002f) {
+        amount = func_15047D60(animation->timer * 0.048614483f * 1.9050001f);
+    } else if (89.42999f < animation->timer) {
+        amount = func_15047D60((110.0f - animation->timer) * 0.048614483f * 1.9050001f);
     } else {
         amount = animation->amount;
     }
