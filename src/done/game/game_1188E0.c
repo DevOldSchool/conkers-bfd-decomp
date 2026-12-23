@@ -2,6 +2,19 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/* Two effect positions, then four particle positions and textures.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800A1490 = { -304.75f, 304.5f, 6214.25f };
+const Vec3f D_800A149C = { -304.75f, 250.0f, 6214.25f };
+const Vec3f D_800A14A8[4] = {
+    { -309.0f, 335.0f, 6247.0f },
+    { -312.0f, 266.0f, 6251.0f },
+    { -299.0f, 269.0f, 6178.0f },
+    { -299.0f, 348.0f, 6181.0f },
+};
+const u8 D_800A14D8[4] = { 0xA8, 0xA9, 0xAA, 0xAB };
+
 /*
  * Reviewed source unit: src/game/game_1188E0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
@@ -179,10 +192,10 @@ void func_15143794(s16, s16, f32, void *);
 
 void func_150EB8C4(void) {
     func_15164F0C(2, D_800BE9EB, NULL, 255, 1);
-    func_150E83AC(&D_800A149C, (s16)(func_150ADA20() % 62U + 120), 255, 1);
-    func_151D5514(&D_800A1490, 255, 1);
-    func_151D3FF4(&D_800A1490.x, 255, 1);
-    func_151541B8(&D_800A1490, func_150ADA68() * 4.0f + 12.0f, 1.6409999f,
+    func_150E83AC((Vec3f *)&D_800A149C, (s16)(func_150ADA20() % 62U + 120), 255, 1);
+    func_151D5514((Vec3f *)&D_800A1490, 255, 1);
+    func_151D3FF4((f32 *)&D_800A1490.x, 255, 1);
+    func_151541B8((Vec3f *)&D_800A1490, func_150ADA68() * 4.0f + 12.0f, 1.6409999f,
                  (f32)(func_150ADA20() % 56U + 200), 0.0f, 255, 1);
     {
         Game1188E0Particle packet;

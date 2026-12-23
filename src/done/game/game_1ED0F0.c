@@ -2,6 +2,19 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/* Start, middle and end of a path, then three attachment joints and points.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800AA930 = { 3.0f, 125.0f, 35.0f };
+const Vec3f D_800AA93C = { 6.0f, -50.0f, 35.0f };
+const Vec3f D_800AA948 = { 3.0f, 200.0f, 35.0f };
+const u8 D_800AA954[3] = { 9, 4, 4 };
+const Vec3f D_800AA958[3] = {
+    { 5.0f, 29.0f, 37.0f },
+    { 0.0f, 0.0f, 70.0f },
+    { 0.0f, 0.0f, 70.0f },
+};
+
 /*
  * Reviewed source unit: src/game/game_1ED0F0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
@@ -804,7 +817,7 @@ void func_151C1798(Game1ED0F0Object *arg0, f32 *arg1) {
     } else {
         index = 2;
     }
-    func_15143134(&D_800AA958[index].x, arg1,
+    func_15143134((f32 *)&D_800AA958[index].x, arg1,
                   (D_800AA954[index] << 6) + arg0->transform);
 }
 void func_151C1814(u8 *arg0, u8 *arg1, u8 arg2) {

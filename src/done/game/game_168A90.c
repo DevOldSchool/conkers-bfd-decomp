@@ -226,7 +226,31 @@ void *func_1513BAE8(void) {
 }
 typedef struct { s32 first, count; } Game168A90Range;
 typedef struct { s16 x, y, z, flag, u, v; u8 color[4]; } Game168A90Vertex;
-extern Game168A90Range D_800A4A2C[9];
+/* Centre and vertex range of each of the nine patches.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800A49C0[9] = {
+    { -2098.139f, 1487.8055f, -2924.709f },
+    { -4264.652f, 1487.8055f, -1274.1654f },
+    { -3964.0457f, 1487.8055f, 1661.5109f },
+    { -1169.4988f, 1487.8055f, 3118.5642f },
+    { 1248.1896f, 1487.8055f, 3113.1545f },
+    { 3550.895f, 1487.8055f, 2111.7466f },
+    { 3954.7395f, 1487.8055f, -1754.5244f },
+    { 2220.1824f, 1487.8055f, -2979.1628f },
+    { -26.41471f, 1261.8988f, -402.8878f },
+};
+static const Game168A90Range D_800A4A2C[9] = {
+    { 0, 12 },
+    { 12, 16 },
+    { 28, 16 },
+    { 44, 16 },
+    { 60, 16 },
+    { 76, 16 },
+    { 92, 16 },
+    { 108, 16 },
+    { 124, 16 },
+};
 f32 func_15047D60(f32);
 Vec3f *func_15144B34(s32);
 f32 sqrtf(f32);

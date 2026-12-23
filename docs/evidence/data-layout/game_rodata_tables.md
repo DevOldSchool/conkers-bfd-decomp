@@ -38,6 +38,16 @@ object. The absence of such a gap proves nothing: some objects are packed on
 | `game_305D0` | `0x80091D20`-`0x800959C4` | 15,524 | 7,762 `u16` stored asset sizes |
 | `game_AC030` | `0x8009B8B0`-`0x8009BD08` | 1,112 | 70 animation frames, 33 frame sequences, 11 byte strings and their lengths, then the switch table and literals it already owned |
 | `game_AE1D0` | `0x8009BD30`-`0x8009CBE0` | 3,760 | 23 model entries, twelve collision-sphere lists, their counts, two literals |
+| `game_75C90` | `0x80098E00`-`0x80099020` | 512 new | 256-entry `u16` arcsine table, then the literals it already owned |
+| `game_10C170` | `0x800A0D60`-`0x800A0F54` | 420 new | offset, two velocity scales, speed and range index of 15 particles, then the literals it already owned |
+| `game_1188E0` | `0x800A1490`-`0x800A1500` | 76 new | two effect positions, four particle positions and their textures, then the literals it already owned |
+| `game_119370` | `0x800A1500`-`0x800A1568` | 74 new | two ray segment ends, two muzzle start and end points, two joints, then the literals it already owned |
+| `game_168A90` | `0x800A49C0`-`0x800A4A98` | 180 new | centre and vertex range of nine patches, then the literals it already owned |
+| `game_19E040` | `0x800A6E90`-`0x800A6FC0` | 240 new | direction, model, position and rotation of six fragments, then the literals it already owned |
+| `game_1DC980` | `0x800A9DF0`-`0x800AA0E8` | 756 new | 27 joint-space lines, then the literals it already owned |
+| `game_1ED0F0` | `0x800AA930`-`0x800AA9C8` | 75 new | three path points, three attachment joints and points, then the literals it already owned |
+| `game_1FF760` | `0x800AB0B0`-`0x800AB140` | 104 new | burst textures and scales, debris texture and scale, then the literals it already owned |
+| `game_204660` | `0x800AB280`-`0x800AB2F4` | 91 new | seven attachment points and joints, then the literals it already owned |
 
 `game_305D0`: `func_15003570` walks `D_80091D20` with `i < 0x1E52` and adds each
 size to the ROM address `D_1A37E0`. The assets are packed at byte addresses; for an

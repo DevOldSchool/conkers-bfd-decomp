@@ -2,6 +2,35 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/* Offset and velocity directions of the six fragments.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800A6E90[6][3] = {
+    { 37.2f, -15.0f, -46.8f },
+    { -19.6f, 49.8f, -47.1f },
+    { 13.8f, 59.7f, 30.0f },
+    { 27.8f, -30.3f, 44.0f },
+    { -37.4f, -47.6f, -32.9f },
+    { -48.2f, -16.0f, 30.4f },
+};
+
+typedef struct Game70F4CEntry {
+    u16 kind;
+    u16 pad2;
+    f32 position[3];
+    f32 rotation[3];
+} Game70F4CEntry;
+
+/* Model, position and rotation of each fragment. */
+static const Game70F4CEntry D_800A6ED8[6] = {
+    { 338, 0, { -6.0f, 84.0f, 89.0f }, { -40.0f, 0.0f, 0.0f } },
+    { 338, 0, { 89.0f, 75.0f, -57.0f }, { -40.0f, 120.0f, 0.0f } },
+    { 338, 0, { -79.0f, 59.0f, -57.0f }, { -40.0f, 240.0f, 0.0f } },
+    { 338, 0, { 92.0f, -60.0f, -59.0f }, { 30.0f, 60.0f, 0.0f } },
+    { 338, 0, { 19.0f, -59.0f, -89.0f }, { 37.0f, 180.0f, 0.0f } },
+    { 338, 0, { -92.0f, -66.0f, 55.0f }, { 36.0f, 300.0f, 0.0f } },
+};
+
 /*
  * Reviewed source unit: src/game/game_19E040.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_call_connected_segments_continued.md
@@ -105,17 +134,10 @@ void func_15170EC4(s32 arg0, u8 arg1, s32 arg2) {
         return;
     }
 }
-typedef struct Game70F4CEntry {
-    u16 kind;
-    u16 pad2;
-    f32 position[3];
-    f32 rotation[3];
-} Game70F4CEntry;
 
 s32 func_1518C900(s32);
 f32 func_150ADA68(void);
 f32 fabsf(f32);
-extern Game70F4CEntry D_800A6ED8[];
 
 void func_15170F4C(u8 *arg0, u8 arg1, s32 arg2) {
     f32 rate;
@@ -124,7 +146,7 @@ void func_15170F4C(u8 *arg0, u8 arg1, s32 arg2) {
     f32 originX;
     f32 originY;
     f32 originZ;
-    Game70F4CEntry *entry;
+    const Game70F4CEntry *entry;
     s32 index;
     s32 texture;
 

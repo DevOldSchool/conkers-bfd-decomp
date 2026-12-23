@@ -6,6 +6,20 @@
 #include <PR/mbi.h>
 #include "globals.h"
 
+/* Attachment points and their joints.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800AB280[7][3] = {
+    { -21.0f, -12.0f, 32.0f },
+    { -22.0f, -4.0f, 16.0f },
+    { -8.0f, 24.0f, 2.0f },
+    { -24.0f, 16.0f, 18.0f },
+    { 6.0f, 14.0f, 35.0f },
+    { 35.0f, 27.0f, 59.0f },
+    { -79.0f, 18.0f, 36.0f },
+};
+const u8 D_800AB2D4[7] = { 15, 17, 15, 2, 6, 6, 14 };
+
 /*
  * Reviewed source unit: src/game/game_204660.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_render_effect_lifecycles.md
@@ -201,7 +215,7 @@ s32 func_151D75C4(void *arg0) {
         link->flags &= ~1;
         return 1;
     }
-    func_15143134((f32 *)((u8 *)D_800AB280 + packet->unk5 * 0xC), link->vector,
+    func_15143134((f32 *)D_800AB280[packet->unk5], link->vector,
                   (*(s32 *)(object + 0x1D4)) + (D_800AB2D4[packet->unk5] << 6));
     link->flags |= 1;
     if (packet->unk6 != -1) {
