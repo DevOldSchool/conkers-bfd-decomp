@@ -53,6 +53,7 @@ boundary itself is not changed here.
 | `game_data_800A3880.c` | `0x800A3880`-`0x800A3C24` | 932 | `game_15F680` | 233 `s32` bank 09 asset indices, one per model resource number |
 | `game_data_80082FC0.c` | `.data 0x80082FC0`-`0x80084040` | 4,224 | eight units, through segment 8 | eleven tables of 24 two-command render-mode display lists |
 | `game_data_800895D0.c` | `.data 0x800895D0`-`0x8008962A` (placed to `0x80089630`) | 90 | `game_15ABA0` | nine camera shake presets of ten bytes |
+| `game_data_80089630.c` | `.data 0x80089630`-`0x80089670` | 64 | `game_157840`, `game_16DC80`, `game_1A11B0`, `game_1AB530` | eight depth ranges: shift and base |
 
 `game_data_800A3880.c`: `func_151336A8` of `game_15F680` reads
 `D_800A3880[index]` and passes the word to `func_1502B6BC` as an asset index of
@@ -229,3 +230,14 @@ four frequencies, four times and two levels of a `CameraShake`. Callers pass 0,
 the depth table, and a tenth would run into it. Six zero bytes follow the
 ninth. The 16 bytes before the presets (`0x800895C0`, four words 0, 1, 0, 0)
 are read by no code and are not defined.
+
+`game_data_80089630.c`: eight `DepthEncoding` rows (`shift`, `base`).
+`func_1512B1B8` of `game_157840`, `func_151408A4` of `game_16DC80`,
+`func_151742EC` of `game_1A11B0` and `func_1517EC1C` of `game_1AB530` index it
+with a 16-bit value shifted right by 13, so with 0 to 7, and the eight rows end
+where `game_15D6E0`'s `.data` starts. It begins on a 16-byte boundary after
+the six zero bytes that follow the presets, which is why the two have a file
+each: in one object the table would follow the presets after two bytes. None
+of the units linked from `game_157840` to `game_15D6E0` has `.data` here, and
+none of the readers stands in that stretch except `game_157840`, whose own
+`.data` ends 16 bytes before the presets.
