@@ -9,8 +9,8 @@ from scripts.texture_tmem_structure import unswap_rows
 
 ROM = Path(__file__).resolve().parents[1] / 'roms/baserom.us.z64'
 ROM_SHA1 = '4cbadd3c4e0729dec46af64ad018050eada4f47a'
-STORED = 87957
-SEAL = '5415de3a9026b3c2c98a74d3b37774c65d4f1ee8'
+STORED = 90630
+SEAL = 'a169c44021537a42b631ee5c5a44e3473d7a4703'
 
 
 def smooth(width, height):
@@ -81,7 +81,7 @@ class RomTests(unittest.TestCase):
     def test_table_is_exactly_the_reviewed_readings(self):
         # Changing a reading must be a reviewed change to this pin as well.
         text = '\n'.join(':'.join(map(str, record)) for record in pitch.RECORDS)
-        self.assertEqual(len(pitch.RECORDS), 48)
+        self.assertEqual(len(pitch.RECORDS), 49)
         self.assertEqual(hashlib.sha1(text.encode()).hexdigest(), SEAL)
 
     def test_every_record_is_proved_and_consumerless(self):

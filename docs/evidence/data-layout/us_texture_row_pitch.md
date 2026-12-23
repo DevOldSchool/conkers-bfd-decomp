@@ -4,8 +4,8 @@ Evidence record for `scripts/texture_row_pitch.py` and the `PITCH_FORCED` rows o
 `scripts/texture_authored_chains.py` (2026-12-23). US ROM SHA-1
 `4cbadd3c4e0729dec46af64ad018050eada4f47a`. IDs are runtime resource IDs.
 
-58 flat resources, **98,146 stored bytes**, are rebuilt from PNG sources: 48 single
-images (87,957 bytes) and ten authored mip chains (10,189 bytes). No code that
+59 flat resources, **100,819 stored bytes**, are rebuilt from PNG sources: 49 single
+images (90,630 bytes) and ten authored mip chains (10,189 bytes). No code that
 selects any of them was found, so the claim is the complete stored source image
 only. Single images rest on maintainer RULING 1 (reviewed format contract) or
 RULING 7 (image review); the chains rest on RULING 6.
@@ -78,8 +78,10 @@ RGBA16, IA16, I8, IA8, I4 and IA4, plus indexed ones where the size allows.
 - 3580 and 4179 are likely I4 and I8, but only 135 and 185 texels decide it.
 
 This supersedes the "double width also plausible" refusals of 739, 795, 797, 865,
-3185, 3379-3382, 4262, 4642, 4643 and 7220-7222 in earlier records. 3425 also
-measures one width, but maintainer RULING 5 keeps it out.
+3185, 3379-3382, 4262, 4642, 4643 and 7220-7222 in earlier records. 3425 was
+held by maintainer RULING 5 for the same reason; the maintainer ruling of
+2026-12-23 lifts that hold for this texture on its measured width (63 of 63
+rows, agreement 0.842, next pitch 0.011) and it was added after the validation below.
 
 ## Single images
 
@@ -120,6 +122,7 @@ orientation; the PNGs use the family's bottom-left origin.
 | 3380 | 2,530 | RGBA16 64x32 | rgba16-opaque-alpha | 32/32 | 0.707 | 4: 0.031 | zlib | grey stone tiles, continues 3379 |
 | 3381 | 2,402 | RGBA16 64x32 | rgba16-opaque-alpha | 31/32 | 0.476 | 128: 0.020 | zlib | the 3379 tiles in orange light |
 | 3382 | 2,412 | RGBA16 64x32 | rgba16-opaque-alpha | 32/32 | 0.574 | 4: 0.023 | zlib | the 3380 tiles in orange light |
+| 3425 | 2,673 | RGBA16 32x64 | rgba16-opaque-alpha | 63/63 | 0.842 | 4: 0.011 | zlib | vertical wood grain |
 | 3568 | 1,363 | CI8 48x44 | ci8-palette-domain | 44/44 | 0.926 | 16: 0.512 | zlib | orange field with a black hole and a diagonal slit, 44 visible columns |
 | 3738 | 283 | CI8 16x16 | ci8-palette-domain | 16/16 | 1.000 | 128: 0.039 | zlib | blue-grey tube |
 | 3739 | 545 | CI8 32x16 | ci8-palette-domain | 16/16 | 0.812 | linear: 0.005 | zlib | the 3738 tube with a blue end |
@@ -160,7 +163,7 @@ levels do not regenerate, so each is its own PNG ([RULING 6 record](us_texture_a
 
 ## Not rebuilt
 
-30 flat resources (10,300 bytes) remain; see
+29 flat resources (7,627 bytes) remain; see
 [us_unreconstructed_storage.md](us_unreconstructed_storage.md).
 
 ## Validation (2026-12-23)

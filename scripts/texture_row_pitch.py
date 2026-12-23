@@ -2,7 +2,8 @@
 
 IDs are runtime compressed-size-table IDs.  No recovered consumer names these
 resources; the contract claims complete stored source images only (maintainer
-RULING 1, 2026-12-20, and RULING 7, 2026-12-21).
+RULING 1, 2026-12-20, and RULING 7, 2026-12-21; 3425 also needs the ruling of
+2026-12-23, which lifts its RULING 5 hold on the measured row pitch).
 
 Textures of this game store odd rows with the two halves of every 64-bit TMEM
 word exchanged (every 128-bit pair for 32-bit texels).  Neighbouring texels of
@@ -101,6 +102,7 @@ RECORDS = (
     (3380, 'rgba16-opaque-alpha', 'rgba16', 64, 32, '58ac611d336f5bebf8a16854840a6b7cb6bd0768'),
     (3381, 'rgba16-opaque-alpha', 'rgba16', 64, 32, '2547743114d432e8ff9ea2e38f0b7c75930669ad'),
     (3382, 'rgba16-opaque-alpha', 'rgba16', 64, 32, 'a741ea552a7cd8d1c6926ec63de47f9089d57c55'),
+    (3425, 'rgba16-opaque-alpha', 'rgba16', 32, 64, '2ab89d7ccf9ca3f27dbdd9ba3bc9c3f17f69f4e4'),
     (3568, 'ci8-palette-domain', 'ci8', 48, 44, 'ed8bba468006fe3a1845cefb517a311cd3ee564f'),
     (3738, 'ci8-palette-domain', 'ci8', 16, 16, '75cf170d3b39c5b1a31957140332056b337f8769'),
     (3739, 'ci8-palette-domain', 'ci8', 32, 16, '445302e360ed7e62731d31928be385a4c68e4dd4'),
@@ -154,6 +156,7 @@ REVIEW = {
     3380: 'grey stone tiles, continues 3379',
     3381: 'the 3379 tiles in orange light',
     3382: 'the 3380 tiles in orange light',
+    3425: 'vertical wood grain; maintainer ruling of 2026-12-23 lifts the RULING 5 hold',
     3568: 'orange field with a black hole and a diagonal slit, 44 visible columns',
     3738: 'blue-grey tube',
     3739: 'the 3738 tube with a blue end',
@@ -176,7 +179,6 @@ REVIEW = {
 HELD = {
     1692: 'nibbles 0 and 1 only: I4 or IA4 silhouette',
     1759: 'I4 discs or IA4 ring',
-    3425: 'maintainer RULING 5 keeps it out; needs a new decision',
     3580: 'I4 aeroplane silhouette, but only 135 mixed bytes; midpoint ratio 0.93 does not show 4-bit texels',
     3775: 'I4 parachutist 64x128, but its descriptor 80091858 declares and uploads 64x64 only',
     4179: 'probably an I8 round mask, but only 185 rim texels distinguish it from IA8 or IA16',
