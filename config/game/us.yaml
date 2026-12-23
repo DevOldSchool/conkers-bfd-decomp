@@ -410,6 +410,7 @@ segments:
       - [0xE3020, c, done/game/game_1104D0]
       - [0xE4010, c, done/game/game_1114C0]
       - [0xE41C0, c, done/game/game_111670]
+      - [0xE4550, c, done/game/game_111A00]
       - [0xE5AE0, c, done/game/game_112F90]
       - [0xE5FD0, c, done/game/game_113480]
       - [0xE6230, c, done/game/game_1136E0]

@@ -69,8 +69,25 @@ the table shows.
 
 | Unit | New unit | Boundary function | First object's `.rodata` | Second object's `.rodata` | Function starts that fit |
 | --- | --- | --- | --- | --- | --- |
+| `game_111670` (`0xE41C0:0xE4550`, 3 functions) | `game_111A00` (`0xE4550:0xE5AE0`, 6 functions) | `func_150E4550` | `0x800A1060`, 0x10: the literal `-10000.0f` that `func_150E42F8` loads, then twelve zero bytes | `0x800A1070`, 0x100: three tables (`0x800A1070`-`0x800A1128`), seventeen literals, then four zero bytes up to `game_112F90`'s data at `0x800A1170` | `func_150E4550` only: `func_150E42F8` is the last function that loads the first object's literal, `func_150E4550` the first that reads the second object's data (the table at `0x800A1070`), and the one function between them, `func_150E4514`, does not start on a 16-byte address |
 
-None yet.
+Notes on the rows:
+
+- `game_111670`: the strongest case. `0x800A1060` is a literal of
+  `func_150E42F8` and `0x800A112C` onward are literals of `func_150E4E04` (the
+  `extern` form of each gives other code; see [the unit's
+  literals](../../data-layout/game_111670_float_constants.md)), and zero bytes
+  and `const` tables stand between them, so the two functions are in different
+  objects whatever holds the tables, and `func_150E4550` is the one 16-byte
+  start between them. `func_150E42F8` of the first object calls `func_150E4550`
+  of the second. Not shown: that `game_111A00` is one object. `func_150E5810`,
+  its last function, starts on a 16-byte address and its three literals start
+  on one too (`0x800A1160`), after 0xF0 bytes of data, so a third object
+  holding that function alone would leave the same bytes. The counts of the
+  tables come from exact fit, not from a check in the code: 20 materials (two
+  of the three callers mask the index with `0x1F`; the third passes a stored
+  byte) and 3 strengths (the three callers pass 0 or 1; nothing known reads the
+  third row of `D_800A1110` or `D_800A111C[2]`).
 
 ## Seams not registered
 

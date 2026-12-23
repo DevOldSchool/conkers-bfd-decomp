@@ -51,6 +51,12 @@ correlations leaves its cross-build boundary evidence weaker.
 
 ## `game_111670.c`: placement, emission and selected callbacks
 
+Later (2026-12-24) the `.rodata` showed that this range holds two original
+objects; it is registered as `game_111670.c` (`0xE41C0:0xE4550`) and
+`game_111A00.c` (`0xE4550:0xE5AE0`). See
+[object boundaries inside completed units](../game_object_seams.md). The
+analysis below is of the range as first registered.
+
 Wrapper `150E4514` calls workspace setup `150E41C0` then placement
 loop `150E42F8`, which calls emission core `150E4550`. Another geometry
 placement path `150E4928` calls the same core. The core calls `150E4E04`,

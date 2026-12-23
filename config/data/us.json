@@ -4127,7 +4127,7 @@
       },
       {
         "address": "0x800A1060",
-        "section": ".rodata.111670_0",
+        "section": ".rodata",
         "owner": {
           "sources": [
             "src/game/game_111670.c",
@@ -4136,12 +4136,12 @@
         }
       },
       {
-        "address": "0x800A112C",
-        "section": ".rodata.111670_4",
+        "address": "0x800A1070",
+        "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_111670.c",
-            "src/done/game/game_111670.c"
+            "src/game/game_111A00.c",
+            "src/done/game/game_111A00.c"
           ]
         }
       },
