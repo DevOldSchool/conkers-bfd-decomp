@@ -174,6 +174,6 @@ Tested at `45c78283` (the commits after it change documentation only).
   `4cbadd3c4e0729dec46af64ad018050eada4f47a`, equal to the original (688 s).
 - Texture, objdiff, asset-build and archive test files pass on the host.
 - `./conker progress check` and `git diff --check` pass.
-- Not run: the full Docker test suite and `./conker objdiff report`, so the
-  native Data figure is a prediction: +98,146 matched bytes, flat
-  unreconstructed 108,446 to 10,300.
+- Later the same day, with 3425 added: the full suite and `./conker objdiff report`
+  pass at `a3f88670`; flat unreconstructed is 7,627 bytes
+  ([validation](us_unreconstructed_storage.md)).
