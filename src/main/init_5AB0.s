@@ -37,6 +37,11 @@
  *
  * Hazard nops after CP0 writes and around tlbp/tlbwi/tlbwr are the
  * original's. Keep them and every delay slot unchanged.
+ *
+ * Two operands are written through the reference's address symbols
+ * (D_10001050, D_80000FF0) and not through the constants named below, so
+ * that the object has the same relocations as the report's target. Their
+ * values are fixed by the link and checked against the ROM.
  */
 .include "macro.inc"
 .include "cp0.inc"
@@ -129,8 +134,8 @@ func_80005AB0:
     nop
     nop
     nop
-    lui        $t0, %hi(MAIN_ALIAS_ENTRY)
-    addiu      $t0, $t0, %lo(MAIN_ALIAS_ENTRY)
+    lui        $t0, %hi(D_10001050)                 /* D_10001050 = MAIN_ALIAS_ENTRY, written as the reference's symbol. */
+    addiu      $t0, $t0, %lo(D_10001050)
     jr         $t0                                  /* Continue in the aliased main code. */
      nop
 .size func_80005AB0, . - func_80005AB0
@@ -540,9 +545,9 @@ func_80005D20:
     addiu      $a0, $a0, %lo(D_80032B18)
     lw         $sp, 0x0($a0)                        /* Back on the interrupted stack. */
 /* Write the unpacked page from the data cache to memory. */
-    lui        $t0, (KSEG0 >> 16)
+    lui        $t0, %hi(D_80000FF0)                 /* D_80000FF0 = KSEG0 + PAGE_SIZE - 0x10, the reference's symbol for that constant. */
     or         $t0, $s1, $t0
-    addiu      $t1, $t0, (PAGE_SIZE - 0x10)
+    addiu      $t1, $t0, %lo(D_80000FF0)
 .Lc2c_writeback_page:
     cache      CACHE_HIT_WRITEBACK_D, 0x0($t0)
     sltu       $at, $t0, $t1

@@ -65,7 +65,8 @@ No check was loosened: the debugger path is the same code with the overlay
 passed in, and a game unit is still refused.
 
 External symbols in a main file resolve by their address-bearing names
-(`D_XXXXXXXX`, `func_XXXXXXXX`) or through `config/symbols/us.txt`; any other
+(`D_XXXXXXXX`, `func_XXXXXXXX`, and the raw split's shorter `D_` names for
+literal constants) or through `config/symbols/us.txt`; any other
 undefined symbol is an error. The linked bytes must still equal the ROM, so a
 wrong address fails the proof.
 
@@ -107,15 +108,29 @@ decompilation.
   proof run with the real assembler and linker) and `tests/test_project_state*.py`
   (129 tests) pass. The full suite and `verify-batch` had not completed when
   this was written.
-- **`./conker objdiff report`:** the first two runs failed in the new main
-  path (no main data proof to reuse; a linked-bytes check that admitted one
-  function per unit) and both were fixed. In the third run all 922 report
-  objects were built and the four main units qualified: each maintained
-  candidate equals the runtime linker input and its linked bytes equal the ROM
-  (96, 1,936, 3,984 and 3,920). That run then stopped in asset preparation
-  with "reference ROM changed during report preparation", while another
-  session's report was running on the same Docker VM; the ROM file is
-  unchanged. The report totals are therefore not yet confirmed.
+- **`./conker objdiff report`** (at the commit that records this): passes its
+  validation.
+
+  | Measure | Before (`main`) | With the four files |
+  | --- | ---: | ---: |
+  | Matched code bytes | 2,129,728 | 2,139,628 |
+  | Complete code bytes | 2,104,712 | 2,114,612 |
+
+  The difference is 9,900 bytes in both rows: the four units, each matched
+  and complete in full (88 of 88, 1,924 of 1,924, 3,976 of 3,976 and 3,912 of
+  3,912 function bytes; 1, 5, 10 and 8 functions). They are labelled
+  `Original assembly`, as `debugger/tlb.s` is. Compared unit by unit with a
+  report whose code total is the baseline's, no code unit fell; the only
+  units that differ are these four, now named `.s`.
+
+  Earlier runs on this branch failed and were fixed before this result: no
+  main data proof to reuse; a linked-bytes check that admitted one function
+  per unit; and six operands written as constants where the report's target
+  keeps symbol references, which left three routines at 99.5% to 99.97% in
+  the native comparison although their linked bytes were identical. Those six
+  operands are written through the reference's symbols (`D_10001050`,
+  `D_80000FF0`, `D_63FFFF`, `D_19EA88`, `D_1A33E8`, `D_80004000`), each with a
+  comment giving its value.
 
 ## Reproduction
 

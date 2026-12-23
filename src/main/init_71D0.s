@@ -38,6 +38,11 @@
  * message queue, then message.
  *
  * Keep the CP0 hazard nops and every delay slot unchanged.
+ *
+ * Four operands of func_80007DAC are written through the reference's
+ * symbols for constants (D_63FFFF, D_19EA88, D_1A33E8, D_80004000) so that
+ * the object has the same relocations as the report's target. Their values
+ * are fixed by the link and checked against the ROM.
  */
 .include "macro.inc"
 .include "cp0.inc"
@@ -1137,9 +1142,9 @@ func_80007DAC:
     andi       $t1, $t1, 0x2000
     beqz       $t1, .Lfault_return
      nop
-    lui        $t1, 0x64                            /* Count 0x640000 down to 0: a delay. */
+    lui        $t1, %hi(D_63FFFF)                   /* Count 0x640000 down to 0, a delay: lui 0x64, then add -1 (the */
 .Lfault_delay:
-    addiu      $t1, $t1, -0x1
+    addiu      $t1, $t1, %lo(D_63FFFF)              /* reference writes the pair as its symbol D_63FFFF). */
     bnez       $t1, .Lfault_delay
      nop
     or         $a2, $ra, $zero
@@ -1222,13 +1227,13 @@ func_80007DAC:
     jal        func_80024F10
      nop
     addiu      $a0, $zero, 0x0
-    lui        $a1, %hi(DEBUGGER_ROM_START)
-    addiu      $a1, $a1, %lo(DEBUGGER_ROM_START)
+    lui        $a1, %hi(D_19EA88)                   /* D_19EA88 = DEBUGGER_ROM_START. */
+    addiu      $a1, $a1, %lo(D_19EA88)
     or         $a2, $s1, $zero
     lui        $at, (0x80000000 >> 16)
     or         $a2, $a2, $at
-    lui        $a3, %hi(DEBUGGER_ROM_END)
-    addiu      $a3, $a3, %lo(DEBUGGER_ROM_END)
+    lui        $a3, %hi(D_1A33E8)                   /* D_1A33E8 = DEBUGGER_ROM_END. */
+    addiu      $a3, $a3, %lo(D_1A33E8)
     subu       $a3, $a3, $a1
     jal        func_80023850                        /* func_80023850(0, ROM start, $s1 | 0x80000000, length) */
      nop
@@ -1336,8 +1341,8 @@ func_80007F70:
      nop
     jal        func_80005BE0
      nop
-    lui        $t0, 0x8000
-    addiu      $t1, $t0, 0x4000
+    lui        $t0, %hi(D_80004000)                 /* D_80004000 = 0x80000000 + 0x4000, the reference's symbol. */
+    addiu      $t1, $t0, %lo(D_80004000)
 .Lfault_flush_icache:
     cache      0x00, 0x0($t0)                       /* Index_Invalidate over the 0x4000-byte instruction cache. */
     sltu       $at, $t0, $t1

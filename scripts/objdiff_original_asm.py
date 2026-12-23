@@ -106,6 +106,10 @@ def prepare_candidate(spec: dict, root: Path, output: Path) -> dict:
             # Main assembly calls and jumps to address-named routines outside
             # its own object. The same rule applies: the linked bytes decide.
             definitions[name] = int(name[5:], 16)
+        elif overlay == 'main' and re.fullmatch(r'D_[0-9A-Fa-f]{1,7}', name):
+            # The raw main split also names literal constants this way (for
+            # example D_63FFFF); original_asm.verify resolves them the same.
+            definitions[name] = int(name[2:], 16)
         else:
             raise ValueError('maintained assembly has an unreviewed external symbol: ' + name)
     offsets = spec.get('original_asm_member_offsets')
