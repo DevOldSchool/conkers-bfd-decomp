@@ -16,15 +16,16 @@ The rule and its compile tests are on
 
 - IDO 5.3 writes an object's `.rodata` as its `const` objects and strings in
   source order, then its float literals and switch tables. A `const` table
-  cannot follow a literal inside one object; a switch table can. - Each
-  object's `.text` and `.rodata` are 16-byte aligned sections, padded with zero
-  bytes to a multiple of 16. An object begins only on a 16-byte address in
+  cannot follow a literal inside one object; a switch table can.
+- Each object's `.text` and `.rodata` are 16-byte aligned sections, padded with
+  zero bytes to a multiple of 16. An object begins only on a 16-byte address in
   both. The GAME image keeps this: the count on that page finds no object that
   follows another off a 16-byte address where the code between them is padded.
   (The docstring of `scripts/trim_game_rodata.py` used to read the unpadded
   cases as 4-byte packing by a later build step; they are objects mapped as two
-  units.) - A float literal exists only where a function of the object loads
-  it, and the literals of one object stand next to each other.
+  units.)
+- A float literal exists only where a function of the object loads it, and the
+  literals of one object stand next to each other.
 
 So a unit's `.rodata` that reads literal, eight or more zero bytes up to a
 16-byte address, then more tables or literals, is the `.rodata` of two
@@ -95,22 +96,23 @@ Notes on the rows:
   tables come from exact fit, not from a check in the code: 20 materials (two
   of the three callers mask the index with `0x1F`; the third passes a stored
   byte) and 3 strengths (the three callers pass 0 or 1; nothing known reads the
-  third row of `D_800A1110` or `D_800A111C[2]`). - `game_156160`: also a
-  literal on each side. `0x800A3600` is a literal of `func_15128CB0` and
-  `0x800A3614` onward are literals of `func_15129934`, with twelve zero bytes
-  and the word `0x800A3610` between, so these two functions are in different
-  objects, and `func_151298C0` is the one 16-byte start between them. The word
-  `0x800A3610` itself gives the same code as a literal and as an `extern`, so
-  it is not shown to be a literal of `func_151298C0`; the boundary does not
-  rest on it. The unit also has `.data`, `0x80089520`-`0x80089560`: a counter,
-  two `s32[4]` and a `Vec3f` that `func_15128CB0` alone reads in this unit
-  (0x30 bytes), then an `s16` that only the two functions of the second object
-  read, with fourteen zero bytes. The split gives the `s16` to the second
-  object as its whole `.data` (0x10 at `0x80089550`). The bytes do not decide
-  this: the first object could define the `s16` itself, and its `.data` would
-  then be 0x32 bytes padded to 0x40, the same bytes. It is given to the second
-  object because that object's functions are its only readers in the pair;
-  `game_32740` writes it from outside either way.
+  third row of `D_800A1110` or `D_800A111C[2]`).
+- `game_156160`: also a literal on each side. `0x800A3600` is a literal of
+  `func_15128CB0` and `0x800A3614` onward are literals of `func_15129934`, with
+  twelve zero bytes and the word `0x800A3610` between, so these two functions
+  are in different objects, and `func_151298C0` is the one 16-byte start
+  between them. The word `0x800A3610` itself gives the same code as a literal
+  and as an `extern`, so it is not shown to be a literal of `func_151298C0`;
+  the boundary does not rest on it. The unit also has `.data`,
+  `0x80089520`-`0x80089560`: a counter, two `s32[4]` and a `Vec3f` that
+  `func_15128CB0` alone reads in this unit (0x30 bytes), then an `s16` that
+  only the two functions of the second object read, with fourteen zero bytes.
+  The split gives the `s16` to the second object as its whole `.data` (0x10 at
+  `0x80089550`). The bytes do not decide this: the first object could define
+  the `s16` itself, and its `.data` would then be 0x32 bytes padded to 0x40,
+  the same bytes. It is given to the second object because that object's
+  functions are its only readers in the pair; `game_32740` writes it from
+  outside either way.
 
 ## Seams not registered
 
