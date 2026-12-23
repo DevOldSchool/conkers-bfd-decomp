@@ -1,0 +1,80 @@
+# US asset storage that was still unreconstructed
+
+Map of the 131,325 bytes in the ten `assets/storage/*/unreconstructed` units at
+`f8d461e6` (2026-12-23). Every range has one label. Offsets, sizes and reasons are in
+[us_unreconstructed_storage.json](us_unreconstructed_storage.json); it stores no content.
+
+| Label | Bytes |
+| --- | ---: |
+| Explained and rebuildable (now rebuilt) | 98,146 |
+| Read by no code we can find | 20,037 |
+| Explained but blocked | 12,541 |
+| Unknown | 601 |
+| **Total** | **131,325** |
+
+33,179 bytes stay unreconstructed and uncredited.
+
+## Rebuilt
+
+58 flat textures; see [us_texture_row_pitch.md](us_texture_row_pitch.md).
+
+## Read by no code we can find
+
+"No reader" means that no loader, table or descriptor reaches the bytes in the
+matched US code. No runtime trace was taken.
+
+| Group | Bytes | Content | Trace |
+| --- | ---: | --- | --- |
+| bank0C child 4, bytes `0C..17` | 6,132 | group reference slots 2-7, all zero | `func_150174C0` indexes up to the member count, which never exceeds 2 |
+| bank0C child 2, bytes `1C..1F` | 2,044 | all zero in 511 records | `func_150039E0` loads 24 other members |
+| bank0C child 8, bytes `06..0B` | 2,022 | `06..09` zero; `0A..0B` vary | `func_15096A68` reads `0/2/4` and `0C/10/14` |
+| bank0C child 4, halfword `0` | 1,022 | 66 values | only cleared, at `1508EE00` |
+| bank0C child 7 | 240 | ten equal records of five floats and a zero word | C loads children 2, 3, 4, 5, 6, 8, 9 and 10 by literal number, never 7 |
+| bank16 title residue | 3,297 | 151 equal copies of 21 bytes after an ID3v1 title, plus six mirrored copies | `mp3main_read_frame` stops at the first tag byte |
+| bank02 clips 82/0 and 83/18 | 2,080 | two clips with unusual descriptors | no route names them; `func_150A8A18` contradicts the layout |
+| bank02 clips 124/36 and 146/21, tails | 735 | 14 + 1 stored frames after the last played one, and alignment | `func_1505E0C4` sets the limit that stops `func_1502D824` |
+| bank15 scene headers | 804 | bytes `04`, `15`, `20`, `22..28`, `47`, `48` of 67 headers; most are constant, `23..28` look like two presets | no access through `D_800B0DF0`; the matched C uses none of these members |
+| bank09 entry 447 | 738 | 54 emission points; `model_emission_points` decodes and re-encodes it | `func_151D2AB0` loads through `D_800AB140`, which names 432-452 except 447 |
+| bank17 marker lists | 656 | lists in the external sound bank | no reader found |
+| bank17 sequence gaps | 232 | 1 to 3 bytes up to a four-byte boundary | sequence lengths end before them; all 114 repeat the start of the sequence's own last 1,024-byte block |
+| flat 1035, 1036, 1208, 3062, 4018 | 35 | one zero byte each | no literal, table or descriptor names the IDs |
+
+## Explained but blocked
+
+| Group | Bytes | Blocked by |
+| --- | ---: | --- |
+| flat 304, 1706, 2951, 4679 | 2,904 | the rows do not measure one width |
+| flat 3425 | 2,673 | maintainer RULING 5; it measures RGBA16 32x64 |
+| flat 1692, 1759, 3580, 4179 | 1,538 | format undecided between I4/IA4 or I8/IA8 |
+| flat 1586, 2647, 2687, 3811, 4245 | 1,340 | nearly blank images or sparse specks: several readings fit |
+| flat 2873, 3775 | 732 | the only descriptor declares twice or half the payload |
+| flat 890 | 426 | an RGBA16 chain whose levels do not regenerate; authored levels support CI4 and CI8 only |
+| flat 3352 | 51 | fails the CI4 palette-order test |
+| bank0F entries 40 and 119 | 1,006 | each holds a second program that no map record locates |
+| bank0F entry 21 | 712 | 24 bytes shaped like an action record that its own header disowns |
+| bank18 | 785 | `func_1509093C` reads bytes 0-5 of each ten-byte record; bytes 6-9 equal the vertex colours of model 9/B9 in all 232 records |
+| bank0E entry 14 | 374 | byte `12` of record 19 is 50, and no code reads that byte |
+
+The bank0E, bank0F and bank18 items are single compressed streams, so one
+unexplained field keeps the whole stream out.
+
+## Unknown
+
+601 bytes: flat 2-6 (120-byte tables), 184 (88-byte table) and 3312 (256 bytes with
+ten values). No literal, table or descriptor names them and no layout fits.
+
+## Checks repeated for this map
+
+- The labelled ranges are disjoint and equal the unit ranges in the coverage report.
+- bank0C lanes were re-derived from the scene directories; no byte falls outside them.
+- The bank17 relation holds for 114 of 114 gaps. The bank18 colours match for 232
+  of 232 records, and zlib level 6 reproduces the stream.
+- The reader traces for bank0E and bank15 were repeated in the matched C source.
+  The other traces come from the round-43 audits and the linked family records.
+
+## Open decision
+
+The unread bytes are not credited. Earlier rulings already credit audited unread
+fields under `unconsumed_*` names (RULING 3, RULING 4), family by family; none
+covers the groups above. Counting them would say "the bytes are rebuilt from named
+values", not "we know what they are for".
