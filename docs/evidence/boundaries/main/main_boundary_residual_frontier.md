@@ -8,8 +8,10 @@ separate from the complete game-overlay ownership map and ASM-to-C progress.
 Eight registration batches added 25 reviewed working units, 220 registered
 spans and 62,768 bytes. The subsequent
 [owned beta comparison](main_boundary_beta_comparison.md) adds a 64-byte, two-member hardware-init/probe working family. With the two existing
-bootstrap units, main now has 28 reviewed units, 229 registered spans and
-64,112 reviewed source bytes.
+bootstrap units, main then had 28 reviewed units, 229 registered spans and
+64,112 reviewed source bytes. On 2026-12-23 the
+[owner record](main_unassigned_code_owners.md) added the two empty objects at
+`0x38C0` and `0x39B0`: 30 units, 231 spans and 64,160 bytes.
 The nineteen custom/privileged spans in the seventh batch and the earlier
 96-byte fixed-TLB routine are separately verified original assembly: twenty
 spans, 9,736 bytes, with no C matching credit. All earlier registration and
@@ -20,9 +22,9 @@ as text-ordered data without assigning an original object owner.
 | Classification in CPU interval `0x1050:0x290D0` | Bytes |
 | --- | ---: |
 | Already exact CPU library text | 98,512 |
-| Reviewed working units, canonically raw | 64,112 |
+| Reviewed working units | 64,160 |
 | Known zero-filled text tail | 64 |
-| Three remaining raw navigation ranges | 1,280 |
+| One remaining raw range | 1,232 |
 | Total | 163,968 |
 
 The handwritten entry `0x1000:0x1050` lies outside this interval. The existing
@@ -51,11 +53,15 @@ inside their owners rather than becoming overlapping ordinary C work items.
 
 | US ROM range | Bytes | Current result | Required next evidence/action |
 | --- | ---: | --- | --- |
-| `0x38C0:0x38E0` | 32 | Varargs-style empty stub | Owned selector/reference or independent original grouping |
-| `0x39B0:0x39C0` | 16 | Ambiguous no-op return | Preserve uncertainty without an unsupported stock identity |
-| `0x50A0:0x5570` | 1,232 | Five raw spans but six independent-index proposals | Resolve ownership and the unselected empty `0x5298` proposal without shrinking a span for matching credit |
+| `0x50A0:0x5570` | 1,232 | One C object with six functions; its source equals the ROM | A reference label for the empty function at `0x5298`, then registration |
 
-The remaining cases need new positive ownership/entry evidence. The completed
+The [owner record](main_unassigned_code_owners.md) holds the evidence. It also
+settles the empty stubs at `0x38C0:0x38E0` and `0x39B0:0x39C0`: the zero words
+that IDO puts only at the end of an object show that each is an object of its
+own. Their callers and names stay unknown. The rest of this section is the
+earlier review of all three ranges.
+
+At that time the cases needed new positive ownership/entry evidence. The completed
 bounded static scans of the available US main/game images cannot supply it;
 repeating those scans would add no evidence. There is no current permission
 blocker, but these bytes must remain uncertain until a new call/selector,
@@ -65,7 +71,7 @@ owned PAL ROM has now been checksum-validated and used for a
 the ambiguous entries and supplies no new selection or ownership evidence for
 them. The subsequent debug/ECTS comparison provides positive selected
 counterparts and a specific hardware-domain relationship for `0x38E0:0x3920`;
-that complete pair is now reviewed. They do not resolve the three remaining
+that complete pair is now reviewed. They do not resolve the other three
 ranges. See the [beta evidence and bounded result](main_boundary_beta_comparison.md).
 No original debug map was available for this review.
 A negative runtime trace would not establish an original boundary or prove

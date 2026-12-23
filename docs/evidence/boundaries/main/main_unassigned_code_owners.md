@@ -51,3 +51,104 @@ end padding of their own, so each is a complete object with one function.
   are unknown.
 
 The record claims no purpose, caller or original file name for either.
+
+## `0x50A0:0x5570`: scheduler start and reset thread
+
+This is one IDO C object with six functions. It ends at `0x5560` with
+`jr $ra`, the delay slot and two zero words of end padding. The motor unit
+follows at `0x5570`.
+
+| Function | Bytes | Content |
+| --- | ---: | --- |
+| `func_800050A0` | 296 | creates the scheduler queues and starts its thread, with entry `0x100049E0` |
+| `func_800051C8` | 32 | puts a client at the head of the list `D_8003B234` |
+| `func_800051E8` | 48 | sends the message `D_8003B240` to the queue `D_8003B230` |
+| `func_80005218` | 128 | creates the pre-NMI queue and starts its thread, with entry `0x100052A0` |
+| `func_80005298` | 8 | empty function |
+| `func_800052A0` | 712 | pre-NMI thread: stops audio, video and motors, then waits for the reset |
+
+A C source for the whole object compiles to `0x4D0` bytes of text. Linked with
+its text at `0x800050A0` and its `.bss` at `0x8003B260`, it equals all 1,232
+ROM bytes, relocated fields included. Its `.bss` is `0x9D0` bytes, and the
+linker puts every object at the address the ROM code uses:
+
+| Address | Object |
+| --- | --- |
+| `0x8003B260` | scheduler stack, 1,024 bytes |
+| `0x8003B660`, `0x8003B670`, `0x8003B680` | messages of the three scheduler queues |
+| `0x8003B6A0` | scheduler thread, `0x230` bytes |
+| `0x8003B8D0` | pre-NMI stack, 256 bytes |
+| `0x8003B9D0`, `0x8003B9E8` | pre-NMI queue and its messages |
+| `0x8003B9F0` | pre-NMI thread, `0x230` bytes |
+| `0x8003BC20` | function-local `static u64`, the time of the reset |
+
+Only this unit refers to these addresses. Two facts tie the six functions into
+one object: the text has no end padding inside the range, and the compiler
+output depends on the globals being defined in the same file. With `extern`
+declarations the address loads differ.
+
+The empty function settles the old `0x5298` question. `0x80005298` is a second
+`jr $ra` and `nop` after the complete epilogue of `func_80005218`, eight bytes
+before the next function. IDO emits that for an empty function. The other known
+source of such a tail, `return` in code compiled with plain `-g`, does not apply:
+the project flags are `-O2 -g3`, and the rest of the object matches with them.
+
+The source is **not registered yet**. Registration takes the members from
+reference labels, and splat ends `func_80005218` 136 bytes after its start
+because nothing calls `0x80005298`. The missing item is this line in
+`config/symbols/us.txt`:
+
+```
+func_80005298 = 0x80005298; // type:func size:0x8
+```
+
+The shape of the reset thread, a function-local `static u64` that is compared in
+two empty wait loops, was recognised from `src/lib/reset.c` of the Perfect Dark
+decompilation (MIT licence). The code here was written from the Conker bytes.
+
+## `0x290D0:0x292F0`: RSP code
+
+These 544 bytes are not CPU code. `rspboot.o` fills `0x290D0:0x291A0`, and the
+first 336 bytes of `asp_overlay0.o` fill `0x291A0:0x292F0`. The build already
+assembles both from `src/rsp` into `librsp.a`, and the canonical link takes them
+from there; see the
+[RSP boundaries](../../libraries/libultra_us_vi_rsp_boundaries.md).
+
+The objdiff report skipped `librsp`, so it had no candidate for them. It now
+compares the archive members the link uses. The main range still ends at
+`0x292F0`, so the total number of code bytes does not change. Symbols cover 540
+of the 544 bytes, and all 540 match in six functions.
+
+## `0x226B0:0x226F0`: zero words
+
+The range is 64 zero bytes between `n_resample.o` and `bzero.o`, and the
+[zero-tail record](../../data-layout/main_text_zero_tail_226b0.md) already
+classifies it. IDO pads an object with at most 12 bytes, so the range is not
+the end of a C object. The report counts 4 bytes because splat ends `func_800226B0` at its first `nop`.
+
+GAME has the same 64 zero bytes before the SDK object `piread`, recorded as
+original assembly `func_151EF000`. The same treatment is possible here, but it
+needs a `size:0x40` label for `func_800226B0` and the maintainer's approval of
+the state. Until then the 4 bytes stay unassigned.
+
+## GAME `0xA9C40:0xAA470`: sine table and format strings
+
+This is data, not code:
+
+| Range | Content |
+| --- | --- |
+| `0xA9C40:0xAA440` | 512 floats, `sin((i + 1) * pi / 1024)` for `i` from 0 to 511 |
+| `0xAA440:0xAA470` | the strings `"%s%sv %f %f %f\n"`, `"%s%sp %f %f %f\n"` and `"n %d %d %d %d\n"`, with zero padding |
+
+The floats are decimal constants with six places: 508 of the 512 equal the
+rounded single-precision sine. The zero word before the table, at `0xA9C3C`, is
+`sin(0)`, so the table has 513 entries and starts at `0x150A9C3C`. Both address
+loads, at `0x150A8464` and `0x150A905C`, build that address, and both are inside
+`func_150A81D0`, which is recorded as original assembly. The last word of the
+308-byte span of `func_150A9B0C` is therefore data as well.
+
+The owner is the handwritten assembly object that holds `func_150A81D0`. No
+code reference to the strings was found. A `.c` file cannot own this range:
+IDO puts constants into `.data` or `.rodata`, never between functions in
+`.text`. The bytes can only be credited through a maintained assembly source
+for that object, which is a decision for the maintainer.
