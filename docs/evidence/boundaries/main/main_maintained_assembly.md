@@ -96,8 +96,9 @@ follow that order ([rule](../../data-layout/main_unit_data.md#ownership-rule)).
   `__osHwIntTable` (five words; only `sethwinterrupt` at `0x80026AF8` stores to
   it). The font follows at `0x8002AC84` with no 16-byte gap, so the table is
   in the same object; that object holds the exception code, which the pinned
-  `exceptasm.s` also pairs with this table. `init_5AB0` and `init_6240`, linked
-  between `init_49E0` and this unit, refer to nothing in the range. The font
+  `exceptasm.s` also pairs with this table. The five units linked between
+  `init_49E0` and this one (`init_50A0`, `init_5570`, `init_57E0`, `init_5AB0`,
+  `init_6240`) refer to nothing in the range. The font
   has 45 glyphs: space, `(` to `9`, `A` to `Z`. The message `"CHECKING"` has
   no reader. Bytes after the last message and after the word are zero
   alignment.

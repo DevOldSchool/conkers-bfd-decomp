@@ -36,8 +36,9 @@ execution aliases while the exception body remains raw.
 ### Withdrawn: `syncputchars.o .data` at `0x2B9D0`
 
 This table once listed `0x2B9D0:0x2B9E0` as `syncputchars.o .data`
-(`__osRdbSendMessage = 0`, `__osRdbWriteOK = 1`), found as the only raw
-occurrence of the 16 bytes `00000000 00000001 00000000 00000000`. The
+(`__osRdbSendMessage = 0`, `__osRdbWriteOK = 1`), found by the 16 bytes
+`00000000 00000001 00000000 00000000`. (The same bytes also occur at ROM
+`0x2C9D4`, inside the RSP data.) The
 coordinating session withdrew it on 2026-12-24 under the user's mandate:
 
 - Main links no `syncputchars` text, and no SDK code refers to `0x8002B9D0`
@@ -56,13 +57,16 @@ The whole range is `init_B1B0`'s `.data`; see
 at `0x800895C0` was never placed, for want of an owner
 ([audit](libultra_us_residual_boundary_audit.md)).
 
-Of the other SDK data placements in main, only four have no placed text of
+Of the other libultra data placements in main, five have no placed text of
 their own member: the three `vimode*` tables (80 bytes each, read by the VI
 code at `0x242B0`), the exception tables at `0x2C1B0` (80 bytes, read by the
 exception code in `71D0`) and `libm_vals` (16 bytes, read by `sinf`). Each has
 an SDK reader or a pattern of 80 bytes, so none rests on a short pattern
-alone. Every other placement belongs to a member whose text is placed and
-reads it.
+alone. Every other placement belongs to a member whose text is placed. That
+text reads the data, with one exception: `thread.o`'s text does not refer to
+its `.data` at `0x2BDF0`; other SDK members and `71D0` read it, and its two
+words at `0x2BDF8` point to `0x8002BDF0` itself. The RSP data (`librsp`) is
+outside this list.
 
 ## Build representation
 
@@ -79,7 +83,8 @@ Every reconstructed section was compared directly with the target range before
 linking. `lib/libultrare/object-md5s.txt` pins each complete build object, and
 `./conker build --all` finishes with `build/us/conker.us.z64: OK`.
 
-These five initialized sections total `0x210` (528) bytes. They are genuinely
+These four initialized sections total `0x200` (512) bytes (five and `0x210`
+before the `syncputchars` placement was withdrawn). They are genuinely
 produced by the archive build, but they do not increase the code progress
 metrics because those metrics intentionally count executable `.text` bytes.
 

@@ -15,9 +15,9 @@ the maintainer rulings of 2026-12-07 (an extent with both ends fixed is owned
 even if other units read globals inside it; the owner defines them, the
 others keep `extern`) and 2026-12-12 (one end fixed: the open end goes at the
 nearest 16-byte boundary that keeps only the unit's own objects inside).
-Main `.data` runs from `0x8002AAD0`; `xprintf.o` (`0x8002AAF0`) and
-`init_2DB0` (`0x8002AB40`-`0x8002AB50`, see
-[main_ai_private_data.md](main_ai_private_data.md)) precede these units.
+Main `.data` runs from `0x8002AAD0`; `xprintf.o`'s placed data is at
+`0x8002AAF0` and `init_2DB0`'s at `0x8002AB40`-`0x8002AB50` (see
+[main_ai_private_data.md](main_ai_private_data.md)).
 References below are the raw `%lo` instructions in `reference/us/asm` and
 `reference/game/us/asm`; computed (indexed) accesses are not claimed absent.
 
@@ -35,9 +35,9 @@ References below are the raw `%lo` instructions in `reference/us/asm` and
 | `init_A420` | `0x8002C200`-`0x8002C220` | 32 | `.rodata`: five float and double literals |
 | `init_EB00` | `0x8002C240`-`0x8002C410` | 456 (464) | `.rodata`: sound variant table, 20 halfwords, four float literals |
 
-All objects but `init_B1B0`'s are zero or plain integers/floats and carry no
-relocation. `init_B1B0`'s section lists its 16 pointer words in the manifest
-([contract](../../main-private-data.md)).
+All objects are zero or plain integers/floats, except the pointer words that
+two sections list in the manifest: 16 in `init_B1B0`'s and two in
+`init_1050`'s ([contract](../../main-private-data.md)).
 Matched C is unchanged apart from replacing each `extern` with its definition
 (and completing `struct VideoMode`); the build proves every linked byte of
 each whole unit against the ROM.
@@ -61,10 +61,12 @@ The range is the start of main `.data`; `xprintf.o`'s placed data follows at
 
 - **For `init_1050`:** it is the only one of the three objects that refers to
   the range at all (`0x8002AAE8`). The two words at `0x8002AAD0` are the linker
-  addresses `D_42450` and `D_19EA88`, the ROM start of the GAME code and of the
-  debugger; `init_1050` uses the same two symbols in its own code to load the
-  GAME data. With the start fixed, the 2026-12-12 ruling puts the end at the
-  first 16-byte boundary after the unit's own object, which is `0x8002AAF0`.
+  addresses `D_42450` and `D_19EA88`, the ROM start of the GAME archive index
+  and of the debugger; `init_1050` uses the same two symbols in its own code
+  to load the GAME data. The end is the fixed one (`xprintf.o` at
+  `0x8002AAF0`), and the unit's own object lies in the last 16 bytes, so only
+  `0x8002AAE0`-`0x8002AAF0` is certain. That the unit also owns the first 16
+  bytes rests on the next point.
 - **The entry stub** (80 bytes of handwritten code) clears `.bss`, sets the
   stack pointer and jumps to `0x80005AB0`. It refers to no initialized data.
   That it has no `.data` section is an inference from this, not a proof.

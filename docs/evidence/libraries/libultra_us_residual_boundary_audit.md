@@ -83,7 +83,8 @@ No surveyed stock archive object was byte-identical at this audit. Later,
 `syncprintf` was reconstructed and integrated exactly; `xldtob` and `xprintf`
 remain raw implementation work with reviewed boundaries. Their complete `xldtob`/`xprintf` data sections, plus the independently
 identified `syncputchars` and `exceptasm` data, were integrated after the
-section scan exposed them; see
+section scan exposed them (the `syncputchars` placement was withdrawn on
+2026-12-24); see
 [`libultra_us_data_object_bounds.md`](libultra_us_data_object_bounds.md).
 
 The RSP tail is also fully bounded by task pointers and the target blob's own
