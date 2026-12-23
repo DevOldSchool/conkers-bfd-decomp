@@ -4,10 +4,11 @@
  * Reviewed source unit: src/game/game_DAE10.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
  *
- * TODO: Implement these source-unit functions:
- * - func_150AD960
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
+ * Inventory/reference scaffold, not a compiled C implementation.
+ * Every member is original assembly. The integrated GAME image and the
+ * objdiff candidate assemble the maintained src/game/game_DAE10.s; the
+ * GLOBAL_ASM lines are kept for the independent original-span verification.
+ * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_DAE10/func_150AD960.s")

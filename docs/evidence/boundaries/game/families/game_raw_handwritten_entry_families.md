@@ -36,3 +36,7 @@ block and retains a beta candidate with the exact raw span. The mixed
 `0xA9C40:0xAA470` remains deliberately excluded because it is
 `D_150A9C40` data. The callable `func_150AA470` tail was later split and mapped
 separately; see `docs/evidence/boundaries/game/mapping/game_reconciled_text_data_tail_aa470.md`.
+By a maintainer ruling of 2026-12-23, recorded in that note, `D_150A9C40`
+now belongs to the object of `src/game/game_D5650.c`, whose range is
+`0xA81A0:0xAA470` (8,912 bytes); the table row above gives the routines'
+range as it was reviewed.

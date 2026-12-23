@@ -266,9 +266,13 @@ segments:
       - [0xA7DF0, c, game/game_D52A0]
       - [0xA8050, c, game/game_D5500]
       - [0xA81A0, c, game/game_D5650]
-      # Text-resident constants and format strings; the callable tail is split.
+      # The sine table and format strings that end the same hand-written object.
+      # They are in game_D5650.o's .text, which the c entry above already links
+      # whole. This entry only keeps the reference split at 0xA9C40: it names
+      # that .text a second time and adds nothing to the link. (type .data is
+      # the form the map tool needs here; the object's real .data is not meant.)
       # Evidence: docs/evidence/boundaries/game/mapping/game_reconciled_text_data_tail_aa470.md
-      - {start: 0xA9C40, type: data, name: game/data/D_150A9C40, linker_section_order: .text}
+      - {start: 0xA9C40, type: .data, name: game/game_D5650, linker_section_order: .text, linker_section: .text}
       - [0xAA470, c, game/game_D7920]
       - [0xAA4D0, c, game/game_D7980]
       - [0xAB1F0, c, game/game_D86A0]
@@ -280,6 +284,7 @@ segments:
       - [0xAD960, c, game/game_DAE10]
       - [0xAD9A0, c, game/game_DAE50]
       - [0xADAF0, c, game/game_DAFA0]
+      - [0xAE2A0, c, done/game/game_DB750]
       - [0xAE5B0, c, done/game/game_DBA60]
       - [0xAEEB0, c, done/game/game_DC360]
       - [0xAF200, c, done/game/game_DC6B0]

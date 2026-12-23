@@ -26,6 +26,39 @@ class CoveragePlanTests(unittest.TestCase):
             with self.subTest(units=units), self.assertRaisesRegex(ValueError, 'fresh debugger'):
                 report.debugger_runtime_from_data(units)
 
+    def test_main_original_assembly_reuses_the_one_runtime_image_proof(self):
+        path = 'build/us/original-assets/conker.us.elf'
+        unit = {'kind': 'source_placement', 'overlay': 'debugger',
+                'data_completion_verified': True, 'linked_inputs': {path: 'checked'}}
+        self.assertEqual(report.runtime_from_data([unit], 'main'), {path: 'checked'})
+        for units in ([], [{**unit, 'data_completion_verified': False}],
+                      [{**unit, 'linked_inputs': {}}], [{**unit, 'overlay': 'main'}],
+                      [unit, {**unit, 'linked_inputs': {path: 'different'}}]):
+            with self.subTest(units=units), self.assertRaisesRegex(ValueError, 'fresh main'):
+                report.runtime_from_data(units, 'main')
+        with self.assertRaisesRegex(ValueError, 'no runtime image proof'):
+            report.runtime_from_data([unit], 'effects')
+
+    def test_game_original_assembly_needs_the_integrated_code_to_equal_the_rom(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            directory = root / 'build/game-integrated/us'
+            directory.mkdir(parents=True)
+            (directory / 'conker.game.us.integrated.elf').write_bytes(b'elf')
+            (directory / 'conker.game.us.integrated.bin').write_bytes(b'code')
+            with patch.object(report, 'ROOT', root), patch.object(report, 'OUTPUT', root / 'out'), \
+                 patch.object(report.objdiff_data_targets, 'run_logged') as build, \
+                 patch('rom_span.game_code', return_value=(b'code', 0x15000000, 'rom')):
+                proof = report.runtime_from_data([], 'game')
+                self.assertEqual(sorted(proof), ['build/game-integrated/us/conker.game.us.integrated.bin',
+                                                 'build/game-integrated/us/conker.game.us.integrated.elf'])
+                self.assertIn('game-integrated', build.call_args.args[0])
+            with patch.object(report, 'ROOT', root), patch.object(report, 'OUTPUT', root / 'out'), \
+                 patch.object(report.objdiff_data_targets, 'run_logged'), \
+                 patch('rom_span.game_code', return_value=(b'other', 0x15000000, 'rom')), \
+                 self.assertRaisesRegex(ValueError, 'fresh integrated GAME code proof'):
+                report.runtime_from_data([], 'game')
+
     def test_unassigned_gaps_remain_in_denominator(self):
         plan = report.partition(0, 40, [{'start': 8, 'end': 20, 'kind': 'source'}], [4, 24, 32])
         self.assertEqual([(u['start'],u['end']) for u in plan],

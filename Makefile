@@ -461,6 +461,24 @@ $(BUILD_DIR)/asm/$(PROFILE)/debugger/tlb.o: src/debugger/tlb.s include/macro.inc
 	@mkdir -p "$(@D)"
 	$(AS) $(ASFLAGS) -o $@ $<
 
+# Maintained assembly source for reviewed original-assembly units of main.
+# The object keeps the name the canonical map gives it (its ROM offset).
+$(BUILD_DIR)/asm/$(PROFILE)/8120.o: src/main/init_8120.s include/macro.inc include/cp0.inc Makefile
+	@mkdir -p "$(@D)"
+	$(AS) $(ASFLAGS) -o $@ $<
+
+$(BUILD_DIR)/asm/$(PROFILE)/5AB0.o: src/main/init_5AB0.s include/macro.inc include/cp0.inc Makefile
+	@mkdir -p "$(@D)"
+	$(AS) $(ASFLAGS) -o $@ $<
+
+$(BUILD_DIR)/asm/$(PROFILE)/6240.o: src/main/init_6240.s include/macro.inc Makefile
+	@mkdir -p "$(@D)"
+	$(AS) $(ASFLAGS) -o $@ $<
+
+$(BUILD_DIR)/asm/$(PROFILE)/71D0.o: src/main/init_71D0.s include/macro.inc include/cp0.inc Makefile
+	@mkdir -p "$(@D)"
+	$(AS) $(ASFLAGS) -o $@ $<
+
 # Only the include is disposable. Editable inputs live under .conker/.
 .PHONY: debugger-assets-refresh
 debugger-assets-refresh:
@@ -1131,6 +1149,15 @@ $(GAME_DEFINED_GLOBALS_SCRIPT): $(GAME_DEFINED_GLOBALS) scripts/game_defined_glo
 
 $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.elf: $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.ld $(GAME_INTEGRATED_BOOTSTRAP_SYMBOLS) $(GAME_INTEGRATED_ASM_OBJS) $(GAME_INTEGRATED_C_OBJS) $(GAME_LIB) $(GAME_RARE_LIB) $(GAME_LIB_SYMBOLS) $(GAME_RODATA_SCRIPT) $(GAME_DEFINED_GLOBALS_SCRIPT)
 	$(LD) -m elf32btsmip -T $(GAME_LIB_SYMBOLS) -T $(GAME_RODATA_SCRIPT) -T $(GAME_DEFINED_GLOBALS_SCRIPT) -T $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.ld -T $(GAME_INTEGRATED_BOOTSTRAP_SYMBOLS) -o $@ $(GAME_INTEGRATED_ASM_OBJS) $(GAME_INTEGRATED_C_OBJS) --whole-archive $(GAME_LIB) $(GAME_RARE_LIB) --no-whole-archive
+
+# Maintained assembly source for reviewed original-assembly units of the GAME.
+# The unit's map entry and object name are unchanged; only this object is
+# assembled from src/game/<unit>.s instead of compiled from the C scaffold.
+GAME_MAINTAINED_ASM := game_128970 game_45880 game_D0F20 game_D2570 game_D3040 game_D36C0 game_D3D10 game_D4450 game_D4C20 game_D4C40 game_D4E10 game_D5030 game_D50C0 game_D51B0 game_D52A0 game_D5500 game_D5650 game_D7920 game_D7980 game_D86A0 game_D9E70 game_DAC20 game_DAC30 game_DAE10 game_DAE50 game_DAFA0 game_DF260
+GAME_MAINTAINED_ASM_OBJS := $(patsubst %,$(GAME_INTEGRATED_BUILD_DIR)/src/game/%.o,$(GAME_MAINTAINED_ASM))
+$(GAME_MAINTAINED_ASM_OBJS): $(GAME_INTEGRATED_BUILD_DIR)/src/game/%.o: src/game/%.s include/macro.inc Makefile
+	@mkdir -p "$(@D)"
+	$(AS) $(ASFLAGS) -o $@ $<
 
 $(GAME_INTEGRATED_BUILD_DIR)/src/%.o: src/%.c
 	@mkdir -p "$(@D)"

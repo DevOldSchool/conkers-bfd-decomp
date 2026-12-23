@@ -3640,8 +3640,8 @@
         "section": ".rodata",
         "owner": {
           "sources": [
-            "src/game/game_DAFA0.c",
-            "src/done/game/game_DAFA0.c"
+            "src/game/game_DB750.c",
+            "src/done/game/game_DB750.c"
           ]
         }
       },
