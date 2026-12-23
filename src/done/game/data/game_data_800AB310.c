@@ -1,0 +1,18 @@
+#include "types.h"
+#include "globals.h"
+
+/*
+ * Data-only source file: US GAME .rodata 0x800AB310-0x800AB31D (13 bytes, placed
+ * with the three zero bytes up to 0x800AB320).
+ * Original file unknown. The table follows the one list of game_205C90, whose
+ * object ends at 0x800AB310, and stands before the first table that
+ * game_2062D0 reads (0x800AB320, a 16-byte address).
+ * Candidates: game_2062D0, which does not read it, or an object of its own;
+ * no other unit links between the two.
+ * Read by: game_1BDC20 (func_15190898), game_1DD500 (func_151B0B88).
+ * Evidence: docs/evidence/data-layout/game_data_files.md
+ */
+
+/* Particle kind by material number. The count of 13 rests on the space (three zero bytes follow) and on the
+ * 13-entry callback tables of game_2062D0 with the same index; neither reader bounds it. */
+const u8 D_800AB310[13] = { 176, 164, 172, 169, 168, 170, 174, 175, 164, 177, 178, 171, 173 };

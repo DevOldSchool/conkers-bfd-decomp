@@ -2886,6 +2886,16 @@
         }
       },
       {
+        "address": "0x800990C0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_800990C0.c",
+            "src/done/game/data/game_data_800990C0.c"
+          ]
+        }
+      },
+      {
         "address": "0x80099140",
         "section": ".rodata",
         "owner": {
@@ -4146,6 +4156,16 @@
         }
       },
       {
+        "address": "0x800A1290",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_800A1290.c",
+            "src/done/game/data/game_data_800A1290.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A12F8",
         "section": ".rodata",
         "owner": {
@@ -4382,6 +4402,16 @@
           "sources": [
             "src/game/game_125A50.c",
             "src/done/game/game_125A50.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A1D30",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_800A1D30.c",
+            "src/done/game/data/game_data_800A1D30.c"
           ]
         }
       },
@@ -5222,6 +5252,16 @@
           "sources": [
             "src/game/game_179F30.c",
             "src/done/game/game_179F30.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A5E60",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_800A5E60.c",
+            "src/done/game/data/game_data_800A5E60.c"
           ]
         }
       },
@@ -6262,6 +6302,16 @@
           "sources": [
             "src/game/game_205C90.c",
             "src/done/game/game_205C90.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800AB310",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_800AB310.c",
+            "src/done/game/data/game_data_800AB310.c"
           ]
         }
       },

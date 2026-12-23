@@ -346,3 +346,30 @@ D_800A2248 = 0x800A2248; // size:0x7
 // update member of the first one directly; without the size the reference
 // splits the table there.
 D_8008CEB8 = 0x8008CEB8; // size:0x48
+
+// Odd-sized byte arrays of the data-only files game_data_800A5E60.c and
+// game_data_800AB310.c; the sizes are those of the definitions, padding left
+// out. See docs/evidence/data-layout/game_data_files.md.
+D_800A5E60 = 0x800A5E60; // size:0x1
+D_800A5E68 = 0x800A5E68; // size:0x9
+D_800A5E74 = 0x800A5E74; // size:0x1
+D_800A5E78 = 0x800A5E78; // size:0x1
+D_800A5E7C = 0x800A5E7C; // size:0x1
+D_800A5E80 = 0x800A5E80; // size:0x1
+D_800A5E84 = 0x800A5E84; // size:0x2
+D_800A5E88 = 0x800A5E88; // size:0x1
+D_800A5E8C = 0x800A5E8C; // size:0x1
+D_800A5E90 = 0x800A5E90; // size:0x1
+D_800A5E94 = 0x800A5E94; // size:0x1
+D_800A5E98 = 0x800A5E98; // size:0x1
+D_800A5E9C = 0x800A5E9C; // size:0x1
+D_800A5EA0 = 0x800A5EA0; // size:0x1
+D_800A5EA4 = 0x800A5EA4; // size:0x1
+D_800A5EA8 = 0x800A5EA8; // size:0x1
+D_800A5EAC = 0x800A5EAC; // size:0x1
+D_800A5EB0 = 0x800A5EB0; // size:0x1
+D_800A5EB4 = 0x800A5EB4; // size:0x1
+D_800A5EB8 = 0x800A5EB8; // size:0x1
+D_800A5EBC = 0x800A5EBC; // size:0x1
+D_800A5EC0 = 0x800A5EC0; // size:0x16
+D_800AB310 = 0x800AB310; // size:0xD
