@@ -201,6 +201,7 @@ class MaintainedAssemblyProofTests(unittest.TestCase):
             (good.replace('jal g', 'jal f'), [0, 16], 'differs from original bytes'),
             (good + 'nop\n' * 4, [0, 16], 'full reviewed extent'),
             (good, None, 'registered offset of every member'),
+            (good + '.data\n.word 1\n', [0, 16], 'unmapped allocated target section'),
         ):
             with self.subTest(error=error, offsets=offsets), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)

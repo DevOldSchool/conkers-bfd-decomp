@@ -36,8 +36,26 @@ def linked_object(spec: dict) -> str:
     return 'build/us/asm/us/' + str(maintained_source(spec['source']).relative_to('src').with_suffix('.o'))
 
 
+def own_data_placement(root: Path, spec: dict) -> dict[str, int]:
+    """Reviewed link address of a GAME unit's own .data, from the checked-in link script.
+
+    The integrated link places such a section by name and asserts its size
+    (config/game/us-rodata.ld). A maintained file that defines the section is
+    linked alone with it at that address, so that the code's references to
+    its own data resolve as they do in the image.
+    """
+    if spec.get('overlay') != 'game':
+        return {}
+    script = root / 'config/game/us-rodata.ld'
+    unit = Path(spec['source']).stem
+    found = re.search(r'\.game_rodata_\w+_data (0x[0-9A-Fa-f]+) \(INFO\) : SUBALIGN\(4\) \{ \*'
+                      + re.escape(unit) + r'\.o\(\.data\) \}', script.read_text()) if script.is_file() else None
+    return {'.data': int(found[1], 16)} if found else {}
+
+
 def linked_unit_text(path: Path, obj: Object32, members: list[tuple[str, int]], start: int,
-                     size: int, symbols: dict[str, int], output: Path) -> bytes:
+                     size: int, symbols: dict[str, int], output: Path,
+                     placements: dict[str, int] | None = None) -> bytes:
     """Link a unit of several routines alone at its address and return its text.
 
     The single-routine proof admits one function and its padding. A unit with
@@ -53,8 +71,14 @@ def linked_unit_text(path: Path, obj: Object32, members: list[tuple[str, int]], 
         found = [s for table in obj.symbols.values() for s in table if s[0] == name]
         if len(found) != 1 or found[0][3] != text[0] or found[0][1] != offset:
             raise ValueError('maintained assembly member is not at its registered address: ' + name)
+    names = obj.section(int.from_bytes(obj.data[50:52], 'big'))
+    allocated = {names[section[0]:names.index(b'\0', section[0])].decode('ascii') for section in obj.sections
+                 if section[1] in (1, 8) and section[2] & 2 and section[5]} - {'.text', '.reginfo', '.MIPS.abiflags'}
+    if allocated != set(placements or {}):
+        raise ValueError('maintained assembly unit has an allocated section without a reviewed placement')
+    placed = ''.join(f" {name} 0x{address:X} : {{ *({name}) }}" for name, address in sorted((placements or {}).items()))
     script = output.with_suffix('.ld')
-    script.write_text(f"SECTIONS {{ .text 0x{start:X} : SUBALIGN(4) {{ *(.text) }} }}\n"
+    script.write_text(f"SECTIONS {{ .text 0x{start:X} : SUBALIGN(4) {{ *(.text) }}{placed} }}\n"
                       + ''.join(f'{name} = 0x{value:X};\n' for name, value in sorted(symbols.items())))
     subprocess.run(['mips-linux-gnu-ld', '-T', str(script), '-o', str(output.with_suffix('.elf')),
                     str(path)], check=True, capture_output=True, text=True)
@@ -85,7 +109,18 @@ def prepare_candidate(spec: dict, root: Path, output: Path) -> dict:
                         'MAINTAINED_OBJECT=' + str(candidate)],
                        cwd=root, stdout=log, stderr=log, check=True)
     size = spec['end'] - spec['start']
-    if objdiff_targets.text_extent(candidate.read_bytes()) != size:
+    placements = own_data_placement(root, spec)
+    if placements:
+        # text_extent refuses any other allocated section. A unit whose own
+        # .data has a reviewed link address is measured by its one text
+        # section; linked_unit_text then requires exactly the placed sections.
+        measured = Object32(candidate.read_bytes())
+        text = [index for index, section in enumerate(measured.sections)
+                if section[1] == 1 and section[2] & 4 and section[5]]
+        extent = len(measured.section(text[0])) if len(text) == 1 else -1
+    else:
+        extent = objdiff_targets.text_extent(candidate.read_bytes())
+    if extent != size:
         raise ValueError('maintained assembly does not cover the full reviewed extent')
     linked = linked_object(spec)
     if candidate.read_bytes() != (root / linked).read_bytes():
@@ -110,6 +145,10 @@ def prepare_candidate(spec: dict, root: Path, output: Path) -> dict:
             # The canonical debugger C data uses address labels. Resolve the
             # literal address exactly; the complete linked ROM bytes must match.
             definitions[name] = int(name[2:], 16)
+        elif overlay == 'game' and re.fullmatch(r'jtbl_[0-9A-Fa-f]{8}(?:_[A-Za-z0-9]+)?', name):
+            # The reference's name for a table address; original_asm.verify
+            # resolves it the same way.
+            definitions[name] = int(name[5:13], 16)
         elif overlay in ('main', 'game') and re.fullmatch(r'func_[0-9A-Fa-f]{8}', name):
             # Main assembly calls and jumps to address-named routines outside
             # its own object. The same rule applies: the linked bytes decide.
@@ -121,14 +160,14 @@ def prepare_candidate(spec: dict, root: Path, output: Path) -> dict:
         else:
             raise ValueError('maintained assembly has an unreviewed external symbol: ' + name)
     offsets = spec.get('original_asm_member_offsets')
-    if len(spec['original_asm_members']) == 1:
+    if len(spec['original_asm_members']) == 1 and not placements:
         payload = linked_aliases.linked_span(candidate, obj, spec['original_asm_members'][0],
             start, size, definitions, directory / 'maintained-linked', reference=False, padding=True)
     else:
         if not offsets or len(offsets) != len(spec['original_asm_members']):
             raise ValueError('maintained assembly unit needs the registered offset of every member')
         payload = linked_unit_text(candidate, obj, list(zip(spec['original_asm_members'], offsets)),
-            start, size, definitions, directory / 'maintained-linked')
+            start, size, definitions, directory / 'maintained-linked', placements=placements)
     expected = code[start - base:start - base + size]
     proof = objdiff_targets.verify_linked_bytes(payload, expected, f'maintained {overlay} assembly')
     return {'assembly_source': source.as_posix(),
