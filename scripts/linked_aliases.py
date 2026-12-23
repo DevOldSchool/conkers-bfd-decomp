@@ -743,7 +743,9 @@ def game_rodata_split_placements(root: Path, source: str,
     Returns (input section, address, size, object offset) for each range of
     the unit's ``split_game_rodata.LAYOUTS`` entry. Every range needs exactly
     one placement, one exact size assertion and the linker base symbol the
-    build uses; anything else fails closed.
+    build uses; no two placements overlap; and the runs of named ``const``
+    objects stand in the ROM in the order of the source. Anything else fails
+    closed.
     """
     import split_game_rodata
 
@@ -774,6 +776,12 @@ def game_rodata_split_placements(root: Path, source: str,
         if address % 4:
             return None
         placements.append((section, address, size, offset))
+    spans = sorted((address, address + size) for _, address, size, _ in placements)
+    if any(first[1] > second[0] for first, second in zip(spans, spans[1:])):
+        return None  # two pieces would stand on the same ROM bytes
+    named = [address for item, (_, address, _, _) in zip(layout[1], placements) if len(item) == 3]
+    if named != sorted(named):
+        return None  # const objects stand in the ROM in the order the source defines them
     return placements
 
 

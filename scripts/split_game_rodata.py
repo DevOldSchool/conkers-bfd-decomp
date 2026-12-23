@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
 """Split reviewed discontiguous US rodata ranges without changing instructions.
 
-A range is a jump table or a float literal pool. REL instruction addends retain
-their original offsets. Each range's HI16/LO16 references use a linker-defined
-base (runtime address minus original offset). Table R_MIPS_32 relocations still
-refer to the original .text symbol; literal pools have no data relocations.
+A range is a jump table, a float literal pool or a run of named `const`
+objects. REL instruction addends retain their original offsets. Each range's
+HI16/LO16 references use a linker-defined base (runtime address minus original
+offset). Table R_MIPS_32 relocations still refer to the original .text symbol;
+literal pools have no data relocations.
+
+A `const` range holds the tables and strings the source defines, which the
+compiler writes before every literal, in source order. Its named symbols move
+with it, as do the pointers it holds; references to the names need no change.
+A unit with such a range holds more than one original object: the compiler
+never sets a table after a literal inside one object. The layout says where
+each piece stands in the ROM, not where the objects divide; that boundary is
+not known for these units (docs/evidence/boundaries/game/game_object_seams.md).
 """
 from __future__ import annotations
 
@@ -16,7 +25,8 @@ import struct
 # A table range is (offset, payload size, HI16 site, LO16 site) for its one
 # reviewed dispatch. A literal pool is (offset, payload size): its HI16/LO16
 # sites are every .text reference whose LO16 addend lies inside the pool, each
-# HI16 joining the next LO16 as in the REL pairing convention.
+# HI16 joining the next LO16 as in the REL pairing convention. A run of named
+# const objects is (offset, payload size, 'const').
 # ROM provenance and dispatch bounds: docs/evidence/data-layout/automation_jump_tables.md;
 # literal pools and the blood and game_1C1150 additions:
 # docs/evidence/data-layout/game_rodata_literal_sub_pools.md.
@@ -97,9 +107,17 @@ def split(data: bytes, unit: str) -> bytes:
         raise ValueError('reviewed rodata extent changed')
     end = 0
     for item in ranges:
-        if len(item) not in (2, 4) or item[0] != end or item[1] <= 0 or item[1] % 4:
+        if (len(item) not in (2, 3, 4) or len(item) == 3 and item[2] != 'const'
+                or item[0] != end or item[1] <= 0 or item[1] % 4):
             raise ValueError('reviewed rodata ranges must tile the object rodata')
         end += item[1]
+    consts = [(item[0], item[0] + item[1]) for item in ranges if len(item) == 3]
+
+    def const_range(offset):
+        """Index in `ranges` of the const run that holds `offset`, or None."""
+        return next((i for i, item in enumerate(ranges)
+                     if len(item) == 3 and item[0] <= offset < item[0] + item[1]), None)
+
     if end > extent:
         raise ValueError('reviewed rodata ranges exceed the object extent')
     if any(contents[ro][end:]):
@@ -107,10 +125,16 @@ def split(data: bytes, unit: str) -> bytes:
     if sections[sym][9] != 16 or len(contents[sym]) % 16:
         raise ValueError('invalid symbol table')
     symbols = [list(struct.unpack_from('>IIIBBH', contents[sym], i)) for i in range(0, len(contents[sym]), 16)]
-    ro_symbols = [i for i, s in enumerate(symbols) if s[5] == ro]
+    ro_symbols = [i for i, s in enumerate(symbols) if s[5] == ro and s[3] & 15 == 3]
     if len(ro_symbols) != 1 or symbols[ro_symbols[0]][1] != 0 or symbols[ro_symbols[0]][3] != 3:
-        raise ValueError('expected only the rodata section symbol')
+        raise ValueError('expected one rodata section symbol')
     ro_symbol = ro_symbols[0]
+    named = [i for i, s in enumerate(symbols) if s[5] == ro and i != ro_symbol]
+    for i in named:
+        # A named object lies wholly inside one const run; nothing else in .rodata has a name.
+        run = const_range(symbols[i][1])
+        if run is None or symbols[i][1] + symbols[i][2] > ranges[run][0] + ranges[run][1]:
+            raise ValueError('named rodata object outside the reviewed const ranges')
     strings = bytearray(contents[sections[sym][6]])
     names = bytearray(names)
     base_symbols = []
@@ -137,6 +161,18 @@ def split(data: bytes, unit: str) -> bytes:
             location, info = struct.unpack_from('>II', rel, pos)
             if info >> 8 != ro_symbol:
                 continue
+            if info & 255 == 2 and (section[7] != ro or const_range(location) is not None):
+                # A pointer to an unnamed const object (a string): its word holds the offset.
+                holder = contents[section[7]]
+                if location + 4 > len(holder):
+                    raise ValueError('unreviewed reference to rodata')
+                run = const_range(struct.unpack_from('>I', holder, location)[0])
+                if run is None:
+                    raise ValueError('unreviewed reference to rodata')
+                struct.pack_into('>I', rel, pos + 4, base_symbols[run] << 8 | 2)
+                continue
+            if section[7] == ro:
+                continue  # a jump table word: checked with the table relocations below
             if section[7] != text or location in seen or location + 4 > len(contents[text]):
                 raise ValueError('unreviewed reference to rodata')
             if location not in expected:
@@ -147,6 +183,9 @@ def split(data: bytes, unit: str) -> bytes:
                     pending.append(pos)
                 elif kind == 6:
                     pool = [p for p in pools if p[0] <= immediate < p[1] and not immediate % 4]
+                    run = const_range(immediate)
+                    if run is not None:  # the address of an unnamed const object (a string)
+                        pool = [(ranges[run][0], ranges[run][0] + ranges[run][1], base_symbols[run])]
                     if not pool or not pending and group != pool[0]:
                         raise ValueError('unreviewed reference to rodata')
                     group = pool[0]
@@ -173,27 +212,41 @@ def split(data: bytes, unit: str) -> bytes:
     if not expected.keys() <= seen:
         raise ValueError('missing reviewed table references')
     relocated = b'' if relro is None else contents[relro]
-    table_relocations = [struct.unpack_from('>II', relocated, i) for i in range(0, len(relocated), 8)]
+    all_relocations = [struct.unpack_from('>II', relocated, i) for i in range(0, len(relocated), 8)]
+    const_relocations = [(off, info) for off, info in all_relocations if const_range(off) is not None]
+    table_relocations = [(off, info) for off, info in all_relocations if const_range(off) is None]
     table_words = [off for item in ranges if len(item) == 4 for off in range(item[0], item[0] + item[1], 4)]
     if [off for off, _ in table_relocations] != table_words:
         raise ValueError('table relocation coverage changed')
     for _, info in table_relocations:
         if info & 255 != 2 or info >> 8 >= len(symbols) or symbols[info >> 8][5] != text:
             raise ValueError('jump table must contain only relocated text pointers')
-    for start, size, *table in ranges:
+    for off, info in const_relocations:
+        if info & 255 != 2 or off % 4 or const_range(off) != const_range(off + 3):
+            raise ValueError('a const range holds only whole relocated pointers')
+    moved = {}
+    for position, (start, size, *table) in enumerate(ranges):
         section_name = f'.rodata.{prefix}_{start:x}'
         name_offset = len(names)
         names.extend(section_name.encode() + b'\0')
         index = len(sections)
         sections.append([name_offset, 1, sections[ro][2], 0, 0, size, 0, 0, 4, 0])
         contents.append(contents[ro][start:start + size])
-        if not table:
+        moved[position] = index
+        inside = [(off, info) for off, info in all_relocations if start <= off < start + size]
+        if not inside:
+            if table and table != ['const']:
+                raise ValueError('table relocation coverage changed')
             continue
         name_offset = len(names)
         names.extend(('.rel' + section_name).encode() + b'\0')
-        relocations = b''.join(struct.pack('>II', off - start, info) for off, info in table_relocations if start <= off < start + size)
+        relocations = b''.join(struct.pack('>II', off - start, info) for off, info in inside)
         sections.append([name_offset, 9, sections[relro][2], 0, 0, len(relocations), sym, index, 4, 8])
         contents.append(relocations)
+    for i in named:
+        run = const_range(symbols[i][1])
+        symbols[i][1] -= ranges[run][0]
+        symbols[i][5] = moved[run]
     contents[ro] = b''
     if relro is not None:
         contents[relro] = b''

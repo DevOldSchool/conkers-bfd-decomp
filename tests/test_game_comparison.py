@@ -612,6 +612,35 @@ class GameComparisonTests(unittest.TestCase):
                 self.assertEqual(result, linked_aliases.game_rodata_split_placements(root, source, extent))
                 self.assertIsNone(linked_aliases.game_rodata_split_placements(root, "src/game/other.c", extent))
 
+    def test_split_rodata_placements_reject_const_runs_out_of_order_or_overlapping(self):
+        import split_game_rodata
+
+        source = "src/game/game_unit.c"
+
+        def script(first, second):
+            return (f".game_rodata_unit_0 0x{first:08X} (INFO) : SUBALIGN(4) {{ *game_unit.o(.rodata.unit_0) }}\n"
+                    f".game_rodata_unit_8 0x{second:08X} (INFO) : SUBALIGN(4) {{ *game_unit.o(.rodata.unit_8) }}\n"
+                    "__game_rodata_unit_0_base = ADDR(.game_rodata_unit_0);\n"
+                    "__game_rodata_unit_8_base = ADDR(.game_rodata_unit_8) - 0x8;\n"
+                    'ASSERT(SIZEOF(.game_rodata_unit_0) == 0x8, "first")\n'
+                    'ASSERT(SIZEOF(.game_rodata_unit_8) == 0x8, "second")\n')
+        both_const = {"game_unit": (0x10, [(0, 8, 'const'), (8, 8, 'const')])}
+        const_then_pool = {"game_unit": (0x10, [(0, 8, 'const'), (8, 8)])}
+        cases = [(both_const, 0x800A0010, 0x800A0040, True),     # source order is ROM order
+                 (both_const, 0x800A0040, 0x800A0010, False),    # the second table stands before the first
+                 (both_const, 0x800A0010, 0x800A0014, False),    # the two pieces share four bytes
+                 (const_then_pool, 0x800A0040, 0x800A0010, True),  # a literal pool may stand before a table
+                 (const_then_pool, 0x800A0010, 0x800A0014, False)]
+        for layouts, first, second, accepted in cases:
+            with (self.subTest(first=first, second=second, layouts=layouts), tempfile.TemporaryDirectory() as temporary,
+                  patch.dict(split_game_rodata.LAYOUTS, layouts)):
+                root = Path(temporary)
+                path = root / linked_aliases.GAME_RODATA_SCRIPT
+                path.parent.mkdir(parents=True)
+                path.write_text(script(first, second))
+                result = linked_aliases.game_rodata_split_placements(root, source, 0x10)
+                self.assertEqual(result is not None, accepted)
+
     def test_repository_split_rodata_placements_cover_each_layout(self):
         import split_game_rodata
 
