@@ -63,11 +63,46 @@ External symbols in a main file resolve by their address-bearing names
 undefined symbol is an error. The linked bytes must still equal the ROM, so a
 wrong address fails the proof.
 
-## `init_8120`
+## The four files
 
-`func_80008120` (88 bytes of instructions and 8 of padding) writes TLB entry 1
-and restores EntryHi. Assembled alone, `src/main/init_8120.s` gives the 96
-bytes of ROM `0x8120:0x8180`.
+| File | Routines | Interior labels kept | What it is |
+| --- | ---: | --- | --- |
+| `src/main/init_8120.s` | 1 | none | writes TLB entry 1 |
+| `src/main/init_5AB0.s` | 5 | `func_80005B3C`, `func_80005D20`, `func_800060F0`, `func_80006138` | fixed mapping of the main code, page pool, TLB-miss handler that loads a game code page, TLB range invalidation |
+| `src/main/init_6240.s` | 10 | `func_800062F0`, `func_80006418`, `func_80006750`, `func_8000681C`, `func_80006C40`, `func_80006CB8`, `func_80006CBC`, `func_80006D48`, `func_80006D74`, `func_80006DBC`, `func_80006E2C`, `func_80006E30` | deflate unpacker and fixed-table setup |
+| `src/main/init_71D0.s` | 8 | `func_800077B8`, `func_80007CC4`, `func_80007D28`, `func_80007F70`, and local labels for the entries reached through tables or aliases (`0x71E0`, the nine interrupt handlers, `0x78B4`, `0x7BF8`, `0x7C04`) | exception entry, interrupt dispatch, thread queue and switch, fault display |
+
+Each file has a header with purpose, inputs, outputs and clobbered registers
+per routine, named constants for frame offsets, record fields, CP0 registers
+and hardware registers, and comments on the steps. A second reader compared
+each family's comments with its code before it was committed; 9, 10 and 11
+statements were corrected. Statements the code does not show are marked as
+such in the files.
+
+`init_71D0.s` follows `lib/ultralib/src/os/exceptasm.s` block for block and
+marks Rare's changes. No text or name was taken from another game's
+decompilation.
+
+## Verification on `e1f8d351`
+
+- **Each file, assembled and linked alone at its address** with only its
+  address-named externals defined, equals the ROM over its whole range: 96,
+  1,936, 3,984 and 3,920 bytes.
+- **`./conker build`:** passes; the image check reports
+  `build/us/original-assets/conker.us.z64: OK` with the four objects built
+  from the maintained files.
+- **`./conker game-build`:** passes (`conker.game.us.integrated.bin: OK`).
+- **`./conker verify-original-asm <id> --check`:** all 24 main routines report
+  `VERIFIED_ORIGINAL_ASM`.
+- **Fresh copy:** in `git archive HEAD` unpacked to an empty directory, with no
+  `asm/`, no `build/` and no ROM, `make` builds the four objects from the
+  maintained files alone.
+- **Tests:** `tests/test_o*.py` (259 tests, among them the maintained-assembly
+  proof run with the real assembler and linker) and `tests/test_project_state*.py`
+  (129 tests) pass. The full suite and `verify-batch` had not completed when
+  this was written.
+- **`./conker objdiff report`:** not yet run on this branch. Until it is, the
+  main path of the report code is covered by unit tests only.
 
 ## Reproduction
 
