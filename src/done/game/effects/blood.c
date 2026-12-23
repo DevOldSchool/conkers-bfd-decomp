@@ -2994,7 +2994,9 @@ void func_1513A594(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
     if (arg0->field_1D4 == NULL) {
         return;
     }
-    // RULE-EXCEPTION: return-only guard, compiler-deleted second test copied from the twin guard pair in func_15138E98; it changes the argument homing and reloads before 0x1513A5C4 (without it 789; `arg0 == NULL` also scores 0)
+    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
+    // so its purpose, wording and position are a guess, copied from the twin guard pair in func_15138E98. It changes the
+    // argument homing and reloads before 0x1513A5C4; without it 789; `arg0 == NULL` also scores 0.
     if ((arg0->field_74 & 0xF) == 0xF) {
         return;
     }
