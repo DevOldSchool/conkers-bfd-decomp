@@ -53,9 +53,47 @@ def own_data_placement(root: Path, spec: dict) -> dict[str, int]:
     return {'.data': int(found[1], 16)} if found else {}
 
 
+OWNED_TEXT_TAIL = re.compile(
+    r'\s*-\s*\{start:\s*(0x[0-9A-Fa-f]+),\s*type:\s*\.data,\s*name:\s*([^,}\s]+),\s*'
+    r'linker_section_order:\s*\.text,\s*linker_section:\s*\.text\}\s*')
+
+
+def owned_text_tail(root: Path, spec: dict) -> int | None:
+    """Start of the data that ends a GAME unit's own text, when the map records it.
+
+    A hand-written object may end with data in its text section (a table its
+    routines index). The checked-in map records that with one entry: the
+    unit's own name again, taking the object's ``.text``. It is accepted only
+    as the next entry after the unit's ``c`` entry (comment lines may lie
+    between). The registered routines then stop at that address and the unit
+    runs on to the next map boundary.
+
+    Nothing here can tell data from code behind that address: that the tail
+    is data, and not an unregistered routine, rests on the review of the map
+    entry. Its bytes are compared with the ROM like the rest of the object.
+    """
+    if spec.get('overlay') != 'game':
+        return None
+    name = spec['source'].removeprefix('src/').removesuffix('.c')
+    path = root / 'config/game/us.yaml'
+    lines = [line for line in (path.read_text(encoding='utf-8') if path.is_file() else '').splitlines()
+             if line.strip() and not line.lstrip().startswith('#')]
+    found = []
+    for index, line in enumerate(lines):
+        match = OWNED_TEXT_TAIL.fullmatch(line)
+        if not match or match[2] != name:
+            continue
+        own = re.fullmatch(r'\s*-\s*\[(0x[0-9A-Fa-f]+),\s*c,\s*' + re.escape(name) + r'\]\s*',
+                           lines[index - 1]) if index else None
+        found.append(int(match[1], 16) if own and int(own[1], 16) == spec['start'] else None)
+    if len(found) != 1 or found[0] is None or not spec['start'] < found[0] < spec['end'] or found[0] % 4:
+        return None
+    return found[0]
+
+
 def linked_unit_text(path: Path, obj: Object32, members: list[tuple[str, int]], start: int,
                      size: int, symbols: dict[str, int], output: Path,
-                     placements: dict[str, int] | None = None) -> bytes:
+                     placements: dict[str, int] | None = None, tail: int | None = None) -> bytes:
     """Link a unit of several routines alone at its address and return its text.
 
     The single-routine proof admits one function and its padding. A unit with
@@ -71,6 +109,13 @@ def linked_unit_text(path: Path, obj: Object32, members: list[tuple[str, int]], 
         found = [s for table in obj.symbols.values() for s in table if s[0] == name]
         if len(found) != 1 or found[0][3] != text[0] or found[0][1] != offset:
             raise ValueError('maintained assembly member is not at its registered address: ' + name)
+    if tail is not None:
+        # The data that ends the text starts at a label of its own. (Its bytes
+        # are compared with the ROM below like the rest of the section; the
+        # report's reference may count them in the last routine's symbol.)
+        if not any(s[0] and s[3] == text[0] and s[1] == tail
+                   for table in obj.symbols.values() for s in table):
+            raise ValueError('maintained assembly unit does not label its text data')
     names = obj.section(int.from_bytes(obj.data[50:52], 'big'))
     allocated = {names[section[0]:names.index(b'\0', section[0])].decode('ascii') for section in obj.sections
                  if section[1] in (1, 8) and section[2] & 2 and section[5]} - {'.text', '.reginfo', '.MIPS.abiflags'}
@@ -160,14 +205,16 @@ def prepare_candidate(spec: dict, root: Path, output: Path) -> dict:
         else:
             raise ValueError('maintained assembly has an unreviewed external symbol: ' + name)
     offsets = spec.get('original_asm_member_offsets')
-    if len(spec['original_asm_members']) == 1 and not placements:
+    tail = owned_text_tail(root, spec)
+    if len(spec['original_asm_members']) == 1 and not placements and tail is None:
         payload = linked_aliases.linked_span(candidate, obj, spec['original_asm_members'][0],
             start, size, definitions, directory / 'maintained-linked', reference=False, padding=True)
     else:
         if not offsets or len(offsets) != len(spec['original_asm_members']):
             raise ValueError('maintained assembly unit needs the registered offset of every member')
         payload = linked_unit_text(candidate, obj, list(zip(spec['original_asm_members'], offsets)),
-            start, size, definitions, directory / 'maintained-linked', placements=placements)
+            start, size, definitions, directory / 'maintained-linked', placements=placements,
+            tail=None if tail is None else tail - spec['start'])
     expected = code[start - base:start - base + size]
     proof = objdiff_targets.verify_linked_bytes(payload, expected, f'maintained {overlay} assembly')
     return {'assembly_source': source.as_posix(),
@@ -197,7 +244,10 @@ def qualify(spec: dict, runtime_inputs: dict, root: Path, *, output: Path | None
                 or region['state'] != 'original_asm' or int(region['vram'], 0) != cursor):
             raise ValueError('original assembly members do not cover the complete unit')
         cursor += region['size_bytes']
-    if cursor != end + objdiff_targets.origin(overlay):
+    if cursor != end + objdiff_targets.origin(overlay) and (
+            owned_text_tail(root, spec) != cursor - objdiff_targets.origin(overlay)):
+        # The routines must reach the end of the unit, or stop exactly where
+        # the map records the data that ends the unit's own text.
         raise ValueError('original assembly members do not cover the complete unit')
     entries = state.mapped_subsegments('us', overlay)
     position = next((i for i, (offset, _, _) in enumerate(entries) if offset == start), None)

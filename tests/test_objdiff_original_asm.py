@@ -147,6 +147,58 @@ class MainMaintainedAssemblyTests(unittest.TestCase):
                 with self.subTest(entries=entries), self.assertRaisesRegex(ValueError, 'canonical ASM placement'):
                     self.qualify(entries)
 
+    def test_game_unit_may_end_with_the_text_data_its_map_entry_records(self):
+        self.spec.update(overlay='game', source='src/game/game_D5650.c', key='game/0A81A0',
+                         start=0xA81A0, end=0xAA470)
+        self.member.update(overlay='game', source='src/game/game_D5650.c')
+        self.member['regions']['us'].update(vram='0x150A81A0', size_bytes=0x1AA0)
+        entries = [(0xA81A0, 'c', 'game/game_D5650'), (0xAA470, 'c', 'game/game_D7920')]
+        with patch.object(original.objdiff_targets, 'origin', return_value=0x15000000):
+            with patch.object(original, 'owned_text_tail', return_value=0xA9C40):
+                self.assertTrue(self.qualify(entries)['complete'])
+            for tail in (None, 0xA9C3C, 0xA9C44):
+                with self.subTest(tail=tail), patch.object(original, 'owned_text_tail', return_value=tail), \
+                        self.assertRaisesRegex(ValueError, 'complete unit'):
+                    self.qualify(entries)
+
+    def test_text_data_entry_is_read_from_the_checked_in_map_only_in_its_exact_form(self):
+        spec = {'overlay': 'game', 'source': 'src/game/game_D5650.c', 'start': 0xA81A0, 'end': 0xAA470}
+        # The checked-in map has exactly one such entry, for this unit.
+        self.assertEqual(original.owned_text_tail(ROOT, spec), 0xA9C40)
+        self.assertIsNone(original.owned_text_tail(ROOT, {
+            'overlay': 'game', 'source': 'src/game/game_D7920.c', 'start': 0xAA470, 'end': 0xAA4D0}))
+        self.assertEqual(len(original.OWNED_TEXT_TAIL.findall(
+            (ROOT / 'config/game/us.yaml').read_text())), 1)
+        own = '      - [0xA81A0, c, game/game_D5650]\n'
+        tail = ('      - {start: 0xA9C40, type: .data, name: game/game_D5650, '
+                'linker_section_order: .text, linker_section: .text}\n')
+        entry = own + '      # A comment may lie between.\n\n' + tail
+        for text, expected in (
+            (entry, 0xA9C40),
+            (own + tail, 0xA9C40),
+            ('', None),
+            (tail, None),
+            (own + '      - [0xA9000, c, game/game_other]\n' + tail, None),
+            (own + '      - {start: 0xA9000, type: .data, name: game/game_other, '
+                   'linker_section_order: .text, linker_section: .text}\n' + tail, None),
+            (own.replace('0xA81A0', '0xA81B0') + tail, None),
+            (own.replace(', c,', ', asm,') + tail, None),
+            (entry.replace('name: game/game_D5650', 'name: game/game_D7920'), None),
+            (entry.replace(', linker_section: .text', ''), None),
+            (entry.replace('linker_section: .text}', 'linker_section: .data}'), None),
+            (entry.replace('type: .data', 'type: data'), None),
+            (entry.replace('0xA9C40', '0xA81A0'), None),
+            (entry.replace('0xA9C40', '0xAA470'), None),
+            (entry.replace('0xA9C40', '0xA9C42'), None),
+            (entry + tail, None),
+        ):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / 'config/game').mkdir(parents=True)
+                (root / 'config/game/us.yaml').write_text('    subsegments:\n' + text)
+                self.assertEqual(original.owned_text_tail(root, spec), expected)
+                self.assertIsNone(original.owned_text_tail(root, {**spec, 'overlay': 'main'}))
+
 
 @unittest.skipUnless(shutil.which('mips-linux-gnu-as') and shutil.which('mips-linux-gnu-ld'),
                      'requires pinned MIPS binutils')
@@ -227,6 +279,48 @@ class MaintainedAssemblyProofTests(unittest.TestCase):
                     else:
                         result = original.prepare_candidate(spec, root, root / 'report')
                         self.assertEqual(result['maintained_assembly_proof']['bytes'], 32)
+
+    def test_game_unit_text_data_must_start_at_a_label_and_equal_the_rom(self):
+        good = ('.set noreorder\n.text\n.globl f\nf:\njr $ra\nnop\n'
+                '.globl table\ntable:\n.word 1, 2\n.size f, . - f\n')
+        rom = bytes.fromhex('03e00008' '00000000' '00000001' '00000002')
+        entry = ('      - [0xA0000, c, game/game_X]\n'
+                 '      - {start: 0xA0008, type: .data, name: game/game_X, '
+                 'linker_section_order: .text, linker_section: .text}\n')
+        for edit, map_text, error in (
+            (good, entry, None),
+            (good.replace('.globl table\ntable:\n', ''), entry, 'does not label its text data'),
+            (good.replace('.globl table\ntable:\n.word 1, 2', '.word 1\n.globl table\ntable:\n.word 2'),
+             entry, 'does not label its text data'),
+            (good.replace('.word 1, 2', '.word 1, 3'), entry, 'differs from original bytes'),
+            (good, entry.replace('0xA0008', '0xA000C'), 'does not label its text data'),
+        ):
+            with self.subTest(error=error, edit=edit), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                shutil.copy(ROOT / 'Makefile', root / 'Makefile')
+                source = root / 'src/game/game_X.s'
+                source.parent.mkdir(parents=True)
+                (root / 'config/symbols').mkdir(parents=True)
+                (root / 'config/symbols/us.txt').write_text('')
+                (root / 'config/game').mkdir(parents=True)
+                (root / 'config/game/us.yaml').write_text('    subsegments:\n' + map_text)
+                (root / 'include').mkdir()
+                linked = root / 'build/game-integrated/us/src/game/game_X.o'
+                linked.parent.mkdir(parents=True)
+                source.write_text(edit)
+                subprocess.run(['mips-linux-gnu-as', '-W', '-EB', '-march=vr4300', '-mabi=32',
+                    '-I', 'include', '-o', str(linked), 'src/game/game_X.s'], cwd=root, check=True)
+                spec = {'source': 'src/game/game_X.c', 'key': 'game/0A0000', 'overlay': 'game',
+                        'start': 0xA0000, 'end': 0xA0010, 'original_asm_members': ['f'],
+                        'original_asm_member_offsets': [0]}
+                with patch.object(original.rom_span, 'code_image',
+                                  return_value=(b'\0' * 0xA0000 + rom, 0x15000000, 'rom')):
+                    if error:
+                        with self.assertRaisesRegex(ValueError, error):
+                            original.prepare_candidate(spec, root, root / 'report')
+                    else:
+                        result = original.prepare_candidate(spec, root, root / 'report')
+                        self.assertEqual(result['maintained_assembly_proof']['bytes'], 16)
 
     def test_address_label_relocations_still_require_exact_rom_bytes(self):
         source_text = ('.set noreorder\n.text\n.globl f\n.type f,@function\nf:\n'

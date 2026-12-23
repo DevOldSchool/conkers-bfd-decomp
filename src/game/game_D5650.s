@@ -6,7 +6,12 @@
  *           docs/evidence/data-layout/us_residual_animation_clips.md
  *           docs/evidence/assets/models/us_asset_inventory.md
  *
- * Five routines, ROM-relative 0xA81A0:0xA9C40:
+ * Five routines, ROM-relative 0xA81A0:0xA9C40, then the object's sine table
+ * and three format strings, 0xA9C40:0xAA470 (D_150A9C40, at the end of this
+ * file). The table was given to this object by a maintainer ruling of
+ * 2026-12-23: docs/evidence/boundaries/game/mapping/game_reconciled_text_data_tail_aa470.md
+ *
+ * The routines:
  *
  *   func_150A81A0  no animation: the parent matrix becomes the only matrix
  *   func_150A81D0  unpack one or two animation poses, build one matrix per
@@ -92,8 +97,9 @@
  *   D_80088580  position between the two stored frames, in 1024ths; written
  *               only with flag 0x10
  *
- * D_150A9C3C, the last word of this unit, is entry 0 of a sine table that
- * goes on at D_150A9C40: 513 floats, entry n = sin(n * pi / 1024).
+ * D_150A9C3C, the last word of func_150A9B0C's registered span, is entry 0
+ * of the sine table that goes on at D_150A9C40: 513 floats, entry n =
+ * sin(n * pi / 1024).
  *
  * Not to be changed: the sub instructions trap on overflow, as in the
  * original; cvt.w.s rounds by the current rounding mode; the nops after
@@ -2218,14 +2224,551 @@ func_150A9B0C:
     swc1       $f12, 0x24($a0)
     jr         $t7                                  /* Return. */
      swc1       $f17, 0x28($a0)
-.size func_150A9B0C, . - func_150A9B0C
 
 /* Not an instruction: the 0.0 that is entry 0 of the sine table. The table goes on
- * at D_150A9C40, in the data that follows this unit, and must stay next to it.
+ * at D_150A9C40, right after it, and must stay next to it.
  */
 .globl D_150A9C3C
 D_150A9C3C:
     nop                                             /* 0.0 */
+
+/* D_150A9C40: entries 1 to 512 of the sine table, in .text right after entry 0
+ * (D_150A9C3C). Entry n = sin(n * pi / 1024); entry 512 is 1.0. Each word is
+ * written as the six-place decimal that assembles to it. 500 of them are the
+ * sine rounded to six places; twelve differ from that by one in the last place
+ * (entries 158, 167, 186, 220, 291, 314, 355, 402, 419, 428, 435 and 455), so
+ * the table is kept as written values, not as a formula.
+ * The readers found are in this file: two places load the address of
+ * D_150A9C3C and index from it. No instruction in the GAME code names
+ * D_150A9C40.
+ * Three zero-terminated format strings and one more zero byte follow the
+ * table. No reference to the strings was found in the GAME code.
+ * The report's reference gives this data no symbol of its own: the extractor
+ * runs func_150A9B0C on to the end of the object as one symbol of 2,404
+ * bytes. The size directive of func_150A9B0C therefore comes after the
+ * strings, so that the two objects are compared symbol for symbol. The
+ * inventory registers func_150A9B0C as 308 bytes, ending with D_150A9C3C. */
+.globl D_150A9C40
+D_150A9C40:
+    .float 0.003068
+    .float 0.006136
+    .float 0.009204
+    .float 0.012272
+    .float 0.015339
+    .float 0.018407
+    .float 0.021474
+    .float 0.024541
+    .float 0.027608
+    .float 0.030675
+    .float 0.033741
+    .float 0.036807
+    .float 0.039873
+    .float 0.042938
+    .float 0.046003
+    .float 0.049068
+    .float 0.052132
+    .float 0.055195
+    .float 0.058258
+    .float 0.061321
+    .float 0.064383
+    .float 0.067444
+    .float 0.070505
+    .float 0.073565
+    .float 0.076624
+    .float 0.079682
+    .float 0.082740
+    .float 0.085797
+    .float 0.088854
+    .float 0.091909
+    .float 0.094963
+    .float 0.098017
+    .float 0.101070
+    .float 0.104122
+    .float 0.107172
+    .float 0.110222
+    .float 0.113271
+    .float 0.116319
+    .float 0.119365
+    .float 0.122411
+    .float 0.125455
+    .float 0.128498
+    .float 0.131540
+    .float 0.134581
+    .float 0.137620
+    .float 0.140658
+    .float 0.143695
+    .float 0.146730
+    .float 0.149765
+    .float 0.152797
+    .float 0.155828
+    .float 0.158858
+    .float 0.161886
+    .float 0.164913
+    .float 0.167938
+    .float 0.170962
+    .float 0.173984
+    .float 0.177004
+    .float 0.180023
+    .float 0.183040
+    .float 0.186055
+    .float 0.189069
+    .float 0.192080
+    .float 0.195090
+    .float 0.198098
+    .float 0.201105
+    .float 0.204109
+    .float 0.207111
+    .float 0.210112
+    .float 0.213110
+    .float 0.216107
+    .float 0.219101
+    .float 0.222094
+    .float 0.225084
+    .float 0.228072
+    .float 0.231058
+    .float 0.234042
+    .float 0.237024
+    .float 0.240003
+    .float 0.242980
+    .float 0.245955
+    .float 0.248928
+    .float 0.251898
+    .float 0.254866
+    .float 0.257831
+    .float 0.260794
+    .float 0.263755
+    .float 0.266713
+    .float 0.269668
+    .float 0.272621
+    .float 0.275572
+    .float 0.278520
+    .float 0.281465
+    .float 0.284408
+    .float 0.287347
+    .float 0.290285
+    .float 0.293219
+    .float 0.296151
+    .float 0.299080
+    .float 0.302006
+    .float 0.304929
+    .float 0.307850
+    .float 0.310767
+    .float 0.313682
+    .float 0.316593
+    .float 0.319502
+    .float 0.322408
+    .float 0.325310
+    .float 0.328210
+    .float 0.331106
+    .float 0.334000
+    .float 0.336890
+    .float 0.339777
+    .float 0.342661
+    .float 0.345541
+    .float 0.348419
+    .float 0.351293
+    .float 0.354164
+    .float 0.357031
+    .float 0.359895
+    .float 0.362756
+    .float 0.365613
+    .float 0.368467
+    .float 0.371317
+    .float 0.374164
+    .float 0.377007
+    .float 0.379847
+    .float 0.382683
+    .float 0.385516
+    .float 0.388345
+    .float 0.391170
+    .float 0.393992
+    .float 0.396810
+    .float 0.399624
+    .float 0.402435
+    .float 0.405241
+    .float 0.408044
+    .float 0.410843
+    .float 0.413638
+    .float 0.416430
+    .float 0.419217
+    .float 0.422000
+    .float 0.424780
+    .float 0.427555
+    .float 0.430326
+    .float 0.433094
+    .float 0.435857
+    .float 0.438616
+    .float 0.441371
+    .float 0.444122
+    .float 0.446869
+    .float 0.449611
+    .float 0.452350
+    .float 0.455084
+    .float 0.457813
+    .float 0.460539
+    .float 0.463260
+    .float 0.465977
+    .float 0.468689
+    .float 0.471397
+    .float 0.474100
+    .float 0.476799
+    .float 0.479494
+    .float 0.482184
+    .float 0.484869
+    .float 0.487550
+    .float 0.490227
+    .float 0.492898
+    .float 0.495565
+    .float 0.498228
+    .float 0.500885
+    .float 0.503538
+    .float 0.506187
+    .float 0.508830
+    .float 0.511469
+    .float 0.514103
+    .float 0.516732
+    .float 0.519356
+    .float 0.521975
+    .float 0.524590
+    .float 0.527199
+    .float 0.529804
+    .float 0.532403
+    .float 0.534998
+    .float 0.537587
+    .float 0.540172
+    .float 0.542751
+    .float 0.545325
+    .float 0.547894
+    .float 0.550458
+    .float 0.553017
+    .float 0.555570
+    .float 0.558119
+    .float 0.560662
+    .float 0.563199
+    .float 0.565732
+    .float 0.568259
+    .float 0.570781
+    .float 0.573297
+    .float 0.575808
+    .float 0.578314
+    .float 0.580814
+    .float 0.583309
+    .float 0.585798
+    .float 0.588282
+    .float 0.590760
+    .float 0.593232
+    .float 0.595699
+    .float 0.598161
+    .float 0.600616
+    .float 0.603067
+    .float 0.605511
+    .float 0.607950
+    .float 0.610383
+    .float 0.612810
+    .float 0.615232
+    .float 0.617647
+    .float 0.620057
+    .float 0.622461
+    .float 0.624860
+    .float 0.627252
+    .float 0.629638
+    .float 0.632019
+    .float 0.634393
+    .float 0.636762
+    .float 0.639124
+    .float 0.641481
+    .float 0.643832
+    .float 0.646176
+    .float 0.648514
+    .float 0.650847
+    .float 0.653173
+    .float 0.655493
+    .float 0.657807
+    .float 0.660114
+    .float 0.662416
+    .float 0.664711
+    .float 0.667000
+    .float 0.669283
+    .float 0.671559
+    .float 0.673829
+    .float 0.676093
+    .float 0.678350
+    .float 0.680601
+    .float 0.682846
+    .float 0.685084
+    .float 0.687315
+    .float 0.689541
+    .float 0.691759
+    .float 0.693971
+    .float 0.696177
+    .float 0.698376
+    .float 0.700569
+    .float 0.702755
+    .float 0.704934
+    .float 0.707107
+    .float 0.709273
+    .float 0.711432
+    .float 0.713585
+    .float 0.715731
+    .float 0.717870
+    .float 0.720003
+    .float 0.722128
+    .float 0.724247
+    .float 0.726359
+    .float 0.728464
+    .float 0.730563
+    .float 0.732654
+    .float 0.734739
+    .float 0.736817
+    .float 0.738887
+    .float 0.740951
+    .float 0.743008
+    .float 0.745058
+    .float 0.747101
+    .float 0.749136
+    .float 0.751165
+    .float 0.753187
+    .float 0.755201
+    .float 0.757209
+    .float 0.759209
+    .float 0.761202
+    .float 0.763188
+    .float 0.765167
+    .float 0.767139
+    .float 0.769103
+    .float 0.771061
+    .float 0.773010
+    .float 0.774953
+    .float 0.776888
+    .float 0.778816
+    .float 0.780737
+    .float 0.782651
+    .float 0.784557
+    .float 0.786455
+    .float 0.788346
+    .float 0.790230
+    .float 0.792107
+    .float 0.793975
+    .float 0.795837
+    .float 0.797691
+    .float 0.799537
+    .float 0.801376
+    .float 0.803208
+    .float 0.805031
+    .float 0.806848
+    .float 0.808656
+    .float 0.810457
+    .float 0.812251
+    .float 0.814036
+    .float 0.815814
+    .float 0.817585
+    .float 0.819348
+    .float 0.821102
+    .float 0.822850
+    .float 0.824589
+    .float 0.826321
+    .float 0.828045
+    .float 0.829761
+    .float 0.831470
+    .float 0.833170
+    .float 0.834863
+    .float 0.836548
+    .float 0.838225
+    .float 0.839894
+    .float 0.841555
+    .float 0.843208
+    .float 0.844854
+    .float 0.846491
+    .float 0.848120
+    .float 0.849742
+    .float 0.851355
+    .float 0.852961
+    .float 0.854558
+    .float 0.856147
+    .float 0.857729
+    .float 0.859302
+    .float 0.860867
+    .float 0.862424
+    .float 0.863973
+    .float 0.865514
+    .float 0.867046
+    .float 0.868571
+    .float 0.870087
+    .float 0.871595
+    .float 0.873095
+    .float 0.874587
+    .float 0.876070
+    .float 0.877545
+    .float 0.879012
+    .float 0.880471
+    .float 0.881921
+    .float 0.883363
+    .float 0.884797
+    .float 0.886222
+    .float 0.887640
+    .float 0.889048
+    .float 0.890449
+    .float 0.891841
+    .float 0.893224
+    .float 0.894599
+    .float 0.895966
+    .float 0.897325
+    .float 0.898674
+    .float 0.900016
+    .float 0.901349
+    .float 0.902673
+    .float 0.903989
+    .float 0.905297
+    .float 0.906596
+    .float 0.907886
+    .float 0.909168
+    .float 0.910441
+    .float 0.911706
+    .float 0.912962
+    .float 0.914210
+    .float 0.915449
+    .float 0.916679
+    .float 0.917901
+    .float 0.919114
+    .float 0.920318
+    .float 0.921514
+    .float 0.922701
+    .float 0.923880
+    .float 0.925049
+    .float 0.926210
+    .float 0.927363
+    .float 0.928506
+    .float 0.929641
+    .float 0.930767
+    .float 0.931884
+    .float 0.932993
+    .float 0.934093
+    .float 0.935184
+    .float 0.936266
+    .float 0.937339
+    .float 0.938404
+    .float 0.939459
+    .float 0.940506
+    .float 0.941544
+    .float 0.942573
+    .float 0.943594
+    .float 0.944605
+    .float 0.945607
+    .float 0.946601
+    .float 0.947586
+    .float 0.948561
+    .float 0.949528
+    .float 0.950486
+    .float 0.951435
+    .float 0.952375
+    .float 0.953306
+    .float 0.954228
+    .float 0.955141
+    .float 0.956045
+    .float 0.956940
+    .float 0.957826
+    .float 0.958703
+    .float 0.959571
+    .float 0.960431
+    .float 0.961280
+    .float 0.962121
+    .float 0.962953
+    .float 0.963776
+    .float 0.964590
+    .float 0.965394
+    .float 0.966190
+    .float 0.966977
+    .float 0.967754
+    .float 0.968522
+    .float 0.969281
+    .float 0.970031
+    .float 0.970772
+    .float 0.971504
+    .float 0.972227
+    .float 0.972940
+    .float 0.973644
+    .float 0.974339
+    .float 0.975025
+    .float 0.975702
+    .float 0.976370
+    .float 0.977028
+    .float 0.977677
+    .float 0.978317
+    .float 0.978948
+    .float 0.979570
+    .float 0.980182
+    .float 0.980785
+    .float 0.981379
+    .float 0.981964
+    .float 0.982539
+    .float 0.983105
+    .float 0.983662
+    .float 0.984210
+    .float 0.984748
+    .float 0.985278
+    .float 0.985798
+    .float 0.986308
+    .float 0.986809
+    .float 0.987301
+    .float 0.987784
+    .float 0.988258
+    .float 0.988722
+    .float 0.989177
+    .float 0.989622
+    .float 0.990058
+    .float 0.990485
+    .float 0.990903
+    .float 0.991311
+    .float 0.991710
+    .float 0.992099
+    .float 0.992480
+    .float 0.992850
+    .float 0.993212
+    .float 0.993564
+    .float 0.993907
+    .float 0.994240
+    .float 0.994565
+    .float 0.994879
+    .float 0.995185
+    .float 0.995481
+    .float 0.995767
+    .float 0.996045
+    .float 0.996313
+    .float 0.996571
+    .float 0.996820
+    .float 0.997060
+    .float 0.997290
+    .float 0.997511
+    .float 0.997723
+    .float 0.997925
+    .float 0.998118
+    .float 0.998302
+    .float 0.998476
+    .float 0.998640
+    .float 0.998795
+    .float 0.998941
+    .float 0.999078
+    .float 0.999205
+    .float 0.999322
+    .float 0.999431
+    .float 0.999529
+    .float 0.999619
+    .float 0.999699
+    .float 0.999769
+    .float 0.999831
+    .float 0.999882
+    .float 0.999925
+    .float 0.999958
+    .float 0.999981
+    .float 0.999995
+    .float 1.000000
+
+/* Format strings. */
+    .asciz "%s%sv %f %f %f\n"
+    .asciz "%s%sp %f %f %f\n"
+    .asciz "n %d %d %d %d\n"
+    .byte 0
+.size func_150A9B0C, . - func_150A9B0C
 
 /* The unit's .data, 0x80088540-0x800885AC and padding to 0x800885B0. The
  * integrated link checks that this section is 0x70 bytes.

@@ -6,8 +6,11 @@ Evidence kind: `structural_analysis`. The GAME routines recorded as
 maintained source, in the way main's did
 ([main note](../main/main_maintained_assembly.md)). The routines stay
 `original_asm`. They are not matched C and enter no C count. No routine's
-state or span changes. One unit boundary does, by a maintainer ruling of
-2026-12-23: `game_DAFA0` was split at `0xAE2A0` (see below).
+state or span changes. Two unit boundaries do, by maintainer rulings of
+2026-12-23: `game_DAFA0` was split at `0xAE2A0` (see below), and
+`game_D5650` now runs on to `0xAA470` to take the sine table that ends its
+object
+([ruling](mapping/game_reconciled_text_data_tail_aa470.md#owner-of-d_150a9c40-maintainer-ruling-2026-12-23)).
 
 ## Route
 
@@ -21,7 +24,9 @@ state or span changes. One unit boundary does, by a maintainer ruling of
   (`GAME_MAINTAINED_ASM`) assembles `src/game/<unit>.s` into the object the
   integrated GAME link already takes for that unit,
   `build/game-integrated/us/src/game/<unit>.o`, in place of compiling the C
-  scaffold. The link script and every address are unchanged.
+  scaffold. The link script and every address are unchanged, except that
+  `game_D5650.o` now supplies `0xA9C40:0xAA470` in place of a separate data
+  object.
 - **Scaffold:** `src/game/<unit>.c` keeps its `GLOBAL_ASM` lines. It is the
   inventory and `verify-original-asm` reference.
 - **Only units whose members are all `original_asm`** can take this route.
@@ -38,7 +43,10 @@ state or span changes. One unit boundary does, by a maintainer ruling of
 `scripts/objdiff_original_asm.py` accepts a GAME unit under the checks it
 applies to main and the debugger:
 
-- every member is `original_asm` and the members cover the unit exactly;
+- every member is `original_asm` and the members cover the unit exactly, or
+  stop exactly where the map records data that ends the unit's own text
+  (one unit, `game_D5650`; the entry must directly follow the unit's `c`
+  entry and the data must start at a label);
 - the map entry at the unit's start is the `c` entry of the unit's own source,
   and the next entry is at its end;
 - each member's independent `verify-original-asm` proof is rerun and its span
@@ -53,7 +61,8 @@ applies to main and the debugger:
 
 `scripts/objdiff_report.py` plans a GAME unit this way only when
 `src/game/<unit>.s` exists. A qualifying unit is labelled
-`Original assembly`. No check was loosened.
+`Original assembly`. No check was loosened for any unit without such a map
+entry; the one extension above was made for the ruling on `D_150A9C40`.
 
 ## First unit: `game_D4C20`
 

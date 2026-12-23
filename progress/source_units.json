@@ -19315,7 +19315,7 @@
       "integration": "mixed",
       "regions": {
         "us": {
-          "end": "0xA9C40",
+          "end": "0xAA470",
           "start": "0xA81A0",
           "state": "raw_asm"
         }
