@@ -78,6 +78,7 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `D_80095CE0` | `GroundSpriteTexture[69]` | 0x2B2 | code reads members of an entry by their own addresses; padding follows |
 | `D_800A9020` | `Game1D92F0Selection[6]` | 0x1E | code reads the second and fourth byte of a row by their own addresses; two padding bytes follow |
 | `D_800A925C`, `D_800A5760`, `D_800A5770`, `D_800A6060`, `D_8008FA60`, `D_8008D684`, `D_80087280`, `D_80087414` | as defined | 0xC, 0x8, 0x8, 0xC, 0x8, 0x8, 0x8, 0x14 | each is its file's last object, and the zero bytes after it are the padding of the section |
+| `D_80088C90` | `PlacedObjectBehavior[89]` | 0x42C | its file's last object; four zero bytes of section padding follow |
 | `D_800A2CD0`, `D_800A2CE8`, `D_800A2CEC`, `D_800A2D04` | `u8[7][3]`, `u8[1][3]`, `u8[7][3]`, `u8[7][3]` | 0x15, 0x3, 0x15, 0x15 | padding follows each |
 | `D_8009FC84`, `D_8009FC8C` | `s16[3]`, `s32[3]` | 0x6, 0xC | padding follows the first; code reads the low half of each word of the second |
 | `D_800A0938`, `D_800A094C` | `u8[6][3]` each | 0x12 | two padding bytes follow each; nothing names the second |
@@ -156,6 +157,7 @@ relocation.
 | `game_data_80089320.c` | `.data 0x80089320`-`0x8008946C` (placed to `0x80089470`) | 332 | `game_143DE0`, `game_1478C0`, `game_1483E0` | two morph animation entries, 24 texture sequences, two scroll records |
 | `game_data_80089470.c` | `.data 0x80089470`-`0x800894B4` (placed to `0x800894C0`) | 68 | 15 units (the matrix; named below), `camera/camera`, `game_32740` | the identity matrix and a frame counter |
 | `game_data_800859A0.c` | `.data 0x800859A0`-`0x800859E0` | 64 | `game_6EA90`, `game_70200`, `game_6CEA0`, `game_197F20` | the five-command text display list and 24 bytes without a reader |
+| `game_data_80088C90.c` | `.data 0x80088C90`-`0x800890BC` (placed to `0x800890C0`) | 1,068 | `game_30E90`, `game_CBDB0` | 89 placed-object behaviours (update and contact callbacks); 87 proven, two by fit |
 
 `game_data_800A3880.c`: `func_151336A8` of `game_15F680` reads
 `D_800A3880[index]` and passes the word to `func_1502B6BC` as an asset index of
@@ -1047,3 +1049,50 @@ address where `game_6EA90`'s block ends, after eight zero bytes, and
 objects. The zero bytes look like `game_6EA90`'s end padding, which would make
 the list the start of `game_70200`'s `.data`, but an unread 8-byte variable in
 their place would keep it in `game_6EA90`'s; all 64 bytes rest on position.
+
+`game_data_80088C90.c`: the table `D_80088C90` of 12-byte
+`PlacedObjectBehavior` records (`update`, `contact`, and a word that says
+whether contact is tested for all actors). `func_150039E0` of `game_30E90`
+indexes it with the handler id of a level placement record, where an id of
+`0xFFFF` or more is a direct pointer instead, and `func_1509E900` of
+`game_CBDB0`, case 10, indexes it with a script argument. Neither tests the
+index against a count, and no other code or data word refers to the range.
+
+The count is 89 by fit, decided by the coordinating session on 2026-12-24
+under the user's mandate. What the ROM shows:
+
+- 87 elements are proven. The largest handler id in the ROM's placement
+  records is 86: all 727 records of the 54 bank-0B placement lists and all
+  511 bank-0C child records were read, 69 different ids. In the decoded
+  event programs, 17 calls with a literal class-3 descriptor and literal
+  command 10 pass 0 (14 calls), 29 (one) and 74 (two). Two command-10 calls
+  with a run-time descriptor pass 23. In six calls the descriptor and the
+  command are run-time values; whether they reach case 10 cannot be read.
+- Elements 87 and 88 (`0x800890A4`-`0x800890BB`) are all zero and rest on
+  fit: 89 elements end at `0x800890BC`, and four zero bytes reach
+  `game_13AE20`'s data at `0x800890C0`. With 87 elements the 28 zero bytes
+  after them would be 12 bytes of padding and a 16-byte zero object that
+  nothing reads; with 88, the same 16 bytes remain. All-zero elements also
+  occur inside the proven part (0, 15 and 35), and seventeen ids up to 86
+  have no user in the data, so unused elements are normal in this table.
+
+The owner is not shown. Neither reader links here. In link order the range
+lies between `game_1368C0`, whose tables end at `0x80088C6C`, and
+`game_13AE20`; twelve units link there (those two and `game_137D20`,
+`game_137DE0`, `game_137ED0`, `game_138390`, `game_138520`, `game_138B40`,
+`game_139410`, `game_139FC0`, `game_13AAE0`, `game_13ABD0`), and the table
+could be one of theirs or an object of a file of its own between them. None
+reads it, and none of the ten between has placed `.data`. The one-end
+rule gives the range to neither neighbour.
+
+The file starts at the table. The two identical 16-byte records in front of
+it, at `0x80088C70` and `0x80088C80`
+(`E7 FF FF 00 86 6B 1C 00 7D 00 00 00 32 00 00 00`), have no reader and are
+not defined; the placement does not need them.
+
+22 of the 82 update functions (83 entries; `func_150BFA7C` fills two) are
+defined with a unit-local type for the object (a struct of their own,
+`void *`, `u8 *` or `f32 *`) instead of `PlacedObject *`, and the initialiser
+casts each. The five contact functions (nine entries) have the member's
+type. The compared payload is 1,068 bytes; the placement
+counts the four zero bytes up to `0x800890C0`.

@@ -1462,6 +1462,16 @@
         }
       },
       {
+        "address": "0x80088C90",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_80088C90.c",
+            "src/done/game/data/game_data_80088C90.c"
+          ]
+        }
+      },
+      {
         "address": "0x800890C0",
         "section": ".data",
         "owner": {

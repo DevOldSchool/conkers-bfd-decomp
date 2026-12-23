@@ -1020,7 +1020,7 @@ extern u8 D_80088988;
 extern void (*D_80088A20[])(Vec3f *);
 extern void (*D_80088A2C[])(Vec3f *, s32);
 extern u8 D_80088B10;
-extern PlacedObjectBehavior D_80088C90[];
+extern PlacedObjectBehavior D_80088C90[89];
 extern u8 D_80089123;
 extern s16 D_80089260[16][6];
 extern s16 D_80089262[][6];

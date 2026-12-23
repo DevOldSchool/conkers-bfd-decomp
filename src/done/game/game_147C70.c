@@ -26,7 +26,7 @@ typedef struct {
     s32 field_24;
 } Game147C70Output;
 
-typedef struct {
+typedef struct Game147C70State {
     u8 pad0[0x16];
     u16 value_count;
     u8 pad18[8];

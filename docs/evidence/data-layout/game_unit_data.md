@@ -851,18 +851,20 @@ handler table at `0x80088C38` was declared `u8` and read through casts in
 it, `0x8008C3F4`, is in a record that carries the `game_13AE20` callbacks
 `0x1510DA84`, `0x1510E120` and `0x1510E634`, and `game_13BB20` reads
 `0x80089120`. The start is the nearest boundary; the 16-byte records from
-`0x80088C70` and the preset table from `0x80088C90` that `game_CBDB0` reads
-stay outside. `game_13BB20`'s four flag bytes are also used by `game_71820`
-and `game_157840` (bounded). The seven row pointers at `0x800891BC` point into
-the `s32[7][5]` id table at `0x80089130`, so the table is `game_13D350`'s and
-ends `game_13BB20`. `func_15111AF4` copies the five small arrays at
-`0x800891EC`-`0x800891FD` whole into its frame (`lhu`/`lw` at
+`0x80088C70` and the behaviour table from `0x80088C90` that `game_30E90` and
+`game_CBDB0` read stay outside. The table is defined in the data file
+`game_data_80088C90.c` ([GAME data files](game_data_files.md)); the two records
+have no reader and stay unowned. `game_13BB20`'s four flag bytes are also used
+by `game_71820` and `game_157840` (bounded). The seven row pointers at
+`0x800891BC` point into the `s32[7][5]` id table at `0x80089130`, so the table
+is `game_13D350`'s and ends `game_13BB20`. `func_15111AF4` copies the five
+small arrays at `0x800891EC`-`0x800891FD` whole into its frame (`lhu`/`lw` at
 `0x15111B10`-`0x15111B38`); in the matched C they are its local array
 initializers. IDO emits `.data` in definition order, so the three tables are
-defined before the function. `game_13D350`'s end is the nearest
-boundary, `0x80089200` (maintainer ruling 2026-12-12); the values at
-`0x80089200` stay open as described for `game_13F9D0`. `game_2DF70` and
-`game_215960` read `0x800891BC`.
+defined before the function. `game_13D350`'s end is the nearest boundary,
+`0x80089200` (maintainer ruling 2026-12-12); the values at `0x80089200` stay
+open as described for `game_13F9D0`. `game_2DF70` and `game_215960` read
+`0x800891BC`.
 
 `game_14F8F0` reads `0x800894C0` and the `Vec3f` at `0x800894C8`;
 `camera_camera` reads `0x800894E0`, the only boundary after them, which ends
@@ -1301,9 +1303,11 @@ declares `D_8008FD04` as the array it is.
 - `0x80088A20`-`0x80088A7F`: `game_113D60`'s six-entry table at `0x80088A44`
   ends at `0x80088A5C`, where `game_114740` reads a pair, and `game_114B80`
   reads `0x80088A68`; the three units' references share 16-byte blocks.
-- `0x80088C70`-`0x800890BF`: two 16-byte records and the preset table that
-  `game_CBDB0` reads (callbacks of about 25 units); no owner among
-  `game_1368C0`-`game_13AE20` is fixed.
+- `0x80088C70`-`0x80088C8F`: two identical 16-byte records that no code or
+  data word refers to. The behaviour table after them
+  (`0x80088C90`-`0x800890BF`, read by `game_30E90` and `game_CBDB0`) is defined
+  in the data file `game_data_80088C90.c`; no owner among
+  `game_1368C0`-`game_13AE20` is fixed for either.
 - `0x800895C0`-`0x800895CF`: four words (0, 1, 0, 0) that no code reads. The
   camera shake presets at `0x800895D0` and the depth-encoding table at
   `0x80089630` after them have data files of their own
