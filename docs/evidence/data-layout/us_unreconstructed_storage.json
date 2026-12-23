@@ -28,9 +28,16 @@
     "credited": 0,
     "records": [
       "us_unreconstructed_runtime_reads.md",
+      "us_unreconstructed_followup.md",
       "us_unreconstructed_runtime_reads.json"
     ],
     "groups": {
+      "flat-2873": {
+        "result": "reader",
+        "bytes": 100,
+        "evidence": "descriptor 120 at 80091100 names 2873; func_150D4300 (call 150D4478) and func_151B7C38 (call 151B7D2C); run-time load from func_150950D4 (ra 15095194) in scene 51",
+        "needs": "ruling on the source form: I4 256x1 as stored or I8 128x1 as sampled"
+      },
       "bank15-header": {
         "result": "documented negative",
         "runtime": "all 335 ranges loaded and watched in 67 scenes; 1,213,882 reads of other header bytes, 0 of these"

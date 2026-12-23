@@ -110,3 +110,4 @@ Work after the ruling, from `5ab84c3b`. Nothing below is credited, so the total 
 | bank0C entry 62 (30 child 2 and 30 child 4 records) | 540 of the above | the entry's scene has no bank 15 header (slot 62 is empty); forcing the scene stops the game before any bank 0C child is requested | same |
 | bank16 title residue | 3,297 | seven residues loaded with their stream buffers; no read and no copy covers them | same |
 | bank17 marker lists; bank02 clips 82/0 and 83/18 | 2,736 | never loaded in any run | same |
+| flat 2873 | 100 | **reader found**: descriptor 120 at `80091100`, drawn by `func_150D4300` and `func_151B7C38`; inflated at run time from `func_150950D4` in scene 51. Needs a ruling on the source form | [follow-up](us_unreconstructed_followup.md#flat-2873-has-a-reader-100-bytes) |
