@@ -82,7 +82,10 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `D_8009FC84`, `D_8009FC8C` | `s16[3]`, `s32[3]` | 0x6, 0xC | padding follows the first; code reads the low half of each word of the second |
 | `D_800A0938`, `D_800A094C` | `u8[6][3]` each | 0x12 | two padding bytes follow each; nothing names the second |
 | `D_8008F9A4` | `Game1D6570Choices` | 0x6 | two padding bytes follow |
-| 24 of the 28 variables of `game_data_8008FD70.c`, `D_80087260` to `D_8008726C`, `D_80088980`, `D_80088984`, `D_80088988`, `D_800886F0` to `D_800886F8`, `D_80088B10` | one, two or three bytes | 0x1, 0x2, 0x3 | alignment bytes follow each |
+| `D_8008FE44` | `s8[16]` | 0x10 | code reads the second and the fifth slot by their own addresses |
+| `D_8008FE54`, `D_8008FE6C`, `D_8008FE84` | `s8[23]` each | 0x17 | one padding byte follows each; code reads elements by their own addresses, and the byte after the first and after the third (`0x8008FE6B`, `0x8008FE9B`) is also named by code, the first as the end of a loop over the 23 entries, the second as the element before the next table |
+| `D_8008FEC4`, `D_8008FEE4` | `s8[32]`, `s8[8]` | 0x20, 0x8 | code names the last byte of the first (`0x8008FEE3`) as the element before the second, and nothing names the second by its own address |
+| 24 of the first 28 variables of `game_data_8008FD70.c` and `D_8008FDE0`, `D_8008FDE4`, `D_8008FE28`, `D_8008FE2C`, `D_8008FE30`, `D_8008FE34`, `D_8008FE40` and `D_8008FEEC` of its second part, `D_80087260` to `D_8008726C`, `D_80088980`, `D_80088984`, `D_80088988`, `D_800886F0` to `D_800886F8`, `D_80088B10` | one, two or three bytes | 0x1, 0x2, 0x3 | alignment bytes follow each |
 
 Words that have the value of an address without being one, in
 `config/relocs/game-data-us.txt`. A byte `0x15` followed by three zero bytes
@@ -143,7 +146,7 @@ relocation.
 | `game_data_800A0010.c` | `0x800A0010`-`0x800A0068` | 88 | `effects/sfx_w1_bee_cavern` | ten and one model ids with their scales |
 | `game_data_800A08F0.c` | `0x800A08F0`-`0x800A0990` | 160 | `game_FF0E0`, `game_40490`, `game_CA630` | six beam ends, six light colours, six colours without a reader, three placements |
 | `game_data_800A1C00.c` | `0x800A1C00`-`0x800A1C60` | 96 | `game_3F1F0`, `game_126BD0` | an 8 by 8 table of object ids, four selector pairs, two beam ends |
-| `game_data_8008FD70.c` | `.data 0x8008FD70`-`0x8008FDE0` | 112 | `game_20B0D0`, `game_20B050`, `game_215960` and 37 earlier units (named below) | 28 menu variables |
+| `game_data_8008FD70.c` | `.data 0x8008FD70`-`0x8008FEED` (placed to `0x8008FEF0`) | 381 | `game_20B0D0`, `game_20AE20`, `game_20B050`, `game_215960` and 37 earlier units (named below) | 42 menu variables, the twelve mode callbacks, the 16 player slots, three tables of the 23 options and four tables by page and by team |
 | `game_data_80088720.c` | `.data 0x80088720`-`0x80088740` | 32 | `game_E5E90`, `game_E6A10`, `game_35EC0` | two actor pointers, a position, three sound ids |
 | `game_data_800886F0.c` | `.data 0x800886F0`-`0x800886FB` (placed to `0x80088700`) | 11 | `effects/light` | three colours |
 | `game_data_80087410.c` | `.data 0x80087410`-`0x80087414` | 4 | `game_CCD00` | four bytes, of which one is read |
@@ -881,13 +884,17 @@ of the two units. The first literal starts on a 16-byte address, though, so
 the alignment test does not join tables and literals, and an object of
 tables only is as possible.
 
-`game_data_8008FD70.c`: 28 single variables of the multiplayer and options
-menu, `0x8008FD70`-`0x8008FDDF`: flags and counters of one or two bytes, one
-word, two floats' worth of state, the `MenuState` pointer `D_8008FDD4` and a
-byte pointer. The width of each is that of its loads and stores in the
-readers, and the bytes after a short one are alignment. `game_20B0D0` reads or
-writes every one and is the only unit to use 16 of them; `game_20B050` stores
-to three. Twelve of the variables have a reader besides `game_20B0D0`: the
+`game_data_8008FD70.c`: the variables and tables of the multiplayer and
+options menu, `0x8008FD70`-`0x8008FEF0`, between `game_2062D0`'s placed
+`.data` and `game_20B0D0`'s, which the one-end rule starts at `0x8008FEF0`
+([GAME unit data](game_unit_data.md)). Original file unknown.
+
+The first part, `0x8008FD70`-`0x8008FDDF`, is 28 single variables: flags and
+counters of one or two bytes, one word, two floats' worth of state, the
+`MenuState` pointer `D_8008FDD4` and a byte pointer. The width of each is that
+of its loads and stores in the readers, and the bytes after a short one are
+alignment. `game_20B0D0` reads or writes every one and is the only unit to use
+16 of them; `game_20B050` stores to three. Twelve of the variables have a reader besides `game_20B0D0`: the
 player count `D_8008FD8C` (30 units in all) and eleven others. Those readers
 are `game_20B050`, `game_215960` and 37 units that link before `game_20B050`:
 `game_2DF70`, `game_3BA70`, `game_43820`, `game_43D00`, `game_48FD0`,
@@ -898,15 +905,44 @@ are `game_20B050`, `game_215960` and 37 units that link before `game_20B050`:
 `game_FBBF0`, `game_100810`, `game_1028F0`, `game_11A680`, `game_144C70`,
 `game_147470`, `game_1483E0`, `game_14EE80`, `game_1C1150`, `game_1E30A0`,
 `game_1E73B0` and `game_1ED0F0`; the file's header gives the readers of each
-variable. The stretch lies between `game_2062D0`'s
-placed `.data` and `game_20B0D0`'s, which starts at `0x8008FDE0` with the
-block of its mode callback table ([GAME unit data](game_unit_data.md)).
-Every variable stands alone on a 4-byte address, so `game_20B0D0`'s object
-could start at any 16-byte address from `0x8008FD70` to `0x8008FDE0`, with
-`game_20B050` (one function of 0x80 bytes) holding what lies before; nothing
-in the bytes decides it. The compared payload is 0x70 bytes: it counts three
-zero bytes beyond the last definition, the byte `D_8008FDDC`
-(`0x8008FDDD`-`0x8008FDE0`), which are alignment.
+variable.
+
+The second part, `0x8008FDE0`-`0x8008FEEC`, was given to `game_20B0D0` for a
+time and is back here, defined with the same types in address order; that
+unit reads it through `include/globals.h` again and its code is the ROM's.
+It holds three variables, the mode callback table `D_8008FDEC`, two scale
+factors, eight variables, the 16 player slots, the default, lowest and highest
+value of each of the 23 options, four tables by page and by team, and one
+last byte variable. `game_20B0D0` uses all of it but the two `f32` at `0x8008FE1C` and
+`0x8008FE20`, which it never reads; their readers are `game_70200`,
+`game_BC510` and `game_215960`. Besides it, `game_20AE20` reads the three
+option tables, `game_215960` and `game_AEB40` the slot table,
+`game_215960` also `0x8008FDE8`, `0x8008FE2C` and `0x8008FE40`, and
+`game_33990` stores to `0x8008FE30`. Counts that rest on the space up to the
+next referenced address, with no bound in a reader: the twelve mode
+callbacks, the eight page counts at `0x8008FE9C`, and the eight rows of the
+team tables at `0x8008FEA4`, `0x8008FEC4` and `0x8008FEE4` (their index
+reaches 7 through the team byte of one rule record, and row 6 has no record).
+The rows of `0x8008FEC4` are four bytes, read with the index shifted by two,
+and the definition keeps the flat form of the readers. `func_151E1214` reads
+the last table as `D_8008FEE4[-team - 1]`. The 23 entries of the option tables
+are the readers' loop bound.
+
+Possible owners: `game_20B0D0`, if its mode callback table at `0x8008FDEC`,
+twelve of its own functions, is defined in its object; only this unit reads
+that table (`func_151E51EC` calls `D_8008FDEC[mode]`), which is the form of a
+unit's own mode table, but the bytes do not prove where it was defined. Or
+`game_20AE20` or `game_20B050`, which link directly before `game_20B0D0` and
+touch the stretch, for a part that ends on a 16-byte address; or an object
+that holds only data. Objects start on 16-byte addresses at every one from
+`0x8008FD70` to `0x8008FDE0` and at `0x8008FE20`, `0x8008FE30`, `0x8008FE40`
+and `0x8008FEF0`, so an object boundary at any of these is not excluded, and
+nothing in the bytes decides at which variable `game_20B0D0`'s object starts.
+The other readers link outside the neighbours and cannot own any of it.
+
+The compared payload is 0x180 bytes: it counts three zero bytes beyond the
+last definition, the byte `D_8008FEEC` (`0x8008FEED`-`0x8008FEF0`), which are
+alignment.
 
 `game_data_80088720.c`: `func_15008A10` of `game_35EC0` clears two actor
 pointers and the position between them at the start of a scene, and

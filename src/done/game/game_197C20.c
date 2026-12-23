@@ -49,7 +49,7 @@ typedef struct Game197C20Object {
     f32 height;
 } Game197C20Object;
 
-void func_150428D4(void *, s32 *, s32 *, s32 *);
+void func_150428D4(const void *, s32 *, s32 *, s32 *);
 u8 *func_1516C878(TextDescriptor *, s32, s16);
 s32 func_1516A770(u8 *);
 

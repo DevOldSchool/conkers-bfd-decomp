@@ -12,7 +12,8 @@ typedef struct {
 } Game1FFF60DispatchDescriptor;
 
 /* The resource id of the point set of each of 20 character models, which func_151D2AB0 loads from bank 9 by
- * the model number (the count is the highest number a caller passes, 19, and the space up to the next object),
+ * the model number (the count is the highest number that reaches it, 19, and the space up to the next object:
+ * game_1BC650 passes the model member of a fire record, 0 to 5 and 7 to 19 in the 19 records, and game_E2880 6),
  * and one effect kind, which func_151D343C copies to a local and passes as a list of length 1.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */

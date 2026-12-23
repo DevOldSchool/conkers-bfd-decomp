@@ -71,11 +71,11 @@ void func_1503FB08(void) {
 
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-s32 func_10022EEC(void *);
+s32 func_10022EEC(const void *);
 void func_15017790(void);
 void func_150177F8(void);
-void *func_150417AC(void *, f32, f32, void *, s32, s32, s32, s32, f32, f32, s32);
-void func_150428D4(void *, s32 *, s32 *, s32 *);
+void *func_150417AC(void *, f32, f32, const void *, s32, s32, s32, s32, f32, f32, s32);
+void func_150428D4(const void *, s32 *, s32 *, s32 *);
 const char *func_1509CA10(s32);
 s32 func_1509CA78(s32);
 s32 func_1509CA98(s32);
@@ -181,14 +181,14 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
         taskOrLength = func_1509CA98(index + 1);
         if (D_8008448C != 0) {
             name = D_80098930;
-            func_150428D4((void *)name, &width, &height, &spacing);
+            func_150428D4(name, &width, &height, &spacing);
         } else {
             name = func_1509CA10(taskOrLength);
-            func_150428D4((void *)name, &width, &height, &spacing);
+            func_150428D4(name, &width, &height, &spacing);
             if (D_800D2E4C[taskOrLength >> 3] & (1 << (taskOrLength & 7))) {
                 if (index == D_80084498) {
                     name = D_80084494 ? D_80098948 : func_1509CA10(taskOrLength);
-                    func_150428D4((void *)name, &width, &selectedHeight, &spacing);
+                    func_150428D4(name, &width, &selectedHeight, &spacing);
                 } else {
                     name = func_1509CA10(taskOrLength);
                 }
@@ -204,12 +204,12 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
             f32 dotX;
             f32 dotY;
 
-            func_150428D4((void *)D_80098944, &dotWidth, &dotHeight, &spacing);
+            func_150428D4(D_80098944, &dotWidth, &dotHeight, &spacing);
             dotX = D_800BE620 * 0.5f - (dotWidth >> 1);
             dotY = (f32)y + 1.0f + D_800C6850;
             /* The dot uses the previous row's alpha. */
-            taskOrLength = func_10022EEC((void *)D_80098944);
-            *gdl = func_150417AC(*gdl, dotX, dotY, (void *)D_80098944, 255, 255, 255, alpha,
+            taskOrLength = func_10022EEC(D_80098944);
+            *gdl = func_150417AC(*gdl, dotX, dotY, D_80098944, 255, 255, 255, alpha,
                                  4096.0f, 4096.0f, taskOrLength);
             y += dotHeight;
             textY += dotHeight;
@@ -225,12 +225,12 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
             name = D_8008449C;
         }
         if (D_8008448C == 0 && (index != D_80084498 || D_80084488 != 0)) {
-            taskOrLength = func_10022EEC((void *)name);
-            *gdl = func_150417AC(*gdl, textX, textY, (void *)name, 255, 255, 255, alpha,
+            taskOrLength = func_10022EEC(name);
+            *gdl = func_150417AC(*gdl, textX, textY, name, 255, 255, 255, alpha,
                                  4096.0f, 4096.0f, taskOrLength);
         } else {
-            taskOrLength = func_10022EEC((void *)name);
-            *gdl = func_150417AC(*gdl, textX, textY, (void *)name, 255, 0, 0, alpha,
+            taskOrLength = func_10022EEC(name);
+            *gdl = func_150417AC(*gdl, textX, textY, name, 255, 0, 0, alpha,
                                  4096.0f, 4096.0f, taskOrLength);
         }
         y += height;

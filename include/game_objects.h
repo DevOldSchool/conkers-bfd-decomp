@@ -882,6 +882,11 @@ typedef struct Game126BD0LookupRecord {
     u8 second;
 } Game126BD0LookupRecord;
 
+/* D_800A0D00: two particle kinds; func_150DE7C0 of game_10BC70 copies both to a local and picks one at random. */
+typedef struct Game10BC70Pair {
+    s32 value[2];
+} Game10BC70Pair;
+
 /* D_80088984: three indices that func_150DF8C0 of game_10CD70 copies to a local. */
 typedef struct Game10CD70Indices {
     u8 values[3];

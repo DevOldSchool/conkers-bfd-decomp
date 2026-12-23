@@ -1854,7 +1854,7 @@ void func_151EDF4C(void) {
 s32 func_10003C40(s32, s32, s32, s32);
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_1001263C(s32, s32, s32);
-void func_150428D4(void *, s32 *, s32 *, s32 *);
+void func_150428D4(const void *, s32 *, s32 *, s32 *);
 void func_15043E68(s32, f32, f32, f32, f32, f32, f32);
 void func_15048134(void *, void *, f32, f32, f32, f32, f32);
 void func_150A7D00(void *, f32, f32, f32);

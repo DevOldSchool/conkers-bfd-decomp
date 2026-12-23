@@ -430,7 +430,12 @@ D_80091948 = 0x80091948; // size:0xC
 // - an array that pointers or code enter past its start: D_80095CE0 (code
 //   reads members of an entry by their own addresses), D_800A74D8 (19
 //   pointers of D_8008D630), D_800A9020 (code reads the second and fourth
-//   byte of a row), D_8009FC8C (code reads the low half of each word).
+//   byte of a row), D_8009FC8C (code reads the low half of each word),
+//   D_8008FE44, D_8008FE54, D_8008FE6C and D_8008FE84 (code reads elements by
+//   their own addresses) and D_8008FEC4 (code names its last byte, 0x8008FEE3,
+//   as the element before D_8008FEE4);
+// - D_8008FEE4, which no code names by its own address, so the reference has
+//   no symbol there.
 // The sizes are those of the definitions. See
 // docs/evidence/data-layout/game_data_files.md.
 D_80087260 = 0x80087260; // size:0x1
@@ -472,6 +477,20 @@ D_8008FDC4 = 0x8008FDC4; // size:0x1
 D_8008FDC8 = 0x8008FDC8; // size:0x1
 D_8008FDCC = 0x8008FDCC; // size:0x2
 D_8008FDDC = 0x8008FDDC; // size:0x1
+D_8008FDE0 = 0x8008FDE0; // size:0x1
+D_8008FDE4 = 0x8008FDE4; // size:0x1
+D_8008FE28 = 0x8008FE28; // size:0x1
+D_8008FE2C = 0x8008FE2C; // size:0x1
+D_8008FE30 = 0x8008FE30; // size:0x1
+D_8008FE34 = 0x8008FE34; // size:0x1
+D_8008FE40 = 0x8008FE40; // size:0x1
+D_8008FE44 = 0x8008FE44; // size:0x10
+D_8008FE54 = 0x8008FE54; // size:0x17
+D_8008FE6C = 0x8008FE6C; // size:0x17
+D_8008FE84 = 0x8008FE84; // size:0x17
+D_8008FEC4 = 0x8008FEC4; // size:0x20
+D_8008FEE4 = 0x8008FEE4; // size:0x8
+D_8008FEEC = 0x8008FEEC; // size:0x1
 D_80095CC4 = 0x80095CC4; // size:0xF
 D_80095CE0 = 0x80095CE0; // size:0x2B2
 D_8009FC84 = 0x8009FC84; // size:0x6

@@ -8,11 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-typedef union Game10BC70Pair {
-    s32 value[2];
-    f32 f[2];
-} Game10BC70Pair;
-
 typedef struct Game10BC70SpawnPacket {
     u8 field0;
     s8 field1;
@@ -84,7 +79,7 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
     link = &arg0->link;
     link->timer -= D_800BE9E4;
     if (link->timer < 0) {
-        kinds = *(const Game10BC70Pair *)D_800A0D00;
+        kinds = D_800A0D00;
         packet.field0 = *(kinds.value + (func_150ADA20() & 1));
         func_1514470C(link->source, &packet.position);
         func_1514470C(link->target, &target);

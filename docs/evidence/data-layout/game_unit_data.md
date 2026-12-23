@@ -226,7 +226,7 @@ only.
 | `game_204660` | `0x8008FCA0`-`0x8008FCC0` | 20 | three callback tables |
 | `game_205C90` | `0x8008FCC0`-`0x8008FCD0` | 4 | one-entry callback table |
 | `game_2062D0` | `0x8008FCD0`-`0x8008FD70` | 156 | three 13-entry callback tables |
-| `game_20B0D0` (partial) | `0x8008FDE0`-`0x8008FFC0` | 480 | menu state from `0x8008FDE0` (three variables, the twelve mode callbacks, two scale factors, eight more variables, the 16 player slots, the default, lowest and highest value of the 23 options, and four tables by page and by team), then menu counters and flags, nine RGB page colours, four `s8` row offsets, four menu selector bytes, `func_151E43DC`'s static `s8` stick position, and the per-mode byte and `f32` tables of `func_151E6C1C` |
+| `game_20B0D0` (partial) | `0x8008FEF0`-`0x8008FFC0` | 208 | menu counters and flags, nine RGB page colours, four `s8` row offsets, four menu selector bytes, `func_151E43DC`'s static `s8` stick position, and the per-mode byte and `f32` tables of `func_151E6C1C` |
 | `game_215960` (partial) | `0x8008FFC0`-`0x80090150` | 392 | two 13-entry mode callback tables, a display list, a sprite record, digit and power-of-ten tables, `func_151EB06C`'s static `s8` frame counter, `func_151EC3E8`'s static `u8` fade and sprite-id tables, two display lists, a resource pointer and a second sprite record |
 
 `game_1861B0` does not meet the end rule on references alone: its last
@@ -314,36 +314,33 @@ that start.
 
 - **Start.** `func_151DDC20` keeps the last stick position at `0x8008FEF4`, and
   its C reproduces the ROM only when that byte is a function-scope static (score
-  0; as a global 4200). The object therefore reaches down to `0x8008FEF0` at
-  least. It reaches further: `func_151E51EC` calls `D_8008FDEC[mode]`, a table
-  of twelve functions, all of this unit, which is the form of a unit's own mode
-  table. Data that stands between two pieces of one object is in that object,
-  so everything from the table to the static is this unit's. The table does not
-  start on a 16-byte address, so the object starts at or before `0x8008FDE0`,
-  the nearest boundary, where the extent is placed; the three variables at
-  `0x8008FDE0`, `0x8008FDE4` and `0x8008FDE8` come with it (only this unit
-  uses the first two; `game_215960` also reads the third).
-- **`0x8008FDE0`-`0x8008FEF0`.** Besides this unit, `game_20AE20` reads the three
-  23-entry option tables at `0x8008FE54`, `0x8008FE6C` and `0x8008FE84`,
-  `game_215960` and `game_AEB40` the slot table at `0x8008FE44`, `game_215960`
-  also `0x8008FE2C` and `0x8008FE40`, `game_33990` stores to `0x8008FE30`, and only `game_70200`, `game_BC510` and `game_215960`
-  read the two `f32` at `0x8008FE1C` and `0x8008FE20`. All keep their `extern`
-  declarations: `game_20AE20` links before this unit and the others outside
-  the neighbours, so none can own bytes inside this object. Counts that rest on
-  the space up to the next referenced address, with no bound in a reader: the
-  twelve mode callbacks, the eight page counts at `0x8008FE9C`, and the eight
-  rows of the team tables at `0x8008FEA4`, `0x8008FEC4` and `0x8008FEE4`
-  (their index reaches 7 through the team byte of one rule record, and row 6
-  has no record). The rows of `0x8008FEC4` are four bytes, read with the index
-  shifted by two, and the definition keeps the flat form of the readers. `func_151E1214` reads the last table as
-  `D_8008FEE4[-team - 1]`.
-- **The object may start earlier.** `game_2062D0`'s placed extent ends at
-  `0x8008FD70`, and this unit reads variables from `0x8008FD70` on. Of the
-  units linked between the two only `game_20B050` touches that stretch (it
-  stores to `0x8008FD8C`, `0x8008FD90` and `0x8008FDA4`). Each of the 28
-  variables from `0x8008FD70` to `0x8008FDDF` stands alone on a 4-byte address,
-  so nothing shows at which of them this object starts; they are defined in
-  the data file `game_data_8008FD70.c` ([GAME data files](game_data_files.md)).
+  0; as a global 4200). The object therefore starts at or before `0x8008FEF0`, the
+  nearest boundary, where the extent is placed.
+- **`0x8008FD70`-`0x8008FEF0` is not this unit's by the rule.** The rule ends
+  the extent at `0x8008FEF0`. The 384 bytes before it, from the end of
+  `game_2062D0`'s placed extent, are defined in the data file
+  `game_data_8008FD70.c` ([GAME data files](game_data_files.md)): original file
+  unknown. This unit reads or writes almost all of them, and
+  `func_151E51EC` calls `D_8008FDEC[mode]`, a table at `0x8008FDEC` of twelve
+  functions, all of this unit, which no other unit reads. If that table is
+  defined in this unit's object, the object reaches back to it and everything
+  from the table to the static is this unit's; that is a premise the bytes do
+  not prove, because a table of a unit's functions can be defined in another
+  object. The other possible owners are `game_20AE20`, which reads the three
+  23-entry option tables at `0x8008FE54`, `0x8008FE6C` and `0x8008FE84`, and
+  `game_20B050`, which stores to `0x8008FD8C`, `0x8008FD90` and `0x8008FDA4`
+  (both link directly before this unit), or an object that holds only data.
+  Objects start on 16-byte addresses at `0x8008FE20`, `0x8008FE30`,
+  `0x8008FE40` and `0x8008FEF0`, and at every 16-byte address from
+  `0x8008FD70` to `0x8008FDE0`, so an object boundary at any of them is not
+  excluded. The two `f32` at `0x8008FE1C` and `0x8008FE20` are never read by
+  this unit; their readers are `game_70200`, `game_BC510` and `game_215960`.
+  The other readers from outside (`game_215960` and `game_AEB40` for the slot
+  table at `0x8008FE44`, `game_215960` for `0x8008FDE8`, `0x8008FE2C` and
+  `0x8008FE40`, `game_33990` for `0x8008FE30`) link outside the neighbours and
+  cannot own any of it. The counts that rest on fit, and the form in which
+  `func_151E1214` reads `D_8008FEE4[-team - 1]`, are recorded with the objects
+  in the data file and on its page.
 - **Other statics.** `func_151DE8F0` needs `0x8008FEFC`, `func_151DF574` needs
   `0x8008FF08`, `0x8008FF24`, `0x8008FF28`, `0x8008FF2C` and `0x8008FF30`, and
   `func_151E43DC` needs `0x8008FF3C` (`lb`/`sb` in the reference; the
@@ -483,21 +480,33 @@ the 12-byte cycle `{1, 2, 0}` at `0x80085FF0`. `game_43760` stores zero to
 first reference) and `game_770F0`'s ends there. `expf`, `game_778B0`,
 `game_77A90` and `logf`, which link between the two, therefore have no `.data`.
 
-`game_77BE0` has only its start fixed (maintainer ruling 2026-12-12, one end
-fixed); the paragraph above gives the start. `func_1504A730` calls
+`game_77BE0`: only its start is fixed by a reference; the end is
+`game_83300`'s first read at `0x800860C0` (maintainer ruling 2026-12-12, one
+end fixed). The paragraph above gives the start. `func_1504A730` calls
 `D_80086004[D_800B0DF0->actorPreUpdateCallback]` and
 `D_8008600C[D_800B0DF0->actorPostUpdateCallback]` around each actor's update,
 each a table of a null entry and one function of `game_FE850`; two entries are
 what fits up to the next referenced address, and the index is a level byte.
 Between them it calls `D_80086014[p->interaction_state]`, and `game_49D30`
 (`func_15022998`) calls entries 4 and `0x1B` of that table. The readers do not
-bound the index. Code sets or tests states up to `0x29` (`func_15055C88` of
-`game_80B80` sets it, and entry 41 is that unit's `func_15055D48`), which
-gives 42 entries; the table is defined with 43, up to `0x800860C0`, where
-`func_1505959C` of `game_83300` reads its first table. So the last word,
-`0x800860BC` (`func_15055BF8`, a function of `game_80B80`), rests on its
-position, and so does the table being one object from entry 28 on: the words
-could be separate tables that nothing names. All 43 words are code addresses
+bound the index. Code sets states up to `0x2A`: `func_15055C88` of
+`game_80B80` sets `0x29` (entry 41 is that unit's `func_15055D48`), and
+`func_15053430` of `game_808E0` stores `0x2A` (`*(s32 *)arg0 = 0x2A`), so
+entry 42, the last word at `0x800860BC` (`func_15055BF8`, a function of
+`game_80B80`), is used. The table has 43 entries by that store and by its
+exact end at `0x800860C0`, where `func_1505959C` of `game_83300` reads its
+first table; no count rests on fit. States `0x2C` to `0x2E`, which
+`func_15044660` of `game_71820` and `func_1507C3E0` of `game_A9820` test,
+would index past the table into `game_83300`'s data, so actors in those
+states cannot reach this dispatch. The initialisers hold twelve casts, each
+because a callee declares its parameter differently from the table's entry
+type: ten in `D_80086014`, whose entries take a `struct127 *`, on nine
+functions (`func_15052458` and `func_150548D8`, declared with an `s32`;
+`func_15052464`, `func_15053894`, `func_150B1484`, `func_150B17DC`,
+`func_150C3574` and `func_150C3994`, the last entered twice, with a `u8 *`;
+`func_150D13A0` with a `struct GameFE850State *`), and one each in
+`D_80086004` and `D_8008600C`, whose entries take a `void *`, on
+`func_150D1410` and `func_150D146C`, declared with an `s32`. All 43 words are code addresses
 or zero, and 19 of the 37 functions lie in `game_79F10` to `game_80B80`, which
 are one original object with this unit: no code padding separates them, and
 their literals follow each other off 16-byte addresses from `0x80099140` to
@@ -577,7 +586,13 @@ after the word are taken as this object's padding. The two units are one
 original object (their literals follow each other off a 16-byte address at
 `0x8009FDD4`, and no code padding separates them), and the variables below
 `0x80088740`, which both use, are in the data file `game_data_80088720.c`
-([GAME data files](game_data_files.md)).
+([GAME data files](game_data_files.md)). If `game_E5E90` and `game_E6A10` are
+that one object (the finding above; a merge of the two units is listed for
+the maintainer and not made here), the object would own
+`0x80088720`-`0x80088750` with both ends fixed: `game_E3C90`'s placed extent
+ends at `0x80088720` and `game_E8090`'s first reference is `0x80088750`. That
+is why the data file for `0x80088720`-`0x80088740` names that object as its
+possible owner; as the units are mapped, neither can take those 32 bytes.
 
 `game_1B4A90` does not meet the start rule on references alone: its first
 referenced address is `0x8008D538`. Content fixes the start at `0x8008D4F0`.
@@ -1315,7 +1330,7 @@ files, because the references still decide no single owner
 (`game_data_80088B10.c`), `0x80089320`-`0x8008946B` (`game_data_80089320.c`),
 `0x80089470`-`0x800894B3` (`game_data_80089470.c`), `0x8008D680`-`0x8008D68B`
 (`game_data_8008D680.c`), `0x8008F980`-`0x8008FA67` (`game_data_8008F980.c`)
-and `0x8008FD70`-`0x8008FDDF` (`game_data_8008FD70.c`).
+and `0x8008FD70`-`0x8008FEEC` (`game_data_8008FD70.c`).
 
 ## Verification
 

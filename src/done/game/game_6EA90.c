@@ -116,7 +116,7 @@ f32 func_15047C00(f32);
 s32 func_15094F70(s32, void *, s32, void *, s32, s32, s32, s32, s32);
 s32 func_15095A48(s32, void *, f32, f32);
 
-Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
+Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
                                 u8 alpha, f32 scaleX, f32 scaleY, s32 count) {
     u8 glyph;
     TextureSource *image;
@@ -446,7 +446,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
     return dl;
 }
 
-void func_150428D4(u8 *text, s32 *width, s32 *height, s32 *depth) {
+void func_150428D4(const u8 *text, s32 *width, s32 *height, s32 *depth) {
     s32 i;
     s32 lineHeight;
     s32 maxWidth;

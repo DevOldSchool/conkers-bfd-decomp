@@ -12,7 +12,7 @@
  * entry each to func_151616D0 and func_151417C4. They stand directly before this unit's literals.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s32 D_800A0D00[2] = { 190, 191 };
+const Game10BC70Pair D_800A0D00 = { { 190, 191 } };
 const s32 D_800A0D08[8] = { 23, 24, 26, 25, 27, 28, 30, 29 };
 const s32 D_800A0D28[8] = { 2, 3, 5, 4, 6, 7, 9, 8 };
 

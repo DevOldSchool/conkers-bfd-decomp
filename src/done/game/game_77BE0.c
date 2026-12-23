@@ -954,12 +954,13 @@ void func_1504C9E4(struct127 *arg0, s8 arg1, u8 arg2) {
 }
 
 /*
- * This unit's .data section, 0x80086000-0x800860C0 (maintainer ruling 2026-12-12, one end fixed: the start
- * follows from the references, the end is the first object of game_83300). func_1504A730 calls the level's
+ * This unit's .data section, 0x80086000-0x800860C0 (maintainer ruling 2026-12-12, one end fixed: only its
+ * start is fixed by a reference; the end is game_83300's first read at 0x800860C0). func_1504A730 calls the level's
  * callbacks before and after each actor's update, and between them the callback of the actor's interaction
  * state; game_43760 clears the first word, and game_49D30 calls entries 4 and 27 of the state table.
- * The state table has 43 entries by the space up to game_83300's data: code sets states up to 0x29, so only
- * its last entry rests on that.
+ * The state table has 43 entries: func_15053430 of game_808E0 stores state 0x2A, so entry 42 is used, and the
+ * table ends exactly at game_83300's data. States 0x2C to 0x2E, which game_71820 and game_A9820 test, would
+ * index past it, so they cannot reach this dispatch.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 typedef void (*Game77BE0StateCallback)(struct127 *);

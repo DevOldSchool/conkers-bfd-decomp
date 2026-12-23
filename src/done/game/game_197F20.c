@@ -49,7 +49,7 @@ typedef struct Game197F20Camera {
     f32 unk_70;
 } Game197F20Camera;
 
-void func_150428D4(void *, s32 *, s32 *, s32 *);
+void func_150428D4(const void *, s32 *, s32 *, s32 *);
 s32 func_151F2CDC(void);
 u8 *func_1516C878(TextDescriptor *arg0, s32 arg1, s16 arg2);
 void func_1516CC58(Game197F20Camera *arg0);
@@ -507,7 +507,7 @@ u8 *func_1516C878(TextDescriptor *arg0, s32 arg1, s16 arg2) {
     }
     return cursor;
 }
-Gfx *func_150417AC(Gfx *, f32, f32, u8 *, u8, u8, u8, u8, f32, f32, s32);
+Gfx *func_150417AC(Gfx *, f32, f32, const u8 *, u8, u8, u8, u8, f32, f32, s32);
 
 Gfx *func_1516C934(Gfx *arg0, Game197F20Camera *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     Gfx *original;

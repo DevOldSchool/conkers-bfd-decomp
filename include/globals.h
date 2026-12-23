@@ -116,7 +116,7 @@ extern Game1BA670Record D_8008F810;
 extern Game1BA670Record D_8008F81C;
 extern Game1BA670Record D_8008F828;
 extern Game1BA670Record D_8008F834;
-extern const s32 D_800A0D00[2];
+extern const Game10BC70Pair D_800A0D00;
 extern const s32 D_800A0D08[8];
 extern const s32 D_800A0D28[8];
 extern const PlacedObjectType D_800A26C0[114];

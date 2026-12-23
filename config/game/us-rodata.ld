@@ -994,7 +994,7 @@ SECTIONS
     .game_rodata_204660_data 0x8008FCA0 (INFO) : SUBALIGN(4) { *game_204660.o(.data) }
     .game_rodata_205C90_data 0x8008FCC0 (INFO) : SUBALIGN(4) { *game_205C90.o(.data) }
     .game_rodata_2062D0_data 0x8008FCD0 (INFO) : SUBALIGN(4) { *game_2062D0.o(.data) }
-    .game_rodata_20B0D0_data 0x8008FDE0 (INFO) : SUBALIGN(4) { *game_20B0D0.o(.data) }
+    .game_rodata_20B0D0_data 0x8008FEF0 (INFO) : SUBALIGN(4) { *game_20B0D0.o(.data) }
     .game_rodata_215960_data 0x8008FFC0 (INFO) : SUBALIGN(4) { *game_215960.o(.data) }
     /* Unit-owned initialized data: docs/evidence/data-layout/game_185560_data.md. */
     .game_rodata_185560_data 0x8008ADD0 (INFO) : SUBALIGN(4) { *game_185560.o(.data) }
@@ -1276,7 +1276,7 @@ SECTIONS
     .game_rodata_data_800A08F0 0x800A08F0 (INFO) : SUBALIGN(4) { *game_data_800A08F0.o(.rodata) }
     /* Data-only file, original file unknown: object ids, selector pairs and two beam ends. docs/evidence/data-layout/game_data_files.md. */
     .game_rodata_data_800A1C00 0x800A1C00 (INFO) : SUBALIGN(4) { *game_data_800A1C00.o(.rodata) }
-    /* Data-only file, original file unknown: 28 menu variables. docs/evidence/data-layout/game_data_files.md. */
+    /* Data-only file, original file unknown: the menu variables and tables before game_20B0D0's .data. docs/evidence/data-layout/game_data_files.md. */
     .game_rodata_data_8008FD70_data 0x8008FD70 (INFO) : SUBALIGN(4) { *game_data_8008FD70.o(.data) }
     /* Data-only file, original file unknown: two actor pointers, a position and three sound ids. docs/evidence/data-layout/game_data_files.md. */
     .game_rodata_data_80088720_data 0x80088720 (INFO) : SUBALIGN(4) { *game_data_80088720.o(.data) }
@@ -2265,8 +2265,8 @@ ASSERT(SIZEOF(.game_rodata_155C90_data) == 0x30, "game_155C90 .data extent chang
 __game_rodata_155C90_data_payload_size = 0x28;
 ASSERT(SIZEOF(.game_rodata_156160_data) == 0x30, "game_156160 whole .data section changed")
 ASSERT(SIZEOF(.game_rodata_156D70_data) == 0x10, "game_156D70 whole .data section changed")
-ASSERT(SIZEOF(.game_rodata_20B0D0_data) == 0x1E0, "game_20B0D0 .data extent changed")
-__game_rodata_20B0D0_data_payload_size = 0x1E0;
+ASSERT(SIZEOF(.game_rodata_20B0D0_data) == 0xD0, "game_20B0D0 .data extent changed")
+__game_rodata_20B0D0_data_payload_size = 0xD0;
 ASSERT(SIZEOF(.game_rodata_215960_data) == 0x190, "game_215960 .data extent changed")
 __game_rodata_215960_data_payload_size = 0x188;
 ASSERT(SIZEOF(.game_rodata_3c3d0) == 0x28, "game_3C3D0 literal extent changed")
@@ -2465,8 +2465,8 @@ ASSERT(SIZEOF(.game_rodata_data_8009FC30) == 0x68, "game_data_8009FC30 table ext
 ASSERT(SIZEOF(.game_rodata_data_800A0010) == 0x58, "game_data_800A0010 table extent changed")
 ASSERT(SIZEOF(.game_rodata_data_800A08F0) == 0xA0, "game_data_800A08F0 table extent changed")
 ASSERT(SIZEOF(.game_rodata_data_800A1C00) == 0x60, "game_data_800A1C00 table extent changed")
-ASSERT(SIZEOF(.game_rodata_data_8008FD70_data) == 0x70, "game_data_8008FD70 .data extent changed")
-__game_rodata_data_8008FD70_data_payload_size = 0x70;
+ASSERT(SIZEOF(.game_rodata_data_8008FD70_data) == 0x180, "game_data_8008FD70 .data extent changed")
+__game_rodata_data_8008FD70_data_payload_size = 0x180;
 ASSERT(SIZEOF(.game_rodata_data_80088720_data) == 0x20, "game_data_80088720 .data extent changed")
 __game_rodata_data_80088720_data_payload_size = 0x20;
 ASSERT(SIZEOF(.game_rodata_data_800886F0_data) == 0x10, "game_data_800886F0 .data extent changed")
