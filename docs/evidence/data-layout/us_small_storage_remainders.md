@@ -195,6 +195,16 @@ keeps the sum is accepted; the size table itself remains GAME data.
 
 ## Bank 09 alignment around entry 447
 
+**Update, maintainer ruling of 2026-12-23** ([record](us_unreconstructed_storage.md)):
+entry 447 itself is now rebuilt and credited. `small_storage_build` reads
+`bank09-entry447/points.json` (54 typed emission points in the record format of
+entries 432-452), encodes them with `model_aux_build.encode_point_records` and the
+repository's level-6 DEFLATE encoder, and generates the alignment around the
+stream; the unit `assets/entry-alignment/01259454` covers the whole 748-byte
+object. No selector names entry 447 (`D_800AB140` lists 432-452 without it) and
+no reader was found; the manifest's `status` says so. The text below describes
+the earlier alignment-only contract.
+
 The raw object `models/raw/01259454` holds bank-09 entry 447 (738 bytes,
 uncredited) with four zero bytes before and six after. Both gaps are exactly
 the spans `bank_index_inputs.alignment_spans` derives from the credited

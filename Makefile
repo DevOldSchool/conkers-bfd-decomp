@@ -717,9 +717,9 @@ SMALL_STORAGE_INDEX_DIR := build/assets/asset-directories/us/bank09
 SMALL_STORAGE_INPUTS := $(wildcard $(SMALL_STORAGE_DIRS) $(addsuffix /*,$(SMALL_STORAGE_DIRS)) $(SMALL_STORAGE_INDEX_DIR) $(SMALL_STORAGE_INDEX_DIR)/*)
 SMALL_STORAGE_REQUIRED_INPUTS := $(addprefix build/assets/small-storage/us/raw1D/,manifest.json table.json) \
 	$(addprefix build/assets/small-storage/us/flat-gap/,manifest.json layout.json) \
-	$(addprefix build/assets/small-storage/us/bank09-entry447/,manifest.json backing.bin) \
+	$(addprefix build/assets/small-storage/us/bank09-entry447/,manifest.json points.json) \
 	$(addprefix $(SMALL_STORAGE_INDEX_DIR)/,manifest.json directory.json backing.bin)
-SMALL_STORAGE_DEPS := $(DIRECTORY_DEPS) scripts/small_storage_build.py scripts/storage_gap_inputs.py scripts/texture_table_inputs.py scripts/texture_table_codec.py scripts/asset_receipts.py scripts/build_files.py
+SMALL_STORAGE_DEPS := $(DIRECTORY_DEPS) scripts/small_storage_build.py scripts/model_aux_build.py scripts/model_emission_points.py scripts/rzip_bounded.py scripts/storage_gap_inputs.py scripts/texture_table_inputs.py scripts/texture_table_codec.py scripts/asset_receipts.py scripts/build_files.py
 $(eval $(call ASSET_FAMILY_RULES,SMALL_STORAGE,small-storage,SMALL_STORAGE_DEPS,scripts/small_storage_build.py build,$(BUILD_DIR)/asset-directories/parts.stamp))
 endif
 
