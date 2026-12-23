@@ -46,6 +46,7 @@ boundary itself is not changed here.
 | `game_data_8009FF40.c` | `0x8009FF40`-`0x8009FFD0` | 144 | `game_E8C10` | three tables of four points |
 | `game_data_800A21A0.c` | `0x800A21A0`-`0x800A224F` (placed to `0x800A2250`) | 175 | `game_12F400` | seven start points, seven end points, seven styles |
 | `game_data_800A6080.c` | `0x800A6080`-`0x800A6200` | 384 | display lists of `game_185560` | 24 vertices in five arrays |
+| `game_data_8009A220.c` | `0x8009A220`-`0x8009A324` | 260 | `game_75E60`, `game_16EE20`, `game_D4450` | a quarter wave of 65 `f32` |
 | `game_data_8009CDD0.c` | `0x8009CDD0`-`0x8009D915` (placed to `0x8009D918`) | 2,885 | `game_AEB40`, `game_5D2C0`, `game_981E0`, `game_58F80`, `game_AB760` | five model index lists, 178 sixteen-byte entries behind 175 lists, five list numbers |
 | `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
 | `game_data_800A3880.c` | `0x800A3880`-`0x800A3C24` | 932 | `game_15F680` | 233 `s32` bank 09 asset indices, one per model resource number |
@@ -167,3 +168,35 @@ range exactly. They follow `game_185560`'s one literal (`0x800A6070`) after
 twelve zero bytes, so they are not part of that object, and run without a gap
 into data that `game_1861B0` reads from `0x800A6200`. `game_186080` and
 `game_1861B0` are the units linked next; neither refers to the vertices.
+
+`game_data_8009A220.c` and `game_data_8009A42C.c` are two parts of one run,
+`0x8009A210`-`0x8009B498`, between `game_A28B0`'s last literal (which ends at
+`0x8009A210`) and `game_A9820`'s first (`0x8009B4A0`, after eight zero bytes).
+`game_A9260` is linked between those two units and has no `.rodata` or `.data`
+placement; it does not refer to the run. Two parts of the run are not defined,
+because no code or data word reaches them and their layout is not proven: the
+16 bytes at `0x8009A210` and the 264 bytes at `0x8009A324`-`0x8009A42B`, which
+read as 66 floats.
+
+- `0x8009A220`: 65 `f32`. `func_150489B0` of `game_75E60` and `func_151423D8`
+  of `game_16EE20` index it with 0 to `0x40` and mirror the index for the
+  other three quarters (`table[0x80 - i]`, `table[i - 0x80]`,
+  `table[0x100 - i]`); the assembly unit `game_D4450` reads it too. The
+  reference names `0x8009A020`, `0x8009A420` and `0x8009A620` in
+  `func_150489B0` are those mirrored offsets from the one table, not objects.
+- `0x8009A42C`: 157 four-byte hit rules in one run. The `.data` table at
+  `0x80086AA0` holds 56 pointers into it and `0x8009A6A0` the 56 rule counts;
+  `func_1505C1E4` of `game_83300` indexes both with `hitRuleSet & 0x7F` and
+  never reads set 0. Sets 0 and 1 point at the same rule, set `0x18` (count 2)
+  runs into the first rule of set `0x19`, and the rules at `0x8009A548` and
+  `0x8009A580` lie past the count of their set, so the rules are one array.
+- `0x8009A6D8`: 20 moves of `0x28` bytes that the rules switch to
+  (`func_1505C1E4`, and `func_1505D2B8` with `arg1 * 0x28`); the extent and the
+  rule parameters (0 to 19) give the count.
+- `0x8009A9F8`: the default move set that `func_1505C1A4` returns for an actor
+  without a set of its own and that `func_1505D024` uses directly. Its 68
+  moves are the extent to `0x8009B498`; the readers do not bound the index.
+
+The `.data` table lies between `game_A28B0`'s and `game_A9D90`'s placed
+`.data`. The rule and move structures were private to `game_83300.c` and are
+now in `include/game_objects.h`.
