@@ -135,7 +135,7 @@ SequenceRecordState *func_8000B2F4(s32 arg0) {
             D_800419A8[index].value = D_800419A8[index].current4C = D_800419A8[index].current52 =
                 D_800419A8[index].target54 = D_800419A8[index].current58 = D_800419A8[index].target5A = 0x8000;
             D_800419A8[index].id = arg0;
-            D_800419A8[index].field8 = __osRdbWriteOK;
+            D_800419A8[index].field8 = D_8002B9D4;
             D_800419A8[index].fieldC = D_8002B9F4;
             D_800419A8[index].owner = &D_800419A8[index];
             return &D_800419A8[index];
@@ -1307,7 +1307,7 @@ fallback_lookup:
                 outgoing->value = outgoing->current4C = outgoing->current52 =
                     outgoing->target54 = outgoing->current58 =
                     outgoing->target5A = 0x8000;
-                outgoing->field8 = __osRdbWriteOK;
+                outgoing->field8 = D_8002B9D4;
                 outgoing->fieldC = D_8002B9F4;
                 outgoing->owner = outgoing;
             } else {

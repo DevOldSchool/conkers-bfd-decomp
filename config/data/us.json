@@ -72,14 +72,6 @@
         }
       },
       {
-        "address": "0x8002B9D0",
-        "section": ".data",
-        "owner": {
-          "archive": "libultrare",
-          "member": "syncputchars_data.o"
-        }
-      },
-      {
         "address": "0x8002BA10",
         "section": ".data",
         "owner": {

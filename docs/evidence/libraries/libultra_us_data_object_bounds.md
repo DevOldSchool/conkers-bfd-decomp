@@ -19,7 +19,6 @@ section before integration.
 | US ROM range | Size | Stock identity | Built source | Complete object MD5 |
 |---:|---:|---|---|---|
 | `0x2AAF0:0x2AB40` | `0x50` | `xprintf.o .data` | `src/libultra/libc/xprintf_data.c` | `2afe0878a3d6bd9a4019c7f38505d57d` |
-| `0x2B9D0:0x2B9E0` | `0x10` | `syncputchars.o .data` | `src/libultra/os/syncputchars_data.c` | `891f7cd450c961a9ad4917a786b86baa` |
 | `0x2BF20:0x2BF80` | `0x60` | `xldtob.o .rodata` | `src/libultra/libc/xldtob_data.c` | `b8c6ef63c44197b1d22b820dbdb0b87f` |
 | `0x2BF80:0x2C080` | `0x100` | `xprintf.o .rodata` | `src/libultra/libc/xprintf_rodata.c` | `37e3c3a5defdf8a75cbfc88d1667d528` |
 | `0x2C1B0:0x2C200` | `0x50` | `exceptasm.o .rodata` | `src/libultra/os/exceptasm_data.c` | `9e97a8327d7b576ca80f0234f2b2492d` |
@@ -32,9 +31,38 @@ formatting text was raw. The final complete formatter now generates this table.
 
 The `exceptasm` section contains the 32-byte interrupt-offset table followed
 by the nine-entry handler table. Its handler addresses likewise use the target
-execution aliases while the exception body remains raw. `syncputchars` owns
-the initialized debugger state words `__osRdbSendMessage` and
-`__osRdbWriteOK`.
+execution aliases while the exception body remains raw.
+
+### Withdrawn: `syncputchars.o .data` at `0x2B9D0`
+
+This table once listed `0x2B9D0:0x2B9E0` as `syncputchars.o .data`
+(`__osRdbSendMessage = 0`, `__osRdbWriteOK = 1`), found as the only raw
+occurrence of the 16 bytes `00000000 00000001 00000000 00000000`. The
+coordinating session withdrew it on 2026-12-24 under the user's mandate:
+
+- Main links no `syncputchars` text, and no SDK code refers to `0x8002B9D0`
+  or `0x8002B9D4`.
+- `init_B1B0` keeps a table of 16-byte entries at `0x8002B074`, with the bound
+  `0x96` in `func_8000B2F4` (`slti` at `0x8000B33C`). Entry 149 covers
+  `0x8002B9C4:0x8002B9D4`, so the first word of the placement is the last
+  word of that entry.
+- The second word is read by `init_B1B0`: `func_8000B2F4` (`0x8000B378`) and
+  `func_8000D96C` (`0x8000DD08`) take the address `0x8002B9D4` and store it in
+  each record, and `func_8000CEAC` indexes it as a table of words. Its first
+  element is 1.
+
+The whole range is `init_B1B0`'s `.data`; see
+[main unit data](../data-layout/main_unit_data.md). The same pattern in GAME
+at `0x800895C0` was never placed, for want of an owner
+([audit](libultra_us_residual_boundary_audit.md)).
+
+Of the other SDK data placements in main, only four have no placed text of
+their own member: the three `vimode*` tables (80 bytes each, read by the VI
+code at `0x242B0`), the exception tables at `0x2C1B0` (80 bytes, read by the
+exception code in `71D0`) and `libm_vals` (16 bytes, read by `sinf`). Each has
+an SDK reader or a pattern of 80 bytes, so none rests on a short pattern
+alone. Every other placement belongs to a member whose text is placed and
+reads it.
 
 ## Build representation
 

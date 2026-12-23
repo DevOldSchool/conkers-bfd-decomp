@@ -1060,7 +1060,7 @@ profile-libs:
 		lib/libultrare/build/libultrare/audio/n_resample.o \
 		lib/libultrare/build/libultrare/audio/n_resample2.o \
 		lib/libultrare/build/libultrare/libc/xldtob.o \
-		$(addprefix lib/libultrare/build/libultra/os/,$(addsuffix .o,exceptasm_data syncputchars_data)) \
+		$(addprefix lib/libultrare/build/libultra/os/,$(addsuffix .o,exceptasm_data)) \
 		$(addprefix lib/libultrare/build/libultrare/audio/,$(addsuffix .o,n_synaddplayer n_synsetpriority n_cspplay n_cspstop n_synstopvoice n_synfreevoice n_synsetvol n_synsetpitch n_cspsetpan n_cspsetseq n_cspsetvol n_syndelete n_sl n_cspsendmidi n_synallocfx n_synfx n_synfilter11 n_synfilter12 n_synfilter13 n_synsetpan n_synstartvoiceparam n_event n_synallocvoice n_cseqnextdelta))
 
 game-libs:

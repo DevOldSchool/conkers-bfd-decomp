@@ -221,7 +221,7 @@ class SegmentMapTests(unittest.TestCase):
 
     def test_working_maps_preserve_reference_main_boundaries(self) -> None:
         # xprintf's rodata uses an explicit dictionary to preserve linker order.
-        expected_counts = {"us": (204, 167), "eu": (119, 119)}
+        expected_counts = {"us": (203, 167), "eu": (119, 119)}
         units = json.loads((ROOT / "progress/source_units.json").read_text())["source_units"]
         functions = {
             function["symbol"]: function
@@ -500,9 +500,9 @@ class SegmentMapTests(unittest.TestCase):
         self.assertEqual(
             ("lib", "libultrare, xprintf, .data"), working[0x2AAF0]
         )
-        self.assertEqual(
-            ("lib", "libultrare, syncputchars_data, .data"), working[0x2B9D0]
-        )
+        # 0x2B9D0 was once placed as syncputchars data by a 16-byte pattern;
+        # the bytes are the end of init_B1B0's sequence table.
+        self.assertNotIn(0x2B9D0, working)
         self.assertEqual(
             ("lib", "libultrare, xldtob, .text"), working[0x1550]
         )
@@ -514,7 +514,7 @@ class SegmentMapTests(unittest.TestCase):
         )
         self.assertNotIn(0x2BD80, reference)
         self.assertNotIn(0x2BE30, reference)
-        for offset in (0x2AAF0, 0x2B9D0, 0x2BF80, 0x2C1B0):
+        for offset in (0x2AAF0, 0x2BF80, 0x2C1B0):
             self.assertNotIn(offset, reference)
         profile = load_profile(ROOT / "config/profiles/us.yaml")
         main = next(segment for segment in profile["segments"] if segment.get("name") == "main")

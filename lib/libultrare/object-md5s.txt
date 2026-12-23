@@ -12,7 +12,6 @@ e84b02761a0ffd9bf7224aac4f86d5d3  build/libultrare/io/vi.o
 8f417198581776f173dac94906e3fd2e  build/libultrare/os/destroythread.o
 1516460122d44d33e3feff1995e26623  build/libultrare/os/initialize.o
 9e97a8327d7b576ca80f0234f2b2492d  build/libultra/os/exceptasm_data.o
-891f7cd450c961a9ad4917a786b86baa  build/libultra/os/syncputchars_data.o
 # Conker US reconstructions; exact resolved text checked against retail images.
 # Objects built with -g2/-g3 omit non-runtime .mdebug host/time metadata.
 1a7b1770b504d6ae91fb48420e943ee6  build/libultrare/gu/mtxutil.o

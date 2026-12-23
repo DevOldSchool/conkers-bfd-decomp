@@ -230,8 +230,6 @@ segments:
       - [0x2AAD0, data]
       - [0x2AAF0, lib, libultrare, xprintf, .data]
       - [0x2AB40, data]
-      - [0x2B9D0, lib, libultrare, syncputchars_data, .data]
-      - [0x2B9E0, data]
       - [0x2BA20, lib, libultrare, n_sndplayer, .data]
       - [0x2BA40, lib, libultrare, n_sl, .data]
       - [0x2BA50, lib, libultrare, n_csplayer, .data]
