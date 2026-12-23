@@ -41,6 +41,31 @@
     },
     {
       "sources": [
+        "src/main/init_34E0.c",
+        "src/done/main/init_34E0.c"
+      ],
+      "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
+      "sections": [
+        {
+          "input": ".data",
+          "output": ".main_private_34e0_data",
+          "vram": "0x8002AB70",
+          "rom_offset": "0x2AB70",
+          "size": 32,
+          "alignment": 16,
+          "flags": 3,
+          "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+        }
+      ],
+      "bss": {
+        "vram": "0x80036DD0",
+        "size": 4208,
+        "alignment": 16,
+        "placement": "config/main/us-vi-bss.ld"
+      }
+    },
+    {
+      "sources": [
         "src/main/init_39C0.c",
         "src/done/main/init_39C0.c"
       ],

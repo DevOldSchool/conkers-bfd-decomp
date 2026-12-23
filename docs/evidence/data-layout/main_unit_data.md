@@ -1,6 +1,6 @@
 # Main unit initialized data
 
-Reviewed `.data` and `.rodata` ownership for nine completed main source units. Each extent
+Reviewed `.data` and `.rodata` ownership for ten completed main source units. Each extent
 is mapped in `config/main/private-data.json` (INFO placement, original bytes
 stay the ROM backing) and in `config/data/us.json`. The checksum-validated US
 ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) supplies every payload;
@@ -24,6 +24,7 @@ References below are the raw `%lo` instructions in `reference/us/asm` and
 | Unit | Extent | Payload | Objects |
 | --- | --- | --- | --- |
 | `init_30A0` | `0x8002AB50`-`0x8002AB70` | 32 | PI device manager (28 bytes), PI handle table pointer |
+| `init_34E0` | `0x8002AB70`-`0x8002AB90` | 28 (32) | VI device manager |
 | `init_39C0` | `0x8002AB90`-`0x8002AC30` | 160 | two 80-byte VI modes (NTSC, MPAL) |
 | `init_3C40` | `0x8002AC30`-`0x8002AC50` | 26 (32) | largest free block size, two `s16[5]` alignment tables |
 | `init_49E0` | `0x8002AC50`-`0x8002AC70` | 29 (32) | three task pointers, five scheduler flags/values |
@@ -55,6 +56,20 @@ placed extent; the end is fixed by `init_34E0`'s `0x8002AB70`
 (`0x800034EC`). `init_3220`, linked between them, cannot start a 16-byte
 aligned object inside the manager, so it has no `.data` here. ROM bytes are
 all zero.
+
+## init_34E0 (VI manager)
+
+`func_800034E0` is the Rare build of libultra `osCreateViManager`; the pinned
+`lib/ultralib/src/io/vimgr.c` defines `OSDevMgr __osViDevMgr = { 0 }`, 28
+bytes. The unit takes the address `0x8002AB70` at `0x800034EC` and fills the
+fields; no other code refers to the range. Both ends are fixed by the placed
+extents of `init_30A0` and `init_39C0`. ROM bytes are all zero.
+
+The unit also has private `.bss` (the VI stack and queues, placed by
+`config/main/us-vi-bss.ld`; see [the VI layout](main_init_vi_layout.md)). Its
+manifest entry records that `.bss`, so the focused proof places data and
+`.bss` in one link. Compiled and linked alone the unit equals the ROM in its
+784 text bytes and 32 data bytes, with `.bss` still `0x1070` bytes.
 
 ## init_39C0 (VI modes)
 
@@ -142,7 +157,7 @@ after it, refers to nothing before `0x8002BA10`.
 
 | Address | Definition | Evidence |
 | --- | --- | --- |
-| `0x8002B070` | `s32 D_8002B070 = 0` | `lw`/`sw` in `func_8000C7E8`, `sw` in `func_8000E75C` |
+| `0x8002B070` | `s32 D_8002B070 = 0` | address at `0x8000C818`, `sw` at `0x8000E764` |
 | `0x8002B074` | `SequenceVolumeEntry D_8002B074[150]` (2,400 bytes) | fields read at `+0` (`lhu`), `+4`, `+8` (`lw`) and `+0xC` (`lbu`) with a 16-byte stride; bound `slti 0x96` at `0x8000B33C`, `0x8000DCD4`, `0x8000E134` |
 | `0x8002B9D4` | `s32 D_8002B9D4[8] = { 1 }` | address taken at `0x8000B378`, `0x8000DD08` and stored in each record; `func_8000CEAC` indexes it by a bit number below 16 |
 | `0x8002B9F4` | `u16 D_8002B9F4[8] = { 1, 3, 4, 8, 16, 32 }` | address taken at `0x8000B37C`, `0x8000DD0C`; `func_8000CEAC` indexes it by `message & 7` |
@@ -233,10 +248,6 @@ its ROM addresses: the whole text and the whole section equal the ROM
   the debugger and GAME. The linked candidates `1000` (handwritten),
   `init_1050` and `init_1420` cannot be told apart, and pointer
   initializers need separate support.
-- `0x8002AB70`-`0x8002AB90` (`init_34E0`, the VI device manager
-  `__osViDevMgr`, 28 bytes): the extent is fixed, but the unit also has
-  private `.bss` (the VI stack, under `config/main/us-vi-bss.ld`), which the
-  private-data focused proof rejects; it needs combined support.
 - `0x8002AC70`-`0x8002AE40` (`__osHwIntTable`, font and strings read by
   `71D0`): a unit of maintained assembly.
 - `0x8002BBE0` (`n_drvrNew`), `0x8002C0C0`, `0x8002C930`: SDK member or

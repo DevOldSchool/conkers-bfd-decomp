@@ -32,6 +32,16 @@
         }
       },
       {
+        "address": "0x8002AB70",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_34E0.c",
+            "src/done/main/init_34E0.c"
+          ]
+        }
+      },
+      {
         "address": "0x8002AB90",
         "section": ".data",
         "owner": {
