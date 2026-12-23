@@ -10,7 +10,10 @@
  * code-rule profile (docs/code-rules.md):
  *
  *   R1   the same type name with conflicting definitions in two files
- *   R2   a global declared `extern` outside a header and used by the function
+ *   R2   a global declared `extern` outside a header and used by the function;
+ *        exempt when its struct type and the global belong to that one unit,
+ *        which the tool verifies itself (PRIVATE-TYPE EXTERNS below; ruling
+ *        of 2026-12-23).  Accepted externs are counted; --accepted lists them
  *   R4   fixed-offset access: a constant added to a byte-pointer cast, or a
  *        dereference cast of a byte pointer plus a constant
  *   R17  fake code: `volatile` without a `volatile:` evidence note, empty
@@ -33,13 +36,15 @@
  * The tool never edits files.  It lexes C without preprocessing, so it is a
  * conservative filter, not a compiler: macros are not expanded.
  *
- * Usage: rules_check [--findings] [--advisory] [--pending] [--strict-padding]
- *                    [--fail-on-pending] [--max-lines N] [--list-globals] [path...]
+ * Usage: rules_check [--findings] [--advisory] [--pending] [--accepted]
+ *                    [--strict-padding] [--fail-on-pending] [--max-lines N]
+ *                    [--list-globals] [path...]
  * Paths are files or directories; the default is `include src`, and include/
  * is always read.  Only .c and .h files are read.  Headers contribute
  * declarations and types; functions are graded only in .c files.  R1 compares
  * only the files read, so a run over part of src/ can miss a conflicting
- * copy.  The exit status is 0 unless an I/O error
+ * copy, and the R2 exemption is off, because nothing shows that the files
+ * left out do not use the global.  The exit status is 0 unless an I/O error
  * occurs, or --fail-on-pending is given and a function is MATCH-PENDING
  * or a marked note is stray.
  */
@@ -148,7 +153,11 @@ typedef struct unit_s {
     function_t  *functions;
     int          numFunctions;
     int          maxFunctions;
-    name_list_t  externs;           /* globals declared extern at any scope */
+    name_list_t  externs;           /* globals declared extern at file scope */
+    int         *externFirst;       /* the token index of each entry's `extern` */
+    int          maxExternFirst;
+    char       **externReason;      /* why an entry stays a finding, NULL when accepted */
+    char        *externUsed;        /* a function uses the entry */
     name_list_t  prototypes;        /* file-scope prototypes */
     name_list_t  volatileMembers;   /* struct members declared volatile */
     name_list_t  padMembers;        /* struct members named pad* */
@@ -180,6 +189,10 @@ static int optStrictPadding;
 static int optFailOnPending;
 static int optMaxLines = -1;
 static int optListGlobals;
+static int optAccepted;
+
+static int readAllSources;          /* the whole src/ directory was read */
+static int readAllHeaders;          /* the whole include/ directory was read */
 
 /*
 ================
@@ -1062,7 +1075,7 @@ static char *JoinTokens( const unit_t *unit, int first, int last ) {
     int    i;
 
     length = 1;
-    for ( i = first; i <= last; i++ ) {
+    for ( i = first; i <= last && i < unit->numTokens; i++ ) {
         if ( IsCode( &unit->tokens[i] ) ) {
             length += strlen( unit->tokens[i].text ) + 1;
         }
@@ -1072,7 +1085,7 @@ static char *JoinTokens( const unit_t *unit, int first, int last ) {
         Error( "out of memory" );
     }
     text[0] = '\0';
-    for ( i = first; i <= last; i++ ) {
+    for ( i = first; i <= last && i < unit->numTokens; i++ ) {
         if ( IsCode( &unit->tokens[i] ) ) {
             strcat( text, unit->tokens[i].text );
             strcat( text, " " );
@@ -1641,7 +1654,16 @@ static void ParseTopLevel( unit_t *unit, int unitIndex ) {
                     if ( optListGlobals ) {
                         ListExtern( unit, declStart, i, "file" );
                     }
-                    RecordExternNames( unit, declStart, i, &unit->externs );
+                    {
+                        int before = unit->externs.count;
+
+                        RecordExternNames( unit, declStart, i, &unit->externs );
+                        while ( before < unit->externs.count ) {
+                            unit->externFirst = Grow( unit->externFirst, before, &unit->maxExternFirst,
+                                sizeof( *unit->externFirst ) );
+                            unit->externFirst[before++] = declStart;
+                        }
+                    }
                 } else if ( !Is( &unit->tokens[declStart], "typedef" )
                     && IsPrototype( unit, declStart, last, &name ) ) {
                     NameList_Add( &unit->prototypes, name, unit->tokens[declStart].line );
@@ -2629,13 +2651,1379 @@ static void CheckStatements( unit_t *unit, function_t *func ) {
 }
 
 /*
+===============================================================================
+
+PRIVATE-TYPE EXTERNS
+
+The maintainer ruling of 2026-12-23 lets a unit keep a file-scope `extern` when
+its struct type is used by that unit only.  The tool accepts one only when it
+has verified all of this itself:
+
+  - src/ and include/ were read completely;
+  - the declared type is a struct or union whose body stands at file scope in
+    this unit, named directly or through typedefs of this unit, or a pointer to
+    or an array of one.  Scalars, enums, functions, function pointers and types
+    from headers do not qualify;
+  - the struct is not another type in disguise: a wrapper around one scalar or
+    one type from elsewhere, a union of members of one type, or a copy of a
+    header's type with the same member types and names.  A header's type with
+    the same member types under other names may be a coincidence, so --accepted
+    prints it for a reader to judge.  Two units may each have a type such as
+    `{ s32 values[4]; }` for different globals; the tool does not judge those;
+  - no other file names the type, its tag or a typedef on the way to it;
+  - no other file names the global, or an address inside it (`D_800DD478`,
+    0x800DD478).  The size is a lower bound: an array whose bound is not one
+    plain number counts as one element and a type the tool cannot size as
+    nothing;
+  - it does not lie inside a global another file declares or defines, sized the
+    same way (code the preprocessor drops is not looked at here);
+  - this unit declares the global `extern` once and renames neither it nor the
+    type with a macro.  It may define the global further down;
+  - no file pastes tokens with `##`, which could build the name.
+
+"Names" means the word stands anywhere in the file outside a comment, in code
+the preprocessor drops as well, so a declaration, a definition, a macro or a
+parked candidate in a second file brings the finding back.  The assembly of a
+`GLOBAL_ASM` function counts for the unit that includes it when the file exists
+(it is generated and not in the repository).  Other assembly is not read.
+
+===============================================================================
+*/
+#define WORD_BUCKETS 65536
+
+typedef struct word_s {
+    struct word_s *next;
+    char          *text;
+    int            first;           /* the first file that names it */
+    int            second;          /* another file that names it, or -1 */
+} word_t;
+
+static word_t *words[WORD_BUCKETS];
+static int     unreadAssembly;      /* GLOBAL_ASM files that could not be opened */
+
+/*
+================
+FindWord
+================
+*/
+static word_t **FindWord( const char *text, size_t length ) {
+    word_t **link;
+    unsigned hash = 2166136261u;
+    size_t   i;
+
+    for ( i = 0; i < length; i++ ) {
+        hash = ( hash ^ (unsigned char)text[i] ) * 16777619u;
+    }
+    for ( link = &words[hash % WORD_BUCKETS]; *link; link = &( *link )->next ) {
+        if ( !strncmp( ( *link )->text, text, length ) && !( *link )->text[length] ) {
+            break;
+        }
+    }
+    return link;
+}
+
+/*
+================
+AddWord
+================
+*/
+static void AddWord( const char *text, size_t length, int unitIndex ) {
+    word_t **link = FindWord( text, length );
+    word_t  *word = *link;
+
+    if ( !word ) {
+        word = calloc( 1, sizeof( *word ) );
+        if ( !word ) {
+            Error( "out of memory" );
+        }
+        word->text = CopyString( text, length );
+        word->first = unitIndex;
+        word->second = -1;
+        *link = word;
+    } else if ( word->first != unitIndex && word->second < 0 ) {
+        word->second = unitIndex;
+    }
+}
+
+/*
+================
+AddressKey
+
+The key of the address a word spells (`D_800DD478`, `0x800dd478u`): '@' and its
+eight digits in upper case.  Returns 0 when the word spells none.
+================
+*/
+static int AddressKey( const char *text, size_t length, char key[10] ) {
+    size_t i;
+    size_t k;
+
+    for ( i = 1; i + 8 <= length; i++ ) {
+        if ( text[i - 1] != '_' && text[i - 1] != 'x' && text[i - 1] != 'X' ) {
+            continue;
+        }
+        for ( k = 0; k < 8 && isxdigit( (unsigned char)text[i + k] ); k++ ) {
+            key[k + 1] = (char)toupper( (unsigned char)text[i + k] );
+        }
+        if ( k == 8 && ( i + 8 == length || !isxdigit( (unsigned char)text[i + 8] ) ) ) {
+            key[0] = '@';
+            key[9] = '\0';
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static const char *pastingFile;     /* a file that uses `##` */
+
+/*
+================
+ScanWords
+
+Records every word of a file outside comments, whatever the preprocessor would
+do with it.  A string ends at the end of its line at the latest.
+================
+*/
+static void ScanWords( const char *source, int unitIndex, int isC ) {
+    const char *p = source;
+    char        quote = '\0';
+    char       *word = NULL;
+    int         afterDefine = 0;
+    int         length = 0;
+    int         max = 0;
+
+    for ( ;; ) {
+        // a line continuation can split a word
+        if ( isC && p[0] == '\\' && ( p[1] == '\n' || ( p[1] == '\r' && p[2] == '\n' ) ) ) {
+            p += p[1] == '\n' ? 2 : 3;
+            continue;
+        }
+        if ( isalnum( (unsigned char)*p ) || *p == '_' ) {
+            word = Grow( word, length, &max, 1 );
+            word[length++] = *p++;
+            continue;
+        }
+        if ( length ) {
+            char key[10];
+
+            AddWord( word, (size_t)length, unitIndex );
+            if ( AddressKey( word, (size_t)length, key ) ) {
+                AddWord( key, 9, unitIndex );
+            }
+            if ( afterDefine ) {
+                // the name of a macro once more as `#name`, dropped branches included
+                word = Grow( word, length, &max, 1 );
+                memmove( word + 1, word, (size_t)length );
+                word[0] = '#';
+                AddWord( word, (size_t)length + 1, unitIndex );
+                memmove( word, word + 1, (size_t)length );
+            }
+            afterDefine = isC && length == 6 && !strncmp( word, "define", 6 );
+            length = 0;
+        }
+        if ( !*p ) {
+            break;
+        }
+        if ( isC && !quote && p[0] == '#' && p[1] == '#' && !pastingFile ) {
+            pastingFile = units[unitIndex].path;
+        }
+        if ( *p == '\n' ) {
+            quote = '\0';
+        } else if ( quote ) {
+            if ( *p == '\\' && p[1] ) {
+                p++;
+            } else if ( *p == quote ) {
+                quote = '\0';
+            }
+        } else if ( isC && ( *p == '"' || *p == '\'' ) ) {
+            quote = *p;
+        } else if ( p[0] == '/' && p[1] == '*' ) {
+            p += 2;
+            while ( *p && !( p[0] == '*' && ( p[1] == '/' || !strncmp( p + 1, "\\\n/", 3 )
+                || !strncmp( p + 1, "\\\r\n/", 4 ) ) ) ) {
+                p++;
+            }
+            p += p[0] && p[1] == '\\' ? ( p[2] == '\r' ? 3 : 2 ) : 0;
+            p += *p ? 2 : 0;
+            continue;
+        } else if ( isC && p[0] == '/' && p[1] == '/' ) {
+            while ( *p && *p != '\n' ) {
+                p += p[0] == '\\' && p[1] == '\n' ? 2 : 1;
+            }
+            continue;
+        }
+        p++;
+    }
+    free( word );
+}
+
+/*
+================
+ReadFile
+
+The contents of a file, or NULL when it cannot be opened.
+================
+*/
+static char *ReadFile( const char *path ) {
+    FILE *file = fopen( path, "rb" );
+    char *source;
+    long  size;
+
+    if ( !file ) {
+        return NULL;
+    }
+    fseek( file, 0, SEEK_END );
+    size = ftell( file );
+    fseek( file, 0, SEEK_SET );
+    source = malloc( (size_t)size + 1 );
+    if ( !source ) {
+        Error( "out of memory" );
+    }
+    if ( fread( source, 1, (size_t)size, file ) != (size_t)size ) {
+        Error( "cannot read %s", path );
+    }
+    source[size] = '\0';
+    fclose( file );
+    return source;
+}
+
+/*
+================
+ReadAssemblyWords
+
+Counts the words of each GLOBAL_ASM file for the unit that includes it.
+================
+*/
+static void ReadAssemblyWords( void ) {
+    int u;
+    int i;
+
+    for ( u = 0; u < numUnits; u++ ) {
+        for ( i = 0; i < units[u].numTokens; i++ ) {
+            const token_t *token = &units[u].tokens[i];
+            const char    *start;
+            const char    *end;
+            char          *path;
+            char          *source;
+
+            if ( token->kind != TOK_PP || !DirectiveIs( token->text, "pragma" )
+                || !( start = strstr( token->text, "GLOBAL_ASM(" ) ) || !( start = strchr( start, '"' ) )
+                || !( end = strchr( start + 1, '"' ) ) ) {
+                continue;
+            }
+            path = CopyString( start + 1, (size_t)( end - start - 1 ) );
+            source = ReadFile( path );
+            if ( source ) {
+                ScanWords( source, u, 0 );
+            } else {
+                unreadAssembly++;
+            }
+            free( source );
+            free( path );
+        }
+    }
+}
+
+/*
+================
+OtherFile
+
+A file other than unitIndex that names the word, or NULL.
+================
+*/
+static const char *OtherFile( const char *text, int unitIndex ) {
+    const word_t *word = *FindWord( text, strlen( text ) );
+    int           other;
+
+    if ( !word ) {
+        return NULL;
+    }
+    other = word->first != unitIndex ? word->first : word->second;
+    return other >= 0 ? units[other].path : NULL;
+}
+
+/*
+================
+DeclarationEnd
+
+The ';' that ends the declaration starting at first, or numTokens.
+================
+*/
+static int DeclarationEnd( const unit_t *unit, int first ) {
+    int i;
+
+    for ( i = first; i < unit->numTokens && !Is( &unit->tokens[i], ";" ); i = NextCode( unit, i ) ) {
+        if ( Is( &unit->tokens[i], "{" ) || Is( &unit->tokens[i], "(" ) || Is( &unit->tokens[i], "[" ) ) {
+            i = MatchClose( unit, i );
+        }
+    }
+    return i;
+}
+
+/*
+================
+IsQualifier
+================
+*/
+static int IsQualifier( const token_t *token ) {
+    return Is( token, "const" ) || Is( token, "volatile" ) || Is( token, "extern" ) || Is( token, "typedef" )
+        || Is( token, "static" ) || Is( token, "register" );
+}
+
+/*
+================
+ArrayBound
+
+The number of elements of the array bound that opens at i, or 0 when it is not
+one plain number.
+================
+*/
+static long ArrayBound( const unit_t *unit, int i ) {
+    int   bound = NextCode( unit, i );
+    char *end;
+    long  count;
+
+    if ( unit->tokens[bound].kind != TOK_NUM || NextCode( unit, bound ) != MatchClose( unit, i ) ) {
+        return 0;
+    }
+    count = strtol( unit->tokens[bound].text, &end, 0 );
+    end += strspn( end, "uUlL" );
+    return *end || count < 1 ? 0 : count;
+}
+
+/*
+================
+FindDeclarator
+
+The token of the declarator `name` in the declarators first .. end (the ';'),
+or -1.  Only a plain variable, a pointer or an array counts, `(*name)[4]`
+included; *isFunction is set when the name declares a function or a pointer to
+one.  Initializers and array bounds are skipped.
+================
+*/
+static int FindDeclarator( const unit_t *unit, int first, int end, const char *name, int *isFunction ) {
+    int initializer = 0;
+    int i;
+
+    *isFunction = 0;
+    for ( i = first; i < end; i = NextCode( unit, i ) ) {
+        const token_t *token = &unit->tokens[i];
+
+        if ( Is( token, "," ) ) {
+            initializer = 0;
+        } else if ( Is( token, "=" ) ) {
+            initializer = 1;
+        } else if ( Is( token, "[" ) || Is( token, "{" ) ) {
+            i = MatchClose( unit, i );
+        } else if ( Is( token, "(" ) ) {
+            int close = MatchClose( unit, i );
+            int prev = PrevCode( unit, i );
+            int k = i;
+
+            // `(*name)` groups a declarator; after a name or a group stands a parameter list
+            if ( !initializer && !( i > first && ( unit->tokens[prev].kind == TOK_IDENT || Is( &unit->tokens[prev], ")" ) ) ) ) {
+                while ( k < close && ( unit->tokens[k].kind != TOK_IDENT || IsQualifier( &unit->tokens[k] ) ) ) {
+                    k = NextCode( unit, k );
+                }
+                if ( k < close && Is( &unit->tokens[k], name ) ) {
+                    int next = NextCode( unit, close );
+
+                    // `(*name)(...)`, `(*name(...))...` and `(*name[4])(...)`
+                    *isFunction = next < end && Is( &unit->tokens[next], "(" );
+                    // and `(*(*name)(...))[4]`: a parameter list deeper in the group
+                    for ( next = i; next < close; next = NextCode( unit, next ) ) {
+                        int after = NextCode( unit, next );
+
+                        *isFunction |= after < close && Is( &unit->tokens[after], "(" )
+                            && ( Is( &unit->tokens[next], ")" ) || Is( &unit->tokens[next], name ) );
+                    }
+                    return k;
+                }
+            }
+            i = close;
+        } else if ( !initializer && token->kind == TOK_IDENT && Is( token, name ) ) {
+            int next = NextCode( unit, i );
+
+            *isFunction = next < end && Is( &unit->tokens[next], "(" );
+            return i;
+        }
+    }
+    return -1;
+}
+
+/*
+================
+FindTypedef
+
+The `typedef` token of the only file-scope typedef of name, or -1.
+================
+*/
+static int FindTypedef( const unit_t *unit, const char *name, int *isFunction ) {
+    int found = -1;
+    int start;
+    int end;
+
+    for ( start = NextCode( unit, -1 ); start < unit->numTokens; start = NextCode( unit, end ) ) {
+        int function;
+        int first = NextCode( unit, start );
+
+        if ( Is( &unit->tokens[start], "{" ) ) {
+            end = MatchClose( unit, start );        // a function body
+            continue;
+        }
+        if ( !Is( &unit->tokens[start], "typedef" ) ) {
+            end = start;
+            if ( Is( &unit->tokens[start], "(" ) ) {
+                end = MatchClose( unit, start );
+            }
+            continue;
+        }
+        end = DeclarationEnd( unit, start );
+        // the type itself is not a declarator: `typedef Name Alias;`, `typedef struct Name Alias;`
+        while ( first < end && ( IsQualifier( &unit->tokens[first] ) || Is( &unit->tokens[first], "struct" )
+            || Is( &unit->tokens[first], "union" ) || Is( &unit->tokens[first], "enum" ) ) ) {
+            first = NextCode( unit, first );
+        }
+        if ( first < end && unit->tokens[first].kind == TOK_IDENT ) {
+            first = NextCode( unit, first );
+        }
+        if ( FindDeclarator( unit, first, end, name, &function ) >= 0 ) {
+            if ( found >= 0 ) {
+                return -1;
+            }
+            found = start;
+            *isFunction = function;
+        }
+    }
+    return found;
+}
+
+/*
+================
+FindTagBody
+
+The '{' of the only file-scope body of the struct or union tag, or -1.
+================
+*/
+static int FindTagBody( const unit_t *unit, const char *tag ) {
+    int found = -1;
+    int i;
+
+    for ( i = NextCode( unit, -1 ); i < unit->numTokens; i = NextCode( unit, i ) ) {
+        int name;
+        int open;
+
+        if ( Is( &unit->tokens[i], "{" ) || Is( &unit->tokens[i], "(" ) ) {
+            i = MatchClose( unit, i );
+            continue;
+        }
+        if ( !Is( &unit->tokens[i], "struct" ) && !Is( &unit->tokens[i], "union" ) ) {
+            continue;
+        }
+        name = NextCode( unit, i );
+        open = name < unit->numTokens ? NextCode( unit, name ) : name;
+        if ( open < unit->numTokens && Is( &unit->tokens[open], "{" ) && Is( &unit->tokens[name], tag ) ) {
+            if ( found >= 0 ) {
+                return -1;
+            }
+            found = open;
+        }
+    }
+    return found;
+}
+
+/*
+================
+PrivateType
+
+Follows the type of a declaration that starts at first to the body of a struct
+or union of this unit.  Returns its '{', or -1 and the reason.  Adds each type
+name on the way to names, and stores where the declarators start.
+================
+*/
+static int PrivateType( const unit_t *unit, int first, int depth, name_list_t *names, int *declarators, char **why ) {
+    const token_t *token;
+    int            i = first;
+    int            open = -1;
+
+    while ( i < unit->numTokens && IsQualifier( &unit->tokens[i] ) ) {
+        i = NextCode( unit, i );
+    }
+    if ( i >= unit->numTokens ) {
+        *why = CopyString( "", 0 );
+        return -1;
+    }
+    token = &unit->tokens[i];
+    if ( Is( token, "struct" ) || Is( token, "union" ) ) {
+        i = NextCode( unit, i );
+        if ( i < unit->numTokens && unit->tokens[i].kind == TOK_IDENT ) {
+            const token_t *tag = &unit->tokens[i];
+
+            NameList_Add( names, tag->text, tag->line );
+            open = FindTagBody( unit, tag->text );
+            if ( open < 0 ) {
+                *why = FormatString( "; this unit does not define 'struct %s' once at file scope", tag->text );
+                return -1;
+            }
+            i = NextCode( unit, i );
+        } else {
+            open = i;
+        }
+        if ( i < unit->numTokens && Is( &unit->tokens[i], "{" ) ) {
+            i = NextCode( unit, MatchClose( unit, i ) );
+        }
+    } else {
+        int isFunction = 0;
+        int start = token->kind == TOK_IDENT ? FindTypedef( unit, token->text, &isFunction ) : -1;
+
+        if ( start < 0 || isFunction || depth > 16 ) {
+            *why = FormatString( "; '%s' is not a struct type of this unit", token->text );
+            return -1;
+        }
+        NameList_Add( names, token->text, token->line );
+        open = PrivateType( unit, start, depth + 1, names, declarators, why );
+        if ( open < 0 ) {
+            return -1;
+        }
+        i = NextCode( unit, i );
+    }
+    while ( i < unit->numTokens && IsQualifier( &unit->tokens[i] ) ) {
+        i = NextCode( unit, i );
+    }
+    *declarators = i;
+    return open;
+}
+
+/*
+================
+JoinStrings
+================
+*/
+static char *JoinStrings( const char *a, const char *b, const char *c ) {
+    char *text = malloc( strlen( a ) + strlen( b ) + strlen( c ) + 1 );
+
+    if ( !text ) {
+        Error( "out of memory" );
+    }
+    strcpy( text, a );
+    strcat( text, b );
+    return strcat( text, c );
+}
+
+/*
+================
+MemberSignature, BodySignature
+
+A struct or union body as normalized text, `struct{type name;...}`: `a, b` is
+split, plain bounds are decimal, `[1]` is left out, and the C and the project's
+spellings of one integer or floating type are one.  A body whose only member is
+another body is that body.  Without names only the types are written.
+MemberSignature writes the declaration from first to the ';' end.
+================
+*/
+static char *BodySignature( const unit_t *unit, int open, int withNames, int depth );
+
+static char *MemberSignature( const unit_t *unit, int first, int end, int withNames, int depth ) {
+    char *text = CopyString( "", 0 );
+    char *type = CopyString( "", 0 );
+    int   isUnsigned = 0;
+    int   isSigned = 0;
+    int   isChar = 0;
+    int   isShort = 0;
+    int   numLong = 0;
+    int   seen = 0;
+    int   i;
+
+    // the type: everything before the first declarator
+    for ( i = first; i < end; i = NextCode( unit, i ) ) {
+        const token_t *token = &unit->tokens[i];
+        int            next = NextCode( unit, i );
+        char          *joined;
+
+        if ( Is( token, "{" ) ) {
+            free( type );
+            type = depth < 16 ? BodySignature( unit, i, withNames, depth + 1 ) : CopyString( "?", 1 );
+            i = NextCode( unit, MatchClose( unit, i ) );
+            isUnsigned = isSigned = isChar = isShort = numLong = 0;
+            break;
+        }
+        if ( token->kind != TOK_IDENT ) {
+            break;
+        }
+        if ( seen && ( Is( &unit->tokens[next], ";" ) || Is( &unit->tokens[next], "," )
+            || Is( &unit->tokens[next], "[" ) || Is( &unit->tokens[next], ":" ) ) ) {
+            break;                  // the first declarator's name
+        }
+        if ( IsQualifier( token ) ) {
+            continue;
+        }
+        seen = 1;
+        if ( Is( token, "unsigned" ) ) {
+            isUnsigned = 1;
+        } else if ( Is( token, "signed" ) || Is( token, "int" ) ) {
+            isSigned = 1;
+        } else if ( Is( token, "char" ) ) {
+            isChar = 1;
+        } else if ( Is( token, "short" ) ) {
+            isShort = 1;
+        } else if ( Is( token, "long" ) ) {
+            numLong++;
+        } else {
+            joined = JoinStrings( type, Is( token, "float" ) ? "f32" : Is( token, "double" ) ? "f64" : token->text, " " );
+            free( type );
+            type = joined;
+        }
+    }
+    if ( isUnsigned || isSigned || isChar || isShort || numLong ) {
+        free( type );
+        type = isChar && !isUnsigned && !isSigned ? CopyString( "char ", 5 )
+            : FormatString( "%c%d ", isUnsigned ? 'u' : 's', isChar ? 8 : isShort ? 16 : numLong > 1 ? 64 : 32 );
+    }
+
+    // the declarators; an unnamed member has none
+    do {
+        char       *shape = CopyString( "", 0 );
+        const char *name = "";
+        char       *member;
+        char       *joined;
+
+        for ( ; i < end && !Is( &unit->tokens[i], "," ); i = NextCode( unit, i ) ) {
+            const token_t *token = &unit->tokens[i];
+
+            if ( IsQualifier( token ) ) {
+                continue;
+            }
+            if ( token->kind == TOK_IDENT && !name[0] ) {
+                name = token->text;
+                continue;
+            }
+            if ( Is( token, "[" ) && ArrayBound( unit, i ) > 0 ) {
+                char *bound = ArrayBound( unit, i ) > 1 ? FormatString( "[%ld]", ArrayBound( unit, i ) ) : CopyString( "", 0 );
+
+                joined = JoinStrings( shape, bound, "" );
+                free( bound );
+                i = MatchClose( unit, i );
+            } else if ( Is( token, "(" ) && name[0] ) {
+                char *parameters = JoinTokens( unit, i, MatchClose( unit, i ) );
+
+                joined = JoinStrings( shape, parameters, "" );
+                free( parameters );
+                i = MatchClose( unit, i );
+            } else {
+                joined = JoinStrings( shape, token->text, "" );
+            }
+            free( shape );
+            shape = joined;
+        }
+        member = JoinStrings( type, shape, withNames ? name : "" );
+        joined = JoinStrings( text, member, ";" );
+        free( member );
+        free( shape );
+        free( text );
+        text = joined;
+        i = i < end ? NextCode( unit, i ) : end;
+    } while ( i < end );
+    free( type );
+    return text;
+}
+
+static int IsUnionBody( const unit_t *unit, int open ) {
+    int i = PrevCode( unit, open );
+
+    if ( i >= 0 && !Is( &unit->tokens[i], "union" ) && !Is( &unit->tokens[i], "struct" ) ) {
+        i = PrevCode( unit, i );
+    }
+    return i >= 0 && Is( &unit->tokens[i], "union" );
+}
+
+static char *BodySignature( const unit_t *unit, int open, int withNames, int depth ) {
+    int   close = MatchClose( unit, open );
+    int   first = NextCode( unit, open );
+    char *text = CopyString( IsUnionBody( unit, open ) ? "union{" : "struct{", IsUnionBody( unit, open ) ? 6 : 7 );
+    char *joined;
+    int   i;
+    int   end;
+
+    for ( i = first; i < close; i = NextCode( unit, end ) ) {
+        char *member;
+
+        end = DeclarationEnd( unit, i );
+        if ( end >= close ) {
+            break;
+        }
+        // `struct { struct { ... } name; }` is the inner struct
+        if ( i == first && NextCode( unit, end ) == close && depth < 16 ) {
+            int k = i;
+            int inner;
+
+            while ( k < end && unit->tokens[k].kind == TOK_IDENT ) {
+                k = NextCode( unit, k );
+            }
+            inner = k < end && Is( &unit->tokens[k], "{" ) ? k : -1;
+            if ( inner >= 0 ) {
+                k = NextCode( unit, MatchClose( unit, inner ) );
+                if ( k < end && unit->tokens[k].kind == TOK_IDENT ) {
+                    k = NextCode( unit, k );
+                }
+                if ( k == end ) {
+                    free( text );
+                    return BodySignature( unit, inner, withNames, depth + 1 );
+                }
+            }
+        }
+        member = MemberSignature( unit, i, end, withNames, depth );
+        joined = JoinStrings( text, member, "" );
+        free( member );
+        free( text );
+        text = joined;
+    }
+    joined = JoinStrings( text, "}", "" );
+    free( text );
+    return joined;
+}
+
+/*
+================
+IsUnionOfOneType
+
+True when the body at open is a union whose members all have the same type.
+================
+*/
+static int IsUnionOfOneType( const unit_t *unit, int open ) {
+    char  *text = BodySignature( unit, open, 0, 0 );
+    char  *first = text + 6;
+    char  *start = first;
+    char  *p;
+    size_t length = 0;
+    int    depth = 0;
+    int    same = !strncmp( text, "union{", 6 );
+
+    for ( p = same ? first : ""; *p && same; p++ ) {
+        depth += ( *p == '{' ) - ( *p == '}' );
+        if ( *p == ';' && depth == 0 ) {
+            if ( start == first ) {
+                length = (size_t)( p - start );
+            }
+            same = (size_t)( p - start ) == length && !strncmp( start, first, length );
+            start = p + 1;
+        }
+    }
+    free( text );
+    return same;
+}
+
+/*
+================
+IsWrapper
+
+True when the body at open is a union of one type or holds a single member that
+is not an array of several, unless the member is itself a private struct that is no wrapper.
+*core is the body that is left without the single-member structs around it.
+================
+*/
+static int IsWrapper( const unit_t *unit, int open, int depth, int *core ) {
+    name_list_t names;
+    char       *why = NULL;
+    int         close = MatchClose( unit, open );
+    int         first = NextCode( unit, open );
+    int         end = DeclarationEnd( unit, first );
+    int         declarators = 0;
+    int         inner;
+    int         elements = 1;
+    int         i;
+
+    *core = open;
+    if ( first >= close || end >= close ) {
+        return 1;                   // no member that can be read
+    }
+    if ( IsUnionOfOneType( unit, open ) ) {
+        return 1;
+    }
+    if ( NextCode( unit, end ) != close ) {
+        return 0;
+    }
+    for ( i = first; i < end; i = NextCode( unit, i ) ) {
+        if ( Is( &unit->tokens[i], "{" ) || Is( &unit->tokens[i], "(" ) ) {
+            i = MatchClose( unit, i );
+        } else if ( Is( &unit->tokens[i], "," ) ) {
+            return 0;
+        } else if ( Is( &unit->tokens[i], "[" ) ) {
+            if ( ArrayBound( unit, i ) > 1 ) {
+                elements = 2;
+            }
+            i = MatchClose( unit, i );
+        }
+    }
+    if ( elements > 1 ) {
+        return 0;
+    }
+    memset( &names, 0, sizeof( names ) );
+    inner = PrivateType( unit, first, 0, &names, &declarators, &why );
+    free( why );
+    for ( i = 0; i < names.count; i++ ) {
+        free( names.names[i] );
+    }
+    free( names.names );
+    free( names.lines );
+    return inner < 0 || depth > 16 || IsWrapper( unit, inner, depth + 1, core );
+}
+
+/*
+================
+CopiedType
+
+The name of a header's struct or union, inner ones included, that has the same
+members as the body at open, or NULL.  Without names only the member types
+are compared.  *owner is the header.
+================
+*/
+typedef struct {
+    char       *signature[2];       /* without and with member names */
+    const char *name;
+    int         unit;
+} header_body_t;
+
+static header_body_t *headerBodies;
+static int            numHeaderBodies = -1;
+static int            maxHeaderBodies;
+
+static void RecordHeaderBodies( void ) {
+    int u;
+    int i;
+
+    numHeaderBodies = 0;
+    for ( u = 0; u < numUnits; u++ ) {
+        const unit_t *unit = &units[u];
+
+        for ( i = NextCode( unit, -1 ); unit->isHeader && i < unit->numTokens; i = NextCode( unit, i ) ) {
+            header_body_t *body;
+            int            open = NextCode( unit, i );
+            int            tag = open;
+            int            after;
+
+            if ( !Is( &unit->tokens[i], "struct" ) && !Is( &unit->tokens[i], "union" ) ) {
+                continue;
+            }
+            if ( open < unit->numTokens && unit->tokens[open].kind == TOK_IDENT ) {
+                open = NextCode( unit, open );
+            }
+            if ( open >= unit->numTokens || !Is( &unit->tokens[open], "{" ) ) {
+                continue;
+            }
+            headerBodies = Grow( headerBodies, numHeaderBodies, &maxHeaderBodies, sizeof( *headerBodies ) );
+            body = &headerBodies[numHeaderBodies++];
+            body->signature[0] = BodySignature( unit, open, 0, 0 );
+            body->signature[1] = BodySignature( unit, open, 1, 0 );
+            body->unit = u;
+            // the typedef's name, else the tag
+            after = NextCode( unit, MatchClose( unit, open ) );
+            if ( PrevCode( unit, i ) >= 0 && Is( &unit->tokens[PrevCode( unit, i )], "typedef" )
+                && after < unit->numTokens && unit->tokens[after].kind == TOK_IDENT ) {
+                body->name = unit->tokens[after].text;
+            } else {
+                body->name = tag != open ? unit->tokens[tag].text : "an unnamed type";
+            }
+        }
+    }
+}
+
+static const char *CopiedType( const unit_t *unit, int open, int withNames, int *owner ) {
+    const char *found = NULL;
+    char       *signature = BodySignature( unit, open, withNames, 0 );
+    int         i;
+
+    if ( numHeaderBodies < 0 ) {
+        RecordHeaderBodies();
+    }
+    for ( i = 0; i < numHeaderBodies && !found; i++ ) {
+        if ( !strcmp( headerBodies[i].signature[withNames], signature ) ) {
+            found = headerBodies[i].name;
+            *owner = headerBodies[i].unit;
+        }
+    }
+    free( signature );
+    return found;
+}
+
+/*
+================
+AggregateSize, DeclarationSize
+
+The least size in bytes of a struct or union body and of a declaration, with
+the alignment.  DeclarationSize adds up the declarators up to the ';' for a
+member list, or takes only the declarator `name` when one is given.  Types come
+from the unit and the headers read; an unknown type counts as 0 bytes.
+================
+*/
+static int AggregateSize( const unit_t *unit, int open, int isUnion, int depth, int *align );
+static int DeclarationSize( const unit_t *unit, int first, const char *name, int depth, int offset, int *align );
+
+static int SkipQualifiers( const unit_t *unit, int i ) {
+    while ( i < unit->numTokens && IsQualifier( &unit->tokens[i] ) ) {
+        i = NextCode( unit, i );
+    }
+    return i < unit->numTokens ? i : unit->numTokens - 1;
+}
+
+static int BaseSize( const unit_t *unit, int first, int depth, int *align, int *declarators ) {
+    static const struct { const char *name; int size; } scalars[] = {
+        { "s8", 1 }, { "u8", 1 }, { "char", 1 }, { "s16", 2 }, { "u16", 2 }, { "short", 2 },
+        { "s32", 4 }, { "u32", 4 }, { "int", 4 }, { "long", 4 }, { "f32", 4 }, { "float", 4 },
+        { "s64", 8 }, { "u64", 8 }, { "f64", 8 }, { "double", 8 }, { NULL, 0 }
+    };
+    int i = first;
+    int size = 0;
+    int k;
+    int u;
+
+    *align = 1;
+    while ( IsQualifier( &unit->tokens[i] ) || Is( &unit->tokens[i], "unsigned" ) || Is( &unit->tokens[i], "signed" ) ) {
+        i = NextCode( unit, i );
+    }
+    *declarators = SkipQualifiers( unit, NextCode( unit, i ) );
+    if ( Is( &unit->tokens[i], "struct" ) || Is( &unit->tokens[i], "union" ) ) {
+        int         isUnion = Is( &unit->tokens[i], "union" );
+        const char *tag = NULL;
+
+        i = NextCode( unit, i );
+        if ( unit->tokens[i].kind == TOK_IDENT ) {
+            tag = unit->tokens[i].text;
+            i = NextCode( unit, i );
+        }
+        *declarators = SkipQualifiers( unit, i );
+        if ( Is( &unit->tokens[*declarators], "*" ) || Is( &unit->tokens[*declarators], "(" ) ) {
+            return 0;               // a pointer's target may lead back to this struct
+        }
+        if ( Is( &unit->tokens[i], "{" ) ) {
+            *declarators = NextCode( unit, MatchClose( unit, i ) );
+            return AggregateSize( unit, i, isUnion, depth + 1, align );
+        }
+        for ( u = -1; tag && u < numUnits; u++ ) {
+            const unit_t *source = u < 0 ? unit : &units[u];
+            int           open = u < 0 || source->isHeader ? FindTagBody( source, tag ) : -1;
+
+            if ( open >= 0 ) {
+                return AggregateSize( source, open, isUnion, depth + 1, align );
+            }
+        }
+        return 0;
+    }
+    if ( Is( &unit->tokens[*declarators], "*" ) || Is( &unit->tokens[*declarators], "(" ) ) {
+        return 0;
+    }
+    for ( k = 0; scalars[k].name; k++ ) {
+        if ( Is( &unit->tokens[i], scalars[k].name ) ) {
+            *align = scalars[k].size;
+            return scalars[k].size;
+        }
+    }
+    for ( u = -1; u < numUnits; u++ ) {
+        const unit_t *source = u < 0 ? unit : &units[u];
+        int           isFunction = 0;
+        int           start = u < 0 || source->isHeader ? FindTypedef( source, unit->tokens[i].text, &isFunction ) : -1;
+
+        if ( start >= 0 ) {
+            // the typedef may add a pointer or array bounds of its own
+            size = DeclarationSize( source, start, unit->tokens[i].text, depth + 1, 0, align );
+            break;
+        }
+    }
+    return size;
+}
+
+static int DeclarationSize( const unit_t *unit, int first, const char *name, int depth, int offset, int *align ) {
+    int end = DeclarationEnd( unit, first );
+    int baseAlign = 1;
+    int declarators = first;
+    int base;
+    int start;
+    int i;
+
+    *align = 1;
+    if ( depth > 16 || offset > 0x10000000 ) {
+        return offset;
+    }
+    base = BaseSize( unit, first, depth, &baseAlign, &declarators );
+    for ( start = declarators; start < end; start = NextCode( unit, i ) ) {
+        int size = base;
+        int itemAlign = baseAlign;
+        int found = !name;
+        int grouped = 0;
+
+        for ( i = start; i < end && !Is( &unit->tokens[i], "," ); i = NextCode( unit, i ) ) {
+            const token_t *token = &unit->tokens[i];
+
+            if ( Is( token, "*" ) ) {
+                size = 4;
+                itemAlign = 4;
+            } else if ( Is( token, "[" ) ) {
+                long count = grouped ? 0 : ArrayBound( unit, i );
+
+                if ( count > 1 && count < 0x100000 && size < 0x1000000 / count ) {
+                    size *= (int)count;
+                }
+                i = MatchClose( unit, i );
+            } else if ( Is( token, "(" ) ) {
+                int  close = MatchClose( unit, i );
+                int  isPointer = 0;
+                long count;
+                int  k;
+
+                // `(*name)...` is one pointer, `(*name[4])...` four; what follows describes the target
+                for ( k = i; !grouped && k < close; k = NextCode( unit, k ) ) {
+                    isPointer |= Is( &unit->tokens[k], "*" );
+                    if ( unit->tokens[k].kind == TOK_IDENT && !IsQualifier( &unit->tokens[k] ) ) {
+                        found |= name && Is( &unit->tokens[k], name );
+                        break;
+                    }
+                }
+                size = grouped ? size : isPointer ? 4 : 0;
+                itemAlign = grouped ? itemAlign : isPointer ? 4 : 1;
+                while ( !grouped && k < close && Is( &unit->tokens[NextCode( unit, k )], "[" ) ) {
+                    k = NextCode( unit, k );
+                    count = ArrayBound( unit, k );
+                    if ( count > 1 && count < 0x100000 && size < 0x1000000 / count ) {
+                        size *= (int)count;
+                    }
+                    k = MatchClose( unit, k );
+                }
+                grouped = 1;
+                i = MatchClose( unit, i );
+            } else if ( Is( token, ":" ) ) {
+                size = 0;           // bit fields: at least nothing
+                itemAlign = 1;
+            } else if ( name && Is( token, "=" ) ) {
+                // an initializer runs to the next declarator
+                while ( NextCode( unit, i ) < end && !Is( &unit->tokens[NextCode( unit, i )], "," ) ) {
+                    i = NextCode( unit, i );
+                    if ( Is( &unit->tokens[i], "{" ) || Is( &unit->tokens[i], "(" ) ) {
+                        i = MatchClose( unit, i );
+                    }
+                }
+            } else if ( name && Is( token, name ) ) {
+                found = 1;
+            }
+        }
+        if ( found ) {
+            offset = ( offset + itemAlign - 1 ) / itemAlign * itemAlign + size;
+            *align = itemAlign > *align ? itemAlign : *align;
+            if ( name ) {
+                break;
+            }
+        }
+    }
+    return offset;
+}
+
+static int AggregateSize( const unit_t *unit, int open, int isUnion, int depth, int *align ) {
+    int close = MatchClose( unit, open );
+    int size = 0;
+    int i;
+
+    *align = 1;
+    for ( i = NextCode( unit, open ); i < close && depth <= 16; i = NextCode( unit, DeclarationEnd( unit, i ) ) ) {
+        int memberAlign;
+        int end = DeclarationSize( unit, i, NULL, depth, isUnion ? 0 : size, &memberAlign );
+
+        size = end > size ? end : size;
+        *align = memberAlign > *align ? memberAlign : *align;
+    }
+    return ( size + *align - 1 ) / *align * *align;
+}
+
+/*
+================
+CoveringGlobal
+
+The name of a global another file declares or defines that spans the address,
+or NULL.  *owner is the file.
+================
+*/
+typedef struct {
+    const char   *name;
+    unsigned long address;
+    int           size;             /* the least size in bytes */
+    int           unit;
+} span_t;
+
+static span_t *spans;
+static int     numSpans = -1;
+static int     maxSpans;
+
+static void RecordSpans( int unitIndex, int first, int end ) {
+    const unit_t *unit = &units[unitIndex];
+    name_list_t   names;
+    char          key[10];
+    int           align;
+    int           i;
+
+    if ( Is( &unit->tokens[first], "typedef" ) || end >= unit->numTokens ) {
+        return;
+    }
+    memset( &names, 0, sizeof( names ) );
+    RecordExternNames( unit, first, end, &names );
+    for ( i = 0; i < names.count; i++ ) {
+        if ( AddressKey( names.names[i], strlen( names.names[i] ), key ) ) {
+            spans = Grow( spans, numSpans, &maxSpans, sizeof( *spans ) );
+            spans[numSpans].name = names.names[i];
+            spans[numSpans].address = strtoul( key + 1, NULL, 16 );
+            spans[numSpans].size = DeclarationSize( unit, first, names.names[i], 0, 0, &align );
+            spans[numSpans++].unit = unitIndex;
+        }
+    }
+}
+
+static void RecordAllSpans( void ) {
+    int u;
+
+    numSpans = 0;
+    for ( u = 0; u < numUnits; u++ ) {
+        const unit_t *unit = &units[u];
+        int           start = NextCode( unit, -1 );
+        int           i;
+
+        for ( i = start; i < unit->numTokens; i = NextCode( unit, i ) ) {
+            if ( Is( &unit->tokens[i], ";" ) ) {
+                RecordSpans( u, start, i );
+                start = NextCode( unit, i );
+            } else if ( Is( &unit->tokens[i], "{" ) ) {
+                int close = MatchClose( unit, i );
+                int prev = PrevCode( unit, i );
+
+                if ( i == start || ( prev >= 0 && Is( &unit->tokens[prev], ")" ) ) ) {
+                    // a function body: only its `extern` lines describe globals
+                    for ( ; i < close; i = NextCode( unit, i ) ) {
+                        if ( Is( &unit->tokens[i], "extern" ) ) {
+                            RecordSpans( u, i, DeclarationEnd( unit, i ) );
+                        }
+                    }
+                    start = NextCode( unit, close );
+                }
+                i = close;
+            } else if ( Is( &unit->tokens[i], "(" ) ) {
+                i = MatchClose( unit, i );
+            }
+        }
+    }
+}
+
+static const char *CoveringGlobal( unsigned long address, int unitIndex, int *owner ) {
+    int i;
+
+    if ( numSpans < 0 ) {
+        RecordAllSpans();
+    }
+    for ( i = 0; i < numSpans; i++ ) {
+        if ( spans[i].unit != unitIndex && spans[i].address < address
+            && address - spans[i].address < (unsigned long)spans[i].size ) {
+            *owner = spans[i].unit;
+            return spans[i].name;
+        }
+    }
+    return NULL;
+}
+
+/*
+================
+ExternReason
+
+Why the unit's extern stays an R2 finding (the end of its message), or NULL
+when the ruling accepts it.
+================
+*/
+static char *ExternReason( const unit_t *unit, int unitIndex, int index ) {
+    const char *name = unit->externs.names[index];
+    const char *other;
+    const char *copied;
+    name_list_t types;
+    char        key[10];
+    char       *why = NULL;
+    int         first = unit->externFirst[index];
+    int         declarators = 0;
+    int         isFunction;
+    int         open;
+    int         core;
+    int         i;
+    int         k;
+
+    memset( &types, 0, sizeof( types ) );
+    open = PrivateType( unit, first, 0, &types, &declarators, &why );
+    if ( open < 0 ) {
+        goto done;
+    }
+    if ( FindDeclarator( unit, declarators, DeclarationEnd( unit, first ), name, &isFunction ) < 0 || isFunction ) {
+        why = FormatString( "; it is not a struct, a pointer to one or an array of one" );
+        goto done;
+    }
+    if ( IsWrapper( unit, open, 0, &core ) ) {
+        why = FormatString( "; its struct only wraps one value" );
+        goto done;
+    }
+    if ( !readAllSources || !readAllHeaders ) {
+        why = FormatString( "; its type looks private, but that takes a run over all of src/" );
+        goto done;
+    }
+    for ( k = 0; k < types.count; k++ ) {
+        other = OtherFile( types.names[k], unitIndex );
+        if ( other ) {
+            why = FormatString( "; %s names its type '%s' too", other, types.names[k] );
+            goto done;
+        }
+    }
+    if ( pastingFile ) {
+        why = FormatString( "; %s pastes tokens with ##, which can build any name", pastingFile );
+        goto done;
+    }
+    copied = CopiedType( unit, core, 1, &k );
+    if ( copied ) {
+        why = FormatString( "; its type copies '%s' of %s", copied, units[k].path );
+        goto done;
+    }
+    other = OtherFile( name, unitIndex );
+    if ( other ) {
+        why = FormatString( "; %s names it too", other );
+        goto done;
+    }
+    if ( AddressKey( name, strlen( name ), key ) ) {
+        unsigned long address = strtoul( key + 1, NULL, 16 );
+        int           align;
+        int           size = DeclarationSize( unit, first, name, 0, 0, &align );
+
+        for ( k = 0; k == 0 || ( k < size && k < 0x800000 ); k++ ) {
+            sprintf( key, "@%08lX", ( address + (unsigned long)k ) & 0xFFFFFFFFul );
+            other = OtherFile( key, unitIndex );
+            if ( other ) {
+                why = FormatString( "; %s names address 0x%s inside it", other, key + 1 );
+                goto done;
+            }
+        }
+        other = CoveringGlobal( address, unitIndex, &k );
+        if ( other ) {
+            why = FormatString( "; it lies inside '%s' of %s", other, units[k].path );
+            goto done;
+        }
+    }
+
+    // this unit: one extern declaration, no macro in its way
+    k = 0;
+    for ( i = NextCode( unit, -1 ); i < unit->numTokens; i = NextCode( unit, i ) ) {
+        if ( Is( &unit->tokens[i], "extern" ) ) {
+            int end = DeclarationEnd( unit, i );
+            int j;
+
+            for ( j = i; j < end; j = NextCode( unit, j ) ) {
+                k += Is( &unit->tokens[j], name );
+            }
+            i = end;
+        }
+    }
+    if ( k != 1 ) {
+        why = FormatString( "; this unit declares it more than once" );
+        goto done;
+    }
+    for ( k = -1; k < types.count; k++ ) {
+        char *macro = JoinStrings( "#", k < 0 ? name : types.names[k], "" );
+
+        if ( *FindWord( macro, strlen( macro ) ) ) {
+            why = FormatString( "; a macro of this unit replaces '%s'", macro + 1 );
+        }
+        free( macro );
+        if ( why ) {
+            goto done;
+        }
+    }
+done:
+    for ( k = 0; k < types.count; k++ ) {
+        free( types.names[k] );
+    }
+    free( types.names );
+    free( types.lines );
+    return why;
+}
+
+/*
+================
+VerifyExterns
+================
+*/
+static void VerifyExterns( unit_t *unit, int unitIndex ) {
+    int i;
+
+    if ( unit->isHeader || !unit->externs.count ) {
+        return;
+    }
+    unit->externReason = calloc( (size_t)unit->externs.count, sizeof( *unit->externReason ) );
+    unit->externUsed = calloc( (size_t)unit->externs.count, 1 );
+    if ( !unit->externReason || !unit->externUsed ) {
+        Error( "out of memory" );
+    }
+    for ( i = 0; i < unit->externs.count; i++ ) {
+        unit->externReason[i] = ExternReason( unit, unitIndex, i );
+    }
+}
+
+/*
+================
+PrintAcceptedExterns
+
+The accepted externs, so that the exemption stays visible.
+================
+*/
+static void PrintAcceptedExterns( void ) {
+    int accepted = 0;
+    int unused = 0;
+    int inUnits = 0;
+    int u;
+    int i;
+
+    for ( u = 0; u < numUnits; u++ ) {
+        const unit_t *unit = &units[u];
+        int           here = 0;
+
+        for ( i = 0; !unit->isHeader && i < unit->externs.count; i++ ) {
+            if ( unit->externReason[i] ) {
+                continue;
+            }
+            here = 1;
+            accepted++;
+            unused += !unit->externUsed[i];
+            if ( optAccepted ) {
+                name_list_t names;
+                char       *why = NULL;
+                const char *alike;
+                int         declarators = 0;
+                int         owner = 0;
+                int         core;
+
+                memset( &names, 0, sizeof( names ) );
+                IsWrapper( unit, PrivateType( unit, unit->externFirst[i], 0, &names, &declarators, &why ), 0, &core );
+                alike = CopiedType( unit, core, 0, &owner );
+                printf( "%s:%d: R2 [accepted] '%s'", unit->path, unit->externs.lines[i], unit->externs.names[i] );
+                if ( alike ) {
+                    printf( "; member types as in '%s' of %s", alike, units[owner].path );
+                }
+                putchar( '\n' );
+            }
+        }
+        inUnits += here;
+    }
+    printf( "\nexterns R2 accepts, type and global private to one unit (ruling of 2026-12-23): %d in %d units", accepted, inUnits );
+    printf( unused ? ", %d of them named in no function\n" : "\n", unused );
+    if ( !readAllSources || !readAllHeaders ) {
+        printf( "  (none is accepted unless all of src/ is read)\n" );
+    } else if ( unreadAssembly ) {
+        printf( "  (%d GLOBAL_ASM files were not there to be read)\n", unreadAssembly );
+    }
+}
+
+/*
 ================
 CheckExternUses
 
-R2: a function that uses a global this unit declares `extern`.
+R2: a function that uses a global this unit declares `extern`, unless the
+declaration is accepted as a private-type extern.
 ================
 */
-static void CheckExternUses( const unit_t *unit, function_t *func ) {
+static void CheckExternUses( unit_t *unit, function_t *func ) {
     char *reported;
     int   i;
 
@@ -2660,9 +4048,13 @@ static void CheckExternUses( const unit_t *unit, function_t *func ) {
         index = NameList_Find( &unit->externs, unit->tokens[i].text );
         if ( index >= 0 && !reported[index] && unit->externs.lines[index] < unit->tokens[func->bodyStart].line ) {
             reported[index] = 1;
+            unit->externUsed[index] = 1;
+            if ( !unit->externReason[index] ) {
+                continue;
+            }
             AddFinding( func, RULE_R2, unit->tokens[i].line,
-                FormatString( "uses '%s', declared extern in this unit (line %d), not in a header",
-                    unit->tokens[i].text, unit->externs.lines[index] ) );
+                FormatString( "uses '%s', declared extern in this unit (line %d), not in a header%s",
+                    unit->tokens[i].text, unit->externs.lines[index], unit->externReason[index] ) );
         }
     }
     free( reported );
@@ -3000,6 +4392,7 @@ static void LoadUnit( const char *path ) {
     memset( unit, 0, sizeof( *unit ) );
     unit->path = CopyString( path, strlen( path ) );
     unit->isHeader = HasSuffix( path, ".h" );
+    ScanWords( source, numUnits - 1, 1 );
     Lex( unit, source );
     free( source );
 }
@@ -3032,7 +4425,16 @@ static void LoadPath( const char *path ) {
     if ( stat( path, &info ) != 0 ) {
         Error( "cannot stat %s", path );
     }
-    if ( !S_ISDIR( info.st_mode ) ) {
+    if ( S_ISDIR( info.st_mode ) ) {
+        struct stat root;
+
+        if ( stat( "src", &root ) == 0 && root.st_dev == info.st_dev && root.st_ino == info.st_ino ) {
+            readAllSources = 1;
+        }
+        if ( stat( "include", &root ) == 0 && root.st_dev == info.st_dev && root.st_ino == info.st_ino ) {
+            readAllHeaders = 1;
+        }
+    } else {
         if ( HasSuffix( path, ".c" ) || HasSuffix( path, ".h" ) ) {
             LoadUnit( path );
         }
@@ -3153,6 +4555,8 @@ int main( int argc, char **argv ) {
             optAdvisory = 1;
         } else if ( !strcmp( argv[i], "--pending" ) ) {
             optPending = 1;
+        } else if ( !strcmp( argv[i], "--accepted" ) ) {
+            optAccepted = 1;
         } else if ( !strcmp( argv[i], "--strict-padding" ) ) {
             optStrictPadding = 1;
         } else if ( !strcmp( argv[i], "--list-globals" ) ) {
@@ -3162,8 +4566,8 @@ int main( int argc, char **argv ) {
         } else if ( !strcmp( argv[i], "--max-lines" ) && i + 1 < argc ) {
             optMaxLines = atoi( argv[++i] );
         } else if ( !strcmp( argv[i], "--help" ) || !strcmp( argv[i], "-h" ) ) {
-            printf( "usage: rules_check [--findings] [--advisory] [--pending] [--strict-padding]\n"
-                    "                   [--fail-on-pending] [--max-lines N] [path...]\n" );
+            printf( "usage: rules_check [--findings] [--advisory] [--pending] [--accepted]\n"
+                    "                   [--strict-padding] [--fail-on-pending] [--max-lines N] [path...]\n" );
             return 0;
         } else if ( argv[i][0] == '-' ) {
             Error( "unknown option %s", argv[i] );
@@ -3328,6 +4732,11 @@ int main( int argc, char **argv ) {
     }
     free( order );
 
+    ReadAssemblyWords();
+    for ( u = 0; u < numUnits; u++ ) {
+        VerifyExterns( &units[u], u );
+    }
+
     for ( u = 0; u < numUnits; u++ ) {
         unit_t *unit = &units[u];
         int     definedHere;
@@ -3415,6 +4824,7 @@ int main( int argc, char **argv ) {
     for ( i = 0; i < NUM_MATCH_RULES; i++ ) {
         printf( "  %-4s %-48s %6d %9d\n", ruleNames[i], ruleTitles[i], ruleFunctions[i], ruleFindings[i] );
     }
+    PrintAcceptedExterns();
     if ( optStrictPadding ) {
         printf( "  (padding members counted under R17: --strict-padding)\n" );
     }
