@@ -1348,7 +1348,7 @@ extern f32 D_80099358;
 extern f32 D_8009935C;
 extern f32 D_80099360;
 extern f32 D_80099364;
-extern u16 D_800993F8[];
+extern u16 D_80099420[];
 extern u8 D_80099428[];
 extern s32 D_8009942C[];
 extern f32 D_80099440;

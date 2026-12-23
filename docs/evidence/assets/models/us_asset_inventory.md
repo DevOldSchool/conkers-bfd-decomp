@@ -452,7 +452,7 @@ bank-02 descriptor segment. The extracted 3,021 route records include Conker
 animation ID `0` selecting pair `0025`; 2,982 routes target the 123 indexed
 animation entries and 39 accompany the direct payloads. `func_1505E0C4`
 leaves a generic `0xFF` duration at `255` ticks and replaces the four character
-`0x92` cases from `D_800993F8`. Those exact bounds select 57,732 source frames
+`0x92` cases from `D_80099420` (indexed with the logical ID less 20). Those exact bounds select 57,732 source frames
 across all 2,621 nonempty pair layouts; 39 odd segments are empty. The
 compatible glTF export covers all 2,621 nonempty clips and 57,732 source frames.
 This excludes 7,177 zero alignment bytes across 1,796 clips that a naive

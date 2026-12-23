@@ -473,7 +473,7 @@ Rotation bit `0x10` introduces a scale descriptor. Missing/zero scale is unity;
 other scale values are unsigned values divided by `16384`. Unreferenced channels
 remain in the manifest. Descriptor-relative timing includes shortened final
 intervals and the proven 30 Hz clock. Bank-15 routes map logical animation IDs
-to bank-02 pairs; character duration overrides come from `D_800993F8`.
+to bank-02 pairs; character duration overrides come from `D_80099420` (read as `D_80099420[logical ID - 20]`).
 The evidence above retains duration exceptions, route counts and trace results.
 
 The sixth header pair is the alternate list table selected by `func_1502CCFC`.

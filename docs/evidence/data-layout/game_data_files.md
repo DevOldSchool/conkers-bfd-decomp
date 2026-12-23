@@ -237,8 +237,10 @@ read as 66 floats.
   of `game_16EE20` index it with 0 to `0x40` and mirror the index for the
   other three quarters (`table[0x80 - i]`, `table[i - 0x80]`,
   `table[0x100 - i]`); the assembly unit `game_D4450` reads it too. The
-  reference names `0x8009A020`, `0x8009A420` and `0x8009A620` in
-  `func_150489B0` are those mirrored offsets from the one table, not objects.
+  addresses `0x8009A020`, `0x8009A420` and `0x8009A620` that `func_150489B0`
+  builds are those mirrored offsets from the one table, not objects;
+  `config/relocs/game-us.txt` gives the reference the table and the offset for
+  each, so that it does not cut `game_981E0`'s switch table at `0x8009A020`.
 - `0x8009A42C`: 157 four-byte hit rules in one run. The `.data` table at
   `0x80086AA0` holds 56 pointers into it and `0x8009A6A0` the 56 rule counts;
   `func_1505C1E4` of `game_83300` indexes both with `hitRuleSet & 0x7F` and

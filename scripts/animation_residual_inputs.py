@@ -63,7 +63,7 @@ CODE_SPANS = (
     (0x1503D660, 276, '698addad07c12e755805e484a22441109dd90252'),
     (0x1505E650, 380, '7ff7faebb700286719b32f4b7390b9c9f772236b'),
 )
-# D_800993F8[23], the unsigned halfword func_1505E0C4 reads for character 0x92, logical ID 23.
+# D_80099420[23 - 20], the unsigned halfword func_1505E0C4 reads for character 0x92, logical ID 23.
 DURATION_SPANS = ((0x80099426, 2, 'a84ff83a4730bab984a037e75f131b74e9c5fcdd'),)
 
 

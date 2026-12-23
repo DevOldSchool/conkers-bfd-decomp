@@ -377,3 +377,8 @@ D_800AB310 = 0x800AB310; // size:0xD
 // s16[4]; the twelve bytes after it up to 0x800A5FE0 are the padding of the
 // file's section, not part of it.
 D_800A5FCC = 0x800A5FCC; // size:0x8
+
+// game_83300's animation lengths, u16, read as D_80099420[animationId - 20]
+// by func_1505E0C4 (config/relocs/game-us.txt). No code names the table's own
+// address, so the disassembly alone finds no symbol here.
+D_80099420 = 0x80099420;
