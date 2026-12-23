@@ -718,17 +718,23 @@ routine; this is original assembly, not C. That the owner is this object and
 no neighbour:
 - the unit is an object of its own in the code: padding words stand before
   `0x150ADAF0` and after `func_150AE280`;
-- `game_DAFA0` is the only reader of every address in the range (the five
+- `game_DAFA0` is the only reader of every address in the range (six
   `lui`/`addiu` pairs of `func_150ADAF0` name the six tables);
 - the start is fixed: `game_DAE50`'s only variable, the seed at `0x800885B0`,
   is followed by eight zero bytes, which a table of words directly after it
-  in the same object would not need, and `0x800885C0` is a 16-byte address;
+  in the same object would not need unless an alignment directive stood
+  there, and `0x800885C0` is a 16-byte address;
 - the end is fixed: the last table ends at `0x800886DC`, one zero word
   follows, and `game_DBA60`'s record starts at `0x800886E0`;
 - between the two neighbours link only `game_DAFA0` and `game_DB750` (the
   three C functions split from it on 2026-12-23), and `game_DB750` reads no
-  `.data`; a C file could not define tables of labels inside another file's
-  routine.
+  `.data`, and the tables name labels that are local to the routine, which a
+  C file cannot reach.
+One table of the interpreter is not in its object: `D_80087358`, the 31
+operand counts (one byte for each operation), stands in `game_B4080`'s
+`.data`. So "its tables are in its object" is not a rule here; the owner of
+these six rests on position, the sole reader and the two fixed ends. That
+table of 31 does support the count of the operation table.
 What rests on fit: the counts of the six tables (no index is checked against
 a length; each table ends where the next one starts) and the zero word at
 `0x800886DC`, taken as padding and not as a fifteenth native function.

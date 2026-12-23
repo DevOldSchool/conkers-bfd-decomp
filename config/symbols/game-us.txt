@@ -381,7 +381,7 @@ D_800A5FCC = 0x800A5FCC; // size:0x8
 // game_83300's animation lengths, u16, read as D_80099420[animationId - 20]
 // by func_1505E0C4 (config/relocs/game-us.txt). No code names the table's own
 // address, so the disassembly alone finds no symbol here.
-D_80099420 = 0x80099420;
+D_80099420 = 0x80099420; // size:0x8
 
 // Objects of the data-only file game_data_80090150.c (texture ids and texture
 // records) whose extent the reference would otherwise read differently.
