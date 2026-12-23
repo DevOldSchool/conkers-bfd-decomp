@@ -8,6 +8,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons.md
  */
 
+/* Script key that func_150CE740 gives an actor when a button is pressed, by button, then actor type and D_800BE616. Then rows by actor type: a script key and two attack settings; the fourth row is not read.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800A0810[8] = { 6, 1, 33, 34, 17, 17, 0, 0 };
+const u8 D_800A0818[4][2] = { { 16, 12 }, { 10, 13 }, { 1, 25 }, { 156, 190 } };
+
 typedef struct {
     u8 pad00[0x27]; u8 active27;
     u8 pad28[0x24]; u16 angle;
@@ -63,7 +69,7 @@ void func_150CE740(struct127 *arg0) {
                 var_a1 += 2;
             }
             arg0->disable_run = 0xB4;
-            arg0->scriptKey = D_800A080F[var_a1];
+            arg0->scriptKey = D_800A0810[var_a1 - 1];
             arg0->scriptCommand = 0;
             if ((arg0->scriptKey == 0x22) && (arg0->unk2E4.w == 0)) {
                 arg0->extension->attackCount++;

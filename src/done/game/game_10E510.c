@@ -7,6 +7,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_timed_actor_emitter.md
  */
 
+/* Two placed objects that give off smoke or steam: the object id of each (func_150E1060) and two points in the object's own space (func_150E114C), the second of which gives the direction the particles move in.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800A0FE0[2] = { 247, 246 };
+const f32 D_800A0FE4[2][3] = { { -26.08121f, 28.21353f, 482.1082f }, { 22.96786f, 28.15965f, 437.60574f } };
+const f32 D_800A0FFC[2][3] = { { -25.56817f, 28.21346f, 536.2602f }, { 22.96786f, 80.0f, 480.60574f } };
+
 typedef struct Game10E510Object1060 {
     u8 pad0[0x10];
     s16 field_10;

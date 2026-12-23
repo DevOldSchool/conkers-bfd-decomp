@@ -13,6 +13,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  */
 
+/* Two limits, by the last player number, of the screen effect level D_800DDDC8 that func_151814FC steps through the death stages: the level where stage 3 stops and the level where stage 6 stops.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800A7260[4] = { 0.8f, 0.9f, 0.9f, 0.9f };
+const f32 D_800A7270[4] = { 0.965f, 0.965f, 0.965f, 0.965f };
+
 void func_1517EE40(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     ColorRgb *temp_a0;
     s8 *temp_v0;

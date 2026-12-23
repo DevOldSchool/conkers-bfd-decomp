@@ -87,6 +87,22 @@ object. The absence of such a gap proves nothing: some objects are packed on
 | `game_19A8B0` | `0x800A6E00`-`0x800A6E88` | 128 new | eleven colour thresholds and colours, six emitter offsets, then the literals it already owned; the colour counts rest on the zero that ends each of the two ramps; callers pass offset indices 0 to 5 (`func_1516ED68` passes 5), and the space up to the literal leaves no room for a seventh; `0x800A6DF0`-`0x800A6DFF` before them has no reader and stays unassigned |
 | `game_169510` | `0x800A4AA0`-`0x800A51C4` | 1,764 new | four default corner colours, 28 render-mode pairs, 92 colour-combiner rows, two effect-kind lists, then the switch table and literals it already owned; the last render-mode pair is counted by position, as no code is shown to reach it |
 | `light` | `0x800A6690`-`0x800A6AD4` | 899 new | two strings, presets of the light effects, ten sound ids, two offsets, then the switch tables it already owned |
+| `game_17CAF0` | `0x800A5FE0`-`0x800A6030` | 15 new | five colours, then the literals it already owned |
+| `game_FB600` | `0x800A07F0`-`0x800A0804` | 12 new | one object-space point, then the literals it already owned |
+| `game_10E510` | `0x800A0FE0`-`0x800A1028` | 50 new | object ids of two placed objects and two points for each, then the literals it already owned |
+| `colourframebuffer` | `0x800A6540`-`0x800A6684` | 286 new | ten strings, a one-entry texture list, then the literals it already owned |
+| `game_C2350` | `0x8009DEB0`-`0x8009DEC4` | 16 new | four tables by texel size, then the literals it already owned; the count of four rests on the four `G_IM_SIZ_*` values and the exact fit, as no reader checks the index; `game_215960` also reads them |
+| `game_20A290` | `0x800AB550`-`0x800AB568` | 8 new | one texture id and its scale, then the literals it already owned |
+| `game_6B320` | `0x80098890`-`0x80098930` | 130 new | parents of 31, 27 and 45 body parts, three part masks, three part counts, then the literals it already owned; the number of masks rests on the three that code names and the exact fit, as script data can also give the index |
+| `game_A28B0` | `0x8009A120`-`0x8009A210` | 25 new | a script of five commands, then the literals it already owned; its end rests on the last command, which restarts the script |
+| `game_1AC2F0` | `0x800A7260`-`0x800A72C4` | 32 new | two effect-level limits, each with four entries by the last player number, then the literals it already owned; `0x800A7250`-`0x800A725D` before them is read only by `game_1AB530` and stays unassigned, as the ROM does not show whether an object ends there |
+| `game_2062D0` | `0x800AB320`-`0x800AB4F8` | 267 new | five tables by material number, fifteen lists of texture numbers, an up vector, then the literals it already owned; the count of 13 materials rests on three 13-entry callback tables with the same index and on the spacing; `0x800AB310`-`0x800AB31C` before them, a 13-byte table that only `game_1BDC20` and `game_1DD500` read, stays unassigned |
+| `game_130B40` | `0x800A2350`-`0x800A236C` | 8 new | one model id and its scale, then the literals it already owned |
+| `game_FBBF0` | `0x800A0810`-`0x800A082C` | 16 new | eight script keys, a script key and two attack settings for two actor types, two bytes no code reads, then the literals it already owned |
+| `game_36680` | `0x80095B60`-`0x80095BDC` | 22 new | six byte tables by light-handler slot, then the literals it already owned |
+| `game_EC420` | `0x800A0100`-`0x800A01B4` | 16 new | one model id and its scale, two more scales, then the literals it already owned; the 32 bytes before them, `0x800A00E0`-`0x800A00FF`, have no reader and stay unassigned |
+| `game_1C1150` | `0x800A8210`-`0x800A870C` | 70 new | three effect names, then the literals it already owned |
+| `game_F15D0` | `0x800A0340`-`0x800A03E4` | 107 new | four ids, three points and their joints, four points and their joint arguments, then the literals it already owned |
 
 `game_305D0`: `func_15003570` walks `D_80091D20` with `i < 0x1E52` and adds each
 size to the ROM address `D_1A37E0`. The assets are packed at byte addresses; for an
