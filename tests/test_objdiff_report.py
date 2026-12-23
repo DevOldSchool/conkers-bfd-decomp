@@ -687,6 +687,10 @@ class GameComparisonCopyTests(unittest.TestCase):
     IMAGE = 'build/game-integrated/us/game.data.bin'
     OBJECT = 'build/game-integrated/us/src/done/game/game_test.o'
     MIXED_OBJECT = 'build/game-integrated/us/src/game/game_test.o'
+    SYMBOLS = 'config/symbols/game-us.txt'
+    SYMBOL_TEXT = ('D_800A74D8 = 0x800A74D8; // size:0x5F0\n'
+                   'D_800A7AC8 = 0x800A7AC8; // size:0x1\n')
+    DECLARED = {'D_800A74D8': (0x800A74D8, 0x5F0), 'D_800A7AC8': (0x800A7AC8, 1)}
 
     def run_hook(self, unit, canonical=b'canonical', error=None, matches_rom=True, ranges=(), layout=None):
         import hashlib
@@ -694,10 +698,13 @@ class GameComparisonCopyTests(unittest.TestCase):
                               'sha256': hashlib.sha256(b'image').hexdigest()}, 'ranges': list(ranges)}
         seen = []
 
+        self.declared_extents = []
+
         def canonicalize(raw, described):
             if error:
                 raise report.objdiff_candidate.AnnotationError(error)
             seen.append(described.pieces)
+            self.declared_extents.append(described.declared_extents)
             return canonical or raw, {'symbols': []}
 
         with tempfile.TemporaryDirectory() as tmp, patch.object(report, 'ROOT', Path(tmp)), \
@@ -713,6 +720,8 @@ class GameComparisonCopyTests(unittest.TestCase):
             root = Path(tmp)
             (root / self.IMAGE).parent.mkdir(parents=True)
             (root / self.IMAGE).write_bytes(b'image')
+            (root / 'config/symbols').mkdir(parents=True)
+            (root / self.SYMBOLS).write_text(self.SYMBOL_TEXT)
             (root / 'out/code').mkdir(parents=True)
             (root / 'out/code/base.o').write_bytes(b'raw')
             unit.setdefault('linked_inputs', {self.IMAGE: hashlib.sha256(b'image').hexdigest(),
@@ -740,6 +749,28 @@ class GameComparisonCopyTests(unittest.TestCase):
         self.assertIn('semantic_verification', unit['comparison_copy'])
         self.assertEqual(seen, [{'.text': [(0, 0x100000000 - 0x15000040, 0x15000040)],
                                  '.rodata': [(0, 12, 0x800A0000)], '.data': [(0, 8, 0x80083000)]}])
+
+    def test_copies_get_the_extents_the_symbol_file_declares(self):
+        # The reference writes a pointer into a sized symbol as `symbol + offset`;
+        # the copy can only agree when it is told the same sizes.
+        import hashlib
+        unit, _, _, _, _ = self.run_hook(self.owner())
+        self.assertEqual(self.declared_extents, [self.DECLARED])
+        self.assertEqual(unit['comparison_copy']['proof_inputs'][self.SYMBOLS],
+                         hashlib.sha256(self.SYMBOL_TEXT.encode()).hexdigest())
+        # The C-only layout is built from the same declarations.
+        from test_objdiff_game_candidate import elf
+        raw = elf([('.text', bytes(8), 6)],
+                  [('', 0, 0, 3, '.text'), ('func_15000040', 0, 8, 0x12, '.text')], {})
+        with tempfile.TemporaryDirectory() as tmp, patch.object(report, 'ROOT', Path(tmp)):
+            linked = Path(tmp) / self.MIXED_OBJECT
+            linked.parent.mkdir(parents=True)
+            linked.write_bytes(raw)
+            layout, _ = report.game_c_only_layout(
+                {**self.mixed(), 'data_ranges': []}, raw, {'by_placement': {}},
+                {'func_15000040': (0x15000040, 8)}, self.DECLARED)
+        self.assertEqual(layout.declared_extents, self.DECLARED)
+        self.assertEqual(layout.pieces, {'.text': [(0, 8, 0x15000040)]})
 
     def test_owner_without_anonymous_data_keeps_actual_base(self):
         unit, config, written, verified, _ = self.run_hook(self.owner(), canonical=None)

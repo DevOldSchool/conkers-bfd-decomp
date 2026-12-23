@@ -409,7 +409,10 @@ object and declaration disagree, the copy does not adjust the size and the
 comparison shows the difference. Of the 13 main units with data only
 `init_B1B0` has declared symbols, and only its copy changes; four others
 (`init_1050`, `init_34E0`, `init_49E0`, `init_8F90`) keep the padded reach they
-need. GAME and debugger copies pass no declarations and are unchanged.
+need. GAME and debugger copies take no symbol size from a declaration and are
+unchanged in that respect; GAME copies use the declared sizes of
+`config/symbols/game-us.txt` only for the spelling of pointers into another
+object, described below.
 
 Four main SDK members get the same copy for another reason: the SDK source
 defines some of their data `static`, so the archive member has no symbol for
@@ -496,6 +499,25 @@ an object the source leaves without a name (a string literal in a table) is
 spelled as the object discovered at that address, as a pointer past the start
 of a named object already was. The verifier requires the same destination and
 compares the copy with the linked image.
+
+A data word that points into another object, `&D_800A74D8[1]`, is a relocation
+against the extern with the element offset as its in-place addend. The
+reference has two spellings for it, and the copy follows the same rule from
+the same file. Where `config/symbols/game-us.txt` declares the extern with a
+size that contains the destination, splat writes `D_800A74D8 + 0x50`, and the
+copy leaves the word as the object has it. Everywhere else the reference has a
+plain word that is spelled `D_<value>`, and the copy respells the word as
+`D_<address + offset>` with a zero addend, as before. A destination at or past
+the end of the declared size is respelled, and so is one that another declared
+symbol starts at or before. `canonical_game_candidates` reads the declarations
+and passes them to the copy; the copy code reads no file. The verifier checks
+both spellings against the linked image: a kept word must hold the declared
+address plus its addend, a respelled word the address in its new name, so a
+word that points elsewhere than the ROM does fails either way and the unit
+keeps its raw candidate. (`game_1BC650`'s `D_8008D630` holds 19 pointers into
+the 0x5F0-byte `D_800A74D8`; respelled, 18 of them named `D_800A7528` and so
+on where the reference has `D_800A74D8 + 0x50`, and the unit's `.data` scored
+35%.) Main copies do not pass these declarations and respell as before.
 
 Completion and native matching are independent measures. Generation passes the
 verified eligibility through `metadata.complete` to stock objdiff, which computes

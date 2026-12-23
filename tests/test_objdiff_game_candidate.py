@@ -428,6 +428,104 @@ class StaticDataTests(unittest.TestCase):
         with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
             game.verify(raw, result, layout, other, 0x80080000)
 
+    RECORDS = 0x800A74D8  # 19 records of 0x50 bytes in a data-only file: 0x5F0 bytes
+
+    def extern_table(self, addends, declared=None, symbol=4):
+        # Record *table[] = { &D_800A74D8[0], &D_800A74D8[1], ... }; every word relocates
+        # against the undefined extern with the element offset as its in-place addend.
+        count = len(addends)
+        symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.data'), ('D_80083000', 0, 4 * count, 0x11, '.data'),
+                   ('D_800A74D8', 0, 0, 0x10, ''), ('D_800B0000', 0, 0, 0x10, '')]
+        raw = elf([('.text', struct.pack('>2I', NOP, NOP), 6), ('.data', struct.pack(f'>{count}I', *addends), 3)],
+                  symbols, {'.data': [(4 * at, 2, symbol) for at in range(count)]})
+        layout = game.Layout.placed({'.text': TEXT_BASE, '.data': 0x80083000}, {'.data': 4 * count},
+                                    declared_extents=declared)
+        return raw, layout
+
+    def targets(self, data, count):
+        obj = common.Elf(data)
+        index = obj.names.index('.data')
+        return [(obj.symbols[obj.relocations[(index, 4 * at)][1]][0], obj.word(index, 4 * at)) for at in range(count)]
+
+    @staticmethod
+    def table_image(*words):
+        return bytes(0x3000) + struct.pack(f'>{len(words)}I', *words) + bytes(8)
+
+    def test_extern_offset_inside_a_declared_extent_keeps_its_spelling_and_verifies(self):
+        # config/symbols/game-us.txt: `D_800A74D8 = 0x800A74D8; // size:0x5F0`. The reference
+        # then writes `.word D_800A74D8 + 0x50`, so the copy must not respell the word.
+        raw, layout = self.extern_table((0, 0x50, 0x5A0), {'D_800A74D8': (self.RECORDS, 0x5F0)})
+        with patch.object(builtins, 'open', side_effect=AssertionError('file access')):
+            result, _ = game.canonicalize(raw, layout)
+        self.assertEqual(self.targets(result, 3),
+                         [('D_800A74D8', 0), ('D_800A74D8', 0x50), ('D_800A74D8', 0x5A0)])
+        self.assertEqual(result, raw)
+        proof = game.verify(raw, result, layout,
+                            self.table_image(self.RECORDS, self.RECORDS + 0x50, self.RECORDS + 0x5A0), 0x80080000)
+        self.assertEqual((proof['declared_extent_words'], proof['canonical_words']), (2, 0))
+
+    def test_extern_offset_without_a_containing_declared_extent_is_respelled_as_before(self):
+        image = self.table_image(self.RECORDS, self.RECORDS + 0x50)
+        cases = {'no declaration': None,
+                 'size ends at the destination': {'D_800A74D8': (self.RECORDS, 0x50)},
+                 'size ends before the destination': {'D_800A74D8': (self.RECORDS, 0x4C)},
+                 'another symbol is declared': {'D_800B0000': (0x800B0000, 0x5F0)},
+                 'declared at another address': {'D_800A74D8': (self.RECORDS - 0x10, 0x5F0)},
+                 'a nearer declared symbol': {'D_800A74D8': (self.RECORDS, 0x5F0),
+                                              'D_800A7500': (0x800A7500, 0x100)}}
+        for name, declared in cases.items():
+            with self.subTest(name):
+                raw, layout = self.extern_table((0, 0x50), declared)
+                result, proof = game.canonicalize(raw, layout)
+                self.assertEqual(self.targets(result, 2), [('D_800A74D8', 0), ('D_800A7528', 0)])
+                self.assertEqual(proof['canonical_pointer_words'], 1)
+                verified = game.verify(raw, result, layout, image, 0x80080000)
+                self.assertEqual((verified['declared_extent_words'], verified['canonical_words']), (0, 1))
+
+    def test_kept_extern_offset_that_points_elsewhere_than_the_image_fails(self):
+        declared = {'D_800A74D8': (self.RECORDS, 0x5F0), 'D_800B0000': (0x800B0000, 0x5F0)}
+        raw, layout = self.extern_table((0, 0x50), declared)
+        result, _ = game.canonicalize(raw, layout)
+        self.assertEqual(self.targets(result, 2), [('D_800A74D8', 0), ('D_800A74D8', 0x50)])
+        game.verify(raw, result, layout, self.table_image(self.RECORDS, self.RECORDS + 0x50), 0x80080000)
+        # The image holds another element of the same array (the addend is wrong) ...
+        with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+            game.verify(raw, result, layout, self.table_image(self.RECORDS, self.RECORDS + 0xA0), 0x80080000)
+        # ... or the same offset into another object (the symbol is wrong).
+        with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+            game.verify(raw, result, layout, self.table_image(self.RECORDS, 0x800B0050), 0x80080000)
+        # The candidate itself names the other object where the image holds the records.
+        other, layout = self.extern_table((0x50, 0x50), declared, symbol=5)
+        kept, _ = game.canonicalize(other, layout)
+        self.assertEqual(self.targets(kept, 2), [('D_800B0000', 0x50), ('D_800B0000', 0x50)])
+        with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+            game.verify(other, kept, layout,
+                        self.table_image(self.RECORDS + 0x50, self.RECORDS + 0x50), 0x80080000)
+        # A kept word whose addend the copy changed is no longer the candidate's.
+        changed = bytearray(result)
+        obj = common.Elf(result)
+        struct.pack_into('>I', changed, obj.headers[obj.names.index('.data')][4] + 4, 0xA0)
+        with self.assertRaises(common.AnnotationError):
+            game.verify(raw, bytes(changed), layout, self.table_image(self.RECORDS, self.RECORDS + 0xA0), 0x80080000)
+
+    def test_destination_outside_the_declared_extent_is_not_kept(self):
+        # The last element is kept; the address after the array and the one after that are
+        # not `D_800A74D8 + offset` in the reference, whatever the extern is called here.
+        raw, layout = self.extern_table((0x5A0, 0x5F0, 0x5F4), {'D_800A74D8': (self.RECORDS, 0x5F0)})
+        result, proof = game.canonicalize(raw, layout)
+        self.assertEqual(self.targets(result, 3),
+                         [('D_800A74D8', 0x5A0), ('D_800A7AC8', 0), ('D_800A7ACC', 0)])
+        self.assertEqual(proof['canonical_pointer_words'], 2)
+        image = (self.RECORDS + 0x5A0, self.RECORDS + 0x5F0, self.RECORDS + 0x5F4)
+        verified = game.verify(raw, result, layout, self.table_image(*image), 0x80080000)
+        self.assertEqual((verified['declared_extent_words'], verified['canonical_words']), (1, 2))
+        self.assertEqual(game.canonicalize(result, layout)[0], result)
+        for at in range(3):
+            wrong = list(image)
+            wrong[at] += 4
+            with self.subTest(at=at), self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+                game.verify(raw, result, layout, self.table_image(*wrong), 0x80080000)
+
     def test_recorded_size_that_overruns_the_next_object_is_cut_back(self):
         symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.data'), ('D_80083000', 0, 224, 0x11, '.data'),
                    ('D_80083004', 4, 4, 0x11, '.data')]

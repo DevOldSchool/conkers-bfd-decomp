@@ -18,7 +18,12 @@ derived from the candidate object and its reviewed linked placement (``Layout``)
   the reviewed payload, as the independent reference disassembly sizes its
   symbols; the loading instruction gives the least it must hold (``lwc1`` 4,
   ``ldc1`` 8, a dispatched table its run of relocated code pointers);
-- names are the linked addresses of the reviewed placements.
+- names are the linked addresses of the reviewed placements;
+- a data word `D_<address> + offset` against another object is respelled
+  `D_<address + offset>`, the reference's name for a pointer it knows no symbol
+  for, unless the symbol file declares that extern with a size containing the
+  destination (``Layout.declared_extents``, read by the caller): the reference
+  then writes `D_<address> + offset` too and the word is left alone.
 
 No reference object, splat output or ROM byte is read. ``verify`` re-derives
 every permitted change, and checks the copy against the linked GAME data image
@@ -69,7 +74,8 @@ class Layout:
     ``.rodata`` piece per placed range.
     """
     def __init__(self, pieces: dict[str, list[tuple[int, int, int]]], code_bias: int = 0,
-                 declared: frozenset[str] = frozenset()):
+                 declared: frozenset[str] = frozenset(),
+                 declared_extents: dict[str, tuple[int, int]] | None = None):
         # Main objects store a code pointer's addend rebased to the 0x10000000
         # execution alias; ``code_bias`` is that constant part of the addend.
         self.code_bias = code_bias
@@ -77,6 +83,11 @@ class Layout:
         # keeps that size and leaves zero padding after it anonymous, so the
         # copy keeps the size the object states for them.
         self.declared = frozenset(declared)
+        # Symbol -> (address, size) as the canonical symbol file states them
+        # (objdiff_data_targets.declared_data_symbols). The reference spells a
+        # word that points inside such an extent `symbol + offset`; see
+        # `extern_pointer_words`. The caller reads the file; this module never does.
+        self.declared_extents = dict(declared_extents or {})
         self.pieces = {name: sorted(tuple(piece) for piece in items) for name, items in pieces.items()}
         for name, items in self.pieces.items():
             cursor = 0
@@ -87,12 +98,13 @@ class Layout:
 
     @classmethod
     def placed(cls, bases: dict[str, int], extents: dict[str, int], code_bias: int = 0,
-               declared: frozenset[str] = frozenset()) -> 'Layout':
+               declared: frozenset[str] = frozenset(),
+               declared_extents: dict[str, tuple[int, int]] | None = None) -> 'Layout':
         """One piece per section: its linked base and reviewed payload size."""
         if set(extents) - set(bases) or set(bases) - set(extents) - {'.text'}:
             raise AnnotationError('placed sections need both a base and an extent')
         return cls({name: [(0, extents.get(name, 0x100000000 - base), base)] for name, base in bases.items()},
-                   code_bias, declared)
+                   code_bias, declared, declared_extents)
 
     def piece(self, section: str, offset: int) -> tuple[int, int, int] | None:
         for start, size, address in self.pieces.get(section, ()):
@@ -103,6 +115,20 @@ class Layout:
     def address(self, section: str, offset: int) -> int | None:
         piece = self.piece(section, offset)
         return None if piece is None else piece[2] + offset - piece[0]
+
+    def within_declared(self, name: str, base: int, destination: int) -> bool:
+        """The reference spells ``destination`` as ``name + offset``.
+
+        That is so when the symbol file declares ``name`` at ``base`` with a
+        size that contains ``destination``, and no other declared symbol
+        starts after ``base`` at or before ``destination`` (the disassembly
+        names a word by the nearest symbol at or below its value).
+        """
+        start, size = self.declared_extents.get(name, (None, 0))
+        if start != base or not base <= destination < base + size:
+            return False
+        return not any(base < other <= destination
+                       for symbol, (other, _) in self.declared_extents.items() if symbol != name)
 
 
 def data_target(obj: Elf, symbol: tuple) -> tuple[int, int] | None:
@@ -334,13 +360,9 @@ def pointer_words(obj: Elf, symbols: list[Symbol]) -> dict[tuple[int, int], tupl
 EXTERN_DATA = re.compile(r'D_([0-9A-F]{8})')
 
 
-def extern_pointer_words(obj: Elf, layout: Layout) -> dict[tuple[int, int], str]:
-    """Placed data words to respell: extern ``D_<address> + offset`` becomes ``D_<address + offset>``.
-
-    The project names every data extern by its linked address, so the new name
-    denotes the same address; the verifier checks it against the linked image.
-    """
-    result = {}
+def extern_offset_words(obj: Elf, layout: Layout) -> list[tuple[tuple[int, int], str, int, int]]:
+    """Placed data words ``D_<address> + offset`` against another object: (key, name, address, offset)."""
+    result = []
     for (section, offset), (kind, index) in obj.relocations.items():
         name, value, _, info, _, shndx = obj.symbols[index]
         match = EXTERN_DATA.fullmatch(name)
@@ -349,8 +371,33 @@ def extern_pointer_words(obj: Elf, layout: Layout) -> dict[tuple[int, int], str]
             continue
         addend = obj.word(section, offset)
         if 0 < addend < 0x10000:
-            result[(section, offset)] = f'D_{int(match[1], 16) + addend:08X}'
+            result.append(((section, offset), name, int(match[1], 16), addend))
     return result
+
+
+def extern_pointer_words(obj: Elf, layout: Layout) -> dict[tuple[int, int], str]:
+    """Placed data words to respell: extern ``D_<address> + offset`` becomes ``D_<address + offset>``.
+
+    The project names every data extern by its linked address, so the new name
+    denotes the same address; the verifier checks it against the linked image.
+    That is the reference's spelling of a pointer it knows no symbol for. Where
+    the symbol file declares the extern with a size that contains the
+    destination, the reference writes ``D_<address> + offset`` itself, and the
+    word is left as the object has it (`declared_pointer_words`).
+    """
+    return {key: f'D_{base + addend:08X}' for key, name, base, addend in extern_offset_words(obj, layout)
+            if not layout.within_declared(name, base, base + addend)}
+
+
+def declared_pointer_words(obj: Elf, layout: Layout) -> dict[tuple[int, int], int]:
+    """Placed data words kept as ``D_<address> + offset``: word -> the address it must hold.
+
+    These are not rewritten. The address is the declared one plus the in-place
+    addend, and `verify` requires the linked image to hold exactly it, so a
+    kept word that points elsewhere than the image says fails like any other.
+    """
+    return {key: base + addend for key, name, base, addend in extern_offset_words(obj, layout)
+            if layout.within_declared(name, base, base + addend)}
 
 
 def undefined(symbol: tuple) -> bool:
@@ -514,7 +561,12 @@ def verify(before: bytes, after: bytes, layout: Layout, image: bytes, image_base
     text = left.names.index('.text')
     pointers = pointer_words(left, symbols)
     externs = extern_pointer_words(left, layout)
-    if words & set(pointers) or (words | set(pointers)) & set(externs):
+    # Words left as `D_<address> + offset`: not in any set of respelled words,
+    # so the loop below requires their relocation unchanged and the section
+    # comparison their addend unchanged; the image comparison then requires
+    # the declared address plus that addend.
+    kept = declared_pointer_words(left, layout)
+    if words & set(pointers) or (words | set(pointers)) & set(externs) or set(kept) & set(externs):
         raise AnnotationError('a word has two respellings')
     payloads = {i: bytearray(left.payload(i)) for i in range(len(left.headers))}
     for key, (kind, index) in left.relocations.items():
@@ -578,6 +630,11 @@ def verify(before: bytes, after: bytes, layout: Layout, image: bytes, image_base
                     raise AnnotationError('unsupported data relocation in a placed section')
                 if target[5] == 0 and (section, offset) in externs:
                     value = int(target[0][2:], 16)
+                elif target[5] == 0 and (section, offset) in kept:
+                    # `D_<address> + offset` inside the extent the symbol file
+                    # declares: the image must hold that address, not merely
+                    # whatever the link resolved.
+                    value = kept[(section, offset)]
                 elif target[5] == 0:
                     # Another object's symbol: unchanged from the linker input, and
                     # resolved by the integrated link that produced the image.
@@ -593,5 +650,6 @@ def verify(before: bytes, after: bytes, layout: Layout, image: bytes, image_base
             linked.setdefault(name, []).append({'offset': start, 'address': address, 'bytes': size,
                                                 'sha256': hashlib.sha256(bytes(resolved)).hexdigest()})
     return {'relocations_verified': len(left.relocations), 'canonical_words': len(words),
+            'declared_extent_words': len(kept),
             'effective_destinations_identical': True, 'other_sections_identical': True,
             'existing_symbols_identical': True, 'linked_image_sections': linked}

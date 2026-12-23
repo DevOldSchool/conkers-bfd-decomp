@@ -484,7 +484,8 @@ def canonical_debugger_candidates(units: list[dict], configs: list[dict]) -> Non
         unit['base_sha256'] = objdiff_targets.sha256(path)
 
 
-def game_c_only_layout(unit: dict, raw: bytes, manifest: dict, functions: dict) -> tuple | None:
+def game_c_only_layout(unit: dict, raw: bytes, manifest: dict, functions: dict,
+                       declared_extents: dict | None = None) -> tuple | None:
     """Linked pieces of a C-only GAME candidate, or None when a range is not linked from this source.
 
     A unit that still holds ``GLOBAL_ASM`` is compared from a compile without
@@ -492,6 +493,7 @@ def game_c_only_layout(unit: dict, raw: bytes, manifest: dict, functions: dict) 
     assembly functions, so each reviewed placement becomes one piece of the
     candidate section and each registered function one piece of ``.text``.
     The verifier then proves that these candidate bytes equal the linked image.
+    ``declared_extents`` are the symbol file's sizes, passed on to the layout.
     """
     linked = 'build/game-integrated/us/' + unit['source'].removesuffix('.c') + '.o'
     if not (ROOT / linked).is_file():
@@ -524,7 +526,7 @@ def game_c_only_layout(unit: dict, raw: bytes, manifest: dict, functions: dict) 
                        for name, value, _, info, _, section in obj.symbols
                        if section == text and info & 15 != 3 and name in functions
                        and low <= functions[name][0] < high]
-    return objdiff_game_candidate.Layout(pieces), {linked: digest}
+    return objdiff_game_candidate.Layout(pieces, declared_extents=declared_extents), {linked: digest}
 
 
 def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
@@ -540,9 +542,16 @@ def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
     image bytes. An owner the discovery cannot describe keeps its actual base
     and earns no native credit; the reason is recorded as
     ``comparison_copy_error``. Completion is not changed.
+
+    The sizes ``config/symbols/game-us.txt`` declares are passed to the copy:
+    the reference writes a pointer into a sized symbol as ``symbol + offset``,
+    so the copy keeps that spelling of an extern there and respells it as
+    ``D_<address>`` everywhere else. Either spelling is checked against the
+    linked image. Symbol sizes are not taken from the declarations here.
     """
     image_path = 'build/game-integrated/us/game.data.bin'
-    image = manifest = functions = None
+    symbol_path = 'config/symbols/game-us.txt'
+    image = manifest = functions = declared = symbol_digest = None
     for unit, config in zip(units, configs, strict=True):
         ranges = unit.get('data_ranges') or []
         if not (unit.get('overlay') == 'game' and unit.get('kind') == 'source' and ranges
@@ -561,9 +570,12 @@ def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
             if (manifest['image']['path'] != image_path or not manifest['image']['matches_rom']
                     or hashlib.sha256(image).hexdigest() != manifest['image']['sha256']):
                 raise ValueError('GAME comparison copies require the verified linked data image')
+            # The file the reference's splat run reads its symbol sizes from.
+            declared = objdiff_data_targets.declared_data_symbols(ROOT / symbol_path)
+            symbol_digest = objdiff_targets.sha256(ROOT / symbol_path)
         raw_path = OUTPUT / unit['base_path']
         raw = raw_path.read_bytes()
-        proof_inputs = {image_path: manifest['image']['sha256']}
+        proof_inputs = {image_path: manifest['image']['sha256'], symbol_path: symbol_digest}
         if completed:
             if unit.get('linked_inputs', {}).get(image_path) != manifest['image']['sha256']:
                 raise ValueError('GAME comparison copy requires the fresh linked data image proof')
@@ -578,14 +590,14 @@ def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
                     raise ValueError('GAME comparison copy requires one verified placement per section')
                 bases[span['section']] = span['start']
                 extents[span['section']] = span['size']
-            layout = objdiff_game_candidate.Layout.placed(bases, extents)
+            layout = objdiff_game_candidate.Layout.placed(bases, extents, declared_extents=declared)
             origin = 'integrated_object'
         else:
             if functions is None:
                 functions = objdiff_data_targets.registered_game_function_symbols(
                     ROOT, code_start=objdiff_targets.origin('game'), code_size=0x1000000)
             try:
-                described = game_c_only_layout(unit, raw, manifest, functions)
+                described = game_c_only_layout(unit, raw, manifest, functions, declared)
             except objdiff_candidate.AnnotationError as error:
                 unit['comparison_copy_error'] = str(error)
                 continue
