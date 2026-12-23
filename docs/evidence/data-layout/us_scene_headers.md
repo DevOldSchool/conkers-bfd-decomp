@@ -11,8 +11,8 @@ folders written before this change need
 the earlier 6,292-byte subset.
 
 Bank `15` contains 69 slots, of which 67 hold uncompressed two-child scene
-containers. This reconstruction owns **6,292 bytes** beyond the already credited
-552-byte outer directory:
+containers. Before the ruling of 2026-12-24 this reconstruction owned **6,292
+bytes** beyond the already credited 552-byte outer directory (7,096 since):
 
 | Component | Bytes |
 | --- | ---: |
@@ -21,8 +21,10 @@ containers. This reconstruction owns **6,292 bytes** beyond the already credited
 | 226 lookup IDs | 452 |
 | Generated minimum eight-byte alignment | 480 |
 
-The remaining **804 bytes** are twelve unexplained bytes per header. They stay
-in preserved backing and receive no credit. The codec exposes no raw-byte field.
+The remaining **804 bytes** are twelve unexplained bytes per header. Until the
+ruling of 2026-12-24 they stayed in preserved backing and received no credit;
+since then they are the twelve named `unconsumed_XX` fields described below. The
+codec exposes no raw-byte field.
 
 ## Native ownership and types
 
@@ -99,8 +101,8 @@ Changed or missing child inputs fail without replacement; explicit
 `./conker asset-directories recover --part bank15` backs up the whole parent
 before recovery. Make tracks child edits and deletions.
 
-The actual `asset_bank_15.o` contains the freshly encoded supported spans and
-preserved unknown bytes. The report verifies that whole object against the
+The actual `asset_bank_15.o` contains the freshly encoded supported spans
+(before the ruling of 2026-12-24 also 804 preserved unknown bytes; none since). The report verifies that whole object against the
 current source reconstruction and independent ROM, then compares only disjoint
 owned spans. Mutating an uncredited backing byte still fails whole-object
 validation; it cannot silently receive credit.

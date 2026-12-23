@@ -434,7 +434,7 @@ class CylinderTerminatorOriginalTests(unittest.TestCase):
         for family, ranges, size in (('record-alignment', 1971, 3504), ('group-reference-slot', 511, 668 + 6132)):
             manifest, _ = inputs.reviewed(backing, expected, family)
             self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (ranges, size))
-        # Ruling of 2026-12-24: the derived halfword reproduces all 511 groups.
+        # Ruling of 2026-12-24: child 2 word 1C (511) and child 8 members 06 and 08 (337 each), generated zero.
         manifest, _ = inputs.reviewed(backing, expected, 'unconsumed-zero-members')
         self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (511 + 2 * 337, 2044 + 1348))
         self.assertEqual(sum(row['record_count'] for row in expected['entries'] if row['child'] == 8), 337)

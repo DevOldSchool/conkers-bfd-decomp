@@ -1,4 +1,4 @@
-# US scene record alignment, group slot 1 and group word 4 (RULING 4)
+# US scene record alignment, group slots and unread members (RULING 4 and the ruling of 2026-12-24)
 
 Accepted under **RULING 4 (2026-12-20, maintainer)**. The round-43 bank-`0C`
 review declined these three families because none meets the ordinary credit
@@ -66,8 +66,9 @@ records bytes `10..11` are element 1 of that array and already belong to
 `assets/scenes/fields`. In the 334 one-member records the same element is
 unread; it is generated as zero. Editing a group's member list in
 `records.json` moves the ownership: a group that gains a member owns its
-element as a scene field and the slot-1 span disappears (the reviewed ranges
-then no longer match and the build stops, as for any field-extent change).
+element as a scene field, and the generated zero span then starts at the next
+slot (under RULING 4 alone the slot-1 span disappeared). The reviewed ranges
+then no longer match and the build stops, as for any field-extent change.
 
 **Not proved:** that the unread element must be zero. **Not covered:** bytes
 `12..23` (B2, 6,132 bytes): no record uses more than two members and no code
@@ -86,7 +87,9 @@ the used ones is generated as zero from the member count (1 in 334 records, 2 in
 **The capacity of eight slots is inferred, not proved.** It is the 24-byte stride
 minus the array base 8, divided into 16-bit references. No code bounds the count,
 no record uses more than two members, and a run-time watch saw no read of these
-bytes. No native evidence was added since RULING 4.
+bytes in the 481 records that a run loaded; the 30 records of entry 62 were never
+loaded ([run-time reads](us_unreconstructed_runtime_reads.md)). No native evidence
+was added since RULING 4.
 
 ## C. Group word 4
 
@@ -148,8 +151,10 @@ The bytes are the named member `unconsumed_word_1C`. It is zero in all 511
 records. It is generated and never stored in a source, and a nonzero value is
 refused. `func_150039E0` loads 24 members of the record and never these bytes.
 `scripts/model_placement_codec.py` already constrained the same lane to zero for
-the 727 bank-`0B` records of the same type; both now take the member from
-`scene_field_codec.ZERO_MEMBERS`.
+the 727 bank-`0B` records of the same type. It does so through its zero-filled
+record buffer and a round-trip comparison, without naming the member; only its
+list of constrained offsets, which the bank-`0B` test reads, now takes the member
+from `scene_field_codec.ZERO_MEMBERS`. Bank `0B` behaviour is unchanged.
 
 **Not proved:** its purpose, which is unknown. It is not called padding: the next
 member (`20`) is four-byte aligned, so alignment does not explain the gap. That it
@@ -179,9 +184,9 @@ both readings.
 - `scripts/scene_field_codec.py`: child-4 records carry
   `{"members": [...], "unconsumed_state_04": int}`; the field is packed big
   endian at record offset 4 between the count and the references.
-- `scripts/scene_layout_codec.py` / `scene_layout_inputs.py`: two derived
-  families, `record-alignment` and `group-reference-slot`, with no source file
-  of their own. They read `scene-directories/directories.json` (where each
+- `scripts/scene_layout_codec.py` / `scene_layout_inputs.py`: under RULING 4,
+  two derived families, `record-alignment` and `group-reference-slot`, with no
+  source file of their own (four since the ruling of 2026-12-24; see below). They read `scene-directories/directories.json` (where each
   child is) and `records.json` (record counts; member counts for B1), validate
   them with the scene-field encoder and emit zero spans. Their input hashes are
   the same keys and digests the scene bank already contributes, so receipts
@@ -212,7 +217,8 @@ until `./conker scene-fields recover` has run. Only `records.json` and
 
 ## Verification
 
-- `build/host-python/bin/python3` against the US ROM: `record-alignment`
+- RULING 4 record (2026-12-20), before the ruling of 2026-12-24 widened the
+  slot unit: `build/host-python/bin/python3` against the US ROM: `record-alignment`
   1,971 ranges / 3,504 bytes and equal to the round-43 `spans-alignment.json`;
   `group-reference-slot` 334 ranges / 668 bytes, each a prefix of a round-1
   slot span; the 511 new word-4 field ranges equal the round-1

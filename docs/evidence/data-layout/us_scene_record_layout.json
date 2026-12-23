@@ -62,6 +62,7 @@
       "unit": {
         "name": "assets/scenes/group-reference-slot",
         "key": "scene-group-reference-slot",
+        "state": "as accepted under RULING 4 on 2026-12-20; ruling_2026_12_24.group_reference_slots_2_7 gives the present unit",
         "format": "scene-group-reference-slot-1-v1",
         "ranges": 334,
         "bytes": 668,
@@ -113,7 +114,13 @@
   },
   "total_bytes": 6216,
   "not_covered": {
-    "child_7": 240
+    "B2_group_bytes_12_23": 6132,
+    "without_candidate": {
+      "child_2_1C_1F": 2044,
+      "child_8_6_11": 2022,
+      "child_4_halfword_0": 1022,
+      "child_7": 240
+    }
   },
   "scene_field_typed_bytes_after": 44411,
   "ruling_2026_12_24": {

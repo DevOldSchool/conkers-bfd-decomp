@@ -1,4 +1,8 @@
-"""Native typed fields within bounded US scene records; unexplained bytes stay raw."""
+"""Native typed fields within bounded US scene records.
+
+A byte no code reads is either left to another unit or, where a maintainer ruling names it,
+a stored `unconsumed_XX` field whose purpose is unknown (child 8 halfword 0A).
+"""
 from __future__ import annotations
 import struct
 try:
