@@ -517,17 +517,22 @@ a physical address that raises a TLB refill exception in the game.
 How it works:
 
 - Execution hooks sit on `osPiRawStartDma` (`0x10023850`), `osEPiRawStartDma`
-  (`0x10023930`) and `func_1000480C` (`0x1000480C`). `func_10004514` uses the last one,
-  programmed I/O, for every read under 200 bytes, so a DMA hook alone misses the scene
-  headers and most small scene tables.
-- Each transfer is mapped onto the map's ROM ranges. A transfer that holds a whole range
-  of a watched group gets one read breakpoint over its RAM copy. Compressed streams are
-  logged as loaded but a watch on them only shows the inflater.
+  (`0x10023930`) and `func_1000480C` (`0x1000480C`). The first two are the routines the
+  PI manager calls, so every `osPiStartDma` passes through them. `func_10004514` uses the
+  last one, programmed I/O, for every read under 200 bytes, so a DMA hook alone misses
+  the scene headers and most small scene tables. Not hooked, because they carry code or
+  single words: the DMA in the TLB-miss pager `func_10005C2C`, `osPiRawReadIo`
+  (`0x100267A0`) and the inline word read at `0x15001A78`.
+- Each transfer is mapped onto the map's ROM ranges, and every transfer that touches a
+  range is logged. A transfer that holds a whole range of a watched group gets one read
+  breakpoint over its RAM copy; a transfer that holds only part of a range is logged
+  and counted as a partial load, not watched. Compressed streams are logged as loaded
+  but a watch on them only shows the inflater.
 - The emulator reports memory accesses by aligned word. The tool decodes the load
   instruction at the reported PC with the live base register, so `lb`, `lh`, `lw`,
   `lwl`/`lwr` and `lwc1` are resolved to their exact bytes.
-- A watch closes at the next scene load (`func_15007B3C`) or when a later transfer
-  overwrites the buffer, and writes a `watch-closed` record: every reading PC, its
+- A watch on bank 0C or bank 15 data closes at the next scene load (`func_15007B3C`);
+  any watch closes when a later transfer overwrites its buffer. Closing writes a `watch-closed` record: every reading PC, its
   instruction, a count and the offsets it read. Reads of credited neighbours are the
   positive control. A read that overlaps an uncredited range is also written at once as
   `uncredited-read`, with registers and how much of the buffer still equals the ROM.
@@ -538,8 +543,9 @@ Options:
 
 - `--press start:length:buttons[:x:y]` writes the controller state at `0x1501BC10`,
   directly after `osContGetReadData`; times are vertical interrupts.
-- `--force-scenes 0,1,2` stores what `func_1501C730(6, scene, 0, 0, 1)` stores, so the
-  main loop loads each scene in turn and stays `--scene-ticks` in it. This exercises the
+- `--force-scenes 0,1,2` stores what `func_1501C730(6, scene, 0, 0, 1)` stores, without
+  its call of `func_1501C53C`, so the main loop loads each scene in turn and stays
+  `--scene-ticks` in it. This exercises the
   loaders and the idle frames of a scene, not the play that normally leads there. Some
   scenes hang when entered this way; the tool records `hang` and stops, and the caller
   restarts with the remaining scenes.
@@ -551,6 +557,8 @@ Options:
 
 `--summarise trace.jsonl ... --output build/.../summary.json` reduces recorded traces to
 coverage per group and the instructions that read each table; it does not run the game.
+
+The watch sees CPU loads only. It does not see DMA, or reads by the RSP and RDP.
 
 A silent run counts only together with its controls: the same record must show the range
 loaded and neighbouring fields read. Record the scenes, the inputs and the number of

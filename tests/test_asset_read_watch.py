@@ -20,7 +20,7 @@ class AssetReadWatchTest(unittest.TestCase):
             (0x95090002, "lhu t1,2(t0)", 0x2, 0x4),      # lhu t1, 2(t0)
             (0x8841002C, "lwl at,44(v0)", 0x2C, 0x30),   # lwl covers the rest of its word
             (0x9841002F, "lwr at,47(v0)", 0x2C, 0x30),   # lwr covers the start of its word
-            (0xC5040020, "lwc1 a0,32(t0)", 0x20, 0x24),
+            (0xC5040020, "lwc1 f4,32(t0)", 0x20, 0x24),
         )
         for word, text, low, high in cases:
             with self.subTest(text=text):
@@ -64,6 +64,7 @@ class AssetReadWatchTest(unittest.TestCase):
             records = [
                 {"ev": "scene-load", "scene": 5, "vi": 10},
                 {"ev": "transfer", "rom": 100, "size": 48, "whole_ranges": {"bank0C-child4-00": 2}},
+                {"ev": "transfer", "rom": 884, "size": 17, "whole_ranges": {}},
                 {"ev": "watch-closed", "fixed": None, "groups": ["bank0C-child4-00"], "scene": 5, "vi_from": 10, "vi_to": 70,
                  "reads": 9, "uncredited_reads": 0, "undecoded": 0,
                  "by_pc": [{"pc": "150174F4", "insn": "lhu t0,2(a3)", "count": 9, "offsets": [2, 26]}]},
@@ -73,7 +74,8 @@ class AssetReadWatchTest(unittest.TestCase):
             (root / "trace.jsonl").write_text("\n".join(json.dumps(item) for item in records) + "\n{\"ev\": \"tr", encoding="utf-8")
             summary = watch.summarise([str(root / "trace.jsonl")], str(root / "map.json"))
         group = summary["groups"]["bank0C-child4-00"]
-        self.assertEqual((3, 2, [2], 1, 60, 9, 0), (group["ranges"], group["ranges_loaded"], group["ranges_never_loaded"],
+        self.assertEqual((3, 2, [2], [], 1, 60, 9, 0), (group["ranges"], group["ranges_loaded"], group["ranges_partly_loaded"],
+                                                    group["ranges_never_touched"],
                                                     group["scenes_watched"], group["vi_watched"],
                                                     group["reads_of_other_bytes"], group["reads_of_uncredited_bytes"]))
         self.assertEqual([{"pc": "150174F4", "insn": "lhu t0,2(a3)", "count": 9, "offsets": [2]}],

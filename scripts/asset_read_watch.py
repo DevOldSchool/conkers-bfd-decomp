@@ -3,8 +3,9 @@
 """Watch run-time CPU reads of asset storage that is not reconstructed yet.
 
 This is an in-process Mupen64Plus front-end (ctypes on the core's debugger API).  It
-hooks the three routines through which the game reads the cartridge, maps every
-transfer onto the uncredited ROM ranges of
+hooks the routines through which the game loads asset data (the two raw DMA routines
+that the PI manager calls and the game's programmed-I/O reader), maps every transfer
+onto the uncredited ROM ranges of
 ``docs/evidence/data-layout/us_unreconstructed_storage.json`` and places a read
 breakpoint on each loaded copy that holds a watched range.  Each CPU load from such a
 copy is decoded from its instruction to the exact bytes it reads.  Loads of credited
@@ -84,7 +85,8 @@ def decode_load(word: int, base_value: int) -> tuple[str, int, int] | None:
         low, high = address & ~7, address + 1
     else:
         low, high = address, address + width
-    text = "%s %s,%d(%s)" % (name, REGISTERS[(word >> 16) & 31], offset, REGISTERS[base])
+    target = (word >> 16) & 31
+    text = "%s %s,%d(%s)" % (name, "f%d" % target if name.endswith("c1") else REGISTERS[target], offset, REGISTERS[base])
     return text, low, high
 
 
@@ -116,6 +118,10 @@ def ranges_in_transfer(
     return found
 
 
+# Tables of these banks are loaded per scene and freed with it; other watched buffers (audio
+# stream and sound bank data) live until a later transfer overwrites them.
+SCENE_BANKS = ("bank0C", "bank15")
+
 # Record stride of each watched table; a bank 15 container is not an array of records.
 RECORD_STRIDE = {"bank0C-child2-1C": 68, "bank0C-child4-00": 24, "bank0C-child4-0C": 24, "bank0C-child8-06": 24}
 
@@ -127,6 +133,7 @@ def summarise(paths: list[str], map_path: str) -> dict[str, Any]:
     longest = max(item[1] - item[0] for item in ranges)
     totals = collections.Counter(item[2] for item in ranges)
     loaded: dict[str, set[int]] = collections.defaultdict(set)
+    touched: dict[str, set[int]] = collections.defaultdict(set)
     scenes: dict[str, set[int]] = collections.defaultdict(set)
     numbers: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
     readers: dict[str, dict[tuple[str, str], dict[str, Any]]] = collections.defaultdict(dict)
@@ -149,6 +156,7 @@ def summarise(paths: list[str], map_path: str) -> dict[str, Any]:
                 run["forced"].append(record["scene"])
             elif event == "transfer":
                 for start, end, group, index in ranges_in_transfer(ranges, starts, longest, record["rom"], record["size"]):
+                    touched[group].add(index)
                     if start >= record["rom"] and end <= record["rom"] + record["size"]:
                         loaded[group].add(index)
             elif event == "watch-closed" and record["fixed"] is None:
@@ -183,7 +191,8 @@ def summarise(paths: list[str], map_path: str) -> dict[str, Any]:
     groups = {}
     for group in sorted(totals):
         groups[group] = {"ranges": totals[group], "ranges_loaded": len(loaded[group]),
-                         "ranges_never_loaded": [index for index in range(totals[group]) if index not in loaded[group]][:64],
+                         "ranges_partly_loaded": sorted(touched[group] - loaded[group]),
+                         "ranges_never_touched": [index for index in range(totals[group]) if index not in touched[group]],
                          "scenes_watched": len(scenes[group]), **{key: numbers[group][key] for key in (
                              "watches", "vi_watched", "reads_of_other_bytes", "reads_of_uncredited_bytes", "undecoded_reads")}}
     tables = {table: [{"pc": pc, "insn": text, "count": entry["count"], "offsets": sorted(entry["offsets"])}
@@ -367,7 +376,7 @@ def run(args: argparse.Namespace) -> int:
         if remove:
             remove_breakpoint(watch.low, watch.high, 2)
             watches.remove(watch)
-        rows = [dict(pc="%08X" % pc, insn=text, count=sum(offsets.values()), offsets=sorted(offsets)[:400])
+        rows = [dict(pc="%08X" % pc, insn=text, count=sum(offsets.values()), offsets=sorted(offsets)[:4096])
                 for (pc, text), offsets in sorted(watch.by_pc.items())]
         log(ev="watch-closed", why=why, rom=watch.rom, ram="%08X" % watch.ram, size=watch.size, via=watch.via,
             fixed=watch.fixed, scene=watch.scene, vi_from=watch.first_vi, vi_to=state["vi"], reads=watch.reads,
@@ -376,6 +385,8 @@ def run(args: argparse.Namespace) -> int:
 
     def on_transfer(rom_offset: int, ram: int, size: int, caller: int, via: str) -> None:
         state["transfers"] += 1
+        if rom_offset >= 0x10000000:
+            rom_offset &= 0x0FFFFFFF   # a cartridge bus address instead of a ROM offset
         ram |= 0x80000000
         low = ram & 0x1FFFFFFF
         for watch in watches[:]:
@@ -386,11 +397,10 @@ def run(args: argparse.Namespace) -> int:
         if not found:
             return
         inside = [item for item in found if item[0] >= rom_offset and item[1] <= rom_offset + size]
-        if inside or size > 32:
-            log(ev="transfer", n=state["transfers"], rom=rom_offset, size=size, ram="%08X" % ram, ra="%08X" % caller,
-                via=via, scene=state["scene"], vi=state["vi"],
-                whole_ranges=dict(collections.Counter(item[2] for item in inside)),
-                partial_ranges=dict(collections.Counter(item[2] for item in found if item not in inside)))
+        log(ev="transfer", n=state["transfers"], rom=rom_offset, size=size, ram="%08X" % ram, ra="%08X" % caller,
+            via=via, scene=state["scene"], vi=state["vi"],
+            whole_ranges=dict(collections.Counter(item[2] for item in inside)),
+            partial_ranges=dict(collections.Counter(item[2] for item in found if item not in inside)))
         selected = [item for item in inside if item[2] in watch_groups]
         if not selected:
             return
@@ -413,11 +423,12 @@ def run(args: argparse.Namespace) -> int:
         word = core.DebugMemRead32(pc)
         decoded = decode_load(word, register((word >> 21) & 31))
         if decoded is None or not (decoded[1] & 0x1FFFFFFC) <= physical < ((decoded[2] + 3) & 0x1FFFFFFC):
+            # Not a load this tool decodes: count the whole accessed word, so that it cannot hide a read.
             watch.undecoded += 1
             if watch.undecoded <= 10:
                 log(ev="read-undecoded", pc="%08X" % pc, access="%08X" % accessed.value, word="%08X" % word,
                     scene=state["scene"], vi=state["vi"])
-            return
+            decoded = ("undecoded %08X" % word, 0x80000000 | physical, (0x80000000 | physical) + 4)
         text, low, high = decoded
         low_physical, high_physical = low & 0x1FFFFFFF, high & 0x1FFFFFFF
         relative = low_physical - (watch.ram & 0x1FFFFFFF)
@@ -479,7 +490,7 @@ def run(args: argparse.Namespace) -> int:
         elif pc == SCENE_LOAD:
             scene = int.from_bytes(memory(NEXT_SCENE, 4), "big")
             for watch in watches[:]:
-                if watch.fixed is None:
+                if watch.fixed is None and all(item[2].startswith(SCENE_BANKS) for item in watch.uncredited):
                     close_watch(watch, "next scene load")
             state.update(scene=scene, scene_vi=state["vi"], poked=None, beat=state["vi"])
             log(ev="scene-load", scene=scene, vi=state["vi"], transfers=state["transfers"])
@@ -544,6 +555,7 @@ def run(args: argparse.Namespace) -> int:
                         core.DebugMemWrite32(NEXT_SCENE, scene)  # D_800BE9F4 = arg1
                         core.DebugMemWrite8(0x800DD2C0, 0)       # D_800DD2C0[0] = arg2
                         core.DebugMemWrite8(0x800BE615, 2)       # D_800BE615 = 2
+                        core.DebugMemWrite16(0x800D2132, 0)      # D_800D2132 = 0; func_1501C53C() is not called
                         state["poked"] = (scene, vi)
                         log(ev="forced-scene", scene=scene, vi=vi)
                 elif vi - state["scene_vi"] >= args.scene_ticks:
