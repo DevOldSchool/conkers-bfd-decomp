@@ -280,6 +280,7 @@ segments:
       - [0xAD960, c, game/game_DAE10]
       - [0xAD9A0, c, game/game_DAE50]
       - [0xADAF0, c, game/game_DAFA0]
+      - [0xAE2A0, c, done/game/game_DB750]
       - [0xAE5B0, c, done/game/game_DBA60]
       - [0xAEEB0, c, done/game/game_DC360]
       - [0xAF200, c, done/game/game_DC6B0]

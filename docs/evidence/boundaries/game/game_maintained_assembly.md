@@ -5,8 +5,9 @@ Evidence kind: `structural_analysis`. The GAME routines recorded as
 [audit](../original_asm_audit.md). This note records how their units get
 maintained source, in the way main's did
 ([main note](../main/main_maintained_assembly.md)). The routines stay
-`original_asm`. They are not matched C and enter no C count. No state and no
-span boundary changes.
+`original_asm`. They are not matched C and enter no C count. No routine's
+state or span changes. One unit boundary does, by a maintainer ruling of
+2026-12-23: `game_DAFA0` was split at `0xAE2A0` (see below).
 
 ## Route
 
@@ -24,7 +25,12 @@ span boundary changes.
 - **Scaffold:** `src/game/<unit>.c` keeps its `GLOBAL_ASM` lines. It is the
   inventory and `verify-original-asm` reference.
 - **Only units whose members are all `original_asm`** can take this route.
-  `game_DAFA0` and `game_215960` also hold matched C and are left as they are.
+  `game_DAFA0` held matched C as well until it was split at `0xAE2A0` on
+  2026-12-23 (a maintainer ruling, recorded in
+  [the unit's boundary evidence](families/game_raw_exception_entry_family.md#split-at-0xae2a0-maintainer-ruling-2026-12-23));
+  its two routines now take this route and the C functions are
+  `src/done/game/game_DB750.c`. `game_215960` also holds matched C and is
+  left as it is.
   The four units of the five provisional float helpers are left out.
 
 ## What the report credits, and when

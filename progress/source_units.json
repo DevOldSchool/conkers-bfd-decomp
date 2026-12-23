@@ -17761,20 +17761,40 @@
       },
       "functions": [
         "func_150ADAF0",
-        "func_150AE280",
-        "func_150AE2A0",
-        "func_150AE35C",
-        "func_150AE36C"
+        "func_150AE280"
       ],
       "integration": "mixed",
       "regions": {
         "us": {
-          "end": "0xAE5B0",
+          "end": "0xAE2A0",
           "start": "0xADAF0",
-          "state": "in_progress"
+          "state": "raw_asm"
         }
       },
       "source": "src/game/game_DAFA0.c"
+    },
+    {
+      "boundary_evidence": {
+        "us": {
+          "kind": "structural_analysis",
+          "reference": "docs/evidence/boundaries/game/families/game_raw_exception_entry_family.md",
+          "reviewed": true
+        }
+      },
+      "functions": [
+        "func_150AE2A0",
+        "func_150AE35C",
+        "func_150AE36C"
+      ],
+      "integration": "c",
+      "regions": {
+        "us": {
+          "end": "0xAE5B0",
+          "start": "0xAE2A0",
+          "state": "complete"
+        }
+      },
+      "source": "src/done/game/game_DB750.c"
     },
     {
       "boundary_evidence": {

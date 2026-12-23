@@ -91981,7 +91981,7 @@
           "vram": "0x150AE2A0"
         }
       },
-      "source": "src/game/game_DAFA0.c",
+      "source": "src/done/game/game_DB750.c",
       "symbol": "func_150AE2A0"
     },
     {
@@ -91999,7 +91999,7 @@
           "vram": "0x150AE35C"
         }
       },
-      "source": "src/game/game_DAFA0.c",
+      "source": "src/done/game/game_DB750.c",
       "symbol": "func_150AE35C"
     },
     {
@@ -92017,7 +92017,7 @@
           "vram": "0x150AE36C"
         }
       },
-      "source": "src/game/game_DAFA0.c",
+      "source": "src/done/game/game_DB750.c",
       "symbol": "func_150AE36C"
     },
     {
