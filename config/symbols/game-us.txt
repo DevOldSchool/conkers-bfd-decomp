@@ -405,8 +405,11 @@ D_8009030C = 0x8009030C; // size:0x4
 D_80090324 = 0x80090324; // size:0x34
 D_80090394 = 0x80090394; // size:0xC
 D_800903A0 = 0x800903A0; // size:0xC
-D_8009055C = 0x8009055C; // size:0xC
-D_8009057C = 0x8009057C; // size:0xC
+// type:u32 on the two records below and on D_8008F9AC: code reads their
+// halfwords or floats, so the disassembly would write them as shorts or
+// floats and their pointer word would carry no relocation.
+D_8009055C = 0x8009055C; // type:u32 size:0xC
+D_8009057C = 0x8009057C; // type:u32 size:0xC
 D_800907D4 = 0x800907D4; // size:0xC
 D_800907E0 = 0x800907E0; // size:0xC
 D_80090B60 = 0x80090B60; // size:0x9B4
@@ -448,6 +451,7 @@ D_80088988 = 0x80088988; // size:0x1
 D_80088B10 = 0x80088B10; // size:0x1
 D_8008D684 = 0x8008D684; // size:0x8
 D_8008F9A4 = 0x8008F9A4; // size:0x6
+D_8008F9AC = 0x8008F9AC; // type:u32 size:0xB4
 D_8008FA60 = 0x8008FA60; // size:0x8
 D_8008FD70 = 0x8008FD70; // size:0x1
 D_8008FD74 = 0x8008FD74; // size:0x1
