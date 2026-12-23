@@ -33,6 +33,37 @@ def linked_object(spec: dict) -> str:
     return 'build/us/asm/us/' + str(maintained_source(spec['source']).relative_to('src').with_suffix('.o'))
 
 
+def linked_unit_text(path: Path, obj: Object32, members: list[tuple[str, int]], start: int,
+                     size: int, symbols: dict[str, int], output: Path) -> bytes:
+    """Link a unit of several routines alone at its address and return its text.
+
+    The single-routine proof admits one function and its padding. A unit with
+    several members is one text section instead: every member must be defined
+    once, in that section, at its registered offset, and the section must be
+    exactly the unit.
+    """
+    text = [index for index, section in enumerate(obj.sections)
+            if section[1] == 1 and section[2] & 4 and len(obj.section(index))]
+    if len(text) != 1 or len(obj.section(text[0])) != size or size % 4:
+        raise ValueError('maintained assembly unit is not one text section of the reviewed extent')
+    for name, offset in members:
+        found = [s for table in obj.symbols.values() for s in table if s[0] == name]
+        if len(found) != 1 or found[0][3] != text[0] or found[0][1] != offset:
+            raise ValueError('maintained assembly member is not at its registered address: ' + name)
+    script = output.with_suffix('.ld')
+    script.write_text(f"SECTIONS {{ .text 0x{start:X} : SUBALIGN(4) {{ *(.text) }} }}\n"
+                      + ''.join(f'{name} = 0x{value:X};\n' for name, value in sorted(symbols.items())))
+    subprocess.run(['mips-linux-gnu-ld', '-T', str(script), '-o', str(output.with_suffix('.elf')),
+                    str(path)], check=True, capture_output=True, text=True)
+    subprocess.run(['mips-linux-gnu-objcopy', '-O', 'binary', '--only-section=.text',
+                    str(output.with_suffix('.elf')), str(output.with_suffix('.bin'))],
+                   check=True, capture_output=True, text=True)
+    payload = output.with_suffix('.bin').read_bytes()
+    if len(payload) != size:
+        raise ValueError('linked maintained assembly unit is truncated')
+    return payload
+
+
 def prepare_candidate(spec: dict, root: Path, output: Path) -> dict:
     """Freshly assemble maintained source and prove its full allocated ROM span."""
     overlay = spec.get('overlay', 'debugger')
@@ -77,8 +108,15 @@ def prepare_candidate(spec: dict, root: Path, output: Path) -> dict:
             definitions[name] = int(name[5:], 16)
         else:
             raise ValueError('maintained assembly has an unreviewed external symbol: ' + name)
-    payload = linked_aliases.linked_span(candidate, obj, spec['original_asm_members'][0],
-        start, size, definitions, directory / 'maintained-linked', reference=False, padding=True)
+    offsets = spec.get('original_asm_member_offsets')
+    if len(spec['original_asm_members']) == 1:
+        payload = linked_aliases.linked_span(candidate, obj, spec['original_asm_members'][0],
+            start, size, definitions, directory / 'maintained-linked', reference=False, padding=True)
+    else:
+        if not offsets or len(offsets) != len(spec['original_asm_members']):
+            raise ValueError('maintained assembly unit needs the registered offset of every member')
+        payload = linked_unit_text(candidate, obj, list(zip(spec['original_asm_members'], offsets)),
+            start, size, definitions, directory / 'maintained-linked')
     expected = code[start - base:start - base + size]
     proof = objdiff_targets.verify_linked_bytes(payload, expected, f'maintained {overlay} assembly')
     return {'assembly_source': source.as_posix(),
@@ -99,7 +137,9 @@ def qualify(spec: dict, runtime_inputs: dict, root: Path, *, output: Path | None
     members = [by_id[name] for name in spec['original_asm_members']]
     start, end = spec['start'], spec['end']
     cursor = start + objdiff_targets.origin(overlay)
+    offsets = []
     for member in members:
+        offsets.append(cursor - start - objdiff_targets.origin(overlay))
         original_asm.validate_metadata(member)
         region = member['regions']['us']
         if (member.get('overlay') != overlay or member['source'] != spec['source']
@@ -128,7 +168,8 @@ def qualify(spec: dict, runtime_inputs: dict, root: Path, *, output: Path | None
         proofs[member['symbol']] = proof
         path = state.nonmatching_asm_path(member['source'], member['regions']['us']['symbol'])
         reference_inputs[Path(path).as_posix()] = objdiff_targets.sha256(root / path)
-    candidate = prepare_candidate(spec, root, output or root / 'build/us/objdiff-report')
+    candidate = prepare_candidate({**spec, 'original_asm_member_offsets': offsets}, root,
+                                  output or root / 'build/us/objdiff-report')
     source_inputs.update(candidate.pop('maintained_source_inputs'))
     linked_inputs = candidate.pop('maintained_linked_inputs')
     return {**candidate, 'complete': True, 'original_asm_completion_verified': True,

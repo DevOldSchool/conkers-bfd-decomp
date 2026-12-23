@@ -172,6 +172,44 @@ class MaintainedAssemblyProofTests(unittest.TestCase):
                         self.assertTrue(result['maintained_assembly_proof']['matches_original'])
                         self.assertEqual(result['assembly_source'], 'src/debugger/tlb.s')
 
+    def test_unit_of_several_routines_is_proven_whole_with_each_member_placed(self):
+        good = ('.set noreorder\n.text\n.globl f\nf:\njal g\nnop\njr $ra\nnop\n'
+                '.globl g\ng:\njr $ra\nnop\nnop\nnop\n')
+        rom = bytes.fromhex('0c00204c' '00000000' '03e00008' '00000000' '03e00008' '00000000'
+                            '00000000' '00000000')
+        for edit, offsets, error in (
+            (good, [0, 16], None),
+            (good, [0, 12], 'not at its registered address'),
+            (good.replace('.globl g\ng:', 'g_moved:\n.globl g\ng = f'), [0, 16], 'not at its registered address'),
+            (good.replace('jal g', 'jal f'), [0, 16], 'differs from original bytes'),
+            (good + 'nop\n' * 4, [0, 16], 'full reviewed extent'),
+            (good, None, 'registered offset of every member'),
+        ):
+            with self.subTest(error=error, offsets=offsets), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                shutil.copy(ROOT / 'Makefile', root / 'Makefile')
+                source = root / 'src/main/init_8120.s'
+                source.parent.mkdir(parents=True)
+                (root / 'config/symbols').mkdir(parents=True)
+                (root / 'config/symbols/us.txt').write_text('')
+                (root / 'include').mkdir()
+                linked = root / 'build/us/asm/us/8120.o'
+                linked.parent.mkdir(parents=True)
+                source.write_text(edit)
+                subprocess.run(['mips-linux-gnu-as', '-W', '-EB', '-march=vr4300', '-mabi=32',
+                    '-I', 'include', '-o', str(linked), 'src/main/init_8120.s'], cwd=root, check=True)
+                spec = {'source': 'src/main/init_8120.c', 'key': 'main/008120', 'overlay': 'main',
+                        'start': 0x8120, 'end': 0x8140, 'original_asm_members': ['f', 'g'],
+                        **({'original_asm_member_offsets': offsets} if offsets else {})}
+                with patch.object(original.rom_span, 'code_image',
+                                  return_value=(b'\0' * 0x8120 + rom, 0x80000000, 'rom')):
+                    if error:
+                        with self.assertRaisesRegex(ValueError, error):
+                            original.prepare_candidate(spec, root, root / 'report')
+                    else:
+                        result = original.prepare_candidate(spec, root, root / 'report')
+                        self.assertEqual(result['maintained_assembly_proof']['bytes'], 32)
+
     def test_address_label_relocations_still_require_exact_rom_bytes(self):
         source_text = ('.set noreorder\n.text\n.globl f\n.type f,@function\nf:\n'
                        'lui $t0,%hi(D_160038AC)\naddiu $t0,$t0,%lo(D_160038AC)\n'

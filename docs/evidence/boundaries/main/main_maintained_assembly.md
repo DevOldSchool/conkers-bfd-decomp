@@ -49,8 +49,14 @@ accepts a main unit, under the same checks:
 - the maintained file is assembled afresh through `make assemble-maintained`
   and is byte-identical to the object the runtime link uses;
 - that object, linked alone at its address, equals the ROM over the whole
-  unit, padding included;
-- the fresh main data runtime proof exists.
+  unit, padding included. A unit of one routine uses the debugger's check
+  (one function and its padding). A unit of several routines is checked as one
+  text section of exactly the unit's size, with every registered member
+  defined once at its registered offset;
+- the fresh proof of the runtime image exists. Main and the debugger are
+  linked into one image (`conker.us.elf`); the report rebuilds it and checks it
+  against the ROM during debugger data preparation, and a main unit reuses
+  that proof.
 
 `scripts/objdiff_report.py` plans a main unit this way only when
 `src/main/<unit>.s` exists, so the three units still extracted are reported as
@@ -101,8 +107,15 @@ decompilation.
   proof run with the real assembler and linker) and `tests/test_project_state*.py`
   (129 tests) pass. The full suite and `verify-batch` had not completed when
   this was written.
-- **`./conker objdiff report`:** not yet run on this branch. Until it is, the
-  main path of the report code is covered by unit tests only.
+- **`./conker objdiff report`:** the first two runs failed in the new main
+  path (no main data proof to reuse; a linked-bytes check that admitted one
+  function per unit) and both were fixed. In the third run all 922 report
+  objects were built and the four main units qualified: each maintained
+  candidate equals the runtime linker input and its linked bytes equal the ROM
+  (96, 1,936, 3,984 and 3,920). That run then stopped in asset preparation
+  with "reference ROM changed during report preparation", while another
+  session's report was running on the same Docker VM; the ROM file is
+  unchanged. The report totals are therefore not yet confirmed.
 
 ## Reproduction
 

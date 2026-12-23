@@ -374,9 +374,17 @@ def prepare_storage(rebuilt: list[dict], configs: list[dict]) -> tuple[list[dict
 
 
 def runtime_from_data(units: list[dict], overlay: str = 'debugger') -> dict[str, str]:
-    """Reuse the fresh ROM proof established by an overlay's data preparation."""
+    """Reuse the fresh ROM proof of the runtime image established by data preparation.
+
+    Main and the debugger are linked into one image, conker.us.elf. Debugger
+    data preparation rebuilds that image, checks it against the ROM and records
+    its hash on each of its source placements. A main unit is part of the same
+    image, so it reuses exactly that proof; no other overlay has one.
+    """
+    if overlay not in ('debugger', 'main'):
+        raise ValueError(f'no runtime image proof exists for {overlay} original assembly')
     path = 'build/us/original-assets/conker.us.elf'
-    owners = [u for u in units if u.get('overlay') == overlay
+    owners = [u for u in units if u.get('overlay') == 'debugger'
               and u.get('kind') == 'source_placement']
     proofs = {u.get('linked_inputs', {}).get(path) for u in owners}
     if (not owners or any(not u.get('data_completion_verified') for u in owners)
