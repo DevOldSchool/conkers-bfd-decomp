@@ -220,7 +220,7 @@ void func_151BF0C8(f32 *arg0) {
 
 typedef struct Game1EC390Animation {
     void *primary;
-    void *secondary[2];
+    ScreenEffect *secondary[2];
     f32 timer;
     f32 amount;
     u8 flags;
@@ -446,14 +446,14 @@ void func_151BF81C(TimedEffect *arg0) {
         else *(f32 *)((u8 *)animation->primary + 0x58) = 79.0f;
     }
     if (animation->secondary[0] != NULL) {
-        *(f32 *)((u8 *)animation->secondary[0] + 0x10) = ((amount * -85.0f + 150.0f) / 1.0f + 48.0f) - 12.0f;
-        if (D_800D2458 != 0) *(f32 *)((u8 *)animation->secondary[0] + 0x14) = -15.0f;
-        else *(f32 *)((u8 *)animation->secondary[0] + 0x14) = -62.0f;
+        animation->secondary[0]->x = ((amount * -85.0f + 150.0f) / 1.0f + 48.0f) - 12.0f;
+        if (D_800D2458 != 0) animation->secondary[0]->y = -15.0f;
+        else animation->secondary[0]->y = -62.0f;
     }
     if (animation->secondary[1] != NULL) {
-        *(f32 *)((u8 *)animation->secondary[1] + 0x10) = ((amount * -85.0f + 150.0f) / 1.0f + 48.0f) + 12.0f;
-        if (D_800D2458 != 0) *(f32 *)((u8 *)animation->secondary[1] + 0x14) = -15.0f;
-        else *(f32 *)((u8 *)animation->secondary[1] + 0x14) = -62.0f;
+        animation->secondary[1]->x = ((amount * -85.0f + 150.0f) / 1.0f + 48.0f) + 12.0f;
+        if (D_800D2458 != 0) animation->secondary[1]->y = -15.0f;
+        else animation->secondary[1]->y = -62.0f;
     }
     animation->timer -= D_800BE9A4;
     if (animation->timer < 0.0f) {
@@ -464,7 +464,7 @@ void func_151BF81C(TimedEffect *arg0) {
 
 typedef struct Game1EC390Resources {
     void *primary;
-    void *secondary[2];
+    ScreenEffect *secondary[2];
 } Game1EC390Resources;
 
 typedef struct {

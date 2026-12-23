@@ -1280,7 +1280,7 @@ void func_15169850(void *arg0, u8 arg1, s32 *arg2, u8 *arg3, u8 *arg4) {
  */
 void func_15167C58(s32, Game1944C0RenderInput *, s32);
 struct Game1944C0MovingEffect;
-struct Game182140Sprite;
+struct ScreenEffect;
 void *func_15168118(void *, struct Game1944C0MovingEffect *, s16);
 /* Draw callbacks of other units: game_functions.h has no Gfx type. */
 Gfx *func_150C56A4(Gfx *, void *, s16);
@@ -1289,7 +1289,7 @@ Gfx *func_150E28DC(Gfx *, struct Game10EF60Effect *, s16);
 Gfx *func_151067B8(Gfx *, u8 *, s16);
 Gfx *func_1513CBF0(Gfx *, struct Game169510DrawOwner *, s16);
 Gfx *func_1513DB00(Gfx *, struct Game169510Effect *, s16);
-Gfx *func_15154D80(Gfx *, struct Game182140Sprite *, s16);
+Gfx *func_15154D80(Gfx *, struct ScreenEffect *, s16);
 Gfx *func_15155CFC(Gfx *, struct Game182C30Effect *, s16);
 Gfx *func_15157420(Gfx *, struct Game1844C0RenderActor *, s16);
 Gfx *func_15166268(Gfx *, u8 *, s32);

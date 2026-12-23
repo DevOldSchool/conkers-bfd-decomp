@@ -153,7 +153,7 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
     GameFC9E0SpawnPacket packet;
     GameFC9E0Motion motion;
     GameFC9E0State *state;
-    GameFC9E0Actor *result;
+    ScreenEffect *result;
     s8 i;
     u8 flags;
     u32 random;
@@ -209,7 +209,7 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
                 packet.flags = random | 1 | flags | 8 | 0x10 | 0x20;
                 result = func_1515548C(&packet, 0xD, 0, 0, 0x10, arg0->unk_C, arg0->unk_1);
                 if (result != NULL) {
-                    func_10022EC0(&result->state, &motion, 0x10);
+                    func_10022EC0(result + 1, &motion, 0x10);
                 }
             }
             phase = state->phase;

@@ -460,20 +460,19 @@ typedef struct ScreenEffect {
     u16 flags;
     s16 fadeTime;
     s16 fadeRate;
-    u8 unk_2A;              // row of D_8008AD04
-    u8 env[4];              // this colour and prim: unk_50 and unk_51 pick which one is drawn as which
+    u8 unk_2A;              // row of D_8008AD04; func_151555AC also looks for effects by it
+    u8 env[4];              // this colour and prim: primMode and envMode pick which one is drawn as which
     u8 prim[4];
     u8 unk_33;
-    s32 unk_34;
-    s32 unk_38;
-    s32 unk_3C;
-    s32 unk_40;
-    u8 unk_44[3];
-    u8 unk_47;
-    s32 unk_48;
-    s32 unk_4C;
-    s8 unk_50;
-    s8 unk_51;
+    s32 renderFlags;
+    s32 geometrySet;
+    s32 geometryClear;
+    s32 renderMode;         // row of D_800A4AC8
+    s32 combineMode;        // row of D_800A4BA8
+    s32 renderFlags2;
+    s32 renderFlags3;
+    s8 primMode;            // see func_151441A4
+    s8 envMode;             // see func_151442FC
     u8 unk_52[2];
     u8 view;
     u8 unk_55[3];

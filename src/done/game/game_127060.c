@@ -805,6 +805,7 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 arg2) {
             Game127060Sprite sprite;
             u8 index;
             Game127060Kinds kinds;
+            ScreenEffect *effect;
 
             kinds = D_800A1D20;
             sprite.flags = 0x29;
@@ -841,9 +842,9 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 arg2) {
             for (index = 0; index < 8; index++) {
                 sprite.x = -65.0f + index * 24.75f;
                 sprite.kind = kinds.values[index];
-                object = func_1515548C(&sprite, 14, 0, 0, 2, arg1, arg2);
-                if (object != 0) {
-                    func_10022EC0(object + 0x70, id, 2);
+                effect = func_1515548C(&sprite, 14, 0, 0, 2, arg1, arg2);
+                if (effect != 0) {
+                    func_10022EC0(effect + 1, id, 2);
                 }
             }
         }

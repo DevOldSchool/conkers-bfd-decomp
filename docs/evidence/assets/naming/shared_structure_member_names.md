@@ -154,7 +154,7 @@ original source.
 | `unk239` | `hitRuleSet` | low 7 bits: row of D_80086AA0 and D_8009A6A0, 0 none | func_1505C1E4 game_83300.c:2733-2745 replaces the action of a hit by these rules; game_981E0.c:4292 tests 5 |
 | `unk23B` | `hitActionOverride` | action that picks this actor's reaction when it is hit, in place of that of the hit; 0 off | func_1505B9C4 game_83300.c:2639-2646; game_A28B0.c:1689. Check: game_83300.c:2639-2644: it belongs to the actor that is hit, and only func_1505E7CC gets it; the hit handler (2587) and func_151E5FF4 (2597) keep the original action |
 | `unk_23C` | `defaultNearRange` | units of 8; used when nearRange is 0 | game_83300.c:572-573; set from the spawn data game_AEB40.c:669 |
-| `unk23D` | `sightRange` | units of 8; 0xFF no own limit, sight then ends at 10000 units | game_83300.c:498-502; game_64120.c:856; game_A28B0.c:967, 1126, 1654; game_AEB40.c:670; game_C4DC0.c:1010. Check: game_83300.c:498-502, 666: D_80099454 is 1e9 and D_80099464 is 1e8, both squared. effects_sight.c:1904 and 1983 read a camera: use ((struct108 *)arg0)->unk23D there |
+| `unk23D` | `sightRange` | units of 8; 0xFF no own limit, sight then ends at 10000 units | game_83300.c:498-502; game_64120.c:856; game_A28B0.c:967, 1126, 1654; game_AEB40.c:670; game_C4DC0.c:1010. Check: game_83300.c:498-502, 666: D_80099454 is 1e9 and D_80099464 is 1e8, both squared. effects_sight.c:1894 and 1983 read a camera: use ((struct108 *)arg0)->unk23D there |
 | `unk23E` | `arrivalDistance` | units of 8; the path point counts as reached inside it | game_83300.c:785, 810; game_AEB40.c:695; game_A28B0.c:1095; game_C4DC0.c:970 |
 | `unk23F` | `soughtRange` | units of 8; range of the search for soughtId | game_83300.c:622 |
 | `unk240` | `soughtId` | model id of the actors looked for | game_83300.c:624 compares it with id; game_A28B0.c:1071-1074 |
@@ -557,8 +557,8 @@ original source.
 
 | Old | New | Meaning | Evidence |
 |---|---|---|---|
-| `unk_14` | `spriteScaleX` | size of 2D drawing in this view, 1 for the full screen layout | game_476D0.c:195; game_182140.c:155-157; game_6EA90.c:165, 367; game_C2350.c:249 |
-| `unk_18` | `spriteScaleY` | the same for y | game_476D0.c:196; game_182140.c:156-158; game_6EA90.c:166, 369; game_C2350.c:250 |
+| `unk_14` | `spriteScaleX` | size of 2D drawing in this view, 1 for the full screen layout | game_476D0.c:195; game_182140.c:119-121; game_6EA90.c:165, 367; game_C2350.c:249 |
+| `unk_18` | `spriteScaleY` | the same for y | game_476D0.c:196; game_182140.c:120-122; game_6EA90.c:166, 369; game_C2350.c:250 |
 | `unk_1C` | `zoomedSpriteScaleX` | spriteScaleX * tan(base field of view / 2) / tan(field of view / 2) * scale of the projection matrix; for sprites in the world, whose size is divided by w | game_138520.c:41-42; game_15D730.c:301; game_C2350.c:246. Check: game_138520.c:38-42 also multiplies by arg3 (field84, down to 0.06 in the first-person zoom, camera_camera.c:1657-1659), so the member itself need not grow as the field of view shrinks; size / w does, as func_15047F00 scales w by the same factor |
 | `unk_20` | `zoomedSpriteScaleY` | the same for y | game_138520.c:46-47; game_15D730.c:302; game_C2350.c:247. Check: as unk_1C (game_138520.c:43-47); stays right with the new comment of unk_1C |
 | `unk_7C` | `tangentPerPixelX` | tangent of half the base field of view / half the width | game_476D0.c:199-201; game_138520.c:42 |
