@@ -221,18 +221,24 @@ pools.
 | Address | Definition | Evidence |
 | --- | --- | --- |
 | `0x8002C240` | `const SoundVariant D_8002C240[20][5]` (400 bytes) | address at `0x80011EE4` in `func_80011EB8`, indexed by group (20 bytes) and variant (4 bytes) |
-| `0x8002C3D0` | `const u16 D_8002C3D0[20]` (40 bytes) | not referenced by native code |
+| `0x8002C3D0` | `const u16 D_8002C3D0[20]` (40 bytes) | no reference in main, GAME or debugger assembly |
 | `0x8002C3F8` | `0.01f`, `0.1f` | `lwc1` at `0x8000F278`, `0x8000F298` |
 | `0x8002C400` | `367.0f`, `0.3f` | `lwc1` at `0x80011A48`, `0x80011A98` |
 
 The 40 bytes at `0x8002C3D0` lie between the unit's table and its first
 literal, so by the order rule they are a `const` object of this unit. No
 `%lo` row in the main, GAME or debugger reference names them; their type is
-unknown beyond 20 halfwords (the last two are zero and are not padding: the
-next literal is already on a four-byte boundary at `0x8002C3F4`). The
-definition only reproduces the ROM bytes. The 20 rows of the variant table are
-a count, not a proven bound: `func_80011EB8` does not check its index, and 20
-rows are what fits before `0x8002C3D0`. The last eight bytes
+unknown beyond halfwords. The zero halfword at `0x8002C3F4` is not padding,
+because a literal could start there; the one at `0x8002C3F6` may be a 20th
+element or alignment, so the count is 19 or 20. The definition only
+reproduces the ROM bytes.
+
+The 20 rows of the variant table are not a proven bound. The index is
+`func_8510F8CC(arg0)`, which is `arg0 & 0x1F` in GAME, so rows 20 and 21 are
+reachable in principle, and 40 bytes are exactly two rows. Read as rows they
+make no sense, though: the first sounds would be 7500, 9000, 22000 and 16382,
+above the limit `0x6E2` that `func_8000F568` checks, and the fifth variant
+would not be the `{ 683, 4 }` of every other used row. The last eight bytes
 (`0x8002C408`-`0x8002C410`) are section padding.
 
 Each of the three units was compiled with the pinned flags and linked alone at

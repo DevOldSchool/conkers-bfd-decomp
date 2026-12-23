@@ -1495,7 +1495,7 @@ typedef struct {
     u16 count;
 } SoundVariant;
 
-/* Five variants for each of 20 sound groups: first sound and how many follow it. */
+/* Five variants for each of 20 sound groups: first sound and how many to choose from. */
 const SoundVariant D_8002C240[20][5] = {
     { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
     { { 602, 4 }, { 596, 4 }, { 600, 2 }, { 595, 1 }, { 683, 4 } },
@@ -1519,9 +1519,9 @@ const SoundVariant D_8002C240[20][5] = {
     { { 646, 4 }, { 640, 4 }, { 644, 2 }, { 639, 1 }, { 683, 4 } },
 };
 
-/* Twenty 16-bit values that no code refers to. They lie between the variant
- * table and this unit's float literals, so they are this unit's. Their type
- * and purpose are not known. */
+/* 16-bit values that no code refers to. They lie between the variant table
+ * and this unit's float literals, so they are this unit's. Their type and
+ * purpose are not known; the last element may be alignment instead. */
 const u16 D_8002C3D0[20] = {
     0, 10000, 7500, 11000, 9000, 11000, 22000, 16384, 9000, 11000,
     9000, 9000, 16382, 9000, 9000, 9000, 9000, 9000, 0, 0,
