@@ -1,5 +1,6 @@
 #include "types.h"
 #include "globals.h"
+#include "rom_range.h"
 
 /*
  * Reviewed source unit: src/game/game_143DE0.c
@@ -201,14 +202,8 @@ typedef struct Game143DE0MorphAnim {
     u8 frames;
 } Game143DE0MorphAnim;
 
-typedef struct Game143DE0RomRange {
-    s32 start;
-    s32 end;
-} Game143DE0RomRange;
-
 s32 func_10003C40(s32, s32, s32, s32);
 void func_10004514(s32, s32, s32, s32);
-extern Game143DE0RomRange D_8002AAD0[];
 extern Game143DE0MorphAnim D_80089320[];
 
 void func_15116EA4(Game143DE0Morph *arg0) {

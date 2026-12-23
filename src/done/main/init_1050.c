@@ -1,5 +1,6 @@
 #include "types.h"
 #include "globals.h"
+#include "rom_range.h"
 
 /*
  * Reviewed source unit: src/main/init_1050.c
@@ -34,16 +35,10 @@
 #define queue_end D_80043ED0
 #endif
 
-/* A range of the ROM. */
-typedef struct RomRange {
-    u8 *start;
-    u8 *end;
-} RomRange;
-
 /* The ROM range GAME loads a bank from, by bank number: the first runs from
  * the GAME archive index to the debugger, the second is empty. GAME
  * func_15116EA4 reads it. */
-RomRange D_8002AAD0[2] = { { &D_42450, &D_19EA88 } };
+RomRange D_8002AAD0[2] = { { (s32)&D_42450, (s32)&D_19EA88 } };
 /* Set by the pre-NMI thread and by GAME; read by the TLB code and the pre-NMI thread. */
 u8 D_8002AAE0 = 0;
 u8 D_8002AAE4 = 0;
