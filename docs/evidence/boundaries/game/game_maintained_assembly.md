@@ -76,6 +76,71 @@ bytes. With `src/game/game_D4C20.s`:
   28 function bytes, labelled `Original assembly`. Matched code is 2,139,656
   bytes, 28 more than before; matched data is unchanged at 64,882,259.
 
+## All units
+
+27 units have maintained source: the 26 whose members were all original
+assembly, and `game_DAFA0` after its split. They hold 69 routines (42,448
+registered bytes) and the sine table of `game_D5650` (2,096 bytes). Each
+file was written by one author and checked against the instructions by a
+different reader; every finding was applied. The report counts a routine's
+bytes without the zero padding outside its symbol.
+
+| Unit | US range | Routines | Report: matched of counted code bytes |
+| --- | --- | ---: | ---: |
+| `game_45880` | `0x183D0:0x186D0` | 2 | 760 of 760 |
+| `game_D0F20` | `0xA3A70:0xA50C0` | 6 | 5,700 of 5,700 |
+| `game_D2570` | `0xA50C0:0xA5B90` | 5 | 2,756 of 2,756 |
+| `game_D3040` | `0xA5B90:0xA6210` | 3 | 1,664 of 1,664 |
+| `game_D36C0` | `0xA6210:0xA6860` | 5 | 1,608 of 1,608 |
+| `game_D3D10` | `0xA6860:0xA6FA0` | 1 | 1,848 of 1,848 |
+| `game_D4450` | `0xA6FA0:0xA7770` | 6 | 1,988 of 1,988 |
+| `game_D4C20` | `0xA7770:0xA7790` | 1 | 28 of 28 |
+| `game_D4C40` | `0xA7790:0xA7960` | 1 | 460 of 460 |
+| `game_D4E10` | `0xA7960:0xA7B80` | 4 | 536 of 536 |
+| `game_D5030` | `0xA7B80:0xA7BC0` | 1 | 56 of 56 |
+| `game_D50C0` | `0xA7C10:0xA7CB0` | 1 | 148 of 148 |
+| `game_D51B0` | `0xA7D00:0xA7DA0` | 1 | 148 of 148 |
+| `game_D52A0` | `0xA7DF0:0xA8050` | 1 | 600 of 600 |
+| `game_D5500` | `0xA8050:0xA81A0` | 1 | 332 of 332 |
+| `game_D5650` | `0xA81A0:0xAA470` | 5 | 8,912 of 8,912 |
+| `game_D7920` | `0xAA470:0xAA4D0` | 1 | 96 of 96 |
+| `game_D7980` | `0xAA4D0:0xAB1F0` | 7 | 3,352 of 3,352 |
+| `game_D86A0` | `0xAB1F0:0xAC9C0` | 3 | 6,088 of 6,088 |
+| `game_D9E70` | `0xAC9C0:0xAD770` | 2 | 3,492 of 3,492 |
+| `game_DAC20` | `0xAD770:0xAD780` | 1 | 4 of 4 |
+| `game_DAC30` | `0xAD780:0xAD8B0` | 2 | 292 of 292 |
+| `game_DAE10` | `0xAD960:0xAD9A0` | 1 | 56 of 56 |
+| `game_DAE50` | `0xAD9A0:0xADAF0` | 4 | 324 of 324 |
+| `game_DAFA0` | `0xADAF0:0xAE2A0` | 2 | 1,960 of 1,960 |
+| `game_DF260` | `0xB1DB0:0xB1E20` | 1 | 112 of 112 |
+| `game_128970` | `0xFB4C0:0xFB8C0` | 1 | 1,012 of 1,012 |
+| 27 units | | 69 | 44,332 of 44,332 |
+
+Left out: the four units of the five provisional float helpers
+(`game_D5070`, `game_D5250`, `game_DAD60`, `game_DADB0`; 320 counted bytes)
+and `game_215960`, where the 64 zero bytes of `func_151EF000` share a unit
+with matched C.
+
+Checks on 2026-12-23 at the tip that merges `origin/main` `48f16b19`, with
+main and GAME objects rebuilt from nothing:
+
+- `./conker build`, `./conker game-build` and `./conker build --all --assets`
+  pass;
+- `./conker test` in four parts: 4,091 tests pass, 44 skipped;
+- `./conker objdiff report` passes: code 2,246,000 of 2,246,388 bytes matched
+  (2,191,768 before this work), data 64,985,950 of 65,120,512 (unchanged);
+  the `original_assembly` category is 54,924 of 54,924. No unit scores lower
+  than in the reports of the two branches the baseline was merged from;
+- `./conker verify-batch` on the 24 main routines, the 69 GAME routines and
+  the three C functions of `game_DB750`: `BATCH_COMPLETE`;
+- `./conker rules` on the 32 changed C files: 3 functions with matching
+  bytes, 2 matched under the rules, the 16 R4 findings `func_150AE36C` had
+  before the split, nothing new.
+
+The 388 code bytes the report still leaves unmatched are the five float
+helpers (76, 76, 76, 48 and 44), `func_151EF000` (64) and the four counted
+bytes of main's zero words at `0x226B0`.
+
 ## Reproduction
 
 ```sh
