@@ -77,7 +77,7 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `D_80095CC4` | `u8[15]` | 0xF | the file's last object; padding follows |
 | `D_80095CE0` | `GroundSpriteTexture[69]` | 0x2B2 | code reads members of an entry by their own addresses; padding follows |
 | `D_800A9020` | `Game1D92F0Selection[6]` | 0x1E | code reads the second and fourth byte of a row by their own addresses; two padding bytes follow |
-| `D_800A925C`, `D_800A5760`, `D_800A5770`, `D_800A6060`, `D_8008FA60`, `D_8008D684`, `D_80087280` | as defined | 0xC, 0x8, 0x8, 0xC, 0x8, 0x8, 0x8 | each is its file's last object, and the zero bytes after it are the padding of the section |
+| `D_800A925C`, `D_800A5760`, `D_800A5770`, `D_800A6060`, `D_8008FA60`, `D_8008D684`, `D_80087280`, `D_80087414` | as defined | 0xC, 0x8, 0x8, 0xC, 0x8, 0x8, 0x8, 0x14 | each is its file's last object, and the zero bytes after it are the padding of the section |
 | `D_800A2CD0`, `D_800A2CE8`, `D_800A2CEC`, `D_800A2D04` | `u8[7][3]`, `u8[1][3]`, `u8[7][3]`, `u8[7][3]` | 0x15, 0x3, 0x15, 0x15 | padding follows each |
 | `D_8009FC84`, `D_8009FC8C` | `s16[3]`, `s32[3]` | 0x6, 0xC | padding follows the first; code reads the low half of each word of the second |
 | `D_800A0938`, `D_800A094C` | `u8[6][3]` each | 0x12 | two padding bytes follow each; nothing names the second |
@@ -149,13 +149,13 @@ relocation.
 | `game_data_8008FD70.c` | `.data 0x8008FD70`-`0x8008FEED` (placed to `0x8008FEF0`) | 381 | `game_20B0D0`, `game_20AE20`, `game_20B050`, `game_215960` and 37 earlier units (named below) | 42 menu variables, the twelve mode callbacks, the 16 player slots, three tables of the 23 options and four tables by page and by team |
 | `game_data_80088720.c` | `.data 0x80088720`-`0x80088740` | 32 | `game_E5E90`, `game_E6A10`, `game_35EC0` | two actor pointers, a position, three sound ids |
 | `game_data_800886F0.c` | `.data 0x800886F0`-`0x800886FB` (placed to `0x80088700`) | 11 | `effects/light` | three colours |
-| `game_data_80087410.c` | `.data 0x80087410`-`0x80087414` | 4 | `game_CCD00` | four bytes, of which one is read |
+| `game_data_80087410.c` | `.data 0x80087410`-`0x80087428` (placed to `0x80087430`) | 24 | `game_CCD00` | four bytes, of which one is read, and a string without a reader |
 | `game_data_80088B10.c` | `.data 0x80088B10` (placed to `0x80088B20`) | 1 | `game_200930`, through `D_8008FC94` | one byte |
 | `game_data_80087260.c` | `.data 0x80087260`-`0x80087288` (placed to `0x80087290`) | 40 | `game_20B0D0`, `game_447B0`, `game_A9D90`, `game_215960`, `game_BC510`, `game_CCD00`, `game_34F20` | four match settings, 16 slot kinds, eight bytes by player count |
 | `game_data_80088980.c` | `.data 0x80088980`-`0x80088989` (placed to `0x80088990`) | 9 | `game_10CD70`, `game_10D7B0`, `game_3BA70`, `game_3D9A0` | a flag, three indices, an index |
 | `game_data_80089320.c` | `.data 0x80089320`-`0x8008946C` (placed to `0x80089470`) | 332 | `game_143DE0`, `game_1478C0`, `game_1483E0` | two morph animation entries, 24 texture sequences, two scroll records |
 | `game_data_80089470.c` | `.data 0x80089470`-`0x800894B4` (placed to `0x800894C0`) | 68 | 15 units (the matrix; named below), `camera/camera`, `game_32740` | the identity matrix and a frame counter |
-| `game_data_800859A0.c` | `.data 0x800859A0`-`0x800859C8` | 40 | `game_6EA90`, `game_70200`, `game_6CEA0`, `game_197F20` | the five-command text display list |
+| `game_data_800859A0.c` | `.data 0x800859A0`-`0x800859E0` | 64 | `game_6EA90`, `game_70200`, `game_6CEA0`, `game_197F20` | the five-command text display list and 24 bytes without a reader |
 
 `game_data_800A3880.c`: `func_151336A8` of `game_15F680` reads
 `D_800A3880[index]` and passes the word to `func_1502B6BC` as an asset index of
@@ -966,14 +966,15 @@ beyond the last definition (`0x800886FB`), which is alignment, as is the byte
 after each of the first two colours.
 
 `game_data_80087410.c`: `func_1509F850` of `game_CCD00` tests and clears the
-byte at `0x80087411`; the three bytes around it have no reader and are
-defined as the rest of that word. The word follows `game_C2350`'s two display
-lists; it rests on position. The 28 bytes after it, `0x80087414`-`0x80087430`,
-are read by no code and are left unowned: the 20-byte string
-`"<NO TASK NAME SET!>"` at `0x80087414` and eight zero bytes up to
-`game_C9EC0`'s table. No code or data word refers to the string, so the file
-does not define it. The file's placement is the four defined bytes; the linked
-section's own padding up to `0x80087420` is not compared with the ROM.
+byte at `0x80087411`; the three bytes around it have no reader and are defined
+as the rest of that word. The word follows `game_C2350`'s two display lists; it
+rests on position. The 20-byte string `"<NO TASK NAME SET!>"` at `0x80087414`
+has no reader either: no code or data word refers to it. It is defined and
+marked "not read". An earlier revision left them undefined; the GAME link then
+fails, because the file's section is padded to the next 16-byte address and the
+link check refuses non-zero ROM bytes under padding. Whether unread bytes may
+be defined is an open question for the maintainer. The eight zero bytes after
+the string, up to `game_C9EC0`'s table, are the padding of the file's section.
 
 `game_data_80088B10.c`: one byte, 9, at a 16-byte address, which nothing
 names but the pointer `D_8008FC94[1]` of `game_200930`; `func_151D57F8`
@@ -1030,19 +1031,19 @@ its 8-byte alignment leaves after the scroll records of
 `game_142560` and `game_14F8F0` reads either, and the twelve zero bytes after
 the counter are left to the file's padding.
 
-`game_data_800859A0.c`: the display list that `func_150417AC` of
-`game_6EA90`, `func_15043384` of `game_70200`, `func_1503FB40` of
-`game_6CEA0` and `func_1516C934` of `game_197F20` call before drawing text:
-pipe sync, other mode, tile, combine, end. Its count is its end command. The
-24 bytes after it, `0x800859C8`-`0x800859E0`, are read by no code and are left
-unowned: four words `0x45800000` (`4096.0f` if they are floats) at
-`0x800859C8` and the bytes `10 1F` with six zero bytes at `0x800859D8`. No
-code or data word refers to them, so the file does not define them; its
-placement is the 40 bytes of the list, and the linked section's own padding up
-to `0x800859D0` is not compared with the ROM. The list starts on the
-16-byte address where `game_6EA90`'s block ends, after eight zero bytes, and
+`game_data_800859A0.c`: the display list that `func_150417AC` of `game_6EA90`,
+`func_15043384` of `game_70200`, `func_1503FB40` of `game_6CEA0` and
+`func_1516C934` of `game_197F20` call before drawing text: pipe sync, other
+mode, tile, combine, end. Its count is its end command. The 24 bytes after it,
+`0x800859C8`-`0x800859E0`, are read by no code or data word: four words
+`0x45800000` (`4096.0f` if they are floats) at `0x800859C8` and the bytes `10
+1F` with six zero bytes at `0x800859D8`. They are defined and marked "not
+read". An earlier revision left them undefined; the GAME link then fails,
+because the file's section is padded to the next 16-byte address and the link
+check refuses non-zero ROM bytes under padding. Whether unread bytes may be
+defined is an open question for the maintainer. The list starts on the 16-byte
+address where `game_6EA90`'s block ends, after eight zero bytes, and
 `game_70200`'s placed data starts at `0x800859E0`; the two units are adjacent
-objects. The zero bytes look like `game_6EA90`'s end padding, which would
-make the list the start of `game_70200`'s `.data`, but an unread 8-byte
-variable in their place would keep it in `game_6EA90`'s; all 40 bytes rest
-on position.
+objects. The zero bytes look like `game_6EA90`'s end padding, which would make
+the list the start of `game_70200`'s `.data`, but an unread 8-byte variable in
+their place would keep it in `game_6EA90`'s; all 64 bytes rest on position.

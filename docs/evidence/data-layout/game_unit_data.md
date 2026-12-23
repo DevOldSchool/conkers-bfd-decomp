@@ -424,10 +424,10 @@ its `extern`s. `0x80085998`-`0x8008599F` are zero. The display list at
 `0x800859A0`, which this unit, `game_6CEA0`, `game_70200` and `game_197F20` all
 use, and the unreferenced words after it (four `f32` 4096.0 and
 `0x101F0000 0`, through `0x800859DF`) can belong to `game_6EA90` or
-`game_70200`, so the end is placed at `0x800859A0`. The display list is
-defined in the data file `game_data_800859A0.c`
-([GAME data files](game_data_files.md)); the unreferenced words after it
-(`0x800859C8`-`0x800859DF`) are left unowned.
+`game_70200`, so the end is placed at `0x800859A0`; they are defined in the
+data file `game_data_800859A0.c` ([GAME data files](game_data_files.md)), the
+unreferenced words after the list (`0x800859C8`-`0x800859DF`) as data that
+nothing reads.
 
 `game_70200` has only its end fixed (maintainer ruling 2026-12-12, one end
 fixed), and by content, as for `game_6CEA0`: `func_15043384` counts frames in
@@ -1322,9 +1322,9 @@ declares `D_8008FD04` as the array it is.
 
 Ranges that this page gives to no unit and that now have typed data-only
 files, because the references still decide no single owner
-([GAME data files](game_data_files.md)): `0x800859A0`-`0x800859C7`
+([GAME data files](game_data_files.md)): `0x800859A0`-`0x800859DF`
 (`game_data_800859A0.c`), `0x80087260`-`0x80087287` (`game_data_80087260.c`),
-`0x80087410`-`0x80087413` (`game_data_80087410.c`), `0x800886F0`-`0x800886FA`
+`0x80087410`-`0x80087427` (`game_data_80087410.c`), `0x800886F0`-`0x800886FA`
 (`game_data_800886F0.c`), `0x80088720`-`0x8008873F` (`game_data_80088720.c`),
 `0x80088980`-`0x80088988` (`game_data_80088980.c`), `0x80088B10`
 (`game_data_80088B10.c`), `0x80089320`-`0x8008946B` (`game_data_80089320.c`),

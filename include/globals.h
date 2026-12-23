@@ -169,12 +169,15 @@ extern const Game1D6570Emitter D_800A8F24[1];
 extern const s32 D_8009FC8C[3];
 extern const u8 D_800A094C[6][3];
 extern const Game126BD0LookupRecord D_800A1C40[4];
+extern char D_80087414[20];
 extern Game10CD70Indices D_80088984;
 extern Game143DE0MorphAnim D_80089320[2];
 extern Game1478C0Sequence D_80089324[24];
 extern Game1483E0ScrollEntry D_80089444[2];
 extern s32 D_8009177C[15];
 extern s32 D_800917D8[3];
+extern f32 D_800859C8[4];
+extern u8 D_800859D8[8];
 
 /* BEGIN hoist-externs generated section: ./conker hoist-externs rewrites it */
 #include "game_vec.h"
