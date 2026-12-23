@@ -16,6 +16,23 @@
  */
 /* CONKER_COMPILE_WITH: -Olimit 2000 */
 
+/* D_800996A0: four animation numbers for each of the four held-item actions (actions 2, 19, 10 and
+ * 52, in that order), which func_15065A5C reads.
+ * D_800996C0, D_800996C8, D_800996D0: lists of animation numbers, each ended by 0, that the unit
+ * hands to the sound callback D_1000EFB4 with a sound: the sound keeps playing while the actor is in
+ * one of them.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u16 D_800996A0[4][4] = {
+    { 0x138, 0x3E, 0x3D, 0x139 },
+    { 0x138, 0x3E, 0xD9, 0x139 },
+    { 0x35, 0x3A, 0x3F, 0x5D },
+    { 0x1CD, 0x1CE, 0x1CF, 0x1D0 },
+};
+const u16 D_800996C0[4] = { 0x7C, 0x20D, 0x238, 0 };
+const u16 D_800996C8[4] = { 0x1E0, 0x253, 0x254, 0 };
+const u16 D_800996D0[3] = { 0x1A4, 0x350, 0 };
+
 typedef struct Game90840Inner {
     u8 pad0[8];
     s16 field_8;
