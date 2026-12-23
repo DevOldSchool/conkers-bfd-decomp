@@ -1660,7 +1660,7 @@ def prepare_unreferenced_normal_models(rom: bytes, *, output: Path) -> tuple[lis
 
 
 def prepare_small_storage(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]:
-    """Two whole raw objects and the alignment around bank-09 entry 447."""
+    """Two whole raw objects and bank-09 entry 447 with the alignment around it."""
     module = small_storage_build
     checked, parts = module.reviewed(ROOT)
     if checked != rom:
@@ -1682,7 +1682,7 @@ def prepare_small_storage(rom: bytes, *, output: Path) -> tuple[list[dict], list
     packed, spans, hashes = module.packed_part(ROOT, part, original)
     pairs.append(prepare_rebuilt_ranges(
         original, part, source=module.SOURCE_ROOT, packed=packed, fresh_spans=spans, hashes=hashes,
-        key='entry-alignment-01259454', name='entry-alignment/01259454',
+        key='emission-points-01259454', name='emission-points/01259454',
         linked=ROOT / ('build/us/assets/' + module.MIXED_PART + '.o'), ranges=part['rom_ranges'],
         read_hashes=lambda: module.input_hashes(ROOT, part, original), output=output))
     return [unit for unit, _ in pairs], [item for _, item in pairs]

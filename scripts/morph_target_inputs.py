@@ -1,4 +1,7 @@
-"""Editable bank-18 morph target composed into the original bank-18 linker object."""
+"""Typed bank-18 morph target composed into the original bank-18 linker object.
+
+The build fails closed: a changed target no longer reproduces the reviewed stream.
+"""
 from __future__ import annotations
 
 import hashlib

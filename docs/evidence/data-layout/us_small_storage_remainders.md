@@ -211,8 +211,8 @@ entry 447 itself is now rebuilt and credited. `small_storage_build` reads
 `bank09-entry447/points.json` (54 typed emission points in the record format of
 entries 432-452), encodes them with `model_aux_build.encode_point_records` and the
 repository's level-6 DEFLATE encoder, and generates the alignment around the
-stream; the unit `assets/entry-alignment/01259454` covers the whole 748-byte
-object. No selector names entry 447 (`D_800AB140` lists 432-452 without it) and
+stream; the unit, renamed `assets/emission-points/01259454`, covers the whole
+748-byte object. No selector names entry 447 (`D_800AB140` lists 432-452 without it) and
 no reader was found; the manifest's `status` says so. The text below describes
 the earlier alignment-only contract.
 
@@ -267,4 +267,4 @@ differs from the tested tree only by a trailing blank line removed from
   (1 skipped), `test_[rs]*.py` 328 and the new modules' tests pass. The full
   Docker suite was not run.
 
-`assets/asset_raw_1d` (144), `assets/assets_flat_gap` (15), `assets/entry-alignment/01259454` (10), `assets/backdrop-tiles/bank0D` (372) and `assets/bank-index/bank0A` (232) fully matched, 773 bytes; the `bank1D`, `bank0D`, `bank0A` and `flat-alignment` remainder units are gone, `bank09` is 738 bytes and `bank18` stays at 785.
+`assets/asset_raw_1d` (144), `assets/assets_flat_gap` (15), `assets/entry-alignment/01259454` (10; since 2026-12-23 `assets/emission-points/01259454`, 748), `assets/backdrop-tiles/bank0D` (372) and `assets/bank-index/bank0A` (232) fully matched, 773 bytes; the `bank1D`, `bank0D`, `bank0A` and `flat-alignment` remainder units are gone, `bank09` is 738 bytes and `bank18` stays at 785.

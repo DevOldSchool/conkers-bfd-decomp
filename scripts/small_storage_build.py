@@ -189,11 +189,12 @@ def build_parts(root=ROOT):
             storage_gap_inputs.ensure_flat_inputs(directory, part['layout'], original)
         elif name == MIXED_PART:
             legacy = directory / 'backing.bin'
-            if legacy.is_file() and not (directory / 'points.json').exists() \
-                    and directories.sha256(legacy.read_bytes()) == part['original_sha256']:
-                # Unedited pre-ruling bundle (preserved bytes): replace it with the typed one.
+            if (directory.is_dir() and {path.name for path in directory.iterdir()} == {'backing.bin', 'manifest.json'}
+                    and directories.sha256(legacy.read_bytes()) == part['original_sha256']):
+                # Exactly the unedited pre-ruling bundle (preserved bytes): replace it with
+                # the typed one. Anything else is left alone and fails the hash check below.
                 legacy.unlink()
-                (directory / 'manifest.json').unlink(missing_ok=True)
+                (directory / 'manifest.json').unlink()
                 directory.rmdir()
             if not directory.exists():
                 texture_build.publish_inputs(directory, mixed_files(rom, part))

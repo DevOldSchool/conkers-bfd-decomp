@@ -77,17 +77,18 @@ ten values). No literal, table or descriptor names them and no layout fits.
 
 Asked with the table of this record, the maintainer approved counting six
 items, 5,537 bytes, relayed through the coordinating session. It covers these
-items only; the other 20,050 unread bytes stay uncounted. Each item must build
+items only; the other 20,050 bytes that were put to the maintainer (unread, or
+held out by one unread field) stay uncounted. Each item must build
 from sources that state what is known, and a value whose purpose is unknown is
 named as such.
 
 | Item | Bytes | Reason it may count | Source form |
 | --- | ---: | --- | --- |
-| flat 3425 | 2,673 | RULING 5 held it because a double-width picture looked plausible; the stored rows measure 32 texels in 63 of 63 rows | PNG, RGBA16 32x64 |
-| bank18 morph target | 785 | bytes 6-9 of each record equal the vertex colours of model 9/B9 in 232 of 232 records | typed positions; tails generated from the model's typed colours; no code reads the tails |
+| flat 3425 | 2,673 | RULING 5 held it because its double-width reading also looked plausible ([structured sources](us_texture_structured_sources.md)); the stored rows measure 32 texels in 63 of 63 rows | PNG, RGBA16 32x64 |
+| bank18 morph target | 785 | bytes 6-9 of each record equal the vertex colours of model 9/B9 in 232 of 232 records | typed vertices: `position`, which the game reads, and `unconsumed_color`, bytes 6-9, which no code reads; the build checks ROM against ROM that they equal the model's colours, it does not derive them |
 | bank09 entry 447 | 738 | same format as the 20 neighbouring emission-point entries; the codec round-trips it | typed points; no selector names the entry |
-| bank02 clip tails | 735 | same frame format as the played frames of the same two clips | typed frames; the game never fetches these 14 + 1 frames |
-| bank0E spawn list 14 | 374 | 25 of 26 fields of every record have readers | typed records; byte `12` is a named field that no code reads |
+| bank02 clip tails | 735 | same frame format as the played frames of the same two clips | typed frames; the game never fetches these 14 + 1 frames, which the manifest states as stored and runtime frame counts |
+| bank0E spawn list 14 | 374 | the list uses the record format of the 68 credited lists; one byte of one record kept it out | typed records; byte `12` is the named field `unconsumed_12`, which no code reads |
 | bank17 sequence gaps | 232 | all 114 repeat the start of the sequence's own last 1,024-byte block | derived from the typed sequence; nothing reads them |
 
 All six are implemented, one commit each. Status of the checks is in the JSON
