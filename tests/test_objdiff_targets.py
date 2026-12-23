@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import struct
 import subprocess
 import sys
@@ -13,6 +14,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 import objdiff_targets as targets
+from objdiff_candidate import Elf
 
 
 def elf_fixture(extra_name=b'.data', extra_size=0):
@@ -258,6 +260,79 @@ class TargetValidationTests(unittest.TestCase):
                         self.assertTrue(verified['debugger']['matches_original'])
                         self.assertEqual(set(prepared), {s['key'] for s in specs})
                 self.assertEqual(sum(c[0] == 'mips-linux-gnu-ld' for c in commands), 3)
+
+
+class PlainOperandTests(unittest.TestCase):
+    RANGES = [*targets.LINKED_WINDOWS, (0x800292F0, targets.RDRAM_END)]
+
+    @staticmethod
+    def row(word, text):
+        return f'    /* 26728 80026728 {word} */  {text}\n'
+
+    def plain(self, *rows):
+        return targets.plain_non_address_operands(''.join(self.row(*r) for r in rows), self.RANGES)
+
+    def test_values_outside_the_link_become_their_original_immediates(self):
+        text = self.plain(('3C18A440', 'lui        $t8, %hi(D_A4400010)'),
+                          ('8F0E0010', 'lw         $t6, %lo(D_A4400010)($t8)'),
+                          ('3C018000', ' lui       $at, %hi(D_7FFFC000)'),
+                          ('244CC000', 'addiu      $t4, $v0, %lo(D_7FFFC000)'),
+                          ('25E24000', 'addiu      $v0, $t7, %lo(D_80004000)'),
+                          ('A040000F', 'sb         $zero, %lo(D_8000000F)($v0)'))
+        self.assertEqual(text, ''.join(self.row(*r) for r in (
+            ('3C18A440', 'lui        $t8, 0xA440'), ('8F0E0010', 'lw         $t6, 0x10($t8)'),
+            ('3C018000', ' lui       $at, 0x8000'), ('244CC000', 'addiu      $t4, $v0, -0x4000'),
+            ('25E24000', 'addiu      $v0, $t7, 0x4000'), ('A040000F', 'sb         $zero, 0xF($v0)'))))
+
+    def test_linked_addresses_and_reviewed_names_keep_their_relocations(self):
+        # Boot parameters, main data, GAME BSS, and each execution window
+        # including the one-past-the-end code marker.
+        for address in (0x800001A0, 0x80000300, 0x8000031C, 0x800292F0, 0x8002BE00, 0x800D0000,
+                        0x801FFFFC, 0x100071D0, 0x151FA130, 0x160036F0):
+            hi, lo = (address + 0x8000) >> 16, address & 0xFFFF
+            rows = ((f'3C01{hi:04X}', f'lui        $at, %hi(D_{address:08X})'),
+                    (f'8C22{lo:04X}', f'lw         $v0, %lo(D_{address:08X})($at)'))
+            with self.subTest(address=hex(address)):
+                self.assertEqual(self.plain(*rows), ''.join(self.row(*r) for r in rows))
+        for operand in ('%hi(osTvType)', '%hi(func_80004000)', '%hi(D_A4400010 + 0x4)', '(0x42B40000 >> 16)'):
+            rows = (('3C01A440', f'lui        $at, {operand}'),)
+            with self.subTest(operand=operand):
+                self.assertEqual(self.plain(*rows), self.row(*rows[0]))
+
+    def test_name_that_disagrees_with_its_word_is_rejected(self):
+        for row in (('3C01A440', 'lui        $at, %hi(D_A4600010)'),
+                    ('8C220014', 'lw         $v0, %lo(D_A4600010)($at)'),
+                    ('3C017FFF', 'lui        $at, %hi(D_7FFFC000)')):
+            with self.subTest(row=row), self.assertRaisesRegex(ValueError, 'differs from its original word'):
+                self.plain(row)
+
+    def test_main_image_starts_after_main_code(self):
+        ranges = targets.linked_address_ranges([
+            {'overlay': 'main', 'end': 0x3000}, {'overlay': 'main', 'end': 0x292F0},
+            {'overlay': 'game', 'end': 0x1FA130}])
+        linked = lambda address: any(a <= address < b for a, b in ranges)
+        self.assertEqual(ranges, self.RANGES)
+        for address in (0x7FFFC000, 0x80000000, 0x80000004, 0x80004000, 0x800292EC, 0x80800000,
+                        0xA0000000, 0xA4600010, 0x20000040):
+            self.assertFalse(linked(address), hex(address))
+
+    @unittest.skipUnless(shutil.which('mips-linux-gnu-as') and shutil.which('mips-linux-gnu-objcopy'),
+                         'requires pinned MIPS binutils')
+    def test_assembled_reference_holds_the_original_words_without_a_relocation(self):
+        text = self.plain(('3C18A460', 'lui        $t8, %hi(D_A4600010)'),
+                          ('8F0E0010', 'lw         $t6, %lo(D_A4600010)($t8)'),
+                          ('244CC000', 'addiu      $t4, $v0, %lo(D_7FFFC000)'),
+                          ('3C018003', 'lui        $at, %hi(D_8002BE00)'))
+        with tempfile.TemporaryDirectory() as tmp:
+            source, obj = Path(tmp) / 'a.s', Path(tmp) / 'a.o'
+            source.write_text('.set noat\n.set noreorder\n.text\n' + text)
+            subprocess.run(['mips-linux-gnu-as', '-EB', '-march=vr4300', '-mabi=32', '-o', str(obj), str(source)],
+                           check=True)
+            elf = Elf(obj.read_bytes())
+            section = elf.names.index('.text')
+            self.assertEqual(elf.payload(section)[:12].hex(), '3c18a4608f0e0010244cc000')
+            # Only the main-data operand still relocates; the constants are compared as numbers.
+            self.assertEqual([offset for (index, offset) in elf.relocations if index == section], [12])
 
 
 if __name__ == '__main__':

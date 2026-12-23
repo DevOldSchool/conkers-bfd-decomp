@@ -167,9 +167,22 @@ This follows [splat's full-disassembly
 support](https://github.com/ethteck/splat/pull/448).
 
 Targets are assembled from the complete emitted translation units, preserving
-splat's function sizes, padding, labels, and relocations. Only the existing
-GNU-as syntax normalization is applied; registered instruction spans no longer
-override report symbols. All targets in an overlay are linked at their original
+splat's function sizes, padding, labels, and relocations. Besides the existing
+GNU-as syntax normalization, one correction is applied: an operand splat named
+`%hi(D_<address>)` or `%lo(D_<address>)` becomes the immediate of its own original
+instruction word when that address lies outside everything the US link can place
+([`plain_non_address_operands`](../scripts/objdiff_targets.py)). Splat pairs any
+`lui` with a later 16-bit immediate, so device registers (`D_A4600010`), exception
+vectors (`D_80000004`) and arithmetic (`D_7FFFC000`, `D_80004000`) looked like
+symbols, while the compiled operand is a constant. The linked ranges are the
+main, GAME and debugger execution windows, libultra's absolute boot parameters,
+and RDRAM from the end of main's code; main's code itself is addressed only
+through its `0x10000000` window. The decision uses the ROM words and the link
+map, never a candidate. It makes the comparison stricter: the report ignores
+which symbol a relocation names, but compares immediates as numbers.
+Mispaired operands inside the linked ranges and missing function boundaries are
+corrected per ROM offset in the reviewed `config/relocs/` and `config/symbols/`
+files. Registered instruction spans do not override report symbols. All targets in an overlay are linked at their original
 addresses, with a size assertion for every unit. Splat's unresolved-address
 definitions supply external symbols while target definitions resolve internal
 references. The linked bytes must exactly reproduce the original main CPU-code
