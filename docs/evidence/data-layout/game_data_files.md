@@ -41,7 +41,7 @@ boundary itself is not changed here.
 
 | File | Range | Bytes | Read by | Contents |
 | --- | --- | ---: | --- | --- |
-| `game_data_80082FC0.c` | `.data 0x80082FC0`-`0x80084040` | 4,224 | eight units, through segment 8 | eleven tables of 24 two-command render-mode display lists |
+| `game_data_80082FA0.c` | `.data 0x80082FA0`-`0x80084040` | 4,256 | many units (two state words), `game_476D0` (five floats), eight units through segment 8 (tables) | two `s32`, five `f32`, eleven tables of 24 two-command render-mode display lists |
 | `game_data_800895D0.c` | `.data 0x800895D0`-`0x8008962A` (placed to `0x80089630`) | 90 | `game_15ABA0` | nine camera shake presets of ten bytes |
 | `game_data_80089630.c` | `.data 0x80089630`-`0x80089670` | 64 | `game_157840`, `game_16DC80`, `game_1A11B0`, `game_1AB530` | eight depth ranges: shift and base |
 | `game_data_8008D690.c` | `.data 0x8008D690`-`0x8008F840` | 8,624 | `game_1BA670`, through `D_8008D5E0` | 299 points, 17 definitions, 24 emitters, 16 rows of emitter pointers, six id lists, six groups, 16 records |
@@ -206,7 +206,23 @@ The `.data` table lies between `game_A28B0`'s and `game_A9D90`'s placed
 `.data`. The rule and move structures were private to `game_83300.c` and are
 now in `include/game_objects.h`.
 
-`game_data_80082FC0.c`: eleven tables at `0x80082FC0`, `0x80083140`,
+`game_data_80082FA0.c`: three parts that fit one object, between the `.data`
+of `game_45B80` and of `game_48B10`.
+
+- `D_80082FA0` and `D_80082FA4`, two `s32` that start as zero. Many units read
+  them; `func_1501A220` of `game_476D0` stores the first, `game_45B80` and
+  `game_70200` the second. Five functions (`func_1510FEA0` and `func_15111AF4`
+  of `game_13D350`, `func_1512E5F0` of `game_15BAA0`, `func_15173D00` of
+  `game_1A11B0`, `func_15184FA4` of `game_1B1600`) load a halfword at
+  `0x80082FA6` and pass it to the `s16` parameter of `func_1501A490`. That is
+  what IDO emits for passing the `s32` `D_80082FA4` to that parameter: with it
+  in place of the former `extern s16 D_80082FA6` all four units compile to the
+  ROM's bytes, so there is no separate object at `0x80082FA6`.
+- `D_80082FA8`, five `f32` (1.66, 0.83, 1.68, 1.68, 1.66) that
+  `func_1501A8C0` of `game_476D0` indexes with the same index as `D_800BE638`
+  and `D_800BE650`, which `func_15015FBC` fills in a loop of five. The zero
+  word after them, at `0x80082FBC`, is the alignment of the first table.
+- Eleven tables at `0x80082FC0`, `0x80083140`,
 `0x800832C0`, `0x80083440`, `0x800835C0`, `0x80083740`, `0x800838C0`,
 `0x80083A40`, `0x80083BC0`, `0x80083D40` and `0x80083EC0`, `0x180` bytes each.
 Every one of the 264 entries is a set-other-mode command (`0xEF`) followed by
@@ -219,10 +235,12 @@ two commands. No code reads an entry: `func_1502CCFC` (`game_58F80`),
 command; the model display lists that call into segment 8 are recorded in
 `docs/evidence/assets/models/us_asset_inventory.md`. No data word in the GAME
 data image points into the range. The tables end where `game_48B10`'s `.data`
-starts; before them stand 32 bytes that are not defined here (two words that
-many units read and five floats that `game_476D0` reads), after `game_45B80`'s
-`.data`. `game_476D0` and `game_487D0` are linked between those two units
-without `.data` placements; every reader links later.
+starts. `game_476D0` and `game_487D0` are linked between `game_45B80` and
+`game_48B10` without `.data` placements; `game_476D0` reads the five floats
+and stores the first word, and every reader of the tables links later.
+`game_45B80`'s own `.data` (one static byte) ends 16 bytes before the two
+words, and that unit stores the second; whether the words belong to its object
+is open.
 
 `game_data_800895D0.c`: `func_1512D748` of `game_15ABA0` takes
 `D_800895D0 + preset_index * 10` and converts the ten bytes, unsigned, to the

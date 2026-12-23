@@ -476,12 +476,12 @@
         }
       },
       {
-        "address": "0x80082FC0",
+        "address": "0x80082FA0",
         "section": ".data",
         "owner": {
           "sources": [
-            "src/game/data/game_data_80082FC0.c",
-            "src/done/game/data/game_data_80082FC0.c"
+            "src/game/data/game_data_80082FA0.c",
+            "src/done/game/data/game_data_80082FA0.c"
           ]
         }
       },

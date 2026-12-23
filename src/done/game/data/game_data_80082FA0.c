@@ -6,20 +6,32 @@
 #include "globals.h"
 
 /*
- * Data-only source file: US GAME .data 0x80082FC0-0x80084040 (4,224 bytes).
- * Original file unknown. The tables stand between the .data of game_45B80
- * (after the two words at 0x80082FA0 and the five floats game_476D0 reads at
- * 0x80082FA8, which are not defined here) and the .data of game_48B10
- * (0x80084040). Every reader links later than game_48B10.
+ * Data-only source file: US GAME .data 0x80082FA0-0x80084040 (4,256 bytes).
+ * Original file unknown. Two words, five floats and eleven tables stand
+ * between the .data of game_45B80 and the .data of game_48B10 (0x80084040).
+ * The zero word at 0x80082FBC is the alignment of the first table, so the
+ * three parts fit one object.
  * Candidates: game_476D0 and game_487D0, linked between those two units
- * without .data of their own, or an object of its own.
- * Read by: no code reads an entry. game_58F80 (func_1502CCFC), game_5D2C0
+ * without .data of their own; game_45B80, whose own static stands 16 bytes
+ * before and which stores the second word; or an object of its own.
+ * Read by: D_80082FA0 and D_80082FA4 by many units (59 and 20 at the last
+ * count; game_476D0 stores the first, game_45B80 and game_70200 the second);
+ * D_80082FA8 by game_476D0 (func_1501A8C0). Of the tables no code reads an
+ * entry: game_58F80 (func_1502CCFC), game_5D2C0
  * (func_150311C4), game_623D0 (func_15035D6C), game_BC510 (func_150911F4),
  * game_13F9D0 (func_151137D4), game_15F680 (func_15132B80), game_1844C0
  * (func_15157420) and game_204310 (func_151D710C) load a table's address into
  * segment 8 for the model display lists.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
+
+/* Two words of state that start as zero. Five functions pass the second to the s16 parameter of
+ * func_1501A490, which reads its low half. */
+s32 D_80082FA0 = 0;
+s32 D_80082FA4 = 0;
+
+/* A base for each of five views; func_1501A8C0 indexes it like D_800BE638 and D_800BE650. */
+f32 D_80082FA8[5] = { 1.66f, 0.83f, 1.68f, 1.68f, 1.66f };
 
 /* Eleven tables of 24 two-command display lists, each a render mode and an end. */
 Gfx D_80082FC0[24][2] = {

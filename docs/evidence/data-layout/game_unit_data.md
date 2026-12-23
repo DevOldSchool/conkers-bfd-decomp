@@ -254,8 +254,9 @@ static scores 0 apart from relocations, the `extern` form scores 1285. The ROM
 words `0x80082F90`-`0x80082FA7` are zero. `D_80082FA0` and `D_80082FA4` are
 also used by `game_40490`, `game_F5D80`, `game_15F680` and `game_1EF500`, and
 `game_476D0` reads `0x80082FA8`, so the end is placed at the first 16-byte
-boundary; whether the two words at `0x80082FA0` belong to this object stays
-open.
+boundary. The two words at `0x80082FA0` are defined in the data file
+`game_data_80082FA0.c` ([GAME data files](game_data_files.md)); whether they
+belong to this object stays open.
 
 `game_13F9D0` has only its end fixed (maintainer ruling 2026-12-12, one end
 fixed): its last referenced address is `0x80089250` and
@@ -1197,13 +1198,6 @@ declares `D_8008FD04` as the array it is.
   `s32[]` and called through casts in matched functions, so they cannot be
   defined with symbol references without retyping that code.
 
-- `game_45B80`, `game_476D0` and `game_487D0`: `0x80082FA0`-`0x80082FBF`. The
-  words at `0x80082FA0` and `0x80082FA4` (referenced by 79 units; `game_476D0`
-  stores the first, `game_45B80` takes both addresses; five functions read the
-  low half of the second as `D_80082FA6`) and the five `f32` at `0x80082FA8`
-  that only `game_476D0` reads lie between `game_45B80`'s placed extent and
-  the eleven render-mode tables at `0x80082FC0`-`0x8008403F`, which have a
-  data file of their own ([GAME data files](game_data_files.md)).
 - `game_49D30`, `game_50D20` and `game_50D80`: `0x80084100`-`0x8008410F`, the
   entry `func_15023870` (`game_50D20`) that `func_1501D348` reads as
   `D_800840FC[1]`, then zero.
