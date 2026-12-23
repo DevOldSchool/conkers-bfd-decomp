@@ -22,8 +22,62 @@ s32 func_151DDB94(s32);
 void func_151DDBA0(void);
 void func_151E2834(void);
 
-/* This unit's .data runs from 0x8008FEF0 to 0x8008FFC0. game_unit_data.md records
- * the evidence. Most of it is defined just before the functions that use it. */
+void func_151DDC20(void);
+void func_151DE6D4(void);
+void func_151DE81C(void);
+void func_151DE8E8(void);
+void func_151DE8F0(void);
+void func_151E4264(void);
+void func_151E43DC(void);
+void func_151E4DD8(void);
+void func_151E4E64(void);
+void func_151E4EE8(void);
+void func_151E82B8(void);
+void func_151E83E8(void);
+
+/* This unit's .data runs from 0x8008FDE0 to 0x8008FFC0. game_unit_data.md records
+ * the evidence. Most of it from 0x8008FEF0 on is defined just before the functions that use it.
+ *
+ * 0x8008FDE0-0x8008FEF0: menu state that this unit and others read. The start is the 16-byte address at or
+ * below the mode callback table D_8008FDEC, which holds twelve functions of this unit and which func_151E51EC
+ * indexes with the menu mode; the variables below 0x8008FDE0 are not defined here. */
+s8 D_8008FDE0 = 0;
+s8 D_8008FDE4 = 0;
+f32 D_8008FDE8 = 0.0f;
+/* Twelve entries are what fits before D_8008FE1C; the reader does not bound the mode. */
+void (*D_8008FDEC[12])(void) = {
+    func_151DDC20, func_151DE81C, func_151DE8E8, func_151DE8F0,
+    func_151E4E64, func_151E4264, func_151E43DC, func_151E4EE8,
+    func_151E82B8, func_151E83E8, func_151E4DD8, func_151DE6D4,
+};
+/* Two scale factors that only game_70200, game_BC510 and game_215960 read. */
+f32 D_8008FE1C = 1.0f;
+f32 D_8008FE20 = 1.0f;
+s32 D_8008FE24 = 0;
+s8 D_8008FE28 = 0;
+s8 D_8008FE2C = 0;
+s8 D_8008FE30 = 0;
+u8 D_8008FE34 = 0;
+f32 D_8008FE38 = 0.0f;
+f32 D_8008FE3C = 0.0f;
+s8 D_8008FE40 = 1;
+/* The 16 player slots: -1 free, -2 reserved. */
+s8 D_8008FE44[16] = { 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+/* The default, the lowest and the highest value of each of the 23 options; game_20AE20 reads all three. */
+s8 D_8008FE54[23] = { 0, 0, 3, 10, 3, 0, 0, 5, 0, 0, 0, 0, 0, 5, 0, 0, 2, 1, 20, 0, 1, 0, 1 };
+s8 D_8008FE6C[23] = { 0, 0, 1, 2, 1, 0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0 };
+s8 D_8008FE84[23] = { 2, 1, 5, 10, 5, 4, 10, 20, 1, 2, 4, 1, 2, 20, 1, 1, 4, 1, 40, 1, 1, 0, 1 };
+/* The number of rule sets on each menu page; eight entries are what fits before D_8008FEA4. */
+s8 D_8008FE9C[8] = { 1, 1, 1, 5, 1, 2, 2, 0 };
+/* Per team (index -(team + 1) of a rule record at D_800AB68C, which reaches 7): a mask, a row of four bytes
+ * and one more byte. The eight rows of each are what fits; no record has the team of row 6. */
+s32 D_8008FEA4[8] = { 0x815, 0x815, 0x815, 0x831, 0x5C0, 0x4380, 0x23800, 0 };
+s8 D_8008FEC4[8 * 4] = {
+    0, 2, 11, 4, 0, 2, 11, 4, 0, 2, 11, 4, 4, 5, 0, 11,
+    6, 7, 8, 10, 7, 8, 9, 14, 13, 12, 11, 11, 0, 0, 0, 0,
+};
+s8 D_8008FEE4[8] = { 0, 0, 0, 0, 0, 1, 0, 1 };
+s8 D_8008FEEC = 0;
 s8 D_8008FEF0 = 0;
 
 void func_151DDC20(void) {
@@ -1446,7 +1500,7 @@ void func_151E1214(void) {
         D_800E0A95 = alpha;
     }
     func_1504332C(0xFF, 0xFF, 0xFF, alpha);
-    limits = D_800AB74C[D_8008FEE3[-D_800AB690[D_8008FDD4->rules * 10 + 1]]];
+    limits = D_800AB74C[D_8008FEE4[-D_800AB690[D_8008FDD4->rules * 10 + 1] - 1]];
     limit = *(limits - 1 + D_8008FE40);
     for (i = 0; i < D_8008FE40; i++) {
         if (D_8008FE44[i] >= 0) {

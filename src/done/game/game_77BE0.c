@@ -952,3 +952,69 @@ void func_1504C9E4(struct127 *arg0, s8 arg1, u8 arg2) {
         }
     }
 }
+
+/*
+ * This unit's .data section, 0x80086000-0x800860C0 (maintainer ruling 2026-12-12, one end fixed: the start
+ * follows from the references, the end is the first object of game_83300). func_1504A730 calls the level's
+ * callbacks before and after each actor's update, and between them the callback of the actor's interaction
+ * state; game_43760 clears the first word, and game_49D30 calls entries 4 and 27 of the state table.
+ * The state table has 43 entries by the space up to game_83300's data: code sets states up to 0x29, so only
+ * its last entry rests on that.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+typedef void (*Game77BE0StateCallback)(struct127 *);
+struct GameFE850State;
+
+void func_1504CB98(struct127 *);
+void func_15052458(s32);
+void func_15052464(u8 *);
+void func_150528C8(struct127 *);
+void func_15052EF0(struct127 *);
+void func_150536E8(struct127 *);
+void func_1505371C(struct127 *);
+void func_15053894(u8 *);
+void func_150538CC(struct127 *);
+void func_150548D8(s32);
+void func_150548E4(struct127 *);
+void func_15054A0C(struct127 *);
+void func_15054A94(struct127 *);
+void func_1505528C(struct127 *);
+void func_15055B64(struct127 *);
+void func_15055BF8(struct127 *);
+void func_15055D48(struct127 *);
+void func_150B10F0(struct127 *);
+void func_150B12FC(struct127 *);
+void func_150B1484(u8 *);
+void func_150B17DC(u8 *);
+void func_150B19E0(struct127 *);
+void func_150BDB70(struct127 *);
+void func_150C3230(struct127 *);
+void func_150C3574(u8 *);
+void func_150C3994(u8 *);
+void func_150CE740(struct127 *);
+void func_150D13A0(struct GameFE850State *);
+void func_150D1410(s32);
+void func_150D146C(s32);
+void func_150D7928(struct127 *);
+void func_150E0BE0(struct127 *);
+void func_150ED748(struct127 *);
+void func_150EEC84(struct127 *);
+void func_150EEDA8(struct127 *);
+void func_150F34F4(struct127 *);
+
+s32 D_80086000 = 0;
+void (*D_80086004[2])(void *) = { NULL, (void (*)(void *))func_150D1410 };
+void (*D_8008600C[2])(void *) = { NULL, (void (*)(void *))func_150D146C };
+Game77BE0StateCallback D_80086014[43] = {
+    NULL, func_1504CB98, func_15052590, (Game77BE0StateCallback)func_15053894,
+    func_150538CC, (Game77BE0StateCallback)func_150548D8, (Game77BE0StateCallback)func_15052458, func_150B12FC,
+    func_1505371C, (Game77BE0StateCallback)func_150B1484, func_150B19E0, (Game77BE0StateCallback)func_150B17DC,
+    func_150528C8, func_150536E8, NULL, func_15052EF0,
+    func_150B10F0, func_15052590, func_150548E4, (Game77BE0StateCallback)func_150C3994,
+    (Game77BE0StateCallback)func_150C3994, func_150F34F4, NULL, NULL,
+    (Game77BE0StateCallback)func_150C3574, (Game77BE0StateCallback)func_15052464, func_150E0BE0, func_15054A0C,
+    func_15054A94, NULL, func_150ED748, func_150CE740,
+    func_150D7928, func_1505528C, NULL, func_150EEDA8,
+    func_150BDB70, func_150EEC84, func_150C3230, func_15055B64,
+    (Game77BE0StateCallback)func_150D13A0, func_15055D48, func_15055BF8,
+};
