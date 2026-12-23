@@ -126,9 +126,26 @@ class MainMaintainedAssemblyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'complete unit'):
             self.qualify(self.entries)
 
-    def test_game_units_have_no_maintained_route(self):
+    def test_unknown_overlays_have_no_maintained_route(self):
         with self.assertRaisesRegex(ValueError, 'runtime image'):
-            original.qualify({**self.spec, 'overlay': 'game'}, {'runtime.elf': 'hash'}, ROOT)
+            original.qualify({**self.spec, 'overlay': 'effects'}, {'runtime.elf': 'hash'}, ROOT)
+
+    def test_game_unit_is_the_c_entry_of_its_source_built_from_the_maintained_file(self):
+        self.spec.update(overlay='game', source='src/game/game_D4C20.c', key='game/0A7770',
+                         start=0xA7770, end=0xA7790)
+        self.member.update(overlay='game', source='src/game/game_D4C20.c')
+        self.member['regions']['us'].update(vram='0x150A7770', size_bytes=32)
+        self.assertEqual(original.linked_object(self.spec),
+                         'build/game-integrated/us/src/game/game_D4C20.o')
+        good = [(0xA7770, 'c', 'game/game_D4C20'), (0xA7790, 'c', 'game/game_D4C40')]
+        with patch.object(original.objdiff_targets, 'origin', return_value=0x15000000):
+            self.assertTrue(self.qualify(good)['complete'])
+            for entries in ([(0xA7770, 'asm', 'game/game_D4C20'), (0xA7790, 'c', 'x')],
+                            [(0xA7770, 'c', 'game/game_other'), (0xA7790, 'c', 'x')],
+                            [(0xA7770, 'c', None), (0xA7790, 'c', 'x')],
+                            [(0xA7770, 'c', 'game/game_D4C20'), (0xA7780, 'c', 'x')]):
+                with self.subTest(entries=entries), self.assertRaisesRegex(ValueError, 'canonical ASM placement'):
+                    self.qualify(entries)
 
 
 @unittest.skipUnless(shutil.which('mips-linux-gnu-as') and shutil.which('mips-linux-gnu-ld'),
