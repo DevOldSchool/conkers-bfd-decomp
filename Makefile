@@ -1146,7 +1146,7 @@ $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.elf: $(GAME_INTEGRATED_BU
 # Maintained assembly source for reviewed original-assembly units of the GAME.
 # The unit's map entry and object name are unchanged; only this object is
 # assembled from src/game/<unit>.s instead of compiled from the C scaffold.
-GAME_MAINTAINED_ASM := game_D4C20 game_D5030 game_D7920 game_DAC20 game_DAE10 game_DF260
+GAME_MAINTAINED_ASM := game_D4C20 game_D5030 game_D50C0 game_D7920 game_DAC20 game_DAE10 game_DF260
 GAME_MAINTAINED_ASM_OBJS := $(patsubst %,$(GAME_INTEGRATED_BUILD_DIR)/src/game/%.o,$(GAME_MAINTAINED_ASM))
 $(GAME_MAINTAINED_ASM_OBJS): $(GAME_INTEGRATED_BUILD_DIR)/src/game/%.o: src/game/%.s include/macro.inc Makefile
 	@mkdir -p "$(@D)"
