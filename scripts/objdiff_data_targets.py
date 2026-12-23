@@ -1157,7 +1157,7 @@ def prepare_audio_bank17_layout(rom: bytes, *, output: Path) -> tuple[list[dict]
             rom, key='audio-bank17-layout-' + part['name'].replace('/', '-'), name=name,
             extent={'rom_start': start, 'rom_end': start + part['size']}, packed=data, hashes=hashes,
             source_directory=audio_bank17_layout.INPUT_DIRECTORY,
-            read_hashes=lambda: audio_bank17_layout.input_hashes(directory, expected),
+            read_hashes=lambda part=part: audio_bank17_layout_build.part_hashes(ROOT, expected, part),
             label='audio bank layout', output=output))
     return [unit for unit, _ in pairs], [item for _, item in pairs]
 

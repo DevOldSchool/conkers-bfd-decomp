@@ -5,7 +5,8 @@ Mirrors `mp3_layout.py`: every part is an existing bank-17 linker input
 `audio/bank17/sequences/index`). Sound-bank records, samples, sequence
 payloads and MP3 tables stay with their own families. The one to three bytes
 between sequences (`audio/bank17/sequences/padding/<offset>`) are not zero in
-the ROM and are not produced here; they stay on the raw extraction path.
+the ROM; `audio_bank17_layout_build.gap_bytes` derives them from the typed
+sequence before each gap (maintainer ruling of 2026-12-23).
 """
 from __future__ import annotations
 

@@ -125,7 +125,7 @@ AUDIO_BANK_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(AUDIO_BANK_
 SOUND_BANK_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(SOUND_BANK_BINS))
 ADPCM_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(ADPCM_BINS))
 SEQUENCE_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(SEQUENCE_BINS))
-AUDIO_LAYOUT_BINS := $(filter assets/audio/bank17/index.bin assets/audio/bank17/padding/%.bin assets/audio/bank17/sequences/index.bin,$(AUDIO_BANK_BINS))
+AUDIO_LAYOUT_BINS := $(filter assets/audio/bank17/index.bin assets/audio/bank17/padding/%.bin assets/audio/bank17/sequences/index.bin assets/audio/bank17/sequences/padding/%.bin,$(AUDIO_BANK_BINS))
 AUDIO_LAYOUT_OBJS := $(patsubst assets/%.bin,$(BUILD_DIR)/assets/%.o,$(AUDIO_LAYOUT_BINS))
 SPRITE_OBJS := $(if $(filter 1,$(ASSETS)),$(BUILD_DIR)/assets/asset_bank_00.o)
 SCENE_VOLUME_OBJS := $(if $(filter 1,$(ASSETS)),$(BUILD_DIR)/assets/asset_bank_0c.o)
@@ -627,9 +627,9 @@ $(SEQUENCE_PARTS): $(BUILD_DIR)/sequences/parts.stamp ;
 endif
 
 ifneq ($(AUDIO_LAYOUT_OBJS),)
-# Bank-17 index, entry alignment and S1 descriptor table; inter-sequence padding stays raw.
+# Bank-17 index, entry alignment, S1 descriptor table and the gaps derived from each typed sequence.
 AUDIO_LAYOUT_PARTS := $(patsubst assets/%,$(BUILD_DIR)/audio-bank17-layout/parts/%,$(AUDIO_LAYOUT_BINS))
-AUDIO_LAYOUT_INPUTS := $(wildcard build/assets/audio-bank17/us/layout build/assets/audio-bank17/us/layout/*)
+AUDIO_LAYOUT_INPUTS := $(wildcard build/assets/audio-bank17/us/layout build/assets/audio-bank17/us/layout/*) $(SEQUENCE_INPUTS)
 AUDIO_LAYOUT_REQUIRED_INPUTS := $(addprefix build/assets/audio-bank17/us/layout/,manifest.json index.json sequence-table.json)
 AUDIO_LAYOUT_DEPS := $(SEQUENCE_CODEC_DEPS) scripts/audio_bank17_layout_build.py scripts/audio_bank17_layout.py scripts/sequence_table_codec.py scripts/asset_directory_codec.py scripts/model_character_alpha.py scripts/model_assets.py scripts/rzip_archive.py
 endif
@@ -667,7 +667,7 @@ $(eval $(call ASSET_FAMILY_RULES,DIRECTORY,asset-directories,DIRECTORY_DEPS,scri
 endif
 
 ifneq ($(AUDIO_LAYOUT_OBJS),)
-$(eval $(call ASSET_FAMILY_RULES,AUDIO_LAYOUT,audio-bank17-layout,AUDIO_LAYOUT_DEPS,scripts/audio_bank17_layout_build.py build-parts,))
+$(eval $(call ASSET_FAMILY_RULES,AUDIO_LAYOUT,audio-bank17-layout,AUDIO_LAYOUT_DEPS,scripts/audio_bank17_layout_build.py build-parts,$(BUILD_DIR)/sequences/parts.stamp))
 endif
 
 ifneq ($(DIRECT_MODEL_OBJS),)
