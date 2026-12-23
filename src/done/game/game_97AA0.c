@@ -40,13 +40,13 @@ typedef struct {
     s16 field58;
 } Game97AA0Effect;
 
-void func_1506A5F0(void *arg0, s32 arg1) {
+void func_1506A5F0(struct127 *arg0, s32 arg1) {
     Game97AA0Effect effect;
 
     effect.type = 3;
-    effect.x = *(f32 *)((u8 *)arg0 + 0x14);
-    effect.y = *(f32 *)((u8 *)arg0 + 0x18);
-    effect.z = *(f32 *)((u8 *)arg0 + 0x1C);
+    effect.x = arg0->x_position;
+    effect.y = arg0->y_position;
+    effect.z = arg0->z_position;
     effect.angle = 0x5A;
     effect.field18 = 0;
     effect.field1A = 0xFF;
@@ -86,13 +86,13 @@ void func_1506A760(void *arg0, s32 arg1) {
 }
 void func_151D3480(f32 *, f32 *, s32, u8, u8, s32);
 
-void func_1506A79C(void *arg0, s32 arg1) {
+void func_1506A79C(struct127 *arg0, s32 arg1) {
     f32 sp2C[3];
     f32 sp20[3];
 
-    sp2C[0] = *(f32 *)((u8 *)arg0 + 0x14);
-    sp2C[1] = *(f32 *)((u8 *)arg0 + 0x18);
-    sp2C[2] = *(f32 *)((u8 *)arg0 + 0x1C);
+    sp2C[0] = arg0->x_position;
+    sp2C[1] = arg0->y_position;
+    sp2C[2] = arg0->z_position;
     sp20[0] = D_800D1570[0] - D_800D1560[0];
     sp20[1] = D_800D1570[1] - D_800D1560[1];
     sp20[2] = D_800D1570[2] - D_800D1560[2];
@@ -133,13 +133,13 @@ void func_1506A864(void *arg0, s32 arg1) {
         func_10022EC0(result + 1, spawn.values, 0x10);
     }
 }
-void func_1506A968(void *arg0, s32 arg1) {
+void func_1506A968(struct127 *arg0, s32 arg1) {
     f32 sp2C[3];
     f32 sp20[3];
 
-    sp2C[0] = *(f32 *)((u8 *)arg0 + 0x14);
-    sp2C[1] = *(f32 *)((u8 *)arg0 + 0x18);
-    sp2C[2] = *(f32 *)((u8 *)arg0 + 0x1C);
+    sp2C[0] = arg0->x_position;
+    sp2C[1] = arg0->y_position;
+    sp2C[2] = arg0->z_position;
     sp20[0] = D_800D1570[0] - D_800D1560[0];
     sp20[1] = D_800D1570[1] - D_800D1560[1];
     sp20[2] = D_800D1570[2] - D_800D1560[2];

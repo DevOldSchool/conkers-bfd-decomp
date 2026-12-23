@@ -7,13 +7,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-s32 func_15159120(void *arg0, u8 arg1) {
+s32 func_15159120(struct127 *arg0, u8 arg1) {
     s32 var_v1;
 
     if ((arg1 == 2) || (arg1 == 3)) {
         var_v1 = 1;
     } else {
-        if (*(f32 *)((u8 *)arg0 + 0x180) < (*(f32 *)((u8 *)arg0 + 0x118) - 35.0f)) {
+        if (arg0->groundY < (arg0->waterY - 35.0f)) {
             var_v1 = 1;
         } else {
             var_v1 = 0;
@@ -22,19 +22,19 @@ s32 func_15159120(void *arg0, u8 arg1) {
     return var_v1;
 }
 
-s32 func_15159184(void *arg0, u8 arg1) {
+s32 func_15159184(struct127 *arg0, u8 arg1) {
     s32 var_v1;
 
     if ((arg1 == 2) || (arg1 == 3)) {
         if (D_800C35EA[0] != 1) {
             var_v1 = 0;
-        } else if ((*(f32 *)((u8 *)arg0 + 0x118) - 75.0f) < *(f32 *)((u8 *)arg0 + 0x18)) {
+        } else if ((arg0->waterY - 75.0f) < arg0->y_position) {
             var_v1 = 1;
         } else {
             var_v1 = 0;
         }
     } else {
-        if ((*(f32 *)((u8 *)arg0 + 0x118) - 75.0f) < *(f32 *)((u8 *)arg0 + 0x18)) {
+        if ((arg0->waterY - 75.0f) < arg0->y_position) {
             var_v1 = 1;
         } else {
             var_v1 = 0;
@@ -62,7 +62,7 @@ s32 func_15159230(void *arg0, void *arg1, u8 arg2) {
  */
 u16 D_8008B040 = 0x3B3C;
 
-s32 func_151592B8(void *arg0, u8 arg1) {
+s32 func_151592B8(struct127 *arg0, u8 arg1) {
     s32 var_v1;
     s32 var_v0;
     union { u16 value; u8 bytes[2]; } data;
@@ -72,7 +72,7 @@ s32 func_151592B8(void *arg0, u8 arg1) {
         data.value = D_8008B040;
         var_v1 = 1;
         do {
-            if (*(u16 *)((u8 *)arg0 + 0x84) == data.bytes[var_v1--]) {
+            if (arg0->animationId.uh == data.bytes[var_v1--]) {
                 var_v0 = 1;
             }
         } while ((var_v0 == 0) && (var_v1 >= 0));
@@ -81,9 +81,9 @@ s32 func_151592B8(void *arg0, u8 arg1) {
     }
     if (var_v0 != 0) {
         var_v1 = 3;
-    } else if (*(u8 *)((u8 *)arg0 + 0xAD) != 0) {
+    } else if (arg0->in_water != 0) {
         var_v1 = 2;
-    } else if (*(f32 *)((u8 *)arg0 + 0x28) != 0.0f) {
+    } else if (arg0->heightAboveGround != 0.0f) {
         var_v1 = 1;
     } else {
         var_v1 = 4;

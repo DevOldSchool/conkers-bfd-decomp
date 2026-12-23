@@ -820,8 +820,8 @@ ActorAttachment *func_150319CC(s32 arg0, struct127 *arg1) {
     return 0;
 }
 s32 func_150859AC(s16, s16);
-void func_150D5440(void *, u8, s32);
-void func_150D3360(void *, u8, s32);
+void func_150D5440(struct127 *, u8, s32);
+void func_150D3360(struct127 *, u8, s32);
 void func_151001B4();
 void func_151BD828(void *, u8, s32);
 

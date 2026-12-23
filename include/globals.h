@@ -513,9 +513,9 @@ extern void (*D_80082D90[])(void);
 
 /* src/done/game/game_40490.c */
 extern void (*D_80082E30[])(struct178 *, void *);
-extern s32 (*D_80082EA0[])(u8 *);
-extern s32 (*D_80082ECC[])(u8 *);
-extern s32 (*D_80082F40[])(u8 *);
+extern s32 (*D_80082EA0[])(struct178 *);
+extern s32 (*D_80082ECC[])(struct178 *);
+extern s32 (*D_80082F40[])(struct178 *);
 extern void (*D_80082F70[])(void);
 
 /* src/done/game/game_48B10.c */

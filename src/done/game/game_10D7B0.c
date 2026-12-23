@@ -18,7 +18,7 @@ void func_150E0300(void) {
     }
 }
 
-void func_150E0348(void *arg0, u8 arg1, s32 arg2) {
+void func_150E0348(struct127 *arg0, u8 arg1, s32 arg2) {
     struct {
         s32 sp18;
         s32 sp1C;
@@ -39,7 +39,7 @@ void func_150E0348(void *arg0, u8 arg1, s32 arg2) {
 
     packet.sp18 = 0;
     packet.sp1C = 0;
-    packet.sp20 = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.sp20 = arg0->unique_id;
     packet.sp28 = 0;
     packet.sp24 = arg0;
     packet.sp2C = D_800A5480;

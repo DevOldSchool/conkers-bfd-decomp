@@ -38,8 +38,8 @@ typedef struct Game1D0840LaunchPacket {
 } Game1D0840LaunchPacket;
 
 void *func_151A3504(void *, u8);
-void func_151A4590(void *, u8);
-void func_151A499C(void *, u8);
+void func_151A4590(struct127 *, u8);
+void func_151A499C(struct127 *, u8);
 void func_10010154(s32, void *, s32, s32, s32);
 
 void func_151A3390(struct127 *arg0, u8 arg1) {
@@ -103,7 +103,7 @@ s32 func_151A4E34();
 
 void *func_151A3504(void *arg0, u8 arg1) {
     Game1D0840SpawnLocals locals;
-    void *result;
+    TrailEffect *result;
 
     if (*(s32 *)arg0 == 0) {
         return 0;
@@ -125,7 +125,7 @@ void *func_151A3504(void *arg0, u8 arg1) {
     result = func_15147A80(&locals.output50, (void *)0x50, 0x18, 6, 6, 6,
                            0, 0, 0, arg1, 0);
     if (result != 0) {
-        func_10022EC0(*(void **)((u8 *)result + 0x98), locals.request, 0x50);
+        func_10022EC0(result->data, locals.request, 0x50);
     }
     return result;
 }
@@ -591,7 +591,7 @@ Gfx *func_151A3BE4(u8 *arg0, Gfx *arg1, s16 arg2) {
     return arg1;
 }
 
-void func_151A4590(void *arg0, u8 arg1) {
+void func_151A4590(struct127 *arg0, u8 arg1) {
     struct {
         s32 zero0;
         s32 zero4;
@@ -615,7 +615,7 @@ void func_151A4590(void *arg0, u8 arg1) {
     if (0 != arg0) {
         packet.zero0 = 0;
         packet.zero4 = 0;
-        packet.selector = *(u8 *)((u8 *)arg0 + 0x3B);
+        packet.selector = arg0->unique_id;
         packet.x = 0.0f;
         packet.y = 0.0f;
         packet.z = 0.0f;
@@ -782,12 +782,12 @@ typedef struct Game1D0840EffectPacket {
     u8 stack_pad[4];
 } Game1D0840EffectPacket;
 
-void func_151A499C(void *arg0, u8 arg1) {
+void func_151A499C(struct127 *arg0, u8 arg1) {
     Game1D0840EffectPacket packet;
     u8 *temp_v0;
 
     packet.field_0 = arg0;
-    packet.field_4 = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.field_4 = arg0->unique_id;
     packet.field_8 = 0.722f;
     packet.field_C = 0.0f;
     packet.field_10 = 1;

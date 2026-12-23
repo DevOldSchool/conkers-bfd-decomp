@@ -64,7 +64,7 @@ void func_150CF680(s16 arg0, u8 arg1, s32 arg2) {
             f32 field48, field4C, field50, field54;
         } packet;
     } spawn;
-    u8 *result;
+    ScreenEffect *result;
 
     spawn.motion.mode = 0;
     spawn.motion.x = 0.0f;
@@ -101,7 +101,7 @@ void func_150CF680(s16 arg0, u8 arg1, s32 arg2) {
     spawn.packet.field50 = spawn.packet.field54 = 0.0f;
     result = func_1515548C(&spawn.packet, 0xC, 0, 0, 0x10, arg1, arg2);
     if (result != NULL) {
-        func_10022EC0(result + 0x70, &spawn.motion, sizeof(spawn.motion));
+        func_10022EC0(result + 1, &spawn.motion, sizeof(spawn.motion));
     }
 }
 f32 func_15047D60(f32);

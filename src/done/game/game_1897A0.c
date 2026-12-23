@@ -16,8 +16,8 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 void *func_1515C2F0(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
-    void *temp_v0;
-    void *sp3C;
+    TrailEffect *temp_v0;
+    TrailEffect *sp3C;
 
     *(s32 *)((u8 *)arg0 + 0x10) = 0xA;
     temp_v0 = func_15147A80(arg0, (u8 *)arg1 + 0x40, 0x10, 8, 8, 8, 0, 0,
@@ -26,7 +26,7 @@ void *func_1515C2F0(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg
         return 0;
     }
     sp3C = temp_v0;
-    func_10022EC0(*(void **)((u8 *)temp_v0 + 0x98), (void *)arg2, 0x3C);
+    func_10022EC0(temp_v0->data, (void *)arg2, 0x3C);
     return sp3C;
 }
 
@@ -358,11 +358,11 @@ s32 func_1515D030(TrailEffect *arg0, s32 arg1) {
     return var_v1;
 }
 
-s32 func_1515D088(void *arg0) {
+s32 func_1515D088(struct178 *arg0) {
     s32 temp_v0;
     struct { void *owner; f32 value; s8 selector; } packet;
 
-    packet.selector = (s8)*(s32 *)((u8 *)arg0 + 0x18);
+    packet.selector = (s8)arg0->unk_18.w;
     temp_v0 = (u8)packet.selector;
     if ((temp_v0 < 0) || (temp_v0 >= 2)) {
         return 0;

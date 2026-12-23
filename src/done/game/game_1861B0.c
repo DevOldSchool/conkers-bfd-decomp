@@ -14,11 +14,11 @@ void func_15158D00(ActorStateEffect *arg0) {
     func_15169824(arg0);
 }
 typedef struct Game58D2CRule { u32 before; u32 after; } Game58D2CRule;
-s32 func_15159084(void *, u8);
-s32 func_15159120(void *, u8);
-s32 func_15159184(void *, u8);
+s32 func_15159084(struct127 *, u8);
+s32 func_15159120(struct127 *, u8);
+s32 func_15159184(struct127 *, u8);
 s32 func_15159230(void *, void *, u8);
-s32 func_151592B8(void *, u8);
+s32 func_151592B8(struct127 *, u8);
 extern Game58D2CRule D_800A6200[];
 
 void func_15158D2C(ActorStateEffect *arg0) {
@@ -100,17 +100,17 @@ void func_15158FA4(ActorStateEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 
-s32 func_15159084(void *arg0, u8 arg1) {
+s32 func_15159084(struct127 *arg0, u8 arg1) {
     s32 flags;
     s32 result;
 
-    flags = *(s32 *)((u8 *)arg0 + 0x184) & 0x1F;
+    flags = arg0->groundMaterial & 0x1F;
     if ((arg1 == 2) || (arg1 == 3)) {
         result = 0;
     } else {
-        if ((D_800A63A0 == *(f32 *)((u8 *)arg0 + 0x118)) && !(flags & 0xA)) {
+        if ((D_800A63A0 == arg0->waterY) && !(flags & 0xA)) {
             result = 1;
-        } else if ((*(f32 *)((u8 *)arg0 + 0x118) < *(f32 *)((u8 *)arg0 + 0x18)) || (*(u8 *)((u8 *)arg0 + 0x137) != 0)) {
+        } else if ((arg0->waterY < arg0->y_position) || (arg0->unk137 != 0)) {
             result = 1;
         } else {
             result = 0;

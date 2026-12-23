@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 #include "globals.h"
 
 /*
@@ -31,33 +32,38 @@ s32 func_150F23E0(ModelEffect *arg0) {
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
 
-s32 func_150F2480(u8 *arg0) {
-    u8 *temp_s0;
+/* What follows the vertices: it swings about two axes from `position`. */
+typedef struct Game11F890Swing {
+    f32 phaseX, phaseZ;     // radians
+    f32 speedX, speedZ;
+    f32 amplitudeX, amplitudeZ;
+    Vec3f position;
+    f32 angleX, angleZ;
+} Game11F890Swing;
 
-    temp_s0 = arg0;
-    temp_s0 += *(s32 *)((u8 *)arg0 + 0x50);
-    temp_s0 += 0xF8;
-    *(f32 *)((u8 *)temp_s0 + 0x24) = (f32) (*(f32 *)((u8 *)temp_s0 + 0x10) * func_15047D60(*(f32 *)((u8 *)temp_s0 + 0)));
-    *(f32 *)((u8 *)temp_s0 + 0x28) = (f32) (*(f32 *)((u8 *)temp_s0 + 0x14) * func_15047D60(*(f32 *)((u8 *)temp_s0 + 4)));
-    *(f32 *)((u8 *)temp_s0 + 0) = func_15144B68((*(f32 *)((u8 *)temp_s0 + 8) * D_800BE9A4) + *(f32 *)((u8 *)temp_s0 + 0));
-    *(f32 *)((u8 *)temp_s0 + 4) = func_15144B68((*(f32 *)((u8 *)temp_s0 + 0xC) * D_800BE9A4) + *(f32 *)((u8 *)temp_s0 + 4));
+s32 func_150F2480(MeshEffect *arg0) {
+    Game11F890Swing *temp_s0;
+
+    temp_s0 = (Game11F890Swing *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    temp_s0->angleX = temp_s0->amplitudeX * func_15047D60(temp_s0->phaseX);
+    temp_s0->angleZ = temp_s0->amplitudeZ * func_15047D60(temp_s0->phaseZ);
+    temp_s0->phaseX = func_15144B68(temp_s0->phaseX + (temp_s0->speedX * D_800BE9A4));
+    temp_s0->phaseZ = func_15144B68(temp_s0->phaseZ + (temp_s0->speedZ * D_800BE9A4));
     return 1;
 }
 void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 
-s32 func_150F2518(u8 *arg0, s32 arg1) {
+s32 func_150F2518(MeshEffect *arg0, s32 arg1) {
     f32 matrix[4][4];
-    u8 *source;
+    Game11F890Swing *source;
 
-    source = arg0;
-    source += *(s32 *)(arg0 + 0x50);
-    source += 0xF8;
-    func_150A8050(matrix, *(f32 *)(source + 0x24), 0.0f, *(f32 *)(source + 0x28));
-    matrix[3][0] = *(f32 *)(source + 0x18);
-    matrix[3][1] = *(f32 *)(source + 0x1C);
-    matrix[3][2] = *(f32 *)(source + 0x20);
-    func_150A7790(matrix, (s32)(arg0 + 0x78 + (D_800BE9C0 << 6)));
+    source = (Game11F890Swing *)((s32)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    func_150A8050(matrix, source->angleX, 0.0f, source->angleZ);
+    matrix[3][0] = source->position.x;
+    matrix[3][1] = source->position.y;
+    matrix[3][2] = source->position.z;
+    func_150A7790(matrix, (s32)arg0->matrices[D_800BE9C0]);
     return 1;
 }
 typedef struct Game11F890Work {

@@ -894,7 +894,7 @@ extern Blood356D4Kinds D_80089BA0;
 extern Blood356D4Kinds D_80089BA8;
 
 void *func_151356D4(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, u8 arg10, s32 arg11) {
-    void *result;
+    ScreenEffect *result;
     Blood356D4Particle particle;
     Blood356D4Motion motion;
     Blood356D4Kinds kinds;
@@ -943,7 +943,7 @@ void *func_151356D4(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 a
     particle.endAlpha = arg5;
     result = func_1515548C(&particle, 3, (s32)&data, 1, 0x18, arg10, arg11);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x70, &motion, 0x18);
+        func_10022EC0(result + 1, &motion, 0x18);
         scale = (particle.width + particle.height) * 0.5f;
         count = (func_150ADA68() * 300.0f + 100.0f) * arg1 * 0.001f;
         spark.lifetime = 0x32;

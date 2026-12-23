@@ -76,7 +76,7 @@ typedef struct {
 void *func_150B3F5C(u8 *arg0, Vec3f *arg1, s16 arg2) {
     Vec3f *position = arg1;
     GameE1280Packet packet;
-    void *result;
+    TrailEffect *result;
 
     func_10022EC0(&packet, arg0, 0x40);
     packet.flag_a = 0;
@@ -95,7 +95,7 @@ void *func_150B3F5C(u8 *arg0, Vec3f *arg1, s16 arg2) {
     if (result != 0) {
         func_1000FA64(0x221, position->x, position->y, position->z, 0x61A8, 0xFA0, 0x258,
                       D_1000EF40, 0, 0, 8, func_150ADA20() & 0x40);
-        func_10022EC0(*(void **)((u8 *)result + 0x98), &packet, 0x58);
+        func_10022EC0(result->data, &packet, 0x58);
     }
     return result;
 }

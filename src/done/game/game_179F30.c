@@ -1711,7 +1711,7 @@ s32 func_1514F130(Game179F30ModeState *arg0, s32 arg1, s32 arg2) {
 void func_151BB044(void *);
 void func_151BC074(struct127 *);
 void func_151BD2F8(void *, s32, s32);
-void *func_151B9F00(void *, u8, s32);
+void *func_151B9F00(struct127 *, u8, s32);
 
 void func_1514F194(void *arg0) {
     void *effect;
@@ -1835,7 +1835,7 @@ typedef void (*Game179F30Signal)(s32);
 typedef s32 (*Game179F30Query)(s32, s32, s32);
 
 void func_150F0938(struct127 *);
-void func_15010538(void *);
+void func_15010538(struct127 *);
 void func_150B0C34(void *);
 void func_150F2C8C(void *);
 void func_1501214C(void *);
@@ -1894,7 +1894,7 @@ void (*D_8008AA70[])(void *) = {
     (Game179F30Action)func_1514DC38,
     (Game179F30Action)func_1514DBB8,
     (Game179F30Action)func_1514F44C,
-    func_15010538,
+    (Game179F30Action)func_15010538,
     (Game179F30Action)func_1514F4A8,
     (Game179F30Action)func_1514F4D8,
     (Game179F30Action)func_1514F508,

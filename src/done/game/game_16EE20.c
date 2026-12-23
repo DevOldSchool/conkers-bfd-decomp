@@ -1115,11 +1115,11 @@ s32 func_15143E08(u16 *arg0) {
     return (((s32)arg0[0x3D] >> 8) + 0x40) & 0xFF;
 }
 s16 func_15143E24(struct127 *arg0) {
-    void *temp_v1;
+    struct126 *temp_v1;
 
     temp_v1 = arg0->extension;
     if (temp_v1 != 0) {
-        return (s16)((arg0->facingAngle - *(s16 *)((u8 *)temp_v1 + 0x12)) >> 8);
+        return (s16)((arg0->facingAngle - temp_v1->aimYawOffset) >> 8);
     }
     return (s16)((s32)arg0->facingAngle >> 8);
 }
@@ -1524,8 +1524,8 @@ void func_1514470C(struct178 *arg0, f32 *arg1) {
         return;
     }
 }
-f32 func_15144A74(void *arg0, void *arg1) {
-    return *(f32 *)((u8 *)arg0 + 8) * *(f32 *)((u8 *)arg1 + 8) + (*(f32 *)((u8 *)arg0 + 4) * *(f32 *)((u8 *)arg1 + 4) + *(f32 *)((u8 *)arg1 + 0) * *(f32 *)((u8 *)arg0 + 0));
+f32 func_15144A74(Vec3f *arg0, Vec3f *arg1) {
+    return arg0->x * arg1->x + arg0->y * arg1->y + arg0->z * arg1->z;
 }
 
 f32 func_15144AA8(s32 arg0) {
@@ -1753,7 +1753,7 @@ s32 func_151451F0(void *arg0, void *arg1, Vec3f *arg2, f32 arg3, f32 arg4,
     }
     return 0;
 }
-f32 func_15144A74(void *, void *);
+f32 func_15144A74(Vec3f *, Vec3f *);
 
 s32 func_151452C4(void *arg0, void *arg1, Vec3f *arg2, f32 arg3,
                   Vec3f *arg4, Vec3f *arg5, f32 *arg6, f32 *arg7) {
@@ -1941,15 +1941,15 @@ void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
 /* Call context: func_150484A0: unique active project prototype */
 f32 func_150484A0(f32, f32);
 
-void func_15145974(void *arg0, f32 *arg1, f32 *arg2) {
+void func_15145974(Vec3f *arg0, f32 *arg1, f32 *arg2) {
     f32 temp_ft4;
     f32 temp_fv1;
 
-    *arg1 = func_150484A0(*(f32 *)((u8 *)arg0 + 0), *(f32 *)((u8 *)arg0 + 8)) * D_800A56BC;
+    *arg1 = func_150484A0(arg0->x, arg0->z) * D_800A56BC;
     if (arg2 != 0) {
-        temp_fv1 = *(f32 *)((u8 *)arg0 + 0);
-        temp_ft4 = *(f32 *)((u8 *)arg0 + 8);
-        *arg2 = (func_150484A0(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), *(f32 *)((u8 *)arg0 + 4)) * D_800A56C0) - 90.0f;
+        temp_fv1 = arg0->x;
+        temp_ft4 = arg0->z;
+        *arg2 = (func_150484A0(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), arg0->y) * D_800A56C0) - 90.0f;
     }
 }
 

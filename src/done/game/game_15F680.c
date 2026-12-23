@@ -768,31 +768,31 @@ s32 func_15133A50(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
 }
 void func_150A7790(void *, s32);
 
-s32 func_15133A94(void *arg0, void *arg1) {
+s32 func_15133A94(void *arg0, ModelEffect *arg1) {
     f32 matrix[18];
     u8 *temp_v1;
-    u8 *temp_v0;
+    struct127 *temp_v0;
 
-    temp_v0 = *(u8 **)((u8 *)arg1 + 0x7C);
-    if ((temp_v0 == 0) || (*(s32 *)temp_v0 == 0) ||
-        (*(u8 *)(temp_v0 + 4) == 0xFF) ||
-        (*(u8 *)((u8 *)arg1 + 0x80) != *(u8 *)(temp_v0 + 0x3B))) {
+    temp_v0 = arg1->actor;
+    if ((temp_v0 == 0) || (temp_v0->interaction_state == 0) ||
+        (temp_v0->id == 0xFF) ||
+        (temp_v0->unique_id != arg1->actorKey)) {
         return -1;
     }
-    temp_v1 = *(u8 **)(temp_v0 + 0x1D4);
+    temp_v1 = (u8 *)temp_v0->jointMatrices;
     if (temp_v1 == 0) {
         return 0;
     }
-    if ((*(u8 *)(temp_v0 + 0x74) & 0xF) == 0xF) {
+    if ((temp_v0->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
     if (D_800C3E90 != 0) {
         func_10022EC0(arg0,
-                      ((u8 (*)[0x40])temp_v1)[*(u8 *)((u8 *)arg1 + 0x170)],
+                      ((u8 (*)[0x40])temp_v1)[*(u8 *)(arg1 + 1)],
                       0x40);
     } else {
         func_10022EC0(matrix,
-                      ((u8 (*)[0x40])temp_v1)[*(u8 *)((u8 *)arg1 + 0x170)],
+                      ((u8 (*)[0x40])temp_v1)[*(u8 *)(arg1 + 1)],
                       0x40);
         matrix[3] = 0.0f;
         matrix[7] = 0.0f;

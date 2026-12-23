@@ -204,7 +204,7 @@ typedef struct GameDC6B0SmokeMotion {
 u8 func_151D8E6C(void);
 
 void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
-    u8 *result;
+    ScreenEffect *result;
     struct {
         GameDC6B0SmokeMotion motion;
         GameDC6B0SmokePacket packet;
@@ -254,7 +254,7 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         puff.packet.field44 = 0;
         result = func_1515548C(&puff.packet, 6, 0, 0, 0x10, arg0->group, arg0->owner);
         if (result != NULL) {
-            func_10022EC0(result + 0x70, &puff.motion, sizeof(puff.motion));
+            func_10022EC0(result + 1, &puff.motion, sizeof(puff.motion));
         }
         timers->puff = func_150ADA20() % 41U + 45;
     }
@@ -411,7 +411,7 @@ typedef struct GameDC6B0Link {
 } GameDC6B0Link;
 
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
-void func_15145974(void *, f32 *, f32 *);
+void func_15145974(Vec3f *, f32 *, f32 *);
 void *func_151B7328(void *, u8, u32, u8, s32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 

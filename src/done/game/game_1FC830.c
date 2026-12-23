@@ -1075,7 +1075,7 @@ void func_151D1448(u8 *arg0) {
         f32 source_value;
     } packet;
     u8 *state;
-    u8 *result;
+    TrailEffect *result;
 
     link = arg0 + 0x28;
     state = *(u8 **)link;
@@ -1107,8 +1107,8 @@ void func_151D1448(u8 *arg0) {
     packet.reserved = 0;
     result = func_15147A80(&packet, (void *)0x20, 0x28, 0, 0x11, 0x12, 0, 0, 0, arg0[0xC], arg0[1]);
     if (result != 0) {
-        func_10022EC0(*(void **)(result + 0x98), &packet.object, 0x20);
-        *(u8 **)(link + 8) = result;
+        func_10022EC0(result->data, &packet.object, 0x20);
+        *(TrailEffect **)(link + 8) = result;
     }
 }
 

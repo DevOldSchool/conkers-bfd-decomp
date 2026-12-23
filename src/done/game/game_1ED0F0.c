@@ -374,7 +374,7 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_151D5B6C(void *, void *, void *, s8, s32);
-void func_15145974(void *, f32 *, f32 *);
+void func_15145974(Vec3f *, f32 *, f32 *);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 void *func_151B8908(ModelEffect *);

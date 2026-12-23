@@ -60,7 +60,7 @@ s32 func_151EF610(void);
 
 void func_150D8B88(struct127 *arg0) {
     Game105FC0Spawn spawn;
-    void *object;
+    TrailEffect *object;
     Game105FC0Payload payload;
     Vec3f position;
     struct126 *entity;
@@ -98,7 +98,7 @@ void func_150D8B88(struct127 *arg0) {
         spawn.flags = 0;
         object = func_15147A80(&spawn, (void *)0x50, 0x24, 0xE, 1, 0x11, 3, 0xFF, 0, 0xFF, 1);
         if (object != 0) {
-            func_10022EC0(*(void **)((u8 *)object + 0x98), &payload, 0x50U);
+            func_10022EC0(object->data, &payload, 0x50U);
         }
     }
 }

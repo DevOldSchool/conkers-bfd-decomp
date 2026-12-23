@@ -33,18 +33,18 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-void func_151B6320(void *arg0, u8 arg1, s32 arg2) {
-    void *result;
+void func_151B6320(struct127 *arg0, u8 arg1, s32 arg2) {
+    TrailEffect *result;
     u8 local[0x48];
 
     *(s8 *)&local[0x45] = 0xA;
-    *(f32 *)&local[0x30] = *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)&local[0x34] = *(f32 *)((u8 *)arg0 + 0x18);
-    *(f32 *)&local[0x38] = *(f32 *)((u8 *)arg0 + 0x1C);
+    *(f32 *)&local[0x30] = arg0->x_position;
+    *(f32 *)&local[0x34] = arg0->y_position;
+    *(f32 *)&local[0x38] = arg0->z_position;
     *(s16 *)&local[0x3C] = 0x12C;
     *(s16 *)&local[0x3E] = 6;
     *(void **)&local[0] = arg0;
-    local[4] = *(u8 *)((u8 *)arg0 + 0x3B);
+    local[4] = arg0->unique_id;
     *(Vec3f *)&local[8] = *(Vec3f *)&local[0x30];
     *(f32 *)&local[0x14] = 0.0f;
     *(f32 *)&local[0x18] = 0.0f;
@@ -55,7 +55,7 @@ void func_151B6320(void *arg0, u8 arg1, s32 arg2) {
     result = func_15147A80(&local[0x30], (void *)0x30, 0x1C, 0xB,
                            0xB, 0xB, 0, 0, 0, arg1, arg2);
     if (result != 0) {
-        func_10022EC0(*(void **)((u8 *)result + 0x98), local, 0x2C);
+        func_10022EC0(result->data, local, 0x2C);
     }
 }
 typedef struct Game1B6420Record {
@@ -451,30 +451,30 @@ Gfx *func_151B6928(Game1B6420Actor *arg0, Gfx *arg1, s16 arg2) {
     }
     return arg1;
 }
-void func_151B70B4(void *arg0, void *arg1, u8 arg2) {
+void func_151B70B4(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     void *target;
     s32 current;
     s32 value;
 
-    target = *(void **)((u8 *)arg0 + 0x98);
+    target = arg0->data;
     current = *(s32 *)target;
     if (arg2 == 0) {
-        if (current == *(s32 *)arg1) {
-            u16 *flags = (u16 *)((u8 *)arg0 + 0x1E);
+        if (current == arg1->subject.address) {
+            u16 *flags = &arg0->flags;
 
-            *(s8 *)((u8 *)arg0 + 0x30) = 0;
+            arg0->unk_30 = 0;
             *flags |= 8;
         }
     } else if (arg2 == 0x2D) {
-        value = *(s32 *)arg1;
+        value = arg1->subject.address;
         if (value == *(s32 *)target) {
-            *(s32 *)target = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)target + 4) = *(u8 *)((u8 *)arg1 + 9);
+            *(s32 *)target = arg1->unk_04.address;
+            *(u8 *)((u8 *)target + 4) = arg1->unk_09;
             return;
         }
-        if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)target) {
+        if (arg1->unk_04.address == *(s32 *)target) {
             *(s32 *)target = value;
-            *(u8 *)((u8 *)target + 4) = *(u8 *)((u8 *)arg1 + 8);
+            *(u8 *)((u8 *)target + 4) = arg1->unk_08;
         }
     }
 }

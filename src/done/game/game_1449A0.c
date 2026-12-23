@@ -16,7 +16,7 @@ void func_15114D24(s32, s32, s32, s16, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-f32 func_15117518(void *arg0, f32 current) {
+f32 func_15117518(PlacedObject *arg0, f32 current) {
     f32 velocity;
     s32 sound_index;
     f32 target;
@@ -25,12 +25,12 @@ f32 func_15117518(void *arg0, f32 current) {
     f32 rebound;
     f32 acceleration;
 
-    rebound = *(f32 *)((u8 *)arg0 + 0x7C);
-    acceleration = *(f32 *)((u8 *)arg0 + 0x80) * (f32)D_800BE9E4;
-    velocity = *(f32 *)((u8 *)arg0 + 0x84);
-    target = (f32)((*(s32 *)((u8 *)arg0 + 0x3C) << 22) >> 22);
+    rebound = arg0->unk_7C.f;
+    acceleration = arg0->unk_80.f * (f32)D_800BE9E4;
+    velocity = arg0->unk_84.f;
+    target = (f32)((arg0->settings.w << 22) >> 22);
     if (current != target || velocity != 0.0f) {
-        sound_index = *(s32 *)((u8 *)arg0 + 0x3C) >> 10;
+        sound_index = arg0->settings.w >> 10;
         if (velocity == 0.0f && sound_index != 0 && D_80089260[sound_index][0] != 0) {
             func_15114D24((s32)arg0, D_80089260[sound_index][0], 24000, 200, 2500, 0);
         }
@@ -54,11 +54,11 @@ f32 func_15117518(void *arg0, f32 current) {
         } else if (current >= 360.0f) {
             current -= 360.0f;
         }
-        *(f32 *)((u8 *)arg0 + 0x84) = velocity;
+        arg0->unk_84.f = velocity;
     }
     return current;
 }
-f32 func_15117518(void *, f32);
+f32 func_15117518(PlacedObject *, f32);
 
 void func_15117770(PlacedObject *arg0) {
     arg0->angleX = func_15117518(arg0, arg0->angleX);

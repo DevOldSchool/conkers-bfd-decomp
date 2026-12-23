@@ -472,7 +472,7 @@ typedef struct {
 } Game2062D0Secondary;
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
-f32 func_15144A74(void *, void *);
+f32 func_15144A74(Vec3f *, Vec3f *);
 s32 func_15144E80(void *, void *, void *, void *);
 s32 func_15145128(Vec3f *, Vec3f *, f32 *, f32 *);
 

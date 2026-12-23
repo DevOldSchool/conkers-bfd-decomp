@@ -74,7 +74,7 @@ typedef struct GameF3270Payload {
     GameF3270Data *unk_04;  // from func_150C5F94
 } GameF3270Payload;
 
-s32 func_150C5F94(void *, void *);
+s32 func_150C5F94(struct127 *, ActorStateEffect *);
 
 void func_150C5F40(ActorStateEffect *arg0) {
     GameF3270Payload *payload;
@@ -120,7 +120,7 @@ typedef struct GameF3270RayPacket {
     f32 result;
 } GameF3270RayPacket;
 
-s32 func_150C5F94(void *arg0, void *arg1) {
+s32 func_150C5F94(struct127 *arg0, ActorStateEffect *arg1) {
     GameF3270SpawnPacket packet;
     GameF3270RayPacket ray;
     void *spawned;
@@ -130,19 +130,19 @@ s32 func_150C5F94(void *arg0, void *arg1) {
 
         ray.source = arg1;
         ray.flag = 1;
-        coordinates[0] = *(f32 *)((u8 *)arg0 + 0x14);
-        coordinates[1] = *(f32 *)((u8 *)arg0 + 0x18) + D_800A0410;
-        coordinates[2] = *(f32 *)((u8 *)arg0 + 0x1C);
-        if (func_15045800(coordinates, 0, *(f32 *)((u8 *)arg0 + 0x18) - 100.0f,
-                          (u8 *)arg1 + 0x34) != 0) {
-            ray.result = *(f32 *)((u8 *)arg1 + 0x34);
+        coordinates[0] = arg0->x_position;
+        coordinates[1] = arg0->y_position + D_800A0410;
+        coordinates[2] = arg0->z_position;
+        if (func_15045800(coordinates, 0, arg0->y_position - 100.0f,
+                          &arg1->ground) != 0) {
+            ray.result = arg1->ground.height;
         } else {
-            ray.result = *(f32 *)((u8 *)arg0 + 0x18) + D_800A0414;
+            ray.result = arg0->y_position + D_800A0414;
         }
     }
     packet.field_0 = 0;
     packet.field_4 = 0;
-    packet.field_8 = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.field_8 = arg0->unique_id;
     packet.owner = arg0;
     packet.field_10 = 0;
     packet.field_14 = 0.0f;

@@ -1533,7 +1533,7 @@ void func_151CAB78(struct108 *arg0, u8 arg1) {
     } payload;
     f32 multiplier;
     s32 mode;
-    void *object;
+    ScreenEffect *object;
 
     payload.owner = arg0;
     payload.zero = 0.0f;
@@ -1577,7 +1577,7 @@ void func_151CAB78(struct108 *arg0, u8 arg1) {
     mode = arg1 ? 4 : 0;
     object = func_1515548C(&spawn, mode, 0, 0, 0x58, 0xFF, 1);
     if (object != 0) {
-        func_10022EC0((u8 *)object + 0x70, &payload, 0x58);
+        func_10022EC0(object + 1, &payload, 0x58);
     }
 }
 void *func_1515FF74(void *, s32, u8, s32);
@@ -2396,7 +2396,7 @@ void *func_10022EC0(void *, const void *, u32);
 
 void func_151CCD1C(struct108 *arg0, u8 arg1, u8 arg2, u8 arg3) {
     SightTwinSpawn spawn;
-    void *object;
+    ScreenEffect *object;
     SightTwinPayload payload;
 
     payload.value_04 = 0.0f;
@@ -2435,7 +2435,7 @@ void func_151CCD1C(struct108 *arg0, u8 arg1, u8 arg2, u8 arg3) {
     spawn.value_0C = 65.0f;
     object = func_1515548C(&spawn, 0, 0, 0, 0x58, 0xFF, 1);
     if (object != 0) {
-        func_10022EC0((u8 *)object + 0x70, &payload, 0x58);
+        func_10022EC0(object + 1, &payload, 0x58);
     }
 }
 void *func_10022EC0(void *, const void *, u32);

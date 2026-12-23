@@ -50,7 +50,7 @@ f32 func_150ADA68(void);
 void func_150BDF0C(u8 *arg0) {
     BeeCavernEffectPacket *state = (BeeCavernEffectPacket *)(arg0 + 0x28);
     BeeCavernSpawn spawn;
-    u8 *effect;
+    ScreenEffect *effect;
     BeeCavernPayload payload;
 
     *(s16 *)(arg0 + 0x2C) -= D_800BE9E4;
@@ -94,7 +94,7 @@ void func_150BDF0C(u8 *arg0) {
         payload.field10 = func_150ADA68() * D_800A0000 + D_800A0004;
         effect = func_1515548C(&spawn, 10, 0, 0, 0x58, arg0[0xC], 0);
         if (effect != 0) {
-            func_10022EC0(effect + 0x70, &payload, 0x58);
+            func_10022EC0(effect + 1, &payload, 0x58);
         }
         state->field4 = (u32)func_150ADA20() % 151U + 25;
     }

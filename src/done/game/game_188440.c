@@ -244,7 +244,7 @@ typedef struct {
 void func_1515B674(s16 arg0) {
     s16 count;
     Game188440Particle particle;
-    void *result;
+    ScreenEffect *result;
     Game188440Motion motion;
 
     count = (func_150ADA20() % 1U) + 10;
@@ -287,7 +287,7 @@ void func_1515B674(s16 arg0) {
         if (func_150ADA20() & 1) particle.flags |= 4;
         result = func_1515548C(&particle, 2, 0, 0, 0x18, 255, 1);
         if (result != 0) {
-            func_10022EC0((u8 *)result + 0x70, &motion, 0x18);
+            func_10022EC0(result + 1, &motion, 0x18);
         }
     }
 }

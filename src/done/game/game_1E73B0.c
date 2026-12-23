@@ -11,20 +11,20 @@
 void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
-typedef struct Game1E73B0Head {
-    void *source;
-    u8 code;
-} Game1E73B0Head;
-void *func_151B9F00(void *arg0, u8 arg1, s32 arg2) {
+typedef struct Game1E73B0Bound {
+    struct127 *actor;
+    u8 actorKey;            // the unique_id of the actor
+} Game1E73B0Bound;
+void *func_151B9F00(struct127 *arg0, u8 arg1, s32 arg2) {
     MeshEffect *result;
     MeshEffectParams request;
-    Game1E73B0Head head;
+    Game1E73B0Bound head;
 
     if (arg0 == 0) {
         return 0;
     }
-    head.source = arg0;
-    head.code = *(u8 *)((u8 *)arg0 + 0x3B);
+    head.actor = arg0;
+    head.actorKey = arg0->unique_id;
     request.flags = 2;
     request.updateCallback = -1;
     request.renderCallback = 3;
@@ -33,7 +33,7 @@ void *func_151B9F00(void *arg0, u8 arg1, s32 arg2) {
     request.unk_34 = 0x1AD;
     request.viewMask = 0xFF;
     {
-        s32 actor_index = (struct127 *)arg0 - D_800CC2D0;
+        s32 actor_index = arg0 - D_800CC2D0;
 
         if (actor_index < 2 && D_800E0BCE[actor_index] != 0) {
             if (D_8008FD90 == 2) {
@@ -81,16 +81,16 @@ typedef struct Game1E73B0Mtx {
     s32 m[4][4];
 } Game1E73B0Mtx;
 s32 func_151BA084(MeshEffect *actor, s16 viewport) {
-    Game1E73B0Head *head;
+    Game1E73B0Bound *head;
     struct127 *source;
     Game1E73B0Mtx *transforms;
     f32 matrix[4][4];
     s32 i;
     f32 camera[4][4];
 
-    head = (Game1E73B0Head *)((s32)actor + actor->verticesSize + sizeof(MeshEffect));
-    source = head->source;
-    if (source->interaction_state == 0 || source->unique_id != head->code) {
+    head = (Game1E73B0Bound *)((s32)actor + actor->verticesSize + sizeof(MeshEffect));
+    source = head->actor;
+    if (source->interaction_state == 0 || source->unique_id != head->actorKey) {
         func_1516972C(actor);
     }
     transforms = (Game1E73B0Mtx *)source->jointMatrices;
@@ -166,30 +166,28 @@ s32 func_151BA084(MeshEffect *actor, s16 viewport) {
     return 1;
 }
 
-void func_151BA468(void *arg0, u8 *arg1, u8 arg2) {
-    u8 *slot;
-    void *owner;
+void func_151BA468(MeshEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    Game1E73B0Bound *slot;
+    struct127 *owner;
 
-    slot = arg0;
-    slot += *(s32 *)((u8 *)arg0 + 0x50);
-    slot += 0xF8;
-    owner = *(void **)slot;
+    slot = (Game1E73B0Bound *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    owner = slot->actor;
     if (arg2 == 0) {
-        if ((owner == *(void **)arg1) ||
-            (*(u8 *)((u8 *)owner + 0x3B) == arg1[4])) {
+        if ((owner == arg1->subject.actor) ||
+            (arg1->unk_04.key == owner->unique_id)) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        void *first = *(void **)arg1;
+        struct127 *first = arg1->subject.actor;
 
-        if (first == *(void **)slot) {
-            *(void **)slot = *(void **)(arg1 + 4);
-            slot[4] = arg1[9];
+        if (first == slot->actor) {
+            slot->actor = arg1->unk_04.actor;
+            slot->actorKey = arg1->unk_09;
             return;
         }
-        if (*(void **)(arg1 + 4) == *(void **)slot) {
-            *(void **)slot = first;
-            slot[4] = arg1[8];
+        if (slot->actor == arg1->unk_04.actor) {
+            slot->actor = first;
+            slot->actorKey = arg1->unk_08;
         }
     }
 }

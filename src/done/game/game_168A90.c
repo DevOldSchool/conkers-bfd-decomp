@@ -97,8 +97,8 @@ Game168A90Command *func_1513B83C(Game168A90Command *arg0, MeshEffect *arg1, s16 
 }
 void func_150A7B80(void *);
 
-s32 func_1513B968(s32 arg0, s16 arg1) {
-    func_150A7B80(((u8 (*)[0x40])arg0)[D_800BE9C0] + 0x78);
+s32 func_1513B968(MeshEffect *arg0, s16 arg1) {
+    func_150A7B80(arg0->matrices[D_800BE9C0]);
     return 1;
 }
 void func_100043B4(void *arg0, s32 arg1);
@@ -120,8 +120,8 @@ void func_1513BA10(void *arg0) {
 void func_1513BA44(void *arg0) {
     D_80089C54[((MeshEffect *)arg0)->params.kind](arg0);
 }
-void func_15109064(void *, void *, u8);
-void func_151BA468(void *, void *, u8);
+void func_15109064(MeshEffect *, void *, u8);
+void func_151BA468(MeshEffect *, struct EffectEvent *, u8);
 
 void func_1513BA78(void *arg0, void *arg1, u8 arg2) {
     switch (((MeshEffect *)arg0)->params.kind) {
@@ -197,7 +197,7 @@ s32 func_1513BBFC(MeshEffect *owner, s16 arg1) {
     f32 width, height, wrapX, wrapY;
     s32 i, j;
 
-    func_1513B968((s32)owner, arg1);
+    func_1513B968(owner, arg1);
     state = (Game168A90Vector5 *)((u8 *)(owner + 1) + owner->verticesSize);
     width = func_15047D60(state->field_0C) * D_800A4A74 + D_800A4A78;
     height = func_15047D60(state->field_10) * D_800A4A7C + D_800A4A80;
@@ -239,52 +239,50 @@ s32 func_1513BBFC(MeshEffect *owner, s16 arg1) {
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
 
-s32 func_1513BEB0(u8 *arg0) {
+s32 func_1513BEB0(MeshEffect *arg0) {
     f32 temp_fv0;
-    u8 *temp_s0;
+    Game168A90Vector5 *temp_s0;
 
-    temp_s0 = arg0;
-    temp_s0 += *(s32 *)((u8 *)arg0 + 0x50);
-    temp_s0 += 0xF8;
-    *(f32 *)((u8 *)temp_s0 + 8) = (f32) (*(f32 *)(temp_s0 + 8) + (D_800A4A84 * D_800BE9A4));
-    temp_fv0 = func_15144B68(*(f32 *)((u8 *)temp_s0 + 8));
-    *(f32 *)((u8 *)temp_s0 + 8) = temp_fv0;
-    *(f32 *)((u8 *)temp_s0 + 0) = (f32) (*(f32 *)((u8 *)temp_s0 + 0) + (D_800A4A88 * D_800BE9A4));
-    *(f32 *)((u8 *)temp_s0 + 4) = (f32) (func_15047D60(temp_fv0) * D_800A4A8C);
-    *(f32 *)((u8 *)temp_s0 + 0xC) = (f32) (*(f32 *)((u8 *)temp_s0 + 0xC) + (D_800A4A90 * D_800BE9A4));
-    *(f32 *)((u8 *)temp_s0 + 0x10) = (f32) (*(f32 *)((u8 *)temp_s0 + 0x10) + (D_800A4A94 * D_800BE9A4));
-    *(f32 *)((u8 *)temp_s0 + 0xC) = func_15144B68(*(f32 *)((u8 *)temp_s0 + 0xC));
-    *(f32 *)((u8 *)temp_s0 + 0x10) = func_15144B68(*(f32 *)((u8 *)temp_s0 + 0x10));
-    if (*(f32 *)((u8 *)temp_s0 + 0) > 4096.0f) {
+    temp_s0 = (Game168A90Vector5 *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    temp_s0->field_08 = temp_s0->field_08 + (D_800A4A84 * D_800BE9A4);
+    temp_fv0 = func_15144B68(temp_s0->field_08);
+    temp_s0->field_08 = temp_fv0;
+    temp_s0->field_00 = temp_s0->field_00 + (D_800A4A88 * D_800BE9A4);
+    temp_s0->field_04 = func_15047D60(temp_fv0) * D_800A4A8C;
+    temp_s0->field_0C = temp_s0->field_0C + (D_800A4A90 * D_800BE9A4);
+    temp_s0->field_10 = temp_s0->field_10 + (D_800A4A94 * D_800BE9A4);
+    temp_s0->field_0C = func_15144B68(temp_s0->field_0C);
+    temp_s0->field_10 = func_15144B68(temp_s0->field_10);
+    if (temp_s0->field_00 > 4096.0f) {
         do {
-            *(f32 *)((u8 *)temp_s0 + 0) = (f32) (*(f32 *)((u8 *)temp_s0 + 0) - 4096.0f);
-        } while (*(f32 *)((u8 *)temp_s0 + 0) > 4096.0f);
+            temp_s0->field_00 = temp_s0->field_00 - 4096.0f;
+        } while (temp_s0->field_00 > 4096.0f);
     }
-    if (*(f32 *)((u8 *)temp_s0 + 0) < 0.0f) {
+    if (temp_s0->field_00 < 0.0f) {
         do {
-            *(f32 *)((u8 *)temp_s0 + 0) = (f32) (*(f32 *)((u8 *)temp_s0 + 0) + 4096.0f);
-        } while (*(f32 *)((u8 *)temp_s0 + 0) < 0.0f);
+            temp_s0->field_00 = temp_s0->field_00 + 4096.0f;
+        } while (temp_s0->field_00 < 0.0f);
     }
-    if (*(f32 *)((u8 *)temp_s0 + 4) > 4096.0f) {
+    if (temp_s0->field_04 > 4096.0f) {
         do {
-            *(f32 *)((u8 *)temp_s0 + 4) = (f32) (*(f32 *)((u8 *)temp_s0 + 4) - 4096.0f);
-        } while (*(f32 *)((u8 *)temp_s0 + 4) > 4096.0f);
+            temp_s0->field_04 = temp_s0->field_04 - 4096.0f;
+        } while (temp_s0->field_04 > 4096.0f);
     }
-    if (*(f32 *)((u8 *)temp_s0 + 4) < 0.0f) {
+    if (temp_s0->field_04 < 0.0f) {
         do {
-            *(f32 *)((u8 *)temp_s0 + 4) = (f32) (*(f32 *)((u8 *)temp_s0 + 4) + 4096.0f);
-        } while (*(f32 *)((u8 *)temp_s0 + 4) < 0.0f);
+            temp_s0->field_04 = temp_s0->field_04 + 4096.0f;
+        } while (temp_s0->field_04 < 0.0f);
     }
     return 1;
 }
 
-s32 func_15108AB4(u8 *);
-s32 func_15108C38(u8 *);
-s32 func_150F2480(u8 *);
-s32 func_15108D24(u8 *, s32);
+s32 func_15108AB4(MeshEffect *);
+s32 func_15108C38(MeshEffect *);
+s32 func_150F2480(MeshEffect *);
+s32 func_15108D24(MeshEffect *, s32);
 s32 func_151BA084(MeshEffect *, s16);
-s32 func_15109120(u8 *, s16);
-s32 func_150F2518(u8 *, s32);
+s32 func_15109120(MeshEffect *, s16);
+s32 func_150F2518(MeshEffect *, s32);
 
 /*
  * This unit's complete .data section, 0x80089BC0-0x80089C64 plus end-of-object

@@ -7,13 +7,16 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_sorted_record_object_groups.md
  */
 
+/* What follows the vertices of the lamp: it swings about two axes. */
 typedef struct {
-    f32 values[5];
-    s32 lifetime;
-    u8 field18;
+    f32 angleX, angleZ;     // degrees
+    f32 phaseX, phaseZ;     // radians
+    f32 height;             // y of the fixed end
+    s32 track;              // index into D_800C3958[0] whose y is the height, 999 for none
+    u8 unk_18;
     u8 pad19[3];
-    s32 field1C;
-    u8 field20;
+    s32 timer;              // in 1/60 s: the track is let go when it runs out
+    u8 lit;
     u8 pad21[3];
 } Game135D00Parameters;
 
@@ -35,18 +38,18 @@ void func_15108850(PointLight *arg0) {
     Game135D00SpawnWork first;
     Game135D00LightWork light;
 
-    first.parameters.values[4] = 226.0f;
-    first.parameters.lifetime = 999;
-    first.parameters.field18 = 0xFF;
-    first.parameters.field1C = -1;
-    first.parameters.field20 = 1;
+    first.parameters.height = 226.0f;
+    first.parameters.track = 999;
+    first.parameters.unk_18 = 0xFF;
+    first.parameters.timer = -1;
+    first.parameters.lit = 1;
     first.descriptor.renderCallback = 1;
     first.descriptor.timer = 300;
     first.descriptor.unk_30 = 9;
-    first.parameters.values[0] = 0.0f;
-    first.parameters.values[1] = 0.0f;
-    first.parameters.values[2] = 0.0f;
-    first.parameters.values[3] = 0.0f;
+    first.parameters.angleX = 0.0f;
+    first.parameters.angleZ = 0.0f;
+    first.parameters.phaseX = 0.0f;
+    first.parameters.phaseZ = 0.0f;
     first.descriptor.flags = 0;
     first.descriptor.updateCallback = 0;
     first.descriptor.unk_34 = 427;
@@ -82,19 +85,19 @@ void func_15108850(PointLight *arg0) {
         MeshEffect *object;
         Game135D00SpawnWork second;
 
-        second.parameters.values[4] = 226.0f;
-        second.parameters.lifetime = 999;
-        second.parameters.field18 = 0xFF;
-        second.parameters.field1C = -1;
-        second.parameters.field20 = 1;
+        second.parameters.height = 226.0f;
+        second.parameters.track = 999;
+        second.parameters.unk_18 = 0xFF;
+        second.parameters.timer = -1;
+        second.parameters.lit = 1;
         second.descriptor.updateCallback = 1;
         second.descriptor.renderCallback = 4;
         second.descriptor.timer = 300;
         second.descriptor.unk_30 = 9;
-        second.parameters.values[0] = 0.0f;
-        second.parameters.values[1] = 0.0f;
-        second.parameters.values[2] = 0.0f;
-        second.parameters.values[3] = 0.0f;
+        second.parameters.angleX = 0.0f;
+        second.parameters.angleZ = 0.0f;
+        second.parameters.phaseX = 0.0f;
+        second.parameters.phaseZ = 0.0f;
         second.descriptor.flags = 0;
         second.descriptor.unk_34 = 428;
         second.descriptor.unk_08 = 1;
@@ -117,79 +120,71 @@ void func_15108850(PointLight *arg0) {
 
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
-void func_15108B80(u8 *);
-void func_15108BC0(u8 *);
+void func_15108B80(MeshEffect *);
+void func_15108BC0(MeshEffect *);
 f32 func_15144B68(f32);                             /* extern */
 
-s32 func_15108AB4(u8 *arg0) {
-    u8 *temp_s0;
+s32 func_15108AB4(MeshEffect *arg0) {
+    Game135D00Parameters *temp_s0;
 
-    temp_s0 = arg0;
-    temp_s0 += *(s32 *)(arg0 + 0x50);
-    temp_s0 += 0xF8;
-    *(f32 *)(temp_s0 + 8) = *(f32 *)(temp_s0 + 8) + (0.0857f * D_800BE9A4);
-    *(f32 *)(temp_s0 + 0xC) += 0.0783f * D_800BE9A4;
-    *(f32 *)(temp_s0 + 8) = func_15144B68(*(f32 *)(temp_s0 + 8));
-    *(f32 *)(temp_s0 + 0xC) = func_15144B68(*(f32 *)(temp_s0 + 0xC));
-    *(f32 *)temp_s0 = func_15047D60(*(f32 *)(temp_s0 + 8)) * 7.1050005f;
-    *(f32 *)(temp_s0 + 4) = func_15047D60(*(f32 *)(temp_s0 + 0xC)) * 7.1050005f;
+    temp_s0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    temp_s0->phaseX = temp_s0->phaseX + (0.0857f * D_800BE9A4);
+    temp_s0->phaseZ += 0.0783f * D_800BE9A4;
+    temp_s0->phaseX = func_15144B68(temp_s0->phaseX);
+    temp_s0->phaseZ = func_15144B68(temp_s0->phaseZ);
+    temp_s0->angleX = func_15047D60(temp_s0->phaseX) * 7.1050005f;
+    temp_s0->angleZ = func_15047D60(temp_s0->phaseZ) * 7.1050005f;
     func_15108B80(arg0);
     func_15108BC0(arg0);
     return 1;
 }
 
-void func_15108B80(u8 *arg0) {
-    u8 *temp_v0;
+void func_15108B80(MeshEffect *arg0) {
+    Game135D00Parameters *temp_v0;
 
-    temp_v0 = arg0;
-    temp_v0 += *(s32 *)(arg0 + 0x50);
-    temp_v0 += 0xF8;
-    if (*(s32 *)(temp_v0 + 0x14) != 0x3E7) {
-        *(u32 *)(temp_v0 + 0x1C) -= (u32)D_800BE9E4;
-        if (*(s32 *)(temp_v0 + 0x1C) < 0) {
-            *(s32 *)((u8 *)temp_v0 + 0x14) = 0x3E7;
+    temp_v0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    if (temp_v0->track != 0x3E7) {
+        temp_v0->timer -= D_800BE9E4;
+        if (temp_v0->timer < 0) {
+            temp_v0->track = 0x3E7;
         }
     }
 }
 
-void func_15108BC0(u8 *arg0) {
+void func_15108BC0(MeshEffect *arg0) {
     s32 temp_v1;
-    u8 *temp_v0;
+    Game135D00Parameters *temp_v0;
 
-    temp_v0 = arg0;
-    temp_v0 += *(s32 *)(arg0 + 0x50);
-    temp_v1 = *(s32 *)((u8 *)temp_v0 + 0x10C);
-    temp_v0 += 0xF8;
+    temp_v0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    temp_v1 = temp_v0->track;
     if (temp_v1 == 0x3E7) {
-        *(f32 *)(temp_v0 + 0x10) = 226.0f;
+        temp_v0->height = 226.0f;
     } else if (D_800C35EA[0] == 1) {
         GameTrackState *entry = &D_800C3958[0][temp_v1];
 
-        *(f32 *)(temp_v0 + 0x10) = entry->y;
+        temp_v0->height = entry->y;
     } else {
-        *(f32 *)(temp_v0 + 0x10) = 226.0f;
+        temp_v0->height = 226.0f;
     }
 }
 /* Call context: func_15047D60: unique active project prototype */
 
-s32 func_15108C38(u8 *arg0) {
-    u8 *temp_s0;
+s32 func_15108C38(MeshEffect *arg0) {
+    Game135D00Parameters *temp_s0;
 
-    temp_s0 = arg0;
-    temp_s0 += *(s32 *)(arg0 + 0x50);
-    temp_s0 += 0xF8;
-    *(f32 *)((u8 *)temp_s0 + 8) = (f32) (*(f32 *)((u8 *)temp_s0 + 8) + (0.0857f * D_800BE9A4));
-    *(f32 *)((u8 *)temp_s0 + 0xC) = (f32) (*(f32 *)((u8 *)temp_s0 + 0xC) + (0.0783f * D_800BE9A4));
-    *(f32 *)((u8 *)temp_s0 + 8) = func_15144B68(*(f32 *)((u8 *)temp_s0 + 8));
-    *(f32 *)((u8 *)temp_s0 + 0xC) = func_15144B68(*(f32 *)((u8 *)temp_s0 + 0xC));
-    *(f32 *)((u8 *)temp_s0 + 0) = (f32) (func_15047D60(*(f32 *)((u8 *)temp_s0 + 8)) * 7.1050005f);
-    *(f32 *)((u8 *)temp_s0 + 4) = (f32) (func_15047D60(*(f32 *)((u8 *)temp_s0 + 0xC)) * 7.1050005f);
+    temp_s0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    temp_s0->phaseX = temp_s0->phaseX + (0.0857f * D_800BE9A4);
+    temp_s0->phaseZ = temp_s0->phaseZ + (0.0783f * D_800BE9A4);
+    temp_s0->phaseX = func_15144B68(temp_s0->phaseX);
+    temp_s0->phaseZ = func_15144B68(temp_s0->phaseZ);
+    temp_s0->angleX = func_15047D60(temp_s0->phaseX) * 7.1050005f;
+    temp_s0->angleZ = func_15047D60(temp_s0->phaseZ) * 7.1050005f;
     func_15108B80(arg0);
     func_15108BC0(arg0);
-    if (*(u8 *)((u8 *)temp_s0 + 0x20) != 0) {
-        *(s8 *)((u8 *)arg0 + 0x12) = 4;
+    if (temp_s0->lit != 0) {
+        arg0->params.renderCallback = 4;
     } else {
-        *(s8 *)((u8 *)arg0 + 0x12) = 2;
+        arg0->params.renderCallback = 2;
     }
     return 1;
 }
@@ -204,16 +199,14 @@ typedef struct Game135D00MatrixWork {
 void func_150A8050(f32 *, f32, f32, f32);
 void func_150A7790(void *, s32);
 
-s32 func_15108D24(u8 *arg0, s32 arg1) {
+s32 func_15108D24(MeshEffect *arg0, s32 arg1) {
     f32 matrix[16];
-    u8 *source;
+    Game135D00Parameters *source;
 
-    source = arg0;
-    source += *(s32 *)(arg0 + 0x50);
-    source += 0xF8;
-    func_150A8050(matrix, *(f32 *)(source + 0), 0.0f,
-                  *(f32 *)(source + 4));
-    matrix[13] = *(f32 *)(source + 0x10);
+    source = (Game135D00Parameters *)((s32)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    func_150A8050(matrix, source->angleX, 0.0f,
+                  source->angleZ);
+    matrix[13] = source->height;
     matrix[0] *= 0.157f;
     matrix[1] *= 0.157f;
     matrix[2] *= 0.157f;
@@ -223,7 +216,7 @@ s32 func_15108D24(u8 *arg0, s32 arg1) {
     matrix[8] *= 0.157f;
     matrix[9] *= 0.157f;
     matrix[10] *= 0.157f;
-    func_150A7790(matrix, (u32)arg0 + (D_800BE9C0 << 6) + 0x78);
+    func_150A7790(matrix, (s32)arg0->matrices[D_800BE9C0]);
     return 1;
 }
 
@@ -233,16 +226,15 @@ s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
 
 s32 func_15108E10(LightEffect *arg0) {
     MeshEffect *base;
-    u8 *state;
+    Game135D00Parameters *state;
     f32 scale;
     Vec3f point;
     f32 matrix[16];
 
     base = *(MeshEffect **)(arg0 + 1);
-    state = (u8 *)base;
-    state += base->verticesSize + sizeof(MeshEffect);
-    func_150A8050(matrix, *(f32 *)(state + 0), 0.0f, *(f32 *)(state + 4));
-    matrix[13] = *(f32 *)(state + 0x10);
+    state = (Game135D00Parameters *)((u8 *)base + base->verticesSize + sizeof(MeshEffect));
+    func_150A8050(matrix, state->angleX, 0.0f, state->angleZ);
+    matrix[13] = state->height;
     scale = 0.157f;
     matrix[0] *= scale;
     matrix[1] *= scale;
@@ -255,8 +247,8 @@ s32 func_15108E10(LightEffect *arg0) {
     matrix[10] *= scale;
     func_150A7960(matrix, 0.0f, -1108.0f, 0.0f, &point.x, &point.y, &point.z);
     {
-        f32 difference = point.y - *(f32 *)(state + 0x10);
-        f32 height = *(f32 *)(state + 0x10);
+        f32 difference = point.y - state->height;
+        f32 height = state->height;
         s32 hit;
         Vec3f output;
 
@@ -269,7 +261,7 @@ s32 func_15108E10(LightEffect *arg0) {
         arg0->light->position[1] = (s32)output.y;
         arg0->light->position[2] = (s32)output.z;
     }
-    if (state[0x20] != 0) {
+    if (state->lit != 0) {
         arg0->light->disabled = 0;
     } else {
         arg0->light->disabled = 1;
@@ -282,9 +274,9 @@ typedef struct Game135D00DispatchDescriptor {
 } Game135D00DispatchDescriptor;
 
 typedef struct Game135D00DispatchMessage {
-    s32 arg0;
-    s32 arg1;
-    u8 arg2;
+    s32 track;
+    s32 time;
+    u8 unk_08;
 } Game135D00DispatchMessage;
 
 /* This unit's complete .data section, two dispatch descriptors at
@@ -300,31 +292,29 @@ void func_15108FFC(s32 arg0, s32 arg1, u8 arg2) {
     Game135D00DispatchDescriptor descriptor;
 
     descriptor = D_80088C50;
-    message.arg0 = arg0;
-    message.arg1 = arg1;
-    message.arg2 = arg2;
+    message.track = arg0;
+    message.time = arg1;
+    message.unk_08 = arg2;
     func_15169260(&descriptor, 2, &message, 0x1D);
 }
-void func_15109064(u8 *arg0, u8 *arg1, u8 arg2) {
-    u8 *temp_v0;
+void func_15109064(MeshEffect *arg0, void *arg1, u8 arg2) {
+    Game135D00Parameters *temp_v0;
 
-    temp_v0 = arg0;
-    temp_v0 += *(s32 *)(arg0 + 0x50);
-    temp_v0 += 0xF8;
+    temp_v0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
     switch (arg2) {
     case 29: {
-        s32 *src = (s32 *)arg1;
+        Game135D00DispatchMessage *message = arg1;
 
-        *(s32 *)(temp_v0 + 0x14) = src[0];
-        *(u8 *)(temp_v0 + 0x18) = arg1[8];
-        *(s32 *)(temp_v0 + 0x1C) = src[1];
+        temp_v0->track = message->track;
+        temp_v0->unk_18 = message->unk_08;
+        temp_v0->timer = message->time;
     }
         break;
     case 30:
-        if (*(u8 *)(temp_v0 + 0x20) != 0) {
-            *(u8 *)(temp_v0 + 0x20) = 0;
+        if (temp_v0->lit != 0) {
+            temp_v0->lit = 0;
         } else {
-            *(u8 *)(temp_v0 + 0x20) = 1;
+            temp_v0->lit = 1;
         }
         break;
     }
@@ -348,12 +338,12 @@ f32 fabsf(f32);
 #pragma intrinsic(sqrtf)
 #pragma intrinsic(fabsf)
 
-s32 func_15109120(u8 *arg0, s16 arg1) {
+s32 func_15109120(MeshEffect *arg0, s16 arg1) {
     f32 matrix[16];
     f32 horizontalX, horizontalZ;
     f32 cameraX;
     s32 index;
-    u8 *state;
+    Game135D00Parameters *state;
     Vec3f *camera;
     Game109120Vertex *vertex;
     f32 x;
@@ -361,11 +351,9 @@ s32 func_15109120(u8 *arg0, s16 arg1) {
     f32 z;
     Vec3f output;
 
-    state = arg0;
-    state += *(s32 *)(arg0 + 0x50);
-    state += 0xF8;
-    func_150A8050(matrix, *(f32 *)(state + 0), 0.0f, *(f32 *)(state + 4));
-    matrix[13] = *(f32 *)(state + 0x10);
+    state = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    func_150A8050(matrix, state->angleX, 0.0f, state->angleZ);
+    matrix[13] = state->height;
     matrix[0] *= 0.157f;
     matrix[1] *= 0.157f;
     matrix[2] *= 0.157f;
@@ -375,7 +363,7 @@ s32 func_15109120(u8 *arg0, s16 arg1) {
     matrix[8] *= 0.157f;
     matrix[9] *= 0.157f;
     matrix[10] *= 0.157f;
-    func_150A7790(matrix, (u32)arg0 + (D_800BE9C0 << 6) + 0x78);
+    func_150A7790(matrix, (s32)arg0->matrices[D_800BE9C0]);
     camera = func_15144B34(arg1);
     cameraX = camera->x;
     if (0.0001f < fabsf(cameraX) || 0.0001f < fabsf(camera->y)) {
@@ -391,7 +379,7 @@ s32 func_15109120(u8 *arg0, s16 arg1) {
     for (index = 0; index != 16; index++) {
         f32 textureS, textureT;
 
-        vertex = *(Game109120Vertex **)(arg0 + 0x58 + D_800BE9C0 * 0x10 + arg1 * 4) + index;
+        vertex = (Game109120Vertex *)arg0->vertices[D_800BE9C0][arg1] + index;
         x = vertex->x;
         y = vertex->y;
         z = vertex->z;
