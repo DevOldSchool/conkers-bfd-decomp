@@ -179,6 +179,19 @@ extern s32 D_800917D8[3];
 extern f32 D_800859C8[4];
 extern u8 D_800859D8[8];
 
+/* The eleven tables of display-list pairs in game_data_80082FA0.c. They stand here, outside the generated
+ * section below, because hoist-externs cannot see the type Gfx there. */
+extern Gfx D_80082FC0[24][2];
+extern Gfx D_80083140[24][2];
+extern Gfx D_800832C0[24][2];
+extern Gfx D_80083440[24][2];
+extern Gfx D_800835C0[24][2];
+extern Gfx D_80083740[24][2];
+extern Gfx D_800838C0[24][2];
+extern Gfx D_80083A40[24][2];
+extern Gfx D_80083BC0[24][2];
+extern Gfx D_80083D40[24][2];
+extern Gfx D_80083EC0[24][2];
 /* BEGIN hoist-externs generated section: ./conker hoist-externs rewrites it */
 #include "game_vec.h"
 
@@ -974,17 +987,6 @@ extern u8 D_80042A78;
 extern u8 D_80042A90;
 extern u8 D_80044B20[];
 extern f32 D_80082FA8[5];
-extern Gfx D_80082FC0[24][2];
-extern Gfx D_80083140[24][2];
-extern Gfx D_800832C0[24][2];
-extern Gfx D_80083440[24][2];
-extern Gfx D_800835C0[24][2];
-extern Gfx D_80083740[24][2];
-extern Gfx D_800838C0[24][2];
-extern Gfx D_80083A40[24][2];
-extern Gfx D_80083BC0[24][2];
-extern Gfx D_80083D40[24][2];
-extern Gfx D_80083EC0[24][2];
 extern void (*D_800840FC[])(s32, s32, s32, s32);
 extern u8 *D_8008422C[];
 extern u8 D_80085CC4;
