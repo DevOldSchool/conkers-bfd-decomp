@@ -90,6 +90,31 @@ def decode_load(word: int, base_value: int) -> tuple[str, int, int] | None:
     return text, low, high
 
 
+def under_build(path: str, what: str) -> Path:
+    """Return the path if it really lies under the checkout's build/ directory.
+
+    The path is resolved first, so ``build/../docs/x`` and a link that leaves build/ are
+    refused; a name that merely contains a part called ``build`` is not enough.
+    """
+    root = (Path.cwd() / "build").resolve()
+    resolved = Path(path).resolve()
+    if resolved != root and root not in resolved.parents:
+        raise SystemExit("%s must be under build/: %s" % (what, path))
+    return resolved
+
+
+def checked_outputs(args: argparse.Namespace) -> None:
+    """Refuse every path this run would write outside build/ before anything is written."""
+    under_build(args.output, "summary output" if args.summarise else "trace output")
+    if args.save_state:
+        when, _, path = args.save_state.partition(":")
+        if not when.isdigit() or not path:
+            raise SystemExit("--save-state takes vi:path")
+        under_build(path, "save state")
+    if args.eeprom_directory:
+        under_build(args.eeprom_directory, "EEPROM directory")
+
+
 def load_ranges(map_path: str) -> tuple[list[tuple[int, int, str, int]], set[int]]:
     """Read the uncredited ROM ranges and the flat resource IDs named by the map."""
     store = json.loads(Path(map_path).read_text(encoding="utf-8"))
@@ -138,6 +163,10 @@ def summarise(paths: list[str], map_path: str) -> dict[str, Any]:
     numbers: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
     readers: dict[str, dict[tuple[str, str], dict[str, Any]]] = collections.defaultdict(dict)
     runs, hangs, flat_targets, fixed, uncredited, flats = [], [], [], [], [], set()
+    refused_breakpoints: list[dict[str, Any]] = []
+    refused_watches: list[dict[str, Any]] = []
+    errors: list[dict[str, Any]] = []
+    unwatched: dict[str, set[int]] = collections.defaultdict(set)
     scene_loads: collections.Counter[int] = collections.Counter()
     for path in paths:
         run: dict[str, Any] = {"trace": Path(path).name, "scenes": [], "forced": []}
@@ -178,6 +207,21 @@ def summarise(paths: list[str], map_path: str) -> dict[str, Any]:
             elif event == "uncredited-read":
                 uncredited.append({key: record[key] for key in ("pc", "insn", "ea", "width", "ra", "ranges", "scene", "vi",
                                                               "buffer_equal_bytes", "buffer_size")} | {"trace": run["trace"]})
+            elif event == "breakpoint-refused":
+                # Also written by traces older than "watch-refused", which name only the address.
+                refused_breakpoints.append({"trace": run["trace"], "low": record["low"]})
+            elif event == "watch-refused":
+                refused_watches.append({key: record.get(key) for key in ("rom", "ram", "size", "scene", "vi", "fixed",
+                                                                         "groups")} | {"trace": run["trace"]})
+                for group in record.get("groups") or {}:
+                    numbers[group]["watches_refused"] += 1
+                if record.get("fixed") is None:
+                    for start, end, group, index in ranges_in_transfer(ranges, starts, longest, record["rom"],
+                                                                       record["size"]):
+                        if group in record["groups"] and start >= record["rom"] and end <= record["rom"] + record["size"]:
+                            unwatched[group].add(index)
+            elif event == "error":
+                errors.append({"trace": run["trace"], "text": record.get("text", "")})
             elif event == "hang":
                 hangs.append({"trace": run["trace"], "kind": record["kind"], "scene": record["scene"], "vi": record["vi"]})
             elif event == "flat-target-load":
@@ -193,11 +237,20 @@ def summarise(paths: list[str], map_path: str) -> dict[str, Any]:
         groups[group] = {"ranges": totals[group], "ranges_loaded": len(loaded[group]),
                          "ranges_partly_loaded": sorted(touched[group] - loaded[group]),
                          "ranges_never_touched": [index for index in range(totals[group]) if index not in touched[group]],
-                         "scenes_watched": len(scenes[group]), **{key: numbers[group][key] for key in (
-                             "watches", "vi_watched", "reads_of_other_bytes", "reads_of_uncredited_bytes", "undecoded_reads")}}
+                         "scenes_watched": len(scenes[group]),
+                         # A range loaded in a copy whose read breakpoint was refused was never observed there.
+                         "ranges_loaded_in_a_refused_watch": sorted(unwatched[group]),
+                         **{key: numbers[group][key] for key in (
+                             "watches", "watches_refused", "vi_watched", "reads_of_other_bytes",
+                             "reads_of_uncredited_bytes", "undecoded_reads")}}
     tables = {table: [{"pc": pc, "insn": text, "count": entry["count"], "offsets": sorted(entry["offsets"])}
                       for (pc, text), entry in sorted(found.items())] for table, found in sorted(readers.items())}
+    # "scenes_loaded" lists every scene for which func_15007B3C was entered, including a forced
+    # load that stopped before it requested any table.  "complete" is false when a breakpoint was
+    # refused or a run logged an error: a negative from such traces is not a clean one.
     return {"schema_version": 1, "profile": "us", "map": map_path, "runs": runs, "hangs": hangs,
+            "complete": not (refused_breakpoints or refused_watches or errors),
+            "refused_breakpoints": refused_breakpoints, "refused_watches": refused_watches, "errors": errors,
             "scenes_loaded": sorted(scene_loads), "groups": groups, "readers": tables,
             "uncredited_reads": uncredited, "flat_target_loads": flat_targets, "fixed_watch_readers": fixed,
             "distinct_flats_inflated": len(flats)}
@@ -245,9 +298,8 @@ class Breakpoint(C.Structure):
 
 
 def run(args: argparse.Namespace) -> int:
+    checked_outputs(args)
     output = Path(args.output)
-    if "build" not in output.parts:
-        raise SystemExit("trace output must be under build/")
     output.parent.mkdir(parents=True, exist_ok=True)
     rom = Path("roms/baserom.us.z64").read_bytes()
     ranges, flat_targets = load_ranges(args.map)
@@ -410,6 +462,10 @@ def run(args: argparse.Namespace) -> int:
             watches.append(watch)
             log(ev="watch", rom=rom_offset, ram="%08X" % ram, size=size, scene=state["scene"], active=len(watches),
                 groups=dict(collections.Counter(item[2] for item in selected)))
+        else:
+            # The copy is in RAM but unwatched: a read of it would go unseen, so the summary must show it.
+            log(ev="watch-refused", rom=rom_offset, ram="%08X" % ram, size=size, scene=state["scene"], vi=state["vi"],
+                fixed=None, groups=dict(collections.Counter(item[2] for item in selected)))
 
     def on_read(pc: int) -> None:
         flags, accessed = C.c_uint32(), C.c_uint32()
@@ -515,6 +571,9 @@ def run(args: argparse.Namespace) -> int:
             watch = Watch(0, int(address, 0), int(size, 0), "fixed", fixed=label)
             if add_breakpoint(watch.low, watch.high, 2):
                 watches.append(watch)
+            else:
+                log(ev="watch-refused", rom=0, ram="%08X" % watch.ram, size=watch.size, scene=None, vi=0, fixed=label,
+                    groups={})
         log(ev="start", headless=args.headless, hooks=["%08X" % address for address in sorted(hooks)], forced_scenes=forced,
             presses=presses, map=args.map, watch_groups=sorted(watch_groups))
 
@@ -611,8 +670,7 @@ def main(argv: list[str] | None = None) -> int:
         os.environ["HOME"] = "/tmp/asset-read-watch-home"
         os.makedirs(os.environ["HOME"], exist_ok=True)
     if args.summarise:
-        if "build" not in Path(args.output).parts:
-            raise SystemExit("summary output must be under build/")
+        checked_outputs(args)
         Path(args.output).write_text(json.dumps(summarise(args.summarise, args.map), indent=1, sort_keys=True) + "\n",
                                      encoding="utf-8")
         return 0

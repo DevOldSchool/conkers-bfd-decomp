@@ -551,12 +551,19 @@ Options:
   restarts with the remaining scenes.
 - `--watch-ram label:address:size` adds a fixed watch, for example on a descriptor in
   game data.
-- `--save-state vi:path`, `--load-state path` and `--eeprom-directory` keep their files
-  under ignored `build/` paths. `--headless` uses the dummy video plugin; the game then
+- `--output`, `--save-state vi:path` and `--eeprom-directory` must resolve to a path
+  under the checkout's ignored `build/` directory; the tool refuses anything else,
+  including `build/../x` and a link that leaves `build/`. `--load-state path` only
+  reads. `--headless` uses the dummy video plugin; the game then
   stalls after its first graphics task.
 
 `--summarise trace.jsonl ... --output build/.../summary.json` reduces recorded traces to
 coverage per group and the instructions that read each table; it does not run the game.
+A range counts as loaded from its transfer alone, so the summary also lists every
+refused breakpoint (`refused_breakpoints`), every loaded copy that could not be watched
+(`refused_watches`, and per group `watches_refused` and
+`ranges_loaded_in_a_refused_watch`) and every logged error. `complete` is false when any
+of these is present: such traces do not give a clean negative.
 
 The watch sees CPU loads only. It does not see DMA, or reads by the RSP and RDP.
 

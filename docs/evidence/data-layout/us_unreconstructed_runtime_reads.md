@@ -15,6 +15,12 @@ the tool's own summary of the traces; it stores no ROM content. A second agent r
 every number of an earlier pass from the raw traces and tried to refute the wording; its
 corrections are applied here and in the tool, and the traces were then taken again.
 
+Corrected 2026-12-24 after an independent check of this record against its JSON: the
+bank15 counts below are now the JSON's, which sums all ten runs (the first text gave the
+tour and play runs only: 1,229,644 + 1,550 loads and 134,705 frames), and the meaning of
+the JSON's `scenes_loaded` is stated. The conclusion, no load of an uncredited byte, is
+unchanged.
+
 Tool: `./conker asset-read-watch` ([runtime tracing](../../runtime-tracing.md)), US ROM
 SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, software renderer, no savestate. Traces
 stay under ignored `build/asset-read-watch/`.
@@ -27,6 +33,10 @@ stay under ignored `build/asset-read-watch/`.
 | `play-01` | power-on, A pressed for 6 frames every 450 from frame 6000, stick pushed forward and right in bursts from frame 20000; no cutscene skipped | 86,794 | 37, 33, 29, 24, 29, 6, 24, 41 |
 | `forced-62`, `forced-17` | power-on, then the one scene forced | 1,030 each | see [entry 62](#bank-0c-entry-62-belongs-to-a-scene-without-a-header) |
 | `flat-headers` | power-on, 900 frames, `--watch-groups flat-placeholder` | 900 | 37 |
+
+The JSON's `scenes_loaded` lists all 69 scene numbers, 17 and 62 included, because the
+tool counts every entry into `func_15007B3C`. Scenes 17 and 62 were entered and then
+stopped before any table request, so 67 scenes were loaded.
 
 ```sh
 ./conker asset-read-watch --output build/asset-read-watch/tour-01.jsonl --seconds 3000 \
@@ -49,7 +59,7 @@ and any scene state that needs progress in a save.
 
 | Group | Bytes | Ranges | Loaded whole | Bytes loaded | Frames watched | Loads of other bytes of the same buffers | Loads of the uncredited bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bank15 scene headers, bytes `04`, `15`, `20`, `22..28`, `47`, `48` | 804 | 335 | 335 | 804 | 134,705 | 1,231,194 | **0** |
+| bank15 scene headers, bytes `04`, `15`, `20`, `22..28`, `47`, `48` | 804 | 335 | 335 | 804 | 135,913 | 1,238,128 | **0** |
 | bank0C child 8, bytes `06..0B` | 2,022 | 337 | 337 | 2,022 | 80,006 | 3,498 | **0** |
 | bank0C child 4, halfword `0` | 1,022 | 511 | 481 | 962 | 112,433 | 862,235 | **0** |
 | bank0C child 4, bytes `0C..17` | 6,132 | 511 | 481 | 5,772 | 112,433 | (same table) | **0** |
@@ -68,8 +78,9 @@ of the watch. Every load from a watched buffer was decoded to its instruction.
 
 Every table that was loaded was also read. How much each control covers differs:
 
-- **bank15 header.** 97 instructions; 1,229,644 loads of header bytes and 1,550 of the
-  container directory and ID list. The header bytes read are `00..03, 05..14, 18..1F,
+- **bank15 header.** 97 instructions; 1,236,562 loads of header bytes and 1,566 of the
+  container directory and ID list, over all ten runs (every run loads the header of
+  scene 37 at power-on). The header bytes read are `00..03, 05..14, 18..1F,
   21, 29..46, 49..4B`: none of `04`, `15`, `20`, `22..28`, `47`, `48`. Bytes `16..17`,
   which `15178E74` reads only when byte `14` is 1, were not read in these runs either;
   they are credited from the static record. Example control: `150030A0 lbu v1,18(v0)`,
@@ -151,6 +162,15 @@ bank 0C requests for entry 62. Whether the game can ever ask for scene 62 was no
 examined: 11 of the 18 call sites of `func_1501C730` take the scene from data.
 
 ## Limits
+
+- The summary counts a range as loaded from the transfer alone. A copy whose read
+  breakpoint the emulator refused would not have been observed. The tool logged such a
+  refusal as `breakpoint-refused`, and the summary of 2026-12-23 did not report those
+  records. The watched-scene counts of the JSON (67, 47, 47 and 37) equal the scenes
+  that hold each table without entry 62, so no whole scene was lost that way; the raw
+  traces are not kept, so single refused copies cannot be excluded after the fact. Since
+  2026-12-24 the summary lists refused breakpoints, refused watches and errors, and
+  marks itself incomplete when there are any.
 
 - Coverage is the opening and the idle frames of each force-loaded scene. A reader that
   needs a later game state would not have run.
