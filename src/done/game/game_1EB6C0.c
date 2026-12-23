@@ -148,7 +148,7 @@ typedef struct Game1EB6C0Choices {
     s32 values[4];
 } Game1EB6C0Choices;
 
-extern Game1EB6C0Choices D_800AA7A8;
+extern const Game1EB6C0Choices D_800AA7A8;
 
 s32 func_151BE6CC(void *arg0) {
     typedef struct { u8 pad0[0x48]; f32 value; } Game1EB6C0ChaseState;
@@ -164,7 +164,7 @@ s32 func_151BE6CC(void *arg0) {
         *(s16 *)((u8 *)arg0 + 0x170) = (s16)((func_150ADA20() & 7) + 3);
     }
     current = state->value;
-    state->value += (*(f32 *)((u8 *)arg0 + 0x174) - current) * D_800AA8AC;
+    state->value += (*(f32 *)((u8 *)arg0 + 0x174) - current) * 0.65000004f;
     return 1;
 }
 void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);

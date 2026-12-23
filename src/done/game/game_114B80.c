@@ -329,12 +329,12 @@ void func_150E81A8(u8 arg0, u8 arg1, s32 arg2) {
         effect.field54 = 0xC;
         effect.field56 = 0x14;
         effect.field58 = 0;
-        effect.field2C = D_800A1354;
-        effect.field30 = D_800A1358;
+        effect.field2C = 699.0f;
+        effect.field30 = 511.0f;
         effect.field3C = 27.0f;
-        effect.field40 = D_800A135C;
-        effect.field44 = D_800A1360;
-        effect.field48 = D_800A1364;
+        effect.field40 = 0.78200006f;
+        effect.field44 = -0.93000007f;
+        effect.field48 = 0.73f;
         func_1514FCE8(&effect.field00, arg1, arg2);
         event.field0 = 1;
         event.field2 = ((u32)func_150ADA20() % 11U) + 0x1E;
@@ -395,7 +395,7 @@ void func_150E8470(TimedEffect *arg0) {
     GameE8470State *state;
 
     state = (GameE8470State *)(arg0 + 1);
-    state->pending += (D_800A1368 + func_150ADA68() * D_800A136C) * D_800BE9A4;
+    state->pending += (0.099999994f + func_150ADA68() * 0.0879f) * D_800BE9A4;
     if (state->pending > 1.0f) {
         f32 speedScale;
         packet.field1D = 0x6C;
@@ -424,7 +424,7 @@ void func_150E8470(TimedEffect *arg0) {
         packet.field19 = 0x93;
         packet.field1A = 0xAA;
         packet.field1C = 0xFF;
-        packet.field24 = D_800A1370;
+        packet.field24 = 1.022418f;
         packet.position = state->position;
         speedScale = 0.001f;
         packet.x3C = 0.0f;

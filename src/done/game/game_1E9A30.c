@@ -940,10 +940,10 @@ void func_151BDD8C(Game1E9A30BurstObject *arg0) {
         Vec3f *inputs[4];
         Vec3f *outputs[4];
 
-        inputs[0] = &D_800AA778;
-        inputs[1] = &D_800AA784;
-        inputs[2] = &D_800AA790;
-        inputs[3] = &D_800AA79C;
+        inputs[0] = (Vec3f *)&D_800AA778;
+        inputs[1] = (Vec3f *)&D_800AA784;
+        inputs[2] = (Vec3f *)&D_800AA790;
+        inputs[3] = (Vec3f *)&D_800AA79C;
         outputs[0] = &starts[0];
         outputs[1] = &starts[1];
         outputs[2] = &ends[0];

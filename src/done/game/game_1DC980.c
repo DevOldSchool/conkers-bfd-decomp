@@ -10,22 +10,62 @@ void func_15143134(f32 *, f32 *, s32);
 f32 func_150ADA68(void);
 void func_15135DD0(f32 *, f32 *, f32, u8, s32);
 
+/* A joint and the two ends of a line in its space. */
+typedef struct {
+    /* 0x00 */ u8 joint;
+    /* 0x04 */ f32 start[3];
+    /* 0x10 */ f32 end[3];
+} JointLine; /* size 0x1C */
+
+/* Lines indexed by arg1 of func_151AF4D0.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+static const JointLine D_800A9DF0[27] = {
+    { 8, { 0.0f, 11.0f, -25.0f }, { 0.0f, 11.0f, -60.0f } },
+    { 8, { 37.0f, 0.0f, 0.0f }, { 70.0f, 0.0f, 0.0f } },
+    { 8, { -37.0f, 0.0f, 0.0f }, { -70.0f, 0.0f, 0.0f } },
+    { 8, { 0.0f, 34.0f, 0.0f }, { 0.0f, 77.0f, 0.0f } },
+    { 8, { 0.0f, 29.0f, 20.0f }, { 0.0f, 62.0f, 44.0f } },
+    { 1, { -23.0f, 1.0f, -7.0f }, { -37.0f, 1.0f, -23.0f } },
+    { 1, { 23.0f, 1.0f, -7.0f }, { 37.0f, 1.0f, -23.0f } },
+    { 1, { 0.0f, -9.0f, 18.0f }, { 0.0f, -17.0f, 43.0f } },
+    { 1, { 0.0f, 1.0f, 22.0f }, { 0.0f, 1.0f, 50.0f } },
+    { 1, { 0.0f, 15.0f, 20.0f }, { 0.0f, 22.0f, 44.0f } },
+    { 2, { 0.0f, 22.0f, 13.0f }, { 0.0f, 36.0f, 34.0f } },
+    { 1, { 19.0f, -7.0f, -2.0f }, { 39.0f, -7.0f, -23.0f } },
+    { 1, { 10.0f, 13.0f, -4.0f }, { 2.0f, 23.0f, -20.0f } },
+    { 1, { 4.0f, 21.0f, -6.0f }, { 12.0f, 27.0f, -30.0f } },
+    { 2, { -5.0f, 26.0f, -4.0f }, { -13.0f, 37.0f, -30.0f } },
+    { 17, { 0.0f, 0.0f, 0.0f }, { 23.0f, 17.0f, -2.0f } },
+    { 22, { 0.0f, 0.0f, 0.0f }, { -7.0f, 19.0f, 13.0f } },
+    { 18, { -16.0f, 9.0f, -4.0f }, { -16.0f, 47.0f, -4.0f } },
+    { 23, { 26.0f, 0.0f, 0.0f }, { 55.0f, 0.0f, 0.0f } },
+    { 27, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 40.0f } },
+    { 27, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -42.0f } },
+    { 31, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 40.0f } },
+    { 31, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -42.0f } },
+    { 34, { 0.0f, -4.0f, -37.0f }, { 0.0f, -21.0f, -76.0f } },
+    { 35, { 0.0f, 6.0f, -45.0f }, { 0.0f, -22.0f, -79.0f } },
+    { 36, { 0.0f, 24.0f, -46.0f }, { 0.0f, 24.0f, -91.0f } },
+    { 37, { 0.0f, 47.0f, -46.0f }, { 0.0f, 47.0f, -73.0f } },
+};
+
 void func_151AF4D0(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
     f32 sp44[3];
     f32 sp38[3];
     s32 temp_a2;
     u8 *temp_v1;
-    u8 *temp_v0;
+    const JointLine *line;
 
     if (arg0 != 0) {
         temp_v1 = (u8 *)arg0->jointMatrices;
         if ((temp_v1 != 0) && ((arg0->hiddenViews & 0xF) != 0xF)) {
-            temp_v0 = (arg1 * 0x1C) + D_800A9DF0;
-            temp_a2 = (s32)((u8 (*)[0x40])temp_v1)[*temp_v0];
-            func_15143134((f32 *)(temp_v0 + 4), sp44, temp_a2);
-            func_15143134((f32 *)(temp_v0 + 0x10), sp38, temp_a2);
+            line = &D_800A9DF0[arg1];
+            temp_a2 = (s32)((u8 (*)[0x40])temp_v1)[line->joint];
+            func_15143134((f32 *)line->start, sp44, temp_a2);
+            func_15143134((f32 *)line->end, sp38, temp_a2);
             func_15135DD0(sp44, sp38,
-                          ((func_150ADA68() * 170.0f) + 71.0f) * D_800AA0E4,
+                          ((func_150ADA68() * 170.0f) + 71.0f) * 0.01f,
                           arg2, arg3);
         }
     }

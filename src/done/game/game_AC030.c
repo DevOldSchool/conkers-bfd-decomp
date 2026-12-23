@@ -7,6 +7,94 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
  */
 
+typedef struct GameAC030Frame {
+    u16 id;
+    u8 speed;
+    u8 duration;
+    u8 delay;
+    u8 unk_5;
+    u8 flags;
+    u8 pad7;
+} GameAC030Frame;
+
+/*
+ * This unit's .rodata tables, 0x8009B8B0-0x8009BBFC: 70 animation frames, the
+ * frame sequences of D_80086BA0 (frame indices ending with 0), the byte strings
+ * of D_80086C24 and their lengths.
+ * Evidence: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const GameAC030Frame D_8009B8B0[70] = {
+    { 0xF, 100, 70, 0, 0, 0, 0 }, { 0xF, 100, 100, 0, 0, 0, 0 }, { 0xF, 100, 70, 0, 0, 0, 0 },
+    { 0xF, 100, 70, 0, 2, 1, 0 }, { 0x4, 100, 100, 1, 0, 0, 0 }, { 0x4, 100, 70, 0, 0, 1, 0 },
+    { 0x3, 100, 70, 0, 0, 1, 0 }, { 0x25, 100, 70, 0, 3, 0, 0 }, { 0x25, 100, 70, 0, 3, 1, 0 },
+    { 0xD, 100, 70, 0, 0, 0, 0 }, { 0x19F, 100, 70, 5, 0, 4, 0 }, { 0xE, 100, 70, 0, 0, 0, 0 },
+    { 0x5B, 100, 70, 5, 2, 0, 0 }, { 0xF, 100, 70, 0, 1, 0, 0 }, { 0x72, 100, 70, 0, 0, 0, 0 },
+    { 0x52, 100, 70, 0, 0, 0, 0 }, { 0x61, 100, 70, 0, 0, 0, 0 }, { 0x25, 100, 70, 0, 0, 0, 0 },
+    { 0x171, 100, 70, 0, 0, 0, 0 }, { 0x172, 100, 70, 0, 0, 8, 0 }, { 0x173, 100, 70, 0, 0, 0, 0 },
+    { 0x174, 100, 70, 0, 0, 8, 0 }, { 0x17A, 100, 70, 0, 0, 8, 0 }, { 0x11, 100, 70, 0, 0, 0, 0 },
+    { 0x26, 100, 70, 0, 0, 0, 0 }, { 0x29, 100, 70, 0, 0, 0, 0 }, { 0x55, 100, 70, 0, 0, 0, 0 },
+    { 0x57, 120, 70, 0, 0, 0, 0 }, { 0x56, 100, 70, 0, 0, 0, 0 }, { 0x49, 100, 70, 0, 0, 0, 0 },
+    { 0x47, 100, 70, 0, 0, 0, 0 }, { 0x81, 100, 70, 0, 0, 0, 0 }, { 0x5E, 100, 70, 0, 0, 0, 0 },
+    { 0x5F, 100, 70, 0, 0, 0, 0 }, { 0x60, 100, 70, 0, 0, 0, 0 }, { 0xB3, 100, 70, 0, 0, 0, 0 },
+    { 0xFA, 100, 70, 0, 0, 0, 0 }, { 0x63, 100, 70, 0, 0, 0, 0 }, { 0x82, 100, 70, 0, 0, 0, 0 },
+    { 0x83, 100, 70, 0, 0, 0, 0 }, { 0x87, 100, 70, 0, 0, 0, 0 }, { 0xBB, 100, 70, 0, 0, 0, 0 },
+    { 0x88, 100, 70, 2, 0, 0, 0 }, { 0x89, 100, 70, 0, 0, 0, 0 }, { 0x87, 100, 70, 0, 0, 0, 0 },
+    { 0x88, 100, 70, 0, 0, 2, 0 }, { 0x89, 100, 70, 0, 0, 2, 0 }, { 0x8A, 100, 70, 0, 0, 0, 0 },
+    { 0x67, 100, 70, 0, 0, 0, 0 }, { 0x73, 100, 70, 5, 0, 0, 0 }, { 0x86, 100, 70, 0, 0, 0, 0 },
+    { 0x91, 100, 70, 0, 0, 0, 0 }, { 0x94, 100, 20, 0, 0, 0, 0 }, { 0xBA, 100, 20, 0, 0, 1, 0 },
+    { 0x9A, 100, 70, 0, 0, 0, 0 }, { 0x9B, 100, 70, 0, 0, 8, 0 }, { 0xAF, 100, 70, 0, 0, 0, 0 },
+    { 0x126, 100, 70, 0, 0, 0, 0 }, { 0x7F, 100, 70, 0, 0, 0, 0 }, { 0x144, 100, 70, 0, 0, 0, 0 },
+    { 0x1B9, 100, 70, 0, 0, 0, 0 }, { 0x1BA, 100, 70, 0, 0, 0, 0 }, { 0x1BB, 100, 70, 0, 0, 0, 0 },
+    { 0x1BC, 100, 70, 0, 0, 16, 0 }, { 0x1CB, 100, 70, 0, 0, 16, 0 }, { 0x1CC, 100, 70, 0, 0, 16, 0 },
+    { 0x165, 100, 70, 0, 0, 0, 0 }, { 0x22A, 100, 70, 0, 0, 0, 0 }, { 0xBD, 100, 70, 0, 0, 0, 0 },
+    { 0x229, 100, 70, 0, 0, 0, 0 },
+};
+const u8 D_8009BAE0[] = { 0 };
+const u8 D_8009BAE4[] = { 4, 5, 6, 4, 1, 0 };
+const u8 D_8009BAEC[] = { 12, 0 };
+const u8 D_8009BAF0[] = { 7, 0 };
+const u8 D_8009BAF4[] = { 7, 0 };
+const u8 D_8009BAF8[] = { 9, 10, 11, 0 };
+const u8 D_8009BAFC[] = { 17, 0 };
+const u8 D_8009BB00[] = { 18, 19, 19, 19, 19, 19, 20, 0 };
+const u8 D_8009BB08[] = { 18, 19, 19, 19, 21, 19, 19, 21, 19, 19, 22, 19, 19, 20, 0 };
+const u8 D_8009BB18[] = { 23, 24, 25, 0 };
+const u8 D_8009BB1C[] = { 26, 27, 28, 0 };
+const u8 D_8009BB20[] = { 29, 30, 31, 0 };
+const u8 D_8009BB24[] = { 32, 33, 35, 36, 34, 0 };
+const u8 D_8009BB2C[] = { 15, 0 };
+const u8 D_8009BB30[] = { 16, 0 };
+const u8 D_8009BB34[] = { 38, 0 };
+const u8 D_8009BB38[] = { 39, 0 };
+const u8 D_8009BB3C[] = { 40, 43, 41, 42, 47, 0 };
+const u8 D_8009BB44[] = { 44, 46, 45, 45, 45, 45, 46, 46, 45, 45, 45, 45, 45, 45, 46, 46, 46, 46, 47, 0 };
+const u8 D_8009BB58[] = { 48, 49, 50, 0 };
+const u8 D_8009BB5C[] = { 51, 52, 53, 0 };
+const u8 D_8009BB60[] = { 54, 0 };
+const u8 D_8009BB64[] = { 55, 0 };
+const u8 D_8009BB68[] = { 56, 0 };
+const u8 D_8009BB6C[] = { 57, 0 };
+const u8 D_8009BB70[] = { 58, 0 };
+const u8 D_8009BB74[] = { 59, 0 };
+const u8 D_8009BB78[] = { 66, 0 };
+const u8 D_8009BB7C[] = { 67, 0 };
+const u8 D_8009BB80[] = { 68, 0 };
+const u8 D_8009BB84[] = { 69, 0 };
+const u8 D_8009BB88[] = { 60, 61, 61, 62, 0 };
+const u8 D_8009BB90[] = { 63, 63, 63, 63, 64, 64, 64, 64, 63, 63, 63, 63, 65, 65, 65, 65, 0 };
+const u8 D_8009BBA4[] = { 13, 14, 15, 16, 17, 18, 20 };
+const u8 D_8009BBAC[] = { 6, 7, 8, 9, 10, 19, 21, 5, 4 };
+const u8 D_8009BBB8[] = { 0 };
+const u8 D_8009BBBC[] = { 22 };
+const u8 D_8009BBC0[] = { 26 };
+const u8 D_8009BBC4[] = { 1, 1, 1, 1, 1, 2 };
+const u8 D_8009BBCC[] = { 29, 29, 29, 29, 29, 30 };
+const u8 D_8009BBD4[] = { 31, 31, 31, 31, 31, 32 };
+const u8 D_8009BBDC[] = { 17, 18, 6, 8, 9, 10, 19, 21, 5, 4 };
+const u8 D_8009BBE8[] = { 28 };
+const u8 D_8009BBEC[] = { 27, 28 };
+const u8 D_8009BBF0[11] = { 7, 9, 1, 1, 1, 6, 10, 1, 2, 6, 6 };
+
 void func_1507EB80(u8 *arg0, s32 *arg1, u8 arg2) {
     s32 temp_v0;
     u8 *temp_v1;
@@ -18,10 +106,10 @@ void func_1507EB80(u8 *arg0, s32 *arg1, u8 arg2) {
         *arg1 += 1;
     }
 }
-void func_10023A10(void *, void *, s32);
+void func_10023A10(const void *, void *, s32);
 
 void func_1507EBB8(u8 *arg0, s32 *arg1, s32 arg2) {
-    struct { s32 count; void *source; } copy;
+    struct { s32 count; const u8 *source; } copy;
 
     copy.source = D_80086C24[arg2];
     copy.count = D_8009BBF0[arg2];
@@ -360,16 +448,6 @@ void func_1507F54C(struct127 *arg0) {
     }
     func_1505E650(arg0, 0xF, 1.0f, 3.0f, 0.0f, 0.0f, 0);
 }
-typedef struct GameAC030Frame {
-    u16 id;
-    u8 speed;
-    u8 duration;
-    u8 delay;
-    u8 pad5[3];
-} GameAC030Frame;
-
-extern struct GameFC2CFrame D_8009B8B0[];
-
 typedef struct GameAC030Playback {
     u8 pad0[8];
     s16 unk_8;
@@ -398,7 +476,7 @@ void func_1507CD64(void *, s32);
 
 void func_1507F640(void) {
     GameAC030Playback *playback;
-    GameAC030Frame *frame;
+    const GameAC030Frame *frame;
     GameAC030AnimationState *animation;
     s32 id;
     f32 duration;
@@ -532,7 +610,7 @@ void func_1507F640(void) {
         choice = animation->sequence;
         cursor = animation->frame;
         id = D_80086BA0[choice][cursor];
-        frame = &((GameAC030Frame *)D_8009B8B0)[id];
+        frame = &D_8009B8B0[id];
         if (id == 0) {
             choice = -1;
             playback = (GameAC030Playback *)D_800D154C->extension;
@@ -549,7 +627,7 @@ void func_1507F640(void) {
                 break;
             }
             if (choice != -1) {
-                frame = &((GameAC030Frame *)D_8009B8B0)[choice];
+                frame = &D_8009B8B0[choice];
             }
         }
         func_1505E650(D_800D154C, frame->id, frame->speed * 0.01f,
@@ -559,7 +637,6 @@ void func_1507F640(void) {
     }
 }
 
-typedef struct GameFC2CFrame { u8 pad0[6]; u8 flags; u8 pad7; } GameFC2CFrame;
 typedef struct GameFC2CSequence { u8 pad0[4]; u8 id; u8 frame; u8 flags; u8 pad7; } GameFC2CSequence;
 void func_1000E7A0(u32, s32);
 void func_1000E8C4(s32);
@@ -568,7 +645,7 @@ void func_1000DE1C(s32, s32);
 void func_100109D0(s32);
 
 void func_1507FC2C(void *arg0) {
-    GameFC2CFrame *frame;
+    const GameAC030Frame *frame;
     u8 group;
     s32 flags;
     s32 old;
@@ -751,15 +828,13 @@ s32 func_1507FFD8(void *arg0) {
     return 0;
 }
 
-/* Frame sequences in this unit's .rodata. */
-
 /*
  * This unit's complete .data section, 0x80086BA0-0x80086C5C plus
  * end-of-object padding to 0x80086C60, in address order.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 /* Frame sequences, indexed by animation sequence (func_1507F454) and target group. */
-u8 *D_80086BA0[] = {
+const u8 *D_80086BA0[] = {
     D_8009BAE0, D_8009BB70, D_8009BB74, D_8009BB68,
     D_8009BB64, D_8009BB60, D_8009BB3C, D_8009BB44,
     D_8009BB58, D_8009BB34, D_8009BB38, D_8009BB2C,
@@ -771,7 +846,7 @@ u8 *D_80086BA0[] = {
     D_8009BB84,
 };
 /* Byte strings func_1507EBB8 copies; D_8009BBF0 holds their lengths. */
-void *D_80086C24[] = {
+const u8 *D_80086C24[] = {
     D_8009BBA4, D_8009BBAC, D_8009BBB8, D_8009BBBC,
     D_8009BBC0, D_8009BBC4, D_8009BBDC, D_8009BBE8,
     D_8009BBEC, D_8009BBCC, D_8009BBD4,

@@ -453,7 +453,7 @@ void func_151D42E8(Vec3f *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
 
     if (arg1 != 0) {
         f = func_150484A0(*(f32 *)arg1, *(f32 *)((u8 *)arg1 + 8));
-        var_v0 = (u16)(f * D_800AB1D0) - 0x4000 | 1;
+        var_v0 = (u16)(f * 10430.378f) - 0x4000 | 1;
     } else {
         var_v0 = 0;
     }
@@ -826,7 +826,7 @@ void func_151D4DAC(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4, s32
     }
     func_15137610(arg0, arg2, arg3, arg6, (s32)(u8)arg7, arg8);
     if (sp24 == 0) {
-        temp_v0_3 = (u32) (func_150484A0(*(f32 *)((u8 *)arg6 + 0), *(f32 *)((u8 *)arg6 + 8)) * D_800AB218) & 0xFFFF;
+        temp_v0_3 = (u32) (func_150484A0(*(f32 *)((u8 *)arg6 + 0), *(f32 *)((u8 *)arg6 + 8)) * 10430.378f) & 0xFFFF;
         func_1505D024(arg0, arg5 | 0x80000, ((temp_v0_3 - 0x4000) | 1) & 0xFFFF, arg1 != 0 ? (arg1 - (s32)D_800CC2D0) / 812 : -1);
     }
 }

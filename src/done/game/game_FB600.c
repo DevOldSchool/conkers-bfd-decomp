@@ -56,8 +56,8 @@ void *func_150CE150(GameFB600LinkedObject *arg0, s16 arg1, u8 arg2, s32 arg3) {
     if (arg0 == NULL) {
         return NULL;
     }
-    payload.scale[0] = D_800A07FC;
-    payload.scale[1] = D_800A07FC;
+    payload.scale[0] = 30000.0f;
+    payload.scale[1] = 30000.0f;
     descriptor.field0 = 1;
     descriptor.field1 = 1;
     descriptor.field2 = 0;

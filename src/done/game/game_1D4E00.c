@@ -407,7 +407,7 @@ void *func_151A8624(u8 *arg0, Vec3f *arg1, u8 arg2, s16 arg3,
         timed = 1;
     }
     descriptor.timed = timed;
-    descriptor.field10 = D_800A8DE0;
+    descriptor.field10 = 79.75f;
     descriptor.colour = *arg6;
     descriptor.field18 = arg7;
     // RULE-EXCEPTION: identical arms with a case 0 label, the reference tests both values (beqz $v1 at 0x151A8750, bne $v1,$at at 0x151A8758) before storing 1 on each path; without case 0 the beqz is missing (scores 400), a single store scores 3563

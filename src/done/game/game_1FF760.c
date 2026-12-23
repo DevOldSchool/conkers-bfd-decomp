@@ -9,6 +9,19 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
+/* Burst textures and scales, then the debris texture and scale.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s32 D_800AB0B0[12] = {
+    63, 64, 64, 65, 66, 66, 66, 66, 67, 67, 2, 3,
+};
+const f32 D_800AB0E0[12] = {
+    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+};
+const s32 D_800AB110[1] = { 57 };
+const f32 D_800AB114[1] = { 1.0f };
+
 typedef struct Game1FF760Owner {
     u8 unk_0[0x14C];
     f32 unk_14C;
@@ -94,7 +107,7 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 arg2) {
             burst.unk_38 = 20.248001f;
             burst.unk_3C = 1.0f;
             burst.unk_40 = 0xB;
-            func_1515080C(&burst, D_800AB0B0, D_800AB0E0, 0xC, NULL, 0, 0, 1, -1, (s32)&hit, 20.0f, 0, 0, arg1, arg2);
+            func_1515080C(&burst, (s32 *)D_800AB0B0, (f32 *)D_800AB0E0, 0xC, NULL, 0, 0, 1, -1, (s32)&hit, 20.0f, 0, 0, arg1, arg2);
         }
         {
             Game1FF760Debris debris;
@@ -115,7 +128,7 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 arg2) {
             debris.sizeBase = 0.10700001f;
             debris.sizeRange = 0.3f;
             debris.jitter = 19.238f;
-            func_15152190(&debris, D_800AB110, D_800AB114, 1, 0.0f, 0, arg1, arg2);
+            func_15152190(&debris, (s32 *)D_800AB110, (f32 *)D_800AB114, 1, 0.0f, 0, arg1, arg2);
         }
         {
             Game1FF760Spray spray;

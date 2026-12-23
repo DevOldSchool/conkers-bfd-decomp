@@ -93,12 +93,12 @@ void func_150FCFD4(struct127 *arg0, u8 arg1, s32 arg2) {
         effect.unk4 = arg0->unique_id;
         effect.unk8 = 60.0f;
         effect.unkC = 50.0f;
-        effect.unk10 = func_150ADA68() * D_800A1F30;
+        effect.unk10 = func_150ADA68() * 6.2831855f;
         effect.unk58 = 0;
         effect.unk14 = -2048.0f;
         effect.unk18 = -2048.0f;
-        effect.unk1C = func_150ADA68() * D_800A1F34;
-        effect.unk20 = func_150ADA68() * D_800A1F38;
+        effect.unk1C = func_150ADA68() * 6.2831855f;
+        effect.unk20 = func_150ADA68() * 6.2831855f;
         effect.unk24 = NULL;
         effect.unk28 = NULL;
         effect.unk2C = 0.0f;
@@ -122,7 +122,7 @@ void func_150FCFD4(struct127 *arg0, u8 arg1, s32 arg2) {
         packet.colour[3] = 0xFF;
         packet.unk_44 = 0xFF;
         packet.scale[0] = 0.0f;
-        packet.scale[1] = D_800A1F3C;
+        packet.scale[1] = 1500.0f;
         packet.position = pos;
         packet.rotation = D_800A5480;
         packet.size[1] = 0.0f;
@@ -225,18 +225,18 @@ s32 func_150FD514(BeamEffect *arg0) {
     }
     if (obj != NULL) {
         func_1502EA98(obj, 0xFF, 0, 0, 0xFF, 0, 4);
-        sub->unk2C += (D_800A1F40 + func_150ADA68() * D_800A1F44) * D_800BE9A4;
+        sub->unk2C += (0.091000006f + func_150ADA68() * 0.07f) * D_800BE9A4;
         while (sub->unk2C > 1.0f) {
             func_15107B78(obj, func_150ADA20() & 0xFF, func_150ADA20() % 101 - 0x3F, arg0->unk_0C, arg0->link.group);
             sub->unk2C -= 1.0f;
         }
     }
     if (sub->unkC > 20.0f) {
-        arg0->width = (50.0f - sub->unkC) * D_800A1F48 * sub->unk8;
+        arg0->width = (50.0f - sub->unkC) * 0.033333335f * sub->unk8;
     } else if (sub->unkC > 10.0f) {
         arg0->width = sub->unk8;
     } else {
-        arg0->width = sub->unkC * D_800A1F4C * sub->unk8;
+        arg0->width = sub->unkC * 0.1f * sub->unk8;
         if (sub->unk58 == 0) {
             if (obj != NULL) {
                 func_1505D024(obj, 0x16, obj->facingAngle, -1);
@@ -255,16 +255,16 @@ s32 func_150FD514(BeamEffect *arg0) {
         }
     }
     arg0->alpha = func_15047D60(sub->unk10) * 57.0f + 198.0f;
-    sub->unk10 += D_800A1F50 * D_800BE9A4;
+    sub->unk10 += 0.28500003f * D_800BE9A4;
     sub->unk10 = func_15144B68(sub->unk10);
-    sub->unk1C += D_800A1F54 * D_800BE9A4;
-    sub->unk20 += D_800A1F58 * D_800BE9A4;
+    sub->unk1C += 0.10700001f * D_800BE9A4;
+    sub->unk20 += -0.086f * D_800BE9A4;
     sub->unk1C = func_15144B68(sub->unk1C);
     sub->unk20 = func_15144B68(sub->unk20);
-    sub->unk14 = func_150AD78C(sub->unk1C) * D_800A1F5C + D_800A1F60;
-    sub->unk18 = func_150AD78C(sub->unk20) * 1192.0f + D_800A1F64;
+    sub->unk14 = func_150AD78C(sub->unk1C) * 1666.0f + -4633.0f;
+    sub->unk18 = func_150AD78C(sub->unk20) * 1192.0f + 1242.0f;
     if (sub->unk28 != NULL) {
-        sub->unk28->width = sub->unk28->height = arg0->width * D_800A1F68;
+        sub->unk28->width = sub->unk28->height = arg0->width * 0.02f;
         sub->unk28->alpha = arg0->alpha;
         sub->unk28->position.x = x;
         sub->unk28->position.z = z;

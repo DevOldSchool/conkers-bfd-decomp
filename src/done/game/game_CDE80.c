@@ -87,10 +87,10 @@ f32 func_150AD78C(f32);                             /* extern */
 void func_150A0D14(struct178 *arg0) {
     f32 temp_fs0;
 
-    temp_fs0 = arg0->pitch * D_8009F5A0;
+    temp_fs0 = arg0->pitch * 0.017453292f;
     arg0->sinPitch = func_150AD78C(temp_fs0);
     arg0->cosPitch = func_150AD780(temp_fs0);
-    temp_fs0 = arg0->yaw * D_8009F5A4;
+    temp_fs0 = arg0->yaw * 0.017453292f;
     arg0->sinYaw = func_150AD78C(temp_fs0);
     arg0->cosYaw = func_150AD780(temp_fs0);
 }

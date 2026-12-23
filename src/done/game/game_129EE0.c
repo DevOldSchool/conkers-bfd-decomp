@@ -79,11 +79,11 @@ void func_150FCBC0(u8 arg0) {
             position.value0 = (f32)region[0];
             position.value1 = (f32)region[4] * 0.5f + (f32)region[1];
             position.value2 = (f32)region[2];
-            func_151541B8(&position, func_150ADA68() * 4.0f + 12.0f, 6.694309711456299f, (f32)(func_150ADA20() % 56U + 200), D_800A1F14, 0xFF, 1);
+            func_151541B8(&position, func_150ADA68() * 4.0f + 12.0f, 6.694309711456299f, (f32)(func_150ADA20() % 56U + 200), 2.6090002f, 0xFF, 1);
             count = (func_150ADA20() & 1) + 3;
             if (count > 0) {
                 particle.field1C = 249.0f;
-                particle.field20 = D_800A1F18;
+                particle.field20 = 451.0f;
                 particle.field24 = 506.0f;
                 particle.field28 = 100.0f;
                 particle.spread = 80;
@@ -100,12 +100,12 @@ void func_150FCBC0(u8 arg0) {
                 particle.field54 = 12;
                 particle.field56 = 12;
                 particle.field58 = -1;
-                particle.field2C = D_800A1F1C;
-                particle.field30 = D_800A1F20;
+                particle.field2C = 1505.0f;
+                particle.field30 = 1511.0f;
                 particle.field3C = 90.0f;
-                particle.field40 = D_800A1F24;
+                particle.field40 = 0.813f;
                 particle.field44 = -2.0f;
-                particle.field48 = D_800A1F28;
+                particle.field48 = 1.085f;
                 do {
                     angle = D_800A1EE0[arg0][0] + func_150ADA20() % (D_800A1EE0[arg0][1] + 1);
                     particle.angle = angle - 40;
@@ -134,5 +134,5 @@ f32 func_150FCF1C(void *arg0) {
     sp20.value0 = (f32)source[0];
     sp20.value1 = (f32)source[1];
     sp20.value2 = (f32)source[2];
-    return func_15165BB0(arg0, &sp20, 2007.0f, 9005.0f, D_800A1F2C);
+    return func_15165BB0(arg0, &sp20, 2007.0f, 9005.0f, 0.00011104942f);
 }

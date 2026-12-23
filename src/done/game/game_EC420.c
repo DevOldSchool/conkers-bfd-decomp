@@ -260,7 +260,7 @@ void func_150BF760(u8 *arg0) {
         *(f32 *)(arg0 + 0xA8) = 0.0f;
         if (mode == 2) {
             if (ratio <= 0.75f) {
-                *(f32 *)(arg0 + 0xA8) = -func_15047D60(ratio * D_800A0124 * D_800A0128) * 10.0f;
+                *(f32 *)(arg0 + 0xA8) = -func_15047D60(ratio * 3.1415927f * 1.3333333f) * 10.0f;
             }
             if (actor == 0) {
                 index = func_15083E0C(0x14);
@@ -278,14 +278,14 @@ void func_150BF760(u8 *arg0) {
             }
         } else if (mode == 0) {
             if (ratio >= 0.25f) {
-                *(f32 *)(arg0 + 0xA8) = func_15047D60(ratio * D_800A012C - D_800A012C) * 10.0f;
+                *(f32 *)(arg0 + 0xA8) = func_15047D60(ratio * 4.1887894f - 4.1887894f) * 10.0f;
             }
             if (actor != 0 && ratio >= 1.0f) {
                 func_15060F28((u8 *)actor, 0);
             }
         } else if (mode == 1) {
             if (ratio >= 0.25f) {
-                *(f32 *)(arg0 + 0xA8) = func_15047D60(ratio * D_800A0130 - D_800A0130) * 10.0f;
+                *(f32 *)(arg0 + 0xA8) = func_15047D60(ratio * 4.1887894f - 4.1887894f) * 10.0f;
             }
             if (actor == 0) {
                 index = func_15083E0C(0x14);
@@ -526,9 +526,9 @@ void func_150BFFE0(struct127 *arg0) {
     spawn.field26 = 0x1E;
     spawn.field28 = 8;
     spawn.field2A = 0x1E;
-    spawn.field2C = D_800A0134;
-    spawn.field30 = D_800A0138;
-    spawn.field34 = D_800A013C;
+    spawn.field2C = 1.02f;
+    spawn.field30 = 451.0f;
+    spawn.field34 = 501.0f;
     spawn.field38 = position[0];
     spawn.field3C = position[1] + 35.0f;
     spawn.field40 = position[2];
@@ -538,15 +538,15 @@ void func_150BFFE0(struct127 *arg0) {
     spawn.field4A = 0x1E;
     spawn.field4C = 15.0f;
     spawn.field50 = 39.0f;
-    spawn.field54 = D_800A0140;
-    spawn.field58 = D_800A0144;
+    spawn.field54 = 0.354f;
+    spawn.field58 = 0.62600005f;
     spawn.field5C = 0x40040E07;
     spawn.field60 = 0x10;
     spawn.field61 = -1;
     spawn.field62 = 8;
     spawn.field63 = 6;
     spawn.field64 = 1;
-    spawn.field68 = D_800A0148;
+    spawn.field68 = 0.877551f;
     func_15153634(&spawn, 0xFF, 0xFF, 1);
 }
 typedef struct GameEC420Word { s32 value; } GameEC420Word;
@@ -699,24 +699,24 @@ void func_150C04C0(void *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s32 arg5) {
     packet.arg2 = arg2;
     packet.count = 9;
     packet.mode = 4;
-    packet.base = D_800A0170;
+    packet.base = 0.65000004f;
     packet.position = *(Vec3i *)arg0;
     packet.value4 = 4.0f;
     packet.value7 = 7.0f;
-    packet.value2C = D_800A0174;
-    packet.value30 = D_800A0178;
-    packet.value38 = D_800A017C;
-    packet.value3CFloat = D_800A0180;
+    packet.value2C = -1.2800001f;
+    packet.value30 = 0.33600003f;
+    packet.value38 = 0.6f;
+    packet.value3CFloat = 0.45000002f;
     packet.value50 = 0x50;
     packet.value3C = 0x3C;
     packet.arg1 = arg1;
     packet.arg2Pointer = &packet.arg2;
     packet.headPointer = &packet.head.value;
     packet.one = 1;
-    packet.value40 = D_800A0184;
-    packet.value48 = D_800A0188;
-    packet.value4C = D_800A018C;
-    packet.value50Float = D_800A0190;
+    packet.value40 = 17.077002f;
+    packet.value48 = 0.75200003f;
+    packet.value4C = 0.20400001f;
+    packet.value50Float = 0.164f;
     packet.value10 = 10.0f;
     packet.value78 = 78.0f;
     if (arg3 != 0) {
@@ -788,10 +788,10 @@ s32 func_150C0648(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) 
             packet.value3C = 0x1E;
             packet.value4 = 5.0f;
             packet.value7 = 4.0f;
-            packet.value2C = D_800A0194;
-            packet.value30 = D_800A0198;
-            packet.value38 = *(f32 *)((u8 *)arg0 + 0x18) * D_800A019C;
-            packet.value3CFloat = *(f32 *)((u8 *)arg0 + 0x18) * D_800A01A0;
+            packet.value2C = -1.21f;
+            packet.value30 = 0.47200003f;
+            packet.value38 = *(f32 *)((u8 *)arg0 + 0x18) * 0.36f;
+            packet.value3CFloat = *(f32 *)((u8 *)arg0 + 0x18) * 0.41300002f;
             packet.arg1 = (s32)((u8 *)arg0 + 0x110);
             packet.value4C = 0;
             packet.value50Float = 0;
@@ -799,7 +799,7 @@ s32 func_150C0648(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) 
             packet.headPointer = &packet.head.value;
             packet.one = 1;
             packet.value78 = 0;
-            packet.value40 = D_800A01A4;
+            packet.value40 = 31.527002f;
             packet.value48 = 1.0f;
             packet.value10 = 10.0f;
             if (*(s32 *)((u8 *)arg0 + 0x60) & 0x800) {
@@ -843,7 +843,7 @@ s32 func_150C0648(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) 
             spawn.field26 = 0x14;
             spawn.field28 = 0xC;
             spawn.field2A = 0x14;
-            spawn.field2C = D_800A01A8;
+            spawn.field2C = 1.024462f;
             spawn.field30 = 178.0f;
             spawn.field34 = 91.0f;
             spawn.field38 = *(f32 *)((u8 *)arg0 + 0x38);
@@ -861,9 +861,9 @@ s32 func_150C0648(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) 
             spawn.field64 = 1;
             spawn.field4C = 4.0f;
             spawn.field50 = 6.0f;
-            spawn.field54 = D_800A01AC;
+            spawn.field54 = 0.006f;
             spawn.field58 = 0.0f;
-            spawn.field68 = D_800A01B0;
+            spawn.field68 = 0.9536f;
             func_15153634(&spawn, 0xFF, *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
         }
         return 0;

@@ -108,11 +108,11 @@ void func_1519EA78(Vec3i *arg0, u16 arg1, f32 arg2, u8 arg3,
     config.field_2C = 0x32;
     config.field_2E = 0x14;
     local_arg2 = arg2;
-    config.field_24 = D_800A8CC0;
-    config.field_28 = D_800A8CC4;
-    config.field_30 = D_800A8CC8;
-    config.field_34 = D_800A8CCC;
-    config.field_38 = D_800A8CD0;
+    config.field_24 = -1.3240001f;
+    config.field_28 = 0.744f;
+    config.field_30 = 0.6f;
+    config.field_34 = 0.8f;
+    config.field_38 = 26.182001f;
     local_arg1 = arg1;
     func_15152190(&config, &local_arg1, &local_arg2, 1, 0.0f, 0, arg3,
                   arg4);

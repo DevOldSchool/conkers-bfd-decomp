@@ -63,7 +63,7 @@ void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
     count = func_150ADA20() % 11U + 15;
     linkA.owner = arg0;
     linkA.id = arg0->unk_3B;
-    linkA.value = D_800A0ACC;
+    linkA.value = 0.871118f;
     packet.field1D = 0x6C;
     packet.field08 = 0x5103;
     packet.field00 = 0x200005;
@@ -93,7 +93,7 @@ void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
     packet.base.x = 0.0f;
     packet.base.y = 0.0f;
     packet.base.z = 0.0f;
-    packet.scale = D_800A0AD0;
+    packet.scale = 1.062733f;
     do {
         packet.colors[7] = func_150ADA20() % 156U + 100;
         packet.field22 = packet.field0A = func_150ADA20() % 14U + 8;
@@ -119,7 +119,7 @@ void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
         linkB.owner = arg0;
         linkB.id = arg0->unk_3B;
         linkB.f8 = 0.0f;
-        linkB.f10 = D_800A0AD4;
+        linkB.f10 = 2392.16f;
         linkB.fC = func_150ADA68() * 3.0f + 9.0f;
         linkB.f14 = func_150ADA68() * 80.0f + 100.0f;
         linkB.f18 = linkB.f14 / (linkB.fC * linkB.fC);

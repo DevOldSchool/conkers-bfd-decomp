@@ -374,8 +374,8 @@ void func_1502C6E8(s32 arg0, s16 arg1, s32 arg2) {
     view = D_800DBFF0 + arg1;
     if (actor->representationOverride == 0 && actor->unk5 != 7) {
         ranges[0] = 500.0f;
-        ranges[1] = D_80096DE0;
-        ranges[2] = D_80096DE4;
+        ranges[1] = 730.0f;
+        ranges[2] = 1500.0f;
         ranges[3] = 2000.0f;
         maximum = actor->automaticRepresentationCount - 1;
         if (maximum != -1) {
@@ -685,19 +685,19 @@ void func_1502D630(struct127 *arg0, s32 *arg1, s32 arg2) {
     if (D_800D9B1C != 0.0f) {
         first = 1.0f / D_800D9B1C;
     } else {
-        first = D_80096DE8;
+        first = 0.001f;
     }
     if (D_800D9B20 != 0.0f) {
         last = 1.0f / D_800D9B20;
     } else {
-        last = D_80096DEC;
+        last = 0.001f;
     }
-    step = (first - last) * D_80096DF0;
+    step = (first - last) * 0.001f;
     near = (f32)(u32)D_800DD2E8 * step + last;
     far = (f32)(u32)D_800DD2EC * step + last;
     func_150A7A00(D_800D2CA8 + (arg2 << 6), arg0->x_position,
                  arg0->y_position, arg0->z_position, &x, &y, &z, &w);
-    w = (w != 0.0f) ? 1.0f / w : D_80096DF4;
+    w = (w != 0.0f) ? 1.0f / w : 0.001f;
     if (w < 0) {
         amount = 0;
     } else if (w >= far) {

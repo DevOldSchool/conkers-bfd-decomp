@@ -25,7 +25,7 @@ void func_150D8B3C(void *arg0, void *arg1) {
     Vec3f first;
     Vec3f second;
     func_15145740(arg0, &first, &second, arg1,
-                  (D_800BE616 != 0) ? D_800A0B40 : D_800A0B44);
+                  (D_800BE616 != 0) ? 0.84000003f : 1.1520001f);
 }
 typedef struct Game105FC0Spawn {
     Vec3f position;
@@ -78,7 +78,7 @@ void func_150D8B88(struct127 *arg0) {
         payload.first = position;
         payload.second = position;
         func_150D8B3C(arg0, &payload.velocity);
-        payload.value3C = D_800A0B48;
+        payload.value3C = 0.017241f;
         payload.sound = func_10010F88((func_151EF610() % 2) + 0x1B6, 0x7FFFU, 0, 0, 0, 0, 0, 0, 500, 5000);
         payload.value34 = 0.0f;
         payload.value2C = 0.0f;
@@ -108,9 +108,9 @@ void func_150D8D84(Vec3f *arg0, Vec3f *arg1, f32 arg2) {
     Vec3f sp4;
 
     sp4 = *arg1;
-    arg1->y += D_800A0B4C * arg2;
+    arg1->y += -1.9120001f * arg2;
     arg0->x += sp4.x * arg2;
-    arg0->y += (sp4.y * arg2) + (D_800A0B50 * arg2 * arg2);
+    arg0->y += (sp4.y * arg2) + (-0.95600003f * arg2 * arg2);
     arg0->z += sp4.z * arg2;
 }
 void func_150D8E1C(void *arg0) {

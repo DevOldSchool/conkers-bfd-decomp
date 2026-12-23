@@ -28,7 +28,7 @@ s32 func_151B5240(s16 arg0, u8 arg1, s32 arg2) {
     *(f32 *)(packet + 0x598) = temp_fv0;
     *(f32 *)(packet + 0x590) = 18.0f;
     *(f32 *)(packet + 0x594) = 0.0f;
-    *(f32 *)(packet + 0x5A0) = D_800AA418;
+    *(f32 *)(packet + 0x5A0) = 0.9f;
     *(f32 *)(packet + 0x59C) = 1.0f / temp_fv0;
     temp_v0 = func_15149130(arg0, -1, -1, 1, 1, 0x15, 0x5A8, arg1, arg2);
     if (temp_v0 != 0) {

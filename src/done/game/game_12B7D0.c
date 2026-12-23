@@ -31,7 +31,7 @@ s32 func_150FE320(void *arg0, u8 arg1, s32 arg2) {
     locals.sp78 = func_150ADA68();
     locals.sp7C = func_150ADA68();
     random = func_150ADA20();
-    return func_151C229C(&locals.sp90, &locals.sp84, 0, 0, 0, 0, 300.0f, D_800A1FEC,
+    return func_151C229C(&locals.sp90, &locals.sp84, 0, 0, 0, 0, 300.0f, 0.0033333334f,
                           (locals.sp78 * 10.0f) + 25.0f, (locals.sp7C * 200.0f) + 600.0f,
                           50.0f, (random % 56U) + 0xC8, arg0,
                           1, 1, 0, 0xFF, 1, 1, 0, 0x23, 0.0f, 0xFF, -1,

@@ -50,9 +50,9 @@ void func_150B648C(u8 arg0) {
         spawn.position.x = func_151423D8(0xAA) * 10.0f;
         spawn.position.y = 3.0f;
         spawn.position.z = func_151423D8(0xEA) * 10.0f;
-        position.x = D_8009FCCC - func_151423D8(0xAA) * 150.0f;
-        position.y = D_8009FCD0;
-        position.z = D_8009FCD4 - func_151423D8(0xEA) * 150.0f;
+        position.x = 1005.0f - func_151423D8(0xAA) * 150.0f;
+        position.y = 351.0f;
+        position.z = -1706.0f - func_151423D8(0xEA) * 150.0f;
     } else if (arg0 == 1) {
         func_15143794(-0x45, 0x1C, 9.349999f, &spawn.position);
         position = D_8009FC3C[arg0];
@@ -72,13 +72,13 @@ void func_150B648C(u8 arg0) {
     spawn.field34 = 3;
     spawn.field35 = 0x55;
     spawn.field38 = 0;
-    spawn.field14 = D_8009FCD8;
-    spawn.field18 = D_8009FCDC;
-    spawn.field20 = D_8009FCE0;
+    spawn.field14 = 3.3f;
+    spawn.field18 = 0.7f;
+    spawn.field20 = 0.4f;
     spawn.field28 = D_8009FC6C[arg0];
     spawn.field2C = D_8009FC78[arg0];
     spawn.field36 = D_8009FC84[arg0];
-    spawn.field3C = D_8009FCE4;
+    spawn.field3C = 0.3f;
     func_150B3F5C(&spawn, &position, D_8009FC8E[arg0][0]);
 }
 

@@ -321,11 +321,11 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
             link->flags |= 1;
         }
     }
-    link->phase10 += D_800A181C * D_800BE9A4;
+    link->phase10 += 0.16000001f * D_800BE9A4;
     angle = func_15144B68(link->phase10);
     link->phase10 = angle;
     arg0->width = func_15047D60(angle) * 5.0f + 16.0f;
-    link->phase14 += D_800A1820 * D_800BE9A4;
+    link->phase14 += 0.16000001f * D_800BE9A4;
     angle = func_15144B68(link->phase14);
     link->phase14 = angle;
     arg0->alpha = func_15047D60(angle) * 25.0f + 230.0f;

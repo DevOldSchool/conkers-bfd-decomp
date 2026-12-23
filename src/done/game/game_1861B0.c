@@ -108,7 +108,7 @@ s32 func_15159084(struct127 *arg0, u8 arg1) {
     if ((arg1 == 2) || (arg1 == 3)) {
         result = 0;
     } else {
-        if ((D_800A63A0 == arg0->waterY) && !(flags & 0xA)) {
+        if ((-10000.0f == arg0->waterY) && !(flags & 0xA)) {
             result = 1;
         } else if ((arg0->waterY < arg0->y_position) || (arg0->unk137 != 0)) {
             result = 1;

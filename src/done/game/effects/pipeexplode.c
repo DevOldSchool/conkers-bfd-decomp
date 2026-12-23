@@ -8,6 +8,15 @@
  * Boundary evidence: docs/evidence/boundaries/effects/effects_pipeexplode.md
  */
 
+/* Position and facing of the three pipes. game_3F820 reads them too.
+ * Extent: docs/evidence/data-layout/effects_pipeexplode_rodata.md
+ */
+const PipeOrigin D_8009F920[3] = {
+    { { 975.0f, 351.0f, 1723.0f }, 148 },
+    { { 1005.0f, 351.0f, -1706.0f }, 234 },
+    { { -1980.0f, 351.0f, -17.0f }, 63 },
+};
+
 typedef struct PipeExplodeSmoke {
     s16 count;
     u8 unk_2[2];
@@ -299,7 +308,7 @@ s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.position[0] = arg2;
     packet.position[1] = arg3;
     packet.position[2] = arg4;
-    packet.field4 = D_8009FB8C;
+    packet.field4 = 0.2f;
     magnitude = func_150ADA68() * 31.0f + 18.0f;
     cosPitch = func_151423D8((s16)(arg9 - 0x40 + (s16)(60.0f * sinYaw * arg10 * arg12)) - 0x40);
     sinPitch = func_151423D8((s16)(arg9 - 0x40 + (s16)(60.0f * sinYaw * arg10 * arg12)));
@@ -312,9 +321,9 @@ s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.acceleration[1] = 0.0f;
     packet.acceleration[2] = func_150ADA68() * 80.0f + -40.0f;
     packet.duration = 100;
-    packet.field4C = func_150ADA68() * D_8009FB90 + D_8009FB94;
+    packet.field4C = func_150ADA68() * -1.7520001f + -0.837f;
     packet.field0 = 1.0f;
-    size = func_150ADA68() * 72.5f + D_8009FB98;
+    size = func_150ADA68() * 72.5f + 29.800001f;
     packet.kind = 0x1C;
     packet.field58 = 0;
     packet.field8 = size;
@@ -365,15 +374,24 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
 
     cosYaw = func_151423D8(arg8 - 0x40);
     sinYaw = func_151423D8(arg8);
-    life = func_151422DC(6, D_8009F968, 1, 0x1F4, 0x12C, D_8009F970, 0x742);
-    rateBase = func_151422DC(7, D_8009F998, -0x1388, 0, 0, D_8009F9A4, 0x750) * D_8009FB9C;
-    rateRange = func_151422DC(8, D_8009F9CC, -0x1388, 0, 0, D_8009F9D8, 0x752) * D_8009FBA0;
-    speedBase = func_151422DC(9, D_8009FA00, 0, 0x1F4, 0, D_8009FA0C, 0x75A);
-    speedRange = func_151422DC(0xA, D_8009FA34, 0, 0x1F4, 0, D_8009FA44, 0x75C);
-    sizeBase = func_151422DC(0xB, D_8009FA6C, 0, 0x1388, 0x3E8, D_8009FA78, 0x761) * D_8009FBA4;
-    sizeRange = func_151422DC(0xC, D_8009FAA0, 0, 0x1388, 0, D_8009FAB0, 0x763) * D_8009FBA8;
-    spread = func_151422DC(0xD, D_8009FAD8, -0xFF, 0xFF, 0, D_8009FAE4, 0x769);
-    tilt = func_151422DC(0xE, D_8009FB0C, -0xFF, 0xFF, 0, D_8009FB18, 0x76F);
+    life = func_151422DC(6, "life", 1, 0x1F4, 0x12C,
+                             "../Effects/PipeExplode/pipeexplode.c", 0x742);
+    rateBase = func_151422DC(7, "min grav", -0x1388, 0, 0,
+                             "../Effects/PipeExplode/pipeexplode.c", 0x750) * 0.001f;
+    rateRange = func_151422DC(8, "grav range", -0x1388, 0, 0,
+                             "../Effects/PipeExplode/pipeexplode.c", 0x752) * 0.001f;
+    speedBase = func_151422DC(9, "min speed", 0, 0x1F4, 0,
+                             "../Effects/PipeExplode/pipeexplode.c", 0x75A);
+    speedRange = func_151422DC(0xA, "speeed range", 0, 0x1F4, 0,
+                             "../Effects/PipeExplode/pipeexplode.c", 0x75C);
+    sizeBase = func_151422DC(0xB, "min scale", 0, 0x1388, 0x3E8,
+                             "../Effects/PipeExplode/pipeexplode.c", 0x761) * 0.1f;
+    sizeRange = func_151422DC(0xC, "scale  range", 0, 0x1388, 0,
+                             "../Effects/PipeExplode/pipeexplode.c", 0x763) * 0.1f;
+    spread = func_151422DC(0xD, "xz angle", -0xFF, 0xFF, 0,
+                             "../Effects/PipeExplode/pipeexplode.c", 0x769);
+    tilt = func_151422DC(0xE, "yz angle", -0xFF, 0xFF, 0,
+                             "../Effects/PipeExplode/pipeexplode.c", 0x76F);
     packet.flags = 0x29E9;
     packet.scale[0] = 1.0f;
     packet.scale[1] = 1.0f;
@@ -385,7 +403,7 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.position[0] = arg2;
     packet.position[1] = arg3;
     packet.position[2] = arg4;
-    packet.field4 = D_8009FBAC;
+    packet.field4 = 0.2f;
     magnitude = func_150ADA68() * speedRange + speedBase;
     cosPitch = func_151423D8((s16)(arg9 - 0x40 + (s16)(spread * sinYaw * arg10 * arg12)) - 0x40);
     sinPitch = func_151423D8((s16)(arg9 - 0x40 + (s16)(spread * sinYaw * arg10 * arg12)));
@@ -401,7 +419,7 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field4C = func_150ADA68() * rateRange + rateBase;
     size = func_150ADA68() * sizeRange + sizeBase;
     packet.field8 = size;
-    packet.field0 = size * D_8009FBB0;
+    packet.field0 = size * 0.1f;
     packet.kind = 0x1C;
     packet.field58 = 0;
     packet.field5C = 0;
