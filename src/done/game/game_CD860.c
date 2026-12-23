@@ -12,7 +12,7 @@ void func_150A2864(u32, s32);
 void func_150A2940(s32, s32, s32);
 void func_150A3398(s32, u16, s32, s32, s32, s32);
 
-typedef struct {
+typedef struct GameCD860Query {
     u8 pad0[8];
     s32 value;
     s32 flag;
@@ -26,7 +26,7 @@ s32 func_150A2FA4(s32, s32);
 s32 func_150A2CA4(s32);
 void func_150A3330(s32, s32 *, s32 *, s32 *, s32 *);
 
-s32 func_150A03B0(s32 arg0, u32 arg1, void *arg2) {
+s32 func_150A03B0(s32 arg0, s32 arg1, s32 *arg2) {
     s32 temp_v0;
     s32 var_a0;
     s32 var_v0;
@@ -39,22 +39,16 @@ s32 func_150A03B0(s32 arg0, u32 arg1, void *arg2) {
         func_150A2864(arg0, 1);
         return 1;
     case 2:
-        func_150A2940(arg0, *(s32 *)((u8 *)arg2 + 8), *(s32 *)((u8 *)arg2 + 0xC));
+        func_150A2940(arg0, arg2[2], arg2[3]);
         return 1;
     case 3:
-        func_150A3444(arg0, *(s16 *)((u8 *)arg2 + 0xA),
-                        *(s16 *)((u8 *)arg2 + 0xE),
-                        *(s16 *)((u8 *)arg2 + 0x12));
+        func_150A3444(arg0, arg2[2], arg2[3], arg2[4]);
         break;
     case 4:
-        func_150A3398(arg0, *(u16 *)((u8 *)arg2 + 0xA),
-                        *(s32 *)((u8 *)arg2 + 0xC),
-                        *(s32 *)((u8 *)arg2 + 0x10),
-                        *(s32 *)((u8 *)arg2 + 0x14),
-                        *(s32 *)((u8 *)arg2 + 0x18));
+        func_150A3398(arg0, arg2[2], arg2[3], arg2[4], arg2[5], arg2[6]);
         break;
     case 5:
-        temp_v0 = *(s32 *)((u8 *)arg2 + 8);
+        temp_v0 = arg2[2];
         if (temp_v0 == 0x3E7) {
             var_a0 = 2;
         } else {

@@ -72,7 +72,7 @@ s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 s32 func_15083E0C(s32);
 void *func_15083E90(u8);
 
-s32 func_15097910(s32 arg0, u8 arg1) {
+s32 func_15097910(s32 arg0, s32 *arg1) {
     s32 result;
     s32 index;
     s32 selector;
@@ -102,7 +102,7 @@ void func_15060F28(u8 *, s32);
 s32 func_15053430(u8 *);
 u8 *func_1505EEF4(s32);
 
-s32 func_150979CC(s32 arg0, void *arg1) {
+s32 func_150979CC(s32 arg0, s32 *arg1) {
     u8 *object;
 
     object = func_1505EEF4(arg0);
@@ -113,7 +113,7 @@ s32 func_150979CC(s32 arg0, void *arg1) {
         D_800D20FC[arg0].inactive = 1;
     }
     if (D_800D3840 == 2) {
-        if (*(s32 *)((u8 *)arg1 + 4) == 0) {
+        if (arg1[1] == 0) {
             func_15060F28(object, 0);
         } else {
             func_15053430(object);

@@ -423,7 +423,8 @@ D_80091948 = 0x80091948; // size:0xC
 //   bytes after it;
 // - the last object of a file that is placed with the zero bytes up to the
 //   next 16-byte address (D_80087280, D_80087414, D_8008D684, D_8008FA60,
-//   D_800A5760, D_800A5770, D_800A6060, D_800A925C), which are the padding of
+//   D_800A5760, D_800A5770, D_800A6060, D_800A925C, and the two after them
+//   below), which are the padding of
 //   the file's section, not part of the object;
 // - an array that pointers or code enter past its start: D_80095CE0 (code
 //   reads members of an entry by their own addresses), D_800A74D8 (19
@@ -442,7 +443,6 @@ D_80087268 = 0x80087268; // size:0x1
 D_8008726C = 0x8008726C; // size:0x1
 D_80087280 = 0x80087280; // size:0x8
 D_80087414 = 0x80087414; // size:0x14
-D_80088C90 = 0x80088C90; // size:0x42C
 
 // game_16EE20's .data: nothing names the twelve zero bytes at 0x8008A154, so
 // the disassembly alone would run D_8008A0B4 on to the colour table; and the
@@ -452,6 +452,8 @@ D_8008A0B4 = 0x8008A0B4; // size:0xA0
 D_8008A154 = 0x8008A154; // size:0xC
 D_8008A160 = 0x8008A160; // size:0x6C
 
+D_8008851C = 0x8008851C; // size:0xC
+D_80088C90 = 0x80088C90; // size:0x42C
 D_800886F0 = 0x800886F0; // size:0x3
 D_800886F4 = 0x800886F4; // size:0x3
 D_800886F8 = 0x800886F8; // size:0x3

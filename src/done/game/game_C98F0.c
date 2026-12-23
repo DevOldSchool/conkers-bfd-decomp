@@ -104,7 +104,7 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
     // RULE-EXCEPTION: fall-off, cases 2/5/6/default reach 0x1509C7B4 with $v0 unset; a final return 0 adds move $v0,$zero and scores 1435
 }
 
-s32 func_1509C7C8(s32 arg0, s32 arg1, s32 arg2) {
+s32 func_1509C7C8(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {
     case 1:
         if (D_800C35C4 != 0) {

@@ -271,7 +271,7 @@ void func_150E35DC(s32);
 void func_150EB8C4(void);
 void func_150F9720(u8);
 
-s32 func_1509D780(s32 arg0, u8 *arg1) {
+s32 func_1509D780(s32 arg0, s32 *arg1) {
     struct127 *temp_v0;
 
     switch (arg0) {
@@ -279,13 +279,13 @@ s32 func_1509D780(s32 arg0, u8 *arg1) {
         func_150EB8C4();
         return;
     case 39:
-        func_150F9720(arg1[7]);
+        func_150F9720(arg1[1]);
         return;
     case 38:
         func_151616D0(0x29, 0x18, 0);
         return;
     case 36:
-        temp_v0 = func_1505EEF4(*(s32 *)(arg1 + 4) & 0xFFF);
+        temp_v0 = func_1505EEF4(arg1[1] & 0xFFF);
         if (temp_v0 != 0) {
             func_150F6DB0(temp_v0);
         }
@@ -294,7 +294,7 @@ s32 func_1509D780(s32 arg0, u8 *arg1) {
         func_151616D0(0x26, 0x18, 0);
         return;
     case 18:
-        func_151CD394(*(s32 *)(arg1 + 4));
+        func_151CD394(arg1[1]);
         return;
     case 2:
         D_800D9920 = 0;
@@ -308,7 +308,7 @@ s32 func_1509D780(s32 arg0, u8 *arg1) {
         func_150B3DD0();
         return;
     case 9:
-        temp_v0 = func_1505EEF4(*(s32 *)(arg1 + 4) & 0xFFF);
+        temp_v0 = func_1505EEF4(arg1[1] & 0xFFF);
         if (temp_v0 == 0) {
             return 0;
         }
@@ -318,7 +318,7 @@ s32 func_1509D780(s32 arg0, u8 *arg1) {
         func_150C522C();
         return;
     case 19:
-        func_151D2718(*(s16 *)(arg1 + 6));
+        func_151D2718(arg1[1]);
         return;
     case 21:
         func_151616D0(0x20, 0x18, 0);
@@ -451,7 +451,7 @@ s32 func_1509D8FC(s32 arg0, s32 arg1, GameCA630Input *arg2) {
     }
 }
 
-s32 func_1509DBBC(s32 arg0, s32 arg1, s32 arg2) {
+s32 func_1509DBBC(s32 arg0, s32 arg1, s32 *arg2) {
     s32 sp3C = 0;
     s32 sp38 = 0;
     s32 sp34 = 0;

@@ -104,7 +104,7 @@ s32 func_1509F284(s32 arg0, s32 arg1, s32 *arg2) {
     }
 }
 
-s32 func_1509F33C(s32 arg0, s32 arg1, s32 arg2) {
+s32 func_1509F33C(s32 arg0, s32 arg1, s32 *arg2) {
     return 0;
 }
 s32 func_10010344(s32, s32, u32, s16, s32);         /* extern */

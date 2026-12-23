@@ -39,8 +39,10 @@ address in the table, and that it holds exactly 204 records of 20 bytes, which
 `"<NO TASK NAME SET!>"` ends at `0x80087427`; a following definition in the same
 object would sit at `0x80087428`, so the table most likely starts a new object
 at `0x80087430`, but an unreferenced eight-byte object at `0x80087428` is not
-excluded. After it, the handler tables at `0x80088420` stay unassigned. Other
-data with neither end fixed still needs a ruling of its own.
+excluded. After it, the handler tables at `0x80088420` have no proven owner
+and are defined in the data file `game_data_80088420.c`
+([GAME data files](game_data_files.md)). Other data with neither end fixed
+still needs a ruling of its own.
 
 A second ruling of 2026-12-23 covers tables whose original source file cannot
 be determined: each may be defined in a data-only C file of its own under
@@ -1364,7 +1366,14 @@ declares `D_8008FD04` as the array it is.
   and `game_C8950` read, holding handlers of `game_C3E20` to `game_CD860`,
   could belong to `game_C9EC0` (whose descriptor table before them is owned by
   the ruling of 2026-12-23), any matched unit after it or `game_CD5A0`; so
-  `game_CD5A0`'s two `u16[6]` tables at `0x80088510` have neither end fixed.
+  `game_CD5A0`'s two `u16[6]` tables at `0x80088510` have neither end fixed,
+  and the one-end rule gives `game_CD5A0` nothing. All six tables are defined
+  in the data file `game_data_80088420.c`
+  ([GAME data files](game_data_files.md)), which says what is missing.
+- `0x80088530`-`0x8008853F`: the string `"%d\n"` and twelve zero bytes that
+  no code or data word refers to. They could be `game_D5650`'s or an earlier
+  unit's; the earliest is `game_CD5A0` if it defines the `u16` tables, which
+  is not shown either. They stay unowned.
 
 - `0x80088A20`-`0x80088A7F`: `game_113D60`'s six-entry table at `0x80088A44`
   ends at `0x80088A5C`, where `game_114740` reads a pair, and `game_114B80`
@@ -1390,7 +1399,8 @@ Ranges that this page gives to no unit and that now have typed data-only
 files, because the references still decide no single owner
 ([GAME data files](game_data_files.md)): `0x800859A0`-`0x800859DF`
 (`game_data_800859A0.c`), `0x80087260`-`0x80087287` (`game_data_80087260.c`),
-`0x80087410`-`0x80087427` (`game_data_80087410.c`), `0x800886F0`-`0x800886FA`
+`0x80087410`-`0x80087427` (`game_data_80087410.c`),
+`0x80088420`-`0x80088527` (`game_data_80088420.c`), `0x800886F0`-`0x800886FA`
 (`game_data_800886F0.c`), `0x80088720`-`0x8008873F` (`game_data_80088720.c`),
 `0x80088980`-`0x80088988` (`game_data_80088980.c`), `0x80088B10`
 (`game_data_80088B10.c`), `0x80089320`-`0x8008946B` (`game_data_80089320.c`),

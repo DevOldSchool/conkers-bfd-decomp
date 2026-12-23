@@ -79,6 +79,7 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `D_800A9020` | `Game1D92F0Selection[6]` | 0x1E | code reads the second and fourth byte of a row by their own addresses; two padding bytes follow |
 | `D_800A925C`, `D_800A5760`, `D_800A5770`, `D_800A6060`, `D_8008FA60`, `D_8008D684`, `D_80087280`, `D_80087414` | as defined | 0xC, 0x8, 0x8, 0xC, 0x8, 0x8, 0x8, 0x14 | each is its file's last object, and the zero bytes after it are the padding of the section |
 | `D_80088C90` | `PlacedObjectBehavior[89]` | 0x42C | its file's last object; four zero bytes of section padding follow |
+| `D_8008851C` | `u16[6]` | 0xC | its file's last object; eight zero bytes of section padding follow |
 | `D_800A2CD0`, `D_800A2CE8`, `D_800A2CEC`, `D_800A2D04` | `u8[7][3]`, `u8[1][3]`, `u8[7][3]`, `u8[7][3]` | 0x15, 0x3, 0x15, 0x15 | padding follows each |
 | `D_8009FC84`, `D_8009FC8C` | `s16[3]`, `s32[3]` | 0x6, 0xC | padding follows the first; code reads the low half of each word of the second |
 | `D_800A0938`, `D_800A094C` | `u8[6][3]` each | 0x12 | two padding bytes follow each; nothing names the second |
@@ -158,6 +159,7 @@ relocation.
 | `game_data_80089470.c` | `.data 0x80089470`-`0x800894B4` (placed to `0x800894C0`) | 68 | 15 units (the matrix; named below), `camera/camera`, `game_32740` | the identity matrix and a frame counter |
 | `game_data_800859A0.c` | `.data 0x800859A0`-`0x800859E0` | 64 | `game_6EA90`, `game_70200`, `game_6CEA0`, `game_197F20` | the five-command text display list and 24 bytes without a reader |
 | `game_data_80088C90.c` | `.data 0x80088C90`-`0x800890BC` (placed to `0x800890C0`) | 1,068 | `game_30E90`, `game_CBDB0` | 89 placed-object behaviours (update and contact callbacks); 87 proven, two by fit |
+| `game_data_80088420.c` | `.data 0x80088420`-`0x80088528` (placed to `0x80088530`) | 264 | `game_DAFA0`, `game_C8950`, `game_CD5A0` | four tables of 15 script handlers by descriptor class, and two `u16[6]` counter tables |
 
 `game_data_800A3880.c`: `func_151336A8` of `game_15F680` reads
 `D_800A3880[index]` and passes the word to `func_1502B6BC` as an asset index of
@@ -1096,3 +1098,110 @@ defined with a unit-local type for the object (a struct of their own,
 casts each. The five contact functions (nine entries) have the member's
 type. The compared payload is 1,068 bytes; the placement
 counts the four zero bytes up to `0x800890C0`.
+
+`game_data_80088420.c`: the four handler tables of the script interpreter and
+two tables of `game_CD5A0`'s counters.
+
+The handler tables `D_80088420`, `D_8008845C`, `D_80088498` and `D_800884D4`
+hold 15 entries each. The native script functions 3 to 6 of `game_DAFA0`
+(maintained assembly, from ROM `0x150AE0F8`) take bits 12-15 of a
+descriptor as its class, return 0 for class 0, and call entry class - 1 with
+the descriptor without its class; 3 and 4 pass the address of the script's
+argument words, 5 and 6 a command word and that address, and the script gets
+`$v0`. `func_1509BE40` and `func_1509BFB0` of `game_C8950` call
+`D_80088498[type]` and `D_800884D4[type]` from C with `D_800D2F60` (`s32[20]`)
+as the argument words and return the result. No C code calls the first two.
+So the first two are `s32 (*[15])(s32, s32 *)` and the last two
+`s32 (*[15])(s32, s32, s32 *)` (decided as option A2 by the coordinating
+session on 2026-12-24 under the user's mandate).
+
+The owner is not shown. Neither reader links here: `game_C8950` precedes
+`game_C9EC0`, and `game_DAFA0`'s data is at `0x800885C0`. The tables follow
+`game_C9EC0`'s descriptor table (owned to `0x80088420` by the ruling of
+2026-12-23) and end at `0x80088510`, where the first `u16` table of
+`game_CD5A0` starts, so, if `game_CD5A0` defines those tables, one of the
+eleven units from `game_C9EC0` to `game_CD5A0` defined them (`game_CA630`, `game_CB1C0`, `game_CB3D0`,
+`game_CBAF0`, `game_CBBE0`, `game_CBDB0`, `game_CC4A0`, `game_CCCB0` and
+`game_CCD00` link between). The 39 handlers are functions of fourteen units,
+from `game_C3E20` to `game_CD860`.
+
+`D_80088510` and `D_8008851C` are read by `func_150A019C` of `game_CD5A0`
+alone: a counter of kind `k` goes up by one every `D_80088510[k]` units of
+`D_800BE9E4` and starts again from zero at `D_8008851C[k]`, unless that is 0.
+`game_CD5A0` links here, but the one-end rule of 2026-12-12 does not give it
+the range, because neither end is fixed. What is missing:
+
+- The start. The handler tables end on the 16-byte address `0x80088510` with
+  no padding, so nothing separates them from the `u16` tables; if they are
+  `game_CD5A0`'s, its object starts at `0x80088420`, and if they are an earlier
+  unit's, at `0x80088510`. The bytes do not say which.
+- The end. The second table ends at `0x80088528` (six entries), eight zero
+  bytes follow, and at `0x80088530` stands the string `"%d\n"` with twelve
+  zero bytes up to `game_D5650`'s data at `0x80088540`. No code or data word
+  refers to the string, and 20 units link between `game_CD5A0` and
+  `game_D5650`, so the object could end at `0x80088530` or at `0x80088540`.
+
+So the two tables are in this file with the handler tables, and no unit
+boundary is changed. The counts of six rest on fit: the kind is a 4-bit field
+(`game_CD5A0.c`, `GameCD5A0Record.kind`) that the reader does not bound;
+the first table has six entries up to the address of the second, and the
+second is written with six like it. Its sixth entry is zero, and the eight
+zero bytes after it could be four more entries. The fifth period, 20864, is
+`0x5180`.
+
+The string at `0x80088530` and the zero bytes around it are not defined and
+stay unowned. The file's section is padded from `0x80088528` to `0x80088530`,
+over zero bytes only, so the link check has no need of the string. The
+compared payload is 264 bytes.
+
+Thirteen handlers had their parameter lists changed to the table's in their
+definitions; they have no other declaration and no direct caller. Each unit
+compiles to the same sections and relocation targets as before, which equal
+the ROM's code; the symbol tables differ only in the undefined entries of
+the six tables:
+
+| Function | Unit | Was | Now | What the function does with the parameter |
+| --- | --- | --- | --- | --- |
+| `func_15097910` | `game_C4DC0` | `s32 (s32, u8)` | `s32 (s32, s32 *)` | does not use it |
+| `func_150979CC` | `game_C4DC0` | `s32 (s32, void *)` | `s32 (s32, s32 *)` | reads argument word 1, now as `arg1[1]` |
+| `func_1509D780` | `game_CA630` | `s32 (s32, u8 *)` | `s32 (s32, s32 *)` | reads argument word 1 and passes it on as `s32`, `s16` or `u8`; now `arg1[1]` in all five places, where it was `*(s32 *)(arg1 + 4)`, `*(s16 *)(arg1 + 6)` and `arg1[7]` |
+| `func_1509DFB4` | `game_CB3D0` | `void (s32, s32)` | `void (s32, s32 *)` | empty body: it uses no parameter and sets no result |
+| `func_1509C7C8` | `game_C98F0` | `s32 (s32, s32, s32)` | `s32 (s32, s32, s32 *)` | does not use it |
+| `func_1509E6F0` | `game_CBAF0` | `s32 (s32, s32, s32)` | `s32 (s32, s32, s32 *)` | does not use it |
+| `func_1509F33C` | `game_CC4A0` | `s32 (s32, s32, s32)` | `s32 (s32, s32, s32 *)` | does not use it |
+| `func_1509E8A0` | `game_CBBE0` | `s32 (s32, s32, s32)` | `s32 (s32, s32, s32 *)` | does not use it |
+| `func_150A0374` | `game_CD5A0` | `s32 (s32, s32, s32)` | `s32 (s32, s32, s32 *)` | does not use it |
+| `func_1509F800` | `game_CCCB0` | `s32 (s32, s32, s32)` | `s32 (s32, s32, s32 *)` | does not use it |
+| `func_1509DBBC` | `game_CA630` | `s32 (s32, s32, s32)` | `s32 (s32, s32, s32 *)` | does not use it |
+| `func_1509F818` | `game_CCCB0` | `s32 (s32, s32, s32)` | `s32 (s32, s32, s32 *)` | does not use it |
+| `func_150A03B0` | `game_CD860` | `s32 (s32, u32, void *)` | `s32 (s32, s32, s32 *)` | switches on the command, cases 0 to 5; reads argument words 2 to 6, now as `arg2[2]` to `arg2[6]`; where a callee takes an `s16` or `u16`, its parameter type narrows the word, as in `func_1509D780` |
+
+`func_1509DFB4` stays `void`. Its body is empty: the ROM code stores the two
+arguments to their homes and returns (`0x1509DFB4`-`0x1509DFC0`), and the
+script gets whatever `$v0` held. `s32` without a `return` would compile to the
+same code, but it would claim a result the ROM does not show, so the entry is
+cast instead, like its sibling `func_1509DF20`.
+
+Fourteen entries are still cast in the initialisers, because the definition
+differs from the table's type:
+
+| Table, entry | Function | Definition |
+| --- | --- | --- |
+| `D_80088420[7]` | `func_1509DD50` | `s32 (s32, GameCB1C0Record *)` |
+| `D_80088420[13]` | `func_1509D180` | `s32 (s32, GameCA630Command *)` |
+| `D_80088420[14]` | `func_1509DF20` | `void (s32, GameCB3D0Record *)` |
+| `D_8008845C[7]` | `func_1509DDC4` | `s32 (s32, u16)` |
+| `D_8008845C[14]` | `func_1509DFB4` | `void (s32, s32 *)` |
+| `D_80088498[2]` | `func_1509ED74` | `s32 (s32, s32, GameCBDB0Query *)` |
+| `D_80088498[3]` | `func_150A04D8` | `s32 (s32, u32, GameCD860Query *)` |
+| `D_80088498[7]` | `func_1509DEC4` | `s32 (s32, s32, struct215 *)` |
+| `D_80088498[14]` | `func_1509E3DC` | `s32 (s32, u32, GameCB3D0Query *)` |
+| `D_800884D4[2]` | `func_1509E900` | `s32 (s32, s32, GameCBDB0Query *)` |
+| `D_800884D4[7]` | `func_1509DDFC` | `s32 (s32, s32, struct215 *)` |
+| `D_800884D4[9]` | `func_1509E730` | `s32 (s32, u32, GameCBBE0Args *)` |
+| `D_800884D4[13]` | `func_1509D8FC` | `s32 (s32, s32, GameCA630Input *)` |
+| `D_800884D4[14]` | `func_1509DFC4` | `s32 (s32, u32, GameCB3D0Query *)` |
+
+Twelve of them take a struct of their own unit laid over the argument words;
+these were not rewritten. `func_1509DDC4` assigns the descriptor to its `u16`
+parameter (`or $a1,$a0,$zero` at `0x1509DDCC`) and was left as it is.

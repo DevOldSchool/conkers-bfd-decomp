@@ -972,6 +972,16 @@
         }
       },
       {
+        "address": "0x80088420",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_80088420.c",
+            "src/done/game/data/game_data_80088420.c"
+          ]
+        }
+      },
+      {
         "address": "0x80088540",
         "section": ".data",
         "owner": {

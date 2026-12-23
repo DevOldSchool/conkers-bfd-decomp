@@ -1299,6 +1299,8 @@ SECTIONS
     .game_rodata_data_800859A0_data 0x800859A0 (INFO) : SUBALIGN(4) { *game_data_800859A0.o(.data) }
     /* Data-only file, original file unknown: 89 placed-object behaviours (87 proven, two by fit). docs/evidence/data-layout/game_data_files.md. */
     .game_rodata_data_80088C90_data 0x80088C90 (INFO) : SUBALIGN(4) { *game_data_80088C90.o(.data) }
+    /* Data-only file, original file unknown: the four script handler tables and two counter tables. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80088420_data 0x80088420 (INFO) : SUBALIGN(4) { *game_data_80088420.o(.data) }
 }
 __game_rodata_b4080_0_base = ADDR(.game_rodata_b4080_0);
 __game_rodata_b4080_4_base = ADDR(.game_rodata_b4080_4) - 0x4;
@@ -2492,3 +2494,5 @@ ASSERT(SIZEOF(.game_rodata_data_800859A0_data) == 0x40, "game_data_800859A0 .dat
 __game_rodata_data_800859A0_data_payload_size = 0x40;
 ASSERT(SIZEOF(.game_rodata_data_80088C90_data) == 0x430, "game_data_80088C90 .data extent changed")
 __game_rodata_data_80088C90_data_payload_size = 0x42C;
+ASSERT(SIZEOF(.game_rodata_data_80088420_data) == 0x110, "game_data_80088420 .data extent changed")
+__game_rodata_data_80088420_data_payload_size = 0x108;

@@ -36,7 +36,7 @@ s32 func_1509E640(s32 arg0, s32 arg1, s32 *arg2) {
 }
 s32 func_151F2CDC();                                /* extern */
 
-s32 func_1509E6F0(s32 arg0, s32 arg1, s32 arg2) {
+s32 func_1509E6F0(s32 arg0, s32 arg1, s32 *arg2) {
     if (arg1 == 3) {
         return func_151F2CDC() == 1;
     }

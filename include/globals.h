@@ -178,6 +178,7 @@ extern s32 D_8009177C[15];
 extern s32 D_800917D8[3];
 extern f32 D_800859C8[4];
 extern u8 D_800859D8[8];
+extern s32 (*D_8008845C[15])(s32, s32 *); /* game_data_80088420.c; only game_DAFA0.s reads it */
 extern void (*D_8008A080[1])(void *, s32, s32, s32); /* game_16EE20.c; game_1A11B0.c indexes it, see there */
 
 /* The eleven tables of display-list pairs in game_data_80082FA0.c. They stand here, outside the generated
@@ -1002,11 +1003,11 @@ extern s8 D_8008726C;
 extern s8 D_80087270[16];
 extern u8 D_80087280[8];
 extern u8 D_80087410[4];
-extern u8 D_80088420[];
-extern s32 (*D_80088498[])(s32, s32, s32 *);
-extern s32 (*D_800884D4[])(s32, s32, s32 *);
-extern u16 D_80088510[];
-extern u16 D_8008851C[];
+extern s32 (*D_80088420[15])(s32, s32 *);
+extern s32 (*D_80088498[15])(s32, s32, s32 *);
+extern s32 (*D_800884D4[15])(s32, s32, s32 *);
+extern u16 D_80088510[6];
+extern u16 D_8008851C[6];
 extern u8 D_800886F0[3];
 extern u8 D_800886F4[3];
 extern u8 D_800886F8[3];
