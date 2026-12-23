@@ -85,7 +85,7 @@ and by no others:
   power-on through both kinds of run.
 - **Flat resources.** 3,240 distinct flats were inflated (`1510D1D8`). Of the 29 the map
   lists, only 2873 was: scene 51, called from `func_150950D4` (return address
-  `15095194`).
+  `15095194`); see [the follow-up findings](us_unreconstructed_followup.md).
 - **bank 0F.** Entry 21 and one of entries 40/119 were loaded. They are compressed, so
   the watch does not say which decoded bytes were used.
 

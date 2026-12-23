@@ -39,7 +39,7 @@ afterwards; see [the follow-up](#follow-up-of-2026-12-23).
 | bank09 entry 447 | 738 | 54 emission points; `model_emission_points` decodes and re-encodes it | `func_151D2AB0` loads through `D_800AB140`, which names 432-452 except 447 |
 | bank17 marker lists | 656 | lists in the external sound bank | no reader found |
 | bank17 sequence gaps | 232 | 1 to 3 bytes up to a four-byte boundary | sequence lengths end before them; all 114 repeat the start of the sequence's own last 1,024-byte block |
-| flat 1035, 1036, 1208, 3062, 4018 | 35 | one zero byte each | no literal, table or descriptor names the IDs |
+| flat 1035, 1036, 1208, 3062, 4018 | 35 | one zero byte each | no literal or table names the IDs; descriptor 32 names 1208 (corrected in the follow-up) |
 
 ## Explained but blocked
 
@@ -111,3 +111,4 @@ Work after the ruling, from `5ab84c3b`. Nothing below is credited, so the total 
 | bank16 title residue | 3,297 | seven residues loaded with their stream buffers; no read and no copy covers them | same |
 | bank17 marker lists; bank02 clips 82/0 and 83/18 | 2,736 | never loaded in any run | same |
 | flat 2873 | 100 | **reader found**: descriptor 120 at `80091100`, drawn by `func_150D4300` and `func_151B7C38`; inflated at run time from `func_150950D4` in scene 51. Needs a ruling on the source form | [follow-up](us_unreconstructed_followup.md#flat-2873-has-a-reader-100-bytes) |
+| flat 1208 (and 1035, 1036, 3062, 4018) | 35 | **map corrected**: descriptor 32 at `80090CE0` names 1208; no selector of it is known and it was never read or inflated at run time. 4018-4020 repeat 1208-1210 | [follow-up](us_unreconstructed_followup.md#flat-1208-is-named-by-a-descriptor-7-stored-bytes) |

@@ -44,3 +44,34 @@ list edited at run time. No function that emits `G_TEXTURE` is reachable by dire
 Ruling needed: the source form (I4 256x1 as stored, or I8 128x1 as sampled), and that a
 descriptor which uploads more than the payload holds is acceptable, as for the
 `cpu-source-strip` class (1956/1957).
+
+## Flat 1208 is named by a descriptor (7 stored bytes)
+
+Result: **correction to the map; no reader.** The map said no literal, table or
+descriptor names the five one-byte flats. For 1208 that is wrong, as
+[us_texture_ci8_factored.md](us_texture_ci8_factored.md) already notes.
+
+- Record 32 of the CPU texture descriptor table `D_80090B60`, at `80090CE0`, points to
+  the frame list at `80090840` and declares one IA8 64x64 frame. The first list word is
+  `0x4B8` = 1208. Records 33-36 use the next four words, 1209-1212, which are 4,096-byte
+  frames.
+- The payload of 1208 is one zero byte, so the descriptor declares 4,096 bytes that the
+  flat does not hold.
+- No code takes the address `80090CE0`, and the only pointer to `80090840` is the
+  descriptor's own word. 21 code sites index the table with a value from object bytes,
+  arguments, callbacks or data records. Among the constant indices (66 of 82 calls of
+  the `func_15130280` family, 30 of 51 of the `func_1513D2F0` family) none is 32-36.
+  That covers about 75 of 207 descriptors, so it does not show that 32 is never used.
+- Run time: a read watch on `80090CE0..80090CEB` and `80090840..80090843` saw no load
+  from game code in any traced run, and flat 1208 was never inflated.
+- Flats 4018, 4019 and 4020 equal 1208, 1209 and 1210 byte for byte (stored and
+  decoded); 4021 and 4022 do not equal 1211 and 1212. Nothing names 4018-4020.
+
+Review: survives. Whether any object selects descriptor 32 cannot be closed statically.
+
+The other placeholders (1035, 1036, 3062, 4018) stay as before: no literal (all 53
+`lui r,0` pairs in game code give 45 literal IDs, none a target or within 30 below one),
+no game-data word outside the size table, the glyph tables and one coordinate table, no
+preload base (all 35 are 4811 or more) and no `FD` command in the scanned banks. The
+boot walk `func_15003570` reads the first 16 bytes of every flat entry and keeps only the
+4-byte length, so the stored header of each placeholder is read and its payload is not.
