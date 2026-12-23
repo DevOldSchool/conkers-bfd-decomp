@@ -162,3 +162,15 @@ levels do not regenerate, so each is its own PNG ([RULING 6 record](us_texture_a
 
 30 flat resources (10,300 bytes) remain; see
 [us_unreconstructed_storage.md](us_unreconstructed_storage.md).
+
+## Validation (2026-12-23)
+
+Tested at `45c78283` (the commits after it change documentation only).
+
+- `./conker build --assets`: the rebuilt US ROM has SHA-1
+  `4cbadd3c4e0729dec46af64ad018050eada4f47a`, equal to the original (688 s).
+- Texture, objdiff, asset-build and archive test files pass on the host.
+- `./conker progress check` and `git diff --check` pass.
+- Not run: the full Docker test suite and `./conker objdiff report`, so the
+  native Data figure is a prediction: +98,146 matched bytes, flat
+  unreconstructed 108,446 to 10,300.
