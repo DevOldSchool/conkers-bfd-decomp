@@ -41,6 +41,7 @@ boundary itself is not changed here.
 
 | File | Range | Bytes | Read by | Contents |
 | --- | --- | ---: | --- | --- |
+| `game_data_8008FA70.c` | `.data 0x8008FA70`-`0x8008FAD0`, `.rodata 0x800A92A0`-`0x800A9D68` | 96 + 2,760 | `game_1BDC20` | four emitters, their four tables of joint-relative points (52, 38, 54 and 26) and two delay shapes |
 | `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
 | `game_data_800A3880.c` | `0x800A3880`-`0x800A3C24` | 932 | `game_15F680` | 233 `s32` bank 09 asset indices, one per model resource number |
 
@@ -68,3 +69,21 @@ an object end. `game_30E90` links far earlier, so the table is not its own.
 `game_138390`, linked between those two units, has no `.rodata` placement and
 does not read the table; it is the only unit that could hold it as the units
 stand.
+
+`game_data_8008FA70.c`: `func_15190898` of `game_1BDC20` picks one of the four
+emitter records at `0x8008FA70` (0x18 bytes each) and walks its point table,
+`count` points of 0x10 bytes; it and `func_15191400` index the two delay shapes
+at `0x800A9D40` with the record's shape. No other code refers to either range,
+and the only data words that point into the `.rodata` are the four table
+pointers of the records. The tables stand in address order for emitters 0, 3,
+1 and 2 and fill `0x800A92A0`-`0x800A9D40` without a gap. Emitter 0 has a
+count of 51 and room for 52 points before the next table; the 52nd has the
+layout of a point but no code reaches it. The `.rodata` follows
+`game_1D9F10`'s last literal and precedes `game_1DBB60`'s first, and the
+`.data` lies between the table `game_1D6570` reads at `0x8008FA60`, which is
+not assigned, and `game_1DEF60`'s placed `.data`, so both halves fit
+one object linked between `game_1D9F10` and `game_1DBB60`. Those two units are
+adjacent in link order and eight zero bytes separate the tables from the
+literals of each, so no present unit holds them; `game_1BDC20` links earlier
+than all four. The four structures (pair, delay, point, emitter) were private to
+`game_1BDC20.c` and are now in `include/game_effects.h`.

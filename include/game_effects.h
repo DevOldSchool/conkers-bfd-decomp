@@ -510,4 +510,35 @@ typedef struct EffectEvent {
     u8 unk_0A[2];
 } EffectEvent;
 
+/* Emitter data of src/done/game/game_1BDC20.c: D_8008FA70 holds four emitters, each with a table of joint-relative
+ * points, and D_800A9D40 the two delay shapes. The data is in src/done/game/data/game_data_8008FA70.c. */
+typedef struct Game1BDC20Pair {
+    f32 x;
+    f32 y;
+} Game1BDC20Pair;
+
+typedef struct Game1BDC20Delay {
+    s16 base;
+    s16 range;
+    Game1BDC20Pair low;
+    Game1BDC20Pair high;
+} Game1BDC20Delay;
+
+typedef struct Game1BDC20Point {
+    f32 offset[3];
+    u8 joint;
+    u8 unk_D[3];
+} Game1BDC20Point;
+
+typedef struct Game1BDC20Emitter {
+    u8 shape;
+    u8 unk_1[3];
+    s32 count;
+    const Game1BDC20Point *points;
+    f32 rate;
+    s32 limit;
+    s16 lifeBase;
+    s16 lifeRange;
+} Game1BDC20Emitter;
+
 #endif

@@ -1099,7 +1099,7 @@ fixed), by content: `func_151B1B34` copies the two `Vec3f` offsets at
 the next boundary, `0x8008FAF0`, is `effects/holtenrope`'s first reference.
 The start is placed at `0x8008FAD0`, the nearest boundary: the block before
 ends the fourth 0x18-byte emitter record of the table at `0x8008FA70` that
-`game_1BDC20` reads (see Deferred). `0x8008FAE8`-`0x8008FAEF` are zero.
+`game_1BDC20` reads ([GAME data files](game_data_files.md)). `0x8008FAE8`-`0x8008FAEF` are zero.
 
 `effects/holtenrope` starts at `0x8008FAF0`, where `game_1DEF60`'s object
 ends, and ends where `game_1E26F0`'s placed extent starts, `0x8008FB80`. The
@@ -1216,10 +1216,6 @@ declares `D_8008FD04` as the array it is.
   one object (the test table at `0x8008F980`, the table `game_1D6510` reads
   at `0x8008F984` and `game_1D6570`'s choices at `0x8008F9A4` share 16-byte
   blocks).
-- `0x8008FA70`-`0x8008FACF`: four 0x18-byte emitter records that only
-  `game_1BDC20` reads; their pointers `0x800A92A0`-`0x800A9BA0` are `.rodata`
-  between `game_1D9F10`'s last literal (`0x800A9294`) and `game_1DBB60`'s first
-  (`0x800A9D70`), so `game_1D9F10` or `game_1DBB60` may own them.
 
 ## Verification
 
