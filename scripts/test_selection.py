@@ -48,6 +48,7 @@ MATCHING_SCRIPTS = frozenset({
     "candidate_rewrites",
     "candidate_syntax",
     "candidate_tables",
+    "c_dependencies",
     "compile_c",
     "compile_diff_candidate",
     "data_boundaries",
