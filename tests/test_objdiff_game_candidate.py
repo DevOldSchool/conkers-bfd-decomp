@@ -244,6 +244,47 @@ class StaticDataTests(unittest.TestCase):
         self.raw = elf([('.text', struct.pack(f'>{len(text)}I', *text), 6), ('.data', data, 3)], symbols, relocations)
         self.image = bytes(0x3000) + struct.pack('>b3xII', 5, 0x1234, 0x15002000) + bytes(16)
 
+    def static_case(self):
+        # An SDK member with `static char digits[]` and a `static` pair: the
+        # code addresses .data+0 and .data+20, and no symbol names either.
+        text = [LUI_AT, lw_t7(0), LUI_AT, lw_t7(20), NOP, NOP]
+        data = b'0123456789abcdef' + bytes(4) + struct.pack('>2I', 7, 9) + bytes(4)
+        symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.data')]
+        relocations = {'.text': [(0, 5, 2), (4, 6, 2), (8, 5, 2), (12, 6, 2)]}
+        raw = elf([('.text', struct.pack(f'>{len(text)}I', *text), 6), ('.data', data, 3)], symbols, relocations)
+        layout = game.Layout.placed({'.text': TEXT_BASE, '.data': 0x80083000}, {'.data': 32})
+        return raw, data, layout
+
+    def test_unnamed_statics_get_their_address_names(self):
+        raw, data, layout = self.static_case()
+        result, proof = game.canonicalize(raw, layout)
+        self.assertEqual([(s['name'], s['offset'], s['size']) for s in proof['symbols']],
+                         [('D_80083000', 0, 20), ('D_80083014', 20, 12)])
+        self.assertEqual(common.Elf(result).payload(common.Elf(result).names.index('.data')), data)
+        game.verify(raw, result, layout, bytes(0x3000) + data, 0x80080000)
+
+    def test_unnamed_static_with_another_value_in_the_image_fails(self):
+        raw, data, layout = self.static_case()
+        result, _ = game.canonicalize(raw, layout)
+        for at in (0, 15, 24):
+            wrong = bytearray(data); wrong[at] ^= 1
+            with self.subTest(at=at), self.assertRaises(common.AnnotationError):
+                game.verify(raw, result, layout, bytes(0x3000) + bytes(wrong), 0x80080000)
+
+    def test_names_of_an_earlier_step_keep_their_sizes(self):
+        # A literal the SDK literal step named with 4 bytes, then 4 zero bytes
+        # of padding: the static step must not stretch it to 8.
+        text = [NOP, NOP]
+        symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.rodata'), ('D_80083000', 0, 4, 0x11, '.rodata')]
+        raw = elf([('.text', struct.pack('>2I', *text), 6), ('.rodata', struct.pack('>f', 0.5) + bytes(4), 2)],
+                  symbols, {})
+        sizes = {}
+        for keep in (frozenset(), frozenset({'D_80083000'})):
+            layout = game.Layout.placed({'.text': TEXT_BASE, '.rodata': 0x80083000}, {'.rodata': 8}, declared=keep)
+            result, _ = game.canonicalize(raw, layout)
+            sizes[bool(keep)] = [s[2] for s in common.Elf(result).symbols if s[0] == 'D_80083000'][0]
+        self.assertEqual(sizes, {False: 8, True: 4})
+
     def declared_case(self, last_size, declared):
         # Two objects and 12 zero bytes of section padding, as IDO ends a section:
         # `u16 D_80083000[4]`, `u16 D_80083008[8]` (16 bytes), padding to 0x28.
