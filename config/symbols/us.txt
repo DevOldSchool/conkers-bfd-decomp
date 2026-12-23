@@ -269,3 +269,9 @@ __osRunQueue = 0x8002BDF8; // size:0x4
 __osActiveQueue = 0x8002BDFC; // size:0x4
 __osRunningThread = 0x8002BE00; // size:0x4
 __osFaultedThread = 0x8002BE04; // size:0x4
+
+// alCSPGetState compiled with -g: `return` leaves two unreachable `jr ra; nop`
+// epilogues, so splat ends the function at its first `jr ra`. The SDK member's
+// whole 0x18-byte body is one function; no code or data references 0x80017A88.
+// See docs/evidence/libraries/libultra_us_audio_object_bounds.md.
+func_80017A80 = 0x80017A80; // type:func size:0x18
