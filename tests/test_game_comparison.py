@@ -646,8 +646,6 @@ class GameComparisonTests(unittest.TestCase):
 
         root = Path(__file__).resolve().parents[1]
         for stem, (extent, ranges) in split_game_rodata.LAYOUTS.items():
-            if not stem.startswith("game_"):
-                continue
             with self.subTest(stem=stem):
                 placements = linked_aliases.game_rodata_split_placements(root, f"src/game/{stem}.c", extent)
                 self.assertEqual([(item[0], item[1]) for item in ranges],

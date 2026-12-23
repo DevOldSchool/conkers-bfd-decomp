@@ -43,10 +43,18 @@ A third kind of range, `(offset, size, 'const')`, holds the tables and strings
 a unit's source defines. The compiler writes them before every literal of the
 object, in source order, so in the compiled object they come first; in the ROM
 they stand where the original objects had them. The splitter moves each run
-of named objects to its own section with its names and the pointers it holds;
-references to the names are relocated against the names and need no change. A
-pointer or an address load that reaches an unnamed object of a run (a string)
-is given the run's base.
+of named objects to its own section with its names; references to the names
+are relocated against the names and need no change.
+
+What a `const` range may hold is narrow, because the tool cannot see where an
+unnamed object begins or ends. Every range holds at least one named object
+and no relocated word (the compiler puts pointer tables in `.data`; a jump
+table is a table range). A reference to an unnamed object, a string or a
+static table, is relocated against the section; its addend can lie before
+the object (`table[i - 1]`) and a range boundary could cut the object, so
+such references are accepted only in a unit with a single `const` range. With
+two or more, every `const` object needs a name. A pointer in `.data` to an
+unnamed `.rodata` object is not supported.
 
 Decided by the coordinating session on 2026-12-24 under the user's mandate,
 with these conditions, which the tools enforce where they can:
@@ -61,18 +69,21 @@ with these conditions, which the tools enforce where they can:
   overlap);
 - every byte of the compiled section is placed or accounted for: the ranges
   must tile the section, a named object must lie wholly inside one `const`
-  run, and only zero padding may follow the last range (the splitter refuses
-  anything else); each placed range is compared with the ROM as a whole;
+  run, and less than 16 bytes of zero padding may follow the last range (the
+  splitter refuses anything else); each placed range is compared with the
+  ROM as a whole;
 - a unit with such a range holds more than one original object, because a
   table never follows a literal inside one object. Where the objects divide
   is not known for these units; the layout records where each piece stands,
   nothing more. A unit whose tables all stand directly before its first
   literal may be one object, and its row on the tables page says so.
 
-Tests: `tests/test_split_game_rodata.py` (a run keeps bytes, names and
-pointers; a name outside a run; a skipped or dropped byte; a pointer that is
-not a whole word; a string pointer) and `tests/test_game_comparison.py` (runs
-out of order, overlapping placements).
+Tests: `tests/test_split_game_rodata.py` (a run keeps its bytes and names; a
+name outside a run; a skipped or dropped byte and a tail of 16 zero bytes; a
+range with no named object; a relocated word in a range; an unnamed object
+reached with two ranges) and `tests/test_game_comparison.py` (runs out of
+order, overlapping placements; the order check runs over every layout of the
+repository).
 
 ## Placements
 

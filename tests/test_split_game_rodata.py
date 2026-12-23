@@ -171,25 +171,27 @@ class SplitLiteralPoolTests(unittest.TestCase):
 
 
 # A unit with two original objects: a table of the second stands after a literal of the first
-# in the ROM, and before every literal in the compiled object. The const run holds a pointer to
-# code, a named four-byte object and a string; the pool holds two literals.
-CONST_RODATA = struct.pack('>4I', 0, 0x01020304, 0x25640000, 0) + struct.pack('>2f', 1.0, 2.0) + bytes(8)
+# in the ROM, and before every literal in the compiled object. The const run holds a word, a
+# named four-byte object and a string; the pool holds two literals.
+CONST_RODATA = struct.pack('>4I', 7, 0x01020304, 0x25640000, 0) + struct.pack('>2f', 1.0, 2.0) + bytes(8)
 CONST_TEXT = (0x3C010000, 0x90220000,   # lui/lbu of the named object: relocated against its symbol
               0x3C040000, 0x24840008,   # lui/addiu of the string at .rodata+8: against the section
               0x3C010000, 0xC4240010)   # lui/lwc1 of the first literal at .rodata+0x10
 CONST_RELOCATIONS = ((0, 5, 3), (4, 6, 3), (8, 5), (12, 6), (16, 5), (20, 6))
+NAMED_ONLY = ((0, 5, 3), (4, 6, 3), (16, 5), (20, 6))   # the same without the string reference
 CONST_LAYOUT = {'game_test': (32, [(0, 16, 'const'), (16, 8)])}
+TWO_RUNS = {'game_test': (32, [(0, 8, 'const'), (8, 8, 'const'), (16, 8)])}
 
 
 class SplitConstRangeTests(unittest.TestCase):
     def split(self, layout=CONST_LAYOUT, **changes):
         arguments = dict(text=CONST_TEXT, relocations=CONST_RELOCATIONS, rodata=CONST_RODATA,
-                         table_words=None, named=((4, 4),), pointers=((0, 1),))
+                         table_words=None, named=((4, 4),))
         arguments.update(changes)
         with patch.dict(splitter.LAYOUTS, layout):
             return splitter.split(fixture(**arguments), 'game_test')
 
-    def test_const_run_keeps_its_bytes_names_and_pointers(self):
+    def test_const_run_keeps_its_bytes_and_names(self):
         after = unpack(self.split())
         self.assertEqual(after['.rodata'][1], b'')
         self.assertEqual(after['.rodata.test_0'][1], CONST_RODATA[:16])
@@ -199,11 +201,10 @@ class SplitConstRangeTests(unittest.TestCase):
         symbols = list(struct.iter_unpack('>IIIBBH', after['.symtab'][1]))
         # The named object moved with its run: same name, offset inside the run, in the run's section.
         self.assertEqual((symbols[3][1], symbols[3][2], sections[symbols[3][5]]), (4, 4, '.rodata.test_0'))
-        # The pointer to code stays the first word of the run.
-        self.assertEqual(list(struct.iter_unpack('>II', after['.rel.rodata.test_0'][1])), [(0, 1 << 8 | 2)])
-        self.assertNotIn('.rel.rodata.test_10', after)
+        self.assertNotIn('.rel.rodata.test_0', after)
         relocations = list(struct.iter_unpack('>II', after['.rel.text'][1]))
         base_const, base_pool = 4, 5   # the two bases the split adds after the four symbols
+        # The name keeps its relocation; the string takes the run's base; the literal its pool's.
         self.assertEqual([info >> 8 for _, info in relocations], [3, 3, base_const, base_const, base_pool, base_pool])
 
     def test_named_object_outside_a_const_run_is_refused(self):
@@ -212,28 +213,41 @@ class SplitConstRangeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'named rodata object outside the reviewed const ranges'):
             self.split(named=((12, 8),))        # an object that runs past the end of its run
         with self.assertRaisesRegex(ValueError, 'named rodata object outside the reviewed const ranges'):
-            self.split(layout={'game_test': (32, [(0, 16), (16, 8)])}, pointers=())   # no const run at all
+            self.split(layout={'game_test': (32, [(0, 16), (16, 8)])})   # no const run at all
 
     def test_no_byte_of_the_compiled_section_is_dropped(self):
-        # A layout that skips four bytes of the const run, and one that stops before nonzero bytes.
+        # A layout that skips four bytes of the const run, one that stops before nonzero bytes, and
+        # one that stops sixteen zero bytes short of the section's end.
         with self.assertRaisesRegex(ValueError, 'must tile the object rodata'):
             self.split(layout={'game_test': (32, [(0, 12, 'const'), (16, 8)])})
         with self.assertRaisesRegex(ValueError, 'nonzero object alignment bytes'):
             self.split(layout={'game_test': (32, [(0, 16, 'const')])}, text=CONST_TEXT[:4],
                        relocations=CONST_RELOCATIONS[:4])
+        with self.assertRaisesRegex(ValueError, 'more than alignment padding follows the last reviewed range'):
+            self.split(layout={'game_test': (32, [(0, 16, 'const')])}, text=CONST_TEXT[:4],
+                       relocations=CONST_RELOCATIONS[:4], rodata=CONST_RODATA[:16] + bytes(16))
         with self.assertRaisesRegex(ValueError, 'must tile the object rodata'):
             self.split(layout={'game_test': (32, [(0, 16, 'table'), (16, 8)])})
 
-    def test_pointer_in_a_const_run_must_be_a_whole_word_and_literals_hold_none(self):
+    def test_const_run_holds_a_named_object_and_no_relocated_word(self):
+        # A range marked const that holds only unnamed bytes could be a literal pool or a jump
+        # table in disguise.
+        with self.assertRaisesRegex(ValueError, 'a const range holds no named object'):
+            self.split(layout=TWO_RUNS, relocations=NAMED_ONLY)     # nothing named in the second run
+        with self.assertRaisesRegex(ValueError, 'a const range holds no relocated word'):
+            self.split(pointers=((0, 1),))
         with self.assertRaisesRegex(ValueError, 'table relocation coverage changed'):
-            self.split(pointers=((0, 1), (16, 1)))   # a relocated word inside the literal pool
-        with self.assertRaisesRegex(ValueError, 'a const range holds only whole relocated pointers'):
-            self.split(pointers=((2, 1),))
+            self.split(pointers=((16, 1),))                          # a relocated word in the literal pool
 
-    def test_string_pointer_in_a_const_run_follows_the_run(self):
-        # The first word points at the string in the same run: section-relative, the word holds 8.
-        rodata = struct.pack('>I', 8) + CONST_RODATA[4:]
-        after = unpack(self.split(rodata=rodata, pointers=((0, 2),)))
-        self.assertEqual(list(struct.iter_unpack('>II', after['.rel.rodata.test_0'][1])), [(0, 4 << 8 | 2)])
-        self.assertEqual(after['.rodata.test_0'][1][:4], struct.pack('>I', 8))
-
+    def test_unnamed_object_is_reached_only_in_a_single_const_run(self):
+        # With two runs the string's addend could belong to either: `t[i - 1]` of the second run's
+        # first table has an addend inside the first run.
+        named = ((4, 4), (12, 4))
+        with self.assertRaisesRegex(ValueError, 'with more than one const range every const object needs a name'):
+            self.split(layout=TWO_RUNS, named=named)
+        after = unpack(self.split(layout=TWO_RUNS, named=named, relocations=NAMED_ONLY))
+        sections = list(after)
+        symbols = list(struct.iter_unpack('>IIIBBH', after['.symtab'][1]))
+        self.assertEqual([(symbols[i][1], sections[symbols[i][5]]) for i in (3, 4)],
+                         [(4, '.rodata.test_0'), (4, '.rodata.test_8')])
+        self.assertEqual(after['.rodata.test_8'][1], CONST_RODATA[8:16])
