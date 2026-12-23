@@ -51,6 +51,11 @@
         "result": "documented negative",
         "runtime": "481 of 511 records loaded; func_150039E0 reads 00..1B, 20..2B, 33, 34, 38..3C and skips 1C..1F"
       },
+      "bank0C-entry-62": {
+        "result": "documented negative",
+        "bytes": 540,
+        "runtime": "the 30 child 2 and 30 child 4 records never loaded are bank 0C entry 62; bank 15 slot 62 is empty and forcing scene 62 stops the game before any bank 0C transfer"
+      },
       "bank0C-child7": {
         "result": "documented negative",
         "runtime": "no child 7 record was transferred in any run"

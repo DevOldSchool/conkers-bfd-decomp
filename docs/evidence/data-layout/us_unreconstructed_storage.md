@@ -107,5 +107,6 @@ Work after the ruling, from `5ab84c3b`. Nothing below is credited, so the total 
 | bank0C child 4, halfword `0` and bytes `0C..17` | 7,154 | documented negative: 481 of 511 records loaded; 854,832 reads of halfwords `2`, `8`, `A`, none of these | same |
 | bank0C child 2, bytes `1C..1F` | 2,044 | documented negative: 481 of 511 records loaded; the loader reads every other word it uses and skips this one | same |
 | bank0C child 7 | 240 | documented negative: never loaded in any run | same |
+| bank0C entry 62 (30 child 2 and 30 child 4 records) | 540 of the above | the entry's scene has no bank 15 header (slot 62 is empty); forcing the scene stops the game before any bank 0C child is requested | same |
 | bank16 title residue | 3,297 | seven residues loaded with their stream buffers; no read and no copy covers them | same |
 | bank17 marker lists; bank02 clips 82/0 and 83/18 | 2,736 | never loaded in any run | same |

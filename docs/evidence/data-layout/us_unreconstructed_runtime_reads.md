@@ -89,6 +89,30 @@ and by no others:
 - **bank 0F.** Entry 21 and one of entries 40/119 were loaded. They are compressed, so
   the watch does not say which decoded bytes were used.
 
+## Bank 0C entry 62 belongs to a scene without a header
+
+The 30 child 2 and 30 child 4 records that no run loaded are exactly bank 0C entry 62
+(child 2: 2,040 bytes, child 4: 720, child 5: 416, child 6: 288, child 10: 60). They
+hold 540 of the uncredited bytes: 120 of child 2 `1C..1F`, 60 of child 4 halfword `0`
+and 360 of child 4 `0C..17`.
+
+- Bank 15 slots 17 and 62 have stored size 0; every other slot holds a header.
+- `func_15002FB4` asks for bank 15 entry `scene` first. For a zero-size slot
+  `func_1502B6BC` returns no container and does not set the count that the caller tests.
+- Forced at run time (`--force-scenes 62`, and 17), the game enters `func_15007B3C` and
+  stops: no cartridge transfer follows, and the controller is not read again.
+- Eight call sites pass bank `0C` to the archive loaders, with literal children 2, 3, 4,
+  5, 6, 8, 9 and 10 (`15003AA8`, `15005004`, `150052D8`, `1500ABDC`, `150163F8`,
+  `150166CC`, `15017598`, `15017958`), each with the current scene as the entry.
+
+So these records sit in an entry that the scene loader cannot reach. That is stronger
+than "not read", but it is still a negative: it does not say what the bytes are.
+
+Observation, not a finding: the five scenes that stop when force-loaded (3, 13, 21, 22,
+42) are all among the ten whose bank 0C entry has a child 7 record (3, 8, 13, 21, 22, 24,
+33, 34, 37, 42). The other five of the ten (8, 24, 33, 34, 37) ran normally and still
+never loaded child 7.
+
 ## Limits
 
 - Coverage is the opening and the idle frames of each force-loaded scene. A reader that
