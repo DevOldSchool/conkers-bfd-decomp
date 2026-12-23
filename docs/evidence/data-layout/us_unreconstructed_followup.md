@@ -244,3 +244,29 @@ Review: survives.
 
 Ruling needed: a typed argument-template constant, the same kind of exception as RULING
 4's fill character.
+
+## The placeholder flats: size prefix read, stream derived (35 bytes)
+
+Result: **reader for 20 bytes, rule for the other 15.** Each of flats 1035, 1036, 1208,
+3062 and 4018 is stored as seven bytes.
+
+- Bytes 0-3 are the decoded size, 1. The boot scan `func_15003570` reads 16 bytes at
+  the start of every flat entry and stores this prefix in `D_800B87A0[id]`:
+  `150035F8 lbu t8,0(v0)`, `15003600 lbu t1,1(v0)`, `15003604 lbu t4,2(v0)`,
+  `150035FC lbu t7,3(v0)`.
+- Run time: with the group watched (`--watch-groups flat-placeholder`), those four
+  instructions read bytes 0, 1, 2 and 3 of each of the five stored ranges, once each, 20
+  reads, during the boot scan. These are the only reads of uncredited bytes that any
+  traced run reported.
+- Bytes 4-6 equal the raw deflate stream of one zero byte at zlib level 9, in 5 of 5.
+  The same encoder setting reproduces the stored stream of flats 2-6.
+
+So the stored bytes follow from "decoded size 1, payload one zero byte". What stays
+unproven is the payload itself: no run inflated any of the five, and only 1208 is named
+by data (above).
+
+Review: the boot scan and the run-time reads were found by the review of the run-time
+record; the stream equality was run once and not reviewed again.
+
+Ruling needed: whether a one-byte zero payload that nothing inflates may be a generated
+value, as the generated zeros under RULING 4 are.

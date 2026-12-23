@@ -65,6 +65,12 @@
         "evidence": "151 identical ranges at tag offsets 12..32; bytes 11..20 equal the artist prefix; the six mirrored ranges are produced by mp3_residue_codec.sources",
         "needs": "a typed 11-byte argument-template constant"
       },
+      "flat-placeholder-bytes": {
+        "result": "reader for 20 bytes, derivation for 15",
+        "bytes": 35,
+        "evidence": "func_15003570 reads bytes 0-3 of each stored range at 150035F8, 15003600, 15003604, 150035FC (20 run-time reads); bytes 4-6 equal zlib level 9 raw deflate of one zero byte in 5 of 5",
+        "needs": "ruling on a generated one-byte zero payload that nothing inflates"
+      },
       "bank15-header": {
         "result": "documented negative",
         "runtime": "all 335 ranges loaded and watched in 67 scenes; 1,213,882 reads of other header bytes, 0 of these"
