@@ -1957,7 +1957,6 @@ void func_151E7EF8(void);
 void func_1501C730(s32, s32, s32, s32, s32);
 void func_100226F0(void *, u32);
 extern Game20F9A0SpawnConfig D_800AB57C[];
-extern Game20BDA0Entry D_800AB68C[];
 
 void func_151E2834(void) {
     s32 i;
@@ -2644,7 +2643,6 @@ void func_151E4314(void) {
 }
 void func_151E557C(void);
 extern Game20F9A0Selection D_800AB7BC[];
-extern Game20BDA0Entry D_800AB68C[];
 
 
 
@@ -3027,7 +3025,6 @@ void func_151E530C(void) {
 }
 void func_151DDBA0(void);
 void func_151E4BD8(void);
-extern Game20BDA0Entry D_800AB68C[];
 
 void func_151E53E8(s32 arg0) {
     s32 i;
@@ -4062,7 +4059,6 @@ void func_100226F0(void *, u32);
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 void func_15083384(void *, s32);
 void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
-extern Game20F9A0SpawnConfig D_800AB57C[];
 extern Game20F9A0SpawnPosition D_800AB940[];
 
 void func_151E7F60(s32 arg0, s32 arg1) {

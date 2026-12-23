@@ -618,7 +618,6 @@ u16 func_8000FA64(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, // volati
     }
     return 0;
 }
-extern SoundArrayRecord D_80041FE0[];
 
 void func_8000FC18(u16 sound, s16 x, s16 y, s16 z, u16 arg4) {
     s32 index;

@@ -445,7 +445,6 @@ void *func_1519108C(u8 *arg0, s16 arg1) {
     *(s16 *)((u8 *)vertices + 0x36) = 0;
     return base;
 }
-extern Game1BDC20Delay D_800A9D40[];
 
 void func_15191400(u8 *arg0) {
     s32 i;

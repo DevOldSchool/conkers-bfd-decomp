@@ -1368,7 +1368,6 @@ void func_8000DE1C(s32 arg0, s32 arg1) {
     }
 }
 s32 func_8000853C(u8);
-extern SequenceRecordState D_800419A8[];
 
 void func_8000DEC4(void) {
     s32 index;

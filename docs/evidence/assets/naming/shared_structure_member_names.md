@@ -198,7 +198,7 @@ original source.
 | `unk301` | `lightCounts` | [0] most lights the buffers hold, [1] lights of the last draw without the ambient one (bit 7: the shared D_800DCD40 is one of them) | maxLights and countOut of func_1515D914 (game_18A8F0.c:154); func_1515E544 (game_18A8F0.c:413) masks 0x7F; game_AEB40.c:793, 1121. Check: game_18A8F0.c func_1515D914 stores count + extra + 1, and func_1515E544 (413-435) takes the shared light out of that count; it is not one more |
 | `unk_304` | `viewLights` | light buffers, one per view, 0x60 bytes per light | allocated by func_1515D480, index is the view (game_AEB40.c:790, game_5D2C0.c:707-718, game_63A20.c:109); func_1515D914 fills them |
 | `unk_314` | `ambientLight` | ambient light, 8 bytes per frame buffer | ambient argument of func_1515D914; index D_800BE9C0 * 8 (game_5D2C0.c:716-718, game_63A20.c:111); allocated by func_1515D440 |
-| `unk31C` | `extension` | extra 0x1C0-byte state; NULL for most actors | allocated and cleared by func_15082A44 game_AEB40.c:622 (player slots, models 0x98 and 0x28), func_1506C460 game_981E0.c:917 (argument 10), func_151E7F60 game_20B0D0.c:4107; many NULL tests; struct108.unk3D4 is a copy and is described with this word |
+| `unk31C` | `extension` | extra 0x1C0-byte state; NULL for most actors | allocated and cleared by func_15082A44 game_AEB40.c:622 (player slots, models 0x98 and 0x28), func_1506C460 game_981E0.c:917 (argument 10), func_151E7F60 game_20B0D0.c:4103; many NULL tests; struct108.unk3D4 is a copy and is described with this word |
 | `unk_324` | `lookJoints` | up to three joints that turn to a look target: yaw, pitch and speeds of each, 0x48 bytes; NULL if the model has none | allocated by func_15036C70 game_64120.c:57; func_15036CE8 and func_15038620 turn joints 7 and 0xC with it. Check: the block holds arrays [3] indexed by the joint pass D_800C3FFA (game_64120.c:12-24, 1032-1290); "turn" names one motion and reads like the turn steps |
 
 ## struct126
@@ -228,9 +228,9 @@ original source.
 | `unk116` | `width` | world units, from func_1507C3E0 | game_B21B0.c:237 passes them to `func_1507C3E0(actor, heightOut, widthOut, depthOut)` (game_A9820.c:68); defaults 180, 60, 60 (game_43820.c:13); eye height is 0.75 of unk114 (camera/camera_camera.c:1503) |
 | `unk118` | `depth` | world units, from func_1507C3E0 | game_B21B0.c:237 passes them to `func_1507C3E0(actor, heightOut, widthOut, depthOut)` (game_A9820.c:68); defaults 180, 60, 60 (game_43820.c:13); eye height is 0.75 of unk114 (camera/camera_camera.c:1503) |
 | `unk11A` | `actionStage` | 0 none, 1 starting, 2 ready, 3 ending (currentAction is then already 0); not every action uses it | `func_150642AC` game_90840.c:569-591 and `func_15065A5C`: 1 with the start animation, 2 while the action can be used, 3 with the end animation, 0 none; jumps and turns are blocked at 1 and 3 (game_83300.c:4220, game_79F10.c:855). Check: "of currentAction" is wrong for 3: game_90840.c:1373-1376 and 2893-2894 set 3 and clear currentAction together; game_90840.c:569-591 sets stages too; several actions stay at 0 |
-| `unk120` | `deathStage` | 0 alive, 1 to 9 the steps from death to respawn, 10 no respawn, 11 and 12 a shorter way to the respawn | `func_1507CD64` game_A9D90.c:166-298 leaves 0, `func_1507C8FC` :33-125 and `func_151814FC` game_1AC2F0.c:574-615 step it, `func_1507D1D8` (respawn) :378 sets 0 again. Check: 10 is an end, not a step: game_A9D90.c:427 and 452 (match over, no lives left); 11 and 12 are entered on their own path (game_A9D90.c:64-72, 298) |
+| `unk120` | `deathStage` | 0 alive, 1 to 9 the steps from death to respawn, 10 no respawn, 11 and 12 a shorter way to the respawn | `func_1507CD64` game_A9D90.c:166-298 leaves 0, `func_1507C8FC` :33-125 and `func_151814FC` game_1AC2F0.c:566-607 step it, `func_1507D1D8` (respawn) :370 sets 0 again. Check: 10 is an end, not a step: game_A9D90.c:427 and 452 (match over, no lives left); 11 and 12 are entered on their own path (game_A9D90.c:64-72, 298) |
 | `unk122` | `respawnRequested` | lets deathStage go from 5 to 6 | game_A9D90.c:90-101: set by the A button or when no choice is needed, and lets stage 5 go to 6 |
-| `unk124` | `deathStageTicks` | time left in deathStage 2 or 7; in 1/60 s | game_A9D90.c:62-112, game_1AC2F0.c:608: counted down by D_800BE9E4 in stages 2 and 7, which end at 0. Unit: game_A9D90.c:77, 83, 110 take off D_800BE9E4 |
+| `unk124` | `deathStageTicks` | time left in deathStage 2 or 7; in 1/60 s | game_A9D90.c:62-112, game_1AC2F0.c:600: counted down by D_800BE9E4 in stages 2 and 7, which end at 0. Unit: game_A9D90.c:77, 83, 110 take off D_800BE9E4 |
 | `unk129` | `targetIndex` | actor index, -1 for none | game_B4080.c:2809 stores `targets[arg0]`; game_11A680.c:375, 389 indexes D_800CC2D0 with it |
 | `unk12A` | `aimError` | 0 or 1, chosen at random; 1 makes the computer aim 10 degrees and 400 units off | game_B4080.c:2834-2838: 0, or 1 by a random test against a skill table; game_11A680.c:404-406 adds 10 degrees and 400 units with it |
 | `unk_130` | `viewDirection` | unit vector from viewOrigin to viewTarget | camera/camera_camera.c:1640-1656 and 1866-1877: unit vector from the two angles, camera position, position + vector; game_159940.c:216-218 stores direction, eye, at; game_200930.c:868-887 follows the line |
@@ -251,7 +251,7 @@ original source.
 | `unk_19C` | `grenadeFuse` | 1/60 s left on the grenade in the hand, from 240; the thrown grenade takes it over | game_90840.c:2873-2886: 240, counted down while held, at 0 the throw is ended; game_981E0.c:4013-4020 gives the rest to the thrown one; game_5D2C0.c:2621 faster sound below 120. Unit: game_90840.c:2880 takes off D_800BE9E4 |
 | `unk19E` | `attackDelay` | 1/60 s until the next attack is allowed | game_90840.c:1916-2822: set to 30-180 with each attack, which needs it to be 0; counted down game_77BE0.c:631-634. Unit: game_77BE0.c:631-633 takes off D_800BE9E4 |
 | `unk_1A6` | `extraHeight` | added to the actor's height by func_1507C3E0; one attachment type adds 0xAA | `func_1507C3E0` game_A9820.c:153 `height += field_1A6`; attachment type 0x5A adds 0xAA when attached and takes it off again (game_5D2C0.c:840, 902) |
-| `unk1AA` | `attackCount` | attacks counted for the accuracy percentage: shots, grenade throws, starts of action 0x15, about one per second of flame, and amounts added by scripts; hits are divided by it, and it breaks score ties (fewer is better); kept across a respawn | read as the divisor of the hits in game_215960.c:704-710 and as a tie breaker in game_20B0D0.c:3188-3190. + 1 each: game_200930.c:852, grenades game_90840.c:2874, 2971, action 0x15 game_90840.c:2123, game_AEB40.c:279, game_FBBF0.c:69, flame effects/characterflamethrower.c:2719 (once per 61 ticks), game_128D70.c:431; a script adds an amount in game_981E0.c:4177 |
+| `unk1AA` | `attackCount` | attacks counted for the accuracy percentage: shots, grenade throws, starts of action 0x15, about one per second of flame, and amounts added by scripts; hits are divided by it, and it breaks score ties (fewer is better); kept across a respawn | read as the divisor of the hits in game_215960.c:704-710 and as a tie breaker in game_20B0D0.c:3185-3187. + 1 each: game_200930.c:852, grenades game_90840.c:2874, 2971, action 0x15 game_90840.c:2123, game_AEB40.c:279, game_FBBF0.c:69, flame effects/characterflamethrower.c:2719 (once per 61 ticks), game_128D70.c:431; a script adds an amount in game_981E0.c:4177 |
 | `unk_1B3` | `strafing` | 1 when the C buttons moved the actor in this update | game_79F10.c:260 cleared at the start of the update, :606 set when a C button gives a direction; camera/camera_camera.c:1322 then takes the C buttons away from the camera |
 | `unk_1B8` | `turretPitch` | degrees relative to the vehicle, -20 to 80, positive is up | `func_150ED748` game_11A680.c:374-607: turned to a target, or set from the view minus the vehicle's own angles (:528-552); limited to -20..80 and 0..360; sent on as 1/50 degree |
 | `unk_1BC` | `turretYaw` | degrees relative to the vehicle, 0 to 360 | `func_150ED748` game_11A680.c:374-607: turned to a target, or set from the view minus the vehicle's own angles (:528-552); limited to -20..80 and 0..360; sent on as 1/50 degree |
@@ -301,19 +301,19 @@ original source.
 | `unk_31C` | `aimTargetPlusTwo` | actor index plus 2, 0 for none; func_1508CAD8 looks it up as spawnIndex, the same number for players | func_1508A6FC :1725-1770 `targets[i] - 2` is the actor index for func_1508CAD8 and actor unk222. Check: func_1508CAD8 passes value - 2 to func_1505EEF4 (:2535), which compares actor 0x13F (game_83300.c:3972), while :1673 and :1689 use it as index of D_800CC2D0; equal for indexes below D_8008FD8C (game_AEB40.c:599-614), not proven above |
 | `unk_35C` | `deathHandled` | 1 once the death or the drop-out was handled, also set for a newly placed actor; 0 again while the actor has health | func_1508A6FC :1698-1722. Check: the test at :1697 is also true for unk_2FD != 0, which func_1505F188 sets to 2 (game_83300.c:4017), so it can be 1 with health left |
 | `unk_39C` | `health` | 0 when not updated | func_1508A6FC :1634 func_150859AC(i, 4) = PlayerRecord.unk_09; others test > 0; :3354 |
-| `unk_3DC` | `lastAttacker` | actor index, plus 0x80 in the update after the hit; also 0 before the first hit | func_1508A6FC :1628 copy of D_800E0BB8, which func_151E5FF4 sets to attacker index. Check: D_800E0BB8 is cleared to 0 at the start (game_20B0D0.c:2128), and 0 is also actor 0; :1711-1713 then credits team of actor 0 |
+| `unk_3DC` | `lastAttacker` | actor index, plus 0x80 in the update after the hit; also 0 before the first hit | func_1508A6FC :1628 copy of D_800E0BB8, which func_151E5FF4 sets to attacker index. Check: D_800E0BB8 is cleared to 0 at the start (game_20B0D0.c:2127), and 0 is also actor 0; :1711-1713 then credits team of actor 0 |
 | `unk_4DC` | `grenadeCounts` | | func_1508A6FC :1693 copy of grenade_count |
-| `unk_55C` | `exitNodes` | id of a path node outside the BotPoint circle the actor is in, -1 for none | func_1508B3F8 :1923-1985 |
+| `unk_55C` | `exitNodes` | id of a path node outside the BotPoint circle the actor is in, -1 for none | func_1508B3F8 :1923-1984 |
 | `unk_5DC` | `enemyRanking` | 16 per actor: actor indexes from the lowest cost, -1 ends the row | func_1508A1BC :1568-1586 sorted insert; func_1508B9BC and func_1508BF14 scan a row to -1 |
-| `unk_9DC` | `enemyCosts` | weighted distances in the order of enemyRanking | func_1508A1BC :1568-1577; :2190 |
-| `unk_EA4` | `itemCount` | | loop limit over the item arrays :2853, 3115 |
-| `unk_EA8` | `itemPlaceCount` | | func_1508DC24 :3139 random place below this count |
-| `unk_EAC` | `itemReturnTime` | 1/60 s until a taken or left item appears again | func_1508DAEC :2879, func_1508DC24 :3172, 3176: start value of unk_1070 |
-| `unk_EB0` | `heldItems` | item index per actor, -1 for none | func_1508DAEC :2869-2874, func_1508DC24 :3183, func_1508E89C :3362 |
-| `unk_EF0` | `itemObjects` | objectId of the placed object | func_1508DC24 :3116 func_151149AC(id) returns the placed object |
-| `unk_F70` | `itemOwners` | actor index, 0x2000 may be set, -1 for none and for a held item with flag 2 | func_1508DC24 :3179 target. Check: the pickup does not store an owner when itemFlags has 2 (:3175-3180) |
-| `unk_FF0` | `forcedKinds` | per actor: item kind that replaces the one from heldItems, 0 for no replacement, 0x457 for empty hands | func_1508DC24 :2987-3000; func_1508A6FC :1716 cleared on death. Check: "0 for none" reads as no item, but 0 means heldItems counts (:2993-3000); unk31C->unk19B > 0 still overrides it (:2988-2992) |
-| `unk_1070` | `itemTimers` | 1/60 s until the item appears, 0 when it can be taken, -1 while it is held (never -1 with flag 2) | func_1508DC24 :3126-3178, func_1508DAEC :2887. Check: with itemFlags 2 the pickup starts unk_EAC again although the actor holds the item (:3175-3176, 3183). Unit: game_B4080.c:3128 takes off D_800BE9E4 |
+| `unk_9DC` | `enemyCosts` | weighted distances in the order of enemyRanking | func_1508A1BC :1568-1577; :2189 |
+| `unk_EA4` | `itemCount` | | loop limit over the item arrays :2851, 3115 |
+| `unk_EA8` | `itemPlaceCount` | | func_1508DC24 :3136 random place below this count |
+| `unk_EAC` | `itemReturnTime` | 1/60 s until a taken or left item appears again | func_1508DAEC :2877, func_1508DC24 :3169, 3176: start value of unk_1070 |
+| `unk_EB0` | `heldItems` | item index per actor, -1 for none | func_1508DAEC :2867-2872, func_1508DC24 :3180, func_1508E89C :3359 |
+| `unk_EF0` | `itemObjects` | objectId of the placed object | func_1508DC24 :3113 func_151149AC(id) returns the placed object |
+| `unk_F70` | `itemOwners` | actor index, 0x2000 may be set, -1 for none and for a held item with flag 2 | func_1508DC24 :3176 target. Check: the pickup does not store an owner when itemFlags has 2 (:3172-3177) |
+| `unk_FF0` | `forcedKinds` | per actor: item kind that replaces the one from heldItems, 0 for no replacement, 0x457 for empty hands | func_1508DC24 :2985-2998; func_1508A6FC :1716 cleared on death. Check: "0 for none" reads as no item, but 0 means heldItems counts (:2991-2998); unk31C->unk19B > 0 still overrides it (:2986-2990) |
+| `unk_1070` | `itemTimers` | 1/60 s until the item appears, 0 when it can be taken, -1 while it is held (never -1 with flag 2) | func_1508DC24 :3123-3175, func_1508DAEC :2885. Check: with itemFlags 2 the pickup starts unk_EAC again although the actor holds the item (:3172-3173, 3183). Unit: game_B4080.c:3128 takes off D_800BE9E4 |
 | `unk_10F0` | `itemPlaces` | place the item is at, -1 for none | func_1508DC24 :3143, 3152, 3180; :2877 |
 | `unk_1170` | `defaultKind` | item kind of actors that hold no item | func_1508DC24 :2997 kind when no item is held |
 | `unk_1174` | `itemKinds` | | func_1508DC24 :2995, 3167, 3194 |
@@ -653,26 +653,26 @@ original source.
 
 | Old | New | Meaning | Evidence |
 |---|---|---|---|
-| `unk_00` | `appearance` | selects the actor kind, as in D_800AB57C | func_15085710 case 0, func_150859AC case 1; filled from D_80087270, which game_20B0D0.c:2080 takes from D_800AB57C[].appearance; game_AEB40.c:721 passes it to func_15083384 like game_20B0D0.c:4114; game_43D00.c:106 picks the kind |
-| `unk_08` | `lives` | adding stops at 100; with bit 0 of D_8008FDBC it is set to 6 and never taken from | cases 2-4: start value is MatchSettings lives (game_20B0D0.c:2035), one less per death (game_A9D90.c:415), 0 ends the player; game_447B0.c:28. Check: game_B21B0.c:285-299: only adding is capped |
+| `unk_00` | `appearance` | selects the actor kind, as in D_800AB57C | func_15085710 case 0, func_150859AC case 1; filled from D_80087270, which game_20B0D0.c:2079 takes from D_800AB57C[].appearance; game_AEB40.c:721 passes it to func_15083384 like game_20B0D0.c:4110; game_43D00.c:106 picks the kind |
+| `unk_08` | `lives` | adding stops at 100; with bit 0 of D_8008FDBC it is set to 6 and never taken from | cases 2-4: start value is MatchSettings lives (game_20B0D0.c:2034), one less per death (game_A9D90.c:415), 0 ends the player; game_447B0.c:28. Check: game_B21B0.c:285-299: only adding is capped |
 | `unk_09` | `health` | copy of the actor's health; adding stops at 99, taking away stops at 0 | cases 5-7: game_77BE0.c:159 and func_15085ABC store actor->health, game_AEB40.c:718 reads it back. Check: game_B21B0.c:300-311: a plain set is not capped |
-| `unk_0C` | `score` | set from the start score of the scene; taking away stops at 0; in team matches records 0 and 1 hold the team scores | cases 9-11: us_chapter_scenes.md records the value of case 9 as start_score; game_33990.c:112. Check: game_B21B0.c:315-330: add and set are not limited; game_20B0D0.c:3210,3370 |
+| `unk_0C` | `score` | set from the start score of the scene; taking away stops at 0; in team matches records 0 and 1 hold the team scores | cases 9-11: us_chapter_scenes.md records the value of case 9 as start_score; game_33990.c:112. Check: game_B21B0.c:315-330: add and set are not limited; game_20B0D0.c:3207,3370 |
 
 ## MatchSettings
 
 | Old | New | Meaning | Evidence |
 |---|---|---|---|
 | `unk_01` | `lives` | at least 1; with a time limit every player gets 99 instead | func_151E22BC to D_800E0BE0[2] to D_80087260, start value of PlayerRecord.unk_08 (game_447B0.c:28). Check: game_20B0D0.c:1803-1805, 2035, 2040-2042 |
-| `unk_02` | `timeLimit` | minutes; below 3 for none | D_800E0BE0[3]: game_20B0D0.c:2012 `* 3600` ticks, :3137 match over at 0, :1975 below 3 is 0 |
-| `unk_03` | `botLevel` | 0 to 4, column of the bot tables from D_800872B0 | D_800E0BE0[0x10] to D_800E0BD0 (game_20B0D0.c:2017), index of nine bot tables in game_B4080.c |
-| `unk_04` | `showRadar` | the round map of the actors near each player, func_15093B58 | D_800E0BE0[0x11]: game_20B0D0.c:2028 sets D_8008FDC0 bit 0x20, whose one reader (game_BC510.c:1372) draws func_15093B58 |
-| `unk_09` | `scoreLimit` | without teams, the match ends when one player has this many kills; 0 for none | D_800E0BE0[6]: func_151E565C (game_20B0D0.c:3144) `scores[i] >= limit` ends the match. Check: game_20B0D0.c:3140-3147 is inside if (D_8008FDC8 != 0); :3219-3247 team matches use other limits; :3366 counts kills |
+| `unk_02` | `timeLimit` | minutes; below 3 for none | D_800E0BE0[3]: game_20B0D0.c:2011 `* 3600` ticks, :3134 match over at 0, :1974 below 3 is 0 |
+| `unk_03` | `botLevel` | 0 to 4, column of the bot tables from D_800872B0 | D_800E0BE0[0x10] to D_800E0BD0 (game_20B0D0.c:2016), index of nine bot tables in game_B4080.c |
+| `unk_04` | `showRadar` | the round map of the actors near each player, func_15093B58 | D_800E0BE0[0x11]: game_20B0D0.c:2027 sets D_8008FDC0 bit 0x20, whose one reader (game_BC510.c:1372) draws func_15093B58 |
+| `unk_09` | `scoreLimit` | without teams, the match ends when one player has this many kills; 0 for none | D_800E0BE0[6]: func_151E565C (game_20B0D0.c:3141) `scores[i] >= limit` ends the match. Check: game_20B0D0.c:3137-3144 is inside if (D_8008FDC8 != 0); :3216-3244 team matches use other limits; :3363 counts kills |
 
 ## MenuState
 
 | Old | New | Meaning | Evidence |
 |---|---|---|---|
-| `unk_2D` | `nearestStop` | stop nearest to the camera, before D_800AB570 turns it into page | func_151E6C1C (game_20B0D0.c:3950-3961): stop, plus 1 when turn > 0.5, then page = D_800AB570[page]; :3896 |
+| `unk_2D` | `nearestStop` | stop nearest to the camera, before D_800AB570 turns it into page | func_151E6C1C (game_20B0D0.c:3947-3958): stop, plus 1 when turn > 0.5, then page = D_800AB570[page]; :3893 |
 | `unk_3F` | `setupScreen` | screen of the match menu: 0 match list, 1 teams, 2 settings, 3 results after a match, 4 players joining, 5 number of added players | func_151DE8F0 (game_20B0D0.c:522) selects the function of each setup screen; all other uses write it. Check: game_20B0D0.c:522-541, 3042-3059; game_215960.c:1478: 3 draws the statistics, so it is not only setup |
 | `unk_40` | `drawnSetupScreen` | setupScreen before this update, for drawing | game_20B0D0.c:480 copies unk_3F before the update; game_215960.c:1325, 1348 draw from it |
 
@@ -680,10 +680,10 @@ original source.
 
 | Old | New | Meaning | Evidence |
 |---|---|---|---|
-| `unk_00` | `hits` | hits on actors of another team | func_151E5FF4 (game_20B0D0.c:3357); game_215960.c:709 `hits * 100 / shots` as percentage |
-| `unk_06` | `attackCount` | copy made at the end of the match, divides hits for the percentage | game_20B0D0.c:3049 copies struct126 unk1AA; game_215960.c:706 |
-| `unk_08` | `hitsTaken` | hits by any actor, its own and its team's too; nothing reads it | func_151E5FF4 (game_20B0D0.c:3375), +1 for the victim of each call; no reader. Check: game_20B0D0.c:3375 is the only use |
-| `unk_0A` | `teamKills` | kills on the own team, the own death by an own hit counts too | game_20B0D0.c:3362 health <= 0 and the same team; read :3390, :3415; reset func_1508B1D4. Check: game_20B0D0.c:3357-3363: a death by another player does not count here |
+| `unk_00` | `hits` | hits on actors of another team | func_151E5FF4 (game_20B0D0.c:3354); game_215960.c:709 `hits * 100 / shots` as percentage |
+| `unk_06` | `attackCount` | copy made at the end of the match, divides hits for the percentage | game_20B0D0.c:3046 copies struct126 unk1AA; game_215960.c:706 |
+| `unk_08` | `hitsTaken` | hits by any actor, its own and its team's too; nothing reads it | func_151E5FF4 (game_20B0D0.c:3372), +1 for the victim of each call; no reader. Check: game_20B0D0.c:3372 is the only use |
+| `unk_0A` | `teamKills` | kills on the own team, the own death by an own hit counts too | game_20B0D0.c:3359 health <= 0 and the same team; read :3387, :3412; reset func_1508B1D4. Check: game_20B0D0.c:3354-3360: a death by another player does not count here |
 
 ## ActorAttachment
 
