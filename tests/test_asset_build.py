@@ -389,7 +389,7 @@ for part in ('00D3CBA0','00E86CF8','00EEC120'):
  assert (source/'manifest.json').read_text()=='{}'
  assert (source/'backing.bin').read_bytes()==b'backing'
  assert (source/'indexes/manifest.json').read_text()=='{}'
- assert (source/'residual/manifest.json').is_file()==(source/'residual/clips.json').is_file()==(part!='00D3CBA0')
+ assert (source/'residual/manifest.json').is_file() and (source/'residual/clips.json').is_file()
  write_if_changed(Path('build/us/animation-clips/parts/models/raw')/(part+'.bin'),(source/'clips.json').read_bytes()+(source/'indexes/indexes.json').read_bytes())
 with Path('animation-clips.calls').open('a') as log:log.write('packed\\n')
 """)
@@ -403,10 +403,9 @@ with Path('animation-clips.calls').open('a') as log:log.write('packed\\n')
             (source / 'indexes').mkdir()
             (source / 'indexes/manifest.json').write_text('{}')
             (source / 'indexes/indexes.json').write_bytes(b'')
-            if part != '00D3CBA0':     # only objects with a reviewed residual clip have the child
-                (source / 'residual').mkdir()
-                (source / 'residual/manifest.json').write_text('{}')
-                (source / 'residual/clips.json').write_text('{}')
+            (source / 'residual').mkdir()
+            (source / 'residual/manifest.json').write_text('{}')
+            (source / 'residual/clips.json').write_text('{}')
         raw = self.root / 'assets/models/raw/UNREVIEWED.bin'
         raw.parent.mkdir(parents=True); raw.write_bytes(b'unreviewed storage')
         names = ['build/us/assets/models/raw/' + part + '.o' for part in (*parts, 'UNREVIEWED')]
@@ -432,7 +431,8 @@ with Path('animation-clips.calls').open('a') as log:log.write('packed\\n')
         self.assertEqual(part.read_bytes(), b'edited channels')
         for name in parts:
             directory = self.root / 'build/assets/animation-clips/us' / name
-            for field in ('manifest.json', 'backing.bin', 'clips.json', 'indexes/manifest.json', 'indexes/indexes.json'):
+            for field in ('manifest.json', 'backing.bin', 'clips.json', 'indexes/manifest.json', 'indexes/indexes.json',
+                          'residual/manifest.json', 'residual/clips.json'):
                 file = directory / field; data = file.read_bytes(); file.unlink()
                 os.utime(directory, ns=(1000000000, 1000000000))
                 self.assertNotEqual(run().returncode, 0)

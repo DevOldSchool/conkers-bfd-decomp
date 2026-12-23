@@ -670,10 +670,12 @@ sibling clips and all container directory bytes remain uncredited.
 
 [Residual animation clips](evidence/data-layout/us_residual_animation_clips.md)
 rebuild the descriptor and the runtime-reached frames of entry 124 pair 36 and
-entry 146 pair 21 (43,817 bytes) in the same linker objects. Their 590- and
-145-byte frame tails past the runtime duration are stored frames the game does
-not fetch and stay uncredited, as do the unrouted clips 82/0 and 83/18 (2,080
-bytes), which the descriptor consumer does not parse to their stored extent.
+entry 146 pair 21 (43,817 bytes) in the same linker objects, and, since the ruling
+of 2026-12-23, their 590- and 145-byte tails of stored frames the game does not
+fetch. The unrouted clip 82/0 (1,344 bytes) is rebuilt under the ruling of
+2026-12-24 with a data-derived header variant pinned to it. The unrouted clip
+83/18 (736 bytes) stays uncredited: the descriptor consumer does not parse it to
+its stored extent.
 
 
 ### MP3 decoder tables

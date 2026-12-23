@@ -276,7 +276,7 @@ record when extending the same claim.
 
 - [US native character animation reconstruction](us_animation_reconstruction.md)
 
-- [US residual bank-02 animation clips](us_residual_animation_clips.md) · [JSON](us_residual_animation_clips.json): descriptor and runtime-reached frames of two clips whose frame segment outlasts the runtime duration; unplayed tails and two unrouted clips stay raw.
+- [US residual bank-02 animation clips](us_residual_animation_clips.md) · [JSON](us_residual_animation_clips.json): two clips whose frame segment outlasts the runtime duration, and the unrouted clip 82/0 with a data-derived header variant (maintainer ruling 2026-12-24); the unrouted clip 83/18 stays raw.
 
 - [Extended US scene-model reconstruction](us_model_extended_reconstruction.md)
 

@@ -568,8 +568,8 @@ BOUNDED_DEFLATE_DEPS := scripts/rzip_bounded.py scripts/deflate_encoder.py
 
 ifneq ($(ANIMATION_CLIP_PARTS),)
 ANIMATION_CLIP_DIRS := $(patsubst assets/models/raw/%.bin,build/assets/animation-clips/us/%,$(ANIMATION_CLIP_BINS))
-# Objects that hold a reviewed residual clip (entries 124 and 146); 00D3CBA0 has no residual child.
-ANIMATION_RESIDUAL_DIRS := $(filter %/00E86CF8 %/00EEC120,$(ANIMATION_CLIP_DIRS))
+# Every partial-animation object holds a reviewed residual clip (entries 82, 124 and 146).
+ANIMATION_RESIDUAL_DIRS := $(ANIMATION_CLIP_DIRS)
 ANIMATION_CLIP_INPUTS := $(wildcard $(ANIMATION_CLIP_DIRS) $(addsuffix /*,$(ANIMATION_CLIP_DIRS)) $(addsuffix /indexes/*,$(ANIMATION_CLIP_DIRS)) $(addsuffix /residual/*,$(ANIMATION_RESIDUAL_DIRS)))
 ANIMATION_CLIP_REQUIRED := $(foreach dir,$(ANIMATION_CLIP_DIRS),$(addprefix $(dir)/,manifest.json backing.bin clips.json indexes/manifest.json indexes/indexes.json)) \
 	$(foreach dir,$(ANIMATION_RESIDUAL_DIRS),$(addprefix $(dir)/residual/,manifest.json clips.json))
