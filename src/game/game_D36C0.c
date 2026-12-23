@@ -5,14 +5,11 @@
  * Reviewed source unit: src/game/game_D36C0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_handwritten_entry_families.md
  *
- * TODO: Implement these source-unit functions:
- * - func_150A6210
- * - func_150A6354
- * - func_150A6360
- * - func_150A6500
- * - func_150A6760
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
+ * Inventory/reference scaffold, not a compiled C implementation.
+ * Every member is original assembly. The integrated GAME image and the
+ * objdiff candidate assemble the maintained src/game/game_D36C0.s; the
+ * GLOBAL_ASM lines are kept for the independent original-span verification.
+ * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6210.s")

@@ -16,7 +16,8 @@ ordering, preserving its exact position and all 64 bytes. The neutral name
 object owner. The independent raw-reference map remains unchanged. No function
 or source unit is invented for the tail, and no C-match credit is awarded.
 
-This follows the established text-resident data representation used by the
+This follows the text-resident data representation that the game data tail
+used until its owner was ruled on 2026-12-23:
 [game data tail](../boundaries/game/mapping/game_reconciled_text_data_tail_aa470.md). Full US ROM equality
 is required after regeneration, along with the map and metadata test suites.
 

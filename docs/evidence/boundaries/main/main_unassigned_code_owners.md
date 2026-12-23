@@ -16,7 +16,7 @@ the pinned compiler with the project flags.
 | main `0x50A0:0x5570` | 1,232 | one C object, six functions, own `.bss` | unit `init_50A0.c`, [below](#0x50a00x5570-scheduler-start-and-reset-thread) |
 | main `0x290D0:0x292F0` | 544 | RSP code built by `librsp` | [below](#0x290d00x292f0-rsp-code) |
 | main `0x226B0:0x226F0` | 64 | zero words, no routine | [below](#0x226b00x226f0-zero-words) |
-| GAME `0xA9C40:0xAA470` | 2,096 | data of a handwritten assembly object | [below](#game-0xa9c400xaa470-sine-table-and-format-strings) |
+| GAME `0xA9C40:0xAA470` | 2,096 | data of a handwritten assembly object | part of `src/game/game_D5650.s` by a maintainer ruling of 2026-12-23, [below](#game-0xa9c400xaa470-sine-table-and-format-strings) |
 
 ## How an object end is recognised
 
@@ -206,4 +206,13 @@ The owner is the handwritten assembly object that holds `func_150A81D0`. No
 code reference to the strings was found. A `.c` file cannot own this range:
 IDO puts constants into `.data` or `.rodata`, never between functions in
 `.text`. The bytes can only be credited through a maintained assembly source
-for that object, which is a decision for the maintainer.
+for that object.
+
+The maintainer ruled on 2026-12-23 that the range belongs to that object. It
+is now the end of `src/game/game_D5650.s`, linked as part of `game_D5650.o`,
+and the report counts it with that unit as original assembly; it is no longer
+an `unassigned` unit. The ruling and the changes are recorded in the
+[GAME boundary evidence](../game/mapping/game_reconciled_text_data_tail_aa470.md#owner-of-d_150a9c40-maintainer-ruling-2026-12-23).
+(That record counts 500 of the 512 floats as equal to the double-precision
+sine rounded to six decimal places, and 505 when the single-precision sine is
+rounded; the count of 508 above was not reproduced there.)

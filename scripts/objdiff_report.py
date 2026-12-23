@@ -83,8 +83,11 @@ def plan() -> list[dict]:
             if members[0].get('overlay', 'main') != overlay:
                 continue
             region = unit['regions']['us']
-            retained = overlay == 'debugger' and all(
-                m['regions']['us']['state'] == 'original_asm' for m in members)
+            # Only a unit with maintained assembly source is a candidate.
+            # Debugger units always were; a main unit joins when its source exists.
+            retained = all(m['regions']['us']['state'] == 'original_asm' for m in members) and (
+                overlay == 'debugger' or (overlay in ('main', 'game') and (
+                    ROOT / objdiff_original_asm.maintained_source(unit['source'])).is_file()))
             owned.append({'start': int(region['start'], 0), 'end': int(region['end'], 0),
                           'kind': 'original_asm' if retained else 'source', 'source': unit['source'],
                           'complete': unit['integration'] == 'c',
@@ -260,6 +263,10 @@ def prepare_camera_tracks() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_camera_tracks(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
 
+def prepare_morph_target() -> tuple[list[dict], list[dict]]:
+    return objdiff_data_targets.prepare_morph_target(main_private_data.validated_rom(ROOT), output=OUTPUT)
+
+
 def prepare_menu_text() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_menu_text(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
@@ -378,16 +385,50 @@ def prepare_storage(rebuilt: list[dict], configs: list[dict]) -> tuple[list[dict
                                    rebuilt, configs, output=OUTPUT)
 
 
-def debugger_runtime_from_data(units: list[dict]) -> dict[str, str]:
-    """Reuse the fresh ROM proof established by debugger data preparation."""
+def runtime_from_data(units: list[dict], overlay: str = 'debugger') -> dict[str, str]:
+    """Reuse the fresh ROM proof of the runtime image established by data preparation.
+
+    Main and the debugger are linked into one image, conker.us.elf. Debugger
+    data preparation rebuilds that image, checks it against the ROM and records
+    its hash on each of its source placements. A main unit is part of the same
+    image, so it reuses exactly that proof; no other overlay has one.
+    """
+    if overlay == 'game':
+        return game_runtime_proof()
+    if overlay not in ('debugger', 'main'):
+        raise ValueError(f'no runtime image proof exists for {overlay} original assembly')
     path = 'build/us/original-assets/conker.us.elf'
     owners = [u for u in units if u.get('overlay') == 'debugger'
               and u.get('kind') == 'source_placement']
     proofs = {u.get('linked_inputs', {}).get(path) for u in owners}
     if (not owners or any(not u.get('data_completion_verified') for u in owners)
             or None in proofs or len(proofs) != 1):
-        raise ValueError('original assembly requires the fresh debugger data runtime proof')
+        raise ValueError(f'original assembly requires the fresh {overlay} data runtime proof')
     return {path: proofs.pop()}
+
+
+def debugger_runtime_from_data(units: list[dict]) -> dict[str, str]:
+    return runtime_from_data(units, 'debugger')
+
+
+def game_runtime_proof() -> dict[str, str]:
+    """Fresh ROM proof of the integrated GAME code image.
+
+    The GAME overlay is its own link. Refresh it through the build, which
+    stops unless the linked code equals the ROM's, then compare the linked
+    code with the checksum-validated GAME code here as well, so that the proof
+    does not rest on the build's message alone.
+    """
+    import rom_span
+    objdiff_data_targets.run_logged(
+        ['make', '--silent', '--jobs', str(objdiff_data_targets.job_count()), 'game-integrated', 'PROFILE=us'],
+        OUTPUT / 'game-original-asm-runtime-build.log')
+    directory = ROOT / 'build/game-integrated/us'
+    image, elf = directory / 'conker.game.us.integrated.bin', directory / 'conker.game.us.integrated.elf'
+    code, _, _ = rom_span.game_code(ROOT)
+    if not image.is_file() or not elf.is_file() or image.read_bytes() != code:
+        raise ValueError('original assembly requires the fresh integrated GAME code proof')
+    return {path.relative_to(ROOT).as_posix(): objdiff_targets.sha256(path) for path in (elf, image)}
 
 
 def ensure_reference() -> None:
@@ -751,6 +792,7 @@ ASSET_FAMILIES = (
     ('small storage', 'prepare_small_storage'),
     ('save layout', 'prepare_save_layout'),
     ('camera tracks', 'prepare_camera_tracks'),
+    ('morph target', 'prepare_morph_target'),
     ('menu text', 'prepare_menu_text'),
     ('dialogue', 'prepare_dialogue'),
     ('chapter scenes', 'prepare_chapter_scenes'), ('actor sounds', 'prepare_actor_sounds'),
@@ -824,9 +866,8 @@ def prepare(*, fresh: bool = False) -> None:
     # Data preparation refreshes the full runtime build. Do it before copying
     # code objects: main's phony alias-preparation rules rebuild those objects.
     data_built, data_config, data_coverage = prepare_data()
-    original_runtime = {}
-    if any(s['kind'] == 'original_asm' for s in specs):
-        original_runtime = debugger_runtime_from_data(data_built)
+    original_runtime = {overlay: runtime_from_data(data_built, overlay)
+                        for overlay in sorted({s['overlay'] for s in specs if s['kind'] == 'original_asm'})}
     linked = {overlay: (OUTPUT / 'targets' / overlay / 'targets.bin').read_bytes()
               for overlay in state.OVERLAYS}
     origins = {overlay: min(s['start'] for s in specs if s['overlay'] == overlay)
@@ -865,7 +906,7 @@ def prepare(*, fresh: bool = False) -> None:
             digest.update(linked_object.read_bytes())
         retained = {}
         if spec['kind'] == 'original_asm':
-            retained = objdiff_original_asm.qualify(spec, original_runtime, ROOT, output=OUTPUT)
+            retained = objdiff_original_asm.qualify(spec, original_runtime[spec['overlay']], ROOT, output=OUTPUT)
             digest.update(json.dumps(retained, sort_keys=True).encode())
         key = digest.hexdigest()
         cache = directory / 'unit.json'

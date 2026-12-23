@@ -17,7 +17,8 @@ DROPPED = tuple(sorted(tmem.DROPPED))
 CONSUMER_LESS = ('hud-additional-artwork', 'ci8-source-image', 'ci8-factored-source-image',
                  'indexed-source-image', 'mip-chain-storage', 'tiled-view-edges',
                  'unreferenced-grid-artwork', 'unreferenced-source-image',
-                 'cpu-glyph-twin', 'menu-heading-artwork', 'structured-source-image', tmem.FAMILY)
+                 'cpu-glyph-twin', 'menu-heading-artwork', 'structured-source-image',
+                 'row-pitch-source-image', 'authored-mip-chain', tmem.FAMILY)
 
 
 def picture(width, height, phase=0, swapped=True):

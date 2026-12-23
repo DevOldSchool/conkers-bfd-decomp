@@ -33,8 +33,8 @@ class SpawnRecordTests(unittest.TestCase):
             offset = len(backing)
             struct.pack_into('>II', backing, i * 8, offset, len(compressed) | (0x90000000 if i == 68 else 0x10000000))
             backing.extend(compressed)
-            if i != 14: self.spans.append((offset, compressed))
-            else: self.excluded = offset
+            self.spans.append((offset, compressed))
+            if i == 14: self.excluded = offset   # the list with the nonzero unread byte
             padding = (-len(backing)) % 4
             if padding: self.gaps.append(len(backing))
             backing.extend(b'\xcc' * padding)
@@ -76,6 +76,7 @@ class SpawnRecordTests(unittest.TestCase):
             for value in invalid:
                 record = dict(self.record); record[codec.key(off, kind)] = value
                 with self.assertRaises(ValueError): codec.encode([record])
+        self.assertIn('unconsumed_12', self.record)   # byte 0x12: named, never read
         for extra in ({'raw': '00'}, {'u8_12': 0}):
             record = {**self.record, **extra}
             with self.assertRaises(ValueError): codec.encode([record])

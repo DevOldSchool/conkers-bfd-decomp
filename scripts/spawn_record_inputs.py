@@ -19,7 +19,7 @@ except ModuleNotFoundError:
     from model_character_alpha import checked_spans
 
 DIRECTORY = Path('spawn-records')
-SELECTED = tuple(i for i in range(69) if i != 14)
+SELECTED = tuple(range(69))
 CODE_SPANS = (
     (0x150169A0, 1908, '774d2e2e6e020e45f99980cef4342f92be94e5bb'),
     (0x1502B8E0, 212, '2aea02ea13f93c5c25772d23323e71f576b8e0de'),

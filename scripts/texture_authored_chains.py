@@ -24,7 +24,10 @@ raises when a listed row fails:
   one has the payload's size and the declared level-0 dimensions. Where a
   bank-01 character descriptor names the resource, its dimensions are the
   declared ones and are re-checked here; 1691 has no descriptor and its size
-  admits exactly one CI8 layout of any dimensions.
+  admits exactly one CI8 layout of any dimensions. Rows of PITCH_FORCED have
+  no descriptor either: their level-0 row width is the one that the stored
+  odd-row word exchange of level 0 measures (texture_row_pitch.row_pitch,
+  re-proved here), and with it the size admits exactly one layout.
 * every texel in the TMEM row padding of every level is index 0.
 * the reviewed level-0 image (REVIEW).
 
@@ -39,7 +42,7 @@ import hashlib
 try:
     from scripts import (hud_assets as h, model_assets as models, texture_assets as t,
                          texture_indexed_sources as indexed, texture_mip_chain as chain,
-                         texture_referenced_sources as referenced)
+                         texture_referenced_sources as referenced, texture_row_pitch as pitch)
 except ModuleNotFoundError:
     import hud_assets as h
     import model_assets as models
@@ -47,6 +50,7 @@ except ModuleNotFoundError:
     import texture_indexed_sources as indexed
     import texture_mip_chain as chain
     import texture_referenced_sources as referenced
+    import texture_row_pitch as pitch
 
 FAMILY = 'authored-mip-chain'
 FORMATS = ('ci4', 'ci8')
@@ -64,7 +68,19 @@ CHAINS = {
     7732: ('ci4', 32, 64, 4, ((1, 6), (2, 6), (3, 6), (4, 6))),
     7735: ('ci4', 32, 64, 4, ((1, 5), (2, 5), (3, 5), (4, 5))),
     3101: ('ci4', 16, 32, 3, ((0, 22), (1, 22), (2, 22), (3, 22), (4, 22))),
+    # Level-0 width measured from the stored rows (PITCH_FORCED).
+    980: ('ci8', 64, 16, 3, ()),
+    981: ('ci8', 64, 16, 3, ()),
+    982: ('ci8', 64, 16, 3, ()),
+    1181: ('ci8', 32, 32, 4, ()),
+    1258: ('ci4', 32, 32, 4, ()),
+    1630: ('ci4', 32, 64, 4, ()),
+    1696: ('ci8', 16, 32, 3, ()),
+    1860: ('ci8', 8, 64, 2, ()),
+    1971: ('ci8', 64, 16, 3, ()),
+    7663: ('ci4', 32, 64, 5, ()),
 }
+PITCH_FORCED = frozenset((980, 981, 982, 1181, 1258, 1630, 1696, 1860, 1971, 7663))
 REVIEW = {
     1691: 'white bone-shaped bar (same artwork as 1690); levels 1-3 smaller copies',
     4361: 'yellow ring around a star emblem on green; levels 1-3 blur it toward olive',
@@ -73,6 +89,16 @@ REVIEW = {
     7732: 'blue padded jacket with an orange hem (as CI8 7733/7736); levels 1-3 coarser',
     7735: 'mirror-side blue jacket of 7732; levels 1-3 coarser',
     3101: 'dark blue shape with pale stripes over a yellow base; levels 1-2 coarser',
+    980: 'one edge strip of a riveted blue steel frame, dark bevel and three rivets; levels follow',
+    981: 'middle strip of the 980 frame, bevel sides and two rivets; levels follow',
+    982: 'opposite edge strip of the 980 frame, bevel and three rivets; levels follow',
+    1181: 'yellow and green reptile snout with an eye; levels follow',
+    1258: 'dark red-brown wood with two diagonal grooves; levels follow',
+    1630: 'dark brown nailed plank; levels follow',
+    1696: 'grey spool or bone shape on a transparent background; levels follow',
+    1860: 'narrow bronze streaks; the 4x32 level follows',
+    1971: 'bevelled steel strip with one dark edge and two rivets; levels follow',
+    7663: 'curved wood grain, the 7664 plank family; levels follow',
 }
 
 
@@ -162,7 +188,9 @@ def storage_contract(resource: int, payload: bytes, descriptors_found: list[dict
     fmt, width, height, levels, declared = CHAINS[resource]
     if fmt not in FORMATS:
         raise ValueError(f'authored mip chain format is not indexed: {resource}')
-    dimensions = (width, height) if declared else None
+    if declared and resource in PITCH_FORCED:
+        raise ValueError(f'authored mip chain has two sources for its dimensions: {resource}')
+    dimensions = (width, height) if declared or resource in PITCH_FORCED else None
     fits = size_forced(fmt, len(payload), dimensions)
     if fits != [(width, height, levels)]:
         raise ValueError(f'authored mip chain level table is not forced by its size: {resource}')
@@ -171,6 +199,12 @@ def storage_contract(resource: int, payload: bytes, descriptors_found: list[dict
         raise ValueError(f'authored mip chain needs alignment, which is not supported: {resource}')
     table = chain.levels(shape)
     grids = level_grids(payload, fmt, table)
+    measured = None
+    if resource in PITCH_FORCED:
+        base = payload[:table[0]['bytes']] + payload[-PALETTE_SIZE[fmt]:]
+        measured = pitch.row_pitch(base, fmt, table[0]['width'], table[0]['height'])
+        if measured is None:
+            raise ValueError(f'authored mip chain level-0 rows do not measure {width} texels: {resource}')
     if len({value for row in grids[0] for value in row}) < 2:
         raise ValueError(f'authored mip chain level 0 is constant: {resource}')
     evidence = palette_evidence(fmt, payload, grids)
@@ -193,9 +227,11 @@ def storage_contract(resource: int, payload: bytes, descriptors_found: list[dict
         'tlut_rule': f'func_{indexed.RESOLVER[0]:08X} {indexed.TLUT_MODE[fmt]}',
         **evidence,
         'level_table': {'rule': 'unique indexed layout of this size'
-                                + (' and the declared level-0 size' if declared else ''),
+                                + (' and the declared level-0 size' if declared else '')
+                                + (' and the measured level-0 row pitch' if measured else ''),
                         'fits': [list(fit) for fit in fits]},
         'declared_by': descriptors_found,
+        **({'row_pitch': measured} if measured else {}),
         'reduced_levels': 'authored; not reproduced by the SDK generator or any filter tried',
         'review': REVIEW[resource],
         'scope': 'complete-stored-source-image-only; authored mip levels (RULING 6); '
