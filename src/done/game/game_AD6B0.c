@@ -6,6 +6,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
+/* The five values that func_15080348 steps an actor's byte 0x134 through, one each time its countdown runs
+ * out; the index wraps to 0 at 5.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s32 D_8009BD10[5] = { 0, 1, 2, 3, 4 };
+
 void func_15080200(void) {
     D_800D1930 = D_800D1928 = D_800D192C = 0;
 }
@@ -56,7 +62,7 @@ void func_15080348(struct127 *arg0) {
                 if (var_v1 >= 5) {
                     var_v1 = 0;
                 }
-                arg0->unk_134 = (s8)*(&D_8009BD10 + var_v1);
+                arg0->unk_134 = (s8)D_8009BD10[var_v1];
                 arg0->unk_135 = (u8)((func_151EF610() % 7) + 4);
                 D_800D192C = var_v1;
                 }

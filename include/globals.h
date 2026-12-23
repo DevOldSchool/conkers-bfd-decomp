@@ -534,7 +534,7 @@ extern s32 (*D_80082F40[])(struct178 *);
 extern void (*D_80082F70[])(void);
 
 /* src/done/game/game_48B10.c */
-extern ColorRgb *D_80084040[];
+extern const ColorRgb *D_80084040[];
 
 /* src/done/game/game_48FD0.c */
 extern u8 D_80084060[4];
@@ -1211,7 +1211,6 @@ extern f32 D_80095C64[][2];
 extern u8 D_80095CC4[];
 extern GroundSpriteTexture D_80095CE0[];
 extern u8 D_80095CE1[];
-extern s32 D_800963A0[];
 extern f32 D_80096550[];
 extern f32 D_80096560;
 extern f32 D_80096640;
@@ -1238,11 +1237,11 @@ extern f32 D_800968E4;
 extern f32 D_800968E8;
 extern f32 D_800968EC;
 extern f32 D_800968F0;
-extern u8 D_80096920[];
-extern ColorRgb D_80096928[];
-extern ColorRgb D_80096934[];
-extern ColorRgb D_80096940[];
-extern ColorRgb D_8009694C[];
+extern const u8 D_80096920[5];
+extern const ColorRgb D_80096928[4];
+extern const ColorRgb D_80096934[3];
+extern const ColorRgb D_80096940[3];
+extern const ColorRgb D_8009694C[2];
 extern f32 D_800970DC;
 extern f32 D_80097B68;
 extern u16 D_80097D90[];
@@ -1294,9 +1293,9 @@ extern const s8 D_800988CC[45];
 extern const u8 D_80098914[3];
 extern f32 D_80098928;
 extern f32 D_8009892C;
-extern char D_80098930[]; /* "RESETTING ALL TASKS" */
-extern char D_80098944[]; /* "." */
-extern char D_80098948[]; /* "RESET TO PLAY !" */
+extern const char D_80098930[20];
+extern const char D_80098944[2];
+extern const char D_80098948[16];
 extern s32 D_80098B90;
 extern s32 D_80098B94;
 extern const u16 D_80098E00[256];
@@ -1462,7 +1461,7 @@ extern const Game83300Rule D_8009A42C[157];
 extern const u8 D_8009A6A0[56];
 extern const Game83300Move D_8009A6D8[20];
 extern const Game83300Move D_8009A9F8[68];
-extern s32 D_8009BD10;
+extern const s32 D_8009BD10[5];
 extern const u8 D_8009CBCC[];
 extern f32 D_8009CBE0;
 extern f32 D_8009CC30;
@@ -1708,7 +1707,6 @@ extern f32 D_8009FBD4;
 extern f32 D_8009FBD8;
 extern f32 D_8009FBDC;
 extern f32 D_8009FBE0;
-extern u8 D_8009FBF0[];
 extern f32 D_8009FC30;
 extern Vec3f D_8009FC3C[];
 extern f32 D_8009FC60[];
@@ -2645,7 +2643,7 @@ extern const s32 D_800AB0B0[12];
 extern const f32 D_800AB0E0[12];
 extern const s32 D_800AB110[1];
 extern const f32 D_800AB114[1];
-extern u16 D_800AB140[];
+extern const u16 D_800AB140[20];
 extern const u8 D_800AB250[4];
 extern const u8 D_800AB254[5];
 extern const f32 D_800AB280[7][3];

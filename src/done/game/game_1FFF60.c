@@ -7,6 +7,21 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
+typedef struct {
+    s32 value;
+} Game1FFF60DispatchDescriptor;
+
+/* The resource id of the point set of each of 20 character models, which func_151D2AB0 loads from bank 9 by
+ * the model number (the count is the highest number a caller passes, 19, and the space up to the next object),
+ * and one effect kind, which func_151D343C copies to a local and passes as a list of length 1.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u16 D_800AB140[20] = {
+    432, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444,
+    446, 445, 448, 449, 450, 451, 452, 433,
+};
+const Game1FFF60DispatchDescriptor D_800AB168 = { 62 };
+
 void *func_1502B5C8(u32 *, s32, ...);
 
 void func_151D2AB0(s32 arg0) {
@@ -355,10 +370,6 @@ void func_151D33FC(void *arg0, EffectEvent *arg1) {
     }
 }
 extern void func_15169260(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
-typedef struct {
-    s32 value;
-} Game1FFF60DispatchDescriptor;
-extern Game1FFF60DispatchDescriptor D_800AB168;
 
 void func_151D343C(s32 arg0, u8 arg1) {
     Game1FFF60DispatchDescriptor sp1C;

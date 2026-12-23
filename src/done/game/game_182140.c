@@ -220,7 +220,18 @@ typedef struct Game1555Pair {
     s32 entries[2];
 } Game1555Pair;
 
-extern Game1555Pair D_800A6030;
+typedef struct {
+    s32 field_0;
+    s32 field_4;
+} Game182140Pair;
+
+/* Two copies of one pair of effect kinds, each copied whole to a local: func_151555AC walks the effect lists
+ * of the two kinds, and func_1515572C passes its copy as a list of length 2 to func_15169260.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game1555Pair D_800A6030 = { { 93, 87 } };
+const Game182140Pair D_800A6038 = { 93, 87 };
+
 s32 func_151555AC(f32 *arg0, Game182140Extent *arg1, s32 *arg2, s32 arg3) {
     s32 j;
 
@@ -258,13 +269,7 @@ s32 func_151555AC(f32 *arg0, Game182140Extent *arg1, s32 *arg2, s32 arg3) {
     }
     return 0;
 }
-typedef struct {
-    s32 field_0;
-    s32 field_4;
-} Game182140Pair;
-
 void func_15169260(Game182140Pair *, s32, s32, u8);
-extern Game182140Pair D_800A6038;
 
 void func_1515572C(s32 arg0, u8 arg1) {
     Game182140Pair sp18;

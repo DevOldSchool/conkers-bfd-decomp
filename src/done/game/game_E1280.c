@@ -544,6 +544,12 @@ typedef struct GameE1280TrailPreset {
     s16 capacityRange;
 } GameE1280TrailPreset;
 
+/* The one trail preset: func_150B5088 takes the row of the effect's state byte 0x38, which the reader does not
+ * bound; one row is what fits before the object's end.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const GameE1280TrailPreset D_8009FBF0[1] = { { 5.0f, 2.0f, 3.0f, 20.0f, 20.0f, 1.7f, 0.605f, 70, 0, 4, 3 } };
+
 void func_150B5088(void *arg0) {
     GameE1280TrailStyle style;
     u8 *state;
@@ -559,10 +565,10 @@ void func_150B5088(void *arg0) {
     f32 sine2;
     u8 angle1;
     u8 angle2;
-    GameE1280TrailPreset *preset;
+    const GameE1280TrailPreset *preset;
 
     state = *(u8 **)((u8 *)arg0 + 0x98);
-    preset = (GameE1280TrailPreset *)(D_8009FBF0 + state[0x38] * 0x24);
+    preset = &D_8009FBF0[state[0x38]];
     style.mode = 0;
     style.first = 1;
     style.second = 0x160600;

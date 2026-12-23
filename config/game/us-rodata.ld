@@ -1199,6 +1199,30 @@ SECTIONS
     .game_rodata_data_800AB310 0x800AB310 (INFO) : SUBALIGN(4) { *game_data_800AB310.o(.rodata) }
     /* Data-only file, original file unknown: texture ids and texture records. docs/evidence/data-layout/game_data_files.md. */
     .game_rodata_data_80090150_data 0x80090150 (INFO) : SUBALIGN(4) { *game_data_80090150.o(.data) }
+    /* The unit's whole .rodata: five particle trail settings. */
+    .game_rodata_1CA420 0x800A8B80 (INFO) : SUBALIGN(4) { *game_1CA420.o(.rodata) }
+    /* The unit's whole .rodata: the settings of two emitter kinds. */
+    .game_rodata_1897A0 0x800A64A0 (INFO) : SUBALIGN(4) { *game_1897A0.o(.rodata) }
+    /* The unit's whole .rodata: 20 point set resource ids and one effect kind. */
+    .game_rodata_1FFF60 0x800AB140 (INFO) : SUBALIGN(4) { *game_1FFF60.o(.rodata) }
+    /* The unit's whole .rodata: two copies of a pair of effect kinds. */
+    .game_rodata_182140 0x800A6030 (INFO) : SUBALIGN(4) { *game_182140.o(.rodata) }
+    /* The unit's whole .rodata: one effect kind. */
+    .game_rodata_1D2480 0x800A8D70 (INFO) : SUBALIGN(4) { *game_1D2480.o(.rodata) }
+    /* The unit's whole .rodata: the ends of five hanging lines. */
+    .game_rodata_3CE80 0x80096320 (INFO) : SUBALIGN(4) { *game_3CE80.o(.rodata) }
+    /* The unit's whole .rodata: the ends of six hanging lines. */
+    .game_rodata_3D5C0 0x800963A0 (INFO) : SUBALIGN(4) { *game_3D5C0.o(.rodata) }
+    /* The unit's whole .rodata: the ends of one hanging line. */
+    .game_rodata_3DC30 0x80096430 (INFO) : SUBALIGN(4) { *game_3DC30.o(.rodata) }
+    /* The unit's whole .rodata: five colour ramp lengths and four ramps. */
+    .game_rodata_48B10 0x80096920 (INFO) : SUBALIGN(4) { *game_48B10.o(.rodata) }
+    /* The unit's whole .rodata: three strings of the task list. */
+    .game_rodata_6CEA0 0x80098930 (INFO) : SUBALIGN(4) { *game_6CEA0.o(.rodata) }
+    /* The unit's whole .rodata: a cycle of five values. */
+    .game_rodata_AD6B0 0x8009BD10 (INFO) : SUBALIGN(4) { *game_AD6B0.o(.rodata) }
+    /* The unit's whole .rodata: one trail preset. */
+    .game_rodata_E1280 0x8009FBF0 (INFO) : SUBALIGN(4) { *game_E1280.o(.rodata) }
 }
 __game_rodata_b4080_0_base = ADDR(.game_rodata_b4080_0);
 __game_rodata_b4080_4_base = ADDR(.game_rodata_b4080_4) - 0x4;
@@ -2292,3 +2316,15 @@ ASSERT(SIZEOF(.game_rodata_156160) == 0x40, "game_156160 whole .rodata section c
 ASSERT(SIZEOF(.game_rodata_156d70) == 0x10, "game_156D70 whole .rodata section changed")
 ASSERT(SIZEOF(.game_rodata_data_80090150_data) == 0x1810, "game_data_80090150 .data extent changed")
 __game_rodata_data_80090150_data_payload_size = 0x1804;
+ASSERT(SIZEOF(.game_rodata_1CA420) == 0x140, "game_1CA420 table extent changed")
+ASSERT(SIZEOF(.game_rodata_1897A0) == 0x80, "game_1897A0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_1FFF60) == 0x30, "game_1FFF60 table extent changed")
+ASSERT(SIZEOF(.game_rodata_182140) == 0x10, "game_182140 table extent changed")
+ASSERT(SIZEOF(.game_rodata_1D2480) == 0x10, "game_1D2480 table extent changed")
+ASSERT(SIZEOF(.game_rodata_3CE80) == 0x80, "game_3CE80 table extent changed")
+ASSERT(SIZEOF(.game_rodata_3D5C0) == 0x90, "game_3D5C0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_3DC30) == 0x20, "game_3DC30 table extent changed")
+ASSERT(SIZEOF(.game_rodata_48B10) == 0x40, "game_48B10 table extent changed")
+ASSERT(SIZEOF(.game_rodata_6CEA0) == 0x30, "game_6CEA0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_AD6B0) == 0x20, "game_AD6B0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_E1280) == 0x30, "game_E1280 table extent changed")

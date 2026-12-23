@@ -94,6 +94,19 @@ typedef struct Game1CA420TrailSpec {
     u8 field3F;
 } Game1CA420TrailSpec;
 
+/* The settings of the particle trails that func_1519D030 attaches to an actor, one row per kind. func_1519E3BC
+ * asks for rows 3 and 4, game_50D80 for row 0, and func_1519E464 for the row stored in a timed effect; the
+ * count of 5 is the highest constant index and the space up to the next object.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game1CA420TrailSpec D_800A8B80[5] = {
+    { 0.6f, 0.37f, 255, { 0 }, 11, 22, { 0 }, { 0.0f, 45.0f, 0.0f }, 255, 6, 18, { 0 }, 4.0f, 0.4f, 0.3f, 1.0f, 0, 7, 2, 127, 2, 127 },
+    { 0.6f, 0.37f, 255, { 0 }, 11, 6, { 0 }, { 35.0f, 27.0f, 59.0f }, 100, 6, 4, { 0 }, 7.0f, 0.6f, 0.3f, 0.4f, 0, 32, 2, 127, 2, 127 },
+    { 0.14999999f, 0.38f, 255, { 0 }, 10, 15, { 0 }, { -21.0f, -12.0f, 32.0f }, 150, 16, 6, { 0 }, 2.8f, 0.099999994f, 0.3f, 1.0f, 0, 5, 2, 127, 2, 127 },
+    { 0.14999999f, 0.38f, 127, { 0 }, 15, 4, { 0 }, { -5.3f, -93.0f, 39.0f }, 150, 45, 7, { 0 }, 6.2000003f, 0.17f, 0.3f, 0.5f, 0, 7, 2, 127, 2, 127 },
+    { 0.14999999f, 0.38f, 127, { 0 }, 15, 9, { 0 }, { 5.3f, -93.0f, 39.0f }, 150, 45, 7, { 0 }, 6.2000003f, 0.17f, 0.3f, 0.5f, 0, 7, 2, 127, 2, 127 },
+};
+
 typedef struct Game1CA420TrailData {
     void *owner;
     u8 generation;
@@ -140,7 +153,6 @@ struct Game1CA420Transform;
 s32 func_1519E304(struct Game1CA420Transform *, f32 *, f32, f32, f32, f32);
 void *func_10022EC0(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-extern Game1CA420TrailSpec D_800A8B80[];
 
 s32 func_1519D030(void *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5) {
     s32 unused;
@@ -150,7 +162,7 @@ s32 func_1519D030(void *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5) {
     } locals;
     Game1CA420Actor *result;
     s32 flags;
-    Game1CA420TrailSpec *spec;
+    const Game1CA420TrailSpec *spec;
 
     if (arg0 == 0) {
         return 0;

@@ -11,6 +11,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
+/* Three strings of the task list, in ROM order, which is not the order of their use: the line func_1503FB40
+ * shows while all tasks are reset, the dot it draws beside a task (used at three places, stored once), and the
+ * prompt of the selected task.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const char D_80098930[] = "RESETTING ALL TASKS";
+const char D_80098944[] = ".";
+const char D_80098948[] = "RESET TO PLAY !";
+
 s16 D_80084480 = 0;
 
 void func_1503F9F0(s16 arg0, s16 *arg1, s16 *arg2) {
@@ -195,12 +204,12 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
             f32 dotX;
             f32 dotY;
 
-            func_150428D4(D_80098944, &dotWidth, &dotHeight, &spacing);
+            func_150428D4((void *)D_80098944, &dotWidth, &dotHeight, &spacing);
             dotX = D_800BE620 * 0.5f - (dotWidth >> 1);
             dotY = (f32)y + 1.0f + D_800C6850;
             /* The dot uses the previous row's alpha. */
-            taskOrLength = func_10022EEC(D_80098944);
-            *gdl = func_150417AC(*gdl, dotX, dotY, D_80098944, 255, 255, 255, alpha,
+            taskOrLength = func_10022EEC((void *)D_80098944);
+            *gdl = func_150417AC(*gdl, dotX, dotY, (void *)D_80098944, 255, 255, 255, alpha,
                                  4096.0f, 4096.0f, taskOrLength);
             y += dotHeight;
             textY += dotHeight;

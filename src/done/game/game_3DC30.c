@@ -52,6 +52,12 @@ typedef struct Game3DC30PositionBlock {
     f32 values[6];
 } Game3DC30PositionBlock;
 
+/* The upper and lower end of one hanging line, which func_150109D0 copies into the request it passes to
+ * func_151ACBD4.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game3DC30PositionBlock D_80096430 = { { -2495.0f, 729.0f, -906.0f, -2495.0f, 129.0f, -906.0f } };
+
 typedef struct Game3DC30Request {
     s8 enabled;
     u8 pad1[3];
@@ -64,7 +70,6 @@ void func_150E8854(void);
 void func_151ACBD4(Game3DC30Request *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern Game3DC30PositionBlock D_80096430;
 
 void func_150109D0(void) {
     Game3DC30Request request;

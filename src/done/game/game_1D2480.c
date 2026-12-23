@@ -153,7 +153,11 @@ extern void func_15169260(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
 typedef struct {
     s32 value;
 } Game1D2480DispatchDescriptor;
-extern Game1D2480DispatchDescriptor D_800A8D70;
+
+/* One effect kind: func_151A561C copies it to a local and passes that as a list of length 1 to func_15169260.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game1D2480DispatchDescriptor D_800A8D70 = { 90 };
 
 void func_151A561C(s32 arg0, u8 arg1) {
     Game1D2480DispatchDescriptor sp1C;
