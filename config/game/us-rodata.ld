@@ -244,7 +244,7 @@ SECTIONS
     /* Sixteen switch targets: docs/evidence/data-layout/game_36680_jump_table.md. */
     .game_rodata_36680 0x80095B60 (INFO) : SUBALIGN(4) { *game_36680.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_113d60_float_constants.md. */
-    .game_rodata_113d60 0x800A12F8 (INFO) : SUBALIGN(4) { *game_113D60.o(.rodata) }
+    .game_rodata_113d60 0x800A12F0 (INFO) : SUBALIGN(4) { *game_113D60.o(.rodata) }
     /* ROM-verified prompt string and constant: docs/evidence/data-layout/game_fd1d0_prompt_constants.md. */
     .game_rodata_fd1d0 0x800A0880 (INFO) : SUBALIGN(4)
     {
@@ -1553,7 +1553,7 @@ ASSERT(SIZEOF(.game_rodata_71820) == 0x2C, "game_71820 look-at literal extent ch
 ASSERT(SIZEOF(.game_rodata_2062d0) == 0x1D8, "game_2062D0 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_360a0) == 0x18, "game_360A0 descriptor literal extent changed")
 ASSERT(SIZEOF(.game_rodata_36680) == 0x7C, "game_36680 table and literal extent changed")
-ASSERT(SIZEOF(.game_rodata_113d60) == 0x48, "game_113D60 .rodata extent changed")
+ASSERT(SIZEOF(.game_rodata_113d60) == 0x50, "game_113D60 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_fd1d0) == 0xC, "game_FD1D0 prompt literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1a20a0_0) == 0x4, "game_1A20A0 func_15174BF0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1a20a0_4) == 0x40, "game_1A20A0 func_15175958 and radian literal extent changed")
