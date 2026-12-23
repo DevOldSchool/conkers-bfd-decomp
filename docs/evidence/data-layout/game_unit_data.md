@@ -1183,20 +1183,21 @@ declares `D_8008FD04` as the array it is.
 - `0x80089260`-`0x800894BF`: `game_143DE0` reads `0x80089320` and `game_1478C0`
   reads `0x80089324`, in one 16-byte block; the identity matrix at
   `0x80089470` is read by about fifteen units.
-- `0x800895C0`-`0x8008966F`: neither end of `game_15ABA0` (presets at
-  `0x800895D0`) is fixed, and the depth-encoding table at `0x80089630` has no
-  reader among its possible owners.
+- `0x800895C0`-`0x800895CF`: four words (0, 1, 0, 0) that no code reads. The
+  camera shake presets at `0x800895D0` and the depth-encoding table at
+  `0x80089630` after them have data files of their own
+  ([GAME data files](game_data_files.md)).
 - `game_16EE20` (`0x8008A080`-`0x8008A1CF`): its callback tables are declared
   `s32[]` and called through casts in matched functions, so they cannot be
   defined with symbol references without retyping that code.
 
-- `game_45B80`, `game_476D0` and `game_487D0`: `0x80082FA0`-`0x8008403F`. The
+- `game_45B80`, `game_476D0` and `game_487D0`: `0x80082FA0`-`0x80082FBF`. The
   words at `0x80082FA0` and `0x80082FA4` (referenced by 79 units; `game_476D0`
-  stores the first, `game_45B80` takes both addresses), the five `f32` at
-  `0x80082FA8` that only `game_476D0` reads, and eleven tables of 24
-  two-command render-mode display lists (`0x80082FC0`-`0x8008403F`, each table
-  read only by later units) lie between `game_45B80`'s placed extent and
-  `game_48B10`'s table.
+  stores the first, `game_45B80` takes both addresses; five functions read the
+  low half of the second as `D_80082FA6`) and the five `f32` at `0x80082FA8`
+  that only `game_476D0` reads lie between `game_45B80`'s placed extent and
+  the eleven render-mode tables at `0x80082FC0`-`0x8008403F`, which have a
+  data file of their own ([GAME data files](game_data_files.md)).
 - `game_49D30`, `game_50D20` and `game_50D80`: `0x80084100`-`0x8008410F`, the
   entry `func_15023870` (`game_50D20`) that `func_1501D348` reads as
   `D_800840FC[1]`, then zero.
