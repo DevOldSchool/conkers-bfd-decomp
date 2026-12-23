@@ -74,11 +74,6 @@ void func_150D1C30(u8 *arg0) {
     }
 }
 
-typedef struct {
-    Vec3f position;
-    f32 scale;
-} GameFF0E0Placement;
-
 void func_150D1F6C(u8 *arg0, u8 *arg1, u8 arg2) {
     GameFF0E0State *state = (GameFF0E0State *)(arg0 + 0x28);
 

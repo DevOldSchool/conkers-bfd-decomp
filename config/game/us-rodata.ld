@@ -1229,6 +1229,60 @@ SECTIONS
     .game_rodata_143DE0_data 0x80089260 (INFO) : SUBALIGN(4) { *game_143DE0.o(.data) }
     /* One end fixed (ruling 2026-12-12): one sound id. docs/evidence/data-layout/game_unit_data.md. */
     .game_rodata_E6A10_data 0x80088740 (INFO) : SUBALIGN(4) { *game_E6A10.o(.data) }
+    /* Data-only file, original file unknown: the constants of the fire on a character effect. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800A7460 0x800A7460 (INFO) : SUBALIGN(4) { *game_data_800A7460.o(.rodata) }
+    /* Data-only file, original file unknown: ground sprite position lists, weights and slot bytes. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80095BE0 0x80095BE0 (INFO) : SUBALIGN(4) { *game_data_80095BE0.o(.rodata) }
+    /* Data-only file, original file unknown: 69 ground sprite textures. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80095CE0 0x80095CE0 (INFO) : SUBALIGN(4) { *game_data_80095CE0.o(.rodata) }
+    /* Data-only file, original file unknown: six emitter templates. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80095FA0 0x80095FA0 (INFO) : SUBALIGN(4) { *game_data_80095FA0.o(.rodata) }
+    /* Data-only file, original file unknown: six surface impact tables. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800A9020 0x800A9020 (INFO) : SUBALIGN(4) { *game_data_800A9020.o(.rodata) }
+    /* Data-only file, original file unknown: the particle emitter callbacks, kinds and presets. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_8008F980_data 0x8008F980 (INFO) : SUBALIGN(4) { *game_data_8008F980.o(.data) }
+    /* Data-only file, original file unknown: the emitter records of the presets. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_8008F980 0x800A8DF0 (INFO) : SUBALIGN(4) { *game_data_8008F980.o(.rodata) }
+    /* Data-only file, original file unknown: the view tint presets. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800A2CD0 0x800A2CD0 (INFO) : SUBALIGN(4) { *game_data_800A2CD0.o(.rodata) }
+    /* Data-only file, original file unknown: two effect kinds. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800A5760 0x800A5760 (INFO) : SUBALIGN(4) { *game_data_800A5760.o(.rodata) }
+    /* Data-only file, original file unknown: two effect kinds. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800A5770 0x800A5770 (INFO) : SUBALIGN(4) { *game_data_800A5770.o(.rodata) }
+    /* Data-only file, original file unknown: three effect kinds. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800A6060 0x800A6060 (INFO) : SUBALIGN(4) { *game_data_800A6060.o(.rodata) }
+    /* Data-only file, original file unknown: two morph vertex sets. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800A7230 0x800A7230 (INFO) : SUBALIGN(4) { *game_data_800A7230.o(.rodata) }
+    /* Data-only file, original file unknown: two callback tables of the fire on a character effect. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_8008D680_data 0x8008D680 (INFO) : SUBALIGN(4) { *game_data_8008D680.o(.data) }
+    /* Data-only file, original file unknown: a joint point and six tables by spawn kind. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_8009FC30 0x8009FC30 (INFO) : SUBALIGN(4) { *game_data_8009FC30.o(.rodata) }
+    /* Data-only file, original file unknown: model ids and scales of the bee cavern bursts. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800A0010 0x800A0010 (INFO) : SUBALIGN(4) { *game_data_800A0010.o(.rodata) }
+    /* Data-only file, original file unknown: the tables of the six-beam light effect. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800A08F0 0x800A08F0 (INFO) : SUBALIGN(4) { *game_data_800A08F0.o(.rodata) }
+    /* Data-only file, original file unknown: object ids, selector pairs and two beam ends. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800A1C00 0x800A1C00 (INFO) : SUBALIGN(4) { *game_data_800A1C00.o(.rodata) }
+    /* Data-only file, original file unknown: 28 menu variables. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_8008FD70_data 0x8008FD70 (INFO) : SUBALIGN(4) { *game_data_8008FD70.o(.data) }
+    /* Data-only file, original file unknown: two actor pointers, a position and three sound ids. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80088720_data 0x80088720 (INFO) : SUBALIGN(4) { *game_data_80088720.o(.data) }
+    /* Data-only file, original file unknown: three colours. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800886F0_data 0x800886F0 (INFO) : SUBALIGN(4) { *game_data_800886F0.o(.data) }
+    /* Data-only file, original file unknown: four bytes and a string. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80087410_data 0x80087410 (INFO) : SUBALIGN(4) { *game_data_80087410.o(.data) }
+    /* Data-only file, original file unknown: one byte. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80088B10_data 0x80088B10 (INFO) : SUBALIGN(4) { *game_data_80088B10.o(.data) }
+    /* Data-only file, original file unknown: the match settings. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80087260_data 0x80087260 (INFO) : SUBALIGN(4) { *game_data_80087260.o(.data) }
+    /* Data-only file, original file unknown: a flag, three indices and an index. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80088980_data 0x80088980 (INFO) : SUBALIGN(4) { *game_data_80088980.o(.data) }
+    /* Data-only file, original file unknown: the identity matrix and a frame counter. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80089470_data 0x80089470 (INFO) : SUBALIGN(4) { *game_data_80089470.o(.data) }
+    /* Data-only file, original file unknown: a morph animation table, 24 texture sequences and two scroll records. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80089320_data 0x80089320 (INFO) : SUBALIGN(4) { *game_data_80089320.o(.data) }
+    /* Data-only file, original file unknown: the text display list and 24 bytes without a reader. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800859A0_data 0x800859A0 (INFO) : SUBALIGN(4) { *game_data_800859A0.o(.data) }
 }
 __game_rodata_b4080_0_base = ADDR(.game_rodata_b4080_0);
 __game_rodata_b4080_4_base = ADDR(.game_rodata_b4080_4) - 0x4;
@@ -2340,3 +2394,42 @@ ASSERT(SIZEOF(.game_rodata_143DE0_data) == 0xC0, "game_143DE0 .data extent chang
 __game_rodata_143DE0_data_payload_size = 0xC0;
 ASSERT(SIZEOF(.game_rodata_E6A10_data) == 0x10, "game_E6A10 .data extent changed")
 __game_rodata_E6A10_data_payload_size = 0x4;
+ASSERT(SIZEOF(.game_rodata_data_800A7460) == 0x6B4, "game_data_800A7460 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_80095BE0) == 0x100, "game_data_80095BE0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_80095CE0) == 0x2C0, "game_data_80095CE0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_80095FA0) == 0x150, "game_data_80095FA0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_800A9020) == 0x250, "game_data_800A9020 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_8008F980_data) == 0xF0, "game_data_8008F980 .data extent changed")
+__game_rodata_data_8008F980_data_payload_size = 0xE8;
+ASSERT(SIZEOF(.game_rodata_data_8008F980) == 0x160, "game_data_8008F980 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_800A2CD0) == 0x50, "game_data_800A2CD0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_800A5760) == 0x10, "game_data_800A5760 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_800A5770) == 0x10, "game_data_800A5770 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_800A6060) == 0x10, "game_data_800A6060 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_800A7230) == 0x10, "game_data_800A7230 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_8008D680_data) == 0x10, "game_data_8008D680 .data extent changed")
+__game_rodata_data_8008D680_data_payload_size = 0xC;
+ASSERT(SIZEOF(.game_rodata_data_8009FC30) == 0x68, "game_data_8009FC30 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_800A0010) == 0x58, "game_data_800A0010 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_800A08F0) == 0xA0, "game_data_800A08F0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_800A1C00) == 0x60, "game_data_800A1C00 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_8008FD70_data) == 0x70, "game_data_8008FD70 .data extent changed")
+__game_rodata_data_8008FD70_data_payload_size = 0x70;
+ASSERT(SIZEOF(.game_rodata_data_80088720_data) == 0x20, "game_data_80088720 .data extent changed")
+__game_rodata_data_80088720_data_payload_size = 0x20;
+ASSERT(SIZEOF(.game_rodata_data_800886F0_data) == 0x10, "game_data_800886F0 .data extent changed")
+__game_rodata_data_800886F0_data_payload_size = 0xC;
+ASSERT(SIZEOF(.game_rodata_data_80087410_data) == 0x20, "game_data_80087410 .data extent changed")
+__game_rodata_data_80087410_data_payload_size = 0x18;
+ASSERT(SIZEOF(.game_rodata_data_80088B10_data) == 0x10, "game_data_80088B10 .data extent changed")
+__game_rodata_data_80088B10_data_payload_size = 0x4;
+ASSERT(SIZEOF(.game_rodata_data_80087260_data) == 0x30, "game_data_80087260 .data extent changed")
+__game_rodata_data_80087260_data_payload_size = 0x28;
+ASSERT(SIZEOF(.game_rodata_data_80088980_data) == 0x10, "game_data_80088980 .data extent changed")
+__game_rodata_data_80088980_data_payload_size = 0xC;
+ASSERT(SIZEOF(.game_rodata_data_80089470_data) == 0x50, "game_data_80089470 .data extent changed")
+__game_rodata_data_80089470_data_payload_size = 0x44;
+ASSERT(SIZEOF(.game_rodata_data_80089320_data) == 0x150, "game_data_80089320 .data extent changed")
+__game_rodata_data_80089320_data_payload_size = 0x14C;
+ASSERT(SIZEOF(.game_rodata_data_800859A0_data) == 0x40, "game_data_800859A0 .data extent changed")
+__game_rodata_data_800859A0_data_payload_size = 0x40;

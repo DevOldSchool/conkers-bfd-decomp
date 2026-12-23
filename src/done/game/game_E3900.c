@@ -79,7 +79,7 @@ void func_150B648C(u8 arg0) {
     spawn.field2C = D_8009FC78[arg0];
     spawn.field36 = D_8009FC84[arg0];
     spawn.field3C = 0.3f;
-    func_150B3F5C(&spawn, &position, D_8009FC8E[arg0][0]);
+    func_150B3F5C(&spawn, &position, D_8009FC8C[arg0]);
 }
 
 s32 func_150B66DC(LightEffect *arg0) {

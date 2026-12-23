@@ -37,7 +37,7 @@ s32 func_1517B500(GroundSprite *arg0, Vtx *arg1, s32 *arg2, u8 *arg3) {
     s32 rand1;
 
     *arg2 = (*arg2 * 3) / 2;
-    limit = D_80095CE1[arg0->texture * 10] << 8; // D_80095CE0[arg0->texture].frames
+    limit = D_80095CE0[arg0->texture].frames << 8;
     if (*arg2 >= limit) {
         *arg2 -= limit;
     }

@@ -1,0 +1,44 @@
+#include "types.h"
+#include "globals.h"
+
+/*
+ * Data-only source file: US GAME .rodata 0x800A2CD0-0x800A2D19 (73 bytes, placed with the seven zero
+ * bytes up to 0x800A2D20).
+ * Original file unknown. The four tables start on a 16-byte address after the twelve zero bytes that end
+ * the object of game_139410's literal, and seven zero bytes after them reach the 16-byte address where the
+ * literals of game_13AE20 start; game_13AE20 does not load the zero word before its first literal. So this
+ * is one object that holds only tables. Its only reader, game_2DDF0, is the third GAME unit and links long
+ * before this address.
+ * Candidates: game_139FC0, game_13AAE0 or game_13ABD0, the three units linked between game_139410 and
+ * game_13AE20, none of which has .rodata of its own or reads the tables (game_139FC0 works on the arrays
+ * that the reader fills from them), or an object of its own.
+ * Read by: game_2DDF0 (func_15000940).
+ * Evidence: docs/evidence/data-layout/game_data_files.md
+ */
+
+/* The view tint presets. func_15000940 takes the row of the level's viewTint, which names a row in each of
+ * the three tables after it: rate, amplitude and base of the pulsing tint. The reader does not bound the
+ * index; seven rows are what the other tables hold and what fits, and an eighth row of zeros is possible. */
+const u8 D_800A2CD0[7][3] = { { 0, 0, 0 }, { 0, 1, 1 }, { 0, 2, 2 }, { 0, 3, 3 }, { 0, 4, 4 }, { 0, 5, 5 }, { 0, 6, 6 } };
+/* Rates: one row, as the first column above is 0 in every row. */
+const u8 D_800A2CE8[1][3] = { { 11, 23, 34 } };
+/* Amplitudes: seven rows by the second column above (0 to 6) and by the space. */
+const u8 D_800A2CEC[7][3] = {
+    { 20, 40, 20 },
+    { 20, 20, 40 },
+    { 0, 16, 40 },
+    { 20, 20, 20 },
+    { 10, 10, 10 },
+    { 0, 0, 0 },
+    { 20, 20, 10 },
+};
+/* Bases: seven rows by the third column above (0 to 6) and by the space. */
+const u8 D_800A2D04[7][3] = {
+    { 80, 127, 235 },
+    { 80, 235, 127 },
+    { 0, 71, 70 },
+    { 59, 102, 12 },
+    { 70, 85, 45 },
+    { 128, 128, 128 },
+    { 90, 67, 31 },
+};

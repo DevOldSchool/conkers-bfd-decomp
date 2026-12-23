@@ -414,7 +414,7 @@ s32 func_1509D8FC(s32 arg0, s32 arg1, GameCA630Input *arg2) {
         if (arg1 == 5) {
             index = arg2->value;
             if (index < 0 || index >= 3) return 1;
-            func_151494E0(D_800A0960[index], 0x32);
+            func_151494E0(&D_800A0960[index], 0x32);
             return;
         }
         return;

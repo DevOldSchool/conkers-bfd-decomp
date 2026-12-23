@@ -427,7 +427,8 @@ its `extern`s. `0x80085998`-`0x8008599F` are zero. The display list at
 `0x800859A0`, which this unit, `game_6CEA0`, `game_70200` and `game_197F20` all
 use, and the unreferenced words after it (four `f32` 4096.0 and
 `0x101F0000 0`, through `0x800859DF`) can belong to `game_6EA90` or
-`game_70200`, so the end is placed at `0x800859A0` and they stay preserved.
+`game_70200`, so the end is placed at `0x800859A0`; they are defined in the
+data file `game_data_800859A0.c` ([GAME data files](game_data_files.md)).
 
 `game_70200` has only its end fixed (maintainer ruling 2026-12-12, one end
 fixed), and by content, as for `game_6CEA0`: `func_15043384` counts frames in
@@ -1268,28 +1269,18 @@ declares `D_8008FD04` as the array it is.
   lists at `0x8008B050`-`0x8008B077` could belong to any of these units.
 - `0x80086AA0`-`0x80086B7F`: the 56 script pointers `game_83300` reads could
   belong to `game_A28B0`, `game_A9260`, `game_A9820` or `game_A9D90`.
-- `0x80087260`-`0x8008728F`: the bytes `game_447B0`, `game_A9D90`,
-  `game_20B0D0` and others read could belong to `game_B21B0` or `game_B3020`.
 - `0x80088420`-`0x8008850F`: four 15-entry handler tables that `game_DAFA0`
   and `game_C8950` read, holding handlers of `game_C3E20` to `game_CD860`,
   could belong to `game_C9EC0` (whose descriptor table before them is owned by
   the ruling of 2026-12-23), any matched unit after it or `game_CD5A0`; so
   `game_CD5A0`'s two `u16[6]` tables at `0x80088510` have neither end fixed.
-- `0x800886F0`-`0x800886FB`: the colours `effects/light` reads could belong to
-  `game_DBA60`, the matched units after it or `effects/pipeexplode`.
 
-- `0x80088980`-`0x8008898F`: `game_10CD70` reads `0x80088984` (three bytes
-  copied whole), `game_10D7B0` reads `0x80088980` and `0x80088988`; one
-  16-byte block holds both units' references.
 - `0x80088A20`-`0x80088A7F`: `game_113D60`'s six-entry table at `0x80088A44`
   ends at `0x80088A5C`, where `game_114740` reads a pair, and `game_114B80`
   reads `0x80088A68`; the three units' references share 16-byte blocks.
 - `0x80088C70`-`0x800890BF`: two 16-byte records and the preset table that
   `game_CBDB0` reads (callbacks of about 25 units); no owner among
   `game_1368C0`-`game_13AE20` is fixed.
-- `0x80089320`-`0x800894BF`: `game_143DE0` reads `0x80089320` and `game_1478C0`
-  reads `0x80089324`, in one 16-byte block; the identity matrix at
-  `0x80089470` is read by about fifteen units.
 - `0x800895C0`-`0x800895CF`: four words (0, 1, 0, 0) that no code reads. The
   camera shake presets at `0x800895D0` and the depth-encoding table at
   `0x80089630` after them have data files of their own
@@ -1305,13 +1296,18 @@ declares `D_8008FD04` as the array it is.
   pointers `game_58F80` reads (into `.rodata` that is `game_5D2C0`'s or
   `game_61490`'s) and five vertices read only by `game_32200`.
 
-- `game_1BC650`, `game_1BD880`, `game_1BD8B0`, `game_1BD940` and `game_1BDA00`:
-  the block `0x8008D680`-`0x8008D68F` (`game_1BC650` reads `0x8008D680`,
-  `game_1BDA00` reads `0x8008D684`).
-- `game_1D5FD0`, `game_1D6510` and `game_1D6570`: `0x8008F980`-`0x8008FA6F`,
-  one object (the test table at `0x8008F980`, the table `game_1D6510` reads
-  at `0x8008F984` and `game_1D6570`'s choices at `0x8008F9A4` share 16-byte
-  blocks).
+
+Ranges that this page gives to no unit and that now have typed data-only
+files, because the references still decide no single owner
+([GAME data files](game_data_files.md)): `0x800859A0`-`0x800859DF`
+(`game_data_800859A0.c`), `0x80087260`-`0x80087287` (`game_data_80087260.c`),
+`0x80087410`-`0x80087427` (`game_data_80087410.c`), `0x800886F0`-`0x800886FA`
+(`game_data_800886F0.c`), `0x80088720`-`0x8008873F` (`game_data_80088720.c`),
+`0x80088980`-`0x80088988` (`game_data_80088980.c`), `0x80088B10`
+(`game_data_80088B10.c`), `0x80089320`-`0x8008946B` (`game_data_80089320.c`),
+`0x80089470`-`0x800894B3` (`game_data_80089470.c`), `0x8008D680`-`0x8008D68B`
+(`game_data_8008D680.c`), `0x8008F980`-`0x8008FA67` (`game_data_8008F980.c`)
+and `0x8008FD70`-`0x8008FDDF` (`game_data_8008FD70.c`).
 
 ## Verification
 

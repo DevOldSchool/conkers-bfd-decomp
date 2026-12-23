@@ -612,7 +612,7 @@ void func_1500AC14(void) {
 }
 
 void func_1500AD84(s32 arg0, s32 arg1, s32 arg2) {
-    GroundSpriteTexture *info;
+    const GroundSpriteTexture *info;
     u8 *cursor;
     s32 flags;
 
@@ -699,7 +699,7 @@ u32 func_1500AF08(u32, s32, s32, s16, s16, s16, s32, u8, s32);
 #define LERP(a, b, t) ((a) + (t) * (f32)((b) - (a)))
 #define FLERP(a, b, t) ((a) + (t) * ((b) - (a)))
 u32 func_1500B1F4(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
-    f32 *weights;
+    const f32 *weights;
     s32 n;
     s32 index;
     u32 result;
@@ -783,7 +783,7 @@ u32 func_1500B714(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
     return arg4;
 }
 void func_1500B8F4(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
-    f32 *weights;
+    const f32 *weights;
     s32 n;
     s32 index;
     u32 result;
@@ -806,7 +806,7 @@ void func_1500B8F4(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) 
     D_800DDBD0[arg2] = 0x57;
 }
 void func_1500BAB8(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
-    f32 *weights;
+    const f32 *weights;
     s32 n;
     s32 index;
     u32 result;
@@ -830,7 +830,7 @@ void func_1500BAB8(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) 
 }
 
 void func_1500BC7C(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
-    f32 *weights;
+    const f32 *weights;
     s32 n;
     s32 index;
     u32 result;
@@ -980,4 +980,4 @@ void (*D_80082D60[])(s32 arg0) = {
     NULL, func_15162110, func_1500A990, func_15011F20,
     func_150120B0, func_15011FA0, NULL, NULL,
 };
-f32 *D_80082D80[] = { D_80095BE0, D_80095BFC, D_80095C28 };
+const f32 *D_80082D80[] = { D_80095BE0, D_80095BFC, D_80095C28 };

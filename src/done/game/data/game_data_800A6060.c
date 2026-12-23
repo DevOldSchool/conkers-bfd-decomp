@@ -1,0 +1,19 @@
+#include "types.h"
+#include "globals.h"
+
+/*
+ * Data-only source file: US GAME .rodata 0x800A6060-0x800A606C (12 bytes, placed with the four zero
+ * bytes up to 0x800A6070).
+ * Original file unknown. The list starts on a 16-byte address after the twelve zero bytes that end
+ * game_183640's object, and one zero word follows it up to the literal of game_185560: one object's whole
+ * .rodata. It fits game_1844C0, the only unit linked between those two, which passes the list on; it is not
+ * defined there because a second unit, game_CA630, reads it too, and the rule for a table in its only
+ * reader asks for one reader. game_CA630 links far earlier and cannot own it.
+ * Candidates: game_1844C0, or an object of its own.
+ * Read by: game_1844C0 (func_15158078), game_CA630 (func_1509DBBC).
+ * Evidence: docs/evidence/data-layout/game_data_files.md
+ */
+
+/* Three effect kinds: func_15158078 passes the list with its length, 3, to func_15169260, and func_1509DBBC
+ * walks the effect lists of all three. */
+const s32 D_800A6060[3] = { 54, 76, 91 };

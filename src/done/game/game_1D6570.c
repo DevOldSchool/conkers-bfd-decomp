@@ -87,13 +87,8 @@ typedef struct Game1D6570ParticleOwner {
     u8 field58;
 } Game1D6570ParticleOwner;
 
-typedef struct Game1D6570Choices {
-    s16 values[3];
-} Game1D6570Choices;
-
 f32 func_150ADA68(void);
 void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
-extern Game1D6570Choices D_8008F9A4;
 
 void func_151A91AC(Game1D6570ParticleOwner *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     void *result;
@@ -146,24 +141,6 @@ void func_151A931C(void *arg0, u8 *arg1, u8 arg2) {
         }
     }
 }
-typedef struct Game1D6570Emitter {
-    f32 field0;
-    f32 field4;
-    f32 field8;
-    f32 fieldC;
-    s16 field10;
-    s16 field12;
-    s16 field14;
-    s16 field16;
-    s16 field18;
-    s16 field1A;
-    s16 field1C;
-    s16 field1E;
-    f32 field20;
-    f32 field24;
-    u8 flags28;
-} Game1D6570Emitter;
-
 typedef struct Game1D6570Actor {
     u8 pad0;
     u8 field1;
@@ -173,14 +150,6 @@ typedef struct Game1D6570Actor {
     Game1D6570Emitter emitter;
 } Game1D6570Actor;
 
-typedef struct Game1D6570Preset {
-    f32 first, second;
-    u8 field8, field9, fieldA, fieldB, fieldC;
-    u8 padD[3];
-    const void *data;
-} Game1D6570Preset;
-
-extern Game1D6570Preset D_8008F9AC[];
 
 void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
                    f32 arg4, f32 arg5, s16 arg6, u8 arg7, s32 arg8) {

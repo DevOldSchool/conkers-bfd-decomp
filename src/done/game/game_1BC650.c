@@ -83,10 +83,9 @@ extern void func_15169260(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
 typedef struct {
     s32 value;
 } Game1BC650DispatchDescriptor;
-extern Game1BC650DispatchDescriptor D_800A74D4;
 
 void func_1518F45C(s32 arg0, u8 arg1) {
-    Game1BC650DispatchDescriptor sp1C = D_800A74D4;
+    Game1BC650DispatchDescriptor sp1C = *(const Game1BC650DispatchDescriptor *)D_800A74D4;
 
     func_15169260(&sp1C.value, 1, arg0, arg1);
 }
@@ -109,11 +108,7 @@ void func_1518F49C(u8 *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-typedef struct Game1BC650Record {
-    s32 words[20];
-} Game1BC650Record;
-
-extern Game1BC650Record *D_8008D630[];
+extern const Game1BC650Record *D_8008D630[];
 s32 func_1518FDC4(struct127 *, s8 *, u8);
 s32 func_1518F5D0(struct127 *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
 
@@ -551,33 +546,33 @@ s32 func_1518FDC4(struct127 *arg0, s8 *arg1, u8 arg2) {
 }
 
 u8 *func_1519003C(u8 *arg0, s32 *arg1) {
-    u8 *var_v1;
+    const u8 *var_v1;
 
     switch (arg0[4]) {
     case 0x87:
     case 0xB0:
-        var_v1 = &D_800A7AFC;
+        var_v1 = D_800A7AFC;
         *arg1 = 1;
         break;
     case 0xB1:
-        var_v1 = &D_800A7B00;
+        var_v1 = D_800A7B00;
         *arg1 = 1;
         break;
     case 0xB4:
-        var_v1 = &D_800A7B04;
+        var_v1 = D_800A7B04;
         *arg1 = 1;
         break;
     case 0x70:
     case 0xB2:
-        var_v1 = &D_800A7B08;
+        var_v1 = D_800A7B08;
         *arg1 = 1;
         break;
     case 0x53:
-        var_v1 = &D_800A7B0C;
+        var_v1 = D_800A7B0C;
         *arg1 = 1;
         break;
     case 0x96:
-        var_v1 = &D_800A7B10;
+        var_v1 = D_800A7B10;
         *arg1 = 1;
         break;
     case 0x0:
@@ -585,27 +580,27 @@ u8 *func_1519003C(u8 *arg0, s32 *arg1) {
     case 0x2:
     case 0x3:
     case 0x4:
-        var_v1 = &D_800A7AC8;
+        var_v1 = D_800A7AC8;
         *arg1 = 1;
         break;
     case 0x49:
-        var_v1 = &D_800A7ACC;
+        var_v1 = D_800A7ACC;
         *arg1 = 1;
         break;
     case 0x58:
-        var_v1 = &D_800A7AD0;
+        var_v1 = D_800A7AD0;
         *arg1 = 1;
         break;
     case 0x50:
-        var_v1 = &D_800A7AD4;
+        var_v1 = D_800A7AD4;
         *arg1 = 1;
         break;
     case 0x75:
-        var_v1 = &D_800A7AD8;
+        var_v1 = D_800A7AD8;
         *arg1 = 1;
         break;
     case 0x80:
-        var_v1 = &D_800A7ADC;
+        var_v1 = D_800A7ADC;
         *arg1 = 1;
         break;
     case 0x11:
@@ -613,32 +608,32 @@ u8 *func_1519003C(u8 *arg0, s32 *arg1) {
     case 0x3B:
     case 0x98:
     case 0x99:
-        var_v1 = &D_800A7AE0;
+        var_v1 = D_800A7AE0;
         *arg1 = 1;
         break;
     case 0x16:
-        var_v1 = &D_800A7AE4;
+        var_v1 = D_800A7AE4;
         *arg1 = 1;
         break;
     case 0x88:
     case 0x90:
-        var_v1 = &D_800A7AE8;
+        var_v1 = D_800A7AE8;
         *arg1 = 1;
         break;
     case 0x9C:
-        var_v1 = &D_800A7AEC;
+        var_v1 = D_800A7AEC;
         *arg1 = 1;
         break;
     case 0x9D:
-        var_v1 = &D_800A7AF0;
+        var_v1 = D_800A7AF0;
         *arg1 = 1;
         break;
     case 0x9F:
-        var_v1 = &D_800A7AF4;
+        var_v1 = D_800A7AF4;
         *arg1 = 1;
         break;
     case 0xA0:
-        var_v1 = &D_800A7AF8;
+        var_v1 = D_800A7AF8;
         *arg1 = 1;
         break;
     default:
@@ -646,7 +641,7 @@ u8 *func_1519003C(u8 *arg0, s32 *arg1) {
         *arg1 = 0;
         break;
     }
-    return var_v1;
+    return (u8 *)var_v1;
 }
 typedef struct Game19021CLocals {
     s32 position[3];
@@ -703,9 +698,7 @@ LightEffect *func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4
  * unit's .rodata and the callback table indexed by the byte at 0x88.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern Game1BC650Record D_800A74D8[];
-
-Game1BC650Record *D_8008D630[] = {
+const Game1BC650Record *D_8008D630[] = {
     &D_800A74D8[0], &D_800A74D8[1], &D_800A74D8[2], &D_800A74D8[3],
     &D_800A74D8[4], &D_800A74D8[5], &D_800A74D8[6], &D_800A74D8[7],
     &D_800A74D8[8], &D_800A74D8[9], &D_800A74D8[10], &D_800A74D8[11],

@@ -7,11 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
  */
 
-typedef struct Game10CD70Indices {
-    u8 values[3];
-} Game10CD70Indices;
-
-extern Game10CD70Indices D_80088984;
 
 s32 func_150DF8C0(s32 arg0) {
     Game10CD70Indices indices = D_80088984;
