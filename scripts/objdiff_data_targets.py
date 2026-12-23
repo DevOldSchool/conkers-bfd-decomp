@@ -579,6 +579,34 @@ def main_linked_object(unit: dict) -> Path:
     return ROOT / ('build/us/' + source.removesuffix('.c') + '.o')
 
 
+def main_image_range(unit: dict, runtime: dict[str, str]) -> None:
+    """Require one main data range in the image the successful build wrote, with the audited bytes."""
+    if not runtime:
+        raise ValueError('linked main data needs the verified runtime image')
+    header, image = sections((ROOT / next(iter(runtime))).read_bytes(), 2)['.main']
+    offset = unit['start'] - header[3]
+    payload = image[offset:offset + unit['size']]
+    if offset < 0 or len(payload) != unit['size'] or hashlib.sha256(payload).hexdigest() != unit['sha256']:
+        raise ValueError(f"{unit['key']}: linked main data differs from the audited range")
+
+
+def main_archive_range(unit: dict, runtime: dict[str, str], archive: Path, member: Path) -> dict[str, str]:
+    """Linked inputs of an SDK data section whose words the link relocates.
+
+    A relocation-free section is proven by its own bytes. One with pointer
+    words can only be compared after the link: the canonical map places the
+    archive member's section at the range, the build's whole-ROM comparison
+    proves the image, and the range must hold the audited bytes there.
+    ``member`` is the member as extracted from the archive; it must hold a
+    section of that name and extent, as a unit's object must.
+    """
+    main_image_range(unit, runtime)
+    parsed = sections(member.read_bytes(), 1)
+    if unit['section'] not in parsed or parsed[unit['section']][0][5] != unit['size']:
+        raise ValueError(f"{unit['key']}: archive member has no section of the linked extent")
+    return {**runtime, archive.relative_to(ROOT).as_posix(): objdiff_targets.sha256(archive)}
+
+
 def main_linked_range(unit: dict, runtime: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
     """Inputs that link one main data range from its owner's object, or an error.
 
@@ -592,14 +620,7 @@ def main_linked_range(unit: dict, runtime: dict[str, str]) -> tuple[dict[str, st
     of the compile into ``.mdebug``, and three main objects are recompiled on
     every build, so only the section's bytes are stable.
     """
-    if not runtime:
-        raise ValueError('linked main data needs the verified runtime image')
-    elf = ROOT / next(iter(runtime))
-    header, image = sections(elf.read_bytes(), 2)['.main']
-    offset = unit['start'] - header[3]
-    payload = image[offset:offset + unit['size']]
-    if offset < 0 or len(payload) != unit['size'] or hashlib.sha256(payload).hexdigest() != unit['sha256']:
-        raise ValueError(f"{unit['key']}: linked main data differs from the audited range")
+    main_image_range(unit, runtime)
     linked = main_linked_object(unit)
     parsed = sections(linked.read_bytes(), 1)
     if unit['section'] not in parsed or parsed[unit['section']][0][5] != unit['size']:
@@ -771,6 +792,12 @@ def prepare_candidates(units: list[dict], *, output: Path | None = None) -> list
                     archive_path, _ = candidate_archive(unit)
                     unit.update(complete=True, data_completion_verified=True,
                                 linked_inputs={archive_path.relative_to(ROOT).as_posix(): objdiff_targets.sha256(archive_path)})
+                    item['metadata']['complete'] = True
+                elif (unit.get('owner') and unit['kind'] == 'sdk_placement' and overlay == 'main'
+                      and relocations and runtime_inputs):
+                    archive_path, _ = candidate_archive(unit)
+                    unit.update(complete=True, data_completion_verified=True,
+                                linked_inputs=main_archive_range(unit, runtime_inputs, archive_path, base))
                     item['metadata']['complete'] = True
                 elif linked_from_source(unit) and overlay == 'main':
                     linked_inputs, linked_section = main_linked_range(unit, runtime_inputs)

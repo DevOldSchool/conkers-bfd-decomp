@@ -707,6 +707,38 @@ class MainLinkedDataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'verified runtime image'):
             targets.main_linked_range({'kind': 'source_placement'}, {})
 
+    def test_relocated_sdk_section_is_proven_through_the_image(self):
+        import hashlib
+        payload = bytes(range(32))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'build/us/original-assets').mkdir(parents=True)
+            (root / 'build/us/lib').mkdir(parents=True)
+            elf = root / 'build/us/original-assets/conker.us.elf'
+            archive = root / 'build/us/lib/libultra_2_0G.a'; archive.write_bytes(b'!<arch>\n')
+            member = root / 'thread.o'
+            unit = {'key': '8002BDF0', 'kind': 'sdk_placement', 'overlay': 'main', 'section': '.data',
+                    'start': 0x8002AC30, 'size': 32, 'sha256': hashlib.sha256(payload).hexdigest()}
+            runtime = {'build/us/original-assets/conker.us.elf': 'hash'}
+            with patch.object(targets, 'ROOT', root):
+                elf.write_bytes(self.elf([('.main', 1, 7, 0x8002AC00, bytes(0x30) + payload)], 2))
+                member.write_bytes(self.elf([('.data', 1, 3, 0, bytes(32))], 1))
+                self.assertEqual(sorted(targets.main_archive_range(unit, runtime, archive, member)),
+                                 ['build/us/lib/libultra_2_0G.a', 'build/us/original-assets/conker.us.elf'])
+                # The member must hold a section of that name and extent.
+                for entries in ([('.data', 1, 3, 0, bytes(48))], [('.data', 1, 3, 0, bytes(16))],
+                                [('.rodata', 1, 2, 0, bytes(32))], [('.text', 1, 6, 0, bytes(32))]):
+                    member.write_bytes(self.elf(entries, 1))
+                    with self.subTest(entries=[(e[0], len(e[4])) for e in entries]), \
+                            self.assertRaisesRegex(ValueError, 'archive member has no section'):
+                        targets.main_archive_range(unit, runtime, archive, member)
+                member.write_bytes(self.elf([('.data', 1, 3, 0, bytes(32))], 1))
+                elf.write_bytes(self.elf([('.main', 1, 7, 0x8002AC00, bytes(0x30) + payload[:-1] + b'\0')], 2))
+                with self.assertRaisesRegex(ValueError, 'audited range'):
+                    targets.main_archive_range(unit, runtime, archive, member)
+                with self.assertRaisesRegex(ValueError, 'verified runtime image'):
+                    targets.main_archive_range(unit, {}, archive, member)
+
     def test_maintained_assembly_is_the_object_named_by_its_rom_offset(self):
         self.assertEqual(targets.main_linked_object({'source': 'src/main/init_6240.s'}),
                          targets.ROOT / 'build/us/asm/us/6240.o')

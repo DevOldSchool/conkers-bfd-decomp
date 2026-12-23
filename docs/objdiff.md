@@ -424,6 +424,22 @@ of the compile into `.mdebug` and three main objects are recompiled on every
 build. Main data that still
 has ROM backing (an INFO copy, or an extracted data object) stays incomplete.
 
+Main SDK data with pointer words is complete on the same evidence, since
+2026-12-24: the canonical map places the archive member's section, the build's
+whole-ROM comparison proves the image, and the range must hold the audited
+bytes in that image. Before, only relocation-free SDK sections qualified,
+because a section with pointers cannot be compared from the member alone.
+The archive member must hold a section of that name and extent. This concerns
+eight members (`xprintf`, `n_csplayer`, `n_sndplayer`, `n_reverb`, `n_env`,
+`timerintr`, `vi`, `thread`). Equal bytes alone do not name a member (see the
+withdrawn `syncputchars` placement); what identifies these eight is that the
+member's own placed text reads the data, for eleven of their twelve ranges.
+The twelfth, `thread.o`'s `.data`, is not read by its own text: other linked
+SDK members refer to `__osRunQueue`, `__osRunningThread` and its other symbols
+by name, the link has no other definition of them, and its two words at
+`0x2BDF8` point to the section itself. The link map shows each of the twelve
+ranges supplied by its member alone.
+
 Two corrections apply to the independent GAME data reference before it is
 assembled, both decided by ROM values alone
 ([`objdiff_data_targets.py`](../scripts/objdiff_data_targets.py)). A row splat
