@@ -48,6 +48,11 @@
         "bytes": 601,
         "evidence": "func_1510D0EC is the only flat loader (64 call sites, none can pass these IDs); none inflated in the traced runs; 3312 is six uniform RGBA5551 bands of 8+5x24 texels; flats 2-6 are identical from byte 32 on and that part has the record pattern of flat 184"
       },
+      "flat-pictures": {
+        "result": "decided formats awaiting rulings; six still open",
+        "evidence": "see the table in us_unreconstructed_followup.md; consumer search found only 2873 and 3775 named by data",
+        "needs": "rulings on near-twins, the measures used, bank-split-full-image for 3775 and RGBA16 authored levels for 890"
+      },
       "bank15-header": {
         "result": "documented negative",
         "runtime": "all 335 ranges loaded and watched in 67 scenes; 1,213,882 reads of other header bytes, 0 of these"

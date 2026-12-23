@@ -114,3 +114,52 @@ distinct bytes occurs elsewhere in the ROM).
 
 Review: the loader and band facts survive; "no ID route" survives a bounded attack; the
 layout list could not be checked independently beyond the facts above.
+
+## Undecided flat pictures (6,991 bytes)
+
+Result: **no further reader; measured readings that need a ruling.** The consumer search
+covered code literals, the `a0` source at all 64 loader call sites, every word and
+halfword of game data outside the size table, descriptor-shaped records, `FD` commands
+in all banks except 02, 16 and 17, the preload groups and segmented LoadBlocks. Only
+2873 (above) and 3775 are named by data. At run time, across all 67 scenes, only 2873
+was inflated.
+
+| Flat | Stored bytes | Reading | Evidence | Review |
+| ---: | ---: | --- | --- | --- |
+| 3775 | 632 | I4 64x128, one picture | descriptor at `80091858` (`D_8008CA4C[66]`) is I4 64x64 and uploads 2,048 of 4,096 bytes; all five callers of `func_150950D4` pass frame 0; rows 64-127 continue the same picture (row join 63/64 ranks 19 of 127; neither half tiles alone) | survives; no caller that selects index 66 was found |
+| 1706 | 638 | CI8 32x16, 3 levels | same picture as consumer-proven 1707 with one element recoloured: equal colour at 430 of 512 positions (24 expected by histogram, 38 the most in 2,000 shuffles), 106 of 128 and 26 of 32 in the lower levels; only 8 of 256 palette words equal | survives |
+| 2951 | 306 | CI8 16x32 | equal colour with consumer-proven 3064 at 405 of 512 positions (21 expected, 38 the shuffle maximum) | survives |
+| 4679 | 441 | CI8 32x16 | row pitch 32 is the clear best (0.482 against 0.068, 14 of 16 rows); CI8 palette rule holds (48 indices, one filler) | width survives; it is **not** a positional twin of 4678 (28 of 512, no better than an unrelated texture) |
+| 304 | 1,519 | RGBA32 32x32 | row-swap fit 28 good and 2 bad at width 32 (12/15 at 16, 1/13 at 64); the test picks the true width on 73 of 73 proven RGBA32 textures; byte-lag correlation 0.907 at lag 4 | survives; the landed sign test gives 23 of 32 rows (p = 0.010) |
+| 4245 | 289 | I4 128x64 | landed row pitch admits it (22 of 23 rows, 0.708, next 0.221); nibble order 107 to 0; I8/IA8 64x64 and I4 64x128 are refused | survives; I4 over IA4 is plausible, not shown |
+| 4179 | 486 | I8 64x64 | rim texels: rank correlation of the byte value with radius 0.932, never reached when low nibbles are shuffled within their high nibble (maximum 0.910 in 2,000 trials); nibble order 71 to 1,134, so 8-bit | survives, on a test specific to this picture |
+| 3352 | 51 | CI4 16x16 | indices exactly 0-4, TLUT slots 5-15 equal to the filler; that prefix rule holds on 1,579 of 1,627 proven CI4 with fewer than 16 indices and on 0 of 4,965 whole proven payloads of other formats; one connected shape at 16 wide | survives; the landed palette-order test cannot apply (11 of 16 slots are zero) |
+| 1692 | 466 | 4-bit 64x128, one-bit silhouette | nibble order 202 to 0; row pitch 126 of 126; every nibble is 0 or 1 | 4-bit and width survive; IA4 against I4 **cannot be decided from the bytes** |
+| 3580 | 346 | 4-bit 64x64, I4 leaning | nibble order 118 to 0 (53 proven I4 score 0.81-1.00, 17 proven I8/IA8 0.21-0.76); pitch 0.934, 49 of 51 rows | survives as worded |
+| 1586 | 59 | RGBA16, width open | 16 uniform 32-byte blocks stepping by at most one per 5-bit field; widths 4, 8 and 16 give the same picture | not reviewed separately |
+| 1759 | 240 | 4-bit 64x62; I4 or IA4 | edge test 74 of 74; pitch 50 of 50; three nested regions of nibbles F, E, D fit both formats | still unknown |
+| 890 | 426 | RGBA16 32x32, 5 levels | see below | see below |
+| 3811 | 53 | CI8, geometry open | TLUT byte-identical to proven 3436 and 3264; seven chain tables fit 1,216 bytes and none regenerates | still unknown |
+| 2687 | 915 | partly CI8 32x32 x5 | bytes 0-1391 fit the chain exactly; bytes 1392-1519 are unexplained; the rest is zero | still unknown |
+| 2647 | 24 | none | three non-zero bytes in 1,024 | still unknown |
+
+The map's phrase "the rows do not measure one width" overstates 1706, 2951 and 4679:
+each measures its claimed width as the clear best and only misses the 2^-10 limit, which
+16 rows can hardly reach. Proven 1707 itself scores 14 of 16.
+
+Flat 890: the `rgba16-32x32-5` layout fits (2,736 pixel bytes plus 16 zero bytes; level 0
+pitch 32 on 30 of 32 rows). The eight proven chains of the same size, 1112-1119,
+regenerate exactly with the SDK filter; 890 does not: 168 of 256, 36 of 64 and 6 of 16
+texels match at levels 1-3, and the best of 384 other filters matches 50 of 124 opaque
+texels. Level 4 does equal the SDK reduction of stored level 3. The alpha planes are
+consistent with any reduction, not specifically the SDK one, and level 2 has one texel
+that the SDK filter gets wrong. So 890 would be a class of one: authored RGBA16 levels
+with no proven precedent. Extending RULING 6 to it needs a format rule in place of the
+TLUT rule (`rgba16-opaque-alpha` fails, 348 of 1,024 alpha bits are set), a forced level
+table (five and six levels both fit the size) and an image review of each level.
+
+Rulings needed: whether a near-twin (same picture, same positions, different bytes)
+fixes geometry (1706, 2951); whether the measures used here are acceptable (row-swap fit
+for 304, the palette-prefix rule for 3352, the radial test for 4179, nibble order for
+3580 and 4245); the `bank-split-full-image` reading for 3775; and RGBA16 authored levels
+for 890.
