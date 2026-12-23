@@ -1,7 +1,7 @@
 # US texture reconstruction
 
-The canonical flat YAML now selects **7,730 distinct textures**. The latest
-batch adds 48 single images and ten authored mip chains whose row width is
+The canonical flat YAML now selects **7,731 distinct textures**. The latest
+batch adds 49 single images and ten authored mip chains whose row width is
 measured from the stored rows ([row pitch record](us_texture_row_pitch.md)), to
 the 7,672-texture checkpoint, which added eight structured source images admitted on image review alone
 under maintainer RULING 7 (2026-12-21): the controller buttons 84-89 and 811
@@ -75,7 +75,7 @@ Batch validation is recorded below; earlier passing checkpoints are retained.
 ## Reproducible encoder contracts and input recovery
 
 `config/texture_encoders.us.json` records the encoder choice for each of the
-7,730 selected physical streams: 7,147 use zlib raw DEFLATE and 583 use GNU gzip
+7,731 selected physical streams: 7,148 use zlib raw DEFLATE and 583 use GNU gzip
 1.12 raw DEFLATE. The first 6,865 choices were transcribed from the fully
 verified batch at the `b6a0720` checkpoint; the eleven glyph selector entries
 the 261 CI8 source images and the 144 tiled-view edge tiles (all zlib), and
@@ -183,8 +183,8 @@ The selected families, deduplicated in this order, are:
 | Structured source images: storage property plus per-row image review (storage contract only) | 31 |
 | Structured source images admitted on image review alone (storage contract only, RULING 7) | 8 |
 | RGBA images read from their TMEM structure, no recovered consumer (storage contract only) | 74 |
-| Source images read by their measured row pitch, no recovered consumer (storage contract only) | 48 |
-| **Total** | **7,730** |
+| Source images read by their measured row pitch, no recovered consumer (storage contract only) | 49 |
+| **Total** | **7,731** |
 
 The tiled runtime catalog has 2,526 resources before deduplication: 1,822 CI4
 and 704 CI8 payloads. Two already have direct contracts. Only actual runtime
@@ -912,8 +912,8 @@ looked plausible; its [measured row pitch](us_texture_row_pitch.md) later settle
 
 ## Exact reconstruction
 
-All 7,730 texture source bundles round-trip to their complete original payloads.
-Default zlib level-9 compression reproduces 7,147 entries. The remaining 583
+All 7,731 texture source bundles round-trip to their complete original payloads.
+Default zlib level-9 compression reproduces 7,148 entries. The remaining 583
 select **GNU gzip 1.12 at level 9**; every selected encoder must reproduce the
 original compressed bytes before any output in the batch is replaced.
 
@@ -927,9 +927,9 @@ changes fail closed. This workflow does not support asset editing.
 `./conker texture-assets build` runs in the pinned toolchain container, which
 provides GNU gzip 1.12. Surveys and extraction retain host dispatch.
 
-Selected storage is **9,484,581 bytes**, with **16,263,552 decoded bytes**.
-The selection requires 9,540 PNGs. The flat archive has 7,755 nonoverlapping rows:
-7,730 rebuilt entries and 25 raw intervals. Decoded bytes and raw ranges
+Selected storage is **9,487,254 bytes**, with **16,267,648 decoded bytes**.
+The selection requires 9,541 PNGs. The flat archive has 7,755 nonoverlapping rows:
+7,731 rebuilt entries and 24 raw intervals. Decoded bytes and raw ranges
 receive no additional credit. (At the 6,865-texture checkpoint the selected
 Data denominator was 8,491,764 bytes; the published report has since been
 extended to the whole ROM, see [asset storage accounting](us_asset_storage_accounting.md).)

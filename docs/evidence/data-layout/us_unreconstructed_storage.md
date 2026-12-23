@@ -6,13 +6,14 @@ Map of the 131,325 bytes in the ten `assets/storage/*/unreconstructed` units at
 
 | Label | Bytes |
 | --- | ---: |
-| Explained and rebuildable (now rebuilt) | 98,146 |
-| Read by no code we can find | 20,037 |
-| Explained but blocked | 12,541 |
+| Explained and rebuildable (now rebuilt) | 103,683 |
+| Read by no code we can find | 18,332 |
+| Explained but blocked | 8,709 |
 | Unknown | 601 |
 | **Total** | **131,325** |
 
-33,179 bytes stay unreconstructed and uncredited.
+27,642 bytes stay unreconstructed and uncredited. The tables below show the state
+before the ruling of 2026-12-23; its six items (5,537 bytes) are rebuilt since.
 
 ## Rebuilt
 
@@ -89,4 +90,5 @@ named as such.
 | bank0E spawn list 14 | 374 | 25 of 26 fields of every record have readers | typed records; byte `12` is a named field that no code reads |
 | bank17 sequence gaps | 232 | all 114 repeat the start of the sequence's own last 1,024-byte block | derived from the typed sequence; nothing reads them |
 
-Status of each item is in the JSON (`ruling_2026_12_23`).
+All six are implemented, one commit each. Status of the checks is in the JSON
+(`ruling_2026_12_23`).
