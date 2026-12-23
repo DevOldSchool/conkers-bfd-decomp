@@ -679,7 +679,7 @@ def canonical_main_candidates(units: list[dict], configs: list[dict]) -> None:
     those ranges; switch tables hold the 0x10000000 execution alias of the
     code. Completion is not changed: ROM-backed main data stays incomplete.
     """
-    rom = None
+    rom = declared = None
     for unit, config in zip(units, configs, strict=True):
         ranges = unit.get('data_ranges') or []
         if not (unit.get('overlay') == 'main' and unit.get('kind') == 'source' and ranges
@@ -698,7 +698,10 @@ def canonical_main_candidates(units: list[dict], configs: list[dict]) -> None:
                 bases[span['section']] = span['start']
                 extents[span['section']] = span['size']
             # The main link stores switch-table addends for the 0x10000000 alias.
-            layout = objdiff_game_candidate.Layout.placed(bases, extents, code_bias=0x90000000)
+            if declared is None:
+                declared = frozenset(objdiff_data_targets.declared_data_symbols(ROOT / 'config/symbols/us.txt'))
+            layout = objdiff_game_candidate.Layout.placed(bases, extents, code_bias=0x90000000,
+                                                          declared=declared)
             canonical, proof = objdiff_game_candidate.canonicalize(raw, layout)
             if canonical == raw:
                 continue

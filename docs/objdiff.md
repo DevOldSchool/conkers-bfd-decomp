@@ -394,6 +394,18 @@ Linked GAME SDK members without a reviewed literal copy (`cosf.o`, `sinf.o`,
 `rotate.o`, `expf.o`, `logf.o`, `random.o`) get the same copy of their archive
 object, checked against the linked image in the same way.
 
+A symbol whose size `config/symbols/us.txt` declares is the exception to that
+reach, for completed main sources: the reference gives it exactly the declared
+size and keeps the zero padding after it as anonymous bytes, so the copy
+leaves the size the object states. (`D_8002B9F4`, the last object of
+`init_B1B0`'s `.data`, is 16 bytes in object and reference; stretched over the
+12 bytes of section padding it was 28 and the section scored 99.82%.) If
+object and declaration disagree, the copy does not adjust the size and the
+comparison shows the difference. Of the 13 main units with data only
+`init_B1B0` has declared symbols, and only its copy changes; four others
+(`init_1050`, `init_34E0`, `init_49E0`, `init_8F90`) keep the padded reach they
+need. GAME and debugger copies pass no declarations and are unchanged.
+
 Completed main sources (`src/done/main/`) get the same copy of their actual
 build object for their switch tables and statics. Their reviewed ranges lie in
 the main image, which is the ROM itself, so that copy must reproduce the
