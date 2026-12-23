@@ -22,7 +22,8 @@ review: accept, with the two documentation fixes in "Source origin" and
 not credited under it. The ten rows of "RULING 5 rows" below are credited under
 maintainer RULING 5 (2026-12-21); 84-89, 811 and 2865 are credited under
 maintainer RULING 7 (2026-12-21) as a separate image-review-only table (see
-"RULING 7 image-review-only rows" below); 739 is held and stays raw.
+"RULING 7 image-review-only rows" below); 739 was held here and is
+   credited later by its [row pitch](us_texture_row_pitch.md).
 
 ## What kind of evidence this is
 
@@ -248,7 +249,8 @@ bottom-left for 2865, and an origin flip rebuilds byte-identically).
 **Held: 739** (IA16 32x32 cloud puff, 1,536 bytes). The independent reviewer
 found its RGBA32 16x32 reading also a readable soft puff, so an alternative is
 not visibly wrong; it has no table row, encoder key or `flat.yaml` texture row,
-and `test_held_739_stays_raw` / `test_held_739_is_not_loaded` pin it out.
+and `test_739_is_not_loaded_here` keeps it out of this module. The measured
+[row pitch](us_texture_row_pitch.md) settled it on 2026-12-23.
 
 **Refusals and limits.** `validate_image_review()` and
 `image_review_contract()` raise for any `REVIEW_REJECTED` ID, as the property
