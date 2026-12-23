@@ -192,6 +192,14 @@ data without a route, typed like their live neighbours. This is accepted on
 structure, not on a native reader, and is credited under the 2026-12-20 ruling
 above.
 
+Correction of 2026-12-23: one of them is reached statically. In entries 0 and
+128, record 0 of stream 314 has event id 161 (`func_1507488C`) with parameter
+`0x0200FF00`, which adds 2 to the event index when the actor flag at `+0x2E4`
+is set; `func_1506AD30` then increments, so the reader lands on record 0 of
+stream 315, which has no route pointer. It is the only skip past a sentinel
+among the bank's index-writing events. See
+[the follow-up](us_unreconstructed_followup.md#bank-0f-entries-21-40-and-119-1718-bytes).
+
 Entries 83 and 165 (identical, 5,462 of the 12,141 bytes) are the weakest
 part: their one unreferenced stream begins with four all-zero records
 (time 0.0, id 0, parameter 0) before five real events. `func_1506AD30` treats

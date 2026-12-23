@@ -163,3 +163,53 @@ fixes geometry (1706, 2951); whether the measures used here are acceptable (row-
 for 304, the palette-prefix rule for 3352, the radial test for 4179, nibble order for
 3580 and 4245); the `bank-split-full-image` reading for 3775; and RGBA16 authored levels
 for 890.
+
+## bank 0F entries 21, 40 and 119 (1,718 bytes)
+
+Result: **firmer negative.** Each entry decodes completely once the one unlinked item is
+given a link, and nothing in the code can supply that link.
+
+Entries 40 and 119 (identical 1,280-byte payloads): the map-bounded region 620..744
+holds the key-16 program (instructions to 681, record-rule extent to 688) and then a
+second well-formed program at 688..744 that no map record names.
+
+- No map record, header word or aligned value in the entry equals 688.
+- The command pointer (actor `+0x218`) is written at 92 sites: 49 store zero; the rest
+  store the result of the map lookup `func_1507BB28`, the interpreter's `+1`/`+5`, the
+  branch resolver `func_15075400`, or a rewind of 5.
+- 32 opcodes branch: 31 call `func_15075400` directly and opcode `0xB6`
+  (`func_150798F8`) branches through opcode `0xA1`'s function. Modelling all 32 with both
+  outcomes, the 100-step marker scan, relative skips and run-on through fill, over 1,054
+  map-located programs in 121 entries, nothing reaches 688..744.
+- Unreachable instructions alone do not set these entries apart: the same audit finds
+  them inside 52 regions, credited ones included. What is unique is fill between two
+  programs in one region: of 1,054 regions only these two hold more than one program.
+- The second program's first nine instructions equal the start of the entry's own
+  programs 1 and 16; its tenth occurs nowhere else in the bank.
+
+Entry 21: the 24 bytes at decoded 1196..1220 sit where an action table would, after the
+last event stream and before the collision table, while header words 2 and 3 are zero.
+
+- They equal the one-record action tables of entries 7, 8 and 10 byte for byte, and
+  occur nowhere else in the bank.
+- The four action readers (`func_150562FC` at `1505656C`, `func_1505959C` at `15059750`,
+  `func_1505E7CC` at `1505E7F8`, `func_1505E874` at `1505E8B8`) take their base from
+  header word 2, which the loader `func_1503D660` relocates only when it is non-zero.
+- The event reader cannot run over the last sentinel into them: the one index-advancing
+  event of the entry lands on its own stream's sentinel.
+
+Run time: both entry 21 and one of 40/119 were loaded during the scene tour. They are
+compressed streams, so the watch cannot say which decoded bytes were used.
+
+Side finding, a reader for one stream documented as unreferenced: in entries 0 and 128,
+record 0 of stream 314 has event id 161 (`func_1507488C`) with parameter `0x0200FF00`.
+When the actor flag at `+0x2E4` is non-zero it adds 2 to the event index, and
+`func_1506AD30` then increments, so the reader lands on record 0 of stream 315, one of
+the seven streams of each entry that no route points to. That path is static, not
+traced.
+
+Review: all of the above survives; the review supplied the count of 32 and the remark on
+unreachable instructions.
+
+Ruling needed: a named unreferenced program pinned to entries 40 and 119, and a named
+unlinked action record pinned to entry 21. The codec refuses both today.

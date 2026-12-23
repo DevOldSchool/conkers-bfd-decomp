@@ -53,6 +53,12 @@
         "evidence": "see the table in us_unreconstructed_followup.md; consumer search found only 2873 and 3775 named by data",
         "needs": "rulings on near-twins, the measures used, bank-split-full-image for 3775 and RGBA16 authored levels for 890"
       },
+      "bank0F": {
+        "result": "documented negative",
+        "bytes": 1718,
+        "evidence": "control-flow audit of 1,054 map-located programs with 32 branching opcodes reaches neither 688..744 of entries 40/119 nor the 24 bytes of entry 21; those 24 bytes equal the action tables of entries 7, 8 and 10",
+        "needs": "a named unreferenced program (40, 119) and a named unlinked action record (21)"
+      },
       "bank15-header": {
         "result": "documented negative",
         "runtime": "all 335 ranges loaded and watched in 67 scenes; 1,213,882 reads of other header bytes, 0 of these"
