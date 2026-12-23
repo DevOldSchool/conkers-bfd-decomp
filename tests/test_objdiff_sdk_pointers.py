@@ -66,6 +66,89 @@ class ReferenceNamesTests(unittest.TestCase):
         named = targets.named_game_code_words(text, 0x15000000, 0x151FA920, {'effects_draw': (0x151787A4, 0x40)})
         self.assertEqual(named, text.replace('0x151787A4\n', 'effects_draw\n').replace('0x150AE2A0\n', 'func_150AE2A0\n'))
 
+    def test_reviewed_plain_words_keep_their_number(self):
+        # A byte 0x15 and three padding bytes read as the first GAME function,
+        # and a packed id as a RAM address; a reviewed MIPS_NONE line names the row.
+        code = ('    /* 220AEC 800A94DC 15000000 */ .word 0x15000000\n'
+                '    /* 220AF0 800A94E0 15000000 */ .word 0x15000000\n')
+        named = targets.named_game_code_words(code, 0x15000000, 0x151FA920, {}, frozenset({0x220AEC}))
+        self.assertEqual(named, code.replace('800A94E0 15000000 */ .word 0x15000000', '800A94E0 15000000 */ .word func_15000000'))
+        ram = ('    /* 200854 80089244 800DBED4 */ .word 0x800DBED4\n'
+               '    /* 200858 80089248 800DBED4 */ .word 0x800DBED4\n')
+        named = targets.named_game_ram_words(ram, 0x80082B20, targets.GAME_RAM_END, frozenset({0x200858}))
+        self.assertEqual(named, ram.replace('80089244 800DBED4 */ .word 0x800DBED4', '80089244 800DBED4 */ .word D_800DBED4'))
+        symbolic = ('    /* 1FF368 80087D58 8000000D */ .word D_8000000D\n'
+                    '    /* 1FF36C 80087D5C 80087D60 */ .word D_80087D60\n')
+        ranges = [(0x80000000, 0x80800000)]
+        self.assertEqual(targets.plain_non_address_words(symbolic, ranges), symbolic)
+        self.assertEqual(targets.plain_non_address_words(symbolic, ranges, frozenset({0x1FF368})),
+                         symbolic.replace('.word D_8000000D', '.word 0x8000000D'))
+
+    def test_reviewed_plain_words_list_each_word_with_address_and_value(self):
+        import tempfile
+        from pathlib import Path
+        line = 'rom:0x220AEC vram:0x800A94DC value:0x15000000 reloc:MIPS_NONE symbol:func_15000000\n'
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'relocs.txt'
+            path.write_text('// a joint byte and three padding bytes\n\n' + line)
+            self.assertEqual(targets.reviewed_plain_words(path),
+                             {0x220AEC: (0x800A94DC, 0x15000000, 'func_15000000')})
+            with self.assertRaises(FileNotFoundError):  # the list is required
+                targets.reviewed_plain_words(Path(directory) / 'missing.txt')
+            for bad in ('rom:0x220AEC reloc:MIPS_NONE symbol:func_15000000\n',   # no address or value
+                        'value:0x15000000 reloc:MIPS_NONE\n',                     # a pattern, not a word
+                        line + line):                                             # listed twice
+                path.write_text(bad)
+                with self.assertRaises(ValueError):
+                    targets.reviewed_plain_words(path)
+
+    def test_plain_word_with_another_value_or_address_is_refused(self):
+        entries = {8: (0x80000008, 0x15000000, 'func_15000000')}
+        payload = bytes(8) + bytes.fromhex('15000000')
+        targets.check_plain_words(entries, payload, 0x80000000)
+        with self.assertRaisesRegex(ValueError, 'does not hold'):
+            targets.check_plain_words(entries, bytes(8) + bytes.fromhex('15000004'), 0x80000000)
+        with self.assertRaisesRegex(ValueError, 'is not at'):
+            targets.check_plain_words(entries, payload, 0x80000004)
+        with self.assertRaisesRegex(ValueError, 'is not at'):
+            targets.check_plain_words({8: (0x80000008, 0, 'x')}, bytes(8), 0x80000000)
+
+    def test_plain_word_must_name_the_row_splat_named(self):
+        entries = {0x220AEC: (0x800A94DC, 0x15000000, 'func_15000000'),
+                   0x1FF368: (0x80087D58, 0x8000000D, 'D_8000000D')}
+        row = '    /* 220AEC 800A94DC 15000000 */ .word func_15000000\n'
+        self.assertEqual(targets.plain_word_rows(row, entries), {0x220AEC})
+        self.assertEqual(targets.plain_word_rows('    /* 220AF0 800A94E0 15000000 */ .word func_15000000\n', entries),
+                         set())
+        for other in ('    /* 220AEC 800A94DC 15000000 */ .word 0x15000000\n',      # already a number
+                      '    /* 220AEC 800A94DC 15000000 */ .word func_15000000_x\n',  # another name
+                      row + row):                                                    # two rows
+            with self.assertRaisesRegex(ValueError, 'is not the row'):
+                targets.plain_word_rows(other, entries)
+
+    def test_the_reviewed_game_list_holds_the_four_proven_words(self):
+        entries = targets.reviewed_plain_words(targets.GAME_PLAIN_WORDS)
+        origin = 0x80082B20 - 0x1FA130  # GAME data base less the code that precedes it in the buffer
+        self.assertEqual(sorted((address, value, symbol) for address, value, symbol in entries.values()), [
+            (0x80087D58, 0x8000000D, 'D_8000000D'),
+            (0x8009AA98, 0x15000000, 'func_15000000'),
+            (0x800A94DC, 0x15000000, 'func_15000000'),
+            (0x800A981C, 0x15000000, 'func_15000000')])
+        self.assertTrue(all(origin + offset == address for offset, (address, _, _) in entries.items()))
+
+    def test_plain_word_off_a_word_boundary_is_refused(self):
+        with self.assertRaisesRegex(ValueError, 'is not at'):
+            targets.check_plain_words({6: (0x80000006, 0, 'x')}, bytes(16), 0x80000000)
+
+    def test_plain_word_that_the_linked_object_relocates_is_refused(self):
+        entries = {0x220AEC: (0x800A94DC, 0x15000000, 'func_15000000'),
+                   0x1FF368: (0x80087D58, 0x8000000D, 'D_8000000D')}
+        # The object placed at 0x800A92A0 relocates its words at 0x8 and 0x23C.
+        self.assertEqual(targets.plain_pointer_conflicts(entries, 0x800A92A0, 0xAC8, {0x8}), [])
+        self.assertEqual(targets.plain_pointer_conflicts(entries, 0x800A92A0, 0xAC8, {0x8, 0x23C}), [0x800A94DC])
+        self.assertEqual(targets.plain_pointer_conflicts(entries, 0x80087430, 0xFF0, {0x928}), [0x80087D58])
+        self.assertEqual(targets.plain_pointer_conflicts(entries, 0x80090000, 0x100, {0x23C}), [])
+
     def test_game_data_labels_use_the_address_only_spelling(self):
         text = '/* 0 80082B20 15194358 */ .word .L15194358_game_data'
         self.assertEqual(targets.reference_definitions(text, bytes.fromhex('15194358'), origin=0x80082B20),

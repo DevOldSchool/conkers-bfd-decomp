@@ -37,6 +37,43 @@ A data file does not say which object the bytes came from. Where the position
 of a table shows that a unit boundary is probably wrong, the entry says so; the
 boundary itself is not changed here.
 
+## What the report's reference needs
+
+The report compares each object with a reference built from the disassembly
+(`docs/objdiff.md`). For six of these files the disassembly alone reads the
+data differently from the source, so the reference is told two things. Neither
+changes an object or a linked byte.
+
+Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
+
+| Symbol | Definition | Size | Why the reference needs it |
+| --- | --- | ---: | --- |
+| `D_80082FA4` | `s32` | 0x4 | code reads its low half at `+2` |
+| `D_80082FA8` | `f32[5]` | 0x14 | follows `D_80082FA4` |
+| `D_800895D0` | `u8[9][10]` | 0x5A | two padding bytes follow |
+| `D_8008E5F0` | `Game1BA670Point[53]` | 0x350 | pointers enter it past its start |
+| `D_8008E940` | `Game1BA670Def[17]` | 0x440 | pointers enter it past its start |
+| `D_8008ED80` | `Game1BA670Emitter[24]` | 0x540 | pointers enter it past its start |
+| `D_8008F728`, `D_8008F730`, `D_8008F734`, `D_8008F73C`, `D_8008F748`, `D_8008F74C` | `u8[7]`, `u8[1]`, `u8[6]`, `u8[10]`, `u8[2]`, `u8[1]` | 0x7, 0x1, 0x6, 0xA, 0x2, 0x1 | padding follows each |
+| `D_8009A42C` | `Game83300Rule[157]` | 0x274 | `D_80086AA0` points into it |
+| `D_8009CDD0`, `D_8009CDD8`, `D_8009CDE0`, `D_8009CDE8`, `D_8009CDEC`, `D_8009D910` | `u8[7]`, `u8[6]`, `u8[6]`, `u8[2]`, `u8[3]`, `u8[5]` | 0x7, 0x6, 0x6, 0x2, 0x3, 0x5 | padding follows each |
+| `D_800A2248` | `u8[7]` | 0x7 | one padding byte follows |
+
+Words that have the value of an address without being one, in
+`config/relocs/game-data-us.txt`. A byte `0x15` followed by three zero bytes
+reads as `0x15000000`, the address of the first GAME function:
+
+| Address | Value | Field | Reader |
+| --- | --- | --- | --- |
+| `0x8009AA98` | `0x15000000` | `D_8009A9F8[4].action` and its three padding bytes (`Game83300Move`) | `game_83300` loads the byte |
+| `0x800A94DC` | `0x15000000` | `D_800A92A0[35].joint` and its three padding bytes (`Game1BDC20Point`) | `func_15190898` loads the byte |
+| `0x800A981C` | `0x15000000` | `D_800A95E0[35].joint` and its three padding bytes | `func_15190898` loads the byte |
+
+The fourth word of that list, `0x80087D58`, is `D_80087430[117].packed_id` of
+`game_C9EC0`'s descriptor table (`game_unit_data.md`). One more look-alike is
+not listed because its data has no source yet: `0x800A5E8C` holds
+`0x15000000 0x18000000` and is only an `extern u8 D_800A5E8C[]`.
+
 ## Files
 
 | File | Range | Bytes | Read by | Contents |

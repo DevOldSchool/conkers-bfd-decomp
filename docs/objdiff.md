@@ -395,6 +395,31 @@ spelled `D_<address>`, the name the compiled object relocates against; splat
 names such a pointer only when it already knows a symbol there. The linked
 reference image is still compared with the ROM.
 
+A third correction is reviewed word by word, because no ROM value decides it:
+a word that holds the value of an address without being one, such as a byte
+`0x15` and three padding bytes, which reads as the first GAME function.
+[`config/relocs/game-data-us.txt`](../config/relocs/game-data-us.txt) lists
+each such word with its buffer offset, address, value and the name splat gave
+it; the source type and the reader that prove it are in the comment above the
+entry. The reference writes a listed row as its number. Generation stops when
+the list is missing, when a listed word is not at that address or does not
+hold that value, when its row is not the one splat named, and when the unit's
+linked object relocates the word: a pointer in the source is a pointer,
+whatever the list says. Splat does not read the list.
+
+The same reference takes the size of a data object from
+[`config/symbols/game-us.txt`](../config/symbols/game-us.txt) where the
+disassembly alone reads it differently: an odd-sized array that it would pad
+up to the next symbol, an array that pointers or code enter past its start,
+and a word that code also reads in part. A size is declared only where the
+definition in the source gives it; padding after an array stays alignment.
+
+In the comparison copy of a completed GAME source, a data word that points at
+an object the source leaves without a name (a string literal in a table) is
+spelled as the object discovered at that address, as a pointer past the start
+of a named object already was. The verifier requires the same destination and
+compares the copy with the linked image.
+
 Completion and native matching are independent measures. Generation passes the
 verified eligibility through `metadata.complete` to stock objdiff, which computes
 `complete_code` and `complete_data` without changing `matched_code` or
