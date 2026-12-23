@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import re
 import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
@@ -293,6 +294,16 @@ class DataTargetTests(unittest.TestCase):
         text = (ROOT / 'config/relocs/main-data-us.txt').read_text()
         rows = [line.split('//', 1)[0].strip() for line in text.splitlines()]
         rows = [line for line in rows if line]
+        # The only other rows are the callback words of init_B1B0's sequence
+        # table: one word of a 16-byte entry each, named by its run address.
+        # tests/test_main_private_data.py checks them against the manifest.
+        callbacks = [line for line in rows if re.fullmatch(
+            r'rom:0x2B[0-9A-F]{3} reloc:MIPS_32 symbol:D_1000[BC][0-9A-F]{3}', line)]
+        self.assertEqual(len(callbacks), 16)
+        offsets = [int(line.split()[0][4:], 16) - 0x2B074 for line in callbacks]
+        self.assertEqual({offset % 16 for offset in offsets}, {8})
+        self.assertTrue(all(0 <= offset < 0x960 for offset in offsets))
+        rows = [line for line in rows if line not in callbacks]
         self.assertEqual(rows, [
             'rom:0x2BA2C reloc:MIPS_32 symbol:__conker_sound_player_storage',
             'rom:0x2BD70 reloc:MIPS_32 symbol:__osBaseTimer'])

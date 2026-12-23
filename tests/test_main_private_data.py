@@ -292,6 +292,29 @@ class RelocatedAndBssTests(unittest.TestCase):
                     private.private_bss(unit)
 
 
+class ReferenceRelocationListTests(unittest.TestCase):
+    """The report's reference and the manifest name the same pointer words."""
+
+    def test_listed_main_data_words_agree_with_the_manifest(self):
+        root = Path(__file__).resolve().parent.parent
+        listed = {}
+        for line in (root / "config/relocs/main-data-us.txt").read_text().splitlines():
+            parts = dict(field.split(":", 1) for field in line.split()) if line.startswith("rom:") else None
+            if parts and parts["symbol"].startswith("D_1000"):
+                self.assertEqual(parts["reloc"], "MIPS_32")
+                listed[int(parts["rom"], 16)] = parts["symbol"]
+        unit = private.mapping(root, "src/done/main/init_B1B0.c")
+        section = next(s for s in unit["sections"] if s["input"] == ".data")
+        base = int(section["rom_offset"], 16)
+        manifest = {base + offset: symbol for offset, (symbol, _) in private.relocated_words(section).items()}
+        self.assertEqual(len(manifest), 16)
+        self.assertEqual(listed, manifest)
+        for address, symbol in manifest.items():
+            self.assertEqual((address - 0x2B074) % 16, 8, hex(address))
+            self.assertTrue(0x2B074 <= address < 0x2B9D4, hex(address))
+            self.assertRegex(symbol, r"^D_1000[B-C][0-9A-F]{3}$")
+
+
 class PrivateLinkedTests(unittest.TestCase):
     def assemble(self, root, name, *, raw=False, mutation=None, flag_addend=0, data=bytes(16)):
         flag = "D_8002AB40" if raw else "private_flag"

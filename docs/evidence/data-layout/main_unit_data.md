@@ -215,6 +215,30 @@ the address the image runs them at (`0x1000B638` for `func_8000B638`, and so
 on), so the C names them `D_1000xxxx` as `init_34E0` names its thread entry.
 The manifest lists the 16 words.
 
+**Report reference.** The reference built from the disassembly read this
+range differently from the source: it typed the table's rows as bytes (after
+the byte load at `0x8002B080`) and split it at each address the code names, so
+the 16 callback words were plain bytes and none of the 2,464 bytes counted as
+matched. Two inputs of the reference are corrected; the object and the linked
+bytes are unchanged.
+
+- `config/symbols/us.txt` gives the four definitions their sizes
+  (`0x4`, `0x960`, `0x20`, `0x10`), and the table the type `u32` so that its
+  rows are words.
+- `config/relocs/main-data-us.txt` lists the 16 callback words by ROM address
+  and target, spelled `D_1000xxxx` as in the C. Without a row the disassembler
+  names the word `func_1000xxxx`.
+
+A single-unit comparison with the pinned objdiff shows 2,464 of 2,464 bytes
+matched. It drops to 0 for each of three damaged cases: the first callback
+pointing to the second function, one changed volume byte, and a reference
+built without one of the 16 rows. Each case damages one word; objdiff scores a
+data section as a whole. The code reference now spells the field addresses
+`D_8002B074 + 0x4`, `+ 0x8` and `+ 0xC`; `func_8000CDA0`, `func_8000D2F8` and
+`func_8000E134`, which use them, still give `CURRENT (0)`. The image was not
+rebuilt after this change; the next build splits the raw data again with the
+new sizes and must still equal the ROM.
+
 The earlier C read the flags, callback and marker fields through three more
 `extern` arrays that started 4, 8 and 12 bytes into the table. With the table
 defined, the code indexes the one table and the text is unchanged. Compiled
