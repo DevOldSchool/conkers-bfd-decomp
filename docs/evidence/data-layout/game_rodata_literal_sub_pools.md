@@ -162,8 +162,9 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_1EF500 | 0x60 | 0x4 | 0x800AAA38 | pool (func_151C2734) | `3F666666` (0.9, [record](game_1ef500_float_constants.md); round-28) |
 | game_1EF500 | 0x64 | 0x18 | 0x800AAA64 | pool (func_151C3B0C) | `3FA28F5C 426347AE 3F866666 3C03126F 3E85A1CB 3F5EC5E3` (1.27, 56.82, 1.05, 0.008, 0.261, 0.870207; round-35) |
 | game_1EF500 | 0x7C | 0x4 | 0x800AAA7C | pool (func_151C436C) | `3E6A2596` (0.228659, unchanged) |
-| game_1A20A0 | 0x0 | 0x4 | 0x800A7174 | pool (func_15174BF0) | `3C23D70A` (0.01) |
-| game_1A20A0 | 0x4 | 0x40 | 0x800A717C | pools (func_15175958, func_1517725C) | `C5596000 45712000 3FC90FDB 3C3C6A7F 3E4CCCCD 3E199999 3BAA10E0 404CCCCD C5596000 45712000 C541C000 3C8EFA35`, then `3C8EFA35` ×4 ([record](game_1a20a0_float_constants.md); round-37) |
+| game_1A20A0 | 0x0 | 0x4 | 0x800A7170 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
+| game_1A20A0 | 0x4 | 0x4 | 0x800A7174 | pool (func_15174BF0) | `3C23D70A` (0.01) |
+| game_1A20A0 | 0x8 | 0x40 | 0x800A717C | pools (func_15175958, func_1517725C) | `C5596000 45712000 3FC90FDB 3C3C6A7F 3E4CCCCD 3E199999 3BAA10E0 404CCCCD C5596000 45712000 C541C000 3C8EFA35`, then `3C8EFA35` ×4 ([record](game_1a20a0_float_constants.md); round-37) |
 | game_1FC830 | 0x0 | 0x28 | 0x800AB028 | pool (func_151CFA4C) | `3F2624DE BFC4FDF4 3F049BA6 418770A4 41373333 C11E0419 419E0419 3F4CCCCD 3ECCCCCD 43BB8000` ([record](game_1fc830_float_constants.md); round-36) |
 | game_1FC830 | 0x28 | 0x1C | 0x800AB050 | pool (func_151D014C) | `3E2AAAAB 3CA3D70A 3F19999A 3F19999A 3F060A92 43AAAAAB 3E2AAAAB` ([record](game_1fc830_float_constants.md)) |
 | game_1FC830 | 0x44 | 0x3C | 0x800AB06C | pool (func_151D09A8) | fifteen words, unchanged ([record](game_1fc830_float_constants.md)) |

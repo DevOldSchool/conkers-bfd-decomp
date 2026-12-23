@@ -8,6 +8,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_model_debris_family.md
  */
 
+/* The brightness for each value of bits 5 and 6 of a surface's flags, which func_15174BF0,
+ * func_15175390 and func_15176DF0 read.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800A7170[4] = { 0, 42, 84, 127 };
+
 typedef struct Game17725CEntry {
     Vtx *model;
     u8 pad[0x10];
