@@ -20,13 +20,11 @@ typedef struct Game48B10Vertex {
     s16 uv[2];
     u8 r, g, b, a;
 } Game48B10Vertex;
-typedef struct Game48B10Color { u8 r, g, b; } Game48B10Color;
-extern Game48B10Color *D_80084040[];
 
 void func_1501B660(Game48B10Actor *arg0, f32 *arg1, s32 arg2) {
     Game48B10Vertex *vertices;
-    Game48B10Color *first;
-    Game48B10Color *second;
+    ColorRgb *first;
+    ColorRgb *second;
     f32 value;
     f32 interval;
     f32 fraction;
@@ -63,12 +61,12 @@ void func_1501B660(Game48B10Actor *arg0, f32 *arg1, s32 arg2) {
                 first = &D_80084040[group][sample];
                 second = &D_80084040[group][sample + 1];
                 fraction = (value - (f32) (u32) sample * interval) / interval;
-                r = first->r;
-                outR = (f32) (s32) (second->r - r) * fraction + (f32) r;
-                g = first->g;
-                outG = (f32) (s32) (second->g - g) * fraction + (f32) g;
-                b = first->b;
-                outB = (f32) (s32) (second->b - b) * fraction + (f32) b;
+                r = first->red;
+                outR = (f32) (s32) (second->red - r) * fraction + (f32) r;
+                g = first->green;
+                outG = (f32) (s32) (second->green - g) * fraction + (f32) g;
+                b = first->blue;
+                outB = (f32) (s32) (second->blue - b) * fraction + (f32) b;
             }
             vertices[i].r = outR;
             vertices[i].g = outG;
@@ -83,5 +81,4 @@ void func_1501B660(Game48B10Actor *arg0, f32 *arg1, s32 arg2) {
  * at D_80096920 (groups 1 and 2 share a ramp).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern Game48B10Color D_80096928[], D_80096934[], D_80096940[], D_8009694C[];
-Game48B10Color *D_80084040[] = { D_80096928, D_80096928, D_80096934, D_80096940, D_8009694C };
+ColorRgb *D_80084040[] = { D_80096928, D_80096928, D_80096934, D_80096940, D_8009694C };
