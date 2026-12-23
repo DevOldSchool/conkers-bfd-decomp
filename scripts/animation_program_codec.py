@@ -22,17 +22,19 @@ each stored form has one typed form:
 * ``event_record`` on a route: the record index inside its stream that the
   route's event pointer names, when that is not the stream's first record.
 
-One more fact is refused unless the caller names it in ``facts``, which the
-inputs module does for one reviewed entry (maintainer ruling 2026-12-24):
+Two more facts are refused unless the caller names them in ``facts``, which the
+inputs module does for three reviewed entries (maintainer ruling 2026-12-24):
 
 * ``unlinked_action_table``: one action record stands where an action table
   would, while header words 2 and 3 are zero.  The typed record then carries
   the key ``unlinked_action_table: true``.
+* ``unreferenced_program``: one program that no behavior-map record points to.
+  It stands in ``programs`` like the others.  The program before it ends with
+  the unconditional jump and nonempty fill, which is what separates the two.
 
 Deliberately unsupported, and rejected by both directions:
 
-* a route event pointer that is not on a record of a stream,
-* a behavior program that no behavior-map record points to.
+* a route event pointer that is not on a record of a stream.
 """
 from __future__ import annotations
 
@@ -51,11 +53,13 @@ FORMAT = 'animation-control-native-v2'
 # grammar when it resolves a marker operand.
 MARKER_BASE = 0xF7
 INSTRUCTION_SIZE = 5
+JUMP_OPCODE = 8         # func_15075DE8 (0x15075DE8): unconditional jump to another program.
 ROUTE_SENTINEL = 999
 EVENT_SENTINEL = 999.0
 ACTION_SIZE = 24
 RECORD_FIELDS = ('format', 'routes', 'events', 'actions', 'collisions', 'programs', 'behaviors')
 UNLINKED_ACTION_TABLE = 'unlinked_action_table'
+UNREFERENCED_PROGRAM = 'unreferenced_program'
 COLLISION_SIZE = 40
 UNCONSUMED_COLLISION_BYTE = 33
 
@@ -167,6 +171,7 @@ def encode(record, facts=()):
         out.extend(encode_collisions(collisions))
     if programs and behaviors is None:
         raise ValueError('behavior programs require a behavior map')
+    unreferenced = 0
     program_offsets = []
     for program in programs:
         program_offsets.append(len(out) - 16)
@@ -184,7 +189,8 @@ def encode(record, facts=()):
             out.extend(struct.pack('>IB3x', program_offsets[index], integer(binding['selector'], 8)))
         out.extend(bytes(8))
         # Only a map pointer locates a program in native storage.
-        if len(used_programs) != len(programs):
+        unreferenced = len(programs) - len(used_programs)
+        if unreferenced and (UNREFERENCED_PROGRAM not in facts or unreferenced != 1):
             raise ValueError('unreferenced behavior program')
     for index, route in enumerate(routes):
         if type(route) is not dict or 'event_record' not in route:
@@ -216,6 +222,9 @@ def encode(record, facts=()):
     struct.pack_into('>4I', out, 0, behavior_offset, collision_offset,
                      action_offset, len(actions) * ACTION_SIZE if action_offset else 0)
     align(out, 16)
+    # The stored bytes alone must separate the program from its neighbour again.
+    if unreferenced and decode_record(bytes(out), facts) != record:
+        raise ValueError('unreferenced behavior program cannot be located in its region')
     return bytes(out)
 
 
@@ -294,6 +303,28 @@ def decode_program(data, start, end):
     if not program or start + program_extent(cursor - start) != end:
         raise ValueError('behavior program fill differs from the native record rule')
     return program
+
+
+def decode_program_pair(data, start, end):
+    """Two programs in one map-bounded region; the map names only the first.
+
+    The only accepted boundary is the nonempty fill after an unconditional jump,
+    and exactly one position may satisfy it with both halves decoding.
+    """
+    pairs, cursor = [], start
+    while cursor < end:
+        opcode = data[cursor]
+        cursor += 1 if opcode >= MARKER_BASE else INSTRUCTION_SIZE
+        split = start + program_extent(cursor - start)
+        if opcode != JUMP_OPCODE or not cursor < split < end:
+            continue
+        try:
+            pairs.append((decode_program(data, start, split), decode_program(data, split, end)))
+        except ValueError:
+            continue
+    if len(pairs) != 1:
+        raise ValueError('behavior region does not hold exactly one unreferenced program')
+    return pairs[0]
 
 
 def decode(data, facts=()):
@@ -391,13 +422,19 @@ def decode_record(data, facts=()):
             raise ValueError('collision table is not contiguous or has no behavior boundary')
         collisions = decode_collisions(data[cursor:program_area])
         cursor = program_area
-    programs, program_ids = [], {}
+    programs, program_ids, unreferenced = [], {}, False
     for index, start in enumerate(program_starts):
         if start != cursor:
             raise ValueError('behavior programs have unexplained gaps')
         end = program_starts[index + 1] if index + 1 < len(program_starts) else behavior_offset
         program_ids[start] = len(programs)
-        programs.append(decode_program(data, start, end))
+        try:
+            programs.append(decode_program(data, start, end))
+        except ValueError:
+            if UNREFERENCED_PROGRAM not in facts or unreferenced:
+                raise
+            programs.extend(decode_program_pair(data, start, end))
+            unreferenced = True
         cursor = end
     behaviors = None
     if behavior_offset:

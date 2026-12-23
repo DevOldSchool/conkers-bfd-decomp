@@ -2,8 +2,8 @@
 
 Bank `0F` holds 152 stored entries. The [animation-control](us_animation_control_reconstruction.md)
 and [collision-control](us_collision_controls.md) families rebuild 98 of them.
-This family rebuilds **52 more entries / 60,218 stored bytes** from the same
-native records. Two entries (1,006 stored bytes) stay unreconstructed.
+This family rebuilds the other **54 entries / 61,224 stored bytes** from the same
+native records. No bank-0F entry stays unreconstructed.
 
 | Group | Entries | Stored bytes |
 | --- | ---: | ---: |
@@ -12,12 +12,13 @@ native records. Two entries (1,006 stored bytes) stay unreconstructed.
 | Present, empty behavior map | 2 | 64 |
 | Record fill + unreferenced streams + unconsumed collision byte `+33` + interior event records (entries 0, 128) | 2 | 20,821 |
 | One action record the header does not link (entry 21) | 1 | 712 |
-| **Rebuilt** | **52** | **60,218** |
-| Left unreconstructed (entries 40, 119) | 2 | 1,006 |
+| One behavior program no map record names (entries 40, 119, identical) | 2 | 1,006 |
+| **Rebuilt** | **54** | **61,224** |
 
 The first batch credited 49 entries (38,685 bytes); entries 0 and 128 were
 added in a second commit (see [Entries 0 and 128](#entries-0-and-128)), and
-entry 21 under a later ruling (see [Entry 21](#entry-21)). Unless
+entries 21, 40 and 119 under a later ruling (see [Entry 21](#entry-21) and
+[Entries 40 and 119](#entries-40-and-119)). Unless
 a section says otherwise, the validation figures below are those of the first
 49 entries.
 
@@ -41,9 +42,11 @@ superseded for this family's own entries only; the 98 earlier entries keep
 their explicit instructions.
 
 **Ruling of 2026-12-24.** The maintainer approved a named unlinked action
-record pinned to entry 21. This is a change: until then this record left the
-entry unreconstructed because its header says there is no action table, and the
-answer of 2026-12-23 had left it uncounted. The rule covers that entry only.
+record pinned to entry 21 and a named unreferenced behavior program pinned to
+entries 40 and 119. This is a change: until then this record left the three
+entries unreconstructed, because the header of 21 says there is no action table
+and no map record locates the second program of 40 and 119, and the answer of
+2026-12-23 had left them uncounted. The rule covers those three entries only.
 
 What the earlier codec could not express is how stored behavior programs are
 filled, that the event area can hold a complete stream no route points at,
@@ -129,7 +132,9 @@ The rule has no free parameter. Of the 339 programs whose fill exceeds minimal
 alignment, 244 are in the entries rebuilt here, 44 are in the 98 entries the
 earlier families rebuild, and the rest are in the five entries the first batch
 left unreconstructed. The two exceptions are one region each in entries 40 and 119
-(identical entries, left unreconstructed).
+(identical entries), where the region holds a second program; each of the two
+programs follows the rule by itself (see
+[Entries 40 and 119](#entries-40-and-119)).
 
 **No native code computes the fill, and none executes it.** 1,047 of the 1,052
 conforming programs, including all 339 whose fill exceeds alignment, end with
@@ -235,7 +240,8 @@ of the collision-control record), `programs` (lists of
 `program`). These are the field names and granularity of the two existing
 families. Header words, pointers, sentinels, fill and alignment are derived.
 Every program must be referenced by the map, because only a map pointer
-locates a program in native storage.
+locates a program in native storage; the one exception is the program pinned to
+entries 40 and 119.
 
 Decoding fails closed: every accepted payload must re-encode to itself, so no
 byte can be accepted without being explained by a field or a derived rule.
@@ -275,15 +281,6 @@ native pointers and checks each typed value at its native offset:
 rejected native facts, invalid values, dispatch-table evidence and bank
 composition (49 + 5 + 16 + 82 = 152 entries).
 
-## Entries left unreconstructed
-
-The codec has no path that accepts them; `verify.py` and the unit tests check
-each refusal.
-
-| Entries | Stored bytes | Native fact | Why it is not rebuilt |
-| --- | ---: | --- | --- |
-| 40, 119 | 1,006 | One map-bounded region holds two programs; no map record points at the second | Nothing in native storage locates the second program. |
-
 ## Entry 21
 
 712 stored bytes, 2,032 decoded; credited by the ruling of 2026-12-24.
@@ -311,6 +308,34 @@ zero. Both codec directions refuse this form unless the caller names the fact
 form is limited to one record directly between the last event sentinel and the
 next section. Any other entry with that shape is still refused. The manifest's
 `notes` repeat that nothing was found that reads the record.
+
+## Entries 40 and 119
+
+Two identical 503-byte streams (1,006 bytes; 1,280 decoded each); credited by
+the ruling of 2026-12-24.
+
+The map-bounded region 620..744 holds two programs. The key-16 program ends
+with the unconditional jump at 681 and its derived fill ends at 688. A second
+well-formed program follows: ten instructions and one marker (51 bytes), also
+ending with the jump, whose derived fill closes exactly at 744.
+
+- **No code was found that reaches the second program.** No map record names it,
+  and no halfword or word in the entry holds 688 or 672, its offsets from the
+  file start and from the route base. The control-flow audit in
+  [the follow-up](us_unreconstructed_followup.md#bank-0f-entries-21-40-and-119-1718-bytes)
+  models all 32 branching opcodes over the 1,054 map-located programs and finds
+  no path into 688..744. That audit is static; no run-time trace shows which
+  decoded bytes are used.
+- The typed entry has 17 programs; the unreferenced one is index 2 of
+  `programs`, and no `behaviors` record points at it. This is how the
+  unreferenced event streams are represented too.
+
+Both codec directions refuse a program without a map record unless the caller
+names the fact `unreferenced_program`, and the inputs module names it for these
+two entries only. Even then an entry may hold only one, the two programs must be
+separated by the jump and nonempty fill, and exactly one boundary may satisfy
+that; a region that also reads as one ordinary program is not split. The
+manifest's `notes` repeat that nothing was found that reaches the program.
 
 ## Entries 0 and 128
 
@@ -385,7 +410,8 @@ Native objdiff added exactly 20,821 matched and complete Data bytes
 65,120,512** matched Data; bank 0F unreconstructed storage fell to 1,718 bytes
 (entries 21, 40 and 119). Progress and whitespace checks passed.
 
-Entry 21 was added under the ruling of 2026-12-24. The manifest gained a
-`notes` object, so an existing checkout must run
+Entries 21, 40 and 119 were added under the ruling of 2026-12-24. The family
+builder reproduces the whole bank with no unreconstructed entry left. The
+manifest gained a `notes` object and three rows, so an existing checkout must run
 `./conker animation-control recover --bank 0F` once; the build refuses the
 older child inputs and names that command.

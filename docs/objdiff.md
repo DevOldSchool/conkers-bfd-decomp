@@ -813,14 +813,14 @@ control inputs remain intact, and the two families share the actual linked
 bank object while claiming disjoint ranges.
 
 [Animation programs](evidence/data-layout/us_animation_programs.md) add a
-third bank-0F child, `animation-programs/`, for 52 more entries (60,218 stored
+third bank-0F child, `animation-programs/`, for 54 more entries (61,224 stored
 bytes): behavior programs filled to whole five-byte records, present but empty
 behavior maps, event streams no route points at, route pointers to a later
 record of a stream, collision byte `+33` as the named `unconsumed_33` field
-(maintainer ruling 2026-12-20) and, in entry 21 only, an action record the header
-does not link (maintainer ruling 2026-12-24). It composes into the same linked
-bank object with disjoint ranges; entries 40 and 119 stay in bank 0F
-unreconstructed storage.
+(maintainer ruling 2026-12-20), in entry 21 only an action record the header does
+not link, and in entries 40 and 119 only a program no map record names
+(maintainer ruling 2026-12-24). It composes into the same linked bank object with
+disjoint ranges; no bank-0F entry stays in unreconstructed storage.
 
 [MP3 directory and alignment](evidence/data-layout/us_mp3_layout.md) reconstructs
 462 index records and 368 minimal zero-fill spans through the actual index and
