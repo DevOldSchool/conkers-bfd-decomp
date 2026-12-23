@@ -103,15 +103,15 @@ void func_150D1F6C(u8 *arg0, u8 *arg1, u8 arg2) {
         func_1516972C(arg0);
     }
 }
-void func_150D2054(u8 *arg0);
+void func_150D2054(TimedEffect *arg0);
 
-void func_150D2054(u8 *arg0) {
+void func_150D2054(TimedEffect *arg0) {
     u8 var_s0;
     void *temp_a0;
     u8 *var_s1;
 
     var_s0 = 0;
-    var_s1 = (u8 *)arg0 + 0x28;
+    var_s1 = (u8 *)(arg0 + 1);
     do {
         temp_a0 = ((void **)(var_s1 + 0x24))[var_s0];
         if (temp_a0 != 0) {

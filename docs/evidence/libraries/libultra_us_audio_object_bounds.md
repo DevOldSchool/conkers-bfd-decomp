@@ -44,6 +44,14 @@ same CS-player objects, and the adjacent exact `cspgettempo.o` resolve the
 member as `alCSPGetState`. This is a contextual identity decision recorded
 explicitly rather than an overclaim from the shared instruction template.
 
+The member's body is one function of `0x18` bytes. The `-g` build compiles
+`return seqp->state;` to `jr $ra; lw $v0, 0x2C($a0)` and leaves two unreachable
+`jr $ra; nop` epilogues, then eight bytes of alignment; the archive symbol
+`alCSPGetState` has size `0x18`. No instruction in the main or GAME reference refers to
+`0x80017A88` or its `0x10017A88` alias. Splat ends a function at its first
+`jr $ra` and had invented a second one there, so `config/symbols/us.txt` declares
+`func_80017A80` with `size:0x18`.
+
 The J, K, and L debug objects for these members are byte-identical. The exact
 SDK revision is therefore indeterminate within J-L; L is selected only because
 it is the repository's pinned reproducible late archive. Banjo-Kazooie's

@@ -68,7 +68,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_1DEF60 billboard emitter constants](game_1def60_float_constants.md)
 - [US game_128D70 offset tables and float constants](game_128d70_rodata.md)
 - [US game_45B80 average frame time constant](game_45b80_float_constant.md)
-- [US game_DAFA0 sway float constants](game_dafa0_float_constants.md)
+- [US game_DB750 sway float constants](game_db750_float_constants.md)
 - [US game_DBA60 spark burst float constants](game_dba60_float_constants.md)
 - [US game_1B9210 trail emitter scale constant](game_1b9210_float_constant.md)
 - [US game_EB020 degree-to-angle constant](game_eb020_float_constant.md)

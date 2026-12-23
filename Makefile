@@ -111,12 +111,15 @@ PROFILE_MAIN_RODATA_VERIFY := $(PROFILE_MAIN_RODATA_VERIFY_$(PROFILE))
 PROFILE_MAIN_VI_BSS_SCRIPT_us := $(if $(filter $(BUILD_DIR)/src/done/main/init_34E0.o,$(C_OBJS)),config/main/us-vi-bss.ld)
 PROFILE_MAIN_VI_BSS_SCRIPT := $(PROFILE_MAIN_VI_BSS_SCRIPT_$(PROFILE))
 PROFILE_MAIN_VI_BSS_VERIFY := $(if $(PROFILE_MAIN_VI_BSS_SCRIPT),scripts/verify_main_vi_bss.py)
+PROFILE_MAIN_SCHED_BSS_SCRIPT_us := $(if $(filter $(BUILD_DIR)/src/done/main/init_50A0.o,$(C_OBJS)),config/main/us-sched-bss.ld)
+PROFILE_MAIN_SCHED_BSS_SCRIPT := $(PROFILE_MAIN_SCHED_BSS_SCRIPT_$(PROFILE))
+PROFILE_MAIN_SCHED_BSS_VERIFY := $(if $(PROFILE_MAIN_SCHED_BSS_SCRIPT),scripts/verify_main_sched_bss.py)
 PROFILE_MAIN_PRIVATE_DATA_SCRIPT_us := build/us/main-private-data.ld
 PROFILE_MAIN_PRIVATE_DATA_SCRIPT := $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT_$(PROFILE))
 PROFILE_MAIN_PRIVATE_DATA_VERIFY_us := scripts/main_private_data.py
 PROFILE_MAIN_PRIVATE_DATA_VERIFY := $(PROFILE_MAIN_PRIVATE_DATA_VERIFY_$(PROFILE))
 MAIN_PRIVATE_DATA_SOURCES := $(foreach source,$(C_SRCS),--source $(source))
-LDFLAGS := -m elf32btsmip $(if $(PROFILE_RODATA_SCRIPT),-T $(PROFILE_RODATA_SCRIPT)) $(if $(PROFILE_MAIN_RODATA_SCRIPT),-T $(PROFILE_MAIN_RODATA_SCRIPT)) $(if $(PROFILE_MAIN_VI_BSS_SCRIPT),-T $(PROFILE_MAIN_VI_BSS_SCRIPT)) $(if $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT),-T $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT)) -T $(ROM_BUILD_DIR)/conker.$(PROFILE).ld
+LDFLAGS := -m elf32btsmip $(if $(PROFILE_RODATA_SCRIPT),-T $(PROFILE_RODATA_SCRIPT)) $(if $(PROFILE_MAIN_RODATA_SCRIPT),-T $(PROFILE_MAIN_RODATA_SCRIPT)) $(if $(PROFILE_MAIN_VI_BSS_SCRIPT),-T $(PROFILE_MAIN_VI_BSS_SCRIPT)) $(if $(PROFILE_MAIN_SCHED_BSS_SCRIPT),-T $(PROFILE_MAIN_SCHED_BSS_SCRIPT)) $(if $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT),-T $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT)) -T $(ROM_BUILD_DIR)/conker.$(PROFILE).ld
 NORMALIZED_ASM_DIR := $(BUILD_DIR)/normalized-asm
 BOOTSTRAP_SYMBOLS := $(BUILD_DIR)/bootstrap-symbols.ld
 ifeq ($(PROFILE),us)
@@ -395,7 +398,7 @@ prepare-reference:
 build: prepare
 	+$(TIMING) --stage compile-link-verify -- $(MAKE) --no-print-directory raw-build PROFILE=$(PROFILE) ASSETS=$(ASSETS)
 
-raw-build: $(ROM_BUILD_DIR)/$(ROM_NAME) $(PROFILE_RODATA_VERIFY) $(PROFILE_MAIN_RODATA_VERIFY) $(PROFILE_MAIN_VI_BSS_VERIFY) $(PROFILE_MAIN_PRIVATE_DATA_VERIFY)
+raw-build: $(ROM_BUILD_DIR)/$(ROM_NAME) $(PROFILE_RODATA_VERIFY) $(PROFILE_MAIN_RODATA_VERIFY) $(PROFILE_MAIN_VI_BSS_VERIFY) $(PROFILE_MAIN_SCHED_BSS_VERIFY) $(PROFILE_MAIN_PRIVATE_DATA_VERIFY)
 ifneq ($(PROFILE_RODATA_VERIFY),)
 	python3 $(PROFILE_RODATA_VERIFY) "$(ROM_BUILD_DIR)/conker.$(PROFILE).elf"
 endif
@@ -404,6 +407,9 @@ ifneq ($(PROFILE_MAIN_RODATA_VERIFY),)
 endif
 ifneq ($(PROFILE_MAIN_VI_BSS_VERIFY),)
 	python3 $(PROFILE_MAIN_VI_BSS_VERIFY) "$(ROM_BUILD_DIR)/conker.$(PROFILE).elf"
+endif
+ifneq ($(PROFILE_MAIN_SCHED_BSS_VERIFY),)
+	python3 $(PROFILE_MAIN_SCHED_BSS_VERIFY) "$(ROM_BUILD_DIR)/conker.$(PROFILE).elf"
 endif
 ifneq ($(PROFILE_MAIN_PRIVATE_DATA_VERIFY),)
 	python3 $(PROFILE_MAIN_PRIVATE_DATA_VERIFY) verify --elf "$(ROM_BUILD_DIR)/conker.$(PROFILE).elf" $(MAIN_PRIVATE_DATA_SOURCES)
@@ -427,7 +433,7 @@ main-private-data-refresh:
 build/us/main-private-data.ld: config/main/private-data.json scripts/main_private_data.py progress/source_units.json main-private-data-refresh
 	python3 scripts/main_private_data.py linker --output $@ $(MAIN_PRIVATE_DATA_SOURCES)
 
-$(ROM_BUILD_DIR)/conker.$(PROFILE).elf: $(ROM_BUILD_DIR)/conker.$(PROFILE).ld $(BOOTSTRAP_SYMBOLS) $(ASM_OBJS) $(C_OBJS) $(ASSET_OBJS) $(PROFILE_LIB_DEPS) $(PROFILE_RODATA_SCRIPT) $(PROFILE_MAIN_RODATA_SCRIPT) $(PROFILE_MAIN_VI_BSS_SCRIPT) $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT) scripts/link_groups.py
+$(ROM_BUILD_DIR)/conker.$(PROFILE).elf: $(ROM_BUILD_DIR)/conker.$(PROFILE).ld $(BOOTSTRAP_SYMBOLS) $(ASM_OBJS) $(C_OBJS) $(ASSET_OBJS) $(PROFILE_LIB_DEPS) $(PROFILE_RODATA_SCRIPT) $(PROFILE_MAIN_RODATA_SCRIPT) $(PROFILE_MAIN_VI_BSS_SCRIPT) $(PROFILE_MAIN_SCHED_BSS_SCRIPT) $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT) scripts/link_groups.py
 	$(call WRITE_WORDS,$(ROM_BUILD_DIR)/link-inputs.txt,$(ASM_OBJS) $(C_OBJS) $(ASSET_OBJS))
 	python3 scripts/link_groups.py $(ROM_BUILD_DIR)/conker.$(PROFILE).ld \
 		--output $(ROM_BUILD_DIR)/conker.$(PROFILE).grouped.ld --group-dir $(ROM_BUILD_DIR)/link-groups \
@@ -452,6 +458,24 @@ assemble-maintained:
 ifeq ($(PROFILE),us)
 # Canonical placement stays fixed; generated disassembly is only a reference.
 $(BUILD_DIR)/asm/$(PROFILE)/debugger/tlb.o: src/debugger/tlb.s include/macro.inc Makefile
+	@mkdir -p "$(@D)"
+	$(AS) $(ASFLAGS) -o $@ $<
+
+# Maintained assembly source for reviewed original-assembly units of main.
+# The object keeps the name the canonical map gives it (its ROM offset).
+$(BUILD_DIR)/asm/$(PROFILE)/8120.o: src/main/init_8120.s include/macro.inc include/cp0.inc Makefile
+	@mkdir -p "$(@D)"
+	$(AS) $(ASFLAGS) -o $@ $<
+
+$(BUILD_DIR)/asm/$(PROFILE)/5AB0.o: src/main/init_5AB0.s include/macro.inc include/cp0.inc Makefile
+	@mkdir -p "$(@D)"
+	$(AS) $(ASFLAGS) -o $@ $<
+
+$(BUILD_DIR)/asm/$(PROFILE)/6240.o: src/main/init_6240.s include/macro.inc Makefile
+	@mkdir -p "$(@D)"
+	$(AS) $(ASFLAGS) -o $@ $<
+
+$(BUILD_DIR)/asm/$(PROFILE)/71D0.o: src/main/init_71D0.s include/macro.inc include/cp0.inc Makefile
 	@mkdir -p "$(@D)"
 	$(AS) $(ASFLAGS) -o $@ $<
 
@@ -1125,6 +1149,15 @@ $(GAME_DEFINED_GLOBALS_SCRIPT): $(GAME_DEFINED_GLOBALS) scripts/game_defined_glo
 
 $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.elf: $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.ld $(GAME_INTEGRATED_BOOTSTRAP_SYMBOLS) $(GAME_INTEGRATED_ASM_OBJS) $(GAME_INTEGRATED_C_OBJS) $(GAME_LIB) $(GAME_RARE_LIB) $(GAME_LIB_SYMBOLS) $(GAME_RODATA_SCRIPT) $(GAME_DEFINED_GLOBALS_SCRIPT)
 	$(LD) -m elf32btsmip -T $(GAME_LIB_SYMBOLS) -T $(GAME_RODATA_SCRIPT) -T $(GAME_DEFINED_GLOBALS_SCRIPT) -T $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.ld -T $(GAME_INTEGRATED_BOOTSTRAP_SYMBOLS) -o $@ $(GAME_INTEGRATED_ASM_OBJS) $(GAME_INTEGRATED_C_OBJS) --whole-archive $(GAME_LIB) $(GAME_RARE_LIB) --no-whole-archive
+
+# Maintained assembly source for reviewed original-assembly units of the GAME.
+# The unit's map entry and object name are unchanged; only this object is
+# assembled from src/game/<unit>.s instead of compiled from the C scaffold.
+GAME_MAINTAINED_ASM := game_128970 game_45880 game_D0F20 game_D2570 game_D3040 game_D36C0 game_D3D10 game_D4450 game_D4C20 game_D4C40 game_D4E10 game_D5030 game_D50C0 game_D51B0 game_D52A0 game_D5500 game_D5650 game_D7920 game_D7980 game_D86A0 game_D9E70 game_DAC20 game_DAC30 game_DAE10 game_DAE50 game_DAFA0 game_DF260
+GAME_MAINTAINED_ASM_OBJS := $(patsubst %,$(GAME_INTEGRATED_BUILD_DIR)/src/game/%.o,$(GAME_MAINTAINED_ASM))
+$(GAME_MAINTAINED_ASM_OBJS): $(GAME_INTEGRATED_BUILD_DIR)/src/game/%.o: src/game/%.s include/macro.inc Makefile
+	@mkdir -p "$(@D)"
+	$(AS) $(ASFLAGS) -o $@ $<
 
 $(GAME_INTEGRATED_BUILD_DIR)/src/%.o: src/%.c
 	@mkdir -p "$(@D)"

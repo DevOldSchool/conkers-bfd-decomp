@@ -232,25 +232,14 @@ void func_150C2424(u8 arg0) {
     );
 }
 
-s32 func_150C251C(void *arg0) {
-    typedef struct {
-        u8 pad0[0x1C];
-        s16 unk1C;
-        u8 pad1E[0x7A];
-        void *unk98;
-    } GameEF410RampEffect;
-    typedef struct {
-        u8 pad[0x1B];
-        u8 unk1B;
-    } GameEF410RampSettings;
-    GameEF410RampEffect *a = arg0;
-    GameEF410RampSettings *p = a->unk98;
-    s32 v = a->unk1C * 8;
+s32 func_150C251C(TrailEffect *arg0) {
+    TrailMotion *motion = arg0->data;
+    s32 v = arg0->timer * 8;
 
     if (v >= 0x100) {
         v = 0xFF;
     }
-    p->unk1B = v;
+    motion->alpha = v;
     if ((u8)v < 0) {
         return 0;
     }
@@ -917,25 +906,17 @@ void func_150C3994(u8 *arg0) {
 s32 func_150C3D48(s32 arg0) {
     return arg0 + 0xEDCBA988;
 }
-typedef struct GameEF410Light {
-    u8 type;
-    s8 mode;
-    s16 duration;
-    u8 flags;
-} GameEF410Light;
-
 void func_10004074(void *);
 void func_151EF040(s32, s32 *);
 void func_151709B4(s32, s32, s32, s32, f32, u8, s32);
 void func_15171200(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
 void func_150C3D5C(u8 *arg0) {
     s32 check;
     void (*readCode)(s32, s32 *);
     u32 *code;
-    GameEF410Light light;
+    LightSettings light;
     s32 position[3];
 
     func_151B9BF0(0x2F, 1, (s16)(s32)*(f32 *)(arg0 + 0x14),
@@ -962,13 +943,13 @@ void func_150C3D5C(u8 *arg0) {
                    0xD, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 255, 0, 0, 0,
                    20, 20, 2, 0, 0, 0, 0, 0x51, 0x51, 0x51, 0x51, 10, 1,
                    0, 255, 10, 0x578, 0x190, 1, 1, 0, 1, 0, 0, 0, 0, 0, 255, 0);
-    light.type = 3;
-    light.mode = -1;
-    light.duration = func_150ADA20() % 11U + 10;
-    light.flags = 0;
+    light.flags = 3;
+    light.updateCallback = -1;
+    light.timer = func_150ADA20() % 11U + 10;
+    light.callbackSet = 0;
     position[0] = *(f32 *)(arg0 + 0x14);
     position[1] = *(f32 *)(arg0 + 0x18);
     position[2] = *(f32 *)(arg0 + 0x1C);
-    func_151602C0(&light.type, position, func_150ADA20() % 52U + 40,
+    func_151602C0(&light, position, func_150ADA20() % 52U + 40,
                    255, 255, 90, 255, 0, 0, 255, 1);
 }

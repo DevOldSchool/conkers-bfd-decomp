@@ -57,7 +57,10 @@ The regenerated reference partitions the old span exactly at the new label.
 `func_150AE280` is now 0x20 bytes (six instructions and two padding `nop`s);
 `func_150AE2A0` (0xBC bytes) joins `src/game/game_DAFA0.c` and its source unit
 as a `raw_asm` C candidate. No instruction word, map entry or unit boundary
-changed. The deferred placeholder (`void func_150AE280(void) {}`,
+changed. (On 2026-12-23 the unit itself was split at this address by a
+maintainer ruling; `func_150AE2A0` is now in `src/done/game/game_DB750.c`.
+See [the unit's boundary evidence](game_raw_exception_entry_family.md#split-at-0xae2a0-maintainer-ruling-2026-12-23).)
+The deferred placeholder (`void func_150AE280(void) {}`,
 `CURRENT (5435)`) was dropped the same way as for `func_150A43E0`.
 
 ## Reproduction

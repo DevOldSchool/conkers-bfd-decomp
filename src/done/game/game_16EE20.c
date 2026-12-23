@@ -1115,11 +1115,11 @@ s32 func_15143E08(u16 *arg0) {
     return (((s32)arg0[0x3D] >> 8) + 0x40) & 0xFF;
 }
 s16 func_15143E24(struct127 *arg0) {
-    void *temp_v1;
+    struct126 *temp_v1;
 
     temp_v1 = arg0->extension;
     if (temp_v1 != 0) {
-        return (s16)((arg0->facingAngle - *(s16 *)((u8 *)temp_v1 + 0x12)) >> 8);
+        return (s16)((arg0->facingAngle - temp_v1->aimYawOffset) >> 8);
     }
     return (s16)((s32)arg0->facingAngle >> 8);
 }
@@ -1394,54 +1394,45 @@ f32 func_15144528(f32 arg0, f32 arg1, f32 arg2) {
     return arg0;
 }
 
-f32 func_15144598(void *arg0) {
+f32 func_15144598(struct178 *arg0) {
     f32 var_fv1;
     s16 temp_v0;
     s32 temp_t6;
 
-    temp_t6 = *(u8 *)((u8 *)arg0 + 0x15) & 3;
+    temp_t6 = arg0->kindAndShape & 3;
     switch (temp_t6) {                              /* irregular */
     default:
         var_fv1 = 1.0f;
         break;
     case 2:
-        var_fv1 = (f32) (*(s16 *)((u8 *)arg0 + 0xA) * *(s16 *)((u8 *)arg0 + 6)) * 4.0f;
+        var_fv1 = (f32) (arg0->halfWidth * arg0->halfDepth) * 4.0f;
         break;
     case 0:
     case 1:
-        temp_v0 = *(s16 *)((u8 *)arg0 + 6);
+        temp_v0 = arg0->halfWidth;
         var_fv1 = (f32) (temp_v0 * temp_v0) * D_800A5694;
         break;
     }
     return var_fv1;
 }
 
-f32 func_1514462C(void *arg0) {
-    typedef struct {
-        u8 pad0[6];
-        s16 unk6;
-        s16 unk8;
-        s16 unkA;
-        u8 padC[9];
-        u8 unk15;
-    } Game16EE20RegionShape;
+f32 func_1514462C(struct178 *arg0) {
     extern f32 D_800A5698;
     extern f32 D_800A569C;
-    Game16EE20RegionShape *a = (Game16EE20RegionShape *)arg0;
     s16 v0;
     f32 f0;
     f32 f2;
 
-    switch (a->unk15 & 3) {
+    switch (arg0->kindAndShape & 3) {
     case 2:
-        f2 = a->unk6 * a->unk8 * a->unkA;
+        f2 = arg0->halfWidth * arg0->height * arg0->halfDepth;
         break;
     case 0:
-        v0 = a->unk6;
-        f2 = (v0 * v0) * D_800A5698 * a->unk8;
+        v0 = arg0->halfWidth;
+        f2 = (v0 * v0) * D_800A5698 * arg0->height;
         break;
     case 1:
-        f0 = a->unk6;
+        f0 = arg0->halfWidth;
         f2 = ((f0 * D_800A569C) * f0) * f0;
         break;
     default:
@@ -1450,40 +1441,24 @@ f32 func_1514462C(void *arg0) {
     }
     return f2;
 }
-typedef struct Game16EE20SampleRegion {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 radiusX;
-    s16 height;
-    s16 radiusZ;
-    u8 padC[9];
-    u8 flags;
-    u8 pad16[0xE];
-    f32 cosineX;
-    f32 sineX;
-    f32 sineZ;
-    f32 cosineZ;
-} Game16EE20SampleRegion;
-
-void func_1514470C(Game16EE20SampleRegion *arg0, f32 *arg1) {
-    f32 radiusZ;
+void func_1514470C(struct178 *arg0, f32 *arg1) {
+    f32 halfDepth;
     f32 height;
-    f32 radiusX;
-    f32 cosineX;
-    f32 sineX;
-    f32 sineZ;
-    f32 cosineZ;
+    f32 halfWidth;
+    f32 sinPitch;
+    f32 cosPitch;
+    f32 sinYaw;
+    f32 cosYaw;
     s32 mode;
 
-    radiusX = arg0->radiusX;
+    halfWidth = arg0->halfWidth;
     height = arg0->height;
-    radiusZ = arg0->radiusZ;
-    cosineX = arg0->cosineX;
-    sineX = arg0->sineX;
-    sineZ = arg0->sineZ;
-    cosineZ = arg0->cosineZ;
-    mode = arg0->flags & 3;
+    halfDepth = arg0->halfDepth;
+    sinPitch = arg0->sinPitch;
+    cosPitch = arg0->cosPitch;
+    sinYaw = arg0->sinYaw;
+    cosYaw = arg0->cosYaw;
+    mode = arg0->kindAndShape & 3;
     switch (mode) {
     default:
         arg1[0] = arg0->x;
@@ -1499,16 +1474,16 @@ void func_1514470C(Game16EE20SampleRegion *arg0, f32 *arg1) {
             f32 savedX;
             f32 rotatedZ;
 
-            x = func_150ADA68() * (2.0f * radiusX) - radiusX;
+            x = func_150ADA68() * (2.0f * halfWidth) - halfWidth;
             y = func_150ADA68() * height;
-            z = func_150ADA68() * (2.0f * radiusZ) - radiusZ;
+            z = func_150ADA68() * (2.0f * halfDepth) - halfDepth;
             savedX = x;
-            mixed = y * cosineX + z * sineX;
-            x = x * cosineZ + mixed * sineZ;
-            y = y * sineX - z * cosineX;
+            mixed = y * sinPitch + z * cosPitch;
+            x = x * cosYaw + mixed * sinYaw;
+            y = y * cosPitch - z * sinPitch;
             arg1[0] = arg0->x + x;
             arg1[1] = arg0->y + y;
-            rotatedZ = mixed * cosineZ - savedX * sineZ;
+            rotatedZ = mixed * cosYaw - savedX * sinYaw;
             arg1[2] = arg0->z + rotatedZ;
         }
         return;
@@ -1522,18 +1497,18 @@ void func_1514470C(Game16EE20SampleRegion *arg0, f32 *arg1) {
             f32 radius;
             u8 angle;
 
-            radius = func_150ADA68() * radiusX;
+            radius = func_150ADA68() * halfWidth;
             angle = func_150ADA20() & 0xFF;
             x = func_151423D8(angle - 0x40) * radius;
             y = func_150ADA68() * height;
             z = func_151423D8(angle) * radius;
             savedX = x;
-            mixed = y * cosineX + z * sineX;
-            x = x * cosineZ + mixed * sineZ;
-            y = y * sineX - z * cosineX;
+            mixed = y * sinPitch + z * cosPitch;
+            x = x * cosYaw + mixed * sinYaw;
+            y = y * cosPitch - z * sinPitch;
             arg1[0] = arg0->x + x;
             arg1[1] = arg0->y + y;
-            arg1[2] = arg0->z + (mixed * cosineZ - savedX * sineZ);
+            arg1[2] = arg0->z + (mixed * cosYaw - savedX * sinYaw);
         }
         return;
     case 1:
@@ -1541,7 +1516,7 @@ void func_1514470C(Game16EE20SampleRegion *arg0, f32 *arg1) {
             Vec3f offset;
 
             func_151436B4(func_150ADA68() * 6.2831855f, func_150ADA68() * 6.2831855f,
-                          func_150ADA68() * radiusX, &offset.x);
+                          func_150ADA68() * halfWidth, &offset.x);
             arg1[0] = arg0->x + offset.x;
             arg1[1] = arg0->y + offset.y;
             arg1[2] = arg0->z + offset.z;
@@ -1549,8 +1524,8 @@ void func_1514470C(Game16EE20SampleRegion *arg0, f32 *arg1) {
         return;
     }
 }
-f32 func_15144A74(void *arg0, void *arg1) {
-    return *(f32 *)((u8 *)arg0 + 8) * *(f32 *)((u8 *)arg1 + 8) + (*(f32 *)((u8 *)arg0 + 4) * *(f32 *)((u8 *)arg1 + 4) + *(f32 *)((u8 *)arg1 + 0) * *(f32 *)((u8 *)arg0 + 0));
+f32 func_15144A74(Vec3f *arg0, Vec3f *arg1) {
+    return arg0->x * arg1->x + arg0->y * arg1->y + arg0->z * arg1->z;
 }
 
 f32 func_15144AA8(s32 arg0) {
@@ -1778,7 +1753,7 @@ s32 func_151451F0(void *arg0, void *arg1, Vec3f *arg2, f32 arg3, f32 arg4,
     }
     return 0;
 }
-f32 func_15144A74(void *, void *);
+f32 func_15144A74(Vec3f *, Vec3f *);
 
 s32 func_151452C4(void *arg0, void *arg1, Vec3f *arg2, f32 arg3,
                   Vec3f *arg4, Vec3f *arg5, f32 *arg6, f32 *arg7) {
@@ -1966,15 +1941,15 @@ void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
 /* Call context: func_150484A0: unique active project prototype */
 f32 func_150484A0(f32, f32);
 
-void func_15145974(void *arg0, f32 *arg1, f32 *arg2) {
+void func_15145974(Vec3f *arg0, f32 *arg1, f32 *arg2) {
     f32 temp_ft4;
     f32 temp_fv1;
 
-    *arg1 = func_150484A0(*(f32 *)((u8 *)arg0 + 0), *(f32 *)((u8 *)arg0 + 8)) * D_800A56BC;
+    *arg1 = func_150484A0(arg0->x, arg0->z) * D_800A56BC;
     if (arg2 != 0) {
-        temp_fv1 = *(f32 *)((u8 *)arg0 + 0);
-        temp_ft4 = *(f32 *)((u8 *)arg0 + 8);
-        *arg2 = (func_150484A0(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), *(f32 *)((u8 *)arg0 + 4)) * D_800A56C0) - 90.0f;
+        temp_fv1 = arg0->x;
+        temp_ft4 = arg0->z;
+        *arg2 = (func_150484A0(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), arg0->y) * D_800A56C0) - 90.0f;
     }
 }
 

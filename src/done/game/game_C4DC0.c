@@ -146,7 +146,7 @@ s32 func_1507BB28(s32, s32);
 void func_1507CD64(void *, s32);
 void func_1507D1D8(void *);
 void func_1507D4F8(s32);
-void func_1507EB4C(void *, s32);
+void func_1507EB4C(struct127 *, s32);
 void func_15080620(s32, s32, s32, s32);
 s32 func_15083568(s32, s32, f32, s32);
 void func_150836CC(void *, s32);
@@ -488,7 +488,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x24:
         if (arg2[2] == 0) {
-            func_1507EB2C((struct GameAB760State *)actor);
+            func_1507EB2C(actor);
             ((struct GameC4DC0Owner *)actor->extension)->unk_8 = 0;
             actor->extension->unk16 = 0;
         } else {
@@ -1022,7 +1022,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->unk_A4 = arg2[2];
         actor->unk_A5 = arg2[3];
         actor->unk_A6 = arg2[4];
-        actor->unk_A0 = (void *)arg2[5];
+        actor->unk_A0.w = arg2[5];
         actor->unk_A7 = arg2[6];
         break;
     case 0x8C:

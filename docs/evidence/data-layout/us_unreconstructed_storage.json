@@ -20,7 +20,7 @@
       "bank0E-14",
       "bank17-gap"
     ],
-    "status": "implemented and committed; independent review and the acceptance gates at the tip were not finished"
+    "status": "implemented and committed; independently reviewed (all accepted); asset build, full suite and objdiff report pass, Data matched 64985942"
   },
   "followup_2026_12_23": {
     "base_commit": "5ab84c3b",

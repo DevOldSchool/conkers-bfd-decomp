@@ -71,6 +71,135 @@ class OriginalAssemblyCompletionTests(unittest.TestCase):
         json.dumps(result)
 
 
+class MainMaintainedAssemblyTests(unittest.TestCase):
+    """A main unit is an unnamed asm map entry whose object is named by ROM offset."""
+
+    def setUp(self):
+        self.spec = {'kind': 'original_asm', 'overlay': 'main', 'source': 'src/main/init_8120.c',
+                     'key': 'main/008120', 'original_asm_members': ['f'], 'start': 0x8120, 'end': 0x8180}
+        self.member = {'symbol': 'f', 'source': self.spec['source'], 'overlay': 'main',
+                       'regions': {'us': {'state': 'original_asm', 'symbol': 'f',
+                                         'vram': '0x80008120', 'size_bytes': 96}}}
+        self.entries = [(0x8120, 'asm', None), (0x8180, 'c', 'done/main/init_8180')]
+
+    def qualify(self, entries, **candidate):
+        with patch.object(original.state, 'load_json', return_value={'functions': [self.member]}), \
+             patch.object(original.original_asm, 'validate_metadata'), \
+             patch.object(original.state, 'mapped_subsegments', return_value=entries), \
+             patch.object(original.prepare_nonmatching_asm, 'materialize'), \
+             patch.object(original.objdiff_targets, 'sha256', return_value='hash'), \
+             patch.object(original.original_asm, 'verify', return_value={'span_sha256': 'hash'}), \
+             patch.object(original.original_asm, 'require_unchanged_span'), \
+             patch.object(original, 'prepare_candidate', return_value={
+                 'base_path': 'main/008120/base.o', 'candidate_origin': 'maintained_original_assembly',
+                 'maintained_source_inputs': {'src/main/init_8120.s': 'hash'},
+                 'maintained_linked_inputs': {'build/us/asm/us/8120.o': 'hash'}, **candidate}):
+            return original.qualify(self.spec, {'runtime.elf': 'hash'}, ROOT)
+
+    def test_runtime_object_is_named_by_rom_offset(self):
+        self.assertEqual(original.linked_object(self.spec), 'build/us/asm/us/8120.o')
+        self.assertEqual(original.linked_object({'overlay': 'debugger', 'source': 'src/debugger/tlb.c'}),
+                         'build/us/asm/us/debugger/tlb.o')
+        self.assertEqual(original.linked_object({'source': 'src/debugger/tlb.c'}),
+                         'build/us/asm/us/debugger/tlb.o')
+
+    def test_unnamed_asm_placement_completes_the_unit(self):
+        result = self.qualify(self.entries)
+        self.assertTrue(result['complete'])
+        self.assertEqual(result['source_inputs']['src/main/init_8120.s'], 'hash')
+        self.assertEqual(result['linked_inputs']['build/us/asm/us/8120.o'], 'hash')
+
+    def test_other_placements_are_rejected(self):
+        for entries in ([(0x8120, 'c', None), (0x8180, 'c', 'x')],
+                        [(0x8120, 'asm', 'main/init_8120'), (0x8180, 'c', 'x')],
+                        [(0x8120, 'asm', None), (0x8160, 'c', 'x')],
+                        [(0x8100, 'asm', None), (0x8180, 'c', 'x')]):
+            with self.subTest(entries=entries), self.assertRaisesRegex(ValueError, 'canonical ASM placement'):
+                self.qualify(entries)
+
+    def test_members_must_cover_the_unit_in_main(self):
+        self.member['regions']['us']['size_bytes'] = 88
+        with self.assertRaisesRegex(ValueError, 'complete unit'):
+            self.qualify(self.entries)
+        self.member['regions']['us']['size_bytes'] = 96
+        self.member['overlay'] = 'debugger'
+        with self.assertRaisesRegex(ValueError, 'complete unit'):
+            self.qualify(self.entries)
+
+    def test_unknown_overlays_have_no_maintained_route(self):
+        with self.assertRaisesRegex(ValueError, 'runtime image'):
+            original.qualify({**self.spec, 'overlay': 'effects'}, {'runtime.elf': 'hash'}, ROOT)
+
+    def test_game_unit_is_the_c_entry_of_its_source_built_from_the_maintained_file(self):
+        self.spec.update(overlay='game', source='src/game/game_D4C20.c', key='game/0A7770',
+                         start=0xA7770, end=0xA7790)
+        self.member.update(overlay='game', source='src/game/game_D4C20.c')
+        self.member['regions']['us'].update(vram='0x150A7770', size_bytes=32)
+        self.assertEqual(original.linked_object(self.spec),
+                         'build/game-integrated/us/src/game/game_D4C20.o')
+        good = [(0xA7770, 'c', 'game/game_D4C20'), (0xA7790, 'c', 'game/game_D4C40')]
+        with patch.object(original.objdiff_targets, 'origin', return_value=0x15000000):
+            self.assertTrue(self.qualify(good)['complete'])
+            for entries in ([(0xA7770, 'asm', 'game/game_D4C20'), (0xA7790, 'c', 'x')],
+                            [(0xA7770, 'c', 'game/game_other'), (0xA7790, 'c', 'x')],
+                            [(0xA7770, 'c', None), (0xA7790, 'c', 'x')],
+                            [(0xA7770, 'c', 'game/game_D4C20'), (0xA7780, 'c', 'x')]):
+                with self.subTest(entries=entries), self.assertRaisesRegex(ValueError, 'canonical ASM placement'):
+                    self.qualify(entries)
+
+    def test_game_unit_may_end_with_the_text_data_its_map_entry_records(self):
+        self.spec.update(overlay='game', source='src/game/game_D5650.c', key='game/0A81A0',
+                         start=0xA81A0, end=0xAA470)
+        self.member.update(overlay='game', source='src/game/game_D5650.c')
+        self.member['regions']['us'].update(vram='0x150A81A0', size_bytes=0x1AA0)
+        entries = [(0xA81A0, 'c', 'game/game_D5650'), (0xAA470, 'c', 'game/game_D7920')]
+        with patch.object(original.objdiff_targets, 'origin', return_value=0x15000000):
+            with patch.object(original, 'owned_text_tail', return_value=0xA9C40):
+                self.assertTrue(self.qualify(entries)['complete'])
+            for tail in (None, 0xA9C3C, 0xA9C44):
+                with self.subTest(tail=tail), patch.object(original, 'owned_text_tail', return_value=tail), \
+                        self.assertRaisesRegex(ValueError, 'complete unit'):
+                    self.qualify(entries)
+
+    def test_text_data_entry_is_read_from_the_checked_in_map_only_in_its_exact_form(self):
+        spec = {'overlay': 'game', 'source': 'src/game/game_D5650.c', 'start': 0xA81A0, 'end': 0xAA470}
+        # The checked-in map has exactly one such entry, for this unit.
+        self.assertEqual(original.owned_text_tail(ROOT, spec), 0xA9C40)
+        self.assertIsNone(original.owned_text_tail(ROOT, {
+            'overlay': 'game', 'source': 'src/game/game_D7920.c', 'start': 0xAA470, 'end': 0xAA4D0}))
+        self.assertEqual(len(original.OWNED_TEXT_TAIL.findall(
+            (ROOT / 'config/game/us.yaml').read_text())), 1)
+        own = '      - [0xA81A0, c, game/game_D5650]\n'
+        tail = ('      - {start: 0xA9C40, type: .data, name: game/game_D5650, '
+                'linker_section_order: .text, linker_section: .text}\n')
+        entry = own + '      # A comment may lie between.\n\n' + tail
+        for text, expected in (
+            (entry, 0xA9C40),
+            (own + tail, 0xA9C40),
+            ('', None),
+            (tail, None),
+            (own + '      - [0xA9000, c, game/game_other]\n' + tail, None),
+            (own + '      - {start: 0xA9000, type: .data, name: game/game_other, '
+                   'linker_section_order: .text, linker_section: .text}\n' + tail, None),
+            (own.replace('0xA81A0', '0xA81B0') + tail, None),
+            (own.replace(', c,', ', asm,') + tail, None),
+            (entry.replace('name: game/game_D5650', 'name: game/game_D7920'), None),
+            (entry.replace(', linker_section: .text', ''), None),
+            (entry.replace('linker_section: .text}', 'linker_section: .data}'), None),
+            (entry.replace('type: .data', 'type: data'), None),
+            (entry.replace('0xA9C40', '0xA81A0'), None),
+            (entry.replace('0xA9C40', '0xAA470'), None),
+            (entry.replace('0xA9C40', '0xA9C42'), None),
+            (entry + tail, None),
+        ):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / 'config/game').mkdir(parents=True)
+                (root / 'config/game/us.yaml').write_text('    subsegments:\n' + text)
+                self.assertEqual(original.owned_text_tail(root, spec), expected)
+                self.assertIsNone(original.owned_text_tail(root, {**spec, 'overlay': 'main'}))
+
+
 @unittest.skipUnless(shutil.which('mips-linux-gnu-as') and shutil.which('mips-linux-gnu-ld'),
                      'requires pinned MIPS binutils')
 class MaintainedAssemblyProofTests(unittest.TestCase):
@@ -111,6 +240,87 @@ class MaintainedAssemblyProofTests(unittest.TestCase):
                         self.assertEqual(result['maintained_assembly_proof']['bytes'], 16)
                         self.assertTrue(result['maintained_assembly_proof']['matches_original'])
                         self.assertEqual(result['assembly_source'], 'src/debugger/tlb.s')
+
+    def test_unit_of_several_routines_is_proven_whole_with_each_member_placed(self):
+        good = ('.set noreorder\n.text\n.globl f\nf:\njal g\nnop\njr $ra\nnop\n'
+                '.globl g\ng:\njr $ra\nnop\nnop\nnop\n')
+        rom = bytes.fromhex('0c00204c' '00000000' '03e00008' '00000000' '03e00008' '00000000'
+                            '00000000' '00000000')
+        for edit, offsets, error in (
+            (good, [0, 16], None),
+            (good, [0, 12], 'not at its registered address'),
+            (good.replace('.globl g\ng:', 'g_moved:\n.globl g\ng = f'), [0, 16], 'not at its registered address'),
+            (good.replace('jal g', 'jal f'), [0, 16], 'differs from original bytes'),
+            (good + 'nop\n' * 4, [0, 16], 'full reviewed extent'),
+            (good, None, 'registered offset of every member'),
+            (good + '.data\n.word 1\n', [0, 16], 'unmapped allocated target section'),
+        ):
+            with self.subTest(error=error, offsets=offsets), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                shutil.copy(ROOT / 'Makefile', root / 'Makefile')
+                source = root / 'src/main/init_8120.s'
+                source.parent.mkdir(parents=True)
+                (root / 'config/symbols').mkdir(parents=True)
+                (root / 'config/symbols/us.txt').write_text('')
+                (root / 'include').mkdir()
+                linked = root / 'build/us/asm/us/8120.o'
+                linked.parent.mkdir(parents=True)
+                source.write_text(edit)
+                subprocess.run(['mips-linux-gnu-as', '-W', '-EB', '-march=vr4300', '-mabi=32',
+                    '-I', 'include', '-o', str(linked), 'src/main/init_8120.s'], cwd=root, check=True)
+                spec = {'source': 'src/main/init_8120.c', 'key': 'main/008120', 'overlay': 'main',
+                        'start': 0x8120, 'end': 0x8140, 'original_asm_members': ['f', 'g'],
+                        **({'original_asm_member_offsets': offsets} if offsets else {})}
+                with patch.object(original.rom_span, 'code_image',
+                                  return_value=(b'\0' * 0x8120 + rom, 0x80000000, 'rom')):
+                    if error:
+                        with self.assertRaisesRegex(ValueError, error):
+                            original.prepare_candidate(spec, root, root / 'report')
+                    else:
+                        result = original.prepare_candidate(spec, root, root / 'report')
+                        self.assertEqual(result['maintained_assembly_proof']['bytes'], 32)
+
+    def test_game_unit_text_data_must_start_at_a_label_and_equal_the_rom(self):
+        good = ('.set noreorder\n.text\n.globl f\nf:\njr $ra\nnop\n'
+                '.globl table\ntable:\n.word 1, 2\n.size f, . - f\n')
+        rom = bytes.fromhex('03e00008' '00000000' '00000001' '00000002')
+        entry = ('      - [0xA0000, c, game/game_X]\n'
+                 '      - {start: 0xA0008, type: .data, name: game/game_X, '
+                 'linker_section_order: .text, linker_section: .text}\n')
+        for edit, map_text, error in (
+            (good, entry, None),
+            (good.replace('.globl table\ntable:\n', ''), entry, 'does not label its text data'),
+            (good.replace('.globl table\ntable:\n.word 1, 2', '.word 1\n.globl table\ntable:\n.word 2'),
+             entry, 'does not label its text data'),
+            (good.replace('.word 1, 2', '.word 1, 3'), entry, 'differs from original bytes'),
+            (good, entry.replace('0xA0008', '0xA000C'), 'does not label its text data'),
+        ):
+            with self.subTest(error=error, edit=edit), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                shutil.copy(ROOT / 'Makefile', root / 'Makefile')
+                source = root / 'src/game/game_X.s'
+                source.parent.mkdir(parents=True)
+                (root / 'config/symbols').mkdir(parents=True)
+                (root / 'config/symbols/us.txt').write_text('')
+                (root / 'config/game').mkdir(parents=True)
+                (root / 'config/game/us.yaml').write_text('    subsegments:\n' + map_text)
+                (root / 'include').mkdir()
+                linked = root / 'build/game-integrated/us/src/game/game_X.o'
+                linked.parent.mkdir(parents=True)
+                source.write_text(edit)
+                subprocess.run(['mips-linux-gnu-as', '-W', '-EB', '-march=vr4300', '-mabi=32',
+                    '-I', 'include', '-o', str(linked), 'src/game/game_X.s'], cwd=root, check=True)
+                spec = {'source': 'src/game/game_X.c', 'key': 'game/0A0000', 'overlay': 'game',
+                        'start': 0xA0000, 'end': 0xA0010, 'original_asm_members': ['f'],
+                        'original_asm_member_offsets': [0]}
+                with patch.object(original.rom_span, 'code_image',
+                                  return_value=(b'\0' * 0xA0000 + rom, 0x15000000, 'rom')):
+                    if error:
+                        with self.assertRaisesRegex(ValueError, error):
+                            original.prepare_candidate(spec, root, root / 'report')
+                    else:
+                        result = original.prepare_candidate(spec, root, root / 'report')
+                        self.assertEqual(result['maintained_assembly_proof']['bytes'], 16)
 
     def test_address_label_relocations_still_require_exact_rom_bytes(self):
         source_text = ('.set noreorder\n.text\n.globl f\n.type f,@function\nf:\n'

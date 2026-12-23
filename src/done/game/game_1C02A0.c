@@ -32,7 +32,7 @@ void func_15143134(f32 *, f32 *, s32);
 void func_15143794(s16, s16, f32, void *);
 f32 func_150ADA68(void);
 
-void func_15192DF0(void *arg0) {
+void func_15192DF0(TimedEffect *arg0) {
     u8 *data;
     Game1C02A0Particle packet;
     struct127 *owner;
@@ -43,7 +43,7 @@ void func_15192DF0(void *arg0) {
     s16 angle;
     s16 base;
 
-    data = (u8 *)arg0 + 0x28;
+    data = (u8 *)(arg0 + 1);
     *(f32 *)(data + 8) += (792.0f + func_150ADA68() * 1202.0f) * 0.001f * D_800BE9A4;
     if (*(f32 *)(data + 8) > 1.0f) {
         owner = *(struct127 **)data;
@@ -102,7 +102,7 @@ void func_15192DF0(void *arg0) {
                 if (func_150ADA20() & 1) {
                     packet.flags58 |= 0x80;
                 }
-                spawned = func_15130374(&packet, 1, 4, ((u8 *)arg0)[0xC], ((u8 *)arg0)[1]);
+                spawned = func_15130374(&packet, 1, 4, arg0->unk_0C, arg0->link.group);
                 if (spawned != NULL) {
                     func_10022EC0((u8 *)spawned + 0xA8, &factor, 4);
                 }

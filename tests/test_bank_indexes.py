@@ -113,12 +113,18 @@ class BankIndexTests(unittest.TestCase):
 
     def test_existing_directory_builder_composes_alignment_and_tracks_source(self):
         with tempfile.TemporaryDirectory() as tmp:
-            # bank18: an alignment-only parent with no child family of its own.
+            # bank18: one morph-target stream (its child family) followed by alignment.
             root = Path(tmp); directory = root / asset_directory_build.input_directory('bank18')
             directory.mkdir(parents=True)
-            source = codec.decode(struct.pack('>II', 8, 3 | 0x80000000))
-            payload = codec.encode(source) + b'raw' + bytes(5)
-            expected = {'key': 'bank18', 'rom_start': 8, 'rom_end': 24, 'part': 'asset_bank_18',
+            import morph_target_codec
+            stream = morph_target_codec.compress(morph_target_codec.encode({
+                'format': morph_target_codec.FORMAT,
+                'vertices': [{'position': [index, 2, 3], 'unconsumed_color': [4, 5, 6, 7]} for index in range(2)]}))
+            padding = -len(stream) % 8
+            self.assertGreater(padding, 0)
+            source = codec.decode(struct.pack('>II', 8, len(stream) | 0x90000000))
+            payload = codec.encode(source) + stream + bytes(padding)
+            expected = {'key': 'bank18', 'rom_start': 8, 'rom_end': 8 + len(payload), 'part': 'asset_bank_18',
                         'original_sha256': index.sha(payload), 'directory_size': 8,
                         'directory_sha256': index.sha(payload[:8]), 'rom_ranges': [[8, 16]]}
             rom = bytes(8) + payload
@@ -132,8 +138,8 @@ class BankIndexTests(unittest.TestCase):
                 unit, _ = report.prepare_bank_index_object(rom, expected, module=asset_directory_build,
                     source=directory.relative_to(root), part='asset_bank_18', options={'include_alignment': True},
                     alignment=True, output=root / 'report')
-                self.assertEqual(unit['rom_ranges'], [[19, 24]])
-                self.assertEqual(unit['report_data_bytes'], 5)
+                self.assertEqual(unit['rom_ranges'], [[16 + len(stream), 16 + len(stream) + padding]])
+                self.assertEqual(unit['report_data_bytes'], padding)
             bad = deepcopy(source); bad['entries'][0]['stored_size'] += 1
             (directory / 'directory.json').write_text(json.dumps(bad))
             with self.assertRaises(ValueError): asset_directory_build.packed_directory(directory, expected, include_alignment=True)

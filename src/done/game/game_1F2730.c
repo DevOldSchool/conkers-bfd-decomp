@@ -102,27 +102,19 @@ void func_151C5588(s32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4) {
                   scale, (random[0] & 3) + 6, 0xFF, (random_angle * 270.0f) + D_800AAAC8,
                   arg1, 0xFF, 0, arg2, arg3, arg4);
 }
-typedef struct {
-    u8 type;
-    s8 neg_one;
-    s16 lifetime;
-    s8 zero;
-} Game1F2730Descriptor;
-
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_151C56A4(void *arg0, u8 arg1, s32 arg2) {
-    Game1F2730Descriptor descriptor;
+    LightSettings descriptor;
     s32 position[3];
 
-    descriptor.type = 3;
-    descriptor.neg_one = -1;
-    descriptor.lifetime = (func_150ADA20() % 3U) + 3;
-    descriptor.zero = 0;
+    descriptor.flags = 3;
+    descriptor.updateCallback = -1;
+    descriptor.timer = (func_150ADA20() % 3U) + 3;
+    descriptor.callbackSet = 0;
     position[0] = (s32)*(f32 *)arg0;
     position[1] = (s32)*(f32 *)((u8 *)arg0 + 4);
     position[2] = (s32)*(f32 *)((u8 *)arg0 + 8);
-    func_151602C0((u8 *)&descriptor, position,
+    func_151602C0(&descriptor, position,
                   (func_150ADA20(arg0) & 1) + 6,
                   0xFF, 0xE8, 0xAB, 0xFF, 0, 0, arg1, arg2);
 }

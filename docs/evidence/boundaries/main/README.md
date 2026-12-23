@@ -18,7 +18,9 @@ Start with the [boundary frontier](main_boundary_residual_frontier.md). The beta
 - [US main sound-record callback and handle family](main_sound_record_family_boundary.md)
 - [Main spatial-audio calculation working family](main_spatial_audio_boundaries.md)
 - [US main system-wrapper working boundaries](main_system_wrapper_boundaries.md)
+- [Owners of the code ranges the report called unassigned](main_unassigned_code_owners.md)
 - [Main fixed TLB-alias working unit](main_tlb_alias_boundary.md)
+- [Maintained assembly source for main's original-assembly units](main_maintained_assembly.md)
 
 These are scoped research records, not a fresh verification of the checkout.
 Keep new evidence with its topic and link it from this index; amend an existing

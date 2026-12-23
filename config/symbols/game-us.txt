@@ -303,3 +303,8 @@ func_1507DB34 = 0x1507DB34; // type:func size:0x8
 func_1507DB3C = 0x1507DB3C; // type:func size:0x8
 func_151EF000 = 0x151EF000; // type:func size:0x40
 func_150AE2A0 = 0x150AE2A0; // type:func size:0xBC
+// Empty functions directly after a complete body: a call at 0x1500E524 and the data
+// word at 0x8008CB6C enter them. The C objects emit each as its own 8 bytes. See
+// docs/evidence/boundaries/game/mapping/game_unreferenced_return_stub_splits.md.
+func_15008BE0 = 0x15008BE0; // type:func size:0x8
+func_151787A4 = 0x151787A4; // type:func size:0x8

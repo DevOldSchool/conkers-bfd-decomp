@@ -92,8 +92,17 @@ named as such.
 | bank0E spawn list 14 | 374 | the list uses the record format of the 68 credited lists; one byte of one record kept it out | typed records; byte `12` is the named field `unconsumed_12`, which no code reads |
 | bank17 sequence gaps | 232 | all 114 repeat the start of the sequence's own last 1,024-byte block | derived from the typed sequence; nothing reads them |
 
-All six are implemented, one commit each. Status of the checks is in the JSON
-(`ruling_2026_12_23`).
+All six are implemented, one commit each, and were accepted by an independent
+adversarial review.
+
+Validation on 2026-12-23: `./conker build --assets` at `5ab84c3b` reproduces the
+ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`; the two later commits
+change tests only). At `a3f88670` the full suite passes (4,057 tests, 44
+skipped) and `./conker objdiff report` has 0 compile errors and Data matched
+64,985,942 of 65,120,512 (99.791%), report SHA-256
+`75edbbd3c9699c3c24338d3f61c6b946fd5f4d344acb5cf794ff666560d5eb3b`. Unreconstructed
+asset storage fell from 131,325 to 27,642 bytes: flat 7,627, bank0C 11,460, bank16
+3,297, bank02 2,080, bank0F 1,718, bank15 804, bank17 656.
 
 ## Follow-up of 2026-12-23
 

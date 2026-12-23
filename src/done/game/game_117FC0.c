@@ -21,13 +21,6 @@ typedef struct Game117FC0Effect {
     Game71820Hit hit;
 } Game117FC0Effect;
 
-typedef struct Game117FC0Descriptor {
-    u8 field0;
-    s8 field1;
-    s16 field2;
-    s8 field4;
-} Game117FC0Descriptor;
-
 typedef struct Game117FC0Emitter {
     f32 values[15];
     u8 colour[4];
@@ -43,7 +36,6 @@ typedef struct Game117FC0Actor {
 } Game117FC0Actor;
 
 void *func_10022EC0(void *, const void *, u32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -51,7 +43,7 @@ f32 sqrtf(f32);
 void func_150EAB10(Game117FC0Actor *arg0) {
     s32 unused;
     Game117FC0Effect effect;
-    Game117FC0Descriptor descriptor;
+    LightSettings descriptor;
     s32 unusedB0;
     Game117FC0Vec2 end;
     Game117FC0Vec2 start;
@@ -59,7 +51,7 @@ void func_150EAB10(Game117FC0Actor *arg0) {
     f32 length;
     f32 random;
     s32 position[3];
-    s32 result;
+    LightEffect *result;
     Game117FC0Emitter *emitter;
 
     emitter = &arg0->emitter;
@@ -72,10 +64,10 @@ void func_150EAB10(Game117FC0Actor *arg0) {
         effect.hit.height = -10000.0f;
         effect.height = emitter->values[8];
         effect.field14 = emitter->values[9];
-        descriptor.field0 = 2;
-        descriptor.field1 = 0x13;
-        descriptor.field2 = 0x12C;
-        descriptor.field4 = 0;
+        descriptor.flags = 2;
+        descriptor.updateCallback = 0x13;
+        descriptor.timer = 0x12C;
+        descriptor.callbackSet = 0;
         do {
             speed = emitter->values[13] + emitter->values[14] * func_150ADA68();
             if (speed != 0.0f) {
@@ -105,11 +97,11 @@ void func_150EAB10(Game117FC0Actor *arg0) {
                     position[0] = (s32)effect.position.x;
                     position[1] = (s32)emitter->values[8];
                     position[2] = (s32)effect.position.y;
-                    result = func_151602C0((u8 *)&descriptor, position,
+                    result = func_151602C0(&descriptor, position,
                         emitter->colour[3], emitter->colour[0], emitter->colour[1],
                         emitter->colour[2], 0xFF, 0, 0x40, arg0->fieldC, arg0->field1);
                     if (result != 0) {
-                        func_10022EC0((u8 *)result + 0x18, &effect, 0x40);
+                        func_10022EC0(result + 1, &effect, 0x40);
                     }
                 }
             }
@@ -117,36 +109,28 @@ void func_150EAB10(Game117FC0Actor *arg0) {
         } while (emitter->values[12] > 1.0f);
     }
 }
-typedef struct {
-    u8 pad0[0xE];
-    s16 x;
-    s16 height;
-    s16 y;
-} Game117FC0Position;
-
-typedef struct Game117FC0Motion {
-    u8 pad0[0x14];
-    Game117FC0Position *position;
+typedef struct Game117FC0Light {
+    LightEffect light;
     Game117FC0Effect effect;
-} Game117FC0Motion;
+} Game117FC0Light;
 
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 
-s32 func_150EAE24(Game117FC0Motion *arg0) {
-    Game117FC0Effect *effect = &arg0->effect;
+s32 func_150EAE24(LightEffect *arg0) {
+    Game117FC0Effect *effect = (Game117FC0Effect *)(arg0 + 1);
     Vec3f position;
 
-    arg0->effect.position.x += arg0->effect.velocity.x * D_800BE9A4;
-    arg0->effect.position.y += arg0->effect.velocity.y * D_800BE9A4;
-    position.x = arg0->effect.position.x;
-    position.y = arg0->effect.height;
-    position.z = arg0->effect.position.y;
-    arg0->position->x = (s16)(s32)arg0->effect.position.x;
-    arg0->position->y = (s16)(s32)arg0->effect.position.y;
-    if (func_15046C80(&position, 0, arg0->effect.field14, &arg0->effect.hit) != 0) {
-        arg0->position->height = (s16)(s32)effect->hit.height;
+    ((Game117FC0Light *)arg0)->effect.position.x += ((Game117FC0Light *)arg0)->effect.velocity.x * D_800BE9A4;
+    ((Game117FC0Light *)arg0)->effect.position.y += ((Game117FC0Light *)arg0)->effect.velocity.y * D_800BE9A4;
+    position.x = ((Game117FC0Light *)arg0)->effect.position.x;
+    position.y = ((Game117FC0Light *)arg0)->effect.height;
+    position.z = ((Game117FC0Light *)arg0)->effect.position.y;
+    arg0->light->position[0] = (s16)(s32)((Game117FC0Light *)arg0)->effect.position.x;
+    arg0->light->position[2] = (s16)(s32)((Game117FC0Light *)arg0)->effect.position.y;
+    if (func_15046C80(&position, 0, ((Game117FC0Light *)arg0)->effect.field14, &((Game117FC0Light *)arg0)->effect.hit) != 0) {
+        arg0->light->position[1] = (s16)(s32)effect->hit.height;
     } else {
-        arg0->position->height = (s16)(s32)effect->height;
+        arg0->light->position[1] = (s16)(s32)effect->height;
     }
     effect->lifetime -= D_800BE9A4;
     if (effect->lifetime <= 0.0f) {

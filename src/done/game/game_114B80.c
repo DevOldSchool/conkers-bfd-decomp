@@ -387,14 +387,14 @@ typedef struct GameE8470State {
     f32 pending;
 } GameE8470State;
 
-void func_150E8470(void *arg0) {
+void func_150E8470(TimedEffect *arg0) {
     void *result;
     GameE8470Descriptor packet;
     GameE8470Extension extension;
     s32 firstFlip, secondFlip;
     GameE8470State *state;
 
-    state = (GameE8470State *)((u8 *)arg0 + 0x28);
+    state = (GameE8470State *)(arg0 + 1);
     state->pending += (D_800A1368 + func_150ADA68() * D_800A136C) * D_800BE9A4;
     if (state->pending > 1.0f) {
         f32 speedScale;
@@ -447,7 +447,7 @@ void func_150E8470(void *arg0) {
             packet.field1B = (u32)func_150ADA20() % 156U + 0x64;
             packet.field0A = (u32)func_150ADA20() % 34U + 0x8D;
             packet.scaleY = packet.scaleX = func_150ADA68() * 71.0f + 80.0f;
-            result = func_15130280(&packet, 1, NULL, 0xC, *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
+            result = func_15130280(&packet, 1, NULL, 0xC, arg0->unk_0C, arg0->link.group);
             if (result != NULL) func_10022EC0((u8 *)result + 0xA8, &extension, 0xC);
             state->pending -= 1.0f;
         } while (state->pending > 1.0f);

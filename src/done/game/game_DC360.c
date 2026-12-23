@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_DC360.c
@@ -79,17 +80,17 @@ void func_150AEEB0(void *arg0, u8 arg1) {
         } while (active != 0 && --count != 0);
     }
 }
-s32 func_150AF1C0(void *arg0) {
-    u8 *temp_v0;
+s32 func_150AF1C0(TrailEffect *arg0) {
+    TrailMotion *motion;
     s32 var_v1;
 
-    temp_v0 = *(u8 **)((u8 *)arg0 + 0x98);
-    var_v1 = *(s16 *)((u8 *)arg0 + 0x1C);
+    motion = arg0->data;
+    var_v1 = arg0->timer;
     var_v1 *= 32;
     if (var_v1 >= 0x100) {
         var_v1 = 0xFF;
     }
-    *(s8 *)(temp_v0 + 0x1B) = var_v1;
+    motion->alpha = var_v1;
     if ((var_v1 & 0xFF) < 0) {
         return 0;
     }

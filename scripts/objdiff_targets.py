@@ -20,6 +20,17 @@ import rom_span
 ROOT = Path(__file__).resolve().parent.parent
 OVERLAYS = ('main', 'game', 'debugger')
 
+# Addresses the US link gives a symbol, besides the main image itself: libultra's
+# absolute boot parameters (leoBootID, and osTvType up to the 0x40-byte
+# osAppNMIBuffer; lib/ultralib/src/os/parameters.s), and the main, GAME and
+# debugger execution windows (a marker may lie one past the end of the code).
+LINKED_WINDOWS = ((0x800001A0, 0x800001A4), (0x80000300, 0x8000035C),
+                  (0x10000000, 0x10100000), (0x15000000, 0x15200000), (0x16000000, 0x16100000))
+RDRAM_END = 0x80800000
+OPERAND_ROW = re.compile(
+    r'^(?P<head>[ \t]*/\*[ \t]+[0-9A-Fa-f]+[ \t]+[0-9A-Fa-f]{8}[ \t]+(?P<word>[0-9A-Fa-f]{8})[ \t]*\*/'
+    r'[^\n%]*)%(?P<half>hi|lo)\(D_(?P<address>[0-9A-F]{8})\)(?P<tail>[^\n]*)$', re.M)
+
 
 def origin(overlay: str) -> int:
     if overlay == 'debugger':
@@ -76,6 +87,45 @@ def config_document(specs: list[dict], directory: Path, binary: Path, sha1: str)
         segments.append([suffix, 'bin', 'suffix'])
     segments.append([binary.stat().st_size])
     return {'name': overlay + ' objdiff targets', 'sha1': sha1, 'options': options, 'segments': segments}
+
+
+def linked_address_ranges(specs: list[dict]) -> list[tuple[int, int]]:
+    """Every address range an instruction operand of the US images can relocate to.
+
+    Main's code runs, and is addressed, through its 0x10000000 window, so its
+    KSEG0 image starts counting at the end of that code: RSP text, main data and
+    BSS, GAME data and BSS, and the heap up to the end of RDRAM.
+    """
+    code_end = max(s['end'] for s in specs if s['overlay'] == 'main')
+    return [*LINKED_WINDOWS, (origin('main') + code_end, RDRAM_END)]
+
+
+def plain_non_address_operands(assembly: str, ranges: list[tuple[int, int]]) -> str:
+    """Keep a code operand plain when the value splat named is no linked address.
+
+    Splat pairs any ``lui`` with a later 16-bit immediate and names the sum, so
+    device registers (``D_A4600010``), exception vectors (``D_80000004``) and
+    arithmetic such as ``(x + 0x80000000) - 0x4000`` (``D_7FFFC000``) become
+    ``%hi``/``%lo`` relocations against invented symbols. No linked object can
+    relocate there; the compiled operand is a constant. Such an operand is
+    emitted as the immediate of its own original instruction word, which makes
+    objdiff compare the number itself. Names inside a linked range, reviewed
+    names and symbol-plus-offset operands stay as they are. Only ROM words and
+    the link map decide this, never a candidate, and the linked reference is
+    still compared with every original byte.
+    """
+    def row(match):
+        address = int(match['address'], 16)
+        if any(start <= address < end for start, end in ranges):
+            return match[0]
+        immediate = int(match['word'], 16) & 0xFFFF
+        expected = (address + 0x8000) >> 16 if match['half'] == 'hi' else address
+        if immediate != expected & 0xFFFF:
+            raise ValueError(f'symbolic operand differs from its original word: D_{match["address"]}')
+        if match['half'] == 'lo' and immediate >= 0x8000:
+            return f'{match["head"]}-0x{0x10000 - immediate:X}{match["tail"]}'
+        return f'{match["head"]}0x{immediate:X}{match["tail"]}'
+    return OPERAND_ROW.sub(row, assembly)
 
 
 def text_extent(data: bytes) -> int:
@@ -208,6 +258,7 @@ def prepare(specs: list[dict], output: Path) -> tuple[dict, dict]:
     game = directory / 'game.code.bin'
     game.write_bytes(game_bytes)
     targets, verification = {}, {}
+    address_ranges = linked_address_ranges(specs)
     for overlay, binary, original, origin, digest in (
         ('main', rom, rom_bytes, 0, profile['sha1']),
         ('game', game, game_bytes, 0, game_sha1),
@@ -227,9 +278,11 @@ def prepare(specs: list[dict], output: Path) -> tuple[dict, dict]:
             source = dest / 'asm' / f'{name}.s'
             normalized = dest / f'{name}.s'
             obj = dest / f'{name}.o'
-            # Only the existing GNU-as syntax normalization. Preserve splat's
-            # full translation unit, symbols, sizes, padding and relocations.
-            normalized.write_text(normalize_asm.normalize(source.read_text()))
+            # Only GNU-as syntax normalization and plain immediates for values
+            # outside the link. Preserve splat's full translation unit, symbols,
+            # sizes, padding and every relocation to a linked address.
+            normalized.write_text(normalize_asm.normalize(
+                plain_non_address_operands(source.read_text(), address_ranges)))
             with (dest / f'{name}.log').open('w') as log:
                 subprocess.run(['mips-linux-gnu-as', '-W', '-EB', '-march=vr4300', '-mabi=32',
                                 '-I', 'include', '-o', str(obj), str(normalized)],

@@ -56,27 +56,13 @@ s32 func_150EB484(Vec3f *arg0, f32 *arg1, void *arg2) {
     }
     return 0;
 }
-typedef struct Game1188E0StateB614 {
-    f32 angle;
-    u8 pad4[0xC];
-    s16 x, y, z;
-    u8 pad16[0x26];
-    s32 packedTarget;
-    u8 pad40[0xF];
-    u8 flags;
-    u8 pad50[0x23];
-    u8 mode;
-    u8 pad74[8];
-    f32 damping, acceleration, velocity;
-} Game1188E0StateB614;
-
 f32 func_15048A70(f32, f32);
-void func_15117770(f32 *);
+void func_15117770(PlacedObject *);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void func_150EB614(f32 *arg0) {
+void func_150EB614(PlacedObject *arg0) {
     f32 velocity;
     f32 dx;
     f32 target;
@@ -86,22 +72,22 @@ void func_150EB614(f32 *arg0) {
     f32 dz;
     f32 angle;
     f32 before;
-    Game1188E0StateB614 *state;
+    PlacedObject *state;
     f32 distance, delta, magnitude;
     s32 flags;
 
-    state = (void *)arg0;
-    flags = state->mode;
+    state = arg0;
+    flags = state->state;
     if ((flags & 3) != 3) {
         if ((flags & 3) != 2) {
             if (state->flags & 4) {
                 if (D_800CC2D0[0].extension->unk57 != 0) {
-                    state->mode = flags & 0xFFFC;
-                    state->mode |= 2;
-                    state->packedTarget = 0;
-                    state->damping = 0.5f;
-                    state->acceleration = D_800A14DC;
-                    state->velocity = 0.0f;
+                    state->state = flags & 0xFFFC;
+                    state->state |= 2;
+                    state->settings.w = 0;
+                    state->unk_7C.f = 0.5f;
+                    state->unk_80.f = D_800A14DC;
+                    state->unk_84.f = 0.0f;
                 }
                 dz = (f32)state->z - D_800CC2D0[0].z_position;
                 dx = (f32)state->x - D_800CC2D0[0].x_position;
@@ -114,10 +100,10 @@ void func_150EB614(f32 *arg0) {
             } else {
                 target = -40.0f;
             }
-            angle = state->angle;
-            damping = state->damping;
-            acceleration = state->acceleration;
-            velocity = state->velocity;
+            angle = state->angleX;
+            damping = state->unk_7C.f;
+            acceleration = state->unk_80.f;
+            velocity = state->unk_84.f;
             if (angle != target || velocity != 0.0f) {
                 angle += velocity * (f32)D_800BE9E4;
                 delta = func_15048A70(angle, target);
@@ -136,17 +122,17 @@ void func_150EB614(f32 *arg0) {
                 } else if (angle >= 360.0f) {
                     angle -= 360.0f;
                 }
-                state->velocity = velocity;
+                state->unk_84.f = velocity;
             }
-            state->angle = angle;
+            state->angleX = angle;
             return;
         }
-        before = state->angle;
+        before = state->angleX;
         func_15117770(arg0);
-        if (before == state->angle) {
-            state->mode &= 0xFFFC;
-            state->mode |= 3;
-            state->angle = 0.0f;
+        if (before == state->angleX) {
+            state->state &= 0xFFFC;
+            state->state |= 3;
+            state->angleX = 0.0f;
         }
     }
 }

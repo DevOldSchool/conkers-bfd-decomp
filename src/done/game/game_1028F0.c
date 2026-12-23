@@ -15,12 +15,12 @@ typedef struct Game1028F0D5440Packet {
     f32 value;
 } Game1028F0D5440Packet;
 
-void func_150D5440(void *arg0, u8 arg1, s32 arg2) {
+void func_150D5440(struct127 *arg0, u8 arg1, s32 arg2) {
     Game1028F0D5440Packet packet;
     u8 *temp_v0;
 
     packet.owner = arg0;
-    packet.type = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.type = arg0->unique_id;
     packet.value = 0.0f;
     temp_v0 = func_15149130(0x12C, -1, 0x38, -1, 0, 0x28, 0xC, (s32)arg1, arg2);
     if (temp_v0 != 0) {
@@ -350,7 +350,7 @@ void func_150D5A6C(Game1028F0Owner *arg0, u8 arg1, s32 arg2) {
             fallback = 0;
             if (func_15144E80(&info, &axisA, &axisB, &normal) != 0) {
                 // RULE-EXCEPTION: block, declaring func_15144A74 here closes a -g3 block after the negation, leaving the nop in the delay slot of b at 0x150D5D68; the file-scope prototype scores 265
-                f32 func_15144A74(void *, void *);
+                f32 func_15144A74(Vec3f *, Vec3f *);
 
                 func_15145128(&axisA, &axisA, &magnitudeA, &inverseA);
                 func_15145128(&axisB, &axisB, &magnitudeB, &inverseB);

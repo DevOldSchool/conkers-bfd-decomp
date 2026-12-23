@@ -546,12 +546,12 @@ s32 func_1519187C(Game1BDC20Particle *arg0) {
     return 1;
 }
 
-void func_151918BC(void *arg0) {
+void func_151918BC(TimedEffect *arg0) {
     u8 *temp_v1;
     u8 *temp_a0;
     u8 var_v0;
 
-    temp_a0 = (u8 *)arg0 + 0x28;
+    temp_a0 = (u8 *)(arg0 + 1);
     temp_v1 = *(u8 **)temp_a0;
     var_v0 = 0;
     if (*(s32 *)temp_v1 == 0) {
@@ -560,14 +560,14 @@ void func_151918BC(void *arg0) {
         var_v0 = 1;
     }
     if (!var_v0 && (*(s32 *)(temp_v1 + 0x1D4) != 0)) {
-        if ((*(u8 *)((u8 *)arg0 + 0xD) & 1) != 0) {
-            *(s16 *)(temp_a0 + 6) = *(s16 *)((u8 *)arg0 + 0xE);
+        if ((arg0->flags & 1) != 0) {
+            *(s16 *)(temp_a0 + 6) = arg0->timer;
             temp_a0[8] |= 1;
         } else {
             *(s16 *)(temp_a0 + 6) = 0x12C;
         }
         var_v0 = 1;
-        func_15190770(temp_a0, 0, *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
+        func_15190770(temp_a0, 0, arg0->unk_0C, arg0->link.group);
     }
     if (var_v0) {
         func_1516972C(arg0);

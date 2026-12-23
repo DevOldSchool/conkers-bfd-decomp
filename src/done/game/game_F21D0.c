@@ -7,56 +7,42 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
-typedef struct GameF21D0Mover {
-    f32 angle;
-    u8 pad04[0xC];
-    s16 field10;
-    s16 field12;
-    s16 field14;
-    u8 pad16[0x39];
-    u8 flags;
-    u8 pad50[0x10];
-    f32 velocity;
-    u8 pad64[0x18];
-    s32 timer;
-} GameF21D0Mover;
-
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void func_150C4D20(GameF21D0Mover *arg0) {
+void func_150C4D20(PlacedObject *arg0) {
     f32 velocity;
     f32 angle;
     f32 wave;
     s32 timer;
 
-    angle = arg0->angle;
-    velocity = arg0->velocity;
+    angle = arg0->angleX;
+    velocity = arg0->spinX;
     if (angle > 180.0f) {
         angle -= 360.0f;
     }
-    timer = arg0->timer;
+    timer = arg0->unk_7C.w;
     timer += D_800BE9E4;
     velocity -= angle * 0.009f;
     if (timer >= 256.0f) {
         timer -= 256.0f;
-        func_10010F88(0xF, 0x55F0U, 0, 0, 0, arg0->field10, arg0->field12, arg0->field14, 0x1F4, 0x3E8);
+        func_10010F88(0xF, 0x55F0U, 0, 0, 0, arg0->x, arg0->y, arg0->z, 0x1F4, 0x3E8);
     }
-    arg0->timer = timer;
+    arg0->unk_7C.w = timer;
     wave = func_15048A40(timer);
     velocity += wave * 0.1f;
     if ((arg0->flags & 4) == 4) {
         velocity += 0.1f;
     }
     velocity *= 0.8f;
-    arg0->velocity = velocity;
-    arg0->angle = arg0->angle + velocity;
-    angle = arg0->angle;
+    arg0->spinX = velocity;
+    arg0->angleX = arg0->angleX + velocity;
+    angle = arg0->angleX;
     if (angle < 0.0f) {
-        arg0->angle = angle + 360.0f;
+        arg0->angleX = angle + 360.0f;
         return;
     }
     if (angle >= 360.0f) {
-        arg0->angle = angle - 360.0f;
+        arg0->angleX = angle - 360.0f;
     }
 }
 typedef struct GameF21D0ScrollState {

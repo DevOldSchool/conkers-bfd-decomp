@@ -41,9 +41,9 @@ the file. That record has flag nibble 8 (final record, not compressed), so
 | `0x151EEF58` `sw t2, D_8009013C` | the value becomes the sprite descriptor's resource word |
 | `0x151EEF8C` `beqz t3` | zero draws nothing |
 
-`D_8009013C` is a `Game215960Sprite` (resource 0, width 64, height 22, RGBA,
+`D_8009013C` is a `TextureSource` (`image.id` 0, width 64, height 22, RGBA,
 16-bit; 12 bytes pinned). It is passed to `func_151ED430`, which hands
-`resource` to the flat texture loader `func_1510D0EC`. The slot is
+`image.id` to the flat texture loader `func_1510D0EC`. The slot is
 `D_800BE3F8[selection - 3].status` in `func_151EC3E8`.
 
 Source: `{"format": "texture-id-table-native-v1", "texture_ids": [...]}` with

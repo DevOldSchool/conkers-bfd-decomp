@@ -175,32 +175,32 @@ void func_150D6C98(void *arg0, void *arg1) {
 
 void func_15131958(void *, f32);
 
-s32 func_150D6CC4(u8 *arg0, s32 arg1) {
+s32 func_150D6CC4(SpriteEffect *arg0, s32 arg1) {
     u8 *state;
     u8 *object;
 
-    state = arg0 + 0xA8;
+    state = (u8 *)(arg0 + 1);
     object = *(u8 **)state;
     if (*(s32 *)object == 0 || state[4] != object[0x3B]) {
         return 0;
     }
-    func_150D6C98(object, arg0 + 0x40);
+    func_150D6C98(object, &arg0->position);
     {
-        Vec3f previous = *(Vec3f *)(arg0 + 0x58);
+        Vec3f previous = arg0->velocity;
         f32 changeX;
         f32 changeY;
         f32 changeZ;
 
-        *(f32 *)(arg0 + 0x5C) += *(f32 *)(arg0 + 0x64) * D_800BE9A4;
-        func_15131958(arg0 + 0x58, *(f32 *)(state + 8));
-        changeX = (*(f32 *)(arg0 + 0x58) - previous.x) * D_800BE9A8;
-        changeY = (*(f32 *)(arg0 + 0x5C) - previous.y) * D_800BE9A8;
-        changeZ = (*(f32 *)(arg0 + 0x60) - previous.z) * D_800BE9A8;
-        *(f32 *)(arg0 + 0x4C) += previous.x * D_800BE9A4 +
+        arg0->velocity.y += arg0->gravity * D_800BE9A4;
+        func_15131958(&arg0->velocity, *(f32 *)(state + 8));
+        changeX = (arg0->velocity.x - previous.x) * D_800BE9A8;
+        changeY = (arg0->velocity.y - previous.y) * D_800BE9A8;
+        changeZ = (arg0->velocity.z - previous.z) * D_800BE9A8;
+        arg0->offset.x += previous.x * D_800BE9A4 +
             changeX * D_800BE9A4 * D_800BE9A4 * 0.5f;
-        *(f32 *)(arg0 + 0x50) += previous.y * D_800BE9A4 +
+        arg0->offset.y += previous.y * D_800BE9A4 +
             changeY * D_800BE9A4 * D_800BE9A4 * 0.5f;
-        *(f32 *)(arg0 + 0x54) += previous.z * D_800BE9A4 +
+        arg0->offset.z += previous.z * D_800BE9A4 +
             changeZ * D_800BE9A4 * D_800BE9A4 * 0.5f;
     }
     return 1;

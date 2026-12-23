@@ -36,7 +36,7 @@ void func_150FAA40(u8, s32);
 void func_15108120(void *, u8, s32);
 void func_150ECC00(void *, u8, s32);
 void func_150FAD78(void);
-void func_150FCFD4(void *, u8, s32);
+void func_150FCFD4(struct127 *, u8, s32);
 void func_150E0300(void);
 void func_151557FC(s32, s32, f32);
 void *func_150F6DE4(void *);
@@ -60,7 +60,6 @@ void func_150DECC0(f32 *, u8, s32);
 void func_150E81A8(u8, u8, s32);
 void func_150E8930(void);
 void func_151D26C0(s16);
-s32 func_15163A60(u8, u8, s32);
 void func_150D5A6C(void *, u8, s32);
 
 s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {

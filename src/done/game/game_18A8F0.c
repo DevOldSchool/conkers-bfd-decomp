@@ -671,7 +671,7 @@ void func_1515F170(s32 arg0, u8 arg1) {
         } while (var_v0 != 0);
     }
 }
-f32 func_15144598(void *);
+f32 func_15144598(struct178 *);
 extern void *func_10003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 WeightedZone *func_1515F1B0(s32 arg0) {
@@ -683,12 +683,12 @@ WeightedZone *func_1515F1B0(s32 arg0) {
     }
     var_v1->zone = (struct178 *)arg0;
     if (arg0 != 0) {
-        var_v1->volume = func_1514462C((void *) arg0);
+        var_v1->volume = func_1514462C((struct178 *)arg0);
     } else {
         var_v1->volume = 0.0f;
     }
     if (arg0 != 0) {
-        var_v1->area = func_15144598((void *) arg0);
+        var_v1->area = func_15144598((struct178 *)arg0);
     } else {
         var_v1->area = 0.0f;
     }

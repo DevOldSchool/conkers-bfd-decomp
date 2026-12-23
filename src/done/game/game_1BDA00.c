@@ -14,7 +14,7 @@ typedef struct Game1BDA00CallbackState {
 
 typedef void (*Game1BDA00Callback)(Game1BDA00CallbackState *, void *, u8);
 
-void func_151D33FC(void *, void *);
+void func_151D33FC(void *, EffectEvent *);
 extern Game1BDA00Callback D_8008D684[];
 
 void func_15190550(Game1BDA00CallbackState *arg0, void *arg1, u8 arg2) {

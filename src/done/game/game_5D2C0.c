@@ -633,7 +633,7 @@ s32 func_15031070(ActorAttachment *arg0, struct127 *arg1, s32 *arg2, s32 *arg3) 
     return 1;
 }
 #define SHL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
-void func_1502CC34(u8 *, s32, s32, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
+void func_1502CC34(struct127 *, s32, s32, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
 void func_1502D54C(s32, void *);
 void func_1502D630(void *, s32 *, s32);
 void func_150832AC(u8 *);
@@ -686,7 +686,7 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
     } else {
         color[3] = 0xFF;
     }
-    func_1502CC34((u8 *)arg2, arg3, alpha, color, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
+    func_1502CC34(arg2, arg3, alpha, color, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
     enabled = 1;
     fogMode = D_800B0DF0->fogEnd;
     kind = arg2->unk_66 & 0xC;
@@ -820,10 +820,9 @@ ActorAttachment *func_150319CC(s32 arg0, struct127 *arg1) {
     return 0;
 }
 s32 func_150859AC(s16, s16);
-void func_150D5440(void *, u8, s32);
-void func_150D3360(void *, u8, s32);
+void func_150D5440(struct127 *, u8, s32);
+void func_150D3360(struct127 *, u8, s32);
 void func_151001B4();
-s32 func_15163BE8(void *, u8, s32);
 void func_151BD828(void *, u8, s32);
 
 void func_15031A50(ActorAttachment *arg0, struct127 *arg1) {

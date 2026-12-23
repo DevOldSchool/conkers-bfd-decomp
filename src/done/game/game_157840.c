@@ -1,12 +1,21 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_render_view.h"
-#include "globals.h"
+#include "game_main_loop.h"
+#include "game_157840.h"
 
 /*
  * Reviewed source unit: src/game/game_157840.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
+
+/* hoist-externs: leave, IDO orders this unit's own .bss (D_800DC1F0 to D_800DC1F8 and func_1512AD54's
+ * static) by the number of symbols the file declares, modulo 256, so a changed globals.h in
+ * view can move it. Its globals come from game_157840.h and game_main_loop.h. game_functions.h
+ * stays in view, because tests/test_overlay_headers.py requires it for the three shared functions
+ * called here, so its size still counts: with 76 to 80 more declarations in view, or 176 to 180
+ * fewer, the storage moves; no other count does.
+ * Evidence: docs/evidence/data-layout/game_unit_defined_globals.md */
 
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 s32 func_150A3FC4(f32, f32, s32, void *, f32 *);

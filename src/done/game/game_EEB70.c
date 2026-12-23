@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_EEB70.c
@@ -74,17 +75,17 @@ s32 func_150C16C0(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     } while (count != 0);
     return 1;
 }
-s32 func_150C1978(void *arg0) {
+s32 func_150C1978(TrailEffect *arg0) {
     s32 var_v1;
-    void *temp_v0;
+    TrailMotion *motion;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x98);
-    var_v1 = *(s16 *)((u8 *)arg0 + 0x1C);
+    motion = arg0->data;
+    var_v1 = arg0->timer;
     var_v1 *= 8;
     if (var_v1 >= 0x100) {
         var_v1 = 0xFF;
     }
-    *(s8 *)((u8 *)temp_v0 + 0x1B) = var_v1;
+    motion->alpha = var_v1;
     if ((var_v1 & 0xFF) < 0) {
         return 0;
     }

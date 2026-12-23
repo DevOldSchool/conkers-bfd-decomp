@@ -285,32 +285,6 @@ struct struct216 {
 };
 
 typedef struct {
-    u8  pad0[0x5];
-    u8  unk5;
-    u8  unk6;
-    u8  unk7;
-    u8  pad8;
-    u8  unk9;
-    u8  padA[0x4];
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    u8  unk16[0x19];
-    u8  unk2F;
-} struct226;
-
-typedef struct {
-    f32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-    s16 unk10;
-    u8  pad12[0x12];
-    u8  unk24;
-} struct227;
-
-typedef struct {
     u8 pad0[0x1A];
     s16 unk1A;
 } struct254;
@@ -366,12 +340,13 @@ struct struct127 {
     u8  unk_66;  // flags
     u8  pad67;
     /* 0x68 */ u8  textureIndex[2];  // entries of the model's texture table bound to segments 10 and 11
-    u8  pad6A[0x2];
+    /* 0x6A */ u8  blinkControl[2];  // per eye channel (numeric order, left or right not proven), toggled by func_1507E2B0
     /* 0x6C */ u8  blinkCode[2];  // per eye channel: below 10 a blink step, else a texture index + 10
-    /* 0x6E */ s8  blinkTimer;  // in 1/60 s, counted down; the blink controls change at 0
+    /* 0x6E */ u8  blinkTimer;  // in 1/60 s, counted down; the blink controls change at 0
     /* 0x6F */ u8  expression;  // index of the current expression record
     /* 0x70 */ u8  defaultExpression;  // expression restored when the timer of the current one ends
-    u8  pad71[0x3];
+    /* 0x71 */ u8  expressionPriority;  // a request replaces a running non-default expression only with a higher priority; 3 always replaces it
+    /* 0x72 */ u16 expressionTimer;  // time left, in 1/60 s; 0xFFFF and 0xFFFE do not count down
     /* 0x74 */ u8  hiddenViews;  // bits 0 to 3: not drawn in that view; bit 7 is set while the actor's detached parts are in use
     s8  pad75;
     /* 0x76 */ u16 moveAngle;  // direction of xz_velocity, 65536 per turn: 0 is +x, 0x4000 is -z
@@ -400,7 +375,12 @@ struct struct127 {
     /* 0x94 */ s32 hiddenParts;  // one bit per primary part of the model
     u32 pad98;
     /* 0x9C */ s32 hiddenJoints;  // one bit per joint; the 3x3 part of its matrix is set to 0
-    void *unk_A0;
+    // unk_A4 decides: 1 a pointer to a percentage, or a value below 0x100 (lw 0x1502EC7C, lwc1 through it 0x1502EC94);
+    // 4 to 7 a packed colour, alpha in the high byte, then red, green, blue (lw 0x1502ED3C and 0x1502EE2C)
+    union {
+        s32 w;
+        f32 *p;
+    }   unk_A0;
     u8  unk_A4;
     u8  unk_A5;
     u8  unk_A6;
@@ -474,8 +454,8 @@ struct struct127 {
     u8  pad129[0x3];
     u32 pad12C;
     u32 pad130;
-    s8  unk_134;
-    s8  unk_135;
+    u8  unk_134;
+    u8  unk_135;
     u8  unk_136;
     u8  unk137;
     u8  unk138;
@@ -1034,30 +1014,6 @@ struct struct108 {
 };
 
 typedef struct {
-    struct127 *unk0; // struct127 pointer?
-    u8  unk4;
-    u8  pad5[0x9];
-    u8  unkE; // 6 bytes?
-    s8  unkF;
-    s16 unk10;
-    u8  unk12;
-    u8  pad13;
-    struct226 *unk14;
-    struct227 *unk18; // struct227 pointer?
-    f32 unk1C;
-    s32 unk20; // struct17 pointer?
-    s8  unk24;
-    u8  unk25;
-    u8  pad26[0x2];
-    s16 unk28;
-    u8  unk2A;
-    u8  pad2B[0x2];
-    u8  unk2D;
-    u8  pad2E[0x2];
-    s32 unk30;
-} struct225;
-
-typedef struct {
     s32 unk0;
     s32 unk4;
     s32 unk8;
@@ -1187,6 +1143,7 @@ typedef struct PlacedObject {
     union {
         s32 w;
         s16 h[2];
+        u8  b[4];  // lbu of b[3] at 0x1511BE20 and 0x1511F938
     }   settings;  // packed parameters of the update callback
     s32 material;  // surface flags of every triangle when materials is NULL
     s32 *materials;  // surface flags per triangle
@@ -1216,18 +1173,22 @@ typedef struct PlacedObject {
     u16 sound;
     u8  unk_76[0x2];
     void (*contact)(struct PlacedObject *, struct127 *);
+    // the halfwords of all three are read by lh in func_150BE2E8, 0x150BE2F4 to 0x150BE31C
     union {
         s32 w;
         f32 f;
         void *p;
+        s16 h[2];
     }   unk_7C;
     union {
         s32 w;
         f32 f;
+        s16 h[2];
     }   unk_80;
     union {
         s32 w;
         f32 f;
+        s16 h[2];
     }   unk_84;
     u16 fadeRange;
     u8  alpha;

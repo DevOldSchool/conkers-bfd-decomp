@@ -59,11 +59,11 @@ void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void func_1510F800();
 void *func_1510FD20(s32, s32);
 
-void func_150121C0(s32 arg0) {
+void func_150121C0(LightEffect *arg0) {
     s32 var_s0;
-    void *temp_v0;
+    ModelEffect *temp_v0;
     Game3F670Packet packet;
-    s32 sp34;
+    LightEffect *sp34;
 
     packet.field0 = 1.0f;
     packet.field4 = 1.0f;
@@ -108,9 +108,9 @@ void func_150121C0(s32 arg0) {
     packet.field74 = 0xFF;
     temp_v0 = func_15132A4C(&packet, 0, 0, 4, 0xFFU, 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0x170, &sp34, 4U);
+        func_10022EC0((u8 *)(temp_v0 + 1), &sp34, 4U);
         for (var_s0 = 0; var_s0 < 2; var_s0++, var_s0 = (u8)var_s0) {
-            func_10022EC0((u8 *)temp_v0 + (var_s0 << 6) + 0x90, &D_80089470, sizeof(Mtx));
+            func_10022EC0(temp_v0->matrices[var_s0], &D_80089470, sizeof(Mtx));
         }
     }
 }

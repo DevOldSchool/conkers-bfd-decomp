@@ -41,10 +41,10 @@ void func_150D2110(s16 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
 }
 void func_1515D4D4(s32, s32, s32, u8);
 
-void func_150D21CC(void *arg0) {
+void func_150D21CC(TimedEffect *arg0) {
     GameFF5C0Packet *packet;
 
-    packet = (GameFF5C0Packet *)((u8 *)arg0 + 0x28);
+    packet = (GameFF5C0Packet *)(arg0 + 1);
     packet->field4 += D_800BE9A4;
     while (packet->field4 > packet->field10) {
         packet->field4 -= packet->field10;

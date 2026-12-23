@@ -21,105 +21,41 @@ typedef struct {
 void *func_15147DA0(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4,
                     s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                     s32 arg10, void *arg11, s32 arg12, u8 arg13, s32 arg14) {
-    void *temp_v0;
-    void *temp_a0;
+    TrailEffect *effect;
+    TrailMotion *motion;
 
     *(s32 *)((u8 *)arg0 + 0x10) = 1;
-    temp_v0 = func_15147A80(arg0, (u8 *)arg2 + 0x48, 0x14, 1, 0, 1,
+    effect = func_15147A80(arg0, (u8 *)arg2 + 0x48, 0x14, 1, 0, 1,
                            arg9, arg10, arg12, arg13, arg14);
-    if (temp_v0 == 0) {
+    if (effect == 0) {
         return 0;
     }
-    temp_a0 = *(void **)((u8 *)temp_v0 + 0x98);
-    func_10022EC0(temp_a0, arg1, 0x20);
-    *(s8 *)((u8 *)temp_a0 + 0x20) = arg3;
-    *(s8 *)((u8 *)temp_a0 + 0x21) = arg4;
-    *(s8 *)((u8 *)temp_a0 + 0x22) = arg5;
-    *(s8 *)((u8 *)temp_a0 + 0x23) = arg6;
-    *(s8 *)((u8 *)temp_a0 + 0x24) = arg7;
-    *(s8 *)((u8 *)temp_a0 + 0x25) = arg8;
-    *(Struct15147DA0 *)((u8 *)temp_a0 + 0x28) = *(Struct15147DA0 *)arg11;
-    return temp_v0;
+    motion = effect->data;
+    func_10022EC0(motion, arg1, 0x20);
+    motion->update = arg3;
+    motion->callback = arg4;
+    motion->endCallback = arg5;
+    motion->hitCallback = arg6;
+    motion->hitCallback3 = arg7;
+    motion->unk_25 = arg8;
+    *(Struct15147DA0 *)&motion->renderFlags = *(Struct15147DA0 *)arg11;
+    return effect;
 }
 typedef s32 (*Game175250Callback)();
 
-typedef struct {
-    f32 x, y, z;
-    f32 velocity;
-    u16 phase;
-    u8 pad12[2];
-} Game175250Point;
-
-typedef struct {
-    f32 field0;
-    f32 speedX;
-    f32 speedY;
-    f32 speedZ;
-    f32 gravity;
-    u8 pad14[4];
-    u8 flags;
-    u8 texture;
-    u8 alpha1A;
-    u8 unk_1B;
-    s16 unk_1C;
-    s16 unk_1E;
-    u8 state;
-    u8 unk_21;
-    u8 unk_22;
-    u8 callback23;
-    u8 callback24;
-    u8 pad25[3];
-    s32 renderState;
-    s32 geometry0;
-    s32 geometry1;
-    s32 presetIndex;
-    u8 unk_38[3];
-    u8 combine;
-    s32 flags3C;
-    s32 flags40;
-    s8 colorMode0;
-    s8 colorMode1;
-    u8 unk_46[2];
-} Game175250Motion;
-
-typedef struct {
-    f32 height;
-    u8 data[0x19];
-    u8 kind;
-    u8 unk_1E[6];
-} Game175250Collision;
-
-typedef struct {
-    u8 pad0[0x10];
-    Vec3i position;
-    s16 unk_1C;
-    u8 pad1E[7];
-    u8 capacity;
-    u8 pad26[6];
-    s8 count;
-    s8 start;
-    s8 end;
-    u8 pad2F[0x25];
-    Vec3f unk_54;
-    Game175250Collision collision;
-    void *buffers[4];
-    Game175250Point *points;
-    Game175250Motion *motion;
-} Game175250Trail;
-
-s8 func_15147EB8(Game175250Trail *arg0) {
-    Game175250Motion *motion = arg0->motion;
+s8 func_15147EB8(TrailEffect *arg0) {
+    TrailMotion *motion = arg0->data;
     s8 state = 0;
     u8 index;
-    Game175250Point *points;
+    TrailMotionPoint *points;
 
-    index = motion->state;
+    index = motion->update;
     if (index != 0) {
         if (D_8008A3E0[index](arg0) == 0) {
             state = 1;
         }
     }
-    index = motion->unk_21;
+    index = motion->callback;
     // RULE-EXCEPTION: mixed zero spellings, !state here and state == 0 below keep IDO from sharing one sltiu; one spelling hoists sltiu a3,a2,1 above the flags test (reference bnez a2 at 0x15147F58) and scores 1244
     if (index != 0 && !state) {
         if (D_8008A3F8[index](arg0) == 0) {
@@ -130,24 +66,24 @@ s8 func_15147EB8(Game175250Trail *arg0) {
         s16 count;
         s32 product;
 
-        count = arg0->unk_1C;
-        if (count < motion->unk_1C) {
-            product = count * motion->unk_1E;
-            if (product < motion->unk_1B) {
-                motion->unk_1B = product;
+        count = arg0->timer;
+        if (count < motion->fadeOutStart) {
+            product = count * motion->fadeOutRate;
+            if (product < motion->alpha) {
+                motion->alpha = product;
             }
         }
     }
     if (state != 0) {
-        index = motion->unk_22;
+        index = motion->endCallback;
         if (index != 0) {
             D_8008A42C[index](arg0, state == 0, state);
         }
     }
     points = arg0->points;
     if (arg0->count > 0) {
-        // RULE-EXCEPTION: (u32) byte arithmetic as in func_151488C4; points + arg0->start swaps addu t8,v0,t7 at 0x15147FEC (scores 10)
-        arg0->unk_54 = *(Vec3f *)((u32)points + arg0->start * 0x14);
+        // RULE-EXCEPTION: (u32) byte arithmetic as in func_151488C4; points + arg0->tail swaps addu t8,v0,t7 at 0x15147FEC (scores 10)
+        arg0->unk_54 = *(Vec3f *)((u32)points + arg0->tail * 0x14);
     } else {
         arg0->unk_54.x = 0.0f;
         arg0->unk_54.y = 0.0f;
@@ -180,8 +116,8 @@ Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
-    Game175250Motion *motion;
+Gfx *func_1514803C(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
+    TrailMotion *motion;
     Game175250Vertex *vtx;
     u8 flag;
     Vec3f next;
@@ -189,7 +125,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
     s32 index;
     s32 previous;
     Vec3f *camera;
-    Game175250Point *points;
+    TrailMotionPoint *points;
     Vec3f toCamera;
     Vec3f delta;
     Vec3f normal;
@@ -198,7 +134,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
     Game175250Color second;
     u32 texture;
 
-    motion = arg0->motion;
+    motion = arg0->data;
     if (arg0->count >= 2) {
         func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 - 2) * sizeof(Game175250Vertex), (void **)&vtx, NULL);
         if (vtx == NULL) {
@@ -219,16 +155,16 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
                 D_800DD1B0 = texture;
             }
             func_151441A4(&first.red, &first.green, &first.blue, &first.alpha, 0, 0, 0, 0, 0, 0, 0,
-                          motion->unk_1B, motion->alpha1A, motion->colorMode0);
+                          motion->alpha, motion->intensity, motion->primMode);
             func_151442FC(&second.red, &second.green, &second.blue, &second.alpha, 0, 0, 0, 0, 0, 0, 0,
-                          motion->unk_1B, motion->alpha1A, motion->colorMode1);
-            arg1 = func_15142B7C(arg1, motion->geometry0, motion->geometry1);
+                          motion->alpha, motion->intensity, motion->envMode);
+            arg1 = func_15142B7C(arg1, motion->geometrySet, motion->geometryClear);
             arg1 = func_15142C10(arg1, second.red, second.green, second.blue, second.alpha, &flag);
             arg1 = func_15142CF0(arg1, 0, 0, first.red, first.green, first.blue, first.alpha, &flag);
-            arg1 = func_1513F4E4(arg1, motion->combine, &flag);
-            arg1 = func_15142FBC(arg1, motion->renderState | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | motion->flags3C | motion->flags40,
-                                 D_800A4AC8[motion->presetIndex][0] | D_800A4AC8[motion->presetIndex][1], &flag);
-            previous = arg0->end - 1;
+            arg1 = func_1513F4E4(arg1, motion->combineMode, &flag);
+            arg1 = func_15142FBC(arg1, motion->renderFlags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | motion->renderFlags2 | motion->renderFlags3,
+                                 D_800A4AC8[motion->renderMode][0] | D_800A4AC8[motion->renderMode][1], &flag);
+            previous = arg0->head - 1;
             if (previous < 0) {
                 previous = arg0->capacity - 1;
             }
@@ -254,7 +190,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
                 normal.y = 0.0f;
                 normal.z = 0.0f;
             } else {
-                f32 scale = motion->field0 / length;
+                f32 scale = motion->width / length;
 
                 normal.x *= scale;
                 normal.y *= scale;
@@ -263,7 +199,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
             vtx->x = cur.x + normal.x;
             vtx->y = cur.y + normal.y;
             vtx->z = cur.z + normal.z;
-            vtx->t = (points + previous)->phase + 0x4000;
+            vtx->t = (points + previous)->textureOffset + 0x4000;
             vtx->s = 0x43C0;
             vtx->r = 0xFF;
             vtx->g = 0xFF;
@@ -274,7 +210,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
             vtx->x = cur.x - normal.x;
             vtx->y = cur.y - normal.y;
             vtx->z = cur.z - normal.z;
-            vtx->t = (points + previous)->phase + 0x4000;
+            vtx->t = (points + previous)->textureOffset + 0x4000;
             vtx->s = 0x4000;
             vtx->r = 0xFF;
             vtx->g = 0xFF;
@@ -298,7 +234,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
                     normal.y = 0.0f;
                     normal.z = 0.0f;
                 } else {
-                    f32 scale = motion->field0 / length;
+                    f32 scale = motion->width / length;
 
                     normal.x *= scale;
                     normal.y *= scale;
@@ -307,7 +243,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
                 vtx->x = next.x + normal.x;
                 vtx->y = next.y + normal.y;
                 vtx->z = next.z + normal.z;
-                vtx->t = (points + index)->phase + 0x4000;
+                vtx->t = (points + index)->textureOffset + 0x4000;
                 vtx->s = 0x43C0;
                 vtx->r = 0xFF;
                 vtx->g = 0xFF;
@@ -318,7 +254,7 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
                 vtx->x = next.x - normal.x;
                 vtx->y = next.y - normal.y;
                 vtx->z = next.z - normal.z;
-                vtx->t = (points + index)->phase + 0x4000;
+                vtx->t = (points + index)->textureOffset + 0x4000;
                 vtx->s = 0x4000;
                 vtx->r = 0xFF;
                 vtx->g = 0xFF;
@@ -336,15 +272,15 @@ Gfx *func_1514803C(Game175250Trail *arg0, Gfx *arg1, s16 arg2) {
                 }
                 cur = *(Vec3f *)((u8 *)points + previous * 0x14);
                 next = *(Vec3f *)((u8 *)points + index * 0x14);
-            } while (previous != arg0->start);
+            } while (previous != arg0->tail);
         }
     }
     return arg1;
 }
 
-s32 func_151488C4(Game175250Trail *arg0) {
-    Game175250Point *points;
-    Game175250Motion *motion;
+s32 func_151488C4(TrailEffect *arg0) {
+    TrailMotionPoint *points;
+    TrailMotion *motion;
     s32 phase;
     struct {
         u16 step;
@@ -353,23 +289,23 @@ s32 func_151488C4(Game175250Trail *arg0) {
     s32 index;
     s32 count;
     s32 phaseIndex;
-    Game175250Point *point;
+    TrailMotionPoint *point;
 
     points = arg0->points;
-    motion = arg0->motion;
-    index = arg0->start;
-    if (index != arg0->end) {
+    motion = arg0->data;
+    index = arg0->tail;
+    if (index != arg0->head) {
         do {
-            point = (Game175250Point *)((u32)points + index * 0x14);
+            point = (TrailMotionPoint *)((u32)points + index * 0x14);
             index++;
-            point->velocity -= motion->gravity * D_800BE9A4;
-            point->x += motion->speedX * D_800BE9A4;
-            point->y += point->velocity * D_800BE9A4;
-            point->z += motion->speedZ * D_800BE9A4;
+            point->velocityY -= motion->gravity * D_800BE9A4;
+            point->position.x += motion->velocityX * D_800BE9A4;
+            point->position.y += point->velocityY * D_800BE9A4;
+            point->position.z += motion->velocityZ * D_800BE9A4;
             if (index == arg0->capacity) {
                 index = 0;
             }
-        } while (index != arg0->end);
+        } while (index != arg0->head);
     }
     count = arg0->count;
     if (count < arg0->capacity - 1) {
@@ -378,16 +314,16 @@ s32 func_151488C4(Game175250Trail *arg0) {
             interval.step = 0x1000 / count;
         }
         arg0->count = count + 1;
-        *(Vec3i *)&points[arg0->end] = arg0->position;
-        points[arg0->end].velocity = motion->speedY;
-        arg0->end++;
-        if (arg0->end == arg0->capacity) {
-            arg0->end = 0;
+        points[arg0->head].position = arg0->position;
+        points[arg0->head].velocityY = motion->velocityY;
+        arg0->head++;
+        if (arg0->head == arg0->capacity) {
+            arg0->head = 0;
         }
-        phaseIndex = arg0->start;
-        if (phaseIndex != arg0->end) {
+        phaseIndex = arg0->tail;
+        if (phaseIndex != arg0->head) {
             do {
-                points[phaseIndex].phase = phase;
+                points[phaseIndex].textureOffset = phase;
                 if (motion->flags & 0x20) {
                     phase = (phase - interval.step) & 0xFFFF;
                 } else {
@@ -398,86 +334,86 @@ s32 func_151488C4(Game175250Trail *arg0) {
                 if (phaseIndex == arg0->capacity) {
                     phaseIndex = 0;
                 }
-            } while (phaseIndex != arg0->end);
+            } while (phaseIndex != arg0->head);
         }
     } else if (motion->flags & 0x17) {
-        motion->state = 3;
+        motion->update = 3;
     } else {
-        motion->state = 2;
+        motion->update = 2;
     }
     return 1;
 }
 
-s32 func_15148AF4(void *arg0) {
+s32 func_15148AF4(TrailEffect *arg0) {
     s32 var_a1;
-    void *temp_a2;
-    void *temp_v1;
-    u8 *records = *(u8 **)((u8 *)arg0 + 0x94);
+    TrailMotionPoint *point;
+    TrailMotion *motion;
+    u8 *records = arg0->points;
 
-    temp_v1 = *(void **)((u8 *)arg0 + 0x98);
-    var_a1 = *(s8 *)((u8 *)arg0 + 0x2E);
+    motion = arg0->data;
+    var_a1 = arg0->head;
     do {
         var_a1 -= 1;
         if (var_a1 < 0) {
-            var_a1 = *(u8 *)((u8 *)arg0 + 0x25) - 1;
+            var_a1 = arg0->capacity - 1;
         }
-        temp_a2 = (void *)((s32)records + (var_a1 * 0x14));
-        *(f32 *)((u8 *)temp_a2 + 0xC) = (f32) (*(f32 *)((u8 *)temp_a2 + 0xC) - (*(f32 *)((u8 *)temp_v1 + 0x10) * D_800BE9A4));
-        *(f32 *)((u8 *)temp_a2 + 0) = (f32) ((*(f32 *)((u8 *)temp_v1 + 4) * D_800BE9A4) + *(f32 *)((u8 *)temp_a2 + 0));
-        *(f32 *)((u8 *)temp_a2 + 4) = (f32) ((*(f32 *)((u8 *)temp_a2 + 0xC) * D_800BE9A4) + *(f32 *)((u8 *)temp_a2 + 4));
-        *(f32 *)((u8 *)temp_a2 + 8) = (f32) ((*(f32 *)((u8 *)temp_v1 + 0xC) * D_800BE9A4) + *(f32 *)((u8 *)temp_a2 + 8));
-    } while (var_a1 != *(s8 *)((u8 *)arg0 + 0x2D));
+        point = (TrailMotionPoint *)((s32)records + (var_a1 * 0x14));
+        point->velocityY = (f32) (point->velocityY - (motion->gravity * D_800BE9A4));
+        point->position.x = (f32) (point->position.x + (motion->velocityX * D_800BE9A4));
+        point->position.y = (f32) (point->position.y + (point->velocityY * D_800BE9A4));
+        point->position.z = (f32) (point->position.z + (motion->velocityZ * D_800BE9A4));
+    } while (var_a1 != arg0->tail);
     return 1;
 }
 
 typedef s32 (*Game175250HitCallback)(void *, f32, f32, f32, f32, void *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 
-s32 func_15148BA4(Game175250Trail *arg0) {
+s32 func_15148BA4(TrailEffect *arg0) {
     s32 index;
-    Game175250Motion *motion;
+    TrailMotion *motion;
     s32 points;
     Vec3f oldPosition;
     Vec3f position;
     u8 callback;
 
-    motion = arg0->motion;
+    motion = arg0->data;
     points = (s32)arg0->points;
-    index = arg0->end;
+    index = arg0->head;
     if (motion->flags & 7) {
-        oldPosition = *(Vec3f *)((u32)points + arg0->start * 0x14);
+        oldPosition = *(Vec3f *)((u32)points + arg0->tail * 0x14);
     }
     do {
         index--;
         if (index < 0) {
             index = arg0->capacity - 1;
         }
-        ((Game175250Point *)((u32)points + index * 0x14))->velocity -= motion->gravity * D_800BE9A4;
-        ((Game175250Point *)((u32)points + index * 0x14))->x += motion->speedX * D_800BE9A4;
-        ((Game175250Point *)((u32)points + index * 0x14))->y += ((Game175250Point *)((u32)points + index * 0x14))->velocity * D_800BE9A4;
-        ((Game175250Point *)((u32)points + index * 0x14))->z += motion->speedZ * D_800BE9A4;
-    } while (index != arg0->start);
+        ((TrailMotionPoint *)((u32)points + index * 0x14))->velocityY -= motion->gravity * D_800BE9A4;
+        ((TrailMotionPoint *)((u32)points + index * 0x14))->position.x += motion->velocityX * D_800BE9A4;
+        ((TrailMotionPoint *)((u32)points + index * 0x14))->position.y += ((TrailMotionPoint *)((u32)points + index * 0x14))->velocityY * D_800BE9A4;
+        ((TrailMotionPoint *)((u32)points + index * 0x14))->position.z += motion->velocityZ * D_800BE9A4;
+    } while (index != arg0->tail);
     if (motion->flags & 0x17) {
-        if (((Game175250Point *)((u32)points + arg0->start * 0x14))->y < oldPosition.y) {
-            position.x = ((Game175250Point *)((u32)points + arg0->start * 0x14))->x;
+        if (((TrailMotionPoint *)((u32)points + arg0->tail * 0x14))->position.y < oldPosition.y) {
+            position.x = ((TrailMotionPoint *)((u32)points + arg0->tail * 0x14))->position.x;
             position.y = oldPosition.y;
-            position.z = ((Game175250Point *)((u32)points + arg0->start * 0x14))->z;
-            if (func_15046C80(&position.x, 0, ((Game175250Point *)((u32)points + arg0->start * 0x14))->y,
-                              &arg0->collision) != 0) {
-                if (arg0->collision.kind == 3) {
-                    callback = motion->callback24;
+            position.z = ((TrailMotionPoint *)((u32)points + arg0->tail * 0x14))->position.z;
+            if (func_15046C80(&position.x, 0, ((TrailMotionPoint *)((u32)points + arg0->tail * 0x14))->position.y,
+                              &arg0->ground) != 0) {
+                if (arg0->ground.active == 3) {
+                    callback = motion->hitCallback3;
                     if (callback != 0 &&
                         D_8008A450[callback](arg0, oldPosition.x, oldPosition.y,
-                                             oldPosition.z, arg0->collision.height,
-                                             arg0->collision.data) == 0) {
+                                             oldPosition.z, arg0->ground.height,
+                                             arg0->ground.points) == 0) {
                         return 0;
                     }
                 } else {
-                    callback = motion->callback23;
+                    callback = motion->hitCallback;
                     if (callback != 0 &&
                         D_8008A430[callback](arg0, oldPosition.x, oldPosition.y,
-                                             oldPosition.z, arg0->collision.height,
-                                             arg0->collision.data) == 0) {
+                                             oldPosition.z, arg0->ground.height,
+                                             arg0->ground.points) == 0) {
                         return 0;
                     }
                 }
@@ -487,9 +423,9 @@ s32 func_15148BA4(Game175250Trail *arg0) {
     return 1;
 }
 
-s32 func_15148DE0(Game175250Trail *arg0) {
-    Game175250Motion *motion;
-    Game175250Point *points;
+s32 func_15148DE0(TrailEffect *arg0) {
+    TrailMotion *motion;
+    TrailMotionPoint *points;
     u16 step;
     u16 value;
     s32 i;
@@ -497,15 +433,15 @@ s32 func_15148DE0(Game175250Trail *arg0) {
     if (arg0->count >= 3) {
         arg0->count--;
         points = arg0->points;
-        motion = arg0->motion;
-        i = arg0->start;
+        motion = arg0->data;
+        i = arg0->tail;
         step = 0x1000 / arg0->count;
         value = (motion->flags & 0x20) ? 0x1000 : 0;
-        if (--arg0->end < 0) {
-            arg0->end = arg0->capacity - 1;
+        if (--arg0->head < 0) {
+            arg0->head = arg0->capacity - 1;
         }
-        while (i != arg0->end) {
-            points[i].phase = value;
+        while (i != arg0->head) {
+            points[i].textureOffset = value;
             if (motion->flags & 0x20) {
                 value -= step;
             } else {
@@ -519,11 +455,11 @@ s32 func_15148DE0(Game175250Trail *arg0) {
     }
     return 0;
 }
-s32 func_15148EF8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    void *temp_v1;
+s32 func_15148EF8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    TrailMotion *motion;
 
-    temp_v1 = *(void **)((u8 *)arg0 + 0x98);
-    *(u8 *)((u8 *)temp_v1 + 0x20) = 4;
+    motion = arg0->data;
+    motion->update = 4;
     return 1;
 }
 
@@ -604,16 +540,16 @@ void func_15148F1C(u8 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
     func_15147DA0(&primary, &secondary, 0, 1, 0, 0, 0, 0, 0, 0, 0,
                   &colors, 0, arg11, 1);
 }
-s32 func_151490C8(void *arg0) {
+s32 func_151490C8(TrailEffect *arg0) {
     s32 var_v1;
-    u8 *temp_v0;
+    TrailMotion *motion;
 
-    temp_v0 = *(u8 **)((u8 *)arg0 + 0x98);
-    var_v1 = *(s16 *)((u8 *)arg0 + 0x1C) * 8;
+    motion = arg0->data;
+    var_v1 = arg0->timer * 8;
     if (var_v1 >= 0x100) {
         var_v1 = 0xFF;
     }
-    *(s8 *)(temp_v0 + 0x1B) = var_v1;
+    motion->alpha = var_v1;
     // The ROM tests the stored byte unsigned (andi 0xFF; bgez), so this branch is never taken.
     if ((var_v1 & 0xFF) < 0) {
         return 0;
@@ -624,28 +560,28 @@ void func_15149104(void *arg0) {
     func_151478F4(arg0);
 }
 
-s32 func_1518C0B8(void *);
-s32 func_1518C540(void *);
-s32 func_150AED9C(void *);
-s32 func_150AF1C0(void *);
-s32 func_150C251C(void *);
-s32 func_150C1978(void *);
-s32 func_150B378C(void *);
-s32 func_151AC3CC(void *);
-s32 func_151AADBC(void *);
-s32 func_15189EBC(void *);
-s32 func_150BDB3C(void *);
-s32 func_1514B844(void *);
-s32 func_1518C57C(u8 *, s32, s32, s32, f32);
-s32 func_150DDFAC(u8 *, s32, s32, s32, f32, void *);
-s32 func_150DE12C(u8 *, s32, s32, s32, f32, void *);
-s32 func_150B37C8(void *, s32, s32, s32, f32, s32);
-s32 func_151AC408(void *, s32, s32, s32, f32, s32);
-s32 func_151DA938(u8 *, s32, s32, s32, f32, s32);
-s32 func_1518C69C(u8 *, s32, s32, s32, f32, s32);
-s32 func_151AC550(u8 *, s32, s32, s32, f32, s32);
+s32 func_1518C0B8(TrailEffect *);
+s32 func_1518C540(TrailEffect *);
+s32 func_150AED9C(TrailEffect *);
+s32 func_150AF1C0(TrailEffect *);
+s32 func_150C251C(TrailEffect *);
+s32 func_150C1978(TrailEffect *);
+s32 func_150B378C(TrailEffect *);
+s32 func_151AC3CC(TrailEffect *);
+s32 func_151AADBC(TrailEffect *);
+s32 func_15189EBC(TrailEffect *);
+s32 func_150BDB3C(TrailEffect *);
+s32 func_1514B844(TrailEffect *);
+s32 func_1518C57C(TrailEffect *, s32, s32, s32, f32);
+s32 func_150DDFAC(TrailEffect *, s32, s32, s32, f32, void *);
+s32 func_150DE12C(TrailEffect *, s32, s32, s32, f32, void *);
+s32 func_150B37C8(TrailEffect *, s32, s32, s32, f32, s32);
+s32 func_151AC408(TrailEffect *, s32, s32, s32, f32, s32);
+s32 func_151DA938(TrailEffect *, s32, s32, s32, f32, s32);
+s32 func_1518C69C(TrailEffect *, s32, s32, s32, f32, s32);
+s32 func_151AC550(TrailEffect *, s32, s32, s32, f32, s32);
 s32 func_15189FD0(s32, s32, s32, s32);
-s32 func_151DAA88(void *, s32, s32, s32, f32, s32);
+s32 func_151DAA88(TrailEffect *, s32, s32, s32, f32, s32);
 
 /*
  * This unit's complete .data section, five callback tables at

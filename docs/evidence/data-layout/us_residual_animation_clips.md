@@ -47,7 +47,7 @@ hand-written unit at `0x150A81D0` (`reference/game/us/asm/A81A0.s`,
 | flag `0x40` word at `+0xA` in the root-Z path | `0x150A8D24`, `0x150A8D5C`, `0x150A8D88` |
 | rotation word: base `& 0xFFF0`, width `& 0xF`, bit `0x10` adds a scale word (typed `base` is a multiple of 32; bit `0x10` is derived from the presence of a scale channel) | `0x150A8DFC:0x150A8E98` |
 
-**Frame fetch.** `func_1502D824` (`0x1502D824`, `src/done/game/game_58F80.c:760`) reads the limit `L`
+**Frame fetch.** `func_1502D824` (`0x1502D824`, `src/done/game/game_58F80.c:739`) reads the limit `L`
 from state `+0x18`, the position `p` from `+0x08`, the stride from descriptor byte 5 and the
 keyframe step `s` from descriptor byte 8 (`+1`). With `f = (int)p` clamped to `L - 1`:
 

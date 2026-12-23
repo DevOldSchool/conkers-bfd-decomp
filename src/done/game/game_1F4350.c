@@ -80,17 +80,17 @@ void func_151C6EA0(struct127 *arg0, u8 arg1, s32 arg2) {
 }
 s32 func_15142A5C(void *);          /* extern */
 
-s32 func_151C7038(void *arg0) {
+s32 func_151C7038(ModelEffect *arg0) {
     struct127 *target;
 
-    target = *(void **)((u8 *)arg0 + 0x7C);
+    target = arg0->actor;
     if (target->animationId.uh != 0xE9) {
         return 0;
     }
     if (func_15142A5C(target) != 0) {
-        *(s32 *)((u8 *)arg0 + 0x60) |= 0x20000;
+        arg0->flags |= 0x20000;
     } else {
-        *(s32 *)((u8 *)arg0 + 0x60) &= ~0x20000;
+        arg0->flags &= ~0x20000;
     }
     {
         f32 value = target->animation_speed * 35.0f;
@@ -100,7 +100,7 @@ s32 func_151C7038(void *arg0) {
         } else if (value < 0.0f) {
             value = 0.0f;
         }
-        *(u8 *)((u8 *)arg0 + 0x70) = value;
+        arg0->alpha = value;
     }
     return 1;
 }

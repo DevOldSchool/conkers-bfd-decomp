@@ -5220,7 +5220,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine: eight 64-bit sd $zero stores clear a table of 16-bit fields, which IDO cannot emit under the unit's -mips2 flags; not o32 compiler output.",
+        "reason": "Reviewed handwritten routine, likely rather than proven: eight 64-bit sd $zero stores clear a table of 16-bit fields, which IDO emits only at -mips3 and no GAME unit is built that way; C at -mips3 differs in 6 of 14 words (constant in $v0, not $t0, and a different store order).",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -5574,7 +5574,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine: eight 64-bit sd $zero stores clear a table of 16-bit fields and argument registers $a1-$a3 are reused as scratch; IDO cannot emit these under the unit's -mips2 flags.",
+        "reason": "Reviewed handwritten routine, likely rather than proven: eight 64-bit sd $zero stores clear a table of 16-bit fields, which IDO emits only at -mips3, and integer results are written back into $a1-$a3 with $t0-$t3 used and $t6-$t9 unnamed; same form as func_150A7C10.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -7356,7 +7356,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine on 64-bit integer instructions alone: 11 ld/dsll32/dsrl-class operations that IDO cannot emit under the unit's -mips2 flags, with a first 15 instructions identical to func_150ADA68.",
+        "reason": "Reviewed handwritten routine, likely rather than proven, on 64-bit integer instructions alone: 11 ld/dsll32/dsrl-class operations, which IDO emits only at -mips3; it rewrites $a0-$a2 in place with no temporaries, C at -mips3 differs in 15 of 18 words at best, and func_150ADAF0 keeps $t2 live across its call.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -7380,7 +7380,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine: 11 64-bit integer instructions that IDO cannot emit under the unit's -mips2 flags and an unfilled jr $ra delay slot after a movable mul.s; not o32 compiler output.",
+        "reason": "Reviewed handwritten routine, likely rather than proven: 11 64-bit integer instructions, which IDO emits only at -mips3, with a first 15 instructions identical to func_150ADA20; it starts off a 16-byte boundary in that routine's object.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -7404,7 +7404,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine: daddiu applied directly to the o32 argument register and a 64-bit sd store, which IDO cannot emit under the unit's -mips2 flags; not o32 compiler output.",
+        "reason": "Reviewed handwritten routine, likely rather than proven: daddiu applied directly to the o32 argument register and a 64-bit sd store, which IDO emits only at -mips3, then a dead addiu $a0, $zero, 0 at 0x150ADAD8 that optimised C would drop; it starts off a 16-byte boundary in func_150ADA20's object.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -89586,7 +89586,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine: absolute j to interior entries func_150184B8 and a second interior target, and addiu-from-zero register clears where IDO emits or; not o32 compiler output.",
+        "reason": "Reviewed handwritten routine: two absolute j to labels inside itself (0x1501847C, 0x150184B0), which IDO never emits, and it is the caller half of func_15018500's private contract: it stores $a3 to its home slot at 0x15018404, which only that frameless callee reads, and saves $s4-$s7 it never writes while the callee overwrites $s0-$s4. (addiu-from-zero clears also occur in matched C and are not evidence.)",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -91981,7 +91981,7 @@
           "vram": "0x150AE2A0"
         }
       },
-      "source": "src/game/game_DAFA0.c",
+      "source": "src/done/game/game_DB750.c",
       "symbol": "func_150AE2A0"
     },
     {
@@ -91999,7 +91999,7 @@
           "vram": "0x150AE35C"
         }
       },
-      "source": "src/game/game_DAFA0.c",
+      "source": "src/done/game/game_DB750.c",
       "symbol": "func_150AE35C"
     },
     {
@@ -92017,7 +92017,7 @@
           "vram": "0x150AE36C"
         }
       },
-      "source": "src/game/game_DAFA0.c",
+      "source": "src/done/game/game_DB750.c",
       "symbol": "func_150AE36C"
     },
     {
@@ -93756,7 +93756,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine: absolute j to interior entry func_150A67D0 at 0x150A6804, where a compiler would emit a PC-relative branch; not o32 compiler output.",
+        "reason": "Reviewed handwritten routine, likely rather than proven: one absolute j loop back-edge to 0x150A67D0 at 0x150A6804, which IDO never emits at any option set but GCC does; no compiler-independent marker. It reads the globals func_150183D0 sets up and repeats its bit-walk loop.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -93924,7 +93924,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine by register contract only: func_150A7A00 sets $ra to func_150A7A14 and enters here by j, and func_150A7A14 then reads $fv0/$fv1/$ft0/$a0 that this body deliberately keeps intact; no marker in its own body (extended marker).",
+        "reason": "Reviewed handwritten routine, likely rather than proven, by register contract only: func_150A7A00 sets $ra to func_150A7A14 and enters here by j, and func_150A7A14 then reads $fv0/$fv1/$ft0/$a0 that this body keeps intact; no marker in its own body beyond $t0-$t2 used with $t6-$t9 unnamed, and C at 15 IDO option sets differs in 34 of 40 words at best (extended marker).",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -94020,7 +94020,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine: eight 64-bit sd $zero stores clear a table of 16-bit fields and argument registers $a1-$a3 are reused as scratch; IDO cannot emit these under the unit's -mips2 flags.",
+        "reason": "Reviewed handwritten routine, likely rather than proven: eight 64-bit sd $zero stores clear a table of 16-bit fields, which IDO emits only at -mips3, and integer results are written back into $a1-$a3 with $t0-$t3 used and $t6-$t9 unnamed; C at -mips3 differs in 28 of 37 words.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -94116,7 +94116,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine on an extended marker: 16 single-precision operations on odd FP registers, with $f1 holding the 65536.0 scale and $f3/$f5 holding separate vertex components; IDO -mips2 o32 never allocates odd FP registers as independent singles.",
+        "reason": "Reviewed handwritten routine: twelve bare cvt.w.s conversions (first 0x150A99A8) with no cfc1/ctc1, which no compiler tested emits for C; also 22 single-precision operations on odd FP registers, which IDO never emits but GCC does at -mfp64.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -94500,7 +94500,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine: absolute j to interior entry func_150AD89C at 0x150AD7F8 and entered by fall-through from func_150AD780; not o32 compiler output.",
+        "reason": "Reviewed handwritten routine: func_150AD780 falls through into it with no return and matched C calls both entries, a bare cvt.w.s at 0x150AD818, and an absolute j to 0x150AD89C at 0x150AD7F8; not compiler output.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -98136,7 +98136,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: six CP0 writes and tlbwi install the fixed TLB entry (first mtc0 at 0x80005AB8) and the exit is jr $t0 at 0x80005AFC with no jr $ra; no C construct produces CP0 instructions.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98160,7 +98160,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: two CP0 writes (mtc0 at 0x80005B10 and 0x80005B18) and an absolute j to the interior retry entry 0x80005B3C at 0x80005B68; same object as func_80005AB0.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98184,7 +98184,7 @@
     },
     {
       "original_asm": {
-        "reason": "Handwritten bitmap initializer: in-place t0/a0 register reuse with no IDO expression temporaries",
+        "reason": "Reviewed handwritten routine by object membership: no marker in its own body, but func_80005C2C starts off a 16-byte boundary directly after it and holds 32 CP0 instructions, so both are one assembly object; the $t0/$a0 register reuse alone is not proof.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98208,7 +98208,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: 32 CP0 and TLB instructions (first mfc0 at 0x80005C3C), exit by j func_8000777C at 0x800061F0, $ra saved at 0x0($sp) at 0x80005E30, $sp reloaded in the body and $gp written at 0x80006000; not o32 compiler output.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98232,7 +98232,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: seven CP0 and tlbwi instructions (first mfc0 at 0x800061F8) and a trapping addi at 0x80006224; no C construct produces them.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98256,7 +98256,7 @@
     },
     {
       "original_asm": {
-        "reason": "Handwritten decompression-family wrapper: 0x10 frame with ra at sp+0 (no o32 outgoing-argument area)",
+        "reason": "Reviewed handwritten wrapper: 0x10 frame with $ra saved at 0x0($sp) at 0x80006244, inside the o32 outgoing-argument area that every compiled calling function reserves; same object as func_8000625C and func_8000632C, which start off a 16-byte boundary after it.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98280,7 +98280,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: saves and restores $gp and $fp in its 0xA88 frame for callees that use them as working registers (0x80006284, 0x80006314), reads $f17 after jal func_8000632C with no new definition (0x800062EC) and uses an absolute j to the interior entry 0x800062F0; custom register convention, not o32 C.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98304,7 +98304,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: no frame of its own, saves $ra in the caller's frame at 0xA6C($sp), clears $gp and $fp as working registers (0x80006334, 0x80006338) and decrements $s7 without saving it; custom register convention, not o32 C.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98328,7 +98328,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: reads $fp and $s7 with no definition (0x80006384, 0x80006390), overwrites $s7, $fp and $gp without saving them, saves $ra in the caller's frame at 0xA68($sp) and uses three absolute j to the interior epilogue 0x80006418; custom register convention, not o32 C.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98352,7 +98352,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: reads $fp, $s7 and $s6 with no definition (first 0x80006430), overwrites $s7, $fp and $gp without saving them (25 and 12 writes) and uses four absolute j to the interior entry 0x80006750; custom register convention, not o32 C.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98376,7 +98376,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: takes its inputs from $f16, $f17 and $f18 by mfc1 with no definition (0x80006828-0x80006830), reads and overwrites $fp, $s7 and $gp without saving them; custom register convention, not o32 C.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98400,7 +98400,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine by object membership: no frame of its own, saves $ra and $s6 in the caller's frame at 0xA44($sp) and 0xA74($sp); it starts off a 16-byte boundary inside the object of func_80006380 and func_80006424, which read and overwrite $fp, $s7 and $gp unsaved.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98424,7 +98424,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: parks $s0-$s7, $fp and $gp in FP registers by mtc1 with no frame (first 0x80006970), overwrites them without a stack save, eight 64-bit sd stores and six absolute j to interior entries; custom register convention, not o32 C.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98448,7 +98448,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: takes its inputs from $f16, $f17 and $f18 by mfc1 with no definition (0x80006E00-0x80006E08), overwrites $s0-$s4, $fp and $gp without saving them and uses two absolute j to the interior loops 0x80006E2C and 0x80006E30; custom register convention, not o32 C.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98472,7 +98472,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine by object membership: passes three extra arguments to func_8000696C in $t7, $t8 and $t9 (0x80007144-0x80007150), which that routine reads with no definition; it starts off a 16-byte boundary directly after func_80006E00, which overwrites $s0-$s4, $fp and $gp unsaved, so both are one assembly object.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98496,7 +98496,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten exception entry: nine CP0 instructions (first mfc0 at 0x800071EC), jr $k0 at 0x800071D8, $k0/$k1 used throughout, exits by j to func_8000777C and func_80007A38 with no jr $ra, 42 64-bit ld/sd; Rare's changed copy of libultra's __osException.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98520,7 +98520,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: two CP0 reads (0x80007794, 0x800078BC), exits by j func_80007A38 with no jr $ra, the interior entry 0x800077B8 returns through jr $s2 at 0x80007874, $k0/$k1 used; Rare's changed copy of libultra's fatal path and __osEnqueueAndYield.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98592,7 +98592,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: restores a thread context and leaves by eret at 0x80007BF4, with mtc0 at 0x80007A88 and 0x80007B14, $k0/$k1 used throughout and 31 64-bit ld; the interior helper 0x80007C04 returns through jr $t3 at 0x80007C64; Rare's changed copy of libultra's __osDispatchThread.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98616,7 +98616,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: seven trapping addi (first 0x80007C74), returns through jr $a1 at 0x80007CBC and 0x80007D20 with no jr $ra, and reads $t1 after a call with no new definition (0x80007CA8); custom register convention, not o32 C.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98640,7 +98640,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed privileged or shared-frame/custom-register ABI with retained interior entries",
+        "reason": "Reviewed handwritten routine: syscall at 0x80007DA0, which no C construct produces.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -98664,7 +98664,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed diagnostic custom-register ABI and retained interior entries",
+        "reason": "Reviewed handwritten diagnostic routine: ten trapping addi (first 0x80007E44), a cache instruction at 0x800080CC, $k0 read with no definition (0x80007E38), $sp replaced in the body (0x80007F00, 0x80008100) and callee-saved registers overwritten unsaved; not o32 compiler output.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/main/main_handwritten_family_boundaries.md"
       },
@@ -99483,6 +99483,150 @@
       },
       "source": "src/debugger/tlb.c",
       "symbol": "func_16003650"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 32,
+          "state": "matched",
+          "symbol": "func_800038C0",
+          "vram": "0x800038C0"
+        }
+      },
+      "source": "src/done/main/init_38C0.c",
+      "symbol": "func_800038C0"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 16,
+          "state": "matched",
+          "symbol": "func_800039B0",
+          "vram": "0x800039B0"
+        }
+      },
+      "source": "src/done/main/init_39B0.c",
+      "symbol": "func_800039B0"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 296,
+          "state": "matched",
+          "symbol": "func_800050A0",
+          "vram": "0x800050A0"
+        }
+      },
+      "source": "src/done/main/init_50A0.c",
+      "symbol": "func_800050A0"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 32,
+          "state": "matched",
+          "symbol": "func_800051C8",
+          "vram": "0x800051C8"
+        }
+      },
+      "source": "src/done/main/init_50A0.c",
+      "symbol": "func_800051C8"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 48,
+          "state": "matched",
+          "symbol": "func_800051E8",
+          "vram": "0x800051E8"
+        }
+      },
+      "source": "src/done/main/init_50A0.c",
+      "symbol": "func_800051E8"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 128,
+          "state": "matched",
+          "symbol": "func_80005218",
+          "vram": "0x80005218"
+        }
+      },
+      "source": "src/done/main/init_50A0.c",
+      "symbol": "func_80005218"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 8,
+          "state": "matched",
+          "symbol": "func_80005298",
+          "vram": "0x80005298"
+        }
+      },
+      "source": "src/done/main/init_50A0.c",
+      "symbol": "func_80005298"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 720,
+          "state": "matched",
+          "symbol": "func_800052A0",
+          "vram": "0x800052A0"
+        }
+      },
+      "source": "src/done/main/init_50A0.c",
+      "symbol": "func_800052A0"
     }
   ],
   "schema_version": 1
