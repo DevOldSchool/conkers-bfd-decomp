@@ -464,11 +464,11 @@ void func_1512B100(struct108 *arg0) {
     s32 flags;
 
     base = arg0;
-    state = base->unk2C;
+    state = base->movementMode;
     if ((state & ~0x100) && (D_800BEAC0 == 0) && (D_800C3671 == 0)) {
         if (state != 0x40) {
             flags = base->unk84;
-            if ((flags & 8) && !(flags & 0x200) && (base->unk23C == 0)) {
+            if ((flags & 8) && !(flags & 0x200) && (base->snapUpdates == 0)) {
                 flags = base->unk5F0;
                 if (!(flags & 0x80) && !(flags & 0x40)) {
                     func_1512AD54((Game157840Owner *)arg0);
@@ -477,8 +477,8 @@ void func_1512B100(struct108 *arg0) {
             }
         }
         base->unk_5F8 = 1;
-        base->unk5FC = 2;
-        base->unk5FE = 0x3C;
+        base->clearDepthFrames = 2;
+        base->blockedTicksLeft = 0x3C;
     }
 }
 s32 func_1512B630(void *, u8 *, s32, s32, s32, s32);
@@ -533,15 +533,15 @@ void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 s32 func_1512B53C(struct108 *arg0) {
-    if (arg0->unk5FC != 0) {
+    if (arg0->clearDepthFrames != 0) {
         s32 i;
 
         arg0->unk_5F8 = 1;
-        for (i = 0; i < D_800BE628[arg0->unk23D].width; i++) {
-            arg0->unk8BC[i] = 0xFFFC;
+        for (i = 0; i < D_800BE628[arg0->viewIndex].width; i++) {
+            arg0->rowDepths[i] = 0xFFFC;
         }
-        arg0->unk_60C = 0.0f;
-        arg0->unk5FC -= 1;
+        arg0->depthScanRadius = 0.0f;
+        arg0->clearDepthFrames -= 1;
         return 1;
     }
     return 0;
@@ -841,20 +841,20 @@ void func_1512C068(struct108 *arg0) {
     f32 var_fa1;
     s32 temp_v0;
 
-    if (arg0->unk390 < 180.0f) {
+    if (arg0->relativeYaw < 180.0f) {
         var_fa1 = 2.0f;
     } else {
         var_fa1 = -2.0f;
     }
-    temp_v0 = arg0->unk2C;
+    temp_v0 = arg0->movementMode;
     if ((temp_v0 != 0x80) && (temp_v0 != 0x40)) {
-        temp_fv1 = arg0->position.x - arg0->unk2BC.x;
-        temp_fa0 = arg0->position.z - arg0->unk2BC.z;
+        temp_fv1 = arg0->position.x - arg0->lookAt.x;
+        temp_fa0 = arg0->position.z - arg0->lookAt.z;
         temp_fv0 = sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0));
-        arg0->unk_370 = temp_fv0;
+        arg0->distance = temp_fv0;
         if (temp_fv0 < 42.0f) {
-            arg0->unk384 = arg0->unk37C - 45.0f * var_fa1;
-            arg0->unk5CC = 0.0f;
+            arg0->controlYaw = arg0->yaw - 45.0f * var_fa1;
+            arg0->controlYawFraction = 0.0f;
             func_15123A54((u8 *)arg0);
             arg0->unk240 |= 2;
         }

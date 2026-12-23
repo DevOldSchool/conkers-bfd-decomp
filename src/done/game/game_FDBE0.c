@@ -41,7 +41,7 @@ void func_150D0730(s32 arg0) {
         D_800D98F0 = (func_150ADA20() & 0x7F) + 0x80;
         random = func_150ADA20();
         func_10010F88((random % 3U) + 0x6C, 0x5DC0U, 0, 0, 0,
-                      D_800D3098[selected].unk0, D_800D3098[selected].unk_2,
-                      D_800D3098[selected].unk4, 0x320, 0x5DC);
+                      D_800D3098[selected].x, D_800D3098[selected].y,
+                      D_800D3098[selected].z, 0x320, 0x5DC);
     }
 }

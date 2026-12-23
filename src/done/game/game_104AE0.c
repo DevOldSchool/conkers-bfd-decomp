@@ -151,16 +151,16 @@ void func_150D7928(struct127 *actor) {
             variant = info->id;
         }
     }
-    actor->unkB0 = 0x19;
-    if (actor->unkE4 != 0) {
-        actor->unk90 = actor->unkE4;
+    actor->floatWeight = 0x19;
+    if (actor->collisionRadius != 0) {
+        actor->unk90 = actor->collisionRadius;
     }
-    if (actor->unk13C != 0 && D_800CC2D0[target].unk31C->unk4E != 0) {
+    if (actor->carriedActor != 0 && D_800CC2D0[target].extension->unk4E != 0) {
         other = &D_800CC2D0[target];
-        heading = other->unk7A;
-        actor->unkE4 = 0;
-        actor->unk180 = other->unk180;
-        actor->unk184 = other->unk184;
+        heading = other->facingAngle;
+        actor->collisionRadius = 0;
+        actor->groundY = other->groundY;
+        actor->groundMaterial = other->groundMaterial;
         dst = (s16 *)&actor->unk18C;
         src = (s16 *)&other->unk18C;
         for (j = 0; j < 9; j++) {
@@ -168,61 +168,61 @@ void func_150D7928(struct127 *actor) {
         }
         actor->gravity = 6.0f;
         turn = other->unk_54 * 0.45f;
-        actor->unk44 = other->unkC4;
+        actor->unk44 = other->roll;
         if (type == 0x7F) {
             other->immune = 0x14;
-            other->unk184 &= ~0x1F;
-            other->unk184 |= 4;
+            other->groundMaterial &= ~0x1F;
+            other->groundMaterial |= 4;
             actor->y_position = other->y_position;
             actor->x_position += (other->x_position - actor->x_position) * 0.5f;
             actor->z_position += (other->z_position - actor->z_position) * 0.5f;
             other->disable_jump = 0xA;
-            if (((Game104AE0State *)other->unk31C)->unk_4F == 2) {
+            if (((Game104AE0State *)other->extension)->unk_4F == 2) {
                 minSpeed = other->unk44 * 1.35f;
                 if (speed < minSpeed) {
                     speed = minSpeed;
                 }
-                other->unkAA = 0x46;
+                other->speedPercent = 0x46;
             }
         } else {
             actor->y_velocity = 0.0f;
         }
         old = actor->unk21C;
         actor->unk21C += (s16)(heading - old) / 3;
-        actor->unk7A = old;
-        actor->unk76 = old;
+        actor->facingAngle = old;
+        actor->moveAngle = old;
         actor->xz_velocity = other->xz_velocity;
-        if (actor->unkD0 != 0) {
+        if (actor->attackMoveIndexPlusOne != 0) {
             func_1505C7D8(actor, D_800C3E78);
         }
     } else {
-        actor->unk21C = actor->unk7A;
-        if (actor->unk13C != 0) {
+        actor->unk21C = actor->facingAngle;
+        if (actor->carriedActor != 0) {
             if (D_800CC2D0[target].stunned != 0) {
                 actor->target_speed = 15.0f;
                 actor->y_velocity = 80.0f;
             }
-            actor->unk13C = 0;
+            actor->carriedActor = 0;
         }
         target = D_800C3E78;
-        actor->unk65 = 0;
-        actor->unkE4 = actor->unk90;
+        actor->parentIndexPlusOne = 0;
+        actor->collisionRadius = actor->unk90;
         func_1505A3A8(0.0f, actor, 0.0f, 0.5f, 1);
         savedSpeed = actor->xz_velocity;
         actor->stunned = 0x1E;
         func_15059140(actor);
         actor->xz_velocity = savedSpeed;
-        turn = (actor->unkC4 - actor->unk44) * 0.8f;
-        if (actor->unk232 == 4) {
+        turn = (actor->roll - actor->unk44) * 0.8f;
+        if (actor->scriptKey == 4) {
             if (type == 0x48) {
-                D_800CC2D0[0].unk1E4 = 1;
+                D_800CC2D0[0].zoneSetId = 1;
             }
             if (func_15052F9C(actor, 50.0f, 0x17, 4, 0, 5, 0, 0, 0, 0) != 0) {
                 return;
             }
         } else {
             for (i = 0; i != 2; i++) {
-                if (D_800CC2D0[i].interaction_state == 1 && D_800CC2D0[i].unk31C->unk78 == 0 && D_800CC2D0[i].unk31C->unk11A == 0 &&
+                if (D_800CC2D0[i].interaction_state == 1 && D_800CC2D0[i].extension->currentAction == 0 && D_800CC2D0[i].extension->actionStage == 0 &&
                     ((1 << i) & D_800CC268) && D_800CC2D0[i].y_velocity < 0.0f) {
                     actor->unk124 = i;
                     lift = 39.0f;
@@ -236,22 +236,22 @@ void func_150D7928(struct127 *actor) {
         }
     }
     actor->immune = 0xFF;
-    actor->unk28 = actor->y_position - actor->unk180;
+    actor->heightAboveGround = actor->y_position - actor->groundY;
     if (type == 0x48) {
         if (variant == 0x7A) {
-            f32 base = actor->unk180 + 180.0f;
+            f32 base = actor->groundY + 180.0f;
 
             actor->unkF8 |= 0x10000;
             func_15058EA4(actor, base + 10.0f, 1.2f, base, -1.1f, 4.0f, -4.0f);
-            if (actor->unk13C != 0) {
-                D_800CC2D0[actor->unk124].unkCC = 0x1E;
+            if (actor->carriedActor != 0) {
+                D_800CC2D0[actor->unk124].rootOffsetY = 0x1E;
             }
-            actor->unkC4 = -actor->y_velocity;
-            actor->unk40 = actor->unk7A * 0.005493164f;
+            actor->roll = -actor->y_velocity;
+            actor->yaw = actor->facingAngle * 0.005493164f;
         }
     } else {
         func_1506B100(0, 2.0f, 4.0f);
-        if (actor->unk28 > 75.0f) {
+        if (actor->heightAboveGround > 75.0f) {
             if (actor->unk102 < 0x1E) {
                 actor->unk102++;
             }
@@ -260,11 +260,11 @@ void func_150D7928(struct127 *actor) {
         }
         if (actor->unk102 >= 0xB) {
             other = &D_800CC2D0[target];
-            if (other->unk28 == 0.0f || actor->in_water != 0 ||
-                (actor->unk124 != 0 && ((Game104AE0State *)other->unk31C)->unk_4F == 2)) {
-                if (actor->unk13C != 0) {
-                    D_800CC2D0[actor->unk124].unkCC = 0;
-                    D_800CC2D0[actor->unk124].unk31C->unk4E = 0;
+            if (other->heightAboveGround == 0.0f || actor->in_water != 0 ||
+                (actor->unk124 != 0 && ((Game104AE0State *)other->extension)->unk_4F == 2)) {
+                if (actor->carriedActor != 0) {
+                    D_800CC2D0[actor->unk124].rootOffsetY = 0;
+                    D_800CC2D0[actor->unk124].extension->unk4E = 0;
                     D_800CC2D0[actor->unk124].in_water = 0;
                     D_800CC2D0[actor->unk124].gravity = 4.0f;
                 }
@@ -276,27 +276,27 @@ void func_150D7928(struct127 *actor) {
         if (actor->y_scale < 1.0f) {
             actor->y_scale += 0.05f;
         }
-        if (actor->unk28 == 0.0f) {
+        if (actor->heightAboveGround == 0.0f) {
             actor->target_speed = 0.0f;
             actor->unk_BC *= 0.5f;
         }
         if (actor->target_speed == 0.0f) {
-            actor->unkC4 = actor->unk44 + turn;
+            actor->roll = actor->unk44 + turn;
         } else {
-            actor->unkC4 += actor->target_speed;
-            if (actor->unkC4 < 0.0f) {
-                actor->unkC4 += 360.0f;
-            } else if (actor->unkC4 > 360.0f) {
-                actor->unkC4 -= 360.0f;
+            actor->roll += actor->target_speed;
+            if (actor->roll < 0.0f) {
+                actor->roll += 360.0f;
+            } else if (actor->roll > 360.0f) {
+                actor->roll -= 360.0f;
             }
         }
-        if (actor->unk13C != 0) {
-            actor->unk_C8 = (s16)(fabsf(actor->unkC4 * 0.7f) + 44.0f);
-            D_800CC2D0[actor->unk124].unkCC = (s16)(actor->unk_C8 + 44) * actor->y_scale;
+        if (actor->carriedActor != 0) {
+            actor->modelOffsetY = (s16)(fabsf(actor->roll * 0.7f) + 44.0f);
+            D_800CC2D0[actor->unk124].rootOffsetY = (s16)(actor->modelOffsetY + 44) * actor->y_scale;
         } else {
-            actor->unk_C8 = 44.0f;
+            actor->modelOffsetY = 44.0f;
         }
-        if (0.2f < speed && actor->unk28 < 10.0f && actor->health != 0 && D_800C35EA[0] != 1) {
+        if (0.2f < speed && actor->heightAboveGround < 10.0f && actor->health != 0 && D_800C35EA[0] != 1) {
             volume = 1000.0f * speed;
             if (volume > 0x4650) {
                 volume = 0x4650;
@@ -309,7 +309,7 @@ void func_150D7928(struct127 *actor) {
         } else {
             func_100109D0((s32)actor);
         }
-        func_15052490(actor, actor->unk76, speed, 0.55f);
+        func_15052490(actor, actor->moveAngle, speed, 0.55f);
     }
     func_150535F4(actor);
 }

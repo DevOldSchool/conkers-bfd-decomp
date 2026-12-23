@@ -44,7 +44,7 @@ void func_151A6B68(struct127 *arg0, s32 arg1) {
     } else {
         actor_index = -1;
     }
-    func_1505D024(arg0, 0x60034, arg0->unk7A, actor_index);
+    func_1505D024(arg0, 0x60034, arg0->facingAngle, actor_index);
 }
 
 Game1D3FC0Node *func_151A6BD8(s32 arg0) {

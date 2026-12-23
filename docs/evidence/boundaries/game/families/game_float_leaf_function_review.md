@@ -3,8 +3,9 @@
 Evidence kind: `structural_analysis`.
 
 **These five functions are recorded as `original_asm` provisionally, by maintainer
-decision of 2026-12-22, and are to be rechecked.** None of them carries a marker
-accepted in the [per-function review](game_raw_handwritten_function_review.md#markers).
+decision of 2026-12-22.** They were rechecked on 2026-12-23 without a change of status.
+None of them carries a marker accepted in the
+[per-function review](game_raw_handwritten_function_review.md#markers).
 That review left them as `raw_asm`, and its marker list is unchanged. The register
 use described below is an observation, not a marker or a rule. The decision covers
 these five only and sets no precedent for any other function.
@@ -15,11 +16,18 @@ these five only and sets no precedent for any other function.
 | `func_150A7DA0` | `game_D5250` | `0x150A7DA0` | 80 | translation matrix | literal 1.0 held in `$f4` for four stores |
 | `func_150AD900` | `game_DADB0` | `0x150AD900` | 48 | dot product | in-place `mul.s` on `$f4` and `$f8` |
 | `func_150AD930` | `game_DADB0` | `0x150AD930` | 48 | vector length | in-place `mul.s` on `$f4` |
-| `func_150AD8B0` | `game_DAD60` | `0x150AD8B0` | 80 | cross product | four pointer loads in `$f4`-`$f10`, each read twice; weaker |
+| `func_150AD8B0` | `game_DAD60` | `0x150AD8B0` | 80 | cross product | four pointer loads in `$f4`-`$f10`, each read twice |
 
 The tool's ROM proof shows that each listing assembles to the ROM's bytes. It does
 not show who wrote the code. The classification gives no C-match credit and cannot
 complete a C source unit.
+
+## Recheck of 2026-12-23
+
+No natural C matches any of the five, and none was changed. The result is narrower than
+"handwritten": **the register use excludes the IDO 5.3 C tested here, not every
+compiler.** Hand assembly is inferred from the neighbouring routines. The status stays
+provisional until the maintainer rules on it.
 
 ## Observations
 
@@ -27,18 +35,60 @@ In IDO 5.3, uopt gives variables `$f0`, `$f2` and `$f12`-`$f18` among the
 caller-saved float registers. `$f4`-`$f10` are ugen's expression temporaries, and a
 freed one goes to the back of its list. as1 can rename registers afterwards.
 
-- **Matrix leaves.** `mtc1 $at, $f4` (`0x150A7BC4`, `0x150A7DA4`) is the only
-  definition of `$f4`, which is then stored through `$a0` at `+0x0`, `+0x14`,
-  `+0x28` and `+0x3C`, the last in the `jr $ra` slot. `$f0`, `$f2` and `$f12`-`$f18`
-  stay free. Every C form tried at `-O2` or `-O3` that kept one copy of the literal
-  put it in `$f0` or `$f2`.
-- **Vector leaves.** `mul.s $f4, $f4, $f6` (`0x150AD918`), `mul.s $f8, $f8, $f10`
-  (`0x150AD924`) and `mul.s $f4, $f4, $f4` (`0x150AD948`) overwrite a register they
-  read, although neither function names `$f12`-`$f18`.
-- **Cross product.** `$f4`, `$f6`, `$f8` and `$f10` are loaded through pointers at
-  `0x150AD8B8`-`0x150AD8CC` and each is read twice, with no reload and no stack store.
+### Matrix leaves: `func_150A7BC0`, `func_150A7DA0`
 
-Counts over the ROM words of all 5,406 matched US functions, for context:
+- `mtc1 $at, $f4` (`0x150A7BC4`, `0x150A7DA4`) is the only definition of `$f4`, which
+  is then stored through `$a0` at `+0x0`, `+0x14`, `+0x28` and `+0x3C`, the last in the
+  `jr $ra` slot. `$f0`, `$f2` and `$f12`-`$f18` stay free.
+- In the C compiled for the recheck, a literal kept for all four stores was in `$f0` or
+  `$f2`, or in `$f12` or `$f14` with a stack store. It was never in `$f4`. An earlier
+  trial at `-O1` did share one in `$f4`, with a visible stack store.
+- **The register is most of the case.** An earlier C form with a volatile matrix, at `-O2`
+  without `-g3`, gives the ROM's instructions in order and differs only in using `$f0`.
+- Without `-g3`, simple C also loses the ROM's store order: the integer stores move ahead
+  of the float stores. With `-g3`, adding the unreachable tail used for `func_150A7CB0`
+  fills the last slot but keeps `$f0` and leaves a `nop` after `mtc1`, where the ROM has
+  a store. That tail therefore does not explain these two.
+- The zeros are stored with `sw $zero`. IDO stored `0.0f` to a float field with `swc1` in
+  every form tried, so C would need integer zeros beside float ones in one matrix.
+- `func_150A7DA0` stores `$a1`-`$a3` as they arrive. Its callers pass floats: 4 of 6 call
+  sites fill at least one of the three with `mfc1`, and the other 2 load them from memory.
+  With `f32` parameters no form tried stored all three raw.
+
+### Vector leaves: `func_150AD900`, `func_150AD930`
+
+- `mul.s $f4, $f4, $f6` (`0x150AD918`), `mul.s $f8, $f8, $f10` (`0x150AD924`) and
+  `mul.s $f4, $f4, $f4` (`0x150AD948`) overwrite a register they read, although neither
+  function names `$f12`-`$f18`. No C form tried did that.
+- For `func_150AD930`, plain assembly text (three loads, three multiplies, two adds,
+  square root) gives the ROM's bytes through IDO's own assembler, including the `nop` at
+  `0x150AD944`. That needs `-mips1 -Wab,-r4300_mul`; the GAME units use `-mips2`, where no
+  order tried did. Those flags do not reproduce the other four from the text orders tried.
+
+### Cross product: `func_150AD8B0`
+
+- `$f4`, `$f6`, `$f8` and `$f10` are loaded through pointers at `0x150AD8B8`-`0x150AD8CC`
+  and each is read twice, with no reload and no stack store. The products use
+  `$f12`-`$f18`.
+- IDO at `-O2` and `-O3` does the opposite: the six inputs take `$f0`, `$f2` and
+  `$f12`-`$f18`, and the products take `$f4`-`$f10`.
+
+### Assembler renaming does not explain the registers
+
+ugen's text was compared with the finished object for 5,349 compiled functions, of which
+2,377 use float registers. The finer comparison covered the 6,515 blocks that could be
+aligned.
+
+- as1 renamed about 260 values in some 40 functions. **It can create in-place
+  operations:** 18 arithmetic results reused a source register although a higher one was
+  free, as in `func_15107B78`.
+- Renamed loads and literals took the highest free register in 150 of 151 cases. The
+  exception was an alignment error.
+- All five functions load or create values in `$f4` and up while higher registers are
+  free, so renaming does not give their assignments. This also covers `func_150AD8B0`,
+  which the first version of this note left open.
+
+### Counts over the ROM words of the matched US functions, for context
 
 | Pattern | Matched functions |
 | --- | ---: |
@@ -49,42 +99,63 @@ Counts over the ROM words of all 5,406 matched US functions, for context:
 | Pointer load in `$f4`-`$f10` read twice or more in a block | 4 |
 | Four such loads in one block (as in the cross product) | 0 |
 
+Among the 95 other `original_asm` functions one has the vector leaves' pattern:
+`func_150AA5A8`, a reviewed handwritten routine in the same region.
+
 The zeros are weak evidence. Only 31 matched functions compute into `$f4`-`$f10` with
 no `cvt` and no high register named, and only 35 shared literals occur in matched
 functions without a high register.
 
+## The last `jr $ra` slot
+
+All five fill it, and so does `func_150A7CB0`. Of the other 1,216 matched GAME functions
+without a frame, 1,215 have a `nop` there and one, `func_151733D8`, does not. At least
+158 of the `nop`s say nothing, because those functions are empty or end in a block that
+is only the return.
+
+This shows that the six are not normal C at the GAME flags (`-O2 -g3`). It is not evidence
+against C in general:
+
+- Without `-g3`, 681 of the 1,214 GAME functions without a frame that were recompiled
+  fill the slot.
+  `init_3920.c` is a MAIN unit built that way; no GAME unit is.
+- With `-g3`, a function with an unreachable exit also fills it. The C recorded for
+  `func_151733D8` and `func_150A7CB0` has one.
+
+## `func_150A7CB0`
+
+The scale matrix sits between the two matrix leaves and is recorded as matched C
+(`MATCH-PENDING`), because its bytes need an invented unreachable tail. The recheck did not
+change that. No natural C was found, with or without `-g3`.
+
+- **For assembly:** the filled last slot, integer zeros beside a float one, and
+  `$a1`-`$a3` stored raw although 5 of its 10 call sites pass all three from float
+  registers. Its form follows the two matrix leaves. The fixed-point versions on either
+  side, `func_150A7C10` and `func_150A7D00`, are accepted handwritten routines.
+- **Against:** nothing in its registers. The literal in `$f4` is used once, which is what
+  IDO does. Its case is context, and weaker than that of the other five.
+
 ## Limits
 
-- **Only IDO 5.3 was tested.** Another compiler is not excluded.
-- **as1's renaming order was measured, not read from its source.** In the traced runs
-  it took the highest free register first. The case for the vector and matrix leaves
-  depends on that.
-- **`func_150AD8B0` is the weakest.** It names every even register up to `$f18`, so
-  as1 renaming is not excluded. Two matched functions (`func_15020388`,
-  `func_15166268`) also read such a register twice without a stack store.
-- **For the matrix leaves the register is the whole case.** A C form with a volatile
-  matrix, at `-O2` without `-g3`, gives the ROM's instructions in order and differs
-  only in using `$f0`. At `-O1`, C does share a literal in `$f4`, with a visible stack
-  store.
-- **The filled last `jr $ra` slot proves nothing.** Three matched functions have one
-  that does more than release the frame: `func_151733D8`, `func_80003920` and
-  `func_150A7CB0`.
-- **The neighbours are context only.** 65 routines from `0x150A3A70` to `0x150AE2A0`
-  were already `original_asm`, but `func_150A7CB0`, the scale matrix between the two
-  matrix leaves, has byte-identical C. That C needs an invented
-  unreachable tail, so it is `MATCH-PENDING` under the code rules and does not settle
-  the origin of the others.
+- **Only IDO 5.3 was run.** For `func_150AD900` and `func_150AD930`, a GCC 2.x compiler is
+  a serious alternative by reasoning alone: registers taken from the lowest up, results
+  written in place, a filled slot, and a `nop` between multiplies. It fits
+  `func_150AD8B0` less well, and the matrix leaves poorly, because a single float value
+  would be expected in `$f0`.
+- **as1's renaming order was measured, not read from its source.** 676 functions whose
+  block counts differ between text and object were left out of the finer comparison.
+- **At `-O1`, C can hold twice-read pointer loads in some of `$f4`-`$f10`.** The statement
+  on the cross product is limited to `-O2` and `-O3`.
+- **The neighbours are context only.** 65 routines from `0x150A3A70` to `0x150AE2A0` were
+  already `original_asm`.
+- **No caller helps.** None of the six is called from a handwritten routine, so no caller
+  shows a register contract outside o32.
 
-## What a recheck should look at
+## What a later recheck should look at
 
-- as1's register renaming in its source or binary: is the highest free register really
-  always first, and can it produce the in-place operations here?
-- Whether renaming can give the register assignment of `func_150AD8B0`.
-- A C form that shares a literal in `$f4` without a stack store. One example would
-  remove the case for both matrix leaves.
-- Other compilers and flags: other IDO versions, and per-unit flags without `-g3`.
-- Whether the invented tail of `func_150A7CB0` points to a construct that also explains
-  the matrix leaves.
+- A GCC 2.x compiler with a VR4300 multiply workaround, first on `func_150AD930` and
+  `func_150AD900`.
+- IDO 7.1, for all five.
 - The last C candidates and their scores. They were removed from the active sources
   with this classification and remain in Git at `3cfed773`: `func_150A7BC0` 145,
   `func_150A7DA0` 145, `func_150AD8B0` 490, `func_150AD900` 660, `func_150AD930` 320.

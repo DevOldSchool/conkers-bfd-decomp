@@ -279,8 +279,8 @@ void func_150F4DEC(u8 *arg0) {
     if (state->callback != -1 && D_80088B38[state->callback]() == 0) return;
     state->pending += (0.051000003f + func_150ADA68() * 0.15300001f) * D_800BE9A4;
     if (state->pending > 1.0f) {
-        camera = func_15144B34(state->owner->unk23D);
-        base = (state->owner->unk380 + 180.0f) * 0.7111111f;
+        camera = func_15144B34(state->owner->viewIndex);
+        base = (state->owner->viewYaw + 180.0f) * 0.7111111f;
         do {
             func_15143874(base + 0x15, func_150ADA68() * 381 + 254.0f, &first.x, &first.z);
             first.y = func_150ADA68() * 212.0f + -133.0f;

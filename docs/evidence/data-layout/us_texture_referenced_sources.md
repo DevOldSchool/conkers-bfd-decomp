@@ -63,7 +63,7 @@ What is missing is only the stored selector value. Checked and negative
 blink states, the native updater `func_15061B4C`. Round 44 lead 2: a census of
 the 164 bank-0x14 event programs that the research decoder accepts (39 do not
 decode) for native slot-6 calls with literal operation 110/111
-(`func_15097A8C` cases 0x6E/0x6F; 0x6F stores `actor->unk_68[slot] = level`,
+(`func_15097A8C` cases 0x6E/0x6F; 0x6F stores `actor->textureIndex[slot] = level`,
 `0x150994A8..0x150994B4`) found five: event 164 (the landed
 `texture_event_selectors` rows) and event 79 (operation 111, slot 0 level 9
 and slot 1 level 10). None selects slot 2 with level 17-19, so no witness for

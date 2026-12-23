@@ -20,10 +20,10 @@ byte 23 a mode. Only observed low-four-bit flags are supported by this codec.
 signed action value at 24, packed parameter at 28 and mutable state at 32.
 For example, kind 2 passes the high half of the packed parameter, XYZ and
 value to `func_1000FC18`; kind 7 uses the mode and values in event calls.
-`func_150A0D8C` checks the disabled byte at 20 and consumes kind-6 strength
-from offset 16. Thus the second rotation slot also has behavior-specific
-union use; the source preserves its native float value without assigning a
-single interpretation to all behavior kinds.
+`func_150A0D8C` checks the disabled byte at 20 and passes the kind-6 float at
+offset 16 to `func_15035808`, which builds a rotation about Y from it. The
+second rotation slot is therefore a yaw there too, not a separate strength;
+`struct178.yaw` in `include/types.h` names it.
 
 Offsets 36/40/44/48 are four working rotation-cache floats. The initializer
 reads angles 12/16 and writes all four slots through the native trigonometric

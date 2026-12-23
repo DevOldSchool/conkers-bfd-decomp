@@ -531,7 +531,7 @@ void func_1517D5FC(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5) {
         arg0,
         arg1,
         arg2,
-        D_800DBFF0[arg3].unk380,
+        D_800DBFF0[arg3].viewYaw,
         arg4,
         arg5,
         D_800DDD1C >> 3);
@@ -644,7 +644,7 @@ void func_1517DE5C(void) {
         func_1517BBAC((s32)D_800CC2D0[0].x_position,
             (s32)D_800CC2D0[0].y_position,
             (s32)D_800CC2D0[0].z_position, 1500,
-            D_800DBFF0->unk380,
+            D_800DBFF0->viewYaw,
             (s32)D_800DBFF0->position.x,
             (s32)D_800DBFF0->position.y,
             (s32)D_800DBFF0->position.z);

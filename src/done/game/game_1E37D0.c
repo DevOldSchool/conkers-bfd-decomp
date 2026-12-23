@@ -34,7 +34,6 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 void func_151B6320(void *arg0, u8 arg1, s32 arg2) {
-    typedef struct { s32 words[3]; } Copy3;
     void *result;
     u8 local[0x48];
 
@@ -46,7 +45,7 @@ void func_151B6320(void *arg0, u8 arg1, s32 arg2) {
     *(s16 *)&local[0x3E] = 6;
     *(void **)&local[0] = arg0;
     local[4] = *(u8 *)((u8 *)arg0 + 0x3B);
-    *(Copy3 *)&local[8] = *(Copy3 *)&local[0x30];
+    *(Vec3f *)&local[8] = *(Vec3f *)&local[0x30];
     *(f32 *)&local[0x14] = 0.0f;
     *(f32 *)&local[0x18] = 0.0f;
     *(f32 *)&local[0x20] = -16384.0f;
@@ -86,7 +85,6 @@ typedef struct Game1B6420Actor {
 } Game1B6420Actor;
 
 s32 func_151B6420(Game1B6420Actor *actor) {
-    typedef struct { s32 words[3]; } Copy3;
     Game1B6420Record *records;
     Game1B6420Record *record;
     s32 index;
@@ -137,7 +135,7 @@ s32 func_151B6420(Game1B6420Actor *actor) {
         } while (index != actor->tail);
     }
     if (actor->count > 0) {
-        *(Copy3 *)actor->output = *(Copy3 *)records[actor->head].position;
+        *(Vec3f *)actor->output = *(Vec3f *)records[actor->head].position;
     } else {
         *(f32 *)&actor->output[0] = 0.0f;
         *(f32 *)&actor->output[1] = 0.0f;

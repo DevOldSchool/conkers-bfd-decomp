@@ -16,7 +16,7 @@ s32 func_150BA930(f32 *arg0, struct127 *arg1, Game71820Hit *arg2, s32 arg3) {
     f32 value;
 
     arg0[0] = arg1->x_position;
-    if (-9500.0f < (value = arg1->unk180)) {
+    if (-9500.0f < (value = arg1->groundY)) {
         arg0[1] = value;
     } else {
         arg0[1] = arg1->y_position;
@@ -47,7 +47,7 @@ void func_150BAA14(struct127 *arg0, u8 arg1, s32 arg2) {
     s32 angle;
     u8 found;
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     found = func_150BA930(position, arg0, &hit, arg1);
@@ -56,7 +56,7 @@ void func_150BAA14(struct127 *arg0, u8 arg1, s32 arg2) {
     if (found == 0) {
         return;
     }
-    angle = (s32)(D_800DBFF0[D_80082FA4].unk380 * 0.7111111f);
+    angle = (s32)(D_800DBFF0[D_80082FA4].viewYaw * 0.7111111f);
     func_15165F80(-1, (s32)position[0], (s32)(position[1] + 6.0f),
                  (s32)position[2], 0x19, 0x12, 0, 0xFF, 1);
     func_1514C678(position[0], position[1], position[2], func_150ADA68() * 50.0f + 40.0f,

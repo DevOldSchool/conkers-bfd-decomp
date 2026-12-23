@@ -84,7 +84,7 @@ s32 func_151C7038(void *arg0) {
     struct127 *target;
 
     target = *(void **)((u8 *)arg0 + 0x7C);
-    if (target->unk84.uh != 0xE9) {
+    if (target->animationId.uh != 0xE9) {
         return 0;
     }
     if (func_15142A5C(target) != 0) {

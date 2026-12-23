@@ -132,7 +132,7 @@ void func_150C8A68(GameF5D80RadialEffect *arg0) {
         if (arg0->emitCallback != -1) {
             arg0->pending += arg0->emissionRate * D_800BE9A4 * (6.2831855f * arg0->radius);
             while (arg0->pending > 1.0f) {
-                bias = D_800DBFF0[D_80082FA4].unk380 * 0.7111111f;
+                bias = D_800DBFF0[D_80082FA4].viewYaw * 0.7111111f;
                 angle = func_150ADA20() % 81U + bias - 0x28;
                 cosine = func_151423D8(angle - 0x40);
                 sine = func_151423D8(angle);
@@ -484,26 +484,26 @@ void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
 
     for (i = 0; i < 25; i++) {
         actor = D_800CC2D0 + i;
-        if ((actor->interaction_state != 0) && (actor->unk28 < 20.0f) &&
+        if ((actor->interaction_state != 0) && (actor->heightAboveGround < 20.0f) &&
             (actor->immune == 0) &&
             ((actor->id == 0x53) || (actor->interaction_state == 1))) {
             dx = actor->x_position - arg0->x;
             dz = actor->z_position - arg0->z;
             distance = sqrtf(dx * dx + dz * dz) - 100.0f;
-            if ((actor->id == 0x53) && (actor->unk13C == 0)) {
+            if ((actor->id == 0x53) && (actor->carriedActor == 0)) {
                 distance -= 150.0f;
             }
             delta = arg0->radius - distance;
             if ((delta >= 0.0f) && (delta < 250.0f)) {
                 if (actor->id == 0x53) {
                     actor->disable_run = 0xA;
-                    actor->unk218 = 0;
-                    actor->unk232 = 0x13;
-                    if (D_800CC2D0[actor->unk124].unk65 != 0) {
-                        actor->unk232 = 0x14;
+                    actor->scriptCommand = 0;
+                    actor->scriptKey = 0x13;
+                    if (D_800CC2D0[actor->unk124].parentIndexPlusOne != 0) {
+                        actor->scriptKey = 0x14;
                     }
                 } else {
-                    func_1505D024(actor, 0x6000E, actor->unk7A, -1);
+                    func_1505D024(actor, 0x6000E, actor->facingAngle, -1);
                 }
             }
         }
@@ -643,7 +643,7 @@ void func_150CA150(struct127 *arg0) {
             hit = 1;
             pos.y = ground.height;
         } else {
-            pos.y = arg0->unk180;
+            pos.y = arg0->groundY;
         }
         end = (u32 *)func_151942B0;
         start = (u32 *)func_15193CA0;
@@ -692,7 +692,7 @@ void func_150CA150(struct127 *arg0) {
             s16 count;
             u8 color[3];
 
-            angle = -0x40 - (arg0->unk7A >> 8);
+            angle = -0x40 - (arg0->facingAngle >> 8);
             sine = func_151423D8(angle);
             cosine = func_151423D8(angle - 0x40);
             fraction = func_150ADA68();

@@ -243,11 +243,11 @@ void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5
     scaleX *= D_800380A0;
     scaleY *= D_800380A4;
     if (arg4 != 0) {
-        scaleX *= D_800BE628[D_80082FA4].unk_1C;
-        scaleY *= D_800BE628[D_80082FA4].unk_20;
+        scaleX *= D_800BE628[D_80082FA4].zoomedSpriteScaleX;
+        scaleY *= D_800BE628[D_80082FA4].zoomedSpriteScaleY;
     } else {
-        scaleX *= D_800BE628[D_80082FA4].unk_14;
-        scaleY *= D_800BE628[D_80082FA4].unk_18;
+        scaleX *= D_800BE628[D_80082FA4].spriteScaleX;
+        scaleY *= D_800BE628[D_80082FA4].spriteScaleY;
     }
     tex = *(ResolvedTexture **)((u8 *)arg0 + 0x10);
     inv = 1.0f / arg3;

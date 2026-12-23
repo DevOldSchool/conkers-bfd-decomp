@@ -130,7 +130,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
             callbackId = list[index].callback.id;
             object->update = D_80088C90[callbackId].update;
             object->contact = D_80088C90[list[index].callback.id].contact;
-            object->unk_92 = D_80088C90[list[index].callback.id].unk_08;
+            object->contactForAllActors = D_80088C90[list[index].callback.id].unk_08;
             if (list[index].callback.id == 0x16) {
                 special = 1;
             }
@@ -143,7 +143,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
         object->unk_80.w = 0;
         object->unk_84.w = 0;
         object->sound = 0;
-        object->unk_4E = 0;
+        object->transformSource = 0;
         object->effectFlags = 0;
         object->state = 4;
         object->spinX = object->spinY = object->spinZ = 0;
@@ -151,7 +151,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
         object->alpha = 0xFF;
         object->viewAlpha[0] = object->viewAlpha[1] = object->viewAlpha[2] = object->viewAlpha[3] = 0xFF;
         object->index = index;
-        object->unk_94 = NULL;
+        object->shadow = NULL;
         object->unk_98 = 0;
         if (object->commands == NULL) {
             type = list[index].type;
@@ -181,8 +181,8 @@ void func_150039E0(s32 arg0, s32 arg1) {
                 object->materials = model->materials;
             }
             if (index >= D_800DBF00) {
-                object->unk_4C = D_800A26C0[type].unk_00;
-                object->unk_4D = D_800A26C0[type].unk_01;
+                object->hasShadow = D_800A26C0[type].unk_00;
+                object->shadowSize = D_800A26C0[type].unk_01;
                 object->width = D_800A26C0[type].unk_04;
                 object->depth = D_800A26C0[type].unk_02;
                 object->flags = D_800A26C0[type].unk_08;
@@ -197,8 +197,8 @@ void func_150039E0(s32 arg0, s32 arg1) {
                 object->width = list[index].unk_2E;
                 object->depth = list[index].unk_30;
                 object->flags = list[index].unk_32;
-                object->unk_4C = list[index].unk_2C;
-                object->unk_4D = list[index].unk_2D;
+                object->hasShadow = list[index].unk_2C;
+                object->shadowSize = list[index].unk_2D;
                 object->range = list[index].unk_40;
                 id = list[index].unk_33;
                 if (id != 0) {
@@ -261,8 +261,8 @@ void func_150039E0(s32 arg0, s32 arg1) {
             object->width = list[index].unk_2E;
             object->depth = list[index].unk_30;
             object->flags = list[index].unk_32;
-            object->unk_4C = list[index].unk_2C;
-            object->unk_4D = list[index].unk_2D;
+            object->hasShadow = list[index].unk_2C;
+            object->shadowSize = list[index].unk_2D;
             object->range = list[index].unk_40;
             id = list[index].unk_33;
             if (id != 0) {
@@ -361,7 +361,7 @@ void func_150045C4(s32 arg0) {
         if (object->update == NULL ||
             object->update == func_15116058 ||
             object->update == func_15116110) {
-            object->unk_4E = 3;
+            object->transformSource = 3;
         }
         if (!(object->flags70 & 1)) {
             func_1511490C(matrix, object);
@@ -453,67 +453,31 @@ void func_15004A4C(void) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_15004AAC(PlacedObject *arg0, s32 arg1) {
-    f32 sz;
-    f32 sx;
-    f32 sy;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 root;
-    f32 new_var;
-    s32 maxv = 0;
-    s32 off;
-    s32 len;
-    s32 val;
-    s16 *p;
-    u16 new_var2;
-    u16 cur;
-    u16 count;
+    s32 i;
+    s32 maxSquared;
+    s32 squared;
 
-    count = arg0->vertexCount;
-    new_var2 = count;
-    if (0 < ((s32)new_var2)) {
-        if ((arg0 && arg0) && arg0) {
+    maxSquared = 0;
+    for (i = 0; i < arg0->vertexCount; i++) {
+        squared = (arg0->sourceVertices[i].v.ob[0] * arg0->scaleX) * (arg0->sourceVertices[i].v.ob[0] * arg0->scaleX) +
+                   (arg0->sourceVertices[i].v.ob[1] * arg0->scaleY) * (arg0->sourceVertices[i].v.ob[1] * arg0->scaleY) +
+                   (arg0->sourceVertices[i].v.ob[2] * arg0->scaleZ) * (arg0->sourceVertices[i].v.ob[2] * arg0->scaleZ);
+        if (maxSquared < squared) {
+            maxSquared = squared;
         }
-        off = 0;
-        p = (s16 *)arg0->sourceVertices;
-        sz = arg0->scaleZ;
-        z = ((f32)p[2]) * sz;
-        sx = arg0->scaleX;
-        x = ((f32)p[0]) * sx;
-        sy = arg0->scaleY;
-        if (!arg0) {
-        }
-        len = ((s32)new_var2) * 0x10;
-        do {
-            off += 0x10;
-            z = ((f32)p[2]) * sz;
-            x = ((f32)p[0]) * sx;
-            new_var = sy;
-            y = ((f32)p[1]) * new_var;
-            val = (s32)((z * z) + ((x * x) + (y * y)));
-            if (maxv < val) {
-                maxv = val;
-            }
-            p = p + 8;
-        } while (off < len);
     }
-    if (maxv != 0) {
-        cur = arg0->width;
-        root = sqrtf((f32)maxv);
+    if (maxSquared != 0) {
+        s32 radius = sqrtf(maxSquared);
+
         if (arg0->width == 0) {
-            val = (s32)root;
-            arg0->width = (u16)val;
-            arg0->depth = (u16)val;
-            D_800BE2A2 += 1;
-            return;
+            arg0->width = radius;
+            arg0->depth = radius;
+            D_800BE2A2++;
+        } else if (arg0->width < radius || arg0->depth < radius) {
+            D_800BE2A0++;
+        } else {
+            D_800BE2A4++;
         }
-        val = (s32)root;
-        if ((((s32)cur) < val) || (((s32)arg0->depth) < val)) {
-            D_800BE2A0 += 1;
-            return;
-        }
-        D_800BE2A4 += 1;
     }
 }
 

@@ -707,7 +707,7 @@ void func_1509093C(void) {
     // RULE-EXCEPTION: compiler-deleted dead store (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no store
     // here, so its value and position are a guess. It ends the clamped value before the colour loop, so the six channel
     // values stay in registers (computed at 0x15090EBC-0x15090F50, before the loop); without it 8620. Assigning level or
-    // (level - 720) * 255 instead matches as well. The rule checker does not flag it.
+    // (level - 720) * 255 instead matches as well.
     amount = 0;
     for (i = 0; i < D_800D24C8.count; i++) {
         if (i < 208) {
@@ -895,7 +895,7 @@ Gfx *func_150918EC(Gfx *dl) {
     // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): besides the loop index, j holds the
     // unk128 bits, a model kind and the map texture. The ROM keeps each in $s1 (lbu at 0x150926F0 and 0x15092C18, the
     // D_CF2/D_CF1 address at 0x1509313C-0x15093154) but does not show which local held it: the bits in offset match as
-    // well. Locals of their own score 8979 (bits), 544 (kind) and 4041 (texture). The rule checker does not flag it.
+    // well. Locals of their own score 8979 (bits), 544 (kind) and 4041 (texture).
     s32 j;
     s32 left;
     s32 top;
@@ -1003,7 +1003,7 @@ Gfx *func_150918EC(Gfx *dl) {
                 if (D_8008FDC0 & 4) {
                     racer = &D_800CC2D0[i];
                     count = 1;
-                    kind = racer->unk31C->unk75 & 0x7F;
+                    kind = racer->extension->availableAction & 0x7F;
                     if (racer->interaction_state == 0x1F) {
                         kind = 0;
                     }
@@ -1055,7 +1055,7 @@ Gfx *func_150918EC(Gfx *dl) {
                         break;
                     case 0x32:
                     case 0x33:
-                        count = ((GameBC510Model *)racer->unk31C)->unk_1AE;
+                        count = ((GameBC510Model *)racer->extension)->unk_1AE;
                         icon = 11;
                         break;
                     case 0x40:
@@ -1071,7 +1071,7 @@ Gfx *func_150918EC(Gfx *dl) {
                         }
                         break;
                     }
-                    if (racer->unk13C != 0) {
+                    if (racer->carriedActor != 0) {
                         icon = -1;
                     }
                     if (icon >= 0) {
@@ -1135,7 +1135,7 @@ Gfx *func_150918EC(Gfx *dl) {
                 icon = -1;
                 toff = 0;
                 if (racer->interaction_state == 0x1E) {
-                    j = racer->unk31C->unk128;
+                    j = racer->extension->unk128;
                     if (j & 1) {
                         icon = 6;
                         shift = 4;
@@ -1155,14 +1155,14 @@ Gfx *func_150918EC(Gfx *dl) {
                         if (bars[i]) {}
                         flags.barMode = 1;
                         if (shift > 0) {
-                            bars[i] = ((GameBC510Model *)racer->unk31C)->unk_12C >> shift;
+                            bars[i] = ((GameBC510Model *)racer->extension)->unk_12C >> shift;
                         } else {
-                            bars[i] = ((GameBC510Model *)racer->unk31C)->unk_12C << -shift;
+                            bars[i] = ((GameBC510Model *)racer->extension)->unk_12C << -shift;
                         }
                     }
                 } else {
                     toff = 3;
-                    switch (racer->unk31C->unk75 & 0x7F) {
+                    switch (racer->extension->availableAction & 0x7F) {
                     case 0x37:
                         icon = 7;
                         break;
@@ -1174,11 +1174,11 @@ Gfx *func_150918EC(Gfx *dl) {
                         break;
                     case 0x30:
                     case 0x31:
-                        count = ((GameBC510Model *)racer->unk31C)->unk_1AE;
+                        count = ((GameBC510Model *)racer->extension)->unk_1AE;
                         icon = 6;
                         break;
                     case 0x3E:
-                        bars[i] = ((GameBC510Model *)racer->unk31C)->unk_12C >> 4;
+                        bars[i] = ((GameBC510Model *)racer->extension)->unk_12C >> 4;
                         flags.barMode = 2;
                         break;
                     }
@@ -1210,7 +1210,7 @@ Gfx *func_150918EC(Gfx *dl) {
         // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): offset held the vertical icon
         // offset above and holds the horizontal bar inset here. The ROM keeps both in $s1 (0x1509225C, 0x15092A2C) but
         // does not show which local was shared: the inset in j matches as well; a separate local scores 1039. The rule
-        // checker does not flag it.
+        // checker flags it only through this note.
         gDPPipeSync(dl++);
         { Gfx *packet = dl++; packet->words.w0 = 0xEF002C3F; packet->words.w1 = 0x0F0A4004; }
         { Gfx *packet = dl++; packet->words.w0 = 0xFCFFFFFF; packet->words.w1 = 0xFFFDF6FB; }
@@ -1240,7 +1240,7 @@ Gfx *func_150918EC(Gfx *dl) {
         { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
         { Gfx *packet = dl++; packet->words.w0 = 0xEF002C3F; packet->words.w1 = 0x00504244; }
         for (i = 0; i <= D_80082FA0; i++) {
-            j = D_800CC2D0[i].unk31C->unk75 & 0x7F;
+            j = D_800CC2D0[i].extension->availableAction & 0x7F;
             if (j == 0x26 || j == 0x3A) {
                 x = ((s32)D_800BE628[i].right - 15) << 2;
                 y = ((s32)D_800BE628[i].top + 5) << 2;
@@ -1271,7 +1271,7 @@ Gfx *func_150918EC(Gfx *dl) {
                     }
                     break;
                 }
-                for (j = 0; j < D_800CC2D0[i].unk31C->grenade_count; j++) {
+                for (j = 0; j < D_800CC2D0[i].extension->grenade_count; j++) {
                     gSPScisTextureRectangle(dl++, x, y, (rows[rowA] << 2) + x, (rows[rowB] << 2) + y,
                                             G_TX_RENDERTILE, tileS, tileT, 0x400, step);
                     x -= 0x2C;
@@ -1517,7 +1517,7 @@ Gfx *func_15093B58(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
             gDPSetCombineLERP(dl++, 1, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT, 1, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT);
             gDPSetEnvColor(dl++, 0xFF, 0x00, 0x00, 0xFF);
             camera = &D_800DBFF0[i];
-            angle = camera->unk37C * 0.01745328f;
+            angle = camera->yaw * 0.01745328f;
             sinA = func_15047D60(angle);
             cosA = func_15047C00(angle);
             if (D_800CC2D0[i].interaction_state != 0x25) {
@@ -1529,7 +1529,7 @@ Gfx *func_15093B58(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                 other = 0;
                 if (D_800CC2D0[i].camera != NULL) {
                     view = D_800CC2D0[i].camera;
-                    if (view->unk23D == 3) {
+                    if (view->viewIndex == 3) {
                         other = 1;
                     }
                 }
@@ -1554,7 +1554,7 @@ Gfx *func_15093B58(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                             team = -1;
                         } else if (actor->health == 0) {
                             team = -1;
-                        } else if ((actor->unk31C->unk75 & 0x7F) == 0x21) {
+                        } else if ((actor->extension->availableAction & 0x7F) == 0x21) {
                             team = -1;
                         }
                     }

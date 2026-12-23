@@ -178,16 +178,16 @@ void func_150E1D14(void *arg0) {
     distance = 0.0f;
     effect->lifetime -= D_800BE9E4;
     if (effect->lifetime < 0 ||
-        (effect->owner != NULL && effect->timeout != -1 && effect->owner->unk84.uh != effect->timeout)) {
+        (effect->owner != NULL && effect->timeout != -1 && effect->owner->animationId.uh != effect->timeout)) {
         func_1516972C(effect);
         return;
     }
     if (effect->mode != 0) {
         if (effect->fieldE3 == 0) {
-            if (effect->owner != NULL && effect->owner->unk1D4 != NULL && effect->owner->unique_id == effect->fieldDA) {
-                range = effect->owner->unk127;
+            if (effect->owner != NULL && effect->owner->jointMatrices != NULL && effect->owner->unique_id == effect->fieldDA) {
+                range = effect->owner->playerIndex;
                 if (range != 0xFF) {
-                    matrix = &((Mtx *)effect->owner->unk1D4)[effect->fieldE2];
+                    matrix = &((Mtx *)effect->owner->jointMatrices)[effect->fieldE2];
                     func_150A7960(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
                     func_150A7960(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
                     effect->fieldE3 = 3;
@@ -199,10 +199,10 @@ void func_150E1D14(void *arg0) {
         effect->fieldD6 -= D_800BE9E4;
         if (effect->fieldD6 < -effect->fieldD4) {
             effect->fieldD6 = effect->fieldD2;
-            if (effect->owner != NULL && effect->owner->unk1D4 != NULL && effect->owner->unique_id == effect->fieldDA) {
-                matrix = &((Mtx *)effect->owner->unk1D4)[effect->fieldE2];
+            if (effect->owner != NULL && effect->owner->jointMatrices != NULL && effect->owner->unique_id == effect->fieldDA) {
+                matrix = &((Mtx *)effect->owner->jointMatrices)[effect->fieldE2];
                 func_150A7960(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
-                range = effect->owner->unk127;
+                range = effect->owner->playerIndex;
                 func_150A7960(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
                 hitAlpha = 0.0f;
                 if (effect->fieldFD-- == 0) {
@@ -218,8 +218,8 @@ void func_150E1D14(void *arg0) {
                 }
                 surface = 0;
                 if (range != 0xFF) {
-                    if (effect->owner->unk76 - effect->owner->unk31C->unk12 == D_800D9960[range].yaw &&
-                        effect->owner->unk1D1 == D_800D9960[range].pitch) {
+                    if (effect->owner->moveAngle - effect->owner->extension->aimYawOffset == D_800D9960[range].yaw &&
+                        effect->owner->aimPitch == D_800D9960[range].pitch) {
                         effect->target_x = D_800D9960[range].x;
                         effect->target_y = D_800D9960[range].y;
                         effect->target_z = D_800D9960[range].z;
@@ -240,8 +240,8 @@ void func_150E1D14(void *arg0) {
                         }
                         hitAlpha = 1.0f;
                     } else {
-                        angle = effect->owner->unk1D1 * 200;
-                        func_1505A184(effect->owner->unk76 - effect->owner->unk31C->unk12, 2000.0f, angle * 0.005493164f,
+                        angle = effect->owner->aimPitch * 200;
+                        func_1505A184(effect->owner->moveAngle - effect->owner->extension->aimYawOffset, 2000.0f, angle * 0.005493164f,
                                       &effect->target_x, &effect->target_z, &effect->target_y);
                         effect->target_x += effect->x;
                         effect->target_y += effect->y;

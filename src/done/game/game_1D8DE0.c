@@ -27,7 +27,7 @@ void func_151AB930(struct127 *arg0) {
 
     packet.field_0 = arg0;
     packet.field_4 = arg0->unique_id;
-    packet.field_8 = arg0->unk84.uh;
+    packet.field_8 = arg0->animationId.uh;
     packet.field_C = 0.0f;
     packet.field_10 = 0.4f;
     packet.field_14 = 3.0f;

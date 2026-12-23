@@ -40,9 +40,9 @@ s32 func_150E1570(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3,
     for (index = 0; index != 25; index++, actor++) {
         if (actor->interaction_state != 0 && index != arg7 && actor->health != 0 &&
             actor->immune == 0 && index != ownerIndex) {
-            distance = func_15049440(matrix, actor->x_position, actor->y_position + (f32)actor->unkD6,
-                                    actor->z_position, (f32)actor->unkD2,
-                                    (f32)actor->unkD4, 0.0f, length, 10.0f, 10.0f);
+            distance = func_15049440(matrix, actor->x_position, actor->y_position + (f32)actor->hitCenterY,
+                                    actor->z_position, (f32)actor->hitRadius,
+                                    (f32)actor->hitHalfHeight, 0.0f, length, 10.0f, 10.0f);
             if (distance != 0 && (best == -1 || distance < bestDistance)) {
                 best = index;
                 bestDistance = distance;
@@ -51,9 +51,9 @@ s32 func_150E1570(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3,
     }
     if (best != -1) {
         actor = &D_800CC2D0[best];
-        result = func_1505D1C4(actor->x_position, (f32)actor->unkD6 + actor->y_position,
+        result = func_1505D1C4(actor->x_position, (f32)actor->hitCenterY + actor->y_position,
                               *(s32 *)&actor->z_position, arg8, D_800C3E78, 0, 0, 0);
-        actor->unk76 = arg0->unk76;
+        actor->moveAngle = arg0->moveAngle;
     }
     return result;
 }

@@ -50,7 +50,7 @@ void func_150BABE0(u8 *arg0, u8 arg1, u8 arg2) {
     void *created;
     f32 scale;
 
-    angle = (s32)(D_800DBFF0[D_80082FA4].unk380 * 0.7111111f);
+    angle = (s32)(D_800DBFF0[D_80082FA4].viewYaw * 0.7111111f);
     if (arg0 == NULL) {
         return;
     }

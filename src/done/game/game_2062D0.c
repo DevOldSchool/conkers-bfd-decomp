@@ -258,27 +258,27 @@ s32 func_151D9450(void *arg0, void *arg1) {
         s8 unk7;
         f32 unk8;
         f32 unkC;
-    } Mid;
+    } Game2062D0PulseMotion;
     typedef struct {
         u8 pad[0x38];
         f32 unk38;
         f32 unk3C;
         u8 pad40[0x68];
-        Mid unkA8;
+        Game2062D0PulseMotion unkA8;
         u8 padB8[9];
         u8 unkC1;
-    } Local;
-    Mid *m;
+    } Game2062D0PulseEffect;
+    Game2062D0PulseMotion *m;
 
     arg1 = arg0;
-    m = &((Local *) arg1)->unkA8;
-    if (((Local *) arg1)->unkC1 & 1) {
+    m = &((Game2062D0PulseEffect *) arg1)->unkA8;
+    if (((Game2062D0PulseEffect *) arg1)->unkC1 & 1) {
         return 1;
     }
     m->unk4 += m->unk6 * D_800BE9E4;
     m->unk5 += m->unk7 * D_800BE9E4;
-    ((Local *) arg1)->unk38 = func_151423D8((u8) (m->unk4 - 0x40)) * m->unk8 + m->unk0;
-    ((Local *) arg1)->unk3C = func_151423D8((u8) (m->unk5 - 0x40)) * m->unkC + m->unk0;
+    ((Game2062D0PulseEffect *) arg1)->unk38 = func_151423D8((u8) (m->unk4 - 0x40)) * m->unk8 + m->unk0;
+    ((Game2062D0PulseEffect *) arg1)->unk3C = func_151423D8((u8) (m->unk5 - 0x40)) * m->unkC + m->unk0;
     return 1;
 }
 s32 func_1514672C(f32 *);
@@ -950,20 +950,20 @@ void func_151D9FC0(u8, f32, u8, s32, f32 *, u8, s32);
 s32 func_151DAA88(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                   s32 arg5) {
     typedef struct {
-        f32 field_0;
+        f32 x;
         u8 pad_4[4];
-        f32 field_8;
+        f32 z;
         u8 pad_C[8];
-    } Entry;
+    } Game2062D0TablePoint;
     u8 *state;
-    Entry *table;
+    Game2062D0TablePoint *table;
     f32 position[3];
 
-    table = *(Entry **)((u8 *)arg0 + 0x94);
+    table = *(Game2062D0TablePoint **)((u8 *)arg0 + 0x94);
     state = *(u8 **)((u8 *)arg0 + 0x98);
-    position[0] = table[*(s8 *)((u8 *)arg0 + 0x2D)].field_0;
+    position[0] = table[*(s8 *)((u8 *)arg0 + 0x2D)].x;
     position[1] = arg4;
-    position[2] = table[*(s8 *)((u8 *)arg0 + 0x2D)].field_8;
+    position[2] = table[*(s8 *)((u8 *)arg0 + 0x2D)].z;
     func_151D9FC0(state[0x50], *(f32 *)(state + 0x4C) *
                     (*(f32 *)state * 11.0f), state[0x1B], arg5, position,
                     *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
@@ -1080,16 +1080,16 @@ s32 func_151DADA0(void *arg0) {
         u8 pad2[0x2];
         f32 unk4;
         f32 unk8;
-    } Mid;
+    } Game2062D0StretchState;
     typedef struct {
         u8 pad[0x4C];
         f32 unk4C;
         f32 unk50;
         u8 pad54[0xBC];
-        Mid unk110;
-    } Local;
-    Local *a = arg0;
-    Mid *m = &a->unk110;
+        Game2062D0StretchState unk110;
+    } Game2062D0StretchEffect;
+    Game2062D0StretchEffect *a = arg0;
+    Game2062D0StretchState *m = &a->unk110;
     f32 s;
 
     s = func_151423D8((u8)((m->unk0 += m->unk1 * D_800BE9E4) - 0x40));
@@ -1544,7 +1544,6 @@ void func_151DBCBC(u8 arg0, f32 arg1, s16 arg2, s32 arg3, f32 *arg4, u8 arg5, s3
 
 void func_151DBE80(u8 arg0, f32 arg1, f32 arg2, s16 arg3, s32 *arg4,
                     s32 arg5, u8 arg6, u8 arg7, u8 arg8, s32 arg9) {
-    typedef struct { s32 words[3]; } Copy3;
     Game1DBE80Packet packet;
 
     packet.type = 0x38;
@@ -1558,7 +1557,7 @@ void func_151DBE80(u8 arg0, f32 arg1, f32 arg2, s16 arg3, s32 *arg4,
     packet.alpha = 0xFF;
     packet.scaleX = 1.0f;
     packet.scaleY = 1.0f;
-    *(Copy3 *)packet.position = *(Copy3 *)arg4;
+    *(Vec3f *)packet.position = *(Vec3f *)arg4;
     packet.magnitude = arg2;
     packet.field40 = 0x466C0001;
     packet.selector = arg6;

@@ -124,8 +124,8 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         s32 x;
         s32 z;
 
-        x = D_800D3098[arg0].unk0;
-        z = D_800D3098[arg0].unk4;
+        x = D_800D3098[arg0].x;
+        z = D_800D3098[arg0].z;
         return (x << 16) | (z & 0xFFFF);
     }
     case 11:
@@ -137,7 +137,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         for (index = 0; index < 25; index++, actor++) {
             if (arg2->value == actor->interaction_state && func_150A29C8(index, arg0) == 0) {
                 if (arg1 == 11) {
-                    return actor->unk13F | 0x2000;
+                    return actor->spawnIndex | 0x2000;
                 }
                 return actor->unique_id;
             }
@@ -145,7 +145,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         return 0;
     }
     case 7:
-        return D_800D3098[arg0].unk_14;
+        return D_800D3098[arg0].disabled;
     case 13: {
         s32 value;
         s32 id;
@@ -167,7 +167,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         return result;
     }
     case 14:
-        return D_800D3098[arg0].unk_2;
+        return D_800D3098[arg0].y;
     case 15:
         if (func_150A2CA4(arg0) == -1) {
             return 0;
@@ -183,7 +183,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
                         return 1;
                     }
                     if (arg2->flag != 0) {
-                        if (D_800CC2D0[index].unk31C->unk78 != 3 &&
+                        if (D_800CC2D0[index].extension->currentAction != 3 &&
                             func_150A2D84(index, arg2->value & 0xFFFF0FFF) == 0) {
                             return 1;
                         }
@@ -210,7 +210,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         }
         break;
     case 18:
-        return D_800D3098[arg0].unk_10;
+        return D_800D3098[arg0].yaw;
     }
     return 0;
 }

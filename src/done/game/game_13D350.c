@@ -69,21 +69,21 @@ Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
     if (D_800C35EA[0] == 1 && D_800C3681 != 0) {
         return arg0;
     }
-    pitch = 360.0f - (D_800DBFF0[D_80082FA4].unk388 + D_800DCDE0[D_80082FA4][1].x);
+    pitch = 360.0f - (D_800DBFF0[D_80082FA4].pitch + D_800DCDE0[D_80082FA4][1].x);
     while (pitch < -180.0f) {
         pitch += 360.0f;
     }
     while (pitch >= 180.0f) {
         pitch -= 360.0f;
     }
-    yaw = 360.0f - (D_800DBFF0[D_80082FA4].unk380 + D_800DCDE0[D_80082FA4][1].y);
+    yaw = 360.0f - (D_800DBFF0[D_80082FA4].viewYaw + D_800DCDE0[D_80082FA4][1].y);
     while (yaw < 0.0f) {
         yaw += 360.0f;
     }
     while (yaw >= 360.0f) {
         yaw -= 360.0f;
     }
-    roll = D_800DBFF0[D_80082FA4].unk_5EC + D_800DCDE0[D_80082FA4][1].z;
+    roll = D_800DBFF0[D_80082FA4].roll + D_800DCDE0[D_80082FA4][1].z;
     while (roll < -180.0f) {
         roll += 360.0f;
     }
@@ -173,7 +173,7 @@ s32 func_15110600(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     if ((D_800BE9F0 == 0x1B) || (D_800BE9F0 == 0x1E) ||
         ((D_800BE9F0 == 0x31) &&
-         (D_800DBFF0->unk3D4->unk78 == 3))) {
+         (D_800DBFF0->unk3D4->currentAction == 3))) {
         temp_v0 = D_800DBEA8;
         arg0 = (s32)func_15110544((void *)arg0, 2, 0, D_800BE620 - 2,
                                    D_800BE624, temp_v0[0], temp_v0[1], temp_v0[2]);

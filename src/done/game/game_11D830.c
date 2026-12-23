@@ -767,17 +767,17 @@ GameCommand *func_150F1B48(GameCommand *arg0, s32 arg1) {
     return arg0;
 }
 void func_150F1CB0(struct127 *arg0) {
-    if (arg0->unk84.uh == 0x14) {
-        arg0->unk_68[0] = 0x1B;
+    if (arg0->animationId.uh == 0x14) {
+        arg0->textureIndex[0] = 0x1B;
     } else {
-        arg0->unk_68[0] = 0xC;
+        arg0->textureIndex[0] = 0xC;
     }
-    arg0->unk_68[1] = 0x13;
+    arg0->textureIndex[1] = 0x13;
     if ((arg0->unk2E4.w & 3) == 3) {
-        arg0->unk_68[1] = 0x14;
+        arg0->textureIndex[1] = 0x14;
     }
     if ((arg0->unk2E4.w & 0xC) == 0xC) {
-        arg0->unk_68[1] = 0x17;
+        arg0->textureIndex[1] = 0x17;
     }
 }
 typedef struct GameF1D10Burst {

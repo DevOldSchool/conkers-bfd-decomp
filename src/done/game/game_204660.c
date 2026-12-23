@@ -213,8 +213,8 @@ s32 func_151D7724(u8 *arg0) {
     u8 *state = arg0 + 0x28;
     struct127 *owner = *(struct127 **)(arg0 + 0x40);
 
-    if ((owner->unk94 & 2) || (owner->unk84.uh == 4) ||
-        (owner->unk84.uh == 0xA) || (owner->unk84.uh == 0xC)) {
+    if ((owner->hiddenParts & 2) || (owner->animationId.uh == 4) ||
+        (owner->animationId.uh == 0xA) || (owner->animationId.uh == 0xC)) {
         state[5] &= ~1;
     }
     return 1;
@@ -253,7 +253,7 @@ typedef struct Game204660Actor {
     u8 pad20[0x10];
     s8 mode;
     u8 pad31[0x67];
-    Game204660ActorState * volatile state;
+    Game204660ActorState *state;
 } Game204660Actor;
 
 typedef struct Game204660ActorContext {
@@ -264,17 +264,15 @@ typedef struct Game204660ActorContext {
 void func_151D77C8(Game204660ActorContext *arg0) {
     Game204660ActorState *temp_v1;
     Game204660Actor **temp_v0;
-    s32 temp_t3;
 
     temp_v0 = &arg0->actor;
     if (*temp_v0 != 0) {
-        temp_t3 = 0x14;
         temp_v1 = (*temp_v0)->state;
         (*temp_v0)->mode = 0;
         (*temp_v0)->flags &= 0xFFFD;
         (*temp_v0)->flags |= 8;
         (*temp_v0)->flags |= 1;
-        (*temp_v0)->timer = temp_t3;
+        (*temp_v0)->timer = 0x14;
         temp_v1->active = 0;
         *temp_v0 = 0;
     }

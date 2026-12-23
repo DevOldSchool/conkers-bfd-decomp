@@ -33,11 +33,11 @@ void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s
     s32 offset;
     Game1A1B40Effect effect;
 
-    if (D_800CC2D0[arg0].in_water == 0 && D_800A7160 == D_800CC2D0[arg0].unk118) {
+    if (D_800CC2D0[arg0].in_water == 0 && D_800A7160 == D_800CC2D0[arg0].waterY) {
         x = D_800CC2D0[arg0].x_position;
         y = D_800CC2D0[arg0].y_position + 5.0f;
         z = D_800CC2D0[arg0].z_position;
-        angle = D_800CC2D0[arg0].unk40 * D_800A7164;
+        angle = D_800CC2D0[arg0].yaw * D_800A7164;
         x -= 10.0f * func_15047D60(angle);
         z -= 10.0f * func_15047C00(angle);
         if (arg1 != 0) {

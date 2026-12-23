@@ -12,11 +12,11 @@
  */
 
 typedef struct Game168A90SpawnParams {
-    s8 field_00;
-    s8 field_01;
-    s8 field_02;
+    u8 flags;           // 1: the object ends when timer runs out, 2: only the views in viewMask draw it
+    s8 updateCallback;  // into D_80089C18, -1 for none
+    s8 renderCallback;  // into D_80089C28, -1 for none
     u8 pad03;
-    s16 field_04;
+    s16 timer;
     u8 pad06[2];
     s32 field_08;
     s32 field_0C;
@@ -30,8 +30,9 @@ typedef struct Game168A90SpawnParams {
     u8 pad26[10];
     s32 field_30;
     s32 field_34;
-    s8 field_38;
-    u8 pad39[3];
+    u8 kind;            // into D_80089C44 and D_80089C54
+    u8 viewMask;
+    u8 pad3A[2];
 } Game168A90SpawnParams;
 
 typedef struct Game168A90Resource {
@@ -45,7 +46,7 @@ typedef struct Game168A90Allocated {
     Game168A90SpawnParams params;
     Game168A90Resource *source;
     s32 size;
-    s32 value;
+    s32 displayList;
     void *first[4];
     void *second[4];
     u8 unk_78[0x80];
@@ -91,47 +92,31 @@ void *func_1513B5E0(Game168A90SpawnParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32
                 buffer += itemSize * 2;
             }
         }
-        result->value = header->unk_00;
+        result->displayList = header->unk_00;
         result->size = total;
-        func_1510CE60(result->value, 0, 1, 0x3E, 0);
+        func_1510CE60(result->displayList, 0, 1, 0x3E, 0);
         return result;
     }
 }
 typedef s32 (*Game168A90Callback)(void);
 
 void func_1513B798(void *arg0) {
-    typedef struct {
-        u8 pad0[0x10];
-        u8 unk10;
-        s8 unk11;
-        u8 pad12[2];
-        s16 unk14;
-    } Local;
-    Local *a0 = arg0;
+    Game168A90Allocated *object = arg0;
     u8 ret = 0;
 
-    if ((a0->unk10 & 1) != 0) {
-        a0->unk14 -= D_800BE9E4;
-        if (a0->unk14 < 0) {
+    if ((object->params.flags & 1) != 0) {
+        object->params.timer -= D_800BE9E4;
+        if (object->params.timer < 0) {
             ret = 1;
         }
     }
-    if ((ret == 0) && (a0->unk11 != -1) && (D_80089C18[a0->unk11]() == 0)) {
+    if ((ret == 0) && (object->params.updateCallback != -1) && (D_80089C18[object->params.updateCallback]() == 0)) {
         ret = 1;
     }
     if (ret) {
         func_1516972C(arg0);
     }
 }
-typedef struct Game168A90RenderState {
-    u8 pad0[0x10];
-    u8 flags;
-    u8 pad11;
-    s8 callback;
-    u8 pad13[0x41];
-    s32 displayList;
-} Game168A90RenderState;
-
 typedef s32 (*Game168A90RenderCallback)(void *, s16);
 
 typedef struct Game168A90Command {
@@ -139,11 +124,11 @@ typedef struct Game168A90Command {
     u32 word1;
 } Game168A90Command;
 
-Game168A90Command *func_1513B83C(Game168A90Command *arg0, Game168A90RenderState *arg1, s16 arg2) {
-    if ((arg1->flags & 2) && !(*((u8 *)arg1 + 0x49) & (1 << arg2))) {
+Game168A90Command *func_1513B83C(Game168A90Command *arg0, Game168A90Allocated *arg1, s16 arg2) {
+    if ((arg1->params.flags & 2) && !(arg1->params.viewMask & (1 << arg2))) {
         return arg0;
     }
-    if (arg1->callback != -1 && D_80089C28[arg1->callback](arg1, arg2) == 0) {
+    if (arg1->params.renderCallback != -1 && D_80089C28[arg1->params.renderCallback](arg1, arg2) == 0) {
         return arg0;
     }
     { Game168A90Command *command = arg0++; command->word0 = 0xDA380003; command->word1 = (u32)((u8 *)arg1 + (D_800BE9C0 << 6) + 0x78); }
@@ -170,17 +155,17 @@ void func_1513B9DC(void *arg0) {
 typedef void (*Func_1513BA10)(void *);
 
 void func_1513BA10(void *arg0) {
-    D_80089C44[*(u8 *)((u8 *)arg0 + 0x48)](arg0);
+    D_80089C44[((Game168A90Allocated *)arg0)->params.kind](arg0);
 }
 
 void func_1513BA44(void *arg0) {
-    D_80089C54[*(u8 *)((u8 *)arg0 + 0x48)](arg0);
+    D_80089C54[((Game168A90Allocated *)arg0)->params.kind](arg0);
 }
 void func_15109064(void *, void *, u8);
 void func_151BA468(void *, void *, u8);
 
 void func_1513BA78(void *arg0, void *arg1, u8 arg2) {
-    switch (*(u8 *)((u8 *)arg0 + 0x48)) {
+    switch (((Game168A90Allocated *)arg0)->params.kind) {
     case 1:
         func_15109064(arg0, arg1, arg2);
         return;
@@ -208,16 +193,16 @@ void *func_1513BAE8(void) {
     Game168A90SpawnParams sp38;
     Game168A90Vector5 sp24;
 
-    sp38.field_01 = 2;
-    sp38.field_02 = 5;
-    sp38.field_04 = 0x12C;
+    sp38.updateCallback = 2;
+    sp38.renderCallback = 5;
+    sp38.timer = 0x12C;
     sp38.field_30 = 9;
     sp24.field_00 = 0.0f;
     sp24.field_04 = 0.0f;
     sp24.field_0C = 0.0f;
     sp24.field_10 = 0.0f;
     sp24.field_08 = 0.0f;
-    sp38.field_00 = 0;
+    sp38.flags = 0;
     sp38.field_34 = 0x1AE;
     sp38.field_08 = 1;
     sp38.field_0C = 0x220205;
@@ -228,7 +213,7 @@ void *func_1513BAE8(void) {
     sp38.field_18 = 0x36;
     sp38.field_1C = 0x80;
     sp38.field_20 = 0x20;
-    sp38.field_38 = 3;
+    sp38.kind = 3;
     ret = func_1513B5E0(&sp38, 1, 0x14, 0xFF, 1);
     if (ret != NULL) {
         if (ret->size != 0x1180) {

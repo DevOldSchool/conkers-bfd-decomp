@@ -254,7 +254,7 @@ void func_150BF760(u8 *arg0) {
         actor = func_15083E90(0x14);
         mode = arg0[0x73] & 3;
         if (actor != 0) {
-            motion = (f32 *)actor->unk2D0;
+            motion = (f32 *)actor->animation;
             ratio = motion[2] / (motion[6] - 2.0f);
         }
         *(f32 *)(arg0 + 0xA8) = 0.0f;
@@ -268,9 +268,9 @@ void func_150BF760(u8 *arg0) {
                 func_150825C0(index, 0);
                 actor = func_15083E90(0x14);
             }
-            if (actor->unk232 != 2) {
-                actor->unk232 = 2;
-                actor->unk218 = 0;
+            if (actor->scriptKey != 2) {
+                actor->scriptKey = 2;
+                actor->scriptCommand = 0;
             }
         } else if (mode == 3) {
             if (actor != 0 && ratio >= 1.0f) {
@@ -294,9 +294,9 @@ void func_150BF760(u8 *arg0) {
                 actor = func_15083E90(0x14);
             }
             /* Preserve the null test in the original US routine. */
-            if (actor == 0 && actor->unk232 != 3) {
-                actor->unk232 = 3;
-                actor->unk218 = 0;
+            if (actor == 0 && actor->scriptKey != 3) {
+                actor->scriptKey = 3;
+                actor->scriptCommand = 0;
             }
         }
     }
@@ -358,7 +358,7 @@ void func_150BFA7C(PlacedObject *lift) {
         return;
     }
 
-    if ((lift->flags & 4) && D_800CC2D0[0].unk31C->unk57 == 1) {
+    if ((lift->flags & 4) && D_800CC2D0[0].extension->unk57 == 1) {
         func_1518B6B0(D_800CC2D0[0].x_position, D_800CC2D0[0].y_position,
                       D_800CC2D0[0].z_position, 255, 0);
         if (state == 0) {
@@ -500,7 +500,7 @@ void func_150BFFE0(struct127 *arg0) {
     GameEC420Spawn spawn;
 
     position[0] = arg0->x_position;
-    position[1] = arg0->unk180 + 70.0f;
+    position[1] = arg0->groundY + 70.0f;
     position[2] = arg0->z_position;
     func_15136C3C(arg0, 0, 0, 1, 0, 0, 0xFF, 1);
     spawn.field00 = 0x11;

@@ -17,8 +17,8 @@ s32 func_151CEA20(void *arg0) {
         u8 pad48[4];
         f32 fadeRate;
         f32 fade;
-    } Motion;
-    Motion *motion = arg0;
+    } Game1FBED0Motion;
+    Game1FBED0Motion *motion = arg0;
 
     {
         f32 previous = motion->velocity;

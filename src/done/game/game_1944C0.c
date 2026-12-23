@@ -135,11 +135,11 @@ void func_15167310(void) {
         f32 angle;
 
         for (i = 0; i < D_80082FA0 + 1; i++) {
-            angle = D_800DBFF0[i].unk3A0;
+            angle = D_800DBFF0[i].viewYawRadians;
             D_800DD1D8[i] = func_15047D60(angle);
             D_800DD1E8[i] = func_15047C00(angle);
         }
-        angle = D_800DBFF0->unk3A0;
+        angle = D_800DBFF0->viewYawRadians;
         D_800DD1D0[0] = func_15047D60(angle);
         D_800DD1D0[1] = func_15047C00(angle);
     }
@@ -323,67 +323,30 @@ typedef struct Game1944C0AnimatedEffect {
     u8 alpha;
     u8 callback;
 } Game1944C0AnimatedEffect;
-void func_15167B44(void *arg0)
-{
-  typedef struct
-  {
-    u8 pad[4];
-    u8 unk4;
-  } Inner;
-  typedef struct
-  {
-    u8 pad0[0x10];
-    Inner *unk10;
-    s16 unk14;
-    s16 unk16;
-    u8 pad18[0xA];
-    s8 unk22;
-    u8 unk23;
-    u8 unk24;
-  } Local;
-  Local *a = arg0;
-  s8 v1;
-  u32 v0;
-  s16 a2;
-  if (a->unk24 != 0)
-  {
-    ((void (*)(void *))D_8008CA20[a->unk24])(a);
-  }
-  v1 = a->unk22;
-  if (v1 > 0)
-  {
-    v0 = a->unk23;
-    if (v1 < ((s32) v0))
-    {
-      a->unk23 = v0 - v1;
+void func_15167B44(void *arg0) {
+    Game1944C0AnimatedEffect *effect = arg0;
+
+    if (effect->callback != 0) {
+        ((void (*)(void *))D_8008CA20[effect->callback])(effect);
     }
-    else
-    {
-      a->unk14 = a->unk10->unk4 << 8;
+    if (effect->fade > 0) {
+        if (effect->fade < effect->alpha) {
+            effect->alpha -= effect->fade;
+        } else {
+            effect->frame = effect->data[4] << 8;
+        }
+    } else if (effect->fade < 0) {
+        if ((effect->frame / 256) >= (effect->data[4] - 1)) {
+            if (-effect->fade < effect->alpha) {
+                effect->alpha -= -effect->fade;
+                effect->frame -= effect->step;
+            }
+        }
     }
-  }
-  else
-    if (v1 < 0)
-  {
-    a2 = a->unk14;
-    if ((a2 / 256) >= (a->unk10->unk4 - 1))
-    {
-      if ((v1 && v1) && v1)
-      {
-      }
-      v0 = a->unk23;
-      if ((-v1) < ((s32) v0))
-      {
-        a->unk23 = v0 - (-v1);
-        a->unk14 = a2 - a->unk16;
-      }
+    effect->frame += effect->step;
+    if ((effect->frame / 256) >= effect->data[4]) {
+        func_1516972C(effect);
     }
-  }
-  a->unk14 = a->unk14 + a->unk16;
-  if ((a->unk14 / 256) >= ((s32) a->unk10->unk4))
-  {
-    func_1516972C((struct102 *) a);
-  }
 }
 typedef struct {
     u8 pad0[0x10];
@@ -673,7 +636,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
     params.z = arg1->z;
     scale = arg1->scaleX;
     if (scale < 0) {
-        angle = fabsf(D_800DBFF0[arg2].unk380 + (arg1->unk18 & 0xFF) * 1.40625f);
+        angle = fabsf(D_800DBFF0[arg2].viewYaw + (arg1->unk18 & 0xFF) * 1.40625f);
         while (angle >= 360.0f) {
             angle -= 360.0f;
         }
@@ -697,7 +660,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
 
         base = arg1->scaleX;
         clamped = (base < 0) ? 0 : base;
-        pitch = fabsf(D_800DBFF0[arg2].unk388) * (clamped + scale);
+        pitch = fabsf(D_800DBFF0[arg2].pitch) * (clamped + scale);
         scale = pitch * 0.011111111f - scale;
     }
     params.scaleY = scale;
@@ -955,78 +918,39 @@ void func_15168B10(void *arg0, s32 arg1) {
     func_15168A9C(arg0);
     func_15168A4C(arg0, arg1);
 }
-typedef struct Local15168B44 { u8 pad0[0x14]; s32 unk14; u8 pad18[0x20]; s16 unk38; u8 pad3A[5]; u8 unk3F; } Local15168B44;
+/*
+ * The effect of Game1944C0MovingEffect as entry 2 of D_8008C9C8 sees it: the low half of `timing` counts the calls before
+ * the fade, the high half is subtracted from alpha per call after that.
+ */
+typedef struct Game1944C0FadingEffect {
+    u8 pad0[0x14];
+    s32 timing;
+    u8 pad18[0x20];
+    s16 lifetime;
+    u8 pad3A[5];
+    u8 alpha;
+} Game1944C0FadingEffect;
 
-void func_15168B44(void *arg0)
-{
-  Local15168B44 *a;
-  s32 v1;
-  s32 new_var2;
-  u16 t6;
-  u16 hi;
-  u8 a2;
-  s32 new_var;
-  s32 c0;
-  s32 z0;
-  s32 z1;
-  s32 z2;
-  s32 t9;
-  s32 z3;
-  s32 z4;
-  s32 z5;
-  s32 keep;
-  a = arg0;
-  hi = 0x1E;
-  v1 = a->unk14;
-  new_var2 = v1;
-  t6 = ((u16) new_var2) ^ 0;
-  new_var = t6 - (1 & 0xFFFFFFFFu);
-  if (t6 != 0)
-  {
-    c0 = v1;
-    z0 = 0;
-    z1 = 0;
-    z2 = 0;
-    z3 = 0;
-    z4 = 0;
-    z5 = 0;
-    keep = new_var & 0xFFFF;
-    new_var = keep * 0;
-    if (a)
-    {
+void func_15168B44(void *arg0) {
+    Game1944C0FadingEffect *effect = arg0;
+    u16 calls;
+
+    calls = effect->timing & 0xFFFF;
+    if (calls != 0) {
+        calls--;
+        effect->lifetime = 30;
+        effect->timing &= 0xFFFF0000;
+        effect->timing |= calls;
+    } else {
+        u16 step = effect->timing >> 16;
+
+        if (step < effect->alpha) {
+            effect->alpha -= step;
+            effect->lifetime = 30;
+        } else {
+            effect->lifetime = 0;
+        }
     }
-    hi++;
-    hi--;
-    t9 = (v1 & 0xFFFF0000) | new_var;
-    v1 = 0;
-    a->unk14 = t9;
-    a->unk38 = hi;
-    if (keep)
-    {
-      ;
-    }
-    *((s32 *) (((s8 *) arg0) + 0x14)) = ((t9 | keep) | (((((((c0 * 0) | (z0 * 0)) | (z1 * 0)) | (z2 * 0)) | (z3 * 0)) | (z4 * 0)) | (z4 = z5 * 0))) & 0xFFFFFFFFu;
-    return;
-  }
-  hi = (u16) (v1 >> 16);
-  v1 = a->unk3F;
-  if (0)
-  {
-  }
-  a2 = v1;
-  if (hi < a2)
-  {
-    a->unk3F = a2 - hi;
-    if (1)
-    {
-    }
-    a->unk38 = 0x1E;
-  }
-  else
-  {
-    a2 = 0;
-    a->unk38 = (a2, 0);
-  }
 }
 
 void func_15168BAC(void *arg0) {

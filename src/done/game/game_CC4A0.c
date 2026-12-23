@@ -155,13 +155,13 @@ s32 func_1509F4E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
     s32 limit;
 
     entry = &D_800D3098[arg3];
-    limit = entry->unk_6;
+    limit = entry->halfWidth;
     if (arg4 >= (u32)limit) {
         arg4 = (u32)(limit - 1);
     }
     return func_10010F88(func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF), arg2,
                    0, 0, 0,
-                   entry->unk0, entry->unk_2, entry->unk4,
+                   entry->x, entry->y, entry->z,
                    (s32)arg4, limit);
 }
 /* Call context: func_10010F30: unique active project prototype */

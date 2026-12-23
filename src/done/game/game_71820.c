@@ -36,7 +36,7 @@ s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, struct127 *arg3, s32 arg4, s32 a
     D_800CBDF4 = -32768.0f;
     D_800CBDF8 = -32768.0f;
     total = 0;
-    arg3->unk_275 = 0;
+    arg3->touchedIndexPlusOne = 0;
     func_15044660(arg3, arg0, arg1, arg2);
     saved_mode = D_800CBDD3;
     for (active = &D_80089123, index = 3; index >= 0; index--, active--) {
@@ -117,7 +117,7 @@ void func_15044660(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3) {
         offset = 20;
         D_800CBDD8 = height - offset;
         D_800CBDDC = offset + D_800CBDD8 * 0.5f;
-    } else if (index >= 0 && index < D_8008FD8C && arg0->unk28 != 0.0f) {
+    } else if (index >= 0 && index < D_8008FD8C && arg0->heightAboveGround != 0.0f) {
         D_800CBDD8 = height;
         D_800CBDDC = height >> 1;
     } else if (arg0->id == 0x25) {
@@ -261,7 +261,7 @@ s32 func_15044B78(TriggerVolume *arg0) {
     s32 depth_extent;
 
     global = D_800CC2D0;
-    bounds = (Game71820Bounds *)global->unk31C;
+    bounds = (Game71820Bounds *)global->extension;
     vertical_offset = bounds->vertical_offset >> 1;
     horizontal_extent = bounds->horizontal_extent;
     depth_extent = bounds->depth_extent;
@@ -315,24 +315,24 @@ s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
 void func_15044DA0(void) {
     if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0)) {
-        func_1505D024(D_800CC2D0, 5, D_800CC2D0[0].unk7A, -1);
+        func_1505D024(D_800CC2D0, 5, D_800CC2D0[0].facingAngle, -1);
     }
 }
 /* Call context: func_1505D024: unique active project prototype */
 
 void func_15044DE8(void) {
     if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0) && (D_800C35EA[0] != 1)) {
-        func_1505D024(D_800CC2D0, 4, D_800CC2D0[0].unk7A, -1);
+        func_1505D024(D_800CC2D0, 4, D_800CC2D0[0].facingAngle, -1);
     }
 }
 void func_15044E40(void) {
     if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0)) {
-        func_1505D024(D_800CC2D0, 0x40, D_800CC2D0[0].unk7A, -1);
+        func_1505D024(D_800CC2D0, 0x40, D_800CC2D0[0].facingAngle, -1);
     }
 }
 void func_15044E88(void) {
     if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0)) {
-        func_1505D024(D_800CC2D0, 1, D_800CC2D0[0].unk7A, -1);
+        func_1505D024(D_800CC2D0, 1, D_800CC2D0[0].facingAngle, -1);
     }
 }
 

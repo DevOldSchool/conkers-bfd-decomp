@@ -13,23 +13,23 @@ void func_15124B18(void *);
 void func_150F43F0(struct108 *arg0) {
     if (arg0->unk23E == 0x3B) {
         func_1509BFB0(0, 0x405C, 1);
-        if (arg0->unk2C != 0x100 && arg0->unk6C8 == 0) {
+        if (arg0->movementMode != 0x100 && arg0->zoneCommandApplied == 0) {
             if (func_15123934(arg0, 8, 0, 0, 0) != 0) {
                 arg0->unk84 |= 0x300000;
                 arg0->unk84 &= ~4;
-                arg0->unk1B4 = 1;
-                arg0->unk1E0 = 3;
+                arg0->distancePreset = 1;
+                arg0->allowedPresets = 3;
                 func_15124B18(arg0);
             }
-            arg0->unk134 = 0;
-            arg0->unk348 = 125.0f;
-            arg0->unk34C = 125.0f;
-            arg0->unk374 = 220.0f;
-            arg0->unk190 = 30.0f;
+            arg0->angleOffsetPreset = 0;
+            arg0->targetHeight = 125.0f;
+            arg0->defaultHeight = 125.0f;
+            arg0->targetDistance = 220.0f;
+            arg0->targetVerticalOffset = 30.0f;
         } else {
-            arg0->unk190 = 0.0f;
+            arg0->targetVerticalOffset = 0.0f;
         }
-    } else if (arg0->unk2C == 8 && arg0->unk6C8 == 0) {
+    } else if (arg0->movementMode == 8 && arg0->zoneCommandApplied == 0) {
         func_151239CC(arg0, 0);
         func_1509BFB0(0, 0x405C, 0);
     }

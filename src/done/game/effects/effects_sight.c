@@ -615,7 +615,7 @@ s32 func_151C87E0(struct127 *arg0, void *arg1) {
     s16 depth;
 
     if ((arg0->id < 0xBB) && (arg0->id != 0xFF)) {
-        radius = arg0->xz_scale * (f32)D_800D1C90[arg0->id]->unk_1A;
+        radius = arg0->xz_scale * (f32)D_800D1C90[arg0->id]->collisionRadius;
     } else {
         radius = 50.0f;
     }
@@ -658,30 +658,12 @@ void *func_15164F0C(u8, u8, void *, u8, s32);
 void *func_151D8868(s8 *, s32, u8, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1514FBFC(void *, u8, s32);
+void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
-typedef struct SightBurstTriangle {
-    s16 values[9];
-} SightBurstTriangle;
-
 void func_151C899C(void *arg0, void *arg1) {
-    typedef struct {
-        s32 field00, field04;
-        Vec3f position;
-        f32 field14, field18, field1C, field20, field24, field28;
-        s32 field2C, field30;
-        f32 field34, field38, field3C, field40;
-        s16 fields44[6];
-        s8 field50;
-    } Config;
     u8 *state = (u8 *)arg1 + 0x110;
-    struct {
-        Vec3f velocity;
-        SightBurstTriangle triangle;
-        f32 scale;
-        Config config;
-    } burst;
+    ParticleSurfaceEmitter burst;
     s32 position[3];
     struct {
         u8 kind;
@@ -697,37 +679,37 @@ void func_151C899C(void *arg0, void *arg1) {
         s8 field6;
     } event;
 
-    burst.scale = 491.0f;
-    burst.config.field14 = 0.0605f;
-    burst.config.field18 = 0.0523f;
-    burst.config.field1C = 30.0f;
-    burst.config.field20 = 83.0f;
-    burst.config.field00 = 5;
-    burst.config.field04 = 3;
-    burst.config.field2C = 5;
-    burst.config.field30 = 4;
-    burst.config.fields44[0] = 0x12;
-    burst.config.fields44[1] = 9;
-    burst.config.fields44[2] = 0x64;
-    burst.config.fields44[3] = 0x64;
-    burst.config.fields44[4] = 0xC;
-    burst.config.fields44[5] = 0xF;
-    burst.config.field50 = 0;
-    burst.config.field24 = 211.0f;
-    burst.config.field28 = 150.0f;
-    burst.config.field34 = 21.0f;
-    burst.config.field38 = 0.698f;
-    burst.config.field3C = -0.44500002f;
-    burst.config.field40 = 0.441f;
+    burst.spread = 491.0f;
+    burst.config.speedBase = 0.0605f;
+    burst.config.speedRange = 0.0523f;
+    burst.config.sizeBase = 30.0f;
+    burst.config.sizeRange = 83.0f;
+    burst.config.streamCountBase = 5;
+    burst.config.streamCountRange = 3;
+    burst.config.countBase = 5;
+    burst.config.countRange = 4;
+    burst.config.lifeBase = 0x12;
+    burst.config.lifeRange = 9;
+    burst.config.alphaBase = 0x64;
+    burst.config.alphaRange = 0x64;
+    burst.config.fadeSteps = 0xC;
+    burst.config.trackSteps = 0xF;
+    burst.config.callbackIndex = 0;
+    burst.config.growthBase = 211.0f;
+    burst.config.growthRange = 150.0f;
+    burst.config.scatterRadius = 21.0f;
+    burst.config.damping = 0.698f;
+    burst.config.gravityBase = -0.44500002f;
+    burst.config.gravityRange = 0.441f;
     burst.config.position = *(Vec3f *)((u8 *)arg1 + 0x34);
-    burst.velocity = *(Vec3f *)((u8 *)arg1 + 0x4C);
-    burst.triangle = *(SightBurstTriangle *)(state + 0x5A);
+    burst.axis = *(Vec3f *)((u8 *)arg1 + 0x4C);
+    burst.triangle = *(ParticleTriangle *)(state + 0x5A);
     func_1514FBFC(&burst, *((u8 *)arg1 + 0xC), *((u8 *)arg1 + 1));
     burst.config.position = *(Vec3f *)((u8 *)arg1 + 0x40);
-    burst.velocity.x = -*(f32 *)((u8 *)arg1 + 0x4C);
-    burst.velocity.y = -*(f32 *)((u8 *)arg1 + 0x50);
-    burst.velocity.z = -*(f32 *)((u8 *)arg1 + 0x54);
-    burst.triangle = *(SightBurstTriangle *)(state + 0x6C);
+    burst.axis.x = -*(f32 *)((u8 *)arg1 + 0x4C);
+    burst.axis.y = -*(f32 *)((u8 *)arg1 + 0x50);
+    burst.axis.z = -*(f32 *)((u8 *)arg1 + 0x54);
+    burst.triangle = *(ParticleTriangle *)(state + 0x6C);
     func_1514FBFC(&burst, *((u8 *)arg1 + 0xC), *((u8 *)arg1 + 1));
     position[0] = *(f32 *)((u8 *)arg1 + 0x34);
     position[1] = *(f32 *)((u8 *)arg1 + 0x38);
@@ -1511,27 +1493,36 @@ void func_151CA6A0(u8 *arg0, u8 arg1) {
     }
 }
 
-void func_151CAACC(void *arg0, void **arg1, volatile u8 arg2) {
-    s32 type;
-    void *other;
+typedef struct SightActor {
+    u8 pad0[0x318];
+    void *field_318;
+} SightActor;
+
+typedef struct SightMessage {
+    SightActor *actor;
+} SightMessage;
+
+void func_151CAACC(SightTwinObject *arg0, SightMessage *arg1, u8 arg2) {
     void (*callback)(void *, void **, u8);
 
-    type = arg2;
-    if (type == 0x21) {
-        if (*(void **)((u8 *)arg0 + 0x70) == *arg1) {
-            void *owner = arg0;
+    if (arg2 == 0x21) {
+        // RULE-EXCEPTION: block, the reference ends this arm with its own branch and a second `lbu` of selector (0x40 and 0x44 into
+        // the function); without this block's local that branch goes (score 265)
+        SightTwinPayload *payload = &arg0->payload;
 
-            func_1516972C(owner);
+        if ((u8 *)arg1->actor == payload->owner) {
+            func_1516972C(arg0);
         }
-    } else if (type == 0) {
-        other = *arg1;
-        if (*(void **)((u8 *)arg0 + 0x70) == *(void **)((u8 *)other + 0x318)) {
+    } else if (arg2 == 0) {
+        SightActor *actor = arg1->actor;
+
+        if (actor->field_318 == arg0->payload.owner) {
             func_1516972C(arg0);
         }
     }
-    callback = D_8008FC10[*(u8 *)((u8 *)arg0 + 0x7D)];
-    if (callback != 0) {
-        callback(arg0, arg1, arg2);
+    callback = D_8008FC10[arg0->payload.selector];
+    if (callback != NULL) {
+        callback(arg0, (void **)arg1, arg2);
     }
 }
 void *func_10022EC0(void *, const void *, u32);
@@ -1820,19 +1811,10 @@ void func_151CB110(SightWarpObject *arg0, void *arg1) {
     }
 }
 
-typedef struct SightActor {
-    u8 pad0[0x318];
-    void *field_318;
-} SightActor;
-
 typedef struct SightEffect {
     u8 pad0[0x18];
     SightActor *owner;
 } SightEffect;
-
-typedef struct SightMessage {
-    SightActor *actor;
-} SightMessage;
 
 void func_151CB49C(SightEffect *arg0, SightMessage *arg1, u8 arg2) {
     if (arg2 == 0x21) {
@@ -1957,7 +1939,7 @@ void func_151CB5FC(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     } else {
         flags = 0;
     }
-    spawn.flags = flags | 0x32 | (1 << (((struct127 *)arg0)->unk23D + 11));
+    spawn.flags = flags | 0x32 | (1 << (((struct108 *)arg0)->viewIndex + 11));
     spawn.count = 1;
     spawn.color = 255;
     spawn.mode = 7;
@@ -1978,7 +1960,7 @@ void func_151CB5FC(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.field3C = 0x20;
     spawn.field40 = 0;
     spawn.field41 = 7;
-    spawn.field44 = ((struct127 *)arg0)->unk23D;
+    spawn.field44 = ((struct108 *)arg0)->viewIndex;
     payload.side = 0;
     spawn.time = 255;
     spawn.type = 0x7B;

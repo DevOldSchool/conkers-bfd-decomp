@@ -1,4 +1,6 @@
 #include "types.h"
+#define F3DEX_GBI_2
+#include "PR/gbi.h"
 #include "game_render_view.h"
 #include "globals.h"
 
@@ -9,33 +11,29 @@
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-typedef struct Game1A11B0Command {
-    u32 w0;
-    u32 w1;
-} Game1A11B0Command;
+Gfx *func_1501A490(Gfx *, s16, s32, s32, s32, s32);
+Gfx *func_1501A680(Gfx *);
 
-
-Game1A11B0Command *func_1501A490(Game1A11B0Command *, s16, s32, s32, s32, s32);
-Game1A11B0Command *func_1501A680(Game1A11B0Command *);
-
-Game1A11B0Command *func_15173D00(Game1A11B0Command *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s16 arg6) {
-    { Game1A11B0Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { Game1A11B0Command *command = arg0++; command->w0 = 0xE200001C; command->w1 = 0; }
-    { Game1A11B0Command *command = arg0++; command->w0 = 0xE3000C00; command->w1 = 0; }
-    { Game1A11B0Command *command = arg0++; command->w0 = 0xE3000A01; command->w1 = 0x200000; }
-    { Game1A11B0Command *command = arg0++; command->w0 = 0xE2001E01; command->w1 = 0; }
-    { Game1A11B0Command *command = arg0++; command->w0 = 0xE3001001; command->w1 = 0; }
-    { Game1A11B0Command *command = arg0++; command->w0 = 0xE3001801; command->w1 = 0xC0; }
-    { Game1A11B0Command *command = arg0++; command->w0 = 0xE3001A01; command->w1 = 0x30; }
-    { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xFD, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(1 - 1, 0, 12); command->w1 = (u32)(D_800BE9C4 + arg2 * D_800BE620); } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(0, 9, 9) | _SHIFTL(0, 0, 9); command->w1 = _SHIFTL(7, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(0, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(0, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xE6, 24, 8); command->w1 = 0; } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xF3, 24, 8) | _SHIFTL(0, 12, 12) | _SHIFTL(0, 0, 12); command->w1 = _SHIFTL(7, 24, 3) | _SHIFTL(MIN((((s32)D_800BE628[arg6].width * 1) + 0 >> 0) - 1, 0x7FF), 12, 12) | _SHIFTL(CALC_DXT((s32)D_800BE628[arg6].width, 2), 0, 12); } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xE7, 24, 8); command->w1 = 0; } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL((((s32)D_800BE628[arg6].width * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->w1 = _SHIFTL(0, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(0, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(0, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xF2, 24, 8) | _SHIFTL(0, 12, 12) | _SHIFTL(0, 0, 12); command->w1 = _SHIFTL(0, 24, 3) | _SHIFTL(((s32)D_800BE628[arg6].width - 1) << 2, 12, 12) | _SHIFTL((1 - 1) << 2, 0, 12); }
-    { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(4 - 1, 0, 12); command->w1 = arg4; }
-    { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xED, 24, 8) | _SHIFTL((s32)((f32)(0) * 4.0f), 12, 12) | _SHIFTL((s32)((f32)(0) * 4.0f), 0, 12); command->w1 = _SHIFTL(0, 24, 2) | _SHIFTL((s32)((f32)((s32)D_800BE628[arg6].width) * 4.0f), 12, 12) | _SHIFTL((s32)((f32)(1) * 4.0f), 0, 12); }
-    { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xE4, 24, 8) | _SHIFTL(3 << 2, 12, 12) | _SHIFTL(1 << 2, 0, 12); command->w1 = _SHIFTL(0, 24, 3) | _SHIFTL(0 << 2, 12, 12) | _SHIFTL(0 << 2, 0, 12); } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xE1, 24, 8); command->w1 = _SHIFTL(arg1 << 5, 16, 16) | _SHIFTL(0, 0, 16); } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xF1, 24, 8); command->w1 = _SHIFTL(4 << 10, 16, 16) | _SHIFTL(1 << 10, 0, 16); }
-    { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xFD, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(1 - 1, 0, 12); command->w1 = (u32)(D_8002AAE8[D_800BE9C0] + arg2 * D_800BE620); } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(0, 9, 9) | _SHIFTL(0, 0, 9); command->w1 = _SHIFTL(7, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(0, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(0, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xE6, 24, 8); command->w1 = 0; } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xF3, 24, 8) | _SHIFTL(0, 12, 12) | _SHIFTL(0, 0, 12); command->w1 = _SHIFTL(7, 24, 3) | _SHIFTL(MIN((((s32)D_800BE628[arg6].width * 1) + 0 >> 0) - 1, 0x7FF), 12, 12) | _SHIFTL(CALC_DXT((s32)D_800BE628[arg6].width, 2), 0, 12); } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xE7, 24, 8); command->w1 = 0; } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL((((s32)D_800BE628[arg6].width * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->w1 = _SHIFTL(0, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(0, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(0, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xF2, 24, 8) | _SHIFTL(0, 12, 12) | _SHIFTL(0, 0, 12); command->w1 = _SHIFTL(0, 24, 3) | _SHIFTL(((s32)D_800BE628[arg6].width - 1) << 2, 12, 12) | _SHIFTL((1 - 1) << 2, 0, 12); }
-    { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(4 - 1, 0, 12); command->w1 = arg5; }
-    { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xE4, 24, 8) | _SHIFTL(3 << 2, 12, 12) | _SHIFTL(1 << 2, 0, 12); command->w1 = _SHIFTL(0, 24, 3) | _SHIFTL(0 << 2, 12, 12) | _SHIFTL(0 << 2, 0, 12); } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xE1, 24, 8); command->w1 = _SHIFTL(arg1 << 5, 16, 16) | _SHIFTL(0, 0, 16); } { Game1A11B0Command *command = arg0++; command->w0 = _SHIFTL(0xF1, 24, 8); command->w1 = _SHIFTL(4 << 10, 16, 16) | _SHIFTL(1 << 10, 0, 16); }
+Gfx *func_15173D00(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s16 arg6) {
+    gDPPipeSync(arg0++);
+    gDPSetRenderMode(arg0++, 0, 0);
+    gDPSetTexturePersp(arg0++, G_TP_NONE);
+    gDPSetCycleType(arg0++, G_CYC_COPY);
+    gDPSetAlphaCompare(arg0++, G_AC_NONE);
+    gDPSetTextureLUT(arg0++, G_TT_NONE);
+    gDPSetColorDither(arg0++, G_CD_DISABLE);
+    gDPSetAlphaDither(arg0++, G_AD_DISABLE);
+    gDPLoadTextureBlock(arg0++, D_800BE9C4 + arg2 * D_800BE620, G_IM_FMT_RGBA, G_IM_SIZ_16b, (s32)D_800BE628[arg6].width, 1, 0,
+        G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+    gDPSetColorImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 4, arg4);
+    gDPSetScissor(arg0++, G_SC_NON_INTERLACE, 0, 0, (s32)D_800BE628[arg6].width, 1);
+    gSPTextureRectangle(arg0++, 0 << 2, 0 << 2, 3 << 2, 1 << 2, G_TX_RENDERTILE, arg1 << 5, 0, 4 << 10, 1 << 10);
+    gDPLoadTextureBlock(arg0++, D_8002AAE8[D_800BE9C0] + arg2 * D_800BE620, G_IM_FMT_RGBA, G_IM_SIZ_16b, (s32)D_800BE628[arg6].width, 1, 0,
+        G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+    gDPSetColorImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 4, arg5);
+    gSPTextureRectangle(arg0++, 0 << 2, 0 << 2, 3 << 2, 1 << 2, G_TX_RENDERTILE, arg1 << 5, 0, 4 << 10, 1 << 10);
     arg0 = func_1501A490(func_1501A680(arg0), D_80082FA6, 0, 0, 0, 0);
-    { Game1A11B0Command *command = arg0++; command->w0 = 0xE3000C00; command->w1 = 0x80000; }
+    gDPSetTexturePersp(arg0++, G_TP_PERSP);
     return arg0;
 }
 
@@ -61,7 +59,7 @@ extern Game1A11B0Entry D_800DD348[];
 
 void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);
 
-Game1A11B0Command *func_151742EC(Game1A11B0Command *arg0, s32 arg1) {
+Gfx *func_151742EC(Gfx *arg0, s32 arg1) {
     f32 x;
     f32 y;
     f32 z;

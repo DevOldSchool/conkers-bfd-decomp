@@ -42,7 +42,7 @@ void func_150FF840(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
 
     func_150FFCC8(arg0, &position, &direction, &third, &fourth);
     func_151D5148(arg0);
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0 && (arg0->unk74 & 15) != 15) {
+    if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0 && (arg0->hiddenViews & 15) != 15) {
         func_151D3F14(&position, arg3, arg4);
         motion[1] = (func_150ADA68() * 3400.0f + 4800.0f) * 0.001f;
         motion[0] = (func_150ADA68() * 220.0f + 320.0f) * 0.1f;
@@ -89,7 +89,7 @@ void func_150FFB6C(Vec3f *arg0, void *arg1, struct127 *arg2, s32 arg3) {
     u16 actor_id;
 
     actor_index = arg2 - D_800CC2D0;
-    actor_id = arg2->unk7A;
+    actor_id = arg2->facingAngle;
     func_1505D1C4(arg0->x, arg0->y, arg0->z, arg3 | 0x60000,
                   actor_index, actor_id, 0, (s32)arg1);
 }
@@ -117,7 +117,7 @@ void func_150FFC3C(struct127 *arg0) {
     if (arg0->camera != 0) {
         sp18.field_0 = 1;
         sp18.field_2 = (s16)((func_150ADA20(arg0) % 11U) + 0x14);
-        sp18.field_5 = (s8)(1 << arg0->camera->unk23D);
+        sp18.field_5 = (s8)(1 << arg0->camera->viewIndex);
         sp18.field_4 = (s8)((func_150ADA20(arg0) & 1) + 7);
         sp18.field_6 = -1;
         func_151D8868(&sp18.field_0, 0, 0xFF, 1);
@@ -136,7 +136,7 @@ void func_150FFD2C(s32 arg0, struct127 *arg1, s32 arg2) {
     u8 temp_v0;
 
     temp_v0 = arg1->id;
-    if (((temp_v0 == 0x9F) || (temp_v0 == 0xA0)) && !(arg1->unk94 & 0x80)) {
+    if (((temp_v0 == 0x9F) || (temp_v0 == 0xA0)) && !(arg1->hiddenParts & 0x80)) {
         func_15081E0C(arg1, 4, 0);
     }
 }

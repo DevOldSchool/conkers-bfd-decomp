@@ -81,9 +81,9 @@ s32 func_15011D60(void *arg0) {
         descriptor.index = state.index;
         position = func_151438D8(0, D_800D3094, 0x11A0, (struct178 *)&descriptor);
         if (position != 0) {
-            state.positionX = position->unk0;
-            state.positionZ = position->unk4;
-            state.radius = position->unk_6;
+            state.positionX = position->x;
+            state.positionZ = position->z;
+            state.radius = position->halfWidth;
         } else {
             state.radius = 10.0f;
         }

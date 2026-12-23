@@ -197,7 +197,7 @@ void func_80004074(void *arg0) {
     AllocatorFreeBlock *neighbor;
     AllocatorFreeBlock *cursor;
     s32 merged;
-    volatile s32 mask;
+    volatile s32 mask; // volatile: the ROM stores it to its home (sw $v0,0x1C($sp) at 0x800040A0) and loads it back (lw $a0,0x1C($sp) at 0x8000423C); without it 617
 
     if (arg0 != 0) {
         cursor = (AllocatorFreeBlock *)((AllocatorBlock *)arg0 - 1);

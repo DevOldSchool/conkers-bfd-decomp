@@ -25,7 +25,7 @@ void func_15033FE0(GameCommand *arg0, s32 arg1) {
 
     actor = &D_800CC2D0[arg1];
     cursor = arg0;
-    if (actor->unk1D4 == 0) {
+    if (actor->jointMatrices == 0) {
         arg0->opcode = 0x1000;
         return;
     }
@@ -69,14 +69,14 @@ void func_15033FE0(GameCommand *arg0, s32 arg1) {
 
 GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
     struct127 *actor = &D_800CC2D0[arg1];
-    struct126 *nested = actor->unk31C;
+    struct126 *nested = actor->extension;
 
     if (nested != 0 && !(actor->unk2F8 & 0x80)) {
         s16 scaled = (s32)(actor->unk_54 * 182.04445f);
-        s32 kind = actor->unk84.uh;
+        s32 kind = actor->animationId.uh;
 
         if (kind != 0x42 && kind != 0x14 && kind != 0x76) {
-            s32 mode = (nested->unk78 == 0xA) ? 0 : 4;
+            s32 mode = (nested->currentAction == 0xA) ? 0 : 4;
 
             arg0->opcode = mode + 6;
             arg0->value = scaled;
@@ -89,15 +89,15 @@ GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
         }
         arg0++;
     }
-    if (actor->unk1D1 != 0) {
+    if (actor->aimPitch != 0) {
         arg0->opcode = 6;
         arg0++;
-        arg0[-1].value = actor->unk1D1 * 0xC8;
+        arg0[-1].value = actor->aimPitch * 0xC8;
     }
-    if (D_800CC2D0[D_800C3E78].unk31C != NULL && D_800CC2D0[D_800C3E78].unk31C->unk12 != 0) {
+    if (D_800CC2D0[D_800C3E78].extension != NULL && D_800CC2D0[D_800C3E78].extension->aimYawOffset != 0) {
         arg0->opcode = 8;
         arg0++;
-        arg0[-1].value = -D_800CC2D0[D_800C3E78].unk31C->unk12;
+        arg0[-1].value = -D_800CC2D0[D_800C3E78].extension->aimYawOffset;
     }
     return arg0;
 }
@@ -106,10 +106,10 @@ GameCommand *func_15034340(GameCommand *arg0, s32 arg1) {
     struct127 *actor;
 
     actor = &D_800CC2D0[arg1];
-    if (actor->unk1D1 != 0) {
+    if (actor->aimPitch != 0) {
         arg0->opcode = 6;
         arg0++;
-        arg0[-1].value = actor->unk1D1 * 0xC8;
+        arg0[-1].value = actor->aimPitch * 0xC8;
     }
     return arg0;
 }
@@ -117,10 +117,10 @@ GameCommand *func_150343B0(GameCommand *arg0, s32 arg1) {
     struct127 *actor;
 
     actor = &D_800CC2D0[arg1];
-    if (actor->unk1D1 != 0) {
+    if (actor->aimPitch != 0) {
         arg0->opcode = 6;
         arg0++;
-        arg0[-1].value = actor->unk1D1 * 0xC8;
+        arg0[-1].value = actor->aimPitch * 0xC8;
     }
     return arg0;
 }

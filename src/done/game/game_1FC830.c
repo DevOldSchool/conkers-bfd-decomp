@@ -180,8 +180,8 @@ void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
 
     entity = arg0->camera;
     if (entity != 0 && func_150ADA68() < D_800AB020) {
-        camera = (f32 *)func_15144B34(entity->unk23D);
-        yaw = func_15144AA8(entity->unk23D);
+        camera = (f32 *)func_15144B34(entity->viewIndex);
+        yaw = func_15144AA8(entity->viewIndex);
         angle = ((func_150ADA68() * 80.0f) + (yaw - 40.0f)) * D_800AB024;
         distance = func_150ADA68() * 2000.0f;
         position.x = camera[0] - (func_15047D60(angle) * distance);
@@ -445,7 +445,7 @@ void func_151D0128(u8 *arg0) {
     struct127 *temp_v0;
 
     temp_v0 = *(struct127 **)(arg0 + 0x28);
-    if (temp_v0->unk84.uh != *(u16 *)(arg0 + 0x2E)) {
+    if (temp_v0->animationId.uh != *(u16 *)(arg0 + 0x2E)) {
         *(s16 *)(arg0 + 0xE) = -1;
     }
 }
@@ -931,7 +931,7 @@ void func_151D0F60(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
 }
 s32 func_151D1074(struct127 *arg0, Vec3f *arg1) {
     arg1->x = arg0->x_position;
-    arg1->y = (arg0->unk180 + 8.0f);
+    arg1->y = (arg0->groundY + 8.0f);
     arg1->z = arg0->z_position;
     return 1;
 }
@@ -1022,7 +1022,7 @@ typedef struct Game1FC830Actor {
     u8 pad20[0x10];
     s8 mode;
     u8 pad31[0x67];
-    Game1FC830ActorState * volatile state;
+    Game1FC830ActorState *state;
 } Game1FC830Actor;
 
 typedef struct Game1FC830ActorLink {
@@ -1038,17 +1038,15 @@ typedef struct Game1FC830ActorContext {
 void func_151D13E0(Game1FC830ActorContext *arg0) {
     Game1FC830ActorState *temp_v1;
     Game1FC830ActorLink *temp_v0;
-    s32 temp_t3;
 
     temp_v0 = &arg0->link;
     if (temp_v0->actor != 0) {
-        temp_t3 = 0x28;
         temp_v1 = temp_v0->actor->state;
         temp_v0->actor->mode = 0;
         temp_v0->actor->flags &= 0xFFFD;
         temp_v0->actor->flags |= 8;
         temp_v0->actor->flags |= 1;
-        temp_v0->actor->timer = temp_t3;
+        temp_v0->actor->timer = 0x28;
         temp_v1->active = 0;
         temp_v0->actor = 0;
     }

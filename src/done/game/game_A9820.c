@@ -45,7 +45,7 @@ void func_1507C370(void) {
     index = 0;
     if (D_8008FD8C > 0) {
         do {
-            nested = (GameA9820Nested *)actor->unk31C;
+            nested = (GameA9820Nested *)actor->extension;
             if (nested != 0) {
                 func_1507C3E0(actor, &nested->field_114, &nested->field_116,
                               &nested->field_118);
@@ -62,8 +62,8 @@ void func_150492CC(f32, f32, f32);
 /*
  * Writes an actor's height, width and depth, chosen by actor kind, to the outputs that are not NULL.
  *
- * MATCH-PENDING, not a natural match: the block marked "Deleted section" below is a placeholder. The rule checker does not
- * flag that block, so this function has to be listed as MATCH-PENDING by hand. The rest of the code follows the ROM.
+ * MATCH-PENDING, not a natural match: the block marked "Deleted section" below is a placeholder. The notes in the body keep
+ * this function pending in the rule checker. The rest of the code follows the ROM.
  */
 void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) {
     f32 height;
@@ -100,14 +100,14 @@ void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOu
         height = ((GameA9820Owner *)actor->camera)->field_960;
         width = depth = ((GameA9820Owner *)actor->camera)->field_95C;
     } else if (actor->interaction_state == 4) {
-        height = actor->unkE6 * 6.0f;
-        width = depth = actor->unkE4 * 3.0f;
+        height = actor->collisionHalfHeight * 6.0f;
+        width = depth = actor->collisionRadius * 3.0f;
     } else if (actor->interaction_state == 0x2C) {
         width = depth = 80.0f;
         height = 160.0f;
     } else if (actor->unk5 == 5) {
-        height = actor->unkE6 * 2.0f;
-        width = depth = actor->unkE4;
+        height = actor->collisionHalfHeight * 2.0f;
+        width = depth = actor->collisionRadius;
     } else {
         switch (actor->id) {
         case 0x0:
@@ -131,7 +131,7 @@ void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOu
         case 0xB1:
         case 0xB2:
         case 0xB4:
-            nested = (GameA9820Nested *)actor->unk31C;
+            nested = (GameA9820Nested *)actor->extension;
             if (nested != NULL && nested->field_4 != 0) {
                 width = depth = 60.0f;
                 height = 80.0f;
@@ -199,11 +199,11 @@ void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOu
             break;
         default:
             scale = FALSE;
-            height = actor->unkE6 * 2.0f;
-            width = depth = actor->unkE4;
+            height = actor->collisionHalfHeight * 2.0f;
+            width = depth = actor->collisionRadius;
             break;
         }
-        if (actor->unk13C > 100 && D_800CC2D0[actor->unk13C - 100].id == 0x13) {
+        if (actor->carriedActor > 100 && D_800CC2D0[actor->carriedActor - 100].id == 0x13) {
             depth += 120.0f * actor->xz_scale;
             height += 100.0f * actor->y_scale;
         }

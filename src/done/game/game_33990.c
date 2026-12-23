@@ -310,10 +310,10 @@ void func_15007168(void) {
         D_800BE2F0[i] = 0;
     }
     for (i = 0; i < 10; i++) {
-        D_80082BBC[i].unk_01 = 3;
-        D_80082BBC[i].unk_03 = 2;
-        D_80082BBC[i].unk_04 = 1;
-        D_80082BBC[i].unk_02 = 10;
+        D_80082BBC[i].lives = 3;
+        D_80082BBC[i].botLevel = 2;
+        D_80082BBC[i].showRadar = 1;
+        D_80082BBC[i].timeLimit = 10;
         switch (i) {
         case 0:
             D_80082BBC[i].unk_05 = 3;
@@ -327,14 +327,14 @@ void func_15007168(void) {
             break;
         case 5:
             D_80082BBC[i].unk_05 = 0x14;
-            D_80082BBC[i].unk_02 = 0;
+            D_80082BBC[i].timeLimit = 0;
             break;
         case 8:
         case 9:
             D_80082BBC[i].unk_05 = 3;
             break;
         }
-        D_80082BBC[i].unk_09 = 0;
+        D_80082BBC[i].scoreLimit = 0;
     }
 }
 void func_15007168(void);

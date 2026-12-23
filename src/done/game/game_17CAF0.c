@@ -74,28 +74,10 @@ void func_1514F808(u8 *arg0, f32 arg1, f32 *arg2) {
     arg2[2] = (*(f32 *)(arg0 + 0xC) + (*(f32 *)(arg0 + 0x24) * second + *(f32 *)(arg0 + 0x18) * first)) * arg1;
 }
 
-typedef struct {
-    u8 pad_0[0xC];
-    f32 field_C;
-    u8 field_10;
-} Game17CAF0Emitter;
-
-typedef struct Game17CAF0SpreadConfig {
-    s32 countBase, countRange;
-    Vec3f position;
-    f32 speedBase, speedRange;
-    f32 sizeBase, sizeRange;
-    f32 durationBase, durationRange;
-    s32 lifeBase, lifeRange;
-    f32 field34, field38, field3C, field40;
-    s16 field44, field46, field48, field4A, field4C, field4E;
-    s8 field50;
-} Game17CAF0SpreadConfig;
-
 void func_151A2AD4(Vec3f *, Vec3f *, f32, f32, s32, f32, f32, f32, f32,
                   s16, s16, s16, s16, s16, s16, s8, u8, s32);
 
-void func_1514F8F8(Game17CAF0SpreadConfig *config, Vec3f *base,
+void func_1514F8F8(ParticleSpreadConfig *config, Vec3f *base,
                    Vec3f *axis0, Vec3f *axis1,
                    f32 spread, u8 arg5, s32 arg6) {
     s32 count;
@@ -106,7 +88,7 @@ void func_1514F8F8(Game17CAF0SpreadConfig *config, Vec3f *base,
     base->x *= 1000.0f;
     base->y *= 1000.0f;
     base->z *= 1000.0f;
-    count = (func_150ADA20() % ((u32)config->countRange + 1)) + config->countBase;
+    count = (func_150ADA20() % ((u32)config->streamCountRange + 1)) + config->streamCountBase;
     while (count != 0) {
         speed = func_150ADA68() * config->speedRange + config->speedBase;
         func_15143874((s16)(func_150ADA20() & 0xFF), func_150ADA68() * spread, &cone.first, &cone.second);
@@ -115,28 +97,28 @@ void func_1514F8F8(Game17CAF0SpreadConfig *config, Vec3f *base,
         velocity.z = (axis0->z * cone.first + axis1->z * cone.second + base->z) * speed;
         func_151A2AD4(&config->position, &velocity,
             func_150ADA68() * config->sizeRange + config->sizeBase,
-            func_150ADA68() * config->durationRange + config->durationBase,
-            (func_150ADA20() % ((u32)config->lifeRange + 1)) + config->lifeBase,
-            config->field34, config->field38, config->field3C, config->field40,
-            config->field44, config->field46, config->field48, config->field4A,
-            config->field4C, config->field4E, config->field50, arg5, arg6);
+            func_150ADA68() * config->growthRange + config->growthBase,
+            (func_150ADA20() % ((u32)config->countRange + 1)) + config->countBase,
+            config->scatterRadius, config->damping, config->gravityBase, config->gravityRange,
+            config->lifeBase, config->lifeRange, config->alphaBase, config->alphaRange,
+            config->fadeSteps, config->trackSteps, config->callbackIndex, arg5, arg6);
         count--;
     }
 }
 
 
 
-void func_1514FB98(void *arg0, u8 arg1, s32 arg2) {
+void func_1514FB98(ParticleEmitter *arg0, u8 arg1, s32 arg2) {
     Vec3f sp34;
     Vec3f sp28;
 
-    if (func_15146078(arg0, &sp34, &sp28) != 0) {
-        func_1514F8F8((Game17CAF0SpreadConfig *)&((Game17CAF0Emitter *)arg0)->field_10, arg0, &sp34, &sp28,
-                      ((Game17CAF0Emitter *)arg0)->field_C,
+    if (func_15146078(&arg0->axis, &sp34, &sp28) != 0) {
+        func_1514F8F8(&arg0->config, &arg0->axis, &sp34, &sp28,
+                      arg0->spread,
                       arg1, arg2);
     }
 }
-void func_1514FBFC(void *arg0, u8 arg1, s32 arg2) {
+void func_1514FBFC(ParticleSurfaceEmitter *arg0, u8 arg1, s32 arg2) {
     struct {
         f32 out_2C;
         f32 out_30;
@@ -149,21 +131,21 @@ void func_1514FBFC(void *arg0, u8 arg1, s32 arg2) {
         Vec3f first;
     } locals;
 
-    if (func_15144E80((u8 *) arg0 + 0xC, &locals.first, &locals.second, &locals.third)) {
+    if (func_15144E80(arg0->triangle.values, &locals.first, &locals.second, &locals.third)) {
         func_15145128(&locals.first.x, &locals.first.x, &locals.out_58, &locals.out_54);
         func_15145128(&locals.second.x, &locals.second.x, &locals.out_44, &locals.out_40);
         func_15145128(&locals.third.x, &locals.third.x, &locals.out_30, &locals.out_2C);
-        if (func_15144A74(&locals.third, arg0) < 0.0f) {
+        if (func_15144A74(&locals.third, &arg0->axis) < 0.0f) {
             locals.third.x = -locals.third.x;
             locals.third.y = -locals.third.y;
             locals.third.z = -locals.third.z;
         }
         func_1514F8F8(
-            (Game17CAF0SpreadConfig *) ((u8 *) arg0 + 0x24),
+            &arg0->config,
             &locals.third,
             &locals.first,
             &locals.second,
-            *(f32 *) ((u8 *) arg0 + 0x20),
+            arg0->spread,
             arg1,
             arg2);
     }
@@ -595,48 +577,36 @@ void func_15150D1C(Game150D1CConfig *arg0, u8 arg1, s32 arg2) {
     }
 }
 
-typedef struct {
-    s32 countBase, countRange;
-    f32 position[3];
-    f32 speedBase, speedRange;
-    s16 angleBase, angleRange, pitchBase, pitchRange;
-    f32 directionBase, directionRange, jitter;
-    f32 sizeBase, sizeRange, scale;
-    u8 kind, pad3D;
-    s16 lifeBase, lifeRange;
-} Game150F90Config;
-
 void func_15143794(s16, s16, f32, void *);
-struct Game1B7870Vector;
-void *func_1518A3C0(struct Game1B7870Vector *, struct Game1B7870Vector *, f32, struct Game1B7870Vector *, struct Game1B7870Vector *, f32, f32, u8, s16, u8, s32, u8, s32);
+void *func_1518A3C0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, f32, u8, s16, u8, s32, u8, s32);
 
-void func_15150F90(Game150F90Config *arg0, u8 arg1, u8 arg2, s32 arg3) {
-    f32 jitter[3];
+void func_15150F90(ParticleBurstConfig *arg0, u8 arg1, u8 arg2, s32 arg3) {
+    Vec3f spin;
     f32 width;
     s32 count;
-    f32 angles[3];
-    f32 direction[3];
+    Vec3f angles;
+    Vec3f velocity;
 
-    width = arg0->jitter + arg0->jitter;
-    jitter[1] = 0.0f;
+    width = arg0->spin + arg0->spin;
+    spin.y = 0.0f;
     count = (func_150ADA20() % (u32)(arg0->countRange + 1)) + arg0->countBase;
     if (count != 0) {
         do {
-            angles[0] = func_150ADA68() * 360.0f;
-            angles[1] = func_150ADA68() * 360.0f;
-            angles[2] = func_150ADA68() * 360.0f;
+            angles.x = func_150ADA68() * 360.0f;
+            angles.y = func_150ADA68() * 360.0f;
+            angles.z = func_150ADA68() * 360.0f;
             func_15143794(
                 (s16)((func_150ADA20() % (u32)(arg0->angleRange + 1)) + arg0->angleBase),
                 (s16)((func_150ADA20() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
-                func_150ADA68() * arg0->directionRange + arg0->directionBase,
-                direction);
-            jitter[0] = func_150ADA68() * width - arg0->jitter;
-            jitter[2] = func_150ADA68() * width - arg0->jitter;
-            func_1518A3C0(arg0->position, angles,
                 func_150ADA68() * arg0->speedRange + arg0->speedBase,
-                direction, jitter,
-                func_150ADA68() * arg0->sizeRange + arg0->sizeBase,
-                arg0->scale, arg0->kind,
+                &velocity);
+            spin.x = func_150ADA68() * width - arg0->spin;
+            spin.z = func_150ADA68() * width - arg0->spin;
+            func_1518A3C0(&arg0->position, &angles,
+                func_150ADA68() * arg0->scaleRange + arg0->scaleBase,
+                &velocity, &spin,
+                func_150ADA68() * arg0->gravityRange + arg0->gravityBase,
+                arg0->damping, arg0->kind,
                 (func_150ADA20() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase,
                 arg1, 0, arg2, arg3);
             count--;

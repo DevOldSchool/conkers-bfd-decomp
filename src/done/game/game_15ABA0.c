@@ -10,7 +10,7 @@
 void func_1512D6F0(struct108 *arg0) {
     CameraShake *temp_v0;
 
-    temp_v0 = &D_800DC2C0[arg0->unk23D];
+    temp_v0 = &D_800DC2C0[arg0->viewIndex];
     temp_v0->state = 5;
     temp_v0->offset.x = 0.0f;
     temp_v0->offset.y = 0.0f;
@@ -32,8 +32,8 @@ void func_1512D748(struct108 *view, s32 preset_index, s32 mode) {
     f32 sustain_end;
     f32 release_end;
 
-    envelope = &D_800DC2C0[view->unk23D];
-    if (view->unk3D4->unk120 == 0) {
+    envelope = &D_800DC2C0[view->viewIndex];
+    if (view->unk3D4->deathStage == 0) {
         preset = D_800895D0 + preset_index * 10;
         envelope->frequency0 = (f32)(u32)preset[0];
         envelope->frequency1 = (f32)(u32)preset[1];
@@ -75,7 +75,7 @@ void func_1512D980(struct108 *view) {
     CameraShake *envelope;
     f32 sign;
 
-    envelope = &D_800DC2C0[view->unk23D];
+    envelope = &D_800DC2C0[view->viewIndex];
     if (func_150ADA20() & 1) {
         sign = 1.0f;
     } else {

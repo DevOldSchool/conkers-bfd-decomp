@@ -18,8 +18,8 @@ void func_151AF4D0(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
     u8 *temp_v0;
 
     if (arg0 != 0) {
-        temp_v1 = (u8 *)arg0->unk1D4;
-        if ((temp_v1 != 0) && ((arg0->unk74 & 0xF) != 0xF)) {
+        temp_v1 = (u8 *)arg0->jointMatrices;
+        if ((temp_v1 != 0) && ((arg0->hiddenViews & 0xF) != 0xF)) {
             temp_v0 = (arg1 * 0x1C) + D_800A9DF0;
             temp_a2 = (s32)((u8 (*)[0x40])temp_v1)[*temp_v0];
             func_15143134((f32 *)(temp_v0 + 4), sp44, temp_a2);

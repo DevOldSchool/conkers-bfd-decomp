@@ -18,7 +18,7 @@ void func_151AE6B0(void *arg0) {
         f32 height;
 
         position[0] = object->x_position;
-        height = object->unk118;
+        height = object->waterY;
         if (-9500.0f < height) {
             position[1] = height + 100.0f;
         } else {

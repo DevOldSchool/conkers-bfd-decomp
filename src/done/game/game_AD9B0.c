@@ -48,7 +48,7 @@ void func_15080620(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->unk_74 = arg2;
         return;
     }
-    (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->unk75 = arg2;
+    (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->availableAction = arg2;
 }
 typedef struct GameAD9B0Nested {
     u8 pad0[0x74];
@@ -63,12 +63,12 @@ void func_150806A8(s32 arg0) {
     u8 value_75;
 
     actor = &D_800CC2D0[arg0];
-    nested = (GameAD9B0Nested *)actor->unk31C;
+    nested = (GameAD9B0Nested *)actor->extension;
     value_74 = nested->field_74;
     if ((value_74 != 0) && !(value_74 & 0x80)) {
         nested->field_74 = 0;
     }
-    nested = (GameAD9B0Nested *)actor->unk31C;
+    nested = (GameAD9B0Nested *)actor->extension;
     value_75 = nested->field_75;
     if ((value_75 != 0) && !(value_75 & 0x80)) {
         nested->field_75 = 0;
@@ -188,13 +188,13 @@ void func_15080828(s32 arg0) {
             D_800D1958.flags |= 0x80;
         }
         D_800D1958.text.string = text;
-        D_800D1958.unk_26 = 100;
+        D_800D1958.countdownStart = 100;
         D_800D1958.count = 1;
         D_800D1958.unk_24 = 0;
         D_800D1958.unk_2B = 0;
         D_800D1958.x = &D_800D1988;
         D_800D1958.y = &D_800D198C;
-        D_800D1958.unk_20 = &D_800D1990;
+        D_800D1958.anglePercent = &D_800D1990;
         D_800D1958.rgb[0] = 255;
         D_800D1958.rgb[1] = 255;
         D_800D1958.rgb[2] = 255;
@@ -230,7 +230,7 @@ void func_15080C64(void) {
             D_800D2E60[8] = (u8)(D_800D2E60[8] | 0x10);
         }
         if (D_800D199C != 0) {
-            D_800D199C->unk_14 = 1;
+            D_800D199C->disabled = 1;
             D_800D199C = 0;
         }
     }

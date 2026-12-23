@@ -483,13 +483,13 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                     message->descriptor.flags = 0x8011;
                 }
                 message->descriptor.text.string = text;
-                message->descriptor.unk_26 = 100;
+                message->descriptor.countdownStart = 100;
                 message->descriptor.count = 1;
                 message->descriptor.unk_24 = 0;
                 message->descriptor.x = &D_800C3958[arg4][arg1].unk_C;
                 message->descriptor.y = &D_800C3958[arg4][arg1].yaw;
                 message->descriptor.unk_2B = 1;
-                message->descriptor.unk_20 = &D_800C3958[arg4][arg1].unk_14;
+                message->descriptor.anglePercent = &D_800C3958[arg4][arg1].unk_14;
                 message->descriptor.rgb[0] = colors[record->field5][0];
                 message->descriptor.rgb[1] = colors[record->field5][1];
                 message->descriptor.rgb[2] = colors[record->field5][2];
@@ -584,7 +584,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
         if (actor == NULL) {
             return 1;
         }
-        actor->unk_6C[record->field4] = record->value + 0xA;
+        actor->blinkCode[record->field4] = record->value + 0xA;
     } else if (record->kind == 1) {
         s32 value;
 
@@ -595,7 +595,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
         if (value == 0) {
             value = 0xFF;
         }
-        actor->unk1C9 = value;
+        actor->representationOverride = value;
     } else if (record->kind == 5) {
         if (record->value == 0x3B) {
             if (record->field4 == 0) {
@@ -895,11 +895,11 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 mask <<= 16;
                 mask |= record->unk_6;
                 if (record->field5 == 0) {
-                    actor->unk94 = mask;
+                    actor->hiddenParts = mask;
                 } else if (record->field5 == 1) {
-                    actor->unk94 |= mask;
+                    actor->hiddenParts |= mask;
                 } else {
-                    actor->unk94 &= ~(mask | 1);
+                    actor->hiddenParts &= ~(mask | 1);
                 }
             }
         } else if (record->value == 0x3D) {
@@ -910,11 +910,11 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                     slot = func_15083FB0(record->unk_6);
                     if (slot != -1) {
                         actor->unk101 |= 4;
-                        actor->unk65 = slot + 1;
-                        actor->unk5C = record->field5;
+                        actor->parentIndexPlusOne = slot + 1;
+                        actor->parentJoint = record->field5;
                     }
                 } else {
-                    actor->unk65 = 0;
+                    actor->parentIndexPlusOne = 0;
                 }
             }
         } else if (record->value == 0x42) {
@@ -962,7 +962,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             }
         } else if (record->value == 0x4B) {
             if (actor != NULL) {
-                actor->unk9C = (record->unk_6 & 0xFFFF) | ((record->field5 & 0xFF) << 16) | ((record->field4 & 0xFF) << 24);
+                actor->hiddenJoints = (record->unk_6 & 0xFFFF) | ((record->field5 & 0xFF) << 16) | ((record->field4 & 0xFF) << 24);
             }
         } else if (record->value == 0x4A) {
             if (record->field4 == 0) {
@@ -989,13 +989,13 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 func_15052F9C(actor, 156.0f, 0x19, 4, 0, 0xF, 0xFF, 0, 1, 0);
             }
         } else if (record->value == 0x71) {
-            D_800CC2D0[0].unkCC = 0;
-            ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_4E = 0;
-            D_800CC2D0[0].unk65 = 0;
-            ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_27 = 0;
+            D_800CC2D0[0].rootOffsetY = 0;
+            ((Game50D80ActorLink *)D_800CC2D0[0].extension)->unk_4E = 0;
+            D_800CC2D0[0].parentIndexPlusOne = 0;
+            ((Game50D80ActorLink *)D_800CC2D0[0].extension)->unk_27 = 0;
             D_800CC2D0[0].unkF8 &= ~0x01000000;
             if (actor != NULL) {
-                actor->unk13C = 0;
+                actor->carriedActor = 0;
             }
         } else if (record->value == 0x37) {
             s32 time;
@@ -1094,20 +1094,20 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                     actor->unkA9 = 0;
                 } else if (record->field4 == 3) {
                     D_800C3E78 = actor - D_800CC2D0;
-                    D_800CC2D0[0].unk13C = D_800C3E78 + 100;
+                    D_800CC2D0[0].carriedActor = D_800C3E78 + 100;
                     D_800CC2D0[0].xz_velocity = 0.0f;
-                    ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_18 = 0;
+                    ((Game50D80ActorLink *)D_800CC2D0[0].extension)->unk_18 = 0;
                     func_1505959C(actor, 0, &D_800C3E78);
-                    actor->unk5C = 9;
-                    actor->unk65 = 1;
+                    actor->parentJoint = 9;
+                    actor->parentIndexPlusOne = 1;
                     actor->unk101 |= 4;
                 } else if (record->field4 == 4) {
-                    ((Game50D80ActorLink *)D_800CC2D0[0].unk31C)->unk_17 = 1;
+                    ((Game50D80ActorLink *)D_800CC2D0[0].extension)->unk_17 = 1;
                 } else if (record->field4 == 5) {
                     D_800D154C = actor;
                     func_15073F1C();
                 } else if (record->field4 == 6) {
-                    ((Game50D80ActorLink *)actor->unk31C)->unk_4E = 0;
+                    ((Game50D80ActorLink *)actor->extension)->unk_4E = 0;
                 }
             }
         } else if (record->value == 0x6A) {
@@ -1123,13 +1123,13 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             D_800BEA0C = record->field5;
         } else if (record->value == 0x6F) {
             if (actor != NULL) {
-                actor->unk_68[record->field4] = record->field5;
+                actor->textureIndex[record->field4] = record->field5;
             }
         } else if (record->value == 0x70) {
             D_800C3C8C = 1;
         } else if (record->value == 0x72) {
             if (actor != NULL) {
-                actor->unk_C8 = D_800D1C90[actor->id]->unk_06;
+                actor->modelOffsetY = D_800D1C90[actor->id]->modelOffsetY;
             }
         } else if (record->value == 0x78) {
             D_800C3C8D = 1;
@@ -1209,7 +1209,7 @@ typedef struct Game50D80Link {
     s16 kind;
 } Game50D80Link;
 
-/* struct127 view: unk_2F4 as the list of effect links */
+/* struct127 view: attachedEffects as the list of effect links */
 typedef struct Game50D80ActorView {
     u8 pad0[0x2F4];
     Game50D80Link *links;
@@ -1237,7 +1237,7 @@ void func_150D02B4(u8, u8 *, s16, u8, s32);
 void func_150D04C4(u8, u8 *, s16, u8, s32);
 void func_150DB518(s32, s32, s32, s32, s32, s16, u8, s32);
 void func_150DB9E0(void *, s32, u8);
-void func_150E06D8(void *, s32, u8, s32);
+void func_150E06D8(void *, u8, u8, s32);
 void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8, s32, u8, u8, f32, f32, f32, f32, f32, f32);
 void func_150E2DB4(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
 void func_150E3340(void *, void *, s32, s16);
@@ -1604,7 +1604,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     x = arg5->x_position;
                     y = arg5->y_position;
                     z = arg5->z_position;
-                    heading = arg5->unk7A >> 8;
+                    heading = arg5->facingAngle >> 8;
                     angle = heading;
                     sine = func_15048A40(angle);
                     cosine = func_150489B0(angle);
@@ -2084,7 +2084,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                         func_150FB324(arg5, (u8) arg8, 1);
                         break;
                     case 0x4A:
-                        func_150E06D8(arg5, (u8) arg0->variant, arg8, 1);
+                        func_150E06D8(arg5, arg0->variant, arg8, 1);
                         break;
                     case 0x97:
                         func_150F97EC(arg5, arg8, 1);
@@ -2139,7 +2139,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 func_15136C3C(arg5, 1, 1, 1, 1, 0, arg8, 1);
                 break;
             case 10:
-                if (arg5->unk1D4) {
+                if (arg5->jointMatrices) {
                     const Vec3f *offset;
                     const Vec3f small[3] = { { 73.0f, 14.0f, 0.0f }, { 68.0f, -10.0f, 8.0f }, { 62.0f, 1.0f, -5.0f } };
                     const Vec3f medium[4] = { { -55.0f, -6.0f, -1.0f }, { -47.0f, -1.0f, -10.0f },
@@ -2160,7 +2160,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                         offset = &large[func_150ADA20() % 6];
                         break;
                     }
-                    func_15143134((f32 *) offset, &pos.x, (joints[arg0->variant] << 6) + (s32) arg5->unk1D4);
+                    func_15143134((f32 *) offset, &pos.x, (joints[arg0->variant] << 6) + (s32) arg5->jointMatrices);
                     func_151C329C(&pos.x, arg8, 1);
                 }
                 break;
@@ -2235,16 +2235,16 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 break;
             }
             case 18:
-                if (arg5->unk1D4) {
+                if (arg5->jointMatrices) {
                     Vec3f pos;
                     const Vec3f offsets[2] = { { -65.0f, 172.0f, 9.0f }, { 15.0f, 63.0f, 9.0f } };
 
-                    func_15143134((f32 *) &offsets[arg0->variant], &pos.x, (s32) arg5->unk1D4);
+                    func_15143134((f32 *) &offsets[arg0->variant], &pos.x, (s32) arg5->jointMatrices);
                     func_15131EE4(&pos, 0.646f, arg8, 0);
                 }
                 break;
             case 19:
-                if (arg5->unk1D4) {
+                if (arg5->jointMatrices) {
                     Vec3f pos;
                     const Vec3f points[8] = { { 0.0f, -14.0f, 18.0f }, { 0.0f, -14.0f, 18.0f }, { 0.0f, -14.0f, 18.0f },
                                         { 0.0f, -14.0f, 18.0f }, { -5.0f, 25.0f, -7.0f }, { -11.0f, 28.0f, -5.0f },
@@ -2253,7 +2253,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     const Vec3f *point;  // the ROM keeps an unused frame word for it (sp+0x334); without it scores 619
 
                     point = &points[arg0->variant];
-                    func_15143134((f32 *) point, &pos.x, (bones[arg0->variant] << 6) + (s32) arg5->unk1D4);
+                    func_15143134((f32 *) point, &pos.x, (bones[arg0->variant] << 6) + (s32) arg5->jointMatrices);
                     func_15131EE4(&pos, 6.9900002f, arg8, 0);
                 }
                 break;
@@ -2448,7 +2448,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             }
             delta = func_15023BB0((u32) arg0, arg0->type, arg1, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
-                arg5->unk276 = 1;
+                arg5->tileMotion = 1;
                 arg5->unk282 = delta;
             }
         } else if (arg0->id == 0x27) {
@@ -2510,7 +2510,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             delta = func_15023BB0((u32) arg0, arg0->type, arg1, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             // RULE-EXCEPTION: empty test, the reference tests mode after the call and guards nothing; without it and the packet
             // scores 14620. rom-evidence: 0x15029A08 lb t9,4(s0); 0x15029A0C bnel t9,zero to the common return
-            // RULE-EXCEPTION: unused local (maintainer ruling 2026-12-22, MATCH-PENDING, not flagged by the checker): the ROM
+            // RULE-EXCEPTION: unused local (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM
             // leaves 0x1C bytes at sp+0x11C untouched, the size of the packet func_15134908 copies and id 0x53 fills, but
             // does not show their type: an f32[7] also scores 0; without it the frame is 0x738 and scores 13875.
             if (arg0->mode == 0) {
@@ -2690,7 +2690,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
         {
             time = func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&rec2, 0, 0, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->field4 == 0) {
-                if (arg5->unk2D0 == NULL) {
+                if (arg5->animation == NULL) {
                     return 1;
                 }
                 speed = 5.0f;
@@ -2712,11 +2712,11 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                 } else {
                     flag = 1;
                 }
-                if (id != arg5->unk84.uh) {
+                if (id != arg5->animationId.uh) {
                     func_1505E650(arg5, id, 1.0f, speed, 0.0f, 0.0f, flag);
                 }
                 if (time > 0.0f) {
-                    rate = 2.0f * (arg5->unk2D0->unk18 / time);
+                    rate = 2.0f * (arg5->animation->duration / time);
                 } else {
                     rate = 0.0f;
                 }

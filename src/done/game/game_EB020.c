@@ -47,21 +47,21 @@ void func_150BDB70(struct127 *arg0) {
         sp50 = 3;
     }
     arg0->unk2E8 = 0;
-    arg0->unk_2FC = 0;
+    arg0->forcedHiddenViews = 0;
     arg0->unk2E4.w = arg0->unk2E4.w - (arg0->unk2E4.w >> 3);
     if (D_800BE616 != 0) {
         arg0->unk_66 &= 0xFFDF;
     }
-    if (arg0->unk13C != 0) {
-        struct127 *actor = &D_800CC2D0[arg0->unk13C - 100];
+    if (arg0->carriedActor != 0) {
+        struct127 *actor = &D_800CC2D0[arg0->carriedActor - 100];
 
         if (actor->camera != NULL) {
-            arg0->unk_2FC = 1 << actor->camera->unk23D;
+            arg0->forcedHiddenViews = 1 << actor->camera->viewIndex;
         }
-        if ((actor->unk31C != NULL) && (actor->unk31C->unk197 != 0)) {
-            arg0->unk7A = (s32)(((GameEB020State *)actor->unk31C)->unk16C * 182.04445f);
-            arg0->unk76 = arg0->unk7A;
-            var_fv0 = ((GameEB020State *)actor->unk31C)->unk170;
+        if ((actor->extension != NULL) && (actor->extension->firstPersonView != 0)) {
+            arg0->facingAngle = (s32)(((GameEB020State *)actor->extension)->unk16C * 182.04445f);
+            arg0->moveAngle = arg0->facingAngle;
+            var_fv0 = ((GameEB020State *)actor->extension)->unk170;
             if (var_fv0 > 180.0f) {
                 var_fv0 -= 360.0f;
             }
@@ -72,11 +72,11 @@ void func_150BDB70(struct127 *arg0) {
         }
     }
     func_15052590(arg0);
-    if (sp58 == arg0->unk232) {
+    if (sp58 == arg0->scriptKey) {
         func_15052F9C(arg0, 100.0f, sp50, 4, 0, var_t0, 0, 0, 0, 0);
         return;
     }
-    if ((var_a1 == arg0->unk232) && (~D_800D18A0 & D_800CC268) && (func_15072208(arg0, 0) == 0)) {
+    if ((var_a1 == arg0->scriptKey) && (~D_800D18A0 & D_800CC268) && (func_15072208(arg0, 0) == 0)) {
         mask = ~D_800D18A0 & D_800CC268;
         for (i = 0; i < 0x19; i++) {
             while (!((1 << i) & mask) && (i < 0x19)) {
@@ -86,12 +86,12 @@ void func_150BDB70(struct127 *arg0) {
                 break;
             }
             other = &D_800CC2D0[i];
-            if ((other->unk127 != 0xFF) && (other->unk65 == 0)) {
-                if ((other->unk31C->unk19B == 0) && (other->unk31C->unk197 == 0) && (other->unk13C == 0)) {
+            if ((other->playerIndex != 0xFF) && (other->parentIndexPlusOne == 0)) {
+                if ((other->extension->grenadeThrowStage == 0) && (other->extension->firstPersonView == 0) && (other->carriedActor == 0)) {
                     arg0->unk124 = i;
                     func_1505327C((u8 *)arg0, 44.0f, 3.2f, sp58, sp50);
-                    other->unk31C->unk24 = 0x258;
-                    ((GameEB020State *)other->unk31C)->unk19E = 0;
+                    other->extension->unk24 = 0x258;
+                    ((GameEB020State *)other->extension)->unk19E = 0;
                     return;
                 }
             }

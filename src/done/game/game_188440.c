@@ -39,7 +39,7 @@ void func_1515AF90(s16 arg0) {
 
         valid = 1;
         base = &D_800DBFF0[arg0].position;
-        offset = D_800DBFF0[arg0].unk380 * D_800A6420;
+        offset = D_800DBFF0[arg0].viewYaw * D_800A6420;
         {
             u32 roll = func_150ADA20();
 
@@ -299,22 +299,22 @@ void func_1515B674(s16 arg0);
 s32 func_1515B994(void *arg0) {
     typedef struct {
         u8 pad0[0x14];
-        f32 x;
+        f32 y;
         u8 pad18[4];
-        f32 z;
+        f32 halfHeight;
         u8 pad20[0x54];
         f32 acceleration;
         f32 velocity;
         f32 base;
         f32 scale;
-    } Motion;
-    Motion *motion = arg0;
+    } Game188440MovingPicture;
+    Game188440MovingPicture *motion = arg0;
     f32 previous;
 
     previous = motion->velocity;
-    motion->x += previous * D_800BE9A4 + 0.5f * motion->acceleration * D_800BE9A4;
+    motion->y += previous * D_800BE9A4 + 0.5f * motion->acceleration * D_800BE9A4;
     motion->velocity = motion->velocity + motion->acceleration * D_800BE9A4;
-    motion->z = motion->base + motion->scale * (motion->velocity + previous) * 0.5f;
+    motion->halfHeight = motion->base + motion->scale * (motion->velocity + previous) * 0.5f;
     return 1;
 }
 void func_1515BA10(s32 arg0) {

@@ -8,27 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_record_command_controller.md
  */
 
-void func_100226F0(void *arg0, s32 arg1);
-
-void func_15096970(void) {
-    func_100226F0(&D_800D2DC0, 0x6C);
-    D_800D2DB4 = 0;
-}
-
-s32 func_150969A0(s32 arg0) {
-    struct Entry {
-        u8 flag;
-        u8 rest[0x23];
-    };
-    s32 i;
-
-    for (i = 0; i < arg0; i++) {
-        if (((struct Entry *)&D_800D2DC0)[i].flag != 0) {
-            return 1;
-        }
-    }
-    return 0;
-}
 typedef struct GameC3E20Command {
     u8 state, actor, pose, unknown3;
     s16 timer;
@@ -39,6 +18,23 @@ typedef struct GameC3E20Command {
     f32 finalSpeed;
 } GameC3E20Command;
 
+void func_100226F0(void *arg0, s32 arg1);
+
+void func_15096970(void) {
+    func_100226F0(&D_800D2DC0, 0x6C);
+    D_800D2DB4 = 0;
+}
+
+s32 func_150969A0(s32 arg0) {
+    s32 i;
+
+    for (i = 0; i < arg0; i++) {
+        if (((GameC3E20Command *)&D_800D2DC0)[i].state != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
 void func_1512D560(void *, s32, void *);
 
 s32 func_15096A68(s32 arg0) {
@@ -52,7 +48,7 @@ s32 func_15096A68(s32 arg0) {
         actor = &D_800DBFF0[((GameC3E20Command *)&D_800D2DC0)[arg0].actor];
         pose = D_800DC020;
         pose = &pose[((GameC3E20Command *)&D_800D2DC0)[arg0].pose & 0xFFF];
-        D_800D2DB8 = actor->unk2BC.y;
+        D_800D2DB8 = actor->lookAt.y;
         D_800D2DB4 = 1;
         D_800DBFF4[((GameC3E20Command *)&D_800D2DC0)[arg0].actor] = 3;
         packet->unk_0 = 1;
@@ -63,12 +59,12 @@ s32 func_15096A68(s32 arg0) {
         packet->unk_20 = pose->roll;
         packet->unk_24 = pose->pitch;
         packet->unk_28 = pose->yaw;
-        packet->unk_8 = 0.0f;
+        packet->fovOffset = 0.0f;
         func_1512D560(actor, 5, 0);
         func_1512D560(actor, 7, packet);
         if (!(((GameC3E20Command *)&D_800D2DC0)[arg0].flags & 1)) {
-            actor->unk3D0->unk7 = 0;
-            actor->unk3D0->unk25C |= 0x200;
+            actor->actor->opacity = 0;
+            actor->actor->unk25C |= 0x200;
         }
         D_800D2E30[arg0] = ((GameC3E20Command *)&D_800D2DC0)[arg0].duration;
         ((GameC3E20Command *)&D_800D2DC0)[arg0].state = 2;
@@ -79,22 +75,22 @@ s32 func_15096A68(s32 arg0) {
 
         actor = &D_800DBFF0[((GameC3E20Command *)&D_800D2DC0)[arg0].actor];
         ((GameC3E20Command *)&D_800D2DC0)[arg0].timer -= D_800BE9A0;
-        if (actor->unk3D0->health == 0) {
+        if (actor->actor->health == 0) {
             ((GameC3E20Command *)&D_800D2DC0)[arg0].timer = 0;
         }
         if (((GameC3E20Command *)&D_800D2DC0)[arg0].timer <= 0) {
-            actor->unk_3A4 = ((GameC3E20Command *)&D_800D2DC0)[arg0].finalSpeed;
+            actor->returnYaw = ((GameC3E20Command *)&D_800D2DC0)[arg0].finalSpeed;
             if (!(((GameC3E20Command *)&D_800D2DC0)[arg0].flags & 2)) {
                 func_1512D560(actor, 6, 0);
             }
             D_800D2DB4 = 0;
             if (!(((GameC3E20Command *)&D_800D2DC0)[arg0].flags & 1)) {
-                actor->unk3D0->unk25C &= ~0x200;
-                actor->unk3D0->unk7 = 0xFF;
+                actor->actor->unk25C &= ~0x200;
+                actor->actor->opacity = 0xFF;
             }
             ((GameC3E20Command *)&D_800D2DC0)[arg0].timer = 0;
             ((GameC3E20Command *)&D_800D2DC0)[arg0].state = 0;
-            actor->unk2BC.y = D_800D2DB8;
+            actor->lookAt.y = D_800D2DB8;
             return 0;
         }
         break;
@@ -131,7 +127,7 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
     }
     switch (arg1) {
     case 12:
-        ((GameC3E20Command *)&D_800D2DC0)[arg2[2]].finalSpeed = actor->unk37C;
+        ((GameC3E20Command *)&D_800D2DC0)[arg2[2]].finalSpeed = actor->yaw;
         ((GameC3E20Command *)&D_800D2DC0)[arg2[2]].actor = arg0;
         ((GameC3E20Command *)&D_800D2DC0)[arg2[2]].pose = arg2[3];
         ((GameC3E20Command *)&D_800D2DC0)[arg2[2]].timer = arg2[4];
@@ -166,18 +162,18 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 1;
     case 8:
-        if (actor->unk3D4->unk120 == 0) {
-            actor->unk374 = arg2[2];
-            actor->unk34C = arg2[3];
-            actor->unk348 = arg2[3];
+        if (actor->unk3D4->deathStage == 0) {
+            actor->targetDistance = arg2[2];
+            actor->defaultHeight = arg2[3];
+            actor->targetHeight = arg2[3];
         }
         return 1;
     case 7:
-        actor->unk1E0 = arg2[2];
-        actor->unk1B4 = arg2[3];
+        actor->allowedPresets = arg2[2];
+        actor->distancePreset = arg2[3];
         return 1;
     case 9:
-        actor->unk134 = arg2[2];
+        actor->angleOffsetPreset = arg2[2];
         return 1;
     case 10: {
         CameraPacket *packet = &D_800C3600;
@@ -193,7 +189,7 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         packet->unk_20 = pose->roll;
         packet->unk_24 = pose->pitch;
         packet->unk_28 = pose->yaw;
-        packet->unk_8 = 0.0f;
+        packet->fovOffset = 0.0f;
         D_800C365C[0] = 0;
         func_1512D560(actor, 5, 0);
         func_1512D560(actor, 7, packet);
@@ -206,12 +202,12 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         D_800CC2D0[0].unk25C &= ~0x200;
         break;
     case 14:
-        actor->unk2A4.x = arg2[2];
-        actor->unk2A4.y = arg2[3];
-        actor->unk2A4.z = arg2[4];
-        actor->unk2BC.x = arg2[2];
-        actor->unk2BC.y = arg2[3];
-        actor->unk2BC.z = arg2[4];
+        actor->focus.x = arg2[2];
+        actor->focus.y = arg2[3];
+        actor->focus.z = arg2[4];
+        actor->lookAt.x = arg2[2];
+        actor->lookAt.y = arg2[3];
+        actor->lookAt.z = arg2[4];
         actor->position.x = arg2[5];
         actor->position.y = arg2[6];
         actor->position.z = arg2[7];
@@ -226,20 +222,20 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         func_1512A390(actor);
         break;
     case 3:
-        actor->unk2A4.x = arg2[2];
-        actor->unk2A4.y = arg2[3];
-        actor->unk2A4.z = arg2[4];
+        actor->focus.x = arg2[2];
+        actor->focus.y = arg2[3];
+        actor->focus.z = arg2[4];
         break;
     case 15:
-        actor->unk198 = arg2[2];
+        actor->targetSideOffset = arg2[2];
         if (D_800D3840 == 4) {
-            actor->unk194 = arg2[3];
+            actor->sideOffset = arg2[3];
         }
         break;
     case 16:
-        actor->unk190 = arg2[2];
+        actor->targetVerticalOffset = arg2[2];
         if (D_800D3840 == 4) {
-            actor->unk18C = arg2[3];
+            actor->verticalOffset = arg2[3];
         }
         break;
     case 17:
@@ -259,11 +255,11 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         func_15124770(actor, func_15084000(arg2[2] & 0xFFF));
         break;
     case 20:
-        actor->unk1A4 = (f32)arg2[2] * (1.0f / 65536.0f);
-        actor->unk1A8 = (f32)arg2[3] * (1.0f / 65536.0f);
+        actor->targetFovOffsetX = (f32)arg2[2] * (1.0f / 65536.0f);
+        actor->targetFovOffsetY = (f32)arg2[3] * (1.0f / 65536.0f);
         if (D_800D3840 == 5 && arg2[4] != 0) {
-            actor->unk19C = actor->unk1A4;
-            actor->unk1A0 = actor->unk1A8;
+            actor->fovOffsetX = actor->targetFovOffsetX;
+            actor->fovOffsetY = actor->targetFovOffsetY;
         }
         break;
     case 21: {
@@ -275,7 +271,7 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 22:
-        actor->unk23C = 1;
+        actor->snapUpdates = 1;
         break;
     case 23:
         actor->unk_7C0 = (f32)arg2[2] * (1.0f / 65536.0f);
@@ -291,8 +287,8 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 25:
-        actor->unk_3A4 = (f32)arg2[2] * (1.0f / 65536.0f);
-        D_800D2DB0 = actor->unk_3A4;
+        actor->returnYaw = (f32)arg2[2] * (1.0f / 65536.0f);
+        D_800D2DB0 = actor->returnYaw;
         break;
     case 26:
         func_1512868C(actor);
@@ -330,9 +326,9 @@ s32 func_1509759C(s32 arg0, s32 arg1, s32 *arg2) {
     }
     switch (arg1) {
     case 31:
-        return (s32)(view->unk390 * 65536.0f);
+        return (s32)(view->relativeYaw * 65536.0f);
     case 30:
-        return (s32)(view->unk37C * 65536.0f);
+        return (s32)(view->yaw * 65536.0f);
     case 29:
         return (&D_800D2DC0)[arg2[2] * 0x24];
     case 32:
@@ -344,7 +340,7 @@ s32 func_1509759C(s32 arg0, s32 arg1, s32 *arg2) {
     case 33:
         actor = func_1505EEF4(arg2[2] & 0xFFF);
         if (actor == 0) return -1;
-        angle = view->unk39C + 1.5707964f;
+        angle = view->yawRadians + 1.5707964f;
         direction[0] = func_15047D60(angle);
         direction[1] = 0.0f;
         direction[2] = func_15047C00(angle);
@@ -373,11 +369,11 @@ void func_15097798(s32 arg0) {
 
     view = &D_800DBFF0[arg0];
     if (D_800D2DB4 != 0) {
-        func_15048F90(&view->unk2A4, &view->position, direction + 2);
+        func_15048F90(&view->focus, &view->position, direction + 2);
         func_1504917C(direction + 2, direction + 2);
-        view->unk2A4.x += direction[2] * -2.5f * (f32)D_800D2E30[arg0];
-        view->unk2A4.y += direction[3] * -2.0f * (f32)D_800D2E30[arg0];
-        view->unk2A4.z += direction[4] * -2.5f * (f32)D_800D2E30[arg0];
+        view->focus.x += direction[2] * -2.5f * (f32)D_800D2E30[arg0];
+        view->focus.y += direction[3] * -2.0f * (f32)D_800D2E30[arg0];
+        view->focus.z += direction[4] * -2.5f * (f32)D_800D2E30[arg0];
         view->position.x += direction[2] * -2.5f * (f32)D_800D2E30[arg0];
         view->position.y += direction[3] * -2.0f * (f32)D_800D2E30[arg0];
         view->position.z += direction[4] * -2.5f * (f32)D_800D2E30[arg0];

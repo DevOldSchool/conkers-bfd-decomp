@@ -28,6 +28,7 @@ rules** (the subset that `./conker rules` passes).
 | R4 | Access goes through typed members, not fixed offsets. | A constant added to a byte-pointer cast (`(u8 *)arg0 + 0x58`, `(u8 *)&D_x + 4`), a byte-pointer cast indexed by a constant (`((u8 *)arg0)[0x58]`), or a pointer cast of a byte pointer plus a constant (`*(s32 *)(arg0 + 0x2C)`). A byte view of a plain scalar inside its own size is exempt (`((u8 *)&word)[3]` for a 32-bit `word`); pointers, arrays and offsets past the scalar's size are not. |
 | R17 | No fake code: nothing that exists only to steer the compiler. | `volatile` on parameters, locals, casts or members without a `// volatile: <evidence>` note on the same line (only a `volatile` inside a cast of a literal or KSEG1 hardware address is exempt; a volatile member counts where it is accessed through the struct that declares it, or by member name where the access's base type cannot be resolved, as in `(*pp)->m` or `a->b->m`), empty `if`/`else` blocks, bare `;` statements, `do { } while (0)` in a body, self-assignment, `+ 0` and `* 1` (zero offsets inside casts are reported as R4, and stride indexing such as `k * 3 + 0` is exempt). An empty `if` and a self-assignment are exempt when a `// rom-evidence: <what the ROM does>` note sits on the same line or the line above (see the 2026-12-17 ruling under Rule changes). |
 | R18 | No assembly bodies. | `asm`, `__asm`, `__asm__` in a C body. GLOBAL_ASM functions are unmatched, not graded. |
+| NOTE | A ruling that keeps a function `MATCH-PENDING` is written at the code: `// RULE-EXCEPTION: <reason> (maintainer ruling <date>, MATCH-PENDING): <evidence>`. It covers tricks the other rules do not see, such as variable reuse or a test the compiler deletes. | A `RULE-EXCEPTION` note that contains `MATCH-PENDING`, inside the body or in the comments directly above the function. The note may wrap over several lines; it ends where the next `RULE-EXCEPTION` or code begins. A preprocessor line ends the comments above a function. `--pending` prints the reasons in brackets, and a marked note that belongs to no function is always printed as `[stray]`. |
 
 The checks are deliberately narrow: hardware `volatile`, the stride-indexing
 idiom and other genuine code pass. Where the checker flags genuine original
@@ -59,7 +60,7 @@ These never block a match; they list open readability work.
 | Byte gates | `./conker build` (full ROM, main and debugger) and `./conker game-build` (game overlay); `verify-batch` for function batches. |
 | Rule checker | `./conker rules` |
 | Globals | Globals that matched C uses are declared in `include/globals.h`, maintained by `./conker hoist-externs`. Units that define storage of their own (file-scope variables or `static` locals) include it too. **Ruling of 2026-12-23:** such a unit is excluded only when the byte gates show that the header moves its storage; it then carries a `hoist-externs: leave` comment with the reason, and its `extern`s stay local as R2 work. |
-| Rule changes | Padding members (`pad*`) are advisory R27 rather than R17, because they name untouched ranges, the honest form R27 allows; `--strict-padding` restores R17. R2 is not relaxed: no surviving source shows the original declared externs in units. **R2 ruling for new `extern`s:** when the global's owning module is clear, adding its `extern` to that module's header is a pre-approved shared change, as long as the edit only adds the declaration; it still goes through `finish` / the byte gates as usual. Until modules have their own headers, that header is `include/globals.h`. Otherwise a unit-local `extern` is allowed and recorded as R2 debt for the R2 cleanup pass, which `./conker hoist-externs` runs. **R17 ruling of 2026-12-17:** an empty `if` whose test (and any call in it) the ROM really performs, and a self-assignment whose reload and store the ROM really performs, are accepted with a `// rom-evidence:` note naming the ROM instructions; `|= 0`, `if (1)` and other code-neutral forms stay R17. |
+| Rule changes | Padding members (`pad*`) are advisory R27 rather than R17, because they name untouched ranges, the honest form R27 allows; `--strict-padding` restores R17. R2 is not relaxed: no surviving source shows the original declared externs in units. **R2 ruling for new `extern`s:** when the global's owning module is clear, adding its `extern` to that module's header is a pre-approved shared change, as long as the edit only adds the declaration; it still goes through `finish` / the byte gates as usual. Until modules have their own headers, that header is `include/globals.h`. Otherwise a unit-local `extern` is allowed and recorded as R2 debt for the R2 cleanup pass, which `./conker hoist-externs` runs. **R17 ruling of 2026-12-17:** an empty `if` whose test (and any call in it) the ROM really performs, and a self-assignment whose reload and store the ROM really performs, are accepted with a `// rom-evidence:` note naming the ROM instructions; `|= 0`, `if (1)` and other code-neutral forms stay R17. **R17 ruling of 2026-12-23:** `volatile` with a `// volatile:` note naming the ROM addresses is accepted in `func_80004074`, `func_8000FA64`, `func_150C5F40` and `func_150C6870`, where the ROM stores a value and loads it back, or loads one word twice; besides these and the write-only results in `game_33990.c` (ruling of 2026-12-17) every function needs its own ruling; the checker only looks for the note. In `func_1515FB70` a `// rom-evidence:` note is accepted although the ROM performs only half of the empty test. `func_150428D4` may keep a test the compiler deletes, because a sibling runs the same test. `func_1506E46C` reuses a variable without ROM evidence and stays `MATCH-PENDING`. |
 | Tooling | New standalone tools are written in C where practical (as `tools/rules/rules_check.c` is); the existing Python tooling stays. |
 
 ## Naming
@@ -94,7 +95,7 @@ A rename alone never counts as a match.
 
 ```sh
 ./conker rules                       # summary: both numbers and per-rule counts
-./conker rules --pending             # one line per MATCH-PENDING function and its rules
+./conker rules --pending             # one line per MATCH-PENDING function, its rules and note reasons
 ./conker rules --findings src/game/game_B4080.c
 ./conker rules --advisory --max-lines 200
 ```
@@ -112,7 +113,7 @@ condition counts as true, so its `#else` is skipped. It always reads `include/` 
 only the files it reads, so run it over all of `src/` (the default) for the
 full count. It builds with the host `cc`, or inside the toolchain image when
 the host has none. `--fail-on-pending` exits 1 when any function is
-`MATCH-PENDING`; nothing in CI uses it yet.
+`MATCH-PENDING` or a marked note is stray; nothing in CI uses it yet.
 
 ## Hoisting extern globals (R2)
 
@@ -143,7 +144,9 @@ comment with what moved. Such a unit can still share its globals through a small
 header of its own that `globals.h` includes: `game_main_loop.h` for
 `game_45B80.c`, `main_vi.h` for `init_34E0.c`. New shared structures go into
 `include/game_objects.h`, because the number of types in `types.h` moves the
-storage of `init_34E0.c` as well.
+storage of `init_34E0.c` as well. Types shared by a few units of `main` that do
+not use the game's objects can have a header of their own, such as
+`main_audio.h`.
 
 The tool rewrites only the header's generated section, between its
 `BEGIN hoist-externs generated section` and `END hoist-externs generated
@@ -211,6 +214,8 @@ A [match] finding is a clue to the real source, not something to hide:
 - **R17:** find what the original wrote: a missing helper or macro (an
   open-coded GBI macro is the usual cause of `+ 0` and `* 1`), a wrong type,
   or two merged variables.
+- **NOTE:** find the natural form and delete the whole note with the trick, or
+  get a ruling that accepts the form. Never delete the mark alone.
 
 Every such change is a source change: it goes through `finish` or the byte
 gates like any other C edit, and a change that breaks a match is reverted.

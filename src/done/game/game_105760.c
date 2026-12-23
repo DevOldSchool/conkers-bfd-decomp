@@ -19,12 +19,12 @@ s32 func_150D82BC(ActorAttachment *arg0, struct127 *arg1) {
     s32 *cmd;
     s32 temp;
 
-    temp = (s32)arg1->unk2D0;
+    temp = (s32)arg1->animation;
     if (temp == 0) {
         return 0;
     }
     arg0->textures[0] = D_80090298[6];
-    if (arg1->unk84.uh == 0xD && *(f32 *)(temp + 8) >= 23.0f &&
+    if (arg1->animationId.uh == 0xD && *(f32 *)(temp + 8) >= 23.0f &&
         *(f32 *)(temp + 8) <= 40.0f) {
         arg0->textures[0] = D_80090298[7];
         display = (s8 *)*arg0->displayLists;
@@ -53,7 +53,7 @@ s32 func_150D83D8(ActorAttachment *arg0, struct127 *arg1) {
     case 0:
         arg0->unk_3C = 0x32;
         arg0->textures[0] = D_80090298[0x6C / 4];
-        if (arg1->unk84.uh == 0x18D && arg1->unk2D0->unk8 >= 46.0f) {
+        if (arg1->animationId.uh == 0x18D && arg1->animation->animationTime >= 46.0f) {
             arg0->unk_38 = 1;
             arg0->textures[0] = D_80090298[0x70 / 4];
         }
@@ -66,7 +66,7 @@ s32 func_150D83D8(ActorAttachment *arg0, struct127 *arg1) {
         }
         break;
     case 2:
-        if (arg1->unk84.uh == 0x18E && arg1->unk2D0->unk8 >= 34.0f) {
+        if (arg1->animationId.uh == 0x18E && arg1->animation->animationTime >= 34.0f) {
             arg0->unk_38 = 3;
         }
         break;

@@ -38,7 +38,7 @@ void func_151C5280(struct127 *arg0, u8 arg1, s32 arg2) {
         direction.x *= 0.001f;
         direction.y *= 0.001f;
         direction.z *= 0.001f;
-        if (arg0->unk1D4 != 0) {
+        if (arg0->jointMatrices != 0) {
             inputs.points[0] = D_800AAA90;
             inputs.points[1] = D_800AAAA8;
             outputs.points[0] = &position;
@@ -68,7 +68,7 @@ void func_151C5280(struct127 *arg0, u8 arg1, s32 arg2) {
         random1 = func_150ADA68();
         random2 = func_150ADA68();
         random = func_150ADA20();
-        if (arg0->unk1D4 != 0) {
+        if (arg0->jointMatrices != 0) {
             alpha = 0xFF;
         } else {
             alpha = 0x80;

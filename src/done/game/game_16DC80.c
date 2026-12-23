@@ -358,41 +358,36 @@ void func_151412BC(void) {
 }
 void func_1514143C(void *arg0) {
     typedef struct {
-        f32 unk0;
-        f32 unk4;
-        f32 unk8;
-    } Vec;
-    typedef struct {
         u8 pad[0x44];
-        Vec *unk44;
-    } Mid;
+        Vec3f *unk44;
+    } Game16DC80PositionLink;
     typedef struct {
         u8 pad0[0x34];
         f32 unk34;
         f32 unk38;
         f32 unk3C;
         u8 pad40[0xD0];
-        Mid unk110;
-    } Local;
-    Local *a = arg0;
-    Mid *m;
+        Game16DC80PositionLink unk110;
+    } Game16DC80LinkedEffect;
+    Game16DC80LinkedEffect *a = arg0;
+    Game16DC80PositionLink *m;
 
     if (a->unk110.unk44 != 0) {
     def_:
         m = &a->unk110;
     use:
-        m->unk44->unk0 = a->unk34;
-        m->unk44->unk4 = a->unk38;
-        m->unk44->unk8 = a->unk3C;
+        m->unk44->x = a->unk34;
+        m->unk44->y = a->unk38;
+        m->unk44->z = a->unk3C;
     }
 }
 f32 func_150ADA68();                                /* extern */
 
 s32 func_15141478(u8 *arg0) {
-    struct Range { f32 base, low, high, target, timer, period, rate; };
+    struct Game16DC80Drift { f32 base, low, high, target, timer, period, rate; };
     struct Output { u8 pad[0x48]; f32 value; };
     struct Output *out = (struct Output *)(arg0 + 0x110);
-    struct Range *range = (struct Range *)(arg0 + 0x170);
+    struct Game16DC80Drift *range = (struct Game16DC80Drift *)(arg0 + 0x170);
 
     range->timer -= D_800BE9A4;
     if (range->timer < 0.0f) {
@@ -416,12 +411,12 @@ s32 func_15141564(u8 *arg0) {
         f32 scale;
         f32 value;
         f32 velocity;
-    } Motion;
+    } Game16DC80Oscillation;
     void *sp18;
-    Motion *temp_v1;
+    Game16DC80Oscillation *temp_v1;
     f32 factor;
 
-    temp_v1 = (Motion *)(arg0 + 0x170);
+    temp_v1 = (Game16DC80Oscillation *)(arg0 + 0x170);
     factor = func_15047D60(temp_v1->value);
     *(f32 *)((u8 *)arg0 + 0x158) =
         temp_v1->base + temp_v1->scale * factor;
@@ -433,15 +428,15 @@ s32 func_15141564(u8 *arg0) {
 s32 func_151415D4(void *arg0) {
     typedef struct {
         f32 unk0, unk4, unk8, unkC, unk10, unk14, unk18, unk1C, unk20;
-    } Mid;
+    } Game16DC80Cycle;
     typedef struct {
         u8 pad[0x158];
         f32 unk158;
         u8 pad15C[0x14];
-        Mid unk170;
-    } Local;
-    Local *a = arg0;
-    Mid *m = &a->unk170;
+        Game16DC80Cycle unk170;
+    } Game16DC80CycleEffect;
+    Game16DC80CycleEffect *a = arg0;
+    Game16DC80Cycle *m = &a->unk170;
     f32 d;
     if (m->unkC < m->unk10) {
         a->unk158 = m->unk4;

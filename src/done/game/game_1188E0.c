@@ -95,7 +95,7 @@ void func_150EB614(f32 *arg0) {
     if ((flags & 3) != 3) {
         if ((flags & 3) != 2) {
             if (state->flags & 4) {
-                if (D_800CC2D0[0].unk31C->unk57 != 0) {
+                if (D_800CC2D0[0].extension->unk57 != 0) {
                     state->mode = flags & 0xFFFC;
                     state->mode |= 2;
                     state->packedTarget = 0;

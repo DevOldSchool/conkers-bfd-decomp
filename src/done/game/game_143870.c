@@ -178,7 +178,7 @@ s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, struct127 *arg3) {
     displacement[0] = (f32)(x - arg0);
     displacement[2] = tmp1 - arg1;
     bearing = func_150490A8(displacement);
-    angle = arg3->unk76;
+    angle = arg3->moveAngle;
     angle = 0x40 - (angle >> 8);
     angle -= bearing;
     cosine = func_15048A40(angle);

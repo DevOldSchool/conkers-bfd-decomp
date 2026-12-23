@@ -414,23 +414,30 @@ s32 func_151422F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return arg4;
 }
 
-void func_15142314(void *arg0, s32 arg1, f32 *arg2) {
-    u8 *p;
+/* One joint matrix, in the RSP's fixed-point layout (integer halves, then fractions) or as floats. */
+typedef struct Game16EE20FixedMatrix {
+    s16 whole[4][4];
+    s16 fraction[4][4];
+} Game16EE20FixedMatrix;
 
-    p = ((u8 *)arg0) + (arg1 << 6);
+typedef struct Game16EE20FloatMatrix {
+    f32 m[4][4];
+} Game16EE20FloatMatrix;
+
+void func_15142314(void *arg0, s32 arg1, f32 *arg2) {
     if (D_800C3E90 != 0) {
-        p = ((u8 *)arg0) + (arg1 << 6);
-        do {
-            f32 scale = 0.000015258789f;
-            arg2[0] = (((f32)((*((s16 *)(p + 0x18))) << 0x10)) + ((f32)(*((s16 *)(p + 0x38))))) * scale;
-            arg2[1] = (((f32)((*((s16 *)(p + 0x1A))) << 0x10)) + ((f32)(*((s16 *)(p + 0x3A))))) * scale;
-            arg2[2] = (((f32)((*((s16 *)(p + 0x1C))) << 0x10)) + ((f32)(*((s16 *)(p + 0x3C))))) * scale;
-        } while (0);
-        return;
+        Game16EE20FixedMatrix *matrix = &((Game16EE20FixedMatrix *)arg0)[arg1];
+
+        arg2[0] = ((f32)(matrix->whole[3][0] << 16) + (f32)matrix->fraction[3][0]) * 0.000015258789f;
+        arg2[1] = ((f32)(matrix->whole[3][1] << 16) + (f32)matrix->fraction[3][1]) * 0.000015258789f;
+        arg2[2] = ((f32)(matrix->whole[3][2] << 16) + (f32)matrix->fraction[3][2]) * 0.000015258789f;
+    } else {
+        Game16EE20FloatMatrix *matrix = &((Game16EE20FloatMatrix *)arg0)[arg1];
+
+        arg2[0] = matrix->m[3][0];
+        arg2[1] = matrix->m[3][1];
+        arg2[2] = matrix->m[3][2];
     }
-    arg2[0] = *((f32 *)(p + 0x30));
-    arg2[1] = *((f32 *)(p + 0x34));
-    arg2[2] = *((f32 *)(p + 0x38));
 }
 
 f32 func_151423D8(u8 arg0) {
@@ -596,7 +603,7 @@ void func_151429E0(u8 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {
     *arg3 = entry[2];
 }
 s32 func_15142A5C(struct127 *arg0) {
-    s16 *state = (s16 *)arg0->unk2D0;
+    s16 *state = (s16 *)arg0->animation;
 
     if (state[0x1E] > 0) {
         return 1;
@@ -680,23 +687,22 @@ s32 func_15094FE8();
 u32 func_1514306C(s32, s32, s32, u8);               /* extern */
 
 s32 func_15142E24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 arg7, s32 arg8, u8 *arg9, s32 arg10) {
-    u32 temp_v0;
-    s32 temp_v0_2;
+    u32 texture;
 
-    temp_v0 = func_1514306C(arg1, arg6, arg2 >> 0x10, arg7);
-    if ((temp_v0 != D_800DD1B0) || (arg3 != D_800DD208) || (arg4 != D_800DD20C) || (arg5 != D_800DD210) || (arg8 != D_800DD214)) {
+    texture = func_1514306C(arg1, arg6, arg2 >> 16, arg7);
+    if ((texture != D_800DD1B0) || (arg3 != D_800DD208) || (arg4 != D_800DD20C) || (arg5 != D_800DD210) || (arg8 != D_800DD214)) {
         if (*arg9 == 1) {
             *arg9 = 0;
         }
         if ((D_800BE9F0 == 0x18) || (D_800BE9F0 == 0x13) || (D_800BE9F0 == 6) || (D_800BE9F0 == 0x3B) || (D_800BE9F0 == 2) || (D_800BE616 != 0)) {
             arg10 = 3;
         }
-        temp_v0_2 = func_15094FE8(arg0, arg1, arg2 >> 8, arg8, 0, 0, 0, arg3, arg4, arg5, arg10);
-        D_800DD1B0 = temp_v0;
+        arg0 = func_15094FE8(arg0, arg1, arg2 >> 8, arg8, 0, 0, 0, arg3, arg4, arg5, arg10);
+        D_800DD1B0 = texture;
         D_800DD208 = arg3;
         D_800DD20C = arg4;
         D_800DD210 = arg5;
-        arg0 = temp_v0_2;
+        // rom-evidence: lw $t7,0x0($a0) at 0x15142F9C and sw $t7,0x0($a0) at 0x15142FA4 load and store D_800DD214 itself; arg8 scores 610
         D_800DD214 = D_800DD214;
     }
     return arg0;
@@ -954,9 +960,9 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
         flags = 0;
         matched = 0;
         if (arg2 & 1) {
-            if (arg3->unk0 == D_800D3098[i].unk0 &&
-                arg3->unk_2 == D_800D3098[i].unk_2 &&
-                arg3->unk4 == D_800D3098[i].unk4) {
+            if (arg3->x == D_800D3098[i].x &&
+                arg3->y == D_800D3098[i].y &&
+                arg3->z == D_800D3098[i].z) {
                 flags = 1;
                 matched = 1;
             }
@@ -964,9 +970,9 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
             flags = 1;
         }
         if (arg2 & 2) {
-            if (arg3->unk_6 == D_800D3098[i].unk_6 &&
-                arg3->unk_8 == D_800D3098[i].unk_8 &&
-                arg3->unk_A == D_800D3098[i].unk_A) {
+            if (arg3->halfWidth == D_800D3098[i].halfWidth &&
+                arg3->height == D_800D3098[i].height &&
+                arg3->halfDepth == D_800D3098[i].halfDepth) {
                 flags |= 2;
                 matched |= 2;
             }
@@ -974,7 +980,7 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
             flags |= 2;
         }
         if (arg2 & 4) {
-            if (arg3->unk_C == D_800D3098[i].unk_C) {
+            if (arg3->pitch == D_800D3098[i].pitch) {
                 flags |= 4;
                 matched |= 4;
             }
@@ -982,7 +988,7 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
             flags |= 4;
         }
         if (arg2 & 8) {
-            if (arg3->unk_10 == D_800D3098[i].unk_10) {
+            if (arg3->yaw == D_800D3098[i].yaw) {
                 flags |= 8;
                 matched |= 8;
             }
@@ -990,7 +996,7 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
             flags |= 8;
         }
         if (arg2 & 0x10) {
-            if (arg3->unk_14 == D_800D3098[i].unk_14) {
+            if (arg3->disabled == D_800D3098[i].disabled) {
                 flags |= 0x10;
                 matched |= 0x10;
             }
@@ -998,7 +1004,7 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
             flags |= 0x10;
         }
         if (arg2 & 0x20) {
-            if (arg3->unk_15 == D_800D3098[i].unk_15 >> 2) {
+            if (arg3->kindAndShape == D_800D3098[i].kindAndShape >> 2) {
                 flags |= 0x20;
                 matched |= 0x20;
             }
@@ -1006,7 +1012,7 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
             flags |= 0x20;
         }
         if (arg2 & 0x40) {
-            if (arg3->unk_16 == D_800D3098[i].unk_16) {
+            if (arg3->flags == D_800D3098[i].flags) {
                 flags |= 0x40;
                 matched |= 0x40;
             }
@@ -1111,11 +1117,11 @@ s32 func_15143E08(u16 *arg0) {
 s16 func_15143E24(struct127 *arg0) {
     void *temp_v1;
 
-    temp_v1 = arg0->unk31C;
+    temp_v1 = arg0->extension;
     if (temp_v1 != 0) {
-        return (s16)((arg0->unk7A - *(s16 *)((u8 *)temp_v1 + 0x12)) >> 8);
+        return (s16)((arg0->facingAngle - *(s16 *)((u8 *)temp_v1 + 0x12)) >> 8);
     }
-    return (s16)((s32)arg0->unk7A >> 8);
+    return (s16)((s32)arg0->facingAngle >> 8);
 }
 f32 func_15143E64(void *arg0) {
     f32 temp_fa0;
@@ -1418,10 +1424,10 @@ f32 func_1514462C(void *arg0) {
         s16 unkA;
         u8 padC[9];
         u8 unk15;
-    } Local;
+    } Game16EE20RegionShape;
     extern f32 D_800A5698;
     extern f32 D_800A569C;
-    Local *a = (Local *)arg0;
+    Game16EE20RegionShape *a = (Game16EE20RegionShape *)arg0;
     s16 v0;
     f32 f0;
     f32 f2;
@@ -1550,7 +1556,7 @@ f32 func_15144A74(void *arg0, void *arg1) {
 f32 func_15144AA8(s32 arg0) {
     f32 var_fv1;
 
-    var_fv1 = D_800DBFF0[arg0].unk380;
+    var_fv1 = D_800DBFF0[arg0].viewYaw;
     if (var_fv1 > 360.0f) {
         do {
             var_fv1 -= 360.0f;
@@ -1844,7 +1850,6 @@ s32 func_151454BC(u8 arg0, f32 arg1, Vec3f *arg2) {
 s32 func_1514563C(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32 *);
 
 void func_15145548(void *arg0, void *arg1, void *arg2, void *arg3, f32 *arg4) {
-    typedef struct { f32 values[3]; } Copy3;
     f32 sp24;
     f32 temp_fv0;
 
@@ -1854,14 +1859,14 @@ void func_15145548(void *arg0, void *arg1, void *arg2, void *arg3, f32 *arg4) {
     if (func_1514563C(arg0, arg1, arg2, arg3, arg4) != 0) {
         temp_fv0 = *arg4;
         if (temp_fv0 < 0.0f) {
-            *(Copy3 *)arg3 = *(Copy3 *)arg0;
+            *(Vec3f *)arg3 = *(Vec3f *)arg0;
         } else if (temp_fv0 > 1.0f) {
             *(f32 *)((u8 *)arg3 + 0) = (f32) (*(f32 *)((u8 *)arg1 + 0) + *(f32 *)((u8 *)arg0 + 0));
             *(f32 *)((u8 *)arg3 + 4) = (f32) (*(f32 *)((u8 *)arg1 + 4) + *(f32 *)((u8 *)arg0 + 4));
             *(f32 *)((u8 *)arg3 + 8) = (f32) (*(f32 *)((u8 *)arg1 + 8) + *(f32 *)((u8 *)arg0 + 8));
         }
     } else {
-        *(Copy3 *)arg3 = *(Copy3 *)arg0;
+        *(Vec3f *)arg3 = *(Vec3f *)arg0;
     }
 }
 s32 func_1514563C(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 *arg4) {
@@ -1929,7 +1934,7 @@ void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
     // so its wording and position are a guess, as is the name pitchScale; other always-true tests give the same bytes.
     // Without it 0x15145740 addiu $sp,$sp,-0x40 becomes -0x48. What the ROM does show is pitch stored to sp+0x38 and
     // reloaded at once (0x1514581C, 0x15145820), as for a value set on only one of two paths. pitchUnits has to be
-    // declared inside the block. The rule checker does not flag this test; none of the flagged forms tried gives the ROM bytes.
+    // declared inside the block. Only this note makes the checker flag it; none of the flagged forms tried gives the ROM bytes.
     if (pitchScale != 0) {
         s16 pitchUnits;
 
@@ -1989,7 +1994,7 @@ void func_15145A50(u8 *arg0) {
             temp_v0_2 = *(void **)((u8 *)arg0 + 0x31C);
             *(s32 *)((u8 *)arg0 + 0) = 5;
             if (temp_v0_2 != 0) {
-                temp_v0_2->unk78 = 0;
+                temp_v0_2->currentAction = 0;
             }
         } else {
             func_15053694(arg0);
@@ -2330,11 +2335,11 @@ s32 func_1514654C(struct127 *arg0, ActorAttachment *arg1, s32 arg2,
     f32 transform[4][4];
 
     if ((arg0 == 0) || (arg1 == 0) ||
-        ((base = (f32 (*)[4][4])arg0->unk1D4) == 0)) {
+        ((base = (f32 (*)[4][4])arg0->jointMatrices) == 0)) {
         return 0;
     }
     if (arg1->model != 0) {
-        if (arg1->model->unk_3F6 == 0) {
+        if (arg1->model->matricesReady == 0) {
             return 0;
         }
         matrix = (s32)arg1->model->matrices[D_800BE9C0] + (arg2 << 6);

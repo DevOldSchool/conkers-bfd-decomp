@@ -12,7 +12,7 @@ void func_15009150(s32 arg0) {
     D_800DDD64 = NULL;
     D_800DDD61 = 0;
     D_800DD2D0 = 0;
-    if ((D_800DCDD0 != 0) && (D_8008CFFC[D_800B0DF0->unk_10] != 0)) {
+    if ((D_800DCDD0 != 0) && (D_8008CFFC[D_800B0DF0->flarePosition] != 0)) {
         func_1517E080(0, 0xFF)->flags = 3;
     }
 }

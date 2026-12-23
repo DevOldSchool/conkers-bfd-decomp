@@ -53,7 +53,7 @@ void func_15188810(void *arg0, s32 arg1, s32 arg2) {
         var_s0->timer = arg1;
         var_s0->buffer = (s32)buffer;
         var_s0->owner.actor = arg0;
-        var_s0->unk_14 = 0;
+        var_s0->hiddenParts = 0;
         func_100226F0(buffer, size);
         func_15188A58(var_s0, &D_800DF7C8[0]);
     }
@@ -253,7 +253,7 @@ void func_15188E48(MotionTrail *arg0) {
         size = n << 6;
         j = i + 1;
         if (count == j) {
-            src = (u8 *)arg0->owner.actor->unk1D4;
+            src = (u8 *)arg0->owner.actor->jointMatrices;
             if (src == NULL) {
                 arg0->filled = 0;
                 return;
@@ -358,11 +358,11 @@ void func_15189118(s32 arg0) {
             for (i = node->filled - 1; i >= 0; i--) {
                 cur = (Game1B5CC0Bone *)node->buffer + (i * rate + base);
                 if (i + 1 == node->filled) {
-                    if (node->owner.actor->unk1D4 == NULL) {
+                    if (node->owner.actor->jointMatrices == NULL) {
                         node->filled = 0;
                         break;
                     }
-                    prev = (Game1B5CC0Bone *)node->owner.actor->unk1D4;
+                    prev = (Game1B5CC0Bone *)node->owner.actor->jointMatrices;
                 } else {
                     prev = (Game1B5CC0Bone *)node->buffer + ((i + 1) * rate + base);
                 }
@@ -446,15 +446,15 @@ s32 func_151895F4(s32 arg0, void *arg1, s16 arg2) {
     if ((actor_index < 0) || (actor_index >= 25)) {
         return arg0;
     }
-    previous = actor->unk94;
-    actor->unk94 = item->unk_14;
+    previous = actor->hiddenParts;
+    actor->hiddenParts = item->hiddenParts;
     for (count = 0; count < total; count++) {
         phase = step * (count * 0x20 + 0x60);
         D_800DF7C0 = item->buffer + ((stride + count * rate) << 6);
         D_800DF7C4 = phase >> 8;
         arg0 = func_1502C974(arg0, actor_index, arg2, 4, 1);
     }
-    item->owner.actor->unk94 = previous;
+    item->owner.actor->hiddenParts = previous;
     return arg0;
 }
 s32 func_151137D4(s32, PlacedObject *, s32, s32, s32, s32);
@@ -493,7 +493,7 @@ void func_151898C0(s32 arg0, s32 arg1) {
 
     for (node = D_800DF7C8[0]; node != 0; node = node->next) {
         if (arg0 == (s32)node->owner.actor) {
-            node->unk_14 = arg1;
+            node->hiddenParts = arg1;
             return;
         }
     }

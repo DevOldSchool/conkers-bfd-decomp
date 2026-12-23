@@ -330,24 +330,23 @@ f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
 
 s32 func_151D3D50(u8 *arg0) {
-    typedef struct { s32 words[3]; } Copy3;
     typedef struct {
         s16 timer;
         u8 pad2[2];
         f32 angle;
         f32 rate;
         f32 amplitude;
-    } State;
-    State *temp_v0;
+    } Game200930Swing;
+    Game200930Swing *temp_v0;
 
-    temp_v0 = (State *)(arg0 + 0x170);
+    temp_v0 = (Game200930Swing *)(arg0 + 0x170);
     if (temp_v0->timer > 0) {
         temp_v0->angle += temp_v0->rate * D_800BE9A4;
         temp_v0->angle = func_15144B68(temp_v0->angle);
         *(f32 *)((u8 *)arg0 + 0x24) = *(f32 *)((u8 *)arg0 + 0x54) + (func_15047D60(temp_v0->angle) * temp_v0->amplitude);
         temp_v0->timer = (s16) (temp_v0->timer - D_800BE9E4);
     } else {
-        *(Copy3 *)((u8 *)arg0 + 0x20) = *(Copy3 *)((u8 *)arg0 + 0x50);
+        *(Vec3f *)((u8 *)arg0 + 0x20) = *(Vec3f *)((u8 *)arg0 + 0x50);
     }
     return 1;
 }
@@ -380,10 +379,10 @@ void func_151D3E6C(struct127 *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
         s32 index = arg0 - D_800CC2D0;
         u16 value;
 
-        if (arg0->unk31C != NULL) {
-            value = arg0->unk76 - arg0->unk31C->unk12;
+        if (arg0->extension != NULL) {
+            value = arg0->moveAngle - arg0->extension->aimYawOffset;
         } else {
-            value = arg0->unk76;
+            value = arg0->moveAngle;
         }
         func_1505D1C4(x, y, z, arg3, index, value, 0, 0);
     }
@@ -683,7 +682,7 @@ void func_151D4794(Game200930TrailEmitter *arg0) {
         arg0->unk_E = -1;
         return;
     }
-    if (owner->unk1D4 != NULL && (owner->unk74 & 0xF) != 0xF) {
+    if (owner->jointMatrices != NULL && (owner->hiddenViews & 0xF) != 0xF) {
         D_8008FC70[state->subtype]((u8 *)owner, state->variant, state->callback_data);
         state->flags |= 1;
     }
@@ -844,68 +843,48 @@ void func_151D5148(struct127 *arg0) {
     struct126 *temp_v0;
     s16 temp_v1;
 
-    temp_v0 = arg0->unk31C;
+    temp_v0 = arg0->extension;
     temp_v1 = temp_v0->unk24;
     if (temp_v1 > 0) {
         temp_v0->unk24 = (s16) (temp_v1 - 1);
-        temp_v0 = arg0->unk31C;
+        temp_v0 = arg0->extension;
     }
-    temp_v0->unk1AA = (s16)(temp_v0->unk1AA + 1);
+    temp_v0->attackCount = (s16)(temp_v0->attackCount + 1);
 }
 void func_151450B4(void *, void *, void *);
 
 void func_151D5174(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4,
                    void *arg5, void *arg6, void **arg7, void **arg8, void *arg9) {
-    typedef struct {
-        f32 x;
-        f32 y;
-        f32 z;
-    } Vec3;
-    typedef struct {
-        u8 pad00[0x84];
-        u8 flag;
-        u8 pad85[0xAB];
-        Vec3 direction;
-        Vec3 position;
-        u8 pad148[0x50];
-        u8 mode;
-    } Node;
-    typedef struct {
-        u8 pad00[0x1D4];
-        void *active;
-        u8 pad1D8[0x144];
-        Node *node;
-    } Actor;
-    if (((Actor *)arg0)->active != 0 && ((Actor *)arg0)->node != 0 &&
-        (((Actor *)arg0)->node->mode == 2 || ((Actor *)arg0)->node->flag != 0)) {
-        Vec3 *base;
-        Vec3 first;
-        Vec3 second;
+    if (((struct127 *)arg0)->jointMatrices != 0 && ((struct127 *)arg0)->extension != 0 &&
+        (((struct127 *)arg0)->extension->unk198 == 2 || ((struct127 *)arg0)->extension->computerControlled != 0)) {
+        Vec3f *base;
+        Vec3f first;
+        Vec3f second;
         f32 dx;
         f32 dy;
         f32 dz;
         f32 scale;
 
-        base = &((Actor *)arg0)->node->position;
+        base = &((struct127 *)arg0)->extension->viewOrigin;
         func_151450B4(arg2, arg3, &first);
         func_151450B4(&first, arg4, &second);
         if (arg9 != 0) {
-            dx = ((Vec3 *)arg9)->x - base->x;
-            dy = ((Vec3 *)arg9)->y - base->y;
-            dz = ((Vec3 *)arg9)->z - base->z;
+            dx = ((Vec3f *)arg9)->x - base->x;
+            dy = ((Vec3f *)arg9)->y - base->y;
+            dz = ((Vec3f *)arg9)->z - base->z;
         } else {
-            dx = ((Vec3 *)arg1)->x - base->x;
-            dy = ((Vec3 *)arg1)->y - base->y;
-            dz = ((Vec3 *)arg1)->z - base->z;
+            dx = ((Vec3f *)arg1)->x - base->x;
+            dy = ((Vec3f *)arg1)->y - base->y;
+            dz = ((Vec3f *)arg1)->z - base->z;
         }
         scale = (second.x * dx + second.y * dy + second.z * dz) /
-                (second.x * ((Actor *)arg0)->node->direction.x + second.y * ((Actor *)arg0)->node->direction.y + second.z * ((Actor *)arg0)->node->direction.z);
-        ((Vec3 *)arg5)->x = base->x + scale * ((Actor *)arg0)->node->direction.x;
-        ((Vec3 *)arg5)->y = base->y + scale * ((Actor *)arg0)->node->direction.y;
-        ((Vec3 *)arg5)->z = base->z + scale * ((Actor *)arg0)->node->direction.z;
-        ((Vec3 *)arg6)->x = ((Actor *)arg0)->node->direction.x;
-        ((Vec3 *)arg6)->y = ((Actor *)arg0)->node->direction.y;
-        ((Vec3 *)arg6)->z = ((Actor *)arg0)->node->direction.z;
+                (second.x * ((struct127 *)arg0)->extension->viewDirection.x + second.y * ((struct127 *)arg0)->extension->viewDirection.y + second.z * ((struct127 *)arg0)->extension->viewDirection.z);
+        ((Vec3f *)arg5)->x = base->x + scale * ((struct127 *)arg0)->extension->viewDirection.x;
+        ((Vec3f *)arg5)->y = base->y + scale * ((struct127 *)arg0)->extension->viewDirection.y;
+        ((Vec3f *)arg5)->z = base->z + scale * ((struct127 *)arg0)->extension->viewDirection.z;
+        ((Vec3f *)arg6)->x = ((struct127 *)arg0)->extension->viewDirection.x;
+        ((Vec3f *)arg6)->y = ((struct127 *)arg0)->extension->viewDirection.y;
+        ((Vec3f *)arg6)->z = ((struct127 *)arg0)->extension->viewDirection.z;
         *arg7 = arg5;
         *arg8 = arg6;
     } else {
@@ -1086,9 +1065,9 @@ void func_151D5714(struct127 *arg0, s32 arg1, s32 arg2, u8 arg3,
     Game200930RayLocals locals;
 
     {
-        s32 transforms = (s32)arg0->unk1D4;
+        s32 transforms = (s32)arg0->jointMatrices;
 
-        if ((transforms == 0) || ((arg0->unk74 & 0xF) == 0xF)) {
+        if ((transforms == 0) || ((arg0->hiddenViews & 0xF) == 0xF)) {
             return;
         }
         locals.transform = (s32)((u8 *)transforms + (arg3 << 6));

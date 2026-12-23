@@ -347,14 +347,13 @@ void func_150E81A8(u8 arg0, u8 arg1, s32 arg2) {
 void *func_10022EC0(void *, const void *, u32);
 
 void func_150E83AC(void *arg0, s16 arg1, u8 arg2, s32 arg3) {
-    typedef struct { s32 words[3]; } Copy3;
     struct {
-        Copy3 header;
+        Vec3f header;
         f32 value;
     } packet;
     u8 *temp_v0;
 
-    packet.header = *(Copy3 *)arg0;
+    packet.header = *(Vec3f *)arg0;
     packet.value = 0.0f;
     temp_v0 = func_15149130(arg1 == -1 ? 0x12C : arg1, -1, 0x28, -1, arg1 == -1 ? 0 : 1, 0, 0x10,
         (s32)arg2, arg3);

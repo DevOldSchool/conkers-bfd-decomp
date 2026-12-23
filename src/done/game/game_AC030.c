@@ -126,7 +126,7 @@ void func_1507EEF4(void) {
     u8 *temp_v1;
     s32 temp_v0;
 
-    temp_v1 = (u8 *)D_800D154C->unk31C;
+    temp_v1 = (u8 *)D_800D154C->extension;
     temp_v0 = *(u8 *)((u8 *)temp_v1 + 0x64);
     temp_v1 += 0x58;
     if (temp_v0 == 0) {
@@ -196,7 +196,7 @@ void func_1507EFD0(void) {
     s32 found;
     s32 id;
 
-    state = &((GameAC030NestedState *)D_800D154C->unk31C)->animation;
+    state = &((GameAC030NestedState *)D_800D154C->extension)->animation;
     count = 0;
     if (D_800D154C->unk_13A != 0) {
         if (D_800D154C->unk_139 < 0x21) {
@@ -205,10 +205,10 @@ void func_1507EFD0(void) {
     } else if (D_800D18C0 & 2) {
         func_1507EB80(candidates, &count, 3);
         D_800D18C0 = 0;
-    } else if (((GameAC030NestedState *)D_800D154C->unk31C)->animation.delay != 0 &&
-               D_800D154C->unk31C->unk78 == 0) {
+    } else if (((GameAC030NestedState *)D_800D154C->extension)->animation.delay != 0 &&
+               D_800D154C->extension->currentAction == 0) {
         if (state->timer >= 0x79) {
-            ((GameAC030NestedState *)D_800D154C->unk31C)->animation.delay = 0;
+            ((GameAC030NestedState *)D_800D154C->extension)->animation.delay = 0;
             state->timer = 0;
             state->field_C = 0;
             id = 0xC;
@@ -226,11 +226,11 @@ void func_1507EFD0(void) {
         choice = -1;
         if (D_800D154C->unk2F8 & 0x200) {
             choice = 2;
-        } else if (D_800D154C->unk31C->unk78 == 9) {
+        } else if (D_800D154C->extension->currentAction == 9) {
             choice = 5;
-        } else if (D_800D154C->unk31C->unk78 == 0x23) {
+        } else if (D_800D154C->extension->currentAction == 0x23) {
             choice = 9;
-        } else if (D_800D154C->unk31C->unk78 == 0x16) {
+        } else if (D_800D154C->extension->currentAction == 0x16) {
             choice = 0xA;
         } else if (func_1503195C(D_800D154C, 0x17, 0) != 0) {
             choice = 6;
@@ -290,7 +290,7 @@ s32 func_1507F454(void) {
     u8 sequence;
     s32 next;
 
-    animation = &((GameAC030NestedState *)D_800D154C->unk31C)->animation;
+    animation = &((GameAC030NestedState *)D_800D154C->extension)->animation;
     sequence = animation->sequence;
     if (sequence == 0) {
         return 1;
@@ -333,7 +333,7 @@ void func_1507F54C(struct127 *arg0) {
     s32 id;
     s32 index;
 
-    index = arg0->unk13C;
+    index = arg0->carriedActor;
     if (index >= 0x64) {
         switch (D_800B85A4[index * 0x32C]) {
         default:
@@ -409,9 +409,9 @@ void func_1507F640(void) {
     if (D_800C35EA[0] == 1 || D_800D154C->unk5 == 4 || D_800C3E78 >= D_8008FD8C) {
         return;
     }
-    animation = &((GameAC030Playback *)D_800D154C->unk31C)->animation;
+    animation = &((GameAC030Playback *)D_800D154C->extension)->animation;
     animation->mode = 1;
-    if ((D_800D154C->unk2F8 & 0x20) || D_800D154C->unk31C->unk120) {
+    if ((D_800D154C->unk2F8 & 0x20) || D_800D154C->extension->deathStage) {
         return;
     }
     if (animation->pad1 > 0) {
@@ -430,13 +430,13 @@ void func_1507F640(void) {
         D_800D154C->disable_jump = 0;
     }
     D_800D154C->unk83 = 0;
-    D_800D154C->unkAA = 0;
-    D_800D154C->unk76 = D_800D154C->unk7A;
+    D_800D154C->speedPercent = 0;
+    D_800D154C->moveAngle = D_800D154C->facingAngle;
     D_800D154C->unk100 &= 0xFE;
     D_800D154C->unk2F8 &= 0xFFF8;
     // rom-evidence: lhu t4,0x2F8(a0) then sh t4,0x2F8(a0) after clearing flags
     D_800D154C->unk2F8 = D_800D154C->unk2F8;
-    playback = (GameAC030Playback *)D_800D154C->unk31C;
+    playback = (GameAC030Playback *)D_800D154C->extension;
     if (playback->unk_17) {
         s32 choice = 0x4F;
 
@@ -498,7 +498,7 @@ void func_1507F640(void) {
         func_1505E650(D_800D154C, id, speed, duration, 0.0f, 0.0f, 0);
         return;
     }
-    if (D_800D154C->unk13C >= 100) {
+    if (D_800D154C->carriedActor >= 100) {
         func_1507F54C(D_800D154C);
         return;
     }
@@ -511,7 +511,7 @@ void func_1507F640(void) {
         s32 cursor;
 
         if (func_1507F454()) {
-            playback = (GameAC030Playback *)D_800D154C->unk31C;
+            playback = (GameAC030Playback *)D_800D154C->extension;
             if (playback->unk_198 && !animation->sequence) {
                 switch (playback->kind) {
                 case 3: id = 0x2C; break;
@@ -535,7 +535,7 @@ void func_1507F640(void) {
         frame = &((GameAC030Frame *)D_8009B8B0)[id];
         if (id == 0) {
             choice = -1;
-            playback = (GameAC030Playback *)D_800D154C->unk31C;
+            playback = (GameAC030Playback *)D_800D154C->extension;
             switch (playback->kind) {
             case 9: choice = 0x3A; break;
             case 35: choice = 0x42; break;
@@ -579,7 +579,7 @@ void func_1507FC2C(void *arg0) {
     u8 *light;
     s32 changed;
 
-    sequence = (GameFC2CSequence *)((u8 *)((struct127 *)arg0)->unk31C + 0x58);
+    sequence = (GameFC2CSequence *)((u8 *)((struct127 *)arg0)->extension + 0x58);
     if (sequence->id != 0) {
         group = sequence->id;
         index = sequence->frame;
@@ -636,11 +636,11 @@ void func_1507FEA0(struct127 *arg0) {
     s16 delay;
     s32 limit;
 
-    if ((arg0->unk31C == NULL) || (arg0->unk127 == 0xFF)) {
+    if ((arg0->extension == NULL) || (arg0->playerIndex == 0xFF)) {
         return;
     }
     cooldown = arg0->unk_13A;
-    anim = &((GameAC030NestedState *)arg0->unk31C)->animation;
+    anim = &((GameAC030NestedState *)arg0->extension)->animation;
     if (cooldown != 0) {
         arg0->unk_13A = cooldown - 1;
     }
@@ -657,13 +657,13 @@ void func_1507FEA0(struct127 *arg0) {
         anim->field_C = 0;
         anim->field_D = 0;
     }
-    delay = ((GameAC030NestedState *)arg0->unk31C)->animation.delay;
+    delay = ((GameAC030NestedState *)arg0->extension)->animation.delay;
     if (delay != 0) {
         if (D_800BE9E4 < delay) {
-            ((GameAC030NestedState *)arg0->unk31C)->animation.delay = delay - D_800BE9E4;
+            ((GameAC030NestedState *)arg0->extension)->animation.delay = delay - D_800BE9E4;
         } else {
             func_1507FF94(arg0);
-            ((GameAC030NestedState *)arg0->unk31C)->animation.delay = 0;
+            ((GameAC030NestedState *)arg0->extension)->animation.delay = 0;
         }
     }
     func_1507FC2C(arg0);

@@ -395,7 +395,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
             }
             arg0->count--;
         }
-        control = (Game100810Control *)actor->unk31C;
+        control = (Game100810Control *)actor->extension;
         if (control != NULL) {
             sub = (link->effects[1] != NULL) ? &link->effects[1]->effect : NULL;
             oldMode = link->active;
@@ -427,14 +427,14 @@ s32 func_150D3A68(Game100810Trail *arg0) {
                     if (func_1515C0F8((struct Game1890A0State *)actor, &out) == 0) {
                         out = (u8 *)&D_800A5480;
                     }
-                    func_150D4D58(&arg0->position, (Vec3f *)out, actor->unk40, arg0->unk_0C, arg0->unk_01);
+                    func_150D4D58(&arg0->position, (Vec3f *)out, actor->yaw, arg0->unk_0C, arg0->unk_01);
                 }
             } else if (link->active == 2) {
                 if (sub != NULL) {
                     sub->scale = D_800A0A08;
                 }
                 link->field18 = 10.0f;
-                // RULE-EXCEPTION: empty test, the reference reloads active (lbu v0,0x5(t0) at 0x150D3F60) and tests it against oldMode (beq v0,a1 at 0x150D3F6C) with no body; without it 800
+                // rom-evidence: lbu $v0,0x5($t0) at 0x150D3F60 reloads active and beq $v0,$a1 at 0x150D3F6C tests it against oldMode; the other arm holds only the join code. Without it 800
                 if (oldMode != link->active) {
                 }
             } else {
@@ -760,7 +760,7 @@ s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3) {
     void *sp30[2];
     void *sp28[2];
 
-    if (arg2->unk1D4 != 0) {
+    if (arg2->jointMatrices != 0) {
         sp30[0] = &D_800A09D0;
         sp30[1] = &D_800A09DC;
         sp28[0] = arg0;
@@ -921,13 +921,13 @@ s32 func_150D5124(u8 *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s32 arg5, 
     if ((*(s32 *)(arg0 + 0x1C)) == 0x5B3) {
         owner = *(struct127 **)state;
         if (owner != 0) {
-            target = owner->unk28 * 25.0f;
+            target = owner->heightAboveGround * 25.0f;
             if (target > 5000) {
                 target = 5000;
             } else if (target < 500) {
                 target = 0;
             }
-            pitch += owner->unk28 * 5.0f;
+            pitch += owner->heightAboveGround * 5.0f;
             if (pitch > 1000) {
                 pitch = 1000;
             }

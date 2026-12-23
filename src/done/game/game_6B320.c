@@ -55,9 +55,9 @@ void func_1503DF48(s32 arg0) {
     state = slot->state;
     if (state == 2) {
         actor = &D_800CC2D0[arg0];
-        actor->unk74 |= 0x80;
+        actor->hiddenViews |= 0x80;
         state = 3;
-        if (actor->unk1D4 == 0) {
+        if (actor->jointMatrices == 0) {
             return;
         }
     }
@@ -125,7 +125,7 @@ void func_1503E260(s32 arg0) {
             count = D_80098914[D_800C6660[arg0].kind];
             for (i = 0; i < count; i++) {
                 if (list[i] != 0xFF && func_1503E1F4(i, arg0) != 0) {
-                    D_800CC2D0[arg0].unk94 |= 1 << list[i];
+                    D_800CC2D0[arg0].hiddenParts |= 1 << list[i];
                 }
             }
         }
@@ -134,7 +134,7 @@ void func_1503E260(s32 arg0) {
             func_10004074((s32)D_800C6660[arg0].parts);
         }
         D_800C6660[arg0].parts = 0;
-        D_800CC2D0[arg0].unk74 &= 0xFF7F;
+        D_800CC2D0[arg0].hiddenViews &= 0xFF7F;
     }
 }
 /* Call context: func_10023A10: unique active project prototype */
@@ -160,14 +160,14 @@ void func_1503E3C4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     struct127 *temp_s1;
 
     temp_s1 = &D_800CC2D0[arg0];
-    func_10023A10((u8 *)temp_s1->unk1D4 + ((arg1 + arg2) << 6), (u8 *)matrix, 0x40);
+    func_10023A10((u8 *)temp_s1->jointMatrices + ((arg1 + arg2) << 6), (u8 *)matrix, 0x40);
     if (arg4 != 0) {
         var_v0 = -1;
     } else {
         var_v0 = D_80084454[D_800C6660[arg0].kind][arg1];
     }
     if (var_v0 != -1) {
-        func_150499A0((u8 *)temp_s1->unk1D4 + (var_v0 << 6), inverse);
+        func_150499A0((u8 *)temp_s1->jointMatrices + (var_v0 << 6), inverse);
         matrix[1][3] = 0.0f;
         matrix[0][3] = 0.0f;
         matrix[2][3] = 0.0f;
@@ -280,18 +280,18 @@ void func_1503E82C(s32 arg0) {
     u8 *bone;
     f32 matrix[4][4];
 
-    if (D_800CC2D0[arg0].unk1D4 != 0) {
+    if (D_800CC2D0[arg0].jointMatrices != 0) {
         count = D_80098914[D_800C6660[arg0].kind];
         list = D_80084454[D_800C6660[arg0].kind];
         for (i = 0; i < count; i++) {
             if ((list[i] == -2) || (D_800C6660[arg0].parts[i].active == 0)) {
                 continue;
             }
-            bone = (u8 *)D_800CC2D0[arg0].unk1D4 + (i << 6);
+            bone = (u8 *)D_800CC2D0[arg0].jointMatrices + (i << 6);
             parentIndex = D_80084454[D_800C6660[arg0].kind][i];
             if (parentIndex != -1) {
                 func_150A7DA0(matrix, D_800C6660[arg0].parts[i].pos[0], D_800C6660[arg0].parts[i].pos[1], D_800C6660[arg0].parts[i].pos[2]);
-                func_150A7A48(matrix, (u8 *)D_800CC2D0[arg0].unk1D4 + (parentIndex << 6), matrix);
+                func_150A7A48(matrix, (u8 *)D_800CC2D0[arg0].jointMatrices + (parentIndex << 6), matrix);
                 func_150A8050(bone, D_800C6660[arg0].parts[i].rot[0], D_800C6660[arg0].parts[i].rot[1], D_800C6660[arg0].parts[i].rot[2]);
                 func_150A7A48(bone, matrix, bone);
                 func_150A7CB0(matrix, D_800C6660[arg0].parts[i].scale[0], D_800C6660[arg0].parts[i].scale[1], D_800C6660[arg0].parts[i].scale[2]);
@@ -499,17 +499,17 @@ void func_1503F16C(s32 arg0) {
     *(s16 *)((u8 *)&D_800C666C + arg0 * 0x10) = 0x12C;
     if (func_1503EF4C(2, 0, arg0) != 0) {
         entity = &D_800CC2D0[arg0];
-        entity->unk94 |= 0x40;
-        entity->unk94 &= ~0x200;
+        entity->hiddenParts |= 0x40;
+        entity->hiddenParts &= ~0x200;
     }
     if (func_1503EF4C(2, 1, arg0) != 0) {
         entity = &D_800CC2D0[arg0];
-        entity->unk94 |= 0x80;
-        entity->unk94 &= ~0x100;
+        entity->hiddenParts |= 0x80;
+        entity->hiddenParts &= ~0x100;
     }
     if (func_1503EF4C(2, 2, arg0) != 0) {
         entity = &D_800CC2D0[arg0];
-        entity->unk94 &= ~0x400;
+        entity->hiddenParts &= ~0x400;
     }
 }
 void func_1503E260(s32);
@@ -527,15 +527,15 @@ void func_1503F2B0(s32 arg0) {
     func_1503E260(arg0);
     if (func_1503EF4C(2, 0, arg0) != 0) {
         entity = &D_800CC2D0[arg0];
-        entity->unk94 |= 8;
+        entity->hiddenParts |= 8;
     }
     if (func_1503EF4C(2, 1, arg0) != 0) {
         entity = &D_800CC2D0[arg0];
-        entity->unk94 |= 4;
+        entity->hiddenParts |= 4;
     }
     if (func_1503EF4C(2, 2, arg0) != 0) {
         entity = &D_800CC2D0[arg0];
-        entity->unk94 |= 2;
+        entity->hiddenParts |= 2;
     }
 }
 void *func_10022EC0(void *, const void *, u32);

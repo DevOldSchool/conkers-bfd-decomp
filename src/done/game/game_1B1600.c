@@ -32,13 +32,13 @@ s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     *arg3 = 0.0f;
     *arg2 = 0.0f;
     *arg1 = 0.0f;
-    if (actor->unk1D4 == NULL || D_800C3E90 != 0) {
+    if (actor->jointMatrices == NULL || D_800C3E90 != 0) {
         return 0;
     }
     count = func_1502DB20(kind);
     for (i = 0; i < count; i++) {
-        // RULE-EXCEPTION: copy of actor->unk1D4, the reference reloads lw $v1,0x1D4($t0) once per iteration (0x15184200, 0x151842AC) and indexes from it; indexing actor->unk1D4 directly scores 220 with frame 0x38
-        Game184150Matrix *matrices = (Game184150Matrix *)actor->unk1D4;
+        // RULE-EXCEPTION: copy of actor->jointMatrices, the reference reloads lw $v1,0x1D4($t0) once per iteration (0x15184200, 0x151842AC) and indexes from it; indexing actor->jointMatrices directly scores 220 with frame 0x38
+        Game184150Matrix *matrices = (Game184150Matrix *)actor->jointMatrices;
 
         // RULE-EXCEPTION: in-place update, x/y/z hold the matrix translation and are then reduced in place (0x1518421C sub.s $f0,$f0,$f4 subtracts into the loaded register); the joined subtraction scores 140
         x = matrices[i].values[12];
@@ -68,11 +68,11 @@ s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     }
     if (*arg1 == 0.0f || *arg2 == 0.0f || *arg3 == 0.0f) {
         // RULE-EXCEPTION: reuse, x and y (loop distances) hold the converted size and the radius (0x15184314 cvt.s.w $fv0; 0x15184318 mul.s $fv1; 0x1518434C cvt.s.w $fv0 again); fresh locals score 125, the 17 other x/y/z assignments 10-35
-        x = D_800D1C90[actor->id]->unk_1A;
+        x = D_800D1C90[actor->id]->collisionRadius;
         y = actor->xz_scale * x;
         *arg3 = y;
         *arg1 = y;
-        x = D_800D1C90[actor->id]->unk_1C + D_800D1C90[actor->id]->unk_1E;
+        x = D_800D1C90[actor->id]->collisionHalfHeight + D_800D1C90[actor->id]->collisionCenterY;
         *arg2 = actor->y_scale * x;
     }
     // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset on this path (0x151842E4 bc1fl to the epilogue) while the early exit sets it (0x151841C4 or $v0,$zero,$zero); the void form scores 1465
@@ -277,12 +277,12 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
         return 0.0f;
     }
     D_800DF088 = ((s32)D_800DE048 + 0x3F) & ~0x3F;
-    D_800DE02C = 0xFF - (D_800CC2D0[arg0].unk_1DD[0] >> 1);
+    D_800DE02C = 0xFF - (D_800CC2D0[arg0].ambientColor[0] >> 1);
     if (D_800DE02C > 185.0f) {
         D_800DE02C = 185.0f;
     }
-    if (D_800CC2D0[arg0].unkCC < -10.0f) {
-        D_800DE02C += D_800DE02C * (D_800CC2D0[arg0].unkCC + 10.0f) * 0.02f;
+    if (D_800CC2D0[arg0].rootOffsetY < -10.0f) {
+        D_800DE02C += D_800DE02C * (D_800CC2D0[arg0].rootOffsetY + 10.0f) * 0.02f;
         if (D_800DE02C <= 5.0f) {
             return 0.0f;
         }
@@ -335,10 +335,10 @@ void *func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 count;
     s32 bounds[3];
 
-    if (D_800CC2D0[arg1].unk127 == 0xFF) {
-        count = D_800CC2D0[arg1].unk_1C8 + 1;
+    if (D_800CC2D0[arg1].playerIndex == 0xFF) {
+        count = D_800CC2D0[arg1].representationIndex + 1;
     } else {
-        count = D_800CC2D0[arg1].unk_1C8;
+        count = D_800CC2D0[arg1].representationIndex;
     }
     { Game1B1600Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
     { Game1B1600Command *command = arg0++; command->w0 = 0xFF48003F; command->w1 = D_800DF088; }
@@ -348,7 +348,7 @@ void *func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     { Game1B1600Command *command = arg0++; command->w0 = 0xDA380007; command->w1 = (u32)(D_800DF2F8 + (arg2 << 7) + (D_800BE9C0 << 6)); }
     { Game1B1600Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_89470; }
     bounds[0] = bounds[1] = bounds[2] = 0;
-    arg0 = func_1502CCFC(arg0, arg1, arg3, (Game184150Matrix *)D_800CC2D0[arg1].unk1D4, func_1506196C((u8 *)&D_800CC2D0[arg1], arg3), bounds, 3, 1);
+    arg0 = func_1502CCFC(arg0, arg1, arg3, (Game184150Matrix *)D_800CC2D0[arg1].jointMatrices, func_1506196C((u8 *)&D_800CC2D0[arg1], arg3), bounds, 3, 1);
     { Game1B1600Command *command = arg0++; command->w0 = 0xD7000002; command->w1 = 0xFFFFFFFF; }
     { Game1B1600Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
     if (count < 2) {
@@ -797,19 +797,19 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
     mask = 1 << view;
     for (i = 0; i < 25; i++) {
         // RULE-EXCEPTION: interchangeable, the first view test spells out 1 << view and the second uses mask: the ROM
-        // computes unk74 & bit twice (0x151869E8 and 0x15186A08), and one spelling in both tests shares the AND
+        // computes hiddenViews & bit twice (0x151869E8 and 0x15186A08), and one spelling in both tests shares the AND
         // (score 11364). Setting mask inside the loop, or comparing the second AND with 1 << view, also scores 0.
-        if (D_800CC2D0[i].interaction_state == 0 || D_800CC2D0[i].unk1D4 == NULL || (D_800CC2D0[i].unk74 & (1 << view)) ||
-            D_800CC2D0[i].unk5 != 0 || (D_800CC2D0[i].unk_66 & 0x10) != 0x10 || (D_800CC2D0[i].unk74 & mask) == mask ||
-            D_800CC2D0[i].unk84.uh == 0x2D8 ||
-            (D_800CC2D0[i].unk31C != NULL && (((struct Game1B1600Owner *)D_800CC2D0[i].unk31C)->busy != 0 || ((struct Game1B1600Owner *)D_800CC2D0[i].unk31C)->locked != 0)) ||
+        if (D_800CC2D0[i].interaction_state == 0 || D_800CC2D0[i].jointMatrices == NULL || (D_800CC2D0[i].hiddenViews & (1 << view)) ||
+            D_800CC2D0[i].unk5 != 0 || (D_800CC2D0[i].unk_66 & 0x10) != 0x10 || (D_800CC2D0[i].hiddenViews & mask) == mask ||
+            D_800CC2D0[i].animationId.uh == 0x2D8 ||
+            (D_800CC2D0[i].extension != NULL && (((struct Game1B1600Owner *)D_800CC2D0[i].extension)->busy != 0 || ((struct Game1B1600Owner *)D_800CC2D0[i].extension)->locked != 0)) ||
             (D_800DF0E0 & (1 << i))) {
             continue;
         }
-        if (D_800CC2D0[i].unk65 != 0 && D_800CC2D0[i].id != 0x62) {
+        if (D_800CC2D0[i].parentIndexPlusOne != 0 && D_800CC2D0[i].id != 0x62) {
             continue;
         }
-        if (D_800CC2D0[i].unk_2C8 != 0) {
+        if (D_800CC2D0[i].automaticRepresentationCount != 0) {
             model = func_150849CC(&D_800CC2D0[i], &kind);
             func_1503DA9C(&D_800CC2D0[i], model, kind, 0);
         } else {
@@ -836,10 +836,10 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
                 continue;
             }
             gdl = func_15184FA4((Game1B1600Command *)gdl, i, drawn, view);
-            if (D_800CC2D0[i].unk127 != 0xFF && D_800CC2D0[i].unk_1C8 < 2) {
+            if (D_800CC2D0[i].playerIndex != 0xFF && D_800CC2D0[i].representationIndex < 2) {
                 split = 1;
-            } else if (D_800CC2D0[D_800CC2D0[i].unk124].unk65 == i + 1 &&
-                       D_800CC2D0[D_800CC2D0[i].unk124].unk127 != 0xFF && D_800CC2D0[i].id == 0x53) {
+            } else if (D_800CC2D0[D_800CC2D0[i].unk124].parentIndexPlusOne == i + 1 &&
+                       D_800CC2D0[D_800CC2D0[i].unk124].playerIndex != 0xFF && D_800CC2D0[i].id == 0x53) {
                 split = 1;
             } else {
                 split = 0;

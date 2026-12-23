@@ -3526,7 +3526,7 @@ extern u8 D_800B0E38;
 extern u32 D_800B0E40[4];
 extern LevelModelEntry *D_800B0E50;
 extern s32 D_800B0E58[];
-extern struct127 D_800B2CD0[]; /* D_800CC2D0 biased by -0x80 elements (unk_108 holds index + 0x80), not a second table */
+extern struct127 D_800B2CD0[]; /* D_800CC2D0 biased by -0x80 elements (lastHitActor holds index + 0x80), not a second table */
 extern u8 D_800B85A4[];
 extern u8 D_800B86A4[];
 extern u16 D_800B87A0[];

@@ -13,13 +13,13 @@ void func_151220D0(struct108 *arg0) {
     f32 vector[3];
     f32 temp_fv0;
 
-    if (!(arg0->unk36C->button & 4)) {
-        func_15048F90((u8 *)&arg0->position, (u8 *)&arg0->unk2BC, vector);
-        vector[0] += arg0->unk2C8.x - arg0->unk2BC.x;
-        vector[2] += arg0->unk2C8.z - arg0->unk2BC.z;
+    if (!(arg0->controller->button & 4)) {
+        func_15048F90((u8 *)&arg0->position, (u8 *)&arg0->lookAt, vector);
+        vector[0] += arg0->previousLookAt.x - arg0->lookAt.x;
+        vector[2] += arg0->previousLookAt.z - arg0->lookAt.z;
         temp_fv0 = func_15048FC8(&vector[0]);
-        arg0->unk37C = temp_fv0;
-        arg0->unk39C = temp_fv0 * D_800A3460;
+        arg0->yaw = temp_fv0;
+        arg0->yawRadians = temp_fv0 * D_800A3460;
     }
     func_15122980(arg0);
 }

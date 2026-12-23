@@ -47,10 +47,10 @@ void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 
 void func_1503B7C0(struct127 *arg0) {
-    ((Game68C70Nested *)arg0->unk31C)->field_11C = func_10003C40(0x50, 1, 0, 0);
-    func_100226F0(((Game68C70Nested *)arg0->unk31C)->field_11C, 0x50);
-    ((Game68C70Nested *)arg0->unk31C)->field_11C->field_44 = 30.0f;
-    ((Game68C70Nested *)arg0->unk31C)->field_11C->field_4C = (s16)(func_150ADA20() % 30U);
+    ((Game68C70Nested *)arg0->extension)->field_11C = func_10003C40(0x50, 1, 0, 0);
+    func_100226F0(((Game68C70Nested *)arg0->extension)->field_11C, 0x50);
+    ((Game68C70Nested *)arg0->extension)->field_11C->field_44 = 30.0f;
+    ((Game68C70Nested *)arg0->extension)->field_11C->field_4C = (s16)(func_150ADA20() % 30U);
 }
 
 typedef struct Game68C70Status {
@@ -150,14 +150,14 @@ void func_1503B9BC(s32 arg0) {
     actor = &D_800CC2D0[arg0];
     steered = 0;
     first = 24;
-    if (actor->unk31C != NULL) {
-        if (((Game68C70Nested *)actor->unk31C)->field_11C == NULL) {
+    if (actor->extension != NULL) {
+        if (((Game68C70Nested *)actor->extension)->field_11C == NULL) {
             func_1503B7C0(actor);
         }
-        leaf = ((Game68C70Nested *)actor->unk31C)->field_11C;
+        leaf = ((Game68C70Nested *)actor->extension)->field_11C;
         state = func_1503B95C(arg0, leaf);
         mask = 1 << arg0;
-        if (actor->unk1D4 == NULL) {
+        if (actor->jointMatrices == NULL) {
             D_800C4000 |= mask;
             return;
         }
@@ -167,7 +167,7 @@ void func_1503B9BC(s32 arg0) {
         } else {
             reset = 0;
         }
-        if (*(s32 *)D_800DBFF4 != 0 || actor->unk_2FD != 0) {
+        if (*(s32 *)D_800DBFF4 != 0 || actor->snapUpdates != 0) {
             reset = 1;
         }
         if (reset) {
@@ -187,21 +187,21 @@ void func_1503B9BC(s32 arg0) {
                 leaf->field_4E = 0;
             }
         }
-        mtx = (Game68C70Joint *)actor->unk1D4;
+        mtx = (Game68C70Joint *)actor->jointMatrices;
         D_800C4008[0] = mtx->m[3][0];
         D_800C4008[1] = mtx->m[3][1];
         D_800C4008[2] = mtx->m[3][2];
         if (state == 0) {
             for (k = first; k < 28; k++) {
                 offset = k * sizeof(Game68C70Joint);
-                mtx = (Game68C70Joint *)((u8 *)actor->unk1D4 + offset);
+                mtx = (Game68C70Joint *)((u8 *)actor->jointMatrices + offset);
                 leaf->points[k - first][0] = mtx->m[3][0];
                 leaf->points[k - first][1] = mtx->m[3][1];
                 leaf->points[k - first][2] = mtx->m[3][2];
             }
             return;
         }
-        mtx = &((Game68C70Joint *)actor->unk1D4)[24];
+        mtx = &((Game68C70Joint *)actor->jointMatrices)[24];
         leaf->points[0][0] = mtx->m[3][0];
         leaf->points[0][1] = mtx->m[3][1];
         leaf->points[0][2] = mtx->m[3][2];
@@ -217,7 +217,7 @@ void func_1503B9BC(s32 arg0) {
         }
         x = actor->xz_velocity;
         x = (x < 0.0f) ? 0.0f : ((x > 60.0f) ? 60.0f : x);
-        if (actor->unk28 > 3.0f) {
+        if (actor->heightAboveGround > 3.0f) {
             x *= 0.5f;
         }
         bob = func_15047D60(leaf->field_3C * 0.017453292f) * x;
@@ -243,7 +243,7 @@ void func_1503B9BC(s32 arg0) {
             if (angle >= 360.0f) {
                 wrapped = angle - 360.0f;
             }
-            diff = func_15048A70(actor->unk76 * 0.005493164f, wrapped);
+            diff = func_15048A70(actor->moveAngle * 0.005493164f, wrapped);
             error = fabsf(diff);
             if (error < 90.0f) {
                 if (error < 0.5f) {
@@ -269,22 +269,22 @@ void func_1503B9BC(s32 arg0) {
                 steered = 1;
             }
         }
-        heading = actor->unk40 * 0.017453292f;
-        if (actor->unk84.uh == 0x122 || actor->unk84.uh == 0x128 || actor->unk84.uh == 0x129 || actor->unk84.uh == 0x12A) {
+        heading = actor->yaw * 0.017453292f;
+        if (actor->animationId.uh == 0x122 || actor->animationId.uh == 0x128 || actor->animationId.uh == 0x129 || actor->animationId.uh == 0x12A) {
             heading -= 0.7853982f;
         }
         sinH = func_15047D60(heading);
         cosH = func_15047C00(heading);
-        anim = D_800CC2D0[arg0].unk84.uh;
+        anim = D_800CC2D0[arg0].animationId.uh;
         if (anim == 0x24 || anim == 0x22 || anim == 0xD1) {
             D_800C4008[1] = leaf->points[0][1];
-            if (actor->unkB8 > 0.0f) {
+            if (actor->pitch > 0.0f) {
                 D_800C4008[0] = leaf->points[0][0] + sinH;
                 D_800C4008[2] = leaf->points[0][2] + cosH;
             }
             offsets[0][1] -= bob;
             offsets[1][1] += bob;
-        } else if (actor->unk28 < 0.5f) {
+        } else if (actor->heightAboveGround < 0.5f) {
             x = actor->xz_velocity;
             x = (x < 0.0f) ? 0.0f : ((x > 30.0f) ? 30.0f : x);
             amount = 60.0f - 2.0f * x;
@@ -303,7 +303,7 @@ void func_1503B9BC(s32 arg0) {
             } else {
                 table = D_80098740;
             }
-            if (actor->unk31C->unk78 == 0x3B && target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
+            if (actor->extension->currentAction == 0x3B && target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
                 amount = 0;
             }
             offsets[0][1] += amount * table[0];
@@ -462,13 +462,13 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
     s32 offset;
 
     body = &D_800CC2D0[arg0];
-    func_150A9B0C(matrix.m[0], body->unkB8, body->unk40, body->unkC4, 1.0f, 1.0f, 1.0f);
+    func_150A9B0C(matrix.m[0], body->pitch, body->yaw, body->roll, 1.0f, 1.0f, 1.0f);
     offset = 24 * sizeof(Game68C70Joint);
     joint = 0;
     i = 0;
     do {
-        bone = (Game68C70Joint *)((u8 *)body->unk1D4 + offset);
-        bones = (Game68C70Joint *)body->unk1D4;
+        bone = (Game68C70Joint *)((u8 *)body->jointMatrices + offset);
+        bones = (Game68C70Joint *)body->jointMatrices;
         if (joint == 0) {
             prev = &matrix;
         } else {

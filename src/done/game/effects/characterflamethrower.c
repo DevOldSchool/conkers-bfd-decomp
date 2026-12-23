@@ -400,7 +400,7 @@ s32 func_15195AA8(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         // RULE-EXCEPTION: compiler-deleted selection (maintainer ruling 2026-12-22, MATCH-PENDING): the search below compares with 0, so key is
         // never read here and the ROM shows no test. The statement is copied from func_15195DD4; other arm values and the ?: form give the same
         // bytes. The ROM only shows arg4 loaded at 0x15195B00 (lw $s6,0x70($sp)) and stored back at 0x15195CBC (sw $s6,0x70($sp)); without the
-        // selection it scores 1408, with an empty if 2935. The rules checker does not flag this form.
+        // selection it scores 1408, with an empty if 2935.
         if (arg4 != 0) {
             key = -1;
         } else {
@@ -801,7 +801,7 @@ void *func_15196438(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     if (arg0 == NULL) {
         return NULL;
     }
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return NULL;
     }
     local.owner = (CharacterFlamethrowerIdentity *)arg0;
@@ -1701,17 +1701,17 @@ s32 func_15198570(CharacterFlamethrowerActor *arg0) {
             index = arg0->point_capacity - 1;
         }
         position = points[index].position;
-        radius = actor->unkE4;
-        height = actor->unkE6;
+        radius = actor->collisionRadius;
+        height = actor->collisionHalfHeight;
         dx = position.x - actor->x_position;
         dz = position.z - actor->z_position;
         ratio = radius / height;
         scale = (1.0f + ratio) * 0.5f;
-        dy = position.y - (actor->y_position + (f32)actor->unkE8);
+        dy = position.y - (actor->y_position + (f32)actor->collisionCenterY);
         dy *= scale;
         distance = dx * dx + dy * dy + dz * dz;
         if (distance < radius * radius) {
-            func_1505D024(D_800CC2D0, 0x60006, actor->unk7A, ((s32)state->identity - (s32)D_800CC2D0) / 0x32C);
+            func_1505D024(D_800CC2D0, 0x60006, actor->facingAngle, ((s32)state->identity - (s32)D_800CC2D0) / 0x32C);
             func_1518D1C0(D_800CC2D0, 0xB, 0, 1, arg0->unkC, arg0->unk1, &D_800A8A84);
             while (index != arg0->point_index) {
                 arg0->point_index++;
@@ -1745,7 +1745,7 @@ s32 func_151987CC(CharacterFlamethrowerActor *arg0) {
     points = arg0->points;
     for (i = 0; i < 25; i++) {
         actor = &D_800CC2D0[i];
-        if (actor->interaction_state == 0 || actor->unk65 != 0 || state->identity->unk3B == actor->unique_id) {
+        if (actor->interaction_state == 0 || actor->parentIndexPlusOne != 0 || state->identity->unk3B == actor->unique_id) {
             continue;
         }
         index = arg0->point_end;
@@ -1755,13 +1755,13 @@ s32 func_151987CC(CharacterFlamethrowerActor *arg0) {
                 index = arg0->point_capacity - 1;
             }
             position = points[index].position;
-            radius = actor->unkE4;
-            height = actor->unkE6;
+            radius = actor->collisionRadius;
+            height = actor->collisionHalfHeight;
             dx = position.x - actor->x_position;
             dz = position.z - actor->z_position;
             ratio = radius / height;
             scale = (1.0f + ratio) * 0.5f;
-            dy = position.y - (actor->y_position + (f32)actor->unkE8);
+            dy = position.y - (actor->y_position + (f32)actor->collisionCenterY);
             dy *= scale;
             distance = dx * dx + dy * dy + dz * dz;
             if (distance < radius * radius + 2500.0f) {
@@ -2131,7 +2131,7 @@ void func_151993E4(CharacterFlamethrowerActor *arg0) {
         }
     } while ((var_a2 == 0) && (var_a1 < 6));
     if (var_a2 != 0) {
-        D_800E0900[var_a1]->unk_14 = 0;
+        D_800E0900[var_a1]->disabled = 0;
     }
 }
 void func_1519944C(CharacterFlamethrowerActor *arg0) {
@@ -2157,7 +2157,7 @@ void func_1519944C(CharacterFlamethrowerActor *arg0) {
         }
     } while ((var_a2 == 0) && (var_a1 < 6));
     if (var_a2 != 0) {
-        D_800E0900[var_a1]->unk_14 = 1;
+        D_800E0900[var_a1]->disabled = 1;
     }
 }
 typedef struct {
@@ -3294,7 +3294,7 @@ void func_1519BEB8(CharacterFlamethrowerActor *arg0) {
         }
     } while ((var_a2 == 0) && (var_a1 < 6));
     if (var_a2 != 0) {
-        D_800E0900[var_a1]->unk_14 = 0;
+        D_800E0900[var_a1]->disabled = 0;
     }
 }
 void func_1519BF20(CharacterFlamethrowerActor *arg0) {
@@ -3320,7 +3320,7 @@ void func_1519BF20(CharacterFlamethrowerActor *arg0) {
         }
     } while ((var_a2 == 0) && (var_a1 < 6));
     if (var_a2 != 0) {
-        D_800E0900[var_a1]->unk_14 = 1;
+        D_800E0900[var_a1]->disabled = 1;
     }
 }
 void func_1519BF8C(void) {

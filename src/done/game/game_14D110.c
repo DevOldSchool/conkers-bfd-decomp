@@ -351,8 +351,8 @@ void func_15120158(Game14D110Camera *arg0) {
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
         // here after the angle compare, whose two edges both go to 0x15120570 (0x15120544 bc1fl, 0x1512054C b), so
         // the wording and position of the false operand are a guess; a local holding FALSE gives the same bytes.
-        // Without it the branch at 0x1512054C and its delay slot disappear (score 400). The rules checker does not
-        // flag this form; an empty `if` around the compare does not give the same bytes.
+        // Without it the branch at 0x1512054C and its delay slot disappear (score 400). The rules checker flags
+        // this form only through this note; an empty `if` around the compare does not give the same bytes.
         if (turn->unk_4D == 0 || (fabsf(func_15048A70(arg0->unk_37C, turn->angle)) < 0.01f && FALSE)) {
             arg0->unk_3D4->unk_198 = 1;
             arg0->unk_73C = 2;

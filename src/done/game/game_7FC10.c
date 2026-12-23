@@ -70,19 +70,19 @@ void func_150528C8(struct127 *actor) {
     s32 mode;
 
     scale = actor->unk22B;
-    angle = actor->unk76;
-    limit = D_800D2104[actor->unk13F]->y;
+    angle = actor->moveAngle;
+    limit = D_800D2104[actor->spawnIndex]->y;
     mode = 0;
     flag = 1;
-    if (actor->id == 0x4F && actor->unk65 && actor->unk1D4) {
-        actor->y_position = D_800CC2D0[actor->unk65].y_position + D_800CC2D0[actor->unk65 - 1].y_scale * 284.0f;
+    if (actor->id == 0x4F && actor->parentIndexPlusOne && actor->jointMatrices) {
+        actor->y_position = D_800CC2D0[actor->parentIndexPlusOne].y_position + D_800CC2D0[actor->parentIndexPlusOne - 1].y_scale * 284.0f;
     }
     actor->unkF8 |= 0x10000;
     actor->unk80 = 10;
     if (actor->id == 0xA) {
         targetY = D_800CC2D0[actor->unk222].y_position + 80.0f;
     } else {
-        targetY = D_800D2104[actor->unk13F][actor->unk21E + 1].y;
+        targetY = D_800D2104[actor->spawnIndex][actor->pathPointIndex + 1].y;
     }
     if (actor->unk224 != 0) {
         targetY = actor->unk224;
@@ -93,11 +93,11 @@ void func_150528C8(struct127 *actor) {
     if (actor->id == 0x4F || actor->id == 0x83) {
         if (actor->unk251 == 1) {
             flag = 0;
-            actor->unkB8 = (u32)func_1505A630(actor->xz_velocity, actor->y_velocity, 0) * -0.005493164f;
+            actor->pitch = (u32)func_1505A630(actor->xz_velocity, actor->y_velocity, 0) * -0.005493164f;
         } else {
             mode = 1;
-            if (D_800CC2D0[actor->unk124 - 1].unk127 == 0xFF) {
-                actor->unkB8 *= D_80099350;
+            if (D_800CC2D0[actor->unk124 - 1].playerIndex == 0xFF) {
+                actor->pitch *= D_80099350;
             }
         }
     }
@@ -133,17 +133,17 @@ void func_150528C8(struct127 *actor) {
     if (count == 0xFF) {
         f32 speed;
 
-        if (actor->unk31C != NULL) {
-            if (D_800BE9E4 < ((Game7FC10Rider *)actor->unk31C)->unk_12C) {
-                ((Game7FC10Rider *)actor->unk31C)->unk_12C -= D_800BE9E4;
+        if (actor->extension != NULL) {
+            if (D_800BE9E4 < ((Game7FC10Rider *)actor->extension)->unk_12C) {
+                ((Game7FC10Rider *)actor->extension)->unk_12C -= D_800BE9E4;
                 if (actor->health > 0) {
                     actor->xz_velocity = 254.0f;
                 }
             } else {
-                ((Game7FC10Rider *)actor->unk31C)->unk_12C = 0;
+                ((Game7FC10Rider *)actor->extension)->unk_12C = 0;
             }
-            if ((actor->unk31C->unk8C & 0x2000) && actor->health != 0) {
-                func_150D7790((u8 *)actor, actor->unk31C->unk75 & 0x7F);
+            if ((actor->extension->pressedButtons & 0x2000) && actor->health != 0) {
+                func_150D7790((u8 *)actor, actor->extension->availableAction & 0x7F);
             }
         }
         func_1504CA60(actor);
@@ -151,7 +151,7 @@ void func_150528C8(struct127 *actor) {
         if (speed > 30.0f) {
             speed = 30.0f;
         }
-        actor->unkB8 += (speed - actor->unkB8) * D_8009935C;
+        actor->pitch += (speed - actor->pitch) * D_8009935C;
     } else {
         if (mode != 2 && count != 0) {
             f32 width;
@@ -160,7 +160,7 @@ void func_150528C8(struct127 *actor) {
             func_15058EA4(actor, targetY, width, targetY, -width, scale, -scale);
         }
         if (flag != 0 && actor->id != 0x49 && !(actor->unk22C & 8)) {
-            actor->unkB8 += (actor->y_velocity * -2.5f - actor->unkB8) * D_80099364;
+            actor->pitch += (actor->y_velocity * -2.5f - actor->pitch) * D_80099364;
         }
     }
     if (actor->stunned != 0) {
@@ -168,7 +168,7 @@ void func_150528C8(struct127 *actor) {
     } else {
         func_15056B08((u8 *)actor);
     }
-    actor->unk40 = (s16)(actor->unk7A + 0x4000) * 0.005493164f;
+    actor->yaw = (s16)(actor->facingAngle + 0x4000) * 0.005493164f;
     func_15059140((u8 *)actor);
     if (flag != 0) {
         func_15052760(actor, angle);

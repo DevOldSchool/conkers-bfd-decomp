@@ -298,8 +298,8 @@ Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
             f32 yh;
 
             view = &D_800BE628[arg2];
-            sizeX = arg1->width * scale * view->unk_1C * 16.949001f;
-            sizeY = arg1->height * scale * view->unk_20 * 16.949001f;
+            sizeX = arg1->width * scale * view->zoomedSpriteScaleX * 16.949001f;
+            sizeY = arg1->height * scale * view->zoomedSpriteScaleY * 16.949001f;
             if (arg1->flags & 0x200000) {
                 if (arg1->maxSize < sizeX) {
                     sizeX = arg1->maxSize;

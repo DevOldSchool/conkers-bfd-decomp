@@ -71,10 +71,10 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
     }
     if (arg0 != 0xFF) {
         if (arg1 == -1) {
-            arg1 = ((GameB21B0Inner *)D_800CC2D0[arg0].unk31C)->field_11B;
+            arg1 = ((GameB21B0Inner *)D_800CC2D0[arg0].extension)->field_11B;
         }
         if (update != 0) {
-            ((GameB21B0Inner *)D_800CC2D0[arg0].unk31C)->field_11B = 0;
+            ((GameB21B0Inner *)D_800CC2D0[arg0].extension)->field_11B = 0;
         }
     }
     arg1 &= 0xFFF;
@@ -90,8 +90,8 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
             f32 r;
             u8 candidates[24];
 
-            team = D_800CC2D0[arg0].unk_128;
-            inner = (GameB21B0Inner *)D_800CC2D0[arg0].unk31C;
+            team = D_800CC2D0[arg0].team;
+            inner = (GameB21B0Inner *)D_800CC2D0[arg0].extension;
             count = 0;
             best = 0;
             if (team == 0) {
@@ -110,7 +110,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
                 if (cur != candidates[j]) {
                     minDist = D_8009D960;
                     for (player = 0; player < D_8008FD8C; player++) {
-                        if (team != D_800CC2D0[player].unk_128) {
+                        if (team != D_800CC2D0[player].team) {
                             dx = D_800CC2D0[player].x_position - D_800D212C[candidates[j]].x;
                             dz = D_800CC2D0[player].z_position - D_800D212C[candidates[j]].z;
                             dx = dx * dx + dz * dz;
@@ -127,7 +127,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
                     }
                 }
             }
-            inner = (GameB21B0Inner *)D_800CC2D0[arg0].unk31C;
+            inner = (GameB21B0Inner *)D_800CC2D0[arg0].extension;
             if (D_8008FDD4->rules != 0 || D_800E0BE3 == 0) {
                 arg1 = candidates[best];
             }
@@ -135,8 +135,8 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
             arg2 = 0;
         }
         spawn = arg1;
-        if (arg2 != 0 && D_800D212C[arg1].unk_16 != 0) {
-            spawn = D_800D212C[arg1].unk_16;
+        if (arg2 != 0 && D_800D212C[arg1].alternateSpawn != 0) {
+            spawn = D_800D212C[arg1].alternateSpawn;
             if (spawn == -1 || spawn >= D_800D2128) {
                 spawn = arg1;
             }
@@ -149,7 +149,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
                     *arg10 = 1;
                 }
             }
-        } else if (arg2 != 0 && D_800D212C[arg1].unk_16 == 0) {
+        } else if (arg2 != 0 && D_800D212C[arg1].alternateSpawn == 0) {
             D_800DDE38 = 2;
         }
         arg4[0] = D_800D212C[spawn].cameraX;
@@ -177,17 +177,17 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
             arg3[2] += offset;
         }
         if (arg0 != 0xFF && update != 0) {
-            ((GameB21B0Inner *)D_800CC2D0[arg0].unk31C)->field_11B = arg1;
+            ((GameB21B0Inner *)D_800CC2D0[arg0].extension)->field_11B = arg1;
         }
         return 0;
     }
     return 1;
 }
 void func_15085410(struct127 *arg0, s32 arg1) {
-    ((GameB21B0Inner *)arg0->unk31C)->field_11B = arg1;
+    ((GameB21B0Inner *)arg0->extension)->field_11B = arg1;
 }
 u8 func_15085420(struct127 *arg0) {
-    return ((GameB21B0Inner *)arg0->unk31C)->field_11B;
+    return ((GameB21B0Inner *)arg0->extension)->field_11B;
 }
 f32 func_1506AD30(void *, f32, u8);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
@@ -209,7 +209,7 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
         u8 kind;
     } descriptor;
 
-    func_15084D70(arg0->unk127, arg1, D_800D18A8, position, &spawn.x, &pitch, &facing, &kind, &group, arg2, NULL);
+    func_15084D70(arg0->playerIndex, arg1, D_800D18A8, position, &spawn.x, &pitch, &facing, &kind, &group, arg2, NULL);
     previous = D_800D154C;
     previousIndex = D_800C3E78;
     D_800D154C = arg0;
@@ -223,32 +223,32 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
     arg0->old_x_position = arg0->x_position;
     arg0->old_y_position = arg0->y_position;
     arg0->old_z_position = arg0->z_position;
-    arg0->unk76 = arg0->unk78 = arg0->unk7A = facing << 8;
-    // RULE-EXCEPTION: compiler-deleted store, the reference stores +0x40 once (swc1 at 0x15085588) and afterwards keeps y in $f0 and 0.0 in $f2 (lwc1 at 0x15085600, mtc1 at 0x150855FC); the single-expression form (f32)(s16)(arg0->unk7A + 0x4000) * 0.0054931640625f swaps the two registers (probe 1270)
-    arg0->unk40 = (s16)(arg0->unk7A + 0x4000);
-    arg0->unk40 *= 0.0054931640625f;
-    arg0->unkB8 = (pitch * 360) >> 8;
-    while (arg0->unkB8 > 180.0f) {
-        arg0->unkB8 -= 360.0f;
+    arg0->moveAngle = arg0->targetAngle = arg0->facingAngle = facing << 8;
+    // RULE-EXCEPTION: compiler-deleted store, the reference stores +0x40 once (swc1 at 0x15085588) and afterwards keeps y in $f0 and 0.0 in $f2 (lwc1 at 0x15085600, mtc1 at 0x150855FC); the single-expression form (f32)(s16)(arg0->facingAngle + 0x4000) * 0.0054931640625f swaps the two registers (probe 1270)
+    arg0->yaw = (s16)(arg0->facingAngle + 0x4000);
+    arg0->yaw *= 0.0054931640625f;
+    arg0->pitch = (pitch * 360) >> 8;
+    while (arg0->pitch > 180.0f) {
+        arg0->pitch -= 360.0f;
     }
-    arg0->unk28 = 0.0f;
-    arg0->unk180 = arg0->y_position;
-    if (arg0->unk31C != NULL) {
-        func_1507C3E0(arg0, &((GameB21B0Inner *)arg0->unk31C)->unk_114, &((GameB21B0Inner *)arg0->unk31C)->unk_116, &((GameB21B0Inner *)arg0->unk31C)->unk_118);
+    arg0->heightAboveGround = 0.0f;
+    arg0->groundY = arg0->y_position;
+    if (arg0->extension != NULL) {
+        func_1507C3E0(arg0, &((GameB21B0Inner *)arg0->extension)->unk_114, &((GameB21B0Inner *)arg0->extension)->unk_116, &((GameB21B0Inner *)arg0->extension)->unk_118);
     }
-    arg0->unk1CC = arg0->y_position;
+    arg0->fallStartY = arg0->y_position;
     arg0->unk2F8 &= ~0x10;
     arg0->unk22C |= 0x200;
-    arg0->unk164 = 0.0f;
-    arg0->unk168 = 0.0f;
-    arg0->unk16C = 0.0f;
-    arg0->unk170 = 0.0f;
-    if (arg0->unk127 != 0xFF) {
-        ((GameB21B0Inner *)arg0->unk31C)->unk_23 = group;
+    arg0->extraVelocityX = 0.0f;
+    arg0->extraVelocityZ = 0.0f;
+    arg0->extraVelocity2X = 0.0f;
+    arg0->extraVelocity2Z = 0.0f;
+    if (arg0->playerIndex != 0xFF) {
+        ((GameB21B0Inner *)arg0->extension)->unk_23 = group;
         if (D_800BE616 != 0 && D_800D18A8 != 0) {
             func_1505D6F0((u8 *)arg0, arg0 - D_800CC2D0);
         }
-        if (arg0->unk31C->unk78 == 0 && arg0->unk31C->unk19B != 4 && arg0->unk31C->unk19B != 7) {
+        if (arg0->extension->currentAction == 0 && arg0->extension->grenadeThrowStage != 4 && arg0->extension->grenadeThrowStage != 7) {
             arg0->unk83 = 0;
         }
     } else {
@@ -273,7 +273,7 @@ void func_15085710(s16 arg0, s16 arg1, s32 arg2) {
     }
     switch (arg1) {
     case 0:
-        record->unk_00 = arg2;
+        record->appearance = arg2;
         break;
     case 1:
         record->unk_04 = arg2;
@@ -282,45 +282,45 @@ void func_15085710(s16 arg0, s16 arg1, s32 arg2) {
         if (D_8008FDBC & 1) {
             arg2 = 6;
         }
-        record->unk_08 = arg2;
+        record->lives = arg2;
         break;
     case 3:
-        record->unk_08 += arg2;
-        record->unk_08 = (record->unk_08 > 100) ? 100 : record->unk_08;
+        record->lives += arg2;
+        record->lives = (record->lives > 100) ? 100 : record->lives;
         break;
     case 4:
         if (!(D_8008FDBC & 1)) {
-            record->unk_08 -= arg2;
+            record->lives -= arg2;
         }
         break;
     case 5:
-        record->unk_09 = arg2;
+        record->health = arg2;
         break;
     case 6:
-        record->unk_09 += arg2;
-        record->unk_09 = (record->unk_09 > 99) ? 99 : record->unk_09;
+        record->health += arg2;
+        record->health = (record->health > 99) ? 99 : record->health;
         break;
     case 7:
-        record->unk_09 -= arg2;
-        record->unk_09 = (record->unk_09 < 0) ? 0 : record->unk_09;
+        record->health -= arg2;
+        record->health = (record->health < 0) ? 0 : record->health;
         break;
     case 8:
         record->unk_0A = arg2;
         break;
     case 9:
-        record->unk_0C = arg2;
+        record->score = arg2;
         break;
     case 10:
         if (D_800BE616 == 0 || D_800E0C20 == 0) {
-            // RULE-EXCEPTION: block, its end keeps sw $t9,0xC($v0) out of the jr delay slot the reference leaves as nop (0x15085960, 0x15085968); record->unk_0C += arg2 without the block scores 320 (60 is the relocation-only baseline)
-            s32 *score = &record->unk_0C;
+            // RULE-EXCEPTION: block, its end keeps sw $t9,0xC($v0) out of the jr delay slot the reference leaves as nop (0x15085960, 0x15085968); record->score += arg2 without the block scores 320 (60 is the relocation-only baseline)
+            s32 *score = &record->score;
 
             *score += arg2;
         }
         break;
     case 11:
-        record->unk_0C -= arg2;
-        record->unk_0C = (record->unk_0C < 0) ? 0 : record->unk_0C;
+        record->score -= arg2;
+        record->score = (record->score < 0) ? 0 : record->score;
         break;
     }
 }
@@ -333,17 +333,17 @@ s32 func_150859AC(s16 arg0, s16 arg1) {
     case 0:
         return D_800D2340 & (1 << arg0);
     case 1:
-        return D_800D213C[arg0].unk_00;
+        return D_800D213C[arg0].appearance;
     case 2:
         return D_800D213C[arg0].unk_04;
     case 3:
-        return D_800D213C[arg0].unk_08;
+        return D_800D213C[arg0].lives;
     case 4:
-        return D_800D213C[arg0].unk_09;
+        return D_800D213C[arg0].health;
     case 5:
         return D_800D213C[arg0].unk_0A;
     case 6:
-        return D_800D213C[arg0].unk_0C;
+        return D_800D213C[arg0].score;
     }
 }
 

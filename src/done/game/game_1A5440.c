@@ -265,7 +265,7 @@ void func_15178268(Game1A5440Actor *arg0) {
         arg0->data.field30 = -0x400;
     }
     view = D_800DBFF0;
-    heading = view->unk380 * 0.7111111f;
+    heading = view->viewYaw * 0.7111111f;
     cosine2 = func_15048A40(heading);
     // RULE-EXCEPTION: reuse, sine2 now holds the heading sine; the reference frame is 0x90 and a
     // separate local makes it 0x98 (score 323); reusing scale, dx or dz instead also scores 0

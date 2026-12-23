@@ -144,7 +144,7 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
 
             func_150495B0(&D_800D2FD8[arg2->first], arg2->second * scale,
                           &D_800D2FC0[arg2->first], arg2->third * scale,
-                          arg2->fourth * scale, view->unk7B4);
+                          arg2->fourth * scale, view->timeStep);
         }
         return D_800D2FD8[arg2->first] * 65536.0f;
     case 26:
@@ -154,7 +154,7 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
 
             func_15049688(&D_800D2FD8[arg2->first], arg2->second * scale,
                           &D_800D2FC0[arg2->first], arg2->third * scale,
-                          arg2->fourth * scale, view->unk7B4);
+                          arg2->fourth * scale, view->timeStep);
         }
         return D_800D2FD8[arg2->first] * 65536.0f;
     case 24:

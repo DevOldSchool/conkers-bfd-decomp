@@ -217,7 +217,7 @@ void func_15112A80(s32 arg0) {
                     }
                 }
                 slot = index - start;
-                if (D_800DBFF0[view].unk3D4->unk197 != 0) {
+                if (D_800DBFF0[view].unk3D4->firstPersonView != 0) {
                     range = D_800D9B1C;
                 } else if (entry->range == 0) {
                     range = D_800D9B1C;
@@ -346,19 +346,19 @@ void func_15113218(void) {
                 func_150A7B80(*D_80089250[D_800BE9C0] + (((Game13F9D0DrawEntry *)*D_80089240[view])[i].index << 6));
                 continue;
             }
-            if (motion->unk_4E == 3) {
+            if (motion->transformSource == 3) {
                 continue;
             }
-            if (motion->unk_4E < 3) {
+            if (motion->transformSource < 3) {
                 // RULE-EXCEPTION: frame, the reference reserves three homes 0x64..0x6C below translation that no instruction touches; without this block local the frame is 0xD0 not 0xD8 (score 199), one function-scope dest scores 291
                 s32 dest;
 
                 func_1511490C(&matrix, motion);
                 dest = (s32)(*D_80089250[D_800BE9C0] + (((Game13F9D0DrawEntry *)*D_80089240[view])[i].index << 6));
                 func_150A7790(&matrix, dest);
-            } else if (motion->unk_4E >= 0x65 && motion->unk_4E < 0x7D) {
-                actor = &D_800CC2D0[motion->unk_4E - 100];
-                if (actor->unk1D4 == NULL) {
+            } else if (motion->transformSource >= 0x65 && motion->transformSource < 0x7D) {
+                actor = &D_800CC2D0[motion->transformSource - 100];
+                if (actor->jointMatrices == NULL) {
                     // RULE-EXCEPTION: frame, the reference reserves three homes 0x64..0x6C below translation that no instruction touches; without this block local the frame is 0xD0 not 0xD8 (score 199), one function-scope dest scores 291
                     s32 dest;
 
@@ -374,7 +374,7 @@ void func_15113218(void) {
 
                     translation[0] = translation[2] = 0.0f;
                     translation[1] = actor->unk90;
-                    parent = (Game13F9D0Transform *)actor->unk1D4;
+                    parent = (Game13F9D0Transform *)actor->jointMatrices;
                     func_150A7CB0((Game13F9D0Matrix *)&matrix, motion->scaleX, motion->scaleY, motion->scaleZ);
                     matrix.position_x = parent->position_x;
                     matrix.position_y = parent->position_y;
@@ -520,7 +520,7 @@ void func_15113C88(void) {
             blocked = 1;
             break;
         }
-        if ((entry->flags70 & 8) || (entry->unk_4C == 0) || ((entry->flags & 0x10) == 0x10) ||
+        if ((entry->flags70 & 8) || (entry->hasShadow == 0) || ((entry->flags & 0x10) == 0x10) ||
             (blocked != 0) ||
             ((D_800C3658[0] == 0) && (D_800C35EA[0] == 1) && (func_15022B08(index, 0) == 0)) ||
             !(entry->flags & 1)) {
@@ -529,14 +529,14 @@ void func_15113C88(void) {
             active = 1;
         }
         if (active != 0) {
-            if (entry->unk_94 == 0) {
-                entry->unk_94 = func_1510D970(1, (s32)entry, 0, 1, 0);
+            if (entry->shadow == 0) {
+                entry->shadow = func_1510D970(1, (s32)entry, 0, 1, 0);
             }
         } else {
-            callback = entry->unk_94;
+            callback = entry->shadow;
             if (callback != 0) {
                 func_1516972C(callback);
-                entry->unk_94 = 0;
+                entry->shadow = 0;
             }
         }
     }
@@ -650,7 +650,7 @@ void func_15114188(void) {
                     D_800DBF94[index] ^= 1 << bit;
                     if (D_800DBEF4[index].contact != NULL) {
                         actor = &D_800CC2D0[bit];
-                        if (D_800DBEF4[index].unk_92 != 0 || actor->unk127 != 0xFF) {
+                        if (D_800DBEF4[index].contactForAllActors != 0 || actor->playerIndex != 0xFF) {
                             D_800DBEF4[index].contact(&D_800DBEF4[index], actor);
                         }
                     }
@@ -727,9 +727,9 @@ void func_1511473C(struct127 *arg0, s32 arg1) {
         return;
     }
     func_15114348(arg1, &arg0->x_position, &arg0->y_position, &arg0->z_position);
-    arg0->unk76 += D_800DBEF4[arg1].spinY * D_800A2F60;
+    arg0->moveAngle += D_800DBEF4[arg1].spinY * D_800A2F60;
     if ((arg0->unk137 != 0) && ((arg1 + 1) == D_800CBDA0[((s32)(arg0 - D_800CC2D0))])) {
-        arg0->unk7A = arg0->unk76;
+        arg0->facingAngle = arg0->moveAngle;
     }
 }
 
@@ -797,7 +797,7 @@ void func_15114A1C(void) {
         if ((D_800DBEF4[i].flags70 & 1) != 1) {
             handle = D_800DBEF8[i];
             if (handle != 0) {
-                if (D_800DBEF4[i].unk_4E != 3 && !(D_800DBEF4[i].viewMask & 0x80)) {
+                if (D_800DBEF4[i].transformSource != 3 && !(D_800DBEF4[i].viewMask & 0x80)) {
                     if (i == 5) {
                     }
                     func_10004074((s32)handle);
@@ -825,9 +825,9 @@ void func_15114B94(u32 arg0) {
     u32 threshold;
 
     if (arg0 < D_800DBEF0) {
-        if (D_800DBEF4[arg0].unk_94 != NULL) {
-            func_1516972C(D_800DBEF4[arg0].unk_94);
-            D_800DBEF4[arg0].unk_94 = NULL;
+        if (D_800DBEF4[arg0].shadow != NULL) {
+            func_1516972C(D_800DBEF4[arg0].shadow);
+            D_800DBEF4[arg0].shadow = NULL;
         }
         D_800DBEF4[arg0].flags70 |= 8;
         D_800DBEF4[arg0].disabled = 1;

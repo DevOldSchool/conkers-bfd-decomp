@@ -40,7 +40,7 @@ void func_151827D0(void) {
             for (actorIndex = 0; actorIndex < 4; actorIndex++) {
                 if (D_800CC2D0[actorIndex].interaction_state != 0) {
                     contribution = func_15182FDC(&D_800CC2D0[actorIndex], sample, bank);
-                    if (D_800CC2D0[actorIndex].unk84.uh == 75) {
+                    if (D_800CC2D0[actorIndex].animationId.uh == 75) {
                         contribution *= 2;
                     }
                     contributions[sample] += contribution;
@@ -164,7 +164,7 @@ s32 func_15182FDC(struct127 *actor, s32 arg1, s32 arg2) {
     s32 sample;
     s32 contribution;
 
-    if (actor->unk28 > 3.0f) {
+    if (actor->heightAboveGround > 3.0f) {
         return 0;
     }
     index = D_8008D050[D_800DDE54[arg2]].placement;

@@ -152,10 +152,10 @@ Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     gdl = func_1513F4E4(gdl, sprite->unk_47, &sync);
     gdl = func_15142FBC(gdl, sprite->mode | D_800D2C9C | 0x2000 | 0xC00 | sprite->unk_48 | sprite->unk_4C,
                         D_800A4AC8[sprite->blend][0] | D_800A4AC8[sprite->blend][1], &sync);
-    x = view->center_x + sprite->x * view->unk_14;
-    y = view->center_y + sprite->y * view->unk_18;
-    width = sprite->halfWidth * view->unk_14;
-    height = sprite->halfHeight * view->unk_18;
+    x = view->center_x + sprite->x * view->spriteScaleX;
+    y = view->center_y + sprite->y * view->spriteScaleY;
+    width = sprite->halfWidth * view->spriteScaleX;
+    height = sprite->halfHeight * view->spriteScaleY;
     xl = (x - width) * 4.0f;
     yl = (y - height) * 4.0f;
     xh = (x + width) * 4.0f;
@@ -210,34 +210,38 @@ typedef struct Game182140Extent {
 void *func_10022EC0(void *, const void *, u32);
 s32 func_151555AC(f32 *, Game182140Extent *, s32 *, s32);
 
-void *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4,
-                    u8 arg5, s32 arg6) {
-    struct { Game182140Extent extent; void *result; } locals;
-    s32 kind;
+/* What the callers fill in: Game182140Sprite from x on, without the callback byte at the end. */
+typedef struct Game182140SpritePacket {
+    f32 x;
+    f32 y;
+    f32 halfWidth;
+    f32 halfHeight;
+    u8 texture;
+    u8 unk_11;
+    s16 timer;
+    u16 flags;
+    u8 unk_16[0x42];
+} Game182140SpritePacket;
+
+void *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 arg6) {
+    Game182140Sprite *sprite;
+    Game182140Extent extent;
 
     if ((arg2 != 0) && (arg3 > 0)) {
-        locals.extent.x = *(f32 *)((u8 *)arg0 + 8);
-        locals.extent.y = *(f32 *)((u8 *)arg0 + 0xC);
-        if (func_151555AC(arg0, &locals.extent, (s32 *)arg2, arg3) != 0) {
-            return 0;
+        extent.x = ((Game182140SpritePacket *)arg0)->halfWidth;
+        extent.y = ((Game182140SpritePacket *)arg0)->halfHeight;
+        if (func_151555AC(arg0, &extent, (s32 *)arg2, arg3) != 0) {
+            return NULL;
         }
     }
-    if (*(u16 *)((u8 *)arg0 + 0x14) & 0x20) {
-        kind = 0x57;
-    } else {
-        kind = 0x5D;
+    sprite = func_15167A68((((Game182140SpritePacket *)arg0)->flags & 0x20) ? 0x57 : 0x5D, arg6, arg4 + 0x70, 1, arg5, 1);
+    if (sprite == NULL) {
+        return NULL;
     }
-    locals.result = func_15167A68(kind, arg6, arg4 + 0x70, 1, arg5, 1);
-    if (locals.result == 0) {
-        return 0;
-    }
-    func_10022EC0((u8 *)locals.result + 0x10, arg0, 0x58);
-    arg0 = locals.result;
-    if (1) {
-    }
-    *(u8 *)((u8 *)arg0 + 0x68) = 0;
-    *(u8 *)((u8 *)arg0 + 0x68) |= arg1;
-    return arg0;
+    func_10022EC0(&sprite->x, arg0, sizeof(Game182140SpritePacket));
+    sprite->unk_68 = 0;
+    sprite->unk_68 |= arg1;
+    return sprite;
 }
 
 void func_15155564(void *arg0, s32 arg1, u8 arg2) {

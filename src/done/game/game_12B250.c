@@ -98,10 +98,10 @@ void func_150FE0B8(struct127 *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     u32 random1;
     u32 random0;
 
-    if ((arg0->unk1D4 != 0) && ((arg0->unk74 & 0xF) != 0xF)) {
+    if ((arg0->jointMatrices != 0) && ((arg0->hiddenViews & 0xF) != 0xF)) {
         values[1] = (func_150ADA68() * 1.5f) + 2.0f;
         values[0] = (func_150ADA68() * D_800A1F9C) + D_800A1FA0;
-        object = (u8 *)arg0->unk31C;
+        object = (u8 *)arg0->extension;
         if ((object != 0) && (object[0x197] != 0) &&
             ((object = (u8 *)arg0->camera) != 0)) {
             mask = ~(1 << object[0x23D]) & 0xFF;
@@ -139,7 +139,7 @@ void func_150FE288(struct127 *arg0) {
     if (arg0->camera != 0) {
         packet.field_0 = 1;
         packet.field_2 = (func_150ADA20(arg0) % 9U) + 0xF;
-        packet.field_5 = 1 << arg0->camera->unk23D;
+        packet.field_5 = 1 << arg0->camera->viewIndex;
         packet.field_4 = (func_150ADA20(arg0) & 3) + 3;
         packet.field_6 = -1;
         func_151D8868(&packet.field_0, 0, 0xFF, 1);

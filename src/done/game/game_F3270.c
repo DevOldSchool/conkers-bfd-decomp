@@ -82,7 +82,7 @@ void func_150C5F40(GameF3270State *arg0) {
     s32 temp_a2;
 
     temp_a2 = arg0->field_18;
-    if (*(GameF3270Data *volatile *)&arg0->field_5C != 0) {
+    if (*(GameF3270Data *volatile *)&arg0->field_5C != 0) { // volatile: the ROM loads the pointer twice, lw at 0x150C5F4C (test) and 0x150C5F5C (use); one load scores 420
         GameF3270Timer *timer = (GameF3270Timer *)((u8 *)arg0->field_5C + 0x58);
 
         timer->unk4 = 1;
@@ -317,11 +317,11 @@ s32 func_150C6460(void *arg0) {
 
     result = 0;
     actor = *(void **)((u8 *)arg0 + 0x18);
-    if (actor->unk1D4) {
+    if (actor->jointMatrices) {
         Vec3f anchor = D_800887D0;
 
         func_15143134(&anchor.x, &position.x,
-                      (s32)actor->unk1D4);
+                      (s32)actor->jointMatrices);
     } else {
         position.x = actor->x_position;
         position.y = actor->y_position;

@@ -242,10 +242,10 @@ Game215960Command *func_151E89A0(Game215960Command *arg0, s32 arg1, s32 arg2) {
     for (i = 0; i < D_8008FD8C; i++) {
         player = &D_800CC2D0[i];
         mask = 1 << i;
-        owner = (Game215960Link *)player->unk31C;
+        owner = (Game215960Link *)player->extension;
         kind = owner->mode & 0x7F;
-        if (player->unk13C != 0 || (owner->flags & 0x20)) {
-            team = player->unk_128;
+        if (player->carriedActor != 0 || (owner->flags & 0x20)) {
+            team = player->team;
             D_800E0BCC |= mask;
         }
         if (team != -1 && (D_8008FDC0 & 0x8000)) {
@@ -256,7 +256,7 @@ Game215960Command *func_151E89A0(Game215960Command *arg0, s32 arg1, s32 arg2) {
             }
             team = -1;
         }
-        if (player->unk_128 == 1 && player->unk2E4.w != 0 && (D_8008FDC0 & 0x4000)) {
+        if (player->team == 1 && player->unk2E4.w != 0 && (D_8008FDC0 & 0x4000)) {
             flags |= 4;
         }
         if (kind == 0x25) {
@@ -543,7 +543,7 @@ Game215960Command *func_151E9D18(Game215960Command *arg0, s32 arg1, s32 arg2) {
                 if (score < 0) {
                     score = 0;
                 }
-                if (player->unk_128 == 0) {
+                if (player->team == 0) {
                     red += score;
                 } else {
                     blue += score;
@@ -701,12 +701,12 @@ Game215960Command *func_151EA15C(Game215960Command *arg0, s32 arg1, s32 arg2, s3
                 frame = D_8008FE44[i] & 3;
                 arg0 = func_151E86E4(arg0, (x + 8) << 2, (y - 2) << 2, (x + 0x18) << 2, (y + 0xE) << 2, 0, (frame & 1) << 9, (frame >> 1) << 9, 0x400, 0x400);
                 if (arg3 != 0) {
-                    total = (*(struct126 **)((u8 *)&D_800CC5EC + i * 0x32C))->unk1AA;
+                    total = (*(struct126 **)((u8 *)&D_800CC5EC + i * 0x32C))->attackCount;
                 } else {
-                    total = D_8008FDD4->players[i].unk_06;
+                    total = D_8008FDD4->players[i].attackCount;
                 }
                 if (total > 0) {
-                    percent = D_8008FDD4->players[i].unk_00 * 100 / total;
+                    percent = D_8008FDD4->players[i].hits * 100 / total;
                 }
                 if (percent >= 10000) {
                     percent = 9999;
@@ -1322,7 +1322,7 @@ Game215960Command *func_151EC648(Game215960Command *arg0) {
         }
         y = 0x6A - (s32)(D_8008FDD4->travel * slide);
     }
-    if (D_8008FDD4->unk_40 != 3) {
+    if (D_8008FDD4->drawnSetupScreen != 3) {
         if (fade > 0 && D_800900D8[D_800900F8] != NULL) {
             { Game215960Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(fade, 0, 8); }
             width = 2;
@@ -1345,7 +1345,7 @@ Game215960Command *func_151EC648(Game215960Command *arg0) {
             arg0 = func_151ED430(arg0, &D_80090060, 0x94, 0x1E, 3, 1, 1.0f, 0);
         }
     }
-    switch (D_8008FDD4->unk_40) {
+    switch (D_8008FDD4->drawnSetupScreen) {
     case 0:
         D_800E0C88[0] = 0;
         D_800E0C88[1] = 0xFF;
@@ -2054,10 +2054,10 @@ Game215960Command *func_151EE184(Game215960Command *arg0) {
                 }
                 actor = func_15083E90(9);
                 if (actor != NULL) {
-                    actor->unk232 = animation;
+                    actor->scriptKey = animation;
                     D_800D154C = actor;
                     D_800C3E78 = D_800D154C - D_800CC2D0;
-                    actor->unk218 = (struct216 *)func_1507BB28(0, actor->unk232);
+                    actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
                     actor->unk21C = 0;
                 }
                 D_800E0C83 = 0;

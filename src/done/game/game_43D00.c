@@ -192,32 +192,32 @@ void func_150169A0(s32 arg0) {
                         D_800D20FC[i].interactionState = 0xC;
                     }
                     D_800D20FC[i].flags |= 4;
-                    D_800D20FC[i].unk_D = 0xD;
+                    D_800D20FC[i].scriptKey = 0xD;
                     break;
                 case 8:
                     D_800D20FC[i].kind = 0x77;
                     D_800D20FC[i].interactionState = 0x1E;
-                    D_800D20FC[i].unk_10 = 0xAA;
+                    D_800D20FC[i].drawFlags = 0xAA;
                     if (i >= D_8008FD90) {
-                        D_800D20FC[i].unk_D = 3;
+                        D_800D20FC[i].scriptKey = 3;
                     } else {
-                        D_800D20FC[i].unk_D = 1;
+                        D_800D20FC[i].scriptKey = 1;
                     }
                     D_800D20FC[i].flags |= 0x180000;
-                    D_800D20FC[i].unk_E |= 0x80;
+                    D_800D20FC[i].healthAndFlags |= 0x80;
                     break;
                 case 10:
                     D_800D20FC[i].kind = 0x77;
                     D_800D20FC[i].interactionState = 0x25;
-                    D_800D20FC[i].unk_10 = 0xA8;
-                    D_800D20FC[i].unk_D = 3;
+                    D_800D20FC[i].drawFlags = 0xA8;
+                    D_800D20FC[i].scriptKey = 3;
                     D_800D20FC[i].flags |= 0x100000;
                     break;
                 case 9:
                     D_800D20FC[i].kind = 0x53;
                     D_800D20FC[i].interactionState = 0x1F;
-                    D_800D20FC[i].unk_10 = 0xA8;
-                    D_800D20FC[i].unk_D = 2;
+                    D_800D20FC[i].drawFlags = 0xA8;
+                    D_800D20FC[i].scriptKey = 2;
                     D_800D20FC[i].xzScale = 0.7f;
                     D_800D20FC[i].yScale = 0.7f;
                     D_800D20FC[i].flags |= 1;
@@ -227,14 +227,14 @@ void func_150169A0(s32 arg0) {
                     D_800D20FC[i].flags |= 0x4000000;
                 }
                 // RULE-EXCEPTION: value-neutral mask (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM has no AND, so
-                // the mask and its spelling are a guess (i >> 0, i ^ 0 and i / 1 give the same bytes); the rule checker does
-                // not flag it. The ROM computes i * 0x32C here (0x15016F80 sll $t8,$a2,2); without the mask the compiler
-                // moves the product above the func_150859AC call, which scores 4965.
+                // the mask and its spelling are a guess (i >> 0, i ^ 0 and i / 1 give the same bytes); the rule checker
+                // flags it only through this note. The ROM computes i * 0x32C here (0x15016F80 sll $t8,$a2,2); without the mask
+                // the compiler moves the product above the func_150859AC call, which scores 4965.
                 player = &D_800CC2D0[i & 0xFFFFFFFF];
                 D_800D20FC[i].x = player->x_position;
                 D_800D20FC[i].y = player->y_position;
                 D_800D20FC[i].z = player->z_position;
-                D_800D20FC[i].heading = player->unk76 >> 8;
+                D_800D20FC[i].heading = player->moveAngle >> 8;
             } else {
                 D_800D20FC[i].inactive = 1;
             }

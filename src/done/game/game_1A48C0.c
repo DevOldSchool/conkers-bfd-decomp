@@ -80,32 +80,32 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
         effect->y = delta[1];
         effect->z = delta[2];
         effect->radius = radius;
-        effect->unk_08 = strength;
-        effect->unk_14 = 0;
-        effect->unk_16 = unk_16;
-        effect->unk_17 = unk_17;
+        effect->amplitude = strength;
+        effect->phase = 0;
+        effect->phaseSpeed = unk_16;
+        effect->phaseStep = unk_17;
         if (radius != 0) {
             scale = 0.01f;
             length = radius * scale;
-            effect->unk_04 = 1.0f / (length * length);
+            effect->inverseRadiusSq = 1.0f / (length * length);
         } else {
-            effect->unk_04 = 0.0f;
+            effect->inverseRadiusSq = 0.0f;
             scale = 0.01f;
         }
         if ((flags & 3) == 1) {
-            effect->unk_18[0] = arg10;
-            effect->unk_18[1] = arg11;
-            effect->unk_18[2] = arg12;
-            effect->unk_18[3] = arg13;
-            effect->unk_18[4] = arg14;
-            effect->unk_18[5] = arg15;
+            effect->colorWave[0] = arg10;
+            effect->colorWave[1] = arg11;
+            effect->colorWave[2] = arg12;
+            effect->colorWave[3] = arg13;
+            effect->colorWave[4] = arg14;
+            effect->colorWave[5] = arg15;
         }
-        effect->unk_24 = func_10003C40(object->vertexCount, 1, 0, 0);
+        effect->vertexPhases = func_10003C40(object->vertexCount, 1, 0, 0);
         if ((flags & 3) == 2) {
-            effect->unk_28 = func_10003C40(object->vertexCount, 1, 0, 0);
+            effect->vertexDirections = func_10003C40(object->vertexCount, 1, 0, 0);
         }
         if ((flags & 4) == 4) {
-            effect->unk_20 = func_10003C40(object->vertexCount * 4, 1, 0, 0);
+            effect->vertexAmplitudes = func_10003C40(object->vertexCount * 4, 1, 0, 0);
         }
         if ((flags & 0x10) == 0x10) {
             rad = -angle * 0.017453292f;
@@ -137,22 +137,22 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
                     distance = -distance;
                 }
             }
-            effect->unk_24[i] = unk_17 * weight;
+            effect->vertexPhases[i] = unk_17 * weight;
             if ((flags & 4) == 4) {
                 distance = distance - radius * scale;
                 if (distance >= 0) {
-                    effect->unk_20[i] = 0;
+                    effect->vertexAmplitudes[i] = 0;
                 } else {
-                    effect->unk_20[i] = effect->unk_04 * strength * (distance * distance);
+                    effect->vertexAmplitudes[i] = effect->inverseRadiusSq * strength * (distance * distance);
                 }
             }
             if ((flags & 3) == 2) {
                 if ((flags & 0x10) == 0x10) {
-                    effect->unk_28[i] = value;
+                    effect->vertexDirections[i] = value;
                     continue;
                 }
                 length = func_150484A0(dx, dz);
-                effect->unk_28[i] = length * 40.743664f;
+                effect->vertexDirections[i] = length * 40.743664f;
             }
         }
     }
@@ -183,24 +183,24 @@ void func_15177A94(void) {
         }
         if ((effect->flags & 3) == 1) {
             if ((effect->flags & 4) == 4) {
-                func_150A7360(object->vertices[D_800BE9C0], object->vertexCount, &effect->unk_04,
-                              effect->unk_18, effect->unk_24, effect->unk_20, source);
+                func_150A7360(object->vertices[D_800BE9C0], object->vertexCount, &effect->inverseRadiusSq,
+                              effect->colorWave, effect->vertexPhases, effect->vertexAmplitudes, source);
             } else {
-                func_150A71C8(object->vertices[D_800BE9C0], object->vertexCount, &effect->unk_04,
-                              effect->unk_18, effect->unk_24, source);
+                func_150A71C8(object->vertices[D_800BE9C0], object->vertexCount, &effect->inverseRadiusSq,
+                              effect->colorWave, effect->vertexPhases, source);
             }
         } else if ((effect->flags & 3) == 0) {
             if ((effect->flags & 4) == 4) {
-                func_150A6FA0(object->vertices[D_800BE9C0], object->vertexCount, &effect->unk_04,
-                              effect->unk_24, effect->unk_20, source);
+                func_150A6FA0(object->vertices[D_800BE9C0], object->vertexCount, &effect->inverseRadiusSq,
+                              effect->vertexPhases, effect->vertexAmplitudes, source);
             } else {
-                func_150A70C0(object->vertices[D_800BE9C0], object->vertexCount, &effect->unk_04,
-                              effect->unk_24, source);
+                func_150A70C0(object->vertices[D_800BE9C0], object->vertexCount, &effect->inverseRadiusSq,
+                              effect->vertexPhases, source);
             }
         } else if ((effect->flags & 3) == 2) {
             if ((effect->flags & 4) == 4) {
-                func_150A751C(object->vertices[D_800BE9C0], object->vertexCount, &effect->unk_04,
-                              effect->unk_28, effect->unk_24, effect->unk_20, source);
+                func_150A751C(object->vertices[D_800BE9C0], object->vertexCount, &effect->inverseRadiusSq,
+                              effect->vertexDirections, effect->vertexPhases, effect->vertexAmplitudes, source);
             }
         }
     }

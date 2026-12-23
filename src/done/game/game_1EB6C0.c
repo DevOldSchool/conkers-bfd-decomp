@@ -151,13 +151,13 @@ typedef struct Game1EB6C0Choices {
 extern Game1EB6C0Choices D_800AA7A8;
 
 s32 func_151BE6CC(void *arg0) {
-    typedef struct { u8 pad0[0x48]; f32 value; } State;
+    typedef struct { u8 pad0[0x48]; f32 value; } Game1EB6C0ChaseState;
     f32 current;
     Game1EB6C0Choices choices;
-    State *state;
+    Game1EB6C0ChaseState *state;
 
     choices = D_800AA7A8;
-    state = (State *)((u8 *)arg0 + 0x110);
+    state = (Game1EB6C0ChaseState *)((u8 *)arg0 + 0x110);
     *(s16 *)((u8 *)arg0 + 0x170) -= D_800BE9E4;
     if (*(s16 *)((u8 *)arg0 + 0x170) < 0) {
         *(s8 *)((u8 *)arg0 + 0x18) = (s8)choices.values[func_150ADA20() & 3];

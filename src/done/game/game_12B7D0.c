@@ -96,12 +96,12 @@ void func_150FE604(struct127 *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     u32 random1;
     u32 random0;
 
-    if ((arg0->unk1D4 != 0) && ((arg0->unk74 & 0xF) != 0xF)) {
+    if ((arg0->jointMatrices != 0) && ((arg0->hiddenViews & 0xF) != 0xF)) {
         f32 factor = 2.0f;
 
         values[1] = (func_150ADA68() * factor) + 3.7099998f;
         values[0] = (func_150ADA68() * 15.0f) + 35.0f;
-        object = (u8 *)arg0->unk31C;
+        object = (u8 *)arg0->extension;
         if ((object != 0) && (object[0x197] != 0) &&
             ((object = (u8 *)arg0->camera) != 0)) {
             mask = ~(1 << object[0x23D]) & 0xFF;
@@ -137,7 +137,7 @@ void func_150FE7D4(struct127 *arg0) {
     if (arg0->camera != 0) {
         sp18.field_0 = 1;
         sp18.field_2 = (s16)((func_150ADA20(arg0) % 13U) + 0x14);
-        sp18.field_5 = (s8)(1 << arg0->camera->unk23D);
+        sp18.field_5 = (s8)(1 << arg0->camera->viewIndex);
         func_150ADA20(arg0);
         sp18.field_4 = 8;
         sp18.field_6 = -1;

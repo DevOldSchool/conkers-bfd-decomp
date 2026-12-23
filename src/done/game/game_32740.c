@@ -59,76 +59,76 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     struct127 *actor;
 
     func_100226F0(view, 0x9A0);
-    state->unk23C = 1;
-    state->unk23D = index;
+    state->snapUpdates = 1;
+    state->viewIndex = index;
     for (i = 0; i < 0x15; i++) {
         func_151239CC(view, i);
-        state->unk1B6[i] = 0x3E7;
+        state->savedDistancePreset[i] = 0x3E7;
     }
     state->unk5D4 = ((f32)D_800BE624 * 60.0f) / 216.0f;
     state->unk5D8 = ((f32)D_800BE624 * 40.0f) / 216.0f;
-    actorIndex = state->unk23D;
+    actorIndex = state->viewIndex;
     actor = &D_800CC2D0[actorIndex];
-    state->unk2C = 1;
+    state->movementMode = 1;
     state->unkDC = 0;
-    state->unk3D0 = actor;
+    state->actor = actor;
     state->unk24C = 1.0f;
     state->unk250 = 1.0f;
     state->unk3CC = actorIndex;
     actor->camera = view;
-    state->unk134 = 1;
+    state->angleOffsetPreset = 1;
     state->unk84 = 0xE;
     state->unk240 = 0;
-    state->unk1E0 = 0xD;
-    state->unk1B4 = 3;
-    state->unk5CC = 1.0f;
-    state->unk3A8 = 0.0f;
+    state->allowedPresets = 0xD;
+    state->distancePreset = 3;
+    state->controlYawFraction = 1.0f;
+    state->pitchOffset = 0.0f;
     func_15124B18(view);
-    state->unk272 = -1;
+    state->cameraPointIndex = -1;
     state->unk5FA = 1;
-    state->unk3E8 = 1;
-    state->unk67C = (f32)(u32)D_800B0DF0->unk_2;
-    state->unk2B0.x = state->unk2A4.x;
-    state->unk2B0.y = state->unk2A4.y;
-    state->unk2B0.z = state->unk2A4.z;
-    state->unk384 = 999.0f;
+    state->collisionFree = 1;
+    state->unk67C = (f32)(u32)D_800B0DF0->nearPlane;
+    state->previousActorPosition.x = state->focus.x;
+    state->previousActorPosition.y = state->focus.y;
+    state->previousActorPosition.z = state->focus.z;
+    state->controlYaw = 999.0f;
     state->unk5F0 |= 0x80000000;
     func_15124AB4(view);
     func_15125394(view);
-    state->unk5FC = 0xA;
+    state->clearDepthFrames = 0xA;
     state->unk26C = 1.0;
     func_1512D66C(view);
-    actorIndex = state->unk23D;
+    actorIndex = state->viewIndex;
     state->unk238 = -1;
     state->unk3CC = actorIndex;
-    state->unk368 = actorIndex;
+    state->controllerIndex = actorIndex;
     actor = &D_800CC2D0[actorIndex];
-    state->unk3D0 = actor;
-    state->unk3D4 = actor->unk31C;
+    state->actor = actor;
+    state->unk3D4 = actor->extension;
     func_151298C0(view, resource, actor);
-    state->unk7CC = 2;
-    state->unk3F4 = -1.0f;
-    state->unk3F8 = -1.0f;
+    state->forcedButtonDelay = 2;
+    state->distanceBeforeCloseUp = -1.0f;
+    state->heightBeforeCloseUp = -1.0f;
     state->unk7BC = 999.0f;
-    state->unk3E0 = state->unk3A0;
+    state->unk3E0 = state->viewYawRadians;
     state->unk3D4->unk_18C = 999.0f;
     func_1512D6F0(view);
     func_15125924(view);
-    state->unk674 = 1.0f;
-    func_15085430(state->unk3D0, mode, 0);
+    state->targetFocusFollowFraction = 1.0f;
+    func_15085430(state->actor, mode, 0);
     func_15005A60(view, resource);
-    state->unk364 = -10000.0f;
-    state->unk2E0 = state->unk2BC;
-    state->unk2EC = state->position;
+    state->waterYOverride = -10000.0f;
+    state->savedLookAt = state->lookAt;
+    state->savedPosition = state->position;
     state->unk7E8 = 50.0f;
-    state->unk86C = 999.0f;
-    state->unk8BC = D_800BE2B0[state->unk23D];
+    state->pitchOverride = 999.0f;
+    state->rowDepths = D_800BE2B0[state->viewIndex];
     D_80089520 = 0;
     D_800C3671 = 0;
-    D_80089524[state->unk23D] = 0;
-    D_80089534[state->unk23D] = 0;
-    state->unk5FE = 0x3C;
-    state->unk23C = 1;
+    D_80089524[state->viewIndex] = 0;
+    D_80089534[state->viewIndex] = 0;
+    state->blockedTicksLeft = 0x3C;
+    state->snapUpdates = 1;
 }
 
 
@@ -143,29 +143,29 @@ void func_15124B18(struct108 *);
 void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
     f32 distance;
 
-    view->unk23C = 1;
+    view->snapUpdates = 1;
     view->position.x = position->x;
     view->position.y = position->y;
     view->position.z = position->z;
     view->unk_27C = view->position;
-    view->unk304 = view->position;
-    func_1510E7A4((s32)&view->unk_644, (s32)&view->unk_648, &view->unk354, (s32)&view->unk_360,
+    view->previousPosition = view->position;
+    func_1510E7A4((s32)&view->floorTriangle, (s32)&view->floorVertices, &view->baseY, (s32)&view->waterY,
                   (s32)&view->unk_640, 0, view->position.x, view->position.y, view->position.z,
                   view->position.y, 0, 0, -10000.0f, view->position.y);
-    view->unk358 = view->unk354;
-    view->unk35C = view->unk354;
-    view->unk2A4.x = actor->x_position;
-    view->unk2A4.y = actor->y_position;
-    view->unk2A4.z = actor->z_position;
-    view->unk2BC = view->unk2A4;
-    view->unk2B0 = view->unk2A4;
-    distance = sqrtf((view->unk2A4.x - view->position.x) * (view->unk2A4.x - view->position.x) +
-                     (view->unk2A4.z - view->position.z) * (view->unk2A4.z - view->position.z));
-    view->unk34C = view->position.y - view->unk354;
-    view->unk348 = view->position.y - view->unk354;
-    view->unk374 = distance;
-    view->unk2E0 = view->unk2BC;
-    view->unk2EC = view->position;
+    view->unk358 = view->baseY;
+    view->unk35C = view->baseY;
+    view->focus.x = actor->x_position;
+    view->focus.y = actor->y_position;
+    view->focus.z = actor->z_position;
+    view->lookAt = view->focus;
+    view->previousActorPosition = view->focus;
+    distance = sqrtf((view->focus.x - view->position.x) * (view->focus.x - view->position.x) +
+                     (view->focus.z - view->position.z) * (view->focus.z - view->position.z));
+    view->defaultHeight = view->position.y - view->baseY;
+    view->targetHeight = view->position.y - view->baseY;
+    view->targetDistance = distance;
+    view->savedLookAt = view->lookAt;
+    view->savedPosition = view->position;
     func_15124B18(view);
     func_15125330(view);
     func_1512523C(view);
@@ -173,7 +173,7 @@ void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
     view->unk5F0 |= 4;
     if (D_800BE9F0 != 0x21 && D_800C35EA[0] != 1) {
         func_1512D560(view, 5, NULL);
-        D_800C3600.unk_C = view->unk37C;
+        D_800C3600.returnYaw = view->yaw;
         func_1512D560(view, 8, &D_800C3600);
         func_1512D560(view, 6, NULL);
     }

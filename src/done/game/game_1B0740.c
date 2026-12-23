@@ -35,7 +35,7 @@ s32 func_15183290(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     arg7 *= 16;
     arg8 *= 16;
     arg9 *= 16;
-    target = D_800DBFF0[arg6].unk3D0;
+    target = D_800DBFF0[arg6].actor;
     switch (arg4) {
     case 0:
         func_15177F90(arg3, 0, 0xFE, arg0, arg1, arg2, 0, 0x7FFF, 0xFF, 1, 0);
@@ -115,7 +115,7 @@ void func_151838B0(s32 arg0) {
             D_800DDE80[arg0 + 1].resource = resource;
             D_800DDE80[arg0 + 1].upVertices = resource->upVertices;
             D_800DDE80[arg0 + 1].downVertices = resource->downVertices;
-            D_800DDE80[arg0 + 1].unk_10 = NULL;
+            D_800DDE80[arg0 + 1].textureList = NULL;
             D_800DDE80[arg0 + 1].displayList = D_800DDE80[arg0].displayList;
             D_800DDF69[arg0] = 1;
         }
@@ -145,7 +145,7 @@ void func_151839F0(s32 arg0, s32 arg1) {
                 D_800DDE80[arg1].upVertices = resource->upVertices;
                 D_800DDE80[arg1].downVertices = resource->downVertices;
                 D_800DDE80[arg1].displayList = resource->displayList;
-                D_800DDE80[arg1].unk_10 = NULL;
+                D_800DDE80[arg1].textureList = NULL;
                 D_800DDF68[arg1] = 1;
             }
         }
@@ -163,8 +163,8 @@ void func_15183ACC(s32 arg0) {
             D_800DDE80[arg0].upVertices = allocated->upVertices;
             D_800DDE80[arg0].downVertices = allocated->downVertices;
             D_800DDE80[arg0].displayList = allocated->displayList;
-            D_800DDF78[arg0] = (s32)allocated->unk_10;
-            func_1510CE60(D_800DDF78[arg0], 0, 1, 0x3E, &D_800DDE80[arg0].unk_10);
+            D_800DDF78[arg0] = (s32)allocated->setupDisplayList;
+            func_1510CE60(D_800DDF78[arg0], 0, 1, 0x3E, &D_800DDE80[arg0].textureList);
             D_800DDF68[arg0] = 1;
         }
     }
@@ -193,9 +193,9 @@ Game1B0740Command *func_15183BA4(Game1B0740Command *arg0, s32 arg1, s32 arg2, s3
 void func_10004074(s32);
 
 void func_15183C28(s32 arg0) {
-    if (D_800DDE80[arg0].unk_10 != NULL) {
-        func_1510D630(D_800DDE80[arg0].unk_10);
-        D_800DDE80[arg0].unk_10 = NULL;
+    if (D_800DDE80[arg0].textureList != NULL) {
+        func_1510D630(D_800DDE80[arg0].textureList);
+        D_800DDE80[arg0].textureList = NULL;
     }
     if (arg0 == 8) {
         if (D_800DDF71 != -2) {
@@ -281,7 +281,7 @@ void func_15183D28(void) {
 s32 func_15184118(struct127 *arg0) {
     struct126 *temp_v0;
 
-    temp_v0 = arg0->unk31C;
+    temp_v0 = arg0->extension;
     if ((temp_v0 != 0) && (temp_v0->unk57 != 0)) {
         return 1;
     }

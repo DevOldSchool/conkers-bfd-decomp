@@ -32,7 +32,7 @@ blocks of the reference dispatch (`0x150A2778` is the shared exit for 0, 4, 5 an
 
 ## func_150A11C4 tables and single pool (round-45)
 
-`func_150A11C4` runs the action of every zone that contains an actor. It switches on `zone->flags >> 2` through
+`func_150A11C4` runs the action of every zone that contains an actor. It switches on `zone->kindAndShape >> 2` through
 `jtbl_8009F5B0_game` (26 words, cases 0..25) and, for zone class 1, on `zone->mode` through `jtbl_8009F618_game`
 (10 words, cases 0..9). It also loads one constant from `0x8009F640`, which the ROM holds as `43360B61`, the value of
 `182.04445f` (65536 / 360, degrees to a 16-bit angle).
@@ -46,7 +46,7 @@ IDO emits the constants and tables in function order, which is also their ROM or
 | --- | --- | --- | --- |
 | 0x0 | 0x4 | 0x8009F5A8 | `0.2f` (`func_150A0D8C`) |
 | 0x4 | 0x4 | 0x8009F5AC | `-10000.0f` (`func_150A104C`) |
-| 0x8 | 0x68 | 0x8009F5B0 | `zone->flags >> 2` table (`func_150A11C4`) |
+| 0x8 | 0x68 | 0x8009F5B0 | `zone->kindAndShape >> 2` table (`func_150A11C4`) |
 | 0x70 | 0x28 | 0x8009F618 | `zone->mode` table (`func_150A11C4`) |
 | 0x98 | 0x4 | 0x8009F640 | `182.04445f` (`func_150A11C4`) |
 | 0x9C | 0x4 | 0x8009F644 | `0.01f` (`func_150A1DA0`) |

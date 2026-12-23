@@ -192,16 +192,16 @@ void func_1501A8C0(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     } else {
         ratio = (f32)D_800BE638[0] / (f32)D_800BE650[0];
         aspect = D_800BE628[arg0].width / D_800BE628[arg0].height;
-        D_800BE628[arg0].unk_14 = (D_800BE628[arg0].width / (f32)D_800BE638[0]) * (ratio / aspect);
-        D_800BE628[arg0].unk_18 = D_800BE628[arg0].height / (f32)D_800BE650[0];
+        D_800BE628[arg0].spriteScaleX = (D_800BE628[arg0].width / (f32)D_800BE638[0]) * (ratio / aspect);
+        D_800BE628[arg0].spriteScaleY = D_800BE628[arg0].height / (f32)D_800BE650[0];
     }
     half = arg2 >> 1;
     angle = D_800BE628[arg0].scale_x * 0.5f * D_800968EC;
     sine = func_15047D60(angle);
-    D_800BE628[arg0].unk_7C = sine / (func_15047C00(angle) * D_800BE628[arg0].field0C);
+    D_800BE628[arg0].tangentPerPixelX = sine / (func_15047C00(angle) * D_800BE628[arg0].field0C);
     angle = D_800BE628[arg0].scale_y * 0.5f * D_800968F0;
     sine = func_15047D60(angle);
-    D_800BE628[arg0].unk_80 = sine / (func_15047C00(angle) * D_800BE628[arg0].field10);
+    D_800BE628[arg0].tangentPerPixelY = sine / (func_15047C00(angle) * D_800BE628[arg0].field10);
     ((Vp *)D_800BE62C)[arg0].vp.vscale[0] = 2.0f * (D_800BE628[arg0].width + 10.0f);
     ((Vp *)D_800BE62C)[arg0].vp.vscale[1] = 2.0f * (D_800BE628[arg0].height + 10.0f);
     ((Vp *)D_800BE62C)[arg0].vp.vscale[2] = half;

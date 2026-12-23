@@ -906,13 +906,13 @@ void func_150BD070(u8 owner, s32 list) {
                 }
                 count--;
             }
-            position.x = zones[0]->unk0;
-            position.y = zones[0]->unk_2;
-            position.z = zones[0]->unk4;
+            position.x = zones[0]->x;
+            position.y = zones[0]->y;
+            position.z = zones[0]->z;
             func_151D5334(&position, 0.0f, 1000.0f, 0.001f, 5, owner, list);
-            origin.x = zones[0]->unk0;
-            origin.y = zones[0]->unk_2;
-            origin.z = zones[0]->unk4;
+            origin.x = zones[0]->x;
+            origin.y = zones[0]->y;
+            origin.z = zones[0]->z;
             func_151D5404(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, owner, list);
         }
     }

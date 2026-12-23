@@ -38,13 +38,13 @@ void func_1510B128(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
         angle = D_800BE628[arg0].value_x * 0.008726646f;
         cosine = func_15047C00(angle);
         projection = (cosine * D_800BE628[arg0].field0C) / func_15047D60(angle);
-        D_800BE628[arg0].unk_1C = D_800BE628[arg0].unk_14 * projection *
-                                                D_800BE628[arg0].unk_7C * arg3;
+        D_800BE628[arg0].zoomedSpriteScaleX = D_800BE628[arg0].spriteScaleX * projection *
+                                                D_800BE628[arg0].tangentPerPixelX * arg3;
         angle = D_800BE628[arg0].value_y * 0.008726646f;
         cosine = func_15047C00(angle);
         projection = (cosine * D_800BE628[arg0].field10) / func_15047D60(angle);
-        D_800BE628[arg0].unk_20 = D_800BE628[arg0].unk_18 * projection *
-                                                D_800BE628[arg0].unk_80 * arg3;
+        D_800BE628[arg0].zoomedSpriteScaleY = D_800BE628[arg0].spriteScaleY * projection *
+                                                D_800BE628[arg0].tangentPerPixelY * arg3;
     }
     if (D_800C364C != 0.0f) {
         field_of_view = D_800C364C;

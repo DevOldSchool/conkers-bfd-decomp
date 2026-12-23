@@ -205,14 +205,13 @@ s32 func_150EFEC8(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
 }
 
 s32 func_150F00EC(u8 *arg0) {
-    typedef struct { f32 words[3]; } Copy3;
     u8 *object;
     u8 *motion;
 
     object = *(u8 **)(arg0 + 0x178);
     motion = object + 0x110;
     if (object[0x128] & 1) {
-        *(Copy3 *)(arg0 + 0x34) = *(Copy3 *)(object + 0x34);
+        *(Vec3f *)(arg0 + 0x34) = *(Vec3f *)(object + 0x34);
         *(f32 *)(arg0 + 0x40) = (*(f32 *)(motion + 0x30) * 500.0f) + *(f32 *)(object + 0x34);
         *(f32 *)(arg0 + 0x44) = (*(f32 *)(motion + 0x34) * 500.0f) + *(f32 *)(object + 0x38);
         *(f32 *)(arg0 + 0x48) = (*(f32 *)(motion + 0x38) * 500.0f) + *(f32 *)(object + 0x3C);

@@ -130,23 +130,23 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     if (source->interaction_state == 0 || source->unique_id != head->code) {
         func_1516972C(actor);
     }
-    transforms = (Game1E73B0Mtx *)source->unk1D4;
+    transforms = (Game1E73B0Mtx *)source->jointMatrices;
     if (transforms == NULL) {
         return 0;
     }
-    if ((source->unk74 & 0xF) == 0xF) {
+    if ((source->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
     if (D_800BE616 != 0) {
-        if (source->camera != NULL && source->unk31C != NULL && source->unk31C->unk197 != 0 &&
-            viewport == source->camera->unk23D) {
+        if (source->camera != NULL && source->extension != NULL && source->extension->firstPersonView != 0 &&
+            viewport == source->camera->viewIndex) {
             return 0;
         }
     } else {
         struct127 *player = D_800CC2D0;
 
-        if (player->camera != NULL && player->unk31C != NULL && player->unk31C->unk197 != 0 &&
-            viewport == player->camera->unk23D) {
+        if (player->camera != NULL && player->extension != NULL && player->extension->firstPersonView != 0 &&
+            viewport == player->camera->viewIndex) {
             return 0;
         }
     }
@@ -339,9 +339,9 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
         effect.field58 = 0;
     }
     func_1514FCE8(&effect.field00, arg1, arg2);
-    if (arg0->unk1D4 != NULL && (arg0->unk74 & 0xF) != 0xF) {
+    if (arg0->jointMatrices != NULL && (arg0->hiddenViews & 0xF) != 0xF) {
         func_1504715C(&hit, arg0);
-        transform = (s32)arg0->unk1D4 + 0x40;
+        transform = (s32)arg0->jointMatrices + 0x40;
         {
             f32 unit;
 
@@ -641,7 +641,7 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
                     }
                 }
             }
-            *cents = fabsf(owner->xz_velocity) * owner->unkB8 * 0.5f;
+            *cents = fabsf(owner->xz_velocity) * owner->pitch * 0.5f;
         }
         record->key = (rising << 7) | state | (level << 8) | (timer << 16);
         if ((*volume == 0) || (record->flags & 0x80)) {
@@ -657,44 +657,12 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
     }
     return 1;
 }
-typedef struct Game1E73B0Surface {
-    s16 data[9];
-} Game1E73B0Surface;
-
-typedef struct Game1E73B0Burst {
-    Vec3f direction;
-    Game1E73B0Surface surface;
-    f32 size;
-    s32 count24;
-    s32 count28;
-    Vec3f position;
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-    f32 field48;
-    f32 field4C;
-    s32 field50;
-    s32 field54;
-    f32 field58;
-    f32 field5C;
-    f32 field60;
-    f32 field64;
-    s16 field68;
-    s16 field6A;
-    s16 field6C;
-    s16 field6E;
-    s16 field70;
-    s16 field72;
-    s8 field74;
-} Game1E73B0Burst;
-
 typedef struct Game1E73B0Spray {
     s32 field00;
     s32 field04;
     Vec3f position;
     Vec3f direction;
-    Game1E73B0Surface surface;
+    ParticleTriangle surface;
     f32 field34;
     f32 field38;
     f32 field3C;
@@ -710,7 +678,7 @@ typedef struct Game1E73B0Spray {
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 func_15145C90(s32);
-void func_1514FBFC(void *, u8, s32);
+void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 void func_15151D6C(void *, void *, void *, u32, u8, s32);
 void func_15055A2C(s32, f32, f32, f32, s32);
 s32 func_15144E80(void *, void *, void *, void *);
@@ -719,14 +687,14 @@ void func_151BBFBC(s32, s32, u8, s32);
 void func_151C0644(void *, u8, s32);
 
 void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
-    Game1E73B0Surface surface;
+    ParticleTriangle surface;
     Vec3f hit;
     Vec3f delta;
     s32 id;
     Vec3f normal;
     Vec3f tangent;
     Vec3f facing;
-    Game1E73B0Burst burst;
+    ParticleSurfaceEmitter burst;
 
     if (arg0 != 0) {
         func_15055A2C(0, arg1[0], arg1[1], arg1[2], 0);
@@ -737,7 +705,7 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         func_151C05F0(arg1, arg3, arg4);
         func_151C04F8(arg1, arg3, arg4);
         func_151BBEE4(arg1, arg3, arg4);
-        if (func_150AC9C0(arg1[0], arg1[1], arg1[2], delta.x, delta.y, delta.z, NULL, surface.data,
+        if (func_150AC9C0(arg1[0], arg1[1], arg1[2], delta.x, delta.y, delta.z, NULL, surface.values,
                           &hit.x, &hit.y, &hit.z, NULL, &id, NULL, 0.0f) != 0) {
             if (func_15145C90(id) != 0) {
                 func_151BBFBC((s32)&surface, (s32)&hit, arg3, arg4);
@@ -745,33 +713,33 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             if (func_15144E80(&surface, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
                 func_151C0644(&hit, arg3, arg4);
             }
-            burst.direction.x = -delta.x;
-            burst.direction.y = -delta.y;
-            burst.direction.z = -delta.z;
-            burst.surface = surface;
-            burst.size = 494.0f;
-            burst.position = hit;
-            burst.count24 = 3;
-            burst.count28 = 4;
-            burst.field50 = 7;
-            burst.field54 = 3;
-            burst.field68 = 0x19;
-            burst.field6A = 0xF;
-            burst.field6C = 0x64;
-            burst.field6E = 0x64;
-            burst.field70 = 0xC;
-            burst.field72 = 0x14;
-            burst.field74 = 0;
-            burst.field38 = D_800AA7E0;
-            burst.field3C = D_800AA7E4;
-            burst.field40 = 45.0f;
-            burst.field44 = 53.0f;
-            burst.field48 = 203.0f;
-            burst.field4C = 414.0f;
-            burst.field58 = 15.0f;
-            burst.field5C = D_800AA7E8;
-            burst.field60 = D_800AA7EC;
-            burst.field64 = D_800AA7F0;
+            burst.axis.x = -delta.x;
+            burst.axis.y = -delta.y;
+            burst.axis.z = -delta.z;
+            burst.triangle = surface;
+            burst.spread = 494.0f;
+            burst.config.position = hit;
+            burst.config.streamCountBase = 3;
+            burst.config.streamCountRange = 4;
+            burst.config.countBase = 7;
+            burst.config.countRange = 3;
+            burst.config.lifeBase = 0x19;
+            burst.config.lifeRange = 0xF;
+            burst.config.alphaBase = 0x64;
+            burst.config.alphaRange = 0x64;
+            burst.config.fadeSteps = 0xC;
+            burst.config.trackSteps = 0x14;
+            burst.config.callbackIndex = 0;
+            burst.config.speedBase = D_800AA7E0;
+            burst.config.speedRange = D_800AA7E4;
+            burst.config.sizeBase = 45.0f;
+            burst.config.sizeRange = 53.0f;
+            burst.config.growthBase = 203.0f;
+            burst.config.growthRange = 414.0f;
+            burst.config.scatterRadius = 15.0f;
+            burst.config.damping = D_800AA7E8;
+            burst.config.gravityBase = D_800AA7EC;
+            burst.config.gravityRange = D_800AA7F0;
             func_1514FBFC(&burst, arg3, arg4);
             {
             const s32 indices[9] = { 4, 4, 7, 8, 24, 25, 29, 30, 32 };

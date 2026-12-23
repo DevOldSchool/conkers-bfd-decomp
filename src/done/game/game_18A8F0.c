@@ -73,10 +73,10 @@ PointLight *func_1515D5F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         temp_v0->color[0] = arg4;
         temp_v0->color[1] = arg5;
         temp_v0->color[2] = arg6;
-        temp_v0->unk_8 = arg7;
+        temp_v0->objectMask = arg7;
         temp_v0->disabled = arg8;
         temp_v0->group = arg9;
-        temp_v0->unk_A = 0;
+        temp_v0->hiddenViews = 0;
         temp_v0->position[0] = arg0;
         temp_v0->position[1] = arg1;
         temp_v0->position[2] = arg2;
@@ -93,7 +93,7 @@ void func_1515D69C(void) {
     var_v0 = D_800DCD78;
     if (var_v0 != 0) {
         do {
-            var_v0->unk_C = 0;
+            var_v0->visibleViews = 0;
             var_v0->cacheMask = 0;
             var_v0 = var_v0->next;
         } while (var_v0 != 0);
@@ -211,9 +211,9 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
         pos[1] = y;
         pos[2] = z;
     } else {
-        dir[0] = D_800DBFF0[viewport].unk2BC.x - D_800DBFF0[viewport].position.x;
-        dir[1] = D_800DBFF0[viewport].unk2BC.y - D_800DBFF0[viewport].position.y;
-        dir[2] = D_800DBFF0[viewport].unk2BC.z - D_800DBFF0[viewport].position.z;
+        dir[0] = D_800DBFF0[viewport].lookAt.x - D_800DBFF0[viewport].position.x;
+        dir[1] = D_800DBFF0[viewport].lookAt.y - D_800DBFF0[viewport].position.y;
+        dir[2] = D_800DBFF0[viewport].lookAt.z - D_800DBFF0[viewport].position.z;
         len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
         if (len != 0.0f) {
             pos[0] = dir[0] * (1000.0f / len) + x;
@@ -227,8 +227,8 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
     }
     count = 0;
     for (node = D_800DCD78; node != NULL; node = node->next) {
-        if (((node->unk_C & viewMask) || (flags & 0x20) || !(node->unk_8 & 1)) && (node->unk_8 & mask) &&
-            node->disabled == 0 && !(node->unk_A & viewMask)) {
+        if (((node->visibleViews & viewMask) || (flags & 0x20) || !(node->objectMask & 1)) && (node->objectMask & mask) &&
+            node->disabled == 0 && !(node->hiddenViews & viewMask)) {
             if (node->unk_4 == 0) {
                 // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
                 // here, so its wording and position are a guess. The ROM computes maxLights - 1 at 0x1515DCF0, before
@@ -318,7 +318,7 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
                 listOut[i] = node;
             }
             if (flags & 0x20) {
-                node->unk_C |= viewMask;
+                node->visibleViews |= viewMask;
             }
             // RULE-EXCEPTION: single-case switch (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows one test of
             // unk_4 against 0, at 0x1515E0C8, which a plain if also gives; with the plain if gdl and flags trade $s3 and $s2 (score 595).
@@ -496,7 +496,7 @@ struct178 *func_1515EB84(s32 arg0, s32 arg1, s32 arg2, s32 arg3, LevelPointLink 
 
     actor.x_position = (f32)arg0;
     actor.y_position = (f32)arg1;
-    actor.unk180 = (f32)arg1;
+    actor.groundY = (f32)arg1;
     actor.old_y_position = (f32)arg1;
     actor.old_x_position = (f32)arg0;
     actor.z_position = (f32)arg2;
@@ -504,9 +504,9 @@ struct178 *func_1515EB84(s32 arg0, s32 arg1, s32 arg2, s32 arg3, LevelPointLink 
     if (arg4 != 0) {
         do {
             entry = arg4->point;
-            if ((entry->unk_14 == 0) &&
+            if ((entry->disabled == 0) &&
                 ((arg3 == 0) || (((entry->unk_18.w >> 24) & arg3) != 0)) &&
-                (((entry->unk_15 >> 2) == 0x18) ||
+                (((entry->kindAndShape >> 2) == 0x18) ||
                  ((entry->unk_18.w >> 31) == 0)) &&
                 (func_150A1DA0(&actor, entry, 0) == 0)) {
                 return arg4->point;
@@ -715,7 +715,7 @@ void func_1515F270(struct127 *arg0, struct178 *arg1) {
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
 void func_1515F2B8(struct127 *arg0, s32 arg1) {
-    func_1505D024(arg0, 0x6001D, arg0->unk7A, -1);
+    func_1505D024(arg0, 0x6001D, arg0->facingAngle, -1);
 }
 typedef struct {
     u8 pad_0[0x3B];
@@ -821,13 +821,16 @@ void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
 
     if (arg0->field_3B == 1) {
         index = arg1->field_1C;
-        // RULE-EXCEPTION: empty test, the reference loads and tests the selection (0x1515FB80 lw v0,0x1C(a1); 0x1515FB84 bltz v0) with nothing guarded; a lone `index >= 0` test or no test loses both (score 725); other upper bounds also score 0, `< 3` follows func_1515F2E8
+        // The ROM performs only half of this empty test (ruling of 2026-12-23): `index < 3` leaves no instruction and follows
+        // func_1515F2E8; the ROM does not show the bound, others give the same bytes. `index >= 0` alone or no test loses the
+        // other half too (score 725).
+        // rom-evidence: lw $v0,0x1C($a1) at 0x1515FB80 and bltz $v0 at 0x1515FB84 load the selection and test index >= 0
         if ((index >= 0) && (index < 3)) {
         }
     }
 }
 void func_1515FB94(struct127 *arg0, s32 arg1) {
-    func_1505D024(arg0, 0x6002D, arg0->unk7A, -1);
+    func_1505D024(arg0, 0x6002D, arg0->facingAngle, -1);
 }
 typedef struct Game18A8F0LookupResult {
     u8 pad0[0x98];
@@ -850,7 +853,7 @@ void func_1515FBC4(struct127 *arg0, s32 arg1) {
     } else {
         actor_index = -1;
     }
-    func_1505D024(arg0, 0x6002E, arg0->unk7A, actor_index);
+    func_1505D024(arg0, 0x6002E, arg0->facingAngle, actor_index);
 }
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
@@ -867,13 +870,13 @@ void func_1515FC60(struct127 *arg0, struct178 *arg1) {
     f32 limit;
     f32 scaled;
 
-    if (arg0->unk31C != 0 && arg0->unk31C->unk120 == 0) {
+    if (arg0->extension != 0 && arg0->extension->deathStage == 0) {
         if (arg1->unk_1C.w != 0) {
             scaled = (f32)arg1->unk_1C.w * D_800A6534;
-            distance = func_150AD960(arg1->unk0, arg1->unk4,
+            distance = func_150AD960(arg1->x, arg1->z,
                                      (s32)arg0->x_position,
                                      (s32)arg0->z_position);
-            limit = (f32)arg1->unk_6 * scaled - (f32)arg0->unkE4;
+            limit = (f32)arg1->halfWidth * scaled - (f32)arg0->collisionRadius;
             if ((f32)distance < limit) {
                 return;
             }

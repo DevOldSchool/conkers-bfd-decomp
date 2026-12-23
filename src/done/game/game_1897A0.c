@@ -36,13 +36,13 @@ typedef struct Game1897A0Position {
 
 typedef struct Game1897A0TrailPoint {
     Vec3f position;
-    f32 width;
+    f32 velocityY;
 } Game1897A0TrailPoint;
 
 typedef struct Game1897A0TrailSettings {
     f32 width;
     f32 velocityX;
-    u8 unk_08[4];
+    f32 velocityY;          // start value of a point's vertical speed
     f32 velocityZ;
     f32 gravity;
     u8 flags;
@@ -62,14 +62,21 @@ typedef struct Game1897A0TrailSettings {
     u8 unk_22[2];
     s32 geometry;
     s32 geometryMask;
-    u8 unk_2C[0xC];
-    s8 callbackIndex;
+    s16 fadeOutStart;       // with flag 4, alpha is at most timer * fadeOutRate once the falling timer is below this
+    s16 fadeOutRate;
+    s16 widthDecayStart;    // with flag 8, width is multiplied by widthDecayFactor once the timer is below this
+    u8 widthDecayPaused;
+    u8 pad33;
+    f32 widthDecayFactor;   // D_800BE9E4 times per update
+    s8 callbackIndex;       // into D_8008B080, -1 for none
+    s8 updateCallbackIndex; // into D_8008B084, -1 for none
 } Game1897A0TrailSettings;
 
 typedef struct Game1897A0Trail {
     u8 pad0[0x10];
     Vec3f position;
-    u8 pad1C[9];
+    s16 timer;
+    u8 pad1E[7];
     u8 capacity;
     u8 pad26[6];
     s8 count;
@@ -101,9 +108,9 @@ s32 func_1515C388(Game1897A0Trail *arg0) {
 
                 point += index;
                 point->position.x += settings->velocityX * D_800BE9A4;
-                point->position.y += point->width * D_800BE9A4 + settings->gravity * D_800BE9A4 * D_800BE9A4 * 0.5f;
+                point->position.y += point->velocityY * D_800BE9A4 + settings->gravity * D_800BE9A4 * D_800BE9A4 * 0.5f;
                 point->position.z += settings->velocityZ * D_800BE9A4;
-                point->width += settings->gravity * D_800BE9A4;
+                point->velocityY += settings->gravity * D_800BE9A4;
                 index++;
                 if (index == arg0->capacity) {
                     index = 0;
@@ -129,54 +136,33 @@ s32 func_1515C388(Game1897A0Trail *arg0) {
 typedef s32 (*Game1897A0ActionCallback)(void *, void *);
 
 s32 func_1515C534(void *arg0) {
-    struct Actor {
-        u8 pad00[0x1C];
-        s16 time;
-        u8 pad1E[0x7A];
-        void *settings;
-    };
-    struct Settings {
-        f32 value;
-        u8 pad04[0x10];
-        u8 flags;
-        u8 pad15[5];
-        u8 intensity;
-        u8 pad1B[0x11];
-        s16 start;
-        s16 slope;
-        s16 end;
-        u8 paused;
-        u8 pad33;
-        f32 attenuation;
-        u8 pad38;
-        s8 callbackIndex;
-    } *settings;
-    struct Actor *actor = arg0;
+    Game1897A0TrailSettings *settings;
+    Game1897A0Trail *trail = arg0;
     s32 callbackFailed;
     u32 count;
 
-    settings = actor->settings;
+    settings = trail->settings;
     callbackFailed = 0;
-    if (settings->callbackIndex != -1) {
-        callbackFailed = (D_8008B084[settings->callbackIndex](arg0, settings) == 0) & 0xFF;
+    if (settings->updateCallbackIndex != -1) {
+        callbackFailed = (D_8008B084[settings->updateCallbackIndex](arg0, settings) == 0) & 0xFF;
     }
     if (callbackFailed == 0) {
         if (settings->flags & 4) {
-            s16 time = actor->time;
+            s16 time = trail->timer;
             s32 newValue;
 
-            if (time < settings->start) {
-                newValue = time * settings->slope;
-                if (newValue < settings->intensity) {
-                    settings->intensity = newValue;
+            if (time < settings->fadeOutStart) {
+                newValue = time * settings->fadeOutRate;
+                if (newValue < settings->alpha) {
+                    settings->alpha = newValue;
                 }
             }
         }
-        if ((settings->flags & 8) && actor->time < settings->end && settings->paused == 0) {
+        if ((settings->flags & 8) && trail->timer < settings->widthDecayStart && settings->widthDecayPaused == 0) {
             count = D_800BE9E4;
             if (count != 0) {
                 do {
-                    settings->value *= settings->attenuation;
+                    settings->width *= settings->widthDecayFactor;
                     count--;
                 } while (count != 0);
             }
@@ -358,7 +344,7 @@ Gfx *func_1515C6F4(Game1897A0Trail *arg0, Gfx *gdl, s16 viewport) {
     return gdl;
 }
 
-s32 func_1515CF9C(Game1897A0Trail *arg0, u8 *arg1) {
+s32 func_1515CF9C(Game1897A0Trail *arg0, Game1897A0TrailSettings *arg1) {
     s8 count;
 
     count = arg0->count;
@@ -367,13 +353,13 @@ s32 func_1515CF9C(Game1897A0Trail *arg0, u8 *arg1) {
 
         arg0->count = count + 1;
         points[arg0->head].position = arg0->position;
-        points[arg0->head].width = *(f32 *)(arg1 + 8);
+        points[arg0->head].velocityY = arg1->velocityY;
         arg0->head++;
         if (arg0->head == arg0->capacity) {
             arg0->head = 0;
         }
     } else {
-        *(s8 *)(arg1 + 0x39) = -1;
+        arg1->updateCallbackIndex = -1;
     }
     return 1;
 }

@@ -111,7 +111,7 @@ s32 func_1517E28C(s32 arg0, s32 arg1) {
                 if (D_800DCDD0 == 0) {
                     skip = 1;
                 } else {
-                    position = D_8008CFFC[D_800B0DF0->unk_10];
+                    position = D_8008CFFC[D_800B0DF0->flarePosition];
                     if (func_1517EAAC(position[0], position[1], position[2], &node->screenX, &node->screenY) != 1) {
                         skip = 1;
                     }
@@ -292,9 +292,9 @@ s32 func_1517EAAC(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
     f32 cameraX;
     f32 cameraY;
 
-    pitch = -D_800DBFF0[D_80082FA4].unk388;
-    yaw = -D_800DBFF0[D_80082FA4].unk380;
-    roll = D_800DBFF0[D_80082FA4].unk_5EC;
+    pitch = -D_800DBFF0[D_80082FA4].pitch;
+    yaw = -D_800DBFF0[D_80082FA4].viewYaw;
+    roll = D_800DBFF0[D_80082FA4].roll;
     func_15110360(D_80082FA4, transform, pitch, yaw, roll);
     cameraX = D_800BE628[D_80082FA4].field0C;
     cameraY = D_800BE628[D_80082FA4].field10;

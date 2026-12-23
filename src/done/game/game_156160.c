@@ -57,18 +57,18 @@ s16 D_80089550 = 0;
 void func_15128CB0(struct108 *camera) {
     ViewCommand *command;
 
-    camera->unk_6CC = 0;
-    if (camera->unk_734 != 0 && func_1512D6B0(camera) != 0) {
-        if (func_1509BE40(1, camera->unk_734, 6, 0x9000) != 0 && camera->unk_738 != 0) {
-            func_1512D560(camera, 1, &D_800D3098[camera->unk_734 & 0xFFF]);
-            camera->unk_700 = camera->unk_734 & 0xFFF;
+    camera->zoneCommandReceived = 0;
+    if (camera->heldZone != 0 && func_1512D6B0(camera) != 0) {
+        if (func_1509BE40(1, camera->heldZone, 6, 0x9000) != 0 && camera->unk_738 != 0) {
+            func_1512D560(camera, 1, &D_800D3098[camera->heldZone & 0xFFF]);
+            camera->zoneIndex = camera->heldZone & 0xFFF;
         } else {
-            camera->unk_734 = 0;
+            camera->heldZone = 0;
             camera->unk_738 = 0;
         }
     }
     if (func_1512D6B0(camera) != 0) {
-        if (camera->unk2C & 1) {
+        if (camera->movementMode & 1) {
             func_151239CC(camera, 0xC);
         }
     } else {
@@ -76,74 +76,74 @@ void func_15128CB0(struct108 *camera) {
             command = func_1512D604((u8 *)camera);
             switch (command->type) {
             case 5:
-                camera->unk23E = camera->unk3D4->unk78;
+                camera->unk23E = camera->unk3D4->currentAction;
                 if (camera->unk23E == 0) {
                     func_151239CC(camera, 1);
                     camera->unk3D4->unk198 = 0;
-                    camera->unk3D4->unk197 = 0;
+                    camera->unk3D4->firstPersonView = 0;
                     camera->unk_5F8 = 1;
-                    camera->unk5FC = 2;
+                    camera->clearDepthFrames = 2;
                     camera->unk3D4->unk198 = 0;
                     camera->unk73C = 0;
                     func_15127EB8(camera);
-                    D_80089524[camera->unk23D] = 0;
-                    D_80089534[camera->unk23D] = 0;
+                    D_80089524[camera->viewIndex] = 0;
+                    D_80089534[camera->viewIndex] = 0;
                 } else {
-                    D_80089524[camera->unk23D] = camera->unk3D4->unk197;
-                    D_80089534[camera->unk23D] = camera->unk3D4->unk198;
+                    D_80089524[camera->viewIndex] = camera->unk3D4->firstPersonView;
+                    D_80089534[camera->viewIndex] = camera->unk3D4->unk198;
                 }
                 func_1512D6F0(camera);
                 if (camera->unk_84C != 0) {
                     func_151C9ED4(camera);
                     camera->unk_84C = 0;
                 }
-                D_800DC010[command->data.index] = D_800DBFF0[camera->unk23D];
+                D_800DC010[command->data.index] = D_800DBFF0[camera->viewIndex];
                 func_15123934(camera, 0x40000, 0, 0, 0xA);
                 camera->unk5F0 |= 4;
-                camera->unk_3A4 = -1.0f;
+                camera->returnYaw = -1.0f;
                 break;
             case 6:
-                camera->unk23E = camera->unk3D4->unk78;
+                camera->unk23E = camera->unk3D4->currentAction;
                 if (D_80089520 != 0) {
                     D_80089520--;
-                } else if (camera->unk2C == 0x40000) {
+                } else if (camera->movementMode == 0x40000) {
                     f32 angle;
 
-                    angle = camera->unk_3A4;
+                    angle = camera->returnYaw;
                     if (D_800D2DB0 != 999.0f) {
                         angle = D_800D2DB0;
                         D_800D2DB0 = 999.0f;
                     }
                     func_151239CC(camera, 0xA);
                     if (D_800C3672 != 0) {
-                        camera->unk7F4.unk_2C = 999.0f;
-                        camera->unk7F4.unk_40 = 0;
-                        camera->unk7F4.unk_0 = 0;
+                        camera->blend.endYaw = 999.0f;
+                        camera->blend.duration = 0;
+                        camera->blend.stage = 0;
                     }
-                    if (camera->unk7F4.unk_40 == 0) {
-                        D_800DBFF0[camera->unk23D] = D_800DC010[command->data.index];
-                        camera->unk36C = D_800BE728[camera->unk23D];
-                        camera->unk36A = D_800BE710[camera->unk23D];
-                        camera->unk23E = camera->unk3D4->unk78;
-                        camera->unk23C = 1;
+                    if (camera->blend.duration == 0) {
+                        D_800DBFF0[camera->viewIndex] = D_800DC010[command->data.index];
+                        camera->controller = D_800BE728[camera->viewIndex];
+                        camera->pressedButtons = D_800BE710[camera->viewIndex];
+                        camera->unk23E = camera->unk3D4->currentAction;
+                        camera->snapUpdates = 1;
                         func_1512E8E0(camera);
-                        if (D_80089534[camera->unk23D] != 0) {
-                            camera->unk36A |= 0x10;
-                            camera->unk36C->button |= 0x10;
+                        if (D_80089534[camera->viewIndex] != 0) {
+                            camera->pressedButtons |= 0x10;
+                            camera->controller->button |= 0x10;
                             angle = camera->unk_774;
-                        } else if (D_80089524[camera->unk23D] != 0) {
-                            if ((camera->unk23E == 0xC && camera->unk3D0->unk84.uh != 0x76) ||
-                                camera->unk23E == 0x1B || (camera->unk36C->button & 0x10)) {
-                                camera->unk36A |= 0x10;
-                                camera->unk36C->button |= 0x10;
-                                camera->unk3D4->unk197 = D_80089524[camera->unk23D];
+                        } else if (D_80089524[camera->viewIndex] != 0) {
+                            if ((camera->unk23E == 0xC && camera->actor->animationId.uh != 0x76) ||
+                                camera->unk23E == 0x1B || (camera->controller->button & 0x10)) {
+                                camera->pressedButtons |= 0x10;
+                                camera->controller->button |= 0x10;
+                                camera->unk3D4->firstPersonView = D_80089524[camera->viewIndex];
                                 func_151C9BA0((u8 *)camera, camera->unk23E);
                                 angle = camera->unk_774;
                             } else {
                                 camera->unk3D4->unk198 = 0;
                                 camera->unk73C = 0;
-                                D_80089524[camera->unk23D] = 0;
-                                D_80089534[camera->unk23D] = 0;
+                                D_80089524[camera->viewIndex] = 0;
+                                D_80089534[camera->viewIndex] = 0;
                                 func_15127EB8(camera);
                             }
                         } else {
@@ -153,50 +153,50 @@ void func_15128CB0(struct108 *camera) {
                         }
                         func_15126138((u8 *)camera);
                         if (camera->unk5F0 & 2) {
-                            angle = camera->unk3D0->unk40 - 180.0f;
+                            angle = camera->actor->yaw - 180.0f;
                         }
-                        camera->unk37C = angle;
-                        camera->unk39C = angle * 0.017453292f;
-                        camera->unk2E0 = camera->unk2BC;
-                        camera->unk2EC = camera->position;
-                        camera->unk2C8 = camera->unk2BC;
-                        camera->unk304 = camera->position;
+                        camera->yaw = angle;
+                        camera->yawRadians = angle * 0.017453292f;
+                        camera->savedLookAt = camera->lookAt;
+                        camera->savedPosition = camera->position;
+                        camera->previousLookAt = camera->lookAt;
+                        camera->previousPosition = camera->position;
                         func_150A09D0(D_800BE9E4);
-                        func_150A11C4(&D_800CC2D0[camera->unk23D]);
+                        func_150A11C4(&D_800CC2D0[camera->viewIndex]);
                         func_1512E8E0(camera);
                         func_151287E0(camera, NULL, NULL);
                         func_151283B8(camera);
                         func_15126138((u8 *)camera);
                         camera->unk5F0 |= 4;
-                        camera->unk670 = 0.0f;
-                        camera->unk_678 = 0.0f;
+                        camera->focusFollowFraction = 0.0f;
+                        camera->focusFollowFractionVelocity = 0.0f;
                         camera->unk8ED = 1;
-                        camera->unk23C = 1;
-                        camera->unk674 = 1.0f;
+                        camera->snapUpdates = 1;
+                        camera->targetFocusFollowFraction = 1.0f;
                     } else {
-                        camera->unk36C = D_800BE728[camera->unk23D];
-                        camera->unk36A = D_800BE710[camera->unk23D];
+                        camera->controller = D_800BE728[camera->viewIndex];
+                        camera->pressedButtons = D_800BE710[camera->viewIndex];
                         func_15127FEC(camera, D_800C367C, D_800C3678);
-                        camera->unk23C = 0;
+                        camera->snapUpdates = 0;
                     }
                 }
                 break;
             case 8: {
                 CameraPacket *setting = command->data.packet;
 
-                camera->unk_3A4 = setting->unk_C;
+                camera->returnYaw = setting->returnYaw;
             } break;
             case 9:
-                camera->unk364 = *command->data.value;
+                camera->waterYOverride = *command->data.value;
                 break;
             case 10: {
                 CameraPacket *setting = command->data.packet;
 
-                camera->unk7F4.unk_40 = setting->unk_10;
-                if (setting->unk_C == 999.0f) {
-                    camera->unk7F4.unk_2C = camera->unk3D0->unk40 - 180.0f;
+                camera->blend.duration = setting->blendDuration;
+                if (setting->returnYaw == 999.0f) {
+                    camera->blend.endYaw = camera->actor->yaw - 180.0f;
                 } else {
-                    camera->unk7F4.unk_2C = setting->unk_C;
+                    camera->blend.endYaw = setting->returnYaw;
                 }
             } break;
             case 7: {
@@ -212,17 +212,17 @@ void func_15128CB0(struct108 *camera) {
                 camera->position.y = shot->position.y;
                 camera->position.z = shot->position.z;
                 if (shot->unk_0 == 0 || shot->unk_0 == 2) {
-                    camera->unk2A4.x = shot->unk_20;
-                    camera->unk2A4.y = shot->unk_24;
-                    camera->unk2A4.z = shot->unk_28;
-                    camera->unk19C = shot->unk_30;
-                    camera->unk1A0 = shot->unk_34;
-                    camera->unk1A4 = shot->unk_30;
-                    camera->unk1A8 = shot->unk_34;
-                    camera->unk2BC = camera->unk2A4;
-                    camera->unk_5EC = shot->unk_2C;
-                    camera->unk3A8 = 0.0f;
-                    camera->unk5E8 = 0.0f;
+                    camera->focus.x = shot->unk_20;
+                    camera->focus.y = shot->unk_24;
+                    camera->focus.z = shot->unk_28;
+                    camera->fovOffsetX = shot->unk_30;
+                    camera->fovOffsetY = shot->unk_34;
+                    camera->targetFovOffsetX = shot->unk_30;
+                    camera->targetFovOffsetY = shot->unk_34;
+                    camera->lookAt = camera->focus;
+                    camera->roll = shot->unk_2C;
+                    camera->pitchOffset = 0.0f;
+                    camera->yawOffset = 0.0f;
                     camera->unk38C = 0.0f;
                 } else {
                     offset = D_80089544;
@@ -235,70 +235,70 @@ void func_15128CB0(struct108 *camera) {
                     while (shot->unk_28 > 180.0f) {
                         shot->unk_28 -= 360.0f;
                     }
-                    camera->unk_5EC = shot->unk_20;
+                    camera->roll = shot->unk_20;
                     angle = shot->unk_24 * 0.017453292f;
                     offset.y = func_15047D60(angle) * -offset.z;
                     offset.z = func_15047C00(angle) * offset.z;
                     if (D_800DBFF4[0] != 0) {
-                        camera->unk37C = shot->unk_28;
-                        camera->unk380 = shot->unk_28;
-                        camera->unk39C = camera->unk37C * 0.017453292f;
-                        camera->unk3A0 = camera->unk380 * 0.017453292f;
+                        camera->yaw = shot->unk_28;
+                        camera->viewYaw = shot->unk_28;
+                        camera->yawRadians = camera->yaw * 0.017453292f;
+                        camera->viewYawRadians = camera->viewYaw * 0.017453292f;
                     } else {
-                        // RULE-EXCEPTION: interchangeable dead store, the else arm loads unk37C (lwc1 $f12,0x37C($s1) at 0x15129620) for the join; no else arm scores 660; angle or scale as the target also scores 0
-                        yaw = camera->unk37C;
+                        // RULE-EXCEPTION: interchangeable dead store, the else arm loads yaw (lwc1 $f12,0x37C($s1) at 0x15129620) for the join; no else arm scores 660; angle or scale as the target also scores 0
+                        yaw = camera->yaw;
                     }
-                    yaw = camera->unk37C;
-                    yaw += func_15048A70(camera->unk37C, shot->unk_28) * scale;
+                    yaw = camera->yaw;
+                    yaw += func_15048A70(camera->yaw, shot->unk_28) * scale;
                     yaw *= 0.017453292f;
                     offset.x = func_15047D60(yaw) * offset.z;
                     offset.z = func_15047C00(yaw) * offset.z;
                     offset.x += shot->position.x;
                     offset.y += shot->position.y;
                     offset.z += shot->position.z;
-                    camera->unk19C = shot->unk_2C;
-                    camera->unk1A0 = shot->unk_30;
-                    camera->unk1A4 = shot->unk_2C;
-                    camera->unk1A8 = shot->unk_30;
-                    camera->unk2A4.x = offset.x;
-                    camera->unk2A4.y = offset.y;
-                    camera->unk2A4.z = offset.z;
-                    camera->unk2BC = camera->unk2A4;
-                    camera->unk3A8 = 0.0f;
-                    camera->unk5E8 = 0.0f;
+                    camera->fovOffsetX = shot->unk_2C;
+                    camera->fovOffsetY = shot->unk_30;
+                    camera->targetFovOffsetX = shot->unk_2C;
+                    camera->targetFovOffsetY = shot->unk_30;
+                    camera->focus.x = offset.x;
+                    camera->focus.y = offset.y;
+                    camera->focus.z = offset.z;
+                    camera->lookAt = camera->focus;
+                    camera->pitchOffset = 0.0f;
+                    camera->yawOffset = 0.0f;
                     camera->unk38C = 0.0f;
                 }
                 if (D_800C35EA[shot->unk_4] == 1) {
-                    D_800C3648 = shot->unk_8;
-                    func_1510B128(camera->unk23D, camera->unk19C, camera->unk1A0, 1.0f, 0.0f);
+                    D_800C3648 = shot->fovOffset;
+                    func_1510B128(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f, 0.0f);
                 }
                 if (D_800DBFF4[0] != 0) {
                     func_1501B320(0);
                 }
                 if (D_800BEAC0 == 0) {
-                    func_1510E7A4((s32)&camera->unk_644, (s32)&camera->unk_648, &surface,
-                                 (s32)&camera->unk_360, (s32)&camera->unk_640, 0, camera->position.x,
+                    func_1510E7A4((s32)&camera->floorTriangle, (s32)&camera->floorVertices, &surface,
+                                 (s32)&camera->waterY, (s32)&camera->unk_640, 0, camera->position.x,
                                  camera->position.y, camera->position.z, camera->position.y, 0, 0, -10000.0f,
                                  camera->position.y);
                     func_151236D0((u8 *)camera);
                 }
             } break;
             case 1:
-                camera->unk6FC = command->data.point->unk_17;
+                camera->zoneSubtype = command->data.point->unk_17;
                 camera->unk_718 = command->data.point->unk_18.w;
                 camera->unk_71C = command->data.point->unk_1C.w;
                 camera->unk_704 = command->data.point->unk_20;
-                camera->unk70C = command->data.point->unk0;
-                camera->unk70E = command->data.point->unk_2;
-                camera->unk710 = command->data.point->unk4;
-                camera->unk712 = command->data.point->unk_6;
-                camera->unk_714 = command->data.point->unk_8;
-                camera->unk_716 = command->data.point->unk_A;
-                camera->unk720 = command->data.point->unk_28;
-                camera->unk724 = command->data.point->unk_24;
-                camera->unk728 = command->data.point->unk_30;
-                camera->unk72C = command->data.point->unk_2C;
-                camera->unk_6CC = 1;
+                camera->zoneX = command->data.point->x;
+                camera->zoneY = command->data.point->y;
+                camera->zoneZ = command->data.point->z;
+                camera->zoneRadius = command->data.point->halfWidth;
+                camera->unk_714 = command->data.point->height;
+                camera->unk_716 = command->data.point->halfDepth;
+                camera->zoneCosPitch = command->data.point->cosPitch;
+                camera->zoneSinPitch = command->data.point->sinPitch;
+                camera->zoneCosYaw = command->data.point->cosYaw;
+                camera->zoneSinYaw = command->data.point->sinYaw;
+                camera->zoneCommandReceived = 1;
                 break;
             default:
                 break;
@@ -309,9 +309,9 @@ void func_15128CB0(struct108 *camera) {
 
 void func_151298C0(struct108 *arg0, s32 arg1) {
     if (D_80089550 != 0) {
-        D_800DC028[arg0->unk23D].field_2 = 0;
-        D_800DC028[arg0->unk23D].field_4 = -1.0f;
-        D_800DC028[arg0->unk23D].field_8 = D_800A3610;
+        D_800DC028[arg0->viewIndex].field_2 = 0;
+        D_800DC028[arg0->viewIndex].field_4 = -1.0f;
+        D_800DC028[arg0->viewIndex].field_8 = D_800A3610;
     }
 }
 void func_15049148(void *, f32, void *);

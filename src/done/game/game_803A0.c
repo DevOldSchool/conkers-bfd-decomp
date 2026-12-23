@@ -12,7 +12,7 @@ void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 
 void func_15052EF0(struct127 *arg0) {
     arg0->immune = 0x64;
-    arg0->unk40 = ((f32)(s16)(arg0->unk7A + 0x4000) * 0.005493164f);
+    arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
     func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 
@@ -20,9 +20,9 @@ void func_15052F58(s32 arg0, s32 arg1) {
     struct127 *temp_v0;
 
     temp_v0 = &D_800CC2D0[arg0];
-    temp_v0->unk13C = 0;
-    temp_v0->unk218 = 0;
-    temp_v0->unk232 = arg1;
+    temp_v0->carriedActor = 0;
+    temp_v0->scriptCommand = 0;
+    temp_v0->scriptKey = arg1;
 }
 ActorAttachment *func_15033E84(struct127 *);
 void func_1506E5FC(void);
@@ -47,14 +47,14 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
     }
     actor = &D_800CC2D0[arg0->unk124];
     if (arg8 != 0 || (actor->y_position < arg0->y_position + arg1 * arg0->y_scale && actor->y_velocity < 0.0f)) {
-        arg0->unk13C = arg0->unk124 + 100;
+        arg0->carriedActor = arg0->unk124 + 100;
         if (arg9 != 0) {
             D_800D1580 = arg9;
             func_1506E5FC();
         }
-        actor->unk1CC = actor->y_position;
-        actor->unk76 = arg0->unk7A;
-        actor->unk31C->unk30 = 0;
+        actor->fallStartY = actor->y_position;
+        actor->moveAngle = arg0->facingAngle;
+        actor->extension->pullTicks = 0;
         if (arg0->interaction_state == 0x20) {
             // RULE-EXCEPTION: frame, the reference reserves a home at 0x34 above mode (sw $v1,0x30($sp) at 0x15053118) that no instruction touches; an unused local fills it too, and without one mode moves to 0x34 (score 8)
             f32 scale;
@@ -65,8 +65,8 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
             arg0->y_velocity = 0.0f;
             if (arg0->id == 0x48) {
                 if (subtype == 0x7A) {
-                    arg0->unk65 = arg0->unk124 + 1;
-                    arg0->unk5C = arg2;
+                    arg0->parentIndexPlusOne = arg0->unk124 + 1;
+                    arg0->parentJoint = arg2;
                     arg0->unk101 |= arg3;
                     func_1505E650((u8 *)actor, 5, 1.0f, 0.0f, 0.0f, 0.0f, 0);
                     func_15083568((s32)actor, 0x79, 1.0f, 0);
@@ -80,23 +80,23 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
                     mode = 0x81;
                 }
             }
-            actor->unk7A = actor->unk78 = actor->unk76 = arg0->unk7A;
+            actor->facingAngle = actor->targetAngle = actor->moveAngle = arg0->facingAngle;
             scale = 0.0054931640625f;
-            actor->unk40 = (f32)(s16)(actor->unk7A + 0x4000) * scale;
-            actor->unk31C->unk4E = mode;
+            actor->yaw = (f32)(s16)(actor->facingAngle + 0x4000) * scale;
+            actor->extension->unk4E = mode;
             actor->unk83 = 0;
             actor->disable_run = 0;
         } else {
-            actor->unk65 = D_800C3E78 + 1;
-            actor->unk5C = arg2;
+            actor->parentIndexPlusOne = D_800C3E78 + 1;
+            actor->parentJoint = arg2;
             actor->unk101 |= arg3;
             actor->disable_run = 0;
         }
         actor->immune = arg6;
-        actor->unk239 = arg7;
-        actor->unk31C->unk27 = 0;
-        arg0->unk232 = arg5;
-        arg0->unk218 = 0;
+        actor->hitRuleSet = arg7;
+        actor->extension->unk27 = 0;
+        arg0->scriptKey = arg5;
+        arg0->scriptCommand = 0;
         if (arg4 != 0) {
             func_1506160C((u8 *)actor, 1, 0, 0, 0);
             actor->unk101 |= 0x40;
@@ -129,15 +129,15 @@ void func_1505327C(u8 *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4) {
         arg0[0x232] = arg3;
         *(s32 *)(arg0 + 0x218) = 0;
         func_1505E650(actor, 0x32, 1.3f, 4.0f, 0.0f, 0.0f, 0);
-        D_800CC2D0[arg0[0x124]].unk31C->unk30 = 0x46;
-        D_800CC2D0[arg0[0x124]].unk31C->unk28 = *(f32 *)(arg0 + 0x14);
-        D_800CC2D0[arg0[0x124]].unk31C->unk2C = *(f32 *)(arg0 + 0x1C);
+        D_800CC2D0[arg0[0x124]].extension->pullTicks = 0x46;
+        D_800CC2D0[arg0[0x124]].extension->pullX = *(f32 *)(arg0 + 0x14);
+        D_800CC2D0[arg0[0x124]].extension->pullZ = *(f32 *)(arg0 + 0x1C);
         if (*(u8 **)(arg0 + 0x1D4) != NULL && arg4 != -1) {
             source = *(u8 **)(arg0 + 0x1D4) + (arg4 << 6);
             func_15043FF0(&position, (struct Game71240TransformSource *)source);
-            D_800CC2D0[arg0[0x124]].unk31C->unk28 = position.x;
-            D_800CC2D0[arg0[0x124]].unk31C->unk2C = position.z;
+            D_800CC2D0[arg0[0x124]].extension->pullX = position.x;
+            D_800CC2D0[arg0[0x124]].extension->pullZ = position.z;
         }
-        D_800CC2D0[arg0[0x124]].unk31C->unk27 = 1;
+        D_800CC2D0[arg0[0x124]].extension->unk27 = 1;
     }
 }

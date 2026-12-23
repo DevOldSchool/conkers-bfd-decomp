@@ -189,7 +189,7 @@ void func_1516AA70(Game197F20Camera *arg0) {
         }
         arg0->unk_1A = (10.0f - arg0->unk_18) / 10.0f * 255.0f;
         if (arg0->unk_18 == 0) {
-            arg0->unk_16 = arg0->config->unk_26;
+            arg0->unk_16 = arg0->config->countdownStart;
             arg0->state = 0x20;
             arg0->config->flags |= 0x4000;
         }
@@ -261,7 +261,7 @@ void func_1516AA70(Game197F20Camera *arg0) {
             }
             arg0->config->flags &= ~0x1000;
             D_800CC4B3[arg0->config->actorIndex * 0x32C] = 0;
-            player->unk_6CC = 0;
+            player->zoneCommandReceived = 0;
             arg0->config->count = 0;
             func_1516972C(arg0);
         }
@@ -302,7 +302,7 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
     // and never used. The ROM has no instruction for these reads; it only reserves two homes that no instruction touches
     // (frame 0x98) and keeps the converted D_8009055C[3] and [4] in $f0 and $f2 and the camera width in $f14. The same reads
     // next to the D_800D2DA8 store give the same bytes, so the names and the position are a guess. Without them the frame is
-    // 0x90 (score 1067); declared but unread scores 135. The rule checker does not flag them.
+    // 0x90 (score 1067); declared but unread scores 135.
     f32 texWidth = D_8009055C[3];
     f32 texHeight = D_8009055C[4];
 
@@ -612,7 +612,7 @@ void func_1516CC58(Game197F20Camera *arg0) {
         scale = *config->y * 0.01f;
         scale = 1.0f - scale;
         arg0->y = D_800BE628->height * scale;
-        value = *config->unk_20 * 0.01f;
+        value = *config->anglePercent * 0.01f;
         value = (value < 0.0f) ? 0.0f : ((value > 1.0f) ? 1.0f : value);
         value = 70.0f * value + 55.0f;
         value *= 0.017453292f;
@@ -625,7 +625,7 @@ void func_1516CC58(Game197F20Camera *arg0) {
         if (arg0->initialised == 0) {
             arg0->baseX = x;
             arg0->baseY = y;
-            arg0->yaw = ((f32 (*)[0x32C / 4])&D_800CC310)[arg0->config->actorIndex][0] - D_800DBFF0->unk37C - 180.0f;
+            arg0->yaw = ((f32 (*)[0x32C / 4])&D_800CC310)[arg0->config->actorIndex][0] - D_800DBFF0->yaw - 180.0f;
             arg0->initialised = 1;
         }
         value = arg0->yaw;

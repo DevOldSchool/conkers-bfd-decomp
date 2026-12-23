@@ -554,9 +554,9 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                 if (player->unk3D4->unk6B >= 4) {
                     continue;
                 }
-                obj = player->unk3D0;
+                obj = player->actor;
                 if (obj->y_position + 40.0f < pos[1]) {
-                    dy = obj->y_position + obj->unkE6 - pos[1];
+                    dy = obj->y_position + obj->collisionHalfHeight - pos[1];
                     dz = obj->z_position - pos[2];
                     // RULE-EXCEPTION: in-place update, the reference squares dz, then adds the x and y squares to it (0x1511C084 mul.s $ft1,$fv1,$fv1; 0x1511C08C add.s $fa1,$ft1,$ft0); one expression scores 190, the x and y squares first 545 (float registers only)
                     distSq = dz * dz;
@@ -570,7 +570,7 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
         }
         if (actor == NULL && (mode == 2 || mode == 1)) {
             for (i = 0; i < D_8008FD8C; i++) {
-                if (D_800CC2D0[i].unk31C->unk6B != 0) {
+                if (D_800CC2D0[i].extension->unk6B != 0) {
                     actor = &D_800CC2D0[i];
                     break;
                 }
@@ -592,9 +592,9 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                 }
                 if (actor != NULL) {
                     if (timer != 0) {
-                        actor->unk31C->unk6B = 1;
+                        actor->extension->unk6B = 1;
                     } else {
-                        actor->unk31C->unk6B = 2;
+                        actor->extension->unk6B = 2;
                     }
                 }
                 if (timer != 0) {
@@ -613,26 +613,26 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                         mode = 3;
                         count = 0;
                         if (actor != NULL) {
-                            actor->unk31C->unk6B = 0;
+                            actor->extension->unk6B = 0;
                         }
                         func_10010F88(0x1A5, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 0x5DC, 0xDAC);
                     }
                 }
                 // RULE-EXCEPTION: repeated stores, the reference writes the link position here (0x1511C36C) and again after the branch (0x1511C430); without these 8053
                 if (actor != NULL) {
-                    actor->unk31C->unk_6C = pos[0];
-                    actor->unk31C->unk_6E = pos[1];
-                    actor->unk31C->unk_70 = pos[2];
+                    actor->extension->unk_6C = pos[0];
+                    actor->extension->unk_6E = pos[1];
+                    actor->extension->unk_70 = pos[2];
                 }
             } else if (actor != NULL) {
-                if (count == 0 && actor->unk31C->unk6B == 0) {
+                if (count == 0 && actor->extension->unk6B == 0) {
                     timer = 50;
                     count++;
                 }
                 if (timer != 0) {
-                    actor->unk31C->unk6B = 3;
-                } else if (actor->unk31C->unk6B == 3) {
-                    actor->unk31C->unk6B = 4;
+                    actor->extension->unk6B = 3;
+                } else if (actor->extension->unk6B == 3) {
+                    actor->extension->unk6B = 4;
                     count = 0;
                 }
                 if (timer != 0) {
@@ -644,9 +644,9 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                 }
             }
             if (actor != NULL) {
-                actor->unk31C->unk_6C = pos[0];
-                actor->unk31C->unk_6E = pos[1];
-                actor->unk31C->unk_70 = pos[2];
+                actor->extension->unk_6C = pos[0];
+                actor->extension->unk_6E = pos[1];
+                actor->extension->unk_70 = pos[2];
             }
         } else if (flag8 == 0 || mode == 1) {
             if (arg0->y < target) {
@@ -664,7 +664,7 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                 }
             }
             if (actor != NULL) {
-                actor->unk31C->unk6B = 0;
+                actor->extension->unk6B = 0;
             }
         }
         arg0->count = count;
@@ -1482,14 +1482,14 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
     if (state->mode < 3 && !blocked) {
         for (i = 0; i < D_8008FD8C; i++) {
             player = &D_800CC2D0[i];
-            if (player->interaction_state == 0 || player->health <= 0 || player->unk127 == 0xFF) {
+            if (player->interaction_state == 0 || player->health <= 0 || player->playerIndex == 0xFF) {
                 continue;
             }
-            if (player->unk300 == 0) {
+            if (player->moved == 0) {
                 continue;
             }
-            if ((arg0->unk_84 == 1 && player->unk_128 != 0) || (arg0->unk_84 == 2 && player->unk_128 == 0) ||
-                (arg0->unk_84 == 3 && (player->unk_128 & 1))) {
+            if ((arg0->unk_84 == 1 && player->team != 0) || (arg0->unk_84 == 2 && player->team == 0) ||
+                (arg0->unk_84 == 3 && (player->team & 1))) {
                 continue;
             }
             if (attack != -1 && func_1503195C(player, attack, 0) != NULL) {
@@ -1497,14 +1497,14 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
             }
             radius = 100.0f;
             dist = (arg0->unk_10 - player->x_position) * (arg0->unk_10 - player->x_position) + (arg0->unk_14 - player->z_position) * (arg0->unk_14 - player->z_position);
-            size = (player->unk31C->unk_1AF & 0xFF) * 0.015625f;
-            if (player->unk31C->unk84 != 0) {
+            size = (player->extension->unk_1AF & 0xFF) * 0.015625f;
+            if (player->extension->computerControlled != 0) {
                 size *= 1.4f;
             }
             radius *= size;
             if (dist < radius * radius) {
                 func_1507C3E0(player, &height, &width, &depth);
-                if (arg0->unk_12 < player->unk_17C && player->y_position < arg0->unk_12 + radius &&
+                if (arg0->unk_12 < player->ceilingY && player->y_position < arg0->unk_12 + radius &&
                     arg0->unk_12 - radius < player->y_position + height) {
                     arg0->unk_80 = player->unique_id;
                     state->mode = 3;

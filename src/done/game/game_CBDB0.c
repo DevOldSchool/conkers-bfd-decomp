@@ -108,7 +108,7 @@ s32 func_1509E900(s32 arg0, s32 arg1, GameCBDB0Query *arg2) {
     case 10:
         object->update = D_80088C90[args[2]].update;
         object->contact = D_80088C90[args[2]].contact;
-        object->unk_92 = D_80088C90[args[2]].unk_08;
+        object->contactForAllActors = D_80088C90[args[2]].unk_08;
         break;
     case 11:
         func_15173C90(args[2], args[3], object->objectId);

@@ -22,7 +22,7 @@ s32 func_15146890(f32 *arg0, struct127 *arg1, s32 arg2, u8 arg3) {
     } else {
         var_a1 = 0x17;
     }
-    func_15142314(arg1->unk1D4, var_a1, arg0);
+    func_15142314(arg1->jointMatrices, var_a1, arg0);
     if (arg2 == 0) {
         return 1;
     }
@@ -72,60 +72,34 @@ s32 func_15146970(u32 arg0, void *arg1) {
         return -1;
     }
 }
-typedef struct Game173D40RawVec3 {
-    s32 values[3];
-} Game173D40RawVec3;
-
-typedef struct Game173D40Effect {
-    s32 field0;
-    s32 field4;
-    Game173D40RawVec3 position;
-    f32 field14;
-    f32 field18;
-    s16 field1C;
-    s16 field1E;
-    s16 field20;
-    s16 field22;
-    f32 field24;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    f32 field38;
-    s8 field3C;
-    u8 pad3D;
-    s16 field3E;
-    s16 field40;
-} Game173D40Effect;
-
-void func_15150F90(Game173D40Effect *, u8, u8, s32);
+void func_15150F90(ParticleBurstConfig *, u8, u8, s32);
 
 void func_15146A98(struct127 *arg0, s32 arg1, s32 arg2) {
-    Game173D40RawVec3 position;
-    Game173D40Effect effect;
+    Vec3f position;
+    ParticleBurstConfig effect;
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     func_15146890((f32 *)&position, arg0, 0, (u8)arg1);
-    effect.field0 = 5;
-    effect.field4 = 0x16;
+    effect.countBase = 5;
+    effect.countRange = 0x16;
     effect.position = position;
-    effect.field14 = 0.024999999f;
-    effect.field18 = 0.0199f;
-    effect.field1C = 0;
-    effect.field1E = 0xFF;
-    effect.field20 = -0x14;
-    effect.field22 = 0xE;
-    effect.field3C = 3;
-    effect.field3E = 0x19;
-    effect.field40 = 0x19;
-    effect.field24 = 6.0f;
-    effect.field28 = 3.0f;
-    effect.field2C = 7.9760003f;
-    effect.field30 = -0.40300003f;
-    effect.field34 = 0.284f;
-    effect.field38 = 0.95355f;
+    effect.scaleBase = 0.024999999f;
+    effect.scaleRange = 0.0199f;
+    effect.angleBase = 0;
+    effect.angleRange = 0xFF;
+    effect.pitchBase = -0x14;
+    effect.pitchRange = 0xE;
+    effect.kind = 3;
+    effect.lifeBase = 0x19;
+    effect.lifeRange = 0x19;
+    effect.speedBase = 6.0f;
+    effect.speedRange = 3.0f;
+    effect.spin = 7.9760003f;
+    effect.gravityBase = -0.40300003f;
+    effect.gravityRange = 0.284f;
+    effect.damping = 0.95355f;
     func_15150F90(&effect, 0, 0xFF, 1);
 }
 void func_15146BF8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -163,12 +137,12 @@ void func_15146D60(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     s32 work[9];
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
         func_15141F78(0xA, work, (f32)arg2 * 0.011764706f,
-                      (u32)(arg0->unk40 * 0.7111111f) & 0xFF,
+                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
     }
 }
@@ -226,7 +200,7 @@ void func_15147040(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 coordinates[3];
     s16 sp42;
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     func_15146890(coordinates, arg0, 0, (u8)arg1);
@@ -319,7 +293,7 @@ void func_15147318(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     s32 work[9];
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
@@ -328,7 +302,7 @@ void func_15147318(struct127 *arg0, s32 arg1, s32 arg2) {
         }
         func_15141F78(D_8008FD04[0]() & 0xFF, work,
                       (f32)arg2 * 0.0076923077f,
-                      (u32)(arg0->unk40 * 0.7111111f) & 0xFF,
+                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
     }
 }
@@ -337,13 +311,13 @@ void func_15147478(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     s32 work[9];
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
         func_15141F78(D_8008FD1C() & 0xFF, work,
                       (f32)arg2 * 0.0076923077f,
-                      (u32)(arg0->unk40 * 0.7111111f) & 0xFF,
+                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
         if (arg2 >= 0x73) {
             func_15142180(6, position, work[6], 1.0f, 1.0f);
@@ -355,13 +329,13 @@ void func_151475D8(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     s32 work[9];
 
-    if (arg0->unk1D4 == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
         func_15141F78(D_8008FD30() & 0xFF, work,
                       (f32)arg2 * 0.0076923077f,
-                      (u32)(arg0->unk40 * 0.7111111f) & 0xFF,
+                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
         if (arg2 >= 0x73) {
             func_15142180(0xB, position, work[6], 1.0f, 1.0f);

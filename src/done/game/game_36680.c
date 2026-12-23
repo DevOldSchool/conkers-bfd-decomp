@@ -64,7 +64,7 @@ void func_15009334(u32 index) {
     PointLight *light;
     s32 callback;
 
-    type = D_800D3098[index].unk_15 >> 2;
+    type = D_800D3098[index].kindAndShape >> 2;
     switch (type) {
     case 9:
     case 10:
@@ -73,7 +73,7 @@ void func_15009334(u32 index) {
         bgr[2] = color & 0xFF;
         bgr[1] = (color >> 8) & 0xFF;
         bgr[0] = (color >> 16) & 0xFF;
-        D_800D3098[index].unk_16 |= 4;
+        D_800D3098[index].flags |= 4;
         switch (type) {
         case 10:
             func_1515D4D4(bgr[2], bgr[1], bgr[0], 0);
@@ -82,9 +82,9 @@ void func_15009334(u32 index) {
             }
             break;
         case 9:
-            x = D_800D3098[index].unk0;
-            y = D_800D3098[index].unk_2;
-            z = D_800D3098[index].unk4;
+            x = D_800D3098[index].x;
+            y = D_800D3098[index].y;
+            z = D_800D3098[index].z;
             settings = (D_800D3098[index].unk_1C.w >> 8) & 0xFF;
             strength = (D_800D3098[index].unk_18.w >> 24) & 0x7F;
             enabled = (D_800D3098[index].unk_18.w >> 31) & 1;
@@ -659,8 +659,8 @@ u32 func_1500AF08(u32 arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4,
                   s16 arg5, s32 arg6, u8 arg7, s32 arg8) {
     s16 scale;
 
-    if (arg0 >= D_800B0DF0->unk_18 - 1) {
-        return D_800B0DF0->unk_18 - 1;
+    if (arg0 >= D_800B0DF0->maxGroundSprites - 1) {
+        return D_800B0DF0->maxGroundSprites - 1;
     }
     D_800DDD18[arg0].x = arg3;
     D_800DDD18[arg0].y = arg4;
@@ -879,14 +879,14 @@ void func_1500BEC0(void) {
     u8 *frames;
 
     func_1500BE68();
-    if (D_800B0DF0->unk_18 != 0 && (D_800BE9F0 != 6 || D_80038080 != 0) && D_800BE9F0 != 0x1D) {
+    if (D_800B0DF0->maxGroundSprites != 0 && (D_800BE9F0 != 6 || D_80038080 != 0) && D_800BE9F0 != 0x1D) {
         i = 0;
         choice = (Game36680ResourceChoice *)D_800BE4A0;
         for (; i < 15; i++) {
             func_1500AD84(i, choice->id, choice->flags);
             choice++;
         }
-        D_800DDD18 = func_10003C40(D_800B0DF0->unk_18 * sizeof(GroundSprite), 1, 2, 0);
+        D_800DDD18 = func_10003C40(D_800B0DF0->maxGroundSprites * sizeof(GroundSprite), 1, 2, 0);
         func_1510F800(0);
         if (D_800DBE5C != 0) {
             for (i = 0; i < D_800DBE4C; i++) {

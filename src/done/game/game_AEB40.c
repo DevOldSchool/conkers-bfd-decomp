@@ -115,8 +115,8 @@ void func_15081690(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
         if (actor->interaction_state == 0) {
             continue;
         }
-        if (actor->unk65 != 0) {
-            map[actor->unk65 - 1] = i + 1;
+        if (actor->parentIndexPlusOne != 0) {
+            map[actor->parentIndexPlusOne - 1] = i + 1;
         }
     }
     if (arg9 == 0 && func_150AC9C0(arg1, arg2, arg3, arg4, arg5, arg6, &sp124, arg7->surface, &sp120, &sp11C, &sp118, &dist, &sp8C, &arg7->field_60, 0.0f) != 0 && dist < arg8) {
@@ -194,14 +194,14 @@ s32 func_15081C20(void *arg0, void *arg1, struct127 *arg2,
     f32 world[3];
 
     world[0] = arg2->x_position;
-    world[1] = arg2->y_position + (f32)arg2->unkD6;
+    world[1] = arg2->y_position + (f32)arg2->hitCenterY;
     world[2] = arg2->z_position;
     {
         f32 origin[3];
         f32 direction[3];
         f32 center[3];
-        f32 scale = arg2->unkDC;
-        f32 inverse = arg2->unkE0;
+        f32 scale = arg2->hitRadiusOverHeight;
+        f32 inverse = arg2->hitHeightOverRadius;
 
         origin[0] = ((f32 *)arg0)[0];
         origin[1] = ((f32 *)arg0)[1] * scale;
@@ -215,7 +215,7 @@ s32 func_15081C20(void *arg0, void *arg1, struct127 *arg2,
         center[0] = world[0];
         center[1] = world[1] * scale;
         center[2] = world[2];
-        if (func_151452C4(origin, direction, (Vec3f *)center, (f32)arg2->unkD2,
+        if (func_151452C4(origin, direction, (Vec3f *)center, (f32)arg2->hitRadius,
                            (Vec3f *)arg3, (Vec3f *)arg4, arg5, arg6) == 0) {
             return 0;
         }
@@ -275,8 +275,8 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
     s32 far;
 
     collide = 1;
-    if (arg0->unk31C != NULL) {
-        arg0->unk31C->unk1AA++;
+    if (arg0->extension != NULL) {
+        arg0->extension->attackCount++;
     }
     if (arg1->type == 0) {
         return 0;
@@ -364,11 +364,11 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
         if (D_800BE616 == 0 && (actor->id == 0x9F || actor->id == 0xA0) && arg1->dist > 1000.0f) {
             far = 1;
         }
-        if (arg1->field_58 == 10 && (actor->unk31C == NULL || ((GameAEB40NestedState *)actor->unk31C)->field_1AD == 0) && far == 0) {
+        if (arg1->field_58 == 10 && (actor->extension == NULL || ((GameAEB40NestedState *)actor->extension)->field_1AD == 0) && far == 0) {
             if (arg2 != 2 && arg2 != 0x12 && arg2 != 0xB && arg2 != 0xC) {
                 func_1507DE4C(actor);
-                if (actor->unk31C != NULL) {
-                    ((GameAEB40NestedState *)actor->unk31C)->field_1AD = 1;
+                if (actor->extension != NULL) {
+                    ((GameAEB40NestedState *)actor->extension)->field_1AD = 1;
                 }
                 if (actor->id == 0x80 && arg1->field_5A == 0 && arg1->normal.y < arg1->hit.y - 5.5f) {
                     func_15060A9C((func_150ADA20() & 7) + 0x2E3, actor);
@@ -411,9 +411,9 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
             spawn.x_position = arg1->hit.x;
             spawn.y_position = arg1->hit.y;
             spawn.z_position = arg1->hit.z;
-            spawn.unkB8 = pitch;
-            spawn.unk40 = yaw + 180.0f;
-            spawn.unkC4 = 0.0f;
+            spawn.pitch = pitch;
+            spawn.yaw = yaw + 180.0f;
+            spawn.roll = 0.0f;
             spawn.xz_scale = actor->xz_scale;
             spawn.y_scale = actor->y_scale;
             func_150335C8(&spawn, actor, effect2, arg1->field_56, 1, 0);
@@ -475,10 +475,10 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
                 if (D_800CC2D0[i].interaction_state == 0) {
                     continue;
                 }
-                if (D_800CC2D0[i].unk127 == 0xFF) {
+                if (D_800CC2D0[i].playerIndex == 0xFF) {
                     continue;
                 }
-                if ((1 << D_800CC2D0[i].unk127) & D_800D2138.playerMask) {
+                if ((1 << D_800CC2D0[i].playerIndex) & D_800D2138.playerMask) {
                     dx = D_800CC2D0[i].x_position - D_800D20FC[arg0].x;
                     dz = D_800CC2D0[i].z_position - D_800D20FC[arg0].z;
                     // RULE-EXCEPTION: in-place update, the reference squares dx and dz in their own registers (0x150827C8 mul.s $f0,$f0,$f0); dx * dx + dz * dz scores 30
@@ -536,7 +536,7 @@ void func_1508295C(s32 arg0, s32 arg1, s32 arg2) {
 void func_150829D8(struct127 *arg0) {
     arg0->unkF8 &= 0xF7FFFFFD;
     arg0->unkF8 |= 4;
-    if ((arg0->unk31C != 0) && (((GameAEB40NestedState *)arg0->unk31C)->field_56 == 0)) {
+    if ((arg0->extension != 0) && (((GameAEB40NestedState *)arg0->extension)->field_56 == 0)) {
         switch (D_800BE9F0) {
             case 0:
             case 10:
@@ -611,67 +611,67 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         } else {
             D_800D210C[arg1] = index + 0x81;
         }
-        actor->unk13F = arg1;
+        actor->spawnIndex = arg1;
         if (arg1 < D_8008FD8C) {
-            actor->unk127 = arg1;
+            actor->playerIndex = arg1;
         } else {
-            actor->unk127 = 0xFF;
+            actor->playerIndex = 0xFF;
         }
     }
-    actor->unk144 = arg0;
-    func_15084488((u8 *)arg0, actor->unk13F, arg3);
+    actor->spawnRecord = arg0;
+    func_15084488((u8 *)arg0, actor->spawnIndex, arg3);
     if ((index < D_8008FD8C) || (model == 0x98) || (model == 0x28)) {
-        actor->unk31C = (struct126 *)func_10003C40(0x1C0, 1, 0, 0);
-        func_100226F0(actor->unk31C, 0x1C0);
-        ((GameAEB40NestedState *)actor->unk31C)->unk_1B8 = 5.0f;
+        actor->extension = (struct126 *)func_10003C40(0x1C0, 1, 0, 0);
+        func_100226F0(actor->extension, 0x1C0);
+        ((GameAEB40NestedState *)actor->extension)->unk_1B8 = 5.0f;
     }
     actor->unique_id = arg0->id;
     actor->unk1D0 = 2;
     actor->xz_scale = arg0->xzScale;
     actor->y_scale = arg0->yScale;
-    actor->unk154 = arg0->xzScale;
-    actor->unk158 = arg0->yScale;
+    actor->targetXzScale = arg0->xzScale;
+    actor->targetYScale = arg0->yScale;
     actor->interaction_state = arg0->interactionState;
     actor->x_position = arg0->x;
     actor->y_position = arg0->y;
     actor->z_position = arg0->z;
     actor->unk212[0] = 0xFF;
-    actor->unk20F = 0xFF;
-    actor->unk_210 = 0xFF;
-    actor->unk211 = 0xFF;
-    actor->unk_128 = 0xFF;
+    actor->pathNode = 0xFF;
+    actor->previousPathNode = 0xFF;
+    actor->goalPathNode = 0xFF;
+    actor->team = 0xFF;
     actor->old_x_position = actor->x_position;
     actor->old_y_position = actor->y_position;
-    actor->unk1CC = actor->y_position;
+    actor->fallStartY = actor->y_position;
     actor->old_z_position = actor->z_position;
     // RULE-EXCEPTION: redundant condition; the reference tests the flags three times (andi 0x6 at 0x15082D48, andi 0x4 at 0x15082D50, andi 0x2 at 0x15082D58), cf. game_215960.c
     if ((arg0->spawnFlags & 6) || (arg0->spawnFlags & 4) || (arg0->spawnFlags & 2)) {
         func_1506160C((u8 *)actor, 4, 0, 0, 0);
     }
-    actor->unk232 = arg0->unk_D;
+    actor->scriptKey = arg0->scriptKey;
     if ((arg1 < D_8008FD8C) && (D_8008FE44[arg1] == -2)) {
-        actor->unk31C->unk84 = 1;
-        actor->unk232 = 1;
+        actor->extension->computerControlled = 1;
+        actor->scriptKey = 1;
     }
     {
         s32 low;
 
-        if (actor->unk127 != 0xFF) {
-            actor->unk_128 = func_151E5F64(actor->unk127);
-            actor->unk31C->grenade_count = D_800D2130;
-            ((GameAEB40NestedState *)actor->unk31C)->unk_1AF = 0x40;
-            ((GameAEB40NestedState *)actor->unk31C)->unk_1B0 = -1;
+        if (actor->playerIndex != 0xFF) {
+            actor->team = func_151E5F64(actor->playerIndex);
+            actor->extension->grenade_count = D_800D2130;
+            ((GameAEB40NestedState *)actor->extension)->unk_1AF = 0x40;
+            ((GameAEB40NestedState *)actor->extension)->unk_1B0 = -1;
         }
-        actor->health = arg0->unk_E & 0xF;
-        actor->unk1E5 = arg0->unk_F;
-        actor->unk1E6 = actor->unk1E5;
+        actor->health = arg0->healthAndFlags & 0xF;
+        actor->moveTurnStep = arg0->moveTurnStep;
+        actor->faceTurnStep = actor->moveTurnStep;
         actor->unk221 = 1;
-        actor->unk_23C = arg0->unk_1C;
-        actor->unk23D = arg0->unk_1D;
-        actor->unk76 = arg0->heading << 8;
-        actor->unk7A = actor->unk76;
-        actor->unk78 = actor->unk76;
-        actor->unk40 = (f32)(actor->unk76 + 0x4000) * 0.005493164f;
+        actor->defaultNearRange = arg0->defaultNearRange;
+        actor->sightRange = arg0->sightRange;
+        actor->moveAngle = arg0->heading << 8;
+        actor->facingAngle = actor->moveAngle;
+        actor->targetAngle = actor->moveAngle;
+        actor->yaw = (f32)(actor->moveAngle + 0x4000) * 0.005493164f;
         actor->unk140 = arg2;
         actor->gravity = 6.0f;
         actor->unkF8 = arg0->flags;
@@ -679,24 +679,24 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             actor->unk224 = actor->y_position;
         }
         if (actor->unkF8 & 0x10000000) {
-            actor->unk38 = actor->y_position - 500.0f;
+            actor->removeBelowY = actor->y_position - 500.0f;
         }
         if (actor->unkF8 & 0x800000) {
             D_800C67F0 = 1;
         }
-        actor->unk1E4 = arg0->unk_11;
-        actor->unk_66 = arg0->unk_10;
-        actor->unk_1DD[0] = 0x78;
-        actor->unk_1DD[1] = 0x78;
-        actor->unk_1DD[2] = 0x78;
+        actor->zoneSetId = arg0->zoneSetId;
+        actor->unk_66 = arg0->drawFlags;
+        actor->ambientColor[0] = 0x78;
+        actor->ambientColor[1] = 0x78;
+        actor->ambientColor[2] = 0x78;
         actor->unk_1E0[0] = 0xFF;
         actor->unk_1E0[1] = 0xFF;
         actor->unk_1E0[2] = 0xFF;
-        actor->unk23E = 4;
-        actor->unk246 = 1;
-        actor->unk247 = 0x64;
-        actor->unk248 = 0x64;
-        actor->unk1FC |= 2;
+        actor->arrivalDistance = 4;
+        actor->animationRateControl = 1;
+        actor->acceleration = 0x64;
+        actor->deceleration = 0x64;
+        actor->motionFlags |= 2;
         func_150839B8(actor, model, arg0);
         low = arg0->unk_13 & 0x7F;
         actor->unk92 = ((arg0->unk_13 & 0x80) << 8) | low;
@@ -711,11 +711,11 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (actor->unkF8 & 0x4000) {
         func_1503DA9C(actor, actor->id, 0, 0);
     }
-    if (arg0->unk_29) {
-        func_15083568((s32)actor, arg0->unk_29, 1.0f, 0);
+    if (arg0->attachmentSet) {
+        func_15083568((s32)actor, arg0->attachmentSet, 1.0f, 0);
     }
-    if (actor->unk127 != 0xFF) {
-        actor->health = func_150859AC(actor->unk127, 4);
+    if (actor->playerIndex != 0xFF) {
+        actor->health = func_150859AC(actor->playerIndex, 4);
         actor->unkB2 = D_800D2132;
         func_150829D8(actor);
         func_15083384((struct GameAEB40CommandState *)actor, func_150859AC(index, 1));
@@ -723,27 +723,27 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (((actor->unk_66 & 0xC) == 8) || ((actor->unk_66 & 0xC) == 0xC)) {
         func_150832AC((u8 *)actor);
     } else {
-        actor->unk_314 = 0;
+        actor->ambientLight = 0;
     }
-    actor->unk288 = func_15084CB0(model);
+    actor->soundTableIndex = func_15084CB0(model);
     if (D_800BE616 != 0) {
-        variant = func_151E5F64(actor->unk127);
+        variant = func_151E5F64(actor->playerIndex);
         if (variant >= 4) {
             variant = 3;
         }
         if (model == 0x3B) {
-            actor->unk_68[0] = variant + 1;
+            actor->textureIndex[0] = variant + 1;
         } else if (model == 0x77) {
-            actor->unk_68[0] = variant + 0x10;
+            actor->textureIndex[0] = variant + 0x10;
         }
     }
-    if ((D_80038080 == 0) && (D_800BE9F0 != 0x1D) && (arg0->unk_2E == 0xFF)) {
-        count = actor->unk2C9;
+    if ((D_80038080 == 0) && (D_800BE9F0 != 0x1D) && (arg0->keepModels == 0xFF)) {
+        count = actor->representationCount;
         if (count == 0) {
             count = 1;
         }
         for (i = 0; i < count; i++) {
-            D_800D2040[actor->unk_2C4[i]] = 0xFF;
+            D_800D2040[actor->representationModels[i]] = 0xFF;
         }
     }
     if (D_800BE9F0 == 0x1D) {
@@ -759,7 +759,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
     }
     if (found) {
-        actor->unk_260 = alloc = func_10003C40(0xC, 1, 0, 2);
+        actor->morphBlend = alloc = func_10003C40(0xC, 1, 0, 2);
         if (alloc != 0) {
             alloc->unk_08 = 0;
             alloc->unk_09 = 0xFF;
@@ -974,7 +974,7 @@ void func_150837D4(s32 arg0, s32 arg1, s32 arg2) {
     } else {
         ModelDescriptor *p;
 
-        *(f32 *)(state + 0xC8) = (f32)D_800D1C90[arg1]->unk_06;
+        *(f32 *)(state + 0xC8) = (f32)D_800D1C90[arg1]->modelOffsetY;
         func_15062BDC(state, *(f32 *)(state + 0x14C), *(f32 *)(state + 0x150));
         p = D_800D1C90[arg1];
         state[5] = p->unk_12;
@@ -1021,10 +1021,10 @@ void func_150839B8(void *actor, s32 modelIndex, SpawnRecord *spawnRecord) {
     if (value != 0xFF) {
         defaults = D_800D1C90[value];
         if (spawnRecord != 0) {
-            spawnOverride = spawnRecord->unk_2C;
+            spawnOverride = spawnRecord->drawDistance;
             value = spawnOverride;
             if (spawnOverride == 0) {
-                *(u16 *)((u8 *)actor + 0x10) = defaults->unk_2A;
+                *(u16 *)((u8 *)actor + 0x10) = defaults->drawDistance;
             } else if (value == 1) {
                 *(u16 *)((u8 *)actor + 0x10) = 0;
             } else {
@@ -1037,19 +1037,19 @@ void func_150839B8(void *actor, s32 modelIndex, SpawnRecord *spawnRecord) {
             *(u16 *)((u8 *)actor + 0x10) = 0;
         }
         *(u8 *)((u8 *)actor + 0x13B) = defaults->unk_39;
-        *(s8 *)((u8 *)actor + 0x2CB) = defaults->unk_33;
-        *(s32 *)((u8 *)actor + 0x2CC) = defaults->unk_34;
+        *(s8 *)((u8 *)actor + 0x2CB) = defaults->bounceFactor;
+        *(s32 *)((u8 *)actor + 0x2CC) = defaults->impactSound;
         *(u8 *)((u8 *)actor + 5) = defaults->unk_12;
-        *(u8 *)((u8 *)actor + 0x68) = defaults->unk_3B;
-        *(u8 *)((u8 *)actor + 0x69) = defaults->unk_3C;
-        *(s16 *)((u8 *)actor + 0x160) = defaults->unk_02;
+        *(u8 *)((u8 *)actor + 0x68) = defaults->texture0;
+        *(u8 *)((u8 *)actor + 0x69) = defaults->texture1;
+        *(s16 *)((u8 *)actor + 0x160) = defaults->shadowSize;
         if (defaults->linkedCount != 0) {
             *(u8 **)((u8 *)actor + 0x2C4) = D_80086CAC[defaults->linkedList];
             *(u8 *)((u8 *)actor + 0x2C8) = defaults->linkedCount;
         }
         *(u8 *)((u8 *)actor + 0x2C9) =
-            defaults->unk_38 + *(u8 *)((u8 *)actor + 0x2C8);
-        if (defaults->unk_29 != 0) {
+            defaults->extraLinkedCount + *(u8 *)((u8 *)actor + 0x2C8);
+        if (defaults->jointTable != 0) {
             func_15036C70(actor);
         }
     }
@@ -1076,51 +1076,51 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     actor->unkAB = arg3;
     actor->interaction_state = arg4;
     func_150615DC(actor);
-    actor->unk232 = 1;
+    actor->scriptKey = 1;
     actor->health = 1;
     actor->immune = 0xFF;
-    actor->unk65 = (parent - D_800CC2D0) + 1;
-    actor->unk5C = arg1;
+    actor->parentIndexPlusOne = (parent - D_800CC2D0) + 1;
+    actor->parentJoint = arg1;
     actor->unk123 = 1;
     actor->id = arg2;
     actor->unk_66 = parent->unk_66;
     // RULE-EXCEPTION: same-value store, the reference stores the cleared flags twice (0x15083BA0 and 0x15083BA4 sb $t0,0x66($s2)); a single `&=` scores 933, the statement written twice 565
     actor->unk_66 = (actor->unk_66 &= ~0x10);
-    actor->unk_1DD[0] = parent->unk_1DD[0];
-    actor->unk_1DD[1] = parent->unk_1DD[1];
-    actor->unk_1DD[2] = parent->unk_1DD[1];
+    actor->ambientColor[0] = parent->ambientColor[0];
+    actor->ambientColor[1] = parent->ambientColor[1];
+    actor->ambientColor[2] = parent->ambientColor[1];
     actor->unk_1E0[0] = parent->unk_1E0[0];
     actor->unk_1E0[1] = parent->unk_1E0[1];
     actor->unk_1E0[2] = parent->unk_1E0[2];
     if (arg6 == 0) {
         actor->xz_scale = 1.0f;
         actor->y_scale = 1.0f;
-        actor->unk154 = 1.0f;
-        actor->unk158 = 1.0f;
+        actor->targetXzScale = 1.0f;
+        actor->targetYScale = 1.0f;
     } else {
         actor->xz_scale = parent->xz_scale;
         actor->y_scale = parent->y_scale;
-        actor->unk154 = parent->unk154;
-        actor->unk158 = parent->unk158;
+        actor->targetXzScale = parent->targetXzScale;
+        actor->targetYScale = parent->targetYScale;
     }
     actor->unk101 = arg6;
     actor->unk_AC = arg5;
     func_1503D774(arg2, 0);
     if (arg5 & 1) {
         actor->unkF8 |= 0x4000;
-        actor->unk_270 = actor->xz_scale * (f32)D_800D1C90[arg2]->radius;
+        actor->scaledRadius = actor->xz_scale * (f32)D_800D1C90[arg2]->radius;
     }
     mode = 0;
     if (arg5 & 2) {
         mode = 1;
     }
     for (index = 0; index <= D_80082FA0; index++) {
-        actor->unk_304[index] = func_1515D480(1);
+        actor->viewLights[index] = func_1515D480(1);
     }
-    if (actor->unk_304[index - 1] != 0) {
-        actor->unk301[0] = 1;
+    if (actor->viewLights[index - 1] != 0) {
+        actor->lightCounts[0] = 1;
     }
-    actor->unk_314 = func_1515D440();
+    actor->ambientLight = func_1515D440();
     if (D_800C35EA[0] == 1) {
         restore = 1;
     } else {
@@ -1223,14 +1223,14 @@ s32 func_15084044(struct127 *arg0, s32 arg1) {
     u8 model;
     s32 failed;
 
-    parent = arg0->unk65;
+    parent = arg0->parentIndexPlusOne;
     if (parent != 0) {
-        config = D_800CC2D0[parent - 1].unk144;
+        config = D_800CC2D0[parent - 1].spawnRecord;
     } else {
-        config = arg0->unk144;
+        config = arg0->spawnRecord;
     }
-    model = arg0->unk_2C4[arg1];
-    mode = (config != NULL) ? config->unk_10 & 3 : 0;
+    model = arg0->representationModels[arg1];
+    mode = (config != NULL) ? config->drawFlags & 3 : 0;
     if (model == 0) {
         mode = 2;
     }
@@ -1305,7 +1305,7 @@ void func_1508434C(struct127 *arg0) {
     s32 index;
     s32 count;
 
-    count = arg0->unk2C9;
+    count = arg0->representationCount;
     if (count == 0) {
         count = 1;
     }
@@ -1326,7 +1326,7 @@ void func_150843AC(struct127 *arg0, s32 arg1) {
 
     if ((((s32 (*)[2])((u8 *)arg0 + 0x28C))[arg1][0] != 0) ||
         (((s32 (*)[2])((u8 *)arg0 + 0x28C))[arg1][1] != 0)) {
-        resource_index = arg0->unk_2C4[arg1];
+        resource_index = arg0->representationModels[arg1];
         for (i = 0; i < 2; i++) {
             resource = ((s32 (*)[2])((u8 *)arg0 + 0x28C))[arg1][i];
             if (resource == 0) {
@@ -1370,7 +1370,7 @@ void func_15084488(u8 *spawnRecord, s32 arg1, s32 arg2) {
         }
         modelOffset = 0;
         modelEntry = modelIndices;
-        modelCount += defaults->unk_38;
+        modelCount += defaults->extraLinkedCount;
         if (modelCount > 0) {
             do {
                 func_1503D774(*modelEntry, arg2);
@@ -1411,8 +1411,8 @@ void func_15084558(struct127 *arg0) {
 
     model = arg0->id;
     if (model != 0xFF && D_800D19A0[model] != NULL) {
-        count = arg0->unk2C9;
-        list = arg0->unk_2C4;
+        count = arg0->representationCount;
+        list = arg0->representationModels;
         func_1508434C(arg0);
         self = arg0 - D_800CC2D0;
         for (i = 0; i < count; i++) {
@@ -1432,8 +1432,8 @@ void func_15084558(struct127 *arg0) {
                 if (j != self) {
                     other = &D_800CC2D0[j];
                     if (other->interaction_state != 0 && other->id != 0xFF && other->unk5 != 2) {
-                        n = other->unk2C9;
-                        entries = other->unk_2C4;
+                        n = other->representationCount;
+                        entries = other->representationModels;
                         for (k = 0; k < n; k++) {
                             if (entries[k] == list[i]) {
                                 freeShared = 0;
@@ -1539,13 +1539,13 @@ void func_15084A18(void) {
             for (n = 0; n < 0x19; n++) {
                 actor = &D_800CC2D0[n];
                 if (*(s32 *)actor != 0) {
-                    for (j = 0; j < actor->unk2C9; j++) {
+                    for (j = 0; j < actor->representationCount; j++) {
                         for (k = 0; k < 2; k++) {
                             if (((void *(*)[2])((u8 *)actor + 0x28C))[j][k] == D_800D19A0[i]) {
                                 ((void *(*)[2])((u8 *)actor + 0x28C))[j][k] = NULL;
                             }
                         }
-                        if (i == actor->unk_2C4[j]) {
+                        if (i == actor->representationModels[j]) {
                             func_150843AC(actor, j);
                         }
                     }
@@ -1573,7 +1573,7 @@ void func_15084C30(struct127 *arg0) {
     f32 value;
 
     if (arg0->id == 0x94) {
-        local.ptr = arg0->unk2D0;
+        local.ptr = arg0->animation;
         value = (f32)(func_150ADA20() % (u32)(s32)*(f32 *)((u8 *)local.ptr + 0x18));
         *(f32 *)((u8 *)local.ptr + 8) = value;
     }

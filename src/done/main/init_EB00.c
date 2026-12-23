@@ -567,7 +567,7 @@ extern SoundArrayRecord D_80041FE0[];
 void func_80011624(SoundArrayRecord *, s32 *, s32, s32);
 s32 func_85083E0C(s32);
 
-u16 func_8000FA64(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume,
+u16 func_8000FA64(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, // volatile: the ROM keeps y in its home, sh $v0,0x32($sp) at 0x8000FB2C and lh $t0,0x32($sp) at 0x8000FB40; without it 2820
                   u16 farDistance, s16 nearDistance, void *callback,
                   s32 owner, s32 key, s32 flags, s32 cents) {
     s32 count;
@@ -858,7 +858,7 @@ void func_80010630(u16 sound, SoundOwnerState *owner, u32 volume,
             // test here, so its wording and position are a guess; without it 0x80010634 (sw $s1, 0x38($sp)) changes,
             // because volume stays in its stack home instead of $s1. The block is copied from func_80010344, which
             // tests (s32)volume; here volume is unsigned without the cast, so the test is always false and the
-            // compiler deletes the block (the ROM passes $zero for flags). ./conker rules does not flag this form.
+            // compiler deletes the block (the ROM passes $zero for flags).
             if (volume < 0) {
                 volume = -volume;
                 flags = 0x100;
@@ -1439,19 +1439,19 @@ void func_80011BB8(void) {
         for (index = 0; index <= D_80082FA0; index++) {
             struct108 *current = &D_800DBFF0[index];
 
-            if ((D_80082FA0 != 0) || (current->unk2C & 0x80000)) {
+            if ((D_80082FA0 != 0) || (current->movementMode & 0x80000)) {
                 D_80041F68[index].x0 = (s32)current->position.x;
                 D_80041F68[index].y4 = (s32)current->position.y;
                 D_80041F68[index].z8 = (s32)current->position.z;
             } else {
-                D_80041F68[index].x0 = (s32)current->unk2A4.x;
-                D_80041F68[index].y4 = (s32)current->unk2A4.y;
-                D_80041F68[index].z8 = (s32)current->unk2A4.z;
+                D_80041F68[index].x0 = (s32)current->focus.x;
+                D_80041F68[index].y4 = (s32)current->focus.y;
+                D_80041F68[index].z8 = (s32)current->focus.z;
             }
             D_80041F68[index].xC = (s32)current->position.x;
             D_80041F68[index].y10 = (s32)current->position.y;
             D_80041F68[index].z14 = (s32)current->position.z;
-            D_80041F68[index].field18 = current->unk380;
+            D_80041F68[index].field18 = current->viewYaw;
         }
         func_80011310();
         func_80011624(D_80041FE0, &D_80042760, 0, D_80042760);
