@@ -103,6 +103,8 @@ endif
 C_OBJS := $(patsubst src/%.c,$(BUILD_DIR)/src/%.o,$(C_SRCS))
 # Reviewed main tables and literal pools are external to their text units.
 PROFILE_MAIN_RODATA_SECTIONS_us := $(if $(filter $(BUILD_DIR)/src/done/main/init_2E50.o,$(C_OBJS)),.main_rodata_init_2e50) $(if $(filter $(BUILD_DIR)/src/done/main/init_11FA0.o,$(C_OBJS)),.main_rodata_init_11fa0) $(if $(filter $(BUILD_DIR)/src/done/main/init_49E0.o,$(C_OBJS)),.main_rodata_init_49e0)
+# The maintained assembly objects of main always supply their own data.
+PROFILE_MAIN_RODATA_SECTIONS_us += .main_rodata_asm_6240 .main_rodata_asm_71d0
 PROFILE_MAIN_RODATA_SECTIONS := $(strip $(PROFILE_MAIN_RODATA_SECTIONS_$(PROFILE)))
 PROFILE_MAIN_RODATA_SCRIPT_us := $(if $(PROFILE_MAIN_RODATA_SECTIONS),config/main/us-rodata.ld)
 PROFILE_MAIN_RODATA_SCRIPT := $(PROFILE_MAIN_RODATA_SCRIPT_$(PROFILE))
@@ -238,7 +240,7 @@ GAME_LIB_OBJECTS := $(addprefix lib/ultralib/build/G/libultra_rom/src/,\
 	gu/mtxutil.o \
 	io/visetspecial.o io/piread.o io/sirawdma.o io/crc.o io/controller.o \
 	io/pfsinit.o io/contreaddata.o io/pfsisplug.o io/contramread.o io/contramwrite.o \
-	os/settimer.o os/gettime.o libc/sprintf.o io/contpfs.o io/pfschecker.o)
+	os/settimer.o os/gettime.o os/parameters.o libc/sprintf.o io/contpfs.o io/pfschecker.o)
 GAME_RARE_OBJECTS := $(addprefix lib/libultrare/build/libultrare/io/,\
 	conteepread.o conteeplongread.o conteepprobe.o) \
 	lib/libultrare/build/libultrare/gu/rotate.o \
@@ -278,10 +280,6 @@ PROFILE_LIB_LDFLAGS_us := \
 	--defsym=__osDispatchThread=0x80007A38 \
 	--defsym=__osExceptionPreamble=0x100071D0 \
 	--defsym=osMapTLBRdb=0x80008120 \
-	--defsym=osTvType=0x80000300 \
-	--defsym=osRomBase=0x80000308 \
-	--defsym=osResetType=0x8000030C \
-	--defsym=osAppNMIBuffer=0x8000031C \
 	--defsym=__osPiDevMgr=0x8002AB50 \
 	--defsym=__osPiTable=0x8002AB6C \
 	--defsym=__osHwIntTable=0x8002AC70 \
@@ -326,7 +324,6 @@ PROFILE_LIB_LDFLAGS_us := \
 	--defsym=g_SndpVolumeTable=0x800428B8 \
 	--defsym=__conker_audio_fault_handler=0x80007DA0 \
 	--defsym=__conker_game_atan2f=0x850484A0 \
-	--defsym=__conker_default_fx_params=0x8002BBE0 \
 	--defsym=__conker_mp3_enabled=0x800E0E04 \
 	--defsym=__conker_mp3_make_samples=0x851F2E88 \
 	--defsym=__conker_audio_fx_pull=0x1001E530 \
@@ -1005,7 +1002,7 @@ profile-libs:
 		$(addprefix $(ULTRALIB_DIR)/build/G/libultra_rom/src/io/,$(addsuffix .o,ai aigetstat aisetfreq contpfs contramread contramwrite contreaddata controller crc epirawdma leodiskinit leointerrupt pfschecker pfsinit pfsisplug piacs pidma pigetcmdq pigetstat pirawdma pirawread si siacs sirawdma sirawread sirawwrite sp spgetstat sprawdma spsetpc spsetstat sptaskyield sptaskyielded vi viblack vigetcurrcontext vigetcurrframebuf vigetnextframebuf visetevent visetmode viswapbuf viswapcontext)) \
 		$(addprefix $(ULTRALIB_DIR)/build/G/libultra_rom/src/libc/,$(addsuffix .o,bcopy bzero ldiv ll string xlitob)) \
 		$(addprefix $(ULTRALIB_DIR)/build/G/libultra_rom/src/gu/,$(addsuffix .o,libm_vals sinf sqrtf)) \
-		$(addprefix $(ULTRALIB_DIR)/build/G/libultra_rom/src/os/,$(addsuffix .o,createmesgqueue destroythread getcount getsr getthreadpri gettime interrupt invaldcache invalicache jammesg maptlb probetlb recvmesg sendmesg setcompare seteventmesg setfpccsr sethwinterrupt setintmask setsr setthreadpri settimer startthread stopthread thread timerintr unmaptlb virtualtophysical writebackdcache writebackdcacheall)) \
+		$(addprefix $(ULTRALIB_DIR)/build/G/libultra_rom/src/os/,$(addsuffix .o,createmesgqueue destroythread getcount getsr getthreadpri gettime interrupt invaldcache invalicache jammesg maptlb parameters probetlb recvmesg sendmesg setcompare seteventmesg setfpccsr sethwinterrupt setintmask setsr setthreadpri settimer startthread stopthread thread timerintr unmaptlb virtualtophysical writebackdcache writebackdcacheall)) \
 		$(addprefix $(ULTRALIB_DIR)/build/G/libultra_rom/src/vimodes/,$(addsuffix .o,vimodepallan1 vimodempallan1 vimodentsclan1)) \
 		"$(PROFILE_LIB_DIR_us)/libultra-members/initialize.o"
 	rm -f "$(PROFILE_LIB_GD_us)"
@@ -1060,7 +1057,7 @@ profile-libs:
 		lib/libultrare/build/libultrare/audio/n_resample.o \
 		lib/libultrare/build/libultrare/audio/n_resample2.o \
 		lib/libultrare/build/libultrare/libc/xldtob.o \
-		$(addprefix lib/libultrare/build/libultra/os/,$(addsuffix .o,exceptasm_data syncputchars_data)) \
+		$(addprefix lib/libultrare/build/libultra/os/,$(addsuffix .o,exceptasm_data)) \
 		$(addprefix lib/libultrare/build/libultrare/audio/,$(addsuffix .o,n_synaddplayer n_synsetpriority n_cspplay n_cspstop n_synstopvoice n_synfreevoice n_synsetvol n_synsetpitch n_cspsetpan n_cspsetseq n_cspsetvol n_syndelete n_sl n_cspsendmidi n_synallocfx n_synfx n_synfilter11 n_synfilter12 n_synfilter13 n_synsetpan n_synstartvoiceparam n_event n_synallocvoice n_cseqnextdelta))
 
 game-libs:

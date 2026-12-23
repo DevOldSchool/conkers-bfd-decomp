@@ -136,12 +136,12 @@ segments:
       - [0x214F0, lib, libultrare, n_load, .text]
       - [0x22040, lib, libultrare, n_resample2, .text]
       - [0x22460, lib, libultrare, n_resample, .text]
-      # Zero-filled tail outside the adjacent exact library objects; no C credit.
-      # Evidence: docs/evidence/data-layout/main_text_zero_tail_226b0.md
-      - {start: 0x226B0, type: data, name: main/data/padding_226B0, linker_section_order: .text}
       # Reviewed stock and Rare-modified libultra object boundaries. Link archive members
       # where GNU ld accepts the object and all referenced sections are mapped;
       # every comparison range remains raw ASM in config/reference/us.yaml.
+      # parameters.o: the SDK's boot-parameter addresses and its 64 zero bytes of text.
+      # Evidence: docs/evidence/data-layout/main_text_zero_tail_226b0.md
+      - [0x226B0, lib, libultra_2_0G, parameters, .text]
       - [0x226F0, lib, libultra_2_0G, bzero, .text]
       - [0x22790, lib, libultra_2_0G, initialize, .text]
       - [0x22A30, lib, libultra_2_0G, setsr, .text]
@@ -230,12 +230,10 @@ segments:
       - [0x2AAD0, data]
       - [0x2AAF0, lib, libultrare, xprintf, .data]
       - [0x2AB40, data]
-      - [0x2B9D0, lib, libultrare, syncputchars_data, .data]
-      - [0x2B9E0, data]
       - [0x2BA20, lib, libultrare, n_sndplayer, .data]
       - [0x2BA40, lib, libultrare, n_sl, .data]
       - [0x2BA50, lib, libultrare, n_csplayer, .data]
-      - [0x2BBE0, data]
+      - [0x2BBE0, lib, libultrare, n_drvrNew, .data]
       - [0x2BC10, lib, libultrare, n_env, .data]
       - [0x2BD10, lib, libultra_2_0G, initialize, .data]
       - [0x2BD30, lib, libultra_2_0G, xlitob, .data]

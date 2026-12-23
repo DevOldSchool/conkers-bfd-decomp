@@ -7,7 +7,7 @@ Nintendo 64 library code builds from `lib/`, separately from Conker-specific
 
 | Area | Audited bytes | Exact CPU library text | Reviewed source units | Known data/padding | Classified | Unresolved |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Main CPU `0x1050:0x290D0` | 163,968 | 98,512 | 65,392 | 64 | 163,968 (100%) | 0 |
+| Main CPU `0x1050:0x290D0` | 163,968 | 98,576 | 65,392 | 0 | 163,968 (100%) | 0 |
 | Game overlay `0x0:0x1FA130` | 2,072,880 | 48,720 | 2,022,064 | 2,096 | 2,072,880 (100%) | 0 |
 
 **Boundary ownership is separate from matching C.** Main has 31 reviewed
@@ -16,9 +16,10 @@ families, not a claim that every original filename or compilation unit has
 been recovered. ASM-backed members can have reviewed ownership without a C
 implementation. See generated [implementation progress](progress.md) for matches.
 
-- **Main:** reviewed source units plus exact library text cover 163,904 bytes
-  (99.9610% of the audited CPU interval). Separately classifying the 64-byte
-  zero tail brings classification to 100%; it earns no function credit.
+- **Main:** reviewed source units plus exact library text cover all 163,968
+  bytes of the audited CPU interval. The 64 zero bytes at `0x226B0` are the
+  text of the SDK member `parameters.o`
+  ([record](evidence/data-layout/main_text_zero_tail_226b0.md)).
   Main source units remain canonically raw because mixed main C/ASM integration
   is not supported. Verified original assembly is excluded from C matches.
   See the [main boundary review](evidence/boundaries/main/main_boundary_residual_frontier.md).

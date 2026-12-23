@@ -66,6 +66,10 @@ def group_units(specs: list[dict], configs: list[dict], root: Path, output: Path
         if identity[0] == 'source':
             unit['source'] = identity[1]
             config['name'] = identity[1].removeprefix('src/')
+            # The code of a maintained assembly file is its own unit under
+            # the file's name; the file's data is reported beside it.
+            if identity[1].endswith('.s'):
+                config['name'] += '.data'
             config['metadata']['source_path'] = identity[1]
         elif identity[0] == 'sdk':
             config['name'] = f'{identity[1]}/sdk/{identity[2]}/{identity[3]}'

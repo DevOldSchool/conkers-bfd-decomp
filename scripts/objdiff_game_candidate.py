@@ -68,10 +68,15 @@ class Layout:
     piece per registered function and, for a reviewed rodata split, one
     ``.rodata`` piece per placed range.
     """
-    def __init__(self, pieces: dict[str, list[tuple[int, int, int]]], code_bias: int = 0):
+    def __init__(self, pieces: dict[str, list[tuple[int, int, int]]], code_bias: int = 0,
+                 declared: frozenset[str] = frozenset()):
         # Main objects store a code pointer's addend rebased to the 0x10000000
         # execution alias; ``code_bias`` is that constant part of the addend.
         self.code_bias = code_bias
+        # Symbols whose size the canonical symbol file states. The reference
+        # keeps that size and leaves zero padding after it anonymous, so the
+        # copy keeps the size the object states for them.
+        self.declared = frozenset(declared)
         self.pieces = {name: sorted(tuple(piece) for piece in items) for name, items in pieces.items()}
         for name, items in self.pieces.items():
             cursor = 0
@@ -81,12 +86,13 @@ class Layout:
                 cursor = offset + size
 
     @classmethod
-    def placed(cls, bases: dict[str, int], extents: dict[str, int], code_bias: int = 0) -> 'Layout':
+    def placed(cls, bases: dict[str, int], extents: dict[str, int], code_bias: int = 0,
+               declared: frozenset[str] = frozenset()) -> 'Layout':
         """One piece per section: its linked base and reviewed payload size."""
         if set(extents) - set(bases) or set(bases) - set(extents) - {'.text'}:
             raise AnnotationError('placed sections need both a base and an extent')
         return cls({name: [(0, extents.get(name, 0x100000000 - base), base)] for name, base in bases.items()},
-                   code_bias)
+                   code_bias, declared)
 
     def piece(self, section: str, offset: int) -> tuple[int, int, int] | None:
         for start, size, address in self.pieces.get(section, ()):
@@ -380,6 +386,12 @@ def resizes(obj: Elf, symbols: list[Symbol], layout: Layout) -> dict[int, tuple]
     byte in between is zero and unrelocated. The padding bytes then take part
     in the comparison; no byte is excluded. A recorded size that overruns the
     next object is cut back to it.
+
+    A symbol whose size the canonical symbol file declares is left as the
+    object states it: the reference gives it exactly the declared size and
+    keeps the padding after it as anonymous bytes, which objdiff still
+    compares as part of the section. If object and declaration disagree, the
+    two sizes differ in the comparison.
     """
     result = {}
     discovered: dict[int, set[int]] = {}
@@ -388,6 +400,8 @@ def resizes(obj: Elf, symbols: list[Symbol], layout: Layout) -> dict[int, tuple]
     for index, (name, value, size, info, other, section) in enumerate(obj.symbols):
         if (not name or info & 15 == 3 or not 0 < section < len(obj.names)
                 or obj.names[section] == '.text' or obj.names[section] not in layout.pieces):
+            continue
+        if name in layout.declared:
             continue
         piece = layout.piece(obj.names[section], value)
         if piece is None or piece[0] + piece[1] > obj.headers[section][5]:

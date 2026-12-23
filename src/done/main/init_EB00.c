@@ -334,10 +334,10 @@ void func_8000F248(s32 mode) {
     func_8000F1A8();
     if (mode == 4) {
         D_80041F54 = 0;
-        D_80041F58 = D_8002C3F8;
+        D_80041F58 = 0.01f;
     } else {
         D_80041F54 = 0x59D8;
-        D_80041F58 = D_8002C3FC;
+        D_80041F58 = 0.1f;
     }
     if (mode == 0x35) {
         D_80041FD9 = 0;
@@ -1384,7 +1384,7 @@ void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
                             if (temporary >= 0x16F) {
                                 ratio = 2.0f;
                             } else {
-                                unclampedRatio = D_8002C400 / (f32)(0x16F - temporary);
+                                unclampedRatio = 367.0f / (f32)(0x16F - temporary);
                                 ratio = unclampedRatio;
                                 if (unclampedRatio > 2.0f) {
                                     ratio = 2.0f;
@@ -1394,7 +1394,7 @@ void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
                             }
                             pitch.value *= ratio;
                             pitchDelta = pitch.value - record->pitch;
-                            pitch.value = record->pitch + pitchDelta * D_8002C404;
+                            pitch.value = record->pitch + pitchDelta * 0.3f;
                         }
                         start = pitch.bits;
                         if (pitch.value != record->pitch) {
@@ -1495,7 +1495,37 @@ typedef struct {
     u16 count;
 } SoundVariant;
 
-extern SoundVariant D_8002C240[][5];
+/* Five variants for each of 20 sound groups: first sound and how many to choose from. */
+const SoundVariant D_8002C240[20][5] = {
+    { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+    { { 602, 4 }, { 596, 4 }, { 600, 2 }, { 595, 1 }, { 683, 4 } },
+    { { 584, 4 }, { 588, 4 }, { 592, 2 }, { 594, 1 }, { 683, 4 } },
+    { { 624, 4 }, { 618, 4 }, { 622, 2 }, { 617, 1 }, { 683, 4 } },
+    { { 668, 4 }, { 662, 4 }, { 666, 2 }, { 661, 1 }, { 683, 4 } },
+    { { 573, 4 }, { 577, 4 }, { 581, 2 }, { 583, 1 }, { 683, 4 } },
+    { { 613, 4 }, { 607, 4 }, { 611, 2 }, { 606, 1 }, { 683, 4 } },
+    { { 679, 4 }, { 673, 4 }, { 677, 2 }, { 672, 1 }, { 683, 4 } },
+    { { 584, 4 }, { 588, 4 }, { 592, 2 }, { 594, 1 }, { 683, 4 } },
+    { { 635, 4 }, { 629, 4 }, { 633, 2 }, { 628, 1 }, { 683, 4 } },
+    { { 646, 4 }, { 640, 4 }, { 644, 2 }, { 639, 1 }, { 683, 4 } },
+    { { 646, 4 }, { 640, 4 }, { 644, 2 }, { 639, 1 }, { 683, 4 } },
+    { { 158, 1 }, { 158, 1 }, { 158, 1 }, { 158, 1 }, { 683, 4 } },
+    { { 602, 4 }, { 596, 4 }, { 600, 2 }, { 595, 1 }, { 683, 4 } },
+    { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
+    { { 657, 4 }, { 651, 4 }, { 655, 2 }, { 650, 1 }, { 683, 4 } },
+    { { 159, 0 }, { 159, 0 }, { 159, 0 }, { 159, 0 }, { 683, 4 } },
+    { { 657, 4 }, { 651, 4 }, { 655, 2 }, { 650, 1 }, { 683, 4 } },
+    { { 160, 0 }, { 160, 0 }, { 160, 0 }, { 160, 0 }, { 683, 4 } },
+    { { 646, 4 }, { 640, 4 }, { 644, 2 }, { 639, 1 }, { 683, 4 } },
+};
+
+/* 16-bit values that no code refers to. They lie between the variant table
+ * and this unit's float literals, so they are this unit's. Their type and
+ * purpose are not known; the last element may be alignment instead. */
+const u16 D_8002C3D0[20] = {
+    0, 10000, 7500, 11000, 9000, 11000, 22000, 16384, 9000, 11000,
+    9000, 9000, 16382, 9000, 9000, 9000, 9000, 9000, 0, 0,
+};
 s32 func_8510F8CC(s32);
 s32 func_8000F568(s32, s32);
 

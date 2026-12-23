@@ -788,6 +788,16 @@ def prepare_candidates(units: list[dict], *, output: Path | None = None) -> list
                 base.write_bytes(integrated.read_bytes())
                 unit['source'] = source.relative_to(ROOT).as_posix()
                 unit['candidate_origin'] = 'actual_build_object'
+            elif source and source.suffix == '.s':
+                # Data of a maintained assembly file of main: the candidate is
+                # the object the link takes, never a compile of the file as C.
+                relative = source.relative_to(ROOT).as_posix()
+                linked = ROOT / 'build/us/asm/us' / (data_boundaries.object_stem(relative) + '.o')
+                if unit.get('overlay', 'main') != 'main' or not linked.is_file():
+                    raise ValueError(f"{unit['key']}: missing maintained assembly object {linked}")
+                base.write_bytes(linked.read_bytes())
+                unit['source'] = relative
+                unit['candidate_origin'] = 'actual_build_object'
             elif source:
                 focused = directory / 'base.c'
                 focused.write_text(diff.GLOBAL_ASM_LINE.sub('', source.read_text()))

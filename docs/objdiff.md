@@ -209,6 +209,22 @@ Only zero-filled gaps are permitted. `coverage.json` records each gap's offsets
 and reconciles native symbol bytes plus excluded zero bytes with the complete
 mapped text size. No function is resized to include padding or improve a score.
 
+An SDK member's text without a label is counted the same way. `parameters.o`
+is 64 zero bytes of text with no symbol: the reference names only its first
+word, so the report counts 4 bytes and excludes 60 as zero fill, in main and
+in GAME. All 64 bytes are still linked from the archive member and compared in
+the image check. Until 2026-12-24 GAME's 64 bytes were an inventory function
+(`func_151EF000`, labelled with `size:0x40`) and were counted in full and
+unmatched; main's were always 4. Placing the member therefore changed the code
+total from 2,246,388 to 2,246,328 bytes and matched code from 2,246,000 to
+2,246,008. No rule counts an SDK section by its size: doing so for every SDK
+member would add the 960 zero bytes that 119 of the 174 members end with (120
+of them in the two `parameters.o`, the rest 4 to 12 bytes of alignment each).
+
+The data of a maintained assembly file of main is its own unit beside the
+file's code unit, named `main/init_6240.s.data`; its candidate is the object
+the link takes.
+
 Output is local under `build/us/objdiff-report/`:
 
 - `report.json`: the unmodified native objdiff v2 report.
@@ -377,6 +393,18 @@ base and earns no native credit; `validation.json` lists each proof under
 Linked GAME SDK members without a reviewed literal copy (`cosf.o`, `sinf.o`,
 `rotate.o`, `expf.o`, `logf.o`, `random.o`) get the same copy of their archive
 object, checked against the linked image in the same way.
+
+A symbol whose size `config/symbols/us.txt` declares is the exception to that
+reach, for completed main sources: the reference gives it exactly the declared
+size and keeps the zero padding after it as anonymous bytes, so the copy
+leaves the size the object states. (`D_8002B9F4`, the last object of
+`init_B1B0`'s `.data`, is 16 bytes in object and reference; stretched over the
+12 bytes of section padding it was 28 and the section scored 99.82%.) If
+object and declaration disagree, the copy does not adjust the size and the
+comparison shows the difference. Of the 13 main units with data only
+`init_B1B0` has declared symbols, and only its copy changes; four others
+(`init_1050`, `init_34E0`, `init_49E0`, `init_8F90`) keep the padded reach they
+need. GAME and debugger copies pass no declarations and are unchanged.
 
 Completed main sources (`src/done/main/`) get the same copy of their actual
 build object for their switch tables and statics. Their reviewed ranges lie in

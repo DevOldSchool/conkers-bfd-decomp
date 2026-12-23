@@ -3,3 +3,25 @@
 // Evidence: docs/evidence/data-layout/us_sdk_sound_symbols.md.
 rom:0x2BA2C reloc:MIPS_32 symbol:__conker_sound_player_storage
 rom:0x2BD70 reloc:MIPS_32 symbol:__osBaseTimer
+
+// init_B1B0's sequence table (0x8002B074, 150 entries of 16 bytes): the callback
+// word of 16 entries. Each is a function of that unit at the address the image
+// runs it at; the unit's C names them the same way (D_1000xxxx). Without a row
+// the disassembler names the word func_1000xxxx.
+// Evidence: docs/evidence/data-layout/main_unit_data.md.
+rom:0x2B08C reloc:MIPS_32 symbol:D_1000B638
+rom:0x2B17C reloc:MIPS_32 symbol:D_1000B830
+rom:0x2B1AC reloc:MIPS_32 symbol:D_1000B8B8
+rom:0x2B1BC reloc:MIPS_32 symbol:D_1000BBE8
+rom:0x2B20C reloc:MIPS_32 symbol:D_1000BC28
+rom:0x2B28C reloc:MIPS_32 symbol:D_1000BCBC
+rom:0x2B29C reloc:MIPS_32 symbol:D_1000BF60
+rom:0x2B2AC reloc:MIPS_32 symbol:D_1000C350
+rom:0x2B2BC reloc:MIPS_32 symbol:D_1000C530
+rom:0x2B45C reloc:MIPS_32 symbol:D_1000C7E8
+rom:0x2B53C reloc:MIPS_32 symbol:D_1000C934
+rom:0x2B54C reloc:MIPS_32 symbol:D_1000BA18
+rom:0x2B5BC reloc:MIPS_32 symbol:D_1000CA18
+rom:0x2B5FC reloc:MIPS_32 symbol:D_1000CAE4
+rom:0x2B8CC reloc:MIPS_32 symbol:D_1000C530
+rom:0x2B9AC reloc:MIPS_32 symbol:D_1000BAFC

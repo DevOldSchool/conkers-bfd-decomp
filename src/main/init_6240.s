@@ -1365,3 +1365,48 @@ func_8000709C:
 /* Original object alignment. */
     nop
     nop
+
+/* The tables of the decoder: this object's read-only data, ROM 0x2C0C0:0x2C1B0.
+ * They are the tables of the public inflate decoder. Only this file refers
+ * to them. */
+.section .rodata, "a"
+.balign 4
+
+/* Mask of the n low bits, n = 0 to 16. Read by func_80006424 and func_80006E00. */
+dlabel D_8002C0C0
+    .half 0x0000, 0x0001, 0x0003, 0x0007, 0x000F, 0x001F, 0x003F, 0x007F
+    .half 0x00FF, 0x01FF, 0x03FF, 0x07FF, 0x0FFF, 0x1FFF, 0x3FFF, 0x7FFF
+    .half 0xFFFF
+
+/* Length codes 257 to 285: first length of each code, then two unused entries.
+ * Read by func_80006424 and func_8000709C, which pass it to func_8000696C. */
+dlabel D_8002C0E2
+    .half 3, 4, 5, 6, 7, 8, 9, 10
+    .half 11, 13, 15, 17, 19, 23, 27, 31
+    .half 35, 43, 51, 59, 67, 83, 99, 115
+    .half 131, 163, 195, 227, 258, 0, 0
+
+/* Distance codes 0 to 29: first distance of each code. */
+dlabel D_8002C120
+    .half 1, 2, 3, 4, 5, 7, 9, 13
+    .half 17, 25, 33, 49, 65, 97, 129, 193
+    .half 257, 385, 513, 769, 1025, 1537, 2049, 3073
+    .half 4097, 6145, 8193, 12289, 16385, 24577
+
+/* Order in which a block stores the lengths of its 19 code-length codes.
+ * Read by func_80006424. */
+dlabel D_8002C15C
+    .byte 16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15
+
+/* Length codes: extra bits of each code; 99 marks the two unused entries. */
+dlabel D_8002C16F
+    .byte 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2
+    .byte 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0, 99, 99
+
+/* Distance codes: extra bits of each code. */
+dlabel D_8002C18E
+    .byte 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6
+    .byte 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13
+
+/* Original section alignment. */
+.balign 16

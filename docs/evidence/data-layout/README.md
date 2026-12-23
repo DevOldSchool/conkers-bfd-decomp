@@ -242,7 +242,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [AI buffer submission private data](main_ai_private_data.md)
 - [B1B0 literal-pool integration](main_b1b0_literal_pool.md)
 - [VI manager source and private storage](main_init_vi_layout.md)
-- [Main text zero-tail classification at `0x226B0`](main_text_zero_tail_226b0.md)
+- [The zero words at main `0x226B0`: SDK `parameters.o`](main_text_zero_tail_226b0.md)
 - [Main unit initialized data](main_unit_data.md)
 - [US jump tables for the manual matching batch](manual_batch_jump_tables.md)
 

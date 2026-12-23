@@ -23,6 +23,7 @@ void func_80022DE0(s32);
 void func_80022A60(OSThread *);
 void func_800037F0(OSThread *, s32, void (*)(void *), void *, void *, s32);
 void D_10003658(void *);
+OSDevMgr D_8002AB70 = { 0 };
 static u64 viThreadStack[512];
 static OSMesgQueue D_80037DD0;
 static void *D_80037DE8[5];

@@ -16,7 +16,7 @@ changed no state, boundary, hash or checker. With the maintainer's approval of
 | proven | 86 | 51,536 | A marker that no compiler tested produces for any C, or membership of an assembly object, or identity with a known assembly source |
 | likely | 8 | 1,008 | Every marker found is impossible for IDO at the game's flags, but another option set or GCC can produce it |
 | not proven | 5 | 336 | No marker; the five provisional float helpers |
-| padding | 1 | 64 | `func_151EF000`: sixteen zero words, not a routine |
+| padding | 1 | 64 | `func_151EF000`: sixteen zero words, not a routine. Retired on 2026-12-24: the range is the text of SDK `parameters.o`, placed from the archive ([record](../data-layout/main_text_zero_tail_226b0.md)) |
 
 No routine was matched in C, so no flag is shown to be wrong. The 13 routines
 below "proven" are listed in [Doubtful routines](#doubtful-routines) with what is
@@ -252,7 +252,7 @@ with other games are after masking address fields.
 | `func_150AE280` | 32 | proven | NR×1 (`0x150AE280`), XB×1 (`0x150AE290`); also KM×1, GO×1 |
 | `func_150B1DB0` | 112 | proven | T×2 (`0x150B1E08`); also D×10 |
 | `func_150FB4C0` | 1024 | proven | T×1 (`0x150FB59C`), C×4 (`0x150FB798`), WG×5 (`0x150FB5E0`); also F×43, D×19 |
-| `func_151EF000` | 64 | padding | sixteen zero words; not a routine |
+| `func_151EF000` | 64 | padding | sixteen zero words; not a routine; retired 2026-12-24, SDK `parameters.o` |
 
 ## Can a span be split to leave less assembly?
 
@@ -489,6 +489,13 @@ repeated. New evidence only:
   strengthens or weakens that decision enough to change it.
 
 ### Padding: `func_151EF000` (64 bytes)
+
+The words are explained since 2026-12-24: they are the text of the SDK member
+`parameters.o`, which ends with `.space 0x40` before 2.0I, and the GAME link
+now takes them from the archive. `func_151EF000` is no longer a function of
+the inventory. The coordinating session decided this under the user's mandate;
+see [the record](../data-layout/main_text_zero_tail_226b0.md). The points
+below are the audit as written.
 
 - All sixteen words are zero. `func_151EEFF0` ends at `0x151EF000` with
   `jr $ra`, `nop`; libultra `piread` starts at `0x151EF040`.

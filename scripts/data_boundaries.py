@@ -153,6 +153,19 @@ def debugger_source_mappings(root: Path) -> list[dict]:
     return result
 
 
+def object_stem(source: str) -> str:
+    """Name of the object a source is linked as.
+
+    The canonical map links a maintained assembly file of main as the unnamed
+    entry at its ROM offset, so src/main/init_6240.s is 6240.o.
+    """
+    path = Path(source)
+    if (path.suffix == '.s' and path.parent.as_posix() in ('src/main', 'src/done/main')
+            and path.stem.startswith('init_')):
+        return path.stem.removeprefix('init_')
+    return path.stem
+
+
 def active_source(root: Path, sources: list[str]) -> str:
     """Resolve raw/done alternatives consistently for auditing and reporting."""
     active = [source for source in sources if (root / source).is_file()]
@@ -205,7 +218,7 @@ def checked_manifest(root: Path, images: dict, digest: str) -> dict:
                     if sources != span['sources']:
                         raise ValueError('data owner disagrees with private placement')
                 elif span['kind'] not in ('external_payload', 'source_placement') or any(
-                        '*' + Path(p).stem + '.o(' + span['input'] + ')' != span['input_selector']
+                        '*' + object_stem(p) + '.o(' + span['input'] + ')' != span['input_selector']
                         for p in sources):
                     raise ValueError('data owner disagrees with linker selector')
                 active_source(root, sources)

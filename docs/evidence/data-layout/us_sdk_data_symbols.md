@@ -9,7 +9,6 @@ changes, and candidates remain the actual archive objects.
 
 | Placement | Payload evidence | Payload extent |
 | --- | --- | --- |
-| `0x8002B9D0`, `0x8002B9D4` | `lib/libultrare/src/libultra/os/syncputchars_data.c`: two `u32` globals | 4 bytes each |
 | `0x8002BA40`, `0x8002BA44` | `lib/libultrare/src/libultrare/audio/n_sl.c`: two O32 pointers | 4 bytes each |
 | `0x8002BD10` | `lib/ultralib/src/os/initialize.c`: `OSTime osClockRate` | 8 bytes |
 | `0x8002BD18`, `0x8002BD1C`, `0x8002BD20` | Same source: shutdown, interrupt mask, disk flag | 4 bytes each |
@@ -75,3 +74,11 @@ Validated locally on 2026-10-09 with the SDK correction applied to `35193f6`:
 
 Final report source fingerprint:
 `5f4d0dcca454b995af4472563b5430709a5b6b06d6df4a8935e6dd21bb335cf5`.
+
+## Withdrawn on 2026-12-24
+
+The two symbols at `0x8002B9D0` and `0x8002B9D4` (`__osRdbSendMessage`,
+`__osRdbWriteOK`) were removed with their placement; the bytes belong to
+`init_B1B0`. See the
+[withdrawal record](../libraries/libultra_us_data_object_bounds.md#withdrawn-syncputcharso-data-at-0x2b9d0).
+The counts above describe the state at the time of this record.

@@ -6522,18 +6522,17 @@
         "func_151EDF4C",
         "func_151EE184",
         "func_151EEBE8",
-        "func_151EEFF0",
-        "func_151EF000"
+        "func_151EEFF0"
       ],
-      "integration": "mixed",
+      "integration": "c",
       "regions": {
         "us": {
-          "end": "0x1EF040",
+          "end": "0x1EF000",
           "start": "0x1E84B0",
-          "state": "in_progress"
+          "state": "complete"
         }
       },
-      "source": "src/game/game_215960.c"
+      "source": "src/done/game/game_215960.c"
     },
     {
       "boundary_evidence": {
