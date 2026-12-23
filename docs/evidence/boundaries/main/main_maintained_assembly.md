@@ -16,7 +16,7 @@ One source file per original object, as the audit's object rule shows them.
 | `init_8120` | `0x8120:0x8180` | 96 | `src/main/init_8120.s` | maintained |
 | `init_5AB0` | `0x5AB0:0x6240` | 1,936 | `src/main/init_5AB0.s` | maintained |
 | `init_6240` | `0x6240:0x71D0` | 3,984 | `src/main/init_6240.s` | maintained |
-| `init_71D0` | `0x71D0:0x8120` | 3,920 | not yet written | extracted |
+| `init_71D0` | `0x71D0:0x8120` | 3,920 | `src/main/init_71D0.s` | maintained |
 
 ## Route
 
