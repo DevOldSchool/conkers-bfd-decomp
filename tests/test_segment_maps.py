@@ -178,7 +178,7 @@ class SegmentMapTests(unittest.TestCase):
             self.assertNotIn(f"libultra_2_0{old_version}", game_map)
         self.assertEqual(105, main_map.count("libultra_2_0G,"))
         self.assertEqual(4, main_map.count("libultra_2_0G_d,"))
-        self.assertEqual(22, game_map.count("libultra_2_0G,"))
+        self.assertEqual(23, game_map.count("libultra_2_0G,"))
         self.assertEqual(16, game_map.count("libultrare,"))
 
     def test_main_initialized_sections_follow_linker_group_order(self) -> None:

@@ -2,6 +2,13 @@
 
 Evidence type: `structural_analysis`
 
+> **Superseded on 2026-12-24.** The sixteen zero words are the text of the SDK
+> member `parameters.o` (`.space 0x40` before 2.0I). `func_151EF000` was
+> retired, `game_215960` ends at `0x1EF000`, and the GAME link takes the words
+> from the archive. Decided by the coordinating session under the user's
+> mandate; see [the record](../../../data-layout/main_text_zero_tail_226b0.md).
+> The split of `func_151EEFF0` at `0x151EF000` described below still stands.
+
 The registered US span of `func_151EEFF0`, the last member of
 `src/game/game_215960.c`, was 0x50 bytes: four instruction words followed by
 sixteen zero words. This record splits the span at the first zero word so

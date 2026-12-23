@@ -240,7 +240,7 @@ GAME_LIB_OBJECTS := $(addprefix lib/ultralib/build/G/libultra_rom/src/,\
 	gu/mtxutil.o \
 	io/visetspecial.o io/piread.o io/sirawdma.o io/crc.o io/controller.o \
 	io/pfsinit.o io/contreaddata.o io/pfsisplug.o io/contramread.o io/contramwrite.o \
-	os/settimer.o os/gettime.o libc/sprintf.o io/contpfs.o io/pfschecker.o)
+	os/settimer.o os/gettime.o os/parameters.o libc/sprintf.o io/contpfs.o io/pfschecker.o)
 GAME_RARE_OBJECTS := $(addprefix lib/libultrare/build/libultrare/io/,\
 	conteepread.o conteeplongread.o conteepprobe.o) \
 	lib/libultrare/build/libultrare/gu/rotate.o \

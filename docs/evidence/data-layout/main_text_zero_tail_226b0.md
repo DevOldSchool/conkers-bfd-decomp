@@ -31,6 +31,13 @@ in place of the `data` entry `main/data/padding_226B0`. The Makefile adds
 `osTvType`, `osRomBase`, `osResetType` and `osAppNMIBuffer` with `--defsym`:
 the member defines them. The link produces the 64 bytes from the archive.
 
+GAME is represented the same way:
+`[0x1EF000, lib, libultra_2_0G, parameters, .text]` in `config/game/us.yaml`,
+with `os/parameters.o` among the GAME library objects. The inventory function
+`func_151EF000` (`original_asm`, 64 bytes, "zero padding, not a routine") was
+retired, with its label in `config/symbols/game-us.txt`; `game_215960` ends at
+`0x1EF000` and, with all 27 remaining functions matched, is integrated.
+
 No function owns the range. The reference still shows `func_800226B0` there
 because splat reads the first zero word as a routine; it is not a function and
 is not registered. Totals do not change: the 64 bytes were already counted as
