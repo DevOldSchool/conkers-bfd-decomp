@@ -82,3 +82,27 @@ linking. `lib/libultrare/object-md5s.txt` pins each complete build object, and
 These five initialized sections total `0x210` (528) bytes. They are genuinely
 produced by the archive build, but they do not increase the code progress
 metrics because those metrics intentionally count executable `.text` bytes.
+
+## `n_drvrNew.o .data` at `0x2BBE0` (2026-12-24)
+
+Decided by the coordinating session under the user's mandate.
+
+| US ROM range | Size | Identity | Built source |
+|---:|---:|---|---|
+| `0x2BBE0:0x2BC10` | `0x30` | `n_drvrNew.o .data` | `lib/libultrare/src/libultrare/audio/n_drvrNew.c` |
+
+- The driver takes the address `0x8002BBE0` in the `default:` branch of its
+  effect-type switch (`0x8001D1B4`) and reads the section count and length from
+  it. Nothing else refers to the range.
+- The pinned SDK source `lib/ultralib/src/audio/drvrnew.c` has
+  `static s32 NULL_PARAMS[10]`, ten zero words, used in the same branch. Ten
+  words are 40 bytes; the section is padded to 48.
+- Both ends are fixed by placed `.data`: the member at `0x2BA50` ends at
+  `0x2BBE0` and `n_env.o` starts at `0x2BC10`. The driver's text lies between
+  those two members' text in the link.
+- All 48 ROM bytes are zero. The SDK's other parameter tables are not in this
+  object.
+
+The source now defines the table instead of declaring it `extern`; the
+object's text is unchanged, and the link takes the 48 bytes from the archive
+member. The `--defsym` that supplied the address is gone.

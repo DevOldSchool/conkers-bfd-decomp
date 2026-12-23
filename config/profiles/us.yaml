@@ -233,7 +233,7 @@ segments:
       - [0x2BA20, lib, libultrare, n_sndplayer, .data]
       - [0x2BA40, lib, libultrare, n_sl, .data]
       - [0x2BA50, lib, libultrare, n_csplayer, .data]
-      - [0x2BBE0, data]
+      - [0x2BBE0, lib, libultrare, n_drvrNew, .data]
       - [0x2BC10, lib, libultrare, n_env, .data]
       - [0x2BD10, lib, libultra_2_0G, initialize, .data]
       - [0x2BD30, lib, libultra_2_0G, xlitob, .data]

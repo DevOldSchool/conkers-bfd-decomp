@@ -324,7 +324,6 @@ PROFILE_LIB_LDFLAGS_us := \
 	--defsym=g_SndpVolumeTable=0x800428B8 \
 	--defsym=__conker_audio_fault_handler=0x80007DA0 \
 	--defsym=__conker_game_atan2f=0x850484A0 \
-	--defsym=__conker_default_fx_params=0x8002BBE0 \
 	--defsym=__conker_mp3_enabled=0x800E0E04 \
 	--defsym=__conker_mp3_make_samples=0x851F2E88 \
 	--defsym=__conker_audio_fx_pull=0x1001E530 \

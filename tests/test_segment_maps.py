@@ -226,7 +226,7 @@ class SegmentMapTests(unittest.TestCase):
 
     def test_working_maps_preserve_reference_main_boundaries(self) -> None:
         # xprintf's rodata uses an explicit dictionary to preserve linker order.
-        expected_counts = {"us": (203, 167), "eu": (119, 119)}
+        expected_counts = {"us": (204, 167), "eu": (119, 119)}
         units = json.loads((ROOT / "progress/source_units.json").read_text())["source_units"]
         functions = {
             function["symbol"]: function
@@ -587,7 +587,7 @@ class SegmentMapTests(unittest.TestCase):
         main = next(segment for segment in profile["segments"] if segment.get("name") == "main")
         self.assertIn([0x2BA40, "lib", "libultrare", "n_sl", ".data"], main["subsegments"])
         self.assertIn([0x2BA50, "lib", "libultrare", "n_csplayer", ".data"], main["subsegments"])
-        self.assertIn([0x2BBE0, "data"], main["subsegments"])
+        self.assertIn([0x2BBE0, "lib", "libultrare", "n_drvrNew", ".data"], main["subsegments"])
         self.assertIn([0x2C460, "lib", "libultrare", "n_csplayer", ".rodata"], main["subsegments"])
         self.assertIn([0x2C6B0, "lib", "libultrare", "n_sndplayer", ".rodata"], main["subsegments"])
         self.assertIn([0x2BA20, "lib", "libultrare", "n_sndplayer", ".data"], main["subsegments"])

@@ -136,6 +136,14 @@
         }
       },
       {
+        "address": "0x8002BBE0",
+        "section": ".data",
+        "owner": {
+          "archive": "libultrare",
+          "member": "n_drvrNew.o"
+        }
+      },
+      {
         "address": "0x8002BC10",
         "section": ".data",
         "owner": {

@@ -14,7 +14,7 @@ This is independent comparison against the owned US ROM, SHA-1
 | --- | --- | ---: | ---: | --- |
 | `libc/syncprintf.o` | `0x2070:0x20d0` | 96 | 2 | `97231c99cb43c199a338fe1cb3c7c74b` |
 | `audio/n_synthesizer.o` | `0x18e60:0x19ab0` | 3,152 | 9 | `a6bbe68588a5e3d50b331739541e4046` |
-| `audio/n_drvrNew.o` | `0x1cbf0:0x1d900` | 3,344 | 6 | `101c524fed18ca3bc40e7838b0bfb1da` |
+| `audio/n_drvrNew.o` | `0x1cbf0:0x1d900` | 3,344 | 6 | `628fcb85bb2364a7224f5692a5f3167c` (`101c524f…` before its `.data` was defined on 2026-12-24) |
 | `audio/n_mainbus.o` | `0x1fb40:0x1ffe0` | 1,184 | 1 | `8fe243e53dc86ec6dd3a873bc6556b39` |
 | `audio/n_cspchan.o` | `0x17af0:0x17d80` | 656 | 8 | `a1820cafda59b6d19b21d810ec62d5b9` |
 | `audio/n_cspsetfxmix.o` | `0x17df0:0x17ec0` | 208 | 2 | `35f91e87abd37cd4c0ee4fc8b2f04513` |
