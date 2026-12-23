@@ -61,14 +61,15 @@ typedef struct Game20F9A0SpawnPosition {
     u8 pad7;
 } Game20F9A0SpawnPosition;
 
-/* Tables of the multiplayer menus, in three runs; the format strings that stand between and after
- * them in the ROM are not defined here.
+/* Tables of the multiplayer menus. The ROM has them in three runs with the string literals of the
+ * menu functions between them. The compiler writes tables and string literals in source order, so
+ * each run is defined at the place among the functions that its place among the strings gives.
  *
- * First run: the order of the pages (func_151E50C8, func_151E6C1C), the 22 playable characters
- * (func_151E7F60, func_151E2834), ten team colours of three bytes each (func_151E1744; game_BC510
- * reads them too), the option menu script (func_151E3344), the 13 rule sets, the five team layouts
- * they select, player limits, match flags and the two selection lists (func_151E1214, func_151E2834,
- * func_151E4314, func_151E43DC).
+ * First run, before every string: the order of the pages (func_151E50C8, func_151E6C1C), the 22
+ * playable characters (func_151E7F60, func_151E2834), ten team colours of three bytes each
+ * (func_151E1744; game_BC510 reads them too), the option menu script (func_151E3344), the 13 rule
+ * sets, the five team layouts they select, player limits, match flags and the two selection lists
+ * (func_151E1214, func_151E2834, func_151E4314, func_151E43DC).
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u8 D_800AB570[10] = { 0, 5, 3, 1, 4, 6, 2, 7, 8, 9 };
@@ -139,30 +140,6 @@ const s16 D_800AB77C[10] = { 0x15, 0xC14, 0x1C, 0x4014, 0xC14, 0x54, 0x114, (s16
 const s16 D_800AB790[10] = { 0x100, 0, 0xB, 0x300, 0, 0x21, 0, 0, 0x100, 0x140 };
 const Game20F9A0Selection D_800AB7A4[6] = { { 26, 1, 1 }, { 36, 1, 1 }, { 45, 1, 3 }, { 43, 1, 2 }, { 48, 3, 4 }, { 63, 1, 3 } };
 const Game20F9A0Selection D_800AB7BC[6] = { { 26, 2, 3 }, { 36, 2, 2 }, { 48, 1, 5 }, { 45, 2, 4 }, { 43, 4, 3 }, { 63, 2, 4 } };
-
-/* Second run: the number of scenes in each of the nine chapters (func_151DF1BC). */
-const s8 D_800AB804[9] = { 4, 9, 10, 9, 5, 10, 5, 14, 5 };
-
-/* Third run: the camera travel sounds of the two menu layouts (func_151E6C1C) and the four places
- * where a chosen character stands (func_151E7F60).
- */
-const Game20F9A0Sound D_800AB908[6] = { { 40, 41 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 } };
-const Game20F9A0Sound D_800AB920[8] = {
-    { 41, 40 },
-    { 42, 43 },
-    { 42, 43 },
-    { 42, 43 },
-    { 42, 43 },
-    { 42, 43 },
-    { 42, 43 },
-    { 42, 43 },
-};
-const Game20F9A0SpawnPosition D_800AB940[4] = {
-    { -30, -5, -52, 201, 0 },
-    { -9, -5, -52, 192, 0 },
-    { 11, -5, -52, 192, 0 },
-    { 32, -5, -52, 179, 0 },
-};
 
 void func_10022D10(void *, s32);
 void func_10023D20(void *, s32);
@@ -803,6 +780,11 @@ void func_151E30C4(void);
 /* Page and selected entry; func_151E30C4 reads both. */
 s8 D_8008FF00 = 0;
 u8 D_8008FF04 = 0;
+
+/* The number of scenes in each of the nine chapters. In the ROM it stands between the string of
+ * func_151DF1BC and the string of func_151DF574, its only reader.
+ */
+const s8 D_800AB804[9] = { 4, 9, 10, 9, 5, 10, 5, 14, 5 };
 
 void func_151DF574(void) {
     s32 pulse;
@@ -2920,6 +2902,28 @@ void func_151E43DC(void) {
     }
     D_8008FDD4->buttons &= 0xFFDF;
 }
+
+/* The camera travel sounds of the two menu layouts (func_151E6C1C) and the four places where a
+ * chosen character stands (func_151E7F60). In the ROM they stand after the last string of
+ * func_151E43DC, which is the last string of the unit.
+ */
+const Game20F9A0Sound D_800AB908[6] = { { 40, 41 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 } };
+const Game20F9A0Sound D_800AB920[8] = {
+    { 41, 40 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+};
+const Game20F9A0SpawnPosition D_800AB940[4] = {
+    { -30, -5, -52, 201, 0 },
+    { -9, -5, -52, 192, 0 },
+    { 11, -5, -52, 192, 0 },
+    { 32, -5, -52, 179, 0 },
+};
 
 void func_151E4BD8(void) {
     s16 selection;
