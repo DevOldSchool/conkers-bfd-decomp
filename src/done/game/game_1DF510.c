@@ -7,6 +7,18 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_render_effect_lifecycles.md
  */
 
+/* Offsets of the paired links; the last two are also the ends of a single line.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800AA320 = { 77.0f, 20.0f, 67.0f };
+const Vec3f D_800AA32C = { -77.0f, 20.0f, 67.0f };
+const Vec3f D_800AA338 = { -6.0f, 0.0f, 0.0f };
+const Vec3f D_800AA344 = { 6.0f, 0.0f, 0.0f };
+const Vec3f D_800AA350 = { -12.0f, 0.0f, 0.0f };
+const Vec3f D_800AA35C = { 12.0f, 0.0f, 0.0f };
+const Vec3f D_800AA368 = { 27.0f, 42.0f, 0.0f };
+const Vec3f D_800AA374 = { -27.0f, 42.0f, 0.0f };
+
 typedef struct Game1DF510EffectSlots {
     u8 pad0[0x10];
     void *effects[3];

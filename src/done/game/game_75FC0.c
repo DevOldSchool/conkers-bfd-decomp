@@ -7,6 +7,16 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
+/* Numerator and denominator coefficients of the two rational approximations.
+ * The last word of D_8009905C is zero and no code reads it; the unit's literals
+ * follow it directly.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_80099020[6] = { 0.0f, 3.619551f, -6.46686f, 3.510708f, -0.564392f, 0.005872f };
+const f32 D_80099038[5] = { 21.717304f, -48.572906f, 37.104923f, -11.031849f, 1.0f };
+const f32 D_8009904C[4] = { 0.0f, -3.184574f, 3.210297f, -0.607724f };
+const f32 D_8009905C[5] = { -19.107447f, 27.86013f, -11.065337f, 1.0f, 0.0f };
+
 void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_150A7A48(void *, void *, void *);
 void func_150A7BC0(void *);

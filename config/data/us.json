@@ -2770,7 +2770,7 @@
         }
       },
       {
-        "address": "0x80099070",
+        "address": "0x80099020",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5646,7 +5646,7 @@
         }
       },
       {
-        "address": "0x800AA380",
+        "address": "0x800AA320",
         "section": ".rodata",
         "owner": {
           "sources": [

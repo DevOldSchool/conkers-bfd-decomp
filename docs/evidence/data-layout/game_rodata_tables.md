@@ -57,6 +57,8 @@ object. The absence of such a gap proves nothing: some objects are packed on
 | `game_13D350` | `0x800A2DA0`-`0x800A2F48` | 96 new | size and corner coordinates of six panels, then the switch tables and literals it already owned |
 | `game_179F30` | `0x800A58A0`-`0x800A5E60` | 268 new | two attachment points and two beam ends, five `Charactereffect` names, seven more points and beam ends, one more name, then the switch tables and literals it already owned |
 | `game_1E6260` | `0x800AA4E0`-`0x800AA568` | 96 new | position and scale of six effect sites, then the literals it already owned |
+| `game_1DF510` | `0x800AA320`-`0x800AA390` | 96 new | eight link offsets, then the literals it already owned |
+| `game_75FC0` | `0x80099020`-`0x80099078` | 80 new | numerator and denominator coefficients of two rational approximations, whose constant end terms and a last zero word no code reads, then the literals it already owned |
 
 `game_305D0`: `func_15003570` walks `D_80091D20` with `i < 0x1E52` and adds each
 size to the ROM address `D_1A37E0`. The assets are packed at byte addresses; for an
