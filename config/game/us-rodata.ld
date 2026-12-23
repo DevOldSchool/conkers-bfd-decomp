@@ -859,6 +859,7 @@ SECTIONS
     .game_rodata_C2350_data 0x800873D0 (INFO) : SUBALIGN(4) { *game_C2350.o(.data) }
     .game_rodata_D5650_data 0x80088540 (INFO) : SUBALIGN(4) { *game_D5650.o(.data) }
     .game_rodata_DAE50_data 0x800885B0 (INFO) : SUBALIGN(4) { *game_DAE50.o(.data) }
+    .game_rodata_DAFA0_data 0x800885C0 (INFO) : SUBALIGN(4) { *game_DAFA0.o(.data) }
     .game_rodata_DBA60_data 0x800886E0 (INFO) : SUBALIGN(4) { *game_DBA60.o(.data) }
     .game_rodata_pipeexplode_data 0x80088700 (INFO) : SUBALIGN(4) { *pipeexplode.o(.data) }
     .game_rodata_E3C90_data 0x80088710 (INFO) : SUBALIGN(4) { *game_E3C90.o(.data) }
@@ -1893,6 +1894,8 @@ ASSERT(SIZEOF(.game_rodata_D5650_data) == 0x70, "game_D5650 .data extent changed
 __game_rodata_D5650_data_payload_size = 0x6C;
 ASSERT(SIZEOF(.game_rodata_DAE50_data) == 0x10, "game_DAE50 .data extent changed")
 __game_rodata_DAE50_data_payload_size = 0x8;
+ASSERT(SIZEOF(.game_rodata_DAFA0_data) == 0x120, "game_DAFA0 .data extent changed")
+__game_rodata_DAFA0_data_payload_size = 0x11C;
 ASSERT(SIZEOF(.game_rodata_DBA60_data) == 0x10, "game_DBA60 .data extent changed")
 __game_rodata_DBA60_data_payload_size = 0x8;
 ASSERT(SIZEOF(.game_rodata_pipeexplode_data) == 0x10, "pipeexplode .data extent changed")

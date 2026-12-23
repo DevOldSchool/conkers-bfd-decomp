@@ -952,6 +952,16 @@
         }
       },
       {
+        "address": "0x800885C0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/game_DAFA0.c",
+            "src/done/game/game_DAFA0.c"
+          ]
+        }
+      },
+      {
         "address": "0x800886E0",
         "section": ".data",
         "owner": {

@@ -7,8 +7,10 @@
  *           docs/evidence/boundaries/original_asm_audit.md
  *           docs/evidence/boundaries/game/families/game_raw_exception_entry_family.md
  *
- * ROM-relative 0xADAF0:0xAE2A0, two routines: the whole unit. The three C
- * functions that follow, from func_150AE2A0, were registered in this unit
+ * ROM-relative 0xADAF0:0xAE2A0, two routines: the whole unit. Its six dispatch
+ * tables, 0x800885C0-0x800886DC, are the .data section at the end of this
+ * file. The three C functions that follow, from func_150AE2A0, were registered
+ * in this unit
  * until it was split at 0xAE2A0 on 2026-12-23 (a maintainer ruling); they are
  * now src/done/game/game_DB750.c.
  *
@@ -868,3 +870,107 @@ func_150AE280:
 /* Original alignment. */
     nop
     nop
+
+/* The unit's .data, 0x800885C0-0x800886DC and padding to 0x800886E0: the six
+ * dispatch tables of the interpreter. Each entry is the address of a label of
+ * func_150ADAF0 above, or of a C function of game_CB1C0. No index is checked
+ * against a table's length; each count is the one that fits up to the next
+ * table. The integrated link checks that this section is 0x120 bytes.
+ * Owner and extent: docs/evidence/data-layout/game_unit_data.md. */
+.section .data
+.balign 16
+/* 0x800885C0, void *[5]: the five entries of func_150ADAF0, by entry number. */
+.globl jtbl_800885C0_game
+jtbl_800885C0_game:
+    .word .Lentry_0
+    .word .Lentry_1
+    .word .Lentry_2
+    .word .Lentry_3
+    .word .Lentry_4
+
+/* 0x800885D4, void *[7]: the handlers of operand 1, by mode (bits 13-15 of the instruction). */
+.globl jtbl_800885D4_game
+jtbl_800885D4_game:
+    .word .Loperand1_frame
+    .word .Loperand1_data
+    .word .Loperand1_constant
+    .word .Loperand1_inline
+    .word .Loperand1_inline
+    .word .Loperand1_result
+    .word .Loperand1_inline
+
+/* 0x800885F0, void *[7]: the handlers of operand 2, by mode (bits 10-12). */
+.globl jtbl_800885F0_game
+jtbl_800885F0_game:
+    .word .Loperand2_frame
+    .word .Loperand2_data
+    .word .Loperand2_constant
+    .word .Loperand2_inline
+    .word .Loperand2_inline
+    .word .Loperand2_result
+    .word .Loperand2_inline
+
+/* 0x8008860C, void *[7]: the handlers of operand 3, by mode (bits 7-9). */
+.globl jtbl_8008860C_game
+jtbl_8008860C_game:
+    .word .Loperand3_frame
+    .word .Loperand3_data
+    .word .Loperand3_constant
+    .word .Loperand3_inline
+    .word .Loperand3_inline
+    .word .Loperand3_result
+    .word .Loperand3_inline
+
+/* 0x80088628, void *[31]: the operations, by number (bits 0-5); operation 0 has no handler. */
+.globl jtbl_80088628_game
+jtbl_80088628_game:
+    .word 0
+    .word .Lop01_add
+    .word .Lop02_subtract
+    .word .Lop03_multiply
+    .word .Lop04_divide
+    .word .Lop05_remainder
+    .word .Lop06_negate
+    .word .Lop07_logical_not
+    .word .Lop08_bitwise_not
+    .word .Lop09_and
+    .word .Lop10_or
+    .word .Lop11_xor
+    .word .Lop12_shift_left
+    .word .Lop13_shift_right
+    .word .Lop14_copy
+    .word .Lop15_jump
+    .word .Lop16_jump_if_zero
+    .word .Lop17_jump_if_not_zero
+    .word .Lop18_less
+    .word .Lop19_greater
+    .word .Lop20_less_or_equal
+    .word .Lop21_greater_or_equal
+    .word .Lop22_equal
+    .word .Lop23_not_equal
+    .word .Lop24_push
+    .word .Lop25_call
+    .word .Lop26_return_value
+    .word .Lop27_enter
+    .word .Lop28_return
+    .word .Lop29_load_indexed
+    .word .Lop30_store_indexed
+
+/* 0x800886A4, void *[14]: the native functions a call with mode 6 names, by number. */
+.globl D_800886A4
+D_800886A4:
+    .word func_1509DD10
+    .word func_1509DD20
+    .word func_1509DD30
+    .word .Lnative_03_handler_a
+    .word .Lnative_04_handler_b
+    .word .Lnative_05_handler_c
+    .word .Lnative_06_handler_d
+    .word .Lnative_07_random
+    .word .Lnative_08_frame_step
+    .word .Lnative_09_timer_up
+    .word .Lnative_10_timer_down
+    .word .Lnative_11_fixed_multiply
+    .word .Lnative_12_fixed_divide
+    .word func_1509DD40
+.balign 16
