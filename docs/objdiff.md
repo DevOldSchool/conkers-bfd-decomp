@@ -190,6 +190,14 @@ range, the loader-proven debugger code interval, and the freshly decompressed
 game code. All inputs are checksum-validated. Provisional debugger collections
 remain unassigned report ranges until their source boundaries are reviewed.
 
+The main CPU range ends at `0x292F0`, 544 bytes into the RSP code. Those bytes are
+two units of kind `rsp`, `rsp/rspboot.s` and the start of `rsp/asp.s`, whose candidates
+come from the `librsp.a` members the canonical link uses. The reference shows RSP code
+as CPU code, so `scripts/objdiff_rsp.py` writes the member's own words again with the
+reference's symbol names and with each jump against the address its word encodes, and
+requires the result to relink to the member's bytes. They carry the `Original assembly`
+category. All other RSP code stays outside the report.
+
 For SDK objects, unambiguous target-to-base symbol names are mapped at
 identical offsets within their canonically mapped object. Units without C or
 SDK bases retain their targets and stay in the denominator.
