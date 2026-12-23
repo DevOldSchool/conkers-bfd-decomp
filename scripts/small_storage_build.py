@@ -5,24 +5,27 @@
   generated from the hashed typed input `flat-gap/layout.json` (flat start,
   7,762 compressed sizes, bank table address). The extent is
   `bank_table - flat_end`; no length or fill is an input.
-* `models/raw/01259454`: preserved bank-09 entry 447 with fresh minimum
-  eight-byte alignment before and after it. Only the alignment is credited.
+* `models/raw/01259454`: bank-09 entry 447 from typed emission points
+  (`bank09-entry447/points.json`) with fresh minimum eight-byte alignment before
+  and after it. No selector names the entry and no reader was found; the
+  manifest says so. Credited whole by the maintainer ruling of 2026-12-23.
 """
 from __future__ import annotations
 
 import json
+import zlib
 from pathlib import Path
 
 try:
     from scripts import asset_directory_build as directories, asset_inputs, asset_receipts
     from scripts import model_assets, rzip_archive, storage_gap_inputs, texture_build
-    from scripts import texture_table_inputs
+    from scripts import model_aux_build, rzip_bounded, texture_table_inputs
     from scripts.build_files import write_if_changed
 except ModuleNotFoundError:
     import asset_directory_build as directories
     import asset_inputs, asset_receipts
     import model_assets, rzip_archive, storage_gap_inputs, texture_build
-    import texture_table_inputs
+    import model_aux_build, rzip_bounded, texture_table_inputs
     from build_files import write_if_changed
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -75,7 +78,8 @@ def reviewed(root=ROOT):
             or any(rom[left + a:left + a + len(data)] != data for a, data in spans)):
         raise ValueError('mixed bank-09 object is not one entry inside minimum alignment')
     mixed = {'key': 'bank09-entry447', 'part': MIXED_PART, 'rom_start': left, 'rom_end': right,
-             'rom_ranges': [[left + a, left + a + len(data)] for a, data in spans],
+             'rom_ranges': [[left, right]], 'entry_offset': offset, 'entry_size': entry['stored_size'],
+             'alignment_ranges': [[left + a, left + a + len(data)] for a, data in spans],
              'parent': parent, 'bank_end': bank_start + bank['stored_size'],
              'original_sha256': directories.sha256(rom[left:right])}
     return rom, {RAW_PART: raw, GAP_PART: gap, MIXED_PART: mixed}
@@ -85,13 +89,40 @@ def input_directory(part):
     return INPUT_DIRECTORY / part['key']
 
 
+MIXED_FILES = ('manifest.json', 'points.json')
+# What is known about entry 447, stated beside its typed points (maintainer
+# ruling of 2026-12-23, docs/evidence/data-layout/us_unreconstructed_storage.md).
+MIXED_STATUS = {
+    'format': 'the 16-byte emission-point record of entries 432-452 (model_emission_points)',
+    'selector': None,
+    'reader': 'none found: func_151D2AB0 loads through D_800AB140, which names 432-452 except 447',
+}
+
+
 def mixed_manifest(part):
-    return {k: part[k] for k in ('key', 'part', 'rom_start', 'rom_end', 'rom_ranges', 'original_sha256')}
+    return {**{k: part[k] for k in ('key', 'part', 'rom_start', 'rom_end', 'rom_ranges', 'original_sha256')},
+            'entry': MIXED_ENTRY, 'status': MIXED_STATUS}
+
+
+def mixed_points(stored):
+    """Typed emission points of one stored stream; recovery only."""
+    decoder = zlib.decompressobj(-15)
+    payload = decoder.decompress(stored[4:]) + decoder.flush()
+    if not decoder.eof or decoder.unused_data or len(payload) != int.from_bytes(stored[:4], 'big'):
+        raise ValueError('bank-09 entry 447 is not one complete stream')
+    return model_aux_build.point_records(payload)
+
+
+def mixed_stream(records):
+    """Fresh stored stream from typed emission points."""
+    return rzip_bounded.encode_payload(model_aux_build.encode_point_records(records))
 
 
 def mixed_files(rom, part):
+    start = part['rom_start'] + part['entry_offset']
+    records = mixed_points(rom[start:start + part['entry_size']])
     return {'manifest.json': (json.dumps(mixed_manifest(part), indent=2) + '\n').encode(),
-            'backing.bin': rom[part['rom_start']:part['rom_end']]}
+            'points.json': (json.dumps(records, indent=2) + '\n').encode()}
 
 
 def input_hashes(root, part, rom_slice=None):
@@ -104,9 +135,7 @@ def input_hashes(root, part, rom_slice=None):
         own = texture_table_inputs.input_hashes(root / directory, part, rom_slice)
         return {(directory.relative_to(SOURCE_ROOT) / name).as_posix(): digest for name, digest in own.items()}
     own = asset_inputs.manifest_hashes(root / directory, mixed_manifest(part),
-                                       ('manifest.json', 'backing.bin'), 'bank-09 entry backing')
-    if own['backing.bin'] != part['original_sha256']:
-        raise ValueError('bank-09 entry backing changed')
+                                       MIXED_FILES, 'bank-09 entry 447 points')
     hashes = {(directory.relative_to(SOURCE_ROOT) / name).as_posix(): digest for name, digest in own.items()}
     parent = part['parent']
     shared = directories.input_directory(parent['key'])
@@ -132,12 +161,16 @@ def packed_part(root, part, rom_slice):
             raise ValueError('bank-09 directory fields changed')
         spans = storage_gap_inputs.entry_alignment(source, parent['rom_start'], part['bank_end'],
                                                    part['rom_start'], part['rom_end'])
-        packed = bytearray((root / input_directory(part) / 'backing.bin').read_bytes())
-        for offset, data in spans:
+        if [[part['rom_start'] + a, part['rom_start'] + a + len(d)] for a, d in spans] != part['alignment_ranges']:
+            raise ValueError('bank-09 alignment no longer follows its directory')
+        stream = mixed_stream(json.loads((root / input_directory(part) / 'points.json').read_text()))
+        if len(stream) != part['entry_size']:
+            raise ValueError('bank-09 entry 447 no longer fits its directory record')
+        packed = bytearray(part['rom_end'] - part['rom_start'])
+        for offset, data in [*spans, (part['entry_offset'], stream)]:
             packed[offset:offset + len(data)] = data
         packed = bytes(packed)
-        if [[part['rom_start'] + a, part['rom_start'] + a + len(d)] for a, d in spans] != part['rom_ranges']:
-            raise ValueError('bank-09 alignment no longer follows its directory')
+        spans = [(0, packed)]
     if input_hashes(root, part, rom_slice) != before:
         raise ValueError('small storage sources changed during packing')
     return packed, spans, before
@@ -154,8 +187,17 @@ def build_parts(root=ROOT):
             texture_table_inputs.ensure_inputs(directory, part, original)
         elif name == GAP_PART:
             storage_gap_inputs.ensure_flat_inputs(directory, part['layout'], original)
-        elif name == MIXED_PART and not directory.exists():
-            texture_build.publish_inputs(directory, mixed_files(rom, part))
+        elif name == MIXED_PART:
+            legacy = directory / 'backing.bin'
+            if (directory.is_dir() and {path.name for path in directory.iterdir()} == {'backing.bin', 'manifest.json'}
+                    and directories.sha256(legacy.read_bytes()) == part['original_sha256']):
+                # Exactly the unedited pre-ruling bundle (preserved bytes): replace it with
+                # the typed one. Anything else is left alone and fails the hash check below.
+                legacy.unlink()
+                (directory / 'manifest.json').unlink()
+                directory.rmdir()
+            if not directory.exists():
+                texture_build.publish_inputs(directory, mixed_files(rom, part))
         packed, spans, hashes = packed_part(root, part, original)
         if packed != original:
             raise ValueError(f'{name} differs from the independent ROM')

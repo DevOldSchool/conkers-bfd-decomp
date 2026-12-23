@@ -808,8 +808,8 @@ SECTIONS
     .game_rodata_109220 0x800A0C40 (INFO) : SUBALIGN(4) { *game_109220.o(.rodata) }
     /* ROM-verified constant: docs/evidence/data-layout/game_10a350_float_constant.md. */
     .game_rodata_10a350 0x800A0CF4 (INFO) : SUBALIGN(4) { *game_10A350.o(.rodata) }
-    /* ROM-verified constants: docs/evidence/data-layout/game_dafa0_float_constants.md. */
-    .game_rodata_dafa0 0x8009F750 (INFO) : SUBALIGN(4) { *game_DAFA0.o(.rodata) }
+    /* ROM-verified constants: docs/evidence/data-layout/game_db750_float_constants.md. */
+    .game_rodata_db750 0x8009F750 (INFO) : SUBALIGN(4) { *game_DB750.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_dba60_float_constants.md. */
     .game_rodata_dba60 0x8009F774 (INFO) : SUBALIGN(4) { *game_DBA60.o(.rodata) }
     /* ROM-verified constant: docs/evidence/data-layout/game_eb020_float_constant.md. */
@@ -1458,7 +1458,7 @@ ASSERT(SIZEOF(.game_rodata_10e510) == 0x14, "game_10E510 emitter literal extent 
 
 ASSERT(SIZEOF(.game_rodata_109220) == 0xB4, "game_109220 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_10a350) == 0x4, "game_10A350 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_dafa0) == 0x10, "game_DAFA0 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_db750) == 0x10, "game_DB750 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_dba60) == 0x14, "game_DBA60 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_eb020) == 0x4, "game_EB020 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_108320) == 0x10, "game_108320 constant pool extent changed")

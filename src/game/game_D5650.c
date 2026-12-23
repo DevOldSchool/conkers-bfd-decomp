@@ -6,14 +6,15 @@
  * Reviewed source unit: src/game/game_D5650.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_handwritten_entry_families.md
  *
- * TODO: Implement these source-unit functions:
- * - func_150A81A0
- * - func_150A81D0
- * - func_150A94DC
- * - func_150A9984
- * - func_150A9B0C
+ * Inventory/reference scaffold, not a compiled C implementation.
+ * Every member is original assembly. The integrated GAME image and the
+ * objdiff candidate assemble the maintained src/game/game_D5650.s; the
+ * GLOBAL_ASM lines are kept for the independent original-span verification.
+ * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
+ * The object also holds the sine table and format strings at 0xA9C40:0xAA470
+ * (D_150A9C40), after the last routine; they are defined only in the .s.
+ * Ruling: docs/evidence/boundaries/game/mapping/game_reconciled_text_data_tail_aa470.md
  */
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D5650/func_150A81A0.s")
@@ -36,6 +37,9 @@ typedef struct GameD5650Handler {
  * words the handwritten functions load and store with lw/sw, then a handler
  * table. game_58F80 also reads D_80088554, D_80088558 and D_8008857C.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
+ *
+ * The linked section is defined in src/game/game_D5650.s. The definitions below are
+ * the same bytes; they are kept for the report's C-only data comparison.
  */
 s32 D_80088540 = 0;
 s64 **D_80088544 = NULL;

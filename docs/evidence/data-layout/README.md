@@ -68,7 +68,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_1DEF60 billboard emitter constants](game_1def60_float_constants.md)
 - [US game_128D70 offset tables and float constants](game_128d70_rodata.md)
 - [US game_45B80 average frame time constant](game_45b80_float_constant.md)
-- [US game_DAFA0 sway float constants](game_dafa0_float_constants.md)
+- [US game_DB750 sway float constants](game_db750_float_constants.md)
 - [US game_DBA60 spark burst float constants](game_dba60_float_constants.md)
 - [US game_1B9210 trail emitter scale constant](game_1b9210_float_constant.md)
 - [US game_EB020 degree-to-angle constant](game_eb020_float_constant.md)
@@ -265,6 +265,8 @@ record when extending the same claim.
 - [US 64x127 CI8 source image without a recovered consumer](us_texture_ci8_factored.md)
 - [US flat textures of the flat-referenced remainder (descriptor, twin, heading, split and storage contracts)](us_texture_referenced_sources.md)
 - [US indexed mip chains with authored reduced levels (RULING 6)](us_texture_authored_chains.md)
+- [US flat textures read by their measured row pitch (RULINGS 1, 6 and 7; no recovered consumer)](us_texture_row_pitch.md)
+- [US asset storage map of what is still unreconstructed, with labels and reasons](us_unreconstructed_storage.md)
 - [US structured flat source images (storage property plus image review; RULING 7 image-review-only rows; no recovered consumer)](us_texture_structured_sources.md)
 - [US flat RGBA textures read from their own TMEM structure (measurement plus image review, no recovered consumer)](us_tmem_structure_textures.md) · [review table](us_tmem_structure_textures_review.md)
 

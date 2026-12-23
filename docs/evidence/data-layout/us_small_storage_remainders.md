@@ -195,6 +195,27 @@ keeps the sum is accepted; the size table itself remains GAME data.
 
 ## Bank 09 alignment around entry 447
 
+**Bank 18, same ruling:** the morph target (785 bytes) is rebuilt as the unit
+`morph-target/bank18` by `scripts/morph_target_codec.py` and
+`scripts/morph_target_inputs.py`, a child input layer of `asset_bank_18` like the
+camera tracks. `morph-target/target.json` holds 232 vertices: `position`, three
+signed halfwords that `func_1509093C` reads at record offsets 0, 2 and 4, and
+`unconsumed_color`, record bytes 6-9, which no code reads from this asset. Their
+purpose is unknown; they equal the vertex colours of model `[9, 0xB9]` in all 232
+records, which `verify_binding` checks against the ROM on every build. The
+manifest states both facts. Zlib level 6 reproduces the stream. With the credited
+directory (8 bytes) and alignment (7), `asset_bank_18` is rebuilt whole.
+
+**Update, maintainer ruling of 2026-12-23** ([record](us_unreconstructed_storage.md)):
+entry 447 itself is now rebuilt and credited. `small_storage_build` reads
+`bank09-entry447/points.json` (54 typed emission points in the record format of
+entries 432-452), encodes them with `model_aux_build.encode_point_records` and the
+repository's level-6 DEFLATE encoder, and generates the alignment around the
+stream; the unit, renamed `assets/emission-points/01259454`, covers the whole
+748-byte object. No selector names entry 447 (`D_800AB140` lists 432-452 without it) and
+no reader was found; the manifest's `status` says so. The text below describes
+the earlier alignment-only contract.
+
 The raw object `models/raw/01259454` holds bank-09 entry 447 (738 bytes,
 uncredited) with four zero bytes before and six after. Both gaps are exactly
 the spans `bank_index_inputs.alignment_spans` derives from the credited
@@ -246,4 +267,4 @@ differs from the tested tree only by a trailing blank line removed from
   (1 skipped), `test_[rs]*.py` 328 and the new modules' tests pass. The full
   Docker suite was not run.
 
-`assets/asset_raw_1d` (144), `assets/assets_flat_gap` (15), `assets/entry-alignment/01259454` (10), `assets/backdrop-tiles/bank0D` (372) and `assets/bank-index/bank0A` (232) fully matched, 773 bytes; the `bank1D`, `bank0D`, `bank0A` and `flat-alignment` remainder units are gone, `bank09` is 738 bytes and `bank18` stays at 785.
+`assets/asset_raw_1d` (144), `assets/assets_flat_gap` (15), `assets/entry-alignment/01259454` (10; since 2026-12-23 `assets/emission-points/01259454`, 748), `assets/backdrop-tiles/bank0D` (372) and `assets/bank-index/bank0A` (232) fully matched, 773 bytes; the `bank1D`, `bank0D`, `bank0A` and `flat-alignment` remainder units are gone, `bank09` is 738 bytes and `bank18` stays at 785.

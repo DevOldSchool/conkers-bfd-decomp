@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from scripts import texture_assets as t
+from scripts import texture_row_pitch
 from scripts import texture_structured_sources as s
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -250,16 +251,13 @@ class ImageReviewTests(unittest.TestCase):
                     self.assertRaisesRegex(ValueError, 'refused by image review'):
                 s.image_review_contract(resource, {}, {})
 
-    def test_held_739_stays_raw(self):
-        # RULING 7 review: the RGBA32 16x32 reading of 739 is also a plausible
-        # picture, so the IA16 cloud puff is held (no table row, key or texture row).
+    def test_739_belongs_to_the_row_pitch_family(self):
+        # The refusal stands here: vertical smoothness leaves two readings of
+        # 739. texture_row_pitch admits it from the measured row pitch.
         self.assertNotIn(739, s.IMAGE_REVIEW_TABLE)
         self.assertNotIn(739, s.IMAGE_REVIEW_ADMITTED)
         self.assertNotIn(739, s.RESOURCE_IDS)
-        encoders = json.loads((ROOT / 'config/texture_encoders.us.json').read_text())['encoders']
-        self.assertNotIn('0739', encoders)
-        flat = (ROOT / 'config/profiles/us/assets/flat.yaml').read_text()
-        self.assertNotIn('flat/textures/0739]', flat)
+        self.assertIn(739, {record[0] for record in texture_row_pitch.RECORDS})
 
 
 @unittest.skipUnless(ROM.is_file(), 'needs the US ROM')
@@ -305,9 +303,8 @@ class ImageReviewRomTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'already has a contract'):
             s.load(ROOT, self.rom, self.entries, {**self.classified, resource: None})
 
-    def test_held_739_is_not_loaded(self):
+    def test_739_is_not_loaded_here(self):
         self.assertNotIn(739, s.load(ROOT, self.rom, self.entries, self.classified))
-        self.assertNotIn(739, self.classified)
 
 
 if __name__ == '__main__':

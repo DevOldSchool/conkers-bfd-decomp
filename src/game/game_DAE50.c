@@ -6,13 +6,11 @@
  * Reviewed source unit: src/game/game_DAE50.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_final_compact_units.md
  *
- * TODO: Implement these source-unit functions:
- * - func_150AD9A0
- * - func_150ADA20
- * - func_150ADA68
- * - func_150ADACC
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
+ * Inventory/reference scaffold, not a compiled C implementation.
+ * Every member is original assembly. The integrated GAME image and the
+ * objdiff candidate assemble the maintained src/game/game_DAE50.s; the
+ * GLOBAL_ASM lines are kept for the independent original-span verification.
+ * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_DAE50/func_150AD9A0.s")
@@ -27,5 +25,8 @@
  * to 0x800885C0: the 64-bit random seed func_150AD9A0-func_150ADACC load and
  * store with ld/sd.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
+ *
+ * The linked section is defined in src/game/game_DAE50.s. The definitions below are
+ * the same bytes; they are kept for the report's C-only data comparison.
  */
 s64 D_800885B0 = 0xAB8D9F7781280783LL;
