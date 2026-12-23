@@ -792,4 +792,17 @@ typedef struct ParticleChoices {
     f32 *scales;
 } ParticleChoices;
 
+/* Defaults of one placed-object type, 0x0C bytes, a row of D_800A26C0: func_150039E0 copies each member into the
+ * PlacedObject member of the same name. */
+typedef struct PlacedObjectType {
+    u8 hasShadow;
+    u8 shadowSize;
+    s16 depth;
+    s16 width;
+    u16 range;
+    u8 flags;
+    u8 flags70;      // copied with bit 3 cleared
+    u16 effectFlags;
+} PlacedObjectType;
+
 #endif

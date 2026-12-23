@@ -4456,6 +4456,16 @@
         }
       },
       {
+        "address": "0x800A26C0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_800A26C0.c",
+            "src/done/game/data/game_data_800A26C0.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A2C2C",
         "section": ".rodata",
         "owner": {

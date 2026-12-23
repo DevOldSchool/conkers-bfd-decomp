@@ -100,6 +100,7 @@ extern Vtx *D_800C3FC0[4];
 extern Gfx **D_800C4488[187];
 extern Gfx **D_800C48F0[187];
 extern OSContPad *D_800CC284;
+extern const PlacedObjectType D_800A26C0[114];
 extern Vtx *D_800D19A0[187];
 extern Mtx *D_800D244C;
 extern Mtx D_800D2590[][2];

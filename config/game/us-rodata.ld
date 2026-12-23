@@ -1149,6 +1149,8 @@ SECTIONS
     .game_rodata_C9EC0_data 0x80087430 (INFO) : SUBALIGN(4) { *game_C9EC0.o(.data) }
     /* Data-only file, original file unknown: docs/evidence/data-layout/game_data_files.md. */
     .game_rodata_data_800A3880 0x800A3880 (INFO) : SUBALIGN(4) { *game_data_800A3880.o(.rodata) }
+    /* Data-only file, original file unknown: docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800A26C0 0x800A26C0 (INFO) : SUBALIGN(4) { *game_data_800A26C0.o(.rodata) }
 }
 __game_rodata_b4080_0_base = ADDR(.game_rodata_b4080_0);
 __game_rodata_b4080_4_base = ADDR(.game_rodata_b4080_4) - 0x4;
@@ -2222,3 +2224,4 @@ ASSERT(SIZEOF(.game_rodata_C9EC0) == 0xC54, "game_C9EC0 table extent changed")
 ASSERT(SIZEOF(.game_rodata_C9EC0_data) == 0xFF0, "game_C9EC0 .data extent changed")
 __game_rodata_C9EC0_data_payload_size = 0xFF0;
 ASSERT(SIZEOF(.game_rodata_data_800A3880) == 0x3A4, "game_data_800A3880 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_800A26C0) == 0x558, "game_data_800A26C0 table extent changed")

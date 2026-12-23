@@ -41,6 +41,7 @@ boundary itself is not changed here.
 
 | File | Range | Bytes | Read by | Contents |
 | --- | --- | ---: | --- | --- |
+| `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
 | `game_data_800A3880.c` | `0x800A3880`-`0x800A3C24` | 932 | `game_15F680` | 233 `s32` bank 09 asset indices, one per model resource number |
 
 `game_data_800A3880.c`: `func_151336A8` of `game_15F680` reads
@@ -54,3 +55,16 @@ the table is not part of `game_15F680`'s object as that unit stands, and
 `effects/blood` does not read it. Either a separate object stood between the
 two in link order, or `game_15F680` is two objects and the table opens the
 second. The count of 233 is the extent; the reading code has no bound.
+
+`game_data_800A26C0.c`: `func_150039E0` of `game_30E90` indexes the table with
+the type of a level list entry (stride 12) and copies every member into the
+`PlacedObject` it builds; no other code or data word refers to the range. The
+reader has no bound. The count of 114 is the number of entries of asset bank
+03 (its table ends at offset `0x390`), which the same type selects as the
+model, and the function treats type `0x71` (113) as a special case; row 113 is
+all zero. The table follows `game_137ED0`'s last literal (`0x800A26B8`) and
+ends eight zero bytes before `game_138520`'s first (`0x800A2C20`), which marks
+an object end. `game_30E90` links far earlier, so the table is not its own.
+`game_138390`, linked between those two units, has no `.rodata` placement and
+does not read the table; it is the only unit that could hold it as the units
+stand.
