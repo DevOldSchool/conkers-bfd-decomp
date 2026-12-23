@@ -406,7 +406,7 @@ extern Shared D_80002000[4];
             ("typedef s32 Number;\nextern Number D_80003000;", "'s32' is not a struct type"),
             ("typedef s32 Numbers[4];\nextern Numbers D_80003000;", "'s32' is not a struct type"),
             ("enum Kind { ONE, TWO };\nextern enum Kind D_80003000;", "'enum' is not a struct type"),
-            ("typedef void (*Callback)(void);\nextern Callback D_80003000[];", "'Callback' is not a struct type"),
+            ("typedef void (*Callback)(void);\nextern Callback D_80003000[];", "names no struct of this unit"),
             (self.TYPE + "extern Slot *(*D_80003000)(void);", "it is not a struct"),
             (self.TYPE + "extern Slot *(*D_80003000[])(Slot *);", "it is not a struct"),
             (self.TYPE + "extern Slot (*(*D_80003000)(void))[4];", "it is not a struct"),
@@ -565,6 +565,173 @@ extern Shared D_80002000[4];
     def test_refuses_everything_when_a_file_pastes_tokens(self):
         self.assert_refused("src/game/other.c pastes tokens with ##", files={
             "src/game/other.c": "#define GLOBAL(address) D_##address\nextern s32 GLOBAL(80003000)[];\n"})
+
+    CALLBACK = TYPE + "typedef void (*SlotCallback)(Slot *slot, s32 mode);\n"
+
+    def test_accepts_a_callback_type_whose_signature_names_a_private_struct(self):
+        for declaration in (
+            self.CALLBACK + "extern SlotCallback D_80003000[];",
+            self.CALLBACK + "extern SlotCallback D_80003000;",
+            self.CALLBACK + "extern SlotCallback *D_80003000;",
+            self.CALLBACK + "typedef SlotCallback SlotTable[4];\nextern SlotTable D_80003000;",
+            self.TYPE + "typedef Slot *(*SlotCallback)(s32);\nextern SlotCallback D_80003000[2];",
+            self.TYPE + "typedef s32 (*SlotCallback)(void *, const struct Slot *, Shared *);\nextern SlotCallback D_80003000[];",
+            "union Word { s32 all; signed char bytes[4]; };\n"
+            "typedef void (*SlotCallback)(union Word);\nextern SlotCallback D_80003000[];",
+        ):
+            with self.subTest(declaration=declaration):
+                self.assert_accepted(self.declared(declaration))
+        _, _, output = self.check(self.declared(self.CALLBACK + "extern SlotCallback D_80003000[];"))
+        self.assertIn("R2 [accepted] 'D_80003000'; callback type 'SlotCallback'", output)
+        self.assertIn("(1 of them have a callback type whose signature names a private struct)", output)
+        self.assertNotIn("callback type", self.check(self.UNIT)[2])
+        alike = self.declared("typedef struct { s32 x; s32 y; } Mine;\n"
+                              "typedef void (*SlotCallback)(Mine *);\nextern SlotCallback D_80003000[];")
+        self.assertIn("callback type 'SlotCallback'; its struct has member types as in 'Shared' of include/shared.h",
+                      self.check(alike)[2])
+
+    def test_refuses_callback_types_that_do_not_qualify(self):
+        boxed = "typedef struct { s32 value; } Boxed;\n"
+        copy = "typedef struct { s32 first; s32 second; } Mine;\n"
+        for declaration, reason in (
+            ("typedef s32 (*Callback)(s32, void *, f32 *);\nextern Callback D_80003000[];",
+             "the signature of 'Callback' names no struct of this unit"),
+            ("typedef Shared *(*Callback)(Shared *, struct Shared);\nextern Callback D_80003000[];",
+             "the signature of 'Callback' names no struct of this unit"),
+            ("struct Opaque;\ntypedef void (*Callback)(struct Opaque *);\nextern Callback D_80003000[];",
+             "the signature of 'Callback' names no struct of this unit"),
+            ("enum Kind { ONE, TWO };\ntypedef void (*Callback)(enum Kind);\nextern Callback D_80003000[];",
+             "the signature of 'Callback' names no struct of this unit"),
+            # a struct named only inside a nested function pointer is not looked for
+            (self.TYPE + "typedef void (*Callback)(void (*inner)(Slot *));\nextern Callback D_80003000[];",
+             "the signature of 'Callback' names no struct of this unit"),
+            (self.TYPE + "typedef void (*Callback)(Slot *(*inner)(void));\nextern Callback D_80003000[];",
+             "the signature of 'Callback' names no struct of this unit"),
+            (self.TYPE + "typedef void (*Callback)(Slot inner(s32));\nextern Callback D_80003000[];",
+             "the signature of 'Callback' names no struct of this unit"),
+            ("typedef void (*Callback)(struct { s32 a; f32 b; } *);\nextern Callback D_80003000[];",
+             "the signature of 'Callback' names no struct of this unit"),
+            ("struct Pair { s32 a; f32 b; };\ntypedef void (*Callback)(struct Pair { s32 z; s32 y; } *);\n"
+             "extern Callback D_80003000[];", "the signature of 'Callback' names no struct of this unit"),
+            # a tag first met in the parameter list is another type than the one defined later
+            ("typedef void (*Callback)(struct Late *);\nstruct Late { s32 a; f32 b; };\nextern Callback D_80003000[];",
+             "the signature of 'Callback' names no struct of this unit"),
+            (boxed + "typedef void (*Callback)(Boxed *);\nextern Callback D_80003000[];",
+             "'Boxed' in the signature of 'Callback' only wraps one value"),
+            (copy + "typedef void (*Callback)(Mine *);\nextern Callback D_80003000[];",
+             "'Mine' in the signature of 'Callback' copies 'Shared' of include/shared.h"),
+            (self.TYPE + "typedef void Callback(Slot *);\nextern Callback *D_80003000[];",
+             "'Callback' is not a plain pointer-to-function type"),
+            (self.TYPE + "typedef void (*Callback[2])(Slot *);\nextern Callback D_80003000;",
+             "'Callback' is not a plain pointer-to-function type"),
+            (self.TYPE + "typedef void (*(*Callback)(Slot *))(void);\nextern Callback D_80003000;",
+             "'Callback' is not a plain pointer-to-function type"),
+            (self.TYPE + "typedef void (*First)(Slot *), (*Callback)(Slot *);\nextern Callback D_80003000;",
+             "'Callback' is not a plain pointer-to-function type"),
+            (self.TYPE + "extern void (*D_80003000[])(Slot *);", "'void' is not a struct type of this unit"),
+            (self.TYPE + "extern Slot *(*D_80003000[])(Slot *);", "it is not a struct"),
+            (self.CALLBACK + "typedef void (*SlotCallback)(Slot *slot, s32 mode);\nextern SlotCallback D_80003000[];",
+             "'SlotCallback' is not a struct type of this unit"),
+        ):
+            with self.subTest(declaration=declaration):
+                self.assert_refused(reason, self.declared(declaration))
+
+    def test_refuses_a_callback_another_file_names(self):
+        unit = self.declared(self.CALLBACK + "extern SlotCallback D_80003000[4];")
+        for text, reason in (
+            ("typedef void (*SlotCallback)(void);\n", "src/game/other.c names its type 'SlotCallback' too"),
+            ("#if 0\nSlotCallback\n#endif\n", "src/game/other.c names its type 'SlotCallback' too"),
+            ("struct Slot;\n", "src/game/other.c names 'Slot' of the signature of 'SlotCallback' too"),
+            ("extern void (*D_80003000[])(void);\n", "src/game/other.c names it too"),
+            ("extern s32 D_8000300C;\n", "src/game/other.c names address 0x8000300C inside it"),
+            ("extern s32 D_80002FFC[2];\n", "it lies inside 'D_80002FFC' of src/game/other.c"),
+        ):
+            with self.subTest(text=text):
+                self.assert_refused(reason, unit, {"src/game/other.c": text})
+        self.assert_refused("include/slot.h names 'Slot' of the signature of 'SlotCallback' too", unit,
+                            {"include/slot.h": "struct Slot;\nvoid func_9(struct Slot *);\n"})
+        self.assert_accepted(unit, {"src/game/other.c": "extern s32 D_80003010;\n"})
+        # one private struct is enough: another file may name a second one
+        two = self.declared(self.TYPE + "struct Known { s32 a; s32 b; s32 c; };\n"
+                            "typedef void (*SlotCallback)(struct Known *, Slot *);\nextern SlotCallback D_80003000[];")
+        self.assert_accepted(two, {"src/game/other.c": "struct Known;\n"})
+
+    def test_callback_types_keep_the_other_conditions(self):
+        unit = self.declared(self.CALLBACK + "extern SlotCallback D_80003000[];")
+        self.assert_refused("that takes a run over all of src/", unit, paths=("src/game/unit.c",))
+        self.assert_refused("declares it more than once", unit + "extern SlotCallback D_80003000[];\n")
+        self.assert_refused("a macro of this unit replaces 'SlotCallback'",
+                            unit.replace("extern", "#define SlotCallback Other\nextern"))
+        self.assert_refused("a macro of this unit replaces 'Slot'", unit.replace("extern", "#define Slot Shared\nextern"))
+        block = '#include "shared.h"\n' + self.CALLBACK + "s32 func_1(void) {\n    extern SlotCallback D_80003000[];\n    return (s32)&D_80003000;\n}\n"
+        self.assert_refused("block-scope extern 'D_80003000'", block)
+        # a member of a callback type does not make a struct private
+        self.assert_refused("only wraps one value", self.declared(
+            self.CALLBACK + "typedef struct { SlotCallback run; } Boxed;\nextern Boxed D_80003000;"))
+
+    def test_refuses_a_global_whose_address_is_not_known(self):
+        self.assert_refused("the address of 'gSlots' is not known", self.UNIT.replace("D_80003000", "gSlots"))
+        self.assert_refused("the address of 'gHooks' is not known",
+                            self.declared(self.CALLBACK + "extern SlotCallback gHooks[4];", "gHooks"),
+                            {"src/game/other.c": "extern s32 D_80003008;\n"})
+
+    def test_reads_the_symbols_of_the_linker_file(self):
+        linker = "config/game/us-sdk.ld"
+        for line in ("g_Library = 0x80003000;", "  g_Library = 0x80003008;", "D_80003000 = 0x80009000;"):
+            with self.subTest(line=line):
+                self.assert_refused(f"{linker} names", files={linker: f"/* symbols */\n{line}\n"})
+        self.assert_refused(f"{linker} names address 0x80003004 inside it",
+                            self.declared(self.CALLBACK + "extern SlotCallback D_80003000[2];"),
+                            {linker: "g_Library = 0x80003004;\n"})
+        # behind the 12 bytes of the element, in a comment, and an address that places a section
+        for text in ("g_Library = 0x8000300c;\n", "/*\ng_Library = 0x80003000;\n*/\n",
+                     "SECTIONS\n{\n    .data 0x80003000 (INFO) :\n    {\n    }\n}\n"):
+            with self.subTest(text=text):
+                accepted, _, output = self.check(self.UNIT, {linker: text})
+                self.assertEqual(accepted, ["D_80003000"], output)
+                self.assertNotIn("us-sdk.ld was not there", output)
+        self.assertIn(f"({linker} was not there to be read)", self.check(self.UNIT)[2])
+
+    def test_refuses_a_struct_around_one_shared_struct(self):
+        inner = "typedef struct Inner { s32 id; s32 *data; } Inner;\ntypedef struct { Inner inner; } Box;\n"
+        direct = self.declared(inner + "extern Box D_80003000;")
+        callback = self.declared(inner + "typedef void (*Callback)(Box *);\nextern Callback D_80003000[];")
+        for files in ({"include/inner.h": "struct Inner;\nvoid func_9(struct Inner *);\n"},
+                      {"src/game/other.c": "typedef struct Inner { s32 id; s32 *data; } Inner;\n"}):
+            with self.subTest(files=files):
+                self.assert_refused("its struct only wraps one value", direct, files)
+                self.assert_refused("'Box' in the signature of 'Callback' only wraps one value", callback, files)
+        self.assert_accepted(direct)
+        self.assert_accepted(callback)
+
+    def test_a_struct_around_one_pointer_is_a_wrapper(self):
+        for member, wraps in (
+            ("Slot *p;", True),
+            ("struct Slot const *const p;", True),
+            ("Slot (*p)[4];", True),
+            ("s32 (*p)[4];", True),
+            ("Shared (*p)[4];", True),
+            ("Slot *(*p)(Slot *);", True),
+            ("void (*p)(Slot *, Slot *);", True),
+            ("Slot *p[1];", True),
+            ("SlotPointer p;", True),
+            ("struct { s32 a; f32 b; } *p;", True),
+            ("Slot *p[4];", False),
+            ("void (*p[4])(Slot *);", False),
+            ("s32 p[4];", False),
+            ("Slot p;", False),
+            ("Slot *p; s32 count;", False),
+        ):
+            with self.subTest(member=member):
+                box = self.TYPE + "typedef Slot *SlotPointer;\ntypedef struct { " + member + " } Box;\n"
+                direct = self.declared(box + "extern Box D_80003000;")
+                callback = self.declared(box + "typedef void (*Callback)(Box *);\nextern Callback D_80003000[];")
+                if wraps:
+                    self.assert_refused("its struct only wraps one value", direct)
+                    self.assert_refused("'Box' in the signature of 'Callback' only wraps one value", callback)
+                else:
+                    self.assert_accepted(direct)
+                    self.assert_accepted(callback)
 
     def test_block_scope_externs_stay_findings(self):
         unit = '#include "shared.h"\n' + self.TYPE + "s32 func_1(void) {\n    extern Slot D_80003000[];\n    return D_80003000[0].id;\n}\n"
