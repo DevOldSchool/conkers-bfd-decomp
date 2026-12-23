@@ -20,8 +20,6 @@ typedef struct Game156160Record {
 
 extern Game156160Record D_800DC028[];
 
-void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_151236D0(u8 *);
 
 /* This unit's complete .data section, 0x80089550-0x80089552 plus end-of-object
  * padding to 0x80089560. Both functions of the unit read it and game_32740
