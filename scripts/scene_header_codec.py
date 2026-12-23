@@ -1,13 +1,18 @@
-"""Native scene containers; unknown header fields have no source or credit."""
+"""Native scene containers: 76-byte header, counted lookup IDs and generated index.
+
+Twelve header bytes are named ``unconsumed_XX`` by offset: no code we can find
+reads them and their purpose is unknown. The maintainer ruling of 2026-12-24
+admits them as stored unread fields."""
 from __future__ import annotations
 
 import struct
 
-FORMAT = 'scene-header-native-v1'
+FORMAT = 'scene-header-native-v2'
 # Offset, native scalar type. Evidence: docs/evidence/data-layout/us_scene_headers.md.
 FIELDS = (
     (0x00, 'u16'),
     (0x02, 'u16'),
+    (0x04, 'u8'),
     (0x05, 'u8'),
     (0x06, 'u8'),
     (0x07, 'u8'),
@@ -24,12 +29,21 @@ FIELDS = (
     (0x12, 'u8'),
     (0x13, 'u8'),
     (0x14, 'u8'),
+    (0x15, 'u8'),
     (0x16, 's16'),
     (0x18, 'u16'),
     (0x1A, 'u16'),
     (0x1C, 'u16'),
     (0x1E, 'u16'),
+    (0x20, 'u8'),
     (0x21, 'u8'),
+    (0x22, 'u8'),
+    (0x23, 'u8'),
+    (0x24, 'u8'),
+    (0x25, 'u8'),
+    (0x26, 'u8'),
+    (0x27, 'u8'),
+    (0x28, 'u8'),
     (0x29, 'u8'),
     (0x2A, 'u8'),
     (0x2B, 'u8'),
@@ -50,6 +64,8 @@ FIELDS = (
     (0x44, 'u8'),
     (0x45, 'u8'),
     (0x46, 's8'),
+    (0x47, 'u8'),
+    (0x48, 'u8'),
     (0x49, 'u8'),
     (0x4A, 'u8'),
     (0x4B, 'u8'),
@@ -58,8 +74,15 @@ FORMATS = {'u8': ('B', 0, 255), 's8': ('b', -128, 127),
            'u16': ('H', 0, 65535), 's16': ('h', -32768, 32767)}
 
 
+# Header bytes that no code reads. Single bytes assume least about their type. Values in the
+# 67 US headers: 04 is always FF; 15, 20 and 22 are 0 or 1; 47 and 48 are always zero, which
+# does not make them padding. 23..28 hold six distinct six-byte patterns, one of them in 57
+# headers; that they are two RGB colours is inference from the values.
+UNCONSUMED = {offset: f'unconsumed_{offset:02X}' for offset in (0x04, 0x15, 0x20, *range(0x22, 0x29), 0x47, 0x48)}
+
+
 def key(offset, kind):
-    return f'{kind}_{offset:02X}'
+    return UNCONSUMED.get(offset) or f'{kind}_{offset:02X}'
 
 
 def scalar(value, kind):

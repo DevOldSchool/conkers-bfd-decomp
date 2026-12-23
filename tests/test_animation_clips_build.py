@@ -14,6 +14,8 @@ class AnimationClipsBuildTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(); self.addCleanup(temp.cleanup)
         self.root = Path(temp.name); self.part = build.PARTS[0]
+        # Synthetic entries 82 and 83 hold no residual clip; that child has its own tests.
+        reviewed = patch.dict(build.residual.REVIEWED, {}, clear=True); reviewed.start(); self.addCleanup(reviewed.stop)
         clip = build.codec.animation_records(animation_payload())['clips'][0]
         desc, stream = build.codec.encode_clip(clip); self.fresh = desc + stream
         def container(parts):

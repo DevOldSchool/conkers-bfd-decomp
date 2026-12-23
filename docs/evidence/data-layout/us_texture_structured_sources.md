@@ -18,8 +18,8 @@ is located (precedent: `hud_additional_artwork`). All 21 rows are credited
 under this ruling and were independently reviewed under it (adversarial
 review: accept, with the two documentation fixes in "Source origin" and
 "What admits a row" below). The image-only readings of 84-89, 811, 2865 and
-739 (a separate ruling question), the 120-byte tables 2-6 and entry 184 are
-not credited under it. The ten rows of "RULING 5 rows" below are credited under
+739 (a separate ruling question), the 120-byte entries 2-6 and entry 184 are
+not credited under it (the ruling of 2026-12-24 credits those six elsewhere). The ten rows of "RULING 5 rows" below are credited under
 maintainer RULING 5 (2026-12-21); 84-89, 811 and 2865 are credited under
 maintainer RULING 7 (2026-12-21) as a separate image-review-only table (see
 "RULING 7 image-review-only rows" below); 739 was held here and is
@@ -141,7 +141,13 @@ exactly, so 305 is listed in `texture_mip_chain.RESOURCES` as an
 [mip chain record](us_texture_mip_chains.md)), credited under RULING 1. It is
 not a `structured-source-image` record.
 
-## Tables 2-6 and 184 (not claimed)
+## Entries 2-6 and 184 (not claimed here)
+
+**Approved 2026-12-24; this reverses the exclusion recorded here.** "Not texture
+sizes" below was wrong: these are I8 pictures, 8x15 and 8x11, of accented capital
+letters with a row layout of their own
+([row pitch record](us_texture_row_pitch.md#rows-of-the-ruling-of-2026-12-24)).
+The text of the earlier search follows.
 
 Five 120-byte entries and one 88-byte entry with a 16-byte period, equal byte
 pairs at offsets 6/7 and 12/13, signed-byte-like values (0x01, 0xFE, 0xFF);

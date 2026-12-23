@@ -36,7 +36,8 @@ and route evidence and are deliberately excluded from this codec's reviewed
 entry path. Entry 124's post-duration bytes remain raw (the descriptor and
 runtime-reached frames of its pair 36 are rebuilt by the
 [residual animation clips](us_residual_animation_clips.md) contract). Entries 82 and 83
-still have the previously documented truncated descriptor/frame-tail cases.
+still have the previously documented truncated descriptor/frame-tail cases; the
+same contract rebuilds that clip of entry 82 (pair 0) since the ruling of 2026-12-24.
 The other direct companion payloads remain raw; their table/stream format has
 not been established here. Total unselected count is 26 out of 145 present
 entries. The survey inventory records each exact rejection.

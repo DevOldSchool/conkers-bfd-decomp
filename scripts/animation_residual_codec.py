@@ -16,7 +16,12 @@ with named fields.  It can emit
 
 Every field is a named number.  Stride, mask words, flag byte and both
 alignment paddings are derived; no stored bitstream, tail or patch is an input.
-No other descriptor layout is accepted.
+
+One other header is accepted, and only when the caller names it with
+``header_variant``: ``without_step_and_reserved``, eight bytes instead of ten.
+It is derived from the stored data of clip 82/0 (maintainer ruling 2026-12-24).
+No game code parses it, and ``func_150A8A18`` would misread such a clip.  The
+record then names the variant and has no ``keyframe_step``.
 """
 from __future__ import annotations
 
@@ -24,6 +29,9 @@ import struct
 
 FORMAT = 'character-animation-residual-v2'
 HEADER_SIZE = 10         # func_150A8A18: channel table at descriptor + 10 (0x150A8A3C).
+# Data-derived, see the module docstring: descriptor bytes 8 and 9 are absent.
+SHORT_HEADER = 'without_step_and_reserved'
+SHORT_HEADER_SIZE = 8
 CLIP_FIELDS = {'joint_count', 'root_base', 'duration', 'keyframe_step',
                'root_bit_widths', 'optional_words', 'translation_joints',
                'separate_frame_decode', 'rotation_channels', 'frames'}
@@ -98,9 +106,19 @@ def runtime_frame_count(duration: int, keyframe_step: int) -> int:
     return (duration - 1 + keyframe_step - 1) // keyframe_step + 1
 
 
-def _checked_descriptor_fields(record: dict) -> tuple[int, list[int]]:
-    if type(record) is not dict or set(record) != CLIP_FIELDS:
+def _checked_variant(header_variant) -> bool:
+    if header_variant not in (None, SHORT_HEADER):
+        raise ValueError('unknown animation header variant')
+    return header_variant == SHORT_HEADER
+
+
+def _checked_descriptor_fields(record: dict, header_variant) -> tuple[int, list[int]]:
+    short = _checked_variant(header_variant)
+    names = CLIP_FIELDS - {'keyframe_step'} | {'header_variant'} if short else CLIP_FIELDS
+    if type(record) is not dict or set(record) != names:
         raise ValueError('invalid residual animation clip schema')
+    if short and record['header_variant'] != SHORT_HEADER:
+        raise ValueError('animation record names another header variant')
     joints = _integer(record['joint_count'], 1, MAX_JOINTS, 'joint count')
     for field, size in (('root_base', 3), ('root_bit_widths', 3)):
         if type(record[field]) is not list or len(record[field]) != size:
@@ -108,7 +126,8 @@ def _checked_descriptor_fields(record: dict) -> tuple[int, list[int]]:
     for value in record['root_base']:
         _integer(value, -128, 127, 'root base')
     _integer(record['duration'], 1, 255, 'duration')
-    _integer(record['keyframe_step'], 1, 256, 'keyframe step')
+    if not short:
+        _integer(record['keyframe_step'], 1, 256, 'keyframe step')
     for axis, value in zip('XYZ', record['root_bit_widths']):
         _integer(value, 0, 15, f'root {axis} width')
     if type(record['separate_frame_decode']) is not bool:
@@ -145,18 +164,20 @@ def _checked_descriptor_fields(record: dict) -> tuple[int, list[int]]:
     return stride, _channel_widths(record)
 
 
-def encode_descriptor(record: dict) -> bytes:
-    """The aligned descriptor segment exactly as func_150A8A18 reads it."""
+def encode_descriptor(record: dict, *, header_variant=None) -> bytes:
+    """The aligned descriptor segment exactly as func_150A8A18 reads it, or the named variant."""
     try:
-        stride, _ = _checked_descriptor_fields(record)
+        stride, _ = _checked_descriptor_fields(record, header_variant)
         flags = ((0x80 if record['translation_joints'] is not None else 0)
                  | (0x40 if 'flag_40' in record['optional_words'] else 0)
                  | (0x20 if 'flag_20' in record['optional_words'] else 0)
                  | (0x10 if record['separate_frame_decode'] else 0))
         x, y, z = record['root_base']
-        out = bytearray(struct.pack('>bBbBbBBBBB', x, record['joint_count'] + 1, y, record['duration'], z,
+        out = bytearray(struct.pack('>bBbBbBBB', x, record['joint_count'] + 1, y, record['duration'], z,
                                     stride, record['root_bit_widths'][0] << 4 | record['root_bit_widths'][1],
-                                    flags | record['root_bit_widths'][2], record['keyframe_step'] - 1, 0))
+                                    flags | record['root_bit_widths'][2]))
+        if header_variant is None:
+            out.extend((record['keyframe_step'] - 1, 0))
         for key in ('flag_40', 'flag_20'):
             if key in record['optional_words']:
                 out.extend(struct.pack('>H', record['optional_words'][key]))
@@ -175,10 +196,10 @@ def encode_descriptor(record: dict) -> bytes:
     return bytes(out)
 
 
-def encode_frames(record: dict) -> bytes:
+def encode_frames(record: dict, *, header_variant=None) -> bytes:
     """The record's frames at the native stride, without segment alignment."""
     try:
-        stride, widths = _checked_descriptor_fields(record)
+        stride, widths = _checked_descriptor_fields(record, header_variant)
         frames = record['frames']
         if type(frames) is not list or not frames:
             raise ValueError('animation clip requires frames')
@@ -217,25 +238,26 @@ def encode_frames(record: dict) -> bytes:
     return bytes(stream)
 
 
-def encode_clip(record: dict) -> tuple[bytes, bytes]:
+def encode_clip(record: dict, *, header_variant=None) -> tuple[bytes, bytes]:
     """The aligned descriptor and the complete aligned frame segment for one typed clip."""
-    stream = encode_frames(record)
-    return encode_descriptor(record), stream + bytes(_padding(len(stream)))
+    stream = encode_frames(record, header_variant=header_variant)
+    return encode_descriptor(record, header_variant=header_variant), stream + bytes(_padding(len(stream)))
 
 
-def decode_descriptor(descriptor: bytes) -> dict:
+def decode_descriptor(descriptor: bytes, *, header_variant=None) -> dict:
     """Decode one descriptor segment; the returned record has no frames yet."""
-    if len(descriptor) < HEADER_SIZE or len(descriptor) % SEGMENT_ALIGNMENT:
+    short = _checked_variant(header_variant)
+    header_size = SHORT_HEADER_SIZE if short else HEADER_SIZE
+    if len(descriptor) < header_size or len(descriptor) % SEGMENT_ALIGNMENT:
         raise ValueError('animation descriptor is truncated or unaligned')
-    x, joints_plus_one, y, duration, z, stride, xy_widths, flag_byte, step, reserved = struct.unpack_from(
-        '>bBbBbBBBBB', descriptor)
-    if reserved:
+    x, joints_plus_one, y, duration, z, stride, xy_widths, flag_byte = struct.unpack_from('>bBbBbBBB', descriptor)
+    if not short and descriptor[9]:
         raise ValueError('animation reserved header byte is nonzero')
     flags = flag_byte & 0xf0
     joints = joints_plus_one - 1
     if not 1 <= joints <= MAX_JOINTS:
         raise ValueError('animation joint count is outside the mask window')
-    offset = HEADER_SIZE
+    offset = header_size
 
     def word() -> int:
         nonlocal offset
@@ -269,19 +291,20 @@ def decode_descriptor(descriptor: bytes) -> dict:
     if any(descriptor[offset:]) or len(descriptor) - offset != _padding(offset):
         raise ValueError('animation descriptor has unexplained trailing storage')
     record = {'joint_count': joints, 'root_base': [x, y, z], 'duration': duration,
-              'keyframe_step': step + 1, 'root_bit_widths': [xy_widths >> 4, xy_widths & 15, flag_byte & 0x0f],
+              **({'header_variant': SHORT_HEADER} if short else {'keyframe_step': descriptor[8] + 1}),
+              'root_bit_widths': [xy_widths >> 4, xy_widths & 15, flag_byte & 0x0f],
               'optional_words': optional, 'translation_joints': translation_joints,
               'separate_frame_decode': bool(flags & 0x10), 'rotation_channels': channels, 'frames': []}
     if frame_stride(record) != stride:
         raise ValueError('animation stride differs from the declared channels')
-    if encode_descriptor(record) != descriptor:
+    if encode_descriptor(record, header_variant=header_variant) != descriptor:
         raise ValueError('residual animation descriptor does not round trip')
     return record
 
 
-def decode_clip(descriptor: bytes, stream: bytes, frame_count: int) -> dict:
+def decode_clip(descriptor: bytes, stream: bytes, frame_count: int, *, header_variant=None) -> dict:
     """Decode one complete clip under a reviewed frame count; reject anything unexplained."""
-    record = decode_descriptor(descriptor)
+    record = decode_descriptor(descriptor, header_variant=header_variant)
     stride = frame_stride(record)
     if len(stream) % SEGMENT_ALIGNMENT:
         raise ValueError('animation frame segment is unaligned')
@@ -312,6 +335,6 @@ def decode_clip(descriptor: bytes, stream: bytes, frame_count: int) -> dict:
         record['frames'].append({
             'joint_translations': [list(row) for row in struct.iter_unpack('>3h', frame[:translated * 6])],
             'root_offsets': values[:3], 'rotation_offsets': rotations, 'scale_offsets': scales})
-    if encode_clip(record) != (descriptor, stream):
+    if encode_clip(record, header_variant=header_variant) != (descriptor, stream):
         raise ValueError('residual animation clip does not round trip')
     return record

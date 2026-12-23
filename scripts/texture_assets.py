@@ -57,6 +57,11 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 ROW_LAYOUT_TMEM = "tmem-odd-row-32bit-swap"
 ROW_LAYOUT_LINEAR = "linear"
 ROW_LAYOUTS = frozenset((ROW_LAYOUT_TMEM, ROW_LAYOUT_LINEAR))
+# Odd rows exchange the 16-bit halves of each 32-bit word.  Measured only on six
+# I8 glyphs (texture_pinned_sources), so it is no member of ROW_LAYOUTS: every
+# codec refuses it except the I8 one, and texture_build refuses other IDs.
+ROW_LAYOUT_HALFWORD = "odd-row-16bit-swap"
+HALFWORD_ROW_RESOURCES = frozenset((2, 3, 4, 5, 6, 184))
 SOURCE_ORIGIN = "bottom-left"
 PNG_ORIGIN = "top-left"
 SQUARE_FAMILY = "flat-ci4-64x64-rgba5551"

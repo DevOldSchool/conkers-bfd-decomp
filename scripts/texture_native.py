@@ -48,7 +48,8 @@ def packed_row_size(texture_format: str, width: int) -> int:
 def convert_row_layout(
     payload: bytes, row_layout: str, texture_format: str, width: int, height: int
 ) -> bytes:
-    if row_layout not in t.ROW_LAYOUTS:
+    halfword = row_layout == t.ROW_LAYOUT_HALFWORD and texture_format == "i8"
+    if row_layout not in t.ROW_LAYOUTS and not halfword:
         raise ValueError(f"unsupported texture row layout: {row_layout}")
     row_size = packed_row_size(texture_format, width)
     if len(payload) != row_size * height:
@@ -57,8 +58,9 @@ def convert_row_layout(
         return payload
     # RGBA32 occupies paired 64-bit words in TMEM, so odd rows exchange the
     # eight-byte halves of each 16-byte group.  The narrower formats exchange
-    # the four-byte halves of each eight-byte group instead.
-    swap_mask = 8 if texture_format == "rgba32" else 4
+    # the four-byte halves of each eight-byte group instead.  The halfword
+    # layout exchanges the two-byte halves of each four-byte group.
+    swap_mask = 2 if halfword else 8 if texture_format == "rgba32" else 4
     if row_size % (swap_mask * 2):
         raise ValueError(
             f"{texture_format} row size is not aligned for TMEM word swapping"

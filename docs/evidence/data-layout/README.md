@@ -264,9 +264,11 @@ record when extending the same claim.
 - [US unreferenced flat textures with a consumer-proven twin](us_unreferenced_twin_textures.md)
 - [US 64x127 CI8 source image without a recovered consumer](us_texture_ci8_factored.md)
 - [US flat textures of the flat-referenced remainder (descriptor, twin, heading, split and storage contracts)](us_texture_referenced_sources.md)
-- [US indexed mip chains with authored reduced levels (RULING 6)](us_texture_authored_chains.md)
-- [US flat textures read by their measured row pitch (RULINGS 1, 6 and 7; no recovered consumer)](us_texture_row_pitch.md)
-- [US asset storage map of what is still unreconstructed, with labels and reasons](us_unreconstructed_storage.md)
+- [US mip chains with authored reduced levels: indexed (RULING 6) and RGBA16 flat 890 (ruling of 2026-12-24)](us_texture_authored_chains.md)
+- [US flat textures read by their measured row pitch (RULINGS 1, 6 and 7), and the rows of the ruling of 2026-12-24](us_texture_row_pitch.md)
+- [US asset storage map of what was and is still unreconstructed, with labels, reasons and the rulings of 2026-12-23 and 2026-12-24](us_unreconstructed_storage.md)
+- [US unreconstructed storage: run-time read watch of bank 0C, 15, 16 and 17 (documented negative)](us_unreconstructed_runtime_reads.md) · [JSON](us_unreconstructed_runtime_reads.json)
+- [US unreconstructed storage: follow-up findings on the flats, bank 0F, bank 16, bank 17 and bank 02 (evidence for the ruling of 2026-12-24)](us_unreconstructed_followup.md)
 - [US structured flat source images (storage property plus image review; RULING 7 image-review-only rows; no recovered consumer)](us_texture_structured_sources.md)
 - [US flat RGBA textures read from their own TMEM structure (measurement plus image review, no recovered consumer)](us_tmem_structure_textures.md) · [review table](us_tmem_structure_textures_review.md)
 
@@ -274,7 +276,7 @@ record when extending the same claim.
 
 - [US native character animation reconstruction](us_animation_reconstruction.md)
 
-- [US residual bank-02 animation clips](us_residual_animation_clips.md) · [JSON](us_residual_animation_clips.json): descriptor and runtime-reached frames of two clips whose frame segment outlasts the runtime duration; unplayed tails and two unrouted clips stay raw.
+- [US residual bank-02 animation clips](us_residual_animation_clips.md) · [JSON](us_residual_animation_clips.json): two clips whose frame segment outlasts the runtime duration, and the unrouted clip 82/0 with a data-derived header variant (maintainer ruling 2026-12-24); the unrouted clip 83/18 stays raw.
 
 - [Extended US scene-model reconstruction](us_model_extended_reconstruction.md)
 
@@ -295,11 +297,11 @@ record when extending the same claim.
 
 - [US scene structures](us_scene_structures.md): native directories, generated alignment and bounded collision-cylinder groups.
 - [US scene cylinder terminators](us_scene_cylinder_terminators.md): count and identifier of each cylinder-table terminator record, derived from the typed group lists.
-- [US scene record alignment, group slot 1 and word 4](us_scene_record_layout.md): RULING 4 credits in bank 0C: generated zero alignment gaps (children 2/6) and slot 1 of one-member groups, plus the typed group field `unconsumed_state_04` (6,216 bytes).
+- [US scene record alignment, group slot 1 and word 4](us_scene_record_layout.md): RULING 4 credits in bank 0C: generated zero alignment gaps (children 2/6) and slot 1 of one-member groups, plus the typed group field `unconsumed_state_04` (6,216 bytes); the ruling of 2026-12-24 adds derived group halfword 0, group slots 2 to 7 and named unread members of children 2 and 8 (11,220 bytes).
 - [US model placements](us_model_placements.md): compressed prop records and additional typed scene parameters with disjoint ownership.
 - [US spawn records](us_spawn_records.md): typed compressed scene lists with an explicitly excluded unresolved record stream.
 - [US character defaults](us_character_defaults.md): all 186 bank-11 defaults and expression streams (12,271 bytes) from typed native fields and the named `unconsumed_u8_16/31/32` bytes (RULING 3, 2026-12-20).
-- [US scene headers and lookup lists](us_scene_headers.md): typed native fields, generated indexes and alignment; unknown header bytes excluded.
+- [US scene headers and lookup lists](us_scene_headers.md): typed native fields, generated indexes and alignment, and twelve unread header bytes as named `unconsumed_XX` fields (ruling of 2026-12-24).
 - [US standalone model-bank alignment](us_model_alignment.md): padding derived from typed directory boundaries.
 - [US small storage remainders](us_small_storage_remainders.md): raw block 1D flat-texture ID table, bank-0D backdrop tile formats, bank-0A outer directory, the flat archive gap and bank-09 entry-447 alignment (773 bytes); the bank-18 morph target awaits a ruling.
 - [US native asset directories](us_asset_directory_reconstruction.md): typed offsets, sizes and flags; backing excluded from credit.
@@ -308,7 +310,7 @@ record when extending the same claim.
 - [US save-field widths](us_save_field_widths.md): 69 native save/load bit widths, with trailing storage excluded.
 - [US camera tracks](us_camera_tracks.md): four native six-float delta streams with fresh compression.
 - [US collision-control subset](us_collision_controls.md): 16 bank-0F entries with 42 typed response records; unresolved byte 33 is constrained to zero, and other entries remain excluded.
-- [US animation programs](us_animation_programs.md): 51 more bank-0F entries (59,506 bytes) with record-granular behavior fill, present empty behavior maps, unreferenced event streams, interior event records and the unconsumed collision byte `+33` (maintainer ruling 2026-12-20); entries 21, 40 and 119 remain excluded.
+- [US animation programs](us_animation_programs.md): the other 54 bank-0F entries (61,224 bytes) with record-granular behavior fill, present empty behavior maps, unreferenced event streams, interior event records, the unconsumed collision byte `+33` (maintainer ruling 2026-12-20), the unlinked action record of entry 21 and the unreferenced program of entries 40 and 119 (maintainer ruling 2026-12-24).
 - [US MP3 directory and alignment](us_mp3_layout.md): 462 typed index records and 368 generated minimal alignment spans, compared through their actual linker objects.
 - [US audio bank 17 layout](us_audio_bank17_layout.md): bank index, three entry-alignment bytes and the S1 sequence descriptor table (1,255 bytes); the 232 bytes between sequences remain excluded.
 - [US navigation graph variants](us_navigation_variants.md): bank-19 route graphs 26 and 38 with the header halfword named by its write-only global and an explicit out-of-range neighbour (1,940 bytes).
