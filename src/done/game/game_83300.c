@@ -2454,29 +2454,6 @@ void func_1505B5F8(u8 *arg0, f32 arg1) {
     }
 }
 void func_10010630(u16, Game83300DispatchState *, s32, s32, s32);
-typedef struct {
-    u8 action;
-    u8 pad1[3];
-    s32 sound;
-    u8 handler;
-    u8 length;
-    u8 width;
-    u8 padB;
-    s16 height;
-    u8 reach;
-    u8 flags;
-    u8 angle;
-    u8 pad11[3];
-    f32 forward;
-    f32 lift;
-    f32 side;
-    u8 field_20;
-    u8 pad21;
-    u8 field_22;
-    u8 pad23;
-    u16 traits;
-    u8 pad26[2];
-} Game83300Move;
 
 typedef struct {
     void *actor;
@@ -2704,19 +2681,11 @@ void *func_1505C1A4(void *arg0) {
         header = (void **)((u8 *)D_800D1588[index] - 0xC);
         result = *header;
     } else {
-        result = &D_8009A9F8;
+        result = (void *)D_8009A9F8;
     }
     return result;
 }
-typedef struct {
-    u8 kind;
-    u8 id;
-    u8 action;
-    u8 param;
-} Game83300Rule;
 
-extern Game83300Rule *D_80086AA0[];
-extern Game83300Move D_8009A6D8[];
 void func_15060B04(s32, Game83300DispatchState *, s32);
 
 s32 func_1505C1E4(struct127 *arg0, struct127 *arg1, Game83300Move *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
@@ -2731,7 +2700,7 @@ s32 func_1505C1E4(struct127 *arg0, struct127 *arg1, Game83300Move *arg2, s32 arg
     id = arg2[arg3].action & 0x7F;
     next = arg2;
     if (arg1->hitRuleSet & 0x7F) {
-        Game83300Rule *rules;
+        const Game83300Rule *rules;
 
         count = D_8009A6A0[arg1->hitRuleSet & 0x7F];
         rules = D_80086AA0[arg1->hitRuleSet & 0x7F];
@@ -2772,19 +2741,19 @@ s32 func_1505C1E4(struct127 *arg0, struct127 *arg1, Game83300Move *arg2, s32 arg
                 } else if (action == 5) {
                     u8 param = rules[i].param;
 
-                    next = &D_8009A6D8[param - arg3];
+                    next = (Game83300Move *)&D_8009A6D8[param - arg3];
                     break;
                 } else if (action == 6) {
                     u8 param = rules[i].param;
 
                     arg6 = 0;
-                    next = &D_8009A6D8[param - arg3];
+                    next = (Game83300Move *)&D_8009A6D8[param - arg3];
                     break;
                 } else if (action == 7) {
                     if ((arg2[arg3].flags & arg6) >= arg1->health) {
                         u8 param = rules[i].param;
 
-                        next = &D_8009A6D8[param - arg3];
+                        next = (Game83300Move *)&D_8009A6D8[param - arg3];
                         arg1->health = 0;
                         break;
                     }
@@ -3103,7 +3072,7 @@ s32 func_1505D024(struct127 *arg0, s32 arg1, u16 arg2, s32 arg3) {
     s32 mask;
     void *record;
 
-    record = &D_8009A9F8;
+    record = (void *)D_8009A9F8;
     if (D_800C35EA[0] == 1) {
         return 0;
     }

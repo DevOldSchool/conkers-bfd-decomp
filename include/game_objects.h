@@ -821,4 +821,39 @@ typedef struct GameAEB40Entry {
     u8 unk_0F;      // read when unk_03 is not 0
 } GameAEB40Entry;
 
+/* One move of an actor's move set, 0x28 bytes: the default set D_8009A9F8, the set D_8009A6D8 that the hit rules
+ * switch to, and the sets loaded with an actor. From src/done/game/game_83300.c, which reads them. */
+typedef struct {
+    u8 action;
+    u8 pad1[3];
+    s32 sound;
+    u8 handler;
+    u8 length;
+    u8 width;
+    u8 padB;
+    s16 height;
+    u8 reach;
+    u8 flags;
+    u8 angle;
+    u8 pad11[3];
+    f32 forward;
+    f32 lift;
+    f32 side;
+    u8 field_20;
+    u8 pad21;
+    u8 field_22;
+    u8 pad23;
+    u16 traits;
+    u8 pad26[2];
+} Game83300Move;
+
+/* One hit rule, four bytes; D_80086AA0 gives the rules of a rule set and D_8009A6A0 their number
+ * (func_1505C1E4). Bit 7 of action inverts the id test. */
+typedef struct {
+    u8 kind;
+    u8 id;
+    u8 action;
+    u8 param;
+} Game83300Rule;
+
 #endif
