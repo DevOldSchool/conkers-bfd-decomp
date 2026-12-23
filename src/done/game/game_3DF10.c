@@ -21,7 +21,6 @@ typedef struct {
     s16 half72, half74;
     u8 pad76[6];
 } Game3DF10Particle;
-typedef struct { f32 values[6]; Vec3f position; f32 zero[2]; } Game3DF10Motion;
 void *func_10022EC0(void *, const void *, u32);
 u32 func_10024770(void);
 void func_150E8854(void);
@@ -45,7 +44,7 @@ void func_15010A60(void) {
     Game3DF10Particle particle;
     s32 i;
     MeshEffectParams model;
-    Game3DF10Motion motion;
+    MeshSwing motion;
     f32 values[6];
     void *effect;
     void *owner;
@@ -91,8 +90,8 @@ void func_15010A60(void) {
     particle.motion[4] = 0.0f;
     particle.motion[5] = 0.0f;
     particle.motion[6] = 0.0f;
-    motion.zero[0] = 0.0f;
-    motion.zero[1] = 0.0f;
+    motion.angleX = 0.0f;
+    motion.angleZ = 0.0f;
     particle.scale[0] = 1.0f;
     particle.scale[1] = 1.0f;
     particle.scale[3] = 1.0f;
@@ -107,17 +106,23 @@ void func_15010A60(void) {
         func_1510F800(0);
         particle.surface = func_1510FD20((s32) particle.position.x, (s32) particle.position.z);
         ticks = func_10024770();
-        values[0] = motion.values[0] = 2.0f * ((f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f) * 3.1415927f;
+        values[0] = 2.0f * ((f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f) * 3.1415927f;
+        motion.phaseX = values[0];
         ticks = func_10024770();
-        values[1] = motion.values[1] = 2.0f * ((f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f) * 3.1415927f;
+        values[1] = 2.0f * ((f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f) * 3.1415927f;
+        motion.phaseZ = values[1];
         ticks = func_10024770();
-        values[4] = motion.values[4] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 3.8000002f + 2.0f;
+        values[4] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 3.8000002f + 2.0f;
+        motion.amplitudeX = values[4];
         ticks = func_10024770();
-        values[5] = motion.values[5] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 3.8000002f + 2.0f;
+        values[5] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 3.8000002f + 2.0f;
+        motion.amplitudeZ = values[5];
         ticks = func_10024770();
-        values[2] = motion.values[2] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 0.11000001f + 0.05f;
+        values[2] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 0.11000001f + 0.05f;
+        motion.speedX = values[2];
         ticks = func_10024770();
-        values[3] = motion.values[3] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 0.11000001f + 0.05f;
+        values[3] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 0.11000001f + 0.05f;
+        motion.speedZ = values[3];
         owner = func_15132A4C(&particle, 3, 255, 0x18, 255, 1);
         if (owner != 0) {
             func_10022EC0(((Game3DF10Owner *) owner)->unk_170, values, 0x18);
@@ -125,7 +130,7 @@ void func_15010A60(void) {
         if (enabled[i] != 0) {
             effect = func_1513B5E0(&model, 0, 0x2C, 255, 1);
             if (effect != 0) {
-                func_10022EC0((u8 *)((MeshEffect *)effect + 1) + ((MeshEffect *)effect)->verticesSize, &motion, 0x2C);
+                func_10022EC0((u8 *)((MeshEffect *)effect + 1) + ((MeshEffect *)effect)->verticesSize, &motion, sizeof(motion));
             }
             position[0] = (s32) positions[i].x;
             position[1] = (s32) positions[i].y;

@@ -32,19 +32,10 @@ s32 func_150F23E0(ModelEffect *arg0) {
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
 
-/* What follows the vertices: it swings about two axes from `position`. */
-typedef struct Game11F890Swing {
-    f32 phaseX, phaseZ;     // radians
-    f32 speedX, speedZ;
-    f32 amplitudeX, amplitudeZ;
-    Vec3f position;
-    f32 angleX, angleZ;
-} Game11F890Swing;
-
 s32 func_150F2480(MeshEffect *arg0) {
-    Game11F890Swing *temp_s0;
+    MeshSwing *temp_s0;
 
-    temp_s0 = (Game11F890Swing *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    temp_s0 = (MeshSwing *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
     temp_s0->angleX = temp_s0->amplitudeX * func_15047D60(temp_s0->phaseX);
     temp_s0->angleZ = temp_s0->amplitudeZ * func_15047D60(temp_s0->phaseZ);
     temp_s0->phaseX = func_15144B68(temp_s0->phaseX + (temp_s0->speedX * D_800BE9A4));
@@ -56,9 +47,9 @@ void func_150A8050(void *, f32, f32, f32);
 
 s32 func_150F2518(MeshEffect *arg0, s32 arg1) {
     f32 matrix[4][4];
-    Game11F890Swing *source;
+    MeshSwing *source;
 
-    source = (Game11F890Swing *)((s32)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    source = (MeshSwing *)((s32)arg0 + arg0->verticesSize + sizeof(MeshEffect));
     func_150A8050(matrix, source->angleX, 0.0f, source->angleZ);
     matrix[3][0] = source->position.x;
     matrix[3][1] = source->position.y;

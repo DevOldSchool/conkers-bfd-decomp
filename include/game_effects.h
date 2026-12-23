@@ -433,6 +433,18 @@ typedef struct MeshEffect {
     u8 matrices[2][0x40];   // by D_800BE9C0
 } MeshEffect;               // size 0xF8
 
+/*
+ * The payload of a MeshEffect whose updateCallback is 3 (func_150F2480) and renderCallback 6 (func_150F2518): the
+ * model stands at `position` and swings about the x and z axes.
+ */
+typedef struct MeshSwing {
+    f32 phaseX, phaseZ;     // radians
+    f32 speedX, speedZ;
+    f32 amplitudeX, amplitudeZ;
+    Vec3f position;
+    f32 angleX, angleZ;     // set by func_150F2480 every frame
+} MeshSwing;                // size 0x2C
+
 /* Types 0x57 and 0x5D, game_182140.c. A flat picture, placed relative to the centre of the view. */
 typedef struct ScreenEffect {
     EffectLink link;
