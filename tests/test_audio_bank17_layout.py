@@ -150,8 +150,8 @@ class AudioBankLayoutRomTests(unittest.TestCase):
         self.assertEqual([(part['name'], part['size']) for part, _ in parts],
                          [('index', 56), ('padding/0000134D', 3), ('sequences/index', 1196)])
         self.assertEqual(sum(part['size'] for part, _ in parts), 1255)
-        # The 114 spans between sequences (232 bytes, 88 spans nonzero) are
-        # outside this family: no part reaches past the descriptor table.
+        # The typed tables stop at the descriptor table; the 114 gaps between
+        # sequences are derived by the builder from each typed sequence.
         base = expected['records'][layout.SEQUENCE_ENTRY][0]
         self.assertEqual(max(part['offset'] + part['size'] for part, _ in parts), base + 1196)
         gaps = [rom[bank.start + base + row['offset'] + row['length']:
@@ -160,6 +160,44 @@ class AudioBankLayoutRomTests(unittest.TestCase):
         gaps = [gap for gap in gaps if gap]
         self.assertEqual((len(gaps), sum(map(len, gaps)), sum(1 for gap in gaps if any(gap))),
                          (114, 232, 88))
+
+
+    def test_sequence_gaps_are_derived_from_the_rebuilt_sequences(self):
+        from scripts import audio_bank17_layout_build as build
+        rom, expected = build.reviewed_layout(ROM.parents[1])
+        gaps = expected['gaps']
+        self.assertEqual((len(gaps), sum(part['size'] for part, _ in gaps)), (114, 232))
+        nonzero = 0
+        for part, sequence in gaps:
+            payload = rom[sequence['rom_start']:sequence['rom_end']]
+            start = expected['rom_start'] + part['offset']
+            self.assertEqual(start, sequence['rom_end'])
+            self.assertEqual(build.gap_bytes(payload, part['size']), rom[start:start + part['size']], part['name'])
+            nonzero += any(rom[start:start + part['size']])
+        self.assertEqual(nonzero, 88)
+
+
+class SequenceGapTests(unittest.TestCase):
+    def test_gap_repeats_the_start_of_the_last_block(self):
+        from scripts.audio_bank17_layout_build import gap_bytes
+        data = bytes(range(256)) * 9                      # 2,304 bytes: last block starts at 2,048
+        self.assertEqual(gap_bytes(data[:2053], 3), data[2048:2051])
+        self.assertEqual(gap_bytes(data[:2054], 2), data[2048:2050])
+        self.assertEqual(gap_bytes(data[:1027], 1), data[1024:1025])
+
+    def test_gaps_that_the_rule_cannot_produce_are_refused(self):
+        from scripts.audio_bank17_layout_build import gap_bytes
+        data = bytes(2304)
+        for payload, size in ((data[:2052], 0), (data[:2053], 2), (data[:2049], 3), (data[:1024], 0), (b'', 0)):
+            with self.assertRaises(ValueError):
+                gap_bytes(payload, size)
+
+    def test_changed_sequence_changes_its_gap(self):
+        from scripts.audio_bank17_layout_build import gap_bytes
+        payload = bytearray(range(256)) * 5 + bytearray(b'\x11\x22\x33\x44\x55')   # 1,285 bytes
+        self.assertEqual(gap_bytes(bytes(payload), 3), bytes(payload[1024:1027]))
+        payload[1025] ^= 0xFF
+        self.assertEqual(gap_bytes(bytes(payload), 3)[1], payload[1025])
 
 
 if __name__ == '__main__':

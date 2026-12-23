@@ -10,7 +10,10 @@ from scripts import (rzip_pack, texture_assets as t, texture_catalog,
 
 ROM = Path(__file__).resolve().parents[1] / 'roms/baserom.us.z64'
 ROM_SHA1 = '4cbadd3c4e0729dec46af64ad018050eada4f47a'
-EXPECTED = {1691: 659, 3101: 332, 4361: 1421, 4599: 881, 7717: 937, 7732: 1063, 7735: 1032}
+EXPECTED = {1691: 659, 3101: 332, 4361: 1421, 4599: 881, 7717: 937, 7732: 1063, 7735: 1032,
+            # Level-0 pitch measured from the stored odd-row exchange.
+            980: 1174, 981: 1167, 982: 1037, 1181: 1431, 1258: 304, 1630: 1208, 1696: 597,
+            1860: 818, 1971: 1134, 7663: 1319}
 
 
 def grey(level, alpha=1):
@@ -22,7 +25,7 @@ class SyntheticTests(unittest.TestCase):
         self.assertEqual(chains.size_forced('ci8', 1888, None), [(32, 32, 4)])
         self.assertEqual(chains.size_forced('ci4', 1504, None), [(32, 64, 4)])
         self.assertEqual(chains.size_forced('ci8', 1216, (16, 32)), [(16, 32, 3)])
-        # 1971's size admits four CI8 chains; nothing forces one of them.
+        # 1971's size admits four CI8 chains; only its stored row pitch selects one.
         self.assertEqual(len(chains.size_forced('ci8', 1856, None)), 4)
         self.assertEqual(chains.size_forced('ci4', 1888, None), [])
 
@@ -73,7 +76,7 @@ class RomTests(unittest.TestCase):
                 shape = chains.layout(contract['format'], *chains.CHAINS[entry.index][1:4])
                 with self.assertRaises(ValueError):
                     chain.recover(entry.data, shape)
-        self.assertEqual(sum(EXPECTED.values()), 6325)
+        self.assertEqual(sum(EXPECTED.values()), 16514)
 
     def test_excluded_rows_are_left_to_their_owner(self):
         self.assertEqual(set(chains.load(self.root, self.rom, self.entries, {4361})),
@@ -86,7 +89,9 @@ class RomTests(unittest.TestCase):
                 chains.load(self.root, self.rom, self.entries, ())
 
     def test_unclassified_payloads_are_not_admitted(self):
-        self.forged(1971, ('ci8', 64, 16, 3, ()))       # size admits four chains
+        self.forged(1971, ('ci8', 32, 32, 3, ()))       # size admits it, the row pitch does not
+        self.forged(1971, ('ci8', 16, 64, 3, ()))
+        self.forged(1706, ('ci8', 32, 16, 3, ()))       # size admits three chains, pitch unmeasured
         self.forged(1692, ('ci4', 64, 64, 1, ()))       # 0/1 mask, no palette
         self.forged(2987, ('ci8', 32, 32, 5, ()))       # RGBA16 leaf
         self.forged(7733, ('ci8', 32, 64, 1, ()))       # single-level CI8 image

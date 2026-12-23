@@ -5,14 +5,14 @@ texture_ci8_sources (the lane's core variant). Each must pass its family's own
 guards; the two new mip layouts must regenerate their consumer-proven
 model-storage siblings; refused readings stay refused. Ten structured-source
 rows (blueprint tiles 133-142, 1587, 2367) are wired under maintainer RULING 5
-(2026-12-21); 3425 stays out of every table, flat.yaml texture row and encoder
-key, and texture_structured_sources.REVIEW_REJECTED refuses it and every other
+(2026-12-21); 3425 stays out of every table of these modules, and texture_structured_sources.REVIEW_REJECTED refuses it and every other
 image-review refusal even if a row is added.
 """
 import json
 import unittest
 from pathlib import Path
 
+from scripts import texture_row_pitch
 from scripts import (texture_ci8_sources as ci8, texture_indexed_sources as indexed,
                      texture_mip_chain as chain, texture_structured_sources as structured,
                      texture_tmem_structure as tmem)
@@ -35,7 +35,7 @@ RULING_5 = {133: (133, 'rgba32', 32, 32), 134: (134, 'rgba32', 32, 32), 135: (13
             136: (136, 'rgba32', 32, 32), 138: (138, 'rgba32', 32, 32), 140: (140, 'rgba32', 32, 32),
             141: (141, 'rgba32', 32, 32), 142: (142, 'rgba32', 32, 32), 1587: (1587, 'rgba16', 64, 32),
             2367: (2365, 'rgba16', 32, 64)}
-# Refused by its image review (double-width reading also plausible): stays raw.
+# Refused here by its image review (double-width reading also plausible).
 HELD = {3425: 3423}
 
 
@@ -73,12 +73,9 @@ class TableTests(unittest.TestCase):
         self.assertFalse(held & set(structured.RESOURCE_IDS))
         self.assertFalse(held & (set(indexed.image_table()) | set(ci8.image_table())
                                  | set(chain.RESOURCE_LAYOUT)))
-        keys = {f'{index:04d}' for index in HELD.values()}
-        encoders = json.loads((ROOT / 'config/texture_encoders.us.json').read_text())['encoders']
-        self.assertFalse(keys & set(encoders))
-        rows = (ROOT / 'config/profiles/us/assets/flat.yaml').read_text()
-        for key in keys:
-            self.assertNotIn(f'flat/textures/{key}]', rows)
+        # Still refused by these modules. The ruling of 2026-12-23 credits it
+        # in texture_row_pitch, whose measured row pitch answers the refusal.
+        self.assertTrue(held <= {record[0] for record in texture_row_pitch.RECORDS})
         self.assertFalse({3352, 3079, 4033} & (set(indexed.image_table()) | set(ci8.image_table())))
 
     def test_refusal_list_covers_every_image_review_refusal(self):

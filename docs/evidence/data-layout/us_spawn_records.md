@@ -1,5 +1,13 @@
 # US spawn-record subset
 
+**Update, maintainer ruling of 2026-12-23** ([record](us_unreconstructed_storage.md)):
+byte `12` is now the named field `unconsumed_12` (format `spawn-record-native-v2`),
+and list 14 is rebuilt with the other 68: all 69 lists, 962 records, 14,893 stored
+bytes. No game code reads the byte and its purpose is unknown. It is 50 in record
+19 of list 14 and zero in the other 961 records. Input bundles written before
+this change need `./conker asset-directories recover --part bank0E`. The text
+below describes the earlier 68-list subset.
+
 Bank `0E` stores 69 compressed scene lists with 962 native 48-byte spawn
 records. The supported subset reconstructs **14,519 stored bytes** across
 68 lists and 938 records. Entry 14 remains excluded: one of its 24 records

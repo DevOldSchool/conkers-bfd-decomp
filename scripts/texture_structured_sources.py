@@ -211,6 +211,8 @@ IMAGE_REVIEW_SEAL = 'ac2b10a1e2a3267a192ed23f1fb6aa75e064d9e0'
 # same bytes is also plausible.  The property and the guard admit each of them
 # from a single added row, so a record for any of these IDs is an error in
 # validate_records() and load(), even with a review line (RULING 5, review H1).
+# texture_row_pitch later settled all of them except 3425 by measuring
+# the stored row pitch; they are credited there and stay refused here.
 REVIEW_REJECTED = {
     795: 'flat-tmem: the 128x16 alternative is a plausible longer arch strip',
     797: 'flat-tmem: the 128x16 alternative is a plausible longer arch strip',

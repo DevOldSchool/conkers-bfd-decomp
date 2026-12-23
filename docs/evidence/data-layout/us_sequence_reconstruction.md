@@ -120,3 +120,19 @@ Source fingerprint:
 `234755355bdb73aae62a4fb0d18e49fe1978bcdde08b02358d45668bd4bc4100`.
 Native report SHA-256:
 `a743f785b1ce9dc1256ae442cb7e8445c499c7d120858a1eaa09abf81f27a0a1`.
+
+## Gaps between sequences (maintainer ruling of 2026-12-23)
+
+The one to three bytes after a sequence whose length is not a multiple of four
+are now rebuilt and credited: 114 gaps, 232 bytes, 88 of them nonzero
+([ruling record](us_unreconstructed_storage.md)). No code reads them; every
+sequence length ends before its gap. In all 114 the bytes equal the start of
+the sequence's own last 1,024-byte block
+(`payload[1024 * (length // 1024):][:-length % 4]`), which is what a writer
+leaves when it flushes a 1,024-byte buffer and then rounds the file size up to
+four. The rule is observed in this ROM only; no tool source or second build
+confirms it. `audio_bank17_layout_build.gap_bytes` applies it to the payload
+that `sequence_build` encodes from the typed `sequence.json`, so a gap has no
+source file of its own and changes with its sequence. The parts are the
+existing `audio/bank17/sequences/padding/<offset>` linker inputs, now produced
+by the bank-17 layout family after the sequence family.
