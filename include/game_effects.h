@@ -631,4 +631,12 @@ typedef struct Game1865D0EmitterPreset {
     u8 pad31[3];        // zero, copied but not read
 } Game1865D0EmitterPreset;
 
+/* D_800A1810: the hiddenParts bit of each side; func_150F16DC copies the object as one halfword and reads bytes[side]. */
+typedef union { u16 word; u8 bytes[2]; } Game11D830Flags;
+
+/* D_800AAF40: the resource ids of seven burst pieces; func_151CFA4C copies the whole struct and reads ids[i]. */
+typedef struct Game1FC830ImpactResources {
+    s32 ids[7];
+} Game1FC830ImpactResources;
+
 #endif

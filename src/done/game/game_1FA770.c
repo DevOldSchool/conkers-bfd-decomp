@@ -11,6 +11,29 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
+/* The three trail textures of func_151CDE20. Only game_1FC830 reads the rest: attachment points and resource ids of
+ * seven burst pieces (func_151CFA4C), two beam starts, the beam end and two joints (func_151D014C), and the points of
+ * func_151D09A8 and func_151D10E4.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s32 D_800AAEE0[3] = { 25, 26, 192 };
+const f32 D_800AAEEC[7][3] = {
+    { 12.219999f, 63.100998f, -34.88f },
+    { 59.459f, 27.048f, 23.373001f },
+    { -30.837f, 62.339996f, 27.969f },
+    { 36.037003f, -40.093f, -43.316998f },
+    { -41.902f, -24.303999f, -39.914f },
+    { -51.708f, -18.105f, 40.625f },
+    { 14.183f, -58.028f, 35.02f },
+};
+const Game1FC830ImpactResources D_800AAF40 = { { 111, 112, 113, 114, 115, 116, 117 } };
+const Vec3f D_800AAF5C[2] = { { -109.0f, -87.0f, 31.0f }, { 109.0f, -87.0f, 31.0f } };
+const Vec3f D_800AAF74 = { -1.0f, -27.0f, 1.0f };
+const u8 D_800AAF80[2] = { 23, 34 };
+const Vec3f D_800AAF84 = { 0.0f, -26.0f, -20.0f };
+const Vec3f D_800AAF90 = { 0.0f, 29.0f, 131.0f };
+const Vec3f D_800AAF9C[2] = { { 100.0f, 8.0f, -20.0f }, { -100.0f, 8.0f, -20.0f } };
+
 void *func_10022EC0(void *, const void *, u32);
 
 typedef struct Game1FA770Packet {

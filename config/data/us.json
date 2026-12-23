@@ -4226,7 +4226,7 @@
         }
       },
       {
-        "address": "0x800A1814",
+        "address": "0x800A15F0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -6126,7 +6126,7 @@
         }
       },
       {
-        "address": "0x800AAFB4",
+        "address": "0x800AAEE0",
         "section": ".rodata",
         "owner": {
           "sources": [

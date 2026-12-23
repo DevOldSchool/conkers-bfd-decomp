@@ -7,6 +7,53 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
+/* Effect attachment tables of an actor, two sides each. func_150EEE00 and func_150EF38C read the light points
+ * D_800A15F0, the joints D_800A1638 and the hiddenParts bits D_800A163C. No code reads D_800A1608; its type and count are inferred from its neighbours. Only other units
+ * read the rest: the beam points D_800A1620 (func_150EFA4C, game_11CC60) and, from D_800A1640 on, points, joints and
+ * hiddenParts bits of func_150F03F8, func_150F0938 and func_150F16DC (game_11D830).
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800A15F0[2] = { { -78.0f, 0.0f, 0.0f }, { 78.0f, 0.0f, 0.0f } };
+const Vec3f D_800A1608[2] = { { -150.0f, 0.0f, 0.0f }, { 150.0f, 0.0f, 0.0f } };
+const f32 D_800A1620[2][3] = { { -78.0f, 20.0f, 0.0f }, { 78.0f, 20.0f, 0.0f } };
+const u8 D_800A1638[2] = { 22, 26 };
+const u8 D_800A163C[2] = { 0x40, 0x20 };
+const Vec3f D_800A1640[2] = { { -175.0f, 42.0f, 0.0f }, { 175.0f, 42.0f, 0.0f } };
+const Vec3f D_800A1658[2] = { { -300.0f, 42.0f, 0.0f }, { 300.0f, 42.0f, 0.0f } };
+const u8 D_800A1670[2] = { 22, 26 };
+const Vec3f D_800A1674 = { 0.0f, -29.0f, 0.0f };
+const Vec3f D_800A1680 = { 0.0f, 62.0f, 98.0f };
+const Vec3f D_800A168C[2][4][2] = {
+    {
+        { { -125.0f, 10.0f, -30.0f }, { 125.0f, 10.0f, 30.0f } },
+        { { -125.0f, 10.0f, 30.0f }, { 125.0f, 10.0f, -30.0f } },
+        { { -125.0f, 75.0f, -30.0f }, { 125.0f, 75.0f, 30.0f } },
+        { { -125.0f, 75.0f, 30.0f }, { 125.0f, 75.0f, -30.0f } },
+    },
+    {
+        { { -170.0f, 20.0f, -40.0f }, { 170.0f, 20.0f, 40.0f } },
+        { { -170.0f, 20.0f, 40.0f }, { 170.0f, 20.0f, -40.0f } },
+        { { -170.0f, 90.0f, -40.0f }, { 170.0f, 90.0f, 40.0f } },
+        { { -170.0f, 90.0f, 40.0f }, { 170.0f, 90.0f, -40.0f } },
+    },
+};
+const Vec3f D_800A174C[2][4][2] = {
+    {
+        { { -200.0f, 10.0f, -30.0f }, { 200.0f, 10.0f, 30.0f } },
+        { { -200.0f, 10.0f, 30.0f }, { 200.0f, 10.0f, -30.0f } },
+        { { -200.0f, 75.0f, -30.0f }, { 200.0f, 75.0f, 30.0f } },
+        { { -200.0f, 75.0f, 30.0f }, { 200.0f, 75.0f, -30.0f } },
+    },
+    {
+        { { -270.0f, 20.0f, -40.0f }, { 270.0f, 20.0f, 40.0f } },
+        { { -270.0f, 20.0f, 40.0f }, { 270.0f, 20.0f, -40.0f } },
+        { { -270.0f, 90.0f, -40.0f }, { 270.0f, 90.0f, 40.0f } },
+        { { -270.0f, 90.0f, 40.0f }, { 270.0f, 90.0f, -40.0f } },
+    },
+};
+const u8 D_800A180C[2][2] = { { 22, 26 }, { 9, 6 } };
+const Game11D830Flags D_800A1810 = { 0x0402 };
+
 void func_15143134(f32 *, f32 *, s32);
 typedef struct Game11C2B0Actor {
     u8 unk_0[0x3B];
@@ -26,7 +73,7 @@ void func_150EEE00(void *arg0, u8 arg1) {
     if (!(D_800A163C[arg1] & ((ActorFlags *)arg0)->flags)) {
         func_150EEF80(arg0, arg1, 0xFF, 1);
         if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0) {
-            func_15143134((f32 *)&D_800A15F0[arg1 * 0xC], work.transformed,
+            func_15143134(&D_800A15F0[arg1].x, work.transformed,
                            (u32)*(s32 *)((u8 *)arg0 + 0x1D4) + (D_800A1638[arg1] << 6));
             work.descriptor.flags = 3;
             work.descriptor.updateCallback = -1;
@@ -309,7 +356,7 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
     }
     link->flags &= ~1;
     if (*(s32 *)(actor + 0x1D4) != 0) {
-        func_15143134((f32 *)&D_800A15F0[link->slot * 0xC], &arg0->start.x,
+        func_15143134(&D_800A15F0[link->slot].x, &arg0->start.x,
                       *(s32 *)(actor + 0x1D4) + (D_800A1638[link->slot] << 6));
         arg0->end.x = ((Vec3f *)(target + 0x14))->x;
         arg0->end.y = ((Vec3f *)(target + 0x14))->y;

@@ -110,6 +110,8 @@ that the unit does not read belongs to" below).
 | `game_EC420` | `0x800A0100`-`0x800A01B4` | 16 new | one model id and its scale, two more scales, then the literals it already owned; the 32 bytes before them, `0x800A00E0`-`0x800A00FF`, have no reader and stay unassigned |
 | `game_1C1150` | `0x800A8210`-`0x800A870C` | 70 new | three effect names, then the literals it already owned |
 | `game_F15D0` | `0x800A0340`-`0x800A03E4` | 107 new | four ids, three points and their joints, four points and their joint arguments, then the literals it already owned |
+| `game_11C2B0` | `0x800A15F0`-`0x800A1824` | 540 new | points, joints and part bits of effects on the two sides of an actor, then the literals it already owned; `0x800A1620` is read only by `game_11CC60` and the nine tables from `0x800A1640` to `0x800A1811` only by `game_11D830`; `0x800A1620` and `0x800A1810` are in this object by alignment and the others by enclosure: `func_150EF38C` reads `0x800A15F0` before them and loads the literal `0x800A181C` after them (see below); the previous unit's literals end directly before `0x800A15F0`, its code is padded there and no unit links between the two, so the first table cannot belong to an earlier unit's object; several of the tables start on 16-byte addresses, so an object that holds only data, from `0x800A15F0` to at most `0x800A180F`, is not excluded; no code reads `0x800A1608`-`0x800A161F`, which is in the object by the same test, but its type and count (two points) rest on its position and on values like those of its neighbours |
+| `game_1FA770` | `0x800AAEE0`-`0x800AAFF0` | 210 new | three trail textures, seven attachment points, seven resource ids, two beam starts, a beam end, two joints, four more points, then the literals it already owned; the count of `0x800AAEE0` (3) rests on the next object's address, as no code bounds its index; the index of `0x800AAF5C` and `0x800AAF80` is 0 or 1 (`func_151D0058` stores its argument, and its only caller `func_15071628` stands at entries 0x55 and 0x56 of `D_80086150` and passes the entry number less 0x55); `0x800AAEE0` is read by `func_151CDE20` and is the unit's own by the order rule: `effects_sight`'s literals end at `0x800AAEDB`, four zero bytes follow, and no unit links between the two; every later table is read only by `game_1FC830`: `0x800AAF90` and `0x800AAF9C` are in this object by alignment with its first literal; `0x800AAEEC` is in the object of `0x800AAEE0` by alignment, and `0x800AAF40`, `0x800AAF5C`, `0x800AAF74`, `0x800AAF80` and `0x800AAF84`, between the two groups, are in this object by enclosure (see below); from `0x800AAEE0` to `0x800AAF8F` this is a weaker case: the reader of `0x800AAEE0`, `func_151CDE20`, and the loader of the first literal `0x800AAFB4`, `func_151CD4C0`, are different functions and `func_151CDE20` starts on a 16-byte address, so a const-only object holding `0x800AAEE0`-`0x800AAF8F` remains possible |
 
 ## Which object a table that the unit does not read belongs to
 
@@ -172,9 +174,16 @@ the data, and the objects stand in the same order in both. From that:
 The gap in the second test: "code of the unit reads both sides" does not
 prove that the two sides are in one original object. A mapped unit can hold
 two original objects, and a function can read a table that another object
-defines. The test needs the lower side to be the object's own, by the
-alignment test or by the order rule at the top of this page. Where neither
-test applies, ownership rests on position alone. Such a table is not given to
+defines. The test needs the lower side to be the object's own. That holds by
+the alignment test, or by the order rule at the top of this page when two
+more facts rule out an earlier object: directly before the lower table stand
+the previous unit's own literals or an object end, so it is not the tail of
+that object; and no unit without literals of its own links between that unit
+and this one, so no other object can stand there. What then remains possible
+is an object that holds only data. Where a unit without literals does link
+between (`game_113D60`, `game_127060`), the test fails and the tables between
+are not given to the unit. Where neither test applies, ownership rests on
+position alone. Such a table is not given to
 the unit; if another unit reads it, it gets a typed data-only file marked
 "original file unknown".
 
@@ -190,6 +199,12 @@ Tables in this page's list that only another unit reads:
 | `game_1861B0` | `0x800A636C` | `game_1865D0` | alignment: it does not start on a 16-byte address, so it is in the object of `0x800A6350`, which `func_15158D2C` reaches through the unit's own `D_8008B02C[4]`. The unit's literal `0x800A63A0` starts on a 16-byte address, so nothing ties the table to it |
 | `game_203E20` | `0x800AB254` | `game_204310` | alignment: it does not start on a 16-byte address; `func_151D6BFC` reads `0x800AB250` before it |
 | `game_77BE0` | `0x8009917C`, `0x8009919C` | `game_79F10`, `game_80B80` | alignment: neither starts on a 16-byte address; `func_1504BA38` reads `0x80099140` before them and `func_1504A730` the literal `0x800991A8` after them |
+| `game_11C2B0` | `0x800A1620` | `game_11CC60` | alignment: `0x800A1638` and `0x800A163C` after it do not start on a 16-byte address, and `func_150EEE00` and `func_150EF38C` read both. Enclosure agrees: `func_150EF38C` reads `0x800A15F0` before it and loads the literals `0x800A181C` and `0x800A1820` after it |
+| `game_11C2B0` | `0x800A1640`, `0x800A1658`, `0x800A1670`, `0x800A1674`, `0x800A1680`, `0x800A168C`, `0x800A174C`, `0x800A180C` | `game_11D830` | enclosure: `func_150EF38C` reads `0x800A15F0`, `0x800A1638` and `0x800A163C` before them and loads the literals `0x800A181C` and `0x800A1820` after them. `0x800A15F0` is the unit's own by the order rule: the literals of `game_11A680`, the unit linked directly before, end at `0x800A15EF`, and one zero word pads its code, so this unit's object starts there. `0x800A1640`, `0x800A1670` and `0x800A1680` start on 16-byte addresses, so an object that holds only data, from `0x800A15F0` to at most `0x800A180F`, is not excluded |
+| `game_11C2B0` | `0x800A1810` | `game_11D830` | alignment: the literal `0x800A1814` directly after it, loaded by `func_150EEF80`, does not start on a 16-byte address |
+| `game_1FA770` | `0x800AAEEC` | `game_1FC830` | alignment: it does not start on a 16-byte address, so it is in the same object as `0x800AAEE0`, which `func_151CDE20` reads. It shares the caveat of the next row |
+| `game_1FA770` | `0x800AAF40`, `0x800AAF5C`, `0x800AAF74`, `0x800AAF80`, `0x800AAF84` | `game_1FC830` | enclosure, a weaker case: they stand between `0x800AAEE0`, read by `func_151CDE20`, and the literal `0x800AAFB4`, loaded by `func_151CD4C0`. The two functions differ and `func_151CDE20` starts on a 16-byte address, so an object that holds only data, from `0x800AAEE0` to `0x800AAF3F`, `0x800AAF7F` or `0x800AAF8F`, remains possible. `0x800AAEE0` is the unit's own by the order rule: `effects_sight`'s literals end at `0x800AAEDB`, three zero words pad its code, and no unit links between the two |
+| `game_1FA770` | `0x800AAF90`, `0x800AAF9C` | `game_1FC830` | alignment: neither `0x800AAF9C` nor the literal `0x800AAFB4`, which `func_151CD4C0` loads, starts on a 16-byte address, so both are in the object of that literal |
 
 
 `game_AE1D0`: only this unit reads the extent, by code or through its own sphere
