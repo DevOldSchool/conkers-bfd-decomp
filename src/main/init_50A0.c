@@ -41,8 +41,6 @@ static u64 D_8003B8D0[0x20];
 static OSMesgQueue D_8003B9D0;
 static OSMesg D_8003B9E8[2];
 static SchedulerThread D_8003B9F0;
-extern u8 D_8002AAE0;
-extern s32 __osShutdown;
 
 void func_800050A0(OSMesgQueue *queue) {
     D_8003B260[0] = 0xFEFEFEFE;

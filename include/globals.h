@@ -785,6 +785,7 @@ extern s32 D_80000300;
 extern s32 D_80000308;
 extern s32 D_8000030C;
 extern s32 D_80000310;
+extern u8 D_8002AAE0;
 extern u8 D_8002AAE4;
 extern s32 D_8002AC30;
 extern s32 D_8002B070;
@@ -4574,6 +4575,7 @@ extern u8 D_D13[];
 extern u8 D_D14[];
 extern u8 D_D16[];
 extern u8 __osRdbWriteOK[];
+extern u32 __osShutdown;
 /* END hoist-externs generated section */
 
 #endif
