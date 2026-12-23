@@ -641,18 +641,6 @@ typedef struct ResolvedTexture {
 } ResolvedTexture;
 
 /*
- * A TextureSource that code also reads as six halfwords: game_197F20 takes the width and height of
- * D_8009055C as halves[3] and halves[4]. Through the members of the record that unit compiles to other
- * code than the ROM's, so the two readings are written as what they are, a union (the form accepted for a
- * field read at two widths, 2026-12-23). It says how the readers address the record, not that the record
- * differs from the other TextureSource records.
- */
-typedef union TextureSourceHalves {
-    TextureSource source;
-    u16 halves[6];
-} TextureSourceHalves;
-
-/*
  * Shared animation state of some actor models at D_800CC298, 0x18 bytes, cleared by func_150162B0.
  * func_15061B4C holds one part per model id; func_150F1A00 and func_150F1B48 own the last two members.
  */

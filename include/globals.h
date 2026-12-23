@@ -1138,7 +1138,7 @@ extern TextureSource D_80090520;
 extern TextureSource D_8009052C;
 extern TextureSource D_8009053C;
 extern TextureSource D_8009054C;
-extern TextureSourceHalves D_8009055C;
+extern TextureSource D_8009055C;
 extern TextureSource D_8009056C;
 extern TextureSource D_8009057C;
 extern TextureSource D_8009058C;

@@ -188,14 +188,13 @@ u32 D_80090538[1] = { 0x721 };
 TextureSource D_8009053C = { { (u32)D_80090538 }, 1, 0, 32, 32, 3, 1 };
 
 /* D_8009054C is the record func_15166F6C of game_193E50 selects. The five after it are drawn by game_197F20,
- * which also reads the width and height of D_8009055C and D_8009057C. game_197F20 reads D_8009055C's width
- * and height as halfwords 3 and 4 of the record (through its members func_1516B6BC and func_1516CC58
- * compile to other code), so it is declared as the union of the record and its six halfwords. The record
- * itself is like its four neighbours. */
+ * which also reads the width and height of D_8009055C and D_8009057C. Six of the 13 reads of D_8009055C's
+ * width and height, in func_1516B6BC and func_1516CC58, give the ROM's code only with the record
+ * subscripted; they carry a note there. The record itself is like its four neighbours. */
 u32 D_80090548[1] = { 0x10B3 };
 TextureSource D_8009054C = { { (u32)D_80090548 }, 1, 0, 64, 32, 4, 1 };
 u32 D_80090558[1] = { 0x1047 };
-TextureSourceHalves D_8009055C = { { { (u32)D_80090558 }, 1, 0, 64, 64, 3, 1 } };
+TextureSource D_8009055C = { { (u32)D_80090558 }, 1, 0, 64, 64, 3, 1 };
 u32 D_80090568[1] = { 0x1048 };
 TextureSource D_8009056C = { { (u32)D_80090568 }, 1, 0, 64, 64, 3, 1 };
 u32 D_80090578[1] = { 0x1049 };

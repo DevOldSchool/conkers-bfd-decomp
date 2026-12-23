@@ -67,7 +67,7 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `D_80090298` | `s32[29]` | 0x74 | code reads twelve elements by their own addresses |
 | `D_80090324` | `s32[13]` | 0x34 | a pointer of `D_80089324` enters it at element 5 |
 | `D_80090394`, `D_800903A0`, `D_800907D4`, `D_800907E0` | `TextureSource` each | 0xC | no code and no pointer names them |
-| `D_8009055C`, `D_8009057C` | `TextureSourceHalves`, `TextureSource` | 0xC | code reads the width of each by its own address |
+| `D_8009055C`, `D_8009057C` | `TextureSource` each | 0xC | code reads the width of each by its own address |
 | `D_80090B60` | `TextureSource[207]` | 0x9B4 | code names 13 entries and the frames member of the first by their own addresses |
 | `D_800917BC` | `s32[7]` | 0x1C | no code and no pointer names it |
 | `D_80091948` | `TextureSource` | 0xC | the file's last object; the twelve bytes up to `0x80091960` are the padding of its section |
@@ -563,17 +563,18 @@ them. Four cases are decided:
   the ROM's; written as variables (`id = D_8009026C`) it gives the ROM's bytes.
   The type stays `s32` by the zero high halves and the neighbouring lists;
   `u16` pairs would be read the same way.
-- `D_8009055C` is a record like its four neighbours, declared as
-  `TextureSourceHalves`, the union of the record and its six halfwords
-  (`include/game_objects.h`). `game_197F20` reads its width and height 13
-  times in three functions; written through the record's members, four reads
-  in `func_1516B6BC` compile to other code (1,770 words) and two in
-  `func_1516CC58` swap two registers (44 words), and the operand order does
-  not change that. Read as `halves[3]` and `halves[4]`, all 13 give the ROM's
-  code without a cast. The ROM reads this record and `D_8009057C` in the same
-  way, so the union describes how the unit addresses the record, not the
-  data; it is the form accepted on 2026-12-23 for a field read at two widths,
-  applied here by the coordinating session on 2026-12-24.
+- `D_8009055C` is a plain record like its four neighbours. `game_197F20` reads
+  its width and height 13 times in three functions. Written
+  `D_8009055C.width`, four reads in `func_1516B6BC` compile to other code
+  (1,770 words) and two in `func_1516CC58` swap two registers (44 words); the
+  operand order and `(&D_8009055C)->width` do not change that. Written with
+  the record subscripted, `(&D_8009055C)[0].width`, the six reads give the
+  ROM's code. The ROM reads this record and `D_8009057C` in the same way, so
+  the subscript says nothing about the data: the six reads carry a
+  `RULE-EXCEPTION` note and both functions count as `MATCH-PENDING`
+  (`func_1516B6BC` already did). A union of the record and its halfwords was
+  tried and withdrawn: both members are the same halfword read, which is not
+  the two-width form accepted on 2026-12-23.
 
 Counts that rest on fit, 420 bytes (the frame tables `D_80090B18` to
 `D_80090B5C` of the table's last 18 entries, 72 bytes, are by fit with those
