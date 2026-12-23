@@ -72,6 +72,16 @@
         }
       },
       {
+        "address": "0x8002B070",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_B1B0.c",
+            "src/done/main/init_B1B0.c"
+          ]
+        }
+      },
+      {
         "address": "0x8002BA10",
         "section": ".data",
         "owner": {

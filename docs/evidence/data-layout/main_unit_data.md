@@ -1,6 +1,6 @@
 # Main unit initialized data
 
-Reviewed `.data` and `.rodata` ownership for eight completed main source units. Each extent
+Reviewed `.data` and `.rodata` ownership for nine completed main source units. Each extent
 is mapped in `config/main/private-data.json` (INFO placement, original bytes
 stay the ROM backing) and in `config/data/us.json`. The checksum-validated US
 ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) supplies every payload;
@@ -28,12 +28,14 @@ References below are the raw `%lo` instructions in `reference/us/asm` and
 | `init_3C40` | `0x8002AC30`-`0x8002AC50` | 26 (32) | largest free block size, two `s16[5]` alignment tables |
 | `init_49E0` | `0x8002AC50`-`0x8002AC70` | 29 (32) | three task pointers, five scheduler flags/values |
 | `init_8F90` | `0x8002AE40`-`0x8002B070` | 548 (560) | five audio counters, the two 66-word effect parameter sets |
+| `init_B1B0` | `0x8002B070`-`0x8002BA10` | 2,452 (2,464) | sequence count word, 150 sequence entries, two message tables |
 | `init_11FA0` | `0x8002BA10`-`0x8002BA20` | 16 | two `f32[2]` selector pairs |
 | `init_A420` | `0x8002C200`-`0x8002C220` | 32 | `.rodata`: five float and double literals |
 | `init_EB00` | `0x8002C240`-`0x8002C410` | 456 (464) | `.rodata`: sound variant table, 20 halfwords, four float literals |
 
-All objects are zero or plain integers/floats: no section carries a
-relocation, so every mapping fits the relocation-free private-data contract.
+All objects but `init_B1B0`'s are zero or plain integers/floats and carry no
+relocation. `init_B1B0`'s section lists its 16 pointer words in the manifest
+([contract](../../main-private-data.md)).
 Matched C is unchanged apart from replacing each `extern` with its definition
 (and completing `struct VideoMode`); the build proves every linked byte of
 each whole unit against the ROM.
@@ -131,6 +133,39 @@ sequence words follow at `0x8002B074`-`0x8002B080`). `init_A420`, linked between
 the two units, cannot start a 16-byte aligned object before `0x8002B070`, so
 it has no `.data`. ROM words `0x8002AE40`-`0x8002AE53` are zero.
 
+## init_B1B0 (sequence table)
+
+Both ends are fixed: `init_8F90`'s extent ends at `0x8002B070` and
+`init_11FA0`'s starts at `0x8002BA10`. `init_A420`, linked between
+`init_8F90` and this unit, refers to nothing here, and `init_EB00`, linked
+after it, refers to nothing before `0x8002BA10`.
+
+| Address | Definition | Evidence |
+| --- | --- | --- |
+| `0x8002B070` | `s32 D_8002B070 = 0` | `lw`/`sw` in `func_8000C7E8`, `sw` in `func_8000E75C` |
+| `0x8002B074` | `SequenceVolumeEntry D_8002B074[150]` (2,400 bytes) | fields read at `+0` (`lhu`), `+4`, `+8` (`lw`) and `+0xC` (`lbu`) with a 16-byte stride; bound `slti 0x96` at `0x8000B33C`, `0x8000DCD4`, `0x8000E134` |
+| `0x8002B9D4` | `s32 D_8002B9D4[8] = { 1 }` | address taken at `0x8000B378`, `0x8000DD08` and stored in each record; `func_8000CEAC` indexes it by a bit number below 16 |
+| `0x8002B9F4` | `u16 D_8002B9F4[8] = { 1, 3, 4, 8, 16, 32 }` | address taken at `0x8000B37C`, `0x8000DD0C`; `func_8000CEAC` indexes it by `message & 7` |
+
+Entry 149 ends at `0x8002B9D4`, so nothing separates the table from the word
+table. The eight words end at `0x8002B9F4` and the eight halfwords at
+`0x8002BA04`; the last 12 bytes are section padding. The count of eight words
+is what fits between the two tables: the code tests up to 16 bits, but the
+ROM has room for eight words only. The 16 bytes `0x8002B9D0`-`0x8002B9E0`
+were once placed as SDK `syncputchars` data; see the
+[withdrawal](../libraries/libultra_us_data_object_bounds.md#withdrawn-syncputcharso-data-at-0x2b9d0).
+
+Sixteen entries hold a callback. All are functions of this unit, stored at
+the address the image runs them at (`0x1000B638` for `func_8000B638`, and so
+on), so the C names them `D_1000xxxx` as `init_34E0` names its thread entry.
+The manifest lists the 16 words.
+
+The earlier C read the flags, callback and marker fields through three more
+`extern` arrays that started 4, 8 and 12 bytes into the table. With the table
+defined, the code indexes the one table and the text is unchanged. Compiled
+and linked alone at its addresses, the unit equals the ROM in its 14,672 text
+bytes, the 2,464 data bytes and the 32-byte literal pool.
+
 ## init_11FA0 (selector pairs)
 
 `func_80012020` copies two eight-byte `f32[2]` pairs by value from
@@ -140,8 +175,9 @@ it has no `.data`. ROM words `0x8002AE40`-`0x8002AE53` are zero.
 end open (2026-12-12 ruling): `init_B1B0` reads the halfword table at
 `0x8002B9F4` (`0x8000B37C`, `0x8000DD0C`), so references alone leave the start
 at `0x8002BA00` or `0x8002BA10`; the extent is placed at `0x8002BA10`, the
-nearest boundary that keeps only this unit's objects. The 16 bytes at
-`0x8002BA00` (zero) stay unassigned. The unit's `.rodata` pool at
+nearest boundary that keeps only this unit's objects. The table at
+`0x8002B9F4` has eight halfwords and ends at `0x8002BA04`, which settles the
+question: the 16 bytes at `0x8002BA00` are the end of `init_B1B0`'s section. The unit's `.rodata` pool at
 `0x8002C410` keeps its existing contract.
 
 ## init_A420 and init_EB00 (`.rodata` literals and tables)
@@ -203,8 +239,6 @@ its ROM addresses: the whole text and the whole section equal the ROM
   private-data focused proof rejects; it needs combined support.
 - `0x8002AC70`-`0x8002AE40` (`__osHwIntTable`, font and strings read by
   `71D0`): a unit of maintained assembly.
-- `0x8002B070`-`0x8002B9D0` and `0x8002B9E0`-`0x8002BA10` (`init_B1B0`): the
-  sequence tables hold GAME function pointers (`0x1000xxxx`), relocations.
 - `0x8002BBE0` (`n_drvrNew`), `0x8002C0C0`, `0x8002C930`: SDK member or
   assembly unit (`6240`), or no main reference (`0x8002C930` is read only by
   GAME).
