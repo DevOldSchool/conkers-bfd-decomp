@@ -48,7 +48,7 @@ void func_150092DC(void) {
 
 void *func_10003C40(s32, s32, s32, s32);
 void func_1500AB5C(s32);
-void func_1500A94C(s32, s32);
+void func_1500A94C(PointLight *, s32);
 
 void func_15009334(u32 index) {
     s32 type;
@@ -92,7 +92,7 @@ void func_15009334(u32 index) {
             duration = (D_800D3098[index].unk_20 >> 16) & 0xFFFF;
             light = func_1515D5AC(x, y, z, settings, bgr[2], bgr[1], bgr[0], strength, enabled, duration);
             if (light != 0 && callback != 0) {
-                func_1500A94C((s32)light, callback);
+                func_1500A94C(light, callback);
             }
             break;
         case 16:
@@ -122,39 +122,31 @@ void func_15009334(u32 index) {
     }
 }
 
-void func_150095D8(s32 arg0, u8 arg1) {
+void func_150095D8(PointLight *arg0, u8 arg1) {
     func_1516127C(arg0, 0xFF, 1);
 }
 
-void func_15009600(s32 arg0, u8 arg1) {
+void func_15009600(PointLight *arg0, u8 arg1) {
     func_15161334(arg0, 0xFF, 1);
 }
-typedef struct {
-    s8 field_0;
-    s8 field_1;
-    s16 field_2;
-    u8 field_4;
-} Game36680LightDescriptor;
-
 typedef struct {
     u8 bytes[4];
 } Game36680PackedLightIndices;
 
-void *func_1516037C();
 extern Game36680PackedLightIndices D_80082BE0;
 
-void func_15009628(s32 arg0, s32 arg1) {
-    Game36680LightDescriptor descriptor;
+void func_15009628(PointLight *arg0, s32 arg1) {
+    LightSettings descriptor;
     Game36680PackedLightIndices packed = D_80082BE0;
 
-    descriptor.field_0 = 0;
-    descriptor.field_1 = -1;
-    descriptor.field_2 = 0x12C;
-    descriptor.field_4 = packed.bytes[arg1 - 3];
+    descriptor.flags = 0;
+    descriptor.updateCallback = -1;
+    descriptor.timer = 0x12C;
+    descriptor.callbackSet = packed.bytes[arg1 - 3];
     func_1516037C(&descriptor, arg0, 0, 0xFF, 1);
 }
 
-void func_1500969C(s32 arg0, u8 arg1) {
+void func_1500969C(PointLight *arg0, u8 arg1) {
     func_15161408(arg0, 0xFF, 1);
 }
 typedef struct {
@@ -163,106 +155,106 @@ typedef struct {
 
 extern Game36680PackedLightIndices5 D_80082BE4;
 
-void func_150096C4(s32 arg0, s32 arg1) {
-    Game36680LightDescriptor descriptor;
+void func_150096C4(PointLight *arg0, s32 arg1) {
+    LightSettings descriptor;
     Game36680PackedLightIndices5 packed = D_80082BE4;
 
-    descriptor.field_0 = 0;
-    descriptor.field_1 = -1;
-    descriptor.field_2 = 0x12C;
-    descriptor.field_4 = packed.bytes[arg1 - 8];
+    descriptor.flags = 0;
+    descriptor.updateCallback = -1;
+    descriptor.timer = 0x12C;
+    descriptor.callbackSet = packed.bytes[arg1 - 8];
     func_1516037C(&descriptor, arg0, 0, 0xFF, 1);
 }
 
 
-void func_15009740(s32 arg0, u8 arg1) {
+void func_15009740(PointLight *arg0, u8 arg1) {
     func_15161494(arg0, 0xFF, 1);
 }
-void *func_151615F8();
+LightEffect *func_151615F8();
 
-void func_15009768(s32 arg0, u8 arg1) {
+void func_15009768(PointLight *arg0, u8 arg1) {
     func_151615F8(arg0, 0, 0, 0xE, 0xFF, 1);
 }
 
-void func_150097A4(s32 arg0, u8 arg1) {
+void func_150097A4(PointLight *arg0, u8 arg1) {
     func_15161540(arg0, 0xFF, 1);
 }
-void func_150121C0(s32 arg0);
+void func_150121C0(LightEffect *arg0);
 
-void func_150097CC(s32 arg0, s32 arg1) {
-    s32 temp_v0;
+void func_150097CC(PointLight *arg0, s32 arg1) {
+    LightEffect *temp_v0;
 
-    temp_v0 = (s32) func_151615F8(arg0, 0, 2, 0xE, 0xFF, 1);
+    temp_v0 = func_151615F8(arg0, 0, 2, 0xE, 0xFF, 1);
     if (temp_v0 != 0) {
         func_150121C0(temp_v0);
     }
 }
-void func_151B8DB0(void *arg0, u8 arg1, u8 arg2, s32 arg3);
+void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 arg3);
 
-void func_15009818(void *arg0, u8 arg1) {
+void func_15009818(PointLight *arg0, u8 arg1) {
     func_151B8DB0(arg0, 0, 0xFF, 1);
 }
-void func_15009844(void *arg0, u8 arg1) {
+void func_15009844(PointLight *arg0, u8 arg1) {
     func_151B8DB0(arg0, 1, 0xFF, 1);
 }
-void func_15108850(s32 arg0);
+void func_15108850(PointLight *arg0);
 
-void func_15009870(s32 arg0, s32 arg1) {
+void func_15009870(PointLight *arg0, s32 arg1) {
     func_15108850(arg0);
 }
-void func_15009894(s32 arg0, u8 arg1) {
+void func_15009894(PointLight *arg0, u8 arg1) {
     func_151615F8(arg0, 1, 0, 0xE, 0xFF, 1);
 }
-void *func_15162034(s32 arg0, u8 arg1, s32 arg2);
+LightEffect *func_15162034(PointLight *arg0, u8 arg1, s32 arg2);
 
-void func_150098D0(s32 arg0, u8 arg1) {
+void func_150098D0(PointLight *arg0, u8 arg1) {
     func_15162034(arg0, 0xFF, 1);
 }
-void *func_151623F4(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s8 arg4, s16 arg5, u8 arg6, s32 arg7);
+LightEffect *func_151623F4(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s8 arg4, s16 arg5, u8 arg6, s32 arg7);
 
-void func_150098F8(s32 arg0, u8 arg1) {
+void func_150098F8(PointLight *arg0, u8 arg1) {
     func_151623F4(arg0, 1, 0x16, 0, -1, 0x12C, 0xFF, 1);
 }
-void *func_15162740(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s8 arg5, u8 arg6, s32 arg7);
+LightEffect *func_15162740(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s8 arg5, u8 arg6, s32 arg7);
 
-void func_15009944(s32 arg0, u8 arg1) {
+void func_15009944(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 1, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void *func_10022EC0(void *, const void *, u32);
-s32 func_1516295C(s32, u8, u8, u8, s16, s8, s8, s8, s8, s8, s32, u8, s32);
+LightEffect *func_1516295C(PointLight *, u8, u8, u8, s16, s8, s8, s8, s8, s8, s32, u8, s32);
 
-void func_15009990(void *arg0, s32 arg1) {
-    s32 temp_v0;
+void func_15009990(PointLight *arg0, s32 arg1) {
+    LightEffect *temp_v0;
     u8 sp40[1];
 
     sp40[0] = D_80095B50[arg1];
-    temp_v0 = func_1516295C((s32)arg0, D_80095B48[arg1], D_80095B4C[arg1], 2, 0x12C, 0xC, -1, 0, -1, 1, 1, 0xFF, 1);
+    temp_v0 = func_1516295C(arg0, D_80095B48[arg1], D_80095B4C[arg1], 2, 0x12C, 0xC, -1, 0, -1, 1, 1, 0xFF, 1);
     if (temp_v0 != 0) {
         func_10022EC0((u8 *)temp_v0 + 0x48, sp40, 1);
     }
 }
 
-void func_15009A38(s32 arg0, s32 arg1) {
-    Game36680LightDescriptor sp20;
+void func_15009A38(PointLight *arg0, s32 arg1) {
+    LightSettings sp20;
 
-    sp20.field_0 = 2;
-    sp20.field_1 = -1;
-    sp20.field_2 = 0x12C;
-    sp20.field_4 = D_80095B27[arg1];
+    sp20.flags = 2;
+    sp20.updateCallback = -1;
+    sp20.timer = 0x12C;
+    sp20.callbackSet = D_80095B27[arg1];
     func_1516037C(&sp20, arg0, 0, 0xFF, 1);
 }
-void *func_15162FAC(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s8 arg5, u8 arg6, s32 arg7);
+LightEffect *func_15162FAC(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s8 arg5, u8 arg6, s32 arg7);
 
-void func_15009AA0(s32 arg0, u8 arg1) {
+void func_15009AA0(PointLight *arg0, u8 arg1) {
     func_15162FAC(arg0, 1, 0, 2, 0x12C, 0xD, 0xFF, 1);
 }
-void func_15009AEC(s32 arg0, u8 arg1) {
+void func_15009AEC(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 2, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void func_15009B38(s32 arg0, u8 arg1) {
+void func_15009B38(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 0x14, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void func_15009B84(s32 arg0, u8 arg1) {
+void func_15009B84(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 3, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 typedef struct Game36680LightParameters {
@@ -273,10 +265,10 @@ typedef struct Game36680LightParameters {
 
 s32 func_15187EC0(s32, f32, u8, u8, u8, u8, u8, u8);
 /* These callers consume the allocation pointer left by func_1516037C. */
-void *func_1516387C(s32, u8, s8, s16, u8, s32, u8, s32);
+LightEffect *func_1516387C(PointLight *, u8, s8, s16, u8, s32, u8, s32);
 
-void func_15009BD0(s32 arg0, s32 arg1) {
-    void *result;
+void func_15009BD0(PointLight *arg0, s32 arg1) {
+    LightEffect *result;
     Game36680LightParameters parameters;
 
     parameters.offset = 0.0f;
@@ -284,11 +276,11 @@ void func_15009BD0(s32 arg0, s32 arg1) {
     parameters.index = func_15187EC0(0, 0.0f, 0, 0, 0, 220, 220, 255);
     result = func_1516387C(arg0, 2, 0x10, 0x12C, 0, 12, 255, 1);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, &parameters, 12);
+        func_10022EC0(result + 1, &parameters, 12);
     }
 }
-void func_15009C7C(s32 arg0, s32 arg1) {
-    void *result;
+void func_15009C7C(PointLight *arg0, s32 arg1) {
+    LightEffect *result;
     Game36680LightParameters parameters;
 
     parameters.offset = 0.0f;
@@ -296,42 +288,42 @@ void func_15009C7C(s32 arg0, s32 arg1) {
     parameters.index = func_15187EC0(0, 0.0f, 0, 0, 0, 220, 220, 255);
     result = func_1516387C(arg0, 2, 0x10, 0x12C, 0, 12, 255, 1);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, &parameters, 12);
+        func_10022EC0(result + 1, &parameters, 12);
     }
 }
-void *func_15163604(s32 arg0, u8 arg1, u8 arg2, s16 arg3, u8 arg4, s32 arg5, u8 arg6, s32 arg7);
+LightEffect *func_15163604(PointLight *arg0, u8 arg1, u8 arg2, s16 arg3, u8 arg4, s32 arg5, u8 arg6, s32 arg7);
 
-void func_15009D28(s32 arg0, u8 arg1) {
+void func_15009D28(PointLight *arg0, u8 arg1) {
     func_15163604(arg0, 1, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void func_15009D6C(s32 arg0, u8 arg1) {
+void func_15009D6C(PointLight *arg0, u8 arg1) {
     func_15163604(arg0, 2, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void func_15009DB0(s32 arg0, u8 arg1) {
+void func_15009DB0(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 4, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void func_15009DFC(s32 arg0, u8 arg1) {
+void func_15009DFC(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 5, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void func_15009E48(s32 arg0, u8 arg1) {
+void func_15009E48(PointLight *arg0, u8 arg1) {
     func_151615F8(arg0, 1, 1, 0xE, 0xFF, 1);
 }
-void func_15009E84(s32 arg0, u8 arg1) {
+void func_15009E84(PointLight *arg0, u8 arg1) {
     func_15163604(arg0, 3, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void func_1516381C(s32, u8, u8, s32);
+void func_1516381C(PointLight *, u8, u8, s32);
 
-void func_15009EC8(void *arg0, u8 arg1) {
-    func_1516381C((s32) arg0, 0x20, 0xFF, 1);
+void func_15009EC8(PointLight *arg0, u8 arg1) {
+    func_1516381C(arg0, 0x20, 0xFF, 1);
 }
-void func_15009EF4(s32 arg0, u8 arg1) {
+void func_15009EF4(PointLight *arg0, u8 arg1) {
     func_151615F8(arg0, 1, 3, 0x23, 0xFF, 1);
 }
-void func_15009F30(s32 arg0, u8 arg1) {
+void func_15009F30(PointLight *arg0, u8 arg1) {
     func_15163604(arg0, 4, 0x24, 0x12C, 0, 0, 0xFF, 1);
 }
-void func_15009F74(s32 arg0, s32 arg1) {
-    void *result;
+void func_15009F74(PointLight *arg0, s32 arg1) {
+    LightEffect *result;
     Game36680LightParameters parameters;
 
     parameters.offset = 0.0f;
@@ -339,34 +331,34 @@ void func_15009F74(s32 arg0, s32 arg1) {
     parameters.index = func_15187EC0(1, 0.1f, 100, 100, 100, 255, 100, 100);
     result = func_1516387C(arg0, 2, 0x10, 0x12C, 0, 12, 255, 1);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, &parameters, 12);
+        func_10022EC0(result + 1, &parameters, 12);
     }
 }
-void func_1500A028(s32 arg0, u8 arg1) {
+void func_1500A028(PointLight *arg0, u8 arg1) {
     func_15163604(arg0, 5, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void func_1500A06C(s32 arg0, u8 arg1) {
+void func_1500A06C(PointLight *arg0, u8 arg1) {
     func_15163604(arg0, 6, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void func_1500A0B0(s32 arg0, u8 arg1) {
+void func_1500A0B0(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 7, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void func_1500A0FC(s32 arg0, u8 arg1) {
+void func_1500A0FC(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 9, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void func_1500A148(s32 arg0, u8 arg1) {
+void func_1500A148(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 0xA, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void func_1500A194(s32 arg0, u8 arg1) {
+void func_1500A194(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 0xB, 0x26, 0, 0x12C, 2, 0xFF, 1);
 }
-void func_1500A1E0(s32 arg0, u8 arg1) {
+void func_1500A1E0(PointLight *arg0, u8 arg1) {
     func_151615F8(arg0, 1, 4, 0xE, 0xFF, 1);
 }
-void func_1500A21C(s32 arg0, u8 arg1) {
+void func_1500A21C(PointLight *arg0, u8 arg1) {
     func_15163604(arg0, 7, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void func_1500A260(s32 arg0, u8 arg1) {
+void func_1500A260(PointLight *arg0, u8 arg1) {
     func_15162FAC(arg0, 2, 0, 2, 0x12C, 0xD, 0xFF, 1);
 }
 typedef struct Game36680FourBytes {
@@ -374,61 +366,61 @@ typedef struct Game36680FourBytes {
 } Game36680FourBytes;
 extern Game36680FourBytes D_80095B70;
 
-void func_1500A2AC(void *arg0, s32 arg1) {
+void func_1500A2AC(PointLight *arg0, s32 arg1) {
     Game36680FourBytes sp1C;
 
     sp1C = D_80095B70;
     func_151B8DB0(arg0, *((u8 *)&sp1C + arg1 - 0x33), 0xFF, 1);
 }
-void *func_15164208(s32, u8, u8, s32);
+LightEffect *func_15164208(PointLight *, u8, u8, s32);
 typedef struct Game36680TwoBytes {
     u16 half;
 } Game36680TwoBytes;
 extern Game36680TwoBytes D_80095B74;
 
-void func_1500A2F4(s32 arg0, s32 arg1) {
+void func_1500A2F4(PointLight *arg0, s32 arg1) {
     Game36680TwoBytes sp1C;
 
     sp1C = D_80095B74;
     func_15164208(arg0, *((u8 *)&sp1C + arg1 - 0x38), 0xFF, 1);
 }
-void func_1500A33C(s32 arg0, u8 arg1) {
+void func_1500A33C(PointLight *arg0, u8 arg1) {
     func_15163604(arg0, 8, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void func_1500A380(s32 arg0, u8 arg1) {
+void func_1500A380(PointLight *arg0, u8 arg1) {
     func_15163604(arg0, 9, 0x28, 0x12C, 0, 0, 0xFF, 1);
 }
-void func_1500A3C4(s32 arg0, u8 arg1) {
+void func_1500A3C4(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 0xF, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void func_1500A410(s32 arg0, u8 arg1) {
+void func_1500A410(PointLight *arg0, u8 arg1) {
     func_15163604(arg0, 0xA, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void func_1500A454(s32 arg0, u8 arg1) {
+void func_1500A454(PointLight *arg0, u8 arg1) {
     func_151615F8(arg0, 0, 5, 0xE, 0xFF, 1);
 }
-void func_1500A490(s32 arg0, u8 arg1) {
+void func_1500A490(PointLight *arg0, u8 arg1) {
     func_15163604(arg0, 0xB, 5, 0x12C, 0, 0, 0xFF, 1);
 }
-void func_1500A4D4(s32 arg0, u8 arg1) {
+void func_1500A4D4(PointLight *arg0, u8 arg1) {
     func_15163604(arg0, 0xC, 0x29, 0x12C, 0, 0, 0xFF, 1);
 }
-void func_1500A518(s32 arg0, u8 arg1) {
+void func_1500A518(PointLight *arg0, u8 arg1) {
     func_15163604(arg0, 0xD, 0x29, 0x12C, 0, 0, 0xFF, 1);
 }
-void func_1500A55C(s32 arg0, u8 arg1) {
+void func_1500A55C(PointLight *arg0, u8 arg1) {
     func_151623F4(arg0, 1, 0x16, 0, -1, 0x12C, 0xFF, 1);
 }
-void func_1500A5A8(s32 arg0, u8 arg1) {
+void func_1500A5A8(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 0x11, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void func_1500A5F4(s32 arg0, u8 arg1) {
+void func_1500A5F4(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 0x12, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void func_1500A640(s32 arg0, u8 arg1) {
+void func_1500A640(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 0x13, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void func_1500A68C(s32 arg0, u8 arg1) {
+void func_1500A68C(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 0x15, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 typedef struct Game36680SixIndices {
@@ -447,26 +439,26 @@ typedef struct Game36680LightAttachment {
 s32 func_150B060C(u8, void *);
 extern Game36680SixIndices D_80082BEC;
 
-void func_1500A6D8(s32 arg0, s32 arg1) {
-    Game36680LightDescriptor descriptor;
+void func_1500A6D8(PointLight *arg0, s32 arg1) {
+    LightSettings descriptor;
     Game36680LightAttachment attachment;
     s32 row;
     Game36680SixIndices indices = D_80082BEC;
-    void *result;
+    LightEffect *result;
 
     row = (D_800BE9F0 == 6) ? 1 : 0;
     if (func_150B060C(indices.bytes[row * 3 + arg1 - 0x49], &attachment) != 0) {
-        descriptor.field_0 = 0;
-        descriptor.field_1 = 0x17;
-        descriptor.field_2 = 0x12C;
-        descriptor.field_4 = 0;
+        descriptor.flags = 0;
+        descriptor.updateCallback = 0x17;
+        descriptor.timer = 0x12C;
+        descriptor.callbackSet = 0;
         result = func_1516037C(&descriptor, arg0, 0x18, 255, 1);
         if (result != 0) {
-            func_10022EC0((u8 *)result + 0x18, &attachment, 0x18);
+            func_10022EC0(result + 1, &attachment, 0x18);
         }
     }
 }
-void func_1500A79C(s32 arg0, u8 arg1) {
+void func_1500A79C(PointLight *arg0, u8 arg1) {
     func_15162740(arg0, 0x16, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 typedef struct Game36680AttachmentObject {
@@ -478,12 +470,12 @@ typedef struct Game36680AttachmentObject {
 
 extern Game36680SixIndices D_80082BF4;
 
-void func_1500A7E8(s32 arg0, s32 arg1) {
-    Game36680LightDescriptor descriptor;
+void func_1500A7E8(PointLight *arg0, s32 arg1) {
+    LightSettings descriptor;
     Game36680LightAttachment attachment;
     s32 unused;
     Game36680SixIndices indices = D_80082BF4;
-    void *result;
+    LightEffect *result;
 
     attachment.object = (s32)func_151149AC(indices.bytes[arg1 - 0x50]);
     if (attachment.object != 0) {
@@ -492,26 +484,26 @@ void func_1500A7E8(s32 arg0, s32 arg1) {
         attachment.x = ((Game36680AttachmentObject *)attachment.object)->x;
         attachment.y = ((Game36680AttachmentObject *)attachment.object)->y;
         attachment.z = ((Game36680AttachmentObject *)attachment.object)->z;
-        descriptor.field_0 = 0;
-        descriptor.field_1 = 0x17;
-        descriptor.field_2 = 0x12C;
-        descriptor.field_4 = 0;
+        descriptor.flags = 0;
+        descriptor.updateCallback = 0x17;
+        descriptor.timer = 0x12C;
+        descriptor.callbackSet = 0;
         result = func_1516037C(&descriptor, arg0, 0x18, 255, 1);
         if (result != 0) {
-            func_10022EC0((u8 *)result + 0x18, &attachment, 0x18);
+            func_10022EC0(result + 1, &attachment, 0x18);
         }
     }
 }
-void func_1500A8C8(s32 arg0, u8 arg1) {
+void func_1500A8C8(PointLight *arg0, u8 arg1) {
     func_151615F8(arg0, 0, 6, 0xE, 0xFF, 1);
 }
-void func_1500A904(s32 arg0, s32 arg1) {
+void func_1500A904(PointLight *arg0, s32 arg1) {
     func_151615F8(arg0, 1, (arg1 - 0x50) & 0xFF, 0xE, 0xFF, 1);
 }
-typedef void (*Func1500A94CCallback)(s32 arg0, s32 arg1);
-extern void (*D_80082BFC[])(s32 arg0, s32 arg1);
+typedef void (*Func1500A94CCallback)(PointLight *arg0, s32 arg1);
+extern void (*D_80082BFC[])(PointLight *arg0, s32 arg1);
 
-void func_1500A94C(s32 arg0, s32 arg1) {
+void func_1500A94C(PointLight *arg0, s32 arg1) {
     Func1500A94CCallback temp_v0;
 
     if ((arg1 > 0) && (arg1 < 0x59)) {
@@ -927,7 +919,7 @@ Game36680PackedLightIndices D_80082BE0 = { { 1, 2, 3, 4 } };
 Game36680PackedLightIndices5 D_80082BE4 = { { 10, 9, 12, 11, 13 } };
 Game36680SixIndices D_80082BEC = { { 7, 8, 9, 8, 9, 10 } };
 Game36680SixIndices D_80082BF4 = { { 2, 3, 4, 5, 6, 7 } };
-void (*D_80082BFC[])(s32 arg0, s32 arg1) = {
+void (*D_80082BFC[])(PointLight *arg0, s32 arg1) = {
     NULL, (Func1500A94CCallback)func_150095D8,
     (Func1500A94CCallback)func_15009600, func_15009628,
     func_15009628, func_15009628,
@@ -940,8 +932,8 @@ void (*D_80082BFC[])(s32 arg0, s32 arg1) = {
     (Func1500A94CCallback)func_15009844, func_15009870,
     (Func1500A94CCallback)func_15009894, (Func1500A94CCallback)func_150098D0,
     (Func1500A94CCallback)func_150098F8, (Func1500A94CCallback)func_15009944,
-    (Func1500A94CCallback)func_15009990, (Func1500A94CCallback)func_15009990,
-    (Func1500A94CCallback)func_15009990, (Func1500A94CCallback)func_15009990,
+    func_15009990, func_15009990,
+    func_15009990, func_15009990,
     (Func1500A94CCallback)func_15009AA0, (Func1500A94CCallback)func_15009AEC,
     (Func1500A94CCallback)func_15009B84, func_15009BD0,
     func_15009C7C, (Func1500A94CCallback)func_15009D28,
@@ -953,9 +945,9 @@ void (*D_80082BFC[])(s32 arg0, s32 arg1) = {
     (Func1500A94CCallback)func_1500A06C, (Func1500A94CCallback)func_1500A0B0,
     (Func1500A94CCallback)func_1500A0FC, (Func1500A94CCallback)func_1500A148,
     (Func1500A94CCallback)func_1500A194, (Func1500A94CCallback)func_1500A1E0,
-    (Func1500A94CCallback)func_1500A21C, (Func1500A94CCallback)func_1500A2AC,
-    (Func1500A94CCallback)func_1500A2AC, (Func1500A94CCallback)func_1500A2AC,
-    (Func1500A94CCallback)func_1500A2AC, (Func1500A94CCallback)func_1500A260,
+    (Func1500A94CCallback)func_1500A21C, func_1500A2AC,
+    func_1500A2AC, func_1500A2AC,
+    func_1500A2AC, (Func1500A94CCallback)func_1500A260,
     func_1500A2F4, func_1500A2F4,
     (Func1500A94CCallback)func_1500A33C, (Func1500A94CCallback)func_1500A380,
     (Func1500A94CCallback)func_1500A3C4, (Func1500A94CCallback)func_1500A410,

@@ -427,21 +427,13 @@ void func_151568F8(Game183640CombinedRecord *arg0, u8 arg1) {
     sprite.field_54 = 0.0f;
     func_15130374((s32)&sprite, arg0->field_88, 0, arg1, 0);
 }
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15156D24(void *, u8);
-
-typedef struct Game183640Light {
-    u8 kind;
-    s8 mode;
-    s16 lifetime;
-    u8 state;
-} Game183640Light;
 
 void func_15156B54(u8 *arg0) {
     u32 index;
     u32 row;
     s16 *timers;
-    Game183640Light light;
+    LightSettings light;
     s32 position[3];
     *(s16 *)(arg0 + 0x2C) -= D_800BE9E4;
     if (*(s16 *)(arg0 + 0x2C) < 0) {
@@ -449,14 +441,14 @@ void func_15156B54(u8 *arg0) {
         index = func_150ADA20() % 10U;
         if (D_800DCA30[row][index].x != 0.0f && D_800DCA30[row][index].y != 0.0f && D_800DCA30[row][index].z != 0.0f) {
             func_15156D24(&D_800DCA30[row][index], arg0[0xC]);
-            light.kind = 3;
-            light.mode = -1;
-            light.lifetime = func_150ADA20() % 11U + 5;
-            light.state = 0;
+            light.flags = 3;
+            light.updateCallback = -1;
+            light.timer = func_150ADA20() % 11U + 5;
+            light.callbackSet = 0;
             position[0] = D_800DCA30[row][index].x;
             position[1] = D_800DCA30[row][index].y;
             position[2] = D_800DCA30[row][index].z;
-            func_151602C0((u8 *)&light, position, func_150ADA20() % 156U + 0x64,
+            func_151602C0(&light, position, func_150ADA20() % 156U + 0x64,
                          0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0[0xC], arg0[1]);
         }
         timers = (s16 *)(arg0 + 0x28);

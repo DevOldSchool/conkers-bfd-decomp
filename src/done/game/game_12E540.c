@@ -73,18 +73,18 @@ void func_15101210(u8 *arg0) {
     func_1513CAA0(arg0);
 }
 
-void func_15101238(u8 *arg0) {
+void func_15101238(LightEffect *arg0) {
     u8 *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x18) + 0x110;
+    temp_v0 = *(u8 **)(arg0 + 1) + 0x110;
     *(s32 *)(temp_v0 + 0x2C) = 0;
     func_151617C4(arg0);
 }
 
-void func_15101260(u8 *arg0) {
+void func_15101260(LightEffect *arg0) {
     u8 *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x18) + 0x110;
+    temp_v0 = *(u8 **)(arg0 + 1) + 0x110;
     *(s32 *)(temp_v0 + 0x2C) = 0;
     func_151617E4(arg0);
 }
@@ -200,20 +200,6 @@ typedef struct Game12E540Tip {
     Game12E540TipState state;
 } Game12E540Tip;
 
-typedef struct Game12E540Marker {
-    u8 unk_0[9];
-    u8 hidden;
-    u8 unk_A[0xE - 0xA];
-    s16 x;
-    s16 y;
-    s16 z;
-} Game12E540Marker;
-
-typedef struct Game12E540Sprite {
-    u8 unk_0[0x14];
-    Game12E540Marker *marker;
-} Game12E540Sprite;
-
 typedef struct Game12E540Glow {
     u8 unk_0[0x38];
     f32 scaleX;
@@ -248,7 +234,7 @@ typedef struct Game12E540BeamState {
     u8 flags;
     Game12E540Glow *glow;
     Game12E540Link *link;
-    Game12E540Sprite *sprite;
+    LightEffect *light;
     Game12E540Trail *trail;
     Game12E540Tip *tip;
     f32 width;
@@ -374,16 +360,16 @@ s8 func_15101378(Game12E540Beam *arg0) {
                     tipState->flags &= ~1;
                 }
             }
-            if (state->sprite != NULL) {
-                Game12E540Sprite *sprite = state->sprite;
+            if (state->light != NULL) {
+                LightEffect *light = state->light;
 
-                sprite->marker->x = arg0->end.x;
-                sprite->marker->y = arg0->end.y;
-                sprite->marker->z = arg0->end.z;
+                light->light->position[0] = arg0->end.x;
+                light->light->position[1] = arg0->end.y;
+                light->light->position[2] = arg0->end.z;
                 if (valid) {
-                    sprite->marker->hidden = 0;
+                    light->light->disabled = 0;
                 } else {
-                    sprite->marker->hidden = 1;
+                    light->light->disabled = 1;
                 }
             }
             if (state->glow != NULL) {
@@ -412,10 +398,10 @@ s8 func_15101378(Game12E540Beam *arg0) {
 
                 linkState->flags &= ~1;
             }
-            if (state->sprite != NULL) {
-                Game12E540Sprite *sprite = state->sprite;
+            if (state->light != NULL) {
+                LightEffect *light = state->light;
 
-                sprite->marker->hidden = 1;
+                light->light->disabled = 1;
             }
             if (state->glow != NULL) {
                 Game12E540Glow *glow = state->glow;

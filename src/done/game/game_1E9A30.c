@@ -410,14 +410,22 @@ void func_151BD21C(void *arg0, void *arg1, u8 arg2) {
         }
     }
 }
-s32 func_151BD2BC(void *arg0) {
-    void *temp_v0;
+/* The light func_151BC104 makes: update row 14, then its owner. */
+typedef struct Game1E9A30Light {
+    LightEffect light;
+    u8 target[0x10];
+    struct127 *actor;
+    u8 uniqueId;
+} Game1E9A30Light;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x28);
-    if (*(s32 *)((u8 *)temp_v0 + 0) == 0) {
+s32 func_151BD2BC(LightEffect *arg0) {
+    struct127 *temp_v0;
+
+    temp_v0 = ((Game1E9A30Light *)arg0)->actor;
+    if (temp_v0->interaction_state == 0) {
         return 0;
     }
-    if (*(u8 *)((u8 *)arg0 + 0x2C) != *(u8 *)((u8 *)temp_v0 + 0x3B)) {
+    if (temp_v0->unique_id != ((Game1E9A30Light *)arg0)->uniqueId) {
         return 0;
     }
     return 1;

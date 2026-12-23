@@ -20,7 +20,7 @@ typedef struct {
     /* 0x18 */ f32 unk18;
     /* 0x1C */ f32 unk1C;
     /* 0x20 */ f32 unk20;
-    /* 0x24 */ s32 unk24;
+    /* 0x24 */ LightEffect *unk24;
     /* 0x28 */ BeamEffect *unk28;
     /* 0x2C */ f32 unk2C;
     /* 0x30 */ Game71820Hit hit;
@@ -56,14 +56,6 @@ typedef struct Game12A460Packet {
     s16 unk_56;
 } Game12A460Packet;
 
-typedef struct Game12A460Light {
-    u8 unk_0;
-    u8 unk_1;
-    s16 unk_2;
-    u8 unk_4;
-    u8 unk_5[3];
-} Game12A460Light;
-
 void func_1504715C(Game71820Hit *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 s32 func_1505D024(void *, s32, u16, s32);
@@ -71,7 +63,6 @@ f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
-s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
 
 void func_150FCFD4(struct127 *arg0, u8 arg1, s32 arg2) {
     Game71820Hit hit;
@@ -108,7 +99,7 @@ void func_150FCFD4(struct127 *arg0, u8 arg1, s32 arg2) {
         effect.unk18 = -2048.0f;
         effect.unk1C = func_150ADA68() * D_800A1F34;
         effect.unk20 = func_150ADA68() * D_800A1F38;
-        effect.unk24 = 0;
+        effect.unk24 = NULL;
         effect.unk28 = NULL;
         effect.unk2C = 0.0f;
         effect.hit = hit;
@@ -152,17 +143,17 @@ void func_150FCFD4(struct127 *arg0, u8 arg1, s32 arg2) {
 
             func_10022EC0(data, &effect, sizeof(effect));
             {
-                Game12A460Light light;
+                LightSettings light;
                 s32 coords[3];
 
-                light.unk_0 = 2;
-                light.unk_1 = 2;
-                light.unk_2 = 0x12C;
-                light.unk_4 = 6;
+                light.flags = 2;
+                light.updateCallback = 2;
+                light.timer = 0x12C;
+                light.callbackSet = 6;
                 coords[0] = pos.x;
                 coords[1] = pos.y;
                 coords[2] = pos.z;
-                data->unk24 = func_1516284C(&light.unk_0, coords, 0xFF, 0, 0, 0xFF, 0, 0, 0x17, arg1, arg2);
+                data->unk24 = func_1516284C(&light, coords, 0xFF, 0, 0, 0xFF, 0, 0, 0x17, arg1, arg2);
             }
             if (grounded) {
                 Game12A460Packet glow;

@@ -41,14 +41,13 @@ void *func_151A3504(void *, u8);
 void func_151A4590(void *, u8);
 void func_151A499C(void *, u8);
 void func_10010154(s32, void *, s32, s32, s32);
-struct225 *func_15160A58();
 
-void func_151A3390(u8 *arg0, u8 arg1) {
+void func_151A3390(struct127 *arg0, u8 arg1) {
     Game1D0840LaunchPacket packet;
     f32 origin[3];
 
     packet.owner = arg0;
-    packet.mode = arg0[0x3B];
+    packet.mode = arg0->unique_id;
     packet.enabled = 1;
     packet.zero0 = 0.0f;
     packet.zero1 = 0.0f;

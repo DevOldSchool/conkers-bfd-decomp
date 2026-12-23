@@ -104,25 +104,15 @@ void func_1506A83C(s32 arg0, u8 arg1) {
     func_151BC104(arg0, 0xFF, 1);
 }
 typedef struct {
-    u8 type;
-    u8 subtype;
-    s16 value;
-    s8 count;
-    u8 pad[3];
-} Game97AA0Descriptor;
-
-typedef struct {
     s32 position[3];
     f32 values[4];
-    Game97AA0Descriptor descriptor;
+    LightSettings descriptor;
 } Game97AA0Spawn;
 
 void *func_10022EC0(void *, const void *, u32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32,
-                   s32, s32);
 
 void func_1506A864(void *arg0, s32 arg1) {
-    void *result;
+    LightEffect *result;
     Game97AA0Spawn spawn;
 
     spawn.position[0] = (s32)*(f32 *)((u8 *)arg0 + 0x14);
@@ -130,17 +120,17 @@ void func_1506A864(void *arg0, s32 arg1) {
     spawn.position[2] = (s32)*(f32 *)((u8 *)arg0 + 0x1C);
     spawn.values[0] = 0.0f;
     spawn.values[2] = 0.0f;
-    spawn.descriptor.type = 2;
-    spawn.descriptor.subtype = 0xF;
-    spawn.descriptor.value = 0x12C;
-    spawn.descriptor.count = 5;
+    spawn.descriptor.flags = 2;
+    spawn.descriptor.updateCallback = 0xF;
+    spawn.descriptor.timer = 0x12C;
+    spawn.descriptor.callbackSet = 5;
     spawn.values[1] = 80.0f;
     spawn.values[3] = 0.1021f;
-    result = (void *)func_151602C0((u8 *)&spawn.descriptor,
+    result = func_151602C0(&spawn.descriptor,
                                    spawn.position, 0, 0xFF, 0xFF, 0x5A,
                                    0xFF, 0, 0x10, 0xFF, 1);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, spawn.values, 0x10);
+        func_10022EC0(result + 1, spawn.values, 0x10);
     }
 }
 void func_1506A968(void *arg0, s32 arg1) {

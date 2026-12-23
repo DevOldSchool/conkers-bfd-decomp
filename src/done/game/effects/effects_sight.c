@@ -55,7 +55,7 @@ typedef struct SightBeamState {
     f32 field20;
     f32 field24;
     Sight71Parameters *target;
-    s32 light;
+    LightEffect *light;
     u8 unk_30[4];
     s32 field34;
     s32 field38;
@@ -154,18 +154,10 @@ s32 func_151C71A0(Sight71Parameters *arg0) {
 }
 
 
-typedef struct SightBeamLight {
-    u8 field0;
-    u8 field1;
-    s16 field2;
-    u8 field4;
-} SightBeamLight;
-
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
 f32 func_150ADA68(void);
 void func_151C9198(struct SightSpawnedEffect **, Sight8FCCVector *, void *, s32, s32, u8, u8, u8, s32);
-s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
 void *func_1513D4B8(void *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
@@ -251,16 +243,16 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
     beam.field54 = 0.0f;
     beam.target = target;
     if (light) {
-        SightBeamLight lightDesc;
+        LightSettings lightDesc;
 
         position[0] = descriptor.scales[0] * 0.5f + start[0];
         position[1] = descriptor.scales[1] * 0.5f + start[1];
         position[2] = descriptor.scales[2] * 0.5f + start[2];
-        lightDesc.field0 = 2;
-        lightDesc.field1 = 2;
-        lightDesc.field2 = 300;
-        lightDesc.field4 = 0;
-        beam.light = func_1516284C((u8 *)&lightDesc, position, red, green, blue, 0xFF, 0, 0, 0x10,
+        lightDesc.flags = 2;
+        lightDesc.updateCallback = 2;
+        lightDesc.timer = 300;
+        lightDesc.callbackSet = 0;
+        beam.light = func_1516284C(&lightDesc, position, red, green, blue, 0xFF, 0, 0, 0x10,
                                    arg22, arg23);
     } else {
         beam.light = 0;
@@ -441,7 +433,7 @@ typedef struct SightOscillation {
     f32 x, y, centerX, centerY, radiusX, radiusY;
     f32 angleX, angleY, speedX, speedY;
     u8 pad28[4];
-    void *animation;
+    LightEffect *light;
     u8 pad30[0x10];
     void *objects[5];
     f32 phase;
@@ -487,18 +479,18 @@ s32 func_151C82D0(BeamEffect *arg0) {
         state->angleY = func_15144B68(state->angleY);
         state->x = func_150AD78C(state->angleX) * state->radiusX + state->centerX;
         state->y = func_150AD78C(state->angleY) * state->radiusY + state->centerY;
-        object = state->animation;
+        object = state->light;
         if (object != NULL) {
-            *((u8 *)*(void **)((u8 *)object + 0x14) + 9) = 0;
+            ((LightEffect *)object)->light->disabled = 0;
         }
         object = state->secondary;
         if (object != NULL && (state->flags & 0x10)) {
             *((u8 *)object + 0x14) = 0;
         }
     } else {
-        object = state->animation;
+        object = state->light;
         if (object != NULL) {
-            *((u8 *)*(void **)((u8 *)object + 0x14) + 9) = 1;
+            ((LightEffect *)object)->light->disabled = 1;
         }
         object = state->secondary;
         if (object != NULL) {
@@ -657,7 +649,6 @@ f32 func_150ADA68(void);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void *func_151D8868(s8 *, s32, u8, s32);
 s32 func_1505D024(void *, s32, u16, s32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
@@ -665,12 +656,7 @@ void func_151C899C(void *arg0, void *arg1) {
     u8 *state = (u8 *)arg1 + 0x110;
     ParticleSurfaceEmitter burst;
     s32 position[3];
-    struct {
-        u8 kind;
-        s8 field1;
-        s16 field2;
-        s8 field4;
-    } light;
+    LightSettings light;
     struct {
         s8 field0;
         s16 field2;
@@ -714,16 +700,16 @@ void func_151C899C(void *arg0, void *arg1) {
     position[0] = *(f32 *)((u8 *)arg1 + 0x34);
     position[1] = *(f32 *)((u8 *)arg1 + 0x38);
     position[2] = *(f32 *)((u8 *)arg1 + 0x3C);
-    light.kind = 3;
-    light.field1 = -1;
-    light.field2 = (func_150ADA20() % 9) + 0x11;
-    light.field4 = 0;
-    func_151602C0((u8 *)&light, position, (func_150ADA20() % 9) + 5, 0xFF, 0x59, 0, 0xFF, 0, 0,
+    light.flags = 3;
+    light.updateCallback = -1;
+    light.timer = (func_150ADA20() % 9) + 0x11;
+    light.callbackSet = 0;
+    func_151602C0(&light, position, (func_150ADA20() % 9) + 5, 0xFF, 0x59, 0, 0xFF, 0, 0,
                   *((u8 *)arg1 + 0xC), *((u8 *)arg1 + 1));
     position[0] = *(f32 *)((u8 *)arg1 + 0x40);
     position[1] = *(f32 *)((u8 *)arg1 + 0x44);
     position[2] = *(f32 *)((u8 *)arg1 + 0x48);
-    func_151602C0((u8 *)&light, position, (func_150ADA20() % 9) + 5, 0xFF, 0x59, 0, 0xFF, 0, 0,
+    func_151602C0(&light, position, (func_150ADA20() % 9) + 5, 0xFF, 0x59, 0, 0xFF, 0, 0,
                   *((u8 *)arg1 + 0xC), *((u8 *)arg1 + 1));
     func_150E7FEC((func_150ADA68() * 101.0f) + 55.0f, ((func_150ADA20() % 66) + 0xBE) & 0xFF,
                   (s32)(state + 0x5A), (s32)((u8 *)arg1 + 0x34), -1, 1, 1, 0, 0, 0, *((u8 *)arg1 + 0xC), 0);
@@ -1126,13 +1112,13 @@ void func_151C9AC0(struct127 *arg0, u8 arg1, s32 arg2) {
     func_1504715C(&transform, arg0);
     func_151ABE40(&position, &transform, 2, arg1, arg2);
 }
-s32 func_151C9B30(void *arg0) {
-    void *temp_v0 = *(void **)((u8 *)arg0 + 0x18);
+s32 func_151C9B30(LightEffect *arg0) {
+    struct127 *temp_v0 = ((LightOwner *)(arg0 + 1))->actor;
 
-    if (*(u8 *)((u8 *)temp_v0 + 0x6F) == 0) {
-        *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x14) + 9) = 0;
+    if (temp_v0->expression == 0) {
+        arg0->light->disabled = 0;
     } else {
-        *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x14) + 9) = 1;
+        arg0->light->disabled = 1;
     }
     return 1;
 }

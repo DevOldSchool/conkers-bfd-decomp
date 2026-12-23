@@ -1,5 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
+#include "game_objects.h"
 
 /*
  * Reviewed source unit: src/game/game_105A40.c
@@ -114,14 +116,14 @@ void func_150D85AC(struct127 *arg0) {
         func_15153634(&packet, 255, 255, 1);
     }
 }
-s32 func_150D88AC(void *arg0) {
+s32 func_150D88AC(LightEffect *arg0) {
     u8 var_v0;
 
     var_v0 = 1;
-    if (*(u8 *)(*(u8 **)((u8 *)arg0 + 0x18) + 0x6F) != 0) {
-        *(u8 *)(*(u8 **)((u8 *)arg0 + 0x14) + 9) = 0;
+    if (((LightOwner *)(arg0 + 1))->actor->expression != 0) {
+        arg0->light->disabled = 0;
     } else {
-        *(u8 *)(*(u8 **)((u8 *)arg0 + 0x14) + 9) = 1;
+        arg0->light->disabled = 1;
     }
     return (s32) var_v0;
 }

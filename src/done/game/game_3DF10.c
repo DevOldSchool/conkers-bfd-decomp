@@ -22,7 +22,6 @@ typedef struct {
     u8 pad76[6];
 } Game3DF10Particle;
 typedef struct { f32 values[6]; Vec3f position; f32 zero[2]; } Game3DF10Motion;
-typedef struct { u8 kind, mode; s16 life; u8 flags, pad05; } Game3DF10Light;
 void *func_10022EC0(void *, const void *, u32);
 u32 func_10024770(void);
 void func_150E8854(void);
@@ -30,10 +29,8 @@ void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 typedef struct { u8 unk_000[0x170]; f32 unk_170[6]; } Game3DF10Owner;
-typedef struct { u8 unk_00[0x18]; void *unk_18; } Game3DF10LightEffect;
 
 void func_15010A60(void) {
     static const Vec3f positions[6] = {
@@ -52,7 +49,7 @@ void func_15010A60(void) {
     f32 values[6];
     void *effect;
     void *owner;
-    Game3DF10Light light;
+    LightSettings light;
     s32 position[3];
     void *parent;
     u32 ticks;
@@ -135,14 +132,14 @@ void func_15010A60(void) {
             position[2] = (s32) positions[i].z;
             // RULE-EXCEPTION: copy, the reference stores owner to a separate home (0x15010EF0 sw s0,176(sp)); &owner makes owner memory-resident (score 410)
             parent = owner;
-            light.kind = 2;
-            light.mode = 0x16;
-            light.life = 300;
-            light.flags = 0;
+            light.flags = 2;
+            light.updateCallback = 0x16;
+            light.timer = 300;
+            light.callbackSet = 0;
             // RULE-EXCEPTION: interchangeable, effect is reused for the light result; the reference frame 0x1D0 holds one pointer home fewer than separate model and light results (a separate lightEffect local scores 596, frame 0x1D8); reusing owner or ticks also scores 0
-            effect = (void *) func_151602C0((u8 *) &light, position, 12, 255, 255, 255, 255, 0, 4, 255, 1);
+            effect = (void *) func_151602C0(&light, position, 12, 255, 255, 255, 255, 0, 4, 255, 1);
             if (effect != 0) {
-                func_10022EC0(&((Game3DF10LightEffect *) effect)->unk_18, &parent, 4);
+                func_10022EC0((LightEffect *)effect + 1, &parent, 4);
             }
         }
     }

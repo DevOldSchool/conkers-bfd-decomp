@@ -285,32 +285,6 @@ struct struct216 {
 };
 
 typedef struct {
-    u8  pad0[0x5];
-    u8  unk5;
-    u8  unk6;
-    u8  unk7;
-    u8  pad8;
-    u8  unk9;
-    u8  padA[0x4];
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    u8  unk16[0x19];
-    u8  unk2F;
-} struct226;
-
-typedef struct {
-    f32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-    s16 unk10;
-    u8  pad12[0x12];
-    u8  unk24;
-} struct227;
-
-typedef struct {
     u8 pad0[0x1A];
     s16 unk1A;
 } struct254;
@@ -1038,30 +1012,6 @@ struct struct108 {
     /* 0x998 */ f32 focusSideOffsetVelocity;
     /* 0x99C */ f32 targetFocusSideOffset;  // value focusSideOffset moves to
 };
-
-typedef struct {
-    struct127 *unk0; // struct127 pointer?
-    u8  unk4;
-    u8  pad5[0x9];
-    u8  unkE; // 6 bytes?
-    s8  unkF;
-    s16 unk10;
-    u8  unk12;
-    u8  pad13;
-    struct226 *unk14;
-    struct227 *unk18; // struct227 pointer?
-    f32 unk1C;
-    s32 unk20; // struct17 pointer?
-    s8  unk24;
-    u8  unk25;
-    u8  pad26[0x2];
-    s16 unk28;
-    u8  unk2A;
-    u8  pad2B[0x2];
-    u8  unk2D;
-    u8  pad2E[0x2];
-    s32 unk30;
-} struct225;
 
 typedef struct {
     s32 unk0;

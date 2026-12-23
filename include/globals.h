@@ -191,17 +191,17 @@ extern void (*D_8008FB68[])(void *, s32, u8);
 extern void (*D_8008FB70[])(void *);
 
 /* src/done/game/effects/light.c */
-extern s32 (*D_8008B0F0[])(void *);
-extern void (*D_8008B150[])(void *);
-extern u8 (*D_8008B1F8[])(void *);
-extern void (*D_8008B208[])(void *);
-extern void (*D_8008B2B0[])(void *);
-extern void (*D_8008B358[])(void *, void *, u8);
-extern void (*D_8008B364[])(void *);
-extern s32 (*D_8008B36C[])(void *);
-extern void (*D_8008B370[])(void *, void *, u8);
-extern void (*D_8008B374[])(void *, void *, u8);
-extern void (*D_8008B37C[])(void *, void *, u8);
+extern s32 (*D_8008B0F0[])(LightEffect *);
+extern void (*D_8008B150[])(LightEffect *, EffectEvent *, u8);
+extern u8 (*D_8008B1F8[])(LightEffect *);
+extern void (*D_8008B208[])(LightEffect *);
+extern void (*D_8008B2B0[])(LightEffect *);
+extern void (*D_8008B358[])(LightEffect *, EffectEvent *, u8);
+extern void (*D_8008B364[])(LightEffect *);
+extern s32 (*D_8008B36C[])(LightEffect *);
+extern void (*D_8008B370[])(LightEffect *, EffectEvent *, u8);
+extern void (*D_8008B374[])(LightEffect *, EffectEvent *, u8);
+extern void (*D_8008B37C[])(LightEffect *, EffectEvent *, u8);
 
 /* src/done/game/game_108320.c */
 extern f32 D_80088910[][3];

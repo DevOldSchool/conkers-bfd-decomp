@@ -23,19 +23,14 @@ typedef struct {
 } Game135D00SpawnWork;
 
 typedef struct {
-    void *owner;
-    u8 mode, intensity;
-    s16 lifetime;
-    u8 kind;
-    u8 pad9[3];
+    MeshEffect *owner;
+    LightSettings settings;
 } Game135D00LightWork;
 
 void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
-struct GameLightDescriptor;
-void *func_1516037C(struct GameLightDescriptor *, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
-void func_15108850(s32 arg0) {
+void func_15108850(PointLight *arg0) {
     MeshEffect *saved;
     Game135D00SpawnWork first;
     Game135D00LightWork light;
@@ -70,16 +65,16 @@ void func_15108850(s32 arg0) {
         func_10022EC0((u8 *)(saved + 1) + saved->verticesSize,
                       &first.parameters, 0x24);
         {
-            void *lamp;
+            LightEffect *lamp;
 
             light.owner = saved;
-            light.mode = 2;
-            light.intensity = 8;
-            light.lifetime = 300;
-            light.kind = 0x13;
-            lamp = func_1516037C((struct GameLightDescriptor *)&light.mode, arg0, 4, 0xFF, 1);
+            light.settings.flags = 2;
+            light.settings.updateCallback = 8;
+            light.settings.timer = 300;
+            light.settings.callbackSet = 0x13;
+            lamp = func_1516037C(&light.settings, arg0, 4, 0xFF, 1);
             if (lamp != 0) {
-                func_10022EC0((u8 *)lamp + 0x18, &light.owner, 4);
+                func_10022EC0(lamp + 1, &light.owner, 4);
             }
         }
     }
@@ -236,16 +231,16 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
-s32 func_15108E10(u8 *arg0) {
-    u8 *base;
+s32 func_15108E10(LightEffect *arg0) {
+    MeshEffect *base;
     u8 *state;
     f32 scale;
     Vec3f point;
     f32 matrix[16];
 
-    base = *(u8 **)(arg0 + 0x18);
-    state = base;
-    state += *(s32 *)(base + 0x50) + 0xF8;
+    base = *(MeshEffect **)(arg0 + 1);
+    state = (u8 *)base;
+    state += base->verticesSize + sizeof(MeshEffect);
     func_150A8050(matrix, *(f32 *)(state + 0), 0.0f, *(f32 *)(state + 4));
     matrix[13] = *(f32 *)(state + 0x10);
     scale = 0.157f;
@@ -270,14 +265,14 @@ s32 func_15108E10(u8 *arg0) {
         if (hit == 0) {
             output = point;
         }
-        *(s16 *)(*(u8 **)(arg0 + 0x14) + 0xE) = (s32)output.x;
-        *(s16 *)(*(u8 **)(arg0 + 0x14) + 0x10) = (s32)output.y;
-        *(s16 *)(*(u8 **)(arg0 + 0x14) + 0x12) = (s32)output.z;
+        arg0->light->position[0] = (s32)output.x;
+        arg0->light->position[1] = (s32)output.y;
+        arg0->light->position[2] = (s32)output.z;
     }
     if (state[0x20] != 0) {
-        *(*(u8 **)(arg0 + 0x14) + 9) = 0;
+        arg0->light->disabled = 0;
     } else {
-        *(*(u8 **)(arg0 + 0x14) + 9) = 1;
+        arg0->light->disabled = 1;
     }
     return 1;
 }

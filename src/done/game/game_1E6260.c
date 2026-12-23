@@ -6,19 +6,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
  */
 
-typedef struct GameLightDescriptor {
-    s8 field0;
-    s8 field1;
-    s16 field2;
-    u8 field4;
-} GameLightDescriptor;
-
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-void *func_1516037C(GameLightDescriptor *, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
 
 typedef struct Game1E6260Particle {
@@ -100,16 +92,16 @@ typedef struct Game1E6260Owner {
 } Game1E6260Owner;
 
 typedef struct Game1E6260Linked {
-    u8 unk_00[0x18];
+    LightEffect light;
     Game1E6260Link link;
 } Game1E6260Linked;
 
-void func_151B8DB0(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 arg3) {
     Game1E6260Owner *result;
     s32 flags;
     Game1E6260Particle particle;
     Osc151B9214 osc;
-    GameLightDescriptor desc;
+    LightSettings desc;
 
     osc.out = 0.0f;
     osc.amp = 17.316f;
@@ -174,11 +166,11 @@ void func_151B8DB0(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
             link.object = result;
             link.handle = 0;
             link.inverse = 1.0f / D_800AA528[arg1];
-            desc.field0 = 0;
-            desc.field1 = 7;
-            desc.field2 = 0x12C;
-            desc.field4 = 0x12;
-            object = func_1516037C(&desc, arg0, 0xC, arg2, arg3);
+            desc.flags = 0;
+            desc.updateCallback = 7;
+            desc.timer = 0x12C;
+            desc.callbackSet = 0x12;
+            object = (Game1E6260Linked *)func_1516037C(&desc, arg0, 0xC, arg2, arg3);
             if (object != 0) {
                 func_10022EC0(&object->link, &link, sizeof(link));
                 // RULE-EXCEPTION: block, light/beam/target scoped after the link copy (0x151B9010 lw $t4,68($sp)); declared in the if body scores 120

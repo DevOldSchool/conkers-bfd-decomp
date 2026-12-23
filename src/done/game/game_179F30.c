@@ -538,7 +538,6 @@ void func_1514D564(struct127 *arg0) {
 s32 func_15189FF0(void *, void *, void *, u8, u8, u8, u8);
 PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
-struct225 *func_15160A58();
 
 typedef struct {
         f32 sp54;
@@ -801,7 +800,6 @@ void func_1514DB64(void *arg0) {
 void func_1514DB98(void) {
     func_1514F194();
 }
-struct225 *func_15160A58();
 
 void func_1514DBB8(void *arg0) {
     func_15160A58(arg0, 2, D_800A58A0, 2, 0x12C, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, 0xFF, 1);
@@ -885,7 +883,6 @@ void func_1514DE50(void *arg0) {
 void func_1514DE88(s32 arg0) {
 
 }
-s32 func_15160CDC(struct127 *, u8, void *, void *, f32, u8, s16, s32, s32, s32, s32, u8, u8, u8, u8, s32);
 
 void func_1514DE94(struct127 *arg0) {
     void *effect;
@@ -1620,7 +1617,7 @@ typedef struct {
 } Game179F30EECCAttachment;
 
 void func_1514EECC(struct127 *arg0) {
-    struct225 *effect;
+    LightEffect *effect;
 
     effect = func_15160A58(arg0, 1, &D_800A5934, 2, 0x12C, 2, 0xFF, 0, 0, 0xFF, 0, 3, 0, 0, 0xFF, 1);
     func_1514EC1C((s32)effect, (s32)arg0, 0x19);
@@ -1735,7 +1732,6 @@ void func_1514F194(void *arg0) {
         func_1514EC1C((s32)effect, (s32)arg0, 0x19);
     }
 }
-s32 func_15160CDC(struct127 *, u8, void *, void *, f32, u8, s16, s32, s32, s32, s32, u8, u8, u8, u8, s32);
 
 typedef struct {
     s32 first;
@@ -1838,7 +1834,7 @@ typedef void (*Game179F30Action)(void *);
 typedef void (*Game179F30Signal)(s32);
 typedef s32 (*Game179F30Query)(s32, s32, s32);
 
-void func_150F0938(s32);
+void func_150F0938(struct127 *);
 void func_15010538(void *);
 void func_150B0C34(void *);
 void func_150F2C8C(void *);

@@ -856,20 +856,12 @@ s32 func_1501474C(void *arg) {
     return 1;
 }
 u32 func_10024770(void);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-
-typedef struct Game40490LightDescriptor {
-    s8 kind;
-    s8 mode;
-    s16 lifetime;
-    u8 field4;
-} Game40490LightDescriptor;
 
 typedef struct Game4049014B60Packet {
     f32 position[3];
     f32 angle[3];
     f32 scale[3];
-    void *lights[6];
+    LightEffect *lights[6];
     f32 rate;
     void *owner;
     s8 active;
@@ -898,13 +890,13 @@ s32 func_15014B60(struct178 *arg0) {
     lightPosition[1] = arg0->y;
     lightPosition[2] = arg0->z;
     for (i = 0; i < 6; i++) {
-        Game40490LightDescriptor light;
+        LightSettings light;
 
-        light.kind = 2;
-        light.mode = -1;
-        light.lifetime = 0x12C;
-        light.field4 = 0;
-        packet.lights[i] = (void *)func_151602C0((u8 *)&light, lightPosition, 5,
+        light.flags = 2;
+        light.updateCallback = -1;
+        light.timer = 0x12C;
+        light.callbackSet = 0;
+        packet.lights[i] = func_151602C0(&light, lightPosition, 5,
                                                  (D_800BE9F0 == 0x40) ? 0xFF : D_800A0938[i][0],
                                                  (D_800BE9F0 == 0x40) ? 0 : D_800A0938[i][1],
                                                  (D_800BE9F0 == 0x40) ? 0 : D_800A0938[i][2], 0xFF, 0, 0, 0xFF, 0);

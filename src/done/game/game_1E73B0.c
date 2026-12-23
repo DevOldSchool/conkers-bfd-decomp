@@ -7,7 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
  */
 
-s32 func_15160CDC(struct127 *arg0, u8 arg1, void *arg2, void *arg3, f32 arg4, u8 arg5, s16 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, s32 arg15);
 
 void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
@@ -841,27 +840,19 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         }
     }
 }
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-
-typedef struct {
-    u8 type;
-    s8 neg_one;
-    s16 lifetime;
-    s8 zero;
-} Game1E73B0Descriptor;
 
 void func_151BBEE4(void *arg0, u8 arg1, s32 arg2) {
-    Game1E73B0Descriptor descriptor;
+    LightSettings descriptor;
     s32 position[3];
 
-    descriptor.type = 3;
-    descriptor.neg_one = -1;
-    descriptor.lifetime = (func_150ADA20() & 0xF) + 5;
-    descriptor.zero = 0;
+    descriptor.flags = 3;
+    descriptor.updateCallback = -1;
+    descriptor.timer = (func_150ADA20() & 0xF) + 5;
+    descriptor.callbackSet = 0;
     position[0] = (s32)*(f32 *)arg0;
     position[1] = (s32)*(f32 *)((u8 *)arg0 + 4);
     position[2] = (s32)*(f32 *)((u8 *)arg0 + 8);
-    func_151602C0((u8 *)&descriptor, position,
+    func_151602C0(&descriptor, position,
                   (func_150ADA20() % 21U) + 0x1E,
                   0xFF, 0x61, 0x36, 0xFF, 0, 0, arg1, arg2);
 }
@@ -930,16 +921,7 @@ typedef struct Game1E73B0Track {
     f32 field14, field18, field1C, field20;
 } Game1E73B0Track;
 
-typedef struct Game1E73B0Glow {
-    u8 kind;
-    s8 mode;
-    s16 duration;
-    s8 field4;
-    u8 pad5[7];
-} Game1E73B0Glow;
-
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-s32 func_15163414(u8 *, f32 *, f32 *, f32 *, s8, u8, u8, u8, u8, u8, u8, u8, s32, u8, s32);
 
 void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
     if (D_80082FA0 < 2 && D_8008FD8C < 5) {
@@ -967,10 +949,13 @@ void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
     {
         void *track_result;
         Game1E73B0Spawn spawn;
-        s32 glow_result;
+        LightEffect *glow_result;
         Game1E73B0Track track;
         Game1E73B0Link glowLink;
-        Game1E73B0Glow glow;
+        struct {
+            LightSettings settings;
+            u8 unused[6];   // the frame keeps 12 bytes
+        } glow;
 
         spawn.field15 = 0x28;
         spawn.position.x = arg0->x;
@@ -992,13 +977,13 @@ void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
         }
         glowLink.owner = arg0;
         glowLink.id = arg0->id;
-        glow.kind = 2;
-        glow.mode = 0xE;
-        glow.duration = 0x12C;
-        glow.field4 = 0x1F;
-        glow_result = func_15163414(&glow.kind, &arg0->x, &arg0->y, &arg0->z, 0, 0, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 8, arg1, arg2);
+        glow.settings.flags = 2;
+        glow.settings.updateCallback = 0xE;
+        glow.settings.timer = 0x12C;
+        glow.settings.callbackSet = 0x1F;
+        glow_result = func_15163414(&glow.settings, &arg0->x, &arg0->y, &arg0->z, 0, 0, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 8, arg1, arg2);
         if (glow_result != 0) {
-            func_10022EC0((u8 *)glow_result + 0x28, &glowLink, 8);
+            func_10022EC0((u8 *)(glow_result + 1) + 0x10, &glowLink, 8);
         }
     }
 }

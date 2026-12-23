@@ -59,11 +59,11 @@ void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void func_1510F800();
 void *func_1510FD20(s32, s32);
 
-void func_150121C0(s32 arg0) {
+void func_150121C0(LightEffect *arg0) {
     s32 var_s0;
     ModelEffect *temp_v0;
     Game3F670Packet packet;
-    s32 sp34;
+    LightEffect *sp34;
 
     packet.field0 = 1.0f;
     packet.field4 = 1.0f;

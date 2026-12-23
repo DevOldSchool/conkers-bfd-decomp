@@ -212,27 +212,19 @@ void func_151C0360(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
                   (random.duration % 205U) + 0x12B,
                   1, 1, 0, 0, 0, (s32)arg2, 0);
 }
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-
-typedef struct Game1ED0F0Particle {
-    u8 type;
-    s8 subtype;
-    s16 duration;
-    s8 flags;
-} Game1ED0F0Particle;
 
 void func_151C0418(void *arg0, u8 arg1, s32 arg2) {
-    Game1ED0F0Particle particle;
+    LightSettings particle;
     Vec3i position;
 
-    particle.type = 3;
-    particle.subtype = -1;
-    particle.duration = (func_150ADA20() % 11U) + 0x14;
-    particle.flags = 0;
+    particle.flags = 3;
+    particle.updateCallback = -1;
+    particle.timer = (func_150ADA20() % 11U) + 0x14;
+    particle.callbackSet = 0;
     position.x = (s32)*(f32 *)((u8 *)arg0 + 0);
     position.y = (s32)*(f32 *)((u8 *)arg0 + 4);
     position.z = (s32)*(f32 *)((u8 *)arg0 + 8);
-    func_151602C0((u8 *)&particle, &position.x,
+    func_151602C0(&particle, &position.x,
                    (func_150ADA20(arg0) % 121U) + 0x3C,
                    0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, arg2);
 }
@@ -301,16 +293,6 @@ typedef struct {
 } Game1ED0F0Query;
 
 typedef struct {
-    u8 pad00[0xE];
-    s16 x, y, z;
-} Game1ED0F0PositionShort;
-
-typedef struct {
-    u8 pad00[0x14];
-    Game1ED0F0PositionShort *position;
-} Game1ED0F0PositionNode;
-
-typedef struct {
     u8 pad00[0x40];
     Vec3f position;
 } Game1ED0F0PositionTarget;
@@ -321,7 +303,7 @@ typedef struct {
     f32 speed;
     void *object;
     Game1ED0F0Query query;
-    Game1ED0F0PositionNode *positionNode;
+    LightEffect *light;
     Game1ED0F0PositionTarget *positionTarget;
     void *unk88;
     void *unk8C;
@@ -493,7 +475,7 @@ void func_151C0698(Game1ED0F0Object *arg0, Game1ED0F0Object *arg1, Game1ED0F0Que
         Game1ED0F0UpdateState *actorState;
 
         state.filter = handle;
-        state.positionNode = NULL;
+        state.light = NULL;
         state.trace = trace;
         state.positionTarget = NULL;
         spawn.field0 = 1.0f;
@@ -547,20 +529,20 @@ void func_151C0698(Game1ED0F0Object *arg0, Game1ED0F0Object *arg1, Game1ED0F0Que
         spawn.rate = 0xFF;
         actor = func_15132A4C(&spawn, 3, 0xFF, sizeof(state), arg4, arg5);
         if (actor != NULL) {
-            Game1ED0F0Particle particle;
+            LightSettings particle;
             Vec3i lightPosition;
 
             actorState = (Game1ED0F0UpdateState *)(actor + 1);
             func_10022EC0(actorState, &state, sizeof(state));
-            particle.type = 2;
-            particle.subtype = -1;
-            particle.duration = 300;
-            particle.flags = 0;
+            particle.flags = 2;
+            particle.updateCallback = -1;
+            particle.timer = 300;
+            particle.callbackSet = 0;
             lightPosition.x = (s32)position.x;
             lightPosition.y = (s32)position.y;
             lightPosition.z = (s32)position.z;
-            actorState->positionNode = (Game1ED0F0PositionNode *)func_151602C0(
-                (u8 *)&particle, &lightPosition.x, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg4, arg5);
+            actorState->light = func_151602C0(
+                &particle, &lightPosition.x, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg4, arg5);
             actorState->positionTarget = func_151B8908(actor);
             actorState->sound = func_1000FA64((func_150ADA20() % 3U) + 0x2EE, (s16)position.x,
                                                (s16)position.y, (s16)position.z, 0x7530, 0x3E8,
@@ -572,8 +554,8 @@ void func_151C0698(Game1ED0F0Object *arg0, Game1ED0F0Object *arg1, Game1ED0F0Que
                 actorState->unk8C = NULL;
             }
         } else {
-            if (state.positionNode != NULL) {
-                func_1516972C(state.positionNode);
+            if (state.light != NULL) {
+                func_1516972C(state.light);
             }
             if (state.positionTarget != NULL) {
                 func_1516972C(state.positionTarget);
@@ -704,12 +686,12 @@ s32 func_151C1180(ModelEffect *arg0) {
         }
         return 0;
     }
-    if (state->positionNode != NULL) {
-        Game1ED0F0PositionNode *node = state->positionNode;
+    if (state->light != NULL) {
+        LightEffect *light = state->light;
 
-        node->position->x = arg0->position.x;
-        node->position->y = arg0->position.y;
-        node->position->z = arg0->position.z;
+        light->light->position[0] = arg0->position.x;
+        light->light->position[1] = arg0->position.y;
+        light->light->position[2] = arg0->position.z;
     }
     if (state->positionTarget != NULL) {
         state->positionTarget->position = arg0->position;
@@ -812,17 +794,17 @@ void func_151C1814(u8 *arg0, u8 *arg1, u8 arg2) {
     }
 }
 void func_151C1860(void *arg0, u8 arg1, s32 arg2) {
-    Game1ED0F0Particle particle;
+    LightSettings particle;
     Vec3i position;
 
-    particle.type = 3;
-    particle.subtype = -1;
-    particle.duration = (func_150ADA20() % 5U) + 5;
-    particle.flags = 0;
+    particle.flags = 3;
+    particle.updateCallback = -1;
+    particle.timer = (func_150ADA20() % 5U) + 5;
+    particle.callbackSet = 0;
     position.x = (s32)*(f32 *)((u8 *)arg0 + 0);
     position.y = (s32)*(f32 *)((u8 *)arg0 + 4);
     position.z = (s32)*(f32 *)((u8 *)arg0 + 8);
-    func_151602C0((u8 *)&particle, &position.x,
+    func_151602C0(&particle, &position.x,
                    (func_150ADA20(arg0) % 11U) + 5,
                    0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, arg2);
 }

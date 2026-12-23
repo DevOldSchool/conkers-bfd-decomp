@@ -823,7 +823,6 @@ s32 func_150859AC(s16, s16);
 void func_150D5440(void *, u8, s32);
 void func_150D3360(void *, u8, s32);
 void func_151001B4();
-s32 func_15163BE8(void *, u8, s32);
 void func_151BD828(void *, u8, s32);
 
 void func_15031A50(ActorAttachment *arg0, struct127 *arg1) {

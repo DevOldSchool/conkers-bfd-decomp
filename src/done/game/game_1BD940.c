@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1BD940.c
@@ -9,8 +10,8 @@
 void func_1000FD38(void *, void *, s32);
 void func_151D2B4C(s32);
 
-void func_15190490(void *arg0) {
-    func_15190454(arg0);
+void func_15190490(LightEffect *arg0) {
+    func_15190454((struct Game1BD8B0Object *)arg0);
     func_151617E4(arg0);
 }
 void func_151904BC(void *arg0) {

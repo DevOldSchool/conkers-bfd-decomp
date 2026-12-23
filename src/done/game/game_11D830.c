@@ -23,7 +23,7 @@ typedef struct Game11D830AltInner {
 } Game11D830AltInner;
 
 typedef struct Game11D830AltObject {
-    u8 pad0[0x18];
+    LightEffect light;
     Game11D830AltInner *inner;
 } Game11D830AltObject;
 
@@ -35,12 +35,12 @@ Game11D830Inner *func_150F0380(Game11D830Object *arg0) {
 }
 Game11D830AltInner *func_150F03E8(Game11D830AltObject *arg0);
 
-void func_150F0390(Game11D830AltObject *arg0) {
-    func_150F03E8(arg0);
+void func_150F0390(LightEffect *arg0) {
+    func_150F03E8((Game11D830AltObject *)arg0);
     func_151617C4(arg0);
 }
-void func_150F03BC(Game11D830AltObject *arg0) {
-    func_150F03E8(arg0);
+void func_150F03BC(LightEffect *arg0) {
+    func_150F03E8((Game11D830AltObject *)arg0);
     func_151617E4(arg0);
 }
 Game11D830AltInner *func_150F03E8(Game11D830AltObject *arg0) {
@@ -60,14 +60,6 @@ typedef struct Game11D830BurstActor {
     s32 age;
 } Game11D830BurstActor;
 
-typedef struct Game11D830Light {
-    u8 kind;
-    s8 mode;
-    s16 lifetime;
-    u8 field4;
-    u8 pad5[3];
-} Game11D830Light;
-
 typedef struct Game11D830Motion {
     u32 seed;
     f32 values[2];
@@ -75,7 +67,6 @@ typedef struct Game11D830Motion {
 
 f32 func_150ADA68(void);
 void func_15145EA4(f32 **, f32 **, s32, s32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
@@ -110,7 +101,7 @@ s32 func_150F03F8(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, s32 arg3) {
     direction.y -= position.y;
     direction.z -= position.z;
     {
-        Game11D830Light light;
+        LightSettings light;
 
         result = (s32)func_151C229C(&position, &direction, 0, NULL, 0, 0,
                                     150.0f, D_800A1838, func_150ADA68() * 19.0f + 38.0f,
@@ -122,14 +113,14 @@ s32 func_150F03F8(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, s32 arg3) {
             s32 lightPosition[3];
             f32 values[2];
 
-            light.kind = 3;
-            light.mode = -1;
-            light.lifetime = func_150ADA20() % 5U + 4;
-            light.field4 = 0;
+            light.flags = 3;
+            light.updateCallback = -1;
+            light.timer = func_150ADA20() % 5U + 4;
+            light.callbackSet = 0;
             lightPosition[0] = position.x;
             lightPosition[1] = position.y;
             lightPosition[2] = position.z;
-            func_151602C0((u8 *)&light, lightPosition, func_150ADA20() % 51U + 80,
+            func_151602C0(&light, lightPosition, func_150ADA20() % 51U + 80,
                           255, 255, 255, 255, 0, 0, arg2, arg3);
             values[1] = (func_150ADA68() * D_800A1840 + D_800A1844) * D_800A1848;
             values[0] = (func_150ADA68() * D_800A184C + 628.0f) * D_800A1850;
@@ -190,9 +181,7 @@ void func_150F088C(void *arg0, u8 *arg1, u8 arg2) {
         }
     }
 }
-struct225 *func_15160A58();
-
-void func_150F0938(s32 arg0) {
+void func_150F0938(struct127 *arg0) {
     func_15160A58(arg0, 0x25, &D_800A1674, 2, 0x12C, 4, 0, 0xFF,
                   0, 0xFF, 0, -1, 0, 0, 0xFF, 1);
     func_15160A58(arg0, 2, &D_800A1680, 2, 0x12C, 0xD, 0xFF, 0xFF,
@@ -608,17 +597,22 @@ void func_150F15F8(void *arg0, void *arg1, u8 arg2) {
         func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) (temp_a2 + 4), (s32) arg0);
     }
 }
-void func_150F1684(u8 *arg0, u8 *arg1, u8 arg2) {
-    s32 word;
-    u8 *temp_v1;
+/* The start of the payload with callbackSet 0x15, compared as a number. */
+typedef struct Game11D830LightOwner {
+    s32 subject;
+    u8 key;
+} Game11D830LightOwner;
 
-    temp_v1 = arg0 + 0x18;
-    if ((arg2 == 0x43) && (((word = *(s32 *)arg1) == *(s32 *)temp_v1) || (*(u8 *)(temp_v1 + 4) == *(u8 *)((u8 *)arg1 + 4)))) {
+void func_150F1684(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    s32 word;
+    Game11D830LightOwner *temp_v1;
+
+    temp_v1 = (Game11D830LightOwner *)(arg0 + 1);
+    if ((arg2 == 0x43) && (((word = arg1->subject.address) == temp_v1->subject) || (arg1->unk_04.key == temp_v1->key))) {
         func_1516972C(arg0);
     }
 }
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 typedef union { u16 word; u8 bytes[2]; } Game11D830Flags;
 extern Game11D830Flags D_800A1810;
 
@@ -657,22 +651,22 @@ void func_150F16DC(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, u8 arg3, s32 ar
         func_15145EA4(inputs, outputs, (s32)(arg0->matrices + (D_800A180C[variant][arg1] << 6)), 1);
     }
     {
-        Game11D830Light light;
+        LightSettings light;
         s32 lightPosition[3];
         Game11D830Motion motion;
         f32 angle;
         u32 random;
 
-        light.kind = 3;
-        light.mode = -1;
-        light.lifetime = func_150ADA20() % 5U + 4;
-        light.field4 = 0;
+        light.flags = 3;
+        light.updateCallback = -1;
+        light.timer = func_150ADA20() % 5U + 4;
+        light.callbackSet = 0;
         lightPosition[0] = position[0];
         lightPosition[1] = position[1];
         lightPosition[2] = position[2];
         // RULE-EXCEPTION: reuse, random holds the light radius before the lifetime roll; an inline radius call or a separate radius local moves the spills at 0x150F17E8 (sw v1,0x48(sp) / sw v0,0x4C(sp)) one word down (16-41)
         random = func_150ADA20() % 51U + 0x50;
-        func_151602C0((u8 *)&light, lightPosition, random,
+        func_151602C0(&light, lightPosition, random,
                       255, 255, 255, 255, 0, 0, arg3, arg4);
 
         motion.values[1] = (func_150ADA68() * D_800A1898 + D_800A189C) * D_800A18A0;

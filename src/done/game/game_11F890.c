@@ -70,24 +70,24 @@ typedef struct Game11F890Work {
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A8050(void *, f32, f32, f32);
 
-s32 func_150F25A0(u8 *arg0) {
-    u8 *source;
+s32 func_150F25A0(LightEffect *arg0) {
+    ModelEffect *source;
     f32 output_z;
     f32 output_y;
     f32 output_x;
-    u8 **link = (u8 **)(arg0 + 0x18);
+    ModelEffect **link = (ModelEffect **)(arg0 + 1);
     Game11F890Work work;
 
     source = *link;
-    func_150A8050(&work, *(f32 *)(source + 0x20) * 3.0f, 0.0f,
-                  *(f32 *)(source + 0x28) * 3.0f);
-    work.position_x = *(f32 *)(*link + 0x38);
-    work.position_y = *(f32 *)(*link + 0x3C);
-    work.position_z = *(f32 *)(*link + 0x40);
+    func_150A8050(&work, source->rotation.x * 3.0f, 0.0f,
+                  source->rotation.z * 3.0f);
+    work.position_x = (*link)->position.x;
+    work.position_y = (*link)->position.y;
+    work.position_z = (*link)->position.z;
     func_150A7960(&work, 0.0f, -495.0f, 0.0f,
                   &output_x, &output_y, &output_z);
-    *(s16 *)(*(u8 **)(arg0 + 0x14) + 0xE) = (s32)output_x;
-    *(s16 *)(*(u8 **)(arg0 + 0x14) + 0x10) = (s32)output_y;
-    *(s16 *)(*(u8 **)(arg0 + 0x14) + 0x12) = (s32)output_z;
+    arg0->light->position[0] = (s32)output_x;
+    arg0->light->position[1] = (s32)output_y;
+    arg0->light->position[2] = (s32)output_z;
     return 1;
 }

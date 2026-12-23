@@ -225,6 +225,46 @@ typedef struct BeamEffect {
     void *vertexBuffers[4];
 } BeamEffect;               // size 0x110
 
+/* What the makers of a LightEffect are given. func_1516037C copies the six bytes to `settings`. */
+typedef struct LightSettings {
+    u8 flags;               // bit 0: count the timer down and end with it; bit 1: destroying the effect frees the light too
+    s8 updateCallback;      // row of D_8008B0F0, -1 for none
+    s16 timer;              // in 1/60 s
+    u8 callbackSet;         // row of D_8008B150, D_8008B208 and D_8008B2B0
+    u8 unk_05;
+} LightSettings;
+
+/*
+ * Type 0x35, effects/light.c. Moves or changes a light of the level: func_151602C0 makes the light too, func_1516037C
+ * is given one. What follows the object depends on the callbacks.
+ */
+typedef struct LightEffect {
+    EffectLink link;
+    u8 unk_0C;              // the fifth argument of func_15167A68
+    u8 unk_0D;
+    LightSettings settings;
+    struct PointLight *light;
+} LightEffect;              // size 0x18
+
+/* The actor a light belongs to: payload of update row 10, and the start of others. */
+typedef struct LightOwner {
+    struct struct127 *actor;
+    u8 uniqueId;
+    u8 unk_05;              // row of D_8008B358 with callbackSet 0x15
+} LightOwner;
+
+/* Payload of update row 2, and of row 18 after its LightOwner: the range moves to targets picked at random. */
+typedef struct LightFlicker {
+    f32 middle;
+    f32 low;
+    f32 high;
+    f32 target;
+    f32 timer;
+    f32 duration;
+    f32 weight;
+    f32 value;
+} LightFlicker;
+
 /* Types 0x19 and 0x48, game_15F680.c. A model with its own motion. */
 typedef struct ModelEffect {
     EffectLink link;
@@ -446,6 +486,7 @@ typedef struct EffectEvent {
         void *object;
         struct struct127 *actor;
         s32 address;        // the object, compared as a number
+        u8 key;             // callbackSet of the lights meant, codes 0x17, 0x18, 0x1C, 0x1F and 0x22 of a LightEffect
     } subject;
     union {
         void *object;

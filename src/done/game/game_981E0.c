@@ -1093,10 +1093,10 @@ void func_1506CE6C(void) {
 
 s32 func_15083E0C(u8);
 void *func_1505EEF4(s32);
-void func_151A3390(u8 *, u8);
+void func_151A3390(struct127 *, u8);
 
 void func_1506D2E8(void) {
-    u8 *actor;
+    struct127 *actor;
     f32 x;
     f32 z;
     f32 y;
@@ -1113,28 +1113,28 @@ void func_1506D2E8(void) {
             offset = D_800D154C->camera->unk780 - 15.0f;
         }
         heading = D_800D154C->facingAngle;
-        *(u16 *)(actor + 0x78) = heading;
-        *(u16 *)(actor + 0x7A) = heading;
-        *(u16 *)(actor + 0x76) = heading;
+        actor->targetAngle = heading;
+        actor->facingAngle = heading;
+        actor->moveAngle = heading;
         func_1505A184(heading, 5000.0f, offset, &x, &z, &y);
-        D_800D2104[actor[0x13F]][1].x = (s32)(D_800D154C->x_position + x);
-        D_800D2104[actor[0x13F]][1].z = (s32)(D_800D154C->z_position + z);
-        D_800D2104[actor[0x13F]][1].y = (s32)(D_800D154C->y_position + y);
-        actor[0x65] = 0;
-        *(s32 *)(actor + 0x218) = 0;
+        D_800D2104[actor->spawnIndex][1].x = (s32)(D_800D154C->x_position + x);
+        D_800D2104[actor->spawnIndex][1].z = (s32)(D_800D154C->z_position + z);
+        D_800D2104[actor->spawnIndex][1].y = (s32)(D_800D154C->y_position + y);
+        actor->parentIndexPlusOne = 0;
+        actor->scriptCommand = NULL;
         if (D_800D1580 & 0xFF00) {
-            *(f32 *)(actor + 0x18) = D_800D154C->y_position + 70.0f;
-            actor[0x232] = 4;
-            *(f32 *)(actor + 0x14C) = 0.25f;
-            *(f32 *)(actor + 0x150) = 0.25f;
+            actor->y_position = D_800D154C->y_position + 70.0f;
+            actor->scriptKey = 4;
+            actor->xz_scale = 0.25f;
+            actor->y_scale = 0.25f;
             return;
         }
-        actor[0x232] = 2;
-        *(f32 *)(actor + 0x3C) = -15.0f;
-        *(f32 *)(actor + 0x20) = 34.0f;
-        *(f32 *)(actor + 0x24) = D_80099D44;
-        *(f32 *)(actor + 0x14C) = 0.5f;
-        *(f32 *)(actor + 0x150) = 0.5f;
+        actor->scriptKey = 2;
+        actor->xz_velocity = -15.0f;
+        actor->y_velocity = 34.0f;
+        actor->gravity = D_80099D44;
+        actor->xz_scale = 0.5f;
+        actor->y_scale = 0.5f;
     }
 }
 void func_1506D4EC(void) {
@@ -2386,27 +2386,19 @@ void func_151C9740(struct127 *arg0, u8 arg1, s32 arg2);
 void func_150701F4(s32 arg0) {
     func_151C9740(D_800D154C, 0xFF, 1);
 }
-typedef struct {
-    u8 type;
-    s8 neg_one;
-    s16 lifetime;
-    s8 zero;
-} Game981E0Descriptor;
-
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_15070224(s32 arg0) {
-    Game981E0Descriptor descriptor;
+    LightSettings descriptor;
     s32 position[3];
 
-    descriptor.type = 3;
-    descriptor.neg_one = -1;
-    descriptor.lifetime = (func_150ADA20() % 5U) + 4;
-    descriptor.zero = 0;
+    descriptor.flags = 3;
+    descriptor.updateCallback = -1;
+    descriptor.timer = (func_150ADA20() % 5U) + 4;
+    descriptor.callbackSet = 0;
     position[0] = (s32)D_800D154C->x_position;
     position[1] = (s32)D_800D154C->y_position;
     position[2] = (s32)D_800D154C->z_position;
-    func_151602C0((u8 *)&descriptor, position,
+    func_151602C0(&descriptor, position,
                   (func_150ADA20() % 3U) + 4,
                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0xFF, 1);
 }
@@ -2704,7 +2696,7 @@ void func_15070D24(s32 arg0) {
     Vec3f second;
     f32 ranges[2];
     f32 transformed[3];
-    Game981E0Descriptor descriptor;
+    LightSettings descriptor;
     s32 position[3];
 
     input = D_80099B88;
@@ -2720,14 +2712,14 @@ void func_15070D24(s32 arg0) {
                       func_150ADA20() % 156U + 100,
                       func_150ADA68() * 2496.0f + D_80099F2C,
                       (s32)transformed, 0xFF, 0, -1, 0xFF, 0);
-        descriptor.type = 3;
-        descriptor.neg_one = -1;
-        descriptor.lifetime = func_150ADA20() % 6U + 10;
-        descriptor.zero = 0;
+        descriptor.flags = 3;
+        descriptor.updateCallback = -1;
+        descriptor.timer = func_150ADA20() % 6U + 10;
+        descriptor.callbackSet = 0;
         position[0] = (s32)transformed[0];
         position[1] = (s32)transformed[1];
         position[2] = (s32)transformed[2];
-        func_151602C0((u8 *)&descriptor, position,
+        func_151602C0(&descriptor, position,
                       func_150ADA20() % 201U + 55,
                       0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0xFF, 0);
     }
@@ -2741,7 +2733,7 @@ void func_15070F60(s32 arg0) {
     Vec3f second;
     f32 ranges[2];
     Vec3f transformed;
-    Game981E0Descriptor descriptor;
+    LightSettings descriptor;
     s32 position[3];
 
     input = D_80099BA0;
@@ -2758,14 +2750,14 @@ void func_15070F60(s32 arg0) {
                       func_150ADA20() % 156U + 100,
                       func_150ADA68() * 4000.0f + 4000.0f,
                       (s32)&transformed, 0xFF, 0, -1, 0xFF, 0);
-        descriptor.type = 3;
-        descriptor.neg_one = -1;
-        descriptor.lifetime = func_150ADA20() % 5U + 3;
-        descriptor.zero = 0;
+        descriptor.flags = 3;
+        descriptor.updateCallback = -1;
+        descriptor.timer = func_150ADA20() % 5U + 3;
+        descriptor.callbackSet = 0;
         position[0] = (s32)transformed.x;
         position[1] = (s32)transformed.y;
         position[2] = (s32)transformed.z;
-        func_151602C0((u8 *)&descriptor, position,
+        func_151602C0(&descriptor, position,
                       func_150ADA20() % 201U + 55,
                       0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0xFF, 0);
         func_151D5404(&transformed, 506.0f, 1013.0f,
@@ -4058,7 +4050,7 @@ void func_15073FA0(void) {
     if (actor->id == 0x4A) {
         state = 5;
         obj->xz_velocity = 0.0f;
-        func_151A3390((u8 *)obj, 0xFF);
+        func_151A3390(obj, 0xFF);
         PATH_POINTS(obj)[1].x = D_800CC2E4;
         PATH_POINTS(obj)[1].z = D_800CC2EC;
     } else if (actor->id == 0x7B) {

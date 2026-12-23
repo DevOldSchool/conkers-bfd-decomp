@@ -60,7 +60,6 @@ void func_150DECC0(f32 *, u8, s32);
 void func_150E81A8(u8, u8, s32);
 void func_150E8930(void);
 void func_151D26C0(s16);
-s32 func_15163A60(u8, u8, s32);
 void func_150D5A6C(void *, u8, s32);
 
 s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {

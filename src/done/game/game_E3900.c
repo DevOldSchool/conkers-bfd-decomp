@@ -82,42 +82,24 @@ void func_150B648C(u8 arg0) {
     func_150B3F5C(&spawn, &position, D_8009FC8E[arg0][0]);
 }
 
-typedef struct {
-    u8 pad0[0x68];
-    u8 mode;
-} GameE3900Input;
-
-typedef struct {
-    u8 pad0[9];
-    u8 enabled;
-    u8 padA[0x25];
-    u8 duration;
-} GameE3900Output;
-
-typedef struct GameE3900State {
-    u8 pad0[0x14];
-    GameE3900Output *output;
-    GameE3900Input *input;
-} GameE3900State;
-
-s32 func_150B66DC(GameE3900State *arg0) {
-    GameE3900Input *input;
+s32 func_150B66DC(LightEffect *arg0) {
+    struct127 *actor;
     s32 mode;
 
-    input = arg0->input;
-    mode = input->mode - 0xF;
+    actor = ((LightOwner *)(arg0 + 1))->actor;
+    mode = actor->textureIndex[0] - 0xF;
     switch (mode) {
     case 0:
-        arg0->output->enabled = 1;
+        arg0->light->disabled = 1;
         break;
     case 1:
-        arg0->output->enabled = 0;
-        arg0->output->duration = 0x14;
+        arg0->light->disabled = 0;
+        arg0->light->range = 0x14;
         break;
     default:
     case 2:
-        arg0->output->enabled = 0;
-        arg0->output->duration = 0x28;
+        arg0->light->disabled = 0;
+        arg0->light->range = 0x28;
         break;
     }
     return 1;
