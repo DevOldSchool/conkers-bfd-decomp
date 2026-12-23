@@ -27,7 +27,7 @@ rest on that ruling, not on a native proof that the bytes are unused:
   Not proved: that the unread element must be zero. Bytes ``12..23`` are not
   covered.
 
-One family is credited under the maintainer ruling of 2026-12-24:
+Two families are credited under the maintainer ruling of 2026-12-24:
 
 * group model halfword: halfword 0 of a group record (child 4). It is derived,
   and no value is stored for it. Every group has exactly one kind-2 member; that
@@ -36,10 +36,18 @@ One family is credited under the maintainer ruling of 2026-12-24:
   ``GROUP_MODEL_EXCEPTIONS``. No code reads the stored halfword (func_1508EDBC
   only clears it, ``sh $zero, 0`` at 1508EE00), so its meaning is unknown. That
   it is a second numbering of the models is inference from the values.
+* unconsumed zero members: the named members in ``scene_field_codec.ZERO_MEMBERS``.
+  No code reads them and their purpose is unknown. They are generated as zero and
+  a nonzero byte is refused. They are not padding.
 """
 from __future__ import annotations
 
 import struct
+
+try:
+    from scripts import scene_field_codec as fields
+except ModuleNotFoundError:
+    import scene_field_codec as fields
 
 TERMINATOR_FORMAT = 'scene-cylinder-terminator-native-v1'
 RECORD = struct.Struct('>IHH')          # offset, count, id: the live group record
@@ -68,6 +76,8 @@ GROUP_MODEL_OFFSET = 23                 # observed: 332 of the 511 records
 # model_source index: stored halfword. Unexplained: four observed constants that do not
 # follow the +23 rule (records in the US ROM: 12, 165, 1 and 1).
 GROUP_MODEL_EXCEPTIONS = {0x01: 0x0E, 0x03: 0x02, 0x59: 0x71, 0x5A: 0x70}
+
+ZERO_MEMBERS_FORMAT = 'scene-unconsumed-zero-members-v1'
 
 
 def align(value, width):
@@ -169,6 +179,25 @@ def check_group_model(data, groups, models):
         raise ValueError('invalid scene group stride')
     if any(data[at:at + len(fresh)] != fresh for at, fresh in encode_group_model(groups, models)):
         raise ValueError('scene group halfword 0 does not follow its model source')
+
+
+def encode_zero_members(records, child):
+    """The named unread zero members of ``records`` consecutive native records."""
+    if child not in fields.ZERO_MEMBERS:
+        raise ValueError('scene child has no unconsumed zero members')
+    record_count(records, 'scene record count')
+    return [(index * fields.STRIDES[child] + offset, bytes(width))
+            for index in range(records) for _, offset, width in fields.ZERO_MEMBERS[child]]
+
+
+def check_zero_members(data, child):
+    """Refuse a stored record with a nonzero value in a named zero member."""
+    if child not in fields.ZERO_MEMBERS or len(data) % fields.STRIDES[child]:
+        raise ValueError('invalid scene zero member extent')
+    for start in range(0, len(data), fields.STRIDES[child]):
+        for name, offset, width in fields.ZERO_MEMBERS[child]:
+            if any(data[start + offset:start + offset + width]):
+                raise ValueError(f'scene member {name} is not zero')
 
 
 def group_count(value):

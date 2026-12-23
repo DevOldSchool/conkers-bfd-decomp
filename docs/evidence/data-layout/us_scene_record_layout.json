@@ -115,7 +115,6 @@
   "not_covered": {
     "B2_group_bytes_12_23": 6132,
     "without_candidate": {
-      "child_2_1C_1F": 2044,
       "child_8_6_11": 2022,
       "child_7": 240
     }
@@ -148,6 +147,26 @@
       "plain_rule_records": 332,
       "distinct_indexes": 66,
       "not_proved": "any reader, hence the meaning of the value"
+    },
+    "unconsumed_zero_members": {
+      "unit": "assets/scenes/unconsumed-zero-members",
+      "format": "scene-unconsumed-zero-members-v1",
+      "ranges": 511,
+      "bytes": 2044,
+      "members": {
+        "child_2": [
+          {
+            "name": "unconsumed_word_1C",
+            "record_bytes": [
+              28,
+              32
+            ],
+            "records": 511
+          }
+        ]
+      },
+      "representation": "named members, generated zero, nonzero refused; not padding",
+      "not_proved": "any reader, hence the purpose of the members"
     }
   }
 }

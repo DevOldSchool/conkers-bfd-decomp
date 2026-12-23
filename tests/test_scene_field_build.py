@@ -122,9 +122,9 @@ class SceneFieldBuildTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(); self.addCleanup(temp.cleanup); self.root = Path(temp.name)
         self.records = {'0:2': transform()}; vol = build.volumes.codec.encode(volume(), 5)
-        # Alignment lanes are zero: the record-alignment unit generates them (RULING 4).
+        # Alignment lanes and the unread member 1C..1F are zero: derived units generate them.
         from scripts import scene_layout_codec as layout
-        native = put_fields(put_fields(bytes(range(68)), layout.encode_alignment(1, 2)), codec.encode(transform(), 2))
+        native = put_fields(put_fields(bytes(range(68)), layout.encode_alignment(1, 2) + layout.encode_zero_members(1, 2)), codec.encode(transform(), 2))
         # A real nested directory layout keeps every cooperating encoder active.
         from scripts import scene_structure_codec as structures
         cylinder = {'format': structures.CYLINDER_FORMAT, 'groups': [

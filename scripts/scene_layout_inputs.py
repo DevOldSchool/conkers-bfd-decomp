@@ -14,6 +14,8 @@ and child 6 record, and reference slot 1 of every one-member child 4 group.
 ``group-model-halfword`` is credited under the maintainer ruling of 2026-12-24.
 It derives halfword 0 of every child 4 group from the scene-field records alone:
 the group's one kind-2 member and the model source of the child 2 record it selects.
+``unconsumed-zero-members``, under the same ruling, generates the named members that no
+code reads and that are zero in every record (``scene_field_codec.ZERO_MEMBERS``).
 """
 from __future__ import annotations
 
@@ -30,15 +32,16 @@ except ModuleNotFoundError:
     import scene_layout_codec as codec, scene_structure_codec as structures
     from model_character_alpha import checked_spans
 
-FAMILIES = ('cylinder-terminators', 'record-alignment', 'group-reference-slot', 'group-model-halfword')
-RECORD_FAMILIES = ('record-alignment', 'group-reference-slot', 'group-model-halfword')
+RECORD_FAMILIES = ('record-alignment', 'group-reference-slot', 'group-model-halfword', 'unconsumed-zero-members')
+FAMILIES = ('cylinder-terminators', *RECORD_FAMILIES)
 FORMATS = {'cylinder-terminators': codec.TERMINATOR_FORMAT, 'record-alignment': codec.ALIGNMENT_FORMAT,
-           'group-reference-slot': codec.GROUP_SLOT_FORMAT, 'group-model-halfword': codec.GROUP_MODEL_FORMAT}
+           'group-reference-slot': codec.GROUP_SLOT_FORMAT, 'group-model-halfword': codec.GROUP_MODEL_FORMAT,
+           'unconsumed-zero-members': codec.ZERO_MEMBERS_FORMAT}
 SOURCES = {'directories': Path('scene-directories/directories.json'),
            'cylinders': Path('scene-cylinders/cylinders.json')}
 RECORD_SOURCES = {'directories': Path('scene-directories/directories.json'), 'records': Path('records.json')}
 FAMILY_CHILDREN = {'record-alignment': tuple(sorted(codec.MEMBERS)), 'group-reference-slot': (4,),
-                   'group-model-halfword': (4,)}
+                   'group-model-halfword': (4,), 'unconsumed-zero-members': tuple(sorted(fields.ZERO_MEMBERS))}
 MODEL_CHILD = 2
 CYLINDER_CHILD = 9
 CYLINDER_SIZE = 10  # five halfwords per cylinder (func_15055E50 advances by ten)
@@ -60,6 +63,10 @@ CONSUMERS = {
         (0x150174C0, 184, 'da6f2f90acb6ade2a374542cffb52669d233f55f'),
         (0x150039E0, 2964, 'b7b5ae00e5b5a3c5a0d28ad82582a25479a3bc66'),
         (0x1508EDBC, 80, 'a94080d9fa4e6d3e12d95a8f3e87a553265d2b87'),
+    ),
+    # The record reader, which loads the members around the unread ones.
+    'unconsumed-zero-members': (
+        (0x150039E0, 2964, 'b7b5ae00e5b5a3c5a0d28ad82582a25479a3bc66'),
     ),
 }
 CODE_SPANS = tuple(span for family in FAMILIES for span in CONSUMERS[family])
@@ -138,6 +145,8 @@ def encode_records(sources, parent, family):
             fresh = codec.encode_alignment(len(values), child)
         elif family == 'group-model-halfword':
             fresh = codec.encode_group_model(*group_models(records, scene))
+        elif family == 'unconsumed-zero-members':
+            fresh = codec.encode_zero_members(len(values), child)
         else:
             fresh = codec.encode_group_slot([len(value['members']) for value in values])
         spans.extend((offset + a, data) for a, data in fresh)
@@ -196,6 +205,8 @@ def recovered_records(backing, parent):
             sources['records'][f'{scene}:{child}'] = fields.decode(data, child)
             if child in codec.MEMBERS:
                 codec.decode_alignment(data, child)
+            if child in fields.ZERO_MEMBERS:
+                codec.check_zero_members(data, child)
             if child == 4:
                 codec.decode_group_slot(data)
                 codec.check_group_model(data, *group_models(sources['records'], scene))

@@ -14,7 +14,9 @@ PARAMETERS_FORMAT = 'model-placement-parameters-native-v1'
 PARAMETERS = ((0x18, 'u32'), (0x2C, 'u8'), (0x2D, 'u8'), (0x2E, 'u16'),
               (0x30, 'u16'), (0x32, 'u8'), (0x38, 'u32'), (0x3E, 'u16'), (0x40, 'u16'))
 FORMATS = {'u8': ('B', 255), 'u16': ('H', 65535), 'u32': ('I', 0xffffffff)}
-ZERO_OFFSETS = (*range(0x1C, 0x20), *range(0x35, 0x38), 0x3D, 0x42, 0x43)
+# The named zero members of the shared record (unconsumed_word_1C), then the alignment gaps.
+ZERO_OFFSETS = (*(offset + i for _, offset, width in fields.ZERO_MEMBERS[2] for i in range(width)),
+                *range(0x35, 0x38), 0x3D, 0x42, 0x43)
 
 
 def key(offset, kind):

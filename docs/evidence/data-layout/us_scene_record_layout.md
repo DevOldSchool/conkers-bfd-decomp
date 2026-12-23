@@ -40,7 +40,8 @@ Members proved by native loads (width and offset):
 keeps a gap only if it equals the minimum C alignment of the next member (or
 of the record): child 2 `35..37` (3 bytes), `3D` (1), `42..43` (2, record tail
 to a 4-byte stride); child 6 `17` (1, record tail). A gap that alignment does
-not explain (child 2 `1C..1F`) is never emitted. 511 child-2 records x 6 +
+not explain (child 2 `1C..1F`) is never emitted by this family; since
+2026-12-24 a named zero member covers it (below). 511 child-2 records x 6 +
 438 child-6 records x 1 = 3,504 bytes.
 
 **Not proved:** that no unread 1- or 2-byte member occupies a gap. The
@@ -118,6 +119,23 @@ not follow the rule.
 clears it. That it is a second numbering of the models is inference from the
 values.
 
+## Child 2 word `1C` (approved 2026-12-24)
+
+Unit `assets/scenes/unconsumed-zero-members`: 511 ranges of 4 bytes, 2,044 bytes.
+Approved 2026-12-24; this reverses the exclusion recorded here on 2026-12-20,
+which kept bytes `1C..1F` raw and said they were never emitted.
+
+The bytes are the named member `unconsumed_word_1C`. It is zero in all 511
+records. It is generated and never stored in a source, and a nonzero value is
+refused. `func_150039E0` loads 24 members of the record and never these bytes.
+`scripts/model_placement_codec.py` already constrained the same lane to zero for
+the 727 bank-`0B` records of the same type; both now take the member from
+`scene_field_codec.ZERO_MEMBERS`.
+
+**Not proved:** its purpose, which is unknown. It is not called padding: the next
+member (`20`) is four-byte aligned, so alignment does not explain the gap. That it
+is one 32-bit word rather than narrower members is inference from its position.
+
 ## Reconstruction
 
 - `scripts/scene_field_codec.py`: child-4 records carry
@@ -137,6 +155,8 @@ values.
 - Ruling of 2026-12-24: the derived family `group-model-halfword` follows the same
   pattern. It reads only `records.json` and the directory tree, so existing input
   folders need no recovery for it.
+  The same holds for `unconsumed-zero-members`, whose zeros need only the record
+  counts.
 - The derived units are prepared with the scene structure units
   (`prepare_scene_structures`).
 
@@ -155,7 +175,7 @@ backups).
   `spans-group-state.json`; observed `unconsumed_state_04` values `{0}`.
 - `tests/test_scene_layout.py`: lane widths, per-byte refusal of every lane,
   slot ownership moves with member-count edits, unconstrained neighbours
-  (child 2 `1C`, group bytes `12..23`), the halfword 0 derivation and its
+  (group bytes `12..23`), the named zero members, the halfword 0 derivation and its
   refusals, schema refusals, ROM totals. `tests/test_scene_field_build.py`: the word-4 field round-trips and
   changes only its own four bytes, out-of-range/legacy values are refused.
 

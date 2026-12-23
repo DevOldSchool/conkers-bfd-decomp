@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 from scripts import scene_structure_codec as structures, scene_field_codec as fields
-from scripts import scene_layout_codec as codec, scene_layout_inputs as inputs
+from scripts import scene_layout_codec as codec, scene_layout_inputs as inputs, model_placement_codec
 
 
 def put(backing, spans):
@@ -29,11 +29,12 @@ def table(source):
 
 
 def model_record():
-    """A child 2 record: typed scene fields, arbitrary other member bytes and zero alignment lanes."""
+    """A child 2 record: typed scene fields, arbitrary other member bytes, zero gaps and zero members."""
     transform = {'format': fields.FORMATS[2], 'records': [{'position': [-10, 20, 30], 'rotation': [0, 90, 180],
         'scale': [1.0, 2.0, -0.0], 'model_source': {'kind': 0, 'index': 51}, 'update_handler': 40,
         'script_selector': 7, 'initial_state': 1, 'transform_flags': 0x21}]}
-    return put(put(bytes(range(1, 69)), fields.encode(transform, 2)), codec.encode_alignment(1, 2))
+    return put(put(bytes(range(1, 69)), fields.encode(transform, 2)),
+               codec.encode_alignment(1, 2) + codec.encode_zero_members(1, 2))
 
 
 def group_records():
@@ -235,7 +236,7 @@ class RecordLayoutCodecTests(unittest.TestCase):
     def test_alignment_lanes_are_the_c_layout_gaps_of_the_proved_members(self):
         self.assertEqual(codec.padding_lanes(2), ((0x35, 0x38), (0x3D, 0x3E), (0x42, 0x44)))
         self.assertEqual(codec.padding_lanes(6), ((0x17, 0x18),))
-        # A gap that alignment does not explain (child 2 1C..1F) is never emitted.
+        # A gap that alignment does not explain (child 2 1C..1F) is never emitted as alignment.
         self.assertFalse(any(start <= 0x1C < end for start, end in codec.padding_lanes(2)))
         self.assertEqual(codec.encode_alignment(2, 6), [(0x17, b'\0'), (24 + 0x17, b'\0')])
         for child in (4, 8, 9, 10):
@@ -279,6 +280,24 @@ class RecordLayoutCodecTests(unittest.TestCase):
         for model in ({'kind': 1, 'index': 4}, {'kind': 2, 'index': 4}, {'kind': 0, 'index': 0x10000 - 23}):
             with self.assertRaises(ValueError): codec.encode_group_model([[{'kind': 2, 'index': 0}]], [model])
 
+    def test_unread_zero_members_are_named_generated_and_shared_with_bank_0b(self):
+        self.assertEqual(fields.ZERO_MEMBERS[2], (('unconsumed_word_1C', 0x1C, 4),))
+        self.assertEqual(codec.encode_zero_members(2, 2), [(0x1C, bytes(4)), (68 + 0x1C, bytes(4))])
+        self.assertTrue(set(range(0x1C, 0x20)) <= set(model_placement_codec.ZERO_OFFSETS))
+        for child in fields.ZERO_MEMBERS:
+            stride, blank = fields.STRIDES[child], b'\xA5' * fields.STRIDES[child] * 2
+            data = put(blank, codec.encode_zero_members(2, child))
+            codec.check_zero_members(data, child)
+            for name, offset, width in fields.ZERO_MEMBERS[child]:
+                self.assertNotIn(name, fields.FIELDS[child])  # generated, never a source field
+                for at in range(offset, offset + width):
+                    bad = bytearray(data); bad[stride + at] = 1
+                    with self.assertRaisesRegex(ValueError, f'{name} is not zero'):
+                        codec.check_zero_members(bytes(bad), child)
+            with self.assertRaises(ValueError): codec.check_zero_members(data[:-1], child)
+        with self.assertRaises(ValueError): codec.encode_zero_members(1, 4)
+        with self.assertRaises(ValueError): codec.encode_zero_members(-1, 2)
+
     def test_a_stored_halfword_that_breaks_the_rule_is_refused(self):
         data = group_records()
         groups = [value['members'] for value in fields.decode(data, 4)['records']]
@@ -306,7 +325,8 @@ class RecordLayoutInputTests(unittest.TestCase):
                       for child in (2, 4, 6)}
 
     def test_families_regenerate_the_ruling_lanes_from_existing_typed_sources(self):
-        self.assertEqual(inputs.RECORD_FAMILIES, ('record-alignment', 'group-reference-slot', 'group-model-halfword'))
+        self.assertEqual(inputs.RECORD_FAMILIES, ('record-alignment', 'group-reference-slot', 'group-model-halfword',
+                                                  'unconsumed-zero-members'))
         self.assertEqual(set(self.sources['records']), {'0:2', '0:4', '0:6', '3:2', '3:4', '3:6'})
         alignment = inputs.encoded(self.directory, self.parent, self.payload, 'record-alignment')
         wanted = sorted([(m + a, bytes(b - a)) for m in self.child[2] for a, b in ((0x35, 0x38), (0x3D, 0x3E), (0x42, 0x44))]
@@ -316,7 +336,10 @@ class RecordLayoutInputTests(unittest.TestCase):
         self.assertEqual(slots, [(g + 10, b'\0\0') for g in self.child[4]])
         halfwords = inputs.encoded(self.directory, self.parent, self.payload, 'group-model-halfword')
         self.assertEqual(halfwords, [(g + a, b'\0\x4A') for g in self.child[4] for a in (0, 24)])
+        zeros = inputs.encoded(self.directory, self.parent, self.payload, 'unconsumed-zero-members')
+        self.assertEqual(zeros, [(m + 0x1C, bytes(4)) for m in self.child[2]])
         for family, starts in (('record-alignment', [0x150039E0, 0x15084D70]),
+                               ('unconsumed-zero-members', [0x150039E0]),
                                ('group-model-halfword', [0x150174C0, 0x150039E0, 0x1508EDBC]),
                                ('group-reference-slot', [0x150174C0, 0x15017578])):
             manifest, _ = inputs.reviewed(self.payload, self.parent, family)
@@ -324,7 +347,7 @@ class RecordLayoutInputTests(unittest.TestCase):
             self.assertEqual(inputs.input_hashes(self.directory, self.parent, self.payload, family).keys(),
                              {path.as_posix() for path in inputs.RECORD_SOURCES.values()})
         # The families own nothing the scene-field encoder owns.
-        owned = alignment + slots + halfwords
+        owned = alignment + slots + halfwords + zeros
         for key, source in self.sources['records'].items():
             scene, child = map(int, key.split(':'))
             base = dict(inputs.child_tables(self.sources['directories'], self.parent, child))[scene][0]
@@ -359,13 +382,13 @@ class RecordLayoutInputTests(unittest.TestCase):
     def test_planted_bytes_in_the_lanes_are_refused_and_other_bytes_are_not_constrained(self):
         lanes = [a + i for family in inputs.RECORD_FAMILIES
                  for a, data in inputs.encode(self.sources, self.parent, family) for i in range(len(data))]
-        self.assertEqual(len(lanes), 2 * (6 + 1 + 2 + 4))
+        self.assertEqual(len(lanes), 2 * (6 + 1 + 2 + 4 + 4))
         for at in lanes:
             changed = bytearray(self.payload); changed[at] ^= 1
             parent = {**self.parent, 'original_sha256': hashlib.sha256(changed).hexdigest()}
             with self.assertRaisesRegex(ValueError, 'not zero|does not follow'): inputs.recovered_records(bytes(changed), parent)
-        # Child 2 1C..1F and group bytes 12..23 are outside the description.
-        for at in (self.child[2][0] + 0x1C, self.child[4][0] + 12, self.child[4][0] + 23):
+        # Group bytes 12..23 are outside the description.
+        for at in (self.child[4][0] + 12, self.child[4][0] + 23):
             changed = bytearray(self.payload); changed[at] ^= 0xFF
             parent = {**self.parent, 'original_sha256': hashlib.sha256(changed).hexdigest()}
             for family in inputs.RECORD_FAMILIES:
@@ -405,6 +428,8 @@ class CylinderTerminatorOriginalTests(unittest.TestCase):
             manifest, _ = inputs.reviewed(backing, expected, family)
             self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (ranges, size))
         # Ruling of 2026-12-24: the derived halfword reproduces all 511 groups.
+        manifest, _ = inputs.reviewed(backing, expected, 'unconsumed-zero-members')
+        self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (511, 2044))
         manifest, sources = inputs.reviewed(backing, expected, 'group-model-halfword')
         self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (511, 1022))
         selected = []

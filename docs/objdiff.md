@@ -949,4 +949,6 @@ see the [record layout evidence](evidence/data-layout/us_scene_record_layout.md)
 
 The maintainer ruling of 2026-12-24 adds to the bank-`0C` units, on the same page:
 `assets/scenes/group-model-halfword` (halfword 0 of the 511 group records, 1,022
-bytes, derived from the model each group selects; no code reads it).
+bytes, derived from the model each group selects; no code reads it) and
+`assets/scenes/unconsumed-zero-members` (named members that no code reads and that
+are zero in every record).

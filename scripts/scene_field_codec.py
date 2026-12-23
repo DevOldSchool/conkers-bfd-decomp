@@ -12,6 +12,12 @@ STRIDES = {2: 68, 4: 24, 6: 24, 8: 24, 10: 4}
 FIELDS = {2: {'position', 'rotation', 'scale', 'model_source', 'update_handler', 'script_selector', 'initial_state', 'transform_flags'}, 4: {'members', 'unconsumed_state_04'},
           6: {'position', 'view_position', 'view_selector', 'heading', 'spawn_option', 'transition', 'alternate_spawn'},
           8: {'position', 'view_parameters'}, 10: {'sprite', 'flags'}}
+# (name, offset, width) of members that no code reads and that are zero in every record.
+# Maintainer ruling of 2026-12-24: they are generated as zero, never stored in a source, and
+# a nonzero stored value is refused. Their purpose is unknown and they are not padding.
+# func_150039E0 loads 24 members of the 68-byte record around 1C..1F and never these four
+# bytes; the bank 0B records of the same type (model_placement_codec) share the member.
+ZERO_MEMBERS = {2: (('unconsumed_word_1C', 0x1C, 4),)}
 
 
 def encode(source, child):
