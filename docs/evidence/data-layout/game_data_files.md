@@ -44,6 +44,7 @@ boundary itself is not changed here.
 | `game_data_80082FC0.c` | `.data 0x80082FC0`-`0x80084040` | 4,224 | eight units, through segment 8 | eleven tables of 24 two-command render-mode display lists |
 | `game_data_800895D0.c` | `.data 0x800895D0`-`0x8008962A` (placed to `0x80089630`) | 90 | `game_15ABA0` | nine camera shake presets of ten bytes |
 | `game_data_80089630.c` | `.data 0x80089630`-`0x80089670` | 64 | `game_157840`, `game_16DC80`, `game_1A11B0`, `game_1AB530` | eight depth ranges: shift and base |
+| `game_data_8008D690.c` | `.data 0x8008D690`-`0x8008F840` | 8,624 | `game_1BA670`, through `D_8008D5E0` | 299 points, 17 definitions, 24 emitters, 16 rows of emitter pointers, six id lists, six groups, 16 records |
 | `game_data_8008FA70.c` | `.data 0x8008FA70`-`0x8008FAD0`, `.rodata 0x800A92A0`-`0x800A9D68` | 96 + 2,760 | `game_1BDC20` | four emitters, their four tables of joint-relative points (52, 38, 54 and 26) and two delay shapes |
 | `game_data_80091AF0.c` | `0x80091AF0`-`0x80091D18` | 552 | `game_2DF70` | two `s32` tables of 69 sizes, one per level |
 | `game_data_8009FF40.c` | `0x8009FF40`-`0x8009FFD0` | 144 | `game_E8C10` | three tables of four points |
@@ -241,3 +242,52 @@ each: in one object the table would follow the presets after two bytes. None
 of the units linked from `game_157840` to `game_15D6E0` has `.data` here, and
 none of the readers stands in that stretch except `game_157840`, whose own
 `.data` ends 16 bytes before the presets.
+
+`game_data_8008D690.c` (ruling of 2026-12-24, this block only): no code
+addresses the block. `func_1518D6E0` of `game_1BA670` reaches it through that
+unit's own table: `table = D_8008D5E0[state->table]`, then
+`row = table->unk_0 + owner->unk_1C8 * (table->unk_4 + 2)`, an emitter out of
+that row (the entry whose id group holds the owner's id, else the default
+entry `row[count]`, or `row[count + 1]` for an owner without bones or with
+all four low bits of its `flags74` set), and from
+the emitter its points (`emitter->points[index]`) and its definition
+(`emitter->def`). The only words outside the block that point into it are the
+16 pointers of `D_8008D5E0`; inside it every pointer leads to another part of
+the block, and the parts fill it, with zero alignment bytes after the id
+lists only:
+
+| Range | Contents |
+| --- | --- |
+| `0x8008D690`-`0x8008E940` | 299 points of 0x10 bytes in eight arrays (52, 29, 72, 57, 14, 11, 11 and 53) |
+| `0x8008E940`-`0x8008ED80` | 17 definitions of 0x40 bytes |
+| `0x8008ED80`-`0x8008F2C0` | 24 emitters of 0x38 bytes, each in at least one row |
+| `0x8008F2C0`-`0x8008F728` | 16 pointer arrays, six rows of `unk_4 + 2` emitter pointers each |
+| `0x8008F728`-`0x8008F750` | six lists of owner ids (7, 1, 6, 10, 2 and 1 bytes) |
+| `0x8008F750`-`0x8008F780` | six id groups of 8 bytes |
+| `0x8008F780`-`0x8008F840` | the 16 records of 12 bytes |
+
+The array bounds of the points come from the emitters' pointers and counts.
+The structures are those `game_1BA670.c` had; they are now in
+`include/game_effects.h`, and that unit is byte-identical. Members no code
+reads are marked there (`unk_E` of a point, `unk_1A` of an emitter, `unk_2` of a
+group, `unk_6` of a record).
+
+Limits of the evidence, also in the file's header comment:
+
+- No code found selects table index 0 (`func_1518D1C0` sets modes 1 to 15 and
+  the callers of `func_1518E37C` pass 2, 3, 5 or 6), so the record at
+  `0x8008F780`, its rows at `0x8008F2C0`, the first emitter and the first
+  definition are pointed at but not reached.
+- The point at `0x8008D9C0`, the last of the first array, is covered by no
+  emitter count (the four emitters that use the array all have a count of
+  51).
+- One emitter points at `0x8008E5F0` with a count of 72, but only 53 points
+  fit before the definitions; as coded, indexes 53 to 71 read the first
+  definitions as points. The ROM's values are kept.
+- Six rows for each record is the extent of its pointer array. The reader
+  indexes the row with the owner's `unk_1C8` and does not bound it by six.
+
+The block stands 16 bytes after `game_1BC650`'s `.data` (those 16 bytes,
+`0x8008D680`, are two callbacks that `game_1BC650` and `game_1BDA00` read) and
+ends where `game_1BFCB0`'s `.data` starts. The chain proves the reader, not the
+unit that defined the data.

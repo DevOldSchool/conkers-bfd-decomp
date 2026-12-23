@@ -541,4 +541,68 @@ typedef struct Game1BDC20Emitter {
     s16 lifeRange;
 } Game1BDC20Emitter;
 
+/* Emitter data of src/done/game/game_1BA670.c, which func_1518D6E0 walks from D_8008D5E0: a record gives rows of
+ * emitter pointers and id groups, an emitter its points and its definition. The data is in
+ * src/done/game/data/game_data_8008D690.c. */
+typedef struct Game1BA670Def {
+    f32 maxA;
+    f32 minA;
+    f32 maxB;
+    f32 minB;
+    f32 alternateB;
+    f32 maxC;
+    f32 minC;
+    Vec3f unk_1C;
+    s16 unk_28;
+    s16 unk_2A;
+    f32 unk_2C;
+    f32 unk_30;
+    s16 lifeMin;
+    s16 lifeRange;
+    u8 kind;
+    u8 subKind;
+    u8 layer;
+    u8 color[4];
+    u8 spawner;
+} Game1BA670Def;
+
+typedef struct Game1BA670Point {
+    Vec3f offset;
+    s16 bone;
+    u8 unk_E[2];  // not read
+} Game1BA670Point;
+
+typedef struct Game1BA670Emitter {
+    Game1BA670Def *def;
+    s32 count;
+    Game1BA670Point *points;
+    f32 rate;
+    s32 max;
+    s16 lifeMin;
+    s16 lifeRange;
+    u8 shape;
+    u8 mode;
+    u8 unk_1A[2];  // not read
+    f32 radius;
+    f32 height;
+    f32 offsetY;
+    Vec3f local;
+    u8 bone;
+} Game1BA670Emitter;
+
+typedef struct Game1BA670Group {
+    s16 count;
+    u8 unk_2[2];  // not read
+    u8 *ids;
+} Game1BA670Group;
+
+/* A 12-byte record that D_8008D5E0 points at: unk_0 holds six rows of unk_4 + 2 emitter pointers, unk_8 the unk_4
+ * id groups that pick an entry of a row. */
+typedef struct Game1BA670Record {
+    Game1BA670Emitter **unk_0;
+    s16 unk_4;
+    s16 unk_6;  // not read
+    Game1BA670Group *unk_8;
+} Game1BA670Record;
+
 #endif

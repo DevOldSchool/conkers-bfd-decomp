@@ -48,6 +48,12 @@ be determined: each may be defined in a data-only C file of its own under
 file per contiguous piece. No unit boundary changes with it. The files and
 their evidence are in [GAME data files](game_data_files.md).
 
+A ruling of 2026-12-24 extends that to one block that no code addresses
+directly, `0x8008D690`-`0x8008F83F`: `game_1BA670` reaches it only through the
+16 pointers of its own table `D_8008D5E0`. It has a typed data file with the
+limits of that evidence in its header comment. The ruling covers this block
+only.
+
 | Unit | Extent | Payload | Objects |
 | --- | --- | --- | --- |
 | `game_305D0` | `0x80082B20`-`0x80082B40` | 20 | five-entry scene asset-list table |
@@ -192,7 +198,7 @@ their evidence are in [GAME data files](game_data_files.md).
 | `game_1B7870` | `0x8008D5B0`-`0x8008D5C0` | 16 | two index pairs |
 | `game_1B7EC0` | `0x8008D5C0`-`0x8008D5D0` | 12 | callback table |
 | `game_1B9F30` | `0x8008D5D0`-`0x8008D5E0` | 8 | callback table |
-| `game_1BA670` (partial) | `0x8008D5E0`-`0x8008D630` | 80 | 16 pointers to 12-byte records in a later unit's `.data`, two two-entry callback tables |
+| `game_1BA670` (partial) | `0x8008D5E0`-`0x8008D630` | 80 | 16 pointers to 12-byte records in the data file `game_data_8008D690.c`, two two-entry callback tables |
 | `game_1BC650` (partial) | `0x8008D630`-`0x8008D680` | 80 | 19 pointers to 0x50-byte records in an earlier unit's `.rodata`, one-entry callback table |
 | `game_1BFCB0` (partial) | `0x8008F840`-`0x8008F870` | 40 | two four-entry handler tables and the two-entry table that points at them |
 | `effects/characterflamethrower` (partial) | `0x8008F870`-`0x8008F8D0` | 88 | 15 callback tables and a three-id group |
@@ -1208,11 +1214,6 @@ declares `D_8008FD04` as the array it is.
 - `game_1BC650`, `game_1BD880`, `game_1BD8B0`, `game_1BD940` and `game_1BDA00`:
   the block `0x8008D680`-`0x8008D68F` (`game_1BC650` reads `0x8008D680`,
   `game_1BDA00` reads `0x8008D684`).
-- `0x8008D690`-`0x8008F83F` (8,624 bytes): position records, 0x38-byte nodes,
-  node pointer arrays and the sixteen 12-byte records at `0x8008F780` that
-  `game_1BA670`'s table points at. No code references the range and it holds
-  no function pointers; any unit from `game_1BC650` to `game_1BFCB0` could
-  own it.
 - `game_1D5FD0`, `game_1D6510` and `game_1D6570`: `0x8008F980`-`0x8008FA6F`,
   one object (the test table at `0x8008F980`, the table `game_1D6510` reads
   at `0x8008F984` and `game_1D6570`'s choices at `0x8008F9A4` share 16-byte

@@ -182,27 +182,6 @@ void *func_1518D1C0(Game1BA670Owner *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4,
     }
     return NULL;
 }
-typedef struct Game1BA670Def {
-    f32 maxA;
-    f32 minA;
-    f32 maxB;
-    f32 minB;
-    f32 alternateB;
-    f32 maxC;
-    f32 minC;
-    Vec3f unk_1C;
-    s16 unk_28;
-    s16 unk_2A;
-    f32 unk_2C;
-    f32 unk_30;
-    s16 lifeMin;
-    s16 lifeRange;
-    u8 kind;
-    u8 subKind;
-    u8 layer;
-    u8 color[4];
-    u8 spawner;
-} Game1BA670Def;
 
 typedef struct Game1BA670Motion {
     f32 maxA;
@@ -261,45 +240,6 @@ typedef struct Game1BA670Packet {
     u8 unk_4C[0xC];
 } Game1BA670Packet;
 
-typedef struct Game1BA670Point {
-    Vec3f offset;
-    s16 bone;
-    u8 unk_E[2];
-} Game1BA670Point;
-
-typedef struct Game1BA670Emitter {
-    Game1BA670Def *def;
-    s32 count;
-    Game1BA670Point *points;
-    f32 rate;
-    s32 max;
-    s16 lifeMin;
-    s16 lifeRange;
-    u8 shape;
-    u8 mode;
-    u8 unk_1A[2];
-    f32 radius;
-    f32 height;
-    f32 offsetY;
-    Vec3f local;
-    u8 bone;
-} Game1BA670Emitter;
-
-typedef struct Game1BA670Group {
-    s16 count;
-    u8 unk_2[2];
-    u8 *ids;
-} Game1BA670Group;
-/*
- * A 12-byte record in another unit's .data: the code reads +0, +4 and +8.
- * Evidence: docs/evidence/data-layout/game_unit_data.md
- */
-typedef struct Game1BA670Record {
-    Game1BA670Emitter **unk_0;
-    s16 unk_4;
-    s16 unk_6;
-    Game1BA670Group *unk_8;
-} Game1BA670Record;
 
 typedef struct Game1BA670Slot {
     Game1BA670Effect *effect;
@@ -670,8 +610,6 @@ void *func_1518E3C4(void **arg0, u8 arg1) {
 }
 
 
-extern Game1BA670Record D_8008F780, D_8008F78C, D_8008F798, D_8008F7A4, D_8008F7B0, D_8008F7BC, D_8008F7C8, D_8008F7D4;
-extern Game1BA670Record D_8008F7E0, D_8008F7EC, D_8008F7F8, D_8008F804, D_8008F810, D_8008F81C, D_8008F828, D_8008F834;
 
 
 /*

@@ -1892,6 +1892,16 @@
         }
       },
       {
+        "address": "0x8008D690",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_8008D690.c",
+            "src/done/game/data/game_data_8008D690.c"
+          ]
+        }
+      },
+      {
         "address": "0x8008F840",
         "section": ".data",
         "owner": {
