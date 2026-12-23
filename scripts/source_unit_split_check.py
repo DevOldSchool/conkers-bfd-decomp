@@ -21,8 +21,9 @@ reproduces the ROM with its whole sections:
 - no `extern` stands in for the half's own data: every address the half
   reaches through an undefined symbol lies outside its own `.rodata` and
   `.data` and outside the range the caller names as the unit's own ground
-  (the data between the neighbouring units' placements), except where the
-  other half defines it. A literal the source reads through `extern f32 D_x`
+  (the data between the neighbouring units' placements), except where it
+  lies in an object the other half defines under a global name. A literal the
+  source reads through `extern f32 D_x`
   would pass the byte comparison but is not the original statement, and a
   half whose literals are all externs has no `.rodata` of its own to compare;
 - the halves are adjacent: the second starts where the first ends, in the
@@ -31,6 +32,11 @@ reproduces the ROM with its whole sections:
 The check cannot tell which half a variable belongs to when both placements
 give the same bytes (a zero variable at the end of the first half's `.data`
 or alone in the second's); the evidence page has to say how that was decided.
+Nor can it tell which half a named `const` object at the seam belongs to when
+the other half reads it: defined at the end of the first or at the start of
+the second, with an `extern` in the other, both pass. An unnamed object of the
+other half (a literal, a static table) reached through an `extern` is refused:
+that read crosses the seam and speaks against it.
 
 Nothing here writes a file. `project_state.split_completed_source_unit` calls
 `check_split` before it records a split of a completed unit.
@@ -144,6 +150,16 @@ def link_section(obj: Elf, name: str, addresses: dict[str, int], resolve: Resolv
     return bytes(data)
 
 
+def named_spans(obj: Elf, section: str, address: int) -> list[tuple[int, int]]:
+    """Address spans of the objects one compiled object defines under global names in `section`."""
+    if section not in obj.names:
+        return []
+    index = obj.names.index(section)
+    return [(address + value, address + value + max(size, 1))
+            for name, value, size, info, _, shndx in obj.symbols
+            if shndx == index and name and info >> 4 == 1 and info & 15 != 3]
+
+
 def section_size(obj: Elf, name: str) -> int:
     return obj.headers[obj.names.index(name)][5] if name in obj.names else 0
 
@@ -166,14 +182,15 @@ def whole_section(label: str, name: str, linked: bytes, address: int, rom_data: 
 def check_half(label: str, candidate: bytes, text_address: int, rodata_address: int,
                rom_code: Reader, rom_data: Reader, resolve: Resolver,
                data_address: int | None = None, own_ground: tuple[int, int] | None = None,
-               other_half: tuple[int, int] | None = None) -> Half:
+               other_half: list[tuple[int, int]] | None = None) -> Half:
     """Require one half, compiled alone, to equal the ROM with its whole `.text`, `.rodata` and `.data`.
 
     `data_address` is where the half's `.data` stands; a half with a `.data`
     section and no address for it is refused. `own_ground` is an address range
     around the unit's `.rodata` in which no other unit has a placement: an
     `extern` that reaches into it stands for data nobody else defines, unless
-    it lies in `other_half`, the other half's `.rodata`.
+    it lies in `other_half`, the address spans of the objects the other half
+    defines in its `.rodata` under global names.
     """
     try:
         obj = Elf(candidate)
@@ -205,8 +222,8 @@ def check_half(label: str, candidate: bytes, text_address: int, rodata_address: 
             return "the object's own .rodata"
         if data_size and data_address <= address < data_address + data_size:
             return "the object's own .data"
-        if other_half and other_half[0] <= address < other_half[1]:
-            return None  # the other object of the pair defines it: an ordinary extern
+        if any(start <= address < end for start, end in other_half or ()):
+            return None  # the other object of the pair defines it by name: an ordinary extern
         if own_ground and own_ground[0] <= address < own_ground[1]:
             return (f'the range 0x{own_ground[0]:08X}-0x{own_ground[1]:08X} around the unit\'s .rodata, '
                     'in which no unit has a placement')
@@ -258,10 +275,11 @@ def check_split(first: bytes, second: bytes, *, start: int, split: int, end: int
     if split % ALIGNMENT:
         raise SplitCheckError(f'the split address 0x{split:08X} is not on a {ALIGNMENT}-byte boundary')
     try:
-        sizes = [section_size(Elf(half), '.rodata') for half in (first, second)]
+        objects = [Elf(half) for half in (first, second)]
     except AnnotationError as error:
         raise SplitCheckError(str(error)) from error
-    spans = [(rodata_start, rodata_start + sizes[0]), (rodata_start + sizes[0], rodata_start + sum(sizes))]
+    starts = [rodata_start, rodata_start + section_size(objects[0], '.rodata')]
+    spans = [named_spans(obj, '.rodata', start) for obj, start in zip(objects, starts)]
     head = check_half(labels[0], first, start, rodata_start, rom_code, rom_data, resolve, data_start, own_ground,
                       spans[1])
     if start + head.text_size != split:

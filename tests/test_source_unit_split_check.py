@@ -121,20 +121,43 @@ class SplitCheckTests(unittest.TestCase):
         # Data of another unit, outside the ground, stays an ordinary extern.
         self.assertEqual(split((RODATA + 16, RODATA + 0x20))[0].rodata_size, 0)
 
-    def test_extern_for_the_other_halfs_data_is_an_ordinary_extern(self):
-        # The second half reads the first half's literal by name: the first object defines it.
+    def test_extern_for_a_named_object_of_the_other_half_is_an_ordinary_extern(self):
+        ground = (RODATA, RODATA + 0x40)
+
+        def named(rodata, addend, name, text_symbol=None):
+            """A half whose .rodata starts with the global object `name` (4 bytes); it reads its own
+            data at `addend`, or the extern `text_symbol`."""
+            words = [LUI_AT, lwc1(0 if text_symbol else addend), JR_RA, NOP]
+            symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.rodata'), (name, 0, 4, 0x11, '.rodata')]
+            if text_symbol:
+                symbols.append((text_symbol, 0, 0, 0x10, ''))
+            target = 4 if text_symbol else 2
+            return elf([('.text', struct.pack('>4I', *words), 6), ('.rodata', rodata, 2)], symbols,
+                       {'.text': [(0, 5, target), (4, 6, target)]})
+
+        def split(first, second, code):
+            return check.check_split(first, second, start=START, split=SPLIT, end=END, rodata_start=RODATA,
+                                     rom_code=lambda a, n: rom_code(a, n, code), rom_data=rom_data,
+                                     resolve=resolve, own_ground=ground)
+        # The second half reads D_800A1060, which the first defines under that name.
         code = CODE[:16] + struct.pack('>4I', LUI_AT | 0x800A, lwc1(0x1060), JR_RA, NOP)
         reader = half(SECOND_RODATA, 0, symbol='D_800A1060')
-        head, tail = check.check_split(self.first, reader, start=START, split=SPLIT, end=END, rodata_start=RODATA,
-                                       rom_code=lambda a, n: rom_code(a, n, code), rom_data=rom_data,
-                                       resolve=resolve, own_ground=(RODATA, RODATA + 0x40))
+        head, tail = split(named(FIRST_RODATA, 0, 'D_800A1060'), reader, code)
         self.assertEqual((head.rodata_size, tail.rodata_size), (16, 16))
+        # The same read of the first half's unnamed literal crosses the seam: refused.
+        with self.assertRaisesRegex(check.SplitCheckError, 'second half: the extern D_800A1060 reaches 0x800A1060'):
+            split(self.first, reader, code)
+        # The other direction: the first half reads the table the second defines by name.
+        code = struct.pack('>4I', LUI_AT | 0x800A, lwc1(0x1070), JR_RA, NOP) + CODE[16:]
+        first = named(FIRST_RODATA, 0, 'D_800A1060', text_symbol='D_800A1070')
+        head, tail = split(first, named(SECOND_RODATA, 8, 'D_800A1070'), code)
+        self.assertEqual((head.rodata_size, tail.rodata_size), (16, 16))
+        with self.assertRaisesRegex(check.SplitCheckError, 'first half: the extern D_800A1070 reaches 0x800A1070'):
+            split(first, self.second, code)
         # Past both halves, still inside the ground: nobody defines it.
         code = CODE[:16] + struct.pack('>4I', LUI_AT | 0x800A, lwc1(0x1080), JR_RA, NOP)
         with self.assertRaisesRegex(check.SplitCheckError, 'D_800A1080 reaches 0x800A1080 in the range'):
-            check.check_split(self.first, half(SECOND_RODATA, 0, symbol='D_800A1080'), start=START, split=SPLIT,
-                              end=END, rodata_start=RODATA, rom_code=lambda a, n: rom_code(a, n, code),
-                              rom_data=rom_data, resolve=resolve, own_ground=(RODATA, RODATA + 0x40))
+            split(self.first, half(SECOND_RODATA, 0, symbol='D_800A1080'), code)
 
     def test_split_layout_other_sections_and_unknown_names_are_refused(self):
         layout = half(FIRST_RODATA, 0, extra=[('.rodata.x_0', bytes(4), 2)])

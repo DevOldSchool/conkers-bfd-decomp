@@ -3109,10 +3109,12 @@ def drop_object_definitions(text: str, names: set[str]) -> tuple[str, list[str]]
         if re.match(r"(?:typedef|extern)\b", statement) or statement.endswith("}"):
             continue
         bare = re.sub(r"/\*.*?\*/|//[^\n]*", " ", statement, flags=re.S)
+        bare = re.sub(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', '""', bare)  # no braces or commas from literals
         # The declarator: what stands outside braces, up to the initializer.
-        outside, braces, parens, initializer = [], 0, 0, False
+        outside, braces, parens, initializer, type_body = [], 0, 0, False, False
         for char in bare:
             if char == "{":
+                type_body = type_body or not initializer   # a brace before any `=`: a struct, union or enum body
                 braces += 1
                 continue
             if char == "}":
@@ -3148,7 +3150,7 @@ def drop_object_definitions(text: str, names: set[str]) -> tuple[str, list[str]]
         found = [name for name in sorted(names) if declared(name)]
         if not found:
             continue
-        if re.match(r"(?:struct|union|enum)\b[^;{]*\{", bare):
+        if type_body:
             raise ProjectStateError(
                 f"{found[0]} is defined in one statement with its type; write the type and the object "
                 "as two statements before the split")

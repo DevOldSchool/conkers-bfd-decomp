@@ -2529,7 +2529,7 @@ class GameInventoryTests(unittest.TestCase):
     def run_completed_split(self, arguments: SimpleNamespace, *, second_rodata: bytes | None = None,
                             data: bytes | None = None, second_addend: int = 8,
                             unit_data: tuple[bytes | None, bytes | None] | None = None,
-                            first_object: bytes | None = None):
+                            first_object: bytes | None = None, second_object: bytes | None = None):
         """Run the split with synthetic halves: the first reads its literal, the second its own."""
         import struct
         import test_source_unit_split_check as halves
@@ -2544,6 +2544,8 @@ class GameInventoryTests(unittest.TestCase):
         variables = b""
         if first_object is not None:
             objects["whole.c"] = first_object
+        if second_object is not None:
+            objects["whole_tail.c"] = second_object
         if unit_data is not None:
             # Each half's .data, or None for a half without one; the ROM holds them one after the other.
             first_data, second_data = unit_data
@@ -2797,18 +2799,25 @@ class GameInventoryTests(unittest.TestCase):
                 "s32 D_3 = 1;\n"
                 "s32 D_4 = 2;\n")
         self.assertEqual(drop(text, {"D_3"}), ("static s32 helper(void) {\n    return 1;\n}\ns32 D_4 = 2;\n", ["D_3"]))
-        # A directive inside an initializer is stepped over, quote and all.
-        text = ("s32 D_5[] = {\n#if 0 /* don't */\n    1,\n#endif\n    2,\n};\n"
+        # A directive inside an initializer is stepped over, its unpaired quote included.
+        text = ("s32 D_5[] = {\n#if 0\n#error can't\n#endif\n    2,\n};\n"
                 "s32 D_6 = 3;\n")
-        self.assertEqual(drop(text, {"D_6"})[1], ["D_6"])
+        self.assertEqual(drop(text, {"D_6"}), (text[:text.index("s32 D_6")], ["D_6"]))
+        # A brace or a comma inside a string is not structure.
+        self.assertEqual(drop('char *a = "{,", *D_1 = "x";\ns32 keep = 1;\n', {"D_1"}), ("s32 keep = 1;\n", ["D_1"]))
         # A parameter that carries an object's name is not a definition, first or not.
         text = "void f(s32 D_7, s32 other);\nvoid g(s32 other, s32 D_7);\n"
         self.assertEqual(drop(text, {"D_7"}), (text, []))
         # Two declarators in one statement, one name listed once.
         self.assertEqual(drop("s32 D_7 = 1, D_8 = 2;\n", {"D_7", "D_8"}), ("", ["D_7", "D_8"]))
         # A type and an object in one statement cannot be taken apart safely.
-        with self.assertRaisesRegex(project_state.ProjectStateError, "defined in one statement with its type"):
-            drop("struct Pair { s32 a; } D_9 = { 1 };\n", {"D_9"})
+        for text in ("struct Pair { s32 a; } D_9 = { 1 };\n", "const struct Pair { s32 a; } D_9 = { 1 };\n",
+                     "static union Both { s32 a; f32 b; } D_9;\n"):
+            with self.subTest(text=text), self.assertRaisesRegex(
+                    project_state.ProjectStateError, "defined in one statement with its type"):
+                drop(text, {"D_9"})
+        # An object of a type defined elsewhere is an ordinary definition, braces in its initializer or not.
+        self.assertEqual(drop("struct Pair D_9 = { 1 };\nenum Kind D_10 = 2;\n", {"D_9", "D_10"}), ("", ["D_9", "D_10"]))
 
     def test_completed_unit_split_rewrites_the_real_shapes_of_placements(self) -> None:
         # Two pieces of a split layout under one comment, a placement written over several
@@ -2910,6 +2919,23 @@ class GameInventoryTests(unittest.TestCase):
             self.completed_split_arguments(source, rodata_start="0x800A1070"),
             r"whole: the extern D_800A1060 reaches 0x800A1060 in the range 0x800A1060-0x800A1080",
             first_object=bare)
+
+    def test_completed_unit_split_covers_the_last_unit_of_the_image(self) -> None:
+        import test_source_unit_split_check as halves
+        source = self.prepare_completed_split_unit()
+        # No placement stands above the unit: the ground has to run to the end of the data image,
+        # or an extern of the second half for data past both halves would pass.
+        script = self.root / "config/game/us-rodata.ld"
+        text = script.read_text(encoding="utf-8")
+        text = text.replace("    .game_rodata_other 0x800A1080 (INFO) : SUBALIGN(4) { *other.o(.rodata) }\n", "")
+        text = text.replace("ASSERT(SIZEOF(.game_rodata_other) == 0x10, \"other changed\")\n", "")
+        script.write_text(text, encoding="utf-8")
+        tail_words = [halves.LUI_AT, halves.lwc1(0), halves.JR_RA] + [halves.NOP] * 9
+        reader = halves.half(halves.SECOND_RODATA, 0, symbol="D_800A1090", text_words=tail_words)
+        self.assert_completed_split_rejected(
+            self.completed_split_arguments(source),
+            r"whole_tail: the extern D_800A1090 reaches 0x800A1090 in the range 0x800A1060-0x800A1100",
+            second_object=reader)
 
     def test_completed_unit_split_places_an_unplaced_unit_at_its_given_start(self) -> None:
         source = self.prepare_completed_split_unit()
