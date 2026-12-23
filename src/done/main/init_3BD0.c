@@ -6,24 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_system_wrapper_boundaries.md
  */
 
-typedef struct AllocatorBlock {
-    struct AllocatorBlock *next;
-    struct AllocatorBlock *prev;
-    u32 taggedSize;
-} AllocatorBlock;
-
-typedef struct AllocatorFreeBlock {
-    AllocatorBlock header;
-    struct AllocatorFreeBlock *nextFree;
-    struct AllocatorFreeBlock *prevFree;
-} AllocatorFreeBlock;
-
-extern AllocatorFreeBlock *D_800380B0;
-extern AllocatorBlock *D_800380B4;
-extern AllocatorFreeBlock *D_800380B8;
-extern AllocatorFreeBlock *D_800380BC;
-extern struct AllocatorFreeBlock D_800E9D10;
-
 void func_80003BD0(void) {
     D_800380B4 = &D_800E9D10.header;
     D_800380B4->next = 0;

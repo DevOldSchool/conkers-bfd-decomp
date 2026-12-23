@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_155C90.c
@@ -47,7 +48,6 @@ f32 D_800894F0[][5] = {
     { 3.8f, 4.0f, 0.0f, 0.0f, 4.0f },
     { 5.8f, 6.0f, 0.0f, 8.0f, 0.0f },
 };
-extern s32 D_800D2DB4;
 
 void func_151287E0(Game155C90Camera *arg0, f32 *arg1, f32 *arg2) {
     f32 angle;

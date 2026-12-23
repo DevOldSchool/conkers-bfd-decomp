@@ -209,18 +209,18 @@ s32 func_1505EEF4(s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 s32 func_1509F6E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32 temp_v0;
+    struct127 *temp_v0;
     s32 temp_a0;
     s32 temp_a1;
     s32 temp_a2;
 
-    temp_v0 = func_1505EEF4(arg1);
+    temp_v0 = (struct127 *)func_1505EEF4(arg1);
     if (temp_v0 == 0) {
         return 0;
     }
-    temp_a0 = (s32)*(f32 *)((u8 *)temp_v0 + 0x14);
-    temp_a1 = (s32)*(f32 *)((u8 *)temp_v0 + 0x18);
-    temp_a2 = (s32)*(f32 *)((u8 *)temp_v0 + 0x1C);
+    temp_a0 = (s32)temp_v0->x_position;
+    temp_a1 = (s32)temp_v0->y_position;
+    temp_a2 = (s32)temp_v0->z_position;
     return func_10010F88(arg0, arg2, 0, 0, 0, temp_a0, temp_a1, temp_a2, arg3, arg4);
 }
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
@@ -229,12 +229,12 @@ void func_1509F77C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_a0;
     s32 temp_a1;
     s32 temp_a2;
-    s32 temp_v0;
+    struct127 *temp_v0;
 
-    temp_v0 = func_1505EEF4(arg1);
-    temp_a0 = (s32)*(f32 *)((u8 *)temp_v0 + 0x14);
-    temp_a1 = (s32)*(f32 *)((u8 *)temp_v0 + 0x18);
-    temp_a2 = (s32)*(f32 *)((u8 *)temp_v0 + 0x1C);
+    temp_v0 = (struct127 *)func_1505EEF4(arg1);
+    temp_a0 = (s32)temp_v0->x_position;
+    temp_a1 = (s32)temp_v0->y_position;
+    temp_a2 = (s32)temp_v0->z_position;
     func_1000F91C(arg0, 0x7FFF, arg2, 0, 0,
                   temp_a0, temp_a1, temp_a2, arg3, arg4);
 }

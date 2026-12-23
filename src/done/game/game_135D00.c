@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_135D00.c
@@ -142,7 +143,6 @@ f32 func_15047D60(f32);
 void func_15108B80(u8 *);
 void func_15108BC0(u8 *);
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800BE9A4;
 
 s32 func_15108AB4(u8 *arg0) {
     u8 *temp_s0;
@@ -160,7 +160,6 @@ s32 func_15108AB4(u8 *arg0) {
     func_15108BC0(arg0);
     return 1;
 }
-extern s32 D_800BE9E4;
 
 void func_15108B80(u8 *arg0) {
     u8 *temp_v0;
@@ -175,8 +174,6 @@ void func_15108B80(u8 *arg0) {
         }
     }
 }
-extern u8 D_800C35EA[2];
-extern s32 D_800C3958;
 
 void func_15108BC0(u8 *arg0) {
     s32 temp_v1;
@@ -189,9 +186,9 @@ void func_15108BC0(u8 *arg0) {
     if (temp_v1 == 0x3E7) {
         *(f32 *)(temp_v0 + 0x10) = 226.0f;
     } else if (D_800C35EA[0] == 1) {
-        u8 *entry = ((u8 (*)[0x44])D_800C3958)[temp_v1];
+        GameTrackState *entry = &D_800C3958[0][temp_v1];
 
-        *(f32 *)(temp_v0 + 0x10) = *(f32 *)(entry + 4);
+        *(f32 *)(temp_v0 + 0x10) = entry->y;
     } else {
         *(f32 *)(temp_v0 + 0x10) = 226.0f;
     }
@@ -229,7 +226,6 @@ typedef struct Game135D00MatrixWork {
 
 void func_150A8050(f32 *, f32, f32, f32);
 void func_150A7790(void *, s32);
-extern u8 D_800BE9C0;
 
 s32 func_15108D24(u8 *arg0, s32 arg1) {
     f32 matrix[16];
@@ -369,7 +365,7 @@ typedef struct Game109120Vertex {
     u8 color[4];
 } Game109120Vertex;
 
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf)
@@ -381,7 +377,7 @@ s32 func_15109120(u8 *arg0, s16 arg1) {
     f32 cameraX;
     s32 index;
     u8 *state;
-    f32 *camera;
+    Vec3f *camera;
     Game109120Vertex *vertex;
     f32 x;
     f32 y;
@@ -403,10 +399,10 @@ s32 func_15109120(u8 *arg0, s16 arg1) {
     matrix[9] *= 0.157f;
     matrix[10] *= 0.157f;
     func_150A7790(matrix, (u32)arg0 + (D_800BE9C0 << 6) + 0x78);
-    camera = (f32 *)func_15144B34(arg1);
-    cameraX = camera[0];
-    if (0.0001f < fabsf(cameraX) || 0.0001f < fabsf(camera[1])) {
-        f32 cameraZ = camera[2];
+    camera = func_15144B34(arg1);
+    cameraX = camera->x;
+    if (0.0001f < fabsf(cameraX) || 0.0001f < fabsf(camera->y)) {
+        f32 cameraZ = camera->z;
         f32 inverse = 1.0f / sqrtf(cameraX * cameraX + cameraZ * cameraZ);
 
         horizontalX = cameraZ * inverse;

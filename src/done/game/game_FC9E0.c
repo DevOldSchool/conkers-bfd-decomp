@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_FC9E0.c
@@ -7,7 +8,6 @@
  */
 
 extern void func_151CF898(void *arg0, f32 arg1, f32 arg2);
-extern struct127 D_800CC2D0[26];
 
 void func_150CF530(s32 arg0) {
     func_151CF898(&D_800CC2D0[0], D_800CC2D0[0].y_position + 300.0f, -10000.0f);
@@ -20,7 +20,6 @@ s32 D_80088890 = 0;
 s32 D_80088894 = 0;
 s32 D_80088898 = 0;
 s32 D_8008889C = 0;
-extern s32 D_800BE9E4;
 
 void func_150CF578(s32 arg0) {
     s32 count;
@@ -44,7 +43,6 @@ GameFC9E0Command *func_150CF5E8(GameFC9E0Command *arg0) {
     return arg0;
 }
 void *func_10022EC0(void *, const void *, u32);
-extern s32 D_80082FA0;
 
 void func_150CF680(s16 arg0, u8 arg1, s32 arg2) {
     struct {
@@ -108,8 +106,6 @@ void func_150CF680(s16 arg0, u8 arg1, s32 arg2) {
 }
 f32 func_15047D60(f32);
 f32 func_150ADA68(void);
-extern s32 (*D_8008FCD0[])(void);
-extern f32 D_800BE9A4;
 
 typedef struct GameFC9E0Position2 {
     f32 x, y;
@@ -224,14 +220,14 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
     return 1;
 }
 void func_150CFBEC(u8 *arg0, f32 *arg1, u8 arg2) {
-    u8 *temp_v0;
+    GameFC9E0State *temp_v0;
 
     temp_v0 = (void *)(arg0 + 0x70);
     if (arg2 == 0x52) {
-        *temp_v0 = (u8)(*temp_v0 | 1);
-        *(f32 *)((u8 *)temp_v0 + 4) = 0.0f;
-        *(f32 *)((u8 *)temp_v0 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x10);
-        *(f32 *)((u8 *)temp_v0 + 0xC) = (f32) (*arg1 - *(f32 *)((u8 *)arg0 + 0x10));
+        temp_v0->flags = (u8)(temp_v0->flags | 1);
+        temp_v0->phase = 0.0f;
+        temp_v0->originX = (f32) *(f32 *)((u8 *)arg0 + 0x10);
+        temp_v0->deltaX = (f32) (*arg1 - *(f32 *)((u8 *)arg0 + 0x10));
     }
 }
 void func_150CFC38(f32 arg0) {

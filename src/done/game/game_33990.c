@@ -1,6 +1,7 @@
 #include "types.h"
 #include "PR/os_message.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_33990.c
@@ -8,12 +9,6 @@
  */
 
 extern void func_15017790(void);
-extern s8 D_800BE3DF;
-extern s32 D_800BE3E8;
-extern u64 D_800C3A60[69];
-extern s32 D_800C3A64;
-extern s32 D_800C3A68[];
-extern s8 D_800D2E45;
 
 void func_150064E0(void) {
     s32 index;
@@ -31,7 +26,6 @@ void func_150064E0(void) {
 }
 void func_10024F10(void);
 s32 func_151DD4E0(OSMesgQueue *, u8, u8 *);
-extern u8 D_8002AC5C;
 typedef struct Game33990SaveBlock {
     u16 checksum;
     u8 data[0x7E];
@@ -39,18 +33,6 @@ typedef struct Game33990SaveBlock {
 
 extern Game33990SaveBlock D_800BE358;
 s8 D_800BE3D8[4];
-extern OSMesgQueue D_800BE900;
-typedef struct Game33990Record {
-    u32 time;
-    s32 score;
-    s32 index;
-    s8 status;
-    u8 count;
-    s8 character;
-    u8 padF;
-} Game33990Record;
-
-extern Game33990Record D_800BE3F8[3];
 
 /* One 8-byte EEPROM block. */
 typedef struct Game33990EepromBlock {
@@ -60,20 +42,11 @@ typedef struct Game33990EepromBlock {
 s32 func_151DCEF0(OSMesgQueue *, u8, u8 *, s32);
 s32 func_1502B5C8(u32 *, s32, ...);
 s32 func_150859AC(s16, s16);
-extern u8 *D_800BE3F0;
-extern s32 D_800BE3E4;
-extern u8 D_800BE3E0;
-extern u8 *D_800D2E4C;
-extern u8 D_800D2E60[9];
 
 void func_10022D10(void *, s32);
 void func_10023D20(void *, s32);
 void func_15085710(s16, s16, s32);
 void func_151DD3A0(OSMesgQueue *, s32, s16 *, s32);
-extern s16 D_800BE3DC;
-extern u8 D_800BE3DE;
-extern u8 D_80082BC0;
-extern u8 D_800D2E68;
 
 void func_15006590(s32 arg0) {
     u64 bit;
@@ -178,7 +151,7 @@ void func_15006590(s32 arg0) {
             D_800BE3F8[slotIndex].status = D_800BE3DF;
             D_800BE3F8[slotIndex].score = D_800BE3E4;
             D_800BE3F8[slotIndex].index = value;
-            D_800BE3F8[slotIndex].character = arg0;
+            D_800BE3F8[slotIndex].unk_0E = arg0;
             if (D_800BE3F8[slotIndex].count >= D_800BE3DC) {
                 D_800BE3DC = D_800BE3F8[slotIndex].count;
                 if (D_800D2E68 & 0x20) {
@@ -206,38 +179,38 @@ void func_15006BEC(s32 slot) {
     s32 i;
     volatile s32 result; // volatile: the ROM stores this unused call result to its stack home at 0x4C(sp)
     s32 bits;
-    s32 character;
+    s32 copy;
     s32 index;
     u8 bit;
     u8 byte;
     u8 *out;
     u8 *clear;
-    Game33990Record *record;
+    SlotRecord *record;
 
     record = &D_800BE3F8[slot];
     index = (record->index + 1) & 0x7FFFFFFF;
     bits = -1;
     for (i = 0; i < 3; i++) {
         if (D_800BE3F8[i].index >= 0) {
-            bits &= ~(1 << D_800BE3F8[i].character);
+            bits &= ~(1 << D_800BE3F8[i].unk_0E);
         }
     }
-    character = 0;
+    copy = 0;
     for (i = 0; i < 4; i++) {
         if ((1 << i) & bits) {
-            character = i;
+            copy = i;
         }
     }
-    record->character = character;
+    record->unk_0E = copy;
     record->index = index;
     if (D_8002AC5C == 0) {
         // RULE-EXCEPTION: layout, the fill loop and its body must share a line (+20 when split).
         for (i = 0; i < 8; i++) ((Game33990EepromBlock *)&D_800BE358)->bytes[i] = 0xFE;
         func_10024F10();
-        func_151DD4E0(&D_800BE900, character * 16 + 0x13, (u8 *)&D_800BE358);
+        func_151DD4E0(&D_800BE900, copy * 16 + 0x13, (u8 *)&D_800BE358);
     }
     if (D_800BE3F0 == NULL) {
-        D_800BE3F0 = (u8 *)(func_1502B5C8(NULL, 1, 7, character) + 8);
+        D_800BE3F0 = (u8 *)(func_1502B5C8(NULL, 1, 7, copy) + 8);
     }
     /* The ROM builds the cursor from the buffer address as an integer, like func_1500707C. */
     out = (u8 *)(u32)D_800BE358.data;
@@ -291,7 +264,7 @@ void func_15006BEC(s32 slot) {
     D_800BE358.checksum = checksum;
     func_10024F10();
     if (D_8002AC5C == 0) {
-        result = func_151DCEF0(&D_800BE900, character * 16 + 4, (u8 *)&D_800BE358, 0x80);
+        result = func_151DCEF0(&D_800BE900, copy * 16 + 4, (u8 *)&D_800BE358, 0x80);
     }
 }
 
@@ -330,20 +303,6 @@ void func_1500707C(s32 arg0) {
         } while (i != 4);
     }
 }
-typedef struct Game33990Slot {
-    s8 f0;
-    s8 f1;
-    s8 f2;
-    u8 f3;
-    u8 f4;
-    u8 f5;
-    s8 f6;
-    s8 f7;
-    s8 f8;
-    s8 f9;
-} Game33990Slot;
-extern u8 D_800BE2F0[];
-extern Game33990Slot *D_80082BBC;
 void func_15007168(void) {
     s32 i;
 
@@ -351,36 +310,35 @@ void func_15007168(void) {
         D_800BE2F0[i] = 0;
     }
     for (i = 0; i < 10; i++) {
-        D_80082BBC[i].f1 = 3;
-        D_80082BBC[i].f3 = 2;
-        D_80082BBC[i].f4 = 1;
-        D_80082BBC[i].f2 = 10;
+        D_80082BBC[i].unk_01 = 3;
+        D_80082BBC[i].unk_03 = 2;
+        D_80082BBC[i].unk_04 = 1;
+        D_80082BBC[i].unk_02 = 10;
         switch (i) {
         case 0:
-            D_80082BBC[i].f5 = 3;
+            D_80082BBC[i].unk_05 = 3;
             break;
         case 1:
         case 2:
-            D_80082BBC[i].f5 = 5;
+            D_80082BBC[i].unk_05 = 5;
             break;
         case 7:
-            D_80082BBC[i].f5 = 0x14;
+            D_80082BBC[i].unk_05 = 0x14;
             break;
         case 5:
-            D_80082BBC[i].f5 = 0x14;
-            D_80082BBC[i].f2 = 0;
+            D_80082BBC[i].unk_05 = 0x14;
+            D_80082BBC[i].unk_02 = 0;
             break;
         case 8:
         case 9:
-            D_80082BBC[i].f5 = 3;
+            D_80082BBC[i].unk_05 = 3;
             break;
         }
-        D_80082BBC[i].f9 = 0;
+        D_80082BBC[i].unk_09 = 0;
     }
 }
 void func_15007168(void);
 void func_151DD3A0(OSMesgQueue *, s32, s16 *, s32);
-extern OSMesgQueue D_800BE900;
 
 void func_1500727C(void) {
     s32 i;
@@ -398,9 +356,6 @@ void func_1500727C(void) {
     }
 }
 s32 func_151DCEF0(OSMesgQueue *, u8, u8 *, s32);
-extern u8 D_8002AC5C;
-extern u8 D_800BE2F0[];
-extern OSMesgQueue D_800BE900;
 
 void func_15007360(void) {
     s32 i;
@@ -418,8 +373,6 @@ void func_15007360(void) {
         result = func_151DCEF0(&D_800BE900, 0x44, D_800BE2F0, 0x70);
     }
 }
-extern s8 D_800E0BE0[];
-extern s8 D_8008FE30;
 void func_151DD9E4(void);
 void func_151E7EF8(void);
 
@@ -472,8 +425,6 @@ void func_15007558(void) {
 void func_15007644(void) {
 
 }
-extern s8 D_80082BB4;
-extern s8 D_800BE3EC;
 
 void func_1500764C(void) {
     D_80082BB4 = 6;
@@ -492,7 +443,6 @@ void func_150076A0(void) {
     D_800BE3EC = 0;
 }
 void func_150064E0(void);
-extern u8 D_800BE616;
 
 void func_150076BC(s32 arg0) {
     if (arg0 < 0) {
@@ -515,11 +465,6 @@ void func_15007750(s32 arg0) {
         D_800BE3EC = arg0;
     }
 }
-extern s16 D_800BE3DC;
-extern u8 D_800BE3DE;
-extern u8 D_80082BC0;
-extern u8 D_800D2E60[9];
-extern u8 *D_800D2E4C;
 
 void func_15007778(void) {
     s32 i;
@@ -527,9 +472,9 @@ void func_15007778(void) {
     D_800BE3F8[0].index = -1;
     D_800BE3F8[1].index = -1;
     D_800BE3F8[2].index = -1;
-    D_800BE3F8[0].character = -1;
-    D_800BE3F8[1].character = -1;
-    D_800BE3F8[2].character = -1;
+    D_800BE3F8[0].unk_0E = -1;
+    D_800BE3F8[1].unk_0E = -1;
+    D_800BE3F8[2].unk_0E = -1;
     D_800BE3DC = -1;
     D_800BE3DE = 0;
     D_80082BC0 = 1;
@@ -550,11 +495,10 @@ void func_15007778(void) {
  * D_80082BB4 is also read by game_48FD0, and D_80082BBC and D_80082BC0 by game_20B0D0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern Game33990Slot D_800BE2F2[];
 /* Unreferenced by native code: the byte 0xFF and three zero bytes. */
 u8 D_80082BB0[4] = { 0xFF, 0, 0, 0 };
 s8 D_80082BB4 = 0;
 /* Unreferenced by native code: one zero word. */
 u8 D_80082BB8[4] = { 0 };
-Game33990Slot *D_80082BBC = D_800BE2F2;
+MatchSettings *D_80082BBC = D_800BE2F2;
 u8 D_80082BC0 = 0;

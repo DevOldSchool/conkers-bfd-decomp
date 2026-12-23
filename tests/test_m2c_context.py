@@ -39,6 +39,26 @@ class M2CContextTests(unittest.TestCase):
                 self.assertEqual(m2c_context.preprocess_source("us", source), "int x;\n")
             self.assertEqual(source.read_text(), original)
 
+    def test_retry_masks_line_comments_in_project_headers(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(m2c_context, "ROOT", Path(temp)):
+            source = Path(temp) / "src/game.c"
+            source.parent.mkdir()
+            source.write_text('#include "types.h"\nint x;\n')
+            header = Path(temp) / "include/types.h"
+            header.parent.mkdir()
+            header.write_text("int y;  // the view's axis\n")
+
+            def run(cmd, **kwargs):
+                if cmd[-1] == "src/game.c":
+                    return SimpleNamespace(returncode=1, stderr="Unterminated string or character constant")
+                masked = Path(cmd[cmd.index("-I") + 1]) / "types.h"
+                self.assertEqual(masked.read_text(), "int y;  \n")
+                return SimpleNamespace(returncode=0, stdout="int x;\n")
+
+            with patch.object(m2c_context.subprocess, "run", side_effect=run):
+                self.assertEqual(m2c_context.preprocess_source("us", source), "int x;\n")
+            self.assertEqual(header.read_text(), "int y;  // the view's axis\n")
+
     def test_cleaning_retains_declarations_and_removes_only_known_metadata(self):
         text = '\n'.join([
             '# 1 "include/types.h"', 'typedef int s32;',

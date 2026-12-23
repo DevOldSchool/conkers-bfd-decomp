@@ -153,65 +153,65 @@ void func_1511E780(Mover *arg0) {
     arg0->flags |= state;
 }
 
-void func_1511EC50(void *arg0) {
+void func_1511EC50(PlacedObject *arg0) {
     f32 temp_fa0;
     f32 temp_fa0_2;
     f32 var_fv1;
 
-    if (*(s32 *)((u8 *)arg0 + 0x7C) == 0) {
-        *(f32 *)((u8 *)arg0 + 0x84) = (f32) *(s16 *)((u8 *)arg0 + 0x12);
+    if (arg0->unk_7C.w == 0) {
+        arg0->unk_84.f = (f32)arg0->y;
     }
     var_fv1 = (f32) D_800BE9E4 * 4.0f;
-    if (*(s32 *)((u8 *)arg0 + 0x3C) != 0) {
+    if (arg0->settings.w != 0) {
         var_fv1 *= 0.25f;
     }
-    if (*(s32 *)((u8 *)arg0 + 0x80) != 0) {
-        *(s16 *)((u8 *)arg0 + 0x12) = (s16) (s32) ((f32) *(s16 *)((u8 *)arg0 + 0x12) + var_fv1 * 5.0f);
-        temp_fa0 = *(f32 *)((u8 *)arg0 + 0x84) + 500.0f;
-        if (temp_fa0 < (f32) *(s16 *)((u8 *)arg0 + 0x12)) {
-            *(s16 *)((u8 *)arg0 + 0x12) = (s16) (s32) temp_fa0;
-            *(s8 *)((u8 *)arg0 + 0x6E) = 1;
+    if (arg0->unk_80.w != 0) {
+        arg0->y = (s16)(s32)((f32)arg0->y + var_fv1 * 5.0f);
+        temp_fa0 = arg0->unk_84.f + 500.0f;
+        if (temp_fa0 < (f32)arg0->y) {
+            arg0->y = (s16) (s32) temp_fa0;
+            arg0->disabled = 1;
         }
     } else {
-        temp_fa0_2 = *(f32 *)((u8 *)arg0 + 0x84);
-        *(s16 *)((u8 *)arg0 + 0x12) = (s16) (s32) ((f32) *(s16 *)((u8 *)arg0 + 0x12) - var_fv1);
-        if ((f32) *(s16 *)((u8 *)arg0 + 0x12) < temp_fa0_2) {
-            *(s16 *)((u8 *)arg0 + 0x12) = (s16) (s32) temp_fa0_2;
+        temp_fa0_2 = arg0->unk_84.f;
+        arg0->y = (s16)(s32)((f32)arg0->y - var_fv1);
+        if ((f32)arg0->y < temp_fa0_2) {
+            arg0->y = (s16) (s32) temp_fa0_2;
         }
     }
-    *(s32 *)((u8 *)arg0 + 0x7C) = 1;
+    arg0->unk_7C.w = 1;
 }
-void func_1511ED84(void *arg0) {
+void func_1511ED84(PlacedObject *arg0) {
     f32 step;
     s32 direction;
 
-    if (*(s32 *)((u8 *)arg0 + 0x7C) == 0) {
-        *(f32 *)((u8 *)arg0 + 0x84) = (f32) *(s16 *)((u8 *)arg0 + 0x14);
+    if (arg0->unk_7C.w == 0) {
+        arg0->unk_84.f = (f32)arg0->z;
     }
     step = (f32) D_800BE9E4 * 4.0f;
-    direction = 1 - (*(u8 *)((u8 *)arg0 + 0x72) & 1);
-    if (*(s32 *)((u8 *)arg0 + 0x80) != 0) {
+    direction = 1 - (arg0->objectId & 1);
+    if (arg0->unk_80.w != 0) {
         if (direction & 1) {
-            *(s16 *)((u8 *)arg0 + 0x14) = (s16) (s32) ((f32) *(s16 *)((u8 *)arg0 + 0x14) + step);
-            if (*(f32 *)((u8 *)arg0 + 0x84) < (f32) *(s16 *)((u8 *)arg0 + 0x14)) {
-                *(s16 *)((u8 *)arg0 + 0x14) = (s16) (s32) *(f32 *)((u8 *)arg0 + 0x84);
+            arg0->z = (s16)(s32)((f32)arg0->z + step);
+            if (arg0->unk_84.f < (f32)arg0->z) {
+                arg0->z = (s16)(s32)arg0->unk_84.f;
             }
         } else {
-            *(s16 *)((u8 *)arg0 + 0x14) = (s16) (s32) ((f32) *(s16 *)((u8 *)arg0 + 0x14) - step);
-            if ((f32) *(s16 *)((u8 *)arg0 + 0x14) < *(f32 *)((u8 *)arg0 + 0x84)) {
-                *(s16 *)((u8 *)arg0 + 0x14) = (s16) (s32) *(f32 *)((u8 *)arg0 + 0x84);
+            arg0->z = (s16)(s32)((f32)arg0->z - step);
+            if ((f32)arg0->z < arg0->unk_84.f) {
+                arg0->z = (s16)(s32)arg0->unk_84.f;
             }
         }
     } else if (direction & 1) {
-        *(s16 *)((u8 *)arg0 + 0x14) = (s16) (s32) ((f32) *(s16 *)((u8 *)arg0 + 0x14) - step);
-        if ((f32) *(s16 *)((u8 *)arg0 + 0x14) < (*(f32 *)((u8 *)arg0 + 0x84) - 350.0f)) {
-            *(s16 *)((u8 *)arg0 + 0x14) = (s16) (s32) (*(f32 *)((u8 *)arg0 + 0x84) - 350.0f);
+        arg0->z = (s16)(s32)((f32)arg0->z - step);
+        if ((f32)arg0->z < (arg0->unk_84.f - 350.0f)) {
+            arg0->z = (s16)(s32)(arg0->unk_84.f - 350.0f);
         }
     } else {
-        *(s16 *)((u8 *)arg0 + 0x14) = (s16) (s32) ((f32) *(s16 *)((u8 *)arg0 + 0x14) + step);
-        if ((*(f32 *)((u8 *)arg0 + 0x84) + 350.0f) < (f32) *(s16 *)((u8 *)arg0 + 0x14)) {
-            *(s16 *)((u8 *)arg0 + 0x14) = (s16) (s32) (*(f32 *)((u8 *)arg0 + 0x84) + 350.0f);
+        arg0->z = (s16)(s32)((f32)arg0->z + step);
+        if ((arg0->unk_84.f + 350.0f) < (f32)arg0->z) {
+            arg0->z = (s16)(s32)(arg0->unk_84.f + 350.0f);
         }
     }
-    *(s32 *)((u8 *)arg0 + 0x7C) = 1;
+    arg0->unk_7C.w = 1;
 }

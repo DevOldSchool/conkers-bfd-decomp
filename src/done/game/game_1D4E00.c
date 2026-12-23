@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1D4E00.c
@@ -72,8 +73,6 @@ void func_151A8340(Game1D4E00Curve *, s16, s16, f32, s16);
 void func_151450B4(void *, void *, void *);
 extern s32 (*D_8008F940[])(Game1D4E00Curve *);
 extern s32 (*D_8008F948[])(Game1D4E00Curve *);
-extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
 
 void func_151A7A90(void *arg0) {
     Game1D4E00Curve *self = arg0;
@@ -143,16 +142,13 @@ void func_151A7A90(void *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void func_15145548(void *, void *, void *, void *, f32 *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern u8 D_80090D70[];
-extern s32 D_800A4AC8[28][2];
-extern u32 D_800D2C9C;
 
 typedef struct {
     u8 pad0[0xC];
@@ -336,7 +332,6 @@ typedef struct {
 } Game1D4E00State;
 
 void func_151A8560(s32);
-extern void (*D_8008F94C[])(s32);
 
 void func_151A8584(s32 arg0) {
     Game1D4E00State *state = (Game1D4E00State *)arg0;
@@ -347,7 +342,6 @@ void func_151A8584(s32 arg0) {
     func_151A8560(arg0);
     func_15169804((void *)arg0);
 }
-extern void (*D_8008F958[])(s32);
 
 void func_151A85D4(s32 arg0) {
     Game1D4E00State *state = (Game1D4E00State *)arg0;
@@ -370,8 +364,6 @@ typedef struct {
     u8 flag25;
     u8 pad26[2];
 } Game1D4E00OwnerData;
-
-extern f32 D_800A8DE0;
 
 void *func_151A8624(u8 *arg0, Vec3f *arg1, u8 arg2, s16 arg3,
                    f32 arg4, f32 arg5, Game1D4E00Colour *arg6, f32 arg7,
@@ -530,8 +522,6 @@ s32 func_151A87F8(Game1D4E00Beam *arg0) {
 }
 typedef void (*Game1D4E00Callback)(void *, s32, u8);
 
-extern Game1D4E00Callback D_8008F964[];
-
 void func_151A8A20(void *arg0, s32 arg1, u8 arg2) {
     Game1D4E00Callback temp_v1;
     u8 var_v0;
@@ -580,7 +570,6 @@ void func_151A8A78(void *arg0, void *arg1, u8 arg2) {
  * the state byte at 0x5C.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern Mtx D_80089470;
 
 Gfx D_8008F910[] = {
     gsDPPipeSync(),
@@ -601,7 +590,7 @@ s32 (*D_8008F940[])(Game1D4E00Curve *) = {
 s32 (*D_8008F948[])(Game1D4E00Curve *) = { NULL };
 void (*D_8008F94C[])(s32) = { NULL, (void (*)(s32))func_150F0260, NULL };
 void (*D_8008F958[])(s32) = { NULL, (void (*)(s32))func_150F0280, NULL };
-Game1D4E00Callback D_8008F964[] = {
+void (*D_8008F964[])(void *, s32, u8) = {
     NULL,
     func_150F07E4,
     (Game1D4E00Callback)func_151A8A78,

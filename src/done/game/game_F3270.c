@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_F3270.c
@@ -32,7 +33,6 @@ void func_150C5DC0(void *arg0) {
     }
 }
 f32 func_150ADA68();                                /* extern */
-extern s32 D_800BE9E4;
 
 s8 func_150C5E0C(u8 *arg0) {
     s8 var_a2;
@@ -90,9 +90,6 @@ void func_150C5F40(GameF3270State *arg0) {
         arg0->field_5C = (GameF3270Data *)func_150C5F94((void *)temp_a2, arg0);
     }
 }
-extern f32 D_800A0410;
-extern f32 D_800A0414;
-extern f32 D_800A0418;
 s32 func_15045800(f32 *, u16, f32, void *);
 void *func_10022EC0(void *, const void *, u32);
 
@@ -189,8 +186,6 @@ typedef struct GameF3270BurstMotion {
 } GameF3270BurstMotion;
 
 void *func_151303BC(s32, u8, s32);
-extern f32 D_800A041C, D_800A0420, D_800A0424, D_800A0428;
-extern f32 D_800A042C, D_800A0430, D_800A0434, D_800A0438;
 
 void func_150C60D8(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                   f32 arg4, f32 arg5, void *arg6) {
@@ -279,10 +274,6 @@ void func_150C6438(u8 *arg0) {
     *(s32 *)(temp_v0 + 4) = 0;
     func_1513470C(arg0);
 }
-typedef struct GameF3270Vector {
-    f32 coordinates[3];
-} GameF3270Vector;
-
 typedef struct GameF3270ParticleDescriptor {
     s32 field0;
     s16 field4;
@@ -318,28 +309,26 @@ typedef struct GameF3270ParticleState {
 
 void func_15143134(f32 *, f32 *, s32);
 u8 func_151D8E20(void);
-extern GameF3270Vector D_800887D0;
-extern u8 D_800AB414[][3];
 
 s32 func_150C6460(void *arg0) {
     void *result;
-    GameF3270Vector position;
-    void *actor;
+    Vec3f position;
+    struct127 *actor;
 
     result = 0;
     actor = *(void **)((u8 *)arg0 + 0x18);
-    if (*(s32 *)((u8 *)actor + 0x1D4)) {
-        GameF3270Vector anchor = D_800887D0;
+    if (actor->unk1D4) {
+        Vec3f anchor = D_800887D0;
 
-        func_15143134(anchor.coordinates, position.coordinates,
-                      *(s32 *)((u8 *)actor + 0x1D4));
+        func_15143134(&anchor.x, &position.x,
+                      (s32)actor->unk1D4);
     } else {
-        position.coordinates[0] = *(f32 *)((u8 *)actor + 0x14);
-        position.coordinates[1] = *(f32 *)((u8 *)actor + 0x18);
-        position.coordinates[2] = *(f32 *)((u8 *)actor + 0x1C);
+        position.x = actor->x_position;
+        position.y = actor->y_position;
+        position.z = actor->z_position;
     }
     {
-    GameF3270Vector query;
+    Vec3f query;
     GameF3270ParticleDescriptor descriptor;
     GameF3270ParticleState state;
     f32 scale;
@@ -348,13 +337,13 @@ s32 func_150C6460(void *arg0) {
     u32 secondRandom;
     u32 firstRandom;
 
-    query.coordinates[0] = position.coordinates[0];
-    query.coordinates[1] = position.coordinates[1] + 200.0f;
-    query.coordinates[2] = position.coordinates[2];
-    if (func_15045800(query.coordinates, 0, position.coordinates[1] - 200.0f,
+    query.x = position.x;
+    query.y = position.y + 200.0f;
+    query.z = position.z;
+    if (func_15045800(&query.x, 0, position.y - 200.0f,
                       (u8 *)arg0 + 0x34) != 0) {
         color = func_151D8E20();
-        query.coordinates[1] = *(f32 *)((u8 *)arg0 + 0x34);
+        query.y = *(f32 *)((u8 *)arg0 + 0x34);
         scale = func_150ADA68() * 50.0f + 100.0f;
         state.owner = arg0;
         state.request = 1;
@@ -382,7 +371,7 @@ s32 func_150C6460(void *arg0) {
         firstRandom = func_150ADA20();
         secondRandom = func_150ADA20();
         particle = func_1513C73C((s32)&descriptor, 8, 2, (s32)((u8 *)arg0 + 0x38),
-                                 query.coordinates[0], query.coordinates[1], query.coordinates[2],
+                                 query.x, query.y, query.z,
                                  scale, scale, (u8)(firstRandom & 0xFF),
                                  (u8)(((func_150ADA20() & 1) * 2) + (secondRandom & 1)),
                                  0x20, *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
@@ -399,4 +388,4 @@ s32 func_150C6460(void *arg0) {
  * This unit's complete .data section, 0x800887D0-0x800887DC plus end-of-object padding to 0x800887E0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-GameF3270Vector D_800887D0 = { { 0.0f, 0.0f, 0.0f } };
+Vec3f D_800887D0 = { 0.0f, 0.0f, 0.0f };

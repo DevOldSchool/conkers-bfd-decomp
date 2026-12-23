@@ -7,20 +7,20 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_final.md
  */
 
-void func_15117798(u8 *);
+void func_15117798(PlacedObject *);
 
-void func_150CF0A0(u8 *arg0) {
-    void *temp_v0;
-    void *temp_v0_2;
+void func_150CF0A0(PlacedObject *arg0) {
+    PlacedObject *temp_v0;
+    PlacedObject *temp_v0_2;
 
-    if ((arg0[0x73] & 3) != 2) {
-        if ((arg0[0x4F] & 4) && (D_800CC5EC->unk57 != 0)) {
+    if ((arg0->state & 3) != 2) {
+        if ((arg0->flags & 4) && (D_800CC5EC->unk57 != 0)) {
             temp_v0 = func_151149AC(0xFE);
-            *(u8 *)((u8 *)temp_v0 + 0x73) &= 0xFFFC;
-            *(u8 *)((u8 *)temp_v0 + 0x73) |= 2;
+            temp_v0->state &= 0xFFFC;
+            temp_v0->state |= 2;
             temp_v0_2 = func_151149AC(0xFD);
-            *(u8 *)((u8 *)temp_v0_2 + 0x73) &= 0xFFFC;
-            *(u8 *)((u8 *)temp_v0_2 + 0x73) |= 2;
+            temp_v0_2->state &= 0xFFFC;
+            temp_v0_2->state |= 2;
         }
     } else {
         func_15117798(arg0);

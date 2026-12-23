@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1E37D0.c
@@ -84,8 +85,6 @@ typedef struct Game1B6420Actor {
     Game1B6420Record *records;
 } Game1B6420Actor;
 
-extern f32 D_800BE9A4;
-
 s32 func_151B6420(Game1B6420Actor *actor) {
     typedef struct { s32 words[3]; } Copy3;
     Game1B6420Record *records;
@@ -146,9 +145,6 @@ s32 func_151B6420(Game1B6420Actor *actor) {
     }
     return 1;
 }
-extern f32 D_800AA474;
-extern f32 D_800AA478;
-extern f32 D_800BE9A4;
 
 typedef struct Game1E37D0TrailTarget {
     s32 active;
@@ -292,15 +288,12 @@ s32 func_151B65D4(Game1E37D0TrailObject *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern u8 D_80090CD4[];
-extern s32 D_800A4AC8[28][2];
-extern u32 D_800D2C9C;
 
 Gfx *func_151B6928(Game1B6420Actor *arg0, Gfx *arg1, s16 arg2) {
     Vtx_t *vtx;
@@ -325,7 +318,7 @@ Gfx *func_151B6928(Game1B6420Actor *arg0, Gfx *arg1, s16 arg2) {
         func_151D5D60((u8 *)arg0 + 0x84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
             records = arg0->records;
-            camera = (Vec3f *)func_15144B34(arg2);
+            camera = func_15144B34(arg2);
             flag = 1;
             arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80090CD4, 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
             arg1 = func_15142C10(arg1, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
@@ -520,9 +513,8 @@ typedef struct Game1E37D0ParticleSpawn {
 } Game1E37D0ParticleSpawn;
 
 f32 func_150ADA68(void);
-extern f32 D_800AA47C;
 
-void func_151B7144(u8 *arg0, u8 arg1, s32 arg2) {
+void func_151B7144(struct127 *arg0, u8 arg1, s32 arg2) {
     Game1E37D0ParticleSpawn spawn;
     s32 secondFlag;
     s32 firstFlag;
@@ -563,9 +555,9 @@ void func_151B7144(u8 *arg0, u8 arg1, s32 arg2) {
     spawn.alpha = 0xFF;
     spawn.zero54 = 0.0f;
     spawn.scale = D_800AA47C;
-    spawn.position[0] = *(f32 *)(arg0 + 0x14);
-    spawn.position[1] = *(f32 *)(arg0 + 0x18);
-    spawn.position[2] = *(f32 *)(arg0 + 0x1C);
+    spawn.position[0] = arg0->x_position;
+    spawn.position[1] = arg0->y_position;
+    spawn.position[2] = arg0->z_position;
     spawn.velocity[0] = 0.0f;
     spawn.velocity[1] = 0.0f;
     spawn.velocity[2] = 0.0f;
@@ -612,7 +604,6 @@ typedef struct Game1E37D0RingObject {
     Game1E37D0RingState *state;
 } Game1E37D0RingObject;
 
-extern s32 D_800BE9E4;
 extern s32 (*D_8008FB90[])(Game1E37D0RingObject *, Vec3f *);
 
 
@@ -627,9 +618,7 @@ typedef struct Game1E37D0FourChoices {
     s32 values[4];
 } Game1E37D0FourChoices;
 
-extern Vec3f D_800A5480;
 extern Game1E37D0FourChoices D_800AA460;
-extern f32 D_800AA480;
 
 Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 arg4) {
     s32 secondFlag;
@@ -914,7 +903,6 @@ s32 func_151B7998(Game1E37D0RingObject *arg0) {
     }
     return 1;
 }
-extern u8 D_80091100[];
 
 Gfx *func_151B7C38(Game1E37D0RingObject *arg0, Gfx *arg1, s16 arg2) {
     Vec3f next;
@@ -940,7 +928,7 @@ Gfx *func_151B7C38(Game1E37D0RingObject *arg0, Gfx *arg1, s16 arg2) {
     if (vtx == NULL) {
         return arg1;
     }
-    camera = (Vec3f *)func_15144B34(arg2);
+    camera = func_15144B34(arg2);
     flag = 1;
     arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80091100, 0, 0, 0, 0, 0x78, 0, 0, &flag, 3);
     arg1 = func_15142B7C(arg1, 0x200005, 0x1F0600);
@@ -1048,7 +1036,6 @@ Gfx *func_151B7C38(Game1E37D0RingObject *arg0, Gfx *arg1, s16 arg2) {
     } while (previous != arg0->tail);
     return arg1;
 }
-extern void (*D_8008FB98[])(void *, s32, u8);
 
 void func_151B82CC(void *arg0, s32 arg1, u8 arg2) {
     u8 *state;

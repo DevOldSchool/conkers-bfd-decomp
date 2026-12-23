@@ -5,10 +5,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md
  */
 
-void func_151717FC(void *, f32, f32, f32, f32, f32, s32, s32, s32, s32, f32, u8, s32);
+void func_151717FC(PlacedObject *, f32, f32, f32, f32, f32, s32, s32, s32, s32, f32, u8, s32);
 
-void func_15171600(void *arg0, u8 arg1, s32 arg2) {
-    switch (*((u8 *)arg0 + 0x72)) { /* irregular */
+void func_15171600(PlacedObject *arg0, u8 arg1, s32 arg2) {
+    switch (arg0->objectId) { /* irregular */
     case 0xEB:
         func_151717FC(arg0, 400.0f, 500.0f, 0.0f, -1270.0f, 0.0f, 2, 5, 0x14, 0x14, 1.0f, arg1, arg2);
         return;
@@ -25,7 +25,7 @@ void func_15171600(void *arg0, u8 arg1, s32 arg2) {
 }
 void func_151700D8(f32 *, f32, f32, s32, f32, s32, s32, s32, u8, s32);
 
-void func_151717FC(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
+void func_151717FC(PlacedObject *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    f32 arg10, u8 arg11, s32 arg12) {
     f32 vertices[4][3];
@@ -33,9 +33,9 @@ void func_151717FC(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 y;
     f32 z;
 
-    x = *(s16 *)((u8 *)arg0 + 0x10) + arg3;
-    y = *(s16 *)((u8 *)arg0 + 0x12) + arg4;
-    z = *(s16 *)((u8 *)arg0 + 0x14) + arg5;
+    x = arg0->x + arg3;
+    y = arg0->y + arg4;
+    z = arg0->z + arg5;
     vertices[0][0] = arg1 + x;
     vertices[0][1] = y;
     vertices[0][2] = arg2 + z;

@@ -551,12 +551,13 @@ def initial_includes(source: str) -> list[str]:
     return names
 
 
-def initial_header_text(root: Path, source: str) -> str | None:
+def initial_header_text(root: Path, source: str, included: set[str] | None = None) -> str | None:
     """Flatten the initial reviewed headers; None if one cannot be flattened.
 
-    Only these are visible at every candidate position.
+    Only these are visible at every candidate position. The headers named in
+    `included` are already part of the context and are left out.
     """
-    seen: set[str] = set()
+    seen: set[str] = set(included or ())
     parts = []
     for name in initial_includes(source):
         text = flattened_header(root, name, seen)

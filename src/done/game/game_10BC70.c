@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_10BC70.c
@@ -155,10 +156,9 @@ s32 func_150DEACC(void *arg0) {
     return 1;
 }
 s32 func_15140410(s32, s32, s32, s16);
-extern void *D_800DBFF0;
 
 s32 func_150DEB58(s32 arg0, s16 arg1) {
-    if (*(f32 *)(((u8 *)D_800DBFF0 + (D_80082FA0 * 0x9A0)) + 0x388) < 5.0f) {
+    if (D_800DBFF0[D_80082FA0].unk388 < 5.0f) {
         return 0;
     }
     return func_15140410(arg0, arg0 + 0x120, arg0 + 0x12C, arg1);

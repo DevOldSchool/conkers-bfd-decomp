@@ -68,30 +68,29 @@ typedef struct GameC4DC0Owner {
 
 
 
-s32 func_15082A44(void *, s32, s32, s32, s32);
+s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 s32 func_15083E0C(s32);
 void *func_15083E90(u8);
-extern s32 D_800D20FC;
 
 s32 func_15097910(s32 arg0, u8 arg1) {
     s32 result;
     s32 index;
     s32 selector;
-    void *entry;
+    struct127 *entry;
 
     selector = arg0 & 0xFF;
     result = func_15083E0C(selector);
     if (result != -1) {
         entry = func_15083E90(((u8 *)&selector)[3]);
         if (entry == 0) {
-            *(u8 *)((u8 *)D_800D20FC + result * 0x30 + 2) = 0;
-            if (func_15082A44((void *)(result * 0x30 + D_800D20FC), result, 0, 0, 0) == 0) {
+            D_800D20FC[result].inactive = 0;
+            if (func_15082A44(&D_800D20FC[result], result, 0, 0, 0) == 0) {
                 return -1;
             }
             index = func_15083E0C(((u8 *)&selector)[3]);
             result = index;
         } else {
-            result = *(u8 *)((u8 *)entry + 0x13F);
+            result = entry->unk13F;
         }
     }
     if (result != 0) {
@@ -111,7 +110,7 @@ s32 func_150979CC(s32 arg0, void *arg1) {
         return 0;
     }
     if (arg0 < D_800D2100) {
-        *(u8 *)((u8 *)D_800D20FC + arg0 * 0x30 + 2) = 1;
+        D_800D20FC[arg0].inactive = 1;
     }
     if (D_800D3840 == 2) {
         if (*(s32 *)((u8 *)arg1 + 4) == 0) {
@@ -124,12 +123,7 @@ s32 func_150979CC(s32 arg0, void *arg1) {
     }
     return 0xF423F;
 }
-typedef struct GameC4DC0Link {
-    /* 0x00 */ u8 unk_0[0x38];
-    /* 0x38 */ s32 unk_38;
-} GameC4DC0Link;
-
-void *func_1503195C(void *, s32, s32);
+ActorAttachment *func_1503195C(struct127 *, s32, s32);
 void func_15042D78(u8);
 void func_150432CC(s32, s32);
 void func_150432FC(s16, s16);
@@ -163,12 +157,12 @@ s32 func_150859AC(s16, s16);
 s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086D48(s32);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_1514DE94(s32);
+void func_1514DE94(struct127 *);
 void func_15172D28(void *, s32);
 void *func_1518BA90(void *, u8, s32);
 void func_1518BBF4(void *);
 void func_15193660(u8 *, u8, s32);
-void func_151D6BFC(u8 *, u8, s32);
+void func_151D6BFC(struct127 *, u8, s32);
 
 s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     struct127 *actor;
@@ -585,8 +579,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         s32 z;
         f32 y;
 
-        x = D_800DBFF0->unk2F8;
-        z = D_800DBFF0->unk300;
+        x = D_800DBFF0->position.x;
+        z = D_800DBFF0->position.z;
         x -= func_15047D60(D_800DBFF0->unk3A0) * 1800.0f;
         z -= func_15047C00(D_800DBFF0->unk3A0) * 1800.0f;
         x += func_150ADA20() % 800 - 400;
@@ -601,7 +595,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         } else if (arg2[5] < z) {
             z = arg2[5] + (arg2[5] - z);
         }
-        y = D_800DBFF0->unk2FC;
+        y = D_800DBFF0->position.y;
         func_1510E7A4(0, 0, &y, 0, 0, 0, x, y, z, y, 0, 0, -10000.0f, 20000.0f);
         actor->x_position = x;
         actor->y_position = arg2[6] + y;
@@ -738,7 +732,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         // RULE-EXCEPTION: once-used copies, type and count put the loads first (0x150991C8 lw $a1,0x8($s0); 0x150991CC lw $a2,0xC($s0)); inline type scores 354 (unused declaration 290), inline count 204 (unused declaration 140)
         s32 type;
         s32 count;
-        GameC4DC0Link *link;
+        ActorAttachment *link;
 
         type = arg2[2];
         count = arg2[3];
@@ -923,7 +917,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             break;
         }
         case 1:
-            func_1514DE94((s32)actor);
+            func_1514DE94(actor);
             break;
         case 2:
             ((struct GameC4DC0Owner *)actor->unk31C)->unk_17 = 1;
@@ -942,7 +936,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         case 4:
             func_15193660((u8 *)actor, 0xFF, 1);
             func_151937F4(actor, 0xFF, 1);
-            func_151D6BFC((u8 *)actor, 0xFF, 1);
+            func_151D6BFC(actor, 0xFF, 1);
             break;
         case 5:
             func_1505E650(actor, 0x16, 1.0f, 0.0f, 0.0f, 0.0f, 0);
@@ -982,7 +976,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         ((struct GameC4DC0Owner *)actor->unk31C)->unk_7C = arg2[2];
         break;
     case 0x7F:
-        actor->unk144->unk0 = arg2[2];
+        actor->unk144->spawnFlags = arg2[2];
         break;
     case 0x80: {
         f32 speed;
@@ -1065,12 +1059,6 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     return 1;
 }
 
-typedef struct GameC4DC0Node {
-    /* 0x0 */ u8 unk_0[0x7];
-    /* 0x7 */ u8 unk_7;
-    /* 0x8 */ u8 unk_8[0x8];
-} GameC4DC0Node;
-
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
@@ -1086,7 +1074,6 @@ s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32
 f32 func_15144BC8(f32);
 s8 func_151E564C(void);
 s32 func_151E565C(void);
-extern GameC4DC0Node *D_800D2350;
 
 s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     struct127 *obj;
@@ -1318,12 +1305,12 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
             if (obj->unk20F == 0xFF) {
                 return 0xFF;
             }
-            return D_800D2350[obj->unk20F].unk_7;
+            return D_800D2350[obj->unk20F].id;
         }
         if (obj->unk211 == 0xFF) {
             return 0xFF;
         }
-        return D_800D2350[obj->unk211].unk_7;
+        return D_800D2350[obj->unk211].id;
     case 0xC8: {
         f32 x;
         f32 y;
@@ -1364,13 +1351,13 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         u8 none = 0xFF;
 
         if (obj->unk20F != 0xFF) {
-            return D_800D2350[obj->unk20F].unk_7;
+            return D_800D2350[obj->unk20F].id;
         }
         D_8008729C = obj->unk212[1];
         result = func_15086098(obj->x_position, obj->y_position, obj->z_position, 0, 0, &none, &none);
         obj->unk212[1] = result;
         if (result != 0xFF) {
-            return D_800D2350[result].unk_7;
+            return D_800D2350[result].id;
         }
         return 0xFF;
     }
@@ -1441,7 +1428,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
                 func_15086364(node, count, extra, list, &extra);
             }
             if (D_80087298 != 0xFF) {
-                n = D_800D2350[D_80087298].unk_7;
+                n = D_800D2350[D_80087298].id;
             }
         }
         return n;
@@ -1677,7 +1664,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         // 895 with arg2[2] and arg2[3] in the call.
         s32 type = arg2[2];
         s32 count = arg2[3];
-        GameC4DC0Link *anim = func_1503195C(obj, type, count);
+        ActorAttachment *anim = func_1503195C(obj, type, count);
 
         if (anim != NULL) {
             return anim->unk_38;

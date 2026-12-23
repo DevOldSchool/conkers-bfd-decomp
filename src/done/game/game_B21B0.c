@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_vec.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_B21B0.c
@@ -23,9 +24,6 @@ typedef struct GameB21B0Inner {
     s8 unk_1B0;
 } GameB21B0Inner;
 
-extern u8 *D_80087240[];
-extern u8 D_8009D954[];
-
 /* Semantic role: actor_get_animation_model_representative.
  * Scans seven model-sharing groups, returning the first member of the first
  * matching group or the current model byte unchanged. Model assignment stores
@@ -47,40 +45,6 @@ s32 func_15084D00(struct127 *arg0) {
     }
     return value;
 }
-typedef struct GameB21B0Spawn {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 unk_6;
-    u8 unk_7;
-    f32 offX;
-    f32 offY;
-    f32 offZ;
-    u8 unk_14;
-    s8 unk_15;
-    s8 unk_16;
-    u8 unk_17;
-} GameB21B0Spawn;
-
-typedef struct GameB21B0Rules {
-    u8 unk_0[0x42];
-    s8 unk_42;
-} GameB21B0Rules;
-
-extern s8 D_8008FD8C;
-extern GameB21B0Rules *D_8008FDD4;
-extern f32 D_8009D960;
-extern f32 D_8009D964;
-extern u8 D_800BE616;
-extern s32 D_800BE9F0;
-extern struct127 D_800CC2D0[26];
-extern s32 D_800D2120;
-extern s32 D_800D2124;
-extern s32 D_800D2128;
-extern GameB21B0Spawn *D_800D212C;
-extern u8 D_800D18A8;
-extern u8 D_800DDE38;
-extern s8 D_800E0BE3;
 f32 func_150ADA68(void);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
@@ -102,7 +66,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
         update = 0;
         D_800D18A8 = 0;
     }
-    if (D_800BE616 != 0 && D_8008FDD4->unk_42 == 0 && D_800E0BE3 != 0) {
+    if (D_800BE616 != 0 && D_8008FDD4->rules == 0 && D_800E0BE3 != 0) {
         update = 0;
     }
     if (arg0 != 0xFF) {
@@ -164,7 +128,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
                 }
             }
             inner = (GameB21B0Inner *)D_800CC2D0[arg0].unk31C;
-            if (D_8008FDD4->unk_42 != 0 || D_800E0BE3 == 0) {
+            if (D_8008FDD4->rules != 0 || D_800E0BE3 == 0) {
                 arg1 = candidates[best];
             }
             inner->unk_1B0 = arg1;
@@ -188,14 +152,14 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
         } else if (arg2 != 0 && D_800D212C[arg1].unk_16 == 0) {
             D_800DDE38 = 2;
         }
-        arg4[0] = D_800D212C[spawn].offX;
-        arg4[1] = D_800D212C[spawn].offY;
-        arg4[2] = D_800D212C[spawn].offZ;
+        arg4[0] = D_800D212C[spawn].cameraX;
+        arg4[1] = D_800D212C[spawn].cameraY;
+        arg4[2] = D_800D212C[spawn].cameraZ;
         arg3[0] = D_800D212C[spawn].x;
         arg3[1] = D_800D212C[spawn].y;
         arg3[2] = D_800D212C[spawn].z;
-        *arg5 = D_800D212C[spawn].unk_6;
-        *arg6 = D_800D212C[spawn].unk_7;
+        *arg5 = D_800D212C[spawn].pitch;
+        *arg6 = D_800D212C[spawn].heading;
         *arg7 = D_800D212C[spawn].unk_14;
         // RULE-EXCEPTION: constant index, the reference keeps &D_800BE616 in $t1 (lui/addiu at 0x15084DAC, reloaded at 0x150850E4; lbu 0($t1) at 0x15084DB4, 0x15084EB4, 0x150852C0); with arg3[0] below it is rebuilt with lui/lbu at each of the three reads (745; 30 is the relocation-only baseline)
         j = 0;
@@ -231,13 +195,10 @@ void func_1505D6F0(u8 *, s32);
 void func_15005818(void *, void *, Vec3f *);
 void func_15169040(s32, u8);
 
-extern struct127 *D_800D154C;
-extern u8 D_800C3E78;
-
 void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
     s16 position[3];
     Vec3f spawn;
-    u8 yaw;
+    u8 pitch;
     u8 facing;
     s32 group;
     s32 kind;
@@ -248,7 +209,7 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
         u8 kind;
     } descriptor;
 
-    func_15084D70(arg0->unk127, arg1, D_800D18A8, position, &spawn.x, &yaw, &facing, &kind, &group, arg2, NULL);
+    func_15084D70(arg0->unk127, arg1, D_800D18A8, position, &spawn.x, &pitch, &facing, &kind, &group, arg2, NULL);
     previous = D_800D154C;
     previousIndex = D_800C3E78;
     D_800D154C = arg0;
@@ -266,7 +227,7 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
     // RULE-EXCEPTION: compiler-deleted store, the reference stores +0x40 once (swc1 at 0x15085588) and afterwards keeps y in $f0 and 0.0 in $f2 (lwc1 at 0x15085600, mtc1 at 0x150855FC); the single-expression form (f32)(s16)(arg0->unk7A + 0x4000) * 0.0054931640625f swaps the two registers (probe 1270)
     arg0->unk40 = (s16)(arg0->unk7A + 0x4000);
     arg0->unk40 *= 0.0054931640625f;
-    arg0->unkB8 = (yaw * 360) >> 8;
+    arg0->unkB8 = (pitch * 360) >> 8;
     while (arg0->unkB8 > 180.0f) {
         arg0->unkB8 -= 360.0f;
     }
@@ -300,93 +261,66 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
     descriptor.kind = arg0->unique_id;
     func_15169040((s32)&descriptor, 4);
 }
-/* Fields recovered from the shared 0x1C-byte player records. */
-typedef struct GameB21B0PlayerRecord {
-    s32 field_0;
-    s32 field_4;
-    s8 field_8;
-    s8 field_9;
-    u8 field_A;
-    u8 padB;
-    s32 field_C;
-    u8 pad10[0xC];
-} GameB21B0PlayerRecord;
-
-extern GameB21B0PlayerRecord D_800D213C[];
-extern u16 D_800D2340;
-
-/* D_800D2138: 0x20C-byte player state block (cleared as one unit elsewhere). */
-typedef struct GameB21B0PlayerState {
-    s32 field_0;
-    GameB21B0PlayerRecord records[18];
-    u8 pad1FC[0xC];
-    u16 field_208;
-    u8 pad20A[2];
-} GameB21B0PlayerState;
-
-extern GameB21B0PlayerState D_800D2138;
-extern u16 D_8008FDBC;
-extern s8 D_800E0C20;
 
 /* Takes s16 player and selector and a full-word value: the prologue narrows a0/a1
  * (sll/sra at 0x15085714..0x15085724) but never a2, which cases 0/1/9 store as a word
  * (0x15085768, 0x15085784, 0x15085920) and cases 10/11 add or subtract as a word. */
 void func_15085710(s16 arg0, s16 arg1, s32 arg2) {
-    GameB21B0PlayerRecord *record = &D_800D2138.records[arg0];
+    PlayerRecord *record = &D_800D2138.records[arg0];
 
     if (arg0 >= 0xFF) {
         return;
     }
     switch (arg1) {
     case 0:
-        record->field_0 = arg2;
+        record->unk_00 = arg2;
         break;
     case 1:
-        record->field_4 = arg2;
+        record->unk_04 = arg2;
         break;
     case 2:
         if (D_8008FDBC & 1) {
             arg2 = 6;
         }
-        record->field_8 = arg2;
+        record->unk_08 = arg2;
         break;
     case 3:
-        record->field_8 += arg2;
-        record->field_8 = (record->field_8 > 100) ? 100 : record->field_8;
+        record->unk_08 += arg2;
+        record->unk_08 = (record->unk_08 > 100) ? 100 : record->unk_08;
         break;
     case 4:
         if (!(D_8008FDBC & 1)) {
-            record->field_8 -= arg2;
+            record->unk_08 -= arg2;
         }
         break;
     case 5:
-        record->field_9 = arg2;
+        record->unk_09 = arg2;
         break;
     case 6:
-        record->field_9 += arg2;
-        record->field_9 = (record->field_9 > 99) ? 99 : record->field_9;
+        record->unk_09 += arg2;
+        record->unk_09 = (record->unk_09 > 99) ? 99 : record->unk_09;
         break;
     case 7:
-        record->field_9 -= arg2;
-        record->field_9 = (record->field_9 < 0) ? 0 : record->field_9;
+        record->unk_09 -= arg2;
+        record->unk_09 = (record->unk_09 < 0) ? 0 : record->unk_09;
         break;
     case 8:
-        record->field_A = arg2;
+        record->unk_0A = arg2;
         break;
     case 9:
-        record->field_C = arg2;
+        record->unk_0C = arg2;
         break;
     case 10:
         if (D_800BE616 == 0 || D_800E0C20 == 0) {
-            // RULE-EXCEPTION: block, its end keeps sw $t9,0xC($v0) out of the jr delay slot the reference leaves as nop (0x15085960, 0x15085968); record->field_C += arg2 without the block scores 320 (60 is the relocation-only baseline)
-            s32 *score = &record->field_C;
+            // RULE-EXCEPTION: block, its end keeps sw $t9,0xC($v0) out of the jr delay slot the reference leaves as nop (0x15085960, 0x15085968); record->unk_0C += arg2 without the block scores 320 (60 is the relocation-only baseline)
+            s32 *score = &record->unk_0C;
 
             *score += arg2;
         }
         break;
     case 11:
-        record->field_C -= arg2;
-        record->field_C = (record->field_C < 0) ? 0 : record->field_C;
+        record->unk_0C -= arg2;
+        record->unk_0C = (record->unk_0C < 0) ? 0 : record->unk_0C;
         break;
     }
 }
@@ -399,17 +333,17 @@ s32 func_150859AC(s16 arg0, s16 arg1) {
     case 0:
         return D_800D2340 & (1 << arg0);
     case 1:
-        return D_800D213C[arg0].field_0;
+        return D_800D213C[arg0].unk_00;
     case 2:
-        return D_800D213C[arg0].field_4;
+        return D_800D213C[arg0].unk_04;
     case 3:
-        return D_800D213C[arg0].field_8;
+        return D_800D213C[arg0].unk_08;
     case 4:
-        return D_800D213C[arg0].field_9;
+        return D_800D213C[arg0].unk_09;
     case 5:
-        return D_800D213C[arg0].field_A;
+        return D_800D213C[arg0].unk_0A;
     case 6:
-        return D_800D213C[arg0].field_C;
+        return D_800D213C[arg0].unk_0C;
     }
 }
 
@@ -428,7 +362,6 @@ void func_15085ABC(s16 arg0) {
 }
 
 /* The seven model groups in this unit's .rodata; D_8009D954 holds their sizes. */
-extern u8 D_8009D920[], D_8009D938[], D_8009D940[], D_8009D944[], D_8009D948[], D_8009D94C[], D_8009D950[];
 
 /*
  * This unit's .data from 0x80087240 (partial): the group table func_15084D00

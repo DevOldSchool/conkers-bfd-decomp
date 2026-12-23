@@ -267,6 +267,40 @@ void func_wrapper(s32 arg0) {
                 flattened,
             )
 
+    def test_types_header_with_nested_project_and_sdk_includes(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temporary_root = Path(temporary_directory)
+            include = temporary_root / "include"
+            include.mkdir()
+            (include / "types.h").write_text(
+                "#ifndef TYPES_H\n#define TYPES_H\ntypedef unsigned char u8;\n"
+                '#include <PR/os_cont.h>\n#include "game_vec.h"\n'
+                "typedef struct Camera {\n    Vec3f position;\n    OSContPad *pad;\n} Camera;\n#endif\n",
+                encoding="utf-8",
+            )
+            (include / "game_vec.h").write_text(
+                "#ifndef GAME_VEC_H\n#define GAME_VEC_H\n"
+                '#include "types.h"\ntypedef struct Vec3f {\n    float x;\n} Vec3f;\n#endif\n',
+                encoding="utf-8",
+            )
+            (include / "game_functions.h").write_text(
+                "#ifndef GAME_FUNCTIONS_H\n#define GAME_FUNCTIONS_H\n"
+                '#include "types.h"\n#include "game_vec.h"\nvoid func_a(Vec3f *);\n#endif\n',
+                encoding="utf-8",
+            )
+            source = temporary_root / "src" / "test.c"
+            source.parent.mkdir()
+            source.write_text('#include "types.h"\n#include "game_functions.h"\n', encoding="utf-8")
+
+            with patch.object(m2c_helper, "ROOT", temporary_root):
+                context = m2c_helper.flattened_source_context(source)
+
+            assert context is not None
+            self.assertEqual(context.count("typedef struct Vec3f {"), 1)
+            self.assertLess(context.index("} OSContPad;"), context.index("OSContPad *pad;"))
+            self.assertLess(context.index("} Vec3f;"), context.index("Vec3f position;"))
+            self.assertIn("void func_a(Vec3f *);", context)
+
     def test_prepares_source_local_context_under_ignored_build_output(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             temporary_root = Path(temporary_directory)

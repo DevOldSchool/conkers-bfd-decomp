@@ -17,31 +17,31 @@
 
 void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
 
-void func_1504CA60(u8 *arg0) {
+void func_1504CA60(struct127 *arg0) {
     f32 horizontal;
     f32 vertical;
 
     horizontal = 18.0f;
-    vertical = *(f32 *)(arg0 + 0x180) + 20.0f;
-    *(f32 *)(arg0 + 0x1CC) = *(f32 *)(arg0 + 0x18);
-    if (*(f32 *)(arg0 + 0x28) > 30.0f) {
+    vertical = arg0->unk180 + 20.0f;
+    arg0->unk1CC = arg0->y_position;
+    if (arg0->unk28 > 30.0f) {
         horizontal = 80.0f;
     }
-    if (arg0[0x81] != 0) {
+    if (arg0->unk81 != 0) {
         horizontal = 80.0f;
         vertical -= 30.0f;
-        if ((*(f32 *)(arg0 + 0x28) < 5.0f) && (*(f32 *)(arg0 + 0x20) < 0.0f)) {
-            arg0[0x81] = 0;
-            *(f32 *)(arg0 + 0x20) = 45.0f;
+        if ((arg0->unk28 < 5.0f) && (arg0->y_velocity < 0.0f)) {
+            arg0->unk81 = 0;
+            arg0->y_velocity = 45.0f;
         }
-    } else if (*(f32 *)(arg0 + 0x28) < 20.0f) {
+    } else if (arg0->unk28 < 20.0f) {
         if (!(func_150ADA20() & 0x3F)) {
-            *(f32 *)(arg0 + 0x20) = 25.0f;
+            arg0->y_velocity = 25.0f;
         }
     }
     func_15058EA4(arg0, vertical, 3.8f, vertical, -3.5f, 80.0f,
                   -horizontal);
-    arg0[0x80] = 1;
+    arg0->unk80 = 1;
 }
 typedef struct Game79F10ActorState {
     f32 unk_0;
@@ -158,10 +158,10 @@ void func_1502178C(void *, s32, s32);
 void func_1502EA0C(u8 *, s32, s32, s32, s32, s32);
 void func_1502EA50(u8 *);
 void func_1504BA38(void *);
-void func_1504BB88(u8 *);
+void func_1504BB88(struct127 *);
 void func_1504C0E8(u8 *, s32, f32);
 void func_1504C9E4(void *, s8, u8);
-void func_1504CA60(u8 *);
+void func_1504CA60(struct127 *);
 void func_1505250C(void *, s32);
 void func_150585F0(u8 *, f32);
 void func_15059C84(void *);
@@ -181,7 +181,7 @@ void func_1506E8D8(void);
 void func_1506E9D8(void);
 s32 func_15083568(s32, s32, f32, s32);
 void * func_15083E90(u8);
-void func_15087E54(s32, u8 *);
+void func_15087E54(s32, struct127 *);
 s32 func_150A3FC4(f32, f32, s32, void *, f32 *);
 f32 func_150AD78C(f32);
 void func_150D7790(u8 *, s32);
@@ -329,7 +329,7 @@ void func_1504CB98(struct127 *arg0) {
         D_800CC2BC |= 4;
     }
     func_1507FEA0(arg0);
-    func_1504BB88((u8 *) arg0);
+    func_1504BB88(arg0);
     func_1504BA38(arg0);
     if ((arg0->unk228 != 0) || (arg0->unk2F8 & 0x10)) {
         D_800CC284->stick_x = 0;
@@ -390,7 +390,7 @@ void func_1504CB98(struct127 *arg0) {
                     } else {
                         speed = 0.0f;
                     }
-                    func_15087E54(D_800C3E78, (u8 *) arg0);
+                    func_15087E54(D_800C3E78, arg0);
                     heading = arg0->unk76 - D_800CC280;
                 }
             }
@@ -1396,7 +1396,7 @@ void func_1504CB98(struct127 *arg0) {
                 func_1507CD64(arg0, 8);
             }
             if (((Game79F10ActorState *)arg0->unk31C)->unk_50 <= 0) {
-                func_1504CA60((u8 *) arg0);
+                func_1504CA60(arg0);
             }
             arg0->unkCC = 0x1E;
             arg0->unkCE = arg0->unkCC;
@@ -1675,7 +1675,7 @@ void func_1504CB98(struct127 *arg0) {
 }
 
 void func_1510F820(void *, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
-f32 func_1505210C(void *, f32, f32, f32 *, f32);
+f32 func_1505210C(struct127 *, f32, f32, f32 *, f32);
 void func_1505A250(f32, f32, f32, f32 *, f32 *);
 f32 fabsf(f32);
 f32 sqrtf(f32);
@@ -1778,8 +1778,7 @@ u16 func_1505A630(f32, f32, s32);
 // RULE-EXCEPTION: prototype, the callee definition (game_83300) takes u16 arg1 (lhu a3,78(sp) reload at 0x1505E65C), but func_15051558 passes anim un-narrowed (li a1,0xD0/0x101 then jal); a u16 prototype here scores 1520 (u16 anim too: 769)
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
 void func_1506E8D8(void);
-void func_15087EF0(s32, u8 *);
-extern u8 D_800CBFA8[][0x32C];
+void func_15087EF0(s32, struct127 *);
 
 void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
     f32 x;
@@ -1819,7 +1818,7 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
             if (1.4f < x * x + z * z && x * x + z * z < 1000.0f) {
                 arg0->disable_jump = 6;
                 if (height < 80.0f && arg0->disable_run == 0) {
-                    func_15087EF0(D_800C3E78, (u8 *)arg0);
+                    func_15087EF0(D_800C3E78, arg0);
                 }
             }
             if (height >= 0.0f) {
@@ -1840,7 +1839,7 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
             flag = 1;
         }
         if (arg0->unk274 != 0) {
-            kind = D_800CBFA8[arg0->unk274][0];
+            kind = D_800CC2D0[arg0->unk274 - 1].id;
         } else {
             kind = -1;
         }
@@ -2030,7 +2029,7 @@ f32 func_150484A0(f32, f32);
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
 
-f32 func_1505210C(void *arg0, f32 arg1, f32 arg2, f32 *arg3, f32 arg4) {
+f32 func_1505210C(struct127 *arg0, f32 arg1, f32 arg2, f32 *arg3, f32 arg4) {
     f32 sp34;
     f32 sp2C;
     f32 temp_fa0;
@@ -2040,7 +2039,7 @@ f32 func_1505210C(void *arg0, f32 arg1, f32 arg2, f32 *arg3, f32 arg4) {
     f32 rotated_x;
 
     arg2 = -arg2;
-    temp_fa0 = *(f32 *)((u8 *)arg0 + 0x40) * D_80099330;
+    temp_fa0 = arg0->unk40 * D_80099330;
     sp2C = temp_fa0;
     sp34 = func_150AD780(temp_fa0);
     temp_fv0 = func_150AD78C(temp_fa0);

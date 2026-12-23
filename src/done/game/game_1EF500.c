@@ -1,5 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1EF500.c
@@ -16,18 +18,10 @@ typedef struct Game1C2050Owner {
     Game1C2050Player *player;
 } Game1C2050Owner;
 
-typedef struct {
-    u8 pad0[0x2C];
-    s16 id;
-} Game1C2050Scene;
-
 void func_1000E7A0(u32, s32);
 s32 func_100114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 s32 func_1510F8CC(s32);
 s32 func_1000B060(f32, f32, u32);
-extern f32 D_800AAA30, D_800AAA34;
-extern Game1C2050Scene *D_800B0DF0;
-extern u8 D_800BE616;
 
 void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
                     Vec3f *arg2, s32 arg3, f32 arg4) {
@@ -41,7 +35,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
 
     if (arg0 != 0) {
         if (D_800BE616 != 0 || (player = arg0->player) == 0) {
-            scene = D_800B0DF0->id;
+            scene = D_800B0DF0->music.tracks[0].id;
             if (scene == 0x24 || scene == 0x13 || scene == 0x4D || scene == 0x85 || scene == 0x93) {
                 func_100114D0((s32)arg1->x, (s32)arg1->y, (s32)arg1->z,
                     0x7FFF, 0x3E8, 0x64, &pan, &volume, 0);
@@ -51,7 +45,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
                 }
             }
         } else {
-            playerScene = D_800B0DF0->id;
+            playerScene = D_800B0DF0->music.tracks[0].id;
             if (playerScene == 0x24 || playerScene == 0x13) {
                 intensity = 255.0f - arg4 * D_800AAA30;
                 if (intensity > 16.0f) {
@@ -73,7 +67,6 @@ struct Game1F1F60Hit;
 s32 func_151C4B0C(struct Game1F1F60Hit *, struct Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
                   Vec3f *, u8 *, u8, f32, void *, s8, u8, u8, s32, u8);
 s32 func_151D5B6C(void *, void *, void *, s8, s32);
-extern u8 D_800A4AA0[];
 
 typedef struct Game1EF500TrailExt {
     u8 flags;
@@ -262,14 +255,6 @@ typedef struct {
 } Game1C2734Owner;
 
 typedef struct {
-    u8 pad00[0x2F8];
-    Vec3f position;
-    u8 pad304[0x7C];
-    f32 rotation;
-    u8 pad384[0x61C];
-} Game1C2734Listener;
-
-typedef struct {
     u16 sound, range;
 } Game1C2734Sound;
 
@@ -284,15 +269,12 @@ void func_1000F85C(u16, s16, s32);
 s32 func_10010F30(s32, u16, u8, s16, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern s32 D_80082FA0, D_800BE9E4;
 extern Game1C2734Sound D_8008FBE8[];
-extern f32 D_800BE9A4;
-extern Game1C2734Listener *D_800DBFF0;
 
 s8 func_151C2734(Game1C2734Owner *arg0) {
     s8 success;
     Game1C2734State *state;
-    Game1C2734Listener *selected;
+    struct108 *selected;
     s32 sound;
     u32 random;
     s32 index;
@@ -347,7 +329,7 @@ s8 func_151C2734(Game1C2734Owner *arg0) {
         if (selected != NULL) {
             pan = 0x40;
             func_1000A420(arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
-                          arg0->position.z - selected->position.z, selected->rotation,
+                          arg0->position.z - selected->position.z, selected->unk380,
                           arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
                           arg0->position.z - selected->position.z, 10000, 9999, &pan, &attenuation, NULL);
             if (sound != 0) {
@@ -361,7 +343,7 @@ s8 func_151C2734(Game1C2734Owner *arg0) {
     return success;
 }
 void *func_10022EC0(void *, const void *, u32);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
 typedef struct {
@@ -414,7 +396,7 @@ void *func_151C2AD0(Game1C2AD0Strip *arg0, s16 arg1) {
         return NULL;
     }
     motion = &arg0->motion;
-    camera = (Vec3f *)func_15144B34(arg1);
+    camera = func_15144B34(arg1);
     start = arg0->position;
     end.x = arg0->position.x - motion->displacement.x;
     end.y = arg0->position.y - motion->displacement.y;
@@ -476,17 +458,17 @@ s32 func_151C2E4C(void *arg0, void *arg1) {
     }
     return 1;
 }
-s32 func_151C2E94(void *arg0, void *arg1) {
+s32 func_151C2E94(struct127 *arg0, struct127 *arg1) {
     if (arg0 == arg1) {
         return 0;
     }
-    if (*(s32 *)((u8 *)arg0 + 0) == 0) {
+    if (arg0->interaction_state == 0) {
         return 0;
     }
-    if (*(u8 *)((u8 *)arg0 + 4) == 0xFF) {
+    if (arg0->id == 0xFF) {
         return 0;
     }
-    if (*(u8 *)((u8 *)arg0 + 0x127) == 0xFF) {
+    if (arg0->unk127 == 0xFF) {
         return 0;
     }
     return 1;
@@ -558,10 +540,6 @@ s32 func_15102920(f32, u8, void *, void *, s16, u8, u8, s32, u8, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15152B38(void *, u8, s32);
 f32 func_150ADA68();
-extern f32 D_800AAA3C;
-extern f32 D_800AAA40;
-extern u8 D_800DCA20;
-extern f32 D_800DCA24;
 
 void func_151C2F48(Game1EF500EmitterOwner *arg0) {
     Game1EF500EmitterState *state;
@@ -670,16 +648,6 @@ typedef struct Game1EF500EmitterSpawn {
     /* The constructor copies a full 0x70-byte record; these fields are unused here. */
     u8 fields66[0xA];
 } Game1EF500EmitterSpawn;
-
-extern f32 D_800AAA54;
-extern f32 D_800AAA58;
-extern f32 D_800AAA5C;
-extern f32 D_800AAA60;
-
-extern f32 D_800AAA44;
-extern f32 D_800AAA48;
-extern f32 D_800AAA4C;
-extern f32 D_800AAA50;
 
 void func_151C329C(Vec3f *arg0, u8 arg1, s32 arg2) {
     Game1EF500EmitterParticle descriptor;
@@ -934,7 +902,6 @@ typedef struct Game1EF500ImpactBurst {
 
 void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 void func_15153634(Game1EF500ImpactBurst *, u8, u8, s32);
-extern s32 D_800BE9F0;
 
 void func_151C3B0C(Game1EF500EmitterOwner *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 arg6, u8 arg7) {
     Game1EF500EmitterState *state;
@@ -1167,12 +1134,9 @@ void func_151C4510(void *arg0, void *arg1, f32 arg2) {
     *(f32 *)((u8 *)arg0 + 0x3C) = (f32) ((*(f32 *)((u8 *)arg1 + 0xC) * arg2) + *(f32 *)((u8 *)arg0 + 0x3C));
 }
 typedef void (*Game1EF500DoneCallback)(s32);
-extern Game1EF500DoneCallback D_8008FBD0[];
-extern s32 D_800DBEF4;
-extern void (*D_800E0940)(void *, s32);
 
 s32 func_151C455C(s32 arg0, u8 *arg1, f32 arg2) {
-    s32 temp_v1;
+    PlacedObject *object;
     s32 var_v1;
     s8 temp_v0;
 
@@ -1180,9 +1144,9 @@ s32 func_151C455C(s32 arg0, u8 *arg1, f32 arg2) {
     *(f32 *)(arg1 + 0x8C) -= arg2;
     if (*(f32 *)(arg1 + 0x8C) <= 0.0f) {
         if ((D_800E0940 != 0) && (arg1[0] & 1)) {
-            temp_v1 = *(s32 *)(arg1 + 0x84);
-            if (temp_v1 != 0) {
-                D_800E0940(arg1 + 0x30, (temp_v1 - D_800DBEF4) / 160);
+            object = *(PlacedObject **)(arg1 + 0x84);
+            if (object != NULL) {
+                D_800E0940(arg1 + 0x30, object - D_800DBEF4);
             }
         }
         if (arg1[0] & 2) {
@@ -1221,10 +1185,6 @@ typedef struct Game1EF500TimedOwner {
     u8 padD[0x1B];
     Game1EF500TimedEmitter emitter;
 } Game1EF500TimedOwner;
-
-extern f32 D_800AAA80;
-extern f32 D_800AAA84;
-extern s32 D_800BE9E4;
 
 void func_151C4644(Game1EF500TimedOwner *arg0) {
     u8 *object;
@@ -1265,7 +1225,7 @@ void func_151C4644(Game1EF500TimedOwner *arg0) {
  * padding to 0x8008FC10: the done callback table and eight sound/range pairs.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game1EF500DoneCallback D_8008FBD0[] = {
+void (*D_8008FBD0[])(s32) = {
     (Game1EF500DoneCallback)func_151C2F48,
     (Game1EF500DoneCallback)func_150E4010,
     (Game1EF500DoneCallback)func_150E411C,

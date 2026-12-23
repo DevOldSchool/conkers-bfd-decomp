@@ -6,43 +6,32 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_preserved_helper_groups.md
  */
 
-typedef struct {
-    s16 field0;
-    s16 flags;
-    s16 nextOffset;
-    u16 radius;
-    s16 x;
-    s16 z;
-    s16 value;
-} Game6CCB0Node;
-
 void func_1510F800(s32);
-extern Game6CCB0Node *D_800DBE48;
 
 s32 func_1503F800(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4) {
-    Game6CCB0Node *node;
+    SpatialNode *node;
     s32 offset;
     s32 value;
 
     func_1510F800(0);
     node = D_800DBE48;
     while (node != NULL) {
-        if ((node->x + node->radius) >= arg1 && arg1 >= (node->x - node->radius) &&
-            (node->z + node->radius) >= arg2 && arg2 >= (node->z - node->radius)) {
+        if ((node->x + node->size) >= arg1 && arg1 >= (node->x - node->size) &&
+            (node->z + node->size) >= arg2 && arg2 >= (node->z - node->size)) {
             if (!(node->flags & (1 << arg3))) {
                 return 1;
             }
-            value = node->value;
+            value = node->childOffset;
             if (value != 0) {
                 offset = value;
             } else {
                 return 0;
             }
         } else {
-            offset = node->nextOffset;
+            offset = node->siblingOffset;
         }
         if (offset != 0) {
-            node = (Game6CCB0Node *)((u8 *)node + offset);
+            node = (SpatialNode *)((u8 *)node + offset);
         } else {
             node = NULL;
         }

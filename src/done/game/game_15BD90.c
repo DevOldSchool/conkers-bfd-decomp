@@ -8,22 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
-typedef struct Game15BD90Node {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 unk6[3];
-    u8 links[5];
-    u8 unkE[2];
-} Game15BD90Node;
-
-typedef struct Game15BD90Point {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 unk6[0x12];
-} Game15BD90Point;
-
 typedef struct Game15BD90State {
     s16 unk0;
     s16 unk2;
@@ -169,9 +153,6 @@ void func_151287E0(void *, f32 *, f32 *);
 void func_1512DD50(u8 *);
 void func_1512E140(void *);
 void func_1512FE00(Game15BD90Actor *arg0, s32 arg1);
-extern Game15BD90Node *D_800D2350;
-extern Game15BD90Point *D_800DC020;
-extern Game15BD90Point *D_800DC024;
 
 void func_1512E8E0(Game15BD90Actor *arg0) {
     Game15BD90Command *command;
@@ -229,7 +210,7 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
             Vec3f best;
             Vec3f point;
             f32 dist;
-            Game15BD90Node *node;
+            PathNode *node;
             s32 index;
 
             index = func_15085DF8(arg0->unk2F8.x, arg0->unk2F8.y, arg0->unk2F8.z, 7, 0);
@@ -238,17 +219,17 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
             if (arg0->mode & 0x100) {
                 return;
             }
-            pos.x = node->x;
-            pos.y = node->y;
-            pos.z = node->z;
+            pos.x = node->pos[0];
+            pos.y = node->pos[1];
+            pos.z = node->pos[2];
             func_15048F90(&pos, &arg0->unk2F8, &offset);
             for (i = 0; i < 5; i++) {
                 u8 next = node->links[i];
 
                 if (next != 0xFF) {
-                    other.x = D_800D2350[next].x;
-                    other.y = D_800D2350[next].y;
-                    other.z = D_800D2350[next].z;
+                    other.x = D_800D2350[next].pos[0];
+                    other.y = D_800D2350[next].pos[1];
+                    other.z = D_800D2350[next].pos[2];
                     func_150491EC(&pos, &other, &edge);
                     func_15049148(&edge, func_150AD900(&edge, &offset), &projection);
                     func_15048F20(&pos, &projection, &point);
@@ -360,7 +341,7 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
                     arg0->unk27C.x = arg0->unk288.x;
                     arg0->unk27C.y = arg0->unk288.y;
                     arg0->unk27C.z = arg0->unk288.z;
-                    func_15128774((struct CameraCameraTargetState *)arg0, arg0->target);
+                    func_15128774((struct108 *)arg0, arg0->target);
                     arg0->unk23C = 1;
                 }
             } else {
@@ -692,7 +673,7 @@ void func_1512FE00(Game15BD90Actor *arg0, s32 arg1) {
         arg0->flags &= ~8;
         break;
     case 30:
-        func_15128774((struct CameraCameraTargetState *)arg0, arg0->target);
+        func_15128774((struct108 *)arg0, arg0->target);
         break;
     }
 }

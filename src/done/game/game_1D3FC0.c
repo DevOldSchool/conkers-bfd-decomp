@@ -10,7 +10,12 @@
 void func_151A6AB8(void *arg0);
 
 typedef struct Game1D3FC0Node {
-    u8 pad0[0x38];
+    EffectLink link;
+    u8 padC[7];
+    u8 unk_13;
+    u8 pad14[0x14];
+    s32 unk_28;
+    u8 pad2C[0xC];
     struct127 *field_38;
 } Game1D3FC0Node;
 
@@ -41,25 +46,22 @@ void func_151A6B68(struct127 *arg0, s32 arg1) {
     }
     func_1505D024(arg0, 0x60034, arg0->unk7A, actor_index);
 }
-extern u8 D_800DCE50[];
 
 Game1D3FC0Node *func_151A6BD8(s32 arg0) {
-    typedef struct { Game1D3FC0Node *heads[0x68]; } NodeTable;
-    NodeTable *tables = (NodeTable *)D_800DCE50;
     s32 outer;
     s32 inner;
     Game1D3FC0Node *node;
 
     outer = 0; outer_loop: inner = 0;
 inner_loop:
-    node = tables[inner].heads[D_800A5770[outer]];
+    node = (Game1D3FC0Node *)D_800DCE50[inner][D_800A5770[outer]];
     if (node != 0) {
 node_loop:
-        if ((*(u8 *)((u8 *)node + 0x13) == 0x2C) &&
-            (*(s32 *)((u8 *)node + 0x28) == arg0)) {
+        if ((node->unk_13 == 0x2C) &&
+            (node->unk_28 == arg0)) {
             return node;
         }
-        node = *(Game1D3FC0Node **)((u8 *)node + 8);
+        node = (Game1D3FC0Node *)node->link.next;
         if (node == 0) goto next_inner;
         goto node_loop;
     }

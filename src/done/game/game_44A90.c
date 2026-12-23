@@ -18,13 +18,9 @@ void func_150175E0(void) {
 void func_100226F0(void *arg0, s32 arg1, void *arg2);
 void func_15048134(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 
-extern struct GameBC510Node *D_800D245C;
-extern u8 D_800D2460;
-extern struct GameBC510DisplayState D_800D24C8;
-
 void func_15017640(void) {
     f32 *value;
-    u8 *entry;
+    AirBubble *entry;
     s32 entryIndex;
 
     D_800D2458 = 0;
@@ -43,8 +39,8 @@ void func_15017640(void) {
     }
 
     for (entryIndex = 0; entryIndex < 6; entryIndex++) {
-        entry = &D_800D2460 + (entryIndex * 0x10);
-        entry[0x0D] = 0;
+        entry = &D_800D2460[entryIndex];
+        entry->state = 0;
     }
     D_800D24C0 = 0;
 

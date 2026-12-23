@@ -61,19 +61,21 @@ void set_interrupt_mask(s32);
 s32 get_interrupt_mask(void);
 void enable_interrupts(s32);
 void start_task(OSThread *);
-extern struct AllocatorFreeBlock D_800E9D10;
-extern u8 bss_start;
-extern u8 task_stack;
+#if !PROFILE_US
+/* globals.h declares these at their US addresses. */
+extern u8 bss_start[0x400];
+extern u8 task_stack[0x4000];
 extern OSThread task_queue;
 extern s32 queue_end[508][2];
+#endif
 
 void func_80001050(void) {
-    queue_start(&bss_start, (u8 *)queue_end - &bss_start);
+    queue_start(bss_start, (u8 *)queue_end - bss_start);
     configure_task(1, 0x1F);
     reset_task();
     set_interrupt_mask(get_interrupt_mask() | 0x20000000 | 0x04000000);
     enable_interrupts(0x01000000);
-    queue_message(&task_queue, 1, &D_100010F8, 0, &task_stack, 5);
+    queue_message(&task_queue, 1, &D_100010F8, 0, task_stack, 5);
     start_task(&task_queue);
 }
 

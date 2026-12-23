@@ -90,27 +90,27 @@ void func_1510AA44(Game137ED0Clock *clock) {
 void func_15114D24(s32, s32, s32, s16, s32, s32);
 f32 func_15047C00(f32);                             /* extern */
 
-void func_1510ADD8(void *arg0) {
+void func_1510ADD8(PlacedObject *arg0) {
     f32 temp_fv0;
     f32 temp_fv1;
 
-    *(f32 *)((u8 *)arg0 + 0x80) = (f32) (*(f32 *)((u8 *)arg0 + 0x80) + ((3.1415927f * (f32) D_800BE9E4) / 60.0f));
-    temp_fv0 = func_15047C00(*(f32 *)((u8 *)arg0 + 0x80));
+    arg0->unk_80.f = (arg0->unk_80.f + ((3.1415927f * (f32) D_800BE9E4) / 60.0f));
+    temp_fv0 = func_15047C00(arg0->unk_80.f);
     temp_fv1 = temp_fv0 * 10.0f;
-    *(f32 *)((u8 *)arg0 + 0x60) = *(f32 *)((u8 *)arg0 + 0) - temp_fv1;
-    *(f32 *)((u8 *)arg0 + 0) = temp_fv1;
-    if (*(s32 *)((u8 *)arg0 + 0x7C) == 0) {
-        if (*(f32 *)((u8 *)arg0 + 0x80) >= 3.1415927f) {
-            *(s32 *)((u8 *)arg0 + 0x7C) = 1;
-            func_15114D24((s32) arg0, 0x4CA, 0x2EE0, 0xC8, 0x3E8, 4);
+    arg0->spinX = arg0->angleX - temp_fv1;
+    arg0->angleX = temp_fv1;
+    if (arg0->unk_7C.w == 0) {
+        if (arg0->unk_80.f >= 3.1415927f) {
+            arg0->unk_7C.w = 1;
+            func_15114D24((s32)arg0, 0x4CA, 0x2EE0, 0xC8, 0x3E8, 4);
         }
     } else {
         temp_fv1 = 6.2831855f;
-        temp_fv0 = *(f32 *)((u8 *)arg0 + 0x80);
+        temp_fv0 = arg0->unk_80.f;
         if (temp_fv1 <= temp_fv0) {
-            *(s32 *)((u8 *)arg0 + 0x7C) = 0;
-            *(f32 *)((u8 *)arg0 + 0x80) = (f32) (temp_fv0 - temp_fv1);
-            func_15114D24((s32) arg0, 0x4CB, 0x2EE0, 0xC8, 0x3E8, 4);
+            arg0->unk_7C.w = 0;
+            arg0->unk_80.f = (f32) (temp_fv0 - temp_fv1);
+            func_15114D24((s32)arg0, 0x4CB, 0x2EE0, 0xC8, 0x3E8, 4);
         }
     }
 }

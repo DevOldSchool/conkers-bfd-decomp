@@ -1,5 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1B0740.c
@@ -15,10 +17,7 @@ void func_151838B0(s32);
 void func_15183974(s32);
 void func_151839F0(s32, s32);
 void func_15183ACC(s32);
-s32 func_15184118(void *);
-extern u8 D_800DDF5C[];
-extern f32 D_800CC2E4;
-extern struct108 *D_800DBFF0;
+s32 func_15184118(struct127 *);
 
 s32 func_15183290(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8,
                   s32 arg9, s32 arg10) {
@@ -100,90 +99,76 @@ s32 func_15183290(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     }
     return i;
 }
-typedef struct {
-    void *field0;
-    u8 pad4[8];
-    s32 fieldC;
-    void *field10;
-} Game1B0740Slot;
-
-extern Game1B0740Slot D_800DDE80[];
 void func_15183ACC(s32); /* extern */
 void *func_1502B6BC(u32 *, s32, s32, s32, ...);
-extern s8 D_800DDF69[];
 
 /* Keep slot reads inline: a named pointer local changes IDO stack layout. */
 void func_151838B0(s32 arg0) {
-    void *temp_v0;
+    ModelResource *resource;
 
-    if (*(void **)((u8 *)&D_800DDE80[arg0]) == 0) {
+    if (D_800DDE80[arg0].resource == NULL) {
         func_15183ACC(arg0);
     }
-    if (*(void **)(((u8 *)&D_800DDE80[arg0]) + 0x14) == 0) {
-        temp_v0 = func_1502B6BC(0, 0, 0, 2, 9, arg0 + 0xAE);
-        if (temp_v0 != 0) {
-            *(void **)(((u8 *)&D_800DDE80[arg0]) + 0x14) = temp_v0;
-            *(s32 *)(((u8 *)&D_800DDE80[arg0]) + 0x18) = *(s32 *)temp_v0;
-            *(s32 *)(((u8 *)&D_800DDE80[arg0]) + 0x1C) = *(s32 *)((u8 *)temp_v0 + 8);
-            *(s32 *)(((u8 *)&D_800DDE80[arg0]) + 0x24) = 0;
-            *(s32 *)(((u8 *)&D_800DDE80[arg0]) + 0x20) = *(s32 *)(((u8 *)&D_800DDE80[arg0]) + 0xC);
+    if (D_800DDE80[arg0 + 1].resource == NULL) {
+        resource = func_1502B6BC(0, 0, 0, 2, 9, arg0 + 0xAE);
+        if (resource != NULL) {
+            D_800DDE80[arg0 + 1].resource = resource;
+            D_800DDE80[arg0 + 1].upVertices = resource->upVertices;
+            D_800DDE80[arg0 + 1].downVertices = resource->downVertices;
+            D_800DDE80[arg0 + 1].unk_10 = NULL;
+            D_800DDE80[arg0 + 1].displayList = D_800DDE80[arg0].displayList;
             D_800DDF69[arg0] = 1;
         }
     }
 }
 
 void func_15183974(s32 arg0) {
-    if (D_800DDE80[arg0].field0 == 0) {
+    if (D_800DDE80[arg0].resource == NULL) {
         func_15183ACC(arg0);
     }
-    if ((&D_800DDE80[arg0])[1].field0 == 0) {
+    if (D_800DDE80[arg0 + 1].resource == NULL) {
         func_15183ACC(arg0 + 1);
-        (&D_800DDE80[arg0])[1].fieldC = D_800DDE80[arg0].fieldC;
+        D_800DDE80[arg0 + 1].displayList = D_800DDE80[arg0].displayList;
     }
 }
-extern s8 D_800DDF68[];
 void func_151839F0(s32 arg0, s32 arg1) {
-    Game1B0740Slot *second;
+    ModelResource *resource;
 
-    second = &D_800DDE80[arg0];
-    if (second->field0 == 0) {
+    if (D_800DDE80[arg0].resource == NULL) {
         func_15183ACC(arg0);
     }
-    if (second->field0 != 0) {
-        second = &D_800DDE80[arg1];
-        if (second->field0 == 0) {
-            arg0 = (s32)func_1502B6BC(0, 0, 0, 2, 9, arg1 + 0xAD);
-            if (arg0 != 0) {
-                second->field0 = (void *)arg0;
-                *(s32 *)((u8 *)second + 4) = *(s32 *)arg0;
-                *(s32 *)((u8 *)second + 8) = *(s32 *)((u8 *)arg0 + 8);
-                second->fieldC = *(s32 *)((u8 *)arg0 + 0x18);
-                *(s32 *)((u8 *)second + 0x10) = 0;
+    if (D_800DDE80[arg0].resource != NULL) {
+        if (D_800DDE80[arg1].resource == NULL) {
+            resource = func_1502B6BC(0, 0, 0, 2, 9, arg1 + 0xAD);
+            if (resource != NULL) {
+                D_800DDE80[arg1].resource = resource;
+                D_800DDE80[arg1].upVertices = resource->upVertices;
+                D_800DDE80[arg1].downVertices = resource->downVertices;
+                D_800DDE80[arg1].displayList = resource->displayList;
+                D_800DDE80[arg1].unk_10 = NULL;
                 D_800DDF68[arg1] = 1;
             }
         }
     }
 }
 void func_1510CE60(s32, s32, s32, s32, void *);
-extern s32 D_800DDF78[];
 
 void func_15183ACC(s32 arg0) {
-    u8 *allocated;
+    ModelResource *allocated;
 
-    if (D_800DDE80[arg0].field0 == 0) {
+    if (D_800DDE80[arg0].resource == NULL) {
         allocated = func_1502B6BC(0, 0, 0, 2, 9, arg0 + 0xAD);
-        if (allocated != 0) {
-            D_800DDE80[arg0].field0 = allocated;
-            *(s32 *)((u8 *)(&D_800DDE80[arg0]) + 4) = *(s32 *)allocated;
-            *(s32 *)((u8 *)(&D_800DDE80[arg0]) + 8) = *(s32 *)(allocated + 8);
-            D_800DDE80[arg0].fieldC = *(s32 *)(allocated + 0x18);
-            D_800DDF78[arg0] = *(s32 *)(allocated + 0x10);
-            func_1510CE60(D_800DDF78[arg0], 0, 1, 0x3E, (u8 *)(&D_800DDE80[arg0]) + 0x10);
+        if (allocated != NULL) {
+            D_800DDE80[arg0].resource = allocated;
+            D_800DDE80[arg0].upVertices = allocated->upVertices;
+            D_800DDE80[arg0].downVertices = allocated->downVertices;
+            D_800DDE80[arg0].displayList = allocated->displayList;
+            D_800DDF78[arg0] = (s32)allocated->unk_10;
+            func_1510CE60(D_800DDF78[arg0], 0, 1, 0x3E, &D_800DDE80[arg0].unk_10);
             D_800DDF68[arg0] = 1;
         }
     }
 }
-extern u8 D_800A72D0[];
 
 typedef struct Game1B0740Command {
     u32 w0;
@@ -206,15 +191,11 @@ Game1B0740Command *func_15183BA4(Game1B0740Command *arg0, s32 arg1, s32 arg2, s3
     return arg0;
 }
 void func_10004074(s32);
-extern void *D_800DDF20;
-extern s8 D_800DDF70;
-extern s8 D_800DDF71;
-extern s32 D_800DDF98;
 
 void func_15183C28(s32 arg0) {
-    if (D_800DDE80[arg0].field10 != 0) {
-        func_1510D630(D_800DDE80[arg0].field10);
-        D_800DDE80[arg0].field10 = 0;
+    if (D_800DDE80[arg0].unk_10 != NULL) {
+        func_1510D630(D_800DDE80[arg0].unk_10);
+        D_800DDE80[arg0].unk_10 = NULL;
     }
     if (arg0 == 8) {
         if (D_800DDF71 != -2) {
@@ -230,49 +211,23 @@ void func_15183C28(s32 arg0) {
         }
     }
 free_slot:
-    if (D_800DDE80[arg0].field0 != 0) {
-        func_10004074((s32)D_800DDE80[arg0].field0);
-        D_800DDE80[arg0].field0 = 0;
+    if (D_800DDE80[arg0].resource != NULL) {
+        func_10004074((s32)D_800DDE80[arg0].resource);
+        D_800DDE80[arg0].resource = NULL;
         D_800DDF78[arg0] = 0;
     }
 }
-typedef struct Game1B0740Wave {
-    u8 maxSpeed;
-    u8 minSpeed;
-    u8 turnTime;
-    u8 turnDelay;
-    f32 rollLimit;
-    f32 pitchLimit;
-    f32 unk_0C;
-    f32 yawStepLimit;
-    f32 unk_14;
-    f32 angle;
-    f32 unk_1C;
-    f32 unk_20;
-    f32 velocity;
-    f32 amplitude;
-    f32 frequency;
-    f32 radius;
-    f32 unk_34;
-} Game1B0740Wave;
-
-void func_15165C80(f32 *, void *, f32, f32 *, f32, f32, u8 *, u8);
+void func_15165C80(f32 *, Vtx *, f32, f32 *, f32, f32, u8 *, u8);
 void func_1517725C(u8);
 void func_15179DB0(u8);
-extern Game1B0740Wave D_8008D0B0[];
-extern Game1B0740Wave D_8008D318[];
-extern u8 *D_8008D3C0[];
-extern u8 D_800A72E8[];
-extern u8 D_800DDF60[];
-extern s32 D_800BE9E4;
 
 void func_15183D28(void) {
     s32 i;
     s32 value;
-    Game1B0740Wave *wave;
+    FlyerPreset *preset;
 
     for (i = 0; i < 11; i++) {
-        if (D_800DDF68[i] >= -1 && (D_800DDE80[i].field0 == NULL || D_800DDF78[i] == 0)) {
+        if (D_800DDF68[i] >= -1 && (D_800DDE80[i].resource == NULL || D_800DDF78[i] == 0)) {
             D_800DDF68[i] = -2;
         }
     }
@@ -287,16 +242,16 @@ void func_15183D28(void) {
     }
     for (i = 0; i < 7; i++) {
         if (D_800DDF68[i] == 1) {
-            wave = &D_8008D0B0[i];
-            func_15165C80(&wave->angle, *(u8 **)((u8 *)&D_800DDE80[i] + 8), wave->radius, &wave->velocity,
-                          wave->amplitude, wave->frequency, D_8008D3C0[i], D_800A72E8[i]);
+            preset = &D_8008D0B0[i];
+            func_15165C80(&preset->unk_18, D_800DDE80[i].downVertices, preset->radius, &preset->unk_24,
+                          preset->amplitude, preset->minAngle, D_8008D3C0[i], D_800A72E8[i]);
         }
     }
     for (i = 2; i < 5; i++) {
         if (D_800DDF68[i] == 1) {
-            wave = &D_8008D318[i - 2];
-            func_15165C80(&wave->angle, *(u8 **)((u8 *)&D_800DDE80[i] + 4), wave->radius, &wave->velocity,
-                          wave->amplitude, wave->frequency, D_8008D3C0[i], D_800A72E8[i]);
+            preset = &D_8008D318[i - 2];
+            func_15165C80(&preset->unk_18, D_800DDE80[i].upVertices, preset->radius, &preset->unk_24,
+                          preset->amplitude, preset->minAngle, D_8008D3C0[i], D_800A72E8[i]);
         }
     }
     if (D_800DDF68[7] == 1) {
@@ -311,7 +266,7 @@ void func_15183D28(void) {
         D_800DDF68[10] = 1;
     }
     for (i = 0; i < 11; i++) {
-        if (D_800DDF68[i] == -2 && D_800DDE80[i].field0 != NULL) {
+        if (D_800DDF68[i] == -2 && D_800DDE80[i].resource != NULL) {
             func_15183C28(i);
         }
     }
@@ -323,11 +278,11 @@ void func_15183D28(void) {
         }
     }
 }
-s32 func_15184118(void *arg0) {
-    void *temp_v0;
+s32 func_15184118(struct127 *arg0) {
+    struct126 *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x31C);
-    if ((temp_v0 != 0) && (*(u8 *)((u8 *)temp_v0 + 0x57) != 0)) {
+    temp_v0 = arg0->unk31C;
+    if ((temp_v0 != 0) && (temp_v0->unk57 != 0)) {
         return 1;
     }
     return 0;
@@ -336,11 +291,10 @@ s32 func_15184118(void *arg0) {
 /*
  * This unit's complete .data section, 0x8008D0B0-0x8008D3DC plus end-of-object padding to 0x8008D3E0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
- * game_1A20A0 and game_1A7260 read D_8008D0B0 and keep their extern.
+ * game_1A20A0 and game_1A7260 also read D_8008D0B0.
  */
-extern u8 D_800A72DC[], D_800A72E0[], D_800A72E4[];
 
-Game1B0740Wave D_8008D0B0[] = {
+FlyerPreset D_8008D0B0[11] = {
     { 10, 8, 60, 60, 40.0f, 40.0f, 10.0f, 4.0f, 2.0f, 0.0f,
       0.0f, 0.0f, 17.0f, 45.0f, -45.0f, 35.0f, 0.0f },
     { 12, 8, 60, 60, 40.0f, 40.0f, 10.0f, 4.0f, 2.0f, 0.0f,
@@ -364,7 +318,7 @@ Game1B0740Wave D_8008D0B0[] = {
     { 6, 2, 60, 60, 40.0f, 40.0f, 10.0f, 4.0f, 2.0f, 0.0f,
       35.0f, 17.5f, 12.5f, 45.0f, -45.0f, 29.0f, 72.0f },
 };
-Game1B0740Wave D_8008D318[] = {
+FlyerPreset D_8008D318[3] = {
     { 2, 1, 10, 10, 40.0f, 40.0f, 5.0f, 8.0f, 4.0f, 0.0f,
       0.0f, 0.0f, 0.5f, 75.0f, 40.0f, 49.0f, 0.0f },
     { 2, 1, 10, 10, 40.0f, 40.0f, 5.0f, 8.0f, 4.0f, 0.0f,

@@ -1,0 +1,70 @@
+#ifndef CONKER_GAME_MAIN_LOOP_H
+#define CONKER_GAME_MAIN_LOOP_H
+
+#include "types.h"
+
+/*
+ * Globals that the main loop unit, src/done/game/game_45B80.c, uses. That unit
+ * cannot include globals.h (see its hoist-externs note), so they are declared
+ * here and globals.h includes this header. Ten more stay in the unit itself.
+ */
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
+#include <PR/os_message.h>
+#include <PR/os_cont.h>
+
+extern u16 *D_8002AAE8[2];
+extern s8 D_8002AC60;
+extern s16 D_8002AC64;
+extern s32 D_8003C8E0;
+extern s32 D_80043B40[508][2]; /* page table of the TLB fault handler: [0] RAM address of the page or 0, [1] its age, the oldest page goes first; the first boot clear of the main .bss stops here */
+extern s32 D_80082FA0;
+extern s32 D_80082FA4;
+extern s16 D_80084480;
+extern Mtx D_80089470;
+extern u8 D_800BE575;
+extern u8 D_800BE616;
+extern u8 D_800BE619;
+extern u8 D_800BE61A;
+extern s32 D_800BE620;
+extern s32 D_800BE624;
+extern OSContPad **D_800BE728;
+extern u8 D_800BE9A0;
+extern f32 D_800BE9A4;
+extern f32 D_800BE9A8;
+extern s32 D_800BE9AC;
+extern s32 D_800BE9B0;
+extern f32 D_800BE9B8;
+extern f32 D_800BE9BC;
+extern u8 D_800BE9C0;
+extern u16 *D_800BE9C4;
+extern Gfx *D_800BE9D0;
+extern Gfx *D_800BE9D8[2];
+extern s32 D_800BE9E4;
+extern s32 D_800BE9F0;
+extern s32 D_800BEA08;
+extern u8 D_800BEA0C;
+extern u8 D_800BEAC0;
+extern u8 D_800BEAC1;
+extern u8 D_800BEBA0;
+extern s32 D_800BEBA4;
+extern u8 D_800C1060[];
+extern u8 D_800C35EA[2];
+extern u8 D_800CC2B0;
+extern u16 D_800D18A0;
+extern u16 D_800D18A2;
+extern u8 D_800D18A4[4];
+extern u16 D_800D2340;
+extern s8 D_800D23A9;
+extern s16 D_800D3674;
+extern u8 D_800D9AF0;
+extern u8 D_800D9B18;
+extern LookAt D_800D9B90[2];
+extern u8 *D_800DC2A0[2];
+extern s32 D_800DC9F0;
+extern u8 D_800DCD27;
+extern u8 D_800E0B94;
+
+#endif

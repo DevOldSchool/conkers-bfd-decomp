@@ -155,28 +155,28 @@ s32 func_150229E4(void *);
 
 void func_1507C22C(s32 arg0) {
     s32 i;
-    u8 *entry;
+    struct127 *entry;
     s32 temp_a0;
 
     for (i = 0; i < 25; i++) {
-        entry = (u8 *)&D_800CC2D0[i];
-        if (*(s32 *)(entry + 0) == 0) continue;
-        if (*(s32 *)(entry + 0x25C) & 0x200) continue;
-        if ((arg0 != 0) && (entry[5] != 4)) continue;
+        entry = &D_800CC2D0[i];
+        if (entry->interaction_state == 0) continue;
+        if (entry->unk25C & 0x200) continue;
+        if ((arg0 != 0) && (entry->unk5 != 4)) continue;
         if ((D_800C3638 != 0) && (D_800C3654[0] == 0) && (func_150229E4(entry) == 0)) continue;
-        temp_a0 = *(s32 *)(entry + 0x2D0);
-        if ((temp_a0 != 0) && (entry[0x2FA] != 0)) {
-            func_1507BDB0((GameA9260Anim *)temp_a0, *(f32 *)(entry + 0x48), (struct127 *)entry, arg0);
+        temp_a0 = (s32)entry->unk2D0;
+        if ((temp_a0 != 0) && (entry->unk2FA != 0)) {
+            func_1507BDB0((GameA9260Anim *)temp_a0, entry->unk48, entry, arg0);
         }
     }
 }
-void func_1507C324(void *arg0, void *arg1) {
+void func_1507C324(struct127 *arg0, struct127 *arg1) {
     f32 temp_fv0;
     void *temp_v0;
     void *temp_v1;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x2D0);
-    temp_v1 = *(void **)((u8 *)arg1 + 0x2D0);
+    temp_v0 = arg0->unk2D0;
+    temp_v1 = arg1->unk2D0;
     if ((temp_v0 != 0) && (temp_v1 != 0)) {
         *(f32 *)((u8 *)temp_v0 + 8) = (f32) *(f32 *)((u8 *)temp_v1 + 8);
         temp_fv0 = *(f32 *)((u8 *)temp_v0 + 0x18) - 1.0f;

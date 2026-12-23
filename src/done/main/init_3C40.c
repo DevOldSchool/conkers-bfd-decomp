@@ -6,22 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_allocator_transfer_controller_boundaries.md
  */
 
-typedef struct AllocatorBlock {
-    struct AllocatorBlock *next;
-    struct AllocatorBlock *prev;
-    u32 taggedSize;
-} AllocatorBlock;
-
-typedef struct AllocatorFreeBlock {
-    AllocatorBlock header;
-    struct AllocatorFreeBlock *nextFree;
-    struct AllocatorFreeBlock *prevFree;
-} AllocatorFreeBlock;
-
-extern AllocatorFreeBlock *D_800380B0;
-extern AllocatorFreeBlock *D_800380B8;
-
-extern AllocatorFreeBlock *D_800380BC;
 s32 func_80024880(s32);
 
 s32 func_80003C6C(s32, s32, s32, s32, s32);
@@ -35,7 +19,6 @@ typedef struct {
 
 extern AllocatorAlignmentTable D_8002AC34;
 extern AllocatorAlignmentTable D_8002AC40;
-extern AllocatorBlock *D_800380B4;
 void func_850AD770(void);
 void func_8000440C(void);
 

@@ -25,13 +25,13 @@ void func_151904BC(void *arg0) {
 /* Call context: func_1516944C: unique active project prototype */
 void func_1516944C(s32, s8 *, u8);
 
-void func_15190518(void *arg0) {
+void func_15190518(struct127 *arg0) {
     struct {
         void *object;
         u8 kind;
     } descriptor;
 
     descriptor.object = arg0;
-    descriptor.kind = *(u8 *)((u8 *)arg0 + 0x3B);
+    descriptor.kind = arg0->unique_id;
     func_1516944C(0x3E, (s8 *)&descriptor, 0x2A);
 }

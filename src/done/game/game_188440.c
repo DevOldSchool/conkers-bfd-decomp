@@ -38,7 +38,7 @@ void func_1515AF90(s16 arg0) {
         f32 lowerHeight;
 
         valid = 1;
-        base = (Vec3f *)&D_800DBFF0[arg0].unk2F8;
+        base = &D_800DBFF0[arg0].position;
         offset = D_800DBFF0[arg0].unk380 * D_800A6420;
         {
             u32 roll = func_150ADA20();

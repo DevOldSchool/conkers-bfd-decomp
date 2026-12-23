@@ -1,16 +1,19 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_97F90.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
+typedef struct Game97F90Release {
+    s32 owner;              // an actor pointer
+    Vec3f position;
+    s32 index;
+} Game97F90Release;
+
 void func_15137610(void *, void *, void *, s32, u8, s32);
-extern s32 D_800CC260;
-extern struct127 D_800CC2D0[26];
-extern f32 D_800D1560[];
-extern f32 D_800D1570[];
 
 void func_1506AAE0(s32 arg0, s32 arg1) {
     u8 *temp_s1;
@@ -35,11 +38,11 @@ void func_1506AAE0(s32 arg0, s32 arg1) {
 }
 extern void func_15103E40();
 
-void func_1506AB7C(s32 arg0, void *arg1) {
-    func_15103E40(arg0, *(s32 *)((u8 *)arg1 + 0), (u8 *)arg1 + 4, 1, *(s32 *)((u8 *)arg1 + 0x10), 0xFF, 1);
+void func_1506AB7C(s32 arg0, Game97F90Release *arg1) {
+    func_15103E40(arg0, arg1->owner, (u8 *)&arg1->position, 1, arg1->index, 0xFF, 1);
 }
-void func_1506ABC4(s32 arg0, void *arg1) {
-    func_15103E40(arg0, *(s32 *)((u8 *)arg1 + 0), (u8 *)arg1 + 4, 2, *(s32 *)((u8 *)arg1 + 0x10), 0xFF, 1);
+void func_1506ABC4(s32 arg0, Game97F90Release *arg1) {
+    func_15103E40(arg0, arg1->owner, (u8 *)&arg1->position, 2, arg1->index, 0xFF, 1);
 }
 void *func_151B7328(void *, u8, u32, u8, s32);
 
@@ -60,10 +63,6 @@ void *func_151CEAAC(s32 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4);
 void func_1506AC58(s32 arg0, s32 arg1) {
     func_151CEAAC(arg0, 0, 1, 0xFF, 1);
 }
-extern void (*D_80086110[])(void *, s32);
-extern f32 D_800CC254;
-extern f32 D_800CC258;
-extern f32 D_800CC25C;
 
 void func_1506AC8C(void *arg0, s32 arg1, s32 arg2) {
     void (*callback)(void *, s32);

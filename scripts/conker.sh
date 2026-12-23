@@ -133,6 +133,11 @@ Getting started
   unify-externs [--apply] [--choices N]
                                  Give type-conflicting extern globals one declaration where
                                  every retyped unit compiles to identical object code.
+  r4-convert [path|function...] [--apply] [--no-compile] [--json] [--verbose]
+             [--skip FUNCTION] [--include-type TYPE] [--jobs N] [--no-cache]
+                                 Turn fixed-offset accesses into members of the shared structures
+                                 (R4). Reports what passes the byte and warning gate and why the
+                                 rest stays; only --apply edits src/ and include/. Needs host clang.
   automate [--limit N | --all | --function ID] [--max-attempts N] [--rewrite-budget N]
            [--exhaustive] [--stack-shapes] (opt-in storage-shape pilot)
            [--defer-best] [--skip-final-build] [--report PATH] [--restart] [--verbose] [--model-tokens N]
@@ -1090,6 +1095,27 @@ case "$command" in
         command -v cc >/dev/null 2>&1 || die "unify-externs needs a host C compiler (cc)"
         ensure_warm_container
         (cd "$repo_root" && CONKER_WARM_CONTAINER="$warm_container_name" bash tools/rules/unify_externs.sh "$@")
+        ;;
+    r4-convert)
+        # Reads the sources with the host's clang and compiles converted copies
+        # under build/ in the warm toolchain container.
+        r4_gate=1
+        for r4_argument in "$@"; do
+            case "$r4_argument" in --no-compile|--help|-h) r4_gate=0 ;; esac
+        done
+        command -v "${CONKER_CLANG:-clang}" >/dev/null 2>&1 || r4_gate=0  # the script says so
+        if command -v cc >/dev/null 2>&1; then
+            r4_checker="$repo_root/build/tools/rules_check"
+            if [[ ! -x "$r4_checker" || "$repo_root/tools/rules/rules_check.c" -nt "$r4_checker" ]]; then
+                mkdir -p "$repo_root/build/tools"
+                cc -std=c99 -D_POSIX_C_SOURCE=200809L -O2 -Wall -o "$r4_checker" "$repo_root/tools/rules/rules_check.c" \
+                    || die "cannot build build/tools/rules_check"
+            fi
+        fi
+        if [[ "$r4_gate" == 1 ]]; then
+            ensure_warm_container
+        fi
+        (cd "$repo_root" && CONKER_WARM_CONTAINER="$warm_container_name" python3 scripts/r4_convert.py "$@")
         ;;
     automate)
         python3 scripts/automate.py "$@"

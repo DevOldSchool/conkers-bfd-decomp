@@ -1,5 +1,6 @@
 #include "types.h"
 #include "libultra_os.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/main/init_49E0.c
@@ -11,7 +12,7 @@ typedef struct {
     u32 flags;
     void *framebuffer;
     u8 pad14[4];
-    u8 task[0x40];
+    OSTask task;
     OSMesgQueue *completionQueue;
     void *completionMessage;
 } SchedulerTask;
@@ -29,36 +30,16 @@ void func_8515FDA0(s32);
 void func_80024830(void *);
 
 void func_80005020(void);
-extern u8 D_8003A582;
-extern u8 D_8003B238;
-
-typedef struct SchedulerClient {
-    struct SchedulerClient *next;
-    OSMesgQueue *queue;
-    u32 flags;
-} SchedulerClient;
 
 void func_80004DB0(void);
 void func_80004FE0(void);
-void func_80003330(u8 *);
-void func_8000349C(u8 *);
+void func_80003330(OSTask *);
+void func_8000349C(OSTask *);
 u32 func_80024A30(void);
 s32 func_80024A40(void *, u64, u64, OSMesgQueue *, void *);
-u32 func_80024B20(u8 *);
+u32 func_80024B20(OSTask *);
 void func_80024BA0(void);
 void func_80024BC0(OSMesgQueue *);
-extern s8 D_8003A580;
-extern u8 D_8003A581;
-extern u8 D_8003A583;
-extern u8 D_8003A584;
-extern u8 D_8003A588;
-extern u16 D_8003A5C8;
-extern OSMesgQueue D_8003B200;
-extern OSMesgQueue D_8003B218;
-extern SchedulerClient *D_8003B234;
-extern u8 D_8003B23A;
-extern u8 D_8003B240[];
-extern OSMesgQueue D_800BE900;
 
 void func_800049E0(void *arg0) {
     void *message;
@@ -108,15 +89,15 @@ void func_800049E0(void *arg0) {
             break;
         case 2:
             if (D_8003A582 == 3) {
-                if (func_80024B20(D_8002AC50->task) == 1) {
-                    func_80003330(D_8002AC54->task);
-                    func_8000349C(D_8002AC54->task);
+                if (func_80024B20(&D_8002AC50->task) == 1) {
+                    func_80003330(&D_8002AC54->task);
+                    func_8000349C(&D_8002AC54->task);
                     D_8003A581 = 1;
                     D_8003A582 = 4;
                 } else {
                     D_8003A582 = 1;
-                    func_80003330(D_8002AC54->task);
-                    func_8000349C(D_8002AC54->task);
+                    func_80003330(&D_8002AC54->task);
+                    func_8000349C(&D_8002AC54->task);
                     D_8003A581 = 1;
                     D_8003A583 = 0;
                 }
@@ -124,8 +105,8 @@ void func_800049E0(void *arg0) {
                 func_80023580(D_8002AC54->completionQueue, D_8002AC54->completionMessage, 1);
                 D_8003A581 = 0;
                 if (D_8003A582 == 4) {
-                    func_80003330(D_8002AC50->task);
-                    func_8000349C(D_8002AC50->task);
+                    func_80003330(&D_8002AC50->task);
+                    func_8000349C(&D_8002AC50->task);
                     D_8003A580 = 1;
                     D_8003A582 = 1;
                 }
@@ -148,8 +129,8 @@ void func_800049E0(void *arg0) {
                 func_80024BA0();
                 D_8003A582 = 3;
             } else {
-                func_80003330(D_8002AC54->task);
-                func_8000349C(D_8002AC54->task);
+                func_80003330(&D_8002AC54->task);
+                func_8000349C(&D_8002AC54->task);
                 D_8003A581 = 1;
             }
             break;
@@ -165,9 +146,6 @@ void func_80004F00(void);
 void func_80004FE0(void);
 void *func_80024E20(void);
 void *func_80024E60(void);
-extern OSMesgQueue D_8003B1E8;
-extern u8 D_8003B239;
-extern u8 D_8003B23A;
 
 void func_80004DB0(void) {
     if (D_8003A582 == 0) {
@@ -192,20 +170,13 @@ void func_80004DB0(void) {
         func_80004FE0();
     }
 }
-void func_80003330(u8 *);
-void func_8000349C(u8 *);
-extern s8 D_8003A580;
-extern u8 D_8003A583;
-extern u8 D_8003A584;
-extern OSMesgQueue *D_8003B230;
-extern u8 D_8003B240[];
-extern s32 D_800BE9E4;
-extern u8 D_800C35EA[2];
+void func_80003330(OSTask *);
+void func_8000349C(OSTask *);
 
 void func_80004F00(void) {
     if (D_8002AC5C == 0) {
-        func_80003330(D_8002AC50->task);
-        func_8000349C(D_8002AC50->task);
+        func_80003330(&D_8002AC50->task);
+        func_8000349C(&D_8002AC50->task);
         D_8003A580 = 0;
         D_8002AC58 = D_8002AC50;
         D_8003A583 = 1;

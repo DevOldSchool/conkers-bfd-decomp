@@ -7,6 +7,7 @@
 #include <PR/gbi.h>
 #include "game_render_view.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_BC510.c
@@ -14,24 +15,6 @@
  *
  * This source unit is fully implemented.
  */
-
-typedef struct GameBC510Entry {
-    s16 x;
-    s16 y;
-    s16 originX;
-    s16 size;
-    s16 radius;
-    s16 timer;
-    u8 acceleration;
-    u8 state;
-    u8 angle;
-    u8 phase;
-} GameBC510Entry;
-
-extern GameBC510Entry D_800D2460[];
-extern u8 D_800D246D;
-extern u8 D_800D247D;
-extern s32 D_800D24C0;
 
 void func_1508F060(void) {
     s32 i;
@@ -50,60 +33,37 @@ void func_1508F0A4(void) {
     func_1508F9F4();
     func_1509093C();
 }
-typedef struct GameBC510Node {
-    Mtx matrices[2];
-    struct GameBC510Node *next;
-    f32 field84[3];
-    f32 field90[3];
-    f32 field9C[3];
-    f32 fieldA8[3];
-    u8 fieldB4;
-    u8 padB5[3];
-} GameBC510Node;
-#define MAX(a, b) (((a) > (b)) ? (a) : (b))
-
 void func_1508F7BC(void);
 void func_1508F9C4(void);
 void func_100043B4(void *, s32);
 void func_10010F30(s32, s32, s32, s32, s32);
-extern struct GameBC510Node *D_800D245C;
-extern s32 D_800BE9E4;
-extern u8 D_800D2457;
-extern u8 D_800D2456;
-extern u8 D_800CC49A;
-extern s32 D_800D2444;
-extern Vec3f D_800D2428;
-extern s16 D_8009DCB4[];
-extern f32 D_800D2890[];
-extern f32 D_800D2438[3];
-extern f32 D_800D2410[6];
 void func_1508F0D4(void) {
     s32 timer;
     s32 i;
     s32 j;
     f32 step;
     s32 n;
-    GameBC510Node *node;
-    GameBC510Node **prev;
+    FallingHealthPiece *node;
+    FallingHealthPiece **prev;
     f32 inc;
 
     node = D_800D245C;
     prev = &D_800D245C;
     while (node != NULL) {
-        node->field90[1] -= 5.0f;
-        node->field84[0] += node->field90[0];
-        node->field84[1] += node->field90[1];
-        node->field84[2] += node->field90[2];
-        node->field9C[0] += node->fieldA8[0];
-        node->field9C[1] += node->fieldA8[1];
-        node->field9C[2] += node->fieldA8[2];
-        timer = node->fieldB4;
+        node->velocity[1] -= 5.0f;
+        node->position[0] += node->velocity[0];
+        node->position[1] += node->velocity[1];
+        node->position[2] += node->velocity[2];
+        node->rotation[0] += node->spin[0];
+        node->rotation[1] += node->spin[1];
+        node->rotation[2] += node->spin[2];
+        timer = node->timer;
         timer -= D_800BE9E4;
         if (timer <= 0) {
             *prev = node->next;
             func_100043B4(node, 3);
         } else {
-            node->fieldB4 = timer;
+            node->timer = timer;
             prev = &node->next;
         }
         node = node->next;
@@ -183,16 +143,11 @@ void func_151EFEB8(void *, s32);
 void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern u8 D_800D2456;
-extern struct GameBC510Node *D_800D245C;
-extern u8 D_800BE9C0;
-extern Mtx D_800D2590[][2];
-extern f32 D_800D2890[];
 
 void func_1508F7BC(void) {
     f32 matrix[4][4];
     f32 unused;
-    GameBC510Node *node;
+    FallingHealthPiece *node;
     f32 value;
 
     D_800D2456--;
@@ -203,21 +158,19 @@ void func_1508F7BC(void) {
     node->next = D_800D245C;
     D_800D245C = node;
     func_151EFEB8(matrix, (s32)&D_800D2590[D_800D2456][D_800BE9C0 ^ 1]);
-    func_1503E5F8((u8 *)matrix, (s32)&node->field84[0],
-                  (s32)&node->field84[1], (s32)&node->field84[2],
-                  (s32)&node->field9C[0], (s32)&node->field9C[1],
-                  (s32)&node->field9C[2], (s32)&unused, (s32)&unused,
+    func_1503E5F8((u8 *)matrix, (s32)&node->position[0],
+                  (s32)&node->position[1], (s32)&node->position[2],
+                  (s32)&node->rotation[0], (s32)&node->rotation[1],
+                  (s32)&node->rotation[2], (s32)&unused, (s32)&unused,
                   (s32)&unused);
-    node->field90[0] = (f32)((func_150ADA20() & 0xFU) + 10);
-    node->field90[1] = (f32)((func_150ADA20() & 0x1FU) + 20);
-    node->field90[2] = 0.0f;
-    node->fieldA8[0] = (f32)(func_150ADA20() & 0xFU);
-    node->fieldA8[1] = (f32)(func_150ADA20() & 0xFU);
-    node->fieldA8[2] = (f32)(func_150ADA20() & 0xFU);
-    node->fieldB4 = 0x78;
+    node->velocity[0] = (f32)((func_150ADA20() & 0xFU) + 10);
+    node->velocity[1] = (f32)((func_150ADA20() & 0x1FU) + 20);
+    node->velocity[2] = 0.0f;
+    node->spin[0] = (f32)(func_150ADA20() & 0xFU);
+    node->spin[1] = (f32)(func_150ADA20() & 0xFU);
+    node->spin[2] = (f32)(func_150ADA20() & 0xFU);
+    node->timer = 0x78;
 }
-extern f32 D_800D2410[6];
-extern u8 D_800D2456;
 
 void func_1508F9C4(void) {
     D_800D2410[D_800D2456] = 0.0f;
@@ -238,11 +191,9 @@ typedef struct GameBC510Model {
 } GameBC510Model;
 
 /* 0x32C-byte player records. */
-extern struct127 D_800CC2D0[26];
-extern s32 D_800BE9E4;
 
 void func_1508F9F4(void) {
-    GameBC510Entry *entry;
+    AirBubble *entry;
     s32 timer;
     // RULE-EXCEPTION: uninitialised read, enabled stays unset when duration != 0 (lw t2,0x44(sp) at 0x1508FB30 reads a slot stored only on the other paths); enabled = 1 there scores 1600
     s32 enabled;
@@ -302,7 +253,7 @@ void func_1508F9F4(void) {
                 entry->x = 0xFC;
                 entry->y = 0x60;
                 entry->size = 0;
-                entry->acceleration = 0;
+                entry->speed = 0;
                 entry->angle = func_150ADA20();
                 entry->radius = 0x500;
                 entry->originX = 0xFC - ((s32)(func_15048A40(entry->angle) * (f32)entry->radius) >> 8);
@@ -324,23 +275,23 @@ void func_1508F9F4(void) {
         }
         case 2: {
             s32 i;
-            s32 accel;
+            s32 speed;
 
             step = D_800BE9E4;
-            accel = entry->acceleration;
+            speed = entry->speed;
             i = 0;
-            if (accel < 0x20) {
-                accel += step;
-                if (accel >= 0x21) {
-                    accel = 0x20;
+            if (speed < 0x20) {
+                speed += step;
+                if (speed >= 0x21) {
+                    speed = 0x20;
                 }
-                entry->acceleration = accel;
+                entry->speed = speed;
             }
             {
                 s32 y = entry->y;
 
                 // RULE-EXCEPTION: in-place update, y drops after the copy (lh t4,0xA(s0) at 0x1508FB24 moves); a combined initializer scores 250
-                y -= (step * entry->acceleration) >> 4;
+                y -= (step * entry->speed) >> 4;
                 entry->y = y;
             }
             timer = entry->size;
@@ -372,14 +323,6 @@ Gfx *func_150911F4(Gfx *);
 void *func_15094F40(void *);
 void *func_15096934(void *);
 void func_1518CA04(s32);
-extern u8 D_8008CD00, D_800BE616, D_800C35EA[2], D_800D2458;
-extern f32 D_8008FE1C;
-extern Vec3f D_800D2428;
-extern s16 D_8009DCB4[];
-extern u16 D_800D2454;
-extern s32 D_800BE9F0, D_800BEBA4, D_800D2588;
-extern Gfx *D_800BE9C8[2];
-extern u8 D_800D23D0[];
 
 Gfx *func_1508FD38(register Gfx *arg0) {
     Gfx *original;
@@ -430,11 +373,6 @@ void func_150A7790(void *, s32);
 void func_150A7A48(void *, void *, void *);
 void func_150A7CB0(void *, f32, f32, f32);
 void func_150A8050(void *, f32, f32, f32);
-extern s16 D_8008FDCC;
-extern s16 D_8009DC90[][3];
-extern f32 D_8009DD1C;
-extern u8 D_800CC49A;
-extern f32 D_800D2438[3];
 
 Gfx *func_150900F0(Gfx *dl, s32 mode) {
     s32 i;
@@ -445,7 +383,7 @@ Gfx *func_150900F0(Gfx *dl, s32 mode) {
     f32 scale;
     f32 mtx[4][4];
     f32 base[4][4];
-    GameBC510Node *node;
+    FallingHealthPiece *node;
     s32 list;
 
     if (D_800D2588 == 0) {
@@ -515,8 +453,8 @@ Gfx *func_150900F0(Gfx *dl, s32 mode) {
     }
     if (mode == 0) {
         for (node = D_800D245C; node != NULL; node = node->next) {
-            func_15043E68((s32)&node->matrices[D_800BE9C0], node->field9C[0], node->field9C[1], node->field9C[2],
-                          node->field84[0], node->field84[1], node->field84[2]);
+            func_15043E68((s32)&node->matrices[D_800BE9C0], node->rotation[0], node->rotation[1], node->rotation[2],
+                          node->position[0], node->position[1], node->position[2]);
             { Gfx *packet = dl++; packet->words.w0 = 0xDA380003; packet->words.w1 = (u32)&node->matrices[D_800BE9C0]; }
             { Gfx *packet = dl++; packet->words.w0 = 0xDE000000; packet->words.w1 = list; }
         }
@@ -538,11 +476,6 @@ typedef struct GameBC510Sprite {
 s32 func_15095A48(s32, void *, f32, f32);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 s32 func_15094F70();
-extern s32 D_800903D4;
-extern s32 D_80091840;
-extern f32 D_8009DD20;
-extern f32 D_8009DD24;
-extern s32 D_800BE9E4;
 
 Gfx *func_15090630(Gfx *dl) {
     GameBC510Sprite sprite;
@@ -610,36 +543,10 @@ Gfx *func_15090630(Gfx *dl) {
     }
     return dl;
 }
-typedef struct GameBC510MorphVertex {
-    s16 pos[3];
-    u8 color[4];
-} GameBC510MorphVertex;
-
-typedef struct GameBC510DisplayState {
-    u8 matrices[0x80];
-    u32 displayList;
-    u32 buffers[2];
-    GameBC510MorphVertex *frames[2];
-    f32 blend;
-    f32 blendSpeed;
-    f32 progress;
-    f32 x, fieldA4, y;
-    f32 ySpeed;
-    u16 resources[4];
-    s16 timer;
-    u8 alpha;
-    u8 count;
-} GameBC510DisplayState;
-extern struct GameBC510DisplayState D_800D24C8;
 
 void func_10023A10(void *, void *, s32);
 s32 func_1502FE10(s32, void *, void *, void **, void *, s32, s32);
 s32 func_1502B7F0(void **, s32, ...);
-extern u16 D_8009025A;
-extern u16 D_80090262;
-extern u16 D_80090266;
-extern u16 D_8009026E;
-extern u16 D_80090272;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -667,9 +574,9 @@ void func_1509093C(void) {
     s32 sp68;
     s32 sp64;
     s32 sp60;
-    GameBC510MorphVertex *base;
+    MorphVertex *base;
     Vtx *out;
-    GameBC510MorphVertex *target;
+    MorphVertex *target;
     f32 blend;
     s32 midRed;
     s32 midGreen;
@@ -685,13 +592,13 @@ void func_1509093C(void) {
         if (D_800D24C8.alpha == 0) {
             D_800D24C8.alpha = 0xFF;
             // RULE-EXCEPTION: mixed zero spelling, blend takes its own zero (mtc1 zero,$ft0 at 0x15090994) apart from the
-            // 0.0f of x, y and ySpeed (mtc1 zero,$fv0 at 0x150909A8); 0.0f here scores 945.
+            // 0.0f of angleX, angleY and angleYSpeed (mtc1 zero,$fv0 at 0x150909A8); 0.0f here scores 945.
             D_800D24C8.blend = 0;
             D_800D24C8.blendSpeed = 0.02f;
-            D_800D24C8.x = 0.0f;
-            D_800D24C8.fieldA4 = 3.2f;
-            D_800D24C8.y = 0.0f;
-            D_800D24C8.ySpeed = 0.0f;
+            D_800D24C8.angleX = 0.0f;
+            D_800D24C8.angleXSpeed = 3.2f;
+            D_800D24C8.angleY = 0.0f;
+            D_800D24C8.angleYSpeed = 0.0f;
             D_800D24C8.timer = (func_150ADA20() & 0x3F) + 60;
         }
     } else {
@@ -730,10 +637,10 @@ void func_1509093C(void) {
         D_800D24C8.buffers[0] = (u32)vertices;
         D_800D24C8.buffers[1] = (u32)func_10003C40(D_800D24C8.count * sizeof(Vtx), 1, 2, 0);
         func_10023A10(vertices, (void *)D_800D24C8.buffers[1], D_800D24C8.count * sizeof(Vtx));
-        D_800D24C8.frames[0] = func_10003C40(D_800D24C8.count * sizeof(GameBC510MorphVertex), 1, 0, 0);
-        // RULE-EXCEPTION: same-role reuse, target walks frame 0 here and frame 1 in the blend loop: $v0 holds both
+        D_800D24C8.shapes[0] = func_10003C40(D_800D24C8.count * sizeof(MorphVertex), 1, 0, 0);
+        // RULE-EXCEPTION: same-role reuse, target walks shape 0 here and shape 1 in the blend loop: $v0 holds both
         // pointers (sh at 0x15090C10, lh at 0x15090D04); using base here scores 315.
-        target = D_800D24C8.frames[0];
+        target = D_800D24C8.shapes[0];
         for (i = 0; i < D_800D24C8.count; i++) {
             target[i].pos[0] = vertices[i].v.ob[0];
             target[i].pos[1] = vertices[i].v.ob[1];
@@ -744,12 +651,12 @@ void func_1509093C(void) {
             target[i].color[3] = vertices[i].v.cn[3];
         }
         for (i = 1; i < 2; i++) {
-            func_1502B7F0((void **)&D_800D24C8.frames[i], 2, 0x18, i - 1);
+            func_1502B7F0((void **)&D_800D24C8.shapes[i], 2, 0x18, i - 1);
         }
     }
-    base = D_800D24C8.frames[0];
+    base = D_800D24C8.shapes[0];
     out = (Vtx *)D_800D24C8.buffers[D_800BE9C0];
-    target = D_800D24C8.frames[1];
+    target = D_800D24C8.shapes[1];
     blend = D_800D24C8.blend;
     for (i = 0; i < D_800D24C8.count; i++) {
         out[i].v.ob[0] = base[i].pos[0] + ((f32)target[i].pos[0] - base[i].pos[0]) * blend;
@@ -818,43 +725,41 @@ void func_1509093C(void) {
         }
     }
     if (level > 1440) {
-        D_800D24C8.ySpeed = 0.0f;
+        D_800D24C8.angleYSpeed = 0.0f;
     } else if (level > 1200) {
-        speed = fabsf(D_800D24C8.ySpeed);
+        speed = fabsf(D_800D24C8.angleYSpeed);
         if (speed < 0.6f) {
-            D_800D24C8.ySpeed = 0.6f;
+            D_800D24C8.angleYSpeed = 0.6f;
         }
     } else if (D_800D24C8.timer != 0) {
         s32 timer = D_800D24C8.timer - D_800BE9E4;
 
         if (timer <= 0) {
             timer = 0;
-            D_800D24C8.ySpeed = 0.2f;
-            D_800D24C8.y = D_800BE9E4 * D_800D24C8.ySpeed;
+            D_800D24C8.angleYSpeed = 0.2f;
+            D_800D24C8.angleY = D_800BE9E4 * D_800D24C8.angleYSpeed;
         }
         D_800D24C8.timer = timer;
     }
-    D_800D24C8.y += D_800D24C8.ySpeed * D_800BE9E4;
-    if (D_800D24C8.y > 2.0f) {
-        D_800D24C8.y = 4.0f - D_800D24C8.y;
-        D_800D24C8.ySpeed = -D_800D24C8.ySpeed;
-    } else if (D_800D24C8.y < -2.0f) {
-        D_800D24C8.y = -4.0f - D_800D24C8.y;
-        D_800D24C8.ySpeed = -D_800D24C8.ySpeed;
-    } else if (D_800D24C8.timer == 0 && level < 1200 && D_800D24C8.y >= 0.0f &&
-               D_800D24C8.y < D_800D24C8.ySpeed * D_800BE9E4) {
+    D_800D24C8.angleY += D_800D24C8.angleYSpeed * D_800BE9E4;
+    if (D_800D24C8.angleY > 2.0f) {
+        D_800D24C8.angleY = 4.0f - D_800D24C8.angleY;
+        D_800D24C8.angleYSpeed = -D_800D24C8.angleYSpeed;
+    } else if (D_800D24C8.angleY < -2.0f) {
+        D_800D24C8.angleY = -4.0f - D_800D24C8.angleY;
+        D_800D24C8.angleYSpeed = -D_800D24C8.angleYSpeed;
+    } else if (D_800D24C8.timer == 0 && level < 1200 && D_800D24C8.angleY >= 0.0f &&
+               D_800D24C8.angleY < D_800D24C8.angleYSpeed * D_800BE9E4) {
         D_800D24C8.timer = (func_150ADA20() & 0x3F) + 60;
-        D_800D24C8.y = 0.0f;
-        D_800D24C8.ySpeed = 0.0f;
+        D_800D24C8.angleY = 0.0f;
+        D_800D24C8.angleYSpeed = 0.0f;
     }
-    if (level >= 1440 && D_800D24C8.x > -22.0f) {
-        D_800D24C8.fieldA4 -= 0.25f * D_800BE9E4;
-        D_800D24C8.x += D_800D24C8.fieldA4;
+    if (level >= 1440 && D_800D24C8.angleX > -22.0f) {
+        D_800D24C8.angleXSpeed -= 0.25f * D_800BE9E4;
+        D_800D24C8.angleX += D_800D24C8.angleXSpeed;
     }
 }
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-extern u8 D_80083440[], D_800835C0[];
-extern Gfx D_80084160[], D_80084190[];
 
 Gfx *func_150911F4(Gfx *dl) {
     s32 address0, address1, address2, address3;
@@ -876,15 +781,15 @@ Gfx *func_150911F4(Gfx *dl) {
     } else {
         gSPSegment(dl++, 8, D_800835C0);
     }
-    y = -11.0f + D_800D24C8.y;
-    x = -1.0f - D_800D24C8.x;
-    func_15043D90((s32)(D_800D24C8.matrices + (D_800BE9C0 << 6)), x, y, 0.0f,
+    y = -11.0f + D_800D24C8.angleY;
+    x = -1.0f - D_800D24C8.angleX;
+    func_15043D90((s32)&D_800D24C8.matrices[D_800BE9C0], x, y, 0.0f,
                   scale, scale, scale, 667.0f, 152.0f, -1668.0f);
-    gSPMatrix(dl++, D_800D24C8.matrices + (D_800BE9C0 << 6), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    gSPMatrix(dl++, &D_800D24C8.matrices[D_800BE9C0], G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gDPSetFogColor(dl++, 0, 0, 0, 0xFF);
     gDPSetPrimColor(dl++, 0xF2, 0, 0, 0, 0, 0);
     gDPSetEnvColor(dl++, 0, 0, 0, D_800D24C8.alpha);
-    gSPSegment(dl++, 3, D_800D24C8.matrices + (D_800BE9C0 << 6));
+    gSPSegment(dl++, 3, &D_800D24C8.matrices[D_800BE9C0]);
     gSPSegment(dl++, 1, D_800D24C8.buffers[D_800BE9C0]);
     if (D_800D24C8.resources[0]) {
         address0 = func_1510D0EC(D_800D24C8.resources[0], &loaded, 3, 0);
@@ -907,7 +812,6 @@ Gfx *func_150911F4(Gfx *dl) {
     return dl;
 }
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern u8 D_D16[];
 
 Gfx *func_15091534(Gfx *arg0, s32 arg1, u8 *arg2) {
     s32 address;
@@ -930,12 +834,6 @@ Gfx *func_15091534(Gfx *arg0, s32 arg1, u8 *arg2) {
     }
     return arg0;
 }
-extern u8 D_8009DCC0[];
-extern u8 D_8009DCC4[];
-extern u8 D_8009DCCC[];
-extern u8 D_8009DCD4[];
-extern u8 D_8009DCD8[];
-extern u8 D_8009DCE0[];
 
 void func_150916B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 seconds;
@@ -970,38 +868,9 @@ void func_150916B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         func_15042D94(arg0 + 0x10, arg1, arg3, D_8009DCE0);
     }
 }
-/* func_150918EC: score record (0x84 stride) and track timing records. */
-typedef struct GameBC510Score {
-    u8 pad00[0x1C];
-    s32 unk1C;
-    s32 unk20;
-    u8 pad24[3];
-    s8 unk27;
-    u8 pad28[0x5C];
-} GameBC510Score;
 
-
-typedef struct GameBC510Lap {
-    u8 pad00[0x46];
-    s16 laps[4];
-} GameBC510Lap;
 
 s32 func_150859AC(s16, s16);
-extern s32 D_80082FA0;
-extern s8 D_80087270[];
-extern GameBC510Score *D_800872A0;
-extern s8 D_8008FD8C;
-extern s8 D_8008FD90;
-extern u16 D_8008FDBC;
-extern u16 D_8008FDC0;
-extern GameBC510Lap *D_8008FDD4;
-extern u8 D_8009DCE8[], D_8009DCEC[], D_8009DCF4[], D_8009DCF8[];
-extern u8 D_800BEAC1;
-extern s8 D_800E0AC0[];
-extern u8 **D_800E0BD8;
-extern s8 D_800E0BE7;
-extern u8 D_CF1[], D_CF2[], D_D13[], D_D14[];
-extern u8 D_800873B4[], D_800873BC[], D_800873C4[], D_800873C8[];
 /*
  * D_80087390 opens this unit's .data; the four zero bytes at 0x800873B0 are the initializer of the local bars, which
  * func_150918EC copies whole into its frame (0x15091920). The tables at the end of this file complete the section.
@@ -1111,7 +980,7 @@ Gfx *func_150918EC(Gfx *dl) {
                     if (D_8008FE1C != 1.0f) {
                         x -= 8;
                     }
-                    func_15042D94(x, top, 0x41, D_8009DCE8, D_8008FDD4->laps[i]);
+                    func_15042D94(x, top, 0x41, D_8009DCE8, D_8008FDD4->scores[i]);
                 }
                 if (D_8008FDC0 & 0x800) {
                     x = (width >> 1) + left + 0x10;
@@ -1415,16 +1284,16 @@ Gfx *func_150918EC(Gfx *dl) {
         for (i = 0; i <= D_80082FA0; i++) {
             y = (s32)D_800BE628[i].top + 5;
             func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
-            if (D_800872A0[i].unk20 > 0) {
+            if (D_800872A0[i].lastTime > 0) {
                 x = D_800BE628[i].left;
-                func_150916B4(x + 0x17, y + 0x19, D_800872A0[i].unk20, 0xC0);
+                func_150916B4(x + 0x17, y + 0x19, D_800872A0[i].lastTime, 0xC0);
             }
             x = (s32)D_800BE628[i].left + (width >> 1);
-            lap = D_800872A0[i].unk27 + 1;
+            lap = D_800872A0[i].lap + 1;
             if (lap <= total) {
                 func_15042D94(x, y, 0xC1, D_8009DCF4, D_800E0BD8[D_800E0AC0[i] + 8]);
                 func_15042D94((s32)D_800BE628[i].left + 0x1D, y + 0xE, 0xC1, D_8009DCF8, lap, total);
-                func_150916B4(x, (s32)D_800BE628[i].bottom - 0xC, D_800872A0[i].unk1C, 0xC0);
+                func_150916B4(x, (s32)D_800BE628[i].bottom - 0xC, D_800872A0[i].elapsed, 0xC0);
             }
         }
     }
@@ -1507,7 +1376,6 @@ Gfx *func_150918EC(Gfx *dl) {
 }
 /* Call context: func_15093878: unique active project prototype */
 void func_15093878(void);
-extern u8 D_800D2458;
 
 /* Descriptive role: timer_display_set_enabled.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
@@ -1524,8 +1392,6 @@ void func_15093818(s32 enabled) {
 }
 extern void *func_10003C40(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 func_1518C900(s32 arg0);
-extern s32 D_800D2448;
-extern Mtx *D_800D244C;
 
 /* Descriptive role: timer_display_init.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
@@ -1535,10 +1401,7 @@ void func_15093878(void) {
     D_800D244C = func_10003C40(0x80, 1, 1, 0);
 }
 void func_150A7D00(volatile s64 *, f32, f32, f32);
-extern u8 D_11AD;
-extern s32 D_800D2450;
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 Gfx *func_150938BC(Gfx *dl) {
     // RULE-EXCEPTION: constant-only locals, the reference converts them at run time (0x15093A88 li $t7,0x78 ... cvt.s.w); literal arguments score 1810
     s32 x = 0x78;
@@ -1572,11 +1435,6 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 s32 func_150859AC(s16, s16);
 u8 func_15085DA8(f32);
-extern s8 D_8008FD8C;
-extern s8 D_8008FD90;
-extern u8 D_800AB62C[];
-extern u16 D_800E0BCC;
-extern u8 D_CF2[];
 
 Gfx *func_15093B58(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
     s32 texture;

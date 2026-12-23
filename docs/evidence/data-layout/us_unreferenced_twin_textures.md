@@ -48,7 +48,7 @@ How the consumers fix format and dimensions:
 
 - **CPU descriptors** (1027, 3202, 1209, 1210). The table at `0x80090B60`
   holds 207 twelve-byte records `{pointer, count, flags, width, height, format,
-  size}` (`GameC2350Input` in `src/game/game_C2350.c`). The four records read
+  size}` (`TextureSource` in `include/types.h`). The four records read
   `{→1027, 1, 0, 16, 64, 0, 3}`, `{→3202, 1, 0, 32, 32, 0, 3}`,
   `{→1209, 1, 0, 64, 64, 3, 1}` and `{→1210, 1, 0, 64, 64, 3, 1}`
   (`G_IM_FMT_RGBA`/`G_IM_SIZ_32b` and `G_IM_FMT_IA`/`G_IM_SIZ_8b`,

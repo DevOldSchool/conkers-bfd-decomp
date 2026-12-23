@@ -338,6 +338,30 @@ static int DirectiveIs( const char *text, const char *directive ) {
 
 /*
 ================
+IsPlainName
+
+True when a macro definition, read from just after its name, replaces the
+name with one other identifier and nothing else.
+================
+*/
+static int IsPlainName( const char *text ) {
+    while ( isspace( (unsigned char)*text ) || *text == '\\' ) {
+        text++;
+    }
+    if ( !isalpha( (unsigned char)*text ) && *text != '_' ) {
+        return 0;
+    }
+    while ( isalnum( (unsigned char)*text ) || *text == '_' ) {
+        text++;
+    }
+    while ( isspace( (unsigned char)*text ) || *text == '\\' ) {
+        text++;
+    }
+    return !*text;
+}
+
+/*
+================
 IsDisabledIf
 
 True for `#if 0`.
@@ -1166,7 +1190,8 @@ static void RecordAggregate( unit_t *unit, int unitIndex, int keyword, int open,
 RecordExternNames
 
 Records the variable names an `extern` declaration (first .. last) declares.
-Function prototypes are skipped; function-pointer variables are recorded.
+Function prototypes are skipped; function-pointer variables are recorded,
+their parameter lists are not.
 ================
 */
 static void RecordExternNames( const unit_t *unit, int first, int last, name_list_t *names ) {
@@ -1178,6 +1203,10 @@ static void RecordExternNames( const unit_t *unit, int first, int last, name_lis
 
         if ( Is( token, "{" ) ) {
             i = MatchClose( unit, i );
+            continue;
+        }
+        if ( Is( token, "(" ) && !Is( &unit->tokens[NextCode( unit, i )], "*" ) ) {
+            i = MatchClose( unit, i );      // a parameter list; '(*name' holds the declarator
             continue;
         }
         if ( token->kind != TOK_IDENT ) {
@@ -1280,7 +1309,7 @@ One tab-separated row per declaration, for tools that edit declarations:
   D  path  line  static  name  declaration
   T  path  type-name
   P  path  function-name
-  M  path  macro-name
+  M  path  name  role
 
 E rows are `extern` variable declarations (scope `file` or `block`).  `clean`
 is 1 when the declaration's lines hold nothing else but an optional trailing
@@ -1288,7 +1317,10 @@ comment, `conditional` when it sits inside an #if.  The declaration is the
 normalized token text without `extern` and the final ';'.  D rows are
 file-scope variable definitions, T rows the type names a file defines, P rows
 functions it declares or defines, M rows the identifiers a macro definition
-names (the macro and its replacement).
+names (the macro and its replacement).  An M row's role is `alias` for the
+macro itself and for a replacement that is nothing but that one name, so that
+the macro can stand in a declaration of it, and `uses` for a name inside a
+larger replacement.
 
 ===============================================================================
 */
@@ -1508,6 +1540,9 @@ static void ListDefinition( const unit_t *unit, int first, int last ) {
             while ( end < last && !Is( &unit->tokens[NextCode( unit, end )], "=" )
                 && !Is( &unit->tokens[NextCode( unit, end )], ";" ) && !Is( &unit->tokens[NextCode( unit, end )], "," ) ) {
                 end = NextCode( unit, end );
+                if ( Is( &unit->tokens[end], "(" ) ) {
+                    end = MatchClose( unit, end );      // commas in a parameter list do not end it
+                }
             }
             while ( start < i && ( Is( &unit->tokens[start], "static" ) || Is( &unit->tokens[start], "extern" ) ) ) {
                 start = NextCode( unit, start );
@@ -2983,12 +3018,16 @@ int main( int argc, char **argv ) {
             for ( i = 0; i < unit->numTokens; i++ ) {
                 const char *p = unit->tokens[i].text;
                 const char *start;
+                int         named;
+                int         aliases;
 
                 if ( unit->tokens[i].kind != TOK_PP || !DirectiveIs( p, "define" ) ) {
                     continue;
                 }
-                // the macro's name and every identifier in its replacement
+                // the macro's name, then every identifier in its parameters and replacement
                 p = strstr( p, "define" ) + 6;
+                named = 0;
+                aliases = 0;
                 while ( *p ) {
                     if ( !isalpha( (unsigned char)*p ) && *p != '_' ) {
                         p++;
@@ -2996,7 +3035,12 @@ int main( int argc, char **argv ) {
                     }
                     for ( start = p; isalnum( (unsigned char)*p ) || *p == '_'; p++ ) {
                     }
-                    printf( "M\t%s\t%.*s\n", unit->path, (int)( p - start ), start );
+                    if ( !named ) {
+                        aliases = IsPlainName( p );
+                    }
+                    printf( "M\t%s\t%.*s\t%s\n", unit->path, (int)( p - start ), start,
+                        !named || aliases ? "alias" : "uses" );
+                    named = 1;
                 }
             }
         }

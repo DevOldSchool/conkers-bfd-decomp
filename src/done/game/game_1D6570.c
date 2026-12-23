@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1D6570.c
@@ -295,11 +296,9 @@ void func_151A9634(Game1D6570Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
         func_10022EC0((u8 *)result + 0x160, &payload, 8);
     }
 }
-typedef void (*Game1D6570ParticleCallback)(f32 *, f32 *, s32, u8, s32);
 f32 func_150ADA68(void);
 void func_1514373C(f32, f32, f32 *, f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
-extern Game1D6570ParticleCallback D_8008FA60[];
 
 void func_151A9834(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3,
                     s32 arg4, u8 arg5, s32 arg6, u8 arg7, s32 arg8) {

@@ -39,7 +39,7 @@ void func_150B0A60(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4, s
     *(f32 *)((u8 *)arg4 + 4) += *(f32 *)((u8 *)arg1 + 0x118);
     *(f32 *)((u8 *)arg4 + 8) += *(f32 *)((u8 *)arg0 + 0x1C);
 }
-extern void func_150B0C58(void *arg0, u8 arg1, s32 arg2);
+extern void func_150B0C58(struct127 *arg0, u8 arg1, s32 arg2);
 
 void func_150B0C34(void *arg0) {
     func_150B0C58(arg0, 0xFF, 1);
@@ -52,12 +52,12 @@ typedef struct GameDDF10B0C58Packet {
     f32 value;
 } GameDDF10B0C58Packet;
 
-void func_150B0C58(void *arg0, u8 arg1, s32 arg2) {
+void func_150B0C58(struct127 *arg0, u8 arg1, s32 arg2) {
     GameDDF10B0C58Packet packet;
     u8 *temp_v0;
 
     packet.owner = arg0;
-    packet.type = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.type = arg0->unique_id;
     packet.value = 0.0f;
     temp_v0 = func_15149130(0x12C, -1, 0x58, -1, 0, 0x43, 0xC, arg1, arg2);
     if (temp_v0 != 0) {

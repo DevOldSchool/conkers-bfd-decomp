@@ -12,7 +12,6 @@ void func_15145A50(u8 *);
 void func_10010154(s32, void *, s32, s32, s32);
 void func_1507CD64(void *, s32);
 void func_151951E0(u8 *);
-extern u8 *D_800DBEF4;
 
 void func_150D0E90(s32 arg0) {
     s32 i;
@@ -25,14 +24,14 @@ void func_150D0E90(s32 arg0) {
     i = 0;
     if (D_800CC2D0[0].unk31C->unk120 == 0) {
         do {
-            index = ((u8 *)func_151149AC(0xFA - i) - D_800DBEF4) / 160;
+            index = (PlacedObject *)func_151149AC(0xFA - i) - D_800DBEF4;
             if (D_800DBF94[index] & 1) {
                 func_151951E0((u8 *)D_800CC2D0);
                 func_10010154(0x627, D_800CC2D0, 0x7FFF, 0xC8, 0x2BC);
             }
             i++;
         } while (i != 3);
-        index = ((u8 *)func_151149AC(0xFB) - D_800DBEF4) / 160;
+        index = (PlacedObject *)func_151149AC(0xFB) - D_800DBEF4;
         if (D_800DBF94[index] & 1) {
             func_10010154(0x627, D_800CC2D0, 0x7FFF, 0xC8, 0x2BC);
             func_15136C3C(D_800CC2D0, 1, 1, 1, 1, 0, 0xFF, 1);

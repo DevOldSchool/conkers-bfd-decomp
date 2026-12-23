@@ -15,7 +15,7 @@ void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 func_1505A630(f32, f32, s32);
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 
-void func_150B10F0(u8 *arg0) {
+void func_150B10F0(struct127 *arg0) {
     f32 temp_fv0;
     f32 sp50;
     f32 sp4C;
@@ -25,14 +25,14 @@ void func_150B10F0(u8 *arg0) {
     f32 temp_fv1;
     s32 temp_v1;
 
-    *(f32 *)((u8 *)arg0 + 0x174) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)arg0 + 0x178) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
-    *(s8 *)((u8 *)arg0 + 0x125) = 0x64;
-    *(f32 *)((u8 *)arg0 + 0x40) = (f32) ((f32) (s16) (*(u16 *)((u8 *)arg0 + 0x7A) + 0x4000) * 0.005493164f);
+    arg0->unk_174 = arg0->x_position;
+    arg0->unk_178 = arg0->z_position;
+    arg0->immune = 0x64;
+    arg0->unk40 = ((f32)(s16)(arg0->unk7A + 0x4000) * 0.005493164f);
     if (func_1505A6F8(D_800CC2D0, arg0) < 1100.0f) {
         temp_fv0 = func_1505A6F8(arg0, D_800CC2D0);
         temp_ft4 = temp_fv0;
-        temp_fv1 = *(f32 *)((u8 *)arg0 + 0x18) - D_800CC2D0[0].y_position;
+        temp_fv1 = arg0->y_position - D_800CC2D0[0].y_position;
         if (temp_fv1 < 0.0f) {
             temp_fv1 = 1000.0f;
         } else {
@@ -40,7 +40,7 @@ void func_150B10F0(u8 *arg0) {
         }
         if ((temp_fv0 < temp_fv1) && (D_800CC2D0[0].in_water == 1)) {
             temp_fv0_2 = 1100.0f - temp_ft4;
-            temp_v1 = func_1505A630(*(f32 *)((u8 *)arg0 + 0x174) - D_800CC2D0[0].x_position, D_800CC2D0[0].z_position - *(f32 *)((u8 *)arg0 + 0x178), 0) & 0xFFFF;
+            temp_v1 = func_1505A630(arg0->unk_174 - D_800CC2D0[0].x_position, D_800CC2D0[0].z_position - arg0->unk_178, 0) & 0xFFFF;
             if (850.0f < temp_fv0_2) {
                 D_800CC2E8 = D_800CC2D0[0].y_position - ((temp_fv0_2 - 820.0f) * 0.09f * D_800D1550);
             }
@@ -49,7 +49,7 @@ void func_150B10F0(u8 *arg0) {
             D_800CC2D0[0].unk168 = sp4C;
         }
     }
-    func_1505E650(arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
+    func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 void func_1502178C(void *, s32, s32);
 s32 func_150535F4(u8 *);
@@ -57,49 +57,41 @@ void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
 void func_15056B08(u8 *);
 void func_15059140(u8 *);
 
-void func_150B12FC(u8 *arg0) {
+void func_150B12FC(struct127 *arg0) {
     s16 delta;
     s16 original;
     f32 target;
 
-    original = *(s16 *)(arg0 + 0x76);
-    arg0[0x80] = 0xA;
+    original = arg0->unk76;
+    arg0->unk80 = 0xA;
     {
-        f32 height = (f32)D_800D2104[arg0[0x13F]][0].y;
+        f32 height = (f32)D_800D2104[arg0->unk13F]->y;
 
         func_15058EA4(arg0, height, 1.0f, height, -0.7f, 12.0f, -16.0f);
     }
-    func_15056B08(arg0);
-    original -= *(u16 *)(arg0 + 0x76);
+    func_15056B08((u8 *)arg0);
+    original -= arg0->unk76;
     delta = original * 6;
-    target = ((f32)delta * 0.00390625f) - *(f32 *)(arg0 + 0xC4);
+    target = ((f32)delta * 0.00390625f) - arg0->unkC4;
     if (target > 6.0f) {
         target = 6.0f;
     } else if (target < -6.0f) {
         target = -6.0f;
     }
     {
-        f32 current = *(f32 *)(arg0 + 0x148);
+        f32 current = arg0->unk148;
 
-        *(f32 *)(arg0 + 0x148) += (target - current) * 0.05f;
-        *(f32 *)(arg0 + 0xC4) += *(f32 *)(arg0 + 0x148);
+        arg0->unk148 += (target - current) * 0.05f;
+        arg0->unkC4 += arg0->unk148;
     }
-    *(f32 *)(arg0 + 0x40) = (f32)(s16)(*(u16 *)(arg0 + 0x7A) + 0x4000) * 0.005493164f;
-    func_15059140(arg0);
-    if (func_150535F4(arg0) == 0) {
+    arg0->unk40 = (f32)(s16)(arg0->unk7A + 0x4000) * 0.005493164f;
+    func_15059140((u8 *)arg0);
+    if (func_150535F4((u8 *)arg0) == 0) {
         func_1502178C(arg0, 0, -1);
     }
 }
 void func_15052760(void *, s16);
 void func_150585F0(u8 *, f32);
-extern u8 *D_800D20FC;
-
-/* 0x30-byte records behind D_800D20FC (y at 0x8, as in Game43B20Source). */
-typedef struct GameDE5A0Track {
-    u8 pad0[8];
-    s16 y;
-    u8 padA[0x26];
-} GameDE5A0Track;
 
 void func_150B1484(u8 *arg0) {
     u16 original;
@@ -112,7 +104,7 @@ void func_150B1484(u8 *arg0) {
     if (arg0[0x104] == 0) {
         f32 height;
 
-        height = (f32)((GameDE5A0Track *)D_800D20FC)[arg0[0x13F]].y + 210.0f;
+        height = (f32)D_800D20FC[arg0[0x13F]].y + 210.0f;
         if (!(*(u16 *)(arg0 + 0x22C) & 8)) {
             if (arg0[0x223] != 3) {
                 *(f32 *)(arg0 + 0xB8) = *(f32 *)(arg0 + 0x20) * -0.5f;
@@ -239,7 +231,7 @@ typedef struct {
     u8 unknown36[2];
 } GameDE5A0Particle;
 
-void func_150B19E0(u8 *arg0) {
+void func_150B19E0(struct127 *arg0) {
     f32 target;
     f32 radius;
     f32 speed;
@@ -250,48 +242,48 @@ void func_150B19E0(u8 *arg0) {
     u8 angle;
 
     target = 0.0f;
-    arg0[0xB0] = 0x19;
-    *(s32 *)(arg0 + 0xF8) &= ~4;
-    arg0[0x13C] = 0;
-    *(s32 *)(arg0 + 0xF8) |= 0x80;
-    if (*(f32 *)(arg0 + 0x3C) > 1.0f) {
-        *(s32 *)(arg0 + 0xF8) |= 4;
+    arg0->unkB0 = 0x19;
+    arg0->unkF8 &= ~4;
+    arg0->unk13C = 0;
+    arg0->unkF8 |= 0x80;
+    if (arg0->xz_velocity > 1.0f) {
+        arg0->unkF8 |= 4;
     }
-    random = *(s32 *)(arg0 + 0x25C);
-    arg0[0x104] = 10;
-    arg0[0x239] = 3;
-    *(s32 *)(arg0 + 0xFC) = 0xA7;
-    arg0[0x80] = 1;
+    random = arg0->unk25C;
+    arg0->stunned = 10;
+    arg0->unk239 = 3;
+    arg0->unkFC = 0xA7;
+    arg0->unk80 = 1;
     if (random & 0x40) {
-        *(s32 *)(arg0 + 0x25C) = random & ~0x40;
-        *(f32 *)(arg0 + 0x2C) = D_800CC2E4;
-        *(f32 *)(arg0 + 0x34) = D_800CC2EC;
+        arg0->unk25C = random & ~0x40;
+        arg0->old_x_position = D_800CC2E4;
+        arg0->old_z_position = D_800CC2EC;
     }
-    if (arg0[0x13D] != 0) {
-        func_150562FC(arg0);
-        if ((D_800B86A4[arg0[0x13D] * 0x32C] == 0 || (D_800CC250 & 4)) && *(u16 *)(arg0 + 0x21C) >= 9) {
+    if (arg0->unk13D != 0) {
+        func_150562FC((u8 *)arg0);
+        if ((D_800B86A4[arg0->unk13D * 0x32C] == 0 || (D_800CC250 & 4)) && arg0->unk21C >= 9) {
             target = -20.0f;
         }
     }
-    *(f32 *)(arg0 + 0xB8) += (target - *(f32 *)(arg0 + 0xB8)) * 0.2f;
-    *(f32 *)(arg0 + 0x40) = (f32)(s16)(*(u16 *)(arg0 + 0x7A) + 0x4000) * 0.005493164f;
-    func_15059140(arg0);
-    func_150597FC(arg0);
+    arg0->unkB8 += (target - arg0->unkB8) * 0.2f;
+    arg0->unk40 = (f32)(s16)(arg0->unk7A + 0x4000) * 0.005493164f;
+    func_15059140((u8 *)arg0);
+    func_150597FC((u8 *)arg0);
     target = 0.0f;
-    func_1505E650(arg0, 0, 1.0f, 0.0f, target, target, 0);
+    func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, target, target, 0);
     func_1502178C(arg0, 0, -1);
-    if (arg0[0x13D] != 0 && (func_150ADA20() & 0xFF) < 40U) {
+    if (arg0->unk13D != 0 && (func_150ADA20() & 0xFF) < 40U) {
         cosine = (f32)(func_150ADA20() % 40U);
-        radius = *(f32 *)(arg0 + 0x14C) * cosine;
+        radius = arg0->xz_scale * cosine;
         angle = func_150ADA20();
         sine = func_150489B0(angle);
         cosine = func_15048A40(angle);
         particle.field0C = 0;
         particle.field0E = 0;
         particle.resource = D_8008CAE0;
-        particle.x = *(f32 *)(arg0 + 0x14) + sine * radius;
-        particle.y = *(f32 *)(arg0 + 0x18);
-        particle.z = *(f32 *)(arg0 + 0x1C) + cosine * radius;
+        particle.x = arg0->x_position + sine * radius;
+        particle.y = arg0->y_position;
+        particle.z = arg0->z_position + cosine * radius;
         func_1510F800(0);
         particle.surface = func_1510F8D8(particle.x, particle.y, particle.z, 0);
         angle = D_800CC2D0[0].unk76 >> 8;

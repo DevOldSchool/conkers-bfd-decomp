@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_177B50.c
@@ -24,17 +25,10 @@ typedef struct Game177B50Beam {
     u8 *buffers[1];
 } Game177B50Beam;
 
-typedef struct Game177B50Camera {
-    u8 unknown0[0x2F8];
-    Vec3f position;
-    u8 unknown304[0x69C];
-} Game177B50Camera;
-
 void *func_10022EC0(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern Game177B50Camera *D_800DBFF0;
 
 void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
     Game177B50Vertex *vertices;

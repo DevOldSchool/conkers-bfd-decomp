@@ -33,7 +33,7 @@ void func_150F26A0(u8 *actor) {
             if (actor[0x3E8] == 0) {
                 if (0.5f * *(f32 *)(actor + 0x374) <
                     *(f32 *)(actor + 0x370) - *(f32 *)(actor + 0x374)) {
-                    func_15128774((struct CameraCameraTargetState *) actor, *(struct127 **)(actor + 0x3D0));
+                    func_15128774((struct108 *)actor, *(struct127 **)(actor + 0x3D0));
                 }
             }
         }

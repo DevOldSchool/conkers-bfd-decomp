@@ -1,5 +1,6 @@
 #include "types.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_C98F0.c
@@ -142,23 +143,22 @@ s32 func_1509C7C8(s32 arg0, s32 arg1, s32 arg2) {
 void func_15022190(s16, s16, s16, f32);
 void func_150221E8(s16, s16, s16, f32);
 s32 *func_1505EEF4(s32);
-extern void *D_800DBFF0;
 
 void func_1509C8FC(s32 arg0, s32 arg1) {
     f32 var_fv0;
-    void *temp_v0;
+    struct127 *temp_v0;
 
-    temp_v0 = func_1505EEF4(arg0 & 0xFFF);
+    temp_v0 = (struct127 *)func_1505EEF4(arg0 & 0xFFF);
     if (temp_v0 != 0) {
-        if (*(s32 *)((u8 *)D_800DBFF0 + 0x2C) & 0x100) {
-            var_fv0 = *(f32 *)((u8 *)D_800DBFF0 + 0x760);
+        if (D_800DBFF0->unk2C & 0x100) {
+            var_fv0 = D_800DBFF0->unk_760;
         } else {
-            var_fv0 = *(f32 *)((u8 *)D_800DBFF0 + 0x37C);
+            var_fv0 = D_800DBFF0->unk37C;
         }
         if (arg1 != 0) {
-            func_150221E8((s16) (s32) *(f32 *)((u8 *)temp_v0 + 0x14), (s16) (s32) *(f32 *)((u8 *)temp_v0 + 0x18), (s16) (s32) *(f32 *)((u8 *)temp_v0 + 0x1C), var_fv0 + 180.0f);
+            func_150221E8((s16)(s32)temp_v0->x_position, (s16)(s32)temp_v0->y_position, (s16)(s32)temp_v0->z_position, var_fv0 + 180.0f);
             return;
         }
-        func_15022190((s16) (s32) *(f32 *)((u8 *)temp_v0 + 0x14), (s16) (s32) *(f32 *)((u8 *)temp_v0 + 0x18), (s16) (s32) *(f32 *)((u8 *)temp_v0 + 0x1C), var_fv0 + 180.0f);
+        func_15022190((s16)(s32)temp_v0->x_position, (s16)(s32)temp_v0->y_position, (s16)(s32)temp_v0->z_position, var_fv0 + 180.0f);
     }
 }

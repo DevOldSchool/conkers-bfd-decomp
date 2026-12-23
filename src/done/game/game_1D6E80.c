@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1D6E80.c
@@ -11,19 +12,19 @@ s32 func_15045800(Vec3f *, u16, f32, void *);
 void func_151ABE40(Vec3f *, void *, s32, s32, s32);
 
 void func_151A99D0(void *arg0) {
-    u8 *object;
+    struct127 *object;
 
-    object = *(u8 **)((u8 *)arg0 + 0x18);
+    object = *(struct127 **)((u8 *)arg0 + 0x18);
     {
         Vec3f position;
 
-        position.x = *(f32 *)(object + 0x14);
-        if (D_800A8F74 < *(f32 *)(object + 0x118)) {
-            position.y = *(f32 *)(object + 0x118) + 100.0f;
+        position.x = object->x_position;
+        if (D_800A8F74 < object->unk118) {
+            position.y = object->unk118 + 100.0f;
         } else {
-            position.y = *(f32 *)(object + 0x18) + 150.0f;
+            position.y = object->y_position + 150.0f;
         }
-        position.z = *(f32 *)(object + 0x1C);
+        position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
             position.y = *(f32 *)((u8 *)arg0 + 0x34);
             func_151ABE40(&position, (u8 *)arg0 + 0x34, 3, *(u8 *)((u8 *)arg0 + 0xC),
@@ -35,21 +36,21 @@ void func_10010FFC(s32, s32, s32, s32, s32, void *);
 void func_151ABE00(void *);
 
 void func_151A9AA4(void *arg0) {
-    u8 *object;
+    struct127 *object;
 
-    object = *(u8 **)((u8 *)arg0 + 0x18);
+    object = *(struct127 **)((u8 *)arg0 + 0x18);
     {
         Vec3f position;
         f32 height;
 
-        position.x = *(f32 *)(object + 0x14);
-        height = *(f32 *)(object + 0x118);
+        position.x = object->x_position;
+        height = object->unk118;
         if (D_800A8F78 < height) {
             position.y = height + 100.0f;
         } else {
-            position.y = *(f32 *)(object + 0x18) + 150.0f;
+            position.y = object->y_position + 150.0f;
         }
-        position.z = *(f32 *)(object + 0x1C);
+        position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
             position.y = *(f32 *)((u8 *)arg0 + 0x34);
             func_151ABE40(&position, (u8 *)arg0 + 0x34, 3, *(u8 *)((u8 *)arg0 + 0xC),
@@ -61,21 +62,21 @@ void func_151A9AA4(void *arg0) {
 }
 
 void func_151A9BA0(void *arg0) {
-    u8 *object;
+    struct127 *object;
 
-    object = *(u8 **)((u8 *)arg0 + 0x18);
+    object = *(struct127 **)((u8 *)arg0 + 0x18);
     {
         Vec3f position;
         f32 height;
 
-        position.x = *(f32 *)(object + 0x14);
-        height = *(f32 *)(object + 0x118);
+        position.x = object->x_position;
+        height = object->unk118;
         if (D_800A8F7C < height) {
             position.y = height + 100.0f;
         } else {
-            position.y = *(f32 *)(object + 0x18) + 150.0f;
+            position.y = object->y_position + 150.0f;
         }
-        position.z = *(f32 *)(object + 0x1C);
+        position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
             position.y = *(f32 *)((u8 *)arg0 + 0x34);
             func_151ABE40(&position, (u8 *)arg0 + 0x34, 1, *(u8 *)((u8 *)arg0 + 0xC),
@@ -84,21 +85,21 @@ void func_151A9BA0(void *arg0) {
         }
     }
 }
-void func_151AA264(void *, void *);
+void func_151AA264(struct127 *, void *);
 
 void func_151A9CA0(void *arg0) {
-    u8 *object;
+    struct127 *object;
     Vec3f position;
 
-    object = *(u8 **)((u8 *)arg0 + 0x18);
-    if ((*(u8 **)(object + 0x31C) == 0) || (*(u8 *)(*(u8 **)(object + 0x31C) + 0x95) == 0)) {
-        position.x = *(f32 *)(object + 0x14);
-        if (D_800A8F80 < *(f32 *)(object + 0x118)) {
-            position.y = *(f32 *)(object + 0x118) + 100.0f;
+    object = *(struct127 **)((u8 *)arg0 + 0x18);
+    if ((object->unk31C == 0) || (object->unk31C->unk95 == 0)) {
+        position.x = object->x_position;
+        if (D_800A8F80 < object->unk118) {
+            position.y = object->unk118 + 100.0f;
         } else {
-            position.y = *(f32 *)(object + 0x18) + 150.0f;
+            position.y = object->y_position + 150.0f;
         }
-        position.z = *(f32 *)(object + 0x1C);
+        position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
             position.y = *(f32 *)((u8 *)arg0 + 0x34);
             func_151ABE40(&position, (u8 *)arg0 + 0x34, 1,
@@ -112,21 +113,21 @@ void func_151A9CA0(void *arg0) {
 }
 
 void func_151A9DC0(void *arg0) {
-    u8 *object;
+    struct127 *object;
 
-    object = *(u8 **)((u8 *)arg0 + 0x18);
+    object = *(struct127 **)((u8 *)arg0 + 0x18);
     {
         Vec3f position;
         f32 height;
 
-        position.x = *(f32 *)(object + 0x14);
-        height = *(f32 *)(object + 0x118);
+        position.x = object->x_position;
+        height = object->unk118;
         if (D_800A8F84 < height) {
             position.y = height + 100.0f;
         } else {
-            position.y = *(f32 *)(object + 0x18) + 150.0f;
+            position.y = object->y_position + 150.0f;
         }
-        position.z = *(f32 *)(object + 0x1C);
+        position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
             position.y = *(f32 *)((u8 *)arg0 + 0x34);
             func_151ABE40(&position, (u8 *)arg0 + 0x34, 2, *(u8 *)((u8 *)arg0 + 0xC),
@@ -135,24 +136,24 @@ void func_151A9DC0(void *arg0) {
         }
     }
 }
-void func_151AA264(void *, void *);
+void func_151AA264(struct127 *, void *);
 
 void func_151A9EC0(void *arg0) {
-    u8 *object;
+    struct127 *object;
 
-    object = *(u8 **)((u8 *)arg0 + 0x18);
+    object = *(struct127 **)((u8 *)arg0 + 0x18);
     {
         Vec3f position;
         f32 height;
 
-        position.x = *(f32 *)(object + 0x14);
-        height = *(f32 *)(object + 0x118);
+        position.x = object->x_position;
+        height = object->unk118;
         if (D_800A8F88 < height) {
             position.y = height + 100.0f;
         } else {
-            position.y = *(f32 *)(object + 0x18) + 150.0f;
+            position.y = object->y_position + 150.0f;
         }
-        position.z = *(f32 *)(object + 0x1C);
+        position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
             position.y = *(f32 *)((u8 *)arg0 + 0x34);
             func_151ABE40(&position, (u8 *)arg0 + 0x34, 2, *(u8 *)((u8 *)arg0 + 0xC),
@@ -165,19 +166,19 @@ void func_151A9EC0(void *arg0) {
 }
 
 void func_151A9FC8(void *arg0) {
-    u8 *object;
+    struct127 *object;
 
-    object = *(u8 **)((u8 *)arg0 + 0x18);
+    object = *(struct127 **)((u8 *)arg0 + 0x18);
     {
         Vec3f position;
 
-        position.x = *(f32 *)(object + 0x14);
-        if (D_800A8F8C < *(f32 *)(object + 0x118)) {
-            position.y = *(f32 *)(object + 0x118) + 100.0f;
+        position.x = object->x_position;
+        if (D_800A8F8C < object->unk118) {
+            position.y = object->unk118 + 100.0f;
         } else {
-            position.y = *(f32 *)(object + 0x18) + 150.0f;
+            position.y = object->y_position + 150.0f;
         }
-        position.z = *(f32 *)(object + 0x1C);
+        position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
             position.y = *(f32 *)((u8 *)arg0 + 0x34);
             func_151ABE40(&position, (u8 *)arg0 + 0x34, 4, *(u8 *)((u8 *)arg0 + 0xC),
@@ -187,19 +188,19 @@ void func_151A9FC8(void *arg0) {
 }
 
 void func_151AA09C(void *arg0) {
-    u8 *object;
+    struct127 *object;
 
-    object = *(u8 **)((u8 *)arg0 + 0x18);
+    object = *(struct127 **)((u8 *)arg0 + 0x18);
     {
         Vec3f position;
 
-        position.x = *(f32 *)(object + 0x14);
-        if (D_800A8F90 < *(f32 *)(object + 0x118)) {
-            position.y = *(f32 *)(object + 0x118) + 100.0f;
+        position.x = object->x_position;
+        if (D_800A8F90 < object->unk118) {
+            position.y = object->unk118 + 100.0f;
         } else {
-            position.y = *(f32 *)(object + 0x18) + 150.0f;
+            position.y = object->y_position + 150.0f;
         }
-        position.z = *(f32 *)(object + 0x1C);
+        position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
             position.y = *(f32 *)((u8 *)arg0 + 0x34);
             func_151ABE40(&position, (u8 *)arg0 + 0x34, 4, *(u8 *)((u8 *)arg0 + 0xC),
@@ -248,7 +249,7 @@ void func_151AA210(Game1D6E80State *arg0) {
     func_1519F3B8(arg0);
 }
 
-void func_151AA264(void *arg0, void *arg1) {
+void func_151AA264(struct127 *arg0, void *arg1) {
     struct {
         s32 field00;
         s32 field04;
@@ -268,7 +269,7 @@ void func_151AA264(void *arg0, void *arg1) {
     if (*(u8 *)((u8 *)arg1 + 0x1C) & 1) {
         packet.field00 = 0;
         packet.field04 = 0;
-        packet.field08 = *(u8 *)((u8 *)arg0 + 0x3B);
+        packet.field08 = arg0->unique_id;
         packet.owner = arg0;
         packet.field10 = 1;
         packet.vector14.x = 0.0f;
@@ -291,11 +292,11 @@ void func_151AA30C(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
                    f32 arg4, s32 arg5, void *arg6) {
     f32 position[3];
     f32 velocity[3];
-    void *object;
+    struct127 *object;
     s32 reference;
 
     object = *(void **)((u8 *)arg6 + 0x1C);
-    if (*(f32 *)((u8 *)object + 0x118) < arg1) {
+    if (object->unk118 < arg1) {
         return;
     }
     if (func_1515A920(object, &reference) == 0) {
@@ -723,10 +724,10 @@ void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 
 void func_151AADF8(void *arg0) {
-    u8 *object;
+    struct127 *object;
     u8 *sub;
 
-    object = *(u8 **)((u8 *)arg0 + 0x18);
+    object = *(struct127 **)((u8 *)arg0 + 0x18);
     sub = (u8 *)arg0 + 0x58;
     if (*(void **)(sub + 0x18) != NULL) {
         Game1D6E80GlowState *glow = (Game1D6E80GlowState *)(*(u8 **)(sub + 0x18) + 0xB0);
@@ -742,13 +743,13 @@ void func_151AADF8(void *arg0) {
         u32 secondRandom;
         u32 firstRandom;
 
-        position.x = *(f32 *)(object + 0x14);
-        if (-9500.0f < *(f32 *)(object + 0x118)) {
-            position.y = *(f32 *)(object + 0x118) + 100.0f;
+        position.x = object->x_position;
+        if (-9500.0f < object->unk118) {
+            position.y = object->unk118 + 100.0f;
         } else {
-            position.y = *(f32 *)(object + 0x18) + 150.0f;
+            position.y = object->y_position + 150.0f;
         }
-        position.z = *(f32 *)(object + 0x1C);
+        position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
             color = func_151D8E20();
             position.y = *(f32 *)((u8 *)arg0 + 0x34);
@@ -836,21 +837,21 @@ s32 func_151AB180(void *arg0) {
 }
 
 void func_151AB1C4(void *arg0) {
-    u8 *object;
+    struct127 *object;
 
-    object = *(u8 **)((u8 *)arg0 + 0x18);
+    object = *(struct127 **)((u8 *)arg0 + 0x18);
     {
         Vec3f position;
         f32 height;
 
-        position.x = *(f32 *)(object + 0x14);
-        height = *(f32 *)(object + 0x118);
+        position.x = object->x_position;
+        height = object->unk118;
         if (D_800A8FEC < height) {
             position.y = height + 100.0f;
         } else {
-            position.y = *(f32 *)(object + 0x18) + 150.0f;
+            position.y = object->y_position + 150.0f;
         }
-        position.z = *(f32 *)(object + 0x1C);
+        position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
             position.y = *(f32 *)((u8 *)arg0 + 0x34);
             func_151ABE40(&position, (u8 *)arg0 + 0x34, 3, *(u8 *)((u8 *)arg0 + 0xC),
@@ -1005,7 +1006,6 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
 }
 s32 func_10010F30(s32, s32, s32, s32, s32);
 void func_100111C8(s32, void *);
-extern void *D_800DBFF0;
 
 u8 func_151AB6B8(void *arg0) {
     u8 result;
@@ -1014,11 +1014,11 @@ u8 func_151AB6B8(void *arg0) {
     result = 1;
     state = (u8 *)arg0 + 0x58;
     if ((*(u16 *)((u8 *)arg0 + 0x5E) != 0) &&
-        ((*(s32 *)((u8 *)D_800DBFF0 + 0x5F0) & 1) == 0)) {
+        ((D_800DBFF0->unk5F0 & 1) == 0)) {
         func_100111C8(*(u16 *)(state + 6), arg0);
         *(u16 *)(state + 6) = 0;
     } else if ((*(u16 *)(state + 6) == 0) &&
-               (*(s32 *)((u8 *)D_800DBFF0 + 0x5F0) & 1)) {
+               (D_800DBFF0->unk5F0 & 1)) {
         *(s16 *)(state + 6) = (s16)func_10010F30(0x355, 0x7D00, 0x40, 0, 0);
     }
     if (state[4] == 0) {
@@ -1074,26 +1074,26 @@ typedef struct Game1D6E80Event {
 } Game1D6E80Event;
 
 void func_151AB854(u8 *arg0) {
-    u8 *object;
+    struct127 *object;
     Game1D6E80Event event;
     s32 type;
 
-    object = *(u8 **)(arg0 + 0x18);
-    type = object[4];
+    object = *(struct127 **)(arg0 + 0x18);
+    type = object->id;
     if ((type == 0) || (type == 1) || (type == 2) || (type == 3) ||
         (type == 4) || (type == 0x96)) {
         event.object = object;
-        event.value4 = object[0x3B];
+        event.value4 = object->unique_id;
         event.value6 = 0x12C;
         event.value8 = 0;
         event.value9 = 0;
-        if (object[4] == 0x96) {
+        if (object->id == 0x96) {
             event.valueA = 3;
         } else {
             event.valueA = 0;
         }
-        if (object[0x127] != 0xFF) {
-            *(s16 *)(*(u8 **)(object + 0x31C) + 0x66) = 0x1F4;
+        if (object->unk127 != 0xFF) {
+            object->unk31C->unk66 = 0x1F4;
         }
         func_15190770(&event, 0, arg0[0xC], arg0[1]);
     }

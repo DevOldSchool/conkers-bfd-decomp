@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_6B320.c
@@ -11,7 +12,6 @@ typedef struct Game6B320MaskPair {
     u32 second;
 } Game6B320MaskPair;
 
-extern struct127 D_800CC2D0[26];
 extern Game6B320MaskPair *D_8008446C[];
 void func_1503DF0C(s32, s32, s32, s32);
 
@@ -25,52 +25,26 @@ void func_1503DE70(void *arg0, s32 arg1, s32 arg2) {
     }
     func_1503DF0C(temp_a0, arg1, -1, -1);
 }
-typedef struct Game6B320Particle {
-    u8 pad_0[0x24];
-    f32 rot[3];
-    f32 pos[3];
-    f32 scale[3];
-    f32 field_48[3];
-    f32 field_54[3];
-    f32 field_60;
-    u8 active;
-    u8 reserved_65[3];
-} Game6B320Particle;
-
-typedef struct {
-    Game6B320Particle *entity;
-    u8 pad_4[8];
-    s16 field_C;
-    u8 pad_E[2];
-} Game6B320Slot;
-
-extern Game6B320Slot D_800C6660[];
-extern u8 D_80098914[];
-extern s32 D_800BE9E4;
-extern s8 *D_80084454[];
 
 void func_1503DF0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    void *temp_v0;
+    DetachedPartSlot *slot;
 
-    temp_v0 = (void *)((u8 *)&D_800C6660 + (arg0 * 0x10));
-    *(s32 *)((u8 *)temp_v0 + 4) |= arg2;
-    *(s32 *)((u8 *)temp_v0 + 8) |= arg3;
-    *(s8 *)((u8 *)temp_v0 + 0xE) = arg1;
-    *(s8 *)((u8 *)temp_v0 + 0xF) = 2;
+    slot = &D_800C6660[arg0];
+    slot->mask[0] |= arg2;
+    slot->mask[1] |= arg3;
+    slot->kind = arg1;
+    slot->state = 2;
 }
 void *func_10003C40(s32, s32, s32, s32);
 s32 func_1503E1F4(s32, s32);
 void func_1503E3C4(s32, s32, s32, s32, s32);
 void func_1503EA54(s32);
 void func_1503E82C(s32);
-extern void (*D_80084430[])(void *, s32);
-extern void (*D_8008443C[])(s32);
-extern void (*D_80084448[])(s32);
 
 void func_1503DF48(s32 arg0) {
-    Game6B320Slot *slot;
-    Game6B320Particle *allocated;
-    Game6B320Particle *particle;
+    DetachedPartSlot *slot;
+    DetachedPart *allocated;
+    DetachedPart *particle;
     struct127 *actor;
     s8 *list;
     s32 state;
@@ -78,7 +52,7 @@ void func_1503DF48(s32 arg0) {
     s32 i;
 
     slot = &D_800C6660[arg0];
-    state = slot->pad_E[1];
+    state = slot->state;
     if (state == 2) {
         actor = &D_800CC2D0[arg0];
         actor->unk74 |= 0x80;
@@ -88,63 +62,56 @@ void func_1503DF48(s32 arg0) {
         }
     }
     if (state == 3) {
-        count = D_80098914[slot->pad_E[0]];
-        if (slot->entity == 0) {
-            allocated = func_10003C40(count * 0x68, 1, 0, 0);
+        count = D_80098914[slot->kind];
+        if (slot->parts == 0) {
+            allocated = func_10003C40(count * sizeof(DetachedPart), 1, 0, 0);
             if (allocated == 0) {
                 return;
             }
-            slot->entity = allocated;
+            slot->parts = allocated;
             for (i = 0; i < count; i++) {
                 allocated[i].active = 0;
             }
         }
-        list = D_80084454[slot->pad_E[0]];
+        list = D_80084454[slot->kind];
         for (i = 0; i < count; i++) {
             if (list[i] == -2) {
                 continue;
             }
-            particle = &slot->entity[i];
+            particle = &slot->parts[i];
             if (func_1503E1F4(i, arg0) == 0 || particle->active != 0) {
                 continue;
             }
             func_1503E3C4(arg0, i, 0, (s32)particle, 0);
-            D_80084430[slot->pad_E[0]](particle, arg0);
+            D_80084430[slot->kind](particle, arg0);
             particle->active = 1;
         }
-        D_8008443C[slot->pad_E[0]](arg0);
+        D_8008443C[slot->kind](arg0);
         state = 1;
-        slot->pad_E[1] = 1;
+        slot->state = 1;
     }
     if (state == 1) {
-        D_80084448[slot->pad_E[0]](arg0);
-        if (slot->pad_E[1] != 0) {
+        D_80084448[slot->kind](arg0);
+        if (slot->state != 0) {
             func_1503EA54(arg0);
             func_1503E82C(arg0);
         }
     }
 }
-typedef struct Game6B320MaskColumn {
-    u32 bits;
-    u8 pad4[0xC];
-} Game6B320MaskColumn;
-
-extern Game6B320MaskColumn D_800C6664[];
-extern Game6B320MaskColumn D_800C6668[];
+/* mask[0] and mask[1] of D_800C6660[0]; the code addresses them by their own symbols */
 
 s32 func_1503E1F4(s32 arg0, s32 arg1) {
     if (arg0 < 0x20) {
-        if (D_800C6664[arg1].bits & (1U << arg0)) {
+        if (D_800C6664[arg1][0] & (1U << arg0)) {
             return 1;
         }
     } else {
-        if (D_800C6668[arg1].bits & (1U << arg0)) {
+        if (D_800C6668[arg1][0] & (1U << arg0)) {
             return 1;
         }
     }
     return 0;
 }
-extern u8 *D_80084460[];
 void func_10004074(s32);
 
 void func_1503E260(s32 arg0) {
@@ -152,21 +119,21 @@ void func_1503E260(s32 arg0) {
     u8 *list;
     s32 count;
 
-    if (D_800C6660[arg0].pad_E[1] != 0) {
-        list = D_80084460[D_800C6660[arg0].pad_E[0]];
+    if (D_800C6660[arg0].state != 0) {
+        list = D_80084460[D_800C6660[arg0].kind];
         if (list != 0) {
-            count = D_80098914[D_800C6660[arg0].pad_E[0]];
+            count = D_80098914[D_800C6660[arg0].kind];
             for (i = 0; i < count; i++) {
                 if (list[i] != 0xFF && func_1503E1F4(i, arg0) != 0) {
                     D_800CC2D0[arg0].unk94 |= 1 << list[i];
                 }
             }
         }
-        D_800C6660[arg0].pad_E[1] = 0;
-        if (D_800C6660[arg0].entity != 0) {
-            func_10004074((s32)D_800C6660[arg0].entity);
+        D_800C6660[arg0].state = 0;
+        if (D_800C6660[arg0].parts != 0) {
+            func_10004074((s32)D_800C6660[arg0].parts);
         }
-        D_800C6660[arg0].entity = 0;
+        D_800C6660[arg0].parts = 0;
         D_800CC2D0[arg0].unk74 &= 0xFF7F;
     }
 }
@@ -197,7 +164,7 @@ void func_1503E3C4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (arg4 != 0) {
         var_v0 = -1;
     } else {
-        var_v0 = D_80084454[D_800C6660[arg0].pad_E[0]][arg1];
+        var_v0 = D_80084454[D_800C6660[arg0].kind][arg1];
     }
     if (var_v0 != -1) {
         func_150499A0((u8 *)temp_s1->unk1D4 + (var_v0 << 6), inverse);
@@ -314,24 +281,24 @@ void func_1503E82C(s32 arg0) {
     f32 matrix[4][4];
 
     if (D_800CC2D0[arg0].unk1D4 != 0) {
-        count = D_80098914[D_800C6660[arg0].pad_E[0]];
-        list = D_80084454[D_800C6660[arg0].pad_E[0]];
+        count = D_80098914[D_800C6660[arg0].kind];
+        list = D_80084454[D_800C6660[arg0].kind];
         for (i = 0; i < count; i++) {
-            if ((list[i] == -2) || (D_800C6660[arg0].entity[i].active == 0)) {
+            if ((list[i] == -2) || (D_800C6660[arg0].parts[i].active == 0)) {
                 continue;
             }
             bone = (u8 *)D_800CC2D0[arg0].unk1D4 + (i << 6);
-            parentIndex = D_80084454[D_800C6660[arg0].pad_E[0]][i];
+            parentIndex = D_80084454[D_800C6660[arg0].kind][i];
             if (parentIndex != -1) {
-                func_150A7DA0(matrix, D_800C6660[arg0].entity[i].rot[0], D_800C6660[arg0].entity[i].rot[1], D_800C6660[arg0].entity[i].rot[2]);
+                func_150A7DA0(matrix, D_800C6660[arg0].parts[i].pos[0], D_800C6660[arg0].parts[i].pos[1], D_800C6660[arg0].parts[i].pos[2]);
                 func_150A7A48(matrix, (u8 *)D_800CC2D0[arg0].unk1D4 + (parentIndex << 6), matrix);
-                func_150A8050(bone, D_800C6660[arg0].entity[i].pos[0], D_800C6660[arg0].entity[i].pos[1], D_800C6660[arg0].entity[i].pos[2]);
+                func_150A8050(bone, D_800C6660[arg0].parts[i].rot[0], D_800C6660[arg0].parts[i].rot[1], D_800C6660[arg0].parts[i].rot[2]);
                 func_150A7A48(bone, matrix, bone);
-                func_150A7CB0(matrix, D_800C6660[arg0].entity[i].scale[0], D_800C6660[arg0].entity[i].scale[1], D_800C6660[arg0].entity[i].scale[2]);
+                func_150A7CB0(matrix, D_800C6660[arg0].parts[i].scale[0], D_800C6660[arg0].parts[i].scale[1], D_800C6660[arg0].parts[i].scale[2]);
                 func_150A7A48(matrix, bone, bone);
             } else {
-                func_150A8050(bone, D_800C6660[arg0].entity[i].pos[0], D_800C6660[arg0].entity[i].pos[1], D_800C6660[arg0].entity[i].pos[2]);
-                func_15043EC8(bone, D_800C6660[arg0].entity[i].scale[0], D_800C6660[arg0].entity[i].scale[1], D_800C6660[arg0].entity[i].scale[2], D_800C6660[arg0].entity[i].rot[0], D_800C6660[arg0].entity[i].rot[1], D_800C6660[arg0].entity[i].rot[2]);
+                func_150A8050(bone, D_800C6660[arg0].parts[i].rot[0], D_800C6660[arg0].parts[i].rot[1], D_800C6660[arg0].parts[i].rot[2]);
+                func_15043EC8(bone, D_800C6660[arg0].parts[i].scale[0], D_800C6660[arg0].parts[i].scale[1], D_800C6660[arg0].parts[i].scale[2], D_800C6660[arg0].parts[i].pos[0], D_800C6660[arg0].parts[i].pos[1], D_800C6660[arg0].parts[i].pos[2]);
             }
         }
     }
@@ -340,32 +307,32 @@ void func_1503EA54(s32 arg0) {
     s32 count;
     s32 i;
     f32 dt;
-    Game6B320Particle *p;
+    DetachedPart *p;
 
-    count = D_80098914[D_800C6660[arg0].pad_E[0]];
+    count = D_80098914[D_800C6660[arg0].kind];
     dt = D_800BE9E4;
     for (i = 0; i < count; i++) {
-        if (D_800C6660[arg0].entity[i].active == 0) {
+        if (D_800C6660[arg0].parts[i].active == 0) {
             continue;
         }
-        if (D_80084454[D_800C6660[arg0].pad_E[0]][i] != -1) {
+        if (D_80084454[D_800C6660[arg0].kind][i] != -1) {
             continue;
         }
-        p = &D_800C6660[arg0].entity[i];
-        p->rot[0] += p->field_48[0] * dt;
-        p->rot[1] += p->field_48[1] * dt;
-        p->rot[2] += p->field_48[2] * dt;
-        p->pos[0] += p->field_54[0] * dt;
-        p->pos[1] += p->field_54[1] * dt;
-        p->pos[2] += p->field_54[2] * dt;
-        p->field_48[1] += p->field_60 * dt;
+        p = &D_800C6660[arg0].parts[i];
+        p->pos[0] += p->velocity[0] * dt;
+        p->pos[1] += p->velocity[1] * dt;
+        p->pos[2] += p->velocity[2] * dt;
+        p->rot[0] += p->spin[0] * dt;
+        p->rot[1] += p->spin[1] * dt;
+        p->rot[2] += p->spin[2] * dt;
+        p->velocity[1] += p->gravity * dt;
     }
 }
 
 void func_1503EB70(void) {
 }
 
-void func_1503EB78(Game6B320Particle *arg0, f32 arg1, f32 arg2, s32 arg3) {
+void func_1503EB78(DetachedPart *arg0, f32 arg1, f32 arg2, s32 arg3) {
     s32 i;
     f32 scale[3];
     s32 mask;
@@ -383,21 +350,19 @@ void func_1503EB78(Game6B320Particle *arg0, f32 arg1, f32 arg2, s32 arg3) {
     scale[0] = scale[2] = arg1;
     scale[1] = arg2;
     for (i = 0; i < 3; i++) {
-        arg0->field_48[i] *= (f32)(s32)((func_150ADA20() & mask) + base) * scale[i] + 2.0f;
+        arg0->velocity[i] *= (f32)(s32)((func_150ADA20() & mask) + base) * scale[i] + 2.0f;
     }
     for (i = 0; i < 3; i++) {
-        arg0->field_54[i] = (f32)(s32)((func_150ADA20() & 0xFF) - 0x80) * 0.03125f;
+        arg0->spin[i] = (f32)(s32)((func_150ADA20() & 0xFF) - 0x80) * 0.03125f;
     }
-    arg0->field_60 = -0.3f;
+    arg0->gravity = -0.3f;
 }
 void func_1510F800(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
-extern f32 D_80098928;
-extern f32 D_8009892C;
 
 void func_1503ECA0(s32 arg0) {
-    Game6B320Particle *entity;
-    Game6B320Slot *slot;
+    DetachedPart *entity;
+    DetachedPartSlot *slot;
     f32 smallScale;
     f32 largeScale;
     f32 floor;
@@ -410,16 +375,16 @@ void func_1503ECA0(s32 arg0) {
     func_1510F800(0);
     slot = &D_800C6660[arg0];
     index = 0;
-    count = D_80098914[slot->pad_E[0]];
+    count = D_80098914[slot->kind];
     offset = 0;
     if (count > 0) {
         smallScale = 0.4f;
         largeScale = 0.8f;
         do {
-            entity = slot->entity;
-            if (*((u8 *)slot->entity + offset + 0x64) != 0) {
+            entity = slot->parts;
+            if (*((u8 *)slot->parts + offset + 0x64) != 0) {
                 particle = (u8 *)entity + offset;
-                if (D_80084454[slot->pad_E[0]][index] == -1 && *(f32 *)(particle + 0x60) != 0.0f) {
+                if (D_80084454[slot->kind][index] == -1 && *(f32 *)(particle + 0x60) != 0.0f) {
                     floor = func_1510F8D8((s32)*(f32 *)(particle + 0x24), (s32)*(f32 *)(particle + 0x28),
                                           (s32)*(f32 *)(particle + 0x2C), 0) + 5;
                     if (*(f32 *)(particle + 0x28) < floor) {
@@ -454,18 +419,16 @@ void func_1503EEB8(void) {
 }
 void func_15060F28(u8 *, s32);
 void func_1503ECA0(s32);
-extern s32 D_800BE9E4;
-extern struct127 D_800CC2D0[26];
 
 void func_1503EEC0(s32 arg0) {
-    Game6B320Slot *temp_v1;
+    DetachedPartSlot *temp_v1;
     s32 temp_v0;
 
     func_1503ECA0(arg0);
     temp_v1 = &D_800C6660[arg0];
-    temp_v0 = temp_v1->field_C;
+    temp_v0 = temp_v1->timer;
     temp_v0 -= D_800BE9E4;
-    temp_v1->field_C = temp_v0;
+    temp_v1->timer = temp_v0;
     if (temp_v0 <= 0) {
         func_15060F28((u8 *)&D_800CC2D0[arg0], 1);
     }
@@ -480,34 +443,33 @@ s32 func_1503EF4C(s32 arg0, s32 arg1, s32 arg2) {
     base = D_8008446C[arg0];
     pair = (Game6B320MaskPair *)((u8 *)base + (arg1 * sizeof(*pair)));
     first = pair->first;
-    tmp2 = &D_800C6668[arg2].bits;
-    if ((first == 0 || D_800C6664[arg2].bits & (tmp1 = first)) && (((*pair).second == 0) || *tmp2 & (*pair).second)) {
+    tmp2 = D_800C6668[arg2];
+    if ((first == 0 || D_800C6664[arg2][0] & (tmp1 = first)) && (((*pair).second == 0) || *tmp2 & (*pair).second)) {
         return 1;
     }
     return 0;
 }
-extern u8 D_80098914[];
 
 void func_1503EFC4(s32 arg0) {
-    Game6B320Slot *slot;
+    DetachedPartSlot *slot;
     s32 count;
     s32 i;
 
     slot = &D_800C6660[arg0];
-    slot->field_C = 0x78;
-    count = D_80098914[slot->pad_E[0]];
+    slot->timer = 0x78;
+    count = D_80098914[slot->kind];
     for (i = 0; i < count; i++) {
-        slot->entity[i].field_48[1] =
+        slot->parts[i].velocity[1] =
             (f32)((s32)(func_150ADA20() % 20U) - 5);
     }
 }
 /* Call context: func_1503EB78: unique active project prototype */
-void func_1503EB78(Game6B320Particle *, f32, f32, s32);
+void func_1503EB78(DetachedPart *, f32, f32, s32);
 
 void func_1503F078(void *arg0, s32 arg1) {
     func_1503EB78(arg0, 2.0f, 2.0f, 0);
 }
-void func_1503EB78(Game6B320Particle *arg0, f32 arg1, f32 arg2, s32 arg3);
+void func_1503EB78(DetachedPart *arg0, f32 arg1, f32 arg2, s32 arg3);
 
 void func_1503F0AC(void *arg0, u8 arg1) {
     func_1503EB78(arg0, 1.0f, 2.0f, 1);
@@ -525,12 +487,11 @@ typedef struct {
 extern Game6B320EntityRecordField94 D_800CC364[];
 
 void func_1503F108(s32 arg0) {
-    D_800C6660[arg0].field_C = 0x8C;
+    D_800C6660[arg0].timer = 0x8C;
     D_800CC364[arg0].field_0 = 6;
-    D_800C6660[arg0].entity[4].field_48[1] = 10.0f;
+    D_800C6660[arg0].parts[4].velocity[1] = 10.0f;
 }
 s32 func_1503EF4C(s32, s32, s32);
-extern s16 D_800C666C;
 
 void func_1503F16C(s32 arg0) {
     struct127 *entity;
@@ -554,13 +515,13 @@ void func_1503F16C(s32 arg0) {
 void func_1503E260(s32);
 
 void func_1503F2B0(s32 arg0) {
-    Game6B320Slot *slot;
+    DetachedPartSlot *slot;
     struct127 *entity;
 
     func_1503ECA0(arg0);
     slot = &D_800C6660[arg0];
-    slot->field_C -= D_800BE9E4;
-    if (slot->field_C > 0) {
+    slot->timer -= D_800BE9E4;
+    if (slot->timer > 0) {
         return;
     }
     func_1503E260(arg0);
@@ -580,7 +541,6 @@ void func_1503F2B0(s32 arg0) {
 void *func_10022EC0(void *, const void *, u32);
 void func_151EFEB8(void *, s32);
 void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern u8 D_800C3E90;
 
 void func_1503F404(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
@@ -600,7 +560,6 @@ void func_1503F404(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
  * unit's .rodata.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern s8 D_80098890[], D_800988B0[], D_800988CC[];
 extern Game6B320MaskPair D_800988FC[];
 void (*D_80084430[])(void *, s32) = {
     func_1503F078, (void (*)(void *, s32))func_1503F0AC, func_1503F0D8,

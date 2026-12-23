@@ -11,12 +11,12 @@ s32 func_150B2480(s32 arg0, s32 arg1) {
 }
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
-void func_150B2494(void *arg0, s32 arg1, s32 arg2) {
+void func_150B2494(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
 
-    position[0] = *(f32 *)((u8 *)arg0 + 0x14);
-    position[1] = *(f32 *)((u8 *)arg0 + 0x180);
-    position[2] = *(f32 *)((u8 *)arg0 + 0x1C);
+    position[0] = arg0->x_position;
+    position[1] = arg0->unk180;
+    position[2] = arg0->z_position;
     func_1514C678(position[0], position[1], position[2], 135.0f,
                   0, 0xFF, (func_150ADA20() % 15U) + 0x1B,
                   7, 0, 0.0f, 0, 0xFF);

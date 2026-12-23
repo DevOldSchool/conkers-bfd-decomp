@@ -4,6 +4,7 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1D9F10.c
@@ -24,7 +25,6 @@ typedef struct Game1D9F10Record {
 } Game1D9F10Record;
 
 s32 func_151ACB38(void *, s8 *);
-extern struct127 D_800CC2D0[26];
 
 Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
     Game1D9F10Record *record;
@@ -100,13 +100,6 @@ typedef struct Game1D9F10LineVertex {
     u8 color[4];
 } Game1D9F10LineVertex;
 
-typedef struct Game1D9F10LineTexture {
-    u8 pad0[6];
-    u16 width;
-    u16 height;
-    u8 padA[2];
-} Game1D9F10LineTexture;
-
 typedef struct Game1D9F10MotionKey {
     f32 x, y, z;
     u8 other[12];
@@ -143,8 +136,10 @@ typedef struct {
 } Game1D9F10Actor;
 
 typedef struct Game1D9F10Line {
-    u8 pad0[0x10];
-    s32 unk_10;
+    EffectLink link;
+    u8 padC[4];
+    u8 unk_10;
+    u8 pad11[3];
     f32 x;
     f32 top;
     f32 z;
@@ -170,8 +165,6 @@ typedef struct Game1D9F10Line {
 
 void *func_10022EC0(void *, const void *, u32);
 void *func_10003C40(s32, s32, s32, s32);
-extern Game1D9F10LineTexture D_80090B60[];
-extern s32 D_800BE9F0;
 
 Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     Game1D9F10Line *line;
@@ -182,7 +175,7 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     s32 bottom;
     s32 shift;
     s32 r, g, b;
-    Game1D9F10LineTexture *texture;
+    TextureSource *texture;
     s32 quarter;
     s32 buffer;
     s32 t;
@@ -278,7 +271,6 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 s32 func_1000F3D0(u16);
 u16 func_10010E78(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 D_800BE9E4;
 
 void func_151AD174(void *arg0) {
     Game1D9F10Line *line = arg0;
@@ -415,9 +407,7 @@ void func_151AD174(void *arg0) {
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-s32 func_15094FE8(s32, void *, s32, void *, s32, s32, s32, s32, s32, s32, s32);
-extern u8 D_800BE9C0;
-extern u32 D_800D2C9C;
+s32 func_15094FE8(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32, s32, s32);
 
 Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
     u16 index;
@@ -730,11 +720,10 @@ void func_151AE3A8(s32 arg0) {
     actor->z = (interpZ - oldZ) + oldZ;
 }
 const s32 D_800A9270[2] = { 0x2F, 0x4E };
-extern void *D_800DCE50[][104];
 
 void *func_151AE590(u8 arg0) {
     u8 i;
-    void *node;
+    EffectLink *node;
 
     for (i = 0; i < 2; i++) {
         u8 j;
@@ -742,10 +731,10 @@ void *func_151AE590(u8 arg0) {
         for (j = 0; j < 2; j++) {
             node = D_800DCE50[j][D_800A9270[i]];
             while (node != 0) {
-                void *next;
+                EffectLink *next;
 
-                next = *(void **)((u8 *)node + 8);
-                if (arg0 == *(u8 *)((u8 *)node + 0x10)) {
+                next = node->next;
+                if (((Game1D9F10Line *)node)->unk_10 == arg0) {
                     return node;
                 }
                 node = next;

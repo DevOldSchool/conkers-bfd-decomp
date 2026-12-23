@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_12B250.c
@@ -9,9 +10,6 @@
 void func_15145740(void *, void *, void *, void *, f32);
 f32 func_150ADA68(void);
 s32 func_151C229C(Vec3f *, Vec3f *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
-extern f32 D_800A1F94;
-extern f32 D_800A1F98;
-extern s32 D_800BE9F0;
 
 s32 func_150FDDA0(void *arg0, u8 arg1, s32 arg2) {
     u32 random;
@@ -44,16 +42,13 @@ s32 func_150FDDA0(void *arg0, u8 arg1, s32 arg2) {
 
 void func_15145EA4(s32 *, s32 *, s32, s32);
 void func_151D3E6C(void *, Vec3f *, Vec3f *, s32);
-void func_150FE0B8(u8 *, Vec3f *, u8, s32);
-void func_150FE288(void *);
-extern s32 D_800A1F70;
-extern s32 D_800A1F88;
+void func_150FE0B8(struct127 *, Vec3f *, u8, s32);
+void func_150FE288(struct127 *);
 /* This unit's .data section, one byte at 0x80088B80 plus alignment to
  * 0x80088B90 (partial: the start is the nearest boundary).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 u8 D_80088B80 = 9;
-extern s32 D_800BE9F0;
 
 void func_150FDF38(void *arg0, u8 arg1, s32 arg2,
                    Vec3f *arg3, Vec3f *arg4) {
@@ -95,24 +90,20 @@ void func_150FDF38(void *arg0, u8 arg1, s32 arg2,
     }
 }
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-extern s32 D_800A1F7C;
-extern f32 D_800A1F9C;
-extern f32 D_800A1FA0;
-extern f32 D_800A1FA4;
 
-void func_150FE0B8(u8 *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
+void func_150FE0B8(struct127 *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     f32 values[2];
     u8 mask;
     u8 *object;
     u32 random1;
     u32 random0;
 
-    if ((*(s32 *)(arg0 + 0x1D4) != 0) && ((arg0[0x74] & 0xF) != 0xF)) {
+    if ((arg0->unk1D4 != 0) && ((arg0->unk74 & 0xF) != 0xF)) {
         values[1] = (func_150ADA68() * 1.5f) + 2.0f;
         values[0] = (func_150ADA68() * D_800A1F9C) + D_800A1FA0;
-        object = *(u8 **)(arg0 + 0x31C);
+        object = (u8 *)arg0->unk31C;
         if ((object != 0) && (object[0x197] != 0) &&
-            ((object = *(u8 **)(arg0 + 0x318)) != 0)) {
+            ((object = (u8 *)arg0->camera) != 0)) {
             mask = ~(1 << object[0x23D]) & 0xFF;
         } else {
             mask = 0xFF;
@@ -142,13 +133,13 @@ typedef struct {
 
 void *func_151D8868(s8 *, s32, u8, s32);
 
-void func_150FE288(void *arg0) {
+void func_150FE288(struct127 *arg0) {
     Game12B250EventPacket packet;
 
-    if (*(void **)((u8 *)arg0 + 0x318) != 0) {
+    if (arg0->camera != 0) {
         packet.field_0 = 1;
         packet.field_2 = (func_150ADA20(arg0) % 9U) + 0xF;
-        packet.field_5 = 1 << *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x318) + 0x23D);
+        packet.field_5 = 1 << arg0->camera->unk23D;
         packet.field_4 = (func_150ADA20(arg0) & 3) + 3;
         packet.field_6 = -1;
         func_151D8868(&packet.field_0, 0, 0xFF, 1);

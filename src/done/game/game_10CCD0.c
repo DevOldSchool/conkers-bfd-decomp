@@ -7,18 +7,18 @@
 
 void func_15124B18(void *arg0);
 
-void func_150DF820(void *arg0) {
-    *(s32 *)((u8 *)arg0 + 0x84) &= ~0x4000;
-    *(s32 *)((u8 *)arg0 + 0x84) |= 4;
-    *(s32 *)((u8 *)arg0 + 0x84) &= ~0x1010;
-    if (*(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x3D0) + 0xAD) != 0) {
-        *(s32 *)((u8 *)arg0 + 0x84) |= 0x1010;
-        *(s32 *)((u8 *)arg0 + 0x84) &= ~4;
-        *(f32 *)((u8 *)arg0 + 0x374) = 750.0f;
+void func_150DF820(struct108 *arg0) {
+    arg0->unk84 &= ~0x4000;
+    arg0->unk84 |= 4;
+    arg0->unk84 &= ~0x1010;
+    if (arg0->unk3D0->in_water != 0) {
+        arg0->unk84 |= 0x1010;
+        arg0->unk84 &= ~4;
+        arg0->unk374 = 750.0f;
         return;
     }
-    if (750.0f == *(f32 *)((u8 *)arg0 + 0x374)) {
-        *(s16 *)((u8 *)arg0 + 0x1B4) = 3;
+    if (750.0f == arg0->unk374) {
+        arg0->unk1B4 = 3;
         func_15124B18(arg0);
     }
 }

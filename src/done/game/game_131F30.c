@@ -17,18 +17,11 @@ typedef struct Game131F30Request {
     void *selected;
 } Game131F30Request;
 
-typedef struct Game131F30Slot {
-    u8 unk_0[0x72];
-    u8 kind;
-    u8 unk_73[0x2D];
-} Game131F30Slot;
-
 extern Game131F30Choices D_800A2380;
 extern Game131F30Choices D_800A238C;
 extern Game131F30Choices D_800A2398;
-extern Game131F30Slot *D_800DBEF4;
 
-void func_15104A80(Game131F30Slot *arg0) {
+void func_15104A80(PlacedObject *arg0) {
     struct127 *selected;
     s32 mask;
     s32 index;
@@ -47,28 +40,28 @@ void func_15104A80(Game131F30Slot *arg0) {
             }
         }
     }
-    if ((arg0->kind == 0xF9) || (arg0->kind == 0xF8) || (arg0->kind == 0xF7)) {
+    if ((arg0->objectId == 0xF9) || (arg0->objectId == 0xF8) || (arg0->objectId == 0xF7)) {
         Game131F30Request request;
 
         request.selected = selected;
-        if (arg0->kind == 0xF9) {
+        if (arg0->objectId == 0xF9) {
             Game131F30Choices choicesF9 = D_800A2380;
 
             request.count = 9;
             request.choices = &choicesF9;
-        } else if (arg0->kind == 0xF8) {
+        } else if (arg0->objectId == 0xF8) {
             Game131F30Choices choicesF8 = D_800A238C;
 
             request.count = 9;
             request.choices = &choicesF8;
-        } else if (arg0->kind == 0xF7) {
+        } else if (arg0->objectId == 0xF7) {
             Game131F30Choices choicesF7 = D_800A2398;
 
             request.count = 9;
             request.choices = &choicesF7;
         }
         func_151494E0(&request, 0x35);
-    } else if (arg0->kind == 0xF6) {
+    } else if (arg0->objectId == 0xF6) {
         // RULE-EXCEPTION: frame, the reference reserves homes at sp+0x1C..0x20 below single.selected (sp+0x24) that no instruction touches; without this local the frame is 0x60 not 0x68 (score 117); an unused s32[2] also scores 0
         Game131F30Request single;
 
@@ -342,7 +335,7 @@ void func_1510558C(Game131F30Emitter *arg0) {
     u32 random;
     f32 fraction;
 
-    part = (Game131F30Part *)((u8 *)arg0 + 0x110);
+    part = &arg0->part;
     fraction = func_150ADA68();
     random = func_150ADA20();
     lifetime = func_150ADA20() % 81U + 0x32;
@@ -491,22 +484,28 @@ void func_15105BC8(void *arg0) {
                        (f32)*(s16 *)((u8 *)temp_v0 + 4), 0x43FA0000);
     }
 }
-extern u8 D_800DCE50[];
+typedef struct Game131F30Effect {
+    EffectLink link;
+    u8 padC[7];
+    u8 unk_13;
+    u8 pad14[0x14];
+    s32 unk_28;
+} Game131F30Effect;
 
 void *func_15105C24(s32 arg0) {
     u8 var_v0;
     u8 var_v1;
-    void *var_a0;
-    void *(*table)[104];
+    EffectLink *var_a0;
+    EffectLink *(*table)[104];
 
-    table = (void *(*)[104])D_800DCE50; var_v0 = 0; loop_1: var_v1 = 0; loop_2: var_a0 = table[var_v1][D_800A5770[var_v0]];
+    table = D_800DCE50; var_v0 = 0; loop_1: var_v1 = 0; loop_2: var_a0 = table[var_v1][D_800A5770[var_v0]];
     if (var_a0 != 0) {
 loop_3:
-        if ((*(u8 *)((u8 *)var_a0 + 0x13) == 0x2E) &&
-            (arg0 == *(s32 *)((u8 *)var_a0 + 0x28))) {
+        if ((((Game131F30Effect *)var_a0)->unk_13 == 0x2E) &&
+            (arg0 == ((Game131F30Effect *)var_a0)->unk_28)) {
             return var_a0;
         }
-        var_a0 = *(void **)((u8 *)var_a0 + 8);
+        var_a0 = var_a0->next;
         if (var_a0 == 0) {
             goto block_7;
         }

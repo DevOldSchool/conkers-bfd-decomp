@@ -11,9 +11,9 @@ void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_151EFEB8(void *, s32);
 void *func_15073118(void *, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32);
 
-s32 func_150C8730(u8 *arg0, u8 *arg1) {
+s32 func_150C8730(ActorAttachment *arg0, struct127 *arg1) {
     s32 kind;
-    u8 *state;
+    struct197 *state;
     s32 base;
     u8 flag;
     void *object;
@@ -30,14 +30,14 @@ s32 func_150C8730(u8 *arg0, u8 *arg1) {
     f32 out4;
     f32 out5;
 
-    state = *(u8 **)(arg1 + 0x2D0);
+    state = arg1->unk2D0;
     if (state == NULL) {
         return 0;
     }
-    kind = *(u16 *)(arg1 + 0x84);
-    if ((kind == 0x14 && 10.0f < *(f32 *)(state + 8)) || kind == 0x23) {
+    kind = arg1->unk84.uh;
+    if ((kind == 0x14 && 10.0f < state->unk8) || kind == 0x23) {
         flag = D_800BE9C0;
-        base = *(s32 *)(arg0 + 0x34);
+        base = (s32)arg0->matrices;
         offset = (flag == 0) << 6;
         base += offset;
         func_151EFEB8(transform, base);

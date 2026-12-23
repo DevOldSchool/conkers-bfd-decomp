@@ -101,11 +101,11 @@ typedef struct {
 
 void *func_15134DAC(void *, s32);
 
-void func_151937F4(void *arg0, s32 arg1, s32 arg2) {
+void func_151937F4(struct127 *arg0, s32 arg1, s32 arg2) {
     Game1C0B10Packet packet;
 
-    if ((arg0 != 0) && (*(s32 *)arg0 != 0)) {
-        packet.id = *(u8 *)((u8 *)arg0 + 0x3B);
+    if ((arg0 != 0) && (arg0->interaction_state != 0)) {
+        packet.id = arg0->unique_id;
         packet.values[0] = -28.0f;
         packet.object = arg0;
         packet.field8 = 0;
@@ -181,15 +181,15 @@ typedef struct Game1938FCEmitter {
 void func_151938FC(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1938FCEmitter *arg5) {
     Game1938FCDescriptor descriptor;
     Game1938FCMotion motion;
-    u8 *velocity;
+    Vec3f *velocity;
     Vec3f delta;
     f32 random;
 
-    if (func_1515C0F8(arg5->owner, &velocity) != 0) {
+    if (func_1515C0F8(arg5->owner, (u8 **)&velocity) != 0) {
         if (*(u8 *)((u8 *)arg5->owner + 0xAD) == 0) {
-            delta.x = *(f32 *)(velocity + 0);
-            delta.y = *(f32 *)(velocity + 4);
-            delta.z = *(f32 *)(velocity + 8);
+            delta.x = velocity->x;
+            delta.y = velocity->y;
+            delta.z = velocity->z;
             if (!(sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) < D_800A81EC)) {
                 descriptor.field38 = 0;
                 descriptor.kind = 0x27;

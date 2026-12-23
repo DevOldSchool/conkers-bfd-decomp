@@ -1,7 +1,7 @@
 #ifndef CONKER_GAME_VEC_H
 #define CONKER_GAME_VEC_H
 
-#include "types.h"
+/* types.h includes this header after the base types; include types.h first. */
 
 /* Three-float vector shared by the game overlay.
  * Promoted from 115 identical source-local copies (f32 x, y, z at 0x0, 0x4,

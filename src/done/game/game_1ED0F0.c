@@ -215,7 +215,7 @@ void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
         }
     }
 }
-s32 func_151C02E4(void *arg0, void *arg1, s32 arg2, void **arg3) {
+s32 func_151C02E4(struct127 *arg0, struct127 *arg1, s32 arg2, void **arg3) {
     u8 i;
 
     for (i = 0; i < arg2; i++) {
@@ -226,10 +226,10 @@ s32 func_151C02E4(void *arg0, void *arg1, s32 arg2, void **arg3) {
     if (arg0 == arg1) {
         return 0;
     }
-    if (*(s32 *)arg0 == 0) {
+    if (arg0->interaction_state == 0) {
         return 0;
     }
-    if (*(u8 *)((u8 *)arg0 + 4) == 0xFF) {
+    if (arg0->id == 0xFF) {
         return 0;
     }
     return 1;
@@ -686,7 +686,7 @@ typedef struct {
 
 void func_15055A2C(s32, f32, f32, f32, s32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void func_151C1654(void *, s32, s32, u8, s32);
+void func_151C1654(Vec3f *, s32, s32, u8, s32);
 void func_151BFDA0(void *, f32 *, s32, u8, s32);
 void func_151BFE84(void *, void *, void *, s32, u8, s32);
 void func_151ABE40(void *, void *, s32, s32, s32);
@@ -801,11 +801,11 @@ void func_151C1628(void *arg0) {
 void func_151D40D4(void *, s32, s32, s32, s32, s32, s32, s32);
 void func_151D42E8(void *, s32, s32, s32, s32);
 
-void func_151C1654(void *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
+void func_151C1654(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     if (D_800E0934 != 0) {
-        D_800E0934((s32)*(f32 *)((u8 *)arg0 + 0),
-                   (s32)*(f32 *)((u8 *)arg0 + 4),
-                   (s32)*(f32 *)((u8 *)arg0 + 8));
+        D_800E0934((s32)arg0->x,
+                   (s32)arg0->y,
+                   (s32)arg0->z);
     }
     switch (arg3) {
     case 1:
@@ -875,9 +875,9 @@ void func_151C1860(void *arg0, u8 arg1, s32 arg2) {
                    (func_150ADA20(arg0) % 11U) + 5,
                    0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, arg2);
 }
-s32 func_151C02E4(void *arg0, void *arg1, s32 arg2, void **arg3);
+s32 func_151C02E4(struct127 *arg0, struct127 *arg1, s32 arg2, void **arg3);
 
-void func_151C1940(void *arg0, void *arg1, s32 *arg2) {
+void func_151C1940(struct127 *arg0, struct127 *arg1, s32 *arg2) {
     func_151C02E4(arg0, arg1, *arg2, (void **)((u8 *)arg2 + 4));
 }
 
@@ -999,13 +999,13 @@ typedef struct {
 
 void *func_151D8868(s8 *, s32, u8, s32);
 
-void func_151C1FB8(void *arg0) {
+void func_151C1FB8(struct127 *arg0) {
     Game1ED0F0EventPacket packet;
 
-    if (*(void **)((u8 *)arg0 + 0x318) != 0) {
+    if (arg0->camera != 0) {
         packet.field_0 = 1;
         packet.field_2 = (func_150ADA20(arg0) & 7) + 0xD;
-        packet.field_5 = 1 << *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x318) + 0x23D);
+        packet.field_5 = 1 << arg0->camera->unk23D;
         packet.field_4 = (func_150ADA20(arg0) % 3U) + 6;
         packet.field_6 = -1;
         func_151D8868(&packet.field_0, 0, 0xFF, 1);

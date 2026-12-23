@@ -7,9 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-extern struct Game15F680ListNode *D_800DC460;
-extern struct Game15F680ListNode *D_800DC464;
-
 void func_1500C2A0(void) {
     s32 i;
 
@@ -197,7 +194,7 @@ typedef struct Game39750SparkExtra {
     f32 unused;
 } Game39750SparkExtra;
 
-void func_1500C8D0(void *arg0, f32 arg1) {
+void func_1500C8D0(struct178 *arg0, f32 arg1) {
     f32 count;
     f32 inv;
 
@@ -297,7 +294,7 @@ void func_1500C8D0(void *arg0, f32 arg1) {
     }
 }
 
-void func_1500CE4C(void *arg0, f32 arg1) {
+void func_1500CE4C(struct178 *arg0, f32 arg1) {
     f32 count;
     f32 inv;
 
@@ -528,7 +525,7 @@ void func_1500D8C8(void *arg0, f32 arg1) {
 }
 #define RANDF_LIT() ((f32)((func_10024770() * func_150ADA20()) & 0xFFFF) * 1.5259022e-05f)
 
-void func_1500DE88(void *arg0, f32 arg1) {
+void func_1500DE88(struct178 *arg0, f32 arg1) {
     f32 count;
     f32 y;
 

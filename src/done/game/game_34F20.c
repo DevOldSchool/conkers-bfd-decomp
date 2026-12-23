@@ -17,7 +17,6 @@ void func_150175E0(void);
 void func_150177F8(void);
 void func_1503FB08(void);
 void func_15089BB0(void);
-extern s32 D_800D2138;
 
 void func_15007A70(s16 arg0, s16 arg1, s16 arg2) {
     D_800BE9B4 = 2;
@@ -27,7 +26,7 @@ void func_15007A70(s16 arg0, s16 arg1, s16 arg2) {
     func_15008230();
     func_15005270();
     func_15017300(arg0, arg1);
-    func_15015F40(D_80087280[D_800D2138], arg2);
+    func_15015F40(D_80087280[D_800D2138.unk_00], arg2);
     func_150175E0();
     func_150177F8();
     func_15089BB0();
@@ -123,7 +122,6 @@ void func_15017930(s32);
 void func_15085710(s16, s16, s32);
 void func_150A11C4(void *);
 void func_151E81EC(void);
-extern void *D_800B0DF0;
 extern struct Game1CA420Effect *D_800E0920;
 
 void func_15007B3C(void) {
@@ -165,11 +163,11 @@ void func_15007B3C(void) {
     case 0x13:
         value = 0xEB;
         if (!(D_800D2E4C[0x11] & 4)) {
-            value = *((s8 *)D_800B0DF0 + 0x11) + 0xEB;
+            value = D_800B0DF0->unk_11 + 0xEB;
         }
         break;
     default:
-        value = *((s8 *)D_800B0DF0 + 0x11) + 0xEB;
+        value = D_800B0DF0->unk_11 + 0xEB;
         break;
     }
     func_100014C4(value);
@@ -313,37 +311,24 @@ void func_15007B3C(void) {
     D_800BE9F4 = D_800BE9F0;
     func_151D8DE8();
 }
-extern struct Game71820Node *D_800CBE00;
-extern struct GameBC510Node *D_800D245C;
-extern struct Game1AB530Node *D_800DDD64;
-extern s32 D_800DF7C8;
 
 void func_150081E4(void) {
     s32 i;
 
     D_800D3668 = 0;
     D_800CBE00 = NULL;
-    D_800DDD64 = 0;
+    D_800DDD64 = NULL;
     for (i = 0; i < 2; i++) {
-        (&D_800DF7C8)[i] = 0;
+        D_800DF7C8[i] = NULL;
     }
     D_800D245C = NULL;
-    D_800D2548 = 0;
+    D_800D24C8.displayList = 0;
 }
 
 void func_15008230(void) {
     D_800C35C4 = 0;
     D_800C3C88 = 0;
 }
-typedef struct Game34F20Slot {
-    s16 field_0;
-    u8 pad2[0xA];
-    s8 field_C;
-    u8 padD[0x2B];
-} Game34F20Slot;
-
-extern Game34F20Slot D_800C3CA0[];
-extern Game34F20Slot D_800C3D48[];
 void func_1501D044(s32);
 
 void func_15008248(s32 arg0) {
@@ -356,8 +341,8 @@ void func_15008248(s32 arg0) {
     func_1501D044(1);
     D_800C3663 = 0;
     for (i = 0; i < 3; i++) {
-        D_800C3CA0[i].field_0 = 0;
-        D_800C3CA0[i].field_C = 0;
+        D_800C3CA0[i].owner = 0;
+        D_800C3CA0[i].descriptor.count = 0;
     }
     D_800C3681 = 0;
     D_800C3682 = 0;

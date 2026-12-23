@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_6CEA0.c
@@ -11,7 +12,6 @@
  */
 
 s16 D_80084480 = 0;
-extern OSContPad **D_800BE728;
 
 void func_1503F9F0(s16 arg0, s16 *arg1, s16 *arg2) {
     /* The unit's .data half-word at 0x80084484 (evidence: docs/evidence/data-layout/game_unit_data.md). */
@@ -51,7 +51,6 @@ s8 D_80084490 = 0;
 u8 D_80084494 = 0;
 u8 D_80084498 = 0;
 char D_8008449C[] = "ERROR";
-extern f32 D_800C6850;
 
 void func_1503FB08(void) {
     D_80084488 = 0;
@@ -72,14 +71,6 @@ const char *func_1509CA10(s32);
 s32 func_1509CA78(s32);
 s32 func_1509CA98(s32);
 s32 func_1509CB68(void);
-extern Gfx D_800859A0[];
-extern char D_80098930[]; /* "RESETTING ALL TASKS" */
-extern char D_80098944[]; /* "." */
-extern char D_80098948[]; /* "RESET TO PLAY !" */
-extern s32 D_800BE620;
-extern u16 D_800BE710[4];
-extern s32 D_800BE9E4;
-extern u8 *D_800D2E4C;
 
 /* Scroll the task menu and return the selected task, -1 on cancel or -2 while open. */
 s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {

@@ -12,7 +12,6 @@ s32 func_1507D754(u8 *);
 void func_15055B0C(u8 *, s32);
 void func_15053694(u8 *);
 void func_150536D0(u8 *);
-extern u8 *D_800D1C90[];
 void func_15060F28(u8 *, s32);
 
 s32 func_15053430(u8 *arg0) {
@@ -24,7 +23,7 @@ s32 func_15053430(u8 *arg0) {
         func_15060F28(arg0, 1);
         return 1;
     }
-    flags = D_800D1C90[index][0x28];
+    flags = D_800D1C90[index]->flags;
     if (arg0[0x10E] != 0 && arg0[0x10E] < 0xF0) {
         func_1505D2B8(arg0, 9);
     } else {
@@ -58,7 +57,6 @@ s32 func_15053430(u8 *arg0) {
 /* Call context: func_15060F28: unique active project prototype */
 void func_15060F28(u8 *, s32);
 s32 func_15053430(u8 *);
-extern u8 *D_800D1C90[];
 
 s32 func_150535F4(u8 *arg0) {
     u8 temp_v0;
@@ -70,7 +68,7 @@ s32 func_150535F4(u8 *arg0) {
             func_15060F28(arg0, 1);
             return 1;
         }
-        temp_v0 = D_800D1C90[temp_v1][0x28];
+        temp_v0 = D_800D1C90[temp_v1]->flags;
         if ((temp_v0 & 0x10) ||
             ((temp_v0 & 8) && (*(f32 *)(arg0 + 0x28) == 0.0f)) ||
             (*(u8 *)(arg0 + 0x10F) == 0)) {

@@ -6,10 +6,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
  */
 
-s32 func_150FC930(void *arg0, s32 arg1, s32 arg2) {
+s32 func_150FC930(struct127 *arg0, s32 arg1, s32 arg2) {
     u8 temp_v0;
 
-    temp_v0 = *(u8 *)((u8 *)arg0 + 4);
+    temp_v0 = arg0->id;
     if ((temp_v0 == 0x12) || (temp_v0 == 0x23) || (temp_v0 == 0x73) || (temp_v0 == 0x8A)) {
         return 0;
     }

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_path.h"
 #include "globals.h"
 
 /*
@@ -86,14 +87,6 @@ s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
     return distance;
 }
 
-typedef struct SpatialPoint {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad6[2];
-} SpatialPoint;
-
-extern SpatialPoint **D_800D2104;
 f32 func_850AD900(f32 *, f32 *);
 f32 func_850AD930(f32 *);
 void func_85049148(f32 *, f32, f32 *);
@@ -111,7 +104,7 @@ s32 func_8000A750(s32 index, s32 panX, s32 panY, s32 panZ, f32 rotation,
     s32 dx;
     s32 dy;
     s32 dz;
-    SpatialPoint *point;
+    GameSpatialPoint *point;
     s32 leftDistance;
     s32 rightDistance;
     s32 i;

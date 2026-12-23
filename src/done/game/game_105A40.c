@@ -40,12 +40,12 @@ void *func_150E7FEC(f32, u8, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
 void func_15153634(GameDC6B0Burst *, u8, u8, s32);
 
-void func_150D85AC(void *arg0) {
+void func_150D85AC(struct127 *arg0) {
     f32 position[3];
 
-    position[0] = *(f32 *)((u8 *)arg0 + 0x14);
-    position[1] = *(f32 *)((u8 *)arg0 + 0x180);
-    position[2] = *(f32 *)((u8 *)arg0 + 0x1C);
+    position[0] = arg0->x_position;
+    position[1] = arg0->unk180;
+    position[2] = arg0->z_position;
     {
         f32 probe[3];
         Game71820Hit hit;

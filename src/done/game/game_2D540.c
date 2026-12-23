@@ -12,28 +12,8 @@
 void func_15000090(void) {
     func_1000DEC4();
 }
-typedef struct Game2D540Track {
-    s16 id;
-    u16 volume;
-    u16 fade;
-} Game2D540Track;
-
-typedef struct Game2D540MusicConfig {
-    Game2D540Track tracks[2];
-    u8 mode;
-    u8 unkD;
-} Game2D540MusicConfig;
-
-typedef struct Game2D540Scene {
-    u16 unk_0;
-    u16 unk_2;
-    u8 unk_4[0x28];
-    Game2D540MusicConfig music;
-} Game2D540Scene;
-
 void func_1000D96C(s32, s32, s32);
 void func_1000DE1C(s32, s32);
-extern void *D_800B0DF0;
 void func_1000DF68(s32, s32, s32);
 void func_1000E2F4(s32);
 void func_1000E40C(s32, s32);
@@ -42,7 +22,7 @@ s32 func_1000B548(s32 *);
 void func_10017944(s32, s32);
 
 void func_150000B0(void) {
-    Game2D540MusicConfig config;
+    SceneMusic config;
     s32 active;
     s32 j;
     s32 ids[3];
@@ -54,12 +34,12 @@ void func_150000B0(void) {
     keep = 0;
     D_80041F00 = 0;
     if (D_800B0DF0) {
-        config = ((Game2D540Scene *)D_800B0DF0)->music;
+        config = D_800B0DF0->music;
     } else {
         config.mode = 1;
         config.tracks[0].volume = 0;
         config.tracks[1].volume = 0;
-        config.unkD = 2;
+        config.unk_D = 2;
         config.tracks[0].id = 0;
         config.tracks[1].id = 0;
     }
@@ -203,11 +183,10 @@ void func_150000B0(void) {
             func_1000E40C(config.tracks[1].id, config.tracks[1].volume);
         }
     }
-    func_10017944(1, config.unkD);
+    func_10017944(1, config.unk_D);
 }
 void func_15000940(s32);
 void *func_1515D480(s32);
-extern void *D_800B0DF0;
 
 void func_150006E0(s32 arg0) {
     s32 i;
@@ -215,8 +194,8 @@ void func_150006E0(s32 arg0) {
     u8 *first;
     u8 *second;
 
-    D_800D9B20 = (f32)(u32)*(u16 *)((u8 *)D_800B0DF0 + 2);
-    D_800D9B1C = (f32)(u32)*(u16 *)D_800B0DF0;
+    D_800D9B20 = (f32)(u32)D_800B0DF0->unk_2;
+    D_800D9B1C = (f32)(u32)D_800B0DF0->unk_0;
     D_800D3670 = 100.0f - D_800D9B1C;
     func_15000940(arg0);
     for (j = 0; j < 4; j++) {

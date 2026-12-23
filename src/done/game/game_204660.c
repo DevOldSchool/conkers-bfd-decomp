@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_204660.c
@@ -38,7 +39,6 @@ s32 func_151D71B0(s16 arg0, u8 arg1, u8 arg2, f32 arg3,
     }
     return (s32)result;
 }
-extern s32 (*D_8008FCA0[])(void *);
 void func_151D7830(void *);
 void func_151D77C8();
 
@@ -82,7 +82,6 @@ void func_151D7264(void *arg0) {
         func_151D77C8(arg0);
     }
 }
-extern void (*D_8008FCA4[])(void *, s32, u8);
 
 void func_151D73A8(void *arg0, s32 arg1, u8 arg2) {
     u8 *selector;
@@ -108,14 +107,14 @@ void func_151D7450(void *arg0) {
     func_15149368(arg0);
 }
 
-void func_151D747C(void *arg0) {
+void func_151D747C(struct127 *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
     } sp;
 
     sp.sp18 = arg0;
-    sp.sp1C = *(u8 *)((u8 *)arg0 + 0x3B);
+    sp.sp1C = arg0->unique_id;
     func_151494E0(&sp, 0x3D);
 }
 void *func_10022EC0(void *, const void *, u32);
@@ -161,9 +160,6 @@ void func_151D7538(void *arg0, void *arg1, u8 arg2) {
     }
 }
 void func_15143134(f32 *, f32 *, s32);
-extern s32 (*D_8008FCA8[])(void *);
-extern f32 D_800AB280[];
-extern u8 D_800AB2D4[];
 
 typedef struct {
     u8 *object;
@@ -215,10 +211,10 @@ s32 func_151D75C4(void *arg0) {
 }
 s32 func_151D7724(u8 *arg0) {
     u8 *state = arg0 + 0x28;
-    u8 *owner = *(u8 **)(arg0 + 0x40);
+    struct127 *owner = *(struct127 **)(arg0 + 0x40);
 
-    if ((*(s32 *)(owner + 0x94) & 2) || (*(u16 *)(owner + 0x84) == 4) ||
-        (*(u16 *)(owner + 0x84) == 0xA) || (*(u16 *)(owner + 0x84) == 0xC)) {
+    if ((owner->unk94 & 2) || (owner->unk84.uh == 4) ||
+        (owner->unk84.uh == 0xA) || (owner->unk84.uh == 0xC)) {
         state[5] &= ~1;
     }
     return 1;
@@ -333,7 +329,6 @@ void func_151D7830(void *arg0) {
         *(void **)((u8 *)arg0 + 0x28) = result;
     }
 }
-extern f32 D_800BE9A4;
 void func_151D8718(void *, f32 *, f32);
 
 s32 func_151D792C(void *arg0) {
@@ -477,7 +472,6 @@ s32 func_151D7A38(Game204660Trail *trail) {
     return 1;
 }
 f32 func_15144528(f32, f32, f32);
-extern f32 D_800AB2DC, D_800AB2E0, D_800AB2E4, D_800AB2E8;
 
 s32 func_151D7CD0(Game204660Trail *trail) {
     f32 fraction;
@@ -603,11 +597,6 @@ s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern u8 D_80090CD4[];
-extern s32 D_800A4AC8[28][2];
-extern u32 D_800D2C9C;
-extern f32 D_800DD1D8[];
-extern f32 D_800DD1E8[];
 
 Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
     Game204660TrailState *state;
@@ -742,8 +731,6 @@ Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
     } while (last != trail->start);
     return gdl;
 }
-extern f32 D_800AB2EC;
-extern f32 D_800AB2F0;
 
 void func_151D8718(void *arg0, f32 *arg1, f32 arg2) {
     f32 temp_fv1;

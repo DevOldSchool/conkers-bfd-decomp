@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_133190.c
@@ -30,8 +31,6 @@ typedef struct Game133190Object {
 } Game133190Object;
 
 typedef s32 (*Game133190EventCallback)(void *, u8 *);
-extern Game133190EventCallback D_80088C10[];
-extern s32 D_800BE9E4;
 void func_15106214(s32);
 void func_15106610(void *);
 
@@ -103,8 +102,6 @@ typedef struct Game133190EndpointDescriptor {
 
 void *func_10022EC0(void *, const void *, u32);
 void func_100226F0(void *, s32);
-extern Vec3f D_800A5480;
-extern f32 D_800A2410, D_800A2414;
 
 Game133190Object *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 arg3) {
     s32 count;
@@ -366,15 +363,12 @@ void func_15106610(void *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern u8 D_80090D70[];
-extern s32 D_800A4AC8[28][2];
-extern u32 D_800D2C9C;
 
 Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
     Vec3f *camera;
@@ -393,7 +387,7 @@ Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
     if (vtx == NULL) {
         return gdl;
     }
-    camera = (Vec3f *)func_15144B34(arg2);
+    camera = func_15144B34(arg2);
     flag = 1;
     points = func_151061EC(arg1);
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80090D70, 0, 0, 0, 0, 0x2C, 0, 0, &flag, 3);
@@ -496,7 +490,6 @@ void func_15106E78(void *arg0);
 void func_1510761C(void *arg0);
 
 typedef void (*Game133190Callback)(void *);
-extern Game133190Callback D_80088C18[];
 void func_151D5E30(void *);
 
 void func_15106E78(void *arg0) {
@@ -528,7 +521,6 @@ void func_15106F24(void *arg0) {
     func_15106E78(arg0);
     func_15169824(arg0);
 }
-extern void (*D_80088C28[])(void *, s32, u8, s32);
 
 void func_15106F50(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     void (*temp_v0)(void *, s32, u8, s32);
@@ -715,7 +707,6 @@ void func_15107678(void *arg0) {
     func_15149368(arg0);
 }
 typedef void (*Game133190HandlerCallback)(void *, s32, u8);
-extern Game133190HandlerCallback D_80088C38[];
 
 void func_151076A4(void *arg0, s32 arg1, u8 arg2) {
     u8 *handler;
@@ -736,7 +727,7 @@ typedef struct Game133190Owner {
 
 /* Pointer-leading ABI proved by raw actor dereference and independent caller. */
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void func_15107A20(void *, s16, s16, void *, void *);
+void func_15107A20(struct127 *, s16, s16, void *, void *);
 void func_15107AE0(void *, void *, void *, void *);
 Game133190Object *func_15105CE0(Game133190Beam *, s32, u8, s32);
 
@@ -799,7 +790,7 @@ void func_151078E4(void *arg0, s32 arg1, u8 arg2) {
     temp_a2 = *(s32 *)((u8 *)arg0 + 0x60);
     func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32) arg0);
 }
-void func_15107A20(void *, s16, s16, void *, void *);
+void func_15107A20(struct127 *, s16, s16, void *, void *);
 void func_15107AE0(void *, void *, void *, void *);
 
 s32 func_15107924(void *arg0, s8 *arg1) {
@@ -830,7 +821,7 @@ s32 func_15107924(void *arg0, s8 *arg1) {
 }
 void func_15143794(s16, s16, f32, void *);
 
-void func_15107A20(void *arg0, s16 arg1, s16 arg2, void *arg3, void *arg4) {
+void func_15107A20(struct127 *arg0, s16 arg1, s16 arg2, void *arg3, void *arg4) {
     typedef struct { f32 values[3]; } Copy3;
     f32 sp2C[3];
     f32 sp28;
@@ -838,7 +829,7 @@ void func_15107A20(void *arg0, s16 arg1, s16 arg2, void *arg3, void *arg4) {
 
     func_1515C244(arg0, sp2C, &sp28, &sp24);
     func_15143794(arg1, arg2, sp28, arg3);
-    *(f32 *)((u8 *)arg3 + 4) *= *(f32 *)((u8 *)arg0 + 0xF0);
+    *(f32 *)((u8 *)arg3 + 4) *= arg0->unkF0;
     *(f32 *)((u8 *)arg3 + 0) += sp2C[0];
     *(f32 *)((u8 *)arg3 + 4) += sp2C[1];
     *(f32 *)((u8 *)arg3 + 8) += sp2C[2];
@@ -994,8 +985,6 @@ void func_15107F98(void *arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32) arg0);
 }
 
-extern Mtx D_80089470;
-
 /*
  * This unit's complete .data section, 0x80088BE0-0x80088C44 plus end-of-object
  * padding to 0x80088C50: two display lists that native code does not reference
@@ -1015,11 +1004,11 @@ Gfx D_80088C00[] = {
     gsSPEndDisplayList(),
 };
 
-Game133190EventCallback D_80088C10[] = {
+s32 (*D_80088C10[])(void *, u8 *) = {
     (Game133190EventCallback)func_15107924,
     (Game133190EventCallback)func_15107E48,
 };
-Game133190Callback D_80088C18[] = {
+void (*D_80088C18[])(void *) = {
     NULL,
     (Game133190Callback)func_15107604,
     NULL,
@@ -1031,7 +1020,7 @@ void (*D_80088C28[])(void *, s32, u8, s32) = {
     (void (*)(void *, s32, u8, s32))func_151078E4,
     (void (*)(void *, s32, u8, s32))func_15107F98,
 };
-Game133190HandlerCallback D_80088C38[] = {
+void (*D_80088C38[])(void *, s32, u8) = {
     NULL,
     (Game133190HandlerCallback)func_150B6450,
     (Game133190HandlerCallback)func_1510550C,

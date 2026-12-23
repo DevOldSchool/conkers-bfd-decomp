@@ -1,5 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1136E0.c
@@ -26,8 +28,6 @@ typedef struct Game1136E0MotionActor {
 } Game1136E0MotionActor;
 
 f32 func_15144A74(void *, void *);
-extern s32 (*D_80088A10[])(void *);
-extern f32 D_800BE9A4;
 
 s8 func_150E6230(Game1136E0MotionActor *arg0) {
     s8 result;
@@ -78,17 +78,10 @@ typedef struct Game1136E0Strip {
     u8 *buffers[1];
 } Game1136E0Strip;
 
-typedef struct Game1136E0Camera {
-    u8 pad0[0x2F8];
-    Vec3f position;
-    u8 pad304[0x69C];
-} Game1136E0Camera;
-
 void *func_10022EC0(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern Game1136E0Camera *D_800DBFF0;
 
 void *func_150E63A0(Game1136E0Strip *arg0, s16 arg1) {
     Vec3f start;

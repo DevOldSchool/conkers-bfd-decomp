@@ -160,6 +160,22 @@ function in the edited files with full-span US `finish`, confirm a sample of
 with a clean `verify-batch`; a match that changes is reported, not repaired by
 editing its body. Record the batches and rechecked counts in the pull request.
 
+**Ruling of 2026-12-23, objects behind shared globals.** When units describe
+the object behind one global through different private structures, one merged
+structure may go into `include/types.h` without three identical copies,
+provided that:
+
+- the size or stride, and each member's offset, width and sign, come from ROM
+  loads, stores and index arithmetic in matched code;
+- the private views agree when merged by offset, and an offset with two proven
+  widths becomes a union, never a cast in the bodies;
+- the merged structure replaces every private view of that object reached
+  through the global, and a unit that still needs its own view stays local and
+  is reported;
+- untouched ranges are padding, and members are `unk_<HEX>` unless two views
+  agree on a name or the use proves it;
+- every unit still compiles to identical code. Each object gets its own commit.
+
 Use the registered matched C definition as the starting evidence, then audit
 all declaration sites and callers before adopting its signature. A matched body
 can omit unused parameters, so a self-contained signature alone is insufficient
@@ -190,6 +206,54 @@ declarations are otherwise retained when visibility or type agreement is
 uncertain, or source context falls back. The call-context evidence records the
 recovered, emitted and header-conflicting declarations and required includes; header reuse does not
 change the signature supplied to the decompiler.
+
+#### Converting fixed offsets to members
+
+`./conker r4-convert` finds pointers whose object already has a structure in
+`include/`, gives the parameter or local that type, and rewrites its R4
+accesses to members:
+
+```sh
+./conker r4-convert                               # every function with R4 findings
+./conker r4-convert src/done/game/game_1E9A30.c   # one unit, a directory or a function
+./conker r4-convert --verbose                     # list every function that is left
+./conker r4-convert --apply                       # write what passed the gate
+```
+
+It follows structure types over the whole program: from callers to parameters,
+through assignments, pointer members and returns, and through the ROM's
+callback tables. A pointer keeps a type only when one shared structure reaches
+it and that structure has a member of the same width at every offset the code
+uses. A variable's own declaration outranks what reaches it; casts, callers and
+prototypes that disagree leave the pointer as it is. Structures private to a
+unit and plain vectors do not count as reaching it.
+
+Copies of the touched units, and of every unit that names a function whose
+prototype changed, are then compiled in the toolchain container. A conversion
+is reported, and written by `--apply`, only when they all give identical code,
+data and variable positions without a new warning. `--apply` writes all files
+or none, also when it is interrupted.
+
+- The report gives a reason for every function that is left. "No shared
+  structure reaches it" means the structure has to be described first, under
+  the rules above. The tool adds no structure or member. Effect objects are
+  recognised but left until shared effect types are ruled on.
+- A filter chooses where conversion starts. Callees and callers of those
+  functions still change where the new type needs it.
+- Identical code does not prove a type. Read the diff, the notes about members
+  of another sign or kind, and the listed comments that name an old offset.
+  Then run `./conker build`, `./conker game-build` and `./conker rules`.
+- The unit, and the header with the prototype, must include the header that
+  defines the structure: `game_functions.h` does not see `game_objects.h`.
+- `--skip` leaves a function as it is. Functions and types that earlier reviews
+  doubted are held back; naming the function, or `--include-type`, tries them.
+- It needs clang on the host (`CONKER_CLANG` names another one). The callback
+  tables need the ROM, `./conker host-setup` (PyYAML) and `./conker game-asm`
+  (reference assembly). Only they tell effect objects apart, so `--apply`
+  refuses to run without them, and a dry run warns that some types are wrong.
+- `--no-compile` plans without the gate and cannot be combined with `--apply`.
+  Facts read from each unit, a few MB in all, are kept in
+  `build/r4-convert/cache`; working copies of a killed run go at the next start.
 
 ## Match one function
 

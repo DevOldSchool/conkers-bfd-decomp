@@ -94,11 +94,6 @@ typedef struct Game90840Inner {
     u8 field_1B4;
 } Game90840Inner;
 
-typedef struct Game90840Anim {
-    u8 pad0[0x38];
-    s32 field_38;
-} Game90840Anim;
-
 u16 func_1505A630(f32, f32, s32);
 
 s16 func_15063390(struct127 *arg0) {
@@ -336,7 +331,7 @@ s32 func_15063A38(struct127 *arg0, s32 arg1, s32 arg2) {
     }
     return 0;
 }
-void *func_1503195C(void *, s32, s32);
+ActorAttachment *func_1503195C(struct127 *, s32, s32);
 void func_1506AC8C(void *, s32, void *);
 void func_15143134(f32 *, f32 *, s32);
 
@@ -1157,7 +1152,7 @@ s32 func_1000F568(s32, s32);
 void func_10010558(u16, void *, s32, s32, s32, s32);
 s32 func_10010894(void *);
 s32 func_100109D0(void *);
-void *func_1503195C(void *, s32, s32);
+ActorAttachment *func_1503195C(struct127 *, s32, s32);
 f32 func_15048A70(f32, f32);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
@@ -1187,9 +1182,8 @@ void func_1507E7E4(void *, u8, u8, u16, s32);
 void func_1507EB4C(void *, s32);
 void func_150FC438(void *, void *, u8, u8);
 s32 func_151F2CDC(void);
-void D_1000EC24(void);
-void D_1000EFB4(void);
-extern s32 D_800D1958;
+s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
+s32 D_1000EFB4(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
 s32 func_151037DC(s32, s32, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -1568,11 +1562,11 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
         }
         break;
     case 0x36: {
-        Game90840Anim *current;
+        ActorAttachment *current;
 
         if ((pressed & 0x4000) && delay <= 0.0f) {
             current = func_1503195C(actor, 0x3C, 0);
-            if (current != NULL && current->field_38 < 300) {
+            if (current != NULL && current->unk_38 < 300) {
                 anim = 0x240;
                 actor->disable_run = 0xFF;
                 actor->disable_jump = 0xFF;
@@ -2708,7 +2702,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
             actor->disable_run = 0xFF;
             actor->unk83 = 0xFF;
         } else if (actor->unk84.uh != 0x12C && (D_800BE710[D_800C3E78] & 0x8000) &&
-                   (!(D_800D1958 & 0x20) || func_151F2CDC() == 0)) {
+                   (!(D_800D1958.flags & 0x20) || func_151F2CDC() == 0)) {
             anim = 0x142;
         }
         break;

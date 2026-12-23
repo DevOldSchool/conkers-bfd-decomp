@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_168A90.c
@@ -50,7 +51,6 @@ typedef struct Game168A90Allocated {
     u8 unk_78[0x80];
 } Game168A90Allocated;
 
-extern s32 D_80082FA0;
 Game168A90Resource *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 void func_1510CE60(s32, s32, s32, s32, void *);
 void *func_10022EC0(void *, const void *, u32);
@@ -99,9 +99,6 @@ void *func_1513B5E0(Game168A90SpawnParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32
 }
 typedef s32 (*Game168A90Callback)(void);
 
-extern Game168A90Callback D_80089C18[];
-extern s32 D_800BE9E4;
-
 void func_1513B798(void *arg0) {
     typedef struct {
         u8 pad0[0x10];
@@ -142,9 +139,6 @@ typedef struct Game168A90Command {
     u32 word1;
 } Game168A90Command;
 
-extern Game168A90RenderCallback D_80089C28[];
-extern u8 D_800BE9C0;
-
 Game168A90Command *func_1513B83C(Game168A90Command *arg0, Game168A90RenderState *arg1, s16 arg2) {
     if ((arg1->flags & 2) && !(*((u8 *)arg1 + 0x49) & (1 << arg2))) {
         return arg0;
@@ -158,7 +152,6 @@ Game168A90Command *func_1513B83C(Game168A90Command *arg0, Game168A90RenderState 
     return arg0;
 }
 void func_150A7B80(void *);
-extern u8 D_800BE9C0;
 
 s32 func_1513B968(s32 arg0, s16 arg1) {
     func_150A7B80(((u8 (*)[0x40])arg0)[D_800BE9C0] + 0x78);
@@ -175,12 +168,10 @@ void func_1513B9DC(void *arg0) {
     func_15169824(arg0);
 }
 typedef void (*Func_1513BA10)(void *);
-extern Func_1513BA10 D_80089C44[];
 
 void func_1513BA10(void *arg0) {
     D_80089C44[*(u8 *)((u8 *)arg0 + 0x48)](arg0);
 }
-extern Func_1513BA10 D_80089C54[];
 
 void func_1513BA44(void *arg0) {
     D_80089C54[*(u8 *)((u8 *)arg0 + 0x48)](arg0);
@@ -250,11 +241,9 @@ void *func_1513BAE8(void) {
 }
 typedef struct { s32 first, count; } Game168A90Range;
 typedef struct { s16 x, y, z, flag, u, v; u8 color[4]; } Game168A90Vertex;
-extern Vec3f D_800A49C0[9];
 extern Game168A90Range D_800A4A2C[9];
-extern f32 D_800A4A74, D_800A4A78, D_800A4A7C, D_800A4A80;
 f32 func_15047D60(f32);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
 
@@ -268,7 +257,7 @@ s32 func_1513BBFC(Game168A90Allocated *owner, s16 arg1) {
     state = (Game168A90Vector5 *)((u8 *)owner + owner->size + 0xF8);
     width = func_15047D60(state->field_0C) * D_800A4A74 + D_800A4A78;
     height = func_15047D60(state->field_10) * D_800A4A7C + D_800A4A80;
-    position = (Vec3f *)func_15144B34(arg1);
+    position = func_15144B34(arg1);
     wrapX = state->field_00 - (f32)(s32)(state->field_00 * 0.0009765625f) * 1024.0f;
     wrapY = state->field_04 - (f32)(s32)(state->field_04 * 0.0009765625f) * 1024.0f;
     for (i = 0; i < 9; i++) {
@@ -305,12 +294,6 @@ s32 func_1513BBFC(Game168A90Allocated *owner, s16 arg1) {
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800A4A84;
-extern f32 D_800A4A88;
-extern f32 D_800A4A8C;
-extern f32 D_800A4A90;
-extern f32 D_800A4A94;
-extern f32 D_800BE9A4;
 
 s32 func_1513BEB0(u8 *arg0) {
     f32 temp_fv0;
@@ -351,7 +334,6 @@ s32 func_1513BEB0(u8 *arg0) {
     return 1;
 }
 
-extern Mtx D_80089470;
 s32 func_15108AB4(u8 *);
 s32 func_15108C38(u8 *);
 s32 func_150F2480(u8 *);
@@ -384,13 +366,13 @@ Gfx D_80089C08[] = {
     gsSPEndDisplayList(),
 };
 
-Game168A90Callback D_80089C18[] = {
+s32 (*D_80089C18[])(void) = {
     (Game168A90Callback)func_15108AB4,
     (Game168A90Callback)func_15108C38,
     (Game168A90Callback)func_1513BEB0,
     (Game168A90Callback)func_150F2480,
 };
-Game168A90RenderCallback D_80089C28[] = {
+s32 (*D_80089C28[])(void *, s16) = {
     (Game168A90RenderCallback)func_1513B968,
     (Game168A90RenderCallback)func_15108D24,
     (Game168A90RenderCallback)func_1513BAD4,
@@ -399,13 +381,13 @@ Game168A90RenderCallback D_80089C28[] = {
     (Game168A90RenderCallback)func_1513BBFC,
     (Game168A90RenderCallback)func_150F2518,
 };
-Func_1513BA10 D_80089C44[] = {
+void (*D_80089C44[])(void *) = {
     (Func_1513BA10)func_1513B9A8,
     (Func_1513BA10)func_1513B9A8,
     (Func_1513BA10)func_1513B9A8,
     (Func_1513BA10)func_1513B9A8,
 };
-Func_1513BA10 D_80089C54[] = {
+void (*D_80089C54[])(void *) = {
     (Func_1513BA10)func_1513B9DC,
     (Func_1513BA10)func_1513B9DC,
     (Func_1513BA10)func_1513B9DC,

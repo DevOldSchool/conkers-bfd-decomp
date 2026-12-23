@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1BFCB0.c
@@ -16,16 +17,15 @@ typedef void (*Game1BFCB0Handler)(void *arg0);
 extern s32 func_151928B0(void *arg0, s32 *arg1);
 extern s32 func_1510F8CC(s32 arg0);
 extern Game1BFCB0Handler *D_8008F860[];
-extern s32 D_800BE9F0;
 
-void func_15192800(void *arg0, s32 arg1) {
+void func_15192800(struct127 *arg0, s32 arg1) {
     s32 sp2C;
     Game1BFCB0Handler callback;
     s32 temp_v0;
     s32 var_v0;
 
     if ((arg0 != 0) && (func_151928B0(arg0, &sp2C) != 0)) {
-        temp_v0 = func_1510F8CC(*(s32 *)((u8 *)arg0 + 0x184));
+        temp_v0 = func_1510F8CC(arg0->unk184);
         switch (temp_v0) {
         default:
             var_v0 = 1;

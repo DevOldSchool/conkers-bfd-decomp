@@ -129,7 +129,6 @@ u8 *func_1507E908(void *, s32);
 void func_1507EA44(void *, s32, s32);
 s32 func_1507E968(void *);
 u8 *func_1507E9F8(void *, s32 *);
-extern void *D_800D1C90[];
 
 /* Descriptive role: actor_set_expression.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
@@ -180,14 +179,14 @@ void func_1507E5C8(u8 *actor, s32 morphDurationOverride) {
         if (value != 0) {
             actor[0x68] = value;
         } else {
-            actor[0x68] = *((u8 *)D_800D1C90[actor[4]] + 0x3B);
+            actor[0x68] = D_800D1C90[actor[4]]->unk_3B;
         }
         value = expressionRecord[9];
         if (value != 0) {
             actor[0x69] = value;
             return;
         }
-        actor[0x69] = *((u8 *)D_800D1C90[actor[4]] + 0x3C);
+        actor[0x69] = D_800D1C90[actor[4]]->unk_3C;
     }
 }
 
@@ -279,7 +278,7 @@ u8 *func_1507E908(void *actor, s32 expressionIndex) {
     s32 expressionAddress;
     GameAB760ValueRecord *descriptor;
 
-    descriptor = D_800D1C90[func_150849A0(actor)];
+    descriptor = (GameAB760ValueRecord *)D_800D1C90[func_150849A0(actor)];
     if (descriptor != 0) {
         expressionAddress = (--descriptor)->dataAddress;
         if (expressionAddress != 0) {
@@ -305,7 +304,7 @@ s32 func_1507E968(void *actor) {
     if (defaultsModelIndex == 0xFF) {
         return 0;
     }
-    descriptor = D_800D1C90[defaultsModelIndex];
+    descriptor = (GameAB760ValueRecord *)D_800D1C90[defaultsModelIndex];
     if (descriptor != 0) {
         return (u32)(--descriptor)->sizeBytes / 10U;
     }

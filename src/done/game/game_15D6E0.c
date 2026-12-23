@@ -1,16 +1,10 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_15D6E0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
-
-typedef struct {
-    u8 pad_0[0xF];
-    u8 field_F;
-} Game15D6E0State;
-
-extern Game15D6E0State *D_800B0DF0;
 
 typedef void (*Game15D6E0Update)(void *);
 
@@ -35,9 +29,9 @@ void func_150BE850(void *);
 void func_150FCA00(void *);
 void func_150D1530(void *);
 void func_150B2340(void *);
-void func_150D0650(u8 *);
+void func_150D0650(struct108 *);
 void func_150F6B00(void *);
-void func_150F43F0(u8 *);
+void func_150F43F0(struct108 *);
 void func_15107FE0(void *);
 void func_150F26A0(u8 *);
 void func_150BEEB0(void *);
@@ -52,7 +46,7 @@ void func_150E1860(void *);
 
 /*
  * This unit's .data section, a 36-entry update table at 0x80089670-0x80089700
- * indexed by D_800B0DF0->field_F (partial: the start is the nearest boundary).
+ * indexed by D_800B0DF0->unk_F (partial: the start is the nearest boundary).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Game15D6E0Update D_80089670[] = {
@@ -97,7 +91,7 @@ Game15D6E0Update D_80089670[] = {
 void func_15130230(void *arg0, void *arg1) {
     u8 temp_v0;
 
-    temp_v0 = D_800B0DF0->field_F;
+    temp_v0 = D_800B0DF0->unk_F;
     if (temp_v0 != 0) {
         D_80089670[temp_v0](arg0);
     }

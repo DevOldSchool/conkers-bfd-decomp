@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1BA670.c
@@ -29,8 +30,7 @@ typedef struct Game1BA670Owner {
 } Game1BA670Owner;
 
 typedef struct Game1BA670Node {
-    u8 pad0[8];
-    struct Game1BA670Node *next;
+    EffectLink link;
     u8 padC[0xC];
     Game1BA670Owner *owner;
     u8 group;
@@ -45,9 +45,6 @@ typedef struct Game1BA670Spawn {
     u8 mode;
 } Game1BA670Spawn;
 
-extern Game1BA670Node *D_800DCE50[][104];
-extern s8 D_800DD190;
-extern Game1BA670Node *D_800DD198[];
 void *func_1518E3C4(void **arg0, u8 arg1);
 
 void *func_1518D1C0(Game1BA670Owner *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5, void *arg6) {
@@ -59,14 +56,14 @@ void *func_1518D1C0(Game1BA670Owner *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4,
     }
     if (arg3) {
         for (row = 0; row < 2; row++) {
-            Game1BA670Node *node = D_800DCE50[row][0x21];
+            Game1BA670Node *node = (Game1BA670Node *)D_800DCE50[row][0x21];
             D_800DD190++;
             while (node != NULL) {
-                D_800DD198[D_800DD190] = node->next;
+                D_800DD198[D_800DD190] = node->link.next;
                 if (node->owner == arg0 || node->group == arg0->group) {
                     func_1516972C(node);
                 }
-                node = D_800DD198[D_800DD190];
+                node = (Game1BA670Node *)D_800DD198[D_800DD190];
             }
             D_800DD190--;
         }
@@ -345,14 +342,10 @@ void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void func_15143134(f32 *, f32 *, s32);
 f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);
-extern s32 D_80082FA4;
 typedef void (*Game1BA670Callback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
 typedef s32 (*Game1BA670StateCallback)(struct Game1BB950State *);
 extern Game1BA670Record *D_8008D5E0[];
-extern Game1BA670Callback D_8008D620[];
 extern Game1BA670StateCallback D_8008D628[];
-extern f32 D_800BE9A8;
-extern s32 D_800BE9E4;
 void func_1518D6E0(void *arg0) {
     Game1BA670State *state = arg0;
     s8 kill;
@@ -691,7 +684,7 @@ Game1BA670Record *D_8008D5E0[] = {
     &D_8008F7E0, &D_8008F7EC, &D_8008F7F8, &D_8008F804,
     &D_8008F810, &D_8008F81C, &D_8008F828, &D_8008F834,
 };
-Game1BA670Callback D_8008D620[] = {
+void (*D_8008D620[])(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *) = {
     func_1518E524,
     (Game1BA670Callback)func_1518E5D8,
 };

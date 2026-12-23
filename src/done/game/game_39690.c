@@ -7,7 +7,6 @@
  */
 
 void func_100226F0(void *, s32);
-extern u8 D_800DDE80;
 
 void func_1500C1E0(void) {
     s32 i;
@@ -18,7 +17,7 @@ void func_1500C1E0(void) {
     for (i = 0; i < 11; i++) {
         D_800DDF68[i] = -2;
     }
-    func_100226F0(&D_800DDE80, 0xDC);
+    func_100226F0(D_800DDE80, 0xDC);
     for (i = 0; i < 11; i++) {
         D_800DDF78[i] = 0;
     }

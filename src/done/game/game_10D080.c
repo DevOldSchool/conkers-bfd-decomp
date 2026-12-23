@@ -30,32 +30,32 @@ void *func_150DFBD0(Game10D080Command *arg0) {
     return arg0;
 }
 
-void func_150DFCA8(void *arg0) {
+void func_150DFCA8(PlacedObject *arg0) {
     f32 temp_fa0;
     f32 var_fv0;
 
-    var_fv0 = *(f32 *)((u8 *)arg0 + 0x64) * (f32)D_800BE9E4;
-    *(f32 *)((u8 *)arg0 + 4) += var_fv0;
-    temp_fa0 = *(f32 *)((u8 *)arg0 + 4);
+    var_fv0 = arg0->spinY * (f32)D_800BE9E4;
+    arg0->angleY += var_fv0;
+    temp_fa0 = arg0->angleY;
     if (temp_fa0 < 11.0f) {
         var_fv0 = D_800A0FA0;
-        *(f32 *)((u8 *)arg0 + 0x7C) = var_fv0;
-    } else if (*(f32 *)((u8 *)arg0 + 4) > 55.0f) {
+        arg0->unk_7C.f = var_fv0;
+    } else if (arg0->angleY > 55.0f) {
         temp_fa0 = D_800A0FA4;
         var_fv0 = -temp_fa0;
-        *(f32 *)((u8 *)arg0 + 0x7C) = var_fv0;
+        arg0->unk_7C.f = var_fv0;
     } else {
-        var_fv0 = *(f32 *)((u8 *)arg0 + 0x7C);
+        var_fv0 = arg0->unk_7C.f;
     }
-    if (*(f32 *)((u8 *)arg0 + 0x64) < var_fv0) {
-        *(f32 *)((u8 *)arg0 + 0x64) = (f32) (*(f32 *)((u8 *)arg0 + 0x64) + D_800A0FA8);
-        if (var_fv0 < *(f32 *)((u8 *)arg0 + 0x64)) {
-            *(f32 *)((u8 *)arg0 + 0x64) = var_fv0;
+    if (arg0->spinY < var_fv0) {
+        arg0->spinY = (arg0->spinY + D_800A0FA8);
+        if (var_fv0 < arg0->spinY) {
+            arg0->spinY = var_fv0;
         }
-    } else if (var_fv0 < *(f32 *)((u8 *)arg0 + 0x64)) {
-        *(f32 *)((u8 *)arg0 + 0x64) = (f32) (*(f32 *)((u8 *)arg0 + 0x64) - D_800A0FAC);
-        if (*(f32 *)((u8 *)arg0 + 0x64) < var_fv0) {
-            *(f32 *)((u8 *)arg0 + 0x64) = var_fv0;
+    } else if (var_fv0 < arg0->spinY) {
+        arg0->spinY = (arg0->spinY - D_800A0FAC);
+        if (arg0->spinY < var_fv0) {
+            arg0->spinY = var_fv0;
         }
     }
 }

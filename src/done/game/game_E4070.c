@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_E4070.c
@@ -15,7 +16,6 @@ void func_150B765C(void);
 void func_150B768C(void);
 void func_150B77A8(void);
 void func_150B791C(void);
-extern u8 D_800D9890;
 
 void func_150B6BC0(s32 arg0) {
     switch ((u8)D_800D9890) {
@@ -49,10 +49,7 @@ void func_150B6BC0(s32 arg0) {
         return;
     }
 }
-extern s32 D_800BE9E8;
-extern void *D_800D9894;
 void *D_800D9898[10];
-extern u8 D_800D9890;
 
 void func_150B6C90(void) {
     s32 i;
@@ -66,7 +63,6 @@ void func_150B6C90(void) {
         D_800D9898[i] = 0;
     }
 }
-extern u8 D_800D9890;
 
 void func_150B6D34(void) {
     s32 i;
@@ -80,8 +76,6 @@ void func_150B6D34(void) {
     }
     D_800D9890 = 3;
 }
-extern void *D_800D9894;
-extern u8 D_800D9890;
 
 void func_150B6D78(void) {
     void **var_s0;
@@ -103,7 +97,6 @@ void func_150B6D78(void) {
     } while (var_s0 != var_s1);
     D_800D9890 = 3;
 }
-extern s32 D_800BE9E4;
 
 void func_150B6DFC(void *arg0) {
     *(s16 *)((u8 *)arg0 + 0x34) = (s16) (*(s16 *)((u8 *)arg0 + 0x34) + (D_800BE9E4 * 0x30));
@@ -133,8 +126,6 @@ typedef struct GameE4070Effect {
     u8 opacity;
     u8 unknown46[6];
 } GameE4070Effect;
-
-extern u8 D_80091918;
 
 void func_150B6E3C(GameE4070Effect *effect) {
     s32 distance;
@@ -198,26 +189,26 @@ void func_150B6E3C(GameE4070Effect *effect) {
         }
     }
 }
-void func_150B709C(void *arg0) {
+void func_150B709C(GameE4070Effect *arg0) {
     s32 var_v0;
     s32 var_v1;
 
-    var_v0 = *(s32 *)((u8 *)arg0 + 0x18);
+    var_v0 = arg0->target_phase;
     if (var_v0 == 0x1E) {
-        var_v1 = *(u8 *)((u8 *)arg0 + 0x45);
+        var_v1 = arg0->opacity;
         var_v1 += D_800BE9E4 * 8;
         if (var_v1 >= 0x100) {
             var_v1 = 0;
         }
-        *(u8 *)((u8 *)arg0 + 0x45) = (u8) var_v1;
+        arg0->opacity = (u8) var_v1;
     }
     var_v0 += D_800BE9E4 * 2;
     if (var_v0 >= 0x1F) {
         var_v0 = 0x1E;
     }
-    *(s32 *)((u8 *)arg0 + 0x18) = var_v0;
-    *(f32 *)((u8 *)arg0 + 0x2C) = (f32) (((s32) (var_v0 * -0x54) / 30) + 0xE6);
-    *(f32 *)((u8 *)arg0 + 0x30) = (f32) (((s32) (var_v0 * -0x32) / 30) + 0xAA);
+    arg0->target_phase = var_v0;
+    arg0->x = (f32) (((s32) (var_v0 * -0x54) / 30) + 0xE6);
+    arg0->y = (f32) (((s32) (var_v0 * -0x32) / 30) + 0xAA);
 }
 void func_150B71A8(void *arg0) {
     s32 temp_v0_2;
@@ -266,9 +257,6 @@ typedef struct {
     u8 field38;
     u8 field39;
 } GameE4070Descriptor;
-
-extern u8 D_80091924;
-extern s32 D_800BE638[5];
 
 void func_150B7220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     GameE4070Descriptor descriptor;
@@ -346,8 +334,6 @@ void func_150B73F0(void *arg0) {
 }
 
 
-extern u8 D_800918DC;
-
 void func_150B7484(void) {
     GameE4070Descriptor descriptor;
 
@@ -415,7 +401,6 @@ void func_150B7560(void) {
     D_800D9890 = 3;
 }
 void func_150B76BC(s32 arg0, s32 arg1);
-extern u8 D_800D9890;
 
 void func_150B765C(void) {
     func_150B76BC(0x3C, 1);
@@ -425,7 +410,6 @@ void func_150B768C(void) {
     func_150B76BC(0xE6, 2);
     D_800D9890 = 3;
 }
-extern u8 D_800918E8;
 
 void func_150B76BC(s32 arg0, s32 arg1) {
     GameE4070Descriptor descriptor;
@@ -457,8 +441,6 @@ void func_150B76BC(s32 arg0, s32 arg1) {
     }
     D_800D9898[arg1] = func_15169968(&descriptor);
 }
-extern u8 D_800918F4;
-extern u8 D_80091900;
 
 void func_150B77A8(void) {
     GameE4070Descriptor descriptor;
@@ -509,7 +491,6 @@ void func_150B77A8(void) {
     D_800D9898[8] = func_15169968(&descriptor);
     D_800D9890 = 3;
 }
-extern u8 D_8009190C;
 
 void func_150B791C(void) {
     GameE4070Descriptor descriptor;

@@ -81,20 +81,18 @@ Gfx *func_1501A490(Gfx *arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) 
         f32 lrx;
         f32 uly;
         f32 lry;
-        u8 *record;
 
-        record = (u8 *)D_800BE628 + arg1 * 0x180;
-        ulx = *(f32 *)(record + 0x2C);
-        lrx = *(f32 *)(record + 0x30);
-        uly = *(f32 *)(record + 0x24);
+        ulx = D_800BE628[arg1].left;
+        lrx = D_800BE628[arg1].right;
+        uly = D_800BE628[arg1].top;
         if (arg4 != 0) {
-            if ((f32)arg4 < *(f32 *)(record + 0x28)) {
+            if ((f32)arg4 < D_800BE628[arg1].bottom) {
                 lry = (f32)arg4;
             } else {
-                lry = *(f32 *)(record + 0x28);
+                lry = D_800BE628[arg1].bottom;
             }
         } else {
-            lry = *(f32 *)(record + 0x28);
+            lry = D_800BE628[arg1].bottom;
         }
         func_1501AF44(&ulx, &uly, &lrx, &lry);
         { Gfx *command = arg0++; command->words.w0 = _SHIFTL(0xED, 24, 8) | _SHIFTL((s32)((f32)(ulx) * 4.0f), 12, 12) | _SHIFTL((s32)((f32)(uly) * 4.0f), 0, 12); command->words.w1 = _SHIFTL(arg5, 24, 2) | _SHIFTL((s32)((f32)(lrx) * 4.0f), 12, 12) | _SHIFTL((s32)((f32)(lry) * 4.0f), 0, 12); }
@@ -163,10 +161,10 @@ void func_1501A8C0(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     f32 sine;
 
     D_800BE628[arg0].width = (f32)D_800BE638[arg1];
-    *(f32 *)D_800BE628[arg0].unknown08 = (f32)D_800BE650[arg1];
+    D_800BE628[arg0].height = (f32)D_800BE650[arg1];
     if (arg1 != 0) {
         D_800BE628[arg0].width -= 2.0f;
-        *(f32 *)D_800BE628[arg0].unknown08 -= 2.0f;
+        D_800BE628[arg0].height -= 2.0f;
     }
     D_800BE628[arg0].base_x = D_80082FA8[arg1];
     D_800BE628[arg0].base_y = 2.0f;
@@ -180,9 +178,9 @@ void func_1501A8C0(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     }
     D_800BE628[arg0].value_x = D_800BE628[arg0].scale_x;
     D_800BE628[arg0].value_y = D_800BE628[arg0].scale_y;
-    *(f32 *)D_800BE628[arg0].unknown60 = D_800BE628[arg0].width / *(f32 *)D_800BE628[arg0].unknown08;
+    D_800BE628[arg0].aspect = D_800BE628[arg0].width / D_800BE628[arg0].height;
     D_800BE628[arg0].field0C = D_800BE628[arg0].width * 0.5f;
-    D_800BE628[arg0].field10 = *(f32 *)D_800BE628[arg0].unknown08 * 0.5f;
+    D_800BE628[arg0].field10 = D_800BE628[arg0].height * 0.5f;
     D_800BE628[arg0].center_x = D_800BE668[arg1][arg0][0];
     D_800BE628[arg0].center_y = D_800BE668[arg1][arg0][1];
     D_800BE628[arg0].left = D_800BE628[arg0].center_x - D_800BE628[arg0].field0C;
@@ -193,19 +191,19 @@ void func_1501A8C0(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
         func_1501B0A0(arg0, arg1);
     } else {
         ratio = (f32)D_800BE638[0] / (f32)D_800BE650[0];
-        aspect = D_800BE628[arg0].width / *(f32 *)D_800BE628[arg0].unknown08;
-        *(f32 *)D_800BE628[arg0].unknown14 = (D_800BE628[arg0].width / (f32)D_800BE638[0]) * (ratio / aspect);
-        *(f32 *)(D_800BE628[arg0].unknown14 + 4) = *(f32 *)D_800BE628[arg0].unknown08 / (f32)D_800BE650[0];
+        aspect = D_800BE628[arg0].width / D_800BE628[arg0].height;
+        D_800BE628[arg0].unk_14 = (D_800BE628[arg0].width / (f32)D_800BE638[0]) * (ratio / aspect);
+        D_800BE628[arg0].unk_18 = D_800BE628[arg0].height / (f32)D_800BE650[0];
     }
     half = arg2 >> 1;
     angle = D_800BE628[arg0].scale_x * 0.5f * D_800968EC;
     sine = func_15047D60(angle);
-    *(f32 *)D_800BE628[arg0].unknown7C = sine / (func_15047C00(angle) * D_800BE628[arg0].field0C);
+    D_800BE628[arg0].unk_7C = sine / (func_15047C00(angle) * D_800BE628[arg0].field0C);
     angle = D_800BE628[arg0].scale_y * 0.5f * D_800968F0;
     sine = func_15047D60(angle);
-    *(f32 *)(D_800BE628[arg0].unknown7C + 4) = sine / (func_15047C00(angle) * D_800BE628[arg0].field10);
+    D_800BE628[arg0].unk_80 = sine / (func_15047C00(angle) * D_800BE628[arg0].field10);
     ((Vp *)D_800BE62C)[arg0].vp.vscale[0] = 2.0f * (D_800BE628[arg0].width + 10.0f);
-    ((Vp *)D_800BE62C)[arg0].vp.vscale[1] = 2.0f * (*(f32 *)D_800BE628[arg0].unknown08 + 10.0f);
+    ((Vp *)D_800BE62C)[arg0].vp.vscale[1] = 2.0f * (D_800BE628[arg0].height + 10.0f);
     ((Vp *)D_800BE62C)[arg0].vp.vscale[2] = half;
     ((Vp *)D_800BE62C)[arg0].vp.vscale[3] = 0;
     ((Vp *)D_800BE62C)[arg0].vp.vtrans[0] = D_800BE628[arg0].center_x * 4.0f;
@@ -215,24 +213,22 @@ void func_1501A8C0(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     D_800BE628[arg0].viewports[D_800BE9C0] = ((Vp *)D_800BE62C)[arg0];
     D_800BE628[arg0].viewports[!D_800BE9C0] = D_800BE628[arg0].viewports[D_800BE9C0];
     D_800BE628[arg0].field84 = 1.0f;
-    D_800BE628[arg0].unknown00[1] = func_1501AE94(arg0);
+    D_800BE628[arg0].unk_01 = func_1501AE94(arg0);
     func_1501AF44(&D_800BE628[arg0].left, &D_800BE628[arg0].top, &D_800BE628[arg0].right, &D_800BE628[arg0].bottom);
     func_1510B32C(arg0, 0.0f, 0.0f, D_800BE628[arg0].field84);
     D_800BE630[arg0] = arg0;
 }
 
 s32 func_1501AE94(s32 arg0) {
-    void *temp_v0;
     f32 upper_a;
     f32 upper_b;
 
     upper_a = (f32) D_800BE620 - 2.0f;
     upper_b = (f32) D_800BE624;
-    temp_v0 = (void *)((s32)D_800BE628 + (arg0 * 0x180));
-    if ((*(f32 *)((u8 *)temp_v0 + 0x2C) < 2.0f) || (upper_a < *(f32 *)((u8 *)temp_v0 + 0x30))) {
+    if ((D_800BE628[arg0].left < 2.0f) || (upper_a < D_800BE628[arg0].right)) {
         return 0;
     }
-    if ((*(f32 *)((u8 *)temp_v0 + 0x24) < 0.0f) || (upper_b < *(f32 *)((u8 *)temp_v0 + 0x28))) {
+    if ((D_800BE628[arg0].top < 0.0f) || (upper_b < D_800BE628[arg0].bottom)) {
         return 0;
     }
     return 1;

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_14C3F0.c
@@ -21,13 +22,12 @@ s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086D48(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern s32 D_800DBFF0;
 
 void func_1511EF40(u8 *arg0) {
     u8 *player;
     f32 x, y, z, angle;
     Game11EF40Motion *motion;
-    u8 *actor;
+    struct108 *actor;
     f32 dx;
 
     if (*(Game11EF40Motion **)(arg0 + 0x7C) == NULL) {
@@ -39,7 +39,7 @@ void func_1511EF40(u8 *arg0) {
     if (motion->timer > 0) {
         motion->timer -= D_800BE9E4;
         if (motion->timer <= 0) {
-            actor = (u8 *)D_800DBFF0 + *(s32 *)(arg0 + 0x84) * 0x9A0;
+            actor = &D_800DBFF0[*(s32 *)(arg0 + 0x84)];
             func_151239CC(actor, 0xA);
         }
     }
@@ -63,17 +63,17 @@ void func_1511EF40(u8 *arg0) {
     }
     if (*(s32 *)(arg0 + 0x80) == 2) {
         if (D_80082FA0 >= *(s32 *)(arg0 + 0x84)) {
-            actor = (u8 *)D_800DBFF0 + *(s32 *)(arg0 + 0x84) * 0x9A0;
-            if (*(s32 *)(actor + 0x2C) != 0x400000) {
-                func_15123934(actor, 0x400000, 0, *(s32 *)(actor + 0x134), 0xA);
+            actor = &D_800DBFF0[*(s32 *)(arg0 + 0x84)];
+            if (actor->unk2C != 0x400000) {
+                func_15123934(actor, 0x400000, 0, actor->unk134, 0xA);
             }
-            *(f32 *)(actor + 0x2BC) = *(s16 *)(arg0 + 0x10);
-            *(f32 *)(actor + 0x2C0) = *(s16 *)(arg0 + 0x12);
-            *(f32 *)(actor + 0x2C4) = *(s16 *)(arg0 + 0x14);
-            *(Vec3f *)(actor + 0x2A4) = *(Vec3f *)(actor + 0x2BC);
-            *(f32 *)(actor + 0x2F8) = 0.0f;
-            *(f32 *)(actor + 0x300) = 0.0f;
-            *(f32 *)(actor + 0x2FC) = 300.0f;
+            actor->unk2BC.x = *(s16 *)(arg0 + 0x10);
+            actor->unk2BC.y = *(s16 *)(arg0 + 0x12);
+            actor->unk2BC.z = *(s16 *)(arg0 + 0x14);
+            actor->unk2A4 = actor->unk2BC;
+            actor->position.x = 0.0f;
+            actor->position.z = 0.0f;
+            actor->position.y = 300.0f;
             motion->timer = 60;
         }
         angle = (motion->angle * 3.1415927f) / 180.0f;
@@ -94,54 +94,54 @@ void func_1511EF40(u8 *arg0) {
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1511490C();
 
-void func_1511F31C(u8 *arg0) {
+void func_1511F31C(PlacedObject *arg0) {
     u8 transform[0x48];
     f32 x;
     f32 y;
     f32 z;
-    void *object;
+    PlacedObject *object;
     u16 type;
 
-    type = *(u16 *)(arg0 + 0x3E);
-    if ((*(u16 *)(arg0 + 0x54) == 0x8005) && (D_800BE9F0 == 0x35)) {
+    type = arg0->settings.h[1];
+    if ((arg0->modelIndex == 0x8005) && (D_800BE9F0 == 0x35)) {
         object = func_151149AC(type);
         if (object != 0) {
             func_1511490C(transform, object);
             func_150A7960(transform, -3.0f, 223.0f, 549.0f, &x, &y, &z);
-            *(s16 *)(arg0 + 0x10) = (s16)(s32)x;
-            *(s16 *)(arg0 + 0x12) = (s16)(s32)y;
-            *(s16 *)(arg0 + 0x14) = (s16)(s32)z;
+            arg0->x = (s16)(s32)x;
+            arg0->y = (s16)(s32)y;
+            arg0->z = (s16)(s32)z;
         }
     }
 }
 
-void func_1511F3E8(void *arg0) {
+void func_1511F3E8(PlacedObject *arg0) {
     s32 temp_t2;
     s32 temp_v1;
 
-    if (*(s32 *)((u8 *)arg0 + 0x7C) == 0) {
-        temp_t2 = *(s32 *)((u8 *)arg0 + 0x3C);
-        *(s32 *)((u8 *)arg0 + 0x80) = (s32) (((temp_t2 >> 0x10) & 0xFFFF) * 0x3C);
-        *(s32 *)((u8 *)arg0 + 0x7C) = 1;
+    if (arg0->unk_7C.w == 0) {
+        temp_t2 = arg0->settings.w;
+        arg0->unk_80.w = (s32) (((temp_t2 >> 0x10) & 0xFFFF) * 0x3C);
+        arg0->unk_7C.w = 1;
     }
-    temp_t2 = *(s32 *)((u8 *)arg0 + 0x3C);
-    temp_v1 = *(s32 *)((u8 *)arg0 + 0x80);
+    temp_t2 = arg0->settings.w;
+    temp_v1 = arg0->unk_80.w;
     temp_t2 = (temp_t2 & 0xFFFF) * 0x3C;
     if (temp_v1 != 0) {
         if (D_800BE9E4 < temp_v1) {
-            *(s32 *)((u8 *)arg0 + 0x80) = (s32) (temp_v1 - D_800BE9E4);
+            arg0->unk_80.w = (s32) (temp_v1 - D_800BE9E4);
             return;
         }
-        *(s32 *)((u8 *)arg0 + 0x80) = 0;
-        *(s32 *)((u8 *)arg0 + 0x84) = temp_t2;
+        arg0->unk_80.w = 0;
+        arg0->unk_84.w = temp_t2;
         return;
     }
-    if (D_800BE9E4 < *(s32 *)((u8 *)arg0 + 0x84)) {
-        *(s32 *)((u8 *)arg0 + 0x84) -= D_800BE9E4;
-        *(s8 *)((u8 *)arg0 + 0x8A) = (s8) ((s32) (*(s32 *)((u8 *)arg0 + 0x84) * 0xFF) / temp_t2);
+    if (D_800BE9E4 < arg0->unk_84.w) {
+        arg0->unk_84.w -= D_800BE9E4;
+        arg0->alpha = ((arg0->unk_84.w * 0xFF) / temp_t2);
         return;
     }
-    *(s8 *)((u8 *)arg0 + 0x6E) = 1;
+    arg0->disabled = 1;
 }
 typedef struct Game14C3F0Entry {
     u8 unk_00[0x10];
@@ -279,12 +279,12 @@ void func_1511F788(void *arg0) {
 /* Call context: func_151149AC: unique active project prototype */
 
 void func_1511F92C(void *arg0) {
-    u8 *temp_v0;
+    PlacedObject *temp_v0;
 
     temp_v0 = func_151149AC(*(u8 *)((u8 *)arg0 + 0x3F));
     if (temp_v0 != 0) {
-        *(s16 *)((u8 *)arg0 + 0x10) = (s16) *(s16 *)((u8 *)temp_v0 + 0x10);
-        *(s16 *)((u8 *)arg0 + 0x12) = (s16) *(s16 *)((u8 *)temp_v0 + 0x12);
-        *(s16 *)((u8 *)arg0 + 0x14) = (s16) *(s16 *)((u8 *)temp_v0 + 0x14);
+        *(s16 *)((u8 *)arg0 + 0x10) = temp_v0->x;
+        *(s16 *)((u8 *)arg0 + 0x12) = temp_v0->y;
+        *(s16 *)((u8 *)arg0 + 0x14) = temp_v0->z;
     }
 }

@@ -11,21 +11,27 @@
  *     that an unbounded array (`D_X[]`) agrees with one bounded form
  *     (`D_X[4]`), which the header then uses;
  *   - every type the declaration names is available to the header
- *     (the SDK base types, include/types.h, include/game_vec.h);
+ *     (the SDK base types, include/types.h, include/game_vec.h, and the
+ *     headers its hand-written part includes by name);
  *   - no unit defines it `static`, and a C definition, if any, agrees with
  *     the declaration apart from array bounds;
  *   - no other header declares it, and no declaration sits inside an #if;
- *   - no macro names it (as the macro or in its replacement), and no unit
- *     declares it as a function.
+ *   - no macro has its name or is another name for it (a macro that only
+ *     uses it in a larger replacement does no harm), and no unit declares it
+ *     as a function.
  *
  * Moved declarations are removed from their units, which gain
  * `#include "globals.h"`.  The tool rewrites only the header's generated
  * section, between the BEGIN_GENERATED and END_GENERATED marker lines; anything
  * outside it (hand-added declarations and the #includes they need) is kept
- * as written, and a global declared there is never generated again.  Units that define storage of their own (file-scope
- * variables or static locals) are left alone: IDO's layout of a unit's own
- * storage can shift when the unit sees thousands more declarations, which
- * the ROM build caught in src/done/main/init_34E0.c.  A line that also declares a global that cannot
+ * as written, and a global declared there is never generated again.
+ *
+ * A unit marked `hoist-externs: leave` in a comment is left alone.  Seeing
+ * thousands more declarations can shift IDO's layout of storage the unit
+ * defines itself (file-scope variables, static locals); the byte gates catch
+ * that, and the marker with its reason records it.
+ *
+ * A line that also declares a global that cannot
  * move keeps that global, one declaration per line.  Declarations that
  * cannot move stay where they are and are reported with the reason.
  *
@@ -89,15 +95,21 @@ static int               maxDefinitionRows;
 static char            **headerTypes;      /* types the target header can name */
 static int               numHeaderTypes;
 static int               maxHeaderTypes;
+static char            **otherTypes;       /* header, type, header, type: types of every other project header */
+static int               numOtherTypes;
+static int               maxOtherTypes;
 static char            **vecTypes;         /* the subset from include/game_vec.h */
 static int               numVecTypes;
 static int               maxVecTypes;
 static char            **functionNames;    /* names declared or defined as functions */
 static int               numFunctionNames;
 static int               maxFunctionNames;
-static char            **macroNames;       /* names defined as macros */
+static char            **macroNames;       /* macros, and the names they stand for */
 static int               numMacroNames;
 static int               maxMacroNames;
+static char            **macroUses;        /* names a macro uses inside a larger replacement */
+static int               numMacroUses;
+static int               maxMacroUses;
 static global_t         *globals;
 static int               numGlobals;
 static int               maxGlobals;
@@ -192,6 +204,17 @@ static int HasName( char *const *names, int count, const char *name ) {
         }
     }
     return 0;
+}
+
+/*
+================
+IsHeader
+================
+*/
+static int IsHeader( const char *path ) {
+    size_t length = strlen( path );
+
+    return length > 2 && !strcmp( path + length - 2, ".h" );
 }
 
 /*
@@ -390,13 +413,20 @@ static void LoadListing( const char *path ) {
         } else if ( !strcmp( fields[0], "P" ) && count >= 3 ) {
             AddName( &functionNames, &numFunctionNames, &maxFunctionNames, fields[2] );
         } else if ( !strcmp( fields[0], "M" ) && count >= 3 ) {
-            AddName( &macroNames, &numMacroNames, &maxMacroNames, fields[2] );
+            if ( count >= 4 && !strcmp( fields[3], "uses" ) ) {
+                AddName( &macroUses, &numMacroUses, &maxMacroUses, fields[2] );
+            } else {
+                AddName( &macroNames, &numMacroNames, &maxMacroNames, fields[2] );
+            }
         } else if ( !strcmp( fields[0], "T" ) && count >= 3 ) {
             if ( !strcmp( fields[1], "include/types.h" ) ) {
                 AddName( &headerTypes, &numHeaderTypes, &maxHeaderTypes, fields[2] );
             } else if ( !strcmp( fields[1], "include/game_vec.h" ) ) {
                 AddName( &headerTypes, &numHeaderTypes, &maxHeaderTypes, fields[2] );
                 AddName( &vecTypes, &numVecTypes, &maxVecTypes, fields[2] );
+            } else if ( IsHeader( fields[1] ) ) {
+                AddName( &otherTypes, &numOtherTypes, &maxOtherTypes, fields[1] );
+                AddName( &otherTypes, &numOtherTypes, &maxOtherTypes, fields[2] );
             }
         }
         line = next;
@@ -422,9 +452,37 @@ static const char *LineStart( const char *text, int number ) {
 
 /*
 ================
+AddIncludedTypes
+
+A hand-written `#include "name.h"` line lets the target header name the types
+that include/name.h defines.
+================
+*/
+static void AddIncludedTypes( const char *line, size_t length ) {
+    static const char include[] = "#include \"";
+    size_t            prefix = sizeof( include ) - 1;
+    int               i;
+
+    if ( length <= prefix + 1 || strncmp( line, include, prefix ) || line[length - 1] != '"' ) {
+        return;
+    }
+    length -= prefix + 1;
+    for ( i = 0; i < numOtherTypes; i += 2 ) {
+        const char *base = strrchr( otherTypes[i], '/' );
+
+        base = base ? base + 1 : otherTypes[i];
+        if ( strlen( base ) == length && !strncmp( base, line + prefix, length ) ) {
+            AddName( &headerTypes, &numHeaderTypes, &maxHeaderTypes, otherTypes[i + 1] );
+        }
+    }
+}
+
+/*
+================
 LoadHeader
 
-Reads the target header, if it exists, and finds its generated section.
+Reads the target header, if it exists, finds its generated section, and
+collects the types its hand-written part can name.
 ================
 */
 static void LoadHeader( void ) {
@@ -453,6 +511,8 @@ static void LoadHeader( void ) {
                 Error( "%s has two generated sections", headerPath );
             }
             headerEnd = number;
+        } else if ( !headerBegin || headerEnd ) {
+            AddIncludedTypes( line, length );
         }
         if ( !end ) {
             break;
@@ -568,17 +628,6 @@ static int IsTargetHeader( const char *path ) {
 
 /*
 ================
-IsHeader
-================
-*/
-static int IsHeader( const char *path ) {
-    size_t length = strlen( path );
-
-    return length > 2 && !strcmp( path + length - 2, ".h" );
-}
-
-/*
-================
 CompareGlobals
 
 Owner groups first (by owning unit), then unowned data; by name within.
@@ -599,54 +648,35 @@ static int CompareGlobals( const void *a, const void *b ) {
 
 /*
 ================
-DefinesStorage
+LeftAlone
 
-True when a unit defines variables of its own: a file-scope definition, or
-a `static` local.  Such units keep their extern declarations and do not
-include the shared header: IDO lays out a unit's own storage in an order
-that can shift when the unit sees thousands more declarations.
+True when a unit carries the LEAVE_MARKER comment: its externs stay local and
+it does not include the shared header.  IDO orders a unit's own storage in a
+way that can shift when the unit sees thousands more declarations.  Such a
+unit fails the byte gates after a hoist and is then marked with the reason.
 ================
 */
-static char **storageUnits;
-static int    numStorageUnits;
-static int    maxStorageUnits;
+#define LEAVE_MARKER "hoist-externs: leave"
+
+static char **leftUnits;
+static int    numLeftUnits;
+static int    maxLeftUnits;
 static char **checkedUnits;
 static int    numCheckedUnits;
 static int    maxCheckedUnits;
 
-static int DefinesStorage( const char *path ) {
-    char       *text;
-    const char *line;
-    int         i;
+static int LeftAlone( const char *path ) {
+    char *text;
 
     if ( HasName( checkedUnits, numCheckedUnits, path ) ) {
-        return HasName( storageUnits, numStorageUnits, path );
+        return HasName( leftUnits, numLeftUnits, path );
     }
     AddName( &checkedUnits, &numCheckedUnits, &maxCheckedUnits, path );
-    for ( i = 0; i < numDefinitionRows; i++ ) {
-        if ( !strcmp( definitionRows[i].path, path ) ) {
-            AddName( &storageUnits, &numStorageUnits, &maxStorageUnits, path );
-            return 1;
-        }
-    }
     text = ReadFile( path );
-    if ( !text ) {
-        return 0;
-    }
-    // a static local is an indented `static`; file-scope statics are definition rows
-    for ( line = text; line; line = strchr( line, '\n' ) ) {
-        const char *p;
-
-        if ( *line == '\n' ) {
-            line++;
-        }
-        for ( p = line; *p == ' ' || *p == '\t'; p++ ) {
-        }
-        if ( p > line && !strncmp( p, "static", 6 ) && isspace( (unsigned char)p[6] ) ) {
-            AddName( &storageUnits, &numStorageUnits, &maxStorageUnits, path );
-            free( text );
-            return 1;
-        }
+    if ( text && strstr( text, LEAVE_MARKER ) ) {
+        AddName( &leftUnits, &numLeftUnits, &maxLeftUnits, path );
+        free( text );
+        return 1;
     }
     free( text );
     return 0;
@@ -766,7 +796,7 @@ static void Decide( void ) {
         global_t *global = externRows[i].name[0] ? FindGlobal( externRows[i].name ) : NULL;
 
         externRows[i].moves = global && !global->reason && !externRows[i].block && !IsHeader( externRows[i].path )
-            && !DefinesStorage( externRows[i].path );
+            && !LeftAlone( externRows[i].path );
     }
 }
 
@@ -1560,7 +1590,8 @@ static void Unify( char *const *only, int numOnly, int limited, int choice, int 
             }
         }
         candidates++;
-        if ( HasName( macroNames, numMacroNames, global->name ) || HasName( functionNames, numFunctionNames, global->name ) ) {
+        if ( HasName( macroNames, numMacroNames, global->name ) || HasName( macroUses, numMacroUses, global->name )
+            || HasName( functionNames, numFunctionNames, global->name ) ) {
             why = "aliased by a macro or declared as a function";
             target = NULL;
         } else {
@@ -1722,7 +1753,7 @@ int main( int argc, char **argv ) {
 
     printf( "%s: %d globals declared in %s; %d declarations removed from %d units\n",
         apply ? "applied" : "dry run", moved, headerPath, sites, units );
-    printf( "  left alone: %d units that define their own storage\n", numStorageUnits );
+    printf( "  left alone: %d units marked `" LEAVE_MARKER "`\n", numLeftUnits );
     {
         static const char *const reasons[] = {
             "declared with different types", "names a type the header cannot see", "a unit defines it static",

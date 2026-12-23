@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1765E0.c
@@ -69,7 +70,6 @@ typedef struct Game1765E0Effect {
     s8 callback_tick;
 } Game1765E0Effect;
 
-extern s32 D_800BE9E4;
 extern void (*D_8008A4C0[])(Game1765E0Effect *);
 extern void (*D_8008A4E8[])(Game1765E0Effect *);
 
@@ -120,8 +120,6 @@ typedef struct Game1765E0State {
     u8 callbackSetIndex;
 } Game1765E0State;
 
-extern void (*D_8008A688[])(void);
-
 void func_15149394(Game1765E0State *arg0) {
     s32 temp_v0;
 
@@ -133,7 +131,6 @@ void func_15149394(Game1765E0State *arg0) {
     }
     D_8008A688[temp_v0]();
 }
-extern void (*D_8008A7B0[])(void);
 
 void func_151493E4(Game1765E0State *arg0) {
     s32 temp_v0;
@@ -146,7 +143,6 @@ void func_151493E4(Game1765E0State *arg0) {
     }
     D_8008A7B0[temp_v0]();
 }
-extern void (*D_8008A8D8[])(void *, void *, u8);
 
 void func_15149434(void *arg0, void *arg1, u8 arg2) {
     s32 var_v0;
@@ -176,7 +172,6 @@ s32 func_15149490(s32 arg0, Game1765E0DispatchState *arg1, s16 arg2) {
     return arg0;
 }
 void func_15169260(void *, s32, void *, u8);
-extern s32 D_800A5770[];
 
 void func_151494E0(void *arg0, u8 arg1) {
     func_15169260(&D_800A5770, 2, arg0, arg1);
@@ -187,7 +182,6 @@ void func_15149514(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4) {
     func_15169850(arg0, arg1, arg2, arg3, arg4);
 }
 
-extern Mtx D_80089470;
 typedef void (*Game1765E0Hook2)(Game1765E0Effect *);
 typedef s32 (*Game1765E0Dispatch)(s32, Game1765E0DispatchState *, s16);
 typedef void (*Game1765E0Hook)(void);
@@ -552,7 +546,7 @@ Game1765E0Dispatch D_8008A670[] = {
     (Game1765E0Dispatch)func_151D014C,
     (Game1765E0Dispatch)func_150D0034,
 };
-Game1765E0Hook D_8008A688[] = {
+void (*D_8008A688[])(void) = {
     (Game1765E0Hook)func_1514933C,
     (Game1765E0Hook)func_1514933C,
     (Game1765E0Hook)func_1519E8CC,
@@ -628,7 +622,7 @@ Game1765E0Hook D_8008A688[] = {
     (Game1765E0Hook)func_151D1388,
     (Game1765E0Hook)func_151BFBA4,
 };
-Game1765E0Hook D_8008A7B0[] = {
+void (*D_8008A7B0[])(void) = {
     (Game1765E0Hook)func_15149368,
     (Game1765E0Hook)func_15149368,
     (Game1765E0Hook)func_1519E8F8,
@@ -704,7 +698,7 @@ Game1765E0Hook D_8008A7B0[] = {
     (Game1765E0Hook)func_151D13B4,
     (Game1765E0Hook)func_151BFBD0,
 };
-Game1765E0Event D_8008A8D8[] = {
+void (*D_8008A8D8[])(void *, void *, u8) = {
     NULL,
     (Game1765E0Event)func_151A4D88,
     (Game1765E0Event)func_1519E570,

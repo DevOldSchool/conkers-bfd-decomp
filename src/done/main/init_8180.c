@@ -8,19 +8,6 @@
 
 typedef struct SequencePlayer SequencePlayer;
 typedef struct {
-    u8 *address;
-    s32 length;
-} SequenceFileEntry;
-
-typedef struct {
-    s16 revision;
-    s16 count;
-    SequenceFileEntry entries[1];
-} SequenceFile;
-
-typedef struct AudioHeap AudioHeap;
-
-typedef struct {
     s32 maxVoices;
     s32 maxPhysicalVoices;
     s32 maxUpdates;
@@ -31,7 +18,7 @@ typedef struct {
     void *retain;
     void *releaseNow;
     void *waveBase;
-    AudioHeap *heap;
+    ALHeap *heap;
     s32 outputRate;
     u8 fxTypes[2];
     u8 pad32[2];
@@ -45,34 +32,22 @@ typedef struct {
 } AudioDeviceConfig;
 
 typedef struct {
-    s32 maxVoices;
-    s32 maxEvents;
-    u8 maxChannels;
-    u8 debugFlags;
-    u8 padA[2];
-    AudioHeap *heap;
-    void *initOsc;
-    void *updateOsc;
-    void *stopOsc;
-} SequencePlayerConfig;
-
-typedef struct {
     s32 maxStates;
     s32 maxEvents;
     s32 maxSounds;
-    AudioHeap *heap;
+    ALHeap *heap;
     void *waveBase;
     u16 maxVolumes;
 } AudioSoundConfig;
 
 void func_800046E4(u32, void *, u32);
 void func_80008F90(AudioDriverConfig *, s32, AudioDeviceConfig *);
-void func_80012820(AudioHeap *, u8 *, s32);
-void *func_80012844(u8 *, s32, AudioHeap *, s32, s32);
-void func_800128D0(SequenceFile *, u8 *);
+void func_80012820(ALHeap *, u8 *, s32);
+void *func_80012844(u8 *, s32, ALHeap *, s32, s32);
+void func_800128D0(ALSeqFile *, u8 *);
 void func_80012934(ALBankFile *, u8 *, s32);
-void func_800131FC(SequencePlayerConfig *, s32);
-void func_80013320(SequencePlayer *, SequencePlayerConfig *);
+void func_800131FC(ALSeqpConfig *, s32);
+void func_80013320(SequencePlayer *, ALSeqpConfig *);
 void func_80015550(SequencePlayer *, ALBank *);
 void func_800155A0(AudioSoundConfig *);
 void func_80017870(u8);
@@ -80,11 +55,9 @@ void func_80017944(s32, s32);
 void *func_8502B020(s32 *, s32, ...);
 s32 func_8502B8E0(void *, s32, s32, ...);
 s32 func_8502B9B4(s32, ...);
-extern AudioHeap D_8003E370;
 s32 func_80003C40(s32, s32, s32, s32);
 void func_80004074(void *);
 extern SequencePlayer *D_8003C900[];
-extern SequenceFile *D_8003CD40;
 
 void func_80008180(void) {
     AudioSoundConfig soundConfig;
@@ -92,10 +65,10 @@ void func_80008180(void) {
     u32 bankAddress;
     AudioDriverConfig driverConfig;
     s32 sequenceSize;
-    SequencePlayerConfig playerConfig;
+    ALSeqpConfig playerConfig;
     AudioDeviceConfig deviceConfig;
     ALBankFile *bankFile;
-    SequenceFile *header;
+    ALSeqFile *header;
     u32 sequenceAddress;
     u8 *waveBase;
     s32 i;
@@ -123,15 +96,15 @@ void func_80008180(void) {
     func_80012934(bankFile, waveBase, bankAddress);
     D_8003E368 = bankFile->bankArray[0];
     sequenceAddress = (u32)func_8502B020(0, 2, 0x17, 3);
-    header = (SequenceFile *)func_80003C40(0x10, 1, 2, 0);
+    header = (ALSeqFile *)func_80003C40(0x10, 1, 2, 0);
     func_800046E4(sequenceAddress, header, 0x10);
-    sequenceSize = header->count * 8 + 4;
+    sequenceSize = header->seqCount * 8 + 4;
     func_80004074(header);
-    D_8003CD40 = (SequenceFile *)func_80003C40(sequenceSize, 0xFF, 2, 0);
+    D_8003CD40 = (ALSeqFile *)func_80003C40(sequenceSize, 0xFF, 2, 0);
     func_800046E4(sequenceAddress, D_8003CD40, (sequenceSize + 0xF) & ~0xF);
     func_800128D0(D_8003CD40, (u8 *)sequenceAddress);
     for (i = 0; i < 150; i++) {
-        D_8003C910[i] = D_8003CD40->entries[i].length;
+        D_8003C910[i] = D_8003CD40->seqArray[i].len;
         if (D_8003C910[i] & 1) {
             D_8003C910[i]++;
         }
@@ -331,27 +304,13 @@ void func_80017DF0(SequencePlayer *, f32, f32);
 void func_80008BC0(u8 arg0, f32 arg1, f32 arg2) {
     func_80017DF0(D_8003C900[arg0], arg1, arg2);
 }
-/* ALCSeq and ALCSeqMarker prefixes and sizes from the compact-sequence API. */
-typedef struct {
-    void *base;
-    u8 pad4[0xF4];
-} SequenceData;
-
-typedef struct {
-    u32 validTracks;
-    s32 lastTicks;
-    u8 pad8[0xE4];
-} SequenceMarker;
-
-extern SequenceData D_8003CA58[];
-extern SequenceMarker D_8003CD48[][8];
-void func_80018790(SequenceData *, SequenceMarker *, u32, u32);
+void func_80018790(ALCSeq *, ALCSeqMarker *, u32, u32);
 
 void func_80008C04(u8 arg0, u8 count, s32 first) {
     func_80018790(&D_8003CA58[arg0], D_8003CD48[arg0],
                   count, first);
 }
-void func_800186DC(SequenceData *, SequenceMarker *);
+void func_800186DC(ALCSeq *, ALCSeqMarker *);
 
 void func_80008C6C(u8 arg0, u8 marker) {
     func_800186DC(&D_8003CA58[arg0],
@@ -360,9 +319,9 @@ void func_80008C6C(u8 arg0, u8 marker) {
 
 void func_80004514(u32, void *, u32, s32);
 void func_80017B30(SequencePlayer *);
-void func_80017F80(SequenceData *, u8 *);
+void func_80017F80(ALCSeq *, u8 *);
 void func_80018C60(SequencePlayer *);
-void func_80018CB0(SequencePlayer *, SequenceData *);
+void func_80018CB0(SequencePlayer *, ALCSeq *);
 
 s32 func_80008CE8(u8 arg0, s32 sequence) {
     s32 address;
@@ -384,7 +343,7 @@ s32 func_80008CE8(u8 arg0, s32 sequence) {
             func_80004074((void *)D_8003CA48[arg0]);
             D_8003CA48[arg0] = 0;
         }
-        address = (s32)D_8003CD40->entries[sequence].address;
+        address = (s32)D_8003CD40->seqArray[sequence].offset;
         D_8003CA48[arg0] = func_80003C40(D_8003C910[sequence], 0xFF, 2, 2);
         if (D_8003CA48[arg0] == 0) {
             return -1;

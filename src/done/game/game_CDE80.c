@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_CDE80.c
@@ -8,21 +9,9 @@
  */
 
 s32 func_150A1DA0(struct127 *, struct178 *, s32);
-extern s32 D_800DBFF0;
 s32 func_1000E46C(s32, s32, s32, s32);
 void func_1000FC18(s32, s16, s16, s16, s32);
 void func_150A23E4(struct178 *);
-
-typedef struct GameCDE80Listener {
-    u8 unk_000[0x938];
-    f32 unk_938;
-    f32 unk_93C;
-    f32 unk_940;
-    f32 unk_944;
-    u8 unk_948;
-    s8 unk_949;
-    u8 unk_94A[0x56];
-} GameCDE80Listener;
 
 void func_150A09D0(s32 arg0) {
     u32 index;
@@ -77,7 +66,7 @@ void func_150A09D0(s32 arg0) {
                 s32 actorIndex;
 
                 for (actorIndex = 0; actorIndex <= D_80082FA0; actorIndex++) {
-                    GameCDE80Listener *actor = (GameCDE80Listener *)(D_800DBFF0 + actorIndex * 0x9A0);
+                    struct108 *actor = &D_800DBFF0[actorIndex];
 
                     actor->unk_93C = D_800D3098[index].unk0;
                     actor->unk_940 = D_800D3098[index].unk_2;
@@ -151,19 +140,19 @@ s32 func_150A1040(s32 arg0) {
     return arg0 + 0x400;
 }
 
-void func_150A104C(u8 *arg0, struct178 **arg1, s32 arg2) {
+void func_150A104C(struct108 *arg0, struct178 **arg1, s32 arg2) {
     struct127 actor;
     struct178 *entry;
 
-    actor.x_position = *(f32 *)(arg0 + 0x2F8);
-    actor.y_position = *(f32 *)(arg0 + 0x2FC);
-    actor.z_position = *(f32 *)(arg0 + 0x300);
+    actor.x_position = arg0->position.x;
+    actor.y_position = arg0->position.y;
+    actor.z_position = arg0->position.z;
     actor.unk180 = actor.y_position;
-    actor.old_x_position = *(f32 *)(arg0 + 0x304);
-    actor.old_y_position = *(f32 *)(arg0 + 0x308);
-    actor.old_z_position = *(f32 *)(arg0 + 0x30C);
-    *(f32 *)(arg0 + 0x364) = -10000.0f;
-    *(s32 *)(arg0 + 0x84) &= ~0x40000;
+    actor.old_x_position = arg0->unk304.x;
+    actor.old_y_position = arg0->unk304.y;
+    actor.old_z_position = arg0->unk304.z;
+    arg0->unk364 = -10000.0f;
+    arg0->unk84 &= ~0x40000;
     for (; arg2 != 0; arg2--, arg1++) {
         entry = *arg1;
         if (entry != NULL && func_150A1DA0(&actor, entry, 0) == 0) {
@@ -173,13 +162,13 @@ void func_150A104C(u8 *arg0, struct178 **arg1, s32 arg2) {
             }
             switch (entry->unk_17) {
             case 2:
-                *(f32 *)(arg0 + 0x364) = (f32)(entry->unk_8 + entry->unk_2);
+                arg0->unk364 = (f32)(entry->unk_8 + entry->unk_2);
                 break;
             case 0:
-                *(s32 *)(arg0 + 0x84) |= 0x40000;
+                arg0->unk84 |= 0x40000;
                 break;
             case 6:
-                *(s32 *)(arg0 + 0x84) &= ~0x40000;
+                arg0->unk84 &= ~0x40000;
                 break;
             }
         }
@@ -188,19 +177,6 @@ void func_150A104C(u8 *arg0, struct178 **arg1, s32 arg2) {
 typedef struct GameCDE80Mask {
     u64 words[3];
 } GameCDE80Mask;
-
-typedef struct GameCDE80Box {
-    GameCDE80Mask mask;
-    u8 priority;
-    u8 pad19;
-    s16 minX;
-    s16 maxX;
-    s16 minY;
-    s16 maxY;
-    s16 minZ;
-    s16 maxZ;
-    u8 pad26[2];
-} GameCDE80Box;
 
 typedef struct GameCDE80Camera {
     u8 pad0[0x700];
@@ -219,7 +195,6 @@ typedef struct GameCDE80Rider {
 } GameCDE80Rider;
 
 
-extern GameCDE80Box *D_800D309C;
 u64 func_10026800(u64, u64);
 u64 func_100268A4(u64, u64);
 void func_1000D96C(s32, s32, s32);
@@ -231,7 +206,7 @@ void func_15055C88(struct127 *);
 void func_15080500(struct127 *, struct178 *, s32, s32, s32);
 void func_150806A8(s32);
 void func_150829D8(struct127 *);
-void func_150A104C(u8 *, struct178 **, s32);
+void func_150A104C(struct108 *, struct178 **, s32);
 void func_150A24C0(struct178 *, s32);
 void func_1512D560(void *, s32, void *);
 void func_151AE06C(struct127 *, void *);
@@ -251,7 +226,7 @@ void func_150A11C4(struct127 *arg0) {
     GameCDE80Camera *camera;
     s32 k;
     GameCDE80Mask mask;
-    GameCDE80Box *box;
+    VolumeBounds *box;
     u64 bits;
     u64 prevBits;
     GameCDE80Rider *rider;
@@ -267,7 +242,7 @@ void func_150A11C4(struct127 *arg0) {
     if (camera == NULL) {
         slot = 0xFF;
     } else if (D_800D3274 != 0) {
-        func_150A104C((u8 *)camera, D_800D3270, D_800D3274);
+        func_150A104C((struct108 *)camera, D_800D3270, D_800D3274);
     }
     x = arg0->x_position;
     y = arg0->y_position;
@@ -286,7 +261,7 @@ void func_150A11C4(struct127 *arg0) {
             box = &D_800D309C[*entry - 1];
             if (box->minX < x && x < box->maxX && box->minY < y && y < box->maxY && box->minZ < z && z < box->maxZ) {
                 for (i = 0; i < 3; i++) {
-                    mask.words[i] = box->mask.words[i];
+                    mask.words[i] = box->mask[i];
                 }
                 found = 1;
             }
@@ -314,11 +289,11 @@ void func_150A11C4(struct127 *arg0) {
             box = &D_800D309C[i];
             if (box->minX < x && x < box->maxX && box->minY < y && y < box->maxY && box->minZ < z && z < box->maxZ) {
                 for (k = 0; k < 3; k++) {
-                    mask.words[k] &= box->mask.words[k];
+                    mask.words[k] &= box->mask[k];
                 }
-                if (slotIndex < 16 && box->priority < best) {
+                if (slotIndex < 16 && box->count < best) {
                     D_800D30D0[slotIndex] = i + 1;
-                    best = box->priority;
+                    best = box->count;
                 }
             } else {
                 *current ^= func_100268A4(1, i - base);
@@ -744,10 +719,10 @@ void func_150A25D4(struct178 *event, struct127 *actor, s32 slot, s64 prevBits) {
 }
 s32 func_150A1DA0();
 
-void func_150A278C(void *arg0) {
+void func_150A278C(struct127 *arg0) {
     u32 index;
 
-    if (*(u8 *)((u8 *)arg0 + 0x65) == 0) {
+    if (arg0->unk65 == 0) {
         index = 0;
         if (D_800D3094 != 0) {
             do {
@@ -839,7 +814,6 @@ u32 func_150A2AEC(u32 arg0, s32 arg1, s32 *arg2) {
 }
 
 u64 func_10026800(u64, u64);
-extern u8 D_800D2138[];
 
 s32 func_150A2CA4(s32 arg0) {
     s32 i;
@@ -852,7 +826,7 @@ s32 func_150A2CA4(s32 arg0) {
         return -1;
     }
     for (i = 0; i != 16; i++) {
-        if (*(u16 *)(D_800D2138 + 0x208) & (1 << i)) {
+        if (D_800D2138.playerMask & (1 << i)) {
             if (func_10026800(((u64 (*)[3])D_800D30F0)[i][index >> 6], index & 0x3F) & 1) {
                 return i;
             }
@@ -860,24 +834,23 @@ s32 func_150A2CA4(s32 arg0) {
     }
     return -1;
 }
-extern s32 D_800DBFF0;
 
 s32 func_150A2D84(s32 arg0, s32 arg1) {
-    u8 *source;
+    struct108 *source;
     struct127 actor;
 
-    source = (u8 *) (D_800DBFF0 + (arg0 * 0x9A0));
+    source = &D_800DBFF0[arg0];
     arg1 &= 0xFFF;
     if ((u32) D_800D3094 < (u32)arg1) {
         return 1;
     }
-    actor.x_position = *(f32 *) (source + 0x2F8);
-    actor.y_position = *(f32 *) (source + 0x2FC);
-    actor.z_position = *(f32 *) (source + 0x300);
+    actor.x_position = source->position.x;
+    actor.y_position = source->position.y;
+    actor.z_position = source->position.z;
     actor.unk180 = actor.y_position;
-    actor.old_x_position = *(f32 *) (source + 0x304);
-    actor.old_y_position = *(f32 *) (source + 0x308);
-    actor.old_z_position = *(f32 *) (source + 0x30C);
+    actor.old_x_position = source->unk304.x;
+    actor.old_y_position = source->unk304.y;
+    actor.old_z_position = source->unk304.z;
     return func_150A1DA0(&actor, &D_800D3098[arg1], 0);
 }
 
@@ -923,18 +896,17 @@ s32 func_150A2EE4(s32 arg0, s32 arg1) {
     }
     return 0;
 }
-extern s32 D_800DBFF0;
 
 s32 func_150A2FA4(s32 arg0, s32 arg1) {
-    u8 *actor;
+    struct108 *actor;
 
-    actor = (u8 *)((arg0 * 0x9A0) + D_800DBFF0);
+    actor = &D_800DBFF0[arg0];
     arg1 &= 0xFFF;
     if (D_800D3094 < arg1) {
         return 1;
     }
     if ((D_800D3098[arg1].unk_15 & 3) == 3) {
-        return func_150A2E4C(&D_800D3098[arg1], *(f32 *)(actor + 0x2F8), *(f32 *)(actor + 0x2FC), *(f32 *)(actor + 0x300));
+        return func_150A2E4C(&D_800D3098[arg1], actor->position.x, actor->position.y, actor->position.z);
     }
     return 0;
 }

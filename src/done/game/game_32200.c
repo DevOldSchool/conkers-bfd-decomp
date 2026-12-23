@@ -8,17 +8,16 @@
 
 void *func_10003C40(s32, s32, s32, s32);
 void func_10023A10(void *, void *, s32);
-extern void *D_800C3FC4[];
 
 void func_15004D50(void) {
-    void **var_s1;
+    Vtx **var_s1;
     void *temp_v0;
     s32 var_s0;
 
     D_800C3FC0[0] = D_80084300;
     var_s0 = 1;
     if (D_80082FA0 > 0) {
-        var_s1 = D_800C3FC4;
+        var_s1 = &D_800C3FC0[1];
         do {
             temp_v0 = func_10003C40(0x50, 1, 2, 0);
             *var_s1 = temp_v0;

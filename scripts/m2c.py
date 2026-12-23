@@ -568,11 +568,34 @@ def ready_output(starter: str, symbol: str) -> str:
             f"required-declarations:\n{declaration_block}\nc-starter:\n{starter}")
 
 
-def flattened_types_header() -> str:
-    """Return scalar aliases without include guards or other directives.
+# SDK headers that types.h includes for these types.  Their macros and
+# conditionals are of no use to the m2c parser, so it gets the layouts only.
+SDK_TYPES = {
+    "PR/os_cont.h": "typedef struct { u16 button; s8 stick_x; s8 stick_y; u8 errnum; } OSContPad;\n",
+    "PR/mbi.h": ("typedef union { struct { u32 w0; u32 w1; } words; } Gfx;\n"
+                 "typedef union { struct { s16 ob[3]; u16 flag; s16 tc[2]; u8 cn[4]; } v; } Vtx;\n"
+                 "typedef union { s32 m[4][4]; } Mtx;\n"),
+}
+SDK_INCLUDE_PATTERN = re.compile(r"^\s*#\s*include\s+<([^>]+)>")
 
-    Quoted includes in types.h (the SDK's PR/ultratypes.h) are inlined in
-    place; a typedef name that appears twice keeps its first definition, which
+
+def headers_in_types_header() -> set[str]:
+    """Return the project headers that types.h includes, by file name."""
+
+    source = ROOT / TYPES_HEADER
+    if not source.is_file():
+        return set()
+    matches = (QUOTED_INCLUDE_PATTERN.match(line)
+               for line in source.read_text(encoding="utf-8").splitlines())
+    return {match.group(1) for match in matches if match and "/" not in match.group(1)}
+
+
+def flattened_types_header() -> str:
+    """Return the shared types without include guards or other directives.
+
+    Quoted includes in types.h (the SDK's PR/ultratypes.h, game_vec.h) are
+    inlined once in place, SDK_TYPES stands in for its <PR/...> includes, and
+    a typedef name that appears twice keeps its first definition, which
     is the 32-bit branch of the SDK's conditional size_t typedefs.
     """
 
@@ -581,8 +604,12 @@ def flattened_types_header() -> str:
         return ""
     lines: list[str] = []
     seen_typedefs: set[str] = set()
+    seen_headers: set[Path] = set()
 
     def flatten(header: Path) -> None:
+        if header in seen_headers:
+            return
+        seen_headers.add(header)
         text = BLOCK_COMMENT_PATTERN.sub("", header.read_text(encoding="utf-8"))
         for line in text.splitlines(keepends=True):
             if not line.strip():
@@ -593,6 +620,10 @@ def flattened_types_header() -> str:
                 if nested.is_file():
                     flatten(nested)
                 continue
+            sdk = SDK_INCLUDE_PATTERN.match(line)
+            if sdk:
+                lines.append(SDK_TYPES.get(sdk.group(1), ""))
+                continue
             if PREPROCESSOR_PATTERN.match(line):
                 continue
             typedef = TYPEDEF_NAME_PATTERN.match(line)
@@ -602,12 +633,13 @@ def flattened_types_header() -> str:
                 seen_typedefs.add(typedef.group(1))
             lines.append(line.rstrip() + "\n")
 
-    flatten(source)
+    flatten(source.resolve())
     return "".join(lines).strip()
 
 
 def initial_header_text(source_text: str) -> str | None:
-    return call_signatures.initial_header_text(ROOT, source_text)
+    # The shared types are written out before these headers.
+    return call_signatures.initial_header_text(ROOT, source_text, headers_in_types_header())
 
 
 def flattened_source_context(source: Path) -> str | None:

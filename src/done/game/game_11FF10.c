@@ -11,13 +11,11 @@ void func_10010630(u16, void *, s32, s16, u16);
 void func_15060F28(u8 *, s32);
 void func_1507CD64(void *, s32);
 void *func_15083E90(u8);
-struct Blood36C3CActor;
-void func_15136C3C(struct Blood36C3CActor *, u8, u8, u8, u8, u8, u8, s32);
+void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
-extern s32 D_800DBEF4;
 
 void func_150F2A60(s32 arg0) {
-    s32 resource;
+    PlacedObject *resource;
     s32 i;
     s32 index;
     struct127 *actor;
@@ -26,14 +24,14 @@ void func_150F2A60(s32 arg0) {
     if (D_800CC2D0[0].unk31C != NULL) {
         if (D_800CC5EC->unk120 == 0) {
             for (i = 0; i < 2; i++) {
-                resource = (s32)func_151149AC(0xFA - i);
-                index = (resource - D_800DBEF4) / 160;
+                resource = func_151149AC(0xFA - i);
+                index = resource - D_800DBEF4;
                 if (D_800DBF94[index] & 1) {
                     if (D_800CC40C != 0) {
                         func_15060F28((u8 *)&D_800CC2D0[D_800CC40C - 100], 0);
                     }
                     D_800CC49A = 0;
-                    func_15136C3C((struct Blood36C3CActor *)D_800CC2D0, 0, 0, 1, 1, 0, 0xFF, 1);
+                    func_15136C3C(D_800CC2D0, 0, 0, 1, 1, 0, 0xFF, 1);
                     func_10010630(0x627, D_800CC2D0, 0x6D60, 0x1F4, 0x3E8);
                     func_15145A50((u8 *)D_800CC2D0);
                     func_1507CD64(D_800CC2D0, 6);
@@ -65,12 +63,12 @@ typedef struct Game11FF10F2C8CPacket {
     u8 padD[3];
 } Game11FF10F2C8CPacket;
 
-void func_150F2C8C(void *arg0) {
+void func_150F2C8C(struct127 *arg0) {
     Game11FF10F2C8CPacket packet;
     u8 *temp_v0;
 
     packet.owner = arg0;
-    packet.type = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.type = arg0->unique_id;
     packet.field5 = 0;
     packet.fieldC = 0;
     packet.value = 0.0f;

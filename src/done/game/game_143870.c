@@ -9,7 +9,7 @@
 
 f32 func_15047C00(f32);
 
-void func_151163C0(u8 *actor) {
+void func_151163C0(PlacedObject *object) {
     f32 heightScale;
     s32 heightRate;
     s32 swayRate;
@@ -18,23 +18,23 @@ void func_151163C0(u8 *actor) {
     f32 previousSway;
     f32 result;
 
-    heightRate = (*(s32 *)(actor + 0x3C) >> 16) & 0xFF;
-    heightScale = (f32)(*(s32 *)(actor + 0x3C) & 0xFF);
-    swayRate = (*(s32 *)(actor + 0x3C) >> 24) & 0xFF;
-    swayScale = (f32)(u32)((*(s32 *)(actor + 0x3C) >> 8) & 0xFF) * 1.40625f;
-    previousHeight = *(s16 *)(actor + 0x12);
-    previousSway = *(f32 *)actor;
-    *(f32 *)(actor + 0x18) = func_15047C00((f32)*(s32 *)(actor + 0x7C) * 0.0000958738f) * heightScale;
-    result = func_15047C00((f32)*(s32 *)(actor + 0x80) * 0.0000958738f) * swayScale;
-    *(f32 *)actor = result;
-    *(s32 *)(actor + 0x7C) += heightRate * D_800BE9E4;
-    *(s32 *)(actor + 0x80) += swayRate * D_800BE9E4;
-    *(s16 *)(actor + 0x5C) = *(s16 *)(actor + 0x12) - previousHeight;
-    *(f32 *)(actor + 0x60) = result - previousSway;
+    heightRate = (object->settings.w >> 16) & 0xFF;
+    heightScale = (f32)(object->settings.w & 0xFF);
+    swayRate = (object->settings.w >> 24) & 0xFF;
+    swayScale = (f32)(u32)((object->settings.w >> 8) & 0xFF) * 1.40625f;
+    previousHeight = object->y;
+    previousSway = object->angleX;
+    object->yOffset = func_15047C00((f32)object->unk_7C.w * 0.0000958738f) * heightScale;
+    result = func_15047C00((f32)object->unk_80.w * 0.0000958738f) * swayScale;
+    object->angleX = result;
+    object->unk_7C.w += heightRate * D_800BE9E4;
+    object->unk_80.w += swayRate * D_800BE9E4;
+    object->velocityY = object->y - previousHeight;
+    object->spinX = result - previousSway;
 }
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_15116888(s32, s32, s32, void *);
+s32 func_15116888(s32, s32, s32, struct127 *);
 void func_100111C8(u16);
 void func_1511515C(void *);
 f32 fabsf(f32);
@@ -162,7 +162,7 @@ void func_1511650C(Game143870Spinner *arg0, s32 arg1, s32 arg2, f32 arg3) {
     }
 }
 
-s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, void *arg3) {
+s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, struct127 *arg3) {
     s32 x;
     s32 z;
     s32 bearing;
@@ -172,17 +172,17 @@ s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, void *arg3) {
     f32 displacement[3];
     f32 cosine;
 
-    x = (s32)*(f32 *)((u8 *)arg3 + 0x14);
-    z = (s32)*(f32 *)((u8 *)arg3 + 0x1C);
+    x = (s32)arg3->x_position;
+    z = (s32)arg3->z_position;
     tmp1 = z;
     displacement[0] = (f32)(x - arg0);
     displacement[2] = tmp1 - arg1;
     bearing = func_150490A8(displacement);
-    angle = *(u16 *)((u8 *)arg3 + 0x76);
+    angle = arg3->unk76;
     angle = 0x40 - (angle >> 8);
     angle -= bearing;
     cosine = func_15048A40(angle);
-    result = *(f32 *)((u8 *)arg3 + 0x3C) * cosine;
+    result = arg3->xz_velocity * cosine;
     return (s32)result;
 }
 void func_15116924(s32 arg0) {

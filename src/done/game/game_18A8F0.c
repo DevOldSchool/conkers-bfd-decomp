@@ -1,31 +1,16 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_render_view.h"
+#include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_18A8F0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  */
 
-typedef struct Game18A8F0Node {
-    u8 pad0[0xC];
-    struct Game18A8F0Node *next;
-} Game18A8F0Node;
-
-typedef struct Game18A8F0ListNode {
-    struct Game18A8F0ListNode *next;
-} Game18A8F0ListNode;
-
-typedef struct Game18A8F0ValueNode {
-    s32 value;
-    f32 field_4;
-    f32 field_8;
-    s32 field_C;
-} Game18A8F0ValueNode;
-
 extern void *func_10003C40(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void func_100226F0(void *arg0, s32 arg1);
-extern void *D_800DCD78;
 
 void *func_1515D440(void) {
     void *temp_v0;
@@ -44,9 +29,6 @@ void *func_1515D480(s32 arg0) {
     func_100226F0(allocation, (arg0 * 0x60));
     return allocation;
 }
-extern u8 D_800DCD20[];
-extern u8 D_800DCD27;
-extern s32 D_800DCD7C;
 
 void func_1515D4D4(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     if (arg3 >= D_800DCD27) {
@@ -57,73 +39,69 @@ void func_1515D4D4(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
         D_800DCD27 = arg3;
     }
 }
-void *func_1515D520(void) {
-    s32 *node;
-    s32 *cursor;
+PointLight *func_1515D520(void) {
+    PointLight *node;
+    PointLight *cursor;
 
-    node = (s32 *)func_10003C40(0x34, 1, 2, 2);
+    node = func_10003C40(0x34, 1, 2, 2);
     if (node != 0) {
         func_100226F0(node, 0x34);
         if (D_800DCD78 != 0) {
             cursor = D_800DCD78;
-            while (*cursor != 0) {
-                cursor = (s32 *)*cursor;
+            while (cursor->next != NULL) {
+                cursor = cursor->next;
             }
-            *cursor = (s32)node;
+            cursor->next = node;
         } else {
             D_800DCD78 = node;
         }
-        *node = 0;
+        node->next = NULL;
     }
     return node;
 }
-void *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
-void *func_1515D5AC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, u8 arg9) {
+PointLight *func_1515D5AC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, u8 arg9) {
     return func_1515D5F8(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, (u8) (s32) arg9);
 }
-void *func_1515D520();                              /* extern */
-
-void *func_1515D5F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, u8 arg9) {
-    void *temp_v0;
+PointLight *func_1515D5F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, u8 arg9) {
+    PointLight *temp_v0;
 
     temp_v0 = func_1515D520();
     if (temp_v0 != 0) {
-        *(s8 *)((u8 *)temp_v0 + 4) = 0;
-        *(s8 *)((u8 *)temp_v0 + 5) = (s8) arg4;
-        *(s8 *)((u8 *)temp_v0 + 6) = (s8) arg5;
-        *(s8 *)((u8 *)temp_v0 + 7) = (s8) arg6;
-        *(s8 *)((u8 *)temp_v0 + 8) = (s8) arg7;
-        *(s8 *)((u8 *)temp_v0 + 9) = (s8) arg8;
-        *(u8 *)((u8 *)temp_v0 + 0xB) = arg9;
-        *(s8 *)((u8 *)temp_v0 + 0xA) = 0;
-        *(s16 *)((u8 *)temp_v0 + 0xE) = (s16) arg0;
-        *(s16 *)((u8 *)temp_v0 + 0x10) = (s16) arg1;
-        *(s16 *)((u8 *)temp_v0 + 0x12) = (s16) arg2;
-        *(s8 *)((u8 *)temp_v0 + 0x2F) = (s8) arg3;
-        *(s8 *)((u8 *)temp_v0 + 0x2C) = 0x7F;
-        *(s8 *)((u8 *)temp_v0 + 0x2D) = 0;
-        *(s8 *)((u8 *)temp_v0 + 0x2E) = 0;
+        temp_v0->unk_4 = 0;
+        temp_v0->color[0] = arg4;
+        temp_v0->color[1] = arg5;
+        temp_v0->color[2] = arg6;
+        temp_v0->unk_8 = arg7;
+        temp_v0->disabled = arg8;
+        temp_v0->group = arg9;
+        temp_v0->unk_A = 0;
+        temp_v0->position[0] = arg0;
+        temp_v0->position[1] = arg1;
+        temp_v0->position[2] = arg2;
+        temp_v0->range = arg3;
+        temp_v0->unk_2C[0] = 0x7F;
+        temp_v0->unk_2C[1] = 0;
+        temp_v0->unk_2C[2] = 0;
     }
     return temp_v0;
 }
 void func_1515D69C(void) {
-    void *var_v0;
+    PointLight *var_v0;
 
     var_v0 = D_800DCD78;
     if (var_v0 != 0) {
         do {
-            *(s8 *)((u8 *)var_v0 + 0xC) = 0;
-            *(s8 *)((u8 *)var_v0 + 0x30) = 0;
-            var_v0 = *(void **)((u8 *)var_v0 + 0);
+            var_v0->unk_C = 0;
+            var_v0->cacheMask = 0;
+            var_v0 = var_v0->next;
         } while (var_v0 != 0);
     }
 }
 void func_1515D6C8(void) {
 
 }
-extern u8 D_800BE9C0;
-extern s32 D_800DCD10[];
 void func_1515EF74(s32);
 
 typedef struct Game18A8F0Command {
@@ -152,23 +130,6 @@ Game18A8F0Command *func_1515D6D0(Game18A8F0Command *arg0, s32 arg1) {
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10002C; command->w1 = GAME18A8F0_PACK16(D_800DCD10[3], 0); }
     return arg0;
 }
-typedef struct Game18A8F0Light {
-    struct Game18A8F0Light *next;
-    u8 unk_4;
-    u8 color[3];
-    u8 unk_8;
-    u8 unk_9;
-    u8 unk_A;
-    u8 unk_B;
-    u8 unk_C;
-    u8 unk_D;
-    s16 position[3];
-    s16 cache[4][3];
-    u8 unk_2C[0x3];
-    u8 unk_2F;
-    u8 cacheMask;
-} Game18A8F0Light;
-
 typedef struct Game18A8F0LightOutput {
     u8 color[3];
     u8 unk_3;
@@ -186,24 +147,13 @@ typedef struct Game18A8F0LightOutput {
 
 void func_1515E278(s32, s32, s32, s32, u8 *, u32, s32);
 void func_1515E43C(s32, s32, s32, s32, u8 *, u8 *, u8 *, u8 *);
-void func_1515EC78(Game18A8F0Light *, s32, Game18A8F0LightOutput *, s32, s32, s32, s32);
+void func_1515EC78(PointLight *, s32, Game18A8F0LightOutput *, s32, s32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
-typedef struct Game18A8F0Camera {
-    u8 pad0[0x2BC];
-    Vec3f eye;
-    u8 pad2C8[0x30];
-    Vec3f position;
-    u8 pad304[0x69C];
-} Game18A8F0Camera; /* 0x9A0 */
-extern Game18A8F0Camera *D_800DBFF0;
-extern s8 D_800DCD30[][3];
-extern u8 D_800DCD40[];
-extern u8 D_800BE9C0;
 
 Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
                                  Game18A8F0LightOutput *lights, s32 maxLights, u8 *ambient, s8 *countOut,
-                                 s32 mask, u8 *history, s32 flags, Game18A8F0Light **listOut) {
+                                 s32 mask, u8 *history, s32 flags, PointLight **listOut) {
     s32 i;
     s32 k;
     s32 count;
@@ -212,8 +162,8 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
     s16 pos[3];
     u8 col[3];
     u8 col2[3];
-    Game18A8F0Light *node;
-    Game18A8F0Light *nodes[11];
+    PointLight *node;
+    PointLight *nodes[11];
     s32 dist[11];
     s32 d;
     u8 colB[3];
@@ -261,9 +211,9 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
         pos[1] = y;
         pos[2] = z;
     } else {
-        dir[0] = D_800DBFF0[viewport].eye.x - D_800DBFF0[viewport].position.x;
-        dir[1] = D_800DBFF0[viewport].eye.y - D_800DBFF0[viewport].position.y;
-        dir[2] = D_800DBFF0[viewport].eye.z - D_800DBFF0[viewport].position.z;
+        dir[0] = D_800DBFF0[viewport].unk2BC.x - D_800DBFF0[viewport].position.x;
+        dir[1] = D_800DBFF0[viewport].unk2BC.y - D_800DBFF0[viewport].position.y;
+        dir[2] = D_800DBFF0[viewport].unk2BC.z - D_800DBFF0[viewport].position.z;
         len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
         if (len != 0.0f) {
             pos[0] = dir[0] * (1000.0f / len) + x;
@@ -278,7 +228,7 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
     count = 0;
     for (node = D_800DCD78; node != NULL; node = node->next) {
         if (((node->unk_C & viewMask) || (flags & 0x20) || !(node->unk_8 & 1)) && (node->unk_8 & mask) &&
-            node->unk_9 == 0 && !(node->unk_A & viewMask)) {
+            node->disabled == 0 && !(node->unk_A & viewMask)) {
             if (node->unk_4 == 0) {
                 // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
                 // here, so its wording and position are a guess. The ROM computes maxLights - 1 at 0x1515DCF0, before
@@ -297,7 +247,7 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
                     lp[2] = src[2];
                 }
                 d = (pos[0] - lp[0]) * (pos[0] - lp[0]) + (pos[1] - lp[1]) * (pos[1] - lp[1]) + (pos[2] - lp[2]) * (pos[2] - lp[2]);
-                if (!(flags & 4) && (node->unk_2F << 17) < d) {
+                if (!(flags & 4) && (node->range << 17) < d) {
                     d = 0x7FFFFFFF;
                 }
             }
@@ -388,21 +338,11 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
     }
     return gdl;
 }
-struct Game18A8F0SearchNode;
-typedef struct {
-    u8 pad0[0x18];
-    u32 field_18;
-    u32 field_1C;
-} Game18A8F0ColorResult;
-
-Game18A8F0ColorResult *func_1515EB84(s32, s32, s32, s32,
-                                     struct Game18A8F0SearchNode *);
+struct178 *func_1515EB84(s32, s32, s32, s32, LevelPointLink *);
 void func_1515E43C(s32, s32, s32, s32, u8 *, u8 *, u8 *, u8 *);
-extern u8 D_800DCD23;
-extern struct Game18A8F0SearchNode *D_800DCD80;
 
 void func_1515E278(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s32 arg6) {
-    Game18A8F0ColorResult *result;
+    struct178 *result;
     s32 i;
     s32 value;
     u8 tint[3];
@@ -416,9 +356,9 @@ void func_1515E278(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s
 
     result = func_1515EB84(arg0, arg1, arg2, arg3, D_800DCD80);
     if (result != NULL) {
-        arg4[0] = result->field_18 & 0xFF;
-        arg4[1] = (result->field_18 >> 8) & 0xFF;
-        arg4[2] = (result->field_18 >> 16) & 0xFF;
+        arg4[0] = result->unk_18.w & 0xFF;
+        arg4[1] = (result->unk_18.w >> 8) & 0xFF;
+        arg4[2] = (result->unk_18.w >> 16) & 0xFF;
     } else {
         scale = 0x100 - (((arg5 >> 5) & 3) << 6);
         out = arg4;
@@ -443,26 +383,21 @@ void func_1515E278(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s
         }
     }
 }
-extern u8 D_800DCD24[];
-extern u8 D_800DCD28[];
-extern u8 D_800DCD3C;
-extern u8 D_800DCD3D;
-extern struct Game18A8F0SearchNode *D_800DCD84;
 
 void func_1515E43C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4,
                    u8 *arg5, u8 *arg6, u8 *arg7) {
-    Game18A8F0ColorResult *temp_v0;
+    struct178 *temp_v0;
 
     temp_v0 = func_1515EB84(arg0, arg1, arg2, 0, D_800DCD84);
     if (temp_v0 != 0) {
-        arg4[0] = temp_v0->field_18 & 0xFF;
-        arg4[1] = (temp_v0->field_18 >> 8) & 0xFF;
-        arg4[2] = (temp_v0->field_18 >> 16) & 0xFF;
-        arg5[0] = temp_v0->field_1C & 0xFF;
-        arg5[1] = (temp_v0->field_1C >> 8) & 0xFF;
-        arg5[2] = (temp_v0->field_1C >> 16) & 0xFF;
-        *arg6 = (temp_v0->field_1C >> 24) & 0xFF;
-        *arg7 = (temp_v0->field_18 >> 24) & 0xFF;
+        arg4[0] = temp_v0->unk_18.w & 0xFF;
+        arg4[1] = (temp_v0->unk_18.w >> 8) & 0xFF;
+        arg4[2] = (temp_v0->unk_18.w >> 16) & 0xFF;
+        arg5[0] = temp_v0->unk_1C.w & 0xFF;
+        arg5[1] = (temp_v0->unk_1C.w >> 8) & 0xFF;
+        arg5[2] = (temp_v0->unk_1C.w >> 16) & 0xFF;
+        *arg6 = (temp_v0->unk_1C.w >> 24) & 0xFF;
+        *arg7 = (temp_v0->unk_18.w >> 24) & 0xFF;
     } else {
         arg4[0] = D_800DCD24[0];
         arg4[1] = D_800DCD24[1];
@@ -474,7 +409,6 @@ void func_1515E43C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4,
         *arg7 = D_800DCD3D;
     }
 }
-extern u8 D_800DCD40[];
 
 u32 *func_1515E544(u32 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     s32 count;
@@ -500,10 +434,7 @@ u32 *func_1515E544(u32 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
 }
 
 void func_1515E278(s32, s32, s32, s32, u8 *, u32, s32);
-extern u8 D_800D9E21;
 
-
-extern struct Game18A8F0Light *D_800D9E28[14];
 
 void func_1515E888(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
                    u8 *color, u32 flags, s32 options) {
@@ -514,8 +445,8 @@ void func_1515E888(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
     f32 intensity, dist, amount;
     s32 count, index, value;
     s32 lights;
-    Game18A8F0Light **slot;
-    Game18A8F0Light *light;
+    PointLight **slot;
+    PointLight *light;
 
     func_1515E278(x, y, z, mode, color, flags, options);
     channels.x = color[0];
@@ -533,7 +464,7 @@ void func_1515E888(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
             position.x = light->position[0];
             position.y = light->position[1];
             position.z = light->position[2];
-            intensity = light->unk_2F * 2048.0f;
+            intensity = light->range * 2048.0f;
             dist = (pos->z - (f32)z) * (pos->z - (f32)z) +
                    ((pos->x - (f32)x) * (pos->x - (f32)x) +
                     (pos->y - (f32)y) * (pos->y - (f32)y));
@@ -557,15 +488,9 @@ void func_1515E888(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
     color[2] = value;
 }
 
-typedef struct Game18A8F0SearchNode {
-    struct Game18A8F0SearchNode *next;
-    struct178 *entry;
-} Game18A8F0SearchNode;
-
 s32 func_150A1DA0(struct127 *, struct178 *, s32);
 
-Game18A8F0ColorResult *func_1515EB84(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
-                                     Game18A8F0SearchNode *arg4) {
+struct178 *func_1515EB84(s32 arg0, s32 arg1, s32 arg2, s32 arg3, LevelPointLink *arg4) {
     struct127 actor;
     struct178 *entry;
 
@@ -578,13 +503,13 @@ Game18A8F0ColorResult *func_1515EB84(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     actor.old_z_position = (f32)arg2;
     if (arg4 != 0) {
         do {
-            entry = arg4->entry;
+            entry = arg4->point;
             if ((entry->unk_14 == 0) &&
                 ((arg3 == 0) || (((entry->unk_18.w >> 24) & arg3) != 0)) &&
                 (((entry->unk_15 >> 2) == 0x18) ||
                  ((entry->unk_18.w >> 31) == 0)) &&
                 (func_150A1DA0(&actor, entry, 0) == 0)) {
-                return (Game18A8F0ColorResult *)arg4->entry;
+                return arg4->point;
             }
             arg4 = arg4->next;
         } while (arg4 != 0);
@@ -594,10 +519,9 @@ Game18A8F0ColorResult *func_1515EB84(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
-extern u8 D_800D9C10[];
 
 
-void func_1515EC78(Game18A8F0Light *light, s32 slot, Game18A8F0LightOutput *output, s32 x, s32 y,
+void func_1515EC78(PointLight *light, s32 slot, Game18A8F0LightOutput *output, s32 x, s32 y,
                    s32 z, s32 flags) {
     s32 i;
     f32 transformed[3];
@@ -666,7 +590,7 @@ void func_1515EC78(Game18A8F0Light *light, s32 slot, Game18A8F0LightOutput *outp
         output->position[i] = position[i];
         output->positionCopy[i] = position[i];
     }
-    output->unk_C = light->unk_2F;
+    output->unk_C = light->range;
 }
 
 f32 func_1515F008(s32, s32);
@@ -688,7 +612,6 @@ f32 func_1515F008(s32 arg0, s32 arg1) {
     value = *(u16 *)temp_v1 | (value * 0x10000);
     return (f32)value * 0.000015258789f;
 }
-extern s32 D_800DCD10[];
 
 void func_1515F040(f32 arg0, s32 arg1) {
     f32 var_fv0;
@@ -702,7 +625,6 @@ void func_1515F040(f32 arg0, s32 arg1) {
     arg0 *= 65536.0f;
     D_800DCD10[arg1] = (s32) arg0;
 }
-extern s32 D_800DCD10[];
 
 void func_1515F0AC(f32 arg0, s32 arg1) {
     f32 var_fv0;
@@ -717,9 +639,9 @@ void func_1515F0AC(f32 arg0, s32 arg1) {
 }
 void func_10004074(s32);
 
-void func_1515F10C(Game18A8F0ListNode *arg0) {
-    Game18A8F0ListNode *var_a1;
-    Game18A8F0ListNode *var_v0;
+void func_1515F10C(PointLight *arg0) {
+    PointLight *var_a1;
+    PointLight *var_v0;
 
     var_a1 = D_800DCD78;
     var_v0 = 0;
@@ -737,53 +659,52 @@ void func_1515F10C(Game18A8F0ListNode *arg0) {
     func_10004074((s32)var_a1);
 }
 void func_1515F170(s32 arg0, u8 arg1) {
-    void *var_v0;
+    PointLight *var_v0;
 
     var_v0 = D_800DCD78;
     if (var_v0 != 0) {
         do {
-            if (arg0 == *(u8 *)((u8 *)var_v0 + 0xB)) {
-                *(s8 *)((u8 *)var_v0 + 9) = (s8) (arg1 & 0xFF);
+            if (arg0 == var_v0->group) {
+                var_v0->disabled = arg1;
             }
-            var_v0 = *(void **)((u8 *)var_v0 + 0);
+            var_v0 = var_v0->next;
         } while (var_v0 != 0);
     }
 }
 f32 func_15144598(void *);
-extern Game18A8F0ValueNode *func_10003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void *func_10003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-Game18A8F0ValueNode *func_1515F1B0(s32 arg0) {
-    Game18A8F0ValueNode *var_v1;
+WeightedZone *func_1515F1B0(s32 arg0) {
+    WeightedZone *var_v1;
 
     var_v1 = func_10003C6C(0x10, 1, 2, 0, 1);
     if (var_v1 == 0) {
         return 0;
     }
-    var_v1->value = arg0;
+    var_v1->zone = (struct178 *)arg0;
     if (arg0 != 0) {
-        var_v1->field_4 = func_1514462C((void *) arg0);
+        var_v1->volume = func_1514462C((void *) arg0);
     } else {
-        var_v1->field_4 = 0.0f;
+        var_v1->volume = 0.0f;
     }
     if (arg0 != 0) {
-        var_v1->field_8 = func_15144598((void *) arg0);
+        var_v1->area = func_15144598((void *) arg0);
     } else {
-        var_v1->field_8 = 0.0f;
+        var_v1->area = 0.0f;
     }
-    var_v1->field_C = 0;
+    var_v1->next = NULL;
     return var_v1;
 }
-void func_1515F25C(Game18A8F0Node **arg0, Game18A8F0Node *arg1) {
+void func_1515F25C(WeightedZone **arg0, WeightedZone *arg1) {
     arg1->next = *arg0;
     *arg0 = arg1;
 }
-extern void (*D_8008B090[])(void *, void *);
 
-void func_1515F270(void *arg0, void *arg1) {
+void func_1515F270(struct127 *arg0, struct178 *arg1) {
     void (*temp_v1)(void *, void *);
     s32 temp_v0;
 
-    temp_v0 = *(s32 *)((u8 *)arg1 + 0x18);
+    temp_v0 = arg1->unk_18.w;
     if ((temp_v0 >= 0) && (temp_v0 < 0xC)) {
         temp_v1 = D_8008B090[temp_v0];
         if (temp_v1 != 0) {
@@ -793,8 +714,8 @@ void func_1515F270(void *arg0, void *arg1) {
 }
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
-void func_1515F2B8(void *arg0, s32 arg1) {
-    func_1505D024(arg0, 0x6001D, *(u16 *)((u8 *)arg0 + 0x7A), -1);
+void func_1515F2B8(struct127 *arg0, s32 arg1) {
+    func_1505D024(arg0, 0x6001D, arg0->unk7A, -1);
 }
 typedef struct {
     u8 pad_0[0x3B];
@@ -806,8 +727,6 @@ typedef struct {
     s32 field_1C;
 } Game18A8F0Selection;
 
-extern void (*D_8008B0C0[])(void);
-
 void func_1515F2E8(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
     s32 temp_v0;
 
@@ -818,9 +737,6 @@ void func_1515F2E8(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
         }
     }
 }
-extern f32 D_800DCD94;
-extern f32 D_800DCD98;
-extern f32 D_800DCD9C;
 
 void func_1515F338(s32 arg0, s32 arg1) {
     u8 r;
@@ -869,9 +785,6 @@ void func_1515F5C4(s32 arg0, s32 arg1) {
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                        /* extern */
-extern f32 D_800A6530;
-extern f32 D_800BE9A4;
-extern f32 D_800DCDA0;
 
 void func_1515F850(s32 arg0, s32 arg1) {
     f32 temp_fv0;
@@ -913,8 +826,8 @@ void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
         }
     }
 }
-void func_1515FB94(void *arg0, s32 arg1) {
-    func_1505D024(arg0, 0x6002D, *(u16 *)((u8 *)arg0 + 0x7A), -1);
+void func_1515FB94(struct127 *arg0, s32 arg1) {
+    func_1505D024(arg0, 0x6002D, arg0->unk7A, -1);
 }
 typedef struct Game18A8F0LookupResult {
     u8 pad0[0x98];
@@ -922,7 +835,6 @@ typedef struct Game18A8F0LookupResult {
 } Game18A8F0LookupResult;
 
 Game18A8F0LookupResult *func_15105C24(s32);
-extern struct127 D_800CC2D0[26];
 
 void func_1515FBC4(struct127 *arg0, s32 arg1) {
     Game18A8F0LookupResult *result;
@@ -945,33 +857,31 @@ s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 void func_1515FC34(s32 arg0, s32 arg1) {
     func_1505D024((void *)arg0, 0x33, 0xC000, -1);
 }
-struct Blood36C3CActor;
-void func_15136C3C(struct Blood36C3CActor *, u8, u8, u8, u8, u8, u8, s32);
+void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
 void func_1507CD64(u8 *, s32);
 s32 func_150AD960(s16, s16, s32, s32);
-extern f32 D_800A6534;
 
-void func_1515FC60(u8 *arg0, u8 *arg1) {
+void func_1515FC60(struct127 *arg0, struct178 *arg1) {
     s32 distance;
     f32 limit;
     f32 scaled;
 
-    if (*(u8 **)(arg0 + 0x31C) != 0 && (*(u8 **)(arg0 + 0x31C))[0x120] == 0) {
-        if (*(u32 *)(arg1 + 0x1C) != 0) {
-            scaled = (f32)*(u32 *)(arg1 + 0x1C) * D_800A6534;
-            distance = func_150AD960(*(s16 *)arg1, *(s16 *)(arg1 + 4),
-                                     (s32)*(f32 *)(arg0 + 0x14),
-                                     (s32)*(f32 *)(arg0 + 0x1C));
-            limit = (f32)*(s16 *)(arg1 + 6) * scaled - (f32)*(s16 *)(arg0 + 0xE4);
+    if (arg0->unk31C != 0 && arg0->unk31C->unk120 == 0) {
+        if (arg1->unk_1C.w != 0) {
+            scaled = (f32)arg1->unk_1C.w * D_800A6534;
+            distance = func_150AD960(arg1->unk0, arg1->unk4,
+                                     (s32)arg0->x_position,
+                                     (s32)arg0->z_position);
+            limit = (f32)arg1->unk_6 * scaled - (f32)arg0->unkE4;
             if ((f32)distance < limit) {
                 return;
             }
         }
         func_1505D024(arg0, 0x2F, 0, -1);
-        func_15136C3C((struct Blood36C3CActor *)arg0, 1, 1, 1, 1, 0, 0xFF, 1);
-        func_15145A50(arg0);
-        func_1507CD64(arg0, 6);
+        func_15136C3C(arg0, 1, 1, 1, 1, 0, 0xFF, 1);
+        func_15145A50((u8 *)arg0);
+        func_1507CD64((u8 *)arg0, 6);
     }
 }
 

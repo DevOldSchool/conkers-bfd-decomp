@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_10B7D0.c
@@ -17,10 +18,9 @@ void func_150A2864(u32, s32);
 s32 func_150A32B4(struct178 *, s32, s32, s32);
 extern Game10B7D0Lookup8 D_80088950;
 extern Game10B7D0Lookup8 D_80088958;
-extern struct178 *D_800D3098;
 
 void func_150DE32C(s32 arg0, s32 arg1, s32 arg2) {
-    void *object;
+    PlacedObject *object;
     s32 i;
     Game10B7D0Lookup8 ids;
     Game10B7D0Lookup8 actions;
@@ -31,7 +31,7 @@ void func_150DE32C(s32 arg0, s32 arg1, s32 arg2) {
         if (func_150A32B4(&D_800D3098[ids.bytes[i]], arg0, arg1, arg2) != 0) {
             if (actions.bytes[i] != 0) {
                 object = func_151149AC(actions.bytes[i]);
-                *((u8 *) object + 0x73) = (*((u8 *) object + 0x73) & ~3) | 3;
+                object->state = (object->state & ~3) | 3;
             } else {
                 func_150A2864(ids.bytes[i], 1);
             }
@@ -61,7 +61,6 @@ typedef struct GameDE458State {
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_1510D874(s32, s32, s32, s32, s32);
-extern s32 D_800BE9E4, D_80090204[];
 
 void func_150DE458(void *arg0) {
     GameDE458State *state = arg0;
@@ -116,15 +115,14 @@ void func_150DE458(void *arg0) {
         }
     }
 }
-extern s32 D_800BE9E4;
 
-void func_150DE6D8(void *arg0) {
-    *(s16 *)((u8 *)arg0 + 0x12) = (s16) (s32) ((func_15048A40((s32) *(s32 *)((u8 *)arg0 + 0x7C) >> 3) * 10.2f) + 1130.0f);
-    *(f32 *)((u8 *)arg0 + 0) = (f32) (func_15048A40((s32) *(s32 *)((u8 *)arg0 + 0x80) >> 3) * 1.1f);
-    *(f32 *)((u8 *)arg0 + 8) = (f32) (func_15048A40((s32) *(s32 *)((u8 *)arg0 + 0x84) >> 3) * 1.1f);
-    *(s32 *)((u8 *)arg0 + 0x7C) = (s32) (*(s32 *)((u8 *)arg0 + 0x7C) + (D_800BE9E4 * 0xC));
-    *(s32 *)((u8 *)arg0 + 0x80) = (s32) (*(s32 *)((u8 *)arg0 + 0x80) + (D_800BE9E4 * 0x10));
-    *(s32 *)((u8 *)arg0 + 0x84) = (s32) (*(s32 *)((u8 *)arg0 + 0x84) + (D_800BE9E4 * 0x18));
+void func_150DE6D8(PlacedObject *arg0) {
+    arg0->y = (s16)(s32)((func_15048A40(arg0->unk_7C.w >> 3) * 10.2f) + 1130.0f);
+    arg0->angleX = (func_15048A40(arg0->unk_80.w >> 3) * 1.1f);
+    arg0->angleZ = (func_15048A40(arg0->unk_84.w >> 3) * 1.1f);
+    arg0->unk_7C.w = (arg0->unk_7C.w + (D_800BE9E4 * 0xC));
+    arg0->unk_80.w = (arg0->unk_80.w + (D_800BE9E4 * 0x10));
+    arg0->unk_84.w = (arg0->unk_84.w + (D_800BE9E4 * 0x18));
 }
 
 /*

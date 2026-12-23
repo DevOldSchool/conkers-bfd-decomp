@@ -36,13 +36,9 @@ typedef struct Game113D60Source {
     u8 padD[3];
 } Game113D60Source;
 
-typedef void (*Game113D60EndCallback)(Vec3f *, s32);
-typedef void (*Game113D60StartCallback)(Vec3f *);
 typedef void (*Game113D60MotionCallback)(Vec3f *, Vec3f *, Vec3f *, Game113D60Emission *);
 
 void *func_10022EC0(void *, const void *, u32);
-extern Game113D60StartCallback D_80088A20[];
-extern Game113D60EndCallback D_80088A2C[];
 extern Game113D60MotionCallback D_80088A34[];
 extern Game113D60Source D_800A1190[];
 f32 func_150ADA68();
@@ -242,30 +238,30 @@ f32 func_150484A0(f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_150E70EC(s32 arg0, s32 arg1, void *arg2, void *arg3) {
+void func_150E70EC(s32 arg0, s32 arg1, Vec3f *arg2, Game113D60Emission *arg3) {
     f32 temp_ft4;
     f32 temp_fv1;
 
-    *(f32 *)((u8 *)arg3 + 0) = func_150484A0(*(f32 *)((u8 *)arg2 + 0), *(f32 *)((u8 *)arg2 + 8));
-    *(f32 *)((u8 *)arg3 + 8) = (f32) (func_150ADA68() * D_800A1310);
-    *(f32 *)((u8 *)arg3 + 0x10) = (f32) (func_150ADA68() * D_800A1314);
-    *(f32 *)((u8 *)arg3 + 0x18) = (f32) (func_150ADA68() * 0.5f);
-    temp_fv1 = *(f32 *)((u8 *)arg2 + 0);
-    temp_ft4 = *(f32 *)((u8 *)arg2 + 8);
-    *(f32 *)((u8 *)arg3 + 4) = (f32) (func_150484A0(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), *(f32 *)((u8 *)arg2 + 4)) - D_800A1318);
-    *(f32 *)((u8 *)arg3 + 0xC) = (f32) (func_150ADA68() * D_800A131C);
-    *(f32 *)((u8 *)arg3 + 0x14) = (f32) (func_150ADA68() * D_800A1320);
-    *(f32 *)((u8 *)arg3 + 0x1C) = (f32) (func_150ADA68() * 0.5f);
+    arg3->x = func_150484A0(arg2->x, arg2->z);
+    arg3->amplitudeX = (f32) (func_150ADA68() * D_800A1310);
+    arg3->phaseX = (f32) (func_150ADA68() * D_800A1314);
+    arg3->speedX = (f32) (func_150ADA68() * 0.5f);
+    temp_fv1 = arg2->x;
+    temp_ft4 = arg2->z;
+    arg3->y = (func_150484A0(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), arg2->y) - D_800A1318);
+    arg3->amplitudeY = (f32) (func_150ADA68() * D_800A131C);
+    arg3->phaseY = (f32) (func_150ADA68() * D_800A1320);
+    arg3->speedY = (f32) (func_150ADA68() * 0.5f);
 }
 f32 func_150484A0(f32, f32);                        /* extern */
 
-void func_150E71E4(s32 arg0, s32 arg1, void *arg2, void *arg3) {
-    *(f32 *)((u8 *)arg3 + 0) = func_150484A0(*(f32 *)((u8 *)arg2 + 0), *(f32 *)((u8 *)arg2 + 8));
-    *(f32 *)((u8 *)arg3 + 8) = (f32) D_800A1324;
-    *(f32 *)((u8 *)arg3 + 0x10) = (f32) (func_150ADA68() * D_800A1328);
-    *(f32 *)((u8 *)arg3 + 0x18) = (f32) (func_150ADA68() * D_800A132C);
-    *(f32 *)((u8 *)arg3 + 4) = (f32) D_800A1330;
-    *(f32 *)((u8 *)arg3 + 0xC) = (f32) D_800A1334;
-    *(f32 *)((u8 *)arg3 + 0x14) = (f32) (func_150ADA68() * D_800A1338);
-    *(f32 *)((u8 *)arg3 + 0x1C) = (f32) (func_150ADA68() * D_800A133C);
+void func_150E71E4(s32 arg0, s32 arg1, void *arg2, Game113D60Emission *arg3) {
+    arg3->x = func_150484A0(*(f32 *)((u8 *)arg2 + 0), *(f32 *)((u8 *)arg2 + 8));
+    arg3->amplitudeX = (f32) D_800A1324;
+    arg3->phaseX = (f32) (func_150ADA68() * D_800A1328);
+    arg3->speedX = (f32) (func_150ADA68() * D_800A132C);
+    arg3->y = (f32) D_800A1330;
+    arg3->amplitudeY = (f32) D_800A1334;
+    arg3->phaseY = (f32) (func_150ADA68() * D_800A1338);
+    arg3->speedY = (f32) (func_150ADA68() * D_800A133C);
 }

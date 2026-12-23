@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_vec.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_14F8F0.c
@@ -77,13 +78,6 @@ f32 D_800894C0 = 0.0f;
 /* Unreferenced by native code: one zero word between the pitch and the offset. */
 u32 D_800894C4[1] = { 0 };
 Vec3f D_800894C8 = { 0.0f, 0.0f, 0.0f };
-extern f32 D_800A3480;
-extern f32 D_800A3484;
-extern f32 D_800A3488;
-extern f32 D_800A348C;
-extern f32 D_800A3490;
-extern f32 D_800A3494;
-extern f32 D_800A3498;
 
 void func_15122440(Game14F8F0Actor *arg0) {
     Vec3f offset;
@@ -196,7 +190,6 @@ void func_15122440(Game14F8F0Actor *arg0) {
 f32 func_15048A70(f32, f32);
 void func_15123A54(void *);
 void func_1512E140(void *);
-extern f32 D_800A34A0;
 
 void func_15122980(Game14F8F0Actor *arg0) {
     f32 sp44[3];

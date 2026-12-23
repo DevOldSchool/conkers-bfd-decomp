@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_render_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/effects/effects_sight.c
@@ -85,7 +86,6 @@ typedef struct SightBeamEffect {
 SightBeamEffect *func_151C756C(f32 *, s16 *, f32 *, s16 *, Sight71Parameters *, Sight71Parameters *,
                   u8, u8, u8, u8, s16, s16, s16, u8, u8, u8,
                   u8, u8, u8, f32, f32, u8, u8, s32);
-extern f32 D_800AAC38, D_800AAC3C;
 
 s32 func_151C71A0(Sight71Parameters *arg0) {
     Vec3f origin;
@@ -171,8 +171,6 @@ void *func_10022EC0(void *, const void *, u32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 s32 func_151C8FCC(s32, Sight8FCCVector *, Sight8FCCVector *, u8, u8, u8, s32, u8, u8, s32);
 s32 func_151C87AC(void *, s32, s32, s32, s32, s32, s16 *);
-extern s32 D_800BE9F0;
-extern u8 D_800A4AA0[0x28];
 
 SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triangle1,
                                Sight71Parameters *owner, Sight71Parameters *target, u8 red, u8 green,
@@ -336,7 +334,7 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
 void *func_10022EC0(void *, const void *, u32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void func_15145548(void *, void *, void *, void *, f32 *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
@@ -392,7 +390,7 @@ void *func_151C7E98(void *arg0, s16 arg1) {
     } else {
         return NULL;
     }
-    camera = (Vec3f *)func_15144B34(arg1);
+    camera = func_15144B34(arg1);
     delta.x = *(f32 *)((u8 *)arg0 + 0x40) - *(f32 *)((u8 *)arg0 + 0x34);
     delta.y = *(f32 *)((u8 *)arg0 + 0x44) - *(f32 *)((u8 *)arg0 + 0x38);
     delta.z = *(f32 *)((u8 *)arg0 + 0x48) - *(f32 *)((u8 *)arg0 + 0x3C);
@@ -461,8 +459,6 @@ typedef struct SightOscillation {
 
 f32 func_150AD78C(f32);
 f32 func_15144B68(f32);
-extern f32 D_800BE9A4, D_800AAC50, D_800AAC54;
-extern s32 D_800BE9E4;
 
 s32 func_151C82D0(void *arg0) {
     SightOscillation *state = (SightOscillation *)((u8 *)arg0 + 0x110);
@@ -555,7 +551,7 @@ void func_151C8674(void *arg0, s32 arg1) {
         func_151403A8(&message.owner, 0x20, arg0);
     }
 }
-s32 func_151C87E0(u8 *, void *);
+s32 func_151C87E0(struct127 *, void *);
 void func_151C899C();
 
 void func_151C86AC(void *arg0, void *arg1, u8 arg2) {
@@ -564,7 +560,7 @@ void func_151C86AC(void *arg0, void *arg1, u8 arg2) {
     switch (arg2) {
     case 0x20:
         if ((state[0x86] & 0x10) && *(s32 *)(state + 0x28) == *(s32 *)((u8 *)arg1 + 4) &&
-            func_151C87E0(*(u8 **)arg1, arg0) != 0) {
+            func_151C87E0(*(struct127 **)arg1, arg0) != 0) {
             func_151C899C(*(s32 *)arg1, arg0);
         }
         break;
@@ -594,12 +590,11 @@ s32 func_151C87AC(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
     }
     return 0;
 }
-extern u8 *D_800D1C90[];
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 s32 func_151451F0(void *, void *, Vec3f *, f32, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
-s32 func_151C87E0(u8 *arg0, void *arg1) {
+s32 func_151C87E0(struct127 *arg0, void *arg1) {
     f32 half;
     f32 radius;
     f32 sample;
@@ -619,8 +614,8 @@ s32 func_151C87E0(u8 *arg0, void *arg1) {
     s16 width;
     s16 depth;
 
-    if ((arg0[4] < 0xBB) && (arg0[4] != 0xFF)) {
-        radius = *(f32 *)(arg0 + 0x14C) * (f32)*(s16 *)(D_800D1C90[arg0[4]] + 0x1A);
+    if ((arg0->id < 0xBB) && (arg0->id != 0xFF)) {
+        radius = arg0->xz_scale * (f32)D_800D1C90[arg0->id]->unk_1A;
     } else {
         radius = 50.0f;
     }
@@ -631,9 +626,9 @@ s32 func_151C87E0(u8 *arg0, void *arg1) {
     }
     half = sample * 0.5f;
     ratio = radius / half;
-    start.x = *(f32 *)(arg0 + 0x14);
-    start.y = *(f32 *)(arg0 + 0x18) + half;
-    start.z = *(f32 *)(arg0 + 0x1C);
+    start.x = arg0->x_position;
+    start.y = arg0->y_position + half;
+    start.z = arg0->z_position;
     clipped.x = *(f32 *)((u8 *)arg1 + 0x34);
     clipped.y = ((*(f32 *)((u8 *)arg1 + 0x38) - start.y) * ratio) + start.y;
     clipped.z = *(f32 *)((u8 *)arg1 + 0x3C);
@@ -664,8 +659,7 @@ void *func_151D8868(s8 *, s32, u8, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1514FBFC(void *, u8, s32);
-extern s32 D_800AAC30[];
-extern u8 D_1000EC24[];
+s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 typedef struct SightBurstTriangle {
     s16 values[9];
@@ -840,7 +834,6 @@ s32 func_151C8FCC(s32 arg0, Sight8FCCVector *arg1, Sight8FCCVector *arg2,
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 s32 func_15144E80(void *, void *, void *, void *);
 void func_15145974(void *, f32 *, f32 *);
-extern f32 D_800AAC7C;
 
 /* func_1513264C copies all 0x7C bytes into the spawned effect. */
 typedef struct SightSpawnDescriptor {
@@ -1193,9 +1186,6 @@ void func_151CCE94(struct SightSpawnOwner *);
 void func_151CCD1C(void *, u8, u8, u8);
 void func_151C9DE8(s32, u8, s8, u8, s32);
 void func_151CAB78(u8 *, u8);
-extern u8 D_800CBFA8[];
-extern s32 D_80082FA0;
-extern s32 D_800BE9F0;
 void func_151C9F38(s32, u8, u8, s8, u8);
 void func_151CB5FC(s32, u8, u8, s8, u8);
 void func_151CC524(s32, u8, u8, u8, u8, u8);
@@ -1209,7 +1199,7 @@ void func_151C9BA0(u8 *arg0, s32 arg1) {
     func_151C9ED4(arg0);
     index = (*(u8 **)(arg0 + 0x3D0))[0x65];
     if (index != 0) {
-        kind = D_800CBFA8[index * 0x32C];
+        kind = D_800CC2D0[index - 1].id;
         if (kind == 0x23 || kind == 0x8A) {
             arg1 = 0x1B;
         }
@@ -1260,7 +1250,6 @@ void func_151C9BA0(u8 *arg0, s32 arg1) {
 }
 void func_150BDE90(s32, u8, s32);
 void func_151CCF08(s32, u8, s8, u8);
-extern u8 D_8008CD00;
 
 void func_151C9DE8(s32 arg0, u8 arg1, s8 arg2, u8 arg3, s32 arg4) {
     func_151C9F38(arg0, 4, arg1, arg2, arg3);
@@ -1275,7 +1264,6 @@ void func_151C9DE8(s32 arg0, u8 arg1, s8 arg2, u8 arg3, s32 arg4) {
 }
 void func_15160274(void *, u8);
 void func_1515572C();
-extern u8 D_8008CD00;
 
 void func_151C9ED4(void *arg0) {
     void *sp24;
@@ -1344,12 +1332,6 @@ typedef struct SightSpawnOwner {
 extern SightTwinColor D_800AAC80;
 extern SightTwinColor D_800AAC90[];
 extern SightTwinColor D_800AACE0[];
-extern f32 D_800AAD30[];
-extern f32 D_800AAD44[];
-extern f32 D_800AAD58[];
-extern f32 D_800AAD6C[][2];
-extern f32 D_800AAD94[][2];
-extern f32 D_800AAE88;
 
 void func_151C9F38(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     SightTwinSpawn spawn;
@@ -1528,7 +1510,6 @@ void func_151CA6A0(u8 *arg0, u8 arg1) {
         }
     }
 }
-extern void (*D_8008FC10[])(void *, void **, u8);
 
 void func_151CAACC(void *arg0, void **arg1, volatile u8 arg2) {
     s32 type;
@@ -1647,8 +1628,6 @@ void func_151CAB78(u8 *arg0, u8 arg1) {
     }
 }
 void *func_1515FF74(void *, s32, u8, s32);
-extern s32 D_800BE620;
-extern u8 D_800BE616;
 
 typedef struct SightWarpEffect {
     u8 unk_00[0x18];
@@ -1775,8 +1754,6 @@ typedef struct SightWarpObject {
 f32 func_15145A0C(f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern s32 D_800BE620;
-extern u8 D_800BEAC0, D_800BEAC1, D_800BEAC2;
 
 void func_151CB110(SightWarpObject *arg0, void *arg1) {
     SightWarpState *state;
@@ -1870,7 +1847,6 @@ void func_151CB49C(SightEffect *arg0, SightMessage *arg1, u8 arg2) {
         }
     }
 }
-extern f32 D_800AAEA8;
 
 void func_151CB510(void *arg0) {
     f32 temp_fv1;
@@ -1947,9 +1923,6 @@ typedef struct SightCrosshairSpawn {
     f32 field50;
     f32 field54;
 } SightCrosshairSpawn;
-
-extern f32 D_800AAD84[];
-extern f32 D_800AADAC[];
 
 typedef struct SightCrosshairObject {
     u8 unk_00[0x70];
@@ -2053,10 +2026,6 @@ void func_151CB918(u8 *arg0, u8 *arg1, u8 arg2) {
 }
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
-extern f32 D_800AAEAC;
-extern f32 D_800AAEB0;
-extern f32 D_800AAEB4;
-extern f32 D_800BE9A4;
 f32 func_151CC1D4(void *);
 
 s32 func_151CB970(u8 *arg0) {
@@ -2111,7 +2080,6 @@ void func_151CBB6C(SightEffect20 *arg0, SightMessage *arg1, u8 arg2) {
     }
 }
 void func_1514373C(f32, f32, f32 *, f32 *);
-extern f32 D_800AAEB8;
 
 f32 func_151CC1D4(void *);
 
@@ -2160,8 +2128,6 @@ s32 func_151CBC60(u8 *arg0) {
     return 1;
 }
 
-extern s32 D_800C3958;
-
 typedef struct {
     u8 *object;
     u8 pad4[8];
@@ -2180,7 +2146,7 @@ f32 func_151CC1D4(void *arg0) {
     f32 upper;
 
     if (state->flags & 4) {
-        f32 scale = *(f32 *)((u8 *)D_800C3958 + state->index * 0x44 + 0x28) * 0.01f;
+        f32 scale = D_800C3958[0][state->index].unk_28 * 0.01f;
 
         value = state->lower + (state->upper - state->lower) * scale;
         lower = state->lower;
@@ -2294,8 +2260,6 @@ void func_151CC524(s32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     }
 }
 void func_15145974(void *, f32 *, f32 *);
-extern f32 D_800AAED4;
-extern f32 D_800AAED8;
 
 s32 func_151CC77C(void *arg0) {
     u8 *temp_a3;
@@ -2523,7 +2487,6 @@ void func_151CCD1C(void *arg0, u8 arg1, u8 arg2, u8 arg3) {
         func_10022EC0((u8 *)object + 0x70, &payload, 0x58);
     }
 }
-extern u8 D_800BE616;
 void *func_10022EC0(void *, const void *, u32);
 
 void func_151CCE94(SightSpawnOwner *arg0) {
@@ -2602,8 +2565,6 @@ typedef struct SightPanelObject {
 } SightPanelObject;
 
 extern SightPanelColors D_8008FC28;
-extern f32 D_800AAD8C[];
-extern f32 D_800AADB4[];
 
 void func_151CCF08(s32 arg0, u8 arg1, s8 arg2, u8 arg3) {
     SightPanelSpawn spawn;

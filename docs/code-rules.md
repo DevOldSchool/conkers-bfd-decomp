@@ -58,7 +58,7 @@ These never block a match; they list open readability work.
 | Parking | Unmatched functions are `GLOBAL_ASM`. Unfinished C candidates are parked in `#if 0 /* CONKER_DEFERRED_CANDIDATE <function> CURRENT (<score>) */` blocks, which the checker skips and R37 exempts. |
 | Byte gates | `./conker build` (full ROM, main and debugger) and `./conker game-build` (game overlay); `verify-batch` for function batches. |
 | Rule checker | `./conker rules` |
-| Globals | Globals that matched C uses are declared in `include/globals.h`, maintained by `./conker hoist-externs`. Units that define storage of their own (file-scope variables or `static` locals) do not include it, because IDO's layout of a unit's own storage can shift when the unit sees thousands more declarations; their `extern`s stay local and remain R2 work. |
+| Globals | Globals that matched C uses are declared in `include/globals.h`, maintained by `./conker hoist-externs`. Units that define storage of their own (file-scope variables or `static` locals) include it too. **Ruling of 2026-12-23:** such a unit is excluded only when the byte gates show that the header moves its storage; it then carries a `hoist-externs: leave` comment with the reason, and its `extern`s stay local as R2 work. |
 | Rule changes | Padding members (`pad*`) are advisory R27 rather than R17, because they name untouched ranges, the honest form R27 allows; `--strict-padding` restores R17. R2 is not relaxed: no surviving source shows the original declared externs in units. **R2 ruling for new `extern`s:** when the global's owning module is clear, adding its `extern` to that module's header is a pre-approved shared change, as long as the edit only adds the declaration; it still goes through `finish` / the byte gates as usual. Until modules have their own headers, that header is `include/globals.h`. Otherwise a unit-local `extern` is allowed and recorded as R2 debt for the R2 cleanup pass, which `./conker hoist-externs` runs. **R17 ruling of 2026-12-17:** an empty `if` whose test (and any call in it) the ROM really performs, and a self-assignment whose reload and store the ROM really performs, are accepted with a `// rom-evidence:` note naming the ROM instructions; `|= 0`, `if (1)` and other code-neutral forms stay R17. |
 | Tooling | New standalone tools are written in C where practical (as `tools/rules/rules_check.c` is); the existing Python tooling stays. |
 
@@ -124,14 +124,26 @@ the host has none. `--fail-on-pending` exits 1 when any function is
 The tool moves a global into `include/globals.h` when every unit declares it
 alike (an unbounded array agrees with one bounded form, which the header
 takes), every type it names is one the tool knows (the base types and those of
-`types.h` and `game_vec.h`), and no macro, function (in C or still
-`GLOBAL_ASM`) or other header uses the name. It removes the moved declarations from their units and
-adds `#include "globals.h"`. A block-scope `extern` stays in its block,
+`types.h`, `game_vec.h` and the project headers that the hand-written part of
+`globals.h` includes), no macro is another name for it, and no function (in C
+or still `GLOBAL_ASM`) or other header has the name. A macro that only uses the
+global inside a larger replacement does not hold it back. The tool removes the
+moved declarations from their units and adds `#include "globals.h"`. A block-scope `extern` stays in its block,
 because with `-g3` the declaration opens a scope that changes the emitted code
 (`func_150B963C`). A global that stays is reported with its reason: declared
 with different types, or naming a type the tool does not know. Run it after
 matching new functions; it needs a host `cc`. With `--apply` it builds every file first and
 writes them only when all succeed, so an error changes nothing.
+
+A unit with a `hoist-externs: leave` comment is left alone. Seeing thousands
+more declarations can move the storage a unit defines itself: in
+`game_45B80.c` the `static` locals land at other `.bss` offsets. When the byte
+gates fail for such a unit after a hoist, restore its declarations and add the
+comment with what moved. Such a unit can still share its globals through a small
+header of its own that `globals.h` includes: `game_main_loop.h` for
+`game_45B80.c`, `main_vi.h` for `init_34E0.c`. New shared structures go into
+`include/game_objects.h`, because the number of types in `types.h` moves the
+storage of `init_34E0.c` as well.
 
 The tool rewrites only the header's generated section, between its
 `BEGIN hoist-externs generated section` and `END hoist-externs generated
@@ -185,7 +197,9 @@ judgement about which type the original used.
 A [match] finding is a clue to the real source, not something to hide:
 
 - **R4:** declare or extend the struct the offsets belong to and use its
-  members. This is the usual shape of a structural pass over one unit.
+  members. This is the usual shape of a structural pass over one unit. Where a
+  shared struct already describes the object, `./conker r4-convert`
+  [does it](decompilation-workflow.md#converting-fixed-offsets-to-members).
 - **R2:** run `./conker unify-externs --apply`, then
   `./conker hoist-externs --apply`. A global left behind either changes code
   under every candidate type (settle the type the original used, which is type

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_3B920.c
@@ -23,27 +24,12 @@ void func_15008BE0(void);
 void func_1500ABA0(s32);
 void func_15012FE0(void);
 void func_15178EB0(void);
-extern u8 D_80088B60;
-extern u8 D_8008CD00;
-extern void (*D_80082D90[])(void);
-extern void *D_800B0DF0;
-extern s32 D_800BE4E0;
-extern u8 *D_800D2E4C;
-extern s8 D_800DD190;
-extern s32 D_800DD198;
-extern u8 D_800DD404;
-extern u8 D_800DD405;
-extern u8 D_800DD406;
-extern s32 (*D_800E0930)(Vec3f *, Vec3f *, void *);
-extern void (*D_800E0934)(s32, s32, s32);
-extern void (*D_800E0940)(void *, s32);
-extern u8 D_800E0A10;
 
 void func_1500E470(s32 arg0) {
     u8 temp_v0;
 
     D_800DD190 = -1;
-    func_100226F0(&D_800DD198, 0x18);
+    func_100226F0(D_800DD198, sizeof(D_800DD198));
     D_800DD404 = 0xFF;
     D_800DD405 = 0;
     D_800DD406 = 0;
@@ -52,7 +38,7 @@ void func_1500E470(s32 arg0) {
     D_800E0940 = 0;
     D_8008CD00 = 0;
     D_80088B60 = 0;
-    D_800BE4E0 = 0;
+    D_800BE4E0 = NULL;
     {
         s8 result = func_15012720();
 
@@ -67,7 +53,7 @@ void func_1500E470(s32 arg0) {
     func_15008BE0();
     func_15008B90();
     func_1500E5C0();
-    temp_v0 = *((u8 *)D_800B0DF0 + 0xA);
+    temp_v0 = D_800B0DF0->initializer;
     if (temp_v0 != 0) {
         D_80082D90[temp_v0]();
     }
@@ -83,7 +69,7 @@ void func_1500E470(s32 arg0) {
 
 /*
  * This unit's .data section, 0x80082D90-0x80082E28 plus end-of-object padding to 0x80082E30:
- * the scene initializers func_1500E470 calls by the byte at 0xA of D_800B0DF0 (index 0 is unused).
+ * the scene initializers func_1500E470 calls by D_800B0DF0->initializer (index 0 is unused).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void (*D_80082D90[])(void) = {

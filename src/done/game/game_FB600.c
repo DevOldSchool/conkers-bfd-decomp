@@ -17,8 +17,7 @@ typedef struct ColourFramebufferPayload {
 } ColourFramebufferPayload;
 
 typedef struct ColourFramebufferEffect {
-    u8 pad0[8];
-    struct ColourFramebufferEffect *next;
+    EffectLink link;
     u8 padC[2];
     ColourFramebufferPayload payload;
     u8 pad16[2];

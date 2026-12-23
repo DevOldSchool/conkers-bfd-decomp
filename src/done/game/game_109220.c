@@ -249,12 +249,12 @@ void *func_150DBD70(u8 arg0) {
     case 2:
     case 3:
     case 4: {
-        void *actor = func_15083E90(6);
+        struct127 *actor = func_15083E90(6);
 
         if (actor == 0) {
             return 0;
         }
-        if (*(u16 *)((u8 *)actor + 0x84) == 6) {
+        if (actor->unk84.uh == 6) {
             data.field24 = 498.0f;
         } else {
             data.field24 = -37.0f;

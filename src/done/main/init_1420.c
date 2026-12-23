@@ -14,7 +14,10 @@
 #define bootstrap_region D_80043ED0
 #endif
 
+#if !PROFILE_US
+/* globals.h declares it at its US address. */
 extern s32 bootstrap_region[508][2];
+#endif
 void func_80001420(void);
 void func_80004074(s32);
 void func_80005B04(s32);

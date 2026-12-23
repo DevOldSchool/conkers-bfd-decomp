@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1188E0.c
@@ -27,19 +28,18 @@ void func_150EBC80(void *, u8, s32);
  */
 s32 D_80088AA0[] = { 1, 2, 4, 3 };
 s32 D_80088AB0[] = { 45, 46, 47, 48, 49, 50, 51, 52 };
-extern struct178 *D_800D3098;
 
 s32 func_150EB484(Vec3f *arg0, f32 *arg1, void *arg2) {
     s32 i;
     s32 id;
-    u8 *spawned = func_15083E90(9);
+    struct127 *spawned = func_15083E90(9);
 
     if (spawned != 0) {
         for (i = 0; i < 4; i++) {
             id = D_80088AA0[i];
             if (func_150A34B0(&D_800D3098[id], arg0, arg1, arg2) != 0) {
                 func_150A2864(id, 1);
-                *(s32 *)(spawned + 0x2E8) = i + 1;
+                spawned->unk2E8 = i + 1;
                 func_150EBC80(&D_800D3098[id], 0xFF, 1);
                 return 1;
             }
@@ -75,9 +75,6 @@ void func_15117770(f32 *);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
-extern struct127 D_800CC2D0[26];
-extern f32 D_800A14DC, D_800A14E0, D_800A14E4;
-extern s32 D_800BE9E4;
 
 void func_150EB614(f32 *arg0) {
     f32 velocity;
@@ -179,9 +176,6 @@ void func_151D5514(void *, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void func_15143794(s16, s16, f32, void *);
-extern Vec3f D_800A1490, D_800A149C;
-extern Vec3f D_800A14A8[], D_800A5480;
-extern u8 D_800A14D8[], D_800BE9EB;
 
 void func_150EB8C4(void) {
     func_15164F0C(2, D_800BE9EB, NULL, 255, 1);

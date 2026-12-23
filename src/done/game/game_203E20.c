@@ -73,14 +73,14 @@ void func_1504715C(void *, void *);
 void func_15153F18(s16 *, void *, void *, u8, s32);
 void func_15150178(s16 *, f32 *, void *, u8, s32);
 
-void func_151D69B4(void *arg0, void *arg1) {
+void func_151D69B4(PlacedObject *arg0, struct127 *arg1) {
     struct { u32 words[9]; } hit;
     Game203E20Primary primary;
 
     func_1504715C(&hit, arg1);
-    primary.position[0] = (f32) *(s16 *)((u8 *)arg0 + 0x10);
-    primary.position[1] = (f32) *(s16 *)((u8 *)arg0 + 0x12);
-    primary.position[2] = (f32) *(s16 *)((u8 *)arg0 + 0x14);
+    primary.position[0] = (f32)arg0->x;
+    primary.position[1] = (f32)arg0->y;
+    primary.position[2] = (f32)arg0->z;
     primary.field14 = D_800AB25C;
     primary.field2C = 3;
     primary.field2E = 3;
@@ -108,9 +108,9 @@ void func_151D69B4(void *arg0, void *arg1) {
     {
         Game203E20Secondary secondary;
 
-        secondary.position[0] = (f32) *(s16 *)((u8 *)arg0 + 0x10);
-        secondary.position[1] = (f32) *(s16 *)((u8 *)arg0 + 0x12);
-        secondary.position[2] = (f32) *(s16 *)((u8 *)arg0 + 0x14);
+        secondary.position[0] = (f32)arg0->x;
+        secondary.position[1] = (f32)arg0->y;
+        secondary.position[2] = (f32)arg0->z;
         secondary.field14 = 0xF;
         secondary.field16 = 6;
         secondary.field00 = 0;
@@ -165,7 +165,7 @@ s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_1509B570(s32);
 void *func_150CFF10(u8, u8 *, s16, s32, s8, u8, u8, s32);
 
-void func_151D6BFC(u8 *arg0, u8 arg1, s32 arg2) {
+void func_151D6BFC(struct127 *arg0, u8 arg1, s32 arg2) {
     Game203E20Spawn packet;
     void *state;
 
@@ -196,7 +196,7 @@ void func_151D6BFC(u8 *arg0, u8 arg1, s32 arg2) {
     packet.colors[6] = 0xFF;
     packet.colors[7] = 0xFF;
     packet.owner = arg0;
-    packet.mode = arg0[0x3B];
+    packet.mode = arg0->unique_id;
     packet.enabled = 1;
     packet.position = D_800A5480;
     packet.field54 = 8;
@@ -209,7 +209,7 @@ void func_151D6BFC(u8 *arg0, u8 arg1, s32 arg2) {
 
         work.payload.owner = arg0;
         work.variant = D_800AB250;
-        work.payload.mode = arg0[0x3B];
+        work.payload.mode = arg0->unique_id;
         work.payload.fieldC = 8;
         work.payload.fieldE = 0x1F;
         work.payload.weight = func_150859AC(0, 6);

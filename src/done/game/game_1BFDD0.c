@@ -63,11 +63,11 @@ void func_151929A4(void *arg0) {
     Game1BFDD0Emitter emitter;
     Game1BFDD0Packet *packet;
     f32 extra;
-    u8 *velocity;
+    Vec3f *velocity;
 
     packet = (Game1BFDD0Packet *)((u8 *)arg0 + 0x28);
     packet->value += (312.0f + func_150ADA68() * 599.0f) * 0.001f * D_800BE9A4;
-    if ((packet->value > 1.0f) && (func_1515C0F8(packet->owner, &velocity) != 0)) {
+    if ((packet->value > 1.0f) && (func_1515C0F8(packet->owner, (u8 **)&velocity) != 0)) {
         emitter.kind = 0x29;
         emitter.effect = 0xE03;
         emitter.flags = 0x200005;
@@ -117,9 +117,9 @@ void func_151929A4(void *arg0) {
             if (func_150ADA20() & 1) {
                 emitter.soundFlags |= 0x80;
             }
-            emitter.velocityX = *(f32 *)(velocity + 0) * scale;
-            emitter.velocityY = *(f32 *)(velocity + 4) * scale;
-            emitter.velocityZ = *(f32 *)(velocity + 8) * scale;
+            emitter.velocityX = velocity->x * scale;
+            emitter.velocityY = velocity->y * scale;
+            emitter.velocityZ = velocity->z * scale;
             result = func_15130374(&emitter, 1, 4, ((u8 *)arg0)[0xC], ((u8 *)arg0)[1]);
             if (result != NULL) {
                 func_10022EC0((u8 *)result + 0xA8, &extra, 4);
@@ -130,7 +130,7 @@ void func_151929A4(void *arg0) {
 }
 
 
-s32 func_15192D48(void *arg0, s16 arg1, u8 arg2, s32 arg3) {
+s32 func_15192D48(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     void *result;
     Game1BFDD0Packet packet;
 
@@ -138,7 +138,7 @@ s32 func_15192D48(void *arg0, s16 arg1, u8 arg2, s32 arg3) {
         return 0;
     }
     packet.owner = arg0;
-    packet.type = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.type = arg0->unique_id;
     packet.value = 0.0f;
     result = func_151491F4(arg1, -1, 0x18, 1, 0x16, 0xC, (s32)arg2, arg3);
     if (result != 0) {

@@ -125,7 +125,7 @@ typedef struct Game1F1F60Hit {
     u8 type;
     s8 field_5A;
     u8 pad5B;
-    u8 *field_5C;
+    PlacedObject *field_5C;
     s32 field_60;
 } Game1F1F60Hit;
 typedef struct Game78B4State {

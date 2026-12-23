@@ -1,22 +1,11 @@
 #include "types.h"
 #include "libultra_os.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/main/init_30A0.c
  * Boundary evidence: docs/evidence/boundaries/main/main_system_wrapper_boundaries.md
  */
-
-typedef struct PiHandle PiHandle;
-
-typedef struct DeviceManager {
-    s32 active;
-    OSThread *thread;
-    OSMesgQueue *commandQueue;
-    OSMesgQueue *eventQueue;
-    OSMesgQueue *accessQueue;
-    s32 (*dma)(s32, u32, void *, u32);
-    s32 (*extendedDma)(PiHandle *, s32, u32, void *, u32);
-} DeviceManager;
 
 s32 func_80022DC0(void);
 void func_80022DE0(s32);
@@ -27,14 +16,9 @@ void func_800236D0(void);
 s32 func_80023830(OSThread *);
 void D_10002E50(void *);
 s32 D_10023850(s32, u32, void *, u32);
-s32 D_10023930(PiHandle *, s32, u32, void *, u32);
-DeviceManager D_8002AB50 = { 0 };
-PiHandle *D_8002AB6C = 0;
-extern u32 D_8002BD60;
-extern OSThread D_80035910;
-extern OSMesgQueue D_80036B40;
-extern void *D_80036B58[1];
-extern OSMesgQueue D_800428F8;
+s32 D_10023930(OSPiHandle *, s32, u32, void *, u32);
+OSDevMgr D_8002AB50 = { 0 };
+OSPiHandle *D_8002AB6C = 0;
 
 void func_800030A0(s32 priority, OSMesgQueue *commandQueue,
                    void **commandBuffer, s32 commandCount) {
@@ -60,11 +44,11 @@ void func_800030A0(s32 priority, OSMesgQueue *commandQueue,
     savedMask = func_80022DC0();
     D_8002AB50.active = 1;
     D_8002AB50.thread = &D_80035910;
-    D_8002AB50.commandQueue = commandQueue;
-    D_8002AB50.eventQueue = &D_80036B40;
-    D_8002AB50.accessQueue = &D_800428F8;
+    D_8002AB50.cmdQueue = commandQueue;
+    D_8002AB50.evtQueue = &D_80036B40;
+    D_8002AB50.acsQueue = &D_800428F8;
     D_8002AB50.dma = D_10023850;
-    D_8002AB50.extendedDma = D_10023930;
+    D_8002AB50.edma = D_10023930;
     func_800037F0(&D_80035910, 0, D_10002E50, &D_8002AB50,
                   &D_80036B40, priority);
     func_80022A60(&D_80035910);

@@ -21,13 +21,13 @@ typedef struct {
     u8 field_18;
 } Game1D8DE0Packet;
 
-void func_151AB930(void *arg0) {
+void func_151AB930(struct127 *arg0) {
     u8 *temp_v0;
     Game1D8DE0Packet packet;
 
     packet.field_0 = arg0;
-    packet.field_4 = *(u8 *)((u8 *)arg0 + 0x3B);
-    packet.field_8 = *(u16 *)((u8 *)arg0 + 0x84);
+    packet.field_4 = arg0->unique_id;
+    packet.field_8 = arg0->unk84.uh;
     packet.field_C = 0.0f;
     packet.field_10 = 0.4f;
     packet.field_14 = 3.0f;

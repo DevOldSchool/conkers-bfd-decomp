@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_200930.c
@@ -23,10 +24,7 @@ void func_15145974(void *, f32 *, f32 *);
 s32 func_15145C90(s32);
 
 void func_15152B38(void *, u8, s32);
-extern u8 D_1000EC24[];
-extern s32 D_80082FA0;
-extern u8 D_800DCA20;
-extern f32 D_800DCA24;
+s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 typedef struct Game200930TransformPacket {
     f32 field00;
@@ -330,8 +328,6 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 arg5)
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
-extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
 
 s32 func_151D3D50(u8 *arg0) {
     typedef struct { s32 words[3]; } Copy3;
@@ -370,7 +366,6 @@ void func_151D3E04(void *arg0, f32 *arg1, f32 *arg2, u8 arg3, f32 arg4) {
     *(f32 *)((u8 *)arg1 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 0x18) + arg4);
     *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
 }
-extern struct127 D_800CC2D0[26];
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 
 void func_151D3E6C(struct127 *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
@@ -460,9 +455,8 @@ void func_151D40D4(Vec3f *arg0, Vec3f *arg1, struct127 *arg2, void *arg3,
 }
 
 f32 func_150484A0(f32, f32);
-extern f32 D_800AB1D0;
 
-void func_151D42E8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+void func_151D42E8(Vec3f *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     f32 f;
     u16 var_v0;
 
@@ -472,14 +466,14 @@ void func_151D42E8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     } else {
         var_v0 = 0;
     }
-    func_1505D1C4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 4), *(f32 *)((u8 *)arg0 + 8), arg4,
+    func_1505D1C4(arg0->x, arg0->y, arg0->z, arg4,
                   (arg2 - (s32)D_800CC2D0) / 0x32C, var_v0, 0, 0);
 }
 void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-void func_151D4408(void *arg0, void *arg1, s32 arg2, void *arg3,
+void func_151D4408(void *arg0, Vec3f *arg1, s32 arg2, struct127 *arg3,
                    f32 arg4, s32 arg5, s32 arg6) {
     f32 random;
     Game200930TransformPacket packet;
@@ -504,9 +498,9 @@ void func_151D4408(void *arg0, void *arg1, s32 arg2, void *arg3,
     packet.scale[2] = 1.0f;
     packet.position = *(Vec3i *)arg0;
     speed = ((random * 105.0f) + 199.0f) * 0.001f;
-    packet.velocity[0] = *(f32 *)arg1 * speed;
-    packet.velocity[1] = *(f32 *)((u8 *)arg1 + 4) * speed;
-    packet.velocity[2] = *(f32 *)((u8 *)arg1 + 8) * speed;
+    packet.velocity[0] = arg1->x * speed;
+    packet.velocity[1] = arg1->y * speed;
+    packet.velocity[2] = arg1->z * speed;
     packet.spin.x = ((func_150ADA68() * 6378.0f) + -3189.0f) * 0.001f;
     packet.spin.y = 0.0f;
     packet.spin.z = ((func_150ADA68() * 6378.0f) + -3189.0f) * 0.001f;
@@ -527,20 +521,20 @@ void func_151D4408(void *arg0, void *arg1, s32 arg2, void *arg3,
     packet.field68 = 2;
     packet.field6A = 1;
     packet.owner = arg3;
-    packet.owner_type = *(u8 *)((u8 *)arg3 + 0x3B);
+    packet.owner_type = arg3->unique_id;
     packet.field72 = 6;
     packet.field74 = 0x2A;
     func_15132A4C(&packet, 3, 0xFF, 0, ((u8 *)&arg5)[3], arg6);
 }
 
-void func_151D4668(void *arg0) {
+void func_151D4668(struct127 *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
     } sp;
 
     sp.sp18 = arg0;
-    sp.sp1C = *(u8 *)((u8 *)arg0 + 0x3B);
+    sp.sp1C = arg0->unique_id;
     func_151494E0(&sp, 0x3C);
 }
 void *func_10022EC0(void *, const void *, u32);
@@ -558,10 +552,6 @@ void func_150FE248(s32, s32, s32);
 void func_150FFBDC(void *, s32, s32);
 void func_150FEBC8(void *, s32, s32);
 void func_150FEFD0(void *, s16, void *);
-extern s32 D_800A2130;
-extern s32 D_800A19E0;
-extern u8 D_80088BB0;
-extern u8 D_80088B10;
 
 void (*D_8008FC70[])(u8 *, s16, void *) = {
     (Game200930Callback)func_151C6974,
@@ -611,7 +601,6 @@ void func_151D469C(u8 *arg0, u8 arg1, s16 arg2, u8 arg3, s32 arg4) {
         func_10022EC0(result + 0x28, &packet, 0x20U);
     }
 }
-extern f32 D_800BE9A8;
 
 typedef struct Game200930TrailDescriptor {
     s32 field00;
@@ -819,7 +808,6 @@ void func_15138C80(void *, u8, s32);
 struct Game1C2050Owner;
 struct Game1EF500EmitterVector;
 void func_151C2050(struct Game1C2050Owner *, struct Game1EF500EmitterVector *, struct Game1EF500EmitterVector *, s32, f32);
-extern f32 D_800AB218;
 
 void func_151D4DAC(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
     s32 sp24;
@@ -852,17 +840,17 @@ void func_151D4DAC(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4, s32
     }
 }
 
-void func_151D5148(void *arg0) {
-    void *temp_v0;
+void func_151D5148(struct127 *arg0) {
+    struct126 *temp_v0;
     s16 temp_v1;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x31C);
-    temp_v1 = *(s16 *)((u8 *)temp_v0 + 0x24);
+    temp_v0 = arg0->unk31C;
+    temp_v1 = temp_v0->unk24;
     if (temp_v1 > 0) {
-        *(s16 *)((u8 *)temp_v0 + 0x24) = (s16) (temp_v1 - 1);
-        temp_v0 = *(void **)((u8 *)arg0 + 0x31C);
+        temp_v0->unk24 = (s16) (temp_v1 - 1);
+        temp_v0 = arg0->unk31C;
     }
-    *(s16 *)((u8 *)temp_v0 + 0x1AA) = (s16) (*(s16 *)((u8 *)temp_v0 + 0x1AA) + 1);
+    temp_v0->unk1AA = (s16)(temp_v0->unk1AA + 1);
 }
 void func_151450B4(void *, void *, void *);
 
@@ -926,7 +914,6 @@ void func_151D5174(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4,
     }
 }
 void *func_15164F0C(u8, u8, void *, u8, s32);
-extern s32 D_80082FA0;
 
 typedef struct Game200930Spawn {
     Vec3f position;
@@ -1083,7 +1070,7 @@ void func_151D5648(f32 *arg0, u8 arg1, s32 arg2) {
                   (f32)random_value, 0.0f, arg1, arg2);
 }
 void func_15145EA4(s32 *, s32 *, s32, s32);
-void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
+void func_151D4408(void *, Vec3f *, s32, struct127 *, f32, s32, s32);
 
 typedef struct Game200930RayLocals {
     Vec3f *second_ptr;
@@ -1094,14 +1081,14 @@ typedef struct Game200930RayLocals {
     Vec3f second;
 } Game200930RayLocals;
 
-void func_151D5714(void *arg0, s32 arg1, s32 arg2, u8 arg3,
+void func_151D5714(struct127 *arg0, s32 arg1, s32 arg2, u8 arg3,
                    f32 arg4, u8 arg5, s32 arg6) {
     Game200930RayLocals locals;
 
     {
-        s32 transforms = *(s32 *)((u8 *)arg0 + 0x1D4);
+        s32 transforms = (s32)arg0->unk1D4;
 
-        if ((transforms == 0) || ((*(u8 *)((u8 *)arg0 + 0x74) & 0xF) == 0xF)) {
+        if ((transforms == 0) || ((arg0->unk74 & 0xF) == 0xF)) {
             return;
         }
         locals.transform = (s32)((u8 *)transforms + (arg3 << 6));
@@ -1205,8 +1192,6 @@ void func_151D5A18(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4, s32
     }
 }
 s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
-extern s32 (*D_80086C90[5])(struct127 *, void *, s32);
-extern s32 D_800BE9F0;
 
 s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
     s32 index;
@@ -1263,7 +1248,6 @@ s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
     return result;
 }
 s32 func_10003C40(s32, s32, s32, s32);
-extern u8 D_800BE9C0;
 
 void func_151D5D60(void **arg0, s16 arg1, s32 arg2, void **arg3, u8 *arg4) {
     u8 fallback;

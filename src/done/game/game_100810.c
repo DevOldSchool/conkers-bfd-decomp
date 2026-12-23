@@ -15,7 +15,7 @@
 void func_150D4C2C(void *arg0);
 
 void *func_1503195C(void *, s32, s32);
-s32 func_150D4AE0(f32 *arg0, f32 *arg1, void *arg2, s32 arg3);
+s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3);
 s32 func_150D5124(u8 *, s32, u32 *, s32, s32 *, s32, u16 *);
 
 typedef struct Game100810Link {
@@ -554,7 +554,7 @@ s32 func_150D3FD4(Game100810Trail *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void **, s16, s32, void **, u8 *);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
@@ -609,7 +609,7 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
             v += 3;
         }
     }
-    camera = (Vec3f *)func_15144B34(arg2);
+    camera = func_15144B34(arg2);
     flag = 1;
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80091100, 0, 0, 0, 0, 0x78, 0, 0, &flag, 0x3E);
     gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
@@ -756,11 +756,11 @@ void func_150D49C0(u8 *arg0, Game100810Msg *arg1, u8 arg2) {
 }
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 
-s32 func_150D4AE0(f32 *arg0, f32 *arg1, void *arg2, s32 arg3) {
+s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3) {
     void *sp30[2];
     void *sp28[2];
 
-    if (*(s32 *)((u8 *)arg2 + 0x1D4) != 0) {
+    if (arg2->unk1D4 != 0) {
         sp30[0] = &D_800A09D0;
         sp30[1] = &D_800A09DC;
         sp28[0] = arg0;
@@ -770,12 +770,12 @@ s32 func_150D4AE0(f32 *arg0, f32 *arg1, void *arg2, s32 arg3) {
         }
         return 0;
     }
-    arg0[0] = *(f32 *)((u8 *)arg2 + 0x14);
-    arg0[1] = *(f32 *)((u8 *)arg2 + 0x18) + 100.0f;
-    arg0[2] = *(f32 *)((u8 *)arg2 + 0x1C);
-    arg1[0] = *(f32 *)((u8 *)arg2 + 0x14);
-    arg1[1] = *(f32 *)((u8 *)arg2 + 0x18) + 100.0f + 500.0f;
-    arg1[2] = *(f32 *)((u8 *)arg2 + 0x1C);
+    arg0[0] = arg2->x_position;
+    arg0[1] = arg2->y_position + 100.0f;
+    arg0[2] = arg2->z_position;
+    arg1[0] = arg2->x_position;
+    arg1[1] = arg2->y_position + 100.0f + 500.0f;
+    arg1[2] = arg2->z_position;
     return 2;
 }
 void func_150D4BD4(void *arg0) {
@@ -913,21 +913,21 @@ s32 func_150D5124(u8 *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s32 arg5, 
     u8 *state;
     s32 level;
     s32 currentPitch;
-    u8 *owner;
+    struct127 *owner;
 
     state = *(u8 **)(arg0 + 0x18);
     level = *(s32 *)(arg0 + 0xC);
     currentPitch = *arg4;
     if ((*(s32 *)(arg0 + 0x1C)) == 0x5B3) {
-        owner = *(u8 **)state;
+        owner = *(struct127 **)state;
         if (owner != 0) {
-            target = (*(f32 *)(owner + 0x28)) * 25.0f;
+            target = owner->unk28 * 25.0f;
             if (target > 5000) {
                 target = 5000;
             } else if (target < 500) {
                 target = 0;
             }
-            pitch += (*(f32 *)(owner + 0x28)) * 5.0f;
+            pitch += owner->unk28 * 5.0f;
             if (pitch > 1000) {
                 pitch = 1000;
             }

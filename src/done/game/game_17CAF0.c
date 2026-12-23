@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_17CAF0.c
@@ -712,7 +713,6 @@ typedef struct {
 
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-extern u8 D_800A4AA0[];
 
 void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 arg2) {
     void *result;
@@ -1319,7 +1319,6 @@ void func_15152874(Game152874Config *arg0, u8 arg1, s32 arg2) {
         } while (count != 0);
     }
 }
-extern u8 D_800A5FE0[];
 
 void func_15152ABC(Game17CAF0Color *arg0) {
     struct {
@@ -1860,8 +1859,6 @@ typedef struct {
 
 void *func_10022EC0(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-extern f32 D_800A6004, D_800A6008, D_800A600C;
-extern f32 D_800A6010, D_800A6014, D_800A6018;
 
 void *func_151541B8(void *arg0, f32 arg1, f32 arg2, f32 arg3,
                     f32 arg4, u8 arg5, s32 arg6) {
@@ -1947,13 +1944,12 @@ void *func_151541B8(void *arg0, f32 arg1, f32 arg2, f32 arg3,
     }
     return result;
 }
-extern f32 D_800BE9A4;
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 s32 func_1515452C(u8 *arg0) {
     f32 temp_fv1;
-    u8 *temp_v0;
+    Game1541B8Extra *temp_v0;
 
     temp_v0 = (void *)(arg0 + 0x170);
     temp_fv1 = *(f32 *)((u8 *)arg0 + 0x178) * sqrtf(*(f32 *)((u8 *)arg0 + 0x170));
@@ -1962,10 +1958,10 @@ s32 func_1515452C(u8 *arg0) {
         *(f32 *)((u8 *)arg0 + 0x1C) = temp_fv1;
     }
     {
-        f32 temp_fv0 = *(f32 *)temp_v0;
-    *(s8 *)((u8 *)arg0 + 0x70) = (s8) (u32) (*(f32 *)((u8 *)temp_v0 + 0xC) - (*(f32 *)((u8 *)temp_v0 + 0x10) * temp_fv0 * temp_fv0));
-    *(f32 *)temp_v0 += D_800BE9A4;
-    if (*(f32 *)((u8 *)temp_v0 + 4) < *(f32 *)temp_v0) {
+        f32 temp_fv0 = temp_v0->elapsed;
+    *(s8 *)((u8 *)arg0 + 0x70) = (s8)(u32)(temp_v0->alpha - (temp_v0->decay * temp_fv0 * temp_fv0));
+    temp_v0->elapsed += D_800BE9A4;
+    if (temp_v0->duration < temp_v0->elapsed) {
         return 0;
     }
     *(f32 *)((u8 *)arg0 + 0x20) += *(f32 *)((u8 *)arg0 + 0x50) * D_800BE9A4;
@@ -2026,7 +2022,6 @@ void func_15154684(s16 *arg0, u8 arg1, s32 arg2) {
 
 void *func_10022EC0(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-extern f32 D_800A601C, D_800A6020, D_800A6024, D_800A6028, D_800A602C;
 
 void *func_15154884(Vec3f *arg0, f32 arg1, f32 arg2,
                     f32 arg3, u8 arg4, s32 arg5) {

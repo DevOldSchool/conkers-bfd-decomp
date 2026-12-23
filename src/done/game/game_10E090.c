@@ -14,56 +14,56 @@ void func_15059140(u8 *);
 u8 func_150599C8(u8 *, u8, u16);
 void func_1506E8D8(void);
 
-void func_150E0BE0(u8 *actor) {
+void func_150E0BE0(struct127 *actor) {
     s32 counter;
     u16 updated;
 
-    actor[0xB0] = 0xF;
-    actor[0x80] = 0xA;
-    if (actor[0x87] != 0) {
-        counter = actor[0x83];
+    actor->unkB0 = 0xF;
+    actor->unk80 = 0xA;
+    if (actor->unk87 != 0) {
+        counter = actor->unk83;
         if (counter < 0x64) {
             updated = (s32)counter + D_800BE9A0;
-            actor[0x83] = updated;
+            actor->unk83 = updated;
             counter = updated & 0xFF;
         }
         if (counter >= 5) {
-            counter = actor[0x251];
+            counter = actor->unk251;
             if (counter != 3) {
-                *(u16 *)(actor + 0x78) = D_800CC346;
-                *(s32 *)(actor + 0x218) = 0;
-                actor[0x232] = 4;
+                actor->unk78 = D_800CC346;
+                actor->unk218 = 0;
+                actor->unk232 = 4;
                 if (counter == 2) {
-                    actor[0x232] = 2;
+                    actor->unk232 = 2;
                 }
             }
         }
     } else {
-        if (actor[0x83] >= 0x3D) {
+        if (actor->unk83 >= 0x3D) {
             D_800D1580 = 0xFF020133;
             D_800D154C = D_800CC2D0;
             func_1506E8D8();
-            D_800D154C = (struct127 *)actor;
+            D_800D154C = actor;
         }
-        actor[0x83] = 0;
+        actor->unk83 = 0;
     }
-    if (actor[0x232] == 4) {
-        if (actor[0x83] == 0) {
-            *(u16 *)(actor + 0x78) = *(u16 *)(actor + 0x76);
+    if (actor->unk232 == 4) {
+        if (actor->unk83 == 0) {
+            actor->unk78 = actor->unk76;
         }
-        func_150599C8(actor, 3, *(u16 *)(actor + 0x78));
+        func_150599C8((u8 *)actor, 3, actor->unk78);
     }
-    actor[0x87] = 0;
-    if (actor[0x104] == 0) {
-        func_15056B08(actor);
+    actor->unk87 = 0;
+    if (actor->stunned == 0) {
+        func_15056B08((u8 *)actor);
     } else {
-        func_150585F0(actor, 0.05f);
+        func_150585F0((u8 *)actor, 0.05f);
     }
-    *(f32 *)(actor + 0x40) = (s16)(*(u16 *)(actor + 0x7A) + 0x4000) * 0.005493164f;
-    func_15059140(actor);
-    *(f32 *)(actor + 0xBC) = *(f32 *)(actor + 0x14) - *(f32 *)(actor + 0x2C);
-    *(f32 *)(actor + 0x148) = *(f32 *)(actor + 0x1C) - *(f32 *)(actor + 0x34);
-    if (func_150535F4(actor) == 0) {
+    actor->unk40 = (s16)(actor->unk7A + 0x4000) * 0.005493164f;
+    func_15059140((u8 *)actor);
+    actor->unk_BC = actor->x_position - actor->old_x_position;
+    actor->unk148 = actor->z_position - actor->old_z_position;
+    if (func_150535F4((u8 *)actor) == 0) {
         func_1502178C(actor, 0, -1);
     }
 }

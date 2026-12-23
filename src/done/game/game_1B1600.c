@@ -6,6 +6,8 @@
 #include "game_functions.h"
 #include "game_vec.h"
 #include "game_render_view.h"
+#include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1B1600.c
@@ -15,20 +17,6 @@
 typedef struct Game184150Matrix {
     f32 values[16];
 } Game184150Matrix;
-
-extern struct127 D_800CC2D0[26];
-extern u8 D_800C3E90;
-typedef struct Game1B1600Model {
-    u8 unk_0[0xE];
-    u16 radius;
-    s16 height;
-    u8 unk_12[8];
-    s16 unk_1A;
-    s16 unk_1C;
-    s16 unk_1E;
-} Game1B1600Model;
-
-extern Game1B1600Model *D_800D1C90[];
 
 s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 kind;
@@ -89,18 +77,6 @@ s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     }
     // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset on this path (0x151842E4 bc1fl to the epilogue) while the early exit sets it (0x151841C4 or $v0,$zero,$zero); the void form scores 1465
 }
-typedef struct Game184368Light {
-    struct Game184368Light *next;
-    u8 unk_4;
-    u8 unk_5[4];
-    u8 unk_9;
-    u8 unk_A[4];
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 unk_14[0x20];
-} Game184368Light;
-
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -112,29 +88,7 @@ void func_150A7A48(void *, void *, void *);
 void func_150A7CB0(void *, f32, f32, f32);
 f32 func_150AD930(void *);
 s32 func_150AD9A0(s32, s32, s32);
-extern s8 D_8008D3F8[8][3];
-extern u8 D_800BE9C0;
-extern f32 D_800D3680;
-extern f32 D_800D3684;
-extern f32 D_800D3688;
-extern f32 D_800D368C;
-extern u8 D_800DBFF4[4];
-extern Game184368Light *D_800DCD78;
-extern f32 D_800DDFB0[][3];
-extern f32 D_800DE010[3];
-extern f32 D_800DE028;
-extern f32 D_800DE02C;
-extern s32 D_800DE034;
-extern s32 D_800DE038;
-extern f32 D_800DE03C;
-extern u8 D_800DE040;
-extern u8 D_800DE048[];
-extern s32 D_800DF088;
-extern u16 D_800DF0D0[];
-extern u8 D_800DF0E1;
 extern Game184150Matrix D_800DF0F8[];
-extern u8 D_800DF2F8[];
-extern f32 D_800DF6F8;
 
 f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     Vec3f delta;
@@ -154,7 +108,7 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 minY;
     s32 done;
     f32 dist;
-    Game184368Light *light;
+    PointLight *light;
     f32 lp[3];
     s32 count;
     f32 s;
@@ -170,10 +124,10 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     count = 0;
     if (D_800DE034 == 0) {
         for (light = D_800DCD78; light != NULL; light = light->next) {
-            if (light->unk_4 == 0 && light->unk_9 == 0) {
-                lp[0] = light->x;
-                lp[1] = light->y;
-                lp[2] = light->z;
+            if (light->unk_4 == 0 && light->disabled == 0) {
+                lp[0] = light->position[0];
+                lp[1] = light->position[1];
+                lp[2] = light->position[2];
                 dist = func_150AD9A0(lp[0] - pos[0], lp[1] - pos[1], lp[2] - pos[2]);
                 if (dist < best && arg5 < dist) {
                     best = dist;
@@ -336,19 +290,8 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     return best;
 }
 
-typedef struct Game184DF0Camera {
-    u8 pad0[0x2F8];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad304[0x69C];
-} Game184DF0Camera;
-
 s32 func_150AD9A0(s32, s32, s32);
 s32 func_15184150(s32, f32 *, f32 *, f32 *);
-extern Game184DF0Camera *D_800DBFF0;
-extern f32 D_800D3688;
-extern f32 D_800D368C;
 
 s32 func_15184DF0(s32 arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     f32 x;
@@ -360,7 +303,7 @@ s32 func_15184DF0(s32 arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     x = D_800CC2D0[arg0].x_position;
     y = D_800CC2D0[arg0].y_position;
     z = D_800CC2D0[arg0].z_position;
-    distance = func_150AD9A0((s32)(x - D_800DBFF0[arg1].x), (s32)(y - D_800DBFF0[arg1].y), (s32)(z - D_800DBFF0[arg1].z));
+    distance = func_150AD9A0((s32)(x - D_800DBFF0[arg1].position.x), (s32)(y - D_800DBFF0[arg1].position.y), (s32)(z - D_800DBFF0[arg1].position.z));
     if (distance >= 0x7D1) {
         D_800D3688 = 0.0f;
         D_800D368C = D_800D3688;
@@ -387,14 +330,6 @@ void *func_1501A490(void *, s16, s32, s32, s32, s32);
 void *func_1501A680(void *);
 void *func_1502CCFC(void *, s32, s32, Game184150Matrix *, s32, s32 *, s32, s32);
 void *func_1510B7B4(void *, s32);
-extern s16 D_80082FA6;
-extern Vp D_8008D3E8[];
-extern Gfx D_8008D448[];
-extern u8 D_800BE9C0;
-extern s32 D_800DF088;
-extern u16 D_800DF0D0[];
-extern u8 D_800DF2F8[];
-extern Mtx D_89470;
 
 void *func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 count;
@@ -515,7 +450,6 @@ void *func_151857DC(u8 *arg0, u8 *arg1, u8 *arg2) {
 s32 func_151858D4(void *arg0) {
     return *(f32 *)((u8 *)arg0 + 8) < *(f32 *)((u8 *)arg0 + 0);
 }
-extern f32 D_800D3688;
 
 void *func_151858FC(u8 *arg0, u8 *arg1, u8 *arg2) {
     f32 ratio;
@@ -529,12 +463,10 @@ void *func_151858FC(u8 *arg0, u8 *arg1, u8 *arg2) {
     *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
     return arg2 + 0x14;
 }
-extern f32 D_800D3688;
 
 s32 func_151859FC(void *arg0) {
     return D_800D3688 < *(f32 *)((u8 *)arg0 + 8);
 }
-extern f32 D_800D368C;
 
 void *func_15185A28(u8 *arg0, u8 *arg1, u8 *arg2) {
     f32 ratio;
@@ -548,7 +480,6 @@ void *func_15185A28(u8 *arg0, u8 *arg1, u8 *arg2) {
     *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
     return arg2 + 0x14;
 }
-extern f32 D_800D368C;
 
 s32 func_15185B28(void *arg0) {
     return *(f32 *)((u8 *)arg0 + 8) < D_800D368C;
@@ -709,12 +640,6 @@ void func_1510F800(s32);
 void func_100226F0(void *, s32);
 s32 func_1510F720(s32, s32, s32, void **);
 s32 func_150A5B90(u32 *, s32, s32, s32);
-extern u8 *D_800D3668;
-extern u32 *D_800D3694;
-extern u8 D_800DE041;
-extern s32 D_800D3690;
-extern s16 *(*D_800DBE3C)[3];
-extern s32 D_800DF0E8, D_800DF0EC, D_800DF0F0, D_800DF0F4;
 
 s32 func_1518652C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     void *items[16];
@@ -790,30 +715,12 @@ typedef struct Game1B1600Owner {
     u8 locked;
 } Game1B1600Owner;
 
-typedef struct Game1B1600Settings {
-    u8 unk_00[0x1E];
-    u16 shadowLevel;
-} Game1B1600Settings;
-
 void *func_10003C40(s32, s32, s32, s32);
 s32 func_151873E4(s32, s32, s32, s32, s32, s32, s32);
 void func_10004074(void *);
 void *func_10022EC0(void *, const void *, u32);
 s32 func_1503DA9C(struct127 *, s32, s32, s32);
 u8 func_150849CC(struct127 *, s32 *);
-extern s32 D_80082FA4;
-extern s32 D_8008D3E0;
-extern Gfx D_8008D410[];
-extern Game1B1600Settings *D_800B0DF0;
-extern Gfx *D_800BE9C8[2];
-extern s32 D_800BEBA4;
-extern Gfx **D_800C48F0[187];
-extern s32 D_800DE01C;
-extern s32 D_800DE020;
-extern s32 D_800DE024;
-extern s32 D_800DE030;
-extern Vp D_800DF090[];
-extern u8 D_800DF0E0;
 
 /* Rare's packed four-triangle command (0x10): twelve 5-bit vertex indices, the third split across the words. */
 #define gSP4Triangles(pkt, v00, v01, v02, v10, v11, v12, v20, v21, v22, v30, v31, v32)          \
@@ -1004,14 +911,6 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
     }
     return gdl;
 }
-extern s32 D_800DE01C;
-extern s32 D_800DE020;
-extern s32 D_800DE024;
-extern s32 D_800DE030;
-extern s32 D_800DE034;
-extern s32 D_800DE038;
-extern f32 D_800DE03C;
-extern u8 D_800DE040;
 
 void func_151872B0(s32 arg0) {
     D_800DE01C = 0x258;
@@ -1055,33 +954,9 @@ void func_150A44F0(s32, void *, s32);
 
 s32 func_150A5E44(void *, s32, s32, s32);
 void func_1510F800(s32);
-extern s32 D_800D3690;
-extern u16 D_800D37E0[40];
-extern s16 *(*D_800DBE3C)[3];
-extern s32 D_800DBEF0;
-extern void *D_800DBEF4;
-extern s32 D_800DF0E4;
-extern s32 D_800DF0E8;
-extern s32 D_800DF0EC;
-extern s32 D_800DF0F0;
-extern s32 D_800DF0F4;
-
-typedef struct {
-    u8 pad0[0x10];
-    s16 x;
-    u8 pad12[2];
-    s16 z;
-    u8 pad16[0x39];
-    u8 flags;
-    u16 width;
-    u16 depth;
-    u8 pad54[0x1A];
-    u8 hidden;
-    u8 pad6F[0x31];
-} Game1873E4Entry;
 
 s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    Game1873E4Entry *entry;
+    PlacedObject *entry;
     s32 count;
     s32 i;
     s32 radius;
@@ -1097,8 +972,8 @@ s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     D_800DF0F4 = arg1 + arg2;
     count = 0;
     for (i = 0; i < D_800DBEF0; i++) {
-        entry = &((Game1873E4Entry *)D_800DBEF4)[i];
-        if (entry->hidden != 0) {
+        entry = &D_800DBEF4[i];
+        if (entry->disabled != 0) {
             continue;
         }
         if (entry->flags & 0x60) {

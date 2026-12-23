@@ -88,10 +88,22 @@ class HoistExternsTests(unittest.TestCase):
         self.assertIn("extern s32 D_80000090;", second)
         self.assertNotIn("extern s32 D_80000080;", second)
 
-    def test_storage_units_are_left_alone(self):
+    def test_storage_units_are_hoisted(self):
         report = self.hoist("--apply")
-        self.assertIn("left alone: 1 units that define their own storage", report)
-        self.assertEqual(self.read("src/storage.c"), (FIXTURES / "src/storage.c").read_text())
+        self.assertIn("left alone: 0 units marked", report)
+        storage = self.read("src/storage.c")
+        self.assertIn('#include "globals.h"\n', storage)
+        self.assertNotIn("extern s32 D_80000010;", storage)
+        self.assertIn("static s32 sCounter;", storage)
+
+    def test_marked_units_are_left_alone(self):
+        source = self.read("src/storage.c").replace(
+            "extern s32 D_80000010;", "/* hoist-externs: leave, the header moves sCounter */\nextern s32 D_80000010;")
+        (self.work / "src/storage.c").write_text(source)
+        report = self.hoist("--apply")
+        self.assertIn("left alone: 1 units marked `hoist-externs: leave`", report)
+        self.assertEqual(self.read("src/storage.c"), source)
+        self.assertIn("extern s32 D_80000010;", self.read("include/globals.h"))
 
     def test_second_run_is_a_no_op(self):
         self.hoist("--apply")
@@ -115,7 +127,7 @@ class HoistExternsTests(unittest.TestCase):
         after = r2_findings()
         self.assertLess(len(after), len(before))
         moved = [line for line in after if "D_80000010" in line]
-        self.assertEqual([line.split(":")[0] for line in moved], ["src/storage.c"])
+        self.assertEqual(moved, [])
 
     def unify(self, *args: str) -> list[list[str]]:
         self.hoist()                                    # writes globals.tsv only
@@ -194,6 +206,19 @@ class HoistExternsTests(unittest.TestCase):
         self.assertEqual(self.hoist("--apply"), report)
         self.assertEqual(header.read_text(), text)
 
+    def test_types_of_a_header_the_target_includes_are_known(self):
+        (self.work / "include/objects.h").write_text("typedef struct Shelf { s32 count; } Shelf;\n")
+        (self.work / "include/unused.h").write_text("typedef struct Crate { s32 count; } Crate;\n")
+        (self.work / "src/shelf.c").write_text(
+            '#include "types.h"\n\nextern Shelf *D_80000240;\nextern Crate *D_80000250;\n')
+        self.hoist("--apply")
+        path = self.work / "include/globals.h"
+        self.assertNotIn("D_80000240", path.read_text())
+        path.write_text(path.read_text().replace('#include "types.h"\n', '#include "types.h"\n#include "objects.h"\n', 1))
+        self.hoist("--apply")
+        self.assertIn("extern Shelf *D_80000240;", path.read_text())
+        self.assertNotIn("D_80000250", path.read_text())
+
     def test_header_without_generated_section_is_refused(self):
         (self.work / "include/globals.h").write_text('#include "types.h"\nextern s32 D_80000010;\n')
         error = self.hoist_fails("--apply")
@@ -208,14 +233,26 @@ class HoistExternsTests(unittest.TestCase):
         self.assertEqual(self.read("src/first.c"), (FIXTURES / "src/first.c").read_text())
         self.assertFalse((self.work / "include/globals.h").exists())
 
-    def test_inline_aggregate_storage_is_left_alone(self):
+    def test_inline_aggregate_storage_is_listed_and_kept(self):
         source = ('#include "types.h"\n\nextern s32 D_80000010;\nstatic struct {\n    s32 a;\n} sState;\n\n'
                   "s32 Inline(void) {\n    return sState.a + D_80000010;\n}\n")
         (self.work / "src/inline.c").write_text(source)
         self.assertIn("sState", [row[4] for row in self.listing() if row[0] == "D" and row[1] == "src/inline.c"])
         report = self.hoist("--apply")
-        self.assertIn("left alone: 2 units that define their own storage", report)
-        self.assertEqual(self.read("src/inline.c"), source)
+        self.assertIn("left alone: 0 units marked", report)
+        self.assertIn("static struct {\n    s32 a;\n} sState;", self.read("src/inline.c"))
+        self.assertNotIn("extern s32 D_80000010;", self.read("src/inline.c"))
+
+    def test_function_pointer_definition_keeps_its_parameters(self):
+        (self.work / "src/table.c").write_text(
+            '#include "types.h"\n\ns32 (*D_800000B0[2])(s32, void *, u8) = { 0, 0 };\n')
+        (self.work / "src/caller.c").write_text(
+            '#include "types.h"\n\nextern s32 (*D_800000B0[2])(s32, void *, u8);\n\n'
+            "s32 Call(void) {\n    return D_800000B0[0](0, 0, 1);\n}\n")
+        row = [row for row in self.listing() if row[0] == "D" and row[1] == "src/table.c"][0]
+        self.assertTrue(row[5].endswith("( s32 , void * , u8 )"), row)
+        self.hoist("--apply")
+        self.assertIn("extern s32 (*D_800000B0[2])(s32, void *, u8);", self.read("include/globals.h"))
 
     def test_function_returning_function_pointer_is_a_prototype(self):
         (self.work / "src/handler.c").write_text('#include "types.h"\n\nextern s32 (*GetHandler(void))(s32);\n')
@@ -264,6 +301,21 @@ class HoistExternsTests(unittest.TestCase):
         self.hoist("--apply")
         self.assertIn("extern s32 D_80000300;", self.read("include/globals.h"))
         self.assertEqual(r4_findings(), [])
+
+    def test_macro_that_only_uses_a_global_does_not_hold_it_back(self):
+        (self.work / "src/macro.c").write_text(
+            '#include "types.h"\n\nextern s32 D_80000210[];\nextern s32 D_80000220[];\nextern s32 D_80000230;\n'
+            "#define ENTRY(i) (D_80000210[i] * 2)\n#define D_80000230 7\n#define gTable \\\n    D_80000220\n")
+        rows = self.listing()
+        self.assertIn(["M", "src/macro.c", "D_80000210", "uses"], rows)
+        for name in ("ENTRY", "D_80000230", "gTable", "D_80000220"):
+            self.assertIn(["M", "src/macro.c", name, "alias"], rows)
+        self.hoist("--apply")
+        header = self.read("include/globals.h")
+        self.assertIn("extern s32 D_80000210[];", header)
+        self.assertNotIn("D_80000220", header)
+        self.assertNotIn("D_80000230", header)
+        self.assertIn("#define ENTRY(i) (D_80000210[i] * 2)", self.read("src/macro.c"))
 
     def test_assembly_function_declared_as_data_stays(self):
         (self.work / "src/asm.c").write_text(

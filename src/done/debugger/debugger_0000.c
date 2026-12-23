@@ -1,5 +1,7 @@
 #include "types.h"
 #include "PR/os_thread.h"
+#include "globals.h"
+#include <PRinternal/viint.h>
 
 /*
  * Debugger source unit: debugger UI, rendering, and controller I/O.
@@ -8,13 +10,10 @@
  */
 
 void func_160012B0(s32 position, const u8 *text);
-extern const u8 D_160046AC[];
 
 void func_16000000(void) {
     func_160012B0(0x116, D_160046AC);
 }
-extern s32 D_16003890;
-extern u8 D_16003AF4;
 
 s32 func_16000028(void) {
     if (D_16003890 & 0xC000) {
@@ -24,19 +23,6 @@ s32 func_16000028(void) {
     return 0;
 }
 struct OSThread_s;
-extern OSThread *D_1600389C;
-extern u8 D_160038A4;
-extern s32 D_16003AF0;
-extern s8 D_16003B1C;
-extern const u8 *D_16003B20[2];
-extern const u8 D_160046D0[];
-extern const u8 D_160046DC[];
-extern const u8 D_160046E8[];
-extern const u8 D_160046F4[];
-extern const u8 D_16004700[];
-extern const u8 D_16004708[];
-extern const u8 D_16004710[];
-extern const u8 D_1600471C[];
 void func_16001338(u8 red, u8 green, u8 blue);
 void func_16001044(s32 position, s32 mode, u32 value);
 
@@ -77,7 +63,6 @@ void func_16000058(void) {
     func_160012B0(0x28B, D_16004710);
     func_160012B0(0x297, D_1600471C);
 }
-extern s8 D_16003B1C;
 
 s32 func_16000224(void) {
     s32 result = 0;
@@ -124,8 +109,6 @@ struct OSThread_s;
 void func_16000424(struct OSThread_s *thread);
 void func_16000590(struct OSThread_s *thread);
 void func_160006CC(struct OSThread_s *thread);
-extern OSThread *D_1600389C;
-extern s8 D_16003B28;
 
 void func_16000314(void) {
     switch (D_16003B28) {
@@ -162,14 +145,6 @@ s32 func_16000384(void) {
     }
     return result;
 }
-extern const u8 *D_16003848[16];
-extern u8 D_160038A4;
-extern const u8 D_16004728[];
-extern const u8 D_1600472C[];
-extern const u8 D_16004734[];
-extern const u8 D_16004738[];
-extern const u8 D_16004740[];
-extern const u8 D_16004748[];
 void func_16001338(u8 red, u8 green, u8 blue);
 void func_16001044(s32 position, s32 mode, u32 value);
 
@@ -202,9 +177,6 @@ void func_16000424(struct OSThread_s *thread) {
         func_160012B0(0x34, D_16004748);
     }
 }
-extern const u8 *D_16003B30[6];
-extern const u8 D_160047A4[];
-extern const u8 D_160047AC[];
 void func_16001044(s32 position, s32 mode, u32 value);
 
 void func_16000590(struct OSThread_s *thread) {
@@ -247,7 +219,6 @@ typedef struct {
     u8 bytes[4];
 } DebuggerLabel;
 
-extern u8 D_160037F0[];
 extern DebuggerLabel D_16003B48;
 void func_16001338(u8 red, u8 green, u8 blue);
 void func_16001044(s32 position, s32 mode, u32 value);
@@ -270,12 +241,6 @@ void func_160006CC(struct OSThread_s *thread) {
         descriptor += 3;
     } while (descriptor[0] != 0);
 }
-extern s32 D_16003B4C;
-extern const u8 D_160047B0[];
-extern const u8 D_160047BC[];
-extern const u8 D_160047C0[];
-extern u8 D_8002D4B0[];
-extern u8 D_8002D8B0[];
 
 void func_1600078C(void) {
     u32 *stack;
@@ -341,8 +306,6 @@ void func_1600078C(void) {
         } while (row != 0x16);
     }
 }
-extern s8 D_160036F3;
-extern s32 D_16003B4C;
 
 s32 func_16000A5C(void) {
     s32 result = 0;
@@ -367,51 +330,20 @@ s32 func_16000A5C(void) {
     }
     return result;
 }
-/* SDK OSContPad and __OSContReadFormat layouts used by this debugger copy. */
-typedef struct {
-    u16 button;
-    s8 stick_x;
-    s8 stick_y;
-    u8 errno;
-} DebuggerControllerPad;
-extern u8 D_16003888;
-extern u16 *D_8002AAE8[2];
-/* Reviewed SDK __osViCurr object; __OSViContext.framep is at +4. */
-typedef struct {
-    u16 state;
-    u16 retraceCount;
-    void *framep;
-} DebuggerViContext;
-extern DebuggerViContext *D_8002BDE0;
-extern u8 D_8002AC5C;
-extern OSThread D_80031AE0;
 typedef struct {
     u8 reserved00[8];
     u32 tlb[4];
 } DebuggerCapture;
 
-extern s32 D_8003C8E0;
 /* DebuggerCapture.tlb at +8 in the 0x18-byte D_8003C8E0 region.
  * func_16000B14 loads four words through this subobject address. */
-extern u32 D_8003C8E8[4];
-extern u8 D_150AD770[];
 /* COP0 EntryLo0, EntryLo1, EntryHi and PageMask captured by func_16003650. */
-extern u32 D_160038AC[32];
-extern u32 D_1600392C[32];
-extern u32 D_160039AC[32];
-extern u32 D_16003A2C[32];
-extern u32 D_160039E8;
-extern u32 D_16003A68;
-extern s32 D_16003894;
-extern s32 D_16003898;
-extern void (*D_16003AF8[4])(void);
-extern s32 (*D_16003B08[4])(void);
-extern DebuggerControllerPad D_160036F0[4];
 void func_16003650(void);
 void func_16001678(void);
 void func_10024F10(void);
 s32 func_16001700(void);
-void func_16001830(DebuggerControllerPad *data);
+extern __OSViContext *D_8002BDE0; /* its SDK header brings macros that globals.h must not spread */
+void func_16001830(OSContPad *data);
 
 s32 func_16000B14(struct OSThread_s *thread) {
     u32 *context;
@@ -469,7 +401,7 @@ s32 func_16000B14(struct OSThread_s *thread) {
     if ((((u32)D_8003C8E0 >> 24) & 0xFF) == 0xC) {
         thread = &D_80031AE0;
     }
-    frame = (u32 *)D_8002BDE0->framep;
+    frame = (u32 *)D_8002BDE0->framep; /* the SDK __osViCurr */
     if ((saved = frame) == (u32 *)D_8002AAE8[1]) {
         *(s8 *)&D_16003888 = 1;
     }
@@ -530,11 +462,6 @@ s32 func_16000B14(struct OSThread_s *thread) {
     }
     return 0;
 }
-extern s32 D_160038A0;
-extern const u8 D_160047D0[];
-extern const u8 D_160047D4[];
-extern const u8 D_160047DC[];
-extern const u8 D_160047E0[];
 s32 func_16001B34(u8 *buffer, const u8 *format, ...);
 
 void func_16000F8C(s32 position, f32 value) {
@@ -562,10 +489,6 @@ typedef struct DebuggerDecimalPowers {
     s32 power[10];
 } DebuggerDecimalPowers;
 extern DebuggerDecimalPowers D_16003B50;
-extern const u8 D_160047E4[];
-extern const u8 D_160047E8[];
-extern const u8 D_160047F0[];
-extern const u8 D_160047F4[];
 
 void func_16001044(s32 position, s32 mode, u32 value) {
     s32 index;
@@ -634,7 +557,6 @@ void func_16001044(s32 position, s32 mode, u32 value) {
 }
 u8 *func_1600160C(s32 position);
 u8 *func_160014F0(u8 *destination, u8 character);
-extern s32 D_160038A0;
 
 void func_160012B0(s32 position, const u8 *text) {
     u8 *destination;
@@ -649,13 +571,11 @@ void func_160012B0(s32 position, const u8 *text) {
         }
     }
 }
-extern u16 D_1600388C;
 
 void func_16001338(u8 red, u8 green, u8 blue) {
     D_1600388C = ((red & 0xF8) << 8) | ((green & 0xF8) << 3) |
                 ((blue & 0xF8) >> 2) | 1;
 }
-extern s32 D_160038A8;
 
 void func_16001390(s16 left, s16 top, s16 right, s16 bottom) {
     u16 *pixel;
@@ -681,8 +601,6 @@ void func_16001390(s16 left, s16 top, s16 right, s16 bottom) {
         pixel += D_160038A8 - right;
     }
 }
-extern const u8 D_16003CE0[];
-extern s32 D_160038A8;
 
 u8 *func_160014F0(u8 *destination, u8 character) {
     u16 *pixel;
@@ -713,9 +631,6 @@ u8 *func_160014F0(u8 *destination, u8 character) {
     }
     return destination + 0x10;
 }
-extern u8 D_16003888;
-extern s32 D_160038A8;
-extern u16 *D_8002AAE8[2];
 
 u8 *func_1600160C(s32 position) {
     s32 row = position & 0xFFE0;
@@ -752,9 +667,6 @@ void func_16001678(void) {
 s32 func_160016F4(s32 arg0) {
     return arg0;
 }
-extern u8 D_80042A10[];
-extern u8 D_80042A50;
-extern s32 D_80042A4C;
 void func_160018BC(void);
 s32 func_160019A8(s32 direction, void *buffer);
 u32 func_10024770(void);
@@ -796,6 +708,7 @@ s32 func_16001700(void) {
 
 
 
+/* SDK __OSContReadFormat layout used by this debugger copy. */
 typedef struct {
     u8 dummy;
     u8 txsize;
@@ -806,10 +719,7 @@ typedef struct {
     s8 stick_y;
 } DebuggerControllerRead;
 
-extern u8 D_80042A10[];
-extern u8 D_80042A51;
-
-void func_16001830(DebuggerControllerPad *data) {
+void func_16001830(OSContPad *data) {
     u8 *ptr = D_80042A10;
     DebuggerControllerRead packet;
     s32 i;
@@ -825,7 +735,6 @@ void func_16001830(DebuggerControllerPad *data) {
         data->stick_y = packet.stick_y;
     }
 }
-extern u8 D_80042A50;
 
 void func_160018BC(void) {
     u8 *ptr = D_80042A10;
@@ -861,9 +770,6 @@ s32 func_16001984(void);
 void func_10022D10(void *address, s32 size);
 u32 func_100233C0(void *address);
 void func_10023D20(void *address, s32 size);
-extern u32 D_A4800000;
-extern u32 D_A4800004;
-extern u32 D_A4800010;
 
 s32 func_160019A8(s32 direction, void *buffer) {
     if ((u32)buffer & 3) {
@@ -911,116 +817,7 @@ void func_16001AB0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
  * words. Global visibility preserves their symbols in IDO ELF output; it does
  * not establish the original source linkage or assign meaning to reserved data.
  */
-DebuggerControllerPad D_160036F0[4] = {{0, 0, 0, 0}};
-extern const u8 D_16003FE0[];
-extern const u8 D_16003FE4[];
-extern const u8 D_16003FF4[];
-extern const u8 D_16004000[];
-extern const u8 D_16004010[];
-extern const u8 D_1600401C[];
-extern const u8 D_16004024[];
-extern const u8 D_16004030[];
-extern const u8 D_16004038[];
-extern const u8 D_16004048[];
-extern const u8 D_16004058[];
-extern const u8 D_16004070[];
-extern const u8 D_1600407C[];
-extern const u8 D_1600408C[];
-extern const u8 D_160040A4[];
-extern const u8 D_160040B0[];
-extern const u8 D_160040BC[];
-extern const u8 D_160040D4[];
-extern const u8 D_160040F0[];
-extern const u8 D_1600411C[];
-extern const u8 D_16004154[];
-extern const u8 D_16004170[];
-extern const u8 D_16004190[];
-extern const u8 D_160041B0[];
-extern const u8 D_160041D4[];
-extern const u8 D_160041EC[];
-extern const u8 D_16004218[];
-extern const u8 D_16004244[];
-extern const u8 D_16004274[];
-extern const u8 D_16004298[];
-extern const u8 D_160042C4[];
-extern const u8 D_160042E8[];
-extern const u8 D_16004304[];
-extern const u8 D_1600431C[];
-extern const u8 D_16004330[];
-extern const u8 D_16004340[];
-extern const u8 D_1600434C[];
-extern const u8 D_16004364[];
-extern const u8 D_16004378[];
-extern const u8 D_16004398[];
-extern const u8 D_160043C8[];
-extern const u8 D_160043EC[];
-extern const u8 D_16004410[];
-extern const u8 D_16004428[];
-extern const u8 D_16004440[];
-extern const u8 D_16004454[];
-extern const u8 D_16004474[];
-extern const u8 D_16004494[];
-extern const u8 D_160044B4[];
-extern const u8 D_160044D0[];
-extern const u8 D_160044F0[];
-extern const u8 D_16004514[];
-extern const u8 D_16004534[];
-extern const u8 D_16004554[];
-extern const u8 D_16004570[];
-extern const u8 D_16004588[];
-extern const u8 D_160045A0[];
-extern const u8 D_160045B8[];
-extern const u8 D_160045C4[];
-extern const u8 D_160045D8[];
-extern const u8 D_160045EC[];
-extern const u8 D_160045FC[];
-extern const u8 D_16004610[];
-extern const u8 D_16004620[];
-extern const u8 D_16004630[];
-extern const u8 D_16004644[];
-extern const u8 D_1600464C[];
-extern const u8 D_16004658[];
-extern const u8 D_16004668[];
-extern const u8 D_1600467C[];
-extern const u8 D_16004690[];
-extern const u8 D_16004698[];
-extern const u8 D_1600469C[];
-extern const u8 D_160046AC[];
-extern const u8 D_160046BC[];
-extern const u8 D_160046C8[];
-extern const u8 D_160046D0[];
-extern const u8 D_160046DC[];
-extern const u8 D_160046E8[];
-extern const u8 D_160046F4[];
-extern const u8 D_16004700[];
-extern const u8 D_16004708[];
-extern const u8 D_16004710[];
-extern const u8 D_1600471C[];
-extern const u8 D_16004728[];
-extern const u8 D_1600472C[];
-extern const u8 D_16004734[];
-extern const u8 D_16004738[];
-extern const u8 D_16004740[];
-extern const u8 D_16004748[];
-extern const u8 D_16004754[];
-extern const u8 D_16004760[];
-extern const u8 D_1600476C[];
-extern const u8 D_16004778[];
-extern const u8 D_16004784[];
-extern const u8 D_16004790[];
-extern const u8 D_160047A4[];
-extern const u8 D_160047AC[];
-extern const u8 D_160047B0[];
-extern const u8 D_160047BC[];
-extern const u8 D_160047C0[];
-extern const u8 D_160047D0[];
-extern const u8 D_160047D4[];
-extern const u8 D_160047DC[];
-extern const u8 D_160047E0[];
-extern const u8 D_160047E4[];
-extern const u8 D_160047E8[];
-extern const u8 D_160047F0[];
-extern const u8 D_160047F4[];
+OSContPad D_160036F0[4] = {{0, 0, 0, 0}};
 const u8 * D_16003708[57] = {D_16003FE0, D_16003FE4, D_16003FF4, D_16004000, D_16004010, D_1600401C, D_16004024, D_16004030, D_16004038, D_16004048, D_16004058, D_16004070, D_1600407C, D_1600408C, D_160040A4, D_160040B0, D_160040BC, D_160040D4, D_160040F0, D_1600411C, D_16004154, D_16004170, D_16004190, D_160041B0, D_160041D4, D_160041EC, D_16004218, D_16004244, D_16004274, D_16004298, D_160042C4, D_160042E8, D_16004304, D_1600431C, D_16004330, D_16004340, D_1600434C, D_16004364, D_16004378, D_16004398, D_160043C8, D_160043EC, D_16004410, D_16004428, D_16004440, D_16004454, D_16004474, D_16004494, D_160044B4, D_160044D0, D_160044F0, D_16004514, D_16004534, D_16004554, D_16004570, D_16004588, D_160045A0};
 u32 debuggerReserved37EC = 0;
 u8 D_160037F0[85] = {

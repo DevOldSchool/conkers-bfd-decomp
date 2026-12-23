@@ -27,22 +27,14 @@ void func_150E8A80(void) {
         func_10022EC0(temp_v0 + 0x28, &packet, 0xC);
     }
 }
-typedef struct Game115F30WeightedNode {
-    void *region;
-    s32 unknown4;
-    f32 weight;
-    struct Game115F30WeightedNode *next;
-} Game115F30WeightedNode;
-
 f32 func_150ADA68(void);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void func_1514470C(void *, f32 *);
-extern Game115F30WeightedNode *D_800DCDC4;
 
 void func_150E8B1C(u8 *arg0) {
     f32 *state;
     f32 *reference;
-    Game115F30WeightedNode *node;
+    WeightedZone *node;
     s32 result;
     f32 packet[6];
     f32 dx;
@@ -58,13 +50,13 @@ void func_150E8B1C(u8 *arg0) {
     for (; state[2] > 1.0f; state[2] -= 1.0f) {
         selection = func_150ADA68() * D_800DCD90;
         node = D_800DCDC4;
-        weight = node->weight;
+        weight = node->area;
         while (weight < selection) {
             node = node->next;
             selection -= weight;
-            weight = node->weight;
+            weight = node->area;
         }
-        func_1514470C(node->region, packet);
+        func_1514470C(node->zone, packet);
         dx = packet[0] - reference[0];
         dy = packet[1] - reference[1];
         dz = packet[2] - reference[2];
@@ -187,7 +179,7 @@ typedef union {
 void func_150E9178(u8 *arg0) {
     f32 *state;
     f32 *reference;
-    Game115F30WeightedNode *node;
+    WeightedZone *node;
     s32 result;
     Game115F30SpawnPacket packet;
     f32 dx;
@@ -202,13 +194,13 @@ void func_150E9178(u8 *arg0) {
     for (; state[2] > 1.0f; state[2] -= 1.0f) {
         selection = func_150ADA68() * D_800DCD90;
         node = D_800DCDC4;
-        weight = node->weight;
+        weight = node->area;
         while (weight < selection) {
             node = node->next;
             selection -= weight;
-            weight = node->weight;
+            weight = node->area;
         }
-        func_1514470C(node->region, packet.words);
+        func_1514470C(node->zone, packet.words);
         dx = packet.words[0] - reference[0];
         dy = packet.words[1] - reference[1];
         dz = packet.words[2] - reference[2];

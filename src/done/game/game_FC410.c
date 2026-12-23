@@ -13,7 +13,7 @@ f32 func_150AD78C(f32);
 void func_151749A0(s32, s32);
 
 void func_150CEF60(s32 arg0) {
-    void *source;
+    PlacedObject *source;
     f32 temp_fa0;
     f32 temp_fa0_2;
     f32 temp_fv0;
@@ -24,7 +24,7 @@ void func_150CEF60(s32 arg0) {
     f32 trig;
 
     source = func_151149AC(4);
-    temp_fa0 = *(f32 *)((u8 *)source + 8) * D_800A0830;
+    temp_fa0 = source->angleZ * D_800A0830;
     trig = func_150AD78C(temp_fa0);
     temp_fv0 = func_150AD780(temp_fa0);
     originX = -1.0f;

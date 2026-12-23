@@ -8,21 +8,18 @@
  */
 
 s32 func_1505D024(void *, s32, u16, s32);
-extern s32 D_800DBEF4;
 
 void func_150AF200(s32 arg0, s32 arg1) {
     s32 delta;
 
     if (D_800CC3D4 == 0) {
-        delta = (s32)((u32)func_151149AC((u8)arg0) - (u32)D_800DBEF4);
-        delta /= 160;
-        if (*(s32 *)((u32)D_800DBF94 + (u32)delta * 4U) & 1) {
+        delta = (PlacedObject *)func_151149AC((u8)arg0) - D_800DBEF4;
+        if (D_800DBF94[delta] & 1) {
             func_1505D024(D_800CC2D0, 0x3F, 0x6E00, -1);
             return;
         }
-        delta = (s32)((u32)func_151149AC((u8)arg1) - (u32)D_800DBEF4);
-        delta /= 160;
-        if (*(s32 *)((u32)D_800DBF94 + (u32)delta * 4U) & 1) {
+        delta = (PlacedObject *)func_151149AC((u8)arg1) - D_800DBEF4;
+        if (D_800DBF94[delta] & 1) {
             func_1505D024(D_800CC2D0, 0x3F, 0xEE00, -1);
         }
     }
@@ -316,19 +313,18 @@ void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s
 void func_150AFC68(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     func_1516D99C(1, 0, 0, 0xD, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0, 1, 0, 0, 0, 0, 0xAA, 0xAA, 0xAA, 0xAA, arg2, arg3, 0, arg0, 0xF0, 0x50, 0x50, 1, 4, 0, 1, 0, 0, 0, arg1, 0, (u8) (s32) arg4, arg5);
 }
-extern s32 D_800DD198;
 
 void func_150AFDB0(void) {
-    u8 *node;
+    EffectLink *node;
 
     node = D_800DCE94;
     D_800DD190++;
     while (node != 0) {
-        ((u8 **)&D_800DD198)[D_800DD190] = *(u8 **)(node + 8);
-        if (D_800C3E78 == node[0x3F]) {
+        D_800DD198[D_800DD190] = node->next;
+        if (D_800C3E78 == ((u8 *)node)[0x3F]) {
             func_1516972C(node);
         }
-        node = ((u8 **)&D_800DD198)[D_800DD190];
+        node = D_800DD198[D_800DD190];
     }
     D_800DD190--;
 }
@@ -601,8 +597,8 @@ void func_150B0348(void *arg0, s32 arg1, s32 arg2) {
 /* Call context: func_151149AC: unique active project prototype */
 
 s32 func_150B060C(u8 arg0, void *arg1) {
-    void *temp_v0;
-    void *temp_v1;
+    PlacedObject *temp_v0;
+    PlacedObject *temp_v1;
 
     temp_v0 = func_151149AC(arg0);
     *(void **)((u8 *)arg1 + 8) = temp_v0;
@@ -612,8 +608,8 @@ s32 func_150B060C(u8 arg0, void *arg1) {
     temp_v1 = *(void **)((u8 *)arg1 + 8);
     *(f32 *)((u8 *)arg1 + 0) = -150.0f;
     *(f32 *)((u8 *)arg1 + 4) = 4.5f;
-    *(f32 *)((u8 *)arg1 + 0xC) = (f32) *(s16 *)((u8 *)temp_v1 + 0x10);
-    *(f32 *)((u8 *)arg1 + 0x10) = (f32) *(s16 *)((u8 *)temp_v1 + 0x12);
-    *(f32 *)((u8 *)arg1 + 0x14) = (f32) *(s16 *)((u8 *)temp_v1 + 0x14);
+    *(f32 *)((u8 *)arg1 + 0xC) = (f32)temp_v1->x;
+    *(f32 *)((u8 *)arg1 + 0x10) = (f32)temp_v1->y;
+    *(f32 *)((u8 *)arg1 + 0x14) = (f32)temp_v1->z;
     return 1;
 }

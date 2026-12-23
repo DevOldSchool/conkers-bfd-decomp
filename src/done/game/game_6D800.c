@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include <PR/gbi.h>
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_6D800.c
@@ -124,9 +125,6 @@ Game6D800Handler D_800844B0[256] = {
     (Game6D800Handler)func_15040944,
 };
 s32 D_800848B0[] = { 0 };
-extern s32 D_800C6860[];
-extern u8 D_800C68A0;
-extern u8 D_800C68A1;
 void func_150403C8(Gfx *, Gfx *, Gfx *);
 
 void func_15040350(Gfx *arg0, Gfx *arg1) {
@@ -140,8 +138,6 @@ void func_15040350(Gfx *arg0, Gfx *arg1) {
     D_800C6860[0] = 0;
     func_150403C8(arg0, arg1, 0);
 }
-extern u8 D_800BE9C0;
-extern s32 D_8003C8E0;
 void func_150AD770(void);
 void func_10007DA0(void);
 s32 func_15040754(u32 *);

@@ -10,44 +10,39 @@
 /* Call context: func_1505E650: unique active project prototype */
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 
-void func_15052EF0(u8 *arg0) {
-    *(s8 *)((u8 *)arg0 + 0x125) = 0x64;
-    *(f32 *)((u8 *)arg0 + 0x40) = (f32) ((f32) (s16) (*(u16 *)((u8 *)arg0 + 0x7A) + 0x4000) * 0.005493164f);
-    func_1505E650(arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
+void func_15052EF0(struct127 *arg0) {
+    arg0->immune = 0x64;
+    arg0->unk40 = ((f32)(s16)(arg0->unk7A + 0x4000) * 0.005493164f);
+    func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 
 void func_15052F58(s32 arg0, s32 arg1) {
-    u8 *temp_v0;
+    struct127 *temp_v0;
 
-    temp_v0 = (u8 *)&D_800CC2D0[arg0];
-    temp_v0[0x13C] = 0;
-    *(s32 *)(temp_v0 + 0x218) = 0;
-    temp_v0[0x232] = arg1;
+    temp_v0 = &D_800CC2D0[arg0];
+    temp_v0->unk13C = 0;
+    temp_v0->unk218 = 0;
+    temp_v0->unk232 = arg1;
 }
-void *func_15033E84(void *);
+ActorAttachment *func_15033E84(struct127 *);
 void func_1506E5FC(void);
 s32 func_15083568(s32, s32, f32, s32);
 void func_15060F28(u8 *, s32);
 void func_1506160C(u8 *, u8, u8, u8, u8);
-
-typedef struct Game803A0Info {
-    u8 unk_0[6];
-    u8 unk_6;
-} Game803A0Info;
 
 s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
     struct127 *actor;
     s32 subtype;
     s32 removeOwner;
-    Game803A0Info *info;
+    ActorAttachment *info;
 
     removeOwner = 0;
     subtype = -1;
     if (arg0->id == 0x48) {
         info = func_15033E84(arg0);
         if (info != NULL) {
-            subtype = info->unk_6;
+            subtype = info->id;
         }
     }
     actor = &D_800CC2D0[arg0->unk124];

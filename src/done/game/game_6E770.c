@@ -318,7 +318,6 @@ s32 func_15041480(u8 arg0) {
     }
     return i;
 }
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 Game6E770Command *func_15041508(Game6E770Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 remainder = arg3 % 8;
 

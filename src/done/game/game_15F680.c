@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_15F680.c
@@ -77,7 +78,6 @@ extern Game15F680Update D_800898B0[];
 extern Game15F680Update D_80089914[];
 extern Game15F680Update D_80089988[];
 extern Game15F680Cleanup D_8008997C[];
-extern s32 D_800BE9E4;
 s32 func_1514672C(f32 *);
 
 void func_151321D0(Game15F680TransformState *arg0) {
@@ -130,7 +130,6 @@ void func_151321D0(Game15F680TransformState *arg0) {
         func_1516972C(arg0);
     }
 }
-extern void (*D_800899B0[])(void);
 
 void func_151323AC(void *arg0) {
     u8 var_v0;
@@ -142,7 +141,6 @@ void func_151323AC(void *arg0) {
     }
     D_800899B0[var_v0]();
 }
-extern void (*D_800899D4[])(void);
 
 void func_151323F8(void *arg0) {
     u8 var_v0;
@@ -154,38 +152,25 @@ void func_151323F8(void *arg0) {
     }
     D_800899D4[var_v0]();
 }
-typedef struct Game15F680ListNode {
-    void *resource;
-    struct Game15F680ListNode *next;
-    struct Game15F680ListNode *prev;
-    u16 index;
-    u8 active;
-} Game15F680ListNode;
-
 typedef struct {
     u8 pad0[0x66];
     u16 index;
     u8 pad68[0x24];
-    Game15F680ListNode *node;
+    ModelResourceNode *node;
 } Game15F680Owner;
 
 void func_100043B4(void *, s32);
 void func_151325C8(void *);
-extern struct Game15F680ListNode *D_800DC460;
-extern struct Game15F680ListNode *D_800DC464;
-extern s16 D_800DC468[233];
-extern s32 D_800DC63C;
-extern u8 D_800DC640[];
 
 void func_15132444(u8 *arg0) {
     Game15F680Owner *owner;
-    Game15F680ListNode *node;
+    ModelResourceNode *node;
 
     owner = (Game15F680Owner *) arg0;
     D_800DC63C--;
     D_800DC468[owner->index]--;
     if (D_800DC468[owner->index] == 0) {
-        if (owner->node->active != 0) {
+        if (owner->node->keepLoaded != 0) {
             D_800DC468[owner->index] = 1;
         } else {
             func_1510D630(*(struct Game13AAE0ValueList **) (D_800DC640 + (owner->index * 4)));
@@ -223,7 +208,6 @@ void func_1513259C(void *arg0) {
     func_15169824(arg0);
 }
 void func_100043B4(void *, s32);
-extern s32 D_80082FA0;
 
 void func_151325C8(void *arg0) {
     s32 i;
@@ -261,7 +245,7 @@ typedef struct {
     u8 copy[0x50];
     s32 flags;
     u8 pad64[0x28];
-    Game15F680ListNode *node;
+    ModelResourceNode *node;
     u8 pad90[0x80];
     Game15F680Params params;
     f32 unk134;
@@ -282,20 +266,17 @@ typedef struct {
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern f32 D_800A3868;
-extern u8 D_800BE616;
-extern s32 D_800BE9F0;
 void *func_10003C40(s32, s32, s32, s32);
 void func_10004074(void *);
 void *func_10022EC0(void *, const void *, u32);
-s32 func_151336A8(s32, Game15F680ListNode *, void *);
+s32 func_151336A8(s32, ModelResourceNode *, void *);
 void *func_1515D480(s32);
 void func_15168A9C(void *);
 
 void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params *arg3, s32 arg4, u8 arg5,
                     s32 arg6) {
     Game15F680Instance *obj;
-    Game15F680ListNode *node;
+    ModelResourceNode *node;
     s32 i;
 
     if (D_800DC63C >= 0x12D) {
@@ -325,12 +306,12 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
             if (src->flags & 0x100000) {
                 if (D_800BE9F0 == 0x3B || D_800BE9F0 == 6 || D_800BE9F0 == 0x13 || D_800BE616 != 0 ||
                     D_800BE9F0 == 2) {
-                    node->active = 0;
+                    node->keepLoaded = 0;
                 } else {
-                    node->active = 1;
+                    node->keepLoaded = 1;
                 }
             } else {
-                node->active = 0;
+                node->keepLoaded = 0;
             }
         } else {
             func_15168A9C(obj);
@@ -398,8 +379,6 @@ void *func_15132A4C(void *arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5)
     return func_1513264C(arg0, arg1, arg2, 0, arg3, arg4, arg5);
 }
 typedef s32 (*Game15F680Callback)(void *, void *);
-extern Game15F680Callback D_8008998C[];
-extern u8 D_800BE9C0;
 
 void func_15132A88(Game15F680TransformState *arg0) {
     s32 temp_a0;
@@ -431,8 +410,6 @@ void *func_15142C10(void *, s32, s32, s32, s32, u8 *);
 s32 func_151462C8(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
 typedef s32 *(*Game15F680Draw)(s32 *, Game15F680TransformState *, s32);
 extern Game15F680Draw D_800899A4[];
-extern u8 D_80083740[];
-extern u8 D_800838C0[];
 
 typedef struct Game15F680Command {
     u32 w0;
@@ -479,12 +456,6 @@ void *func_10022EC0(void *, const void *, u32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 f32 func_150484A0(f32, f32);
 s32 func_15044380(f32, f32, f32, void *, s32, s32);
-extern f32 D_800BE9A4;
-extern f32 D_800A386C;
-extern f32 D_800A3870;
-extern s32 (*D_80089934[])(void *, f32, f32, f32, f32, void *);
-extern s32 (*D_80089970[])(void *, f32, f32, f32, f32);
-extern s32 (*D_80089974[])(void *, void *, f32, f32, f32);
 
 typedef struct {
     s16 v[9];
@@ -609,8 +580,6 @@ s32 func_15132DDC(Game15F680TransformState *arg0) {
     return 1;
 }
 void *func_10022EC0(void *, const void *, u32);
-extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
 
 s32 func_151332DC(Game15F680TransformState *arg0) {
     s32 unused;
@@ -663,7 +632,6 @@ s32 func_15133510(void *arg0, Game15F680TransformState *arg1) {
 }
 void func_151B9660(void *);
 typedef void (*Game15F680EventCallback)(void *, void *, u8);
-extern Game15F680EventCallback D_800899F8[];
 
 void func_15133588(void *arg0, void *arg1, u8 arg2) {
     Game15F680EventCallback callback;
@@ -701,8 +669,6 @@ void func_15133588(void *arg0, void *arg1, u8 arg2) {
 s32 *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 s32 func_1510CE60(s32, s32, s32, s32, void *);
 void func_15168E54(s8 *, s32);
-extern s32 D_800A3880[];
-extern u8 D_800DC640[];
 
 /*
  * Descriptive role: model_resource_load_by_lookup_selector.
@@ -711,7 +677,7 @@ extern u8 D_800DC640[];
  * list. Returns zero for a null load, otherwise one; downstream allocation
  * success is not checked here. No local selector bounds check is performed.
  */
-s32 func_151336A8(s32 arg0, Game15F680ListNode *arg1, void *arg2) {
+s32 func_151336A8(s32 arg0, ModelResourceNode *arg1, void *arg2) {
     u32 sp2C;
     s32 sp28;
 
@@ -730,7 +696,6 @@ s32 func_15133760(s32 arg0, Game15F680TransformState *arg1) {
                   arg1->field3C, arg1->field40);
     return 1;
 }
-extern f32 D_800BE9A4;
 
 s32 func_151337C0(void *arg0) {
     f32 *rate = &D_800BE9A4;
@@ -747,7 +712,6 @@ s32 func_151337C0(void *arg0) {
 s32 func_151337C0(void *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 typedef s32 (*Game15F680MotionCallback)(void *, f32, f32, f32, f32, void *);
-extern s32 (*D_80089934[])(void *, f32, f32, f32, f32, void *);
 
 s8 func_15133894(Game15F680TransformState *state) {
     s8 result;
@@ -803,7 +767,6 @@ s32 func_15133A50(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     return 1;
 }
 void func_150A7790(void *, s32);
-extern u8 D_800C3E90;
 
 s32 func_15133A94(void *arg0, void *arg1) {
     f32 matrix[18];
@@ -921,13 +884,6 @@ void func_15133E84(s32 arg0, void *arg1, s32 arg2) {
 void func_15133EB8(s32 arg0, void *arg1, s32 arg2) {
     func_15133EEC(arg0, *(u16 *)((u8 *)arg1 + 0x174), *(u8 *)((u8 *)arg1 + 0x176), *(s32 *)((u8 *)arg1 + 0x178));
 }
-typedef struct Game15F680TextureCommand {
-    s32 *source;
-    u8 pad4[6];
-    u8 mode;
-    u8 count;
-} Game15F680TextureCommand;
-
 typedef struct Game15F680TextureLocals {
     s32 offset;
     u8 pad4[6];
@@ -936,9 +892,7 @@ typedef struct Game15F680TextureLocals {
 } Game15F680TextureLocals;
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
-extern Game15F680TextureCommand D_80090B60[];
 
-#define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 s32 func_15133EEC(s32 arg0, u16 arg1, u8 arg2, s32 arg3) {
     s32 source;
     u8 mode;
@@ -946,9 +900,9 @@ s32 func_15133EEC(s32 arg0, u16 arg1, u8 arg2, s32 arg3) {
     s32 result;
     s32 offset;
 
-    source = *D_80090B60[arg1].source;
-    mode = D_80090B60[arg1].mode;
-    count = D_80090B60[arg1].count;
+    source = *D_80090B60[arg1].image.table;
+    mode = D_80090B60[arg1].format;
+    count = D_80090B60[arg1].size;
     result = func_1510D0EC(source, &offset, arg3, 0);
     { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += sizeof(Game15F680Command); command->w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL(arg2 * 4, 0, 16); command->w1 = result; }
     if (mode == 2) {
@@ -979,7 +933,6 @@ s32 func_15133FD8(s32 arg0, u8 *arg1, s32 arg2) {
     return arg0;
 }
 
-typedef s32 (*Game15F680ProbeCallback)(void *, f32, f32, f32, f32);
 typedef s32 (*Game15F680Sweep)(void *, void *, f32, f32, f32);
 typedef void (*Game15F680Hook)(void);
 
@@ -1076,7 +1029,7 @@ Game15F680Update D_80089914[] = {
     (Game15F680Update)func_150C7670,
     (Game15F680Update)func_150F4A38,
 };
-Game15F680MotionCallback D_80089934[] = {
+s32 (*D_80089934[])(void *, f32, f32, f32, f32, void *) = {
     NULL,
     (Game15F680MotionCallback)func_150B89E0,
     (Game15F680MotionCallback)func_150BCFB8,
@@ -1093,10 +1046,10 @@ Game15F680MotionCallback D_80089934[] = {
     (Game15F680MotionCallback)func_150C01DC,
     (Game15F680MotionCallback)func_150C0648,
 };
-Game15F680ProbeCallback D_80089970[] = {
+s32 (*D_80089970[])(void *, f32, f32, f32, f32) = {
     NULL,
 };
-Game15F680Sweep D_80089974[] = {
+s32 (*D_80089974[])(void *, void *, f32, f32, f32) = {
     NULL,
     (Game15F680Sweep)func_150B8F44,
 };
@@ -1108,7 +1061,7 @@ Game15F680Cleanup D_8008997C[] = {
 Game15F680Update D_80089988[] = {
     (Game15F680Update)func_151332DC,
 };
-Game15F680Callback D_8008998C[] = {
+s32 (*D_8008998C[])(void *, void *) = {
     (Game15F680Callback)func_15133510,
     (Game15F680Callback)func_150B9D14,
     (Game15F680Callback)func_15133760,
@@ -1121,7 +1074,7 @@ Game15F680Draw D_800899A4[] = {
     (Game15F680Draw)func_15133EB8,
     (Game15F680Draw)func_15133FD8,
 };
-Game15F680Hook D_800899B0[] = {
+void (*D_800899B0[])(void) = {
     (Game15F680Hook)func_15132570,
     (Game15F680Hook)func_151C15FC,
     (Game15F680Hook)func_15132570,
@@ -1132,7 +1085,7 @@ Game15F680Hook D_800899B0[] = {
     (Game15F680Hook)func_150B02F0,
     (Game15F680Hook)func_15132570,
 };
-Game15F680Hook D_800899D4[] = {
+void (*D_800899D4[])(void) = {
     (Game15F680Hook)func_1513259C,
     (Game15F680Hook)func_151C1628,
     (Game15F680Hook)func_1513259C,
@@ -1143,7 +1096,7 @@ Game15F680Hook D_800899D4[] = {
     (Game15F680Hook)func_150B031C,
     (Game15F680Hook)func_1513259C,
 };
-Game15F680EventCallback D_800899F8[] = {
+void (*D_800899F8[])(void *, void *, u8) = {
     NULL,
     (Game15F680EventCallback)func_151C1814,
     NULL,

@@ -4,7 +4,9 @@
 #endif
 #include <PR/mbi.h>
 #include "game_functions.h"
+#include "game_render_view.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_623D0.c
@@ -136,36 +138,32 @@ void *func_150356C8(void) {
     return ((u8)D_800C3F00 * 0xC) - 0xC + D_800C3F08;
 }
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
-extern s32 D_800BE628;
-extern void *D_800D1C90[];
 
-s32 func_15035714(s32 arg0, u8 *arg1, u8 *arg2, f32 arg3) {
+s32 func_15035714(s32 arg0, struct127 *arg1, u8 *arg2, f32 arg3) {
     f32 temp_fa0;
     f32 temp_ft4;
     f32 temp_ft5;
     f32 var_fv0;
     f32 var_fv1;
-    s32 sp28;
-    u8 *temp_v0;
+    GameRenderView *sp28;
     s32 index;
     f32 delta;
 
     sp28 = D_800BE628;
-    index = arg1[4];
-    temp_v0 = D_800D1C90[index];
-    var_fv0 = (f32)(u32)*(u16 *)(temp_v0 + 0xE);
+    index = arg1->id;
+    var_fv0 = (f32)(u32)D_800D1C90[index]->radius;
     temp_ft4 = var_fv0;
     temp_ft5 = var_fv0;
-    temp_ft4 *= *(f32 *)(arg1 + 0x14C);
-    temp_ft5 *= *(f32 *)(arg1 + 0x150);
-    temp_fa0 = *(f32 *)(arg1 + 0x150) * (f32)*(s16 *)(temp_v0 + 0x10);
+    temp_ft4 *= arg1->xz_scale;
+    temp_ft5 *= arg1->y_scale;
+    temp_fa0 = arg1->y_scale * D_800D1C90[index]->height;
     if ((arg0 == 1) || (arg0 == 0)) {
-        delta = (*(f32 *)(arg1 + 0x18) + temp_fa0) - arg3;
+        delta = (arg1->y_position + temp_fa0) - arg3;
         var_fv1 = arg3 - delta;
     } else {
-        var_fv1 = *(f32 *)(arg1 + 0x18) + temp_fa0;
+        var_fv1 = arg1->y_position + temp_fa0;
     }
-    if (func_150A6360((void *)sp28, &D_800D9C10,
+    if (func_150A6360(sp28, &D_800D9C10,
                       *(f32 *)(arg2 + 0x30), var_fv1,
                       *(f32 *)(arg2 + 0x38), temp_ft4, temp_ft5,
                       20000.0f) == 0) {
@@ -186,31 +184,10 @@ typedef struct Game623D0Entry {
     u8 fieldB; /* set for attachments */
 } Game623D0Entry;
 
-typedef struct Game623D0Model {
-    u8 unk_0[0x3F4];
-    u8 boneCount;
-} Game623D0Model;
-
-typedef struct Game623D0Attachment {
-    u8 actorId;
-    u8 unk_1[2];
-    u8 opacity;
-    u8 unk_4[2];
-    u8 id;
-    u8 unk_7[0x2D];
-    s32 matrix;
-    u8 unk_38[0x10];
-    Game623D0Model *model;
-    f32 (*reflections[2])[4][4];
-    struct Game623D0Attachment *next;
-} Game623D0Attachment;
-
 void func_1502D54C(s32, void *);
-s32 func_15031070(void *, void *, s32 *, s32 *);
+s32 func_15031070(ActorAttachment *, struct127 *, s32 *, s32 *);
 s32 func_150AD9A0(s32, s32, s32);
 s32 func_10003C40(s32, s32, s32, s32);
-extern struct GameCoreNode *D_800C3EE0;
-extern u8 *D_800DBFF0;
 
 
 /* Queue reflected matrices and colour for an actor and its attachments. */
@@ -221,8 +198,8 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     s32 color[3];
     s32 matrix;
     s32 bones;
-    Game623D0Attachment *part;
-    Game623D0Attachment *next;
+    ActorAttachment *part;
+    ActorAttachment *next;
     s32 parentMatrix;
     s32 limit;
     s32 fade;
@@ -256,9 +233,9 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     }
 
     limit = (D_800C35EA[0] == 1) ? 10000 : limit;
-    distance = func_150AD9A0(((struct108 *)D_800DBFF0)->unk2F8 - actor->x_position,
-                              ((struct108 *)D_800DBFF0)->unk2FC - actor->y_position,
-                              ((struct108 *)D_800DBFF0)->unk300 - actor->z_position);
+    distance = func_150AD9A0(D_800DBFF0->position.x - actor->x_position,
+                              D_800DBFF0->position.y - actor->y_position,
+                              D_800DBFF0->position.z - actor->z_position);
     if (distance > limit) {
         return;
     }
@@ -292,7 +269,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
                   actor->x_position, actor->y_position, actor->z_position,
                   nearDist, farDist, alpha, 0, 0);
     entry->field4 = (entry->field4 * fade) >> 8;
-    if (func_15035714(mode, (u8 *)actor, (u8 *)matrix, y)) {
+    if (func_15035714(mode, actor, (u8 *)matrix, y)) {
         D_800C3F00--;
         return;
     }
@@ -300,7 +277,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     D_800C3E88 = (void *)((f32 (*)[4])D_800C3E88 + bones * 4);
     D_800C3E7A += bones;
 
-    part = (Game623D0Attachment *)D_800C3EE0;
+    part = D_800C3EE0;
     while (part != NULL) {
         next = part->next;
         if ((D_800CC2D0 + index)->unique_id != part->actorId || part->opacity == 0) {
@@ -325,7 +302,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
 
         partBones = 1;
         if (part->model != NULL) {
-            partBones = part->model->boneCount;
+            partBones = part->model->jointCount;
         }
         if (part->reflections[D_800BE9C0] == NULL) {
             part->reflections[D_800BE9C0] = (void *)func_10003C40(partBones << 6, 1, 2, 0);
@@ -333,7 +310,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
         entry->word = (s32)part->reflections[D_800BE9C0];
         dest = (void *)entry->word;
         partAlpha = ((s32)alpha * part->opacity) >> 8;
-        fixed = (part->matrix == 0 && part->model == NULL) ? 0 : 1;
+        fixed = (part->matrices == 0 && part->model == NULL) ? 0 : 1;
         func_15034F30(NULL, (u8 *)entry, mode, (void *)matrix, dest,
                       partBones, x, y, z, pitch, yaw,
                       actor->x_position, actor->y_position, actor->z_position,
@@ -346,7 +323,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
 
 typedef struct Game35D6CCommand { u32 word0, word1; } Game35D6CCommand;
 
-Gfx *func_15035D6C(Gfx *gdl, u8 *arg1, s32 r, s32 g, s32 b) {
+Gfx *func_15035D6C(Gfx *gdl, ActorAttachment *arg1, s32 r, s32 g, s32 b) {
     u8 *entry;
     s32 alpha;
     s32 i;
@@ -361,13 +338,13 @@ Gfx *func_15035D6C(Gfx *gdl, u8 *arg1, s32 r, s32 g, s32 b) {
         if (entry[11] != 1) {
             continue;
         }
-        if (arg1[0] != entry[9]) {
+        if (arg1->actorId != entry[9]) {
             continue;
         }
-        if (arg1[6] != entry[10]) {
+        if (arg1->id != entry[10]) {
             continue;
         }
-        alpha = (arg1[3] * entry[4]) >> 8;
+        alpha = (arg1->opacity * entry[4]) >> 8;
         gDPPipeSync(gdl++);
         gSPSegment(gdl++, 3, *(u32 *)entry);
         gDPSetEnvColor(gdl++, r, g, b, alpha);
@@ -376,9 +353,9 @@ Gfx *func_15035D6C(Gfx *gdl, u8 *arg1, s32 r, s32 g, s32 b) {
         } else {
             gSPSegment(gdl++, 8, D_80083140);
         }
-        for (j = 0; j < arg1[0x14]; j++) {
-            if (!(arg1[0x13] & (1 << j))) {
-                gSPDisplayList(gdl++, (*(Gfx ***)(arg1 + 0x24))[j]);
+        for (j = 0; j < arg1->partCount; j++) {
+            if (!(arg1->hiddenParts & (1 << j))) {
+                gSPDisplayList(gdl++, arg1->displayLists[j]);
             }
         }
     }
@@ -422,7 +399,7 @@ void func_15036148(void) {
     s16 output2;
     s32 index;
 
-    if (!(*(s32 *)(D_800DBFF0 + 0x5F0) & 1)) {
+    if (!(D_800DBFF0->unk5F0 & 1)) {
         for (index = 0; index != 25; index++) {
             actor = &D_800CC2D0[index];
             if (actor->interaction_state != 0 && (actor->unk5 == 0 || actor->unk5 == 1)) {

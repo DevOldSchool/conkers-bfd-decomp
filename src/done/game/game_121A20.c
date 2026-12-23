@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_121A20.c
@@ -132,7 +133,6 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
 }
 /* Call context: func_1514373C: unique active project prototype */
 void func_1514373C(f32, f32, f32 *, f32 *);
-extern f32 D_800BE9A4;
 
 s32 func_150F48D0(Game121A20Actor *arg0) {
     Game121A20Motion *motion = &arg0->motion;
@@ -161,10 +161,9 @@ s32 func_150F48D0(Game121A20Actor *arg0) {
     // RULE-EXCEPTION: falls off the end, the reference sets no return value on the update path ($v0 still holds motion, reloaded at 0x150F4930); return 1 inserts li v0,1 at 0x150F49F4 (scores 200)
 }
 
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void func_1000F9D4(s32, s32, s32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-extern f64 D_800A1A88, D_800A1A90;
 
 s32 func_150F4A38(Game121A20Actor *arg0) {
     Game121A20Motion *nested = &arg0->motion;
@@ -175,7 +174,7 @@ s32 func_150F4A38(Game121A20Actor *arg0) {
         Vec3f delta;
         Vec3f *camera;
 
-        camera = (Vec3f *) func_15144B34(0);
+        camera = func_15144B34(0);
         delta.x = arg0->pos.x - camera->x;
         delta.y = arg0->pos.y - camera->y;
         delta.z = arg0->pos.z - camera->z;
@@ -218,9 +217,9 @@ void func_150F4CFC(Game121A20Actor *arg0, u8 arg1, u8 arg2) {
     }
 }
 
-void func_150F4D5C(s32 arg0, s8 arg1, u8 arg2, u8 arg3, s32 arg4) {
+void func_150F4D5C(struct108 *arg0, s8 arg1, u8 arg2, u8 arg3, s32 arg4) {
     struct {
-        s32 field_0;
+        struct108 *field_0;
         f32 field_4;
         s8 field_8;
         u8 field_9;
@@ -238,7 +237,7 @@ void func_150F4D5C(s32 arg0, s8 arg1, u8 arg2, u8 arg3, s32 arg4) {
     }
 }
 typedef struct GameF4DECState {
-    u8 *owner;
+    struct108 *owner;
     f32 pending;
     s8 callback;
     u8 group;
@@ -253,10 +252,6 @@ typedef struct GameF4DECChoices {
 } GameF4DECChoices;
 
 void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
-extern u8 D_800A19F0[];
-extern f32 D_800A19F8[];
-extern u8 D_800A1A04[];
-extern f32 D_800A1A24[];
 
 /* This unit's .data section, 0x80088B20-0x80088B3C plus end-of-object padding
  * to 0x80088B40 (partial: the start is the nearest boundary). game_127060 also
@@ -284,8 +279,8 @@ void func_150F4DEC(u8 *arg0) {
     if (state->callback != -1 && D_80088B38[state->callback]() == 0) return;
     state->pending += (0.051000003f + func_150ADA68() * 0.15300001f) * D_800BE9A4;
     if (state->pending > 1.0f) {
-        camera = (Vec3f *)func_15144B34(state->owner[0x23D]);
-        base = (*(f32 *)(state->owner + 0x380) + 180.0f) * 0.7111111f;
+        camera = func_15144B34(state->owner->unk23D);
+        base = (state->owner->unk380 + 180.0f) * 0.7111111f;
         do {
             func_15143874(base + 0x15, func_150ADA68() * 381 + 254.0f, &first.x, &first.z);
             first.y = func_150ADA68() * 212.0f + -133.0f;

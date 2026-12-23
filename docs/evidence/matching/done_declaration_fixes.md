@@ -35,13 +35,13 @@ Probe sources and scores are retained under
 
 ## Cache storage declarations
 
-`func_15008DD0` now declares `D_800DD460` as `struct Game1A8060Entry **[2]`, consistent with the
+`func_15008DD0` now declares `D_800DD460` as `BlendResource **[2]`, consistent with the
 existing pointer-array declaration in `src/game/game_1A8060.c`. The raw
 allocation/teardown family and its two-entry evidence are documented in
 [the compact display/resource boundary evidence](../boundaries/game/families/game_raw_compact_display_resource_pairs.md).
 The unused `D_800DD468` extern is removed. The two stores are preserved.
 
-`func_15012780` likewise declares `D_800DD410` as `struct Game1A48C0Effect *[2]`. Raw
+`func_15012780` likewise declares `D_800DD410` as `VertexEffect *[2]`. Raw
 `func_15177410` allocates a 0x2C-byte record at `0x15177450`, retains its
 pointer in `$s1`, and stores it into the indexed table at `0x1517747C`.
 `func_15177A94` traverses those pointers. The adjacent counter is at

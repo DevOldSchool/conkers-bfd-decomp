@@ -17,7 +17,7 @@ and packing stay compatible. The new preview uses the actual lookup map.
   passes sequential record indices to `func_15015A38`.
 - `func_15015A38` writes four-byte metrics at `D_80085994[index * 4]`:
   source width plus one, source height plus one, header byte 2, header byte 3.
-  It builds the corresponding pixel-pointer array at `D_80085990`.
+  It writes the glyph's pixels through the static pointer array `D_80085990`.
 - `func_150428D4` calls the HUD lookup `func_15042C40` and indexes that same
   metrics table. This connects the 95 bytes at `D_80085930` to the extracted
   font records; the connection is not inferred from equal table lengths.

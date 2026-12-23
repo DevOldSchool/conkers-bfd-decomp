@@ -2,6 +2,9 @@
 #define CONKER_GLOBALS_H
 
 #include "types.h"
+#include "game_objects.h"
+#include "game_main_loop.h"
+#include "main_vi.h"
 
 /*
  * Globals that matched C uses, each declared once (docs/code-rules.md, R2).
@@ -25,27 +28,46 @@
 #include <PR/os_pi.h>
 #include <PR/os_cont.h>
 #include <PR/os_pfs.h>
+#include <PR/sptask.h>
 #include <PR/libaudio.h>
 
+extern Mtx D_89470; /* physical address of D_80089470 */
+extern OSContPad D_160036F0[4];
 extern OSThread *D_1600389C;
+extern u8 D_16003C70[33];
+extern u8 D_16003C94[33];
 extern OSThread *D_8002BDFC;
 extern OSThread *D_8002BE00;
+extern u8 D_8002D4B0[0x400]; /* start of the main .bss */
+extern u8 D_8002D8B0[0x4000];
+/* The three threads are 0x230 bytes each in the ROM: the context saves f0 to f31 as 32 doubles (sdc1 at 0x800073E8). The SDK's
+ * OSThread is 0x1B0 bytes and matches only up to context.fp0: do not use its sizeof or fp2 to fp30. */
+extern OSThread D_800318B0;
 extern OSThread D_80031AE0;
 extern OSThread D_80035910;
 extern OSMesgQueue D_80036B40;
-extern OSThread D_80036BA0;
+extern OSTask D_80036B60;
 extern OSMesgQueue D_800388B0;
 extern OSMesgQueue D_800388C8;
 extern OSIoMesg D_800388E0;
 extern OSMesgQueue D_80038908[3];
+extern OSIoMesg D_80038950[300];
 extern OSMesgQueue D_8003B1E8;
 extern OSMesgQueue D_8003B200;
 extern OSMesgQueue D_8003B218;
 extern OSMesgQueue *D_8003B230;
+extern SchedulerClient *D_8003B234;
+extern ALCSeq D_8003CA58[3];
+extern ALSeqFile *D_8003CD40;
+extern ALCSeqMarker D_8003CD48[3][8];
 extern ALBank *D_8003E368;
+extern ALHeap D_8003E370;
+extern Acmd *D_8003E388[2];
 extern OSMesgQueue D_8003E5D0;
 extern OSMesgQueue D_8003E608;
+extern OSIoMesg D_80040F98[32];
 extern OSMesgQueue D_80041298;
+extern OSIoMesg D_80041330[40];
 extern OSMesgQueue D_800416F0;
 extern OSMesgQueue D_800428F8;
 extern Gfx D_80084160[];
@@ -56,7 +78,6 @@ extern Gfx D_800859A0[];
 extern Gfx D_80086B80[];
 extern Gfx D_800873D0[];
 extern Gfx D_80087408[];
-extern Mtx D_80089470;
 extern Gfx *D_8008AFB8[];
 extern Vtx D_8008B3E0[];
 extern Gfx D_8008CDF0[];
@@ -70,7 +91,6 @@ extern Gfx *D_800B0E04;
 extern Gfx *D_800B0E08;
 extern Vtx *D_800B0E10[4];
 extern OSContStatus D_800BE2C0[4];
-extern OSContPad **D_800BE728;
 extern OSContPad *D_800BE730[4];
 extern OSContPad D_800BE748[4];
 extern OSContPad D_800BE74E;
@@ -81,8 +101,6 @@ extern OSMesgQueue D_800BE900;
 extern OSContPad D_800BE918[4];
 extern Gfx *D_800BE9C8[2];
 extern Gfx *D_800BE9CC;
-extern Gfx *D_800BE9D0;
-extern Gfx *D_800BE9D8[2];
 extern OSMesgQueue D_800BEA10;
 extern Vtx *D_800C3FC0[4];
 extern Gfx **D_800C4488[187];
@@ -91,7 +109,6 @@ extern OSContPad *D_800CC284;
 extern Vtx *D_800D19A0[187];
 extern Mtx *D_800D244C;
 extern Mtx D_800D2590[][2];
-extern LookAt D_800D9B90[2];
 extern Ambient D_800D9BD0[4][2];
 extern Vtx *D_800DBE88[4][2];
 extern Vtx **D_800DBEF8;
@@ -140,9 +157,16 @@ extern const u8 D_16004878[2];
 
 /* src/done/game/effects/blood.c */
 extern s32 *D_80089A20[];
+extern void (*D_80089A70[])(f32, f32, f32, f32, f32, f32, void *);
+extern s32 (*D_80089AA0[])(void *);
+extern void (*D_80089AAC[])(void);
+extern void (*D_80089AD4[])(void);
+extern void (*D_80089AFC[])(f32, f32, f32, f32, f32, f32, void *);
+extern s32 (*D_80089B18[])(void *);
 extern s32 D_80089BA4;
 
 /* src/done/game/effects/characterflamethrower.c */
+extern f32 (*D_8008F870[])(void *, s32);
 extern void (*D_8008F87C[])(void *);
 extern void (*D_8008F88C[])(void *);
 extern s16 (*D_8008F890[])(void);
@@ -152,15 +176,29 @@ extern void (*D_8008F8B4[])(void *);
 extern s16 (*D_8008F8B8[])(void);
 extern void (*D_8008F8C0[])(void);
 
+/* src/done/game/effects/colourframebuffer.c */
+extern s32 (*D_8008B0D0[])(void *);
+extern void (*D_8008B0E4[])(void *, s32, u8);
+
+/* src/done/game/effects/effects_sight.c */
+extern void (*D_8008FC10[])(void *, void **, u8);
+
 /* src/done/game/effects/holtenrope.c */
+extern void (*D_8008FB68[])(void *, s32, u8);
 extern void (*D_8008FB70[])(void *);
 
 /* src/done/game/effects/light.c */
+extern s32 (*D_8008B0F0[])(void *);
 extern void (*D_8008B150[])(void *);
 extern u8 (*D_8008B1F8[])(void *);
 extern void (*D_8008B208[])(void *);
 extern void (*D_8008B2B0[])(void *);
+extern void (*D_8008B358[])(void *, void *, u8);
 extern void (*D_8008B364[])(void *);
+extern s32 (*D_8008B36C[])(void *);
+extern void (*D_8008B370[])(void *, void *, u8);
+extern void (*D_8008B374[])(void *, void *, u8);
+extern void (*D_8008B37C[])(void *, void *, u8);
 
 /* src/done/game/game_108320.c */
 extern f32 D_80088910[][3];
@@ -199,8 +237,15 @@ extern u8 D_80088BA0;
 /* src/done/game/game_12CCF0.c */
 extern u8 D_80088BB0;
 
+/* src/done/game/game_133190.c */
+extern s32 (*D_80088C10[])(void *, u8 *);
+extern void (*D_80088C18[])(void *);
+extern void (*D_80088C28[])(void *, s32, u8, s32);
+extern void (*D_80088C38[])(void *, s32, u8);
+
 /* src/done/game/game_1368C0.c */
 extern void (*D_80088C60[])(void *);
+extern void (*D_80088C64[])(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *);
 
 /* src/done/game/game_13BB20.c */
 extern u8 D_80089120[];
@@ -225,15 +270,92 @@ extern f32 D_80089580[];
 /* src/done/game/game_157840.c */
 extern f32 D_800895B0;
 
+/* src/done/game/game_15D730.c */
+extern void (*D_80089814[])(void);
+extern void (*D_80089844[])(void);
+extern s32 (*D_80089874[])();
+extern void (*D_80089878[])(void *, s32, u8);
+
+/* src/done/game/game_15F680.c */
+extern s32 (*D_80089934[])(void *, f32, f32, f32, f32, void *);
+extern s32 (*D_80089970[])(void *, f32, f32, f32, f32);
+extern s32 (*D_80089974[])(void *, void *, f32, f32, f32);
+extern s32 (*D_8008998C[])(void *, void *);
+extern void (*D_800899B0[])(void);
+extern void (*D_800899D4[])(void);
+extern void (*D_800899F8[])(void *, void *, u8);
+
+/* src/done/game/game_168A90.c */
+extern s32 (*D_80089C18[])(void);
+extern s32 (*D_80089C28[])(void *, s16);
+extern void (*D_80089C44[])(void *);
+extern void (*D_80089C54[])(void *);
+
+/* src/done/game/game_169510.c */
+extern s32 (*D_80089C70[])(u8 *);
+extern s32 (*D_80089CA8[])(u8 *);
+extern s32 (*D_80089CB8[])(void *);
+extern s32 (*D_80089D60[])(void *);
+extern s32 (*D_80089E10[])(void *);
+extern void (*D_80089EE8[])(void);
+extern void (*D_80089EF0[])(void);
+extern void (*D_80089EF8[])(void);
+extern void (*D_80089F2C[])(void);
+extern void (*D_80089F60)(s32, s32, u8);
+extern void (*D_80089F64[])(void *, s32, u8);
+
+/* src/done/game/game_16DC80.c */
+extern s32 (*D_80089F90[])(void *, s16);
+extern void (*D_8008A02C[])(u8 *, u8 *, u8);
+
+/* src/done/game/game_174BF0.c */
+extern s32 (*D_8008A200[])(u8 *, s32);
+extern s32 (*D_8008A23C[])(u8 *, s32);
+extern s32 (*D_8008A284[])(u8 *, s32);
+extern s32 (*D_8008A2A4[])(u8 *, s32, s16);
+extern void (*D_8008A2F0[])(void);
+extern void (*D_8008A340[])(void);
+extern void (*D_8008A390[])(void *, s32, u8);
+
+/* src/done/game/game_175250.c */
+extern s32 (*D_8008A3E0[])();
+extern s32 (*D_8008A3F8[])();
+extern s32 (*D_8008A42C[])();
+extern s32 (*D_8008A430[])(void *, f32, f32, f32, f32, void *);
+extern s32 (*D_8008A450[])(void *, f32, f32, f32, f32, void *);
+
+/* src/done/game/game_1765E0.c */
+extern void (*D_8008A688[])(void);
+extern void (*D_8008A7B0[])(void);
+extern void (*D_8008A8D8[])(void *, void *, u8);
+
+/* src/done/game/game_1797A0.c */
+extern s32 (*D_8008AA00[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, s32, s32);
+
 /* src/done/game/game_179F30.c */
+extern void (*D_8008AA70[])(void *);
+extern void (*D_8008AB58[])(s32);
+extern s32 (*D_8008AB64[])(s32, s32, s32);
 extern u8 *D_8008AB90[];
 extern s16 (*D_8008ABE8[28])[4]; /* s16 ids per kind: query, signal, two parent kinds; -1 = none */
+
+/* src/done/game/game_182140.c */
+extern s32 (*D_8008ACC8[])(u8 *, s8);
+extern void (*D_8008AD04[])(void *, s32, u8);
+
+/* src/done/game/game_185560.c */
+extern s32 (*D_8008AE00[])(void *);
 
 /* src/done/game/game_1861B0.c */
 extern void (*D_8008AFD0[])(void *);
 extern s8 *D_8008B02C[];
 
+/* src/done/game/game_1897A0.c */
+extern s32 (*D_8008B080[])(void *);
+extern s32 (*D_8008B084[])(void *, void *);
+
 /* src/done/game/game_18A8F0.c */
+extern void (*D_8008B090[])(void *, void *);
 extern void (*D_8008B0C0[])(void);
 
 /* src/done/game/game_191C30.c */
@@ -242,6 +364,8 @@ extern f32 (*D_8008B394[])(u8 *);
 
 /* src/done/game/game_1944C0.c */
 extern void (*D_8008C9C8[22])(void);
+extern void (*D_8008CA20[])(void);
+extern TextureSource *D_8008CA4C[];
 extern void (*D_8008CB64[])(void);
 
 /* src/done/game/game_1A1E50.c */
@@ -251,6 +375,8 @@ extern void (*D_8008CD04[])(s32);
 /* src/done/game/game_1A89B0.c */
 extern u8 D_8008CEB0;
 extern s32 D_8008CEB4;
+extern GroundSpriteCreator D_8008CEB8[6];
+extern GroundSpriteChoice D_8008CF00[5][8];
 
 /* src/done/game/game_1AB530.c */
 extern f32 *D_8008CFFC[];
@@ -258,12 +384,25 @@ extern f32 *D_8008CFFC[];
 /* src/done/game/game_1AC2F0.c */
 extern u8 D_8008D010[][6];
 
+/* src/done/game/game_1AFC80.c */
+extern WaveSurfacePreset D_8008D050[];
+
 /* src/done/game/game_1B0740.c */
+extern FlyerPreset D_8008D0B0[11];
+extern FlyerPreset D_8008D318[3];
 extern u8 *D_8008D3C0[];
 
 /* src/done/game/game_1B1600.c */
 extern s32 D_8008D3E0;
 extern s8 D_8008D3F8[8][3];
+
+/* src/done/game/game_1B5CC0.c */
+extern void (*D_8008D580[])(MotionTrail *);
+extern void (*D_8008D588[])(MotionTrail *);
+extern void *(*D_8008D590[])(void *, void *, s16);
+
+/* src/done/game/game_1B74A0.c */
+extern s32 (*D_8008D5A0[])(void *, u8 *);
 
 /* src/done/game/game_1B7870.c */
 extern s32 D_8008D5B0[];
@@ -275,6 +414,9 @@ extern void (*D_8008D5C0[])(s32);
 /* src/done/game/game_1B9F30.c */
 extern void (*D_8008D5D0[])(void);
 
+/* src/done/game/game_1BA670.c */
+extern void (*D_8008D620[])(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
+
 /* src/done/game/game_1BC650.c */
 extern s32 (*D_8008D67C[])(void *);
 
@@ -284,9 +426,13 @@ extern u8 D_8008F8D0[];
 /* src/done/game/game_1CE2F0.c */
 extern void (*D_8008F8E0[])(u8 *);
 
+/* src/done/game/game_1D2480.c */
+extern void (*D_8008F904[])(void *, s32, u8);
+
 /* src/done/game/game_1D4E00.c */
 extern void (*D_8008F94C[])(s32);
 extern void (*D_8008F958[])(s32);
+extern void (*D_8008F964[])(void *, s32, u8);
 
 /* src/done/game/game_1DEF60.c */
 extern Vec3f D_8008FAD0;
@@ -296,15 +442,32 @@ extern Vec3f D_8008FADC;
 extern u8 D_8008FB80;
 extern u8 D_8008FB84;
 
+/* src/done/game/game_1E37D0.c */
+extern void (*D_8008FB98[])(void *, s32, u8);
+
+/* src/done/game/game_1EF500.c */
+extern void (*D_8008FBD0[])(s32);
+
+/* src/done/game/game_1FC830.c */
+extern s32 (*D_8008FC30[])(void *, Vec3f *);
+
 /* src/done/game/game_1FFF60.c */
+extern s32 (*D_8008FC40[])(void *, void *);
+extern void (*D_8008FC48[])(void *, void *);
 extern s32 (*D_8008FC4C[])(void *);
 extern void (*D_8008FC50[])(void *);
 extern void (*D_8008FC54[])(void *);
 extern void (*D_8008FC58[])(void *);
 extern void (*D_8008FC5C[])(s32);
+extern void (*D_8008FC64[])(void *, void *, u8);
+
+/* src/done/game/game_200930.c */
+extern s32 D_8008FC8C[];
+extern u8 *D_8008FC94[];
 
 /* src/done/game/game_204660.c */
 extern s32 (*D_8008FCA0[])(void *);
+extern void (*D_8008FCA4[])(void *, s32, u8);
 extern s32 (*D_8008FCA8[])(void *);
 
 /* src/done/game/game_205C90.c */
@@ -320,6 +483,7 @@ extern s8 D_8008FEF0;
 extern s8 D_8008FEF8;
 extern s8 D_8008FF00;
 extern u8 D_8008FF04;
+extern struct127 *D_800E0BA0[4];
 extern s8 D_800E0BE0[];
 
 /* src/done/game/game_305D0.c */
@@ -327,7 +491,12 @@ extern s32 *D_80082B20[5];
 
 /* src/done/game/game_33990.c */
 extern s8 D_80082BB4;
+extern MatchSettings *D_80082BBC;
 extern u8 D_80082BC0;
+
+/* src/done/game/game_35D20.c */
+extern void (*D_80082BD0)(void);
+extern void (*D_80082BD4)(void);
 
 /* src/done/game/game_36680.c */
 extern f32 *D_80082D80[];
@@ -336,6 +505,10 @@ extern f32 *D_80082D80[];
 extern void (*D_80082D90[])(void);
 
 /* src/done/game/game_40490.c */
+extern void (*D_80082E30[])(struct178 *, void *);
+extern s32 (*D_80082EA0[])(u8 *);
+extern s32 (*D_80082ECC[])(u8 *);
+extern s32 (*D_80082F40[])(u8 *);
 extern void (*D_80082F70[])(void);
 
 /* src/done/game/game_48FD0.c */
@@ -346,6 +519,7 @@ extern u8 D_80084068;
 /* src/done/game/game_49D30.c */
 extern s8 D_80084070;
 extern s8 D_80084074;
+extern CameraPacket D_800C3600;
 
 /* src/done/game/game_50D80.c */
 extern u8 D_80084110[];
@@ -357,26 +531,33 @@ extern u8 D_80084404[];
 extern u8 *D_80084410[];
 
 /* src/done/game/game_6B320.c */
+extern void (*D_80084430[])(void *, s32);
 extern void (*D_8008443C[])(s32);
 extern void (*D_80084448[])(s32);
 extern s8 *D_80084454[];
 extern u8 *D_80084460[];
 
-/* src/done/game/game_6CEA0.c */
-extern s16 D_80084480;
-
 /* src/done/game/game_6EA90.c */
+extern GlyphBitmap *D_80085990[];
 extern u8 *D_80085994[];
+
+/* src/done/game/game_97F90.c */
+extern void (*D_80086110[])(void *, s32);
 
 /* src/done/game/game_981E0.c */
 extern void (*D_80086150[])(s32);
 extern void (*D_8008630C[])(void);
+extern void (*D_80086694[])(void *, void *, u8 *);
+
+/* src/done/game/game_A28B0.c */
+extern void (*D_80086730[])(void);
 
 /* src/done/game/game_AC030.c */
 extern u8 *D_80086BA0[];
 extern void *D_80086C24[];
 
 /* src/done/game/game_AEB40.c */
+extern s32 (*D_80086C90[5])(struct127 *, void *, s32);
 extern u8 *D_80086CAC[];
 
 /* src/done/game/game_B21B0.c */
@@ -389,6 +570,7 @@ extern u8 D_80087298;
 extern u8 D_8008729C;
 
 /* src/done/game/game_B4080.c */
+extern RaceEntry *D_800872A0;
 extern s32 D_80087380;
 
 /* src/done/game/game_BC510.c */
@@ -404,6 +586,10 @@ extern void *D_80088750;
 extern s32 (*D_80088760[])(u8 *);
 extern void (*D_800887B8[])(void *);
 extern void (*D_800887C0[])(void *);
+extern void (*D_800887C8[])(void *, void *, u8);
+
+/* src/done/game/game_F3270.c */
+extern Vec3f D_800887D0;
 
 /* src/done/game/game_F52B0.c */
 extern s32 D_80088800;
@@ -412,7 +598,9 @@ extern s32 D_80088800;
 extern s32 *D_80088810[2];
 
 /* src/done/game/game_F5D80.c */
+extern void (*D_80088858[])(void *, f32 *, u8, f32, f32);
 extern s32 (*D_80088860[])(void *);
+extern void (*D_80088864[])(void *, f32);
 
 /* src/done/game/game_FA360.c */
 extern s32 D_80088870;
@@ -425,8 +613,6 @@ extern s32 D_8008889C;
 
 /* src/done/main/init_49E0.c */
 extern u8 D_8002AC5C;
-extern s8 D_8002AC60;
-extern s16 D_8002AC64;
 
 /* src/game/game_215960.c */
 extern s32 D_800900FC[];
@@ -597,7 +783,6 @@ extern s32 D_80000308;
 extern s32 D_8000030C;
 extern s32 D_80000310;
 extern u8 D_8002AAE4;
-extern u16 *D_8002AAE8[2];
 extern s32 D_8002AC30;
 extern s32 D_8002B070;
 extern u8 D_8002B9F4[];
@@ -637,10 +822,16 @@ extern u64 *D_80036B98;
 extern volatile u16 *D_80038070;
 extern u16 D_80038074;
 extern u8 D_80038080;
+extern u32 D_80038090;
+extern u32 D_80038094;
 extern u32 D_80038098;
 extern u32 D_8003809C;
 extern f32 D_800380A0;
 extern f32 D_800380A4;
+extern AllocatorFreeBlock *D_800380B0;
+extern AllocatorBlock *D_800380B4;
+extern AllocatorFreeBlock *D_800380B8;
+extern AllocatorFreeBlock *D_800380BC;
 extern s32 D_800380C0;
 extern s32 D_800380C4;
 extern s32 D_800380C8;
@@ -673,7 +864,6 @@ extern u8 D_8003BE30[32];
 extern u8 D_8003BE50[32];
 extern s32 D_8003BE70;
 extern s32 D_8003BE74;
-extern s32 D_8003C8E0;
 extern u32 D_8003C8E8[4];
 extern u8 D_8003C90C[];
 extern u16 D_8003C910[];
@@ -730,9 +920,6 @@ extern f32 D_80042798;
 extern u8 D_800427B0[];
 extern s32 D_800427F0;
 extern u16 D_800427F4;
-extern u64 D_800429B0;
-extern u32 D_800429B8;
-extern u32 D_800429BC;
 extern u8 D_800429D0[64];
 extern u8 D_80042A10[];
 extern s32 D_80042A4C;
@@ -742,8 +929,6 @@ extern u8 D_80042A58;
 extern u8 D_80042A78;
 extern u8 D_80042A90;
 extern u8 D_80044B20[];
-extern s32 D_80082FA0;
-extern s32 D_80082FA4;
 extern s16 D_80082FA6;
 extern f32 D_80082FA8[];
 extern u8 D_80082FC0[];
@@ -789,7 +974,10 @@ extern s32 D_8008873C;
 extern s32 D_80088740;
 extern u8 D_80088980;
 extern u8 D_80088988;
+extern void (*D_80088A20[])(Vec3f *);
+extern void (*D_80088A2C[])(Vec3f *, s32);
 extern u8 D_80088B10;
+extern PlacedObjectBehavior D_80088C90[];
 extern u8 D_80089123;
 extern s16 D_80089260[16][6];
 extern s16 D_80089262[][6];
@@ -803,11 +991,12 @@ extern s32 D_8008A0B4[];
 extern u8 D_8008A160[];
 extern s32 (*D_8008ADA8)(s32);
 extern s32 D_8008CA50;
-extern s32 D_8008CA64;
+extern TextureSource *D_8008CA64;
 extern s32 D_8008CADC;
 extern s32 D_8008CAE0;
 extern s32 D_8008CB14;
 extern void (*D_8008D680[])(void);
+extern void (*D_8008FA60[])(f32 *, f32 *, s32, u8, s32);
 extern s32 (*D_8008FD00)(void *, u8);
 extern s32 (*D_8008FD1C)(void);
 extern s32 (*D_8008FD30)(void);
@@ -836,6 +1025,7 @@ extern s8 D_8008FDC4;
 extern s8 D_8008FDC8;
 extern s16 D_8008FDCC;
 extern f32 D_8008FDD0;
+extern MenuState *D_8008FDD4;
 extern u8 *D_8008FDD8;
 extern s8 D_8008FDDC;
 extern s8 D_8008FDE0;
@@ -902,6 +1092,7 @@ extern u8 D_80090388[];
 extern u8 D_800903AC[];
 extern u8 D_800903BC[];
 extern u8 D_800903C8[];
+extern TextureSource D_800903D4;
 extern s32 D_800903F4;
 extern u8 D_80090414[];
 extern u8 D_80090420[];
@@ -941,6 +1132,7 @@ extern u8 D_800905D8[];
 extern u8 D_800905E4[];
 extern u8 D_800905F0[];
 extern u8 D_80090600[];
+extern TextureSource D_80090614;
 extern u8 D_80090634[];
 extern u8 D_80090660[];
 extern u8 D_8009066C[];
@@ -959,6 +1151,8 @@ extern u8 D_80090798[];
 extern u8 D_800907EC[];
 extern u8 D_800907FC[];
 extern u8 D_8009080C[];
+extern TextureSource D_80090B60[];
+extern u8 D_80090B64[];
 extern u8 D_80090CD4[];
 extern u8 D_80090D34[];
 extern u8 D_80090D70[];
@@ -975,6 +1169,7 @@ extern u8 D_80091430[];
 extern s32 D_80091514;
 extern s32 D_80091564[];
 extern s32 D_800915A4;
+extern ResolvedTexture D_800915B0;
 extern u8 D_800915DC[];
 extern u8 D_800915EC[];
 extern u8 D_800915FC[];
@@ -1050,6 +1245,7 @@ extern f32 D_80095BFC[];
 extern f32 D_80095C28[];
 extern f32 D_80095C64[][2];
 extern u8 D_80095CC4[];
+extern GroundSpriteTexture D_80095CE0[];
 extern u8 D_80095CE1[];
 extern s32 D_800963A0[];
 extern f32 D_80096550[];
@@ -1252,6 +1448,12 @@ extern u8 D_80099AB4[];
 extern u8 D_80099ABC[];
 extern u8 D_80099AC4[];
 extern u8 D_80099AD1[];
+extern Vec3f D_80099B70;
+extern Vec3f D_80099B7C;
+extern Vec3f D_80099B88;
+extern Vec3f D_80099B94;
+extern Vec3f D_80099BA0;
+extern Vec3f D_80099BAC;
 extern s32 D_80099BB8;
 extern f32 D_80099BBC;
 extern f32 D_80099BC8[3][3];
@@ -1650,6 +1852,7 @@ extern f32 D_8009F868[];
 extern f32 D_8009F870;
 extern u64 D_8009F8D0;
 extern u64 D_8009F8D8;
+extern PipeOrigin D_8009F920[3];
 extern u8 D_8009F968[];
 extern u8 D_8009F970[];
 extern u8 D_8009F998[];
@@ -2397,9 +2600,16 @@ extern s32 D_800A3F14[];
 extern s32 D_800A3F64[];
 extern u8 D_800A3FB4;
 extern u8 D_800A3FBC;
+extern FragmentProfile D_800A3FD8[20];
 extern u8 D_800A3FE6[];
-extern u8 D_800A4058;
-extern u8 D_800A4068;
+extern FragmentProfile D_800A3FF8;
+extern FragmentProfile D_800A4018;
+extern FragmentProfile D_800A4028;
+extern FragmentProfile D_800A4038;
+extern FragmentProfile D_800A4058;
+extern FragmentProfile D_800A4068;
+extern FragmentProfile D_800A40C8;
+extern FragmentProfile D_800A40F8;
 extern u8 D_800A4160[];
 extern s32 D_800A4168[];
 extern s32 D_800A4178[];
@@ -2977,6 +3187,7 @@ extern f32 D_800AA47C;
 extern f32 D_800AA480;
 extern u8 D_800AA490;
 extern f32 D_800AA4C8;
+extern Vec3f D_800AA4E0[];
 extern f32 D_800AA528[];
 extern Vec3f D_800AA590;
 extern Vec3f D_800AA59C;
@@ -3307,10 +3518,13 @@ extern u16 D_800B0DD8;
 extern s32 D_800B0DDC;
 extern s8 *D_800B0DE0;
 extern s32 D_800B0DE4;
+extern SceneHeader *D_800B0DF0;
 extern s32 D_800B0E20[4];
+extern LevelColorGroup **D_800B0E30;
 extern u8 *D_800B0E34;
 extern u8 D_800B0E38;
 extern u32 D_800B0E40[4];
+extern LevelModelEntry *D_800B0E50;
 extern s32 D_800B0E58[];
 extern struct127 D_800B2CD0[]; /* D_800CC2D0 biased by -0x80 elements (unk_108 holds index + 0x80), not a second table */
 extern u8 D_800B85A4[];
@@ -3320,9 +3534,10 @@ extern s8 D_800BC448[];
 extern u16 D_800BE2A0;
 extern u16 D_800BE2A2;
 extern u16 D_800BE2A4;
-extern u8 *D_800BE2B0[];
+extern u16 *D_800BE2B0[];
 extern u8 D_800BE2D0[];
 extern u8 D_800BE2F0[];
+extern MatchSettings D_800BE2F2[10];
 extern s16 D_800BE3DC;
 extern u8 D_800BE3DE;
 extern s8 D_800BE3DF;
@@ -3331,10 +3546,12 @@ extern s32 D_800BE3E4;
 extern s32 D_800BE3E8;
 extern s8 D_800BE3EC;
 extern u8 *D_800BE3F0;
+extern SlotRecord D_800BE3F8[3];
 extern u16 D_800BE430;
 extern s16 D_800BE438[][2];
 extern u16 D_800BE478[];
 extern u8 D_800BE4A0[0x3C];
+extern TextureSwing *D_800BE4E0;
 extern void **D_800BE4F0;
 extern u8 D_800BE500[];
 extern u8 *D_800BE510[4]; /* palettes of RGB byte triples */
@@ -3346,7 +3563,6 @@ extern s16 D_800BE550[];
 extern u8 D_800BE564;
 extern s32 D_800BE570;
 extern u8 D_800BE574;
-extern u8 D_800BE575;
 extern u8 D_800BE580[8];
 extern u8 D_800BE590;
 extern u16 D_800BE598[8];
@@ -3356,13 +3572,8 @@ extern u8 *D_800BE5D4;
 extern u8 *D_800BE5D8;
 extern u8 D_800BE614;
 extern u8 D_800BE615;
-extern u8 D_800BE616;
 extern u8 D_800BE617;
 extern s8 D_800BE618;
-extern u8 D_800BE619;
-extern u8 D_800BE61A;
-extern s32 D_800BE620;
-extern s32 D_800BE624;
 extern s32 D_800BE62C;
 extern u8 D_800BE630[];
 extern u8 D_800BE635;
@@ -3395,46 +3606,28 @@ extern f32 D_800BE960[4];
 extern f32 D_800BE970[4];
 extern f32 D_800BE980[4];
 extern void *D_800BE990;
-extern u8 D_800BE9A0;
-extern f32 D_800BE9A4;
-extern f32 D_800BE9A8;
-extern s32 D_800BE9AC;
-extern s32 D_800BE9B0;
 extern u8 D_800BE9B4;
-extern f32 D_800BE9B8;
-extern f32 D_800BE9BC;
-extern u8 D_800BE9C0;
-extern u16 *D_800BE9C4;
 extern s32 D_800BE9E0;
-extern s32 D_800BE9E4;
 extern s32 D_800BE9E8;
 extern u8 D_800BE9EB;
 extern u8 D_800BE9EC;
 extern u8 D_800BE9ED;
-extern s32 D_800BE9F0;
 extern s16 D_800BE9F2;
 extern s32 D_800BE9F4;
 extern s32 D_800BE9F8;
 extern s32 D_800BEA00;
 extern s32 D_800BEA04;
-extern s32 D_800BEA08;
-extern u8 D_800BEA0C;
 extern u8 D_800BEA28[];
 extern s16 D_800BEA68[2][16];
 extern s16 D_800BEAA8;
 extern u8 D_800BEAAA;
 extern u8 D_800BEAAB;
-extern u8 D_800BEAC0;
-extern u8 D_800BEAC1;
 extern u8 D_800BEAC2;
 extern u8 D_800BEAC3;
 extern u8 *D_800BEAD0;
 extern s32 D_800BEB98;
 extern u8 *D_800BEB9C;
-extern u8 D_800BEBA0;
-extern s32 D_800BEBA4;
 extern u8 D_800BEBB0[];
-extern u8 D_800C1060[];
 extern u8 D_800C3510[];
 extern u8 D_800C3518[];
 extern u8 D_800C354A[];
@@ -3454,10 +3647,11 @@ extern u8 D_800C35C3;
 extern u8 D_800C35C4;
 extern u8 D_800C35C5;
 extern void *D_800C35C8[];
+extern s32 D_800C35D0;
 extern u16 *D_800C35D8[];
 extern u8 **D_800C35E0[2];
 extern u8 D_800C35E8[2];
-extern u8 D_800C35EA[2];
+extern GameTrackChannel *D_800C35F0[2];
 extern u8 D_800C35F8;
 extern f32 D_800C3614;
 extern f32 D_800C3618;
@@ -3490,7 +3684,11 @@ extern u8 D_800C3681;
 extern u8 D_800C3682;
 extern u8 D_800C3683;
 extern u8 D_800C3688[];
+extern u8 D_800C3778[];
+extern GameSpatialPoint *D_800C3868[2][30];
+extern GameTrackState *D_800C3958[2];
 extern u8 *D_800C3960[2][30];
+extern void *D_800C3A50[];
 extern u8 D_800C3A58;
 extern u64 D_800C3A60[69];
 extern s32 D_800C3A64;
@@ -3510,6 +3708,7 @@ extern u16 D_800C3C9A;
 extern u8 D_800C3C9C;
 extern u8 D_800C3C9D;
 extern s16 D_800C3C9E;
+extern TextSlot D_800C3CA0[3];
 extern s32 D_800C3D50;
 extern s32 D_800C3D60;
 extern s8 D_800C3E70;
@@ -3523,9 +3722,11 @@ extern f32 (*D_800C3E88)[4][4];
 extern s32 D_800C3E8C;
 extern u8 D_800C3E90;
 extern u8 D_800C3E98[];
+extern ActorAttachment *D_800C3EE0;
 extern s16 D_800C3EF0;
 extern u8 D_800C3F00;
 extern u8 D_800C3F08[];
+extern u8 D_800C3FC4[];
 extern f32 D_800C3FD0[];
 extern u8 D_800C3FDC;
 extern f32 D_800C3FE0;
@@ -3540,13 +3741,20 @@ extern u16 D_800C4778[];
 extern s32 D_800C4BE0[];
 extern u16 D_800C4ED0[];
 extern s32 D_800C5048[];
+extern ModelTexture *D_800C5338[187];
 extern u16 D_800C5628[];
 extern u16 D_800C57A0[];
 extern u16 D_800C5918[];
 extern u16 D_800C5A90[];
+extern ModelVertexBatch *D_800C5C08[187];
 extern u16 D_800C5EF8[];
 extern s32 (*D_800C6070[187])[3];
+extern s16 (*D_800C6360[187])[2];
+extern TargetPoint *D_800C6650;
 extern u32 D_800C6654;
+extern DetachedPartSlot D_800C6660[];
+extern u32 D_800C6664[][4];
+extern u32 D_800C6668[][4];
 extern s16 D_800C666C;
 extern u8 D_800C666F[];
 extern u8 D_800C67F0;
@@ -3596,6 +3804,7 @@ extern f32 D_800CBDDC;
 extern f32 D_800CBDF4;
 extern f32 D_800CBDF8;
 extern f32 D_800CBDFC;
+extern TriggerVolume *D_800CBE00;
 extern u8 D_800CBE10[];
 extern u8 D_800CBFDF;
 extern u8 D_800CC028[];
@@ -3631,8 +3840,7 @@ extern s32 D_800CC280;
 extern s32 D_800CC288;
 extern s32 D_800CC28C;
 extern s32 D_800CC290;
-extern s8 D_800CC2A2;
-extern u8 D_800CC2B0;
+extern ModelAnimationState D_800CC298;
 extern u8 D_800CC2B1;
 extern s16 D_800CC2B2;
 extern f32 D_800CC2B4;
@@ -3704,6 +3912,7 @@ extern f32 D_800D1570[];
 extern s32 D_800D1580;
 extern u16 D_800D1582;
 extern u8 D_800D1583;
+extern AnimationRoute *D_800D1588[187];
 extern f32 D_800D1874;
 extern f32 D_800D1878;
 extern s32 D_800D187C;
@@ -3713,11 +3922,9 @@ extern u8 D_800D1891;
 extern u8 D_800D1892;
 extern u8 D_800D1893;
 extern f32 D_800D1898[];
-extern u16 D_800D18A0;
-extern u16 D_800D18A2;
-extern u8 D_800D18A4[4];
 extern u8 D_800D18A8;
 extern u8 D_800D18A9;
+extern ZoneSet *D_800D18B0;
 extern u8 D_800D18C0;
 extern s32 D_800D18C4;
 extern u8 D_800D18D0;
@@ -3726,9 +3933,11 @@ extern s32 D_800D192C;
 extern s32 D_800D1930;
 extern u8 D_800D1940;
 extern u8 D_800D1941;
-extern s32 D_800D1944;
+extern TextResource *D_800D1944;
+extern TextResource *D_800D1948;
 extern s32 D_800D194C;
 extern void *D_800D1950;
+extern TextDescriptor D_800D1958;
 extern f32 D_800D1988;
 extern f32 D_800D198C;
 extern f32 D_800D1990;
@@ -3736,8 +3945,10 @@ extern u8 D_800D1994;
 extern u8 D_800D1995;
 extern u16 *D_800D1998;
 extern struct178 *D_800D199C;
+extern ModelDescriptor *D_800D1C90[187];
 extern u8 D_800D1F80[];
 extern u8 D_800D2040[187];
+extern SpawnRecord *D_800D20FC;
 extern u8 D_800D2100;
 extern u8 D_800D2101;
 extern u8 *D_800D2108;
@@ -3746,9 +3957,12 @@ extern u16 *D_800D2110;
 extern s32 D_800D2120;
 extern s32 D_800D2124;
 extern s32 D_800D2128;
+extern SpawnPoint *D_800D212C;
 extern s8 D_800D2130;
 extern s16 D_800D2132;
-extern u16 D_800D2340;
+extern PlayerState D_800D2138;
+extern PlayerRecord D_800D213C[];
+extern PathNode *D_800D2350;
 extern s32 D_800D2354;
 extern u8 D_800D2358;
 extern f32 D_800D2360;
@@ -3762,7 +3976,7 @@ extern f32 D_800D239C;
 extern f32 D_800D23A0;
 extern f32 D_800D23A4;
 extern s8 D_800D23A8;
-extern s8 D_800D23A9;
+extern BotTable *D_800D23B0;
 extern void *D_800D23C0;
 extern u8 D_800D23D0[];
 extern f32 D_800D2410[6];
@@ -3775,10 +3989,10 @@ extern u16 D_800D2454;
 extern u8 D_800D2456;
 extern u8 D_800D2457;
 extern u8 D_800D2458;
-extern u8 D_800D246D;
-extern u8 D_800D247D;
+extern FallingHealthPiece *D_800D245C;
+extern AirBubble D_800D2460[6];
 extern s32 D_800D24C0;
-extern u32 D_800D2548;
+extern AirGaugeModel D_800D24C8;
 extern s32 D_800D2588;
 extern f32 D_800D2890[];
 extern void *D_800D2C20;
@@ -3792,6 +4006,7 @@ extern f32 D_800D2C7C;
 extern f32 D_800D2C80;
 extern f32 D_800D2C84;
 extern f32 D_800D2C88;
+extern ResolvedTexture D_800D2C90;
 extern u32 D_800D2C9C;
 extern u32 D_800D2CA0;
 extern u8 D_800D2CA8[];
@@ -3819,6 +4034,7 @@ extern u8 D_800D2E69;
 extern u8 D_800D2E70[];
 extern u8 D_800D2F3C;
 extern u16 *D_800D2F40;
+extern EventScriptList D_800D2F48;
 extern s32 D_800D2F58;
 extern u8 *D_800D2FB0;
 extern f32 D_800D2FC0[];
@@ -3829,6 +4045,7 @@ extern s32 D_800D3004;
 extern u8 D_800D3090;
 extern u32 D_800D3094;
 extern struct178 *D_800D3098;
+extern VolumeBounds *D_800D309C;
 extern u64 D_800D30A0[];
 extern u64 D_800D30B8[];
 extern u16 D_800D30D0[16];
@@ -3836,13 +4053,13 @@ extern u8 D_800D30F0[];
 extern struct178 **D_800D3270;
 extern s32 D_800D3274;
 extern s32 D_800D3278;
+extern SurfaceCandidate D_800D3300[40];
 extern u8 D_800D35DC;
 extern f32 D_800D35E0;
 extern f32 D_800D35E4;
 extern u8 *D_800D3668;
 extern s32 D_800D366C;
 extern f32 D_800D3670;
-extern s16 D_800D3674;
 extern f32 D_800D3680;
 extern f32 D_800D3684;
 extern f32 D_800D3688;
@@ -3866,7 +4083,7 @@ extern u8 D_800D9921;
 extern u8 D_800D9928[];
 extern u8 D_800D9938[];
 extern u8 D_800D9950[];
-extern u8 D_800D9963[];
+extern ShotImpact D_800D9960[4];
 extern s16 D_800D99F0[];
 extern s32 D_800D9A04;
 extern s32 D_800D9A08;
@@ -3880,9 +4097,7 @@ extern f32 D_800D9A50[3];
 extern void *D_800D9AA0[3];
 extern u16 D_800D9AB0[];
 extern f32 D_800D9AC0[];
-extern u8 D_800D9AF0;
 extern f32 D_800D9AF8[];
-extern u8 D_800D9B18;
 extern f32 D_800D9B1C;
 extern f32 D_800D9B20;
 extern u8 D_800D9B28[];
@@ -3920,6 +4135,7 @@ extern f32 D_800D9D10[4][4][4];
 extern s32 D_800D9E10[];
 extern u8 D_800D9E20;
 extern u8 D_800D9E21;
+extern PointLight *D_800D9E28[14];
 extern u8 D_800D9E64;
 extern u16 D_800D9E70[4][3];
 extern u8 D_800D9E88[4][3];
@@ -3936,6 +4152,7 @@ extern u8 D_800DBDBA;
 extern s32 D_800DBDBC;
 extern s32 D_800DBDC0;
 extern s32 D_800DBDC4;
+extern SpatialNode *D_800DBDC8;
 extern f32 D_800DBDCC;
 extern f32 D_800DBDD0;
 extern s16 *(*D_800DBDD8[4])[3];
@@ -3957,6 +4174,7 @@ extern s32 D_800DBE38;
 extern s16 *(*D_800DBE3C)[3];
 extern s16 (*D_800DBE40)[4];
 extern s16 (*D_800DBE44)[2];
+extern SpatialNode *D_800DBE48;
 extern s32 D_800DBE4C;
 extern s32 D_800DBE50;
 extern f32 D_800DBE54;
@@ -3984,6 +4202,7 @@ extern u8 *D_800DBEE0;
 extern u8 *D_800DBEE4;
 extern u16 D_800DBEE8[];
 extern s32 D_800DBEF0;
+extern PlacedObject *D_800DBEF4;
 extern u8 *D_800DBEFC;
 extern u8 D_800DBF00;
 extern u8 D_800DBF08[];
@@ -4003,16 +4222,20 @@ extern u8 D_800DBFF6[];
 extern f32 D_800DC000;
 extern f32 D_800DC004;
 extern struct108 *D_800DC010;
+extern CameraPoint *D_800DC020;
+extern CameraPoint *D_800DC024;
 extern u8 D_800DC204[];
 extern u8 D_800DC206[];
 extern u32 D_800DC290[];
-extern u8 *D_800DC2A0[2];
+extern ViewCommandQueue *D_800DC2B0;
+extern CameraShake D_800DC2C0[];
 extern s32 D_800DC310[][26];
+extern ModelResourceNode *D_800DC460;
+extern ModelResourceNode *D_800DC464;
 extern s16 D_800DC468[233];
 extern u8 D_800DC63A[];
 extern s32 D_800DC63C;
 extern u8 D_800DC640[];
-extern s32 D_800DC9F0;
 extern s32 D_800DCA00;
 extern s32 D_800DCA04;
 extern f32 D_800DCA08;
@@ -4022,17 +4245,20 @@ extern u8 D_800DCA20;
 extern f32 D_800DCA24;
 extern s8 D_800DCA28;
 extern f32 D_800DCA2C;
+extern PipePoint D_800DCA30[3][10];
 extern s32 D_800DCD10[];
 extern u8 D_800DCD20[3];
 extern u8 D_800DCD23;
 extern u8 D_800DCD24[3];
-extern u8 D_800DCD27;
 extern u8 D_800DCD28[3];
 extern s8 D_800DCD30[4][3];
 extern u8 D_800DCD3C;
 extern u8 D_800DCD3D;
 extern u8 D_800DCD40[0x38];
+extern PointLight *D_800DCD78;
 extern s32 D_800DCD7C;
+extern LevelPointLink *D_800DCD80;
+extern LevelPointLink *D_800DCD84;
 extern f32 D_800DCD90;
 extern f32 D_800DCD94;
 extern f32 D_800DCD98;
@@ -4046,13 +4272,16 @@ extern f32 D_800DCDB4;
 extern f32 D_800DCDB8;
 extern f32 D_800DCDBC;
 extern f32 D_800DCDC0;
+extern WeightedZone *D_800DCDC4;
 extern u8 D_800DCDD0;
 extern Vec3f D_800DCDE0[4][2];
 extern s16 D_800DCE40;
+extern EffectLink *D_800DCE50[2][104];
 extern void *D_800DCE94;
 extern void *D_800DCF38;
 extern void *D_800DD0E0;
 extern s8 D_800DD190;
+extern EffectLink *D_800DD198[6];
 extern u32 D_800DD1B0;
 extern s32 D_800DD1B4;
 extern s32 D_800DD1B8;
@@ -4082,7 +4311,10 @@ extern s32 D_800DD218;
 extern s32 D_800DD21C;
 extern s32 D_800DD220;
 extern s32 D_800DD224;
+extern TextureSource *D_800DD228;
 extern u8 D_800DD230[]; /* a struct passed by address to func_15094F70 */
+extern TextBankEntry *D_800DD254;
+extern TextBankEntry *D_800DD258;
 extern u8 D_800DD2A0[4];
 extern u8 D_800DD2A1;
 extern u8 D_800DD2A2;
@@ -4106,6 +4338,7 @@ extern s32 D_800DD340;
 extern u8 D_800DD404;
 extern u8 D_800DD405;
 extern u8 D_800DD406;
+extern VertexEffect *D_800DD410[2];
 extern u8 D_800DD418;
 extern u16 D_800DD430;
 extern u8 D_800DD432;
@@ -4117,8 +4350,10 @@ extern void **D_800DD440;
 extern s16 D_800DD444;
 extern s8 D_800DD446;
 extern s16 D_800DD450;
+extern BlendResource **D_800DD460[2];
 extern s16 D_800DD470[];
 extern s32 D_800DD478[390];
+extern GroundSpriteResource D_800DDA90[15];
 extern s16 D_800DDB80[16][2];
 extern u8 D_800DDBC0[];
 extern u8 D_800DDBD0[];
@@ -4133,11 +4368,15 @@ extern u32 D_800DDC40[];
 extern u8 D_800DDC80[];
 extern s16 D_800DDC90[];
 extern u32 D_800DDD0C;
+extern s32 D_800DDD10[];
+extern GroundSprite *D_800DDD18;
 extern u8 D_800DDD1C;
+extern s32 D_800DDD20;
 extern s32 D_800DDD24;
 extern u32 D_800DDD58;
 extern u8 D_800DDD60;
 extern s8 D_800DDD61;
+extern FlareNode *D_800DDD64;
 extern u8 D_800DDD70[];
 extern u8 D_800DDD74[];
 extern u8 D_800DDD78[];
@@ -4153,6 +4392,7 @@ extern s32 D_800DDDB0[4];
 extern u8 D_800DDDC0[];
 extern f32 D_800DDDC8[4]; /* one f32 per player, cleared by func_15008A60 */
 extern f32 D_800DDDD8[4];
+extern u8 D_800DDDE8[];
 extern u16 D_800DDE08;
 extern u16 D_800DDE10[4];
 extern f32 *D_800DDE18;
@@ -4167,6 +4407,8 @@ extern f32 *D_800DDE48;
 extern f32 *D_800DDE4C;
 extern u8 D_800DDE50;
 extern u8 D_800DDE54[];
+extern WaveSurfaceSample *D_800DDE60[];
+extern ModelSlot D_800DDE80[11];
 extern u8 D_800DDE84[];
 extern u32 D_800DDE8C[];
 extern s32 D_800DDF14;
@@ -4208,7 +4450,7 @@ extern f32 D_800DF70C[];
 extern s32 D_800DF7B4;
 extern s32 D_800DF7C0;
 extern u8 D_800DF7C4;
-extern void *D_800DF7CC;
+extern MotionTrail *D_800DF7C8[2];
 extern u8 D_800DF7D0[483];
 extern u8 D_800DF7D1;
 extern u8 D_800DF7D2;
@@ -4216,6 +4458,7 @@ extern s32 D_800DF9B8[];
 extern s32 *D_800E0148[];
 extern s32 *D_800E03E0;
 extern s32 D_800E08F0;
+extern struct178 *D_800E0900[6];
 extern s32 (*D_800E0930)(Vec3f *, Vec3f *, void *);
 extern void (*D_800E0934)(s32, s32, s32);
 extern void (*D_800E0940)(void *, s32);
@@ -4253,11 +4496,10 @@ extern s8 D_800E0AAA;
 extern s8 D_800E0AB0[];
 extern s8 D_800E0AC0[4];
 extern s16 D_800E0AD0[4];
-extern u8 D_800E0AF0[];
+extern MenuState D_800E0AF0;
 extern u8 **D_800E0B88;
 extern u8 D_800E0B8C;
 extern s8 D_800E0B90[];
-extern u8 D_800E0B94;
 extern u8 D_800E0B95;
 extern u8 D_800E0B96;
 extern u8 D_800E0B97;
@@ -4297,6 +4539,7 @@ extern s8 D_800E0C84;
 extern u8 D_800E0C85;
 extern u8 D_800E0C88[];
 extern s32 D_800E9D00;
+extern AllocatorFreeBlock D_800E9D10;
 extern u8 D_80E[];
 extern u8 D_82F[];
 extern u8 D_830[];

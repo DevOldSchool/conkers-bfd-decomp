@@ -226,35 +226,35 @@ void func_15117D3C(Game144C70MotionState *arg0, struct127 *arg1) {
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 
-void func_15117DA4(u8 *arg0, f32 arg1, f32 arg2, f32 arg3,
+void func_15117DA4(PlacedObject *arg0, f32 arg1, f32 arg2, f32 arg3,
                    f32 *arg4) {
     f32 angle;
     f32 sine;
     f32 cosine;
     f32 x;
 
-    if (*(u16 *)(arg0 + 0x54) == 0x8006 && D_800BE9F0 == 0x35) {
+    if (arg0->modelIndex == 0x8006 && D_800BE9F0 == 0x35) {
         arg0 = func_151149AC(0xFD);
         func_1511F31C(arg0);
         arg2 = -555.0f;
         arg1 = 0.0f;
         arg3 = 0.0f;
     }
-    angle = *(f32 *)arg0 * 0.017453292f;
+    angle = arg0->angleX * 0.017453292f;
     sine = func_15047D60(angle);
     cosine = func_15047C00(angle);
     arg4[0] = arg1;
     arg4[1] = (arg2 * cosine) - (arg3 * sine);
     arg4[2] = (arg2 * sine) + (arg3 * cosine);
-    angle = *(f32 *)(arg0 + 4) * 0.017453292f;
+    angle = arg0->angleY * 0.017453292f;
     sine = func_15047D60(angle);
     cosine = func_15047C00(angle);
     x = arg4[0];
     arg4[0] = (arg4[2] * sine) + (x * cosine);
     arg4[2] = (arg4[2] * cosine) + (-x * sine);
-    arg4[0] += (f32)*(s16 *)(arg0 + 0x10);
-    arg4[1] += (f32)*(s16 *)(arg0 + 0x12);
-    arg4[2] += (f32)*(s16 *)(arg0 + 0x14);
+    arg4[0] += (f32)arg0->x;
+    arg4[1] += (f32)arg0->y;
+    arg4[2] += (f32)arg0->z;
 }
 void func_15060A30(s32, void *);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
@@ -378,7 +378,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     started = arg0->unk7C & 1;
     accel = arg0->unk80;
     speed = arg0->unk84;
-    func_15117DA4((u8 *)arg0, x, y, z, pos);
+    func_15117DA4((PlacedObject *)arg0, x, y, z, pos);
     found = NULL;
     if (state != 3 && state != 1) {
         for (i = 0; i < D_8008FD8C; i++) {
@@ -468,7 +468,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                 }
             }
             if (found != NULL) {
-                func_15117DA4((u8 *)arg0, x, y, z, pos);
+                func_15117DA4((PlacedObject *)arg0, x, y, z, pos);
                 ((Game144C70NestedState *)found->unk31C)->unk6C = pos[0];
                 ((Game144C70NestedState *)found->unk31C)->unk6E = pos[1];
                 ((Game144C70NestedState *)found->unk31C)->unk70 = pos[2];
@@ -497,7 +497,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             }
         }
         if (found != NULL && found->unk31C != NULL) {
-            func_15117DA4((u8 *)arg0, x, y, z, pos);
+            func_15117DA4((PlacedObject *)arg0, x, y, z, pos);
             ((Game144C70NestedState *)found->unk31C)->unk6C = pos[0];
             ((Game144C70NestedState *)found->unk31C)->unk6E = pos[1];
             ((Game144C70NestedState *)found->unk31C)->unk70 = pos[2];
@@ -538,12 +538,12 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     // RULE-EXCEPTION: self-assigning ternary; the reference reloads and stores flags on the false path (+0xa14 lbu t6,79(s0) / +0xa18 sb t6,79(s0)); likewise f32 open keeps its int literals (open = 40 etc.), float literals change the bytes
     arg0->flags = (state == 2 || (state == 0 && timer != 0)) ? arg0->flags | 0x20 : arg0->flags;
 }
-void func_151189AC(void *arg0, s32 arg1);
+void func_151189AC(PlacedObject *arg0, s32 arg1);
 
-void func_1511896C(void *arg0) {
+void func_1511896C(PlacedObject *arg0) {
     func_151189AC(arg0, 0);
 }
-void func_1511898C(void *arg0) {
+void func_1511898C(PlacedObject *arg0) {
     func_151189AC(arg0, 3);
 }
 f32 func_15048A70(f32, f32);
@@ -554,13 +554,12 @@ void func_1511F990(void *, s32);
 s32 func_15022B08(s32, s32);
 void func_1000E75C(s32);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
-extern s32 D_800DBEF4;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
 /* D_80089260 is the sound table, one row per door type: [0] opening, [1] closing, [2] opened, [3] closed.
  * D_80089262 is the same table from column 1, so [row][0] there is the closing sound. */
-void func_151189AC(void *arg0, s32 arg1) {
+void func_151189AC(PlacedObject *arg0, s32 arg1) {
     f32 speed;
     f32 target;
     f32 angle;
@@ -578,15 +577,15 @@ void func_151189AC(void *arg0, s32 arg1) {
     sound = 0;
     slow = 0;
     func_1511F990(arg0, arg1);
-    row = (*(s32 *)(((u8 *)arg0) + 0x3C) & 0xFC00) >> 10;
-    openAngle = (*(s32 *)(((u8 *)arg0) + 0x3C) << 22) >> 22;
-    mode = ((u8 *)arg0)[0x73] & 3;
+    row = (arg0->settings.w & 0xFC00) >> 10;
+    openAngle = (arg0->settings.w << 22) >> 22;
+    mode = arg0->state & 3;
     target = openAngle;
-    angle = *(f32 *)(((u8 *)arg0) + 4);
-    speed = *(f32 *)(((u8 *)arg0) + 0x84);
+    angle = arg0->angleY;
+    speed = arg0->unk_84.f;
     if (mode == 0 || mode == 1) {
         target = 0.0f;
-        if (mode == 1 && (((u8 *)arg0)[0x73] & 4)) {
+        if (mode == 1 && (arg0->state & 4)) {
             slow = 1;
         }
     }
@@ -595,22 +594,22 @@ void func_151189AC(void *arg0, s32 arg1) {
         angle = target;
     }
     if (angle != target || speed != 0.0f) {
-        if (*(f32 *)(((u8 *)arg0) + 0x7C) == 0.0f) {
+        if (arg0->unk_7C.f == 0.0f) {
             if (slow) {
-                *(f32 *)(((u8 *)arg0) + 0x7C) = 0.3f;
+                arg0->unk_7C.f = 0.3f;
             } else {
-                *(f32 *)(((u8 *)arg0) + 0x7C) = 0.3f;
+                arg0->unk_7C.f = 0.3f;
             }
         }
-        damping = *(f32 *)(((u8 *)arg0) + 0x7C);
-        if (*(f32 *)(((u8 *)arg0) + 0x80) == 0.0f) {
+        damping = arg0->unk_7C.f;
+        if (arg0->unk_80.f == 0.0f) {
             if (slow) {
-                *(f32 *)(((u8 *)arg0) + 0x80) = 0.075f;
+                arg0->unk_80.f = 0.075f;
             } else {
-                *(f32 *)(((u8 *)arg0) + 0x80) = 0.075f;
+                arg0->unk_80.f = 0.075f;
             }
         }
-        accel = *(f32 *)(((u8 *)arg0) + 0x80);
+        accel = arg0->unk_80.f;
         if (speed == 0.0f) {
             if (target == 0.0f) {
                 sound = D_80089262[row][0];
@@ -634,7 +633,7 @@ void func_151189AC(void *arg0, s32 arg1) {
                 }
             } else {
                 accel *= 0.5f;
-                *(f32 *)(((u8 *)arg0) + 0x80) = accel;
+                arg0->unk_80.f = accel;
             }
         } else if (remaining > 0.0f) {
             speed += accel;
@@ -655,20 +654,20 @@ void func_151189AC(void *arg0, s32 arg1) {
         } else if (angle >= 180.0f) {
             angle -= 360.0f;
         }
-        ((u8 *)arg0)[0x73] &= ~3;
-        ((u8 *)arg0)[0x73] |= mode;
+        arg0->state &= ~3;
+        arg0->state |= mode;
         if (sound != 0) {
             func_15114D24(arg0, sound, 0x5DC0, 0x9C4, 0x1194, 0);
         }
     }
-    *(f32 *)(((u8 *)arg0) + 0x84) = speed;
-    if (D_800BE9B4 != 0 || angle != *(f32 *)(((u8 *)arg0) + 4)) {
-        if (D_800C35EA[0] == 1 && func_15022B08(((s32)arg0 - D_800DBEF4) / 160, 0) != 0) {
-            angle = *(f32 *)(((u8 *)arg0) + 4);
+    arg0->unk_84.f = speed;
+    if (D_800BE9B4 != 0 || angle != arg0->angleY) {
+        if (D_800C35EA[0] == 1 && func_15022B08(arg0 - D_800DBEF4, 0) != 0) {
+            angle = arg0->angleY;
         } else {
-            *(f32 *)(((u8 *)arg0) + 4) = angle;
+            arg0->angleY = angle;
         }
-        index = (*(s32 *)(((u8 *)arg0) + 0x3C) >> 24) & 0xFF;
+        index = (arg0->settings.w >> 24) & 0xFF;
         if (D_800BE9F0 == 2) {
             func_1000E75C(255.0f - fabsf(((angle - (f32)openAngle) * 255.0f) / (f32)openAngle));
             return;
@@ -691,7 +690,7 @@ void func_1511F990(void *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_15118F24(u8 *arg0) {
+void func_15118F24(PlacedObject *arg0) {
     f32 speed;
     f32 target;
     f32 angle;
@@ -704,11 +703,11 @@ void func_15118F24(u8 *arg0) {
     f32 scale;
 
     func_1511F990(arg0, 1);
-    mode = arg0[0x73] & 3;
-    openAngle = *(s16 *)(arg0 + 0x3E);
+    mode = arg0->state & 3;
+    openAngle = arg0->settings.h[1];
     target = openAngle;
-    angle = *(f32 *)(arg0 + 8);
-    speed = *(f32 *)(arg0 + 0x84);
+    angle = arg0->angleZ;
+    speed = arg0->unk_84.f;
     if (mode == 0 || mode == 1) {
         target = 0.0f;
     }
@@ -717,24 +716,24 @@ void func_15118F24(u8 *arg0) {
         angle = target;
     }
     if (angle != target || speed != 0.0f) {
-        if (*(f32 *)(arg0 + 0x7C) == 0.0f) {
-            *(f32 *)(arg0 + 0x7C) = 0.3f;
+        if (arg0->unk_7C.f == 0.0f) {
+            arg0->unk_7C.f = 0.3f;
         }
-        damping = *(f32 *)(arg0 + 0x7C);
-        if (*(f32 *)(arg0 + 0x80) == 0.0f) {
-            *(f32 *)(arg0 + 0x80) = 0.0075f;
+        damping = arg0->unk_7C.f;
+        if (arg0->unk_80.f == 0.0f) {
+            arg0->unk_80.f = 0.0075f;
         }
         if (angle > 90.0f) {
-            accel = *(f32 *)(arg0 + 0x80) * (180.0f - angle);
+            accel = arg0->unk_80.f * (180.0f - angle);
         } else {
-            accel = *(f32 *)(arg0 + 0x80) * angle;
+            accel = arg0->unk_80.f * angle;
         }
         if (speed == 0.0f) {
             if (target == 0.0f) {
                 accel += 0.1f;
             } else {
-                func_10010F88(0x4BA, 0x5DC0, 0, 0, 0, *(s16 *)(arg0 + 0x10), *(s16 *)(arg0 + 0x12),
-                              *(s16 *)(arg0 + 0x14), 0xC8, 0x9C4);
+                func_10010F88(0x4BA, 0x5DC0, 0, 0, 0, arg0->x, arg0->y,
+                              arg0->z, 0xC8, 0x9C4);
                 accel += 0.1f;
             }
         }
@@ -742,20 +741,20 @@ void func_15118F24(u8 *arg0) {
         remaining = func_15048A70(angle, target);
         if (fabsf(remaining) < fabsf(speed)) {
             speed = -speed * damping;
-            if (fabsf(speed) < *(f32 *)(arg0 + 0x80) * 133.33334f) {
+            if (fabsf(speed) < arg0->unk_80.f * 133.33334f) {
                 speed = 0.0f;
                 angle = target;
                 if (target == 0.0f) {
                     mode = 0;
                 } else {
                     mode = 3;
-                    func_10010F88(0x4BB, 0x5DC0, 0, 0, 0, *(s16 *)(arg0 + 0x10),
-                                  *(s16 *)(arg0 + 0x12), *(s16 *)(arg0 + 0x14), 0xC8, 0x9C4);
+                    func_10010F88(0x4BB, 0x5DC0, 0, 0, 0, arg0->x,
+                                  arg0->y, arg0->z, 0xC8, 0x9C4);
                 }
             } else {
-                *(f32 *)(arg0 + 0x80) *= 0.5f;
+                arg0->unk_80.f *= 0.5f;
             }
-            func_151669A0(*(s16 *)(arg0 + 0x10), *(s16 *)(arg0 + 0x12), *(s16 *)(arg0 + 0x14), 0.15f,
+            func_151669A0(arg0->x, arg0->y, arg0->z, 0.15f,
                           0xFF, 0);
         } else if (remaining > 0.0f) {
             speed += accel;
@@ -773,13 +772,13 @@ void func_15118F24(u8 *arg0) {
         } else if (angle >= 360.0f) {
             angle -= 360.0f;
         }
-        arg0[0x73] &= ~3;
-        arg0[0x73] |= mode;
+        arg0->state &= ~3;
+        arg0->state |= mode;
     }
-    *(f32 *)(arg0 + 0x84) = speed;
-    if (D_800BE9B4 != 0 || angle != *(f32 *)(arg0 + 8)) {
-        *(f32 *)(arg0 + 8) = angle;
-        index = (*(s32 *)(arg0 + 0x3C) >> 24) & 0xFF;
+    arg0->unk_84.f = speed;
+    if (D_800BE9B4 != 0 || angle != arg0->angleZ) {
+        arg0->angleZ = angle;
+        index = (arg0->settings.w >> 24) & 0xFF;
         if (index != 0 && openAngle != 0) {
             scale = 1.0f - fabsf((angle - (f32)openAngle) / (f32)openAngle);
             func_1518804C(index - 1, scale);

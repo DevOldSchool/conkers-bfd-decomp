@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_DBA60.c
@@ -19,8 +20,6 @@ typedef struct GameDBA60Camera {
 s32 func_1509BE40(s32, s32, s32, ...);
 void func_151254F4(void *, s32);
 void func_15124B18(u8 *);
-extern u8 D_800CC335;
-extern u8 *D_800D2E4C;
 
 void func_150AE5B0(GameDBA60Camera *arg0) {
     s32 flags;
@@ -119,7 +118,6 @@ typedef struct GameDBA60Particle {
 } GameDBA60Particle;
 
 f32 func_150ADA68(void);
-extern s32 D_8008CB14;
 
 void func_150AE790(GameDBA60Emitter *arg0) {
     struct GameDBA60Link *link;
@@ -230,7 +228,6 @@ typedef struct GameDBA60EntryList {
 void func_15001A08(void);
 void func_15001B08(void);
 extern GameDBA60EntryList D_800886E0[];
-extern void *D_800DCE50[][104];
 
 void func_150AEB9C(void *arg0) {
     u32 *cursor;
@@ -268,7 +265,6 @@ void func_150AEB9C(void *arg0) {
         }
     }
 }
-extern s32 D_800BE9E4;
 
 void func_150AECCC(void *arg0) {
     *(s16 *)((u8 *)arg0 + 0x96) = (s16) ((*(s16 *)((u8 *)arg0 + 0x94) * D_800BE9E4) + *(s16 *)((u8 *)arg0 + 0x96));
@@ -281,7 +277,6 @@ void func_150AECCC(void *arg0) {
         *(s16 *)((u8 *)arg0 + 0xA4) = 0x19;
     }
 }
-extern s32 D_800BE9E4;
 
 void func_150AED4C(void *arg0) {
     s32 value;

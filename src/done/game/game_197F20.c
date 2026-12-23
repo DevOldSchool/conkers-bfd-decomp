@@ -4,40 +4,19 @@
 #include "game_functions.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_197F20.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_reconciled_empty_stub_splits.md
  */
 
-typedef struct Game197F20CameraConfig Game197F20CameraConfig;
-typedef void (*Game197F20Callback)(Game197F20CameraConfig *, s32, s32);
-
-struct Game197F20CameraConfig {
-    s32 flags;
-    u8 pad4[4];
-    u8 count;
-    u8 index9;
-    u8 padA[2];
-    f32 posC;
-    f32 pos10;
-    f32 pos14;
-    f32 *x;
-    f32 *y;
-    f32 *zoom;
-    u8 unk_24[2];
-    u16 unk_26;
-    u8 unk_28[3];
-    u8 unk_2B;
-    Game197F20Callback callback;
-};
-
 typedef struct Game197F20Camera {
     u8 pad0[0xD];
     u8 unk_D;
     u8 unk_E;
     u8 unk_F;
-    Game197F20CameraConfig *config;
+    TextDescriptor *config;
     u8 unk_14;
     u8 state;
     s16 unk_16;
@@ -70,16 +49,15 @@ typedef struct Game197F20Camera {
     f32 unk_70;
 } Game197F20Camera;
 
-extern struct108 *D_800DBFF0;
 void func_150428D4(void *, s32 *, s32 *, s32 *);
 s32 func_151F2CDC(void);
-u8 *func_1516C878(void *arg0, s32 arg1, s16 arg2);
+u8 *func_1516C878(TextDescriptor *arg0, s32 arg1, s16 arg2);
 void func_1516CC58(Game197F20Camera *arg0);
 
 #define CAMERA_MODE(config) ((config)->flags & 0xF00)
 
 void func_1516AA70(Game197F20Camera *arg0) {
-    Game197F20Callback callback;
+    TextCallback callback;
     struct108 *player;
     s32 width;
     s32 height;
@@ -282,8 +260,8 @@ void func_1516AA70(Game197F20Camera *arg0) {
                 callback(arg0->config, arg0->unk_20, arg0->state);
             }
             arg0->config->flags &= ~0x1000;
-            D_800CC4B3[arg0->config->index9 * 0x32C] = 0;
-            *(s16 *)player->pad6CC = 0;
+            D_800CC4B3[arg0->config->actorIndex * 0x32C] = 0;
+            player->unk_6CC = 0;
             arg0->config->count = 0;
             func_1516972C(arg0);
         }
@@ -418,9 +396,9 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
     if (dim != 0) {
         D_800D2DA8 = D_800D2DA9 = D_800D2DAA = 0;
     } else {
-        D_800D2DA8 = arg1->config->unk_28[0];
-        D_800D2DA9 = arg1->config->unk_28[1];
-        D_800D2DAA = arg1->config->unk_28[2];
+        D_800D2DA8 = arg1->config->rgb[0];
+        D_800D2DA9 = arg1->config->rgb[1];
+        D_800D2DAA = arg1->config->rgb[2];
     }
     sprite.flip = 0;
     if (dim != 0) {
@@ -491,23 +469,21 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
     }
     return func_1516C934(arg0, arg1, 0, 0, 0, (arg1->unk_1A * scale) >> 8);
 }
-extern struct Game197C20BankEntry *D_800DD254;
-extern struct Game197C20BankEntry *D_800DD258;
 
-u8 *func_1516C878(void *arg0, s32 arg1, s16 arg2) {
+u8 *func_1516C878(TextDescriptor *arg0, s32 arg1, s16 arg2) {
     s32 count;
     u8 *cursor;
     s32 value;
 
     switch (arg2) {
     case 0:
-        cursor = ((u8 *(*)[2])D_800DD254)[*(s32 *)((u8 *)arg0 + 4)][0];
+        cursor = D_800DD254[arg0->text.index].data.string;
         break;
     case 1:
-        cursor = ((u8 *(*)[2])D_800DD258)[*(s32 *)((u8 *)arg0 + 4)][0];
+        cursor = D_800DD258[arg0->text.index].data.string;
         break;
     case 2:
-        cursor = *(u8 **)((u8 *)arg0 + 4);
+        cursor = arg0->text.string;
         break;
     }
     count = 0;
@@ -627,16 +603,16 @@ void func_1516CC58(Game197F20Camera *arg0) {
     f32 value;
     s32 offsetX;
     s32 offsetY;
-    Game197F20CameraConfig *config = arg0->config;
+    TextDescriptor *config = arg0->config;
     f32 scale;
 
     if (config->flags & 0x8000) {
         scale = *config->x * 0.01f;
-        arg0->x = *(f32 *)((u8 *)D_800BE628 + 4) * scale;
+        arg0->x = D_800BE628->width * scale;
         scale = *config->y * 0.01f;
         scale = 1.0f - scale;
-        arg0->y = *(f32 *)((u8 *)D_800BE628 + 8) * scale;
-        value = *config->zoom * 0.01f;
+        arg0->y = D_800BE628->height * scale;
+        value = *config->unk_20 * 0.01f;
         value = (value < 0.0f) ? 0.0f : ((value > 1.0f) ? 1.0f : value);
         value = 70.0f * value + 55.0f;
         value *= 0.017453292f;
@@ -645,11 +621,11 @@ void func_1516CC58(Game197F20Camera *arg0) {
             func_1516D0CC(arg0, &arg0->x, &arg0->y, &arg0->angle);
         }
     } else {
-        func_1501A764(0, config->posC, config->pos10, config->pos14, &x, &y, &z);
+        func_1501A764(0, config->position.x, config->position.y, config->position.z, &x, &y, &z);
         if (arg0->initialised == 0) {
             arg0->baseX = x;
             arg0->baseY = y;
-            arg0->yaw = ((f32 (*)[0x32C / 4])&D_800CC310)[arg0->config->index9][0] - D_800DBFF0->unk37C - 180.0f;
+            arg0->yaw = ((f32 (*)[0x32C / 4])&D_800CC310)[arg0->config->actorIndex][0] - D_800DBFF0->unk37C - 180.0f;
             arg0->initialised = 1;
         }
         value = arg0->yaw;
@@ -713,32 +689,30 @@ void func_1516D2D8(void) {
 
 }
 
-void func_1516D2E0(void *arg0) {
-    if ((arg0 != 0) && (*(u8 *)((u8 *)arg0 + 0) == 0x51)) {
-        *(s8 *)(*(u8 **)((u8 *)arg0 + 0x10) + 8) = 0;
-        func_1516972C(arg0);
-        *(s8 *)((u8 *)arg0 + 0x15) = 0;
-    }
-}
-typedef struct {
-    s32 field_0;
-    u8 pad_4[4];
-    u8 field_8;
-} Game197F20Data;
-
 typedef struct {
     u8 field_0;
     u8 pad_1[0xF];
-    Game197F20Data *field_10;
-    u8 pad_14[0xC];
+    TextDescriptor *field_10;
+    u8 pad_14;
+    s8 field_15;
+    u8 pad_16[0xA];
     u8 field_20;
 } Game197F20State;
 
+void func_1516D2E0(void *arg0) {
+    Game197F20State *box = arg0;
+
+    if ((box != 0) && (box->field_0 == 0x51)) {
+        box->field_10->count = 0;
+        func_1516972C(box);
+        box->field_15 = 0;
+    }
+}
 void func_1516D328(Game197F20State *arg0) {
     if ((arg0 != 0) && (arg0->field_0 == 0x51)) {
-        arg0->field_10->field_0 |= 0x100;
-        arg0->field_10->field_0 &= ~0x400;
-        arg0->field_20 = arg0->field_10->field_8;
+        arg0->field_10->flags |= 0x100;
+        arg0->field_10->flags &= ~0x400;
+        arg0->field_20 = arg0->field_10->count;
     }
 }
 void *func_1516D378(void *arg0) {

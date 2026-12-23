@@ -23,27 +23,6 @@ typedef struct {
     u8 unk_6F;
 } Game1A48C0Object;
 
-typedef struct Game1A48C0Effect {
-    u8 objectId;
-    u8 flags;
-    u8 shared;
-    u8 unk_03;
-    f32 unk_04;
-    f32 unk_08;
-    u16 unk_0C;
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 unk_14;
-    s8 unk_16;
-    s8 unk_17;
-    u8 unk_18[6];
-    u8 unk_1E[2];
-    f32 *unk_20;
-    u8 *unk_24;
-    u8 *unk_28;
-} Game1A48C0Effect;
-
 void func_150A6FA0(Vtx *, s32, f32 *, u8 *, f32 *, Vtx *);
 void func_150A70C0(Vtx *, s32, f32 *, u8 *, Vtx *);
 void func_150A71C8(Vtx *, s32, f32 *, u8 *, u8 *, Vtx *);
@@ -57,12 +36,11 @@ f32 func_15047D60(f32);
 f32 func_150484A0(f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern struct Game1A48C0Effect *D_800DD410[2];
 
 /* Register a vertex effect on an object and precompute its per-vertex weights. */
 void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 radius, f32 strength, s8 unk_16,
                    s8 unk_17, u8 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, u8 arg15) {
-    Game1A48C0Effect *effect;
+    VertexEffect *effect;
     Game1A48C0Object *object;
     s32 i;
     s32 shared;
@@ -71,7 +49,7 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
     f32 dy;
     f32 dz;
     f32 delta[3];
-    Game1A48C0Effect *other;
+    VertexEffect *other;
     s32 distance;
     s32 weight;
     f32 length;
@@ -80,7 +58,7 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
     f32 rad;
     u8 value;
 
-    effect = func_10003C40(sizeof(Game1A48C0Effect), 1, 0, 0);
+    effect = func_10003C40(sizeof(VertexEffect), 1, 0, 0);
     if (effect != NULL) {
         D_800DD410[D_800DD418++] = effect;
         object = func_151149AC(objectId);
@@ -101,7 +79,7 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
         effect->x = delta[0];
         effect->y = delta[1];
         effect->z = delta[2];
-        effect->unk_0C = radius;
+        effect->radius = radius;
         effect->unk_08 = strength;
         effect->unk_14 = 0;
         effect->unk_16 = unk_16;
@@ -184,7 +162,7 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
 void func_15177A94(void) {
     s32 i;
     s32 j;
-    Game1A48C0Effect *effect;
+    VertexEffect *effect;
     Game1A48C0Object *object;
     f32 transform[4][4];
     f32 x;

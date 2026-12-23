@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_view.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_10EF60.c
@@ -41,14 +42,6 @@ typedef struct Game10EF60Effect {
     f32 fieldE4, fieldE8, fieldEC, fieldF0, fieldF4, fieldF8;
     u8 fieldFC, fieldFD, fieldFE, padFF;
 } Game10EF60Effect;
-
-typedef struct {
-    u8 pad0[6];
-    u16 width;
-    u16 height;
-} Game10EF60Texture;
-
-extern Game10EF60Texture *D_8008CA4C[];
 
 /* This unit's complete .data section, one display list at
  * 0x800889E0-0x80088A00. Native code does not reference it; the record at
@@ -137,16 +130,6 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
     }
 }
 
-typedef struct Game10EF60Range {
-    s16 frame;
-    s8 state;
-    u8 chance;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 spread[3];
-} Game10EF60Range;
-
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15048F58(void *, void *, void *);
 void func_15049148(void *, f32, void *);
@@ -160,13 +143,6 @@ s32 func_150E1570(u8 *, f32, f32, f32, f32, f32, f32, s32, s32);
 void func_150E4550(f32, f32, f32, s32, s32, s32, s32);
 s32 func_1510F8CC(s32);
 s32 func_151EF610(void);
-extern u8 D_800BE616;
-extern s32 D_800BE9E4;
-extern struct127 D_800CC2D0[26];
-extern Game10EF60Range D_800D9960[];
-extern s16 *(*D_800DBE3C)[3];
-extern s32 D_800DBE4C;
-extern s32 *D_800DBE5C;
 
 void func_150E1D14(void *arg0) {
     f32 x;
@@ -242,8 +218,8 @@ void func_150E1D14(void *arg0) {
                 }
                 surface = 0;
                 if (range != 0xFF) {
-                    if (effect->owner->unk76 - effect->owner->unk31C->unk12 == D_800D9960[range].frame &&
-                        effect->owner->unk1D1 == D_800D9960[range].state) {
+                    if (effect->owner->unk76 - effect->owner->unk31C->unk12 == D_800D9960[range].yaw &&
+                        effect->owner->unk1D1 == D_800D9960[range].pitch) {
                         effect->target_x = D_800D9960[range].x;
                         effect->target_y = D_800D9960[range].y;
                         effect->target_z = D_800D9960[range].z;
@@ -251,7 +227,7 @@ void func_150E1D14(void *arg0) {
                             delta[0] = effect->target_x - effect->x;
                             delta[1] = effect->target_y - effect->y;
                             delta[2] = effect->target_z - effect->z;
-                            func_15049148(D_800D9960[range].spread, 2.0f * func_150AD900(D_800D9960[range].spread, delta), spray);
+                            func_15049148(D_800D9960[range].normal, 2.0f * func_150AD900(D_800D9960[range].normal, delta), spray);
                             func_15048F58(delta, spray, spray);
                             spray[0] += effect->target_x;
                             spray[1] += effect->target_y;
@@ -385,10 +361,8 @@ typedef struct Game10EF60Owner {
     void *output;
 } Game10EF60Owner;
 
-s32 func_15094F70(s32, void *, s32, void *, s32, s32, s32, s32, s32);
+s32 func_15094F70(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern u8 D_800BE9C0;
-extern u32 D_800D2C9C;
 
 Gfx *func_150E28DC(Gfx *arg0, Game10EF60Effect *arg1, s16 arg2) {
     Vec3f points[2];
@@ -413,9 +387,9 @@ Gfx *func_150E28DC(Gfx *arg0, Game10EF60Effect *arg1, s16 arg2) {
         points[1].x = arg1->x + arg1->rate * arg1->dx;
         points[1].y = arg1->y + arg1->rate * arg1->dy;
         points[1].z = arg1->z + arg1->rate * arg1->dz;
-        camera[0] = D_800DBFF0[arg2].unk2F8;
-        camera[1] = D_800DBFF0[arg2].unk2FC;
-        camera[2] = D_800DBFF0[arg2].unk300;
+        camera[0] = D_800DBFF0[arg2].position.x;
+        camera[1] = D_800DBFF0[arg2].position.y;
+        camera[2] = D_800DBFF0[arg2].position.z;
         range = arg1->range;
         for (i = 0; i < 2; i++) {
             distances[i] = (points[i].x - camera[0]) * (points[i].x - camera[0]) + (points[i].y - camera[1]) * (points[i].y - camera[1]) + (points[i].z - camera[2]) * (points[i].z - camera[2]);

@@ -4,6 +4,7 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_169510.c
@@ -13,10 +14,7 @@
 void func_1513C92C(u8 *arg0);
 void func_1513CAD4(void *arg0);
 
-extern s32 (*D_80089C70[])(u8 *);
-extern s32 (*D_80089CA8[])(u8 *);
-extern u8 D_80090B64[];
-extern s32 D_800BE9E4;
+/* frames of D_80090B60[0]; the code addresses it by its own symbol */
 
 void func_1513C060(u8 *arg0) {
     s32 boundary;
@@ -52,7 +50,7 @@ void func_1513C060(u8 *arg0) {
     if (expired == 0) {
         speed = *(s32 *)(arg0 + 0x24);
         if (speed != 0) {
-            size = D_80090B64[arg0[0x1E] * 12];
+            size = D_80090B64[arg0[0x1E] * sizeof(TextureSource)];
             boundary = (size << 16) - 1;
             *(s32 *)(arg0 + 0x20) += speed * D_800BE9E4;
             if (boundary < *(s32 *)(arg0 + 0x20)) {
@@ -96,8 +94,6 @@ void *func_10022EC0(void *, const void *, u32);
 void func_1513FFF4(void *, u8, u8);
 void func_151400D0(void *, void *);
 s32 func_1515D480(s32);
-extern u8 D_800A4AA0[0x28];
-extern s32 D_80082FA0;
 
 // arg0 and arg1 are pointers: arg0 is read through and copied with func_10022EC0;
 // arg1 is null-tested, replaced by &D_800A4AA0 and passed to func_151400D0.
@@ -259,7 +255,6 @@ void func_1513C900(void *arg0) {
     func_15169824(arg0);
 }
 void func_100043B4(void *, s32);
-extern s32 D_80082FA0;
 
 void func_1513C92C(u8 *arg0) {
     s32 i;
@@ -273,7 +268,6 @@ void func_1513C92C(u8 *arg0) {
         func_100043B4((void *)*(s32 *)(arg0 + 0x9C), 4);
     }
 }
-extern void (*D_80089EE8[])(void);
 
 void func_1513C9B0(void *arg0) {
     u8 var_v0;
@@ -285,7 +279,6 @@ void func_1513C9B0(void *arg0) {
     }
     D_80089EE8[var_v0]();
 }
-extern void (*D_80089EF0[])(void);
 
 void func_1513C9FC(void *arg0) {
     u8 var_v0;
@@ -322,7 +315,6 @@ void func_1513CAD4(void *arg0) {
         func_100043B4((void *)*(s32 *)((u8 *)arg0 + 0xB4), 4);
     }
 }
-extern void (*D_80089EF8[])(void);
 
 void func_1513CB58(void *arg0) {
     u8 var_v0;
@@ -334,7 +326,6 @@ void func_1513CB58(void *arg0) {
     }
     D_80089EF8[var_v0]();
 }
-extern void (*D_80089F2C[])(void);
 
 void func_1513CBA4(void *arg0) {
     u8 var_v0;
@@ -346,16 +337,6 @@ void func_1513CBA4(void *arg0) {
     }
     D_80089F2C[var_v0]();
 }
-
-
-typedef struct {
-    u8 pad0[6];
-    u16 width;
-    u16 height;
-    u8 padA[2];
-} Game169510TextureInfo;
-
-extern Game169510TextureInfo D_80090B60[];
 
 struct Game169510DrawOwner {
     u8 pad0[0x10];
@@ -394,8 +375,6 @@ Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 s32 func_151462C8(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
-extern s32 D_800A4AC8[28][2];
-extern u32 D_800D2C9C;
 
 Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
     // RULE-EXCEPTION: frame/interchangeable, the reference reserves a home at sp+0x7C that no instruction touches (changed sits at 0x7B); without this local changed lands at 0x7F (score 129); naming the transformMode or colorMode ternary as mode both score 0
@@ -453,16 +432,11 @@ Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
     return gdl;
 }
 
-extern void (*D_80089F60)(s32, s32, u8);
-
 void func_1513CF9C(s32 arg0, s32 arg1, u8 arg2) {
     D_80089F60(arg0, arg1, arg2);
 }
 void func_1513CFD0(s32 arg0, s32 arg1, s32 arg2) {
 }
-extern s32 (*D_80089CB8[])(void *);
-extern s32 (*D_80089D60[])(void *);
-extern s32 (*D_80089E10[])(void *);
 
 void func_1513CFE4(void *arg0) {
     s32 flags;
@@ -506,7 +480,7 @@ void func_1513CFE4(void *arg0) {
         if (expired == 0) {
             speed = *(s32 *)((u8 *)arg0 + 0x24);
             if (speed != 0) {
-                width = D_80090B64[*((u8 *)arg0 + 0x18) * 12];
+                width = D_80090B64[*((u8 *)arg0 + 0x18) * sizeof(TextureSource)];
                 boundary = (width << 16) - 1;
                 *(s32 *)((u8 *)arg0 + 0x20) += speed * D_800BE9E4;
                 if (boundary < *(s32 *)((u8 *)arg0 + 0x20)) {
@@ -577,9 +551,7 @@ typedef struct Game169510EffectAttachment {
 } Game169510EffectAttachment;
 
 typedef struct Game169510Effect {
-    u8 pad0[4];
-    struct Game169510Effect *prev;
-    struct Game169510Effect *next;
+    EffectLink link;
     u8 padC[4];
     s32 active;
     s32 state;
@@ -604,7 +576,6 @@ typedef struct Game169510Effect {
 } Game169510Effect;
 
 void func_100226F0(void *, s32);
-extern f32 D_800A5184;
 
 void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
     u8 arg5, u8 arg6, s32 arg7, s32 arg8, s32 arg9, u8 arg10, s32 arg11) {
@@ -680,7 +651,6 @@ void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
 void *func_1513D4B8(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 arg9) {
     return func_1513D2F0(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0, 0, arg7, arg8, arg9);
 }
-extern u8 D_800A4AA0[0x28];
 
 void *func_1513D524(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s32 arg6, u8 arg7, s32 arg8) {
     return func_1513D2F0(arg0, &D_800A4AA0, arg1, arg2, arg3, arg4, arg5,
@@ -923,8 +893,6 @@ Gfx *func_1513DB00(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
     return gdl;
 }
 
-extern void (*D_80089F64[])(void *, s32, u8);
-
 void func_1513DF9C(void *arg0, s32 arg1, u8 arg2) {
     s32 index;
 
@@ -1140,8 +1108,6 @@ s32 func_1513E2AC(Game169510DrawOwner *owner, s32 arg1, s32 arg2, f32 arg3, f32 
     }
 }
 
-extern f32 D_800BE9A4;
-
 typedef struct Game169510Motion {
     u8 unk_0[8];
     f32 vx, vy, vz;
@@ -1253,8 +1219,6 @@ void *func_1513E83C(Game169510ScaledOwner *owner, s16 arg1) {
     }
     return result;
 }
-
-extern f32 D_800DD1D8[], D_800DD1E8[];
 
 void *func_1513EAD8(void *arg0, s32 arg1, s16 arg2) {
     Game169510ScaledVertex *vertices;
@@ -1381,8 +1345,6 @@ void *func_1513EE14(Game169510ScaledOwner *owner, s16 arg1) {
 }
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-extern f32 D_800A51BC, D_800A51C0;
-extern f32 D_800BE9A8;
 
 void *func_1513F114(Game169510ScaledOwner *owner, s16 arg1) {
     Game169510ScaledVertex *vertices;
@@ -1463,8 +1425,6 @@ void func_1513F4B0(s32 arg0, s16 arg1) {
     func_15140410(arg0, arg0 + 0x110, arg0 + 0x11C, arg1);
 }
 s16 func_15143044(u8, s32);
-extern u8 D_800A4BA8[];
-extern s16 D_800DD1BE;
 
 
 Gfx *func_1513F4E4(Gfx *gdl, u8 arg1, u8 *arg2) {
@@ -1497,7 +1457,6 @@ void func_1513F6C0(void *arg0, u8 arg1, u8 arg2) {
     *(u8 *)((u8 *)arg0 + 0x80) = arg1;
     *(u8 *)((u8 *)arg0 + 0x81) = arg2;
 }
-extern f32 D_800BE9A4;
 
 s32 func_1513F6E8(void *arg0) {
     f32 temp_fv0;
@@ -1507,7 +1466,6 @@ s32 func_1513F6E8(void *arg0) {
     *(f32 *)((u8 *)arg0 + 0x30) = (f32) (*(f32 *)((u8 *)arg0 + 0x30) + (temp_fv0 * D_800BE9A4));
     return 1;
 }
-extern f32 D_800BE9A8;
 
 typedef struct Game169510Velocity {
     f32 x, y, z;
@@ -1567,7 +1525,7 @@ void func_1513FA70(void *arg0, s16 arg1) {
     scale.length = 1.0f;
     func_1513FAB4(arg0, 1, &scale, arg1);
 }
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 void func_150AD8B0(f32 *, f32 *, f32 *);
 
 void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, Game169510RibbonScale *scale, s16 arg3) {
@@ -1596,7 +1554,7 @@ void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, Game169510RibbonScale
             return NULL;
         }
     }
-    camera = (Vec3f *)func_15144B34(arg3);
+    camera = func_15144B34(arg3);
     width = owner->width * scale->width;
     length = owner->height * scale->length;
     delta.x = owner->rx - owner->x;
@@ -1680,7 +1638,7 @@ void func_1513FFF4(void *arg0, u8 arg1, u8 arg2) {
     typedef struct {
         LocalVtx_t v;
     } LocalVtx;
-    Game169510TextureInfo *p;
+    TextureSource *p;
     s32 a;
     u16 w;
     u16 h;
@@ -1796,12 +1754,10 @@ void *func_15140190(Game169510RenderOwner *arg0, s16 arg1) {
     return result;
 }
 void func_15169260(void *arg0, s32 arg1, s32 arg2, u8 arg3);
-extern s32 D_800A5168[];
 
 void func_151403A8(void *arg0, u8 arg1) {
     func_15169260(&D_800A5168, 4, (s32) arg0, arg1);
 }
-extern u8 D_800A5178;
 
 void func_151403DC(s32 arg0, u8 arg1) {
     func_15169260(&D_800A5178, 3, arg0, arg1);
@@ -1849,11 +1805,10 @@ s32 func_15140410(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     vertices[3].flag = 0;
     return (s32)result;
 }
-extern Game169510Effect *D_800DCE50[][0x68];
 
 s32 func_151406AC(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     Game169510Effect head;
-    Game169510Effect **slot;
+    EffectLink **slot;
     Game169510Effect *it;
     Game169510Effect *node;
     Game169510Effect *next;
@@ -1865,42 +1820,41 @@ s32 func_151406AC(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
         return arg0;
     }
     slot = &D_800DCE50[arg2][arg1];
-    it = *slot;
+    it = (Game169510Effect *)*slot;
     head.descriptor.texture = 0;
     head.descriptor.frame = 0;
-    head.next = it;
-    it->prev = &head;
+    head.link.next = (EffectLink *)it;
+    it->link.prev = (EffectLink *)&head;
     if (it != NULL) {
-        for (node = it->next; node != NULL; node = next) {
-            prev = node->prev;
-            next = node->next;
+        for (node = (Game169510Effect *)it->link.next; node != NULL; node = next) {
+            prev = (Game169510Effect *)node->link.prev;
+            next = (Game169510Effect *)node->link.next;
             key = (node->descriptor.texture << 8) + (node->descriptor.frame >> 16);
-            for (it = prev; it != NULL; it = it->prev) {
+            for (it = prev; it != NULL; it = (Game169510Effect *)it->link.prev) {
                 other = (it->descriptor.texture << 8) + (it->descriptor.frame >> 16);
                 if (key >= other) {
                     if (it != prev) {
-                        prev->next = node->next;
-                        if (node->next != NULL) {
-                            node->next->prev = node->prev;
+                        prev->link.next = node->link.next;
+                        if (node->link.next != NULL) {
+                            node->link.next->prev = node->link.prev;
                         }
-                        node->next = it->next;
-                        if (node->next != NULL) {
-                            node->next->prev = node;
+                        node->link.next = it->link.next;
+                        if (node->link.next != NULL) {
+                            node->link.next->prev = (EffectLink *)node;
                         }
-                        node->prev = it;
-                        it->next = node;
+                        node->link.prev = (EffectLink *)it;
+                        it->link.next = (EffectLink *)node;
                     }
                     break;
                 }
             }
         }
     }
-    *slot = head.next;
-    head.next->prev = NULL;
+    *slot = head.link.next;
+    head.link.next->prev = NULL;
     return arg0;
 }
 
-extern Mtx D_80089470;
 typedef s32 (*Game169510Callback)(u8 *);
 typedef s32 (*Game169510Update)(void *);
 typedef Vtx *(*Game169510Vertices)(Game169510Effect *, s16);
@@ -2070,7 +2024,7 @@ void func_150F31D4(s32, s32, u8);
  * event table.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game169510Callback D_80089C70[] = {
+s32 (*D_80089C70[])(u8 *) = {
     NULL,
     (Game169510Callback)func_1513416C,
     (Game169510Callback)func_150B961C,
@@ -2086,13 +2040,13 @@ Game169510Callback D_80089C70[] = {
     (Game169510Callback)func_150CA9D0,
     (Game169510Callback)func_15136A1C,
 };
-Game169510Callback D_80089CA8[] = {
+s32 (*D_80089CA8[])(u8 *) = {
     NULL,
     (Game169510Callback)func_151AB180,
     (Game169510Callback)func_150C5EFC,
     (Game169510Callback)func_150C682C,
 };
-Game169510Update D_80089CB8[] = {
+s32 (*D_80089CB8[])(void *) = {
     NULL,
     (Game169510Update)func_1513E6E8,
     (Game169510Update)func_1518A094,
@@ -2136,7 +2090,7 @@ Game169510Update D_80089CB8[] = {
     (Game169510Update)func_150DEACC,
     (Game169510Update)func_15102D90,
 };
-Game169510Update D_80089D60[] = {
+s32 (*D_80089D60[])(void *) = {
     NULL,
     (Game169510Update)func_150B95FC,
     (Game169510Update)func_150BA424,
@@ -2182,7 +2136,7 @@ Game169510Update D_80089D60[] = {
     (Game169510Update)func_151BE6CC,
     (Game169510Update)func_150FD514,
 };
-Game169510Update D_80089E10[] = {
+s32 (*D_80089E10[])(void *) = {
     NULL,
     (Game169510Update)func_15149EC4,
     (Game169510Update)func_1514C2B8,
@@ -2241,15 +2195,15 @@ Gfx D_80089ED8[] = {
     gsSPEndDisplayList(),
 };
 
-Game169510Hook D_80089EE8[] = {
+void (*D_80089EE8[])(void) = {
     (Game169510Hook)func_1513C8D4,
     (Game169510Hook)func_1513C8D4,
 };
-Game169510Hook D_80089EF0[] = {
+void (*D_80089EF0[])(void) = {
     (Game169510Hook)func_1513C900,
     (Game169510Hook)func_1513C900,
 };
-Game169510Hook D_80089EF8[] = {
+void (*D_80089EF8[])(void) = {
     (Game169510Hook)func_1513CA6C,
     (Game169510Hook)func_15101090,
     (Game169510Hook)func_151011E8,
@@ -2264,7 +2218,7 @@ Game169510Hook D_80089EF8[] = {
     (Game169510Hook)func_150FDCAC,
     (Game169510Hook)func_1513CA6C,
 };
-Game169510Hook D_80089F2C[] = {
+void (*D_80089F2C[])(void) = {
     (Game169510Hook)func_1513CAA0,
     (Game169510Hook)func_15101148,
     (Game169510Hook)func_15101210,
@@ -2280,7 +2234,7 @@ Game169510Hook D_80089F2C[] = {
     (Game169510Hook)func_1513CAA0,
 };
 void (*D_80089F60)(s32, s32, u8) = (void (*)(s32, s32, u8))func_1513CFD0;
-Game169510Event D_80089F64[] = {
+void (*D_80089F64[])(void *, s32, u8) = {
     (Game169510Event)func_1513E070,
     (Game169510Event)func_1513E084,
     (Game169510Event)func_15102D50,

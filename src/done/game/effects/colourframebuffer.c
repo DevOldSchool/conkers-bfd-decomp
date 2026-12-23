@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/effects/colourframebuffer.c
@@ -14,8 +15,7 @@ typedef struct ColourFramebufferPayload {
 } ColourFramebufferPayload;
 
 typedef struct ColourFramebufferEffect {
-    u8 pad0[8];
-    struct ColourFramebufferEffect *next;
+    EffectLink link;
     u8 padC[2];
     ColourFramebufferPayload payload;
     u8 pad16[2];
@@ -27,9 +27,6 @@ typedef struct ColourFramebufferGroup {
 } ColourFramebufferGroup;
 
 extern ColourFramebufferGroup D_800DCF20[];
-extern ColourFramebufferEffect *D_800DD198[];
-extern s8 D_800DD190;
-extern u8 D_800C35EA[2];
 extern void (*D_8008B0D8[])(ColourFramebufferEffect *, s32);
 s32 func_1517EF00(s32);
 s32 func_15181CC8(s32);
@@ -42,7 +39,7 @@ void func_1515FDA0(s32 arg0) {
 
         D_800DD190++;
         while (effect != NULL) {
-            D_800DD198[D_800DD190] = effect->next;
+            D_800DD198[D_800DD190] = effect->link.next;
             if (effect->payload.unk_00 & 4) {
                 effect->payload.unk_00 &= ~4;
             } else if (effect->payload.unk_02 != -1) {
@@ -58,7 +55,7 @@ void func_1515FDA0(s32 arg0) {
                     D_8008B0D8[effect->payload.unk_02](effect, arg0);
                 }
             }
-            effect = D_800DD198[D_800DD190];
+            effect = (ColourFramebufferEffect *)D_800DD198[D_800DD190];
         }
         D_800DD190--;
     }
@@ -77,9 +74,6 @@ ColourFramebufferEffect *func_1515FF74(void *arg0, s32 arg1, u8 arg2, s32 arg3) 
     return effect;
 }
 typedef s32 (*ColourFramebufferCallback)(void *);
-
-extern ColourFramebufferCallback D_8008B0D0[];
-extern s32 D_800BE9E4;
 
 void func_1515FFEC(void *arg0) {
     u8 *p = (u8 *)arg0;
@@ -103,7 +97,6 @@ void func_1515FFEC(void *arg0) {
         func_1516972C(arg0);
     }
 }
-extern void (*D_8008B0E4[])(void *, s32, u8);
 
 void func_15160090(void *arg0, s32 arg1, u8 arg2) {
     void (*temp_v0)(void *, s32, u8);
@@ -113,20 +106,6 @@ void func_15160090(void *arg0, s32 arg1, u8 arg2) {
         temp_v0(arg0, arg1, arg2);
     }
 }
-extern s32 D_800A6540;
-extern s32 D_800A6548;
-extern s32 D_800A657C;
-extern s32 D_800A6584;
-extern s32 D_800A65B8;
-extern s32 D_800A65C0;
-extern s32 D_800A65F4;
-extern s32 D_800A65FC;
-extern s32 D_800A6630;
-extern s32 D_800A663C;
-extern f32 D_800A6674;
-extern f32 D_800A6678;
-extern f32 D_800A667C;
-extern f32 D_800A6680;
 
 s32 func_151600D8(u8 *arg0) {
     f32 *values;
@@ -172,7 +151,7 @@ void func_150AF790(s32, s32);
 void func_151CB49C(void *, void *, u8);
 void func_150CE694(void *, void *, u8);
 
-ColourFramebufferCallback D_8008B0D0[] = {
+s32 (*D_8008B0D0[])(void *) = {
     (ColourFramebufferCallback)func_151600D8,
     func_150CE200,
 };

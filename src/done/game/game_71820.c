@@ -1,27 +1,12 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_71820.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  */
 
-extern s32 D_800CBD9C;
-
-typedef struct Game71820Node {
-    struct Game71820Node *next;
-    s16 field4;
-    s16 field6;
-    s16 field8;
-    s16 fieldA;
-    u8 fieldC;
-    u8 fieldD;
-    u8 fieldE;
-    u8 padF;
-} Game71820Node;
-
-extern struct Game71820Node *D_800CBE00;
-extern s32 D_800BE9E4;
 void *func_10003C40(s32, s32, s32, s32);
 void func_100043B4(void *, s32);
 f32 fabsf(f32);
@@ -34,30 +19,9 @@ typedef struct Game71820Bounds {
     s16 depth_extent;
 } Game71820Bounds;
 
-typedef struct Game71820Volume {
-    u8 pad0[6];
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 padC[4];
-    s16 depth;
-    s16 width;
-    s16 height;
-    u8 type;
-    u8 pad17;
-} Game71820Volume;
-
-extern struct127 D_800CC2D0[26];
-
 void func_15044370(void) {
     D_800CBD9C = 0;
 }
-extern u8 D_80089120[];
-extern u8 D_80089123;
-extern u8 D_800CBDD3;
-extern f32 D_800CBDF4;
-extern f32 D_800CBDF8;
-extern u8 D_800DBE62;
 void func_1510F800(s32);
 void func_15044660(struct127 *, f32, f32, f32);
 s32 func_150AB1F0(f32, f32, f32, struct127 *, s32);
@@ -122,9 +86,6 @@ void func_15044658(void) {
 
 }
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
-extern s8 D_8008FD8C;
-extern f32 D_800CBDD8;
-extern f32 D_800CBDDC;
 
 void func_15044660(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3) {
     s16 height;
@@ -169,41 +130,41 @@ void func_15044660(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3) {
     }
 }
 
-void *func_15044964(s32, s32, s32, void *, s32, s32, s32, s32);
+TriggerVolume *func_15044964(s32, s32, s32, s32, s32, s32, s32, s32);
 
-void *func_150448D0(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
-    void *temp_v0;
+TriggerVolume *func_150448D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s16 *arg7, s16 *arg8) {
+    TriggerVolume *temp_v0;
 
     temp_v0 = func_15044964(0x20, 1, arg0, arg1, arg2, 0, 0, 0);
     if (temp_v0 == 0) {
         return 0;
     }
-    *(s16 *)((u8 *)temp_v0 + 0x10) = (s16)arg3;
-    *(s16 *)((u8 *)temp_v0 + 0x12) = (s16)arg4;
-    *(s16 *)((u8 *)temp_v0 + 0x14) = (s16)arg5;
-    *(s8 *)((u8 *)temp_v0 + 0x16) = (s8)arg6;
-    *(s32 *)((u8 *)temp_v0 + 0x18) = arg7;
-    *(s32 *)((u8 *)temp_v0 + 0x1C) = arg8;
+    temp_v0->depth = arg3;
+    temp_v0->width = arg4;
+    temp_v0->height = arg5;
+    temp_v0->yaw = arg6;
+    temp_v0->source = arg7;
+    temp_v0->sourceSize = arg8;
     return temp_v0;
 }
-void *func_15044964(s32 arg0, s32 arg1, s32 arg2, void *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    Game71820Node *node;
-    Game71820Node *head;
-    Game71820Node *current;
-    Game71820Node *next;
+TriggerVolume *func_15044964(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
+    TriggerVolume *node;
+    TriggerVolume *head;
+    TriggerVolume *current;
+    TriggerVolume *next;
 
     node = func_10003C40(arg0, 1, 0, 0);
     if (node == 0) {
         return 0;
     }
     node->next = 0;
-    node->field4 = arg2;
-    node->fieldC = arg1;
-    node->fieldD = arg4;
-    node->fieldE = (s32)arg3;
-    node->field6 = arg5;
-    node->field8 = arg6;
-    node->fieldA = arg7;
+    node->timer = arg2;
+    node->test = arg1;
+    node->action = arg4;
+    node->delay = arg3;
+    node->x = arg5;
+    node->y = arg6;
+    node->z = arg7;
     head = D_800CBE00;
     if (head == 0) {
         D_800CBE00 = node;
@@ -218,32 +179,32 @@ void *func_15044964(s32 arg0, s32 arg1, s32 arg2, void *arg3, s32 arg4, s32 arg5
     }
     return node;
 }
-s32 func_15044B78(Game71820Volume *);
-void func_15044CE4(void *);
-s32 func_15044D40(void *);
+s32 func_15044B78(TriggerVolume *);
+s32 func_15044CE4(TriggerVolume *);
+s32 func_15044D40(TriggerVolume *);
 void func_15044DA0(void);
 void func_15044DE8(void);
 void func_15044E40(void);
 void func_15044E88(void);
 
-typedef s32 (*Game71820WorkCallback)(Game71820Node *);
+typedef s32 (*TriggerTest)(TriggerVolume *);
 
 /*
  * This unit's .data from 0x80085E80 to 0x80085EA0: the per-node work callbacks
- * func_15044A28 indexes by fieldC, then the completion callbacks it indexes by fieldD.
+ * func_15044A28 indexes by test, then the completion callbacks it indexes by action.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game71820WorkCallback D_80085E80[] = {
-    (Game71820WorkCallback)func_15044B78,
-    (Game71820WorkCallback)func_15044CE4,
-    (Game71820WorkCallback)func_15044D40,
+TriggerTest D_80085E80[] = {
+    func_15044B78,
+    func_15044CE4,
+    func_15044D40,
 };
 void (*D_80085E8C[])(void) = { NULL, func_15044DA0, func_15044DE8, func_15044E40, func_15044E88 };
 
 void func_15044A28(void) {
-    Game71820Node *current;
-    Game71820Node *previous;
-    Game71820Node *next;
+    TriggerVolume *current;
+    TriggerVolume *previous;
+    TriggerVolume *next;
     s32 timer;
     s32 work;
     s32 delay;
@@ -251,21 +212,21 @@ void func_15044A28(void) {
     current = D_800CBE00;
     previous = 0;
     while (current != 0) {
-        delay = current->fieldE;
-        work = current->fieldC;
+        delay = current->delay;
+        work = current->test;
         next = current->next;
         if (delay == 0) {
             if (D_80085E80[work](current) != 0) {
-                D_80085E8C[current->fieldD]();
+                D_80085E8C[current->action]();
             }
         } else {
             work = delay - D_800BE9E4;
             if (work < 0) {
                 work = 0;
             }
-            current->fieldE = work;
+            current->delay = work;
         }
-        timer = current->field4;
+        timer = current->timer;
         if (timer != -1) {
             timer -= D_800BE9E4;
             if (timer <= 0) {
@@ -276,7 +237,7 @@ void func_15044A28(void) {
                 }
                 func_100043B4(current, 2);
             } else {
-                current->field4 = timer;
+                current->timer = timer;
                 previous = current;
             }
         } else {
@@ -285,7 +246,7 @@ void func_15044A28(void) {
         current = next;
     }
 }
-s32 func_15044B78(Game71820Volume *arg0) {
+s32 func_15044B78(TriggerVolume *arg0) {
     struct127 *global;
     f32 angle_sin;
     f32 angle_cos;
@@ -307,8 +268,8 @@ s32 func_15044B78(Game71820Volume *arg0) {
     delta_x = global->x_position - arg0->x;
     adjusted_y = (global->y_position - arg0->y) + vertical_offset;
     delta_z = global->z_position - arg0->z;
-    angle_sin = func_15048A40(arg0->type);
-    angle_cos = func_150489B0(arg0->type);
+    angle_sin = func_15048A40(arg0->yaw);
+    angle_cos = func_150489B0(arg0->yaw);
     temp = (delta_z * angle_cos) + (delta_x * angle_sin);
     delta_x = (delta_x * angle_cos) - (delta_z * angle_sin);
     delta_z = temp;
@@ -325,33 +286,32 @@ s32 func_15044B78(Game71820Volume *arg0) {
     return 0;
 }
 
-void func_15044CE4(void *arg0) {
+s32 func_15044CE4(TriggerVolume *arg0) {
     s32 temp_t0;
-    void *temp_v0;
+    s16 *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x18);
-    *(s16 *)((u8 *)arg0 + 6) = *(s16 *)temp_v0;
-    *(s16 *)((u8 *)arg0 + 8) = *(s16 *)((u8 *)temp_v0 + 2);
-    *(s16 *)((u8 *)arg0 + 0xA) = *(s16 *)((u8 *)temp_v0 + 4);
-    temp_t0 = *(s16 *)*(void **)((u8 *)arg0 + 0x1C) / 32;
-    *(s16 *)((u8 *)arg0 + 0x10) = temp_t0;
-    *(s16 *)((u8 *)arg0 + 0x12) = temp_t0;
-    *(s16 *)((u8 *)arg0 + 0x14) = temp_t0;
-    func_15044B78(arg0);
+    temp_v0 = arg0->source;
+    arg0->x = temp_v0[0];
+    arg0->y = temp_v0[1];
+    arg0->z = temp_v0[2];
+    temp_t0 = *arg0->sourceSize / 32;
+    arg0->depth = temp_t0;
+    arg0->width = temp_t0;
+    arg0->height = temp_t0;
+    return func_15044B78(arg0);
 }
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 
-s32 func_15044D40(void *arg0) {
+s32 func_15044D40(TriggerVolume *arg0) {
     s32 sp1C;
 
     sp1C = 0;
-    func_1505D1C4((f32)*(s16 *)((u8 *)arg0 + 6), (f32)*(s16 *)((u8 *)arg0 + 8),
-                  (f32)*(s16 *)((u8 *)arg0 + 0xA), *(s16 *)((u8 *)arg0 + 0x10),
+    func_1505D1C4((f32)arg0->x, (f32)arg0->y,
+                  (f32)arg0->z, arg0->depth,
                   0xFF, 0, 0, sp1C);
     return 0;
 }
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
-extern struct127 D_800CC2D0[26];
 
 void func_15044DA0(void) {
     if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0)) {
@@ -359,7 +319,6 @@ void func_15044DA0(void) {
     }
 }
 /* Call context: func_1505D024: unique active project prototype */
-extern u8 D_800C35EA[2];
 
 void func_15044DE8(void) {
     if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0) && (D_800C35EA[0] != 1)) {
@@ -377,22 +336,8 @@ void func_15044E88(void) {
     }
 }
 
-typedef struct Game71820Candidate {
-    s32 height;
-    s32 *sources;
-    s32 index;
-    s32 padC;
-} Game71820Candidate;
-
 s32 func_150A3A70(s32, s32);
 void func_1510F800(s32);
-extern Game71820Candidate D_800D3300[];
-extern s16 *(*D_800DBE3C)[3];
-extern s32 *D_800DBE5C;
-extern f32 D_800DBE68;
-extern f32 D_800DBE6C;
-extern f32 D_800DBE70;
-extern f32 D_800DBE74;
 s32 func_150A4FA0(s32, s32);
 
 s32 func_15044ED0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
@@ -411,7 +356,7 @@ s32 func_15044ED0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     count = func_150A3A70((s32)arg0->x, (s32)arg0->z);
     scan_index = 0;
     if (count > 0) {
-        Game71820Candidate *scan = D_800D3300;
+        SurfaceCandidate *scan = D_800D3300;
 
         do {
             height = (f32)scan->height * 0.00390625f;
@@ -424,27 +369,27 @@ s32 func_15044ED0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         } while (scan_index < count);
     }
     if (best != -1) {
-        Game71820Candidate *candidate;
+        SurfaceCandidate *candidate;
         u32 index;
-        s32 *source;
+        s16 *(*tri)[3];
         u32 copy_index;
         u8 *output;
         s32 offset;
 
         candidate = &D_800D3300[best];
-        source = candidate->sources;
+        tri = candidate->tri;
         copy_index = 0;
         output = (u8 *)arg2;
-        index = candidate->index;
+        index = (u32)candidate->base;
         offset = index * 0x10;
         for (; copy_index != 3; copy_index++, output += 6) {
-            s16 *point = (s16 *)(source[copy_index] + offset);
+            s16 *point = (s16 *)((s32)(*tri)[copy_index] + offset);
             *(s16 *)(output + 4) = point[0];
             *(s16 *)(output + 6) = point[1];
             *(s16 *)(output + 8) = point[2];
         }
         {
-            s32 diff = (s16 *(*)[3])candidate->sources - D_800DBE3C;
+            s32 diff = candidate->tri - D_800DBE3C;
             arg2->object = (s32)D_800DBE5C[diff];
         }
         arg2->flags |= 5;
@@ -479,7 +424,7 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     count = func_150A3A70((s32)arg0->x, (s32)arg0->z);
     scan_index = 0;
     if (count > 0) {
-        Game71820Candidate *scan = D_800D3300;
+        SurfaceCandidate *scan = D_800D3300;
 
         do {
             height = (f32)scan->height * 0.00390625f;
@@ -492,29 +437,29 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         } while (scan_index < count);
     }
     if (best != -1) {
-        Game71820Candidate *candidate;
+        SurfaceCandidate *candidate;
         u32 index;
-        s32 *source;
+        s16 *(*tri)[3];
         u32 copy_index;
         u8 *output;
         s32 offset;
         s32 *objects;
 
         candidate = &D_800D3300[best];
-        source = candidate->sources;
+        tri = candidate->tri;
         copy_index = 0;
         output = (u8 *)arg2;
-        index = candidate->index;
+        index = (u32)candidate->base;
         offset = index * 0x10;
         for (; copy_index != 3; copy_index++, output += 6) {
-            s16 *point = (s16 *)(source[copy_index] + offset);
+            s16 *point = (s16 *)((s32)(*tri)[copy_index] + offset);
             *(s16 *)(output + 4) = point[0];
             *(s16 *)(output + 6) = point[1];
             *(s16 *)(output + 8) = point[2];
         }
         objects = D_800DBE5C;
         if (objects) {
-            s32 diff = (s16 *(*)[3])candidate->sources - D_800DBE3C;
+            s32 diff = candidate->tri - D_800DBE3C;
             arg2->object = objects[diff];
         } else {
             arg2->object = 0;
@@ -532,7 +477,7 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     return 0;
 }
 s32 func_15044ED0(Vec3f *, f32, Game71820Hit *); /* extern */
-s32 func_150470B0(void *, f32, void *);             /* extern */
+s32 func_150470B0(void *, f32, Game71820Hit *);             /* extern */
 
 s32 func_1504530C(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     /* func_150470B0 returns only 0, 1, or 2. */
@@ -561,7 +506,7 @@ s32 func_15045384(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     count = func_150A4FA0((s32)arg0->x, (s32)arg0->z);
     scan_index = 0;
     if (count > 0) {
-        Game71820Candidate *scan = D_800D3300;
+        SurfaceCandidate *scan = D_800D3300;
 
         do {
             height = (f32)scan->height * 0.00390625f;
@@ -574,22 +519,22 @@ s32 func_15045384(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         } while (scan_index < count);
     }
     if (best != -1) {
-        Game71820Candidate *candidate;
-        s32 *source;
+        SurfaceCandidate *candidate;
+        s16 *(*tri)[3];
         u32 copy_index;
         u8 *output;
-        s32 offset;
+        u8 *base;
         s32 flags;
         s32 updated_flags;
         s32 active;
 
         candidate = &D_800D3300[best];
-        source = candidate->sources;
-        offset = candidate->index;
+        tri = candidate->tri;
+        base = candidate->base;
         copy_index = 0;
         output = (u8 *)arg2;
         for (; copy_index != 3; copy_index++, output += 6) {
-            s16 *point = (s16 *)(source[copy_index] + offset);
+            s16 *point = (s16 *)((s32)(*tri)[copy_index] + base);
             *(s16 *)(output + 4) = point[0];
             *(s16 *)(output + 6) = point[1];
             *(s16 *)(output + 8) = point[2];
@@ -623,7 +568,7 @@ s32 func_1504554C(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     count = func_150A4FA0((s32)arg0->x, (s32)arg0->z);
     scan_index = 0;
     if (count > 0) {
-        Game71820Candidate *scan = D_800D3300;
+        SurfaceCandidate *scan = D_800D3300;
 
         do {
             height = (f32)scan->height * 0.00390625f;
@@ -636,22 +581,22 @@ s32 func_1504554C(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         } while (scan_index < count);
     }
     if (best != -1) {
-        Game71820Candidate *candidate;
-        s32 *source;
+        SurfaceCandidate *candidate;
+        s16 *(*tri)[3];
         u32 copy_index;
         u8 *output;
-        s32 offset;
+        u8 *base;
         s32 flags;
         s32 updated_flags;
         s32 active;
 
         candidate = &D_800D3300[best];
-        source = candidate->sources;
-        offset = candidate->index;
+        tri = candidate->tri;
+        base = candidate->base;
         copy_index = 0;
         output = (u8 *)arg2;
         for (; copy_index != 3; copy_index++, output += 6) {
-            s16 *point = (s16 *)(source[copy_index] + offset);
+            s16 *point = (s16 *)((s32)(*tri)[copy_index] + base);
             *(s16 *)(output + 4) = point[0];
             *(s16 *)(output + 6) = point[1];
             *(s16 *)(output + 8) = point[2];
@@ -690,7 +635,7 @@ s32 func_15045780(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
     return func_15045F8C(arg0, arg2, &sp18, arg3);
 }
 s32 func_15045780(Vec3f *, u16, f32, Game71820Hit *); /* extern */
-s32 func_15047004(void *, f32, void *);             /* extern */
+s32 func_15047004(void *, f32, Game71820Hit *);             /* extern */
 
 s32 func_15045800(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
     /* func_15047004 returns only 0, 1, or 2. */
@@ -703,23 +648,8 @@ s32 func_15045800(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
         return 1;
     }
 }
-typedef struct Game71820Surface {
-    u8 pad0[0x40];
-    s32 default_material;
-    s32 *materials;
-    u8 pad48[0x10];
-    u16 first_triangle;
-    u8 pad5A[0x15];
-    u8 flags;
-    u8 pad70[0x30];
-} Game71820Surface;
-
 s32 func_150A43E0(s32, s32, s32, void *);
 void func_150A44F0(s32, void *, s32);
-extern u8 D_800D3830[];
-extern s32 D_800DBEF4;
-
-extern u16 D_800D37E0[40];
 
 u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     s32 count;
@@ -733,7 +663,7 @@ u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     count = func_150A43E0((s32)arg0->x, (s32)arg0->z, *arg2, D_800D37E0);
     scan_index = 0;
     if (count > 0) {
-        Game71820Candidate *scan = D_800D3300;
+        SurfaceCandidate *scan = D_800D3300;
         do {
             height = (f32)scan->height * 0.00390625f;
             if ((arg0->y <= height) && (height < arg3->height)) {
@@ -745,41 +675,41 @@ u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         } while (scan_index < count);
     }
     if (best != -1) {
-        Game71820Candidate *candidate;
-        s32 *source;
+        SurfaceCandidate *candidate;
+        s16 *(*tri)[3];
         s32 copy_index;
-        s32 *copy_source;
+        s16 **copy_source;
         u8 *output;
-        s32 offset;
+        u8 *base;
         s32 *materials;
         u32 surface_index;
 
         candidate = &D_800D3300[best];
-        source = candidate->sources;
-        offset = candidate->index;
+        tri = candidate->tri;
+        base = candidate->base;
         copy_index = 0;
         output = (u8 *)arg3;
-        copy_source = source;
+        copy_source = *tri;
         for (; copy_index != 3; copy_index++, copy_source++, output += 6) {
-            s16 *point = (s16 *)(*copy_source + offset);
+            s16 *point = (s16 *)((s32)*copy_source + base);
             *(s16 *)(output + 4) = point[0];
             *(s16 *)(output + 6) = point[1];
             *(s16 *)(output + 8) = point[2];
         }
-        surface_index = candidate->padC;
-        arg3->field20 = surface_index * 0xA0 + D_800DBEF4;
-        materials = ((Game71820Surface *)arg3->field20)->materials;
+        surface_index = candidate->id;
+        arg3->field20 = &D_800DBEF4[surface_index];
+        materials = arg3->field20->materials;
         if (materials != 0) {
-            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - ((Game71820Surface *)arg3->field20)->first_triangle;
+            s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
             arg3->object = materials[triangle_index];
         } else {
-            arg3->object = ((Game71820Surface *)arg3->field20)->default_material;
+            arg3->object = arg3->field20->material;
         }
         arg3->flags |= 6;
         {
-            u32 index = candidate->padC;
+            u32 index = candidate->id;
 
-            if ((((Game71820Surface *)(D_800DBEF4 + index * 0xA0))->flags & 0x80) == 0x80) {
+            if ((D_800DBEF4[index].viewMask & 0x80) == 0x80) {
                 arg3->flags |= 1;
             }
         }
@@ -806,7 +736,7 @@ u8 func_15045AE4(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     count = func_150A43E0((s32)arg0->x, (s32)arg0->z, *arg2, D_800D37E0);
     scan_index = 0;
     if (count > 0) {
-        Game71820Candidate *scan = D_800D3300;
+        SurfaceCandidate *scan = D_800D3300;
         do {
             height = (f32)scan->height * 0.00390625f;
             if ((height <= arg0->y) && (arg3->height < height)) {
@@ -818,41 +748,41 @@ u8 func_15045AE4(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         } while (scan_index < count);
     }
     if (best != -1) {
-        Game71820Candidate *candidate;
-        s32 *source;
+        SurfaceCandidate *candidate;
+        s16 *(*tri)[3];
         s32 copy_index;
-        s32 *copy_source;
+        s16 **copy_source;
         u8 *output;
-        s32 offset;
+        u8 *base;
         s32 *materials;
         u32 surface_index;
 
         candidate = &D_800D3300[best];
-        source = candidate->sources;
-        offset = candidate->index;
+        tri = candidate->tri;
+        base = candidate->base;
         copy_index = 0;
         output = (u8 *)arg3;
-        copy_source = source;
+        copy_source = *tri;
         for (; copy_index != 3; copy_index++, copy_source++, output += 6) {
-            s16 *point = (s16 *)(*copy_source + offset);
+            s16 *point = (s16 *)((s32)*copy_source + base);
             *(s16 *)(output + 4) = point[0];
             *(s16 *)(output + 6) = point[1];
             *(s16 *)(output + 8) = point[2];
         }
-        surface_index = candidate->padC;
-        arg3->field20 = surface_index * 0xA0 + D_800DBEF4;
-        materials = ((Game71820Surface *)arg3->field20)->materials;
+        surface_index = candidate->id;
+        arg3->field20 = &D_800DBEF4[surface_index];
+        materials = arg3->field20->materials;
         if (materials != 0) {
-            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - ((Game71820Surface *)arg3->field20)->first_triangle;
+            s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
             arg3->object = materials[triangle_index];
         } else {
-            arg3->object = ((Game71820Surface *)arg3->field20)->default_material;
+            arg3->object = arg3->field20->material;
         }
         arg3->flags |= 6;
         {
-            u32 index = candidate->padC;
+            u32 index = candidate->id;
 
-            if ((((Game71820Surface *)(D_800DBEF4 + index * 0xA0))->flags & 0x80) == 0x80) {
+            if ((D_800DBEF4[index].viewMask & 0x80) == 0x80) {
                 arg3->flags |= 1;
             }
         }
@@ -879,7 +809,7 @@ s32 func_15045D48(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     count = func_150A43E0((s32)arg0->x, (s32)arg0->z, *arg2, D_800D3830);
     scan_index = 0;
     if (count > 0) {
-        Game71820Candidate *scan = D_800D3300;
+        SurfaceCandidate *scan = D_800D3300;
         do {
             height = (f32)scan->height * 0.00390625f;
             if ((arg0->y <= height) && (height < arg3->height)) {
@@ -891,38 +821,38 @@ s32 func_15045D48(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         } while (scan_index < count);
     }
     if (best != -1) {
-        Game71820Candidate *candidate;
-        s32 *source;
+        SurfaceCandidate *candidate;
+        s16 *(*tri)[3];
         s32 copy_index;
-        s32 *copy_source;
+        s16 **copy_source;
         s32 surface_index;
         u8 *output;
-        s32 offset;
+        u8 *base;
         s32 *materials;
 
         candidate = &D_800D3300[best];
-        source = candidate->sources;
-        offset = candidate->index;
+        tri = candidate->tri;
+        base = candidate->base;
         copy_index = 0;
         output = (u8 *)arg3;
-        copy_source = source;
+        copy_source = *tri;
         for (; copy_index != 3; copy_index++, copy_source++, output += 6) {
-            s16 *point = (s16 *)(*copy_source + offset);
+            s16 *point = (s16 *)((s32)*copy_source + base);
             *(s16 *)(output + 4) = point[0];
             *(s16 *)(output + 6) = point[1];
             *(s16 *)(output + 8) = point[2];
         }
-        surface_index = candidate->padC;
-        arg3->field20 = surface_index * 0xA0 + D_800DBEF4;
-        materials = ((Game71820Surface *)arg3->field20)->materials;
+        surface_index = candidate->id;
+        arg3->field20 = &D_800DBEF4[surface_index];
+        materials = arg3->field20->materials;
         if (materials != 0) {
-            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - ((Game71820Surface *)arg3->field20)->first_triangle;
+            s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
             *(s32 *)((u8 *)arg3 + 0x18) = materials[triangle_index];
         } else {
-            *(s32 *)((u8 *)arg3 + 0x18) = ((Game71820Surface *)arg3->field20)->default_material;
+            *(s32 *)((u8 *)arg3 + 0x18) = arg3->field20->material;
         }
         arg3->flags |= 6;
-        if ((((Game71820Surface *)arg3->field20)->flags & 0x80) == 0x80) {
+        if ((arg3->field20->viewMask & 0x80) == 0x80) {
             arg3->flags |= 1;
         }
         arg3->active = 3;
@@ -948,7 +878,7 @@ s32 func_15045F8C(Vec3f *arg0, f32 arg1, void *arg2, Game71820Hit *arg3) {
     count = func_150A43E0((s32)arg0->x, (s32)arg0->z, *(s32 *)arg2, D_800D3830);
     scan_index = 0;
     if (count > 0) {
-        Game71820Candidate *scan = D_800D3300;
+        SurfaceCandidate *scan = D_800D3300;
         do {
             height = (f32)scan->height * 0.00390625f;
             if ((height <= arg0->y) && (arg3->height < height)) {
@@ -960,38 +890,38 @@ s32 func_15045F8C(Vec3f *arg0, f32 arg1, void *arg2, Game71820Hit *arg3) {
         } while (scan_index < count);
     }
     if (best != -1) {
-        Game71820Candidate *candidate;
-        s32 *source;
+        SurfaceCandidate *candidate;
+        s16 *(*tri)[3];
         s32 copy_index;
-        s32 *copy_source;
+        s16 **copy_source;
         s32 surface_index;
         u8 *output;
-        s32 offset;
+        u8 *base;
         s32 *materials;
 
         candidate = &D_800D3300[best];
-        source = candidate->sources;
-        offset = candidate->index;
+        tri = candidate->tri;
+        base = candidate->base;
         copy_index = 0;
         output = (u8 *)arg3;
-        copy_source = source;
+        copy_source = *tri;
         for (; copy_index != 3; copy_index++, copy_source++, output += 6) {
-            s16 *point = (s16 *)(*copy_source + offset);
+            s16 *point = (s16 *)((s32)*copy_source + base);
             *(s16 *)(output + 4) = point[0];
             *(s16 *)(output + 6) = point[1];
             *(s16 *)(output + 8) = point[2];
         }
-        surface_index = candidate->padC;
-        arg3->field20 = surface_index * 0xA0 + D_800DBEF4;
-        materials = ((Game71820Surface *)arg3->field20)->materials;
+        surface_index = candidate->id;
+        arg3->field20 = &D_800DBEF4[surface_index];
+        materials = arg3->field20->materials;
         if (materials != 0) {
-            s32 triangle_index = (s16 *(*)[3])source - D_800DBE3C - ((Game71820Surface *)arg3->field20)->first_triangle;
+            s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
             *(s32 *)((u8 *)arg3 + 0x18) = materials[triangle_index];
         } else {
-            *(s32 *)((u8 *)arg3 + 0x18) = ((Game71820Surface *)arg3->field20)->default_material;
+            *(s32 *)((u8 *)arg3 + 0x18) = arg3->field20->material;
         }
         arg3->flags |= 6;
-        if ((((Game71820Surface *)arg3->field20)->flags & 0x80) == 0x80) {
+        if ((arg3->field20->viewMask & 0x80) == 0x80) {
             arg3->flags |= 1;
         }
         arg3->active = 3;
@@ -1253,28 +1183,28 @@ s32 func_15046F84(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
 }
 extern s32 func_150A3FC4(f32, f32, s32, void *, f32 *);
 
-s32 func_15047004(void *arg0, f32 arg1, void *arg2) {
+s32 func_15047004(void *arg0, f32 arg1, Game71820Hit *arg2) {
     f32 sp24;
 
-    if ((*(u8 *)((u8 *)arg2 + 0x1C) & 4) &&
-        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, (u8 *)arg2 + 4, &sp24) != 0)) {
+    if ((arg2->flags & 4) &&
+        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, (u8 *)arg2->points, &sp24) != 0)) {
         if ((arg1 <= sp24) && (sp24 <= *(f32 *)((u8 *)arg0 + 4))) {
-            *(f32 *)arg2 = sp24;
-            *(u8 *)((u8 *)arg2 + 0x1C) = (u8)(*(u8 *)((u8 *)arg2 + 0x1C) | 2);
+            arg2->height = sp24;
+            arg2->flags = (u8)(arg2->flags | 2);
             return 2;
         }
         return 1;
     }
     return 0;
 }
-s32 func_150470B0(void *arg0, f32 arg1, void *arg2) {
+s32 func_150470B0(void *arg0, f32 arg1, Game71820Hit *arg2) {
     f32 sp24;
 
-    if ((*(u8 *)((u8 *)arg2 + 0x1C) & 4) &&
-        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, (u8 *)arg2 + 4, &sp24) != 0)) {
+    if ((arg2->flags & 4) &&
+        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, (u8 *)arg2->points, &sp24) != 0)) {
         if ((sp24 <= arg1) && (*(f32 *)((u8 *)arg0 + 4) <= sp24)) {
-            *(f32 *)arg2 = sp24;
-            *(u8 *)((u8 *)arg2 + 0x1C) = (u8)(*(u8 *)((u8 *)arg2 + 0x1C) | 2);
+            arg2->height = sp24;
+            arg2->flags = (u8)(arg2->flags | 2);
             return 2;
         }
         return 1;
@@ -1302,7 +1232,6 @@ typedef struct Game71820CollisionState {
 } Game71820CollisionState;
 
 s32 func_15145C90(s32);
-extern s32 D_800DBEF4;
 
 void func_1504715C(Game71820Hit *arg0, Game71820CollisionState *arg1) {
     s32 index;
@@ -1337,7 +1266,7 @@ void func_1504715C(Game71820Hit *arg0, Game71820CollisionState *arg1) {
         s32 active;
 
         arg0->active = 2;
-        arg0->field20 = index * 0xA0 + D_800DBEF4;
+        arg0->field20 = &D_800DBEF4[index];
         if (func_15145C90(index) != 0) {
             active = 1;
         } else {
@@ -1346,7 +1275,7 @@ void func_1504715C(Game71820Hit *arg0, Game71820CollisionState *arg1) {
         arg0->flags |= active;
     } else {
         arg0->active = 1;
-        arg0->field20 = 0;
+        arg0->field20 = NULL;
         arg0->flags |= 1;
     }
 }
@@ -1443,7 +1372,6 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_15047700(Game71820Matrix *, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
-#define MIN(a, b) (((a) < (b)) ? (a) : (b))
 #define FTOFRAC8(x) ((s32)MIN(((x) * (128.0f)), 127.0f) & 0xFF)
 void func_15047700(Game71820Matrix *arg0, s32 arg1, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp) {
     f32 len;

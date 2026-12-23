@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_131A90.c
@@ -15,16 +16,8 @@ void func_15104608(f32 arg0, f32 arg1, f32 arg2, s32 arg3) {
 s32 func_15104620(s32 arg0, s32 arg1) {
     return 1;
 }
-typedef struct Game131A90Surface {
-    s32 height;
-    s32 *vertexOffsets;
-    u8 *vertices;
-    s32 owner;
-} Game131A90Surface;
-
 s32 func_150A3A70(s32, s32);
 void func_1510F800(s32);
-extern Game131A90Surface D_800D3300[];
 
 s32 func_15104634(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
     s32 count;
@@ -38,8 +31,8 @@ s32 func_15104634(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
     s32 selected[20];
     f32 x[3];
     f32 z[3];
-    s32 *offsets;
-    u8 *vertices;
+    s16 *(*tri)[3];
+    u8 *base;
     s16 *vertex;
     f32 dx;
     f32 dz;
@@ -55,10 +48,10 @@ s32 func_15104634(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
     }
     selectedCount = 0;
     for (i = 0; i < count; i++) {
-        offsets = D_800D3300[i].vertexOffsets;
-        vertices = D_800D3300[i].vertices;
+        tri = D_800D3300[i].tri;
+        base = D_800D3300[i].base;
         for (j = 0; j < 3; j++) {
-            vertex = (s16 *)(vertices + offsets[j]);
+            vertex = (s16 *)(base + (s32)(*tri)[j]);
             x[j] = vertex[0];
             z[j] = vertex[2];
         }

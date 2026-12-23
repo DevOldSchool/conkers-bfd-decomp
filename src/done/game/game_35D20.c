@@ -1,11 +1,10 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_35D20.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
-
-extern s32 D_800DCE50[2][104];
 
 void func_15008870(s32 arg0) {
     s32 start = 0;
@@ -21,16 +20,12 @@ void func_15008870(s32 arg0) {
 
     for (row = 0; row < 2; row++) {
         for (column = start; column < end; column++) {
-            D_800DCE50[row][column] = 0;
+            D_800DCE50[row][column] = NULL;
         }
     }
 }
 
 typedef void (*Game35D20Callback)(void);
-
-extern Game35D20Callback D_80082BD0;
-extern Game35D20Callback D_80082BD4;
-extern u32 D_800DD1B0;
 
 void func_15008930(s32 arg0) {
     Game35D20Callback *sp2C;
@@ -65,5 +60,5 @@ void func_15008930(s32 arg0) {
  */
 void func_150089D0(void);
 
-Game35D20Callback D_80082BD0 = func_150089D0;
-Game35D20Callback D_80082BD4 = func_150089D0;
+void (*D_80082BD0)(void) = func_150089D0;
+void (*D_80082BD4)(void) = func_150089D0;

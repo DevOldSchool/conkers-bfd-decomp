@@ -8,6 +8,8 @@
 #define F3DEX_GBI_2
 #endif
 #include <PR/mbi.h>
+#include "game_render_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_182140.c
@@ -15,9 +17,6 @@
  */
 
 typedef s32 (*Game182140Callback)(u8 *, s8);
-
-extern Game182140Callback D_8008ACC8[];
-extern s32 D_800BE9E4;
 
 void func_15154C90(u8 *arg0) {
     s32 index;
@@ -89,23 +88,6 @@ typedef struct Game182140Sprite {
     u8 unk_68;
 } Game182140Sprite;
 
-typedef struct Game182140View {
-    u8 unk_00[0x14];
-    f32 scaleX;
-    f32 scaleY;
-    u8 unk_1C[0x18];
-    f32 offsetX;
-    f32 offsetY;
-    u8 unk_3C[0x144];
-} Game182140View;
-
-typedef struct Game182140Texture {
-    u8 unk_00[6];
-    u16 width;
-    u16 height;
-    u8 unk_0A[2];
-} Game182140Texture;
-
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
@@ -116,12 +98,6 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 D_80082FA4;
-extern Game182140Texture D_80090B60[];
-extern s32 D_800A4AC8[28][2];
-extern Game182140View *D_800BE628;
-extern u8 D_800C35EA[2];
-extern u32 D_800D2C9C;
 
 Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     s32 dsdx;
@@ -144,7 +120,7 @@ Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     s32 t;
     s16 red, green, blue, alpha;
     s16 red2, green2, blue2, alpha2;
-    Game182140View *view;
+    GameRenderView *view;
 
     sync = 1;
     view = &D_800BE628[D_80082FA4];
@@ -176,10 +152,10 @@ Gfx *func_15154D80(Gfx *gdl, Game182140Sprite *sprite, s16 player) {
     gdl = func_1513F4E4(gdl, sprite->unk_47, &sync);
     gdl = func_15142FBC(gdl, sprite->mode | D_800D2C9C | 0x2000 | 0xC00 | sprite->unk_48 | sprite->unk_4C,
                         D_800A4AC8[sprite->blend][0] | D_800A4AC8[sprite->blend][1], &sync);
-    x = view->offsetX + sprite->x * view->scaleX;
-    y = view->offsetY + sprite->y * view->scaleY;
-    width = sprite->halfWidth * view->scaleX;
-    height = sprite->halfHeight * view->scaleY;
+    x = view->center_x + sprite->x * view->unk_14;
+    y = view->center_y + sprite->y * view->unk_18;
+    width = sprite->halfWidth * view->unk_14;
+    height = sprite->halfHeight * view->unk_18;
     xl = (x - width) * 4.0f;
     yl = (y - height) * 4.0f;
     xh = (x + width) * 4.0f;
@@ -263,7 +239,6 @@ void *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4,
     *(u8 *)((u8 *)arg0 + 0x68) |= arg1;
     return arg0;
 }
-extern void (*D_8008AD04[])(void *, s32, u8);
 
 void func_15155564(void *arg0, s32 arg1, u8 arg2) {
     void (*temp_v0)(void *, s32, u8);
@@ -279,8 +254,7 @@ typedef struct Game1555Pair {
 
 extern Game1555Pair D_800A6030;
 typedef struct Game182140Object {
-    u8 unk_00[0x8];
-    struct Game182140Object *next;
+    EffectLink link;
     u8 unk_0C[0x10 - 0xC];
     f32 x;
     f32 y;
@@ -289,12 +263,6 @@ typedef struct Game182140Object {
     u8 unk_20[0x2A - 0x20];
     u8 group;
 } Game182140Object;
-
-typedef struct Game182140Grid {
-    Game182140Object *lists[104];
-} Game182140Grid;
-
-extern Game182140Grid D_800DCE50[2];
 
 s32 func_151555AC(f32 *arg0, Game182140Extent *arg1, s32 *arg2, s32 arg3) {
     s32 j;
@@ -308,8 +276,8 @@ s32 func_151555AC(f32 *arg0, Game182140Extent *arg1, s32 *arg2, s32 arg3) {
         s32 found;
 
         for (index = 0; index < 2; index++) {
-            for (object = D_800DCE50[j].lists[pair.entries[index]]; object != 0; object = next) {
-                next = object->next;
+            for (object = (Game182140Object *)D_800DCE50[j][pair.entries[index]]; object != 0; object = next) {
+                next = (Game182140Object *)object->link.next;
                 i = arg3;
                 found = 0;
                 while (i > 0 && found == 0) {
@@ -348,7 +316,6 @@ void func_1515572C(s32 arg0, u8 arg1) {
     func_15169260(&sp18, 2, arg0, arg1);
 }
 
-extern Mtx D_80089470;
 typedef void (*Game182140Event)(void *, s32, u8);
 
 s32 func_15134CEC(void *);
@@ -393,7 +360,7 @@ Gfx D_8008AC98[] = {
     gsSPEndDisplayList(),
 };
 
-Game182140Callback D_8008ACC8[] = {
+s32 (*D_8008ACC8[])(u8 *, s8) = {
     NULL,
     (Game182140Callback)func_15134CEC,
     (Game182140Callback)func_1515B994,
@@ -410,7 +377,7 @@ Game182140Callback D_8008ACC8[] = {
     (Game182140Callback)func_150CFC60,
     (Game182140Callback)func_150FB2E0,
 };
-Game182140Event D_8008AD04[] = {
+void (*D_8008AD04[])(void *, s32, u8) = {
     NULL,
     (Game182140Event)func_1515B62C,
     NULL,

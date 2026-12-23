@@ -6,6 +6,7 @@
 #include "game_functions.h"
 #include "game_view.h"
 #include "game_vec.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_183640.c
@@ -134,8 +135,6 @@ void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4)
 void func_15156388(s32 arg0, u8 arg1, s32 arg2) {
     func_15156190((Game183640Spawn *)arg0, arg1, arg2, 0xFF, 0);
 }
-extern f32 D_800BE9A4;
-extern s32 D_800BE9E4;
 
 void func_151563B8(u8 *arg0) {
     s32 value;
@@ -206,7 +205,6 @@ Game183640Gfx *func_15142CF0(Game183640Gfx *, s32, s32, s32, s32, s32, s32, u8 *
 Game183640Gfx *func_15142FBC(Game183640Gfx *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern s32 D_800A4AC8[28][2];
 
 Game183640Gfx *func_151564F8(Game183640Gfx *gdl, void *arg1, s16 viewport) {
     f32 scale;
@@ -230,7 +228,7 @@ Game183640Gfx *func_151564F8(Game183640Gfx *gdl, void *arg1, s16 viewport) {
         func_10022EC0(beam->buffers[viewport], beam->vertexTemplate, 0x30);
         func_10022EC0(beam->buffers[viewport] + 0x30, beam->vertexTemplate, 0x30);
     }
-    eye = (Vec3f *)&D_800DBFF0[viewport].unk2F8;
+    eye = &D_800DBFF0[viewport].position;
     changed = 1;
     flags = beam->flags & 6;
     geometry = 0;
@@ -432,12 +430,6 @@ void func_151568F8(Game183640CombinedRecord *arg0, u8 arg1) {
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15156D24(void *, u8);
 
-typedef struct Game183640Point {
-    f32 x, y, z;
-    s32 value;
-} Game183640Point;
-extern Game183640Point D_800DCA30[3][10];
-
 typedef struct Game183640Light {
     u8 kind;
     s8 mode;
@@ -555,8 +547,6 @@ void func_15156FE4(void *arg0) {
     func_15156F94(arg0);
     func_15169824(arg0);
 }
-
-extern Mtx D_80089470;
 
 /*
  * This unit's complete .data section, one display list at

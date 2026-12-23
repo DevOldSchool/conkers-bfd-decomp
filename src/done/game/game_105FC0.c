@@ -58,14 +58,14 @@ void func_150D8B3C(void *, void *);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 func_151EF610(void);
 
-void func_150D8B88(void *arg0) {
+void func_150D8B88(struct127 *arg0) {
     Game105FC0Spawn spawn;
     void *object;
     Game105FC0Payload payload;
     Vec3f position;
-    void *entity;
+    struct126 *entity;
 
-    if (*(void **)((u8 *)arg0 + 0x31C) != 0) {
+    if (arg0->unk31C != 0) {
         if (D_800BE9F0 == 0xA) {
             func_1000D96C(0xA, 0x37, 0);
         }
@@ -73,7 +73,7 @@ void func_150D8B88(void *arg0) {
         payload.timer = 0;
         payload.flags = 1;
         payload.owner = arg0;
-        payload.kind = *(u8 *)((u8 *)arg0 + 0x3B);
+        payload.kind = arg0->unique_id;
         position = spawn.position;
         payload.first = position;
         payload.second = position;
@@ -86,8 +86,8 @@ void func_150D8B88(void *arg0) {
         payload.offset.y = 0.0f;
         payload.offset.z = 0.0f;
         payload.value38 = -16384.0f;
-        entity = *(void **)((u8 *)arg0 + 0x31C);
-        if (entity != 0 && *(u8 *)((u8 *)entity + 0x84) != 0) {
+        entity = arg0->unk31C;
+        if (entity != 0 && entity->unk84 != 0) {
             payload.flags &= 0xFFFE;
         }
         spawn.rate = 0x32;
@@ -564,7 +564,7 @@ s32 func_150D942C(Game105FC0State *arg0) {
 }
 
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-s32 func_15144B34(s32);
+Vec3f *func_15144B34(s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
@@ -597,7 +597,7 @@ Gfx *func_150D9C7C(u8 *arg0, Gfx *arg1, s16 arg2) {
     if (vtx == NULL) {
         return arg1;
     }
-    camera = (Vec3f *)func_15144B34(arg2);
+    camera = func_15144B34(arg2);
     flag = 1;
     arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80091238, 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
     arg1 = func_15142B7C(arg1, 0x220005, 0x1D0600);
@@ -785,7 +785,7 @@ void func_150DA50C(u8 *arg0, u8 *arg1, u8 arg2) {
 }
 void func_15147D64(void *, u8);
 
-void func_150DA5EC(void *arg0, f32 arg1) {
+void func_150DA5EC(struct127 *arg0, f32 arg1) {
     struct {
         void *object;
         u8 type;
@@ -793,7 +793,7 @@ void func_150DA5EC(void *arg0, f32 arg1) {
     } packet;
 
     packet.object = arg0;
-    packet.type = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.type = arg0->unique_id;
     packet.value = arg1;
     func_15147D64(&packet, 0x44);
 }

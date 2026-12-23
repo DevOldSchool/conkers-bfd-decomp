@@ -6,8 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_units_3D6F0_3FC30.md
  */
 
-extern struct Game1A48C0Effect *D_800DD410[2];
-
 void func_15012780(void) {
     s32 i;
 

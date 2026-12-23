@@ -36,14 +36,14 @@ void func_100226F0(void *, s32);
 void *func_10022EC0(void *, const void *, u32);
 s32 func_15083E90(u8, void *);
 
-void func_151B2060(void *arg0) {
+void func_151B2060(struct127 *arg0) {
     s32 id;
     Game1DF510Packet packet;
     u8 *object;
 
     if (arg0 != 0) {
         packet.field_0 = arg0;
-        packet.field_4 = *(u8 *)((u8 *)arg0 + 0x3B);
+        packet.field_4 = arg0->unique_id;
         id = func_15083E90(1, arg0);
         packet.field_8 = id;
         packet.field_C = 1;

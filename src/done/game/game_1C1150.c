@@ -17,7 +17,6 @@ void func_151C329C(f32 *, u8, s32);
 void func_151DC260(f32 *, void *, u8, u8, s32);
 void func_151DC484(f32 *, void *, u8, u8, s32);
 u32 func_10024770(void);
-extern s32 D_80043B40[508][2];
 void func_150A11C4(void *);
 s32 func_150A1DA0(struct127 *, struct178 *, s32);
 
@@ -410,8 +409,8 @@ void func_15194B1C(void *arg0) {
 }
 void func_15194B1C(void *);
 
-void func_15194B94(s32 arg0, void *arg1, s32 arg2) {
-    if (*(u8 *)((u8 *)arg1 + 4) == 0x53) {
+void func_15194B94(s32 arg0, struct127 *arg1, s32 arg2) {
+    if (arg1->id == 0x53) {
         func_151942B0(arg0, (s32)arg1, arg2);
         return;
     }
@@ -516,7 +515,7 @@ void func_15194E54(s32 arg0, Game1C1150Data *arg1, s32 arg2) {
 }
 void func_15182670(u8, u8, u8, u8, s16, u8, u8, s32);
 
-void func_15194EA8(s32 arg0, void *arg1, s32 arg2) {
+void func_15194EA8(s32 arg0, struct127 *arg1, s32 arg2) {
     struct {
         u32 sp2C;
         u8 pad30[7];
@@ -524,11 +523,11 @@ void func_15194EA8(s32 arg0, void *arg1, s32 arg2) {
     } locals;
 
     locals.sp37 = 0;
-    if (*(void **)((u8 *)arg1 + 0x318) != 0) {
+    if (arg1->camera != 0) {
         locals.sp2C = func_150ADA20();
         func_15182670(0xFF, 0xFF, 0xFF, 0xFF,
                       (func_150ADA20() % 11U) + 0x23,
-                      *(u8 *)((u8 *)*(void **)((u8 *)arg1 + 0x318) + 0x23D),
+                      arg1->camera->unk23D,
                       0xFF, 1);
     }
     func_15194BF0(arg0, arg1, &locals.sp37);
@@ -620,12 +619,12 @@ void func_15194FF4(s32 arg0, s32 arg1, u8 arg2) {
             result = func_1518F51C((void *)arg1, 0, 250, (s8)first, (s8)second,
                                   8, (u8)enabled, (arg2 ? 12 : 0), 255, 1);
             if (result != 0 && arg2) {
-                u8 *state;
+                struct126 *state;
 
                 func_10022EC0((void *)(result + 0x90), &info, sizeof(info));
-                state = *(u8 **)(arg1 + 0x31C);
+                state = *(struct126 **)(arg1 + 0x31C);
                 if (state != 0) {
-                    state[0x1AC] = 1;
+                    state->unk_1AC = 1;
                 }
             }
         } else {
@@ -763,14 +762,14 @@ void func_15195650(u8 *arg0, s32 arg1, s32 arg2) {
     func_151B01B8(arg0, (void *) arg1);
     func_151B09BC(arg0, (u8 *)arg1, 0x3E8, 0xFF, 0);
 }
-void func_15195698(void *arg0, u8 *arg1, s32 arg2) {
-    if ((*(u8 *)(arg1 + 0x1CA) == 0) && (*(u8 *)(arg1 + 0x127) != 0xFF)) {
+void func_15195698(struct127 *arg0, struct127 *arg1, s32 arg2) {
+    if ((arg1->health == 0) && (arg1->unk127 != 0xFF)) {
         func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
-        func_15145A50(arg1);
+        func_15145A50((u8 *)arg1);
         func_1507CD64(arg1, 6);
     }
-    if (*(u8 *)((u8 *)arg0 + 4) == 0x47) {
-        *(s8 *)((u8 *)arg0 + 0x1CA) = 0;
+    if (arg0->id == 0x47) {
+        arg0->health = 0;
     }
 }
 

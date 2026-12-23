@@ -258,11 +258,13 @@ typedef struct Game1FA770Owner {
 } Game1FA770Owner;
 
 typedef struct Game1FA770Trail {
-    u8 unk_00[0x10];
+    EffectLink link;
+    u8 unk_0C[4];
     Vec3f position;
     u8 unk_1C[2];
     u16 flags;
-    u8 unk_20[5];
+    s32 unk_20;
+    u8 unk_24;
     u8 capacity;
     u8 unk_26[6];
     s8 count;
@@ -407,16 +409,11 @@ s32 func_151CDB94(void *arg0) {
     } while (i != *(s8 *)((u8 *)arg0 + 0x2E));
     return 1;
 }
-typedef struct Game1FA770TextureInfo {
-    u8 data[0xC];
-} Game1FA770TextureInfo;
-
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern Game1FA770TextureInfo D_80090B60[];
 
 /*
  * Draws the trail as a ribbon of quads, two vertices per particle.
@@ -575,29 +572,29 @@ typedef struct {
     u8 unkC[0x10];
 } Game1FA770TrailPoint;
 
-void func_151CE51C(void *arg0, void *arg1) {
+void func_151CE51C(struct127 *arg0, struct178 *arg1) {
     f32 position[3];
     f32 radius;
     f32 height;
-    u8 *obj;
+    Game1FA770Trail *obj;
 
-    obj = func_151CE634(*(s32 *)((u8 *)arg1 + 0x18));
+    obj = func_151CE634(arg1->unk_18.w);
     if (obj != 0) {
         func_1515C1A0(arg0, position, &radius, &height);
-        if (*(u16 *)(obj + 0x1E) & 8) {
+        if (obj->flags & 8) {
             f32 bottom;
             f32 level;
 
             bottom = position[1] - height;
-            if (*(s8 *)(obj + 0x2C) > 0) {
+            if (obj->count > 0) {
                 s32 index;
                 Game1FA770TrailPoint *points;
 
-                index = *(s8 *)(obj + 0x2E) - 1;
+                index = obj->head - 1;
                 if (index < 0) {
-                    index = obj[0x25] - 1;
+                    index = obj->capacity - 1;
                 }
-                points = *(Game1FA770TrailPoint **)(obj + 0x94);
+                points = (Game1FA770TrailPoint *)obj->particles;
                 level = points[index].position[1];
             } else {
                 return;
@@ -610,11 +607,11 @@ void func_151CE51C(void *arg0, void *arg1) {
             f32 level;
 
             top = position[1] + height;
-            if (*(s8 *)(obj + 0x2C) > 0) {
+            if (obj->count > 0) {
                 Game1FA770TrailPoint *points;
 
-                points = *(Game1FA770TrailPoint **)(obj + 0x94);
-                level = points[*(s8 *)(obj + 0x2D)].position[1];
+                points = (Game1FA770TrailPoint *)obj->particles;
+                level = points[obj->tail].position[1];
             } else {
                 return;
             }
@@ -624,20 +621,19 @@ void func_151CE51C(void *arg0, void *arg1) {
         }
     }
 }
-extern u8 D_800DCE50[];
 
 void *func_151CE634(s32 arg0) {
     u8 i;
     s32 j;
-    u8 *node;
+    EffectLink *node;
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            for (node = ((u8 **)&D_800DCE50[j * 0x1A0])[D_800A5760[i]]; node != 0; node = *(u8 **)(node + 8)) {
-                if (*(s32 *)(node + 0x20) == 0xB) {
-                    u8 *owner = *(u8 **)(node + 0x98);
+            for (node = D_800DCE50[j][D_800A5760[i]]; node != 0; node = node->next) {
+                if (((Game1FA770Trail *)node)->unk_20 == 0xB) {
+                    Game1FA770Owner *owner = ((Game1FA770Trail *)node)->owner;
 
-                    if (arg0 == *(s32 *)(owner + 0x48)) {
+                    if (arg0 == owner->id) {
                         return node;
                     }
                 }

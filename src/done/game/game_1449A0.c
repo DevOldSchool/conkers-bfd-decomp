@@ -63,6 +63,6 @@ f32 func_15117518(void *, f32);
 void func_15117770(f32 *arg0) {
     *arg0 = func_15117518(arg0, *arg0);
 }
-void func_15117798(u8 *arg0) {
-    *(f32 *)(arg0 + 8) = func_15117518(arg0, *(f32 *)(arg0 + 8));
+void func_15117798(PlacedObject *arg0) {
+    arg0->angleZ = func_15117518(arg0, arg0->angleZ);
 }

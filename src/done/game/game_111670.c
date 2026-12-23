@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_111670.c
@@ -9,7 +10,6 @@
 
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
-extern void *D_800DBFF0;
 
 void func_150E41C0(void) {
     s32 x;
@@ -22,15 +22,15 @@ void func_150E41C0(void) {
     f32 cosine;
     f32 angle;
 
-    x = (s32)*(f32 *)((u8 *)D_800DBFF0 + 0x2F8);
-    y = (s32)*(f32 *)((u8 *)D_800DBFF0 + 0x2FC);
-    z = (s32)*(f32 *)((u8 *)D_800DBFF0 + 0x300);
-    angle = *(f32 *)((u8 *)D_800DBFF0 + 0x398);
+    x = (s32)D_800DBFF0->position.x;
+    y = (s32)D_800DBFF0->position.y;
+    z = (s32)D_800DBFF0->position.z;
+    angle = D_800DBFF0->unk398;
     trig = func_15047D60(angle);
     cosine = func_15047C00(angle);
     horizontal = 500.0f * trig;
     depth = -500.0f * cosine;
-    angle = *(f32 *)((u8 *)D_800DBFF0 + 0x3A0);
+    angle = D_800DBFF0->unk3A0;
     trig = func_15047D60(angle);
     cosine = func_15047C00(angle);
     x = (s32)((f32)x + (zero + (depth * trig)));
@@ -148,10 +148,10 @@ void func_150E4550(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
             func_151C329C(position, 0xFF, 1);
         }
         if (arg6 != 0xFF) {
-            D_800D9963[arg6 * 0x1C] = 100;
+            D_800D9960[arg6].chance = 100;
         }
     } else if (arg6 != 0xFF) {
-        D_800D9963[arg6 * 0x1C] = 0;
+        D_800D9960[arg6].chance = 0;
     }
     if (entry->object != 0) {
         u16 *size;
@@ -174,22 +174,6 @@ void func_150E4550(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     }
 }
 
-typedef struct GameE4928State {
-    u8 pad00[0x10];
-    s16 x;
-    u8 pad12[2];
-    s16 z;
-    u8 pad16[0xA];
-    u8 *buffers[2];
-    u8 pad28[0x18];
-    s32 material;
-    s32 *materials;
-    u8 pad48[8];
-    u16 radius;
-    u8 pad52[6];
-    u16 firstSurface;
-} GameE4928State;
-
 typedef struct GameE4928Vertex {
     s16 x, y, z;
     u8 other[10];
@@ -201,24 +185,15 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1510F800(s32);
 s32 func_151EF610(void);
 void func_1511490C(void *, void *);
-typedef struct GameE4928Surface {
-    s32 height;
-    u32 *vertexOffsets;
-    u8 *vertices;
-    s32 owner;
-} GameE4928Surface;
 
-extern GameE4928Surface D_800D3300[];
-extern s32 D_800DBEF4;
-
-void func_150E4928(GameE4928State *arg0) {
+void func_150E4928(PlacedObject *arg0) {
     s16 selectedIndex;
     s32 attempts;
     s32 count;
     s32 bestHeight;
     GameE4928Vertex *vertices[3];
     // RULE-EXCEPTION: uninitialised read, selected stays unset when no surface beats -0x800000; the reference reads $s2 (beqz at 0x150E4B5C) and initialising it inserts move $s2,$zero at 0x150E4A88 (scores 200)
-    u32 *selected;
+    s16 *(*selected)[3];
     s32 x;
     s32 index;
     s32 z;
@@ -230,7 +205,7 @@ void func_150E4928(GameE4928State *arg0) {
     f32 matrix[16];
 
     height = D_800A1128;
-    index = (s32)((u32)arg0 - (u32)D_800DBEF4) / 160;
+    index = arg0 - D_800DBEF4;
     attempts = 5;
     if (index < D_800DBEF0 && index >= 0) {
         selectedIndex = index;
@@ -240,9 +215,9 @@ void func_150E4928(GameE4928State *arg0) {
         while (attempts != 0) {
             x = arg0->x;
             z = arg0->z;
-            if (arg0->radius != 0) {
-                x += (func_151EF610() % arg0->radius) * 2 - arg0->radius;
-                z += (func_151EF610() % arg0->radius) * 2 - arg0->radius;
+            if (arg0->width != 0) {
+                x += (func_151EF610() % arg0->width) * 2 - arg0->width;
+                z += (func_151EF610() % arg0->width) * 2 - arg0->width;
             }
             count = func_150A43E0(x, z, 1, &selectedIndex);
             if (count != 0) {
@@ -250,7 +225,7 @@ void func_150E4928(GameE4928State *arg0) {
                 while (count--) {
                     if (bestHeight < D_800D3300[count].height) {
                         bestHeight = D_800D3300[count].height;
-                        selected = D_800D3300[count].vertexOffsets;
+                        selected = D_800D3300[count].tri;
                         height = (f32)bestHeight * 0.00390625f;
                     }
                 }
@@ -266,22 +241,22 @@ void func_150E4928(GameE4928State *arg0) {
 
             if (arg0->materials != NULL) {
                 // RULE-EXCEPTION: reuse, index holds the actor index and then the surface index (as in func_150E42F8); a separate surface local scores 152 (frame 0x128)
-                index = (s16 *(*)[3])selected - D_800DBE3C;
-                material = arg0->materials[index - arg0->firstSurface];
+                index = selected - D_800DBE3C;
+                material = arg0->materials[index - arg0->firstTriangle];
             } else {
                 material = arg0->material;
             }
             func_1511490C(matrix, arg0);
             if (selected != NULL) {
-                // RULE-EXCEPTION: in-place update, offset holds each vertex address in turn (addu $v0,$v0,$t0 at 0x150E4B84); vertices[n] = (GameE4928Vertex *)(arg0->buffers[D_800BE9C0] + selected[n]) scores 200
-                offset = selected[0];
-                offset += (u32)arg0->buffers[D_800BE9C0];
+                // RULE-EXCEPTION: in-place update, offset holds each vertex address in turn (addu $v0,$v0,$t0 at 0x150E4B84); vertices[n] = (GameE4928Vertex *)((u8 *)arg0->vertices[D_800BE9C0] + (s32)(*selected)[n]) scores 200
+                offset = (s32)(*selected)[0];
+                offset += (u32)arg0->vertices[D_800BE9C0];
                 vertices[0] = (GameE4928Vertex *)offset;
-                offset = selected[1];
-                offset += (u32)arg0->buffers[D_800BE9C0];
+                offset = (s32)(*selected)[1];
+                offset += (u32)arg0->vertices[D_800BE9C0];
                 vertices[1] = (GameE4928Vertex *)offset;
-                offset = selected[2];
-                offset += (u32)arg0->buffers[D_800BE9C0];
+                offset = (s32)(*selected)[2];
+                offset += (u32)arg0->vertices[D_800BE9C0];
                 vertices[2] = (GameE4928Vertex *)offset;
                 for (i = 0; i < 3; i++) {
                     func_150A7960(matrix, vertices[i]->x, vertices[i]->y,
@@ -292,7 +267,7 @@ void func_150E4928(GameE4928State *arg0) {
                     vertices[i] = &transformed[i];
                 }
                 // RULE-EXCEPTION: reuse, selected switches to the transformed triangle passed to func_150E4550; a separate surface local scores 353 (frame 0x128)
-                selected = (u32 *)vertices;
+                selected = (s16 *(*)[3])vertices;
             }
             func_150E4550((f32)x, height, (f32)z, 1, func_1510F8CC(material), (s32)selected, 0);
         }
@@ -357,7 +332,6 @@ void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 f32 func_150ADA68(void);
 void func_15049350();
 void func_150E5558(f32, f32, f32, f32, f32, f32, s32, s32);
-extern u8 D_800D9960[];
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 fabsf(f32);
@@ -417,8 +391,8 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         nz /= length;
         if (arg6 != 0xFF && fabsf(ny) < 0.9f) {
             func_150440A0(matrix, 0.0f, 0.0f, 0.0f, nx, ny, nz, 0.0f, 1.0f, 0.0f);
-            func_150A7960(matrix, 0.0f, 0.0f, 1.0f, (f32 *)(D_800D9960 + arg6 * 0x1C + 0x10),
-                          (f32 *)(D_800D9960 + arg6 * 0x1C + 0x14), (f32 *)(D_800D9960 + arg6 * 0x1C + 0x18));
+            func_150A7960(matrix, 0.0f, 0.0f, 1.0f, &D_800D9960[arg6].normal[0],
+                          &D_800D9960[arg6].normal[1], &D_800D9960[arg6].normal[2]);
         } else {
             noMatrix = 1;
         }
@@ -426,7 +400,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         noMatrix = 1;
     }
     if (arg6 != 0xFF && noMatrix != 0) {
-        D_800D9963[arg6 * 0x1C] = 0;
+        D_800D9960[arg6].chance = 0;
     }
     if (skip != 0) {
         return;

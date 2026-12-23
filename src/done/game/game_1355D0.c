@@ -7,8 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-struct Blood36C3CActor;
-void func_15136C3C(struct Blood36C3CActor *, u8, u8, u8, u8, u8, u8, s32);
+void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
 
@@ -31,7 +30,7 @@ typedef struct Game1355D0Packet {
     f32 field38;
 } Game1355D0Packet;
 
-void func_15108120(void *arg0, u8 arg1, s32 arg2) {
+void func_15108120(struct127 *arg0, u8 arg1, s32 arg2) {
     Vec3f target;
     Vec3f source;
     Game1355D0Packet packet;
@@ -39,12 +38,12 @@ void func_15108120(void *arg0, u8 arg1, s32 arg2) {
     {
         s16 r;
 
-        target.x = *(f32 *)((u8 *)arg0 + 0x14);
-        target.y = *(f32 *)((u8 *)arg0 + 0x18);
-        target.z = *(f32 *)((u8 *)arg0 + 0x1C);
-        source.x = *(f32 *)((u8 *)arg0 + 0x14);
-        source.y = *(f32 *)((u8 *)arg0 + 0x18) + 30.0f;
-        source.z = *(f32 *)((u8 *)arg0 + 0x1C);
+        target.x = arg0->x_position;
+        target.y = arg0->y_position;
+        target.z = arg0->z_position;
+        source.x = arg0->x_position;
+        source.y = arg0->y_position + 30.0f;
+        source.z = arg0->z_position;
         r = (func_150ADA20() % 201U) + 0x1F4;
         func_150E83AC(&target, r, arg1, arg2);
     }

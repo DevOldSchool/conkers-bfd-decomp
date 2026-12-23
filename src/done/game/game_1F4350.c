@@ -35,7 +35,7 @@ typedef struct {
 } Game1F4350Packet;
 
 
-void func_151C6EA0(u8 *arg0, u8 arg1, s32 arg2) {
+void func_151C6EA0(struct127 *arg0, u8 arg1, s32 arg2) {
     Game1F4350Packet packet;
     void *result;
 
@@ -69,7 +69,7 @@ void func_151C6EA0(u8 *arg0, u8 arg1, s32 arg2) {
     packet.field6E = 1;
     packet.field50 = 0.0f;
     packet.field70 = arg0;
-    packet.field74 = arg0[0x3B];
+    packet.field74 = arg0->unique_id;
     packet.field76 = 1;
     packet.field78 = 0xFF;
     packet.field7C = 0;
@@ -81,10 +81,10 @@ void func_151C6EA0(u8 *arg0, u8 arg1, s32 arg2) {
 s32 func_15142A5C(void *);          /* extern */
 
 s32 func_151C7038(void *arg0) {
-    void *target;
+    struct127 *target;
 
     target = *(void **)((u8 *)arg0 + 0x7C);
-    if (*(u16 *)((u8 *)target + 0x84) != 0xE9) {
+    if (target->unk84.uh != 0xE9) {
         return 0;
     }
     if (func_15142A5C(target) != 0) {
@@ -93,7 +93,7 @@ s32 func_151C7038(void *arg0) {
         *(s32 *)((u8 *)arg0 + 0x60) &= ~0x20000;
     }
     {
-        f32 value = *(f32 *)((u8 *)target + 0x4C) * 35.0f;
+        f32 value = target->animation_speed * 35.0f;
 
         if (value > 255.0f) {
             value = 255.0;

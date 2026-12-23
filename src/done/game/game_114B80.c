@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_114B80.c
@@ -113,13 +114,12 @@ typedef struct Game114B80CurveHeader {
 
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
-void func_1512D748(void *, s32, s32);
+void func_1512D748(struct108 *, s32, s32);
 f32 func_15142A80(f32);
 f32 func_15142AC0(f32);
 f32 func_15142B04(f32);
 f32 func_15142B44(f32);
 void *func_151D8868(s8 *, s32, u8, s32);
-extern s32 D_800DBFF0;
 
 void *func_150E7994(s16 arg0, f32 arg1, u8 arg2, s32 arg3) {
     void *result;
@@ -135,7 +135,7 @@ void *func_150E7994(s16 arg0, f32 arg1, u8 arg2, s32 arg3) {
     if (arg0 < 2) {
         return NULL;
     }
-    func_1512D748((void *)(D_800BE9E8 * 0x9A0 + D_800DBFF0), 0, 1);
+    func_1512D748(&D_800DBFF0[D_800BE9E8], 0, 1);
     cue.kind = 1;
     cue.duration = func_150ADA20() % 11U + 0x1E;
     cue.field4 = 8;
@@ -426,7 +426,7 @@ void func_150E8470(void *arg0) {
         packet.field1A = 0xAA;
         packet.field1C = 0xFF;
         packet.field24 = D_800A1370;
-        packet.position = *(Vec3f *)state;
+        packet.position = state->position;
         speedScale = 0.001f;
         packet.x3C = 0.0f;
         packet.y40 = 0.0f;

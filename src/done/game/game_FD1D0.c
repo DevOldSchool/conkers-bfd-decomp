@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_FD1D0.c
@@ -217,7 +218,6 @@ void func_150D0134(u8 arg0, u8 *arg1, s16 arg2, u8 arg3, s32 arg4) {
         func_10022EC0(object->field_48, &slot.value, 1);
     }
 }
-extern s32 D_800BE9E4;
 
 s32 func_150D01A0(GameFD1D0State *arg0) {
     GameFD1D0TextCursor *text = &arg0->text;
@@ -263,7 +263,6 @@ void func_150D02B4(u8 arg0, u8 *arg1, s16 arg2, u8 arg3, s32 arg4) {
         func_10022EC0(object->field_48, &packet, sizeof(packet));
     }
 }
-extern f32 D_800BE9A4;
 
 s32 func_150D032C(GameFD1D0State *arg0) {
     GameFD1D0TextCursor *view;

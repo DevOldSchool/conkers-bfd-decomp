@@ -6,14 +6,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-extern u8 *D_800B0DF0;
-
 void func_15000940(s32 arg0) {
     s32 i;
     s32 j;
     s32 idx;
 
-    idx = D_800B0DF0[0x29];
+    idx = D_800B0DF0->unk_29;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 3; j++) {
             D_800D9E70[i][j] = 0;

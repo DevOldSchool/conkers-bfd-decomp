@@ -3,6 +3,14 @@
 
 /* Base types come from the pinned SDK (lib/ultralib), so SDK headers can be included. */
 #include "../lib/ultralib/include/PR/ultratypes.h"
+#include <PR/os_cont.h>
+#include "game_vec.h"
+
+/* PlacedObject holds display lists and vertices; IDO needs the F3DEX2 command set selected first. */
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
 
 /*
  * Shared structure layouts used by matched game C.
@@ -12,7 +20,6 @@
  */
 
 typedef struct struct108 struct108;
-typedef struct struct124 struct124;
 typedef struct struct127 struct127;
 typedef struct struct216 struct216;
 typedef struct struct255 struct255;
@@ -61,32 +68,6 @@ typedef struct {
     u8  unk3D;
 } struct102;
 
-struct struct124 {
-    struct124* unk0;
-    u8 unk4;
-    s8 unk5;
-    s8 unk6;
-    s8 unk7;
-    s32 unk8;
-    s16 unkC;
-    s16 unkE;
-    s32 unk10;
-    u8  pad14[0x3];
-    u8  unk17;
-    s16 unk18;
-    s16 unk1A;  // used
-    s16 unk1C;  // used
-    s16 unk1E;  // used
-    s16 unk20;
-    s16 unk22;  // used
-    s16 unk24;  // used
-    s16 unk26;  // used
-    union {
-        struct UBYTES4 i;
-        struct FLOAT f;
-    } data;
-};
-
 typedef struct {
     u8  pad0[0x8];
     s16 unk8;
@@ -131,7 +112,10 @@ typedef struct {
     s16 unk66;
     u8  pad68[0x3];
     u8  unk6B;
-    u8  pad6C[0x8];
+    s16 unk_6C;
+    s16 unk_6E;
+    s16 unk_70;
+    u8  pad72[0x2];
     u8  unk_74;
     u8  unk75;
     u8  pad76[0x2];
@@ -181,7 +165,25 @@ typedef struct {
     u8  unk128;
     s8  unk129;
     s8  unk12A;
-    u8  pad12B[0x6A];
+    u8  unk_12B;
+    u16 unk_12C;
+    u8  pad12E[0x2];
+    Vec3f unk_130;
+    Vec3f unk_13C;
+    Vec3f unk_148;
+    u8  pad154[0xC];
+    Vec3f unk_160;
+    f32 unk_16C;
+    f32 unk_170;
+    f32 unk_174;
+    f32 unk_178;
+    f32 unk_17C;
+    f32 unk_180;
+    f32 unk_184;
+    f32 unk_188;
+    f32 unk_18C;
+    s32 unk_190;
+    u8  unk_194;
     u8  unk195;
     u8  pad196;
     u8  unk197;
@@ -189,32 +191,62 @@ typedef struct {
     u8  pad199;
     /* 0x19a */ u8  grenade_count;
     u8  unk19B;
-    u8  pad19C[0x2];
+    u16 unk_19C;
     u16 unk19E;
     u16 unk1A0;
-    u8  pad1A2[0x7];
+    u8  pad1A2[0x4];
+    u16 unk_1A6;
+    u8  pad1A8;
     u8  unk1A9;
     s16 unk1AA;
+    u8  unk_1AC;
+    u8  pad1AD[0x2];
+    s8  unk_1AF;
+    s8  unk_1B0;
+    u8  pad1B1[0x2];
+    u8  unk_1B3;
+    u8  pad1B4[0x4];
+    f32 unk_1B8;
+    f32 unk_1BC;
 } struct126;
 
-typedef struct {
-    u16 unk0;
-    u8  unk2;
-    u8  unk3;
-    u8  unk4;
-    u8  pad5[0x9];
-    u8  unkE;
-    u8  unkF;
-    u8  pad10[0x8];
-    s32 unk18;
-    u8  unk1C[0x4];
-    f32 unk20;
-    f32 unk24;
-} struct129;
-
-typedef struct {
-    u8 pad[0xEC];
-} struct150;
+/*
+ * One spawn record, 48 bytes. D_800D20FC holds D_800D2100 of them: five for the players, then bank 0E's list of
+ * the current scene. func_15082A44 builds an actor from one and keeps its address in struct127.unk144.
+ * Evidence: docs/evidence/data-layout/us_spawn_records.md
+ */
+typedef struct SpawnRecord {
+    u16 spawnFlags;
+    u8  inactive;
+    u8  interactionState;
+    u8  kind;  // the actor's id
+    u8  unk_5;
+    s16 x;
+    s16 y;
+    s16 z;
+    u8  heading;
+    u8  unk_D;
+    u8  unk_E;
+    u8  unk_F;
+    u8  unk_10;
+    u8  unk_11;
+    u8  unk_12;
+    u8  unk_13;
+    s16 unk_14;
+    u8  unk_16[0x2];
+    s32 flags;  // the actor's unkF8
+    u8  unk_1C;
+    u8  unk_1D;
+    u8  unk_1E[0x2];
+    f32 xzScale;
+    f32 yScale;
+    u8  id;  // the actor's unique_id
+    u8  unk_29;
+    u16 unk_2A;  // radius
+    u16 unk_2C;
+    u8  unk_2E;
+    u8  unk_2F;
+} SpawnRecord;
 
 typedef struct {
     f32 unk0;
@@ -231,7 +263,16 @@ typedef struct {
     f32 unk10;
     u8  pad14[0x4];
     f32 unk18;
-} struct197;
+    u8  pad1C[0x1D];
+    s8  unk_39;
+    s16 unk_3A;
+    s16 unk_3C;
+    u8  pad3E[0x7];
+    u8  unk_45;
+    u8  pad46[0x1CF];
+    u8  unk_215;
+    u8  pad216[0x1CA];
+} struct197; // size: 0x3E0
 
 struct struct216 {
     u8 unk0;
@@ -445,7 +486,7 @@ struct struct127 {
     u8  unk13F;  // used; own index in the actor table
     u8  unk140;
     u8  pad141[0x3];
-    struct129 *unk144; // used
+    SpawnRecord *unk144; // used
     f32 unk148;
     /* 0x14C */ f32 xz_scale;
     /* 0x150 */ f32 y_scale;
@@ -634,7 +675,7 @@ struct struct127 {
     s32 unk2E8;
     s32 unk2EC;
     u8  pad2F0[0x4];
-    struct17 *unk_2F4;
+    void *unk_2F4;      // attached effects (func_1514EC1C adds, func_1514ECE0 finds); game_83300.c reads the head's first floats as a position
     u16 unk2F8;  // animation flags; wait animation?
     u8  unk2FA;  // visible
     u8  unk2FB;
@@ -654,141 +695,177 @@ struct struct127 {
     u8  pad329[0x3];
 };
 
+/* Blend of a view between two camera set-ups, part of struct108. */
+typedef struct CameraBlend {
+    u16 unk_0;  // 0 when no blend runs
+    Vec3f unk_4;
+    Vec3f unk_10;
+    f32 unk_1C;
+    f32 unk_20;
+    u8  pad24[0x4];
+    f32 unk_28;
+    f32 unk_2C;
+    u8  pad30[0x4];
+    f32 unk_34;
+    f32 unk_38;
+    f32 unk_3C;
+    u16 unk_40;
+} CameraBlend;
+
+/* Camera of one view; func_15005290 allocates one per view behind D_800DBFF0. */
 struct struct108 {
-                u16 unk0;
-                u16 unk2[0x15];
-    /* 0x02C */ s32 unk2C;
-    /* 0x030 */ struct150 *unk30;
-    /* 0x034 */ u8  pad34[0x50];
-    /* 0x084 */ s32 unk84;
-                s32 unk88;
-    /* 0x088 */ u8  pad8C[0x50];
+    /* 0x000 */ u16 unk0;
+    /* 0x002 */ u16 unk2[21];  // saved copies of unk0, one per slot; func_15123934 fills a slot and func_151239CC restores it
+    /* 0x02C */ s32 unk2C;  // mode, one bit each
+    /* 0x030 */ s32 unk30[21];
+    /* 0x084 */ s32 unk84;  // flags
+    /* 0x088 */ s32 unk88[21];
     /* 0x0DC */ s32 unkDC;
-                s32 unkE0;
-    /* 0x0E0 */ u8  padE4[0x50];
+    /* 0x0E0 */ s32 unkE0[21];
     /* 0x134 */ s32 unk134;
-                s32 unk138;
-    /* 0x138 */ u8  pad13C[0x50];
-    /* 0x18C */ f32 unk18C;      // used
-    /* 0x190 */ f32 unk190;      // used
+    /* 0x138 */ s32 unk138[21];
+    /* 0x18C */ f32 unk18C;
+    /* 0x190 */ f32 unk190;
     /* 0x194 */ f32 unk194;
-                f32 unk198;
+    /* 0x198 */ f32 unk198;
     /* 0x19C */ f32 unk19C;
     /* 0x1A0 */ f32 unk1A0;
-    /* 0x1A4 */ f32 unk1A4;
-    /* 0x1A8 */ f32 unk1A8;
+    /* 0x1A4 */ f32 unk1A4;  // value unk19C moves towards
+    /* 0x1A8 */ f32 unk1A8;  // value unk1A0 moves towards
     /* 0x1AC */ u8  pad1AC[0x8];
-    /* 0x1B4 */ s16 unk1B4;      // used
-    /* 0x1B6 */ u16 unk1B6[0x15]; // 0x15 * 2 => 0x1E0
+    /* 0x1B4 */ s16 unk1B4;
+    /* 0x1B6 */ s16 unk1B6[21];
     /* 0x1E0 */ s16 unk1E0;
-    /* 0x1E2 */ s16 unk1E2;
-    /* 0x1E4 */ u8  pad1E4[0x28];
-    /* 0x20C */ s16 unk20C[0x15];
+    /* 0x1E2 */ s16 unk1E2[21];
+    /* 0x20C */ s16 unk20C[21];  // slot in use
     /* 0x236 */ u8  pad236[0x2];
     /* 0x238 */ s32 unk238;
-    /* 0x23C */ u8  unk23C;
-    /* 0x23D */ u8  unk23D;
-    /* 0x23E */ u8  unk23E; // used
+    /* 0x23C */ u8  unk23C;  // no blending while set; counts down
+    /* 0x23D */ u8  unk23D;  // index of this view
+    /* 0x23E */ u8  unk23E;  // mode of the actor's extension, its unk78
     /* 0x23F */ u8  unk23F;
     /* 0x240 */ s32 unk240;
-    /* 0x244 */ s16 unk244;
-    /* 0x246 */ s16 pad246;
-    /* 0x248 */ s32 unk248;
+    /* 0x244 */ s16 unk244;  // index of a second actor, 0 if none
+    /* 0x246 */ u8  pad246[0x2];
+    /* 0x248 */ struct127 *unk248;  // that actor
     /* 0x24C */ f32 unk24C;
     /* 0x250 */ f32 unk250;
-    /* 0x254 */ u8  pad254[0x18];
+    /* 0x254 */ u8  pad254[0x4];
+    /* 0x258 */ f32 unk_258;
+    /* 0x25C */ f32 unk_25C;
+    /* 0x260 */ u8  pad260[0x4];
+    /* 0x264 */ f32 unk_264;
+    /* 0x268 */ u8  pad268[0x4];
     /* 0x26C */ f32 unk26C;
-    /* 0x270 */ s16 pad270;
+    /* 0x270 */ u8  pad270[0x2];
     /* 0x272 */ s16 unk272;
-    /* 0x274 */ u8  pad274[0x24];
-    /* 0x298 */ u16 unk298;
-    /* 0x29A */ u8  pad29A[0xA];
-    /* 0x2A4 */ f32 unk2A4;
-    /* 0x2A8 */ f32 unk2A8;
-    /* 0x2AC */ s32 unk2AC; // is this really s32?
-    /* 0x2B0 */ f32 unk2B0;
-    /* 0x2B4 */ f32 unk2B4;
-    /* 0x2B8 */ f32 unk2B8;
-    /* 0x2BC */ f32 unk2BC;
-    /* 0x2C0 */ f32 unk2C0;
-    /* 0x2C4 */ f32 unk2C4;
-    /* 0x2C8 */ s32 unk2C8;
-    /* 0x2CC */ s32 unk2CC;
-    /* 0x2D0 */ s32 unk2D0;
+    /* 0x274 */ s16 unk_274;
+    /* 0x276 */ u8  pad276[0x2];
+    /* 0x278 */ f32 unk_278;
+    /* 0x27C */ Vec3f unk_27C;
+    /* 0x288 */ Vec3f unk_288;
+    /* 0x294 */ u8  pad294[0x4];
+    /* 0x298 */ s16 unk298;
+    /* 0x29A */ u8  pad29A[0x2];
+    /* 0x29C */ f32 unk_29C;
+    /* 0x2A0 */ f32 unk_2A0;
+    /* 0x2A4 */ Vec3f unk2A4;  // target
+    /* 0x2B0 */ Vec3f unk2B0;  // position of the actor
+    /* 0x2BC */ Vec3f unk2BC;  // point looked at
+    /* 0x2C8 */ Vec3f unk2C8;  // previous unk2BC
     /* 0x2D4 */ u8  pad2D4[0xC];
-    /* 0x2E0 */ s32 unk2E0;
-    /* 0x2E4 */ s32 unk2E4;
-    /* 0x2E8 */ s32 unk2E8;
-    /* 0x2EC */ s32 unk2EC;
-    /* 0x2F0 */ s32 unk2F0;
-    /* 0x2F4 */ s32 unk2F4;
-    /* 0x2F8 */ f32 unk2F8; // struct ptr?
-    /* 0x2FC */ f32 unk2FC;
-    /* 0x300 */ f32 unk300;
-    /* 0x304 */ f32 unk304;
-    /* 0x308 */ f32 unk308;
-    /* 0x30C */ f32 unk30C;
-    /* 0x310 */ u8  pad310[0x38];
-    /* 0x348 */ f32 unk348;      // used
-    /* 0x34C */ f32 unk34C;      // used
+    /* 0x2E0 */ Vec3f unk2E0;  // saved unk2BC
+    /* 0x2EC */ Vec3f unk2EC;  // saved position
+    /* 0x2F8 */ Vec3f position;
+    /* 0x304 */ Vec3f unk304;  // previous position
+    /* 0x310 */ u8  pad310[0x34];
+    /* 0x344 */ f32 unk_344;
+    /* 0x348 */ f32 unk348;
+    /* 0x34C */ f32 unk34C;
     /* 0x350 */ u8  pad350[0x4];
     /* 0x354 */ f32 unk354;
-    /* 0x358 */ f32 unk358;
-    /* 0x35C */ f32 unk35C;
-    /* 0x360 */ u32 pad360;
+    /* 0x358 */ f32 unk358;  // previous unk35C
+    /* 0x35C */ f32 unk35C;  // floor
+    /* 0x360 */ f32 unk_360;
     /* 0x364 */ f32 unk364;
     /* 0x368 */ s16 unk368;
-    /* 0x36A */ u16 unk36A;
-    /* 0x36C */ u16 *unk36C;
-    /* 0x370 */ u8  pad370[0x4];
-    /* 0x374 */ f32 unk374;      // used
-    /* 0x378 */ u32 pad378;
-    /* 0x37C */ f32 unk37C;
-    /* 0x380 */ f32 unk380;
+    /* 0x36A */ u16 unk36A;  // buttons newly pressed
+    /* 0x36C */ OSContPad *unk36C;  // controls
+    /* 0x370 */ f32 unk_370;  // distance
+    /* 0x374 */ f32 unk374;
+    /* 0x378 */ u8  pad378[0x4];
+    /* 0x37C */ f32 unk37C;  // yaw, degrees
+    /* 0x380 */ f32 unk380;  // yaw less unk5E8
     /* 0x384 */ f32 unk384;
-    /* 0x388 */ f32 unk388;
+    /* 0x388 */ f32 unk388;  // pitch, degrees
     /* 0x38C */ f32 unk38C;
     /* 0x390 */ f32 unk390;
-    /* 0x394 */ s32 pad394;
-    /* 0x398 */ f32 unk398;
-    /* 0x39C */ f32 unk39C;
-    /* 0x3A0 */ f32 unk3A0;
-    /* 0x3A4 */ f32 pad3A4;
+    /* 0x394 */ u8  pad394[0x4];
+    /* 0x398 */ f32 unk398;  // unk388 in radians
+    /* 0x39C */ f32 unk39C;  // unk37C in radians
+    /* 0x3A0 */ f32 unk3A0;  // unk380 in radians
+    /* 0x3A4 */ f32 unk_3A4;
     /* 0x3A8 */ f32 unk3A8;
-    /* 0x3AC */ u8  pad3AC[0x20];
+    /* 0x3AC */ u8  pad3AC[0x8];
+    /* 0x3B4 */ f32 unk_3B4;
+    /* 0x3B8 */ f32 unk_3B8;
+    /* 0x3BC */ u8  pad3BC[0x4];
+    /* 0x3C0 */ Vec3f unk_3C0;
     /* 0x3CC */ s16 unk3CC;
-    /* 0x3CE */ u16 pad3CE;
-    /* 0x3D0 */ struct127 *unk3D0;
-    /* 0x3D4 */ struct126 *unk3D4;
-    /* 0x3D8 */ u8  pad3D8[0x8];
+    /* 0x3CE */ u8  pad3CE[0x2];
+    /* 0x3D0 */ struct127 *unk3D0;  // actor followed
+    /* 0x3D4 */ struct126 *unk3D4;  // extension of that actor
+    /* 0x3D8 */ u8  pad3D8[0x4];
+    /* 0x3DC */ f32 unk_3DC;
     /* 0x3E0 */ f32 unk3E0;
-    /* 0x3E4 */ u32 pad3E4;
+    /* 0x3E4 */ u8  pad3E4[0x4];
     /* 0x3E8 */ u8  unk3E8;
-    /* 0x3E9 */ u8  pad3E9[0xb];
+    /* 0x3E9 */ u8  pad3E9[0x3];
+    /* 0x3EC */ f32 unk_3EC;
+    /* 0x3F0 */ s16 unk_3F0;
+    /* 0x3F2 */ u8  pad3F2[0x2];
     /* 0x3F4 */ f32 unk3F4;
     /* 0x3F8 */ f32 unk3F8;
-    /* 0x3FC */ u8  pad3FC[0x1d0];
+    /* 0x3FC */ Vec3f unk_3FC;
+    /* 0x408 */ u8  pad408[0x1C4];
     /* 0x5CC */ f32 unk5CC;
-    /* 0x5D0 */ u32 pad5D0;
-    /* 0x5D4 */ s32 unk5D4;
+    /* 0x5D0 */ f32 unk_5D0;
+    /* 0x5D4 */ f32 unk5D4;
     /* 0x5D8 */ f32 unk5D8;
-    /* 0x5DC */ u8  pad5DC[0xC];
+    /* 0x5DC */ f32 unk_5DC;
+    /* 0x5E0 */ u8  pad5E0[0x8];
     /* 0x5E8 */ f32 unk5E8;
-    /* 0x5EC */ s32 pad5EC;
-    /* 0x5F0 */ s32 unk5F0;
-    /* 0x5F4 */ u8  pad5F4[0x6];
+    /* 0x5EC */ f32 unk_5EC;  // roll, degrees
+    /* 0x5F0 */ s32 unk5F0;  // flags
+    /* 0x5F4 */ u8  pad5F4[0x4];
+    /* 0x5F8 */ s16 unk_5F8;
     /* 0x5FA */ s16 unk5FA;
-    /* 0x5FC */ u16 unk5FC;
-    /* 0x5FE */ u16 unk5FE;
-    /* 0x600 */ u8  pad600[0x18];
-    /* 0x618 */ s32 unk618; // struct ptr
-    /* 0x61C */ u8  pad61C[0x48];
+    /* 0x5FC */ s16 unk5FC;
+    /* 0x5FE */ s16 unk5FE;
+    /* 0x600 */ u8  unk_600;
+    /* 0x601 */ u8  pad601[0x3];
+    /* 0x604 */ f32 unk_604;
+    /* 0x608 */ u8  pad608[0x4];
+    /* 0x60C */ f32 unk_60C;
+    /* 0x610 */ f32 unk_610;
+    /* 0x614 */ Vec3f *unk_614;
+    /* 0x618 */ Vec3f unk618;
+    /* 0x624 */ u8  pad624[0x4];
+    /* 0x628 */ s32 unk_628;
+    /* 0x62C */ f32 unk_62C;
+    /* 0x630 */ u8  pad630[0x10];
+    /* 0x640 */ s32 unk_640;
+    /* 0x644 */ s32 unk_644;
+    /* 0x648 */ s32 unk_648;
+    /* 0x64C */ u8  pad64C[0x10];
+    /* 0x65C */ f32 unk_65C;
+    /* 0x660 */ f32 unk_660;
     /* 0x664 */ f32 unk664;
     /* 0x668 */ f32 unk668;
     /* 0x66C */ f32 unk66C;
     /* 0x670 */ f32 unk670;
-    /* 0x674 */ f32 unk674;
-    /* 0x678 */ u8  pad678[0x4];
+    /* 0x674 */ f32 unk674;  // value unk670 moves towards
+    /* 0x678 */ f32 unk_678;
     /* 0x67C */ f32 unk67C;
     /* 0x680 */ u8  pad680[0x18];
     /* 0x698 */ s32 unk698;
@@ -796,52 +873,162 @@ struct struct108 {
     /* 0x6B0 */ s32 unk6B0;
     /* 0x6B4 */ u8  pad6B4[0x14];
     /* 0x6C8 */ s32 unk6C8;
-    /* 0x6CC */ u8  pad6CC[0x30];
-    /* 0x6FC */ s32 unk6FC; // struct pointer
-    /* 0x700 */ u8  pad700[0xC];
-                s16 unk70C;
-                s16 unk70E;
-                s16 unk710;
-                s16 unk712;
-                u8  pad714[0xC];
-                f32 unk720;
-                f32 unk724;
-                f32 unk728;
-                f32 unk72C;
-                u8  pad730[0xC];
+    /* 0x6CC */ s16 unk_6CC;
+    /* 0x6CE */ u8  pad6CE[0x22];
+    /* 0x6F0 */ f32 unk_6F0;
+    /* 0x6F4 */ f32 unk_6F4;
+    /* 0x6F8 */ f32 unk_6F8;
+    /* 0x6FC */ u32 unk6FC;
+    /* 0x700 */ s16 unk_700;
+    /* 0x702 */ u8  pad702[0x2];
+    /* 0x704 */ u32 unk_704;
+    /* 0x708 */ u8  pad708[0x4];
+    /* 0x70C */ s16 unk70C;
+    /* 0x70E */ s16 unk70E;
+    /* 0x710 */ s16 unk710;
+    /* 0x712 */ s16 unk712;
+    /* 0x714 */ s16 unk_714;
+    /* 0x716 */ s16 unk_716;
+    /* 0x718 */ u32 unk_718;
+    /* 0x71C */ u32 unk_71C;
+    /* 0x720 */ f32 unk720;
+    /* 0x724 */ f32 unk724;
+    /* 0x728 */ f32 unk728;
+    /* 0x72C */ f32 unk72C;
+    /* 0x730 */ s16 unk_730;
+    /* 0x732 */ u8  pad732[0x2];
+    /* 0x734 */ s32 unk_734;
+    /* 0x738 */ s32 unk_738;
     /* 0x73C */ s16 unk73C;
-    /* 0x73E */ u8  pad73E[0x42];
-                f32 unk780;
-                u8  pad784[0x30];
-    /* 0x7B4 */ f32 unk7B4; // used
-    /* 0x7B8 */ f32 unk7B8;
+    /* 0x73E */ u8  pad73E[0xE];
+    /* 0x74C */ f32 unk_74C;
+    /* 0x750 */ u8  pad750[0x4];
+    /* 0x754 */ f32 unk_754;
+    /* 0x758 */ u8  pad758[0x8];
+    /* 0x760 */ f32 unk_760;  // yaw while bit 0x100 of unk2C is set
+    /* 0x764 */ u8  pad764[0x10];
+    /* 0x774 */ f32 unk_774;
+    /* 0x778 */ u8  pad778[0x4];
+    /* 0x77C */ f32 unk_77C;
+    /* 0x780 */ f32 unk780;
+    /* 0x784 */ f32 unk_784;
+    /* 0x788 */ u8  pad788[0x4];
+    /* 0x78C */ u8  unk_78C;
+    /* 0x78D */ u8  pad78D[0x3];
+    /* 0x790 */ f32 unk_790;
+    /* 0x794 */ f32 unk_794;
+    /* 0x798 */ f32 unk_798;
+    /* 0x79C */ f32 unk_79C;
+    /* 0x7A0 */ f32 unk_7A0;
+    /* 0x7A4 */ u8  pad7A4[0xC];
+    /* 0x7B0 */ f32 unk_7B0;
+    /* 0x7B4 */ f32 unk7B4;  // time step
+    /* 0x7B8 */ s32 unk7B8;
     /* 0x7BC */ f32 unk7BC;
-    /* 0x7C0 */ u8  pad7C0[0x8];
-                s32 unk7C8;
-    /* 0x7CC */ s32 unk7CC;
-    /* 0x7D0 */ u8  pad7D0[0x14];
-                u8  unk7E4;
-                u8  pad7E5;
-                u16 unk7E6;
+    /* 0x7C0 */ f32 unk_7C0;
+    /* 0x7C4 */ u8  pad7C4[0x4];
+    /* 0x7C8 */ f32 unk7C8;
+    /* 0x7CC */ s32 unk7CC;  // timer
+    /* 0x7D0 */ f32 unk_7D0;
+    /* 0x7D4 */ f32 unk_7D4;
+    /* 0x7D8 */ f32 unk_7D8;
+    /* 0x7DC */ f32 unk_7DC;
+    /* 0x7E0 */ f32 unk_7E0;
+    /* 0x7E4 */ u8  unk7E4;
+    /* 0x7E5 */ u8  pad7E5;
+    /* 0x7E6 */ u16 unk7E6;
     /* 0x7E8 */ f32 unk7E8;
-    /* 0x7EC */ u32 pad7EC;
-    /* 0x7F0 */ u32 pad7F0;
-    /* 0x7F4 */ u16 unk7F4;
-    /* 0x7F6 */ u16 unk7F6;
-                f32 unk7F8;
-                f32 unk7FC;
-                f32 unk800;
-    /* 0x7F8 */ u8  pad814[0x68];
+    /* 0x7EC */ u8  pad7EC[0x8];
+    /* 0x7F4 */ CameraBlend unk7F4;
+    /* 0x838 */ f32 unk_838;
+    /* 0x83C */ f32 unk_83C;
+    /* 0x840 */ s16 unk_840;
+    /* 0x842 */ u8  pad842[0x2];
+    /* 0x844 */ f32 unk_844;
+    /* 0x848 */ u8  unk_848;
+    /* 0x849 */ u8  pad849;
+    /* 0x84A */ s16 unk_84A;
+    /* 0x84C */ u8  unk_84C;
+    /* 0x84D */ u8  unk_84D;
+    /* 0x84E */ u8  unk_84E;
+    /* 0x84F */ u8  unk_84F;
+    /* 0x850 */ s32 unk_850;
+    /* 0x854 */ f32 unk_854;
+    /* 0x858 */ f32 unk_858;
+    /* 0x85C */ f32 unk_85C;
+    /* 0x860 */ f32 unk_860;
+    /* 0x864 */ f32 unk_864;
+    /* 0x868 */ f32 unk_868;
     /* 0x86C */ f32 unk86C;
-    /* 0x870 */ s32 unk870; // struct pointer
-                f32 unk874;
-                f32 unk878;
-                f32 unk87C;
-    /* 0x874 */ u8  pad880[0x3C];
-    /* 0x8BC */ s32 unk8BC;
-    /* 0x8C0 */ u8  pad8C0[0x2D];
-                u8  unk8ED;
-                u8  pad8EE[0xB1];
+    /* 0x870 */ u8  unk870;  // 0 to 3, switched on in func_1512DEA4
+    /* 0x871 */ u8  pad871[0x3];
+    /* 0x874 */ f32 unk874;
+    /* 0x878 */ f32 unk878;
+    /* 0x87C */ f32 unk87C;
+    /* 0x880 */ u8  pad880[0x18];
+    /* 0x898 */ f32 unk_898;
+    /* 0x89C */ f32 unk_89C;
+    /* 0x8A0 */ u8  pad8A0[0x14];
+    /* 0x8B4 */ f32 unk_8B4;
+    /* 0x8B8 */ u8  unk_8B8;
+    /* 0x8B9 */ u8  unk_8B9;
+    /* 0x8BA */ u16 unk_8BA;
+    /* 0x8BC */ u16 *unk8BC;  // buffer of this view, D_800BE2B0
+    /* 0x8C0 */ u8  pad8C0[0x4];
+    /* 0x8C4 */ f32 unk_8C4;
+    /* 0x8C8 */ f32 unk_8C8;
+    /* 0x8CC */ f32 unk_8CC;
+    /* 0x8D0 */ s32 unk_8D0;
+    /* 0x8D4 */ f32 unk_8D4;
+    /* 0x8D8 */ f32 unk_8D8;
+    /* 0x8DC */ f32 unk_8DC;
+    /* 0x8E0 */ f32 unk_8E0;
+    /* 0x8E4 */ u8  unk_8E4;
+    /* 0x8E5 */ u8  pad8E5[0x3];
+    /* 0x8E8 */ s32 unk_8E8;
+    /* 0x8EC */ u8  unk_8EC;
+    /* 0x8ED */ u8  unk8ED;
+    /* 0x8EE */ u8  pad8EE[0x2];
+    /* 0x8F0 */ f32 unk_8F0;
+    /* 0x8F4 */ f32 unk_8F4;
+    /* 0x8F8 */ f32 unk_8F8;
+    /* 0x8FC */ f32 unk_8FC;
+    /* 0x900 */ f32 unk_900;
+    /* 0x904 */ f32 unk_904;
+    /* 0x908 */ f32 unk_908;
+    /* 0x90C */ f32 unk_90C;
+    /* 0x910 */ f32 unk_910;
+    /* 0x914 */ f32 unk_914;
+    /* 0x918 */ f32 unk_918;
+    /* 0x91C */ f32 unk_91C;
+    /* 0x920 */ u16 unk_920;
+    /* 0x922 */ u8  pad922[0x2];
+    /* 0x924 */ f32 unk_924;
+    /* 0x928 */ f32 unk_928;
+    /* 0x92C */ u8  unk_92C;
+    /* 0x92D */ u8  pad92D[0xB];
+    /* 0x938 */ f32 unk_938;
+    /* 0x93C */ f32 unk_93C;
+    /* 0x940 */ f32 unk_940;
+    /* 0x944 */ f32 unk_944;
+    /* 0x948 */ u8  unk_948;
+    /* 0x949 */ s8  unk_949;
+    /* 0x94A */ u8  pad94A[0x1A];
+    /* 0x964 */ f32 unk_964;
+    /* 0x968 */ f32 unk_968;
+    /* 0x96C */ f32 unk_96C;
+    /* 0x970 */ f32 unk_970;
+    /* 0x974 */ f32 unk_974;
+    /* 0x978 */ f32 unk_978;
+    /* 0x97C */ f32 unk_97C;
+    /* 0x980 */ f32 unk_980;
+    /* 0x984 */ f32 unk_984;
+    /* 0x988 */ f32 unk_988;
+    /* 0x98C */ f32 unk_98C;
+    /* 0x990 */ f32 unk_990;
+    /* 0x994 */ f32 unk_994;
+    /* 0x998 */ f32 unk_998;
+    /* 0x99C */ f32 unk_99C;
 };
 
 typedef struct {
@@ -870,9 +1057,6 @@ typedef struct {
 
 typedef struct {
     s32 unk0;
-} struct36;
-typedef struct {
-    s32 unk0;
     s32 unk4;
     s32 unk8;
     s32 unkC;
@@ -891,40 +1075,6 @@ typedef struct {
     s32 unk40;
 } struct37;
 
-
-typedef s32 OSIntMask;
-
-typedef struct {
-    f32 unk0;
-    f32 unk4;
-    f32 unk8;
-    char pad[0x174];
-} Cam180;
-
-typedef struct struct54 {
-    struct struct54 *unk0; /* used */
-    struct struct54 *unk4;
-    u32 unk8; /* used */
-    s32 unkC; /* used */
-    s32 unk10;
-    s8 unk14; /* used */
-    u8 unk15; /* used */
-    u8 unk16; /* used */
-} struct54;
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    f32 unk8;
-    u8  unkC[0x8];
-    f32 unk14;
-    f32 unk18;
-    f32 unk1C;
-    f32 unk20;
-    f32 unk24;
-    f32 unk28;
-    u8  pad2C[0x30];
-    f32 unk5C;
-} struct168;
 /* One trigger zone of the current level's zone table. The shape (unk_15 & 3) is 0 cylinder, 1 sphere, 2 box, 3 plane. */
 typedef struct struct178 {
     s16 unk0;  // x position
@@ -954,19 +1104,566 @@ typedef struct struct178 {
     f32 unk_2C;  // sine of the yaw
     f32 unk_30;  // cosine of the yaw
 } struct178;
-typedef struct {
-    u8  pad0[0x48];
-    u8  unk48;  // used
-    u8  pad49;
-    u8  pad4A;
-    u8  pad4B;
-    s32 unk4C; // used
-} struct132;
 
 /* One exponent of the packed 16-bit z-buffer format: z = base + (mantissa << shift). */
 typedef struct DepthEncoding {
     s32 shift;
     s32 base;
 } DepthEncoding;
+
+/* Camera placement of a cutscene, sent to a view as command 7, 8 or 10 (func_15128CB0). */
+typedef struct CameraPacket {
+    /* 0x00 */ s32 unk_0;  // 1: 0x20 to 0x28 are angles in degrees; 0 or 2: they are the target
+    /* 0x04 */ s32 unk_4;  // entry of D_800C35EA
+    /* 0x08 */ f32 unk_8;
+    /* 0x0C */ f32 unk_C;  // yaw in commands 8 and 10
+    /* 0x10 */ s32 unk_10;  // duration in command 10
+    /* 0x14 */ Vec3f position;
+    /* 0x20 */ f32 unk_20;  // target x, or roll
+    /* 0x24 */ f32 unk_24;  // target y, or pitch
+    /* 0x28 */ f32 unk_28;  // target z, or yaw
+    /* 0x2C */ f32 unk_2C;  // with a target: roll
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ f32 unk_34;
+} CameraPacket;
+
+/* Fixed camera placement; the camera resource read by func_15005290 is an array of these. */
+typedef struct CameraPoint {
+    /* 0x00 */ s16 x;
+    /* 0x02 */ s16 y;
+    /* 0x04 */ s16 z;
+    /* 0x06 */ u8  pad6[0x6];
+    /* 0x0C */ f32 pitch;
+    /* 0x10 */ f32 yaw;
+    /* 0x14 */ f32 roll;
+} CameraPoint;
+
+/* Camera shake of one view: four sine waves under one envelope. */
+typedef struct CameraShake {
+    /* 0x00 */ f32 frequency0;
+    /* 0x04 */ f32 frequency1;
+    /* 0x08 */ f32 frequency2;
+    /* 0x0C */ f32 frequency3;
+    /* 0x10 */ f32 rise_time;
+    /* 0x14 */ f32 fall_time;
+    /* 0x18 */ f32 hold_time;
+    /* 0x1C */ f32 release_time;
+    /* 0x20 */ f32 peak_level;
+    /* 0x24 */ f32 sustain_level;
+    /* 0x28 */ f32 elapsed;  // -1 after func_1512D6F0 resets the shake
+    /* 0x2C */ f32 amplitude;
+    /* 0x30 */ f32 threshold[4];
+    /* 0x40 */ f32 rate[4];
+    /* 0x50 */ s32 state;  // 5 when no shake runs; also reached as D_800DC310
+    /* 0x54 */ Vec3f offset;  // waves 0 to 2, a translation along the view's axes
+    /* 0x60 */ f32 roll;  // wave 3, half of it added to the roll
+    /* 0x64 */ s32 mode;
+} CameraShake;
+
+/*
+ * One placed object of the current level, 0xA0 bytes. func_150039E0 allocates D_800DBEF0 of them behind
+ * D_800DBEF4, the level's own placements first and D_800DBF98 extra ones last.
+ * unk_7C, unk_80 and unk_84 belong to the update callback, so their type depends on the object's kind.
+ */
+typedef struct PlacedObject {
+    f32 angleX;  // degrees
+    f32 angleY;
+    f32 angleZ;
+    void *model;  // NULL when a level model is shared
+    s16 x;
+    s16 y;
+    s16 z;
+    u16 vertexCount;
+    f32 yOffset;
+    Gfx *commands;
+    Vtx *vertices[2];  // one buffer per frame
+    Vtx *sourceVertices;
+    f32 scaleX;
+    f32 scaleY;
+    f32 scaleZ;
+    void (*update)(struct PlacedObject *);
+    union {
+        s32 w;
+        s16 h[2];
+    }   settings;  // packed parameters of the update callback
+    s32 material;  // surface flags of every triangle when materials is NULL
+    s32 *materials;  // surface flags per triangle
+    u8  unk_48[0x4];
+    u8  unk_4C;  // 0 drops the object at unk_94
+    u8  unk_4D;
+    u8  unk_4E;  // 3 has no transform of its own, 0x64 plus an actor index follows that actor
+    u8  flags;
+    u16 width;
+    u16 depth;
+    u16 modelIndex;  // 0x8000 marks a shared level model
+    u16 triangleCount;
+    u16 firstTriangle;  // in D_800DBE3C
+    s16 velocityX;
+    s16 velocityY;
+    s16 velocityZ;
+    f32 spinX;  // degrees
+    f32 spinY;
+    f32 spinZ;
+    u16 effectFlags;
+    u8  disabled;
+    u8  viewMask;  // one bit per view that shows the object; 0x40 calls update
+    u8  flags70;  // 8 removes the object; the upper nibble counts the objects drawn with it
+    u8  index;
+    u8  objectId;
+    u8  state;  // the lower two bits are the state, the others flags
+    u16 sound;
+    u8  unk_76[0x2];
+    void (*contact)(struct PlacedObject *, struct127 *);
+    union {
+        s32 w;
+        f32 f;
+        void *p;
+    }   unk_7C;
+    union {
+        s32 w;
+        f32 f;
+    }   unk_80;
+    union {
+        s32 w;
+        f32 f;
+    }   unk_84;
+    u16 fadeRange;
+    u8  alpha;
+    u8  viewAlpha[4];
+    u8  unk_8F;
+    u16 range;  // draw distance, 0 for the default
+    u8  unk_92;  // 0 ignores contacts by actors whose unk127 is 0xFF
+    u8  unk_93;
+    void *unk_94;  // made by func_1510D970
+    s32 unk_98;
+    s32 unk_9C;
+} PlacedObject;
+
+/* One music track of a scene. */
+typedef struct SceneMusicTrack {
+    s16 id;
+    u16 volume;
+    u16 fade;
+} SceneMusicTrack;
+
+/* The music settings of a scene, copied whole by func_150000B0. */
+typedef struct SceneMusic {
+    SceneMusicTrack tracks[2];
+    u8  mode;
+    u8  unk_D;
+} SceneMusic;
+
+/*
+ * Header of the current scene, the 76-byte first child of its bank 15 record (D_800B0DF0, set by func_15002FB4).
+ * Evidence: docs/evidence/data-layout/us_scene_headers.md
+ */
+typedef struct SceneHeader {
+    u16 unk_0;  // D_800D9B1C, the default draw distance of placed objects
+    u16 unk_2;  // D_800D9B20
+    u8  unk_4;
+    u8  color[3];
+    u8  mode;  // index into D_800891D8
+    u8  selection;  // index into D_800891BC
+    u8  initializer;  // index into D_80082D90, 0 for none
+    u8  updateCallback;  // index into D_8008CD04, 0 for none
+    u8  firstDrawCallback;  // index into D_8008CD74, 0 for none
+    u8  secondDrawCallback;  // index into D_8008CD7C, 0 for none
+    u8  unk_E;  // index into D_80082B40, 0 for none
+    u8  unk_F;  // index into D_80089670, 0 for none
+    u8  unk_10;  // index into D_8008CFFC
+    s8  unk_11;
+    u8  lookupCount;  // number of IDs in the record's second child
+    u8  unk_13;
+    u8  unk_14;  // 1 compares heights with threshold
+    u8  unk_15;
+    s16 threshold;
+    u16 unk_18;  // number of 14-byte records func_1500BEC0 allocates
+    u16 matrixCount;
+    u16 commandCount;  // display-list length, 0 for the default
+    u16 shadowLevel;
+    u8  unk_20;
+    u8  flags;
+    u8  unk_22[0x7];
+    u8  unk_29;  // index into D_800A2CD0
+    u8  unk_2A;
+    u8  unk_2B;
+    SceneMusic music;
+    s16 unk_3A;
+    s16 unk_3C;
+    s16 fogMode;
+    s16 unk_40;
+    u8  unk_42[4];
+    s8  unk_46;  // index into D_8008CC70, -1 for none
+    u8  unk_47[0x2];
+    u8  unk_49;  // index into D_80086004, 0 for none
+    u8  unk_4A;  // index into D_8008600C, 0 for none
+    u8  assetList;  // index into D_80082B20, 0 for none
+} SceneHeader;
+
+/* 0x10-byte node of the map's path network, D_800D2350[D_80087290].
+ * func_15086D48 finds a node by its id; an unused link is 0xFF. */
+typedef struct PathNode {
+    /* 0x0 */ s16 pos[3];
+    /* 0x6 */ u8 group; /* height band, see func_15085DA8 */
+    /* 0x7 */ u8 id;
+    /* 0x8 */ u8 radius;
+    /* 0x9 */ u8 links[5];
+    /* 0xE */ u8 type;
+    /* 0xF */ u8 unk_F;
+} PathNode;
+
+/* Per-model defaults, D_800D1C90[model]: bank 0x11's first relocated pointer,
+ * 0x10 bytes into its block (func_15084558 steps back to free it). */
+typedef struct ModelDescriptor {
+    /* 0x00 */ s16 unk_00; /* height of the box on matrix unk_26 */
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ u8 linkedCount; /* models listed in D_80086CAC[linkedList], 0 for the model alone */
+    /* 0x05 */ u8 linkedList;
+    /* 0x06 */ s16 unk_06;
+    /* 0x08 */ u8 choices[2][3];
+    /* 0x0E */ u16 radius;
+    /* 0x10 */ s16 height;
+    /* 0x12 */ u8 unk_12;
+    /* 0x13 */ u8 unk_13;
+    /* 0x14 */ s16 unk_14;
+    /* 0x16 */ u8 unk_16;
+    /* 0x17 */ u8 cone;
+    /* 0x18 */ u8 minSpeed;
+    /* 0x19 */ u8 maxTurn;
+    /* 0x1A */ s16 unk_1A;
+    /* 0x1C */ s16 unk_1C;
+    /* 0x1E */ s16 unk_1E;
+    /* 0x20 */ s16 unk_20;
+    /* 0x22 */ s16 unk_22;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 unk_26; /* matrix index */
+    /* 0x27 */ u8 unk_27; /* matrix index */
+    /* 0x28 */ u8 flags;
+    /* 0x29 */ u8 unk_29;
+    /* 0x2A */ u16 unk_2A;
+    /* 0x2C */ s8 yawMin;
+    /* 0x2D */ s8 yawMax;
+    /* 0x2E */ s8 pitchMax;
+    /* 0x2F */ s8 pitchMin;
+    /* 0x30 */ s8 unk_30; /* depth of the box on matrix unk_26 */
+    /* 0x31 */ u8 unk_31[2];
+    /* 0x33 */ s8 unk_33;
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ u8 unk_38; /* added to linkedCount */
+    /* 0x39 */ u8 unk_39;
+    /* 0x3A */ u8 unk_3A; /* half width of the box on matrix unk_26 */
+    /* 0x3B */ u8 unk_3B;
+    /* 0x3C */ u8 unk_3C;
+    /* 0x3D */ u8 unk_3D;
+    /* 0x3E */ u16 unk_3E;
+} ModelDescriptor;
+
+/* 0xC-byte texture entry of a bank-01 model, D_800C5338[model][D_800C5628[model]].
+ * func_1503DC3C loads each textureId and stores the result in address; values
+ * below 0x10000000 have not been loaded yet. */
+typedef struct ModelTexture {
+    /* 0x0 */ u32 address;
+    /* 0x4 */ s32 textureId;
+    /* 0x8 */ u16 width;
+    /* 0xA */ u16 height;
+} ModelTexture;
+
+/* 8-byte animation route, D_800D1588[model][D_800C5A90[model]]; a route whose
+ * unk_0 is 0x3E7 ends the table (func_1503D484). A 0x10-byte header precedes
+ * the table (func_1503D660): script entries, a second pointer, animation
+ * records and the records' byte size. */
+typedef struct AnimationRoute {
+    /* 0x0 */ u16 unk_0;
+    /* 0x2 */ u16 unk_2;
+    /* 0x4 */ s32 events; /* relocated from an offset, 0 for none */
+} AnimationRoute;
+
+/* 8-byte spatial records: an origin/bounds prefix and indexed points.
+ * The final halfword is metadata, not padding: func_150611E8 reads it with
+ * lhu as a path node's speed (0 selects a default), and in the prefix record
+ * it is a radius (func_1505693C). */
+typedef struct GameSpatialPoint {
+    s16 x, y, z;
+    u16 unk_6;
+} GameSpatialPoint;
+
+/* One texture: where its image comes from, its size and its format. */
+typedef struct TextureSource {
+    union {
+        u32 id;         // a texture id when below 0x10000000,
+        u32 *table;     // otherwise a table of them, one per frame
+    } image;
+    u8  frames;
+    u8  pad5;
+    u16 width;
+    u16 height;
+    u8  format;         // G_IM_FMT_*; 5 is an RGBA image followed by a 4-bit intensity plane
+    u8  size;           // G_IM_SIZ_*
+} TextureSource;
+
+/* One of the four wave surfaces: 40 samples across, pushed down by the actors on them. */
+typedef struct WaveSurfacePreset {
+    f32 force;
+    f32 damping;
+    f32 scale;          // 1 / minZ; local z times this times 40 is the sample index
+    s16 minZ;           // the surface covers minZ to 0 by 0 to maxX
+    s16 maxX;
+    s16 yaw;
+    s16 placement;      // index into the placements at D_800DBEF4
+    s16 edgeHeight;     // initial height of the last sample
+    s8  push;           // what one actor adds to the sample below it
+    u8  timer;          // no new sound while nonzero; counts down in each of the three passes while the surface is calm
+} WaveSurfacePreset;
+
+/* One loose part of an actor's model, moving on its own. */
+typedef struct DetachedPart {
+    f32 startPos[3];
+    f32 startRot[3];
+    f32 startScale[3];
+    f32 pos[3];
+    f32 rot[3];         // degrees
+    f32 scale[3];
+    f32 velocity[3];
+    f32 spin[3];
+    f32 gravity;        // added to velocity[1]
+    u8  active;
+    u8  pad65[3];
+} DetachedPart;
+
+/* The loose parts of one actor. */
+typedef struct DetachedPartSlot {
+    DetachedPart *parts;
+    u32 mask[2];        // the parts to detach, one bit per bone
+    s16 timer;
+    u8  kind;           // row of the part tables in game_6B320.c
+    u8  state;          // 0 is off, 1 moving, 2 requested (stays 2 until the actor has its matrices)
+} DetachedPartSlot;
+
+/* The start of every effect object; the payload follows. func_15167A68 fills it in and puts the byte at 0x0C after it. */
+typedef struct EffectLink {
+    u8  type;           // index into the class table D_8008B4A8
+    u8  group;          // 0 or 1
+    u8  pad2[2];
+    struct EffectLink *prev;
+    struct EffectLink *next;
+} EffectLink;
+
+/* Match counters of one player, part of MenuState. */
+typedef struct MenuPlayerStats {
+    s16 unk_00;
+    u8  pad02[0x2];
+    s16 unk_04;
+    s16 unk_06;
+    s16 unk_08;
+    s16 unk_0A;
+} MenuPlayerStats;
+
+/* State of the menu camera, the menu pages and the match being set up, D_8008FDD4 points to it. */
+typedef struct MenuState {
+    f32 turn;  // 0 to 1, progress between two stops
+    f32 turnSpeed;
+    f32 travel;  // 0 to 1, progress towards the page; the page fades in from 0.5
+    f32 travelSpeed;
+    f32 sway;
+    f32 swayDir[3];
+    u16 buttons;  // of the first player
+    u16 playerButtons[4];
+    s8  route;
+    s8  stop;
+    s8  page;  // page of the nearest stop
+    s8  unk_2D;  // stop the page was taken from
+    s8  stickX[4];
+    s8  stickY[4];
+    s8  holdX[4];  // time the stick has been held
+    s8  holdY[4];
+    s8  mode;  // 0 main menu, 1 match setup
+    s8  unk_3F;  // screen of the match setup
+    s8  unk_40;  // copy of unk_3F
+    s8  cursor;
+    s8  rules;  // index of the chosen rules in D_800AB68C
+    s8  unk_43;
+    s8  unk_44;
+    u8  pad45;
+    s16 scores[16];
+    MenuPlayerStats players[4];
+} MenuState;
+
+/* One player's match values, written by func_15085710 and read by func_150859AC. */
+typedef struct PlayerRecord {
+    s32 unk_00;
+    s32 unk_04;
+    s8  unk_08;
+    s8  unk_09;
+    u8  unk_0A;
+    u8  pad0B;
+    s32 unk_0C;
+    u8  pad10[0xC];
+} PlayerRecord;
+/* The player block at D_800D2138, cleared as one unit of 0x20C bytes. */
+typedef struct PlayerState {
+    s32 unk_00;  // 1 to 4, selects an entry of D_80087280
+    PlayerRecord records[16];
+    u8  pad1C4[0x44];
+    u16 playerMask;  // one bit per player; code also reaches it as D_800D2340
+} PlayerState;
+
+struct Game13AAE0ValueList;
+/* Start of a loaded model with two poses. */
+typedef struct ModelResource {
+    Vtx *upVertices;
+    u8  pad04[0x4];
+    Vtx *downVertices;
+    u8  pad0C[0x4];
+    Gfx *unk_10;  // display list
+    u8  pad14[0x4];
+    Gfx *displayList;
+} ModelResource;
+/* One of the 11 model slots at D_800DDE80. */
+typedef struct ModelSlot {
+    ModelResource *resource;  // NULL when the slot is free
+    Vtx *upVertices;
+    Vtx *downVertices;
+    Gfx *displayList;
+    struct Game13AAE0ValueList *unk_10;  // list from func_1510CE60, freed by func_1510D630
+} ModelSlot;
+
+/* One surface found below or above a point, D_800D3300 holds the last search. */
+typedef struct SurfaceCandidate {
+    s32 height;  // in 1/256 units
+    s16 *(*tri)[3];  // the triangle: an address or an offset from base for each vertex
+    u8  *base;  // vertices of a placed object, NULL for the level
+    s32 id;  // index of the object or actor
+} SurfaceCandidate;
+
+/* A circle added by func_1508B20C; it sends the computer players in it to a path node. */
+typedef struct BotPoint {
+    f32 radiusSq;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad0A;
+} BotPoint;
+/*
+ * State of the computer players in a match, D_800D23B0 points to it. Most arrays of 16 have one element per
+ * player and most of 32 one per item; unk_DDC is per team, unk_FF0 is also indexed by player, and unk_14F4
+ * holds the path nodes of the unk_EA8 places where items appear.
+ */
+typedef struct BotTable {
+    u8  pad00[4];
+    s32 unk_04;
+    u8  pad08[4];
+    s32 unk_0C;
+    s32 unk_10;
+    s32 unk_14;
+    s32 unk_18;
+    s32 unk_1C[16];
+    s32 unk_5C[16];
+    s32 unk_9C[16];
+    u8  padDC[0x40];
+    s32 unk_11C[16];
+    s32 unk_15C[16];
+    s32 unk_19C[16];
+    u8  pad1DC[0x40];
+    s32 unk_21C[16];
+    s32 unk_25C[16];
+    s32 unk_29C[16];
+    u8  pad2DC[0x40];
+    s32 unk_31C[16];
+    s32 unk_35C[16];
+    s32 unk_39C[16];
+    s32 unk_3DC[16];
+    s32 unk_41C[16];
+    s32 unk_45C[16];
+    s32 unk_49C[16];
+    s32 unk_4DC[16];
+    s32 unk_51C[16];
+    s32 unk_55C[16];
+    s32 unk_59C[16];
+    s32 unk_5DC[256];
+    s32 unk_9DC[256];
+    s32 unk_DDC[16];
+    u8  padE1C[0x48];
+    s32 unk_E64[16];
+    s32 unk_EA4;
+    s32 unk_EA8;
+    s32 unk_EAC;
+    s32 unk_EB0[16];
+    s32 unk_EF0[32];
+    s32 unk_F70[32];
+    s32 unk_FF0[32];
+    s32 unk_1070[32];
+    s32 unk_10F0[32];
+    s32 unk_1170;
+    s32 unk_1174[32];
+    s32 unk_11F4[32];
+    s32 unk_1274[32];
+    s32 unk_12F4[32];
+    s32 unk_1374[32];
+    s32 unk_13F4[32];
+    s32 unk_1474[32];
+    s32 unk_14F4[32];
+    s32 unk_1574[16];
+    u8  unk_15B4[0x100];
+    f32 unk_16B4;
+    f32 unk_16B8;
+    s16 unk_16BC;
+    u8  pad16BE[2];
+    s32 unk_16C0[16];
+    u8  unk_1700;
+    u8  unk_1701;
+    s8  unk_1702;
+    s8  unk_1703;
+    s8  unk_1704;
+    s8  unk_1705[16];
+    s8  unk_1715[16];
+    s8  unk_1725[16];
+    s8  unk_1735[16];
+    s8  pointCount;
+    u8  pad1746[2];
+    BotPoint points[8];
+    f32 unk_17A8[16];
+    f32 unk_17E8[16];
+    f32 unk_1828[16];
+    f32 unk_1868[16];
+} BotTable;
+
+/* The newest save of one slot, D_800BE3F8 holds the three slots. */
+typedef struct SlotRecord {
+    u32 time;  // in seconds
+    s32 score;
+    s32 index;  // save counter, -1 when the slot is empty
+    u8  status;
+    u8  count;
+    s8  unk_0E;  // which of the four EEPROM copies holds the save, -1 for none
+    u8  pad0F;
+} SlotRecord;
+
+/*
+ * One node of the level's area tree at D_800DBE48. The offsets are in bytes from the node itself, 0 for none; the
+ * triangle list of a leaf follows the node.
+ */
+typedef struct SpatialNode {
+    s16 unk_00;  // one bit per player, written by func_150A6760
+    s16 flags;
+    s16 siblingOffset;
+    u16 size;  // half the side of the square around x, z
+    s16 x;
+    s16 z;
+    s16 childOffset;
+} SpatialNode;
+
+/* Header in front of every main heap block; blocks are linked in address order. */
+typedef struct AllocatorBlock {
+    struct AllocatorBlock *next;
+    struct AllocatorBlock *prev;
+    u32 taggedSize;  // owner tag in the top byte (0 = free), payload size below
+} AllocatorBlock;
+
+/* A free block also keeps its free-list links at the start of its payload. */
+typedef struct AllocatorFreeBlock {
+    AllocatorBlock header;
+    struct AllocatorFreeBlock *nextFree;
+    struct AllocatorFreeBlock *prevFree;
+} AllocatorFreeBlock;
 
 #endif

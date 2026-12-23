@@ -1,5 +1,7 @@
 #include "types.h"
 #include "PR/mbi.h"
+#include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_1A0790.c
@@ -16,24 +18,8 @@ typedef struct Game1A0790Output {
     s16 fieldE;
 } Game1A0790Output;
 
-typedef struct Game1A0790Scene {
-    u16 unk_0;
-    u16 unk_2;
-    u8 unk_4;
-    u8 unk_5[3];
-    u8 unk_8[0x32];
-    s16 unk_3A;
-    s16 unk_3C;
-    s16 unk_3E;
-    s16 unk_40;
-    u8 unk_42[4];
-    s8 unk_46;
-} Game1A0790Scene;
-
 void func_151733E4(s32, s32, s32, s32, s32);
-extern Game1A0790Scene *D_800B0DF0;
 extern Game1A0790Output D_8008CC70[];
-extern s8 D_800DD2E0;
 
 void func_151732E0(s32 arg0) {
     s8 temp_a0;
@@ -47,7 +33,7 @@ void func_151732E0(s32 arg0) {
     D_8008CC70[0].color[3] = D_800B0DF0->unk_42[3];
     D_8008CC70[0].field4 = D_800B0DF0->unk_3A;
     D_8008CC70[0].field6 = D_800B0DF0->unk_3C;
-    D_8008CC70[0].field8 = D_800B0DF0->unk_3E;
+    D_8008CC70[0].field8 = D_800B0DF0->fogMode;
     D_8008CC70[0].fieldA = D_800B0DF0->unk_40;
     D_8008CC70[0].fieldC = D_800B0DF0->unk_2;
     D_8008CC70[0].fieldE = D_800B0DF0->unk_0;
@@ -74,14 +60,6 @@ Gfx *func_151733D8(Gfx *arg0, s32 arg1) {
 }
 
 s8 func_15173994(s32);
-extern u8 D_800DD2E4[];
-extern u16 D_800DD2E8;
-extern u16 D_800DD2EA;
-extern u16 D_800DD2EC;
-extern u16 D_800DD2EE;
-extern s16 D_800DD2F0;
-extern s16 D_800DD2F2;
-extern s16 D_800DD2F4;
 
 void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 i = 0;
@@ -172,13 +150,10 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *fieldE = (to - from) * arg3 / 4096 + from;
 }
 
-extern void *D_800DBFF0;
-extern u8 D_800DBEA8[];
-extern u8 D_800DD2E4[];
 
 void func_151738C4(s32 arg0) {
     if (D_800B0DF0->unk_46 == -1) {
-        if (*(s32 *)((u8 *)D_800DBFF0 + 0x5F0) & 1) {
+        if (D_800DBFF0->unk5F0 & 1) {
             func_151733E4(6, 6, arg0, 0, -1);
             D_800DBEA8[0] = D_800DD2E4[0];
             D_800DBEA8[1] = D_800DD2E4[1];
@@ -186,9 +161,9 @@ void func_151738C4(s32 arg0) {
             return;
         }
         func_151733E4(0, 0, arg0, 0, -1);
-        D_800DBEA8[0] = D_800B0DF0->unk_5[0];
-        D_800DBEA8[1] = D_800B0DF0->unk_5[1];
-        D_800DBEA8[2] = D_800B0DF0->unk_5[2];
+        D_800DBEA8[0] = D_800B0DF0->color[0];
+        D_800DBEA8[1] = D_800B0DF0->color[1];
+        D_800DBEA8[2] = D_800B0DF0->color[2];
     }
 }
 

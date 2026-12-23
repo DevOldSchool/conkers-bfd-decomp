@@ -1,6 +1,8 @@
 #include "types.h"
 #include "game_functions.h"
 #include <PR/gbi.h>
+#include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_64120.c
@@ -28,7 +30,6 @@ typedef struct Game64120InitState {
 
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
-extern f32 D_80098250;
 
 typedef struct Game64120OutputBlock {
     u8 pad0[0x30];
@@ -53,8 +54,6 @@ typedef struct Game64120Link {
     Vec3f unk_740;
 } Game64120Link;
 
-extern struct127 D_800CC2D0[26];
-
 void func_15036C70(Game64120InitState *arg0) {
     f32 value;
     s32 offset;
@@ -73,11 +72,7 @@ void func_15036C70(Game64120InitState *arg0) {
 }
 void func_150379DC(f32 *, s32, s32, s32, f32, s32, s32);
 void func_15038620(s32, s32, f32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern u8 D_800C35EA[2];
 f32 D_800C3FE8[3];
-extern struct127 *D_800D154C;
-extern u8 D_800C3E78;
-extern u8 D_800C3FFA;
 
 void func_15036CE8(void) {
     struct127 *record;
@@ -166,7 +161,6 @@ typedef struct Game64120Entry {
 } Game64120Entry;
 
 extern Game64120Entry D_80098068[];
-extern u8 D_800BE616;
 void func_1503B708(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                    s32 arg5, f32 *arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10);
 
@@ -575,8 +569,6 @@ s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     }
     return 0;
 }
-extern s16 D_800C3FF4[];
-extern void *D_800DBFF0;
 
 s32 func_15037880(s32 arg0, f32 *arg1) {
     struct127 *temp_v0;
@@ -587,9 +579,9 @@ s32 func_15037880(s32 arg0, f32 *arg1) {
     temp_v0 = &D_800CC2D0[arg0];
     temp_t8 = temp_v0->unk2F8 & 7;
     if (temp_t8 == 1) {
-        arg1[0] = *(f32 *)((u8 *)D_800DBFF0 + 0x2F8);
-        arg1[1] = *(f32 *)((u8 *)D_800DBFF0 + 0x2FC);
-        arg1[2] = *(f32 *)((u8 *)D_800DBFF0 + 0x300);
+        arg1[0] = D_800DBFF0->position.x;
+        arg1[1] = D_800DBFF0->position.y;
+        arg1[2] = D_800DBFF0->position.z;
         return 1;
     }
     if (temp_t8 == 2) {
@@ -610,19 +602,6 @@ s32 func_15037880(s32 arg0, f32 *arg1) {
     }
     return 0;
 }
-typedef struct Game64120Inner {
-    u8 unk_000[0x3E8];
-    struct Game71240TransformSource *unk_3E8[3];
-    u8 unk_3F4[2];
-    u8 unk_3F6;
-} Game64120Inner;
-
-typedef struct Game64120Actor {
-    u8 unk_00;
-    u8 unk_01[0x47];
-    Game64120Inner *unk_48;
-} Game64120Actor;
-
 typedef struct Game64120Model {
     u8 unk_00[5];
     u8 unk_05;
@@ -630,42 +609,25 @@ typedef struct Game64120Model {
     Vec3f unk_14;
 } Game64120Model;
 
-typedef struct Game64120Waypoint {
-    s16 x;
-    s16 y;
-    s16 z;
-    u16 unk_06;
-    u32 unk_08;
-    u8 unk_0C[2];
-    s16 unk_0E;
-    s16 unk_10;
-    s16 unk_12;
-} Game64120Waypoint;
-
 typedef struct Game64120Node {
-    u8 unk_00[8];
-    struct Game64120Node *next;
+    EffectLink link;
     u8 unk_0C[0x8C];
     Vec3f unk_98;
 } Game64120Node;
 
 /* The nodes on lists 25 and 72 keep their position at 0x38 and a flag at 0x66. */
 typedef struct Game64120FlagNode {
-    u8 unk_00[0x38];
+    EffectLink link;
+    u8 unk_0C[0x2C];
     Vec3f unk_38;
     u8 unk_44[0x22];
     u16 unk_66;
 } Game64120FlagNode;
 
-void *func_150319CC(s32, void *);
+ActorAttachment *func_150319CC(s32, struct127 *);
 s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
 void func_1507E9E8(s32, s32);
 void *func_15083E90(u8);
-extern u8 D_800BE9C0;
-extern Game64120Waypoint *D_800C6650;
-extern u32 D_800C6654;
-extern Game64120Node *D_800DCE50[2][0x68];
-extern f32 D_800C3FD0[];
 
 /*
  * This unit's .data section, 0x80084380-0x80084409 plus end-of-object padding to 0x80084410:
@@ -675,10 +637,6 @@ extern f32 D_800C3FD0[];
  * selects by D_800C3FFA.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern u16 D_80097D90[], D_80097F38[], D_80097F48[], D_80097F54[], D_80097F58[], D_80097F64[];
-extern u16 D_80097F74[], D_80097F8C[], D_80097F98[], D_80097FA0[], D_80097FA8[], D_80097FB4[];
-extern u16 D_80097FE4[], D_80097FEC[], D_80097FF0[], D_80097FFC[], D_80098000[], D_8009800C[];
-extern u16 D_80098010[], D_80098034[], D_80098038[], D_8009803C[], D_80098040[], D_80098048[];
 u16 *D_80084380[] = {
     D_80097F8C, D_80097F98, D_80097FA0, D_80097FA8, D_80097FB4, D_80097FE4, D_80097FEC, D_80097FF0,
     D_80097FFC, D_80098000, D_8009800C, D_80097D90, D_80098010, D_80097F74, D_80097F64, D_80098034,
@@ -727,15 +685,15 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
         return;
     }
     if (arg3 == 0 && D_800CC2D0[arg3].unk84.uh == 0x81) {
-        Game64120Actor *actor;
-        Game64120Inner *inner;
+        ActorAttachment *actor;
+        AttachedModel *inner;
         struct Game71240TransformSource *source;
         Vec3f target;
         Game64120Model *model;
 
-        if ((actor = func_150319CC(0x1F, record)) != NULL && (inner = actor->unk_48) != NULL &&
-            inner->unk_3F6 != 0 && (source = inner->unk_3E8[D_800BE9C0]) != NULL &&
-            (model = func_15083E90(actor->unk_00)) != NULL) {
+        if ((actor = func_150319CC(0x1F, record)) != NULL && (inner = actor->model) != NULL &&
+            inner->unk_3F6 != 0 && (source = (struct Game71240TransformSource *)inner->matrices[D_800BE9C0]) != NULL &&
+            (model = func_15083E90(actor->actorId)) != NULL) {
             if (model->unk_05 == 5) {
                 target.x = model->unk_14.x;
                 target.y = model->unk_14.y;
@@ -762,8 +720,8 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
         i = sIndex;
         bestIndex = -1;
         do {
-            if (height < D_800C6650[i].unk_0E && D_800C6650[i].unk_10 < height && D_800C6650[i].unk_06 == 0) {
-                radius = D_800C6650[i].unk_08;
+            if (height < D_800C6650[i].maxX && D_800C6650[i].minX < height && D_800C6650[i].flags == 0) {
+                radius = D_800C6650[i].radiusSquared;
                 x = D_800C6650[i].x;
                 y = D_800C6650[i].y;
                 z = D_800C6650[i].z;
@@ -804,7 +762,7 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
         for (group = 0; group < 2; group++) {
             for (slot = 0; slot < 8; slot++) {
                 type = types[slot];
-                for (node = D_800DCE50[group][type]; node != NULL; node = node->next) {
+                for (node = (Game64120Node *)D_800DCE50[group][type]; node != NULL; node = (Game64120Node *)node->link.next) {
                     if (type == 25 || type == 72) {
                         // RULE-EXCEPTION: frame, the ROM has a declaring block with a one-word local here (move $v0,$zero
                         // stays above the bnez at 0x15037ED0, and 0x15037EFC is b with a nop in its delay slot). Casting
@@ -1020,15 +978,7 @@ void func_1504A140(f32 *q, f32 m[4][4]);
 void func_150A7A48(void *, void *, void *);
 void func_150A8050(void *, f32, f32, f32);
 extern Game64120Rate D_800981A0[];
-extern u8 D_800BE9B4;
-extern s32 D_800BE9E4;
-extern u8 D_800BEA0C;
-extern u8 D_800BEAC0;
-extern f32 D_800C3FE0;
-extern f32 D_800C3FE4;
-extern f32 D_800C3FD0[];
 
-extern u8 D_800C3FDC;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -1432,7 +1382,6 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
 Game64120Entry *func_15039A54(s32 arg0, s32 arg1) {
     return &D_80098068[arg1];
 }
-extern struct108 *D_800CC5E8;
 
 void func_15039A78(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 arg5, s32 arg6) {
     f32 *b;
@@ -1483,10 +1432,6 @@ typedef struct Game64120ControllerView {
     u8 pad320[4];
     Game64120InitBlock *block324;
 } Game64120ControllerView;
-
-extern u8 D_80097E7C[];
-extern u8 D_80098050[];
-extern u8 D_800BE9B4;
 
 void func_15039CC8(Game64120ControllerView *object) {
     Game64120InitBlock *block;
@@ -1574,21 +1519,7 @@ typedef struct Game64120Motion {
     f32 z;
     f32 one;
 } Game64120Motion;
-typedef struct Game64120ModelDesc {
-    s16 height;
-    u8 unk_02[0x24];
-    u8 block;
-    s8 unk_27[5];
-    s8 yawMin;
-    s8 yawMax;
-    s8 pitchMax;
-    s8 pitchMin;
-    s8 radius;
-    u8 unk_31[9];
-    u8 width;
-} Game64120ModelDesc;
 
-extern Game64120ModelDesc *D_800D1C90[];
 s32 func_1503D774(s32 arg0, void *arg1);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 
@@ -1621,8 +1552,8 @@ void func_1503A08C(struct127 *arg0) {
         }
         // RULE-EXCEPTION: in-place update, v takes unk1D4 and then steps by block; one expression scores 365 (register-only from 0x1503A0CC sll $t6,$v0,2; 0x1503A0F8 lw $v0,0x1D4($s0) loads unk1D4 into $t4)
         v = (Game64120Motion *)arg0->unk1D4;
-        v += D_800D1C90[arg0->id]->block;
-        len = D_800D1C90[arg0->id]->width * arg0->y_scale;
+        v += D_800D1C90[arg0->id]->unk_26;
+        len = D_800D1C90[arg0->id]->unk_3A * arg0->y_scale;
         if (len) {
             x = v->a[0];
             y = v->a[1];
@@ -1642,7 +1573,7 @@ void func_1503A08C(struct127 *arg0) {
         } else {
             ax = ay = az = 0.0f;
         }
-        k = D_800D1C90[arg0->id]->height * arg0->y_scale;
+        k = D_800D1C90[arg0->id]->unk_00 * arg0->y_scale;
         if (k) {
             // RULE-EXCEPTION: reuse, x/y/z hold each axis vector in turn; separate components for this vector grow the frame to 0x80 (addiu sp,sp,-0x70 at 0x1503A08C) and score 1235
             x = v->b[0];
@@ -1663,7 +1594,7 @@ void func_1503A08C(struct127 *arg0) {
         y = v->c[1];
         z = v->c[2];
         // RULE-EXCEPTION: reuse, k holds the radius length after the height length; a separate local grows the frame to 0x78 (addiu sp,sp,-0x70 at 0x1503A08C) and scores 261, holding it in len scores 1350 and in inv 1500
-        k = D_800D1C90[arg0->id]->radius * arg0->y_scale;
+        k = D_800D1C90[arg0->id]->unk_30 * arg0->y_scale;
         if (k) {
             m = sqrtf(x * x + y * y + z * z);
             if (m) {
@@ -1697,7 +1628,7 @@ void func_1503A08C(struct127 *arg0) {
         arg0->unk_1B4 = arg0->unk1A6 - ay + by;
         arg0->unk_1B6 = arg0->unk_1A8 - az + bz;
     } else {
-        height = (D_800D1C90[arg0->id] != NULL) ? D_800D1C90[arg0->id]->height : 0;
+        height = (D_800D1C90[arg0->id] != NULL) ? D_800D1C90[arg0->id]->unk_00 : 0;
         func_1507C3E0(arg0, &h, &u1, &u2);
         arg0->unk_1A4 = arg0->x_position;
         arg0->unk1A6 = arg0->y_position + (h * 7) / 8;
@@ -1712,7 +1643,6 @@ void func_1503A08C(struct127 *arg0) {
         arg0->unk2CA = 0;
     }
 }
-extern u8 D_800C3E78;
 
 void func_1503A60C(void) {
     Game64120OutputBlock *temp_v0;
@@ -1729,8 +1659,6 @@ void func_150A7BC0(void *);
 void func_150A7CB0(void *, f32, f32, f32);
 void func_150A7A48(void *, void *, void *);
 void func_10023A10(void *, void *, s32);
-extern u8 D_80084404[];
-extern u8 D_800C3FFA;
 
 void func_1503A678(void) {
     f32 factor;
@@ -1777,7 +1705,6 @@ void func_1503A678(void) {
     motion->z = original[2];
     D_800C3FFA++;
 }
-extern u8 D_800C3FFA;
 
 void func_1503A7F0(void) {
     s32 saved;
@@ -1791,14 +1718,8 @@ void func_1503A7F0(void) {
 
 
 s32 func_15022024(f32 *, f32 *, s32, s32);
-extern f32 D_800C3FD0[];
-extern u8 D_800C3FDC;
-extern f32 D_800C3FE0;
-extern f32 D_800C3FE4;
-extern u8 D_800BE9C0;
-extern s32 D_800BE9E4;
 
-void *func_1503195C(void *, s32, s32);
+ActorAttachment *func_1503195C(struct127 *, s32, s32);
 
 #define APPROACH(cur, target, step)                         \
     {                                                       \
@@ -1823,7 +1744,7 @@ void func_1503A830(struct127 *record) {
     f32 yawB;
     f32 pitchA;
     f32 pitchB;
-    Game64120ModelDesc *limits;
+    ModelDescriptor *limits;
     s32 targetPitchB;
     f32 localX;
     f32 localY;
@@ -1963,12 +1884,12 @@ void func_1503A830(struct127 *record) {
             yaw[1] = record->unk286;
             pitch[1] = record->unk287;
         } else if (record->unk276 == 2) {
-            Game64120Actor *linked;
+            ActorAttachment *linked;
 
             aim = TRUE;
             linked = func_1503195C(record, 0x2B, 0);
-            if (linked != NULL && linked->unk_48 != NULL) {
-                Mtx *matrix = (Mtx *)linked->unk_48->unk_3E8[D_800BE9C0];
+            if (linked != NULL && linked->model != NULL) {
+                Mtx *matrix = (Mtx *)linked->model->matrices[D_800BE9C0];
 
                 if (matrix != NULL) {
                     matrix += 2;
@@ -2145,7 +2066,6 @@ void func_1503A830(struct127 *record) {
 }
 s32 func_15037880(s32, f32 *);
 s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
-extern f32 D_800C3FD0[];
 
 void func_1503B708(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                    s32 arg5, f32 *arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {

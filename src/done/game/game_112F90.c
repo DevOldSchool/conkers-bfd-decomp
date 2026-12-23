@@ -1,14 +1,12 @@
 #include "types.h"
+#include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_112F90.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-typedef struct Game112F90Camera {
-    u8 pad00[0x2F8];
-    f32 x, y, z;
-} Game112F90Camera;
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_150E4514(s32);
@@ -23,8 +21,6 @@ void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32,
 /* Unreferenced by native code: one zero word before the state flag. */
 u32 D_80088A00[1] = { 0 };
 s32 D_80088A04 = 0;
-extern s32 D_800BE9E4, D_800D9A04, D_800D9A08, D_800D9A0C, D_800D9A10, D_800D9A14;
-extern Game112F90Camera *D_800DBFF0;
 
 void func_150E5AE0(void) {
     f32 height1;
@@ -83,12 +79,12 @@ void func_150E5AE0(void) {
                 radians2 = (f32) angleInt2 * 0.017453292f;
                 x2 = func_15047D60(radians2) * 3000.0f;
                 z2 = func_15047C00(radians2) * 3000.0f;
-                x1 += D_800DBFF0->x;
-                height1 += D_800DBFF0->y;
-                z1 += D_800DBFF0->z;
-                x2 += D_800DBFF0->x;
-                height2 += D_800DBFF0->y;
-                z2 += D_800DBFF0->z;
+                x1 += D_800DBFF0->position.x;
+                height1 += D_800DBFF0->position.y;
+                z1 += D_800DBFF0->position.z;
+                x2 += D_800DBFF0->position.x;
+                height2 += D_800DBFF0->position.y;
+                z2 += D_800DBFF0->position.z;
                 func_150E1AB0(0, x1, height1, z1, x2, height2, z2,
                               160.0f, 10.0f, 4.0f, 360.0f, 15, 0x43, 0, 0, 0, 0, 0, 0, -1, 0, 0,
                               0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);

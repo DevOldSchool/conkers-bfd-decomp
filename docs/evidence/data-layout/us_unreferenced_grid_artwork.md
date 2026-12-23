@@ -68,7 +68,7 @@ changes format, or if the declared grids stop filling the gap.
 
 ## Native storage format (from the neighbours' loader)
 
-`func_151ED430` (`src/game/game_215960.c:1721`) draws every UI grid:
+`func_151ED430` (`src/game/game_215960.c:1539`) draws every UI grid:
 
 - `func_151ED29C` (`:1686`) declares the load and render tiles from the
   descriptor's `fmt`/`siz` and computes the LoadBlock count from
@@ -111,11 +111,11 @@ and `bank_scan.py` scans.
    grid.
 2. **The mutable sprite `D_80090060`.** Its resource word is written from
    `lui 0`/`addiu` resource constants (`D_891`, `D_7F6`, `D_89C`, `D_85D` in
-   `src/game/game_215960.c:990-1268`; `D_88C`, `D_89C + 2`, `D_87B` in
-   `func_151EC648`, `:1515-1626`) and from data tables:
-   `D_800900BC` (`:1399`), `D_800900D8`, `D_800900FC` (also as table value `+ 2`
+   `src/game/game_215960.c:876-1144`; `D_88C`, `D_89C + 2`, `D_87B` in
+   `func_151EC648`, `:1344-1455`) and from data tables:
+   `D_800900BC` (`:1252`), `D_800900D8`, `D_800900FC` (also as table value `+ 2`
    at `0x151ECBD0`) and the HUD selector table `D_800859E0`, whose
-   `flatAssetIndex` is a 32-bit word (`src/done/game/game_70200.c:443-465`,
+   `flatAssetIndex` is a 32-bit word (`src/done/game/game_70200.c:413-435`,
    also as value `+ pulse`, pulse 0..5). No resource ID in those tables is
    higher than 2225.
 3. **GAME data.** One 32-bit word in the whole data segment lies in

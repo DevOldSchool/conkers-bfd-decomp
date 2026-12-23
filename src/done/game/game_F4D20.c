@@ -1,73 +1,57 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_view.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_F4D20.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-typedef struct GameF4D20Flags {
-    u8 pad0[0x73];
-    u8 field_73;
-} GameF4D20Flags;
-
 void func_1511650C(void *, s32, s32, f32);
-extern u8 *D_800D2E4C;
-extern void *D_800DBEF4;
 
 void func_150C7870(void *arg0) {
     if (!(D_800D2E4C[0xA] & 8)) {
-        if (!(((GameF4D20Flags *)D_800DBEF4)->field_73 & 4)) {
+        if (!(D_800DBEF4->state & 4)) {
             func_1511650C(arg0, 1, 0x353, 1000.0f);
             return;
         }
         func_1511650C(arg0, 1, 0x43, 400.0f);
     }
 }
-extern void * D_800DBEF4;
 
-void func_150C78E0(void *arg0) {
-    u8 *state;
+void func_150C78E0(PlacedObject *arg0) {
+    PlacedObject *state;
 
-    if (!(*(u8 *)((u8 *)arg0 + 0x73) & 4)) {
+    if (!(arg0->state & 4)) {
         state = D_800DBEF4;
-        state += 0x1E0;
-        *(s32 *)((u8 *)arg0 + 0x3C) = (s32) (-(*(s32 *)(state + 0x3C) & 0xFFFF0000) & 0xFFFF0000);
+        state += 3;
+        arg0->settings.w = (s32) (-(state->settings.w & 0xFFFF0000) & 0xFFFF0000);
         func_151150BC(arg0);
     }
 }
-extern void *D_800DBEF4;
 
-void func_150C7930(void *arg0) {
-    u8 *temp_v0;
+void func_150C7930(PlacedObject *arg0) {
+    PlacedObject *temp_v0;
 
     temp_v0 = D_800DBEF4;
-    temp_v0 += 0x1E0;
-    *(s32 *)((u8 *)arg0 + 0x3C) = *(s32 *)(temp_v0 + 0x3C) & 0xFFFF0000;
+    temp_v0 += 3;
+    arg0->settings.w = temp_v0->settings.w & 0xFFFF0000;
     func_151150BC(arg0);
 }
-typedef struct {
-    u8 pad_0[0x73];
-    u8 field_73;
-    u8 pad_74[8];
-    void *field_7C;
-} GameF4D20State;
-
-extern void *D_800DBEF4;
 void func_15116110(void *);
 
-void func_150C7968(GameF4D20State *arg0) {
-    u8 *var_v0;
+void func_150C7968(PlacedObject *arg0) {
+    PlacedObject *var_v0;
     void *temp_v1;
     s32 value;
 
     func_15116110(arg0);
-    if (!(arg0->field_73 & 4)) {
+    if (!(arg0->state & 4)) {
         var_v0 = D_800DBEF4;
-        var_v0 += 0x1E0;
-        temp_v1 = arg0->field_7C;
-        value = *(s16 *)(var_v0 + 0x3C) >> 4;
+        var_v0 += 3;
+        temp_v1 = arg0->unk_7C.p;
+        value = var_v0->settings.h[0] >> 4;
         if (temp_v1 != 0) {
             *(s8 *)((u8 *)temp_v1 + 0x13) = value;
         }
@@ -92,9 +76,9 @@ void func_150C79BC(s32 arg0) {
     s32 yaw;
     u8 angle;
 
-    x = (s32)D_800DBFF0[arg0].unk2F8 + 0x972;
-    dy = (s32)D_800DBFF0[arg0].unk2FC - 0x9C4;
-    z = (s32)D_800DBFF0[arg0].unk300 - 0x6EF;
+    x = (s32)D_800DBFF0[arg0].position.x + 0x972;
+    dy = (s32)D_800DBFF0[arg0].position.y - 0x9C4;
+    z = (s32)D_800DBFF0[arg0].position.z - 0x6EF;
     if (dy >= -0xC7 && x * x + z * z < 0x15F900) {
         if (D_800887F4 == 0) {
             func_1000D96C(0x5F, 0xF, 6);
@@ -107,7 +91,7 @@ void func_150C79BC(s32 arg0) {
         D_800887F4 = 0;
     }
     // RULE-EXCEPTION: reuse, dy holds the height above 0x62F after 0x150C7A78 (addiu $v1,$a1,-0x62F shares dy's $v1); a separate local scores 53 (45 block-scoped)
-    dy = (s32)D_800DBFF0[arg0].unk2FC - 0x62F;
+    dy = (s32)D_800DBFF0[arg0].position.y - 0x62F;
     if (dy < 0 && x * x + z * z < 0xC5C10 && (func_150ADA20() & 0xFFFF) < 0x2000) {
         distance = func_150ADA20() % 900U;
         angle = func_150ADA20();
@@ -175,11 +159,11 @@ void func_150C7C90(GameF4D20State7C90 *arg0) {
 /* Call context: func_15083E90: unique active project prototype */
 void * func_15083E90(u8);
 
-void func_150C7D7C(void *arg0) {
-    void *temp_v0;
+void func_150C7D7C(PlacedObject *arg0) {
+    struct127 *temp_v0;
 
     temp_v0 = func_15083E90(0xCU);
-    *(s16 *)((u8 *)arg0 + 0x10) = (s16) (s32) (*(f32 *)((u8 *)temp_v0 + 0x14) - 30.0f);
-    *(s16 *)((u8 *)arg0 + 0x12) = (s16) (s32) (*(f32 *)((u8 *)temp_v0 + 0x18) + 50.0f);
-    *(s16 *)((u8 *)arg0 + 0x14) = (s16) (s32) (*(f32 *)((u8 *)temp_v0 + 0x1C) + 30.0f);
+    arg0->x = (s16)(s32)(temp_v0->x_position - 30.0f);
+    arg0->y = (s16)(s32)(temp_v0->y_position + 50.0f);
+    arg0->z = (s16)(s32)(temp_v0->z_position + 30.0f);
 }

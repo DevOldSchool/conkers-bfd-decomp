@@ -7,14 +7,13 @@
  */
 
 void *func_10003C40(s32, s32, s32, s32);
-extern void *D_800B0DF0;
 
 void func_15015E80(void) {
-    if (*(u16 *)((u8 *)D_800B0DF0 + 0x1C) == 0) {
-        *(u16 *)((u8 *)D_800B0DF0 + 0x1C) = 0x1F40;
+    if (D_800B0DF0->commandCount == 0) {
+        D_800B0DF0->commandCount = 0x1F40;
     }
-    *(u16 *)((u8 *)D_800B0DF0 + 0x1C) += 0x190;
-    D_800BE9C8[0] = func_10003C40(*(u16 *)((u8 *)D_800B0DF0 + 0x1C) * sizeof(Gfx), 0xFF, 2, 0);
-    D_800BE9C8[1] = func_10003C40(*(u16 *)((u8 *)D_800B0DF0 + 0x1C) * sizeof(Gfx), 0xFF, 2, 0);
+    D_800B0DF0->commandCount += 0x190;
+    D_800BE9C8[0] = func_10003C40(D_800B0DF0->commandCount * sizeof(Gfx), 0xFF, 2, 0);
+    D_800BE9C8[1] = func_10003C40(D_800B0DF0->commandCount * sizeof(Gfx), 0xFF, 2, 0);
     D_800BEBA4 = (D_800BE9C8[1] - D_800BE9C8[0]) - 0x190;
 }

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_2062D0.c
@@ -7,8 +8,6 @@
  */
 
 s32 func_150A29C8(u32, u32);
-extern s32 D_800BE9F0;
-extern u8 D_800E0A10;
 typedef struct {
     u8 values[5];
 } Func151D8F30Bytes;
@@ -60,8 +59,6 @@ s32 func_151D8EFC(void) {
     }
     return var_v1 & 0xFF;
 }
-extern f32 D_800AB4B0;
-extern s32  D_800BE9E4;
 u8 func_151D8F30(void) {
     Func151D8F30Bytes sp20;
     u32 index;
@@ -93,7 +90,6 @@ s32 func_151D8FC8(void) {
 s32 func_151D8FD4(void) {
     return 0x75;
 }
-extern s32 D_800AB34C;
 s32 func_151D8FE0(void) {
     s32 sp1C;
 
@@ -140,10 +136,6 @@ typedef struct Game1D9014Effect {
     Game1D9014Motion motion;
 } Game1D9014Effect;
 
-extern s32 (*D_8008FCD0[])(void);
-extern u8 D_800AB330[];
-extern Vec3f D_800A5480;
-extern f32 D_800AB43C, D_800AB440, D_800AB444, D_800AB448;
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 
@@ -295,7 +287,6 @@ void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 void func_151D9FC0(u8, f32, u8, s32, f32 *, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-extern f32 D_800AB44C, D_800AB450, D_800AB454, D_800AB458, D_800AB45C, D_800AB460;
 
 s32 func_151D9534(u8 *actor, s32 arg1) {
     typedef struct {
@@ -471,8 +462,6 @@ typedef union Game2062D0Word {
     u8 bytes[4];
 } Game2062D0Word;
 
-extern s32 D_800AB3C8;
-
 u8 func_151D9AC0(void) {
     Game2062D0Word word;
 
@@ -510,9 +499,6 @@ typedef struct {
     Vec3f direction;
     u8 color, mode, kind, pad17;
 } Game2062D0Secondary;
-extern s32 (*D_8008FD04[])(void);
-extern u8 D_800AB330[];
-extern Vec3f D_800AB3E8;
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 f32 func_15144A74(void *, void *);
@@ -588,31 +574,27 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 arg2, s32 arg3, f32 *arg4,
 f32 func_150ADA68(void);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32,
                    f32, u8, void *, u8, u8, u8, s32);
-extern Vec3f D_800A5480;
-extern f32 D_800AB464;
-extern f32 D_800AB468;
 
 void func_151D9EB0(u8 *arg0) {
-    u8 *temp_v1;
+    Game2062D0Secondary *temp_v1;
 
     *(s16 *)(arg0 + 0x28) =
         (s16)(*(s16 *)(arg0 + 0x28) - D_800BE9E4);
     if (*(s16 *)(arg0 + 0x28) < 0) {
-        temp_v1 = arg0 + 0x28;
-        func_151D9014((f32 *)(temp_v1 + 8), &D_800A5480.x,
-                       (s32)temp_v1[0x16],
+        temp_v1 = (Game2062D0Secondary *)(arg0 + 0x28);
+        func_151D9014(&temp_v1->direction.x, &D_800A5480.x,
+                       (s32)temp_v1->kind,
                        (func_150ADA68() * D_800AB464) + D_800AB468,
                        (func_150ADA20() % 41U) + 0x23,
-                       (s32)temp_v1[0x14], *(f32 *)(temp_v1 + 4), 0,
-                       1.0f, 1.0f, (s32)temp_v1[0x15], 0, 1, 0,
+                       (s32)temp_v1->color, temp_v1->size, 0,
+                       1.0f, 1.0f, (s32)temp_v1->mode, 0, 1, 0,
                        (s32)arg0[0xC], (s32)arg0[1]);
-        *(s16 *)temp_v1 =
+        temp_v1->timer =
             (s16)((func_150ADA20() % 111U) + 0x1E);
     }
 }
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 void *func_151DA08C(u8, f32, f32, u8, s16, s32, f32 *, s32, s32);
-extern f32 D_800AB46C;
 
 void func_151D9FC0(u8 arg0, f32 arg1, u8 arg2, s32 arg3, f32 *arg4,
                    u8 arg5, s32 arg6) {
@@ -732,7 +714,6 @@ void *func_151DA08C(u8 arg0, f32 arg1, f32 arg2, u8 arg3, s16 arg4, s32 arg5, f3
 }
 void *func_151DB5D0(u8, f32 *, f32 *, f32, f32, f32, f32,
                     s16, u8, s16, s16, u8, u8, s32);
-extern f32 D_800BE9A4;
 
 
 typedef struct Game1DA368Owner {
@@ -845,8 +826,6 @@ typedef struct {
 } Game1DA6F8Object;
 
 void *func_10022EC0(void *, const void *, u32);
-extern u8 D_800AB3F4[], D_800AB404[], D_800AB330[];
-extern f32 D_800AB498;
 
 void *func_151DA6F8(Vec3f *arg0, Vec3f *arg1,
                     f32 arg2, s16 arg3, u8 arg4, f32 arg5, s32 arg6,
@@ -1017,9 +996,6 @@ typedef struct Game1DAB58Extension {
     f32 scaleX, scaleY;
 } Game1DAB58Extension;
 
-extern s32 (*D_8008FCD0[])(void);
-extern u8 D_800A4AA0[0x28];
-extern f32 D_800AB4A0, D_800AB4A4, D_800AB4A8, D_800AB4AC;
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void func_151DAB58(u8 arg0, f32 arg1, u8 arg2, f32 *arg3, s32 arg4, u8 arg5, s32 arg6) {
@@ -1140,8 +1116,6 @@ typedef struct Game2062D0QuadMesh {
 } Game2062D0QuadMesh;
 
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-extern f32 D_800DD1D8[];
-extern f32 D_800DD1E8[];
 void *func_151DAE28(Game2062D0QuadMesh *arg0, s16 arg1) {
     Game2062D0MeshVertex *vertices;
     void *result;
@@ -1294,8 +1268,6 @@ typedef struct Game1DB5D0Extension {
     u8 padE[2];
     Vec3f amplitude;
 } Game1DB5D0Extension;
-
-extern void (*D_8008FD38[])(void *);
 
 typedef struct Game1DB5D0Effect {
     u8 unk_0[0xA8];
@@ -1458,10 +1430,6 @@ typedef struct {
 } Game2062D0Params;
 
 void func_15153F18(s16 *, void *, s32, u8, s32);
-extern f32 D_800AB4C0;
-extern f32 D_800AB4C4;
-extern f32 D_800AB4C8;
-extern f32 D_800AB4CC;
 
 void func_151DBAA8(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     Game2062D0Params params;
@@ -1525,7 +1493,6 @@ void func_151DBBD4(f32 *arg0, s32 arg1, u8 *arg2, u8 arg3, s32 arg4) {
         arg3,
         arg4);
 }
-extern u8 D_800AB414[][3];
 
 typedef struct Game1DBCBCPacket {
     s32 flags;
@@ -1614,8 +1581,6 @@ void func_151DBE80(u8 arg0, f32 arg1, f32 arg2, s16 arg3, s32 *arg4,
                    func_150ADA20() & 0xFF, arg1, arg1, 0, arg5,
                    0, 0, arg8, arg9);
 }
-extern u8 D_800AB320[];
-extern u8 D_800AB330[];
 
 void func_151DC034(Vec3f *arg0, f32 arg1, u8 arg2,
                    s16 arg3, u8 arg4, u8 arg5, s32 arg6) {
@@ -1698,17 +1663,6 @@ typedef struct {
 } Game2062D0SecondaryParams;
 
 void func_15150178(s16 *, f32 *, s32, u8, s32);
-extern f32 D_800AB4E4;
-extern f32 D_800AB4E8;
-extern f32 D_800AB4EC;
-extern f32 D_800AB4F0;
-extern f32 D_800AB4F4;
-
-extern f32 D_800AB4D0;
-extern f32 D_800AB4D4;
-extern f32 D_800AB4D8;
-extern f32 D_800AB4DC;
-extern f32 D_800AB4E0;
 
 void func_151DC260(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     Game2062D0Params params;

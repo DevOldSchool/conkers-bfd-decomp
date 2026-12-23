@@ -1,13 +1,10 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/main/init_39C0.c
  * Boundary evidence: docs/evidence/boundaries/main/main_system_wrapper_boundaries.md
  */
-
-extern u16 *D_8002AAE8[2];
-extern s32 D_800BE620;
-extern s32 D_800BE624;
 
 typedef struct VideoMode {
     u8 type;
@@ -33,7 +30,6 @@ void func_80003ACC(s32, s32, s32);
 void func_800247C0(VideoMode *);
 void func_80024830(void *);
 void func_85015FBC(s32, s32);
-extern s32 D_80000300;
 VideoMode D_8002AB90 = {
     0, 0x3116, 0x124, 0x03E52239, 0x20D, 0xC15, 0x0C150C15, 0x008C02D5, 0x200, 0,
     { { 0x248, 0x400, 0x003D01E8, 0x000E0204, 2 }, { 0x248, 0x400, 0x003D01E8, 0x000E0204, 2 } },
@@ -42,10 +38,6 @@ VideoMode D_8002ABE0 = {
     0x1C, 0x3116, 0x124, 0x04651E39, 0x20D, 0x00040C11, 0x0C190C1A, 0x008C02D5, 0x200, 0,
     { { 0x248, 0x400, 0x003D01E8, 0x000E0204, 2 }, { 0x248, 0x400, 0x003D01E8, 0x000E0204, 2 } },
 };
-extern f32 D_800380A0;
-extern f32 D_800380A4;
-extern u8 D_800BE9C0;
-extern u16 *D_800BE9C4;
 
 void func_800039C0(void) {
     D_800BE620 = 0x124;

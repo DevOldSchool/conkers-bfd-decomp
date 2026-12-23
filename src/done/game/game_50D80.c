@@ -1,6 +1,8 @@
 #include "types.h"
 #include "game_functions.h"
 #include "game_path.h"
+#include "globals.h"
+#include "game_view.h"
 
 /*
  * Reviewed source unit: src/game/game_50D80.c
@@ -18,22 +20,6 @@
 void func_150238D0(void) {
 
 }
-typedef struct {
-    f32 x, y, z;
-    f32 unk_C;
-    f32 unk_10;
-    f32 unk_14;
-    f32 unk_18;
-    f32 unk_1C;
-    f32 unk_20;
-    f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-    f32 unk_30;
-    f32 unk_34;
-    f32 unk_38;
-    u8 unk_3C[8];
-} Game50D80DispatchState;
 typedef struct Game50D80Fade {
     u8 owner, index, enabled, pad3;
     u16 remaining, total, fadeIn, fadeOut, level;
@@ -48,9 +34,6 @@ typedef struct Game50D80FadeOwner {
     Game50D80Fade *fade;
 } Game50D80FadeOwner;
 void func_10004074(s32);
-extern s32 D_800BE9E4, D_800C35B0[2], D_800C3640[];
-extern u8 D_800C35E8[2], D_800C3C88, D_800C3C89;
-extern Game50D80DispatchState *D_800C3958[];
 
 s32 func_150238D8(Game50D80FadeOwner *arg0, s32 arg1, u32 *arg2,
     s32 arg3, s32 arg4, s32 arg5, s16 *arg6) {
@@ -71,7 +54,7 @@ s32 func_150238D8(Game50D80FadeOwner *arg0, s32 arg1, u32 *arg2,
         if (D_800C3958[fade->owner] != 0) {
             arg0->x = D_800C3958[fade->owner][fade->index].x;
             arg0->y = D_800C3958[fade->owner][fade->index].y +
-                      D_800C3958[fade->owner][fade->index].unk_38;
+                      D_800C3958[fade->owner][fade->index].height;
             arg0->z = D_800C3958[fade->owner][fade->index].z;
         }
     }
@@ -118,10 +101,6 @@ typedef struct {
     s8 field5;
     s16 unk_6;
 } Game50D80Record;
-
-extern u16 *D_800C35D8[];
-extern s32 D_800C3640[];
-extern u8 D_800C3688[];
 
 s32 func_15023BB0(u32 arg0, s32 arg1, s32 arg2, void **arg3, s32 arg4, s32 arg5,
                   s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
@@ -261,7 +240,6 @@ void func_15023DE0(void **arg0, void **arg1, s32 *arg2, s32 *arg3,
 }
 
 void func_1502A8A0(void *, s32, s32, s32, s32);
-extern s32 D_800C3D50;
 
 void func_15024130(s32 arg0, s32 arg1) {
     s32 i;
@@ -272,7 +250,6 @@ void func_15024130(s32 arg0, s32 arg1) {
         func_1502A8A0(*(void **)entry, entry[8], *(u16 *)(entry + 0xA), *(s32 *)(entry + 4), arg1);
     }
 }
-extern u16 D_800C3C9A;
 
 typedef struct Game50D80QueueEntry {
     s32 record;
@@ -309,9 +286,6 @@ void func_150241B4(Game50D80QueueEntry *queue, s32 *count, s32 record, s32 track
 }
 void func_15024130(s32, s32);
 void func_150241B4(Game50D80QueueEntry *, s32 *, s32, s32, s32, s32, s32);
-extern s32 D_800C35B8[];
-extern u8 D_800C35C0[], D_800C35EA[2], D_800C363A[], D_800C3C8C;
-extern u8 D_800C3638;
 
 void func_150242F8(s32 mode, s32 owner) {
     Game50D80Record *record;
@@ -377,12 +351,6 @@ void func_150242F8(s32 mode, s32 owner) {
         D_800C35C0[owner] = 1;
     }
 }
-typedef struct {
-    u16 kind;
-    u8 index;
-    u8 pad3[5];
-} Game50D80DispatchEntry;
-
 typedef struct Game50D80CommandFields {
     s8 type;
     u8 pad1;
@@ -391,23 +359,6 @@ typedef struct Game50D80CommandFields {
     s8 variant;
     s16 value;
 } Game50D80CommandFields;
-
-typedef struct Game50D80Message {
-    u8 pad0[4];
-    s32 flags;
-    u8 *text;
-    u8 active;
-    u8 padD[0xF];
-    void *x;
-    void *y;
-    void *z;
-    s16 unk_28;
-    s16 unk_2A;
-    u8 rgb[3];
-    u8 unk_2F;
-    u8 pad30[4];
-    void *resource;
-} Game50D80Message;
 
 typedef struct Game50D80ActorLink {
     u8 pad0[0x17];
@@ -430,32 +381,16 @@ typedef struct Game50D80Object {
     s32 unk_84;
 } Game50D80Object;
 
-typedef struct Game50D80Bone {
-    u8 pad0[0x18];
-    s16 unk_18;
-    s16 unk_1A;
-} Game50D80Bone;
-
-typedef struct Game50D80Pad8 {
-    u8 pad0[8];
-    s8 unk_8;
-} Game50D80Pad8;
-
-typedef struct Game50D80Model {
-    u8 pad0[6];
-    s16 unk_6;
-} Game50D80Model;
-
 typedef struct Game50D80ActorRef {
     struct127 *actor;
     u8 type;
 } Game50D80ActorRef;
 
 void func_10011FB0(s32);
-void func_15023440(void *, s32);
-void *func_150234A4(s32, s32);
+void func_15023440(TextSlot *, s32);
+TextSlot *func_150234A4(s32, s32);
 void func_1501C730(s32, s32, s32, s32, s32);
-void *func_1503195C(void *, s32, s32);
+ActorAttachment *func_1503195C(struct127 *, s32, s32);
 s32 func_15053430(u8 *);
 void func_1505959C(void *, s32, void *);
 void func_15060F28(u8 *, s32);
@@ -500,64 +435,8 @@ void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1507E7E4(void *, u8, u8, u16, s32);
 void func_1507EB4C(void *, s32);
 void func_150B7220(s32, s32, s32, s32);
-void *func_1516A7B0(s32, s32, s32, s32, void *, s32);
+void *func_1516A7B0(u32, s32, s32, void (*)(TextDescriptor *, s32, s32), TextDescriptor *, s32);
 void *func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
-
-extern s8 D_800E0BF4;
-extern u8 D_800BEAAB;
-extern s32 D_80090214[];
-extern u8 **D_800C35E0[2];
-extern Game50D80DispatchEntry *D_800C35F0[];
-extern u8 D_800C35F8;
-extern u8 D_800DBFF4[4];
-extern struct108 *D_800DBFF0;
-extern Game50D80Pad8 *D_800B0DF0;
-extern Game50D80Model *D_800D1C90[];
-extern struct127 D_800CC2D0[26];
-extern s32 D_80041FDC;
-extern s32 D_800BE9E8;
-extern u8 D_800BE9ED;
-extern s32 D_800BE9F0;
-extern u8 D_800BEA0C;
-extern u8 D_800C35C2;
-extern u8 D_800C35C3;
-extern f32 D_800C364C;
-extern f32 D_800C3650;
-extern u8 D_800C3654[2];
-extern u8 D_800C3656[2];
-extern u8 D_800C3658[2];
-extern u8 D_800C365A[];
-extern u8 D_800C365C[2];
-extern u8 D_800C365E[2];
-extern u8 D_800C3660[2];
-extern u8 D_800C3662;
-extern f32 D_800C3674;
-extern f32 D_800C3678;
-extern s32 D_800C367C;
-extern u8 D_800C3680;
-extern u8 D_800C3681;
-extern u8 D_800C3682;
-extern u8 D_800C3683;
-extern u8 D_800C3C8B;
-extern u8 D_800C3C8D;
-extern u8 D_800C3C9D;
-extern s16 D_800C3C9E;
-extern u8 D_800C3E78;
-extern struct127 *D_800D154C;
-extern u8 D_800D18D0;
-extern s32 D_800D2450;
-extern struct178 *D_800D3098;
-extern u8 D_800D9890;
-extern f32 D_800D9B1C;
-extern f32 D_800D9B20;
-extern u8 D_800DBEAC;
-extern u16 D_800DDE08;
-extern u16 D_800DDE10[4];
-extern f32 *D_800DDE18;
-extern u8 D_800DDE40;
-extern f32 *D_800DDE44;
-extern f32 *D_800DDE48;
-extern f32 *D_800DDE4C;
 
 /*
  * This unit's .data section runs from 0x80084110 to 0x8008415A plus end-of-object padding to
@@ -572,7 +451,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
     if (D_800E0BF4 != 0 && (record->kind == 7 || record->kind == 0xE || record->kind == 0xF ||
                             record->kind == 0x10 || record->kind == 0x12)) {
         s32 index;
-        Game50D80Message *message;
+        TextSlot *message;
         u8 *text;
         u8 colors[3][3] = { { 0xFF, 0xFF, 0xFF }, { 0xFF, 0xFF, 0xA0 }, { 0x3C, 0x3C, 0x3C } };
         s32 create;
@@ -590,51 +469,51 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
         message = func_150234A4(arg1, create);
         if (message != NULL) {
             if (record->field4 == 0) {
-                if (message->active) {
-                    func_1516D2E0(message->resource);
+                if (message->descriptor.count) {
+                    func_1516D2E0(message->box);
                 }
                 text = D_800C35E0[arg4][record->value];
                 if (*text == 0xBE) {
-                    message->flags = 0x8013;
+                    message->descriptor.flags = 0x8013;
                     text++;
                 } else if (*text == 0xBF) {
-                    message->flags = 0x8019;
+                    message->descriptor.flags = 0x8019;
                     text++;
                 } else {
-                    message->flags = 0x8011;
+                    message->descriptor.flags = 0x8011;
                 }
-                message->text = text;
-                message->unk_2A = 100;
-                message->active = 1;
-                message->unk_28 = 0;
-                message->x = &D_800C3958[arg4][arg1].unk_C;
-                message->y = &D_800C3958[arg4][arg1].unk_10;
-                message->unk_2F = 1;
-                message->z = &D_800C3958[arg4][arg1].unk_14;
-                message->rgb[0] = colors[record->field5][0];
-                message->rgb[1] = colors[record->field5][1];
-                message->rgb[2] = colors[record->field5][2];
+                message->descriptor.text.string = text;
+                message->descriptor.unk_26 = 100;
+                message->descriptor.count = 1;
+                message->descriptor.unk_24 = 0;
+                message->descriptor.x = &D_800C3958[arg4][arg1].unk_C;
+                message->descriptor.y = &D_800C3958[arg4][arg1].yaw;
+                message->descriptor.unk_2B = 1;
+                message->descriptor.unk_20 = &D_800C3958[arg4][arg1].unk_14;
+                message->descriptor.rgb[0] = colors[record->field5][0];
+                message->descriptor.rgb[1] = colors[record->field5][1];
+                message->descriptor.rgb[2] = colors[record->field5][2];
                 if (record->field5 == 2) {
-                    message->flags |= 0x40000;
+                    message->descriptor.flags |= 0x40000;
                 }
-                message->resource = func_1516A7B0(0, 0, 0, 0, &message->flags, flag);
+                message->box = func_1516A7B0(0, 0, 0, NULL, &message->descriptor, flag);
             } else if (record->field4 == 1) {
                 func_15023440(message, record->field5);
             } else {
                 if (record->field5 == 0) {
-                    message->resource = func_1516D378(message->resource);
+                    message->box = func_1516D378(message->box);
                 } else {
-                    message->resource = func_1516D3C4(message->resource);
+                    message->box = func_1516D3C4(message->box);
                 }
                 if (record->unk_6 != 0) {
                     index = record->unk_6 - 1;
-                    message->rgb[0] = colors[index][0];
-                    message->rgb[1] = colors[index][1];
-                    message->rgb[2] = colors[index][2];
+                    message->descriptor.rgb[0] = colors[index][0];
+                    message->descriptor.rgb[1] = colors[index][1];
+                    message->descriptor.rgb[2] = colors[index][2];
                     if (index == 2) {
-                        message->flags |= 0x40000;
+                        message->descriptor.flags |= 0x40000;
                     } else {
-                        message->flags &= ~0x40000;
+                        message->descriptor.flags &= ~0x40000;
                     }
                 }
             }
@@ -656,7 +535,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             }
         }
     } else if (record->kind == 0xD) {
-        Game50D80Bone *bone;
+        ActorAttachment *bone;
 
         if (actor == NULL) {
             return 1;
@@ -669,9 +548,9 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             bone = func_1503195C(actor, record->value + 1, 0);
             if (bone != NULL) {
                 if (record->field4 == 2) {
-                    bone->unk_18 = D_80090214[record->field5];
+                    bone->textures[0] = D_80090214[record->field5];
                 } else if (record->field4 == 3) {
-                    bone->unk_1A = D_80090214[record->field5];
+                    bone->textures[1] = D_80090214[record->field5];
                 }
             }
         }
@@ -829,7 +708,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 position.x = D_800C3958[arg4][arg1].x;
                 position.y = D_800C3958[arg4][arg1].y;
                 position.z = D_800C3958[arg4][arg1].z;
-                func_151BE850(&position, D_800C3958[arg4][arg1].unk_10, 1, 0, 2, 0xFF, 1);
+                func_151BE850(&position, D_800C3958[arg4][arg1].yaw, 1, 0, 2, 0xFF, 1);
             } break;
             case 1: {
                 f32 position[3];
@@ -1175,7 +1054,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 }
             }
         } else if (record->value == 0x62) {
-            D_800B0DF0->unk_8 = 0;
+            D_800B0DF0->mode = 0;
         } else if (record->value == 0x7C) {
             D_800C3681 = !record->field4;
         } else if (record->value == 0x84) {
@@ -1250,7 +1129,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
             D_800C3C8C = 1;
         } else if (record->value == 0x72) {
             if (actor != NULL) {
-                actor->unk_C8 = D_800D1C90[actor->id]->unk_6;
+                actor->unk_C8 = D_800D1C90[actor->id]->unk_06;
             }
         } else if (record->value == 0x78) {
             D_800C3C8D = 1;
@@ -1342,7 +1221,7 @@ s32 func_15023BB0(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
 void func_1507DE4C(void *);
 void func_150AF738(s16, u8, void *);
 void func_150B2494(void *, s32, s32);
-void func_150BAA14(u8 *, u8, s32);
+void func_150BAA14(struct127 *, u8, s32);
 void func_150BEF7C(s32);
 void func_150C1F60(u8);
 void func_150C2290(u8);
@@ -1399,12 +1278,12 @@ void func_15177F90(u8, s32, u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1518B264(void *, f32, f32, s32, u8);
 void func_1518B2A8(f32 *, f32, f32, s32, u16, s32, u8);
 void func_1518B6B0(f32, f32, f32, u8, s32);
-s32 func_151925C4(u8 *, s16, u8, s32);
+s32 func_151925C4(struct127 *, s16, u8, s32);
 s32 func_15192D48(void *, s16, u8, s32);
 void * func_1519E970(s16, s32, u8, s32, s32, u8, s32);
 void func_1519EB8C(f32 *, u16, s16, u8, s32);
 void func_1519ED84(f32 *, s32, s16, u8, s32);
-void func_151A0A10(u8 *, s16, u8, s32);
+void func_151A0A10(struct127 *, s16, u8, s32);
 void func_151A3390(u8 *, u8);
 void func_151AF4D0(void *, u8, u8, s32);
 s32 func_151B5240(s16, u8, s32);
@@ -1444,11 +1323,6 @@ void func_151C329C(f32 *, u8, s32);
 void *func_151C62D0(void *, u8, u8, void *, s16, u8, s32);
 void func_151CFA4C(void *, u8, s32);
 void func_151DBAA8(f32 *, s32, u8, u8, s32);
-extern s16 (*D_8008ABE8[28])[4];                             /* s16 ids per kind: query, signal, two parent kinds; -1 = none */
-extern s32 D_8008CA50;
-extern f32 D_800AAA90[3];
-extern GameSpatialPoint *D_800C3868[2][30];
-extern u8 *D_800C3960[2][30];
 
 typedef struct Game50D80Packet6D4 {
     s32 unk00;
@@ -1672,14 +1546,14 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 from.y = D_800C3868[arg4][arg1]->y;
                 from.z = D_800C3868[arg4][arg1]->z;
                 to.x = D_800C3958[arg4][arg1].x;
-                to.y = D_800C3958[arg4][arg1].y + D_800C3958[arg4][arg1].unk_38;
+                to.y = D_800C3958[arg4][arg1].y + D_800C3958[arg4][arg1].height;
                 to.z = D_800C3958[arg4][arg1].z;
                 func_150B0094(&from, &to, arg8, 1);
             }
                 break;
             case 0:
             default:
-                func_150E1AB0(0, D_800C3868[arg4][arg1]->x, D_800C3868[arg4][arg1]->y, D_800C3868[arg4][arg1]->z, D_800C3958[arg4][arg1].x, D_800C3958[arg4][arg1].y + D_800C3958[arg4][arg1].unk_38, D_800C3958[arg4][arg1].z, 40.0f, 0.0f, 8.0f, 60.0f, 0x258, 0x23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                func_150E1AB0(0, D_800C3868[arg4][arg1]->x, D_800C3868[arg4][arg1]->y, D_800C3868[arg4][arg1]->z, D_800C3958[arg4][arg1].x, D_800C3958[arg4][arg1].y + D_800C3958[arg4][arg1].height, D_800C3958[arg4][arg1].z, 40.0f, 0.0f, 8.0f, 60.0f, 0x258, 0x23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                 break;
             }
         } else if (arg0->id == 0x1C) {
@@ -1919,7 +1793,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     func_150CF680(delta, arg8, 1);
                     break;
                 case 20:
-                    func_151925C4((u8 *) arg5, delta, arg8, 1);
+                    func_151925C4(arg5, delta, arg8, 1);
                     break;
                 case 21:
                     func_150D04C4(arg0->value, D_800C35E0[arg4][arg0->value], delta, arg8, 1);
@@ -2103,7 +1977,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
 
             delta = func_15023BB0((u32) arg0, arg0->type, arg1, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
-                func_150DB518((s32) arg7, (s32) &D_800C3958[arg4][arg1].unk_10, (s32) &D_800C3958[arg4][arg1].unk_18, (s32) &D_800C3958[arg4][arg1].unk_1C, (s32) &D_800C3958[arg4][arg1].unk_20, delta, arg8, 0);
+                func_150DB518((s32) arg7, (s32) &D_800C3958[arg4][arg1].yaw, (s32) &D_800C3958[arg4][arg1].unk_18, (s32) &D_800C3958[arg4][arg1].unk_1C, (s32) &D_800C3958[arg4][arg1].unk_20, delta, arg8, 0);
             }
         } else if (arg0->id == 0x34) {
             s32 delta;
@@ -2189,7 +2063,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     case 0x75:
                     case 0x7A:
                     {
-                        void *node;
+                        ActorAttachment *node;
                         Vec3f pos;
 
                         node = func_1503195C(arg5, 0x46, 0);
@@ -2228,7 +2102,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 pos.x = D_800C3958[arg4][arg1].x;
                 pos.y = D_800C3958[arg4][arg1].y;
                 pos.z = D_800C3958[arg4][arg1].z;
-                func_151BE850(&pos, D_800C3958[arg4][arg1].unk_10, 1, 0, 2, arg8, 1);
+                func_151BE850(&pos, D_800C3958[arg4][arg1].yaw, 1, 0, 2, arg8, 1);
                 break;
             }
             case 4:
@@ -2236,7 +2110,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 break;
             case 5:
                 if (arg5 != NULL) {
-                    void *node;
+                    ActorAttachment *node;
 
                     node = NULL;
                     if (arg0->value != 0) {
@@ -2246,7 +2120,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 }
                 break;
             case 6:
-                func_150BAA14((u8 *) arg5, 9, -1);
+                func_150BAA14(arg5, 9, -1);
                 break;
             case 7:
                 func_150E0870(arg5, arg8, 1);
@@ -2406,7 +2280,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 break;
             }
         } else if (arg0->id == 0x40) {
-            func_151A0A10((u8 *) arg5, 0x28, arg8, 1);
+            func_151A0A10(arg5, 0x28, arg8, 1);
         } else if (arg0->id == 0x4D) {
             Game50D80Smoke smoke;
 
@@ -2522,7 +2396,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             }
             func_151AF4D0(arg5, kind, arg8, 0);
         } else if (arg0->id == 0x47) {
-            func_151925C4((u8 *) arg5, 0x32, arg8, 0);
+            func_151925C4(arg5, 0x32, arg8, 0);
         } else if (arg0->id == 0x2E) {
             func_150C1F60(arg8);
             func_150C2290(arg8);
@@ -2545,9 +2419,9 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                 count = arg0->mode;
             }
             speed = D_800C3958[arg4][arg1].unk_20 * 0.05f;
-            yaw = (D_800C3958[arg4][arg1].unk_10 + 180.0f) * 0.7111111f;
+            yaw = (D_800C3958[arg4][arg1].yaw + 180.0f) * 0.7111111f;
             pitch = D_800C3958[arg4][arg1].unk_C * 0.7111111f;
-            height = (D_800C3958[arg4][arg1].unk_38 * 0.1f) + 0.5f;
+            height = (D_800C3958[arg4][arg1].height * 0.1f) + 0.5f;
             width = (D_800C3958[arg4][arg1].unk_18 * 0.1f) + 1.0f;
             depth = D_800C3958[arg4][arg1].unk_1C * 0.1f;
             if (arg0->variant != 0) {
@@ -2696,9 +2570,6 @@ void func_15188810(u8 *, s32, s32);
 void func_15188AD0(s32);
 void func_151557FC(s32, s32, f32);
 void func_15155F90(void);
-extern s8 D_800C3C8A;
-extern u16 D_800C3C8E;
-extern u8 D_800C3E78;
 s32 func_150238D8(Game50D80FadeOwner *, s32, u32 *, s32, s32, s32, s16 *);
 s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, struct127 *arg5, void *arg6, f32 *arg7, s32 arg8, s32 arg9) {
     s32 vol;
@@ -2971,10 +2842,6 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
 
 
 
-extern u8 D_800C35E8[2];
-extern Game50D80DispatchEntry *D_800C35F0[];
-extern Game50D80DispatchState *D_800C3958[];
-extern u8 D_800C3C88;
 void *func_15083E90(u8);
 s32 func_150265CC(Game50D80CommandFields *, s32, s32, s32, s32, struct127 *, void *, Vec3f *, s32);
 s32 func_15029BB8(Game50D80Record *, s32, s32, s32, s32, struct127 *, void *, f32 *, s32, s32);
@@ -2983,7 +2850,7 @@ void func_1502A8A0(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     void *actor;
     void *object;
     void *state;
-    Game50D80DispatchEntry *entry;
+    GameTrackChannel *entry;
     s32 flag;
 
     actor = 0;

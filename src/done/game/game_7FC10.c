@@ -51,7 +51,7 @@ typedef struct Game7FC10Rider {
 } Game7FC10Rider;
 
 void func_1502178C(void *, s32, s32);
-void func_1504CA60(u8 *);
+void func_1504CA60(struct127 *);
 s32 func_150535F4(u8 *);
 void func_15056B08(u8 *);
 void func_150585F0(u8 *, f32);
@@ -146,7 +146,7 @@ void func_150528C8(struct127 *actor) {
                 func_150D7790((u8 *)actor, actor->unk31C->unk75 & 0x7F);
             }
         }
-        func_1504CA60((u8 *)actor);
+        func_1504CA60(actor);
         speed = -actor->y_velocity;
         if (speed > 30.0f) {
             speed = 30.0f;

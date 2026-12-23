@@ -238,10 +238,9 @@ s32 func_150825C0(s32, s32);
 s32 func_15083E0C(u8);
 void *func_15083E90(u8);
 void func_1511B51C(void *);
-extern u8 *D_800D20FC;
 
 void func_150BF760(u8 *arg0) {
-    u8 *actor;
+    struct127 *actor;
     f32 *motion;
     s32 mode;
     s32 index;
@@ -255,7 +254,7 @@ void func_150BF760(u8 *arg0) {
         actor = func_15083E90(0x14);
         mode = arg0[0x73] & 3;
         if (actor != 0) {
-            motion = *(f32 **)(actor + 0x2D0);
+            motion = (f32 *)actor->unk2D0;
             ratio = motion[2] / (motion[6] - 2.0f);
         }
         *(f32 *)(arg0 + 0xA8) = 0.0f;
@@ -265,24 +264,24 @@ void func_150BF760(u8 *arg0) {
             }
             if (actor == 0) {
                 index = func_15083E0C(0x14);
-                D_800D20FC[index * 0x30 + 2] = 0;
+                D_800D20FC[index].inactive = 0;
                 func_150825C0(index, 0);
                 actor = func_15083E90(0x14);
             }
-            if (actor[0x232] != 2) {
-                actor[0x232] = 2;
-                *(s32 *)(actor + 0x218) = 0;
+            if (actor->unk232 != 2) {
+                actor->unk232 = 2;
+                actor->unk218 = 0;
             }
         } else if (mode == 3) {
             if (actor != 0 && ratio >= 1.0f) {
-                func_15060F28(actor, 0);
+                func_15060F28((u8 *)actor, 0);
             }
         } else if (mode == 0) {
             if (ratio >= 0.25f) {
                 *(f32 *)(arg0 + 0xA8) = func_15047D60(ratio * D_800A012C - D_800A012C) * 10.0f;
             }
             if (actor != 0 && ratio >= 1.0f) {
-                func_15060F28(actor, 0);
+                func_15060F28((u8 *)actor, 0);
             }
         } else if (mode == 1) {
             if (ratio >= 0.25f) {
@@ -290,39 +289,18 @@ void func_150BF760(u8 *arg0) {
             }
             if (actor == 0) {
                 index = func_15083E0C(0x14);
-                D_800D20FC[index * 0x30 + 2] = 0;
+                D_800D20FC[index].inactive = 0;
                 func_150825C0(index, 0);
                 actor = func_15083E90(0x14);
             }
             /* Preserve the null test in the original US routine. */
-            if (actor == 0 && actor[0x232] != 3) {
-                actor[0x232] = 3;
-                *(s32 *)(actor + 0x218) = 0;
+            if (actor == 0 && actor->unk232 != 3) {
+                actor->unk232 = 3;
+                actor->unk218 = 0;
             }
         }
     }
 }
-
-typedef struct GameEC420Lift {
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 unk_0C[6];
-    s16 height;
-    u8 unk_14[0x28];
-    s32 settings;
-    u8 unk_40[0xF];
-    u8 contact;
-    u8 unk_50[0x1E];
-    u8 disabled;
-    u8 unk_6F[4];
-    u8 flags;
-    u8 unk_74[8];
-    u32 origin;
-    s32 offset;
-    s32 effect;
-    u8 unk_88[0x18];
-} GameEC420Lift;
 
 typedef struct GameEC420Pulse {
     u8 kind;
@@ -340,10 +318,10 @@ void func_1518B6B0(f32, f32, f32, u8, s32);
 void func_1518CD20(void *, u8, s32);
 void *func_151D8868(u8 *, s32, u8, s32);
 s32 func_151EF610(void);
-extern GameEC420Lift *D_800DBEF4;
 
-/* Move the platform and keep its paired section at the same displacement. */
-void func_150BFA7C(GameEC420Lift *lift) {
+/* Move the platform and keep its paired section at the same displacement.
+ * unk_7C is the origin height with bit 31 set, unk_80 the offset or timer, unk_84 the effect flag. */
+void func_150BFA7C(PlacedObject *lift) {
     s16 rest;
     s16 level;
     s16 bottom;
@@ -356,8 +334,8 @@ void func_150BFA7C(GameEC420Lift *lift) {
     GameEC420Pulse pulse;
 
     speed = 16;
-    kind = (lift->settings >> 16) & 0xFFFF;
-    state = lift->flags;
+    kind = (lift->settings.w >> 16) & 0xFFFF;
+    state = lift->state;
     travel = 0;
     state &= 3;
     if (kind == 0) {
@@ -366,21 +344,21 @@ void func_150BFA7C(GameEC420Lift *lift) {
         travel = 1570;
         speed = 48;
     }
-    if (lift->origin == 0) {
-        lift->origin = lift->height | 0x80000000;
+    if (lift->unk_7C.w == 0) {
+        lift->unk_7C.w = lift->y | 0x80000000;
     }
-    level = lift->origin & 0x7FFFFFFF;
+    level = lift->unk_7C.w & 0x7FFFFFFF;
     rest = level - 80;
     bottom = rest - travel;
     if (kind == 1) {
-        difference = level - lift->height;
-        if (difference != lift->offset) {
-            lift->height = level + lift->offset;
+        difference = level - lift->y;
+        if (difference != lift->unk_80.w) {
+            lift->y = level + lift->unk_80.w;
         }
         return;
     }
 
-    if ((lift->contact & 4) && D_800CC2D0[0].unk31C->unk57 == 1) {
+    if ((lift->flags & 4) && D_800CC2D0[0].unk31C->unk57 == 1) {
         func_1518B6B0(D_800CC2D0[0].x_position, D_800CC2D0[0].y_position,
                       D_800CC2D0[0].z_position, 255, 0);
         if (state == 0) {
@@ -394,58 +372,58 @@ void func_150BFA7C(GameEC420Lift *lift) {
         }
     }
     if (state == 3) {
-        if (rest != lift->height) {
-            lift->height = rest;
+        if (rest != lift->y) {
+            lift->y = rest;
         }
-        if (!(lift->contact & 4) && !(lift->flags & 4)) {
+        if (!(lift->flags & 4) && !(lift->state & 4)) {
             state = 1;
         }
     } else if (state == 0) {
-        if (level != lift->height) {
-            lift->height = level;
+        if (level != lift->y) {
+            lift->y = level;
         }
     } else if (state == 2) {
-        lift->offset += D_800BE9E4;
-        if (lift->offset < 0) {
-            lift->x = (func_151EF610() % 5 - 2.0f) * 0.125f;
-            lift->z = (func_151EF610() % 5 - 2.0f) * 0.125f;
+        lift->unk_80.w += D_800BE9E4;
+        if (lift->unk_80.w < 0) {
+            lift->angleX = (func_151EF610() % 5 - 2.0f) * 0.125f;
+            lift->angleZ = (func_151EF610() % 5 - 2.0f) * 0.125f;
         } else {
-            if (lift->offset < 40) {
-                lift->x = (func_151EF610() % 5 - 2.0f) / 12.0f;
-                lift->z = (func_151EF610() % 5 - 2.0f) / 12.0f;
+            if (lift->unk_80.w < 40) {
+                lift->angleX = (func_151EF610() % 5 - 2.0f) / 12.0f;
+                lift->angleZ = (func_151EF610() % 5 - 2.0f) / 12.0f;
             } else {
-                lift->z = 0.0f;
-                lift->x = 0.0f;
+                lift->angleZ = 0.0f;
+                lift->angleX = 0.0f;
             }
-            if (lift->height < rest) {
+            if (lift->y < rest) {
                 if (kind == 0) {
-                    speed = ((lift->height - bottom + 16) * speed) / travel;
-                    if (lift->effect == 0) {
+                    speed = ((lift->y - bottom + 16) * speed) / travel;
+                    if (lift->unk_84.w == 0) {
                         func_1518CD20(lift, 255, 0);
-                        lift->effect = 1;
+                        lift->unk_84.w = 1;
                     }
                 }
-                lift->height -= speed;
-                lift[1].offset = lift->height - rest;
+                lift->y -= speed;
+                lift[1].unk_80.w = lift->y - rest;
             } else {
-                lift->height -= speed;
-                lift->effect = 0;
+                lift->y -= speed;
+                lift->unk_84.w = 0;
             }
-            if (lift->height <= bottom || speed == 0) {
+            if (lift->y <= bottom || speed == 0) {
                 level = bottom;
-                lift->height = level;
+                lift->y = level;
                 delta = level - rest;
-                lift->origin += delta;
-                lift->origin |= 0x80000000;
-                lift->offset = 0;
-                lift[1].origin += delta;
-                lift[1].origin |= 0x80000000;
-                lift[1].offset = 0;
+                lift->unk_7C.w += delta;
+                lift->unk_7C.w |= 0x80000000;
+                lift->unk_80.w = 0;
+                lift[1].unk_7C.w += delta;
+                lift[1].unk_7C.w |= 0x80000000;
+                lift[1].unk_80.w = 0;
                 if (kind == 4 && state != 3) {
                     func_1518CD20(lift, 255, 0);
                 }
                 state = 3;
-                lift->x = lift->z = 0.0f;
+                lift->angleX = lift->angleZ = 0.0f;
                 if (kind == 2) {
                     lift->disabled = 1;
                     lift[1].disabled = 1;
@@ -457,14 +435,14 @@ void func_150BFA7C(GameEC420Lift *lift) {
     } else if (state == 1) {
         // rom-evidence: 150BFF94 loads the rising state (li $t1, 1) before checking the height.
         state = 1;
-        lift->height += 3;
-        if (lift->height >= level) {
-            lift->height = level;
+        lift->y += 3;
+        if (lift->y >= level) {
+            lift->y = level;
             state = 0;
         }
     }
-    lift->flags &= ~3;
-    lift->flags |= state;
+    lift->state &= ~3;
+    lift->state |= state;
 }
 
 typedef struct GameEC420Spawn {
@@ -514,17 +492,16 @@ typedef struct GameEC420Spawn {
     f32 field68;
 } GameEC420Spawn;
 
-struct Blood36C3CActor;
-void func_15136C3C(struct Blood36C3CActor *, u8, u8, u8, u8, u8, u8, s32);
+void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_15153634(GameEC420Spawn *, u8, u8, s32);
 
-void func_150BFFE0(void *arg0) {
+void func_150BFFE0(struct127 *arg0) {
     f32 position[3];
     GameEC420Spawn spawn;
 
-    position[0] = *(f32 *)((u8 *)arg0 + 0x14);
-    position[1] = *(f32 *)((u8 *)arg0 + 0x180) + 70.0f;
-    position[2] = *(f32 *)((u8 *)arg0 + 0x1C);
+    position[0] = arg0->x_position;
+    position[1] = arg0->unk180 + 70.0f;
+    position[2] = arg0->z_position;
     func_15136C3C(arg0, 0, 0, 1, 0, 0, 0xFF, 1);
     spawn.field00 = 0x11;
     spawn.field02 = 7;
