@@ -1171,6 +1171,12 @@ SECTIONS
     .game_rodata_data_8009A42C 0x8009A42C (INFO) : SUBALIGN(4) { *game_data_8009A42C.o(.rodata) }
     /* Data-only file, original file unknown: docs/evidence/data-layout/game_data_files.md. */
     .game_rodata_data_8009A42C_data 0x80086AA0 (INFO) : SUBALIGN(4) { *game_data_8009A42C.o(.data) }
+    /* Data-only file, original file unknown: docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80082FC0_data 0x80082FC0 (INFO) : SUBALIGN(4) { *game_data_80082FC0.o(.data) }
+    /* Data-only file, original file unknown: docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800895D0_data 0x800895D0 (INFO) : SUBALIGN(4) { *game_data_800895D0.o(.data) }
+    /* Data-only file, original file unknown: docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80089630_data 0x80089630 (INFO) : SUBALIGN(4) { *game_data_80089630.o(.data) }
 }
 __game_rodata_b4080_0_base = ADDR(.game_rodata_b4080_0);
 __game_rodata_b4080_4_base = ADDR(.game_rodata_b4080_4) - 0x4;
@@ -2257,3 +2263,9 @@ ASSERT(SIZEOF(.game_rodata_data_8009A220) == 0x104, "game_data_8009A220 table ex
 ASSERT(SIZEOF(.game_rodata_data_8009A42C) == 0x106C, "game_data_8009A42C table extent changed")
 ASSERT(SIZEOF(.game_rodata_data_8009A42C_data) == 0xE0, "game_data_8009A42C .data extent changed")
 __game_rodata_data_8009A42C_data_payload_size = 0xE0;
+ASSERT(SIZEOF(.game_rodata_data_80082FC0_data) == 0x1080, "game_data_80082FC0 .data extent changed")
+__game_rodata_data_80082FC0_data_payload_size = 0x1080;
+ASSERT(SIZEOF(.game_rodata_data_800895D0_data) == 0x60, "game_data_800895D0 .data extent changed")
+__game_rodata_data_800895D0_data_payload_size = 0x5C;
+ASSERT(SIZEOF(.game_rodata_data_80089630_data) == 0x40, "game_data_80089630 .data extent changed")
+__game_rodata_data_80089630_data_payload_size = 0x40;

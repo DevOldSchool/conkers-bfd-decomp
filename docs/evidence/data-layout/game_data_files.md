@@ -51,6 +51,7 @@ boundary itself is not changed here.
 | `game_data_8009CDD0.c` | `0x8009CDD0`-`0x8009D915` (placed to `0x8009D918`) | 2,885 | `game_AEB40`, `game_5D2C0`, `game_981E0`, `game_58F80`, `game_AB760` | five model index lists, 178 sixteen-byte entries behind 175 lists, five list numbers |
 | `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
 | `game_data_800A3880.c` | `0x800A3880`-`0x800A3C24` | 932 | `game_15F680` | 233 `s32` bank 09 asset indices, one per model resource number |
+| `game_data_80082FC0.c` | `.data 0x80082FC0`-`0x80084040` | 4,224 | eight units, through segment 8 | eleven tables of 24 two-command render-mode display lists |
 
 `game_data_800A3880.c`: `func_151336A8` of `game_15F680` reads
 `D_800A3880[index]` and passes the word to `func_1502B6BC` as an asset index of
@@ -201,3 +202,21 @@ read as 66 floats.
 The `.data` table lies between `game_A28B0`'s and `game_A9D90`'s placed
 `.data`. The rule and move structures were private to `game_83300.c` and are
 now in `include/game_objects.h`.
+
+`game_data_80082FC0.c`: eleven tables at `0x80082FC0`, `0x80083140`,
+`0x800832C0`, `0x80083440`, `0x800835C0`, `0x80083740`, `0x800838C0`,
+`0x80083A40`, `0x80083BC0`, `0x80083D40` and `0x80083EC0`, `0x180` bytes each.
+Every one of the 264 entries is a set-other-mode command (`0xEF`) followed by
+an end command (`0xDF000000 0x00000000`), so each table is 24 display lists of
+two commands. No code reads an entry: `func_1502CCFC` (`game_58F80`),
+`func_150311C4` (`game_5D2C0`), `func_15035D6C` (`game_623D0`),
+`func_150911F4` (`game_BC510`), `func_151137D4` (`game_13F9D0`),
+`func_15132B80` (`game_15F680`), `func_15157420` (`game_1844C0`) and
+`func_151D710C` (`game_204310`) store a table's address in a segment 8
+command; the model display lists that call into segment 8 are recorded in
+`docs/evidence/assets/models/us_asset_inventory.md`. No data word in the GAME
+data image points into the range. The tables end where `game_48B10`'s `.data`
+starts; before them stand 32 bytes that are not defined here (two words that
+many units read and five floats that `game_476D0` reads), after `game_45B80`'s
+`.data`. `game_476D0` and `game_487D0` are linked between those two units
+without `.data` placements; every reader links later.
