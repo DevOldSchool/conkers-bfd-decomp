@@ -22,6 +22,53 @@
     ],
     "status": "implemented and committed; independent review and the acceptance gates at the tip were not finished"
   },
+  "followup_2026_12_23": {
+    "base_commit": "5ab84c3b",
+    "bytes_still_unreconstructed": 27642,
+    "credited": 0,
+    "records": [
+      "us_unreconstructed_runtime_reads.md",
+      "us_unreconstructed_runtime_reads.json"
+    ],
+    "groups": {
+      "bank15-header": {
+        "result": "documented negative",
+        "runtime": "all 335 ranges loaded and watched in 67 scenes; 1,213,882 reads of other header bytes, 0 of these"
+      },
+      "bank0C-child8-06": {
+        "result": "documented negative",
+        "runtime": "all 337 records loaded; 3,495 reads of halfwords 0/2/4, 0 of bytes 06..0B; func_15096A68 did not run"
+      },
+      "bank0C-child4-00": {
+        "result": "documented negative",
+        "runtime": "481 of 511 records loaded; 854,832 reads of halfwords 2/8/A, 0 of halfword 0"
+      },
+      "bank0C-child4-0C": {
+        "result": "documented negative",
+        "runtime": "481 of 511 records loaded; 0 reads of bytes 0C..17"
+      },
+      "bank0C-child2-1C": {
+        "result": "documented negative",
+        "runtime": "481 of 511 records loaded; func_150039E0 reads 00..1B, 20..2B, 33, 34, 38..3C and skips 1C..1F"
+      },
+      "bank0C-child7": {
+        "result": "documented negative",
+        "runtime": "no child 7 record was transferred in any run"
+      },
+      "bank16-title": {
+        "result": "documented negative",
+        "runtime": "7 of 157 residues loaded in stream buffers; 0 reads, and no bcopy covers them"
+      },
+      "bank17-marker": {
+        "result": "documented negative",
+        "runtime": "never transferred"
+      },
+      "bank02-unrouted": {
+        "result": "documented negative",
+        "runtime": "never transferred"
+      }
+    }
+  },
   "groups": {
     "flat-rebuilt": {"unit": "flat", "label": "explained and rebuildable", "what": "58 textures; see us_texture_row_pitch.md", "reason": "rebuilt", "bytes": 98146, "ranges": [[1718377, 1720579], [1837942, 1840331], [2299372, 2302253], [2509807, 2511993], [2987254, 2988225], [2994019, 2995555], [3014327, 3015287], [3070977, 3073910], [3073910, 3076972], [3076972, 3079568], [3079568, 3082310], [3164973, 3168573], [3224342, 3225912], [3309350, 3311010], [3311010, 3312184], [3312184, 3313351], [3313351, 3314388], [3583118, 3584549], [3682959, 3683263], [3796368, 3796989], [4054785, 4056955], [4204467, 4205675], [4299333, 4299930], [4442224, 4442559], [4504951, 4505769], [4528184, 4528680], [4640531, 4641665], [5699819, 5701025], [5701025, 5703371], [5704078, 5705575], [5935343, 5936549], [6123607, 6125264], [6125264, 6126960], [6344025, 6344995], [6475445, 6478586], [6622569, 6625423], [6628066, 6628432], [6714882, 6717337], [6717337, 6719867], [6719867, 6722269], [6722269, 6724681], [6995416, 6996779], [7215895, 7216178], [7216178, 7216723], [7643099, 7643806], [7718432, 7719314], [7838719, 7839898], [7916693, 7919601], [8387177, 8389943], [8389943, 8391183], [10713722, 10716199], [10716199, 10718611], [10718611, 10721045], [10765370, 10766935], [10766935, 10767937], [11071301, 11072620], [11115012, 11117090], [11132870, 11135338]]},
     "flat-format": {"unit": "flat", "label": "explained but blocked", "what": "pictures whose row width is measured but whose format is not decided", "reason": "I4 or IA4 (1692, 1759), I8 or IA8 (4179), too few mixed texels (3580)", "bytes": 1538, "ranges": [[4295021, 4295487], [4370341, 4370581], [7016848, 7017194], [7821095, 7821581]], "resources": [1692, 1759, 3580, 4179]},

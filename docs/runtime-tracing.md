@@ -549,9 +549,13 @@ Options:
   under ignored `build/` paths. `--headless` uses the dummy video plugin; the game then
   stalls after its first graphics task.
 
+`--summarise trace.jsonl ... --output build/.../summary.json` reduces recorded traces to
+coverage per group and the instructions that read each table; it does not run the game.
+
 A silent run counts only together with its controls: the same record must show the range
 loaded and neighbouring fields read. Record the scenes, the inputs and the number of
-vertical interrupts with every result.
+vertical interrupts with every result, as in
+[the run-time read record](evidence/data-layout/us_unreconstructed_runtime_reads.md).
 
 ## Evidence standard
 

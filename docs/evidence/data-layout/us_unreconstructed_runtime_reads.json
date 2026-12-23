@@ -1,0 +1,3178 @@
+{
+ "date": "2026-12-23",
+ "distinct_flats_inflated": 3240,
+ "fixed_watch_readers": [
+  {
+   "label": "descriptor-32",
+   "readers": [
+    {
+     "count": 14,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 3,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0,
+      4,
+      8
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "tour-01.jsonl"
+  },
+  {
+   "label": "descriptor-32-frames",
+   "readers": [
+    {
+     "count": 3,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 1,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "tour-01.jsonl"
+  },
+  {
+   "label": "descriptor-32",
+   "readers": [
+    {
+     "count": 14,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 3,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0,
+      4,
+      8
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "tour-02.jsonl"
+  },
+  {
+   "label": "descriptor-32-frames",
+   "readers": [
+    {
+     "count": 3,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 1,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "tour-02.jsonl"
+  },
+  {
+   "label": "descriptor-32",
+   "readers": [
+    {
+     "count": 14,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 3,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0,
+      4,
+      8
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "tour-03.jsonl"
+  },
+  {
+   "label": "descriptor-32-frames",
+   "readers": [
+    {
+     "count": 3,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 1,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "tour-03.jsonl"
+  },
+  {
+   "label": "descriptor-32",
+   "readers": [
+    {
+     "count": 14,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 3,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0,
+      4,
+      8
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "tour-04.jsonl"
+  },
+  {
+   "label": "descriptor-32-frames",
+   "readers": [
+    {
+     "count": 3,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 1,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "tour-04.jsonl"
+  },
+  {
+   "label": "descriptor-32",
+   "readers": [
+    {
+     "count": 14,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 3,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0,
+      4,
+      8
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "tour-05.jsonl"
+  },
+  {
+   "label": "descriptor-32-frames",
+   "readers": [
+    {
+     "count": 3,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 1,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "tour-05.jsonl"
+  },
+  {
+   "label": "descriptor-32",
+   "readers": [
+    {
+     "count": 14,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 3,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0,
+      4,
+      8
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "tour-06.jsonl"
+  },
+  {
+   "label": "descriptor-32-frames",
+   "readers": [
+    {
+     "count": 3,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 1,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "tour-06.jsonl"
+  },
+  {
+   "label": "descriptor-32",
+   "readers": [
+    {
+     "count": 14,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 3,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0,
+      4,
+      8
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "play-01.jsonl"
+  },
+  {
+   "label": "descriptor-32-frames",
+   "readers": [
+    {
+     "count": 3,
+     "insn": "lbu t7,0(t8)",
+     "offsets": [
+      0,
+      1,
+      2
+     ],
+     "pc": "1000706C"
+    },
+    {
+     "count": 1,
+     "insn": "lw v0,0(t1)",
+     "offsets": [
+      0
+     ],
+     "pc": "80000114"
+    }
+   ],
+   "trace": "play-01.jsonl"
+  }
+ ],
+ "flat_target_loads": [
+  {
+   "id": 2873,
+   "ra": "15095194",
+   "scene": 51,
+   "trace": "tour-06.jsonl",
+   "vi": 6764
+  }
+ ],
+ "groups": {
+  "bank02-unrouted": {
+   "ranges": 2,
+   "ranges_loaded": 0,
+   "ranges_never_loaded": [
+    0,
+    1
+   ],
+   "reads_of_other_bytes": 0,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 0,
+   "undecoded_reads": 0,
+   "vi_watched": 0,
+   "watches": 0
+  },
+  "bank0C-child2-1C": {
+   "ranges": 511,
+   "ranges_loaded": 481,
+   "ranges_never_loaded": [
+    440,
+    441,
+    442,
+    443,
+    444,
+    445,
+    446,
+    447,
+    448,
+    449,
+    450,
+    451,
+    452,
+    453,
+    454,
+    455,
+    456,
+    457,
+    458,
+    459,
+    460,
+    461,
+    462,
+    463,
+    464,
+    465,
+    466,
+    467,
+    468,
+    469
+   ],
+   "reads_of_other_bytes": 20312,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 47,
+   "undecoded_reads": 0,
+   "vi_watched": 117643,
+   "watches": 68
+  },
+  "bank0C-child4-00": {
+   "ranges": 511,
+   "ranges_loaded": 481,
+   "ranges_never_loaded": [
+    440,
+    441,
+    442,
+    443,
+    444,
+    445,
+    446,
+    447,
+    448,
+    449,
+    450,
+    451,
+    452,
+    453,
+    454,
+    455,
+    456,
+    457,
+    458,
+    459,
+    460,
+    461,
+    462,
+    463,
+    464,
+    465,
+    466,
+    467,
+    468,
+    469
+   ],
+   "reads_of_other_bytes": 854832,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 47,
+   "undecoded_reads": 0,
+   "vi_watched": 112468,
+   "watches": 68
+  },
+  "bank0C-child4-0C": {
+   "ranges": 511,
+   "ranges_loaded": 481,
+   "ranges_never_loaded": [
+    440,
+    441,
+    442,
+    443,
+    444,
+    445,
+    446,
+    447,
+    448,
+    449,
+    450,
+    451,
+    452,
+    453,
+    454,
+    455,
+    456,
+    457,
+    458,
+    459,
+    460,
+    461,
+    462,
+    463,
+    464,
+    465,
+    466,
+    467,
+    468,
+    469
+   ],
+   "reads_of_other_bytes": 854832,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 47,
+   "undecoded_reads": 0,
+   "vi_watched": 112468,
+   "watches": 68
+  },
+  "bank0C-child7": {
+   "ranges": 10,
+   "ranges_loaded": 0,
+   "ranges_never_loaded": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "reads_of_other_bytes": 0,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 0,
+   "undecoded_reads": 0,
+   "vi_watched": 0,
+   "watches": 0
+  },
+  "bank0C-child8-06": {
+   "ranges": 337,
+   "ranges_loaded": 337,
+   "ranges_never_loaded": [],
+   "reads_of_other_bytes": 3495,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 37,
+   "undecoded_reads": 0,
+   "vi_watched": 79521,
+   "watches": 48
+  },
+  "bank0F-21": {
+   "ranges": 1,
+   "ranges_loaded": 1,
+   "ranges_never_loaded": [],
+   "reads_of_other_bytes": 0,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 0,
+   "undecoded_reads": 0,
+   "vi_watched": 0,
+   "watches": 0
+  },
+  "bank0F-40-119": {
+   "ranges": 2,
+   "ranges_loaded": 1,
+   "ranges_never_loaded": [
+    1
+   ],
+   "reads_of_other_bytes": 0,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 0,
+   "undecoded_reads": 0,
+   "vi_watched": 0,
+   "watches": 0
+  },
+  "bank15-header": {
+   "ranges": 335,
+   "ranges_loaded": 335,
+   "ranges_never_loaded": [],
+   "reads_of_other_bytes": 1213882,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 67,
+   "undecoded_reads": 0,
+   "vi_watched": 134905,
+   "watches": 95
+  },
+  "bank16-title": {
+   "ranges": 157,
+   "ranges_loaded": 7,
+   "ranges_never_loaded": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69
+   ],
+   "reads_of_other_bytes": 3617,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 3,
+   "undecoded_reads": 0,
+   "vi_watched": 370933,
+   "watches": 307
+  },
+  "bank17-marker": {
+   "ranges": 25,
+   "ranges_loaded": 0,
+   "ranges_never_loaded": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "reads_of_other_bytes": 0,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 0,
+   "undecoded_reads": 0,
+   "vi_watched": 0,
+   "watches": 0
+  },
+  "flat-blank": {
+   "ranges": 5,
+   "ranges_loaded": 0,
+   "ranges_never_loaded": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "reads_of_other_bytes": 0,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 0,
+   "undecoded_reads": 0,
+   "vi_watched": 0,
+   "watches": 0
+  },
+  "flat-chain": {
+   "ranges": 1,
+   "ranges_loaded": 0,
+   "ranges_never_loaded": [
+    0
+   ],
+   "reads_of_other_bytes": 0,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 0,
+   "undecoded_reads": 0,
+   "vi_watched": 0,
+   "watches": 0
+  },
+  "flat-ci4-order": {
+   "ranges": 1,
+   "ranges_loaded": 0,
+   "ranges_never_loaded": [
+    0
+   ],
+   "reads_of_other_bytes": 0,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 0,
+   "undecoded_reads": 0,
+   "vi_watched": 0,
+   "watches": 0
+  },
+  "flat-descriptor": {
+   "ranges": 2,
+   "ranges_loaded": 1,
+   "ranges_never_loaded": [
+    1
+   ],
+   "reads_of_other_bytes": 0,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 0,
+   "undecoded_reads": 0,
+   "vi_watched": 0,
+   "watches": 0
+  },
+  "flat-format": {
+   "ranges": 4,
+   "ranges_loaded": 0,
+   "ranges_never_loaded": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "reads_of_other_bytes": 0,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 0,
+   "undecoded_reads": 0,
+   "vi_watched": 0,
+   "watches": 0
+  },
+  "flat-pitch": {
+   "ranges": 4,
+   "ranges_loaded": 0,
+   "ranges_never_loaded": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "reads_of_other_bytes": 0,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 0,
+   "undecoded_reads": 0,
+   "vi_watched": 0,
+   "watches": 0
+  },
+  "flat-placeholder": {
+   "ranges": 5,
+   "ranges_loaded": 5,
+   "ranges_never_loaded": [],
+   "reads_of_other_bytes": 0,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 0,
+   "undecoded_reads": 0,
+   "vi_watched": 0,
+   "watches": 0
+  },
+  "flat-unknown": {
+   "ranges": 7,
+   "ranges_loaded": 0,
+   "ranges_never_loaded": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "reads_of_other_bytes": 0,
+   "reads_of_uncredited_bytes": 0,
+   "scenes_watched": 0,
+   "undecoded_reads": 0,
+   "vi_watched": 0,
+   "watches": 0
+  }
+ },
+ "hangs": [
+  {
+   "kind": "no controller read",
+   "scene": 3,
+   "trace": "tour-01.jsonl",
+   "vi": 3521
+  },
+  {
+   "kind": "no controller read",
+   "scene": 13,
+   "trace": "tour-02.jsonl",
+   "vi": 7331
+  },
+  {
+   "kind": "no controller read",
+   "scene": 21,
+   "trace": "tour-03.jsonl",
+   "vi": 4914
+  },
+  {
+   "kind": "no controller read",
+   "scene": 22,
+   "trace": "tour-04.jsonl",
+   "vi": 1083
+  },
+  {
+   "kind": "no vertical interrupt for 90 s",
+   "scene": 42,
+   "trace": "tour-05.jsonl",
+   "vi": 13534
+  }
+ ],
+ "map": "docs/evidence/data-layout/us_unreconstructed_storage.json",
+ "profile": "us",
+ "readers": {
+  "bank0C-child2-1C": [
+   {
+    "count": 662,
+    "insn": "lh t8,0(t0)",
+    "offsets": [
+     0
+    ],
+    "pc": "15003BA8"
+   },
+   {
+    "count": 662,
+    "insn": "lh t9,2(t0)",
+    "offsets": [
+     2
+    ],
+    "pc": "15003BB4"
+   },
+   {
+    "count": 662,
+    "insn": "lh t2,4(t0)",
+    "offsets": [
+     4
+    ],
+    "pc": "15003BBC"
+   },
+   {
+    "count": 662,
+    "insn": "lh t3,6(t0)",
+    "offsets": [
+     6
+    ],
+    "pc": "15003BC4"
+   },
+   {
+    "count": 662,
+    "insn": "lh t4,8(t0)",
+    "offsets": [
+     8
+    ],
+    "pc": "15003BD8"
+   },
+   {
+    "count": 662,
+    "insn": "lh t5,10(t0)",
+    "offsets": [
+     10
+    ],
+    "pc": "15003BEC"
+   },
+   {
+    "count": 662,
+    "insn": "lwc1 t0,32(t0)",
+    "offsets": [
+     32
+    ],
+    "pc": "15003C08"
+   },
+   {
+    "count": 662,
+    "insn": "lwc1 t2,36(t0)",
+    "offsets": [
+     36
+    ],
+    "pc": "15003C18"
+   },
+   {
+    "count": 662,
+    "insn": "lwc1 s0,40(t0)",
+    "offsets": [
+     40
+    ],
+    "pc": "15003C24"
+   },
+   {
+    "count": 662,
+    "insn": "lw t7,12(t0)",
+    "offsets": [
+     12
+    ],
+    "pc": "15003C2C"
+   },
+   {
+    "count": 662,
+    "insn": "lbu t8,60(t0)",
+    "offsets": [
+     60
+    ],
+    "pc": "15003C34"
+   },
+   {
+    "count": 662,
+    "insn": "lbu t2,52(t0)",
+    "offsets": [
+     52
+    ],
+    "pc": "15003C44"
+   },
+   {
+    "count": 662,
+    "insn": "lw t3,24(t0)",
+    "offsets": [
+     24
+    ],
+    "pc": "15003C4C"
+   },
+   {
+    "count": 662,
+    "insn": "lw v1,20(t0)",
+    "offsets": [
+     20
+    ],
+    "pc": "15003C54"
+   },
+   {
+    "count": 216,
+    "insn": "lw v0,20(t0)",
+    "offsets": [
+     20
+    ],
+    "pc": "15003C90"
+   },
+   {
+    "count": 662,
+    "insn": "lw t2,20(t0)",
+    "offsets": [
+     20
+    ],
+    "pc": "15003CB4"
+   },
+   {
+    "count": 662,
+    "insn": "lw t6,20(t0)",
+    "offsets": [
+     20
+    ],
+    "pc": "15003CD0"
+   },
+   {
+    "count": 662,
+    "insn": "lw t2,20(t0)",
+    "offsets": [
+     20
+    ],
+    "pc": "15003CE8"
+   },
+   {
+    "count": 662,
+    "insn": "lw t4,56(t0)",
+    "offsets": [
+     56
+    ],
+    "pc": "15003D08"
+   },
+   {
+    "count": 662,
+    "insn": "lw a1,16(t0)",
+    "offsets": [
+     16
+    ],
+    "pc": "15003D84"
+   },
+   {
+    "count": 594,
+    "insn": "lw a0,12(t0)",
+    "offsets": [
+     12
+    ],
+    "pc": "15003DA8"
+   },
+   {
+    "count": 3131,
+    "insn": "lw t9,12(v0)",
+    "offsets": [
+     12
+    ],
+    "pc": "15003DAC"
+   },
+   {
+    "count": 3131,
+    "insn": "lw t2,16(v0)",
+    "offsets": [
+     16
+    ],
+    "pc": "15003DB8"
+   },
+   {
+    "count": 662,
+    "insn": "lbu t4,51(t0)",
+    "offsets": [
+     51
+    ],
+    "pc": "15003F40"
+   }
+  ],
+  "bank0C-child4-00+bank0C-child4-0C": [
+   {
+    "count": 662,
+    "insn": "lhu t0,2(a3)",
+    "offsets": [
+     2
+    ],
+    "pc": "150174F4"
+   },
+   {
+    "count": 868,
+    "insn": "lhu t2,8(t1)",
+    "offsets": [
+     8,
+     10
+    ],
+    "pc": "1501751C"
+   },
+   {
+    "count": 662,
+    "insn": "lhu t0,2(a3)",
+    "offsets": [
+     2
+    ],
+    "pc": "15017540"
+   },
+   {
+    "count": 238855,
+    "insn": "lhu t2,8(a1)",
+    "offsets": [
+     8
+    ],
+    "pc": "15113F24"
+   },
+   {
+    "count": 238855,
+    "insn": "lhu a0,2(a1)",
+    "offsets": [
+     2
+    ],
+    "pc": "15113F34"
+   },
+   {
+    "count": 280165,
+    "insn": "lhu v0,8(t6)",
+    "offsets": [
+     8,
+     10
+    ],
+    "pc": "15113F58"
+   },
+   {
+    "count": 94765,
+    "insn": "lhu a0,2(a1)",
+    "offsets": [
+     2
+    ],
+    "pc": "15113FD8"
+   }
+  ],
+  "bank0C-child8-06": [
+   {
+    "count": 1165,
+    "insn": "lh t1,0(t8)",
+    "offsets": [
+     0
+    ],
+    "pc": "1512F1BC"
+   },
+   {
+    "count": 1165,
+    "insn": "lh t4,2(t5)",
+    "offsets": [
+     2
+    ],
+    "pc": "1512F1D4"
+   },
+   {
+    "count": 1165,
+    "insn": "lh t3,4(t2)",
+    "offsets": [
+     4
+    ],
+    "pc": "1512F1EC"
+   }
+  ],
+  "bank15-header": [
+   {
+    "count": 179,
+    "insn": "lbu t0,42(t7)",
+    "offsets": [
+     58
+    ],
+    "pc": "100120A8"
+   },
+   {
+    "count": 93,
+    "insn": "lwl at,44(v0)",
+    "offsets": [
+     60
+    ],
+    "pc": "150000E8"
+   },
+   {
+    "count": 93,
+    "insn": "lwr at,47(v0)",
+    "offsets": [
+     60
+    ],
+    "pc": "150000EC"
+   },
+   {
+    "count": 93,
+    "insn": "lwl t9,48(v0)",
+    "offsets": [
+     64
+    ],
+    "pc": "150000F8"
+   },
+   {
+    "count": 93,
+    "insn": "lwr t9,51(v0)",
+    "offsets": [
+     64
+    ],
+    "pc": "150000FC"
+   },
+   {
+    "count": 93,
+    "insn": "lwl at,52(v0)",
+    "offsets": [
+     68
+    ],
+    "pc": "15000104"
+   },
+   {
+    "count": 93,
+    "insn": "lwr at,55(v0)",
+    "offsets": [
+     68
+    ],
+    "pc": "15000108"
+   },
+   {
+    "count": 93,
+    "insn": "lhu at,56(v0)",
+    "offsets": [
+     72
+    ],
+    "pc": "15000110"
+   },
+   {
+    "count": 188,
+    "insn": "lhu t6,2(v0)",
+    "offsets": [
+     18
+    ],
+    "pc": "15000710"
+   },
+   {
+    "count": 188,
+    "insn": "lhu t7,0(v0)",
+    "offsets": [
+     16
+    ],
+    "pc": "15000734"
+   },
+   {
+    "count": 188,
+    "insn": "lbu t2,41(t6)",
+    "offsets": [
+     57
+    ],
+    "pc": "15000978"
+   },
+   {
+    "count": 93,
+    "insn": "lbu t6,5(v0)",
+    "offsets": [
+     21
+    ],
+    "pc": "15000AF8"
+   },
+   {
+    "count": 93,
+    "insn": "lbu t7,6(v0)",
+    "offsets": [
+     22
+    ],
+    "pc": "15000B00"
+   },
+   {
+    "count": 93,
+    "insn": "lbu t8,7(v0)",
+    "offsets": [
+     23
+    ],
+    "pc": "15000B08"
+   },
+   {
+    "count": 77,
+    "insn": "lbu v1,8(v0)",
+    "offsets": [
+     24
+    ],
+    "pc": "15000B18"
+   },
+   {
+    "count": 16,
+    "insn": "lbu t6,8(v0)",
+    "offsets": [
+     24
+    ],
+    "pc": "15000B1C"
+   },
+   {
+    "count": 14,
+    "insn": "lbu v1,8(v0)",
+    "offsets": [
+     24
+    ],
+    "pc": "15000B2C"
+   },
+   {
+    "count": 2,
+    "insn": "lbu v1,8(v0)",
+    "offsets": [
+     24
+    ],
+    "pc": "15000B3C"
+   },
+   {
+    "count": 17,
+    "insn": "lbu a3,9(v0)",
+    "offsets": [
+     25
+    ],
+    "pc": "15000BE8"
+   },
+   {
+    "count": 95,
+    "insn": "lw t9,4(v0)",
+    "offsets": [
+     4
+    ],
+    "pc": "15002FF4"
+   },
+   {
+    "count": 95,
+    "insn": "lw t1,0(v0)",
+    "offsets": [
+     0
+    ],
+    "pc": "15003008"
+   },
+   {
+    "count": 95,
+    "insn": "lbu v1,18(v0)",
+    "offsets": [
+     34
+    ],
+    "pc": "150030A0"
+   },
+   {
+    "count": 75,
+    "insn": "lw t9,8(t8)",
+    "offsets": [
+     8
+    ],
+    "pc": "150030B8"
+   },
+   {
+    "count": 95,
+    "insn": "lbu v0,75(t9)",
+    "offsets": [
+     91
+    ],
+    "pc": "1500343C"
+   },
+   {
+    "count": 60,
+    "insn": "lbu t4,75(t3)",
+    "offsets": [
+     91
+    ],
+    "pc": "15003474"
+   },
+   {
+    "count": 95,
+    "insn": "lhu t7,26(t6)",
+    "offsets": [
+     42
+    ],
+    "pc": "15004EA0"
+   },
+   {
+    "count": 93,
+    "insn": "lhu t9,2(t8)",
+    "offsets": [
+     18
+    ],
+    "pc": "15005628"
+   },
+   {
+    "count": 93,
+    "insn": "lbu v0,14(t6)",
+    "offsets": [
+     30
+    ],
+    "pc": "15005A78"
+   },
+   {
+    "count": 1,
+    "insn": "lb a0,17(t2)",
+    "offsets": [
+     33
+    ],
+    "pc": "15007C04"
+   },
+   {
+    "count": 78,
+    "insn": "lb a0,17(t3)",
+    "offsets": [
+     33
+    ],
+    "pc": "15007C18"
+   },
+   {
+    "count": 93,
+    "insn": "lbu t8,16(t7)",
+    "offsets": [
+     32
+    ],
+    "pc": "15009190"
+   },
+   {
+    "count": 543,
+    "insn": "lhu v1,24(t8)",
+    "offsets": [
+     40
+    ],
+    "pc": "1500AF38"
+   },
+   {
+    "count": 93,
+    "insn": "lhu t7,24(t6)",
+    "offsets": [
+     40
+    ],
+    "pc": "1500BF04"
+   },
+   {
+    "count": 8,
+    "insn": "lhu a0,24(t9)",
+    "offsets": [
+     40
+    ],
+    "pc": "1500BF6C"
+   },
+   {
+    "count": 93,
+    "insn": "lbu v0,10(t8)",
+    "offsets": [
+     26
+    ],
+    "pc": "1500E548"
+   },
+   {
+    "count": 93,
+    "insn": "lbu v1,33(t6)",
+    "offsets": [
+     49
+    ],
+    "pc": "150127F8"
+   },
+   {
+    "count": 6,
+    "insn": "lbu v1,33(t4)",
+    "offsets": [
+     49
+    ],
+    "pc": "150128B8"
+   },
+   {
+    "count": 1,
+    "insn": "lbu v1,33(t1)",
+    "offsets": [
+     49
+    ],
+    "pc": "15012940"
+   },
+   {
+    "count": 6,
+    "insn": "lbu t7,33(t5)",
+    "offsets": [
+     49
+    ],
+    "pc": "15012A18"
+   },
+   {
+    "count": 95,
+    "insn": "lhu v1,28(v0)",
+    "offsets": [
+     44
+    ],
+    "pc": "15015E98"
+   },
+   {
+    "count": 20,
+    "insn": "lhu v1,28(v0)",
+    "offsets": [
+     44
+    ],
+    "pc": "15015EAC"
+   },
+   {
+    "count": 95,
+    "insn": "lhu a0,28(t8)",
+    "offsets": [
+     44
+    ],
+    "pc": "15015EC4"
+   },
+   {
+    "count": 95,
+    "insn": "lhu a0,28(t1)",
+    "offsets": [
+     44
+    ],
+    "pc": "15015EF4"
+   },
+   {
+    "count": 302,
+    "insn": "lh a0,0(t8)",
+    "offsets": [
+     96,
+     98,
+     100,
+     102,
+     104,
+     106,
+     108,
+     110,
+     112,
+     114,
+     116,
+     118,
+     120,
+     122,
+     124,
+     126,
+     128,
+     130,
+     132,
+     134,
+     136,
+     138,
+     140,
+     142,
+     144,
+     146,
+     148,
+     150,
+     152,
+     154,
+     156,
+     158,
+     160,
+     162,
+     164,
+     166,
+     168
+    ],
+    "pc": "150178B8"
+   },
+   {
+    "count": 53228,
+    "insn": "lbu t0,43(t6)",
+    "offsets": [
+     59
+    ],
+    "pc": "1501CC58"
+   },
+   {
+    "count": 95,
+    "insn": "lw t7,4(v1)",
+    "offsets": [
+     4
+    ],
+    "pc": "1502B4B4"
+   },
+   {
+    "count": 95,
+    "insn": "lw t9,4(v1)",
+    "offsets": [
+     12
+    ],
+    "pc": "1502B4D0"
+   },
+   {
+    "count": 95,
+    "insn": "lw t8,4(v1)",
+    "offsets": [
+     4
+    ],
+    "pc": "1502B560"
+   },
+   {
+    "count": 95,
+    "insn": "lw v0,0(v1)",
+    "offsets": [
+     0
+    ],
+    "pc": "1502B564"
+   },
+   {
+    "count": 95,
+    "insn": "lw t3,12(v1)",
+    "offsets": [
+     12
+    ],
+    "pc": "1502B588"
+   },
+   {
+    "count": 95,
+    "insn": "lw v0,8(v1)",
+    "offsets": [
+     8
+    ],
+    "pc": "1502B58C"
+   },
+   {
+    "count": 92488,
+    "insn": "lh t3,62(t1)",
+    "offsets": [
+     78
+    ],
+    "pc": "1502CAEC"
+   },
+   {
+    "count": 141163,
+    "insn": "lh t8,62(t7)",
+    "offsets": [
+     78
+    ],
+    "pc": "1502D02C"
+   },
+   {
+    "count": 73691,
+    "insn": "lh t2,62(t1)",
+    "offsets": [
+     78
+    ],
+    "pc": "150312E8"
+   },
+   {
+    "count": 73691,
+    "insn": "lh t8,62(t7)",
+    "offsets": [
+     78
+    ],
+    "pc": "150313B0"
+   },
+   {
+    "count": 91261,
+    "insn": "lbu v0,73(t9)",
+    "offsets": [
+     89
+    ],
+    "pc": "1504AADC"
+   },
+   {
+    "count": 91261,
+    "insn": "lbu v0,74(t9)",
+    "offsets": [
+     90
+    ],
+    "pc": "1504AC54"
+   },
+   {
+    "count": 16383,
+    "insn": "lbu v0,19(t5)",
+    "offsets": [
+     35
+    ],
+    "pc": "1505B6D8"
+   },
+   {
+    "count": 304,
+    "insn": "lhu a0,0(t9)",
+    "offsets": [
+     96,
+     98,
+     100,
+     102,
+     104,
+     106,
+     108,
+     110,
+     112,
+     114,
+     116,
+     118,
+     120,
+     122,
+     124,
+     126,
+     128,
+     130,
+     132,
+     134,
+     136,
+     138,
+     140,
+     142,
+     144,
+     146,
+     148,
+     150,
+     152,
+     154,
+     156,
+     158,
+     160,
+     162,
+     164,
+     166,
+     168
+    ],
+    "pc": "1509B508"
+   },
+   {
+    "count": 79,
+    "insn": "lhu a0,0(t1)",
+    "offsets": [
+     96,
+     98,
+     100,
+     102,
+     104,
+     106,
+     108,
+     112,
+     114,
+     120,
+     122,
+     124,
+     142,
+     144,
+     146,
+     168
+    ],
+    "pc": "1509B524"
+   },
+   {
+    "count": 52806,
+    "insn": "lbu t1,8(t9)",
+    "offsets": [
+     24
+    ],
+    "pc": "1511025C"
+   },
+   {
+    "count": 5,
+    "insn": "lbu t0,9(v0)",
+    "offsets": [
+     25
+    ],
+    "pc": "151117A4"
+   },
+   {
+    "count": 2,
+    "insn": "lbu t1,8(v0)",
+    "offsets": [
+     24
+    ],
+    "pc": "151117B0"
+   },
+   {
+    "count": 2,
+    "insn": "lbu a3,9(t1)",
+    "offsets": [
+     25
+    ],
+    "pc": "15111838"
+   },
+   {
+    "count": 2417,
+    "insn": "lbu t8,5(v1)",
+    "offsets": [
+     21
+    ],
+    "pc": "15111CD4"
+   },
+   {
+    "count": 2417,
+    "insn": "lbu t7,6(v1)",
+    "offsets": [
+     22
+    ],
+    "pc": "15111CE4"
+   },
+   {
+    "count": 2417,
+    "insn": "lbu t9,7(v1)",
+    "offsets": [
+     23
+    ],
+    "pc": "15111CEC"
+   },
+   {
+    "count": 2417,
+    "insn": "lbu t6,9(t9)",
+    "offsets": [
+     25
+    ],
+    "pc": "15111F98"
+   },
+   {
+    "count": 38401,
+    "insn": "lbu v0,15(t6)",
+    "offsets": [
+     31
+    ],
+    "pc": "15130248"
+   },
+   {
+    "count": 188,
+    "insn": "lh v0,60(v1)",
+    "offsets": [
+     76
+    ],
+    "pc": "151732FC"
+   },
+   {
+    "count": 188,
+    "insn": "lh t6,64(v1)",
+    "offsets": [
+     80
+    ],
+    "pc": "15173300"
+   },
+   {
+    "count": 93,
+    "insn": "lbu t8,66(v1)",
+    "offsets": [
+     82
+    ],
+    "pc": "1517330C"
+   },
+   {
+    "count": 95,
+    "insn": "lbu t8,66(v1)",
+    "offsets": [
+     82
+    ],
+    "pc": "15173324"
+   },
+   {
+    "count": 188,
+    "insn": "lbu t9,67(v1)",
+    "offsets": [
+     83
+    ],
+    "pc": "15173334"
+   },
+   {
+    "count": 188,
+    "insn": "lbu t0,68(v1)",
+    "offsets": [
+     84
+    ],
+    "pc": "15173340"
+   },
+   {
+    "count": 188,
+    "insn": "lbu t1,69(v1)",
+    "offsets": [
+     85
+    ],
+    "pc": "1517334C"
+   },
+   {
+    "count": 188,
+    "insn": "lh t2,58(v1)",
+    "offsets": [
+     74
+    ],
+    "pc": "15173358"
+   },
+   {
+    "count": 188,
+    "insn": "lh t3,60(v1)",
+    "offsets": [
+     76
+    ],
+    "pc": "15173364"
+   },
+   {
+    "count": 188,
+    "insn": "lh t4,62(v1)",
+    "offsets": [
+     78
+    ],
+    "pc": "1517336C"
+   },
+   {
+    "count": 188,
+    "insn": "lh t5,64(v1)",
+    "offsets": [
+     80
+    ],
+    "pc": "15173374"
+   },
+   {
+    "count": 188,
+    "insn": "lhu t6,2(v1)",
+    "offsets": [
+     18
+    ],
+    "pc": "1517337C"
+   },
+   {
+    "count": 188,
+    "insn": "lhu t7,0(v1)",
+    "offsets": [
+     16
+    ],
+    "pc": "15173384"
+   },
+   {
+    "count": 188,
+    "insn": "lb t8,70(v1)",
+    "offsets": [
+     86
+    ],
+    "pc": "1517338C"
+   },
+   {
+    "count": 2,
+    "insn": "lb a0,70(v1)",
+    "offsets": [
+     86
+    ],
+    "pc": "1517339C"
+   },
+   {
+    "count": 53136,
+    "insn": "lb t7,70(t6)",
+    "offsets": [
+     86
+    ],
+    "pc": "151738E0"
+   },
+   {
+    "count": 52910,
+    "insn": "lbu t6,5(v0)",
+    "offsets": [
+     21
+    ],
+    "pc": "1517396C"
+   },
+   {
+    "count": 52910,
+    "insn": "lbu t7,6(v0)",
+    "offsets": [
+     22
+    ],
+    "pc": "15173974"
+   },
+   {
+    "count": 52910,
+    "insn": "lbu t8,7(v0)",
+    "offsets": [
+     23
+    ],
+    "pc": "1517397C"
+   },
+   {
+    "count": 3,
+    "insn": "lbu v1,33(t8)",
+    "offsets": [
+     49
+    ],
+    "pc": "15173A0C"
+   },
+   {
+    "count": 25,
+    "insn": "lbu t9,33(t7)",
+    "offsets": [
+     49
+    ],
+    "pc": "15173B18"
+   },
+   {
+    "count": 53136,
+    "insn": "lbu v0,11(t6)",
+    "offsets": [
+     27
+    ],
+    "pc": "15174A38"
+   },
+   {
+    "count": 51905,
+    "insn": "lbu t0,12(t8)",
+    "offsets": [
+     28
+    ],
+    "pc": "15174AF4"
+   },
+   {
+    "count": 51906,
+    "insn": "lbu t0,13(t8)",
+    "offsets": [
+     29
+    ],
+    "pc": "15174B98"
+   },
+   {
+    "count": 154,
+    "insn": "lbu t6,20(v0)",
+    "offsets": [
+     36
+    ],
+    "pc": "15178E64"
+   },
+   {
+    "count": 633,
+    "insn": "lbu t0,16(t1)",
+    "offsets": [
+     32
+    ],
+    "pc": "1517E368"
+   },
+   {
+    "count": 51906,
+    "insn": "lhu t6,30(v1)",
+    "offsets": [
+     46
+    ],
+    "pc": "1518683C"
+   },
+   {
+    "count": 50682,
+    "insn": "lhu t6,30(t9)",
+    "offsets": [
+     46
+    ],
+    "pc": "15186870"
+   }
+  ],
+  "bank16-title": [
+   {
+    "count": 3411,
+    "insn": "lb v0,0(a0)",
+    "offsets": [
+     273,
+     274,
+     275,
+     276,
+     277,
+     278,
+     279,
+     280,
+     281,
+     282,
+     283,
+     284,
+     285,
+     286,
+     287,
+     288,
+     289,
+     290,
+     291,
+     292,
+     293,
+     294,
+     295,
+     296,
+     297,
+     298,
+     299,
+     300,
+     301,
+     302,
+     303,
+     304,
+     305,
+     306,
+     307,
+     308,
+     309,
+     310,
+     311,
+     312,
+     313,
+     314,
+     315,
+     316,
+     317,
+     318,
+     319,
+     320,
+     321,
+     322,
+     323,
+     324,
+     325,
+     326,
+     327,
+     328,
+     329,
+     330,
+     331,
+     332,
+     333,
+     334,
+     335,
+     336,
+     337,
+     338,
+     339,
+     340,
+     341,
+     342,
+     343,
+     344,
+     345,
+     346,
+     347,
+     348,
+     349,
+     350,
+     351,
+     352,
+     353,
+     354,
+     355,
+     356,
+     357,
+     358,
+     359,
+     360,
+     361,
+     362,
+     363,
+     364,
+     365,
+     366,
+     367,
+     368,
+     369,
+     370,
+     371,
+     372,
+     373,
+     374,
+     375,
+     376,
+     377,
+     378,
+     379,
+     380,
+     381,
+     382,
+     383,
+     384,
+     385,
+     386,
+     387,
+     388,
+     389,
+     390,
+     391,
+     392,
+     393,
+     394,
+     395,
+     396,
+     397,
+     398,
+     399,
+     400,
+     401,
+     402,
+     403,
+     404,
+     405,
+     406,
+     407,
+     408,
+     409,
+     410,
+     411,
+     412,
+     413,
+     414,
+     415,
+     416,
+     417,
+     418,
+     419,
+     420,
+     421,
+     422,
+     423,
+     424,
+     425,
+     426,
+     427,
+     428,
+     429,
+     430,
+     431,
+     432,
+     433,
+     434,
+     435,
+     436,
+     437,
+     438,
+     439,
+     440,
+     441,
+     442,
+     443,
+     444,
+     445,
+     446,
+     447,
+     448,
+     449,
+     450,
+     451,
+     452,
+     453,
+     454,
+     455,
+     456,
+     457,
+     458,
+     459,
+     460,
+     461,
+     462,
+     463,
+     464,
+     465,
+     466,
+     467,
+     468,
+     469,
+     470,
+     471,
+     472,
+     473,
+     474,
+     475,
+     476,
+     477,
+     478,
+     479,
+     480,
+     481,
+     482,
+     483,
+     484,
+     485,
+     486,
+     487,
+     488,
+     489,
+     490,
+     491,
+     492,
+     493,
+     494,
+     495,
+     496,
+     497,
+     498,
+     499,
+     500,
+     501,
+     502,
+     503,
+     504,
+     505,
+     506,
+     507,
+     508,
+     509,
+     510,
+     511,
+     512,
+     513,
+     514,
+     515,
+     516,
+     517,
+     518,
+     519,
+     520,
+     521,
+     522,
+     523,
+     524,
+     525,
+     526,
+     527,
+     528,
+     529,
+     530,
+     531,
+     532,
+     533,
+     534,
+     535,
+     536,
+     537,
+     538,
+     539,
+     540,
+     541,
+     542,
+     543,
+     544,
+     545,
+     546,
+     547,
+     548,
+     549,
+     550,
+     551,
+     552,
+     553,
+     554,
+     555,
+     556,
+     557,
+     558,
+     559,
+     560,
+     561,
+     562,
+     563,
+     564,
+     565,
+     566,
+     567,
+     568,
+     569,
+     570,
+     571,
+     572,
+     573,
+     574,
+     575,
+     576,
+     577,
+     578,
+     579,
+     580,
+     581,
+     582,
+     583,
+     584,
+     585,
+     586,
+     587,
+     588,
+     589,
+     590,
+     591,
+     592,
+     593,
+     594,
+     595,
+     596,
+     597,
+     598,
+     599,
+     600,
+     601,
+     602,
+     603,
+     604,
+     605,
+     606,
+     607,
+     608,
+     609,
+     610,
+     611,
+     612,
+     613,
+     614,
+     615,
+     616,
+     617,
+     618,
+     619,
+     620,
+     621,
+     622,
+     623,
+     624,
+     625,
+     626,
+     627,
+     628,
+     629,
+     630,
+     631,
+     632,
+     633,
+     634,
+     635,
+     636,
+     637,
+     638,
+     639,
+     640,
+     641,
+     642,
+     643,
+     644,
+     645,
+     646,
+     647,
+     648,
+     649,
+     650,
+     651,
+     652,
+     653,
+     654,
+     655,
+     656,
+     657,
+     658,
+     659,
+     660,
+     661,
+     662,
+     663,
+     664,
+     665,
+     666,
+     667,
+     668,
+     669,
+     670,
+     671,
+     672,
+     673,
+     674,
+     675,
+     676,
+     677,
+     678,
+     679,
+     680,
+     681,
+     682,
+     683,
+     684,
+     685,
+     686,
+     687,
+     688,
+     689,
+     690,
+     691,
+     692,
+     693,
+     694,
+     695,
+     696,
+     697,
+     698,
+     699,
+     700,
+     701,
+     702,
+     703,
+     704,
+     705,
+     706,
+     707,
+     708,
+     709,
+     710,
+     711,
+     712,
+     713,
+     714,
+     715,
+     716,
+     717,
+     718,
+     719,
+     720,
+     721,
+     722,
+     723,
+     724,
+     725,
+     726,
+     727,
+     728,
+     729,
+     730,
+     731,
+     732,
+     733,
+     734,
+     735,
+     736,
+     737,
+     738,
+     739,
+     740,
+     741,
+     742,
+     743,
+     744,
+     745,
+     746,
+     747,
+     748,
+     749,
+     750,
+     751,
+     752,
+     753,
+     754,
+     755,
+     756,
+     757,
+     758,
+     759,
+     760,
+     761,
+     762,
+     763,
+     764,
+     765,
+     766,
+     767,
+     768,
+     769,
+     770,
+     771,
+     772,
+     773,
+     774,
+     775,
+     776,
+     777,
+     778,
+     779,
+     780,
+     781,
+     782,
+     783,
+     784,
+     785,
+     786,
+     787,
+     788,
+     789,
+     790,
+     791,
+     792,
+     793,
+     794,
+     795
+    ],
+    "pc": "10023A68"
+   },
+   {
+    "count": 3,
+    "insn": "lh v0,0(a0)",
+    "offsets": [
+     542,
+     1062,
+     1582
+    ],
+    "pc": "10023A98"
+   },
+   {
+    "count": 2,
+    "insn": "lb v0,0(a0)",
+    "offsets": [
+     663,
+     1183
+    ],
+    "pc": "10023A9C"
+   },
+   {
+    "count": 1,
+    "insn": "lb v0,0(a0)",
+    "offsets": [
+     273
+    ],
+    "pc": "10023ACC"
+   },
+   {
+    "count": 1,
+    "insn": "lh v1,1(a0)",
+    "offsets": [
+     274
+    ],
+    "pc": "10023AD0"
+   },
+   {
+    "count": 21,
+    "insn": "lw v0,0(a0)",
+    "offsets": [
+     276,
+     308,
+     340,
+     544,
+     576,
+     608,
+     664,
+     696,
+     728,
+     1064,
+     1096,
+     1128,
+     1184,
+     1216,
+     1248,
+     1584,
+     1616,
+     1648
+    ],
+    "pc": "10023AF4"
+   },
+   {
+    "count": 21,
+    "insn": "lw v1,4(a0)",
+    "offsets": [
+     280,
+     312,
+     344,
+     548,
+     580,
+     612,
+     668,
+     700,
+     732,
+     1068,
+     1100,
+     1132,
+     1188,
+     1220,
+     1252,
+     1588,
+     1620,
+     1652
+    ],
+    "pc": "10023AF8"
+   },
+   {
+    "count": 21,
+    "insn": "lw t0,8(a0)",
+    "offsets": [
+     284,
+     316,
+     348,
+     552,
+     584,
+     616,
+     672,
+     704,
+     736,
+     1072,
+     1104,
+     1136,
+     1192,
+     1224,
+     1256,
+     1592,
+     1624,
+     1656
+    ],
+    "pc": "10023AFC"
+   },
+   {
+    "count": 21,
+    "insn": "lw t1,12(a0)",
+    "offsets": [
+     288,
+     320,
+     352,
+     556,
+     588,
+     620,
+     676,
+     708,
+     740,
+     1076,
+     1108,
+     1140,
+     1196,
+     1228,
+     1260,
+     1596,
+     1628,
+     1660
+    ],
+    "pc": "10023B00"
+   },
+   {
+    "count": 21,
+    "insn": "lw t2,16(a0)",
+    "offsets": [
+     292,
+     324,
+     356,
+     560,
+     592,
+     624,
+     680,
+     712,
+     744,
+     1080,
+     1112,
+     1144,
+     1200,
+     1232,
+     1264,
+     1600,
+     1632,
+     1664
+    ],
+    "pc": "10023B04"
+   },
+   {
+    "count": 21,
+    "insn": "lw t3,20(a0)",
+    "offsets": [
+     296,
+     328,
+     360,
+     564,
+     596,
+     628,
+     684,
+     716,
+     748,
+     1084,
+     1116,
+     1148,
+     1204,
+     1236,
+     1268,
+     1604,
+     1636,
+     1668
+    ],
+    "pc": "10023B08"
+   },
+   {
+    "count": 21,
+    "insn": "lw t4,24(a0)",
+    "offsets": [
+     300,
+     332,
+     364,
+     568,
+     600,
+     632,
+     688,
+     720,
+     752,
+     1088,
+     1120,
+     1152,
+     1208,
+     1240,
+     1272,
+     1608,
+     1640,
+     1672
+    ],
+    "pc": "10023B0C"
+   },
+   {
+    "count": 21,
+    "insn": "lw t5,28(a0)",
+    "offsets": [
+     304,
+     336,
+     368,
+     572,
+     604,
+     636,
+     692,
+     724,
+     756,
+     1092,
+     1124,
+     1156,
+     1212,
+     1244,
+     1276,
+     1612,
+     1644,
+     1676
+    ],
+    "pc": "10023B10"
+   },
+   {
+    "count": 7,
+    "insn": "lw v0,0(a0)",
+    "offsets": [
+     372,
+     640,
+     760,
+     1160,
+     1280,
+     1680
+    ],
+    "pc": "10023B50"
+   },
+   {
+    "count": 7,
+    "insn": "lw v1,4(a0)",
+    "offsets": [
+     376,
+     644,
+     764,
+     1164,
+     1284,
+     1684
+    ],
+    "pc": "10023B54"
+   },
+   {
+    "count": 7,
+    "insn": "lw t0,8(a0)",
+    "offsets": [
+     380,
+     648,
+     768,
+     1168,
+     1288,
+     1688
+    ],
+    "pc": "10023B58"
+   },
+   {
+    "count": 7,
+    "insn": "lw t1,12(a0)",
+    "offsets": [
+     384,
+     652,
+     772,
+     1172,
+     1292,
+     1692
+    ],
+    "pc": "10023B5C"
+   },
+   {
+    "count": 3,
+    "insn": "lw v0,0(a0)",
+    "offsets": [
+     776,
+     1296
+    ],
+    "pc": "10023B8C"
+   }
+  ]
+ },
+ "record": "docs/evidence/data-layout/us_unreconstructed_runtime_reads.md",
+ "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+ "runs": [
+  {
+   "end": "hang",
+   "forced": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "presses": 0,
+   "scenes": [
+    37,
+    0,
+    33,
+    1,
+    2,
+    3
+   ],
+   "trace": "tour-01.jsonl",
+   "vi": 3521
+  },
+  {
+   "end": "hang",
+   "forced": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "presses": 0,
+   "scenes": [
+    37,
+    4,
+    33,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    7,
+    12,
+    13
+   ],
+   "trace": "tour-02.jsonl",
+   "vi": 7331
+  },
+  {
+   "end": "hang",
+   "forced": [
+    14,
+    15,
+    16,
+    18,
+    19,
+    20,
+    21
+   ],
+   "presses": 0,
+   "scenes": [
+    37,
+    14,
+    15,
+    33,
+    16,
+    18,
+    19,
+    20,
+    21
+   ],
+   "trace": "tour-03.jsonl",
+   "vi": 4914
+  },
+  {
+   "end": "hang",
+   "forced": [
+    22
+   ],
+   "presses": 0,
+   "scenes": [
+    37,
+    22
+   ],
+   "trace": "tour-04.jsonl",
+   "vi": 1083
+  },
+  {
+   "end": "hang",
+   "forced": [
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42
+   ],
+   "presses": 0,
+   "scenes": [
+    37,
+    23,
+    24,
+    33,
+    25,
+    26,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    30,
+    32,
+    33,
+    34,
+    35,
+    36,
+    26,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42
+   ],
+   "trace": "tour-05.jsonl",
+   "vi": 13534
+  },
+  {
+   "end": "forced scenes done",
+   "forced": [
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68
+   ],
+   "presses": 0,
+   "scenes": [
+    37,
+    43,
+    26,
+    44,
+    45,
+    26,
+    46,
+    47,
+    48,
+    26,
+    49,
+    50,
+    51,
+    26,
+    52,
+    26,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    63,
+    26,
+    64,
+    65,
+    66,
+    67,
+    68
+   ],
+   "trace": "tour-06.jsonl",
+   "vi": 17941
+  },
+  {
+   "end": "limit",
+   "forced": [],
+   "presses": 240,
+   "scenes": [
+    37,
+    33,
+    29,
+    24,
+    29,
+    6,
+    24,
+    41
+   ],
+   "trace": "play-01.jsonl",
+   "vi": 86794
+  }
+ ],
+ "scenes_loaded": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68
+ ],
+ "schema_version": 1,
+ "tool": "scripts/asset_read_watch.py",
+ "uncredited_reads": []
+}

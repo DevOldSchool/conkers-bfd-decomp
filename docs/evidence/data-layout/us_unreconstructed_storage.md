@@ -22,7 +22,8 @@ before the ruling of 2026-12-23; its six items (5,537 bytes) are rebuilt since.
 ## Read by no code we can find
 
 "No reader" means that no loader, table or descriptor reaches the bytes in the
-matched US code. No runtime trace was taken.
+matched US code. The table is the static result. A run-time read watch was taken
+afterwards; see [the follow-up](#follow-up-of-2026-12-23).
 
 | Group | Bytes | Content | Trace |
 | --- | ---: | --- | --- |
@@ -93,3 +94,18 @@ named as such.
 
 All six are implemented, one commit each. Status of the checks is in the JSON
 (`ruling_2026_12_23`).
+
+## Follow-up of 2026-12-23
+
+Work after the ruling, from `5ab84c3b`. Nothing below is credited, so the total stays
+**27,642 bytes** unreconstructed.
+
+| Group | Bytes | Result | Record |
+| --- | ---: | --- | --- |
+| bank15 scene headers | 804 | documented negative: all 335 ranges loaded and watched in 67 scenes; 1,213,882 reads of the other header bytes, none of these | [run-time reads](us_unreconstructed_runtime_reads.md) |
+| bank0C child 8, bytes `06..0B` | 2,022 | documented negative: all 337 records loaded; the position reader ran 3,495 times, the float reader did not run | same |
+| bank0C child 4, halfword `0` and bytes `0C..17` | 7,154 | documented negative: 481 of 511 records loaded; 854,832 reads of halfwords `2`, `8`, `A`, none of these | same |
+| bank0C child 2, bytes `1C..1F` | 2,044 | documented negative: 481 of 511 records loaded; the loader reads every other word it uses and skips this one | same |
+| bank0C child 7 | 240 | documented negative: never loaded in any run | same |
+| bank16 title residue | 3,297 | seven residues loaded with their stream buffers; no read and no copy covers them | same |
+| bank17 marker lists; bank02 clips 82/0 and 83/18 | 2,736 | never loaded in any run | same |

@@ -267,6 +267,7 @@ record when extending the same claim.
 - [US indexed mip chains with authored reduced levels (RULING 6)](us_texture_authored_chains.md)
 - [US flat textures read by their measured row pitch (RULINGS 1, 6 and 7; no recovered consumer)](us_texture_row_pitch.md)
 - [US asset storage map of what is still unreconstructed, with labels and reasons](us_unreconstructed_storage.md)
+- [US unreconstructed storage: run-time read watch of bank 0C, 15, 16 and 17 (documented negative)](us_unreconstructed_runtime_reads.md) · [JSON](us_unreconstructed_runtime_reads.json)
 - [US structured flat source images (storage property plus image review; RULING 7 image-review-only rows; no recovered consumer)](us_texture_structured_sources.md)
 - [US flat RGBA textures read from their own TMEM structure (measurement plus image review, no recovered consumer)](us_tmem_structure_textures.md) · [review table](us_tmem_structure_textures_review.md)
 
