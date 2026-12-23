@@ -135,13 +135,38 @@ change that. No natural C was found, with or without `-g3`.
 - **Against:** nothing in its registers. The literal in `$f4` is used once, which is what
   IDO does. Its case is context, and weaker than that of the other five.
 
+## Other compilers
+
+GCC 2.7.2 (the `decompals/mips-gcc-2.7.2` v0.2 build, tuned to KMC output) and IDO 7.1
+(`decompals/ido-static-recomp` v1.2) were run on all six routines. Neither gives the
+ROM's words for any of them. The least differences, counted by position up to the return slot:
+
+| Function | GCC 2.7.2 | IDO 7.1 |
+| --- | --- | --- |
+| `func_150AD8B0` | 14 of 19 | 17 of 19 |
+| `func_150AD900` | 4 of 12 | 10 of 12 |
+| `func_150AD930` | 5 of 11 | 9 of 11 |
+| `func_150A7BC0` | 5 of 19 | 16 of 19 |
+| `func_150A7CB0` | 2 of 19 | 2 of 19 |
+| `func_150A7DA0` | 5 of 19 | 16 of 19 |
+
+- **Some signs count against IDO C only.** Ordinary C under this GCC stores `0.0f` as
+  `sw $zero`, stores `$a1`-`$a3` raw, fills the return slot and multiplies in place on
+  `$f4` and `$f8`.
+- **What GCC does not give:** for the matrix leaves, 1.0 in `$f4` (it uses `$f0`) and the
+  order of two stores; for the vector length, the ROM's order and registers together. In
+  another form it has all ten instructions of that routine, with one pair swapped and
+  the `nop` missing.
+- **Control:** the same GCC gives none of 342 matched functions with float code and no
+  frame, so a match here would have meant something. No library or unit points to GCC.
+- **IDO 7.1 is no independent alternative:** at the GAME flags it gives the ROM's words
+  for 295 of 346 matched float functions without a frame.
+
 ## Limits
 
-- **Only IDO 5.3 was run.** For `func_150AD900` and `func_150AD930`, a GCC 2.x compiler is
-  a serious alternative by reasoning alone: registers taken from the lowest up, results
-  written in place, a filled slot, and a `nop` between multiplies. It fits
-  `func_150AD8B0` less well, and the matrix leaves poorly, because a single float value
-  would be expected in `$f0`.
+- **One GCC build and one other IDO were tested, on 2026-12-23.** See
+  [Other compilers](#other-compilers). A GCC that schedules for the R4300 was not tested;
+  that matters mainly for `func_150AD930`.
 - **as1's renaming order was measured, not read from its source.** 676 functions whose
   block counts differ between text and object were left out of the finer comparison.
 - **At `-O1`, C can hold twice-read pointer loads in some of `$f4`-`$f10`.** The statement
@@ -153,9 +178,8 @@ change that. No natural C was found, with or without `-g3`.
 
 ## What a later recheck should look at
 
-- A GCC 2.x compiler with a VR4300 multiply workaround, first on `func_150AD930` and
-  `func_150AD900`.
-- IDO 7.1, for all five.
+- A GCC with its own R4300 scheduling, on `func_150AD930` first. Nothing found so far
+  points to one.
 - The last C candidates and their scores. They were removed from the active sources
   with this classification and remain in Git at `3cfed773`: `func_150A7BC0` 145,
   `func_150A7DA0` 145, `func_150AD8B0` 490, `func_150AD900` 660, `func_150AD930` 320.
