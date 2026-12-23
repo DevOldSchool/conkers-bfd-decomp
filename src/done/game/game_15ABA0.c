@@ -34,7 +34,7 @@ void func_1512D748(struct108 *view, s32 preset_index, s32 mode) {
 
     envelope = &D_800DC2C0[view->viewIndex];
     if (view->unk3D4->deathStage == 0) {
-        preset = D_800895D0 + preset_index * 10;
+        preset = (u8 *)D_800895D0 + preset_index * 10;
         envelope->frequency0 = (f32)(u32)preset[0];
         envelope->frequency1 = (f32)(u32)preset[1];
         envelope->frequency2 = (f32)(u32)preset[2];

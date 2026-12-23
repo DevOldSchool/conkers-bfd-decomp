@@ -52,6 +52,7 @@ boundary itself is not changed here.
 | `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
 | `game_data_800A3880.c` | `0x800A3880`-`0x800A3C24` | 932 | `game_15F680` | 233 `s32` bank 09 asset indices, one per model resource number |
 | `game_data_80082FC0.c` | `.data 0x80082FC0`-`0x80084040` | 4,224 | eight units, through segment 8 | eleven tables of 24 two-command render-mode display lists |
+| `game_data_800895D0.c` | `.data 0x800895D0`-`0x8008962A` (placed to `0x80089630`) | 90 | `game_15ABA0` | nine camera shake presets of ten bytes |
 
 `game_data_800A3880.c`: `func_151336A8` of `game_15F680` reads
 `D_800A3880[index]` and passes the word to `func_1502B6BC` as an asset index of
@@ -220,3 +221,11 @@ starts; before them stand 32 bytes that are not defined here (two words that
 many units read and five floats that `game_476D0` reads), after `game_45B80`'s
 `.data`. `game_476D0` and `game_487D0` are linked between those two units
 without `.data` placements; every reader links later.
+
+`game_data_800895D0.c`: `func_1512D748` of `game_15ABA0` takes
+`D_800895D0 + preset_index * 10` and converts the ten bytes, unsigned, to the
+four frequencies, four times and two levels of a `CameraShake`. Callers pass 0,
+6, 7 and 8 as constants and other values from data; nine presets fit before
+the depth table, and a tenth would run into it. Six zero bytes follow the
+ninth. The 16 bytes before the presets (`0x800895C0`, four words 0, 1, 0, 0)
+are read by no code and are not defined.

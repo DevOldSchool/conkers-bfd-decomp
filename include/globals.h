@@ -983,7 +983,7 @@ extern s16 D_80089262[][6];
 extern s16 D_80089264[][6];
 extern s16 D_80089268[][6];
 extern s32 D_800894B0;
-extern u8 D_800895D0[];
+extern u8 D_800895D0[9][10];
 extern s32 D_8008A084[];
 extern s32 D_8008A0B4[];
 extern u8 D_8008A160[];
