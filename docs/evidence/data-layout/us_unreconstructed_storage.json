@@ -41,7 +41,7 @@
       "flat-placeholder": {
         "result": "documented negative, with a correction",
         "bytes": 35,
-        "evidence": "descriptor 32 of D_80090B60 at 80090CE0 points to the frame list at 80090840 whose first word is 1208; no code addresses the record, a read watch saw no load from game code, and 1208 was never inflated"
+        "evidence": "descriptor 32 of D_80090B60 at 80090CE0 points to the frame list at 80090840 whose first word is 1208; no code addresses the record, a read watch on the descriptor saw no load from game code, and 1208 was never inflated; the boot scan reads its 4-byte size prefix like every flat's"
       },
       "flat-unknown": {
         "result": "still unknown",
@@ -73,15 +73,15 @@
       },
       "bank15-header": {
         "result": "documented negative",
-        "runtime": "all 335 ranges loaded and watched in 67 scenes; 1,213,882 reads of other header bytes, 0 of these"
+        "runtime": "all 335 ranges loaded and watched in 67 scenes; 1,229,644 loads of other header bytes, 0 of these"
       },
       "bank0C-child8-06": {
         "result": "documented negative",
-        "runtime": "all 337 records loaded; 3,495 reads of halfwords 0/2/4, 0 of bytes 06..0B; func_15096A68 did not run"
+        "runtime": "all 337 records loaded; 3,498 loads of halfwords 0/2/4 on nine records, 0 of bytes 06..0B; func_15096A68 did not run"
       },
       "bank0C-child4-00": {
         "result": "documented negative",
-        "runtime": "481 of 511 records loaded; 854,832 reads of halfwords 2/8/A, 0 of halfword 0"
+        "runtime": "481 of 511 records loaded; 862,235 loads of halfwords 2/8/A, 0 of halfword 0"
       },
       "bank0C-child4-0C": {
         "result": "documented negative",
@@ -94,11 +94,11 @@
       "bank0C-entry-62": {
         "result": "documented negative",
         "bytes": 540,
-        "runtime": "the 30 child 2 and 30 child 4 records never loaded are bank 0C entry 62; bank 15 slot 62 is empty and forcing scene 62 stops the game before any bank 0C transfer"
+        "runtime": "the 30 child 2 and 30 child 4 records never loaded are bank 0C entry 62; bank 15 slot 62 is empty and a forced load of scene 62 stopped in func_15002FB4 before any bank 0C request; not shown to be unreachable"
       },
       "bank0C-child7": {
         "result": "documented negative",
-        "runtime": "no child 7 record was transferred in any run"
+        "runtime": "no transfer of any size touched a child 7 record in any run"
       },
       "bank16-title": {
         "result": "documented negative",
@@ -106,11 +106,11 @@
       },
       "bank17-marker": {
         "result": "documented negative",
-        "runtime": "never transferred"
+        "runtime": "not touched by any transfer of any size"
       },
       "bank02-unrouted": {
         "result": "documented negative",
-        "runtime": "never transferred"
+        "runtime": "not touched by any transfer of any size"
       }
     }
   },

@@ -102,16 +102,16 @@ Work after the ruling, from `5ab84c3b`. Nothing below is credited, so the total 
 
 | Group | Bytes | Result | Record |
 | --- | ---: | --- | --- |
-| bank15 scene headers | 804 | documented negative: all 335 ranges loaded and watched in 67 scenes; 1,213,882 reads of the other header bytes, none of these | [run-time reads](us_unreconstructed_runtime_reads.md) |
-| bank0C child 8, bytes `06..0B` | 2,022 | documented negative: all 337 records loaded; the position reader ran 3,495 times, the float reader did not run | same |
-| bank0C child 4, halfword `0` and bytes `0C..17` | 7,154 | documented negative: 481 of 511 records loaded; 854,832 reads of halfwords `2`, `8`, `A`, none of these | same |
-| bank0C child 2, bytes `1C..1F` | 2,044 | documented negative: 481 of 511 records loaded; the loader reads every other word it uses and skips this one | same |
-| bank0C child 7 | 240 | documented negative: never loaded in any run | same |
-| bank0C entry 62 (30 child 2 and 30 child 4 records) | 540 of the above | the entry's scene has no bank 15 header (slot 62 is empty); forcing the scene stops the game before any bank 0C child is requested | same |
+| bank15 scene headers | 804 | documented negative: all 335 ranges loaded and watched in 67 scenes; 1,229,644 loads of the other header bytes, none of these | [run-time reads](us_unreconstructed_runtime_reads.md) |
+| bank0C child 8, bytes `06..0B` | 2,022 | documented negative: all 337 records loaded; 3,498 loads by the position reader on nine records, none of these; the float reader did not run | same |
+| bank0C child 4, halfword `0` and bytes `0C..17` | 7,154 | documented negative: 481 of 511 records loaded; 862,235 loads of halfwords `2`, `8`, `A`, none of these | same |
+| bank0C child 2, bytes `1C..1F` | 2,044 | documented negative: 481 of 511 records loaded; the loader reads the words it uses and not this one (nor a few credited bytes that its other branch reads) | same |
+| bank0C child 7 | 240 | documented negative: not touched by any transfer in any run | same |
+| bank0C entry 62 (30 child 2 and 30 child 4 records) | 540 of the above | the entry's scene has no bank 15 header (slot 62 is empty); a forced load stopped in `func_15002FB4` before any bank 0C request; not shown to be unreachable | same |
 | bank16 title residue | 3,297 | seven residues loaded with their stream buffers; no read and no copy covers them | same |
-| bank17 marker lists; bank02 clips 82/0 and 83/18 | 2,736 | never loaded in any run | same |
+| bank17 marker lists; bank02 clips 82/0 and 83/18 | 2,736 | not touched by any transfer in any run | same |
 | flat 2873 | 100 | **reader found**: descriptor 120 at `80091100`, drawn by `func_150D4300` and `func_151B7C38`; inflated at run time from `func_150950D4` in scene 51. Needs a ruling on the source form | [follow-up](us_unreconstructed_followup.md#flat-2873-has-a-reader-100-bytes) |
-| flat 1208 (and 1035, 1036, 3062, 4018) | 35 | **map corrected**: descriptor 32 at `80090CE0` names 1208; no selector of it is known and it was never read or inflated at run time. 4018-4020 repeat 1208-1210 | [follow-up](us_unreconstructed_followup.md#flat-1208-is-named-by-a-descriptor-7-stored-bytes) |
+| flat 1208 (and 1035, 1036, 3062, 4018) | 35 | **map corrected**: descriptor 32 at `80090CE0` names 1208; no selector of it is known; at run time game code did not read the descriptor and the flat was not inflated. 4018-4020 repeat 1208-1210 | [follow-up](us_unreconstructed_followup.md#flat-1208-is-named-by-a-descriptor-7-stored-bytes) |
 | flat 2-6, 184, 3312 | 601 | **still unknown**: no ID route at any of the 64 loader call sites and none inflated at run time. 3312 reads as six RGBA5551 colour bands; 2-6 share an 88-byte part shaped like 184 | [follow-up](us_unreconstructed_followup.md#flats-2-6-184-and-3312-601-bytes) |
 | undecided flat pictures (without 2873) | 6,891 | **no further reader**; measured readings for 3775, 1706, 2951, 4679, 304, 4245, 4179, 3352, 1692 and 3580, each re-derived by a second agent; 890, 1759, 3811, 2687, 2647 and 1586 stay open. All need rulings | [follow-up](us_unreconstructed_followup.md#undecided-flat-pictures-6991-bytes) |
 | bank0F entries 21, 40, 119 | 1,718 | **firmer negative**: nothing in 32 branching opcodes over 1,054 programs reaches the second program; the 24 bytes of entry 21 duplicate the action tables of entries 7, 8 and 10 and no reader gets a base to them | [follow-up](us_unreconstructed_followup.md#bank-0f-entries-21-40-and-119-1718-bytes) |
