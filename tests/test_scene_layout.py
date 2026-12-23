@@ -48,7 +48,8 @@ def group_records():
 
 
 def native_children():
-    return {2: model_record(), 4: group_records(), 6: b'\x5A' * 23 + b'\0'}
+    pose = struct.pack('>3h4xH3f', 1, 2, 3, 800, 0, 0, 0)
+    return {2: model_record(), 4: group_records(), 6: b'\x5A' * 23 + b'\0', 8: pose}
 
 
 def bank(origin=8, scenes=None, children=None):
@@ -282,6 +283,7 @@ class RecordLayoutCodecTests(unittest.TestCase):
 
     def test_unread_zero_members_are_named_generated_and_shared_with_bank_0b(self):
         self.assertEqual(fields.ZERO_MEMBERS[2], (('unconsumed_word_1C', 0x1C, 4),))
+        self.assertEqual(fields.ZERO_MEMBERS[8], (('unconsumed_06', 6, 2), ('unconsumed_08', 8, 2)))
         self.assertEqual(codec.encode_zero_members(2, 2), [(0x1C, bytes(4)), (68 + 0x1C, bytes(4))])
         self.assertTrue(set(range(0x1C, 0x20)) <= set(model_placement_codec.ZERO_OFFSETS))
         for child in fields.ZERO_MEMBERS:
@@ -322,12 +324,12 @@ class RecordLayoutInputTests(unittest.TestCase):
             (self.directory / path).write_text(json.dumps(self.sources[name], indent=2) + '\n')
         tree = self.sources['directories']
         self.child = {child: [offset for _, (offset, _) in sorted(inputs.child_tables(tree, self.parent, child).items())]
-                      for child in (2, 4, 6)}
+                      for child in (2, 4, 6, 8)}
 
     def test_families_regenerate_the_ruling_lanes_from_existing_typed_sources(self):
         self.assertEqual(inputs.RECORD_FAMILIES, ('record-alignment', 'group-reference-slot', 'group-model-halfword',
                                                   'unconsumed-zero-members'))
-        self.assertEqual(set(self.sources['records']), {'0:2', '0:4', '0:6', '3:2', '3:4', '3:6'})
+        self.assertEqual(set(self.sources['records']), {f'{scene}:{child}' for scene in (0, 3) for child in (2, 4, 6, 8)})
         alignment = inputs.encoded(self.directory, self.parent, self.payload, 'record-alignment')
         wanted = sorted([(m + a, bytes(b - a)) for m in self.child[2] for a, b in ((0x35, 0x38), (0x3D, 0x3E), (0x42, 0x44))]
                         + [(s + 0x17, b'\0') for s in self.child[6]])
@@ -337,9 +339,10 @@ class RecordLayoutInputTests(unittest.TestCase):
         halfwords = inputs.encoded(self.directory, self.parent, self.payload, 'group-model-halfword')
         self.assertEqual(halfwords, [(g + a, b'\0\x4A') for g in self.child[4] for a in (0, 24)])
         zeros = inputs.encoded(self.directory, self.parent, self.payload, 'unconsumed-zero-members')
-        self.assertEqual(zeros, [(m + 0x1C, bytes(4)) for m in self.child[2]])
+        self.assertEqual(zeros, sorted([(m + 0x1C, bytes(4)) for m in self.child[2]]
+                                       + [(p + a, bytes(2)) for p in self.child[8] for a in (6, 8)]))
         for family, starts in (('record-alignment', [0x150039E0, 0x15084D70]),
-                               ('unconsumed-zero-members', [0x150039E0]),
+                               ('unconsumed-zero-members', [0x150039E0, 0x15096A68]),
                                ('group-model-halfword', [0x150174C0, 0x150039E0, 0x1508EDBC]),
                                ('group-reference-slot', [0x150174C0, 0x15017578])):
             manifest, _ = inputs.reviewed(self.payload, self.parent, family)
@@ -382,7 +385,7 @@ class RecordLayoutInputTests(unittest.TestCase):
     def test_planted_bytes_in_the_lanes_are_refused_and_other_bytes_are_not_constrained(self):
         lanes = [a + i for family in inputs.RECORD_FAMILIES
                  for a, data in inputs.encode(self.sources, self.parent, family) for i in range(len(data))]
-        self.assertEqual(len(lanes), 2 * (6 + 1 + 2 + 4 + 4))
+        self.assertEqual(len(lanes), 2 * (6 + 1 + 2 + 4 + 4 + 4))
         for at in lanes:
             changed = bytearray(self.payload); changed[at] ^= 1
             parent = {**self.parent, 'original_sha256': hashlib.sha256(changed).hexdigest()}
@@ -429,7 +432,10 @@ class CylinderTerminatorOriginalTests(unittest.TestCase):
             self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (ranges, size))
         # Ruling of 2026-12-24: the derived halfword reproduces all 511 groups.
         manifest, _ = inputs.reviewed(backing, expected, 'unconsumed-zero-members')
-        self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (511, 2044))
+        self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (511 + 2 * 337, 2044 + 1348))
+        self.assertEqual(sum(row['record_count'] for row in expected['entries'] if row['child'] == 8), 337)
+        # The scene-field unit after the typed 0A halfword of the 337 view positions.
+        self.assertEqual(sum(b - a for a, b in expected['rom_ranges']), 44411 + 674)
         manifest, sources = inputs.reviewed(backing, expected, 'group-model-halfword')
         self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (511, 1022))
         selected = []

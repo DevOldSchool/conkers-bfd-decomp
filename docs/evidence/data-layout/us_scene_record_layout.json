@@ -115,7 +115,6 @@
   "not_covered": {
     "B2_group_bytes_12_23": 6132,
     "without_candidate": {
-      "child_8_6_11": 2022,
       "child_7": 240
     }
   },
@@ -151,8 +150,8 @@
     "unconsumed_zero_members": {
       "unit": "assets/scenes/unconsumed-zero-members",
       "format": "scene-unconsumed-zero-members-v1",
-      "ranges": 511,
-      "bytes": 2044,
+      "ranges": 1185,
+      "bytes": 3392,
       "members": {
         "child_2": [
           {
@@ -163,10 +162,43 @@
             ],
             "records": 511
           }
+        ],
+        "child_8": [
+          {
+            "name": "unconsumed_06",
+            "record_bytes": [
+              6,
+              8
+            ],
+            "records": 337
+          },
+          {
+            "name": "unconsumed_08",
+            "record_bytes": [
+              8,
+              10
+            ],
+            "records": 337
+          }
         ]
       },
       "representation": "named members, generated zero, nonzero refused; not padding",
       "not_proved": "any reader, hence the purpose of the members"
-    }
+    },
+    "view_pose_halfword_0A": {
+      "unit": "assets/scenes/fields",
+      "field": "unconsumed_0A",
+      "type": "u16",
+      "record_bytes": [
+        10,
+        12
+      ],
+      "records": 337,
+      "bytes": 674,
+      "distinct_values": 69,
+      "format": "conker-scene-view-pose-fields-v2",
+      "not_proved": "any reader, the purpose, and the width (u16 at 0A or u32 at 08)"
+    },
+    "scene_field_typed_bytes_after": 45085
   }
 }

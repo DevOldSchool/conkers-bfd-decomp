@@ -64,9 +64,10 @@ CONSUMERS = {
         (0x150039E0, 2964, 'b7b5ae00e5b5a3c5a0d28ad82582a25479a3bc66'),
         (0x1508EDBC, 80, 'a94080d9fa4e6d3e12d95a8f3e87a553265d2b87'),
     ),
-    # The record reader, which loads the members around the unread ones.
+    # The record readers (children 2 and 8), which load the members around the unread ones.
     'unconsumed-zero-members': (
         (0x150039E0, 2964, 'b7b5ae00e5b5a3c5a0d28ad82582a25479a3bc66'),
+        (0x15096A68, 672, '9f22ef86dcd8c6bb0e93b949475704c6d0ec8207'),
     ),
 }
 CODE_SPANS = tuple(span for family in FAMILIES for span in CONSUMERS[family])

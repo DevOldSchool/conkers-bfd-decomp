@@ -121,7 +121,8 @@ values.
 
 ## Child 2 word `1C` (approved 2026-12-24)
 
-Unit `assets/scenes/unconsumed-zero-members`: 511 ranges of 4 bytes, 2,044 bytes.
+Part of unit `assets/scenes/unconsumed-zero-members`: 511 ranges of 4 bytes,
+2,044 bytes.
 Approved 2026-12-24; this reverses the exclusion recorded here on 2026-12-20,
 which kept bytes `1C..1F` raw and said they were never emitted.
 
@@ -135,6 +136,25 @@ the 727 bank-`0B` records of the same type; both now take the member from
 **Not proved:** its purpose, which is unknown. It is not called padding: the next
 member (`20`) is four-byte aligned, so alignment does not explain the gap. That it
 is one 32-bit word rather than narrower members is inference from its position.
+
+## Child 8 bytes `06..0B` (approved 2026-12-24)
+
+2,022 bytes in 337 view-position records. Approved 2026-12-24; this reverses the
+exclusion recorded here on 2026-12-20. `func_15096A68` reads halfwords `0/2/4` and
+floats `C/10/14` of the record and nothing between them.
+
+- `unconsumed_0A`: a 16-bit value stored per record in `records.json` (674 bytes in
+  `assets/scenes/fields`, 44,411 -> 45,085). 69 distinct values, 100 to 4,080; 100
+  occurs 59 times and 800 occurs 34 times. No derivation is known. The record
+  format becomes `conker-scene-view-pose-fields-v2`.
+- `unconsumed_06` and `unconsumed_08`: named zero members (1,348 bytes in
+  `assets/scenes/unconsumed-zero-members`), zero in all 337 records, generated,
+  and refused if nonzero.
+
+**Not proved:** any reader, hence the purpose of these bytes, which is unknown.
+The width is open: that the value is a `u16` at `0A` and not a `u32` at `08` is
+inference, because bytes `08..09` are always zero. The bytes are the same under
+both readings.
 
 ## Reconstruction
 
@@ -165,6 +185,11 @@ Migration: the v1 group schema and the old manifest field ranges are refused;
 `records.json`/`manifest.json`; the next build re-publishes the structure and
 placement children byte-identically (checked: all six child files equal their
 backups).
+
+The ruling of 2026-12-24 needs the same recovery once more: the child 8 format and
+its field ranges changed, so an existing `build/assets/scene-fields/us/` is refused
+until `./conker scene-fields recover` has run. Only `records.json` and
+`manifest.json` change.
 
 ## Verification
 

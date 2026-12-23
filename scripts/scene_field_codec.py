@@ -7,17 +7,19 @@ except ModuleNotFoundError:
     from scene_volume_codec import integer, floats, vector16, records
 
 FORMATS = {2: 'conker-scene-model-transforms-v2', 4: 'conker-scene-group-references-v2', 6: 'conker-scene-spawn-fields-v1',
-           8: 'conker-scene-view-pose-fields-v1', 10: 'conker-scene-sprite-choices-v1'}
+           8: 'conker-scene-view-pose-fields-v2', 10: 'conker-scene-sprite-choices-v1'}
 STRIDES = {2: 68, 4: 24, 6: 24, 8: 24, 10: 4}
 FIELDS = {2: {'position', 'rotation', 'scale', 'model_source', 'update_handler', 'script_selector', 'initial_state', 'transform_flags'}, 4: {'members', 'unconsumed_state_04'},
           6: {'position', 'view_position', 'view_selector', 'heading', 'spawn_option', 'transition', 'alternate_spawn'},
-          8: {'position', 'view_parameters'}, 10: {'sprite', 'flags'}}
+          8: {'position', 'unconsumed_0A', 'view_parameters'}, 10: {'sprite', 'flags'}}
 # (name, offset, width) of members that no code reads and that are zero in every record.
 # Maintainer ruling of 2026-12-24: they are generated as zero, never stored in a source, and
 # a nonzero stored value is refused. Their purpose is unknown and they are not padding.
 # func_150039E0 loads 24 members of the 68-byte record around 1C..1F and never these four
 # bytes; the bank 0B records of the same type (model_placement_codec) share the member.
-ZERO_MEMBERS = {2: (('unconsumed_word_1C', 0x1C, 4),)}
+# func_15096A68 reads child 8 halfwords 0/2/4 and floats 0C/10/14, and nothing between them.
+ZERO_MEMBERS = {2: (('unconsumed_word_1C', 0x1C, 4),),
+                8: (('unconsumed_06', 6, 2), ('unconsumed_08', 8, 2))}
 
 
 def encode(source, child):
@@ -61,7 +63,12 @@ def encode(source, child):
                     integer(record['transition'], -128, 127), integer(record['alternate_spawn'], -128, 127)))
             output.append((at, payload))
         elif child == 8:
-            output.extend([(at, vector16(record['position'])), (at + 12, floats(record['view_parameters'], 3))])
+            # No code reads bytes 06..0B and the purpose of the stored value at 0A is unknown
+            # (maintainer ruling of 2026-12-24). Its width is open: that it is a u16 at 0A rather
+            # than the low half of a u32 at 08 is inference, because bytes 08..09 are always zero.
+            output.extend([(at, vector16(record['position'])),
+                           (at + 10, struct.pack('>H', integer(record['unconsumed_0A'], 0, 65535))),
+                           (at + 12, floats(record['view_parameters'], 3))])
         else:
             output.append((at, struct.pack('>2H', integer(record['sprite'], 0, 65535), integer(record['flags'], 0, 65535))))
     return output
@@ -96,6 +103,7 @@ def decode(data, child):
                       'spawn_option': option, 'transition': transition, 'alternate_spawn': alternate}
         elif child == 8:
             record = {'position': list(struct.unpack_from('>3h', data, at)),
+                      'unconsumed_0A': struct.unpack_from('>H', data, at + 10)[0],
                       'view_parameters': list(struct.unpack_from('>3f', data, at + 12))}
         else:
             sprite, flags = struct.unpack_from('>2H', data, at)

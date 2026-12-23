@@ -75,13 +75,31 @@ class SceneFieldCodecTests(unittest.TestCase):
         fields = codec.encode(spawn, 6)
         self.assertEqual(fields, [(0, struct.pack('>3h2B3fBbb', -10, 20, 30, 6, 192, 1.25, -2.5, 3, 3, -2, -1))])
         self.assertEqual(codec.decode(fields[0][1] + b'\xA5', 6), spawn)
-        pose = source(8, {'position': [10, -20, 30], 'view_parameters': [-30.5, 90.0, 0.0]})
+        pose = source(8, {'position': [10, -20, 30], 'unconsumed_0A': 800, 'view_parameters': [-30.5, 90.0, 0.0]})
         fields = codec.encode(pose, 8)
-        self.assertEqual([at for at, _ in fields], [0, 12]); self.assertEqual([len(v) for _, v in fields], [6, 12])
-        self.assertEqual(codec.decode(put_fields(bytes(range(24)), fields), 8), pose)
+        self.assertEqual([at for at, _ in fields], [0, 10, 12]); self.assertEqual([len(v) for _, v in fields], [6, 2, 12])
+        self.assertEqual(fields[1][1], b'\x03\x20')
+        packed = put_fields(bytes(range(24)), fields)
+        self.assertEqual(packed[6:10], bytes(range(6, 10)))  # the zero-member unit owns these
+        self.assertEqual(codec.decode(packed, 8), pose)
         sprites = source(10, {'sprite': 67, 'flags': 0x1234})
         self.assertEqual(codec.encode(sprites, 10), [(0, b'\0C\x12\x34')])
         self.assertEqual(codec.decode(b'\0C\x12\x34', 10), sprites)
+
+    def test_view_pose_halfword_0a_is_a_typed_unread_field(self):
+        pose = source(8, {'position': [0, 0, 0], 'unconsumed_0A': 0, 'view_parameters': [0.0, 0.0, 0.0]})
+        for value in (0, 100, 65535):
+            changed = deepcopy(pose); changed['records'][0]['unconsumed_0A'] = value
+            packed = put_fields(bytes(24), codec.encode(changed, 8))
+            self.assertEqual(packed, bytes(10) + struct.pack('>H', value) + bytes(12))
+            self.assertEqual(codec.decode(packed, 8), changed)
+        for value in (-1, 65536, True, 1.0, '0', None):
+            changed = deepcopy(pose); changed['records'][0]['unconsumed_0A'] = value
+            with self.assertRaises(ValueError): codec.encode(changed, 8)
+        legacy = deepcopy(pose); del legacy['records'][0]['unconsumed_0A']
+        with self.assertRaises(ValueError): codec.encode(legacy, 8)
+        legacy = dict(pose, format='conker-scene-view-pose-fields-v1')
+        with self.assertRaises(ValueError): codec.encode(legacy, 8)
 
     def test_invalid_schema_fields_and_unbounded_reference_lists_fail(self):
         for bad in ([], {}, None, dict(transform(), raw='00')):

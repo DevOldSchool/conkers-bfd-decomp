@@ -48,8 +48,10 @@ The exact gameplay meanings of the option and transition values are not inferred
 
 `func_15005290` loads child 8 with a 24-byte stride. `func_15096A68` converts
 XYZ halfwords 0/2/4 to a view packet and copies float slots 12/16/20 to the
-packet's three view parameters. Bytes 6 through 11 stay raw; these contain
-nonzero values in some records and have no established interpretation here.
+packet's three view parameters. Bytes 6 through 11 stayed raw here: they contain
+nonzero values in some records and have no established interpretation. The
+maintainer ruling of 2026-12-24 reverses that exclusion and names them as unread
+members ([us_scene_record_layout.md](us_scene_record_layout.md)).
 
 `func_1500ABA0` loads the 60-byte child 10. `func_1500AC14` loads resources
 for its fifteen sprite selections. `func_1500BEC0` passes each record's two
