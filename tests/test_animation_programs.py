@@ -2,6 +2,7 @@
 from copy import deepcopy
 import hashlib
 import json
+from pathlib import Path
 import struct
 import unittest
 from unittest.mock import patch
@@ -10,6 +11,8 @@ import zlib
 from scripts import animation_control_build
 from scripts import animation_control_codec as legacy
 from scripts import animation_program_codec as codec, animation_program_inputs as inputs
+
+ROOT = Path(animation_control_build.__file__).resolve().parent.parent
 
 
 def instruction(opcode, *parameters):
@@ -161,7 +164,8 @@ class AnimationProgramCodecTests(unittest.TestCase):
             with self.subTest(route=route), self.assertRaises(ValueError):
                 codec.encode(edited)
 
-        # An action record the header does not link is not found by position.
+        # An action record the header does not link is not found by position
+        # unless the caller names the reviewed fact.
         changed = bytearray(data)
         struct.pack_into('>II', changed, 8, 0, 0)
         with self.assertRaises(ValueError):
@@ -169,6 +173,10 @@ class AnimationProgramCodecTests(unittest.TestCase):
         edited = controls()
         edited['action_table_linked'] = False
         with self.assertRaises(ValueError):
+            codec.encode(edited)
+        edited = controls()
+        edited['unlinked_action_table'] = True
+        with self.assertRaisesRegex(ValueError, 'not a reviewed fact'):
             codec.encode(edited)
 
         # A second program in one map-bounded region is not searched for.
@@ -188,6 +196,38 @@ class AnimationProgramCodecTests(unittest.TestCase):
         self.assertFalse(hasattr(codec, 'FORMAT_EXTENDED'))
         with self.assertRaises(TypeError):
             codec.decode(data, extended=True)
+
+    def test_unlinked_action_table_needs_the_named_fact(self):
+        fact = ('unlinked_action_table',)
+        linked = codec.encode(controls())
+        stored = bytearray(linked)
+        struct.pack_into('>II', stored, 8, 0, 0)
+        stored = bytes(stored)
+        record = codec.decode(stored, fact)
+        self.assertEqual(record, {**controls(), 'unlinked_action_table': True})
+        self.assertEqual(codec.encode(record, fact), stored)
+        # Naming the fact does not change how a linked table is read.
+        self.assertEqual(codec.decode(linked, fact), controls())
+        self.assertEqual(codec.encode(controls(), fact), linked)
+        # The record must be exactly one, directly between the last sentinel and the next section.
+        for actions in ([], controls()['actions'] * 2):
+            with self.assertRaisesRegex(ValueError, 'one record'):
+                codec.encode({**record, 'actions': actions}, fact)
+        with self.assertRaisesRegex(ValueError, 'one record'):
+            codec.encode({**record, 'collisions': [], 'programs': [], 'behaviors': None}, fact)
+        for value in (False, None, 1):
+            with self.assertRaisesRegex(ValueError, 'not a reviewed fact'):
+                codec.encode({**record, 'unlinked_action_table': value}, fact)
+        without = controls()
+        without['actions'] = []
+        with self.assertRaises(ValueError):
+            codec.decode(codec.encode(without), fact)
+        action = struct.unpack_from('>I', linked, 8)[0]
+        for offset in (1, 2, 3, 9, 22, 23):  # Bytes the action layout derives as zero.
+            changed = bytearray(stored)
+            changed[action + offset] = 1
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                codec.decode(bytes(changed), fact)
 
     def test_absent_and_empty_behavior_maps_differ(self):
         record = controls()
@@ -288,10 +328,10 @@ class AnimationProgramEntrySetTests(unittest.TestCase):
     def test_reviewed_entry_sets(self):
         groups = (inputs.ENTRIES, tuple(inputs.EXCLUDED), inputs.collision_control_inputs.ENTRIES,
                   animation_control_build.BANKS[15])
-        self.assertEqual([len(group) for group in groups], [51, 3, 16, 82])
+        self.assertEqual([len(group) for group in groups], [52, 2, 16, 82])
         self.assertEqual(len(set().union(*groups)), 152)  # Every stored bank-0F entry, each in one group.
         self.assertEqual(list(inputs.ENTRIES), sorted(inputs.ENTRIES))
-        self.assertEqual(sorted(inputs.EXCLUDED), [21, 40, 119])
+        self.assertEqual(sorted(inputs.EXCLUDED), [40, 119])
         self.assertLessEqual(set(inputs.FACTS), set(inputs.ENTRIES))
         self.assertEqual(sorted(index for index, found in inputs.FACTS.items() if found == ('empty_behavior_map',)), [36, 48])
         self.assertEqual(sorted(index for index, found in inputs.FACTS.items() if 'unreferenced_event_stream' in found),
@@ -299,7 +339,9 @@ class AnimationProgramEntrySetTests(unittest.TestCase):
         self.assertEqual(sorted(index for index, found in inputs.FACTS.items() if 'zero_event_record' in found), [0, 83, 128, 165])
         for fact in ('interior_event_record', 'unconsumed_collision_byte'):
             self.assertEqual(sorted(index for index, found in inputs.FACTS.items() if fact in found), [0, 128])
-        self.assertEqual(len(inputs.FACTS), 14)
+        self.assertEqual([index for index, found in inputs.FACTS.items() if 'unlinked_action_table' in found], [21])
+        self.assertEqual(sorted(inputs.NOTES), [21])
+        self.assertEqual(len(inputs.FACTS), 15)
 
 
 class AnimationProgramInputTests(unittest.TestCase):
@@ -336,6 +378,7 @@ class AnimationProgramInputTests(unittest.TestCase):
         self.assertEqual(records, self.sources)
         self.assertEqual(manifest['format'], codec.FORMAT)
         self.assertEqual(manifest['encoder'], inputs.rzip_bounded.ENCODER)
+        self.assertEqual(manifest['notes'], {})
         self.assertTrue(all(set(row) == {'entry', 'offset', 'stored_size', 'decoded_size', 'sha256'}
                             for row in manifest['entries']))
         spans = inputs.encode_sources(manifest, records)
@@ -375,6 +418,10 @@ class AnimationProgramInputTests(unittest.TestCase):
         edited = deepcopy(records)
         edited['1']['collisions'][0]['unconsumed_33'] = 14  # Valid storage, but not a reviewed fact of this entry.
         with self.assertRaisesRegex(ValueError, 'facts differ'):
+            inputs.encode_sources(manifest, edited)
+        edited = deepcopy(records)
+        edited['1']['unlinked_action_table'] = True  # Reviewed for entry 21 only.
+        with self.assertRaisesRegex(ValueError, 'not a reviewed fact'):
             inputs.encode_sources(manifest, edited)
         edited = deepcopy(records)
         edited['1']['format'] = 'animation-control-native-v2-extended'
@@ -431,6 +478,45 @@ class AnimationProgramInputTests(unittest.TestCase):
                 inputs.verify_dispatch(broken, base)
         with self.assertRaises(ValueError):
             inputs.verify_dispatch(data, inputs.DISPATCH_TABLE + 4)
+
+
+@unittest.skipUnless((ROOT / 'roms/baserom.us.z64').is_file(), 'owned US ROM unavailable')
+class AnimationProgramRulingRomTests(unittest.TestCase):
+    """The entries credited by the maintainer ruling of 2026-12-24."""
+    @classmethod
+    def setUpClass(cls):
+        rom, cls.parent, _ = animation_control_build.reviewed_bank(15, ROOT)
+        cls.backing = rom[cls.parent['rom_start']:cls.parent['rom_end']]
+        cls.manifest, cls.records = inputs.reviewed(cls.backing, cls.parent)
+
+    def stored(self, index):
+        offset, word = struct.unpack_from('>II', self.backing, index * 8)
+        return self.backing[offset:offset + (word & 0xfffffff)]
+
+    def payload(self, index):
+        return inputs.rzip_archive.decode_rzip_chunk(self.stored(index)).data
+
+    def test_entry_21_holds_one_unlinked_action_record(self):
+        stored, data, record = self.stored(21), self.payload(21), self.records['21']
+        self.assertEqual((len(stored), len(data)), (712, 2032))
+        self.assertEqual(inputs.checked_record(21, record), data)
+        self.assertEqual(inputs.compress(data), stored)
+        self.assertIs(record['unlinked_action_table'], True)
+        self.assertEqual(struct.unpack_from('>4I', data)[1:], (1220, 0, 0))
+        # With the two header words set the entry is an ordinary one with one action record.
+        linked = bytearray(data)
+        struct.pack_into('>II', linked, 8, 1196, 24)
+        ordinary = codec.decode(bytes(linked))
+        self.assertEqual({**ordinary, 'unlinked_action_table': True}, record)
+        for index in (7, 8, 10):
+            other = self.payload(index)
+            at, size = struct.unpack_from('>II', other, 8)
+            self.assertEqual(other[at:at + size], data[1196:1220])
+        with self.assertRaises(ValueError):
+            codec.decode(data)
+        with self.assertRaisesRegex(ValueError, 'not a reviewed fact'):
+            inputs.checked_record(22, record)
+        self.assertIn('no code was found', self.manifest['notes']['21'])
 
 
 if __name__ == '__main__':

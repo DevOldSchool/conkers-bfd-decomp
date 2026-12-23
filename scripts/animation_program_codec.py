@@ -22,11 +22,17 @@ each stored form has one typed form:
 * ``event_record`` on a route: the record index inside its stream that the
   route's event pointer names, when that is not the stream's first record.
 
+One more fact is refused unless the caller names it in ``facts``, which the
+inputs module does for one reviewed entry (maintainer ruling 2026-12-24):
+
+* ``unlinked_action_table``: one action record stands where an action table
+  would, while header words 2 and 3 are zero.  The typed record then carries
+  the key ``unlinked_action_table: true``.
+
 Deliberately unsupported, and rejected by both directions:
 
 * a route event pointer that is not on a record of a stream,
-* a behavior program that no behavior-map record points to,
-* an action table that the header does not link.
+* a behavior program that no behavior-map record points to.
 """
 from __future__ import annotations
 
@@ -49,6 +55,7 @@ ROUTE_SENTINEL = 999
 EVENT_SENTINEL = 999.0
 ACTION_SIZE = 24
 RECORD_FIELDS = ('format', 'routes', 'events', 'actions', 'collisions', 'programs', 'behaviors')
+UNLINKED_ACTION_TABLE = 'unlinked_action_table'
 COLLISION_SIZE = 40
 UNCONSUMED_COLLISION_BYTE = 33
 
@@ -108,9 +115,15 @@ def encode_program(out, program):
     out.extend(bytes(program_extent(length) - length))
 
 
-def encode(record):
-    """Native bytes of one typed record; rejects anything decode would not return."""
-    fields(record, RECORD_FIELDS)
+def encode(record, facts=()):
+    """Native bytes of one typed record; rejects anything decode would not return.
+
+    ``facts`` names the reviewed facts of the entry; see the module docstring.
+    """
+    unlinked = type(record) is dict and UNLINKED_ACTION_TABLE in record
+    if unlinked and (UNLINKED_ACTION_TABLE not in facts or record[UNLINKED_ACTION_TABLE] is not True):
+        raise ValueError('unlinked animation action table is not a reviewed fact of this entry')
+    fields(record, RECORD_FIELDS + ((UNLINKED_ACTION_TABLE,) if unlinked else ()))
     if record['format'] != FORMAT:
         raise ValueError('unsupported animation control format')
     routes, events, actions, collisions, programs = [sequence(record[k]) for k in
@@ -130,7 +143,10 @@ def encode(record):
             # func_1506AD30 reads the float at +0, the byte at +7 and the word at +8.
             out.extend(struct.pack('>fII', frame, integer(event['opcode'], 8), integer(event['argument'], 32)))
         out.extend(struct.pack('>fII', EVENT_SENTINEL, 0, 0))
-    action_offset = len(out) if actions else 0
+    # Without a header link only the next section bounds the record, so there must be one.
+    if unlinked and (len(actions) != 1 or behaviors is None):
+        raise ValueError('unlinked animation action table requires one record before a linked section')
+    action_offset = len(out) if actions and not unlinked else 0
     for action in actions:
         fields(action, ('selector', 'sound', 'response', 'phases'))
         phases = sequence(action['phases'])
@@ -198,7 +214,7 @@ def encode(record):
                          integer(route['duration_index'], 16), pointer)
     struct.pack_into('>HHI', out, 16 + len(routes) * 8, ROUTE_SENTINEL, 0, 0)
     struct.pack_into('>4I', out, 0, behavior_offset, collision_offset,
-                     action_offset, len(actions) * ACTION_SIZE)
+                     action_offset, len(actions) * ACTION_SIZE if action_offset else 0)
     align(out, 16)
     return bytes(out)
 
@@ -280,15 +296,15 @@ def decode_program(data, start, end):
     return program
 
 
-def decode(data):
+def decode(data, facts=()):
     """Typed record of one decoded entry; fails unless it re-encodes to exactly ``data``."""
-    record = decode_record(data)
-    if encode(record) != data:
+    record = decode_record(data, facts)
+    if encode(record, facts) != data:
         raise ValueError('animation control contains unexplained padding or storage')
     return record
 
 
-def decode_record(data):
+def decode_record(data, facts=()):
     if len(data) < 32 or len(data) % 16:
         raise ValueError('animation control extent is invalid')
     behavior_offset, collision_offset, action_offset, action_size = struct.unpack_from('>4I', data)
@@ -333,6 +349,11 @@ def decode_record(data):
             raise ValueError('animation control section offset is invalid')
     after_actions = collision_offset or program_area
     event_limit = action_offset or after_actions or len(data)
+    # A reviewed unlinked table is the one record directly before the next linked
+    # section; the event streams must then end exactly where it starts.
+    unlinked = UNLINKED_ACTION_TABLE in facts and not action_offset and bool(after_actions)
+    if unlinked:
+        event_limit -= ACTION_SIZE
     # The event area is consecutive streams, each closed by the 999.0 record
     # func_1506AD30 stops at; a route may or may not point at a given stream.
     events, stream_ids = [], {}
@@ -359,6 +380,11 @@ def decode_record(data):
             raise ValueError('animation action table is not contiguous')
         actions = decode_actions(data, cursor, action_size)
         cursor += action_size
+    elif unlinked:
+        if cursor != event_limit:
+            raise ValueError('unlinked animation action table does not follow the event streams')
+        actions = decode_actions(data, cursor, ACTION_SIZE)
+        cursor += ACTION_SIZE
     collisions = []
     if collision_offset:
         if collision_offset != cursor or not program_area or cursor >= program_area:
@@ -378,5 +404,8 @@ def decode_record(data):
         if cursor != behavior_offset:
             raise ValueError('behavior map is not contiguous')
         behaviors = [{'selector': selector, 'program': program_ids[start]} for selector, start in raw_bindings]
-    return {'format': FORMAT, 'routes': routes, 'events': events, 'actions': actions,
-            'collisions': collisions, 'programs': programs, 'behaviors': behaviors}
+    record = {'format': FORMAT, 'routes': routes, 'events': events, 'actions': actions,
+              'collisions': collisions, 'programs': programs, 'behaviors': behaviors}
+    if unlinked:
+        record[UNLINKED_ACTION_TABLE] = True
+    return record
