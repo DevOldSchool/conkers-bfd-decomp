@@ -84,7 +84,8 @@
       "flat-unknown"
     ],
     "regrouped": "flat groups were split by resource: the approved flats moved to the two flat-ruling-2026-12-24 groups; bank02-unrouted now holds clip 83/18 only and clip 82/0 is bank02-clip-82-0. The run-time read record of 2026-12-23 uses the group names as they were then.",
-    "status": "implemented, one commit per item or small group; each independently reviewed (all accepted, fixes committed); gates pending"
+    "status": "implemented, one commit per item or small group; each independently reviewed (all accepted, fixes committed); validated at 348c6271",
+    "validation": {"commit": "348c6271", "date": "2026-12-24", "asset_build": "pass", "build": "pass", "game_build": "pass", "tests": {"run": 4144, "skipped": 44, "failed": 0}, "objdiff_report": {"data_matched": 65042660, "data_total": 65120512, "data_matched_before": 65017814, "data_matched_change": 24846, "code_matched": 2246000, "code_total": 2246388, "functions_matched": 5912, "functions_total": 5919, "baseline": "report of main abb0ed44", "units_lower": 0, "units_changed": 159, "units_added": 44, "units_removed": 4}, "left_unreconstructed": {"flat": 1820, "bank02": 736, "bank0C": 240, "total": 2796}, "rules": {"bytes_matched_functions": 5415, "matched_under_the_rules": 4214, "match_pending": 1201}}
   },
   "followup_2026_12_23": {
     "base_commit": "5ab84c3b",

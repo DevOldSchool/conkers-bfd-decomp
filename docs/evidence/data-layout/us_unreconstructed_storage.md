@@ -202,5 +202,22 @@ mutating inputs to test every refusal and pin, and rebuilding the bytes through 
 family builders. All items were accepted; the fixes from those reviews are separate
 commits.
 
-Validation: pending. The asset build, the two code builds, the full suite and the
-objdiff report have not run at this state yet.
+### Validation (2026-12-24)
+
+Run once at `348c6271` (the code state; this section was added afterwards and changes
+no code), in the pinned toolchain container, one job at a time:
+
+| Check | Result |
+| --- | --- |
+| `./conker build --all --assets` | pass: every family builder reproduced its bytes and the rebuilt ROM checks (`build/us/conker.us.z64: OK`) |
+| `./conker build` and `./conker game-build --refresh` | pass |
+| `./conker test`, in four parts | 4,144 tests pass, 44 skipped, none failed |
+| `./conker objdiff report` | pass: Data matched 65,042,660 of 65,120,512 (99.88045%); Code 2,246,000 of 2,246,388 and 5,912 of 5,919 functions, unchanged |
+| unit comparison with the report of main (`abb0ed44`) | Data matched +24,846 (65,017,814 before); no unit lower in any measure; 159 units changed, 44 added (25 marker lists, 17 textures, 2 scene units) and 4 remainder units gone (bank0F, bank15, bank16, bank17) |
+| bytes left | 2,796 in three remainder units: flat 1,820, bank02 736, bank0C 240 |
+| `./conker rules` | 5,415 functions with matching C bodies, 4,214 matched under the rules, 1,201 `MATCH-PENDING`; no function source changed on this branch |
+
+The first report attempt stopped before measuring anything: 23 objects in the build
+tree predated a change to `include/globals.h` that the Make rules do not track, and
+the report refuses a candidate that differs from the linker input. Removing those
+objects and rebuilding cleared it; nothing in git changed.
