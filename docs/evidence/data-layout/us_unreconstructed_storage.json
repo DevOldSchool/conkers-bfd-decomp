@@ -43,6 +43,11 @@
         "bytes": 35,
         "evidence": "descriptor 32 of D_80090B60 at 80090CE0 points to the frame list at 80090840 whose first word is 1208; no code addresses the record, a read watch saw no load from game code, and 1208 was never inflated"
       },
+      "flat-unknown": {
+        "result": "still unknown",
+        "bytes": 601,
+        "evidence": "func_1510D0EC is the only flat loader (64 call sites, none can pass these IDs); none inflated in the traced runs; 3312 is six uniform RGBA5551 bands of 8+5x24 texels; flats 2-6 are identical from byte 32 on and that part has the record pattern of flat 184"
+      },
       "bank15-header": {
         "result": "documented negative",
         "runtime": "all 335 ranges loaded and watched in 67 scenes; 1,213,882 reads of other header bytes, 0 of these"

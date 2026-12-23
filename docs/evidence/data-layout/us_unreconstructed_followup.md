@@ -75,3 +75,42 @@ no game-data word outside the size table, the glyph tables and one coordinate ta
 preload base (all 35 are 4811 or more) and no `FD` command in the scanned banks. The
 boot walk `func_15003570` reads the first 16 bytes of every flat entry and keeps only the
 4-byte length, so the stored header of each placeholder is read and its payload is not.
+
+## Flats 2-6, 184 and 3312 (601 bytes)
+
+Result: **still unknown; no reader.** Two structural facts are new.
+
+Loader: `func_1510D0EC` is the only code that fetches a flat payload (64 `jal` sites, no
+pointer to it in data; its miss path at `1510D1D8` is the only caller of
+`func_1510D374`). None of the 64 sites can pass 2-6, 184 or `0xCF0`: literals are
+`0x508..0x1673`, computed IDs start at 4811, static table values at `0x102`, the 207
+descriptors name 237 frame IDs with minimum 287, the bank 01 texture tables hold 971 IDs
+without a target, and no texture command in the scanned banks names one. Limit: a small
+value such as 2-6 cannot be searched as a plain data word, so an asset-driven byte field
+outside those formats is not excluded. At run time none of the seven was inflated.
+
+Flat 3312 (256 decoded bytes): read as 128 big-endian RGBA5551 texels it is six uniform
+bands of 8, 24, 24, 24, 24 and 24 texels: grey with alpha 0, then green, lime, yellow,
+orange and red with alpha 1. Rows are uniform at widths 1, 2, 4 and 8 and not at 16, so
+the bytes do not fix a width. Its neighbours 3313 and 3314 are loaded as literals at
+`15093150` and 3315 at `15093C68`; `0xCF0` is loaded nowhere. Reading it as an unused
+meter strip is a guess.
+
+Flats 2-6 (120 bytes each) and 184 (88 bytes):
+
+- every 16-byte record has byte 6 equal to byte 7 and byte 12 equal to byte 13;
+- flats 2-6 differ only at offsets `09, 12, 13, 14, 15, 18, 1B, 1E, 1F`, all inside
+  their first 32 bytes, and are identical from byte 32 on;
+- that shared 88-byte part has the same equal-pair positions as flat 184, so 184 and the
+  common part of 2-6 look like one record type;
+- 120 and 88 are the only flat sizes that are not a multiple of 32, apart from the
+  one-byte entries.
+
+Layouts that failed: images with 8-byte rows at 4, 8, 16 and 32 bits; a mip chain (later
+levels are not averages; 88 fits no chain); CI4 with a 32-byte palette at either end;
+1-bit bitmaps; `Vtx` records (the flag word is non-zero); display-list commands;
+PNG-style filtered rows; a copy of other data (no 6-byte window with four or more
+distinct bytes occurs elsewhere in the ROM).
+
+Review: the loader and band facts survive; "no ID route" survives a bounded attack; the
+layout list could not be checked independently beyond the facts above.
