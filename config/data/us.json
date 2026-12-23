@@ -4836,6 +4836,16 @@
         }
       },
       {
+        "address": "0x800A3880",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_800A3880.c",
+            "src/done/game/data/game_data_800A3880.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A4350",
         "section": ".rodata.blood_0",
         "owner": {

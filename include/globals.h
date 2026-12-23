@@ -2182,7 +2182,7 @@ extern f32 D_800A35AC;
 extern f32 D_800A3610;
 extern f32 D_800A3720;
 extern f32 D_800A3730;
-extern s32 D_800A3880[];
+extern const s32 D_800A3880[233];
 extern f32 D_800A3C30;
 extern s32 D_800A3C6C[];
 extern s32 D_800A3C94[];

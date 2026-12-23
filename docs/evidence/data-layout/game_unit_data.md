@@ -42,6 +42,12 @@ at `0x80087430`, but an unreferenced eight-byte object at `0x80087428` is not
 excluded. After it, the handler tables at `0x80088420` stay unassigned. Other
 data with neither end fixed still needs a ruling of its own.
 
+A second ruling of 2026-12-23 covers tables whose original source file cannot
+be determined: each may be defined in a data-only C file of its own under
+`src/done/game/data/`, marked "original file unknown", with real types and one
+file per contiguous piece. No unit boundary changes with it. The files and
+their evidence are in [GAME data files](game_data_files.md).
+
 | Unit | Extent | Payload | Objects |
 | --- | --- | --- | --- |
 | `game_305D0` | `0x80082B20`-`0x80082B40` | 20 | five-entry scene asset-list table |

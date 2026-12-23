@@ -331,6 +331,7 @@ record when extending the same claim.
 - [US game_185560 unit-owned initialized data](game_185560_data.md)
 - [US GAME unit-owned initialized data](game_unit_data.md)
 - [US GAME unit-owned constant tables](game_rodata_tables.md)
+- [US GAME data files of unknown origin](game_data_files.md)
 - [US GAME complete literal pools](game_rodata_complete_pools.md)
 - [US GAME unit-defined globals](game_unit_defined_globals.md): reviewed addresses for uninitialised globals and statics a unit defines itself.
 - [US GAME .rodata word packing](game_rodata_word_packing.md)
