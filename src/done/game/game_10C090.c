@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_10C090.c
@@ -15,19 +16,11 @@ void func_150DEBE0(s32 arg0) {
         func_150DEC28(i, 1);
     }
 }
-typedef struct Game10C090LookupRecord {
-    u8 value;
-    u8 pad1[3];
-} Game10C090LookupRecord;
-
-extern Game10C090LookupRecord D_800A0D0B[];
-extern Game10C090LookupRecord D_800A0D2B[];
 void func_151417C4(u8, u8);
 
 void func_150DEC28(u8 arg0, s32 arg1) {
-    s32 temp_v0;
+    s32 index = arg0;
 
-    temp_v0 = arg0 * sizeof(Game10C090LookupRecord);
-    func_151616D0(((u8 *)D_800A0D0B)[temp_v0], 0x22, 0);
-    func_151417C4(((u8 *)D_800A0D2B)[temp_v0], 0x22);
+    func_151616D0(D_800A0D08[index], 0x22, 0);
+    func_151417C4(D_800A0D28[index], 0x22);
 }

@@ -67,7 +67,6 @@ f32 func_150ADA68(void);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_1514470C(struct178 *, void *);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
-extern Game10BC70Pair D_800A0D00;
 
 void func_150DE7C0(Game10BC70Emitter *arg0) {
     Game10BC70Link *link;
@@ -85,7 +84,7 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
     link = &arg0->link;
     link->timer -= D_800BE9E4;
     if (link->timer < 0) {
-        kinds = D_800A0D00;
+        kinds = *(const Game10BC70Pair *)D_800A0D00;
         packet.field0 = *(kinds.value + (func_150ADA20() & 1));
         func_1514470C(link->source, &packet.position);
         func_1514470C(link->target, &target);
