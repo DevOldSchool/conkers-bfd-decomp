@@ -99,7 +99,7 @@ def main_image(root: Path, rom: bytes) -> tuple[bytes, int, list[dict]]:
     start = max(p['end'] for p in rsp['payloads'] if p['kind'] == 'code')
     end = min(p['start'] for p in rsp['payloads'] if p['kind'] == 'data')
     if not 0 <= start < end <= len(rom) or not any(
-            e['start'] == start and e['type'] == 'data' for e in entries) or not any(
+            e['start'] == start and e['type'] in ('data', '.data') for e in entries) or not any(
             e['start'] == end and e.get('name') == 'librsp' for e in entries):
         raise ValueError('main data endpoints disagree with the canonical/RSP maps')
     owned = []
