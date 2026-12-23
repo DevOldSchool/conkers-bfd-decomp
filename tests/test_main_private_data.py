@@ -201,8 +201,6 @@ class PrivateDataTests(unittest.TestCase):
                     private.validated_rom(root)
 
 
-@unittest.skipUnless(shutil.which("mips-linux-gnu-as") and shutil.which("mips-linux-gnu-ld"),
-                     "requires pinned MIPS binutils")
 class RelocatedAndBssTests(unittest.TestCase):
     """A listed pointer word and a unit's own reviewed .bss (ruling of 2026-12-24)."""
     ROM_DATA = bytes(4) + struct.pack(">I", 0x80023390) + bytes(8)
@@ -315,6 +313,8 @@ class ReferenceRelocationListTests(unittest.TestCase):
             self.assertRegex(symbol, r"^D_1000[B-C][0-9A-F]{3}$")
 
 
+@unittest.skipUnless(shutil.which("mips-linux-gnu-as") and shutil.which("mips-linux-gnu-ld"),
+                     "requires pinned MIPS binutils")
 class PrivateLinkedTests(unittest.TestCase):
     def assemble(self, root, name, *, raw=False, mutation=None, flag_addend=0, data=bytes(16)):
         flag = "D_8002AB40" if raw else "private_flag"
