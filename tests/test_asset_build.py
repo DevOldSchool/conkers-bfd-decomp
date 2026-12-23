@@ -1164,11 +1164,13 @@ with Path('sequence.calls').open('a') as log:
     return 0, 100, [(0, 'audio/bank17/index'),
                     (8, 'audio/bank17/sound_bank_control_rzip'),
                     (40, 'audio/bank17/sound-bank/regions/00000000'),
-                    (48, 'audio/bank17/sound-bank/unreconstructed/00000008')]
+                    (48, 'audio/bank17/sound-bank/unreconstructed/00000008'),
+                    (56, 'audio/bank17/sound-bank/marker-lists/00000010')]
 """)
         (self.root / 'scripts/sound_bank_build.py').write_text("""from pathlib import Path
 from build_files import write_if_changed
-for part, name in [('control', 'sound_bank_control_rzip'), ('00000000', 'sound-bank/regions/00000000')]:
+for part, name in [('control', 'sound_bank_control_rzip'), ('00000000', 'sound-bank/regions/00000000'),
+                   ('marker-00000010', 'sound-bank/marker-lists/00000010')]:
     source = Path('build/assets/sound-bank-build/us') / part
     assert (source / 'manifest.json').read_text() == '{}'
     payload = (source / 'records.json').read_bytes()
@@ -1176,7 +1178,7 @@ for part, name in [('control', 'sound_bank_control_rzip'), ('00000000', 'sound-b
 with Path('sound-bank.calls').open('a') as log:
     log.write('packed\\n')
 """)
-        for part in ('control', '00000000'):
+        for part in ('control', '00000000', 'marker-00000010'):
             source = self.root / 'build/assets/sound-bank-build/us' / part
             source.mkdir(parents=True)
             (source / 'manifest.json').write_text('{}')
@@ -1185,7 +1187,8 @@ with Path('sound-bank.calls').open('a') as log:
         hole.parent.mkdir(parents=True)
         hole.write_text('unexplained original bytes')
         names = ['build/us/assets/audio/bank17/' + name + '.o' for name in (
-            'sound_bank_control_rzip', 'sound-bank/regions/00000000', 'sound-bank/unreconstructed/00000008')]
+            'sound_bank_control_rzip', 'sound-bank/regions/00000000', 'sound-bank/unreconstructed/00000008',
+            'sound-bank/marker-lists/00000010')]
         def run():
             return subprocess.run([MAKE, 'ASSETS=1', '-j4', f'LD={sys.executable} {self.ld}', *names],
                                   cwd=self.root, text=True, capture_output=True)
@@ -1195,6 +1198,7 @@ with Path('sound-bank.calls').open('a') as log:
         # The unreconstructed hole is an extracted original, still linked by LD.
         self.assertEqual([linked_payload(p).decode() for p in objects[:2]] + [objects[2].read_text()],
                          ['control', '00000000', 'unexplained original bytes'])
+        self.assertEqual(linked_payload(objects[3]).decode(), 'marker-00000010')
         before = [p.stat().st_mtime_ns for p in objects]
         self.assertEqual(run().returncode, 0)
         self.assertEqual([p.stat().st_mtime_ns for p in objects], before)
@@ -1204,7 +1208,7 @@ with Path('sound-bank.calls').open('a') as log:
         source.write_text('changed native records')
         self.assertEqual(run().returncode, 0)
         self.assertEqual(linked_payload(objects[1]).decode(), 'changed native records')
-        self.assertEqual([objects[i].stat().st_mtime_ns for i in (0, 2)], [before[i] for i in (0, 2)])
+        self.assertEqual([objects[i].stat().st_mtime_ns for i in (0, 2, 3)], [before[i] for i in (0, 2, 3)])
         part = self.root / 'build/us/sound-bank/parts/audio/bank17/sound-bank/regions/00000000.bin'
         part.unlink()
         self.assertEqual(run().returncode, 0)

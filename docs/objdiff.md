@@ -71,7 +71,7 @@ independent splat targets for every range in `config/overlays.json`, and
 invokes the pinned native `objdiff-cli report generate`. It covers tracked
 main/game/debugger US CPU code and initialized data, including raw/unassigned ranges,
 plus all bounded asset storage. The font, 7,731 reviewed textures and 914 reviewed
-assets in model banks, 149 compact audio sequences, 27 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 19 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates; remaining asset storage stays unmatched.
+assets in model banks, 149 compact audio sequences, 52 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 19 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates; remaining asset storage stays unmatched.
 The command uses four object-preparation workers and validates cached base object hashes before
 reuse. The first run requires the pinned `lib/ultralib` submodule (`git
 submodule update --init lib/ultralib`).
@@ -616,11 +616,11 @@ retain their existing reconstruction status.
 
 ### B1 sound-bank records
 
-[Typed control and 26 external sound-bank regions](evidence/data-layout/us_sound_bank_reconstruction.md)
-reconstruct 434,837 stored bytes from native bank, instrument, sound, envelope,
-key-map, wavetable, predictor-book and loop fields. Fresh control compression,
+[Typed control, 26 external sound-bank regions and 25 marker lists](evidence/data-layout/us_sound_bank_reconstruction.md)
+reconstruct 435,493 stored bytes from native bank, instrument, sound, envelope,
+key-map, wavetable, predictor-book, loop and marker fields. Fresh control compression,
 actual linker objects and independent targets gate native Data credit. The
-656 unexplained external bytes stay raw and unmatched.
+marker lists (656 bytes) are credited since the ruling of 2026-12-24.
 
 
 ### Complete ADPCM samples

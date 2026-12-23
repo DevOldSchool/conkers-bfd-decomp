@@ -80,3 +80,26 @@ class SoundBankBuildTests(unittest.TestCase):
             linked.write_bytes(object_file([('.data', 1, 3, bytes(len(self.packed)))]))
             with self.assertRaisesRegex(ValueError, 'candidate differs'):
                 targets.prepare_sound_part(self.rom, self.expected, output=self.root / 'report')
+
+    def test_marker_list_reads_and_hashes_the_records_that_locate_it(self):
+        from test_sound_bank_codec import marker_fixture
+        control,region,raw=marker_fixture()
+        for part,value in (('control',control),('00000000',region)):
+            directory=self.root/'markers'/part;directory.mkdir(parents=True)
+            (directory/'records.json').write_text(json.dumps(value))
+        source=build.sound_bank_codec.decode_marker_list(raw,build.sound_bank_codec.marker_reference(control,region))
+        expected={'part':'marker-00000088','encoder':'marker-list','sound_region':'00000000','rom_start':6,
+                  'rom_end':6+len(raw),'decoded_size':len(raw),'original_decoded_sha256':build.sha256(raw),
+                  'original_stored_sha256':build.sha256(raw)}
+        directory=self.root/'markers/marker-00000088'
+        build.texture_build.publish_inputs(directory,build.input_files(expected,source))
+        packed,hashes=build.packed_part(directory,expected)
+        self.assertEqual(packed,raw)
+        self.assertEqual(set(hashes),{'manifest.json','records.json','../control/records.json','../00000000/records.json'})
+        self.assertEqual(build.part_name('marker-00000088'),'audio/bank17/sound-bank/marker-lists/00000088')
+        path=self.root/'markers/00000000/records.json';original=path.read_text()
+        region['records'][1]['conker_field_0x14']=0x78;path.write_text(json.dumps(region))
+        with self.assertRaisesRegex(ValueError,'does not reach'):build.packed_part(directory,expected)
+        path.write_text(original)
+        source['markers'][0]['position']+=1;(directory/'records.json').write_text(json.dumps(source))
+        with self.assertRaisesRegex(ValueError,'Inputs were preserved'):build.packed_part(directory,expected)
