@@ -2237,8 +2237,8 @@ void func_15145DB4(PlacedObject *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
         arg3--;
     }
 }
-void func_15145EA4(f32 **arg0, f32 **arg1, s32 arg2, s32 arg3) {
-    f32 *input;
+void func_15145EA4(const f32 **arg0, f32 **arg1, s32 arg2, s32 arg3) {
+    const f32 *input;
     f32 transform[4][4];
     f32 *output;
     f32 **outputs;
@@ -2246,7 +2246,7 @@ void func_15145EA4(f32 **arg0, f32 **arg1, s32 arg2, s32 arg3) {
     if (D_800C3E90 != 0) {
         func_151EFEB8(transform, arg2);
         if (arg3 > 0) {
-            f32 **inputs = arg0;
+            const f32 **inputs = arg0;
 
             outputs = arg1;
             do {
@@ -2264,7 +2264,7 @@ void func_15145EA4(f32 **arg0, f32 **arg1, s32 arg2, s32 arg3) {
         }
     } else {
         if (arg3 > 0) {
-            f32 **inputs = arg0;
+            const f32 **inputs = arg0;
 
             outputs = arg1;
             do {
@@ -2438,10 +2438,10 @@ void func_15146508(struct127 *arg0, struct127 *arg1) {
 }
 s32 func_15031070(ActorAttachment *, struct127 *, s32 *, s32 *);
 ActorAttachment *func_1503195C(struct127 *, s32, s32);
-void func_15145EA4(f32 **, f32 **, s32, s32);
+void func_15145EA4(const f32 **, f32 **, s32, s32);
 
 s32 func_1514654C(struct127 *arg0, ActorAttachment *arg1, s32 arg2,
-                   f32 **arg3, f32 **arg4, s32 arg5) {
+                   const f32 **arg3, f32 **arg4, s32 arg5) {
     f32 (*base)[4][4];
     s32 matrix;
     s32 i;

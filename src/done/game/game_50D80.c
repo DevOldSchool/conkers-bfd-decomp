@@ -1312,7 +1312,7 @@ void *func_151356D4(f32 *, f32, f32, f32, u8, u8, s16, s16, s16, s16, u8, s32);
 void func_15136404(void *, f32, u8, s32);
 void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
 void func_15138C80(void *, u8, s32);
-s32 func_1514654C(void *, void *, s32, f32 **, f32 **, s32); /* extern */
+s32 func_1514654C(void *, void *, s32, const f32 **, f32 **, s32); /* extern */
 void func_15153F18(s16 *, f32 *, s32, u8, s32);
 void func_15193660(void *, u8, s32);
 void func_1519EA78(f32 *, u16, f32, u8, s32);
@@ -2067,10 +2067,10 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
 
                         node = func_1503195C(arg5, 0x46, 0);
                         if (node != NULL) {
-                            f32 *source;
+                            const f32 *source;
                             f32 *dest;
 
-                            source = D_800AAA90;
+                            source = &D_800AAA90.x;
                             dest = &pos.x;
                             if (func_1514654C(arg5, node, 0, &source, &dest, 1) != 0) {
                                 func_151C5588((s32) arg5, (s32) &pos, 0x46, arg8, 1);
