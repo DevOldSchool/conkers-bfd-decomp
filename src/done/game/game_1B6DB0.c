@@ -91,11 +91,6 @@ typedef struct Game1B6DB0Motion {
     s16 field1C, field1E;
 } Game1B6DB0Motion;
 
-typedef struct Game1B6DB0Particle {
-    u8 pad0[0x98];
-    f32 *data;
-} Game1B6DB0Particle;
-
 typedef struct Game1B6DB0Options {
     s32 field00, field04, field08, field0C, field10, field14, field18;
     u8 field1C, field1D;
@@ -110,7 +105,7 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
     u8 player;
     f32 *values;
     f32 dx, dy, dz;
-    Game1B6DB0Particle *particle;
+    TrailEffect *particle;
     Game1B6DB0Spawn spawn;
     Game1B6DB0Motion motion;
     f32 height;
@@ -205,59 +200,35 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
         }
     }
 }
-typedef struct Game1B6DB0RoutePoint {
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 padC[8];
-} Game1B6DB0RoutePoint;
-
-typedef struct Game1B6DB0Emitter {
-    f32 scale;
-    u8 pad4[0x17];
-    u8 field_1B;
-    u8 pad1C[4];
-    s8 field_20;
-    u8 pad21[0x27];
+typedef struct Game1B6DB0TrailPayload {
+    TrailMotion motion;
     f32 height;
-} Game1B6DB0Emitter;
-
-typedef struct Game1B6DB0RouteObject {
-    u8 pad0;
-    u8 field_01;
-    u8 pad2[0xA];
-    u8 field_0C;
-    u8 padD[0x20];
-    s8 route_index;
-    u8 pad2E[0x66];
-    Game1B6DB0RoutePoint *route;
-    Game1B6DB0Emitter *emitter;
-} Game1B6DB0RouteObject;
+} Game1B6DB0TrailPayload;
 
 u8 func_151D8E20(void);
 void func_151DBCBC(s32, f32, s16, s32, f32 *, u8, s32);
 f32 func_150ADA68(void);
 
-s32 func_15189EBC(Game1B6DB0RouteObject *arg0) {
+s32 func_15189EBC(TrailEffect *arg0) {
     f64 chance;
-    Game1B6DB0Emitter *emitter;
-    Game1B6DB0RoutePoint *point;
+    Game1B6DB0TrailPayload *payload;
+    TrailMotionPoint *points;
     f32 position[3];
 
-    point = arg0->route;
-    emitter = arg0->emitter;
-    if (point[arg0->route_index].y < emitter->height) {
+    points = arg0->points;
+    payload = arg0->data;
+    if (points[arg0->tail].position.y < payload->height) {
         chance = (f64)func_150ADA68();
         if (chance < 0.8) {
-            position[0] = point[arg0->route_index].x;
-            position[1] = emitter->height;
-            position[2] = point[arg0->route_index].z;
-            func_151DBCBC(func_151D8E20() & 0xFF, emitter->scale * 6.0f,
-                          emitter->field_1B, 0, position, arg0->field_0C,
-                          arg0->field_01);
+            position[0] = points[arg0->tail].position.x;
+            position[1] = payload->height;
+            position[2] = points[arg0->tail].position.z;
+            func_151DBCBC(func_151D8E20() & 0xFF, payload->motion.width * 6.0f,
+                          payload->motion.alpha, 0, position, arg0->unk_0C,
+                          arg0->link.group);
         }
-        emitter->field_20 = 4;
-        emitter->height = -10000.0f;
+        payload->motion.update = 4;
+        payload->height = -10000.0f;
     }
     return 1;
 }

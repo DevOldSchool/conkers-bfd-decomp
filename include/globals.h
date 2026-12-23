@@ -116,6 +116,8 @@ extern Vtx **D_800DBEF8;
 extern Mtx D_800DCC10[4];
 extern Vp D_800DF090[];
 extern OSMesgQueue *D_800E0A20;
+extern SweepEffect *D_800D99D0[8];
+extern TimedEffect *D_800E0920;
 
 /* BEGIN hoist-externs generated section: ./conker hoist-externs rewrites it */
 #include "game_vec.h"
@@ -182,7 +184,7 @@ extern s32 (*D_8008B0D0[])(void *);
 extern void (*D_8008B0E4[])(void *, s32, u8);
 
 /* src/done/game/effects/effects_sight.c */
-extern void (*D_8008FC10[])(void *, void **, u8);
+extern void (*D_8008FC10[])(ScreenEffect *, EffectEvent *, u8);
 
 /* src/done/game/effects/holtenrope.c */
 extern void (*D_8008FB68[])(void *, s32, u8);
@@ -425,7 +427,7 @@ extern s32 (*D_8008D67C[])(void *);
 extern u8 D_8008F8D0[];
 
 /* src/done/game/game_1CE2F0.c */
-extern void (*D_8008F8E0[])(u8 *);
+extern void (*D_8008F8E0[])(SpriteEffect *);
 
 /* src/done/game/game_1D2480.c */
 extern void (*D_8008F904[])(void *, s32, u8);
@@ -4098,8 +4100,8 @@ extern s32 D_800D9A08;
 extern s32 D_800D9A0C;
 extern s32 D_800D9A10;
 extern s32 D_800D9A14;
-extern void *D_800D9A20[2];
-extern void *D_800D9A24;
+extern struct178 *D_800D9A20[2];
+extern struct178 *D_800D9A24;
 extern s16 *D_800D9A40;
 extern f32 D_800D9A50[3];
 extern void *D_800D9AA0[3];

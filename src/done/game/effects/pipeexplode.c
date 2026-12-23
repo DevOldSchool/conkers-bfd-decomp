@@ -8,18 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/effects/effects_pipeexplode.md
  */
 
-typedef struct PipeExplodeState {
-    u8 pad0[0x1B];
-    u8 unk1B;
-} PipeExplodeState;
-
-typedef struct PipeExplodeActor {
-    u8 pad0[0x1C];
-    s16 unk1C;
-    u8 pad1E[0x7A];
-    PipeExplodeState *state;
-} PipeExplodeActor;
-
 typedef struct PipeExplodeSmoke {
     s16 count;
     u8 unk_2[2];
@@ -464,16 +452,16 @@ s32 func_150B36AC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     }
     return 1;
 }
-s32 func_150B378C(PipeExplodeActor *arg0) {
+s32 func_150B378C(TrailEffect *arg0) {
     s32 var_v1;
-    PipeExplodeState *temp_v0 = arg0->state;
+    TrailMotion *motion = arg0->data;
 
-    var_v1 = arg0->unk1C << 4;
+    var_v1 = arg0->timer << 4;
     if (var_v1 >= 0x100) {
         var_v1 = 0xFF;
     }
-    if (var_v1 < temp_v0->unk1B) {
-        temp_v0->unk1B = var_v1;
+    if (var_v1 < motion->alpha) {
+        motion->alpha = var_v1;
     }
     return 1;
 }
@@ -511,40 +499,35 @@ typedef struct { s16 kind[3]; } PipeExplodeKinds;
 
 extern PipeExplodeKinds D_80088700;
 
-typedef struct PipeExplodeEntry {
-    f32 x, y, z;
-    u8 padC[8];
-} PipeExplodeEntry;
-
-s32 func_150B37C8(PipeExplodeActor *arg0, s32 arg1, s32 arg2, s32 arg3,
+s32 func_150B37C8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
                    f32 arg4, s32 arg5) {
-    u8 *state;
-    PipeExplodeEntry *points;
+    TrailMotion *parent;
+    TrailMotionPoint *points;
     PipeExplodeParticle particle;
     f32 size;
     PipeExplodeKinds kinds;
 
-    state = (u8 *)arg0->state;
-    points = *(PipeExplodeEntry **)((u8 *)arg0 + 0x94);
+    parent = arg0->data;
+    points = arg0->points;
     kinds = D_80088700;
-    state[0x20] = 4;
+    parent->update = 4;
     size = func_150ADA68() * 50.0f + 50.0f;
     particle.kind = kinds.kind[func_150ADA20() % 3U];
     particle.frame = 0;
     particle.rate = 0;
     particle.flags = 0x11;
     particle.life = 0x96;
-    particle.colors[0] = state[0x1B];
-    particle.colors[1] = state[0x1A];
+    particle.colors[0] = parent->alpha;
+    particle.colors[1] = parent->intensity;
     particle.colors[2] = 0;
     particle.colors[3] = 0;
     particle.colors[4] = 0;
     particle.colors[5] = 0xFF;
     particle.renderMode = 0x30002;
     /* The disabled option flags leave these copied bytes unused. */
-    func_1513C73C((s32)&particle, 1, 0, arg5, points[*(s8 *)((u8 *)arg0 + 0x2D)].x, arg4,
-                  points[*(s8 *)((u8 *)arg0 + 0x2D)].z, size, size, func_150ADA20() & 0xFF,
-                  (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, ((u8 *)arg0)[0xC], ((u8 *)arg0)[1]);
+    func_1513C73C((s32)&particle, 1, 0, arg5, points[arg0->tail].position.x, arg4,
+                  points[arg0->tail].position.z, size, size, func_150ADA20() & 0xFF,
+                  (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, arg0->unk_0C, arg0->link.group);
     {
         PipeExplodeTrail trail;
         PipeExplodeMotion motion;
@@ -561,22 +544,22 @@ s32 func_150B37C8(PipeExplodeActor *arg0, s32 arg1, s32 arg2, s32 arg3,
         render.alphaMode = 9;
         trail.mode = 1;
         trail.flags = 1;
-        motion.texture = state[0x19];
-        motion.color = state[0x1A];
+        motion.texture = parent->texture;
+        motion.color = parent->intensity;
         motion.flags = 8;
-        motion.alpha = state[0x1B];
-        trail.position[0] = points[*(s8 *)((u8 *)arg0 + 0x2D)].x;
+        motion.alpha = parent->alpha;
+        trail.position[0] = points[arg0->tail].position.x;
         trail.position[1] = arg4;
-        trail.position[2] = points[*(s8 *)((u8 *)arg0 + 0x2D)].z;
-        trail.capacity = ((u8 *)arg0)[0x25];
+        trail.position[2] = points[arg0->tail].position.z;
+        trail.capacity = arg0->capacity;
         trail.life = 0x3C;
-        motion.width = *(f32 *)state * 0.75f;
-        motion.acceleration = *(f32 *)(state + 0x10);
-        motion.velocityX = *(f32 *)(state + 4);
+        motion.width = parent->width * 0.75f;
+        motion.acceleration = parent->gravity;
+        motion.velocityX = parent->velocityX;
         motion.velocityY = func_150ADA68() * 15.0f + 15.0f;
-        motion.velocityZ = *(f32 *)(state + 0xC);
+        motion.velocityZ = parent->velocityZ;
         func_15147DA0(&trail, &motion, 0, 1, 7, 0, 0, 0, 0, 0, 0, &render, 0,
-                      ((u8 *)arg0)[0xC], ((u8 *)arg0)[1]);
+                      arg0->unk_0C, arg0->link.group);
     }
     return 1;
 }

@@ -154,7 +154,7 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 arg4) {
     func_151602C0(&flash, &pos, (func_150ADA20() % 31U) + 70, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg3, arg4);
 }
 typedef struct Game116D40EmitterState {
-    s32 target;
+    struct178 *target;
     f32 base;
     f32 range;
     f32 offset;
@@ -163,7 +163,7 @@ typedef struct Game116D40EmitterState {
 } Game116D40EmitterState;
 
 f32 func_150ADA68(void);
-void func_1514470C(s32, void *);
+void func_1514470C(struct178 *, void *);
 void func_15143794(s16, s16, f32, void *);
 void func_150E9890(void *, void *, f32, u8, s32);
 

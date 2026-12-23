@@ -516,14 +516,14 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 arg3) {
 s32 func_1514B844(TrailEffect *arg0) {
     s16 temp_v1;
     s32 temp_a0;
-    void *temp_v0;
+    TrailMotion *motion;
 
-    temp_v0 = arg0->data;
+    motion = arg0->data;
     temp_v1 = arg0->timer;
     if (temp_v1 < 0x10) {
         temp_a0 = temp_v1 * 0x10;
-        if (temp_a0 < (s32) *(u8 *)((u8 *)temp_v0 + 0x1B)) {
-            *(u8 *)((u8 *)temp_v0 + 0x1B) = (u8) temp_a0;
+        if (temp_a0 < motion->alpha) {
+            motion->alpha = temp_a0;
         }
     }
     return 1;

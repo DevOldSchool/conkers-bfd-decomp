@@ -133,7 +133,7 @@ void func_1515B21C(TimedEffect *arg0) {
     emitter->count += emitter->rate * D_800BE9A4;
     if (emitter->count > 1.0f) {
         GameB21CParticle particle;
-        GameB21CMotion motion;
+    GameB21CMotion motion;
         void *result;
 
         particle.kind = 0x2F;
@@ -296,25 +296,14 @@ void func_1515AF90(s16 arg0);
 void func_1515B5F4(s16 arg0);
 void func_1515B674(s16 arg0);
 
-s32 func_1515B994(void *arg0) {
-    typedef struct {
-        u8 pad0[0x14];
-        f32 y;
-        u8 pad18[4];
-        f32 halfHeight;
-        u8 pad20[0x54];
-        f32 acceleration;
-        f32 velocity;
-        f32 base;
-        f32 scale;
-    } Game188440MovingPicture;
-    Game188440MovingPicture *motion = arg0;
+s32 func_1515B994(ScreenEffect *arg0) {
+        Game188440Motion *motion = (Game188440Motion *)(arg0 + 1);
     f32 previous;
 
     previous = motion->velocity;
-    motion->y += previous * D_800BE9A4 + 0.5f * motion->acceleration * D_800BE9A4;
+    arg0->y += previous * D_800BE9A4 + 0.5f * motion->acceleration * D_800BE9A4;
     motion->velocity = motion->velocity + motion->acceleration * D_800BE9A4;
-    motion->halfHeight = motion->base + motion->scale * (motion->velocity + previous) * 0.5f;
+    arg0->halfHeight = motion->base + motion->scale * (motion->velocity + previous) * 0.5f;
     return 1;
 }
 void func_1515BA10(s32 arg0) {

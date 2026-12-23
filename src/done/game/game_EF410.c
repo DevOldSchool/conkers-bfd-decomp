@@ -232,25 +232,14 @@ void func_150C2424(u8 arg0) {
     );
 }
 
-s32 func_150C251C(void *arg0) {
-    typedef struct {
-        u8 pad0[0x1C];
-        s16 unk1C;
-        u8 pad1E[0x7A];
-        void *unk98;
-    } GameEF410RampEffect;
-    typedef struct {
-        u8 pad[0x1B];
-        u8 unk1B;
-    } GameEF410RampSettings;
-    GameEF410RampEffect *a = arg0;
-    GameEF410RampSettings *p = a->unk98;
-    s32 v = a->unk1C * 8;
+s32 func_150C251C(TrailEffect *arg0) {
+    TrailMotion *motion = arg0->data;
+    s32 v = arg0->timer * 8;
 
     if (v >= 0x100) {
         v = 0xFF;
     }
-    p->unk1B = v;
+    motion->alpha = v;
     if ((u8)v < 0) {
         return 0;
     }

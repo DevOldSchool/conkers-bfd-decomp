@@ -323,7 +323,7 @@ void func_1515572C(s32 arg0, u8 arg1) {
 typedef void (*Game182140Event)(void *, s32, u8);
 
 s32 func_15134CEC(void *);
-s32 func_1515B994(void *);
+s32 func_1515B994(ScreenEffect *);
 s32 func_15135BF8(ScreenEffect *);
 void func_151CB510(void *);
 s32 func_151CB970(ScreenEffect *);
@@ -338,7 +338,7 @@ s32 func_150CFC60(void *);
 s32 func_150FB2E0(void *);
 void func_1515B62C(void *, s16 *, u8);
 void func_150CFBEC(u8 *, f32 *, u8);
-void func_151CAACC(void *, void **, u8);
+void func_151CAACC(ScreenEffect *, EffectEvent *, u8);
 
 /*
  * This unit's complete .data section, 0x8008AC70-0x8008AD28 plus end-of-object

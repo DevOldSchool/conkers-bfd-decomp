@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_3DF10.c
@@ -20,13 +21,6 @@ typedef struct {
     s16 half72, half74;
     u8 pad76[6];
 } Game3DF10Particle;
-typedef struct {
-    u8 mode, kind, count, pad03;
-    s16 life;
-    u8 pad06[0x2A];
-    s32 resource, model;
-    u8 byte38, pad39[3];
-} Game3DF10Model;
 typedef struct { f32 values[6]; Vec3f position; f32 zero[2]; } Game3DF10Motion;
 typedef struct { u8 kind, mode; s16 life; u8 flags, pad05; } Game3DF10Light;
 void *func_10022EC0(void *, const void *, u32);
@@ -35,11 +29,9 @@ void func_150E8854(void);
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-struct Game168A90SpawnParams;
-void *func_1513B5E0(struct Game168A90SpawnParams *, u8, s32, u8, s32);
+void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-typedef struct { u8 unk_00[0x50]; s32 offset; } Game3DF10Object;
 typedef struct { u8 unk_000[0x170]; f32 unk_170[6]; } Game3DF10Owner;
 typedef struct { u8 unk_00[0x18]; void *unk_18; } Game3DF10LightEffect;
 
@@ -55,7 +47,7 @@ void func_15010A60(void) {
     static const u8 enabled[6] = { 1, 0, 1, 0, 0, 1 };
     Game3DF10Particle particle;
     s32 i;
-    Game3DF10Model model;
+    MeshEffectParams model;
     Game3DF10Motion motion;
     f32 values[6];
     void *effect;
@@ -67,13 +59,13 @@ void func_15010A60(void) {
     Vec3f point;
 
     func_150E8854();
-    model.kind = 3;
-    model.count = 6;
-    model.life = 300;
-    model.resource = 9;
-    model.mode = 0;
-    model.model = 0x1AF;
-    model.byte38 = 0;
+    model.updateCallback = 3;
+    model.renderCallback = 6;
+    model.timer = 300;
+    model.unk_30 = 9;
+    model.flags = 0;
+    model.unk_34 = 0x1AF;
+    model.kind = 0;
     particle.flags = 0xD00;
     particle.life = 300;
     particle.resource = 0x56;
@@ -134,9 +126,9 @@ void func_15010A60(void) {
             func_10022EC0(((Game3DF10Owner *) owner)->unk_170, values, 0x18);
         }
         if (enabled[i] != 0) {
-            effect = func_1513B5E0((struct Game168A90SpawnParams *)&model, 0, 0x2C, 255, 1);
+            effect = func_1513B5E0(&model, 0, 0x2C, 255, 1);
             if (effect != 0) {
-                func_10022EC0((u8 *) effect + ((Game3DF10Object *) effect)->offset + 0xF8, &motion, 0x2C);
+                func_10022EC0((u8 *)((MeshEffect *)effect + 1) + ((MeshEffect *)effect)->verticesSize, &motion, 0x2C);
             }
             position[0] = (s32) positions[i].x;
             position[1] = (s32) positions[i].y;

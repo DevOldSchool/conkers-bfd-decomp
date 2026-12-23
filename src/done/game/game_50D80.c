@@ -425,7 +425,7 @@ s32 func_1519D030(void *, s32, s16, u8, u8, s32);
 void func_151A9390(u8, u8, void *, f32 *, f32, f32, s16, u8, s32);
 s32 func_151BE850(Vec3f *, f32, u8, u8, u8, s32, s32);
 void func_151C970C(s32, void *);
-void func_151C9DE8(s32, u8, s8, u8, s32);
+void func_151C9DE8(struct108 *, u8, s8, u8, s32);
 void func_151C9ED4(void *);
 void func_151CD35C(s32);
 void func_151CD394(s32);
@@ -753,7 +753,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 }
             } break;
             case 10:
-                func_151C9DE8((s32)D_800DBFF0, 0, arg1, flag, 1);
+                func_151C9DE8(D_800DBFF0, 0, arg1, flag, 1);
                 break;
             case 11:
                 func_151C9ED4(D_800DBFF0);

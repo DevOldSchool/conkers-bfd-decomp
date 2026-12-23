@@ -77,15 +77,15 @@ s32 func_150C16C0(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
 }
 s32 func_150C1978(TrailEffect *arg0) {
     s32 var_v1;
-    void *temp_v0;
+    TrailMotion *motion;
 
-    temp_v0 = arg0->data;
+    motion = arg0->data;
     var_v1 = arg0->timer;
     var_v1 *= 8;
     if (var_v1 >= 0x100) {
         var_v1 = 0xFF;
     }
-    *(s8 *)((u8 *)temp_v0 + 0x1B) = var_v1;
+    motion->alpha = var_v1;
     if ((var_v1 & 0xFF) < 0) {
         return 0;
     }

@@ -18,20 +18,8 @@ typedef struct {
 } Game135D00Parameters;
 
 typedef struct {
-    s8 type, field1, field2, pad3;
-    s16 lifetime;
-    u8 pad6[2];
-    s32 field8, fieldC, field10, field14, field18, field1C, field20;
-    u8 field24, field25;
-    u8 pad26[0xA];
-    s32 field30, field34;
-    u8 field38;
-    u8 pad39[3];
-} Game135D00SpawnDescriptor;
-
-typedef struct {
     Game135D00Parameters parameters;
-    Game135D00SpawnDescriptor descriptor;
+    MeshEffectParams descriptor;
 } Game135D00SpawnWork;
 
 typedef struct {
@@ -42,19 +30,13 @@ typedef struct {
     u8 pad9[3];
 } Game135D00LightWork;
 
-struct Game168A90SpawnParams;
-void *func_1513B5E0(struct Game168A90SpawnParams *, u8, s32, u8, s32);
+void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
 struct GameLightDescriptor;
 void *func_1516037C(struct GameLightDescriptor *, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
-typedef struct Game135D00Object {
-    u8 pad00[0x50];
-    s32 offset;
-} Game135D00Object;
-
 void func_15108850(s32 arg0) {
-    Game135D00Object *saved;
+    MeshEffect *saved;
     Game135D00SpawnWork first;
     Game135D00LightWork light;
 
@@ -63,29 +45,29 @@ void func_15108850(s32 arg0) {
     first.parameters.field18 = 0xFF;
     first.parameters.field1C = -1;
     first.parameters.field20 = 1;
-    first.descriptor.field2 = 1;
-    first.descriptor.lifetime = 300;
-    first.descriptor.field30 = 9;
+    first.descriptor.renderCallback = 1;
+    first.descriptor.timer = 300;
+    first.descriptor.unk_30 = 9;
     first.parameters.values[0] = 0.0f;
     first.parameters.values[1] = 0.0f;
     first.parameters.values[2] = 0.0f;
     first.parameters.values[3] = 0.0f;
-    first.descriptor.type = 0;
-    first.descriptor.field1 = 0;
-    first.descriptor.field34 = 427;
-    first.descriptor.field8 = 1;
-    first.descriptor.fieldC = 0x220205;
-    first.descriptor.field10 = 0x40600;
-    first.descriptor.field24 = 0;
-    first.descriptor.field25 = 0;
-    first.descriptor.field14 = 1;
-    first.descriptor.field18 = 0x36;
-    first.descriptor.field1C = 0x80;
-    first.descriptor.field20 = 0x20;
-    first.descriptor.field38 = 1;
-    saved = func_1513B5E0((struct Game168A90SpawnParams *)&first.descriptor.type, 1, 0x24, 0xFF, 1);
+    first.descriptor.flags = 0;
+    first.descriptor.updateCallback = 0;
+    first.descriptor.unk_34 = 427;
+    first.descriptor.unk_08 = 1;
+    first.descriptor.unk_0C = 0x220205;
+    first.descriptor.unk_10 = 0x40600;
+    first.descriptor.unk_24 = 0;
+    first.descriptor.unk_25 = 0;
+    first.descriptor.unk_14 = 1;
+    first.descriptor.unk_18 = 0x36;
+    first.descriptor.unk_1C = 0x80;
+    first.descriptor.unk_20 = 0x20;
+    first.descriptor.kind = 1;
+    saved = func_1513B5E0(&first.descriptor, 1, 0x24, 0xFF, 1);
     if (saved != 0) {
-        func_10022EC0((u8 *)saved + saved->offset + 0xF8,
+        func_10022EC0((u8 *)(saved + 1) + saved->verticesSize,
                       &first.parameters, 0x24);
         {
             void *lamp;
@@ -102,7 +84,7 @@ void func_15108850(s32 arg0) {
         }
     }
     {
-        Game135D00Object *object;
+        MeshEffect *object;
         Game135D00SpawnWork second;
 
         second.parameters.values[4] = 226.0f;
@@ -110,29 +92,29 @@ void func_15108850(s32 arg0) {
         second.parameters.field18 = 0xFF;
         second.parameters.field1C = -1;
         second.parameters.field20 = 1;
-        second.descriptor.field1 = 1;
-        second.descriptor.field2 = 4;
-        second.descriptor.lifetime = 300;
-        second.descriptor.field30 = 9;
+        second.descriptor.updateCallback = 1;
+        second.descriptor.renderCallback = 4;
+        second.descriptor.timer = 300;
+        second.descriptor.unk_30 = 9;
         second.parameters.values[0] = 0.0f;
         second.parameters.values[1] = 0.0f;
         second.parameters.values[2] = 0.0f;
         second.parameters.values[3] = 0.0f;
-        second.descriptor.type = 0;
-        second.descriptor.field34 = 428;
-        second.descriptor.field8 = 1;
-        second.descriptor.fieldC = 0x220205;
-        second.descriptor.field10 = 0x40600;
-        second.descriptor.field24 = 0;
-        second.descriptor.field25 = 0;
-        second.descriptor.field14 = 1;
-        second.descriptor.field18 = 0x36;
-        second.descriptor.field1C = 0x80;
-        second.descriptor.field20 = 0x20;
-        second.descriptor.field38 = 1;
-        object = func_1513B5E0((struct Game168A90SpawnParams *)&second.descriptor.type, 1, 0x24, 0xFF, 1);
+        second.descriptor.flags = 0;
+        second.descriptor.unk_34 = 428;
+        second.descriptor.unk_08 = 1;
+        second.descriptor.unk_0C = 0x220205;
+        second.descriptor.unk_10 = 0x40600;
+        second.descriptor.unk_24 = 0;
+        second.descriptor.unk_25 = 0;
+        second.descriptor.unk_14 = 1;
+        second.descriptor.unk_18 = 0x36;
+        second.descriptor.unk_1C = 0x80;
+        second.descriptor.unk_20 = 0x20;
+        second.descriptor.kind = 1;
+        object = func_1513B5E0(&second.descriptor, 1, 0x24, 0xFF, 1);
         if (object != 0) {
-            func_10022EC0((u8 *)object + object->offset + 0xF8,
+            func_10022EC0((u8 *)(object + 1) + object->verticesSize,
                           &second.parameters, 0x24);
         }
     }

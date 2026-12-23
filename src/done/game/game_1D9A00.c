@@ -12,25 +12,20 @@ void func_151DBCBC(s32, f32, s16, s32, f32 *, u8, s32);
 
 s32 func_151AC550(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                   s32 arg5) {
-    void *object;
-    struct Record {
-        f32 first;
-        u8 pad4[4];
-        f32 third;
-        u8 padC[8];
-    } *records;
+    TrailMotion *motion;
+    TrailMotionPoint *points;
     f32 values[3];
 
-    object = arg0->data;
-    records = arg0->points;
-    values[0] = records[arg0->tail].first;
+    motion = arg0->data;
+    points = arg0->points;
+    values[0] = points[arg0->tail].position.x;
     values[1] = arg4;
-    values[2] = records[arg0->tail].third;
+    values[2] = points[arg0->tail].position.z;
     func_151DBCBC(func_151D8E20() & 0xFF,
-                  *(f32 *)object * 7.0f,
-                  *(u8 *)((u8 *)object + 0x1B), arg5, values,
+                  motion->width * 7.0f,
+                  motion->alpha, arg5, values,
                   arg0->unk_0C, arg0->link.group);
-    *(s8 *)((u8 *)object + 0x20) = 4;
+    motion->update = 4;
     return 1;
 }
 typedef struct Game1D9A00EmitterConfig {

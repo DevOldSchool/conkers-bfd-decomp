@@ -41,6 +41,33 @@ typedef struct TimedEffect {
     u8 unk_24[4];
 } TimedEffect;              // size 0x28
 
+/*
+ * Type 0x27, game_1104D0.c. A point that moves to a target; shots fly from
+ * source to the ground under the path of the point. D_800D99D0 holds up to
+ * eight of these, and scripts name one by its index plus 1.
+ */
+typedef struct SweepEffect {
+    EffectLink link;
+    u8 unk_0C;              // the fifth argument of func_15167A68
+    u8 unk_0D[3];
+    Vec3f position;
+    Vec3f target;
+    Vec3f source;
+    f32 speed;              // units per 1/60 s
+    f32 startY;             // position.y at the start; nothing reads it
+    struct struct127 *targetActor;  // target follows this actor while it is not NULL
+    s32 unk_40;             // handed to func_151C229C for each shot
+    s32 overrunTimer;       // time left, in 1/60 s, after the point has passed an actor; 0 before
+    u8 index;               // in D_800D99D0; also 0 when all eight places were taken, and then the object is not in the table
+    u8 unk_49;
+    u16 soundHandle;        // from func_1000FA64, 0 for none
+    f32 shotRemainder;      // shots due but not fired yet, a fraction between updates
+    f32 unk_50;             // the same count for the calls of func_15103254 at source
+    Game71820Hit ground;    // under the last shot
+    Vec3f *targetPosition;  // target follows this while targetActor is NULL
+    s16 timer;              // time left, in 1/60 s; -0x63 for no limit
+} SweepEffect;              // size 0x80
+
 /* Types 0x22 and 0x4D, game_174BF0.c. A trail of points that follows a position. */
 typedef struct TrailEffect {
     EffectLink link;
@@ -69,6 +96,50 @@ typedef struct TrailEffect {
     void *data;             // the payload, `effect + 1`
     u8 unk_9C[4];
 } TrailEffect;              // size 0xA0
+
+/* One point of a trail that TrailMotion draws. */
+typedef struct TrailMotionPoint {
+    Vec3f position;
+    f32 velocityY;
+    u16 textureOffset;
+    u8 unk_12[2];
+} TrailMotionPoint;
+
+/*
+ * Payload of the trails that func_15147DA0 makes and game_175250.c moves and draws. The caller's own data, if any,
+ * follows at `motion + 1`. The callbacks receive the TrailEffect; 0 stands for none.
+ */
+typedef struct TrailMotion {
+    f32 width;              // from the middle to each edge
+    f32 velocityX;
+    f32 velocityY;          // of a new point
+    f32 velocityZ;
+    f32 gravity;
+    f32 unk_14;
+    u8 flags;               // 0x40: fade out at the end
+    u8 texture;             // row of D_80091564
+    u8 intensity;           // of the env colour
+    u8 alpha;
+    s16 fadeOutStart;       // once the timer is below this, alpha is at most timer * fadeOutRate
+    s16 fadeOutRate;
+    u8 update;              // row of D_8008A3E0
+    u8 callback;            // row of D_8008A3F8
+    u8 endCallback;         // row of D_8008A42C
+    u8 hitCallback;         // row of D_8008A430
+    u8 hitCallback3;        // row of D_8008A450, used instead when ground.active is 3
+    u8 unk_25;              // the ninth argument of func_15147DA0; nothing reads it
+    u8 unk_26[2];
+    s32 renderFlags;
+    s32 geometrySet;
+    s32 geometryClear;
+    s32 renderMode;         // row of D_800A4AC8
+    s32 combineMode;        // row of D_800A4BA8
+    s32 renderFlags2;
+    s32 renderFlags3;
+    s8 primMode;            // see func_151441A4
+    s8 envMode;             // see func_151442FC
+    u8 unk_46[2];
+} TrailMotion;              // size 0x48
 
 /* Types 0x1B and 0x4A, game_169510.c. One textured quad that can fade out. */
 typedef struct QuadEffect {
@@ -273,6 +344,54 @@ typedef struct ActorStateEffect {
     u8 unk_32[2];
     Game71820Hit ground;    // what lies under the actor
 } ActorStateEffect;         // size 0x58
+
+/* Argument of func_1513B5E0, which copies it into the effect. */
+typedef struct MeshEffectParams {
+    u8 flags;               // 1: the effect ends when timer runs out, 2: only the views in viewMask draw it
+    s8 updateCallback;      // row of D_80089C18, -1 for none
+    s8 renderCallback;      // row of D_80089C28, -1 for none
+    u8 unk_03;
+    s16 timer;
+    u8 unk_06[2];
+    s32 unk_08;
+    s32 unk_0C;
+    s32 unk_10;
+    s32 unk_14;
+    s32 unk_18;
+    s32 unk_1C;
+    s32 unk_20;
+    u8 unk_24;
+    u8 unk_25;
+    u8 unk_26[0xA];
+    s32 unk_30;             // unk_30 and unk_34 tell func_1502B6BC which model to load
+    s32 unk_34;
+    u8 kind;                // row of D_80089C44 and D_80089C54
+    u8 viewMask;            // one bit per view
+    u8 unk_3A[2];
+} MeshEffectParams;         // size 0x3C
+
+/* The loaded model: its vertices, then its display list. */
+typedef struct MeshModel {
+    s32 displayList;        // address
+    u8 unk_04[0x24];
+    u8 vertices[1];
+} MeshModel;
+
+/*
+ * Types 0x38 and 0x54, game_168A90.c. A model with its own copies of the vertices, two per view. Those copies come
+ * right after this structure, so the payload is `verticesSize` bytes behind `effect + 1`.
+ */
+typedef struct MeshEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    MeshEffectParams params;
+    MeshModel *model;
+    s32 verticesSize;
+    s32 displayList;
+    void *vertices[2][4];   // by D_800BE9C0 and view
+    u8 matrices[2][0x40];   // by D_800BE9C0
+} MeshEffect;               // size 0xF8
 
 /* Types 0x57 and 0x5D, game_182140.c. A flat picture, placed relative to the centre of the view. */
 typedef struct ScreenEffect {

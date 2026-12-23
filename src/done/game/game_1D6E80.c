@@ -668,16 +668,16 @@ void func_151AABC4(Game1D6E80ImpactOwner *arg0, s32 arg1) {
 
 s32 func_151AADBC(TrailEffect *arg0) {
     s32 var_v1;
-    void *temp_v0;
+    TrailMotion *motion;
 
-    temp_v0 = arg0->data;
+    motion = arg0->data;
     var_v1 = arg0->timer;
     var_v1 *= 0x10;
     if (var_v1 >= 0x100) {
         var_v1 = 0xFF;
     }
-    if (var_v1 < (s32) *(u8 *)((u8 *)temp_v0 + 0x1B)) {
-        *(u8 *)((u8 *)temp_v0 + 0x1B) = (u8) var_v1;
+    if (var_v1 < motion->alpha) {
+        motion->alpha = var_v1;
     }
     return 1;
 }

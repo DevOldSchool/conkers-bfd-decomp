@@ -95,12 +95,11 @@ f32 fabsf(f32);
  * func_15013FC4 and func_15015300 (two entries, bounds-checked).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-struct Game40490CallbackState;
 struct Game40490Struct134;
 s32 func_1501370C(u8 *);
 s32 func_1501396C(u8 *);
 s32 func_15014144(struct178 *);
-s32 func_150142EC(struct Game40490CallbackState *);
+s32 func_150142EC(struct178 *);
 s32 func_150144B8(struct178 *);
 s32 func_1501474C(void *);
 s32 func_15014B60(struct178 *);
@@ -452,27 +451,16 @@ s32 func_150139AC(u8 *arg0) {
     }
     return 1;
 }
-typedef struct Game40490CallbackState {
-    s16 x;
-    s16 unk_02;
-    s16 z;
-    u8 unk_06[0x10];
-    u8 flags;
-    u8 pad17;
-    s32 callback_index;
-    u32 callback_value;
-} Game40490CallbackState;
-
-typedef void (*Game40490Callback)(Game40490CallbackState *, f32);
+typedef void (*Game40490Callback)(struct178 *, f32);
 
 extern Game40490Callback D_80082F28[];
 
-s32 func_15013C38(Game40490CallbackState *state) {
+s32 func_15013C38(struct178 *state) {
     Game40490Callback callback;
     f32 callback_value;
     s32 index;
 
-    index = state->callback_index;
+    index = state->unk_18.w;
     state->flags |= 4;
     if ((D_800D2E4C[0x11] & 4) && (D_800BE9F0 == 0x13)) {
         return 1;
@@ -486,7 +474,7 @@ s32 func_15013C38(Game40490CallbackState *state) {
     }
     callback = D_80082F28[index];
     if (callback != 0) {
-        callback_value = D_80096650 * (f32)state->callback_value;
+        callback_value = D_80096650 * (f32)state->unk_1C.w;
         callback(state, callback_value);
     }
     return 1;
@@ -635,7 +623,7 @@ typedef struct Game4049014094Packet {
     u8 unk_2D[7];
 } Game4049014094Packet;
 
-s32 func_15014094(Game40490CallbackState *arg0) {
+s32 func_15014094(struct178 *arg0) {
     Game4049014094Packet packet;
     u8 *temp_v0;
 
@@ -715,7 +703,7 @@ typedef struct Game40490ScaledPacket {
     f32 zero;
 } Game40490ScaledPacket;
 
-s32 func_150142EC(Game40490CallbackState *arg0) {
+s32 func_150142EC(struct178 *arg0) {
     Game40490ScaledPacket packet;
     f32 factor;
     f32 low0;
@@ -731,9 +719,9 @@ s32 func_150142EC(Game40490CallbackState *arg0) {
     if ((D_800D2E4C[0x11] & 4) && (D_800BE9F0 == 0x13)) {
         return 1;
     }
-    low0 = (f32)(arg0->callback_value & 0xFFFF) * D_80096680;
-    high0 = (f32)((arg0->callback_value >> 16) & 0xFFFF) * D_80096680;
-    first = *(u32 *)((u8 *)arg0 + 0x20);
+    low0 = (f32)(arg0->unk_1C.w & 0xFFFF) * D_80096680;
+    high0 = (f32)((arg0->unk_1C.w >> 16) & 0xFFFF) * D_80096680;
+    first = arg0->unk_20;
     low1 = (f32)(first & 0xFFFF) * D_80096680;
     high1 = (f32)((first >> 16) & 0xFFFF) * D_80096680;
     factor = func_1514462C(arg0);

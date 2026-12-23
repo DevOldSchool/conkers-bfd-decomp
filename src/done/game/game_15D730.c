@@ -538,8 +538,8 @@ s32 func_151316DC(u8 *arg0, s32 arg1) {
 }
 void func_15131958(void *, f32);
 
-s32 func_1513170C(u8 *arg0, s32 arg1) {
-    func_15131958(arg0 + 0x58, *(f32 *)((u8 *)arg0 + 0xA8));
+s32 func_1513170C(SpriteEffect *arg0, s32 arg1) {
+    func_15131958((u8 *)&arg0->velocity, *(f32 *)(arg0 + 1));
     return 1;
 }
 void func_1513173C(void *arg0) {
@@ -888,9 +888,9 @@ s32 func_1515A11C(SpriteEffect *, s32);
 s32 func_15192308(s32, s32);
 s32 func_15192358(s32, s32);
 s32 func_1519257C(s32, s32);
-void func_151A2960(u8 *, s32);
+void func_151A2960(SpriteEffect *, s32);
 s32 func_151045F4(s32, s32);
-void func_151BD79C(u8 *, s32);
+void func_151BD79C(SpriteEffect *, s32);
 s32 func_1515A60C(u8 *, s32);
 u8 func_1515A78C(u8 *, s32);
 s32 func_150AF6E4(s32, s32);
@@ -901,7 +901,7 @@ s32 func_150D6CC4(SpriteEffect *, s32);
 s32 func_150D6F0C(u8 *, s32);
 s32 func_151D4D04(s32, s32);
 s32 func_151D93F4(s32, s32);
-s32 func_151D9534(u8 *, s32);
+s32 func_151D9534(SpriteEffect *, Vec3f *);
 s32 func_150DA628(s32, s32);
 s32 func_150F0E48(SpriteEffect *, s32);
 void func_150C1198(u8 *);

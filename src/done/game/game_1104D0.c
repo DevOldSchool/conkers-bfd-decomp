@@ -7,51 +7,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_slot_motion_attachment_groups.md
  */
 
-typedef struct Game1104D0Blob {
-    s16 value[9];
-} Game1104D0Blob;
-
-typedef struct Game1104D0Anchor {
-    s32 active;
-    u8 pad4[0x10];
-    Vec3f position;
-} Game1104D0Anchor;
-
-typedef struct Game1104D0Slot {
-    EffectLink link;
-    u8 unk_0C;
-    u8 pad0D[3];
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 target[3];
-    f32 direction[3];
-    f32 speed;
-    f32 initialY;
-    struct Game1104D0Anchor *flags;
-    s32 owner;
-    s32 zero44;
-    u8 index;
-    u8 pad49;
-    s16 sound;
-    f32 motion[3];
-    Game1104D0Blob blob;
-    u8 pad6A[2];
-    s32 zero6C;
-    u8 zero70;
-    u8 zero71;
-    u8 pad72[2];
-    s32 zero74;
-    Vec3f *reference;
-    s16 kind;
-} Game1104D0Slot;
-
-extern struct Game1104D0Slot *D_800D99D0[8];
-
-void *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
+SweepEffect *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, s32 arg6, f32 arg7, s32 arg8,
                    f32 arg9, f32 arg10, f32 arg11, s32 arg12, s16 arg13) {
-    Game1104D0Slot *object;
+    SweepEffect *object;
     f32 y;
     s32 i;
 
@@ -59,30 +18,30 @@ void *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     if (object == NULL) {
         return NULL;
     }
-    object->motion[0] = 0.0f;
-    object->motion[1] = 0.0f;
-    object->motion[2] = -10000.0f;
-    object->zero6C = 0;
-    object->zero70 = 0;
-    object->zero71 = 0;
-    object->zero74 = 0;
-    object->kind = arg13;
-    object->reference = (Vec3f *)arg12;
-    object->x = arg0;
-    object->y = y = arg1;
-    object->z = arg2;
-    object->target[0] = arg3;
-    object->target[1] = arg4;
-    object->target[2] = arg5;
-    object->direction[0] = arg9;
-    object->direction[1] = arg10;
-    object->direction[2] = arg11;
+    object->shotRemainder = 0.0f;
+    object->unk_50 = 0.0f;
+    object->ground.height = -10000.0f;
+    object->ground.object = 0;
+    object->ground.flags = 0;
+    object->ground.active = 0;
+    object->ground.field20 = NULL;
+    object->timer = arg13;
+    object->targetPosition = (Vec3f *)arg12;
+    object->position.x = arg0;
+    object->position.y = y = arg1;
+    object->position.z = arg2;
+    object->target.x = arg3;
+    object->target.y = arg4;
+    object->target.z = arg5;
+    object->source.x = arg9;
+    object->source.y = arg10;
+    object->source.z = arg11;
     object->speed = arg7;
-    object->initialY = y;
-    object->flags = (Game1104D0Anchor *)arg8;
-    object->owner = arg6;
-    object->zero44 = 0;
-    object->sound = 0;
+    object->startY = y;
+    object->targetActor = (struct127 *)arg8;
+    object->unk_40 = arg6;
+    object->overrunTimer = 0;
+    object->soundHandle = 0;
     for (i = 0; i < 8; i++) {
         if (D_800D99D0[i] == NULL) {
             D_800D99D0[i] = object;
@@ -95,26 +54,26 @@ void *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
 }
 /* Call context: func_150AD9A0: unique active project prototype */
 s32 func_150AD9A0(s32, s32, s32);
-void *func_150E3020(s32, s32, s32, s32, s32, s32, s32, f32, s32, f32, f32, f32, s32, s16); /* extern */
+SweepEffect *func_150E3020(s32, s32, s32, s32, s32, s32, s32, f32, s32, f32, f32, f32, s32, s16); /* extern */
 
 s32 func_150E3208(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    void *temp_v0;
+    SweepEffect *temp_v0;
 
     temp_v0 = func_150E3020(arg0, arg1, arg2, arg3, arg4, arg5, arg6, (f32) func_150AD9A0(arg0 - arg3, arg1 - arg4, arg2 - arg5) / (f32) arg7, 0, 0.0f, 0.0f, 0.0f, 0, -0x63);
     if (temp_v0 != 0) {
-        return *(u8 *)((u8 *)temp_v0 + 0x48) + 1;
+        return temp_v0->index + 1;
     }
     return 0;
 }
 /* Call context: func_150E3020: unique active project prototype */
-void * func_150E3020(s32, s32, s32, s32, s32, s32, s32, f32, s32, f32, f32, f32, s32, s16);
+SweepEffect *func_150E3020(s32, s32, s32, s32, s32, s32, s32, f32, s32, f32, f32, f32, s32, s16);
 
 s32 func_150E32D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5) {
-    void *temp_v0;
+    SweepEffect *temp_v0;
 
     temp_v0 = func_150E3020(arg0, arg1, arg2, 0, 0, 0, arg4, arg5, arg3, 0.0f, 0.0f, 0.0f, 0, -0x63);
     if (temp_v0 != 0) {
-        return *(u8 *)((u8 *)temp_v0 + 0x48) + 1;
+        return temp_v0->index + 1;
     }
     return 0;
 }
@@ -142,15 +101,15 @@ s32 func_150E33CC(s32 arg0, s32 arg1, void **arg2, s32 arg3) {
 s32 func_150E33CC(s32, s32, void **, s32);
 
 s32 func_150E3414(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, f32 arg8) {
-    void *temp_v0;
+    SweepEffect *temp_v0;
 
     temp_v0 = func_150E3020(arg3, arg4, arg5, 0, 0, 0, arg7, arg8, arg6,
                             (f32) arg0, (f32) arg1, (f32) arg2, 0, -0x63);
     if (temp_v0 != 0) {
-        *(s16 *)((u8 *)temp_v0 + 0x4A) = func_1000FA64(
+        temp_v0->soundHandle = func_1000FA64(
             0x2D0, (s16) arg0, (s16) arg1, (s16) arg2,
             0x5DC0, 0x1770, 0x3E8, (void *)func_150E33CC, 0, 0, 0, 0);
-        return *(u8 *)((u8 *)temp_v0 + 0x48) + 1;
+        return temp_v0->index + 1;
     }
     return 0;
 }
@@ -158,26 +117,26 @@ s32 func_150E3414(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_100111C8(u16);
 
-void func_150E3514(u8 *arg0) {
-    Game1104D0Slot **slot;
+void func_150E3514(SweepEffect *arg0) {
+    SweepEffect **slot;
     u16 handle;
     u8 index;
 
-    index = arg0[0x48];
+    index = arg0->index;
     if ((s32) index >= 0) {
         slot = &D_800D99D0[index];
-        if (arg0 == (u8 *) *slot) {
+        if (arg0 == *slot) {
             *slot = 0;
         }
     }
-    handle = *(u16 *) (arg0 + 0x4A);
+    handle = arg0->soundHandle;
     if (handle != 0) {
         func_100111C8(handle);
-        *(u16 *) (arg0 + 0x4A) = 0;
+        arg0->soundHandle = 0;
         func_10010F88(0x2D7, 0x5DC0, 0, 0, 0,
-                      (s32) *(f32 *) (arg0 + 0x28),
-                      (s32) *(f32 *) (arg0 + 0x2C),
-                      (s32) *(f32 *) (arg0 + 0x30),
+                      (s32) arg0->source.x,
+                      (s32) arg0->source.y,
+                      (s32) arg0->source.z,
                       0x3E8, 0x1770);
     }
     func_1516972C(arg0);
@@ -189,30 +148,30 @@ void func_150E35DC(s32 arg0) {
 
     arg0 -= 1;
     for (block = D_800DCE50, end = D_800DCE50 + 2; block != end; block++) {
-        Game1104D0Slot *node = (Game1104D0Slot *)(*block)[39];
+        SweepEffect *node = (SweepEffect *)(*block)[39];
 
         D_800DD190 += 1;
         while (node != 0) {
             D_800DD198[D_800DD190] = node->link.next;
             if ((arg0 == -1) || (arg0 == node->index)) {
-                func_150E3514((u8 *)node);
+                func_150E3514(node);
             }
-            node = (Game1104D0Slot *)D_800DD198[D_800DD190];
+            node = (SweepEffect *)D_800DD198[D_800DD190];
         }
         D_800DD190 -= 1;
     }
 }
 
 void func_150E36BC(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
-    Game1104D0Slot *slot;
+    SweepEffect *slot;
 
     arg0--;
     if ((arg0 >= 0) && (arg0 < 8)) {
         slot = D_800D99D0[arg0];
         if ((slot != 0) && (slot->link.type == 0x27)) {
-            *arg1 = (s32) slot->x;
-            *arg2 = (s32) slot->y;
-            *arg3 = (s32) slot->z;
+            *arg1 = (s32) slot->position.x;
+            *arg2 = (s32) slot->position.y;
+            *arg3 = (s32) slot->position.z;
         }
     }
 }
@@ -226,6 +185,11 @@ void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f
 void func_15103254(s32, s32, f32, Vec3f *, s32, s32, s32);
 
 
+/* Copies the nine corner values of a Game71820Hit in one assignment. */
+typedef struct Game1104D0Points {
+    s16 value[9];
+} Game1104D0Points;
+
 typedef struct Game1104D0Particle {
     s32 zero;
     f32 length;
@@ -234,7 +198,7 @@ typedef struct Game1104D0Particle {
     Vec3f position2;
     Vec3f start;
     Vec3f direction;
-    Game1104D0Blob blob;
+    Game1104D0Points points;
     s16 zero56;
     u8 zero58;
     u8 one59;
@@ -247,7 +211,7 @@ typedef struct Game1104D0Particle {
 } Game1104D0Particle;
 
 void func_150E3738(void *arg0) {
-    Game1104D0Slot *slot = arg0;
+    SweepEffect *slot = arg0;
     Vec3f origin;
     Vec3f next;
     Vec3f delta;
@@ -264,49 +228,49 @@ void func_150E3738(void *arg0) {
     f32 length;
 
     spawned = 0;
-    if (slot->kind != -0x63) {
-        slot->kind -= D_800BE9E4;
-        if (slot->kind < 0) {
-            func_150E3514((u8 *)slot);
+    if (slot->timer != -0x63) {
+        slot->timer -= D_800BE9E4;
+        if (slot->timer < 0) {
+            func_150E3514(slot);
         }
     }
-    origin = *(Vec3f *)&slot->x;
-    if (slot->flags != NULL) {
-        if (slot->flags->active == 0) {
-            func_150E3514((u8 *)slot);
+    origin = slot->position;
+    if (slot->targetActor != NULL) {
+        if (slot->targetActor->interaction_state == 0) {
+            func_150E3514(slot);
             return;
         }
-        slot->target[0] = slot->flags->position.x;
-        slot->target[1] = slot->flags->position.y;
-        slot->target[2] = slot->flags->position.z;
-    } else if (slot->reference != NULL) {
-        slot->target[0] = slot->reference->x;
-        slot->target[1] = slot->reference->y;
-        slot->target[2] = slot->reference->z;
+        slot->target.x = slot->targetActor->x_position;
+        slot->target.y = slot->targetActor->y_position;
+        slot->target.z = slot->targetActor->z_position;
+    } else if (slot->targetPosition != NULL) {
+        slot->target.x = slot->targetPosition->x;
+        slot->target.y = slot->targetPosition->y;
+        slot->target.z = slot->targetPosition->z;
     }
-    delta.x = slot->target[0] - slot->x;
-    delta.y = slot->target[1] - slot->y;
-    delta.z = slot->target[2] - slot->z;
+    delta.x = slot->target.x - slot->position.x;
+    delta.y = slot->target.y - slot->position.y;
+    delta.z = slot->target.z - slot->position.z;
     distance = sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
     speed = slot->speed * D_800BE9E4;
-    if (slot->reference == 0) {
-        if (slot->zero44 == 0) {
+    if (slot->targetPosition == 0) {
+        if (slot->overrunTimer == 0) {
             if (distance <= speed) {
-                if (slot->flags != 0) {
-                    slot->zero44 = 0x1E;
-                    slot->flags = NULL;
-                    slot->target[0] += delta.x * 500.0f;
-                    slot->target[1] += delta.y * 500.0f;
-                    slot->target[2] += delta.z * 500.0f;
+                if (slot->targetActor != 0) {
+                    slot->overrunTimer = 0x1E;
+                    slot->targetActor = NULL;
+                    slot->target.x += delta.x * 500.0f;
+                    slot->target.y += delta.y * 500.0f;
+                    slot->target.z += delta.z * 500.0f;
                 } else {
-                    func_150E3514((u8 *)slot);
+                    func_150E3514(slot);
                     return;
                 }
             }
         } else {
-            slot->zero44 -= D_800BE9E4;
-            if (slot->zero44 <= 0) {
-                func_150E3514((u8 *)slot);
+            slot->overrunTimer -= D_800BE9E4;
+            if (slot->overrunTimer <= 0) {
+                func_150E3514(slot);
                 return;
             }
         }
@@ -321,13 +285,13 @@ void func_150E3738(void *arg0) {
         next.y = origin.y + step.y;
         next.z = origin.z + step.z;
     } else {
-        next = *(Vec3f *)slot->target;
+        next = slot->target;
         step = delta;
     }
-    *(Vec3f *)&slot->x = next;
-    slot->motion[0] += (526.0f + func_150ADA68() * 1228.0f) * 0.001f * D_800BE9A4;
-    while (slot->motion[0] > 1.0f) {
-        start = *(Vec3f *)slot->direction;
+    slot->position = next;
+    slot->shotRemainder += (526.0f + func_150ADA68() * 1228.0f) * 0.001f * D_800BE9A4;
+    while (slot->shotRemainder > 1.0f) {
+        start = slot->source;
         {
             f32 offsetZ;
             f32 offsetX;
@@ -339,8 +303,8 @@ void func_150E3738(void *arg0) {
             spawn.z = t * step.z + origin.z + offsetZ;
         }
         ground = spawn;
-        if (func_15046C80(&spawn, 0, spawn.y - 1000.0f, (Game71820Hit *)&slot->motion[2]) != 0) {
-            ground.y = slot->motion[2];
+        if (func_15046C80(&spawn, 0, spawn.y - 1000.0f, &slot->ground) != 0) {
+            ground.y = slot->ground.height;
         }
         direction.x = ground.x - start.x;
         direction.y = ground.y - start.y;
@@ -365,35 +329,35 @@ void func_150E3738(void *arg0) {
             particle.position2 = ground;
             particle.start = start;
             particle.direction = direction;
-            particle.blob = slot->blob;
+            particle.points = *(Game1104D0Points *)slot->ground.points;
             particle.zero56 = 0;
             particle.zero58 = 0;
             particle.one59 = 1;
             particle.zero5A = 0;
-            if (slot->zero71 == 2 || slot->zero71 == 3) {
-                particle.extra = slot->zero74;
+            if (slot->ground.active == 2 || slot->ground.active == 3) {
+                particle.extra = (s32)slot->ground.field20;
             } else {
                 particle.extra = 0;
             }
-            particle.flags = slot->zero6C;
+            particle.flags = slot->ground.object;
             u = func_150ADA68();
             t = func_150ADA68();
             r2 = func_150ADA20();
             if (func_151C229C(&start, NULL, 0, NULL, 0, &particle, 190.0f, 1.0f / 190.0f, u * 50.0f + 10.0f,
-                              t * 191.0f + 160.0f, 80.0f, r2 % 176 + 80, 0, 0, 0, 0, 0, 0, 1, (spawned != 0 || slot->reference != 0) ? 2 : 1,
-                              slot->owner, 0.0f, 0xFF, -1, 0, slot->unk_0C, slot->link.group) != 0) {
+                              t * 191.0f + 160.0f, 80.0f, r2 % 176 + 80, 0, 0, 0, 0, 0, 0, 1, (spawned != 0 || slot->targetPosition != 0) ? 2 : 1,
+                              slot->unk_40, 0.0f, 0xFF, -1, 0, slot->unk_0C, slot->link.group) != 0) {
                 spawned = 1;
             }
         }
-        slot->motion[0] -= 1.0f;
+        slot->shotRemainder -= 1.0f;
     }
-    if (slot->reference == 0) {
-        slot->motion[1] += (56.0f + func_150ADA68() * 235.0f) * 0.001f * D_800BE9A4;
-        while (slot->motion[1] > 1.0f) {
+    if (slot->targetPosition == 0) {
+        slot->unk_50 += (56.0f + func_150ADA68() * 235.0f) * 0.001f * D_800BE9A4;
+        while (slot->unk_50 > 1.0f) {
             r2 = func_150ADA20();
             func_15103254((s16)((r2 & 3) + 6), (u8)(func_150ADA20() % 156 + 100), func_150ADA68() * 1548.0f + 1093.0f,
-                          (Vec3f *)slot->direction, 0xFF, slot->unk_0C, slot->link.group);
-            slot->motion[1] -= 1.0f;
+                          &slot->source, 0xFF, slot->unk_0C, slot->link.group);
+            slot->unk_50 -= 1.0f;
         }
     }
 }

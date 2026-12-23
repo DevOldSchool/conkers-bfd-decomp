@@ -204,51 +204,44 @@ s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
 }
 s32 func_151AC3CC(TrailEffect *arg0) {
     s32 var_v1;
-    void *temp_v0;
+    TrailMotion *motion;
 
-    temp_v0 = arg0->data;
+    motion = arg0->data;
     var_v1 = arg0->timer;
     var_v1 *= 8;
     if (var_v1 >= 0x100) {
         var_v1 = 0xFF;
     }
-    if (var_v1 < (s32) *(u8 *)((u8 *)temp_v0 + 0x1B)) {
-        *(u8 *)((u8 *)temp_v0 + 0x1B) = (u8) var_v1;
+    if (var_v1 < motion->alpha) {
+        motion->alpha = var_v1;
     }
     return 1;
 }
 u8 func_151D8E20(void);
 void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 
-typedef struct Game1D92F0Entry {
-    f32 field_0;
-    u8 pad_4[4];
-    f32 field_8;
-    u8 pad_C[8];
-} Game1D92F0Entry;
-
 s32 func_151AC408(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
                   f32 arg4, s32 arg5) {
-    Game1D92F0Entry *source;
-    u8 *state;
+    TrailMotionPoint *points;
+    TrailMotion *motion;
     f32 position[3];
     u8 effect;
 
-    source = arg0->points;
-    state = arg0->data;
-    position[0] = source[arg0->tail].field_0;
+    points = arg0->points;
+    motion = arg0->data;
+    position[0] = points[arg0->tail].position.x;
     position[1] = arg4;
-    position[2] = source[arg0->tail].field_8;
+    position[2] = points[arg0->tail].position.z;
     effect = func_151D8E20();
     if (func_150ADA20() & 1) {
-        func_151D9B8C(effect, *(f32 *)state * 6.0f, state[0x1B], arg5,
+        func_151D9B8C(effect, motion->width * 6.0f, motion->alpha, arg5,
                        position, (func_150ADA20() % 41U) + 0x50, 1, 1, 0,
                        arg0->unk_0C, arg0->link.group);
     } else {
-        func_151DAB58(effect, *(f32 *)state * 1.5f, state[0x1B],
+        func_151DAB58(effect, motion->width * 1.5f, motion->alpha,
                        position, 1, arg0->unk_0C,
                        arg0->link.group);
     }
-    state[0x20] = 4;
+    motion->update = 4;
     return 1;
 }

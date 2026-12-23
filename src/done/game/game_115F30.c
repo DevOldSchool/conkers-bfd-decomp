@@ -29,7 +29,7 @@ void func_150E8A80(void) {
 }
 f32 func_150ADA68(void);
 Vec3f *func_15144B34(s32);
-void func_1514470C(void *, f32 *);
+void func_1514470C(struct178 *, f32 *);
 
 void func_150E8B1C(TimedEffect *arg0) {
     f32 *state;

@@ -487,7 +487,7 @@ void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
 void func_151A6C90(void *, u8, s32);
 void func_151BA518(void *, s32, s32);
-void func_151C9740(u8 *, u8, s32);
+void func_151C9740(struct127 *, u8, s32);
 void func_151CFA4C(void *, u8, s32);
 // The callee homes a1 and reads it as a byte (sw $a1,0x19C($sp) at 0x151D22C0; lbu $t3,0x19F($sp) at 0x151D23C8).
 void func_151D22B0(void *, u8, s32);
@@ -513,7 +513,7 @@ s32 func_1507D754(struct127 *arg0) {
         func_150F1D10((u8 *)arg0, 0xFF, 1);
         break;
     case 0x47:
-        func_151C9740((u8 *)arg0, 0xFF, 1);
+        func_151C9740(arg0, 0xFF, 1);
         break;
     case 0x25:
         if (arg0->unk2EC != 0 || D_800BE9F0 == 6 || D_800BE9F0 == 0x3B) {

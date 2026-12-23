@@ -712,38 +712,14 @@ void func_1519E3BC(void *arg0, s16 arg1, u8 arg2, s32 arg3) {
     func_1519D030(arg0, 4, 0x12C, 0, arg2, arg3);
     func_151491F4(arg1, 6, -1, 1, 3, 0, arg2, arg3);
 }
-typedef struct Game1CA420Owner {
-    s32 active;
-    u8 pad4[0x37];
-    u8 generation;
-    u8 pad3C[0x48];
-    u16 kind;
-    u8 pad86[0x14E];
-    void *matrices;
-    u8 pad1D8[0x11C];
-    void *links;
-} Game1CA420Owner;
-
 typedef struct Game1CA420OwnerLink {
-    Game1CA420Owner *actor;
+    struct127 *actor;
     u8 generation;
     u8 pad5[3];
     s32 value;
 } Game1CA420OwnerLink;
 
-typedef struct Game1CA420Effect {
-    u8 pad0;
-    u8 mode;
-    u8 pad2[0xA];
-    u8 strength;
-    u8 flags;
-    s16 timer;
-    u8 pad10[0x18];
-    Game1CA420OwnerLink link;
-} Game1CA420Effect;
-
-
-void func_1519E464(Game1CA420Effect *arg0) {
+void func_1519E464(TimedEffect *arg0) {
     struct {
         s32 result;
         u8 pad4[3];
@@ -752,19 +728,19 @@ void func_1519E464(Game1CA420Effect *arg0) {
     } locals;
 
     locals.remove = 0;
-    locals.link = &arg0->link;
-    if (arg0->link.actor->active == 0) {
+    locals.link = (Game1CA420OwnerLink *)(arg0 + 1);
+    if (((Game1CA420OwnerLink *)(arg0 + 1))->actor->interaction_state == 0) {
         locals.remove = 1;
     }
-    if (locals.link->actor->generation != locals.link->generation) {
+    if (locals.link->actor->unique_id != locals.link->generation) {
         locals.remove = 1;
     }
-    if (locals.remove == 0 && locals.link->actor->matrices != 0) {
+    if (locals.remove == 0 && locals.link->actor->jointMatrices != 0) {
         locals.remove = 1;
         locals.result = func_1519D030(locals.link->actor, locals.link->value, arg0->timer,
-                               arg0->flags & 1, arg0->strength, arg0->mode);
+                               arg0->flags & 1, arg0->unk_0C, arg0->link.group);
         if (locals.result != 0) {
-            if (func_1514ED3C(locals.link->actor->links, arg0, 0) != 0) {
+            if (func_1514ED3C(locals.link->actor->attachedEffects, arg0, 0) != 0) {
                 func_1514EC1C(locals.result, (s32)locals.link->actor, 0x10);
             }
         }
@@ -811,11 +787,10 @@ void func_1519E688(void) {
 }
 void func_1519E688(void);
 void *func_10022EC0(void *, const void *, u32);
-extern struct Game1CA420Effect *D_800E0920;
 
 void func_1519E6BC(u8 *arg0) {
     Game1CA420Link link;
-    Game1CA420Effect *result;
+    TimedEffect *result;
 
     func_1519E688();
     if (D_800E0920 == 0) {
@@ -824,29 +799,29 @@ void func_1519E6BC(u8 *arg0) {
         link.generation = arg0[0x3B];
         result = func_151491F4(0x12C, -1, 9, 0, 4, 0xC, 0xFF, 0);
         if ((D_800E0920 = result) != 0) {
-            func_10022EC0(&result->link, &link, sizeof(link));
+            func_10022EC0(result + 1, &link, sizeof(link));
         }
     }
 }
 
-void func_1519E754(Game1CA420Effect *arg0) {
+void func_1519E754(TimedEffect *arg0) {
     Game1CA420OwnerLink *link;
     u8 remove;
 
     remove = 0;
-    link = &arg0->link;
-    if (arg0->link.actor->active == 0) {
+    link = (Game1CA420OwnerLink *)(arg0 + 1);
+    if (((Game1CA420OwnerLink *)(arg0 + 1))->actor->interaction_state == 0) {
         remove = 1;
     }
-    if (link->actor->generation != link->generation) {
+    if (link->actor->unique_id != link->generation) {
         remove = 1;
     }
     if (remove == 0) {
         link->value += D_800BE9E4;
-        if (link->actor->kind != 0x7C) {
+        if (link->actor->animationId.uh != 0x7C) {
             remove = 1;
             if (link->value > 200) {
-                func_1519E3BC(link->actor, 0x12C, arg0->strength, arg0->mode);
+                func_1519E3BC(link->actor, 0x12C, arg0->unk_0C, arg0->link.group);
             }
         }
     }
@@ -894,7 +869,6 @@ void func_1519E8F8(void *arg0) {
     func_15149368(arg0);
 }
 /* Call context: func_1514933C: unique active project prototype */
-extern struct Game1CA420Effect *D_800E0920;
 
 void func_1519E924(void *arg0) {
     D_800E0920 = 0;

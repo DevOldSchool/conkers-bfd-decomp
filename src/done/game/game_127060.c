@@ -655,13 +655,13 @@ void func_150FAA40(u8 arg0, s32 arg1) {
     }
 }
 typedef struct Game127060Emission {
-    s32 first;
-    s32 second;
+    struct178 *first;
+    struct178 *second;
     f32 count;
 } Game127060Emission;
 
 f32 func_150ADA68(void);
-void func_1514470C(s32, void *);
+void func_1514470C(struct178 *, void *);
 void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
 typedef struct GameF4DECChoices {
     u8 count;

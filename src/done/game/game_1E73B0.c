@@ -9,44 +9,16 @@
 
 s32 func_15160CDC(struct127 *arg0, u8 arg1, void *arg2, void *arg3, f32 arg4, u8 arg5, s16 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, s32 arg15);
 
-struct Game168A90SpawnParams;
-void *func_1513B5E0(struct Game168A90SpawnParams *, u8, s32, u8, s32);
+void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
 typedef struct Game1E73B0Head {
     void *source;
     u8 code;
 } Game1E73B0Head;
-typedef struct Game1E73B0Body {
-    s8 kind;
-    s8 negative;
-    s8 count;
-    u8 pad03;
-    s16 duration;
-    u8 pad06[2];
-    s32 one;
-    s32 mask;
-    s32 flags;
-    s32 another_one;
-    s32 value36;
-    s32 value80;
-    s32 value20;
-    u8 zero1;
-    u8 zero2;
-    u8 pad26[0xA];
-    s32 value9;
-    s32 value1AD;
-    s8 extra;
-    u8 variant;
-    u8 pad3A[2];
-} Game1E73B0Body;
-typedef struct Game1E73B0Result {
-    u8 pad00[0x50];
-    s32 offset;
-} Game1E73B0Result;
 void *func_151B9F00(void *arg0, u8 arg1, s32 arg2) {
-    Game1E73B0Result *result;
-    Game1E73B0Body request;
+    MeshEffect *result;
+    MeshEffectParams request;
     Game1E73B0Head head;
 
     if (arg0 == 0) {
@@ -54,41 +26,41 @@ void *func_151B9F00(void *arg0, u8 arg1, s32 arg2) {
     }
     head.source = arg0;
     head.code = *(u8 *)((u8 *)arg0 + 0x3B);
-    request.kind = 2;
-    request.negative = -1;
-    request.count = 3;
-    request.duration = 0x12C;
-    request.value9 = 9;
-    request.value1AD = 0x1AD;
-    request.variant = 0xFF;
+    request.flags = 2;
+    request.updateCallback = -1;
+    request.renderCallback = 3;
+    request.timer = 0x12C;
+    request.unk_30 = 9;
+    request.unk_34 = 0x1AD;
+    request.viewMask = 0xFF;
     {
         s32 actor_index = (struct127 *)arg0 - D_800CC2D0;
 
         if (actor_index < 2 && D_800E0BCE[actor_index] != 0) {
             if (D_8008FD90 == 2) {
-                request.variant = 0xFD;
+                request.viewMask = 0xFD;
             } else if (D_8008FD90 == 4) {
                 if (actor_index == 0) {
-                    request.variant = 0xFB;
+                    request.viewMask = 0xFB;
                 } else {
-                    request.variant = 0xF7;
+                    request.viewMask = 0xF7;
                 }
             }
         }
     }
-    request.one = 1;
-    request.mask = 0x200205;
-    request.flags = 0x60600;
-    request.zero1 = 0;
-    request.zero2 = 0;
-    request.another_one = 1;
-    request.value36 = 0x36;
-    request.value80 = 0x80;
-    request.value20 = 0x20;
-    request.extra = 2;
-    result = func_1513B5E0((struct Game168A90SpawnParams *)&request.kind, 1, 8, arg1, arg2);
+    request.unk_08 = 1;
+    request.unk_0C = 0x200205;
+    request.unk_10 = 0x60600;
+    request.unk_24 = 0;
+    request.unk_25 = 0;
+    request.unk_14 = 1;
+    request.unk_18 = 0x36;
+    request.unk_1C = 0x80;
+    request.unk_20 = 0x20;
+    request.kind = 2;
+    result = func_1513B5E0(&request, 1, 8, arg1, arg2);
     if (result != 0) {
-        func_10022EC0((u8 *)result + result->offset + 0xF8,
+        func_10022EC0((u8 *)(result + 1) + result->verticesSize,
                       &head, 8);
     }
     return result;
@@ -109,15 +81,7 @@ typedef struct Game1E73B0Point {
 typedef struct Game1E73B0Mtx {
     s32 m[4][4];
 } Game1E73B0Mtx;
-typedef struct Game1E73B0Actor {
-    u8 pad00[0x50];
-    s32 offset;
-    u8 pad54[4];
-    Game1E73B0Point *points[2][4];
-    f32 mtx[2][4][4];
-} Game1E73B0Actor;
-
-s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
+s32 func_151BA084(MeshEffect *actor, s16 viewport) {
     Game1E73B0Head *head;
     struct127 *source;
     Game1E73B0Mtx *transforms;
@@ -125,7 +89,7 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     s32 i;
     f32 camera[4][4];
 
-    head = (Game1E73B0Head *)((s32)actor + actor->offset + 0xF8);
+    head = (Game1E73B0Head *)((s32)actor + actor->verticesSize + sizeof(MeshEffect));
     source = head->source;
     if (source->interaction_state == 0 || source->unique_id != head->code) {
         func_1516972C(actor);
@@ -159,7 +123,7 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     matrix[1][3] = 0.0f;
     matrix[2][3] = 0.0f;
     matrix[3][3] = 1.0f;
-    func_150A7790(matrix, (s32)actor->mtx[D_800BE9C0]);
+    func_150A7790(matrix, (s32)actor->matrices[D_800BE9C0]);
     func_10022EC0(camera, D_800D9D10[viewport], sizeof(camera));
     camera[0][3] = 0.0f;
     camera[1][3] = 0.0f;
@@ -187,7 +151,7 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
                 Vec3f out;
                 Game1E73B0Point *point;
 
-                point = &actor->points[D_800BE9C0][viewport][i];
+                point = &((Game1E73B0Point *)actor->vertices[D_800BE9C0][viewport])[i];
                 x = point->x;
                 y = point->y;
                 z = point->z;

@@ -1048,27 +1048,18 @@ typedef struct EffectsSightTransform {
     u8 bytes[0x24];
 } EffectsSightTransform;
 
-typedef struct EffectsSightActor {
-    u8 pad0[0x14];
-    f32 x;
-    u8 pad18[4];
-    f32 z;
-    u8 pad20[0x160];
-    f32 y;
-} EffectsSightActor;
-
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 f32 func_150ADA68(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
-void func_1504715C(EffectsSightTransform *, EffectsSightActor *);
+void func_1504715C(EffectsSightTransform *, struct127 *);
 void func_150E83AC(void *, s16, u8, s32);
 void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 void func_151D5514(void *, u8, s32);
 
-void func_151C9740(EffectsSightActor *arg0, u8 arg1, s32 arg2) {
+void func_151C9740(struct127 *arg0, u8 arg1, s32 arg2) {
     Vec3f origin;
     Vec3f impact;
     u8 hit;
@@ -1082,11 +1073,11 @@ void func_151C9740(EffectsSightActor *arg0, u8 arg1, s32 arg2) {
     if (arg0 == NULL) {
         return;
     }
-    origin.x = arg0->x;
-    origin.y = *(f32 *)((u8 *)arg0 + 0x18) + 135.0f;
-    origin.z = arg0->z;
+    origin.x = arg0->x_position;
+    origin.y = arg0->y_position + 135.0f;
+    origin.z = arg0->z_position;
     hit = 0;
-    airborne = *(f32 *)((u8 *)arg0 + 0x2D8) != 0.0f;
+    airborne = arg0->unk_2D8[0] != 0.0f;
     if (!airborne) {
         query.x = origin.x;
         query.y = origin.y;
@@ -1122,16 +1113,16 @@ void func_151C9740(EffectsSightActor *arg0, u8 arg1, s32 arg2) {
 }
 
 
-void func_1504715C(EffectsSightTransform *, EffectsSightActor *);
+void func_1504715C(EffectsSightTransform *, struct127 *);
 void func_151ABE40(Vec3f *, EffectsSightTransform *, s32, s32, s32);
 
-void func_151C9AC0(EffectsSightActor *arg0, u8 arg1, s32 arg2) {
+void func_151C9AC0(struct127 *arg0, u8 arg1, s32 arg2) {
     Vec3f position;
     EffectsSightTransform transform;
 
-    position.x = arg0->x;
-    position.y = arg0->y + 2.0f;
-    position.z = arg0->z;
+    position.x = arg0->x_position;
+    position.y = arg0->groundY + 2.0f;
+    position.z = arg0->z_position;
     func_1504715C(&transform, arg0);
     func_151ABE40(&position, &transform, 2, arg1, arg2);
 }
@@ -1161,25 +1152,24 @@ s32 func_151C9B64(void *arg0, s8 *arg1) {
     }
     return var_v0;
 }
-struct SightSpawnOwner;
-void func_151CA6A0(u8 *, u8);
-void func_151CAD28(u8 *, u8);
-void func_151CCE94(struct SightSpawnOwner *);
-void func_151CCD1C(void *, u8, u8, u8);
-void func_151C9DE8(s32, u8, s8, u8, s32);
-void func_151CAB78(u8 *, u8);
-void func_151C9F38(s32, u8, u8, s8, u8);
-void func_151CB5FC(s32, u8, u8, s8, u8);
-void func_151CC524(s32, u8, u8, u8, u8, u8);
-void func_151CC840(s32, u8, u8, u8, u8, u8);
+void func_151CA6A0(struct108 *, u8);
+void func_151CAD28(struct108 *, u8);
+void func_151CCE94(struct108 *);
+void func_151CCD1C(struct108 *, u8, u8, u8);
+void func_151C9DE8(struct108 *, u8, s8, u8, s32);
+void func_151CAB78(struct108 *, u8);
+void func_151C9F38(struct108 *, u8, u8, s8, u8);
+void func_151CB5FC(struct108 *, u8, u8, s8, u8);
+void func_151CC524(struct108 *, u8, u8, u8, u8, u8);
+void func_151CC840(struct108 *, u8, u8, u8, u8, u8);
 void func_151C9ED4(void *);
 
-void func_151C9BA0(u8 *arg0, s32 arg1) {
+void func_151C9BA0(struct108 *arg0, s32 arg1) {
     s32 index;
     s32 kind;
 
     func_151C9ED4(arg0);
-    index = (*(u8 **)(arg0 + 0x3D0))[0x65];
+    index = arg0->actor->parentIndexPlusOne;
     if (index != 0) {
         kind = D_800CC2D0[index - 1].id;
         if (kind == 0x23 || kind == 0x8A) {
@@ -1188,35 +1178,35 @@ void func_151C9BA0(u8 *arg0, s32 arg1) {
     }
     switch (arg1) {
     case 0x23:
-        func_151C9F38((s32)arg0, 1, 1, -1, 0xFF);
+        func_151C9F38(arg0, 1, 1, -1, 0xFF);
         func_151CA6A0(arg0, 0);
         break;
     case 0x1F:
     case 0x29:
-        func_151C9F38((s32)arg0, 2, 1, -1, 0xFF);
+        func_151C9F38(arg0, 2, 1, -1, 0xFF);
         func_151CAD28(arg0, 0);
         break;
     case 0xC:
     case 0x16:
         func_151CAD28(arg0, 0);
-        func_151CCE94((struct SightSpawnOwner *)arg0);
+        func_151CCE94(arg0);
         break;
     case 0x1B:
         if (D_800BE9F0 == 0x27) {
-            func_151C9DE8((s32)arg0, 1, -1, 0xFF, 1);
+            func_151C9DE8(arg0, 1, -1, 0xFF, 1);
             break;
         }
         if (D_80082FA0 == 0) {
-            func_151CC524((s32)arg0, 0xFF, 0, 0, 1, 0xFF);
-            func_151CC840((s32)arg0, 0xFF, 0, 0, 1, 0xFF);
+            func_151CC524(arg0, 0xFF, 0, 0, 1, 0xFF);
+            func_151CC840(arg0, 0xFF, 0, 0, 1, 0xFF);
         } else {
             func_151CCD1C(arg0, 0xFF, 0, 0);
         }
-        func_151C9F38((s32)arg0, 3, 1, -1, 0xFF);
-        func_151CB5FC((s32)arg0, 1, 1, -1, 0xFF);
+        func_151C9F38(arg0, 3, 1, -1, 0xFF);
+        func_151CB5FC(arg0, 1, 1, -1, 0xFF);
         break;
     case 0x24:
-        func_151C9F38((s32)arg0, 0, 1, -1, 0xFF);
+        func_151C9F38(arg0, 0, 1, -1, 0xFF);
         func_151CA6A0(arg0, 0);
         break;
     case 0x12:
@@ -1231,14 +1221,14 @@ void func_151C9BA0(u8 *arg0, s32 arg1) {
     }
 }
 void func_150BDE90(s32, u8, s32);
-void func_151CCF08(s32, u8, s8, u8);
+void func_151CCF08(struct108 *, u8, s8, u8);
 
-void func_151C9DE8(s32 arg0, u8 arg1, s8 arg2, u8 arg3, s32 arg4) {
+void func_151C9DE8(struct108 *arg0, u8 arg1, s8 arg2, u8 arg3, s32 arg4) {
     func_151C9F38(arg0, 4, arg1, arg2, arg3);
     func_151CC524(arg0, 0, 0x32, 0xFF, arg1, arg3);
     func_151CC840(arg0, 0, 0x32, 0xFF, arg1, arg3);
     func_151CCF08(arg0, arg1, arg2, arg3);
-    func_150BDE90(arg0, arg3, arg4);
+    func_150BDE90((s32)arg0, arg3, arg4);
     func_151CB5FC(arg0, 2, arg1, arg2, arg3);
     if (D_800BE9F0 == 0x27) {
         D_8008CD00 = 1;
@@ -1262,7 +1252,7 @@ typedef struct SightTwinColor {
 } SightTwinColor;
 
 typedef struct SightTwinPayload {
-    u8 *owner;
+    struct108 *owner;
     f32 value_04;
     f32 value_08;
     u8 flags;
@@ -1306,16 +1296,11 @@ typedef struct SightTwinObject {
     SightTwinPayload payload;
 } SightTwinObject;
 
-typedef struct SightSpawnOwner {
-    u8 pad0[0x23D];
-    u8 type;
-} SightSpawnOwner;
-
 extern SightTwinColor D_800AAC80;
 extern SightTwinColor D_800AAC90[];
 extern SightTwinColor D_800AACE0[];
 
-void func_151C9F38(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
+void func_151C9F38(struct108 *arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     SightTwinSpawn spawn;
     SightTwinObject *object;
     SightTwinPayload payload;
@@ -1327,7 +1312,7 @@ void func_151C9F38(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     payload.value_04 = 0.0f;
     payload.selector = 0;
     payload.value_08 = 130.0f;
-    payload.owner = (u8 *)arg0;
+    payload.owner = arg0;
     flags = arg3 == -1 ? 0 : 4;
     payload.flags = flags;
     spawn.lifetime = 300;
@@ -1347,7 +1332,7 @@ void func_151C9F38(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.value_3C = 0x20;
     spawn.value_40 = 0;
     spawn.value_41 = 0xA;
-    spawn.value_44 = ((SightSpawnOwner *)arg0)->type;
+    spawn.value_44 = arg0->viewIndex;
     spawn.x = D_800AAD58[arg1];
     spawn.z = D_800AAD30[arg1];
     spawn.y = 0.0f;
@@ -1355,7 +1340,7 @@ void func_151C9F38(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.kind = 0xFF;
     // RULE-EXCEPTION: reuse, flags holds the payload flags then the spawn flag bit, both selects build in $t0 (0x151CA02C/0x151CA030, 0x151CA0FC/0x151CA100); a separate bits local grows the frame 0xF8 -> 0x100 and scores 983 (935 with the spawn select inline plus an unused s32), reusing arg2 scores 280; no local with a value-neutral (u32) or (s32) cast on the first select also scores 0 (interchangeable cast spellings), without the cast 1980
     flags = arg2 ? 0x40 : 0;
-    spawn.flags = flags | 0x10 | (1 << (((SightSpawnOwner *)arg0)->type + 0xB));
+    spawn.flags = flags | 0x10 | (1 << (arg0->viewIndex + 0xB));
     spawn.value_30 = 8;
     spawn.value_34 = 0x54;
     payload.value_28 = D_800AAE88;
@@ -1387,7 +1372,7 @@ void func_151C9F38(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
 // RULE-EXCEPTION: |= 0 from SIGHT_SET_CORNER(..., 0), the or temporary numbers 0x151CC9DC (lbu $t7,0xF7($sp)); plain &= ~6 for corner 0 scores 390, ^=/+= macros score 1478/1893
 #define SIGHT_SET_CORNER(flags, corner) ((flags) &= ~6, (flags) |= (corner) << 1)
 
-void func_151CA6A0(u8 *arg0, u8 arg1) {
+void func_151CA6A0(struct108 *arg0, u8 arg1) {
     SightTwinSpawn spawn;
     SightTwinObject *object;
     SightTwinPayload payload;
@@ -1405,7 +1390,7 @@ void func_151CA6A0(u8 *arg0, u8 arg1) {
         spawn.kind = 0x5D;
     }
     spawn.lifetime = 300;
-    spawn.flags = (1 << (arg0[0x23D] + 11)) | 0x50;
+    spawn.flags = (1 << (arg0->viewIndex + 11)) | 0x50;
     spawn.value_16 = 1;
     spawn.value_18 = 255;
     spawn.value_1A = 7;
@@ -1427,7 +1412,7 @@ void func_151CA6A0(u8 *arg0, u8 arg1) {
     spawn.value_3C = 0x20;
     spawn.value_40 = 0;
     spawn.value_41 = 10;
-    spawn.value_44 = arg0[0x23D];
+    spawn.value_44 = arg0->viewIndex;
     SIGHT_SET_CORNER(spawn.flags, 3);
     spawn.x = 25.0f;
     spawn.y = 25.0f;
@@ -1467,7 +1452,7 @@ void func_151CA6A0(u8 *arg0, u8 arg1) {
         spawn.value_0C = 3.0f;
         spawn.z = 3.0f;
         spawn.kind = 0x99;
-        spawn.flags = (1 << (arg0[0x23D] + 11)) | 0x50;
+        spawn.flags = (1 << (arg0->viewIndex + 11)) | 0x50;
         spawn.value_30 = 8;
         spawn.value_34 = 0x44;
         payload.value_28 = 99999.0f;
@@ -1493,41 +1478,32 @@ void func_151CA6A0(u8 *arg0, u8 arg1) {
     }
 }
 
-typedef struct SightActor {
-    u8 pad0[0x318];
-    void *field_318;
-} SightActor;
-
-typedef struct SightMessage {
-    SightActor *actor;
-} SightMessage;
-
-void func_151CAACC(SightTwinObject *arg0, SightMessage *arg1, u8 arg2) {
-    void (*callback)(void *, void **, u8);
+void func_151CAACC(ScreenEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    void (*callback)(ScreenEffect *, EffectEvent *, u8);
 
     if (arg2 == 0x21) {
         // RULE-EXCEPTION: block, the reference ends this arm with its own branch and a second `lbu` of selector (0x40 and 0x44 into
         // the function); without this block's local that branch goes (score 265)
-        SightTwinPayload *payload = &arg0->payload;
+        SightTwinPayload *payload = (SightTwinPayload *)(arg0 + 1);
 
-        if ((u8 *)arg1->actor == payload->owner) {
+        if (arg1->subject.object == payload->owner) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0) {
-        SightActor *actor = arg1->actor;
+        struct127 *actor = arg1->subject.actor;
 
-        if (actor->field_318 == arg0->payload.owner) {
+        if (actor->camera == ((SightTwinPayload *)(arg0 + 1))->owner) {
             func_1516972C(arg0);
         }
     }
-    callback = D_8008FC10[arg0->payload.selector];
+    callback = D_8008FC10[((SightTwinPayload *)(arg0 + 1))->selector];
     if (callback != NULL) {
-        callback(arg0, (void **)arg1, arg2);
+        callback(arg0, arg1, arg2);
     }
 }
 void *func_10022EC0(void *, const void *, u32);
 
-void func_151CAB78(u8 *arg0, u8 arg1) {
+void func_151CAB78(struct108 *arg0, u8 arg1) {
     struct {
         f32 x;
         f32 y;
@@ -1563,7 +1539,7 @@ void func_151CAB78(u8 *arg0, u8 arg1) {
         u8 pad45[0x13];
     } spawn;
     struct {
-        u8 *owner;
+        struct108 *owner;
         f32 zero;
         f32 scale;
         u8 bytes[2];
@@ -1587,7 +1563,7 @@ void func_151CAB78(u8 *arg0, u8 arg1) {
     spawn.angle = 300;
     spawn.height = multiplier * 12.0f;
     spawn.width = spawn.height;
-    spawn.flags = (1 << (arg0[0x23D] + 11)) | 0x50;
+    spawn.flags = (1 << (arg0->viewIndex + 11)) | 0x50;
     spawn.count = 1;
     spawn.color = 255;
     spawn.mode = 7;
@@ -1611,7 +1587,7 @@ void func_151CAB78(u8 *arg0, u8 arg1) {
     spawn.field41 = 10;
     spawn.x = 0.0f;
     spawn.y = 0.0f;
-    spawn.field44 = arg0[0x23D];
+    spawn.field44 = arg0->viewIndex;
     mode = arg1 ? 4 : 0;
     object = func_1515548C(&spawn, mode, 0, 0, 0x58, 0xFF, 1);
     if (object != 0) {
@@ -1626,7 +1602,7 @@ typedef struct SightWarpEffect {
     u8 unk_30[0x480];
 } SightWarpEffect;
 
-void func_151CAD28(u8 *arg0, u8 arg1) {
+void func_151CAD28(struct108 *arg0, u8 arg1) {
     SightTwinSpawn spawn;
     SightTwinObject *object;
     SightTwinPayload payload;
@@ -1644,7 +1620,7 @@ void func_151CAD28(u8 *arg0, u8 arg1) {
         spawn.kind = 0x65;
     }
     spawn.lifetime = 300;
-    spawn.flags = (1 << (arg0[0x23D] + 11)) | 0x50;
+    spawn.flags = (1 << (arg0->viewIndex + 11)) | 0x50;
     spawn.value_16 = 1;
     spawn.value_18 = 255;
     spawn.value_1A = 7;
@@ -1666,7 +1642,7 @@ void func_151CAD28(u8 *arg0, u8 arg1) {
     spawn.value_3C = 0x20;
     spawn.value_40 = 0;
     spawn.value_41 = 10;
-    spawn.value_44 = arg0[0x23D];
+    spawn.value_44 = arg0->viewIndex;
     SIGHT_SET_CORNER(spawn.flags, 3);
     spawn.x = 25.0f;
     spawn.y = 25.0f;
@@ -1705,7 +1681,7 @@ void func_151CAD28(u8 *arg0, u8 arg1) {
             u8 unk_07;
         } icon;
         struct {
-            u8 *owner;
+            struct108 *owner;
             GameRenderView *screen;
             void *pixels;
             s32 x, y;
@@ -1713,7 +1689,7 @@ void func_151CAD28(u8 *arg0, u8 arg1) {
         SightWarpEffect *effect;
 
         warp.owner = arg0;
-        warp.screen = &D_800BE628[arg0[0x23D]];
+        warp.screen = &D_800BE628[arg0->viewIndex];
         warp.x = (s32)(warp.screen->center_x - 12.0f);
         warp.y = (s32)(warp.screen->center_y - 12.0f) * D_800BE620;
         icon.type = 0xE;
@@ -1730,7 +1706,7 @@ void func_151CAD28(u8 *arg0, u8 arg1) {
 }
 
 typedef struct SightWarpState {
-    u8 *owner;
+    struct108 *owner;
     GameRenderView *screen;
     u16 *pixels;
     s32 rowOffset;
@@ -1813,18 +1789,18 @@ void func_151CB110(SightWarpObject *arg0, void *arg1) {
 
 typedef struct SightEffect {
     u8 pad0[0x18];
-    SightActor *owner;
+    struct108 *owner;
 } SightEffect;
 
-void func_151CB49C(SightEffect *arg0, SightMessage *arg1, u8 arg2) {
+void func_151CB49C(SightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0x21) {
-        if (arg1->actor == arg0->owner) {
+        if (arg1->subject.object == arg0->owner) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0) {
-        SightActor *actor = arg1->actor;
+        struct127 *actor = arg1->subject.actor;
 
-        if (actor->field_318 == arg0->owner) {
+        if (actor->camera == arg0->owner) {
             func_1516972C(arg0);
         }
     }
@@ -1850,7 +1826,7 @@ void func_151CB510(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0x2E) = (s8)(u32)*(f32 *)(var_v0 + 4);
 }
 typedef struct SightCrosshairPayload {
-    u8 *owner;
+    struct108 *owner;
     f32 unk4;
     f32 unk8;
     u8 mode;
@@ -1911,7 +1887,7 @@ typedef struct SightCrosshairObject {
     SightCrosshairPayload payload;
 } SightCrosshairObject;
 
-void func_151CB5FC(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
+void func_151CB5FC(struct108 *arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     SightCrosshairSpawn spawn;
     SightCrosshairObject *object;
     SightCrosshairPayload payload;
@@ -1920,7 +1896,7 @@ void func_151CB5FC(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     payload.unk4 = 255.0f;
     payload.unk8 = 255.0f;
     payload.arg1 = arg1;
-    payload.owner = (u8 *)arg0;
+    payload.owner = arg0;
     if (arg3 == -1) {
         flags = 0;
     } else {
@@ -1939,7 +1915,7 @@ void func_151CB5FC(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     } else {
         flags = 0;
     }
-    spawn.flags = flags | 0x32 | (1 << (((struct108 *)arg0)->viewIndex + 11));
+    spawn.flags = flags | 0x32 | (1 << (arg0->viewIndex + 11));
     spawn.count = 1;
     spawn.color = 255;
     spawn.mode = 7;
@@ -1960,7 +1936,7 @@ void func_151CB5FC(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.field3C = 0x20;
     spawn.field40 = 0;
     spawn.field41 = 7;
-    spawn.field44 = ((struct108 *)arg0)->viewIndex;
+    spawn.field44 = arg0->viewIndex;
     payload.side = 0;
     spawn.time = 255;
     spawn.type = 0x7B;
@@ -1996,14 +1972,21 @@ void func_151CB5FC(s32 arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
         func_10022EC0(&object->payload, &payload, 0x58);
     }
 }
-void func_151CB918(u8 *arg0, u8 *arg1, u8 arg2) {
-    u8 *temp_v0;
+/* What event code 0x37 carries. */
+typedef struct SightSideEvent {
+    u8 side;
+    u8 unk_01[3];
+    struct108 *owner;
+} SightSideEvent;
 
-    temp_v0 = (void *)(arg0 + 0x70);
-    if ((arg2 == 0x37) && (*(u8 *)((u8 *)arg1 + 0) == *(u8 *)((u8 *)temp_v0 + 0xE)) && (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_v0)) {
-        *(f32 *)((u8 *)temp_v0 + 0x10) = 0.0f;
-        *(u8 *)((u8 *)temp_v0 + 0xC) = (u8) (*(u8 *)((u8 *)temp_v0 + 0xC) | 1);
-        *(f32 *)((u8 *)temp_v0 + 0x14) = 0.0f;
+void func_151CB918(ScreenEffect *arg0, SightSideEvent *arg1, u8 arg2) {
+    SightCrosshairPayload *payload;
+
+    payload = (SightCrosshairPayload *)(arg0 + 1);
+    if ((arg2 == 0x37) && (payload->side == arg1->side) && (payload->owner == arg1->owner)) {
+        payload->unk10 = 0.0f;
+        payload->mode |= 1;
+        payload->unk14 = 0.0f;
     }
 }
 /* Call context: func_15047D60: unique active project prototype */
@@ -2045,18 +2028,18 @@ s32 func_151CB970(ScreenEffect *arg0) {
 }
 typedef struct SightEffect20 {
     u8 pad0[0x20];
-    SightActor *owner;
+    struct108 *owner;
 } SightEffect20;
 
-void func_151CBB6C(SightEffect20 *arg0, SightMessage *arg1, u8 arg2) {
+void func_151CBB6C(SightEffect20 *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0x21) {
-        if (arg1->actor == arg0->owner) {
+        if (arg1->subject.object == arg0->owner) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0) {
-        SightActor *actor = arg1->actor;
+        struct127 *actor = arg1->subject.actor;
 
-        if (actor->field_318 == arg0->owner) {
+        if (actor->camera == arg0->owner) {
             func_1516972C(arg0);
         }
     }
@@ -2153,7 +2136,7 @@ void func_151CC290(s32 arg0) {
     func_1515572C(&sp1C, 0x46, arg0);
 }
 typedef struct SightFlashPayload {
-    s32 owner_word;
+    struct108 *owner;
     u8 pad04[8];
     u8 flags;
     u8 selector;
@@ -2166,23 +2149,23 @@ typedef struct SightFlashPayload {
     f32 timer;
 } SightFlashPayload;
 
-void func_151CC2BC(void *arg0, void **arg1, u8 arg2) {
+void func_151CC2BC(ScreenEffect *arg0, EffectEvent *arg1, u8 arg2) {
     SightFlashPayload *state;
 
-    state = (SightFlashPayload *)((u8 *)arg0 + 0x70);
+    state = (SightFlashPayload *)(arg0 + 1);
     if (arg2 == 0x46) {
-        if (*(s32 *)arg1 == (*state).owner_word) {
+        if (state->owner == arg1->subject.object) {
             state->flags |= 2;
             state->timer = 35.0f;
-            ((u8 *)arg0)[0x2B] = (u8)(u32)state->red;
-            ((u8 *)arg0)[0x2C] = (u8)(u32)state->green;
-            ((u8 *)arg0)[0x2D] = (u8)(u32)state->blue;
-            ((u8 *)arg0)[0x2E] = (u8)(u32)state->alpha;
+            arg0->env[0] = (u8)(u32)state->red;
+            arg0->env[1] = (u8)(u32)state->green;
+            arg0->env[2] = (u8)(u32)state->blue;
+            arg0->env[3] = (u8)(u32)state->alpha;
         }
     }
 }
 
-void func_151CC524(s32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
+void func_151CC524(struct108 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     SightTwinSpawn spawn;
     SightTwinObject *object;
     SightTwinPayload payload;
@@ -2192,10 +2175,10 @@ void func_151CC524(s32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     payload.flags = 0;
     spawn.value_50 = 0.0f;
     spawn.value_54 = 0.0f;
-    payload.owner = (u8 *)arg0;
+    payload.owner = arg0;
     spawn.lifetime = 0x12C;
     payload.value_08 = 130.0f;
-    spawn.flags = (1 << (((SightSpawnOwner *)arg0)->type + 0xB)) | ((arg4 ? 0x40 : 0) | 0x10 | 0x80 | 0x100 | 0x200);
+    spawn.flags = (1 << (arg0->viewIndex + 0xB)) | ((arg4 ? 0x40 : 0) | 0x10 | 0x80 | 0x100 | 0x200);
     spawn.value_16 = 1;
     spawn.value_18 = 0xFF;
     spawn.value_1A = 7;
@@ -2217,7 +2200,7 @@ void func_151CC524(s32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     spawn.value_3C = 0x20;
     spawn.value_40 = 0;
     spawn.value_41 = 0xA;
-    spawn.value_44 = ((SightSpawnOwner *)arg0)->type;
+    spawn.value_44 = arg0->viewIndex;
     spawn.kind = 0x9A;
     spawn.x = 0.0f;
     spawn.value_48 = 0.2f;
@@ -2273,7 +2256,7 @@ s32 func_151CC77C(void *arg0) {
     return 1;
 }
 
-void func_151CC840(s32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
+void func_151CC840(struct108 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     SightTwinSpawn spawn;
     SightTwinObject *object;
     SightTwinPayload payload;
@@ -2281,10 +2264,10 @@ void func_151CC840(s32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     payload.value_04 = 0.0f;
     payload.selector = 0;
     payload.flags = 0;
-    payload.owner = (u8 *)arg0;
+    payload.owner = arg0;
     spawn.lifetime = 300;
     payload.value_08 = 130.0f;
-    spawn.flags = ((arg4 ? 0x40 : 0) | 0x10) | (1 << (((SightSpawnOwner *)arg0)->type + 0xB));
+    spawn.flags = ((arg4 ? 0x40 : 0) | 0x10) | (1 << (arg0->viewIndex + 0xB));
     spawn.value_16 = 1;
     spawn.value_18 = 0xFF;
     spawn.value_1A = 7;
@@ -2308,7 +2291,7 @@ void func_151CC840(s32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     spawn.value_41 = 0xA;
     spawn.x = 0.0f;
     spawn.y = 0.0f;
-    spawn.value_44 = ((SightSpawnOwner *)arg0)->type;
+    spawn.value_44 = arg0->viewIndex;
     spawn.value_0C = 12.0f;
     spawn.z = 12.0f;
     spawn.kind = 100;
@@ -2381,7 +2364,7 @@ void func_151CC840(s32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     }
 }
 typedef struct SightEffectPayload {
-    void *owner;
+    struct108 *owner;
     f32 zero;
     f32 scale;
     u8 bytes[2];
@@ -2425,7 +2408,7 @@ typedef struct SightEffectSpawn {
 
 void *func_10022EC0(void *, const void *, u32);
 
-void func_151CCD1C(void *arg0, u8 arg1, u8 arg2, u8 arg3) {
+void func_151CCD1C(struct108 *arg0, u8 arg1, u8 arg2, u8 arg3) {
     SightTwinSpawn spawn;
     void *object;
     SightTwinPayload payload;
@@ -2433,10 +2416,10 @@ void func_151CCD1C(void *arg0, u8 arg1, u8 arg2, u8 arg3) {
     payload.value_04 = 0.0f;
     payload.selector = 0;
     payload.flags = 0;
-    payload.owner = (u8 *)arg0;
+    payload.owner = arg0;
     spawn.lifetime = 0x12C;
     payload.value_08 = 130.0f;
-    spawn.flags = (1 << (*(u8 *)((u8 *)arg0 + 0x23D) + 0xB)) | 0x50;
+    spawn.flags = (1 << (arg0->viewIndex + 0xB)) | 0x50;
     spawn.value_16 = 1;
     spawn.value_18 = 0xFF;
     spawn.value_1A = 7;
@@ -2460,7 +2443,7 @@ void func_151CCD1C(void *arg0, u8 arg1, u8 arg2, u8 arg3) {
     spawn.value_41 = 0xA;
     spawn.x = 0.0f;
     spawn.y = 0.0f;
-    spawn.value_44 = *(u8 *)((u8 *)arg0 + 0x23D);
+    spawn.value_44 = arg0->viewIndex;
     spawn.kind = 0xB4;
     spawn.z = 65.0f;
     spawn.value_0C = 65.0f;
@@ -2471,13 +2454,13 @@ void func_151CCD1C(void *arg0, u8 arg1, u8 arg2, u8 arg3) {
 }
 void *func_10022EC0(void *, const void *, u32);
 
-void func_151CCE94(SightSpawnOwner *arg0) {
+void func_151CCE94(struct108 *arg0) {
     void *object;
-    SightSpawnOwner *owner;
+    struct108 *owner;
 
     if (D_800BE616 != 0) {
         owner = arg0;
-        object = func_151A4FD0(0, 0, 0, 0xFF, 0, arg0->type, 1, 4);
+        object = func_151A4FD0(0, 0, 0, 0xFF, 0, arg0->viewIndex, 1, 4);
         if (object != 0) {
             func_10022EC0((u8 *)object + 0x20, &owner, sizeof(owner));
         }
@@ -2488,7 +2471,7 @@ typedef struct SightPanelColors {
 } SightPanelColors;
 
 typedef struct SightPanelPayload {
-    u8 *owner;
+    struct108 *owner;
     f32 unk4;
     f32 unk8;
     u8 mode;
@@ -2548,7 +2531,7 @@ typedef struct SightPanelObject {
 
 extern SightPanelColors D_8008FC28;
 
-void func_151CCF08(s32 arg0, u8 arg1, s8 arg2, u8 arg3) {
+void func_151CCF08(struct108 *arg0, u8 arg1, s8 arg2, u8 arg3) {
     SightPanelSpawn spawn;
     SightPanelObject *object;
     SightPanelPayload payload;
@@ -2558,7 +2541,7 @@ void func_151CCF08(s32 arg0, u8 arg1, s8 arg2, u8 arg3) {
     u8 slot;
 
     payload.unk1C = 0.0f;
-    payload.owner = (u8 *)arg0;
+    payload.owner = arg0;
     payload.unk4 = 0.0f;
     payload.unk18 = D_800AAD8C[D_80082FA0 == 1];
     payload.unk20 = D_800AADB4[D_80082FA0 == 1];
@@ -2590,7 +2573,7 @@ void func_151CCF08(s32 arg0, u8 arg1, s8 arg2, u8 arg3) {
     spawn.field3C = 0x20;
     spawn.field40 = 0;
     spawn.field41 = 0;
-    spawn.field44 = ((SightSpawnOwner *)arg0)->type;
+    spawn.field44 = arg0->viewIndex;
     spawn.field48 = 1.0f;
     spawn.field4C = 1.0f;
     spawn.field50 = 0.0f;
@@ -2651,11 +2634,11 @@ void func_151CD224(ScreenEffect *arg0) {
  * 0x7D, two zero words and the panel colours.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void (*D_8008FC10[])(void *, void **, u8) = {
+void (*D_8008FC10[])(ScreenEffect *, EffectEvent *, u8) = {
     NULL,
-    (void (*)(void *, void **, u8))func_151CB918,
-    (void (*)(void *, void **, u8))func_151CB918,
-    (void (*)(void *, void **, u8))func_151CC2BC,
+    (void (*)(ScreenEffect *, EffectEvent *, u8))func_151CB918,
+    (void (*)(ScreenEffect *, EffectEvent *, u8))func_151CB918,
+    func_151CC2BC,
 };
 /* Not referenced by native code; the definition only reproduces the two zero
  * words between the callback table and the colours. */

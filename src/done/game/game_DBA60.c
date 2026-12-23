@@ -294,15 +294,15 @@ void func_150AED4C(void *arg0) {
 }
 s32 func_150AED9C(TrailEffect *arg0) {
     s32 value;
-    void *temp_v0;
+    TrailMotion *motion;
 
-    temp_v0 = arg0->data;
+    motion = arg0->data;
     value = arg0->timer;
     value *= 8;
     if (value >= 0x100) {
         value = 0xFF;
     }
-    *(s8 *)((u8 *)temp_v0 + 0x1B) = value;
+    motion->alpha = value;
     if ((value & 0xFF) < 0) {
         return 0;
     }

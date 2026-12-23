@@ -1394,54 +1394,45 @@ f32 func_15144528(f32 arg0, f32 arg1, f32 arg2) {
     return arg0;
 }
 
-f32 func_15144598(void *arg0) {
+f32 func_15144598(struct178 *arg0) {
     f32 var_fv1;
     s16 temp_v0;
     s32 temp_t6;
 
-    temp_t6 = *(u8 *)((u8 *)arg0 + 0x15) & 3;
+    temp_t6 = arg0->kindAndShape & 3;
     switch (temp_t6) {                              /* irregular */
     default:
         var_fv1 = 1.0f;
         break;
     case 2:
-        var_fv1 = (f32) (*(s16 *)((u8 *)arg0 + 0xA) * *(s16 *)((u8 *)arg0 + 6)) * 4.0f;
+        var_fv1 = (f32) (arg0->halfWidth * arg0->halfDepth) * 4.0f;
         break;
     case 0:
     case 1:
-        temp_v0 = *(s16 *)((u8 *)arg0 + 6);
+        temp_v0 = arg0->halfWidth;
         var_fv1 = (f32) (temp_v0 * temp_v0) * D_800A5694;
         break;
     }
     return var_fv1;
 }
 
-f32 func_1514462C(void *arg0) {
-    typedef struct {
-        u8 pad0[6];
-        s16 unk6;
-        s16 unk8;
-        s16 unkA;
-        u8 padC[9];
-        u8 unk15;
-    } Game16EE20RegionShape;
+f32 func_1514462C(struct178 *arg0) {
     extern f32 D_800A5698;
     extern f32 D_800A569C;
-    Game16EE20RegionShape *a = (Game16EE20RegionShape *)arg0;
     s16 v0;
     f32 f0;
     f32 f2;
 
-    switch (a->unk15 & 3) {
+    switch (arg0->kindAndShape & 3) {
     case 2:
-        f2 = a->unk6 * a->unk8 * a->unkA;
+        f2 = arg0->halfWidth * arg0->height * arg0->halfDepth;
         break;
     case 0:
-        v0 = a->unk6;
-        f2 = (v0 * v0) * D_800A5698 * a->unk8;
+        v0 = arg0->halfWidth;
+        f2 = (v0 * v0) * D_800A5698 * arg0->height;
         break;
     case 1:
-        f0 = a->unk6;
+        f0 = arg0->halfWidth;
         f2 = ((f0 * D_800A569C) * f0) * f0;
         break;
     default:
@@ -1450,40 +1441,24 @@ f32 func_1514462C(void *arg0) {
     }
     return f2;
 }
-typedef struct Game16EE20SampleRegion {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 radiusX;
-    s16 height;
-    s16 radiusZ;
-    u8 padC[9];
-    u8 flags;
-    u8 pad16[0xE];
-    f32 cosineX;
-    f32 sineX;
-    f32 sineZ;
-    f32 cosineZ;
-} Game16EE20SampleRegion;
-
-void func_1514470C(Game16EE20SampleRegion *arg0, f32 *arg1) {
-    f32 radiusZ;
+void func_1514470C(struct178 *arg0, f32 *arg1) {
+    f32 halfDepth;
     f32 height;
-    f32 radiusX;
-    f32 cosineX;
-    f32 sineX;
-    f32 sineZ;
-    f32 cosineZ;
+    f32 halfWidth;
+    f32 sinPitch;
+    f32 cosPitch;
+    f32 sinYaw;
+    f32 cosYaw;
     s32 mode;
 
-    radiusX = arg0->radiusX;
+    halfWidth = arg0->halfWidth;
     height = arg0->height;
-    radiusZ = arg0->radiusZ;
-    cosineX = arg0->cosineX;
-    sineX = arg0->sineX;
-    sineZ = arg0->sineZ;
-    cosineZ = arg0->cosineZ;
-    mode = arg0->flags & 3;
+    halfDepth = arg0->halfDepth;
+    sinPitch = arg0->sinPitch;
+    cosPitch = arg0->cosPitch;
+    sinYaw = arg0->sinYaw;
+    cosYaw = arg0->cosYaw;
+    mode = arg0->kindAndShape & 3;
     switch (mode) {
     default:
         arg1[0] = arg0->x;
@@ -1499,16 +1474,16 @@ void func_1514470C(Game16EE20SampleRegion *arg0, f32 *arg1) {
             f32 savedX;
             f32 rotatedZ;
 
-            x = func_150ADA68() * (2.0f * radiusX) - radiusX;
+            x = func_150ADA68() * (2.0f * halfWidth) - halfWidth;
             y = func_150ADA68() * height;
-            z = func_150ADA68() * (2.0f * radiusZ) - radiusZ;
+            z = func_150ADA68() * (2.0f * halfDepth) - halfDepth;
             savedX = x;
-            mixed = y * cosineX + z * sineX;
-            x = x * cosineZ + mixed * sineZ;
-            y = y * sineX - z * cosineX;
+            mixed = y * sinPitch + z * cosPitch;
+            x = x * cosYaw + mixed * sinYaw;
+            y = y * cosPitch - z * sinPitch;
             arg1[0] = arg0->x + x;
             arg1[1] = arg0->y + y;
-            rotatedZ = mixed * cosineZ - savedX * sineZ;
+            rotatedZ = mixed * cosYaw - savedX * sinYaw;
             arg1[2] = arg0->z + rotatedZ;
         }
         return;
@@ -1522,18 +1497,18 @@ void func_1514470C(Game16EE20SampleRegion *arg0, f32 *arg1) {
             f32 radius;
             u8 angle;
 
-            radius = func_150ADA68() * radiusX;
+            radius = func_150ADA68() * halfWidth;
             angle = func_150ADA20() & 0xFF;
             x = func_151423D8(angle - 0x40) * radius;
             y = func_150ADA68() * height;
             z = func_151423D8(angle) * radius;
             savedX = x;
-            mixed = y * cosineX + z * sineX;
-            x = x * cosineZ + mixed * sineZ;
-            y = y * sineX - z * cosineX;
+            mixed = y * sinPitch + z * cosPitch;
+            x = x * cosYaw + mixed * sinYaw;
+            y = y * cosPitch - z * sinPitch;
             arg1[0] = arg0->x + x;
             arg1[1] = arg0->y + y;
-            arg1[2] = arg0->z + (mixed * cosineZ - savedX * sineZ);
+            arg1[2] = arg0->z + (mixed * cosYaw - savedX * sinYaw);
         }
         return;
     case 1:
@@ -1541,7 +1516,7 @@ void func_1514470C(Game16EE20SampleRegion *arg0, f32 *arg1) {
             Vec3f offset;
 
             func_151436B4(func_150ADA68() * 6.2831855f, func_150ADA68() * 6.2831855f,
-                          func_150ADA68() * radiusX, &offset.x);
+                          func_150ADA68() * halfWidth, &offset.x);
             arg1[0] = arg0->x + offset.x;
             arg1[1] = arg0->y + offset.y;
             arg1[2] = arg0->z + offset.z;

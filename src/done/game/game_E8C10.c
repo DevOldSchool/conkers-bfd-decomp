@@ -798,7 +798,7 @@ typedef struct GameE8C10SmokeObject {
 
 void *func_10022EC0(void *, const void *, u32);
 void func_15143794(s16, s16, f32, void *);
-void func_1514470C(void *, Vec3f *);
+void func_1514470C(struct178 *, Vec3f *);
 void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 
@@ -1017,12 +1017,12 @@ s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
 }
 s32 func_150BDB3C(TrailEffect *arg0) {
     s32 temp_t6;
-    void *temp_v0;
+    TrailMotion *motion;
 
-    temp_v0 = arg0->data;
+    motion = arg0->data;
     temp_t6 = arg0->timer * 8;
-    if (temp_t6 < (s32) *(u8 *)((u8 *)temp_v0 + 0x1B)) {
-        *(u8 *)((u8 *)temp_v0 + 0x1B) = (u8) temp_t6;
+    if (temp_t6 < motion->alpha) {
+        motion->alpha = temp_t6;
     }
     return 1;
 }

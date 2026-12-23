@@ -131,11 +131,6 @@ typedef struct Game1D9014Motion {
     u8 pad1A[2];
 } Game1D9014Motion;
 
-typedef struct Game1D9014Effect {
-    u8 unk_0[0xA8];
-    Game1D9014Motion motion;
-} Game1D9014Effect;
-
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 
@@ -143,7 +138,7 @@ void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 arg3,
                    s16 arg4, u8 arg5, f32 arg6, u8 arg7, f32 arg8,
                    f32 arg9, u8 arg10, void *arg11, u8 arg12, u8 arg13,
                    u8 arg14, s32 arg15) {
-    Game1D9014Effect *result;
+    SpriteEffect *result;
     Game1DC034Packet packet;
     Game1D9014Motion motion;
     // RULE-EXCEPTION: reuse, mode holds the blend, special and motion bits and timed the visible and motion enable bits in turn (as in func_151DB5D0); separate locals grow the frame (addiu sp,sp,-200 at 0x151D9014 becomes -208) and score 699-729, other pairings score 30-155
@@ -228,18 +223,18 @@ void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 arg3,
     motion.flags = mode | timed;
     result = func_15130280(&packet, 1, arg11,
                           0x1C, arg14, arg15);
-    if (result != NULL) func_10022EC0(&result->motion, &motion, 0x1C);
+    if (result != NULL) func_10022EC0(result + 1, &motion, 0x1C);
     return result;
 }
 
 
-s32 func_151D9534(u8 *, s32);
+s32 func_151D9534(SpriteEffect *, Vec3f *);
 
 s32 func_151D93F4(s32 arg0, s32 arg1) {
     s32 var_v1;
 
     if (func_151D9450((void *)arg0, (void *)arg1) != 0) {
-        if (func_151D9534((u8 *)arg0, arg1) != 0) {
+        if (func_151D9534((SpriteEffect *)arg0, (Vec3f *)arg1) != 0) {
             var_v1 = 1;
         } else {
             var_v1 = 0;
@@ -250,35 +245,17 @@ s32 func_151D93F4(s32 arg0, s32 arg1) {
     return var_v1;
 }
 s32 func_151D9450(void *arg0, void *arg1) {
-    typedef struct {
-        f32 unk0;
-        u8 unk4;
-        u8 unk5;
-        s8 unk6;
-        s8 unk7;
-        f32 unk8;
-        f32 unkC;
-    } Game2062D0PulseMotion;
-    typedef struct {
-        u8 pad[0x38];
-        f32 unk38;
-        f32 unk3C;
-        u8 pad40[0x68];
-        Game2062D0PulseMotion unkA8;
-        u8 padB8[9];
-        u8 unkC1;
-    } Game2062D0PulseEffect;
-    Game2062D0PulseMotion *m;
+    Game1D9014Motion *motion;
 
     arg1 = arg0;
-    m = &((Game2062D0PulseEffect *) arg1)->unkA8;
-    if (((Game2062D0PulseEffect *) arg1)->unkC1 & 1) {
+    motion = (Game1D9014Motion *)((SpriteEffect *)arg1 + 1);
+    if (motion->flags & 1) {
         return 1;
     }
-    m->unk4 += m->unk6 * D_800BE9E4;
-    m->unk5 += m->unk7 * D_800BE9E4;
-    ((Game2062D0PulseEffect *) arg1)->unk38 = func_151423D8((u8) (m->unk4 - 0x40)) * m->unk8 + m->unk0;
-    ((Game2062D0PulseEffect *) arg1)->unk3C = func_151423D8((u8) (m->unk5 - 0x40)) * m->unkC + m->unk0;
+    motion->angleX += motion->stepX * D_800BE9E4;
+    motion->angleY += motion->stepY * D_800BE9E4;
+    ((SpriteEffect *)arg1)->halfWidth = func_151423D8((u8)(motion->angleX - 0x40)) * motion->amplitudeX + motion->size;
+    ((SpriteEffect *)arg1)->halfHeight = func_151423D8((u8)(motion->angleY - 0x40)) * motion->amplitudeY + motion->size;
     return 1;
 }
 s32 func_1514672C(f32 *);
@@ -288,53 +265,47 @@ void func_151D9FC0(u8, f32, u8, s32, f32 *, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_151D9534(u8 *actor, s32 arg1) {
-    typedef struct {
-        u8 pad[0x10];
-        f32 unk10;
-        f32 unk14;
-        u8 unk18;
-    } Sub;
+s32 func_151D9534(SpriteEffect *actor, Vec3f *arg1) {
     u8 active;
-    f32 point[3];
+    Vec3f point;
     f32 damping;
     f32 average;
-    Sub *sub;
+    Game1D9014Motion *motion;
 
     active = 1;
-    if (*(f32 *)(actor + 0x44) < *(f32 *)(arg1 + 4)) {
-        point[0] = *(f32 *)(actor + 0x40);
-        point[1] = *(f32 *)(arg1 + 4);
-        point[2] = *(f32 *)(actor + 0x48);
-        if (func_1514672C(point) == 0) return 0;
-        if (func_15046C80(point, 0, *(f32 *)(actor + 0x44), actor + 0x80) != 0) {
-            point[1] = *(f32 *)(actor + 0x80) + 2.0f;
-            if (actor[0xC1] & 2) {
+    if (actor->position.y < arg1->y) {
+        point.x = actor->position.x;
+        point.y = arg1->y;
+        point.z = actor->position.z;
+        if (func_1514672C(&point.x) == 0) return 0;
+        if (func_15046C80(&point.x, 0, actor->position.y, &actor->ground) != 0) {
+            point.y = actor->ground.height + 2.0f;
+            if (((Game1D9014Motion *)(actor + 1))->flags & 2) {
                 damping = D_800AB44C;
-                *(f32 *)(actor + 0x44) = point[1] + *(f32 *)(actor + 0x3C) * D_800AB450;
-                *(f32 *)(actor + 0x58) *= damping;
-                *(f32 *)(actor + 0x5C) *= D_800AB454;
-                *(f32 *)(actor + 0x60) *= damping;
-                if (fabsf(*(f32 *)(actor + 0x5C)) < D_800AB458) {
-                    *(f32 *)(actor + 0x58) = 0.0f;
-                    *(s32 *)(actor + 0x68) &= ~6;
-                    *(f32 *)(actor + 0x5C) = 0.0f;
-                    *(f32 *)(actor + 0x60) = 0.0f;
-                    *(f32 *)(actor + 0x64) = 0.0f;
+                actor->position.y = actor->halfHeight * D_800AB450 + point.y;
+                actor->velocity.x *= damping;
+                actor->velocity.y *= D_800AB454;
+                actor->velocity.z *= damping;
+                if (fabsf(actor->velocity.y) < D_800AB458) {
+                    actor->velocity.x = 0.0f;
+                    actor->flags &= ~6;
+                    actor->velocity.y = 0.0f;
+                    actor->velocity.z = 0.0f;
+                    actor->gravity = 0.0f;
                 }
             } else {
                 active = 0;
-                average = (*(f32 *)(actor + 0x3C) + *(f32 *)(actor + 0x38)) * 0.5f;
-                sub = (Sub *)(actor + 0xA8);
-                if (actor[0x9D] == 3) {
-                    func_151D9FC0(sub->unk18, sub->unk14 * average,
-                        actor[0x2B], (s32)(actor + 0x84), point, actor[0xC], actor[1]);
+                average = (actor->halfWidth + actor->halfHeight) * 0.5f;
+                motion = (Game1D9014Motion *)(actor + 1);
+                if (actor->ground.active == 3) {
+                    func_151D9FC0(motion->kind, motion->scaleY * average,
+                        actor->alpha, (s32)actor->ground.points, &point.x, actor->unk_0C, actor->link.group);
                 } else if (func_150ADA20() & 1) {
-                    func_151D9B8C(sub->unk18, average * D_800AB45C * sub->unk10,
-                        actor[0x2B], (s32)(actor + 0x84), point, 0x64, 0, 1, 0, actor[0xC], actor[1]);
+                    func_151D9B8C(motion->kind, average * D_800AB45C * motion->scaleX,
+                        actor->alpha, (s32)actor->ground.points, &point.x, 0x64, 0, 1, 0, actor->unk_0C, actor->link.group);
                 } else {
-                    func_151DAB58(sub->unk18, average * D_800AB460 * sub->unk10,
-                        actor[0x2B], point, 1, actor[0xC], actor[1]);
+                    func_151DAB58(motion->kind, average * D_800AB460 * motion->scaleX,
+                        actor->alpha, &point.x, 1, actor->unk_0C, actor->link.group);
                 }
             }
         }
@@ -646,8 +617,14 @@ typedef struct Game1DA368Motion {
     u8 kind;
 } Game1DA368Motion;
 
+/* What follows a BeamEffect made by func_1513D668: the 0x18 bytes that function fills, then the caller's own data. */
+typedef struct Game1DA368Payload {
+    u8 unk_00[0x18];
+    Game1DA368Motion motion;
+} Game1DA368Payload;
+
 void *func_151DA08C(u8 arg0, f32 arg1, f32 arg2, u8 arg3, s16 arg4, s32 arg5, f32 *arg6, s32 arg7, s32 arg8) {
-    void *result;
+    BeamEffect *result;
     Game1DBE80Packet packet;
     Game1DA368Motion motion;
 
@@ -708,7 +685,7 @@ void *func_151DA08C(u8 arg0, f32 arg1, f32 arg2, u8 arg3, s16 arg4, s32 arg5, f3
     result = func_1513D668((s32)&packet, 0, 0xE, 0x13, 0, (func_150ADA20() & 1) + (func_150ADA20() & 1),
                            func_150ADA20() & 0xFF, 500.0f, 500.0f, 0, arg5, 0, 0x1C, 0xFF, 0);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x128, &motion, 0x1C);
+        func_10022EC0(&((Game1DA368Payload *)(result + 1))->motion, &motion, 0x1C);
     }
     return result;
 }
@@ -716,25 +693,14 @@ void *func_151DB5D0(u8, f32 *, f32 *, f32, f32, f32, f32,
                     s16, u8, s16, s16, u8, u8, s32);
 
 
-typedef struct Game1DA368Owner {
-    u8 pad0, owner;
-    u8 pad2[0xA];
-    u8 priority;
-    u8 padD[0x1F];
-    f32 sizeX, sizeY;
-    Vec3f position;
-    u8 pad40[0xE8];
-    Game1DA368Motion motion;
-} Game1DA368Owner;
-
-s32 func_151DA368(Game1DA368Owner *arg0) {
+s32 func_151DA368(BeamEffect *arg0) {
     Game1DA368Motion *motion;
 
-    motion = &arg0->motion;
+    motion = &((Game1DA368Payload *)(arg0 + 1))->motion;
     motion->angle0 += motion->speed0 * D_800BE9E4;
     motion->angle1 += motion->speed1 * D_800BE9E4;
-    arg0->sizeX = func_151423D8(motion->angle0 - 0x40) * motion->amplitude0 + motion->center;
-    arg0->sizeY = func_151423D8(motion->angle1 - 0x40) * motion->amplitude1 + motion->center;
+    arg0->width = func_151423D8(motion->angle0 - 0x40) * motion->amplitude0 + motion->center;
+    arg0->height = func_151423D8(motion->angle1 - 0x40) * motion->amplitude1 + motion->center;
     {
         f32 average;
         Vec3f position;
@@ -745,7 +711,7 @@ s32 func_151DA368(Game1DA368Owner *arg0) {
         f32 speed;
 
         motion->phase += (0.15f + func_150ADA68() * 0.1f) * D_800BE9A4;
-        average = (arg0->sizeX + arg0->sizeY) * 0.5f;
+        average = (arg0->width + arg0->height) * 0.5f;
         if (motion->phase > 1.0f) {
             do {
                 {
@@ -768,7 +734,7 @@ s32 func_151DA368(Game1DA368Owner *arg0) {
                 func_151DB5D0(motion->kind, &position.x, &velocity.x, average * 471.0f,
                               ((speed * 154.0f) + 10106.0f) * 0.0001f,
                               1.0f, ((func_150ADA68() * 25.0f) + -50.0f) * 0.001f,
-                              lifetime, 0x9B, lifetime, 0xFF / lifetime, 1, arg0->priority, arg0->owner);
+                              lifetime, 0x9B, lifetime, 0xFF / lifetime, 1, arg0->unk_0C, arg0->link.group);
                 motion->phase -= 1.0f;
             } while (motion->phase > 1.0f);
         }
@@ -820,11 +786,6 @@ typedef struct {
     u8 pad1E[2];
 } Game1DA6F8Preset;
 
-typedef struct {
-    u8 pad0[0x98];
-    u8 *data;
-} Game1DA6F8Object;
-
 void *func_10022EC0(void *, const void *, u32);
 
 void *func_151DA6F8(Vec3f *arg0, Vec3f *arg1,
@@ -832,7 +793,7 @@ void *func_151DA6F8(Vec3f *arg0, Vec3f *arg1,
                     u8 arg7, f32 arg8, f32 arg9, u8 arg10, u8 arg11,
                     s32 arg12, s16 arg13, s16 arg14, s32 arg15,
                     u8 arg16, s32 arg17) {
-    Game1DA6F8Object *result;
+    TrailEffect *result;
     Game1DA6F8Descriptor descriptor;
     Game1DA6F8Config config;
     Game1DA6F8Extension extension;
@@ -897,77 +858,58 @@ void *func_151DA6F8(Vec3f *arg0, Vec3f *arg1,
                            arg12, arg16, arg17);
     }
     if (result != NULL) {
-        func_10022EC0(result->data + 0x48, &extension, 0xC);
+        func_10022EC0((TrailMotion *)result->data + 1, &extension, 0xC);
     }
     return result;
 }
 
 void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
-typedef struct {
-    f32 x;
-    u8 pad4[4];
-    f32 z;
-    u8 padC[8];
-} Game2062D0Position;
-
-typedef struct {
-    f32 magnitude;
-    u8 pad4[0x17];
-    u8 field1B;
-    u8 pad1C[4];
-    s8 field20;
-    u8 pad21[0x27];
+typedef struct Game1DA6F8Payload {
+    TrailMotion motion;
     Game1DA6F8Extension extension;
-} Game1DA938Effect;
+} Game1DA6F8Payload;
 s32 func_151DA938(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                    s32 arg5) {
     Game1DA6F8Extension *extension;
     s32 random;
     f32 position[3];
-    Game2062D0Position *base;
-    Game1DA938Effect *effect;
+    TrailMotionPoint *points;
+    Game1DA6F8Payload *payload;
 
-    base = arg0->points;
-    effect = arg0->data;
-    position[0] = base[arg0->tail].x;
+    points = arg0->points;
+    payload = arg0->data;
+    position[0] = points[arg0->tail].position.x;
     position[1] = arg4 + 2.0f;
-    position[2] = base[arg0->tail].z;
-    extension = &effect->extension;
+    position[2] = points[arg0->tail].position.z;
+    extension = &payload->extension;
     random = func_150ADA20();
     if (random & 1) {
-        func_151D9B8C(extension->kind, effect->magnitude * 3.0f * extension->scaleX,
-                       effect->field1B, arg5, position, 0x64, 0, 1, 0,
+        func_151D9B8C(extension->kind, payload->motion.width * 3.0f * extension->scaleX,
+                       payload->motion.alpha, arg5, position, 0x64, 0, 1, 0,
                        arg0->unk_0C, arg0->link.group);
     } else {
-        func_151DAB58(extension->kind, effect->magnitude * 1.1f * extension->scaleX,
-                       effect->field1B, position, 1, arg0->unk_0C, arg0->link.group);
+        func_151DAB58(extension->kind, payload->motion.width * 1.1f * extension->scaleX,
+                       payload->motion.alpha, position, 1, arg0->unk_0C, arg0->link.group);
     }
-    effect->field20 = 4;
+    payload->motion.update = 4;
     return 1;
 }
 void func_151D9FC0(u8, f32, u8, s32, f32 *, u8, s32);
 
 s32 func_151DAA88(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                   s32 arg5) {
-    typedef struct {
-        f32 x;
-        u8 pad_4[4];
-        f32 z;
-        u8 pad_C[8];
-    } Game2062D0TablePoint;
-    u8 *state;
-    Game2062D0TablePoint *table;
+    Game1DA6F8Payload *payload;
+    TrailMotionPoint *points;
     f32 position[3];
 
-    table = arg0->points;
-    state = arg0->data;
-    position[0] = table[arg0->tail].x;
+    points = arg0->points;
+    payload = arg0->data;
+    position[0] = points[arg0->tail].position.x;
     position[1] = arg4;
-    position[2] = table[arg0->tail].z;
-    func_151D9FC0(state[0x50], *(f32 *)(state + 0x4C) *
-                    (*(f32 *)state * 11.0f), state[0x1B], arg5, position,
+    position[2] = points[arg0->tail].position.z;
+    func_151D9FC0(payload->extension.kind, payload->motion.width * 11.0f * payload->extension.scaleY, payload->motion.alpha, arg5, position,
                     arg0->unk_0C, arg0->link.group);
-    state[0x20] = 4;
+    payload->motion.update = 4;
     return 1;
 }
 typedef struct Game1DAB58Packet {
@@ -991,7 +933,8 @@ typedef struct Game1DAB58Packet {
 } Game1DAB58Packet;
 
 typedef struct Game1DAB58Extension {
-    u8 phase, step;
+    u8 phase;
+    s8 step;
     u8 pad2[2];
     f32 scaleX, scaleY;
 } Game1DAB58Extension;
@@ -1004,7 +947,7 @@ void func_151DAB58(u8 arg0, f32 arg1, u8 arg2, f32 *arg3, s32 arg4, u8 arg5, s32
     Game1DAB58Extension extension;
     s32 mode;
     s32 flags;
-    register u8 *effect;
+    register BeamEffect *effect;
 
     packet.kind = D_8008FCD0[arg0]();
     if (((u8 *)&arg4)[3] != 0) {
@@ -1068,33 +1011,18 @@ void func_151DAB58(u8 arg0, f32 arg1, u8 arg2, f32 *arg3, s32 arg4, u8 arg5, s32
     effect = func_1513D2F0(&packet, D_800A4AA0, 0, 0x14, 0, 0xE,
                            flags | 2, resource, mode, 0xC, (u8)arg5, arg6);
     if (effect != 0) {
-        func_10022EC0(effect + 0x110, &extension, 0xC);
+        func_10022EC0(effect + 1, &extension, 0xC);
     }
 }
 /* Call context: func_151423D8: unique active project prototype */
 
-s32 func_151DADA0(void *arg0) {
-    typedef struct {
-        u8 unk0;
-        s8 unk1;
-        u8 pad2[0x2];
-        f32 unk4;
-        f32 unk8;
-    } Game2062D0StretchState;
-    typedef struct {
-        u8 pad[0x4C];
-        f32 unk4C;
-        f32 unk50;
-        u8 pad54[0xBC];
-        Game2062D0StretchState unk110;
-    } Game2062D0StretchEffect;
-    Game2062D0StretchEffect *a = arg0;
-    Game2062D0StretchState *m = &a->unk110;
+s32 func_151DADA0(BeamEffect *arg0) {
+    Game1DAB58Extension *extension = (Game1DAB58Extension *)(arg0 + 1);
     f32 s;
 
-    s = func_151423D8((u8)((m->unk0 += m->unk1 * D_800BE9E4) - 0x40));
-    a->unk4C = m->unk4 * s + 1.0f;
-    a->unk50 = D_800AB4B0 - m->unk8 * s;
+    s = func_151423D8((u8)((extension->phase += extension->step * D_800BE9E4) - 0x40));
+    arg0->unk_4C.x = extension->scaleX * s + 1.0f;
+    arg0->unk_4C.y = D_800AB4B0 - extension->scaleY * s;
     return 1;
 }
 typedef struct Game2062D0MeshVertex {

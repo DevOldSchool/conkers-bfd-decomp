@@ -2381,10 +2381,10 @@ void func_151C5280(void *arg0, u8 arg1, s32 arg2);
 void func_150701C4(s32 arg0) {
     func_151C5280(D_800D154C, 0xFF, 1);
 }
-void func_151C9740(u8 *arg0, u8 arg1, s32 arg2);
+void func_151C9740(struct127 *arg0, u8 arg1, s32 arg2);
 
 void func_150701F4(s32 arg0) {
-    func_151C9740((u8 *)D_800D154C, 0xFF, 1);
+    func_151C9740(D_800D154C, 0xFF, 1);
 }
 typedef struct {
     u8 type;
