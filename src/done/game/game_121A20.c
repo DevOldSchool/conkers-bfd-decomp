@@ -244,13 +244,6 @@ typedef struct GameF4DECState {
     u8 padA[2];
 } GameF4DECState;
 
-typedef struct GameF4DECChoices {
-    u8 count;
-    u8 pad1[3];
-    u8 *kinds;
-    f32 *scales;
-} GameF4DECChoices;
-
 void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
 
 /* This unit's .data section, 0x80088B20-0x80088B3C plus end-of-object padding
@@ -258,14 +251,14 @@ void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
  * reads the second D_80088B20 entry.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-GameF4DECChoices D_80088B20[] = {
+ParticleChoices D_80088B20[] = {
     { 3, { 0 }, D_800A19F0, D_800A19F8 },
     { 16, { 0 }, D_800A1A04, D_800A1A24 },
 };
 s32 (*D_80088B38[])(void) = { func_150F51BC };
 
 void func_150F4DEC(TimedEffect *arg0) {
-    GameF4DECChoices *choices;
+    ParticleChoices *choices;
     GameF4DECState *state;
     Vec3f *camera;
     Vec3f first;
@@ -300,7 +293,7 @@ void func_150F4DEC(TimedEffect *arg0) {
             choices = &D_80088B20[state->group];
             index = ((u32)func_150ADA20() % choices->count) & 0xFF;
             duration = func_150ADA68() * 10.0f + 5.0f;
-            func_150F4570(&first, &second, choices->kinds[index * 2 + 1], duration, 1.0f / duration,
+            func_150F4570(&first, &second, choices->kinds[index], duration, 1.0f / duration,
                          choices->scales[index] * (func_150ADA68() * 0.075f + 0.075f),
                          0, 0, arg0->unk_0C, arg0->link.group);
             state->pending -= 1.0f;

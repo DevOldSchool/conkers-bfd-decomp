@@ -662,13 +662,6 @@ typedef struct Game127060Emission {
 f32 func_150ADA68(void);
 void func_1514470C(struct178 *, void *);
 void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
-typedef struct GameF4DECChoices {
-    u8 count;
-    u8 pad1[3];
-    u8 *kinds;
-    f32 *scales;
-} GameF4DECChoices;
-
 typedef struct Game127060Emitter {
     u8 unk_0;
     u8 unk_1;
@@ -678,12 +671,11 @@ typedef struct Game127060Emitter {
     Game127060Emission emission;
 } Game127060Emitter;
 
-extern GameF4DECChoices D_80088B20[];
 
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
 
 void func_150FAAEC(Game127060Emitter *arg0) {
-    GameF4DECChoices *choices;
+    ParticleChoices *choices;
     Vec3f first;
     Vec3f second;
     f32 duration;
@@ -699,7 +691,7 @@ void func_150FAAEC(Game127060Emitter *arg0) {
             choices = &D_80088B20[1];
             index = (func_150ADA20() % choices->count) & 0xFF;
             duration = RAND_RANGE(30.0f, 25.0f);
-            func_150F4570(&first, &second, choices->kinds[index * 2 + 1], duration, 1.0f / duration,
+            func_150F4570(&first, &second, choices->kinds[index], duration, 1.0f / duration,
                          choices->scales[index] * RAND_RANGE(1, 1),
                          1, func_150ADA20() % 3U + 750, arg0->unk_C, arg0->unk_1);
             emission->count -= 1.0f;

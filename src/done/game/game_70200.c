@@ -311,23 +311,12 @@ void func_1504332C(u8 red, u8 green, u8 blue, u8 alpha) {
     D_800CBD62 = blue;
     D_800CBD63 = alpha;
 }
-/* game_215960's sprite record (Game215960Sprite D_80090060); unk_4 remains unresolved. */
-typedef struct Game70200TextureInfo {
-    s32 flatAssetIndex;
-    u8 unk_4[2];
-    u16 tileWidth;
-    u16 tileHeight;
-    u8 format;
-    u8 size;
-} Game70200TextureInfo;
-
 void func_10004074(s32);
 s32 func_10022EEC(void *);
 void *func_150417AC(void *, f32, f32, void *, s32, s32, s32, s32, f32, f32, s32);
 void func_150428D4(void *, s32 *, s32 *, s32 *);
 s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
-void *func_151ED430(void *, Game70200TextureInfo *, s32, s32, s32, s32, f32, s32);
-extern Game70200TextureInfo D_80090060;
+void *func_151ED430(void *, TextureSource *, s32, s32, s32, s32, f32, s32);
 
 Gfx *func_15043384(Gfx *dl) {
     /* The unit's last .data word, 0x80085CD0 (evidence: docs/evidence/data-layout/game_unit_data.md). */
@@ -404,13 +393,13 @@ Gfx *func_15043384(Gfx *dl) {
                 scale = (f32)effect->scaleByte * 0.0078125f;
                 gDPSetCombine(dl++, 0x12D225, 0xFFA7FFFF);
                 if (effect->flagsRaw & 2) {
-                    D_80090060.tileWidth = 0x10;
-                    D_80090060.tileHeight = 0x10;
+                    D_80090060.width = 0x10;
+                    D_80090060.height = 0x10;
                 }
                 if (effect->flagsRaw & 1) {
                     gDPPipeSync(dl++);
                     gDPSetEnvColor(dl++, text->primaryRed, text->primaryGreen, text->primaryBlue, text->primaryAlpha);
-                    D_80090060.flatAssetIndex = D_800859E0[index - 1].flatAssetIndex;
+                    D_80090060.image.id = D_800859E0[index - 1].flatAssetIndex;
                     dl = func_151ED430(dl, &D_80090060, text->x, text->yOrVerticalOffset, D_800859E0[index - 1].tileColumns,
                                        D_800859E0[index - 1].tileRows, scale, 0);
                     pulse = (D_800BE9AC * 2) & 0x7F;
@@ -426,21 +415,21 @@ Gfx *func_15043384(Gfx *dl) {
                 gDPPipeSync(dl++);
                 gDPSetEnvColor(dl++, text->primaryRed, text->primaryGreen, text->primaryBlue, text->primaryAlpha);
                 base = effect->flatAssetIndex;
-                D_80090060.flatAssetIndex = base;
+                D_80090060.image.id = base;
                 if (effect == &D_80085AA8) {
                     pulse = (frameCounter >> 1) % 10;
                     if (pulse >= 6) {
                         pulse = 10 - pulse;
                     }
-                    D_80090060.flatAssetIndex = base + pulse;
+                    D_80090060.image.id = base + pulse;
                 }
                 dl = func_151ED430(dl, &D_80090060, text->x, text->yOrVerticalOffset, effect->tileColumns,
                                    effect->tileRows, scale, 0);
                 gSPDisplayList(dl++, D_800859A0);
                 gDPSetOtherMode(dl++, 0x002C3F, 0x00504240);
                 if (effect->flagsRaw & 2) {
-                    D_80090060.tileWidth = 0x20;
-                    D_80090060.tileHeight = 0x20;
+                    D_80090060.width = 0x20;
+                    D_80090060.height = 0x20;
                 }
             }
             next = text->next;

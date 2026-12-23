@@ -302,7 +302,10 @@ sync, texture on, end) and `0x80090128` (texture off, end) around its copies,
 `func_151EDF4C` sets and fills the resource pointer at `0x80090138`, which
 `func_151EE184` reads, and `func_151EEBE8` stores and reads the word at
 `0x8009013C`. The block at `0x80090140` (`0x01000040`, `0x00160002`, two zero
-words) has no code or data reference, and the id lists that the word table at
+words) has no reference of its own. Its first two words are read, though, as the
+size and format of the `TextureSource` that starts at `0x8009013C`
+(`func_151ED430`, `lhu` at `0x151ED4B0` and `0x151ED4EC`), so the end of this
+section cuts that record; moving it is still open. The id lists that the word table at
 `0x80082B24` points at begin at `0x80090150`; the end is placed at `0x80090140`, the nearest
 boundary that keeps only this unit's objects. Whether the globals from
 `0x80090140` on that this unit reads belong to the same object stays open; they

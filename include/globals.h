@@ -250,6 +250,9 @@ extern void (*D_80088C38[])(void *, s32, u8);
 extern void (*D_80088C60[])(void *);
 extern void (*D_80088C64[])(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *);
 
+/* src/done/game/game_121A20.c */
+extern ParticleChoices D_80088B20[];
+
 /* src/done/game/game_13BB20.c */
 extern u8 D_80089120[];
 
@@ -257,6 +260,7 @@ extern u8 D_80089120[];
 extern s32 *D_800891BC[];
 
 /* src/done/game/game_13F9D0.c */
+extern PlacedDrawEntry **D_80089240[4];
 extern u8 **D_80089250[];
 
 /* src/done/game/game_156160.c */
@@ -621,6 +625,7 @@ extern s32 D_8008889C;
 extern u8 D_8002AC5C;
 
 /* src/game/game_215960.c */
+extern TextureSource D_80090060;
 extern s32 D_800900FC[];
 extern s32 D_8009013C;
 
@@ -1198,12 +1203,12 @@ extern u8 D_80091750[];
 extern u8 D_80091764[];
 extern s32 D_80091770[];
 extern s32 D_800917B8;
-extern u8 D_800917EC[];
-extern u8 D_800917F8[];
-extern u8 D_80091804[];
-extern u8 D_80091810[];
-extern u8 D_8009181C[];
-extern u8 D_80091828[];
+extern TextureSource D_800917EC;
+extern TextureSource D_800917F8;
+extern TextureSource D_80091804;
+extern TextureSource D_80091810;
+extern TextureSource D_8009181C;
+extern TextureSource D_80091828;
 extern u8 D_80091834[];
 extern s32 D_80091840;
 extern u8 D_8009184C[];
@@ -2320,9 +2325,9 @@ extern f32 D_800A1920;
 extern f32 D_800A1950;
 extern f32 D_800A195C;
 extern s32 D_800A19E0;
-extern u8 D_800A19F0[];
+extern u16 D_800A19F0[];
 extern f32 D_800A19F8[];
-extern u8 D_800A1A04[];
+extern u16 D_800A1A04[];
 extern f32 D_800A1A24[];
 extern f64 D_800A1A88;
 extern f64 D_800A1A90;
@@ -4204,10 +4209,10 @@ extern u8 D_800DBEAB;
 extern u8 D_800DBEAC;
 extern u8 *D_800DBEB0;
 extern f32 D_800DBEC0;
-extern u8 *D_800DBED0[4];
-extern u8 *D_800DBED4;
-extern u8 *D_800DBED8;
-extern u8 *D_800DBEDC;
+extern PlacedDrawEntry *D_800DBED0[4];
+extern PlacedDrawEntry *D_800DBED4;
+extern PlacedDrawEntry *D_800DBED8;
+extern PlacedDrawEntry *D_800DBEDC;
 extern u8 *D_800DBEE0;
 extern u8 *D_800DBEE4;
 extern u16 D_800DBEE8[];
