@@ -578,7 +578,6 @@ func_150AA814:
     .word      0x76202566                           /* "v %f" */
     .word      0x20256620                           /* " %f " */
     .word      0x25660A00                           /* "%f\n", 0 */
-.size func_150AA814, . - func_150AA814
     .word      0x00000000
 
 /* func_150AA9A0: compute the plane of the triangle and store it.
@@ -594,6 +593,11 @@ func_150AA814:
  * The extracted listing gives this span as data words; they are written
  * here as the instructions they encode. Addresses are numbers, so that the
  * object has no relocations where the report's target has none.
+ * The inventory registers this routine on its own (128 bytes). The report's
+ * reference has no size for it: the string before it makes the extractor
+ * run func_150AA814 on to 0x150AAA20 as one symbol of 524 bytes. The size
+ * directive for func_150AA814 therefore follows this routine, so that the
+ * two objects are compared symbol for symbol; no instruction depends on it.
  */
 .type func_150AA9A0, @function
 .globl func_150AA9A0
@@ -630,7 +634,7 @@ func_150AA9A0:
     swc1       $f22, -0x3DE4($at)                   /* D_800CC21C */
     jr         $ra
      nop
-.size func_150AA9A0, . - func_150AA9A0
+.size func_150AA814, . - func_150AA814
 
 /* func_150AAA20: does the triangle in $f23-$f31 touch the box?
  *   Inputs:   $f0-$f2 = hx, hy, hz; $f23-$f31 = the vertices, relative to the
