@@ -17,20 +17,28 @@ typedef struct GameF9430Actor {
 typedef struct GameF9430Emitter {
     u8 unk_00;
     u8 unk_01;
-    u8 unk_02[2];
     f32 unk_04[3];
     u8 unk_10;
     u8 unk_11;
     s16 unk_12;
     s16 unk_14;
-    u8 unk_16[2];
     f32 unk_18;
     f32 unk_1C;
     f32 unk_20;
     f32 unk_24;
     s16 unk_28;
-    u8 unk_2A[2];
 } GameF9430Emitter;
+
+/* The three ground spray emitters of func_150CBF80: kind, joint and joint-space point, the base and
+ * random part of the particle count, of the two durations and of the two sizes, and a turn of the
+ * heading. game_981E0 calls it with emitters 0, 1 and 2.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const GameF9430Emitter D_800A0640[3] = {
+    { 78, 27, { -68.0f, 0.0f, -3.0f }, 190, 65, 12, 6, 0.18f, 0.040000003f, 0.1f, 0.060000002f, -114 },
+    { 78, 27, { -68.0f, 0.0f, -3.0f }, 190, 65, 17, 6, 0.18f, 0.040000003f, 0.09f, 0.05f, -114 },
+    { 77, 27, { 0.0f, 0.0f, 40.0f }, 150, 50, 15, 8, 0.2f, 0.1f, 0.080000006f, 0.040000003f, 0 },
+};
 
 typedef struct GameF9430Spray {
     u8 unk_00;
@@ -88,11 +96,10 @@ f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_150C88D0(GameF9430RadialDesc *, s32, u8, s32);
-extern GameF9430Emitter D_800A0640[];
 
 void func_150CBF80(GameF9430Actor *arg0, u8 arg1, s32 arg2, u8 arg3) {
     Vec3f position;
-    GameF9430Emitter *entry;
+    const GameF9430Emitter *entry;
     f32 red;
     f32 green;
     f32 blue;

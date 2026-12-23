@@ -49,7 +49,7 @@ void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 arg2) {
     if (classification == 0x63) {
         return 0;
     }
-    if (D_800A3FE6[classification * 0x10] == 2) {
+    if (D_800A3FD8[classification].variant == 2) {
         return 0;
     }
     func_1516962C(0x28, arg0, 0x16);
@@ -68,7 +68,7 @@ void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 arg2) {
     packet.field2B = 8;
     packet.field2C = -1;
     packet.field2D = 7;
-    if (D_800A3FE6[classification * 0x10] == 1) {
+    if (D_800A3FD8[classification].variant == 1) {
         flag[0] = 1;
     } else {
         flag[0] = 0;

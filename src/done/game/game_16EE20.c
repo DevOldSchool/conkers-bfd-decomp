@@ -15,6 +15,33 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
  */
 
+/* The six ids that func_151420F8 looks for on a character.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s32 D_800A5200[6] = { 0x402E, 0x402F, 0x4030, 0x4031, 0x4032, 0x4033 };
+
+/* A second run, after the unit's first switch tables in the ROM: the zero vector that 39 other units
+ * copy or pass (this unit does not read it; it stands in one object with the table after it), and
+ * the height of a quarter circle, sqrt(1 - (i / 100)^2) for i from 0 to 100 and a last 0, which
+ * func_15145A0C reads.
+ */
+const Vec3f D_800A5480 = { 0.0f, 0.0f, 0.0f };
+const f32 D_800A548C[102] = {
+    1.0f, 0.99995f, 0.9998f, 0.99955f, 0.9992f, 0.998749f, 0.998198f, 0.997547f,
+    0.996795f, 0.995942f, 0.994987f, 0.993932f, 0.992774f, 0.991514f, 0.990152f, 0.988686f,
+    0.987117f, 0.985444f, 0.983667f, 0.981784f, 0.979796f, 0.977701f, 0.9755f, 0.973191f,
+    0.970773f, 0.968246f, 0.965609f, 0.96286f, 0.96f, 0.957027f, 0.953939f, 0.950737f,
+    0.947418f, 0.943981f, 0.940425f, 0.93675f, 0.932952f, 0.929032f, 0.924987f, 0.920815f,
+    0.916515f, 0.912086f, 0.907524f, 0.902829f, 0.897998f, 0.893029f, 0.887919f, 0.882667f,
+    0.877269f, 0.871723f, 0.866026f, 0.860175f, 0.854166f, 0.847998f, 0.841665f, 0.835165f,
+    0.828493f, 0.821645f, 0.814617f, 0.807403f, 0.8f, 0.792402f, 0.784602f, 0.776595f,
+    0.768375f, 0.759934f, 0.751266f, 0.742361f, 0.733212f, 0.72381f, 0.714143f, 0.704202f,
+    0.693974f, 0.683448f, 0.672607f, 0.661438f, 0.649924f, 0.638044f, 0.62578f, 0.613107f,
+    0.600001f, 0.58643f, 0.572364f, 0.557764f, 0.542587f, 0.526784f, 0.510295f, 0.493053f,
+    0.474975f, 0.455962f, 0.435891f, 0.41461f, 0.39192f, 0.367561f, 0.341176f, 0.312252f,
+    0.280002f, 0.243107f, 0.199001f, 0.141072f, 0.001145f, 0.0f,
+};
+
 #if !defined(G_GEOMETRYMODE) || G_GEOMETRYMODE != 0xD9
 /* IDO treats #error and negative array bounds as warnings. */
 struct ConkerRequiresRetailGbi { int geometry_command_must_be_0xd9 : -1; };

@@ -319,10 +319,10 @@ void *func_151B09BC(Game1DD500Owner *arg0, u8 *arg1, s16 arg2, u8 arg3, s32 arg4
     if (classification == 0x63) {
         return NULL;
     }
-    if (D_800A3FE6[classification * 0x10] == 2) {
+    if (D_800A3FD8[classification].variant == 2) {
         return NULL;
     }
-    if (D_800A3FE6[classification * 0x10] == 1) {
+    if (D_800A3FD8[classification].variant == 1) {
         packet.kind = 1;
     } else {
         packet.kind = 0;

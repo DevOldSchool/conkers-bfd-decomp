@@ -11,6 +11,159 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_reconciled_empty_stub_splits.md
  */
 
+typedef struct Game20F9A0SpawnConfig {
+    f32 scale;
+    s8 yOffset;
+    u8 model;
+    u8 appearance;
+    u8 pad7;
+} Game20F9A0SpawnConfig;
+
+typedef struct Game20BDA0Entry {
+    s16 unk0;
+    s16 unk2;
+    s8 unk4;
+    s8 team;
+    s8 unk6;
+    s8 unk7;
+    s8 unk8;
+    s8 unk9;
+} Game20BDA0Entry;
+
+typedef struct Game20BDA0Teams {
+    s8 teams;
+    s8 minPlayers;
+    s8 maxPlayers;
+    s8 teamSize;
+    s8 minPlayersLarge;
+    s8 maxPlayersLarge;
+    s8 teamSizeLarge;
+    s8 otherTeamSize;
+    s8 colors[4];
+} Game20BDA0Teams;
+
+typedef struct {
+    s16 value;
+    s8 alternate;
+    s8 selected;
+} Game20F9A0Selection;
+
+typedef struct Game20F9A0Sound {
+    u16 start;
+    u16 stop;
+} Game20F9A0Sound;
+
+typedef struct Game20F9A0SpawnPosition {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 angle;
+    u8 pad7;
+} Game20F9A0SpawnPosition;
+
+/* Tables of the multiplayer menus, in three runs; the format strings that stand between and after
+ * them in the ROM are not defined here.
+ *
+ * First run: the order of the pages (func_151E50C8, func_151E6C1C), the 22 playable characters
+ * (func_151E7F60, func_151E2834), ten team colours of three bytes each (func_151E1744; game_BC510
+ * reads them too), the option menu script (func_151E3344), the 13 rule sets, the five team layouts
+ * they select, player limits, match flags and the two selection lists (func_151E1214, func_151E2834,
+ * func_151E4314, func_151E43DC).
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800AB570[10] = { 0, 5, 3, 1, 4, 6, 2, 7, 8, 9 };
+const Game20F9A0SpawnConfig D_800AB57C[22] = {
+    { 0.07f, 0, 128, 4, 0 },
+    { 0.08f, 0, 176, 37, 0 },
+    { 0.07f, 0, 117, 3, 0 },
+    { 0.08f, 0, 177, 38, 0 },
+    { 0.07f, 0, 59, 1, 0 },
+    { 0.07f, 0, 152, 2, 0 },
+    { 0.07f, 0, 136, 11, 0 },
+    { 0.055f, 0, 144, 12, 0 },
+    { 0.055f, 0, 144, 13, 0 },
+    { 0.055f, 0, 144, 14, 0 },
+    { 0.046f, -1, 83, 9, 0 },
+    { 0.07f, 0, 156, 24, 0 },
+    { 0.055f, 3, 155, 35, 0 },
+    { 0.055f, 3, 154, 36, 0 },
+    { 0.055f, 0, 144, 15, 0 },
+    { 0.07f, 0, 0, 0, 0 },
+    { 0.07f, 0, 150, 16, 0 },
+    { 0.07f, 0, 157, 32, 0 },
+    { 0.07f, 0, 159, 33, 0 },
+    { 0.07f, 0, 160, 34, 0 },
+    { 0.07f, 0, 178, 39, 0 },
+    { 0.07f, 0, 180, 40, 0 },
+};
+const u8 D_800AB62C[30] = {
+    255, 55, 55, 32, 85, 255, 120, 255, 22, 255, 177, 30,
+    255, 255, 255, 64, 64, 255, 255, 255, 255, 255, 255, 255,
+    255, 255, 255, 255, 255, 255,
+};
+const s8 D_800AB64C[61] = {
+    2, 3, 4, 5, 6, 127, -53, 123, -61, 125, -64, 126,
+    10, 126, -55, 122, -54, 126, 13, 14, 15, -1, -19, 21,
+    22, 25, 23, 24, 26, 27, 127, 2, 28, 4, 29, 9,
+    124, -56, 127, 31, 32, 33, -6, 35, 36, 37, 38, 39,
+    -57, 127, -65, 122, -62, 43, 44, -1, -17, -1, -16, -63,
+    127,
+};
+const Game20BDA0Entry D_800AB68C[13] = {
+    { 22, 26, 0, 0, 0, 0, 1, 0 },
+    { 22, 36, 1, -8, 1, 1, 8, 0 },
+    { 22, 63, 3, 4, 5, 5, 9, 0 },
+    { 43, 45, 4, -1, -1, -1, 3, 0 },
+    { 47, 52, 4, -2, -1, -1, 3, 0 },
+    { 45, 48, 4, -3, -1, -1, 3, 0 },
+    { 41, 26, 4, -4, -1, -1, 1, 0 },
+    { 39, 63, 4, -5, -1, -1, 3, 0 },
+    { 22, 43, 5, 2, 3, 4, 4, 0 },
+    { 43, 45, 6, 3, 2, 3, 4, 0 },
+    { 45, 48, 7, 3, 4, 2, 4, 0 },
+    { 35, 51, 8, -6, -1, -2, 11, 0 },
+    { 37, 51, 9, -6, -1, -2, 11, 0 },
+};
+const Game20BDA0Teams D_800AB710[5] = {
+    { 4, 0, 8, 2, 0, 4, 1, 0, { 0, 1, 2, 3 } },
+    { 2, 4, 8, 2, 4, 4, 2, 0, { 0, 1, -1, -1 } },
+    { 2, 0, 12, 8, 0, 12, 8, 2, { 9, 5, -1, -1 } },
+    { 2, 0, 12, 8, 0, 4, 2, 0, { 4, 5, -1, -1 } },
+    { 2, 0, 12, 8, 0, 8, 2, 2, { 7, 8, -1, -1 } },
+};
+const s8 D_800AB74C[2][4] = { { 10, 8, 4, 4 }, { 8, 4, 4, 4 } };
+const s32 D_800AB754[10] = {
+    0x3001C, 0x3404C, 0x36008, 0x7000C, 0x3004C, 0x50008, 0x3000C, 0x70008, 0x10084, 0x10084,
+};
+const s16 D_800AB77C[10] = { 0x15, 0xC14, 0x1C, 0x4014, 0xC14, 0x54, 0x114, -0x5FEC, 0x94, 0x94 };
+const s16 D_800AB790[10] = { 0x100, 0, 0xB, 0x300, 0, 0x21, 0, 0, 0x100, 0x140 };
+const Game20F9A0Selection D_800AB7A4[6] = { { 26, 1, 1 }, { 36, 1, 1 }, { 45, 1, 3 }, { 43, 1, 2 }, { 48, 3, 4 }, { 63, 1, 3 } };
+const Game20F9A0Selection D_800AB7BC[6] = { { 26, 2, 3 }, { 36, 2, 2 }, { 48, 1, 5 }, { 45, 2, 4 }, { 43, 4, 3 }, { 63, 2, 4 } };
+
+/* Second run: the number of scenes in each of the nine chapters (func_151DF1BC). */
+const s8 D_800AB804[9] = { 4, 9, 10, 9, 5, 10, 5, 14, 5 };
+
+/* Third run: the camera travel sounds of the two menu layouts (func_151E6C1C) and the four places
+ * where a chosen character stands (func_151E7F60).
+ */
+const Game20F9A0Sound D_800AB908[6] = { { 40, 41 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 } };
+const Game20F9A0Sound D_800AB920[8] = {
+    { 41, 40 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+};
+const Game20F9A0SpawnPosition D_800AB940[4] = {
+    { -30, -5, -52, 201, 0 },
+    { -9, -5, -52, 192, 0 },
+    { 11, -5, -52, 192, 0 },
+    { 32, -5, -52, 179, 0 },
+};
+
 void func_10022D10(void *, s32);
 void func_10023D20(void *, s32);
 s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
@@ -1109,18 +1262,6 @@ void func_151DFF38(void) {
 }
 
 void func_151E22BC(void);
-typedef struct Game20BDA0Entry {
-    s16 unk0;
-    s16 unk2;
-    s8 unk4;
-    s8 team;
-    s8 unk6;
-    s8 unk7;
-    s8 unk8;
-    s8 unk9;
-} Game20BDA0Entry;
-
-extern Game20BDA0Entry D_800AB68C[];
 s8 D_800E0BE0[23];
 
 void func_151E0424(void) {
@@ -1240,7 +1381,7 @@ void func_151E0424(void) {
             if (D_8008FE2C == 0) {
                 D_800E0A96 = 4;
                 D_800E0BE0[0] = D_8008FDD4->cursor;
-                team = D_800AB691[D_8008FDD4->rules * 10];
+                team = D_800AB68C[D_8008FDD4->rules].team;
                 if (team < 0) {
                     // RULE-EXCEPTION: shift stride, (-team - 1) * 4 moves li t7,2 (reference 0x151E092C) and scores 960; (-1 - team) * 4 scores 1150
                     D_800E0B90[0] = D_8008FEC4[(-team - 1) << 2];
@@ -1266,7 +1407,7 @@ void func_151E09DC(void) {
     func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
     func_15042D94(0x94, 0x7E, 1, D_800AB850, 0x1A);
     func_15042D78(0x81);
-    sp24 = D_800AB754[D_800AB690[D_8008FDD4->rules * 10]];
+    sp24 = D_800AB754[D_800AB68C[D_8008FDD4->rules].unk4];
     if (D_800E0A96 == 0) {
         D_8008FDD4->buttons &= 0xFFDF;
         var_v1 = D_800E0A95 - (D_800BE9E4 << 5);
@@ -1477,7 +1618,7 @@ void func_151E4314(void);
 
 void func_151E1214(void) {
     s32 alpha;
-    s8 *limits;
+    const s8 *limits;
     s32 limit;
     s32 i;
     s32 x;
@@ -1500,7 +1641,7 @@ void func_151E1214(void) {
         D_800E0A95 = alpha;
     }
     func_1504332C(0xFF, 0xFF, 0xFF, alpha);
-    limits = D_800AB74C[D_8008FEE4[-D_800AB690[D_8008FDD4->rules * 10 + 1] - 1]];
+    limits = D_800AB74C[D_8008FEE4[-D_800AB68C[D_8008FDD4->rules].team - 1]];
     limit = *(limits - 1 + D_8008FE40);
     for (i = 0; i < D_8008FE40; i++) {
         if (D_8008FE44[i] >= 0) {
@@ -1538,7 +1679,7 @@ void func_151E1214(void) {
         D_800E0B94 = 7;
         D_8008FD74 = 8;
         func_10010F30(0x500, 0x7D00, 0x40, 0, 0);
-        if (D_800AB690[D_8008FDD4->rules * 10 + 2] == -1) {
+        if (D_800AB68C[D_8008FDD4->rules].unk6 == -1) {
             D_800E0A88 = func_151E2834;
         } else {
             D_800E0A88 = func_151E4314;
@@ -1561,29 +1702,16 @@ void func_151E1214(void) {
     }
     D_8008FDD4->buttons &= 0xFFDF;
 }
-typedef struct Game20BDA0Teams {
-    s8 teams;
-    s8 minPlayers;
-    s8 maxPlayers;
-    s8 teamSize;
-    s8 minPlayersLarge;
-    s8 maxPlayersLarge;
-    s8 teamSizeLarge;
-    s8 otherTeamSize;
-    s8 colors[4];
-} Game20BDA0Teams;
-
 typedef struct Game20BDA0Offsets {
     s8 offsets[4];
 } Game20BDA0Offsets;
 
 s32 func_151E24F0(s32 *);
 Game20BDA0Offsets D_8008FF34 = { { -12, -12, -12, -12 } };
-extern Game20BDA0Teams D_800AB710[];
 void func_151E1744(void) {
     s32 alpha;
     s32 i;
-    Game20BDA0Teams *entry;
+    const Game20BDA0Teams *entry;
     s8 minPlayers;
     s8 maxPlayers;
     s32 picks[4];
@@ -1626,7 +1754,7 @@ void func_151E1744(void) {
         D_800E0A95 = alpha;
     }
     func_1504332C(0xFF, 0xFF, 0xFF, alpha);
-    entry = &D_800AB710[D_800AB690[D_8008FDD4->rules * 10 + 1]];
+    entry = &D_800AB710[D_800AB68C[D_8008FDD4->rules].team];
     other = entry->otherTeamSize;
     D_800E0BB0 = entry->teams;
     D_800E0BC8[0] = entry->colors[0];
@@ -1845,7 +1973,7 @@ void func_151E22BC(void) {
     MatchSettings *record;
     s32 index;
 
-    index = D_800AB690[D_8008FDD4->rules * 10];
+    index = D_800AB68C[D_8008FDD4->rules].unk4;
     record = &D_80082BBC[index];
     if (record->botLevel >= 5) {
         record->botLevel = 4;
@@ -1899,7 +2027,7 @@ void func_151E2404(void) {
     MatchSettings *record;
     s32 index;
 
-    index = D_800AB690[D_8008FDD4->rules * 10];
+    index = D_800AB68C[D_8008FDD4->rules].unk4;
     record = &D_80082BBC[index];
     record->unk_00 = 0;
     record->lives = D_800E0BE0[2];
@@ -1944,7 +2072,7 @@ s32 func_151E24F0(s32 *arg0) {
         D_800E0BCE[0] = 0;
         D_800E0BCE[1] = 0;
     }
-    if (D_800AB694[D_8008FDD4->rules * 10] == 8) {
+    if (D_800AB68C[D_8008FDD4->rules].unk8 == 8) {
         mask = 0;
         count = 0;
         if (D_800E0BE0[14] != 0) {
@@ -2000,17 +2128,10 @@ s32 func_151E24F0(s32 *arg0) {
 }
 
 
-typedef struct Game20F9A0SpawnConfig {
-    f32 scale;
-    s8 yOffset;
-    u8 model, appearance, pad7;
-} Game20F9A0SpawnConfig;
-
 void func_15017790(void);
 void func_151E7EF8(void);
 void func_1501C730(s32, s32, s32, s32, s32);
 void func_100226F0(void *, u32);
-extern Game20F9A0SpawnConfig D_800AB57C[];
 
 void func_151E2834(void) {
     s32 i;
@@ -2021,7 +2142,7 @@ void func_151E2834(void) {
     s32 count;
     s32 mask;
     s32 slot;
-    Game20BDA0Entry *mode;
+    const Game20BDA0Entry *mode;
     s32 used;
 
     mode = &D_800AB68C[D_8008FDD4->rules];
@@ -2664,21 +2785,14 @@ void func_151E4264(void) {
         D_8008FD74 = 8;
     }
 }
-typedef struct {
-    s16 value;
-    s8 alternate;
-    s8 selected;
-} Game20F9A0Selection;
-
 void func_1501D348(s32, s32, s32, s32, s32);
-extern Game20F9A0Selection D_800AB7A4[];
 
 void func_151E4314(void) {
-    Game20F9A0Selection *entry;
+    const Game20F9A0Selection *entry;
     s8 index;
     s8 choice;
 
-    index = D_800AB692[D_8008FDD4->rules * 10];
+    index = D_800AB68C[D_8008FDD4->rules].unk6;
     if (index >= 0) {
         entry = &D_800AB7A4[index];
         if (D_800E0C00[0] != 0) {
@@ -2696,7 +2810,6 @@ void func_151E4314(void) {
     }
 }
 void func_151E557C(void);
-extern Game20F9A0Selection D_800AB7BC[];
 
 
 
@@ -2718,13 +2831,13 @@ void func_151E43DC(void) {
     s8 ready;
     s8 joined;
     s8 cur;
-    Game20F9A0Selection *entry;
+    const Game20F9A0Selection *entry;
     s8 index;
     s32 j;
     static s8 D_8008FF3C = 0;
 
     if (D_8008FD80 == 1) {
-        index = D_800AB693[D_8008FDD4->rules * 10];
+        index = D_800AB68C[D_8008FDD4->rules].unk7;
         entry = &D_800AB7BC[index];
         choice = entry->alternate;
         if (D_8008FDD4->rules == 0) {
@@ -2762,7 +2875,7 @@ void func_151E43DC(void) {
         if (D_8008FD80 == 4) {
             D_800DBFF0->movementMode = 0x80000;
         }
-        if (D_800AB691[D_8008FDD4->rules * 10] < 0) {
+        if (D_800AB68C[D_8008FDD4->rules].team < 0) {
             if (D_8008FDD4->rules == 11 || D_8008FDD4->rules == 12) {
                 y = 0x48;
                 for (i = 0; i < D_8008FD88; i++) {
@@ -3668,11 +3781,6 @@ u8 D_8008FF88[8] = { 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18 };
 f32 D_8008FF90[8] = { 0.012f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f };
 u8 D_8008FFB0[2][6] = { { 0x01, 0xFF, 0x04, 0x06, 0x08, 0x03 }, { 0xFF, 0xFF, 0xFF, 0xFF, 0x09, 0x05 } };
 
-typedef struct Game20F9A0Sound {
-    u16 start;
-    u16 stop;
-} Game20F9A0Sound;
-
 typedef struct Game20F9A0Lamp {
     u8 unk_00[0x6E];
     u8 visible;
@@ -3685,8 +3793,6 @@ f32 func_15047D60(f32);
 f32 func_150497E0(f32 *, s32, f32);
 s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086D48(s32);
-extern Game20F9A0Sound D_800AB908[];
-extern Game20F9A0Sound D_800AB920[];
 
 void func_151E6C1C(s32 arg0) {
     struct108 *camera;
@@ -3706,7 +3812,7 @@ void func_151E6C1C(s32 arg0) {
     f32 zs[16];
     s8 path[16];
     u8 *stops;
-    Game20F9A0Sound *sounds;
+    const Game20F9A0Sound *sounds;
     PathNode *node;
     PathNode *cur;
     Game20F9A0Lamp *lamp;
@@ -4101,11 +4207,6 @@ void func_151E7EF8(void) {
         *(s32 *)(u32)D_10003330 = 0;
     }
 }
-typedef struct Game20F9A0SpawnPosition {
-    s16 x, y, z;
-    u8 angle, pad7;
-} Game20F9A0SpawnPosition;
-
 void func_15060F28(u8 *, s32);
 s32 func_15083E0C(u8);
 void *func_10003C40(s32, s32, s32, s32);
@@ -4113,13 +4214,12 @@ void func_100226F0(void *, u32);
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 void func_15083384(void *, s32);
 void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
-extern Game20F9A0SpawnPosition D_800AB940[];
 
 void func_151E7F60(s32 arg0, s32 arg1) {
     s32 objectId;
     s32 descriptorId;
     SpawnRecord *descriptor;
-    Game20F9A0SpawnPosition *position;
+    const Game20F9A0SpawnPosition *position;
     s32 model;
     s32 positionId;
     struct127 *actor;

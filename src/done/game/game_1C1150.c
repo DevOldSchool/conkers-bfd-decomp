@@ -216,7 +216,7 @@ void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
         func_1504715C(scratch, arg1);
         slot = func_15134070(arg1);
         if (slot != 0x63) {
-            kind = D_800A3FE6[slot * 0x10];
+            kind = D_800A3FD8[slot].variant;
             if (kind != 2) {
                 *(Vec3f *)packet.position = position;
                 packet.field14 = 6.7f;

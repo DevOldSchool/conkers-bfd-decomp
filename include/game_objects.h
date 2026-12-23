@@ -465,8 +465,8 @@ typedef struct ZoneSet {
 } ZoneSet;
 
 /*
- * Saved multiplayer settings; D_80082BBC points to the ten records in the save block at D_800BE2F0. D_800AB690 gives
- * the record of each set of rules; several can share one.
+ * Saved multiplayer settings; D_80082BBC points to the ten records in the save block at D_800BE2F0. D_800AB68C[rules].unk4
+ * gives the record of each set of rules; several can share one.
  */
 typedef struct MatchSettings {
     u8 unk_00;
