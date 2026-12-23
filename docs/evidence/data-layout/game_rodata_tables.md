@@ -1,0 +1,70 @@
+# US GAME unit-owned constant tables
+
+[Data layout index](README.md)
+
+These units define the `const` tables at the start of their `.rodata`, beside
+the literal pools and switch tables they already owned. Values are the
+checksum-validated US ROM's.
+
+## Order inside one object
+
+IDO 5.3 (`-O2 -g3 -mips2`, the project flags) writes one `.rodata` section per
+object in this order:
+
+1. `const` definitions, `static const` locals and string literals, in source
+   order;
+2. every float literal and switch table, in function order.
+
+A test source with a file-scope `const f32[3]`, string arguments, a switch, a
+`const u8[5]`, a `static const u8[2]` and a function-scope `static const f32[2]`
+gives exactly that order, whatever function each item stands in. Two rules
+follow for the GAME data image, which holds every object's `.rodata` in link
+order:
+
+- a table between two placed literal pools belongs to the unit whose pool
+  follows it, or to a unit linked between the two that has no pool; and
+- a table after a unit's last literal is not that unit's.
+
+Inside an object the tables and literals follow each other on their own
+alignment, at most 8 bytes. Eight or more zero bytes that reach a 16-byte
+boundary, and that no table can hold as values, therefore mark the end of an
+object. The absence of such a gap proves nothing: some objects are packed on
+4-byte boundaries ([game_rodata_word_packing.md](game_rodata_word_packing.md)).
+
+## Tables
+
+| Unit | Extent | Payload | Objects |
+| --- | --- | --- | --- |
+| `game_305D0` | `0x80091D20`-`0x800959C4` | 15,524 | 7,762 `u16` stored asset sizes |
+| `game_AC030` | `0x8009B8B0`-`0x8009BD08` | 1,112 | 70 animation frames, 33 frame sequences, 11 byte strings and their lengths, then the switch table and literals it already owned |
+| `game_AE1D0` | `0x8009BD30`-`0x8009CBE0` | 3,760 | 23 model entries, twelve collision-sphere lists, their counts, two literals |
+
+`game_305D0`: `func_15003570` walks `D_80091D20` with `i < 0x1E52` and adds each
+size to the ROM address `D_1A37E0`. The assets are packed at byte addresses; for an
+odd one the function reads from the even address below it and skips a byte.
+The count gives the end, `0x800959C4`; the next 12 bytes are zero up to `game_30E90`'s
+first literal at `0x800959D0`. `game_2DF70`, linked before, ends its `.rodata`
+with switch tables at `0x80091A50`-`0x80091AEC`, so the table is not its own, and
+`game_30E90` reads nothing here. `game_139FC0` also reads the sizes; it links
+much later and uses the header's `extern`. `0x80091AF0`-`0x80091D1F` holds two
+`s32` tables that only `game_2DF70` reads, but they follow its switch tables, so by
+the order above they are not its own. They stay unassigned.
+
+`game_AE1D0`: only this unit reads the extent, by code or through its own sphere
+list table at `0x80086C60`. `game_AD6B0`'s table ends at `0x8009BD24`, `game_AD9B0`, linked
+between, has no reference to the extent, and this
+unit's first entry is on the next 16-byte boundary. `func_1508108C` searches 23
+(`0x17`) entries, which end where the first sphere list starts. Each list
+ends where the next starts, after at most two zero alignment bytes. The counts in
+`D_8009CBCC` are the lengths of the lists in `D_80086C60`'s order.
+`func_15080D20` loads the degree-to-radian factor at `0x8009CBD8` and
+`0x8009CBDC`, one literal per use, and `game_AEB40`'s pool starts at
+`0x8009CBE0`.
+
+`game_AC030`: only this unit reads the extent, by code or through its pointer
+tables at `0x80086BA0` and `0x80086C24`. The frames end where the first
+sequence starts. Each sequence ends with frame 0, and `D_8009BBF0` gives the
+length of each byte string. The last length is at `0x8009BBFA`; one alignment
+byte precedes the unit's switch table. No code reads `unk_5` of a frame, though some
+frames set it. `game_AB760`, linked before, has one literal at `0x8009B8A0`;
+the 12 zero bytes after it reach the boundary where the frames start.
