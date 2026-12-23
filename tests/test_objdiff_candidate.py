@@ -209,6 +209,23 @@ class ComparisonCopyTests(unittest.TestCase):
         self.assertEqual(set(proof), {'.text', '.rodata'})
         self.assertTrue(all(p['raw_and_canonical_match_runtime'] for p in proof.values()))
 
+    def test_only_externals_that_a_relocation_uses_need_an_address(self):
+        obj = c.Elf(self.raw)
+        unused = c.add_labels(self.raw, [('D_UNUSED', 0, 0, 0x10, 0, 0)])
+        self.raw_path.write_bytes(unused)
+        path = self.directory / 'canonical.o'
+        path.write_bytes(c.canonicalize(unused, BASES)[0])
+        proof = c.verify_linked_copies(self.raw_path, path, self.runtime, BASES, self.directory / 'proof')
+        self.assertTrue(all(p['raw_and_canonical_match_runtime'] for p in proof.values()))
+        # The same symbol is refused once a relocation points at it.
+        used = bytearray(unused)
+        header = obj.headers[obj.names.index('.rel.text')]
+        info = struct.unpack_from('>I', used, header[4] + 4)[0]
+        struct.pack_into('>I', used, header[4] + 4, len(obj.symbols) << 8 | info & 255)
+        self.raw_path.write_bytes(used)
+        with self.assertRaisesRegex(c.AnnotationError, 'unresolved comparison-copy external: D_UNUSED'):
+            c.verify_linked_copies(self.raw_path, path, self.runtime, BASES, self.directory / 'refused')
+
     def test_object_without_anonymous_references_is_unchanged(self):
         obj = c.Elf(self.raw)
         rel = obj.names.index('.rel.text')
