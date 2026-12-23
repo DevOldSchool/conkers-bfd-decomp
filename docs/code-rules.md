@@ -124,13 +124,14 @@ types, described after the list. The checker accepts an `extern` only when it
 has verified all of this from the files it reads:
 
 - It has read every `.c` and `.h` file of `src/` and `include/`. A run over part
-  of `src/` accepts nothing. SDK headers under `lib/` are not read.
+  of `src/` accepts nothing. SDK headers and library sources under `lib/` are
+  not read.
 - The declared type is a struct or union whose body stands at file scope in
   the same `.c` file, named directly or through typedefs of that file, or a
   pointer to or an array of one. Scalars, enums, functions and types from
   headers do not qualify; for function pointers see below.
-- The struct is not another type in disguise: a wrapper around one scalar or
-  one type from elsewhere, a union of members of one type, or a copy of a
+- The struct is not another type in disguise: a wrapper around one scalar, one
+  pointer or one type that another file names, a union of members of one type, or a copy of a
   header's type with the same member types and names. A struct around an array
   of several elements, such as `{ s32 values[4]; }`, does qualify.
 - No other file names the type, its tag or a typedef on the way to it.
@@ -139,6 +140,10 @@ has verified all of this from the files it reads:
   or defines. The checker works with the least size it can prove: an array whose
   bound is missing or not one plain number counts as one element, and a type it
   cannot size counts as nothing.
+- The address of the global is known. A name that does not state one is refused,
+  because it cannot be compared with the others.
+- No `name = 0x...;` line of `config/game/us-sdk.ld` gives a symbol an address
+  inside the global: the libraries use those symbols.
 - The unit declares the global `extern` once, at file scope, and no macro of the
   unit replaces it or the type. The unit may also define the global.
 - No file pastes tokens with `##`, which could build the name.
@@ -147,7 +152,8 @@ A file names a word when the word stands anywhere in it outside a comment, also
 in code the preprocessor drops, so a second unit that starts to use the global
 or the type brings the finding back. The generated assembly of a `GLOBAL_ASM`
 function counts for its unit when it is there; the summary says how many of
-these files were not. Other assembly is not read.
+these files were not. Other assembly is not read, and a name in another file
+whose address is not known cannot be compared by address.
 
 **Callback types.** An `extern` whose type is a callback type of the unit is
 accepted under the same conditions, with the callback type in the place of the

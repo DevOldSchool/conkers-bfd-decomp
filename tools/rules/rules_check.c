@@ -2682,6 +2682,11 @@ has verified all of this itself:
     0x800DD478).  The size is a lower bound: an array whose bound is not one
     plain number counts as one element and a type the tool cannot size as
     nothing;
+  - the address of the global is known: a name that states none cannot be
+    compared with the others;
+  - the linker file LINKER_FILE gives no name and no address inside the global
+    to a symbol: those symbols are used by the library sources under lib/, which
+    are not read;
   - it does not lie inside a global another file declares or defines, sized the
     same way (code the preprocessor drops is not looked at here);
   - this unit declares the global `extern` once and renames neither it nor the
@@ -2692,7 +2697,8 @@ has verified all of this itself:
 the preprocessor drops as well, so a declaration, a definition, a macro or a
 parked candidate in a second file brings the finding back.  The assembly of a
 `GLOBAL_ASM` function counts for the unit that includes it when the file exists
-(it is generated and not in the repository).  Other assembly is not read.
+(it is generated and not in the repository).  Other assembly is not read.  A
+name in another file whose address is not known cannot be compared either.
 
 ===============================================================================
 */
@@ -2707,6 +2713,11 @@ typedef struct word_s {
 
 static word_t *words[WORD_BUCKETS];
 static int     unreadAssembly;      /* GLOBAL_ASM files that could not be opened */
+
+#define LINKER_FILE "config/game/us-sdk.ld"
+#define LINKER_UNIT 0x7fffffff      /* stands for LINKER_FILE where a word has a file */
+
+static int     unreadLinkerFile;
 
 /*
 ================
@@ -2932,6 +2943,49 @@ static void ReadAssemblyWords( void ) {
 
 /*
 ================
+ReadLinkerWords
+
+Each `name = 0x...;` line of LINKER_FILE names the symbol and its address.
+================
+*/
+static void ReadLinkerWords( void ) {
+    char *source = ReadFile( LINKER_FILE );
+    char *line;
+    char *next;
+
+    if ( !source ) {
+        unreadLinkerFile = 1;
+        return;
+    }
+    // blank the comments, so that a line inside one is no assignment
+    for ( line = source; ( line = strstr( line, "/*" ) ) != NULL; ) {
+        char *end = strstr( line + 2, "*/" );
+
+        end = end ? end + 2 : line + strlen( line );
+        for ( ; line < end; line++ ) {
+            *line = *line == '\n' ? '\n' : ' ';
+        }
+    }
+    for ( line = source; line; line = next ) {
+        char          name[256];
+        char          key[10];
+        unsigned long address;
+
+        next = strchr( line, '\n' );
+        if ( next ) {
+            *next++ = '\0';
+        }
+        if ( sscanf( line, " %255[A-Za-z0-9_] = 0x%lx ;", name, &address ) == 2 ) {
+            AddWord( name, strlen( name ), LINKER_UNIT );
+            sprintf( key, "@%08lX", address & 0xFFFFFFFFul );
+            AddWord( key, 9, LINKER_UNIT );
+        }
+    }
+    free( source );
+}
+
+/*
+================
 OtherFile
 
 A file other than unitIndex that names the word, or NULL.
@@ -2945,6 +2999,9 @@ static const char *OtherFile( const char *text, int unitIndex ) {
         return NULL;
     }
     other = word->first != unitIndex ? word->first : word->second;
+    if ( other == LINKER_UNIT ) {
+        return LINKER_FILE;
+    }
     return other >= 0 ? units[other].path : NULL;
 }
 
@@ -3574,11 +3631,101 @@ static int IsUnionOfOneType( const unit_t *unit, int open ) {
 
 /*
 ================
+MemberShape
+
+Whether the declaration from first to the ';' end makes its declarator `name`
+(the only one when NULL) an array of several elements or a pointer.  In
+`(*name[4])(void)` only the bounds next to the name count; those after the
+group describe the target.  A typedef of this unit that is a pointer makes the
+member one; the bounds in a typedef are not counted.
+================
+*/
+static void MemberShape( const unit_t *unit, int first, int end, const char *name, int depth, int *isPointer,
+    int *isArray ) {
+    int isFunction = 0;
+    int start = -1;
+    int i = first;
+    int declarator;
+    int grouped;
+
+    *isPointer = 0;
+    *isArray = 0;
+    // the type
+    while ( i < end && IsQualifier( &unit->tokens[i] ) ) {
+        i = NextCode( unit, i );
+    }
+    if ( i < end && ( Is( &unit->tokens[i], "struct" ) || Is( &unit->tokens[i], "union" ) ) ) {
+        i = NextCode( unit, i );
+        if ( i < end && unit->tokens[i].kind == TOK_IDENT ) {
+            i = NextCode( unit, i );
+        }
+        if ( i < end && Is( &unit->tokens[i], "{" ) ) {
+            i = NextCode( unit, MatchClose( unit, i ) );
+        }
+    } else if ( i < end ) {
+        start = depth < 16 ? FindTypedef( unit, unit->tokens[i].text, &isFunction ) : -1;
+        first = i;
+        i = NextCode( unit, i );
+    }
+
+    // the declarators, up to the one asked for
+    while ( i < end ) {
+        declarator = -1;
+        grouped = 0;
+        *isPointer = 0;
+        *isArray = 0;
+        for ( ; i < end && !Is( &unit->tokens[i], "," ); i = NextCode( unit, i ) ) {
+            const token_t *token = &unit->tokens[i];
+
+            if ( Is( token, "*" ) ) {
+                *isPointer = 1;
+            } else if ( token->kind == TOK_IDENT && !IsQualifier( token ) ) {
+                declarator = i;
+            } else if ( Is( token, "[" ) ) {
+                *isArray |= !grouped && ArrayBound( unit, i ) > 1;
+                i = MatchClose( unit, i );
+            } else if ( Is( token, "(" ) ) {
+                int close = MatchClose( unit, i );
+                int star = 0;
+                int k = i;
+
+                while ( declarator < 0 && k < close ) {
+                    star |= Is( &unit->tokens[k], "*" );
+                    if ( unit->tokens[k].kind == TOK_IDENT && !IsQualifier( &unit->tokens[k] ) ) {
+                        declarator = k;
+                    }
+                    k = NextCode( unit, k );
+                }
+                while ( !grouped && declarator >= i && k < close && Is( &unit->tokens[k], "[" ) ) {
+                    *isArray |= ArrayBound( unit, k ) > 1;
+                    k = NextCode( unit, MatchClose( unit, k ) );
+                }
+                *isPointer |= star;
+                grouped |= star;
+                i = close;
+            }
+        }
+        if ( !name || ( declarator >= 0 && Is( &unit->tokens[declarator], name ) ) ) {
+            break;
+        }
+        i = i < end ? NextCode( unit, i ) : end;
+    }
+    if ( start >= 0 && !*isPointer && !*isArray ) {
+        MemberShape( unit, NextCode( unit, start ), DeclarationEnd( unit, start ), unit->tokens[first].text, depth + 1,
+            isPointer, isArray );
+        *isPointer = *isPointer && !*isArray;
+        *isArray = 0;
+    }
+}
+
+/*
+================
 IsWrapper
 
 True when the body at open is a union of one type or holds a single member that
-is not an array of several, unless the member is itself a private struct that is no wrapper.
-*core is the body that is left without the single-member structs around it.
+is not an array of several, unless the member is itself a private struct that is
+no wrapper.  A pointer is one value whatever it points to, and a struct another
+file names is not private.  *core is the body that is left without the single-member structs around it.
 ================
 */
 static int IsWrapper( const unit_t *unit, int open, int depth, int *core ) {
@@ -3589,7 +3736,9 @@ static int IsWrapper( const unit_t *unit, int open, int depth, int *core ) {
     int         end = DeclarationEnd( unit, first );
     int         declarators = 0;
     int         inner;
-    int         elements = 1;
+    int         isPointer;
+    int         isArray;
+    int         isShared = 0;
     int         i;
 
     *core = open;
@@ -3603,29 +3752,30 @@ static int IsWrapper( const unit_t *unit, int open, int depth, int *core ) {
         return 0;
     }
     for ( i = first; i < end; i = NextCode( unit, i ) ) {
-        if ( Is( &unit->tokens[i], "{" ) || Is( &unit->tokens[i], "(" ) ) {
-            i = MatchClose( unit, i );
-        } else if ( Is( &unit->tokens[i], "," ) ) {
+        if ( Is( &unit->tokens[i], "," ) ) {
             return 0;
-        } else if ( Is( &unit->tokens[i], "[" ) ) {
-            if ( ArrayBound( unit, i ) > 1 ) {
-                elements = 2;
-            }
+        }
+        if ( Is( &unit->tokens[i], "{" ) || Is( &unit->tokens[i], "(" ) ) {
             i = MatchClose( unit, i );
         }
     }
-    if ( elements > 1 ) {
+    MemberShape( unit, first, end, NULL, 0, &isPointer, &isArray );
+    if ( isArray ) {
         return 0;
+    }
+    if ( isPointer ) {
+        return 1;
     }
     memset( &names, 0, sizeof( names ) );
     inner = PrivateType( unit, first, 0, &names, &declarators, &why, NULL );
     free( why );
     for ( i = 0; i < names.count; i++ ) {
+        isShared |= readAllSources && readAllHeaders && OtherFile( names.names[i], (int)( unit - units ) );
         free( names.names[i] );
     }
     free( names.names );
     free( names.lines );
-    return inner < 0 || depth > 16 || IsWrapper( unit, inner, depth + 1, core );
+    return inner < 0 || isShared || depth > 16 || IsWrapper( unit, inner, depth + 1, core );
 }
 
 /*
@@ -4064,6 +4214,9 @@ static char *ExternReason( const unit_t *unit, int unitIndex, int index ) {
             why = FormatString( "; it lies inside '%s' of %s", other, units[k].path );
             goto done;
         }
+    } else {
+        why = FormatString( "; the address of '%s' is not known", name );
+        goto done;
     }
 
     // this unit: one extern declaration, no macro in its way
@@ -4193,8 +4346,13 @@ static void PrintAcceptedExterns( void ) {
     }
     if ( !readAllSources || !readAllHeaders ) {
         printf( "  (none is accepted unless all of src/ is read)\n" );
-    } else if ( unreadAssembly ) {
-        printf( "  (%d GLOBAL_ASM files were not there to be read)\n", unreadAssembly );
+    } else {
+        if ( unreadAssembly ) {
+            printf( "  (%d GLOBAL_ASM files were not there to be read)\n", unreadAssembly );
+        }
+        if ( unreadLinkerFile ) {
+            printf( "  (%s was not there to be read)\n", LINKER_FILE );
+        }
     }
 }
 
@@ -4916,6 +5074,7 @@ int main( int argc, char **argv ) {
     free( order );
 
     ReadAssemblyWords();
+    ReadLinkerWords();
     for ( u = 0; u < numUnits; u++ ) {
         VerifyExterns( &units[u], u );
     }

@@ -669,6 +669,70 @@ extern Shared D_80002000[4];
         self.assert_refused("only wraps one value", self.declared(
             self.CALLBACK + "typedef struct { SlotCallback run; } Boxed;\nextern Boxed D_80003000;"))
 
+    def test_refuses_a_global_whose_address_is_not_known(self):
+        self.assert_refused("the address of 'gSlots' is not known", self.UNIT.replace("D_80003000", "gSlots"))
+        self.assert_refused("the address of 'gHooks' is not known",
+                            self.declared(self.CALLBACK + "extern SlotCallback gHooks[4];", "gHooks"),
+                            {"src/game/other.c": "extern s32 D_80003008;\n"})
+
+    def test_reads_the_symbols_of_the_linker_file(self):
+        linker = "config/game/us-sdk.ld"
+        for line in ("g_Library = 0x80003000;", "  g_Library = 0x80003008;", "D_80003000 = 0x80009000;"):
+            with self.subTest(line=line):
+                self.assert_refused(f"{linker} names", files={linker: f"/* symbols */\n{line}\n"})
+        self.assert_refused(f"{linker} names address 0x80003004 inside it",
+                            self.declared(self.CALLBACK + "extern SlotCallback D_80003000[2];"),
+                            {linker: "g_Library = 0x80003004;\n"})
+        # behind the 12 bytes of the element, in a comment, and an address that places a section
+        for text in ("g_Library = 0x8000300c;\n", "/*\ng_Library = 0x80003000;\n*/\n",
+                     "SECTIONS\n{\n    .data 0x80003000 (INFO) :\n    {\n    }\n}\n"):
+            with self.subTest(text=text):
+                accepted, _, output = self.check(self.UNIT, {linker: text})
+                self.assertEqual(accepted, ["D_80003000"], output)
+                self.assertNotIn("us-sdk.ld was not there", output)
+        self.assertIn(f"({linker} was not there to be read)", self.check(self.UNIT)[2])
+
+    def test_refuses_a_struct_around_one_shared_struct(self):
+        inner = "typedef struct Inner { s32 id; s32 *data; } Inner;\ntypedef struct { Inner inner; } Box;\n"
+        direct = self.declared(inner + "extern Box D_80003000;")
+        callback = self.declared(inner + "typedef void (*Callback)(Box *);\nextern Callback D_80003000[];")
+        for files in ({"include/inner.h": "struct Inner;\nvoid func_9(struct Inner *);\n"},
+                      {"src/game/other.c": "typedef struct Inner { s32 id; s32 *data; } Inner;\n"}):
+            with self.subTest(files=files):
+                self.assert_refused("its struct only wraps one value", direct, files)
+                self.assert_refused("'Box' in the signature of 'Callback' only wraps one value", callback, files)
+        self.assert_accepted(direct)
+        self.assert_accepted(callback)
+
+    def test_a_struct_around_one_pointer_is_a_wrapper(self):
+        for member, wraps in (
+            ("Slot *p;", True),
+            ("struct Slot const *const p;", True),
+            ("Slot (*p)[4];", True),
+            ("s32 (*p)[4];", True),
+            ("Shared (*p)[4];", True),
+            ("Slot *(*p)(Slot *);", True),
+            ("void (*p)(Slot *, Slot *);", True),
+            ("Slot *p[1];", True),
+            ("SlotPointer p;", True),
+            ("struct { s32 a; f32 b; } *p;", True),
+            ("Slot *p[4];", False),
+            ("void (*p[4])(Slot *);", False),
+            ("s32 p[4];", False),
+            ("Slot p;", False),
+            ("Slot *p; s32 count;", False),
+        ):
+            with self.subTest(member=member):
+                box = self.TYPE + "typedef Slot *SlotPointer;\ntypedef struct { " + member + " } Box;\n"
+                direct = self.declared(box + "extern Box D_80003000;")
+                callback = self.declared(box + "typedef void (*Callback)(Box *);\nextern Callback D_80003000[];")
+                if wraps:
+                    self.assert_refused("its struct only wraps one value", direct)
+                    self.assert_refused("'Box' in the signature of 'Callback' only wraps one value", callback)
+                else:
+                    self.assert_accepted(direct)
+                    self.assert_accepted(callback)
+
     def test_block_scope_externs_stay_findings(self):
         unit = '#include "shared.h"\n' + self.TYPE + "s32 func_1(void) {\n    extern Slot D_80003000[];\n    return D_80003000[0].id;\n}\n"
         self.assert_refused("block-scope extern 'D_80003000'", unit)
