@@ -104,10 +104,10 @@ decompilation.
 - **Fresh copy:** in `git archive HEAD` unpacked to an empty directory, with no
   `asm/`, no `build/` and no ROM, `make` builds the four objects from the
   maintained files alone.
-- **Tests:** `tests/test_o*.py` (259 tests, among them the maintained-assembly
-  proof run with the real assembler and linker) and `tests/test_project_state*.py`
-  (129 tests) pass. The full suite and `verify-batch` had not completed when
-  this was written.
+- **`./conker verify-batch`** on the 24 routines: `BATCH_COMPLETE`, with the
+  full test suite (4,037 tests, 44 skipped) passing. An earlier full-suite run
+  in this worktree had shown 14 errors; it ran before the worktree's stale
+  build outputs were regenerated, and no error remains.
 - **`./conker objdiff report`** (at the commit that records this): passes its
   validation.
 
@@ -121,7 +121,9 @@ decompilation.
   3,912 function bytes; 1, 5, 10 and 8 functions). They are labelled
   `Original assembly`, as `debugger/tlb.s` is. Compared unit by unit with a
   report whose code total is the baseline's, no code unit fell; the only
-  units that differ are these four, now named `.s`.
+  units that differ are these four, now named `.s`. Against a report from
+  plain `main` (`f8d461e6`) the data total is equal, 64,882,259 bytes, and no
+  unit is lower.
 
   Earlier runs on this branch failed and were fixed before this result: no
   main data proof to reuse; a linked-bytes check that admitted one function
