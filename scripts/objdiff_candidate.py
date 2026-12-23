@@ -613,9 +613,11 @@ def verify_linked_copies(raw: Path, canonical: Path, runtime: bytes,
         if name and (0 < section < len(runtime_obj.headers) or section == 0xFFF1):
             addresses.setdefault(name, set()).add(value)
     original = Elf(raw.read_bytes())
+    # IDO lists every extern the source declares; only a relocation uses one.
+    used = {index for _, index in original.relocations.values()}
     definitions = []
-    for name, value, _, _, _, section in original.symbols:
-        if name and section == 0:
+    for index, (name, value, _, _, _, section) in enumerate(original.symbols):
+        if name and section == 0 and index in used:
             if not re.fullmatch(r'[A-Za-z_.$][\w.$]*', name) or len(addresses.get(name, [])) != 1 or value:
                 raise AnnotationError('unresolved comparison-copy external: ' + name)
             definitions.append(f'{name} = 0x{next(iter(addresses[name])):X};')
