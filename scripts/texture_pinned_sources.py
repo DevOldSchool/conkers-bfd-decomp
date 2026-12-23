@@ -102,8 +102,8 @@ MISSES = {
 # (rows that agree, rows with evidence) of the committed width, which must also
 # be the strict best of every pitch that divides the payload.
 ROWS_AGREEING = {304: (23, 32), 2951: (14, 18), 3580: (49, 51), 3775: (121, 122), 4679: (14, 16)}
-# resource: (consumer-proven twin, equal colours at the same positions)
-TWINS = {2951: (3064, 405)}
+# resource: (consumer-proven twin, the family that proves the twin, equal colours at the same positions)
+TWINS = {2951: (3064, 'ci8-proven', 405)}
 # descriptor address, declared width, height, format, size
 DESCRIPTORS = {2873: (0x80091100, 256, 1, 4, 1), 3775: (0x80091858, 64, 64, 4, 0)}
 POINTER_3775 = 0x8008CA4C + 66 * 4
@@ -173,9 +173,11 @@ def equal_colours(rows, words, twin_rows, twin_words) -> tuple[int, int]:
 
 def twin_evidence(resource: int, payload: bytes, contract: dict, twin_payload, twin_contract) -> dict:
     """The twin's own proven contract declares this geometry, and the pictures coincide in place."""
-    twin, expected = TWINS[resource]
+    twin, family, expected = TWINS[resource]
     keys = ('format', 'width', 'height', 'row_layout')
+    # The twin's geometry counts only while the consumer-proven family named here supplies it.
     require(isinstance(twin_contract, Mapping) and twin_payload is not None and len(twin_payload) == len(payload)
+            and twin_contract.get('family') == family
             and all(twin_contract[key] == contract[key] for key in keys),
             resource, f'twin {twin} has no contract of this geometry')
     fmt, width, height = (contract[key] for key in keys[:3])
@@ -198,6 +200,10 @@ def rim_evidence(resource: int, payload: bytes) -> dict:
     require(measured == {'nibble_order': [118, 0], 'rim_texels': 135, 'ia4_black_but_opaque': 18,
                          'ia4_light_but_transparent': 29}, resource, 'its nibble order or rim changed')
     return measured
+
+
+# The one reading the nibble-order-and-rim basis supports, whatever a record states.
+RIM_READINGS = {3580: ('i4', 64, 64)}
 
 
 def shapes(rows: list[list[int]]) -> int:
@@ -283,6 +289,10 @@ def descriptor_evidence(resource: int, payload: bytes, game, layout: dict) -> di
 
 def storage_evidence(record, payload: bytes, game, layout: dict) -> dict:
     resource, kind, fmt, width, height = record[:5]
+    if kind == 'nibble-order-and-rim':
+        # Before any measurement: the landed checks prefer a wrong I8 32x64 reading of 3580.
+        require(RIM_READINGS.get(resource) == (fmt, width, height), resource,
+                'the nibble order and rim test support I4 64x64 only')
     if kind == 'halfword-glyph':
         return {'rows': glyph_evidence(resource, payload)}
     if resource == 2873:
@@ -323,6 +333,7 @@ def record_contract(record, payload: bytes | None, game, layout: dict,
                     twin_payload: bytes | None = None, twin_contract=None) -> dict:
     """Prove one record against its payload, or raise."""
     resource, kind, fmt, width, height, row, origin, digest = record
+    require(kind in KINDS and resource in KINDS[kind], resource, f'the {kind} basis is not approved for it')
     require(payload is not None, resource, 'missing from the flat archive')
     require(hashlib.sha1(payload).hexdigest() == digest, resource, 'differs from its reviewed payload')
     require(len(payload) == packed_size(fmt, width, height), resource, 'size differs from its reviewed contract')

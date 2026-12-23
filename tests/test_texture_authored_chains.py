@@ -108,7 +108,9 @@ class RomTests(unittest.TestCase):
         evidence = self.contracts[1706]['storage_evidence']['near_twin']
         self.assertEqual(evidence['basis'], 'near-twin of credited 1707')
         self.assertEqual((evidence['equal_colours'], evidence['texels']), ([430, 106, 26], [512, 128, 32]))
-        for known in ((), {1707: None}, {1707: {**TWIN_1707, 'levels': []}}):
+        self.assertEqual(chains.TWIN_FORCED, {1706: (1707, 'model-storage', (430, 106, 26))})
+        for known in ((), {1707: None}, {1707: {**TWIN_1707, 'levels': []}},
+                      {1707: {**TWIN_1707, 'family': 'authored-mip-chain'}}):
             with self.assertRaisesRegex(ValueError, 'twin 1707 has no contract'):
                 chains.load(self.root, self.rom, self.entries, known)
         with mock.patch.object(chains, 'TWIN_FORCED', {}), self.assertRaisesRegex(ValueError, 'not forced'):

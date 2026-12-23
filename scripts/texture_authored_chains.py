@@ -94,7 +94,7 @@ CHAINS = {
 }
 PITCH_FORCED = frozenset((980, 981, 982, 1181, 1258, 1630, 1696, 1860, 1971, 7663))
 # resource: (twin, texels of equal colour in place at each level)
-TWIN_FORCED = {1706: (1707, (430, 106, 26))}
+TWIN_FORCED = {1706: (1707, 'model-storage', (430, 106, 26))}
 # resource: (level-0 width, height, level count, payload SHA-1,
 #            (rows agreeing, rows with evidence) of every level at least 4 texels wide)
 RGBA16_CHAINS = {890: (32, 32, 5, 'dd7f826446e8a5bae252559e13de7fbecb1cbc11',
@@ -189,9 +189,10 @@ def palette_evidence(fmt: str, payload: bytes, grids) -> dict | None:
 
 def twin_evidence(resource: int, payload: bytes, contract_levels, grids, twin_payload, twin) -> dict:
     """The twin's proven contract has this level table and the same picture in place."""
-    other, expected = TWIN_FORCED[resource]
+    other, family, expected = TWIN_FORCED[resource]
+    # The twin's level table counts only while the consumer-proven family named here supplies it.
     if (not isinstance(twin, Mapping) or twin_payload is None or len(twin_payload) != len(payload)
-            or twin['format'] != 'ci8' or twin.get('levels') != contract_levels):
+            or twin.get('family') != family or twin['format'] != 'ci8' or twin.get('levels') != contract_levels):
         raise ValueError(f'authored mip chain twin {other} has no contract of this level table: {resource}')
     words, twin_words = (indexed.tlut_words(data, 'ci8') for data in (payload, twin_payload))
     counts = [pinned.equal_colours(grid, words, twin_grid, twin_words)
@@ -323,7 +324,8 @@ def storage_contract(resource: int, payload: bytes, descriptors_found: list[dict
         **({'near_twin': matched} if matched else {}),
         'reduced_levels': 'authored; not reproduced by the SDK generator or any filter tried',
         'review': REVIEW[resource],
-        'scope': 'complete-stored-source-image-only; authored mip levels (RULING 6); '
+        'scope': 'complete-stored-source-image-only; authored mip levels (RULING 6'
+                 + ('; level-0 size from a near-twin by the ruling of 2026-12-24' if matched else '') + '); '
                  'no-runtime-selection-placement-or-appearance-claim'}
     return contract
 

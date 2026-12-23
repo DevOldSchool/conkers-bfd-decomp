@@ -81,7 +81,9 @@ RGBA16, IA16, I8, IA8, I4 and IA4, plus indexed ones where the size allows.
   this reverses that refusal ([below](#rows-of-the-ruling-of-2026-12-24)).
 - 4179 was held because only 185 rim texels separate I8 from IA8 or IA16. That
   understated the evidence: it meets the rules above as they stand (61 of 61 rows,
-  low-nibble step 6.67). Approved 2026-12-24.
+  low-nibble step 6.67). The landed rules do not test IA16; against it speak that
+  none of the 148 byte pairs holding a rim value has two equal bytes, and that as
+  IA16 32x64 the round disc would be squeezed to half its width. Approved 2026-12-24.
 - 4245 was held because its image, scattered soft specks, is no recognisable
   picture. It also meets the rules as they stand. Approved 2026-12-24; "star field"
   is a judgement, and I4 over IA4 rests on the smooth peaks.
@@ -185,6 +187,12 @@ refused by a check of a flat family or cannot be judged by it, so
 the basis used instead. A basis covers only the resources `KINDS` lists for it.
 **No limit or check of another module changed.** `load` recomputes every number
 below and raises when one differs.
+
+Pictures are described in stored row order. The PNGs of all rows but the six
+glyphs use the family's bottom-left origin, so the built files show the same
+pictures turned over (in `3773.i4.png` the canopy is at the bottom). No consumer
+is known for any of these resources except 2873, which two draw functions read,
+and 3775, whose descriptor covers its first 64 rows.
 
 | ID | Stored | Reading | Basis | Encoder | Picture |
 | ---: | ---: | --- | --- | --- | --- |

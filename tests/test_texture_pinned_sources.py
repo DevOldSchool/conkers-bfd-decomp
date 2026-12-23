@@ -135,6 +135,18 @@ class RomTests(unittest.TestCase):
                 pinned.record_contract(self.forged(resource, **changes), self.by_id[resource][1].data,
                                        self.game, self.layout)
 
+    def test_3580_is_admitted_as_i4_64x64_only(self):
+        self.assertEqual(pinned.RIM_READINGS, {3580: ('i4', 64, 64)})
+        payload = self.by_id[3580][1].data
+        # The reading the landed nibble check prefers, and any other reading, is refused by name.
+        for changes in ({'fmt': 'i8', 'width': 32, 'height': 64}, {'fmt': 'i4', 'width': 32, 'height': 128},
+                        {'fmt': 'ia4', 'width': 64, 'height': 64}):
+            with self.subTest(**changes), self.assertRaisesRegex(ValueError, 'I4 64x64 only'):
+                pinned.storage_evidence(self.forged(3580, **changes), payload, self.game, self.layout)
+        # A basis is checked in record_contract too, not only when the table is loaded.
+        with self.assertRaisesRegex(ValueError, 'not approved'):
+            pinned.record_contract((3581, *self.forged(3580)[1:]), payload, self.game, self.layout)
+
     def test_the_landed_gates_still_refuse_these_rows(self):
         payload = {resource: self.by_id[resource][1].data for resource in STORED}
         self.assertIsNone(pitch.row_pitch(payload[304], 'rgba32', 32, 32))
@@ -147,7 +159,10 @@ class RomTests(unittest.TestCase):
         evidence = self.contracts[2951]['storage_evidence']
         self.assertEqual((evidence['twin'], evidence['equal_colours'], evidence['texels']), (3064, 405, 512))
         self.assertLess(evidence['equal_when_moved_one_texel'], 405)
-        for known in ({}, {3064: None}, {3064: {**TWIN_3064, 'width': 32, 'height': 16}}):
+        self.assertEqual(pinned.TWINS, {2951: (3064, 'ci8-proven', 405)})
+        # A twin that is not consumer-proven (here: itself admitted by row pitch) fixes no geometry.
+        for known in ({}, {3064: None}, {3064: {**TWIN_3064, 'width': 32, 'height': 16}},
+                      {3064: {**TWIN_3064, 'family': 'row-pitch-source-image'}}):
             with self.subTest(known=known), self.assertRaisesRegex(ValueError, 'twin 3064 has no contract'):
                 pinned.load(ROOT, self.rom, self.entries, known)
 

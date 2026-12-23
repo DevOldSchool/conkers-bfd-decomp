@@ -1,4 +1,4 @@
-# US indexed mip chains with authored reduced levels
+# US mip chains with authored reduced levels (indexed, and one RGBA16 chain)
 
 Evidence record for `scripts/texture_authored_chains.py` (round 44, lane
 `flat-ref2`, follow-up to maintainer RULING 6 of 2026-12-21). US ROM SHA-1
