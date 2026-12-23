@@ -46,8 +46,6 @@ class DataTargetTests(unittest.TestCase):
         jobs.start()
         self.addCleanup(jobs.stop)
 
-    @unittest.skipUnless(os.environ.get('CONKER_ROM_TESTS') == '1' and shutil.which('splat')
-                         and shutil.which('mips-linux-gnu-as'), 'requires owned ROM and toolchain')
     def test_assembly_only_game_data_is_compared_from_the_linked_object(self):
         root = targets.ROOT
         # game_DAFA0's tables hold labels of its routine: only src/game/game_DAFA0.s defines them.
@@ -60,6 +58,8 @@ class DataTargetTests(unittest.TestCase):
         for source in targets.GAME_ASSEMBLY_DATA:
             self.assertTrue((root / source).with_suffix('.s').is_file(), source)
 
+    @unittest.skipUnless(os.environ.get('CONKER_ROM_TESTS') == '1' and shutil.which('splat')
+                         and shutil.which('mips-linux-gnu-as'), 'requires owned ROM and toolchain')
     def test_canonical_sdk_payload_extents_survive_splat_and_full_image_link(self):
         audit = targets.data_boundaries.audit(ROOT)
         declared = {name: span for name, span in
