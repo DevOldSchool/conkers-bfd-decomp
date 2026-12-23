@@ -74,8 +74,8 @@ bytes and 208 bytes of zero gap and alignment.
 
 **What is not known.** No reader of the contents is known, and the native patcher
 clears the word that points at them. The field names `position`, `unknown_42` and
-`flag` claim no meaning. A plain sample position is doubtful: in the list at
-external offset `0x29B38` the second value is 11,488, but its wave has only
+`flag` claim no meaning. A plain sample position is doubtful: in the span at
+external offset `0x29B38` (its list starts at `0x29B40`) the second value is 11,488, but its wave has only
 11,168 samples.
 
 **Source form.** Each list is a part `marker-<offset>` with a `records.json` that
@@ -123,7 +123,10 @@ values, gaps and overlaps, unknown-byte exclusions, fresh compression, source
 preservation, recovery, actual objdiff candidates and Make invalidation.
 
 The [part inventory](us_sound_bank_reconstruction.json) records exact bounds
-and hashes. The full Docker suite passed 2,409 tests with eight skips. All 27
+and hashes of the 27 parts accepted first. The 25 marker-list parts of the ruling
+of 2026-12-24 are not in that list; their bounds are the `bank17-marker` ranges
+of [the storage map](us_unreconstructed_storage.json), and the tests pin their
+count, size and one hash over all 25. The full Docker suite passed 2,409 tests with eight skips. All 27
 actual linker objects reproduce their original bytes, and the full 67,108,864-byte
 US ROM is identical (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`).
 All 1,412 existing model and sequence source files retained their hashes.

@@ -17,8 +17,8 @@ Every one of the 453 bank-16 streams is stored longer than its MPEG frames
 (plus the 128-byte ID3v1 record where one is present). The surplus is 140,337
 bytes. It is not audio, text or padding: it is what a fixed-size block buffer
 still held when an authoring tool wrote its last blocks. One rule with two
-constants reproduces all 140,337 bytes from the real stream. The credited
-part is the **140,211 bytes in 459 ranges** whose source bytes are already
+constants reproduces all 140,337 bytes from the real stream. Until the ruling
+of 2026-12-24 the credited part was the 140,211 bytes in 459 ranges whose source bytes were already
 rebuilt from typed inputs by accepted families (125,653 bytes in 663 ranges
 before the terminal-stuffing child, 129,930 in 599 before the fill window,
 140,121 in 465 before the artist fill).

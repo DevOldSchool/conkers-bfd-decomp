@@ -77,7 +77,7 @@ class SoundBankCodecTests(unittest.TestCase):
             codec.verify_consumers(b'')
 
 
-def marker_fixture(positions=((597, 1), (4827, 0)), word=0x70):
+def marker_fixture(positions=((100, 1), (200, 0)), word=0x70):
     """One sound at 0x20 with a wave that points at a list, and the control that addresses it."""
     sound = 0x20
     body = b''.join(p.to_bytes(2, 'big') + bytes((0x42, 0, f, 0)) for p, f in positions) + b'\xff\xff\0\0'
@@ -106,7 +106,7 @@ class MarkerListTests(unittest.TestCase):
     def test_credited_offset_and_size_must_locate_the_list(self):
         control, region, raw = marker_fixture()
         source = codec.decode_marker_list(raw, codec.marker_reference(control, region))
-        for word in (0x68, 0x6E, 0x78, 0x60, 0x90):
+        for word in (0x68, 0x6C, 0x6E, 0x78, 0x60, 0x90):
             changed = copy.deepcopy(region); changed['records'][1]['conker_field_0x14'] = word
             with self.subTest(word=word), self.assertRaises(ValueError):
                 codec.encode_marker_list(source, codec.marker_reference(control, changed))

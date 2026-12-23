@@ -32,6 +32,8 @@ MARKER = struct.Struct('>HBxBx')
 MARKER_END = struct.pack('>HH', 0xFFFF, 0)
 UNKNOWN_42 = 0x42
 ZERO_GAPS = (2, 4, 8)
+# Zero bytes between the predictor book and a marker list: eight in 25 of 25 lists.
+MARKER_GAP = 8
 ARRAYS = {'bank': ('instrument_addresses','I','instrument_count'),
           'instrument': ('sound_addresses','I','sound_count'),
           'book': ('coefficients','h',None), 'adpcm_loop': ('state','h',None)}
@@ -146,7 +148,7 @@ def encode_marker_list(source, reference):
         chunks.append(MARKER.pack(*(row[k] for k in MARKER_FIELDS)))
     body = b''.join(chunks) + MARKER_END
     gap = reference['list'] - reference['start']
-    if gap not in ZERO_GAPS:
+    if gap != MARKER_GAP:
         raise ValueError('the wave word at +0x14 does not reach this marker list')
     finish = reference['list'] + len(body)
     if finish + -finish % 8 != reference['end']:

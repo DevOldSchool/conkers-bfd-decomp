@@ -299,8 +299,9 @@ terminal-stuffing stream fixture with the residue inventory patched out, as
 child (spectral byte count 233 -> 414; the tracked-ranges helper adds the
 stuffing ranges). `tests/test_mp3_residue.py`: the report fixture's tag title
 remainder is now the real non-uniform residue, the composed options include
-the fill child, the added residue count is `1020 - (65 + 21 + 29 + 29)` (the
-15 artist-fill copies are credited, the 21 title-residue copies are not) and
+the fill child, the added residue count was then `1020 - (65 + 21 + 29 + 29)` (as
+of 2026-12-20: the 15 artist-fill copies credited, the 21 title-residue copies
+not; since the ruling of 2026-12-24 it is `1020 - (65 + 29 + 29)`) and
 the unit has 9 source inputs. `tests/test_asset_build.py`: stubs plus a Make
 test that fill edits and deletions reach the spectral builder.
 Acceptance: +2,265 fill bytes in 151 spectral units plus 90 residue copies credited by sibling coverage (bank-16 unreconstructed 15,508 -> 3,297 for the batch, = 9,856 cue + 2,265 + 90); the 126 title-residue copies stay out. Gates on the batch-5 tree (the three batch-5 commits): test_scene* 44 OK, test_mp3* 117 OK, test_asset_build* 55 OK, test_objdiff* 228 OK (1 skipped); `./conker build --assets` byte-identical US ROM (`build/us/conker.us.z64: OK`, 305 s); native objdiff report 0 compile errors, data matched 64,778,545 -> 64,796,972 / 65,120,512 (+18,427 for the batch), report sha256 `4141a1eae955530b2162ae1ab526356fb78e0905f8f5d08bdc0a57570632c96a`; progress check valid; diff --check clean.
