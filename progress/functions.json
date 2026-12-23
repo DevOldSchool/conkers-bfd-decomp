@@ -99499,7 +99499,7 @@
           "vram": "0x800038C0"
         }
       },
-      "source": "src/main/init_38C0.c",
+      "source": "src/done/main/init_38C0.c",
       "symbol": "func_800038C0"
     },
     {
@@ -99517,7 +99517,7 @@
           "vram": "0x800039B0"
         }
       },
-      "source": "src/main/init_39B0.c",
+      "source": "src/done/main/init_39B0.c",
       "symbol": "func_800039B0"
     },
     {
@@ -99535,7 +99535,7 @@
           "vram": "0x800050A0"
         }
       },
-      "source": "src/main/init_50A0.c",
+      "source": "src/done/main/init_50A0.c",
       "symbol": "func_800050A0"
     },
     {
@@ -99553,7 +99553,7 @@
           "vram": "0x800051C8"
         }
       },
-      "source": "src/main/init_50A0.c",
+      "source": "src/done/main/init_50A0.c",
       "symbol": "func_800051C8"
     },
     {
@@ -99571,7 +99571,7 @@
           "vram": "0x800051E8"
         }
       },
-      "source": "src/main/init_50A0.c",
+      "source": "src/done/main/init_50A0.c",
       "symbol": "func_800051E8"
     },
     {
@@ -99589,7 +99589,7 @@
           "vram": "0x80005218"
         }
       },
-      "source": "src/main/init_50A0.c",
+      "source": "src/done/main/init_50A0.c",
       "symbol": "func_80005218"
     },
     {
@@ -99607,7 +99607,7 @@
           "vram": "0x80005298"
         }
       },
-      "source": "src/main/init_50A0.c",
+      "source": "src/done/main/init_50A0.c",
       "symbol": "func_80005298"
     },
     {
@@ -99625,7 +99625,7 @@
           "vram": "0x800052A0"
         }
       },
-      "source": "src/main/init_50A0.c",
+      "source": "src/done/main/init_50A0.c",
       "symbol": "func_800052A0"
     }
   ],

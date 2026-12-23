@@ -20378,15 +20378,15 @@
       "functions": [
         "func_800038C0"
       ],
-      "integration": "raw_asm",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x38E0",
           "start": "0x38C0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/main/init_38C0.c"
+      "source": "src/done/main/init_38C0.c"
     },
     {
       "boundary_evidence": {
@@ -20399,15 +20399,15 @@
       "functions": [
         "func_800039B0"
       ],
-      "integration": "raw_asm",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x39C0",
           "start": "0x39B0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/main/init_39B0.c"
+      "source": "src/done/main/init_39B0.c"
     },
     {
       "boundary_evidence": {
@@ -20425,15 +20425,15 @@
         "func_80005298",
         "func_800052A0"
       ],
-      "integration": "raw_asm",
+      "integration": "c",
       "regions": {
         "us": {
           "end": "0x5570",
           "start": "0x50A0",
-          "state": "candidate"
+          "state": "complete"
         }
       },
-      "source": "src/main/init_50A0.c"
+      "source": "src/done/main/init_50A0.c"
     }
   ]
 }
