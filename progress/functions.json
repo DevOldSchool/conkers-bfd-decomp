@@ -99483,6 +99483,42 @@
       },
       "source": "src/debugger/tlb.c",
       "symbol": "func_16003650"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 32,
+          "state": "matched",
+          "symbol": "func_800038C0",
+          "vram": "0x800038C0"
+        }
+      },
+      "source": "src/main/init_38C0.c",
+      "symbol": "func_800038C0"
+    },
+    {
+      "overlay": "main",
+      "regions": {
+        "us": {
+          "evidence": {
+            "current_differences": 0,
+            "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
+            "verified_revision": "working-tree"
+          },
+          "size_bytes": 16,
+          "state": "matched",
+          "symbol": "func_800039B0",
+          "vram": "0x800039B0"
+        }
+      },
+      "source": "src/main/init_39B0.c",
+      "symbol": "func_800039B0"
     }
   ],
   "schema_version": 1

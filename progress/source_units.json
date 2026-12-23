@@ -20366,6 +20366,48 @@
         }
       },
       "source": "src/debugger/tlb.c"
+    },
+    {
+      "boundary_evidence": {
+        "us": {
+          "kind": "structural_analysis",
+          "reference": "docs/evidence/boundaries/main/main_unassigned_code_owners.md",
+          "reviewed": true
+        }
+      },
+      "functions": [
+        "func_800038C0"
+      ],
+      "integration": "raw_asm",
+      "regions": {
+        "us": {
+          "end": "0x38E0",
+          "start": "0x38C0",
+          "state": "candidate"
+        }
+      },
+      "source": "src/main/init_38C0.c"
+    },
+    {
+      "boundary_evidence": {
+        "us": {
+          "kind": "structural_analysis",
+          "reference": "docs/evidence/boundaries/main/main_unassigned_code_owners.md",
+          "reviewed": true
+        }
+      },
+      "functions": [
+        "func_800039B0"
+      ],
+      "integration": "raw_asm",
+      "regions": {
+        "us": {
+          "end": "0x39C0",
+          "start": "0x39B0",
+          "state": "candidate"
+        }
+      },
+      "source": "src/main/init_39B0.c"
     }
   ]
 }
