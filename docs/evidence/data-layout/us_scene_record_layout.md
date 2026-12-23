@@ -10,12 +10,14 @@ their role. Machine-readable facts: [us_scene_record_layout.json](us_scene_recor
 
 **Update, maintainer ruling of 2026-12-24.** Later sections marked "2026-12-24"
 credit bytes that RULING 4 left raw. Those credits reverse the exclusions
-recorded here on 2026-12-20; the older text did not allow them.
+recorded here on 2026-12-20; the older text did not allow them. After them, the
+only bytes of bank `0C` without a typed source are the 240 bytes of child 7 (ten
+identical 24-byte records), which stay raw: no loader, stride or reader is known.
 
 RULING 4 covers exactly candidates A, B1 and C of the round-43 request
 (`build/us/manual-attempts/round-43/bank0C/ruling-candidates/RULING-REQUESTS.md`,
 untracked lane notes). Candidate B2 and the 5,328 bytes that never had a
-candidate stay raw.
+candidate stayed raw.
 
 | Candidate | Unit | Ranges | Bytes | Representation |
 | --- | --- | ---: | ---: | --- |
@@ -70,7 +72,21 @@ then no longer match and the build stops, as for any field-extent change).
 **Not proved:** that the unread element must be zero. **Not covered:** bytes
 `12..23` (B2, 6,132 bytes): no record uses more than two members and no code
 bounds the count or touches them, so the eight-slot capacity is inferred from
-stride minus base. They stay raw until native evidence exists.
+stride minus base. RULING 4 kept them raw until native evidence exists; the
+ruling of 2026-12-24 reverses that, without such evidence.
+
+### Slots 2 to 7, bytes `0C..17` (approved 2026-12-24)
+
+The unit `assets/scenes/group-reference-slot` grows from 334 ranges and 668 bytes
+to 511 ranges and 6,800 bytes (+6,132). Approved 2026-12-24; this reverses the
+exclusion of candidate B2 recorded here on 2026-12-20. Every reference slot after
+the used ones is generated as zero from the member count (1 in 334 records, 2 in
+177), and a nonzero slot is refused. The bytes are zero in all 511 records.
+
+**The capacity of eight slots is inferred, not proved.** It is the 24-byte stride
+minus the array base 8, divided into 16-bit references. No code bounds the count,
+no record uses more than two members, and a run-time watch saw no read of these
+bytes. No native evidence was added since RULING 4.
 
 ## C. Group word 4
 
@@ -174,7 +190,8 @@ both readings.
 - Consumers pinned in the family manifests: `150039E0`/`15084D70`
   (alignment), `150174C0`/`15017578` (slot 1); `scene_field_build.CODE_SPANS`
   gains `1508EDBC` (80 bytes, word 4 store).
-- Ruling of 2026-12-24: the derived family `group-model-halfword` follows the same
+- Ruling of 2026-12-24: `group-reference-slot` covers slots 1 to 7 (format
+  `scene-group-reference-slots-v2`). The derived family `group-model-halfword` follows the same
   pattern. It reads only `records.json` and the directory tree, so existing input
   folders need no recovery for it.
   The same holds for `unconsumed-zero-members`, whose zeros need only the record
@@ -202,7 +219,7 @@ until `./conker scene-fields recover` has run. Only `records.json` and
   `spans-group-state.json`; observed `unconsumed_state_04` values `{0}`.
 - `tests/test_scene_layout.py`: lane widths, per-byte refusal of every lane,
   slot ownership moves with member-count edits, unconstrained neighbours
-  (group bytes `12..23`), the named zero members, the halfword 0 derivation and its
+  (members owned by other units), the named zero members, the halfword 0 derivation and its
   refusals, schema refusals, ROM totals. `tests/test_scene_field_build.py`: the word-4 field round-trips and
   changes only its own four bytes, out-of-range/legacy values are refused.
 

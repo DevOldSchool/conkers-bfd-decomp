@@ -38,12 +38,12 @@ def model_record():
 
 
 def group_records():
-    """A one-member group (slot 1 zero) and a two-member group; bytes 12..23 stay arbitrary.
+    """A one-member group and a two-member group; the unused reference slots are zero.
 
     Both select the one record of model_record(): model source index 51, so halfword 0 is 74.
     """
-    one = struct.pack('>HHIHH', 74, 1, 0, 0x2000, 0) + b'\xA5' * 12
-    two = struct.pack('>HHIHH', 74, 2, 0, 0x2000, 0x3003) + b'\xA5' * 12
+    one = struct.pack('>HHIHH', 74, 1, 0, 0x2000, 0) + bytes(12)
+    two = struct.pack('>HHIHH', 74, 2, 0, 0x2000, 0x3003) + bytes(12)
     return one + two
 
 
@@ -253,17 +253,20 @@ class RecordLayoutCodecTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'not zero'): codec.decode_alignment(bytes(bad), 2)
         with self.assertRaises(ValueError): codec.decode_alignment(data[:-1], 2)
 
-    def test_group_slot_1_is_generated_only_for_one_member_groups(self):
-        self.assertEqual(codec.encode_group_slot([1, 2, 1, 3]), [(10, b'\0\0'), (58, b'\0\0')])
+    def test_unused_group_slots_are_generated_from_the_member_count(self):
+        # Eight slots are inferred from the 24-byte stride minus the base 8; no code bounds the count.
+        self.assertEqual(codec.GROUP_SLOT_CAPACITY, 8)
+        self.assertEqual(codec.encode_group_slot([1, 2, 7, 8, 3]),
+                         [(10, bytes(14)), (24 + 12, bytes(12)), (48 + 22, bytes(2)), (96 + 14, bytes(10))])
         data = group_records()
         self.assertEqual(codec.decode_group_slot(data)['member_counts'], [1, 2])
-        for at in (10, 11):
+        for at in (*range(10, 24), *range(24 + 12, 48)):
             bad = bytearray(data); bad[at] = 0x80
-            with self.assertRaisesRegex(ValueError, 'slot 1'): codec.decode_group_slot(bytes(bad))
-        # Bytes 12..23 (not covered) and the two-member record's proved element are not constrained here.
-        changed = bytearray(data); changed[12] = changed[23] = changed[24 + 10] = 0x11
+            with self.assertRaisesRegex(ValueError, 'unused reference slot'): codec.decode_group_slot(bytes(bad))
+        # The two-member record's proved element is not constrained here.
+        changed = bytearray(data); changed[24 + 10] = 0x11
         codec.decode_group_slot(bytes(changed))
-        for counts in (None, [0], [True], ['1'], [65536]):
+        for counts in (None, [0], [True], ['1'], [9]):
             with self.assertRaises(ValueError): codec.encode_group_slot(counts)
 
 
@@ -335,7 +338,7 @@ class RecordLayoutInputTests(unittest.TestCase):
                         + [(s + 0x17, b'\0') for s in self.child[6]])
         self.assertEqual(alignment, wanted)
         slots = inputs.encoded(self.directory, self.parent, self.payload, 'group-reference-slot')
-        self.assertEqual(slots, [(g + 10, b'\0\0') for g in self.child[4]])
+        self.assertEqual(slots, [span for g in self.child[4] for span in ((g + 10, bytes(14)), (g + 36, bytes(12)))])
         halfwords = inputs.encoded(self.directory, self.parent, self.payload, 'group-model-halfword')
         self.assertEqual(halfwords, [(g + a, b'\0\x4A') for g in self.child[4] for a in (0, 24)])
         zeros = inputs.encoded(self.directory, self.parent, self.payload, 'unconsumed-zero-members')
@@ -363,7 +366,8 @@ class RecordLayoutInputTests(unittest.TestCase):
         records['0:4']['records'][0]['members'].append({'kind': 3, 'index': 9})
         records['0:4']['records'][1]['members'].pop()
         slots = inputs.encode({**self.sources, 'records': records}, self.parent, 'group-reference-slot')
-        self.assertEqual(slots, [(self.child[4][0] + 34, b'\0\0'), (self.child[4][1] + 10, b'\0\0')])
+        self.assertEqual(slots, [(self.child[4][0] + 12, bytes(12)), (self.child[4][0] + 34, bytes(14)),
+                                 (self.child[4][1] + 10, bytes(14)), (self.child[4][1] + 36, bytes(12))])
         (self.directory / 'records.json').write_text(json.dumps(records))
         with self.assertRaisesRegex(ValueError, 'no longer reproduces'):
             inputs.encoded(self.directory, self.parent, self.payload, 'group-reference-slot')
@@ -385,13 +389,13 @@ class RecordLayoutInputTests(unittest.TestCase):
     def test_planted_bytes_in_the_lanes_are_refused_and_other_bytes_are_not_constrained(self):
         lanes = [a + i for family in inputs.RECORD_FAMILIES
                  for a, data in inputs.encode(self.sources, self.parent, family) for i in range(len(data))]
-        self.assertEqual(len(lanes), 2 * (6 + 1 + 2 + 4 + 4 + 4))
+        self.assertEqual(len(lanes), 2 * (6 + 1 + 14 + 12 + 4 + 4 + 4))
         for at in lanes:
             changed = bytearray(self.payload); changed[at] ^= 1
             parent = {**self.parent, 'original_sha256': hashlib.sha256(changed).hexdigest()}
             with self.assertRaisesRegex(ValueError, 'not zero|does not follow'): inputs.recovered_records(bytes(changed), parent)
-        # Group bytes 12..23 are outside the description.
-        for at in (self.child[4][0] + 12, self.child[4][0] + 23):
+        # Members owned by other encoders (child 2 byte 18, a used reference slot) are not described here.
+        for at in (self.child[2][0] + 0x18, self.child[4][0] + 24 + 11):
             changed = bytearray(self.payload); changed[at] ^= 0xFF
             parent = {**self.parent, 'original_sha256': hashlib.sha256(changed).hexdigest()}
             for family in inputs.RECORD_FAMILIES:
@@ -426,8 +430,8 @@ class CylinderTerminatorOriginalTests(unittest.TestCase):
         # Every live identifier is nonzero, so the zero terminator identifier never equals a stored one.
         identifiers = {group['id'] for entry in sources['cylinders']['entries'] for group in entry['groups']}
         self.assertEqual(identifiers, {1, 2, 3, 4, 5})
-        # RULING 4 families: the reviewed totals of the round-43 ruling candidates A and B1.
-        for family, ranges, size in (('record-alignment', 1971, 3504), ('group-reference-slot', 334, 668)):
+        # RULING 4 candidates A and B1 (668 bytes of slot 1), plus slots 2..7 (ruling of 2026-12-24).
+        for family, ranges, size in (('record-alignment', 1971, 3504), ('group-reference-slot', 511, 668 + 6132)):
             manifest, _ = inputs.reviewed(backing, expected, family)
             self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (ranges, size))
         # Ruling of 2026-12-24: the derived halfword reproduces all 511 groups.

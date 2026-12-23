@@ -297,7 +297,7 @@ record when extending the same claim.
 
 - [US scene structures](us_scene_structures.md): native directories, generated alignment and bounded collision-cylinder groups.
 - [US scene cylinder terminators](us_scene_cylinder_terminators.md): count and identifier of each cylinder-table terminator record, derived from the typed group lists.
-- [US scene record alignment, group slot 1 and word 4](us_scene_record_layout.md): RULING 4 credits in bank 0C: generated zero alignment gaps (children 2/6) and slot 1 of one-member groups, plus the typed group field `unconsumed_state_04` (6,216 bytes).
+- [US scene record alignment, group slot 1 and word 4](us_scene_record_layout.md): RULING 4 credits in bank 0C: generated zero alignment gaps (children 2/6) and slot 1 of one-member groups, plus the typed group field `unconsumed_state_04` (6,216 bytes); the ruling of 2026-12-24 adds derived group halfword 0, group slots 2 to 7 and named unread members of children 2 and 8 (11,220 bytes).
 - [US model placements](us_model_placements.md): compressed prop records and additional typed scene parameters with disjoint ownership.
 - [US spawn records](us_spawn_records.md): typed compressed scene lists with an explicitly excluded unresolved record stream.
 - [US character defaults](us_character_defaults.md): all 186 bank-11 defaults and expression streams (12,271 bytes) from typed native fields and the named `unconsumed_u8_16/31/32` bytes (RULING 3, 2026-12-20).

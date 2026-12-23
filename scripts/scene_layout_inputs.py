@@ -9,7 +9,9 @@ many live groups precede the terminator); it reads no other scene child.
 ``record-alignment`` and ``group-reference-slot`` are credited under maintainer
 RULING 4 (2026-12-20). They regenerate zero storage from the directory tree and
 the scene-field records (``records.json``): the alignment gaps of every child 2
-and child 6 record, and reference slot 1 of every one-member child 4 group.
+and child 6 record, and reference slot 1 of every one-member child 4 group. The
+ruling of 2026-12-24 extends the second family to the unused slots 2..7 of every
+group; that a group has eight slots is inferred from its stride, not proved.
 
 ``group-model-halfword`` is credited under the maintainer ruling of 2026-12-24.
 It derives halfword 0 of every child 4 group from the scene-field records alone:

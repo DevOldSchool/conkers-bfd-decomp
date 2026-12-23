@@ -34,7 +34,8 @@ model-count offset at relocation. `func_1508ECC0` looks up linked members;
 list; unused reference slots and the header/state fields stay raw except as
 noted below. Round 44
 (RULING 4): word 4 became the typed field `unconsumed_state_04` and slot 1 of
-one-member groups a generated zero; see
+one-member groups a generated zero. The ruling of 2026-12-24 adds the other unused
+slots and derives halfword 0; see
 [us_scene_record_layout.md](us_scene_record_layout.md).
 
 `func_15016690` loads child 6 with a 24-byte stride. `func_15084D70` selects

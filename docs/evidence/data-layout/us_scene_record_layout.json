@@ -113,10 +113,7 @@
   },
   "total_bytes": 6216,
   "not_covered": {
-    "B2_group_bytes_12_23": 6132,
-    "without_candidate": {
-      "child_7": 240
-    }
+    "child_7": 240
   },
   "scene_field_typed_bytes_after": 44411,
   "ruling_2026_12_24": {
@@ -199,6 +196,25 @@
       "format": "conker-scene-view-pose-fields-v2",
       "not_proved": "any reader, the purpose, and the width (u16 at 0A or u32 at 08)"
     },
-    "scene_field_typed_bytes_after": 45085
+    "scene_field_typed_bytes_after": 45085,
+    "group_reference_slots_2_7": {
+      "unit": "assets/scenes/group-reference-slot",
+      "format": "scene-group-reference-slots-v2",
+      "record_bytes": [
+        12,
+        24
+      ],
+      "records": 511,
+      "bytes": 6132,
+      "unit_ranges_after": 511,
+      "unit_bytes_after": 6800,
+      "representation": "generated zero from the member count; nonzero refused",
+      "capacity": "eight slots, inferred from stride 24 minus base 8; no code bounds the count",
+      "not_proved": "the capacity, and that unread slots must be zero"
+    },
+    "total_bytes": 11220,
+    "still_raw": {
+      "child_7": 240
+    }
   }
 }

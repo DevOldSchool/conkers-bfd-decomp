@@ -24,10 +24,16 @@ rest on that ruling, not on a native proof that the bytes are unused:
   (child 4), the second element of the reference array that func_150174C0
   reads at 1501751C for two-member records. Generated as zero for one-member
   records only; a two-member record keeps its proved element (a scene field).
-  Not proved: that the unread element must be zero. Bytes ``12..23`` are not
-  covered.
+  Not proved: that the unread element must be zero.
 
-Two families are credited under the maintainer ruling of 2026-12-24:
+The maintainer ruling of 2026-12-24 adds:
+
+* group reference slots 2..7: bytes ``12..23`` of every group record, by the
+  same rule as slot 1. The unused slots are generated as zero from the member
+  count and a nonzero one is refused. The capacity of eight slots is INFERRED
+  from the 24-byte stride minus the array base 8 (sixteen bytes, eight u16).
+  No code bounds the member count, no record uses more than two members, and
+  no code reads these bytes.
 
 * group model halfword: halfword 0 of a group record (child 4). It is derived,
   and no value is stored for it. Every group has exactly one kind-2 member; that
@@ -55,7 +61,7 @@ TERMINATOR = {'offset': 0, 'count': 0, 'id': 0}
 OWNED = (4, 8)                          # count and id; bytes 0..3 belong to scene cylinders
 
 ALIGNMENT_FORMAT = 'scene-record-alignment-native-v1'
-GROUP_SLOT_FORMAT = 'scene-group-reference-slot-1-v1'
+GROUP_SLOT_FORMAT = 'scene-group-reference-slots-v2'
 # (offset, width) of every member with a native access; a member is naturally aligned
 # to its width. Child 2: loads through $t0 in func_150039E0 (15003BA8..15004204).
 # Child 6: loads in func_15084D70.
@@ -68,7 +74,9 @@ MEMBERS = {
 STRIDES = {2: 68, 6: 24}
 GROUP_STRIDE = 24                       # func_15017578 divides by 24
 GROUP_COUNT = 2                         # member count halfword read at 150174F4
-GROUP_SLOT_1 = (10, 12)                 # element 1 of the u16 array at 8 (read at 1501751C)
+GROUP_SLOTS = 8                         # u16 array base (read at 1501751C)
+# Inferred, not proved: eight slots fill the stride after the base. No code bounds the count.
+GROUP_SLOT_CAPACITY = (GROUP_STRIDE - GROUP_SLOTS) // 2
 
 GROUP_MODEL_FORMAT = 'scene-group-model-halfword-v1'
 MODEL_KIND = 2                          # reference kind of a child 2 record (func_150174C0)
@@ -127,15 +135,15 @@ def decode_alignment(data, child):
 
 
 def encode_group_slot(member_counts):
-    """Zero second reference of every one-member group; other records own their element."""
+    """Zero reference slots after the used ones; the used slots are scene fields."""
     if type(member_counts) is not list:
         raise ValueError('invalid scene group member counts')
     spans = []
     for index, used in enumerate(member_counts):
-        if type(used) is not int or not 1 <= used <= 65535:
+        if type(used) is not int or not 1 <= used <= GROUP_SLOT_CAPACITY:
             raise ValueError('invalid scene group member count')
-        if used == 1:
-            spans.append((index * GROUP_STRIDE + GROUP_SLOT_1[0], bytes(GROUP_SLOT_1[1] - GROUP_SLOT_1[0])))
+        if used < GROUP_SLOT_CAPACITY:
+            spans.append((index * GROUP_STRIDE + GROUP_SLOTS + 2 * used, bytes(2 * (GROUP_SLOT_CAPACITY - used))))
     return spans
 
 
@@ -144,7 +152,7 @@ def decode_group_slot(data):
         raise ValueError('invalid scene group stride')
     counts = [struct.unpack_from('>H', data, at + GROUP_COUNT)[0] for at in range(0, len(data), GROUP_STRIDE)]
     if any(data[at:at + len(zeros)] != zeros for at, zeros in encode_group_slot(counts)):
-        raise ValueError('scene group reference slot 1 is not zero')
+        raise ValueError('scene group unused reference slot is not zero')
     return {'format': GROUP_SLOT_FORMAT, 'member_counts': counts}
 
 

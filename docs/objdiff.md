@@ -943,7 +943,9 @@ with the scene structure units. See the
 Under maintainer RULING 4 two further derived units are reported with them:
 `assets/scenes/record-alignment` (zero gaps between natively proved members of
 child 2 and child 6 records, 3,504 bytes) and `assets/scenes/group-reference-slot`
-(slot 1 of the one-member groups, 668 bytes); `assets/scenes/fields` also owns the
+(the unused reference slots of each group: slot 1 of the one-member groups, 668
+bytes, and since the ruling of 2026-12-24 slots 2 to 7, 6,132 bytes, whose
+eight-slot capacity is inferred); `assets/scenes/fields` also owns the
 typed group field `unconsumed_state_04` (2,044 bytes). Credit rests on the ruling;
 see the [record layout evidence](evidence/data-layout/us_scene_record_layout.md).
 
