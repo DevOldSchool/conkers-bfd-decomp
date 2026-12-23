@@ -15,6 +15,10 @@ limit of another family changes.
   ``scope`` says how they differ.
 * ``image-review`` (304, 3352, 4679): RULING 7; the picture decides, after a
   numeric gate refused the row (304, 4679) or could not apply (3352).
+* ``near-twin`` (2951): the same picture as consumer-proven 3064 texel for texel
+  in most positions; the geometry is taken from that twin's contract.
+* ``nibble-order-and-rim`` (3580): the nibbles are in four-bit order, and the
+  soft rim is a brightness ramp in I4 but broken dots in IA4.
 
 Every number the evidence record quotes is recomputed by ``load``, which raises
 when one differs.  Evidence: docs/evidence/data-layout/us_texture_row_pitch.md.
@@ -23,6 +27,7 @@ from __future__ import annotations
 
 import hashlib
 import struct
+from collections.abc import Mapping
 
 try:
     from scripts import (hud_assets as h, texture_assets as t, texture_cpu_descriptors as descriptors,
@@ -43,6 +48,8 @@ KINDS = {
     'halfword-glyph': t.HALFWORD_ROW_RESOURCES,
     'descriptor': frozenset((2873, 3775)),
     'image-review': frozenset((304, 3352, 4679)),
+    'near-twin': frozenset((2951,)),
+    'nibble-order-and-rim': frozenset((3580,)),
 }
 
 # resource, kind, format, width, height, row layout, source origin, SHA-1 of the payload
@@ -55,7 +62,9 @@ RECORDS = (
     (184, 'halfword-glyph', 'i8', 8, 11, HALFWORD, 'top-left', '84a7f36f9614c366bdc30c74674f561134f69f80'),
     (304, 'image-review', 'rgba32', 32, 32, TMEM, 'bottom-left', 'ab6abd5396596e8db23fa321c3c1f610813bf2bc'),
     (2873, 'descriptor', 'i4', 256, 1, LINEAR, 'bottom-left', 'f9e83064ec08edca79c9be44ba0391dd932e98a9'),
+    (2951, 'near-twin', 'ci8', 16, 32, TMEM, 'bottom-left', '14b129158eaa4fc3050a2e51dda2ce431eaba235'),
     (3352, 'image-review', 'ci4', 16, 16, TMEM, 'bottom-left', '1c99df1988ed4c8e58992bd96d544d28860e4039'),
+    (3580, 'nibble-order-and-rim', 'i4', 64, 64, TMEM, 'bottom-left', '0df3459851235a24d2576abf16e23dd431bb1578'),
     (3775, 'descriptor', 'i4', 64, 128, TMEM, 'bottom-left', 'b7ba17d9d8f90d814818444e268e631dfca92a31'),
     (4679, 'image-review', 'ci8', 32, 16, TMEM, 'bottom-left', '944e7eda9431e6c1d2bae7d474e8e289eac3dfd1'),
 )
@@ -71,7 +80,9 @@ REVIEW = {
     184: 'anti-aliased capital C with cedilla',
     304: 'opening between two grey posts above an orange plank floor; soft alpha edge around the opening',
     2873: 'grey ramp up and down, an exact palindrome of 256 four-bit texels',
+    2951: 'green vertical gradient, as 3064 without its light line',
     3352: 'small green grenade or bottle with a grey top on a transparent ground',
+    3580: 'white aeroplane silhouette with a soft rim',
     3775: 'one parachutist hanging below an open parachute',
     4679: 'green panel with a dark slot and five rivets',
 }
@@ -81,13 +92,18 @@ MISSES = {
     304: 'row_pitch refuses it (sign test, 23 of 32 rows); texture_tmem_structure dropped it earlier '
          '(layout margin 1.267, below 1.3)',
     2873: 'one stored row has no row pitch; the descriptor uploads 256 bytes, the payload holds 128',
+    2951: 'row_pitch refuses it (sign test, 14 of 18 rows); the picture looks alike at 8, 16 and 32 wide',
     3352: 'the CI4 palette-order test cannot judge a palette with eleven empty slots; it stays unchanged',
+    3580: 'nibble_evidence refuses I4 64x64 (midpoint ratio 0.930, limit 0.8) and accepts I8 32x64, '
+          'which is wrong',
     3775: 'nibble_evidence does not support I4 (midpoint ratio 0.832, limit 0.8)',
     4679: 'row_pitch refuses it (sign test, 14 of 16 rows)',
 }
 # (rows that agree, rows with evidence) of the committed width, which must also
 # be the strict best of every pitch that divides the payload.
-ROWS_AGREEING = {304: (23, 32), 3775: (121, 122), 4679: (14, 16)}
+ROWS_AGREEING = {304: (23, 32), 2951: (14, 18), 3580: (49, 51), 3775: (121, 122), 4679: (14, 16)}
+# resource: (consumer-proven twin, equal colours at the same positions)
+TWINS = {2951: (3064, 405)}
 # descriptor address, declared width, height, format, size
 DESCRIPTORS = {2873: (0x80091100, 256, 1, 4, 1), 3775: (0x80091858, 64, 64, 4, 0)}
 POINTER_3775 = 0x8008CA4C + 66 * 4
@@ -141,6 +157,47 @@ def nibble_order(payload: bytes, width: int) -> tuple[int, int]:
             stored += order < 0
             exchanged += order > 0
     return stored, exchanged
+
+
+def equal_colours(rows, words, twin_rows, twin_words) -> tuple[int, int]:
+    """(texels of equal colour in place, most when the twin is moved by one texel)."""
+    counts = {}
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            counts[dx, dy] = sum(
+                words[value] == twin_words[twin_rows[y + dy][x + dx]]
+                for y, row in enumerate(rows) for x, value in enumerate(row)
+                if 0 <= y + dy < len(rows) and 0 <= x + dx < len(row))
+    return counts.pop((0, 0)), max(counts.values())
+
+
+def twin_evidence(resource: int, payload: bytes, contract: dict, twin_payload, twin_contract) -> dict:
+    """The twin's own proven contract declares this geometry, and the pictures coincide in place."""
+    twin, expected = TWINS[resource]
+    keys = ('format', 'width', 'height', 'row_layout')
+    require(isinstance(twin_contract, Mapping) and twin_payload is not None and len(twin_payload) == len(payload)
+            and all(twin_contract[key] == contract[key] for key in keys),
+            resource, f'twin {twin} has no contract of this geometry')
+    fmt, width, height = (contract[key] for key in keys[:3])
+    grids = []
+    for data in (payload, twin_payload):
+        flat = indexed.indices(data[:-512], fmt, width, height)
+        grids += [flat[k:k + width] for k in range(0, len(flat), width)], indexed.tlut_words(data, fmt)
+    equal, moved = equal_colours(*grids)
+    require(equal == expected and moved < equal, resource, f'it no longer matches twin {twin}')
+    return {'twin': twin, 'twin_family': twin_contract['family'], 'equal_colours': equal,
+            'texels': width * height, 'equal_when_moved_one_texel': moved}
+
+
+def rim_evidence(resource: int, payload: bytes) -> dict:
+    """Read as IA4, dark rim texels would be opaque black and light ones transparent."""
+    texels = [nibble for byte in payload for nibble in (byte >> 4, byte & 15)]
+    rim = [value for value in texels if value not in (0, 15)]
+    measured = {'nibble_order': list(nibble_order(payload, 64)), 'rim_texels': len(rim),
+                'ia4_black_but_opaque': rim.count(1), 'ia4_light_but_transparent': rim.count(14) + rim.count(12)}
+    require(measured == {'nibble_order': [118, 0], 'rim_texels': 135, 'ia4_black_but_opaque': 18,
+                         'ia4_light_but_transparent': 29}, resource, 'its nibble order or rim changed')
+    return measured
 
 
 def shapes(rows: list[list[int]]) -> int:
@@ -238,6 +295,8 @@ def storage_evidence(record, payload: bytes, game, layout: dict) -> dict:
     if fmt == 'ci8':
         result['palette_domain'] = pitch.palette_domain(payload)
         require(result['palette_domain'] is not None, resource, 'the CI8 palette rule fails')
+    if kind == 'nibble-order-and-rim':
+        result.update(rim_evidence(resource, payload))
     return result
 
 
@@ -260,7 +319,8 @@ def reversible(contract: dict, payload: bytes) -> bool:
         return False
 
 
-def record_contract(record, payload: bytes | None, game, layout: dict) -> dict:
+def record_contract(record, payload: bytes | None, game, layout: dict,
+                    twin_payload: bytes | None = None, twin_contract=None) -> dict:
     """Prove one record against its payload, or raise."""
     resource, kind, fmt, width, height, row, origin, digest = record
     require(payload is not None, resource, 'missing from the flat archive')
@@ -268,6 +328,8 @@ def record_contract(record, payload: bytes | None, game, layout: dict) -> dict:
     require(len(payload) == packed_size(fmt, width, height), resource, 'size differs from its reviewed contract')
     evidence = storage_evidence(record, payload, game, layout)
     contract = {'format': fmt, 'width': width, 'height': height, 'row_layout': row, 'source_origin': origin}
+    if resource in TWINS:
+        evidence.update(twin_evidence(resource, payload, contract, twin_payload, twin_contract))
     require(reversible(contract, payload), resource, 'no exact PNG inverse')
     if resource in IMAGE_NAMES:
         contract['image_name'] = IMAGE_NAMES[resource]
@@ -281,7 +343,11 @@ def record_contract(record, payload: bytes | None, game, layout: dict) -> dict:
 
 
 def load(root, rom: bytes, entries, classified) -> dict[int, dict]:
-    """Contracts for the catalog; a record any other family classifies raises."""
+    """Contracts for the catalog; a record any other family classifies raises.
+
+    ``classified`` maps every resource classified so far to its contract, which
+    a near-twin row needs.
+    """
     _, layout = h.resolve_rom('us', root / 'roms/baserom.us.z64')
     if hashlib.sha1(rom).hexdigest() not in layout['normalized_sha1']:
         raise ValueError('pinned texture reference ROM changed')
@@ -291,4 +357,10 @@ def load(root, rom: bytes, entries, classified) -> dict[int, dict]:
     payloads = {entry.index: entry.data for entry in entries}
     for record in RECORDS:
         require(record[0] not in classified, record[0], 'already has a contract; remove its record')
-    return {record[0]: record_contract(record, payloads.get(record[0]), game, layout) for record in RECORDS}
+    result = {}
+    for record in RECORDS:
+        twin = TWINS.get(record[0], (None,))[0]
+        contract = classified.get(twin) if isinstance(classified, Mapping) else None
+        result[record[0]] = record_contract(record, payloads.get(record[0]), game, layout,
+                                            payloads.get(twin), contract)
+    return result

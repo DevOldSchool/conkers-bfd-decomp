@@ -170,7 +170,7 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
                    texture_ci8_sources, texture_tiled_edges,
                    texture_unreferenced_grids, texture_mip_chain,
                    texture_indexed_sources, texture_ci8_factored,
-                   texture_referenced_sources, texture_authored_chains):
+                   texture_referenced_sources):
         # The consumer-less source-image contract stays last: any module that
         # proves a real consumer for the same resources takes precedence.
         for resource, contract in module.load(root, rom, entries, excluded_ids).items():
@@ -186,6 +186,18 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
     # Last: resources no consumer names whose bytes equal a classified twin.
     # The module needs the contracts, not only the IDs, to prove each record.
     classified = dict.fromkeys(excluded_ids)
+    classified.update((contract['runtime_resource_id'], contract) for _, contract in result.values())
+    # Authored chains need the contracts too: 1706 takes its geometry from a twin.
+    for resource, contract in texture_authored_chains.load(root, rom, entries, classified).items():
+        if resource in classified:
+            raise ValueError('late texture catalog module returned an already classified texture')
+        entry = by_id[resource]
+        index = ordinals[resource]
+        texture = t.TextureAsset(index, layout['flat_assets_start'] + entry.start,
+                                 layout['flat_assets_start'] + entry.end, entry.data)
+        result[index] = (texture, {'identity': 'runtime-resource',
+                                  'runtime_resource_id': resource, **contract})
+        excluded_ids.add(resource)
     classified.update((contract['runtime_resource_id'], contract) for _, contract in result.values())
     for resource, contract in texture_unreferenced.load(root, rom, entries, classified).items():
         entry = by_id[resource]

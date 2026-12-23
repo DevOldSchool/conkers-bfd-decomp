@@ -186,7 +186,8 @@ REVIEW = {
 HELD = {
     1692: 'nibbles 0 and 1 only: I4 or IA4 silhouette',
     1759: 'I4 discs or IA4 ring',
-    3580: 'I4 64x64 aeroplane; the nibble check refuses it and accepts the wrong I8 32x64',
+    3580: 'I4 64x64 aeroplane; the nibble check refuses it and accepts the wrong I8 32x64; '
+          'see texture_pinned_sources',
     3775: 'I4 64x128 parachutist, midpoint ratio 0.832 above the limit; see texture_pinned_sources',
     4679: 'row-pitch sign test above the chance limit (14 of 16 rows); see texture_pinned_sources',
 }

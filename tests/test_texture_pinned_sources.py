@@ -11,8 +11,11 @@ from scripts import (rzip_gzip, texture_assets as t, texture_build, texture_cata
 ROOT = Path(__file__).resolve().parents[1]
 ROM = ROOT / 'roms/baserom.us.z64'
 ROM_SHA1 = '4cbadd3c4e0729dec46af64ad018050eada4f47a'
-SEAL = 'a59e8f765b53f54c9f190f8bed32cff715780406'
-STORED = {2: 97, 3: 96, 4: 100, 5: 98, 6: 94, 184: 88, 304: 1519, 2873: 100, 3352: 51, 3775: 632, 4679: 441}
+SEAL = '0d92c06ce5bd8004dd496aa1bd2351cbc6981f9e'
+STORED = {2: 97, 3: 96, 4: 100, 5: 98, 6: 94, 184: 88, 304: 1519, 2873: 100, 2951: 306, 3352: 51,
+          3580: 346, 3775: 632, 4679: 441}
+TWIN_3064 = {'family': 'ci8-proven', 'format': 'ci8', 'width': 16, 'height': 32,
+             'row_layout': t.ROW_LAYOUT_TMEM}
 GZIP = {184, 3352}
 
 
@@ -82,7 +85,7 @@ class RomTests(unittest.TestCase):
         cls.layout, cls.entries, _ = texture_catalog.runtime_context(ROM, cls.rom)
         cls.by_id = {entry.index: (ordinal, entry) for ordinal, entry in enumerate(cls.entries)}
         cls.game = pinned.h.parse_game_archive(cls.rom[cls.layout['game_start']:cls.layout['game_end']])
-        cls.contracts = pinned.load(ROOT, cls.rom, cls.entries, {})
+        cls.contracts = pinned.load(ROOT, cls.rom, cls.entries, {3064: TWIN_3064})
 
     def test_real_build_path_reproduces_every_stored_stream(self):
         self.assertEqual(set(self.contracts), set(STORED))
@@ -139,6 +142,24 @@ class RomTests(unittest.TestCase):
         self.assertIsNotNone(pitch.row_pitch(payload[3775], 'i4', 64, 128))
         self.assertIsNone(pitch.nibble_evidence(payload[3775], 'i4', 64))
         self.assertIsNone(pinned.indexed.single_level_tlut_order(payload[3352], 'ci4', 16, 16))
+
+    def test_2951_takes_its_geometry_from_the_proven_twin(self):
+        evidence = self.contracts[2951]['storage_evidence']
+        self.assertEqual((evidence['twin'], evidence['equal_colours'], evidence['texels']), (3064, 405, 512))
+        self.assertLess(evidence['equal_when_moved_one_texel'], 405)
+        for known in ({}, {3064: None}, {3064: {**TWIN_3064, 'width': 32, 'height': 16}}):
+            with self.subTest(known=known), self.assertRaisesRegex(ValueError, 'twin 3064 has no contract'):
+                pinned.load(ROOT, self.rom, self.entries, known)
+
+    def test_3580_is_i4_64x64_and_never_i8_32x64(self):
+        contract = self.contracts[3580]
+        self.assertEqual((contract['format'], contract['width'], contract['height']), ('i4', 64, 64))
+        self.assertEqual(contract['storage_evidence']['nibble_order'], [118, 0])
+        payload = self.by_id[3580][1].data
+        with self.assertRaises(ValueError):
+            pinned.record_contract(self.forged(3580, fmt='i8', width=32), payload, self.game, self.layout)
+        # The order test tells a proven I8 image apart.
+        self.assertEqual(pinned.nibble_order(self.by_id[4179][1].data, 128), (71, 1134))
 
     def test_304_keeps_colour_under_low_alpha(self):
         payload = self.by_id[304][1].data

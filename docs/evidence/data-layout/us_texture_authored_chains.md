@@ -17,6 +17,29 @@ them, qualify because the stored rows of level 0 measure its width; see the
 [row pitch record](us_texture_row_pitch.md). The text below describes the first
 seven.
 
+## Rows of the ruling of 2026-12-24
+
+The maintainer approved two more chains, 1,064 stored bytes. Each basis is new
+and covers the named resource only.
+
+**1706** (638 bytes, zlib): CI8 32x16, 16x8 and 8x4 with one shared palette.
+Its size admits three level tables (32x16, 64x8, 128x4) and `row_pitch` refuses
+level 0 (12 of 16 rows, 0.599). The geometry basis is *near-twin of credited
+1707*: 1707 is consumer-proven (`model-storage`) with this level table, and the
+two pictures, a row of teeth with one yellow tooth, have the same colour in place at 430
+of 512, 106 of 128 and 26 of 32 texels. Moving the twin by one texel gives fewer at
+every level. `TWIN_FORCED` holds the counts; `load` needs the contract of 1707 and
+compares its level table. This reverses the "1706 stays raw" of the row pitch record.
+
+**890** (426 bytes, GNU gzip level 9): RGBA16, one PNG per level, 32, 16, 8, 4 and
+2 texels wide, then 16 zero alignment bytes. All levels show the same blue-grey
+corner frame. RULING 6 covered CI4 and CI8; the ruling extends it to this resource
+(`RGBA16_CHAINS`), and `FORMATS` is unchanged. Level 0 passes `row_pitch` unchanged
+(30 of 32 rows, 0.982). At levels 1-3 the declared width also measures best: 16 of
+16, 8 of 8 and 4 of 4 rows. The SDK filter does not reproduce the reduced
+levels. A sixth 1x1 level would be all zero and cannot be told from the alignment;
+no byte depends on it. No consumer is known.
+
 ## Credit ruling (maintainer, RULING 6, 2026-12-21)
 
 The eight chains of the flat-ref2 ruling request Q1 may be credited as

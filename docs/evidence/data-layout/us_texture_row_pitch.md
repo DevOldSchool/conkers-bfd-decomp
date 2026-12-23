@@ -87,7 +87,7 @@ RGBA16, IA16, I8, IA8, I4 and IA4, plus indexed ones where the size allows.
   is a judgement, and I4 over IA4 rests on the smooth peaks.
 - 3580: `row_pitch` and `nibble_evidence` together accept I8 32x64, which is wrong,
   and refuse I4 64x64. It is held here, and `record_contract` refuses every reading
-  of a held resource.
+  of a held resource. Approved 2026-12-24 as I4 64x64 ([below](#rows-of-the-ruling-of-2026-12-24)).
 
 This supersedes the "double width also plausible" refusals of 739, 795, 797, 865,
 3185, 3379-3382, 4262, 4642, 4643 and 7220-7222 in earlier records. 3425 was
@@ -173,7 +173,9 @@ levels do not regenerate, so each is its own PNG ([RULING 6 record](us_texture_a
 | 1971 | 1,134 | CI8 | 64x16 | 3 | 16/16 | 0.977 | linear: 0.067 | 4 | zlib |
 | 7663 | 1,319 | CI4 | 32x64 | 5 | 52/62 | 0.764 | 16: 0.007 | 1 | zlib |
 
-1706 stays raw: its size admits three tables and its level-0 rows give no pitch.
+1706 has no measured pitch: its size admits three tables and `row_pitch` refuses its
+level-0 rows. Approved 2026-12-24 on a near-twin basis, which reverses the exclusion
+recorded here ([record](us_texture_authored_chains.md#rows-of-the-ruling-of-2026-12-24)).
 
 ## Rows of the ruling of 2026-12-24
 
@@ -194,7 +196,9 @@ below and raises when one differs.
 | 184 | 88 | I8 8x11 | halfword-glyph | gzip | capital C, cedilla |
 | 304 | 1,519 | RGBA32 32x32 | image-review | zlib | opening between two grey posts above an orange plank floor |
 | 2873 | 100 | I4 256x1 | descriptor | zlib | grey ramp up and down |
+| 2951 | 306 | CI8 16x32 | near-twin | zlib | green vertical gradient |
 | 3352 | 51 | CI4 16x16 | image-review | gzip | small green grenade or bottle with a grey top |
+| 3580 | 346 | I4 64x64 | nibble-order-and-rim | zlib | white aeroplane silhouette |
 | 3775 | 632 | I4 64x128 | descriptor | zlib | parachutist below an open parachute |
 | 4679 | 441 | CI8 32x16 | image-review | zlib | green panel, dark slot, five rivets |
 
@@ -221,10 +225,26 @@ samples the 128 stored bytes as I8 128x1. Read as 256 four-bit texels the payloa
 is an exact palindrome, as bytes it is not. The PNG is the I4 256x1 image. That it
 was authored this way is inference.
 
+**2951.** The geometry is taken from its twin, consumer-proven 3064 (`ci8-proven`,
+CI8 16x32): equal colour in place at 405 of 512 texels, at most 315 when the twin is
+moved by one texel. The picture cannot decide the width, because 8, 16 and 32 wide all
+look like the same gradient, and `row_pitch` refuses it (0.649, next 0.188, 14 of 18
+rows). `load` needs the contract of 3064 and compares it. This is a weaker basis than
+any other row here.
+
 **3352.** RULING 7. The indices are exactly 0-4, the eleven other palette slots hold
 one filler, and the non-zero texels form one connected shape at 16x16, ten at 32x8
 and 64x4. The CI4 palette-order test cannot judge a palette with eleven empty slots
 and is unchanged.
+
+**3580.** The basis is the nibble order and the rim test, not the landed nibble check,
+which refuses this reading (ratio 0.930, limit 0.8). Nibble order: at 118 bytes the
+two nibbles continue their neighbours as stored, at none exchanged, so the
+texels are four bits wide; I8 4179 gives 71 to 1,134. Rim test: 135 texels are neither 0
+nor 15. Read as IA4, 18 of them would be black and opaque and 29 light ones (values 12
+and 14) transparent, which breaks the outline into dots; as I4 they are a soft edge.
+The IA4 picture is still recognisable, so I4 is a judgement. The width measures 64 (49
+of 51 rows, 0.934).
 
 **3775.** Descriptor `80091858`, entry `D_8008CA4C[66]`, declares I4 64x64 and
 uploads only the first 64 stored rows. The stored image is 64x128 (121 of 122 rows,
@@ -239,7 +259,9 @@ indices, one filler). The review found 16 and 64 wide visibly torn.
 
 ## Not rebuilt
 
-16 flat resources (3,536 bytes) remain.
+12 flat resources (1,820 bytes) remain: the one-byte entries 1035, 1036, 1208, 3062
+and 4018, and 1586, 1692, 1759, 2647, 2687, 3312 and 3811. The ruling of 2026-12-24
+leaves them out.
 
 ## Validation (2026-12-23)
 
@@ -252,3 +274,7 @@ Tested at `45c78283` (the commits after it change documentation only).
 - Later the same day, with 3425 added: the full suite and `./conker objdiff report`
   pass at `a3f88670`; flat unreconstructed is 7,627 bytes
   ([validation](us_unreconstructed_storage.md)).
+- 2026-12-24, the 17 approved resources (5,807 bytes, 1706 and 890 included): in the
+  pinned container, `texture_build.initialize_inputs` and `packed_texture` rebuilt each
+  stored stream from its PNGs byte for byte, 13 with zlib and 4 (184, 890, 3352, 4245)
+  with GNU gzip 1.12 level 9. The full asset build was not part of this check.
