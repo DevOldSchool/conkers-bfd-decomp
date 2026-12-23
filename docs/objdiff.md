@@ -900,8 +900,8 @@ exhausted; entry 447 stays in the bank-09 remainder.
 
 [Scene headers](evidence/data-layout/us_scene_headers.md) reconstruct bank `15`
 containers from typed header fields and counted lookup IDs. Nested indexes and
-minimum alignment are generated; twelve unexplained bytes per header stay
-uncredited backing. Whole linked-bank verification precedes comparison of the
+minimum alignment are generated; twelve bytes per header that no code reads are
+stored as named `unconsumed_XX` fields (ruling of 2026-12-24). Whole linked-bank verification precedes comparison of the
 owned ranges, with editable inputs preserved on failure.
 
 [Spawn records](evidence/data-layout/us_spawn_records.md) reconstruct 68 bank

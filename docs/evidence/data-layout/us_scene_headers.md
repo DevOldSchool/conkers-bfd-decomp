@@ -1,5 +1,15 @@
 # US scene headers and lookup-ID containers
 
+**Update, maintainer ruling of 2026-12-24.** The twelve header bytes this page
+excluded are now stored fields named `unconsumed_XX` by offset (804 bytes, 12 in
+each of 67 headers), and the format is `scene-header-native-v2`. Approved
+2026-12-24; this reverses the exclusion recorded below, which the older text did
+not allow. The unit owns 7,096 bytes and bank `15` has no unreconstructed byte
+left. See [Unread header bytes](#unread-header-bytes-approved-2026-12-24). Input
+folders written before this change need
+`./conker asset-directories recover --part bank15`. The other sections describe
+the earlier 6,292-byte subset.
+
 Bank `15` contains 69 slots, of which 67 hold uncompressed two-child scene
 containers. This reconstruction owns **6,292 bytes** beyond the already credited
 552-byte outer directory:
@@ -41,6 +51,29 @@ branches or calls. Additional fields have explicit native evidence:
 Offset names deliberately retain their native widths and locations where the
 higher-level meaning is not established. Unknown offsets are `04`, `15`, `20`,
 `22..28`, `47` and `48`; even their observed zero values are not inferred padding.
+
+Since 2026-12-24 these offsets are named unread fields (next section); the zeros
+are still not inferred padding.
+
+## Unread header bytes (approved 2026-12-24)
+
+| Fields | Values in the 67 headers |
+| --- | --- |
+| `unconsumed_04` | `FF` in all |
+| `unconsumed_15` | 1 in two headers, 0 in 65 |
+| `unconsumed_20` | 1 in five headers, 0 in 62 |
+| `unconsumed_22` | 1 in one header, 0 in 66 |
+| `unconsumed_23` to `unconsumed_28` | six distinct six-byte patterns, in 57, 6, 1, 1, 1 and 1 headers |
+| `unconsumed_47`, `unconsumed_48` | 0 in all |
+
+No load through the header pointer covers these bytes, in assembly or in the
+matched C, and a run-time watch of the 67 scenes saw no read of them
+([record](us_unreconstructed_runtime_reads.md)). Their purpose is unknown. They
+are single `u8` fields because that assumes least about their types.
+
+Inference only: `23..28` look like two RGB colours. `57 + 6` headers share two
+patterns; the other four each hold their own. `47` and `48` are named but are not
+called padding: nothing shows that they are.
 
 ## Lookup list and packing
 

@@ -51,7 +51,9 @@ identical, and unread members do exist in this game's authored records
 (child 2 `1C..1F`, child 8 `A..B`, scene header `04`, `20`, `47`, `48`). The
 precedent this ruling overrides for these lanes only: `us_scene_headers.md`
 declines byte `15` of the scene header (same shape); `us_scene_fields.md`
-declined spawn byte 23. The scene header byte stays uncredited.
+declined spawn byte 23. The scene header byte stayed
+uncredited under RULING 4; the ruling of 2026-12-24 reverses that and names it as
+an unread field, not as alignment.
 
 ## B1. Group reference slot 1
 
