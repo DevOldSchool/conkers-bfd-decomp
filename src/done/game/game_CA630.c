@@ -36,7 +36,7 @@ void func_150FAA40(u8, s32);
 void func_15108120(void *, u8, s32);
 void func_150ECC00(void *, u8, s32);
 void func_150FAD78(void);
-void func_150FCFD4(void *, u8, s32);
+void func_150FCFD4(struct127 *, u8, s32);
 void func_150E0300(void);
 void func_151557FC(s32, s32, f32);
 void *func_150F6DE4(void *);

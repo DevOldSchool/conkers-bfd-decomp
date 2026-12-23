@@ -1152,7 +1152,7 @@ void func_1506D538(void) {
 void func_1506D570(void) {
     D_800D154C->blinkTimer = 0;
 }
-void func_1507E7E4(u8 *, u8, u8, u16, s32);
+void func_1507E7E4(struct127 *, u8, u8, u16, s32);
 
 void func_1506D584(void) {
     f32 scale;
@@ -1171,7 +1171,7 @@ void func_1506D584(void) {
         if (packed != 0xFFFF) {
             packed = packed / scale;
         }
-        func_1507E7E4((u8 *)D_800D154C, channel1, channel2, packed, 0);
+        func_1507E7E4(D_800D154C, channel1, channel2, packed, 0);
     }
 }
 void func_1506D6B4(void)
@@ -3412,7 +3412,7 @@ void func_15072968(void) {
 void func_150729B4(void) {
     D_800D154C->unk2E4.w = D_800D1580;
 }
-void func_1507EB4C();
+void func_1507EB4C(struct127 *, s32);
 
 void func_150729D0(void) {
     D_800D154C->extension->unk8 = 1;

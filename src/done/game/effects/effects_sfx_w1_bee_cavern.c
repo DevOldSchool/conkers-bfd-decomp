@@ -157,7 +157,7 @@ void func_150BE210(PlacedObject *arg0) {
     }
 }
 
-void func_150BE2E8(void *arg0) {
+void func_150BE2E8(PlacedObject *arg0) {
     f32 temp_fa0;
     f32 temp_fs0;
     f32 temp_fv0;
@@ -167,24 +167,24 @@ void func_150BE2E8(void *arg0) {
     f32 dest_y;
     f32 dest_z;
 
-    temp_fv0 = (f32) *(s16 *)((u8 *)arg0 + 0x7C);
-    temp_fv1 = (f32) *(s16 *)((u8 *)arg0 + 0x7E);
-    temp_fa0 = (f32) *(s16 *)((u8 *)arg0 + 0x80);
-    dest_x = (f32) *(s16 *)((u8 *)arg0 + 0x82);
-    dest_y = (f32) *(s16 *)((u8 *)arg0 + 0x84);
-    dest_z = (f32) *(s16 *)((u8 *)arg0 + 0x86);
-    temp_fs0 = (f32) *(s16 *)((u8 *)arg0 + 0x3C) * 0.000061035156f;
-    var_fs1 = (f32) *(s16 *)((u8 *)arg0 + 0x3E) * 0.000061035156f;
+    temp_fv0 = (f32) arg0->unk_7C.h[0];
+    temp_fv1 = (f32) arg0->unk_7C.h[1];
+    temp_fa0 = (f32) arg0->unk_80.h[0];
+    dest_x = (f32) arg0->unk_80.h[1];
+    dest_y = (f32) arg0->unk_84.h[0];
+    dest_z = (f32) arg0->unk_84.h[1];
+    temp_fs0 = (f32) arg0->settings.h[0] * 0.000061035156f;
+    var_fs1 = (f32) arg0->settings.h[1] * 0.000061035156f;
     temp_fs0 -= temp_fs0 * D_800A0068;
     var_fs1 += temp_fs0 * (f32) D_800BE9E4;
-    *(s16 *)((u8 *)arg0 + 0x10) = (s16) (s32) (((dest_x - temp_fv0) * var_fs1) + temp_fv0);
-    *(s16 *)((u8 *)arg0 + 0x12) = (s16) (s32) (((dest_y - temp_fv1) * var_fs1) + temp_fv1);
-    *(s16 *)((u8 *)arg0 + 0x14) = (s16) (s32) (((dest_z - temp_fa0) * var_fs1) + temp_fa0);
+    arg0->x = (s16) (s32) (((dest_x - temp_fv0) * var_fs1) + temp_fv0);
+    arg0->y = (s16) (s32) (((dest_y - temp_fv1) * var_fs1) + temp_fv1);
+    arg0->z = (s16) (s32) (((dest_z - temp_fa0) * var_fs1) + temp_fa0);
     if (var_fs1 > 1.0f) {
         var_fs1 = 1.0;
     }
-    *(s16 *)((u8 *)arg0 + 0x3C) = (s16) (s32) (temp_fs0 * 16384.0f);
-    *(s16 *)((u8 *)arg0 + 0x3E) = (s16) (s32) (var_fs1 * 16384.0f);
+    arg0->settings.h[0] = (s16) (s32) (temp_fs0 * 16384.0f);
+    arg0->settings.h[1] = (s16) (s32) (var_fs1 * 16384.0f);
 }
 
 void *func_150BE438(void *arg0, s32 arg1) {

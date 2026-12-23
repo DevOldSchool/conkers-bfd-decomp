@@ -168,14 +168,8 @@ void func_150ECB4C(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 
-typedef struct Game1199D0Actor {
-    s32 field_0;
-    u8 pad4[0x37];
-    u8 field_3B;
-} Game1199D0Actor;
-
 typedef struct Game1199D0Params {
-    Game1199D0Actor *actor;
+    struct127 *actor;
     u8 field_4;
     u8 field_5;
     u8 field_6;
@@ -193,9 +187,9 @@ typedef struct Game1199D0State {
 
 void func_150ECB8C(Game1199D0State *arg0) {
     Game1199D0Params *params = &arg0->params;
-    Game1199D0Actor *actor = arg0->params.actor;
+    struct127 *actor = arg0->params.actor;
 
-    if ((actor->field_0 == 0) || (actor->field_3B != params->field_4)) {
+    if ((actor->interaction_state == 0) || (actor->unique_id != params->field_4)) {
         arg0->field_E = -1;
         return;
     }

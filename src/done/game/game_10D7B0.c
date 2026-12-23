@@ -93,15 +93,15 @@ void func_150E03F8(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, v
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_150E05F8(void *arg0) {
+void func_150E05F8(PlacedObject *arg0) {
     f32 temp_fa0;
     f32 temp_fa1;
     f32 temp_fv0;
     f32 temp_fv1;
     s32 var_v0;
-    temp_fv1 = D_800DBFF0->position.z - (f32) *(s16 *)((u8 *)arg0 + 0x14);
-    temp_fa0 = D_800DBFF0->position.x - (f32) *(s16 *)((u8 *)arg0 + 0x10);
-    temp_fa1 = D_800DBFF0->position.y - (f32) *(s16 *)((u8 *)arg0 + 0x12);
+    temp_fv1 = D_800DBFF0->position.z - (f32)arg0->z;
+    temp_fa0 = D_800DBFF0->position.x - (f32)arg0->x;
+    temp_fa1 = D_800DBFF0->position.y - (f32)arg0->y;
     temp_fv0 = sqrtf((temp_fv1 * temp_fv1) + ((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1)));
     if (temp_fv0 <= 2570.0f) {
         var_v0 = 0xFF;
@@ -110,7 +110,7 @@ void func_150E05F8(void *arg0) {
     } else {
         var_v0 = 255 - (temp_fv0 - 2570.0f) * (1 / (D_800A0FD4 - 2570.0f)) * 255.0f;
     }
-    *(s8 *)((u8 *)arg0 + 0x8A) = var_v0;
+    arg0->alpha = var_v0;
 }
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void func_15145EA4(s32 *, s32 *, s32, s32);

@@ -155,8 +155,8 @@ f32 sqrtf(f32);
 #pragma intrinsic(fabsf, sqrtf)
 s32 func_1000F568(s32, s32);
 void func_1502178C(void *, s32, s32);
-void func_1502EA0C(u8 *, s32, s32, s32, s32, s32);
-void func_1502EA50(u8 *);
+void func_1502EA0C(struct127 *, s32, s32, s32, s32, s32);
+void func_1502EA50(struct127 *);
 void func_1504BA38(void *);
 void func_1504BB88(struct127 *);
 void func_1504C0E8(u8 *, s32, f32);
@@ -303,11 +303,11 @@ void func_1504CB98(struct127 *arg0) {
         if (D_800BE9A0 < ((Game79F10ActorState *)arg0->extension)->unk_1B1) {
             ((Game79F10ActorState *)arg0->extension)->unk_1B1 -= D_800BE9A0;
             if (arg0->unk_A4 != 4) {
-                func_1502EA0C((u8 *) arg0, 0xFF, 0xFF, 0xFF, 0xBF, 4);
+                func_1502EA0C(arg0, 0xFF, 0xFF, 0xFF, 0xBF, 4);
             }
         } else if (arg0->unk_A4 == 4) {
             ((Game79F10ActorState *)arg0->extension)->unk_1B1 = 0;
-            func_1502EA50((u8 *) arg0);
+            func_1502EA50(arg0);
         }
         if (((D_800BE9F0 == 0x2D) || (D_800BE9F0 == 0x30) || (D_800BE9F0 == 0x34) || (D_800BE9F0 == 0x1A) || (D_800BE9F0 == 0x3F)) &&
             (D_800CC288 & 4) && !(D_800CC288 & 0xC000) && ((s32) arg0->heightAboveGround == 0) && (arg0->y_velocity < 0.0f) &&

@@ -8,8 +8,8 @@
 
 f32 func_151172D8(void *, f32);                     /* extern */
 
-void func_151174F0(f32 *arg0) {
-    *arg0 = func_151172D8(arg0, *arg0);
+void func_151174F0(PlacedObject *arg0) {
+    arg0->angleX = func_151172D8(arg0, arg0->angleX);
 }
 f32 func_15048A70(f32, f32);
 void func_15114D24(s32, s32, s32, s16, s32, s32);
@@ -60,8 +60,8 @@ f32 func_15117518(void *arg0, f32 current) {
 }
 f32 func_15117518(void *, f32);
 
-void func_15117770(f32 *arg0) {
-    *arg0 = func_15117518(arg0, *arg0);
+void func_15117770(PlacedObject *arg0) {
+    arg0->angleX = func_15117518(arg0, arg0->angleX);
 }
 void func_15117798(PlacedObject *arg0) {
     arg0->angleZ = func_15117518(arg0, arg0->angleZ);

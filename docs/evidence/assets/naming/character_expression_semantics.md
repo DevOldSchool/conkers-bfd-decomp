@@ -53,9 +53,9 @@ lifetime: the reviewed attachment constructors ignore it. See the
 
 | Offset | Name | Consumer evidence |
 | --- | --- | --- |
-| `+0x6A`, `+0x6B` | `blinkControl0`, `blinkControl1` | `func_1507E2B0` toggles the controls; `func_1502EE8C` normalizes them |
-| `+0x6C`, `+0x6D` | `blinkCode0`, `blinkCode1` | `func_1502EEF4` updates low codes; expression application writes descriptor index plus ten |
-| `+0x70` | Default expression index; C keeps `field_70` | Restored by `func_1507EABC`, changed by `func_1507EB4C` |
+| `+0x6A`, `+0x6B` | `blinkControl[0]`, `blinkControl[1]` | `func_1507E2B0` toggles the controls; `func_1502EE8C` normalizes them |
+| `+0x6C`, `+0x6D` | `blinkCode[0]`, `blinkCode[1]` | `func_1502EEF4` updates low codes; expression application writes descriptor index plus ten |
+| `+0x70` | Default expression index; `defaultExpression` | Restored by `func_1507EABC`, changed by `func_1507EB4C` |
 | `+0x71` | `expressionPriority` | Requested priority three bypasses comparison; otherwise higher priority can replace the current request |
 | `+0x72` | `expressionTimer` | Decrements by `D_800BE9E4`; expiry requests the default expression |
 
@@ -69,8 +69,8 @@ indices after subtracting ten; the current expression may override a low-code
 table result. Controls are not texture descriptor indices.
 
 Timer `0xFFFE` returns before updates. `0xFFFF` suppresses decrement but still
-allows later blink processing. Timer units remain unnamed, and the two-byte
-`pad6E` stays intact. Names are propagated into the two existing excluded C
+allows later blink processing. The timers count down by `D_800BE9E4`, in
+1/60 s; `+0x6E` is `blinkTimer` and `+0x6F` is `expression`. Names are propagated into the two existing excluded C
 candidates only for field consistency; neither candidate is promoted.
 
 ## Held terminal-function naming
@@ -79,4 +79,4 @@ candidates only for field consistency; neither candidate is promoted.
 identifier-only audit both produced `CURRENT (100)`: the focused candidate
 ends before the final registered NOP at offset `0x30`. No instructions, compiler
 settings, comparator policy or boundary records were changed to conceal this.
-Its C definition and the shared `field_70` spelling remain unchanged. The independent semantic role above is retained as evidence only.
+The shared member is `defaultExpression`. The independent semantic role above is retained as evidence only.

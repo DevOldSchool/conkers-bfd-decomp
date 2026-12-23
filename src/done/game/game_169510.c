@@ -1955,7 +1955,7 @@ s32 func_150D4CC4(void *);
 s32 func_151A6600(u8 *);
 s32 func_15141564(u8 *);
 s32 func_151BE6CC(void *);
-s32 func_150FD514(u8 *);
+s32 func_150FD514(BeamEffect *);
 s32 func_15149EC4(void *);
 s32 func_1514C2B8(void *);
 void * func_15149FD0(void *, s16);

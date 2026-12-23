@@ -432,8 +432,8 @@ void func_151CD394(s32);
 void func_151DE7D4(void);
 void func_151E53E8(s32);
 void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1507E7E4(void *, u8, u8, u16, s32);
-void func_1507EB4C(void *, s32);
+void func_1507E7E4(struct127 *, u8, u8, u16, s32);
+void func_1507EB4C(struct127 *, s32);
 void func_150B7220(s32, s32, s32, s32);
 void *func_1516A7B0(u32, s32, s32, void (*)(TextDescriptor *, s32, s32), TextDescriptor *, s32);
 void *func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
@@ -635,10 +635,10 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 actor->unk_A6 = tint[record->field5][1];
                 actor->unk_A7 = tint[record->field5][2];
                 actor->unk_A4 = 1;
-                actor->unk_A0 = &D_800C3958[arg4][arg1].unk_30;
+                actor->unk_A0.p = &D_800C3958[arg4][arg1].unk_30;
             } else {
                 actor->unk_A4 = 0;
-                actor->unk_A0 = NULL;
+                actor->unk_A0.p = NULL;
             }
         } else if (record->value == 0x44) {
             s32 mode;

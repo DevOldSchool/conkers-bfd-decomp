@@ -233,7 +233,7 @@ void func_150AF328(TimedEffect *);
 void func_151CE6D0(void *);
 void func_150EFB80(TimedEffect *);
 void func_1519CD64(void *);
-void func_150B54A8(u8 *);
+void func_150B54A8(TimedEffect *);
 void func_151A8CEC(void *);
 void func_151082D0(void *);
 void func_150FC614(u8 *);
