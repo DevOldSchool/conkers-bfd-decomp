@@ -195,6 +195,17 @@ keeps the sum is accepted; the size table itself remains GAME data.
 
 ## Bank 09 alignment around entry 447
 
+**Bank 18, same ruling:** the morph target (785 bytes) is rebuilt as the unit
+`morph-target/bank18` by `scripts/morph_target_codec.py` and
+`scripts/morph_target_inputs.py`, a child input layer of `asset_bank_18` like the
+camera tracks. `morph-target/target.json` holds 232 vertices: `position`, three
+signed halfwords that `func_1509093C` reads at record offsets 0, 2 and 4, and
+`unconsumed_color`, record bytes 6-9, which no code reads from this asset. Their
+purpose is unknown; they equal the vertex colours of model `[9, 0xB9]` in all 232
+records, which `verify_binding` checks against the ROM on every build. The
+manifest states both facts. Zlib level 6 reproduces the stream. With the credited
+directory (8 bytes) and alignment (7), `asset_bank_18` is rebuilt whole.
+
 **Update, maintainer ruling of 2026-12-23** ([record](us_unreconstructed_storage.md)):
 entry 447 itself is now rebuilt and credited. `small_storage_build` reads
 `bank09-entry447/points.json` (54 typed emission points in the record format of

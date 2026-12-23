@@ -112,6 +112,7 @@ class CoveragePlanTests(unittest.TestCase):
                     patch.object(report, 'prepare_model_alignment', return_value=([], [])),
                     patch.object(report, 'prepare_save_layout', return_value=([], [])),
                     patch.object(report, 'prepare_camera_tracks', return_value=([], [])),
+                    patch.object(report, 'prepare_morph_target', return_value=([], [])),
                     patch.object(report, 'prepare_menu_text', return_value=([], [])),
                     patch.object(report, 'prepare_dialogue', return_value=([], [])),
                     patch.object(report, 'prepare_scene_headers', return_value=([], [])),

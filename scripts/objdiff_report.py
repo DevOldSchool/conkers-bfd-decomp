@@ -252,6 +252,10 @@ def prepare_camera_tracks() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_camera_tracks(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
 
+def prepare_morph_target() -> tuple[list[dict], list[dict]]:
+    return objdiff_data_targets.prepare_morph_target(main_private_data.validated_rom(ROOT), output=OUTPUT)
+
+
 def prepare_menu_text() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_menu_text(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
@@ -743,6 +747,7 @@ ASSET_FAMILIES = (
     ('small storage', 'prepare_small_storage'),
     ('save layout', 'prepare_save_layout'),
     ('camera tracks', 'prepare_camera_tracks'),
+    ('morph target', 'prepare_morph_target'),
     ('menu text', 'prepare_menu_text'),
     ('dialogue', 'prepare_dialogue'),
     ('chapter scenes', 'prepare_chapter_scenes'), ('actor sounds', 'prepare_actor_sounds'),

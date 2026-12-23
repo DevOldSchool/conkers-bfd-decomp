@@ -1506,7 +1506,7 @@ if __name__ == '__main__':
                 self.assertNotIn('Traceback', result.stderr)
 
     def test_save_width_edits_and_missing_sources_reach_directory_builder(self):
-        for name in ('model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
+        for name in ('morph_target_codec', 'morph_target_inputs', 'model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
             (self.root / f'scripts/{name}.py').touch()
         directory = self.root / 'build/assets/asset-directories/us/bank07'
         source_dir = directory / 'save-layout'
@@ -1546,7 +1546,7 @@ if __name__ == '__main__':
         self.assertFalse(source.exists())
 
     def test_camera_track_edits_and_missing_sources_reach_directory_builder(self):
-        for name in ('model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
+        for name in ('morph_target_codec', 'morph_target_inputs', 'model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
             (self.root / f'scripts/{name}.py').touch()
         directory = self.root / 'build/assets/asset-directories/us/bank1B'
         source_dir = directory / 'camera-tracks'
@@ -1586,7 +1586,7 @@ if __name__ == '__main__':
         self.assertFalse(source.exists())
 
     def test_menu_text_edits_and_missing_sources_reach_directory_builder(self):
-        for name in ('model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
+        for name in ('morph_target_codec', 'morph_target_inputs', 'model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
             (self.root / f'scripts/{name}.py').touch()
         directory = self.root / 'build/assets/asset-directories/us/bank1C'
         source_dir = directory / 'menu-text'
@@ -1626,7 +1626,7 @@ if __name__ == '__main__':
         self.assertFalse(source.exists())
 
     def test_dialogue_edits_and_missing_sources_reach_directory_builder(self):
-        for name in ('model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
+        for name in ('morph_target_codec', 'morph_target_inputs', 'model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
             (self.root / f'scripts/{name}.py').touch()
         directory = self.root / 'build/assets/asset-directories/us/bank1A'
         source_dir = directory / 'dialogue'
@@ -1666,7 +1666,7 @@ if __name__ == '__main__':
         self.assertFalse(source.exists())
 
     def test_scene_header_edits_and_missing_sources_reach_directory_builder(self):
-        for name in ('model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
+        for name in ('morph_target_codec', 'morph_target_inputs', 'model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
             (self.root / f'scripts/{name}.py').touch()
         directory = self.root / 'build/assets/asset-directories/us/bank15'
         source_dir = directory / 'scene-headers'
@@ -1706,7 +1706,7 @@ if __name__ == '__main__':
         self.assertFalse(source.exists())
 
     def test_spawn_record_edits_and_missing_sources_reach_directory_builder(self):
-        for name in ('model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
+        for name in ('morph_target_codec', 'morph_target_inputs', 'model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
             (self.root / f'scripts/{name}.py').touch()
         directory = self.root / 'build/assets/asset-directories/us/bank0E'
         source_dir = directory / 'spawn-records'
@@ -1746,7 +1746,7 @@ if __name__ == '__main__':
         self.assertFalse(source.exists())
 
     def test_model_placement_edits_and_missing_sources_reach_directory_builder(self):
-        for name in ('model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
+        for name in ('morph_target_codec', 'morph_target_inputs', 'model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs', 'asset_directory_codec', 'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs', 'model_character_alpha'):
             (self.root / f'scripts/{name}.py').touch()
         directory = self.root / 'build/assets/asset-directories/us/bank0B'
         source_dir = directory / 'model-placements'
@@ -1786,7 +1786,7 @@ if __name__ == '__main__':
         self.assertFalse(source.exists())
 
     def test_model_alignment_edits_and_missing_sources_reach_builder(self):
-        for name in ('model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs',
+        for name in ('morph_target_codec', 'morph_target_inputs', 'model_placement_codec', 'model_placement_inputs', 'scene_field_codec', 'scene_volume_codec', 'spawn_record_codec', 'spawn_record_inputs', 'character_defaults_codec', 'character_defaults_inputs', 'chapter_scenes_codec', 'chapter_scenes_inputs', 'actor_sounds_codec', 'actor_sounds_inputs', 'backdrop_tile_codec', 'backdrop_tile_inputs', 'scene_header_codec', 'scene_header_inputs', 'dialogue_codec', 'dialogue_inputs', 'menu_text_codec', 'menu_text_inputs',
                      'save_layout_codec', 'save_layout_inputs', 'camera_tracks_codec', 'camera_tracks_inputs'):
             (self.root / f'scripts/{name}.py').touch()
         directory = self.root / 'build/assets/asset-directories/us/bank01'
