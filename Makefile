@@ -461,6 +461,10 @@ $(BUILD_DIR)/asm/$(PROFILE)/8120.o: src/main/init_8120.s include/macro.inc inclu
 	@mkdir -p "$(@D)"
 	$(AS) $(ASFLAGS) -o $@ $<
 
+$(BUILD_DIR)/asm/$(PROFILE)/5AB0.o: src/main/init_5AB0.s include/macro.inc include/cp0.inc Makefile
+	@mkdir -p "$(@D)"
+	$(AS) $(ASFLAGS) -o $@ $<
+
 # Only the include is disposable. Editable inputs live under .conker/.
 .PHONY: debugger-assets-refresh
 debugger-assets-refresh:
