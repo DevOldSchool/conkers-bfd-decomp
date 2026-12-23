@@ -128,39 +128,39 @@ void func_151082D0(Game135780Emitter *arg0) {
 }
 f32 func_150ADA68();                                /* extern */
 
-s32 func_15108658(u8 *arg0, s32 arg1) {
+s32 func_15108658(SpriteEffect *arg0, s32 arg1) {
     f32 *timer;
     f32 span;
 
-    timer = (f32 *)(arg0 + 0xA8);
+    timer = (f32 *)(arg0 + 1);
     span = timer[1] - timer[0];
     if ((timer[0] < timer[3]) || (span < timer[3])) {
-        *(s32 *)(arg0 + 0x1C) = 0;
+        arg0->frame = 0;
     } else if ((timer[0] < timer[2]) || (span < timer[2])) {
-        *(s32 *)(arg0 + 0x1C) = 0x10000;
+        arg0->frame = 0x10000;
     } else {
-        *(s32 *)(arg0 + 0x1C) = 0x20000;
+        arg0->frame = 0x20000;
     }
     if (timer[4] != 0) {
         f32 remaining = 11.0f - timer[4];
 
         if ((timer[4] < 1.5730001f) || (remaining < 1.5730001f)) {
-            *(s32 *)(arg0 + 0x1C) = 0;
-            *(s8 *)(arg0 + 0x74) = -1;
+            arg0->frame = 0;
+            arg0->unk_74 = -1;
         } else {
-            *(s8 *)(arg0 + 0x74) = 3;
+            arg0->unk_74 = 3;
         }
         timer[4] -= D_800BE9A4;
         if (timer[4] < 0.0f) {
             timer[4] = 0.0f;
-            *(s8 *)(arg0 + 0x74) = -1;
+            arg0->unk_74 = -1;
         }
     } else {
         timer[0] -= D_800BE9A4;
         if (timer[0] < 0.0f) {
             return 0;
         }
-        if (*(s32 *)(arg0 + 0x1C) == 0x20000) {
+        if (arg0->frame == 0x20000) {
             if (func_150ADA68() < 0.051000003f) {
                 timer[4] = 11.0f;
             }

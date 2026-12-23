@@ -722,12 +722,12 @@ typedef struct {
     Game1E37D0Root *field_98;
 } Game1E37D0State;
 
-s32 func_151B7678(void *arg0, f32 *arg1) {
+s32 func_151B7678(TrailEffect *arg0, f32 *arg1) {
     u8 *container;
     void *temp_v1;
     void *temp_a2;
 
-    container = *(u8 **)((u8 *)arg0 + 0x98);
+    container = arg0->data;
     temp_v1 = *(void **)(container + 4);
     temp_a2 = *(void **)temp_v1;
     if ((*(s32 *)temp_a2 == 0) || (*(u8 *)((u8 *)temp_v1 + 4) != *(u8 *)((u8 *)temp_a2 + 0x3B))) {
@@ -748,13 +748,13 @@ typedef struct Game1E37D0TransformLocals {
     u8 pad40[4];
 } Game1E37D0TransformLocals;
 
-s32 func_151B76CC(void *arg0, f32 *arg1) {
+s32 func_151B76CC(TrailEffect *arg0, f32 *arg1) {
     void *entry;
     void *root;
     void *data;
     Game1E37D0TransformLocals local;
 
-    root = *(void **)((u8 *)arg0 + 0x98);
+    root = arg0->data;
     entry = *(void **)((u8 *)root + 4);
     data = *(void **)entry;
     func_150A8050(local.matrix, *(s32 *)((u8 *)data + 0x20),
@@ -1035,11 +1035,11 @@ Gfx *func_151B7C38(Game1E37D0RingObject *arg0, Gfx *arg1, s16 arg2) {
     return arg1;
 }
 
-void func_151B82CC(void *arg0, s32 arg1, u8 arg2) {
+void func_151B82CC(TrailEffect *arg0, s32 arg1, u8 arg2) {
     u8 *state;
     void (*temp_v1)(void *, s32, u8);
 
-    state = *(u8 **)((u8 *)arg0 + 0x98);
+    state = arg0->data;
     temp_v1 = D_8008FB98[state[8]];
     if (temp_v1 != 0) {
         temp_v1(arg0, arg1, arg2);

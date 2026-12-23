@@ -253,10 +253,10 @@ void func_151B8DB0(s32 arg0, u8 arg1, u8 arg2, s32 arg3) {
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
 
-s32 func_151B9214(u8 *arg0) {
+s32 func_151B9214(ModelEffect *arg0) {
     Osc151B9214 *s;
 
-    s = (Osc151B9214 *)(arg0 + 0x170);
+    s = (Osc151B9214 *)(arg0 + 1);
     s->phase += s->speed * D_800BE9A4;
     s->phase = func_15144B68(s->phase);
     s->out = func_15047D60(s->phase) * s->amp;

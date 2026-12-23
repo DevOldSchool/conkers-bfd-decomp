@@ -11,10 +11,10 @@
 s32 func_15045800(Vec3f *, u16, f32, void *);
 void func_151ABE40(Vec3f *, void *, s32, s32, s32);
 
-void func_151A99D0(void *arg0) {
+void func_151A99D0(ActorStateEffect *arg0) {
     struct127 *object;
 
-    object = *(struct127 **)((u8 *)arg0 + 0x18);
+    object = arg0->actor;
     {
         Vec3f position;
 
@@ -25,20 +25,20 @@ void func_151A99D0(void *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
-            position.y = *(f32 *)((u8 *)arg0 + 0x34);
-            func_151ABE40(&position, (u8 *)arg0 + 0x34, 3, *(u8 *)((u8 *)arg0 + 0xC),
-                          *(u8 *)((u8 *)arg0 + 1));
+        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+            position.y = arg0->ground.height;
+            func_151ABE40(&position, &arg0->ground, 3, arg0->unk_0C,
+                          arg0->link.group);
         }
     }
 }
 void func_10010FFC(s32, s32, s32, s32, s32, void *);
 void func_151ABE00(void *);
 
-void func_151A9AA4(void *arg0) {
+void func_151A9AA4(ActorStateEffect *arg0) {
     struct127 *object;
 
-    object = *(struct127 **)((u8 *)arg0 + 0x18);
+    object = arg0->actor;
     {
         Vec3f position;
         f32 height;
@@ -51,20 +51,20 @@ void func_151A9AA4(void *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
-            position.y = *(f32 *)((u8 *)arg0 + 0x34);
-            func_151ABE40(&position, (u8 *)arg0 + 0x34, 3, *(u8 *)((u8 *)arg0 + 0xC),
-                          *(u8 *)((u8 *)arg0 + 1));
+        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+            position.y = arg0->ground.height;
+            func_151ABE40(&position, &arg0->ground, 3, arg0->unk_0C,
+                          arg0->link.group);
             func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
         }
     }
     func_151ABE00(object);
 }
 
-void func_151A9BA0(void *arg0) {
+void func_151A9BA0(ActorStateEffect *arg0) {
     struct127 *object;
 
-    object = *(struct127 **)((u8 *)arg0 + 0x18);
+    object = arg0->actor;
     {
         Vec3f position;
         f32 height;
@@ -77,21 +77,21 @@ void func_151A9BA0(void *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
-            position.y = *(f32 *)((u8 *)arg0 + 0x34);
-            func_151ABE40(&position, (u8 *)arg0 + 0x34, 1, *(u8 *)((u8 *)arg0 + 0xC),
-                          *(u8 *)((u8 *)arg0 + 1));
+        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+            position.y = arg0->ground.height;
+            func_151ABE40(&position, &arg0->ground, 1, arg0->unk_0C,
+                          arg0->link.group);
             func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
         }
     }
 }
 void func_151AA264(struct127 *, void *);
 
-void func_151A9CA0(void *arg0) {
+void func_151A9CA0(ActorStateEffect *arg0) {
     struct127 *object;
     Vec3f position;
 
-    object = *(struct127 **)((u8 *)arg0 + 0x18);
+    object = arg0->actor;
     if ((object->extension == 0) || (object->extension->climbZone == 0)) {
         position.x = object->x_position;
         if (D_800A8F80 < object->waterY) {
@@ -100,22 +100,22 @@ void func_151A9CA0(void *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
-            position.y = *(f32 *)((u8 *)arg0 + 0x34);
-            func_151ABE40(&position, (u8 *)arg0 + 0x34, 1,
-                          *(u8 *)((u8 *)arg0 + 0xC),
-                          *(u8 *)((u8 *)arg0 + 1));
+        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+            position.y = arg0->ground.height;
+            func_151ABE40(&position, &arg0->ground, 1,
+                          arg0->unk_0C,
+                          arg0->link.group);
             func_10010FFC(0, 8, 0x6978, 0, 0, object);
         }
-        func_151AA264(object, (u8 *)arg0 + 0x34);
+        func_151AA264(object, &arg0->ground);
         func_151ABE00(object);
     }
 }
 
-void func_151A9DC0(void *arg0) {
+void func_151A9DC0(ActorStateEffect *arg0) {
     struct127 *object;
 
-    object = *(struct127 **)((u8 *)arg0 + 0x18);
+    object = arg0->actor;
     {
         Vec3f position;
         f32 height;
@@ -128,20 +128,20 @@ void func_151A9DC0(void *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
-            position.y = *(f32 *)((u8 *)arg0 + 0x34);
-            func_151ABE40(&position, (u8 *)arg0 + 0x34, 2, *(u8 *)((u8 *)arg0 + 0xC),
-                          *(u8 *)((u8 *)arg0 + 1));
+        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+            position.y = arg0->ground.height;
+            func_151ABE40(&position, &arg0->ground, 2, arg0->unk_0C,
+                          arg0->link.group);
             func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
         }
     }
 }
 void func_151AA264(struct127 *, void *);
 
-void func_151A9EC0(void *arg0) {
+void func_151A9EC0(ActorStateEffect *arg0) {
     struct127 *object;
 
-    object = *(struct127 **)((u8 *)arg0 + 0x18);
+    object = arg0->actor;
     {
         Vec3f position;
         f32 height;
@@ -154,21 +154,21 @@ void func_151A9EC0(void *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
-            position.y = *(f32 *)((u8 *)arg0 + 0x34);
-            func_151ABE40(&position, (u8 *)arg0 + 0x34, 2, *(u8 *)((u8 *)arg0 + 0xC),
-                          *(u8 *)((u8 *)arg0 + 1));
+        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+            position.y = arg0->ground.height;
+            func_151ABE40(&position, &arg0->ground, 2, arg0->unk_0C,
+                          arg0->link.group);
             func_10010FFC(0, 8, 0x6978, 0, 0, object);
         }
     }
-    func_151AA264(object, (u8 *)arg0 + 0x34);
+    func_151AA264(object, &arg0->ground);
     func_151ABE00(object);
 }
 
-void func_151A9FC8(void *arg0) {
+void func_151A9FC8(ActorStateEffect *arg0) {
     struct127 *object;
 
-    object = *(struct127 **)((u8 *)arg0 + 0x18);
+    object = arg0->actor;
     {
         Vec3f position;
 
@@ -179,18 +179,18 @@ void func_151A9FC8(void *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
-            position.y = *(f32 *)((u8 *)arg0 + 0x34);
-            func_151ABE40(&position, (u8 *)arg0 + 0x34, 4, *(u8 *)((u8 *)arg0 + 0xC),
-                          *(u8 *)((u8 *)arg0 + 1));
+        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+            position.y = arg0->ground.height;
+            func_151ABE40(&position, &arg0->ground, 4, arg0->unk_0C,
+                          arg0->link.group);
         }
     }
 }
 
-void func_151AA09C(void *arg0) {
+void func_151AA09C(ActorStateEffect *arg0) {
     struct127 *object;
 
-    object = *(struct127 **)((u8 *)arg0 + 0x18);
+    object = arg0->actor;
     {
         Vec3f position;
 
@@ -201,32 +201,26 @@ void func_151AA09C(void *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
-            position.y = *(f32 *)((u8 *)arg0 + 0x34);
-            func_151ABE40(&position, (u8 *)arg0 + 0x34, 4, *(u8 *)((u8 *)arg0 + 0xC),
-                          *(u8 *)((u8 *)arg0 + 1));
+        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+            position.y = arg0->ground.height;
+            func_151ABE40(&position, &arg0->ground, 4, arg0->unk_0C,
+                          arg0->link.group);
         }
     }
 }
 void func_151AA170(s32 arg0) {
 
 }
-typedef struct {
-    u8 pad_0[0x18];
-    s32 field_18;
-    u8 field_1C;
-} Game1D6E80State;
-
 void func_15147D64(void *, u8);
 void func_1519F3B8(void *);
 
-void func_151AA17C(Game1D6E80State *arg0) {
-    s32 value;
-    struct { s32 value; u8 selector; } message;
+void func_151AA17C(ActorStateEffect *arg0) {
+    struct127 *actor;
+    struct { struct127 *actor; u8 key; } message;
 
-    value = arg0->field_18;
-    message.value = value;
-    message.selector = arg0->field_1C;
+    actor = arg0->actor;
+    message.actor = actor;
+    message.key = arg0->actorKey;
     func_15147D64((s32 *)(s32)&message, 0xA);
     func_151494E0((s32 *)(s32)&message, 0xA);
     func_1519F3B8(arg0);
@@ -237,13 +231,13 @@ void func_151AA1D0(void) {
 void func_151AA1F0(void) {
     func_1519F400();
 }
-void func_151AA210(Game1D6E80State *arg0) {
-    s32 value;
-    struct { s32 value; u8 selector; } message;
+void func_151AA210(ActorStateEffect *arg0) {
+    struct127 *actor;
+    struct { struct127 *actor; u8 key; } message;
 
-    value = arg0->field_18;
-    message.value = value;
-    message.selector = arg0->field_1C;
+    actor = arg0->actor;
+    message.actor = actor;
+    message.key = arg0->actorKey;
     func_15147D64((s32 *)(s32)&message, 0xA);
     func_151494E0((s32 *)(s32)&message, 0xA);
     func_1519F3B8(arg0);
@@ -355,7 +349,7 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 void *func_15134DAC(void *, s32);
 
-void *func_151AA48C(u8 *arg0, void *arg1) {
+void *func_151AA48C(u8 *arg0, ActorStateEffect *arg1) {
     Game1D6E80SpawnDesc desc;
     void *result;
     Game1D6E80SpawnLocals link;
@@ -517,8 +511,8 @@ f32 func_151AAA4C(u8 *arg0) {
     *(u32 *)(state + 0x08) += *(u32 *)(state + 0x0C) * (u32)D_800BE9E4;
     return result;
 }
-void *func_151AA48C(u8 *, void *);
-s32 func_151AB2C4(s32, void *);
+void *func_151AA48C(u8 *, ActorStateEffect *);
+s32 func_151AB2C4(s32, ActorStateEffect *);
 
 typedef struct Game1D6E80Slot {
     u8 pad00[0x14];
@@ -527,12 +521,12 @@ typedef struct Game1D6E80Slot {
     u8 *effectB;
 } Game1D6E80Slot;
 
-void func_151AAABC(void *arg0) {
+void func_151AAABC(ActorStateEffect *arg0) {
     s32 id;
     Game1D6E80Slot *slot;
 
-    id = *(s32 *)((u8 *)arg0 + 0x18);
-    slot = (Game1D6E80Slot *)((u8 *)arg0 + 0x58);
+    id = (s32)arg0->actor;
+    slot = (Game1D6E80Slot *)(arg0 + 1);
     if (slot->effectA != NULL) {
         Game1D6E80SpawnLocals *spawn = (Game1D6E80SpawnLocals *)(slot->effectA + 0x80);
 
@@ -672,12 +666,12 @@ void func_151AABC4(Game1D6E80ImpactOwner *arg0, s32 arg1) {
     }
 }
 
-s32 func_151AADBC(void *arg0) {
+s32 func_151AADBC(TrailEffect *arg0) {
     s32 var_v1;
     void *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x98);
-    var_v1 = *(s16 *)((u8 *)arg0 + 0x1C);
+    temp_v0 = arg0->data;
+    var_v1 = arg0->timer;
     var_v1 *= 0x10;
     if (var_v1 >= 0x100) {
         var_v1 = 0xFF;
@@ -723,12 +717,12 @@ typedef struct Game1D6E80GlowState {
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 
-void func_151AADF8(void *arg0) {
+void func_151AADF8(ActorStateEffect *arg0) {
     struct127 *object;
     u8 *sub;
 
-    object = *(struct127 **)((u8 *)arg0 + 0x18);
-    sub = (u8 *)arg0 + 0x58;
+    object = arg0->actor;
+    sub = (u8 *)(arg0 + 1);
     if (*(void **)(sub + 0x18) != NULL) {
         Game1D6E80GlowState *glow = (Game1D6E80GlowState *)(*(u8 **)(sub + 0x18) + 0xB0);
 
@@ -750,9 +744,9 @@ void func_151AADF8(void *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
+        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             color = func_151D8E20();
-            position.y = *(f32 *)((u8 *)arg0 + 0x34);
+            position.y = arg0->ground.height;
             scale = func_150ADA68() * 30.0f + 50.0f;
             state.owner = arg0;
             state.request = 1;
@@ -780,7 +774,7 @@ void func_151AADF8(void *arg0) {
             firstRandom = func_150ADA20();
             secondRandom = func_150ADA20();
             thirdRandom = func_150ADA20();
-            *(void **)(sub + 0x18) = func_1513C73C((s32)&descriptor, 7, 1, (s32)((u8 *)arg0 + 0x38),
+            *(void **)(sub + 0x18) = func_1513C73C((s32)&descriptor, 7, 1, (s32)arg0->ground.points,
                                      position.x, position.y, position.z, scale, scale,
                                      (u8)(firstRandom & 0xFF), (u8)(((thirdRandom & 1) * 2) + (secondRandom & 1)),
                                      0x20, 0xFF, 1);
@@ -806,12 +800,12 @@ typedef struct {
     f32 unk1C;
 } Game1D6E80Timer;
 
-s8 func_151AB090(u8 *arg0) {
+s8 func_151AB090(QuadEffect *arg0) {
     s8 var_a2;
     Game1D6E80Timer *timer;
 
     var_a2 = 1;
-    timer = (Game1D6E80Timer *)(arg0 + 0xB0);
+    timer = (Game1D6E80Timer *)(arg0 + 1);
     if (timer->unk4 == 0) {
         var_a2 = 0;
     }
@@ -821,7 +815,7 @@ s8 func_151AB090(u8 *arg0) {
         timer->unk14 = timer->unk16 + (func_150ADA20() % (u32) (timer->unk18 + 1));
         timer->unk10 = timer->unk8 + (timer->unkC * func_150ADA68());
     }
-    *(s32 *)(arg0 + 0x24) += (s32) ((timer->unk10 - (f32) *(s32 *)(arg0 + 0x24)) * timer->unk1C);
+    arg0->frameSpeed += (s32)((timer->unk10 - (f32)arg0->frameSpeed) * timer->unk1C);
     return var_a2;
 }
 
@@ -836,10 +830,10 @@ s32 func_151AB180(void *arg0) {
     return 0;
 }
 
-void func_151AB1C4(void *arg0) {
+void func_151AB1C4(ActorStateEffect *arg0) {
     struct127 *object;
 
-    object = *(struct127 **)((u8 *)arg0 + 0x18);
+    object = arg0->actor;
     {
         Vec3f position;
         f32 height;
@@ -852,14 +846,14 @@ void func_151AB1C4(void *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, (u8 *)arg0 + 0x34) != 0) {
-            position.y = *(f32 *)((u8 *)arg0 + 0x34);
-            func_151ABE40(&position, (u8 *)arg0 + 0x34, 3, *(u8 *)((u8 *)arg0 + 0xC),
-                          *(u8 *)((u8 *)arg0 + 1));
+        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+            position.y = arg0->ground.height;
+            func_151ABE40(&position, &arg0->ground, 3, arg0->unk_0C,
+                          arg0->link.group);
             func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
         }
     }
-    func_151AA264(object, (u8 *)arg0 + 0x34);
+    func_151AA264(object, &arg0->ground);
 }
 void *func_10022EC0(void *, const void *, u32);
 
@@ -888,7 +882,7 @@ typedef struct Game1D6E80SpawnPacket {
     s8 field_39;
 } Game1D6E80SpawnPacket;
 
-s32 func_151AB2C4(s32 arg0, void *arg1) {
+s32 func_151AB2C4(s32 arg0, ActorStateEffect *arg1) {
     Game1D6E80SpawnPacket packet;
     void *result;
 
@@ -1060,8 +1054,8 @@ void func_151AB7D8(void *arg0) {
 }
 void func_15141DA4();
 
-void func_151AB828(void *arg0) {
-    func_15141DA4(*(s32 *)((u8 *)arg0 + 0x18), 0, 4, arg0);
+void func_151AB828(ActorStateEffect *arg0) {
+    func_15141DA4(arg0->actor, 0, 4, arg0);
 }
 typedef struct Game1D6E80Event {
     void *object;
@@ -1073,12 +1067,12 @@ typedef struct Game1D6E80Event {
     s8 valueA;
 } Game1D6E80Event;
 
-void func_151AB854(u8 *arg0) {
+void func_151AB854(ActorStateEffect *arg0) {
     struct127 *object;
     Game1D6E80Event event;
     s32 type;
 
-    object = *(struct127 **)(arg0 + 0x18);
+    object = arg0->actor;
     type = object->id;
     if ((type == 0) || (type == 1) || (type == 2) || (type == 3) ||
         (type == 4) || (type == 0x96)) {
@@ -1095,7 +1089,7 @@ void func_151AB854(u8 *arg0) {
         if (object->playerIndex != 0xFF) {
             object->extension->unk66 = 0x1F4;
         }
-        func_15190770(&event, 0, arg0[0xC], arg0[1]);
+        func_15190770(&event, 0, arg0->unk_0C, arg0->link.group);
     }
 }
 void func_151AB920(s32 arg0, s32 arg1) {

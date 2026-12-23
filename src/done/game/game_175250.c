@@ -408,25 +408,25 @@ s32 func_151488C4(Game175250Trail *arg0) {
     return 1;
 }
 
-s32 func_15148AF4(void *arg0) {
+s32 func_15148AF4(TrailEffect *arg0) {
     s32 var_a1;
     void *temp_a2;
     void *temp_v1;
-    u8 *records = *(u8 **)((u8 *)arg0 + 0x94);
+    u8 *records = arg0->points;
 
-    temp_v1 = *(void **)((u8 *)arg0 + 0x98);
-    var_a1 = *(s8 *)((u8 *)arg0 + 0x2E);
+    temp_v1 = arg0->data;
+    var_a1 = arg0->head;
     do {
         var_a1 -= 1;
         if (var_a1 < 0) {
-            var_a1 = *(u8 *)((u8 *)arg0 + 0x25) - 1;
+            var_a1 = arg0->capacity - 1;
         }
         temp_a2 = (void *)((s32)records + (var_a1 * 0x14));
         *(f32 *)((u8 *)temp_a2 + 0xC) = (f32) (*(f32 *)((u8 *)temp_a2 + 0xC) - (*(f32 *)((u8 *)temp_v1 + 0x10) * D_800BE9A4));
         *(f32 *)((u8 *)temp_a2 + 0) = (f32) ((*(f32 *)((u8 *)temp_v1 + 4) * D_800BE9A4) + *(f32 *)((u8 *)temp_a2 + 0));
         *(f32 *)((u8 *)temp_a2 + 4) = (f32) ((*(f32 *)((u8 *)temp_a2 + 0xC) * D_800BE9A4) + *(f32 *)((u8 *)temp_a2 + 4));
         *(f32 *)((u8 *)temp_a2 + 8) = (f32) ((*(f32 *)((u8 *)temp_v1 + 0xC) * D_800BE9A4) + *(f32 *)((u8 *)temp_a2 + 8));
-    } while (var_a1 != *(s8 *)((u8 *)arg0 + 0x2D));
+    } while (var_a1 != arg0->tail);
     return 1;
 }
 
@@ -519,10 +519,10 @@ s32 func_15148DE0(Game175250Trail *arg0) {
     }
     return 0;
 }
-s32 func_15148EF8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 func_15148EF8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3) {
     void *temp_v1;
 
-    temp_v1 = *(void **)((u8 *)arg0 + 0x98);
+    temp_v1 = arg0->data;
     *(u8 *)((u8 *)temp_v1 + 0x20) = 4;
     return 1;
 }
@@ -604,12 +604,12 @@ void func_15148F1C(u8 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
     func_15147DA0(&primary, &secondary, 0, 1, 0, 0, 0, 0, 0, 0, 0,
                   &colors, 0, arg11, 1);
 }
-s32 func_151490C8(void *arg0) {
+s32 func_151490C8(TrailEffect *arg0) {
     s32 var_v1;
     u8 *temp_v0;
 
-    temp_v0 = *(u8 **)((u8 *)arg0 + 0x98);
-    var_v1 = *(s16 *)((u8 *)arg0 + 0x1C) * 8;
+    temp_v0 = arg0->data;
+    var_v1 = arg0->timer * 8;
     if (var_v1 >= 0x100) {
         var_v1 = 0xFF;
     }
@@ -625,27 +625,27 @@ void func_15149104(void *arg0) {
 }
 
 s32 func_1518C0B8(void *);
-s32 func_1518C540(void *);
-s32 func_150AED9C(void *);
-s32 func_150AF1C0(void *);
+s32 func_1518C540(TrailEffect *);
+s32 func_150AED9C(TrailEffect *);
+s32 func_150AF1C0(TrailEffect *);
 s32 func_150C251C(void *);
-s32 func_150C1978(void *);
+s32 func_150C1978(TrailEffect *);
 s32 func_150B378C(void *);
-s32 func_151AC3CC(void *);
-s32 func_151AADBC(void *);
+s32 func_151AC3CC(TrailEffect *);
+s32 func_151AADBC(TrailEffect *);
 s32 func_15189EBC(void *);
-s32 func_150BDB3C(void *);
-s32 func_1514B844(void *);
-s32 func_1518C57C(u8 *, s32, s32, s32, f32);
-s32 func_150DDFAC(u8 *, s32, s32, s32, f32, void *);
-s32 func_150DE12C(u8 *, s32, s32, s32, f32, void *);
+s32 func_150BDB3C(TrailEffect *);
+s32 func_1514B844(TrailEffect *);
+s32 func_1518C57C(TrailEffect *, s32, s32, s32, f32);
+s32 func_150DDFAC(TrailEffect *, s32, s32, s32, f32, void *);
+s32 func_150DE12C(TrailEffect *, s32, s32, s32, f32, void *);
 s32 func_150B37C8(void *, s32, s32, s32, f32, s32);
-s32 func_151AC408(void *, s32, s32, s32, f32, s32);
-s32 func_151DA938(u8 *, s32, s32, s32, f32, s32);
-s32 func_1518C69C(u8 *, s32, s32, s32, f32, s32);
-s32 func_151AC550(u8 *, s32, s32, s32, f32, s32);
+s32 func_151AC408(TrailEffect *, s32, s32, s32, f32, s32);
+s32 func_151DA938(TrailEffect *, s32, s32, s32, f32, s32);
+s32 func_1518C69C(TrailEffect *, s32, s32, s32, f32, s32);
+s32 func_151AC550(TrailEffect *, s32, s32, s32, f32, s32);
 s32 func_15189FD0(s32, s32, s32, s32);
-s32 func_151DAA88(void *, s32, s32, s32, f32, s32);
+s32 func_151DAA88(TrailEffect *, s32, s32, s32, f32, s32);
 
 /*
  * This unit's complete .data section, five callback tables at

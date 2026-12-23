@@ -363,17 +363,17 @@ s32 func_1515CF9C(Game1897A0Trail *arg0, Game1897A0TrailSettings *arg1) {
     }
     return 1;
 }
-s32 func_1515D030(void *arg0, s32 arg1) {
+s32 func_1515D030(TrailEffect *arg0, s32 arg1) {
     s32 var_v1;
     s8 temp_v0;
 
-    temp_v0 = *(s8 *)((u8 *)arg0 + 0x2C);
+    temp_v0 = arg0->count;
     var_v1 = 1;
     if (temp_v0 >= 3) {
-        *(s8 *)((u8 *)arg0 + 0x2C) = (s8) (temp_v0 - 1);
-        *(s8 *)((u8 *)arg0 + 0x2E) = (s8) (*(s8 *)((u8 *)arg0 + 0x2E) - 1);
-        if (*(s8 *)((u8 *)arg0 + 0x2E) < 0) {
-            *(s8 *)((u8 *)arg0 + 0x2E) = (s8) (*(u8 *)((u8 *)arg0 + 0x25) - 1);
+        arg0->count = (s8) (temp_v0 - 1);
+        arg0->head = (s8)(arg0->head - 1);
+        if (arg0->head < 0) {
+            arg0->head = (s8)(arg0->capacity - 1);
         }
     } else {
         var_v1 = 0;

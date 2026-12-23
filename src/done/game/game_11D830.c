@@ -403,25 +403,25 @@ void func_150F0BEC(struct127 *arg0) {
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
 
-s32 func_150F0E48(u8 *arg0, s32 arg1) {
-    Game11D830SpawnTail *tail = (Game11D830SpawnTail *)(arg0 + 0xA8);
+s32 func_150F0E48(SpriteEffect *arg0, s32 arg1) {
+    Game11D830SpawnTail *tail = (Game11D830SpawnTail *)(arg0 + 1);
     u8 *actor = tail->actor;
 
     if (tail->mode != actor[0x3B]) {
         return 0;
     }
-    *(f32 *)(arg0 + 0x40) = *(f32 *)(actor + 0x14);
-    *(f32 *)(arg0 + 0x44) = *(f32 *)(actor + 0x18);
-    *(f32 *)(arg0 + 0x48) = *(f32 *)(actor + 0x1C);
+    arg0->position.x = *(f32 *)(actor + 0x14);
+    arg0->position.y = *(f32 *)(actor + 0x18);
+    arg0->position.z = *(f32 *)(actor + 0x1C);
     tail->x += D_800A1870 * D_800BE9A4;
     tail->y += D_800A1874 * D_800BE9A4;
     tail->z += 0.25f * D_800BE9A4;
     tail->x = func_15144B68(tail->x);
     tail->y = func_15144B68(tail->y);
     tail->z = func_15144B68(tail->z);
-    *(f32 *)(arg0 + 0x38) = func_15047D60(tail->x) * 243.0f + 780.0f;
-    *(f32 *)(arg0 + 0x3C) = func_15047D60(tail->y) * 243.0f + 780.0f;
-    *(u8 *)(arg0 + 0x2B) = func_15047D60(tail->z) * 50.0f + 200.0f;
+    arg0->halfWidth = func_15047D60(tail->x) * 243.0f + 780.0f;
+    arg0->halfHeight = func_15047D60(tail->y) * 243.0f + 780.0f;
+    arg0->alpha = func_15047D60(tail->z) * 50.0f + 200.0f;
     return 1;
 }
 

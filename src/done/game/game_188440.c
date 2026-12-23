@@ -126,10 +126,10 @@ void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 void *func_151303BC(void *, u8, s32);
 
-void func_1515B21C(void *arg0) {
+void func_1515B21C(TimedEffect *arg0) {
     GameB21CEmitter *emitter;
 
-    emitter = (GameB21CEmitter *)((u8 *)arg0 + 0x28);
+    emitter = (GameB21CEmitter *)(arg0 + 1);
     emitter->count += emitter->rate * D_800BE9A4;
     if (emitter->count > 1.0f) {
         GameB21CParticle particle;

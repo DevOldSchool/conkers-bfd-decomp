@@ -418,13 +418,13 @@ void func_151BF340(u8 arg0, s32 arg1) {
 s32 func_1517EF00(s32);
 s32 func_15181CC8(s32);
 
-void func_151BF81C(void *arg0) {
+void func_151BF81C(TimedEffect *arg0) {
     f32 amount;
     Game1EC390Animation *animation;
 
-    if (D_800BEAC1 != 0 || (animation = (Game1EC390Animation *)((u8 *)arg0 + 0x28), D_800BEAC0 != 0)) {
-        *(s16 *)((u8 *)arg0 + 0xE) = -1;
-        *((u8 *)arg0 + 0xD) |= 1;
+    if (D_800BEAC1 != 0 || (animation = (Game1EC390Animation *)(arg0 + 1), D_800BEAC0 != 0)) {
+        arg0->timer = -1;
+        arg0->flags |= 1;
         return;
     }
     if (!(animation->flags & 1)) {
@@ -457,8 +457,8 @@ void func_151BF81C(void *arg0) {
     }
     animation->timer -= D_800BE9A4;
     if (animation->timer < 0.0f) {
-        *(s16 *)((u8 *)arg0 + 0xE) = -1;
-        *((u8 *)arg0 + 0xD) |= 1;
+        arg0->timer = -1;
+        arg0->flags |= 1;
     }
 }
 

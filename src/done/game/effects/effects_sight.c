@@ -460,8 +460,8 @@ typedef struct SightOscillation {
 f32 func_150AD78C(f32);
 f32 func_15144B68(f32);
 
-s32 func_151C82D0(void *arg0) {
-    SightOscillation *state = (SightOscillation *)((u8 *)arg0 + 0x110);
+s32 func_151C82D0(BeamEffect *arg0) {
+    SightOscillation *state = (SightOscillation *)(arg0 + 1);
     s16 period;
     void *object;
     void *object1;
@@ -532,7 +532,7 @@ s32 func_151C82D0(void *arg0) {
         *(u32 *)((u8 *)object3 + 0x60) &= 0xFFFDFFFF;
     }
     if (state->flags & 8) {
-        *((u8 *)arg0 + 0x5C) = (u32)(func_150AD78C(state->brightnessAngle) * 112.5f + D_800AAC54);
+        arg0->alpha = (u32)(func_150AD78C(state->brightnessAngle) * 112.5f + D_800AAC54);
         state->brightnessAngle = func_15144B68(state->brightnessAngle + state->brightnessSpeed * D_800BE9A4);
     }
     return 1;
@@ -551,11 +551,11 @@ void func_151C8674(void *arg0, s32 arg1) {
         func_151403A8(&message.owner, 0x20, arg0);
     }
 }
-s32 func_151C87E0(struct127 *, void *);
+s32 func_151C87E0(struct127 *, BeamEffect *);
 void func_151C899C();
 
-void func_151C86AC(void *arg0, void *arg1, u8 arg2) {
-    u8 *state = (u8 *)arg0 + 0x110;
+void func_151C86AC(BeamEffect *arg0, void *arg1, u8 arg2) {
+    u8 *state = (u8 *)(arg0 + 1);
 
     switch (arg2) {
     case 0x20:
@@ -594,7 +594,7 @@ void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 s32 func_151451F0(void *, void *, Vec3f *, f32, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
-s32 func_151C87E0(struct127 *arg0, void *arg1) {
+s32 func_151C87E0(struct127 *arg0, BeamEffect *arg1) {
     f32 half;
     f32 radius;
     f32 sample;
@@ -629,12 +629,12 @@ s32 func_151C87E0(struct127 *arg0, void *arg1) {
     start.x = arg0->x_position;
     start.y = arg0->y_position + half;
     start.z = arg0->z_position;
-    clipped.x = *(f32 *)((u8 *)arg1 + 0x34);
-    clipped.y = ((*(f32 *)((u8 *)arg1 + 0x38) - start.y) * ratio) + start.y;
-    clipped.z = *(f32 *)((u8 *)arg1 + 0x3C);
-    endX = *(f32 *)((u8 *)arg1 + 0x40);
-    endY = ((*(f32 *)((u8 *)arg1 + 0x44) - start.y) * ratio) + start.y;
-    endZ = *(f32 *)((u8 *)arg1 + 0x48);
+    clipped.x = arg1->position.x;
+    clipped.y = ((arg1->position.y - start.y) * ratio) + start.y;
+    clipped.z = arg1->position.z;
+    endX = arg1->unk_40.x;
+    endY = ((arg1->unk_40.y - start.y) * ratio) + start.y;
+    endZ = arg1->unk_40.z;
     direction.x = endX - clipped.x;
     direction.y = endY - clipped.y;
     direction.z = endZ - clipped.z;
@@ -2010,34 +2010,34 @@ void func_151CB918(u8 *arg0, u8 *arg1, u8 arg2) {
 f32 func_15047D60(f32);
 f32 func_151CC1D4(void *);
 
-s32 func_151CB970(u8 *arg0) {
+s32 func_151CB970(ScreenEffect *arg0) {
     f32 temp_fa0;
     f32 temp_fv0;
     s32 temp_t2;
     f32 temp_fv1;
     u8 *temp_v1;
 
-    temp_v1 = (void *)(arg0 + 0x70);
+    temp_v1 = (u8 *)(arg0 + 1);
     temp_fv1 = (1.0f - (*(f32 *)((u8 *)temp_v1 + 0x20) * (func_151CC1D4(arg0) - *(f32 *)((u8 *)temp_v1 + 0x18)))) * 75.0f;
     if (*(u8 *)((u8 *)temp_v1 + 0xC) & 1) {
         temp_fa0 = 91.0f + temp_fv1;
-        *(f32 *)((u8 *)arg0 + 0x14) = (f32) ((func_15047D60(*(f32 *)((u8 *)temp_v1 + 0x10)) * ((112.0f + temp_fv1) - temp_fa0)) + temp_fa0);
+        arg0->y = (f32) ((func_15047D60(*(f32 *)((u8 *)temp_v1 + 0x10)) * ((112.0f + temp_fv1) - temp_fa0)) + temp_fa0);
         *(f32 *)((u8 *)temp_v1 + 0x10) = (f32) (*(f32 *)((u8 *)temp_v1 + 0x10) + (D_800AAEAC * D_800BE9A4));
         if (D_800AAEB0 <= *(f32 *)((u8 *)temp_v1 + 0x10)) {
-            *(f32 *)((u8 *)arg0 + 0x14) = temp_fa0;
+            arg0->y = temp_fa0;
             *(u8 *)((u8 *)temp_v1 + 0xC) = (u8) (*(u8 *)((u8 *)temp_v1 + 0xC) & 0xFFFE);
         }
     } else {
-        *(f32 *)((u8 *)arg0 + 0x14) = (f32) (91.0f + temp_fv1);
+        arg0->y = (f32) (91.0f + temp_fv1);
     }
     if (*(u8 *)((u8 *)temp_v1 + 0xD) == 2) {
-        *(f32 *)((u8 *)arg0 + 0x14) = (f32) (*(f32 *)((u8 *)arg0 + 0x14) - 20.0f);
+        arg0->y = (arg0->y - 20.0f);
     }
     temp_t2 = (u32) *(f32 *)((u8 *)temp_v1 + 0x14) & 0xFF;
-    if (*(u8 *)((u8 *)arg0 + 0x20) == 0x7C) {
-        *(s8 *)((u8 *)arg0 + 0x2E) = (s8) (0xFF - temp_t2);
+    if (arg0->texture == 0x7C) {
+        arg0->env[3] = (s8) (0xFF - temp_t2);
     } else {
-        *(s8 *)((u8 *)arg0 + 0x2E) = temp_t2;
+        arg0->env[3] = temp_t2;
     }
     temp_fv0 = *(f32 *)((u8 *)temp_v1 + 0x14);
     *(f32 *)((u8 *)temp_v1 + 0x14) += (255.0f - temp_fv0) * D_800AAEB4;
@@ -2080,8 +2080,8 @@ s32 func_151CBBE0(u8 *arg0) {
     return 1;
 }
 
-s32 func_151CBC60(u8 *arg0) {
-    u8 *state = arg0 + 0x70;
+s32 func_151CBC60(ScreenEffect *arg0) {
+    u8 *state = (u8 *)(arg0 + 1);
     f32 value;
     f32 base;
 
@@ -2089,22 +2089,22 @@ s32 func_151CBC60(u8 *arg0) {
     if (value != *(f32 *)(state + 0x28)) {
         base = *(f32 *)(state + 0x4C);
         *(f32 *)(state + 0x28) = value;
-        *(f32 *)(arg0 + 0x1C) = base - *(f32 *)(state + 0x20) * (value - *(f32 *)(state + 0x18)) * base + 1.0f;
+        arg0->halfHeight = base - *(f32 *)(state + 0x20) * (value - *(f32 *)(state + 0x18)) * base + 1.0f;
     }
     if (*(state + 0xC) & 2) {
         *(f32 *)(state + 0x50) -= D_800BE9A4;
         value = *(f32 *)(state + 0x50);
         if (value <= 0.0f) {
-            arg0[0x2B] = *(f32 *)(state + 0x3C);
-            arg0[0x2C] = *(f32 *)(state + 0x40);
-            arg0[0x2D] = *(f32 *)(state + 0x44);
-            arg0[0x2E] = *(f32 *)(state + 0x48);
+            arg0->env[0] = *(f32 *)(state + 0x3C);
+            arg0->env[1] = *(f32 *)(state + 0x40);
+            arg0->env[2] = *(f32 *)(state + 0x44);
+            arg0->env[3] = *(f32 *)(state + 0x48);
             *(state + 0xC) &= ~2;
         } else {
-            arg0[0x2B] = (*(f32 *)(state + 0x2C) - *(f32 *)(state + 0x3C)) * (value * 0.028571429f) + *(f32 *)(state + 0x3C);
-            arg0[0x2C] = (*(f32 *)(state + 0x30) - *(f32 *)(state + 0x40)) * (*(f32 *)(state + 0x50) * 0.028571429f) + *(f32 *)(state + 0x40);
-            arg0[0x2D] = (*(f32 *)(state + 0x34) - *(f32 *)(state + 0x44)) * (*(f32 *)(state + 0x50) * 0.028571429f) + *(f32 *)(state + 0x44);
-            arg0[0x2E] = (*(f32 *)(state + 0x38) - *(f32 *)(state + 0x48)) * (*(f32 *)(state + 0x50) * 0.028571429f) + *(f32 *)(state + 0x48);
+            arg0->env[0] = (*(f32 *)(state + 0x2C) - *(f32 *)(state + 0x3C)) * (value * 0.028571429f) + *(f32 *)(state + 0x3C);
+            arg0->env[1] = (*(f32 *)(state + 0x30) - *(f32 *)(state + 0x40)) * (*(f32 *)(state + 0x50) * 0.028571429f) + *(f32 *)(state + 0x40);
+            arg0->env[2] = (*(f32 *)(state + 0x34) - *(f32 *)(state + 0x44)) * (*(f32 *)(state + 0x50) * 0.028571429f) + *(f32 *)(state + 0x44);
+            arg0->env[3] = (*(f32 *)(state + 0x38) - *(f32 *)(state + 0x48)) * (*(f32 *)(state + 0x50) * 0.028571429f) + *(f32 *)(state + 0x48);
         }
     }
     return 1;
@@ -2631,17 +2631,17 @@ typedef struct SightUpdateFields {
     f32 scale;
 } SightUpdateFields;
 
-void func_151CD224(u8 *arg0) {
-    SightUpdateFields *state = (SightUpdateFields *)(arg0 + 0x70);
+void func_151CD224(ScreenEffect *arg0) {
+    SightUpdateFields *state = (SightUpdateFields *)(arg0 + 1);
     f32 current;
     f32 offset;
 
     current = func_151CC1D4(arg0);
     offset = (1.0f - (current - state->start) * state->scale) * 75.0f;
     if (state->mode == 5) {
-        *(f32 *)(arg0 + 0x14) = 92.0f + offset;
+        arg0->y = 92.0f + offset;
     } else if (state->mode == 4) {
-        *(f32 *)(arg0 + 0x14) = -92.0f - offset;
+        arg0->y = -92.0f - offset;
     }
 }
 

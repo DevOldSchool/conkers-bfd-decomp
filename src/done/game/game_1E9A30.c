@@ -1022,10 +1022,10 @@ void func_151BE0AC(void *arg0, void *arg1, u8 arg2) {
     }
 }
 
-void func_151BE138(u8 *arg0) {
+void func_151BE138(TimedEffect *arg0) {
     void **sub;
 
-    sub = (void **)(arg0 + 0x28);
+    sub = (void **)(arg0 + 1);
     if (sub[2] != NULL) {
         func_1516972C(sub[2]);
     }
@@ -1039,7 +1039,7 @@ void func_151BE138(u8 *arg0) {
         func_1516972C(sub[5]);
     }
 }
-void func_151BE138(u8 *arg0);
+void func_151BE138(TimedEffect *arg0);
 
 void func_151BE1B8(void *arg0) {
     func_151BE138(arg0);

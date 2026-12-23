@@ -924,44 +924,49 @@ void func_151A4A38(u8 *object) {
         }
     }
 }
-void func_151A4CE0(void *arg0, void *arg1, u8 arg2) {
-    void *temp_v0;
-    s32 value;
+typedef struct Game1D0840Target {
+    struct127 *actor;
+    u8 key;
+} Game1D0840Target;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x98);
+void func_151A4CE0(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    Game1D0840Target *target;
+    struct127 *actor;
+
+    target = arg0->data;
     if (arg2 == 0) {
-        if ((*(s32 *)((u8 *)temp_v0 + 0) == *(s32 *)((u8 *)arg1 + 0)) || (*(u8 *)((u8 *)temp_v0 + 4) == *(u8 *)((u8 *)arg1 + 4))) {
+        if ((arg1->subject.actor == target->actor) || (arg1->unk_04.key == target->key)) {
             func_151A4E9C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        value = *(s32 *)((u8 *)arg1 + 0);
-        if (value == *(s32 *)((u8 *)temp_v0 + 0)) {
-            *(s32 *)((u8 *)temp_v0 + 0) = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)temp_v0 + 4) = (u8) *(u8 *)((u8 *)arg1 + 9);
+        actor = arg1->subject.actor;
+        if (target->actor == actor) {
+            target->actor = arg1->unk_04.actor;
+            target->key = arg1->unk_09;
             return;
         }
-        if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)((u8 *)temp_v0 + 0)) {
-            *(s32 *)((u8 *)temp_v0 + 0) = value;
-            *(u8 *)((u8 *)temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 8);
+        if (target->actor == arg1->unk_04.actor) {
+            target->actor = actor;
+            target->key = arg1->unk_08;
         }
     }
 }
 
-void func_151A4D88(void *arg0, u8 *arg1, u8 arg2) {
-    u8 *temp_v0;
+void func_151A4D88(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    Game1D0840Target *target;
 
-    temp_v0 = (u8 *)arg0 + 0x28;
+    target = (Game1D0840Target *)(arg0 + 1);
     if (arg2 == 0) {
-        if ((*(s32 *)temp_v0 == *(s32 *)arg1) || (temp_v0[4] == arg1[4])) {
+        if ((arg1->subject.actor == target->actor) || (arg1->unk_04.key == target->key)) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)(arg1 + 4);
-            temp_v0[4] = arg1[9];
-        } else if (*(s32 *)(arg1 + 4) == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)arg1;
-            temp_v0[4] = arg1[8];
+        if (target->actor == arg1->subject.actor) {
+            target->actor = arg1->unk_04.actor;
+            target->key = arg1->unk_09;
+        } else if (target->actor == arg1->unk_04.actor) {
+            target->actor = arg1->subject.actor;
+            target->key = arg1->unk_08;
         }
     }
 }

@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "game_objects.h"
+#include "game_effects.h"
 #include "game_main_loop.h"
 #include "main_vi.h"
 
@@ -309,13 +310,13 @@ extern s32 (*D_80089F90[])(void *, s16);
 extern void (*D_8008A02C[])(u8 *, u8 *, u8);
 
 /* src/done/game/game_174BF0.c */
-extern s32 (*D_8008A200[])(u8 *, s32);
-extern s32 (*D_8008A23C[])(u8 *, s32);
-extern s32 (*D_8008A284[])(u8 *, s32);
-extern s32 (*D_8008A2A4[])(u8 *, s32, s16);
+extern s32 (*D_8008A200[])(TrailEffect *, s32);
+extern s32 (*D_8008A23C[])(TrailEffect *, s32);
+extern s32 (*D_8008A284[])(TrailEffect *, s32);
+extern s32 (*D_8008A2A4[])(TrailEffect *, s32, s16);
 extern void (*D_8008A2F0[])(void);
 extern void (*D_8008A340[])(void);
-extern void (*D_8008A390[])(void *, s32, u8);
+extern void (*D_8008A390[])(TrailEffect *, s32, u8);
 
 /* src/done/game/game_175250.c */
 extern s32 (*D_8008A3E0[])();
@@ -347,7 +348,7 @@ extern void (*D_8008AD04[])(void *, s32, u8);
 extern s32 (*D_8008AE00[])(void *);
 
 /* src/done/game/game_1861B0.c */
-extern void (*D_8008AFD0[])(void *);
+extern void (*D_8008AFD0[])(ActorStateEffect *);
 extern s8 *D_8008B02C[];
 
 /* src/done/game/game_1897A0.c */

@@ -116,11 +116,11 @@ typedef struct Game209B50SpawnState {
     u8 useTable;
 } Game209B50SpawnState;
 
-void func_151DC97C(u8 *arg0) {
+void func_151DC97C(TimedEffect *arg0) {
     Game209B50SpawnState *state;
     Game209B50SpawnPacket packet;
 
-    state = (Game209B50SpawnState *)(arg0 + 0x28);
+    state = (Game209B50SpawnState *)(arg0 + 1);
     state->counter += (D_800AB528 + func_150ADA68() * D_800AB52C) * D_800BE9A4;
     if (state->counter > 1.0f) {
         Game209B50SpawnExtension extension;
@@ -186,7 +186,7 @@ void func_151DC97C(u8 *arg0) {
                 packet.field19 = tableB[index][1];
                 packet.field1A = tableB[index][2];
             }
-            result = func_15130280(&packet, 0, NULL, 0x10, arg0[0xC], arg0[1]);
+            result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 func_10022EC0((u8 *)result + 0xA8, &extension, 0x10);
             }

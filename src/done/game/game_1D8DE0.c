@@ -41,7 +41,7 @@ void func_1504715C(void *, void *);
 f32 func_150ADA68(void);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
-void func_151AB9C8(u8 *arg0) {
+void func_151AB9C8(TimedEffect *arg0) {
     Game1D8DE0Packet *state;
     u8 invalid;
     u32 surface[9];
@@ -49,7 +49,7 @@ void func_151AB9C8(u8 *arg0) {
     f32 velocity[3];
 
     invalid = 0;
-    state = (Game1D8DE0Packet *)(arg0 + 0x28);
+    state = (Game1D8DE0Packet *)(arg0 + 1);
     if (*(s32 *)state->field_0 == 0) {
         invalid = 1;
     } else if (state->field_4 != ((u8 *)state->field_0)[0x3B]) {
@@ -88,13 +88,13 @@ void func_151AB9C8(u8 *arg0) {
                 func_151D9014(position, velocity, state->field_18,
                     func_150ADA68() * 0.5f + -1.0f, func_150ADA20() % 26U + 0x20,
                     func_150ADA20() % 101U + 0x64, func_150ADA68() * 34.0f + 52.0f,
-                    1, 1.0f, 1.0f, 1, surface, 1, 0, arg0[0xC], arg0[1]);
+                    1, 1.0f, 1.0f, 1, surface, 1, 0, arg0->unk_0C, arg0->link.group);
                 state->field_C -= 1.0f;
             } while (state->field_C > 1.0f);
         }
     }
     if (invalid) {
-        *(s16 *)(arg0 + 0xE) = -1;
+        arg0->timer = -1;
     }
 }
 

@@ -342,7 +342,7 @@ typedef struct Light60CDCPayload {
 
 s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-s32 func_15160CDC(void *arg0, u8 arg1, void *arg2, void *arg3, f32 arg4,
+s32 func_15160CDC(struct127 *arg0, u8 arg1, void *arg2, void *arg3, f32 arg4,
                   u8 arg5, s16 arg6, s32 arg7, s32 arg8, s32 arg9,
                   s32 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14,
                   s32 arg15) {
@@ -359,7 +359,7 @@ s32 func_15160CDC(void *arg0, u8 arg1, void *arg2, void *arg3, f32 arg4,
     descriptor.field2 = arg6;
     descriptor.field4 = 0x11;
     payload.object = arg0;
-    payload.object_value = *(u8 *)((u8 *)arg0 + 0x3B);
+    payload.object_value = arg0->unique_id;
     payload.arg1 = arg1;
     payload.vector = *(LightVector3Words *)arg2;
     payload.other_vector = *(LightVector3Words *)arg3;
@@ -905,8 +905,8 @@ void func_1515D4D4(s32, s32, s32, u8);
 
 typedef struct Light235 { f32 unk0, unk4, unk8, unkC, unk10, unk14, unk18, unk1C; } struct235;
 
-void func_151621B8(void *arg0) {
-    struct235 *v1 = (struct235 *)((u8 *)arg0 + 0x28);
+void func_151621B8(TimedEffect *arg0) {
+    struct235 *v1 = (struct235 *)(arg0 + 1);
     f32 s;
 
     s = func_15047D60(v1->unk18);

@@ -76,7 +76,7 @@ void *func_15149550(f32 *, u8, u8, u8, u8, s32);
 f32 func_150ADA68(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
 
-void func_151A5660(u8 *arg0) {
+void func_151A5660(TimedEffect *arg0) {
     Game1D2B10Emitter *emitter;
     Game1D2B10Particle particle;
     f32 low;
@@ -84,9 +84,9 @@ void func_151A5660(u8 *arg0) {
     f32 xScale;
     f32 yScale;
 
-    emitter = (Game1D2B10Emitter *)(arg0 + 0x28);
+    emitter = (Game1D2B10Emitter *)(arg0 + 1);
     if (emitter->region == NULL) {
-        *(s16 *)(arg0 + 0xE) = -1;
+        arg0->timer = -1;
         return;
     }
     if (emitter->region->state == 1) {
@@ -192,7 +192,7 @@ void func_151A5660(u8 *arg0) {
             particle.field40 = func_150ADA68() * emitter->field40Range + emitter->field40Base;
             particle.field44 = func_150ADA68() * emitter->field44Range + emitter->field44Base;
             particle.field2C = func_150ADA20() % (emitter->field2CRange + 1) + emitter->field2CBase;
-            func_15149550(&particle.position.x, 10, 0, 0, arg0[0xC], arg0[1]);
+            func_15149550(&particle.position.x, 10, 0, 0, arg0->unk_0C, arg0->link.group);
             emitter->pending -= 1.0f;
         } while (emitter->pending > 1.0f);
     }

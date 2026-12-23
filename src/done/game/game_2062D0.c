@@ -919,7 +919,7 @@ typedef struct {
     u8 pad21[0x27];
     Game1DA6F8Extension extension;
 } Game1DA938Effect;
-s32 func_151DA938(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
+s32 func_151DA938(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                    s32 arg5) {
     Game1DA6F8Extension *extension;
     s32 random;
@@ -927,27 +927,27 @@ s32 func_151DA938(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     Game2062D0Position *base;
     Game1DA938Effect *effect;
 
-    base = *(Game2062D0Position **)(arg0 + 0x94);
-    effect = *(Game1DA938Effect **)(arg0 + 0x98);
-    position[0] = base[*(s8 *)(arg0 + 0x2D)].x;
+    base = arg0->points;
+    effect = arg0->data;
+    position[0] = base[arg0->tail].x;
     position[1] = arg4 + 2.0f;
-    position[2] = base[*(s8 *)(arg0 + 0x2D)].z;
+    position[2] = base[arg0->tail].z;
     extension = &effect->extension;
     random = func_150ADA20();
     if (random & 1) {
         func_151D9B8C(extension->kind, effect->magnitude * 3.0f * extension->scaleX,
                        effect->field1B, arg5, position, 0x64, 0, 1, 0,
-                       arg0[0xC], arg0[1]);
+                       arg0->unk_0C, arg0->link.group);
     } else {
         func_151DAB58(extension->kind, effect->magnitude * 1.1f * extension->scaleX,
-                       effect->field1B, position, 1, arg0[0xC], arg0[1]);
+                       effect->field1B, position, 1, arg0->unk_0C, arg0->link.group);
     }
     effect->field20 = 4;
     return 1;
 }
 void func_151D9FC0(u8, f32, u8, s32, f32 *, u8, s32);
 
-s32 func_151DAA88(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
+s32 func_151DAA88(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                   s32 arg5) {
     typedef struct {
         f32 x;
@@ -959,14 +959,14 @@ s32 func_151DAA88(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     Game2062D0TablePoint *table;
     f32 position[3];
 
-    table = *(Game2062D0TablePoint **)((u8 *)arg0 + 0x94);
-    state = *(u8 **)((u8 *)arg0 + 0x98);
-    position[0] = table[*(s8 *)((u8 *)arg0 + 0x2D)].x;
+    table = arg0->points;
+    state = arg0->data;
+    position[0] = table[arg0->tail].x;
     position[1] = arg4;
-    position[2] = table[*(s8 *)((u8 *)arg0 + 0x2D)].z;
+    position[2] = table[arg0->tail].z;
     func_151D9FC0(state[0x50], *(f32 *)(state + 0x4C) *
                     (*(f32 *)state * 11.0f), state[0x1B], arg5, position,
-                    *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
+                    arg0->unk_0C, arg0->link.group);
     state[0x20] = 4;
     return 1;
 }

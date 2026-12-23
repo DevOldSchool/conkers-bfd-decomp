@@ -432,22 +432,22 @@ void func_150FA1B8(Game127060Effect *effect) {
 }
 void func_1515D4D4(s32, s32, s32, u8);
 
-void func_150FA468(void *arg0, s32 arg1, u8 arg2) {
+void func_150FA468(TimedEffect *arg0, s32 arg1, u8 arg2) {
     if (arg2 == 0x4C) {
-        *(s8 *)((u8 *)arg0 + 0x11) = -1;
+        arg0->tickCallback = -1;
         func_1515D4D4(0, 0, 0, 0xFF);
         return;
     }
     if (arg2 == 0x4D) {
-        *(s8 *)((u8 *)arg0 + 0x11) = 0x1E;
+        arg0->tickCallback = 0x1E;
         return;
     }
     if (arg2 == 0x4E) {
-        *(s8 *)((u8 *)arg0 + 0x11) = -1;
+        arg0->tickCallback = -1;
         return;
     }
     if (arg2 == 0x4F) {
-        *(s8 *)((u8 *)arg0 + 0x11) = -1;
+        arg0->tickCallback = -1;
         func_1515D4D4(0xFF, 0xFF, 0xFF, 0xFF);
     }
 }
@@ -726,14 +726,14 @@ void func_150FAD78(void) {
     func_151494E0(&D_800D3098[25], 0x31);
     func_151494E0(0, 0x4C);
 }
-void func_150FADC8(void *arg0, s32 arg1, u8 arg2) {
+void func_150FADC8(BeamEffect *arg0, s32 arg1, u8 arg2) {
 
     if (arg2 == 0x53) {
-        *(s32 *)((u8 *)arg0 + 0x58) = (s32) (*(s32 *)((u8 *)arg0 + 0x58) | 2);
+        arg0->flags = (arg0->flags | 2);
         return;
     }
     if (arg2 == 0x54) {
-        *(s32 *)((u8 *)arg0 + 0x58) = (s32) (*(s32 *)((u8 *)arg0 + 0x58) & ~2);
+        arg0->flags = (arg0->flags & ~2);
     }
 }
 typedef struct {

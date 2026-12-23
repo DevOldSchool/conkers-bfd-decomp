@@ -485,12 +485,12 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *arg1, s16 arg2) {
     }
     return arg1;
 }
-void func_150B5060(void *arg0) {
+void func_150B5060(TrailEffect *arg0) {
     void *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x98);
-    *(s8 *)((u8 *)arg0 + 0x30) = 0;
-    *(u16 *)((u8 *)arg0 + 0x1E) = (u16) (*(u16 *)((u8 *)arg0 + 0x1E) & 0xFFFD);
+    temp_v0 = arg0->data;
+    arg0->unk_30 = 0;
+    arg0->flags = (u16)(arg0->flags & 0xFFFD);
     *(u8 *)((u8 *)temp_v0 + 0x1C) = (u8) (*(u8 *)((u8 *)temp_v0 + 0x1C) | 1);
 }
 f32 func_150ADA68(void);
@@ -601,7 +601,7 @@ void func_150B5088(void *arg0) {
         *(f32 *)(state + 0x54) -= 1.0f;
     } while (*(f32 *)(state + 0x54) > 1.0f);
 }
-void func_150B538C(void *arg0, s32 arg1, u8 arg2) {
+void func_150B538C(TrailEffect *arg0, s32 arg1, u8 arg2) {
     if (arg2 == 5) {
         func_150B5060(arg0);
     }

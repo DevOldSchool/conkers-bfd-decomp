@@ -775,32 +775,22 @@ void func_1519E464(Game1CA420Effect *arg0) {
     }
 }
 
-typedef union Game1CA420Event {
-    Game1CA420Link removed;
-    struct {
-        u8 *first;
-        u8 *second;
-        u8 firstGeneration;
-        u8 secondGeneration;
-    } swapped;
-} Game1CA420Event;
-
-void func_1519E570(u8 *arg0, Game1CA420Event *arg1, u8 arg2) {
+void func_1519E570(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game1CA420Link *link;
 
-    link = (Game1CA420Link *)(arg0 + 0x28);
+    link = (Game1CA420Link *)(arg0 + 1);
     if (arg2 == 0) {
-        if (arg1->removed.actor == link->actor ||
-            arg1->removed.generation == link->generation) {
-            func_1516972C((void *)arg0);
+        if (arg1->subject.object == link->actor ||
+            arg1->unk_04.key == link->generation) {
+            func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        if (link->actor == arg1->swapped.first) {
-            link->actor = arg1->swapped.second;
-            link->generation = arg1->swapped.secondGeneration;
-        } else if (link->actor == arg1->swapped.second) {
-            link->actor = arg1->swapped.first;
-            link->generation = arg1->swapped.firstGeneration;
+        if (link->actor == arg1->subject.object) {
+            link->actor = arg1->unk_04.object;
+            link->generation = arg1->unk_09;
+        } else if (link->actor == arg1->unk_04.object) {
+            link->actor = arg1->subject.object;
+            link->generation = arg1->unk_08;
         }
     }
 }

@@ -283,12 +283,12 @@ s32 func_1518C0B8(Game1B9210Trail *arg0) {
     }
     return 1;
 }
-s32 func_1518C540(void *arg0) {
+s32 func_1518C540(TrailEffect *arg0) {
     s32 var_v1;
     void *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x98);
-    var_v1 = *(s16 *)((u8 *)arg0 + 0x1C);
+    temp_v0 = arg0->data;
+    var_v1 = arg0->timer;
     var_v1 *= 8;
     if (var_v1 >= 0x100) {
         var_v1 = 0xFF;
@@ -328,18 +328,18 @@ typedef struct Game18C69CPosition {
     f32 z;
     u8 padC[8];
 } Game18C69CPosition;
-s32 func_1518C57C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
+s32 func_1518C57C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     Game1B9210EffectPacket packet;
     u8 *effect;
     Game18C69CPosition *positions;
 
-    effect = *(u8 **)(arg0 + 0x98);
-    positions = *(Game18C69CPosition **)(arg0 + 0x94);
+    effect = arg0->data;
+    positions = arg0->points;
     packet.field80 = 0;
     packet.field8A = 0x100;
-    packet.field8C = (s32)positions[*(s8 *)(arg0 + 0x2D)].x;
+    packet.field8C = (s32)positions[arg0->tail].x;
     packet.field8E = (s32)arg4;
-    packet.field90 = (s32)positions[*(s8 *)(arg0 + 0x2D)].z;
+    packet.field90 = (s32)positions[arg0->tail].z;
     packet.field92 = packet.field94 = (func_150ADA20() % 21U) + 0x23;
     packet.fieldA2 = -1;
     packet.fieldA0 = 0x12;
@@ -347,7 +347,7 @@ s32 func_1518C57C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     packet.fieldA1 = 0;
     packet.field96 = (s32)arg4;
     func_1516865C(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
-    func_15168800(&packet, arg0[0xC], arg0[1]);
+    func_15168800(&packet, arg0->unk_0C, arg0->link.group);
     effect[0x20] = 4;
     return 1;
 }
@@ -356,19 +356,19 @@ u8 func_151D8E20(void);
 f32 func_150ADA68(void);
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 
-s32 func_1518C69C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
+s32 func_1518C69C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                    s32 arg5) {
     Game1B9210EffectPacket packet;
     u8 *effect;
     Game18C69CPosition *positions;
 
-    effect = *(u8 **)(arg0 + 0x98);
-    positions = *(Game18C69CPosition **)(arg0 + 0x94);
+    effect = arg0->data;
+    positions = arg0->points;
     packet.field80 = 0;
     packet.field8A = 0x100;
-    packet.field8C = (s32)positions[*(s8 *)(arg0 + 0x2D)].x;
+    packet.field8C = (s32)positions[arg0->tail].x;
     packet.field8E = (s32)arg4;
-    packet.field90 = (s32)positions[*(s8 *)(arg0 + 0x2D)].z;
+    packet.field90 = (s32)positions[arg0->tail].z;
     packet.field92 = packet.field94 = (func_150ADA20() % 21U) + 0x23;
     packet.fieldA2 = -1;
     packet.fieldA0 = 0x12;
@@ -376,18 +376,18 @@ s32 func_1518C69C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     packet.fieldA1 = 0;
     packet.field96 = (s32)arg4;
     func_1516865C(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
-    func_15168800(&packet, arg0[0xC], arg0[1]);
+    func_15168800(&packet, arg0->unk_0C, arg0->link.group);
     effect[0x20] = 4;
     {
         u8 kind;
         f32 position[3];
 
-        position[0] = positions[*(s8 *)(arg0 + 0x2D)].x;
+        position[0] = positions[arg0->tail].x;
         position[1] = arg4;
-        position[2] = positions[*(s8 *)(arg0 + 0x2D)].z;
+        position[2] = positions[arg0->tail].z;
         kind = func_151D8E20();
         func_151DBCBC(kind, func_150ADA68() * 40.0f + 100.0f, 0xFF,
-                      arg5, position, arg0[0xC], arg0[1]);
+                      arg5, position, arg0->unk_0C, arg0->link.group);
     }
     return 1;
 }

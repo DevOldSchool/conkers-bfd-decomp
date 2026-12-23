@@ -325,7 +325,7 @@ void func_1500CE4C(struct178 *arg0, f32 arg1) {
         effect.color[2] = 0xFF;
         inv = 0.000015259022f;
         do {
-            void *result;
+            BeamEffect *result;
 
             effect.sizeX = effect.sizeY = RANDF() * 12.0f + 10.0f;
             func_15008340(arg0, &effect.pos[0], &effect.pos[2], &top, &bottom);
@@ -358,7 +358,7 @@ void func_1500CE4C(struct178 *arg0, f32 arg1) {
             effect.field48 = func_1510FD20(effect.pos[0], effect.pos[2]);
             result = func_1513D2F0(&effect, D_800A4AA0, 0x23, 0, 0, 0x1E, 0, 3, 0xFF, 0x1C, 0xFF, 1);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0x110, extra, 0x1C);
+                func_10022EC0((u8 *)(result + 1), extra, 0x1C);
             }
             count -= 1.0f;
         } while (count > 1.0f);

@@ -754,11 +754,11 @@ void func_150DA4E0(void *arg0) {
     func_15147928(arg0);
 }
 
-void func_150DA50C(u8 *arg0, u8 *arg1, u8 arg2) {
+void func_150DA50C(TrailEffect *arg0, u8 *arg1, u8 arg2) {
     s32 temp_v1;
     u8 *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x98);
+    temp_v0 = arg0->data;
     temp_v1 = arg2;
     if (temp_v1 == 0x44) {
         if ((*(s32 *)temp_v0 == *(s32 *)arg1) || (temp_v0[4] == arg1[4])) {

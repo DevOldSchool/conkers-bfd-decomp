@@ -743,27 +743,27 @@ s8 func_15133894(Game15F680TransformState *state) {
     }
     return result;
 }
-s32 func_151339D4(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
+s32 func_151339D4(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     f32 temp_fv0;
 
-    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) (*(f32 *)((u8 *)arg0 + 0x10) + arg4);
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)arg0 + 0x44) = (f32) (*(f32 *)((u8 *)arg0 + 0x44) * temp_fv0);
-    *(f32 *)((u8 *)arg0 + 0x48) = (f32) (*(f32 *)((u8 *)arg0 + 0x48) * -temp_fv0);
-    *(f32 *)((u8 *)arg0 + 0x4C) = (f32) (*(f32 *)((u8 *)arg0 + 0x4C) * temp_fv0);
-    *(f32 *)((u8 *)arg0 + 0x50) = (f32) (*(f32 *)((u8 *)arg0 + 0x50) * temp_fv0);
-    *(f32 *)((u8 *)arg0 + 0x54) = (f32) (*(f32 *)((u8 *)arg0 + 0x54) * temp_fv0);
-    *(f32 *)((u8 *)arg0 + 0x58) = (f32) (*(f32 *)((u8 *)arg0 + 0x58) * temp_fv0);
+    arg0->position.y = (arg0->unk_10 + arg4);
+    temp_fv0 = arg0->unk_14;
+    arg0->velocity.x = (arg0->velocity.x * temp_fv0);
+    arg0->velocity.y = (arg0->velocity.y * -temp_fv0);
+    arg0->velocity.z = (arg0->velocity.z * temp_fv0);
+    arg0->rotationSpeed.x = (arg0->rotationSpeed.x * temp_fv0);
+    arg0->rotationSpeed.y = (arg0->rotationSpeed.y * temp_fv0);
+    arg0->rotationSpeed.z = (arg0->rotationSpeed.z * temp_fv0);
     return 1;
 }
-s32 func_15133A50(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
-    *(f32 *)((u8 *)arg0 + 0x3C) = *(f32 *)((u8 *)arg0 + 0x10) + arg4;
-    *(f32 *)((u8 *)arg0 + 0x44) = 0.0f;
-    *(f32 *)((u8 *)arg0 + 0x48) = 0.0f;
-    *(f32 *)((u8 *)arg0 + 0x4C) = 0.0f;
-    *(f32 *)((u8 *)arg0 + 0x50) = 0.0f;
-    *(f32 *)((u8 *)arg0 + 0x54) = 0.0f;
-    *(f32 *)((u8 *)arg0 + 0x58) = 0.0f;
+s32 func_15133A50(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
+    arg0->position.y = arg0->unk_10 + arg4;
+    arg0->velocity.x = 0.0f;
+    arg0->velocity.y = 0.0f;
+    arg0->velocity.z = 0.0f;
+    arg0->rotationSpeed.x = 0.0f;
+    arg0->rotationSpeed.y = 0.0f;
+    arg0->rotationSpeed.z = 0.0f;
     return 1;
 }
 void func_150A7790(void *, s32);
@@ -805,32 +805,32 @@ s32 func_15133A94(void *arg0, void *arg1) {
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_15133B98(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
+s32 func_15133B98(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     f32 temp_ft1;
     f32 temp_ft5;
 
-    temp_ft5 = *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) (*(f32 *)((u8 *)arg0 + 0x10) + arg4);
-    *(f32 *)((u8 *)arg0 + 0x44) = (f32) (*(f32 *)((u8 *)arg0 + 0x44) * temp_ft5);
-    *(f32 *)((u8 *)arg0 + 0x48) = (f32) (*(f32 *)((u8 *)arg0 + 0x48) * -temp_ft5);
-    *(f32 *)((u8 *)arg0 + 0x4C) = (f32) (*(f32 *)((u8 *)arg0 + 0x4C) * temp_ft5);
-    *(f32 *)((u8 *)arg0 + 0x50) = (f32) (*(f32 *)((u8 *)arg0 + 0x50) * temp_ft5);
-    *(f32 *)((u8 *)arg0 + 0x54) = (f32) (*(f32 *)((u8 *)arg0 + 0x54) * temp_ft5);
-    *(f32 *)((u8 *)arg0 + 0x58) = (f32) (*(f32 *)((u8 *)arg0 + 0x58) * temp_ft5);
-    temp_ft1 = fabsf(*(f32 *)((u8 *)arg0 + 0x48));
+    temp_ft5 = arg0->unk_14;
+    arg0->position.y = (arg0->unk_10 + arg4);
+    arg0->velocity.x = (arg0->velocity.x * temp_ft5);
+    arg0->velocity.y = (arg0->velocity.y * -temp_ft5);
+    arg0->velocity.z = (arg0->velocity.z * temp_ft5);
+    arg0->rotationSpeed.x = (arg0->rotationSpeed.x * temp_ft5);
+    arg0->rotationSpeed.y = (arg0->rotationSpeed.y * temp_ft5);
+    arg0->rotationSpeed.z = (arg0->rotationSpeed.z * temp_ft5);
+    temp_ft1 = fabsf(arg0->velocity.y);
     if (temp_ft1 < 4.0f) {
-        *(f32 *)((u8 *)arg0 + 0x44) = 0.0f;
-        *(s32 *)((u8 *)arg0 + 0x60) = (s32) (*(s32 *)((u8 *)arg0 + 0x60) & ~0x69);
-        *(f32 *)((u8 *)arg0 + 0x48) = 0.0f;
-        *(f32 *)((u8 *)arg0 + 0x4C) = 0.0f;
-        *(f32 *)((u8 *)arg0 + 0x50) = 0.0f;
-        *(f32 *)((u8 *)arg0 + 0x54) = 0.0f;
-        *(f32 *)((u8 *)arg0 + 0x58) = 0.0f;
-        *(f32 *)((u8 *)arg0 + 0x5C) = 0.0f;
+        arg0->velocity.x = 0.0f;
+        arg0->flags = (arg0->flags & ~0x69);
+        arg0->velocity.y = 0.0f;
+        arg0->velocity.z = 0.0f;
+        arg0->rotationSpeed.x = 0.0f;
+        arg0->rotationSpeed.y = 0.0f;
+        arg0->rotationSpeed.z = 0.0f;
+        arg0->gravity = 0.0f;
     }
     return 1;
 }
-s32 func_15133B98(void *, f32, f32, f32, f32, s32);
+s32 func_15133B98(ModelEffect *, f32, f32, f32, f32, s32);
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 s32 func_15133C58(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
@@ -936,26 +936,26 @@ s32 func_15133FD8(s32 arg0, u8 *arg1, s32 arg2) {
 typedef s32 (*Game15F680Sweep)(void *, void *, f32, f32, f32);
 typedef void (*Game15F680Hook)(void);
 
-s32 func_150CBE88(void *);
-s32 func_150CCCB4(void *);
-s32 func_150CB008(void *);
+s32 func_150CBE88(ModelEffect *);
+s32 func_150CCCB4(ModelEffect *);
+s32 func_150CB008(ModelEffect *);
 void func_151B5E94(void *);
-void func_151B6254(u8 *);
-s32 func_150CA07C(void *);
-s32 func_151B9214(u8 *);
-s32 func_151C1180(void *);
+void func_151B6254(ModelEffect *);
+s32 func_150CA07C(ModelEffect *);
+s32 func_151B9214(ModelEffect *);
+s32 func_151C1180(ModelEffect *);
 s32 func_151D3D50(u8 *);
 s32 func_151B8B40(void *);
 s32 func_1515452C(u8 *);
-s32 func_150F23E0(u8 *);
+s32 func_150F23E0(ModelEffect *);
 s32 func_150E971C(void *);
 s32 func_15154A88(u8 *);
 s32 func_150F78B4(void *);
 s32 func_150F81BC(void *);
 s32 func_1519ED24(void *);
 s32 func_150F48D0(void *);
-s32 func_151C7038(void *);
-s32 func_150C5310(void *);
+s32 func_151C7038(ModelEffect *);
+s32 func_150C5310(ModelEffect *);
 s32 func_150B963C(void *);
 s32 func_1518AD20(void *);
 s32 func_1518B1AC(void *);
@@ -964,7 +964,7 @@ s32 func_151A73EC(void *);
 s32 func_150C7670(void *);
 s32 func_150F4A38(void *);
 s32 func_150B89E0(void *, f32, f32, f32, f32, s32);
-s32 func_150BCFB8(void *, s32, s32, s32, f32);
+s32 func_150BCFB8(ModelEffect *, s32, s32, s32, f32);
 s32 func_150E5810(void *, s32, s32, s32, f32, void *);
 s32 func_151A743C(void *, f32, s32, f32, f32);
 s32 func_150B36AC(void *, s32, s32, s32, f32);
@@ -974,7 +974,7 @@ s32 func_150C01DC(void *, s32, s32, s32, f32);
 s32 func_150C0648(void *, f32, f32, f32, f32, s32);
 s32 func_150B8F44(void *, void *, f32, f32, f32);
 void func_151A7908(void *);
-void func_151B5FCC(void *);
+void func_151B5FCC(ModelEffect *);
 s32 func_150B9D14(void *, void *);
 s32 func_150C773C(void *, s32);
 s32 func_151B9310(s32, void *);

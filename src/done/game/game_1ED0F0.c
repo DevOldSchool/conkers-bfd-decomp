@@ -337,18 +337,6 @@ typedef struct {
 } Game1ED0F0UpdateState;
 
 typedef struct {
-    u8 pad00;
-    u8 layer;
-    u8 pad02[0xA];
-    u8 screen;
-    u8 pad0D[0x2B];
-    Vec3f position;
-    Vec3f velocity;
-    u8 pad50[0x120];
-    Game1ED0F0UpdateState state;
-} Game1ED0F0UpdateActor;
-
-typedef struct {
     u8 pad000[0x130];
     Vec3f direction;
     Vec3f position;
@@ -407,7 +395,7 @@ s32 func_151D5B6C(void *, void *, void *, s8, s32);
 void func_15145974(void *, f32 *, f32 *);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
-void *func_151B8908(void *);
+void *func_151B8908(ModelEffect *);
 void *func_151B8400(void *);
 void *func_151B8668(s32, u8, s32);
 void func_15145EA4(f32 **, f32 **, s32, s32);
@@ -501,7 +489,7 @@ void func_151C0698(Game1ED0F0Object *arg0, Game1ED0F0Object *arg1, Game1ED0F0Que
                       arg0, (s32)arg2, &hitPosition, &traceDistance, &hit, handle) != 0) {
         Game1ED0F0UpdateState state;
         Game1ED0F0Spawn spawn;
-        Game1ED0F0UpdateActor *actor;
+        ModelEffect *actor;
         Game1ED0F0UpdateState *actorState;
 
         state.filter = handle;
@@ -562,7 +550,7 @@ void func_151C0698(Game1ED0F0Object *arg0, Game1ED0F0Object *arg1, Game1ED0F0Que
             Game1ED0F0Particle particle;
             Vec3i lightPosition;
 
-            actorState = &actor->state;
+            actorState = (Game1ED0F0UpdateState *)(actor + 1);
             func_10022EC0(actorState, &state, sizeof(state));
             particle.type = 2;
             particle.subtype = -1;
@@ -654,12 +642,12 @@ void func_151BFDA0(void *, f32 *, s32, u8, s32);
 void func_151BFE84(void *, void *, void *, s32, u8, s32);
 void func_151ABE40(void *, void *, s32, s32, s32);
 
-s32 func_151C1180(Game1ED0F0UpdateActor *arg0) {
+s32 func_151C1180(ModelEffect *arg0) {
     Game1ED0F0UpdateState *state;
     f32 scale;
     Vec3f delta;
 
-    state = &arg0->state;
+    state = (Game1ED0F0UpdateState *)(arg0 + 1);
     if (state->lifetime < D_800BE9A4) {
         scale = state->speed * state->lifetime;
     } else {
@@ -675,7 +663,7 @@ s32 func_151C1180(Game1ED0F0UpdateActor *arg0) {
             func_15055A2C(0, callbackHit.x, callbackHit.y, callbackHit.z, 0);
             func_151C1654(&callbackHit, (s32)&state->trace.normal, (s32)state->object, state->kind, 0);
             func_151BFDA0(&callbackHit, &state->trace.normal.x, (u8)!(state->flags & 1),
-                          arg0->screen, arg0->layer);
+                          arg0->unk_0C, arg0->link.group);
             return 0;
         }
     }
@@ -689,7 +677,7 @@ s32 func_151C1180(Game1ED0F0UpdateActor *arg0) {
             func_15055A2C(1, hit.position.x, hit.position.y, hit.position.z, 0);
             func_151C1654(&hit.position, (s32)&state->trace.normal, (s32)state->object, state->kind, 0);
             func_151C0098(&hit.position, hit.surface, (u8)!(state->flags & 1),
-                          arg0->screen, arg0->layer);
+                          arg0->unk_0C, arg0->link.group);
             return 0;
         }
     }
@@ -701,7 +689,7 @@ s32 func_151C1180(Game1ED0F0UpdateActor *arg0) {
         if (scale > 0.0f) {
             state->timer = scale - D_800BE9A4;
             if (state->timer <= 0.0f) {
-                func_151ABE40(&state->effectPosition, &state->effectData, 2, arg0->screen, arg0->layer);
+                func_151ABE40(&state->effectPosition, &state->effectData, 2, arg0->unk_0C, arg0->link.group);
             }
         }
     }
@@ -712,7 +700,7 @@ s32 func_151C1180(Game1ED0F0UpdateActor *arg0) {
             func_151C1654(&state->trace.position, (s32)&state->trace.normal, (s32)state->object, state->kind,
                           (s32)&state->trace.surface);
             func_151BFE84(&state->trace.surface, &state->trace.position, &arg0->velocity,
-                          (u8)!(state->flags & 1), arg0->screen, arg0->layer);
+                          (u8)!(state->flags & 1), arg0->unk_0C, arg0->link.group);
         }
         return 0;
     }

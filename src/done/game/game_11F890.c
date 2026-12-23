@@ -19,10 +19,10 @@ typedef struct Game11F890Wave {
     f32 amplitude_x;
     f32 amplitude_z;
 } Game11F890Wave;
-s32 func_150F23E0(u8 *arg0) {
-    Game11F890Wave *wave = (Game11F890Wave *)(arg0 + 0x170);
-    *(f32 *)(arg0 + 0x20) = wave->amplitude_x * func_15047D60(wave->phase_x);
-    *(f32 *)(arg0 + 0x28) = wave->amplitude_z * func_15047D60(wave->phase_z);
+s32 func_150F23E0(ModelEffect *arg0) {
+    Game11F890Wave *wave = (Game11F890Wave *)(arg0 + 1);
+    arg0->rotation.x = wave->amplitude_x * func_15047D60(wave->phase_x);
+    arg0->rotation.z = wave->amplitude_z * func_15047D60(wave->phase_z);
     wave->phase_x = func_15144B68(wave->phase_x + wave->rate_x * D_800BE9A4);
     wave->phase_z = func_15144B68(wave->phase_z + wave->rate_z * D_800BE9A4);
     return 1;

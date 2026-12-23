@@ -167,7 +167,7 @@ void func_1514470C(s32, void *);
 void func_15143794(s16, s16, f32, void *);
 void func_150E9890(void *, void *, f32, u8, s32);
 
-void func_150E9E34(u8 *arg0) {
+void func_150E9E34(TimedEffect *arg0) {
     Game116D40EmitterState *state;
     Vec3f sp80;
     Vec3f sp74;
@@ -175,7 +175,7 @@ void func_150E9E34(u8 *arg0) {
     u32 first;
     u32 second;
 
-    state = (Game116D40EmitterState *)(arg0 + 0x28);
+    state = (Game116D40EmitterState *)(arg0 + 1);
     state->accumulator += (state->base + func_150ADA68() * state->range) * D_800BE9A4;
     if (state->accumulator > 1.0f) {
         do {
@@ -187,7 +187,7 @@ void func_150E9E34(u8 *arg0) {
                            (s16)(0x40 - (second % 129U)),
                            func_150ADA68() * 600.0f * 0.01f,
                            &sp74);
-            func_150E9890(&sp80, &sp74, value, arg0[0xC], arg0[1]);
+            func_150E9890(&sp80, &sp74, value, arg0->unk_0C, arg0->link.group);
             state->accumulator -= 1.0f;
         } while (state->accumulator > 1.0f);
     }

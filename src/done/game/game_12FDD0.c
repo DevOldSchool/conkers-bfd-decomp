@@ -157,7 +157,7 @@ void *func_15102B38(Game12FDD0Object *arg0, u8 arg1, Game12FDD0Copy3 *arg2,
     Game12FDD0Copy3 *arg3, Game12FDD0Copy2 *arg4, s16 arg5, u8 arg6,
     f32 arg7, s32 arg8, u8 arg9, s32 arg10, s16 arg11, u8 arg12,
     s32 arg13) {
-    void *result;
+    BeamEffect *result;
     Game12FDD0Effect effect;
     Game12FDD0Extra extra;
 
@@ -198,7 +198,7 @@ void *func_15102B38(Game12FDD0Object *arg0, u8 arg1, Game12FDD0Copy3 *arg2,
         0x16, ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0,
         arg10 + 0x30, arg12, arg13);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x110, &extra, 0x30);
+        func_10022EC0((u8 *)(result + 1), &extra, 0x30);
     }
     func_15103254(arg5, arg6, arg7, arg8, arg9, arg12, arg13);
     return result;

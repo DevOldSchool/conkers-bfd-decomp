@@ -264,7 +264,7 @@ GameF4DECChoices D_80088B20[] = {
 };
 s32 (*D_80088B38[])(void) = { func_150F51BC };
 
-void func_150F4DEC(u8 *arg0) {
+void func_150F4DEC(TimedEffect *arg0) {
     GameF4DECChoices *choices;
     GameF4DECState *state;
     Vec3f *camera;
@@ -275,7 +275,7 @@ void func_150F4DEC(u8 *arg0) {
     s32 base;
     Vec3f swap;
 
-    state = (GameF4DECState *)(arg0 + 0x28);
+    state = (GameF4DECState *)(arg0 + 1);
     if (state->callback != -1 && D_80088B38[state->callback]() == 0) return;
     state->pending += (0.051000003f + func_150ADA68() * 0.15300001f) * D_800BE9A4;
     if (state->pending > 1.0f) {
@@ -302,7 +302,7 @@ void func_150F4DEC(u8 *arg0) {
             duration = func_150ADA68() * 10.0f + 5.0f;
             func_150F4570(&first, &second, choices->kinds[index * 2 + 1], duration, 1.0f / duration,
                          choices->scales[index] * (func_150ADA68() * 0.075f + 0.075f),
-                         0, 0, arg0[0xC], arg0[1]);
+                         0, 0, arg0->unk_0C, arg0->link.group);
             state->pending -= 1.0f;
         } while (state->pending > 1.0f);
     }

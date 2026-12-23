@@ -37,13 +37,13 @@ f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
 void *func_1515C2F0(void *, void *, s32, s32, u8, s32);
 
-void func_150EFB80(u8 *arg0) {
+void func_150EFB80(TimedEffect *arg0) {
     Game11D030EmitterState *state;
     u8 *actor;
     Game11D030Motion *m;
     Game11D030Emission spawn;
     Game11D030Motion motion;
-    state = (Game11D030EmitterState *)(arg0 + 0x28);
+    state = (Game11D030EmitterState *)(arg0 + 1);
     state->accumulator += (364.0f + func_150ADA68() * 300.0f) * 0.001f;
     if (state->accumulator > 1.0f) {
         actor = state->actor;
@@ -82,7 +82,7 @@ void func_150EFB80(u8 *arg0) {
                               func_150ADA68() * 15.0f + 25.0f, &motion.direction);
                 motion.size = (func_150ADA68() * 740.0f + -1761.0f) * 0.001f;
                 motion.alpha = func_150ADA20() % 101U + 0x9B;
-                func_1515C2F0(&spawn, NULL, (s32)m, 0, arg0[0xC], arg0[1]);
+                func_1515C2F0(&spawn, NULL, (s32)m, 0, arg0->unk_0C, arg0->link.group);
                 state->accumulator -= 1.0f;
             } while (state->accumulator > 1.0f);
             return;

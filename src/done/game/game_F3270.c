@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_paired_owner_streams.md
  */
 
-s32 func_150C6460(void *);
+s32 func_150C6460(ActorStateEffect *);
 
 typedef struct {
     u8 pad0[4];
@@ -23,7 +23,7 @@ typedef struct {
     f32 unk1C;
 } GameF3270Timer;
 
-void func_150C5DC0(void *arg0) {
+void func_150C5DC0(ActorStateEffect *arg0) {
     if (*(s32 *)((u8 *)arg0 + 0x58) != 0) {
         GameF3270Timer *timer = (GameF3270Timer *)(*(u8 **)((u8 *)arg0 + 0x58) + 0xB0);
 
@@ -34,12 +34,12 @@ void func_150C5DC0(void *arg0) {
 }
 f32 func_150ADA68();                                /* extern */
 
-s8 func_150C5E0C(u8 *arg0) {
+s8 func_150C5E0C(QuadEffect *arg0) {
     s8 var_a2;
     GameF3270Timer *timer;
 
     var_a2 = 1;
-    timer = (GameF3270Timer *)(arg0 + 0xB0);
+    timer = (GameF3270Timer *)(arg0 + 1);
     if (timer->unk4 == 0) {
         var_a2 = 0;
     }
@@ -49,7 +49,7 @@ s8 func_150C5E0C(u8 *arg0) {
         timer->unk14 = timer->unk16 + (func_150ADA20() % (u32) (timer->unk18 + 1));
         timer->unk10 = timer->unk8 + (timer->unkC * func_150ADA68());
     }
-    *(s32 *)(arg0 + 0x24) += (s32) ((timer->unk10 - (f32) *(s32 *)(arg0 + 0x24)) * timer->unk1C);
+    arg0->frameSpeed += (s32)((timer->unk10 - (f32)arg0->frameSpeed) * timer->unk1C);
     return var_a2;
 }
 
@@ -69,25 +69,25 @@ typedef struct {
     s8 field_5C;
 } GameF3270Data;
 
-typedef struct {
-    u8 pad_0[0x18];
-    s32 field_18;
-    u8 pad_1C[0x40];
-    GameF3270Data *field_5C;
-} GameF3270State;
+typedef struct GameF3270Payload {
+    void *unk_00;           // from func_150C6460
+    GameF3270Data *unk_04;  // from func_150C5F94
+} GameF3270Payload;
 
 s32 func_150C5F94(void *, void *);
 
-void func_150C5F40(GameF3270State *arg0) {
-    s32 temp_a2;
+void func_150C5F40(ActorStateEffect *arg0) {
+    GameF3270Payload *payload;
+    struct127 *actor;
 
-    temp_a2 = arg0->field_18;
-    if (*(GameF3270Data *volatile *)&arg0->field_5C != 0) { // volatile: the ROM loads the pointer twice, lw at 0x150C5F4C (test) and 0x150C5F5C (use); one load scores 420
-        GameF3270Timer *timer = (GameF3270Timer *)((u8 *)arg0->field_5C + 0x58);
+    payload = (GameF3270Payload *)(arg0 + 1);
+    actor = arg0->actor;
+    if (*(GameF3270Data *volatile *)&payload->unk_04 != 0) { // volatile: the ROM loads the pointer twice, lw at 0x150C5F4C (test) and 0x150C5F5C (use); one load scores 420
+        GameF3270Timer *timer = (GameF3270Timer *)((u8 *)payload->unk_04 + 0x58);
 
         timer->unk4 = 1;
     } else {
-        arg0->field_5C = (GameF3270Data *)func_150C5F94((void *)temp_a2, arg0);
+        payload->unk_04 = (GameF3270Data *)func_150C5F94(actor, arg0);
     }
 }
 s32 func_15045800(f32 *, u16, f32, void *);
@@ -310,13 +310,13 @@ typedef struct GameF3270ParticleState {
 void func_15143134(f32 *, f32 *, s32);
 u8 func_151D8E20(void);
 
-s32 func_150C6460(void *arg0) {
+s32 func_150C6460(ActorStateEffect *arg0) {
     void *result;
     Vec3f position;
     struct127 *actor;
 
     result = 0;
-    actor = *(void **)((u8 *)arg0 + 0x18);
+    actor = arg0->actor;
     if (actor->jointMatrices) {
         Vec3f anchor = D_800887D0;
 
@@ -341,9 +341,9 @@ s32 func_150C6460(void *arg0) {
     query.y = position.y + 200.0f;
     query.z = position.z;
     if (func_15045800(&query.x, 0, position.y - 200.0f,
-                      (u8 *)arg0 + 0x34) != 0) {
+                      &arg0->ground) != 0) {
         color = func_151D8E20();
-        query.y = *(f32 *)((u8 *)arg0 + 0x34);
+        query.y = arg0->ground.height;
         scale = func_150ADA68() * 50.0f + 100.0f;
         state.owner = arg0;
         state.request = 1;
@@ -370,11 +370,11 @@ s32 func_150C6460(void *arg0) {
         descriptor.field17 = 6;
         firstRandom = func_150ADA20();
         secondRandom = func_150ADA20();
-        particle = func_1513C73C((s32)&descriptor, 8, 2, (s32)((u8 *)arg0 + 0x38),
+        particle = func_1513C73C((s32)&descriptor, 8, 2, (s32)arg0->ground.points,
                                  query.x, query.y, query.z,
                                  scale, scale, (u8)(firstRandom & 0xFF),
                                  (u8)(((func_150ADA20() & 1) * 2) + (secondRandom & 1)),
-                                 0x20, *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
+                                 0x20, arg0->unk_0C, arg0->link.group);
         result = particle;
         if (particle != 0) {
             func_10022EC0((u8 *)particle + 0xB0, &state, 0x20);

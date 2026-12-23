@@ -7,22 +7,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
  */
 
-void func_1519F400(void *arg0);
+void func_1519F400(ActorStateEffect *arg0);
 
-void func_15158D00(void *arg0) {
-    func_1514EDF0(arg0, *(void **)((u8 *)arg0 + 0x18));
+void func_15158D00(ActorStateEffect *arg0) {
+    func_1514EDF0(arg0, arg0->actor);
     func_15169824(arg0);
 }
-typedef struct Game58D2CState {
-    u8 pad0[0x18];
-    u8 *actor;
-    u8 slot;
-    u8 id;
-    u8 pad1E[2];
-    f32 position[3];
-    u8 state[5];
-    u8 flags;
-} Game58D2CState;
 typedef struct Game58D2CRule { u32 before; u32 after; } Game58D2CRule;
 s32 func_15159084(void *, u8);
 s32 func_15159120(void *, u8);
@@ -31,7 +21,7 @@ s32 func_15159230(void *, void *, u8);
 s32 func_151592B8(void *, u8);
 extern Game58D2CRule D_800A6200[];
 
-void func_15158D2C(Game58D2CState *arg0) {
+void func_15158D2C(ActorStateEffect *arg0) {
     s32 index;
     u8 result4;
     u8 old0;
@@ -62,10 +52,10 @@ void func_15158D2C(Game58D2CState *arg0) {
     } else {
         arg0->state[2] = 0;
     }
-    arg0->state[3] = func_15159230(arg0->actor, arg0->position, arg0->state[3]);
-    arg0->position[0] = *(f32 *)(arg0->actor + 0x14);
-    arg0->position[1] = *(f32 *)(arg0->actor + 0x18);
-    arg0->position[2] = *(f32 *)(arg0->actor + 0x1C);
+    arg0->state[3] = func_15159230(arg0->actor, &arg0->position, arg0->state[3]);
+    arg0->position.x = arg0->actor->x_position;
+    arg0->position.y = arg0->actor->y_position;
+    arg0->position.z = arg0->actor->z_position;
     arg0->state[4] = result4 = func_151592B8(arg0->actor, arg0->id);
     if (arg0->flags & 1) {
         after = (1 << (arg0->state[1] + 3)) | (1 << (arg0->state[2] + 6)) | (1 << (arg0->state[3] + 9)) | (1 << arg0->state[0]) | (1 << (result4 + 13));
@@ -82,29 +72,29 @@ void func_15158D2C(Game58D2CState *arg0) {
         }
     }
 }
-void func_15158FA4(u8 *arg0, u8 *arg1, u8 arg2) {
+void func_15158FA4(ActorStateEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_v0;
 
     temp_v0 = arg2;
     if (temp_v0 == 0) {
-        if ((*(s32 *)(arg0 + 0x18) == *(s32 *)arg1) ||
-            (arg0[0x1C] == arg1[4])) {
+        if ((arg1->subject.actor == arg0->actor) ||
+            (arg1->unk_04.key == arg0->actorKey)) {
             func_1516972C(arg0);
         }
     } else if (temp_v0 == 0x2D) {
-        temp_v0 = *(s32 *)arg1;
-        if (temp_v0 == *(s32 *)(arg0 + 0x18)) {
-            *(s32 *)(arg0 + 0x18) = *(s32 *)(arg1 + 4);
-            arg0[0x1C] = arg1[9];
-        } else if (*(s32 *)(arg1 + 4) == *(s32 *)(arg0 + 0x18)) {
-            u8 *dst = arg0;
+        temp_v0 = arg1->subject.address;
+        if (temp_v0 == (s32)arg0->actor) {
+            arg0->actor = arg1->unk_04.actor;
+            arg0->actorKey = arg1->unk_09;
+        } else if (arg0->actor == arg1->unk_04.actor) {
+            ActorStateEffect *dst = arg0;
 
-            *(s32 *)(dst + 0x18) = temp_v0;
-            dst[0x1C] = arg1[8];
+            dst->actor = (struct127 *)temp_v0;
+            dst->actorKey = arg1->unk_08;
         }
     } else if (temp_v0 == 4) {
-        if ((*(s32 *)(arg0 + 0x18) == *(s32 *)arg1) ||
-            (arg0[0x1C] == arg1[4])) {
+        if ((arg1->subject.actor == arg0->actor) ||
+            (arg1->unk_04.key == arg0->actorKey)) {
             func_1519F400(arg0);
         }
     }
@@ -133,31 +123,31 @@ s32 func_15159084(void *arg0, u8 arg1) {
  * This unit's complete .data section, 0x8008AFD0-0x8008B040.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void func_151A99D0(void *);
-void func_151A9AA4(void *);
-void func_151A9BA0(void *);
-void func_151A9CA0(void *);
-void func_151A9DC0(void *);
-void func_151A9EC0(void *);
-void func_151A9FC8(void *);
-void func_151AA09C(void *);
+void func_151A99D0(ActorStateEffect *);
+void func_151A9AA4(ActorStateEffect *);
+void func_151A9BA0(ActorStateEffect *);
+void func_151A9CA0(ActorStateEffect *);
+void func_151A9DC0(ActorStateEffect *);
+void func_151A9EC0(ActorStateEffect *);
+void func_151A9FC8(ActorStateEffect *);
+void func_151AA09C(ActorStateEffect *);
 void func_151AA170(s32);
-void func_151AA17C(void *);
+void func_151AA17C(ActorStateEffect *);
 void func_151AA1D0(void);
 void func_151AA1F0(void);
-void func_151AA210(void *);
-void func_151AAABC(void *);
-void func_151AADF8(void *);
-void func_151AB1C4(void *);
-void func_151AB828(void *);
-void func_150C5DC0(void *);
-void func_150C5F40(void *);
-void func_150C66F0(void *);
-void func_150C6870(void *);
-void func_151AB854(u8 *);
-void func_151AE6B0(void *);
+void func_151AA210(ActorStateEffect *);
+void func_151AAABC(ActorStateEffect *);
+void func_151AADF8(ActorStateEffect *);
+void func_151AB1C4(ActorStateEffect *);
+void func_151AB828(ActorStateEffect *);
+void func_150C5DC0(ActorStateEffect *);
+void func_150C5F40(ActorStateEffect *);
+void func_150C66F0(ActorStateEffect *);
+void func_150C6870(ActorStateEffect *);
+void func_151AB854(ActorStateEffect *);
+void func_151AE6B0(ActorStateEffect *);
 
-void (*D_8008AFD0[])(void *) = {
+void (*D_8008AFD0[])(ActorStateEffect *) = {
     func_151A99D0,
     func_151A9AA4,
     func_151A9BA0,
@@ -166,10 +156,10 @@ void (*D_8008AFD0[])(void *) = {
     func_151A9EC0,
     func_151A9FC8,
     func_151AA09C,
-    (void (*)(void *))func_151AA170,
+    (void (*)(ActorStateEffect *))func_151AA170,
     func_151AA17C,
-    (void (*)(void *))func_151AA1D0,
-    (void (*)(void *))func_151AA1F0,
+    (void (*)(ActorStateEffect *))func_151AA1D0,
+    (void (*)(ActorStateEffect *))func_151AA1F0,
     func_151AA210,
     func_151AAABC,
     func_151AADF8,
@@ -179,7 +169,7 @@ void (*D_8008AFD0[])(void *) = {
     func_150C5F40,
     func_150C66F0,
     func_150C6870,
-    (void (*)(void *))func_151AB854,
+    (void (*)(ActorStateEffect *))func_151AB854,
     func_151AE6B0,
 };
 

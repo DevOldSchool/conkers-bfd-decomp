@@ -450,18 +450,18 @@ void func_150FC614(u8 *arg0) {
     }
 }
 
-void func_150FC818(u8 *arg0, u8 *arg1, u8 arg2) {
-    Game128D70Owner *state = (Game128D70Owner *)(arg0 + 0x28);
+void func_150FC818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    Game128D70Owner *state = (Game128D70Owner *)(arg0 + 1);
     s32 current;
 
     if (arg2 == 0) {
         s32 first;
         s32 subtype;
 
-        first = *(s32 *)arg1;
+        first = arg1->subject.address;
         current = (s32)state->owner;
         if ((current == first) ||
-            ((subtype = arg1[4]) == state->type)) {
+            ((subtype = arg1->unk_04.key) == state->type)) {
             func_1516972C(arg0);
             return;
         }
@@ -474,29 +474,29 @@ void func_150FC818(u8 *arg0, u8 *arg1, u8 arg2) {
         s32 first;
         s32 second;
 
-        first = *(s32 *)arg1;
+        first = arg1->subject.address;
         current = (s32)state->owner;
         if (first == current) {
-            state->owner = (Game128D70Actor *)*(s32 *)(arg1 + 4);
-            state->type = arg1[9];
+            state->owner = (Game128D70Actor *)arg1->unk_04.address;
+            state->type = arg1->unk_09;
             return;
         }
-        second = *(s32 *)(arg1 + 4);
+        second = arg1->unk_04.address;
         if (second == current) {
             state->owner = (Game128D70Actor *)first;
-            state->type = arg1[8];
+            state->type = arg1->unk_08;
             return;
         }
         current = (s32)state->other;
         if (current != 0) {
             if (first == current) {
                 state->other = (Game128D70Actor *)second;
-                state->otherType = arg1[9];
+                state->otherType = arg1->unk_09;
                 return;
             }
             if (second == current) {
                 state->other = (Game128D70Actor *)first;
-                state->otherType = arg1[8];
+                state->otherType = arg1->unk_08;
             }
         }
     }

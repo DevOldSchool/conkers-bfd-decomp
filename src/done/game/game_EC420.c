@@ -767,7 +767,7 @@ typedef struct GameEC420CollisionPacket {
 } GameEC420CollisionPacket;
 
 f32 func_150ADA68(void);
-s32 func_15133B98(void *, f32, f32, f32, f32, s32);
+s32 func_15133B98(ModelEffect *, f32, f32, f32, f32, s32);
 extern GameEC420Head D_800A010C;
 
 s32 func_150C0648(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {

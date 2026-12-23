@@ -269,22 +269,22 @@ void func_1513C92C(u8 *arg0) {
     }
 }
 
-void func_1513C9B0(void *arg0) {
+void func_1513C9B0(QuadEffect *arg0) {
     u8 var_v0;
 
-    if (*(s32 *)((u8 *)arg0 + 0x18) & 0x1000) {
-        var_v0 = *(u8 *)((u8 *)arg0 + 0x1F);
+    if (arg0->flags & 0x1000) {
+        var_v0 = arg0->callbackSet;
     } else {
         var_v0 = 0;
     }
     D_80089EE8[var_v0]();
 }
 
-void func_1513C9FC(void *arg0) {
+void func_1513C9FC(QuadEffect *arg0) {
     u8 var_v0;
 
-    if (*(s32 *)((u8 *)arg0 + 0x18) & 0x1000) {
-        var_v0 = *(u8 *)((u8 *)arg0 + 0x1F);
+    if (arg0->flags & 0x1000) {
+        var_v0 = arg0->callbackSet;
     } else {
         var_v0 = 0;
     }
@@ -316,22 +316,22 @@ void func_1513CAD4(void *arg0) {
     }
 }
 
-void func_1513CB58(void *arg0) {
+void func_1513CB58(BeamEffect *arg0) {
     u8 var_v0;
 
-    if (*(s32 *)((u8 *)arg0 + 0x58) & 0x400000) {
-        var_v0 = *(u8 *)((u8 *)arg0 + 0x19);
+    if (arg0->flags & 0x400000) {
+        var_v0 = arg0->callbackSet;
     } else {
         var_v0 = 0;
     }
     D_80089EF8[var_v0]();
 }
 
-void func_1513CBA4(void *arg0) {
+void func_1513CBA4(BeamEffect *arg0) {
     u8 var_v0;
 
-    if (*(s32 *)((u8 *)arg0 + 0x58) & 0x400000) {
-        var_v0 = *(u8 *)((u8 *)arg0 + 0x19);
+    if (arg0->flags & 0x400000) {
+        var_v0 = arg0->callbackSet;
     } else {
         var_v0 = 0;
     }
@@ -662,8 +662,8 @@ void *func_1513D594(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
                     u8 arg5, s16 arg6, f32 arg7, f32 arg8, s32 arg9,
                     s32 arg10, s32 arg11, s32 arg12, u8 arg13, s32 arg14,
                     u8 arg15, s32 arg16) {
-    void *sp3C;
-    void *temp_v0;
+    BeamEffect *sp3C;
+    BeamEffect *temp_v0;
 
     if (arg1 == 0) {
         arg1 = (s32)&D_800A4AA0;
@@ -672,7 +672,7 @@ void *func_1513D594(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
                             arg11, arg12, arg14 + 0x18, arg15, arg16);
     sp3C = temp_v0;
     if ((temp_v0 != 0) &&
-        (func_1513D6FC((u8 *)temp_v0 + 0x110, arg6, arg7, arg8,
+        (func_1513D6FC((u8 *)(temp_v0 + 1), arg6, arg7, arg8,
                        arg9, arg10, arg13) == 0)) {
         func_1516972C((void *)sp3C);
         return 0;
@@ -893,14 +893,14 @@ Gfx *func_1513DB00(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
     return gdl;
 }
 
-void func_1513DF9C(void *arg0, s32 arg1, u8 arg2) {
+void func_1513DF9C(BeamEffect *arg0, s32 arg1, u8 arg2) {
     s32 index;
 
-    if (!(*(s32 *)((u8 *)arg0 + 0x58) & 0x400000)) {
+    if (!(arg0->flags & 0x400000)) {
         index = 0;
         goto dispatch;
     }
-    switch (*(u8 *)((u8 *)arg0 + 0x19)) {
+    switch (arg0->callbackSet) {
     case 12:
         index = 10;
         break;
@@ -947,13 +947,13 @@ dispatch:
 void func_1513E070(s32 arg0, s32 arg1, s32 arg2) {
 }
 
-void func_1513E084(void *arg0, void *arg1, u8 arg2) {
+void func_1513E084(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
     u8 *state;
 
-    state = (u8 *)arg0 + 0x110;
+    state = (u8 *)(arg0 + 1);
     if (arg2 == 0x1A) {
-        if ((*(s32 *)arg1 == *(s32 *)state) ||
-            (*(u8 *)((u8 *)arg1 + 4) == *(u8 *)(state + 4))) {
+        if ((arg1->subject.address == *(s32 *)state) ||
+            (arg1->unk_04.key == *(u8 *)(state + 4))) {
             func_1516972C(arg0);
         }
         return;
@@ -961,12 +961,12 @@ void func_1513E084(void *arg0, void *arg1, u8 arg2) {
     if (arg2 != 0x2D) {
         return;
     }
-    if (*(s32 *)arg1 == *(s32 *)state) {
-        *(s32 *)state = *(s32 *)((u8 *)arg1 + 4);
-        *(u8 *)(state + 4) = *(u8 *)((u8 *)arg1 + 9);
-    } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)state) {
-        *(s32 *)state = *(s32 *)arg1;
-        *(u8 *)(state + 4) = *(u8 *)((u8 *)arg1 + 8);
+    if (arg1->subject.address == *(s32 *)state) {
+        *(s32 *)state = arg1->unk_04.address;
+        *(u8 *)(state + 4) = arg1->unk_09;
+    } else if (arg1->unk_04.address == *(s32 *)state) {
+        *(s32 *)state = arg1->subject.address;
+        *(u8 *)(state + 4) = arg1->unk_08;
     }
 }
 void func_1513E134(void) {
@@ -1861,24 +1861,24 @@ typedef Vtx *(*Game169510Vertices)(Game169510Effect *, s16);
 typedef void (*Game169510Hook)(void);
 typedef void (*Game169510Event)(void *, s32, u8);
 
-s32 func_1513416C(void *);
+s32 func_1513416C(QuadEffect *);
 s32 func_150B961C(void *);
 s32 func_150BA35C(void *);
 s32 func_150AEDD8(void *);
 s32 func_150DE2A4(void *);
 s32 func_150BB450(void *);
-s8 func_151AB090(u8 *);
-s8 func_150C5E0C(u8 *);
-s8 func_150C673C(u8 *);
-s32 func_150CB7CC(void *);
-s32 func_151AFBD4(void *);
-s32 func_150CA9D0(void *);
+s8 func_151AB090(QuadEffect *);
+s8 func_150C5E0C(QuadEffect *);
+s8 func_150C673C(QuadEffect *);
+s32 func_150CB7CC(QuadEffect *);
+s32 func_151AFBD4(QuadEffect *);
+s32 func_150CA9D0(QuadEffect *);
 s32 func_15136A1C(void *);
 s32 func_151AB180(void *);
 s32 func_150C5EFC(void *);
 s32 func_150C682C(void *);
 s32 func_1518A094(void *);
-s32 func_150B9560(void *);
+s32 func_150B9560(BeamEffect *);
 s32 func_150BA37C(void *);
 s32 func_1514A4EC(void *);
 s32 func_1514A594(void *);
@@ -1886,19 +1886,19 @@ s32 func_1518EF54(void *);
 s32 func_1518F058(void *);
 s32 func_150DB114(void *);
 s32 func_15197AB4(void *);
-s32 func_151AC9EC(void *);
+s32 func_151AC9EC(BeamEffect *);
 s32 func_15190F9C(u8 *);
 s32 func_15191520(void *);
 s32 func_151DA368(void *);
 s8 func_150E6230(void *);
 s32 func_151B118C(void *);
 s32 func_151B1828(u8 *);
-s32 func_1514B87C(void *);
+s32 func_1514B87C(BeamEffect *);
 s32 func_150CD17C(void *);
 s32 func_150C308C(void *);
 s8 func_151C2734(void *);
 s32 func_150AE35C(s32);
-s32 func_151C82D0(void *);
+s32 func_151C82D0(BeamEffect *);
 s32 func_151B85AC(void *);
 s32 func_151CEA20(void *);
 s32 func_150EF38C(void *);
@@ -2008,11 +2008,11 @@ void func_150F644C(void *);
 void func_151A6B3C(void *);
 void func_150FDCD8(void *);
 void func_15102D50(s32, s32, u8);
-void func_151C86AC(void *, void *, u8);
+void func_151C86AC(BeamEffect *, void *, u8);
 void func_151416E8(u8 *, u8 *, u8);
 void func_150EF910(u8 *, u8 *, u8);
 void func_151BE604(s32, s32, u8);
-void func_151C4AB0(u8 *, u8 *, u8);
+void func_151C4AB0(BeamEffect *, EffectEvent *, u8);
 void func_150FDB0C(u8 *, u8 *, u8);
 void func_150F31D4(s32, s32, u8);
 

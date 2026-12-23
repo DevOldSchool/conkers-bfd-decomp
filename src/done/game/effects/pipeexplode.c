@@ -372,7 +372,7 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 spread;
     f32 tilt;
     PipeExplodePacket packet;
-    void *result;
+    ModelEffect *result;
     f32 offset;
 
     cosYaw = func_151423D8(arg8 - 0x40);
@@ -434,7 +434,7 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.fieldC = size;
     result = func_15132A4C(&packet, 3, 0xFF, 4, arg14, 0);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x170, &offset, 4);
+        func_10022EC0((u8 *)(result + 1), &offset, 4);
     }
     return 1;
 }

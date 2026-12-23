@@ -244,10 +244,10 @@ void *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, 
     return sprite;
 }
 
-void func_15155564(void *arg0, s32 arg1, u8 arg2) {
+void func_15155564(ScreenEffect *arg0, s32 arg1, u8 arg2) {
     void (*temp_v0)(void *, s32, u8);
 
-    temp_v0 = D_8008AD04[*(u8 *)((u8 *)arg0 + 0x2A)];
+    temp_v0 = D_8008AD04[arg0->unk_2A];
     if (temp_v0 != 0) {
         temp_v0(arg0, arg1, arg2);
     }
@@ -324,15 +324,15 @@ typedef void (*Game182140Event)(void *, s32, u8);
 
 s32 func_15134CEC(void *);
 s32 func_1515B994(void *);
-s32 func_15135BF8(u8 *);
+s32 func_15135BF8(ScreenEffect *);
 void func_151CB510(void *);
-s32 func_151CB970(u8 *);
-s32 func_150AFBF4(u8 *);
+s32 func_151CB970(ScreenEffect *);
+s32 func_150AFBF4(ScreenEffect *);
 s32 func_151CBBE0(u8 *);
-s32 func_151CBC60(u8 *);
+s32 func_151CBC60(ScreenEffect *);
 s32 func_151CC77C(void *);
 s32 func_150BE1C4(void *);
-void func_151CD224(u8 *);
+void func_151CD224(ScreenEffect *);
 s32 func_150CF800(void *);
 s32 func_150CFC60(void *);
 s32 func_150FB2E0(void *);

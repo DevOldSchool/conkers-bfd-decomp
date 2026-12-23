@@ -885,12 +885,12 @@ void func_1514DE50(void *arg0) {
 void func_1514DE88(s32 arg0) {
 
 }
-s32 func_15160CDC(s32, u8, void *, void *, f32, u8, s16, s32, s32, s32, s32, u8, u8, u8, u8, s32);
+s32 func_15160CDC(struct127 *, u8, void *, void *, f32, u8, s16, s32, s32, s32, s32, u8, u8, u8, u8, s32);
 
 void func_1514DE94(struct127 *arg0) {
     void *effect;
 
-    func_15160CDC((s32)arg0, 0xC, D_800A58AC, D_800A58B8, D_800A5E04,
+    func_15160CDC(arg0, 0xC, D_800A58AC, D_800A58B8, D_800A5E04,
                   2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 0, 1, 1, 0xFF, 1);
     effect = func_15083568((void *)arg0, 0x3C, 0x3F800000, 0);
     if (D_800BE9B4 == 0) {
@@ -1712,7 +1712,7 @@ s32 func_1514F130(Game179F30ModeState *arg0, s32 arg1, s32 arg2) {
     return 1;
 }
 void func_151BB044(void *);
-void func_151BC074(s32);
+void func_151BC074(struct127 *);
 void func_151BD2F8(void *, s32, s32);
 void *func_151B9F00(void *, u8, s32);
 
@@ -1723,7 +1723,7 @@ void func_1514F194(void *arg0) {
     func_151D0F60(arg0, 2, 0xFF, 1);
     func_151BB044(arg0);
     if (D_800BE616 == 0) {
-        func_151BC074((s32)arg0);
+        func_151BC074(arg0);
     }
     func_151BD2F8(arg0, 0xFF, 1);
     func_151B9F00(arg0, 0xFF, 1);
@@ -1735,7 +1735,7 @@ void func_1514F194(void *arg0) {
         func_1514EC1C((s32)effect, (s32)arg0, 0x19);
     }
 }
-s32 func_15160CDC(s32, u8, void *, void *, f32, u8, s16, s32, s32, s32, s32, u8, u8, u8, u8, s32);
+s32 func_15160CDC(struct127 *, u8, void *, void *, f32, u8, s16, s32, s32, s32, s32, u8, u8, u8, u8, s32);
 
 typedef struct {
     s32 first;
@@ -1743,7 +1743,7 @@ typedef struct {
     s32 third;
 } Game179F30Vec3;
 
-void func_1514F308(s32 arg0) {
+void func_1514F308(struct127 *arg0) {
     Game179F30Vec3 sp54;
     Game179F30Vec3 sp48;
 

@@ -793,7 +793,7 @@ void *func_15196438(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     s8 kind;
     CharacterFlamethrowerJetSpawn spawn;
     CharacterFlamethrowerJet local;
-    void *result;
+    TrailEffect *result;
     s32 matrix;
     CharacterFlamethrowerJetTemplate *entry;
     CharacterFlamethrowerJet *jet;
@@ -862,8 +862,8 @@ void *func_15196438(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     result = func_15147A80(&spawn, (void *)0x90, 0x24, 2, 2, 2, 0, 0, 0,
                            arg2, arg3);
     if (result != NULL) {
-        jet = *(CharacterFlamethrowerJet **)((u8 *)result + 0x98);
-        func_10022EC0(*(CharacterFlamethrowerJet **)((u8 *)result + 0x98),
+        jet = result->data;
+        func_10022EC0(result->data,
                       &local, 0x90);
         kind = jet->unk7;
         if (kind != -1) {
@@ -2095,7 +2095,7 @@ void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
         packet.acceleration = func_150ADA20() % (u32)(preset->acceleration_range + 1) + preset->acceleration;
         packet.fade = func_150ADA20() % (u32)(preset->fade_range + 1) + preset->fade;
         packet.width = packet.height = func_150ADA20() % (u32)(preset->size_range + 1) + preset->size;
-        func_15167D84(&packet, 0, 0, -1, *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
+        func_15167D84(&packet, 0, 0, -1, arg0->unkC, arg0->unk1);
         state->unk88 -= 1.0f;
     } while (state->unk88 > 1.0f);
 }

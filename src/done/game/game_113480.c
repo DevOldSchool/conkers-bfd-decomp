@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_113480.c
@@ -42,7 +43,7 @@ s32 func_15145C90(s32);
 
 void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, s32 arg6, u8 arg7, u8 arg8,
                     s16 arg9, s8 arg10) {
-    void *result;
+    BeamEffect *result;
     Game113480Packet packet;
     Game113480Impact impact;
     s32 hitObject;
@@ -97,7 +98,7 @@ void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, u8 a
     }
     result = func_1513D524(&packet, 0xF, 0x15, 0, 0xF, flipX | flipY, 0x30, arg5, arg6);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x110, &impact, 0x30);
+        func_10022EC0((u8 *)(result + 1), &impact, 0x30);
     }
     return result;
 }

@@ -46,7 +46,7 @@ f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
 void *func_1518A3C0(void *, f32 *, f32, f32 *, f32 *, f32, f32, u8, s16, u8, s32, u8, s32);
 
-void func_150BA55C(u8 *arg0) {
+void func_150BA55C(TimedEffect *arg0) {
     GameE7970Packet *packet;
     u32 randomYaw;
     s32 heading;
@@ -62,10 +62,10 @@ void func_150BA55C(u8 *arg0) {
     f32 randomSize;
     f32 speed;
 
-    packet = (GameE7970Packet *)(arg0 + 0x28);
+    packet = (GameE7970Packet *)(arg0 + 1);
     owner = packet->field_0;
     if (owner->active == 0 || owner->generation != packet->field_4) {
-        *(s16 *)(arg0 + 0xE) = -1;
+        arg0->timer = -1;
         return;
     }
     if (owner->enabled != 0) {
@@ -97,7 +97,7 @@ void func_150BA55C(u8 *arg0) {
                               (randomSize * 0.080000006f + 0.1f) * size,
                               velocity, growth, func_150ADA68() * 0.324f + -0.563f,
                               0.944854f, 7, func_150ADA20() % 41U + 0x3C,
-                              0, 0, arg0[0xC], arg0[1]);
+                              0, 0, arg0->unk_0C, arg0->link.group);
                 packet->field_8 -= 1.0f;
             } while (packet->field_8 > 1.0f);
         }

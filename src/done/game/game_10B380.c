@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_10B380.c
@@ -67,14 +68,14 @@ typedef struct Game10B380Entry {
     u8 padC[8];
 } Game10B380Entry;
 
-s32 func_150DDFAC(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, void *arg5) {
+s32 func_150DDFAC(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, void *arg5) {
     void *sp8C;
     Game10B380Entry *sp88;
     Game10B380Packet packet;
     f32 sp5C;
 
-    sp8C = *(void **)(arg0 + 0x98);
-    sp88 = *(Game10B380Entry **)(arg0 + 0x94);
+    sp8C = arg0->data;
+    sp88 = arg0->points;
     sp5C = (func_150ADA68() * 70.0f) + 10.0f;
     *(s8 *)((u8 *)sp8C + 0x20) = 4;
     switch (func_150ADA20() & 1) {
@@ -96,18 +97,18 @@ s32 func_150DDFAC(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, void *arg5) 
     packet.field_14 = 0;
     packet.field_15 = 0xFF;
     packet.field_18 = 0x30002;
-    func_1513C73C((s32)&packet, 5, 0, arg5, sp88[(s8)arg0[0x2D]].x, arg4, sp88[(s8)arg0[0x2D]].z, sp5C, sp5C, func_150ADA20() & 0xFF, (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, arg0[0xC], arg0[1]);
+    func_1513C73C((s32)&packet, 5, 0, arg5, sp88[arg0->tail].x, arg4, sp88[arg0->tail].z, sp5C, sp5C, func_150ADA20() & 0xFF, (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, arg0->unk_0C, arg0->link.group);
     return 1;
 }
 
-s32 func_150DE12C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, void *arg5) {
+s32 func_150DE12C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, void *arg5) {
     void *sp8C;
     Game10B380Entry *sp88;
     Game10B380Packet packet;
     f32 sp5C;
 
-    sp8C = *(void **)(arg0 + 0x98);
-    sp88 = *(Game10B380Entry **)(arg0 + 0x94);
+    sp8C = arg0->data;
+    sp88 = arg0->points;
     sp5C = (func_150ADA68() * 10.0f) + 10.0f;
     *(s8 *)((u8 *)sp8C + 0x20) = 4;
     switch (func_150ADA20() & 1) {
@@ -129,7 +130,7 @@ s32 func_150DE12C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, void *arg5) 
     packet.field_14 = 0;
     packet.field_15 = 0xAA;
     packet.field_18 = 0x30002;
-    func_1513C73C((s32)&packet, 5, 0, arg5, sp88[(s8)arg0[0x2D]].x, arg4, sp88[(s8)arg0[0x2D]].z, sp5C, sp5C, func_150ADA20() & 0xFF, (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, arg0[0xC], arg0[1]);
+    func_1513C73C((s32)&packet, 5, 0, arg5, sp88[arg0->tail].x, arg4, sp88[arg0->tail].z, sp5C, sp5C, func_150ADA20() & 0xFF, (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, arg0->unk_0C, arg0->link.group);
     return 1;
 }
 typedef struct Game10B380Object {

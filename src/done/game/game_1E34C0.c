@@ -32,7 +32,7 @@ void *func_151B6010(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, Vec3f *arg3, Vec3f *arg4,
                    f32 arg5, s16 arg6, u8 arg7, s32 arg8, f32 arg9,
                    u8 arg10, u8 arg11, u8 arg12, s32 arg13) {
-    void *result;
+    ModelEffect *result;
     Game1B6010Spawn spawn;
     f32 extra[2];
     s32 step;
@@ -96,15 +96,15 @@ void *func_151B6010(Vec3f *arg0, Vec3f *arg1,
     spawn.rate = 0xFF / step;
     result = func_15132A4C(&spawn, 3, 0xFF, 8, arg12, arg13);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x170, extra, sizeof(extra));
+        func_10022EC0((u8 *)(result + 1), extra, sizeof(extra));
     }
     return result;
 }
 f32 func_15047D60(f32);
 s8 func_15133894(void *);
 
-void func_151B6254(u8 *arg0) {
-    f32 *extra = (f32 *)(arg0 + 0x170);
+void func_151B6254(ModelEffect *arg0) {
+    f32 *extra = (f32 *)(arg0 + 1);
 
     extra[0] += 0.55600005f * D_800BE9A4;
     while (6.2831855f < extra[0]) {
@@ -114,8 +114,8 @@ void func_151B6254(u8 *arg0) {
         f32 wave = func_15047D60(extra[0]);
         f32 value = wave * (0.061000004f * extra[1]) + extra[1];
 
-        *(f32 *)(arg0 + 0x1C) = value;
-        *(f32 *)(arg0 + 0x18) = value;
+        arg0->unk_1C = value;
+        arg0->unk_18 = value;
     }
     func_15133894(arg0);
 }
