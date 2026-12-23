@@ -167,7 +167,7 @@ void func_150C8A68(GameF5D80RadialEffect *arg0) {
 }
 typedef struct GameF5D80List {
     s32 count;
-    u8 *items;
+    const u8 *items;
 } GameF5D80List;
 
 extern GameF5D80List D_80088820;
@@ -268,8 +268,8 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                 f32 offsetZ;
 
                 // RULE-EXCEPTION: R4, the pair table is indexed as bytes (0x150C91F4 sll $t4,$s1,3 inside the loop); a typed pair pointer is strength-reduced and scores 5203, ((f32 *)items)[j << 1] 1110
-                along = ((f32 *)(D_80088820.items + (j << 3)))[0] * effect->size;
-                lift = ((f32 *)(D_80088820.items + (j << 3)))[1] * effect->size;
+                along = ((const f32 *)(D_80088820.items + (j << 3)))[0] * effect->size;
+                lift = ((const f32 *)(D_80088820.items + (j << 3)))[1] * effect->size;
                 if (inside) {
                     height = lift;
                 } else {
@@ -336,8 +336,8 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                 f32 x;
                 f32 z;
 
-                along = ((f32 *)(D_80088820.items + (j << 3)))[0] * effect->size;
-                lift = ((f32 *)(D_80088820.items + (j << 3)))[1] * effect->size;
+                along = ((const f32 *)(D_80088820.items + (j << 3)))[0] * effect->size;
+                lift = ((const f32 *)(D_80088820.items + (j << 3)))[1] * effect->size;
                 if (inside) {
                     height = lift;
                 } else {
@@ -983,7 +983,7 @@ s32 func_150CB008(ModelEffect *arg0) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
-GameF5D80List D_80088820 = { 5, (u8 *)D_800A0500 };
+GameF5D80List D_80088820 = { 5, (const u8 *)D_800A0500 };
 
 Gfx D_80088828[] = {
     gsDPPipeSync(),
