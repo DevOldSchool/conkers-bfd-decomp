@@ -310,7 +310,8 @@ see its [rendering implementation](https://github.com/encounter/decomp.dev/blob/
 Data placement alone grants no fully linked completion. A grouped unit is complete
 only when its code and every owned data range qualify through the actual build
 inputs and independent ROM checks. ROM-identical, relocation-free main SDK data
-linked through canonical archive placements is eligible. Debugger source data
+linked through canonical archive placements is eligible, and so is main data
+linked from its owner's own object. Debugger source data
 requires candidate/linked-object equivalence and a full runtime-image ROM proof.
 GAME placements qualify through the [linked GAME data image](#linked-game-data-image).
 
@@ -409,7 +410,16 @@ need. GAME and debugger copies pass no declarations and are unchanged.
 Completed main sources (`src/done/main/`) get the same copy of their actual
 build object for their switch tables and statics. Their reviewed ranges lie in
 the main image, which is the ROM itself, so that copy must reproduce the
-checksum-validated ROM bytes; ROM-backed main data stays incomplete.
+checksum-validated ROM bytes.
+
+Main data that the canonical map links from its owner's own object (see
+[private data](main-private-data.md#units-linked-from-their-own-sections)) is
+complete under the general rule: the bytes of the image come from the build
+input, and the build's comparison of the whole ROM proves them. The report
+runs that build, then requires the range to be in the proven image with the
+audited bytes and the owner's object to hold a section of that name and
+extent, and records image and object as linked inputs. Main data that still
+has ROM backing (an INFO copy, or an extracted data object) stays incomplete.
 
 Two corrections apply to the independent GAME data reference before it is
 assembled, both decided by ROM values alone

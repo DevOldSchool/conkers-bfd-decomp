@@ -550,17 +550,56 @@ def run_logged(command: list[str], log_path: Path, tail: int = 40) -> None:
 
 def allocated_debugger_inputs(units: list[dict], output: Path) -> dict[str, str]:
     """Refresh the actual runtime link before considering source-data completion."""
-    mapped = [u for u in units if u['kind'] == 'source_placement']
+    mapped = [u for u in units if linked_from_source(u)]
     if not mapped:
         return {}
-    if any(u.get('overlay') != 'debugger' for u in mapped):
+    if any(u.get('overlay', 'main') not in ('debugger', 'main') for u in mapped):
         raise ValueError('unsupported allocated source-data overlay')
+    # The build ends with the comparison of the whole image with the ROM, so
+    # a build that succeeds proves every section the link took from an object.
     run_logged(['make', '--silent', '--jobs', str(job_count()), 'build', 'PROFILE=us', 'ASSETS=0'],
                output / 'debugger-runtime-build.log')
     import verify_debugger_rodata
     elf = ROOT / 'build/us/original-assets/conker.us.elf'
     verify_debugger_rodata.verify(elf)
     return {elf.relative_to(ROOT).as_posix(): objdiff_targets.sha256(elf)}
+
+
+def linked_from_source(unit: dict) -> bool:
+    """A data range the canonical map links from its owner's own object."""
+    return (unit['kind'] == 'source_placement'
+            or (unit['kind'] == 'private_section' and unit.get('linker_mode') == 'allocated'))
+
+
+def main_linked_object(unit: dict) -> Path:
+    """The object the main link takes for a source: a C unit's, or a maintained assembly file's."""
+    source = unit['source']
+    if source.endswith('.s'):
+        return ROOT / 'build/us/asm/us' / (data_boundaries.object_stem(source) + '.o')
+    return ROOT / ('build/us/' + source.removesuffix('.c') + '.o')
+
+
+def main_linked_range(unit: dict, runtime: dict[str, str]) -> dict[str, str]:
+    """Inputs that link one main data range from its owner's object, or an error.
+
+    The range must be in the image the successful build wrote, with the
+    audited bytes, and the owner's object must hold a section of that name and
+    extent. Which object the linker took is the canonical map's statement;
+    the build's ROM comparison is what proves the bytes.
+    """
+    if not runtime:
+        raise ValueError('linked main data needs the verified runtime image')
+    elf = ROOT / next(iter(runtime))
+    header, image = sections(elf.read_bytes(), 2)['.main']
+    offset = unit['start'] - header[3]
+    payload = image[offset:offset + unit['size']]
+    if offset < 0 or len(payload) != unit['size'] or hashlib.sha256(payload).hexdigest() != unit['sha256']:
+        raise ValueError(f"{unit['key']}: linked main data differs from the audited range")
+    linked = main_linked_object(unit)
+    parsed = sections(linked.read_bytes(), 1)
+    if unit['section'] not in parsed or parsed[unit['section']][0][5] != unit['size']:
+        raise ValueError(f"{unit['key']}: owner object has no section of the linked extent")
+    return {**runtime, linked.relative_to(ROOT).as_posix(): objdiff_targets.sha256(linked)}
 
 
 def integrated_game_object(unit: dict) -> Path | None:
@@ -726,6 +765,10 @@ def prepare_candidates(units: list[dict], *, output: Path | None = None) -> list
                     archive_path, _ = candidate_archive(unit)
                     unit.update(complete=True, data_completion_verified=True,
                                 linked_inputs={archive_path.relative_to(ROOT).as_posix(): objdiff_targets.sha256(archive_path)})
+                    item['metadata']['complete'] = True
+                elif linked_from_source(unit) and overlay == 'main':
+                    unit.update(complete=True, data_completion_verified=True,
+                                linked_inputs=main_linked_range(unit, runtime_inputs))
                     item['metadata']['complete'] = True
                 elif unit['kind'] == 'source_placement':
                     linked = ROOT / ('build/us/' + unit['source'].removesuffix('.c') + '.o')

@@ -649,6 +649,67 @@ class DataTargetTests(unittest.TestCase):
                 targets.candidate_source({'kind': 'private_section', 'key': 'test', 'sources': ['a.c', 'b.c']})
 
 
+class MainLinkedDataTests(unittest.TestCase):
+    """A main data range counts as fully linked only through the image the build proved."""
+
+    def elf(self, entries, kind):
+        names = b'\0.shstrtab\0' + b''.join(e[0].encode() + b'\0' for e in entries)
+        body = bytearray(52) + names
+        headers = [(0,) * 10, (1, 3, 0, 0, 52, len(names), 0, 0, 1, 0)]
+        for name, type_, flags, address, payload in entries:
+            headers.append((names.index(name.encode() + b'\0'), type_, flags, address, len(body), len(payload), 0, 0, 16, 0))
+            body.extend(payload)
+        offset = len(body)
+        body.extend(b''.join(struct.pack('>10I', *h) for h in headers))
+        body[:52] = struct.pack('>16sHHIIIIIHHHHHH', b'\x7fELF\x01\x02\x01' + bytes(9),
+                                kind, 8, 1, 0, 0, offset, 0, 52, 0, 0, 40, len(headers), 1)
+        return bytes(body)
+
+    def case(self, *, image=None, section='.data', object_size=32, kind='private_section', mode='allocated'):
+        import hashlib
+        payload = bytes(range(32))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'build/us/original-assets').mkdir(parents=True)
+            (root / 'build/us/src/done/main').mkdir(parents=True)
+            elf = root / 'build/us/original-assets/conker.us.elf'
+            elf.write_bytes(self.elf([('.main', 1, 7, 0x8002AC00, bytes(0x30) + (payload if image is None else image))], 2))
+            (root / 'build/us/src/done/main/init_3C40.o').write_bytes(
+                self.elf([(section, 1, 3, 0, bytes(object_size))], 1))
+            unit = {'key': '8002AC30', 'kind': kind, 'linker_mode': mode, 'overlay': 'main', 'section': '.data',
+                    'start': 0x8002AC30, 'size': 32, 'sha256': hashlib.sha256(payload).hexdigest(),
+                    'source': 'src/done/main/init_3C40.c'}
+            runtime = {'build/us/original-assets/conker.us.elf': 'hash'}
+            with patch.object(targets, 'ROOT', root):
+                self.assertEqual(targets.linked_from_source(unit), mode == 'allocated' or kind == 'source_placement')
+                return targets.main_linked_range(unit, runtime)
+
+    def test_range_in_the_proven_image_with_its_object(self):
+        inputs = self.case()
+        self.assertEqual(sorted(inputs), ['build/us/original-assets/conker.us.elf',
+                                          'build/us/src/done/main/init_3C40.o'])
+
+    def test_wrong_image_bytes_object_extent_or_section_are_refused(self):
+        for kwargs, message in (({'image': bytes(31) + b'\1'}, 'audited range'), ({'image': bytes(16)}, 'audited range'),
+                                ({'object_size': 48}, 'linked extent'), ({'section': '.rodata'}, 'linked extent')):
+            with self.subTest(kwargs=kwargs), self.assertRaisesRegex(ValueError, message):
+                self.case(**kwargs)
+
+    def test_an_info_copy_is_not_a_linked_range(self):
+        unit = {'kind': 'private_section'}
+        self.assertFalse(targets.linked_from_source(unit))
+        self.assertFalse(targets.linked_from_source({'kind': 'external_payload', 'linker_mode': 'INFO'}))
+        self.assertTrue(targets.linked_from_source({'kind': 'source_placement'}))
+        with self.assertRaisesRegex(ValueError, 'verified runtime image'):
+            targets.main_linked_range({'kind': 'source_placement'}, {})
+
+    def test_maintained_assembly_is_the_object_named_by_its_rom_offset(self):
+        self.assertEqual(targets.main_linked_object({'source': 'src/main/init_6240.s'}),
+                         targets.ROOT / 'build/us/asm/us/6240.o')
+        self.assertEqual(targets.main_linked_object({'source': 'src/done/main/init_EB00.c'}),
+                         targets.ROOT / 'build/us/src/done/main/init_EB00.o')
+
+
 class RunLoggedTests(unittest.TestCase):
     def test_failed_build_step_prints_its_log_tail(self):
         with tempfile.TemporaryDirectory() as temporary:
