@@ -21,15 +21,16 @@ game-data base `0x80082B20`), and no other reference function reads them:
   in first-use order.
 
 With `extern f32` symbols for the 19 words the function scores
-`CURRENT (1832)`; with the literals it is `CURRENT (0)`. The generated
-`pipeexplode.o` has 0x70 bytes of `.rodata`: the two id tables (0x18), the 19
-literals (0x4C) and 12 zero alignment bytes, with no data relocations. The
-words between the runs (`0x8009F968..0x8009FB3F`, debug strings and range
-tables) and after them (`0x8009FB8C` on) are read through externs by the
-other members, so `scripts/split_game_rodata.py` splits the object into
-`.rodata.pipeexplode_0` (0x18 at `0x8009F950`) and `.rodata.pipeexplode_18`
-(0x4C at `0x8009FB40`), each with an exact linker size assertion, as described
-in [game rodata literal sub-pools](game_rodata_literal_sub_pools.md).
-`config/data/us.json` records the owner of both sections. The origin table at
-`0x8009F920..0x8009F94F` stays an extern (`game_3F820` reads it too). No
+`CURRENT (1832)`; with the literals it is `CURRENT (0)`. These two runs
+are the two id tables (0x18) and 19 literals (0x4C), with no data relocations.
+
+The words between the runs (`0x8009F968..0x8009FB3F`) are the string arguments
+of `func_150B3188`'s nine tuning calls to `func_151422DC`: each passes a name and
+a copy of `../Effects/PipeExplode/pipeexplode.c`, the unit's own file name. The ten words after them (`0x8009FB8C..0x8009FBB3`) are the
+literals of the later functions. With both written as strings and literals the
+object's `.rodata` is one run, `0x8009F950..0x8009FBB4` (0x264 bytes), so it needs
+no split. `config/data/us.json` records the owner. The origin table at
+`0x8009F920..0x8009F94F` stays an extern for now. `game_DF930` ends at
+`0x8009F918`, so by the order rule in [game rodata tables](game_rodata_tables.md) it is
+probably this unit's first constant, although `game_3F820` reads it too. No
 reference assembly, compiler flag or verifier change is involved.

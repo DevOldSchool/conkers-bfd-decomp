@@ -2,6 +2,44 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/* Matrix offset and attachment points of the left and right side. No code
+ * reads D_800AAB80.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s32 D_800AAB00[2] = { 576, 256 };
+const Vec3f D_800AAB08[2] = {
+    { 3.0f, -117.0f, 27.0f },
+    { -4.0f, -117.0f, 27.0f },
+};
+const Vec3f D_800AAB20[2] = {
+    { 3.0f, -200.0f, 27.0f },
+    { -4.0f, -200.0f, 27.0f },
+};
+const Vec3f D_800AAB38[2] = {
+    { -6.0f, -38.0f, 32.0f },
+    { 6.0f, -38.0f, 32.0f },
+};
+const Vec3f D_800AAB50[2] = {
+    { -31.0f, -38.0f, 56.0f },
+    { 31.0f, -38.0f, 57.0f },
+};
+const Vec3f D_800AAB68[2] = {
+    { 3.0f, 11.0f, 27.0f },
+    { -4.0f, 11.0f, 27.0f },
+};
+const Vec3f D_800AAB80[10] = {
+    { 37.780003f, -50.954f, 33.052002f },
+    { -37.780003f, -50.954f, 33.052002f },
+    { 37.780003f, -80.0f, 33.052002f },
+    { -37.780003f, -80.0f, 33.052002f },
+    { 45.1012f, 20.005f, 36.368f },
+    { -45.1012f, 20.005f, 36.368f },
+    { 85.101204f, 20.005f, 36.368f },
+    { -85.101204f, 20.005f, 36.368f },
+    { 37.780003f, 44.479797f, 33.052002f },
+    { -37.780003f, 44.479797f, 33.052002f },
+};
+
 /*
  * Reviewed source unit: src/game/game_1F3780.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_model_anchor_owner_cores.md
@@ -90,10 +128,10 @@ void *func_151C62D0(Game1F3780Actor *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg
         outputs[2] = &delta;
         outputs[3] = &start;
         outputs[4] = &direction;
-        inputs[0] = &D_800AAB08[arg1];
-        inputs[1] = &D_800AAB38[arg1];
-        inputs[2] = &D_800AAB50[arg1];
-        inputs[3] = &D_800AAB68[arg1];
+        inputs[0] = (Vec3f *)&D_800AAB08[arg1];
+        inputs[1] = (Vec3f *)&D_800AAB38[arg1];
+        inputs[2] = (Vec3f *)&D_800AAB50[arg1];
+        inputs[3] = (Vec3f *)&D_800AAB68[arg1];
         inputs[4] = (Vec3f *)D_800AAB20 + arg1;
         if (arg3 != NULL) {
             if (func_1514654C(arg0, arg3, 0, (f32 **)inputs, (f32 **)outputs, arg2 ? 5 : 4) == 0) {
@@ -251,9 +289,9 @@ void func_151C6A28(Game1F3780Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
             goto end;
         }
         transform = D_800AAB00[arg1] + matrix;
-        inputs[0] = &D_800AAB08[arg1];
-        inputs[1] = &D_800AAB38[arg1];
-        inputs[2] = &D_800AAB50[arg1];
+        inputs[0] = (Vec3f *)&D_800AAB08[arg1];
+        inputs[1] = (Vec3f *)&D_800AAB38[arg1];
+        inputs[2] = (Vec3f *)&D_800AAB50[arg1];
         outputs[0] = &first;
         outputs[1] = &second;
         outputs[2] = &third;
@@ -321,7 +359,7 @@ void func_151C6D70(s32 arg0, u8 arg1, s32 arg2, s16 arg3, u8 arg4,
     random1 = func_150ADA20();
     angle = func_150ADA68();
     func_15102B38(arg0, (u32)D_800AAB00[arg1] >> 6,
-                  (s32)((u8 *)D_800AAB08 + arg1 * 0xC), (s32)(D_800AAB20 + arg1 * 0xC), values,
+                  (s32)((u8 *)D_800AAB08 + arg1 * 0xC), (s32)((u8 *)D_800AAB20 + arg1 * 0xC), values,
                   (random0 % 4U) + 6,
                   (random1 % 1U) + 0xFF, (angle * 270.0f) + 359.0f,
                   arg2, 0xFF, 0, arg3, arg4, arg5);

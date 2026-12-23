@@ -2,6 +2,30 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/* Two sets of segment lengths, two damping sets, bend limits, three curves of
+ * five values and the two id lists that field_84 is compared with.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800986F0[4] = { 52.26f, 55.3f, 50.0f, 26.0f };
+const f32 D_80098700[4] = { 40.32f, 66.96f, 53.7f, 59.4f };
+const f32 D_80098710[4] = { 0.3f, 0.2f, 0.1f, 0.05f };
+const f32 D_80098720[4] = { 0.225f, 0.15f, 0.75f, 0.8f };
+const f32 D_80098730[4] = { 45.0f, 45.0f, 45.0f, 45.0f };
+const f32 D_80098740[5] = { 0.4f, 5.6f, -0.6f, -0.64f, 1.0f };
+const f32 D_80098754[5] = { -0.4f, 0.0f, 0.0f, 0.0f, 0.0f };
+const f32 D_80098768[5] = { 0.16f, 0.66f, -0.62f, -0.42f, 0.98f };
+const u16 D_8009877C[90] = {
+    206, 233, 11, 48, 240, 241, 242, 88, 89, 19, 7, 40,
+    36, 44, 45, 246, 97, 112, 162, 140, 163, 82, 174, 185,
+    208, 212, 194, 260, 263, 303, 394, 296, 414, 445, 438, 437,
+    436, 435, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455,
+    456, 457, 458, 441, 442, 443, 444, 459, 460, 520, 510, 511,
+    529, 530, 536, 541, 543, 498, 489, 486, 513, 514, 485, 487,
+    512, 517, 461, 462, 463, 464, 801, 802, 796, 797, 361, 765,
+    767, 766, 764, 768, 245, 39,
+};
+const u16 D_80098830[3] = { 233, 72, 75 };
+
 /*
  * Reviewed source unit: src/game/game_68C70.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_actor_classification_emitter.md
@@ -206,9 +230,9 @@ void func_1503B9BC(s32 arg0) {
         leaf->points[0][1] = mtx->m[3][1];
         leaf->points[0][2] = mtx->m[3][2];
         if (actor->id == 0x80 || actor->id == 0xB0) {
-            lengths = D_80098700;
+            lengths = (f32 *)D_80098700;
         } else {
-            lengths = D_800986F0;
+            lengths = (f32 *)D_800986F0;
         }
         for (j = 0; j < 5; j++) {
             offsets[j][0] = 0.0f;
@@ -293,15 +317,15 @@ void func_1503B9BC(s32 arg0) {
                 amount *= 0.01f;
             }
             if (actor->id == 0x80 || actor->id == 0xB0) {
-                table = D_80098768;
+                table = (f32 *)D_80098768;
             } else if (anim == 0x1B || anim == 0x18B) {
-                table = D_80098754;
+                table = (f32 *)D_80098754;
                 for (j = 0; j < 5; j++) {
                     offsets[j][1] = 0.0f;
                 }
                 amount = 60.0f;
             } else {
-                table = D_80098740;
+                table = (f32 *)D_80098740;
             }
             if (actor->extension->currentAction == 0x3B && target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
                 amount = 0;

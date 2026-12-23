@@ -45,9 +45,14 @@ object. The absence of such a gap proves nothing: some objects are packed on
 | `game_168A90` | `0x800A49C0`-`0x800A4A98` | 180 new | centre and vertex range of nine patches, then the literals it already owned |
 | `game_19E040` | `0x800A6E90`-`0x800A6FC0` | 240 new | direction, model, position and rotation of six fragments, then the literals it already owned |
 | `game_1DC980` | `0x800A9DF0`-`0x800AA0E8` | 756 new | 27 joint-space lines, then the literals it already owned |
+| `game_1E73B0` | `0x800AA590`-`0x800AA834` | 560 new | attachment positions, velocities, angles and scales, two local tables, beam and particle end points, four choices, then every literal |
 | `game_1ED0F0` | `0x800AA930`-`0x800AA9C8` | 75 new | three path points, three attachment joints and points, then the literals it already owned |
 | `game_1FF760` | `0x800AB0B0`-`0x800AB140` | 104 new | burst textures and scales, debris texture and scale, then the literals it already owned |
 | `game_204660` | `0x800AB280`-`0x800AB2F4` | 91 new | seven attachment points and joints, then the literals it already owned |
+| `characterflamethrower` | `0x800A8710`-`0x800A8B74` | 916 new | two flame styles, burst and emission presets, seven jet templates, strings, six actor kinds, then the literals it already owned |
+| `game_1BF090` | `0x800A8030`-`0x800A8160` | 184 new | offset, colour, size, life and speed parameters of four effect kinds, then the literals it already owned |
+| `game_1F3780` | `0x800AAB00`-`0x800AAC24` | 248 new | two matrix offsets, five pairs of attachment points, ten points no code reads, then the literals it already owned |
+| `game_68C70` | `0x800986F0`-`0x80098860` | 326 new | segment lengths, damping, bend limits, three curves, two id lists, then the literals it already owned |
 
 `game_305D0`: `func_15003570` walks `D_80091D20` with `i < 0x1E52` and adds each
 size to the ROM address `D_1A37E0`. The assets are packed at byte addresses; for an
@@ -78,3 +83,13 @@ length of each byte string. The last length is at `0x8009BBFA`; one alignment
 byte precedes the unit's switch table. No code reads `unk_5` of a frame, though some
 frames set it. `game_AB760`, linked before, has one literal at `0x8009B8A0`;
 the 12 zero bytes after it reach the boundary where the frames start.
+
+`game_1E73B0`: `func_151BA518` and `func_151BC074` read the tables up to
+`0x800AA778`, around the unit's two function-scope tables at `0x800AA718`. The
+last 64 bytes, `0x800AA778`-`0x800AA7B8`, are read by `game_1E9A30` and
+`game_1EB6C0`, but the unit's literals follow at `0x800AA7B8`, so by the order
+above they are definitions of this object. They follow function order across the three units,
+which suggests one original source file; no merge is proposed here.
+
+`characterflamethrower`: only this unit reads the extent. The strings name its own source
+file, `../Effects/CharacterFlameThrower/characterflamethrower.c`.

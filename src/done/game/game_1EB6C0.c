@@ -148,7 +148,7 @@ typedef struct Game1EB6C0Choices {
     s32 values[4];
 } Game1EB6C0Choices;
 
-extern Game1EB6C0Choices D_800AA7A8;
+extern const Game1EB6C0Choices D_800AA7A8;
 
 s32 func_151BE6CC(void *arg0) {
     typedef struct { u8 pad0[0x48]; f32 value; } Game1EB6C0ChaseState;

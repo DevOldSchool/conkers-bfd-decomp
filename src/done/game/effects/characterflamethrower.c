@@ -784,7 +784,99 @@ typedef struct CharacterFlamethrowerJetSpawn {
     u8 unk15;
 } CharacterFlamethrowerJetSpawn;
 
-extern CharacterFlamethrowerJetTemplate D_800A87A0[];
+typedef struct CharacterFlamethrowerFlameStyle {
+    f32 width;
+    f32 height;
+    s16 life;
+    s16 lifeRange;
+} CharacterFlamethrowerFlameStyle;
+
+typedef struct {
+    f32 radius, speed, speedRange, size, sizeRange, growth, growthRange;
+    s16 life, lifeRange, fade, fadeRange;
+} CharacterFlamethrowerBurstPreset;
+
+typedef struct CharacterFlamethrowerEmissionPreset {
+    f32 radius;
+    f32 speed;
+    f32 speed_range;
+    s16 acceleration;
+    s16 acceleration_range;
+    s16 fade;
+    s16 fade_range;
+    s16 size;
+    s16 size_range;
+} CharacterFlamethrowerEmissionPreset;
+
+/* Flame styles, burst and emission presets, and jet templates.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+static const CharacterFlamethrowerFlameStyle D_800A8710[2] = {
+    { 1.0f, 1.0f, 9, 12 },
+    { 0.656f, 1.3f, 5, 12 },
+};
+
+static const CharacterFlamethrowerBurstPreset D_800A8728[2] = {
+    { 20.0f, 0.114f, 0.506f, 5.0f, 12.0f, 0.0f, 0.47f, 55, 10, 3, 7 },
+    { 20.0f, 0.5f, 0.8f, 5.0f, 5.0f, 1.0f, 1.0f, 17, 10, 3, 2 },
+};
+
+static const CharacterFlamethrowerEmissionPreset D_800A8770[2] = {
+    { 45.19f, 40.0f, 25.0f, -314, 186, 8, 11, 385, 386 },
+    { 40.0f, 30.0f, 20.0f, -100, 70, 10, 20, 200, 150 },
+};
+
+static const CharacterFlamethrowerJetTemplate D_800A87A0[7] = {
+    {
+        600, 1.141f, 1.04f, 255, 20, 12,
+        { 0.0f, 0.0f, 80.0f }, { 0.0f, -2.0f, 102.0f },
+        0, 30, 155, 20, 4.8f, 17.0f,
+        -1, 0, -1, -1, -1, -1, 0,
+        2, 0, 127, 0.726f, 0, 0.226f, 0, 0.135f, 6, 42, 6, 42,
+    },
+    {
+        30, 0.1f, 0.49f, 255, 24, 0,
+        { 0.0f, 40.0f, 8.0f }, { 0.0f, 40.0f, 10.0f },
+        2, 192, 255, 8, 1.2f, 0.9f,
+        -1, -1, -1, -1, -1, -1, -1,
+        3, 0, 127, 0.726f, 0, 0.226f, 0, 0.135f, 6, 42, 6, 42,
+    },
+    {
+        30, 0.1f, 0.49f, 255, 24, 0,
+        { 0.0f, 40.0f, 8.0f }, { 0.0f, 40.0f, 10.0f },
+        2, 192, 255, 8, 1.2f, 0.9f,
+        -1, -1, -1, -1, -1, -1, -1,
+        3, 0, 127, 0.726f, 0, 0.226f, 0, 0.135f, 6, 42, 6, 42,
+    },
+    {
+        600, 1.141f, 1.04f, 255, 20, 13,
+        { 22.0f, 22.0f, 165.0f }, { 22.0f, 22.0f, 180.0f },
+        0, 40, 255, 19, 4.8f, 17.0f,
+        0, -1, 0, 0, 0, 0, -1,
+        2, 0, 127, 0.726f, 0, 0.226f, 0, 0.135f, 6, 42, 6, 42,
+    },
+    {
+        600, 0.0f, 2.14f, 255, 20, 9,
+        { -4.734001f, -111.957596f, 33.473396f }, { -8.837997f, -159.75f, 33.473396f },
+        0, 12, 200, 0, 4.0f, 9.0f,
+        -1, -1, -1, -1, -1, -1, 0,
+        2, 1, 100, 0.8f, 1, 0.15f, 1, 0.2f, 6, 42, 6, 42,
+    },
+    {
+        600, 0.0f, 2.14f, 255, 20, 9,
+        { -4.734001f, -111.957596f, 33.473396f }, { -8.837997f, -159.75f, 33.473396f },
+        0, 12, 200, 0, 4.0f, 9.0f,
+        -1, 1, -1, -1, -1, -1, 0,
+        2, 1, 100, 0.8f, 1, 0.15f, 1, 0.2f, 6, 42, 6, 42,
+    },
+    {
+        600, 0.0f, 2.14f, 255, 20, 9,
+        { 12.0f, -44.0f, 136.0f }, { 12.0f, -54.0f, 175.0f },
+        0, 12, 200, 0, 4.0f, 9.0f,
+        -1, 2, -1, 0, 0, 0, 0,
+        2, 1, 100, 0.8f, 1, 0.15f, 1, 0.2f, 6, 42, 6, 42,
+    },
+};
 void func_15143134(f32 *, f32 *, s32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
@@ -795,7 +887,7 @@ void *func_15196438(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     CharacterFlamethrowerJet local;
     void *result;
     s32 matrix;
-    CharacterFlamethrowerJetTemplate *entry;
+    const CharacterFlamethrowerJetTemplate *entry;
     CharacterFlamethrowerJet *jet;
 
     if (arg0 == NULL) {
@@ -1298,7 +1390,8 @@ f32 func_151979F8(s32 arg0) {
 }
 
 f32 func_15197A0C(s32 arg0) {
-    return (f32)func_151422C0(0xA, &D_800A8A40, 1, 0x1F4, &D_800A8A48, 0x8CC) * 0.01f;
+    return (f32)func_151422C0(0xA, "power", 1, 0x1F4,
+                              "../Effects/CharacterFlameThrower/characterflamethrower.c", 0x8CC) * 0.01f;
 }
 
 f32 func_15197A68(s32 arg0) {
@@ -1509,12 +1602,6 @@ typedef struct CharacterFlamethrowerFlamePoint {
     u8 pad22[2];
 } CharacterFlamethrowerFlamePoint;
 
-typedef struct CharacterFlamethrowerFlameStyle {
-    f32 width;
-    f32 height;
-    s16 life;
-    s16 lifeRange;
-} CharacterFlamethrowerFlameStyle;
 
 typedef struct CharacterFlamethrowerFlamePacket {
     s8 kind;
@@ -1562,7 +1649,6 @@ typedef struct CharacterFlamethrowerFlameMotion {
 } CharacterFlamethrowerFlameMotion;
 
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
-extern CharacterFlamethrowerFlameStyle D_800A8710[];
 
 typedef struct CharacterFlamethrowerFlameObject {
     u8 unk_000[0x110];
@@ -1573,7 +1659,7 @@ void func_15198110(CharacterFlamethrowerActor *arg0, s32 arg1) {
     CharacterFlamethrowerJet *state;
     CharacterFlamethrowerFlamePoint *points;
     CharacterFlamethrowerFlamePoint *current;
-    CharacterFlamethrowerFlameStyle *style;
+    const CharacterFlamethrowerFlameStyle *style;
     CharacterFlamethrowerFlamePacket packet;
     CharacterFlamethrowerFlameMotion motion;
     s32 nextIndex;
@@ -1712,7 +1798,7 @@ s32 func_15198570(CharacterFlamethrowerActor *arg0) {
         distance = dx * dx + dy * dy + dz * dz;
         if (distance < radius * radius) {
             func_1505D024(D_800CC2D0, 0x60006, actor->facingAngle, ((s32)state->identity - (s32)D_800CC2D0) / 0x32C);
-            func_1518D1C0(D_800CC2D0, 0xB, 0, 1, arg0->unkC, arg0->unk1, &D_800A8A84);
+            func_1518D1C0(D_800CC2D0, 0xB, 0, 1, arg0->unkC, arg0->unk1, "Characterflamethrower");
             while (index != arg0->point_index) {
                 arg0->point_index++;
                 if (arg0->point_index == arg0->point_capacity) {
@@ -1915,10 +2001,6 @@ void func_15198D7C(s32 arg0) {
 }
 
 typedef struct {
-    f32 radius, speed, speedRange, size, sizeRange, growth, growthRange;
-    s16 life, lifeRange, fade, fadeRange;
-} CharacterFlamethrowerBurstPreset;
-typedef struct {
     s32 words[7];
     s8 callback, endCallback;
     u8 pad1E[2];
@@ -1931,7 +2013,6 @@ typedef struct {
     u8 red, green, blue, alpha;
     s16 unk_1C, unk_1E;
 } CharacterFlamethrowerBurstMotion;
-extern CharacterFlamethrowerBurstPreset D_800A8728[];
 f32 func_150ADA68(void);
 
 void func_15198D88(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
@@ -1949,7 +2030,7 @@ void func_15198D88(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
     u8 angle1;
     u8 angle2;
     u32 rnd;
-    CharacterFlamethrowerBurstPreset *preset;
+    const CharacterFlamethrowerBurstPreset *preset;
     CharacterFlamethrowerJet *state;
 
     state = (CharacterFlamethrowerJet *)arg0->state;
@@ -1994,17 +2075,6 @@ void func_15198D88(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
         state->unk7C -= 1.0f;
     } while (state->unk7C > 1.0f);
 }
-typedef struct CharacterFlamethrowerEmissionPreset {
-    f32 radius;
-    f32 speed;
-    f32 speed_range;
-    s16 acceleration;
-    s16 acceleration_range;
-    s16 fade;
-    s16 fade_range;
-    s16 size;
-    s16 size_range;
-} CharacterFlamethrowerEmissionPreset;
 
 typedef struct CharacterFlamethrowerEmission {
     void *texture;
@@ -2037,7 +2107,8 @@ typedef struct CharacterFlamethrowerEmission {
 } CharacterFlamethrowerEmission;
 
 f32 func_150ADA68(void);
-extern CharacterFlamethrowerEmissionPreset D_800A8770[];
+/* Actor kinds that the flame searches accept. */
+static const u8 D_800A8A9C[6] = { 6, 7, 8, 9, 10, 11 };
 
 void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
     f32 speed;
@@ -2052,7 +2123,7 @@ void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
     u8 angle1;
     u8 angle2;
     u32 rnd;
-    CharacterFlamethrowerEmissionPreset *preset;
+    const CharacterFlamethrowerEmissionPreset *preset;
     CharacterFlamethrowerJet *state;
 
     state = (CharacterFlamethrowerJet *)arg0->state;
@@ -2121,7 +2192,7 @@ void func_151993E4(CharacterFlamethrowerActor *arg0) {
     var_a1 = 0;
     var_a2 = 0;
     temp_a3 = temp_v1->unk3B;
-    var_t0 = &D_800A8A9C;
+    var_t0 = (u8 *)D_800A8A9C;
     do {
         if (temp_a3 == *var_t0) {
             var_a2 = 1;
@@ -2147,7 +2218,7 @@ void func_1519944C(CharacterFlamethrowerActor *arg0) {
     var_a1 = 0;
     var_a2 = 0;
     temp_a3 = temp_v1->unk3B;
-    var_t0 = &D_800A8A9C;
+    var_t0 = (u8 *)D_800A8A9C;
     do {
         if (temp_a3 == *var_t0) {
             var_a2 = 1;
@@ -3284,7 +3355,7 @@ void func_1519BEB8(CharacterFlamethrowerActor *arg0) {
     var_a1 = 0;
     var_a2 = 0;
     temp_a3 = temp_v1->unk3B;
-    var_t0 = &D_800A8A9C;
+    var_t0 = (u8 *)D_800A8A9C;
     do {
         if (temp_a3 == *var_t0) {
             var_a2 = 1;
@@ -3310,7 +3381,7 @@ void func_1519BF20(CharacterFlamethrowerActor *arg0) {
     var_a1 = 0;
     var_a2 = 0;
     temp_a3 = temp_v1->unk3B;
-    var_t0 = &D_800A8A9C;
+    var_t0 = (u8 *)D_800A8A9C;
     do {
         if (temp_a3 == *var_t0) {
             var_a2 = 1;

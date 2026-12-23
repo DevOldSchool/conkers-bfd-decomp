@@ -2,6 +2,27 @@
 #include "game_functions.h"
 #include "globals.h"
 
+/* Offset, then colour, size, life and speed parameters of four effect kinds.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800A8030[4] = {
+    { 0.0f, -6.0f, 9.0f },
+    { 0.0f, 12.0f, 30.0f },
+    { 0.0f, -12.0f, 24.0f },
+    { 0.0f, 0.0f, -91.0f },
+};
+const u8 D_800A8060[4] = { 15, 5, 8, 2 };
+const f32 D_800A8064[4] = { 0.110549994f, 0.39999998f, 0.110549994f, 0.110549994f };
+const f32 D_800A8074[4] = { 0.35678f, 0.48718f, 0.35678f, 0.35678f };
+const f32 D_800A8084[4] = { -0.259f, -0.65500003f, -0.259f, -0.259f };
+const f32 D_800A8094[4] = { 0.10300001f, 0.30200002f, 0.10300001f, 0.10300001f };
+const s16 D_800A80A4[4] = { 40, 25, 40, 50 };
+const s16 D_800A80AC[4] = { 0, 15, 0, 30 };
+const f32 D_800A80B4[4] = { 126.1f, 350.6f, 126.1f, 124.0f };
+const f32 D_800A80C4[4] = { 146.0f, 206.7f, 146.0f, 176.2f };
+const f32 D_800A80D4[4] = { 0.011000001f, 0.006f, 0.011000001f, 0.011000001f };
+const u8 D_800A80E4[4] = { 4, 4, 4, 2 };
+
 /*
  * Reviewed source unit: src/game/game_1BF090.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_composite_emitter_timed_groups.md
@@ -381,7 +402,7 @@ s32 func_151925C4(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         break;
     }
     if (kind != -1) {
-        result = func_15191BE0(arg0, &D_800A8030[kind],
+        result = func_15191BE0(arg0, (Vec3i *)&D_800A8030[kind],
                                D_800A8060[kind], D_800A8064[kind],
                                D_800A8074[kind], arg1,
                                D_800A8084[kind], D_800A8094[kind],
