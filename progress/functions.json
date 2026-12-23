@@ -92418,7 +92418,7 @@
     },
     {
       "original_asm": {
-        "reason": "Provisional, maintainer decision 2026-12-22, no accepted marker, to be rechecked: cross product reads four pointer loads in $f4-$f10 twice each with no reload or stack store; weaker, as as1 renaming is not excluded.",
+        "reason": "Provisional, maintainer decision 2026-12-22, no accepted marker, to be rechecked: cross product reads four pointer loads in $f4-$f10 twice each with no reload or stack store; as1 renaming, as measured, does not give these registers.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_float_leaf_function_review.md"
       },

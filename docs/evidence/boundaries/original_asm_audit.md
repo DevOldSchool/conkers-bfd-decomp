@@ -473,13 +473,16 @@ matched C.
 [float leaf review](game/families/game_float_leaf_function_review.md) were not
 repeated. New evidence only:
 
-- **Each is alone in its object.** Each starts on a 16-byte boundary and is
-  padded to the next, so the object rule says nothing about them.
+- **The object rule says nothing about them.** Each starts and ends on a 16-byte
+  boundary; all but `func_150AD900`, which fills its 48 bytes, are padded to
+  it. `func_150AD900` and `func_150AD930` share the source unit `game_DADB0`;
+  whether they shared an object is not known. The other three are each alone
+  in their unit.
 - **Callers:** 14, 6, 5, 10 and 8 call sites, all in matched C, all through the
   plain o32 interface. No assembly routine calls them.
 - **Perfect Dark has the identity helper as assembly:** `mtx4_load_identity` in
   `src/lib/mtxasm.s` uses the same idiom as `func_150A7BC0` (`lui $at`, `mtc1`,
-  fourteen `sw $zero`, four `swc1`, the last in the `jr $ra` slot). It keeps
+  twelve `sw $zero`, four `swc1`, the last in the `jr $ra` slot). It keeps
   1.0 in `$f0` and groups the stores differently, so only 10 of 19 words
   match. It supports hand-writing as Rare's practice for this helper; it is
   not the same code.
