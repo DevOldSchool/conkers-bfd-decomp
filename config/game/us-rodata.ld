@@ -796,7 +796,7 @@ SECTIONS
     .game_rodata_3ba70 0x800961D0 (INFO) : SUBALIGN(4) { *game_3BA70.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_3c740_float_constants.md. */
     .game_rodata_3c740 0x80096250 (INFO) : SUBALIGN(4) { *game_3C740.o(.rodata) }
-    /* Eleven strings, eighteen constants and fifty-five ROM-proven entries (seven tables): docs/evidence/data-layout/game_20b0d0_jump_table.md. */
+    /* The unit's tables and sixty-six strings (one block), eighteen constants and fifty-five ROM-proven entries (seven tables): docs/evidence/data-layout/game_20b0d0_jump_table.md. */
     .game_rodata_20b0d0_0 0x800AB570 (INFO) : SUBALIGN(4) { *game_20B0D0.o(.rodata.20b0d0_0) }
     .game_rodata_20b0d0_3f0 0x800AB960 (INFO) : SUBALIGN(4) { *game_20B0D0.o(.rodata.20b0d0_3f0) }
     .game_rodata_20b0d0_408 0x800AB978 (INFO) : SUBALIGN(4) { *game_20B0D0.o(.rodata.20b0d0_408) }

@@ -1,8 +1,9 @@
 # US switch tables and literals for game_20B0D0
 
 The unit's `.rodata` (named `game_20BDA0` before its
-[merge](../boundaries/game/families/game_raw_reconciled_empty_stub_splits.md#merged-object-at-0x1ddc200x1e84b0)) starts with the
-strings of `func_151E3344` at `0x800AB89C`. The constants and jump tables follow
+[merge](../boundaries/game/families/game_raw_reconciled_empty_stub_splits.md#merged-object-at-0x1ddc200x1e84b0)) starts with its
+tables and string literals at `0x800AB570` ([rows](game_rodata_tables.md)); the strings of
+`func_151E3344` stand among them at `0x800AB89C`. The constants and jump tables follow
 in function order from `0x800AB960`: two six-entry word tables of
 `func_151DE8F0`, the `func_151E0424` constant `0.05f`, the ten-entry tables of
 `func_151E22BC` (`jtbl_800AB994_game`) and `func_151E2404`, two constants, two
@@ -107,33 +108,38 @@ range that ends where the data of `game_215960` starts (`0x800ABA90`).
 All fifty-five relocated words, the strings and the constants were compared with the checksum-validated US ROM
 (game-data base `0x80082B20`). The word at `0x800AB990` is `0x3D4CCCCD`
 (`0.05f`), the step factor `func_151E0424` multiplies by `D_800BE9E4`
-(`lwc1` at `0x151E085C`); the compiler emits every string first, then every
-constant and table in function order. The object's `.rodata` is 340 bytes of
-payload; the compiled section is 352 bytes and its zero tail is trimmed.
+(`lwc1` at `0x151E085C`); the compiler emits the tables and strings first, in
+source order, then every constant and jump table in function order. The object's
+`.rodata` is 1,300 bytes of payload (`0x514`); the compiled section is 1,312 bytes
+(`0x520`), and its 12 zero alignment bytes are not placed.
 
-The object is not contiguous in ROM. The strings `0x800AB8CC`..`0x800AB907` and the
-data words `0x800AB908`..`0x800AB95F` lie between its strings and its first table,
-and `func_151E4EE8` reads the three floats at `0x800ABA2C`..`0x800ABA37`; the unit
-still reaches all of them through `extern` declarations.
-`scripts/split_game_rodata.py` therefore splits the object into one range per table
-and per literal group, and `config/game/us-rodata.ld` places each as informational
-data with `SUBALIGN(4)`, an exact size assertion and a base symbol;
-`config/data/us.json` records the twelve owners.
+The tables and strings are one block in ROM, `0x800AB570`..`0x800AB95F`, directly
+before the first jump table. Since 2026-12-24 the unit defines the tables and writes
+every string as a literal, so nothing in the block is reached through `extern`
+any more (before that, the strings `0x800AB8CC`..`0x800AB907` and the data words
+`0x800AB908`..`0x800AB95F` were). The object is not contiguous in ROM at one place:
+`func_151E4EE8` reads the three floats at `0x800ABA2C`..`0x800ABA37`, between two
+of the object's pieces, and the unit still reaches them through `extern`
+declarations. `scripts/split_game_rodata.py` therefore splits the object into the
+block, one range per jump table and one per literal group, and
+`config/game/us-rodata.ld` places each as informational data with `SUBALIGN(4)`,
+an exact size assertion and a base symbol; `config/data/us.json` records the
+twelve owners.
 
 | Object offset | Size | Runtime address | Contents |
 | --- | --- | --- | --- |
-| `0x0` | `0x30` | `0x800AB89C` | `func_151E3344` strings |
-| `0x30` | `0x18` | `0x800AB960` | `func_151DE8F0`, page table |
-| `0x48` | `0x18` | `0x800AB978` | `func_151DE8F0`, mode 1 table |
-| `0x60` | `0x4` | `0x800AB990` | `func_151E0424`, `0.05f` |
-| `0x64` | `0x28` | `0x800AB994` | `func_151E22BC` table |
-| `0x8C` | `0x28` | `0x800AB9BC` | `func_151E2404` table |
-| `0xB4` | `0x8` | `0x800AB9E4` | `func_151E3344`, `3.14159f` and `1.570795f` |
-| `0xBC` | `0x18` | `0x800AB9EC` | `func_151E3344`, print table |
-| `0xD4` | `0x18` | `0x800ABA04` | `func_151E3344`, step table |
-| `0xEC` | `0x10` | `0x800ABA1C` | `func_151E3344`, `0.075f`, `-0.075f`, `3.1415f`, `0.1f` |
-| `0xFC` | `0x2C` | `0x800ABA38` | `func_151E565C` table |
-| `0x128` | `0x2C` | `0x800ABA64` | `func_151E6C1C` ten constants, `func_151E7DC0` `0.8f` |
+| `0x0` | `0x3F0` | `0x800AB570` | tables and string literals; the `func_151E3344` strings are at object offset `0x32C` |
+| `0x3F0` | `0x18` | `0x800AB960` | `func_151DE8F0`, page table |
+| `0x408` | `0x18` | `0x800AB978` | `func_151DE8F0`, mode 1 table |
+| `0x420` | `0x4` | `0x800AB990` | `func_151E0424`, `0.05f` |
+| `0x424` | `0x28` | `0x800AB994` | `func_151E22BC` table |
+| `0x44C` | `0x28` | `0x800AB9BC` | `func_151E2404` table |
+| `0x474` | `0x8` | `0x800AB9E4` | `func_151E3344`, `3.14159f` and `1.570795f` |
+| `0x47C` | `0x18` | `0x800AB9EC` | `func_151E3344`, print table |
+| `0x494` | `0x18` | `0x800ABA04` | `func_151E3344`, step table |
+| `0x4AC` | `0x10` | `0x800ABA1C` | `func_151E3344`, `0.075f`, `-0.075f`, `3.1415f`, `0.1f` |
+| `0x4BC` | `0x2C` | `0x800ABA38` | `func_151E565C` table |
+| `0x4E8` | `0x2C` | `0x800ABA64` | `func_151E6C1C` ten constants, `func_151E7DC0` `0.8f` |
 
 Every member of the unit is C. The ranges are also listed in the
 [sub-pool record](game_rodata_literal_sub_pools.md).
