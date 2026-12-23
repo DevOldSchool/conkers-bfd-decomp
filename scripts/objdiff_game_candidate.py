@@ -302,12 +302,24 @@ def destination_labels(obj: Elf, symbols: list[Symbol], layout: Layout) -> list[
 
 
 def pointer_words(obj: Elf, symbols: list[Symbol]) -> dict[tuple[int, int], tuple]:
-    """Data words to respell: ``named + offset`` becomes the object discovered at that address."""
+    """Data words to respell as the object discovered at the address they hold.
+
+    Two spellings reach such an object: ``named + offset`` past the start of a
+    source-named one, and ``section + offset`` for one the source leaves
+    without a name, as the pointer to a string literal in a table.
+    """
     found = {(obj.names.index(s.section), s.offset): (s.name, s.offset, s.size, 0x11, 0, obj.names.index(s.section))
              for s in symbols}
     result = {}
     for (section, offset), (kind, index) in obj.relocations.items():
-        pointed = named_data_destination(obj, section, offset, kind, obj.symbols[index])
+        symbol = obj.symbols[index]
+        pointed = named_data_destination(obj, section, offset, kind, symbol)
+        if pointed is None and kind == 2 and symbol[3] & 15 == 3 and obj.names[section] != '.text':
+            # An object without a name (a string literal, a function-scope
+            # static) is addressed through its section: `.rodata + offset`.
+            target = data_target(obj, symbol)
+            if target is not None:
+                pointed = (target[0], target[1] + obj.word(section, offset))
         if pointed in found:
             result[(section, offset)] = found[pointed]
     return result

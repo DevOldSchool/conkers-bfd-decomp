@@ -395,6 +395,31 @@ spelled `D_<address>`, the name the compiled object relocates against; splat
 names such a pointer only when it already knows a symbol there. The linked
 reference image is still compared with the ROM.
 
+A third correction is reviewed word by word, because no ROM value decides it:
+a word that holds the value of an address without being one, such as a byte
+`0x15` and three padding bytes, which reads as the first GAME function.
+[`config/relocs/game-data-us.txt`](../config/relocs/game-data-us.txt) lists
+each such word with its buffer offset, address, value and the name the
+reference would give it; the source type and the reader that prove it are in the comment above the
+entry. The reference writes a listed row as its number. Generation stops when
+the list is missing, when a listed word is not at that address or does not
+hold that value, when its row would not be given that name, and when the unit's
+linked object relocates the word: a pointer in the source is a pointer,
+whatever the list says. Splat does not read the list.
+
+The same reference takes the size of a data object from
+[`config/symbols/game-us.txt`](../config/symbols/game-us.txt) where the
+disassembly alone reads it differently: an odd-sized array that it would pad
+up to the next symbol, an array that pointers or code enter past its start,
+and a word that code also reads in part. A size is declared only where the
+definition in the source gives it; padding after an array stays alignment.
+
+In the comparison copy of a completed GAME source, a data word that points at
+an object the source leaves without a name (a string literal in a table) is
+spelled as the object discovered at that address, as a pointer past the start
+of a named object already was. The verifier requires the same destination and
+compares the copy with the linked image.
+
 Completion and native matching are independent measures. Generation passes the
 verified eligibility through `metadata.complete` to stock objdiff, which computes
 `complete_code` and `complete_data` without changing `matched_code` or
@@ -833,18 +858,19 @@ The outer directory has its own unit; thirteen inter-stream bytes remain raw.
 directories and text/audio-ID payloads as 23 ranges in the actual linked bank
 object. The outer directory retains its own unit; 15 external gap bytes stay raw.
 
-The [flat-resource stored-length table](evidence/data-layout/us_flat_asset_sizes.md)
-reconstructs 7,762 halfwords in a separate data-only C owner. The actual GAME
-linker verifies its 15,524-byte payload; twelve compiler-padding bytes receive
-no credit. Its INFO placement can add matched data, but the original GAME
-archive still supplies runtime storage, so complete data is unchanged.
+The flat-resource stored-length table (7,762 halfwords, 15,524 bytes) is defined
+in `src/done/game/game_305D0.c`, and the resource descriptors with their names
+and dependency lists in `src/done/game/game_C9EC0.c`
+([GAME constant tables](evidence/data-layout/game_rodata_tables.md),
+[GAME unit data](evidence/data-layout/game_unit_data.md)). The separate data-only
+owners that an earlier version of this page described for them no longer exist.
 
-[Resource descriptors](evidence/data-layout/us_resource_descriptors.md) use
-five data-only reconstruction owners for the records, names and dependency
-lists. GAME data references declare the packed scalar fields as non-relocations;
-the 524 real pointers retain symbolic references. Exact byte-array extents keep
-string alignment outside the string symbols. INFO placements preserve the
-original runtime backing and leave complete data unchanged.
+A GAME table whose original source file cannot be determined has a data-only C
+file under `src/done/game/data/`
+([GAME data files](evidence/data-layout/game_data_files.md), maintainer ruling
+of 2026-12-23). The GAME linker places it at its address through an INFO
+placement and `scripts/verify_game_rodata.py` compares the bytes with the ROM;
+the original GAME archive still supplies the runtime storage.
 
 MP3 stream comparisons also include all nine bytes
 of each reviewed animation cue, composed with the existing spectral and metadata spans.

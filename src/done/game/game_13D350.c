@@ -104,7 +104,7 @@ Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
     if (visible != 0) {
         arg0 = (Game13D350ViewWord *)D_800891D8[D_800B0DF0->mode]((struct Game13D350Command *)arg0, x, y, z, pitch, yaw, roll, visible);
     }
-    arg0 = func_1501A490(arg0, D_80082FA6, 0, 0, 0, 0);
+    arg0 = func_1501A490(arg0, D_80082FA4, 0, 0, 0, 0);
     { Game13D350ViewWord *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x400; }
     return arg0;
 }
@@ -679,7 +679,7 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
     u8 spF4[2] = { 0, 1 };
 
     { Game13D350Command *command = arg0++; command->w0 = 0xD7000002; command->w1 = -1; }
-    arg0 = func_1501A490(arg0, D_80082FA6, 0, 0, 0, 0);
+    arg0 = func_1501A490(arg0, D_80082FA4, 0, 0, 0, 0);
     arg0 = func_1501A680(arg0);
     if (D_80082FA0 != 1) {
         fov = 80.0f;

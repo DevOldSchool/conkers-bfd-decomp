@@ -348,11 +348,6 @@ void func_15158B3C(void *arg0, void *arg1, u8 arg2) {
 /* This unit's complete .data section, 0x8008ADD0-0x8008AFCC plus end-of-object
  * padding to 0x8008AFD0. Evidence: docs/evidence/data-layout/game_185560_data.md
  */
-extern Vtx D_800A6080[];
-extern Vtx D_800A60D0[];
-extern Vtx D_800A6110[];
-extern Vtx D_800A6170[];
-extern Vtx D_800A61C0[];
 s32 func_1518A5F4(void *);
 s32 func_1518A914(void *, Game185560RenderActor *);
 

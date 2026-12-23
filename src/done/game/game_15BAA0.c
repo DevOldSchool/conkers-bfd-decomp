@@ -19,7 +19,7 @@ Game12E5F0Command *func_1512E5F0(Game12E5F0Command *arg0, struct108 *arg1) {
     { Game12E5F0Command *command = arg0++; command->first = _SHIFTL(0xF2, 24, 8) | _SHIFTL(0, 12, 12) | _SHIFTL(0, 0, 12); command->second = _SHIFTL(0, 24, 3) | _SHIFTL((D_800BE620 - 1) << 2, 12, 12) | _SHIFTL((1 - 1) << 2, 0, 12); }
     { Game12E5F0Command *command = arg0++; command->first = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(D_800BE620 - 1, 0, 12); command->second = (u32)arg1->rowDepths; }
     { Game12E5F0Command *command = arg0++; command->first = _SHIFTL(0xED, 24, 8) | _SHIFTL((s32)((f32)(0) * 4.0f), 12, 12) | _SHIFTL((s32)((f32)(0) * 4.0f), 0, 12); command->second = _SHIFTL(0, 24, 2) | _SHIFTL((s32)((f32)(D_800BE620) * 4.0f), 12, 12) | _SHIFTL((s32)((f32)(1) * 4.0f), 0, 12); } { Game12E5F0Command *command = arg0++; command->first = _SHIFTL(0xE4, 24, 8) | _SHIFTL(D_800BE620 << 2, 12, 12) | _SHIFTL(1 << 2, 0, 12); command->second = _SHIFTL(0, 24, 3) | _SHIFTL(0, 12, 12) | _SHIFTL(0, 0, 12); } { Game12E5F0Command *command = arg0++; command->first = _SHIFTL(0xE1, 24, 8); command->second = _SHIFTL(0, 16, 16) | _SHIFTL(0, 0, 16); } { Game12E5F0Command *command = arg0++; command->first = _SHIFTL(0xF1, 24, 8); command->second = _SHIFTL(4 << 10, 16, 16) | _SHIFTL(1 << 10, 0, 16); } { Game12E5F0Command *command = arg0++; command->first = _SHIFTL(0xE7, 24, 8); command->second = 0; }
-    arg0 = func_1501A490(func_1501A680(arg0), D_80082FA6, 0, 0, 0, 0);
+    arg0 = func_1501A490(func_1501A680(arg0), D_80082FA4, 0, 0, 0, 0);
     { Game12E5F0Command *command = arg0++; command->first = 0xEF082C3F; command->second = 0x552230; }
     return arg0;
 }

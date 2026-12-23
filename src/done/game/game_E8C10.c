@@ -938,9 +938,9 @@ void func_150BD740(u8 *arg0, u8 arg1, s32 arg2) {
     if (arg0 != 0) {
         if (*(s32 *)(arg0 + 0x1D4) != 0) {
             for (i = 0; i < 4; i++) {
-                func_15143134(&D_8009FF40[i * 3], &pointsA[i * 3], *(s32 *)(arg0 + 0x1D4));
-                func_15143134(&D_8009FF70[i * 3], &pointsB[i * 3], *(s32 *)(arg0 + 0x1D4));
-                func_15143134(&D_8009FFA0[i * 3], &pointsC[i * 3], *(s32 *)(arg0 + 0x1D4));
+                func_15143134((f32 *)&D_8009FF40[i * 3], &pointsA[i * 3], *(s32 *)(arg0 + 0x1D4));
+                func_15143134((f32 *)&D_8009FF70[i * 3], &pointsB[i * 3], *(s32 *)(arg0 + 0x1D4));
+                func_15143134((f32 *)&D_8009FFA0[i * 3], &pointsC[i * 3], *(s32 *)(arg0 + 0x1D4));
             }
             direction0[0] = pointsC[6] - pointsB[6];
             direction0[1] = pointsC[7] - pointsB[7];

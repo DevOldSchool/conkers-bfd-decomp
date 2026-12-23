@@ -1,0 +1,37 @@
+#include "types.h"
+#include "globals.h"
+
+/*
+ * Data-only source file: US GAME .rodata 0x8009FF40-0x8009FFD0 (144 bytes).
+ * Original file unknown. The three tables follow the switch tables and
+ * literals of game_E8C10 (which end at 0x8009FF40) and are followed by six
+ * float words that the next function, func_150BD954, reads
+ * (0x8009FFD0-0x8009FFE7). An
+ * object's constants stand before its literals, so the tables are not part of
+ * game_E8C10's object as that unit stands.
+ * Candidates: a second object holding game_E8C10's later functions, which the
+ * tables open and whose literals are the six float words; or an object of its
+ * own.
+ * Read by: game_E8C10 (func_150BD740).
+ * Evidence: docs/evidence/data-layout/game_data_files.md
+ */
+
+/* Four points each; func_150BD740 transforms them by the owner's matrix. */
+const f32 D_8009FF40[12] = {
+    -270.0f, 3.0f, -270.0f,
+    270.0f, 3.0f, -270.0f,
+    270.0f, 3.0f, 270.0f,
+    -270.0f, 3.0f, 270.0f,
+};
+const f32 D_8009FF70[12] = {
+    0.0f, 3.0f, -270.0f,
+    270.0f, 3.0f, 0.0f,
+    0.0f, 3.0f, 270.0f,
+    -270.0f, 3.0f, 0.0f,
+};
+const f32 D_8009FFA0[12] = {
+    0.0f, 139.0f, -360.0f,
+    360.0f, 139.0f, 0.0f,
+    0.0f, 139.0f, 360.0f,
+    -360.0f, 139.0f, 0.0f,
+};

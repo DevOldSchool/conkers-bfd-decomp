@@ -294,7 +294,7 @@ u8 *func_1507E9F8(struct127 *actor, s32 *countOut) {
         if (countOut != 0) {
             *countOut = 5;
         }
-        return D_8009D910;
+        return (u8 *)D_8009D910;
     }
     if (countOut != 0) {
         *countOut = 0;
