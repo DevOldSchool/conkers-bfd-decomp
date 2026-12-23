@@ -28,9 +28,11 @@ The words between the runs (`0x8009F968..0x8009FB3F`) are the string arguments
 of `func_150B3188`'s nine tuning calls to `func_151422DC`: each passes a name and
 a copy of `../Effects/PipeExplode/pipeexplode.c`, the unit's own file name. The ten words after them (`0x8009FB8C..0x8009FBB3`) are the
 literals of the later functions. With both written as strings and literals the
-object's `.rodata` is one run, `0x8009F950..0x8009FBB4` (0x264 bytes), so it needs
-no split. `config/data/us.json` records the owner. The origin table at
-`0x8009F920..0x8009F94F` stays an extern for now. `game_DF930` ends at
-`0x8009F918`, so by the order rule in [game rodata tables](game_rodata_tables.md) it is
-probably this unit's first constant, although `game_3F820` reads it too. No
+object's `.rodata` is one run, so it needs no split. `config/data/us.json` records the owner. The origin table at
+`0x8009F920..0x8009F94F` is this unit's first constant: `game_DF930`, linked directly
+before, ends its literals at `0x8009F918`, eight zero bytes reach the 16-byte
+boundary, and by the order rule in [game rodata tables](game_rodata_tables.md) a
+table in front of an object's own constants is that object's. `game_3F820`, which
+reads it too, links far earlier. The object's `.rodata` is `0x8009F920..0x8009FBB4`
+(0x294 bytes). No
 reference assembly, compiler flag or verifier change is involved.

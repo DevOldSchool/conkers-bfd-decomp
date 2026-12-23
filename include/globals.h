@@ -1737,7 +1737,7 @@ extern f32 D_8009F860[];
 extern f32 D_8009F868[];
 extern u64 D_8009F8D0;
 extern u64 D_8009F8D8;
-extern PipeOrigin D_8009F920[3];
+extern const PipeOrigin D_8009F920[3];
 extern f32 D_8009FBC0;
 extern f32 D_8009FBCC;
 extern f32 D_8009FBD0;

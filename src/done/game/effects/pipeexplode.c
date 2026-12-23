@@ -3,6 +3,15 @@
 #include "game_view.h"
 #include "globals.h"
 
+/* Position and facing of the three pipes. game_3F820 reads them too.
+ * Extent: docs/evidence/data-layout/effects_pipeexplode_rodata.md
+ */
+const PipeOrigin D_8009F920[3] = {
+    { { 975.0f, 351.0f, 1723.0f }, 148 },
+    { { 1005.0f, 351.0f, -1706.0f }, 234 },
+    { { -1980.0f, 351.0f, -17.0f }, 63 },
+};
+
 /*
  * Reviewed source unit: src/game/effects/pipeexplode.c
  * Boundary evidence: docs/evidence/boundaries/effects/effects_pipeexplode.md
