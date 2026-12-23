@@ -13,6 +13,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_radial_composite_effect.md
  */
 
+/* The cross-section of a ring effect: five (along, lift) pairs, which func_150C8DB8 scales by the
+ * effect's size. It reaches them through D_80088820 = { 5, D_800A0500 }.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800A0500[5][2] = {
+    { 0.0f, 0.0f }, { -1.0f, 3.0f }, { -3.0f, 5.0f }, { -8.0f, 5.0f }, { -18.0f, 0.0f },
+};
+
 void *func_10022EC0(void *, const void *, u32);
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
@@ -975,7 +983,7 @@ s32 func_150CB008(ModelEffect *arg0) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
-GameF5D80List D_80088820 = { 5, D_800A0500 };
+GameF5D80List D_80088820 = { 5, (u8 *)D_800A0500 };
 
 Gfx D_80088828[] = {
     gsDPPipeSync(),

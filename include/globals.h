@@ -1850,7 +1850,7 @@ extern const Vec3f D_800A0378[4];
 extern const u8 D_800A03A8[4];
 extern f32 D_800A041C;
 extern f32 D_800A045C;
-extern u8 D_800A0500[];
+extern const f32 D_800A0500[5][2];
 extern f32 D_800A0528;
 extern f32 D_800A0570;
 extern f32 D_800A0574;
