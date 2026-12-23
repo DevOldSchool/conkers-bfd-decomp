@@ -213,7 +213,7 @@ typedef struct Game1E58B0ChoiceTable {
 struct Game15D730CopyBlock;
 extern Game1E58B0ChoiceTable D_800AA4B8;
 
-void *func_151B8908(void *arg0) {
+void *func_151B8908(ModelEffect *arg0) {
     s32 flags;
     Game1E58B0ActorDescriptor descriptor;
     Game1E58B0ChoiceTable choices;
@@ -236,7 +236,7 @@ void *func_151B8908(void *arg0) {
     descriptor.fields14[7] = 0xFF;
     descriptor.fields14[8] = 0xFF;
     descriptor.field28 = descriptor.field2C = (func_150ADA68() * 500.0f) + 900.0f;
-    descriptor.field30 = *(Vec3f *)((u8 *)arg0 + 0x38);
+    descriptor.field30 = arg0->position;
     descriptor.field3C = D_800A5480;
     descriptor.field48 = D_800A5480;
     descriptor.field1E = 1;
@@ -255,5 +255,5 @@ void *func_151B8908(void *arg0) {
     descriptor.field5C = 0;
     descriptor.field66 = 0xFF;
     return func_15130280(&descriptor, 1, 0, 0,
-                          *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
+                          arg0->unk_0C, arg0->link.group);
 }

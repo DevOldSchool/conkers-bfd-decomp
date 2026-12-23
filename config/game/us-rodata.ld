@@ -2356,8 +2356,8 @@ ASSERT(SIZEOF(.game_rodata_156160_data) == 0x40, "game_156160 .data extent chang
 __game_rodata_156160_data_payload_size = 0x34;
 ASSERT(SIZEOF(.game_rodata_20B0D0_data) == 0xD0, "game_20B0D0 .data extent changed")
 __game_rodata_20B0D0_data_payload_size = 0xD0;
-ASSERT(SIZEOF(.game_rodata_215960_data) == 0x180, "game_215960 .data extent changed")
-__game_rodata_215960_data_payload_size = 0x180;
+ASSERT(SIZEOF(.game_rodata_215960_data) == 0x190, "game_215960 .data extent changed")
+__game_rodata_215960_data_payload_size = 0x188;
 ASSERT(SIZEOF(.game_rodata_3c3d0) == 0x28, "game_3C3D0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_3f4d0) == 0x8, "game_3F4D0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_3f560) == 0x4, "game_3F560 literal extent changed")

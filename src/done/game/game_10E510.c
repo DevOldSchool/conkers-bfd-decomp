@@ -86,7 +86,7 @@ f32 func_150ADA68(void);
 void func_15145CD0(Game10E510Object1060 *, f32 **, f32 **, s32);
 void *func_15130374(void *, u8, s32, u8, s32);
 
-void func_150E114C(u8 *arg0) {
+void func_150E114C(TimedEffect *arg0) {
     Game10E510Payload1060 *payload;
     s32 i;
     s16 mask;
@@ -94,7 +94,7 @@ void func_150E114C(u8 *arg0) {
     f32 extra;
     f32 offset[3];
 
-    payload = (Game10E510Payload1060 *)(arg0 + 0x28);
+    payload = (Game10E510Payload1060 *)(arg0 + 1);
     payload->zero += (204.0f + func_150ADA68() * 159.0f) * 0.001f * D_800BE9A4;
     if (payload->zero > 1.0f) {
         i = 0;
@@ -169,7 +169,7 @@ void func_150E114C(u8 *arg0) {
             descriptor.acceleration[0] = offset[0] * speed;
             descriptor.acceleration[1] = offset[1] * speed;
             descriptor.acceleration[2] = offset[2] * speed;
-            object = func_15130374(&descriptor, 1, 4, arg0[0xC], arg0[1]);
+            object = func_15130374(&descriptor, 1, 4, arg0->unk_0C, arg0->link.group);
             if (object != NULL) {
                 func_10022EC0((u8 *)object + 0xA8, &extra, 4);
             }

@@ -34,13 +34,6 @@ typedef struct Game128D70Actor {
     Game128D70State *state;
 } Game128D70Actor;
 
-typedef struct Game128D70Light {
-    u8 kind;
-    s8 mode;
-    s16 lifetime;
-    u8 field4;
-} Game128D70Light;
-
 typedef struct Game128D70Sprite {
     f32 x;
     f32 y;
@@ -79,7 +72,6 @@ void func_15145EA4(f32 **, f32 **, s32, s32);
 void func_151450B4(void *, void *, void *);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8,
                     u8, s8, s32, f32, u8, s8, s32, u8, s32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void func_1515572C(s32, u8);
 
@@ -218,17 +210,17 @@ void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s
     }
     if ((arg0->flags & 0xF) != 0xF) {
         if (!(func_150ADA20() & 7)) {
-            Game128D70Light light;
+            LightSettings light;
             s32 lightPosition[3];
 
-            light.kind = 3;
-            light.mode = -1;
-            light.lifetime = func_150ADA20() % 5U + 4;
-            light.field4 = 0;
+            light.flags = 3;
+            light.updateCallback = -1;
+            light.timer = func_150ADA20() % 5U + 4;
+            light.callbackSet = 0;
             lightPosition[0] = position.x;
             lightPosition[1] = position.y;
             lightPosition[2] = position.z;
-            func_151602C0((u8 *)&light, lightPosition, func_150ADA20() % 31U + 0x46, 0xFF, 0xFF, 0xFF,
+            func_151602C0(&light, lightPosition, func_150ADA20() % 31U + 0x46, 0xFF, 0xFF, 0xFF,
                           0xFF, 0, 0, arg4, arg5);
         }
         if (!(func_150ADA20() & 1)) {
@@ -450,18 +442,18 @@ void func_150FC614(u8 *arg0) {
     }
 }
 
-void func_150FC818(u8 *arg0, u8 *arg1, u8 arg2) {
-    Game128D70Owner *state = (Game128D70Owner *)(arg0 + 0x28);
+void func_150FC818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    Game128D70Owner *state = (Game128D70Owner *)(arg0 + 1);
     s32 current;
 
     if (arg2 == 0) {
         s32 first;
         s32 subtype;
 
-        first = *(s32 *)arg1;
+        first = arg1->subject.address;
         current = (s32)state->owner;
         if ((current == first) ||
-            ((subtype = arg1[4]) == state->type)) {
+            ((subtype = arg1->unk_04.key) == state->type)) {
             func_1516972C(arg0);
             return;
         }
@@ -474,29 +466,29 @@ void func_150FC818(u8 *arg0, u8 *arg1, u8 arg2) {
         s32 first;
         s32 second;
 
-        first = *(s32 *)arg1;
+        first = arg1->subject.address;
         current = (s32)state->owner;
         if (first == current) {
-            state->owner = (Game128D70Actor *)*(s32 *)(arg1 + 4);
-            state->type = arg1[9];
+            state->owner = (Game128D70Actor *)arg1->unk_04.address;
+            state->type = arg1->unk_09;
             return;
         }
-        second = *(s32 *)(arg1 + 4);
+        second = arg1->unk_04.address;
         if (second == current) {
             state->owner = (Game128D70Actor *)first;
-            state->type = arg1[8];
+            state->type = arg1->unk_08;
             return;
         }
         current = (s32)state->other;
         if (current != 0) {
             if (first == current) {
                 state->other = (Game128D70Actor *)second;
-                state->otherType = arg1[9];
+                state->otherType = arg1->unk_09;
                 return;
             }
             if (second == current) {
                 state->other = (Game128D70Actor *)first;
-                state->otherType = arg1[8];
+                state->otherType = arg1->unk_08;
             }
         }
     }

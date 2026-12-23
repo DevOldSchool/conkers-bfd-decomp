@@ -670,6 +670,13 @@ typedef struct Game1CE2F0ParticleTrack {
     s8 callbackIndex;
 } Game1CE2F0ParticleTrack;
 
+/* What func_151A26EC puts after the SpriteEffect. */
+typedef struct Game1CE2F0ParticlePayload {
+    f32 drag;
+    u8 unk_04[4];
+    Game1CE2F0ParticleTrack track;
+} Game1CE2F0ParticlePayload;
+
 typedef struct Game1CE2F0ParticleMotion {
     f32 drag;
     Game1CE2F0ParticleTrack track;
@@ -738,24 +745,19 @@ s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
     }
     return 0;
 }
-s32 func_1513170C(u8 *, s32);
+s32 func_1513170C(SpriteEffect *, s32);
 
-void func_151A2960(u8 *arg0, s32 arg1) {
-    struct Game1CE2F0TrackState {
-        s16 threshold;
-        s16 multiplier;
-        s16 current;
-        s8 callback_index;
-    } *state;
+void func_151A2960(SpriteEffect *arg0, s32 arg1) {
+    Game1CE2F0ParticleTrack *track;
 
-    state = (struct Game1CE2F0TrackState *)(arg0 + 0xB0);
-    if (*(s16 *)(arg0 + 0x1A) < state->threshold) {
-        *(s8 *)(arg0 + 0x2C) = state->multiplier * *(s16 *)(arg0 + 0x1A);
+    track = &((Game1CE2F0ParticlePayload *)(arg0 + 1))->track;
+    if (arg0->timer < track->threshold) {
+        arg0->intensity = arg0->timer * track->multiplier;
     }
-    if (D_800BE616 == 0 && state->current != -1 && state->callback_index != -1 &&
-        state->current >= *(s16 *)(arg0 + 0x1A)) {
-        D_8008F8E0[state->callback_index](arg0);
-        state->current = -1;
+    if (D_800BE616 == 0 && track->current != -1 && track->callbackIndex != -1 &&
+        track->current >= arg0->timer) {
+        D_8008F8E0[track->callbackIndex](arg0);
+        track->current = -1;
     }
     func_1513170C(arg0, arg1);
 }
@@ -970,9 +972,9 @@ void func_151A2F0C(Game1CE2F0EmitterOwner *arg0) {
  * and the four colours func_151A2C24 picks from.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void (*D_8008F8E0[])(u8 *) = {
-    (void (*)(u8 *))func_151A2F0C,
-    (void (*)(u8 *))func_151A3150,
+void (*D_8008F8E0[])(SpriteEffect *) = {
+    (void (*)(SpriteEffect *))func_151A2F0C,
+    (void (*)(SpriteEffect *))func_151A3150,
 };
 Game1CE2F0EmitColors D_8008F8E8 = {
     { { 0x00, 0x00, 0x00 }, { 0x59, 0x00, 0x00 }, { 0xFF, 0xFF, 0xFF }, { 0x80, 0x80, 0x80 } },

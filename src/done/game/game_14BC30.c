@@ -7,24 +7,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_table_runs.md
  */
 
-typedef struct Mover {
-    /* 0x00 */ u8 pad00[0x4];
-    /* 0x04 */ f32 y;
-    /* 0x08 */ f32 z;
-    /* 0x0C */ u8 pad0C[0x30];
-    /* 0x3C */ s32 kind; /* movement type in the high half, sound set in the low half */
-    /* 0x40 */ u8 pad40[0x33];
-    /* 0x73 */ u8 flags; /* bits 0-1: travel state */
-    /* 0x74 */ u8 pad74[0x8];
-    /* 0x7C */ s32 started;
-    /* 0x80 */ s32 mode;
-    /* 0x84 */ f32 base;
-} Mover;
-
 void func_15114D24(void *, s32, s32, s16, s32, s32);
 f32 func_15047D60(f32);
 
-void func_1511E780(Mover *arg0) {
+// settings: movement type in the high half, sound set (row of D_80089260) in the low half;
+// unk_7C.w: started, unk_80.w: mode, unk_84.f: angle at the start, or the swing phase for types 10 to 13
+void func_1511E780(PlacedObject *arg0) {
     f32 speed;
     s32 cue;
     s32 sfx;
@@ -32,15 +20,15 @@ void func_1511E780(Mover *arg0) {
     f32 range;
     f32 rate;
 
-    state = arg0->flags & 3;
+    state = arg0->state & 3;
     cue = -1;
-    if (arg0->mode == 1) {
+    if (arg0->unk_80.w == 1) {
         if (state == 0 || state == 1) {
             state = 2;
             cue = 0;
         }
         speed = 1.0f;
-    } else if (arg0->mode == 0) {
+    } else if (arg0->unk_80.w == 0) {
         if (state == 3 || state == 2) {
             state = 1;
             cue = 1;
@@ -50,7 +38,7 @@ void func_1511E780(Mover *arg0) {
         speed = 90.0f;
     }
     if (cue != -1) {
-        sfx = arg0->kind & 0xFFFF;
+        sfx = arg0->settings.w & 0xFFFF;
         sfx = D_80089260[sfx][cue];
         if (sfx > 0) {
             func_15114D24(arg0, sfx, 0x5DC0, 0xC8, 0x9C4, 0);
@@ -59,7 +47,7 @@ void func_1511E780(Mover *arg0) {
     speed *= (f32) D_800BE9E4;
     range = 70.0f;
     rate = 6.0f;
-    switch (arg0->kind >> 16) {
+    switch (arg0->settings.w >> 16) {
     case 6:
         rate = 3.0f;
         range = 82.0f;
@@ -69,88 +57,88 @@ void func_1511E780(Mover *arg0) {
         range = 80.0f;
         break;
     }
-    switch (arg0->kind >> 16) {
+    switch (arg0->settings.w >> 16) {
     case 0:
-        if (arg0->started == 0) {
-            arg0->base = arg0->z;
+        if (arg0->unk_7C.w == 0) {
+            arg0->unk_84.f = arg0->angleZ;
         }
-        arg0->z -= speed * rate;
-        if (arg0->base < arg0->z) {
-            arg0->z = arg0->base;
+        arg0->angleZ -= speed * rate;
+        if (arg0->unk_84.f < arg0->angleZ) {
+            arg0->angleZ = arg0->unk_84.f;
             state = 0;
         }
-        if (arg0->z < -110.0f) {
-            arg0->z = -110.0f;
+        if (arg0->angleZ < -110.0f) {
+            arg0->angleZ = -110.0f;
             state = 3;
         }
         break;
     case 3:
-        if (arg0->started == 0) {
-            arg0->base = arg0->y;
+        if (arg0->unk_7C.w == 0) {
+            arg0->unk_84.f = arg0->angleY;
         }
-        arg0->y -= speed * 3.0f;
-        if (arg0->y < 260.0f) {
-            arg0->y = 260.0f;
+        arg0->angleY -= speed * 3.0f;
+        if (arg0->angleY < 260.0f) {
+            arg0->angleY = 260.0f;
             state = 3;
         }
-        if (arg0->base < arg0->y) {
-            arg0->y = arg0->base;
+        if (arg0->unk_84.f < arg0->angleY) {
+            arg0->angleY = arg0->unk_84.f;
             state = 0;
         }
         break;
     case 2:
     case 8:
-        if (arg0->started == 0) {
-            arg0->base = arg0->y;
+        if (arg0->unk_7C.w == 0) {
+            arg0->unk_84.f = arg0->angleY;
         }
-        arg0->y += speed * rate;
-        if (arg0->base + range < arg0->y) {
-            arg0->y = arg0->base + range;
+        arg0->angleY += speed * rate;
+        if (arg0->unk_84.f + range < arg0->angleY) {
+            arg0->angleY = arg0->unk_84.f + range;
             state = 3;
         }
-        if (arg0->y < arg0->base) {
-            arg0->y = arg0->base;
+        if (arg0->angleY < arg0->unk_84.f) {
+            arg0->angleY = arg0->unk_84.f;
             state = 0;
         }
         break;
     case 4:
     case 6:
     case 7:
-        if (arg0->started == 0) {
-            arg0->base = arg0->y;
+        if (arg0->unk_7C.w == 0) {
+            arg0->unk_84.f = arg0->angleY;
         }
-        arg0->y -= speed * rate;
-        if (arg0->base < arg0->y) {
-            arg0->y = arg0->base;
+        arg0->angleY -= speed * rate;
+        if (arg0->unk_84.f < arg0->angleY) {
+            arg0->angleY = arg0->unk_84.f;
             state = 0;
         }
-        if (arg0->y < arg0->base - range) {
-            arg0->y = arg0->base - range;
+        if (arg0->angleY < arg0->unk_84.f - range) {
+            arg0->angleY = arg0->unk_84.f - range;
             state = 3;
         }
         break;
     case 10:
-        arg0->base += 0.01f;
+        arg0->unk_84.f += 0.01f;
         /* fallthrough */
     case 11:
-        arg0->base += 0.04f * (f32) D_800BE9E4;
-        arg0->z = func_15047D60(arg0->base) * 10.0f;
-        if (arg0->base > 12.566371f) {
-            arg0->base -= 12.566371f * ((func_150ADA20() & 4) + 1);
+        arg0->unk_84.f += 0.04f * (f32) D_800BE9E4;
+        arg0->angleZ = func_15047D60(arg0->unk_84.f) * 10.0f;
+        if (arg0->unk_84.f > 12.566371f) {
+            arg0->unk_84.f -= 12.566371f * ((func_150ADA20() & 4) + 1);
             func_15114D24(arg0, 0x503, 0x1F40, 0x96, 0x258, 0);
         }
         break;
     case 12:
-        arg0->base += 0.01f;
+        arg0->unk_84.f += 0.01f;
         /* fallthrough */
     case 13:
-        arg0->base += 0.04f * (f32) D_800BE9E4;
-        arg0->z = 180.0 - func_15047D60(arg0->base) * 10.0f;
+        arg0->unk_84.f += 0.04f * (f32) D_800BE9E4;
+        arg0->angleZ = 180.0 - func_15047D60(arg0->unk_84.f) * 10.0f;
         break;
     }
-    arg0->started = 1;
-    arg0->flags &= ~3;
-    arg0->flags |= state;
+    arg0->unk_7C.w = 1;
+    arg0->state &= ~3;
+    arg0->state |= state;
 }
 
 void func_1511EC50(PlacedObject *arg0) {

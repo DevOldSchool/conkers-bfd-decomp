@@ -7,13 +7,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-s32 func_15159120(void *arg0, u8 arg1) {
+s32 func_15159120(struct127 *arg0, u8 arg1) {
     s32 var_v1;
 
     if ((arg1 == 2) || (arg1 == 3)) {
         var_v1 = 1;
     } else {
-        if (*(f32 *)((u8 *)arg0 + 0x180) < (*(f32 *)((u8 *)arg0 + 0x118) - 35.0f)) {
+        if (arg0->groundY < (arg0->waterY - 35.0f)) {
             var_v1 = 1;
         } else {
             var_v1 = 0;
@@ -22,19 +22,19 @@ s32 func_15159120(void *arg0, u8 arg1) {
     return var_v1;
 }
 
-s32 func_15159184(void *arg0, u8 arg1) {
+s32 func_15159184(struct127 *arg0, u8 arg1) {
     s32 var_v1;
 
     if ((arg1 == 2) || (arg1 == 3)) {
         if (D_800C35EA[0] != 1) {
             var_v1 = 0;
-        } else if ((*(f32 *)((u8 *)arg0 + 0x118) - 75.0f) < *(f32 *)((u8 *)arg0 + 0x18)) {
+        } else if ((arg0->waterY - 75.0f) < arg0->y_position) {
             var_v1 = 1;
         } else {
             var_v1 = 0;
         }
     } else {
-        if ((*(f32 *)((u8 *)arg0 + 0x118) - 75.0f) < *(f32 *)((u8 *)arg0 + 0x18)) {
+        if ((arg0->waterY - 75.0f) < arg0->y_position) {
             var_v1 = 1;
         } else {
             var_v1 = 0;
@@ -62,7 +62,7 @@ s32 func_15159230(void *arg0, void *arg1, u8 arg2) {
  */
 u16 D_8008B040 = 0x3B3C;
 
-s32 func_151592B8(void *arg0, u8 arg1) {
+s32 func_151592B8(struct127 *arg0, u8 arg1) {
     s32 var_v1;
     s32 var_v0;
     union { u16 value; u8 bytes[2]; } data;
@@ -72,7 +72,7 @@ s32 func_151592B8(void *arg0, u8 arg1) {
         data.value = D_8008B040;
         var_v1 = 1;
         do {
-            if (*(u16 *)((u8 *)arg0 + 0x84) == data.bytes[var_v1--]) {
+            if (arg0->animationId.uh == data.bytes[var_v1--]) {
                 var_v0 = 1;
             }
         } while ((var_v0 == 0) && (var_v1 >= 0));
@@ -81,9 +81,9 @@ s32 func_151592B8(void *arg0, u8 arg1) {
     }
     if (var_v0 != 0) {
         var_v1 = 3;
-    } else if (*(u8 *)((u8 *)arg0 + 0xAD) != 0) {
+    } else if (arg0->in_water != 0) {
         var_v1 = 2;
-    } else if (*(f32 *)((u8 *)arg0 + 0x28) != 0.0f) {
+    } else if (arg0->heightAboveGround != 0.0f) {
         var_v1 = 1;
     } else {
         var_v1 = 4;
@@ -371,12 +371,12 @@ void func_150A8050(void *, f32, f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 s32 func_151454BC(u8, f32, void *);
 
-void func_15159C08(u8 *arg0) {
+void func_15159C08(TimedEffect *arg0) {
     f32 *emitter;
     Game1865D0Particle particle;
     Game159C08Motion motion;
 
-    emitter = (f32 *)(arg0 + 0x28);
+    emitter = (f32 *)(arg0 + 1);
     if (!func_151454BC(D_800BE9EB, 3000.0f, emitter)) {
         return;
     }
@@ -474,8 +474,8 @@ void func_15159C08(u8 *arg0) {
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
 
-s32 func_1515A11C(u8 *arg0, s32 arg1) {
-    u8 *motion = arg0 + 0xA8;
+s32 func_1515A11C(SpriteEffect *arg0, s32 arg1) {
+    u8 *motion = (u8 *)(arg0 + 1);
     f32 cosA;
     f32 cosB;
 
@@ -483,17 +483,17 @@ s32 func_1515A11C(u8 *arg0, s32 arg1) {
     *(u8 *)(motion + 5) += *(s8 *)(motion + 7) * D_800BE9E4;
     cosA = func_151423D8(*(u8 *)(motion + 4) - 0x40);
     cosB = func_151423D8(*(u8 *)(motion + 5) - 0x40);
-    *(f32 *)(arg0 + 0x38) = *(f32 *)(motion + 8) * cosA + *(f32 *)motion;
-    *(f32 *)(arg0 + 0x3C) = *(f32 *)(motion + 0xC) * cosB + *(f32 *)motion;
+    arg0->halfWidth = *(f32 *)(motion + 8) * cosA + *(f32 *)motion;
+    arg0->halfHeight = *(f32 *)(motion + 0xC) * cosB + *(f32 *)motion;
     {
         f32 angle;
 
         *(f32 *)(motion + 0x1C) += *(f32 *)(motion + 0x20) * D_800BE9A4;
         *(f32 *)(motion + 0x1C) = func_15144B68(*(f32 *)(motion + 0x1C));
         angle = func_15047D60(*(f32 *)(motion + 0x1C));
-        *(f32 *)(arg0 + 0x4C) = *(f32 *)(motion + 0x10) * angle;
-        *(f32 *)(arg0 + 0x50) = *(f32 *)(motion + 0x14) * angle;
-        *(f32 *)(arg0 + 0x54) = *(f32 *)(motion + 0x18) * angle;
+        arg0->offset.x = *(f32 *)(motion + 0x10) * angle;
+        arg0->offset.y = *(f32 *)(motion + 0x14) * angle;
+        arg0->offset.z = *(f32 *)(motion + 0x18) * angle;
     }
     return 1;
 }
@@ -804,13 +804,13 @@ typedef struct Game1865D0AB88State {
 } Game1865D0AB88State;
 
 
-void func_1515AB88(void *arg0) {
+void func_1515AB88(TimedEffect *arg0) {
     void *result;
     Game1865D0AB88Descriptor packet;
     Game1865D0ParticleMotion motion;
     Game1865D0AB88State *state;
 
-    state = (Game1865D0AB88State *)((u8 *)arg0 + 0x28);
+    state = (Game1865D0AB88State *)(arg0 + 1);
     state->pending += (state->rateBase + func_150ADA68() * state->rateRange) * D_800BE9A4;
     if (state->pending > 1.0f) {
         s32 first;
@@ -872,7 +872,7 @@ void func_1515AB88(void *arg0) {
                 first = 0;
             }
             packet.flags = ((func_150ADA20() & 1) ? 0x80 : 0) | 6 | first | 0x1000 | 0x2000 | 0x4000 | 0x8000;
-            result = func_15130280(&packet, 2, NULL, 0x28, *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
+            result = func_15130280(&packet, 2, NULL, 0x28, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 func_10022EC0((u8 *)result + 0xA8, &motion, sizeof(motion));
             }

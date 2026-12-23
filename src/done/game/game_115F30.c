@@ -29,9 +29,9 @@ void func_150E8A80(void) {
 }
 f32 func_150ADA68(void);
 Vec3f *func_15144B34(s32);
-void func_1514470C(void *, f32 *);
+void func_1514470C(struct178 *, f32 *);
 
-void func_150E8B1C(u8 *arg0) {
+void func_150E8B1C(TimedEffect *arg0) {
     f32 *state;
     f32 *reference;
     WeightedZone *node;
@@ -45,7 +45,7 @@ void func_150E8B1C(u8 *arg0) {
     f32 distance;
 
     reference = (f32 *)func_15144B34(D_800BE9E8);
-    state = (f32 *)(arg0 + 0x28);
+    state = (f32 *)(arg0 + 1);
     state[2] += (state[0] + func_150ADA68() * state[1]) * D_800BE9A4 * D_800DCD90;
     for (; state[2] > 1.0f; state[2] -= 1.0f) {
         selection = func_150ADA68() * D_800DCD90;
@@ -65,9 +65,9 @@ void func_150E8B1C(u8 *arg0) {
             packet[3] = 0.31712f;
             packet[4] = 1.04651f;
             packet[5] = 0.0f;
-            result = func_15149130((s16)((func_150ADA20() % 13U) + 5),
+            result = (s32)func_15149130((s16)((func_150ADA20() % 13U) + 5),
                                   -1, 0x34, -1, 1, 0, 0x18,
-                                  arg0[0xC], arg0[1]);
+                                  arg0->unk_0C, arg0->link.group);
             if (result == 0) {
                 continue;
             }
@@ -93,10 +93,10 @@ typedef struct {
     u8 pad64[0xC];
 } Game115F30Billboard;
 
-void func_150E8D5C(u8 *arg0) {
+void func_150E8D5C(TimedEffect *arg0) {
     f32 *state;
 
-    state = (f32 *)(arg0 + 0x28);
+    state = (f32 *)(arg0 + 1);
     state[5] += (state[3] + func_150ADA68() * state[4]) * D_800BE9A4;
     if (state[5] > 1.0f) {
         Game115F30Billboard descriptor;
@@ -149,7 +149,7 @@ void func_150E8D5C(u8 *arg0) {
             descriptor.position[1] += state[1];
             descriptor.position[2] += state[2];
             descriptor.field4C = (func_150ADA68() * 471.0f + -1242.0f) * 0.01f;
-            result = func_15130374(&descriptor, 0, 4, arg0[0xC], arg0[1]);
+            result = func_15130374(&descriptor, 0, 4, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 func_10022EC0(result + 0xA8, &spin, 4);
             }
@@ -176,7 +176,7 @@ typedef union {
 } Game115F30SpawnPacket;
 
 
-void func_150E9178(u8 *arg0) {
+void func_150E9178(TimedEffect *arg0) {
     f32 *state;
     f32 *reference;
     WeightedZone *node;
@@ -189,7 +189,7 @@ void func_150E9178(u8 *arg0) {
     f32 weight;
 
     reference = (f32 *)func_15144B34(D_800BE9E8);
-    state = (f32 *)(arg0 + 0x28);
+    state = (f32 *)(arg0 + 1);
     state[2] += (state[0] + func_150ADA68() * state[1]) * D_800BE9A4 * D_800DCD90;
     for (; state[2] > 1.0f; state[2] -= 1.0f) {
         selection = func_150ADA68() * D_800DCD90;
@@ -213,9 +213,9 @@ void func_150E9178(u8 *arg0) {
             packet.bytes[0x34] = 0;
             packet.bytes[0x35] = 0;
             packet.integers[14] = 0;
-            result = func_15149130((s16)((func_150ADA20() % 13U) + 5),
+            result = (s32)func_15149130((s16)((func_150ADA20() % 13U) + 5),
                                   -1, 0x37, -1, 1, 0, 0x3C,
-                                  arg0[0xC], arg0[1]);
+                                  arg0->unk_0C, arg0->link.group);
             if (result == 0) {
                 continue;
             }

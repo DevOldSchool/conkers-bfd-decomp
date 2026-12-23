@@ -58,3 +58,5 @@ Conker-specific. No data bytes are copied from the ROM by the build.
 RSP code and initialized data are reported separately from CPU function matching.
 The existing CPU progress denominator is preserved, including its historical
 cut at `0x292F0`; no RSP bytes are credited to its CPU numerator.
+The objdiff report compares the 544 RSP bytes inside that cut with the members
+of `librsp.a` built here; see [the report scope](../../docs/objdiff.md).

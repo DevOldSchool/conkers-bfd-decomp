@@ -410,14 +410,22 @@ void func_151BD21C(void *arg0, void *arg1, u8 arg2) {
         }
     }
 }
-s32 func_151BD2BC(void *arg0) {
-    void *temp_v0;
+/* The light func_151BC104 makes: update row 14, then its owner. */
+typedef struct Game1E9A30Light {
+    LightEffect light;
+    u8 target[0x10];
+    struct127 *actor;
+    u8 uniqueId;
+} Game1E9A30Light;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x28);
-    if (*(s32 *)((u8 *)temp_v0 + 0) == 0) {
+s32 func_151BD2BC(LightEffect *arg0) {
+    struct127 *temp_v0;
+
+    temp_v0 = ((Game1E9A30Light *)arg0)->actor;
+    if (temp_v0->interaction_state == 0) {
         return 0;
     }
-    if (*(u8 *)((u8 *)arg0 + 0x2C) != *(u8 *)((u8 *)temp_v0 + 0x3B)) {
+    if (temp_v0->unique_id != ((Game1E9A30Light *)arg0)->uniqueId) {
         return 0;
     }
     return 1;
@@ -531,17 +539,17 @@ typedef struct Game1E9A30Emitter {
     f32 scale;
 } Game1E9A30Emitter;
 
-typedef struct Game1E9A30Spawned {
-    u8 unk_00[0xA8];
-    f32 unk_A8;
-    u8 unk_AC[4];
-    Game1E9A30Owner unk_B0;
-} Game1E9A30Spawned;
+/* What follows the SpriteEffect that func_151BD43C makes. */
+typedef struct Game1E9A30Payload {
+    f32 drag;
+    u8 unk_04[4];
+    Game1E9A30Owner owner;
+} Game1E9A30Payload;
 
 void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1E9A30Emitter *arg5) {
     Game1E9A30Particle particle;
     f32 scale;
-    Game1E9A30Spawned *spawned;
+    SpriteEffect *spawned;
     Game1E9A30Owner owner;
     // RULE-EXCEPTION: once-used copy, obj holds arg5->owner in $v0 at 0x151BD460 (lw $v0,0x1C($s0)) and its home sizes the 0xB8 frame; reading arg5->owner directly scores 895 with frame 0xB0
     struct127 *obj = arg5->owner;
@@ -593,8 +601,8 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
         particle.originZ = arg5->owner->z_position;
         spawned = func_15130374(&particle, 1, 0x10, arg5->field0C, arg5->field01);
         if (spawned != NULL) {
-            func_10022EC0(&spawned->unk_A8, &scale, 4);
-            func_10022EC0(&spawned->unk_B0, &owner, 8);
+            func_10022EC0(&((Game1E9A30Payload *)(spawned + 1))->drag, &scale, 4);
+            func_10022EC0(&((Game1E9A30Payload *)(spawned + 1))->owner, &owner, 8);
         }
     }
 }
@@ -609,16 +617,16 @@ f32 func_151BD750(void *arg0) {
     return result;
 }
 /* Call context: func_1513170C: unique active project prototype */
-s32 func_1513170C(u8 *, s32);
+s32 func_1513170C(SpriteEffect *, s32);
 
-void func_151BD79C(u8 *arg0, s32 arg1) {
+void func_151BD79C(SpriteEffect *arg0, s32 arg1) {
     struct127 *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0xB0);
+    temp_v0 = ((Game1E9A30Payload *)(arg0 + 1))->owner.object;
     if ((temp_v0->interaction_state != 0) && (temp_v0->id != 0xFF)) {
-        *(f32 *)((u8 *)arg0 + 0x4C) = temp_v0->x_position;
-        *(f32 *)((u8 *)arg0 + 0x50) = temp_v0->y_position;
-        *(f32 *)((u8 *)arg0 + 0x54) = temp_v0->z_position;
+        arg0->offset.x = temp_v0->x_position;
+        arg0->offset.y = temp_v0->y_position;
+        arg0->offset.z = temp_v0->z_position;
     }
     func_1513170C(arg0, arg1);
 }
@@ -1022,10 +1030,10 @@ void func_151BE0AC(void *arg0, void *arg1, u8 arg2) {
     }
 }
 
-void func_151BE138(u8 *arg0) {
+void func_151BE138(TimedEffect *arg0) {
     void **sub;
 
-    sub = (void **)(arg0 + 0x28);
+    sub = (void **)(arg0 + 1);
     if (sub[2] != NULL) {
         func_1516972C(sub[2]);
     }
@@ -1039,7 +1047,7 @@ void func_151BE138(u8 *arg0) {
         func_1516972C(sub[5]);
     }
 }
-void func_151BE138(u8 *arg0);
+void func_151BE138(TimedEffect *arg0);
 
 void func_151BE1B8(void *arg0) {
     func_151BE138(arg0);

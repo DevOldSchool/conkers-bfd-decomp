@@ -29,7 +29,7 @@ typedef struct Game3D9A0Packet {
     s16 z;
 } Game3D9A0Packet;
 
-void func_15010538(void *arg0) {
+void func_15010538(struct127 *arg0) {
     func_15161E24(arg0, 2, 2, 0x12C, 0x1E, 0x64, 0xC8, 0xFF, 0xFF, 1);
     {
         Game3D9A0Packet packet;

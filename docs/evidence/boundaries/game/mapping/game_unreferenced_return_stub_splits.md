@@ -214,3 +214,26 @@ reference spells as `D_A0000000`. With both markers registered, the
 complete-unit linked proof accepts it, and all four spans score
 `CURRENT (0)` through `./conker finish`. No callback identity or historical
 name is claimed. The source-unit boundary is unchanged.
+
+## Reference labels inside completed units
+
+Two completed units define an empty function whose words splat still counted
+as the tail of the preceding function, so the objdiff report compared a parent
+eight bytes longer than the compiled one.
+
+| Parent | Splat size before | Size now | New label | Entered by | Source |
+| --- | ---: | ---: | --- | --- | --- |
+| `func_15008BB0` | `0x38` | `0x30` | `func_15008BE0` | `jal` at `0x1500E524` | `src/done/game/game_36040.c` |
+| `func_15178750` | `0x5C` | `0x54` | `func_151787A4` | data word at `0x8008CB6C` | `src/done/game/game_1A5C00.c` |
+
+In both cases the parent already ends with its own epilogue and `jr $ra; nop`,
+no branch in the parent reaches the last two words, and the ROM itself enters
+them from elsewhere. Splat had printed `func_15008BE0` as an interior label
+because of the call. Both are declared as `type:func size:0x8` in
+`config/symbols/game-us.txt`. No instruction word or source changed.
+
+The function inventory was not changed: `split-game-function` and
+`correct-game-span` refuse a unit that is already integrated as C.
+`func_15008BB0` therefore stays registered with 64 bytes (the empty function
+and eight bytes of padding included), and `func_15178750` with 92 bytes, which
+overlap the separately registered `func_151787A4`.

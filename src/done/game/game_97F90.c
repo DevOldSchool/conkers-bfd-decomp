@@ -51,11 +51,11 @@ typedef struct Func1506AC0CPacket {
     u8 field_4;
 } Func1506AC0CPacket;
 
-void func_1506AC0C(void *arg0, s32 arg1) {
+void func_1506AC0C(struct127 *arg0, s32 arg1) {
     Func1506AC0CPacket sp20;
 
     sp20.field_0 = arg0;
-    sp20.field_4 = *(u8 *)((u8 *)arg0 + 0x3B);
+    sp20.field_4 = arg0->unique_id;
     func_151B7328((void **)&sp20, 0, 8, 0xFF, 1);
 }
 void *func_151CEAAC(s32 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4);
@@ -90,19 +90,19 @@ typedef void (*Game97F90Callback)(void *, s32);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void (*D_80086110[])(void *, s32) = {
-    func_1506A5F0,
+    (Game97F90Callback)func_1506A5F0,
     (Game97F90Callback)func_1506A6FC,
     func_1506A724,
     func_1506A760,
-    func_1506A79C,
+    (Game97F90Callback)func_1506A79C,
     (Game97F90Callback)func_1506A83C,
     func_1506A864,
-    func_1506A968,
+    (Game97F90Callback)func_1506A968,
     func_1506AA08,
     (Game97F90Callback)func_1506AA48,
     (Game97F90Callback)func_1506AAE0,
     (Game97F90Callback)func_1506AB7C,
-    func_1506AC0C,
+    (Game97F90Callback)func_1506AC0C,
     (Game97F90Callback)func_1506AC58,
     (Game97F90Callback)func_1506ABC4,
 };

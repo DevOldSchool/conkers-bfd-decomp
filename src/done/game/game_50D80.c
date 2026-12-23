@@ -425,15 +425,15 @@ s32 func_1519D030(void *, s32, s16, u8, u8, s32);
 void func_151A9390(u8, u8, void *, f32 *, f32, f32, s16, u8, s32);
 s32 func_151BE850(Vec3f *, f32, u8, u8, u8, s32, s32);
 void func_151C970C(s32, void *);
-void func_151C9DE8(s32, u8, s8, u8, s32);
+void func_151C9DE8(struct108 *, u8, s8, u8, s32);
 void func_151C9ED4(void *);
 void func_151CD35C(s32);
 void func_151CD394(s32);
 void func_151DE7D4(void);
 void func_151E53E8(s32);
 void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1507E7E4(void *, u8, u8, u16, s32);
-void func_1507EB4C(void *, s32);
+void func_1507E7E4(struct127 *, u8, u8, u16, s32);
+void func_1507EB4C(struct127 *, s32);
 void func_150B7220(s32, s32, s32, s32);
 void *func_1516A7B0(u32, s32, s32, void (*)(TextDescriptor *, s32, s32), TextDescriptor *, s32);
 void *func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
@@ -635,10 +635,10 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 actor->unk_A6 = tint[record->field5][1];
                 actor->unk_A7 = tint[record->field5][2];
                 actor->unk_A4 = 1;
-                actor->unk_A0 = &D_800C3958[arg4][arg1].unk_30;
+                actor->unk_A0.p = &D_800C3958[arg4][arg1].unk_30;
             } else {
                 actor->unk_A4 = 0;
-                actor->unk_A0 = NULL;
+                actor->unk_A0.p = NULL;
             }
         } else if (record->value == 0x44) {
             s32 mode;
@@ -753,7 +753,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 }
             } break;
             case 10:
-                func_151C9DE8((s32)D_800DBFF0, 0, arg1, flag, 1);
+                func_151C9DE8(D_800DBFF0, 0, arg1, flag, 1);
                 break;
             case 11:
                 func_151C9ED4(D_800DBFF0);
@@ -1261,7 +1261,6 @@ void func_15136A50(s32, s32, s32, s16, u8, s32);
 void func_15143134(f32 *, f32 *, s32);
 void func_15148F1C(u8, f32, f32, f32, s32, s32, s32, f32, s16, f32, f32, u8);
 s32 func_1514D4B8(s16, s16);
-s32 func_151619A0(s32, s16, u8, s32);
 void func_15167AD8(void *, u8, s32);
 void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 void func_1516E778(u32, s32, s32, u8, s32);
@@ -1284,7 +1283,7 @@ void * func_1519E970(s16, s32, u8, s32, s32, u8, s32);
 void func_1519EB8C(f32 *, u16, s16, u8, s32);
 void func_1519ED84(f32 *, s32, s16, u8, s32);
 void func_151A0A10(struct127 *, s16, u8, s32);
-void func_151A3390(u8 *, u8);
+void func_151A3390(struct127 *, u8);
 void func_151AF4D0(void *, u8, u8, s32);
 s32 func_151B5240(s16, u8, s32);
 void func_151B9BF0(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
@@ -1635,7 +1634,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             if (arg5 == NULL) {
                 return 1;
             }
-            func_151A3390((u8 *) arg5, arg8);
+            func_151A3390(arg5, arg8);
         } else if (arg0->id == 0x20) {
             func_15165F80(-1, arg7->x, arg7->y, arg7->z, 0x14, 0x14, 1, arg8, 1);
         // RULE-EXCEPTION: empty test, the reference compares id with 6 and returns handled; without it scores 405

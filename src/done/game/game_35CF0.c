@@ -1,4 +1,5 @@
 #include "types.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_35CF0.c
@@ -6,7 +7,6 @@
  */
 
 void func_100226F0(void *arg0, s32 arg1);
-extern struct Game1104D0Slot *D_800D99D0[8];
 
 void func_15008840(void) {
     func_100226F0(D_800D99D0, 0x20);

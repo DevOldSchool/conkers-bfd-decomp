@@ -62,11 +62,11 @@ typedef struct GameAF328Extension {
 f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);
 
-void func_150AF328(u8 *arg0) {
+void func_150AF328(TimedEffect *arg0) {
     GameAF328State *state;
     GameAF328Packet packet;
 
-    state = (GameAF328State *)(arg0 + 0x28);
+    state = (GameAF328State *)(arg0 + 1);
     state->counter += (1352.0f + func_150ADA68() * 1698.0f) * 0.0001f * D_800BE9A4;
     if (state->counter > 1.0f) {
         GameAF328Extension extension;
@@ -117,7 +117,7 @@ void func_150AF328(u8 *arg0) {
             packet.field1B = func_150ADA20() % 101U + 0x64;
             packet.fieldA = func_150ADA20() % 51U + 0x50;
             packet.scaleX = packet.scaleY = func_150ADA68() * 71.0f + 80.0f;
-            result = func_15130280(&packet, 0, NULL, 0x10, arg0[0xC], arg0[1]);
+            result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 func_10022EC0((u8 *)result + 0xA8, &extension, 0x10);
             }
@@ -204,7 +204,7 @@ typedef struct GameDC6B0SmokeMotion {
 u8 func_151D8E6C(void);
 
 void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
-    u8 *result;
+    ScreenEffect *result;
     struct {
         GameDC6B0SmokeMotion motion;
         GameDC6B0SmokePacket packet;
@@ -254,7 +254,7 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         puff.packet.field44 = 0;
         result = func_1515548C(&puff.packet, 6, 0, 0, 0x10, arg0->group, arg0->owner);
         if (result != NULL) {
-            func_10022EC0(result + 0x70, &puff.motion, sizeof(puff.motion));
+            func_10022EC0(result + 1, &puff.motion, sizeof(puff.motion));
         }
         timers->puff = func_150ADA20() % 41U + 45;
     }
@@ -299,13 +299,13 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
 
-s32 func_150AFBF4(u8 *arg0) {
+s32 func_150AFBF4(ScreenEffect *arg0) {
     f32 *temp_v1;
 
-    temp_v1 = (f32 *)(arg0 + 0x70);
+    temp_v1 = (f32 *)(arg0 + 1);
     temp_v1[2] = (temp_v1[3] * D_800BE9A4) + temp_v1[2];
     temp_v1[2] = func_15144B68(temp_v1[2]);
-    *(f32 *)((u8 *)arg0 + 0x10) = (f32) (temp_v1[0] + (temp_v1[1] * func_15047D60(temp_v1[2])));
+    arg0->x = (f32) (temp_v1[0] + (temp_v1[1] * func_15047D60(temp_v1[2])));
     return 1;
 }
 void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
@@ -411,7 +411,7 @@ typedef struct GameDC6B0Link {
 } GameDC6B0Link;
 
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
-void func_15145974(void *, f32 *, f32 *);
+void func_15145974(Vec3f *, f32 *, f32 *);
 void *func_151B7328(void *, u8, u32, u8, s32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 

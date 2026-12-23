@@ -7,88 +7,59 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
  */
 
-s32 func_15160CDC(s32 arg0, u8 arg1, void *arg2, void *arg3, f32 arg4, u8 arg5, s16 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, s32 arg15);
 
-struct Game168A90SpawnParams;
-void *func_1513B5E0(struct Game168A90SpawnParams *, u8, s32, u8, s32);
+void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
-typedef struct Game1E73B0Head {
-    void *source;
-    u8 code;
-} Game1E73B0Head;
-typedef struct Game1E73B0Body {
-    s8 kind;
-    s8 negative;
-    s8 count;
-    u8 pad03;
-    s16 duration;
-    u8 pad06[2];
-    s32 one;
-    s32 mask;
-    s32 flags;
-    s32 another_one;
-    s32 value36;
-    s32 value80;
-    s32 value20;
-    u8 zero1;
-    u8 zero2;
-    u8 pad26[0xA];
-    s32 value9;
-    s32 value1AD;
-    s8 extra;
-    u8 variant;
-    u8 pad3A[2];
-} Game1E73B0Body;
-typedef struct Game1E73B0Result {
-    u8 pad00[0x50];
-    s32 offset;
-} Game1E73B0Result;
-void *func_151B9F00(void *arg0, u8 arg1, s32 arg2) {
-    Game1E73B0Result *result;
-    Game1E73B0Body request;
-    Game1E73B0Head head;
+typedef struct Game1E73B0Bound {
+    struct127 *actor;
+    u8 actorKey;            // the unique_id of the actor
+} Game1E73B0Bound;
+void *func_151B9F00(struct127 *arg0, u8 arg1, s32 arg2) {
+    MeshEffect *result;
+    MeshEffectParams request;
+    Game1E73B0Bound head;
 
     if (arg0 == 0) {
         return 0;
     }
-    head.source = arg0;
-    head.code = *(u8 *)((u8 *)arg0 + 0x3B);
-    request.kind = 2;
-    request.negative = -1;
-    request.count = 3;
-    request.duration = 0x12C;
-    request.value9 = 9;
-    request.value1AD = 0x1AD;
-    request.variant = 0xFF;
+    head.actor = arg0;
+    head.actorKey = arg0->unique_id;
+    request.flags = 2;
+    request.updateCallback = -1;
+    request.renderCallback = 3;
+    request.timer = 0x12C;
+    request.unk_30 = 9;
+    request.unk_34 = 0x1AD;
+    request.viewMask = 0xFF;
     {
-        s32 actor_index = (struct127 *)arg0 - D_800CC2D0;
+        s32 actor_index = arg0 - D_800CC2D0;
 
         if (actor_index < 2 && D_800E0BCE[actor_index] != 0) {
             if (D_8008FD90 == 2) {
-                request.variant = 0xFD;
+                request.viewMask = 0xFD;
             } else if (D_8008FD90 == 4) {
                 if (actor_index == 0) {
-                    request.variant = 0xFB;
+                    request.viewMask = 0xFB;
                 } else {
-                    request.variant = 0xF7;
+                    request.viewMask = 0xF7;
                 }
             }
         }
     }
-    request.one = 1;
-    request.mask = 0x200205;
-    request.flags = 0x60600;
-    request.zero1 = 0;
-    request.zero2 = 0;
-    request.another_one = 1;
-    request.value36 = 0x36;
-    request.value80 = 0x80;
-    request.value20 = 0x20;
-    request.extra = 2;
-    result = func_1513B5E0((struct Game168A90SpawnParams *)&request.kind, 1, 8, arg1, arg2);
+    request.unk_08 = 1;
+    request.unk_0C = 0x200205;
+    request.unk_10 = 0x60600;
+    request.unk_24 = 0;
+    request.unk_25 = 0;
+    request.unk_14 = 1;
+    request.unk_18 = 0x36;
+    request.unk_1C = 0x80;
+    request.unk_20 = 0x20;
+    request.kind = 2;
+    result = func_1513B5E0(&request, 1, 8, arg1, arg2);
     if (result != 0) {
-        func_10022EC0((u8 *)result + result->offset + 0xF8,
+        func_10022EC0((u8 *)(result + 1) + result->verticesSize,
                       &head, 8);
     }
     return result;
@@ -109,25 +80,17 @@ typedef struct Game1E73B0Point {
 typedef struct Game1E73B0Mtx {
     s32 m[4][4];
 } Game1E73B0Mtx;
-typedef struct Game1E73B0Actor {
-    u8 pad00[0x50];
-    s32 offset;
-    u8 pad54[4];
-    Game1E73B0Point *points[2][4];
-    f32 mtx[2][4][4];
-} Game1E73B0Actor;
-
-s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
-    Game1E73B0Head *head;
+s32 func_151BA084(MeshEffect *actor, s16 viewport) {
+    Game1E73B0Bound *head;
     struct127 *source;
     Game1E73B0Mtx *transforms;
     f32 matrix[4][4];
     s32 i;
     f32 camera[4][4];
 
-    head = (Game1E73B0Head *)((s32)actor + actor->offset + 0xF8);
-    source = head->source;
-    if (source->interaction_state == 0 || source->unique_id != head->code) {
+    head = (Game1E73B0Bound *)((s32)actor + actor->verticesSize + sizeof(MeshEffect));
+    source = head->actor;
+    if (source->interaction_state == 0 || source->unique_id != head->actorKey) {
         func_1516972C(actor);
     }
     transforms = (Game1E73B0Mtx *)source->jointMatrices;
@@ -159,7 +122,7 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     matrix[1][3] = 0.0f;
     matrix[2][3] = 0.0f;
     matrix[3][3] = 1.0f;
-    func_150A7790(matrix, (s32)actor->mtx[D_800BE9C0]);
+    func_150A7790(matrix, (s32)actor->matrices[D_800BE9C0]);
     func_10022EC0(camera, D_800D9D10[viewport], sizeof(camera));
     camera[0][3] = 0.0f;
     camera[1][3] = 0.0f;
@@ -187,7 +150,7 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
                 Vec3f out;
                 Game1E73B0Point *point;
 
-                point = &actor->points[D_800BE9C0][viewport][i];
+                point = &((Game1E73B0Point *)actor->vertices[D_800BE9C0][viewport])[i];
                 x = point->x;
                 y = point->y;
                 z = point->z;
@@ -203,30 +166,28 @@ s32 func_151BA084(Game1E73B0Actor *actor, s16 viewport) {
     return 1;
 }
 
-void func_151BA468(void *arg0, u8 *arg1, u8 arg2) {
-    u8 *slot;
-    void *owner;
+void func_151BA468(MeshEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    Game1E73B0Bound *slot;
+    struct127 *owner;
 
-    slot = arg0;
-    slot += *(s32 *)((u8 *)arg0 + 0x50);
-    slot += 0xF8;
-    owner = *(void **)slot;
+    slot = (Game1E73B0Bound *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    owner = slot->actor;
     if (arg2 == 0) {
-        if ((owner == *(void **)arg1) ||
-            (*(u8 *)((u8 *)owner + 0x3B) == arg1[4])) {
+        if ((owner == arg1->subject.actor) ||
+            (arg1->unk_04.key == owner->unique_id)) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        void *first = *(void **)arg1;
+        struct127 *first = arg1->subject.actor;
 
-        if (first == *(void **)slot) {
-            *(void **)slot = *(void **)(arg1 + 4);
-            slot[4] = arg1[9];
+        if (first == slot->actor) {
+            slot->actor = arg1->unk_04.actor;
+            slot->actorKey = arg1->unk_09;
             return;
         }
-        if (*(void **)(arg1 + 4) == *(void **)slot) {
-            *(void **)slot = first;
-            slot[4] = arg1[8];
+        if (slot->actor == arg1->unk_04.actor) {
+            slot->actor = first;
+            slot->actorKey = arg1->unk_08;
         }
     }
 }
@@ -877,27 +838,19 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         }
     }
 }
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-
-typedef struct {
-    u8 type;
-    s8 neg_one;
-    s16 lifetime;
-    s8 zero;
-} Game1E73B0Descriptor;
 
 void func_151BBEE4(void *arg0, u8 arg1, s32 arg2) {
-    Game1E73B0Descriptor descriptor;
+    LightSettings descriptor;
     s32 position[3];
 
-    descriptor.type = 3;
-    descriptor.neg_one = -1;
-    descriptor.lifetime = (func_150ADA20() & 0xF) + 5;
-    descriptor.zero = 0;
+    descriptor.flags = 3;
+    descriptor.updateCallback = -1;
+    descriptor.timer = (func_150ADA20() & 0xF) + 5;
+    descriptor.callbackSet = 0;
     position[0] = (s32)*(f32 *)arg0;
     position[1] = (s32)*(f32 *)((u8 *)arg0 + 4);
     position[2] = (s32)*(f32 *)((u8 *)arg0 + 8);
-    func_151602C0((u8 *)&descriptor, position,
+    func_151602C0(&descriptor, position,
                   (func_150ADA20() % 21U) + 0x1E,
                   0xFF, 0x61, 0x36, 0xFF, 0, 0, arg1, arg2);
 }
@@ -921,7 +874,7 @@ void func_151BBFBC(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
                   (func_150ADA20() % 205U) + 0x12B,
                   1, 1, 0, 0, 0, (s32)arg2, 0);
 }
-void func_151BC074(s32 arg0) {
+void func_151BC074(struct127 *arg0) {
     if (arg0 != 0) {
         func_15160CDC(arg0, 1, &D_800AA760, &D_800AA76C, D_800AA82C, 2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
     }
@@ -966,16 +919,7 @@ typedef struct Game1E73B0Track {
     f32 field14, field18, field1C, field20;
 } Game1E73B0Track;
 
-typedef struct Game1E73B0Glow {
-    u8 kind;
-    s8 mode;
-    s16 duration;
-    s8 field4;
-    u8 pad5[7];
-} Game1E73B0Glow;
-
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-s32 func_15163414(u8 *, f32 *, f32 *, f32 *, s8, u8, u8, u8, u8, u8, u8, u8, s32, u8, s32);
 
 void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
     if (D_80082FA0 < 2 && D_8008FD8C < 5) {
@@ -1003,10 +947,13 @@ void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
     {
         void *track_result;
         Game1E73B0Spawn spawn;
-        s32 glow_result;
+        LightEffect *glow_result;
         Game1E73B0Track track;
         Game1E73B0Link glowLink;
-        Game1E73B0Glow glow;
+        struct {
+            LightSettings settings;
+            u8 unused[6];   // the frame keeps 12 bytes
+        } glow;
 
         spawn.field15 = 0x28;
         spawn.position.x = arg0->x;
@@ -1028,13 +975,13 @@ void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
         }
         glowLink.owner = arg0;
         glowLink.id = arg0->id;
-        glow.kind = 2;
-        glow.mode = 0xE;
-        glow.duration = 0x12C;
-        glow.field4 = 0x1F;
-        glow_result = func_15163414(&glow.kind, &arg0->x, &arg0->y, &arg0->z, 0, 0, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 8, arg1, arg2);
+        glow.settings.flags = 2;
+        glow.settings.updateCallback = 0xE;
+        glow.settings.timer = 0x12C;
+        glow.settings.callbackSet = 0x1F;
+        glow_result = func_15163414(&glow.settings, &arg0->x, &arg0->y, &arg0->z, 0, 0, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 8, arg1, arg2);
         if (glow_result != 0) {
-            func_10022EC0((u8 *)glow_result + 0x28, &glowLink, 8);
+            func_10022EC0((u8 *)(glow_result + 1) + 0x10, &glowLink, 8);
         }
     }
 }

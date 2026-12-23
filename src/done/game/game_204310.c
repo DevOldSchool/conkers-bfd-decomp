@@ -84,9 +84,9 @@ s32 func_151D7000(Game204310Actor *arg0) {
     func_15042D78(0x81);
     func_15042E3C(D_800AB254, entry->unk_08);
 }
-void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
+void func_15169850(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_151D70CC(void *arg0, s32 arg1, u8 arg2) {
+void func_151D70CC(void *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_a2;
 
     temp_a2 = *(s32 *)((u8 *)arg0 + 0x48);

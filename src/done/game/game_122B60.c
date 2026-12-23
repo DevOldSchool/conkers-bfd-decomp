@@ -180,7 +180,7 @@ typedef struct Game122B60SparkPacket {
 f32 func_150ADA68(void);
 void func_15145EA4(s32 *, s32 *, s32, s32);
 
-void func_150F5C98(u8 *arg0) {
+void func_150F5C98(TimedEffect *arg0) {
     u8 *state;
     u8 *actor;
     Game122B60SparkPacket packet;
@@ -199,10 +199,10 @@ void func_150F5C98(u8 *arg0) {
     s32 flags1;
     void *result;
 
-    state = arg0 + 0x28;
+    state = (u8 *)(arg0 + 1);
     actor = *(u8 **)state;
     if (*(s32 *)actor == 0 || state[4] != actor[0x3B]) {
-        *(s16 *)(arg0 + 0xE) = -1;
+        arg0->timer = -1;
         return;
     }
     if (*(s32 *)(actor + 0x1D4) != 0) {
@@ -273,7 +273,7 @@ void func_150F5C98(u8 *arg0) {
                     flags1 = 0;
                 }
                 packet.flags |= (u32)(flags1 | flags2);
-                result = func_15130280(&packet, 1, NULL, 4, arg0[0xC], arg0[1]);
+                result = func_15130280(&packet, 1, NULL, 4, arg0->unk_0C, arg0->link.group);
                 if (result != NULL) {
                     func_10022EC0((u8 *)result + 0xA8, &tail, 4);
                 }
@@ -293,7 +293,7 @@ typedef struct Game122B60Vec3Bits {
     u32 words[3];
 } Game122B60Vec3Bits;
 
-void func_150F6178(u8 *arg0) {
+void func_150F6178(TimedEffect *arg0) {
     u8 *actor;
     u8 *entry;
     f32 vector0[3];
@@ -306,10 +306,10 @@ void func_150F6178(u8 *arg0) {
     u8 *object2;
     u8 *sub2;
 
-    entry = arg0 + 0x28;
+    entry = (u8 *)(arg0 + 1);
     actor = *(u8 **)entry;
     if (*(s32 *)actor == 0 || entry[4] != actor[0x3B]) {
-        *(s16 *)(arg0 + 0xE) = -1;
+        arg0->timer = -1;
         return;
     }
     if (*(s32 *)(actor + 0x1D4) != 0 && !(*(s32 *)(actor + 0x94) & 2)) {

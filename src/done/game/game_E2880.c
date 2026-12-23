@@ -49,7 +49,7 @@ void *func_150B53D0(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     return locals.result;
 }
 typedef struct {
-    u8 *owner;
+    struct127 *owner;
     u8 selector;
     u8 pad[3];
     f32 first;
@@ -60,17 +60,17 @@ f32 func_150ADA68(void);
 void *func_15107700(void *, s16, s16, s16, s32, f32, f32, s16, s16, u8 *, u8, s32);
 void func_15107B78(void *, s16, s16, u8, s32);
 
-void func_150B54A8(u8 *arg0) {
+void func_150B54A8(TimedEffect *arg0) {
     u32 first;
     u32 second;
     u8 color[4];
     GameE2880Emitter *state;
-    u8 *owner;
+    struct127 *owner;
 
-    owner = *(u8 **)(arg0 + 0x28);
-    state = (GameE2880Emitter *)(arg0 + 0x28);
-    if (*(s32 *)owner == 0 || state->selector != owner[0x3B] || owner[4] == 0xFF) {
-        *(s16 *)(arg0 + 0xE) = -1;
+    state = (GameE2880Emitter *)(arg0 + 1);
+    owner = state->owner;
+    if (owner->interaction_state == 0 || owner->unique_id != state->selector || owner->id == 0xFF) {
+        arg0->timer = -1;
         return;
     }
     func_1502EA98(owner, 0xFF, 0xFF, 0xFF, 0x1E, 0, 0xA);
@@ -84,13 +84,13 @@ void func_150B54A8(u8 *arg0) {
         second = func_150ADA20();
         func_15107700(owner, (s16)(first & 0xFF), (s16)(second % 101U - 0x3F),
                       (s16)((func_150ADA20() & 0xF) + 0xF), 4, 129.0f,
-                      func_150ADA68() * 75.0f + 35.0f, 0, 1, color, arg0[0xC], arg0[1]);
+                      func_150ADA68() * 75.0f + 35.0f, 0, 1, color, arg0->unk_0C, arg0->link.group);
         state->first -= 1.0f;
     }
     state->second += (0.209f + func_150ADA68() * 0.18400002f) * D_800BE9A4;
     while (state->second > 1.0f) {
         second = func_150ADA20();
-        func_15107B78(owner, (s16)(second & 0xFF), (s16)(func_150ADA20() % 101U - 0x3F), arg0[0xC], arg0[1]);
+        func_15107B78(owner, (s16)(second & 0xFF), (s16)(func_150ADA20() % 101U - 0x3F), arg0->unk_0C, arg0->link.group);
         state->second -= 1.0f;
     }
 }

@@ -55,7 +55,7 @@ typedef struct Game1BFDD0Emitter {
 void *func_15130374(void *, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 
-void func_151929A4(void *arg0) {
+void func_151929A4(TimedEffect *arg0) {
     void *result;
     u8 side;
     f32 scale;
@@ -65,7 +65,7 @@ void func_151929A4(void *arg0) {
     f32 extra;
     Vec3f *velocity;
 
-    packet = (Game1BFDD0Packet *)((u8 *)arg0 + 0x28);
+    packet = (Game1BFDD0Packet *)(arg0 + 1);
     packet->value += (312.0f + func_150ADA68() * 599.0f) * 0.001f * D_800BE9A4;
     if ((packet->value > 1.0f) && (func_1515C0F8(packet->owner, (u8 **)&velocity) != 0)) {
         emitter.kind = 0x29;
@@ -120,7 +120,7 @@ void func_151929A4(void *arg0) {
             emitter.velocityX = velocity->x * scale;
             emitter.velocityY = velocity->y * scale;
             emitter.velocityZ = velocity->z * scale;
-            result = func_15130374(&emitter, 1, 4, ((u8 *)arg0)[0xC], ((u8 *)arg0)[1]);
+            result = func_15130374(&emitter, 1, 4, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 func_10022EC0((u8 *)result + 0xA8, &extra, 4);
             }

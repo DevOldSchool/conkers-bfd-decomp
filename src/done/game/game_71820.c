@@ -1187,7 +1187,7 @@ s32 func_15047004(void *arg0, f32 arg1, Game71820Hit *arg2) {
     f32 sp24;
 
     if ((arg2->flags & 4) &&
-        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, (u8 *)arg2->points, &sp24) != 0)) {
+        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, arg2->points, &sp24) != 0)) {
         if ((arg1 <= sp24) && (sp24 <= *(f32 *)((u8 *)arg0 + 4))) {
             arg2->height = sp24;
             arg2->flags = (u8)(arg2->flags | 2);
@@ -1201,7 +1201,7 @@ s32 func_150470B0(void *arg0, f32 arg1, Game71820Hit *arg2) {
     f32 sp24;
 
     if ((arg2->flags & 4) &&
-        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, (u8 *)arg2->points, &sp24) != 0)) {
+        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, arg2->points, &sp24) != 0)) {
         if ((sp24 <= arg1) && (*(f32 *)((u8 *)arg0 + 4) <= sp24)) {
             arg2->height = sp24;
             arg2->flags = (u8)(arg2->flags | 2);

@@ -5,8 +5,10 @@ ordinary descriptor and ordinary fixed-stride frames; they were excluded only be
 segment is longer than the runtime duration reaches. This record rebuilds, from typed fields, the
 **descriptor and the frames the game can fetch**: 43,817 bytes. The frames stored past the runtime
 limit — **1 frame of entry 146 pair 21 and 14 frames of entry 124 pair 36, which the game does not
-play** — and their segment alignment (735 bytes) are decoded and checked but **not credited**; they
-stay backing storage. Crediting them needs a maintainer ruling (see "Pending ruling"). The two
+play** — and their segment alignment (735 bytes) were first left as backing storage. **The
+maintainer ruling of 2026-12-23 credits them** ([record](us_unreconstructed_storage.md)): the
+contract now rebuilds both whole segments, 44,552 bytes, and the manifest still records which
+frames the game never fetches (see "Unplayed frames"). The two
 other excluded clips, entry 82 pair 0 and entry 83 pair 18 (2,080 bytes), are not reconstructed at
 all (see "Not reconstructed").
 
@@ -14,8 +16,8 @@ all (see "Not reconstructed").
 | --- | ---: | --- | --- | --- | --- |
 | `0xF07840:0xF11867` | 40,999 | 146 / 21 | `models/raw/00EEC120` | 272-byte descriptor + frames 0–292 (139 bytes each) | rebuilt |
 | `0xE8ED48:0xE8F84A` | 2,818 | 124 / 36 | `models/raw/00E86CF8` | 88-byte descriptor + frames 0–64 (42 bytes each) | rebuilt |
-| `0xF11867:0xF118F8` | 145 | 146 / 21 | `models/raw/00EEC120` | frame 293 + 6 zero bytes | backing (pending ruling) |
-| `0xE8F84A:0xE8FA98` | 590 | 124 / 36 | `models/raw/00E86CF8` | frames 65–78 + 2 zero bytes | backing (pending ruling) |
+| `0xF11867:0xF118F8` | 145 | 146 / 21 | `models/raw/00EEC120` | frame 293 + 6 zero bytes | rebuilt (ruling of 2026-12-23); never fetched by the game |
+| `0xE8F84A:0xE8FA98` | 590 | 124 / 36 | `models/raw/00E86CF8` | frames 65–78 + 2 zero bytes | rebuilt (ruling of 2026-12-23); never fetched by the game |
 | `0xD3CC80:0xD3D1C0` | 1,344 | 82 / 0 | `models/raw/00D3CBA0` | — | raw, no consumer |
 | `0xD42D88:0xD43068` | 736 | 83 / 18 | `models/raw/00D3CBA0` | — | raw, no consumer |
 
@@ -45,7 +47,7 @@ hand-written unit at `0x150A81D0` (`reference/game/us/asm/A81A0.s`,
 | flag `0x40` word at `+0xA` in the root-Z path | `0x150A8D24`, `0x150A8D5C`, `0x150A8D88` |
 | rotation word: base `& 0xFFF0`, width `& 0xF`, bit `0x10` adds a scale word (typed `base` is a multiple of 32; bit `0x10` is derived from the presence of a scale channel) | `0x150A8DFC:0x150A8E98` |
 
-**Frame fetch.** `func_1502D824` (`0x1502D824`, `src/done/game/game_58F80.c:760`) reads the limit `L`
+**Frame fetch.** `func_1502D824` (`0x1502D824`, `src/done/game/game_58F80.c:739`) reads the limit `L`
 from state `+0x18`, the position `p` from `+0x08`, the stride from descriptor byte 5 and the
 keyframe step `s` from descriptor byte 8 (`+1`). With `f = (int)p` clamped to `L - 1`:
 
@@ -119,7 +121,7 @@ Bytes in the credit that no consumer reads are all regenerated zeros with a form
 
 The accepted clip family credits the same three kinds of zero storage in 2,634 clips.
 
-## Pending ruling: the unplayed frames (735 bytes, not credited)
+## Unplayed frames (735 bytes, credited by the ruling of 2026-12-23)
 
 The remainder of each frame segment is not arbitrary: `stored_frame_count` divides the segment
 size by the stride (unique because the stride exceeds the eight-byte alignment), the result is 294
@@ -150,10 +152,11 @@ What that does not establish: no code path fetches frame 293 of 146/21 or frames
 stay raw (`us_animation_reconstruction.md`: "not permission to decode the entire remaining segment
 as frames", "Entry 124's post-duration bytes remain raw"; `us_partial_animation_clips.md`: "The
 unexplained tail of pair 21 stays excluded"; the Exclusions of `us_single_pair_animations.md`).
-This record leaves those statements true. `CREDIT_UNPLAYED_FRAMES = True` in
+This record first left those statements true. `CREDIT_UNPLAYED_FRAMES = True` in
 `animation_residual_inputs.py` extends each credited range to the whole segment (44,552 bytes,
-both objects then completely regenerated); it is implemented and tested, and must only be set
-after the maintainer rules that stored-but-unplayed frames in the consumer's format are creditable.
+both objects then completely regenerated). It was set on 2026-12-23, after the maintainer ruled
+that these stored-but-unplayed frames are creditable; the three statements above are superseded
+for these two clips only.
 The single extra frame of 146/21 is the thinner of the two cases (continuity, zero alignment bits
 and exact closure, but no range evidence).
 

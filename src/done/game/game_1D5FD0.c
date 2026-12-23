@@ -8,14 +8,14 @@
  */
 
 void *func_10022EC0(void *, const void *, u32);
-f32 func_15144598(void *);
+f32 func_15144598(struct178 *);
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
 
 typedef struct Game1D5FD0Payload {
     u8 flags;
     u8 pad1[3];
-    s16 *owner;
+    struct178 *owner;
     f32 rate;
     f32 randomRate;
     f32 x, y, z;
@@ -61,8 +61,8 @@ void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 arg4) {
             f32 x;
 
             if ((payload->flags & 2) && (payload->owner != 0)) {
-                x = payload->owner[0];
-                z = payload->owner[2];
+                x = payload->owner->x;
+                z = payload->owner->z;
             } else {
                 x = payload->x;
                 z = payload->z;

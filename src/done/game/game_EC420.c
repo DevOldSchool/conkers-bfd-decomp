@@ -249,7 +249,7 @@ void func_150BF760(u8 *arg0) {
     if (D_800C35EA[0] != 1 || D_800C35E8[0] == 1) {
         func_1511B51C(arg0);
         if (*(void **)(arg0 + 0x124) == 0) {
-            *(void **)(arg0 + 0x124) = func_15195FB0((struct CharacterFlamethrowerDispatch *)arg0, D_800902B8, 1, -1, 0, 0, -8);
+            *(void **)(arg0 + 0x124) = func_15195FB0((PlacedObject *)arg0, D_800902B8, 1, -1, 0, 0, -8);
         }
         actor = func_15083E90(0x14);
         mode = arg0[0x73] & 3;
@@ -767,7 +767,7 @@ typedef struct GameEC420CollisionPacket {
 } GameEC420CollisionPacket;
 
 f32 func_150ADA68(void);
-s32 func_15133B98(void *, f32, f32, f32, f32, s32);
+s32 func_15133B98(ModelEffect *, f32, f32, f32, f32, s32);
 extern GameEC420Head D_800A010C;
 
 s32 func_150C0648(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {

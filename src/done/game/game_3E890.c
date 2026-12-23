@@ -147,14 +147,6 @@ typedef struct Game3E890Effect {
     u8 unk_4C[0xC]; /* func_1513D2F0 copies the 0x58-byte descriptor */
 } Game3E890Effect;
 
-typedef struct Game3E890Light {
-    u8 kind;
-    s8 id;
-    s16 lifetime;
-    s8 field4;
-    s32 position[3];
-} Game3E890Light;
-
 typedef struct Game3E890Spawned {
     u8 unk_00[0x110];
     Game3E890Motion motion;
@@ -164,7 +156,7 @@ typedef struct Game3E890Controller {
     void *owner;
     u8 id;
     Game3E890Spawned *effect;
-    s32 light;
+    LightEffect *light;
 } Game3E890Controller;
 
 typedef struct Game3E890Object {
@@ -174,7 +166,6 @@ typedef struct Game3E890Object {
 
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_1501175C(struct127 *arg0, u8 arg1, s32 arg2) {
     Game3E890Object *created;
@@ -192,7 +183,10 @@ void func_1501175C(struct127 *arg0, u8 arg1, s32 arg2) {
         {
             Game3E890Motion motion;
             Game3E890Effect effect;
-            Game3E890Light light;
+            struct {
+                LightSettings settings;
+                s32 position[3];
+            } light;
             s32 mode;
 
             motion.active = 0;
@@ -247,14 +241,14 @@ void func_1501175C(struct127 *arg0, u8 arg1, s32 arg2) {
             if (state->effect != NULL) {
                 func_10022EC0(&state->effect->motion, &motion, sizeof(motion));
             }
-            light.kind = 2;
-            light.id = -1;
-            light.lifetime = 0x12C;
-            light.field4 = 0;
+            light.settings.flags = 2;
+            light.settings.updateCallback = -1;
+            light.settings.timer = 0x12C;
+            light.settings.callbackSet = 0;
             light.position[0] = 0;
             light.position[1] = 0;
             light.position[2] = 0;
-            state->light = func_151602C0(&light.kind, light.position, 0x28, 0xFF, 0xFF,
+            state->light = func_151602C0(&light.settings, light.position, 0x28, 0xFF, 0xFF,
                                         0xFF, 0xFF, 1, 0, arg1, arg2);
         }
     }

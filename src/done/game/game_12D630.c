@@ -61,14 +61,14 @@ void func_15100230(void *arg0, void *arg1, u8 arg2) {
     }
 }
 
-void func_151002BC(u8 *arg0) {
+void func_151002BC(TimedEffect *arg0) {
     u8 *temp_v1;
     u8 *temp_v0;
 
-    temp_v0 = arg0 + 0x28;
+    temp_v0 = (u8 *)(arg0 + 1);
     temp_v1 = (void *)(*(void **)temp_v0);
     if ((*(s32 *)((u8 *)temp_v1 + 0) == 0) || ((*(u8 *)((u8 *)temp_v1 + 4) == 0xFF)) || (*(u8 *)((u8 *)temp_v0 + 4) != *(u8 *)((u8 *)temp_v1 + 0x3B))) {
-        *(s16 *)((u8 *)arg0 + 0xE) = -1;
+        arg0->timer = -1;
         return;
     }
     if (*(s32 *)((u8 *)temp_v1 + 0x318) != 0) {

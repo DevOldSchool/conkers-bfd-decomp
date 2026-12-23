@@ -1,29 +1,34 @@
-"""Native 48-byte spawn records with six constrained, unexposed zero lanes.
+"""Native 48-byte spawn records with five constrained, unexposed zero lanes.
 
-Byte 0x12 has an unresolved nonzero instance. This subset rejects it instead
-of exposing an opaque field or inferring that it is padding.
+Byte 0x12 is the named field ``unconsumed_12``: no game code reads it
+(func_15082A44 loads 0x10, 0x11 and 0x13 around it), its purpose is unknown,
+and it is 50 in record 19 of list 14 and zero in the other 961 records.  The
+maintainer ruling of 2026-12-23 admits it as a named unread field
+(docs/evidence/data-layout/us_unreconstructed_storage.md).
 """
 from __future__ import annotations
 
 import math
 import struct
 
-FORMAT = 'spawn-record-native-v1'
+FORMAT = 'spawn-record-native-v2'
 FIELDS = ((0x00, 'u16'), (0x02, 'u8'), (0x03, 'u8'), (0x04, 'u8'),
           (0x06, 's16'), (0x08, 's16'), (0x0A, 's16'), (0x0C, 'u8'),
           (0x0D, 'u8'), (0x0E, 'u8'), (0x0F, 'u8'), (0x10, 'u8'),
-          (0x11, 'u8'), (0x13, 'u8'), (0x14, 's16'), (0x18, 'u32'),
+          (0x11, 'u8'), (0x12, 'u8'), (0x13, 'u8'), (0x14, 's16'), (0x18, 'u32'),
           (0x1C, 'u8'), (0x1D, 'u8'), (0x20, 'f32'), (0x24, 'f32'),
           (0x28, 'u8'), (0x29, 'u8'), (0x2A, 'u16'), (0x2C, 'u16'),
           (0x2E, 'u8'), (0x2F, 'u8'))
 FORMATS = {'u8': ('B', 0, 255), 'u16': ('H', 0, 65535),
            's16': ('h', -32768, 32767), 'u32': ('I', 0, 0xffffffff),
            'f32': ('f', None, None)}
-ZERO_OFFSETS = (0x05, 0x12, 0x16, 0x17, 0x1E, 0x1F)
+ZERO_OFFSETS = (0x05, 0x16, 0x17, 0x1E, 0x1F)
+# Fields that no code reads; the name says so.
+UNCONSUMED = {0x12: 'unconsumed_12'}
 
 
 def key(offset, kind):
-    return f'{kind}_{offset:02X}'
+    return UNCONSUMED.get(offset) or f'{kind}_{offset:02X}'
 
 
 def encode(records):

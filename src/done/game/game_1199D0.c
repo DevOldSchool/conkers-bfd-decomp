@@ -70,11 +70,11 @@ typedef struct GameEC6B0State {
     f32 counter;
 } GameEC6B0State;
 
-void func_150EC6B0(u8 *arg0) {
+void func_150EC6B0(TimedEffect *arg0) {
     GameEC6B0State *state;
     GameEC6B0Packet packet;
 
-    state = (GameEC6B0State *)(arg0 + 0x28);
+    state = (GameEC6B0State *)(arg0 + 1);
     state->counter += (1352.0f + func_150ADA68() * 1698.0f) * 0.0001f * D_800BE9A4;
     if (state->counter > 1.0f) {
         GameEC6B0Extension extension;
@@ -125,7 +125,7 @@ void func_150EC6B0(u8 *arg0) {
             packet.field1B = func_150ADA20() % 101U + 0x64;
             packet.field0A = func_150ADA20() % 51U + 0x50;
             packet.scaleX = packet.scaleY = func_150ADA68() * 80.0f + 92.0f;
-            result = func_15130280(&packet, 0, NULL, 0x10, arg0[0xC], arg0[1]);
+            result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 func_10022EC0((u8 *)result + 0xA8, &extension, 0x10);
             }
@@ -168,14 +168,8 @@ void func_150ECB4C(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 
-typedef struct Game1199D0Actor {
-    s32 field_0;
-    u8 pad4[0x37];
-    u8 field_3B;
-} Game1199D0Actor;
-
 typedef struct Game1199D0Params {
-    Game1199D0Actor *actor;
+    struct127 *actor;
     u8 field_4;
     u8 field_5;
     u8 field_6;
@@ -193,9 +187,9 @@ typedef struct Game1199D0State {
 
 void func_150ECB8C(Game1199D0State *arg0) {
     Game1199D0Params *params = &arg0->params;
-    Game1199D0Actor *actor = arg0->params.actor;
+    struct127 *actor = arg0->params.actor;
 
-    if ((actor->field_0 == 0) || (actor->field_3B != params->field_4)) {
+    if ((actor->interaction_state == 0) || (actor->unique_id != params->field_4)) {
         arg0->field_E = -1;
         return;
     }

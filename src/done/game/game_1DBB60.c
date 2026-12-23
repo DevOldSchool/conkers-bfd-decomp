@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1DBB60.c
@@ -9,10 +10,10 @@ void func_10010FFC(s32, s32, s32, s32, s32, void *);
 s32 func_15045800(f32 *, u16, f32, void *);
 void func_151ABE40(f32 *, void *, s32, s32, s32);
 
-void func_151AE6B0(void *arg0) {
+void func_151AE6B0(ActorStateEffect *arg0) {
     struct127 *object;
 
-    object = *(struct127 **)((u8 *)arg0 + 0x18);
+    object = arg0->actor;
     {
         f32 position[3];
         f32 height;
@@ -25,10 +26,10 @@ void func_151AE6B0(void *arg0) {
             position[1] = object->y_position + 150.0f;
         }
         position[2] = object->z_position;
-        if (func_15045800(position, 0, position[1] - 300.0f, (u8 *)arg0 + 0x34) != 0) {
-            position[1] = *(f32 *)((u8 *)arg0 + 0x34);
-            func_151ABE40(position, (u8 *)arg0 + 0x34, 5, *(u8 *)((u8 *)arg0 + 0xC),
-                          *(u8 *)((u8 *)arg0 + 1));
+        if (func_15045800(position, 0, position[1] - 300.0f, &arg0->ground) != 0) {
+            position[1] = arg0->ground.height;
+            func_151ABE40(position, &arg0->ground, 5, arg0->unk_0C,
+                          arg0->link.group);
             func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
         }
     }

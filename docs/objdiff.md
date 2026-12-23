@@ -70,7 +70,7 @@ This builds the mapped SDK archives and active C implementations, prepares
 independent splat targets for every range in `config/overlays.json`, and
 invokes the pinned native `objdiff-cli report generate`. It covers tracked
 main/game/debugger US CPU code and initialized data, including raw/unassigned ranges,
-plus all bounded asset storage. The font, 7,672 reviewed textures and 914 reviewed
+plus all bounded asset storage. The font, 7,731 reviewed textures and 914 reviewed
 assets in model banks, 149 compact audio sequences, 27 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 19 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates; remaining asset storage stays unmatched.
 The command uses four object-preparation workers and validates cached base object hashes before
 reuse. The first run requires the pinned `lib/ultralib` submodule (`git
@@ -167,15 +167,36 @@ This follows [splat's full-disassembly
 support](https://github.com/ethteck/splat/pull/448).
 
 Targets are assembled from the complete emitted translation units, preserving
-splat's function sizes, padding, labels, and relocations. Only the existing
-GNU-as syntax normalization is applied; registered instruction spans no longer
-override report symbols. All targets in an overlay are linked at their original
+splat's function sizes, padding, labels, and relocations. Besides the existing
+GNU-as syntax normalization, one correction is applied: an operand splat named
+`%hi(D_<address>)` or `%lo(D_<address>)` becomes the immediate of its own original
+instruction word when that address lies outside everything the US link can place
+([`plain_non_address_operands`](../scripts/objdiff_targets.py)). Splat pairs any
+`lui` with a later 16-bit immediate, so device registers (`D_A4600010`), exception
+vectors (`D_80000004`) and arithmetic (`D_7FFFC000`, `D_80004000`) looked like
+symbols, while the compiled operand is a constant. The linked ranges are the
+main, GAME and debugger execution windows, libultra's absolute boot parameters,
+and RDRAM from the end of main's code; main's code itself is addressed only
+through its `0x10000000` window. The decision uses the ROM words and the link
+map, never a candidate. It makes the comparison stricter: the report ignores
+which symbol a relocation names, but compares immediates as numbers.
+Mispaired operands inside the linked ranges and missing function boundaries are
+corrected per ROM offset in the reviewed `config/relocs/` and `config/symbols/`
+files. Registered instruction spans do not override report symbols. All targets in an overlay are linked at their original
 addresses, with a size assertion for every unit. Splat's unresolved-address
 definitions supply external symbols while target definitions resolve internal
 references. The linked bytes must exactly reproduce the original main CPU-code
 range, the loader-proven debugger code interval, and the freshly decompressed
 game code. All inputs are checksum-validated. Provisional debugger collections
 remain unassigned report ranges until their source boundaries are reviewed.
+
+The main CPU range ends at `0x292F0`, 544 bytes into the RSP code. Those bytes are
+two units of kind `rsp`, `rsp/rspboot.s` and the start of `rsp/asp.s`, whose candidates
+come from the `librsp.a` members the canonical link uses. The reference shows RSP code
+as CPU code, so `scripts/objdiff_rsp.py` writes the member's own words again with the
+reference's symbol names and with each jump against the address its word encodes, and
+requires the result to relink to the member's bytes. They carry the `Original assembly`
+category. All other RSP code stays outside the report.
 
 For SDK objects, unambiguous target-to-base symbol names are mapped at
 identical offsets within their canonically mapped object. Units without C or
@@ -476,7 +497,7 @@ Canonical YAML boundaries must agree. Changed glyphs remain in the denominator
 but cannot retain completion when their rebuilt bytes differ. This does
 not change function match records or certify original source-object boundaries.
 
-[The 7,672 selected textures](evidence/data-layout/us_texture_reconstruction.md) are independently
+[The 7,731 selected textures](evidence/data-layout/us_texture_reconstruction.md) are independently
 rebuilt from indexed or truecolor PNGs through fresh RZIP compression.
 Mipmap bundles require every declared level and a consistent shared palette.
 Explicitly verified zero alignment is regenerated; opaque tails are unsupported.
@@ -484,7 +505,7 @@ Independent texture references use four bounded workers with unchanged byte and 
 Each candidate is the actual ROM link object, checked against a fresh encode;
 each target comes from the checksum-validated ROM. Changed texture pixels,
 palette, metadata or compressed output fail this exact-reconstruction pilot.
-The 9,386,435 reconstructed stored bytes enter Data once; decoded bytes do not
+The 9,487,254 reconstructed stored bytes enter Data once; decoded bytes do not
 add storage, and adjacent raw storage remains in the denominator without credit. Native matching and source/link-input verification gate completion.
 
 [The 914 selected assets in banks 01, 02, 03, 04 and 09](evidence/data-layout/us_model_reconstruction.md)

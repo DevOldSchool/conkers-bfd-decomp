@@ -175,7 +175,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
     }
     emitter->field5 = target->field222;
     if (target->field222) {
-        func_1502EA98((u8 *)&D_800CC2D0[target->field222], 0xFF, 0, 0, 0x50, 0, 0xF);
+        func_1502EA98(&D_800CC2D0[target->field222], 0xFF, 0, 0, 0x50, 0, 0xF);
     }
     if (target->field1D4 != 0 && emitter->count > 0) {
         emitter->timer += 0.148f * D_800BE9A4;

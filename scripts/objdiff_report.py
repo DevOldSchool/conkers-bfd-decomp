@@ -42,6 +42,7 @@ import objdiff_sdk_pointers
 import objdiff_ownership
 import objdiff_targets
 import objdiff_original_asm
+import objdiff_rsp
 import project_state as state
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -96,9 +97,16 @@ def plan() -> list[dict]:
             if kind != 'lib' or not start <= offset < end:
                 continue
             fields = [field.strip() for field in (name or '').split(',')]
-            if len(fields) != 3 or fields[-1] != '.text' or fields[0] == 'librsp':
+            if len(fields) != 3 or fields[-1] != '.text':
                 continue
             following = next((s for s, _, _ in entries[pos + 1:] if s > offset), end)
+            if fields[0] == objdiff_rsp.ARCHIVE:
+                # The main range ends inside the second RSP member; only the
+                # part inside the range is counted and compared.
+                owned.append({'start': offset, 'end': min(end, following), 'kind': 'rsp',
+                              'archive': fields[0], 'member': fields[1] + '.o', 'complete': True,
+                              'assembly_source': objdiff_rsp.member_source(ROOT, fields[1] + '.o')})
+                continue
             owned.append({'start': offset, 'end': min(end, following), 'kind': 'sdk',
                           'archive': fields[0], 'member': fields[1] + '.o', 'complete': True})
         for item in partition(start, end, owned, [s for s, _, _ in entries]):
@@ -253,6 +261,10 @@ def prepare_save_layout() -> tuple[list[dict], list[dict]]:
 
 def prepare_camera_tracks() -> tuple[list[dict], list[dict]]:
     return objdiff_data_targets.prepare_camera_tracks(main_private_data.validated_rom(ROOT), output=OUTPUT)
+
+
+def prepare_morph_target() -> tuple[list[dict], list[dict]]:
+    return objdiff_data_targets.prepare_morph_target(main_private_data.validated_rom(ROOT), output=OUTPUT)
 
 
 def prepare_menu_text() -> tuple[list[dict], list[dict]]:
@@ -780,6 +792,7 @@ ASSET_FAMILIES = (
     ('small storage', 'prepare_small_storage'),
     ('save layout', 'prepare_save_layout'),
     ('camera tracks', 'prepare_camera_tracks'),
+    ('morph target', 'prepare_morph_target'),
     ('menu text', 'prepare_menu_text'),
     ('dialogue', 'prepare_dialogue'),
     ('chapter scenes', 'prepare_chapter_scenes'), ('actor sounds', 'prepare_actor_sounds'),
@@ -861,7 +874,7 @@ def prepare(*, fresh: bool = False) -> None:
                for overlay in linked}
     common = digest_files([p for p in (ROOT / 'include').rglob('*') if p.is_file()] + [Path(__file__),
                           ROOT / 'Dockerfile', ROOT / 'scripts/normalize_asm.py', ROOT / 'scripts/objdiff_targets.py',
-                          ROOT / 'scripts/compile_c.py', ROOT / 'scripts/diff.py',
+                          ROOT / 'scripts/compile_c.py', ROOT / 'scripts/diff.py', ROOT / 'scripts/objdiff_rsp.py',
                           ROOT / 'toolchain/tools.lock.json'])
 
     def build_unit(spec):
@@ -875,7 +888,7 @@ def prepare(*, fresh: bool = False) -> None:
         symbol_coverage = objdiff_targets.symbol_coverage(original, target_symbols)
         base_source = ROOT / spec['source'] if spec['kind'] == 'source' else None
         archive = None
-        if spec['kind'] == 'sdk':
+        if spec['kind'] in ('sdk', 'rsp'):
             libdir = 'build/game-libs/us' if spec['overlay'] == 'game' else 'build/us/lib'
             archive = ROOT / libdir / (spec['archive'] + '.a')
         digest = hashlib.sha256((common + target['sha256'] + json.dumps(spec, sort_keys=True)).encode())
@@ -927,6 +940,14 @@ def prepare(*, fresh: bool = False) -> None:
                     unit['complete'] = False
                 else:
                     unit['base_path'] = spec['key'] + '/base.o'
+            elif spec['kind'] == 'rsp':
+                unit['candidate_origin'] = 'actual_archive_member'
+                unit['comparison_copy'] = objdiff_rsp.prepare(
+                    archive, spec['member'], objdiff_targets.origin(spec['overlay']) + spec['start'],
+                    spec['end'] - spec['start'], target_symbols, directory)
+                unit['base_path'] = spec['key'] + '/base.o'
+                unit['source_inputs'] = {spec['assembly_source']: objdiff_targets.sha256(ROOT / spec['assembly_source'])}
+                unit['linked_inputs'] = {archive.relative_to(ROOT).as_posix(): objdiff_targets.sha256(archive)}
             elif archive:
                 result = subprocess.run(['mips-linux-gnu-ar', 'p', str(archive), spec['member']],
                                         cwd=ROOT, capture_output=True, check=True)
@@ -968,7 +989,7 @@ def prepare(*, fresh: bool = False) -> None:
         category = 'sdk' if item['kind'] == 'sdk' else 'project'
         metadata = {'complete': item.get('complete', False),
                     'progress_categories': [item['overlay'], category]}
-        if item['kind'] == 'original_asm':
+        if item['kind'] in ('original_asm', 'rsp'):
             metadata['progress_categories'].append('original_assembly')
         source = item.get('assembly_source') or item.get('source', '')
         if source:
@@ -1000,7 +1021,7 @@ def prepare(*, fresh: bool = False) -> None:
     objdiff_sdk_metadata.repair_vi_candidates(grouped, grouped_config, ROOT, OUTPUT)
     objdiff_sdk_pointers.prepare_candidates(grouped, grouped_config, ROOT, OUTPUT)
     canonical_game_sdk_candidates(grouped, grouped_config)
-    coverage = {'scope': 'US main/game/debugger CPU code, initialized data and all bounded font/flat/indexed asset storage; unassigned ROM regions, CPU archive backing, BSS and RSP excluded',
+    coverage = {'scope': 'US main/game/debugger CPU code, initialized data and all bounded font/flat/indexed asset storage; unassigned ROM regions, CPU archive backing, BSS and RSP excluded, except the 544 RSP bytes inside the main code range',
                 'mapped_code_bytes': sum(u['code_bytes'] for u in built),
                 'expected_code_bytes': sum(u['report_code_bytes'] for u in built),
                 'excluded_zero_bytes': sum(u['excluded_zero_bytes'] for u in built),

@@ -36,7 +36,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, Vec3f *arg3, Vec3f *arg4,
                    f32 arg5, s16 arg6, u8 arg7, s32 arg8, f32 arg9,
                    u8 arg10, u8 arg11, u8 arg12, s32 arg13) {
-    void *result;
+    ModelEffect *result;
     Game1E30A0Spawn spawn;
     f32 extra[2];
     s32 step;
@@ -116,7 +116,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
     spawn.rate = 0xFF / step;
     result = func_15132A4C(&spawn, 3, 0xFF, 8, arg12, arg13);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x170, extra, sizeof(extra));
+        func_10022EC0((u8 *)(result + 1), extra, sizeof(extra));
     }
     return result;
 }
@@ -153,12 +153,12 @@ void func_151B5E94(Game1E30A0Actor *arg0) {
 /* Call context: func_100111C8: unique active project prototype */
 void func_100111C8(s32, void *);
 
-void func_151B5FCC(void *arg0) {
+void func_151B5FCC(ModelEffect *arg0) {
     s32 temp_v0;
 
-    temp_v0 = *(s32 *)((u8 *)arg0 + 0x88);
+    temp_v0 = arg0->soundHandle;
     if (temp_v0 != 0) {
         func_100111C8(temp_v0 & 0xFFFF, arg0);
-        *(s32 *)((u8 *)arg0 + 0x88) = 0;
+        arg0->soundHandle = 0;
     }
 }

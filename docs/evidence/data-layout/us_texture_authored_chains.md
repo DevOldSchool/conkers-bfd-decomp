@@ -12,6 +12,11 @@ from 25 PNGs, one indexed PNG per mip level. All seven are zlib level-9
 streams; none is a GNU gzip stream, so no pinned-container confirmation is
 needed beyond the normal build.
 
+**Extended 2026-12-23:** ten more chains (10,189 stored bytes), 1971 among
+them, qualify because the stored rows of level 0 measure its width; see the
+[row pitch record](us_texture_row_pitch.md). The text below describes the first
+seven.
+
 ## Credit ruling (maintainer, RULING 6, 2026-12-21)
 
 The eight chains of the flat-ref2 ruling request Q1 may be credited as
@@ -124,7 +129,7 @@ and no generator is called.
   evidence alone.
 - The authored levels cannot be checked against level 0 beyond the image
   review; any change to them rebuilds as long as the PNGs stay valid.
-- 1971 and 1692 (RULING_REQUEST Q2) stay unreconstructed.
+- 1692 (RULING_REQUEST Q2) stays unreconstructed.
 
 ## Validation (research step, host)
 

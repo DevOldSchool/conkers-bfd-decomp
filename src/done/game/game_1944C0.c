@@ -423,24 +423,27 @@ void *func_15167D84(void *arg0, s32 arg1, s32 arg2, s8 arg3, u8 arg4, s32 arg5) 
 }
 
 typedef struct Game1944C0MovingEffect {
-    u8 pad00[0x10];
-    u8 *data;
-    u8 pad14[8];
+    u8 unk_00[0x10];
+    TextureSource *source;
+    s32 unk_14;             // with flag 0x100 the draw function reads a row of D_800A4AC8 (low half) and the argument of func_1513F4E4 (high half); update callbacks use it their own way, see func_15168B44
+    s32 unk_18;
     s16 frame, step;
     s16 x, y, z;
     s16 vx, vz;
-    u8 pad2A[2];
+    u8 unk_2A[2];
     u8 fx, fz, fy;
     s8 callback;
     s16 vy, gravity;
-    u8 pad34[4];
+    s16 scaleX, scaleY;
     s16 lifetime;
     s8 fade;
-    u8 pad3B[4];
+    u8 unk_3B;
+    u8 red, green, blue;
     u8 alpha;
-    u8 pad40[4];
+    u8 env0, env1, env2;
+    u8 unk_43;
     u16 flags;
-    u8 pad46[2];
+    u8 unk_46[2];
     s8 endCallback;
 } Game1944C0MovingEffect;
 
@@ -504,7 +507,7 @@ void func_15167E0C(Game1944C0MovingEffect *arg0) {
         arg0->fz = z;
         speed = arg0->step;
         if (speed != 0) {
-            maximum = (arg0->data[4] << 8) - 1;
+            maximum = (arg0->source->frames << 8) - 1;
             arg0->frame += speed * D_800BE9E4;
             if (maximum < arg0->frame) {
                 flags = arg0->flags;
@@ -552,37 +555,13 @@ void *func_15142CF0(void *, s32, s32, s32, s32, s32, s32, u8 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-typedef struct Game1944C0MovingEffectR42 {
-    u8 pad00[0x10];
-    TextureSource *data;
-    s32 unk14;
-    s32 unk18;
-    s16 frame, step;
-    s16 x, y, z;
-    s16 vx, vz;
-    u8 pad2A[2];
-    u8 fx, fz, fy;
-    s8 callback;
-    s16 vy, gravity;
-    s16 scaleX, scaleY;
-    s16 lifetime;
-    s8 fade;
-    u8 pad3B;
-    u8 red, green, blue;
-    u8 alpha;
-    u8 env0, env1, env2;
-    u8 pad43;
-    u16 flags;
-    u8 pad46[2];
-    s8 endCallback;
-} Game1944C0MovingEffectR42;
 typedef struct Game1944C0DrawParams {
     s16 x, y, z;
     s16 scaleX, scaleY;
     u8 padA[3];
     u8 flags;
 } Game1944C0DrawParams;
-void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
+void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
     u32 texture;
     Game1944C0DrawParams params;
     s32 scale;
@@ -601,12 +580,12 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
 
     params.flags = 0;
     // RULE-EXCEPTION: compiler-deleted tests (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here, so
-    // their wording and position are a guess; other second tests against 0x10000000 (on gdl, arg1 or data) also score 0.
+    // their wording and position are a guess; other second tests against 0x10000000 (on gdl, arg1 or source) also score 0.
     // Without the first, gdl loses $s1 at 0x1516811C sw $s1,0x38($sp) (score 2553); without the second, 0x1516813C
     // lui $v1,0x1000 leaves the entry block for the compare it feeds at 0x15168190 (score 535)
     if (gdl != NULL) {
     }
-    if (arg1->data->image.id < 0x10000000U) {
+    if (arg1->source->image.id < 0x10000000U) {
     }
     if (arg1->flags & 4) {
         params.flags = 1;
@@ -617,26 +596,26 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here, so its
     // wording and position are a guess; without it 0x15168140 addiu $t3,$zero,1 takes $t2 and the later temporaries are
     // numbered one lower (score 745), as with the empty test in func_15167C58
-    if (arg1->data->format == 5 || arg1->data->format == 3) {
+    if (arg1->source->format == 5 || arg1->source->format == 3) {
     }
     {
         u32 table;
 
         changed = 1;
-        table = arg1->data->image.id;
+        table = arg1->source->image.id;
         if (table < 0x10000000U) {
             texture = table;
         } else {
             texture = ((u32 *)table)[arg1->frame >> 8];
         }
-        gdl = (void *)func_15142E24((s32)gdl, arg1->data, arg1->frame << 8, 2, 0x100, 0x100, texture, 5, (s32)&params, &changed, 3);
+        gdl = (void *)func_15142E24((s32)gdl, arg1->source, arg1->frame << 8, 2, 0x100, 0x100, texture, 5, (s32)&params, &changed, 3);
     }
     params.x = arg1->x;
     params.y = arg1->y;
     params.z = arg1->z;
     scale = arg1->scaleX;
     if (scale < 0) {
-        angle = fabsf(D_800DBFF0[arg2].viewYaw + (arg1->unk18 & 0xFF) * 1.40625f);
+        angle = fabsf(D_800DBFF0[arg2].viewYaw + (arg1->unk_18 & 0xFF) * 1.40625f);
         while (angle >= 360.0f) {
             angle -= 360.0f;
         }
@@ -668,10 +647,10 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
         u8 mode;
         u8 kind;
 
-        // Low half of unk14, paired with the high half below. The store to a u8 makes the mask redundant and the compiler
+        // Low half of unk_14, paired with the high half below. The store to a u8 makes the mask redundant and the compiler
         // deletes it, but it takes a temporary: without it 0x151683A4 and $t1,$v0,$at takes $t9 (score 385)
-        mode = arg1->unk14 & 0xFFFF;
-        kind = (arg1->unk14 & 0xFFFF0000) >> 16;
+        mode = arg1->unk_14 & 0xFFFF;
+        kind = (arg1->unk_14 & 0xFFFF0000) >> 16;
         gdl = func_15142B7C(gdl, G_ZBUFFER | G_SHADE, 0);
         gdl = func_1513F4E4(gdl, kind, &changed);
         cycle = (arg1->flags & 0x200) ? G_CYC_2CYCLE : 0;
@@ -679,7 +658,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
     } else {
         s32 type;
 
-        type = arg1->data->format;
+        type = arg1->source->format;
         if (type != 5) {
             gdl = func_1513F4E4(gdl, 13, &changed);
             gdl = func_15142FBC(gdl, D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
@@ -707,11 +686,11 @@ void *func_15168118(void *gdl, Game1944C0MovingEffectR42 *arg1, s16 arg2) {
         envRed = arg1->env0;
         envGreen = arg1->env1;
         envBlue = arg1->env2;
-    } else if ((u8 *)arg1->data == D_800907FC) {
+    } else if ((u8 *)arg1->source == D_800907FC) {
         envRed = 0x80;
         envGreen = 0x80;
         envBlue = 0xFF;
-    } else if ((u8 *)arg1->data == D_8009053C) {
+    } else if ((u8 *)arg1->source == D_8009053C) {
         envRed = 0xFF;
         envGreen = 0xFF;
         envBlue = 0xFF;
@@ -918,37 +897,24 @@ void func_15168B10(void *arg0, s32 arg1) {
     func_15168A9C(arg0);
     func_15168A4C(arg0, arg1);
 }
-/*
- * The effect of Game1944C0MovingEffect as entry 2 of D_8008C9C8 sees it: the low half of `timing` counts the calls before
- * the fade, the high half is subtracted from alpha per call after that.
- */
-typedef struct Game1944C0FadingEffect {
-    u8 pad0[0x14];
-    s32 timing;
-    u8 pad18[0x20];
-    s16 lifetime;
-    u8 pad3A[5];
-    u8 alpha;
-} Game1944C0FadingEffect;
-
-void func_15168B44(void *arg0) {
-    Game1944C0FadingEffect *effect = arg0;
+/* Update callback that counts down the low half of unk_14, then subtracts the high half from alpha on every call. */
+void func_15168B44(Game1944C0MovingEffect *arg0) {
     u16 calls;
 
-    calls = effect->timing & 0xFFFF;
+    calls = arg0->unk_14 & 0xFFFF;
     if (calls != 0) {
         calls--;
-        effect->lifetime = 30;
-        effect->timing &= 0xFFFF0000;
-        effect->timing |= calls;
+        arg0->lifetime = 30;
+        arg0->unk_14 &= 0xFFFF0000;
+        arg0->unk_14 |= calls;
     } else {
-        u16 step = effect->timing >> 16;
+        u16 step = arg0->unk_14 >> 16;
 
-        if (step < effect->alpha) {
-            effect->alpha -= step;
-            effect->lifetime = 30;
+        if (step < arg0->alpha) {
+            arg0->alpha -= step;
+            arg0->lifetime = 30;
         } else {
-            effect->lifetime = 0;
+            arg0->lifetime = 0;
         }
     }
 }
@@ -1313,9 +1279,9 @@ void func_15169850(void *arg0, u8 arg1, s32 *arg2, u8 *arg3, u8 *arg4) {
  * inside D_8008CA4C and keep their extern.
  */
 void func_15167C58(s32, Game1944C0RenderInput *, s32);
-struct Game1944C0MovingEffectR42;
-struct Game182140Sprite;
-void *func_15168118(void *, struct Game1944C0MovingEffectR42 *, s16);
+struct Game1944C0MovingEffect;
+struct ScreenEffect;
+void *func_15168118(void *, struct Game1944C0MovingEffect *, s16);
 /* Draw callbacks of other units: game_functions.h has no Gfx type. */
 Gfx *func_150C56A4(Gfx *, void *, s16);
 Gfx *func_150C8DB8(Gfx *, void *, s16);
@@ -1323,7 +1289,7 @@ Gfx *func_150E28DC(Gfx *, struct Game10EF60Effect *, s16);
 Gfx *func_151067B8(Gfx *, u8 *, s16);
 Gfx *func_1513CBF0(Gfx *, struct Game169510DrawOwner *, s16);
 Gfx *func_1513DB00(Gfx *, struct Game169510Effect *, s16);
-Gfx *func_15154D80(Gfx *, struct Game182140Sprite *, s16);
+Gfx *func_15154D80(Gfx *, struct ScreenEffect *, s16);
 Gfx *func_15155CFC(Gfx *, struct Game182C30Effect *, s16);
 Gfx *func_15157420(Gfx *, struct Game1844C0RenderActor *, s16);
 Gfx *func_15166268(Gfx *, u8 *, s32);

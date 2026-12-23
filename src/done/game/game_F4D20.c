@@ -10,7 +10,7 @@
 
 void func_1511650C(void *, s32, s32, f32);
 
-void func_150C7870(void *arg0) {
+void func_150C7870(PlacedObject *arg0) {
     if (!(D_800D2E4C[0xA] & 8)) {
         if (!(D_800DBEF4->state & 4)) {
             func_1511650C(arg0, 1, 0x353, 1000.0f);
@@ -39,7 +39,7 @@ void func_150C7930(PlacedObject *arg0) {
     arg0->settings.w = temp_v0->settings.w & 0xFFFF0000;
     func_151150BC(arg0);
 }
-void func_15116110(void *);
+void func_15116110(PlacedObject *);
 
 void func_150C7968(PlacedObject *arg0) {
     PlacedObject *var_v0;

@@ -180,13 +180,6 @@ typedef struct Game1D6570Preset {
     const void *data;
 } Game1D6570Preset;
 
-typedef struct Game1D6570LightHeader {
-    u8 flags, kind;
-    s16 duration;
-    u8 channel;
-} Game1D6570LightHeader;
-
-s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
 extern Game1D6570Preset D_8008F9AC[];
 
 void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
@@ -194,7 +187,7 @@ void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
     Game1D6570Descriptor descriptor;
     s32 result;
     s32 flag0;
-    Game1D6570LightHeader light;
+    LightSettings light;
     s32 position[3];
     s32 flag1;
     Game1D6570Emitter *emitter;
@@ -231,9 +224,9 @@ void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
         }
         if (arg0 & 4) {
             light.flags = (arg6 == -1 ? 0 : 1) | 2;
-            light.kind = 2;
-            light.duration = arg6 == -1 ? 300 : arg6;
-            light.channel = D_8008F9AC[arg1].fieldB;
+            light.updateCallback = 2;
+            light.timer = arg6 == -1 ? 300 : arg6;
+            light.callbackSet = D_8008F9AC[arg1].fieldB;
             if (arg3 != 0) {
                 position[0] = arg3[0];
                 position[1] = arg3[1];
@@ -243,7 +236,7 @@ void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
                 position[1] = ((s16 *)arg2)[1];
                 position[2] = ((s16 *)arg2)[2];
             }
-            func_1516284C(&light.flags, position, D_8008F9AC[arg1].field8, D_8008F9AC[arg1].field9,
+            func_1516284C(&light, position, D_8008F9AC[arg1].field8, D_8008F9AC[arg1].field9,
                 D_8008F9AC[arg1].fieldA, 255, 0, 0, D_8008F9AC[arg1].fieldC, 255, 1);
         }
     }

@@ -175,7 +175,7 @@ typedef struct CharacterFlamethrowerState {
     f32 unk_13C;
     f32 unk140;
     f32 texture144;
-    void *unk148;
+    LightEffect *unk148;
     f32 spacing;
     u8 flags150;
     s8 unk_151;
@@ -212,7 +212,8 @@ typedef struct CharacterFlamethrowerActor {
 } CharacterFlamethrowerActor;
 
 typedef struct CharacterFlamethrowerContext {
-    char pad0[0x38];
+    LightEffect light;
+    f32 values[8];
     CharacterFlamethrowerActor *actor;
 } CharacterFlamethrowerContext;
 
@@ -563,7 +564,7 @@ CharacterFlamethrowerPanel *func_15195DD4(s32 arg0, s32 arg1, s32 arg2, s32 arg3
 
 
 CharacterFlamethrowerPanel *func_15195FB0(
-    CharacterFlamethrowerDispatch *arg0,
+    PlacedObject *arg0,
     s32 arg1,
     s32 arg2,
     s32 arg3,
@@ -571,7 +572,7 @@ CharacterFlamethrowerPanel *func_15195FB0(
     s32 arg5,
     s32 arg6
 ) {
-    return func_15195DD4(arg0->unk1C, arg1, arg2, arg3, arg4, arg5, arg6);
+    return func_15195DD4((s32)arg0->commands, arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
 void func_15195FF0(s32 arg0, s32 arg1) {
@@ -793,7 +794,7 @@ void *func_15196438(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     s8 kind;
     CharacterFlamethrowerJetSpawn spawn;
     CharacterFlamethrowerJet local;
-    void *result;
+    TrailEffect *result;
     s32 matrix;
     CharacterFlamethrowerJetTemplate *entry;
     CharacterFlamethrowerJet *jet;
@@ -862,8 +863,8 @@ void *func_15196438(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     result = func_15147A80(&spawn, (void *)0x90, 0x24, 2, 2, 2, 0, 0, 0,
                            arg2, arg3);
     if (result != NULL) {
-        jet = *(CharacterFlamethrowerJet **)((u8 *)result + 0x98);
-        func_10022EC0(*(CharacterFlamethrowerJet **)((u8 *)result + 0x98),
+        jet = result->data;
+        func_10022EC0(result->data,
                       &local, 0x90);
         kind = jet->unk7;
         if (kind != -1) {
@@ -2095,7 +2096,7 @@ void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
         packet.acceleration = func_150ADA20() % (u32)(preset->acceleration_range + 1) + preset->acceleration;
         packet.fade = func_150ADA20() % (u32)(preset->fade_range + 1) + preset->fade;
         packet.width = packet.height = func_150ADA20() % (u32)(preset->size_range + 1) + preset->size;
-        func_15167D84(&packet, 0, 0, -1, *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
+        func_15167D84(&packet, 0, 0, -1, arg0->unkC, arg0->unk1);
         state->unk88 -= 1.0f;
     } while (state->unk88 > 1.0f);
 }
@@ -2205,7 +2206,7 @@ typedef struct {
 } CharacterFlamethrowerFullSpawn;
 
 void func_15145EA4(s32 *, s32 *, s32, s32);
-s32 func_1519C09C(s32, f32 *, u8, u8, u8, u8, u8, s32);
+LightEffect *func_1519C09C(s32, f32 *, u8, u8, u8, u8, u8, s32);
 
 void *func_151994B8(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 arg3) {
     CharacterFlamethrowerActor *result;
@@ -2273,7 +2274,7 @@ void *func_151994B8(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 arg
                 D_8008F8A4[initial.seed.initialize](result);
             }
             if (arg1->flags & 1) {
-                state->unk148 = (void *)func_1519C09C((s32)result, spawn.position.values,
+                state->unk148 = func_1519C09C((s32)result, spawn.position.values,
                                    arg1->red, arg1->green, arg1->blue, arg1->alpha,
                                    arg2, arg3);
             } else {
@@ -2354,18 +2355,6 @@ typedef struct CharacterFlamethrowerMovingPoint {
     f32 texture;
 } CharacterFlamethrowerMovingPoint;
 
-typedef struct CharacterFlamethrowerShortPosition {
-    u8 pad0[0xE];
-    s16 x;
-    s16 y;
-    s16 z;
-} CharacterFlamethrowerShortPosition;
-
-typedef struct CharacterFlamethrowerAttachment {
-    u8 pad0[0x14];
-    CharacterFlamethrowerShortPosition *position;
-} CharacterFlamethrowerAttachment;
-
 extern s32 (*D_8008F8C4[])(CharacterFlamethrowerActor *);
 extern void (*D_8008F8BC[])(CharacterFlamethrowerActor *);
 void func_1519BE1C(Vec3f *, Vec3f *, f32, f32);
@@ -2375,7 +2364,7 @@ s32 func_15199A10(CharacterFlamethrowerActor *arg0) {
     s32 index;
     CharacterFlamethrowerState *state;
     u8 *points;
-    CharacterFlamethrowerShortPosition *position;
+    PointLight *light;
     CharacterFlamethrowerMovingPoint *head;
 
     state = arg0->state;
@@ -2400,14 +2389,14 @@ s32 func_15199A10(CharacterFlamethrowerActor *arg0) {
         } while (index != arg0->point_index);
     }
     {
-        CharacterFlamethrowerAttachment *attachment = (CharacterFlamethrowerAttachment *)state->unk148;
+        LightEffect *attachment = state->unk148;
         if ((attachment != 0) && (arg0->unk2C >= 2)) {
             s32 idx = arg0->point_index;
-            position = attachment->position;
+            light = attachment->light;
             head = (CharacterFlamethrowerMovingPoint *)(idx * 0x28 + points);
-            position->x = (s16)(s32)head->position.x;
-            position->y = (s16)(s32)head->position.y;
-            position->z = (s16)(s32)head->position.z;
+            light->position[0] = (s16)(s32)head->position.x;
+            light->position[1] = (s16)(s32)head->position.y;
+            light->position[2] = (s16)(s32)head->position.z;
         }
     }
     if (state->callback38 != -1) {
@@ -3348,20 +3337,12 @@ void func_1519C06C(CharacterFlamethrowerActor *arg0) {
         func_100111C8(temp_a1);
     }
 }
-typedef struct CharacterFlamethrowerLightDescriptor {
-    u8 field0;
-    s8 field1;
-    s16 field2;
-    s8 field4;
-} CharacterFlamethrowerLightDescriptor;
-
 void *func_10022EC0(void *, const void *, u32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-s32 func_1519C09C(s32 arg0, f32 *arg1, u8 arg2, u8 arg3, u8 arg4,
+LightEffect *func_1519C09C(s32 arg0, f32 *arg1, u8 arg2, u8 arg3, u8 arg4,
                  u8 arg5, u8 arg6, s32 arg7) {
-    s32 result;
-    CharacterFlamethrowerLightDescriptor descriptor;
+    LightEffect *result;
+    LightSettings descriptor;
     s32 position[3];
     s32 owner;
     f32 values[8];
@@ -3369,10 +3350,10 @@ s32 func_1519C09C(s32 arg0, f32 *arg1, u8 arg2, u8 arg3, u8 arg4,
     values[0] = 35.0f;
     values[1] = 5.0f;
     owner = arg0;
-    descriptor.field0 = 2;
-    descriptor.field1 = 2;
-    descriptor.field2 = 0x12C;
-    descriptor.field4 = 0x22;
+    descriptor.flags = 2;
+    descriptor.updateCallback = 2;
+    descriptor.timer = 0x12C;
+    descriptor.callbackSet = 0x22;
     values[2] = 110.0f;
     values[3] = 1.0f;
     values[4] = 0.0f;
@@ -3382,20 +3363,20 @@ s32 func_1519C09C(s32 arg0, f32 *arg1, u8 arg2, u8 arg3, u8 arg4,
     position[0] = (s32)arg1[0];
     position[1] = (s32)arg1[1];
     position[2] = (s32)arg1[2];
-    result = func_151602C0((u8 *)&descriptor, position, arg2, arg3, arg4,
+    result = func_151602C0(&descriptor, position, arg2, arg3, arg4,
                           arg5, 0xFF, 0, 0x24, arg6, arg7);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x18, values, 0x20);
-        func_10022EC0((u8 *)result + 0x38, &owner, 4);
+        func_10022EC0(result + 1, values, 0x20);
+        func_10022EC0(&((CharacterFlamethrowerContext *)result)->actor, &owner, 4);
     }
     return result;
 }
-void func_1519C200(CharacterFlamethrowerContext *arg0) {
-    func_1519C258(arg0);
+void func_1519C200(LightEffect *arg0) {
+    func_1519C258((CharacterFlamethrowerContext *)arg0);
     func_151617C4(arg0);
 }
-void func_1519C22C(CharacterFlamethrowerContext *arg0) {
-    func_1519C258(arg0);
+void func_1519C22C(LightEffect *arg0) {
+    func_1519C258((CharacterFlamethrowerContext *)arg0);
     func_151617E4(arg0);
 }
 void func_1519C258(CharacterFlamethrowerContext *arg0) {

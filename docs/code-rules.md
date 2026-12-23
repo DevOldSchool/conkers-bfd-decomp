@@ -24,7 +24,7 @@ rules** (the subset that `./conker rules` passes).
 | rule | requirement | what the checker flags |
 | --- | --- | --- |
 | R1 | One type name, one definition: the same type name must not have conflicting definitions. A type used by one unit may stay at the top of that unit. | The same type name defined with different bodies in two files, used by the function. Identical copies are not flagged; they are left to the R1 cleanup pass. |
-| R2 | Each global is declared `extern` once, in a header, and defined in its owning unit. A unit may keep an `extern` when its struct type and the global are used by that unit only. New `extern`s follow the R2 rulings under Rule changes. | A global the unit declares `extern` at file scope that the function uses, or a block-scope `extern` in the function itself. A file-scope `extern` is accepted, and counted on a line of its own, when the checker has [verified](#externs-with-a-private-type-r2) that its type and the global are private to the unit. |
+| R2 | Each global is declared `extern` once, in a header, and defined in its owning unit. A unit may keep an `extern` when its struct type, or its callback type with a struct of the unit in the signature, and the global are used by that unit only. New `extern`s follow the R2 rulings under Rule changes. | A global the unit declares `extern` at file scope that the function uses, or a block-scope `extern` in the function itself. A file-scope `extern` is accepted, and counted on a line of its own, when the checker has [verified](#externs-with-a-private-type-r2) that its type and the global are private to the unit. |
 | R4 | Access goes through typed members, not fixed offsets. | A constant added to a byte-pointer cast (`(u8 *)arg0 + 0x58`, `(u8 *)&D_x + 4`), a byte-pointer cast indexed by a constant (`((u8 *)arg0)[0x58]`), or a pointer cast of a byte pointer plus a constant (`*(s32 *)(arg0 + 0x2C)`). A byte view of a plain scalar inside its own size is exempt (`((u8 *)&word)[3]` for a 32-bit `word`); pointers, arrays and offsets past the scalar's size are not. |
 | R17 | No fake code: nothing that exists only to steer the compiler. | `volatile` on parameters, locals, casts or members without a `// volatile: <evidence>` note on the same line (only a `volatile` inside a cast of a literal or KSEG1 hardware address is exempt; a volatile member counts where it is accessed through the struct that declares it, or by member name where the access's base type cannot be resolved, as in `(*pp)->m` or `a->b->m`), empty `if`/`else` blocks, bare `;` statements, `do { } while (0)` in a body, self-assignment, `+ 0` and `* 1` (zero offsets inside casts are reported as R4, and stride indexing such as `k * 3 + 0` is exempt). An empty `if` and a self-assignment are exempt when a `// rom-evidence: <what the ROM does>` note sits on the same line or the line above (see the 2026-12-17 ruling under Rule changes). |
 | R18 | No assembly bodies. | `asm`, `__asm`, `__asm__` in a C body. GLOBAL_ASM functions are unmatched, not graded. |
@@ -60,7 +60,7 @@ These never block a match; they list open readability work.
 | Byte gates | `./conker build` (full ROM, main and debugger) and `./conker game-build` (game overlay); `verify-batch` for function batches. |
 | Rule checker | `./conker rules` |
 | Globals | Globals that matched C uses are declared in `include/globals.h`, maintained by `./conker hoist-externs`. Units that define storage of their own (file-scope variables or `static` locals) include it too. **Ruling of 2026-12-23:** such a unit is excluded only when the byte gates show that the header moves its storage; it then carries a `hoist-externs: leave` comment with the reason, and its `extern`s stay local as R2 work. |
-| Rule changes | Padding members (`pad*`) are advisory R27 rather than R17, because they name untouched ranges, the honest form R27 allows; `--strict-padding` restores R17. R2 is not relaxed: no surviving source shows the original declared externs in units. **R2 ruling for new `extern`s:** when the global's owning module is clear, adding its `extern` to that module's header is a pre-approved shared change, as long as the edit only adds the declaration; it still goes through `finish` / the byte gates as usual. Until modules have their own headers, that header is `include/globals.h`. Otherwise a unit-local `extern` is allowed and recorded as R2 debt for the R2 cleanup pass, which `./conker hoist-externs` runs. **R2 ruling of 2026-12-23:** a unit may keep an `extern` whose struct type only that unit uses; the checker must verify it (see [Externs with a private type](#externs-with-a-private-type-r2)). Never move, rename or copy a type to make an `extern` qualify: two units that describe one global with two private types are a conflict to settle, not two exceptions. **R17 ruling of 2026-12-17:** an empty `if` whose test (and any call in it) the ROM really performs, and a self-assignment whose reload and store the ROM really performs, are accepted with a `// rom-evidence:` note naming the ROM instructions; `|= 0`, `if (1)` and other code-neutral forms stay R17. **R17 ruling of 2026-12-23:** `volatile` with a `// volatile:` note naming the ROM addresses is accepted in `func_80004074`, `func_8000FA64`, `func_150C5F40` and `func_150C6870`, where the ROM stores a value and loads it back, or loads one word twice; besides these and the write-only results in `game_33990.c` (ruling of 2026-12-17) every function needs its own ruling; the checker only looks for the note. In `func_1515FB70` a `// rom-evidence:` note is accepted although the ROM performs only half of the empty test. `func_150428D4` may keep a test the compiler deletes, because a sibling runs the same test. `func_1506E46C` reuses a variable without ROM evidence and stays `MATCH-PENDING`. |
+| Rule changes | Padding members (`pad*`) are advisory R27 rather than R17, because they name untouched ranges, the honest form R27 allows; `--strict-padding` restores R17. R2 is not relaxed: no surviving source shows the original declared externs in units. **R2 ruling for new `extern`s:** when the global's owning module is clear, adding its `extern` to that module's header is a pre-approved shared change, as long as the edit only adds the declaration; it still goes through `finish` / the byte gates as usual. Until modules have their own headers, that header is `include/globals.h`. Otherwise a unit-local `extern` is allowed and recorded as R2 debt for the R2 cleanup pass, which `./conker hoist-externs` runs. **R2 ruling of 2026-12-23:** a unit may keep an `extern` whose struct type only that unit uses; the checker must verify it (see [Externs with a private type](#externs-with-a-private-type-r2)). Never move, rename or copy a type to make an `extern` qualify: two units that describe one global with two private types are a conflict to settle, not two exceptions. **Later R2 rulings of 2026-12-23:** the same holds for an `extern` whose type is a callback type private to the unit, only when the callback's signature names a private struct of that unit; a struct around a single scalar stays refused, and an `extern` inside a function body stays a finding. **R17 ruling of 2026-12-17:** an empty `if` whose test (and any call in it) the ROM really performs, and a self-assignment whose reload and store the ROM really performs, are accepted with a `// rom-evidence:` note naming the ROM instructions; `|= 0`, `if (1)` and other code-neutral forms stay R17. **R17 ruling of 2026-12-23:** `volatile` with a `// volatile:` note naming the ROM addresses is accepted in `func_80004074`, `func_8000FA64`, `func_150C5F40` and `func_150C6870`, where the ROM stores a value and loads it back, or loads one word twice; besides these and the write-only results in `game_33990.c` (ruling of 2026-12-17) every function needs its own ruling; the checker only looks for the note. In `func_1515FB70` a `// rom-evidence:` note is accepted although the ROM performs only half of the empty test. `func_150428D4` may keep a test the compiler deletes, because a sibling runs the same test. `func_1506E46C` reuses a variable without ROM evidence and stays `MATCH-PENDING`. |
 | Tooling | New standalone tools are written in C where practical (as `tools/rules/rules_check.c` is); the existing Python tooling stays. |
 
 ## Naming
@@ -119,17 +119,19 @@ the host has none. `--fail-on-pending` exits 1 when any function is
 ## Externs with a private type (R2)
 
 By the ruling of 2026-12-23 an `extern` may stay in its unit when its struct
-type is used by that unit only. The checker accepts one only when it has
-verified all of this from the files it reads:
+type is used by that unit only. A later ruling of the same day adds callback
+types, described after the list. The checker accepts an `extern` only when it
+has verified all of this from the files it reads:
 
 - It has read every `.c` and `.h` file of `src/` and `include/`. A run over part
-  of `src/` accepts nothing. SDK headers under `lib/` are not read.
+  of `src/` accepts nothing. SDK headers and library sources under `lib/` are
+  not read.
 - The declared type is a struct or union whose body stands at file scope in
   the same `.c` file, named directly or through typedefs of that file, or a
-  pointer to or an array of one. Scalars, enums, functions, function pointers
-  and types from headers do not qualify.
-- The struct is not another type in disguise: a wrapper around one scalar or
-  one type from elsewhere, a union of members of one type, or a copy of a
+  pointer to or an array of one. Scalars, enums, functions and types from
+  headers do not qualify; for function pointers see below.
+- The struct is not another type in disguise: a wrapper around one scalar, one
+  pointer or one type that another file names, a union of members of one type, or a copy of a
   header's type with the same member types and names. A struct around an array
   of several elements, such as `{ s32 values[4]; }`, does qualify.
 - No other file names the type, its tag or a typedef on the way to it.
@@ -138,6 +140,10 @@ verified all of this from the files it reads:
   or defines. The checker works with the least size it can prove: an array whose
   bound is missing or not one plain number counts as one element, and a type it
   cannot size counts as nothing.
+- The address of the global is known. A name that does not state one is refused,
+  because it cannot be compared with the others.
+- No `name = 0x...;` line of `config/game/us-sdk.ld` gives a symbol an address
+  inside the global: the libraries use those symbols.
 - The unit declares the global `extern` once, at file scope, and no macro of the
   unit replaces it or the type. The unit may also define the global.
 - No file pastes tokens with `##`, which could build the name.
@@ -146,11 +152,29 @@ A file names a word when the word stands anywhere in it outside a comment, also
 in code the preprocessor drops, so a second unit that starts to use the global
 or the type brings the finding back. The generated assembly of a `GLOBAL_ASM`
 function counts for its unit when it is there; the summary says how many of
-these files were not. Other assembly is not read.
+these files were not. Other assembly is not read, and a name in another file
+whose address is not known cannot be compared by address.
+
+**Callback types.** An `extern` whose type is a callback type of the unit is
+accepted under the same conditions, with the callback type in the place of the
+struct, when the signature names a private struct of that unit:
+
+- The callback type is a typedef of the form `typedef R (*Name)(P, ...);` in
+  the same `.c` file, used directly, through further typedefs, or as a pointer
+  to or an array of it. A function pointer written out in the `extern` line and
+  a function typedef (`typedef R Name(P);`) do not qualify.
+- The return type or at least one parameter is a struct or union of that file,
+  or a pointer to one, that meets the conditions above: its body stands at file
+  scope there, before the callback type, no other file names it, and it is no
+  type in disguise. A parameter that is itself a function or a function pointer,
+  or that holds a struct body, does not count.
+- No other file names the callback type. A signature of scalars, `void *` or
+  shared types does not qualify, whoever else uses it.
 
 The summary counts the accepted externs, and `./conker rules --accepted` lists
-them, with the header type that has the same member types under other names, if
-there is one: use that type when it describes the same thing. A refused extern
+them, each callback one with its type, and each with the header type that has
+the same member types as its struct under other names, if there is one: use
+that type when it describes the same thing. A refused extern
 says why at the end of its finding. The checker cannot see two more things, so
 a reader must: whether two units have private types of the same shape that
 describe the same kind of object, and whether one unit describes one object

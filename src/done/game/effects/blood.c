@@ -136,12 +136,12 @@ s32 func_15134070(void *arg0) {
         return 0x63;
     }
 }
-s32 func_1513416C(void *arg0) {
+s32 func_1513416C(QuadEffect *arg0) {
     short temp_v0;
 
-    temp_v0 = *(short *)((char *)arg0 + 0x1C);
+    temp_v0 = arg0->timer;
     if (temp_v0 < 0x20) {
-        *(char *)((char *)arg0 + 0x28) = (char)(temp_v0 * 8);
+        arg0->alpha = (char)(temp_v0 * 8);
     }
     return 1;
 }
@@ -894,7 +894,7 @@ extern Blood356D4Kinds D_80089BA0;
 extern Blood356D4Kinds D_80089BA8;
 
 void *func_151356D4(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, u8 arg10, s32 arg11) {
-    void *result;
+    ScreenEffect *result;
     Blood356D4Particle particle;
     Blood356D4Motion motion;
     Blood356D4Kinds kinds;
@@ -943,7 +943,7 @@ void *func_151356D4(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 a
     particle.endAlpha = arg5;
     result = func_1515548C(&particle, 3, (s32)&data, 1, 0x18, arg10, arg11);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x70, &motion, 0x18);
+        func_10022EC0(result + 1, &motion, 0x18);
         scale = (particle.width + particle.height) * 0.5f;
         count = (func_150ADA68() * 300.0f + 100.0f) * arg1 * 0.001f;
         spark.lifetime = 0x32;
@@ -1016,22 +1016,22 @@ typedef struct {
     f32 spinScale;
 } Blood135BF8Motion;
 
-s32 func_15135BF8(u8 *arg0) {
+s32 func_15135BF8(ScreenEffect *arg0) {
     s32 inBounds = 1;
     Blood135BF8Motion *motion;
 
-    motion = (Blood135BF8Motion *)(arg0 + 0x70);
+    motion = (Blood135BF8Motion *)(arg0 + 1);
     if (motion->timer > 0) {
         motion->timer -= D_800BE9E4;
-        *(f32 *)(arg0 + 0x10) += motion->velocity.x * D_800BE9A4;
-        *(f32 *)(arg0 + 0x14) += motion->velocity.y * D_800BE9A4;
-        *(f32 *)(arg0 + 0x18) += motion->spin * D_800BE9A4;
-        *(f32 *)(arg0 + 0x1C) += motion->spin * D_800BE9A4;
+        arg0->x += motion->velocity.x * D_800BE9A4;
+        arg0->y += motion->velocity.y * D_800BE9A4;
+        arg0->halfWidth += motion->spin * D_800BE9A4;
+        arg0->halfHeight += motion->spin * D_800BE9A4;
     } else {
         Blood135BF8Vec2 average;
 
         average = motion->velocity;
-        *(f32 *)(arg0 + 0x14) += motion->velocity.y * D_800BE9A4 +
+        arg0->y += motion->velocity.y * D_800BE9A4 +
                                  motion->gravity * D_800BE9A4 * D_800BE9A4 * 0.5f;
         motion->velocity.y += motion->gravity * D_800BE9A4;
         average.x += motion->velocity.x;
@@ -1041,12 +1041,12 @@ s32 func_15135BF8(u8 *arg0) {
         {
             f32 spin = fabsf(average.x) * motion->spinScale;
 
-            *(f32 *)(arg0 + 0x18) += spin * D_800BE9A4;
-            *(f32 *)(arg0 + 0x1C) += spin * D_800BE9A4;
+            arg0->halfWidth += spin * D_800BE9A4;
+            arg0->halfHeight += spin * D_800BE9A4;
         }
     }
-    if (*(f32 *)(arg0 + 0x10) > 200.0f || *(f32 *)(arg0 + 0x10) < -200.0f ||
-        *(f32 *)(arg0 + 0x14) > 200.0f || *(f32 *)(arg0 + 0x14) < -200.0f) {
+    if (arg0->x > 200.0f || arg0->x < -200.0f ||
+        arg0->y > 200.0f || arg0->y < -200.0f) {
         inBounds = 0;
     }
     return inBounds;
@@ -2392,7 +2392,7 @@ void func_15138E98(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
     {
         BloodParticlePacket burst;
         u8 tag[1];
-        void *result;
+        ModelEffect *result;
         u8 i;
         u8 mask;
 
@@ -2441,7 +2441,7 @@ void func_15138E98(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
             burst.field56 = D_800A4168[i];
             result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, arg5);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0x170, tag, 1);
+                func_10022EC0((u8 *)(result + 1), tag, 1);
             }
         }
     }
@@ -2603,7 +2603,7 @@ void func_15139768(Blood1380B4State *arg0, f32 *arg1, f32 arg2, void *arg3, u8 a
     {
         BloodParticlePacket burst;
         u8 tag[1];
-        void *result;
+        ModelEffect *result;
         u8 i;
         u8 mask;
 
@@ -2650,7 +2650,7 @@ void func_15139768(Blood1380B4State *arg0, f32 *arg1, f32 arg2, void *arg3, u8 a
                 burst.field56 = D_800A41C8[i];
                 result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, arg5);
                 if (result != NULL) {
-                    func_10022EC0((u8 *)result + 0x170, tag, 1);
+                    func_10022EC0((u8 *)(result + 1), tag, 1);
                 }
             }
         }
@@ -2735,7 +2735,7 @@ void func_15139D74(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
     {
         BloodParticlePacket burst;
         u8 tag[1];
-        void *result;
+        ModelEffect *result;
         u8 i;
         u8 mask;
 
@@ -2784,7 +2784,7 @@ void func_15139D74(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
             burst.field56 = D_800A421C[i];
             result = func_15132A4C(&burst, 3, 0xFF, 1, arg3, arg4);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0x170, tag, 1);
+                func_10022EC0((u8 *)(result + 1), tag, 1);
             }
         }
     }
@@ -3054,7 +3054,7 @@ void func_1513A6E0(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
     {
         BloodParticlePacket burst;
         u8 tag[1];
-        void *result;
+        ModelEffect *result;
         u8 i;
         u8 mask;
 
@@ -3103,7 +3103,7 @@ void func_1513A6E0(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
             burst.field56 = D_800A4280[i];
             result = func_15132A4C(&burst, 3, 0xFF, 1, arg3, arg4);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0x170, tag, 1);
+                func_10022EC0((u8 *)(result + 1), tag, 1);
             }
         }
     }
@@ -3177,7 +3177,7 @@ void func_1513ABB8(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
     {
         BloodParticlePacket burst;
         u8 tag[1];
-        void *result;
+        ModelEffect *result;
         u8 i;
         u8 mask;
 
@@ -3226,7 +3226,7 @@ void func_1513ABB8(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
             burst.field56 = D_800A42D4[arg2][i];
             result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, arg5);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0x170, tag, 1);
+                func_10022EC0((u8 *)(result + 1), tag, 1);
             }
         }
     }
@@ -3362,12 +3362,12 @@ void func_1513B0F8(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
     spawn.field74 = 0x15;
     for (i = 0, mask = 1; i < 2; i++, mask <<= 1) {
         if (D_800A4324[index] & mask) {
-            void *particle;
+            ModelEffect *particle;
 
             spawn.field56 = D_800A4328[i];
             particle = func_15132A4C(&spawn, 3, 0xFF, 1, arg3, arg4);
             if (particle != NULL) {
-                func_10022EC0((u8 *)particle + 0x170, &tag, 1);
+                func_10022EC0((u8 *)(particle + 1), &tag, 1);
             }
         }
     }

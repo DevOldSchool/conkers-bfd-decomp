@@ -126,14 +126,14 @@ void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 void *func_151303BC(void *, u8, s32);
 
-void func_1515B21C(void *arg0) {
+void func_1515B21C(TimedEffect *arg0) {
     GameB21CEmitter *emitter;
 
-    emitter = (GameB21CEmitter *)((u8 *)arg0 + 0x28);
+    emitter = (GameB21CEmitter *)(arg0 + 1);
     emitter->count += emitter->rate * D_800BE9A4;
     if (emitter->count > 1.0f) {
         GameB21CParticle particle;
-        GameB21CMotion motion;
+    GameB21CMotion motion;
         void *result;
 
         particle.kind = 0x2F;
@@ -244,7 +244,7 @@ typedef struct {
 void func_1515B674(s16 arg0) {
     s16 count;
     Game188440Particle particle;
-    void *result;
+    ScreenEffect *result;
     Game188440Motion motion;
 
     count = (func_150ADA20() % 1U) + 10;
@@ -287,7 +287,7 @@ void func_1515B674(s16 arg0) {
         if (func_150ADA20() & 1) particle.flags |= 4;
         result = func_1515548C(&particle, 2, 0, 0, 0x18, 255, 1);
         if (result != 0) {
-            func_10022EC0((u8 *)result + 0x70, &motion, 0x18);
+            func_10022EC0(result + 1, &motion, 0x18);
         }
     }
 }
@@ -296,25 +296,14 @@ void func_1515AF90(s16 arg0);
 void func_1515B5F4(s16 arg0);
 void func_1515B674(s16 arg0);
 
-s32 func_1515B994(void *arg0) {
-    typedef struct {
-        u8 pad0[0x14];
-        f32 y;
-        u8 pad18[4];
-        f32 halfHeight;
-        u8 pad20[0x54];
-        f32 acceleration;
-        f32 velocity;
-        f32 base;
-        f32 scale;
-    } Game188440MovingPicture;
-    Game188440MovingPicture *motion = arg0;
+s32 func_1515B994(ScreenEffect *arg0) {
+        Game188440Motion *motion = (Game188440Motion *)(arg0 + 1);
     f32 previous;
 
     previous = motion->velocity;
-    motion->y += previous * D_800BE9A4 + 0.5f * motion->acceleration * D_800BE9A4;
+    arg0->y += previous * D_800BE9A4 + 0.5f * motion->acceleration * D_800BE9A4;
     motion->velocity = motion->velocity + motion->acceleration * D_800BE9A4;
-    motion->halfHeight = motion->base + motion->scale * (motion->velocity + previous) * 0.5f;
+    arg0->halfHeight = motion->base + motion->scale * (motion->velocity + previous) * 0.5f;
     return 1;
 }
 void func_1515BA10(s32 arg0) {
