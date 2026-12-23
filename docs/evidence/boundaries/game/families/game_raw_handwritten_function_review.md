@@ -19,9 +19,9 @@ produce. A routine with no marker stays `raw_asm`, however odd its unit.
 | D | 64-bit integer instruction (`ld`, `sd`, `ldl`, `dsll`, `dsrl32`, `daddiu`, `dmult`, ...) | Not emitted under `-mips2`. IDO does emit them under `-mips3 -32` (libultra's `ll.c`); no GAME unit is built that way, so D alone shows only that the routine is outside the uniform GAME flags. |
 | S | `syscall` | No C construct produces it. |
 | X | Exit that is not `jr $ra`: a tail `j` or branch into another registered routine, fall-through into the next entry, or an indirect `jr` through a register that no compiler jump table loaded | IDO ends every function with `jr $ra` and keeps branches inside the function. |
-| J | Absolute `j` to a label inside the routine (the disassembler names each target as an interior `func_` entry) | IDO emits PC-relative branches for control flow inside a function. |
+| J | Absolute `j` to a label inside the routine (the disassembler names each target as an interior `func_` entry) | IDO emits PC-relative branches for control flow inside a function. GCC 2.7.2 emits `j` for loops, so J excludes IDO only. |
 | R | Register contract outside o32: a `$t`, `$v`, `$at`, `$s` or FP register read with no definition on a path from the entry; a value left in a `$t` register for the next routine; a caller-saved register kept live across a `jal`; a callee-saved register overwritten without a save | o32 passes arguments in `$a0`-`$a3`, `$f12`, `$f14` and the stack, returns in `$v0`/`$v1`/`$f0`, and preserves `$s0`-`$s7`, `$fp`, `$f20`-`$f30`. |
-| F | Odd-numbered FP registers used as independent single-precision registers | o32 code generation allocates even FP registers only; the odd ones are the upper halves of doubles. |
+| F | Odd-numbered FP registers used as independent single-precision registers | IDO allocates even FP registers only; the odd ones are the upper halves of doubles. GCC does use odd registers at `-mfp64`, so F excludes IDO only. |
 | K | Stack discipline: a store below `$sp` before the frame is allocated, `$sp` moved in the middle of the body, or `$ra` rewritten to redirect a return | IDO allocates the frame once in the prologue and releases it once before `jr $ra`. |
 | U | Unfilled delay slot directly after a movable instruction | Supporting only; never used alone. |
 
@@ -42,7 +42,7 @@ means the routine qualifies but `verify-original-asm` refused it; see
 
 | Function | Unit | US address | Bytes | Markers found | Verdict | State |
 | --- | --- | --- | ---: | --- | --- | --- |
-| `func_150183D0` | `game_45880` | `0x150183D0` | 304 | J ×2 (`j func_150184B8` at `0x1501847C`, 2 interior targets); `addiu $reg, $zero, 0x0` zeroing (`0x15018430`) where IDO emits `or`; U at `0x1501840C` | handwritten | `original_asm` |
+| `func_150183D0` | `game_45880` | `0x150183D0` | 304 | J ×2 (`j func_150184B8` at `0x1501847C`, 2 interior targets); caller half of `func_15018500`'s private contract (`$a3` stored to its home slot at `0x15018404` for the frameless callee; `$s4`-`$s7` saved though never written here); `addiu $reg, $zero, 0x0` zeroing (`0x15018430`), which 60 matched C functions also contain and is not evidence; U at `0x1501840C` | handwritten | `original_asm` |
 | `func_150A3A70` | `game_D0F20` | `0x150A3A70` | 1364 | T ×15 (`sub` `0x150A3D04`, `sub` `0x150A3D0C`); X: `beqz` to `.L150A4A94` outside the span at `0x150A3A78`; J ×5 (`j func_150A3B20` at `0x150A3B60`, 3 interior targets); interior entries used from outside: `func_150A3BAC`, `func_150A3F5C`; R: reads `$v1`/`$s0`/`$s1`/`$s2`/`$s3`/`$s4`/`$s5`/`$s6`/`$s7`/`$fp`/`$gp` with no definition (first `0x150A3A88`); overwrites `$s0`/`$s1`/`$s2`/`$s3`/`$s4`/`$s5`/`$s6`/`$s7`/`$fp`/`$gp` without saving; K: `$ra` rewritten at `0x150A3AEC` | handwritten | `raw_asm` (cross-span label) |
 | `func_150A3FC4` | `game_D0F20` | `0x150A3FC4` | 1052 | T ×15 (`sub` `0x150A4164`, `sub` `0x150A416C`); D ×4 (`ldl` `0x150A4044`, `ldr` `0x150A4048`); X: `beqz` to `.L150A3FBC` outside the span at `0x150A404C`; `beqz` to `.L150A3FBC` outside the span at `0x150A405C`; J ×2 (`j func_150A40A8` at `0x150A403C`, 2 interior targets); R: reads `$s5`/`$s6`/`$s7`/`$fp` with no definition (first `0x150A3FE8`); overwrites `$s5`/`$s6`/`$s7`/`$fp` without saving; F ×2 (first `0x150A4390`) | handwritten | `raw_asm` (cross-span label) |
 | `func_150A43E0` | `game_D0F20` | `0x150A43E0` | 272 | X: `j func_150A3BAC` at `0x150A44E8`; `beqz` to `.L150A43D8` outside the span at `0x150A43E4`; `beq` to `func_150A3F5C` outside the span at `0x150A4460`; no `jr $ra`; R: reads `$s0`/`$s1`/`$s2`/`$s3`/`$s4`/`$s5`/`$s6`/`$s7`/`$fp`/`$gp` with no definition (first `0x150A43EC`); overwrites `$s0`/`$s1`/`$s2`/`$s3`/`$gp` without saving; leaves `$t2`/`$t3`/`$t4` set and unread (`0x150A4450`); K: `$ra` rewritten at `0x150A4444` | handwritten | `raw_asm` (deferred; cross-span label) |
@@ -101,6 +101,28 @@ means the routine qualifies but `verify-original-asm` refused it; see
 | `func_150ADAF0` | `game_DAFA0` | `0x150ADAF0` | 1936 | T ×11 (`add` `0x150ADE24`, `sub` `0x150ADE30`); D ×4 (`dmult` `0x150AE1C8`, `dsrlv` `0x150AE1D8`); R: `$t2` live across `jal func_150ADA20` at `0x150AE198`; K: `$sp` written 6 times (e.g. `0x150ADFF8`); `$ra` rewritten at `0x150AE158` | handwritten | `original_asm` |
 | `func_150AE280` | `game_DAFA0` | `0x150AE280` | 220 | X: `b .L150AE0AC` at `0x150AE290` branches into the body of `func_150ADAF0`; K: delay slot `or $sp, $t2, $zero` at `0x150AE294` loads `$sp` from `D_800D3858`. **The registered span is mixed**: after two `nop`s an unlabelled routine starts at `0x150AE2A0` with an ordinary o32 prologue (`addiu $sp, $sp, -0x28`, `sw $s0, 0x18($sp)`), filled delay slots and `jr $ra`; nothing in the reference assembly refers to `0x150AE2A0` | mixed span; not classified | `raw_asm` |
 | `func_150B1DB0` | `game_DF260` | `0x150B1DB0` | 112 | T ×2 (`addi` `0x150B1E08`, `addi` `0x150B1E14`); D ×10 (`ld` `0x150B1DBC`, `ld` `0x150B1DC4`); file tagged `Handwritten function` by the disassembler | handwritten | `original_asm` |
+
+## Corrections of 2026-12-23
+
+The [audit of all `original_asm` routines](../../original_asm_audit.md) counted
+every marker over the 5,406 matched C functions and over IDO at 14 option sets.
+It leaves the states on this page as they are and corrects these claims:
+
+- **D** (`func_150A7B80`, `func_150A7C10`, `func_150A7D00`, `func_150ADA20`,
+  `func_150ADA68`, `func_150ADACC`): "IDO cannot emit these under the unit's
+  `-mips2` flags" is true and does not exclude a `-mips3` unit. These six are
+  likely, not proven. `func_150A81A0` is proven by the branch into it from
+  `func_150A81D0`.
+- **J alone** (`func_150A6760`): proof against IDO, not against GCC. Likely,
+  not proven. `func_150AD78C` is proven by the fall-through from
+  `func_150AD780` and a bare `cvt.w.s`; `func_150183D0` by its contract with
+  `func_15018500`.
+- **F alone** (`func_150A9984`): the routine is proven by twelve bare
+  `cvt.w.s`, not by its odd FP registers.
+- **`func_150A7960`**: likely, not proven. It rests on the register contract
+  and on failed C attempts.
+- **U and `addiu`-from-zero** occur in matched C (1,256 and 60 functions) and
+  support nothing.
 
 ## Not proven handwritten
 

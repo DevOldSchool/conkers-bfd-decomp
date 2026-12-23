@@ -3,8 +3,11 @@
 Evidence kind: `structural_analysis`. Audited at `f8d461e6` on 2026-12-23. This
 note tests, routine by routine, the claim that each of the 100 US functions
 recorded as `original_asm` in `progress/functions.json` was assembly in the
-original game. It changes no state, checker or earlier evidence note; the
-recorded reasons were treated as claims to test.
+original game. The recorded reasons were treated as claims to test. The audit
+changed no state, boundary, hash or checker. With the maintainer's approval of
+2026-12-23 the reasons it found too strong were then reworded, in
+`progress/functions.json` and in the two notes that repeated them; see
+[Recorded reasons that did not hold as written](#recorded-reasons-that-did-not-hold-as-written).
 
 ## Result
 
@@ -497,10 +500,13 @@ repeated. New evidence only:
   nearest state the inventory has; if a padding state is ever added, this span
   belongs in it.
 
-## Recorded reasons that do not hold as written
+## Recorded reasons that did not hold as written
 
-These do not change a verdict; each routine is proven or likely on other
-evidence.
+These did not change a verdict; each routine is proven or likely on other
+evidence. All were reworded on 2026-12-23 (32 inventory records, wording
+only): the reasons now name each routine's own markers, say "likely rather
+than proven" for the eight likely routines, and no longer rest on the
+patterns below.
 
 - **Eighteen main routines share one sentence** ("privileged or shared-frame/
   custom-register ABI"). The table gives each its own markers.

@@ -57,6 +57,13 @@ expression temporaries (`$t6-$t9`). IDO 5.3 evaluates each of those steps into
 a fresh temporary and compiles the `sb; bne; addiu` loop as `xor/bnez` with a
 `-1` store offset; the best C candidate stayed at CURRENT 945.
 
+Correction of 2026-12-23: that register use excludes the IDO C tried, but it is
+not proof on its own. The proof is the object: `0x5C2C` starts off a 16-byte
+boundary directly after `0x5BE0` and holds 32 CP0 instructions, so the two are
+one assembly file. The [audit](../original_asm_audit.md) gives every span in
+these three families its own markers, in place of the shared sentence the
+inventory carried.
+
 ## Shared-frame decompression family, `0x6240:0x71D0`
 
 The wrapper at `0x6240` calls `0x625C` at `0x6248`; it is used by main startup
