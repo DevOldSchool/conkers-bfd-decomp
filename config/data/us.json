@@ -2128,6 +2128,16 @@
         }
       },
       {
+        "address": "0x80091AF0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_80091AF0.c",
+            "src/done/game/data/game_data_80091AF0.c"
+          ]
+        }
+      },
+      {
         "address": "0x80091D20",
         "section": ".rodata",
         "owner": {

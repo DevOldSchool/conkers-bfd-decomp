@@ -1,0 +1,38 @@
+#include "types.h"
+#include "globals.h"
+
+/*
+ * Data-only source file: US GAME .rodata 0x80091AF0-0x80091D18 (552 bytes).
+ * Original file unknown. The two tables follow the last switch table of
+ * game_2DF70, their only reader, and end eight zero bytes before the table of
+ * game_305D0 (0x80091D20). An object's constants stand before its switch
+ * tables, so they are not part of game_2DF70's object as that unit stands.
+ * Candidates: an object of its own between game_2DF70 and game_305D0, which
+ * are adjacent in link order, or a second object holding game_2DF70's later
+ * functions, which the tables open.
+ * Read by: game_2DF70 (func_15001970, func_15001A08).
+ * Evidence: docs/evidence/data-layout/game_data_files.md
+ */
+
+/* A size for each of the 69 levels: func_15001A08 passes it to func_10003C40, doubled when its
+ * cartridge check fails. */
+const s32 D_80091AF0[69] = {
+    15000, 10000, 20000, 30000, 30000, 30000, 30000, 10000, 30000, 30000,
+    15000, 10000, 20000, 30000, 20000, 30000, 20000, 30000, 10000, 30000,
+    40000, 30000, 30000, 30000, 30000, 30000, 20000, 10000, 20000, 10000,
+    10000, 30000, 30000, 10000, 30000, 20000, 30000, 30000, 30000, 30000,
+    30000, 30000, 30000, 30000, 10000, 20000, 10000, 10000, 30000, 10000,
+    50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000,
+    50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000,
+};
+
+/* A second size for each level, read by func_15001970. */
+const s32 D_80091C04[69] = {
+    45000, 60000, 100000, 100000, 70000, 100000, 125000, 50000, 100000, 100000,
+    61000, 60000, 100000, 100000, 70000, 100000, 60000, 100000, 24000, 110000,
+    50000, 100000, 100000, 110000, 30000, 100000, 70000, 70000, 110000, 40000,
+    40000, 100000, 100000, 20000, 100000, 83000, 91000, 100000, 100000, 100000,
+    100000, 100000, 100000, 105000, 100000, 105000, 50000, 50000, 100000, 50000,
+    100000, 100000, 120000, 100000, 135000, 100000, 36000, 100000, 100000, 120000,
+    150000, 130000, 130000, 130000, 100000, 100000, 8000, 54000, 18000,
+};

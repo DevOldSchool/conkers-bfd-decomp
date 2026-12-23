@@ -42,6 +42,7 @@ boundary itself is not changed here.
 | File | Range | Bytes | Read by | Contents |
 | --- | --- | ---: | --- | --- |
 | `game_data_8008FA70.c` | `.data 0x8008FA70`-`0x8008FAD0`, `.rodata 0x800A92A0`-`0x800A9D68` | 96 + 2,760 | `game_1BDC20` | four emitters, their four tables of joint-relative points (52, 38, 54 and 26) and two delay shapes |
+| `game_data_80091AF0.c` | `0x80091AF0`-`0x80091D18` | 552 | `game_2DF70` | two `s32` tables of 69 sizes, one per level |
 | `game_data_8009CDD0.c` | `0x8009CDD0`-`0x8009D915` (placed to `0x8009D918`) | 2,885 | `game_AEB40`, `game_5D2C0`, `game_981E0`, `game_58F80`, `game_AB760` | five model index lists, 178 sixteen-byte entries behind 175 lists, five list numbers |
 | `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
 | `game_data_800A3880.c` | `0x800A3880`-`0x800A3C24` | 932 | `game_15F680` | 233 `s32` bank 09 asset indices, one per model resource number |
@@ -119,3 +120,16 @@ so the block is not part of that object as the unit stands, and the two units
 are adjacent in link order. In `game_AEB40.c` the pointer tables now cast the
 entries to `u8 *`, as their members are declared; the readers still index
 bytes.
+
+`game_data_80091AF0.c`: `func_15001A08` of `game_2DF70` reads
+`D_80091AF0[D_800BE9F0]` and `func_15001970` reads `D_80091C04[D_800BE9F0]`;
+both pass the word to `func_10003C40` as a size (`func_15001A08` doubles it
+first when its cartridge check fails). No other code or data word
+refers to the range. The index is the level and neither reader bounds it; each
+table fills `0x114` bytes, 69 words, and `func_150031EC` of `game_305D0` wraps
+a level of `0x45` (69) or more to 0. The tables follow `game_2DF70`'s own
+`.rodata`, whose last switch table ends at `0x80091AEC`, and end eight zero
+bytes before `game_305D0`'s table at `0x80091D20`. Those two units are
+adjacent in link order. Since an object's constants stand before its switch
+tables, either a separate object stood between the two, or `game_2DF70` is two
+objects and the tables open the second, which then has no literals of its own.
