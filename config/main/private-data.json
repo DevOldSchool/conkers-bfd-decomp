@@ -129,7 +129,8 @@
           "flags": 3,
           "sha256": "dd6d46fc8dc0f1e3bb3c6b8bdfcc3383ef44d162381c207d9bd22d39a5a6f006"
         }
-      ]
+      ],
+      "linked": true
     },
     {
       "sources": [
@@ -262,7 +263,8 @@
           "flags": 2,
           "sha256": "76a3a9dd9215a4e3ee3e9603efa0b6fa98e48f718d47170c931ae857b27e2092"
         }
-      ]
+      ],
+      "linked": true
     },
     {
       "sources": [
@@ -300,7 +302,8 @@
           "flags": 2,
           "sha256": "1ec6a096dc7db2c744f975236628bd773bfd2db91c349bf199079c4b87ca3570"
         }
-      ]
+      ],
+      "linked": true
     },
     {
       "sources": [

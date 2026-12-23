@@ -230,6 +230,11 @@ segments:
       - [0x2AAD0, data]
       - [0x2AAF0, lib, libultrare, xprintf, .data]
       - [0x2AB40, data]
+      # Data linked from the unit's own object; see docs/main-private-data.md.
+      - {start: 0x2AC30, type: .data, name: done/main/init_3C40}
+      - [0x2AC50, data]
+      - {start: 0x2B070, type: .data, name: done/main/init_B1B0}
+      - [0x2BA10, data]
       - [0x2BA20, lib, libultrare, n_sndplayer, .data]
       - [0x2BA40, lib, libultrare, n_sl, .data]
       - [0x2BA50, lib, libultrare, n_csplayer, .data]
@@ -251,7 +256,9 @@ segments:
       - {start: 0x2BF80, type: lib, name: libultrare, object: xprintf, section: .rodata, linker_section_order: .data}
       - [0x2C080, data]
       - [0x2C1B0, lib, libultrare, exceptasm_data, .data]
-      - [0x2C200, data]
+      - {start: 0x2C200, type: .rodata, name: done/main/init_A420, linker_section_order: .data}
+      - {start: 0x2C220, type: .rodata, name: done/main/init_B1B0, linker_section_order: .data}
+      - [0x2C240, data]
       - [0x2C450, lib, libultrare, osc, .rodata]
       - [0x2C460, lib, libultrare, n_csplayer, .rodata]
       - [0x2C6B0, lib, libultrare, n_sndplayer, .rodata]

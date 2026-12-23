@@ -160,6 +160,42 @@ class PrivateDataTests(unittest.TestCase):
             private.linker(root, output, [SOURCE]); self.assertEqual(stamp, output.stat().st_mtime_ns)
             private.linker(root, output, []); self.assertNotIn(ai.SECTION, output.read_text())
 
+    def test_linked_units_get_no_info_copy_and_no_info_check(self):
+        # A unit the canonical map links from its own object: an INFO output
+        # would take the section out of the image, and one found in the ELF
+        # is an unreviewed section.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary); unit = manifest(root); unit["linked"] = True
+            (root / private.MANIFEST).write_text(json.dumps({"schema_version": 1, "units": [unit]}))
+            output = root / "generated.ld"; private.linker(root, output, [SOURCE])
+            self.assertNotIn(ai.SECTION, output.read_text())
+            self.assertNotIn("(INFO)", output.read_text())
+            unit["linked"] = "yes"
+            (root / private.MANIFEST).write_text(json.dumps({"schema_version": 1, "units": [unit]}))
+            with self.assertRaisesRegex(ValueError, "linked flag"):
+                private.mappings(root)
+
+    def verify_linked(self, blob):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary); unit = manifest(root); unit["linked"] = True
+            (root / private.MANIFEST).write_text(json.dumps({"schema_version": 1, "units": [unit]}))
+            (root / "progress").mkdir()
+            (root / "progress/source_units.json").write_text(json.dumps({"source_units":[{
+                "source":SOURCE,"functions":[ai.SYMBOL],"boundary_evidence":{"us":{"reviewed":True}},
+                "regions":{"us":{"start":hex(ai.TEXT_ROM),"end":hex(ai.TEXT_ROM+160)}}}]}))
+            (root / "progress/functions.json").write_text(json.dumps({"functions":[{
+                "symbol":ai.SYMBOL,"overlay":"main","regions":{"us":{"vram":hex(ai.TEXT_VRAM)}}}]}))
+            output = root / "linked.elf"; output.write_bytes(blob)
+            stream = io.StringIO()
+            with patch.object(private, "validated_rom", return_value=bytes(ai.DATA_ROM+16)), contextlib.redirect_stdout(stream):
+                private.verify(root, output, [SOURCE])
+            return stream.getvalue()
+
+    def test_linked_unit_is_left_to_the_rom_comparison(self):
+        self.assertIn("checked by the ROM comparison", self.verify_linked(executable(omit=True)))
+        with self.assertRaisesRegex(ValueError, "missing or inactive"):
+            self.verify_linked(executable())
+
     def verify(self, blob, *, rom=None, reviewed=True):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary); manifest(root)

@@ -52,3 +52,26 @@ ROM backing. Verification checks ownership, mapping metadata, original payload,
 allocated backing and every linked text byte of the entire reviewed unit.
 `finish`, integration and clean `verify-batch` remain required, including the
 whole-US-ROM comparison. A manifest entry does not itself mark a match.
+
+## Units linked from their own sections
+
+Decided by the coordinating session on 2026-12-24 under the user's mandate.
+A unit marked `"linked": true` in the manifest has its `.data` and `.rodata`
+placed by the canonical map itself (`{start: 0x2AC30, type: .data, name:
+done/main/init_3C40}` in `config/profiles/us.yaml`), with no extracted data
+object behind them: the linker takes the bytes of the image from the unit's
+object. For such a unit:
+
+- no INFO output section is generated, and one found in the linked ELF is an
+  error;
+- the build's comparison of the whole ROM is the check of the data. It
+  replaces the four things the INFO verification checked for the unit: the
+  section's address and extent (a different size moves what follows), its
+  bytes against the ROM, the equality of copy and backing (there is no copy),
+  and the unit's text;
+- the manifest entry stays, as the contract of the focused proof (`finish`)
+  and as the record of ownership.
+
+A wrong initializer now fails the build at `build mismatch: conker.us.z64`.
+Section alignment comes from the objects (16 for IDO) and the entries'
+addresses; nothing is added to make the image tile.
