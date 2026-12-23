@@ -79,10 +79,19 @@ for the data of two maintained assembly files (`init_6240.s` `.rodata`,
 objects, and `scripts/data_boundaries.py` reads their ownership from the map.
 `config/main/us-rodata.ld` and `scripts/verify_main_rodata.py`, which placed and
 compared those five sections as copies, are removed; the ROM comparison
-replaces the address, extent and byte checks of that verifier. The only
-extracted initialized data left in the main link is `0x2C930` (48 bytes without
-an owner). Private `.bss` keeps its placement scripts, because `.bss` is not in
-the ROM.
+replaces the address, extent and byte checks of that verifier. Private `.bss`
+keeps its placement scripts, because `.bss` is not in the ROM.
+
+The last 48 bytes of main `.rodata` (`0x2C930`) have no owner among main's
+units: no main object refers to them. They are linked from a data-only file,
+`src/done/main/data/main_data_8002C930.c`, marked "original file unknown"
+([evidence](evidence/data-layout/main_unit_data.md#not-mapped)). Such a
+file has no code, so the map has no `c` entry for it; it names the file only
+where it links its section
+(`{start: 0x2C930, type: .rodata, name: done/main/data/main_data_8002C930}`), and
+`profile_config.profile_sources` lists a `.data` or `.rodata` entry under
+`done/<segment>/data/` as a source to compile. No extracted initialized data
+is left in the main link.
 
 A wrong initializer now fails the build at `build mismatch: conker.us.z64`.
 Section alignment comes from the objects (16 for IDO) and the entries'

@@ -943,6 +943,12 @@ of 2026-12-23). The GAME linker places it at its address through an INFO
 placement and `scripts/verify_game_rodata.py` compares the bytes with the ROM;
 the original GAME archive still supplies the runtime storage.
 
+Main has one such file, `src/done/main/data/main_data_8002C930.c` (48 bytes,
+read only by GAME `func_1501A39C`). Unlike the GAME files it is linked: the
+canonical map takes its `.rodata` from its own object, so the build's ROM
+comparison proves the bytes and the range counts as fully linked, as the data
+of main's units does ([main private data](main-private-data.md)).
+
 MP3 stream comparisons also include all nine bytes
 of each reviewed animation cue, composed with the existing spectral and metadata spans.
 Editable `build/assets/mp3-cues/us/<entry>/commands.json` files store typed

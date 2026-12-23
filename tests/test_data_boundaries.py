@@ -257,7 +257,10 @@ class CheckedManifestTests(unittest.TestCase):
         text = (ROOT / 'config/profiles/us.yaml').read_text()
         rows = re.findall(r'^\s*-\s*\{start:\s*(0x2[0-9A-F]{4}),\s*type:\s*(\.(?:data|rodata)),\s*name:\s*([\w/]+)',
                           text, re.M)
-        self.assertGreaterEqual(len(rows), 18)
+        self.assertGreaterEqual(len(rows), 19)
+        # No linked entry is written in a form this check would not read.
+        self.assertEqual(len(rows), len(re.findall(r'type:\s*\.(?:data|rodata)\b', text.split('- name: debugger')[0])))
+        self.assertIn(('0x2C930', '.rodata', 'done/main/data/main_data_8002C930'), rows)
         for start, section, name in rows:
             key = (0x80000000 + int(start, 16), section)
             with self.subTest(start=start, section=section, name=name):
@@ -273,6 +276,28 @@ class CheckedManifestTests(unittest.TestCase):
                        'src/done/main/init_EB00.c'):
             with self.subTest(source=source):
                 self.assertEqual(data.object_stem(source), Path(source).stem)
+
+    def test_a_main_data_only_file_owns_the_section_the_map_links_from_it(self):
+        if not (ROOT / 'roms/baserom.us.z64').is_file():
+            self.skipTest('owned US ROM unavailable')
+        _, _, owned = data.main_image(ROOT, data.main_private_data.validated_rom(ROOT))
+        owner = next(o for o in owned if o['start'] == 0x8002C930)
+        self.assertEqual((owner['end'], owner['kind'], owner['input'], owner['linker_mode']),
+                         (0x8002C960, 'source_placement', '.rodata', 'allocated'))
+        self.assertEqual(owner['source'], 'src/done/main/data/main_data_8002C930.c')
+        self.assertEqual(owner['input_selector'], '*main_data_8002C930.o(.rodata)')
+        self.assertTrue((ROOT / owner['source']).is_file())
+
+    def test_main_names_the_source_of_a_linked_section_or_refuses(self):
+        for name, source in (('done/main/init_A420', 'src/done/main/init_A420.c'),
+                             ('done/main/data/main_data_8002C930', 'src/done/main/data/main_data_8002C930.c'),
+                             ('6240', 'src/main/init_6240.s')):
+            with self.subTest(name=name):
+                self.assertEqual(data.main_section_source(name), source)
+        for name in ('done/main/data/deeper/file', 'done/game/data/game_data_80082FA0', 'done/main/../game/x',
+                     'done/main/data/', '', 'main/init_A420'):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'unsupported main source data owner'):
+                data.main_section_source(name)
 
     def test_active_source_rejects_missing_and_ambiguous_alternatives(self):
         with tempfile.TemporaryDirectory() as tmp:

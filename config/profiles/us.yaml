@@ -282,7 +282,7 @@ segments:
       - [0x2C850, lib, libultra_2_0G, setintmask, .rodata]
       - [0x2C8D0, lib, libultra_2_0G, sinf, .rodata]
       - [0x2C920, lib, libultra_2_0G, libm_vals, .rodata]
-      - [0x2C930, rodata]
+      - {start: 0x2C930, type: .rodata, name: done/main/data/main_data_8002C930}
       - [0x2C960, lib, librsp, asp_data, .rodata]
       - { type: bss, name: 2D4B0, vram: 0x8002D4B0 }
       - { start: 0x2D4B0, type: lib, name: libultrare, object: osc, section: .bss, vram: 0x80042800 }

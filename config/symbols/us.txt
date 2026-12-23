@@ -284,3 +284,4 @@ __osFaultedThread = 0x8002BE04; // size:0x4
 // whole 0x18-byte body is one function; no code or data references 0x80017A88.
 // See docs/evidence/libraries/libultra_us_audio_object_bounds.md.
 func_80017A80 = 0x80017A80; // type:func size:0x18
+D_8002C930 = 0x8002C930; // size:0x28

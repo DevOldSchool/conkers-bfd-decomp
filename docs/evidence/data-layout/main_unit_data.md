@@ -317,14 +317,21 @@ its ROM addresses: the whole text and the whole section equal the ROM
   [maintained assembly](../boundaries/main/main_maintained_assembly.md#data-of-two-units).
 - `0x8002BBE0`-`0x8002BC10` is the `.data` of the SDK member `n_drvrNew.o`; see
   [SDK data objects](../libraries/libultra_us_data_object_bounds.md).
-- `0x8002C930`-`0x8002C960` (48 bytes) stays unassigned. It holds five
-  display-list commands (clear and set geometry mode, set other mode, pipe
-  sync, end of list) and eight zero bytes of alignment, the last bytes of main
-  `.rodata` after `libm_vals.o`. Only GAME `func_1501A39C` takes the address;
-  no main object refers to it, so no main unit is its owner. The coordinating
-  session allowed a typed data-only file "original file unknown" for it on
-  2026-12-24. Main has no route for a source file without functions (its C
-  sources are listed from the function inventory, and the private-data check
-  needs a unit with text), and building one for 48 bytes was judged not worth
-  it while the GAME data-only route is still on its own branch. When that
-  route is on main, this range can use it: `const Gfx D_8002C930[5]`.
+- `0x8002C930`-`0x8002C960` (48 bytes) has no owner among main's units. It
+  holds five display-list commands (clear and set geometry mode, set other
+  mode, pipe sync, end of list) and eight zero bytes, the last bytes of main
+  `.rodata` after `libm_vals.o`. Only GAME `func_1501A39C` takes the address
+  (it writes a display-list call to it); no main object refers to it. The
+  coordinating session allowed a typed data-only file "original file unknown"
+  for it on 2026-12-24, under the user's mandate. The file is
+  `src/done/main/data/main_data_8002C930.c` (`const Gfx D_8002C930[5]`). IDO
+  puts the 40 bytes in `.rodata` and pads the section to 16, which gives the
+  48 bytes; the canonical map links that section from the file's own object,
+  and the ROM comparison of the build is the check. The file names no original
+  file. The range lies after the `.rodata` of main's units and of its SDK
+  members (`libm_vals.o` is the last) and before the RSP data, so its object
+  was linked after them: an object of its own, or a library member that has
+  not been identified; nothing in the ROM decides. `config/data/us.json` records the
+  file as the owner, and `config/symbols/us.txt` gives `D_8002C930` its 40
+  bytes, so that the report's reference ends the symbol where the object does
+  and leaves the eight alignment bytes unnamed.
