@@ -19,6 +19,7 @@ Start with the [boundary frontier](main_boundary_residual_frontier.md). The beta
 - [Main spatial-audio calculation working family](main_spatial_audio_boundaries.md)
 - [US main system-wrapper working boundaries](main_system_wrapper_boundaries.md)
 - [Main fixed TLB-alias working unit](main_tlb_alias_boundary.md)
+- [Maintained assembly source for main's original-assembly units](main_maintained_assembly.md)
 
 These are scoped research records, not a fresh verification of the checkout.
 Keep new evidence with its topic and link it from this index; amend an existing

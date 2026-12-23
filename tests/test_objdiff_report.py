@@ -26,6 +26,14 @@ class CoveragePlanTests(unittest.TestCase):
             with self.subTest(units=units), self.assertRaisesRegex(ValueError, 'fresh debugger'):
                 report.debugger_runtime_from_data(units)
 
+    def test_main_original_assembly_needs_its_own_data_runtime_proof(self):
+        path = 'build/us/original-assets/conker.us.elf'
+        unit = {'kind': 'source_placement', 'overlay': 'main',
+                'data_completion_verified': True, 'linked_inputs': {path: 'checked'}}
+        self.assertEqual(report.runtime_from_data([unit], 'main'), {path: 'checked'})
+        with self.assertRaisesRegex(ValueError, 'fresh main'):
+            report.runtime_from_data([{**unit, 'overlay': 'debugger'}], 'main')
+
     def test_unassigned_gaps_remain_in_denominator(self):
         plan = report.partition(0, 40, [{'start': 8, 'end': 20, 'kind': 'source'}], [4, 24, 32])
         self.assertEqual([(u['start'],u['end']) for u in plan],

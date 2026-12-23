@@ -82,8 +82,11 @@ def plan() -> list[dict]:
             if members[0].get('overlay', 'main') != overlay:
                 continue
             region = unit['regions']['us']
-            retained = overlay == 'debugger' and all(
-                m['regions']['us']['state'] == 'original_asm' for m in members)
+            # Only a unit with maintained assembly source is a candidate.
+            # Debugger units always were; a main unit joins when its source exists.
+            retained = all(m['regions']['us']['state'] == 'original_asm' for m in members) and (
+                overlay == 'debugger' or (overlay == 'main' and (
+                    ROOT / objdiff_original_asm.maintained_source(unit['source'])).is_file()))
             owned.append({'start': int(region['start'], 0), 'end': int(region['end'], 0),
                           'kind': 'original_asm' if retained else 'source', 'source': unit['source'],
                           'complete': unit['integration'] == 'c',
@@ -370,16 +373,20 @@ def prepare_storage(rebuilt: list[dict], configs: list[dict]) -> tuple[list[dict
                                    rebuilt, configs, output=OUTPUT)
 
 
-def debugger_runtime_from_data(units: list[dict]) -> dict[str, str]:
-    """Reuse the fresh ROM proof established by debugger data preparation."""
+def runtime_from_data(units: list[dict], overlay: str = 'debugger') -> dict[str, str]:
+    """Reuse the fresh ROM proof established by an overlay's data preparation."""
     path = 'build/us/original-assets/conker.us.elf'
-    owners = [u for u in units if u.get('overlay') == 'debugger'
+    owners = [u for u in units if u.get('overlay') == overlay
               and u.get('kind') == 'source_placement']
     proofs = {u.get('linked_inputs', {}).get(path) for u in owners}
     if (not owners or any(not u.get('data_completion_verified') for u in owners)
             or None in proofs or len(proofs) != 1):
-        raise ValueError('original assembly requires the fresh debugger data runtime proof')
+        raise ValueError(f'original assembly requires the fresh {overlay} data runtime proof')
     return {path: proofs.pop()}
+
+
+def debugger_runtime_from_data(units: list[dict]) -> dict[str, str]:
+    return runtime_from_data(units, 'debugger')
 
 
 def ensure_reference() -> None:
@@ -816,9 +823,8 @@ def prepare(*, fresh: bool = False) -> None:
     # Data preparation refreshes the full runtime build. Do it before copying
     # code objects: main's phony alias-preparation rules rebuild those objects.
     data_built, data_config, data_coverage = prepare_data()
-    original_runtime = {}
-    if any(s['kind'] == 'original_asm' for s in specs):
-        original_runtime = debugger_runtime_from_data(data_built)
+    original_runtime = {overlay: runtime_from_data(data_built, overlay)
+                        for overlay in sorted({s['overlay'] for s in specs if s['kind'] == 'original_asm'})}
     linked = {overlay: (OUTPUT / 'targets' / overlay / 'targets.bin').read_bytes()
               for overlay in state.OVERLAYS}
     origins = {overlay: min(s['start'] for s in specs if s['overlay'] == overlay)
@@ -857,7 +863,7 @@ def prepare(*, fresh: bool = False) -> None:
             digest.update(linked_object.read_bytes())
         retained = {}
         if spec['kind'] == 'original_asm':
-            retained = objdiff_original_asm.qualify(spec, original_runtime, ROOT, output=OUTPUT)
+            retained = objdiff_original_asm.qualify(spec, original_runtime[spec['overlay']], ROOT, output=OUTPUT)
             digest.update(json.dumps(retained, sort_keys=True).encode())
         key = digest.hexdigest()
         cache = directory / 'unit.json'

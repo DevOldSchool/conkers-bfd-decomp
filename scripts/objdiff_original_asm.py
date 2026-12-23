@@ -13,8 +13,29 @@ import prepare_nonmatching_asm
 import project_state as state
 
 
+# Overlays whose reviewed original-assembly units may carry maintained source.
+MAINTAINED_OVERLAYS = ('debugger', 'main')
+
+
+def maintained_source(spec_source: str) -> Path:
+    """The maintained assembly beside a unit's inventory scaffold."""
+    return Path(spec_source).with_suffix('.s')
+
+
+def linked_object(spec: dict) -> str:
+    """The runtime linker input the canonical map builds for this unit.
+
+    A debugger unit is named in the map; a main unit is the unnamed ``asm``
+    entry at its ROM offset, which the build names after that offset.
+    """
+    if spec.get('overlay', 'debugger') == 'main':
+        return f"build/us/asm/us/{spec['start']:X}.o"
+    return 'build/us/asm/us/' + str(maintained_source(spec['source']).relative_to('src').with_suffix('.o'))
+
+
 def prepare_candidate(spec: dict, root: Path, output: Path) -> dict:
     """Freshly assemble maintained source and prove its full allocated ROM span."""
+    overlay = spec.get('overlay', 'debugger')
     source = Path(spec['source']).with_suffix('.s')
     if source.is_absolute() or '..' in source.parts or not source.parts or source.parts[0] != 'src':
         raise ValueError('maintained assembly must be a repository source')
@@ -32,12 +53,13 @@ def prepare_candidate(spec: dict, root: Path, output: Path) -> dict:
     size = spec['end'] - spec['start']
     if objdiff_targets.text_extent(candidate.read_bytes()) != size:
         raise ValueError('maintained assembly does not cover the full reviewed extent')
-    linked = 'build/us/asm/us/' + str(source.relative_to('src').with_suffix('.o'))
+    linked = linked_object(spec)
     if candidate.read_bytes() != (root / linked).read_bytes():
         raise ValueError('maintained assembly differs from the actual runtime linker input')
     obj = Object32(candidate.read_bytes())
-    code, base, rom_hash = rom_span.debugger_code(root)
-    start = spec['start'] + objdiff_targets.origin('debugger')
+    code, base, rom_hash = (rom_span.debugger_code(root) if overlay == 'debugger'
+                            else rom_span.code_image(root, overlay))
+    start = spec['start'] + objdiff_targets.origin(overlay)
     declared = original_asm.declared_symbols(root, False)
     undefined = {name for symbols in obj.symbols.values()
                  for name, _, _, section in symbols if name and section == 0}
@@ -49,12 +71,16 @@ def prepare_candidate(spec: dict, root: Path, output: Path) -> dict:
             # The canonical debugger C data uses address labels. Resolve the
             # literal address exactly; the complete linked ROM bytes must match.
             definitions[name] = int(name[2:], 16)
+        elif overlay == 'main' and re.fullmatch(r'func_[0-9A-Fa-f]{8}', name):
+            # Main assembly calls and jumps to address-named routines outside
+            # its own object. The same rule applies: the linked bytes decide.
+            definitions[name] = int(name[5:], 16)
         else:
             raise ValueError('maintained assembly has an unreviewed external symbol: ' + name)
     payload = linked_aliases.linked_span(candidate, obj, spec['original_asm_members'][0],
         start, size, definitions, directory / 'maintained-linked', reference=False, padding=True)
     expected = code[start - base:start - base + size]
-    proof = objdiff_targets.verify_linked_bytes(payload, expected, 'maintained debugger assembly')
+    proof = objdiff_targets.verify_linked_bytes(payload, expected, f'maintained {overlay} assembly')
     return {'assembly_source': source.as_posix(),
             'base_path': candidate.relative_to(output).as_posix(),
             'base_sha256': objdiff_targets.sha256(candidate),
@@ -65,27 +91,31 @@ def prepare_candidate(spec: dict, root: Path, output: Path) -> dict:
 
 
 def qualify(spec: dict, runtime_inputs: dict, root: Path, *, output: Path | None = None) -> dict:
-    if spec.get('kind') != 'original_asm' or spec.get('overlay') != 'debugger' or not runtime_inputs:
-        raise ValueError('original assembly completion needs a verified debugger runtime image')
+    overlay = spec.get('overlay')
+    if spec.get('kind') != 'original_asm' or overlay not in MAINTAINED_OVERLAYS or not runtime_inputs:
+        raise ValueError('original assembly completion needs a verified debugger or main runtime image')
     functions = state.load_json(state.FUNCTIONS_FILE)['functions']
     by_id = {f['symbol']: f for f in functions}
     members = [by_id[name] for name in spec['original_asm_members']]
     start, end = spec['start'], spec['end']
-    cursor = start + objdiff_targets.origin('debugger')
+    cursor = start + objdiff_targets.origin(overlay)
     for member in members:
         original_asm.validate_metadata(member)
         region = member['regions']['us']
-        if (member.get('overlay') != 'debugger' or member['source'] != spec['source']
+        if (member.get('overlay') != overlay or member['source'] != spec['source']
                 or region['state'] != 'original_asm' or int(region['vram'], 0) != cursor):
             raise ValueError('original assembly members do not cover the complete unit')
         cursor += region['size_bytes']
-    if cursor != end + objdiff_targets.origin('debugger'):
+    if cursor != end + objdiff_targets.origin(overlay):
         raise ValueError('original assembly members do not cover the complete unit')
-    entries = state.mapped_subsegments('us', 'debugger')
+    entries = state.mapped_subsegments('us', overlay)
     position = next((i for i, (offset, _, _) in enumerate(entries) if offset == start), None)
-    name = spec['source'].removeprefix('src/').removesuffix('.c')
-    following = (entries[position + 1][0] if position is not None and position + 1 < len(entries)
-                 else state.validate_code_ranges(state.load_json(state.OVERLAYS_FILE))['debugger']['us'][1])
+    # A main unit is an unnamed asm entry; a debugger unit is named after its source.
+    name = None if overlay == 'main' else spec['source'].removeprefix('src/').removesuffix('.c')
+    following = None
+    if position is not None:
+        following = (entries[position + 1][0] if position + 1 < len(entries)
+                     else state.validate_code_ranges(state.load_json(state.OVERLAYS_FILE))[overlay]['us'][1])
     if (position is None or tuple(entries[position][1:]) != ('asm', name) or following != end):
         raise ValueError('original assembly completion needs its exact canonical ASM placement')
     prepare_nonmatching_asm.materialize('us', spec['source'])

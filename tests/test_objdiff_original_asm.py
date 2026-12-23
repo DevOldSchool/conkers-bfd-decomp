@@ -71,6 +71,66 @@ class OriginalAssemblyCompletionTests(unittest.TestCase):
         json.dumps(result)
 
 
+class MainMaintainedAssemblyTests(unittest.TestCase):
+    """A main unit is an unnamed asm map entry whose object is named by ROM offset."""
+
+    def setUp(self):
+        self.spec = {'kind': 'original_asm', 'overlay': 'main', 'source': 'src/main/init_8120.c',
+                     'key': 'main/008120', 'original_asm_members': ['f'], 'start': 0x8120, 'end': 0x8180}
+        self.member = {'symbol': 'f', 'source': self.spec['source'], 'overlay': 'main',
+                       'regions': {'us': {'state': 'original_asm', 'symbol': 'f',
+                                         'vram': '0x80008120', 'size_bytes': 96}}}
+        self.entries = [(0x8120, 'asm', None), (0x8180, 'c', 'done/main/init_8180')]
+
+    def qualify(self, entries, **candidate):
+        with patch.object(original.state, 'load_json', return_value={'functions': [self.member]}), \
+             patch.object(original.original_asm, 'validate_metadata'), \
+             patch.object(original.state, 'mapped_subsegments', return_value=entries), \
+             patch.object(original.prepare_nonmatching_asm, 'materialize'), \
+             patch.object(original.objdiff_targets, 'sha256', return_value='hash'), \
+             patch.object(original.original_asm, 'verify', return_value={'span_sha256': 'hash'}), \
+             patch.object(original.original_asm, 'require_unchanged_span'), \
+             patch.object(original, 'prepare_candidate', return_value={
+                 'base_path': 'main/008120/base.o', 'candidate_origin': 'maintained_original_assembly',
+                 'maintained_source_inputs': {'src/main/init_8120.s': 'hash'},
+                 'maintained_linked_inputs': {'build/us/asm/us/8120.o': 'hash'}, **candidate}):
+            return original.qualify(self.spec, {'runtime.elf': 'hash'}, ROOT)
+
+    def test_runtime_object_is_named_by_rom_offset(self):
+        self.assertEqual(original.linked_object(self.spec), 'build/us/asm/us/8120.o')
+        self.assertEqual(original.linked_object({'overlay': 'debugger', 'source': 'src/debugger/tlb.c'}),
+                         'build/us/asm/us/debugger/tlb.o')
+        self.assertEqual(original.linked_object({'source': 'src/debugger/tlb.c'}),
+                         'build/us/asm/us/debugger/tlb.o')
+
+    def test_unnamed_asm_placement_completes_the_unit(self):
+        result = self.qualify(self.entries)
+        self.assertTrue(result['complete'])
+        self.assertEqual(result['source_inputs']['src/main/init_8120.s'], 'hash')
+        self.assertEqual(result['linked_inputs']['build/us/asm/us/8120.o'], 'hash')
+
+    def test_other_placements_are_rejected(self):
+        for entries in ([(0x8120, 'c', None), (0x8180, 'c', 'x')],
+                        [(0x8120, 'asm', 'main/init_8120'), (0x8180, 'c', 'x')],
+                        [(0x8120, 'asm', None), (0x8160, 'c', 'x')],
+                        [(0x8100, 'asm', None), (0x8180, 'c', 'x')]):
+            with self.subTest(entries=entries), self.assertRaisesRegex(ValueError, 'canonical ASM placement'):
+                self.qualify(entries)
+
+    def test_members_must_cover_the_unit_in_main(self):
+        self.member['regions']['us']['size_bytes'] = 88
+        with self.assertRaisesRegex(ValueError, 'complete unit'):
+            self.qualify(self.entries)
+        self.member['regions']['us']['size_bytes'] = 96
+        self.member['overlay'] = 'debugger'
+        with self.assertRaisesRegex(ValueError, 'complete unit'):
+            self.qualify(self.entries)
+
+    def test_game_units_have_no_maintained_route(self):
+        with self.assertRaisesRegex(ValueError, 'runtime image'):
+            original.qualify({**self.spec, 'overlay': 'game'}, {'runtime.elf': 'hash'}, ROOT)
+
+
 @unittest.skipUnless(shutil.which('mips-linux-gnu-as') and shutil.which('mips-linux-gnu-ld'),
                      'requires pinned MIPS binutils')
 class MaintainedAssemblyProofTests(unittest.TestCase):

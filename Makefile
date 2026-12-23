@@ -455,6 +455,12 @@ $(BUILD_DIR)/asm/$(PROFILE)/debugger/tlb.o: src/debugger/tlb.s include/macro.inc
 	@mkdir -p "$(@D)"
 	$(AS) $(ASFLAGS) -o $@ $<
 
+# Maintained assembly source for reviewed original-assembly units of main.
+# The object keeps the name the canonical map gives it (its ROM offset).
+$(BUILD_DIR)/asm/$(PROFILE)/8120.o: src/main/init_8120.s include/macro.inc include/cp0.inc Makefile
+	@mkdir -p "$(@D)"
+	$(AS) $(ASFLAGS) -o $@ $<
+
 # Only the include is disposable. Editable inputs live under .conker/.
 .PHONY: debugger-assets-refresh
 debugger-assets-refresh:
