@@ -13,7 +13,7 @@
 const s32 D_800AB550[1] = { 16 };
 const f32 D_800AB554[1] = { 1.0f };
 
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 typedef struct {
     s32 field0;

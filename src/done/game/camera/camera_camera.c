@@ -1377,7 +1377,7 @@ void func_15126138(u8 *arg0) {
     func_15124C38(arg0, 0);
 }
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 void func_1512623C(u8 *arg0, u8 *arg1, s32 arg2, f32 *arg3, f32 *arg4,
                    f32 *arg5, s32 arg6) {

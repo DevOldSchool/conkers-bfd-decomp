@@ -670,6 +670,12 @@ typedef struct Game1BC650Record {
     f32 unk_4C;         // eighth argument of func_1514B8E4
 } Game1BC650Record;
 
+/* D_800A74D4: the one effect kind of func_1518F45C (game_1BC650), which copies the whole struct to a local and passes
+ * the address of value as a list of length 1 to func_15169260. */
+typedef struct Game1BC650DispatchDescriptor {
+    s32 value;
+} Game1BC650DispatchDescriptor;
+
 /* D_80095FA0: an emitter template of func_150139AC (game_40490), 0x38 bytes; the level object's word 0x18 picks one. */
 typedef struct Game40490EmitterTemplate {
     f32 scale;
@@ -715,7 +721,7 @@ typedef struct {
 } Game1D92F0ParticleStyle;
 
 typedef struct Game1D9A00EmitterConfig {
-    u8 pad0[4];
+    u8 unk_00[4];       // 00 0A 00 19 in every row of D_800A9180; no code reads it. It may be two s16, 10 and 25.
     s16 angle;
     u16 angleRange;
     f32 speed;
@@ -758,6 +764,21 @@ typedef struct Game1D6570Preset {
     u8 padD[3];
     const Game1D6570Emitter *data;
 } Game1D6570Preset;
+
+/* The callback tables of the particle emitter code that stand with those presets (game_data_8008F980.c). Each type
+ * is the call its one reader makes: func_151A8CEC of game_1D5FD0 calls D_8008F980[testCallback](effect) and tests
+ * the result; func_151A9060 of game_1D6510 calls D_8008F984[callbackIndex](effect, callbackIndex) and uses no result;
+ * func_151A9834 of game_1D6570 calls D_8008FA60[kind](position, surface, value, kind byte, value). */
+struct Game1D5FD0State;
+struct Game1D6510State;
+typedef s32 (*Game1D5FD0TestCallback)(struct Game1D5FD0State *);
+typedef void (*Game1D6510Callback)(struct Game1D6510State *, s32);
+typedef void (*Game1D6570LandCallback)(f32 *, s32, s32, u8, s32);
+
+/* D_8008D684: the event callbacks of the "fire on a character" effect; func_15190550 of game_1BDA00 calls
+ * D_8008D684[callback_index](effect, event, event kind). */
+struct Game1BDA00CallbackState;
+typedef void (*Game1BDA00Callback)(struct Game1BDA00CallbackState *, void *, u8);
 
 typedef struct Game1D6570Choices {
     s16 values[3];

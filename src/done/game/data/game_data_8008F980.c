@@ -9,8 +9,9 @@
  * the references of the three units share its 16-byte blocks: D_8008F980 (game_1D5FD0) and D_8008F984
  * (game_1D6510), then D_8008F9A4 (game_1D6570) in the block of that table's last entry. The .rodata records,
  * which the presets here point at, stand directly before the literals of game_1D5FD0 (0x800A8F50) and of
- * game_1D6570 (0x800A8F58), and no code padding separates the three units. So the bytes show one original
- * object mapped as those three units; no single one of them can hold this data as they stand.
+ * game_1D6570 (0x800A8F58). So the data layout shows one original object mapped as those three units; no
+ * single one of them can hold this data as they stand. The code does not decide it: game_1D5FD0 and
+ * game_1D6510 each end on a 16-byte address, so no padding would separate them as objects of their own either.
  * Candidates: that one object. For D_8008FA60, which starts on a 16-byte address, also a later object up to
  * game_1D9F10, none of which reads it. The unit boundaries are not changed here.
  * Read by: game_1D5FD0 (D_8008F980), game_1D6510 (D_8008F984), game_1D6570 (the rest; the records through the
@@ -25,14 +26,17 @@ void func_150DF4B8(Vec3f *, s32, s32, u8, s32);
 void func_151DBBD4(f32 *, s32, u8 *, u8, s32);
 
 /* The test callback of an emitter: func_151A8CEC of game_1D5FD0 calls D_8008F980[testCallback] with the effect unless
- * testCallback is -1. One entry is the space before the next table; it may be entry 0 of that table. */
-s32 (*D_8008F980[1])(void *) = { NULL };
-/* func_151A9060 of game_1D6510 calls D_8008F984[callbackIndex] with the effect and its second argument; it lets only
- * indices 0 to 7 through. */
-s32 (*D_8008F984[8])(void *, s32) = {
-    (s32 (*)(void *, s32))func_151A90C0, (s32 (*)(void *, s32))func_151A90C0, (s32 (*)(void *, s32))func_151A90C0,
-    (s32 (*)(void *, s32))func_151A90C0, (s32 (*)(void *, s32))func_151A90C0, (s32 (*)(void *, s32))func_151A90C0,
-    (s32 (*)(void *, s32))func_1515A974, (s32 (*)(void *, s32))func_15012020,
+ * testCallback is -1. One entry is the space before the next table; it may be entry 0 of that table.
+ * The types of the three callback tables are in include/game_effects.h, each the call its one reader makes. */
+Game1D5FD0TestCallback D_8008F980[1] = { NULL };
+/* func_151A9060 of game_1D6510 calls D_8008F984[callbackIndex] with the effect and the index; it lets only indices 0
+ * to 7 through and uses no result, and the three callees return none. The callees do not agree on the first
+ * parameter (func_151A90C0 and func_15012020 declare an s32, func_1515A974 a void *), so the table has the reader's
+ * effect pointer there and every entry is cast. */
+Game1D6510Callback D_8008F984[8] = {
+    (Game1D6510Callback)func_151A90C0, (Game1D6510Callback)func_151A90C0, (Game1D6510Callback)func_151A90C0,
+    (Game1D6510Callback)func_151A90C0, (Game1D6510Callback)func_151A90C0, (Game1D6510Callback)func_151A90C0,
+    (Game1D6510Callback)func_1515A974, (Game1D6510Callback)func_15012020,
 };
 /* Three particle kinds; func_151A91AC copies them and takes one at random. */
 Game1D6570Choices D_8008F9A4 = { { 15, 16, 17 } };
@@ -50,9 +54,12 @@ Game1D6570Preset D_8008F9AC[9] = {
     { 7.143e-05f, 5.639e-05f, 255, 194, 94, 6, 13, { 0 }, D_800A8F24 },
 };
 /* func_151A9834 calls D_8008FA60[kind] when a particle lands. Two entries are the two code addresses before the zero
- * bytes; the reader does not bound the index. */
-void (*D_8008FA60[2])(f32 *, f32 *, s32, u8, s32) = {
-    (void (*)(f32 *, f32 *, s32, u8, s32))func_151DBBD4, (void (*)(f32 *, f32 *, s32, u8, s32))func_150DF4B8,
+ * bytes; the reader does not bound the index. The callees agree on the s32 second, u8 fourth and s32 fifth
+ * parameter. They do not agree on the first (func_151DBBD4 an f32 *, func_150DF4B8 a Vec3f *) and the third
+ * (func_151DBBD4 a u8 *, func_150DF4B8 an s32), where the table has what the reader passes (an f32 * and an s32), so
+ * each entry is cast. */
+Game1D6570LandCallback D_8008FA60[2] = {
+    (Game1D6570LandCallback)func_151DBBD4, (Game1D6570LandCallback)func_150DF4B8,
 };
 
 /* The emitter records of the presets, each the target of one pointer (presets 1 and 2 share the second).

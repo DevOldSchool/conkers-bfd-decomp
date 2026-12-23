@@ -292,7 +292,7 @@ void func_151A9834(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3,
                 callbackPosition[0] = position[0];
                 callbackPosition[1] = arg3[0];
                 callbackPosition[2] = position[2];
-                D_8008FA60[(u8)arg5](callbackPosition, arg3,
+                D_8008FA60[(u8)arg5](callbackPosition, (s32)arg3,
                                        arg6, (u8)arg7, arg8);
             }
             arg4--;

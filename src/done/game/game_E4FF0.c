@@ -79,7 +79,7 @@ typedef struct GameE4FF0Packet {
 
 void func_150B82D0(f32 *, f32 *, f32 *, f32 *, u8, s32);
 void func_150B85C0(Vec3f *, f32 *, f32 *, u8, s32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, void *);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);

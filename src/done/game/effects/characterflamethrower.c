@@ -878,7 +878,7 @@ static const CharacterFlamethrowerJetTemplate D_800A87A0[7] = {
         2, 1, 100, 0.8f, 1, 0.15f, 1, 0.2f, 6, 42, 6, 42,
     },
 };
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
@@ -1761,7 +1761,7 @@ typedef struct CharacterFlamethrowerPoint {
 } CharacterFlamethrowerPoint;
 
 s32 func_1505D024(void *, s32, u16, s32);
-s32 func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
+s32 func_1518D1C0(void *, s16, s16, u8, u8, s32, const void *);
 
 s32 func_15198570(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;

@@ -792,7 +792,7 @@ u32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
 
-void func_15143134(f32 *arg0, f32 *arg1, s32 arg2) {
+void func_15143134(const f32 *arg0, f32 *arg1, s32 arg2) {
     D_800DCA00 = 1;
     if (arg0 != 0 && (arg0[0] != 0.0f || arg0[1] != 0.0f || arg0[2] != 0.0f)) {
         D_800DCA00 = 2;

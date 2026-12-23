@@ -54,7 +54,7 @@ const Vec3f D_800A174C[2][4][2] = {
 const u8 D_800A180C[2][2] = { { 22, 26 }, { 9, 6 } };
 const Game11D830Flags D_800A1810 = { 0x0402 };
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 typedef struct Game11C2B0Actor {
     u8 unk_0[0x3B];
     u8 group;

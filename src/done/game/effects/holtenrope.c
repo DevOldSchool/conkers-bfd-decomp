@@ -654,7 +654,7 @@ typedef struct {
     f32 secondaryVector[3];
 } HoltenRopePair;
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 s32 func_151B47D8(HoltenRopeEffect *arg0, HoltenRopePair *arg1, f32 *arg2, u8 arg3) {
     f32 *input;

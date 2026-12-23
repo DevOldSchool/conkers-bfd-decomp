@@ -68,8 +68,8 @@ typedef struct Game1FF760Spray {
 void func_10010154(s32, void *, s32, s32, s32);
 void func_10010A3C(void *);
 void func_1504715C(Game71820Hit *, void *);
-void func_1515080C(void *, s32 *, f32 *, s32, void *, u32, u8, u8, s8, s32, f32, u8, u8, u8, s32);
-void func_15152190(void *, s32 *, f32 *, u32, f32, u8, u8, s32);
+void func_1515080C(void *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, s32, f32, u8, u8, u8, s32);
+void func_15152190(void *, const s32 *, const f32 *, u32, f32, u8, u8, s32);
 void func_15151A38(Game1FF760Spray *, u8, s32);
 
 void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 arg2) {

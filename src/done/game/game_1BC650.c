@@ -80,12 +80,9 @@ s32 func_1518F384(u8 *arg0) {
     return 1;
 }
 extern void func_15169260(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
-typedef struct {
-    s32 value;
-} Game1BC650DispatchDescriptor;
 
 void func_1518F45C(s32 arg0, u8 arg1) {
-    Game1BC650DispatchDescriptor sp1C = *(const Game1BC650DispatchDescriptor *)D_800A74D4;
+    Game1BC650DispatchDescriptor sp1C = D_800A74D4;
 
     func_15169260(&sp1C.value, 1, arg0, arg1);
 }
@@ -233,7 +230,7 @@ void func_1518F89C(void *arg0) {
     *temp_v0 = temp_v0[3] + (temp_v0[4] * func_150ADA68());
     func_1518F8E0(arg0);
 }
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void *func_1514B8E4(Vec3f *, f32 *, s16, u8, Vec3f *, f32, f32, f32,
                     u8, u8, u8, s32, u8, s16, s16, s32, u8, s32);
 void *func_151D2BA4(void *, void *, s32, u8, s32);
@@ -545,7 +542,7 @@ s32 func_1518FDC4(struct127 *arg0, s8 *arg1, u8 arg2) {
     }
 }
 
-u8 *func_1519003C(u8 *arg0, s32 *arg1) {
+const u8 *func_1519003C(u8 *arg0, s32 *arg1) {
     const u8 *var_v1;
 
     switch (arg0[4]) {
@@ -641,7 +638,7 @@ u8 *func_1519003C(u8 *arg0, s32 *arg1) {
         *arg1 = 0;
         break;
     }
-    return (u8 *)var_v1;
+    return var_v1;
 }
 typedef struct Game19021CLocals {
     s32 position[3];
@@ -694,8 +691,10 @@ LightEffect *func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4
 
 /*
  * This unit's .data from 0x8008D630 to 0x8008D680 (maintainer ruling 2026-12-12,
- * one end fixed): pointers to 19 consecutive 0x50-byte records in an earlier
- * unit's .rodata and the callback table indexed by the byte at 0x88.
+ * one end fixed): pointers to the 19 consecutive 0x50-byte records D_800A74D8,
+ * which stand in the .rodata of the original object this unit is a part of
+ * (src/done/game/data/game_data_800A7460.c), and the callback table indexed by
+ * the byte at 0x88.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 const Game1BC650Record *D_8008D630[] = {

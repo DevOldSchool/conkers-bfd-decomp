@@ -45,13 +45,13 @@ void func_150F97EC(void *arg0, u8 arg1, s32 arg2) {
     s32 position[3];
     s32 matrix;
     f32 dimensions[2];
-    s32 *source;
+    const Vec3f *source;
     s32 *target;
 
     if (*(s32 *)((u8 *)arg0 + 0x1D4) == 0) {
         return;
     }
-    source = (s32 *)&D_800A1C48;
+    source = &D_800A1C48;
     target = position;
     matrix = *(s32 *)((u8 *)arg0 + 0x1D4) + (D_80088B50 << 6);
     func_15145EA4((s32 *)&source, (s32 *)&target, matrix, 1);

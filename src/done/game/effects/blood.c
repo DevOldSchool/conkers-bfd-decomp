@@ -263,7 +263,7 @@ s32 func_1513416C(QuadEffect *arg0) {
     return 1;
 }
 void *func_10022EC0(void *, const void *, u32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     void *temp_v0;
@@ -2021,7 +2021,7 @@ typedef struct {
     u8 *field_1D4;
 } Blood1380B4State;
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 /*
  * Descriptive role: actor_transform_effect_profile_offset.
@@ -2967,7 +2967,7 @@ typedef struct BloodA24CHeader {
 } BloodA24CHeader;
 
 void func_15133E3C(s32, u8);
-void func_1515080C(BloodA24CDescriptor *, s32 *, f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void func_1515080C(BloodA24CDescriptor *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
 
 void func_1513A24C(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
                    f32 arg4, u8 arg5, u8 arg6, u8 *arg7, void *arg8,
@@ -3057,7 +3057,7 @@ typedef struct {
     f32 field_38;
 } BloodA48CConfig;
 
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_1513A48C(Vec3i *arg0, u8 arg1, s32 arg2) {
     BloodA48CConfig config;
@@ -3114,7 +3114,7 @@ typedef struct {
     f32 field_38;
 } BloodA5E0Config;
 
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_1513A5E0(s32 arg0, u8 arg1, s32 arg2) {
     BloodA5E0Config config;

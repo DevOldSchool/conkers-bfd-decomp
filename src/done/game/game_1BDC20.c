@@ -163,7 +163,7 @@ typedef struct Game1BDC20Effect {
 } Game1BDC20Effect;
 
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
 
 void func_15190898(void *arg0) {

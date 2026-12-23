@@ -91,7 +91,7 @@ typedef struct Game1FFF60Motion {
     Vec3i result;
 } Game1FFF60Motion;
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 void func_151D2C40(Game1FFF60Motion *arg0) {
     s32 frame;

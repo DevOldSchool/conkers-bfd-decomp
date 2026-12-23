@@ -169,7 +169,7 @@ typedef struct GroundSprite {
 /* A ground sprite texture, D_80095CE0 holds them. */
 typedef struct GroundSpriteTexture {
     u8  flags;
-    u8  frames;         // code also reaches it as D_80095CE1
+    u8  frames;         // code also reads it by its own address, 0x80095CE1, as D_80095CE0[0].frames
     u16 frameSize;      // in bytes
     s16 width;          // half the width of the sprite
     s16 height;         // negative when the sprite hangs down

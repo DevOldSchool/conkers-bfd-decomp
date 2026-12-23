@@ -256,7 +256,7 @@ typedef struct Game1FC830ImpactBurst {
 } Game1FC830ImpactBurst;
 
 void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_15143794(s16, s16, f32, void *);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void func_15151A38(Game1FC830ImpactSpray *, u8, s32);
@@ -938,7 +938,7 @@ void func_151D10A4(s32 arg0, s32 arg1) {
 void func_151D10C4(s32 arg0, s32 arg1) {
     func_151D10E4(arg0, arg1, 1);
 }
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 s32 func_151D10E4(s32 arg0, s32 arg1, u8 arg2) {
     if (((Game1FC830ImpactOwner *)arg0)->unk_1D4 == NULL) {

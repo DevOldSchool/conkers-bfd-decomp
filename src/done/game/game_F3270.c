@@ -307,7 +307,7 @@ typedef struct GameF3270ParticleState {
     f32 interpolation;
 } GameF3270ParticleState;
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 u8 func_151D8E20(void);
 
 s32 func_150C6460(ActorStateEffect *arg0) {

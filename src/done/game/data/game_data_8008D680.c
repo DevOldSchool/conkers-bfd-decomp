@@ -24,5 +24,7 @@ void func_151906E0(u8 *, u8 *, u8);
  * effect in its argument register for the callee, func_151906C4 of game_1BDA00, which takes it. */
 void (*D_8008D680[1])(void) = { (void (*)(void))func_151906C4 };
 /* The event callback: func_15190550 of game_1BDA00 calls D_8008D684[index] for the effect's byte 0x8A if the entry is
- * not null. Every caller gives 0 or 1, so two entries; the zero word after them may be a third. */
-void (*D_8008D684[2])(void *, void *, u8) = { NULL, (void (*)(void *, void *, u8))func_151906E0 };
+ * not null. Every caller gives 0 or 1, so two entries; the zero word after them may be a third. The type is the
+ * reader's call (include/game_effects.h); the one callee, func_151906E0 of game_1BDB90, declares the effect and the
+ * event as u8 *, so it is cast. */
+Game1BDA00Callback D_8008D684[2] = { NULL, (Game1BDA00Callback)func_151906E0 };

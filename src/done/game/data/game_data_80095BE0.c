@@ -8,10 +8,12 @@
  * later part of game_36680. They stand after that unit's switch table and literals, which end at 0x80095BDC
  * with a zero word up to this 16-byte address. An object writes its tables before its literals, and the last
  * literal is loaded by func_1500A990, while every reader here is func_1500AC14 or a later function. So the
- * bytes show a second original object inside game_36680, which starts at func_1500ABA0 at the earliest (that
- * function, func_1500B3B0, func_1500BE40 and func_1500BEC0 start on 16-byte addresses). The thirteen zero
- * bytes after the last table reach a 16-byte address, where an object can end; the textures at 0x80095CE0 are
- * in a file of their own for that reason.
+ * bytes show a second original object inside game_36680. It starts at func_1500ABA0: that is the only
+ * function on a 16-byte address after func_1500A990 and not after func_1500AD84, which reads D_80095CC4 here.
+ * func_1500B3B0, func_1500BE40 and func_1500BEC0 also start on 16-byte addresses, but with a start at one of
+ * them func_1500AD84 would be in the first object and would read D_80095CC4 as an extern of another object;
+ * only then is a later start possible. The thirteen zero bytes after the last table reach a 16-byte address,
+ * where an object can end; the textures at 0x80095CE0 are in a file of their own for that reason.
  * Candidates: that second object of game_36680. The unit boundary is not changed here.
  * Read by: game_36680 (the three lists through its D_80082D80).
  * Evidence: docs/evidence/data-layout/game_data_files.md

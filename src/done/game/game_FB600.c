@@ -102,7 +102,7 @@ typedef struct GameFB600Actor {
     GameFB600Remap remap;
 } GameFB600Actor;
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 
 s32 func_150CE200(GameFB600Actor *arg0) {

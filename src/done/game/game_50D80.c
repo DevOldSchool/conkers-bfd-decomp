@@ -418,7 +418,7 @@ void *func_1516D3C4(void *);
 void func_1517F488(s32, s32, s32, s32, s32, s32);
 void func_1517F720(s32, s32, s32, s32, s32);
 s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
-u8 *func_1519003C(u8 *, s32 *);
+const u8 *func_1519003C(u8 *, s32 *);
 void func_15190518(void *);
 void func_15191B8C(void *, u8);
 s32 func_1519D030(void *, s32, s16, u8, u8, s32);
@@ -436,7 +436,7 @@ void func_1507E7E4(struct127 *, u8, u8, u16, s32);
 void func_1507EB4C(struct127 *, s32);
 void func_150B7220(s32, s32, s32, s32);
 void *func_1516A7B0(u32, s32, s32, void (*)(TextDescriptor *, s32, s32), TextDescriptor *, s32);
-void *func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
+void *func_1518D1C0(void *, s16, s16, u8, u8, s32, const void *);
 
 /*
  * This unit's .data section runs from 0x80084110 to 0x8008415A plus end-of-object padding to
@@ -804,7 +804,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 } break;
             }
         } else if (record->value == 0x6E) {
-            u8 *list;
+            const u8 *list;
             s32 count;
 
             list = func_1519003C((u8 *)actor, &count);
@@ -1258,7 +1258,7 @@ void * func_1510A344(void *, s16, u8, s32);
 void * func_15131EE4(void *, f32, u8, s32);
 void * func_15136698(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
 void func_15136A50(s32, s32, s32, s16, u8, s32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_15148F1C(u8, f32, f32, f32, s32, s32, s32, f32, s16, f32, f32, u8);
 s32 func_1514D4B8(s16, s16);
 void func_15167AD8(void *, u8, s32);
@@ -1896,7 +1896,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
         } else if (arg0->id == 0x4C) {
             s32 delta;
             void *handle;
-            u8 *list;
+            const u8 *list;
             s32 count;
 
             if (arg0->mode == 0) {

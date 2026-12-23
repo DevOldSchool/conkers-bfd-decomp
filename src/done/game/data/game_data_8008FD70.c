@@ -12,8 +12,20 @@
  * between the two neighbours that touches the stretch (it stores to D_8008FD8C, D_8008FD90 and
  * D_8008FDA4), for a part that ends on a 16-byte address. The other readers link outside the neighbours
  * and cannot own any of it.
- * Read by: game_20B0D0 and game_20B050; game_215960 and about 35 earlier units read D_8008FD8C,
- * D_8008FD90, D_8008FDBC, D_8008FDD4 and nine more of the variables.
+ * Read by: game_20B0D0 (all 28) and game_20B050 (D_8008FD8C, D_8008FD90, D_8008FDA4). Twelve of the
+ * variables have a reader besides game_20B0D0; apart from game_20B050 these are game_215960 and 37 units that
+ * link before game_20B050:
+ *   D_8008FD7C: game_215960.  D_8008FD84: game_49D30.  D_8008FDA4: game_20B050.
+ *   D_8008FD8C (29 units): game_3BA70, game_43820, game_43D00, game_71820, game_77BE0, game_80B80, game_83300,
+ *     game_981E0, game_A9820, game_A9D90, game_AC030, game_AEB40, game_B21B0, game_B4080, game_BC510, game_C4DC0,
+ *     game_CCD00, game_FBBF0, game_100810, game_1028F0, game_11A680, game_144C70, game_147470, game_1483E0,
+ *     game_14EE80, game_1E73B0, game_1ED0F0, game_20B050, game_215960.
+ *   D_8008FD90 (14 units): game_2DF70, game_43D00, game_48FD0, game_70200, game_7FC10, game_B4080, game_BC510,
+ *     game_C4DC0, game_CCD00, game_CD860, game_1C1150, game_1E73B0, game_20B050, game_215960.
+ *   D_8008FD94: game_A9D90, game_B4080.  D_8008FDA8: game_A9D90, game_C8950, game_1E30A0, game_215960.
+ *   D_8008FDBC: game_77BE0, game_80B80, game_A9D90, game_B21B0, game_B4080, game_BC510, game_C4DC0, game_CB3D0,
+ *     game_CCD00, game_215960.  D_8008FDC0, D_8008FDCC: game_BC510, game_215960.  D_8008FDC8: game_215960.
+ *   D_8008FDD4: game_B21B0, game_B4080, game_BC510, game_215960.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
@@ -27,7 +39,7 @@ s8 D_8008FD7C = 0;
 u8 D_8008FD80 = 0;
 s8 D_8008FD84 = 0;
 s8 D_8008FD88 = 1;
-/* The number of players, which about 30 units read. */
+/* The number of players, which 30 units read (game_20B0D0 and the 29 the header names). */
 s8 D_8008FD8C = 1;
 s8 D_8008FD90 = 1;
 s8 D_8008FD94 = 1;

@@ -971,7 +971,7 @@ s32 func_15107E48(u8 *arg0, s8 *arg1) {
     return 1;
 }
 /* Call context: func_15143134: unique active project prototype */
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 void func_15107F54(void *arg0, u8 arg1, f32 *arg2, f32 *arg3) {
     func_15143134(arg2, arg3, *(s32 *)((u8 *)arg0 + 0x1D4) + (arg1 << 6));

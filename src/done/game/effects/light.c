@@ -338,7 +338,7 @@ LightEffect *func_15160A58(struct127 *arg0, u8 arg1, void *arg2, u8 arg3, s16 ar
     }
     return v0;
 }
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 u8 func_15160B74(LightEffect *arg0) {
     u8 result;

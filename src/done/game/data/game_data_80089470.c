@@ -12,8 +12,10 @@
  * before the matrix (the alignment of a matrix after them); or one of game_14CE30, game_14D0D0, game_14D110,
  * game_14EE80, game_14F0B0, game_14F130, game_14F580 and game_14F620, which link after it. The two may be
  * objects of different files.
- * Read by: about fifteen units (the matrix: game_3F670 copies it, game_13F9D0 and others put its address in
- * display lists), camera/camera (it counts D_800894B0 up), game_32740 (it clears D_800894B0).
+ * Read by: 15 units for the matrix (game_3F670 copies it; game_45B80, game_63A20, game_F4B20, game_FECC0,
+ * game_138B40, game_13AE20, game_13D350, game_13F9D0, game_1844C0, game_193E50, game_1944C0, game_1A1E50,
+ * game_1B5CC0 and game_215960 use its address, most of them in display lists), camera/camera (it counts
+ * D_800894B0 up), game_32740 (it clears D_800894B0).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

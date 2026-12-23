@@ -583,7 +583,7 @@ typedef struct GameEC420Burst {
     f32 field34;
     f32 field38;
 } GameEC420Burst;
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     Vec3f position;

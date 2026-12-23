@@ -47,7 +47,7 @@ typedef struct Game1BA670Spawn {
 
 void *func_1518E3C4(void **arg0, u8 arg1);
 
-void *func_1518D1C0(Game1BA670Owner *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5, void *arg6) {
+void *func_1518D1C0(Game1BA670Owner *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
     Game1BA670Spawn spawn;
     s32 row;
 
@@ -279,7 +279,7 @@ typedef struct Game1BA670State {
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);
 typedef void (*Game1BA670Callback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);

@@ -88,7 +88,7 @@ typedef struct GameF9430RadialDesc {
     u8 unk_2E[2];
 } GameF9430RadialDesc;
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 void func_150CCD90(f32, f32 *, f32 *, f32 *);

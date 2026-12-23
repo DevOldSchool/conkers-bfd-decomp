@@ -218,7 +218,7 @@ void func_151C6974(s32 arg0, s32 arg1, s32 arg2) {
 void func_151C69A0(s32 arg0, s32 arg1, s32 arg2) {
     func_151C69CC(arg0, arg2, 1, arg2);
 }
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void func_151C69CC(arg0, arg1, arg2)

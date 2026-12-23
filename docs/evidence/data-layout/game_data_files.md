@@ -77,7 +77,7 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `D_80095CC4` | `u8[15]` | 0xF | the file's last object; padding follows |
 | `D_80095CE0` | `GroundSpriteTexture[69]` | 0x2B2 | code reads members of an entry by their own addresses; padding follows |
 | `D_800A9020` | `Game1D92F0Selection[6]` | 0x1E | code reads the second and fourth byte of a row by their own addresses; two padding bytes follow |
-| `D_800A925C`, `D_800A5760`, `D_800A5770`, `D_800A6060`, `D_8008FA60`, `D_8008D684`, `D_80087280`, `D_80087414` | as defined | 0xC, 0x8, 0x8, 0xC, 0x8, 0x8, 0x8, 0x14 | each is its file's last object, and the zero bytes after it are the padding of the section |
+| `D_800A925C`, `D_800A5760`, `D_800A5770`, `D_800A6060`, `D_8008FA60`, `D_8008D684`, `D_80087280` | as defined | 0xC, 0x8, 0x8, 0xC, 0x8, 0x8, 0x8 | each is its file's last object, and the zero bytes after it are the padding of the section |
 | `D_800A2CD0`, `D_800A2CE8`, `D_800A2CEC`, `D_800A2D04` | `u8[7][3]`, `u8[1][3]`, `u8[7][3]`, `u8[7][3]` | 0x15, 0x3, 0x15, 0x15 | padding follows each |
 | `D_8009FC84`, `D_8009FC8C` | `s16[3]`, `s32[3]` | 0x6, 0xC | padding follows the first; code reads the low half of each word of the second |
 | `D_800A0938`, `D_800A094C` | `u8[6][3]` each | 0x12 | two padding bytes follow each; nothing names the second |
@@ -143,16 +143,16 @@ relocation.
 | `game_data_800A0010.c` | `0x800A0010`-`0x800A0068` | 88 | `effects/sfx_w1_bee_cavern` | ten and one model ids with their scales |
 | `game_data_800A08F0.c` | `0x800A08F0`-`0x800A0990` | 160 | `game_FF0E0`, `game_40490`, `game_CA630` | six beam ends, six light colours, six colours without a reader, three placements |
 | `game_data_800A1C00.c` | `0x800A1C00`-`0x800A1C60` | 96 | `game_3F1F0`, `game_126BD0` | an 8 by 8 table of object ids, four selector pairs, two beam ends |
-| `game_data_8008FD70.c` | `.data 0x8008FD70`-`0x8008FDE0` | 112 | `game_20B0D0`, `game_20B050`, `game_215960` and about 35 earlier units | 28 menu variables |
+| `game_data_8008FD70.c` | `.data 0x8008FD70`-`0x8008FDE0` | 112 | `game_20B0D0`, `game_20B050`, `game_215960` and 37 earlier units (named below) | 28 menu variables |
 | `game_data_80088720.c` | `.data 0x80088720`-`0x80088740` | 32 | `game_E5E90`, `game_E6A10`, `game_35EC0` | two actor pointers, a position, three sound ids |
 | `game_data_800886F0.c` | `.data 0x800886F0`-`0x800886FB` (placed to `0x80088700`) | 11 | `effects/light` | three colours |
-| `game_data_80087410.c` | `.data 0x80087410`-`0x80087428` (placed to `0x80087430`) | 24 | `game_CCD00` | four bytes, of which one is read, and a string without a reader |
+| `game_data_80087410.c` | `.data 0x80087410`-`0x80087414` | 4 | `game_CCD00` | four bytes, of which one is read |
 | `game_data_80088B10.c` | `.data 0x80088B10` (placed to `0x80088B20`) | 1 | `game_200930`, through `D_8008FC94` | one byte |
 | `game_data_80087260.c` | `.data 0x80087260`-`0x80087288` (placed to `0x80087290`) | 40 | `game_20B0D0`, `game_447B0`, `game_A9D90`, `game_215960`, `game_BC510`, `game_CCD00`, `game_34F20` | four match settings, 16 slot kinds, eight bytes by player count |
 | `game_data_80088980.c` | `.data 0x80088980`-`0x80088989` (placed to `0x80088990`) | 9 | `game_10CD70`, `game_10D7B0`, `game_3BA70`, `game_3D9A0` | a flag, three indices, an index |
 | `game_data_80089320.c` | `.data 0x80089320`-`0x8008946C` (placed to `0x80089470`) | 332 | `game_143DE0`, `game_1478C0`, `game_1483E0` | two morph animation entries, 24 texture sequences, two scroll records |
-| `game_data_80089470.c` | `.data 0x80089470`-`0x800894B4` (placed to `0x800894C0`) | 68 | about fifteen units (the matrix), `camera/camera`, `game_32740` | the identity matrix and a frame counter |
-| `game_data_800859A0.c` | `.data 0x800859A0`-`0x800859E0` | 64 | `game_6EA90`, `game_70200`, `game_6CEA0`, `game_197F20` | the five-command text display list and 24 bytes without a reader |
+| `game_data_80089470.c` | `.data 0x80089470`-`0x800894B4` (placed to `0x800894C0`) | 68 | 15 units (the matrix; named below), `camera/camera`, `game_32740` | the identity matrix and a frame counter |
+| `game_data_800859A0.c` | `.data 0x800859A0`-`0x800859C8` | 40 | `game_6EA90`, `game_70200`, `game_6CEA0`, `game_197F20` | the five-command text display list |
 
 `game_data_800A3880.c`: `func_151336A8` of `game_15F680` reads
 `D_800A3880[index]` and passes the word to `func_1502B6BC` as an asset index of
@@ -674,16 +674,23 @@ and the count is what stands before the zero bytes. `func_150139AC` of
 object's word; six is what fits before `game_39750`'s data.
 An object's tables stand before its literals. `game_36680`'s last literal is
 loaded by `func_1500A990`, and every reader of these tables in the unit is
-`func_1500AC14` or later, so the unit holds two original objects, the second
-starting at `func_1500ABA0`, `func_1500B3B0`, `func_1500BE40` or
-`func_1500BEC0` (the functions that start on 16-byte addresses; the first is
-the first ground sprite function); its `.data` would be `D_80082D80` at
+`func_1500AC14` or later, so the unit holds two original objects. The second
+starts at `func_1500ABA0`, the first ground sprite function: it is the only
+function on a 16-byte address after `func_1500A990` and not after
+`func_1500AD84`, which reads `D_80095CC4`. `func_1500B3B0`, `func_1500BE40`
+and `func_1500BEC0` also start on 16-byte addresses, but a start at one of
+them would leave `func_1500AD84` in the first object, which could then reach
+`D_80095CC4` only as an `extern` of another object; a later start is possible
+only in that case. The second object's `.data` would be `D_80082D80` at
 `0x80082D80`. The unit is not split here. Thirteen zero bytes after
 `0x80095CD3` and fourteen after `0x80095F92` reach 16-byte addresses, which
 is what the end of an object looks like, so the run is three files: the
 bytes do not say whether the textures and the templates belong to that second
 object, to objects of their own or, for the templates, to `game_39690`, the
-only unit that links before `game_39750`.
+only unit that links before `game_39750`. The `.rodata` placements of the
+first two files run to those 16-byte addresses and so count zero bytes beyond
+the definitions: 13 after `D_80095CC4` (`0x80095CD3`-`0x80095CE0`) and 14
+after `D_80095CE0` (`0x80095F92`-`0x80095FA0`). They are alignment, not data.
 
 `game_data_800A9020.c`: the tables of the surface impact effect.
 `func_151ABE40` of `game_1D92F0` takes `D_800A9020[kind]`, a row of five
@@ -699,7 +706,9 @@ types were in the two readers and are now in `include/game_effects.h`; the two
 names `D_800A9021` and `D_800A9023` for the second and fourth byte of a
 selection row are gone, and the readers name the members.
 The block is 0x248 bytes on 16-byte addresses at both ends, with eight zero
-bytes before `game_1D9F10`'s data: one object's whole `.rodata`. The emitter
+bytes before `game_1D9F10`'s data: one object's whole `.rodata`. The placement
+is 0x250 bytes and counts those eight zero bytes (`0x800A9268`-`0x800A9270`)
+beyond the definitions; they are alignment. The emitter
 table of `game_1D9A00` stands between two tables of `game_1D92F0`, so either
 the two units are one original object or one of them reads the other's tables;
 `game_1D92B0`, which links between `game_1D8DE0` and `game_1D92F0`, is the
@@ -717,14 +726,32 @@ points at one of eight 0x2C-byte records in `.rodata`
 (`0x800A8DF0`-`0x800A8F50`), which `func_151A9390` copies into the effect and
 `func_151A9634` reads there; no code names them, so they are eight objects of
 one record. The preset's pointer was `const void *` and is now a pointer to
-that record; the three types are in `include/game_effects.h`. The two callback
-tables are defined with `void *` for the effect, because the readers' own
-types for it are private to their units.
-The three units are one original object: no code padding separates them (one
-padding word follows `game_1D6570`), their references share 16-byte blocks of
-this `.data`, and in `.rodata` the eight records, which `game_1D6570`'s presets
-name, stand directly before `game_1D5FD0`'s two literals at `0x800A8F50` and
-`game_1D6570`'s six at `0x800A8F58`. That literal starts on a 16-byte address,
+that record; the three types are in `include/game_effects.h`.
+Each of the three callback tables has one declaration, in `include/globals.h`,
+with a type from `include/game_effects.h` that the definition and the reader
+both use; the readers' own `extern`s are gone. The type is what the callees
+declare where they agree and what the reader's call passes where they do not,
+and the effect is a pointer to the reader's structure through its tag.
+`D_8008F980` (`Game1D5FD0TestCallback`) has no callee and no cast.
+`D_8008F984` (`Game1D6510Callback`) returns nothing, as its three callees do
+and as the reader, which uses no result, now declares; all eight entries are
+cast, because the callees do not agree on the first parameter
+(`func_151A90C0` of `game_1D6570` and `func_15012020` of `game_3F4D0` declare
+an `s32`, `func_1515A974` of `game_1865D0` a `void *`) and the table has the
+reader's effect pointer there. `D_8008FA60` (`Game1D6570LandCallback`) takes
+`(f32 *, s32, s32, u8, s32)`: the callees agree on the second, fourth and
+fifth parameter; on the first (`f32 *` in `func_151DBBD4` of `game_2062D0`,
+`Vec3f *` in `func_150DF4B8` of `game_10C170`) and the third (`u8 *` and
+`s32`) the table has what `func_151A9834` passes, so both entries are cast,
+and the reader casts the surface pointer it passes second to the callees'
+`s32`. These ten casts and that one are the only ones.
+The data layout is the evidence that the three units are one original object:
+their references share 16-byte blocks of this `.data`, and in `.rodata` the
+eight records, which `game_1D6570`'s presets name, stand directly before
+`game_1D5FD0`'s two literals at `0x800A8F50` and `game_1D6570`'s six at
+`0x800A8F58`. The code does not decide it: `game_1D5FD0` and `game_1D6510`
+each end on a 16-byte address, so no padding would separate them as objects
+of their own either (one padding word follows `game_1D6570`). That literal starts on a 16-byte address,
 so the alignment test does not tie the records to it, and `game_1D5FD0`, whose
 placement would have to grow over them, reads none; hence a file and not the
 unit. Merging the three units would give both pieces an owner. The eight zero
@@ -739,7 +766,9 @@ so the first target table has one row; the other columns run 0 to 6, and each
 table ends where the next begins after its alignment bytes. The block starts
 on a 16-byte address after `game_139410`'s literal and twelve zero bytes, and
 ends with seven zero bytes before `game_13AE20`'s first literal: an object
-that holds only tables. `game_139FC0`, `game_13AAE0` and `game_13ABD0` link
+that holds only tables. The placement is 0x50 bytes and counts those seven
+zero bytes (`0x800A2D19`-`0x800A2D20`) beyond the definitions; they are
+alignment. `game_139FC0`, `game_13AAE0` and `game_13ABD0` link
 between those two units without `.rodata` and read none of it; one of them, or
 an object of its own, defined it. `game_2DDF0` links far earlier.
 
@@ -762,7 +791,11 @@ unit links elsewhere and cannot own them, so the second reader does not make
 another owner likely; the rule is kept as written, and the tables are in data
 files. `game_175250` links between `game_174BF0` and `game_1765E0` and reads
 neither of the first two lists; no other unit links at the places of the last
-two.
+two. The placements of the first three files are 16 bytes each and count zero
+bytes beyond the definitions: eight after `D_800A5760`
+(`0x800A5768`-`0x800A5770`), eight after `D_800A5770`
+(`0x800A5778`-`0x800A5780`) and four after `D_800A6060`
+(`0x800A606C`-`0x800A6070`). They are alignment.
 
 `game_data_8008D680.c`: two callback tables of the "fire on a character"
 effect in one 16-byte block of `.data`. `func_1518F858` of `game_1BC650`
@@ -772,7 +805,14 @@ from arguments of `func_1518F5D0`, which every caller gives as 0 or -1 and as
 0 or 1, so the tables have one and two entries. Neither reader tests the
 index. The entries are `func_151906C4` of `game_1BDA00` and, after a null
 entry, `func_151906E0` of `game_1BDB90`; the zero word at `0x8008D68C` may be
-a third entry and is left to the file's padding. The block stands between
+a third entry and is left to the file's padding. `D_8008D684` has one
+declaration, in `include/globals.h`, with the reader's type
+`Game1BDA00Callback`, now in `include/game_effects.h`. Two casts remain in the
+file: on `func_151906E0`, which declares the effect and the event as `u8 *`
+where the reader's call passes its effect structure and a `void *`; and on
+`func_151906C4` in `D_8008D680`, which takes the effect where the reader's
+call, as written, passes nothing and leaves the effect in the argument
+register. The block stands between
 `game_1BC650`'s placed `.data`, whose end at `0x8008D680` is the nearest
 boundary of the one-end ruling, and the point records of
 `game_data_8008D690.c`. It is the tail of the object that holds
@@ -802,7 +842,9 @@ address).
 `game_data_800A0010.c`: `func_150BE494` of `effects/sfx_w1_bee_cavern` passes
 `D_800A0010` and `D_800A0038` with a count of 10 to `func_1515080C`, and
 `D_800A0060` and `D_800A0064` with a count of 1 to `func_15152190`: model ids
-and scales, the form other units define for those two spawners. The unit is
+and scales, the form other units define for those two spawners. Both
+spawners only read the two lists, and their definitions in `game_17CAF0` and
+every unit's declaration of them now take the lists as `const`. The unit is
 the only one linked between `game_EB020` and `game_EBD00` and the only reader,
 so the owner is not in doubt; what keeps the tables out of it is the layout.
 Two literals of `func_150BDF0C` stand at `0x800A0000`, eight zero bytes
@@ -817,7 +859,10 @@ object's own.
 `game_FF0E0`. `func_150D1C30` of that unit reads the six beam ends,
 `func_15014B60` of `game_40490` the six light colours for the lights it
 creates with the effect, and `func_1509D8FC` of `game_CA630` sends one of
-three placements to the effect after a check that the index is 0 to 2. The 18
+three placements to the effect after a check that the index is 0 to 2. That
+call casts the constant row to `void *`: `func_151494E0` of `game_1765E0`
+hands its message on to the event callbacks, which take it without `const`,
+so its parameter cannot be `const`. The 18
 bytes at `0x800A094C`, a second set of six colours by their form, have no
 reader and are defined as such. `GameFF0E0Placement` moved from
 `game_FF0E0.c` to `include/game_effects.h`. The block is 0xA0 bytes on
@@ -842,14 +887,26 @@ word, two floats' worth of state, the `MenuState` pointer `D_8008FDD4` and a
 byte pointer. The width of each is that of its loads and stores in the
 readers, and the bytes after a short one are alignment. `game_20B0D0` reads or
 writes every one and is the only unit to use 16 of them; `game_20B050` stores
-to three; `game_215960` and about 35 earlier units read the player count
-`D_8008FD8C` and twelve others. The stretch lies between `game_2062D0`'s
+to three. Twelve of the variables have a reader besides `game_20B0D0`: the
+player count `D_8008FD8C` (30 units in all) and eleven others. Those readers
+are `game_20B050`, `game_215960` and 37 units that link before `game_20B050`:
+`game_2DF70`, `game_3BA70`, `game_43820`, `game_43D00`, `game_48FD0`,
+`game_49D30`, `game_70200`, `game_71820`, `game_77BE0`, `game_7FC10`,
+`game_80B80`, `game_83300`, `game_981E0`, `game_A9820`, `game_A9D90`,
+`game_AC030`, `game_AEB40`, `game_B21B0`, `game_B4080`, `game_BC510`,
+`game_C4DC0`, `game_C8950`, `game_CB3D0`, `game_CCD00`, `game_CD860`,
+`game_FBBF0`, `game_100810`, `game_1028F0`, `game_11A680`, `game_144C70`,
+`game_147470`, `game_1483E0`, `game_14EE80`, `game_1C1150`, `game_1E30A0`,
+`game_1E73B0` and `game_1ED0F0`; the file's header gives the readers of each
+variable. The stretch lies between `game_2062D0`'s
 placed `.data` and `game_20B0D0`'s, which starts at `0x8008FDE0` with the
 block of its mode callback table ([GAME unit data](game_unit_data.md)).
 Every variable stands alone on a 4-byte address, so `game_20B0D0`'s object
 could start at any 16-byte address from `0x8008FD70` to `0x8008FDE0`, with
 `game_20B050` (one function of 0x80 bytes) holding what lies before; nothing
-in the bytes decides it.
+in the bytes decides it. The compared payload is 0x70 bytes: it counts three
+zero bytes beyond the last definition, the byte `D_8008FDDC`
+(`0x8008FDDD`-`0x8008FDE0`), which are alignment.
 
 `game_data_80088720.c`: `func_15008A10` of `game_35EC0` clears two actor
 pointers and the position between them at the start of a scene, and
@@ -867,20 +924,27 @@ bytes at `0x800886F0`, `0x800886F4` and `0x800886F8` for scenes 6, 7, `0xC`
 and `0x39`. They stand on a 16-byte address after `game_DBA60`'s block and
 before `effects/pipeexplode`'s data; the units linked between
 (`game_DC360` to `game_DF930`) refer to none of them, and `effects/light`
-links far later.
+links far later. The compared payload is 12 bytes: it counts one zero byte
+beyond the last definition (`0x800886FB`), which is alignment, as is the byte
+after each of the first two colours.
 
 `game_data_80087410.c`: `func_1509F850` of `game_CCD00` tests and clears the
-byte at `0x80087411`; the three bytes around it and the string
-`"<NO TASK NAME SET!>"` after them have no reader and are defined because the
-placement cannot leave non-zero bytes to padding. The block follows
-`game_C2350`'s two display lists and precedes `game_C9EC0`'s table; all of
-it rests on position.
+byte at `0x80087411`; the three bytes around it have no reader and are
+defined as the rest of that word. The word follows `game_C2350`'s two display
+lists; it rests on position. The 28 bytes after it, `0x80087414`-`0x80087430`,
+are read by no code and are left unowned: the 20-byte string
+`"<NO TASK NAME SET!>"` at `0x80087414` and eight zero bytes up to
+`game_C9EC0`'s table. No code or data word refers to the string, so the file
+does not define it. The file's placement is the four defined bytes; the linked
+section's own padding up to `0x80087420` is not compared with the ROM.
 
 `game_data_80088B10.c`: one byte, 9, at a 16-byte address, which nothing
 names but the pointer `D_8008FC94[1]` of `game_200930`; `func_151D57F8`
 passes the byte it points at to `func_151D5A18`. Its partner in the table
 beside it is the 16-byte block at `0x800A19E0`, which belongs to
-`game_1218A0` or `game_121A20` by position, and so does this byte.
+`game_1218A0` or `game_121A20` by position, and so does this byte. The
+compared payload is four bytes: it counts three zero bytes beyond the
+definition (`0x80088B11`-`0x80088B14`), which are alignment.
 
 `game_data_80087260.c`: the match settings that `game_20B0D0` writes: four
 bytes (`game_447B0` and `game_A9D90` pass two of them to each player), the
@@ -898,6 +962,8 @@ copies the three bytes at `0x80088984` to a local, and `func_150E06D8` of
 unit's two variables: `game_10CD70`, `game_10D080`, `game_10D280` and
 `game_10D7B0`, which no code padding separates, are one original object.
 `Game10CD70Indices` moved from `game_10CD70.c` to `include/game_objects.h`.
+The compared payload is 12 bytes: it counts three zero bytes beyond the last
+definition (`0x80088989`-`0x8008898C`), which are alignment.
 
 `game_data_80089320.c`: three tables of the placed-object code.
 `func_15116EA4` of `game_143DE0` reads `D_80089320[id]`, two bytes, with an
@@ -917,8 +983,10 @@ run in `.rodata`; `game_143DE0` owns the sound table by the one-end rule
 `0x80089320`, where `game_1478C0`'s table shares its block.
 
 `game_data_80089470.c`: the identity matrix that `game_3F670` copies and
-`game_13F9D0` and about thirteen more units pass to display lists, and a
-frame counter that `camera/camera` counts up and `game_32740` clears. Both
+whose address 14 more units use, most of them in display lists (`game_45B80`,
+`game_63A20`, `game_F4B20`, `game_FECC0`, `game_138B40`, `game_13AE20`,
+`game_13D350`, `game_13F9D0`, `game_1844C0`, `game_193E50`, `game_1944C0`,
+`game_1A1E50`, `game_1B5CC0` and `game_215960`), and a frame counter that `camera/camera` counts up and `game_32740` clears. Both
 start on 16-byte addresses. The four zero bytes before the matrix are what
 its 8-byte alignment leaves after the scroll records of
 `game_data_80089320.c`, so it may close that object; no unit between
@@ -929,12 +997,15 @@ the counter are left to the file's padding.
 `game_6EA90`, `func_15043384` of `game_70200`, `func_1503FB40` of
 `game_6CEA0` and `func_1516C934` of `game_197F20` call before drawing text:
 pipe sync, other mode, tile, combine, end. Its count is its end command. The
-24 bytes after it, four words of `4096.0f` by their bit pattern and the bytes
-`10 1F` with six zero bytes, have no reader and are defined as such, because
-the placement cannot leave non-zero bytes to padding. The list starts on the
+24 bytes after it, `0x800859C8`-`0x800859E0`, are read by no code and are left
+unowned: four words `0x45800000` (`4096.0f` if they are floats) at
+`0x800859C8` and the bytes `10 1F` with six zero bytes at `0x800859D8`. No
+code or data word refers to them, so the file does not define them; its
+placement is the 40 bytes of the list, and the linked section's own padding up
+to `0x800859D0` is not compared with the ROM. The list starts on the
 16-byte address where `game_6EA90`'s block ends, after eight zero bytes, and
 `game_70200`'s placed data starts at `0x800859E0`; the two units are adjacent
 objects. The zero bytes look like `game_6EA90`'s end padding, which would
 make the list the start of `game_70200`'s `.data`, but an unread 8-byte
-variable in their place would keep it in `game_6EA90`'s; all 64 bytes rest
+variable in their place would keep it in `game_6EA90`'s; all 40 bytes rest
 on position.

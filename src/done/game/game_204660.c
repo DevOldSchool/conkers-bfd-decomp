@@ -173,7 +173,7 @@ void func_151D7538(void *arg0, void *arg1, u8 arg2) {
         func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) (temp_a2 + 4), (s32) arg0);
     }
 }
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 typedef struct {
     u8 *object;

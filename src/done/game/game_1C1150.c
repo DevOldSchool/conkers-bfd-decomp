@@ -81,7 +81,7 @@ void func_151942E8(s32 arg0, s32 arg1, s32 arg2) {
     func_15193CA0((Game1C1150Event *)arg1, 1, 0xFF, 1);
 }
 
-void *func_1518D1C0(Game1C1150Event *, s16, s16, u8, u8, s32, void *);
+void *func_1518D1C0(Game1C1150Event *, s16, s16, u8, u8, s32, const void *);
 
 void func_15194320(void *arg0, Game1C1150Event *arg1, s32 arg2) {
     switch (arg1->type) {

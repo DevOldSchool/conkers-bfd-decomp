@@ -698,7 +698,7 @@ typedef struct Game1CA420Transform {
     f32 position[3];
 } Game1CA420Transform;
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 s32 func_1519E304(Game1CA420Transform *arg0, f32 *arg1,
                     f32 arg2, f32 arg3, f32 arg4, f32 arg5) {

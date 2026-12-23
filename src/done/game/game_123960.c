@@ -37,7 +37,7 @@ typedef struct Game123960Object {
     Game123960Effect effect;
 } Game123960Object;
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 f32 func_150ADA68(void);
 
 void func_150F64DC(Game123960Object *arg0) {

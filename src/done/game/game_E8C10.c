@@ -918,7 +918,7 @@ void func_150BD070(u8 owner, s32 list) {
     }
 }
 f32 func_150ADA68(void);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
 
 void func_150BD740(u8 *arg0, u8 arg1, s32 arg2) {

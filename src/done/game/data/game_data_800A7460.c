@@ -19,8 +19,9 @@
 /* The effect names that func_1518E66C and func_1518E6D4 pass to func_1518D1C0. */
 const char D_800A7460[58] = "effects_characterfire_conker_all_over_fire_to_smoke_death";
 const char D_800A749C[54] = "effects_characterfire_conker_tail_fire_to_smoke_death";
-/* One effect kind: func_1518F45C copies it to a local and passes that as a list of length 1 to func_15169260. */
-const s32 D_800A74D4[1] = { 33 };
+/* One effect kind: func_1518F45C copies the struct to a local and passes that as a list of length 1 to
+ * func_15169260. */
+const Game1BC650DispatchDescriptor D_800A74D4 = { 33 };
 /* One record for each of 19 character models; D_8008D630 of game_1BC650 points at each, and func_1518F51C adds
  * a record number that func_1518FDC4 keeps at 0, so every pointer reaches one record. */
 const Game1BC650Record D_800A74D8[19] = {

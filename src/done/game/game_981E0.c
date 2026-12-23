@@ -2726,7 +2726,7 @@ void func_15070D00(s32 arg0) {
     func_15070C40(0);
 }
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void func_15070D24(s32 arg0) {
@@ -2978,7 +2978,7 @@ void func_15071860(s32 arg0) {
 void func_15071888(s32 arg0) {
     func_151D5714(D_800D154C, &D_800A1FB0, &D_800A1FBC, D_80088B90, D_80099F30, 0xFF, 1);
 }
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_151C329C(f32 *, u8, s32);
 
 void func_150718E4(s32 arg0) {
@@ -3015,7 +3015,7 @@ void func_15071A34(s32 arg0) {
     func_151D09A8((u8 *)D_800D154C, 0xFF, 1);
 }
 void func_1504715C(void *, void *);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_151DC484(f32 *, void *, u8, u8, s32);
 
 void func_15071A64(s32 arg0) {
@@ -3060,7 +3060,7 @@ typedef struct Game981E0SmokeConfig {
 } Game981E0SmokeConfig;
 
 void func_151DC260(f32 *, void *, u8, u8, s32);
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_15071B18(s32 arg0) {
     Game981E0EffectPoint point;
@@ -4392,7 +4392,7 @@ void func_15074DEC(struct127 *arg0, s32 arg1, s32 arg2) {
     arg0->unk2E8 = 1;
 }
 void func_1516FE1C(s32, s32, u8, s32);
-void *func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
+void *func_1518D1C0(void *, s16, s16, u8, u8, s32, const void *);
 
 void func_15074E04(s32 arg0, void *arg1, s32 arg2) {
     func_1516FE1C((struct127 *)arg1 - D_800CC2D0, 0xB4, 0xFF, 0);

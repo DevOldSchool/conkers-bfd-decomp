@@ -63,7 +63,7 @@ typedef struct Game1DD500Impact {
 typedef struct Game1DD500Hit { f32 height; u8 geometry[0x20]; } Game1DD500Hit;
 void func_1504715C(void *, void *);
 s32 func_15134070(void *);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_15153F18(s16 *, void *, s32, u8, s32);
 
 /*

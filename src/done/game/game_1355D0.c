@@ -14,7 +14,7 @@ const s32 D_800A2430[1] = { 226 };
 const f32 D_800A2434[1] = { 1.0f };
 
 void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
 
 typedef struct Game1355D0Packet {
