@@ -185,6 +185,6 @@ s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, struct127 *arg3) {
     result = arg3->xz_velocity * cosine;
     return (s32)result;
 }
-void func_15116924(s32 arg0) {
+void func_15116924(PlacedObject *arg0) {
 
 }

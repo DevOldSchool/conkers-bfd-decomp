@@ -6,15 +6,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-void func_15116930(void *arg0, void *arg1) {
+void func_15116930(PlacedObject *arg0, struct127 *arg1) {
     u8 flags;
 
-    if (*(u8 *)((u8 *)arg0 + 0x4F) & 4) {
-        flags = *(u8 *)((u8 *)arg0 + 0x73);
+    if (arg0->flags & 4) {
+        flags = arg0->state;
         if (!(flags & 3) && !(flags & 4)) {
-            if (*(u8 *)((u8 *)*(void **)((u8 *)arg1 + 0x31C) + 0x57) == 1) {
-                *(u8 *)((u8 *)arg0 + 0x73) = flags & 0xFFFC;
-                *(u8 *)((u8 *)arg0 + 0x73) |= 2;
+            if (arg1->extension->unk57 == 1) {
+                arg0->state = flags & 0xFFFC;
+                arg0->state |= 2;
             }
         }
     }

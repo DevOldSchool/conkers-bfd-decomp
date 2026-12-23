@@ -269,13 +269,6 @@ void func_15188E48(MotionTrail *arg0) {
         arg0->filled++;
     }
 }
-typedef struct Game1B5CC0Entry {
-    u16 index;
-    u16 unk_2;
-} Game1B5CC0Entry;
-
-extern Game1B5CC0Entry **D_80089240[];
-
 void func_15188F84(u8 *arg0) {
     // RULE-EXCEPTION: once-used copy, the handler views its u8 * argument as the item; a MotionTrail * parameter used directly scores 113 (the reference keeps the item in $s2 from 0x15188F94 or $s2,$a0,$zero and count in $s3; the typed parameter swaps them; an unused declaration also 113)
     MotionTrail *item = (MotionTrail *)arg0;

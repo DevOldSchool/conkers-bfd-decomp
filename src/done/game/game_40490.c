@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-typedef s32 (*Game40490SimpleCallback)(u8 *);
+typedef s32 (*Game40490SimpleCallback)(struct178 *);
 
 void func_15012FE0(void) {
     D_800BE570 = 0;
@@ -95,12 +95,11 @@ f32 fabsf(f32);
  * func_15013FC4 and func_15015300 (two entries, bounds-checked).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-struct Game40490CallbackState;
 struct Game40490Struct134;
-s32 func_1501370C(u8 *);
-s32 func_1501396C(u8 *);
+s32 func_1501370C(struct178 *);
+s32 func_1501396C(struct178 *);
 s32 func_15014144(struct178 *);
-s32 func_150142EC(struct Game40490CallbackState *);
+s32 func_150142EC(struct178 *);
 s32 func_150144B8(struct178 *);
 s32 func_1501474C(void *);
 s32 func_15014B60(struct178 *);
@@ -268,19 +267,19 @@ s32 func_150130B4(struct178 *arg0) {
     }
     return 1;
 }
-s32 func_1501370C(u8 *arg0) {
+s32 func_1501370C(struct178 *arg0) {
     Game40490SimpleCallback callback;
     s32 index;
 
-    index = arg0[0x17];
+    index = arg0->unk_17;
     callback = D_80082EA0[index];
     if (callback != 0) {
         callback(arg0);
     }
     return 1;
 }
-s32 func_1501374C(u8 *arg0) {
-    arg0[0x16] |= 4;
+s32 func_1501374C(struct178 *arg0) {
+    arg0->flags |= 4;
     func_1515D088(arg0);
     return 1;
 }
@@ -300,27 +299,27 @@ typedef struct Game40490BeamPacket {
     f32 field30;
 } Game40490BeamPacket;
 
-s32 func_15013778(u8 *arg0) {
+s32 func_15013778(struct178 *arg0) {
     s32 result;
     Game40490BeamPacket packet;
     f32 matrix[4][4];
 
-    if (*(s16 *)(arg0 + 8) != 0) {
+    if (arg0->height != 0) {
         f32 inverse;
         s16 height;
 
-        packet.height = 2.0f * (f32)*(s16 *)(arg0 + 8);
+        packet.height = 2.0f * (f32)arg0->height;
         inverse = 1.0f / packet.height;
-        packet.width = (f32)*(s16 *)(arg0 + 6);
-        packet.rotation[0] = *(f32 *)(arg0 + 0xC);
-        packet.rotation[1] = *(f32 *)(arg0 + 0x10);
+        packet.width = (f32)arg0->halfWidth;
+        packet.rotation[0] = arg0->pitch;
+        packet.rotation[1] = arg0->yaw;
         packet.zero = 0.0f;
         packet.field2C = D_80096640;
         packet.field30 = D_80096644;
-        packet.position[0] = (f32)*(s16 *)(arg0 + 0);
-        packet.position[1] = (f32)*(s16 *)(arg0 + 2);
-        packet.position[2] = (f32)*(s16 *)(arg0 + 4);
-        func_150A8050((f32 *)matrix, *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10), 0.0f);
+        packet.position[0] = (f32)arg0->x;
+        packet.position[1] = (f32)arg0->y;
+        packet.position[2] = (f32)arg0->z;
+        func_150A8050((f32 *)matrix, arg0->pitch, arg0->yaw, 0.0f);
         func_150A7960(matrix, 0.0f, packet.height, 0.0f,
                       &packet.direction[0], &packet.direction[1], &packet.direction[2]);
         packet.direction[0] *= inverse;
@@ -330,18 +329,18 @@ s32 func_15013778(u8 *arg0) {
         if (result != 0) {
             func_10022EC0((void *)(result + 0x28), &packet, 0x34);
         }
-        height = *(s16 *)(arg0 + 8);
-        func_1000FA64(0x67C, *(s16 *)(arg0 + 0),
-                      (s16)(*(s16 *)(arg0 + 2) + height), *(s16 *)(arg0 + 4),
+        height = arg0->height;
+        func_1000FA64(0x67C, arg0->x,
+                      (s16)(arg0->y + height), arg0->z,
                       0x2EE0, height * 2, height / 2, D_1000EF40, 0, 0, 8, 0);
     }
     return 1;
 }
-s32 func_1501396C(u8 *arg0) {
+s32 func_1501396C(struct178 *arg0) {
     Game40490SimpleCallback callback;
     s32 index;
 
-    index = arg0[0x17];
+    index = arg0->unk_17;
     callback = D_80082ECC[index];
     if (callback != 0) {
         callback(arg0);
@@ -361,7 +360,7 @@ typedef struct Game40490EmitterTemplate {
 } Game40490EmitterTemplate;
 
 typedef struct Game40490EmitterPacket {
-    u8 *object;
+    struct178 *object;
     f32 radiusSq;
     f32 scale;
     f32 zeroC;
@@ -388,28 +387,28 @@ extern Game40490EmitterTemplate D_80095FA0[];
 void func_1510F800(s32);
 s32 func_1510FD20();
 
-s32 func_150139AC(u8 *arg0) {
+s32 func_150139AC(struct178 *arg0) {
     Game40490EmitterPacket packet;
     Game40490EmitterTemplate *template;
     s32 index;
 
-    index = *(s32 *)(arg0 + 0x18);
-    arg0[0x16] |= 4;
+    index = arg0->unk_18.w;
+    arg0->flags |= 4;
     packet.object = arg0;
     packet.zeroC = 0.0f;
-    switch (arg0[0x15] & 3) {
+    switch (arg0->kindAndShape & 3) {
     default:
         packet.radiusSq = 1.0f;
         packet.range = 1000.0f;
         break;
     case 2:
-        packet.radiusSq = (f32)(*(s16 *)(arg0 + 0xA) * *(s16 *)(arg0 + 6)) * 4.0f;
-        packet.range = (f32)(*(s16 *)(arg0 + 8) + *(s16 *)(arg0 + 2));
+        packet.radiusSq = (f32)(arg0->halfWidth * arg0->halfDepth) * 4.0f;
+        packet.range = (f32)(arg0->y + arg0->height);
         break;
     case 0:
     case 1:
-        packet.radiusSq = (f32)(*(s16 *)(arg0 + 6) * *(s16 *)(arg0 + 6)) * D_80096648;
-        packet.range = (f32)(*(s16 *)(arg0 + 8) + *(s16 *)(arg0 + 2));
+        packet.radiusSq = (f32)(arg0->halfWidth * arg0->halfWidth) * D_80096648;
+        packet.range = (f32)(arg0->y + arg0->height);
         break;
     }
     template = &D_80095FA0[index];
@@ -436,12 +435,12 @@ s32 func_150139AC(u8 *arg0) {
     packet.constant48 = D_8009664C;
     if (template->hasRegion != 0) {
         func_1510F800(0);
-        packet.region = func_1510FD20(*(s16 *)(arg0 + 0), *(s16 *)(arg0 + 4));
+        packet.region = func_1510FD20(arg0->x, arg0->z);
     } else {
         packet.region = 0;
     }
     if (template->hasSound != 0) {
-        packet.sound = func_1000FA64(0x4D, *(s16 *)(arg0 + 0), *(s16 *)(arg0 + 2), *(s16 *)(arg0 + 4),
+        packet.sound = func_1000FA64(0x4D, arg0->x, arg0->y, arg0->z,
                                      0x5DC0, 0x3E8, 0x12C, NULL, 0, 0, 0, 0);
     } else {
         packet.sound = 0;
@@ -452,27 +451,16 @@ s32 func_150139AC(u8 *arg0) {
     }
     return 1;
 }
-typedef struct Game40490CallbackState {
-    s16 x;
-    s16 unk_02;
-    s16 z;
-    u8 unk_06[0x10];
-    u8 flags;
-    u8 pad17;
-    s32 callback_index;
-    u32 callback_value;
-} Game40490CallbackState;
-
-typedef void (*Game40490Callback)(Game40490CallbackState *, f32);
+typedef void (*Game40490Callback)(struct178 *, f32);
 
 extern Game40490Callback D_80082F28[];
 
-s32 func_15013C38(Game40490CallbackState *state) {
+s32 func_15013C38(struct178 *state) {
     Game40490Callback callback;
     f32 callback_value;
     s32 index;
 
-    index = state->callback_index;
+    index = state->unk_18.w;
     state->flags |= 4;
     if ((D_800D2E4C[0x11] & 4) && (D_800BE9F0 == 0x13)) {
         return 1;
@@ -486,7 +474,7 @@ s32 func_15013C38(Game40490CallbackState *state) {
     }
     callback = D_80082F28[index];
     if (callback != 0) {
-        callback_value = D_80096650 * (f32)state->callback_value;
+        callback_value = D_80096650 * (f32)state->unk_1C.w;
         callback(state, callback_value);
     }
     return 1;
@@ -521,7 +509,7 @@ s32 func_15013D38(Game40490DispatchState *arg0) {
 }
 void *func_15149550(f32 *, u8, u8, s32, u8, s32);
 
-s32 func_15013DE8(u8 *arg0) {
+s32 func_15013DE8(struct178 *arg0) {
     struct {
         f32 position[3];
         f32 offsets[5];
@@ -543,9 +531,9 @@ s32 func_15013DE8(u8 *arg0) {
     f32 scaledY;
     s32 mode;
 
-    arg0[0x16] |= 4;
-    scaledX = (f32)*(s16 *)(arg0 + 6) * D_80096654;
-    scaledY = (f32)*(s16 *)(arg0 + 8) * D_80096658;
+    arg0->flags |= 4;
+    scaledX = (f32)arg0->halfWidth * D_80096654;
+    scaledY = (f32)arg0->height * D_80096658;
     packet.first = 0x6231; packet.second = 0x1A4D;
     packet.bytes56[0] = 0;
     packet.bytes56[1] = 0;
@@ -558,9 +546,9 @@ s32 func_15013DE8(u8 *arg0) {
     packet.bytes5C[3] = 0;
     packet.field64 = 0;
     packet.value6C = D_8009665C;
-    packet.position[0] = (f32)*(s16 *)(arg0 + 0);
-    packet.position[1] = (f32)*(s16 *)(arg0 + 2);
-    packet.position[2] = (f32)*(s16 *)(arg0 + 4);
+    packet.position[0] = (f32)arg0->x;
+    packet.position[1] = (f32)arg0->y;
+    packet.position[2] = (f32)arg0->z;
     packet.angle = 300;
     packet.zero = 0.0f;
     packet.value70 = D_80096660;
@@ -568,7 +556,7 @@ s32 func_15013DE8(u8 *arg0) {
     packet.bytes5C[0] = (func_150ADA20() % 56U) + 200;
     packet.offsets[0] = D_80096668 * scaledX; packet.offsets[2] = D_8009666C * scaledX;
     packet.offsets[1] = D_80096670 * scaledY; packet.offsets[3] = D_80096674 * scaledY; packet.offsets[4] = D_80096678 * scaledY;
-    mode = *(s32 *)(arg0 + 0x18) ? 2 : 1;
+    mode = arg0->unk_18.w ? 2 : 1;
     func_15149550(packet.position, 10, 1, mode & 0xFF, 0xFF, 1);
     return 1;
 }
@@ -578,11 +566,11 @@ s32 func_15013F9C(s32 arg0) {
     func_151CD2C0(arg0, 0xFF, 1);
     return 1;
 }
-s32 func_15013FC4(u8 *arg0) {
+s32 func_15013FC4(struct178 *arg0) {
     Game40490SimpleCallback callback;
     s32 index;
 
-    index = arg0[0x1B];
+    index = arg0->unk_18.ub[3];
     callback = D_80082F40[index];
     if (callback != 0) {
         callback(arg0);
@@ -604,11 +592,11 @@ s32 func_15014004(struct178 *arg0) {
     return 1;
 }
 
-s32 func_15014040(void *arg0) {
+s32 func_15014040(struct178 *arg0) {
     s32 temp_v0;
 
-    temp_v0 = *(s32 *)((u8 *)arg0 + 0x18);
-    *(u8 *)((u8 *)arg0 + 0x16) = (u8) (*(u8 *)((u8 *)arg0 + 0x16) | 4);
+    temp_v0 = arg0->unk_18.w;
+    arg0->flags |= 4;
     if (temp_v0 == 0) {
         D_800D9A20[0] = arg0;
     } else if (temp_v0 == 1) {
@@ -635,7 +623,7 @@ typedef struct Game4049014094Packet {
     u8 unk_2D[7];
 } Game4049014094Packet;
 
-s32 func_15014094(Game40490CallbackState *arg0) {
+s32 func_15014094(struct178 *arg0) {
     Game4049014094Packet packet;
     u8 *temp_v0;
 
@@ -680,11 +668,11 @@ typedef struct Game4049014210Packet {
     u8 pad9[3];
 } Game4049014210Packet;
 
-s32 func_15014220(void *arg0) {
+s32 func_15014220(struct178 *arg0) {
     Game4049014210Packet packet;
     u8 *temp_v0;
 
-    *(u8 *)((u8 *)arg0 + 0x16) = (u8)(*(u8 *)((u8 *)arg0 + 0x16) | 4);
+    arg0->flags |= 4;
     packet.active = 1;
     packet.owner = arg0;
     packet.value = 0.0f;
@@ -695,11 +683,11 @@ s32 func_15014220(void *arg0) {
     return 1;
 }
 
-s32 func_150142AC(void *arg0) {
+s32 func_150142AC(struct178 *arg0) {
     s32 temp_v1;
 
-    temp_v1 = *(u8 *)((u8 *)arg0 + 0x1B);
-    *(u8 *)((u8 *)arg0 + 0x16) |= 4;
+    temp_v1 = arg0->unk_18.ub[3];
+    arg0->flags |= 4;
     if ((temp_v1 < 0) || (temp_v1 >= 3)) {
         return 1;
     }
@@ -715,7 +703,7 @@ typedef struct Game40490ScaledPacket {
     f32 zero;
 } Game40490ScaledPacket;
 
-s32 func_150142EC(Game40490CallbackState *arg0) {
+s32 func_150142EC(struct178 *arg0) {
     Game40490ScaledPacket packet;
     f32 factor;
     f32 low0;
@@ -731,9 +719,9 @@ s32 func_150142EC(Game40490CallbackState *arg0) {
     if ((D_800D2E4C[0x11] & 4) && (D_800BE9F0 == 0x13)) {
         return 1;
     }
-    low0 = (f32)(arg0->callback_value & 0xFFFF) * D_80096680;
-    high0 = (f32)((arg0->callback_value >> 16) & 0xFFFF) * D_80096680;
-    first = *(u32 *)((u8 *)arg0 + 0x20);
+    low0 = (f32)(arg0->unk_1C.w & 0xFFFF) * D_80096680;
+    high0 = (f32)((arg0->unk_1C.w >> 16) & 0xFFFF) * D_80096680;
+    first = arg0->unk_20;
     low1 = (f32)(first & 0xFFFF) * D_80096680;
     high1 = (f32)((first >> 16) & 0xFFFF) * D_80096680;
     factor = func_1514462C(arg0);
@@ -868,20 +856,12 @@ s32 func_1501474C(void *arg) {
     return 1;
 }
 u32 func_10024770(void);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-
-typedef struct Game40490LightDescriptor {
-    s8 kind;
-    s8 mode;
-    s16 lifetime;
-    u8 field4;
-} Game40490LightDescriptor;
 
 typedef struct Game4049014B60Packet {
     f32 position[3];
     f32 angle[3];
     f32 scale[3];
-    void *lights[6];
+    LightEffect *lights[6];
     f32 rate;
     void *owner;
     s8 active;
@@ -910,13 +890,13 @@ s32 func_15014B60(struct178 *arg0) {
     lightPosition[1] = arg0->y;
     lightPosition[2] = arg0->z;
     for (i = 0; i < 6; i++) {
-        Game40490LightDescriptor light;
+        LightSettings light;
 
-        light.kind = 2;
-        light.mode = -1;
-        light.lifetime = 0x12C;
-        light.field4 = 0;
-        packet.lights[i] = (void *)func_151602C0((u8 *)&light, lightPosition, 5,
+        light.flags = 2;
+        light.updateCallback = -1;
+        light.timer = 0x12C;
+        light.callbackSet = 0;
+        packet.lights[i] = func_151602C0(&light, lightPosition, 5,
                                                  (D_800BE9F0 == 0x40) ? 0xFF : D_800A0938[i][0],
                                                  (D_800BE9F0 == 0x40) ? 0 : D_800A0938[i][1],
                                                  (D_800BE9F0 == 0x40) ? 0 : D_800A0938[i][2], 0xFF, 0, 0, 0xFF, 0);
@@ -1018,19 +998,19 @@ typedef struct Game40490SpawnPacket {
     s32 value10;
 } Game40490SpawnPacket;
 
-s32 func_15015104(u8 *arg0) {
+s32 func_15015104(struct178 *arg0) {
     Game40490SpawnPacket packet;
     u8 *result;
     s32 present;
     s32 flag1;
     s32 flag2;
 
-    arg0[0x14] = 1;
+    arg0->disabled = 1;
     packet.object = arg0;
-    packet.value4 = *(s32 *)(arg0 + 0x1C);
+    packet.value4 = arg0->unk_1C.w;
     func_1510F800(0);
-    packet.value8 = func_1510FD20(*(s16 *)arg0, *(s16 *)(arg0 + 4), arg0);
-    present = *(s32 *)(arg0 + 0x20);
+    packet.value8 = func_1510FD20(arg0->x, arg0->z, arg0);
+    present = arg0->unk_20;
     if (present != 0) {
         flag1 = 1;
     } else {
@@ -1067,27 +1047,27 @@ typedef struct Game40490LargeSpawnPacket {
     s32 value44;
 } Game40490LargeSpawnPacket;
 
-s32 func_150151D4(u8 *arg0) {
+s32 func_150151D4(struct178 *arg0) {
     Game40490LargeSpawnPacket packet;
     u8 *result;
 
-    arg0[0x16] |= 4;
-    arg0[0x14] = 1;
+    arg0->flags |= 4;
+    arg0->disabled = 1;
     packet.object = arg0;
     packet.minusOne8 = -1;
     packet.zero4 = 0.0f;
-    packet.coordinates[0] = (f32)*(s16 *)(arg0 + 0);
-    packet.coordinates[1] = (f32)*(s16 *)(arg0 + 2);
-    packet.coordinates[2] = (f32)*(s16 *)(arg0 + 4);
-    packet.coordinates[3] = (f32)*(s16 *)(arg0 + 6);
-    packet.coordinates[4] = (f32)*(s16 *)(arg0 + 8);
+    packet.coordinates[0] = (f32)arg0->x;
+    packet.coordinates[1] = (f32)arg0->y;
+    packet.coordinates[2] = (f32)arg0->z;
+    packet.coordinates[3] = (f32)arg0->halfWidth;
+    packet.coordinates[4] = (f32)arg0->height;
     packet.zero40 = 0;
     packet.zero3D = 0;
     packet.zero3C = 0;
     packet.zero38 = 0;
     packet.constant20 = D_800966B4;
     func_1510F800(0);
-    packet.value44 = func_1510FD20(*(s16 *)(arg0 + 0), *(s16 *)(arg0 + 4), arg0);
+    packet.value44 = func_1510FD20(arg0->x, arg0->z, arg0);
     result = func_15149130(0x12C, -1, 0x3C, -1, 0, 0x2D, 0x48, 0xFF, 0);
     if (result != 0) {
         func_10022EC0((void *)(result + 0x28), &packet, sizeof(packet));
@@ -1182,16 +1162,16 @@ void func_15015354(void *arg0) {
 }
 
 
-s32 func_15015644(void *arg0, void *arg1) {
+s32 func_15015644(struct178 *arg0, void *arg1) {
     struct { void *owner; f32 value; s32 index; s8 flag; } packet;
     u8 *temp_v0;
 
-    *(u8 *)((u8 *)arg0 + 0x16) |= 4;
-    *(u8 *)((u8 *)arg0 + 0x14) = 1;
+    arg0->flags |= 4;
+    arg0->disabled = 1;
     packet.owner = arg0;
     packet.value = func_15144598(arg0, arg1);
     func_1510F800(0);
-    packet.index = func_1510FD20(*(s16 *)((u8 *)arg0 + 0), *(s16 *)((u8 *)arg0 + 4), arg0);
+    packet.index = func_1510FD20(arg0->x, arg0->z, arg0);
     packet.flag = 0;
     temp_v0 = func_15149130(0x12C, -1, 0x44, -1, 0, 0x2F, 0x10, 0xFF, 0);
     if (temp_v0 != 0) {
@@ -1214,34 +1194,34 @@ void func_151ACBD4(Game40490BoundsRequest *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_150156F4(u8 *arg0) {
+s32 func_150156F4(struct178 *arg0) {
     Vec3f points[2];
     f32 matrix[4][4];
     Game40490BoundsRequest request;
 
     if (D_800BE9F0 == 0xB) {
-        if (*(u32 *)(arg0 + 0x18) < 6U) {
+        if (arg0->unk_18.w < 6U) {
             return 1;
         }
     } else if (D_800BE9F0 == 0x2C) {
-        if (*(u32 *)(arg0 + 0x18) < 7U) {
+        if (arg0->unk_18.w < 7U) {
             return 1;
         }
     } else if (D_800BE9F0 == 0x26) {
-        if (*(u32 *)(arg0 + 0x18) < 2U) {
+        if (arg0->unk_18.w < 2U) {
             return 1;
         }
     }
-    func_150A8050(&matrix[0][0], *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10), 0.0f);
-    matrix[3][0] = (f32)*(s16 *)(arg0 + 0);
-    matrix[3][1] = (f32)*(s16 *)(arg0 + 2);
-    matrix[3][2] = (f32)*(s16 *)(arg0 + 4);
-    func_150A7960(matrix, 0.0f, (f32)*(s16 *)(arg0 + 8), 0.0f,
+    func_150A8050(&matrix[0][0], arg0->pitch, arg0->yaw, 0.0f);
+    matrix[3][0] = (f32)arg0->x;
+    matrix[3][1] = (f32)arg0->y;
+    matrix[3][2] = (f32)arg0->z;
+    func_150A7960(matrix, 0.0f, (f32)arg0->height, 0.0f,
                   &points[1].x, &points[1].y, &points[1].z);
-    points[0].x = (f32)*(s16 *)(arg0 + 0);
-    points[0].y = (f32)*(s16 *)(arg0 + 2);
-    points[0].z = (f32)*(s16 *)(arg0 + 4);
-    request.index = *(u32 *)(arg0 + 0x18);
+    points[0].x = (f32)arg0->x;
+    points[0].y = (f32)arg0->y;
+    points[0].z = (f32)arg0->z;
+    request.index = arg0->unk_18.w;
     request.upper = points[points[0].y < points[1].y];
     request.lower = points[points[1].y < points[0].y];
     request.flag = 0;
@@ -1250,11 +1230,11 @@ s32 func_150156F4(u8 *arg0) {
     return 1;
 }
 
-s32 (*D_80082EA0[])(u8 *) = {
+s32 (*D_80082EA0[])(struct178 *) = {
     NULL, NULL, NULL, NULL, NULL, func_1501374C, func_15013778, NULL,
     (Game40490SimpleCallback)func_151C71A0, func_15013FC4, (Game40490SimpleCallback)func_15013F9C,
 };
-s32 (*D_80082ECC[])(u8 *) = {
+s32 (*D_80082ECC[])(struct178 *) = {
     NULL, NULL, NULL, func_150139AC, (Game40490SimpleCallback)func_151A9060, func_150156F4,
     func_150151D4, NULL, (Game40490SimpleCallback)func_15013C38,
     (Game40490SimpleCallback)func_150150A4, (Game40490SimpleCallback)func_150106D0, NULL, NULL,
@@ -1268,7 +1248,7 @@ Game40490Callback D_80082F28[] = {
     (Game40490Callback)func_1500CE4C, (Game40490Callback)func_1500D3AC,
     (Game40490Callback)func_1500D8C8, (Game40490Callback)func_1500DE88,
 };
-s32 (*D_80082F40[])(u8 *) = {
+s32 (*D_80082F40[])(struct178 *) = {
     (Game40490SimpleCallback)func_15014004, NULL, NULL, (Game40490SimpleCallback)func_1501407C,
     func_15015104, (Game40490SimpleCallback)func_15015300, NULL, NULL,
     (Game40490SimpleCallback)func_15015300, (Game40490SimpleCallback)func_15011D60, NULL, NULL,

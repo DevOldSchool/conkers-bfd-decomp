@@ -364,7 +364,7 @@ s32 func_151CD7BC(Game1FA770Trail *arg0) {
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
 
-s32 func_151CDB94(void *arg0) {
+s32 func_151CDB94(TrailEffect *arg0) {
     u8 *base;
     s32 prev;
     s32 i;
@@ -376,22 +376,22 @@ s32 func_151CDB94(void *arg0) {
     f32 scale;
     f32 ratio;
 
-    base = *(u8 **)((u8 *)arg0 + 0x94);
-    if (*(s8 *)((u8 *)arg0 + 0x2C) <= 0) {
+    base = arg0->points;
+    if (arg0->count <= 0) {
         return 1;
     }
-    prev = *(s8 *)((u8 *)arg0 + 0x2E) - 1;
+    prev = arg0->head - 1;
     if (prev < 0) {
-        prev = *(u8 *)((u8 *)arg0 + 0x25) - 1;
+        prev = arg0->capacity - 1;
     }
-    first = *(s8 *)((u8 *)arg0 + 0x2D) * 0x1C + base;
+    first = arg0->tail * 0x1C + base;
     span = fabsf(*(f32 *)(prev * 0x1C + base + 4) - *(f32 *)(first + 4));
     if (span == 0.0f) {
         return 1;
     }
     inv = 1.0f / span;
     scale = inv * 10.0f;
-    i = *(s8 *)((u8 *)arg0 + 0x2D);
+    i = arg0->tail;
     do {
         entry = i * 0x1C + base;
         diff = *(f32 *)(entry + 4) - *(f32 *)(first + 4);
@@ -403,10 +403,10 @@ s32 func_151CDB94(void *arg0) {
             *(s16 *)(entry + 0x14) = (u32)((span - diff) * scale * 255.0f) & 0xFF;
         }
         i++;
-        if (i >= *(u8 *)((u8 *)arg0 + 0x25)) {
+        if (i >= arg0->capacity) {
             i = 0;
         }
-    } while (i != *(s8 *)((u8 *)arg0 + 0x2E));
+    } while (i != arg0->head);
     return 1;
 }
 void func_151D5D60(void *, s16, s32, void **, u8 *);

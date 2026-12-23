@@ -9,30 +9,17 @@
 
 void func_15104A80(void *);
 
-typedef struct Game144C70Object {
-    u8 unk_00[0x10];
-    s16 unk_10[3];
-    u8 unk_16[0x39];
-    u8 unk_4F;
-    u8 unk_50[4];
-    u16 unk_54;
-    u8 unk_56[0x1D];
-    u8 unk_73;
-    u8 unk_74[8];
-    s32 unk_7C;
-} Game144C70Object;
-
-void func_151177C0(Game144C70Object *arg0) {
+void func_151177C0(PlacedObject *arg0) {
     s32 step = 0x28;
     s32 drop = 3;
     s32 boost = 0;
     void (*callback)(void *) = NULL;
-    s32 state = arg0->unk_73 & 3;
-    s32 locked = arg0->unk_73 & 4;
+    s32 state = arg0->state & 3;
+    s32 locked = arg0->state & 4;
     s16 base;
     s16 target;
 
-    if (arg0->unk_54 == 0x800B && D_800BE9F0 == 0xC) {
+    if (arg0->modelIndex == 0x800B && D_800BE9F0 == 0xC) {
         step = 0x22;
     } else if (D_800BE9F0 == 0x31) {
         step = 0x14;
@@ -45,51 +32,51 @@ void func_151177C0(Game144C70Object *arg0) {
         boost = 1;
         drop = 6;
         callback = func_15104A80;
-    } else if (arg0->unk_54 == 4) {
+    } else if (arg0->modelIndex == 4) {
         step = 0xF;
     }
-    if (arg0->unk_7C == 0) {
-        arg0->unk_7C = arg0->unk_10[1] | 0x80000000;
+    if (arg0->unk_7C.w == 0) {
+        arg0->unk_7C.w = arg0->y | 0x80000000;
     }
-    // RULE-EXCEPTION: value-neutral mask, the reference copies the word before sll/sra 16 (move $v1,$v0 at 0x15117880 / 0x15117894); base = arg0->unk_7C or a (s16)/(u16) cast scores 690
-    base = arg0->unk_7C & 0xFFFF;
+    // RULE-EXCEPTION: value-neutral mask, the reference copies the word before sll/sra 16 (move $v1,$v0 at 0x15117880 / 0x15117894); base = arg0->unk_7C.w or a (s16)/(u16) cast scores 690
+    base = arg0->unk_7C.w & 0xFFFF;
     if (state == 3) {
         target = base - step;
-        if (target != arg0->unk_10[1]) {
-            arg0->unk_10[1] = target;
+        if (arg0->y != target) {
+            arg0->y = target;
         }
-        if (boost != 0 && !(arg0->unk_4F & 4) && !locked) {
+        if (boost != 0 && !(arg0->flags & 4) && !locked) {
             state = 1;
         }
     } else if (state == 0) {
-        if ((s16)(base - step) != arg0->unk_10[1]) {
-            arg0->unk_10[1] = base;
+        if (arg0->y != (s16)(base - step)) {
+            arg0->y = base;
         }
     } else if (state == 2) {
         target = base - step;
-        arg0->unk_10[1] -= drop;
-        if (target >= arg0->unk_10[1]) {
-            arg0->unk_10[1] = target;
+        arg0->y -= drop;
+        if (arg0->y <= target) {
+            arg0->y = target;
             state = 3;
             if (callback != NULL) {
                 callback(arg0);
             }
         }
     } else if (state == 1) {
-        arg0->unk_10[1] += 3;
-        if (arg0->unk_10[1] >= base) {
-            arg0->unk_10[1] = base;
+        arg0->y += 3;
+        if (arg0->y >= base) {
+            arg0->y = base;
             state = 0;
         }
     }
-    arg0->unk_73 &= ~3;
-    arg0->unk_73 |= state;
+    arg0->state &= ~3;
+    arg0->state |= state;
 }
 f32 func_15047C00(f32);                             /* extern */
 f32 func_15047D60(f32);                             /* extern */
 s32 func_150AD9A0(s32, s32, s32);              /* extern */
 
-void func_151179BC(void *arg0) {
+void func_151179BC(PlacedObject *arg0) {
     s16 x;
     s16 y;
     s16 z;
@@ -107,37 +94,37 @@ void func_151179BC(void *arg0) {
     f32 cz;
     f32 sz;
 
-    state = *(u8 *)((u8 *)arg0 + 0x73) & 3;
-    speed = (*(s32 *)((u8 *)arg0 + 0x3C) >> 16) & 0xFFFF;
-    delay = *(s32 *)((u8 *)arg0 + 0x3C) & 0xFFFF;
-    if (*(s32 *)((u8 *)arg0 + 0x80) == 0) {
-        *(s32 *)((u8 *)arg0 + 0x7C) = (*(s16 *)((u8 *)arg0 + 0x12) << 16) | (*(s16 *)((u8 *)arg0 + 0x10) & 0xFFFF);
-        *(s32 *)((u8 *)arg0 + 0x80) = *(s16 *)((u8 *)arg0 + 0x14) | 0x80000000;
+    state = arg0->state & 3;
+    speed = (arg0->settings.w >> 16) & 0xFFFF;
+    delay = arg0->settings.w & 0xFFFF;
+    if (arg0->unk_80.w == 0) {
+        arg0->unk_7C.w = (arg0->x & 0xFFFF) | (arg0->y << 16);
+        arg0->unk_80.w = arg0->z | 0x80000000;
     }
-    x = *(s32 *)((u8 *)arg0 + 0x7C) & 0xFFFF;
-    y = *(s32 *)((u8 *)arg0 + 0x7C) >> 16;
-    z = *(s32 *)((u8 *)arg0 + 0x80) & 0xFFFF;
+    x = arg0->unk_7C.w & 0xFFFF;
+    y = arg0->unk_7C.w >> 16;
+    z = arg0->unk_80.w & 0xFFFF;
     if (state == 0) {
-        *(s16 *)((u8 *)arg0 + 0x10) = x;
-        *(s16 *)((u8 *)arg0 + 0x12) = y;
-        *(s16 *)((u8 *)arg0 + 0x14) = z;
+        arg0->x = x;
+        arg0->y = y;
+        arg0->z = z;
         return;
     }
-    cur = func_150AD9A0(x - *(s16 *)((u8 *)arg0 + 0x10), y - *(s16 *)((u8 *)arg0 + 0x12), z - *(s16 *)((u8 *)arg0 + 0x14));
+    cur = func_150AD9A0(x - arg0->x, y - arg0->y, z - arg0->z);
     if (state == 3) {
         if (speed < 0) {
             dist = -speed;
         } else {
             dist = speed;
         }
-        if ((delay != 0) && !(*(u8 *)((u8 *)arg0 + 0x4F) & 4) && !(*(u8 *)((u8 *)arg0 + 0x73) & 4)) {
-            if (D_800BE9E4 < *(s32 *)((u8 *)arg0 + 0x84)) {
-                *(s32 *)((u8 *)arg0 + 0x84) -= D_800BE9E4;
+        if ((delay != 0) && !(arg0->flags & 4) && !(arg0->state & 4)) {
+            if (D_800BE9E4 < arg0->unk_84.w) {
+                arg0->unk_84.w -= D_800BE9E4;
             } else {
                 state = 1;
             }
         } else {
-            *(s32 *)((u8 *)arg0 + 0x84) = delay;
+            arg0->unk_84.w = delay;
         }
     } else if (state == 2) {
         dist = cur + 6;
@@ -148,7 +135,7 @@ void func_151179BC(void *arg0) {
             } else {
                 dist = speed;
             }
-            *(s32 *)((u8 *)arg0 + 0x84) = delay;
+            arg0->unk_84.w = delay;
         }
     } else if (state == 1) {
         if (cur < 3) {
@@ -159,23 +146,23 @@ void func_151179BC(void *arg0) {
         }
     }
     if (cur != dist) {
-        cx = func_15047C00(*(f32 *)((u8 *)arg0 + 0) * 0.017453292f);
-        sx = func_15047D60(*(f32 *)((u8 *)arg0 + 0) * 0.017453292f);
-        cy = func_15047C00(*(f32 *)((u8 *)arg0 + 4) * 0.017453292f);
-        sy = func_15047D60(*(f32 *)((u8 *)arg0 + 4) * 0.017453292f);
-        cz = func_15047C00(*(f32 *)((u8 *)arg0 + 8) * 0.017453292f);
-        sz = func_15047D60(*(f32 *)((u8 *)arg0 + 8) * 0.017453292f);
+        cx = func_15047C00(arg0->angleX * 0.017453292f);
+        sx = func_15047D60(arg0->angleX * 0.017453292f);
+        cy = func_15047C00(arg0->angleY * 0.017453292f);
+        sy = func_15047D60(arg0->angleY * 0.017453292f);
+        cz = func_15047C00(arg0->angleZ * 0.017453292f);
+        sz = func_15047D60(arg0->angleZ * 0.017453292f);
         if (speed < 0) {
             dist = -dist;
         }
         fdist = dist;
         m = cx * sy;
-        *(s16 *)((u8 *)arg0 + 0x10) = x + fdist * ((m * cz) + (sx * sz));
-        *(s16 *)((u8 *)arg0 + 0x12) = y + fdist * ((m * sz) - (sx * cz));
-        *(s16 *)((u8 *)arg0 + 0x14) = z + fdist * cx * cy;
+        arg0->x = x + fdist * ((m * cz) + (sx * sz));
+        arg0->y = y + fdist * ((m * sz) - (sx * cz));
+        arg0->z = z + fdist * cx * cy;
     }
-    *(u8 *)((u8 *)arg0 + 0x73) &= ~3;
-    *(u8 *)((u8 *)arg0 + 0x73) |= state;
+    arg0->state &= ~3;
+    arg0->state |= state;
 }
 typedef struct Game144C70NestedState {
     u8 pad0[0x17];
@@ -210,16 +197,16 @@ typedef struct Game144C70MotionState {
     f32 unk84;
 } Game144C70MotionState;
 
-void func_15117D3C(Game144C70MotionState *arg0, struct127 *arg1) {
+void func_15117D3C(PlacedObject *arg0, struct127 *arg1) {
     s32 lo;
     s32 motion;
 
-    lo = arg0->packed & 0xFFFF;
+    lo = arg0->settings.w & 0xFFFF;
     if ((arg1->interaction_state == 1) && (arg0->flags & 4)) {
-        motion = arg0->motion;
+        motion = arg0->state;
         if (!(motion & 3) && !(motion & 4) && (lo == 0 || arg1->extension->unk57 == 1)) {
-            arg0->motion = motion & 0xFFFC;
-            arg0->motion |= 2;
+            arg0->state = motion & 0xFFFC;
+            arg0->state |= 2;
         }
     }
 }
@@ -786,64 +773,51 @@ void func_15118F24(PlacedObject *arg0) {
         }
     }
 }
-void func_151193AC(void *arg0, void *arg1) {
+void func_151193AC(PlacedObject *arg0, struct127 *arg1) {
     s32 temp_v0;
 
-    if ((*(s32 *)((u8 *)arg1 + 0) == 1) && (*(u8 *)((u8 *)arg1 + 0x65) == 0)) {
-        temp_v0 = *(u8 *)((u8 *)arg0 + 0x73);
+    if ((arg1->interaction_state == 1) && (arg1->parentIndexPlusOne == 0)) {
+        temp_v0 = arg0->state;
         if (!(temp_v0 & 3)) {
             if (!(temp_v0 & 4)) {
-                *(u8 *)((u8 *)arg0 + 0x73) = temp_v0 & 0xFFFC;
-                *(u8 *)((u8 *)arg0 + 0x73) |= 2;
+                arg0->state = temp_v0 & 0xFFFC;
+                arg0->state |= 2;
             }
         }
     }
 }
-typedef struct Game144C70Mover {
-    u8 pad0[0x12];
-    s16 pos;
-    u8 pad14[0x28];
-    s32 packed;
-    u8 pad40[0x33];
-    u8 state;
-    u8 pad74[8];
-    s32 speed;
-    s32 rate;
-    s32 home;
-} Game144C70Mover;
-
-void func_151193F4(Game144C70Mover *arg0) {
+void func_151193F4(PlacedObject *arg0) {
     s32 speed;
     s32 target;
     s32 scale;
     s32 rate;
     s32 base;
 
-    if (arg0->home == 0) {
-        arg0->home = arg0->pos | 0x80000000;
+    if (arg0->unk_84.w == 0) {
+        arg0->unk_84.w = arg0->y | 0x80000000;
     }
-    speed = arg0->speed;
+    speed = arg0->unk_7C.w;
     if (speed != 0) {
         // RULE-EXCEPTION: once-used copies rate/scale/base, each is needed (folding rate, scale or base into the target expression scores 175, 345, 830) and register-visible (lw $a1 at 0x15119420; move $a2,$t2 at 0x15119448; move $a3,$t4 at 0x15119450)
-        rate = arg0->rate;
-        // RULE-EXCEPTION: value-neutral mask, 0x15119424 lw $t9,0x84($a0) + sll/sra 16 needs the word read; (s16)arg0->home loads lh 0x86 and scores 940
-        base = (s16)(arg0->home & 0xFFFF);
-        scale = (arg0->packed >> 16) & 0xFFFF;
+        rate = arg0->unk_80.w;
+        // RULE-EXCEPTION: value-neutral mask, 0x15119424 lw $t9,0x84($a0) + sll/sra 16 needs the word read; (s16)arg0->unk_84.w loads lh 0x86 and scores 940
+        base = (s16)(arg0->unk_84.w & 0xFFFF);
+        scale = (arg0->settings.w >> 16) & 0xFFFF;
         arg0->state &= ~3;
         target = scale * rate / 256 + base;
-        if (target != arg0->pos) {
-            s32 diff = arg0->pos - target;
+        if (target != arg0->y) {
+            s32 diff = arg0->y - target;
 
             if (diff < 0) {
                 if (-diff < speed) {
-                    arg0->pos = target;
+                    arg0->y = target;
                 } else {
-                    arg0->pos += speed;
+                    arg0->y += speed;
                 }
             } else if (diff < speed) {
-                arg0->pos = target;
+                arg0->y = target;
             } else {
-                arg0->pos -= speed;
+                arg0->y -= speed;
             }
             // RULE-EXCEPTION: same-value store, the unit's state idiom clears then ors the new state (`arg0->motion &= ~3; arg0->motion |= state;` in this file; here states 0 and 3); reference rereads and stores state at 0x151194B4 lbu $t3,0x73($a0) / sb $t3,0x73($a0); without it scores 1085
             arg0->state |= 0;

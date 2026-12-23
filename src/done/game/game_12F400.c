@@ -139,12 +139,12 @@ s32 func_151022AC(u8 *arg0) {
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
 
-s32 func_151025F4(u8 *arg0, s32 arg1) {
+s32 func_151025F4(SpriteEffect *arg0, s32 arg1) {
     f32 second;
     f32 *state;
     f32 first;
 
-    state = (f32 *)(arg0 + 0xA8);
+    state = (f32 *)(arg0 + 1);
     first = func_15047D60(state[6]);
     second = func_15047D60(state[7]);
     state[0] = state[4] * first + state[2];

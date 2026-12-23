@@ -30,8 +30,8 @@ typedef struct {
 void func_100226F0(void *, s32);
 void func_1516865C(void *, u8, u8, u8, u8);
 
-void func_15193390(void *arg0) {
-    s16 *pos = (s16 *)((u8 *)arg0 + 0x28);
+void func_15193390(TimedEffect *arg0) {
+    s16 *pos = (s16 *)(arg0 + 1);
     s16 height;
     Game1C0840Packet packet;
 
@@ -55,8 +55,8 @@ void func_15193390(void *arg0) {
     packet.field98 = 0x4880;
     packet.fieldA4 = 0x80;
     func_1516865C(&packet, 0xFF, 0xFF, 0xFF, 0x80);
-    func_15168800(&packet, ((u8 *)arg0)[0xC], ((u8 *)arg0)[1]);
-    *(s16 *)((u8 *)arg0 + 0xE) = (func_150ADA20() & 0x7F) + 0x64;
+    func_15168800(&packet, arg0->unk_0C, arg0->link.group);
+    arg0->timer = (func_150ADA20() & 0x7F) + 0x64;
 }
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 

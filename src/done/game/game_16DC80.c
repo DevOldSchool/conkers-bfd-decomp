@@ -554,11 +554,11 @@ void func_151BE824(void *);
 void func_150F64B0(void *);
 void func_150F088C(void *, u8 *, u8);
 void func_1518A360(u8 *, u8 *, u8);
-void func_150D7420(void *, u8 *, u8);
-void func_150D74DC(void *, u8 *, u8);
-void func_150D758C(void *, u8 *, u8);
+void func_150D7420(BeamEffect *, u8 *, u8);
+void func_150D74DC(BeamEffect *, u8 *, u8);
+void func_150D758C(BeamEffect *, u8 *, u8);
 void func_151BE788(s32, s32, u8);
-void func_150FADC8(void *, s32, u8);
+void func_150FADC8(BeamEffect *, s32, u8);
 
 /*
  * This unit's complete .data section, 0x80089F90-0x8008A07C plus end-of-object

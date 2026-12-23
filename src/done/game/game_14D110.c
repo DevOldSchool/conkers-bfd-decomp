@@ -148,7 +148,7 @@ typedef struct {
 
 void func_15048758(f32 *);
 void func_151216F8(void *);
-void func_151C9BA0(u8 *, s32);
+void func_151C9BA0(struct108 *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -185,7 +185,7 @@ void func_1511FC60(Game14D110Camera *arg0) {
     if (CAMERA_KIND_IS_SPECIAL(kind)) {
         turn->unk_38 = 0.0f;
         turn->unk_3C = 0.0f;
-        func_151C9BA0((u8 *)arg0, kind);
+        func_151C9BA0((struct108 *)arg0, kind);
         arg0->unk_84C = 1;
     } else if (kind == 2 || kind == 0x13) {
         turn->unk_38 = 0.0f;
@@ -401,7 +401,7 @@ void func_15120158(Game14D110Camera *arg0) {
         }
         if (CAMERA_KIND_IS_SPECIAL(kind)) {
             if (arg0->unk_84C == 0) {
-                func_151C9BA0((u8 *)arg0, kind);
+                func_151C9BA0((struct108 *)arg0, kind);
                 arg0->unk_84C = 1;
             }
         } else if (arg0->unk_84C != 0) {

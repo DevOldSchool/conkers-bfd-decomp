@@ -535,7 +535,7 @@ void *func_1510A344(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     return value;
 }
 
-void func_1510A40C(u8 *arg0) {
+void func_1510A40C(TimedEffect *arg0) {
     Game1368C0Locals *state;
     u8 *source;
     Vec3f origins[2];
@@ -548,10 +548,10 @@ void func_1510A40C(u8 *arg0) {
     void *created;
     Game1368C0EmitterSpawn *packet;
 
-    state = (Game1368C0Locals *)(arg0 + 0x28);
+    state = (Game1368C0Locals *)(arg0 + 1);
     source = state->source;
     if (*(s32 *)source == 0 || state->type != source[0x3B]) {
-        *(s16 *)(arg0 + 0xE) = -1;
+        arg0->timer = -1;
         return;
     }
     state->zero += (state->value_1 + func_150ADA68() * state->value_2) * D_800BE9A4;
@@ -618,7 +618,7 @@ void func_1510A40C(u8 *arg0) {
             spawn.field48 = directions[index].x * speed;
             spawn.field4C = directions[index].y * speed;
             spawn.field50 = directions[index].z * speed;
-            created = func_15130374((s32)packet, 1, 4, arg0[0xC], arg0[1]);
+            created = func_15130374((s32)packet, 1, 4, arg0->unk_0C, arg0->link.group);
             if (created != NULL) {
                 func_10022EC0((u8 *)created + 0xA8, &extra, 4);
             }

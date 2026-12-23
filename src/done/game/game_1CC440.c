@@ -273,11 +273,11 @@ void func_1519F3B8(void *arg0) {
 void func_1519F48C(Game1CC440State *);
 void func_151A0928(void *);
 
-void func_1519F400(void *arg0) {
+void func_1519F400(ActorStateEffect *arg0) {
     Game1CC440State *temp_a0;
     register void *temp_s0;
 
-    temp_s0 = (u8 *)arg0 + 0x58;
+    temp_s0 = (u8 *)(arg0 + 1);
     if (*(Game1CC440State **)temp_s0 != 0) {
         func_1519F48C(*(Game1CC440State **)temp_s0);
     }
@@ -833,7 +833,7 @@ Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *arg1, s16 arg2) {
 void func_151A0928(void *);
 s32 func_1519F1C8(Game1CC440Node *, u8);
 
-void func_151A084C(u8 *arg0) {
+void func_151A084C(TimedEffect *arg0) {
     struct Lookup { Game1CC440Node *node; u8 mode; };
     struct Lookup *lookup;
     Game1CC440NodeData *data;
@@ -841,7 +841,7 @@ void func_151A084C(u8 *arg0) {
     u8 done;
 
     done = 0;
-    lookup = (struct Lookup *)(arg0 + 0x28);
+    lookup = (struct Lookup *)(arg0 + 1);
     object = lookup->node->field18;
     data = &lookup->node->data58;
     if (*(s32 *)object == 0) {
@@ -863,8 +863,8 @@ void func_151A084C(u8 *arg0) {
     }
     if (done) {
         func_151A0928(arg0);
-        *(s16 *)(arg0 + 0xE) = -1;
-        arg0[0xD] |= 1;
+        arg0->timer = -1;
+        arg0->flags |= 1;
     }
 }
 void func_151A0928(void *arg0) {

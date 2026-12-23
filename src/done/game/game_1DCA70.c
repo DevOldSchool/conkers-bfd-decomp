@@ -169,15 +169,15 @@ void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
     func_1514C678(position[0], position[1], *(s32 *)&position[2],
                   (func_150ADA68() * 17.0f) + 29.0f, 0, 0xFF, count, 0x10, 0, 0.0f, 0, 0xFF);
 }
-s32 func_151AFBD4(void *arg0) {
+s32 func_151AFBD4(QuadEffect *arg0) {
     s16 temp_v0;
     s32 temp_v1;
 
-    temp_v0 = *(s16 *)((u8 *)arg0 + 0x1C);
+    temp_v0 = arg0->timer;
     if (temp_v0 < 0x20) {
         temp_v1 = temp_v0 * 8;
-        if (temp_v1 < (s32) *(u8 *)((u8 *)arg0 + 0x28)) {
-            *(u8 *)((u8 *)arg0 + 0x28) = (u8) temp_v1;
+        if (temp_v1 < (s32)arg0->alpha) {
+            arg0->alpha = (u8) temp_v1;
         }
     }
     return 1;
@@ -287,15 +287,15 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     return 1;
 }
 
-s32 func_151AFEA4(void *arg0, s32 arg1) {
+s32 func_151AFEA4(SpriteEffect *arg0, s32 arg1) {
     f32 *factor;
     s32 remaining;
 
-    factor = (f32 *)((u8 *)arg0 + 0xA8);
+    factor = (f32 *)(arg0 + 1);
     remaining = D_800BE9E4;
     while (remaining != 0) {
-        *(f32 *)((u8 *)arg0 + 0x58) *= *factor;
-        *(f32 *)((u8 *)arg0 + 0x60) *= *factor;
+        arg0->velocity.x *= *factor;
+        arg0->velocity.z *= *factor;
         remaining--;
     }
     return 1;

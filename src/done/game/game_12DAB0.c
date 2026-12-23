@@ -79,13 +79,6 @@ typedef struct Game12DAB0RingParameters {
     s8 mode;
 } Game12DAB0RingParameters;
 
-typedef struct Game12DAB0LightDescriptor {
-    u8 flags;
-    s8 index;
-    s16 lifetime;
-    s8 kind;
-} Game12DAB0LightDescriptor;
-
 typedef struct Game12DAB0Link {
     void *parent;
     s8 state;
@@ -117,11 +110,6 @@ typedef struct Game12DAB0Glow {
     Game12DAB0GlowState state;
 } Game12DAB0Glow;
 
-typedef struct Game12DAB0Light {
-    u8 pad00[0x18];
-    void *parent;
-} Game12DAB0Light;
-
 typedef struct Game12DAB0Spark {
     u8 pad00[0xA8];
     Game12DAB0SparkState state;
@@ -149,7 +137,7 @@ typedef struct Game12DAB0BeamState {
     s8 aimed;
     Game12DAB0Spark *spark;
     Game12DAB0Glow *glow;
-    Game12DAB0Light *light;
+    LightEffect *light;
     Game12DAB0Ring *ring;
     Game12DAB0Puff *puff;
     f32 field38;
@@ -188,7 +176,6 @@ f32 func_150ADA68(void);
 void *func_15130374(void *, u8, s32, u8, s32);
 void *func_1513D4B8(void *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 /*
  * Spawns a beam effect for an actor plus its attached glow, light, spark, ring and puff
@@ -282,7 +269,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
         {
             Game12DAB0Descriptor glowDescriptor;
             Game12DAB0GlowState glow;
-            Game12DAB0LightDescriptor light;
+            LightSettings light;
             s32 position[3];
             void *lightParent;
 
@@ -323,13 +310,13 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             position[2] = 0;
             lightParent = beam;
             light.flags = (hasLifetime ? 1 : 0) | 2;
-            light.index = -1;
-            light.lifetime = lifetime;
-            light.kind = 7;
-            if ((data->light = (Game12DAB0Light *)func_151602C0(&light.flags, position, 5, red,
-                                                                green, blue, 0xFF, 0, 4, arg13,
-                                                                arg14)) != NULL) {
-                func_10022EC0(&data->light->parent, &lightParent, sizeof(lightParent));
+            light.updateCallback = -1;
+            light.timer = lifetime;
+            light.callbackSet = 7;
+            if ((data->light = func_151602C0(&light, position, 5, red,
+                                              green, blue, 0xFF, 0, 4, arg13,
+                                              arg14)) != NULL) {
+                func_10022EC0(data->light + 1, &lightParent, sizeof(lightParent));
             }
         }
         {

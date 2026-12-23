@@ -678,8 +678,8 @@ void func_15077190(void) {
 /* Call context: func_1502EA60: unique active project prototype */
 /* Call context: func_1502EA7C: unique active project prototype */
 /* Call context: func_1506160C: unique active project prototype */
-void func_1502EA60(u8 *, s32);
-void func_1502EA7C(u8 *, s32);
+void func_1502EA60(struct127 *, s32);
+void func_1502EA7C(struct127 *, s32);
 
 void func_150771F0(void) {
     u8 first;
@@ -698,10 +698,10 @@ void func_150771F0(void) {
         return;
     }
     if (D_800D1892 == 0) {
-        func_1502EA60((u8 *) D_800D154C, (s32) D_800D1890);
+        func_1502EA60(D_800D154C, (s32) D_800D1890);
         return;
     }
-    func_1502EA7C((u8 *) D_800D154C, (s32) D_800D1890);
+    func_1502EA7C(D_800D154C, (s32) D_800D1890);
 }
 void func_15077294(void) {
     switch (D_800D1891) {                           /* irregular */
@@ -1547,7 +1547,7 @@ void func_15079928(void) {
     func_1507E7E4(D_800D154C, D_800D1890, D_800D1893, value, 0);
 }
 /* Call context: func_1507EB4C: unique active project prototype */
-void func_1507EB4C();
+void func_1507EB4C(struct127 *, s32);
 
 void func_15079988(void) {
     func_1507EB4C(D_800D154C, (s32) D_800D1890);

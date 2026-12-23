@@ -208,7 +208,7 @@ void func_150B17DC(u8 *arg0) {
     *(f32 *)((u8 *)arg0 + 0x40) = (s16)(*(u16 *)((u8 *)arg0 + 0x7A) + 0x4000) * 0.005493164f;
 }
 void func_150562FC(u8 *);
-void func_150597FC(u8 *);
+void func_150597FC(struct127 *);
 void func_1510F800(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 
@@ -268,7 +268,7 @@ void func_150B19E0(struct127 *arg0) {
     arg0->pitch += (target - arg0->pitch) * 0.2f;
     arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
     func_15059140((u8 *)arg0);
-    func_150597FC((u8 *)arg0);
+    func_150597FC(arg0);
     target = 0.0f;
     func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, target, target, 0);
     func_1502178C(arg0, 0, -1);

@@ -580,16 +580,16 @@ void func_150C9DC4(GameF5D80Emitter *arg0, GameF5D80Vector *arg1,
     func_15132A4C(&packet, 3, 0xFF, 0, arg0->mode, arg0->group);
 }
 
-s32 func_150CA07C(void *arg0) {
+s32 func_150CA07C(ModelEffect *arg0) {
     f32 *rate = &D_800BE9A4;
 
-    *(f32 *)((u8 *)arg0 + 0x38) += *(f32 *)((u8 *)arg0 + 0x44) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x3C) += (*(f32 *)((u8 *)arg0 + 0x48) * *rate) + (*(f32 *)((u8 *)arg0 + 0x5C) * *rate * *rate * 0.5f);
-    *(f32 *)((u8 *)arg0 + 0x40) += *(f32 *)((u8 *)arg0 + 0x4C) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x48) += *(f32 *)((u8 *)arg0 + 0x5C) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x20) += *(f32 *)((u8 *)arg0 + 0x50) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x24) += *(f32 *)((u8 *)arg0 + 0x54) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x28) += *(f32 *)((u8 *)arg0 + 0x58) * *rate;
+    arg0->position.x += arg0->velocity.x * *rate;
+    arg0->position.y += (arg0->velocity.y * *rate) + (arg0->gravity * *rate * *rate * 0.5f);
+    arg0->position.z += arg0->velocity.z * *rate;
+    arg0->velocity.y += arg0->gravity * *rate;
+    arg0->rotation.x += arg0->rotationSpeed.x * *rate;
+    arg0->rotation.y += arg0->rotationSpeed.y * *rate;
+    arg0->rotation.z += arg0->rotationSpeed.z * *rate;
     return 1;
 }
 f32 func_150ADA68(void);
@@ -771,15 +771,15 @@ void func_150CA930(void *arg0) {
                   (func_150ADA68() * 59.0f) + 170.0f,
                   0, 0xFF, (s32)sp3E, 0x13, 0, 0.0f, 0, 0xFF);
 }
-s32 func_150CA9D0(void *arg0) {
+s32 func_150CA9D0(QuadEffect *arg0) {
     s16 temp_v0;
     s32 temp_v1;
 
-    temp_v0 = *(s16 *)((u8 *)arg0 + 0x1C);
+    temp_v0 = arg0->timer;
     if (temp_v0 < 0x20) {
         temp_v1 = temp_v0 * 8;
-        if (temp_v1 < (s32) *(u8 *)((u8 *)arg0 + 0x28)) {
-            *(u8 *)((u8 *)arg0 + 0x28) = (u8) temp_v1;
+        if (temp_v1 < (s32)arg0->alpha) {
+            arg0->alpha = (u8) temp_v1;
         }
     }
     return 1;
@@ -848,15 +848,15 @@ s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     return 1;
 }
 
-s32 func_150CAC28(void *arg0, s32 arg1) {
+s32 func_150CAC28(SpriteEffect *arg0, s32 arg1) {
     f32 *factor;
     s32 remaining;
 
-    factor = (f32 *)((u8 *)arg0 + 0xA8);
+    factor = (f32 *)(arg0 + 1);
     remaining = D_800BE9E4;
     while (remaining != 0) {
-        *(f32 *)((u8 *)arg0 + 0x58) *= *factor;
-        *(f32 *)((u8 *)arg0 + 0x60) *= *factor;
+        arg0->velocity.x *= *factor;
+        arg0->velocity.z *= *factor;
         remaining--;
     }
     return 1;
@@ -957,16 +957,16 @@ s32 func_150CADD0(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     func_15132A4C(&packet, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
     return 1;
 }
-s32 func_150CB008(void *arg0) {
+s32 func_150CB008(ModelEffect *arg0) {
     f32 *rate = &D_800BE9A4;
 
-    *(f32 *)((u8 *)arg0 + 0x38) += *(f32 *)((u8 *)arg0 + 0x44) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x3C) += (*(f32 *)((u8 *)arg0 + 0x48) * *rate) + (*(f32 *)((u8 *)arg0 + 0x5C) * *rate * *rate * 0.5f);
-    *(f32 *)((u8 *)arg0 + 0x40) += *(f32 *)((u8 *)arg0 + 0x4C) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x48) += *(f32 *)((u8 *)arg0 + 0x5C) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x20) += *(f32 *)((u8 *)arg0 + 0x50) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x24) += *(f32 *)((u8 *)arg0 + 0x54) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x28) += *(f32 *)((u8 *)arg0 + 0x58) * *rate;
+    arg0->position.x += arg0->velocity.x * *rate;
+    arg0->position.y += (arg0->velocity.y * *rate) + (arg0->gravity * *rate * *rate * 0.5f);
+    arg0->position.z += arg0->velocity.z * *rate;
+    arg0->velocity.y += arg0->gravity * *rate;
+    arg0->rotation.x += arg0->rotationSpeed.x * *rate;
+    arg0->rotation.y += arg0->rotationSpeed.y * *rate;
+    arg0->rotation.z += arg0->rotationSpeed.z * *rate;
     return 1;
 }
 

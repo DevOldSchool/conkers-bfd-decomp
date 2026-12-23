@@ -253,7 +253,7 @@ void func_151D3220(void *arg0) {
     func_151D3130(arg0);
     func_15169824(arg0);
 }
-void func_151D33FC(void *, void *);
+void func_151D33FC(void *, EffectEvent *);
 
 void func_151D324C(void *arg0, void *arg1, u8 arg2) {
     void (*callback)(void *, void *, u8);
@@ -340,16 +340,16 @@ void func_151D33B8(void *arg0) {
     }
 }
 
-void func_151D33FC(void *arg0, void *arg1) {
+void func_151D33FC(void *arg0, EffectEvent *arg1) {
     s32 temp_v0;
     s32 temp_v1;
     u8 temp_a2;
     u8 temp_a3;
 
     temp_v0 = *(s32 *)((u8 *)arg0 + 0x10);
-    temp_v1 = *(s32 *)((u8 *)arg1 + 0);
+    temp_v1 = arg1->subject.address;
     temp_a2 = *(u8 *)((u8 *)arg0 + 0x14);
-    temp_a3 = *(u8 *)((u8 *)arg1 + 4);
+    temp_a3 = arg1->unk_04.key;
     if ((temp_v0 == temp_v1) || (temp_a2 == temp_a3)) {
         func_1516972C(arg0);
     }

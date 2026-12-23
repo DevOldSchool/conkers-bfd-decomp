@@ -215,7 +215,7 @@ typedef struct Game131F30Spark {
 } Game131F30Spark;
 s32 func_15106F98(Vec3f *, Vec3f *, s32, Game131F30Burst *, f32, u8, u8, s32);
 
-void func_151050B0(u8 *arg0) {
+void func_151050B0(TimedEffect *arg0) {
     Game131F30Spark *spark;
     Game131F30Burst burst;
     Vec3f from;
@@ -224,7 +224,7 @@ void func_151050B0(u8 *arg0) {
     u8 second;
     f32 t;
 
-    spark = (Game131F30Spark *)(arg0 + 0x28);
+    spark = (Game131F30Spark *)(arg0 + 1);
     if (spark->timer < 0) {
         spark->owner->unk14 = 1;
         return;
@@ -269,7 +269,7 @@ void func_151050B0(u8 *arg0) {
                 to.x = spark->points[second].x + spark->spans[second].x * t;
                 to.y = spark->points[second].y + spark->spans[second].y * t;
                 to.z = spark->points[second].z + spark->spans[second].z * t;
-                func_15106F98(&from, &to, 3, &burst, 0.32500002f, 2, arg0[0xC], arg0[1]);
+                func_15106F98(&from, &to, 3, &burst, 0.32500002f, 2, arg0->unk_0C, arg0->link.group);
                 spark->pending -= 1.0f;
             } while (spark->pending > 1.0f);
         }
@@ -379,8 +379,8 @@ void func_1510558C(Game131F30Emitter *arg0) {
 
 void func_151058B4(void *);
 
-void func_15105848(void *arg0, s32 arg1, u8 arg2) {
-    u8 *part = (u8 *)arg0 + 0x28;
+void func_15105848(TimedEffect *arg0, s32 arg1, u8 arg2) {
+    u8 *part = (u8 *)(arg0 + 1);
 
     if ((s32)arg2 == 0x38) {
         func_151058B4(arg0);

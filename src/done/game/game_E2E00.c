@@ -298,25 +298,19 @@ void func_150B5E34(void *arg0, u8 arg1, s32 arg2) {
     spawn.fields60[5] = 4;
     func_15130280(&spawn, 1, 0, 0, arg1, arg2);
 }
-s32 func_151602C0(u8 *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_150B6000(void *arg0, u8 arg1, s32 arg2) {
-    struct {
-        u8 type;
-        s8 subtype;
-        s16 lifetime;
-        s8 flag;
-    } descriptor;
+    LightSettings descriptor;
     s32 position[3];
 
-    descriptor.type = 3;
-    descriptor.subtype = -1;
-    descriptor.lifetime = (func_150ADA20() % 9U) + 3;
-    descriptor.flag = 0;
+    descriptor.flags = 3;
+    descriptor.updateCallback = -1;
+    descriptor.timer = (func_150ADA20() % 9U) + 3;
+    descriptor.callbackSet = 0;
     position[0] = (s32)*(f32 *)((u8 *)arg0 + 0);
     position[1] = (s32)*(f32 *)((u8 *)arg0 + 4);
     position[2] = (s32)*(f32 *)((u8 *)arg0 + 8);
-    func_151602C0((u8 *)&descriptor, position, (func_150ADA20(arg0) % 201U) + 0x37,
+    func_151602C0(&descriptor, position, (func_150ADA20(arg0) % 201U) + 0x37,
                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, arg2);
 }
 /* Call context: func_15143134: unique active project prototype */

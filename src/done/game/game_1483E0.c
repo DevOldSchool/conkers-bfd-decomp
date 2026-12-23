@@ -18,28 +18,28 @@ typedef struct Func1511DBC4State {
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_1511AF30(void *arg0) {
-    f32 scale = (f32) *(s32 *)((u8 *)arg0 + 0x3C);
+void func_1511AF30(PlacedObject *arg0) {
+    f32 scale = (f32)arg0->settings.w;
     u32 roll;
     f32 diff;
 
-    if (75.0f * scale * D_800A3188 != *(f32 *)((u8 *)arg0 + 0x7C)) {
-        diff = 75.0f * scale * D_800A3188 - *(f32 *)((u8 *)arg0 + 0x7C);
+    if (arg0->unk_7C.f != 75.0f * scale * D_800A3188) {
+        diff = 75.0f * scale * D_800A3188 - arg0->unk_7C.f;
         if (fabsf(diff) < 1.0f) {
-            *(f32 *)((u8 *)arg0 + 0x7C) = 75.0f * scale * D_800A3188;
+            arg0->unk_7C.f = 75.0f * scale * D_800A3188;
         } else {
-            *(f32 *)((u8 *)arg0 + 0x7C) += (diff < 0.0f) ? -1 : 1;
+            arg0->unk_7C.f += (diff < 0.0f) ? -1 : 1;
         }
-        *(f32 *)((u8 *)arg0 + 0x80) = 0.0f;
+        arg0->unk_80.f = 0.0f;
     } else {
         roll = func_150ADA20() % 1000U;
         if ((s32)roll < 0x1F4) {
-            *(f32 *)((u8 *)arg0 + 0x84) = (s32)roll * 5.0f * scale * D_800A318C * D_800A3190;
+            arg0->unk_84.f = (s32)roll * 5.0f * scale * D_800A318C * D_800A3190;
         }
-        diff = *(f32 *)((u8 *)arg0 + 0x84) - *(f32 *)((u8 *)arg0 + 0x80);
-        *(f32 *)((u8 *)arg0 + 0x80) += diff * D_800A3194;
+        diff = arg0->unk_84.f - arg0->unk_80.f;
+        arg0->unk_80.f += diff * D_800A3194;
     }
-    *(f32 *)((u8 *)arg0 + 0) = *(f32 *)((u8 *)arg0 + 0x80) + *(f32 *)((u8 *)arg0 + 0x7C);
+    arg0->angleX = arg0->unk_7C.f + arg0->unk_80.f;
 }
 
 s32 func_15022B08(s32, s32);
@@ -368,14 +368,14 @@ void func_1511B7D4(Game1483E0RotateMesh *mesh) {
 /* Call context: func_15188010: unique active project prototype */
 void func_15188010(s32, f32 *);
 
-void func_1511BA24(void *arg0) {
+void func_1511BA24(PlacedObject *arg0) {
     f32 sp1C;
 
     sp1C = 0.0f;
-    func_15188010(*(s32 *)((u8 *)arg0 + 0x3C), &sp1C);
-    *(u8 *)((u8 *)arg0 + 0x8A) = (u32) (sp1C * 255.0f);
-    if (*(u8 *)((u8 *)arg0 + 0x8A) == 0) {
-        *(s8 *)((u8 *)arg0 + 0x8A) = 1;
+    func_15188010(arg0->settings.w, &sp1C);
+    arg0->alpha = (u32) (sp1C * 255.0f);
+    if (arg0->alpha == 0) {
+        arg0->alpha = 1;
     }
 }
 typedef struct Game1483E0Reference {
@@ -947,7 +947,7 @@ void func_1511CB44(Game1483E0Flame *arg0) {
             }
         }
         if (mode == 1) {
-            state->panel = func_15195FB0((struct CharacterFlamethrowerDispatch *)arg0, D_800902D8, 0, 0, 0, 0, 8);
+            state->panel = func_15195FB0((PlacedObject *)arg0, D_800902D8, 0, 0, 0, 0, 8);
         }
     }
     dst = arg0->buffers[D_800BE9C0];
@@ -1292,7 +1292,7 @@ void func_1511DBC4(PlacedObject *arg0) {
 void func_10010630(u16, void *, s32, s32, s32);
 void func_10010558(u16, void *, s32, s32, s32, s32);
 
-void func_1511DD98(u8 *arg0, struct127 *arg1) {
+void func_1511DD98(PlacedObject *arg0, struct127 *arg1) {
     s32 sound;
     s32 volume;
     s32 type_3B;
@@ -1302,7 +1302,7 @@ void func_1511DD98(u8 *arg0, struct127 *arg1) {
     type_3B = arg1->id == 0x3B;
     type_80 = arg1->id == 0x80;
     sound = 0;
-    switch (*(u16 *)(arg0 + 0x54)) {
+    switch (arg0->modelIndex) {
     case 0x39:
     case 0x5C:
     case 0x5D:
@@ -1394,36 +1394,13 @@ typedef struct Game1483E0SwayBoss {
     s32 health;
 } Game1483E0SwayBoss;
 
-typedef struct Game1483E0Sway {
-    f32 unk_00;
-    f32 unk_04;
-    u8 unk_08[8];
-    s16 unk_10;
-    s16 unk_12;
-    s16 unk_14;
-    u8 unk_16[2];
-    f32 unk_18;
-    u8 unk_1C[0x10];
-    f32 unk_2C;
-    f32 unk_30;
-    f32 unk_34;
-    u8 unk_38[0x1C];
-    u16 unk_54;
-    u8 unk_56[0x18];
-    u8 unk_6E;
-    u8 unk_6F[0xD];
-    Game1483E0SwayState *state;
-    s32 unk_80;
-    s32 unk_84;
-} Game1483E0Sway;
-
 void func_100226F0(void *, s32);
 void *func_1509B570(s32);
 void *func_1503195C(void *, s32, s32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 void func_151D6970(s32, s32);
 
-void func_1511DF6C(Game1483E0Sway *arg0) {
+void func_1511DF6C(PlacedObject *arg0) {
     Game1483E0SwayState *state;
     s32 i;
     f32 radius;
@@ -1438,19 +1415,19 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
     f32 waveX;
     f32 waveZ;
 
-    if (arg0->state == NULL) {
-        state = arg0->state = func_10003C40(0x10, 1, 0, 0);
+    if (arg0->unk_7C.p == NULL) {
+        state = arg0->unk_7C.p = func_10003C40(0x10, 1, 0, 0);
         func_100226F0(state, 0x10);
-        state->scale = arg0->unk_2C;
-        arg0->unk_34 = 0.0f;
-        arg0->unk_30 = 0.0f;
-        arg0->unk_2C = 0.0f;
+        state->scale = arg0->scaleX;
+        arg0->scaleZ = 0.0f;
+        arg0->scaleY = 0.0f;
+        arg0->scaleX = 0.0f;
     } else {
-        state = arg0->state;
+        state = arg0->unk_7C.p;
     }
     blocked = 0;
     attack = -1;
-    switch (arg0->unk_54) {
+    switch (arg0->modelIndex) {
     case 0x59:
     case 0x5A:
         break;
@@ -1470,11 +1447,11 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
         }
         /* fallthrough */
     default:
-        arg0->unk_04 += D_800BE9E4 * 1.52f;
+        arg0->angleY += D_800BE9E4 * 1.52f;
         waveX = func_15047C00(state->angleX * 0.0000958738f);
-        arg0->unk_00 = 8.0f * waveX;
+        arg0->angleX = 8.0f * waveX;
         waveZ = func_15047C00(state->angleZ * 0.0000958738f);
-        arg0->unk_18 = 12.0f * waveZ;
+        arg0->yOffset = 12.0f * waveZ;
         state->angleX += D_800BE9E4 * 507.0f;
         state->angleZ += D_800BE9E4 * 419.0f;
         break;
@@ -1488,15 +1465,15 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
             if (player->moved == 0) {
                 continue;
             }
-            if ((arg0->unk_84 == 1 && player->team != 0) || (arg0->unk_84 == 2 && player->team == 0) ||
-                (arg0->unk_84 == 3 && (player->team & 1))) {
+            if ((arg0->unk_84.w == 1 && player->team != 0) || (arg0->unk_84.w == 2 && player->team == 0) ||
+                (arg0->unk_84.w == 3 && (player->team & 1))) {
                 continue;
             }
             if (attack != -1 && func_1503195C(player, attack, 0) != NULL) {
                 continue;
             }
             radius = 100.0f;
-            dist = (arg0->unk_10 - player->x_position) * (arg0->unk_10 - player->x_position) + (arg0->unk_14 - player->z_position) * (arg0->unk_14 - player->z_position);
+            dist = (arg0->x - player->x_position) * (arg0->x - player->x_position) + (arg0->z - player->z_position) * (arg0->z - player->z_position);
             size = (player->extension->unk_1AF & 0xFF) * 0.015625f;
             if (player->extension->computerControlled != 0) {
                 size *= 1.4f;
@@ -1504,11 +1481,11 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
             radius *= size;
             if (dist < radius * radius) {
                 func_1507C3E0(player, &height, &width, &depth);
-                if (arg0->unk_12 < player->ceilingY && player->y_position < arg0->unk_12 + radius &&
-                    arg0->unk_12 - radius < player->y_position + height) {
-                    arg0->unk_80 = player->unique_id;
+                if (arg0->y < player->ceilingY && player->y_position < arg0->y + radius &&
+                    arg0->y - radius < player->y_position + height) {
+                    arg0->unk_80.w = player->unique_id;
                     state->mode = 3;
-                    func_1511DD98((u8 *)arg0, player);
+                    func_1511DD98(arg0, player);
                     func_151D6970((s32)player, (s32)arg0);
                     break;
                 }
@@ -1516,30 +1493,30 @@ void func_1511DF6C(Game1483E0Sway *arg0) {
         }
     }
     if (state->mode == 0) {
-        arg0->unk_34 += 0.26f * state->scale;
-        if (state->scale <= arg0->unk_34) {
-            arg0->unk_34 = state->scale;
+        arg0->scaleZ += 0.26f * state->scale;
+        if (state->scale <= arg0->scaleZ) {
+            arg0->scaleZ = state->scale;
             state->phase = 0;
             state->mode++;
             state->amplitude = 0.3f;
         }
-        arg0->unk_2C = arg0->unk_30 = arg0->unk_34;
+        arg0->scaleX = arg0->scaleY = arg0->scaleZ;
     } else if (state->mode == 1) {
         state->amplitude -= 0.02f * state->scale;
         if (state->amplitude <= 0.0f) {
             state->mode++;
             state->amplitude = 0.0f;
         }
-        arg0->unk_34 = func_15047C00(state->phase * 0.0000958738f) * state->amplitude + state->scale;
-        arg0->unk_2C = arg0->unk_30 = arg0->unk_34;
+        arg0->scaleZ = func_15047C00(state->phase * 0.0000958738f) * state->amplitude + state->scale;
+        arg0->scaleX = arg0->scaleY = arg0->scaleZ;
         state->phase += D_800BE9E4 * 0x1613;
     } else if (state->mode != 2 && state->mode == 3) { // RULE-EXCEPTION: redundant test, the reference compares mode with 2 before 3 (0x1511E6FC li $at,2; 0x1511E700 beq $v0,$at); the alternative is an empty mode-2 branch (also 0); mode == 3 alone scores 405
-        arg0->unk_34 -= 0.26f * state->scale;
-        if (arg0->unk_34 <= 0.0f) {
+        arg0->scaleZ -= 0.26f * state->scale;
+        if (arg0->scaleZ <= 0.0f) {
             state->mode = 0;
-            arg0->unk_6E = 1;
-            arg0->unk_34 = 0.0f;
+            arg0->disabled = 1;
+            arg0->scaleZ = 0.0f;
         }
-        arg0->unk_2C = arg0->unk_30 = arg0->unk_34;
+        arg0->scaleX = arg0->scaleY = arg0->scaleZ;
     }
 }

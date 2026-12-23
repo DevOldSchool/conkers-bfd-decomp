@@ -135,7 +135,7 @@ void *func_15083E90(u8);
 void *func_150DBD70(u8 arg0) {
     Game109220Spawn spawn;
     Game109220Data data;
-    void *result;
+    TrailEffect *result;
 
     data.field20 = 0.0f;
     data.field40 = 0;
@@ -372,7 +372,7 @@ void *func_150DBD70(u8 arg0) {
     data.field116 = 0x1B8;
     result = func_15147A80(&spawn, (void *)0x120, 0x18, 4, 4, 4, 0, 0, 0, 0xFF, 1);
     if (result != 0) {
-        func_10022EC0(*(void **)((u8 *)result + 0x98), &data, sizeof(data));
+        func_10022EC0(result->data, &data, sizeof(data));
     }
     return result;
 }

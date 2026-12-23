@@ -54,8 +54,8 @@ Metadata `+0/+1` supply tile counts, while `+4` is copied to descriptor `+0`
 `func_151ED430` reads descriptor `+6/+8` as tile dimensions at `0x151ED4B0`
 and `0x151ED4EC`, and passes descriptor `+0` through the nested tile loop to
 `func_1510D0EC` at `0x151ED5E0`. This proves a flat-resource index.
-`Game70200TextureInfo` remains a partial declaration; its `field_4` is unresolved
-and no extra fields are introduced. These metadata renames affect only the
+`Game70200TextureInfo` was a partial view of the shared `TextureSource`, which has
+replaced it; its unresolved `field_4` is `frames` there. These metadata renames affect only the
 preserved deferred C candidate, not a newly matched renderer body.
 
 ## Exact numeric domains

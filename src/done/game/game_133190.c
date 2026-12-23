@@ -731,7 +731,7 @@ void func_15107A20(struct127 *, s16, s16, void *, void *);
 void func_15107AE0(void *, void *, void *, void *);
 Game133190Object *func_15105CE0(Game133190Beam *, s32, u8, s32);
 
-Game133190Object *func_15107700(void *arg0, s16 arg1, s16 arg2, s16 arg3,
+Game133190Object *func_15107700(struct127 *arg0, s16 arg1, s16 arg2, s16 arg3,
                               s32 arg4, f32 arg5, f32 arg6, s16 arg7,
                               s16 arg8, Game133190Color *arg9, u8 arg10, s32 arg11) {
     Game133190Owner owner;
@@ -740,11 +740,11 @@ Game133190Object *func_15107700(void *arg0, s16 arg1, s16 arg2, s16 arg3,
     Game133190Contact contact;
     Vec3f origin;
 
-    if (*(void **)((u8 *)arg0 + 0x1D4) == 0) {
+    if (arg0->jointMatrices == 0) {
         return 0;
     }
     owner.owner = arg0;
-    owner.kind = *((u8 *)arg0 + 0x3B);
+    owner.kind = arg0->unique_id;
     owner.first = arg1;
     owner.second = arg2;
     beam.life = (arg3 == -1) ? 300 : arg3;
@@ -782,9 +782,9 @@ Game133190Object *func_15107700(void *arg0, s16 arg1, s16 arg2, s16 arg3,
     return result;
 }
 
-void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
+void func_15169850(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_151078E4(void *arg0, s32 arg1, u8 arg2) {
+void func_151078E4(void *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_a2;
 
     temp_a2 = *(s32 *)((u8 *)arg0 + 0x60);
@@ -859,16 +859,16 @@ void func_15107AE0(void *arg0, void *arg1, void *arg2, void *arg3) {
 void func_15143794(s16, s16, f32, void *);
 void func_151C329C(f32 *, u8, s32);
 
-void func_15107B78(void *arg0, s16 arg1, s16 arg2, u8 arg3, s32 arg4) {
+void func_15107B78(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, s32 arg4) {
     f32 result[3];
     f32 offsets[3];
     f32 temp_1;
     f32 temp_2;
 
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0) {
+    if (arg0->jointMatrices != 0) {
         func_1515C244(arg0, offsets, &temp_1, &temp_2);
         func_15143794(arg1, arg2, temp_1, result);
-        result[1] = *(f32 *)((u8 *)arg0 + 0xF0) * result[1];
+        result[1] = arg0->collisionHeightOverRadius * result[1];
         result[0] = offsets[0] + result[0];
         result[1] = offsets[1] + result[1];
         result[2] = offsets[2] + result[2];
@@ -976,7 +976,7 @@ void func_15143134(f32 *, f32 *, s32);
 void func_15107F54(void *arg0, u8 arg1, f32 *arg2, f32 *arg3) {
     func_15143134(arg2, arg3, *(s32 *)((u8 *)arg0 + 0x1D4) + (arg1 << 6));
 }
-void func_15107F98(void *arg0, s32 arg1, u8 arg2) {
+void func_15107F98(void *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_a2;
 
     temp_a2 = *(s32 *)((u8 *)arg0 + 0x60);

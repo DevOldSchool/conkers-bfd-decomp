@@ -26,7 +26,7 @@ ViewCommand *func_1512D604(u8 *);
 s32 func_1512D6B0(void *);
 void func_1512D6F0(struct108 *);
 void func_151C9ED4(void *);
-void func_151C9BA0(u8 *, s32);
+void func_151C9BA0(struct108 *, s32);
 void func_15127EB8(void *);
 void func_15126138(u8 *);
 void func_1512E8E0(void *);
@@ -137,7 +137,7 @@ void func_15128CB0(struct108 *camera) {
                                 camera->pressedButtons |= 0x10;
                                 camera->controller->button |= 0x10;
                                 camera->unk3D4->firstPersonView = D_80089524[camera->viewIndex];
-                                func_151C9BA0((u8 *)camera, camera->unk23E);
+                                func_151C9BA0(camera, camera->unk23E);
                                 angle = camera->unk_774;
                             } else {
                                 camera->unk3D4->unk198 = 0;

@@ -76,7 +76,7 @@ void *func_15149550(f32 *, u8, u8, u8, u8, s32);
 f32 func_150ADA68(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
 
-void func_151A5660(u8 *arg0) {
+void func_151A5660(TimedEffect *arg0) {
     Game1D2B10Emitter *emitter;
     Game1D2B10Particle particle;
     f32 low;
@@ -84,9 +84,9 @@ void func_151A5660(u8 *arg0) {
     f32 xScale;
     f32 yScale;
 
-    emitter = (Game1D2B10Emitter *)(arg0 + 0x28);
+    emitter = (Game1D2B10Emitter *)(arg0 + 1);
     if (emitter->region == NULL) {
-        *(s16 *)(arg0 + 0xE) = -1;
+        arg0->timer = -1;
         return;
     }
     if (emitter->region->state == 1) {
@@ -192,7 +192,7 @@ void func_151A5660(u8 *arg0) {
             particle.field40 = func_150ADA68() * emitter->field40Range + emitter->field40Base;
             particle.field44 = func_150ADA68() * emitter->field44Range + emitter->field44Base;
             particle.field2C = func_150ADA20() % (emitter->field2CRange + 1) + emitter->field2CBase;
-            func_15149550(&particle.position.x, 10, 0, 0, arg0[0xC], arg0[1]);
+            func_15149550(&particle.position.x, 10, 0, 0, arg0->unk_0C, arg0->link.group);
             emitter->pending -= 1.0f;
         } while (emitter->pending > 1.0f);
     }
@@ -347,16 +347,10 @@ typedef struct Game1D3420Spawn {
 typedef struct Game1D3420Extension {
     void *owner;
     f32 angle, velocity, scale;
-    s32 light;
+    LightEffect *light;
     u8 phase, step, brightness, enabled;
     f32 elapsed;
 } Game1D3420Extension;
-
-typedef struct Game1D3420Light {
-    u8 flags, callback;
-    s16 life;
-    u8 kind, reserved5;
-} Game1D3420Light;
 
 typedef struct Game1D3420Effect {
     u8 unk_0[0x110];
@@ -365,7 +359,6 @@ typedef struct Game1D3420Effect {
 
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
-s32 func_1516284C(u8 *, s32 *, s32, s32, s32, u8, u8, s32, u8, u8, s32);
 f32 func_150ADA68(void);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
@@ -422,17 +415,17 @@ void func_151A6068(Game1D3420Object *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, 
 
         func_10022EC0(payload, &extension, 0x1C);
         if (arg2 != 0) {
-            Game1D3420Light light;
+            LightSettings light;
             s32 position[3];
 
             position[0] = arg0->position[0];
             position[1] = (arg0->height >> 1) + arg0->position[1];
             position[2] = arg0->position[2];
             light.flags = 2;
-            light.callback = 2;
-            light.life = 300;
-            light.kind = 6;
-            payload->light = func_1516284C(&light.flags, position,
+            light.updateCallback = 2;
+            light.timer = 300;
+            light.callbackSet = 6;
+            payload->light = func_1516284C(&light, position,
                 255, 0x79, 0, 255, 0, 0, 14, arg4, arg5);
         }
     }
