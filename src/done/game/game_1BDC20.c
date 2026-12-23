@@ -46,34 +46,6 @@ void func_1519086C(void *arg0) {
     func_15191400(arg0);
     func_15169824(arg0);
 }
-typedef struct Game1BDC20Pair {
-    f32 x;
-    f32 y;
-} Game1BDC20Pair;
-
-typedef struct Game1BDC20Delay {
-    s16 base;
-    s16 range;
-    Game1BDC20Pair low;
-    Game1BDC20Pair high;
-} Game1BDC20Delay;
-
-typedef struct Game1BDC20Point {
-    f32 offset[3];
-    u8 joint;
-    u8 unk_D[3];
-} Game1BDC20Point;
-
-typedef struct Game1BDC20Emitter {
-    u8 shape;
-    u8 unk_1[3];
-    s32 count;
-    Game1BDC20Point *points;
-    f32 rate;
-    s32 limit;
-    s16 lifeBase;
-    s16 lifeRange;
-} Game1BDC20Emitter;
 
 typedef struct Game1BDC20Contact {
     f32 groundY;
@@ -188,17 +160,15 @@ typedef struct Game1BDC20Effect {
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void func_15143134(f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
-extern Game1BDC20Emitter D_8008FA70[];
-extern Game1BDC20Delay D_800A9D40[];
 
 void func_15190898(void *arg0) {
     Game1BDC20Owner *self;
     u8 done;
-    Game1BDC20Emitter *emitter;
+    const Game1BDC20Emitter *emitter;
     Game1BDC20Slot *slot;
     Game1BDC20Slot *head;
     Game1BDC20Slot *tail;
-    Game1BDC20Delay *delay;
+    const Game1BDC20Delay *delay;
     u32 alive;
     s32 i;
     s32 keep;
@@ -234,7 +204,7 @@ void func_15190898(void *arg0) {
             for (i = 0, slot = self->slots; i < emitter->count; i++, slot++) {
                 if (slot->particle != NULL) {
                     slot->particle->previous = slot->particle->position;
-                    func_15143134(&emitter->points[i].offset[0], &slot->particle->position.x,
+                    func_15143134((f32 *)&emitter->points[i].offset[0], &slot->particle->position.x,
                                   (emitter->points[i].joint << 6) + self->spawn.actor->matrices);
                     slot->timer -= D_800BE9E4;
                     if (slot->timer < 0) {
@@ -274,7 +244,7 @@ void func_15190898(void *arg0) {
                 if (self->accum > 1.0f) {
                     drag = 0.2f;
                     {
-                        Game1BDC20Delay *shape;
+                        const Game1BDC20Delay *shape;
 
                         shape = &D_800A9D40[emitter->shape];
                         tail->next = head;
@@ -323,7 +293,7 @@ void func_15190898(void *arg0) {
                             motion.high = shape->high;
                             motion.sizeA = (func_150ADA20() % 5) + 4;
                             motion.sizeB = (func_150ADA20() % 5) + 4;
-                            func_15143134(&emitter->points[index].offset[0], &packet.position.x,
+                            func_15143134((f32 *)&emitter->points[index].offset[0], &packet.position.x,
                                           (emitter->points[index].joint << 6) + self->spawn.actor->matrices);
                             packet.direction = packet.position;
                             if (self->spawn.actor->unk_118 < packet.position.y - motion.low.y - motion.high.y) {
@@ -449,7 +419,7 @@ void *func_1519108C(u8 *arg0, s16 arg1) {
 void func_15191400(u8 *arg0) {
     s32 i;
     u8 **entry;
-    Game1BDC20Delay *delay;
+    const Game1BDC20Delay *delay;
     u8 *state;
 
     *(f32 *)(arg0 + 0x1C) = 0.0f;

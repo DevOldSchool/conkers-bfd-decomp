@@ -1,0 +1,348 @@
+# US GAME data files of unknown origin
+
+[Data layout index](README.md)
+
+Some GAME tables cannot be given to a source unit by the rules in
+[GAME unit data](game_unit_data.md) and
+[GAME constant tables](game_rodata_tables.md): their only reader's own
+constants and literals stand elsewhere, or several units could have defined
+them. A maintainer ruling of 2026-12-23 allows such a table a C file of its
+own, marked "original file unknown". This page lists those files.
+
+## How a data file is built and counted
+
+- The file lies in `src/done/game/data/` and holds definitions only, with the
+  types the reading code proves. Its header comment gives the ROM range, every
+  unit that reads the data, the words "original file unknown" and the candidate
+  owners if there are any.
+- It has no code, so `config/game/us.yaml` does not list it and it has no entry
+  in the function inventory. `scripts/list_integrated_sources.py` adds every C
+  file of that directory to the integrated GAME sources after the mapped units,
+  and the `Makefile` and `scripts/link_game_data.py` take their object list from
+  it.
+- `config/game/us-rodata.ld` places its section at the ROM address with an
+  exact size assertion, as for a unit's own tables, and
+  `scripts/verify_game_rodata.py` compares the linked bytes with the ROM.
+- `config/data/us.json` records the file as the owner of the range, and the
+  objdiff report compiles that source for its data unit.
+- The units that read the data see it through a header, as before.
+
+The route was tried on `game_data_800A3880.c`: both US builds pass with it, the
+GAME data linker reports 932 linked payload bytes at `0x800A3880` equal to the
+ROM, and the data step of `./conker objdiff report` builds its unit
+`data/800A3880` from this source with the same 932 `.rodata` bytes as the
+target object. Only the US profile links these files.
+
+A data file does not say which object the bytes came from. Where the position
+of a table shows that a unit boundary is probably wrong, the entry says so; the
+boundary itself is not changed here.
+
+## What the report's reference needs
+
+The report compares each object with a reference built from the disassembly
+(`docs/objdiff.md`). For six of these files the disassembly alone reads the
+data differently from the source, so the reference is told two things. Neither
+changes an object or a linked byte.
+
+Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
+
+| Symbol | Definition | Size | Why the reference needs it |
+| --- | --- | ---: | --- |
+| `D_80082FA4` | `s32` | 0x4 | code reads its low half at `+2` |
+| `D_80082FA8` | `f32[5]` | 0x14 | follows `D_80082FA4` |
+| `D_800895D0` | `u8[9][10]` | 0x5A | two padding bytes follow |
+| `D_8008E5F0` | `Game1BA670Point[53]` | 0x350 | pointers enter it past its start |
+| `D_8008E940` | `Game1BA670Def[17]` | 0x440 | pointers enter it past its start |
+| `D_8008ED80` | `Game1BA670Emitter[24]` | 0x540 | pointers enter it past its start |
+| `D_8008F728`, `D_8008F730`, `D_8008F734`, `D_8008F73C`, `D_8008F748`, `D_8008F74C` | `u8[7]`, `u8[1]`, `u8[6]`, `u8[10]`, `u8[2]`, `u8[1]` | 0x7, 0x1, 0x6, 0xA, 0x2, 0x1 | padding follows each |
+| `D_8009A42C` | `Game83300Rule[157]` | 0x274 | `D_80086AA0` points into it |
+| `D_8009CDD0`, `D_8009CDD8`, `D_8009CDE0`, `D_8009CDE8`, `D_8009CDEC`, `D_8009D910` | `u8[7]`, `u8[6]`, `u8[6]`, `u8[2]`, `u8[3]`, `u8[5]` | 0x7, 0x6, 0x6, 0x2, 0x3, 0x5 | padding follows each |
+| `D_800A2248` | `u8[7]` | 0x7 | one padding byte follows |
+
+Words that have the value of an address without being one, in
+`config/relocs/game-data-us.txt`. A byte `0x15` followed by three zero bytes
+reads as `0x15000000`, the address of the first GAME function:
+
+| Address | Value | Field | Reader |
+| --- | --- | --- | --- |
+| `0x8009AA98` | `0x15000000` | `D_8009A9F8[4].action` and its three padding bytes (`Game83300Move`) | `game_83300` loads the byte |
+| `0x800A94DC` | `0x15000000` | `D_800A92A0[35].joint` and its three padding bytes (`Game1BDC20Point`) | `func_15190898` loads the byte |
+| `0x800A981C` | `0x15000000` | `D_800A95E0[35].joint` and its three padding bytes | `func_15190898` loads the byte |
+
+The fourth word of that list, `0x80087D58`, is `D_80087430[117].packed_id` of
+`game_C9EC0`'s descriptor table (`game_unit_data.md`). One more look-alike is
+not listed because its data has no source yet: `0x800A5E8C` holds
+`0x15000000 0x18000000` and is only an `extern u8 D_800A5E8C[]`.
+
+## Files
+
+| File | Range | Bytes | Read by | Contents |
+| --- | --- | ---: | --- | --- |
+| `game_data_80082FA0.c` | `.data 0x80082FA0`-`0x80084040` | 4,256 | many units (two state words), `game_476D0` (five floats), eight units through segment 8 (tables) | two `s32`, five `f32`, eleven tables of 24 two-command render-mode display lists |
+| `game_data_800895D0.c` | `.data 0x800895D0`-`0x8008962A` (placed to `0x80089630`) | 90 | `game_15ABA0` | nine camera shake presets of ten bytes |
+| `game_data_80089630.c` | `.data 0x80089630`-`0x80089670` | 64 | `game_157840`, `game_16DC80`, `game_1A11B0`, `game_1AB530` | eight depth ranges: shift and base |
+| `game_data_8008D690.c` | `.data 0x8008D690`-`0x8008F840` | 8,624 | `game_1BA670`, through `D_8008D5E0` | 299 points, 17 definitions, 24 emitters, 16 rows of emitter pointers, six id lists, six groups, 16 records |
+| `game_data_8008FA70.c` | `.data 0x8008FA70`-`0x8008FAD0`, `.rodata 0x800A92A0`-`0x800A9D68` | 96 + 2,760 | `game_1BDC20` | four emitters, their four tables of joint-relative points (52, 38, 54 and 26) and two delay shapes |
+| `game_data_80091AF0.c` | `0x80091AF0`-`0x80091D18` | 552 | `game_2DF70` | two `s32` tables of 69 sizes, one per level |
+| `game_data_8009FF40.c` | `0x8009FF40`-`0x8009FFD0` | 144 | `game_E8C10` | three tables of four points |
+| `game_data_800A21A0.c` | `0x800A21A0`-`0x800A224F` (placed to `0x800A2250`) | 175 | `game_12F400` | seven start points, seven end points, seven styles |
+| `game_data_800A6080.c` | `0x800A6080`-`0x800A6200` | 384 | display lists of `game_185560` | 24 vertices in five arrays |
+| `game_data_8009A220.c` | `0x8009A220`-`0x8009A324` | 260 | `game_75E60`, `game_16EE20`, `game_D4450` | a quarter wave of 65 `f32` |
+| `game_data_8009A42C.c` | `.rodata 0x8009A42C`-`0x8009B498`, `.data 0x80086AA0`-`0x80086B80` | 4,204 + 224 | `game_83300` | 157 hit rules, 56 rule counts, move sets of 20 and 68 moves, 56 rule set pointers |
+| `game_data_8009CDD0.c` | `0x8009CDD0`-`0x8009D915` (placed to `0x8009D918`) | 2,885 | `game_AEB40`, `game_5D2C0`, `game_981E0`, `game_58F80`, `game_AB760` | five model index lists, 178 sixteen-byte entries behind 175 lists, five list numbers |
+| `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
+| `game_data_800A3880.c` | `0x800A3880`-`0x800A3C24` | 932 | `game_15F680` | 233 `s32` bank 09 asset indices, one per model resource number |
+
+`game_data_800A3880.c`: `func_151336A8` of `game_15F680` reads
+`D_800A3880[index]` and passes the word to `func_1502B6BC` as an asset index of
+bank 09; no other code or data word refers to the range. The table follows
+`game_15F680`'s own literals (`0x800A3868`-`0x800A3874`) after 12 zero bytes
+and ends 12 zero bytes before the first constant of `effects/blood`
+(`0x800A3C30`). IDO writes an object's constants before its literals
+([order inside one object](game_rodata_tables.md#order-inside-one-object)), so
+the table is not part of `game_15F680`'s object as that unit stands, and
+`effects/blood` does not read it. Either a separate object stood between the
+two in link order, or `game_15F680` is two objects and the table opens the
+second. The count of 233 is the extent; the reading code has no bound.
+
+`game_data_800A26C0.c`: `func_150039E0` of `game_30E90` indexes the table with
+the type of a level list entry (stride 12) and copies every member into the
+`PlacedObject` it builds; no other code or data word refers to the range. The
+reader has no bound. The count of 114 is the number of entries of asset bank
+03 (its table ends at offset `0x390`), which the same type selects as the
+model, and the function treats type `0x71` (113) as a special case; row 113 is
+all zero. The table follows `game_137ED0`'s last literal (`0x800A26B8`) and
+ends eight zero bytes before `game_138520`'s first (`0x800A2C20`), which marks
+an object end. `game_30E90` links far earlier, so the table is not its own.
+`game_138390`, linked between those two units, has no `.rodata` placement and
+does not read the table; it is the only unit that could hold it as the units
+stand.
+
+`game_data_8008FA70.c`: `func_15190898` of `game_1BDC20` picks one of the four
+emitter records at `0x8008FA70` (0x18 bytes each) and walks its point table,
+`count` points of 0x10 bytes; it and `func_15191400` index the two delay shapes
+at `0x800A9D40` with the record's shape. No other code refers to either range,
+and the only data words that point into the `.rodata` are the four table
+pointers of the records. The tables stand in address order for emitters 0, 3,
+1 and 2 and fill `0x800A92A0`-`0x800A9D40` without a gap. Emitter 0 has a
+count of 51 and room for 52 points before the next table; the 52nd has the
+layout of a point but no code reaches it. The `.rodata` follows
+`game_1D9F10`'s last literal and precedes `game_1DBB60`'s first, and the
+`.data` lies between the table `game_1D6570` reads at `0x8008FA60`, which is
+not assigned, and `game_1DEF60`'s placed `.data`, so both halves fit
+one object linked between `game_1D9F10` and `game_1DBB60`. Those two units are
+adjacent in link order and eight zero bytes separate the tables from the
+literals of each, so no present unit holds them; `game_1BDC20` links earlier
+than all four. The four structures (pair, delay, point, emitter) were private to
+`game_1BDC20.c` and are now in `include/game_effects.h`.
+
+`game_data_8009CDD0.c`: three kinds of data that `game_AEB40`'s two pointer
+tables and `game_AB760` reach.
+
+- `D_80086CAC` (in `game_AEB40`'s `.data`) points at five `u8` lists of model
+  indices. `func_150839B8` stores the pointer and a count in the actor.
+  `func_15082A44`, `func_15084044`, `func_150843AC`, `func_15084488`,
+  `func_15084558`, `func_150849A0` and `func_15084A18` of `game_AEB40`,
+  `func_1506BF5C` of `game_981E0` and `func_1502C6E8` and `func_1502FBE8` of
+  `game_58F80` read the bytes. The count is byte 4 plus byte
+  `0x38` of the model's stored defaults. Over the 186 stored bank 11 defaults
+  the largest counts are 7, 6, 6, 2 and 3 for the lists at `0x8009CDD0`,
+  `0x8009CDD8`, `0x8009CDE0`, `0x8009CDE8` and `0x8009CDEC`; the bytes after
+  each are zero up to the next list.
+- `D_80086CC4` holds 175 pointers with counts (three of 2, the rest 1) to
+  16-byte entries. Sorted by address they tile `0x8009CDF0`-`0x8009D910` as 178
+  entries without a gap. `func_15083568` of `game_AEB40` reads bytes 0 to 7, 14
+  and 15 with unsigned byte loads (`func_150836CC` reads bytes 0 and 3), and when byte 3 is
+  not zero `func_15030AF4` of `game_5D2C0` reads the three halfwords at 8, 10
+  and 12. The members are typed from those loads and have no names.
+- `D_8009D910` is five bytes, `5, 6, 7, 10, 11`, which `func_1507E9F8` of
+  `game_AB760` returns with a count of 5.
+
+No other code or data word refers to the range. It follows `game_AEB40`'s last
+switch table (which ends at `0x8009CDCC`) and ends eleven zero bytes before
+`game_B21B0`'s first list (`0x8009D920`). `game_AEB40` defines the pointer
+tables, but an object's constants stand before its switch tables and literals,
+so the block is not part of that object as the unit stands, and the two units
+are adjacent in link order. In `game_AEB40.c` the pointer tables now cast the
+entries to `u8 *`, as their members are declared; the readers still index
+bytes.
+
+`game_data_80091AF0.c`: `func_15001A08` of `game_2DF70` reads
+`D_80091AF0[D_800BE9F0]` and `func_15001970` reads `D_80091C04[D_800BE9F0]`;
+both pass the word to `func_10003C40` as a size (`func_15001A08` doubles it
+first when its cartridge check fails). No other code or data word
+refers to the range. The index is the level and neither reader bounds it; each
+table fills `0x114` bytes, 69 words, and `func_150031EC` of `game_305D0` wraps
+a level of `0x45` (69) or more to 0. The tables follow `game_2DF70`'s own
+`.rodata`, whose last switch table ends at `0x80091AEC`, and end eight zero
+bytes before `game_305D0`'s table at `0x80091D20`. Those two units are
+adjacent in link order. Since an object's constants stand before its switch
+tables, either a separate object stood between the two, or `game_2DF70` is two
+objects and the tables open the second, which then has no literals of its own.
+
+`game_data_8009FF40.c`: `func_150BD740` of `game_E8C10` passes four points of
+each table to `func_15143134` in a loop of four (stride three floats); nothing
+else refers to the range. The tables follow `game_E8C10`'s `.rodata` placement
+(`0x8009FE90`-`0x8009FF40`) and are followed without a gap by six float words
+at `0x8009FFD0`-`0x8009FFE7` that the next function, `func_150BD954`, reads
+through `extern` declarations, then eight zero bytes. That is the order of a
+second object whose first function is at or before `func_150BD740`: constants
+first, then its literals. The unit boundary is not changed here; the six float words stay
+unassigned.
+
+`game_data_800A21A0.c`: `func_151026BC` of `game_12F400` adds `arg2 * 0xC` to
+the two point tables and indexes the style bytes with `arg2`, and passes all
+three to `func_15100600` of `game_12DAB0`, which copies the points as `Vec3f`
+and takes the style as `u8`. Each point table fills `0x54` bytes, seven rows;
+the callers pass 3, 4, 5 and 6. Seven style bytes and one zero byte follow.
+The tables follow `game_12CCF0`'s literals (which end at `0x800A219C`) and
+stand directly before `game_12DAB0`'s first literal (`0x800A2250`).
+`game_12F400`'s own literals stand later, at `0x800A228C`. As the units stand,
+the order rule allows `game_12DAB0`'s object or one of the three units linked
+before it without `.rodata` (`game_12D630`, `game_12D7E0`, `game_12D7F0`); an
+object of its own at that place is as possible. The bytes do not say which,
+and none of the four units refers to the tables.
+
+`game_data_800A6080.c`: no code addresses the vertices. Five display lists in
+`game_185560`'s `.data` load them with `gsSPVertex` (5, 4, 6, 5 and 4
+vertices), and `func_151582C8` submits those lists. The 24 vertices fill the
+range exactly. They follow `game_185560`'s one literal (`0x800A6070`) after
+twelve zero bytes, so they are not part of that object, and run without a gap
+into data that `game_1861B0` reads from `0x800A6200`. `game_186080` and
+`game_1861B0` are the units linked next; neither refers to the vertices.
+
+`game_data_8009A220.c` and `game_data_8009A42C.c` are two parts of one run,
+`0x8009A210`-`0x8009B498`, between `game_A28B0`'s last literal (which ends at
+`0x8009A210`) and `game_A9820`'s first (`0x8009B4A0`, after eight zero bytes).
+`game_A9260` is linked between those two units and has no `.rodata` or `.data`
+placement; it does not refer to the run. Two parts of the run are not defined,
+because no code or data word reaches them and their layout is not proven: the
+16 bytes at `0x8009A210` and the 264 bytes at `0x8009A324`-`0x8009A42B`, which
+read as 66 floats.
+
+- `0x8009A220`: 65 `f32`. `func_150489B0` of `game_75E60` and `func_151423D8`
+  of `game_16EE20` index it with 0 to `0x40` and mirror the index for the
+  other three quarters (`table[0x80 - i]`, `table[i - 0x80]`,
+  `table[0x100 - i]`); the assembly unit `game_D4450` reads it too. The
+  reference names `0x8009A020`, `0x8009A420` and `0x8009A620` in
+  `func_150489B0` are those mirrored offsets from the one table, not objects.
+- `0x8009A42C`: 157 four-byte hit rules in one run. The `.data` table at
+  `0x80086AA0` holds 56 pointers into it and `0x8009A6A0` the 56 rule counts;
+  `func_1505C1E4` of `game_83300` indexes both with `hitRuleSet & 0x7F` and
+  never reads set 0. Sets 0 and 1 point at the same rule, set `0x18` (count 2)
+  runs into the first rule of set `0x19`, and the rules at `0x8009A548` and
+  `0x8009A580` lie past the count of their set, so the rules are one array.
+- `0x8009A6D8`: 20 moves of `0x28` bytes that the rules switch to
+  (`func_1505C1E4`, and `func_1505D2B8` with `arg1 * 0x28`); the extent and the
+  rule parameters (0 to 19) give the count.
+- `0x8009A9F8`: the default move set that `func_1505C1A4` returns for an actor
+  without a set of its own and that `func_1505D024` uses directly. Its 68
+  moves are the extent to `0x8009B498`; the readers do not bound the index.
+
+The `.data` table lies between `game_A28B0`'s and `game_A9D90`'s placed
+`.data`. The rule and move structures were private to `game_83300.c` and are
+now in `include/game_objects.h`.
+
+`game_data_80082FA0.c`: three parts that fit one object, between the `.data`
+of `game_45B80` and of `game_48B10`.
+
+- `D_80082FA0` and `D_80082FA4`, two `s32` that start as zero. Many units read
+  them; `func_1501A220` of `game_476D0` stores the first, `game_45B80` and
+  `game_70200` the second. Five functions (`func_1510FEA0` and `func_15111AF4`
+  of `game_13D350`, `func_1512E5F0` of `game_15BAA0`, `func_15173D00` of
+  `game_1A11B0`, `func_15184FA4` of `game_1B1600`) load a halfword at
+  `0x80082FA6` and pass it to the `s16` parameter of `func_1501A490`. That is
+  what IDO emits for passing the `s32` `D_80082FA4` to that parameter: with it
+  in place of the former `extern s16 D_80082FA6` all four units compile to the
+  ROM's bytes, so there is no separate object at `0x80082FA6`.
+- `D_80082FA8`, five `f32` (1.66, 0.83, 1.68, 1.68, 1.66) that
+  `func_1501A8C0` of `game_476D0` indexes with the same index as `D_800BE638`
+  and `D_800BE650`, which `func_15015FBC` fills in a loop of five. The zero
+  word after them, at `0x80082FBC`, is the alignment of the first table.
+- Eleven tables at `0x80082FC0`, `0x80083140`,
+`0x800832C0`, `0x80083440`, `0x800835C0`, `0x80083740`, `0x800838C0`,
+`0x80083A40`, `0x80083BC0`, `0x80083D40` and `0x80083EC0`, `0x180` bytes each.
+Every one of the 264 entries is a set-other-mode command (`0xEF`) followed by
+an end command (`0xDF000000 0x00000000`), so each table is 24 display lists of
+two commands. No code reads an entry: `func_1502CCFC` (`game_58F80`),
+`func_150311C4` (`game_5D2C0`), `func_15035D6C` (`game_623D0`),
+`func_150911F4` (`game_BC510`), `func_151137D4` (`game_13F9D0`),
+`func_15132B80` (`game_15F680`), `func_15157420` (`game_1844C0`) and
+`func_151D710C` (`game_204310`) store a table's address in a segment 8
+command; the model display lists that call into segment 8 are recorded in
+`docs/evidence/assets/models/us_asset_inventory.md`. No data word in the GAME
+data image points into the range. The tables end where `game_48B10`'s `.data`
+starts. `game_476D0` and `game_487D0` are linked between `game_45B80` and
+`game_48B10` without `.data` placements; `game_476D0` reads the five floats
+and stores the first word, and every reader of the tables links later.
+`game_45B80`'s own `.data` (one static byte) ends 16 bytes before the two
+words, and that unit stores the second; whether the words belong to its object
+is open.
+
+`game_data_800895D0.c`: `func_1512D748` of `game_15ABA0` takes
+`D_800895D0 + preset_index * 10` and converts the ten bytes, unsigned, to the
+four frequencies, four times and two levels of a `CameraShake`. Callers pass 0,
+6, 7 and 8 as constants and other values from data; nine presets fit before
+the depth table, and a tenth would run into it. Six zero bytes follow the
+ninth. The 16 bytes before the presets (`0x800895C0`, four words 0, 1, 0, 0)
+are read by no code and are not defined.
+
+`game_data_80089630.c`: eight `DepthEncoding` rows (`shift`, `base`).
+`func_1512B1B8` of `game_157840`, `func_151408A4` of `game_16DC80`,
+`func_151742EC` of `game_1A11B0` and `func_1517EC1C` of `game_1AB530` index it
+with a 16-bit value shifted right by 13, so with 0 to 7, and the eight rows end
+where `game_15D6E0`'s `.data` starts. It begins on a 16-byte boundary after
+the six zero bytes that follow the presets, which is why the two have a file
+each: in one object the table would follow the presets after two bytes. None
+of the units linked from `game_157840` to `game_15D6E0` has `.data` here, and
+none of the readers stands in that stretch except `game_157840`, whose own
+`.data` ends 16 bytes before the presets.
+
+`game_data_8008D690.c` (ruling of 2026-12-24, this block only): no code
+addresses the block. `func_1518D6E0` of `game_1BA670` reaches it through that
+unit's own table: `table = D_8008D5E0[state->table]`, then
+`row = table->unk_0 + owner->unk_1C8 * (table->unk_4 + 2)`, an emitter out of
+that row (the entry whose id group holds the owner's id, else the default
+entry `row[count]`, or `row[count + 1]` for an owner without bones or with
+all four low bits of its `flags74` set), and from
+the emitter its points (`emitter->points[index]`) and its definition
+(`emitter->def`). The only words outside the block that point into it are the
+16 pointers of `D_8008D5E0`; inside it every pointer leads to another part of
+the block, and the parts fill it, with zero alignment bytes after the id
+lists only:
+
+| Range | Contents |
+| --- | --- |
+| `0x8008D690`-`0x8008E940` | 299 points of 0x10 bytes in eight arrays (52, 29, 72, 57, 14, 11, 11 and 53) |
+| `0x8008E940`-`0x8008ED80` | 17 definitions of 0x40 bytes |
+| `0x8008ED80`-`0x8008F2C0` | 24 emitters of 0x38 bytes, each in at least one row |
+| `0x8008F2C0`-`0x8008F728` | 16 pointer arrays, six rows of `unk_4 + 2` emitter pointers each |
+| `0x8008F728`-`0x8008F750` | six lists of owner ids (7, 1, 6, 10, 2 and 1 bytes) |
+| `0x8008F750`-`0x8008F780` | six id groups of 8 bytes |
+| `0x8008F780`-`0x8008F840` | the 16 records of 12 bytes |
+
+The array bounds of the points come from the emitters' pointers and counts.
+The structures are those `game_1BA670.c` had; they are now in
+`include/game_effects.h`, and that unit is byte-identical. Members no code
+reads are marked there (`unk_E` of a point, `unk_1A` of an emitter, `unk_2` of a
+group, `unk_6` of a record).
+
+Limits of the evidence, also in the file's header comment:
+
+- No code found selects table index 0 (`func_1518D1C0` sets modes 1 to 15 and
+  the callers of `func_1518E37C` pass 2, 3, 5 or 6), so the record at
+  `0x8008F780`, its rows at `0x8008F2C0`, the first emitter and the first
+  definition are pointed at but not reached.
+- The point at `0x8008D9C0`, the last of the first array, is covered by no
+  emitter count (the four emitters that use the array all have a count of
+  51).
+- One emitter points at `0x8008E5F0` with a count of 72, but only 53 points
+  fit before the definitions; as coded, indexes 53 to 71 read the first
+  definitions as points. The ROM's values are kept.
+- Six rows for each record is the extent of its pointer array. The reader
+  indexes the row with the owner's `unk_1C8` and does not bound it by six.
+
+The block stands 16 bytes after `game_1BC650`'s `.data` (those 16 bytes,
+`0x8008D680`, are two callbacks that `game_1BC650` and `game_1BDA00` read) and
+ends where `game_1BFCB0`'s `.data` starts. The chain proves the reader, not the
+unit that defined the data.

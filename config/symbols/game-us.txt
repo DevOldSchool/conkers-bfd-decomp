@@ -307,3 +307,41 @@ func_150AE2A0 = 0x150AE2A0; // type:func size:0xBC
 // docs/evidence/boundaries/game/mapping/game_unreferenced_return_stub_splits.md.
 func_15008BE0 = 0x15008BE0; // type:func size:0x8
 func_151787A4 = 0x151787A4; // type:func size:0x8
+// game_C9EC0's resource descriptor table is one object of 204 twenty-byte records
+// (src/done/game/game_C9EC0.c). The code also addresses fields of its first record
+// directly; without the size the reference splits the table at those addresses.
+// See docs/evidence/data-layout/game_unit_data.md (ruling of 2026-12-23).
+D_80087430 = 0x80087430; // size:0xFF0
+
+// Objects of the data-only files under src/done/game/data whose extent the
+// reference would otherwise read differently: a symbol padded up to the next
+// one, an array that pointers enter past its start, or a word that code also
+// reads in part (D_80082FA4: four units pass its low half as an s16). The
+// sizes are those of the definitions; padding after an odd-sized array is
+// left out. See docs/evidence/data-layout/game_data_files.md.
+D_80082FA4 = 0x80082FA4; // size:0x4
+D_80082FA8 = 0x80082FA8; // size:0x14
+D_800895D0 = 0x800895D0; // size:0x5A
+D_8008E5F0 = 0x8008E5F0; // size:0x350
+D_8008E940 = 0x8008E940; // size:0x440
+D_8008ED80 = 0x8008ED80; // size:0x540
+D_8008F728 = 0x8008F728; // size:0x7
+D_8008F730 = 0x8008F730; // size:0x1
+D_8008F734 = 0x8008F734; // size:0x6
+D_8008F73C = 0x8008F73C; // size:0xA
+D_8008F748 = 0x8008F748; // size:0x2
+D_8008F74C = 0x8008F74C; // size:0x1
+D_8009A42C = 0x8009A42C; // size:0x274
+D_8009CDD0 = 0x8009CDD0; // size:0x7
+D_8009CDD8 = 0x8009CDD8; // size:0x6
+D_8009CDE0 = 0x8009CDE0; // size:0x6
+D_8009CDE8 = 0x8009CDE8; // size:0x2
+D_8009CDEC = 0x8009CDEC; // size:0x3
+D_8009D910 = 0x8009D910; // size:0x5
+D_800A2248 = 0x800A2248; // size:0x7
+
+// game_1A89B0's ground sprite creators, GroundSpriteCreator[6]
+// (src/done/game/game_1A89B0.c). func_1517BBAC of that unit also addresses the
+// update member of the first one directly; without the size the reference
+// splits the table there.
+D_8008CEB8 = 0x8008CEB8; // size:0x48

@@ -382,7 +382,7 @@ void *func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     { Game1B1600Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x00200001; }
     arg0 = func_1501A680(arg0);
-    arg0 = func_1501A490(arg0, D_80082FA6, 0, 0, 0, 0);
+    arg0 = func_1501A490(arg0, D_80082FA4, 0, 0, 0, 0);
     arg0 = func_1510B7B4(arg0, arg3);
     D_800CC2D0[arg1].unk123 = 1;
     return arg0;

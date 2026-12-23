@@ -1,0 +1,332 @@
+#include "types.h"
+#ifndef F3DEX_GBI_2
+#define F3DEX_GBI_2
+#endif
+#include <PR/mbi.h>
+#include "globals.h"
+
+/*
+ * Data-only source file: US GAME .data 0x80082FA0-0x80084040 (4,256 bytes).
+ * Original file unknown. Two words, five floats and eleven tables stand
+ * between the .data of game_45B80 and the .data of game_48B10 (0x80084040).
+ * The zero word at 0x80082FBC is the alignment of the first table, so the
+ * three parts fit one object.
+ * Candidates: game_476D0 and game_487D0, linked between those two units
+ * without .data of their own; game_45B80, whose own static stands 16 bytes
+ * before and which stores the second word; or an object of its own.
+ * Read by: D_80082FA0 and D_80082FA4 by many units (59 and 20 at the last
+ * count; game_476D0 stores the first, game_45B80 and game_70200 the second);
+ * D_80082FA8 by game_476D0 (func_1501A8C0). Of the tables no code reads an
+ * entry: game_58F80 (func_1502CCFC), game_5D2C0
+ * (func_150311C4), game_623D0 (func_15035D6C), game_BC510 (func_150911F4),
+ * game_13F9D0 (func_151137D4), game_15F680 (func_15132B80), game_1844C0
+ * (func_15157420) and game_204310 (func_151D710C) load a table's address into
+ * segment 8 for the model display lists.
+ * Evidence: docs/evidence/data-layout/game_data_files.md
+ */
+
+/* Two words of state that start as zero. Five functions pass the second to the s16 parameter of
+ * func_1501A490, which reads its low half. */
+s32 D_80082FA0 = 0;
+s32 D_80082FA4 = 0;
+
+/* A base for each of five views; func_1501A8C0 indexes it like D_800BE638 and D_800BE650. */
+f32 D_80082FA8[5] = { 1.66f, 0.83f, 1.68f, 1.68f, 1.66f };
+
+/* Eleven tables of 24 two-command display lists, each a render mode and an end. */
+Gfx D_80082FC0[24][2] = {
+    { gsDPSetOtherMode(0x182C3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x04D04DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D04DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D04DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D04DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D04DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D049D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D04DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D049D8), gsSPEndDisplayList() },
+};
+
+Gfx D_80083140[24][2] = {
+    { gsDPSetOtherMode(0x182C3F, 0x04D12078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x04D13078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x04D12D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x04D12278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D12078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D13078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D12D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D12278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D12078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D13078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D12D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D12278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D12078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D13078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D12D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D12278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D12078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D13078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D12D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D12278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D12078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D13078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D12D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D12278), gsSPEndDisplayList() },
+};
+
+Gfx D_800832C0[24][2] = {
+    { gsDPSetOtherMode(0x182C3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x07C27008), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x07C27008), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x07C27008), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x07C27008), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x07C27008), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x07C27008), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x07C24000), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x07C24000), gsSPEndDisplayList() },
+};
+
+Gfx D_80083440[24][2] = {
+    { gsDPSetOtherMode(0x182C3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D041C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D041C8), gsSPEndDisplayList() },
+};
+
+Gfx D_800835C0[24][2] = {
+    { gsDPSetOtherMode(0x182C3F, 0x04D12048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x04D13048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x04D12048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x04D12248), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D12048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D13048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D12048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x04D12248), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D12048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D13048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D12048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x04D12248), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D12048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D13048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D12048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x04D12248), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D12048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D13048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D12048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x04D12248), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D12048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D13048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D12048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x04D12248), gsSPEndDisplayList() },
+};
+
+Gfx D_80083740[24][2] = {
+    { gsDPSetOtherMode(0x182CAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182CAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182CAF, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182CAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C1849D8), gsSPEndDisplayList() },
+};
+
+Gfx D_800838C0[24][2] = {
+    { gsDPSetOtherMode(0x182CAF, 0x0C192078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182CAF, 0x0C193078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182CAF, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182CAF, 0x0C192278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C192078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C193078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C192278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C192078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C193078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C192278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C192078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C193078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C192278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C192078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C193078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C192278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C192078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C193078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C192278), gsSPEndDisplayList() },
+};
+
+Gfx D_80083A40[24][2] = {
+    { gsDPSetOtherMode(0x182CAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182CAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182CAF, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182CAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C1841C8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C1841C8), gsSPEndDisplayList() },
+};
+
+Gfx D_80083BC0[24][2] = {
+    { gsDPSetOtherMode(0x182CAF, 0x0C192048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182CAF, 0x0C193048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182CAF, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182CAF, 0x0C192248), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C192048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C193048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ACAF, 0x0C192248), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C192048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C193048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18ECAF, 0x0C192248), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C192048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C193048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192CAF, 0x0C192248), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C192048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C193048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ACAF, 0x0C192248), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C192048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C193048), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19ECAF, 0x0C192248), gsSPEndDisplayList() },
+};
+
+Gfx D_80083D40[24][2] = {
+    { gsDPSetOtherMode(0x182C3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x0C1849D8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x0C184DD8), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x0C1849D8), gsSPEndDisplayList() },
+};
+
+Gfx D_80083EC0[24][2] = {
+    { gsDPSetOtherMode(0x182C3F, 0x0C192078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x0C193078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x182C3F, 0x0C192278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x0C192078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x0C193078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18AC3F, 0x0C192278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x0C192078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x0C193078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x18EC3F, 0x0C192278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x0C192078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x0C193078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x192C3F, 0x0C192278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x0C192078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x0C193078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19AC3F, 0x0C192278), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x0C192078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x0C193078), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x0C192D58), gsSPEndDisplayList() },
+    { gsDPSetOtherMode(0x19EC3F, 0x0C192278), gsSPEndDisplayList() },
+};

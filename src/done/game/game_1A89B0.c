@@ -687,8 +687,7 @@ GroundSpriteChoice D_8008CF00[5][8] = {
 };
 
 Gfx D_8008CFA0[] = {
-    /* The ROM holds the physical address of the matrix D_80089470 here. */
-    gsSPMatrix(0x00089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&D_89470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsDPPipeSync(),
     gsSPClearGeometryMode(0xFFFF),
     gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_LOD),

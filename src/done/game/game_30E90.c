@@ -40,18 +40,6 @@ typedef struct Game30E90Entry {
     u8 unk_42[0x2];
 } Game30E90Entry;
 
-typedef struct Game30E90Type {
-    u8 unk_00;
-    u8 unk_01;
-    s16 unk_02;
-    s16 unk_04;
-    u16 unk_06;
-    u8 unk_08;
-    u8 unk_09;
-    u16 unk_0A;
-} Game30E90Type;
-
-extern Game30E90Type D_800A26C0[];
 void *func_10003C40(s32, s32, s32, s32);
 s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 s32 func_1502B7F0(s32 *, s32, ...);
@@ -181,17 +169,17 @@ void func_150039E0(s32 arg0, s32 arg1) {
                 object->materials = model->materials;
             }
             if (index >= D_800DBF00) {
-                object->hasShadow = D_800A26C0[type].unk_00;
-                object->shadowSize = D_800A26C0[type].unk_01;
-                object->width = D_800A26C0[type].unk_04;
-                object->depth = D_800A26C0[type].unk_02;
-                object->flags = D_800A26C0[type].unk_08;
-                object->flags70 = D_800A26C0[type].unk_09 & ~8;
-                object->effectFlags = D_800A26C0[type].unk_0A;
+                object->hasShadow = D_800A26C0[type].hasShadow;
+                object->shadowSize = D_800A26C0[type].shadowSize;
+                object->width = D_800A26C0[type].width;
+                object->depth = D_800A26C0[type].depth;
+                object->flags = D_800A26C0[type].flags;
+                object->flags70 = D_800A26C0[type].flags70 & ~8;
+                object->effectFlags = D_800A26C0[type].effectFlags;
                 if (flagged) {
                     object->flags70 |= 4;
                 }
-                object->range = D_800A26C0[type].unk_06;
+                object->range = D_800A26C0[type].range;
                 object->objectId = list[index].unk_33;
             } else {
                 object->width = list[index].unk_2E;

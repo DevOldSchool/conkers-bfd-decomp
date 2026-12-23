@@ -42,6 +42,18 @@ at `0x80087430`, but an unreferenced eight-byte object at `0x80087428` is not
 excluded. After it, the handler tables at `0x80088420` stay unassigned. Other
 data with neither end fixed still needs a ruling of its own.
 
+A second ruling of 2026-12-23 covers tables whose original source file cannot
+be determined: each may be defined in a data-only C file of its own under
+`src/done/game/data/`, marked "original file unknown", with real types and one
+file per contiguous piece. No unit boundary changes with it. The files and
+their evidence are in [GAME data files](game_data_files.md).
+
+A ruling of 2026-12-24 extends that to one block that no code addresses
+directly, `0x8008D690`-`0x8008F83F`: `game_1BA670` reaches it only through the
+16 pointers of its own table `D_8008D5E0`. It has a typed data file with the
+limits of that evidence in its header comment. The ruling covers this block
+only.
+
 | Unit | Extent | Payload | Objects |
 | --- | --- | --- | --- |
 | `game_305D0` | `0x80082B20`-`0x80082B40` | 20 | five-entry scene asset-list table |
@@ -186,7 +198,7 @@ data with neither end fixed still needs a ruling of its own.
 | `game_1B7870` | `0x8008D5B0`-`0x8008D5C0` | 16 | two index pairs |
 | `game_1B7EC0` | `0x8008D5C0`-`0x8008D5D0` | 12 | callback table |
 | `game_1B9F30` | `0x8008D5D0`-`0x8008D5E0` | 8 | callback table |
-| `game_1BA670` (partial) | `0x8008D5E0`-`0x8008D630` | 80 | 16 pointers to 12-byte records in a later unit's `.data`, two two-entry callback tables |
+| `game_1BA670` (partial) | `0x8008D5E0`-`0x8008D630` | 80 | 16 pointers to 12-byte records in the data file `game_data_8008D690.c`, two two-entry callback tables |
 | `game_1BC650` (partial) | `0x8008D630`-`0x8008D680` | 80 | 19 pointers to 0x50-byte records in an earlier unit's `.rodata`, one-entry callback table |
 | `game_1BFCB0` (partial) | `0x8008F840`-`0x8008F870` | 40 | two four-entry handler tables and the two-entry table that points at them |
 | `effects/characterflamethrower` (partial) | `0x8008F870`-`0x8008F8D0` | 88 | 15 callback tables and a three-id group |
@@ -242,8 +254,9 @@ static scores 0 apart from relocations, the `extern` form scores 1285. The ROM
 words `0x80082F90`-`0x80082FA7` are zero. `D_80082FA0` and `D_80082FA4` are
 also used by `game_40490`, `game_F5D80`, `game_15F680` and `game_1EF500`, and
 `game_476D0` reads `0x80082FA8`, so the end is placed at the first 16-byte
-boundary; whether the two words at `0x80082FA0` belong to this object stays
-open.
+boundary. The two words at `0x80082FA0` are defined in the data file
+`game_data_80082FA0.c` ([GAME data files](game_data_files.md)); whether they
+belong to this object stays open.
 
 `game_13F9D0` has only its end fixed (maintainer ruling 2026-12-12, one end
 fixed): its last referenced address is `0x80089250` and
@@ -1022,7 +1035,9 @@ end at `0x8008D0B0`; `game_1B0740`'s seven pointers (`func_15183D28` loops
 (`0x8008D0B0`). The display list at `0x8008CFA0` begins with
 `DA380003 00089470`, the physical address of the matrix `D_80089470`, and the
 `0x8008D3C0` pointers hold `0x800A72DC`-`0x800A72E4`, `.rodata` before
-`game_1B0740`'s placed `.rodata`; both are kept as found.
+`game_1B0740`'s placed `.rodata`. The matrix operand is written `&D_89470`, the
+symbol `game_58F80` and `game_1B1600` use for that physical address; the
+pointers are kept as found.
 
 `game_1B1600` (`0x8008D3E0`-`0x8008D4F0`) reads and writes the word at
 `0x8008D3E0` in `func_15186794`; the next object is a viewport (`0xDC080008`
@@ -1093,7 +1108,7 @@ fixed), by content: `func_151B1B34` copies the two `Vec3f` offsets at
 the next boundary, `0x8008FAF0`, is `effects/holtenrope`'s first reference.
 The start is placed at `0x8008FAD0`, the nearest boundary: the block before
 ends the fourth 0x18-byte emitter record of the table at `0x8008FA70` that
-`game_1BDC20` reads (see Deferred). `0x8008FAE8`-`0x8008FAEF` are zero.
+`game_1BDC20` reads ([GAME data files](game_data_files.md)). `0x8008FAE8`-`0x8008FAEF` are zero.
 
 `effects/holtenrope` starts at `0x8008FAF0`, where `game_1DEF60`'s object
 ends, and ends where `game_1E26F0`'s placed extent starts, `0x8008FB80`. The
@@ -1177,20 +1192,14 @@ declares `D_8008FD04` as the array it is.
 - `0x80089260`-`0x800894BF`: `game_143DE0` reads `0x80089320` and `game_1478C0`
   reads `0x80089324`, in one 16-byte block; the identity matrix at
   `0x80089470` is read by about fifteen units.
-- `0x800895C0`-`0x8008966F`: neither end of `game_15ABA0` (presets at
-  `0x800895D0`) is fixed, and the depth-encoding table at `0x80089630` has no
-  reader among its possible owners.
+- `0x800895C0`-`0x800895CF`: four words (0, 1, 0, 0) that no code reads. The
+  camera shake presets at `0x800895D0` and the depth-encoding table at
+  `0x80089630` after them have data files of their own
+  ([GAME data files](game_data_files.md)).
 - `game_16EE20` (`0x8008A080`-`0x8008A1CF`): its callback tables are declared
   `s32[]` and called through casts in matched functions, so they cannot be
   defined with symbol references without retyping that code.
 
-- `game_45B80`, `game_476D0` and `game_487D0`: `0x80082FA0`-`0x8008403F`. The
-  words at `0x80082FA0` and `0x80082FA4` (referenced by 79 units; `game_476D0`
-  stores the first, `game_45B80` takes both addresses), the five `f32` at
-  `0x80082FA8` that only `game_476D0` reads, and eleven tables of 24
-  two-command render-mode display lists (`0x80082FC0`-`0x8008403F`, each table
-  read only by later units) lie between `game_45B80`'s placed extent and
-  `game_48B10`'s table.
 - `game_49D30`, `game_50D20` and `game_50D80`: `0x80084100`-`0x8008410F`, the
   entry `func_15023870` (`game_50D20`) that `func_1501D348` reads as
   `D_800840FC[1]`, then zero.
@@ -1201,19 +1210,10 @@ declares `D_8008FD04` as the array it is.
 - `game_1BC650`, `game_1BD880`, `game_1BD8B0`, `game_1BD940` and `game_1BDA00`:
   the block `0x8008D680`-`0x8008D68F` (`game_1BC650` reads `0x8008D680`,
   `game_1BDA00` reads `0x8008D684`).
-- `0x8008D690`-`0x8008F83F` (8,624 bytes): position records, 0x38-byte nodes,
-  node pointer arrays and the sixteen 12-byte records at `0x8008F780` that
-  `game_1BA670`'s table points at. No code references the range and it holds
-  no function pointers; any unit from `game_1BC650` to `game_1BFCB0` could
-  own it.
 - `game_1D5FD0`, `game_1D6510` and `game_1D6570`: `0x8008F980`-`0x8008FA6F`,
   one object (the test table at `0x8008F980`, the table `game_1D6510` reads
   at `0x8008F984` and `game_1D6570`'s choices at `0x8008F9A4` share 16-byte
   blocks).
-- `0x8008FA70`-`0x8008FACF`: four 0x18-byte emitter records that only
-  `game_1BDC20` reads; their pointers `0x800A92A0`-`0x800A9BA0` are `.rodata`
-  between `game_1D9F10`'s last literal (`0x800A9294`) and `game_1DBB60`'s first
-  (`0x800A9D70`), so `game_1D9F10` or `game_1DBB60` may own them.
 
 ## Verification
 

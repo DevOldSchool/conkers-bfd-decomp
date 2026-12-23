@@ -32,7 +32,7 @@ Gfx *func_15173D00(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
     gDPSetColorImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 4, arg5);
     gSPTextureRectangle(arg0++, 0 << 2, 0 << 2, 3 << 2, 1 << 2, G_TX_RENDERTILE, arg1 << 5, 0, 4 << 10, 1 << 10);
-    arg0 = func_1501A490(func_1501A680(arg0), D_80082FA6, 0, 0, 0, 0);
+    arg0 = func_1501A490(func_1501A680(arg0), D_80082FA4, 0, 0, 0, 0);
     gDPSetTexturePersp(arg0++, G_TP_PERSP);
     return arg0;
 }

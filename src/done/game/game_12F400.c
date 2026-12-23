@@ -203,7 +203,7 @@ s32 func_151026BC(Game12F400Object *arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, s
         break;
     }
     offset = arg2 * 0xC;
-    return func_15100600(arg0, D_800A21A0 + offset, D_800A21F4 + offset, D_800A2248[arg2],
+    return func_15100600(arg0, (u8 *)D_800A21A0 + offset, (u8 *)D_800A21F4 + offset, D_800A2248[arg2],
                          arg1, var_v1, var_t0, 0, 20.0f, (f32) 20, 4.0f, 0.08f,
                          arg3, arg4, arg5);
 }

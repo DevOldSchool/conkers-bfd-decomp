@@ -370,6 +370,43 @@ class StaticDataTests(unittest.TestCase):
         with self.assertRaises(common.AnnotationError):
             game.verify(raw, bytes(wrong), layout, image + bytes(8), 0x80080000)
 
+    def test_pointer_to_an_unnamed_object_is_respelled_as_the_object_there(self):
+        # char *names[] = { "ab", "cd" }; the literals have no symbol, only `.rodata + offset`.
+        symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.data'), ('', 0, 0, 3, '.rodata'),
+                   ('D_80083000', 0, 8, 0x11, '.data')]
+        raw = elf([('.text', struct.pack('>2I', NOP, NOP), 6), ('.data', struct.pack('>2I', 0, 4), 3),
+                   ('.rodata', b'ab\0\0cd\0\0', 2)], symbols, {'.data': [(0, 2, 3), (4, 2, 3)]})
+        layout = game.Layout.placed({'.text': TEXT_BASE, '.data': 0x80083000, '.rodata': 0x80090000},
+                                    {'.data': 8, '.rodata': 8})
+        result, proof = game.canonicalize(raw, layout)
+        self.assertEqual([(s['section'], s['offset'], s['name']) for s in proof['symbols']],
+                         [('.rodata', 0, 'D_80090000'), ('.rodata', 4, 'D_80090004')])
+        self.assertEqual(proof['canonical_pointer_words'], 2)
+        after = common.Elf(result)
+        data_index = after.names.index('.data')
+        targets = [(after.symbols[after.relocations[(data_index, at)][1]][0], after.word(data_index, at))
+                   for at in (0, 4)]
+        self.assertEqual(targets, [('D_80090000', 0), ('D_80090004', 0)])
+        image = (bytes(0x3000) + struct.pack('>2I', 0x80090000, 0x80090004) + bytes(0x10000 - 0x3008)
+                 + b'ab\0\0cd\0\0')
+        game.verify(raw, result, layout, image, 0x80080000)
+        wrong = bytearray(result)
+        struct.pack_into('>I', wrong, after.headers[data_index][4] + 4, 4)
+        with self.assertRaisesRegex(common.AnnotationError, 'destination changed'):
+            game.verify(raw, bytes(wrong), layout, image, 0x80080000)
+        # The second word named as the first string: the copy no longer keeps the candidate's destination.
+        retargeted = bytearray(result)
+        relocations = next(h for h in after.headers if h[1] == 9 and h[7] == data_index)
+        first = struct.unpack_from('>I', result, relocations[4] + 4)[0]
+        struct.pack_into('>I', retargeted, relocations[4] + 12, first)
+        with self.assertRaisesRegex(common.AnnotationError, 'destination changed'):
+            game.verify(raw, bytes(retargeted), layout, image, 0x80080000)
+        # A linked image whose second pointer reaches the first string disagrees with the copy.
+        other = bytearray(image)
+        struct.pack_into('>I', other, 0x3004, 0x80090000)
+        with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+            game.verify(raw, result, layout, bytes(other), 0x80080000)
+
     def test_extern_plus_offset_pointer_is_respelled_by_its_address(self):
         # Record *table[] = { &D_800A74D8[0], &D_800A74D8[1] }; with 0x50-byte records in another section.
         symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.data'), ('D_80083000', 0, 8, 0x11, '.data'),

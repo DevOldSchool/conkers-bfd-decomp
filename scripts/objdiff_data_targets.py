@@ -184,28 +184,110 @@ def reference_label_names(assembly: str) -> str:
     return re.sub(r'(?<![\w.$])(\.L[0-9A-Fa-f]{8})_(?:main|game)_data\b', r'\1', assembly)
 
 
-def plain_non_address_words(assembly: str, ranges: list[tuple[int, int]]) -> str:
+# Reviewed GAME data words that have the value of an address without being one.
+# The offsets are those of the reference's combined code and data buffer. Splat
+# does not read this file; `reviewed_plain_words` does, and the functions after
+# it check its entries against the ROM, the reference and the linked objects.
+GAME_PLAIN_WORDS = ROOT / 'config/relocs/game-data-us.txt'
+
+
+PLAIN_WORD = re.compile(r'rom:0x([0-9A-Fa-f]+)[ \t]+vram:0x([0-9A-Fa-f]{8})[ \t]+value:0x([0-9A-Fa-f]{8})'
+                        r'[ \t]+reloc:MIPS_NONE[ \t]+symbol:([A-Za-z_.$][\w.$]*)[ \t]*')
+
+
+def reviewed_plain_words(path: Path) -> dict[int, tuple[int, int, str]]:
+    """Reviewed data words that are numbers: buffer offset -> (address, value, name).
+
+    Such a word has the value of an address without being one: a byte 0x15
+    followed by three zero bytes reads as the first GAME function. Every word
+    is listed by itself, with its address and its value; there is no pattern.
+    A row listed here is written as its number, whatever name splat or the
+    namers would give it. `check_plain_words`, `plain_word_rows` and
+    `plain_pointer_conflicts` refuse an entry that the ROM, the reference or
+    the linked object contradicts. The file must exist: without it the
+    reference would silently go back to the names.
+    """
+    result = {}
+    for line in path.read_text().splitlines():
+        if not line.strip() or line.lstrip().startswith('//'):
+            continue
+        match = PLAIN_WORD.fullmatch(line)
+        if match is None:
+            raise ValueError('malformed reviewed plain word: ' + line.strip())
+        offset = int(match[1], 16)
+        if offset in result:
+            raise ValueError(f'reviewed plain word listed twice: rom:0x{offset:X}')
+        result[offset] = (int(match[2], 16), int(match[3], 16), match[4])
+    return result
+
+
+def check_plain_words(entries: dict[int, tuple[int, int, str]], payload: bytes, origin: int) -> None:
+    """Refuse an entry whose buffer offset, address and ROM word disagree with what it states."""
+    for offset, (address, value, _) in entries.items():
+        if offset % 4 or offset + 4 > len(payload) or origin + offset != address:
+            raise ValueError(f'reviewed plain word rom:0x{offset:X} is not at 0x{address:08X}')
+        if int.from_bytes(payload[offset:offset + 4], 'big') != value:
+            raise ValueError(f'reviewed plain word at 0x{address:08X} does not hold 0x{value:08X}')
+
+
+def plain_word_rows(assembly: str, entries: dict[int, tuple[int, int, str]]) -> set[int]:
+    """Buffer offsets of the entries whose row this reference file holds.
+
+    ``assembly`` is the reference file as it would stand without the list.
+    The row must be the one that was named there: same offset, address and
+    value in its comment, and the entry's symbol as its operand. An entry
+    whose row stays a number, or carries another name, is refused: it would
+    change nothing, or it was reviewed against a different reference.
+    """
+    found = set()
+    for offset, (address, value, symbol) in entries.items():
+        rows = re.findall(r'/\*\s+%X\s+%08X\s+%08X\s*\*/\s*\.word\s+(\S+)' % (offset, address, value), assembly)
+        if not rows:
+            continue
+        if len(rows) != 1 or rows[0] != symbol:
+            raise ValueError(f'reviewed plain word at 0x{address:08X} is not the row `.word {symbol}`')
+        found.add(offset)
+    return found
+
+
+def plain_pointer_conflicts(entries: dict[int, tuple[int, int, str]], start: int, size: int,
+                            relocated: set[int]) -> list[int]:
+    """Addresses of reviewed plain words that the linked object relocates.
+
+    ``relocated`` holds the offsets of the relocated words of the object's
+    section placed at ``start``. A word the source initialises with an address
+    is a real pointer, whatever the list says.
+    """
+    return sorted(address for address, _, _ in entries.values()
+                  if start <= address < start + size and address - start in relocated)
+
+
+def plain_non_address_words(assembly: str, ranges: list[tuple[int, int]],
+                            plain: frozenset[int] = frozenset()) -> str:
     """Keep a data word plain when its ROM value is no linked address.
 
     Splat names a word as a symbol whenever any known symbol has that value,
     including low integers (`D_88C` for sprite id 0x88C) and flag words
     (`D_A0000000`). A relocation can only resolve to an address inside a
     linked image, so a symbolic row whose original word lies outside every
-    such range is emitted as that word. The rows are independent ROM bytes;
-    the linked reference image is still compared with the ROM.
+    such range is emitted as that word, and so is a row whose buffer offset is
+    in ``plain`` (see `reviewed_plain_words`). The rows are independent ROM
+    bytes; the linked reference image is still compared with the ROM.
     """
-    pattern = re.compile(r'^(\s*/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
+    pattern = re.compile(r'^(\s*/\*\s+([0-9A-Fa-f]+)\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
                          r'[A-Za-z_.$][\w.$]*(?:\s*[+-]\s*0x[0-9A-Fa-f]+)?[ \t]*$', re.M)
 
     def row(match):
-        value = int(match[2], 16)
-        if any(start <= value < end for start, end in ranges):
+        value = int(match[3], 16)
+        if (int(match[2], 16) not in plain
+                and any(start <= value < end for start, end in ranges)):
             return match[0]
-        return f'{match[1]}0x{match[2].upper()}'
+        return f'{match[1]}0x{match[3].upper()}'
     return pattern.sub(row, assembly)
 
 
-def named_game_ram_words(assembly: str, start: int, end: int) -> str:
+def named_game_ram_words(assembly: str, start: int, end: int,
+                         plain: frozenset[int] = frozenset()) -> str:
     """Spell a plain data word inside GAME data or BSS as ``D_<address>``.
 
     Splat only names a pointer word when it already knows a symbol at that
@@ -213,35 +295,41 @@ def named_game_ram_words(assembly: str, start: int, end: int) -> str:
     numbers, while the compiled object relocates them against `D_<address>`.
     A word whose ROM value lies in ``[start, end)`` is an address there; the
     name carries exactly that value, which `reference_definitions` checks
-    against the ROM before the reference is linked and compared.
+    against the ROM before the reference is linked and compared. A row whose
+    buffer offset is in ``plain`` (see `reviewed_plain_words`) stays a number.
     """
-    pattern = re.compile(r'^(\s*/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
+    pattern = re.compile(r'^(\s*/\*\s+([0-9A-Fa-f]+)\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
                          r'0x([0-9A-Fa-f]{8})[ \t]*$', re.M)
 
     def row(match):
-        value = int(match[2], 16)
-        if int(match[3], 16) != value or not start <= value < end:
+        value = int(match[3], 16)
+        if (int(match[4], 16) != value or not start <= value < end
+                or int(match[2], 16) in plain):
             return match[0]
         return f'{match[1]}D_{value:08X}'
     return pattern.sub(row, assembly)
 
 
 def named_game_code_words(assembly: str, start: int, end: int,
-                          code_symbols: dict[str, tuple[int, int]]) -> str:
+                          code_symbols: dict[str, tuple[int, int]],
+                          plain: frozenset[int] = frozenset()) -> str:
     """Spell a plain data word inside the GAME code as the function it addresses.
 
     Splat leaves a callback pointer plain when no symbol starts at its value.
     A word-aligned ROM value in ``[start, end)`` is a code address: it gets the
     name of the registered function that starts there, else ``func_<address>``,
-    the name the build's bootstrap symbols give an unregistered entry.
+    the name the build's bootstrap symbols give an unregistered entry. A row
+    whose buffer offset is in ``plain`` (see `reviewed_plain_words`) stays a
+    number.
     """
     names = {address: name for name, (address, _) in code_symbols.items()}
-    pattern = re.compile(r'^(\s*/\*\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
+    pattern = re.compile(r'^(\s*/\*\s+([0-9A-Fa-f]+)\s+[0-9A-Fa-f]{8}\s+([0-9A-Fa-f]{8})\s*\*/\s*\.word\s+)'
                          r'0x([0-9A-Fa-f]{8})[ \t]*$', re.M)
 
     def row(match):
-        value = int(match[2], 16)
-        if int(match[3], 16) != value or value % 4 or not start <= value < end:
+        value = int(match[3], 16)
+        if (int(match[4], 16) != value or value % 4 or not start <= value < end
+                or int(match[2], 16) in plain):
             return match[0]
         return match[1] + names.get(value, f'func_{value:08X}')
     return pattern.sub(row, assembly)
@@ -425,6 +513,10 @@ def prepare_targets(image: dict, rom: bytes, *, overlay: str = 'main',
                     if overlay == 'game' else {})
     units, objects, lines = [], [], ['SECTIONS {']
     definitions = {}
+    plain_entries = reviewed_plain_words(GAME_PLAIN_WORDS) if overlay == 'game' else {}
+    check_plain_words(plain_entries, payload, origin)
+    plain_words = frozenset(plain_entries)
+    named_rows: set[int] = set()
     for index, span in enumerate(image['ranges']):
         key = f"{span['start']:08X}"
         section = span.get('input', '.data')
@@ -434,10 +526,22 @@ def prepare_targets(image: dict, rom: bytes, *, overlay: str = 'main',
         assembly = source.read_text()
         if overlay == 'game':
             physical = (image['vram_start'] & 0x00FFFFFF, GAME_RAM_END & 0x00FFFFFF)
-            assembly = plain_non_address_words(
-                assembly, GAME_ADDRESS_RANGES + [(base, base + len(code)), physical])
-            assembly = named_game_ram_words(assembly, image['vram_start'], GAME_RAM_END)
-            assembly = named_game_code_words(assembly, base, base + len(code), code_symbols)
+            ranges = GAME_ADDRESS_RANGES + [(base, base + len(code)), physical]
+
+            def corrected(text: str, plain: frozenset[int]) -> str:
+                text = plain_non_address_words(text, ranges, plain)
+                text = named_game_ram_words(text, image['vram_start'], GAME_RAM_END, plain)
+                return named_game_code_words(text, base, base + len(code), code_symbols, plain)
+
+            # The list is checked against the rows as they would stand without
+            # it: splat names some of these words, the namers below the others.
+            raw, assembly = assembly, corrected(assembly, frozenset())
+            rows = plain_word_rows(assembly, plain_entries)
+            if rows & named_rows:
+                raise ValueError('a reviewed plain word names rows of two reference files')
+            named_rows |= rows
+            if rows:
+                assembly = corrected(raw, plain_words)
         for symbol, value in reference_definitions(assembly, payload, origin=origin,
                                                   code_symbols=code_symbols).items():
             if symbol in definitions and definitions[symbol] != value:
@@ -457,6 +561,9 @@ def prepare_targets(image: dict, rom: bytes, *, overlay: str = 'main',
         units.append({**span, 'key': key, 'overlay': overlay, 'section': section,
                       'target_path': target.relative_to(output).as_posix(),
                       'target_sha256': objdiff_targets.sha256(target)})
+    if named_rows != set(plain_entries):
+        raise ValueError('reviewed plain word names no data word row of the reference: ' + ', '.join(
+            f'0x{plain_entries[offset][0]:08X}' for offset in sorted(set(plain_entries) - named_rows)))
     lines += ['/DISCARD/ : { *(.reginfo) *(.MIPS.abiflags) *(.pdr) *(.gnu.attributes) *(.comment) }', '}']
     for name in ('undefined_funcs.txt', 'undefined_syms.txt'):
         for symbol, address in re.findall(r'^\s*([A-Za-z_.$][\w.$]*)\s*=\s*(0x[0-9A-Fa-f]+);',
@@ -534,6 +641,13 @@ def candidate_section(unit: dict, base: Path) -> tuple[bytes, int]:
     # Keep the full base object unchanged. Objdiff decides how its actual
     # symbols compare with the shorter independent target; no padding is credited.
     return payload[:size], sum(section == index for section, _ in obj.relocations)
+
+
+def relocated_offsets(unit: dict, base: Path) -> set[int]:
+    """Offsets of the relocated words in the candidate section a data unit maps."""
+    obj = Object32(base.read_bytes())
+    index = obj.sections.index(sections(base.read_bytes(), 1)[unit['section']][0])
+    return {offset for section, offset in obj.relocations if section == index}
 
 
 def run_logged(command: list[str], log_path: Path, tail: int = 40) -> None:
@@ -717,6 +831,7 @@ def prepare_candidates(units: list[dict], *, output: Path | None = None) -> list
     config = []
     runtime_inputs = allocated_debugger_inputs(units, output)
     game_data = integrated_game_data(units, output)
+    plain_entries = reviewed_plain_words(GAME_PLAIN_WORDS)
     for unit in units:
         directory = output / unit['key']
         directory.mkdir(parents=True, exist_ok=True)
@@ -781,6 +896,12 @@ def prepare_candidates(units: list[dict], *, output: Path | None = None) -> list
             except ValueError as error:
                 unit['candidate_error'] = str(error)
             else:
+                if overlay == 'game' and plain_entries:
+                    pointers = plain_pointer_conflicts(plain_entries, unit['start'], unit['size'],
+                                                       relocated_offsets(unit, base))
+                    if pointers:
+                        raise ValueError('reviewed plain word is a pointer in the linked object: '
+                                         + ', '.join(f'0x{address:08X}' for address in pointers))
                 unit['candidate_data_relocations'] = relocations
                 if not relocations:
                     unit['literal_payload_matches_rom'] = hashlib.sha256(payload).hexdigest() == unit['sha256']

@@ -70,6 +70,28 @@ class MappedSourceTests(unittest.TestCase):
             )
         mapping.assert_called_once_with("us", "game")
 
+    def test_game_adds_data_only_files_after_the_mapped_units(self) -> None:
+        directory = self.root / list_integrated_sources.GAME_DATA_ONLY_DIRECTORY
+        directory.mkdir(parents=True)
+        (directory / "game_data_80000020.c").write_text("const int second = 2;\n")
+        (directory / "game_data_80000010.c").write_text("const int first = 1;\n")
+        (directory / "notes.txt").write_text("not a source\n")
+        with patch.object(
+            list_integrated_sources.project_state, "mapped_subsegments",
+            return_value=[(0, "c", "done/game/example")],
+        ):
+            self.assertEqual(
+                ["src/done/game/example.c",
+                 "src/done/game/data/game_data_80000010.c",
+                 "src/done/game/data/game_data_80000020.c"],
+                list_integrated_sources.mapped_sources("us", overlay="game"),
+            )
+            # The files hold US addresses, so no other profile links them.
+            self.assertEqual(
+                ["src/done/game/example.c"],
+                list_integrated_sources.mapped_sources("eu", overlay="game"),
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

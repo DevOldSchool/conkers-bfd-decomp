@@ -1,0 +1,37 @@
+// US GAME data words that have the value of an address without being one.
+// scripts/objdiff_data_targets.py reads this file (splat does not) and writes
+// each listed row of the data reference as its number. Every word is listed by
+// itself: rom is its offset in the reference's combined code and data buffer,
+// vram its address, value the ROM word, symbol the name the reference would
+// give it (splat names some of these words, the report's own namers others).
+// The reference is refused when a listed word is not at that address, does not
+// hold that value, or would not be given that name; and, where the
+// report has the unit's linked object, when that object relocates the word.
+// Route and checks: docs/objdiff.md. The words of the data-only files are also
+// listed in docs/evidence/data-layout/game_data_files.md.
+
+// D_80087430[117].packed_id of game_C9EC0's resource descriptors: an s32 of
+// flag bits and a number, as in every other row (func_1509CA78 returns it and
+// func_1509CA98 of game_C9EC0 masks it with 0x1FFFFFFF).
+rom:0x1FF368 vram:0x80087D58 value:0x8000000D reloc:MIPS_NONE symbol:D_8000000D
+
+// D_8009A9F8[4].action of the default move set and its three padding bytes
+// (Game83300Move; game_83300 loads the byte with lbu). 0x15 and three zero
+// bytes read as the address of the first GAME function.
+rom:0x2120A8 vram:0x8009AA98 value:0x15000000 reloc:MIPS_NONE symbol:func_15000000
+
+// D_800A92A0[35].joint and D_800A95E0[35].joint with their three padding bytes
+// (Game1BDC20Point; func_15190898 of game_1BDC20 loads the byte with lbu).
+rom:0x220AEC vram:0x800A94DC value:0x15000000 reloc:MIPS_NONE symbol:func_15000000
+rom:0x220E2C vram:0x800A981C value:0x15000000 reloc:MIPS_NONE symbol:func_15000000
+
+// D_8008F8A0 of characterflamethrower: CharacterFlamethrowerGroups, three ids
+// (21, 22, 23) and one padding byte; func_1519897C copies the struct. The
+// value is word-aligned and lies in the GAME code (the middle of a function),
+// so the report's namer would spell it as a code address.
+rom:0x206EB0 vram:0x8008F8A0 value:0x15161700 reloc:MIPS_NONE symbol:func_15161700
+
+// D_8008FF88[4..7] of game_20B0D0: u8[8] holding 0x11 to 0x18, which
+// func_151E6C1C reads as bytes. The value lies in the GAME code in the same
+// way.
+rom:0x20759C vram:0x8008FF8C value:0x15161718 reloc:MIPS_NONE symbol:func_15161718

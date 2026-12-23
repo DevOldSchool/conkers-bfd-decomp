@@ -792,4 +792,68 @@ typedef struct ParticleChoices {
     f32 *scales;
 } ParticleChoices;
 
+/* Defaults of one placed-object type, 0x0C bytes, a row of D_800A26C0: func_150039E0 copies each member into the
+ * PlacedObject member of the same name. */
+typedef struct PlacedObjectType {
+    u8 hasShadow;
+    u8 shadowSize;
+    s16 depth;
+    s16 width;
+    u16 range;
+    u8 flags;
+    u8 flags70;      // copied with bit 3 cleared
+    u16 effectFlags;
+} PlacedObjectType;
+
+/* One entry of the lists D_80086CC4 points at, 0x10 bytes. func_15083568 and func_150836CC of game_AEB40 read the
+ * bytes; when unk_03 is not zero, func_15030AF4 of game_5D2C0 reads the three halfwords. */
+typedef struct GameAEB40Entry {
+    u8 unk_00;
+    u8 unk_01;
+    u8 unk_02;
+    u8 unk_03;      // 0, 1 or 2: selects how the entry is handled
+    u8 unk_04;
+    u8 unk_05;
+    u8 unk_06;      // read when unk_03 is 0 or 2
+    u8 unk_07;      // read when unk_03 is not 0
+    u16 unk_08[3];  // read when unk_03 is not 0
+    u8 unk_0E;      // read when unk_03 is not 0
+    u8 unk_0F;      // read when unk_03 is not 0
+} GameAEB40Entry;
+
+/* One move of an actor's move set, 0x28 bytes: the default set D_8009A9F8, the set D_8009A6D8 that the hit rules
+ * switch to, and the sets loaded with an actor. From src/done/game/game_83300.c, which reads them. */
+typedef struct {
+    u8 action;
+    u8 pad1[3];
+    s32 sound;
+    u8 handler;
+    u8 length;
+    u8 width;
+    u8 padB;
+    s16 height;
+    u8 reach;
+    u8 flags;
+    u8 angle;
+    u8 pad11[3];
+    f32 forward;
+    f32 lift;
+    f32 side;
+    u8 field_20;
+    u8 pad21;
+    u8 field_22;
+    u8 pad23;
+    u16 traits;
+    u8 pad26[2];
+} Game83300Move;
+
+/* One hit rule, four bytes; D_80086AA0 gives the rules of a rule set and D_8009A6A0 their number
+ * (func_1505C1E4). Bit 7 of action inverts the id test. */
+typedef struct {
+    u8 kind;
+    u8 id;
+    u8 action;
+    u8 param;
+} Game83300Rule;
+
 #endif

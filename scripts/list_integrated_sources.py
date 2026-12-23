@@ -10,11 +10,27 @@ from profile_config import load_profile, profile_sources
 import project_state
 
 
+# GAME tables whose original source file is unknown have data-only C files
+# here (docs/evidence/data-layout/game_data_files.md). They hold no code, so
+# config/game/<profile>.yaml does not list them.
+GAME_DATA_ONLY_DIRECTORY = "src/done/game/data"
+
+
+def data_only_sources(profile: str) -> list[str]:
+    """The files hold US addresses and values, so only the US profile links them."""
+    if profile != "us":
+        return []
+    directory = project_state.ROOT / GAME_DATA_ONLY_DIRECTORY
+    return sorted(path.relative_to(project_state.ROOT).as_posix()
+                  for path in directory.glob("*.c"))
+
+
 def mapped_sources(profile: str, *, overlay: str | None = None,
                    profile_segment: str | None = None) -> list[str]:
     if overlay == "game":
         entries = project_state.mapped_subsegments(profile, overlay)
-        return [f"src/{name}.c" for _, kind, name in entries if kind == "c" and name]
+        return ([f"src/{name}.c" for _, kind, name in entries if kind == "c" and name]
+                + data_only_sources(profile))
 
     # Full-ROM profiles contain multiple executable images. Select the named
     # segment explicitly; debugger source units are separate from main units.
