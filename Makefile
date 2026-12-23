@@ -103,6 +103,8 @@ endif
 C_OBJS := $(patsubst src/%.c,$(BUILD_DIR)/src/%.o,$(C_SRCS))
 # Reviewed main tables and literal pools are external to their text units.
 PROFILE_MAIN_RODATA_SECTIONS_us := $(if $(filter $(BUILD_DIR)/src/done/main/init_2E50.o,$(C_OBJS)),.main_rodata_init_2e50) $(if $(filter $(BUILD_DIR)/src/done/main/init_11FA0.o,$(C_OBJS)),.main_rodata_init_11fa0) $(if $(filter $(BUILD_DIR)/src/done/main/init_49E0.o,$(C_OBJS)),.main_rodata_init_49e0)
+# The maintained assembly objects of main always supply their own data.
+PROFILE_MAIN_RODATA_SECTIONS_us += .main_rodata_asm_6240 .main_rodata_asm_71d0
 PROFILE_MAIN_RODATA_SECTIONS := $(strip $(PROFILE_MAIN_RODATA_SECTIONS_$(PROFILE)))
 PROFILE_MAIN_RODATA_SCRIPT_us := $(if $(PROFILE_MAIN_RODATA_SECTIONS),config/main/us-rodata.ld)
 PROFILE_MAIN_RODATA_SCRIPT := $(PROFILE_MAIN_RODATA_SCRIPT_$(PROFILE))

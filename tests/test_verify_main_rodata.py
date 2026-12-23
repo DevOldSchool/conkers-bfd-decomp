@@ -139,6 +139,36 @@ class MainSelectorRodataTests(unittest.TestCase):
                 verifier.external_payloads(image_sections([self.selector]), required)
 
 
+class MaintainedAssemblyDataTests(unittest.TestCase):
+    """The data of the two maintained assembly objects of main."""
+    TABLES = (".main_rodata_asm_6240", 0, 0x8002C0C0, bytes(range(0xF0)))
+    EXCEPTION = (".main_rodata_asm_71d0", 1, 0x8002AC70, bytes(i * 3 & 0xFF for i in range(0x1D0)))
+
+    def test_both_sections_at_their_reviewed_addresses(self):
+        names = (self.TABLES[0], self.EXCEPTION[0])
+        self.assertEqual(verifier.external_payloads(image_sections([self.TABLES, self.EXCEPTION]), names),
+                         {self.TABLES[0]: self.TABLES[3], self.EXCEPTION[0]: self.EXCEPTION[3]})
+
+    def test_flags_address_and_extent_fail_closed(self):
+        name, flags, address, payload = self.EXCEPTION
+        for entry in [(name, 0, address, payload), (name, 3, address, payload),
+                      (name, flags, address + 4, payload), (name, flags, address, payload[:-4]),
+                      (self.TABLES[0], 1, 0x8002C0C0, self.TABLES[3]),
+                      (self.TABLES[0], 0, 0x8002C0C0, self.TABLES[3] + bytes(4))]:
+            with self.subTest(name=entry[0], flags=entry[1], address=entry[2], size=len(entry[3])), \
+                    self.assertRaises(ValueError):
+                verifier.external_payloads(image_sections([entry]), (entry[0],))
+
+    def test_every_byte_is_compared_with_the_rom(self):
+        for name, _, address, payload in (self.TABLES, self.EXCEPTION):
+            rom = bytes(address - 0x80000000) + payload
+            verifier.verify_bytes(payload, rom, name)
+            for at in (0, len(payload) // 2, len(payload) - 1):
+                changed = bytearray(payload); changed[at] ^= 1
+                with self.subTest(name=name, at=at), self.assertRaisesRegex(ValueError, "differs"):
+                    verifier.verify_bytes(bytes(changed), rom, name)
+
+
 class MainSchedulerRodataTests(unittest.TestCase):
     def setUp(self):
         self.name = ".main_rodata_init_49e0"

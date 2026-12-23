@@ -241,9 +241,17 @@ class CheckedManifestTests(unittest.TestCase):
                     sources = owners[key]['sources']
                     self.assertTrue(sources)
                     for source in sources:
-                        self.assertEqual('*' + Path(source).stem + '.o(' + key[1] + ')',
+                        self.assertEqual('*' + data.object_stem(source) + '.o(' + key[1] + ')',
                                          mapping['input_selector'])
                     data.active_source(ROOT, sources)
+
+    def test_maintained_main_assembly_is_linked_under_its_rom_offset(self):
+        self.assertEqual(data.object_stem('src/main/init_6240.s'), '6240')
+        self.assertEqual(data.object_stem('src/done/main/init_71D0.s'), '71D0')
+        for source in ('src/main/init_6240.c', 'src/game/init_6240.s', 'src/main/tlb.s',
+                       'src/done/main/init_EB00.c'):
+            with self.subTest(source=source):
+                self.assertEqual(data.object_stem(source), Path(source).stem)
 
     def test_active_source_rejects_missing_and_ambiguous_alternatives(self):
         with tempfile.TemporaryDirectory() as tmp:

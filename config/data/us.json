@@ -72,6 +72,16 @@
         }
       },
       {
+        "address": "0x8002AC70",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_71D0.s",
+            "src/done/main/init_71D0.s"
+          ]
+        }
+      },
+      {
         "address": "0x8002AE40",
         "section": ".data",
         "owner": {
@@ -254,6 +264,16 @@
           "sources": [
             "src/main/init_49E0.c",
             "src/done/main/init_49E0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8002C0C0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/main/init_6240.s",
+            "src/done/main/init_6240.s"
           ]
         }
       },

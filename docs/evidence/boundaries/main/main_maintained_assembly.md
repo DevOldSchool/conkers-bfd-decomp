@@ -70,6 +70,54 @@ literal constants) or through `config/symbols/us.txt`; any other
 undefined symbol is an error. The linked bytes must still equal the ROM, so a
 wrong address fails the proof.
 
+## Data of two units
+
+Decided by the coordinating session on 2026-12-24 under the user's mandate,
+following the GAME sine table: original assembly, no C credit.
+
+| File | Section | Range | Bytes | Content |
+| --- | --- | --- | ---: | --- |
+| `src/main/init_6240.s` | `.rodata` | `0x8002C0C0`-`0x8002C1B0` | 240 | the six tables of the inflate decoder |
+| `src/main/init_71D0.s` | `.data` | `0x8002AC70`-`0x8002AE40` | 464 | `__osHwIntTable`, the 8 by 8 font, the fault messages, the display position |
+
+**Owners.** Main links its objects in code order, and `.data` and `.rodata`
+follow that order ([rule](../../data-layout/main_unit_data.md#ownership-rule)).
+
+- `0x8002C0C0`: between `init_49E0`'s switch table (ends `0x8002C0C0`) and the
+  exception tables at `0x8002C1B0`. Only `func_80006424`, `func_80006E00` and
+  `func_8000709C` of `init_6240` refer to the six addresses. The values are
+  the mask, length, distance and order tables of the public inflate decoder,
+  which is what the routines implement. The last four bytes are zero
+  alignment.
+- `0x8002AC70`: both ends are fixed, by `init_49E0`'s extent and by
+  `init_8F90`'s. `func_80007A38` takes the font's address, `func_80007DAC` and
+  `func_80007F70` take the messages' and load and store the word at
+  `0x8002AE34`; all are in `init_71D0`. The first 20 bytes are the SDK's
+  `__osHwIntTable` (five words; only `sethwinterrupt` at `0x80026AF8` stores to
+  it). The font follows at `0x8002AC84` with no 16-byte gap, so the table is
+  in the same object; that object holds the exception code, which the pinned
+  `exceptasm.s` also pairs with this table. `init_5AB0` and `init_6240`, linked
+  between `init_49E0` and this unit, refer to nothing in the range. The font
+  has 45 glyphs: space, `(` to `9`, `A` to `Z`. The message `"CHECKING"` has
+  no reader. Bytes after the last message and after the word are zero
+  alignment.
+
+**Route.** `config/main/us-rodata.ld` places `6240.o(.rodata)` and
+`71D0.o(.data)` as non-allocated sections at these addresses and asserts
+their sizes (`0xF0`, `0x1D0`); the original bytes stay the ROM backing, as for
+the C units' private data. `scripts/verify_main_rodata.py` compares every
+linked byte with the ROM on each main build. The files write each table by
+its meaning, the messages as strings and the font one row a byte; there is no
+`.incbin`.
+
+**Report.** `scripts/objdiff_original_asm.py` reads the two placements from
+the link script. A unit with data is linked alone with its text and its data
+at their addresses; the text and every data byte must equal the ROM, and an
+allocated section without a placement is refused, as for GAME.
+
+Assembled and linked alone, `init_6240.s` equals the ROM in its 3,984 text
+and 240 data bytes, `init_71D0.s` in its 3,920 text and 464 data bytes.
+
 ## The four files
 
 | File | Routines | Interior labels kept | What it is |

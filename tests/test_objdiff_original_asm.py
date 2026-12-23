@@ -356,6 +356,30 @@ class MaintainedAssemblyProofTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError, 'missing'):
             original.prepare_candidate({'source': 'src/debugger/tlb.c'}, Path(tmp), Path(tmp) / 'report')
 
+class MainOwnDataPlacementTests(unittest.TestCase):
+    """A main unit's own data is admitted only at the address the link script reviews."""
+
+    def test_placements_are_read_from_the_checked_in_link_script(self):
+        self.assertEqual(original.own_data_placement(ROOT, {'overlay': 'main', 'start': 0x6240}),
+                         {'.rodata': 0x8002C0C0})
+        self.assertEqual(original.own_data_placement(ROOT, {'overlay': 'main', 'start': 0x71D0}),
+                         {'.data': 0x8002AC70})
+        for start in (0x5AB0, 0x8120, 0x240):
+            with self.subTest(start=hex(start)):
+                self.assertEqual(original.own_data_placement(ROOT, {'overlay': 'main', 'start': start}), {})
+
+    def test_other_objects_and_sections_are_not_picked_up(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'config/main').mkdir(parents=True)
+            (root / 'config/main/us-rodata.ld').write_text(
+                '.main_rodata_asm_16240 0x8002C000 (INFO) : SUBALIGN(4) { *16240.o(.rodata) }\n'
+                '.main_rodata_init_6240 0x8002C100 (INFO) : SUBALIGN(4) { *init_6240.o(.rodata) }\n')
+            self.assertEqual(original.own_data_placement(root, {'overlay': 'main', 'start': 0x6240}), {})
+            self.assertEqual(original.own_data_placement(root, {'overlay': 'main', 'start': 0x16240}),
+                             {'.rodata': 0x8002C000})
+
+
 class SharedAssemblerSettingsTests(unittest.TestCase):
     def test_report_target_obeys_make_assembler_and_flags(self):
         with tempfile.TemporaryDirectory() as tmp:

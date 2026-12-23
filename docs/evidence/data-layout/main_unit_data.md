@@ -254,8 +254,8 @@ its ROM addresses: the whole text and the whole section equal the ROM
   the debugger and GAME. The linked candidates `1000` (handwritten),
   `init_1050` and `init_1420` cannot be told apart, and pointer
   initializers need separate support.
-- `0x8002AC70`-`0x8002AE40` (`__osHwIntTable`, font and strings read by
-  `71D0`): a unit of maintained assembly.
-- `0x8002BBE0` (`n_drvrNew`), `0x8002C0C0`, `0x8002C930`: SDK member or
-  assembly unit (`6240`), or no main reference (`0x8002C930` is read only by
-  GAME).
+- `0x8002AC70`-`0x8002AE40` and `0x8002C0C0`-`0x8002C1B0` are the data of the
+  maintained assembly units `init_71D0` and `init_6240`; see
+  [maintained assembly](../boundaries/main/main_maintained_assembly.md#data-of-two-units).
+- `0x8002BBE0` (`n_drvrNew`), `0x8002C930`: SDK member, or no main reference
+  (`0x8002C930` is read only by GAME).
