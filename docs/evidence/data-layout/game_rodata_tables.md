@@ -44,6 +44,7 @@ object. The absence of such a gap proves nothing: some objects are packed on
 | `game_119370` | `0x800A1500`-`0x800A1568` | 74 new | two ray segment ends, two muzzle start and end points, two joints, then the literals it already owned |
 | `game_168A90` | `0x800A49C0`-`0x800A4A98` | 180 new | centre and vertex range of nine patches, then the literals it already owned |
 | `game_19E040` | `0x800A6E90`-`0x800A6FC0` | 240 new | direction, model, position and rotation of six fragments, then the literals it already owned |
+| `game_C9EC0` | `0x8009E470`-`0x8009F0C4` | 3,156 | dependency lists (descriptor indices ending with `0xFFFF`), then the descriptor names |
 | `game_1DC980` | `0x800A9DF0`-`0x800AA0E8` | 756 new | 27 joint-space lines, then the literals it already owned |
 | `game_1E73B0` | `0x800AA590`-`0x800AA834` | 560 new | attachment positions, velocities, angles and scales, two local tables, beam and particle end points, four choices, then every literal |
 | `game_1ED0F0` | `0x800AA930`-`0x800AA9C8` | 75 new | three path points, three attachment joints and points, then the literals it already owned |
@@ -103,3 +104,12 @@ file, `../Effects/CharacterFlameThrower/characterflamethrower.c`.
 `game_179F30`: the strings are arguments of `func_1518D1C0` calls in this unit. Four
 points precede every string and seven stand between the fifth and the last, where
 the source order of the functions that use them puts them.
+
+`game_C9EC0`: the descriptors in this unit's `.data`
+([game_unit_data.md](game_unit_data.md), ruling of 2026-12-23) are the only
+references to the extent. Defining the lists in address order and then the
+descriptors, whose names are string literals, compiles to the 3,156 ROM bytes,
+which is consistent with lists, names and descriptors being one object. It lies between `game_C98F0`'s
+switch table and `game_CA630`'s first literal, and only `game_C9EC0` links
+between them; it is also the only reader of the descriptors. No descriptor
+names the lists at `0x8009E5F0` and `0x8009E614`; each holds `{62, 0xFFFF}`.

@@ -945,8 +945,6 @@ extern s8 D_8008726C;
 extern s8 D_80087270[];
 extern u8 D_80087280[];
 extern u8 D_80087410[];
-extern s32 D_8008743C[];
-extern s32 D_80087440;
 extern u8 D_80088420[];
 extern s32 (*D_80088498[])(s32, s32, s32 *);
 extern s32 (*D_800884D4[])(s32, s32, s32 *);
