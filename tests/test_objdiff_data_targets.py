@@ -685,9 +685,13 @@ class MainLinkedDataTests(unittest.TestCase):
                 return targets.main_linked_range(unit, runtime)
 
     def test_range_in_the_proven_image_with_its_object(self):
-        inputs = self.case()
-        self.assertEqual(sorted(inputs), ['build/us/original-assets/conker.us.elf',
-                                          'build/us/src/done/main/init_3C40.o'])
+        inputs, section = self.case()
+        # The object file is not a hashed input: its .mdebug holds the compile
+        # time. The section's own bytes are recorded instead.
+        self.assertEqual(sorted(inputs), ['build/us/original-assets/conker.us.elf'])
+        self.assertEqual((section['object'], section['section']),
+                         ('build/us/src/done/main/init_3C40.o', '.data'))
+        self.assertEqual(section['section_sha256'], __import__('hashlib').sha256(bytes(32)).hexdigest())
 
     def test_wrong_image_bytes_object_extent_or_section_are_refused(self):
         for kwargs, message in (({'image': bytes(31) + b'\1'}, 'audited range'), ({'image': bytes(16)}, 'audited range'),

@@ -418,7 +418,10 @@ complete under the general rule: the bytes of the image come from the build
 input, and the build's comparison of the whole ROM proves them. The report
 runs that build, then requires the range to be in the proven image with the
 audited bytes and the owner's object to hold a section of that name and
-extent, and records image and object as linked inputs. Main data that still
+extent. It records the image as linked input and the digest of the object's
+section; the object file's own hash is not stable, because IDO writes the time
+of the compile into `.mdebug` and three main objects are recompiled on every
+build. Main data that still
 has ROM backing (an INFO copy, or an extracted data object) stays incomplete.
 
 Two corrections apply to the independent GAME data reference before it is

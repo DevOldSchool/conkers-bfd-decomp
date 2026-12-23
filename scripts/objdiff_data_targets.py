@@ -579,13 +579,18 @@ def main_linked_object(unit: dict) -> Path:
     return ROOT / ('build/us/' + source.removesuffix('.c') + '.o')
 
 
-def main_linked_range(unit: dict, runtime: dict[str, str]) -> dict[str, str]:
+def main_linked_range(unit: dict, runtime: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
     """Inputs that link one main data range from its owner's object, or an error.
 
     The range must be in the image the successful build wrote, with the
     audited bytes, and the owner's object must hold a section of that name and
     extent. Which object the linker took is the canonical map's statement;
     the build's ROM comparison is what proves the bytes.
+
+    Returns the linked inputs (the proven image) and a record of the object's
+    section. The object file's own hash is not an input: IDO writes the time
+    of the compile into ``.mdebug``, and three main objects are recompiled on
+    every build, so only the section's bytes are stable.
     """
     if not runtime:
         raise ValueError('linked main data needs the verified runtime image')
@@ -599,7 +604,8 @@ def main_linked_range(unit: dict, runtime: dict[str, str]) -> dict[str, str]:
     parsed = sections(linked.read_bytes(), 1)
     if unit['section'] not in parsed or parsed[unit['section']][0][5] != unit['size']:
         raise ValueError(f"{unit['key']}: owner object has no section of the linked extent")
-    return {**runtime, linked.relative_to(ROOT).as_posix(): objdiff_targets.sha256(linked)}
+    return dict(runtime), {'object': linked.relative_to(ROOT).as_posix(), 'section': unit['section'],
+                           'section_sha256': hashlib.sha256(parsed[unit['section']][1]).hexdigest()}
 
 
 def integrated_game_object(unit: dict) -> Path | None:
@@ -767,8 +773,9 @@ def prepare_candidates(units: list[dict], *, output: Path | None = None) -> list
                                 linked_inputs={archive_path.relative_to(ROOT).as_posix(): objdiff_targets.sha256(archive_path)})
                     item['metadata']['complete'] = True
                 elif linked_from_source(unit) and overlay == 'main':
+                    linked_inputs, linked_section = main_linked_range(unit, runtime_inputs)
                     unit.update(complete=True, data_completion_verified=True,
-                                linked_inputs=main_linked_range(unit, runtime_inputs))
+                                linked_inputs=linked_inputs, linked_section=linked_section)
                     item['metadata']['complete'] = True
                 elif unit['kind'] == 'source_placement':
                     linked = ROOT / ('build/us/' + unit['source'].removesuffix('.c') + '.o')
