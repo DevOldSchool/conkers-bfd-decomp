@@ -4,16 +4,23 @@ Map of the 131,325 bytes in the ten `assets/storage/*/unreconstructed` units at
 `f8d461e6` (2026-12-23). Every range has one label. Offsets, sizes and reasons are in
 [us_unreconstructed_storage.json](us_unreconstructed_storage.json); it stores no content.
 
-| Label | Bytes |
-| --- | ---: |
-| Explained and rebuildable (now rebuilt) | 103,683 |
-| Read by no code we can find | 18,332 |
-| Explained but blocked | 8,709 |
-| Unknown | 601 |
-| **Total** | **131,325** |
+| Label | Bytes at `f8d461e6` | After the ruling of 2026-12-23 | After the ruling of 2026-12-24 |
+| --- | ---: | ---: | ---: |
+| Explained and rebuildable (now rebuilt) | 98,146 | 103,683 | 128,529 |
+| Read by no code we can find | 20,037 | 18,332 | 1,011 |
+| Explained but blocked | 12,541 | 8,709 | 1,757 |
+| Unknown | 601 | 601 | 28 |
+| **Total** | **131,325** | **131,325** | **131,325** |
 
-27,642 bytes stay unreconstructed and uncredited. The tables below show the state
-before the ruling of 2026-12-23; its six items (5,537 bytes) are rebuilt since.
+**2,796 bytes stay unreconstructed and uncredited** (27,642 before the ruling of
+2026-12-24). The group tables below show the state before the ruling of 2026-12-23.
+Its six items (5,537 bytes) and the six groups of the
+[ruling of 2026-12-24](#ruling-of-2026-12-24-maintainer) (24,846 bytes) are rebuilt
+since. A range that a ruling credited keeps the label that describes it in the JSON
+only as history: there it is labelled rebuilt and names its ruling.
+
+Corrections of 2026-12-24 are marked in the tables. An independent check found that
+this record understated what was known about four groups.
 
 ## Rebuilt
 
@@ -28,16 +35,16 @@ afterwards; see [the follow-up](#follow-up-of-2026-12-23).
 | Group | Bytes | Content | Trace |
 | --- | ---: | --- | --- |
 | bank0C child 4, bytes `0C..17` | 6,132 | group reference slots 2-7, all zero | `func_150174C0` indexes up to the member count, which never exceeds 2 |
-| bank0C child 2, bytes `1C..1F` | 2,044 | all zero in 511 records | `func_150039E0` loads 24 other members |
+| bank0C child 2, bytes `1C..1F` | 2,044 | all zero in 511 records. Correction: `scripts/model_placement_codec.py` already constrained the same lane to zero in the 727 credited bank 0B records of the same type, which this row did not say | `func_150039E0` loads 24 other members |
 | bank0C child 8, bytes `06..0B` | 2,022 | `06..09` zero; `0A..0B` vary | `func_15096A68` reads `0/2/4` and `0C/10/14` |
-| bank0C child 4, halfword `0` | 1,022 | 66 values | only cleared, at `1508EE00` |
+| bank0C child 4, halfword `0` | 1,022 | 66 values. Correction: "66 values" was incomplete; the halfword is an exact function of the credited model index of the child 2 record that the group's one kind-2 member names (index + 23, with four exceptions), in 511 of 511 records | only cleared, at `1508EE00` |
 | bank0C child 7 | 240 | ten equal records of five floats and a zero word | C loads children 2, 3, 4, 5, 6, 8, 9 and 10 by literal number, never 7 |
 | bank16 title residue | 3,297 | 151 equal copies of 21 bytes after an ID3v1 title, plus six mirrored copies | `mp3main_read_frame` stops at the first tag byte |
 | bank02 clips 82/0 and 83/18 | 2,080 | two clips with unusual descriptors | no route names them; `func_150A8A18` contradicts the layout |
 | bank02 clips 124/36 and 146/21, tails | 735 | 14 + 1 stored frames after the last played one, and alignment | `func_1505E0C4` sets the limit that stops `func_1502D824` |
-| bank15 scene headers | 804 | bytes `04`, `15`, `20`, `22..28`, `47`, `48` of 67 headers; most are constant, `23..28` look like two presets | no access through `D_800B0DF0`; the matched C uses none of these members |
+| bank15 scene headers | 804 | bytes `04`, `15`, `20`, `22..28`, `47`, `48` of 67 headers; most are constant. Correction: "`23..28` look like two presets" fits 63 of 67 headers; the other four hold four other values (six patterns in all: 57, 6, 1, 1, 1, 1) | no access through `D_800B0DF0`; the matched C uses none of these members |
 | bank09 entry 447 | 738 | 54 emission points; `model_emission_points` decodes and re-encodes it | `func_151D2AB0` loads through `D_800AB140`, which names 432-452 except 447 |
-| bank17 marker lists | 656 | lists in the external sound bank | no reader found |
+| bank17 marker lists | 656 | lists in the external sound bank | no reader of the contents found. Correction: this row missed that credited data locates every list: the wave word at `+0x14` (112 in exactly 25 of 2,786 records) points at the list start and the size byte of the credited sound pointer ends at the range end, both in 25 of 25 |
 | bank17 sequence gaps | 232 | 1 to 3 bytes up to a four-byte boundary | sequence lengths end before them; all 114 repeat the start of the sequence's own last 1,024-byte block |
 | flat 1035, 1036, 1208, 3062, 4018 | 35 | one zero byte each | no literal or table names the IDs; descriptor 32 names 1208 (corrected in the follow-up) |
 
@@ -64,6 +71,11 @@ unexplained field keeps the whole stream out.
 
 601 bytes: flat 2-6 (120-byte tables), 184 (88-byte table) and 3312 (256 bytes with
 ten values). No literal, table or descriptor names them and no layout fits.
+
+Correction (2026-12-24): "no layout fits" was wrong for 573 of the 601 bytes. Flats 2-6
+are I8 8x15 pictures of a capital A with five accents and flat 184 is an I8 8x11 capital
+C with cedilla; they read when odd rows exchange the 16-bit halves of each 32-bit word.
+Only flat 3312 (28 bytes) is still unknown.
 
 ## Checks repeated for this map
 
@@ -106,12 +118,13 @@ asset storage fell from 131,325 to 27,642 bytes: flat 7,627, bank0C 11,460, bank
 
 ## Follow-up of 2026-12-23
 
-Work after the ruling, from `5ab84c3b`. Nothing below is credited, so the total stays
-**27,642 bytes** unreconstructed.
+Work after the ruling, from `5ab84c3b`. Nothing below was credited by this follow-up,
+so the total stayed **27,642 bytes** unreconstructed until the
+[ruling of 2026-12-24](#ruling-of-2026-12-24-maintainer).
 
 | Group | Bytes | Result | Record |
 | --- | ---: | --- | --- |
-| bank15 scene headers | 804 | documented negative: all 335 ranges loaded and watched in 67 scenes; 1,229,644 loads of the other header bytes, none of these | [run-time reads](us_unreconstructed_runtime_reads.md) |
+| bank15 scene headers | 804 | documented negative: all 335 ranges loaded and watched in 67 scenes; 1,236,562 loads of the other header bytes over all ten runs (corrected 2026-12-24; the first text gave 1,229,644, the tour and play runs only), none of these | [run-time reads](us_unreconstructed_runtime_reads.md) |
 | bank0C child 8, bytes `06..0B` | 2,022 | documented negative: all 337 records loaded; 3,498 loads by the position reader on nine records, none of these; the float reader did not run | same |
 | bank0C child 4, halfword `0` and bytes `0C..17` | 7,154 | documented negative: 481 of 511 records loaded; 862,235 loads of halfwords `2`, `8`, `A`, none of these | same |
 | bank0C child 2, bytes `1C..1F` | 2,044 | documented negative: 481 of 511 records loaded; the loader reads the words it uses and not this one (nor a few credited bytes that its other branch reads) | same |
@@ -121,8 +134,73 @@ Work after the ruling, from `5ab84c3b`. Nothing below is credited, so the total 
 | bank17 marker lists; bank02 clips 82/0 and 83/18 | 2,736 | not touched by any transfer in any run | same |
 | flat 2873 | 100 | **reader found**: descriptor 120 at `80091100`, drawn by `func_150D4300` and `func_151B7C38`; inflated at run time from `func_150950D4` in scene 51. Needs a ruling on the source form | [follow-up](us_unreconstructed_followup.md#flat-2873-has-a-reader-100-bytes) |
 | flat 1208 (and 1035, 1036, 3062, 4018) | 35 | **map corrected**: descriptor 32 at `80090CE0` names 1208; no selector of it is known; at run time game code did not read the descriptor and the flat was not inflated. 4018-4020 repeat 1208-1210 | [follow-up](us_unreconstructed_followup.md#flat-1208-is-named-by-a-descriptor-7-stored-bytes) |
-| flat 2-6, 184, 3312 | 601 | **still unknown**: no ID route at any of the 64 loader call sites and none inflated at run time. 3312 reads as six RGBA5551 colour bands; 2-6 share an 88-byte part shaped like 184 | [follow-up](us_unreconstructed_followup.md#flats-2-6-184-and-3312-601-bytes) |
+| flat 2-6, 184, 3312 | 601 | no ID route at any of the 64 loader call sites and none inflated at run time. 3312 reads as six RGBA5551 colour bands and is **still unknown**. Corrected 2026-12-24: 2-6 and 184 are I8 pictures of accented letters, not unknown tables | [follow-up](us_unreconstructed_followup.md#flats-2-6-184-and-3312-601-bytes) |
 | undecided flat pictures (without 2873) | 6,891 | **no further reader**; measured readings for 3775, 1706, 2951, 4679, 304, 4245, 4179, 3352, 1692 and 3580, each re-derived by a second agent; 890, 1759, 3811, 2687, 2647 and 1586 stay open. All need rulings | [follow-up](us_unreconstructed_followup.md#undecided-flat-pictures-6991-bytes) |
 | bank0F entries 21, 40, 119 | 1,718 | **firmer negative**: nothing in 32 branching opcodes over 1,054 programs reaches the second program; the 24 bytes of entry 21 duplicate the action tables of entries 7, 8 and 10 and no reader gets a base to them | [follow-up](us_unreconstructed_followup.md#bank-0f-entries-21-40-and-119-1718-bytes) |
 | bank16 title residue | 3,297 | **rule with one typed constant**: all 157 ranges are the tail of a 30-byte title buffer holding a tagging command line; an 11-byte literal plus the first ten artist characters; the six mirrors follow from the block-residue rule | [follow-up](us_unreconstructed_followup.md#bank-16-title-residue-3297-bytes) |
 | flat 1035, 1036, 1208, 3062, 4018: stored bytes | 35 | **reader for 20 bytes**: the boot scan `func_15003570` (`150035F8..15003604`) reads each 4-byte size prefix, seen at run time; the other 15 bytes are the level-9 deflate of one zero byte | [follow-up](us_unreconstructed_followup.md#the-placeholder-flats-size-prefix-read-stream-derived-35-bytes) |
+
+## Ruling of 2026-12-24 (maintainer)
+
+Asked with the follow-up above and an independent check of it, the maintainer approved
+counting six groups, 24,846 bytes ("Yes, approved"), relayed through the coordinating
+session. **This ruling changes earlier answers.** On 2026-12-23 the maintainer left
+these bytes uncounted, and RULING 4, RULING 6 and several family records excluded some
+of them in writing. None of the older texts allowed these credits; each record below
+that held an exclusion now says that this ruling reverses it.
+
+Conditions of the ruling: every item reproduces its stored bytes exactly with the pinned
+encoder, in the source form named here, or it stays out; a wider rule is pinned to its
+named IDs and no global check is loosened; a value whose purpose is unknown is named
+`unconsumed` plus its offset (or as below), and a guess about meaning is marked as
+inference; game bytes, traces and extracted assets stay out of git.
+
+| Group | Item | Bytes | Source form | Basis, and what is not known | Exclusion it changes |
+| ---: | --- | ---: | --- | --- | --- |
+| 1 | flats 2-6 and 184 | 573 | six I8 PNGs (8x15 capital A with grave, acute, circumflex, tilde, dieresis; 8x11 capital C with cedilla); odd rows exchange the 16-bit halves of each 32-bit word, a storage rule pinned to these six IDs | the pictures read only under that rule; no consumer is known | "unknown" in this map |
+| 1 | bank17 marker lists | 656 | typed `{position, unknown_42, flag}` records; terminator, gap and alignment derived; start checked against the credited `+0x14` word and end against the credited size byte | both relations hold in 25 of 25; no reader of the contents is known, the patcher clears the word, and one position exceeds its wave | [sound bank](us_sound_bank_reconstruction.md#marker-lists-ruling-of-2026-12-24): "separate exclusions" |
+| 1 | bank0C child 4, halfword `0` | 1,022 | derived, nothing stored per record: model index of the child 2 record that the one kind-2 member names, plus 23; four exceptions named as unexplained (1 to 14, 3 to 2, `0x59` to `0x71`, `0x5A` to `0x70`); a mismatch is refused | 511 of 511; the plain rule covers 332 records, and 177 rest on the two constants for types 1 and 3; nothing reads the value, so its meaning is inference | [scene records](us_scene_record_layout.md): "without candidate" under RULING 4 |
+| 1 | flat 2873 | 100 | I4 256x1 PNG | descriptor `80091100` and two draw functions read it; the game samples the same bytes as I8 128x1 and uploads past the payload | "descriptor declares twice the payload" |
+| 1 | flats 4679, 304, 3352 | 2,011 | CI8 32x16, RGBA32 32x32 (colour kept under low alpha) and CI4 16x16 PNGs | image review per ID (RULING 7); each misses a landed numeric gate, which stays as it is; no consumer is known | texture row-pitch holds |
+| 1 | flat 3775 | 632 | I4 64x128 PNG | descriptor `80091858` gives I4 and declares only the first 64 rows; the lower half has no known reader | "descriptor declares half the payload" |
+| 1 | flats 4245, 4179 | 775 | I4 128x64 and I8 64x64 PNGs | both meet the landed row-pitch rules; only the image review had held them; I4 over IA4 for 4245 is not proved; no consumer is known | `HELD` rows of the row-pitch record |
+| 2 | flats 1706, 2951 | 944 | 1706: three CI8 PNGs (32x16, 16x8, 8x4) with one palette as authored levels; 2951: CI8 16x32 PNG | geometry taken from a near-twin (credited 1707 and 3064): a new basis, pinned to these two IDs; 2951 is the weakest row | row-pitch gate; RULING 6 needed a fixed level table |
+| 2 | flat 3580 | 346 | I4 64x64 PNG | nibble order and the rim test, named as the basis; the landed nibble check prefers a wrong I8 32x64 reading, which the module now refuses for this ID | `HELD` row |
+| 2 | flat 890 | 426 | five RGBA16 PNGs (32 to 2 wide) as authored levels, plus 16 zero alignment bytes | authored levels extended to RGBA16 for this ID only; the levels do not regenerate with the SDK filter | RULING 6 covered CI4 and CI8 only |
+| 3 | bank0F entry 21 | 712 | the typed entry with its one action record and the fact `unlinked_action_table`, pinned to entry 21 | the record equals the action tables of entries 7, 8 and 10; the header does not link it and no reader gets a base to it | [animation programs](us_animation_programs.md): refused entry |
+| 3 | bank0F entries 40, 119 | 1,006 | the typed entries with the extra program in their list, no map record, and the fact `unreferenced_program`, pinned to these two | a well-formed program at 688..744; no code was found that reaches it | same record |
+| 3 | bank02 clip 82/0 | 1,344 | the typed clip with an eight-byte header variant pinned to this clip | derived from the data: descriptor end, stride, 75 frames and zero spare bits all close; nothing plays the clip and the game's parser `func_150A8A18` contradicts the layout; "older header version" is inference | [residual clips](us_residual_animation_clips.md#entry-82-pair-0-1344-bytes-credited-by-the-ruling-of-2026-12-24): refused in round 43 |
+| 4 | bank0C child 2, bytes `1C..1F` | 2,044 | generated zero member `unconsumed_word_1C`; nonzero refused | the lane bank 0B already constrains to zero; purpose unknown; not called padding | [scene records](us_scene_record_layout.md): "never emitted" |
+| 4 | bank0C child 8, bytes `06..0B` | 2,022 | `unconsumed_0A` (u16) stored per record; `06..09` generated zero members that refuse nonzero | 69 values of unknown purpose (674 bytes) and 1,348 zeros; the width of `0A` is open | same record |
+| 4 | bank15 header bytes `04`, `15`, `20`, `22..28`, `47`, `48` | 804 | twelve u8 fields named `unconsumed_XX` | no code reads them; a colour reading of `23..28` is inference and stays in a comment; `47` and `48` are not called padding | [scene headers](us_scene_headers.md): "receive no credit" |
+| 5 | bank0C child 4, bytes `0C..17` | 6,132 | reference slots 2-7, generated as zero from the member count; nonzero refused | **the capacity of eight slots is inferred** from the 24-byte stride minus the array base 8; no code bounds the count and no native evidence was added since RULING 4 | RULING 4 candidate B2 ("stays raw") |
+| 6 | bank16 title residue | 3,297 | one shared 11-character constant plus the leading characters of the typed artist field, up to the 30-byte title width; the six mirrored copies follow from the existing block-residue rule | holds for 151 of 151 identical tags; the constant is transcribed, and its reading as a tagging command line is inference (no tool identified) | [MP3 metadata fill](us_mp3_metadata_fill.md): "still holds for every other remainder" |
+
+Group totals: 5,769 + 1,716 + 3,062 + 4,870 + 6,132 + 3,297 = 24,846 bytes.
+
+### Still out (2,796 bytes)
+
+| Item | Bytes | Why it stays out |
+| --- | ---: | --- |
+| bank02 clip 83/18 | 736 | 16 bits and one spare bit per frame are unexplained; a 16-bit root Z fits, but its place is chosen by fit and there are only eight frames |
+| bank0C child 7 | 240 | ten equal records whose layout would be guessed from their values; no loader, stride or reader is known |
+| flats 1035, 1036, 1208, 3062, 4018 | 35 | one unread zero byte each; an earlier rebuild was withdrawn as the byte under a name |
+| flat 3312 | 28 | six colour bands; the width is open |
+| flat 1586 | 59 | a colour ramp; the width is open |
+| flats 1692, 1759 | 706 | 4-bit pictures; I4 against IA4 is undecided |
+| flat 3811 | 53 | level count and geometry open |
+| flat 2687 | 915 | holds an unexplained 128-byte block |
+| flat 2647 | 24 | three non-zero bytes in 1,024; no format can be measured |
+
+By unit: flat 1,820, bank02 736, bank0C 240.
+
+### Checks
+
+Each item was written by one agent and then reviewed by another that had not written
+it and was asked to refute it: re-deriving the facts from the ROM with its own parser,
+mutating inputs to test every refusal and pin, and rebuilding the bytes through the
+family builders. All items were accepted; the fixes from those reviews are separate
+commits.
+
+Validation: pending. The asset build, the two code builds, the full suite and the
+objdiff report have not run at this state yet.

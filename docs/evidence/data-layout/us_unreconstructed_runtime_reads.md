@@ -9,7 +9,12 @@ parts:
   the other bytes of the same tables were read over two million times.
 - **6,666 bytes were not loaded in these runs** at all.
 
-It credits nothing. Counts and reader lists are in
+It credits nothing by itself. On 2026-12-24 the maintainer credited most of the watched
+bytes in the knowledge that nothing reads them
+([ruling](us_unreconstructed_storage.md#ruling-of-2026-12-24-maintainer)); this record
+stays as the evidence it was. The storage map has regrouped its ranges since, so the
+group names here are those of 2026-12-23, and repeating a run on the credited groups
+needs `--include-credited` and their names in `--watch-groups`. Counts and reader lists are in
 [us_unreconstructed_runtime_reads.json](us_unreconstructed_runtime_reads.json), which is
 the tool's own summary of the traces; it stores no ROM content. A second agent recomputed
 every number of an earlier pass from the raw traces and tried to refute the wording; its

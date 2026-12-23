@@ -6,6 +6,10 @@ unreconstructed. Nothing here is credited: each section says what a maintainer r
 would have to accept. The run-time watch of bank 0C and bank 15 is in
 [its own record](us_unreconstructed_runtime_reads.md).
 
+Corrected 2026-12-24: an independent check found errors in this record. They are marked
+"Correction" where they stand. The maintainer ruled on these findings on 2026-12-24; see
+[the storage map](us_unreconstructed_storage.md#ruling-of-2026-12-24-maintainer).
+
 Each finding was derived by one agent and then re-derived by a second agent that was
 asked to refute it. "Review" lines give that second result. IDs are runtime flat
 resource IDs; instruction addresses are debugger addresses of the US game.
@@ -78,7 +82,16 @@ boot walk `func_15003570` reads the first 16 bytes of every flat entry and keeps
 
 ## Flats 2-6, 184 and 3312 (601 bytes)
 
-Result: **still unknown; no reader.** Two structural facts are new.
+Result: **no reader.** Two structural facts are new.
+
+Correction (2026-12-24): "still unknown" and the layout list below were wrong for 573 of
+the 601 bytes. Flats 2-6 are I8 pictures, 8x15, of a capital A with grave, acute,
+circumflex, tilde and dieresis, and flat 184 is an I8 picture, 8x11, of a capital C with
+cedilla. They read when odd rows exchange the 16-bit halves of each 32-bit word; the
+usual exchange of the two halves of a 64-bit word and the linear reading both give broken
+glyphs, which is why the "images with 8-byte rows" attempt failed. The equal byte pairs
+noted below are the repeated last column (column 7 equals column 6 in every row). Only
+flat 3312 (28 bytes) stays unknown.
 
 Loader: `func_1510D0EC` is the only code that fetches a flat payload (64 `jal` sites, no
 pointer to it in data; its miss path at `1510D1D8` is the only caller of
@@ -103,8 +116,10 @@ Flats 2-6 (120 bytes each) and 184 (88 bytes):
   their first 32 bytes, and are identical from byte 32 on;
 - that shared 88-byte part has the same equal-pair positions as flat 184, so 184 and the
   common part of 2-6 look like one record type;
-- 120 and 88 are the only flat sizes that are not a multiple of 32, apart from the
-  one-byte entries.
+- 120 and 88 are not multiples of 32. Correction (2026-12-24): the first text called
+  them the only such flat sizes apart from the one-byte entries. That is false; flats
+  123, 146, 631, 719, 721, 1070, 1381, 1651, 2364, 2365, 3298, 3394, 3929, 3979, 7678
+  and 7699 are others.
 
 Layouts that failed: images with 8-byte rows at 4, 8, 16 and 32 bits; a mip chain (later
 levels are not averages; 88 fits no chain); CI4 with a 32-byte palette at either end;
@@ -130,7 +145,7 @@ was inflated.
 | 1706 | 638 | CI8 32x16, 3 levels | same picture as consumer-proven 1707 with one element recoloured: equal colour at 430 of 512 positions (24 expected by histogram, 38 the most in 2,000 shuffles), 106 of 128 and 26 of 32 in the lower levels; only 8 of 256 palette words equal | survives |
 | 2951 | 306 | CI8 16x32 | equal colour with consumer-proven 3064 at 405 of 512 positions (21 expected, 38 the shuffle maximum) | survives |
 | 4679 | 441 | CI8 32x16 | row pitch 32 is the clear best (0.482 against 0.068, 14 of 16 rows); CI8 palette rule holds (48 indices, one filler) | width survives; it is **not** a positional twin of 4678 (28 of 512, no better than an unrelated texture) |
-| 304 | 1,519 | RGBA32 32x32 | row-swap fit 28 good and 2 bad at width 32 (12/15 at 16, 1/13 at 64); the test picks the true width on 73 of 73 proven RGBA32 textures; byte-lag correlation 0.907 at lag 4 | survives; the landed sign test gives 23 of 32 rows (p = 0.010) |
+| 304 | 1,519 | RGBA32 32x32 | row-swap fit 28 good and 2 bad at width 32 (12/15 at 16, 1/13 at 64); the test picks the true width on 73 of 73 proven RGBA32 textures; byte-lag correlation 0.907 at lag 4 | survives; the landed sign test gives 23 of 32 rows (p = 0.010). Correction (2026-12-24): an earlier review had already refused 304 on a layout margin of 1.267 against the required 1.3 ([TMEM structure review](us_tmem_structure_textures_review.md)); this row left that out |
 | 4245 | 289 | I4 128x64 | landed row pitch admits it (22 of 23 rows, 0.708, next 0.221); nibble order 107 to 0; I8/IA8 64x64 and I4 64x128 are refused | survives; I4 over IA4 is plausible, not shown |
 | 4179 | 486 | I8 64x64 | rim texels: rank correlation of the byte value with radius 0.932, never reached when low nibbles are shuffled within their high nibble (maximum 0.910 in 2,000 trials); nibble order 71 to 1,134, so 8-bit | survives, on a test specific to this picture |
 | 3352 | 51 | CI4 16x16 | indices exactly 0-4, TLUT slots 5-15 equal to the filler; that prefix rule holds on 1,579 of 1,627 proven CI4 with fewer than 16 indices and on 0 of 4,965 whole proven payloads of other formats; one connected shape at 16 wide | survives; the landed palette-order test cannot apply (11 of 16 slots are zero) |
@@ -245,7 +260,43 @@ Review: survives.
 Ruling needed: a typed argument-template constant, the same kind of exception as RULING
 4's fill character.
 
+## bank 17 marker lists and bank 02 clips 82/0 and 83/18 (2,736 bytes)
+
+Added 2026-12-24: the first version of this record had no section on these three items,
+and the map repeated "no reader found" for the marker lists without the relations below.
+The facts were found by the independent check and re-derived when the items were built.
+
+bank 17 marker lists (656 bytes, 25 ranges): no reader of the contents is known, but
+credited data locates every list. Exactly 25 of the 2,786 wave records hold 112 at
+`+0x14`; taken from the sound's own base that word is the first byte of the list, eight
+zero bytes into the range, in 25 of 25 cases. The size byte of the credited sound pointer
+(size minus one) ends at the range end in 25 of 25. Every list is a run of rising
+`{position, 0x42, flag}` records closed by `FFFF 0000`: 22 lists of two records, two of
+four and one of six, 448 list bytes and 208 zeros. One position, 11,488, exceeds the
+11,168 samples of its wave, so "sample position" is not shown. The native patcher clears
+the `+0x14` word. Details: [sound bank](us_sound_bank_reconstruction.md#marker-lists-ruling-of-2026-12-24).
+
+bank 02 clip 82/0 (1,344 bytes): with the ordinary ten-byte header the 64-byte descriptor
+runs out of words after 23 of the 24 rotation words (the 24th would start at offset 64). Without the step and reserved bytes,
+an eight-byte header, everything closes: descriptor end 64, 82 channel bits, stride 17,
+75 frames equal to the duration byte, the six spare bits zero in all 75 frames, and five
+zero bytes after the last frame. No code reads an eight-byte header; `func_150A8A18`
+would misread the clip, and no route selects it. Details:
+[residual clips](us_residual_animation_clips.md#entry-82-pair-0-1344-bytes-credited-by-the-ruling-of-2026-12-24).
+
+bank 02 clip 83/18 (736 bytes): the ordinary header parses to the descriptor end at 246
+with 39 joints, duration 27 and step 4. The channels then need 471 bits per frame against
+a stored stride of 61 bytes (488 bits): 16 bits and one spare bit per frame are
+unaccounted for. A 16-bit root Z would close the stride, but its place is chosen by fit,
+nearby places fit almost as well, and there are only eight frames. It stays unknown and
+uncredited.
+
 ## The placeholder flats: size prefix read, stream derived (35 bytes)
+
+Correction (2026-12-24): [us_texture_ci8_factored.md](us_texture_ci8_factored.md) had
+already withdrawn a rebuild of these five flats after review, as the byte under a name.
+The ruling request below would therefore reverse a withdrawal, which this section did
+not say. The maintainer did not approve it; the five flats stay uncredited.
 
 Result: **reader for 20 bytes, rule for the other 15.** Each of flats 1035, 1036, 1208,
 3062 and 4018 is stored as seven bytes.

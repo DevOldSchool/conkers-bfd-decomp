@@ -503,7 +503,9 @@ scripts.
 
 `./conker asset-read-watch` answers one question at run time: does the game read a
 byte that [the storage map](evidence/data-layout/us_unreconstructed_storage.md) lists
-as not reconstructed? It is a separate in-process front-end
+as not reconstructed? With `--include-credited` it also maps the ranges that a
+maintainer ruling credited, several of them without a known reader, so that negative
+can be repeated; name their groups with `--watch-groups`. It is a separate in-process front-end
 (`scripts/asset_read_watch.py`) on the same pinned emulator, because the console
 debugger used by `mupen-trace` cannot set memory breakpoints on RDRAM: it translates a
 read breakpoint's address through the guest TLB when the breakpoint is added, and for

@@ -39,10 +39,11 @@ CORE_LIBRARY = "/opt/mupen64plus/lib/libmupen64plus.so.2"
 PLUGIN_DIRECTORY = "/opt/mupen64plus/lib/mupen64plus/"
 DATA_DIRECTORY = b"/opt/mupen64plus/share/mupen64plus"
 DEFAULT_MAP = "docs/evidence/data-layout/us_unreconstructed_storage.json"
-DEFAULT_WATCH_GROUPS = (
-    "bank0C-child2-1C,bank0C-child4-00,bank0C-child4-0C,bank0C-child8-06,bank0C-child7,"
-    "bank15-header,bank17-marker,bank16-title,bank02-unrouted"
-)
+# The groups that are still uncredited.  The traces of 2026-12-23 also watched
+# bank0C-child2-1C, bank0C-child4-00, bank0C-child4-0C, bank0C-child8-06, bank15-header,
+# bank17-marker, bank16-title and both clips of bank02-unrouted; the ruling of 2026-12-24
+# credited those without a reader, and --include-credited brings them back.
+DEFAULT_WATCH_GROUPS = "bank0C-child7,bank02-unrouted"
 
 # Debugger addresses in the US game.  Main code runs at 0x10000000 + ROM offset.
 PI_RAW_START_DMA = 0x10023850    # osPiRawStartDma(direction, rom, ram, size)
@@ -115,13 +116,18 @@ def checked_outputs(args: argparse.Namespace) -> None:
         under_build(args.eeprom_directory, "EEPROM directory")
 
 
-def load_ranges(map_path: str) -> tuple[list[tuple[int, int, str, int]], set[int]]:
-    """Read the uncredited ROM ranges and the flat resource IDs named by the map."""
+def load_ranges(map_path: str, include_credited: bool = False) -> tuple[list[tuple[int, int, str, int]], set[int]]:
+    """Read the uncredited ROM ranges and the flat resource IDs named by the map.
+
+    With ``include_credited`` the groups that a maintainer ruling credited are read too.
+    Several of them were credited although no code is known to read them, so the negative
+    can be repeated on them.
+    """
     store = json.loads(Path(map_path).read_text(encoding="utf-8"))
     ranges: list[tuple[int, int, str, int]] = []
     flats: set[int] = set()
     for name, group in store["groups"].items():
-        if group["label"] == "explained and rebuildable":
+        if group["label"] == "explained and rebuildable" and not (include_credited and "ruling" in group):
             continue
         flats.update(group.get("resources", []))
         for index, (start, end) in enumerate(group["ranges"]):
@@ -151,9 +157,9 @@ SCENE_BANKS = ("bank0C", "bank15")
 RECORD_STRIDE = {"bank0C-child2-1C": 68, "bank0C-child4-00": 24, "bank0C-child4-0C": 24, "bank0C-child8-06": 24}
 
 
-def summarise(paths: list[str], map_path: str) -> dict[str, Any]:
+def summarise(paths: list[str], map_path: str, include_credited: bool = False) -> dict[str, Any]:
     """Reduce traces to coverage per group and the instructions that read each table."""
-    ranges, _flats = load_ranges(map_path)
+    ranges, _flats = load_ranges(map_path, include_credited)
     starts = [item[0] for item in ranges]
     longest = max(item[1] - item[0] for item in ranges)
     totals = collections.Counter(item[2] for item in ranges)
@@ -274,6 +280,8 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--load-state", default="")
     parser.add_argument("--eeprom-directory", default="")
     parser.add_argument("--watch-groups", default=DEFAULT_WATCH_GROUPS)
+    parser.add_argument("--include-credited", action="store_true",
+                        help="also map the ranges a maintainer ruling credited; name their groups with --watch-groups")
     parser.add_argument("--watch-ram", action="append", default=[], help="label:address:size of fixed RAM to watch")
     parser.add_argument("--detail-limit", type=int, default=40)
     return parser.parse_args(argv)
@@ -302,7 +310,7 @@ def run(args: argparse.Namespace) -> int:
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     rom = Path("roms/baserom.us.z64").read_bytes()
-    ranges, flat_targets = load_ranges(args.map)
+    ranges, flat_targets = load_ranges(args.map, args.include_credited)
     starts = [item[0] for item in ranges]
     longest = max(item[1] - item[0] for item in ranges)
     watch_groups = set(filter(None, args.watch_groups.split(",")))
@@ -671,7 +679,7 @@ def main(argv: list[str] | None = None) -> int:
         os.makedirs(os.environ["HOME"], exist_ok=True)
     if args.summarise:
         checked_outputs(args)
-        Path(args.output).write_text(json.dumps(summarise(args.summarise, args.map), indent=1, sort_keys=True) + "\n",
+        Path(args.output).write_text(json.dumps(summarise(args.summarise, args.map, args.include_credited), indent=1, sort_keys=True) + "\n",
                                      encoding="utf-8")
         return 0
     if not args.headless and not os.environ.get("DISPLAY"):
