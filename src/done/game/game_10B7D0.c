@@ -108,7 +108,7 @@ void func_150DE458(void *arg0) {
         }
     }
     if ((state->flags & 0xFFFF7FFF) == 12) {
-        cursor = (s32 (*)[2])D_80090204 + state->kind;
+        cursor = D_80090204 + state->kind;
         for (i = 0; i < 2; i++) {
             result = func_1510D0EC((*cursor)[i], &size, 3, 0);
             func_1510D874((s32)state, result, size + result - 0x200, i * 2 + 4, i * 2 + 5);

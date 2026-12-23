@@ -655,7 +655,7 @@ Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *arg1, s16 arg2) {
                     remaining--;
                 } while (remaining != 0 && cursor != arg0->head);
             }
-            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80090E0C, 0, 0, 0, 0, 0x39, 0, 0, &flag, 0x3E);
+            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[57], 0, 0, 0, 0, 0x39, 0, 0, &flag, 0x3E);
             arg1 = func_15142B7C(arg1, 1, 0x160600);
             arg1 = func_15142C10(arg1, config->color[0], config->color[1], config->color[2], 0xFF, &flag);
             arg1 = func_15142CF0(arg1, 0, 0, 0xFF, 0xFF, 0xFF, 0, &flag);

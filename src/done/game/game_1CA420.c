@@ -529,7 +529,7 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *arg1, s16 arg2) {
                     remaining--;
                 } while (remaining != 0 && cursor != arg0->tail);
             }
-            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80090CD4, 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
+            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
             arg1 = func_15142C10(arg1, data->field40, data->field40, data->field40, 0xFF, &flag);
             arg1 = func_1513F4E4(arg1, 6, &flag);
             arg1 = func_15142B7C(arg1, 1, 0x160600);

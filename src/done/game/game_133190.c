@@ -390,7 +390,7 @@ Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
     camera = func_15144B34(arg2);
     flag = 1;
     points = func_151061EC(arg1);
-    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80090D70, 0, 0, 0, 0, 0x2C, 0, 0, &flag, 3);
+    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[44], 0, 0, 0, 0, 0x2C, 0, 0, &flag, 3);
     gdl = func_15142C10(gdl, arg1[0x58], arg1[0x59], arg1[0x5A], arg1[0x5B], &flag);
     gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
     gdl = func_1513F4E4(gdl, 0x44, &flag);

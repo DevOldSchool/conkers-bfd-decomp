@@ -736,7 +736,7 @@ u32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
         value = D_800915B0.image;
         break;
     case 3:
-        value = D_80091514;
+        value = D_80091514.image;
         break;
     case 1:
         value = 0;
@@ -1190,14 +1190,12 @@ u8 func_15143E94(s32 arg0, s32 arg1) {
     return success;
 }
 
-/* frames of D_80090B60[0]; the code addresses it by its own symbol */
-
 s32 func_1514401C(u8 arg0, s32 *arg1, s32 *arg2, u8 arg3) {
     s32 boundary;
     s32 result = 0;
     u8 w;
 
-    w = D_80090B64[arg0 * sizeof(TextureSource)];
+    w = D_80090B60[arg0].frames;
     boundary = (w << 16) - 1;
     *arg2 += *arg1 * D_800BE9E4;
     if (boundary < *arg2) {

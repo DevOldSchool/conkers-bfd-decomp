@@ -1196,6 +1196,8 @@ SECTIONS
     .game_rodata_data_800A5E60 0x800A5E60 (INFO) : SUBALIGN(4) { *game_data_800A5E60.o(.rodata) }
     /* Data-only file, original file unknown: docs/evidence/data-layout/game_data_files.md. */
     .game_rodata_data_800AB310 0x800AB310 (INFO) : SUBALIGN(4) { *game_data_800AB310.o(.rodata) }
+    /* Data-only file, original file unknown: texture ids and texture records. docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_80090150_data 0x80090150 (INFO) : SUBALIGN(4) { *game_data_80090150.o(.data) }
 }
 __game_rodata_b4080_0_base = ADDR(.game_rodata_b4080_0);
 __game_rodata_b4080_4_base = ADDR(.game_rodata_b4080_4) - 0x4;
@@ -2285,3 +2287,5 @@ ASSERT(SIZEOF(.game_rodata_111670) == 0x10, "game_111670 whole .rodata section c
 ASSERT(SIZEOF(.game_rodata_111a00) == 0x100, "game_111A00 whole .rodata section changed")
 ASSERT(SIZEOF(.game_rodata_156160) == 0x40, "game_156160 whole .rodata section changed")
 ASSERT(SIZEOF(.game_rodata_156d70) == 0x10, "game_156D70 whole .rodata section changed")
+ASSERT(SIZEOF(.game_rodata_data_80090150_data) == 0x1810, "game_data_80090150 .data extent changed")
+__game_rodata_data_80090150_data_payload_size = 0x1804;

@@ -517,7 +517,7 @@ Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
     func_15143134(&D_800AAF74.x, &end.x, owner->unk_1D4 + (D_800AAF80[state->index] << 6));
     pos = func_15144B34(arg2);
     gdl = func_15142B7C(gdl, 0x200005, 0x60600);
-    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80091154, 0, 0, 0, 0, 0x7F, 0, 0, &changed, 3);
+    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[127], 0, 0, 0, 0, 0x7F, 0, 0, &changed, 3);
     gdl = func_1513F4E4(gdl, 0x3B, &changed);
     gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, state->alpha, &changed);
     gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);

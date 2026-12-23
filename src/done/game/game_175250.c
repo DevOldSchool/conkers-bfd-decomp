@@ -150,7 +150,7 @@ Gfx *func_1514803C(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
             points = arg0->points;
             texture = func_1514306C(0, motion->texture, 0, 2);
             if (texture != D_800DD1B0) {
-                D_800915A4 = D_80091564[motion->texture];
+                D_800915A4.image = D_80091564[motion->texture];
                 arg1 = (Gfx *)func_150950D4(arg1, &D_800915A4, 0, 0, 0, 0, 2, 0x100, 0x100, (motion->flags & 0x80) ? 0x3E : 3);
                 D_800DD1B0 = texture;
             }

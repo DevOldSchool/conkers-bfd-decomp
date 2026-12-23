@@ -511,7 +511,7 @@ Gfx *func_15090630(Gfx *dl) {
     for (i = 0; i < 6; i++) {
         if (D_800D2460[i].state == 1 || D_800D2460[i].state == 2) {
             if (first != 0) {
-                func_1510D0EC(D_80091840, &loaded, 3, 0);
+                func_1510D0EC(D_80091840.image.id, &loaded, 3, 0);
                 first = 0;
                 dl = (Gfx *)func_15094F70((s32)dl, &D_800903D4,
                                           0, &sprite, 0, 0, 0, 2, 3);
@@ -677,31 +677,31 @@ void func_1509093C(void) {
         out[i].v.ob[2] = base[i].pos[2] + ((f32)target[i].pos[2] - base[i].pos[2]) * blend;
     }
     if (level < 480) {
-        id = D_8009026E;
+        id = D_8009026C;
         D_800D24C8.resources[3] = id;
         D_800D24C8.resources[2] = id;
-        id = D_8009025A;
+        id = D_80090258;
         D_800D24C8.resources[1] = id;
         D_800D24C8.resources[0] = id;
     } else if (level < 960) {
-        id = D_80090272;
+        id = D_80090270;
         D_800D24C8.resources[3] = id;
         D_800D24C8.resources[2] = id;
-        id = D_8009025A;
+        id = D_80090258;
         D_800D24C8.resources[1] = id;
         D_800D24C8.resources[0] = id;
     } else if (level < 1200) {
-        id = D_80090272;
+        id = D_80090270;
         D_800D24C8.resources[3] = id;
         D_800D24C8.resources[2] = id;
-        id = D_80090266;
+        id = D_80090264;
         D_800D24C8.resources[1] = id;
         D_800D24C8.resources[0] = id;
     } else {
-        id = D_80090272;
+        id = D_80090270;
         D_800D24C8.resources[3] = id;
         D_800D24C8.resources[2] = id;
-        id = D_80090262;
+        id = D_80090260;
         D_800D24C8.resources[1] = id;
         D_800D24C8.resources[0] = id;
     }

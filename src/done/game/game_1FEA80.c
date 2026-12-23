@@ -330,7 +330,7 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
         return arg1;
     }
     flag = 1;
-    arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80091430, 0, 0, 0, 0, 0xBC, 0, 0, &flag, 3);
+    arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[188], 0, 0, 0, 0, 0xBC, 0, 0, &flag, 3);
     arg1 = func_15142B7C(arg1, 0x220005, 0x1D0600);
     arg1 = func_1513F4E4(arg1, 0x4C, &flag);
     arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);

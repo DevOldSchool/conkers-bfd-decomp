@@ -118,7 +118,7 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     } else {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
     }
-    arg0 = (Game63A20Command *)func_15094F70((s32)arg0, (TextureSource *)D_800903BC, 0, NULL, 0, 0, 0, 2, 3);
+    arg0 = (Game63A20Command *)func_15094F70((s32)arg0, &D_800903BC, 0, NULL, 0, 0, 0, 2, 3);
     { Game63A20Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_80089470; }
     { Game63A20Command *command = arg0++; command->w0 = 0x01001002; command->w1 = (u32)D_800C3FC0[arg1]; }
     { Game63A20Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)(transform + 0x100); }

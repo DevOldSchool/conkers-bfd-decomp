@@ -131,8 +131,8 @@ void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 void func_1500E8C0(void) {
-    func_15195AA8(D_800B0E00[0], D_800902E8, 0, -1, 0, 0, 0, -6);
-    func_15195AA8(D_800B0E04, D_800902E8, 0, -1, 0, 1, 0, -6);
+    func_15195AA8(D_800B0E00[0], D_80090298[20], 0, -1, 0, 0, 0, -6);
+    func_15195AA8(D_800B0E04, D_80090298[20], 0, -1, 0, 1, 0, -6);
     // RULE-EXCEPTION: block, descriptor is block-scoped after the two func_15195AA8 calls (tier B); at function scope, or with the calls inside the block, mtc1 $zero,$f0 at 0x1500E934 moves below the field stores and scores 885
     {
         Game3BA70Descriptor descriptor;

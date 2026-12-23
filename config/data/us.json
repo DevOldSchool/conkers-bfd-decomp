@@ -2232,6 +2232,16 @@
         }
       },
       {
+        "address": "0x80090150",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_80090150.c",
+            "src/done/game/data/game_data_80090150.c"
+          ]
+        }
+      },
+      {
         "address": "0x80091970",
         "section": ".data",
         "owner": {

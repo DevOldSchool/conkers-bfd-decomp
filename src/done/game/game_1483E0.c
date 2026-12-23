@@ -947,7 +947,7 @@ void func_1511CB44(Game1483E0Flame *arg0) {
             }
         }
         if (mode == 1) {
-            state->panel = func_15195FB0((PlacedObject *)arg0, D_800902D8, 0, 0, 0, 0, 8);
+            state->panel = func_15195FB0((PlacedObject *)arg0, D_80090298[16], 0, 0, 0, 0, 8);
         }
     }
     dst = arg0->buffers[D_800BE9C0];

@@ -2146,7 +2146,7 @@ void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
     packet.flags = 0x12;
     packet.frame = 0;
     packet.frame_rate = 0;
-    packet.texture = D_80090514;
+    packet.texture = &D_80090514;
     packet.lifetime = 300;
     do {
         speed = func_150ADA68() * preset->speed_range + preset->speed;
@@ -3180,7 +3180,7 @@ Gfx *func_1519B4B8(CharacterFlamethrowerActor *arg0, Gfx *arg1, s16 arg2) {
     }
     camera = func_15144B34(arg2);
     flag = 1;
-    arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80091064, 0, 0, 0, 0, 0x6B, 0, 0, &flag, 3);
+    arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[107], 0, 0, 0, 0, 0x6B, 0, 0, &flag, 3);
     arg1 = func_15142B7C(arg1, 0x200005, 0x1F0600);
     arg1 = func_1513F4E4(arg1, 0x4C, &flag);
     arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);

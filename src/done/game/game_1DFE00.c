@@ -90,7 +90,7 @@ Gfx *func_151B2974(Gfx *arg0, Game1DFE00Beam *arg1, s16 arg2) {
         flag = 1;
         camera = &D_800DBFF0[arg2].position;
         arg0 = func_15142B7C(arg0, 0x200005, 0x60600);
-        arg0 = (Gfx *)func_15142E24((s32)arg0, (s32)D_80090DE8, 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
+        arg0 = (Gfx *)func_15142E24((s32)arg0, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
         arg0 = func_15142C10(arg0, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
         arg0 = func_15142CF0(arg0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
         arg0 = func_1513F4E4(arg0, 0x2B, &flag);

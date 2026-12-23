@@ -346,7 +346,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *arg1, s16 arg2) {
                     } while (--remaining != 0 && cursor != arg0->head);
                 }
             }
-            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80091238, 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
+            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[146], 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
             arg1 = func_15142B7C(arg1, 1, 0x160600);
             arg1 = func_1513F4E4(arg1, 0x4D, &flag);
             arg1 = func_15142C10(arg1, settings->color24, settings->color24, settings->color24, 0xFF, &flag);

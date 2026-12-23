@@ -265,7 +265,7 @@ void func_150BF760(u8 *arg0) {
     if (D_800C35EA[0] != 1 || D_800C35E8[0] == 1) {
         func_1511B51C(arg0);
         if (*(void **)(arg0 + 0x124) == 0) {
-            *(void **)(arg0 + 0x124) = func_15195FB0((PlacedObject *)arg0, D_800902B8, 1, -1, 0, 0, -8);
+            *(void **)(arg0 + 0x124) = func_15195FB0((PlacedObject *)arg0, D_80090298[8], 1, -1, 0, 0, -8);
         }
         actor = func_15083E90(0x14);
         mode = arg0[0x73] & 3;

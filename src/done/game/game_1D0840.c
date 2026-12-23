@@ -448,7 +448,7 @@ Gfx *func_151A3BE4(u8 *arg0, Gfx *arg1, s16 arg2) {
                     } while (remaining != 0 && cursor != *(s8 *)(arg0 + 0x2E));
                 }
             }
-            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80090CD4, 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
+            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
             arg1 = func_15142B7C(arg1, 1, 0x160600);
             arg1 = func_15142C10(arg1, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
             arg1 = func_15142CF0(arg1, 0, 0, 0, 0, 0, 0, &flag);

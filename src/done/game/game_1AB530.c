@@ -228,12 +228,12 @@ s32 func_1517E4A8(s32 arg0, FlareNode *arg1, s32 arg2, s32 arg3, s32 arg4, s32 a
         D_800D2DA8 = 0xFF;
         D_800D2DA9 = 0xFF;
         D_800D2DAA = 0xFF;
-        sprite.texture = D_800903AC;
+        sprite.texture = &D_800903AC;
         sprite.red = 0;
         sprite.green = 0;
         sprite.blue = 0;
         if (D_800DDD60 == 0) {
-            arg0 = func_150950D4((s32)func_1517EA4C((union Game1AB530DisplayCommand *)arg0), D_800903AC, 0, 0, 0, 0, 2, 0x100, 0x100, 3);
+            arg0 = func_150950D4((s32)func_1517EA4C((union Game1AB530DisplayCommand *)arg0), &D_800903AC, 0, 0, 0, 0, 2, 0x100, 0x100, 3);
             D_800DDD60 = 1;
         }
         val = glow->intensity;

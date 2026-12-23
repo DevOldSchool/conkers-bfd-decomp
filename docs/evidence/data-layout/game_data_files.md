@@ -40,7 +40,7 @@ boundary itself is not changed here.
 ## What the report's reference needs
 
 The report compares each object with a reference built from the disassembly
-(`docs/objdiff.md`). For eight of these files the disassembly alone reads the
+(`docs/objdiff.md`). For nine of these files the disassembly alone reads the
 data differently from the source, so the reference is told two things. Neither
 changes an object or a linked byte.
 
@@ -62,6 +62,15 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `D_800A5E68`, `D_800A5E84`, `D_800A5EC0` | `u8[9]`, `u8[2]`, `u8[22]` | 0x9, 0x2, 0x16 | padding follows each |
 | `D_800A5FCC` | `s16[4]` | 0x8 | the file's last object; the twelve bytes up to `0x800A5FE0` are the padding of its section |
 | `D_800AB310` | `u8[13]` | 0xD | three padding bytes follow |
+| `D_80090258`, `D_80090260`, `D_80090264`, `D_8009026C`, `D_80090270` | `s32` each | 0x4 | code reads the low half of each at `+2` |
+| `D_8009025C`, `D_80090268`, `D_8009030C` | `s32` each | 0x4 | no code and no pointer names them, so the disassembly has no symbol there |
+| `D_80090298` | `s32[29]` | 0x74 | code reads twelve elements by their own addresses |
+| `D_80090324` | `s32[13]` | 0x34 | a pointer of `D_80089324` enters it at element 5 |
+| `D_80090394`, `D_800903A0`, `D_800907D4`, `D_800907E0` | `TextureSource` each | 0xC | no code and no pointer names them |
+| `D_8009055C`, `D_8009057C` | `TextureSource[1]`, `TextureSource` | 0xC | code reads the width and height by their own addresses |
+| `D_80090B60` | `TextureSource[207]` | 0x9B4 | code names 13 entries and the frames member of the first by their own addresses |
+| `D_800917BC` | `s32[7]` | 0x1C | no code and no pointer names it |
+| `D_80091948` | `TextureSource` | 0xC | the file's last object; the twelve bytes up to `0x80091960` are the padding of its section |
 
 Words that have the value of an address without being one, in
 `config/relocs/game-data-us.txt`. A byte `0x15` followed by three zero bytes
@@ -105,6 +114,7 @@ relocation.
 | `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
 | `game_data_800A3880.c` | `0x800A3880`-`0x800A3C24` | 932 | `game_15F680` | 233 `s32` bank 09 asset indices, one per model resource number |
 | `game_data_800AB310.c` | `0x800AB310`-`0x800AB31D` (placed to `0x800AB320`) | 13 | `game_1BDC20`, `game_1DD500` | particle kind by material |
+| `game_data_80090150.c` | `.data 0x80090150`-`0x80091954` (placed to `0x80091960`) | 6,148 | 74 units | 404 objects: texture id words and lists, 114 single texture records with their frame tables, the table `D_80090B60` of 207 texture records, four resolved textures |
 
 `game_data_800A3880.c`: `func_151336A8` of `game_15F680` reads
 `D_800A3880[index]` and passes the word to `func_1502B6BC` as an asset index of
@@ -426,3 +436,152 @@ They follow `game_127060`'s last table and end at its first literal
 `game_126F60` link before that unit without `.rodata`, so both tests fail as for
 `game_data_800A1290.c`. Those three units, `game_127060` or an object of its own
 could have defined the points; `game_128790` links later.
+
+`game_data_80090150.c`: the texture numbers and texture records of the whole
+game, 404 objects that fill `.data` `0x80090150`-`0x80091954` without a gap.
+Twelve zero bytes follow up to `0x80091960`. A record is a `TextureSource`
+(`include/types.h`): `func_15095060` of `game_C2350` loads its image word, takes
+it as a texture id when it is below `0x10000000` and otherwise reads
+`table[frame >> 8]` from it, and loads the width, height, format, size and
+frame count. 255 of the 321 records hold the address of such a frame table.
+The frame tables are `u32` arrays, as the `table` member is; the id lists
+whose words go to an `s32` parameter (`func_1510D0EC`, `func_15195AA8`,
+`func_15195FB0`) are `s32`. A word load does not show the sign. The four
+`ResolvedTexture` records (`include/game_objects.h`) are the form
+`func_150950D4` draws.
+
+| Range | Contents | Read by |
+| --- | --- | --- |
+| `0x80090150`-`0x800901F0` | four id lists, each ended by 0 | `game_305D0`, through its pointer table `D_80082B20` |
+| `0x800901F0`-`0x80090204` | frame table of `D_80090B60[113]` | the table's readers |
+| `0x80090204`-`0x80090230` | two rows of two ids, five ids, two ids | `game_10B7D0`, `game_50D80`, `game_5D2C0` |
+| `0x80090230`-`0x80090258` | two lists of five ids | `game_F5800`, `game_104AE0`, through `D_80088810` and `D_80088900` |
+| `0x80090258`-`0x80090274` | seven ids | `game_BC510` (five of them) |
+| `0x80090274`-`0x80090298` | nine ids | `game_122B60` |
+| `0x80090298`-`0x8009030C` | one object of 29 ids | `game_3D5C0`, `game_105760`, `game_1AC2F0` from its address; `game_3C3D0`, `game_3C6C0`, `game_EC420`, `game_5D2C0`, `game_1483E0`, `game_3D2E0`, `game_3D6F0`, `game_3F120`, `game_3BA70`, `game_3D780` by element |
+| `0x8009030C`-`0x80090324` | six ids | `game_3E460`, `game_3E5A0`, `game_3BA70` (five; the first is not read) |
+| `0x80090324`-`0x80090358` | one object of 13 ids | `game_12D7F0`, `game_10D080` from its address; `game_1478C0` through `D_80089324[23]` |
+| `0x80090358`-`0x80090818` | 64 single records with their frame tables, one resolved texture, and ten frame words of `D_80090B60` entries | `game_1944C0` (its pointer table `D_8008CA4C` names 50 of the records), `game_1AB530`, `game_63A20`, `game_109220`, `game_BC510`, `game_193430`, `game_193E50`, `game_197F20`, `game_1A7490`, `game_108E90`, `game_111A00`, `effects/characterflamethrower` |
+| `0x80090818`-`0x80090B60` | frame tables of `D_80090B60` entries | the table's readers |
+| `0x80090B60`-`0x80091514` | `TextureSource D_80090B60[207]` | with an index from data: `game_10A350`, `game_15D730`, `game_15F680`, `game_169510`, `game_16EE20`, `game_182140`, `game_1890A0`, `game_1CE2F0`, `game_1D9F10`, `game_1FA770`; one entry by a constant index: `game_1CA420`, `game_1D0840`, `game_1E37D0`, `game_1E9A30`, `game_204660`, `game_133190`, `game_1D4E00`, `game_F2820`, `game_1DFE00`, `effects/holtenrope`, `game_1CC440`, `game_1897A0`, `game_F5D80`, `game_1E26F0`, `effects/characterflamethrower`, `game_100810`, `game_1FC830`, `game_E1280`, `game_105FC0`, `game_1FEA80` |
+| `0x80091514`-`0x800915D8` | three resolved textures, 16 ids, frame tables of twelve `D_80090B60` entries | `game_16EE20`, `game_175250`, `effects/characterflamethrower`; the table's readers |
+| `0x800915D8`-`0x80091770` | 20 records with their frame tables (font icons) | `game_6EA90` |
+| `0x80091770`-`0x800917E4` | three ids, a list of 15, one id, seven ids, a list of three | `game_13AE20`; `game_1478C0` through `D_80089324` (the two lists); `game_3D2E0`, `game_139410` (the one id); the seven are not read |
+| `0x800917E4`-`0x800917EC` | frame tables of `D_80090B60[3]` and `[21]` | the table's readers |
+| `0x800917EC`-`0x80091834` | six records | `game_215960` (all six), `game_137DE0`, `game_1228D0` |
+| `0x80091834`-`0x800918DC` | 14 records | `game_1944C0` (13, through `D_8008CA4C`), `game_BC510`, `game_111A00`, `game_1CDEC0` |
+| `0x800918DC`-`0x80091954` | ten records | `game_E4070` (seven), `game_1228D0` (three) |
+
+Ownership. The block stands directly after `game_215960`'s placed `.data`
+(`0x8008FFC0`-`0x80090150`, whose last object ends at `0x80090148`) and before
+16 zero bytes at `0x80091960`, which are where the `.data` of `controller.o`
+falls in link order; `random.o`'s `.data` follows at `0x80091970`. No unit
+linked before `game_215960` can own it, and nothing after it but those two
+objects has data before `0x80091990`. Two readings fit, and the bytes do not
+decide between them:
+
+- It is the rest of `game_215960`'s `.data`. Then the two zero words at
+  `0x80090148` are variables that nothing reads, not padding: an `s32` list
+  starts at `0x80090150`, and nothing inside one object would put eight bytes
+  of padding before it.
+- It is one or several objects that hold only data, linked after
+  `game_215960` and before the SDK objects. Then the two zero words are
+  `game_215960`'s padding and the twelve bytes at `0x80091954` this block's. An
+  object starts on a 16-byte address, and 97 of the 404 objects do; a boundary
+  at one of them needs no padding, so nothing shows or excludes it, except
+  inside `D_80090298`, `D_80090324` and `D_80090B60`, which are one object each.
+
+Nothing shows a boundary inside the block. Every zero byte that precedes a
+16-byte address in it is a member a reader uses (the 0 that ends a list, the
+size member of a record, the low byte of an id), so none is padding. The parts
+refer to each other in both directions: `D_80090B60` holds the addresses of
+frame words before and after itself, and `D_8008CA4C` names records on both
+sides of it. That is allowed between objects too. `game_215960` takes the
+addresses of six records (`func_151EBB50`, `func_151EC1F0`, `func_151ED09C`,
+each for `func_151ED430`) and reads nothing else of the block, 72 of its 6,148
+bytes, and it keeps a copy of the ten digit ids of its own (`D_80090074`) that
+the block holds as the frame words of `D_80090B60[196]` to `[205]`. An address
+taken with `lui`/`addiu` looks the same for a global of the same file and for
+one of another, so these reads name no owner. The file is one file because the
+range is one run; it is not a claim that the bytes were one object.
+
+What the readers' code decides. In most readers a word read by its own address
+compiles the same as a variable and as an array element with a constant index,
+so the id words and lists before `0x80090358` are split where the readers name
+them. Four cases are decided:
+
+- `D_80090298` and `D_80090324` are one object each: units load the object's
+  address into a register and read at offsets (`game_3D5C0`, `game_105760`,
+  `game_1AC2F0`; `game_12D7F0`, `game_10D080`), which IDO does only inside one
+  variable.
+- `D_80090258` to `D_80090270` are seven `s32` variables. `func_1509093C` of
+  `game_BC510` loads the low halves of five of them (`lhu` at `+2`) into a `u16`.
+  Written as elements of one array (`D_80090258[5]`, with or without a `(u16)`
+  cast, or through a `u16` pointer) the function compiles to other code than
+  the ROM's; written as variables (`id = D_8009026C`) it gives the ROM's bytes.
+  The type stays `s32` by the zero high halves and the neighbouring lists;
+  `u16` pairs would be read the same way.
+- `D_8009055C` is an array of one record. `game_197F20` reads its width and
+  height 13 times in three functions. Written `D_8009055C.width`, six of the
+  reads (four in `func_1516B6BC`, two in `func_1516CC58`) compile to other code
+  than the ROM's; written as reads of an array element, `D_8009055C[0].width`,
+  all 13 give the ROM's bytes. `D_8009057C`, read beside it, is a plain record:
+  declared as an array of one, its read in `func_1516D0CC` compiles to other
+  code.
+
+Counts that rest on fit, 348 bytes. The type comes from a reader; the count is
+the space up to the next object:
+
+- `D_80090204`, `s32[2][2]`: two ids of a row are read; two rows fit, and
+  `game_10B7D0` does not bound the row.
+- `D_80090214`, `s32[5]`: the index comes from data (`game_50D80`).
+- `D_800909A0`, `D_800909A8`, `D_800909AC`, `D_800909B0`, `D_800909B4`,
+  `u32[1]` each: `D_80090B60[95]` to `[99]` have three frames and point at
+  these words, four or eight bytes apart, so their frames run across the
+  words after them, which entries 128, 100 and 114 point at too. The nine words
+  `0x800909A0`-`0x800909C4` are split at every word an entry points at.
+- `D_80090B60[189]` to `[206]`, 216 bytes: the table has 207 entries by exact
+  fit up to `D_80091514` and by the record form. Readers with an index from
+  data have no bound, and the highest constant index is 188. The 18 frame
+  words `0x80090B18`-`0x80090B60` that those entries point at are reached
+  only through them.
+- `D_80091564`, `s32[16]`, and `D_80091770`, `s32[3]`: the indices come from
+  data.
+
+Frame tables have the count of the frames member of their record, which is
+also the space up to the next table everywhere but in the five words above
+and in four font icon tables: `D_800916AC`, `D_800916C8`, `D_800916E4` and
+`D_80091700` say three frames, but `func_150417AC` of `game_6EA90` asks for
+frame `(D_800CBD4E >> 8) & 3`, so their tables have four words. The first nine
+font icons have a frames member of 0 and are drawn with frame 0.
+`D_80090B60[55]` holds a texture id in place of a table, and entry 94 has an
+image word of 0 and 22 frames; nothing names that entry.
+
+Bytes no code reads, 156. They are defined, as their form shows them, because
+they lie inside the run:
+
+| Address | Bytes | What |
+| --- | ---: | --- |
+| `0x8009025C`, `0x80090268` | 8 | two of the seven ids at `0x80090258` |
+| `0x80090298`, `0x800902E0`, `0x800902F0`-`0x800902FC` | 20 | elements 0, 18, 22, 23 and 24 of `D_80090298`, inside a proven object |
+| `0x8009030C` | 4 | one id before `D_80090310` |
+| `0x80090394`, `0x800903A0` | 24 | two records that no instruction and no data word names; the first has the bytes of `D_800903D4` |
+| `0x800907AC`-`0x800907EC` | 64 | two records of five frames and their frame tables; the same ten ids are the frame tables of `D_80090B60[102]` and `[103]` |
+| `0x80091518`-`0x80091520` | 8 | the members of `D_80091514` after its image word, which `func_1514306C` of `game_16EE20` reads |
+| `0x800917BC`-`0x800917D8` | 28 | seven ids that continue the number of `D_800917B8` (`0x14D` to `0x153`) |
+
+The other 5,644 bytes have type and count from a reader. Not traced further:
+the records that a unit only stores in an effect or particle descriptor
+(`game_E4070`, `game_1228D0`, `game_137DE0`, `game_109220`, `game_111A00`,
+`game_1CDEC0`, `game_108E90`, `effects/characterflamethrower`, `game_1CE2F0`)
+are `TextureSource` by their 12-byte form and by the effect systems' own
+members, not by a traced draw call; and the twelve zero bytes after
+`D_80091948` are taken as padding, though they are also the size of one more
+all-zero record that nothing reads.
+
+`include/globals.h` declared 136 of the objects, 105 of them with a
+placeholder type, and 33 names for addresses inside an object. The
+declarations now have the types of the definitions, and the 33 names are
+gone: their readers name the object (`D_80090298[8]`, `&D_80090B60[31]`,
+`D_80090B60[i].frames`, `*D_80090B60[67].image.table`, `D_8009057C.width`). All 74
+readers compile to the ROM's code.

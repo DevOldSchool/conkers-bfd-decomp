@@ -197,7 +197,7 @@ Gfx *func_1515C6F4(TrailEffect *arg0, Gfx *gdl, s16 viewport) {
             func_151442FC(&red2, &green2, &blue2, &alpha2, settings->red, settings->green, settings->blue,
                           settings->intensity, settings->red2, settings->green2, settings->blue2,
                           settings->alpha, settings->blend, settings->alphaMode);
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80090E78, 0, 0, 0, 0, 0x42, 0, 0, &changed, 0x3E);
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[66], 0, 0, 0, 0, 0x42, 0, 0, &changed, 0x3E);
             gdl = func_1513F4E4(gdl, settings->combineMode, &changed);
             gdl = func_15142B7C(gdl, settings->geometry, settings->geometryMask);
             gdl = func_15142CF0(gdl, 0, 0, red, green, blue, alpha, &changed);

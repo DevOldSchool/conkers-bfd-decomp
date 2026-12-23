@@ -191,7 +191,7 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
         emit.flags34 = 0x120;
         emit.flags = 0xC0001;
         emit.fieldC = 0;
-        emit.data = D_80090D34;
+        emit.data = &D_80090B60[39];
         emit.field16 = 0;
         emit.field20 = 0;
         emit.field18 = 0;
@@ -368,7 +368,7 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
         emit.flags34 = 0x120;
         emit.flags = 0xC0001;
         emit.fieldC = 0;
-        emit.data = D_80090D34;
+        emit.data = &D_80090B60[39];
         emit.field16 = 0;
         emit.field20 = 0;
         emit.field18 = 0;
@@ -503,7 +503,7 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
         emit.flags34 = 0x120;
         emit.flags = 0xC0001;
         emit.fieldC = 0;
-        emit.data = D_80090D34;
+        emit.data = &D_80090B60[39];
         emit.field16 = 0;
         emit.field20 = 0;
         emit.field18 = 0;

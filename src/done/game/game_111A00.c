@@ -371,17 +371,17 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     base = (f32)D_800A1110[arg4][1] * 95.0f * 0.00390625f;
     range = (f32)D_800A1110[arg4][1] * 130.0f * 0.00390625f;
     if (arg3 == 0x11) {
-        packet.data = D_8009187C;
+        packet.data = &D_8009187C;
     } else if (arg3 == 0xA) {
-        packet.data = D_800918A0;
+        packet.data = &D_800918A0;
     } else if (arg3 == 4 || arg3 == 9) {
-        packet.data = D_800918A0;
+        packet.data = &D_800918A0;
     } else if (arg3 == 8) {
-        packet.data = D_80090520;
+        packet.data = &D_80090520;
         base = 180.0f;
         range = 200.0f;
     } else {
-        packet.data = D_800918AC;
+        packet.data = &D_800918AC;
     }
     if (arg4 == 2) {
         doubled = 1;
