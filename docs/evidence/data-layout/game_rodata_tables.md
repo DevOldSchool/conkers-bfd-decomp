@@ -53,6 +53,10 @@ object. The absence of such a gap proves nothing: some objects are packed on
 | `game_1BF090` | `0x800A8030`-`0x800A8160` | 184 new | offset, colour, size, life and speed parameters of four effect kinds, then the literals it already owned |
 | `game_1F3780` | `0x800AAB00`-`0x800AAC24` | 248 new | two matrix offsets, five pairs of attachment points, ten points no code reads, then the literals it already owned |
 | `game_68C70` | `0x800986F0`-`0x80098860` | 326 new | segment lengths, damping, bend limits, three curves, two id lists, then the literals it already owned |
+| `game_12C1E0` | `0x800A2050`-`0x800A2130` | 192 new | four attachment points and six trail points for each of two variants, then the literals it already owned |
+| `game_13D350` | `0x800A2DA0`-`0x800A2F48` | 96 new | size and corner coordinates of six panels, then the switch tables and literals it already owned |
+| `game_179F30` | `0x800A58A0`-`0x800A5E60` | 268 new | two attachment points and two beam ends, five `Charactereffect` names, seven more points and beam ends, one more name, then the switch tables and literals it already owned |
+| `game_1E6260` | `0x800AA4E0`-`0x800AA568` | 96 new | position and scale of six effect sites, then the literals it already owned |
 
 `game_305D0`: `func_15003570` walks `D_80091D20` with `i < 0x1E52` and adds each
 size to the ROM address `D_1A37E0`. The assets are packed at byte addresses; for an
@@ -93,3 +97,7 @@ which suggests one original source file; no merge is proposed here.
 
 `characterflamethrower`: only this unit reads the extent. The strings name its own source
 file, `../Effects/CharacterFlameThrower/characterflamethrower.c`.
+
+`game_179F30`: the strings are arguments of `func_1518D1C0` calls in this unit. Four
+points precede every string and seven stand between the fifth and the last, where
+the source order of the functions that use them puts them.

@@ -7,6 +7,32 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dispatch_position_groups.md
  */
 
+/* Four attachment points, then six trail points for each of two variants.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800A2050 = { 9.574001f, -124.071396f, 91.0238f };
+const Vec3f D_800A205C = { 9.679999f, -7.0199966f, 24.842f };
+const Vec3f D_800A2068 = { 1.4242005f, -6.4357996f, 24.477999f };
+const Vec3f D_800A2074 = { -14.875598f, -6.4357996f, 24.477999f };
+const Vec3f D_800A2080[2][6] = {
+    {
+        { 18.3144f, -117.26579f, 118.493004f },
+        { 37.2402f, -128.4044f, 100.6656f },
+        { 28.5f, -142.65921f, 77.855f },
+        { 0.83379984f, -145.7742f, 72.8662f },
+        { -18.092197f, -134.63681f, 90.691605f },
+        { -9.351802f, -120.382f, 113.504f },
+    },
+    {
+        { 26.1992f, -119.3948f, 115.084f },
+        { 37.7034f, -133.0874f, 93.1714f },
+        { 21.0788f, -145.2132f, 73.766f },
+        { -7.0510006f, -143.6464f, 76.2732f },
+        { -18.555199f, -129.954f, 98.186005f },
+        { -1.9301987f, -117.827995f, 117.5914f },
+    },
+};
+
 f32 func_150ADA68(void);
 s32 func_150FF288(void *);
 void func_150FF2AC(void *, void *, void *, void *);
@@ -91,7 +117,7 @@ extern s32 func_1503195C(void *arg0, s32 arg1, s32 arg2);
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 
 void func_150FEFD0(struct127 *arg0, s16 arg1, Vec3f *arg2) {
-    u8 *sp34;
+    const Vec3f *sp34;
     Vec3f *sp30;
     s32 result;
 
@@ -291,7 +317,7 @@ typedef struct Game12C1E0InputPointers {
 s32 func_150FF6E0(Vec3f *arg0, void *arg1, Vec3f *arg2, Vec3f *arg3,
                   void *arg4, void *arg5, s32 arg6) {
     u8 variant;
-    void *input[10];
+    const void *input[10];
     void *output[10];
     u8 index;
 
@@ -308,7 +334,7 @@ s32 func_150FF6E0(Vec3f *arg0, void *arg1, Vec3f *arg2, Vec3f *arg3,
     output[1] = arg2;
     output[2] = arg3;
     output[3] = arg4;
-    if (func_1514654C(arg5, arg6, 0, input, output, 0xA) != 0) {
+    if (func_1514654C(arg5, arg6, 0, (void **)input, output, 0xA) != 0) {
         arg3->x -= arg2->x;
         arg3->y -= arg2->y;
         arg3->z -= arg2->z;

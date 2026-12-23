@@ -609,7 +609,17 @@ typedef struct Game13D350Panel {
 
 void func_150A7790(void *, s32);
 Game13D350Command *func_15110CFC(Game13D350Command *, Vtx **, s32, s32, s32, u32, u32, u32, u32, f32, f32, f32, u8, f32 *, s32, s32 *, s32 *, Game13D350Tile *, s32 *, u8 *, u8 *, s16 *, u8 *, u8 *, s32);
-extern Game13D350Panel D_800A2DA0[];
+/* Size and corner coordinates of the six panels.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+static const Game13D350Panel D_800A2DA0[6] = {
+    { 360, 360, -180, 180, -180, 180, -180, -180 },
+    { 360, 360, -180, 180, -180, -180, -180, 180 },
+    { 360, 360, -180, 180, 180, 180, -180, 180 },
+    { 360, 360, 180, 180, -180, 180, -180, 180 },
+    { 360, 360, -180, 180, 180, 180, 180, -180 },
+    { 360, 360, -180, -180, 180, 180, -180, -180 },
+};
 
 struct Game13D350Command *func_15111AF4(struct Game13D350Command *, f32, f32, f32, f32, f32, f32, s32);
 void func_150F9AB0(void *, s32, s32, s32, f32, f32, f32);
@@ -650,7 +660,7 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
     s32 start;
     s32 kind;
     s32 slot;
-    Game13D350Panel *panel;
+    const Game13D350Panel *panel;
     s32 *textures;
     f32 sp184[16];
     f32 sp144[16];

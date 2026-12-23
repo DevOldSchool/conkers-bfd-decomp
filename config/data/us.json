@@ -4306,7 +4306,7 @@
         }
       },
       {
-        "address": "0x800A2110",
+        "address": "0x800A2050",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4476,7 +4476,7 @@
         }
       },
       {
-        "address": "0x800A2E00",
+        "address": "0x800A2DA0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5036,7 +5036,7 @@
         }
       },
       {
-        "address": "0x800A59AC",
+        "address": "0x800A58A0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5726,7 +5726,7 @@
         }
       },
       {
-        "address": "0x800AA540",
+        "address": "0x800AA4E0",
         "section": ".rodata",
         "owner": {
           "sources": [
