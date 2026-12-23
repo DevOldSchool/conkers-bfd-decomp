@@ -72,6 +72,18 @@ object. For such a unit:
 - the manifest entry stays, as the contract of the focused proof (`finish`)
   and as the record of ownership.
 
+Since 2026-12-24 every unit of the manifest is linked this way. The same holds
+for three jump-table pools (`init_2E50`, `init_49E0`, `init_11FA0` `.rodata`) and
+for the data of two maintained assembly files (`init_6240.s` `.rodata`,
+`init_71D0.s` `.data`), which the manifest does not list: the map names their
+objects, and `scripts/data_boundaries.py` reads their ownership from the map.
+`config/main/us-rodata.ld` and `scripts/verify_main_rodata.py`, which placed and
+compared those five sections as copies, are removed; the ROM comparison
+replaces the address, extent and byte checks of that verifier. The only
+extracted initialized data left in the main link is `0x2C930` (48 bytes without
+an owner). Private `.bss` keeps its placement scripts, because `.bss` is not in
+the ROM.
+
 A wrong initializer now fails the build at `build mismatch: conker.us.z64`.
 Section alignment comes from the objects (16 for IDO) and the entries'
 addresses; nothing is added to make the image tile.

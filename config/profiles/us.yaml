@@ -236,7 +236,7 @@ segments:
       - {start: 0x2AB90, type: .data, name: done/main/init_39C0}
       - {start: 0x2AC30, type: .data, name: done/main/init_3C40}
       - {start: 0x2AC50, type: .data, name: done/main/init_49E0}
-      - [0x2AC70, data]
+      - {start: 0x2AC70, type: .data, name: 71D0}
       - {start: 0x2AE40, type: .data, name: done/main/init_8F90}
       - {start: 0x2B070, type: .data, name: done/main/init_B1B0}
       - {start: 0x2BA10, type: .data, name: done/main/init_11FA0}
@@ -259,12 +259,14 @@ segments:
       - {start: 0x2BF20, type: lib, name: libultrare, object: xldtob, section: .rodata, linker_section_order: .data}
       # Keep the original input rodata at its reviewed position among data.
       - {start: 0x2BF80, type: lib, name: libultrare, object: xprintf, section: .rodata, linker_section_order: .data}
-      - [0x2C080, data]
+      - {start: 0x2C080, type: .rodata, name: done/main/init_2E50, linker_section_order: .data}
+      - {start: 0x2C0A0, type: .rodata, name: done/main/init_49E0, linker_section_order: .data}
+      - {start: 0x2C0C0, type: .rodata, name: 6240, linker_section_order: .data}
       - [0x2C1B0, lib, libultrare, exceptasm_data, .data]
       - {start: 0x2C200, type: .rodata, name: done/main/init_A420, linker_section_order: .data}
       - {start: 0x2C220, type: .rodata, name: done/main/init_B1B0, linker_section_order: .data}
       - {start: 0x2C240, type: .rodata, name: done/main/init_EB00, linker_section_order: .data}
-      - [0x2C410, data]
+      - {start: 0x2C410, type: .rodata, name: done/main/init_11FA0, linker_section_order: .data}
       - [0x2C450, lib, libultrare, osc, .rodata]
       - [0x2C460, lib, libultrare, n_csplayer, .rodata]
       - [0x2C6B0, lib, libultrare, n_sndplayer, .rodata]

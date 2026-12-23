@@ -101,7 +101,6 @@ MATCHING_SCRIPTS = frozenset({
     "type_audit",
     "verify_debugger_rodata",
     "verify_game_rodata",
-    "verify_main_rodata",
     "verify_main_sched_bss",
     "verify_main_vi_bss",
 })

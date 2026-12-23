@@ -357,9 +357,9 @@ class MaintainedAssemblyProofTests(unittest.TestCase):
             original.prepare_candidate({'source': 'src/debugger/tlb.c'}, Path(tmp), Path(tmp) / 'report')
 
 class MainOwnDataPlacementTests(unittest.TestCase):
-    """A main unit's own data is admitted only at the address the link script reviews."""
+    """A main unit's own data is admitted only at the address the canonical map links it at."""
 
-    def test_placements_are_read_from_the_checked_in_link_script(self):
+    def test_placements_are_read_from_the_canonical_map(self):
         self.assertEqual(original.own_data_placement(ROOT, {'overlay': 'main', 'start': 0x6240}),
                          {'.rodata': 0x8002C0C0})
         self.assertEqual(original.own_data_placement(ROOT, {'overlay': 'main', 'start': 0x71D0}),
@@ -371,10 +371,11 @@ class MainOwnDataPlacementTests(unittest.TestCase):
     def test_other_objects_and_sections_are_not_picked_up(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            (root / 'config/main').mkdir(parents=True)
-            (root / 'config/main/us-rodata.ld').write_text(
-                '.main_rodata_asm_16240 0x8002C000 (INFO) : SUBALIGN(4) { *16240.o(.rodata) }\n'
-                '.main_rodata_init_6240 0x8002C100 (INFO) : SUBALIGN(4) { *init_6240.o(.rodata) }\n')
+            (root / 'config/profiles').mkdir(parents=True)
+            (root / 'config/profiles/us.yaml').write_text(
+                '      - {start: 0x2C000, type: .rodata, name: 16240, linker_section_order: .data}\n'
+                '      - {start: 0x2C100, type: .rodata, name: done/main/init_6240}\n'
+                '      - [0x6240, asm]\n')
             self.assertEqual(original.own_data_placement(root, {'overlay': 'main', 'start': 0x6240}), {})
             self.assertEqual(original.own_data_placement(root, {'overlay': 'main', 'start': 0x16240}),
                              {'.rodata': 0x8002C000})

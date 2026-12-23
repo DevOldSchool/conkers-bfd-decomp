@@ -114,13 +114,38 @@ def main_image(root: Path, rom: bytes) -> tuple[bytes, int, list[dict]]:
                       'kind': 'sdk_placement', 'archive': entry['name'],
                       'member': entry['object'] + '.o', 'input': entry['section'],
                       'evidence_reference': 'config/profiles/us.yaml'})
+    private = set()
     for unit in main_private_data.mappings(root):
         for section in unit['sections']:
             main_private_data.expected_data(section, rom)
             address = int(section['vram'], 0)
+            private.add(address)
             owned.append({'start': address, 'end': address + section['size'],
                           'kind': 'private_section', 'sources': unit['sources'],
-                          'input': section['input'], 'evidence_reference': unit['evidence_reference']})
+                          'input': section['input'], 'evidence_reference': unit['evidence_reference'],
+                          **({'linker_mode': 'allocated'} if unit.get('linked') else {})})
+    # A section the map links from a unit's own object, and no manifest entry
+    # records: a jump-table pool of a C unit, or the data of a maintained
+    # assembly file (named by its ROM offset, as the map names its object).
+    for index, entry in enumerate(entries):
+        if entry.get('type') not in ('.data', '.rodata') or not start <= entry['start'] < end:
+            continue
+        address = 0x80000000 + entry['start']
+        if address in private:
+            continue
+        name, section = str(entry.get('name', '')), entry['type']
+        if re.fullmatch(r'done/main/\w+', name):
+            source = 'src/' + name + '.c'
+        elif re.fullmatch(r'[0-9A-F]+', name):
+            source = f'src/main/init_{name}.s'
+        else:
+            raise ValueError('unsupported main source data owner')
+        stop = next(e['start'] for e in entries[index + 1:] if e['start'] > entry['start'])
+        owned.append({'start': address, 'end': 0x80000000 + stop, 'kind': 'source_placement',
+                      'input': section, 'input_selector': '*' + object_stem(source) + '.o(' + section + ')',
+                      'source': source, 'output': '.main', 'linker_mode': 'allocated',
+                      'emitted_size': stop - entry['start'], 'compiler_padding_bytes': 0,
+                      'evidence_reference': 'config/profiles/us.yaml'})
     return rom[start:end], 0x80000000 + start, owned
 
 
@@ -257,6 +282,8 @@ def audit(root: Path = ROOT) -> dict:
         if overlay == 'game':
             paths.append('config/game/us-sdk.ld')
         for path in paths:
+            if not (root / path).is_file():
+                continue  # main links its data from the units' own sections
             for mapping in external_mappings((root / path).read_text(), path):
                 if mapping['input'] in ('.bss', '.sbss'):
                     excluded.append({**mapping, 'consumer_overlay': overlay, 'reason': 'BSS excluded'})

@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -228,7 +229,7 @@ class CheckedManifestTests(unittest.TestCase):
         # Run without a ROM in public CI and GAME-only verify-batch. A new
         # linker placement must not silently omit its ownership record.
         document = json.loads((ROOT / 'config/data/us.json').read_text())
-        for overlay in ('main', 'game', 'debugger'):
+        for overlay in ('game', 'debugger'):
             path = f'config/{overlay}/us-rodata.ld'
             owners = {(int(record['address'], 16), record['section']): record['owner']
                       for record in document['owners'][overlay]}
@@ -244,6 +245,26 @@ class CheckedManifestTests(unittest.TestCase):
                         self.assertEqual('*' + data.object_stem(source) + '.o(' + key[1] + ')',
                                          mapping['input_selector'])
                     data.active_source(ROOT, sources)
+
+    def test_main_data_linked_from_units_has_matching_source_owners(self):
+        # Main links its data from the units' own sections in the canonical
+        # map; there is no INFO script for it. Every such entry needs an owner
+        # whose object is the one the entry names. Runs without a ROM.
+        self.assertFalse((ROOT / 'config/main/us-rodata.ld').exists())
+        document = json.loads((ROOT / 'config/data/us.json').read_text())
+        owners = {(int(record['address'], 16), record['section']): record['owner']
+                  for record in document['owners']['main']}
+        text = (ROOT / 'config/profiles/us.yaml').read_text()
+        rows = re.findall(r'^\s*-\s*\{start:\s*(0x2[0-9A-F]{4}),\s*type:\s*(\.(?:data|rodata)),\s*name:\s*([\w/]+)',
+                          text, re.M)
+        self.assertGreaterEqual(len(rows), 18)
+        for start, section, name in rows:
+            key = (0x80000000 + int(start, 16), section)
+            with self.subTest(start=start, section=section, name=name):
+                self.assertIn(key, owners, 'linked data needs a data owner')
+                for source in owners[key]['sources']:
+                    self.assertEqual(data.object_stem(source), Path(name).name)
+                data.active_source(ROOT, owners[key]['sources'])
 
     def test_maintained_main_assembly_is_linked_under_its_rom_offset(self):
         self.assertEqual(data.object_stem('src/main/init_6240.s'), '6240')
