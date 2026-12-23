@@ -213,3 +213,34 @@ unreachable instructions.
 
 Ruling needed: a named unreferenced program pinned to entries 40 and 119, and a named
 unlinked action record pinned to entry 21. The codec refuses both today.
+
+## bank 16 title residue (3,297 bytes)
+
+Result: **a rule for all 157 ranges, with one typed constant.**
+
+- 151 ranges are identical. Each is bytes 12..32 of an ID3v1 tag whose title is
+  `untitled` followed by NUL; all 151 tags are identical over their 128 bytes.
+- The six mirrored ranges (entries 21, 212, 219, 221, 302, 313) are the exact byte
+  reversal, and the accepted block-residue rule already produces them:
+  `mp3_residue_codec.sources` maps each onto tag offsets 32..12 of the same stream. They
+  depend on where the stream ends in the 1,020-byte grid, not on the title. If the 151
+  were regenerated the six would follow without new code.
+- Bytes 11..20 of the residue equal the first ten characters of the tag's own artist
+  field. Because the tags are identical this is one comparison, not 151.
+- Bytes 0..10 are the literal ` /c:"" /a:"`, which occurs nowhere else in the ROM,
+  the decoded code and data, the banks or the flats.
+
+So the 30-byte title field reads as 30 characters of a tagging command line: the title,
+its closing quote overwritten by NUL, then the comment and artist options up to the
+field end. The five other tagged streams (118, 119, 141, 142, 175) are space-padded and
+carry no residue. No tool with `/t:`, `/a:` and `/c:` switches was identified.
+
+The rule `remainder = (K + artist)[:30 - len(title) - 1]` reproduces 157 of 157, but only
+with K as a typed 11-byte constant. Nothing reads the bytes: `mp3main_read_frame` stops
+at the tag. In the play run seven residues were loaded with their stream buffers, and
+no load and no `bcopy` covered them ([run-time reads](us_unreconstructed_runtime_reads.md)).
+
+Review: survives.
+
+Ruling needed: a typed argument-template constant, the same kind of exception as RULING
+4's fill character.

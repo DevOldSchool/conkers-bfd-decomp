@@ -59,6 +59,12 @@
         "evidence": "control-flow audit of 1,054 map-located programs with 32 branching opcodes reaches neither 688..744 of entries 40/119 nor the 24 bytes of entry 21; those 24 bytes equal the action tables of entries 7, 8 and 10",
         "needs": "a named unreferenced program (40, 119) and a named unlinked action record (21)"
       },
+      "bank16-title-rule": {
+        "result": "derivation with one typed constant",
+        "bytes": 3297,
+        "evidence": "151 identical ranges at tag offsets 12..32; bytes 11..20 equal the artist prefix; the six mirrored ranges are produced by mp3_residue_codec.sources",
+        "needs": "a typed 11-byte argument-template constant"
+      },
       "bank15-header": {
         "result": "documented negative",
         "runtime": "all 335 ranges loaded and watched in 67 scenes; 1,213,882 reads of other header bytes, 0 of these"
