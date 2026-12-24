@@ -22,10 +22,10 @@ void func_150DA484(struct TrailEffect *);
 void func_100111C8(s32 arg0, u16 arg1);
 void func_15145740(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4);
 
-void func_150D8B10(void *arg0, void *arg1) {
-    *(f32 *)((u8 *)arg1 + 0) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)arg1 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 0x18) + 20.0f);
-    *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
+void func_150D8B10(struct127 *arg0, Vec3f *arg1) {
+    arg1->x = arg0->x_position;
+    arg1->y = (arg0->y_position + 20.0f);
+    arg1->z = arg0->z_position;
 }
 
 void func_150D8B3C(void *arg0, void *arg1) {
@@ -120,12 +120,12 @@ void func_150D8D84(Vec3f *arg0, Vec3f *arg1, f32 arg2) {
     arg0->y += (sp4.y * arg2) + (-0.95600003f * arg2 * arg2);
     arg0->z += sp4.z * arg2;
 }
-void func_150D8E1C(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0x30) = 0;
-    *(u16 *)((u8 *)arg0 + 0x1E) &= 0xFFFD;
-    *(u16 *)((u8 *)arg0 + 0x1E) |= 8;
-    *(u16 *)((u8 *)arg0 + 0x1E) |= 1;
-    *(s16 *)((u8 *)arg0 + 0x1C) = 0x28;
+void func_150D8E1C(TrailEffect *arg0) {
+    arg0->unk_30 = 0;
+    arg0->flags &= 0xFFFD;
+    arg0->flags |= 8;
+    arg0->flags |= 1;
+    arg0->timer = 0x28;
 }
 typedef struct Game105FC0Sub {
     u8 unk_0[0x78];
@@ -237,13 +237,13 @@ s32 func_150D8FAC(Game105FC0State *arg0) {
 
     // RULE-EXCEPTION: redundant test, u8 <= 0 is the reference's bgtzl at 0x150D900C; == 0 scores 200 (bnezl)
     if (owner->sub->unk_78 != 3 || owner->unk_1CA <= 0) {
-        func_150D8E1C(arg0);
+        func_150D8E1C((TrailEffect *)arg0);
     }
     // RULE-EXCEPTION: operand order, 0x150D9028 lbu t8,0x4(s1) loads data->kind before owner->unk_3B; data->kind first scores 20
     if (owner->unk_0 == 0 || owner->unk_3B != data->kind) {
         return 0;
     }
-    func_150D8B10(owner, &position);
+    func_150D8B10((struct127 *)owner, &position);
     func_150D8B3C(owner, &velocity);
     arg0->origin = position;
     if (data->flags & 1) {

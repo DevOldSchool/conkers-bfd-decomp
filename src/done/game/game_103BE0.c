@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_103BE0.c
@@ -46,7 +47,7 @@ typedef struct {
 } Game103BE0Particle;
 
 f32 func_150ADA68(void);
-void func_150D6C98(void *, void *);
+void func_150D6C98(struct127 *, Vec3f *);
 void func_15143794(s16, s16, f32, void *);
 void *func_10022EC0(void *, const void *, u32);
 
@@ -78,7 +79,7 @@ void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
     packet.colors[1] = 0x4B;
     packet.colors[2] = 0x4B;
     packet.field1C = 0xFF;
-    func_150D6C98(arg0, &packet.position);
+    func_150D6C98((struct127 *)arg0, &packet.position);
     packet.field1E = 0xF;
     packet.field20 = 0x11;
     packet.flags = 0x84DE01;
@@ -138,7 +139,7 @@ void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
         packetB.colors[1] = 0xFF;
         packetB.colors[2] = 0xFF;
         packetB.field1C = 0xFF;
-        func_150D6C98(arg0, &packetB.position);
+        func_150D6C98((struct127 *)arg0, &packetB.position);
         packetB.base = D_800A5480;
         packetB.field1E = 1;
         packetB.field20 = 0xFF;
@@ -167,10 +168,10 @@ void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
     }
 }
 
-void func_150D6C98(void *arg0, void *arg1) {
-    *(f32 *)((u8 *)arg1 + 0) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)arg1 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 0x18) + 60.0f);
-    *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
+void func_150D6C98(struct127 *arg0, Vec3f *arg1) {
+    arg1->x = arg0->x_position;
+    arg1->y = (arg0->y_position + 60.0f);
+    arg1->z = arg0->z_position;
 }
 
 void func_15131958(void *, f32);
@@ -206,27 +207,27 @@ s32 func_150D6CC4(SpriteEffect *arg0, s32 arg1) {
     return 1;
 }
 
-void func_150D6E60(void *arg0, void *arg1, u8 arg2) {
+void func_150D6E60(SpriteEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_t6;
-    u8 *temp_v0;
+    EffectOwner *temp_v0;
 
     temp_t6 = arg2;
-    temp_v0 = (u8 *)arg0 + 0xA8;
+    temp_v0 = (EffectOwner *)(arg0 + 1);
     if (temp_t6 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)(temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_v0) {
-            u8 *dst = temp_v0;
+        if ((s32)temp_v0->actor == arg1->subject.address) {
+            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actorKey = arg1->unk_09;
+        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
+            EffectOwner *dst = temp_v0;
 
-            *(s32 *)dst = *(s32 *)arg1;
-            *(u8 *)(dst + 4) = *(u8 *)((u8 *)arg1 + 8);
+            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actorKey = arg1->unk_08;
         }
     } else if (temp_t6 == 0) {
-        s32 temp_v1 = *(s32 *)arg1;
+        s32 temp_v1 = arg1->subject.address;
 
-        if ((temp_v1 == *(s32 *)temp_v0) ||
-            (temp_v0[4] == *(u8 *)((u8 *)arg1 + 4))) {
+        if ((temp_v1 == (s32)temp_v0->actor) ||
+            (arg1->unk_04.key == temp_v0->actorKey)) {
             func_1516972C(arg0);
         }
     }
@@ -244,7 +245,7 @@ s32 func_150D6F0C(u8 *arg0, s32 arg1) {
     if ((*(s32 *)((u8 *)temp_a3 + 0) == 0) || (*(u8 *)((u8 *)temp_v0 + 4) != *(u8 *)((u8 *)temp_a3 + 0x3B))) {
         return 0;
     }
-    func_150D6C98(temp_a3, arg0 + 0x40);
+    func_150D6C98((struct127 *)temp_a3, (Vec3f *)(arg0 + 0x40));
     *(f32 *)((u8 *)arg0 + 0x38) =
         *(f32 *)((u8 *)arg0 + 0x3C) =
         *(f32 *)((u8 *)temp_v0 + 0x10) * sqrtf(*(f32 *)((u8 *)temp_v0 + 8));
@@ -255,27 +256,27 @@ s32 func_150D6F0C(u8 *arg0, s32 arg1) {
     }
     return 1;
 }
-void func_150D7068(void *arg0, void *arg1, u8 arg2) {
+void func_150D7068(SpriteEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_t6;
-    u8 *temp_v0;
+    EffectOwner *temp_v0;
 
     temp_t6 = arg2;
-    temp_v0 = (u8 *)arg0 + 0xA8;
+    temp_v0 = (EffectOwner *)(arg0 + 1);
     if (temp_t6 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)(temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_v0) {
-            u8 *dst = temp_v0;
+        if ((s32)temp_v0->actor == arg1->subject.address) {
+            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actorKey = arg1->unk_09;
+        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
+            EffectOwner *dst = temp_v0;
 
-            *(s32 *)dst = *(s32 *)arg1;
-            *(u8 *)(dst + 4) = *(u8 *)((u8 *)arg1 + 8);
+            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actorKey = arg1->unk_08;
         }
     } else if (temp_t6 == 0) {
-        s32 temp_v1 = *(s32 *)arg1;
+        s32 temp_v1 = arg1->subject.address;
 
-        if ((temp_v1 == *(s32 *)temp_v0) ||
-            (temp_v0[4] == *(u8 *)((u8 *)arg1 + 4))) {
+        if ((temp_v1 == (s32)temp_v0->actor) ||
+            (arg1->unk_04.key == temp_v0->actorKey)) {
             func_1516972C(arg0);
         }
     }

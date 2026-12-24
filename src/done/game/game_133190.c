@@ -5,6 +5,7 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_133190.c
@@ -727,7 +728,7 @@ typedef struct Game133190Owner {
 
 /* Pointer-leading ABI proved by raw actor dereference and independent caller. */
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void func_15107A20(struct127 *, s16, s16, void *, void *);
+void func_15107A20(struct127 *, s16, s16, Vec3f *, void *);
 void func_15107AE0(void *, void *, void *, void *);
 Game133190BeamInstance *func_15105CE0(Game133190Beam *, s32, u8, s32);
 
@@ -790,7 +791,7 @@ void func_151078E4(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
     temp_a2 = (s32)arg0->holder;
     func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32)arg0);
 }
-void func_15107A20(struct127 *, s16, s16, void *, void *);
+void func_15107A20(struct127 *, s16, s16, Vec3f *, void *);
 void func_15107AE0(void *, void *, void *, void *);
 
 s32 func_15107924(void *arg0, s8 *arg1) {
@@ -809,7 +810,7 @@ s32 func_15107924(void *arg0, s8 *arg1) {
     *arg1 = 0;
     sp2C = *(Vector *)((u8 *)arg0 + 0x14);
     func_15107A20(temp_t6, *(s16 *)((u8 *)temp_v0 + 6),
-                   *(s16 *)((u8 *)temp_v0 + 8), ((u8 *)arg0 + 0x14), 0);
+                   *(s16 *)((u8 *)temp_v0 + 8), (Vec3f *)((u8 *)arg0 + 0x14), 0);
     if ((sp2C.x != *(f32 *)((u8 *)arg0 + 0x14)) ||
         (sp2C.y != *(f32 *)((u8 *)arg0 + 0x18)) ||
         (sp2C.z != *(f32 *)((u8 *)arg0 + 0x1C))) {
@@ -821,17 +822,17 @@ s32 func_15107924(void *arg0, s8 *arg1) {
 }
 void func_15143794(s16, s16, f32, void *);
 
-void func_15107A20(struct127 *arg0, s16 arg1, s16 arg2, void *arg3, void *arg4) {
+void func_15107A20(struct127 *arg0, s16 arg1, s16 arg2, Vec3f *arg3, void *arg4) {
     f32 sp2C[3];
     f32 sp28;
     f32 sp24;
 
     func_1515C244(arg0, sp2C, &sp28, &sp24);
     func_15143794(arg1, arg2, sp28, arg3);
-    *(f32 *)((u8 *)arg3 + 4) *= arg0->collisionHeightOverRadius;
-    *(f32 *)((u8 *)arg3 + 0) += sp2C[0];
-    *(f32 *)((u8 *)arg3 + 4) += sp2C[1];
-    *(f32 *)((u8 *)arg3 + 8) += sp2C[2];
+    arg3->y *= arg0->collisionHeightOverRadius;
+    arg3->x += sp2C[0];
+    arg3->y += sp2C[1];
+    arg3->z += sp2C[2];
     if (arg4 != 0) {
         *(Vec3f *)arg4 = *(Vec3f *)sp2C;
     }

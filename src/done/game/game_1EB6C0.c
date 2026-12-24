@@ -12,7 +12,9 @@ f32 func_150ADA68();                                /* extern */
 
 typedef struct Game1EB6C0State {
     void *field_0;
-    u8 pad_4[4];
+    u8 actorKey;
+    u8 slot;
+    u8 pad_6[2];
     f32 field_8;
     f32 field_C;
     f32 field_10;
@@ -31,13 +33,13 @@ typedef struct Game1EB6C0State {
     f32 field_44;
     f32 field_48;
     f32 field_4C;
-    u8 pad_50[4];
+    s32 owner;              // the timed effect that lists this one, 0 for none
     f32 field_54;
     u8 field_58;
 } Game1EB6C0State;
 
-s32 func_151BE210(u8 *arg0) {
-    Game1EB6C0State *s = (Game1EB6C0State *)(arg0 + 0x110);
+s32 func_151BE210(BeamEffect *arg0) {
+    Game1EB6C0State *s = (Game1EB6C0State *)(arg0 + 1);
     f32 scale;
 
     s->field_24 -= D_800BE9A4;
@@ -45,7 +47,7 @@ s32 func_151BE210(u8 *arg0) {
         s->field_24 = func_150ADA68() * 4.0f;
         s->field_18 = func_150ADA68() * s->field_10 + s->field_8;
     }
-    *(f32 *)(arg0 + 0x2C) += (s->field_18 - *(f32 *)(arg0 + 0x2C)) * 0.35f;
+    arg0->width += (s->field_18 - arg0->width) * 0.35f;
     s->field_28 -= D_800BE9A4;
     if (s->field_28 < 0.0f) {
         s->field_28 = func_150ADA68() * 9.0f;
@@ -55,7 +57,7 @@ s32 func_151BE210(u8 *arg0) {
             s->field_1C = func_150ADA68() * s->field_20 + s->field_C;
         }
     }
-    *(f32 *)(arg0 + 0x30) += (s->field_1C - *(f32 *)(arg0 + 0x30)) * 0.4f;
+    arg0->height += (s->field_1C - arg0->height) * 0.4f;
     s->field_38 -= D_800BE9A4;
     if (s->field_38 < 0.0f) {
         s->field_38 = func_150ADA68() * 10.0f;
@@ -63,7 +65,7 @@ s32 func_151BE210(u8 *arg0) {
     }
     scale = 0.65000004f;
     s->field_3C += (s->field_34 - s->field_3C) * 0.4f;
-    arg0[0x5C] = s->field_3C;
+    arg0->alpha = s->field_3C;
     s->field_40 += (s->field_48 - s->field_40) * scale;
     s->field_44 += (s->field_4C - s->field_44) * scale;
     return 1;
@@ -75,14 +77,14 @@ typedef struct Game169510RibbonScale {
 
 void *func_1513FAB4(void *arg0, u8 arg1, Game169510RibbonScale *arg2, s16 arg3);
 
-void *func_151BE4B8(void *arg0, s16 arg1) {
+void *func_151BE4B8(BeamEffect *arg0, s16 arg1) {
     Game1EB6C0State *state;
-    void *linked;
+    struct127 *linked;
     Game169510RibbonScale scale;
 
-    linked = *(void **)((u8 *)arg0 + 0x110);
-    if ((*(u8 *)((u8 *)arg0 + 0x114) != *(u8 *)((u8 *)linked + 0x3B)) ||
-        (state = (Game1EB6C0State *)((u8 *)arg0 + 0x110), *(s32 *)linked == 0)) {
+    linked = ((Game1EB6C0State *)(arg0 + 1))->field_0;
+    if ((linked->unique_id != ((Game1EB6C0State *)(arg0 + 1))->actorKey) ||
+        (state = (Game1EB6C0State *)(arg0 + 1), linked->interaction_state == 0)) {
         func_1516972C(arg0);
         return 0;
     }
@@ -124,15 +126,22 @@ void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_151BE604(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, (s32) arg2, arg0 + 0x110, arg0 + 0x114, arg0);
 }
+/* What the timed effect behind the beams and flares keeps. */
+typedef struct Game1EB6C0Owner {
+    u8 unk_00[8];
+    s32 beams[2];
+    s32 flares[2];
+} Game1EB6C0Owner;
+
 void func_151BE644(void *arg0) {
-    void *temp_v0;
+    Game1EB6C0State *temp_v0;
     s32 temp_v1;
 
-    temp_v0 = (u8 *)arg0 + 0x110;
-    if (*(s32 *)((u8 *)arg0 + 0x160) != 0) {
-        temp_v1 = *(s32 *)((u8 *)temp_v0 + 0x50);
+    temp_v0 = (Game1EB6C0State *)((BeamEffect *)arg0 + 1);
+    if (((Game1EB6C0State *)((BeamEffect *)arg0 + 1))->owner != 0) {
+        temp_v1 = temp_v0->owner;
         temp_v1 += 0x28;
-        *(s32 *)((u8 *)temp_v1 + (*(u8 *)((u8 *)temp_v0 + 5) << 2) + 8) = 0;
+        ((Game1EB6C0Owner *)temp_v1)->beams[temp_v0->slot] = 0;
     }
 }
 void func_151BE644(void *arg0);
@@ -173,15 +182,21 @@ void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_151BE788(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, (s32) arg2, arg0 + 0x180, arg0 + 0x184, arg0);
 }
+typedef struct Game1EB6C0FlareLink {
+    u8 unk_00[8];
+    s32 owner;              // the timed effect that lists this one, 0 for none
+    u8 slot;
+} Game1EB6C0FlareLink;
+
 void func_151BE7C8(void *arg0) {
-    void *temp_v0;
+    Game1EB6C0FlareLink *temp_v0;
     s32 temp_v1;
 
-    temp_v0 = (u8 *)arg0 + 0x170;
-    if (*(s32 *)((u8 *)arg0 + 0x178) != 0) {
-        temp_v1 = *(s32 *)((u8 *)temp_v0 + 8);
+    temp_v0 = (Game1EB6C0FlareLink *)((FlareBeamEffect *)arg0 + 1);
+    if (((Game1EB6C0FlareLink *)((FlareBeamEffect *)arg0 + 1))->owner != 0) {
+        temp_v1 = temp_v0->owner;
         temp_v1 += 0x28;
-        *(s32 *)((u8 *)temp_v1 + (*(u8 *)((u8 *)temp_v0 + 0xC) << 2) + 0x10) = 0;
+        ((Game1EB6C0Owner *)temp_v1)->flares[temp_v0->slot] = 0;
     }
 }
 void func_151BE7C8(void *arg0);

@@ -262,17 +262,17 @@ s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
     return (s32)result;
 }
 
-void func_1519F3B8(void *arg0) {
-    void *temp_v1;
+void func_1519F3B8(ActorStateEffect *arg0) {
+    Game1CC440Attachments *temp_v1;
 
-    temp_v1 = (u8 *)arg0 + 0x58;
-    *(s32 *)temp_v1 = func_1519F1C8(arg0, 6);
-    *(s32 *)((u8 *)temp_v1 + 4) = 0;
-    *(s32 *)((u8 *)temp_v1 + 8) = func_1519F1C8(arg0, 7);
-    *(s32 *)((u8 *)temp_v1 + 0xC) = 0;
+    temp_v1 = (Game1CC440Attachments *)(arg0 + 1);
+    temp_v1->field0 = (Game1CC440State *)func_1519F1C8((Game1CC440Node *)arg0, 6);
+    temp_v1->field4 = 0;
+    temp_v1->field8 = (Game1CC440State *)func_1519F1C8((Game1CC440Node *)arg0, 7);
+    temp_v1->fieldC = 0;
 }
 void func_1519F48C(Game1CC440State *);
-void func_151A0928(void *);
+void func_151A0928(struct TimedEffect *);
 
 void func_1519F400(ActorStateEffect *arg0) {
     Game1CC440State *temp_a0;
@@ -288,12 +288,12 @@ void func_1519F400(ActorStateEffect *arg0) {
     }
     temp_a0 = *(Game1CC440State **)((u8 *)temp_s0 + 4);
     if (temp_a0 != 0) {
-        func_151A0928(temp_a0);
+        func_151A0928((TimedEffect *)temp_a0);
         func_1516972C(*(void **)((u8 *)temp_s0 + 4));
     }
     temp_a0 = *(Game1CC440State **)((u8 *)temp_s0 + 0xC);
     if (temp_a0 != 0) {
-        func_151A0928(temp_a0);
+        func_151A0928((TimedEffect *)temp_a0);
         func_1516972C(*(void **)((u8 *)temp_s0 + 0xC));
     }
 }
@@ -831,7 +831,7 @@ Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *arg1, s16 arg2) {
     return arg1;
 }
 /* Call context: func_151A0928: unique active project prototype */
-void func_151A0928(void *);
+void func_151A0928(TimedEffect *);
 s32 func_1519F1C8(Game1CC440Node *, u8);
 
 void func_151A084C(TimedEffect *arg0) {
@@ -868,21 +868,21 @@ void func_151A084C(TimedEffect *arg0) {
         arg0->flags |= 1;
     }
 }
-void func_151A0928(void *arg0) {
-    void *temp_v0;
-
-    temp_v0 = (void *)(*(s32 *)((u8 *)arg0 + 0x28) + 0x58);
-    if (*(u8 *)((u8 *)arg0 + 0x2C) == 6) {
-        *(s32 *)((u8 *)temp_v0 + 4) = 0;
-        return;
-    }
-    *(s32 *)((u8 *)temp_v0 + 0xC) = 0;
-}
 typedef struct Game1CC440Lookup {
     void *field0;
     u8 field4;
 } Game1CC440Lookup;
 
+void func_151A0928(TimedEffect *arg0) {
+    Game1CC440Attachments *temp_v0;
+
+    temp_v0 = &(*(Game1CC440AttachmentOwner **)(arg0 + 1))->attachments;
+    if (((Game1CC440Lookup *)(arg0 + 1))->field4 == 6) {
+        temp_v0->field4 = 0;
+        return;
+    }
+    temp_v0->fieldC = 0;
+}
 void func_1519F48C(Game1CC440State *);
 
 void func_151A0950(Game1CC440State *arg0, Game1CC440Lookup *arg1, u8 arg2) {

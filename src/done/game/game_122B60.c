@@ -190,6 +190,11 @@ typedef struct Game122B60SparkPacket {
 f32 func_150ADA68(void);
 void func_15145EA4(s32 *, s32 *, s32, s32);
 
+typedef struct Game122B60Payload {
+    EffectOwner owner;
+    f32 pending;            // sparks to make
+} Game122B60Payload;
+
 void func_150F5C98(TimedEffect *arg0) {
     u8 *state;
     u8 *actor;

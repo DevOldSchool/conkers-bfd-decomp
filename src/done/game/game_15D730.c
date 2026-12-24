@@ -541,16 +541,16 @@ s32 func_151316AC(SpriteEffect *arg0, s32 arg1) {
     func_151318E8(&arg0->velocity, *(f32 *)(arg0 + 1));
     return 1;
 }
-void func_15131918(void *, f32);
+void func_15131918(Vec3f *, f32);
 
 s32 func_151316DC(SpriteEffect *arg0, s32 arg1) {
     func_15131918(&arg0->velocity, *(f32 *)(arg0 + 1));
     return 1;
 }
-void func_15131958(void *, f32);
+void func_15131958(Vec3f *, f32);
 
 s32 func_1513170C(SpriteEffect *arg0, s32 arg1) {
-    func_15131958((u8 *)&arg0->velocity, *(f32 *)(arg0 + 1));
+    func_15131958(&arg0->velocity, *(f32 *)(arg0 + 1));
     return 1;
 }
 void func_1513173C(void *arg0) {
@@ -604,32 +604,32 @@ void func_151318E8(Vec3f *arg0, f32 arg1) {
         } while (var_v0 > 0);
     }
 }
-void func_15131918(void *arg0, f32 arg1) {
+void func_15131918(Vec3f *arg0, f32 arg1) {
     s32 var_v0;
 
     var_v0 = D_800BE9E4;
     if (var_v0 > 0) {
         do {
             var_v0 -= 1;
-            *(f32 *)((u8 *)arg0 + 0) = (f32) (*(f32 *)((u8 *)arg0 + 0) * arg1);
-            *(f32 *)((u8 *)arg0 + 8) = (f32) (*(f32 *)((u8 *)arg0 + 8) * arg1);
+            arg0->x = (arg0->x * arg1);
+            arg0->z = (arg0->z * arg1);
         } while (var_v0 > 0);
     }
 }
-void func_15131958(void *arg0, f32 arg1) {
+void func_15131958(Vec3f *arg0, f32 arg1) {
     s32 var_v0;
 
     var_v0 = D_800BE9E4;
     if (var_v0 > 0) {
         do {
             var_v0 -= 1;
-            *(f32 *)((u8 *)arg0 + 0) = (f32) (*(f32 *)((u8 *)arg0 + 0) * arg1);
-            *(f32 *)((u8 *)arg0 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) * arg1);
-            *(f32 *)((u8 *)arg0 + 8) = (f32) (*(f32 *)((u8 *)arg0 + 8) * arg1);
+            arg0->x = (arg0->x * arg1);
+            arg0->y = (arg0->y * arg1);
+            arg0->z = (arg0->z * arg1);
         } while (var_v0 > 0);
     }
 }
-s32 func_151319C4(void *arg0, s32 arg1, void *arg2);
+s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2);
 
 void func_151319A4(SpriteEffect *arg0, s32 arg1) {
     func_151319C4(arg0, arg1, (u8 *)(arg0 + 1));
@@ -637,7 +637,7 @@ void func_151319A4(SpriteEffect *arg0, s32 arg1) {
 s32 func_1514672C(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 
-s32 func_151319C4(void *arg0, s32 arg1, void *arg2) {
+s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
     u8 result;
     s8 index;
 
@@ -645,21 +645,21 @@ s32 func_151319C4(void *arg0, s32 arg1, void *arg2) {
     if ((*(u8 *)arg2 & 1) &&
         ((index = *(s8 *)((u8 *)arg2 + 1)) != -1) &&
         (D_80089874[index] != 0) &&
-        (*(f32 *)(((u8 *)arg0) + 0x44) < *(f32 *)(arg1 + 4))) {
+        (arg0->position.y < *(f32 *)(arg1 + 4))) {
         f32 position[3];
-        position[0] = *(f32 *)(((u8 *)arg0) + 0x40);
+        position[0] = arg0->position.x;
         position[1] = *(f32 *)(arg1 + 4);
-        position[2] = *(f32 *)((u8 *)arg0 + 0x48);
+        position[2] = arg0->position.z;
         if (func_1514672C(position) == 0) {
             return 0;
         }
         if (func_15046C80(position, 0,
-                          *(f32 *)((u8 *)arg0 + 0x44) -
-                              (*(f32 *)((u8 *)arg0 + 0x3C) * 0.060000002f),
-                          (u8 *)arg0 + 0x80) != 0) {
+                          arg0->position.y -
+                              (arg0->halfHeight * 0.060000002f),
+                          &arg0->ground) != 0) {
             f32 output[3];
             output[0] = position[0];
-            output[1] = *(f32 *)((u8 *)arg0 + 0x80);
+            output[1] = arg0->ground.height;
             output[2] = position[2];
             result = D_80089874[*(s8 *)((u8 *)arg2 + 1)](
                 arg0, arg1, output, arg2);
@@ -696,10 +696,10 @@ void func_15131B3C(SpriteEffect *arg0, s32 arg1) {
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_15131B7C(SpriteEffect *arg0, s32 arg1, void *arg2, void *arg3) {
+s32 func_15131B7C(SpriteEffect *arg0, s32 arg1, Vec3f *arg2, void *arg3) {
     f32 temp_fv0;
 
-    arg0->position.y = ((arg0->halfHeight * 0.060000002f) + *(f32 *)((u8 *)arg2 + 4));
+    arg0->position.y = (arg2->y + (arg0->halfHeight * 0.060000002f));
     arg0->velocity.x *= *(f32 *)((u8 *)arg3 + 4);
     arg0->velocity.y *= -*(f32 *)((u8 *)arg3 + 4);
     temp_fv0 = fabsf(arg0->velocity.y);

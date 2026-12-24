@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1114C0.c
@@ -35,8 +36,8 @@ void func_150E411C(void *arg0) {
     func_151C3B0C(arg0, 0.35200003f, 0.70100003f, 0.56600004f, 0.22800002f, 0xFF, 0xFF, 0xFF);
 }
 
-s32 func_150E4174(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x2C) = (f32) ((*(f32 *)((u8 *)arg0 + 0x4C) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x2C));
-    *(f32 *)((u8 *)arg0 + 0x30) = (f32) ((*(f32 *)((u8 *)arg0 + 0x54) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x30));
+s32 func_150E4174(BeamEffect *arg0) {
+    arg0->width = (arg0->width + (arg0->unk_4C.x * D_800BE9A4));
+    arg0->height = (arg0->height + (arg0->unk_4C.z * D_800BE9A4));
     return 1;
 }

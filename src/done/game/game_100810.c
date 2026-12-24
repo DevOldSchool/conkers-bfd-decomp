@@ -6,13 +6,14 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_100810.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_owner_audio_effect.md
  */
 
-void func_150D4C2C(void *arg0);
+void func_150D4C2C(TrailEffect *arg0);
 
 void *func_1503195C(void *, s32, s32);
 s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3);
@@ -796,10 +797,10 @@ void func_150D4C00(void *arg0) {
 }
 void func_1000FD38(void *, void *, s32);
 
-void func_150D4C2C(void *arg0) {
+void func_150D4C2C(TrailEffect *arg0) {
     void *temp_s0;
 
-    temp_s0 = *(void **)((u8 *)arg0 + 0x98);
+    temp_s0 = arg0->data;
     if (D_8008FD8C < 5) {
         func_1000FD38((void *)&func_150D5124, temp_s0, 0x5B3);
     }

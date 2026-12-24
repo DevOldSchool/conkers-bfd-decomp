@@ -1,10 +1,16 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_108AE0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
+
+typedef struct Game108AE0Payload {
+    u8 unk_00[0x10];
+    f32 *alpha;             // 0 to 255
+} Game108AE0Payload;
 
 s32 func_150DB630(void *arg0) {
     f32 value;

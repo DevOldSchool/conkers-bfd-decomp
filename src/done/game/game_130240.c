@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_130240.c
@@ -9,6 +10,15 @@
 void func_15145EA4(s32 *, s32 *, s32, s32);
 void *func_1503195C(void *, s32, s32);
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
+
+typedef struct Game130240Link {
+    EffectOwner owner;
+    s32 matrixOffset;
+    s16 part;               // -1 for a joint of the actor itself
+    s32 unk_10;
+    u8 flags;               // 1: the points are valid
+    Vec3f points[2];
+} Game130240Link;
 
 s32 func_15102D90(void *arg0) {
     u8 *owner;

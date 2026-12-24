@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_128D70.c
@@ -394,33 +395,33 @@ void func_150FC438(Game128D70Actor *arg0, Game128D70Actor *arg1, u8 arg2, u8 arg
 }
 void *func_151D8868(s8 *, s32, u8, s32);
 
-void func_150FC614(u8 *arg0) {
-    u8 *actor;
+void func_150FC614(TimedEffect *arg0) {
+    struct127 *actor;
     Game128D70Owner *owner;
     s8 event[8];
-    u8 *state;
+    struct126 *state;
 
-    actor = *(u8 **)(arg0 + 0x28);
-    if (*(s32 *)actor == 0 ||
-        (owner = (Game128D70Owner *)(arg0 + 0x28), actor[4] == 0xFF) ||
-        owner->type != actor[0x3B] || D_800C35EA[0] == 1) {
-        *(s16 *)(arg0 + 0xE) = -1;
+    actor = *(struct127 **)(arg0 + 1);
+    if (actor->interaction_state == 0 ||
+        (owner = (Game128D70Owner *)(arg0 + 1), actor->id == 0xFF) ||
+        actor->unique_id != owner->type || D_800C35EA[0] == 1) {
+        arg0->timer = -1;
         return;
     }
-    if (owner->field1D != *(u16 *)(actor + 0x84)) {
-        *(s16 *)(arg0 + 0xE) = -1;
+    if (actor->animationId.uh != owner->field1D) {
+        arg0->timer = -1;
         return;
     }
     owner->value -= D_800BE9A4;
     if (owner->value < 0.0f) {
         do {
-            func_150FB8C0(actor, owner->fieldC, -owner->value, owner->mode,
-                           arg0[0xC], arg0[1]);
+            func_150FB8C0((Game128D70Actor *)actor, owner->fieldC, -owner->value, owner->mode,
+                           arg0->unk_0C, arg0->link.group);
             owner->fieldC ^= 1;
             if (owner->other != 0) {
-                state = *(u8 **)((u8 *)owner->other + 0x31C);
+                state = (struct126 *)owner->other->state;
                 if (state != 0) {
-                    *(s16 *)(state + 0x1AA) += 1;
+                    state->attackCount += 1;
                 }
             }
             owner->value += 4.0f + func_150ADA68() * 4.0f;
@@ -435,7 +436,7 @@ void func_150FC614(u8 *arg0) {
             event[5] = 1 << owner->player;
             event[4] = (func_150ADA20() % 6U) + 3;
             event[6] = -1;
-            func_151D8868(event, 0, arg0[0xC], arg0[1]);
+            func_151D8868(event, 0, arg0->unk_0C, arg0->link.group);
             func_150ADA20();
             owner->field14 = 0xFA;
         }

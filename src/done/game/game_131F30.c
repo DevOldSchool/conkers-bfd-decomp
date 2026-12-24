@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_131F30.c
@@ -290,10 +291,10 @@ void func_1510550C(s32 arg0, s32 arg1, u8 arg2) {
         func_1516972C((u8 *)arg0);
     }
 }
-void func_15105548(void *arg0, s32 *arg1, u8 arg2) {
+void func_15105548(TimedEffect *arg0, s32 *arg1, u8 arg2) {
     void *temp_v0;
 
-    temp_v0 = (u8 *)arg0 + 0x28;
+    temp_v0 = (TimedEffect *)(arg0 + 1);
     if ((arg2 == 0x38) && (*(u8 *)((u8 *)(*(void **)temp_v0) + 0x14) == 1)) {
         *(s32 *)((u8 *)temp_v0 + 0x70) = *arg1;
         *(s16 *)((u8 *)temp_v0 + 4) = 0x12C;
@@ -382,7 +383,7 @@ void func_1510558C(Game131F30Emitter *arg0) {
 }
 
 
-void func_151058B4(void *);
+void func_151058B4(TimedEffect *);
 
 void func_15105848(TimedEffect *arg0, s32 arg1, u8 arg2) {
     u8 *part = (u8 *)(arg0 + 1);
@@ -396,7 +397,12 @@ void func_15105848(TimedEffect *arg0, s32 arg1, u8 arg2) {
         part[0xC] = part[0xC] & ~1;
     }
 }
-typedef struct Game131F30Handle { s16 *shape; f32 scale; } Game131F30Handle;
+typedef struct Game131F30Handle {
+    s16 *shape;
+    f32 scale;
+    s16 *visibility;
+    u8 flags;
+} Game131F30Handle;
 
 typedef struct Game131F30Spawn {
     Vec3f position;
@@ -422,7 +428,7 @@ void func_151432BC(void *, f32 *, f32 *, f32 *, f32 *);
 void func_15143794(s16, s16, f32, void *);
 void *func_1515C2F0(void *, void *, s32, s32, u8, s32);
 
-void func_151058B4(void *arg0) {
+void func_151058B4(TimedEffect *arg0) {
     f32 count;
     Game131F30Handle *handle;
     Game131F30Motion *m;
@@ -431,8 +437,8 @@ void func_151058B4(void *arg0) {
     f32 upper;
     f32 lower;
 
-    if (func_151464B8(*(s16 **)((u8 *)arg0 + 0x30)) == 0) {
-        handle = (Game131F30Handle *)((u8 *)arg0 + 0x28);
+    if (func_151464B8(((Game131F30Handle *)(arg0 + 1))->visibility) == 0) {
+        handle = (Game131F30Handle *)(arg0 + 1);
         count = (func_150ADA68() * 0.0013f + 0.0018999999f) * handle->scale;
         if (count > 1.0f) {
             spawn.kind = 0x15;
@@ -472,7 +478,7 @@ void func_151058B4(void *arg0) {
                               func_150ADA68() * 20.0f + 30.0f, &motion.velocity);
                 motion.spread = func_150ADA68() * 1.4860001f + -3.048f;
                 func_1515C2F0(&spawn, NULL, (s32)m, 0,
-                              *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
+                              arg0->unk_0C, arg0->link.group);
                 count -= 1.0f;
             } while (count > 1.0f);
         }
@@ -480,11 +486,11 @@ void func_151058B4(void *arg0) {
 }
 void func_1508B20C(f32, f32, f32, s32);
 
-void func_15105BC8(void *arg0) {
+void func_15105BC8(TimedEffect *arg0) {
     void *temp_v0;
 
-    if (*(u8 *)((u8 *)arg0 + 0x34) & 1) {
-        temp_v0 = *(void **)((u8 *)arg0 + 0x28);
+    if (((Game131F30Handle *)(arg0 + 1))->flags & 1) {
+        temp_v0 = ((Game131F30Handle *)(arg0 + 1))->shape;
         func_1508B20C((f32)*(s16 *)temp_v0, (f32)*(s16 *)((u8 *)temp_v0 + 2),
                        (f32)*(s16 *)((u8 *)temp_v0 + 4), 0x43FA0000);
     }

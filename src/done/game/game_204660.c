@@ -57,48 +57,25 @@ s32 func_151D71B0(s16 arg0, u8 arg1, u8 arg2, f32 arg3,
 void func_151D7830(void *);
 void func_151D77C8();
 
-void func_151D7264(void *arg0) {
-    struct {
-        s32 active;
-        u8 pad4;
-        u8 flags;
-        u8 pad6[2];
-        Vec3f position;
-        f32 threshold;
-    } *link;
-    Vec3f previous;
-    u8 flag;
-    Vec3f delta;
+typedef struct Game204660ActorState {
+    s32 active;
+} Game204660ActorState;
 
-    link = (void *)((u8 *)arg0 + 0x28);
-    previous = link->position;
-    flag = link->flags & 1;
-    if (D_8008FCA0[*(u8 *)((u8 *)arg0 + 0x2C)](arg0) == 0) {
-        *(s16 *)((u8 *)arg0 + 0xE) = -1;
-        *(u8 *)((u8 *)arg0 + 0xD) |= 1;
-        return;
-    }
-    if (link->flags & 1) {
-        if (flag != 0) {
-            delta.x = link->position.x - previous.x;
-            delta.y = link->position.y - previous.y;
-            delta.z = link->position.z - previous.z;
-            if (func_15143E64(&delta) < link->threshold) {
-                if (link->active == 0) {
-                    func_151D7830(arg0);
-                }
-            } else {
-                func_151D77C8(arg0);
-            }
-        } else {
-            func_151D77C8(arg0);
-        }
-    } else {
-        func_151D77C8(arg0);
-    }
-}
+typedef struct Game204660Actor {
+    u8 pad0[0x1C];
+    s16 timer;
+    u16 flags;
+    u8 pad20[0x10];
+    s8 mode;
+    u8 pad31[0x67];
+    Game204660ActorState *state;
+} Game204660Actor;
 
-/* The payload of what func_151D71B0 makes. The actor is what its callers add. */
+typedef struct Game204660ActorContext {
+    u8 pad0[0x28];
+    Game204660Actor *actor;
+} Game204660ActorContext;
+
 typedef struct Game204660Follow {
     s32 unk_00;
     u8 callbackSet;         // row of D_8008FCA4
@@ -109,6 +86,41 @@ typedef struct Game204660Follow {
     EffectOwner owner;
 } Game204660Follow;
 
+void func_151D7264(TimedEffect *arg0) {
+    Game204660Follow *link;
+    Vec3f previous;
+    u8 flag;
+    Vec3f delta;
+
+    link = (Game204660Follow *)(arg0 + 1);
+    previous = link->position;
+    flag = link->flags & 1;
+    if (D_8008FCA0[((Game204660Follow *)(arg0 + 1))->callbackSet](arg0) == 0) {
+        arg0->timer = -1;
+        arg0->flags |= 1;
+        return;
+    }
+    if (link->flags & 1) {
+        if (flag != 0) {
+            delta.x = link->position.x - previous.x;
+            delta.y = link->position.y - previous.y;
+            delta.z = link->position.z - previous.z;
+            if (func_15143E64(&delta) < link->unk_14) {
+                if (link->unk_00 == 0) {
+                    func_151D7830(arg0);
+                }
+            } else {
+                func_151D77C8((Game204660ActorContext *)arg0);
+            }
+        } else {
+            func_151D77C8((Game204660ActorContext *)arg0);
+        }
+    } else {
+        func_151D77C8((Game204660ActorContext *)arg0);
+    }
+}
+
+/* The payload of what func_151D71B0 makes. The actor is what its callers add. */
 void func_151D73A8(void *arg0, s32 arg1, u8 arg2) {
     u8 *selector;
 
@@ -245,48 +257,29 @@ s32 func_151D7724(TimedEffect *arg0) {
     }
     return 1;
 }
-s32 func_151D7770(void *arg0) {
-    u8 *temp_v0;
-    u8 *temp_v0_2;
+s32 func_151D7770(TimedEffect *arg0) {
+    struct127 *temp_v0;
+    Game204660Follow *temp_v0_2;
 
-    temp_v0 = (void *)(*(void **)((u8 *)arg0 + 0x40));
-    temp_v0_2 = (void *)((u8 *)arg0 + 0x28);
-    if (*(u16 *)((u8 *)temp_v0 + 0x84) == 0) {
-        *(u8 *)((u8 *)temp_v0_2 + 5) = (u8)(*(u8 *)((u8 *)temp_v0_2 + 5) & 0xFFFE);
+    temp_v0 = ((Game204660Follow *)(arg0 + 1))->owner.actor;
+    temp_v0_2 = (Game204660Follow *)(arg0 + 1);
+    if (temp_v0->animationId.uh == 0) {
+        temp_v0_2->flags = (u8)(temp_v0_2->flags & 0xFFFE);
     }
     return 1;
 }
-s32 func_151D779C(void *arg0) {
-    u8 *temp_v0;
-    u8 *temp_v0_2;
+s32 func_151D779C(TimedEffect *arg0) {
+    struct127 *temp_v0;
+    Game204660Follow *temp_v0_2;
     u8 temp_t7;
 
-    temp_v0 = (void *)(*(void **)((u8 *)arg0 + 0x40));
-    temp_v0_2 = (void *)((u8 *)arg0 + 0x28);
-    if (*(u8 *)((u8 *)temp_v0 + 0xAD) != 0) {
-        *(u8 *)((u8 *)temp_v0_2 + 5) = (u8)(*(u8 *)((u8 *)temp_v0_2 + 5) & 0xFFFE);
+    temp_v0 = ((Game204660Follow *)(arg0 + 1))->owner.actor;
+    temp_v0_2 = (Game204660Follow *)(arg0 + 1);
+    if (temp_v0->in_water != 0) {
+        temp_v0_2->flags = (u8)(temp_v0_2->flags & 0xFFFE);
     }
     return 1;
 }
-typedef struct Game204660ActorState {
-    s32 active;
-} Game204660ActorState;
-
-typedef struct Game204660Actor {
-    u8 pad0[0x1C];
-    s16 timer;
-    u16 flags;
-    u8 pad20[0x10];
-    s8 mode;
-    u8 pad31[0x67];
-    Game204660ActorState *state;
-} Game204660Actor;
-
-typedef struct Game204660ActorContext {
-    u8 pad0[0x28];
-    Game204660Actor *actor;
-} Game204660ActorContext;
-
 void func_151D77C8(Game204660ActorContext *arg0) {
     Game204660ActorState *temp_v1;
     Game204660Actor **temp_v0;
@@ -792,6 +785,6 @@ s32 (*D_8008FCA0[])(void *) = { func_151D75C4 };
 void (*D_8008FCA4[])(void *, s32, u8) = { (void (*)(void *, s32, u8))func_151D7538 };
 s32 (*D_8008FCA8[])(void *) = {
     (s32 (*)(void *))func_151D7724,
-    func_151D7770,
-    func_151D779C,
+    (s32 ( *)(void*))func_151D7770,
+    (s32 ( *)(void*))func_151D779C,
 };

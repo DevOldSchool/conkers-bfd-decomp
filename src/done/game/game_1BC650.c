@@ -66,9 +66,9 @@ s32 func_1518F384(u8 *arg0) {
         f32 secondValue;
         s16 firstReady;
         s16 secondReady;
-    } *state = (struct RangeState *)(arg0 + 0x110);
+    } *state = (struct RangeState *)((BeamEffect *)arg0 + 1);
 
-    if (*(s16 *)(arg0 + 0x12C) == 0) {
+    if (((struct RangeState *)((BeamEffect *)arg0 + 1))->firstReady == 0) {
         state->firstValue = func_150ADA68() * (state->firstHigh - state->firstLow) + state->firstLow;
         state->firstReady = 1;
     }
@@ -76,8 +76,8 @@ s32 func_1518F384(u8 *arg0) {
         state->secondValue = func_150ADA68() * (state->secondHigh - state->secondLow) + state->secondLow;
         state->secondReady = 1;
     }
-    *(f32 *)(arg0 + 0x30) += (state->secondValue - *(f32 *)(arg0 + 0x30)) * 0.359f;
-    *(f32 *)(arg0 + 0x2C) += (state->firstValue - *(f32 *)(arg0 + 0x2C)) * 0.186f;
+    ((BeamEffect *)arg0)->height += (state->secondValue - ((BeamEffect *)arg0)->height) * 0.359f;
+    ((BeamEffect *)arg0)->width += (state->firstValue - ((BeamEffect *)arg0)->width) * 0.186f;
     return 1;
 }
 extern void func_15169260(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
@@ -126,16 +126,6 @@ s32 func_1518F5D0(struct127 *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
         arg0, record,
         arg2, arg3, (s32)arg4, (s32)arg5, (s32)arg6, arg7, (s32)arg8, arg9);
 }
-typedef struct Game1BC650CreatePacket {
-    f32 zero;
-    Game1BC650Record record;
-    s32 child;
-    s8 field58;
-    s8 field59;
-    u8 field5A;
-    u8 pad5B;
-} Game1BC650CreatePacket;
-
 typedef struct Game1BC650Spawn {
     void *owner;
     u8 field4;
@@ -159,7 +149,7 @@ s32 func_1518F5D0(struct127 *arg0, s32 arg1, s16 arg2, s8 arg3,
     Game1BC650Spawn spawn;
     s8 enabled;
     Game1BC650CreatePacket packet;
-    u8 *data;
+    Game1BC650CreatePacket *data;
     void *result;
 
     packet.zero = 0.0f;
@@ -187,15 +177,15 @@ s32 func_1518F5D0(struct127 *arg0, s32 arg1, s16 arg2, s8 arg3,
     spawn.fieldD = 1;
     result = func_151D2F00(&spawn, arg7 + 0x60, arg8, arg9);
     if (result != 0) {
-        data = (u8 *)result + 0x30;
+        data = &((CharacterFireEffect *)result)->packet;
         func_10022EC0(data, &packet, 0x5CU);
         if (arg5 != -1) {
-            *(LightEffect **)(data + 0x54) = func_1519021C((s32)result, arg0,
+            data->child = func_1519021C((s32)result, arg0,
                 arg5, arg2, arg8, arg9);
         } else {
-            *(LightEffect **)(data + 0x54) = NULL;
+            data->child = NULL;
         }
-        func_151D2AB0(*(s32 *)(data + 0x48));
+        func_151D2AB0(data->record.model);
         func_1000FA64(0x4D, (s16)(s32)arg0->x_position,
             (s16)(s32)arg0->y_position,
             (s16)(s32)arg0->z_position, 0x3A98, 0x7D0, 0x320,

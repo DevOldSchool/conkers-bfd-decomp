@@ -1,22 +1,23 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1FC0C0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md
  */
 
-s32 func_151CEC10(void *arg0, void *arg1, void *arg2) {
+s32 func_151CEC10(Vec3f *arg0, struct127 *arg1, void *arg2) {
     s32 var_v0;
 
     var_v0 = 1;
     if (arg2 != 0) {
-        *(Vec3f *)arg0 = *(Vec3f *)((u8 *)arg2 + 0x40);
+        *arg0 = *(Vec3f *)((u8 *)arg2 + 0x40);
     } else {
-        *(f32 *)((u8 *)arg0 + 0) = *(f32 *)((u8 *)arg1 + 0x14);
-        *(f32 *)((u8 *)arg0 + 4) = *(f32 *)((u8 *)arg1 + 0x18);
-        *(f32 *)((u8 *)arg0 + 8) = *(f32 *)((u8 *)arg1 + 0x1C);
+        arg0->x = arg1->x_position;
+        arg0->y = arg1->y_position;
+        arg0->z = arg1->z_position;
     }
     return var_v0;
 }
@@ -52,7 +53,7 @@ typedef struct {
     TrailVec2 normal;
 } TrailEntry;
 
-typedef struct {
+typedef struct TrailObj {
     u8 pad0[0x10];
     TrailVec3 pos;
     u8 pad1C[2];
@@ -94,7 +95,7 @@ s32 func_151CEC54(TrailObj *arg0) {
     }
     if (D_800BE9E4 > 0) {
         prev = arg0->pos;
-        if (func_151CEC10(&arg0->pos, sub, unk8) != 0) {
+        if (func_151CEC10((Vec3f *)&arg0->pos, (struct127 *)sub, unk8) != 0) {
             if (!(arg0->flags & 4)) {
                 prev = arg0->pos;
             } else if (!(info->flags & 1)) {

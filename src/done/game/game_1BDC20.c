@@ -42,7 +42,9 @@ void *func_15190770(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     *(u8 *)((u8 *)result + 0x2C) = func_151D8E20();
     return result;
 }
-void func_15191400(u8 *);
+struct Game1BDC20Owner;
+void func_15191400(struct Game1BDC20Owner *);
+
 void func_15190840(void *arg0) {
     func_15191400(arg0);
     func_15169804(arg0);
@@ -71,8 +73,8 @@ typedef struct Game1BDC20Motion {
     u8 shape;
     u8 unk_21;
     u8 unk_22;
-    u8 sizeA;
-    u8 sizeB;
+    s8 sizeA;
+    s8 sizeB;
     u8 unk_25[3];
     Game1BDC20Pair low;
     Game1BDC20Pair high;
@@ -340,19 +342,19 @@ void func_15190898(void *arg0) {
 }
 /* Call context: func_151423D8: unique active project prototype */
 
-s32 func_15190F9C(u8 *arg0) {
+s32 func_15190F9C(BeamEffect *arg0) {
     u8 angle;
     f32 second;
     f32 first;
-    Game1BDC20Motion *state = (Game1BDC20Motion *)(arg0 + 0x110);
+    Game1BDC20Motion *state = (Game1BDC20Motion *)(arg0 + 1);
 
-    arg0[0x131] += *(s8 *)(arg0 + 0x133) * D_800BE9E4;
-    arg0[0x132] += *(s8 *)(arg0 + 0x134) * D_800BE9E4;
-    angle = arg0[0x131] - 0x40;
+    ((Game1BDC20Motion *)(arg0 + 1))->unk_21 += ((Game1BDC20Motion *)(arg0 + 1))->sizeA * D_800BE9E4;
+    ((Game1BDC20Motion *)(arg0 + 1))->unk_22 += ((Game1BDC20Motion *)(arg0 + 1))->sizeB * D_800BE9E4;
+    angle = ((Game1BDC20Motion *)(arg0 + 1))->unk_21 - 0x40;
     first = func_151423D8(angle);
     second = func_151423D8(state->unk_22 - 0x40);
-    *(f32 *)(arg0 + 0x2C) += ((state->low.x + state->high.x * first) - *(f32 *)(arg0 + 0x2C)) * 0.5f;
-    *(f32 *)(arg0 + 0x30) += ((state->low.y + state->high.y * second) - *(f32 *)(arg0 + 0x30)) * 0.5f;
+    arg0->width += ((state->low.x + state->high.x * first) - arg0->width) * 0.5f;
+    arg0->height += ((state->low.y + state->high.y * second) - arg0->height) * 0.5f;
     return 1;
 }
 void func_151D5D60(void *, s16, s32, void **, u8 *);
@@ -422,28 +424,28 @@ void *func_1519108C(u8 *arg0, s16 arg1) {
     return base;
 }
 
-void func_15191400(u8 *arg0) {
+void func_15191400(Game1BDC20Owner *arg0) {
     s32 i;
-    u8 **entry;
+    Game1BDC20Slot *entry;
     const Game1BDC20Delay *delay;
-    u8 *state;
+    Game1BDC20Motion *state;
 
-    *(f32 *)(arg0 + 0x1C) = 0.0f;
-    *(s32 *)(arg0 + 0x20) = 0;
-    entry = *(u8 ***)(arg0 + 0x24);
-    for (i = 0; i < 0x3C; i++, entry += 3) {
-        state = *entry + 0x110;
-        if (*entry != 0) {
-            *(f32 *)(state + 0) = 0.0f;
-            *(f32 *)(state + 4) = 0.0f;
-            *(f32 *)(state + 8) = 0.0f;
-            delay = &D_800A9D40[state[0x20]];
-            func_1513F680(*entry, 0xD, 0x12, 0, 0xD);
-            *(s16 *)(*entry + 0x1C) = (func_150ADA20() % (u32)(delay->range + 1)) + delay->base;
-            *(s32 *)(*entry + 0x58) |= 1;
+    arg0->accum = 0.0f;
+    arg0->count = 0;
+    entry = arg0->slots;
+    for (i = 0; i < 0x3C; i++, entry++) {
+        state = &entry->particle->motion;
+        if (entry->particle != 0) {
+            state->velocity[0] = 0.0f;
+            state->velocity[1] = 0.0f;
+            state->velocity[2] = 0.0f;
+            delay = &D_800A9D40[state->shape];
+            func_1513F680(entry->particle, 0xD, 0x12, 0, 0xD);
+            entry->particle->delay = (func_150ADA20() % (u32)(delay->range + 1)) + delay->base;
+            entry->particle->flags |= 1;
         }
     }
-    func_100226F0(*(void **)(arg0 + 0x24), 0x2D0);
+    func_100226F0(arg0->slots, 0x2D0);
 }
 s32 func_1514672C(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
@@ -585,33 +587,33 @@ void func_15191980(void *arg0, void *arg1, u8 arg2) {
         func_15169850(arg1, arg2, (s32 *)((u8 *)arg0 + 0x10), (u8 *)arg0 + 0x14, arg0);
     }
 }
-void func_15191A84(void *arg0, void *arg1, u8 arg2) {
-    u8 *temp_a2;
+void func_15191A84(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    EffectOwner *temp_a2;
 
-    temp_a2 = (u8 *)arg0 + 0x28;
+    temp_a2 = (EffectOwner *)(arg0 + 1);
     if ((arg2 == 0xC) || (arg2 == 0xE) || (arg2 == 0x50)) {
-        if (*(s32 *)temp_a2 == *(s32 *)arg1) {
+        if (arg1->subject.address == (s32)temp_a2->actor) {
             goto hit;
         }
-        if (temp_a2[4] == ((u8 *)arg1)[4]) {
+        if (arg1->unk_04.key == temp_a2->actorKey) {
         hit:
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x4E) {
         func_1516972C(arg0);
     } else if (arg2 == 0xD) {
-        if (*(s32 *)temp_a2 == *(s32 *)arg1) {
+        if (arg1->subject.address == (s32)temp_a2->actor) {
             goto hit2;
         }
-        if (temp_a2[4] != ((u8 *)arg1)[4]) {
+        if (arg1->unk_04.key != temp_a2->actorKey) {
             goto skip;
         }
     hit2:
-        *(u8 *)((u8 *)arg0 + 0xD) |= 1;
-        *(s16 *)((u8 *)arg0 + 0xE) = 0x64;
+        arg0->flags |= 1;
+        arg0->timer = 0x64;
     skip:;
     } else {
-        func_15169850(arg1, arg2, (s32 *)temp_a2, temp_a2 + 4, arg0);
+        func_15169850(arg1, arg2, (s32 *)temp_a2, &temp_a2->actorKey, arg0);
     }
 }
 void func_15169260(s32 *, s32, void *, u8);

@@ -241,7 +241,7 @@ s32 func_151A361C(Game1D0840TimedObject *arg0) {
     }
     return 1;
 }
-void func_151A4E9C(void *);
+void func_151A4E9C(TrailEffect *);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 
@@ -280,7 +280,7 @@ s32 func_151A37C0(Game1D0840TimedObject *object) {
         Game1D0840TimedEffect *effect;
         Game1D0840LaunchPacket params;
 
-        func_151A4E9C(object);
+        func_151A4E9C((TrailEffect *)object);
         func_10022EC0(&params, state, 0x30);
         effect = func_151491F4(0x12C, -1, 0xA, 0, 5, 0x30, object->fieldC, 0);
         if (effect != NULL) {
@@ -1002,12 +1002,12 @@ s32 func_151A4E34(Game1D0840TransformRequest *arg0, f32 *arg1) {
     func_15143134(arg0->input, arg1, (s32)temp_v1 + (arg0->transformIndex << 6));
     return 1;
 }
-void func_151A4E9C(void *arg0) {
+void func_151A4E9C(TrailEffect *arg0) {
     u8 *temp_v0;
 
-    temp_v0 = *(u8 **)((u8 *)arg0 + 0x98);
-    *(s8 *)((u8 *)arg0 + 0x30) = 0;
-    *(u16 *)((u8 *)arg0 + 0x1E) = (u16) (*(u16 *)((u8 *)arg0 + 0x1E) & 0xFFFD);
+    temp_v0 = arg0->data;
+    arg0->unk_30 = 0;
+    arg0->flags = (u16)(arg0->flags & 0xFFFD);
     temp_v0[0x30] |= 1;
     temp_v0[0x30] |= 4;
 }
@@ -1028,7 +1028,7 @@ typedef struct {
     u8 id;
 } Game1D0840Link;
 
-typedef struct {
+typedef struct Game1D0840LinkState {
     u8 pad_0[0xC];
     u8 unk_C;
     u8 unk_D;
@@ -1060,12 +1060,12 @@ void func_151A4ECC(Game1D0840LinkState *arg0) {
         arg0->unk_D |= 1;
     }
 }
-typedef struct {
+typedef struct Game1D0840Data {
     s32 field_0;
     u8 field_4;
 } Game1D0840Data;
 
-typedef struct {
+typedef struct Game1D0840State {
     u8 pad_0[0x28];
     Game1D0840Data field_28;
 } Game1D0840State;

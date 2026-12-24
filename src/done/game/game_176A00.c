@@ -254,10 +254,10 @@ s32 func_15149A94(u8 *arg0) {
     }
     return 1;
 }
-s32 func_15149BF4(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x2C) -= *(f32 *)((u8 *)arg0 + 0x2C) * *(f32 *)((u8 *)arg0 + 0x150);
-    *(f32 *)((u8 *)arg0 + 0x30) -= *(f32 *)((u8 *)arg0 + 0x30) * *(f32 *)((u8 *)arg0 + 0x150);
-    if ((*(f32 *)((u8 *)arg0 + 0x2C) < 2.0f) || (*(f32 *)((u8 *)arg0 + 0x30) < 2.0f)) {
+s32 func_15149BF4(BeamEffect *arg0) {
+    arg0->width -= arg0->width * ((Game176A00MotionInit *)(arg0 + 1))->field40;
+    arg0->height -= arg0->height * ((Game176A00MotionInit *)(arg0 + 1))->field40;
+    if ((arg0->width < 2.0f) || (arg0->height < 2.0f)) {
         return 0;
     }
     return 1;

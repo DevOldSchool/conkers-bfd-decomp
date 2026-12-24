@@ -7,6 +7,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/effects/characterflamethrower.c
@@ -3512,20 +3513,20 @@ s32 func_1519C26C(CharacterFlamethrowerMotion *arg0) {
     return 1;
 }
 
-s32 func_1519C4E4(u8 *arg0) {
+s32 func_1519C4E4(BeamEffect *arg0) {
     typedef struct Damping { u8 pad0[0x24]; f32 factor; s16 threshold, multiplier; } Damping;
-    Damping *damping = (Damping *)(arg0 + 0x110);
+    Damping *damping = (Damping *)(arg0 + 1);
     s32 i;
 
     for (i = D_800BE9E4; i > 0; i--) {
-        *(f32 *)(arg0 + 0x2C) -= *(f32 *)(arg0 + 0x2C) * damping->factor;
-        *(f32 *)(arg0 + 0x30) -= *(f32 *)(arg0 + 0x30) * damping->factor;
+        arg0->width -= arg0->width * damping->factor;
+        arg0->height -= arg0->height * damping->factor;
     }
-    if (*(s16 *)(arg0 + 0x1C) < damping->threshold) {
-        s32 limit = *(s16 *)(arg0 + 0x1C) * damping->multiplier;
+    if (arg0->timer < damping->threshold) {
+        s32 limit = arg0->timer * damping->multiplier;
 
-        if (limit < arg0[0x5C]) {
-            arg0[0x5C] = limit;
+        if (limit < arg0->alpha) {
+            arg0->alpha = limit;
         }
     }
     return 1;
@@ -3851,13 +3852,13 @@ void func_1519C9C4(void *arg0) {
         func_10022EC0((u8 *)state + 0x158, (u8 *) arg0 + 0x30, 8U);
     }
 }
-void func_1519CD64(void *arg0) {
-    void *temp_v0;
+void func_1519CD64(TimedEffect *arg0) {
+    struct127 *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x28);
-    if ((*(s32 *)((u8 *)temp_v0 + 0) == 0) || (*(u8 *)((u8 *)temp_v0 + 4) == 0xFF) || (*(u8 *)((u8 *)arg0 + 0x2C) != *(u8 *)((u8 *)temp_v0 + 0x3B))) {
-        *(s16 *)((u8 *)arg0 + 0xE) = -1;
-        ((u8 *)arg0)[0xD] |= 1;
+    temp_v0 = ((EffectOwner *)(arg0 + 1))->actor;
+    if ((temp_v0->interaction_state == 0) || (temp_v0->id == 0xFF) || (temp_v0->unique_id != ((EffectOwner *)(arg0 + 1))->actorKey)) {
+        arg0->timer = -1;
+        arg0->flags |= 1;
     }
 }
 typedef struct CharacterFlamethrowerTrailPoint {

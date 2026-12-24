@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1104D0.c
@@ -79,15 +80,15 @@ s32 func_150E32D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5) {
 }
 /* Call context: func_150E3020: unique active project prototype */
 
-void func_150E3340(void *arg0, void *arg1, s32 arg2, s16 arg3) {
+void func_150E3340(Vec3f *arg0, Vec3i *arg1, s32 arg2, s16 arg3) {
     s32 temp_a0;
     s32 temp_a1;
     s32 temp_a2;
 
-    temp_a0 = *(s32 *)((u8 *)arg1 + 0);
-    temp_a1 = *(s32 *)((u8 *)arg1 + 4);
-    temp_a2 = *(s32 *)((u8 *)arg1 + 8);
-    func_150E3020(temp_a0, temp_a1, temp_a2, temp_a0, temp_a1, temp_a2, 0x1A, 10.0f, 0, *(f32 *)((u8 *)arg0 + 0), *(f32 *)((u8 *)arg0 + 4), *(f32 *)((u8 *)arg0 + 8), arg2, (s32) arg3);
+    temp_a0 = arg1->x;
+    temp_a1 = arg1->y;
+    temp_a2 = arg1->z;
+    func_150E3020(temp_a0, temp_a1, temp_a2, temp_a0, temp_a1, temp_a2, 0x1A, 10.0f, 0, arg0->x, arg0->y, arg0->z, arg2, (s32) arg3);
 }
 void func_1000E7A0(s32, s32);
 

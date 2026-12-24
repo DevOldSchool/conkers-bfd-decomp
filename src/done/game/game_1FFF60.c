@@ -178,19 +178,19 @@ void func_151D2E5C(void *arg0, void *arg1, u8 arg2) {
     }
 }
 void *func_151D2F00(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
-    void *temp_v0;
-    void *sp24;
+    ParticleListEffect *temp_v0;
+    ParticleListEffect *sp24;
 
     temp_v0 = func_15167A68(0x3E, arg3, arg1 + 0x30, 1, arg2, 1);
     if (temp_v0 == 0) {
         return 0;
     }
     sp24 = temp_v0;
-    func_10022EC0((u8 *)temp_v0 + 0x10, arg0, 0x10);
-    *(s16 *)((u8 *)sp24 + 0x20) = 0;
-    *(s32 *)((u8 *)sp24 + 0x24) = 0;
-    *(s32 *)((u8 *)sp24 + 0x28) = 0;
-    *(u8 *)((u8 *)sp24 + 0x18) = (u8)(*(u8 *)((u8 *)sp24 + 0x18) & 0xFFFD);
+    func_10022EC0(&temp_v0->actor, arg0, 0x10);
+    sp24->count = 0;
+    sp24->head = 0;
+    sp24->tail = 0;
+    sp24->flags = (u8)(sp24->flags & 0xFFFD);
     return (void *)sp24;
 }
 

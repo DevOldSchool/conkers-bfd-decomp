@@ -169,29 +169,29 @@ typedef struct Game127060BurstGlow {
     u8 pad15[3];
 } Game127060BurstGlow;
 
-void func_150F9BB0(u8 *arg0, u8 arg1, s32 arg2) {
-    void *object;
+void func_150F9BB0(struct127 *arg0, u8 arg1, s32 arg2) {
+    TimedEffect *object;
     Game127060BurstData burst;
     Game127060BurstData *data;
 
     burst.owner = arg0;
-    burst.id = arg0[0x3B];
+    burst.id = arg0->unique_id;
     burst.sparks[0] = 0;
     burst.sparks[1] = 0;
     burst.glows[0] = 0;
     burst.glows[1] = 0;
     object = func_15149130(0x46, -1, 0x4D, -1, 1, 0x33, 0x18, arg1, arg2);
     if (object != NULL) {
-        data = (Game127060BurstData *)((u8 *)object + 0x28);
+        data = (Game127060BurstData *)(object + 1);
         func_10022EC0(data, &burst, sizeof(burst));
         {
             Game127060BurstSpark spark;
             Game127060BurstEffect sparkEffect;
 
             spark.field58 = 0;
-            spark.field54 = (*(f32 *)(arg0 + 0x150) + *(f32 *)(arg0 + 0x14C)) * 0.5f;
+            spark.field54 = (arg0->xz_scale + arg0->y_scale) * 0.5f;
             spark.owner = arg0;
-            spark.id = arg0[0x3B];
+            spark.id = arg0->unique_id;
             spark.field08 = 15.045272f;
             spark.field10 = 5.8676558f;
             spark.field18 = 12.111444f;
@@ -251,7 +251,7 @@ void func_150F9BB0(u8 *arg0, u8 arg1, s32 arg2) {
             glow.field04 = 1.0f;
             glow.owner = arg0;
             glow.object = object;
-            glow.id = arg0[0x3B];
+            glow.id = arg0->unique_id;
             shape.field00 = 50.3f;
             shape.field04 = 50.3f;
             shape.field08 = 30.9f;
@@ -323,7 +323,7 @@ void func_150F9BB0(u8 *arg0, u8 arg1, s32 arg2) {
         event.field6 = -1;
         func_151D8868(&event, 0, arg1, arg2);
     }
-    func_15160A58((struct127 *)arg0, 1, &D_800A1CC0, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, arg1, arg2);
+    func_15160A58(arg0, 1, &D_800A1CC0, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, arg1, arg2);
 }
 typedef struct {
     u8 pad0[0x48];
@@ -347,7 +347,7 @@ typedef struct {
     Game127060SecondParams params;
 } Game127060Second;
 typedef f32 Game127060Matrix[4][4];
-typedef struct {
+typedef struct Game127060Owner {
     s32 active;
     u8 pad4[0x37];
     u8 generation;
@@ -361,7 +361,7 @@ typedef struct {
     Game127060First *first[2];
     Game127060Second *second[2];
 } Game127060Group;
-typedef struct {
+typedef struct Game127060Effect {
     u8 pad0[0xE];
     s16 age;
     u8 pad10[0x18];

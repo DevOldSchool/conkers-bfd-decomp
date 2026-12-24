@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_12A460.c
@@ -277,25 +278,25 @@ s32 func_150FD514(BeamEffect *arg0) {
     }
     return 1;
 }
-void func_150FDB0C(u8 *arg0, u8 *arg1, u8 arg2) {
-    u8 *temp_v0;
+void func_150FDB0C(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    EffectOwner *temp_v0;
 
-    temp_v0 = arg0 + 0x110;
+    temp_v0 = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)(arg1 + 4);
-            *(u8 *)(temp_v0 + 4) = *(u8 *)(arg1 + 9);
-        } else if (*(s32 *)(arg1 + 4) == *(s32 *)temp_v0) {
-            u8 *dst = temp_v0;
+        if ((s32)temp_v0->actor == arg1->subject.address) {
+            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actorKey = arg1->unk_09;
+        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
+            EffectOwner *dst = temp_v0;
 
-            *(s32 *)dst = *(s32 *)arg1;
-            *(u8 *)(dst + 4) = *(u8 *)(arg1 + 8);
+            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actorKey = arg1->unk_08;
         }
     } else if (arg2 == 0) {
-        s32 temp_v1 = *(s32 *)arg1;
+        s32 temp_v1 = arg1->subject.address;
 
-        if ((temp_v1 == *(s32 *)temp_v0) || (temp_v0[4] == arg1[4])) {
-            *(s32 *)temp_v0 = 0;
+        if ((temp_v1 == (s32)temp_v0->actor) || (arg1->unk_04.key == temp_v0->actorKey)) {
+            temp_v0->actor = 0;
         }
     }
 }

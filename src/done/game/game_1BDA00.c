@@ -28,23 +28,23 @@ void func_15190550(Game1BDA00CallbackState *arg0, void *arg1, u8 arg2) {
 }
 s32 func_1505D024(void *, s32, u16, s32);
 
-s32 func_151905BC(u8 *arg0) {
+s32 func_151905BC(CharacterFireEffect *arg0) {
     s32 temp_v0;
     u8 *temp_s0;
     u8 *temp_v0_2;
 
-    temp_s0 = arg0 + 0x90;
-    *(s32 *)(arg0 + 0x94) += D_800BE9E4;
-    if (*(s32 *)(arg0 + 0x94) >= *(s32 *)(arg0 + 0x90)) {
+    temp_s0 = (u8 *)(arg0 + 1);
+    ((CharacterFireDamage *)(arg0 + 1))->elapsed += D_800BE9E4;
+    if (((CharacterFireDamage *)(arg0 + 1))->elapsed >= ((CharacterFireDamage *)(arg0 + 1))->period) {
         do {
-            func_1505D024(*(void **)(arg0 + 0x10), 0x60021, 0,
+            func_1505D024(arg0->list.actor, 0x60021, 0,
                           ((s32)(*(u8 **)(temp_s0 + 8) -
                                  (u8 *)D_800CC2D0)) /
                               812);
             temp_v0 = *(s32 *)temp_s0;
         } while ((*(s32 *)(temp_s0 + 4) -= temp_v0) >= temp_v0);
     }
-    temp_v0_2 = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x31C);
+    temp_v0_2 = (u8 *)arg0->list.actor->extension;
     if ((temp_v0_2 != 0) && (temp_v0_2[0x84] == 0)) {
         *(s16 *)(temp_v0_2 + 0x46) = 0x3E8;
     }

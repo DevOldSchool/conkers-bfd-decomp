@@ -95,7 +95,7 @@ void func_151A9BA0(ActorStateEffect *arg0) {
 typedef struct Game1D6E80Slot {
     u8 pad00[0x14];
     u8 *effectA;
-    u8 pad18[4];
+    u8 *effectC;            // a QuadEffect
     u8 *effectB;
 } Game1D6E80Slot;
 
@@ -726,12 +726,12 @@ f32 func_150ADA68(void);
 
 void func_151AADF8(ActorStateEffect *arg0) {
     struct127 *object;
-    u8 *sub;
+    Game1D6E80Slot *sub;
 
     object = arg0->actor;
-    sub = (u8 *)(arg0 + 1);
-    if (*(void **)(sub + 0x18) != NULL) {
-        Game1D6E80GlowState *glow = (Game1D6E80GlowState *)(*(u8 **)(sub + 0x18) + 0xB0);
+    sub = (Game1D6E80Slot *)(arg0 + 1);
+    if (sub->effectC != NULL) {
+        Game1D6E80GlowState *glow = (Game1D6E80GlowState *)((QuadEffect *)sub->effectC + 1);
 
         glow->request = 1;
     } else {
@@ -781,12 +781,12 @@ void func_151AADF8(ActorStateEffect *arg0) {
             firstRandom = func_150ADA20();
             secondRandom = func_150ADA20();
             thirdRandom = func_150ADA20();
-            *(void **)(sub + 0x18) = func_1513C73C((s32)&descriptor, 7, 1, (s32)arg0->ground.points,
+            sub->effectC = func_1513C73C((s32)&descriptor, 7, 1, (s32)arg0->ground.points,
                                      position.x, position.y, position.z, scale, scale,
                                      (u8)(firstRandom & 0xFF), (u8)(((thirdRandom & 1) * 2) + (secondRandom & 1)),
                                      0x20, 0xFF, 1);
-            if (*(void **)(sub + 0x18) != NULL) {
-                func_10022EC0(*(u8 **)(sub + 0x18) + 0xB0, &state, 0x20);
+            if (sub->effectC != NULL) {
+                func_10022EC0((QuadEffect *)sub->effectC + 1, &state, 0x20);
             }
         }
     }
@@ -1017,24 +1017,32 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
 s32 func_10010F30(s32, s32, s32, s32, s32);
 void func_100111C8(s32, void *);
 
-u8 func_151AB6B8(void *arg0) {
+/* The payload of the drip that func_151AB2C4 makes. */
+typedef struct Game1D6E80Drip {
+    ActorStateEffect *owner;
+    u8 active;
+    u16 sound;
+    f32 unk_08;
+} Game1D6E80Drip;
+
+u8 func_151AB6B8(BloodDripEffect *arg0) {
     u8 result;
-    u8 *state;
+    Game1D6E80Drip *state;
 
     result = 1;
-    state = (u8 *)arg0 + 0x58;
-    if ((*(u16 *)((u8 *)arg0 + 0x5E) != 0) &&
+    state = (Game1D6E80Drip *)(arg0 + 1);
+    if ((((Game1D6E80Drip *)(arg0 + 1))->sound != 0) &&
         ((D_800DBFF0->unk5F0 & 1) == 0)) {
-        func_100111C8(*(u16 *)(state + 6), arg0);
-        *(u16 *)(state + 6) = 0;
-    } else if ((*(u16 *)(state + 6) == 0) &&
+        func_100111C8(state->sound, arg0);
+        state->sound = 0;
+    } else if ((state->sound == 0) &&
                (D_800DBFF0->unk5F0 & 1)) {
-        *(s16 *)(state + 6) = (s16)func_10010F30(0x355, 0x7D00, 0x40, 0, 0);
+        state->sound = (s16)func_10010F30(0x355, 0x7D00, 0x40, 0, 0);
     }
-    if (state[4] == 0) {
+    if (state->active == 0) {
         result = 0;
     }
-    state[4] = 0;
+    state->active = 0;
     return result;
 }
 /* Call context: func_100111C8: unique active project prototype */
@@ -1043,14 +1051,14 @@ void func_100111C8(s32, void *);
 
 void func_151AB788(void *arg0) {
     u8 *state;
-    void *data;
+    Game1D6E80Slot *data;
 
     state = (u8 *)arg0 + 0x58;
-    data = (u8 *)*(void **)state + 0x58;
+    data = (Game1D6E80Slot *)((ActorStateEffect *)*(void **)state + 1);
     if (*(u16 *)((u8 *)arg0 + 0x5E) != 0) {
         func_100111C8(*(u16 *)(state + 6), arg0);
     }
-    *(s32 *)((u8 *)data + 0x1C) = 0;
+    data->effectB = 0;
     func_151346EC(arg0);
 }
 /* Call context: func_100111C8: unique active project prototype */
@@ -1058,14 +1066,14 @@ void func_151AB788(void *arg0) {
 
 void func_151AB7D8(void *arg0) {
     u8 *state;
-    void *data;
+    Game1D6E80Slot *data;
 
     state = (u8 *)arg0 + 0x58;
-    data = (u8 *)*(void **)state + 0x58;
+    data = (Game1D6E80Slot *)((ActorStateEffect *)*(void **)state + 1);
     if (*(u16 *)((u8 *)arg0 + 0x5E) != 0) {
         func_100111C8(*(u16 *)(state + 6), arg0);
     }
-    *(s32 *)((u8 *)data + 0x1C) = 0;
+    data->effectB = 0;
     func_1513470C(arg0);
 }
 void func_15141DA4();

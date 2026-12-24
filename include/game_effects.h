@@ -1062,6 +1062,30 @@ typedef struct Game1BC650Record {
     f32 unk_4C;         // eighth argument of func_1514B8E4
 } Game1BC650Record;
 
+typedef struct Game1BC650CreatePacket {
+    f32 zero;
+    Game1BC650Record record;
+    struct LightEffect *child;
+    s8 field58;
+    s8 field59;
+    u8 field5A;
+    u8 pad5B;
+} Game1BC650CreatePacket;
+
+/* What func_1518F5D0 makes: the list effect with its settings. */
+typedef struct CharacterFireEffect {
+    ParticleListEffect list;
+    Game1BC650CreatePacket packet;
+    u8 unk_8C[4];
+} CharacterFireEffect;      // size 0x90
+
+/* Follows it when the character is hurt: func_151905BC deals damage once for each period. */
+typedef struct CharacterFireDamage {
+    s32 period;
+    s32 elapsed;
+    struct struct127 *source;
+} CharacterFireDamage;
+
 /* D_800A74D4: the one effect kind of func_1518F45C (game_1BC650), which copies the whole struct to a local and passes
  * the address of value as a list of length 1 to func_15169260. */
 typedef struct Game1BC650DispatchDescriptor {

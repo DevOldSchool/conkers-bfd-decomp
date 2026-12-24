@@ -354,17 +354,17 @@ s32 func_151D3D50(u8 *arg0) {
 /* Call context: func_15143134: unique active project prototype */
 void func_15143134(const f32 *, f32 *, s32);
 
-void func_151D3E04(void *arg0, f32 *arg1, f32 *arg2, u8 arg3, f32 arg4) {
+void func_151D3E04(struct127 *arg0, Vec3f *arg1, f32 *arg2, u8 arg3, f32 arg4) {
     u8 *temp_v0;
 
-    temp_v0 = *(u8 **)((u8 *)arg0 + 0x1D4);
+    temp_v0 = (u8 *)arg0->jointMatrices;
     if (temp_v0 != 0) {
-        func_15143134(arg2, arg1, (s32)((u8 (*)[0x40])temp_v0)[arg3]);
+        func_15143134(arg2, (f32 *)arg1, (s32)((u8 (*)[0x40])temp_v0)[arg3]);
         return;
     }
-    *(f32 *)((u8 *)arg1 + 0) = *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)arg1 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 0x18) + arg4);
-    *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
+    arg1->x = arg0->x_position;
+    arg1->y = (arg0->y_position + arg4);
+    arg1->z = arg0->z_position;
 }
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 
@@ -1168,27 +1168,27 @@ s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
     s32 index;
     s32 result;
-    u8 *actor;
+    struct127 *actor;
 
     result = -1;
     for (index = 0; index < 25; index = (index + 1) & 0xFF) {
-        actor = (u8 *)&D_800CC2D0[index];
-        if (*(s32 *)actor == 0) {
+        actor = &D_800CC2D0[index];
+        if (actor->interaction_state == 0) {
             continue;
         }
-        if (actor[5] == 3) {
+        if (actor->unk5 == 3) {
             continue;
         }
-        if (D_800BE9F0 != 0x23 && actor[4] == 0xFF) {
+        if (D_800BE9F0 != 0x23 && actor->id == 0xFF) {
             continue;
         }
         if (actor == arg2) {
             continue;
         }
-        if (!(*(s32 *)(actor + 0xF8) & 0x40)) {
+        if (!(actor->unkF8 & 0x40)) {
             continue;
         }
-        if (arg3 != -1 && D_80086C90[arg3]((struct127 *)actor, arg2, arg4) == 0) {
+        if (arg3 != -1 && D_80086C90[arg3](actor, arg2, arg4) == 0) {
             continue;
         }
         {
@@ -1201,16 +1201,16 @@ s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
             s16 width;
             s16 depth;
 
-            width = *(s16 *)(actor + 0xD2);
-            depth = *(s16 *)(actor + 0xD4);
+            width = actor->hitRadius;
+            depth = actor->hitHalfHeight;
             if (width < depth) {
                 radius = depth;
             } else {
                 radius = width;
             }
-            position.x = *(f32 *)(actor + 0x14);
-            position.y = *(s16 *)(actor + 0xD6) + *(f32 *)(actor + 0x18);
-            position.z = *(f32 *)(actor + 0x1C);
+            position.x = actor->x_position;
+            position.y = actor->y_position + actor->hitCenterY;
+            position.z = actor->z_position;
             if (func_151452C4(arg0, arg1, &position, 2.0f * radius, &first, &second, &near_distance,
                               &far_distance) != 0) {
                 result &= ~(1 << index);

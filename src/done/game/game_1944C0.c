@@ -1254,20 +1254,20 @@ void func_15169824(void *arg0) {
 }
 /* Call context: func_1516972C: unique active declaration in the allowed source */
 
-void func_15169850(void *arg0, u8 arg1, s32 *arg2, u8 *arg3, u8 *arg4) {
+void func_15169850(EffectEvent *arg0, u8 arg1, s32 *arg2, u8 *arg3, u8 *arg4) {
     if (arg1 == 0) {
-        if ((*(s32 *)((u8 *)arg0 + 0) == *arg2) || (*(u8 *)((u8 *)arg0 + 4) == *arg3)) {
+        if ((arg0->subject.address == *arg2) || (arg0->unk_04.key == *arg3)) {
             func_1516972C(arg4);
         }
     } else if (arg1 == 0x2D) {
-        s32 temp_v1 = *(s32 *)((u8 *)arg0 + 0);
+        s32 temp_v1 = arg0->subject.address;
 
         if (temp_v1 == *arg2) {
-            *arg2 = *(s32 *)((u8 *)arg0 + 4);
-            *arg3 = *(u8 *)((u8 *)arg0 + 9);
-        } else if (*(s32 *)((u8 *)arg0 + 4) == *arg2) {
+            *arg2 = arg0->unk_04.address;
+            *arg3 = arg0->unk_09;
+        } else if (arg0->unk_04.address == *arg2) {
             *arg2 = temp_v1;
-            *arg3 = *(u8 *)((u8 *)arg0 + 8);
+            *arg3 = arg0->unk_08;
         }
     }
 }

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1C1150.c
@@ -204,10 +205,10 @@ void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
     s16 angle;
     Game194408Packet packet;
 
-    angle = (*(u16 *)((u8 *)arg0 + 0x7A) >> 8) - 0x40;
-    position.x = *(f32 *)(arg1 + 0x14);
-    position.y = (f32)((f64)*(f32 *)(arg1 + 0x18) + 270.0);
-    position.z = *(f32 *)(arg1 + 0x1C);
+    angle = (((struct127 *)arg0)->facingAngle >> 8) - 0x40;
+    position.x = ((struct127 *)arg1)->x_position;
+    position.y = (f32)((f64)((struct127 *)arg1)->y_position + 270.0);
+    position.z = ((struct127 *)arg1)->z_position;
     {
         u8 scratch[0x24];
         s32 slot;

@@ -10,6 +10,18 @@
 void *func_1513EDE4(void *, s16);
 void func_150FDC2C(u8 *arg0);
 
+typedef struct Game12B050Cleanup {
+    u8 pad0[0x14];
+    f32 unk_14;
+    f32 unk_18;
+    u8 unk_1C[8];
+    void *unk_24;
+    void *resource;
+    u8 pad2C[0x28];
+    u16 sound1;
+    u16 sound2;
+} Game12B050Cleanup;
+
 void *func_150FDBA0(void *arg0, s16 arg1) {
     void *temp_v0;
 
@@ -23,14 +35,6 @@ void *func_150FDBA0(void *arg0, s16 arg1) {
     return temp_v0;
 }
 void func_100111C8(u16);
-
-typedef struct Game12B050Cleanup {
-    u8 pad0[0x28];
-    void *resource;
-    u8 pad2C[0x28];
-    u16 sound1;
-    u16 sound2;
-} Game12B050Cleanup;
 
 void func_150FDC2C(u8 *arg0) {
     Game12B050Cleanup *state = (Game12B050Cleanup *)(arg0 + 0x110);

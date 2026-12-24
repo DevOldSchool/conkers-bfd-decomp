@@ -939,17 +939,41 @@ s32 func_1510F8CC(s32);
 void func_151D13E0();
 void func_151D1448(struct TimedEffect *);
 
-void func_151D1138(void *arg0) {
+typedef struct Game1FC830ActorState {
+    s32 active;
+} Game1FC830ActorState;
+
+typedef struct Game1FC830Actor {
+    u8 pad0[0x1C];
+    s16 timer;
+    u16 flags;
+    u8 pad20[0x10];
+    s8 mode;
+    u8 pad31[0x67];
+    Game1FC830ActorState *state;
+} Game1FC830Actor;
+
+typedef struct Game1FC830ActorLink {
+    u8 pad0[8];
+    Game1FC830Actor *actor;
+} Game1FC830ActorLink;
+
+typedef struct Game1FC830ActorContext {
+    u8 pad0[0x28];
+    Game1FC830ActorLink link;
+} Game1FC830ActorContext;
+
+void func_151D1138(TimedEffect *arg0) {
     Game1FC830ParticlePacket *packet;
-    void *actor;
+    struct127 *actor;
     u8 failed;
     s32 mode;
 
-    packet = (Game1FC830ParticlePacket *)((u8 *)arg0 + 0x28);
+    packet = (Game1FC830ParticlePacket *)(arg0 + 1);
     actor = packet->object;
     failed = 0;
-    if (*(s32 *)actor == 0 || packet->object_type != *((u8 *)actor + 0x3B)) {
-        *(s16 *)((u8 *)arg0 + 0xE) = -1;
+    if (actor->interaction_state == 0 || actor->unique_id != packet->object_type) {
+        arg0->timer = -1;
         return;
     }
     packet->position = packet->callback_position;
@@ -961,14 +985,14 @@ void func_151D1138(void *arg0) {
     packet->default_position.y = packet->callback_position.y - packet->position.y;
     packet->default_position.z = packet->callback_position.z - packet->position.z;
     packet->field_30 = func_15143E64(&packet->default_position);
-    mode = func_1510F8CC(*(s32 *)((u8 *)actor + 0x184));
+    mode = func_1510F8CC(actor->groundMaterial);
     if (packet->field_30 > 300.0f || packet->field_30 <= 0.0f ||
-        *(f32 *)((u8 *)actor + 0x28) != 0.0f || *((u8 *)actor + 0xAD) != 0 ||
+        actor->heightAboveGround != 0.0f || actor->in_water != 0 ||
         mode == 5 || mode == 6 || mode == 9 || mode == 13 || mode == 14) {
         failed = 1;
     }
     if (failed != 0) {
-        func_151D13E0(arg0);
+        func_151D13E0((Game1FC830ActorContext *)arg0);
         return;
     }
     if (packet->field_08 == 0) {
@@ -994,30 +1018,6 @@ void func_151D13B4(void *arg0) {
     func_151D1368(arg0);
     func_15149368(arg0);
 }
-typedef struct Game1FC830ActorState {
-    s32 active;
-} Game1FC830ActorState;
-
-typedef struct Game1FC830Actor {
-    u8 pad0[0x1C];
-    s16 timer;
-    u16 flags;
-    u8 pad20[0x10];
-    s8 mode;
-    u8 pad31[0x67];
-    Game1FC830ActorState *state;
-} Game1FC830Actor;
-
-typedef struct Game1FC830ActorLink {
-    u8 pad0[8];
-    Game1FC830Actor *actor;
-} Game1FC830ActorLink;
-
-typedef struct Game1FC830ActorContext {
-    u8 pad0[0x28];
-    Game1FC830ActorLink link;
-} Game1FC830ActorContext;
-
 void func_151D13E0(Game1FC830ActorContext *arg0) {
     Game1FC830ActorState *temp_v1;
     Game1FC830ActorLink *temp_v0;

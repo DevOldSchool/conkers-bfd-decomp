@@ -2,6 +2,7 @@
 #include "game_vec.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1BBFC0.c
@@ -18,7 +19,9 @@ typedef struct Game1BBFC0Motion {
     Vec3f velocity;
     f32 gravity;
     f32 drag;
-    u8 unknown44[8];
+    f32 unk_44;
+    s16 unk_48;
+    s16 unk_4A;
     f32 blend;
 } Game1BBFC0Motion;
 
@@ -194,13 +197,13 @@ s32 func_1518F108(void *arg0) {
     }
     return 1;
 }
-s32 func_1518F15C(void *arg0) {
+s32 func_1518F15C(BeamEffect *arg0) {
     f32 temp_fv0;
 
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x30);
-    *(f32 *)((u8 *)arg0 + 0x30) = (f32) (temp_fv0 - *(f32 *)((u8 *)arg0 + 0x154) * *(f32 *)((u8 *)arg0 + 0x30));
-    if (*(s16 *)(0x1C + (u8 *)arg0) < *(s16 *)((u8 *)arg0 + (short) 0x158)) {
-        *(s8 *)(0x5C + (u8 *)arg0) = (s8) (*(s16 *)((u8 *)arg0 + 0x15A) * *(s16 *)(0x1C + (u8 *)arg0));
+    temp_fv0 = arg0->height;
+    arg0->height = (temp_fv0 - arg0->height * ((Game1BBFC0Motion *)(arg0 + 1))->unk_44);
+    if (arg0->timer < ((Game1BBFC0Motion *)(arg0 + 1))->unk_48) {
+        arg0->alpha = (s8)(arg0->timer * ((Game1BBFC0Motion *)(arg0 + 1))->unk_4A);
     }
     return 1;
 }

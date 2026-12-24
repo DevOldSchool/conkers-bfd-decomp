@@ -502,14 +502,21 @@ void func_1514182C(u8 *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5
 }
 void func_1514182C(u8 *, Vec3f *, f32, f32, f32, f32);
 
-s32 func_15141928(void *arg0) {
+typedef struct Game16DC80Reach {
+    f32 unk_00;
+    f32 unk_04;
+    f32 *unk_08;
+    Vec3f unk_0C;
+} Game16DC80Reach;
+
+s32 func_15141928(FlareBeamEffect *arg0) {
     void *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x178);
-    func_1514182C(arg0,
-                  (Vec3f *)((u8 *)arg0 + 0x17C),
-                  *(f32 *)((u8 *)arg0 + 0x170),
-                  *(f32 *)((u8 *)arg0 + 0x174),
+    temp_v0 = ((Game16DC80Reach *)(arg0 + 1))->unk_08;
+    func_1514182C((u8 *)arg0,
+                  &((Game16DC80Reach *)(arg0 + 1))->unk_0C,
+                  ((Game16DC80Reach *)(arg0 + 1))->unk_00,
+                  ((Game16DC80Reach *)(arg0 + 1))->unk_04,
                   *(f32 *)((u8 *)temp_v0 + 0),
                   *(f32 *)((u8 *)temp_v0 + 8));
     return 1;

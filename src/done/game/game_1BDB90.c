@@ -1,23 +1,24 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1BDB90.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
  */
 
-void func_151906E0(u8 *arg0, u8 *arg1, u8 arg2) {
+void func_151906E0(CharacterFireEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_v1;
     u8 *temp_v0;
 
-    temp_v0 = (void *)(arg0 + 0x90);
+    temp_v0 = (u8 *)(arg0 + 1);
     if (arg2 == 0x2D) {
-        temp_v1 = *(s32 *)((u8 *)arg1 + 0);
+        temp_v1 = arg1->subject.address;
         if (temp_v1 == *(s32 *)((u8 *)temp_v0 + 8)) {
-            *(s32 *)((u8 *)temp_v0 + 8) = (s32) *(s32 *)((u8 *)arg1 + 4);
+            *(s32 *)((u8 *)temp_v0 + 8) = arg1->unk_04.address;
             return;
         }
-        if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)((u8 *)temp_v0 + 8)) {
+        if (arg1->unk_04.address == *(s32 *)((u8 *)temp_v0 + 8)) {
             *(s32 *)((u8 *)temp_v0 + 8) = temp_v1;
         }
     }
