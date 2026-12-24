@@ -1066,6 +1066,8 @@ SECTIONS
     .game_rodata_e5e90 0x8009FDB0 (INFO) : SUBALIGN(4) { *game_E5E90.o(.rodata) }
     /* Literals: docs/evidence/data-layout/game_rodata_complete_pools.md. */
     .game_rodata_fbbf0 0x800A0810 (INFO) : SUBALIGN(4) { *game_FBBF0.o(.rodata) }
+    /* Literals: docs/evidence/data-layout/game_rodata_extern_float_literals.md. */
+    .game_rodata_fc410 0x800A0830 (INFO) : SUBALIGN(4) { *game_FC410.o(.rodata) }
     /* Literals: docs/evidence/data-layout/game_rodata_complete_pools.md. */
     .game_rodata_103be0 0x800A0ACC (INFO) : SUBALIGN(4) { *game_103BE0.o(.rodata) }
     /* Literals: docs/evidence/data-layout/game_rodata_complete_pools.md. */
@@ -2227,6 +2229,7 @@ ASSERT(SIZEOF(.game_rodata_ddb60) == 0x50, "game_DDB60 table and literal extent 
 ASSERT(SIZEOF(.game_rodata_e3900) == 0x1C, "game_E3900 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e5e90) == 0x24, "game_E5E90 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_fbbf0) == 0x1C, "game_FBBF0 table and literal extent changed")
+ASSERT(SIZEOF(.game_rodata_fc410) == 0x8, "game_FC410 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_103be0) == 0xC, "game_103BE0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_119370) == 0x68, "game_119370 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_123fb0) == 0x24, "game_123FB0 table and literal extent changed")

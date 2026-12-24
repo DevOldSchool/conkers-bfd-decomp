@@ -4356,6 +4356,16 @@
         }
       },
       {
+        "address": "0x800A0830",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_FC410.c",
+            "src/done/game/game_FC410.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A0840",
         "section": ".rodata",
         "owner": {

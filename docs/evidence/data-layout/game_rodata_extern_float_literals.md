@@ -166,6 +166,8 @@ These float-only units keep their `extern` declarations:
 - `game_476D0`: one word left (`0x800968E0`, `func_1501A220`); the literal form changes instructions.
 - `game_7FC10`: the literal form moves relocation sites.
 - `game_FC410`: the literal form changes the code size.
+
+- `game_14EE80`: needs a split layout.
 - `game_14F580`: needs a split layout.
 
 One unit that stood in this list was converted on 2026-12-24, when its word was
@@ -490,3 +492,17 @@ function compiles to the ROM's code with five locals, two of them declared befor
 written in both calls (`func_15047D60(arg3 * 0.017453292f)`, `func_15047C00(arg3 * 0.017453292f)`); the compiler
 computes it once and emits one word. Which two locals stand before `sine` is not shown (`centerX`, `centerY` and
 `i`, `cosine` both match). Checked on the object alone (code and the word against the ROM).
+
+`game_FC410` left the list above on 2026-12-24 and got a new placement: `0x800A0830`, 8 bytes, two literals of its
+only function `func_150CEF60`, in order of use: `0.017453292f` (`lwc1` at `0x150CEF78`) and `-1805.0f` (`lwc1` at
+`0x150CEFF0`). The first is a plain replacement. The second is not: the ROM loads the word and converts it to an
+integer at run time (`trunc.w.s` at `0x150CF000`), and `(s16)(s32)-1805.0f` is folded into `li a3,-1805` (four
+instructions fewer). The function holds its other constants in locals (`originX = -1.0f`, `originZ = 44.0f`,
+`76.0f`, `241.0f`), and the ROM subtracts those at run time as well; with the depth held the same way,
+`z = -1805.0f;` and `(s16)(s32)z` as the last argument of `func_150A3444`, the function compiles to the ROM's code.
+The assignment matches beside the other four and after the two subtractions; the local is declared last, and its
+position among the declarations is not shown, since the ROM never stores it. The zero word `0x800A082C` in front
+follows `game_FBBF0`'s last literal up to the 16-byte boundary and is not placed. `game_FC4F0`'s literal follows
+directly at `0x800A0838`, off a 16-byte address, where two objects would be separated by alignment padding
+([criterion](game_rodata_tables.md)); the units are not merged here. Checked on the object alone (code and the two
+words against the ROM).

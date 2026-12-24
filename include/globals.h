@@ -1709,8 +1709,6 @@ extern f32 D_800A0630;
 extern const f32 D_800A07F0[3];
 extern const u8 D_800A0810[8];
 extern const u8 D_800A0818[4][2];
-extern f32 D_800A0830;
-extern f32 D_800A0834;
 extern const f32 D_800A08F0[6][3];
 extern const u8 D_800A0938[6][3];
 extern const GameFF0E0Placement D_800A0960[3];
