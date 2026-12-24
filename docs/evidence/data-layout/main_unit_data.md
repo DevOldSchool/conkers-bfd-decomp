@@ -168,8 +168,8 @@ Under the 2026-12-07 ruling the unit defines the globals other units read
 to it; its definition only reproduces the ROM word and its original type is
 unknown. IDO starts each object on a four-byte boundary, which reproduces the
 padding after the byte at `0x8002AC5C`; no padding object was added. The
-unit's switch table at `0x8002C0A0` keeps its existing `.rodata` contract
-(`config/main/us-rodata.ld`).
+unit's switch table at `0x8002C0A0` is linked from the unit's `.rodata` by
+the canonical map.
 
 ## init_8F90 (audio driver)
 
