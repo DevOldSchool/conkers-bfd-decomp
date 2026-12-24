@@ -59,17 +59,6 @@ const f32 D_800AAD94[5][2] = {
     { 0.04f, 0.032258064f },
 };
 
-typedef struct Sight71Parameters {
-    s16 position[3];
-    u8 pad06[2];
-    s16 length;
-    u8 pad0A[2];
-    f32 rotationX, rotationY;
-    u8 disabled;
-    u8 pad15[3];
-    u32 flags, colors, widths;
-} Sight71Parameters;
-
 void func_150A8050(void *, f32, f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
@@ -90,43 +79,38 @@ typedef struct Sight8FCCDescriptor {
     s32 parameter;
     u8 pad4C[0xC];
 } Sight8FCCDescriptor;
-typedef struct SightBeamLink {
-    u8 pad0[2];
-    s16 mask;
-} SightBeamLink;
-
 typedef struct SightBeamState {
-    f32 field00;
+    f32 field00;            // x of the point, centre + sine * radius
     f32 field04;
-    f32 field08;
+    f32 field08;            // centre
     f32 field0C;
-    f32 field10;
+    f32 field10;            // radius
     f32 field14;
-    f32 field18;
+    f32 field18;            // angle
     f32 field1C;
-    f32 field20;
+    f32 field20;            // speed of the angle
     f32 field24;
-    Sight71Parameters *target;
+    struct178 *target;
     LightEffect *light;
     u8 unk_30[4];
     FlareBeamEffect *field34;  // made by func_151C8FCC
     FlareBeamEffect *field38;
-    struct SightSpawnedEffect *effects0[3];
-    struct SightSpawnedEffect *effects1[3];
-    f32 field54;
-    u8 field58;
+    ModelEffect *effects0[3];
+    ModelEffect *effects1[3];
+    f32 field54;            // field58 changes each time this passes 1
+    u8 field58;             // which of the two models of each end shows
     ParticleTriangle triangle0;
     ParticleTriangle triangle1;
-    s16 field7E;
+    s16 field7E;            // part of the period that the beam is on
     s16 field80;
     s16 field82;
     s16 field84;
     u8 flags;
-    Sight71Parameters *owner;
-    SightBeamLink *area0;
-    SightBeamLink *area1;
+    struct178 *owner;
+    SpatialNode *area0;
+    SpatialNode *area1;
     u8 field94;
-    f32 field98;
+    f32 field98;            // angle of the alpha
     f32 field9C;
 } SightBeamState;
 
@@ -135,11 +119,11 @@ typedef struct SightBeamEffect {
     SightBeamState beam;
 } SightBeamEffect;
 
-SightBeamEffect *func_151C756C(f32 *, s16 *, f32 *, s16 *, Sight71Parameters *, Sight71Parameters *,
+SightBeamEffect *func_151C756C(f32 *, s16 *, f32 *, s16 *, struct178 *, struct178 *,
                   u8, u8, u8, u8, s16, s16, s16, u8, u8, u8,
                   u8, u8, u8, f32, f32, u8, u8, s32);
 
-s32 func_151C71A0(Sight71Parameters *arg0) {
+s32 func_151C71A0(struct178 *arg0) {
     Vec3f origin;
     Vec3f end;
     Vec3f direction;
@@ -156,11 +140,11 @@ s32 func_151C71A0(Sight71Parameters *arg0) {
     if (arg0->disabled == 1) {
         return 1;
     }
-    origin.x = arg0->position[0];
-    origin.y = arg0->position[1];
-    origin.z = arg0->position[2];
-    func_150A8050(matrix, arg0->rotationX, arg0->rotationY, 0.0f);
-    func_150A7960(matrix, 0.0f, (f32)arg0->length, 0.0f,
+    origin.x = arg0->x;
+    origin.y = arg0->y;
+    origin.z = arg0->z;
+    func_150A8050(matrix, arg0->pitch, arg0->yaw, 0.0f);
+    func_150A7960(matrix, 0.0f, (f32)arg0->height, 0.0f,
                   &end.x, &end.y, &end.z);
     end.x += origin.x;
     end.y += origin.y;
@@ -186,22 +170,22 @@ s32 func_151C71A0(Sight71Parameters *arg0) {
         return 1;
     }
     func_151C756C(point1, triangle1, point2, triangle2, arg0, arg0,
-                  arg0->colors & 0xFF,
-                  (arg0->colors & 0xFF00) >> 8,
-                  (arg0->colors & 0xFF0000) >> 16,
-                  (arg0->flags & 0x01000000) >> 24,
-                  arg0->flags & 0xFF,
-                  (arg0->flags & 0xFF00) >> 8,
-                  (arg0->flags & 0xFF0000) >> 16,
-                  (arg0->flags & 0x02000000) >> 25,
-                  (arg0->flags & 0x04000000) >> 26,
-                  !((arg0->flags & 0x08000000) >> 27),
-                  !((arg0->flags & 0x20000000) >> 29),
-                  ((arg0->flags & 0x40000000) >> 30) ? 1 : 0,
-                  (arg0->flags & 0x10000000) >> 28,
-                  (f32)(arg0->widths & 0xFF) * 0.024639944f,
-                  (f32)((arg0->widths & 0xFF00) >> 8) * 0.003079993f,
-                  !((arg0->flags & 0x80000000) >> 31), 255, 1);
+                  arg0->unk_1C.w & 0xFF,
+                  (arg0->unk_1C.w & 0xFF00) >> 8,
+                  (arg0->unk_1C.w & 0xFF0000) >> 16,
+                  (arg0->unk_18.w & 0x01000000) >> 24,
+                  arg0->unk_18.w & 0xFF,
+                  (arg0->unk_18.w & 0xFF00) >> 8,
+                  (arg0->unk_18.w & 0xFF0000) >> 16,
+                  (arg0->unk_18.w & 0x02000000) >> 25,
+                  (arg0->unk_18.w & 0x04000000) >> 26,
+                  !((arg0->unk_18.w & 0x08000000) >> 27),
+                  !((arg0->unk_18.w & 0x20000000) >> 29),
+                  ((arg0->unk_18.w & 0x40000000) >> 30) ? 1 : 0,
+                  (arg0->unk_18.w & 0x10000000) >> 28,
+                  (f32)(arg0->unk_20 & 0xFF) * 0.024639944f,
+                  (f32)((arg0->unk_20 & 0xFF00) >> 8) * 0.003079993f,
+                  !((arg0->unk_18.w & 0x80000000) >> 31), 255, 1);
     return 1;
 }
 
@@ -209,7 +193,7 @@ s32 func_151C71A0(Sight71Parameters *arg0) {
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
 f32 func_150ADA68(void);
-void func_151C9198(struct SightSpawnedEffect **, Sight8FCCVector *, void *, s32, s32, u8, u8, u8, s32);
+void func_151C9198(ModelEffect **, Sight8FCCVector *, void *, s32, s32, u8, u8, u8, s32);
 void *func_1513D4B8(void *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
@@ -217,7 +201,7 @@ s32 func_151C8FCC(s32, Sight8FCCVector *, Sight8FCCVector *, u8, u8, u8, s32, u8
 s32 func_151C87AC(SoundSource *, s32, s32, s32, s32, s32, s16 *);
 
 SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triangle1,
-                               Sight71Parameters *owner, Sight71Parameters *target, u8 red, u8 green,
+                               struct178 *owner, struct178 *target, u8 red, u8 green,
                                u8 blue, u8 light, s16 arg10, s16 arg11, s16 arg12, u8 arg13, u8 arg14,
                                u8 arg15, u8 arg16, u8 arg17, u8 arg18, f32 arg19, f32 arg20, u8 arg21,
                                u8 arg22, s32 arg23) {
@@ -406,7 +390,7 @@ void *func_151C7E98(BeamEffect *arg0, s16 arg1) {
         return NULL;
     }
     if (state->flags & 4) {
-        if (!(state->area0->mask & (1 << arg1)) && !(state->area1->mask & (1 << arg1))) {
+        if (!(state->area0->flags & (1 << arg1)) && !(state->area1->flags & (1 << arg1))) {
             return NULL;
         }
     }
@@ -467,63 +451,43 @@ void *func_151C7E98(BeamEffect *arg0, s16 arg1) {
     vertices->flag = 0;
     return result;
 }
-typedef struct SightOscillation {
-    f32 x, y, centerX, centerY, radiusX, radiusY;
-    f32 angleX, angleY, speedX, speedY;
-    u8 pad28[4];
-    LightEffect *light;
-    u8 pad30[0x10];
-    ModelEffect *objects[5];
-    f32 phase;
-    u8 alternate;
-    u8 pad59[0x25];
-    s16 activeTime;
-    u8 pad80[2];
-    s16 timer, period;
-    u8 flags;
-    u8 pad87;
-    Sight71Parameters *secondary;
-    u8 pad8C[0xC];
-    f32 brightnessAngle, brightnessSpeed;
-} SightOscillation;
-
 f32 func_150AD78C(f32);
 f32 func_15144B68(f32);
 
 s32 func_151C82D0(BeamEffect *arg0) {
-    SightOscillation *state = (SightOscillation *)(arg0 + 1);
+    SightBeamState *state = (SightBeamState *)(arg0 + 1);
     s16 period;
     LightEffect *light;
-    Sight71Parameters *secondary;
+    struct178 *secondary;
     ModelEffect *object;
     ModelEffect *object1;
     ModelEffect *object2;
     ModelEffect *object3;
 
     if (state->flags & 1) {
-        period = state->period;
-        state->timer += D_800BE9E4;
-        while (state->timer >= period) {
-            state->timer -= period;
+        period = state->field84;
+        state->field82 += D_800BE9E4;
+        while (state->field82 >= period) {
+            state->field82 -= period;
         }
-        if (state->timer < state->activeTime) {
+        if (state->field82 < state->field7E) {
             state->flags |= 2;
         } else {
             state->flags &= 0xFFFD;
         }
     }
     if (state->flags & 2) {
-        state->angleX += state->speedX * D_800BE9A4;
-        state->angleY += state->speedY * D_800BE9A4;
-        state->angleX = func_15144B68(state->angleX);
-        state->angleY = func_15144B68(state->angleY);
-        state->x = func_150AD78C(state->angleX) * state->radiusX + state->centerX;
-        state->y = func_150AD78C(state->angleY) * state->radiusY + state->centerY;
+        state->field18 += state->field20 * D_800BE9A4;
+        state->field1C += state->field24 * D_800BE9A4;
+        state->field18 = func_15144B68(state->field18);
+        state->field1C = func_15144B68(state->field1C);
+        state->field00 = func_150AD78C(state->field18) * state->field10 + state->field08;
+        state->field04 = func_150AD78C(state->field1C) * state->field14 + state->field0C;
         light = state->light;
         if (light != NULL) {
             light->light->disabled = 0;
         }
-        secondary = state->secondary;
+        secondary = state->owner;
         if (secondary != NULL && (state->flags & 0x10)) {
             secondary->disabled = 0;
         }
@@ -532,40 +496,40 @@ s32 func_151C82D0(BeamEffect *arg0) {
         if (light != NULL) {
             light->light->disabled = 1;
         }
-        secondary = state->secondary;
+        secondary = state->owner;
         if (secondary != NULL) {
             secondary->disabled = 1;
         }
     }
-    state->phase += 0.080000006f * D_800BE9A4;
-    while (state->phase > 1.0f) {
+    state->field54 += 0.080000006f * D_800BE9A4;
+    while (state->field54 > 1.0f) {
         if (state->flags & 2) {
-            state->alternate ^= 1;
+            state->field58 ^= 1;
         }
-        state->phase -= 1.0f;
+        state->field54 -= 1.0f;
     }
-    if (state->alternate != 0) {
-        object = state->objects[0];
+    if (state->field58 != 0) {
+        object = state->effects0[1];
         object->flags &= 0xFFFDFFFF;
-        object1 = state->objects[1];
+        object1 = state->effects0[2];
         object1->flags |= 0x20000;
-        object2 = state->objects[3];
+        object2 = state->effects1[1];
         object2->flags &= 0xFFFDFFFF;
-        object3 = state->objects[4];
+        object3 = state->effects1[2];
         object3->flags |= 0x20000;
     } else {
-        object = state->objects[0];
+        object = state->effects0[1];
         object->flags |= 0x20000;
-        object1 = state->objects[1];
+        object1 = state->effects0[2];
         object1->flags &= 0xFFFDFFFF;
-        object2 = state->objects[3];
+        object2 = state->effects1[1];
         object2->flags |= 0x20000;
-        object3 = state->objects[4];
+        object3 = state->effects1[2];
         object3->flags &= 0xFFFDFFFF;
     }
     if (state->flags & 8) {
-        arg0->alpha = (u32)(func_150AD78C(state->brightnessAngle) * 112.5f + 142.5f);
-        state->brightnessAngle = func_15144B68(state->brightnessAngle + state->brightnessSpeed * D_800BE9A4);
+        arg0->alpha = (u32)(func_150AD78C(state->field98) * 112.5f + 142.5f);
+        state->field98 = func_15144B68(state->field98 + state->field9C * D_800BE9A4);
     }
     return 1;
 }
@@ -878,18 +842,11 @@ typedef struct SightSpawnCommands {
     SightSpawnCommand entries[2];
 } SightSpawnCommands;
 
-typedef struct SightSpawnedEffect {
-    u8 pad0[0x90];
-    u8 unk_90[2][0x40];
-    u8 pad110[0x60];
-    u8 unk_170[0x14];
-} SightSpawnedEffect;
-
-void func_151C9198(SightSpawnedEffect **arg0, Sight8FCCVector *arg1,
+void func_151C9198(ModelEffect **arg0, Sight8FCCVector *arg1,
                    void *arg2, s32 arg3, s32 arg4, u8 arg5, u8 arg6, u8 arg7, s32 arg8) {
     Sight8FCCVector vector0, vector1, vector2;
     SightSpawnDescriptor descriptor;
-    SightSpawnedEffect *result;
+    ModelEffect *result;
     SightSpawnCommands commands;
     s32 i;
 
@@ -936,7 +893,7 @@ void func_151C9198(SightSpawnedEffect **arg0, Sight8FCCVector *arg1,
         arg0[0] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
-                func_15133760((s32)arg0[0]->unk_90[i], (struct Game15F680TransformState *)arg0[0]);
+                func_15133760((s32)arg0[0]->matrices[i], (struct Game15F680TransformState *)arg0[0]);
             }
         }
         descriptor.field69 = 2;
@@ -958,9 +915,9 @@ void func_151C9198(SightSpawnedEffect **arg0, Sight8FCCVector *arg1,
         arg0[1] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
-                func_15133760((s32)arg0[1]->unk_90[i], (struct Game15F680TransformState *)arg0[1]);
+                func_15133760((s32)arg0[1]->matrices[i], (struct Game15F680TransformState *)arg0[1]);
             }
-            func_10022EC0(arg0[1]->unk_170, &commands, 0x14);
+            func_10022EC0(arg0[1] + 1, &commands, 0x14);
         }
         descriptor.kind = 0x38;
         if (arg5) {
@@ -974,9 +931,9 @@ void func_151C9198(SightSpawnedEffect **arg0, Sight8FCCVector *arg1,
         arg0[2] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
-                func_15133760((s32)arg0[2]->unk_90[i], (struct Game15F680TransformState *)arg0[2]);
+                func_15133760((s32)arg0[2]->matrices[i], (struct Game15F680TransformState *)arg0[2]);
             }
-            func_10022EC0(arg0[2]->unk_170, &commands, 0x14);
+            func_10022EC0(arg0[2] + 1, &commands, 0x14);
         }
     }
 }
@@ -2135,32 +2092,18 @@ void func_151CC290(s32 arg0) {
     sp1C = arg0;
     func_1515572C(&sp1C, 0x46, arg0);
 }
-typedef struct SightFlashPayload {
-    struct108 *owner;
-    u8 pad04[8];
-    u8 flags;
-    u8 selector;
-    u8 pad0E[0x1E];
-    f32 red;
-    f32 green;
-    f32 blue;
-    f32 alpha;
-    u8 pad3C[0x14];
-    f32 timer;
-} SightFlashPayload;
-
 void func_151CC2BC(ScreenEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    SightFlashPayload *state;
+    SightTwinPayload *state;
 
-    state = (SightFlashPayload *)(arg0 + 1);
+    state = (SightTwinPayload *)(arg0 + 1);
     if (arg2 == 0x46) {
         if (state->owner == arg1->subject.object) {
             state->flags |= 2;
-            state->timer = 35.0f;
-            arg0->env[0] = (u8)(u32)state->red;
-            arg0->env[1] = (u8)(u32)state->green;
-            arg0->env[2] = (u8)(u32)state->blue;
-            arg0->env[3] = (u8)(u32)state->alpha;
+            state->value_50 = 35.0f;
+            arg0->env[0] = (u8)(u32)state->color_2C.r;
+            arg0->env[1] = (u8)(u32)state->color_2C.g;
+            arg0->env[2] = (u8)(u32)state->color_2C.b;
+            arg0->env[3] = (u8)(u32)state->color_2C.a;
         }
     }
 }
@@ -2601,25 +2544,16 @@ void func_151CCF08(struct108 *arg0, u8 arg1, s8 arg2, u8 arg3) {
 }
 f32 func_151CC1D4(ScreenEffect *);                          /* extern */
 
-typedef struct SightUpdateFields {
-    u8 pad0[0xD];
-    u8 mode;
-    u8 padE[0xA];
-    f32 start;
-    u8 pad1C[4];
-    f32 scale;
-} SightUpdateFields;
-
 void func_151CD224(ScreenEffect *arg0) {
-    SightUpdateFields *state = (SightUpdateFields *)(arg0 + 1);
+    SightTwinPayload *state = (SightTwinPayload *)(arg0 + 1);
     f32 current;
     f32 offset;
 
     current = func_151CC1D4(arg0);
-    offset = (1.0f - (current - state->start) * state->scale) * 75.0f;
-    if (state->mode == 5) {
+    offset = (1.0f - (current - state->value_18) * state->value_20) * 75.0f;
+    if (state->selector == 5) {
         arg0->y = 92.0f + offset;
-    } else if (state->mode == 4) {
+    } else if (state->selector == 4) {
         arg0->y = -92.0f - offset;
     }
 }

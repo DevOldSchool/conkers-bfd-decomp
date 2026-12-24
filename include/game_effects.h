@@ -1380,9 +1380,10 @@ typedef struct SoundSource {
     s16 z;
     u8 unk_08[4];
     s32 value;              // valueC in SoundArrayRecord of init_EB00, the same record
-    u8 unk_10[8];
+    s32 flags;
+    u8 unk_14[4];
     void *owner;
-    s32 key;                // may be an actor
+    u32 key;                // may be an actor
     s16 cents;
     u8 unk_22[2];
     u16 handle;             // of the sound itself, func_100111C8 stops it
@@ -1702,7 +1703,7 @@ typedef struct CharacterFlamethrowerPanel {
     u8 unk_3A[2];
 } CharacterFlamethrowerPanel;
 
-/* Payload of a FlareBeamEffect with update row 11 of D_80089D60, func_1518A094: both ends follow a joint of an actor. */
+/* Payload of a FlareBeamEffect with update row 2 of D_80089CB8, func_1518A094, that func_15189FF0 makes: both ends follow a joint of an actor. */
 typedef struct Game18A094Inner {
     f32 posA[3];
     f32 posB[3];

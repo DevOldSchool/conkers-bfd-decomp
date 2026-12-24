@@ -29,18 +29,8 @@ typedef s32 (*Game18A094Callback)(void *, u8 *);
 void *func_15083E90(u8);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-typedef struct Game18A094Actor {
-    /* 0x000 */ u8 unk_000[0x34];
-    /* 0x034 */ f32 posA[3];
-    /* 0x040 */ f32 posB[3];
-    /* 0x04C */ u8 unk_04C[0xC];
-    /* 0x058 */ s32 flags;
-    /* 0x05C */ u8 unk_05C[0x114];
-    /* 0x170 */ Game18A094Inner inner;
-} Game18A094Actor;
-
-s32 func_1518A094(Game18A094Actor *arg0) {
-    Game18A094Inner *inner = &arg0->inner;
+s32 func_1518A094(FlareBeamEffect *arg0) {
+    Game18A094Inner *inner = (Game18A094Inner *)(arg0 + 1);
 
     if (inner->target == NULL) {
         if ((inner->target = func_15083E90(inner->id)) == NULL) {
@@ -63,13 +53,13 @@ s32 func_1518A094(Game18A094Actor *arg0) {
             u8 *frame = (u8 *)((f32 (*)[4][4])inner->target->jointMatrices)[inner->frameIndex];
 
             func_150A7960(frame, inner->posA[0], inner->posA[1], inner->posA[2],
-                          &arg0->posA[0], &arg0->posA[1], &arg0->posA[2]);
+                          &arg0->beam.position.x, &arg0->beam.position.y, &arg0->beam.position.z);
             func_150A7960(frame, inner->posB[0], inner->posB[1], inner->posB[2],
-                          &arg0->posB[0], &arg0->posB[1], &arg0->posB[2]);
-            arg0->flags |= 2;
-            arg0->flags &= ~4;
+                          &arg0->beam.unk_40.x, &arg0->beam.unk_40.y, &arg0->beam.unk_40.z);
+            arg0->beam.flags |= 2;
+            arg0->beam.flags &= ~4;
         } else {
-            arg0->flags &= ~2;
+            arg0->beam.flags &= ~2;
         }
     } else {
         return 0;
@@ -118,28 +108,28 @@ s32 func_1518A214(FlareBeamEffect *arg0, s8 *arg1) {
     }
     return 1;
 }
-s32 func_1518A2E8(Game18A094Actor *arg0, s8 *arg1) {
+s32 func_1518A2E8(FlareBeamEffect *arg0, s8 *arg1) {
     s32 var_v0;
     u8 temp_t0;
 
     temp_t0 = 1;
     var_v0 = 1;
-    if (((struct127 *)arg0->inner.target)->blinkControl[0] != 0) {
-        arg0->flags = arg0->flags & ~2;
+    if (((Game18A094Inner *)(arg0 + 1))->target->blinkControl[0] != 0) {
+        arg0->beam.flags = arg0->beam.flags & ~2;
         *arg1 = 0;
     } else {
         *arg1 = temp_t0;
     }
     return var_v0;
 }
-s32 func_1518A324(Game18A094Actor *arg0, s8 *arg1) {
+s32 func_1518A324(FlareBeamEffect *arg0, s8 *arg1) {
     s32 var_v0;
     s32 temp_t0;
 
     var_v0 = 1;
     temp_t0 = 1;
-    if (((struct127 *)arg0->inner.target)->expression == 0) {
-        arg0->flags = arg0->flags & ~2;
+    if (((Game18A094Inner *)(arg0 + 1))->target->expression == 0) {
+        arg0->beam.flags = arg0->beam.flags & ~2;
         *arg1 = 0;
     } else {
         *arg1 = temp_t0;

@@ -1052,16 +1052,11 @@ s32 func_150151D4(struct178 *arg0) {
     }
     return 1;
 }
-typedef struct {
-    u8 pad_0[0x1C];
-    s32 field_1C;
-} Game40490State;
-
-s32 func_15015300(Game40490State *arg0) {
+s32 func_15015300(struct178 *arg0) {
     void (*temp_v1)(void);
     s32 temp_v0;
 
-    temp_v0 = arg0->field_1C;
+    temp_v0 = arg0->unk_1C.w;
     if ((temp_v0 < 0) || (temp_v0 >= 2)) {
         return 1;
     }

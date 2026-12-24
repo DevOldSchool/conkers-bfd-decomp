@@ -62,6 +62,11 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | `Game131F30Spark.unk_70` | `game_131F30.c` | What the value sent with event 0x38 means (`func_15105548`) |
 | `Game1AC2F0Tint`, "drawn in this view only" | `game_1AC2F0.c` | Fits the comparison in `func_15182768`; maker not traced |
 | `Game1BC650CreatePacket.zero` | `include/game_effects.h` | The accumulator, not a zero; the older name stays for now |
+| `struct197.unk_30`, `unk_34`, `unk_38`, `unk_39` | `include/types.h` | `func_1502D824` suggests track buffers and their second-frame offsets; elsewhere they are only cleared |
+| `struct197.unk_0` as a function | `include/types.h` | Comes from the table `D_8008630C`; no call through the member |
+| `struct197.unk_20` | `include/types.h` | Meaning |
+| `struct126.unk_5A`, `struct127.unk_1DC` | `include/types.h` | Only stored to; sign and meaning |
+| `Game83300Move.side` | `include/game_objects.h` | Stored into `gravity` at both uses, so the older name is wrong |
 
 ## Structures that are probably one
 
@@ -75,13 +80,11 @@ prove that they are the same object.
 - `GameE4070Effect` and `Game196DB0RenderEffect`: the same picture.
 - `Game1114C0Payload` and `Game1F1F60Payload`: parts of
   `Game1EF500TrailExt`.
-- `SoundSource`, `SoundArrayRecord`, `Game1E73B0SoundRecord` and
-  `CameraCameraSoundRecord`: one sound record.
+- `SoundSource`, `SoundArrayRecord` and `Game1E73B0SoundRecord`: one sound
+  record.
 - `Game12F400Animation` and `Game12DAB0BeamState`: one beam payload.
 - `Game11CC60Link` and `Game11C2B0Link`: one beam payload.
 - `Game144C70VertexState`: a view of `PlacedObject`.
-- The `Burst` structures of `game_1E9A30.c` repeat the shared
-  `Game127060Burst` types.
 - `Game1F1F60Hit` and `HitAEB40`, the record that `func_15081690` fills: the
   signs of 0x56 and 0x5A differ.
 - `Game1C0840Effect`, `Game1944C0EffectB8`, `Game168870State`,
@@ -98,3 +101,8 @@ prove that they are the same object.
 - `struct108`: `GameA9820Owner`, `Game14D110Camera` and `Game14D110State` are
   views of it.
 - `Game1CC440State`: a `TrailEffect` in other functions of its unit.
+- `Game1DCA70SprayEffect`, `GameF9430SprayEffect` and the spray effect of
+  `game_F8590.c`: one 0x130-byte effect.
+- `Game6A3D0Resource` and `GameA28B0RouteHeader`: the 0x10 bytes before a
+  model's `AnimationRoute` table.
+- `Game58F80Anim`: a view of `struct197`.

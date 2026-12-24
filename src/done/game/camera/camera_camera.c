@@ -1413,21 +1413,8 @@ void func_15048758(f32 *);
 void func_150627D4(void *);
 void func_1510B32C(s32, f32, f32, f32);
 void func_151C9BA0(struct108 *, s32);
-typedef struct CameraCameraSoundRecord {
-    u8 unk_0[0x2];
-    s16 unk_2;
-    s16 unk_4;
-    s16 unk_6;
-    u8 unk_8[0x8];
-    s32 unk_10;
-    u8 unk_14[0x4];
-    struct108 *unk_18;
-    u32 unk_1C;
-    u8 unk_20[0x4];
-    u16 unk_24;
-} CameraCameraSoundRecord;
-s32 func_15127520(CameraCameraSoundRecord *, s32, s32, s32, s32, s32, u16 *);
-s32 func_151277B0(CameraCameraSoundRecord *, s32, s32, s32, s32, s32, u16 *);
+s32 func_15127520(SoundSource *, s32, s32, s32, s32, s32, u16 *);
+s32 func_151277B0(SoundSource *, s32, s32, s32, s32, s32, u16 *);
 
 s32 func_15126378(struct108 *arg0) {
     struct126 *state;
@@ -1671,7 +1658,7 @@ u16 D_800894E0[][3] = {
     { 0x0620, 0x0621, 0x0622 },
 };
 
-s32 func_15127520(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, u16 *arg6) {
+s32 func_15127520(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, u16 *arg6) {
     u32 previous;
     struct108 *state;
     u32 index;
@@ -1679,58 +1666,58 @@ s32 func_15127520(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s
     s32 changed;
     f32 amount;
 
-    state = arg0->unk_18;
-    index = arg0->unk_1C >> 31;
-    previous = arg0->unk_1C & 0xFFFFFF;
+    state = arg0->owner;
+    index = arg0->key >> 31;
+    previous = arg0->key & 0xFFFFFF;
     amount = state->targetFovOffsetX * -10000.0f;
     changed = 0;
     if (*arg6 == D_800894E0[index][2]) {
         *arg6 = 0;
     }
-    arg0->unk_2 = (s32)state->actor->x_position;
-    arg0->unk_4 = (s32)state->actor->y_position;
-    arg0->unk_6 = (s32)state->actor->z_position;
+    arg0->x = (s32)state->actor->x_position;
+    arg0->y = (s32)state->actor->y_position;
+    arg0->z = (s32)state->actor->z_position;
     if (state->unk3D4->firstPersonView == 2) {
         if (previous != (u32)amount) {
             changed = 1;
-            arg0->unk_1C = (index << 31) | (u32)amount;
+            arg0->key = (index << 31) | (u32)amount;
         }
         if (changed != 0) {
             if (*arg6 != D_800894E0[index][0]) {
-                if (arg0->unk_24 != 0) {
-                    func_100111C8(arg0->unk_24);
+                if (arg0->handle != 0) {
+                    func_100111C8(arg0->handle);
                 }
-                arg0->unk_24 = 0;
-                arg0->unk_10 &= ~0x80;
+                arg0->handle = 0;
+                arg0->flags &= ~0x80;
                 *arg6 = D_800894E0[index][0];
             }
-            flags = arg0->unk_10;
+            flags = arg0->flags;
         } else if (*arg6 == D_800894E0[index][0]) {
-            if (arg0->unk_24 != 0) {
-                func_100111C8(arg0->unk_24);
+            if (arg0->handle != 0) {
+                func_100111C8(arg0->handle);
             }
-            arg0->unk_24 = 0;
+            arg0->handle = 0;
             *arg6 = D_800894E0[index][1];
             func_10010F30(D_800894E0[index][1], 0x4E20, 0x40, 0, 0);
-            arg0->unk_10 &= ~0x80;
-            flags = arg0->unk_10;
+            arg0->flags &= ~0x80;
+            flags = arg0->flags;
         } else {
-            flags = arg0->unk_10;
+            flags = arg0->flags;
             if (flags & 0x80) {
                 func_151CC290((s32)state);
                 func_10010F30(D_800894E0[index][2], 0x4E20, 0x40, 0, 0);
-                flags = arg0->unk_10;
+                flags = arg0->flags;
             }
         }
     } else {
         return 1;
     }
-    arg0->unk_10 = flags & ~0x80;
+    arg0->flags = flags & ~0x80;
     return 0;
 }
 void func_100111C8(u16);
 
-s32 func_151277B0(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3,
+s32 func_151277B0(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, u16 *arg6) {
     u32 previous;
     struct108 *owner;
@@ -1739,18 +1726,18 @@ s32 func_151277B0(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3,
     s32 changed;
     union { f32 value; u32 bits; } product;
 
-    owner = arg0->unk_18;
+    owner = arg0->owner;
     changed = 0;
-    previous = arg0->unk_1C & 0xFFFFFF;
-    timer = arg0->unk_1C >> 24;
+    previous = arg0->key & 0xFFFFFF;
+    timer = arg0->key >> 24;
     product.value = owner->unk3D4->viewYawTarget * owner->unk3D4->viewPitchTarget;
     current = product.bits & 0xFFFFFF;
     if (*arg6 == 0x622) {
         *arg6 = 0;
     }
-    arg0->unk_2 = owner->actor->x_position;
-    arg0->unk_4 = owner->actor->y_position;
-    arg0->unk_6 = owner->actor->z_position;
+    arg0->x = owner->actor->x_position;
+    arg0->y = owner->actor->y_position;
+    arg0->z = owner->actor->z_position;
     if (owner->unk3D4->firstPersonView == 2) {
         if (previous != current) {
             if (timer < 10U) {
@@ -1766,29 +1753,29 @@ s32 func_151277B0(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3,
         } else {
             timer = 0;
         }
-        arg0->unk_1C = (timer << 24) | current;
+        arg0->key = (timer << 24) | current;
         if (changed != 0) {
             if (*arg6 != 0x61C) {
-                if (arg0->unk_24 != 0) {
-                    func_100111C8(arg0->unk_24);
+                if (arg0->handle != 0) {
+                    func_100111C8(arg0->handle);
                 }
-                arg0->unk_24 = 0;
-                arg0->unk_10 &= ~0x80;
+                arg0->handle = 0;
+                arg0->flags &= ~0x80;
                 *arg6 = 0x61C;
             }
         } else if (*arg6 == 0x61C) {
-            if (arg0->unk_24 != 0) {
-                func_100111C8(arg0->unk_24);
+            if (arg0->handle != 0) {
+                func_100111C8(arg0->handle);
             }
-            arg0->unk_24 = 0;
+            arg0->handle = 0;
             *arg6 = 0x61D;
-            arg0->unk_10 &= ~0x80;
+            arg0->flags &= ~0x80;
         }
     } else {
         return 1;
     }
-    if (arg0->unk_24 == 0 && *arg6 == 0) {
-        arg0->unk_10 &= ~0x80;
+    if (arg0->handle == 0 && *arg6 == 0) {
+        arg0->flags &= ~0x80;
     }
     return 0;
 }

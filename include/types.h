@@ -76,7 +76,7 @@ typedef struct {
     u8  unkC;
     u8  padD;
     u16 unkE;
-    u16 unk_10;  // angle, added to the heading while unk_46 is above 0
+    u16 unk_10;  // angle, added to the heading while unk_46 is above 0; the writers store a signed swing
     /* 0x12 */ s16 aimYawOffset;  // the actor aims along facingAngle minus this; 65536 per turn, limited to +-0x2328
     u8  unk14;
     u8  pad15;
@@ -342,7 +342,7 @@ struct struct127 {
     /* 0x9 */ u8  opacityStep;  // change of opacity per update
     /* 0xA */ u8  fadeMode;  // 0 when no fade runs; 5 and 6 remove the actor at the end; a lower request cannot replace a higher one
     u8  unkB[4];  // opacity in each view, multiplied by opacity in func_1506196C
-    u8  unkF;  // per view: bits 0 to 3 and 4 to 7, set by func_1506160C
+    u8  unkF;  // one bit per view: 0 to 3 fades out, 4 to 7 the next change applies at once
     /* 0x10 */ u16 drawDistance;  // in a view farther away than this the actor fades out; 0 for no limit
     u16 unk12;
     /* 0x14 */  f32 x_position;
@@ -537,7 +537,7 @@ struct struct127 {
     s16 unk_1B6;
     s8  unk_1B8[3];
     u8  pad1BB;
-    s16 unk_1BC;  // position of a joint, or of the actor when it is not drawn; x, y, z from func_15060BE0
+    s16 unk_1BC;  // position of a joint plus an offset along it, or of the actor when it is not drawn; x, y, z from func_15060BE0
     s16 unk_1BE;
     s16 unk_1C0;
     u8  pad1C2[0x2];

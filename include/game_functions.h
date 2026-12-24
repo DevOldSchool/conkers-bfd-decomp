@@ -102,7 +102,6 @@ struct Game334C0State;
 struct Game33620State;
 struct Game360A0Owner;
 struct Game1D6510State;
-struct Sight71Parameters;
 struct Game1D0600Owner;
 struct SightEffect20;
 struct Game11CC60Spark;
@@ -762,7 +761,7 @@ void func_1500EE94(void *);
 s32 func_150106D0(struct178 *);
 s32 func_15011D60(void *);
 s32 func_151A9060(struct Game1D6510State *);
-s32 func_151C71A0(struct Sight71Parameters *);
+s32 func_151C71A0(struct178 *);
 /* Node callbacks of other units in game_5D2C0's table D_800841C0. */
 s32 func_150C73E0(struct ActorAttachment *, struct127 *);
 s32 func_150C8730(struct ActorAttachment *, struct127 *);

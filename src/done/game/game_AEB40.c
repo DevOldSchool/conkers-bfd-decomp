@@ -1390,11 +1390,6 @@ typedef struct GameAEB40ModelHeader {
     /* 0xC */ s32 expressionBytes;
 } GameAEB40ModelHeader;
 
-/* The 0x10 bytes in front of a model's AnimationRoute table; func_1503D660 relocates the first three words. */
-typedef struct GameAEB40RouteHeader {
-    s32 unk_0[4];
-} GameAEB40RouteHeader;
-
 void func_15084558(struct127 *arg0) {
     struct127 *other;
     u8 *entries;
@@ -1455,7 +1450,7 @@ void func_15084558(struct127 *arg0) {
             if (freeRoute) {
                 if (D_800D1588[list[i]] != NULL) {
                     route = D_800D1588[list[i]];
-                    func_100043B4((s32)((GameAEB40RouteHeader *)route - 1), 3);
+                    func_100043B4((s32)((GameA28B0RouteHeader *)route - 1), 3);
                     for (k = 0; k < 187; k++) {
                         if (route == D_800D1588[k]) {
                             D_800D1588[k] = NULL;

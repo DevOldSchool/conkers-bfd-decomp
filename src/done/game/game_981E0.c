@@ -1785,15 +1785,10 @@ void func_1506EC50(void) {
         D_800D154C->unk138 = (u8) (D_800D154C->unk138 - 1);
     }
 }
-typedef struct Game981E0Flags {
-    u8 pad0[4];
-    u16 flags;
-} Game981E0Flags;
-
 void func_1506ECD0(void) {
-    Game981E0Flags *entry = (Game981E0Flags *)D_800D154C->animation;
+    struct197 *entry = D_800D154C->animation;
 
-    entry->flags |= 0x8000;
+    entry->animationId |= 0x8000;
 }
 void func_1506ECF0(void) {
     D_800D154C->hopVelocity = (s8)D_800D1580;
