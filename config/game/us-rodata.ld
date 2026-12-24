@@ -382,7 +382,8 @@ SECTIONS
     /* ROM-verified constants: docs/evidence/data-layout/game_3e890_float_constants.md. */
     .game_rodata_3e890 0x800964C0 (INFO) : SUBALIGN(4) { *game_3E890.o(.rodata) }
     /* ROM-verified constant: docs/evidence/data-layout/game_3f820_float_constant.md. */
-    .game_rodata_3f820 0x80096570 (INFO) : SUBALIGN(4) { *game_3F820.o(.rodata) }
+    .game_rodata_3f820_0 0x80096560 (INFO) : SUBALIGN(4) { *game_3F820.o(.rodata.3f820_0) }
+    .game_rodata_3f820_4 0x80096570 (INFO) : SUBALIGN(4) { *game_3F820.o(.rodata.3f820_4) }
     /* ROM-verified constants and func_150130B4 tables/switch table: docs/evidence/data-layout/game_40490_float_constants.md. */
     .game_rodata_40490 0x80096580 (INFO) : SUBALIGN(4) { *game_40490.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_rodata_literal_sub_pools.md. */
@@ -1337,6 +1338,8 @@ __game_rodata_14ee80_0_base = ADDR(.game_rodata_14ee80_0);
 __game_rodata_14ee80_8_base = ADDR(.game_rodata_14ee80_8) - 0x8;
 __game_rodata_13f9d0_0_base = ADDR(.game_rodata_13f9d0_0);
 __game_rodata_13f9d0_8_base = ADDR(.game_rodata_13f9d0_8) - 0x8;
+__game_rodata_3f820_0_base = ADDR(.game_rodata_3f820_0);
+__game_rodata_3f820_4_base = ADDR(.game_rodata_3f820_4) - 0x4;
 ASSERT(SIZEOF(.game_rodata_433f0) == 0xA0, "game_433F0 rodata extent changed")
 ASSERT(SIZEOF(.game_rodata_43d00) == 0x14C, "game_43D00 switch table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_50d80) == 0x3B4, "game_50D80 constant and switch table extent changed")
@@ -1678,7 +1681,10 @@ ASSERT(SIZEOF(.game_rodata_197f20) == 0x114, "game_197F20 table and literal exte
 ASSERT(SIZEOF(.game_rodata_40490) == 0x138, "game_40490 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_3df10) == 0x64, "game_3DF10 spawn table and constant pool extent changed")
 ASSERT(SIZEOF(.game_rodata_3e890) == 0x68, "game_3E890 constant pool extent changed")
-ASSERT(SIZEOF(.game_rodata_3f820) == 0x4, "game_3F820 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_3f820_0) == 0x4,
+       "game_3F820 func_15012370 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_3f820_4) == 0x4,
+       "game_3F820 func_150124A0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_a28b0) == 0xF0, "game_A28B0 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_dc6b0) == 0x74, "game_DC6B0 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_c2350) == 0x14, "game_C2350 table and literal extent changed")

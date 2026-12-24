@@ -246,6 +246,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_14EE80 | 0x8 | 0x4 | 0x800A3430 | pool (func_15121C00) | `3C8EFA35` (0.017453292); extern read until 2026-12-24. The zero words `0x800A3428` and `0x800A342C` between the two ranges are read by no code and are not placed |
 | game_13F9D0 | 0x0 | 0x8 | 0x800A2F50 | pool (func_15112520) | `42652EE0 3DCCCCCD` (57.295776, 0.1; [record](game_13f9d0_float_constants.md)); the unit's whole placement until 2026-12-24 |
 | game_13F9D0 | 0x8 | 0x4 | 0x800A2F60 | pool (func_1511473C) | `43360B61` (182.04445); extern read until 2026-12-24. The zero words `0x800A2F58` and `0x800A2F5C` between the two ranges are read by no code and are not placed |
+| game_3F820 | 0x0 | 0x4 | 0x80096560 | pool (func_15012370) | `469C4000` (20000.0); extern read until 2026-12-24 |
+| game_3F820 | 0x4 | 0x4 | 0x80096570 | pool (func_150124A0) | `3F7851EC` (0.97; [record](game_3f820_float_constant.md)); the unit's whole placement until 2026-12-24. The zero words `0x80096564`..`0x8009656C` between the two ranges are read by no code and are not placed |
 
 The blood table hashes are SHA-256
 `d321edfcf0ef657c343364be6b03428e24a84df3a377f3acee9bfa8fee19b509` and
@@ -1005,6 +1007,18 @@ byte.
   0x800A2F60; no unit boundary is changed. The zero bytes 0x800A2F58..0x800A2F5F and 0x800A2F64..0x800A2F6F are
   alignment padding, read by no code, and are not placed. Checked per object; no link has run on it yet (see
   [record](game_13f9d0_float_constants.md)).
+
+- **game_3F820 (split, 2026-12-24):** the unit's extern float became a literal: `20000.0f` of `func_15012370`
+  (0x80096560), its first function. No other reference code names the word and the function's code is unchanged.
+  The object's `.rodata` is two words in one run: the new one and the `0.97f` of `func_150124A0`, the unit's last
+  function, which the unit owned at 0x80096570. In the ROM twelve zero bytes stand between the two and both
+  start on a 16-byte address; one object would write them without a gap, so the unit holds two original objects.
+  The second starts at `func_15012470` or at `func_150124A0` (both start on 16-byte code addresses; neither is
+  preceded by padding words), and which is not registered. The layout is two pools, `.rodata.3f820_0` at
+  0x80096560 and `.rodata.3f820_4` at 0x80096570: here the new word stands before the piece the unit had, as its
+  function stands before the other in the code. No unit boundary is changed. The zero bytes
+  0x80096564..0x8009656F and 0x80096574..0x8009657F are alignment padding, read by no code, and are not placed.
+  Checked per object; no link has run on it yet (see [record](game_3f820_float_constant.md)).
 
 ## Full-unit proof
 

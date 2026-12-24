@@ -447,3 +447,10 @@ word `0x800A2F60` (`182.04445f`) is a literal of its only reader `func_1511473C`
 stand between the owned words and the new one, which starts on a 16-byte address, so the unit holds two original
 objects; its placement became a split layout of two literal ranges and no boundary is changed
 ([record](game_13f9d0_float_constants.md)).
+
+`game_3F820`, which stood in neither list, was converted on 2026-12-24: the word `0x80096560` (`20000.0f`) is a
+literal of its only reader `func_15012370`, the unit's first function; the function's code is unchanged. The word
+stands before the one the unit owned (`0x80096570`, `func_150124A0`, its last function), in function order, with
+twelve zero bytes between them and both on 16-byte addresses, so the unit holds two original objects; its
+placement became a split layout of two literal ranges and no boundary is changed
+([record](game_3f820_float_constant.md)).

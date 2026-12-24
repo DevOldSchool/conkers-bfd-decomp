@@ -2698,8 +2698,18 @@
         }
       },
       {
+        "address": "0x80096560",
+        "section": ".rodata.3f820_0",
+        "owner": {
+          "sources": [
+            "src/game/game_3F820.c",
+            "src/done/game/game_3F820.c"
+          ]
+        }
+      },
+      {
         "address": "0x80096570",
-        "section": ".rodata",
+        "section": ".rodata.3f820_4",
         "owner": {
           "sources": [
             "src/game/game_3F820.c",
