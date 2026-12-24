@@ -132,13 +132,16 @@ symbol and leave every instruction of their function as it was.
 
 Two are not. `func_1505A184` computed `angle = (f32)arg0 * D_800994BC` and `func_1505D34C` computed
 `angle = (arg0 - 90.0f) * D_80099520`, each passing `angle` to the sine and the cosine call. With the literal in
-that statement both functions' frames grow by eight bytes (0x30 to 0x38, 0x28 to 0x30) and the saved product moves
-to a compiler temporary below the locals; the instructions are otherwise the same. Both functions compile to the
-ROM's code when the product is written in each of the two calls, without the local
-(`func_150AD780((arg0 - 90.0f) * 0.017453292f)`, then `func_150AD78C` with the same expression): the compiler
-computes it once, keeps it in a temporary across the first call, and emits one literal word, as the ROM has. That
-the original source had this form is not shown; it is the one form tried that keeps the code. `func_1505A184`'s
-`register f32 angle` local is gone with it.
+that statement both functions' frames grew by eight bytes (0x30 to 0x38, 0x28 to 0x30) and the saved product moved
+to a compiler temporary below the locals; the instructions were otherwise the same. The cause was a local in each
+that the ROM never stores: `height` in `func_1505A184` (the product goes straight to `*arg5`) and, in
+`func_1505D34C`, a struct of three values whose `output` member only carried the first result to `*arg4`. The
+ROM computes each product once (`mul.s` at `0x1505A208`, saved at `0x20(sp)`; `mul.s` at `0x1505D3A8`, saved at
+`0x18(sp)`). Written with `f32 sine; f32 cosine; f32 angle;`, the results stored directly and
+`angle = ... * literal;` passed to both calls, both functions compile to the ROM's code. Other forms measured:
+in `func_1505D34C` the locals declared `angle, sine, cosine` or `cosine, sine, angle` differ in 2 words; the
+product written in both calls gives the ROM's code only with a third local kept; in `func_1505A184` a block-scope
+`angle` differs in 17 words.
 
 The compiled object's `.rodata` is 0x280 bytes: the three tables (0x18), the literals of `func_15055E50` to
 `func_1505E0C4` (0x108), the `func_1505E874` switch table (0xEC), the literals of `func_1505F188` to

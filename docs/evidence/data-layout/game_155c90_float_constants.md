@@ -27,8 +27,8 @@ no alignment tail, no data relocations). With extern symbols the deferred body
 scored CURRENT 6026; as literals the function is `CURRENT (0)`. It is the
 unit's only function.
 
-The words below `0x800A35B0` are read by `camera_camera` members through
-externs (up to `D_800A35AC`), and `D_800A35D0`/`D_800A35D4` belong to
+The words below `0x800A35B0` are `camera_camera`'s literals (read through
+externs up to `D_800A35AC` until 2026-12-24), and `D_800A35D0`/`D_800A35D4` belong to
 `game_156160`; neither range is owned by this mapping.
 
 The mapping in `config/game/us-rodata.ld` places this section at `0x800A35B0`

@@ -34,7 +34,7 @@ Round-35 split camera_camera's `.rodata` (see
 is now `.rodata.camera_camera_0`, and func_151279A0's seven literals map to
 `.rodata.camera_camera_2c` at `0x800A3584` (round-38 placed func_15126378's ten
 literals as `.rodata.camera_camera_4` at `0x800A3558`).
-The next constants at `0x800A3530` and `0x800A6524` remain external ROM data,
+The next constants at `0x800A3530` (until 2026-12-24, when it became a literal of `camera_camera`) and `0x800A6524` remained external ROM data,
 including their existing users in these source files. The envelope overlaps
 those numeric addresses in the ELF metadata, not in loaded output ownership.
 

@@ -319,19 +319,20 @@ its split layout, because its object writes the format string of `func_1508A6FC`
 
 `game_83300` stood in neither list (it had a split layout and reads tables). On 2026-12-24 its 45 remaining extern
 floats (`0x80099440`-`0x80099484`, `0x800994A8`-`0x800994D8`, `0x8009950C`-`0x8009953C`, `0x80099690`) became
-literals of the 24 functions that read them. Forty-three keep their function's code as plain replacements.
-`func_1505A184` and `func_1505D34C` do not: with a local holding the product the frame grows by eight bytes, and
-both keep the ROM's code with the product written in the two calls that use it. The unit's `.rodata` is now one
+literals of the 20 functions that read them. Forty-three keep their function's code as plain replacements.
+`func_1505A184` and `func_1505D34C` do not as they stood: each had a local that the ROM never stores (a height, a
+struct of three values), and with the literal the frame grew by eight bytes. Without those locals, with
+`angle = ... * literal;` passed to the sine and the cosine call, both compile to the ROM's code. The unit's `.rodata` is now one
 whole placement at `0x80099420` ([record](game_83300_float_constants.md#whole-placement-2026-12-24)).
 
-`camera_camera` (split layout, reads tables) had 38 extern floats between its ranges. On 2026-12-24 thirty-six of
-them (`0x800A34D0`-`0x800A3528`, `0x800A3530`-`0x800A354C`, `0x800A3580`, `0x800A35A0`-`0x800A35AC`) became literals
-of the 16 functions that read them, as plain replacements that leave every instruction as it was, and the unit's
-four ranges became three ([placements](game_rodata_literal_sub_pools.md#placements)). The two words `0x800A3550`
-and `0x800A3554` (both `0.017453292f`) stay extern reads of `func_15125A6C`: with literals in its two angle
-statements the frame grows by eight bytes; with the products written in the calls and no angle locals the saved
-products stand four bytes too low; without the `mode` local as well, or with the test written as a one-case switch,
-the frame is the ROM's but the mode byte is loaded into `$t6` where the ROM uses `$v0`.
+`camera_camera` (split layout, reads tables) had 38 extern floats between its ranges. On 2026-12-24 they became
+literals of the 15 functions that read them (`0x800A34D0`-`0x800A3528`, `0x800A3530`-`0x800A3554`, `0x800A3580`,
+`0x800A35A0`-`0x800A35AC`). Thirty-six are plain replacements that leave every instruction as it was. The two
+`0.017453292f` words of `func_15125A6C` (`0x800A3550`, `0x800A3554`) grew the frame by eight bytes as long as the
+function kept three locals that held the constants `138.0f`, `46.0f` and `96.0f`; the ROM stores none of them, and
+with the constants written in the expressions the function compiles to the ROM's code. The object's `.rodata` is
+then 0x100 bytes equal to the ROM at `0x800A34B0`-`0x800A35B0`, and the unit has one whole placement
+([placements](game_rodata_literal_sub_pools.md#placements)).
 
 `game_90840` (split layout, reads tables): on 2026-12-24 its four extern floats `0x80099790`-`0x8009979C` became
 literals of `func_15063FA0` without a change to the function's code, and with them the unit's `.rodata` is one whole
@@ -364,7 +365,7 @@ of that word the unit's `.rodata` is not one piece.
 
 `game_981E0` (split layout, reads tables) had 56 extern floats between its ranges, in five runs:
 `0x80099C34`-`0x80099C48`, `0x80099D44`-`0x80099D50`, `0x80099E98`-`0x80099EA8`, `0x80099F2C`-`0x80099F4C` and
-`0x8009A094`-`0x8009A110`. On 2026-12-24 fifty-four became literals of the 31 functions that read them, as plain
+`0x8009A094`-`0x8009A110`. On 2026-12-24 fifty-four became literals of the 28 functions that read them, as plain
 replacements that leave every instruction as it was; the order check passes for all five runs. Two words stay
 extern reads: `0x8009A0DC` in `func_15073FA0`, where the block-scope `extern` declaration of the symbol is what opens
 a block the function's code needs, and `0x8009A0F4` in `func_15074A94`, which reads it through a pointer local and

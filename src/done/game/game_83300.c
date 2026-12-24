@@ -1775,15 +1775,15 @@ void func_1505A184(u16 arg0, register f32 arg1, f32 arg2, f32 *arg3,
     f32 *arg4, f32 *arg5) {
     f32 sine;
     f32 cosine;
-    f32 height;
+    f32 angle;
 
     arg1 *= 0.5f;
     arg2 *= 0.017453292f;
-    height = func_150AD78C(arg2) * -arg1;
-    *arg5 = height;
+    *arg5 = func_150AD78C(arg2) * -arg1;
     arg1 = func_150AD780(arg2) * arg1;
-    sine = func_150AD780((f32)arg0 * 0.0000958738f);
-    cosine = -func_150AD78C((f32)arg0 * 0.0000958738f);
+    angle = (f32)arg0 * 0.0000958738f;
+    sine = func_150AD780(angle);
+    cosine = -func_150AD78C(angle);
     *arg3 = sine * arg1;
     *arg4 = cosine * arg1;
 }
@@ -3166,21 +3166,19 @@ f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
 
 f32 func_1505D34C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 *arg4) {
-    struct {
-        f32 output;
-        f32 cosine;
-        f32 sine;
-    } rotation;
+    f32 sine;
+    f32 cosine;
+    f32 angle;
 
     if (arg3 != 1.0f) {
         arg1 *= arg3;
         arg2 *= arg3;
     }
-    rotation.sine = func_150AD780((arg0 - 90.0f) * 0.017453292f);
-    rotation.cosine = func_150AD78C((arg0 - 90.0f) * 0.017453292f);
-    rotation.output = (-arg1 * rotation.cosine) + (arg2 * rotation.sine);
-    *arg4 = rotation.output;
-    return (arg1 * rotation.sine) + (arg2 * rotation.cosine);
+    angle = (arg0 - 90.0f) * 0.017453292f;
+    sine = func_150AD780(angle);
+    cosine = func_150AD78C(angle);
+    *arg4 = (-arg1 * cosine) + (arg2 * sine);
+    return (arg1 * sine) + (arg2 * cosine);
 }
 
 void func_1505D408(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, s32 arg7) {

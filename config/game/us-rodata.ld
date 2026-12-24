@@ -7,9 +7,7 @@ SECTIONS
 {
     /* ROM-backed scalar literals: docs/evidence/data-layout/game_second_batch_literals.md;
        func_15126378 and func_151279A0 pools: docs/evidence/data-layout/game_rodata_literal_sub_pools.md. */
-    .game_rodata_camera_camera_0 0x800A34B0 (INFO) : SUBALIGN(4) { *camera_camera.o(.rodata.camera_camera_0) }
-    .game_rodata_camera_camera_20 0x800A34D0 (INFO) : SUBALIGN(4) { *camera_camera.o(.rodata.camera_camera_20) }
-    .game_rodata_camera_camera_a0 0x800A3558 (INFO) : SUBALIGN(4) { *camera_camera.o(.rodata.camera_camera_a0) }
+    .game_rodata_camera_camera 0x800A34B0 (INFO) : SUBALIGN(4) { *camera_camera.o(.rodata) }
     .game_rodata_18a8f0 0x800A6520 (INFO) : SUBALIGN(4)
     {
         *game_18A8F0.o(.rodata)
@@ -571,7 +569,7 @@ SECTIONS
     /* func_1502460C and func_150265CC constants and switch tables: docs/evidence/data-layout/game_50d80_command_tables.md. */
     .game_rodata_50d80 0x80096A20 (INFO) : SUBALIGN(4) { *game_50D80.o(.rodata) }
     .game_rodata_58f80 0x80096DE0 (INFO) : SUBALIGN(4) { *game_58F80.o(.rodata) }
-    /* func_15081E78 table and literal: docs/evidence/data-layout/automation_jump_tables.md. */
+    /* func_15081690 literal, then func_15081E78 table and literal: docs/evidence/data-layout/automation_jump_tables.md. */
     .game_rodata_aeb40_0 0x8009CBE0 (INFO) : SUBALIGN(4) { *game_AEB40.o(.rodata.aeb40_0) }
     .game_rodata_aeb40_4 0x8009CBE4 (INFO) : SUBALIGN(4) { *game_AEB40.o(.rodata.aeb40_4) }
     .game_rodata_aeb40_48 0x8009CC28 (INFO) : SUBALIGN(4) { *game_AEB40.o(.rodata.aeb40_48) }
@@ -1296,9 +1294,6 @@ __game_rodata_10d7b0_0_base = ADDR(.game_rodata_10d7b0_0);
 __game_rodata_10d7b0_30_base = ADDR(.game_rodata_10d7b0_30) - 0x30;
 __game_rodata_127060_0_base = ADDR(.game_rodata_127060_0);
 __game_rodata_127060_70_base = ADDR(.game_rodata_127060_70) - 0x70;
-__game_rodata_camera_camera_0_base = ADDR(.game_rodata_camera_camera_0);
-__game_rodata_camera_camera_20_base = ADDR(.game_rodata_camera_camera_20) - 0x20;
-__game_rodata_camera_camera_a0_base = ADDR(.game_rodata_camera_camera_a0) - 0xA0;
 __game_rodata_f9430_0_base = ADDR(.game_rodata_f9430_0);
 __game_rodata_f9430_84_base = ADDR(.game_rodata_f9430_84) - 0x84;
 __game_rodata_f9430_8c_base = ADDR(.game_rodata_f9430_8c) - 0x8C;
@@ -1723,12 +1718,7 @@ ASSERT(SIZEOF(.game_rodata_blood_aac) == 0x58, "effects/blood func_1513783C to f
 ASSERT(SIZEOF(.game_rodata_blood_b04) == 0x50, "effects/blood func_15138C80 table extent changed")
 ASSERT(SIZEOF(.game_rodata_blood_b54) == 0xF4, "effects/blood func_15138E98 to func_1513B0F8 literal extent changed")
 
-ASSERT(SIZEOF(.game_rodata_camera_camera_0) == 0x20,
-       "camera_camera tables at 800A34B0 extent changed")
-ASSERT(SIZEOF(.game_rodata_camera_camera_20) == 0x80,
-       "camera_camera literals at 800A34D0 extent changed")
-ASSERT(SIZEOF(.game_rodata_camera_camera_a0) == 0x58,
-       "camera_camera literals at 800A3558 extent changed")
+ASSERT(SIZEOF(.game_rodata_camera_camera) == 0x100, "camera_camera table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_18a8f0) == 0x8,
        "game_18A8F0 clamp literal extent changed")
 

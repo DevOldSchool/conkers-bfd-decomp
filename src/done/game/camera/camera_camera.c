@@ -1199,16 +1199,13 @@ void func_15125924(struct108 *arg0) {
 void func_1512D560(void *, s32, void *);
 
 void func_15125A6C(struct108 *arg0) {
+    u8 mode;
     f32 offsetCos;
     f32 offsetSin;
-    f32 radius;
     f32 yaw;
-    f32 offsetRadius;
-    f32 height;
-    f32 trig;
     f32 angle;
     f32 offsetAngle;
-    u8 mode;
+    f32 trig;
 
     mode = arg0->unk23E;
     if (mode == 0x2A) {
@@ -1220,18 +1217,15 @@ void func_15125A6C(struct108 *arg0) {
         *D_800DBFF4 = 3;
         D_800C3600.unk_0 = 1;
         D_800C3600.unk_4 = 0;
-        radius = 138.0f;
-        offsetRadius = 46.0f;
-        height = 96.0f;
-        angle = yaw * D_800A3550;
+        angle = yaw * 0.017453292f;
         trig = func_15047D60(angle);
-        offsetAngle = (yaw - 90.0f) * D_800A3554;
+        offsetAngle = (yaw - 90.0f) * 0.017453292f;
         offsetSin = func_15047D60(offsetAngle);
-        D_800C3614 = (offsetSin * offsetRadius) + (arg0->actor->x_position + (radius * trig));
-        D_800C3618 = arg0->actor->y_position + height;
+        D_800C3614 = (offsetSin * 46.0f) + (arg0->actor->x_position + (138.0f * trig));
+        D_800C3618 = arg0->actor->y_position + 96.0f;
         trig = func_15047C00(angle);
         offsetCos = func_15047C00(offsetAngle);
-        D_800C361C = (offsetCos * offsetRadius) + (arg0->actor->z_position + (radius * trig));
+        D_800C361C = (offsetCos * 46.0f) + (arg0->actor->z_position + (138.0f * trig));
         D_800C3600.unk_20 = 0.0f;
         D_800C3624 = -180.0f;
         D_800C3600.fovOffset = 0.0f;

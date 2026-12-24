@@ -268,4 +268,5 @@ The ROM words of the new table are `15081F04 1508202C 1508202C 15081F50
 1508202C 1508202C 1508202C 1508202C 15081EF4`; each relocated object word
 differs by the unit text base 0x15081690. `verify_game_rodata.py` matched all
 four linked sections against the US ROM in the round-32 integrated build.
-`D_8009CBE0` (9999999.0f) stays an extern owned by `func_15081690`.
+`D_8009CBE0` (9999999.0f) stayed an extern read of `func_15081690` until 2026-12-24; it is that function's literal now
+and the unit's first range.

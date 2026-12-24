@@ -146,9 +146,6 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_2062D0 | 0x10 | 0x18 | 0x800AB480 | pool (func_151DA368) | `3E19999A 3DCCCCCD 43EB8000 461DE800 38D1B717 3A83126F` |
 | game_2062D0 | 0x28 | 0x4 | 0x800AB49C | pool | `3F8CCCCD` (1.1, [record](game_2062d0_float_constant.md)) |
 | game_2062D0 | 0x2C | 0xC | 0x800AB4B4 | pool (func_151DB5D0) | `3D4CCCCD 3CF5C28F 3D4CCCCD` (0.05, 0.03, 0.05; round-35) |
-| camera_camera | 0x0 | 0x20 | 0x800A34B0 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
-| camera_camera | 0x20 | 0x80 | 0x800A34D0 | pool (func_15122AE0 to func_151256BC) | 32 words: the 23 words `0x800A34D0`-`0x800A3528` of `func_15122AE0`, `func_15122C5C`, `func_15123568`, `func_15123A54`, `func_151247C0`, `func_15124C38`, `func_1512523C`, `func_15125330` and `func_151253CC`, then `3C8EFA35` of `func_151254F4` (`0x800A352C`, [record](game_second_batch_literals.md)), then the 8 words `0x800A3530`-`0x800A354C` of `func_15125594` and `func_151256BC`; the 31 words around `0x800A352C` were extern reads until 2026-12-24. The two words after it, `0x800A3550` and `0x800A3554`, stay extern reads of `func_15125A6C`, which does not keep its code with literals |
-| camera_camera | 0xA0 | 0x58 | 0x800A3558 | pool (func_15126378 to func_15128774) | 22 words: `3CA3D70A 3C8EFA35 3F19999A 461C4000 461C4000` + `BC8EFA35` ×4 + `BF70A3D7` of `func_15126378` (round-38), `C61C4000` of `func_15127520` (`0x800A3580`), `3C888889 3C8EFA35 3CCCCCCD` + `BC8EFA35` ×4 of `func_151279A0` (round-35), then `4479C000 3C8EFA35 4479C000` of `func_15128030` and `4479C000` of `func_15128774`; the word at `0x800A3580` and the last four were extern reads until 2026-12-24 |
 | holtenrope | 0x0 | 0xC | 0x800AA394 | pool (func_151B3A7C) | `3DE38E39 3DE38E39 3DE38E39` (1/9 ×3; round-24) |
 | holtenrope | 0xC | 0xC | 0x800AA3A0 | pool (func_151B3CF0) | `38D1B717 40490FDB 3EB2B8C3` |
 | holtenrope | 0x18 | 0x1C | 0x800AA3B0 | pool (func_151B3FDC, func_151B42A4, points) | `38D1B717 3EB2B8C3` + `38D1B717 3EB2B8C3 3EB2B8C3` + `3DCCCCCD 435E38E4` (round-37; [record](holtenrope_float_constants.md)) |
@@ -310,8 +307,8 @@ keep their runtime addresses.
   0x10C and 0x110 (`.rodata.83300_8`, `_c`, `_18`, `_104`, `_10c`, `_110`) at
   unchanged runtime addresses. The object `.rodata` is 0x120 bytes: 0x114 of
   payload and 0xC zero alignment bytes. The words 0x80099440..0x800994A3 belong
-  to other functions (`func_15056150` keeps `extern D_80099440`) and keep their
-  extern symbols.
+  to other functions (`func_15056150` kept `extern D_80099440`) and kept their
+  extern symbols until 2026-12-24, when they became literals (below).
   Round-45: `func_1505A9AC` loads nine literals from 0x800994E8..0x8009950B,
   directly after the `func_1505A770` words, so that range grows from 0xC to
   0x30 bytes (`.rodata.83300_c`). The later ranges move 0x24 in the object to
@@ -894,12 +891,18 @@ byte.
   whole-object placement, checked per object; no link has run on it yet (see
   [record](game_40490_float_constants.md)).
 
+- **camera_camera (no longer split, 2026-12-24):** its tables at 0x800A34B0 and its literal ranges at 0x800A34D0 and
+  0x800A3558 were separated by the 38 words that its functions read through extern symbols, last the two
+  `0.017453292f` words of `func_15125A6C` (0x800A3550, 0x800A3554). All are literals now. The object `.rodata` is
+  0x100 bytes equal to ROM 0x800A34B0-0x800A35AF with no padding, and the unit returned to a single whole-object
+  placement ([record](game_rodata_extern_float_literals.md)).
+
 - **game_83300 (no longer split, 2026-12-24):** its nine ranges (three tables at 0x80099420, seven literal pools and
-  the `func_1505E874` switch table at 0x80099540) were separated by 45 words that 24 functions read through extern
+  the `func_1505E874` switch table at 0x80099540) were separated by 45 words that 20 functions read through extern
   symbols: 0x80099440-0x80099487, 0x800994A8-0x800994DB, 0x8009950C-0x8009953F and 0x80099690. All 45 are now
   literals of their functions. Forty-three were replaced in place without a change to any function's code;
-  `func_1505A184` (0x800994BC) and `func_1505D34C` (0x80099520) keep the ROM's code only with the angle expression
-  written in both calls instead of through a local ([record](game_83300_float_constants.md#whole-placement-2026-12-24)).
+  `func_1505A184` (0x800994BC) and `func_1505D34C` (0x80099520) keep the ROM's code with an `angle` local once the
+  locals that the ROM never stores are gone ([record](game_83300_float_constants.md#whole-placement-2026-12-24)).
   The object `.rodata` is 0x280 bytes: one contiguous 0x278 payload equal to ROM 0x80099420-0x80099697, then eight zero
   alignment bytes. The unit returned to a single whole-object placement, checked per object; no link has run on it yet.
 

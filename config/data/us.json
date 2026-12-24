@@ -5077,27 +5077,7 @@
       },
       {
         "address": "0x800A34B0",
-        "section": ".rodata.camera_camera_0",
-        "owner": {
-          "sources": [
-            "src/game/camera/camera_camera.c",
-            "src/done/game/camera/camera_camera.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A34D0",
-        "section": ".rodata.camera_camera_20",
-        "owner": {
-          "sources": [
-            "src/game/camera/camera_camera.c",
-            "src/done/game/camera/camera_camera.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A3558",
-        "section": ".rodata.camera_camera_a0",
+        "section": ".rodata",
         "owner": {
           "sources": [
             "src/game/camera/camera_camera.c",
