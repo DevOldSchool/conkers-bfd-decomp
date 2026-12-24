@@ -753,13 +753,13 @@ void func_15181D00(s32 arg0, s32 arg1) {
 }
 
 void func_15181D70(s32 arg0) {
-    void *temp_v1;
+    f32 *temp_v1;
 
     D_800DDDD8[arg0] = 0.01f;
     D_800DDDC8[arg0] = 0.0f;
-    temp_v1 = D_800DDDE8 + (arg0 * 8);
-    *(f32 *)temp_v1 = 0.0f;
-    *(f32 *)((u8 *)temp_v1 + 4) = 0.0f;
+    temp_v1 = (f32 *)(D_800DDDE8 + (arg0 * 8));
+    temp_v1[0] = 0.0f;
+    temp_v1[1] = 0.0f;
     D_800DDE20[arg0] = 1;
 }
 
@@ -778,7 +778,7 @@ void func_15181DC8(s32 arg0) {
 
 void func_15181E18(s32 arg0) {
     ColorRgb *temp_v0;
-    void *temp_v0_2;
+    f32 *temp_v0_2;
 
     if (D_800BE616 != 0) {
         temp_v0 = &D_800DDDA0[arg0];
@@ -793,9 +793,9 @@ void func_15181E18(s32 arg0) {
     }
     D_800DDE3C[arg0] = 1;
     D_800DDDC8[arg0] = 1.0f;
-    temp_v0_2 = (arg0 * 8) + D_800DDDE8;
-    *(f32 *)((u8 *)temp_v0_2 + 0) = 0.0f;
-    *(f32 *)((u8 *)temp_v0_2 + 4) = 0.0f;
+    temp_v0_2 = (f32 *)((arg0 * 8) + D_800DDDE8);
+    temp_v0_2[0] = 0.0f;
+    temp_v0_2[1] = 0.0f;
     D_800DDDD8[arg0] = -0.004f;
 }
 Gfx *func_15181EE0(Gfx *gdl) {

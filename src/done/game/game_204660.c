@@ -342,7 +342,7 @@ void func_151D7830(void *arg0) {
         *(void **)((u8 *)arg0 + 0x28) = result;
     }
 }
-void func_151D8718(void *, f32 *, f32);
+void func_151D8718(Vec3f *, f32 *, f32);
 
 s32 func_151D792C(void *arg0) {
     u8 *points;
@@ -362,7 +362,7 @@ s32 func_151D792C(void *arg0) {
                 index = *(u8 *)((u8 *)arg0 + 0x25) - 1;
             }
             point = points + (index * 0x1C);
-            func_151D8718(point, (f32 *)(point + 0xC), D_800BE9A4);
+            func_151D8718((Vec3f *)point, (f32 *)(point + 0xC), D_800BE9A4);
         }
     }
     if (*(s8 *)((u8 *)arg0 + 0x2C) > 0) {
@@ -460,7 +460,7 @@ s32 func_151D7A38(Game204660Trail *trail) {
             point->value10 = 0.0f;
             point->active = 0;
             point->value18 = 0.0f;
-            func_151D8718(point, &point->velocity, time);
+            func_151D8718((Vec3f *)point, &point->velocity, time);
             trail->end++;
             time -= timeStep;
             if (trail->end == trail->capacity) {
@@ -745,12 +745,12 @@ Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
     return gdl;
 }
 
-void func_151D8718(void *arg0, f32 *arg1, f32 arg2) {
+void func_151D8718(Vec3f *arg0, f32 *arg1, f32 arg2) {
     f32 temp_fv1;
 
     temp_fv1 = *arg1;
     *arg1 += 0.23400001f * arg2;
-    *(f32 *)((u8 *)arg0 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) + ((temp_fv1 * arg2) + (0.117000006f * (arg2 * arg2))));
+    arg0->y = (f32) (arg0->y + ((temp_fv1 * arg2) + (0.117000006f * (arg2 * arg2))));
 }
 void func_151D8764(TrailEffect *arg0) {
     register void **link = (void **)arg0->data;

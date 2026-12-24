@@ -85,7 +85,7 @@ void *func_150B3F5C(u8 *arg0, Vec3f *arg1, s16 arg2) {
     packet.color = arg2;
     packet.subtype = 2;
     packet.mode = 0x1F4;
-    packet.combined = *(f32 *)(arg0 + 0x18) + *(f32 *)(arg0 + 0x14);
+    packet.combined = ((f32 *)arg0)[6] + ((f32 *)arg0)[5];
     packet.zero_b = 0.0f;
     packet.flag_b = 0;
     packet.combined_copy = packet.combined;

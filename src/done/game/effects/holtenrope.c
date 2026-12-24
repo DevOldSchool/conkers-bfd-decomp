@@ -6,49 +6,12 @@
 #include "game_view.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/effects/holtenrope.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_beta_camera_rope_bee.md
  */
-
-typedef struct HoltenRopePoint {
-    f32 x;
-    f32 y;
-    f32 z;
-    Vec3f velocity;
-} HoltenRopePoint;
-
-typedef struct HoltenRopeLink {
-    struct127 *target;
-    u8 id;
-} HoltenRopeLink;
-
-typedef struct HoltenRopeEffect {
-    u8 pad0[0x10];
-    u8 flags;
-    u8 pad11;
-    s16 timer;
-    u8 primaryState[0xC];
-    u8 secondaryState[0xC];
-    s8 primaryCallback;
-    s8 secondaryCallback;
-    u8 renderCallback;
-    u8 pad2F;
-    f32 width;
-    s8 updateCallback;
-    u8 pad35[3];
-    f32 radius;
-    f32 gain;
-    f32 stiffness;
-    u8 field_44;            // row of D_8008FB68 and D_8008FB70
-    u8 pad45[3];
-    HoltenRopePoint points[10];
-    f32 doubledRadiusSquared;
-    s32 scaledRadius;
-    u8 resetState[0x10];
-    HoltenRopeLink link;
-} HoltenRopeEffect;
 
 typedef s32 (*HoltenRopeStateCallback)(HoltenRopeEffect *, void *, s32);
 typedef s32 (*HoltenRopeUpdateCallback)(HoltenRopeEffect *);

@@ -93,8 +93,8 @@ void func_150E6ED8(Vec3f *arg0);
 void func_150E6F18(Vec3f *arg0);
 void func_150E6FAC(f32 *arg0, u8 *arg1);
 void func_150E70CC(f32 *arg0, f32 *arg1);
-void func_150E70EC(s32 arg0, s32 arg1, Vec3f *arg2, Game113D60Emission *arg3);
-void func_150E71E4(struct127 *arg0, s32 arg1, void *arg2, Game113D60Emission *arg3);
+void func_150E70EC(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *arg3);
+void func_150E71E4(Vec3f *, Vec3f *, Vec3f *, struct Game113D60Emission *);
 
 /*
  * The object's .data, 0x80088A20-0x80088A88 plus end-of-object padding to 0x80088A90: the tables below, then
@@ -307,7 +307,7 @@ f32 func_150484A0(f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_150E70EC(s32 arg0, s32 arg1, Vec3f *arg2, Game113D60Emission *arg3) {
+void func_150E70EC(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *arg3) {
     f32 temp_ft4;
     f32 temp_fv1;
 
@@ -323,8 +323,8 @@ void func_150E70EC(s32 arg0, s32 arg1, Vec3f *arg2, Game113D60Emission *arg3) {
     arg3->speedY = (f32) (func_150ADA68() * 0.5f);
 }
 
-void func_150E71E4(struct127 *arg0, s32 arg1, void *arg2, Game113D60Emission *arg3) {
-    arg3->x = func_150484A0(*(f32 *)((u8 *)arg2 + 0), *(f32 *)((u8 *)arg2 + 8));
+void func_150E71E4(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *arg3) {
+    arg3->x = func_150484A0(arg2->x, arg2->z);
     arg3->amplitudeX = (f32) 0.47123894f;
     arg3->phaseX = (f32) (func_150ADA68() * 6.2831855f);
     arg3->speedX = (f32) (func_150ADA68() * 0.2f);
@@ -585,6 +585,13 @@ f32 func_15142AC0(f32);
 f32 func_15142B04(f32);
 f32 func_15142B44(f32);
 
+/* The payload of the curve that func_150E7994 draws: one point per step. */
+typedef struct Game113D60CurvePayload {
+    Game114B80CurveHeader header;
+    u8 unk_0C[4];
+    f32 points[1][2];
+} Game113D60CurvePayload;
+
 void *func_150E7994(s16 arg0, f32 arg1, u8 arg2, s32 arg3) {
     TimedEffect *result;
     Game114B80CurveHeader header;
@@ -622,7 +629,7 @@ void *func_150E7994(s16 arg0, f32 arg1, u8 arg2, s32 arg3) {
         points[3][0] = 146.0f;
         points[3][1] = func_150ADA68() * 160.0f - 80.0f;
         t = -1.0f;
-        dst = (f32 *)((u8 *)result + 0x38);
+        dst = ((Game113D60CurvePayload *)(result + 1))->points[0];
         for (i = 0; i < arg0; i++) {
             w2 = func_15142B04(t);
             w1 = func_15142AC0(t);

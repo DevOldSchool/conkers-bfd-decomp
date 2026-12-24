@@ -97,6 +97,18 @@ typedef struct TrailEffect {
     u8 unk_9C[4];
 } TrailEffect;              // size 0xA0
 
+/* Argument of func_15147A80, which copies it into the effect from `position` on. The callers use templates of their own. */
+typedef struct TrailEffectParams {
+    Vec3f position;
+    s16 timer;
+    u16 flags;              // 0x40: effect type 0x4D instead of 0x22
+    s32 callbackSet;
+    s8 unk_14;              // row of D_8008A284, -1 for none
+    u8 capacity;
+    u8 unk_16[2];
+    s32 unk_18;
+} TrailEffectParams;        // size 0x1C
+
 /* One point of a trail that TrailMotion draws. */
 typedef struct TrailMotionPoint {
     Vec3f position;
@@ -504,6 +516,14 @@ typedef struct AttachedEffect {
     u8 unk_1E[2];
 } AttachedEffect;           // size 0x20
 
+/* The payload of sprites whose size func_15131828 makes swing. func_15131958 slows them down by `damping`. */
+typedef struct SpriteSway {
+    u8 phase[2];
+    u8 phaseStep[2];
+    f32 speed[2];
+    f32 damping;
+} SpriteSway;
+
 /* How many payloads begin: the actor that the effect belongs to. */
 typedef struct EffectOwner {
     struct struct127 *actor;
@@ -511,10 +531,81 @@ typedef struct EffectOwner {
     u8 unk_05[3];
 } EffectOwner;
 
+/* effects/holtenrope.c: func_151B30B0 makes it. */
+typedef struct HoltenRopePoint {
+    f32 x;
+    f32 y;
+    f32 z;
+    Vec3f velocity;
+} HoltenRopePoint;
+
+typedef struct HoltenRopeLink {
+    struct struct127 *target;
+    u8 id;
+} HoltenRopeLink;
+
+typedef struct HoltenRopeEffect {
+    u8 pad0[0x10];
+    u8 flags;
+    u8 pad11;
+    s16 timer;
+    u8 primaryState[0xC];
+    u8 secondaryState[0xC];
+    s8 primaryCallback;
+    s8 secondaryCallback;
+    u8 renderCallback;
+    u8 pad2F;
+    f32 width;
+    s8 updateCallback;
+    u8 pad35[3];
+    f32 radius;
+    f32 gain;
+    f32 stiffness;
+    u8 field_44;            // row of D_8008FB68 and D_8008FB70
+    u8 pad45[3];
+    HoltenRopePoint points[10];
+    f32 doubledRadiusSquared;
+    s32 scaledRadius;
+    u8 resetState[0x10];
+    HoltenRopeLink link;
+} HoltenRopeEffect;
+
+/* game_1D5FD0.c: func_151A8B20 makes it and copies its argument to the first 0x28 bytes of `scatter`. Its tick calls
+ * emitCallback for random points of a circle, or of the trigger zone `owner`. */
+typedef struct ScatterState {
+    u8 flags;               // 1: emits, 2: in the zone, 4: only while `node` is in view, 8: no floor test
+    u8 pad1[3];
+    struct struct178 *owner;
+    f32 rate;
+    f32 randomRate;
+    f32 x, y, z;
+    f32 value1C;
+    f32 radius;
+    u8 pad24;               // 1: func_151A9024 passes events on
+    s8 testCallback;
+    s8 emitCallback;        // row of D_8008F970
+    u8 pad27;
+    f32 time;
+    f32 limit;
+    u8 pad30[0x14];
+    s32 state44;
+    u8 state48;
+    u8 state49;
+    u8 pad4A[2];
+    s32 state4C;
+    void *node;
+    f32 squaredRadius;
+} ScatterState;
+
+typedef struct ScatterEffect {
+    TimedEffect timed;
+    ScatterState scatter;
+} ScatterEffect;            // size 0x80
+
 /* game_16DC80.c: func_151407D0 makes it from a BeamEffect. */
 typedef struct FlareBeamEffect {
     BeamEffect beam;
-    u8 flare[0x60];         // Game16DC80Inner of game_16DC80.c
+    u8 flare[0x60];         // starts with Game16DC80Inner (0x5C) of game_16DC80.c; callers ask for at least 0x60
 } FlareBeamEffect;          // size 0x170
 
 /* Type 0x28, effects/blood.c: func_1513418C(params, payload size, ...). Drips from a joint of an actor. */
@@ -1044,9 +1135,9 @@ typedef struct Game1D6570Preset {
  * is the call its one reader makes: func_151A8CEC of game_1D5FD0 calls D_8008F980[testCallback](effect) and tests
  * the result; func_151A9060 of game_1D6510 calls D_8008F984[callbackIndex](effect, callbackIndex) and uses no result;
  * func_151A9834 of game_1D6570 calls D_8008FA60[kind](position, surface, value, kind byte, value). */
-struct Game1D5FD0State;
+struct ScatterEffect;
 struct Game1D6510State;
-typedef s32 (*Game1D5FD0TestCallback)(struct Game1D5FD0State *);
+typedef s32 (*Game1D5FD0TestCallback)(struct ScatterEffect *);
 typedef void (*Game1D6510Callback)(struct Game1D6510State *, s32);
 typedef void (*Game1D6570LandCallback)(f32 *, s32, s32, u8, s32);
 

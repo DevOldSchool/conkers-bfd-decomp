@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_FF0E0.c
@@ -12,7 +13,7 @@ typedef struct {
     s32 field_18;
     s32 field_1C;
     s32 field_20;
-    u8 pad_24[0x18];
+    void *children[6];
     f32 field_3C;
     void *field_40;
     u8 field_44;
@@ -74,8 +75,8 @@ void func_150D1C30(u8 *arg0) {
     }
 }
 
-void func_150D1F6C(u8 *arg0, u8 *arg1, u8 arg2) {
-    GameFF0E0State *state = (GameFF0E0State *)(arg0 + 0x28);
+void func_150D1F6C(TimedEffect *arg0, u8 *arg1, u8 arg2) {
+    GameFF0E0State *state = (GameFF0E0State *)(arg0 + 1);
 
     if (arg2 == 0x32) {
         GameFF0E0Placement *placement = (GameFF0E0Placement *)arg1;
@@ -93,7 +94,7 @@ void func_150D1F6C(u8 *arg0, u8 *arg1, u8 arg2) {
             }
         }
     } else if (arg2 == 0x4E) {
-        *(Vec3f *)(arg0 + 0x40) = D_800A5480;
+        *(Vec3f *)&((GameFF0E0State *)(arg0 + 1))->field_18 = D_800A5480;
     } else if (arg2 == 0x4F) {
         func_1516972C(arg0);
     }
@@ -103,12 +104,12 @@ void func_150D2054(TimedEffect *arg0);
 void func_150D2054(TimedEffect *arg0) {
     u8 var_s0;
     void *temp_a0;
-    u8 *var_s1;
+    GameFF0E0State *var_s1;
 
     var_s0 = 0;
-    var_s1 = (u8 *)(arg0 + 1);
+    var_s1 = (GameFF0E0State *)(arg0 + 1);
     do {
-        temp_a0 = ((void **)(var_s1 + 0x24))[var_s0];
+        temp_a0 = var_s1->children[var_s0];
         if (temp_a0 != 0) {
             func_1516972C(temp_a0);
         }

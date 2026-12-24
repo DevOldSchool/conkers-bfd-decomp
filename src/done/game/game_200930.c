@@ -775,21 +775,13 @@ void func_151D4C38(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 void func_15131828(s32, s32, s32, s32);
 void func_15131958(void *, f32, s32);
 
-/* The payload of the sprites that func_151D4D04 moves. */
-typedef struct Game200930SwayPayload {
-    u8 phase[2];
-    u8 phaseStep[2];
-    f32 speed[2];
-    f32 damping;
-} Game200930SwayPayload;
-
 s32 func_151D4D04(s32 arg0, s32 arg1) {
-    Game200930SwayPayload *sp20;
-    Game200930SwayPayload *temp_a2;
+    SpriteSway *sp20;
+    SpriteSway *temp_a2;
 
-    temp_a2 = (Game200930SwayPayload *)((SpriteEffect *)arg0 + 1);
+    temp_a2 = (SpriteSway *)((SpriteEffect *)arg0 + 1);
     sp20 = temp_a2;
-    func_15131828(arg0, (s32)((Game200930SwayPayload *)((SpriteEffect *)arg0 + 1))->speed, (s32)temp_a2, (s32)((Game200930SwayPayload *)((SpriteEffect *)arg0 + 1))->phaseStep);
+    func_15131828(arg0, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->speed, (s32)temp_a2, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->phaseStep);
     func_15131958(&((SpriteEffect *)arg0)->velocity, temp_a2->damping,
                   (s32)temp_a2);
     return 1;

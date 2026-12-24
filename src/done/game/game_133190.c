@@ -11,17 +11,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  */
 
-/* The payload of the effect that func_1510761C cleans up. */
-typedef struct Game133190ChildPayload {
-    u8 unk_00[8];
-    void *child;
-} Game133190ChildPayload;
-
-typedef struct Game133190HandlerPayload {
-    u8 unk_00[0x40];
-    u8 handler;             // row of D_80088C38
-} Game133190HandlerPayload;
-
 typedef struct Game133190Subobject {
     u8 pad0[8];
     s32 field_8;
@@ -564,6 +553,11 @@ typedef struct Game133190BeamChain {
     Game133190BeamConfig config;
 } Game133190BeamChain;
 
+typedef struct Game133190HandlerPayload {
+    Game133190BeamChain chain;
+    u8 handler;             // row of D_80088C38
+} Game133190HandlerPayload;
+
 typedef struct Game133190ChainObject {
     u8 pad0[0x28];
     Game133190BeamChain chain;
@@ -698,7 +692,7 @@ Game133190Holder *func_15107604(Game133190BeamInstance *arg0) {
 }
 
 void func_1510761C(TimedEffect *arg0) {
-    void **field_30 = &((Game133190ChildPayload *)(arg0 + 1))->child;
+    void **field_30 = (void **)&((Game133190BeamChain *)(arg0 + 1))->child;
 
     if (*field_30 != 0) {
         func_1516972C((void *)*field_30);

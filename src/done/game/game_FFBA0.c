@@ -19,12 +19,20 @@ typedef struct GameFFBA0Timer {
     u8 data[4];
 } GameFFBA0Timer;
 
-void func_150D26F0(u8 *arg0) {
-    GameFFBA0Timer *state = (GameFFBA0Timer *)(arg0 + 0x28);
+typedef struct {
+    s32 field_0;
+    u8 pad_4[0xC];
+    u8 field_10[0x40];
+    u8 flags;               // bit 0: count down
+    u8 field_51;
+} GameFFBA0Child;
 
-    if (arg0[0x78] & 1) {
+void func_150D26F0(TimedEffect *arg0) {
+    GameFFBA0Timer *state = (GameFFBA0Timer *)(arg0 + 1);
+
+    if (((GameFFBA0Child *)(arg0 + 1))->flags & 1) {
         if ((state->countdown -= D_800BE9E4) < 0) {
-            func_150D278C(state->arg, state->data, arg0[0xC], arg0[1]);
+            func_150D278C(state->arg, state->data, arg0->unk_0C, arg0->link.group);
             state->countdown = state->baseDelay + (func_150ADA20() % (u32)(state->delayRange + 1));
         }
     }
@@ -119,8 +127,8 @@ typedef struct GameFFBA0Spawn {
     s16 field56;
 } GameFFBA0Spawn;
 
-void func_150D2924(u8 *arg0) {
-    GameFFBA0Emitter *emitter = (GameFFBA0Emitter *)(arg0 + 0x28);
+void func_150D2924(TimedEffect *arg0) {
+    GameFFBA0Emitter *emitter = (GameFFBA0Emitter *)(arg0 + 1);
     GameFFBA0Spawn spawn;
     s16 *record;
     GameFFBA0Spark spark;
@@ -176,7 +184,7 @@ void func_150D2924(u8 *arg0) {
                 spark.field24 = (func_150ADA68() * 80.0f + 50.0f) * 0.001f;
                 spawn.field44 = spark.field2C * spark.field28;
                 result = func_1513D2F0(&spawn, &D_800A4AA0, 0, 0x26, 0, 0x1F, 0, 0, 0, 0x30,
-                                       arg0[0xC], arg0[1]);
+                                       arg0->unk_0C, arg0->link.group);
                 if (result != NULL) {
                     func_10022EC0(result + 1, &spark, 0x30);
                 }
@@ -311,14 +319,7 @@ s32 func_150D317C(u8 *arg0) {
     }
     return 0;
 }
-typedef struct {
-    s32 field_0;
-    u8 pad_4[0xC];
-    u8 field_10[0x41];
-    u8 field_51;
-} GameFFBA0Child;
-
-typedef struct {
+typedef struct GameFFBA0State {
     u8 pad_0;
     u8 field_1;
     u8 pad_2[0xA];

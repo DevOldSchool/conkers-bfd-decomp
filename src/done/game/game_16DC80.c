@@ -384,11 +384,10 @@ void func_1514143C(void *arg0) {
 }
 f32 func_150ADA68();                                /* extern */
 
-s32 func_15141478(u8 *arg0) {
+s32 func_15141478(FlareBeamEffect *arg0) {
     struct Game16DC80Drift { f32 base, low, high, target, timer, period, rate; };
-    struct Output { u8 pad[0x48]; f32 value; };
-    struct Output *out = (struct Output *)(arg0 + 0x110);
-    struct Game16DC80Drift *range = (struct Game16DC80Drift *)(arg0 + 0x170);
+    Game16DC80Inner *out = (Game16DC80Inner *)arg0->flare;
+    struct Game16DC80Drift *range = (struct Game16DC80Drift *)(arg0 + 1);
 
     range->timer -= D_800BE9A4;
     if (range->timer < 0.0f) {
@@ -399,14 +398,14 @@ s32 func_15141478(u8 *arg0) {
             range->target = func_150ADA68() * (range->high - range->base) + range->base;
         }
     }
-    out->value = out->value + (range->target - out->value) * range->rate;
+    out->size = out->size + (range->target - out->size) * range->rate;
     return 1;
 }
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
 
-s32 func_15141564(u8 *arg0) {
+s32 func_15141564(FlareBeamEffect *arg0) {
     typedef struct {
         f32 base;
         f32 scale;
@@ -417,9 +416,9 @@ s32 func_15141564(u8 *arg0) {
     Game16DC80Oscillation *temp_v1;
     f32 factor;
 
-    temp_v1 = (Game16DC80Oscillation *)(arg0 + 0x170);
+    temp_v1 = (Game16DC80Oscillation *)(arg0 + 1);
     factor = func_15047D60(temp_v1->value);
-    *(f32 *)((u8 *)arg0 + 0x158) =
+    ((Game16DC80Inner *)arg0->flare)->size =
         temp_v1->base + temp_v1->scale * factor;
     temp_v1->value = temp_v1->value + temp_v1->velocity * D_800BE9A4;
     sp18 = temp_v1;

@@ -44,7 +44,7 @@ void *func_150B53D0(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     locals.result = func_15149130((s16)duration, -1, 0x24, -1, var_v0,
                                   0x23, 0x10, arg2, arg3);
     if (locals.result != 0) {
-        func_10022EC0((u8 *)locals.result + 0x28, &locals.owner, 0x10);
+        func_10022EC0(locals.result + 1, &locals.owner, 0x10);
         func_151D2AB0(6);
     }
     return locals.result;

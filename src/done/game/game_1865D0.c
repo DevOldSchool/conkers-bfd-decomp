@@ -506,7 +506,7 @@ typedef struct {
     f32 amount2, amount3, speed, limit;
 } Game1865D0A238Motion;
 
-typedef struct { u32 words[9]; } Game1865D0A238Collision;
+typedef struct Game1865D0A238Collision { u32 words[9]; } Game1865D0A238Collision;
 
 void *func_1515A238(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3,
                     Game1865D0A238Collision *arg4, f32 arg5,
@@ -654,13 +654,13 @@ u8 func_1515A78C(u8 *arg0, s32 arg1) {
 s32 func_1514ECE0();
 
 s32 func_1515A920(struct127 *arg0, s32 *arg1) {
-    void *sp1C;
+    AttachedEffect *sp1C;
     s32 temp_v1;
 
     if (func_1514ECE0(arg0->attachedEffects, 0x13, &sp1C, arg0) == 0) {
         return 0;
     }
-    temp_v1 = *(s32 *)((u8 *)sp1C + 0x10);
+    temp_v1 = (s32)sp1C->object;
     *arg1 = temp_v1 + 0x34;
     return 1;
 }
@@ -699,7 +699,7 @@ void func_1515A974(void *arg0, s32 arg1) {
     typedef struct { s32 words[10]; } Copy40;
     Game1865D0A974Descriptor descriptor;
     const Game1865D0EmitterPreset *temp_v0;
-    void *result;
+    ScatterEffect *result;
     Game1865D0A974Payload payload;
     u8 temp_v1;
 
@@ -724,7 +724,7 @@ void func_1515A974(void *arg0, s32 arg1) {
     *(Copy40 *)&payload.bytes[4] = *(Copy40 *)&temp_v0->rateBase;
     result = func_151A8B20(&descriptor, -1, 0x2C, 0xFF, 0);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x80, &payload, 0x2C);
+        func_10022EC0(result + 1, &payload, 0x2C);
     }
 }
 typedef struct {

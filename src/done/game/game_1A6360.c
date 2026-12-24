@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1A6360.c
@@ -240,7 +241,27 @@ void func_15179600(s32 arg0, s32 arg1) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_151797B0(u8 *arg0) {
+/* A quad of type 0xE that falls near the camera; func_15179660 makes it. */
+typedef struct Game1A6360Drop {
+    EffectLink link;
+    u8 unk_0C[4];
+    u8 vertices[2][0x40];
+    s32 flags;              // 1: hidden until it wraps, 2: ends when it wraps
+    s16 index;              // in D_800DD440
+    u8 unk_96[6];
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 unk_A2[0xC];
+    u16 angle;              // in 1/256 of func_150489B0's unit
+    u8 unk_B0;
+    u8 speed;
+    u8 unk_B2[2];
+    u8 alpha;
+    u8 unk_B5[3];
+} Game1A6360Drop;           // size 0xB8
+
+void func_151797B0(Game1A6360Drop *arg0) {
     s32 value;
     s32 centerX;
     s32 centerY;
@@ -250,74 +271,74 @@ void func_151797B0(u8 *arg0) {
     s32 temp;
     f32 trig;
 
-    trig = sqrtf(((f32)*(s16 *)(arg0 + 0x9C) - D_800DBFF0->position.x) *
-                     ((f32)*(s16 *)(arg0 + 0x9C) - D_800DBFF0->position.x) +
-                 ((f32)*(s16 *)(arg0 + 0xA0) - D_800DBFF0->position.z) *
-                     ((f32)*(s16 *)(arg0 + 0xA0) - D_800DBFF0->position.z));
+    trig = sqrtf(((f32)arg0->z - D_800DBFF0->position.z) *
+                     ((f32)arg0->z - D_800DBFF0->position.z) +
+                 ((f32)arg0->x - D_800DBFF0->position.x) *
+                     ((f32)arg0->x - D_800DBFF0->position.x));
     value = 80.0f - (80.0f * trig) / 1000.0f;
     if (value < 0) {
         value = 0;
     }
-    temp = *(u16 *)(arg0 + 0xAE);
-    arg0[0xB4] = value;
+    temp = arg0->angle;
+    arg0->alpha = value;
     temp += ((u32)(D_800DD433 * 0x10 * ((func_150ADA20() & 0xFF) + 0x80))) >> 9;
     temp = (f32)temp * 0.88889f;
     if (temp > 0x3200) {
         temp = 0x3200;
     }
-    *(u16 *)(arg0 + 0xAE) = temp;
-    step = (s32)(arg0[0xB1] * D_800BE9E4);
-    trig = func_15048A40(*(u16 *)(arg0 + 0xAE) >> 8);
-    *(s16 *)(arg0 + 0x9C) = *(s16 *)(arg0 + 0x9C) + step * trig;
-    trig = func_150489B0(*(u16 *)(arg0 + 0xAE) >> 8);
-    temp = *(s16 *)(arg0 + 0x9C);
-    *(s16 *)(arg0 + 0x9E) = *(s16 *)(arg0 + 0x9E) - step * trig;
+    arg0->angle = temp;
+    step = (s32)(arg0->speed * D_800BE9E4);
+    trig = func_15048A40(arg0->angle >> 8);
+    arg0->x = arg0->x + step * trig;
+    trig = func_150489B0(arg0->angle >> 8);
+    temp = arg0->x;
+    arg0->y = arg0->y - step * trig;
     centerX = D_800DD438[0];
     centerY = D_800DD438[1];
     centerZ = D_800DD438[2];
     wrapped = 0;
     if (temp < centerX - 500) {
-        *(s16 *)(arg0 + 0x9C) = (centerX - 500) - ((centerX - 500) - temp) + 1000;
+        arg0->x = (centerX - 500) - ((centerX - 500) - temp) + 1000;
         wrapped = 1;
     } else if (centerX + 500 < temp) {
-        *(s16 *)(arg0 + 0x9C) = (centerX + 500) + (temp - (centerX + 500) - 1000);
+        arg0->x = (centerX + 500) + (temp - (centerX + 500) - 1000);
         wrapped = 1;
     }
     {
         s32 pos;
 
-        pos = *(s16 *)(arg0 + 0x9E);
+        pos = arg0->y;
         if (pos < centerY - 500) {
-            *(s16 *)(arg0 + 0x9E) = (centerY - 500) - ((centerY - 500) - pos) + 1000;
+            arg0->y = (centerY - 500) - ((centerY - 500) - pos) + 1000;
             wrapped = 1;
         } else if (centerY + 500 < pos) {
-            *(s16 *)(arg0 + 0x9E) = (centerY + 500) + (pos - (centerY + 500) - 1000);
+            arg0->y = (centerY + 500) + (pos - (centerY + 500) - 1000);
             wrapped = 1;
         }
-        pos = *(s16 *)(arg0 + 0xA0);
+        pos = arg0->z;
         if (pos < centerZ - 500) {
-            *(s16 *)(arg0 + 0xA0) = (centerZ - 500) - ((centerZ - 500) - pos) + 1000;
+            arg0->z = (centerZ - 500) - ((centerZ - 500) - pos) + 1000;
             wrapped = 1;
         } else if (centerZ + 500 < pos) {
-            *(s16 *)(arg0 + 0xA0) = (centerZ + 500) + (pos - (centerZ + 500) - 1000);
+            arg0->z = (centerZ + 500) + (pos - (centerZ + 500) - 1000);
             wrapped = 1;
         }
     }
-    if ((*(s32 *)(arg0 + 0x90) & 2) && wrapped) {
+    if ((arg0->flags & 2) && wrapped) {
         D_800DD436 -= 1;
-        *(s32 *)((u8 *)D_800DD440 + *(s16 *)(arg0 + 0x94) * 4) = 0;
+        D_800DD440[arg0->index] = 0;
         func_1516972C(arg0);
-    } else if (*(s32 *)(arg0 + 0x90) & 1) {
+    } else if (arg0->flags & 1) {
         if (wrapped) {
-            *(s32 *)(arg0 + 0x90) ^= 1;
+            arg0->flags ^= 1;
         } else {
-            arg0[0xB4] = 0;
+            arg0->alpha = 0;
         }
     }
 }
 void func_15179AB8(void) {
     void **ptr;
-    void *temp_v0_2;
+    Game1A6360Drop *temp_v0_2;
     s32 var_v1;
     int tmp1;
     s32 temp_v0;
@@ -332,9 +353,9 @@ void func_15179AB8(void) {
             temp_v0_2 = *ptr;
             var_v1 -= 4;
             if (temp_v0_2 != 0) {
-                temp_a1 = *(s32 *)((u8 *)temp_v0_2 + 0x90);
+                temp_a1 = temp_v0_2->flags;
                 if (!(temp_a1 & 2)) {
-                    *(s32 *)((u8 *)temp_v0_2 + 0x90) = temp_a1 | 2;
+                    temp_v0_2->flags = temp_a1 | 2;
                     return;
                 }
             }
@@ -386,14 +407,14 @@ void func_15179B14(s32 arg0) {
     }
 }
 
-void func_15179CB0(void *arg0) {
+void func_15179CB0(Game1A6360Drop *arg0) {
     f32 temp_fa0;
     f32 temp_fv1;
     f32 scale;
 
-    temp_fv1 = (f32) *(s16 *)((u8 *)arg0 + 0xA0) - D_800DBFF0->position.z;
-    temp_fa0 = (f32) *(s16 *)((u8 *)arg0 + 0x9C) - D_800DBFF0->position.x;
+    temp_fv1 = (f32) arg0->z - D_800DBFF0->position.z;
+    temp_fa0 = (f32) arg0->x - D_800DBFF0->position.x;
     scale = 160.0f;
     scale *= sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0));
-    *(s8 *)((u8 *)arg0 + 0xB4) = (s8) (u32) (255.0f - (scale / 1000.0f));
+    arg0->alpha = (s8) (u32) (255.0f - (scale / 1000.0f));
 }

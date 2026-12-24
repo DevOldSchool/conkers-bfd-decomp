@@ -8,7 +8,7 @@
  */
 
 typedef struct { u16 buttons; s8 x, y; } Game1570E0Input;
-typedef struct {
+typedef struct Game1570E0Camera {
     u8 pad00[0x23D]; u8 index;
     u8 pad23E[0x66]; Vec3f target;
     u8 pad2B0[0xC]; Vec3f look;
@@ -167,8 +167,8 @@ void func_15129C30(Game1570E0Camera *arg0) {
 
 void func_151E6C1C(s32);
 
-void func_1512A360(void *arg0) {
-    func_151E6C1C(*(u8 *)((u8 *)arg0 + 0x23D));
+void func_1512A360(struct108 *arg0) {
+    func_151E6C1C(arg0->viewIndex);
 }
 
 /*

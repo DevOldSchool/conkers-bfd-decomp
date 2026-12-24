@@ -65,7 +65,7 @@ void *func_150DB714(Game108AE0Owner *owner, s16 bufferIndex) {
         return 0;
     }
     angle = (s32)(*(owner->values.data[1]) * 0.7111111f);
-    values = (Game108AE0Values *)((u8 *)owner + 0x110);
+    values = &owner->values;
     sine = func_151423D8((u8)angle);
     cosine = func_151423D8((u8)(angle - 0x40));
     offsetX = *values->data[2] * sine;

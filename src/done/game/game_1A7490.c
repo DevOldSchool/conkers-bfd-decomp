@@ -14,7 +14,8 @@
 
 typedef struct Game1A7490Motion {
     u8 kind;
-    u8 pad1[0x8F];
+    u8 pad1[0xF];
+    u8 matrices[2][0x40];
     s16 pos90;
     s16 pos92;
     s16 pos94;
@@ -143,11 +144,11 @@ void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
         effect->phaseB2 |= 1 << view;
     }
     gdl = (u32 *)func_1517A9A8((s32)gdl, effect->field9F);
-    func_15043D90((s32)(((u8 *)effect + 0x10) + (D_800BE9C0 << 6)),
+    func_15043D90((s32)(effect->matrices[D_800BE9C0]),
                   effect->pos96, effect->pos98, effect->pos9A,
                   effect->fieldA8, effect->fieldA8, effect->fieldA8,
                   effect->pos90, effect->pos92, effect->pos94);
-    { u32 *g = gdl; gdl += 2; g[0] = 0xDA380003; g[1] = (u32)(((u8 *)effect + 0x10) + (D_800BE9C0 << 6)); }
+    { u32 *g = gdl; gdl += 2; g[0] = 0xDA380003; g[1] = (u32)(effect->matrices[D_800BE9C0]); }
     if (D_800DD450 != effect->fadeB3) {
         { u32 *g = gdl; gdl += 2; g[0] = 0xE7000000; g[1] = 0; }
         { u32 *g = gdl; gdl += 2; g[0] = 0xFA000000; g[1] = ((0 & 0xFF) << 24) | ((0 & 0xFF) << 16) | ((0 & 0xFF) << 8) | ((effect->fadeB3 & 0xFF) << 0); }

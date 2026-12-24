@@ -205,28 +205,13 @@ s32 func_1518F5D0(struct127 *arg0, s32 arg1, s16 arg2, s8 arg3,
 }
 extern void func_1518F8E0(void *arg0);
 
-/* What follows the list in an emitter of particles: how many are due, and what each gets. */
-typedef struct Game1BC650EmitterPayload {
-    f32 due;
-    f32 rate;
-    f32 rateRange;
-    f32 unk_0C;
-    f32 unk_10;
-    f32 unk_14;
-    f32 unk_18;
-    f32 unk_1C;
-    f32 unk_20;
-    u8 unk_24[0x34];
-    s8 callback;            // row of D_8008D67C, -1 for none
-} Game1BC650EmitterPayload;
-
 s32 func_1518F7C4(ParticleListEffect *arg0) {
-    Game1BC650EmitterPayload *p = (Game1BC650EmitterPayload *)(arg0 + 1);
+    Game1BC650CreatePacket *p = (Game1BC650CreatePacket *)(arg0 + 1);
 
-    p->due += (p->rate + (func_150ADA68() * p->rateRange)) * D_800BE9A4;
+    p->zero += (p->record.rate + (func_150ADA68() * p->record.rateRange)) * D_800BE9A4;
     func_1518F8E0(arg0);
-    if (p->callback != -1) {
-        return D_8008D67C[p->callback](arg0);
+    if (p->field58 != -1) {
+        return D_8008D67C[p->field58](arg0);
     }
     return 1;
 }
@@ -646,6 +631,13 @@ const u8 *func_1519003C(u8 *arg0, s32 *arg1) {
     }
     return var_v1;
 }
+/* The payload of the light that func_1519021C makes. */
+typedef struct Game19021CPayload {
+    EffectOwner owner;
+    f32 values[8];
+    s32 source;
+} Game19021CPayload;
+
 typedef struct Game19021CLocals {
     s32 position[3];
     s32 source;
@@ -689,8 +681,8 @@ LightEffect *func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4
                            0, 0xFF, 0xD1, 0, 0xFF, 0, 0x30, arg4, arg5);
     if (result != 0) {
         func_10022EC0(result + 1, &locals.node, 8);
-        func_10022EC0((u8 *)(result + 1) + 8, locals.values, 0x20);
-        func_10022EC0((u8 *)(result + 1) + 0x28, &locals.source, 4);
+        func_10022EC0(((Game19021CPayload *)(result + 1))->values, locals.values, 0x20);
+        func_10022EC0(&((Game19021CPayload *)(result + 1))->source, &locals.source, 4);
     }
     return result;
 }

@@ -13,7 +13,7 @@ void func_15143134(const f32 *, f32 *, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 
-s32 func_150CB0E0(f32 *arg0, void *arg1, s32 arg2, u8 arg3) {
+s32 func_150CB0E0(f32 *arg0, struct127 *arg1, s32 arg2, u8 arg3) {
     f32 position[3];
     f32 *var_a0;
     s32 var_a2;
@@ -27,9 +27,9 @@ s32 func_150CB0E0(f32 *arg0, void *arg1, s32 arg2, u8 arg3) {
         var_a0 = &D_800A05E0;
     }
     if (arg3 == 1) {
-        var_a2 = *(s32 *)((u8 *)arg1 + 0x1D4) + 0xA00;
+        var_a2 = (s32)((f32 (*)[4][4])arg1->jointMatrices)[40];
     } else {
-        var_a2 = *(s32 *)((u8 *)arg1 + 0x1D4) + 0xBC0;
+        var_a2 = (s32)((f32 (*)[4][4])arg1->jointMatrices)[47];
     }
     func_15143134(var_a0, arg0, var_a2);
     if (arg2 == 0) {
@@ -429,7 +429,7 @@ s32 func_150CBE88(ModelEffect *arg0) {
     arg0->rotation.z += arg0->rotationSpeed.z * *rate;
     return 1;
 }
-void func_150CBF5C(void *arg0) {
-    *(s32 *)((u8 *)arg0 + 0x58) |= 1;
-    *(s16 *)((u8 *)arg0 + 0x1C) = 0x20;
+void func_150CBF5C(BeamEffect *arg0) {
+    arg0->flags |= 1;
+    arg0->timer = 0x20;
 }

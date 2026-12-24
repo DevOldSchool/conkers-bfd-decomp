@@ -399,8 +399,8 @@ void *func_15185454(u8 *arg0, u8 *arg1, u8 *arg2) {
     *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
     return arg2 + 0x14;
 }
-s32 func_15185554(void *arg0) {
-    return *(f32 *)((u8 *)arg0 + 8) < *(f32 *)((u8 *)arg0 + 4);
+s32 func_15185554(Vec3f *arg0) {
+    return arg0->z < arg0->y;
 }
 void *func_1518557C(u8 *arg0, u8 *arg1, u8 *arg2) {
     f32 ratio;
@@ -415,8 +415,8 @@ void *func_1518557C(u8 *arg0, u8 *arg1, u8 *arg2) {
     *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
     return arg2 + 0x14;
 }
-s32 func_1518567C(void *arg0) {
-    return *(f32 *)((u8 *)arg0 + 0) < -*(f32 *)((u8 *)arg0 + 8);
+s32 func_1518567C(Vec3f *arg0) {
+    return arg0->x < -arg0->z;
 }
 void *func_151856A8(u8 *arg0, u8 *arg1, u8 *arg2) {
     f32 ratio;
@@ -431,8 +431,8 @@ void *func_151856A8(u8 *arg0, u8 *arg1, u8 *arg2) {
     *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
     return arg2 + 0x14;
 }
-s32 func_151857B0(void *arg0) {
-    return *(f32 *)((u8 *)arg0 + 4) < -*(f32 *)((u8 *)arg0 + 8);
+s32 func_151857B0(Vec3f *arg0) {
+    return arg0->y < -arg0->z;
 }
 void *func_151857DC(u8 *arg0, u8 *arg1, u8 *arg2) {
     f32 ratio;
@@ -447,8 +447,8 @@ void *func_151857DC(u8 *arg0, u8 *arg1, u8 *arg2) {
     *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
     return arg2 + 0x14;
 }
-s32 func_151858D4(void *arg0) {
-    return *(f32 *)((u8 *)arg0 + 8) < *(f32 *)((u8 *)arg0 + 0);
+s32 func_151858D4(Vec3f *arg0) {
+    return arg0->z < arg0->x;
 }
 
 void *func_151858FC(u8 *arg0, u8 *arg1, u8 *arg2) {
@@ -464,8 +464,8 @@ void *func_151858FC(u8 *arg0, u8 *arg1, u8 *arg2) {
     return arg2 + 0x14;
 }
 
-s32 func_151859FC(void *arg0) {
-    return D_800D3688 < *(f32 *)((u8 *)arg0 + 8);
+s32 func_151859FC(Vec3f *arg0) {
+    return D_800D3688 < arg0->z;
 }
 
 void *func_15185A28(u8 *arg0, u8 *arg1, u8 *arg2) {
@@ -481,8 +481,8 @@ void *func_15185A28(u8 *arg0, u8 *arg1, u8 *arg2) {
     return arg2 + 0x14;
 }
 
-s32 func_15185B28(void *arg0) {
-    return *(f32 *)((u8 *)arg0 + 8) < D_800D368C;
+s32 func_15185B28(Vec3f *arg0) {
+    return arg0->z < D_800D368C;
 }
 void *func_15185B54(u8 *arg0, u8 *arg1, u8 *arg2) {
     f32 ratio;
@@ -511,16 +511,16 @@ void *func_15185C6C(u8 *arg0, u8 *arg1, u8 *arg2) {
     *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
     return arg2 + 0x14;
 }
-s32 func_15185D5C(void *arg0) {
-    return *(f32 *)((u8 *)arg0 + 4) <= 0.0f;
+s32 func_15185D5C(Vec3f *arg0) {
+    return arg0->y <= 0.0f;
 }
 s32 func_15185D84(f32 *arg0) {
     return *arg0 > 0.0f;
 }
-s32 func_15185DAC(void *arg0) {
-    return *(f32 *)((u8 *)arg0 + 4) > 0.0f;
+s32 func_15185DAC(Vec3f *arg0) {
+    return arg0->y > 0.0f;
 }
-typedef struct {
+typedef struct Game1B1600Record {
     f32 x;
     f32 y;
     f32 z;

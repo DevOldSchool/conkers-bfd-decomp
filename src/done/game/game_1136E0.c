@@ -13,7 +13,8 @@ typedef struct Game1136E0MotionState {
     u8 flags;
     u8 pad1[3];
     f32 target[3];
-    u8 pad10[0x18];
+    u8 pad10[4];
+    u8 unk_14[0x14];
     f32 previousSign;
     s8 callback;
 } Game1136E0MotionState;
@@ -196,17 +197,9 @@ typedef struct Game1136E0Descriptor {
     u8 pad1C[0x14];
 } Game1136E0Descriptor;
 
-/* The payload that func_150E67D0 reads. */
-typedef struct Game1136E0Payload {
-    u8 unk_00[4];
-    Vec3f unk_04;
-    u8 unk_10[4];
-    u8 unk_14[4];
-} Game1136E0Payload;
-
 s32 func_150E67D0(BeamEffect *arg0) {
     Game1136E0Descriptor descriptor;
-    Game1136E0Payload *temp_v1;
+    Game1136E0MotionState *temp_v1;
 
     descriptor.field_6 = 0x3A;
     descriptor.field_0 = 1;
@@ -220,10 +213,10 @@ s32 func_150E67D0(BeamEffect *arg0) {
     descriptor.field_14 = 0;
     descriptor.field_15 = 0xFF;
     descriptor.field_18 = 0x130001;
-    temp_v1 = (Game1136E0Payload *)(arg0 + 1);
+    temp_v1 = (Game1136E0MotionState *)(arg0 + 1);
     func_1513C73C((s32)&descriptor, 0, 0, (s32)temp_v1->unk_14,
-                  temp_v1->unk_04.x, temp_v1->unk_04.y,
-                  temp_v1->unk_04.z, 50.0f, 50.0f,
+                  temp_v1->target[0], temp_v1->target[1],
+                  temp_v1->target[2], 50.0f, 50.0f,
                   func_150ADA20() & 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);
     return 0;
 }

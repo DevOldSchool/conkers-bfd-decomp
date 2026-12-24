@@ -14,10 +14,10 @@ s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
 s32 func_15189FF0(void *arg0, void *arg1, void *arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6) {
     s32 result;
 
-    *(u8 *)((u8 *)arg1 + 0x58) = 0xB;
+    ((u8 *)arg1)[0x58] = 0xB;
     result = func_151407D0(arg1, 0x80, arg0, arg3, arg4, arg5, arg6, -1, 0xFF, 1);
     if (result != 0) {
-        u8 *inner = (u8 *)result + 0x170;
+        FlareBeamEffect *inner = (FlareBeamEffect *)result + 1;
 
         func_10022EC0(inner, arg2, 0x20);
     } else {
@@ -136,28 +136,28 @@ s32 func_1518A214(void *arg0, s8 *arg1) {
     }
     return 1;
 }
-s32 func_1518A2E8(void *arg0, s8 *arg1) {
+s32 func_1518A2E8(Game18A094Actor *arg0, s8 *arg1) {
     s32 var_v0;
     u8 temp_t0;
 
     temp_t0 = 1;
     var_v0 = 1;
-    if (*(u8 *)(*(u8 **)((u8 *)arg0 + 0x188) + 0x6A) != 0) {
-        *(s32 *)((u8 *)arg0 + 0x58) = *(s32 *)((u8 *)arg0 + 0x58) & ~2;
+    if (((struct127 *)arg0->inner.target)->blinkControl[0] != 0) {
+        arg0->flags = arg0->flags & ~2;
         *arg1 = 0;
     } else {
         *arg1 = temp_t0;
     }
     return var_v0;
 }
-s32 func_1518A324(void *arg0, s8 *arg1) {
+s32 func_1518A324(Game18A094Actor *arg0, s8 *arg1) {
     s32 var_v0;
     s32 temp_t0;
 
     var_v0 = 1;
     temp_t0 = 1;
-    if (*(u8 *)(*(u8 **)((u8 *)arg0 + 0x188) + 0x6F) == 0) {
-        *(s32 *)((u8 *)arg0 + 0x58) = *(s32 *)((u8 *)arg0 + 0x58) & ~2;
+    if (((struct127 *)arg0->inner.target)->expression == 0) {
+        arg0->flags = arg0->flags & ~2;
         *arg1 = 0;
     } else {
         *arg1 = temp_t0;

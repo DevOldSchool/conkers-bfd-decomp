@@ -27,12 +27,6 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 s32 func_151A8B20(Game1D6570Descriptor *, s16, s32, u8, s32);
 
-/* What func_151A8B20 makes: a timed effect with 0x58 bytes of its own before the payload of the caller. */
-typedef struct Game1D6570SwayEffect {
-    TimedEffect timed;
-    u8 unk_28[0x58];
-} Game1D6570SwayEffect;
-
 void func_151A90C0(s32 arg0, s32 arg1) {
     Game1D6570Descriptor descriptor;
     f32 parity;
@@ -63,7 +57,7 @@ void func_151A90C0(s32 arg0, s32 arg1) {
     payload[0] = arg1;
     result = func_151A8B20(&descriptor, -1, 1, 0xFF, 0);
     if (result != 0) {
-        func_10022EC0((Game1D6570SwayEffect *)result + 1, payload, 1);
+        func_10022EC0((ScatterEffect *)result + 1, payload, 1);
     }
 }
 typedef struct Game1D6570Particle {

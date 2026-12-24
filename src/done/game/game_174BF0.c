@@ -5,6 +5,7 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_174BF0.c
@@ -151,7 +152,7 @@ typedef struct Game174BF0Allocation {
     u8 pad9C[4];
 } Game174BF0Allocation;
 
-void *func_15147A80(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
+void *func_15147A80(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7,
                    Game174BF0Packet *arg8, u8 arg9, s32 arg10) {
     Game174BF0Allocation *allocation;
@@ -159,8 +160,8 @@ void *func_15147A80(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
     s32 size;
     u8 type;
 
-    size = arg0[0x15] * arg2;
-    type = (*(u16 *)(arg0 + 0xE) & 0x40) ? 0x4D : 0x22;
+    size = arg0->capacity * arg2;
+    type = (arg0->flags & 0x40) ? 0x4D : 0x22;
     allocation = func_15167A68(type, arg10, arg1 + size + 0xA0, 1, arg9, 1);
     if (allocation == NULL) {
         return NULL;

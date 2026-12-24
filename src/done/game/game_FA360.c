@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_FA360.c
@@ -293,7 +294,7 @@ f32 fabsf(f32);
 s32 D_80088870 = 0;
 GameFA360Angles D_80088874 = { { 0.19999999f, 1.3f, 2.3f, 3.3999999f, 5.4f } };
 
-void func_150CD7F8(u8 *arg0) {
+void func_150CD7F8(TimedEffect *arg0) {
     f32 random;
     GameFA360Particle particle;
     GameFA360Angles angles;
@@ -303,8 +304,8 @@ void func_150CD7F8(u8 *arg0) {
     f32 yaw;
     f32 diff;
 
-    pending = (f32 *)(arg0 + 0x28);
-    *pending += 0.08f * D_800BE9A4 * *(f32 *)(arg0 + 0x2C);
+    pending = (f32 *)(arg0 + 1);
+    *pending += 0.08f * D_800BE9A4 * ((f32 *)(arg0 + 1))[1];
     if (*pending > 1.0f) {
         particle.pitchBase = -23;
         particle.pitchRange = 6;
@@ -344,7 +345,7 @@ void func_150CD7F8(u8 *arg0) {
                 particle.speedRange = 25.2f;
                 particle.scaleBase = -1.108f;
                 particle.scaleRange = 0.201f;
-                func_15152874(&particle, arg0[0xC], arg0[1]);
+                func_15152874(&particle, arg0->unk_0C, arg0->link.group);
             }
             *pending -= 1.0f;
         } while (*pending > 1.0f);

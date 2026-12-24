@@ -24,13 +24,20 @@ typedef struct {
     f32 unk1C;
 } GameF3BA0Timer;
 
+/* What func_150C66F0 and func_150C6870 keep in the state of an actor. */
+typedef struct GameF3BA0Payload {
+    u8 unk_00[0x14];
+    QuadEffect *mark;       // from func_150C6D90
+    BloodDripEffect *drips; // from func_150C68C4
+} GameF3BA0Payload;
+
 void func_150C66F0(ActorStateEffect *arg0) {
-    if (*(s32 *)((u8 *)arg0 + 0x6C) != 0) {
-        GameF3BA0Timer *timer = (GameF3BA0Timer *)(*(u8 **)((u8 *)arg0 + 0x6C) + 0xB0);
+    if (*(s32 *)&((GameF3BA0Payload *)(arg0 + 1))->mark != 0) {
+        GameF3BA0Timer *timer = (GameF3BA0Timer *)(((GameF3BA0Payload *)(arg0 + 1))->mark + 1);
 
         timer->unk4 = 1;
     } else {
-        *(s32 *)((u8 *)arg0 + 0x6C) = func_150C6D90();
+        ((GameF3BA0Payload *)(arg0 + 1))->mark = (QuadEffect *)func_150C6D90();
     }
 }
 
@@ -70,13 +77,13 @@ s32 func_150C68C4(void *, ActorStateEffect *);
 void func_150C6870(ActorStateEffect *arg0) {
     s32 temp_a2;
 
-    temp_a2 = *(s32 *)((u8 *)arg0 + 0x18);
-    if (*(volatile s32 *)((u8 *)arg0 + 0x70) != 0) { // volatile: the ROM loads the pointer twice, lw at 0x150C687C (test) and 0x150C688C (use); one load scores 420
-        GameF3BA0Timer *timer = (GameF3BA0Timer *)(*(u8 **)((u8 *)arg0 + 0x70) + 0x58);
+    temp_a2 = (s32)arg0->actor;
+    if (*(BloodDripEffect *volatile *)&((GameF3BA0Payload *)(arg0 + 1))->drips != 0) { // volatile: the ROM loads the pointer twice, lw at 0x150C687C (test) and 0x150C688C (use); one load scores 420
+        GameF3BA0Timer *timer = (GameF3BA0Timer *)(((GameF3BA0Payload *)(arg0 + 1))->drips + 1);
 
         timer->unk4 = 1;
     } else {
-        *(s32 *)((u8 *)arg0 + 0x70) = func_150C68C4((void *)temp_a2, arg0);
+        ((GameF3BA0Payload *)(arg0 + 1))->drips = (BloodDripEffect *)func_150C68C4((void *)temp_a2, arg0);
     }
 }
 s32 func_15045800(f32 *, u16, f32, void *);
@@ -177,7 +184,7 @@ typedef struct GameF3BA0BurstMotion {
 void *func_151303BC(s32, u8, s32);
 
 void func_150C6A08(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
-                  f32 arg4, f32 arg5, void *arg6) {
+                  f32 arg4, f32 arg5, BloodDripEffect *arg6) {
     GameF3BA0Burst burst;
     SpriteEffect *spawned;
     GameF3BA0BurstMotion motion;
@@ -210,7 +217,7 @@ void func_150C6A08(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     burst.duration = 30;
     burst.period = 8;
     burst.z = arg2;
-    motion.sourceScale = *(f32 *)((u8 *)arg6 + 0x60);
+    motion.sourceScale = ((GameF3BA0RayPacket *)(arg6 + 1))->result;
     motion.speed = 4.0f;
     motion.damping = 0.25f;
     motion.mode0 = 0;
@@ -237,30 +244,30 @@ void func_150C6A08(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     spawned = func_151303BC((s32)&burst, 2, 0x28);
     if (spawned != NULL) func_10022EC0(spawned + 1, &motion, 0x28);
 }
-s32 func_150C6D1C(void *arg0) {
+s32 func_150C6D1C(BloodDripEffect *arg0) {
     s32 var_v1;
 
     var_v1 = 1;
-    if (*(u8 *)((u8 *)arg0 + 0x5C) == 0) {
+    if (((GameF3BA0RayPacket *)(arg0 + 1))->flag == 0) {
         var_v1 = 0;
     }
-    *(u8 *)((u8 *)arg0 + 0x5C) = 0U;
+    ((GameF3BA0RayPacket *)(arg0 + 1))->flag = 0U;
     return var_v1;
 }
 
 void func_150C6D40(BloodDripEffect *arg0) {
-    u8 *temp_v0;
+    GameF3BA0Payload *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 1) + 0x58;
-    *(s32 *)(temp_v0 + 0x18) = 0;
+    temp_v0 = (GameF3BA0Payload *)(*(ActorStateEffect **)(arg0 + 1) + 1);
+    temp_v0->drips = 0;
     func_151346EC(arg0);
 }
 
 void func_150C6D68(BloodDripEffect *arg0) {
-    u8 *temp_v0;
+    GameF3BA0Payload *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 1) + 0x58;
-    *(s32 *)(temp_v0 + 0x18) = 0;
+    temp_v0 = (GameF3BA0Payload *)(*(ActorStateEffect **)(arg0 + 1) + 1);
+    temp_v0->drips = 0;
     func_1513470C(arg0);
 }
 typedef struct GameF3BA0Vector {

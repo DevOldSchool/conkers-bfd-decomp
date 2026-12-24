@@ -673,20 +673,25 @@ s32 func_151319C4(void *arg0, s32 arg1, void *arg2) {
 /* The payload of the sprites that func_15131AFC slows down and func_151319C4 lets hit the ground. */
 typedef struct Game15D730FallPayload {
     f32 damping;
-    s32 unk_04;
-    u8 landing[2];          // flags and row of D_80089874
+    u8 unk_04[4];
+    struct {
+        u8 flags;           // bit 0: use the callback
+        s8 callback;        // row of D_80089874, -1 for none
+        u8 unk_02[2];
+        f32 bounce;
+    } landing;
 } Game15D730FallPayload;
 
 void func_15131AFC(SpriteEffect *arg0, s32 arg1) {
     func_15131958(&arg0->velocity, ((Game15D730FallPayload *)(arg0 + 1))->damping);
-    func_151319C4(arg0, arg1, ((Game15D730FallPayload *)(arg0 + 1))->landing);
+    func_151319C4(arg0, arg1, &((Game15D730FallPayload *)(arg0 + 1))->landing);
 }
 /* Call context: func_15131918: unique active project prototype */
 /* Call context: func_151319C4: unique active project prototype */
 
 void func_15131B3C(SpriteEffect *arg0, s32 arg1) {
     func_15131918(&arg0->velocity, ((Game15D730FallPayload *)(arg0 + 1))->damping);
-    func_151319C4(arg0, arg1, ((Game15D730FallPayload *)(arg0 + 1))->landing);
+    func_151319C4(arg0, arg1, &((Game15D730FallPayload *)(arg0 + 1))->landing);
 }
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)

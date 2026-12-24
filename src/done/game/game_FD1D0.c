@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_FD1D0.c
@@ -41,7 +42,7 @@ s32 func_150CFDB8(u8 *arg0) {
         if (max < value) {
             max = value;
         }
-        arg0 = (u8 *)next + 1;
+        arg0 = (u8 *)(next + 1);
     }
     return max;
 }
@@ -58,7 +59,7 @@ void func_150CFE3C(struct GameFD1D0State *arg0) {
         u8 page;
         u8 pad16[2];
         u8 *buffers[2];
-    } *text = (struct Text *)((u8 *)arg0 + 0x28);
+    } *text = (struct Text *)((TimedEffect *)arg0 + 1);
 
     func_10022EC0(text->buffers[text->page], text->source, text->width);
     text->buffers[text->page][text->width] = 0;

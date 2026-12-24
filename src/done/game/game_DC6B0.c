@@ -139,13 +139,13 @@ void func_15131828(s32, s32, s32, s32);
 void func_15131958(void *, f32, s32);
 
 s32 func_150AF6E4(s32 arg0, s32 arg1) {
-    s32 sp20;
-    s32 temp_a2;
+    SpriteSway *sp20;
+    SpriteSway *temp_a2;
 
-    temp_a2 = arg0 + 0xA8;
+    temp_a2 = (SpriteSway *)((SpriteEffect *)arg0 + 1);
     sp20 = temp_a2;
-    func_15131828(arg0, arg0 + 0xAC, temp_a2, arg0 + 0xAA);
-    func_15131958((void *)(arg0 + 0x58), *(f32 *)((u8 *)temp_a2 + 0xC), temp_a2);
+    func_15131828(arg0, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->speed, (s32)temp_a2, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->phaseStep);
+    func_15131958(&((SpriteEffect *)arg0)->velocity, temp_a2->damping, (s32)temp_a2);
     return 1;
 }
 struct ColourFramebufferEffect;
@@ -372,7 +372,7 @@ void func_150AFE64(s32 arg0) {
                      0, 0, 0, 0, 0, 0, 0, 0, 0,
                      0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         arg0 = (s32)D_800D154C;
-        func_150E2DB4(arg0, *((u8 *)arg0 + 0x3B),
+        func_150E2DB4(arg0, ((struct127 *)arg0)->unique_id,
                      (s16)index, -1, 0.0f, 0.0f, -39.0f,
                      0.0f, 0.0f, -150.0f, 3, 255, 4, 0);
     }
@@ -527,13 +527,13 @@ typedef struct GameDC6B0Emission {
 void func_15153634(GameDC6B0Burst *, u8, u8, s32);
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void func_150B0348(void *arg0, s32 arg1, s32 arg2) {
+void func_150B0348(struct127 *arg0, s32 arg1, s32 arg2) {
     Vec3f position;
     GameDC6B0Burst burst;
     GameDC6B0Emission emission;
 
     {
-        Vec3f *src = (Vec3f *) ((u8 *) arg0 + 0x14);
+        Vec3f *src = (Vec3f *)&arg0->x_position;
 
         position.x = src->x;
         position.y = src->y + 30.0f;

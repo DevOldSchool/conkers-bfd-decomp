@@ -264,8 +264,14 @@ s32 func_1510281C(Game12F400State *arg0, s16 arg1) {
     }
     return 1;
 }
+/* The payload of the puffs that game_12DAB0.c makes. */
+typedef struct Game12F400PuffPayload {
+    BeamEffect *parent;
+    u8 flags;               // bit 0: draw
+} Game12F400PuffPayload;
+
 s32 func_15102884(SpriteEffect *arg0, s32 arg1) {
-    if (!(((EffectOwner *)(arg0 + 1))->actorKey & 1)) {
+    if (!(((Game12F400PuffPayload *)(arg0 + 1))->flags & 1)) {
         return 0;
     }
     return 1;

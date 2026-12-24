@@ -212,11 +212,11 @@ void func_15155F3C(void) {
 void *func_15155FD4(s32);                           /* extern */
 
 void func_15155F90(void) {
-    void *temp_v0;
+    Game182C30Effect *temp_v0;
 
     temp_v0 = func_15155FD4(D_800C3E78);
-    if ((temp_v0 != 0) && (*(u8 *)((u8 *)temp_v0 + 0x11) == 3)) {
-        *(u8 *)((u8 *)temp_v0 + 0x11) = 1U;
+    if ((temp_v0 != 0) && (temp_v0->field11 == 3)) {
+        temp_v0->field11 = 1U;
     }
 }
 

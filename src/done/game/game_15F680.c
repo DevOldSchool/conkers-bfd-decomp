@@ -931,20 +931,27 @@ s32 func_15133EEC(s32 arg0, u16 arg1, u8 arg2, s32 arg3) {
 }
 s32 func_15133EEC(s32, u16, u8, s32);               /* extern */
 
-s32 func_15133FD8(s32 arg0, u8 *arg1, s32 arg2) {
+/* The payload of a model that changes textures: the first `count` entries are in use. */
+typedef struct Game15F680TexturePayload {
+    u8 count;
+    u8 unk_01[3];
+    Game15F680TextureUse uses[1];
+} Game15F680TexturePayload;
+
+s32 func_15133FD8(s32 arg0, ModelEffect *arg1, s32 arg2) {
     s32 var_s0;
-    u8 *temp_v0;
-    u8 *records;
+    Game15F680TextureUse *use;
+    Game15F680TexturePayload *records;
     u8 *count_ptr;
     s32 next_result;
 
-    records = arg1 + 0x170;
-    count_ptr = records;
+    records = (Game15F680TexturePayload *)(arg1 + 1);
+    count_ptr = &records->count;
     var_s0 = 0;
-    if (*records > 0) {
+    if (records->count > 0) {
         do {
-            temp_v0 = (u8 *)((s32)records + (var_s0 * 8));
-            next_result = func_15133EEC(arg0, *(u16 *)((u8 *)temp_v0 + 4), *(u8 *)((u8 *)temp_v0 + 6), *(s32 *)((u8 *)temp_v0 + 8));
+            use = &records->uses[var_s0];
+            next_result = func_15133EEC(arg0, use->texture, use->segment, use->frame);
             var_s0 = (u8)(var_s0 + 1);
             arg0 = next_result;
         } while (var_s0 < *count_ptr);

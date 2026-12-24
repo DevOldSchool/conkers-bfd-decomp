@@ -24,7 +24,7 @@ const Vec3f D_800A0378[4] = {
 };
 const u8 D_800A03A8[4] = { 1, 2, 3, 4 };
 
-void func_150C4AD8(void *arg0);
+void func_150C4AD8(struct TimedEffect *);
 
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
@@ -64,7 +64,7 @@ typedef struct {
     f32 size, field08, field0C;
 } GameF15D0Extra;
 
-void func_150C4120(u8 *arg0, s16 arg1, u8 arg2, s32 arg3) {
+void func_150C4120(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     GameF15D0State state;
     TimedEffect *result;
     GameF15D0State *parentData;
@@ -72,15 +72,15 @@ void func_150C4120(u8 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     GameF15D0Extra extra;
     GameF15D0Choices choices;
 
-    state.owner = arg0;
-    state.ownerId = arg0[0x3B];
+    state.owner = (u8 *)arg0;
+    state.ownerId = arg0->unique_id;
     state.field08 = 0.0f;
     state.child = 0;
     state.field10 = 0.0f;
     state.kind = -1;
     state.flags = 0;
     state.field18 = 0;
-    if (arg0[4] == 0x34) {
+    if (arg0->id == 0x34) {
         state.kind = 0x54;
         state.flags = 1;
     }
@@ -137,7 +137,7 @@ void func_150C4120(u8 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         packet.field6C = 10000.0f;
         parentData->child = func_15130280(&packet, 1U, NULL, 0x10, arg2, arg3);
         if (parentData->child != NULL) {
-            func_10022EC0((u8 *)parentData->child + 0xA8, &extra, 0x10U);
+            func_10022EC0((SpriteEffect *)parentData->child + 1, &extra, 0x10U);
         }
     }
 }
@@ -254,8 +254,8 @@ void func_150C44A4(u8 *arg0) {
         } while (state->field10 > 1.0f);
     }
 }
-void func_150C4AD8(void *arg0) {
-    void **field_34 = (void **)((u8 *)arg0 + 0x34);
+void func_150C4AD8(TimedEffect *arg0) {
+    void **field_34 = &((GameF15D0State *)(arg0 + 1))->child;
 
     if (*field_34 != 0) {
         func_1516972C((void *)*field_34);

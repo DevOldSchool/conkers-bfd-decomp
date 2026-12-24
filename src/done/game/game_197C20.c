@@ -18,10 +18,10 @@ s32 func_1516A770(u8 *arg0) {
     if (var_v0 != 0) {
         do {
             if (delimiter == var_v0) {
-                *(u8 *)((u8 *)arg0 + 0) = 0;
+                arg0[0] = 0;
                 var_v1 += 1;
             }
-            var_v0 = *(u8 *)((u8 *)arg0 + 1);
+            var_v0 = arg0[1];
             arg0 += 1;
         } while (var_v0 != 0);
     }

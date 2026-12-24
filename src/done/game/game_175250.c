@@ -24,8 +24,8 @@ void *func_15147DA0(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4,
     TrailEffect *effect;
     TrailMotion *motion;
 
-    *(s32 *)((u8 *)arg0 + 0x10) = 1;
-    effect = func_15147A80(arg0, (u8 *)arg2 + 0x48, 0x14, 1, 0, 1,
+    ((TrailEffectParams *)arg0)->callbackSet = 1;
+    effect = func_15147A80(arg0, (void *)(arg2 + 0x48), 0x14, 1, 0, 1,
                            arg9, arg10, arg12, arg13, arg14);
     if (effect == 0) {
         return 0;

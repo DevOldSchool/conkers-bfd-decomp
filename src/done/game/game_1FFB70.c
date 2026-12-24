@@ -18,16 +18,26 @@ void func_151D26C0(s16 arg0) {
     *(s16 *)((u8 *)temp_v0 + 0x10) = arg0;
 }
 
+/* One entry of the list D_800DD0E0. */
+typedef struct Game1FFB70Entry {
+    u8 unk_00[8];
+    struct Game1FFB70Entry *next;
+    u8 unk_0C[4];
+    s16 id;
+    u8 unk_12[4];
+    s8 state;
+} Game1FFB70Entry;
+
 void func_151D2718(s16 arg0) {
-    void *var_v0;
+    Game1FFB70Entry *var_v0;
 
     var_v0 = D_800DD0E0;
     if (var_v0 != 0) {
         do {
-            if (arg0 == *(s16 *)((u8 *)var_v0 + 0x10)) {
-                *(s8 *)((u8 *)var_v0 + 0x16) = -2;
+            if (arg0 == var_v0->id) {
+                var_v0->state = -2;
             }
-            var_v0 = *(void **)((u8 *)var_v0 + 8);
+            var_v0 = var_v0->next;
         } while (var_v0 != 0);
     }
 }

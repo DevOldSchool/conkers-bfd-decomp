@@ -87,9 +87,9 @@ s32 func_15103910(void *arg0, s32 *arg1, u32 *arg2, s32 *arg3, s32 *arg4, s32 *a
             func_10010344(0x5B1, (s32)source, record->fieldC, record->fieldA, record->field8);
             return 1;
         }
-        if (record->field24 != *(u16 *)((u8 *)source + 0x8C)) {
-            func_100111C8(*(u16 *)((u8 *)source + 0x8C));
-            *(u16 *)((u8 *)source + 0x8C) = record->field24;
+        if (((struct127 *)source)->unk8C != record->field24) {
+            func_100111C8(((struct127 *)source)->unk8C);
+            ((struct127 *)source)->unk8C = record->field24;
         }
         record->flags &= ~0x80;
     }
@@ -164,7 +164,7 @@ void func_15103C14(s32 arg0, s32 arg1, u32 arg2, s32 arg3, s32 arg4) {
                     arg0 += func_150ADA20() % arg2;
                 }
             }
-            if (*(s32 *)((u8 *)actor + 0x318) != 0) {
+            if ((s32)((struct127 *)actor)->camera != 0) {
                 special = 1;
             } else if (arg4 != 0) {
                 arg0 += 1;
