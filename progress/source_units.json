@@ -8953,12 +8953,32 @@
         "func_150E6FAC",
         "func_150E70CC",
         "func_150E70EC",
-        "func_150E71E4"
+        "func_150E71E4",
+        "func_150E7290",
+        "func_150E75A0",
+        "func_150E76D0",
+        "func_150E7994",
+        "func_150E7C9C",
+        "func_150E7FEC",
+        "func_150E81A8",
+        "func_150E83AC",
+        "func_150E8470",
+        "func_150E8824",
+        "func_150E8854",
+        "func_150E88C0",
+        "func_150E8930",
+        "func_150E8A80",
+        "func_150E8B1C",
+        "func_150E8D5C",
+        "func_150E90DC",
+        "func_150E9178",
+        "func_150E93DC",
+        "func_150E971C"
       ],
       "integration": "c",
       "regions": {
         "us": {
-          "end": "0xE7290",
+          "end": "0xE9890",
           "start": "0xE68B0",
           "state": "complete"
         }
@@ -10934,28 +10954,6 @@
         }
       },
       "functions": [
-        "func_150E88C0",
-        "func_150E8930"
-      ],
-      "integration": "c",
-      "regions": {
-        "us": {
-          "end": "0xE8A80",
-          "start": "0xE88C0",
-          "state": "complete"
-        }
-      },
-      "source": "src/done/game/game_115D70.c"
-    },
-    {
-      "boundary_evidence": {
-        "us": {
-          "kind": "structural_analysis",
-          "reference": "docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md",
-          "reviewed": true
-        }
-      },
-      "functions": [
         "func_150F0260",
         "func_150F0280",
         "func_150F02A0"
@@ -11128,28 +11126,6 @@
         }
       },
       "source": "src/done/game/game_F2730.c"
-    },
-    {
-      "boundary_evidence": {
-        "us": {
-          "kind": "structural_analysis",
-          "reference": "docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md",
-          "reviewed": true
-        }
-      },
-      "functions": [
-        "func_150E7290",
-        "func_150E75A0"
-      ],
-      "integration": "c",
-      "regions": {
-        "us": {
-          "end": "0xE76D0",
-          "start": "0xE7290",
-          "state": "complete"
-        }
-      },
-      "source": "src/done/game/game_114740.c"
     },
     {
       "boundary_evidence": {
@@ -15377,35 +15353,6 @@
         }
       },
       "functions": [
-        "func_150E76D0",
-        "func_150E7994",
-        "func_150E7C9C",
-        "func_150E7FEC",
-        "func_150E81A8",
-        "func_150E83AC",
-        "func_150E8470",
-        "func_150E8824",
-        "func_150E8854"
-      ],
-      "integration": "c",
-      "regions": {
-        "us": {
-          "end": "0xE88C0",
-          "start": "0xE76D0",
-          "state": "complete"
-        }
-      },
-      "source": "src/done/game/game_114B80.c"
-    },
-    {
-      "boundary_evidence": {
-        "us": {
-          "kind": "structural_analysis",
-          "reference": "docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md",
-          "reviewed": true
-        }
-      },
-      "functions": [
         "func_15109410",
         "func_151094FC",
         "func_15109848",
@@ -16355,33 +16302,6 @@
         }
       },
       "source": "src/done/game/game_124920.c"
-    },
-    {
-      "boundary_evidence": {
-        "us": {
-          "kind": "structural_analysis",
-          "reference": "docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md",
-          "reviewed": true
-        }
-      },
-      "functions": [
-        "func_150E8A80",
-        "func_150E8B1C",
-        "func_150E8D5C",
-        "func_150E90DC",
-        "func_150E9178",
-        "func_150E93DC",
-        "func_150E971C"
-      ],
-      "integration": "c",
-      "regions": {
-        "us": {
-          "end": "0xE9890",
-          "start": "0xE8A80",
-          "state": "complete"
-        }
-      },
-      "source": "src/done/game/game_115F30.c"
     },
     {
       "boundary_evidence": {

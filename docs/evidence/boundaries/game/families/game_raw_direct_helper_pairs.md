@@ -7,7 +7,7 @@ Each accepted range has 16-byte-aligned endpoints, exact owned-ROM words, comple
 - `src/game/game_A9820.c`, `0x7C370:0x7C8E0`: `1507C370` directly calls its sole following local member `1507C3E0` at `0x7C3AC`.
 - `src/game/game_E7DE0.c`, `0xBA930:0xBABE0`: owned table words `8008A090` and `8008A0FC` select `150BAA00` and `150BAA14`; the latter calls local helper `150BA930` at `0xBAA44`.
 - `src/game/game_F2730.c`, `0xC5280:0xC5370`: table words `8008ADB8` and `80089910` select wrappers `150C52CC` and `150C5310`; both call local helper `150C5280`.
-- `src/game/game_114740.c`, `0xE7290:0xE76D0`: `150E7290` directly calls its sole local companion `150E75A0` at `0xE743C`.
+- `src/game/game_114740.c`, `0xE7290:0xE76D0`: `150E7290` directly calls its sole local companion `150E75A0` at `0xE743C`. The data shows that this range is the middle of a larger object, so it is no longer a separate unit: it is part of `src/game/game_113D60.c`, `0xE68B0:0xE9890` ([merge evidence](game_raw_actor_classification_emitter.md#merged-object-at-0xe68b00xe9890)).
 - `src/game/game_120950.c`, `0xF34A0:0xF43F0`: table word `80086068` selects `150F34F4`, which calls local helper `150F34A0` at `0xF42F0`.
 - `src/game/game_1286F0.c`, `0xFB240:0xFB2E0`: table word `8008AD9C` selects `150FB29C`, which calls local helper `150FB240` at `0xFB2C0`.
 - `src/game/game_147C70.c`, `0x11A7C0:0x11AF30`: table word `80088E28` selects `1511A838`, which calls local helper `1511A7C0` at `0x11AB70`.
@@ -61,6 +61,9 @@ ects: 0 correlations, 0 strong.
 | `func_150C5310` | `0x60` |
 
 ### `src/game/game_114740.c`
+
+Merged into `src/game/game_113D60.c`; the range below is not an object boundary
+([merge evidence](game_raw_actor_classification_emitter.md#merged-object-at-0xe68b00xe9890)).
 
 Range `0xe7290:0xe76d0`; 2 entries, 1,088 bytes.
 SHA-1: `fa8e5ebe91979e92c763f547d147617dd9d858c3`.

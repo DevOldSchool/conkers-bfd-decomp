@@ -12,7 +12,7 @@ The ranges below were selected from still-raw US map intervals. Every accepted r
 - `src/game/game_D3040.c`, `0xA5B90:0xA6210`: both larger entries call local helper `150A613C` three times, at `0xA5D10/28/40` and `0xA5FF8/6014/6030`.
 - `src/game/game_10C090.c`, `0xDEBE0:0xDEC90`: `150DEBE0` directly calls local `150DEC28` at `0xDEBF8`; table word `8008A4E4` selects the caller.
 - `src/game/game_10CD70.c`, `0xDF8C0:0xDFBD0`: table word `8008CD20` selects `150DF920`, which calls local helper `150DF8C0` at `0xDFA3C`.
-- `src/game/game_115D70.c`, `0xE88C0:0xE8A80`: table word `8008A5BC` selects `150E88C0`, which directly calls local `150E8930` at `0xE8918`.
+- `src/game/game_115D70.c`, `0xE88C0:0xE8A80`: table word `8008A5BC` selects `150E88C0`, which directly calls local `150E8930` at `0xE8918`. The data shows that this range is the middle of a larger object, so it is no longer a separate unit: it is part of `src/game/game_113D60.c`, `0xE68B0:0xE9890` ([merge evidence](game_raw_actor_classification_emitter.md#merged-object-at-0xe68b00xe9890)).
 - `src/game/game_13AAE0.c`, `0x10D630:0x10D720`: `1510D630` directly calls local `1510D694` at `0x10D660`.
 
 ## Mirrored action callback families
@@ -155,6 +155,9 @@ ects: 1 correlations, 0 strong.
 | `func_150DF920` | `0x2b0` |
 
 ### `src/game/game_115D70.c`
+
+Merged into `src/game/game_113D60.c`; the range below is not an object boundary
+([merge evidence](game_raw_actor_classification_emitter.md#merged-object-at-0xe68b00xe9890)).
 
 Range `0xe88c0:0xe8a80`; 2 entries, 448 bytes.
 SHA-1: `57fabb4a4a2fdf19081edd3cb7dec663b2de9cea`.

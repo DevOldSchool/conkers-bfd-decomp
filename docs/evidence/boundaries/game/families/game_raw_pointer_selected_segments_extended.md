@@ -21,7 +21,7 @@ order only.
 | `src/game/game_FA360.c` | `0xCCEB0:0xCDBB0` | 5 | 3,328 | 3 | 0 | 5/5 | 2/3 | `922e7324fc9c890b825e883ccc7b763940eda20f` |
 | `src/game/game_122B60.c` | `0xF56B0:0xF63C0` | 9 | 3,344 | 7 | 2 | 6/9 | 1/1 | `7a1cfdfcde78094adbf8e34d0369560352cbae6a` |
 | `src/game/game_128D70.c` | `0xFB8C0:0xFC930` | 5 | 4,208 | 3 | 1 | 3/3 | 3/3 | `69a278b0ab0accf5981ae5a8830c90a8318f5cb8` |
-| `src/game/game_114B80.c` | `0xE76D0:0xE88C0` | 9 | 4,592 | 3 | 0 | 9/9 | 4/6 | `be00c118d240ee21388f16def0e902846e096734` |
+| `src/game/game_114B80.c` (now part of `src/game/game_113D60.c`; [merge evidence](game_raw_actor_classification_emitter.md#merged-object-at-0xe68b00xe9890)) | `0xE76D0:0xE88C0` | 9 | 4,592 | 3 | 0 | 9/9 | 4/6 | `be00c118d240ee21388f16def0e902846e096734` |
 | `src/game/game_1368C0.c` | `0x109410:0x10A870` | 8 | 5,216 | 5 | 0 | 8/8 | 7/7 | `bdbe52e04099058ea49dca88f7f531a00350f74e` |
 | `src/game/game_177B50.c` | `0x14A6A0:0x14BE00` | 11 | 5,984 | 5 | 1 | 8/11 | 6/9 | `52c355392325aad06387247673ae500fc2447ebe` |
 

@@ -1,5 +1,12 @@
 # US game_114B80 float constants
 
+`game_114B80` is no longer a unit. Since 2026-12-24 its functions are part of
+`game_113D60` ([merge evidence](../boundaries/game/families/game_raw_actor_classification_emitter.md#merged-object-at-0xe68b00xe9890)),
+whose single `.rodata` placement holds the words below at the same addresses
+([current layout](game_113d60_float_constants.md)). The rest of this page is
+the record of the rounds that matched the two functions; the split layout it
+describes ended when the words between the two pools became literals.
+
 `func_150E8470` scales its spawn packet speed with the same float the raw code
 loads from `D_800A1374` into `$f28`. The checksum-validated US game-data archive
 contains big-endian `3A83126F` at that address, exactly `0.001f`. ROM SHA1 is

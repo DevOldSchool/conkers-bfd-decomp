@@ -88,7 +88,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_1EB6C0 sway constants](game_1eb6c0_float_constants.md)
 - [US game_135D00 billboard constants](game_135d00_float_constants.md)
 - [US game_EEB70 motion constants](game_eeb70_float_constants.md)
-- [US game_114B80 float constants](game_114b80_float_constant.md)
+- [US game_114B80 float constants](game_114b80_float_constant.md) (the unit is now part of `game_113D60`)
 - [US game_DDF10 spawn constants](game_ddf10_float_constants.md)
 - [US game_E35C0 effect constants](game_e35c0_float_constants.md)
 - [US game_E3C90 camera scale constants](game_e3c90_float_constants.md)
