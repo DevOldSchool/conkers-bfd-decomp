@@ -160,7 +160,6 @@ join them in source order, so the placement keeps one contiguous range.
 These float-only units keep their `extern` declarations:
 
 - `game_14F130`: the literal form changes instructions.
-- `game_15B960`: the literal form changes instructions.
 - `game_173D40`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_209B50`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_476D0`: one word left (`0x800968E0`, `func_1501A220`); the literal form changes instructions.
@@ -521,3 +520,15 @@ placement at `0x8009FC30`, 0x8C bytes ([tables](game_rodata_tables.md#tables)).
 address. It starts at a 16-byte address after `game_15B200`'s literals and eight zero bytes, and twelve zero bytes
 follow. The comparison is written `actor->unk360 != -10000.0f`; the earlier constant-first order gives the same
 code with the literal too. The function's code is unchanged.
+
+`game_15B960` left the list above on 2026-12-24 and got a new placement: `0x800A3730`, 4 bytes, one literal
+(`3.1415927f`), read only by the unit's only function `func_1512E4B0` (`lwc1` at `0x1512E554`). The word starts at a
+16-byte address; three zero words stand before it and three after it, up to `game_15BD90`'s literal. The ROM's
+frame is 40 bytes, with the angle in radians saved at `0x18(sp)` across the sine call. With the `extern` read the
+function had six locals: a copy of its parameter, a `register` flag, and locals for the angle in radians and the
+sine product. With the literal the same body has a 56-byte frame (seven instructions, all stack offsets). With the
+parameter typed `struct108 *`, the conversion `((f32)angle * 3.1415927f) / 1800.0f` written in both calls and no
+local for either product, the frame is 40 bytes and the function compiles to the ROM's code; the compiler computes
+the conversion once and emits one word. A local for the angle alone, or one for the sine product alone, changes the
+stack offsets again. The `register` keyword makes no difference and was dropped. Checked on the object alone (code
+and the word against the ROM).
