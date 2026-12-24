@@ -312,7 +312,7 @@ typedef struct Game1483E0RotateMesh {
 } Game1483E0RotateMesh;
 
 void func_1511B7D4(Game1483E0RotateMesh *mesh) {
-    u8 *pairs;
+    const u8 *pairs;
     s32 count;
     s32 dx, dy;
     f32 angle, sine, cosine;
@@ -324,8 +324,8 @@ void func_1511B7D4(Game1483E0RotateMesh *mesh) {
     count = 0;
     // RULE-EXCEPTION: uninitialised read, pairs and neighbors are set only when flags == 0 and the reference reloads their homes on both paths (0x1511B838 lw $t9,0x5C($sp); 0x1511B840 lw $s4,0x8C($sp); 0x1511B848 lw $t0,0x60($sp)); setting them unconditionally scores 1259
     if (mesh->flags == 0) {
-        pairs = D_800A2F71;
-        count = D_800A2F70;
+        pairs = &D_800A2F70[1];
+        count = D_800A2F70[0];
         neighbors[0] = mesh - 1;
         neighbors[1] = mesh - 2;
     }
@@ -480,24 +480,9 @@ void func_1511BDF4(Game1483E0State *arg0) {
 }
 f32 func_150484A0(f32, f32);                        /* extern */
 
-void func_1511BE5C(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 4) = (f32) (func_150484A0((f32) *(s16 *)((u8 *)arg0 + 0x10) - D_800DBFF0->position.x, (f32) *(s16 *)((u8 *)arg0 + 0x14) - D_800DBFF0->position.z) * 57.295776f);
+void func_1511BE5C(PlacedObject *arg0) {
+    arg0->angleY = (f32) (func_150484A0((f32) arg0->x - D_800DBFF0->position.x, (f32) arg0->z - D_800DBFF0->position.z) * 57.295776f);
 }
-
-typedef struct Game1483E0Lift {
-    u8 unk_00[0x10];
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 unk_16[0x1E];
-    f32 scale;
-    u8 unk_38[0x3B];
-    u8 flags;
-    u8 unk_74[8];
-    s32 state;
-    s32 count;
-    f32 speed;
-} Game1483E0Lift;
 
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15060A30(s32, void *);
@@ -505,7 +490,7 @@ void func_150DDED0(void *);
 
 #define SQ(x) ((x) * (x))
 
-void func_1511BEBC(Game1483E0Lift *arg0) {
+void func_1511BEBC(PlacedObject *arg0) {
     f32 pos[3];
     s16 target;
     s32 i;
@@ -524,26 +509,26 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
     f32 speed;
 
     func_1511BE5C(arg0);
-    count = arg0->count;
-    mode = arg0->flags & 3;
-    flag4 = arg0->flags & 4;
-    flag8 = arg0->flags & 8;
-    speed = arg0->speed;
+    count = arg0->unk_80.w;
+    mode = arg0->state & 3;
+    flag4 = arg0->state & 4;
+    flag8 = arg0->state & 8;
+    speed = arg0->unk_84.f;
     if (D_800BE9F0 == 10) {
-        radiusSq = SQ(arg0->scale * 100.0f);
-        if (arg0->state == 0) {
+        radiusSq = SQ(arg0->scaleZ * 100.0f);
+        if (arg0->unk_7C.w == 0) {
             if (arg0->y == 0) {
                 arg0->y = 1;
             }
-            arg0->state = (u16)arg0->y;
+            arg0->unk_7C.w = (u16)arg0->y;
             target = arg0->y;
-            // RULE-EXCEPTION: same-value store, the reference writes (s16)y back under mode 3 (0x1511BF5C sh $t9,0x12($s0)); arg0->y = arg0->state scores 605, no store 2490
+            // RULE-EXCEPTION: same-value store, the reference writes (s16)y back under mode 3 (0x1511BF5C sh $t9,0x12($s0)); arg0->y = arg0->unk_7C.w scores 605, no store 2490
             if (mode == 3) {
                 arg0->y = target;
             }
         }
-        target = arg0->state & 0xFFFF;
-        timer = arg0->state >> 16;
+        target = arg0->unk_7C.w & 0xFFFF;
+        timer = arg0->unk_7C.w >> 16;
         actor = NULL;
         pos[0] = arg0->x;
         pos[1] = arg0->y + -729.0f;
@@ -667,12 +652,12 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                 actor->extension->unk6B = 0;
             }
         }
-        arg0->count = count;
-        arg0->flags &= ~3;
-        arg0->flags |= mode;
-        arg0->state &= 0xFFFF;
-        arg0->state |= timer << 16;
-        arg0->speed = speed;
+        arg0->unk_80.w = count;
+        arg0->state &= ~3;
+        arg0->state |= mode;
+        arg0->unk_7C.w &= 0xFFFF;
+        arg0->unk_7C.w |= timer << 16;
+        arg0->unk_84.f = speed;
     }
 }
 void func_1511C540(void) {
@@ -700,65 +685,60 @@ void func_1511C548(PlacedObject *arg0) {
         arg0->angleZ = 8.0f;
     }
 }
-typedef struct Game1483E0SoundSet {
-    u16 id[3];
-} Game1483E0SoundSet;
-
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_150B2740(s32, u8);
 void func_15170F4C(u8 *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
-extern Game1483E0SoundSet D_800A2F84;
 
-void func_1511C638(void *arg0) {
+void func_1511C638(PlacedObject *arg0) {
     s32 state;
-    u8 *child;
-    u8 *other;
+    PlacedObject *child;
+    PlacedObject *other;
     u16 first;
     u16 second;
     Game1483E0SoundSet sounds;
 
-    state = *((u8 *)arg0 + 0x73) & 3;
-    child = (u8 *)arg0 + 0xA0;
+    state = arg0->state & 3;
+    child = &arg0[1];
     if (D_800BE9F0 == 4) {
-        other = (u8 *)arg0 + 0x140;
+        other = &arg0[2];
     } else {
         other = NULL;
     }
     if (state == 1) {
         state = 0;
-        *((u8 *)arg0 + 0x8A) = 0;
-        child[0x6E] = 0;
+        arg0->alpha = 0;
+        child->disabled = 0;
         if (other != NULL) {
-            other[0x6E] = 0;
+            other->disabled = 0;
         }
-        if (*(s32 *)((u8 *)arg0 + 0x3C) != 0xFF) {
-            func_15173C60(0, *(s32 *)((u8 *)arg0 + 0x3C));
+        if (arg0->settings.w != 0xFF) {
+            func_15173C60(0, arg0->settings.w);
         }
     }
     if (D_800BE9B4 != 0) {
         if (state == 3) {
-            *((u8 *)arg0 + 0x8A) = 0xFF;
-            child[0x6E] = 1;
+            arg0->alpha = 0xFF;
+            child->disabled = 1;
             if (other != NULL) {
-                other[0x6E] = 1;
+                other->disabled = 1;
             }
         } else {
-            *((u8 *)arg0 + 0x8A) = 0;
-            child[0x6E] = 0;
+            arg0->alpha = 0;
+            child->disabled = 0;
             if (other != NULL) {
-                other[0x6E] = 0;
+                other->disabled = 0;
             }
         }
     }
     if (state == 2) {
-        if (*(s32 *)((u8 *)arg0 + 0x7C) < 0) {
-            *(s32 *)((u8 *)arg0 + 0x7C) += D_800BE9E4;
+        if (arg0->unk_7C.w < 0) {
+            arg0->unk_7C.w += D_800BE9E4;
         } else {
-            if (*(s32 *)((u8 *)arg0 + 0x80) == 0) {
-                switch (*(s32 *)(child + 0x3C) & 0xFF) {
+            if (arg0->unk_80.w == 0) {
+                switch (child->settings.w & 0xFF) {
                 case 1:
-                    func_15170F4C(child, 0xFF, 0);
+                    func_15170F4C((u8 *)child, 0xFF, 0);
                     func_10010F30(0x2BE, 0x7FFF, 0x40, 0, 0);
                     break;
                 case 0:
@@ -772,45 +752,45 @@ void func_1511C638(void *arg0) {
                     func_10010F30(second, 0x7FFF, 0x36, 0, 0);
                     first = func_150ADA20() % 5;
                     second = ((func_150ADA20() & 3) + first + 1) % 5;
-                    func_1000FA64((u16)(first + 0x2B1), *(s16 *)((u8 *)arg0 + 0x10), *(s16 *)((u8 *)arg0 + 0x12),
-                                  *(s16 *)((u8 *)arg0 + 0x14), 0x4000, 0x2711, 0x2710, D_1000EC24, 0x1001E, 0, 0x200, 0);
-                    func_1000FA64((u16)(second + 0x2B1), *(s16 *)((u8 *)arg0 + 0x10), *(s16 *)((u8 *)arg0 + 0x12),
-                                  *(s16 *)((u8 *)arg0 + 0x14), 0x4000, 0x2711, 0x2710, D_1000EC24, 0x1001E, 0, 0, 0);
+                    func_1000FA64((u16)(first + 0x2B1), arg0->x, arg0->y,
+                                  arg0->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x1001E, 0, 0x200, 0);
+                    func_1000FA64((u16)(second + 0x2B1), arg0->x, arg0->y,
+                                  arg0->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x1001E, 0, 0, 0);
                     first = func_150ADA20() % 5;
                     second = ((func_150ADA20() & 3) + first + 1) % 5;
-                    func_1000FA64((u16)(first + 0x2B1), *(s16 *)((u8 *)arg0 + 0x10), *(s16 *)((u8 *)arg0 + 0x12),
-                                  *(s16 *)((u8 *)arg0 + 0x14), 0x4000, 0x2711, 0x2710, D_1000EC24, 0x3C, 0, 0x300, 0);
-                    func_1000FA64((u16)(second + 0x2B1), *(s16 *)((u8 *)arg0 + 0x10), *(s16 *)((u8 *)arg0 + 0x12),
-                                  *(s16 *)((u8 *)arg0 + 0x14), 0x4000, 0x2711, 0x2710, D_1000EC24, 0x3C, 0, 0x100, 0);
+                    func_1000FA64((u16)(first + 0x2B1), arg0->x, arg0->y,
+                                  arg0->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x3C, 0, 0x300, 0);
+                    func_1000FA64((u16)(second + 0x2B1), arg0->x, arg0->y,
+                                  arg0->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x3C, 0, 0x100, 0);
                     break;
                 case 3:
-                    func_150B2740((*(s32 *)(child + 0x3C) >> 8) & 0xFF, 0xFF);
+                    func_150B2740((child->settings.w >> 8) & 0xFF, 0xFF);
                     break;
                 case 2:
                     break;
                 }
             }
-            *((u8 *)arg0 + 0x8A) = 0xFF;
-            child[0x6E] = 1;
+            arg0->alpha = 0xFF;
+            child->disabled = 1;
             if (other != NULL) {
-                other[0x6E] = 1;
+                other->disabled = 1;
             }
-            *(s32 *)((u8 *)arg0 + 0x80) += D_800BE9E4 * 30;
-            if (*(s32 *)((u8 *)arg0 + 0x80) >= 0xFF) {
-                *(s32 *)((u8 *)arg0 + 0x80) = 0xFF;
+            arg0->unk_80.w += D_800BE9E4 * 30;
+            if (arg0->unk_80.w >= 0xFF) {
+                arg0->unk_80.w = 0xFF;
                 state = 3;
             }
-            if (*(s32 *)((u8 *)arg0 + 0x3C) != 0xFF) {
-                func_15173C60(*(s32 *)((u8 *)arg0 + 0x80), *(s32 *)((u8 *)arg0 + 0x3C));
+            if (arg0->settings.w != 0xFF) {
+                func_15173C60(arg0->unk_80.w, arg0->settings.w);
             }
             if (state == 3) {
-                *(s32 *)((u8 *)arg0 + 0x7C) = 0;
-                *(s32 *)((u8 *)arg0 + 0x80) = 0;
+                arg0->unk_7C.w = 0;
+                arg0->unk_80.w = 0;
             }
         }
     }
-    *((u8 *)arg0 + 0x73) &= 0xFFFC;
-    *((u8 *)arg0 + 0x73) |= state;
+    arg0->state &= 0xFFFC;
+    arg0->state |= state;
 }
 
 void func_1511CB2C(s32 arg0, f32 *arg1) {

@@ -13,18 +13,22 @@ void func_15143134(const f32 *, f32 *, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 
+/* The point of joint 47 and the point of joint 40 that func_150CB0E0 hands to func_15143134. */
+const f32 D_800A05E0[3] = { 7.0f, 0.0f, 0.0f };
+const f32 D_800A05EC[3] = { -7.0f, 0.0f, 0.0f };
+
 s32 func_150CB0E0(f32 *arg0, struct127 *arg1, s32 arg2, u8 arg3) {
     f32 position[3];
-    f32 *var_a0;
+    const f32 *var_a0;
     s32 var_a2;
 
     if ((arg3 != 1) && (arg3 != 2)) {
         return 0;
     }
     if (arg3 == 1) {
-        var_a0 = &D_800A05EC;
+        var_a0 = D_800A05EC;
     } else {
-        var_a0 = &D_800A05E0;
+        var_a0 = D_800A05E0;
     }
     if (arg3 == 1) {
         var_a2 = (s32)((f32 (*)[4][4])arg1->jointMatrices)[40];
@@ -151,7 +155,7 @@ void func_150CB1F4(struct127 *arg0, s32 arg1, s32 arg2) {
     packet.color[1] = 0xFF;
     packet.color[2] = 0xFF;
     packet.color[3] = 0xFF;
-    packet.size0 = packet.size1 = ((func_150ADA68() * 50.0f) + D_800A05F8) * D_800A05FC;
+    packet.size0 = packet.size1 = ((func_150ADA68() * 50.0f) + 325.0f) * 0.001f;
     packet.flags = 0x401C0000;
     packet.scale[0] = 1.0f;
     packet.scale[1] = 1.0f;
@@ -165,7 +169,7 @@ void func_150CB1F4(struct127 *arg0, s32 arg1, s32 arg2) {
     packet.field44 = (func_150ADA20() % 51U) + 0xA0;
     packet.field45 = 0xFF;
     tail.duration = (func_150ADA20() & 3) + 7;
-    tail.scale = ((func_150ADA68() * 30.0f) + 30.0f) * packet.size0 * D_800A0600;
+    tail.scale = ((func_150ADA68() * 30.0f) + 30.0f) * packet.size0 * 0.001f;
     packet.field46 = 0;
     packet.field47 = 6;
     // RULE-EXCEPTION: R17, unused arg2 reused as the offset; a new local grows the frame from 0x130 (addiu sp,sp,-0x130 at 0x150CB1F4) to 0x138
@@ -271,20 +275,18 @@ s32 func_150CB800(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field44 = 0.0f;
     packet.field0 = 1.0f;
     packet.field56 = 0x20;
-    packet.field4 = D_800A0604;
+    packet.field4 = 0.2f;
     random = func_150ADA20();
     fraction = func_150ADA68();
     func_15143794(((s16 *)&arg8)[1], (s16)((random % 36U) - 0x37),
-                 ((fraction * 200.0f) + 200.0f) * D_800A0608, &packet.field34);
-    packet.field40 = ((func_150ADA68() * 300.0f) + -149.0f) * D_800A060C;
-    packet.field48 = ((func_150ADA68() * 300.0f) + -149.0f) * D_800A0610;
+                 ((fraction * 200.0f) + 200.0f) * 0.1f, &packet.field34);
+    packet.field40 = ((func_150ADA68() * 300.0f) + -149.0f) * 0.1f;
+    packet.field48 = ((func_150ADA68() * 300.0f) + -149.0f) * 0.1f;
     packet.field54 = (func_150ADA20() % 33U) + 0x20;
-    packet.field4C = ((func_150ADA68() * D_800A0614) + D_800A0618) * D_800A061C;
-    fraction = ((func_150ADA68() * 300.0f) + 101.0f) * D_800A0620;
+    packet.field4C = ((func_150ADA68() * 603.0f) + -2402.0f) * 0.001f;
+    packet.field8 = packet.fieldC = ((func_150ADA68() * 300.0f) + 101.0f) * 0.001f;
     packet.field58 = 0;
     packet.field5C = 0;
-    packet.field8 = fraction;
-    packet.fieldC = fraction;
     packet.field60 = (func_150ADA20() % 101U) + 0x9B;
     packet.field61 = 2;
     packet.field62 = 0;
@@ -303,23 +305,23 @@ s32 func_150CB800(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     return 1;
 }
 
-s32 func_150CBA30(void *arg0) {
+s32 func_150CBA30(GameF8590SprayEffect *arg0) {
     f32 temp_fv0;
     s16 temp_v0;
     s32 temp_v1;
 
-    *(s16 *)((u8 *)arg0 + 0x128) = (s16) (*(s16 *)((u8 *)arg0 + 0x128) - D_800BE9E4);
-    if (*(s16 *)((u8 *)arg0 + 0x128) > 0) {
-        temp_fv0 = *(f32 *)((u8 *)arg0 + 0x12C) * D_800BE9A4;
-        *(f32 *)((u8 *)arg0 + 0x2C) = (f32) (*(f32 *)((u8 *)arg0 + 0x2C) + temp_fv0);
-        *(f32 *)((u8 *)arg0 + 0x30) = (f32) (*(f32 *)((u8 *)arg0 + 0x30) + temp_fv0);
+    arg0->tail.duration = (s16) (arg0->tail.duration - D_800BE9E4);
+    if (arg0->tail.duration > 0) {
+        temp_fv0 = arg0->tail.scale * D_800BE9A4;
+        arg0->beam.width = arg0->beam.width + temp_fv0;
+        arg0->beam.height = arg0->beam.height + temp_fv0;
     }
-    if (*(s32 *)((u8 *)arg0 + 0x58) & 1) {
-        temp_v0 = *(s16 *)((u8 *)arg0 + 0x1C);
+    if (arg0->beam.flags & 1) {
+        temp_v0 = arg0->beam.timer;
         if (temp_v0 < 0x20) {
             temp_v1 = temp_v0 * 8;
-            if (temp_v1 < (s32) *(u8 *)((u8 *)arg0 + 0x5C)) {
-                *(u8 *)((u8 *)arg0 + 0x5C) = (u8) temp_v1;
+            if (temp_v1 < (s32) arg0->beam.alpha) {
+                arg0->beam.alpha = (u8) temp_v1;
             }
         }
     }
@@ -375,15 +377,15 @@ s32 func_150CBABC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field1C = 0xFF;
     packet.field60 = 3;
     packet.field61 = 3;
-    size = (func_150ADA68() * D_800A0624) + 300.0f;
+    size = (func_150ADA68() * 401.0f) + 300.0f;
+    packet.size0 = size;
+    packet.size1 = size;
     packet.position[0] = arg2;
     packet.position[1] = arg3;
     packet.position[2] = arg4;
-    packet.size0 = size;
-    packet.size1 = size;
     sp24 = func_150ADA20();
     fraction = func_150ADA68();
-    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 26U) - 0x19), ((fraction * 500.0f) + 1000.0f) * D_800A0628, &packet.direction);
+    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 26U) - 0x19), ((fraction * 500.0f) + 1000.0f) * 0.01f, &packet.direction);
     packet.flags58 = 0xE05;
     packet.field54 = 0.0f;
     if (func_150ADA20() & 1) {
@@ -397,8 +399,8 @@ s32 func_150CBABC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field1E = 0x19;
     packet.field20 = 0xA;
     packet.field22 = 0x3C;
-    packet.field24 = D_800A062C;
-    sp2C = D_800A0630;
+    packet.field24 = 1.02f;
+    sp2C = 0.9620001f;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
         func_10022EC0(temp_v0 + 1, &sp2C, 4U);

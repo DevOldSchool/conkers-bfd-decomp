@@ -137,31 +137,31 @@ void func_15156388(s32 arg0, u8 arg1, s32 arg2) {
     func_15156190((Game183640Spawn *)arg0, arg1, arg2, 0xFF, 0);
 }
 
-void func_151563B8(u8 *arg0) {
+void func_151563B8(Game183640Particle *arg0) {
     s32 value;
     s16 product;
     s32 expired;
 
     expired = 0;
-    if (arg0[0x40] & 1) {
-        *(s16 *)(arg0 + 0x42) = *(s16 *)(arg0 + 0x42) - D_800BE9E4;
-        if (*(s16 *)(arg0 + 0x42) < 0) {
+    if (arg0->flags & 1) {
+        arg0->lifetime = arg0->lifetime - D_800BE9E4;
+        if (arg0->lifetime < 0) {
             expired = 1;
         }
     }
     if (expired == 0) {
-        *(f32 *)(arg0 + 0x10) += *(f32 *)(arg0 + 0x1C) * D_800BE9A4;
-        *(f32 *)(arg0 + 0x14) += *(f32 *)(arg0 + 0x20) * D_800BE9A4;
-        *(f32 *)(arg0 + 0x18) += *(f32 *)(arg0 + 0x24) * D_800BE9A4;
-        *(f32 *)(arg0 + 0x28) += *(f32 *)(arg0 + 0x34) * D_800BE9A4;
-        *(f32 *)(arg0 + 0x2C) += *(f32 *)(arg0 + 0x38) * D_800BE9A4;
-        *(f32 *)(arg0 + 0x30) += *(f32 *)(arg0 + 0x3C) * D_800BE9A4;
-        if (arg0[0x40] & 8) {
-            value = *(s16 *)(arg0 + 0x42);
-            if (value < *(s16 *)(arg0 + 0x4E)) {
-                product = *(s16 *)(arg0 + 0x50) * *(s16 *)(arg0 + 0x42);
-                if (product < arg0[0x4C]) {
-                    arg0[0x4C] = product;
+        arg0->position.x += arg0->velocity.x * D_800BE9A4;
+        arg0->position.y += arg0->velocity.y * D_800BE9A4;
+        arg0->position.z += arg0->velocity.z * D_800BE9A4;
+        arg0->origin.x += arg0->growth.x * D_800BE9A4;
+        arg0->origin.y += arg0->growth.y * D_800BE9A4;
+        arg0->origin.z += arg0->growth.z * D_800BE9A4;
+        if (arg0->flags & 8) {
+            value = arg0->lifetime;
+            if (value < arg0->fadeStart) {
+                product = arg0->lifetime * arg0->fadeRate;
+                if (product < arg0->mode) {
+                    arg0->mode = product;
                 }
             }
         }

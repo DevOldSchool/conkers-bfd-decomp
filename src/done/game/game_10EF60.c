@@ -474,19 +474,19 @@ void func_150E2EA4(s32 arg0, u8 arg1, s16 arg2, s32 arg3,
 void func_150E2F90(s32 arg0, s32 arg1, s16 arg2) {
     func_150E2DA4(arg0, (s32) arg2);
 }
-void func_150E2FC0(void *arg0, void *arg1, u8 arg2) {
-    s32 temp_v0;
+void func_150E2FC0(Game10EF60Effect *arg0, EffectEvent *arg1, u8 arg2) {
+    struct127 *owner;
 
     if (arg2 == 0x2D) {
-        temp_v0 = *(s32 *)((u8 *)arg1 + 0);
-        if (temp_v0 == *(s32 *)((u8 *)arg0 + 0xDC)) {
-            *(s32 *)((u8 *)arg0 + 0xDC) = (s32) *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)arg0 + 0xDA) = (u8) *(u8 *)((u8 *)arg1 + 9);
+        owner = arg1->subject.actor;
+        if (owner == arg0->owner) {
+            arg0->owner = arg1->unk_04.actor;
+            arg0->fieldDA = arg1->unk_09;
             return;
         }
-        if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)((u8 *)arg0 + 0xDC)) {
-            *(s32 *)((u8 *)arg0 + 0xDC) = temp_v0;
-            *(u8 *)((u8 *)arg0 + 0xDA) = (u8) *(u8 *)((u8 *)arg1 + 8);
+        if (arg0->owner == arg1->unk_04.actor) {
+            arg0->owner = owner;
+            arg0->fieldDA = arg1->unk_08;
         }
     }
 }

@@ -11,17 +11,47 @@
 
 void *func_10022EC0(void *, const void *, u32);
 
-void *func_15164780(u8 *arg0, s32 arg1, u8 arg2, s32 arg3) {
-    void *sp24;
-    void *temp_v0;
-    void *temp_v1;
+typedef struct Game191C30Header {
+    u8 kind;                // flags; bit 0: count the duration down, 1: stop after half a period, 2: use the scale callback
+    s8 flags;               // row of D_8008B390, -1 for none
+    s8 mode;                // row of D_8008B394, -1 for none
+    u8 pad03;
+    s16 duration;
+    u8 owner, pad07;        // owner: the view
+    Vec3f vectors[4];       // reach and speed of the swings, for the two vectors of D_800DCDE0
+} Game191C30Header;
 
-    /* Reuse v0 for the owner base and linked object, matching their disjoint lifetimes. */
-    temp_v0 = &D_800DBFF0[arg0[6]];
-    temp_v1 = ((struct108 *)temp_v0)->actor;
-    if (temp_v1 != 0) {
-        temp_v0 = *(void **)((u8 *)temp_v1 + 0x31C);
-        if ((temp_v0 != 0) && (*(u8 *)((u8 *)temp_v0 + 0x198) != 0)) {
+typedef struct {
+    Vec3f firstVelocity[4], secondVelocity[4], points[4];
+    f32 firstDuration, holdDuration, secondDuration, elapsed;
+} Game191C30Payload;
+
+typedef struct { u8 v[3]; } Bytes3_1516489C;
+
+typedef struct Game191C30Object {
+    u8 pad00[0x10];
+    Game191C30Header header;
+    Vec3f phases[2];
+    Bytes3_1516489C rising[2];  // 1 while the phase is below pi
+    u8 pad66[2];
+    Game191C30Payload payload;
+    Vec3f unk_108;
+    f32 unk_114;
+    f32 unk_118;
+    f32 unk_11C;
+} Game191C30Object;
+
+void *func_15164780(Game191C30Header *arg0, s32 arg1, u8 arg2, s32 arg3) {
+    Game191C30Object *sp24;
+    struct108 *camera;
+    struct127 *actor;
+    struct126 *extension;
+
+    camera = &D_800DBFF0[arg0->owner];
+    actor = camera->actor;
+    if (actor != NULL) {
+        extension = actor->extension;
+        if ((extension != NULL) && (extension->unk198 != 0)) {
             return 0;
         }
     }
@@ -29,19 +59,19 @@ void *func_15164780(u8 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     if (sp24 == 0) {
         return 0;
     }
-    func_10022EC0((u8 *)sp24 + 0x10, arg0, 0x38);
-    *(s8 *)((u8 *)sp24 + 0x60) = 1;
-    *(s8 *)((u8 *)sp24 + 0x61) = 1;
-    *(s8 *)((u8 *)sp24 + 0x62) = 1;
-    *(s8 *)((u8 *)sp24 + 0x63) = 1;
-    *(s8 *)((u8 *)sp24 + 0x64) = 1;
-    *(s8 *)((u8 *)sp24 + 0x65) = 1;
-    *(f32 *)((u8 *)sp24 + 0x48) = 0.0f;
-    *(f32 *)((u8 *)sp24 + 0x4C) = 0.0f;
-    *(f32 *)((u8 *)sp24 + 0x50) = 0.0f;
-    *(f32 *)((u8 *)sp24 + 0x54) = 0.0f;
-    *(f32 *)((u8 *)sp24 + 0x58) = 0.0f;
-    *(f32 *)((u8 *)sp24 + 0x5C) = 0.0f;
+    func_10022EC0(&sp24->header, arg0, 0x38);
+    sp24->rising[0].v[0] = 1;
+    sp24->rising[0].v[1] = 1;
+    sp24->rising[0].v[2] = 1;
+    sp24->rising[1].v[0] = 1;
+    sp24->rising[1].v[1] = 1;
+    sp24->rising[1].v[2] = 1;
+    sp24->phases[0].x = 0.0f;
+    sp24->phases[0].y = 0.0f;
+    sp24->phases[0].z = 0.0f;
+    sp24->phases[1].x = 0.0f;
+    sp24->phases[1].y = 0.0f;
+    sp24->phases[1].z = 0.0f;
     return sp24;
 }
 void func_15164888(u8 *arg0) {
@@ -50,9 +80,7 @@ void func_15164888(u8 *arg0) {
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);
 void func_15164888(u8 *);
-typedef struct { u8 v[3]; } Bytes3_1516489C;
-
-void func_1516489C(u8 *arg0) {
+void func_1516489C(Game191C30Object *arg0) {
     s32 pad;
     u8 done;
     u8 kill;
@@ -62,82 +90,82 @@ void func_1516489C(u8 *arg0) {
 
     done = 0;
     kill = 0;
-    if (arg0[0x10] & 1) {
-        *(s16 *)(arg0 + 0x14) -= D_800BE9E4;
-        if (*(s16 *)(arg0 + 0x14) < 0) {
+    if (arg0->header.kind & 1) {
+        arg0->header.duration -= D_800BE9E4;
+        if (arg0->header.duration < 0) {
             kill = 1;
         }
     }
-    if (!kill && *(s8 *)(arg0 + 0x11) != -1 && !D_8008B390[*(s8 *)(arg0 + 0x11)](arg0)) {
+    if (!kill && arg0->header.flags != -1 && !D_8008B390[arg0->header.flags]((u8 *)arg0)) {
         kill = 1;
     }
     if (kill != 0) {
-        func_15164888(arg0);
+        func_15164888((u8 *)arg0);
     }
-    prevA = *(Bytes3_1516489C *)(arg0 + 0x60);
-    prevB = *(Bytes3_1516489C *)(arg0 + 0x63);
+    prevA = arg0->rising[0];
+    prevB = arg0->rising[1];
     scale = 1.0f;
-    if (arg0[0x10] & 4) {
-        if (*(s8 *)(arg0 + 0x12) != -1) {
-            scale = D_8008B394[*(s8 *)(arg0 + 0x12)](arg0);
+    if (arg0->header.kind & 4) {
+        if (arg0->header.mode != -1) {
+            scale = D_8008B394[arg0->header.mode]((u8 *)arg0);
         }
     }
-    if (*(f32 *)(arg0 + 0x30) != 0.0f) {
-        *(f32 *)(arg0 + 0x48) = func_15144B68(*(f32 *)(arg0 + 0x30) * D_800BE9A4 + *(f32 *)(arg0 + 0x48));
-        arg0[0x60] = *(f32 *)(arg0 + 0x48) < 3.1415927f;
-        if ((arg0[0x10] & 2) && (prevA.v[0] != arg0[0x60])) {
-            *(f32 *)(arg0 + 0x30) = 0.0f;
-            *(f32 *)(arg0 + 0x48) = 0.0f;
+    if (arg0->header.vectors[2].x != 0.0f) {
+        arg0->phases[0].x = func_15144B68(arg0->header.vectors[2].x * D_800BE9A4 + arg0->phases[0].x);
+        arg0->rising[0].v[0] = arg0->phases[0].x < 3.1415927f;
+        if ((arg0->header.kind & 2) && (prevA.v[0] != arg0->rising[0].v[0])) {
+            arg0->header.vectors[2].x = 0.0f;
+            arg0->phases[0].x = 0.0f;
         }
-        D_800DCDE0[arg0[0x16]][0].x += func_15047D60(*(f32 *)(arg0 + 0x48)) * *(f32 *)(arg0 + 0x18) * scale;
+        D_800DCDE0[arg0->header.owner][0].x += func_15047D60(arg0->phases[0].x) * arg0->header.vectors[0].x * scale;
     }
-    if (*(f32 *)(arg0 + 0x34) != 0.0f) {
-        *(f32 *)(arg0 + 0x4c) = func_15144B68(*(f32 *)(arg0 + 0x34) * D_800BE9A4 + *(f32 *)(arg0 + 0x4c));
-        arg0[0x61] = *(f32 *)(arg0 + 0x4c) < 3.1415927f;
-        if ((arg0[0x10] & 2) && (prevA.v[1] != arg0[0x61])) {
-            *(f32 *)(arg0 + 0x34) = 0.0f;
-            *(f32 *)(arg0 + 0x4c) = 0.0f;
+    if (arg0->header.vectors[2].y != 0.0f) {
+        arg0->phases[0].y = func_15144B68(arg0->header.vectors[2].y * D_800BE9A4 + arg0->phases[0].y);
+        arg0->rising[0].v[1] = arg0->phases[0].y < 3.1415927f;
+        if ((arg0->header.kind & 2) && (prevA.v[1] != arg0->rising[0].v[1])) {
+            arg0->header.vectors[2].y = 0.0f;
+            arg0->phases[0].y = 0.0f;
         }
-        D_800DCDE0[arg0[0x16]][0].y += func_15047D60(*(f32 *)(arg0 + 0x4c)) * *(f32 *)(arg0 + 0x1c) * scale;
+        D_800DCDE0[arg0->header.owner][0].y += func_15047D60(arg0->phases[0].y) * arg0->header.vectors[0].y * scale;
     }
-    if (*(f32 *)(arg0 + 0x38) != 0.0f) {
-        *(f32 *)(arg0 + 0x50) = func_15144B68(*(f32 *)(arg0 + 0x38) * D_800BE9A4 + *(f32 *)(arg0 + 0x50));
-        arg0[0x62] = *(f32 *)(arg0 + 0x50) < 3.1415927f;
-        if ((arg0[0x10] & 2) && (prevA.v[2] != arg0[0x62])) {
-            *(f32 *)(arg0 + 0x38) = 0.0f;
-            *(f32 *)(arg0 + 0x50) = 0.0f;
+    if (arg0->header.vectors[2].z != 0.0f) {
+        arg0->phases[0].z = func_15144B68(arg0->header.vectors[2].z * D_800BE9A4 + arg0->phases[0].z);
+        arg0->rising[0].v[2] = arg0->phases[0].z < 3.1415927f;
+        if ((arg0->header.kind & 2) && (prevA.v[2] != arg0->rising[0].v[2])) {
+            arg0->header.vectors[2].z = 0.0f;
+            arg0->phases[0].z = 0.0f;
         }
-        D_800DCDE0[arg0[0x16]][0].z += func_15047D60(*(f32 *)(arg0 + 0x50)) * *(f32 *)(arg0 + 0x20) * scale;
+        D_800DCDE0[arg0->header.owner][0].z += func_15047D60(arg0->phases[0].z) * arg0->header.vectors[0].z * scale;
     }
-    if (*(f32 *)(arg0 + 0x3c) != 0.0f) {
-        *(f32 *)(arg0 + 0x54) = func_15144B68(*(f32 *)(arg0 + 0x3c) * D_800BE9A4 + *(f32 *)(arg0 + 0x54));
-        arg0[0x63] = *(f32 *)(arg0 + 0x54) < 3.1415927f;
-        if ((arg0[0x10] & 2) && (prevB.v[0] != arg0[0x63])) {
-            *(f32 *)(arg0 + 0x3c) = 0.0f;
-            *(f32 *)(arg0 + 0x54) = 0.0f;
+    if (arg0->header.vectors[3].x != 0.0f) {
+        arg0->phases[1].x = func_15144B68(arg0->header.vectors[3].x * D_800BE9A4 + arg0->phases[1].x);
+        arg0->rising[1].v[0] = arg0->phases[1].x < 3.1415927f;
+        if ((arg0->header.kind & 2) && (prevB.v[0] != arg0->rising[1].v[0])) {
+            arg0->header.vectors[3].x = 0.0f;
+            arg0->phases[1].x = 0.0f;
         }
-        D_800DCDE0[arg0[0x16]][1].x += func_15047D60(*(f32 *)(arg0 + 0x54)) * *(f32 *)(arg0 + 0x24) * scale;
+        D_800DCDE0[arg0->header.owner][1].x += func_15047D60(arg0->phases[1].x) * arg0->header.vectors[1].x * scale;
     }
-    if (*(f32 *)(arg0 + 0x40) != 0.0f) {
-        *(f32 *)(arg0 + 0x58) = func_15144B68(*(f32 *)(arg0 + 0x40) * D_800BE9A4 + *(f32 *)(arg0 + 0x58));
-        arg0[0x64] = *(f32 *)(arg0 + 0x58) < 3.1415927f;
-        if ((arg0[0x10] & 2) && (prevB.v[1] != arg0[0x64])) {
-            *(f32 *)(arg0 + 0x40) = 0.0f;
-            *(f32 *)(arg0 + 0x58) = 0.0f;
+    if (arg0->header.vectors[3].y != 0.0f) {
+        arg0->phases[1].y = func_15144B68(arg0->header.vectors[3].y * D_800BE9A4 + arg0->phases[1].y);
+        arg0->rising[1].v[1] = arg0->phases[1].y < 3.1415927f;
+        if ((arg0->header.kind & 2) && (prevB.v[1] != arg0->rising[1].v[1])) {
+            arg0->header.vectors[3].y = 0.0f;
+            arg0->phases[1].y = 0.0f;
         }
-        D_800DCDE0[arg0[0x16]][1].y += func_15047D60(*(f32 *)(arg0 + 0x58)) * *(f32 *)(arg0 + 0x28) * scale;
+        D_800DCDE0[arg0->header.owner][1].y += func_15047D60(arg0->phases[1].y) * arg0->header.vectors[1].y * scale;
     }
-    if (*(f32 *)(arg0 + 0x44) != 0.0f) {
-        *(f32 *)(arg0 + 0x5c) = func_15144B68(*(f32 *)(arg0 + 0x44) * D_800BE9A4 + *(f32 *)(arg0 + 0x5c));
-        arg0[0x65] = *(f32 *)(arg0 + 0x5c) < 3.1415927f;
-        if ((arg0[0x10] & 2) && (prevB.v[2] != arg0[0x65])) {
-            *(f32 *)(arg0 + 0x44) = 0.0f;
-            *(f32 *)(arg0 + 0x5c) = 0.0f;
+    if (arg0->header.vectors[3].z != 0.0f) {
+        arg0->phases[1].z = func_15144B68(arg0->header.vectors[3].z * D_800BE9A4 + arg0->phases[1].z);
+        arg0->rising[1].v[2] = arg0->phases[1].z < 3.1415927f;
+        if ((arg0->header.kind & 2) && (prevB.v[2] != arg0->rising[1].v[2])) {
+            arg0->header.vectors[3].z = 0.0f;
+            arg0->phases[1].z = 0.0f;
         }
-        D_800DCDE0[arg0[0x16]][1].z += func_15047D60(*(f32 *)(arg0 + 0x5c)) * *(f32 *)(arg0 + 0x2c) * scale;
+        D_800DCDE0[arg0->header.owner][1].z += func_15047D60(arg0->phases[1].z) * arg0->header.vectors[1].z * scale;
     }
-    if (*(f32 *)(arg0 + 0x30) == 0.0f && *(f32 *)(arg0 + 0x34) == 0.0f && *(f32 *)(arg0 + 0x38) == 0.0f &&
-        *(f32 *)(arg0 + 0x3C) == 0.0f && *(f32 *)(arg0 + 0x40) == 0.0f && *(f32 *)(arg0 + 0x44) == 0.0f) {
+    if (arg0->header.vectors[2].x == 0.0f && arg0->header.vectors[2].y == 0.0f && arg0->header.vectors[2].z == 0.0f &&
+        arg0->header.vectors[3].x == 0.0f && arg0->header.vectors[3].y == 0.0f && arg0->header.vectors[3].z == 0.0f) {
         done = 1;
     }
     if (done != 0) {
@@ -154,31 +182,6 @@ typedef struct Game191C30Motion {
     Vec3f points[4];
     f32 firstDuration, holdDuration, secondDuration;
 } Game191C30Motion;
-
-typedef struct {
-    u8 kind, flags;
-    s8 mode;
-    u8 pad03;
-    s16 duration;
-    u8 owner, pad07;
-    Vec3f vectors[4];
-} Game191C30Header;
-
-typedef struct {
-    Vec3f firstVelocity[4], secondVelocity[4], points[4];
-    f32 firstDuration, holdDuration, secondDuration, elapsed;
-} Game191C30Payload;
-
-typedef struct Game191C30Object {
-    u8 pad00[0x10];
-    Game191C30Header header;
-    u8 pad48[0x20];
-    Game191C30Payload payload;
-    Vec3f unk_108;
-    f32 unk_114;
-    f32 unk_118;
-    f32 unk_11C;
-} Game191C30Object;
 
 void *func_15165628(struct Game191C30Motion *, u8, s8, s32, s32, s32);
 
@@ -360,7 +363,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
     // RULE-EXCEPTION: falling off the end, arg0 >= 8 branches from 0x15164F40 (beqz $at) straight to the epilogue with $v0 unset; default: return NULL adds move $v0,$zero and scores 410
 }
 
-void *func_15164780(u8 *, s32, u8, s32);
+void *func_15164780(Game191C30Header *, s32, u8, s32);
 
 void *func_15165628(Game191C30Motion *arg0, u8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5) {
     Game191C30Header header;
@@ -423,7 +426,7 @@ void *func_15165628(Game191C30Motion *arg0, u8 arg1, s8 arg2, s32 arg3, s32 arg4
     payload.holdDuration = arg0->holdDuration;
     payload.secondDuration = arg0->secondDuration;
     payload.elapsed = 0.0f;
-    result = func_15164780((u8 *)&header, arg3 + 0xA0, (u8)arg4, arg5);
+    result = func_15164780(&header, arg3 + 0xA0, (u8)arg4, arg5);
     if (result != 0) {
         func_10022EC0(&((Game191C30Object *)result)->payload, &payload, 0xA0);
     }

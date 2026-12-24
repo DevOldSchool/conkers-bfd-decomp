@@ -128,7 +128,7 @@ void func_1512E140(Unk1512E140Actor *actor) {
     }
     actor->unk2FC = actor->unk354 + height;
     actor->unk344 = actor->unk2FC - actor->unk354;
-    if (actor->unk3D0->inWater == 1 && actor->unk73C != 0 && D_800A3720 != actor->unk360 &&
+    if (actor->unk3D0->inWater == 1 && actor->unk73C != 0 && actor->unk360 != -10000.0f &&
         actor->unk2FC < actor->unk360 + 5.0f) {
         actor->unk2FC = actor->unk360 + 5.0f;
         actor->unk344 = 5.0f;

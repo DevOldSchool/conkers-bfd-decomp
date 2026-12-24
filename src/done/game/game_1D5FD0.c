@@ -60,7 +60,6 @@ f32 func_150ADA68(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_151A8F1C(ScatterEffect *, f32 *, f32 *, f32 *);
 void func_151A8F6C(ScatterEffect *, f32 *, f32 *, f32 *);
-extern void (*D_8008F970[])(ScatterEffect *, f32 *, f32, u8);
 
 void func_151A8CEC(ScatterEffect *arg0) {
     ScatterState *payload = &arg0->scatter;

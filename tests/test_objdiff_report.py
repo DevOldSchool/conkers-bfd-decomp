@@ -208,6 +208,7 @@ class CoveragePlanTests(unittest.TestCase):
                 {'id': 'sdk', 'name': 'SDK libraries'},
                 {'id': 'data', 'name': 'Data'},
                 {'id': 'original_assembly', 'name': 'Original assembly'},
+                {'id': 'object_padding', 'name': 'Object padding'},
             ])
             self.assertEqual(coverage['mapped_code_bytes'], 12)
             self.assertEqual(coverage['expected_code_bytes'], 12)
@@ -277,6 +278,40 @@ class NativeReportValidationTests(unittest.TestCase):
             self.assertEqual('us', validation['profile'])
             self.assertEqual('a' * 40, validation['git_revision'])
             self.assertIn('source_dirty', validation)
+
+    def test_object_padding_needs_its_proof_a_full_match_and_a_reconciled_total(self):
+        import copy
+        config = {'units': [{'name': 'game/data/80082B34', 'base_path': 'b.o', 'metadata': {
+            'complete': False, 'progress_categories': ['game', 'data', 'object_padding']}}]}
+        spec = {'kind': 'unassigned', 'overlay': 'game', 'start': 0x80082B34, 'end': 0x80082B40,
+                'report_code_bytes': 0, 'report_data_bytes': 12, 'base_path': 'b.o',
+                'candidate_origin': 'object_padding',
+                'padding_proof': {'bytes': 12, 'piece_offset': 0, 'piece_size': 20, 'section_size': 32,
+                                  'owner_source': 'src/done/game/game_1.c', 'probe': 'p.o'}}
+        coverage = {'units': [spec], 'expected_code_bytes': 0, 'mapped_code_bytes': 0,
+                    'excluded_zero_bytes': 0, 'expected_data_bytes': 12, 'unassigned_data_bytes': 12,
+                    'object_padding': {'ranges': 1, 'bytes': 12}}
+        measures = {'total_data': '12', 'matched_data': '12'}
+        native = {'version': 2, 'measures': measures,
+                  'units': [{'name': 'game/data/80082B34', 'measures': dict(measures)}]}
+        report.validate_report(native, coverage, config)
+        unmatched = copy.deepcopy(native)
+        unmatched['measures']['matched_data'] = unmatched['units'][0]['measures']['matched_data'] = '8'
+        with self.assertRaisesRegex(ValueError, 'differs from the independent ROM reference'):
+            report.validate_report(unmatched, coverage, config)
+        with self.assertRaisesRegex(ValueError, 'padding total'):
+            report.validate_report(native, {**coverage, 'object_padding': {'bytes': 8}}, config)
+        with self.assertRaisesRegex(ValueError, 'requires a padding proof'):
+            report.validate_report(native, {**coverage, 'units': [{**spec, 'padding_proof': None}]}, config)
+        with patch.object(report.objdiff_padding, 'verify_recorded', side_effect=ValueError('rechecked')):
+            with self.assertRaisesRegex(ValueError, 'rechecked'):
+                report.validate_report(native, coverage, config, root=Path('/synthetic'))
+        # The figure without padding stays readable next to the total.
+        validation = {'profile': 'us', 'git_revision': 'a' * 40, 'native_toolchain': {},
+                      'preparation_seconds': 0, 'report_and_validation_seconds': 0, 'report_sha256': ''}
+        native['measures']['matched_data'] = '112'
+        text = '\n'.join(report.summary_lines(validation, coverage, native))
+        self.assertIn('matched 112 / 12 bytes, of which object padding 12 (without it 100)', text)
 
     def test_original_assembly_credit_requires_maintained_source_and_native_match(self):
         import copy

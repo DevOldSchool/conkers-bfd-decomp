@@ -7,6 +7,7 @@
 #include "game_render_view.h"
 #include "globals.h"
 #include "game_effects.h"
+#include "game_objects.h"
 
 /*
  * Reviewed source unit: src/game/game_1844C0.c
@@ -19,16 +20,16 @@ void func_150A7BC0();
 
 void *func_10022EC0(void *, const void *, u32);
 /* Raw callee forwards full-width a0 and stores full-width a1. */
-s32 func_1503F62C(s32, s32, void *, void *, void **, void *, void *);
+s32 func_1503F62C(s32, s32, void *, void *, void **, void *, struct AttachedModel **);
 void *func_1515D480(s32);
 
 s32 func_15157010(s32 arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     s32 var_s0;
     s32 var_s1;
     s32 temp_v0_2;
-    u8 *temp_s0;
-    u8 *temp_s1;
-    u8 *temp_v0;
+    f32 *temp_s0;
+    f32 *temp_s1;
+    AnimatedModelEffect *temp_v0;
 
     temp_v0_2 = *(u8 *)arg0;
     var_s0 = 0x36;
@@ -41,37 +42,27 @@ s32 func_15157010(s32 arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     if (temp_v0 == 0) {
         return 0;
     }
-    func_10022EC0(temp_v0 + 0x10, (u8 *) arg0, 0x58);
-    func_1503F62C(*(s32 *)((u8 *)(temp_v0) + 0x18), *(s32 *)((u8 *)(temp_v0) + 0x1C), temp_v0 + 0x6C, temp_v0 + 0x70, (void **)(temp_v0 + 0x74), temp_v0 + 0x78, temp_v0 + 0x68);
-    temp_s0 = temp_v0 + 0x7C;
+    func_10022EC0(&temp_v0->flags, (u8 *) arg0, 0x58);
+    func_1503F62C(temp_v0->modelId, temp_v0->unk_1C, &temp_v0->unk_6C, &temp_v0->unk_70, &temp_v0->unk_74, &temp_v0->unk_78, &temp_v0->model);
+    temp_s0 = temp_v0->matrices[0];
     func_150A7BC0(temp_s0);
-    temp_s1 = temp_v0 + 0xBC;
+    temp_s1 = temp_v0->matrices[1];
     func_150A7BC0(temp_s1);
-    *(u8 **)(*(u8 **)(temp_v0 + 0x68) + 0x3E0) = temp_s0;
-    *(u8 **)(*(u8 **)(temp_v0 + 0x68) + 0x3E4) = temp_s1;
-    func_1503F5B8(*(void **)((u8 *)(temp_v0) + 0x68), 1, arg1, arg2, 0.0f, 0);
-    *(s32 *)((u8 *)(temp_v0) + 0xFC) = arg3;
-    *(s32 *)((u8 *)(temp_v0) + 0x118) = arg4;
-    *(s8 *)((u8 *)(temp_v0) + 0x100) = 0;
-    var_s1 = 0;
-    temp_s0 = temp_v0;
-    do {
-        var_s1 += 1;
-        temp_s0 += 4;
-        *(s32 *)((u8 *)(temp_s0) + 0x100) = 0;
-    } while (var_s1 < 4);
-    *(u8 **)((u8 *)(temp_v0) + 0x114) = 0;
+    temp_v0->model->parentMatrix[0] = temp_s0;
+    temp_v0->model->parentMatrix[1] = temp_s1;
+    func_1503F5B8(temp_v0->model, 1, arg1, arg2, 0.0f, 0);
+    temp_v0->lights.maxLights = arg3;
+    temp_v0->lights.mask = arg4;
+    temp_v0->lights.count = 0;
+    for (var_s1 = 0; var_s1 < 4; var_s1++) {
+        temp_v0->lights.lights[var_s1] = NULL;
+    }
+    temp_v0->lights.ambient = 0;
     if (arg3 != 0) {
-        var_s1 = 0;
-        temp_s0 = temp_v0;
-        if (D_80082FA0 >= 0) {
-            do {
-                *(void **)((u8 *)(temp_s0) + 0x104) = func_1515D480(arg3);
-                var_s1 += 1;
-                temp_s0 += 4;
-            } while (D_80082FA0 >= var_s1);
+        for (var_s1 = 0; var_s1 <= D_80082FA0; var_s1++) {
+            temp_v0->lights.lights[var_s1] = func_1515D480(arg3);
         }
-        *(u8 **)((u8 *)(temp_v0) + 0x114) = func_1515D440();
+        temp_v0->lights.ambient = func_1515D440();
     }
     return (s32) temp_v0;
 }
@@ -106,8 +97,6 @@ void func_1515728C(AnimatedModelEffect *arg0) {
 }
 void func_1503F4B0(void *);
 
-extern s32 (*D_8008AD90[])(AnimatedModelEffect *);
-extern s32 (*D_8008ADA0[])(AnimatedModelEffect *);
 
 void func_151572D0(AnimatedModelEffect *effect) {
     s32 result;
@@ -196,8 +185,6 @@ typedef struct Game1844C0RenderActor {
 
 typedef Gfx *(*Game1844C0PreCallback)(Gfx *, Game1844C0RenderActor *, s16, u8 *, u8 *);
 typedef Gfx *(*Game1844C0PostCallback)(Gfx *, Game1844C0RenderActor *, s16, u8 *);
-extern Game1844C0PreCallback D_8008ADBC[];
-extern Game1844C0PostCallback D_8008ADCC[];
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
@@ -386,36 +373,24 @@ void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_15157D88(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, (s32) arg2, arg0 + 0x4C, arg0 + 0x50, arg0);
 }
-s32 func_15157DC8(s32 arg0) {
-    func_15157DEC((u8 *)arg0, (u8 *)(arg0 + 0x120));
+s32 func_15157DC8(AnimatedModelEffect *arg0) {
+    func_15157DEC(arg0, (Game1844C0Transform *)(arg0 + 1));
     return 1;
 }
-void func_15157DEC(u8 *arg0, u8 *arg1) {
-    u8 *temp_v0;
-
-    func_150A8050((u8 *)((s32)arg0 + (D_800BE9C0 << 6) + 0x7C),
-                   *(f32 *)(arg1 + 0), *(f32 *)(arg1 + 4), *(f32 *)(arg1 + 8));
-    *(f32 *)(arg0 + (D_800BE9C0 << 6) + 0xAC) = *(f32 *)(arg0 + 0x54);
-    *(f32 *)(arg0 + (D_800BE9C0 << 6) + 0xB0) = *(f32 *)(arg0 + 0x58);
-    *(f32 *)(arg0 + (D_800BE9C0 << 6) + 0xB4) = *(f32 *)(arg0 + 0x5C);
-    temp_v0 = (u8 *)((u32)arg0 + (D_800BE9C0 << 6));
-    *(f32 *)(temp_v0 + 0x7C) *= *(f32 *)(arg1 + 0xC);
-    temp_v0 = (u8 *)((u32)arg0 + (D_800BE9C0 << 6));
-    *(f32 *)(temp_v0 + 0x80) *= *(f32 *)(arg1 + 0xC);
-    temp_v0 = (u8 *)((u32)arg0 + (D_800BE9C0 << 6));
-    *(f32 *)(temp_v0 + 0x84) *= *(f32 *)(arg1 + 0xC);
-    temp_v0 = (u8 *)((u32)arg0 + (D_800BE9C0 << 6));
-    *(f32 *)(temp_v0 + 0x8C) *= *(f32 *)(arg1 + 0x10);
-    temp_v0 = (u8 *)((u32)arg0 + (D_800BE9C0 << 6));
-    *(f32 *)(temp_v0 + 0x90) *= *(f32 *)(arg1 + 0x10);
-    temp_v0 = (u8 *)((u32)arg0 + (D_800BE9C0 << 6));
-    *(f32 *)(temp_v0 + 0x94) *= *(f32 *)(arg1 + 0x10);
-    temp_v0 = (u8 *)((u32)arg0 + (D_800BE9C0 << 6));
-    *(f32 *)(temp_v0 + 0x9C) *= *(f32 *)(arg1 + 0xC);
-    temp_v0 = (u8 *)((u32)arg0 + (D_800BE9C0 << 6));
-    *(f32 *)(temp_v0 + 0xA0) *= *(f32 *)(arg1 + 0xC);
-    temp_v0 = (u8 *)((u32)arg0 + (D_800BE9C0 << 6));
-    *(f32 *)(temp_v0 + 0xA4) *= *(f32 *)(arg1 + 0xC);
+void func_15157DEC(AnimatedModelEffect *arg0, Game1844C0Transform *arg1) {
+    func_150A8050(arg0->matrices[D_800BE9C0], arg1->angles.x, arg1->angles.y, arg1->angles.z);
+    arg0->matrices[D_800BE9C0][12] = arg0->position.x;
+    arg0->matrices[D_800BE9C0][13] = arg0->position.y;
+    arg0->matrices[D_800BE9C0][14] = arg0->position.z;
+    arg0->matrices[D_800BE9C0][0] *= arg1->scale;
+    arg0->matrices[D_800BE9C0][1] *= arg1->scale;
+    arg0->matrices[D_800BE9C0][2] *= arg1->scale;
+    arg0->matrices[D_800BE9C0][4] *= arg1->scaleY;
+    arg0->matrices[D_800BE9C0][5] *= arg1->scaleY;
+    arg0->matrices[D_800BE9C0][6] *= arg1->scaleY;
+    arg0->matrices[D_800BE9C0][8] *= arg1->scale;
+    arg0->matrices[D_800BE9C0][9] *= arg1->scale;
+    arg0->matrices[D_800BE9C0][10] *= arg1->scale;
 }
 typedef struct Game1844C0DisplayCommand {
     u32 word0;

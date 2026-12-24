@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_F9430.c
@@ -61,16 +62,6 @@ typedef struct GameF9430Spray {
     u8 unk_47;
     u8 unk_48[0x10];
 } GameF9430Spray;
-
-typedef struct GameF9430SprayTail {
-    s16 duration;
-    f32 scale;
-} GameF9430SprayTail;
-
-typedef struct GameF9430SprayEffect {
-    u8 unk_000[0x128];
-    GameF9430SprayTail tail;
-} GameF9430SprayEffect;
 
 typedef struct GameF9430RadialDesc {
     Vec3f position;
@@ -135,9 +126,9 @@ void func_150CBF80(GameF9430Actor *arg0, u8 arg1, s32 arg2, u8 arg3) {
     g = green;
     b = blue;
     {
-        GameF9430SprayTail tail;
+        BeamSprayTail tail;
         GameF9430Spray packet;
-        GameF9430SprayEffect *result;
+        BeamSprayEffect *result;
         s16 colors[4][5];
 
         colors[0][0] = r;
@@ -235,23 +226,23 @@ void func_150CBF80(GameF9430Actor *arg0, u8 arg1, s32 arg2, u8 arg3) {
     func_151D5404(&position, 500.0f, 5000.0f, 0.0002f, 0xC, 0xF, 0xFF, 0);
 }
 
-s32 func_150CC638(u8 *arg0) {
+s32 func_150CC638(BeamSprayEffect *arg0) {
     f32 temp_fv0;
-    u8 *subrecord;
+    BeamSprayTail *subrecord;
     s32 temp_v0;
 
-    if (*(s32 *)((u8 *)arg0 + 0x58) & 1) {
-        subrecord = arg0 + 0x128;
-        if (*(s16 *)(arg0 + 0x1C) < 0x20) {
-            temp_v0 = *(s16 *)(arg0 + 0x1C) * 8;
-            if (temp_v0 < (s32) *(u8 *)((u8 *)arg0 + 0x5C)) {
-                *(u8 *)((u8 *)arg0 + 0x5C) = (u8) temp_v0;
+    if (arg0->beam.flags & 1) {
+        subrecord = &arg0->tail;
+        if (arg0->beam.timer < 0x20) {
+            temp_v0 = arg0->beam.timer * 8;
+            if (temp_v0 < (s32) arg0->beam.alpha) {
+                arg0->beam.alpha = (u8) temp_v0;
             }
         }
-        if (*(s16 *)subrecord < *(s16 *)((u8 *)arg0 + 0x1C)) {
-            temp_fv0 = *(f32 *)(subrecord + 4) * D_800BE9A4;
-            *(f32 *)((u8 *)arg0 + 0x2C) = (f32) (*(f32 *)((u8 *)arg0 + 0x2C) + temp_fv0);
-            *(f32 *)((u8 *)arg0 + 0x30) = (f32) (*(f32 *)((u8 *)arg0 + 0x30) + temp_fv0);
+        if (subrecord->duration < arg0->beam.timer) {
+            temp_fv0 = subrecord->scale * D_800BE9A4;
+            arg0->beam.width = (f32) (arg0->beam.width + temp_fv0);
+            arg0->beam.height = (f32) (arg0->beam.height + temp_fv0);
         }
     }
     return 1;
@@ -283,7 +274,7 @@ f32 func_150ADA68(void);
 s32 func_150CC6B8(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
-    void *temp_v0;
+    SpriteEffect *temp_v0;
     GameF9430Particle packet;
     f32 size;
     f32 sp2C;
@@ -334,7 +325,7 @@ s32 func_150CC6B8(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp2C = 0.901f;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0xA8, &sp2C, 4U);
+        func_10022EC0(temp_v0 + 1, &sp2C, 4U);
     }
     return 1;
 }

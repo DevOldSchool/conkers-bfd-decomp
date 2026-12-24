@@ -13,48 +13,48 @@ void func_1514BF50(BeamEffect *arg0) {
     arg0->unk_40.y = (arg0->position.y + 100.0f);
     arg0->unk_40.z = arg0->position.z;
 }
-void func_1514BF7C(u8 *arg0) {
-    func_1514BC08(arg0, arg0 + 0x110);
+void func_1514BF7C(BeamEffect *arg0) {
+    func_1514BC08(arg0, (Game177B50Motion *)(arg0 + 1));
 }
-void func_1514BF9C(u8 *arg0);
+void func_1514BF9C(BeamEffect *arg0);
 void func_1514BE20(s32 arg0);
 
-void func_1514BF9C(u8 *arg0) {
-    u8 *extension;
+void func_1514BF9C(BeamEffect *arg0) {
+    Game177B50Motion *extension;
     Vec3f previous;
     u32 ticks;
 
-    previous = *(Vec3f *)(arg0 + 0x148);
-    extension = arg0 + 0x110;
+    extension = (Game177B50Motion *)(arg0 + 1);
+    previous = extension->direction;
     for (ticks = (u32)D_800BE9E4; ticks != 0; ticks--) {
-        *(f32 *)(extension + 0x38) *= *(f32 *)(extension + 0x48);
-        *(f32 *)(extension + 0x3C) *= *(f32 *)(extension + 0x48);
-        *(f32 *)(extension + 0x40) *= *(f32 *)(extension + 0x48);
+        extension->direction.x *= extension->velocity.y;
+        extension->direction.y *= extension->velocity.y;
+        extension->direction.z *= extension->velocity.y;
     }
     {
         f32 delta_x;
         f32 delta_y;
         f32 delta_z;
 
-        *(f32 *)(extension + 0x3C) += *(f32 *)(extension + 0x44) * D_800BE9A4;
-        delta_x = (*(f32 *)(extension + 0x38) - previous.x) * D_800BE9A8;
-        delta_y = (*(f32 *)(extension + 0x3C) - previous.y) * D_800BE9A8;
-        delta_z = (*(f32 *)(extension + 0x40) - previous.z) * D_800BE9A8;
-        *(f32 *)(arg0 + 0x34) +=
+        extension->direction.y += extension->velocity.x * D_800BE9A4;
+        delta_x = (extension->direction.x - previous.x) * D_800BE9A8;
+        delta_y = (extension->direction.y - previous.y) * D_800BE9A8;
+        delta_z = (extension->direction.z - previous.z) * D_800BE9A8;
+        arg0->position.x +=
             (previous.x + ((0.5f * delta_x) * D_800BE9A4)) * D_800BE9A4;
-        *(f32 *)(arg0 + 0x38) +=
+        arg0->position.y +=
             (previous.y + ((0.5f * delta_y) * D_800BE9A4)) * D_800BE9A4;
-        *(f32 *)(arg0 + 0x3C) +=
+        arg0->position.z +=
             (previous.z + ((0.5f * delta_z) * D_800BE9A4)) * D_800BE9A4;
     }
 }
 s32 func_1514C258(s32 arg0) {
-    func_1514BF9C((u8 *)arg0);
+    func_1514BF9C((BeamEffect *)arg0);
     func_1514BE20(arg0);
     return 1;
 }
 s32 func_1514C288(s32 arg0) {
-    func_1514BF9C((u8 *)arg0);
+    func_1514BF9C((BeamEffect *)arg0);
     func_1514BF50((void *)arg0);
     return 1;
 }

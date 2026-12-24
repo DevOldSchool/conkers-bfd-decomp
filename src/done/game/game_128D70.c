@@ -293,17 +293,24 @@ void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s
 /* Call context: func_151C3B0C: unique active project prototype */
 void func_151C3B0C(void *, f32, f32, f32, f32, u8, u8, u8);
 
-void func_150FC368(void *arg0) {
-    u8 var_v0;
-    void *temp_v0;
-    void *temp_v1;
-    void *temp_v1_2;
+/* What func_151C229C (game_1EF500) puts behind its beam, 0xB0 bytes, as far as it is used here. */
+typedef struct Game128D70Shot {
+    u8 unk_00[0x90];
+    struct127 *owner;       // who fired it
+    u8 ownerId;             // the unique_id of owner
+} Game128D70Shot;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x1A0);
-    if ((temp_v0 == 0) || (*(s32 *)((u8 *)temp_v0 + 0) == 0) || (*(u8 *)((u8 *)temp_v0 + 4) == 0xFF) || (*(u8 *)((u8 *)arg0 + 0x1A4) != *(u8 *)((u8 *)temp_v0 + 0x3B)) || (temp_v1 = *(void **)((u8 *)temp_v0 + 0x31C), (temp_v1 == 0)) || (*(u8 *)((u8 *)temp_v1 + 0x84) != 0) || (*(u8 *)((u8 *)temp_v0 + 0x127) == 0xFF) || (temp_v1_2 = *(void **)((u8 *)temp_v0 + 0x318), (temp_v1_2 == 0))) {
+void func_150FC368(BeamEffect *arg0) {
+    u8 var_v0;
+    struct127 *temp_v0;
+    struct126 *temp_v1;
+    struct108 *temp_v1_2;
+
+    temp_v0 = ((Game128D70Shot *)(arg0 + 1))->owner;
+    if ((temp_v0 == 0) || (temp_v0->interaction_state == 0) || (temp_v0->id == 0xFF) || (temp_v0->unique_id != ((Game128D70Shot *)(arg0 + 1))->ownerId) || (temp_v1 = temp_v0->extension, (temp_v1 == 0)) || (temp_v1->computerControlled != 0) || (temp_v0->playerIndex == 0xFF) || (temp_v1_2 = temp_v0->camera, (temp_v1_2 == 0))) {
         var_v0 = 0xFF;
     } else {
-        var_v0 = ~(1U << *(u8 *)((u8 *)temp_v1_2 + 0x23D)) & 0xFF;
+        var_v0 = ~(1U << temp_v1_2->viewIndex) & 0xFF;
     }
     func_151C3B0C(arg0, 1.0f, 1.0f, 0.6f, 0.0f, 0xFF, 0xFF, var_v0);
 }

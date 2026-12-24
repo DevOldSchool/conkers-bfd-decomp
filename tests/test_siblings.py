@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
 import io
 import json
@@ -7,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -299,6 +301,25 @@ class SiblingsTests(unittest.TestCase):
                                 text=True, capture_output=True, check=False)
         self.assertEqual(1, result.returncode)
         self.assertIn("usage: ./conker siblings", result.stderr)
+
+    def test_threads_can_write_an_index_together(self) -> None:
+        both_written = threading.Barrier(2, timeout=10)
+        replace = Path.replace
+
+        def replace_together(path: Path, target: Path) -> Path:
+            both_written.wait()
+            return replace(path, target)
+
+        with patch.object(Path, "replace", replace_together), ThreadPoolExecutor(
+                max_workers=2) as pool:
+            writes = [pool.submit(siblings.write_index, 0, {"a": 1}, {"func_new": {}})
+                      for _ in range(2)]
+            for write in writes:
+                write.result()
+
+        path = siblings.index_path(0)
+        self.assertEqual([path], list(path.parent.iterdir()))
+        self.assertEqual({"func_new": {}}, siblings.cached_index(0, {"a": 1}))
 
 
 if __name__ == "__main__":

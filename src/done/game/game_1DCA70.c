@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1DCA70.c
@@ -17,7 +18,7 @@ void func_1504715C(void *, void *);
 static const f32 D_800AA0F0[3] = { -19.0f, 0.0f, 25.0f };
 static const f32 D_800AA0FC[3] = { 19.0f, 0.0f, 25.0f };
 
-s32 func_151AF5C0(f32 *arg0, void *arg1, s32 arg2, u8 arg3) {
+s32 func_151AF5C0(f32 *arg0, struct127 *arg1, s32 arg2, u8 arg3) {
     f32 position[3];
     const f32 *var_a0;
     s32 var_a2;
@@ -31,9 +32,9 @@ s32 func_151AF5C0(f32 *arg0, void *arg1, s32 arg2, u8 arg3) {
         var_a0 = D_800AA0F0;
     }
     if (arg3 == 1) {
-        var_a2 = *(s32 *)((u8 *)arg1 + 0x1D4) + 0x800;
+        var_a2 = (s32)((f32 (*)[4][4])arg1->jointMatrices)[0x20];
     } else {
-        var_a2 = *(s32 *)((u8 *)arg1 + 0x1D4) + 0x640;
+        var_a2 = (s32)((f32 (*)[4][4])arg1->jointMatrices)[0x19];
     }
     func_15143134(var_a0, arg0, var_a2);
     if (arg2 == 0) {
@@ -70,6 +71,7 @@ typedef struct Game1DCA70Spray {
     u8 pad48[0x10];
 } Game1DCA70Spray;
 
+/* The local that func_151AF6D4 copies a BeamSprayTail from; its frame has 4 bytes more. */
 typedef struct Game1DCA70SprayTail {
     s16 duration;
     f32 scale;
@@ -90,7 +92,7 @@ void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 blue;
     Game1DCA70SprayTail tail;
     Game1DCA70Spray packet;
-    void *result;
+    BeamSprayEffect *result;
     s16 colors[4][5];
     s16 count;
     u8 r;
@@ -168,7 +170,7 @@ void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
             (arg0->facingAngle >> 8) - ((arg1 == 1) ? -10 : 10), 500.0f, 500.0f, 0,
             (s32)buffer, 1, 8, 0xFF, 0);
         if (result != NULL) {
-            func_10022EC0((u8 *)result + 0x128, &tail, 8);
+            func_10022EC0(&result->tail, &tail, 8);
         }
     }
     count = (func_150ADA20() % 11U) + 5;
@@ -189,23 +191,23 @@ s32 func_151AFBD4(QuadEffect *arg0) {
     return 1;
 }
 
-s32 func_151AFC08(u8 *arg0) {
+s32 func_151AFC08(BeamSprayEffect *arg0) {
     f32 temp_fv0;
-    u8 *subrecord;
+    BeamSprayTail *subrecord;
     s32 temp_v0;
 
-    if (*(s32 *)((u8 *)arg0 + 0x58) & 1) {
-        subrecord = arg0 + 0x128;
-        if (*(s16 *)(arg0 + 0x1C) < 0x20) {
-            temp_v0 = *(s16 *)(arg0 + 0x1C) * 8;
-            if (temp_v0 < (s32) *(u8 *)((u8 *)arg0 + 0x5C)) {
-                *(u8 *)((u8 *)arg0 + 0x5C) = (u8) temp_v0;
+    if (arg0->beam.flags & 1) {
+        subrecord = &arg0->tail;
+        if (arg0->beam.timer < 0x20) {
+            temp_v0 = arg0->beam.timer * 8;
+            if (temp_v0 < (s32) arg0->beam.alpha) {
+                arg0->beam.alpha = (u8) temp_v0;
             }
         }
-        if (*(s16 *)subrecord < *(s16 *)((u8 *)arg0 + 0x1C)) {
-            temp_fv0 = *(f32 *)(subrecord + 4) * D_800BE9A4;
-            *(f32 *)((u8 *)arg0 + 0x2C) = (f32) (*(f32 *)((u8 *)arg0 + 0x2C) + temp_fv0);
-            *(f32 *)((u8 *)arg0 + 0x30) = (f32) (*(f32 *)((u8 *)arg0 + 0x30) + temp_fv0);
+        if (subrecord->duration < arg0->beam.timer) {
+            temp_fv0 = subrecord->scale * D_800BE9A4;
+            arg0->beam.width = (f32) (arg0->beam.width + temp_fv0);
+            arg0->beam.height = (f32) (arg0->beam.height + temp_fv0);
         }
     }
     return 1;
@@ -237,7 +239,7 @@ f32 func_150ADA68(void);
 s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
-    void *temp_v0;
+    SpriteEffect *temp_v0;
     Game1DCA70Particle packet;
     f32 size;
     f32 sp2C;
@@ -288,7 +290,7 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp2C = 0.94900006f;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0xA8, &sp2C, 4U);
+        func_10022EC0(temp_v0 + 1, &sp2C, 4U);
     }
     return 1;
 }

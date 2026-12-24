@@ -54,7 +54,7 @@ typedef struct Game176A00Packet {
     u8 pad4C[0xC];
 } Game176A00Packet;
 
-typedef struct Game176A00MotionInit {
+typedef struct Game176A00Motion {
     f32 maxA, minA, targetA;
     s16 timerA;
     s16 rangeA;
@@ -68,11 +68,11 @@ typedef struct Game176A00MotionInit {
     s16 rangeC;
     f32 factorC;
     f32 field40;
-    f32 field44;
+    f32 factor44;
     u8 effect;
     u8 pad49[3];
     f32 field4C;
-} Game176A00MotionInit;
+} Game176A00Motion;
 
 void *func_10022EC0(void *, const void *, u32);
 void func_1510F800(s32);
@@ -82,7 +82,7 @@ void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
     BeamEffect *result;
     Game176A00Packet packet;
-    Game176A00MotionInit motion;
+    Game176A00Motion motion;
     s32 flip;
 
     packet.mode = arg0->mode | 0x40000000;
@@ -145,7 +145,7 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     motion.rangeC = 0xF;
     motion.factorC = 0.231f;
     motion.field40 = arg0->field40;
-    motion.field44 = arg0->field44f;
+    motion.factor44 = arg0->field44f;
     packet.field8 = 0;
     packet.fieldC = (motion.maxC + motion.minC) >> 1;
     packet.range[0] = 0.0f;
@@ -164,38 +164,20 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     }
     return result;
 }
-typedef struct Game176A00Motion {
-    f32 maxA, minA, targetA;
-    s16 timerA;
-    s16 rangeA;
-    f32 factorA;
-    f32 maxB, minB, alternateB, targetB;
-    s16 timerB;
-    s16 rangeB;
-    f32 factorB;
-    s32 maxC, minC, targetC;
-    s16 timerC;
-    s16 rangeC;
-    f32 factorC;
-    u8 pad40[4];
-    f32 factor44;
-    u8 effect;
-} Game176A00Motion;
-
 f32 func_150ADA68(void);
 
-s32 func_15149838(u8 *arg0) {
+s32 func_15149838(BeamEffect *arg0) {
     Game176A00Motion *motion;
     u32 random;
     s32 minimumC;
 
-    motion = (Game176A00Motion *)(arg0 + 0x110);
+    motion = (Game176A00Motion *)(arg0 + 1);
     motion->timerA -= D_800BE9E4;
     if (motion->timerA < 0) {
         motion->timerA = func_150ADA20() % (u32)motion->rangeA;
         motion->targetA = func_150ADA68() * (motion->maxA - motion->minA) + motion->minA;
     }
-    *(f32 *)(arg0 + 0x2C) += (motion->targetA - *(f32 *)(arg0 + 0x2C)) * motion->factorA;
+    arg0->width += (motion->targetA - arg0->width) * motion->factorA;
     motion->timerB -= D_800BE9E4;
     if (motion->timerB < 0) {
         motion->timerB = func_150ADA20() % (u32)motion->rangeB;
@@ -205,7 +187,7 @@ s32 func_15149838(u8 *arg0) {
             motion->targetB = func_150ADA68() * (motion->alternateB - motion->maxB) + motion->maxB;
         }
     }
-    *(f32 *)(arg0 + 0x30) += (motion->targetB - *(f32 *)(arg0 + 0x30)) * motion->factorB;
+    arg0->height += (motion->targetB - arg0->height) * motion->factorB;
     motion->timerC -= D_800BE9E4;
     if (motion->timerC < 0) {
         motion->timerC = func_150ADA20() % (u32)motion->rangeC;
@@ -213,72 +195,72 @@ s32 func_15149838(u8 *arg0) {
         minimumC = motion->minC;
         motion->targetC = random % (u32)(motion->maxC - minimumC + 1) + minimumC;
     }
-    *(s32 *)(arg0 + 0x24) += (s32)(((f32)motion->targetC - (f32)*(s32 *)(arg0 + 0x24)) * motion->factorC);
-    if (*(s16 *)(arg0 + 0x1C) < 5) {
-        func_1513F680(arg0, arg0[0x70], motion->effect, arg0[0x72], arg0[0x73]);
-        *(s16 *)(arg0 + 0x1C) = 0x12C;
-        *(s32 *)(arg0 + 0x58) &= ~1;
+    arg0->frameSpeed += (s32)(((f32)motion->targetC - (f32)arg0->frameSpeed) * motion->factorC);
+    if (arg0->timer < 5) {
+        func_1513F680(arg0, arg0->updateCallback, motion->effect, arg0->expiredCallback, arg0->vertexCallback);
+        arg0->timer = 0x12C;
+        arg0->flags &= ~1;
     }
     return 1;
 }
 
-s32 func_15149A94(u8 *arg0) {
-    Game176A00Motion *motion = (Game176A00Motion *)(arg0 + 0x110);
-    s32 flags = arg0[0x74];
+s32 func_15149A94(BeamEffect *arg0) {
+    Game176A00Motion *motion = (Game176A00Motion *)(arg0 + 1);
+    s32 flags = arg0->unk_74;
     s32 ready = TRUE;
 
     if (!(flags & 2)) {
-        *(f32 *)(arg0 + 0x2C) += (motion->targetA - *(f32 *)(arg0 + 0x2C)) * motion->factor44;
-        if (motion->targetA * 0.95f < *(f32 *)(arg0 + 0x2C)) {
-            flags = arg0[0x74] |= 2;
+        arg0->width += (motion->targetA - arg0->width) * motion->factor44;
+        if (motion->targetA * 0.95f < arg0->width) {
+            flags = arg0->unk_74 |= 2;
         } else {
             ready = FALSE;
-            flags = arg0[0x74];
+            flags = arg0->unk_74;
         }
     }
     if (!(flags & 8)) {
-        *(f32 *)(arg0 + 0x30) += (motion->targetB - *(f32 *)(arg0 + 0x30)) * motion->factor44;
-        if (motion->targetB * 0.95f < *(f32 *)(arg0 + 0x30)) {
-            arg0[0x74] |= 8;
+        arg0->height += (motion->targetB - arg0->height) * motion->factor44;
+        if (motion->targetB * 0.95f < arg0->height) {
+            arg0->unk_74 |= 8;
         } else {
             ready = FALSE;
         }
     }
     if (ready) {
-        func_1513F680(arg0, arg0[0x70], 0xD, arg0[0x72], arg0[0x73]);
+        func_1513F680(arg0, arg0->updateCallback, 0xD, arg0->expiredCallback, arg0->vertexCallback);
     }
-    if (*(s16 *)(arg0 + 0x1C) < 5) {
-        func_1513F680(arg0, arg0[0x70], motion->effect, arg0[0x72], arg0[0x73]);
-        *(s16 *)(arg0 + 0x1C) = 100;
-        *(s32 *)(arg0 + 0x58) &= ~1;
+    if (arg0->timer < 5) {
+        func_1513F680(arg0, arg0->updateCallback, motion->effect, arg0->expiredCallback, arg0->vertexCallback);
+        arg0->timer = 100;
+        arg0->flags &= ~1;
     }
     return 1;
 }
 s32 func_15149BF4(BeamEffect *arg0) {
-    arg0->width -= arg0->width * ((Game176A00MotionInit *)(arg0 + 1))->field40;
-    arg0->height -= arg0->height * ((Game176A00MotionInit *)(arg0 + 1))->field40;
+    arg0->width -= arg0->width * ((Game176A00Motion *)(arg0 + 1))->field40;
+    arg0->height -= arg0->height * ((Game176A00Motion *)(arg0 + 1))->field40;
     if ((arg0->width < 2.0f) || (arg0->height < 2.0f)) {
         return 0;
     }
     return 1;
 }
 
-s32 func_15149C58(void *arg0) {
+s32 func_15149C58(BeamEffect *arg0) {
     f32 temp_fa0;
     f32 temp_fv0;
     f32 temp_fv1;
 
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x2C);
-    temp_fv1 = *(f32 *)((u8 *)arg0 + 0x150);
-    temp_fa0 = *(f32 *)((u8 *)arg0 + 0x30);
-    *(f32 *)((u8 *)arg0 + 0x2C) = (f32) (temp_fv0 - (temp_fv0 * temp_fv1));
-    *(f32 *)((u8 *)arg0 + 0x30) = (f32) (temp_fa0 - (temp_fa0 * temp_fv1));
-    *(f32 *)((u8 *)arg0 + 0x50) += *(f32 *)((u8 *)arg0 + 0x4C) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x38) += *(f32 *)((u8 *)arg0 + 0x50) * D_800BE9A4;
-    if (*(f32 *)((u8 *)arg0 + 0x15C) < *(f32 *)((u8 *)arg0 + 0x38)) {
+    temp_fv0 = arg0->width;
+    temp_fv1 = ((Game176A00Motion *)(arg0 + 1))->field40;
+    temp_fa0 = arg0->height;
+    arg0->width = (f32) (temp_fv0 - (temp_fv0 * temp_fv1));
+    arg0->height = (f32) (temp_fa0 - (temp_fa0 * temp_fv1));
+    arg0->unk_4C.y += arg0->unk_4C.x * D_800BE9A4;
+    arg0->position.y += arg0->unk_4C.y * D_800BE9A4;
+    if (((Game176A00Motion *)(arg0 + 1))->field4C < arg0->position.y) {
         return 0;
     }
-    if ((*(f32 *)((u8 *)arg0 + 0x2C) < 4.0f) || (*(f32 *)((u8 *)arg0 + 0x30) < 4.0f)) {
+    if ((arg0->width < 4.0f) || (arg0->height < 4.0f)) {
         return 0;
     }
     return 1;

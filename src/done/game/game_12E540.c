@@ -11,53 +11,6 @@
 
 void func_100111C8(u16);
 
-void func_15101090(void *arg0) {
-    u8 *p;
-
-    p = (u8 *)arg0 + 0x110;
-    if (*(u16 *)(p + 0x90) != 0) {
-        func_100111C8(*(u16 *)(p + 0x90));
-    }
-    if (*(void **)(p + 0x28) != NULL) {
-        func_1516972C(*(void **)(p + 0x28));
-    }
-    if (*(void **)(p + 0x2C) != NULL) {
-        func_1516972C(*(void **)(p + 0x2C));
-    }
-    if (*(void **)(p + 0x24) != NULL) {
-        func_1516972C(*(void **)(p + 0x24));
-    }
-    if (*(void **)(p + 0x30) != NULL) {
-        func_1516972C(*(void **)(p + 0x30));
-    }
-    if (*(void **)(p + 0x34) != NULL) {
-        func_1516972C(*(void **)(p + 0x34));
-    }
-    func_1513CA6C(arg0);
-}
-
-void func_15101148(void *arg0) {
-    u8 *p;
-
-    p = (u8 *)arg0 + 0x110;
-    if (*(void **)(p + 0x28) != NULL) {
-        func_1516979C(*(void **)(p + 0x28));
-    }
-    if (*(void **)(p + 0x2C) != NULL) {
-        func_1516979C(*(void **)(p + 0x2C));
-    }
-    if (*(void **)(p + 0x24) != NULL) {
-        func_1516979C(*(void **)(p + 0x24));
-    }
-    if (*(void **)(p + 0x30) != NULL) {
-        func_1516979C(*(void **)(p + 0x30));
-    }
-    if (*(void **)(p + 0x34) != NULL) {
-        func_1516979C(*(void **)(p + 0x34));
-    }
-    func_1513CAA0(arg0);
-}
-
 /* The payload of the beam that holds the others; each of them clears its pointer here when it ends. */
 typedef struct Game12E540Children {
     u8 unk_00[0x24];
@@ -66,13 +19,56 @@ typedef struct Game12E540Children {
     LightEffect *unk_2C;
     FlareBeamEffect *unk_30;
     SpriteEffect *unk_34;
+    u8 unk_38[0x58];
+    u16 sound;
 } Game12E540Children;
 
-/* The payloads of those effects; `parent` is the beam. */
-typedef struct Game12E540BeamPayload {
-    u8 unk_00[0x14];
-    BeamEffect *parent;
-} Game12E540BeamPayload;
+void func_15101090(BeamEffect *arg0) {
+    Game12E540Children *children;
+
+    children = (Game12E540Children *)(arg0 + 1);
+    if (children->sound != 0) {
+        func_100111C8(children->sound);
+    }
+    if (children->unk_28 != NULL) {
+        func_1516972C(children->unk_28);
+    }
+    if (children->unk_2C != NULL) {
+        func_1516972C(children->unk_2C);
+    }
+    if (children->unk_24 != NULL) {
+        func_1516972C(children->unk_24);
+    }
+    if (children->unk_30 != NULL) {
+        func_1516972C(children->unk_30);
+    }
+    if (children->unk_34 != NULL) {
+        func_1516972C(children->unk_34);
+    }
+    func_1513CA6C(arg0);
+}
+
+void func_15101148(BeamEffect *arg0) {
+    Game12E540Children *children;
+
+    children = (Game12E540Children *)(arg0 + 1);
+    if (children->unk_28 != NULL) {
+        func_1516979C(children->unk_28);
+    }
+    if (children->unk_2C != NULL) {
+        func_1516979C(children->unk_2C);
+    }
+    if (children->unk_24 != NULL) {
+        func_1516979C(children->unk_24);
+    }
+    if (children->unk_30 != NULL) {
+        func_1516979C(children->unk_30);
+    }
+    if (children->unk_34 != NULL) {
+        func_1516979C(children->unk_34);
+    }
+    func_1513CAA0(arg0);
+}
 
 typedef struct Game12E540SpritePayload {
     u8 unk_00[0x28];
@@ -82,7 +78,7 @@ typedef struct Game12E540SpritePayload {
 void func_151011E8(BeamEffect *arg0) {
     Game12E540Children *children;
 
-    children = (Game12E540Children *)(((Game12E540BeamPayload *)(arg0 + 1))->parent + 1);
+    children = (Game12E540Children *)(((Game12E540LinkState *)(arg0 + 1))->parent + 1);
     children->unk_28 = NULL;
     func_1513CA6C(arg0);
 }
@@ -90,7 +86,7 @@ void func_151011E8(BeamEffect *arg0) {
 void func_15101210(BeamEffect *arg0) {
     Game12E540Children *children;
 
-    children = (Game12E540Children *)(((Game12E540BeamPayload *)(arg0 + 1))->parent + 1);
+    children = (Game12E540Children *)(((Game12E540LinkState *)(arg0 + 1))->parent + 1);
     children->unk_28 = NULL;
     func_1513CAA0(arg0);
 }
@@ -166,10 +162,6 @@ f32 sqrtf(f32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void func_15143134(const f32 *, f32 *, s32);
 
-typedef struct Game12E540Hit {
-    s16 data[9];
-} Game12E540Hit;
-
 typedef struct Game12E540Target {
     u8 unk_0[0xB4];
     f32 range;
@@ -196,12 +188,6 @@ typedef struct Game12E540Owner {
     u8 unk_1D8[0x31C - 0x1D8];
     Game12E540Target *unk_31C;
 } Game12E540Owner;
-
-typedef struct Game12E540LinkState {
-    u8 flags;
-    u8 unk_1;
-    Game12E540Hit hit;
-} Game12E540LinkState;
 
 typedef struct Game12E540Link {
     u8 unk_0[0x34];

@@ -10,7 +10,7 @@ void func_1502178C(void *, s32, s32);
 s32 func_150535F4(u8 *);
 void func_15056B08(u8 *);
 void func_150585F0(u8 *, f32);
-void func_15059140(u8 *);
+void func_15059140(struct127 *);
 u8 func_150599C8(u8 *, u8, u16);
 void func_1506E8D8(void);
 
@@ -60,7 +60,7 @@ void func_150E0BE0(struct127 *actor) {
         func_150585F0((u8 *)actor, 0.05f);
     }
     actor->yaw = (s16)(actor->facingAngle + 0x4000) * 0.005493164f;
-    func_15059140((u8 *)actor);
+    func_15059140(actor);
     actor->unk_BC = actor->x_position - actor->old_x_position;
     actor->unk148 = actor->z_position - actor->old_z_position;
     if (func_150535F4((u8 *)actor) == 0) {

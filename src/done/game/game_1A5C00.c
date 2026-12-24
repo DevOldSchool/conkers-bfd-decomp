@@ -236,13 +236,12 @@ typedef struct Game1A5C00Node {
 } Game1A5C00Node;
 
 void func_100111C8(s32, Game1A5C00Node *);
-extern Game1A5C00Node *D_800DCF3C;
 
 void func_15178DA4(Game1A5C00Owner *arg0) {
     Game1A5C00Node *next;
     Game1A5C00Node *node;
 
-    node = D_800DCF3C;
+    node = (Game1A5C00Node *)D_800DCE50[0][0x3B];
     func_100111C8(arg0->field_2E, node);
     while (node != 0) {
         next = node->next_8;

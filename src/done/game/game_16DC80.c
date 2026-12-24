@@ -484,7 +484,7 @@ s32 func_15141818(s32 arg0, s32 arg1) {
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A8050(void *, f32, f32, f32);
 
-void func_1514182C(u8 *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+void func_1514182C(FlareBeamEffect *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 dx, dy, dz;
     f32 matrix[4][4];
 
@@ -492,21 +492,21 @@ void func_1514182C(u8 *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5
     matrix[3][0] = arg1->x;
     matrix[3][1] = arg1->y;
     matrix[3][2] = arg1->z;
-    func_150A7960(matrix, 0.0f, arg2, 0.0f, (f32 *)(arg0 + 0x34), (f32 *)(arg0 + 0x38), (f32 *)(arg0 + 0x3C));
-    dx = (*(f32 *)(arg0 + 0x34) - arg1->x) * arg3;
-    dy = (*(f32 *)(arg0 + 0x38) - arg1->y) * arg3;
-    dz = (*(f32 *)(arg0 + 0x3C) - arg1->z) * arg3;
-    *(f32 *)(arg0 + 0x40) = *(f32 *)(arg0 + 0x34) + (dx * 500.0f);
-    *(f32 *)(arg0 + 0x44) = *(f32 *)(arg0 + 0x38) + (dy * 500.0f);
-    *(f32 *)(arg0 + 0x48) = *(f32 *)(arg0 + 0x3C) + (dz * 500.0f);
+    func_150A7960(matrix, 0.0f, arg2, 0.0f, &arg0->beam.position.x, &arg0->beam.position.y, &arg0->beam.position.z);
+    dx = (arg0->beam.position.x - arg1->x) * arg3;
+    dy = (arg0->beam.position.y - arg1->y) * arg3;
+    dz = (arg0->beam.position.z - arg1->z) * arg3;
+    arg0->beam.unk_40.x = arg0->beam.position.x + (dx * 500.0f);
+    arg0->beam.unk_40.y = arg0->beam.position.y + (dy * 500.0f);
+    arg0->beam.unk_40.z = arg0->beam.position.z + (dz * 500.0f);
 }
-void func_1514182C(u8 *, Vec3f *, f32, f32, f32, f32);
+void func_1514182C(FlareBeamEffect *, Vec3f *, f32, f32, f32, f32);
 
 s32 func_15141928(FlareBeamEffect *arg0) {
     PlacedObject *temp_v0;
 
     temp_v0 = ((Game16DC80Reach *)(arg0 + 1))->object;
-    func_1514182C((u8 *)arg0,
+    func_1514182C(arg0,
                   &((Game16DC80Reach *)(arg0 + 1))->position,
                   ((Game16DC80Reach *)(arg0 + 1))->unk_00,
                   ((Game16DC80Reach *)(arg0 + 1))->unk_04,

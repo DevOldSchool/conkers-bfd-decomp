@@ -198,15 +198,15 @@ s32 func_1519ED24(void *arg0) {
     Game1CBE20TrackEntry *temp_v1;
 
     scale = 0.1f;
-    temp_v1 = *(void **)((u8 *)arg0 + 0x170);
-    *(f32 *)((u8 *)arg0 + 0x18) = (temp_v1->unk18 * scale);
-    *(f32 *)((u8 *)arg0 + 0x1C) = (temp_v1->unk1C * scale);
-    *(f32 *)((u8 *)arg0 + 0x20) = temp_v1->unkC;
-    *(f32 *)((u8 *)arg0 + 0x24) = temp_v1->unk10;
-    *(f32 *)((u8 *)arg0 + 0x28) = temp_v1->unk14;
-    *(f32 *)((u8 *)arg0 + 0x38) = temp_v1->unk0;
-    *(f32 *)((u8 *)arg0 + 0x3C) = temp_v1->unk4;
-    *(f32 *)((u8 *)arg0 + 0x40) = temp_v1->unk8;
+    temp_v1 = *(Game1CBE20TrackEntry **)((ModelEffect *)arg0 + 1);
+    ((ModelEffect *)arg0)->unk_18 = (temp_v1->unk18 * scale);
+    ((ModelEffect *)arg0)->unk_1C = (temp_v1->unk1C * scale);
+    ((ModelEffect *)arg0)->rotation.x = temp_v1->unkC;
+    ((ModelEffect *)arg0)->rotation.y = temp_v1->unk10;
+    ((ModelEffect *)arg0)->rotation.z = temp_v1->unk14;
+    ((ModelEffect *)arg0)->position.x = temp_v1->unk0;
+    ((ModelEffect *)arg0)->position.y = temp_v1->unk4;
+    ((ModelEffect *)arg0)->position.z = temp_v1->unk8;
     return 1;
 }
 typedef struct Game1CBE20SpawnPacket {
@@ -281,14 +281,14 @@ void func_1519ED84(f32 *arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4) {
 s32 func_1519EF04(void *arg0) {
     Game1CBE20TrackEntry *temp_v1;
 
-    temp_v1 = *(void **)((u8 *)arg0 + 0x110);
-    *(f32 *)((u8 *)arg0 + 0x2C) = (temp_v1->unk18 * 10.0f);
-    *(f32 *)((u8 *)arg0 + 0x30) = (temp_v1->unk1C * 10.0f);
-    *(f32 *)((u8 *)arg0 + 0x40) = temp_v1->unkC;
-    *(f32 *)((u8 *)arg0 + 0x44) = temp_v1->unk10;
-    *(f32 *)((u8 *)arg0 + 0x48) = temp_v1->unk14;
-    *(f32 *)((u8 *)arg0 + 0x34) = temp_v1->unk0;
-    *(f32 *)((u8 *)arg0 + 0x38) = temp_v1->unk4;
-    *(f32 *)((u8 *)arg0 + 0x3C) = temp_v1->unk8;
+    temp_v1 = *(Game1CBE20TrackEntry **)((BeamEffect *)arg0 + 1);
+    ((BeamEffect *)arg0)->width = (temp_v1->unk18 * 10.0f);
+    ((BeamEffect *)arg0)->height = (temp_v1->unk1C * 10.0f);
+    ((BeamEffect *)arg0)->unk_40.x = temp_v1->unkC;
+    ((BeamEffect *)arg0)->unk_40.y = temp_v1->unk10;
+    ((BeamEffect *)arg0)->unk_40.z = temp_v1->unk14;
+    ((BeamEffect *)arg0)->position.x = temp_v1->unk0;
+    ((BeamEffect *)arg0)->position.y = temp_v1->unk4;
+    ((BeamEffect *)arg0)->position.z = temp_v1->unk8;
     return 1;
 }

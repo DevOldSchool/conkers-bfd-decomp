@@ -30,11 +30,11 @@ void func_150D13A0(GameFE850State *arg0) {
 
     velocity_x = arg0->field_BC;
     arg0->field_B8 += velocity_x;
-    arg0->field_BC = velocity_x * D_800A08B0;
+    arg0->field_BC = velocity_x * 0.99f;
     velocity_y = arg0->field_148;
-    arg0->field_3C *= D_800A08B4;
+    arg0->field_3C *= 0.97f;
     arg0->field_C4 += velocity_y;
-    arg0->field_148 = velocity_y * D_800A08B8;
+    arg0->field_148 = velocity_y * 0.95f;
     func_15059C84(arg0);
 }
 /* Call context: func_151149AC: unique active project prototype */
@@ -66,6 +66,6 @@ void func_150D149C(TimedEffect *arg0) {
     sp28 = (f32 *)(arg0 + 1);
     func_151467A4((f32 *)(arg0 + 1) + 2, 10.0f,
                   (f32 *)(arg0 + 1) + 1, 50.0f,
-                  100.0f, 123.0f, D_800A08C0, sp28);
+                  100.0f, 123.0f, 0.2489f, sp28);
     func_1515D4D4((s32)*sp28, D_800DCD20[1], D_800DCD20[2], 0);
 }

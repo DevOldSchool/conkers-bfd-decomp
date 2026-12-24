@@ -68,22 +68,6 @@ void func_1515BE48(void) {
 }
 void *func_10022EC0(void *, const void *, u32);
 
-typedef struct Game1890A0Effect {
-    EffectLink link;
-    u8 padC[4];
-    s32 field10;
-    s32 field14;
-    struct127 *actor;
-    u8 actorKey;            // the actor's unique_id
-    u8 flags;               // bit 0: count the timer down
-    s16 timer;
-    Vec3f position;         // the actor's
-    Vec3f previous;         // position before the last update
-    Vec3f backwards;        // (previous - position) per second
-    s32 field44;
-    s32 field48;
-} Game1890A0Effect;
-
 void *func_1515BE50(void **arg0, s32 arg1, u8 arg2, s32 arg3) {
     Game1890A0Effect *result;
     void *allocation;
@@ -184,43 +168,43 @@ void func_1515C158(void) {
         }
     }
 }
-void func_1515C1A0(void *arg0, void *arg1, f32 *arg2, f32 *arg3) {
+void func_1515C1A0(struct127 *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3) {
     u8 temp_v0;
     f32 fallback;
 
-    temp_v0 = *(u8 *)((u8 *)arg0 + 4);
+    temp_v0 = arg0->id;
     if (((s32) temp_v0 < 0xBB) && (temp_v0 != 0xFF)) {
-        *arg2 = (f32) *(s16 *)((u8 *)arg0 + 0xD2);
-        *arg3 = (f32) *(s16 *)((u8 *)arg0 + 0xD4);
-        *(f32 *)((u8 *)arg1 + 0) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-        *(f32 *)((u8 *)arg1 + 4) = (f32) ((f32) *(s16 *)((u8 *)arg0 + 0xD6) + *(f32 *)((u8 *)arg0 + 0x18));
-        *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
+        *arg2 = (f32)arg0->hitRadius;
+        *arg3 = (f32)arg0->hitHalfHeight;
+        arg1->x = arg0->x_position;
+        arg1->y = arg0->y_position + (f32)arg0->hitCenterY;
+        arg1->z = arg0->z_position;
         return;
     }
     fallback = 1.0f;
     *arg2 = fallback;
     *arg3 = fallback;
-    *(f32 *)((u8 *)arg1 + 0) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)arg1 + 4) = (f32) *(f32 *)((u8 *)arg0 + 0x18);
-    *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
+    arg1->x = arg0->x_position;
+    arg1->y = arg0->y_position;
+    arg1->z = arg0->z_position;
 }
 void func_1515C244(void *arg0, void *arg1, f32 *arg2, f32 *arg3) {
     u8 temp_v0;
     f32 fallback;
 
-    temp_v0 = *(u8 *)((u8 *)arg0 + 4);
+    temp_v0 = ((struct127 *)arg0)->id;
     if (((s32) temp_v0 < 0xBB) && (temp_v0 != 0xFF)) {
-        *arg2 = (f32) *(s16 *)((u8 *)arg0 + 0xE4);
-        *arg3 = (f32) *(s16 *)((u8 *)arg0 + 0xE6);
-        *(f32 *)((u8 *)arg1 + 0) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-        *(f32 *)((u8 *)arg1 + 4) = (f32) ((f32) *(s16 *)((u8 *)arg0 + 0xE8) + *(f32 *)((u8 *)arg0 + 0x18));
-        *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
+        *arg2 = (f32)((struct127 *)arg0)->collisionRadius;
+        *arg3 = (f32)((struct127 *)arg0)->collisionHalfHeight;
+        ((Vec3f *)arg1)->x = ((struct127 *)arg0)->x_position;
+        ((Vec3f *)arg1)->y = ((struct127 *)arg0)->y_position + (f32)((struct127 *)arg0)->collisionCenterY;
+        ((Vec3f *)arg1)->z = ((struct127 *)arg0)->z_position;
         return;
     }
     fallback = 1.0f;
     *arg2 = fallback;
     *arg3 = fallback;
-    *(f32 *)((u8 *)arg1 + 0) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)arg1 + 4) = (f32) *(f32 *)((u8 *)arg0 + 0x18);
-    *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
+    ((Vec3f *)arg1)->x = ((struct127 *)arg0)->x_position;
+    ((Vec3f *)arg1)->y = ((struct127 *)arg0)->y_position;
+    ((Vec3f *)arg1)->z = ((struct127 *)arg0)->z_position;
 }

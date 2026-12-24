@@ -88,12 +88,12 @@ void func_15122440(Game14F8F0Actor *arg0) {
     f32 cosYaw;
 
     offset = D_800894C8;
-    yaw = (arg0->owner->yaw + 90.0f) * D_800A3480;
+    yaw = (arg0->owner->yaw + 90.0f) * 0.017453292f;
     func_1512A390(arg0);
     if (!(arg0->field5F0 & 1) && arg0->owner->unk102 == 0) {
-        yaw = arg0->field39C - D_800A3484;
+        yaw = arg0->field39C - 1.5707964f;
     }
-    if (arg0->field86C != D_800A3488) {
+    if (arg0->field86C != 999.0f) {
         pitch = arg0->field86C;
     } else if (arg0->owner->health == 0) {
         pitch = 0.0f;
@@ -109,7 +109,7 @@ void func_15122440(Game14F8F0Actor *arg0) {
     } else {
         D_800894C0 = pitch;
     }
-    pitch *= D_800A348C;
+    pitch *= 0.017453292f;
     func_15123070((struct108 *)arg0);
     if (*arg0->field36C & 0x10) {
         offset.x = 150.0f;
@@ -147,6 +147,7 @@ void func_15122440(Game14F8F0Actor *arg0) {
         f32 rate;
 
         speed = 1.0f;
+        rate = 2.2f;
         x = offset.x;
         y = offset.y;
         z = offset.z;
@@ -159,7 +160,7 @@ void func_15122440(Game14F8F0Actor *arg0) {
             arg0->velocity.z = 0.0f;
         } else {
             speed *= 2.0f;
-            rate = D_800A3490 + D_800A3494;
+            rate *= 2.0f;
             if (arg0->owner->unk102 != 0) {
                 speed *= 2.0f;
                 rate *= 2.0f;
@@ -182,7 +183,7 @@ void func_15122440(Game14F8F0Actor *arg0) {
     if (arg0->origin.y < arg0->floor + 30.0f) {
         arg0->origin.y = arg0->floor + 30.0f;
     }
-    arg0->field5E8 += (arg0->field5EC - arg0->field5E8) * D_800A3498;
+    arg0->field5E8 += (arg0->field5EC - arg0->field5E8) * 0.15f;
     arg0->distance = sqrtf((arg0->origin.x - arg0->first.x) * (arg0->origin.x - arg0->first.x) + (arg0->origin.z - arg0->first.z) * (arg0->origin.z - arg0->first.z));
     arg0->field348 = arg0->field344 = arg0->origin.y - arg0->field354;
 }
@@ -214,7 +215,7 @@ void func_15122980(Game14F8F0Actor *arg0) {
         func_150495B0(&arg0->field8DC, arg0->field8D4,
                         &arg0->field8D8, 1.0f, 2.0f, arg0->field7B4);
         arg0->field37C += func_15048A70(sp34, sp30) * arg0->field8DC;
-        arg0->field39C = arg0->field37C * D_800A34A0;
+        arg0->field39C = arg0->field37C * 0.017453292f;
     }
     func_15123A54(arg0);
     func_1512E140(arg0);

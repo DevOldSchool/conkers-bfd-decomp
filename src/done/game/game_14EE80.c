@@ -99,7 +99,7 @@ void func_15049688(void *, f32, void *, f32, f32, f32);
 void func_15121C00(Game14EE80State *arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4) {
     func_15049688(&arg0->field_37C, arg1, &arg0->field_8C0, arg3,
                   arg4, arg0->field_7B4);
-    arg0->field_39C = arg0->field_37C * D_800A3430;
+    arg0->field_39C = arg0->field_37C * 0.017453292f;
 }
 void func_15121C64(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }

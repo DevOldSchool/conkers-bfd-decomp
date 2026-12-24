@@ -45,3 +45,21 @@ other member, is still a `GLOBAL_ASM` placeholder and emits none.
 `0x800A0310` belong to `func_150C3230` and stay extern reads; the words through
 `0x800A02BF` stay extern reads of the unit's other matched functions. No
 reference assembly, compiler flag or verifier change is involved.
+
+## The unit's other 42 float words (2026-12-24)
+
+The sections above describe the first placement. The words `0x800A0230`-`0x800A0294`, `0x800A02A0`-`0x800A02C0`,
+`0x800A0310`-`0x800A0318` and `0x800A0320`-`0x800A033C` are literals of the unit's other functions now, one reading
+function each, contiguous per function and in function order. All are plain replacements except `0x800A0268`, whose
+address `func_150C2424` took to pass the word twice; with `8500.0f` in both arguments the function keeps the ROM's
+code ([form](game_rodata_extern_float_literals.md#words-that-needed-another-source-form)).
+
+| Object range | Address | Functions |
+| --- | --- | --- |
+| `0x0`-`0x64` | `0x800A0230` | `func_150C1F60`, `func_150C2290`, `func_150C2424`, `func_150C251C`, `func_150C2804` |
+| `0x64`-`0xDC` | `0x800A02A0` | `func_150C29F0`, `func_150C2C00`, `func_150C308C` |
+| `0xDC`-`0xF8` | `0x800A0320` | `func_150C3574`, `func_150C3994`, `func_150C3D5C` |
+
+Zero words stand between the ranges up to a 16-byte address, so the unit holds more than one original object
+([boundaries](../boundaries/game/game_object_seams.md)). It gets a split layout and no code boundary changes. The
+object's `.rodata` is 0x100 bytes, the last eight of them alignment.

@@ -38,7 +38,6 @@ void func_80008BC0(u8, f32, f32);
 void func_80008B60(u8, u8, u8, u8, s32);
 
 void func_80012020(void) {
-    extern f32 D_80042784;
     s32 i;
     f32 volume = 0.0f;
     s32 selector;

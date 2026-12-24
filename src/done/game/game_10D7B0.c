@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_10D7B0.c
@@ -66,7 +67,7 @@ f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
 s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void func_150E03F8(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, void *arg6) {
+void func_150E03F8(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, BloodDripEffect *arg6) {
     f32 position[3];
     f32 direction[3];
     f32 acceleration[3];
@@ -94,7 +95,7 @@ void func_150E03F8(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, v
     size_random = func_150ADA68();
     random_a = func_150ADA20();
     random_b = func_150ADA20();
-    func_151A26EC(&position[0], &acceleration[0], &direction[0], 0.986891f, (alpha_random * 0.23f) + -0.337f, (size_random * 200.0f) + 150.0f, (random_a % 26U) + 0x28, (random_b % 201U) + 0x37, 0x1E, 0x14, 0, -1, 0x34, 0x35, 0x34, (s32) *((u8 *)arg6 + 0xC), (s32) *((u8 *)arg6 + 1));
+    func_151A26EC(&position[0], &acceleration[0], &direction[0], 0.986891f, (alpha_random * 0.23f) + -0.337f, (size_random * 200.0f) + 150.0f, (random_a % 26U) + 0x28, (random_b % 201U) + 0x37, 0x1E, 0x14, 0, -1, 0x34, 0x35, 0x34, (s32) arg6->unk_0C, (s32) arg6->link.group);
 }
 
 f32 sqrtf(f32);
@@ -126,13 +127,13 @@ f32 func_150ADA68(void);
 
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
 
-void func_150E06D8(void *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_150E06D8(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
     s32 position[3];
     f32 dimensions[3];
     s32 *source;
     s32 *target;
 
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) == 0) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
     // RULE-EXCEPTION: interchangeable, the reference loads arg1 and multiplies it by 12 again for the call (0x150E07BC); with
@@ -140,7 +141,7 @@ void func_150E06D8(void *arg0, u8 arg1, u8 arg2, s32 arg3) {
     source = (s32 *)((u8 *)D_800A0F70 + arg1 * sizeof(Vec3f));
     target = position;
     func_15145EA4((s32 *)&source, (s32 *)&target,
-                  *(s32 *)((u8 *)arg0 + 0x1D4) + (D_80088988 << 6), 1);
+                  (s32)((f32 (*)[4][4])arg0->jointMatrices)[D_80088988], 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
     func_15102B38((s32)arg0, D_80088988,

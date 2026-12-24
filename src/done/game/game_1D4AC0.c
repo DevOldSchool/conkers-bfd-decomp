@@ -48,45 +48,45 @@ void func_151A7610(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, B
 
 void func_151A77C0(u8 *arg0) {
     u8 temp_lo_2;
-    u8 *temp_v0 = arg0 + 0x50;
+    Game1D0840SparkFade *temp_v0 = (Game1D0840SparkFade *)((Game1944C0MovingEffect *)arg0 + 1);
 
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)((u8 *)arg0 + 0x54)) {
-        *(s8 *)((u8 *)arg0 + 0x3F) = (s8) (*(s16 *)((u8 *)arg0 + 0x56) * *(s16 *)(arg0 + 0x38));
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->alphaLimit) {
+        ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->alphaRate;
     }
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)((u8 *)temp_v0 + 8)) {
-        s16 temp_lo = *(s16 *)((u8 *)temp_v0 + 0xA) * D_800BE9E4;
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->sizeLimit) {
+        s16 temp_lo = temp_v0->sizeRate * D_800BE9E4;
 
-        *(s16 *)((u8 *)arg0 + 0x34) = (s16) (*(s16 *)((u8 *)arg0 + 0x34) + temp_lo);
-        *(s16 *)((u8 *)arg0 + 0x36) = (s16) (*(s16 *)((u8 *)arg0 + 0x36) + temp_lo);
+        ((Game1944C0MovingEffect *)arg0)->scaleX += temp_lo;
+        ((Game1944C0MovingEffect *)arg0)->scaleY += temp_lo;
     }
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)temp_v0) {
-        *(s8 *)((u8 *)arg0 + 0x2F) = 0x15;
-        *(u16 *)((u8 *)arg0 + 0x44) = (u16) (*(u16 *)((u8 *)arg0 + 0x44) | 0x201);
-        temp_lo_2 = *(s16 *)((u8 *)temp_v0 + 2) * *(s16 *)(arg0 + 0x38);
-        *(s32 *)((u8 *)arg0 + 0x14) = 0xC000F;
-        *(s8 *)((u8 *)arg0 + 0x42) = temp_lo_2;
-        *(s8 *)((u8 *)arg0 + 0x41) = temp_lo_2;
-        *(s8 *)((u8 *)arg0 + 0x40) = temp_lo_2;
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->colorLimit) {
+        ((Game1944C0MovingEffect *)arg0)->callback = 0x15;
+        ((Game1944C0MovingEffect *)arg0)->flags |= 0x201;
+        temp_lo_2 = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->colorRate;
+        ((Game1944C0MovingEffect *)arg0)->unk_14 = 0xC000F;
+        ((Game1944C0MovingEffect *)arg0)->env2 = temp_lo_2;
+        ((Game1944C0MovingEffect *)arg0)->env1 = temp_lo_2;
+        ((Game1944C0MovingEffect *)arg0)->env0 = temp_lo_2;
     }
 }
 
 void func_151A787C(u8 *arg0) {
     u8 temp_lo_2;
-    u8 *temp_v0 = arg0 + 0x50;
+    Game1D0840SparkFade *temp_v0 = (Game1D0840SparkFade *)((Game1944C0MovingEffect *)arg0 + 1);
 
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)((u8 *)arg0 + 0x54)) {
-        *(s8 *)((u8 *)arg0 + 0x3F) = (s8) (*(s16 *)((u8 *)arg0 + 0x56) * *(s16 *)(arg0 + 0x38));
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->alphaLimit) {
+        ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->alphaRate;
     }
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)((u8 *)temp_v0 + 8)) {
-        s16 temp_lo = *(s16 *)((u8 *)temp_v0 + 0xA) * D_800BE9E4;
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->sizeLimit) {
+        s16 temp_lo = temp_v0->sizeRate * D_800BE9E4;
 
-        *(s16 *)((u8 *)arg0 + 0x34) = (s16) (*(s16 *)((u8 *)arg0 + 0x34) + temp_lo);
-        *(s16 *)((u8 *)arg0 + 0x36) = (s16) (*(s16 *)((u8 *)arg0 + 0x36) + temp_lo);
+        ((Game1944C0MovingEffect *)arg0)->scaleX += temp_lo;
+        ((Game1944C0MovingEffect *)arg0)->scaleY += temp_lo;
     }
-    temp_lo_2 = *(s16 *)((u8 *)temp_v0 + 2) * *(s16 *)(arg0 + 0x38);
-    *(s8 *)((u8 *)arg0 + 0x42) = temp_lo_2;
-    *(s8 *)((u8 *)arg0 + 0x41) = temp_lo_2;
-    *(s8 *)((u8 *)arg0 + 0x40) = temp_lo_2;
+    temp_lo_2 = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->colorRate;
+    ((Game1944C0MovingEffect *)arg0)->env2 = temp_lo_2;
+    ((Game1944C0MovingEffect *)arg0)->env1 = temp_lo_2;
+    ((Game1944C0MovingEffect *)arg0)->env0 = temp_lo_2;
 }
 
 void func_151A7908(ModelEffect *arg0) {

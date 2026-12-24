@@ -17,7 +17,7 @@ void func_15012370(void) {
 
     i = 0;
     if (D_80082FA0 >= 0) {
-        foo = D_80096560;
+        foo = 20000.0f;
         do {
             func_151EF954(&D_800DCC10[i],
                     -(D_800BE628[i].width * 0.5f),

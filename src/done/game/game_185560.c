@@ -40,16 +40,14 @@ void func_15158A20(struct Game185560RenderActor *);
 void *func_151580B0(void *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4, u8 arg5, s32 arg6);
 
 void *func_10022EC0(void *, const void *, u32);
-s32 func_1515D480(s32);
+void *func_1515D480(s32);
 
 void *func_151580B0(void *arg0, s32 arg1, s32 arg2, u8 arg3,
                     s32 arg4, u8 arg5, s32 arg6) {
     s32 var_a0;
     s32 var_s1;
-    void *temp_v0;
-    u8 *var_s0;
+    Game185560RenderActor *temp_v0;
 
-    var_s0 = arg0;
     if (arg3) {
         var_a0 = 0x55;
     } else {
@@ -59,31 +57,19 @@ void *func_151580B0(void *arg0, s32 arg1, s32 arg2, u8 arg3,
     if (temp_v0 == 0) {
         return 0;
     }
-    func_10022EC0((u8 *)temp_v0 + 0x10, var_s0, 0x44);
-    *(s32 *)((u8 *)temp_v0 + 0xD8) = arg1;
-    *(s32 *)((u8 *)temp_v0 + 0xF4) = arg2;
-    *(s8 *)((u8 *)temp_v0 + 0xDC) = 0;
-    var_s1 = 0;
-    var_s0 = temp_v0;
-clear_slot:
-    var_s1++;
-    var_s0 += 4;
-    *(s32 *)(var_s0 + 0xDC) = 0;
-    if (var_s1 < 4) {
-        goto clear_slot;
+    func_10022EC0(&temp_v0->flags, arg0, 0x44);
+    temp_v0->attachments.maxLights = arg1;
+    temp_v0->attachments.mask = arg2;
+    temp_v0->attachments.count = 0;
+    for (var_s1 = 0; var_s1 < 4; var_s1++) {
+        temp_v0->attachments.lights[var_s1] = NULL;
     }
-    *(void **)((u8 *)temp_v0 + 0xF0) = 0;
+    temp_v0->attachments.ambient = 0;
     if (arg1 != 0) {
-        var_s1 = 0;
-        var_s0 = temp_v0;
-        if (D_80082FA0 >= 0) {
-            do {
-                *(s32 *)((u8 *)var_s0 + 0xE0) = func_1515D480(arg1);
-                var_s1++;
-                var_s0 = (u8 *)var_s0 + 4;
-            } while (D_80082FA0 >= var_s1);
+        for (var_s1 = 0; var_s1 <= D_80082FA0; var_s1++) {
+            temp_v0->attachments.lights[var_s1] = func_1515D480(arg1);
         }
-        *(void **)((u8 *)temp_v0 + 0xF0) = func_1515D440();
+        temp_v0->attachments.ambient = func_1515D440();
     }
     return temp_v0;
 }
@@ -123,7 +109,6 @@ typedef struct Game185560Command {
 } Game185560Command;
 
 typedef s32 (*Game185560DrawCallback)(void *, Game185560RenderActor *);
-extern Game185560DrawCallback D_8008AE0C[];
 s32 *func_15142B7C(s32 *, s32, s32);
 void *func_15142C10(void *, s32, s32, s32, s32, u8 *);
 void *func_15142CF0(void *, s32, s32, s32, s32, s32, s32, u8 *);
@@ -332,23 +317,25 @@ s32 func_15158AFC(Game185560RenderActor *arg0) {
     }
     return 1;
 }
-void func_15158B3C(void *arg0, void *arg1, u8 arg2) {
+void func_15158B3C(Game185560RenderActor *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)((u8 *)arg0 + 0x40)) {
-            *(s32 *)((u8 *)arg0 + 0x40) = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)arg0 + 0x44) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)((u8 *)arg0 + 0x40)) {
-            u8 *dst = arg0;
+        if (arg0->owner == arg1->subject.object) {
+            arg0->owner = arg1->unk_04.object;
+            arg0->generation = arg1->unk_09;
+        } else if (arg0->owner == arg1->unk_04.object) {
+            // RULE-EXCEPTION: copy, after sb $t0,68($a0) the ROM leaves by a branch of its own, with a nop in its delay slot; with
+            // arg0 the store moves into that slot
+            Game185560RenderActor *dst = arg0;
 
-            *(s32 *)(dst + 0x40) = *(s32 *)arg1;
-            *(u8 *)(dst + 0x44) = *(u8 *)((u8 *)arg1 + 8);
+            dst->owner = arg1->subject.object;
+            dst->generation = arg1->unk_08;
         }
     } else if (arg2 == 0) {
-        s32 id = *(s32 *)arg1;
+        void *id = arg1->subject.object;
 
-        if ((id == *(s32 *)((u8 *)arg0 + 0x40)) || (*(u8 *)((u8 *)arg0 + 0x44) == *(u8 *)((u8 *)arg1 + 4))) {
-            *(s32 *)((u8 *)arg0 + 0x40) = 0;
-            *(u8 *)((u8 *)arg0 + 0x44) = 0;
+        if ((id == arg0->owner) || (arg1->unk_04.key == arg0->generation)) {
+            arg0->owner = NULL;
+            arg0->generation = 0;
         }
     }
 }

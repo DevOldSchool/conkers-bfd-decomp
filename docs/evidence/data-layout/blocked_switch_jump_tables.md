@@ -72,3 +72,9 @@ other FP registers: eleven words differ from `0x15031F00` on. `progress / 120.0f
 gives a division and a shorter function. The order of the pool would allow the
 literal (the word stands between the table of `func_15031C14` and the first table
 of `func_15031FC8`, and `func_15031E7C` stands between those two functions).
+
+Later on 2026-12-24 `func_15031E7C` got a form that keeps the ROM's code with the literal: `animationTime` is read
+from the object in both comparisons and in the product, without a local ([form](game_rodata_extern_float_literals.md#words-that-needed-another-source-form)). The word stands directly after the
+table of `func_15031C14`, so the object's `.rodata` is one piece equal to the ROM at `0x80096F40`-`0x80097B6C`,
+0xC2C bytes of payload. The unit has one whole placement and left the split tool; the object offsets and section
+names above are those of the split layout.

@@ -17,7 +17,7 @@ void func_150D4C2C(TrailEffect *arg0);
 
 void *func_1503195C(void *, s32, s32);
 s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3);
-s32 func_150D5124(u8 *, s32, u32 *, s32, s32 *, s32, u16 *);
+s32 func_150D5124(SoundSource *, s32, u32 *, s32, s32 *, s32, u16 *);
 
 typedef struct Game100810Link {
     struct127 *actor;
@@ -814,22 +814,23 @@ void func_150D4C2C(TrailEffect *arg0) {
     }
 }
 
-s32 func_150D4CC4(void *arg0) {
+s32 func_150D4CC4(FlareBeamEffect *arg0) {
+    Game100810EffectLink *link = (Game100810EffectLink *)(arg0 + 1);
     f32 temp_fv0;
-    void *temp_v1;
+    Game16DC80Inner *flare;
 
-    temp_v1 = (u8 *)arg0 + 0x110;
-    *(s16 *)((u8 *)arg0 + 0x170) =
-        (s16)(*(s16 *)((u8 *)arg0 + 0x170) - D_800BE9E4);
-    if (*(s16 *)((u8 *)arg0 + 0x170) < 0) {
-        *(s8 *)((u8 *)arg0 + 0x18) =
+    flare = &arg0->flare;
+    link->timer =
+        (s16)(link->timer - D_800BE9E4);
+    if (link->timer < 0) {
+        arg0->beam.texture =
             (s8)D_800A09C0[func_150ADA20() & 3];
-        *(s16 *)((u8 *)arg0 + 0x170) =
+        link->timer =
             (s16)((func_150ADA20() & 7) + 3);
     }
-    temp_fv0 = *(f32 *)((u8 *)temp_v1 + 0x48);
-    *(f32 *)((u8 *)temp_v1 + 0x48) +=
-        (*(f32 *)((u8 *)arg0 + 0x174) - temp_fv0) * 0.65000004f;
+    temp_fv0 = flare->size;
+    flare->size +=
+        (link->scale - temp_fv0) * 0.65000004f;
     return 1;
 }
 
@@ -916,19 +917,19 @@ void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 arg4) {
 
 void func_100111C8(u16);
 
-s32 func_150D5124(u8 *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s32 arg5, u16 *arg6) {
+s32 func_150D5124(SoundSource *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s32 arg5, u16 *arg6) {
     s32 target = 0;
     s32 pitch = 0;
-    u8 *state;
+    Game100810Link *state;
     s32 level;
     s32 currentPitch;
     struct127 *owner;
 
-    state = *(u8 **)(arg0 + 0x18);
-    level = *(s32 *)(arg0 + 0xC);
+    state = arg0->owner;
+    level = arg0->value;
     currentPitch = *arg4;
-    if ((*(s32 *)(arg0 + 0x1C)) == 0x5B3) {
-        owner = *(struct127 **)state;
+    if (arg0->key == 0x5B3) {
+        owner = state->actor;
         if (owner != 0) {
             target = owner->heightAboveGround * 25.0f;
             if (target > 5000) {
@@ -941,9 +942,9 @@ s32 func_150D5124(u8 *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s32 arg5, 
                 pitch = 1000;
             }
         }
-        if (state[5] == 2) {
+        if (state->active == 2) {
             target += 7000;
-        } else if (state[5] == 1) {
+        } else if (state->active == 1) {
             target += 7000;
             pitch = 400;
         } else {
@@ -952,19 +953,19 @@ s32 func_150D5124(u8 *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s32 arg5, 
                 level = target;
             }
         }
-    } else if ((*(s32 *)(arg0 + 0x1C)) == 0x5BC) {
+    } else if (arg0->key == 0x5BC) {
         target = 24000;
-        if (state[5] == 0) {
+        if (state->active == 0) {
             level = 24000;
         } else {
             target = 400;
         }
-    } else if ((*(s32 *)(arg0 + 0x1C)) == 0x5B4) {
-        if (state[5] == 0) {
+    } else if (arg0->key == 0x5B4) {
+        if (state->active == 0) {
             target = 16000;
             pitch = 400;
             level = 16000;
-        } else if (state[5] == 1 || D_8008FD8C >= 5) {
+        } else if (state->active == 1 || D_8008FD8C >= 5) {
             target = 12000;
         } else {
             pitch = 400;
@@ -999,24 +1000,24 @@ s32 func_150D5124(u8 *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s32 arg5, 
     if (level < 500) {
         level = 0;
     } else if (*arg6 == 0) {
-        *(s16 *)arg0 = (*(s32 *)(arg0 + 0x1C));
-        *arg6 = (*(s32 *)(arg0 + 0x1C));
+        arg0->unk_00 = arg0->key;
+        *arg6 = arg0->key;
     }
-    *(s16 *)(arg0 + 2) = (s32)*(f32 *)(*(u8 **)state + 0x14);
-    *(s16 *)(arg0 + 4) = (s32)*(f32 *)(*(u8 **)state + 0x18);
-    *(s16 *)(arg0 + 6) = (s32)*(f32 *)(*(u8 **)state + 0x1C);
+    arg0->x = (s32)state->actor->x_position;
+    arg0->y = (s32)state->actor->y_position;
+    arg0->z = (s32)state->actor->z_position;
     if (D_800C35EA[0] == 1) {
-        *(s32 *)(arg0 + 0xC) = level >> 1;
+        arg0->value = level >> 1;
         *arg2 >>= 1;
     } else {
-        *(s32 *)(arg0 + 0xC) = level;
+        arg0->value = level;
     }
-    *(s16 *)(arg0 + 0x20) = currentPitch;
+    arg0->cents = currentPitch;
     *arg4 = (s16)currentPitch;
     if (*arg2 == 0) {
-        if (*(u16 *)(arg0 + 0x24) != 0) {
-            func_100111C8(*(u16 *)(arg0 + 0x24));
-            *(u16 *)(arg0 + 0x24) = 0;
+        if (arg0->handle != 0) {
+            func_100111C8(arg0->handle);
+            arg0->handle = 0;
         }
         *arg6 = 0;
     }

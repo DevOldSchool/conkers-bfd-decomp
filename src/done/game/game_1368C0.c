@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1368C0.c
@@ -83,7 +84,7 @@ typedef struct Game1368C0Spawn9410 {
 
 void *func_15109410(struct127 *arg0, s16 arg1, s8 arg2, s8 arg3,
                    f32 arg4, s32 arg5, u8 arg6, s32 arg7) {
-    u8 *result;
+    TimedEffect *result;
     Game1368C0Spawn9410 spawn;
     s16 type;
     s32 enabled;
@@ -107,7 +108,7 @@ void *func_15109410(struct127 *arg0, s16 arg1, s8 arg2, s8 arg3,
     result = func_15149130(type, -1, 0x1A, -1, enabled, 0x1A,
                           arg5 + 0x14, arg6, arg7);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &spawn, 0x14U);
+        func_10022EC0(result + 1, &spawn, 0x14U);
     }
     return result;
 }
@@ -460,7 +461,7 @@ typedef struct Game1368C0Spawn {
 
 s32 func_15109ED4(s32 arg0, s16 arg1, s8 arg2, s8 arg3,
                    f32 arg4, s32 arg5, u8 arg6, s32 arg7) {
-    void *value;
+    TimedEffect *value;
     Game1368C0Spawn spawn;
     s16 var_a0;
     u8 enabled;
@@ -484,7 +485,7 @@ s32 func_15109ED4(s32 arg0, s16 arg1, s8 arg2, s8 arg3,
     value = func_15149130(var_a0, -1, 0x1B, -1, enabled,
                              0x1B, (s32)((u32)arg5 + 0x10U), arg6, arg7);
     if (value != 0) {
-        func_10022EC0((u8 *)value + 0x28, &spawn, 0x10);
+        func_10022EC0(value + 1, &spawn, 0x10);
     }
     /* Preserve the existing s32 return ABI for the target pointer bits. */
     return (s32)value;
@@ -560,7 +561,7 @@ void func_15109FB8(Game1368C0Owner9FB8 *arg0) {
 }
 
 typedef struct Game1368C0Locals {
-    void *source;
+    struct127 *source;
     u8 type;
     u8 pad5[3];
     f32 zero;
@@ -570,7 +571,7 @@ typedef struct Game1368C0Locals {
 } Game1368C0Locals;
 
 void *func_1510A344(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
-    u8 *value;
+    TimedEffect *value;
     struct {
         void *source;
         u8 type;
@@ -590,14 +591,14 @@ void *func_1510A344(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     locals.value_2 = 0.822f;
     value = func_15149130(arg1, -1, 0x1C, -1, 1, 0x1C, 0x14, arg2, arg3);
     if (value != 0) {
-        func_10022EC0((u8 *) value + 0x28, &locals.source, 0x14);
+        func_10022EC0(value + 1, &locals.source, 0x14);
     }
     return value;
 }
 
 void func_1510A40C(TimedEffect *arg0) {
     Game1368C0Locals *state;
-    u8 *source;
+    struct127 *source;
     Vec3f origins[2];
     Vec3f directions[2];
     s32 transform;
@@ -605,18 +606,18 @@ void func_1510A40C(TimedEffect *arg0) {
     f32 extra;
     u8 index;
     f32 speed;
-    void *created;
+    SpriteEffect *created;
     Game1368C0EmitterSpawn *packet;
 
     state = (Game1368C0Locals *)(arg0 + 1);
     source = state->source;
-    if (*(s32 *)source == 0 || state->type != source[0x3B]) {
+    if (source->interaction_state == 0 || source->unique_id != state->type) {
         arg0->timer = -1;
         return;
     }
     state->zero += (state->value_1 + func_150ADA68() * state->value_2) * D_800BE9A4;
-    if (state->zero > 1.0f && *(s32 *)(source + 0x1D4) != 0) {
-        transform = *(s32 *)(source + 0x1D4) + 0x240;
+    if (state->zero > 1.0f && source->jointMatrices != NULL) {
+        transform = (s32)((f32 (*)[4][4])source->jointMatrices)[9];
         func_15143134(&D_800A2604.x, &origins[0].x, transform);
         func_15143134(&D_800A2610.x, &origins[1].x, transform);
         func_15143134(&D_800A261C.x, &directions[0].x, transform);
@@ -680,7 +681,7 @@ void func_1510A40C(TimedEffect *arg0) {
             spawn.field50 = directions[index].z * speed;
             created = func_15130374((s32)packet, 1, 4, arg0->unk_0C, arg0->link.group);
             if (created != NULL) {
-                func_10022EC0((u8 *)created + 0xA8, &extra, 4);
+                func_10022EC0(created + 1, &extra, 4);
             }
             state->zero -= 1.0f;
         } while (state->zero > 1.0f);

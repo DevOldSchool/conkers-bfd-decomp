@@ -5220,7 +5220,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine, likely rather than proven: eight 64-bit sd $zero stores clear a table of 16-bit fields, which IDO emits only at -mips3 and no GAME unit is built that way; C at -mips3 differs in 6 of 14 words (constant in $v0, not $t0, and a different store order).",
+        "reason": "Reviewed handwritten routine, likely rather than proven: eight 64-bit sd $zero stores clear a table of 16-bit fields, which IDO emits only at -mips3 and no GAME unit is built that way; C at -mips3 differs in 5 of 14 words at best, with IDO (constant in $v0, not $t0, and a different store order) and with GCC 2.7.2 (constant in $v0 only).",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -7356,7 +7356,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine, likely rather than proven, on 64-bit integer instructions alone: 11 ld/dsll32/dsrl-class operations, which IDO emits only at -mips3; it rewrites $a0-$a2 in place with no temporaries, C at -mips3 differs in 15 of 18 words at best, and func_150ADAF0 keeps $t2 live across its call.",
+        "reason": "Reviewed handwritten routine, likely rather than proven, on 64-bit integer instructions alone: 11 ld/dsll32/dsrl-class operations, which IDO emits only at -mips3; it rewrites $a0-$a2 in place with no temporaries, IDO C at -mips3 differs in 15 of 18 words at best, plain C with GCC 2.7.2 at -mips3 in 8 (registers only), and GNU C matches only with its three variables bound to named registers; func_150ADAF0 keeps $t2 live across its call.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -93732,7 +93732,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine, likely rather than proven: one absolute j loop back-edge to 0x150A67D0 at 0x150A6804, which IDO never emits at any option set but GCC does; no compiler-independent marker. It reads the globals func_150183D0 sets up and repeats its bit-walk loop.",
+        "reason": "Reviewed handwritten routine, likely rather than proven: one absolute j loop back-edge to 0x150A67D0 at 0x150A6804, which IDO never emits at any option set but GCC does; no compiler-independent marker. It reads the globals func_150183D0 sets up and shares the last eight instructions of its bit-walk loop, registers and jump target aside.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -93996,7 +93996,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine, likely rather than proven: eight 64-bit sd $zero stores clear a table of 16-bit fields, which IDO emits only at -mips3, and integer results are written back into $a1-$a3 with $t0-$t3 used and $t6-$t9 unnamed; C at -mips3 differs in 28 of 37 words.",
+        "reason": "Reviewed handwritten routine, likely rather than proven: eight 64-bit sd $zero stores clear a table of 16-bit fields, which IDO emits only at -mips3, and integer results are written back into $a1-$a3 with $t0-$t3 used and $t6-$t9 unnamed; C at -mips3 differs in 28 of 37 words at best with IDO and in 25 with GCC 2.7.2 through IDO's assembler.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },

@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
  */
 
-void func_1505E0C4(struct127 *, u16 *, u8 *, s32, s32, s32, s32,
+void func_1505E0C4(struct127 *, AnimationRoute *, struct197 *, s32, s32, s32, s32,
                    f32, f32, f32, f32, s32);
 
 void *func_10003C40(s32, s32, s32, s32);
@@ -52,7 +52,7 @@ void func_1503F4B0(AttachedModel *arg0) {
 
 void func_1503F5B8(AttachedModel *arg0, s32 arg1, s32 arg2, f32 arg3,
                    f32 arg4, s32 arg5) {
-    func_1505E0C4(0, 0, (u8 *)arg0, 0, arg1, arg2, arg0->animationSet, arg3,
+    func_1505E0C4(0, 0, &arg0->animation, 0, arg1, arg2, arg0->animationSet, arg3,
                   arg4, 0.0f, 0.0f, arg5);
 }
 void func_100226F0(void *, s32);

@@ -212,7 +212,7 @@ void func_150F706C(Game124260Root *arg0) {
                 ((Game124260Child *)state->children[1])->mode = 3;
                 return;
             }
-            if (func_1506196C(*(u8 **)state->pad10, 0) < 255) {
+            if (func_1506196C(*(struct127 **)state->pad10, 0) < 255) {
                 ((Game124260Child *)state->children[0])->mode = -1;
                 ((Game124260Child *)state->children[1])->mode = 3;
                 return;

@@ -126,11 +126,6 @@ void func_151BE6A0(void *arg0) {
     func_151BE644(arg0);
     func_1513CAA0(arg0);
 }
-typedef struct Game1EB6C0Choices {
-    s32 values[4];
-} Game1EB6C0Choices;
-
-extern const Game1EB6C0Choices D_800AA7A8;
 
 s32 func_151BE6CC(void *arg0) {
     f32 current;

@@ -800,7 +800,7 @@ void func_1515F850(s32 arg0, s32 arg1) {
     temp_fa1 = (temp_fv0 * 29.5f) + 127.5f;
     temp_ft4 = (temp_fv0 * 71.0f) + 109.0f;
     temp_ft5 = (temp_fv0 * 26.0f) + 26.0f;
-    D_800DCDA0 += D_800A6530 * D_800BE9A4;
+    D_800DCDA0 += 0.071f * D_800BE9A4;
     D_800DCDA0 = func_15144B68(D_800DCDA0);
     if (temp_fa1 != D_800DCD94) {
         D_800DCD94 += (temp_fa1 - D_800DCD94) * 0.5f;
@@ -872,7 +872,7 @@ void func_1515FC60(struct127 *arg0, struct178 *arg1) {
 
     if (arg0->extension != 0 && arg0->extension->deathStage == 0) {
         if (arg1->unk_1C.w != 0) {
-            scaled = (f32)arg1->unk_1C.w * D_800A6534;
+            scaled = (f32)arg1->unk_1C.w * 0.01f;
             distance = func_150AD960(arg1->x, arg1->z,
                                      (s32)arg0->x_position,
                                      (s32)arg0->z_position);

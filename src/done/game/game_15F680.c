@@ -85,10 +85,6 @@ void func_15142838(s32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 typedef s32 (*Game15F680Update)(Game15F680TransformState *);
 typedef void (*Game15F680Cleanup)(Game15F680TransformState *);
-extern Game15F680Update D_800898B0[];
-extern Game15F680Update D_80089914[];
-extern Game15F680Update D_80089988[];
-extern Game15F680Cleanup D_8008997C[];
 s32 func_1514672C(f32 *);
 
 void func_151321D0(Game15F680TransformState *arg0) {
@@ -420,7 +416,6 @@ s32 *func_15142B7C(s32 *, s32, s32);
 void *func_15142C10(void *, s32, s32, s32, s32, u8 *);
 s32 func_151462C8(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
 typedef s32 *(*Game15F680Draw)(s32 *, Game15F680TransformState *, s32);
-extern Game15F680Draw D_800899A4[];
 
 typedef struct Game15F680Command {
     u32 w0;
@@ -494,96 +489,96 @@ typedef struct {
     u8 pad19E[0x192];
 } Game15F680Probe;
 
-s32 func_15132DDC(Game15F680TransformState *arg0) {
+s32 func_15132DDC(ModelEffect *arg0) {
     Vec3f prior;
     Vec3f test;
     Game15F680Probe probe;
     f32 speed;
 
-    if (arg0->flags60 & 7) {
-        func_10022EC0(&prior, &arg0->field38, 0xC);
+    if (arg0->flags & 7) {
+        func_10022EC0(&prior, &arg0->position, 0xC);
     }
-    if (arg0->flags60 & 8) {
-        *(f32 *)((u8 *)arg0 + 0x48) += *(f32 *)((u8 *)arg0 + 0x5C) * D_800BE9A4;
+    if (arg0->flags & 8) {
+        arg0->velocity.y += arg0->gravity * D_800BE9A4;
     }
-    if (arg0->flags60 & 0x20) {
-        arg0->field38 += *(f32 *)((u8 *)arg0 + 0x44) * D_800BE9A4;
-        arg0->field3C += *(f32 *)((u8 *)arg0 + 0x48) * D_800BE9A4;
-        arg0->field40 += *(f32 *)((u8 *)arg0 + 0x4C) * D_800BE9A4;
+    if (arg0->flags & 0x20) {
+        arg0->position.x += arg0->velocity.x * D_800BE9A4;
+        arg0->position.y += arg0->velocity.y * D_800BE9A4;
+        arg0->position.z += arg0->velocity.z * D_800BE9A4;
     }
-    if (arg0->flags60 & 0x40) {
-        arg0->field20 += arg0->field50 * D_800BE9A4;
-        arg0->field24 += arg0->field54 * D_800BE9A4;
-        arg0->field28 += arg0->field58 * D_800BE9A4;
+    if (arg0->flags & 0x40) {
+        arg0->rotation.x += arg0->rotationSpeed.x * D_800BE9A4;
+        arg0->rotation.y += arg0->rotationSpeed.y * D_800BE9A4;
+        arg0->rotation.z += arg0->rotationSpeed.z * D_800BE9A4;
     }
-    if (arg0->flags60 & 7) {
-        test.x = arg0->field38;
+    if (arg0->flags & 7) {
+        test.x = arg0->position.x;
         test.y = prior.y;
-        test.z = arg0->field40;
-        if (func_15046C80(&test.x, 0, arg0->field3C - arg0->field10, (u8 *)arg0 + 0x110) != 0) {
-            if (((u8 *)arg0)[0x12D] == 1 || (((u8 *)arg0)[0x12D] == 2 && (((u8 *)arg0)[0x12C] & 1))) {
-                arg0->flags148 |= 1;
-                if (arg0->flags60 & 0x10) {
-                    speed = sqrtf(*(f32 *)((u8 *)arg0 + 0x4C) * *(f32 *)((u8 *)arg0 + 0x4C) + (*(f32 *)((u8 *)arg0 + 0x48) * *(f32 *)((u8 *)arg0 + 0x48) + *(f32 *)((u8 *)arg0 + 0x44) * *(f32 *)((u8 *)arg0 + 0x44)));
+        test.z = arg0->position.z;
+        if (func_15046C80(&test.x, 0, arg0->position.y - arg0->unk_10, &arg0->ground) != 0) {
+            if (arg0->ground.active == 1 || (arg0->ground.active == 2 && (arg0->ground.flags & 1))) {
+                arg0->unk_148 |= 1;
+                if (arg0->flags & 0x10) {
+                    speed = sqrtf(arg0->velocity.x * arg0->velocity.x + arg0->velocity.y * arg0->velocity.y + arg0->velocity.z * arg0->velocity.z);
                     if (speed > 1.0f) {
-                        arg0->flags148 |= 8;
-                        *(f32 *)((u8 *)arg0 + 0x140) = speed;
-                        arg0->field144 = 1.0f / speed;
+                        arg0->unk_148 |= 8;
+                        arg0->unk_140 = speed;
+                        arg0->unk_144 = 1.0f / speed;
                     }
                 }
-                if (((u8 *)arg0)[0x73] != 0 &&
-                    D_80089934[((u8 *)arg0)[0x73]](arg0, prior.x, prior.y, prior.z,
-                                                   *(f32 *)((u8 *)arg0 + 0x110), (u8 *)arg0 + 0x114) == 0) {
+                if (arg0->unk_73 != 0 &&
+                    D_80089934[arg0->unk_73](arg0, prior.x, prior.y, prior.z,
+                                                   arg0->ground.height, arg0->ground.points) == 0) {
                     return 0;
                 }
-                if (arg0->flags60 & 0x10) {
-                    func_10022EC0((u8 *)arg0 + 0x134, &arg0->field38, 0xC);
+                if (arg0->flags & 0x10) {
+                    func_10022EC0(&arg0->origin, &arg0->position, 0xC);
                 }
             }
-            if (((u8 *)arg0)[0x12D] == 3) {
-                arg0->flags148 |= 2;
-                if (((u8 *)arg0)[0x74] != 0 &&
-                    D_80089970[((u8 *)arg0)[0x74]](arg0, prior.x, prior.y, prior.z,
-                                                   *(f32 *)((u8 *)arg0 + 0x110)) == 0) {
+            if (arg0->ground.active == 3) {
+                arg0->unk_148 |= 2;
+                if (arg0->unk_74 != 0 &&
+                    D_80089970[arg0->unk_74](arg0, prior.x, prior.y, prior.z,
+                                                   arg0->ground.height) == 0) {
                     return 0;
                 }
             }
         }
-        if (arg0->flags60 & 4) {
+        if (arg0->flags & 4) {
             probe.type = 4;
-            probe.pos.x = arg0->field38;
-            probe.pos.y = arg0->field3C;
-            probe.pos.z = arg0->field40;
+            probe.pos.x = arg0->position.x;
+            probe.pos.y = arg0->position.y;
+            probe.pos.z = arg0->position.z;
             probe.field188 = 0;
-            probe.surface = *(Game15F680Surface *)((u8 *)arg0 + 0x114);
+            probe.surface = *(Game15F680Surface *)arg0->ground.points;
             probe.scale28 = 1.0f;
             probe.scale14C = 1.0f;
-            probe.heightE4 = arg0->field10;
+            probe.heightE4 = arg0->unk_10;
             probe.scale150 = 1.0f;
-            probe.heightE6 = arg0->field10;
-            if (((u8 *)arg0)[0x12C] & 2) {
-                probe.floor180 = *(f32 *)((u8 *)arg0 + 0x110);
+            probe.heightE6 = arg0->unk_10;
+            if (arg0->ground.flags & 2) {
+                probe.floor180 = arg0->ground.height;
             } else {
                 probe.floor180 = -10000.0f;
             }
             probe.fieldF8 = 0;
             if (func_15044380(prior.x, prior.y, prior.z, &probe, 0, 0) != 0) {
-                arg0->flags148 |= 4;
-                if (arg0->flags60 & 0x10) {
-                    speed = sqrtf(*(f32 *)((u8 *)arg0 + 0x4C) * *(f32 *)((u8 *)arg0 + 0x4C) + (*(f32 *)((u8 *)arg0 + 0x48) * *(f32 *)((u8 *)arg0 + 0x48) + *(f32 *)((u8 *)arg0 + 0x44) * *(f32 *)((u8 *)arg0 + 0x44)));
+                arg0->unk_148 |= 4;
+                if (arg0->flags & 0x10) {
+                    speed = sqrtf(arg0->velocity.x * arg0->velocity.x + arg0->velocity.y * arg0->velocity.y + arg0->velocity.z * arg0->velocity.z);
                     if (speed > 1.0f) {
-                        arg0->flags148 |= 0x10;
-                        *(f32 *)((u8 *)arg0 + 0x140) = speed;
-                        arg0->field144 = 1.0f / speed;
-                        arg0->angle14A = func_150484A0(probe.pos.x - arg0->field38, probe.pos.z - arg0->field40) * 40.743664f;
+                        arg0->unk_148 |= 0x10;
+                        arg0->unk_140 = speed;
+                        arg0->unk_144 = 1.0f / speed;
+                        arg0->unk_14A = func_150484A0(probe.pos.x - arg0->position.x, probe.pos.z - arg0->position.z) * 40.743664f;
                     }
                 }
-                if (((u8 *)arg0)[0x75] != 0 &&
-                    D_80089974[((u8 *)arg0)[0x75]](arg0, &probe, prior.x, prior.y, prior.z) == 0) {
+                if (arg0->unk_75 != 0 &&
+                    D_80089974[arg0->unk_75](arg0, &probe, prior.x, prior.y, prior.z) == 0) {
                     return 0;
                 }
-                if (arg0->flags60 & 0x10) {
-                    func_10022EC0((u8 *)arg0 + 0x134, &arg0->field38, 0xC);
+                if (arg0->flags & 0x10) {
+                    func_10022EC0(&arg0->origin, &arg0->position, 0xC);
                 }
             }
         }
@@ -644,34 +639,35 @@ s32 func_15133510(void *arg0, Game15F680TransformState *arg1) {
 void func_151B9660(void *);
 typedef void (*Game15F680EventCallback)(void *, void *, u8);
 
-void func_15133588(void *arg0, void *arg1, u8 arg2) {
+void func_15133588(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game15F680EventCallback callback;
     s32 index;
 
-    if (arg2 == 0x1B && *(u16 *)((u8 *)arg0 + 0x66) == 0x22) {
+    if (arg2 == 0x1B && arg0->unk_66 == 0x22) {
         func_151B9660(arg0);
     }
     if (arg2 == 0x2D) {
-        s32 *ids = (s32 *)arg1;
-        s32 cur = ids[0];
+        // RULE-EXCEPTION: copy, a pointer local here puts index at 24(sp) (sw $v0,24($sp)); with arg1 it is at 28(sp)
+        EffectEvent *event = arg1;
+        struct127 *cur = event->subject.actor;
 
-        if (cur == *(s32 *)((u8 *)arg0 + 0x7C)) {
-            *(s32 *)((u8 *)arg0 + 0x7C) = ids[1];
-            *(u8 *)((u8 *)arg0 + 0x80) = ((u8 *)ids)[9];
-        } else if (ids[1] == *(s32 *)((u8 *)arg0 + 0x7C)) {
-            *(s32 *)((u8 *)arg0 + 0x7C) = cur;
-            *(u8 *)((u8 *)arg0 + 0x80) = ((u8 *)ids)[8];
+        if (cur == arg0->actor) {
+            arg0->actor = event->unk_04.actor;
+            arg0->actorKey = event->unk_09;
+        } else if (arg0->actor == event->unk_04.actor) {
+            arg0->actor = cur;
+            arg0->actorKey = event->unk_08;
         }
     } else if (arg2 == 0) {
-        s32 cur = *(s32 *)arg1;
+        struct127 *cur = arg1->subject.actor;
 
-        if (cur == *(s32 *)((u8 *)arg0 + 0x7C) ||
-            *(u8 *)((u8 *)arg0 + 0x80) == *(u8 *)((u8 *)arg1 + 4)) {
-            *(s32 *)((u8 *)arg0 + 0x7C) = 0;
-            *(u8 *)((u8 *)arg0 + 0x80) = 0;
+        if (cur == arg0->actor ||
+            arg1->unk_04.key == arg0->actorKey) {
+            arg0->actor = 0;
+            arg0->actorKey = 0;
         }
     }
-    index = (*(s32 *)((u8 *)arg0 + 0x60) & 0x100) ? *(u8 *)((u8 *)arg0 + 0x68) : 0;
+    index = (arg0->flags & 0x100) ? arg0->callbackSet : 0;
     callback = D_800899F8[index];
     if (callback != 0) {
         callback(arg0, arg1, arg2);
@@ -708,19 +704,19 @@ s32 func_15133760(s32 arg0, Game15F680TransformState *arg1) {
     return 1;
 }
 
-s32 func_151337C0(void *arg0) {
+s32 func_151337C0(ModelEffect *arg0) {
     f32 *rate = &D_800BE9A4;
 
-    *(f32 *)((u8 *)arg0 + 0x38) += *(f32 *)((u8 *)arg0 + 0x44) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x3C) += (*(f32 *)((u8 *)arg0 + 0x48) * *rate) + (*(f32 *)((u8 *)arg0 + 0x5C) * *rate * *rate * 0.5f);
-    *(f32 *)((u8 *)arg0 + 0x40) += *(f32 *)((u8 *)arg0 + 0x4C) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x48) += *(f32 *)((u8 *)arg0 + 0x5C) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x20) += *(f32 *)((u8 *)arg0 + 0x50) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x24) += *(f32 *)((u8 *)arg0 + 0x54) * *rate;
-    *(f32 *)((u8 *)arg0 + 0x28) += *(f32 *)((u8 *)arg0 + 0x58) * *rate;
+    arg0->position.x += arg0->velocity.x * *rate;
+    arg0->position.y += (arg0->velocity.y * *rate) + (arg0->gravity * *rate * *rate * 0.5f);
+    arg0->position.z += arg0->velocity.z * *rate;
+    arg0->velocity.y += arg0->gravity * *rate;
+    arg0->rotation.x += arg0->rotationSpeed.x * *rate;
+    arg0->rotation.y += arg0->rotationSpeed.y * *rate;
+    arg0->rotation.z += arg0->rotationSpeed.z * *rate;
     return 1;
 }
-s32 func_151337C0(void *);
+s32 func_151337C0(ModelEffect *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 typedef s32 (*Game15F680MotionCallback)(void *, f32, f32, f32, f32, void *);
 
@@ -733,7 +729,7 @@ s8 func_15133894(Game15F680TransformState *state) {
 
     result = 1;
     prior = *(Vec3f *)&state->field38;
-    func_151337C0(state);
+    func_151337C0((ModelEffect *)state);
     if ((state->flags60 & 1) && state->collide73 && (state->field3C < prior.y)) {
         test.x = state->field38;
         test.y = state->field10 + prior.y;
@@ -997,7 +993,7 @@ s32 func_150B36AC(void *, s32, s32, s32, f32);
 s32 func_151389A8(void *, s32, s32, s32, f32, s32);
 s32 func_15139578(void *, s32, s32, s32, f32, s32);
 s32 func_150C01DC(void *, s32, s32, s32, f32);
-s32 func_150C0648(void *, f32, f32, f32, f32, s32);
+s32 func_150C0648(ModelEffect *, f32, f32, f32, f32, s32);
 s32 func_150B8F44(void *, void *, f32, f32, f32);
 void func_151A7908(void *);
 void func_151B5FCC(ModelEffect *);

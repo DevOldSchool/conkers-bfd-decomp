@@ -199,3 +199,13 @@ func_150ADACC:
 D_800885B0:
     .word 0xAB8D9F77, 0x81280783
 .balign 16
+
+/* The unit's .rodata, 0x8009F740-0x8009F744 and padding to 0x8009F750. The code above loads
+ * the constant with lwc1 at one place. The integrated link checks that
+ * this section is 0x10 bytes. */
+.section .rodata
+.balign 4
+.globl D_8009F740
+D_8009F740:
+    .float 1.5259022e-05                        /* 1/65535, the scale of the random float; func_150ADA68 loads it at 0x150ADAB8. */
+.balign 16

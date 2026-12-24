@@ -7,6 +7,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
+/* Two tables that only game_1483E0 reads; they stand in one object with this unit's literals:
+ * docs/evidence/data-layout/game_142560_float_constants.md.
+ * D_800A2F70: a count, then that many pairs of a point's index and which of two neighbours it follows
+ * (func_1511B7D4). D_800A2F84: the three sound ids that func_1511C638 copies to a local. */
+const u8 D_800A2F70[17] = { 8, 0, 0, 1, 1, 2, 0, 3, 1, 4, 0, 5, 1, 6, 1, 7, 0 };
+const Game1483E0SoundSet D_800A2F84 = { { 0x2B6, 0x2BD, 0x2BE } };
+
 void func_151150B0(PlacedObject *arg0) {
 
 }

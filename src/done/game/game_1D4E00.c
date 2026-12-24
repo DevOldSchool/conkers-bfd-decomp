@@ -5,6 +5,7 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D4E00.c
@@ -71,8 +72,10 @@ void *func_151A7950(Game1D4E00Descriptor *arg0, s32 arg1, u8 arg2, s32 arg3) {
 f32 func_150ADA68(void);
 void func_151A8340(struct Game1D4E00Curve *, s16, s16, f32, s16);
 void func_151450B4(void *, void *, void *);
-extern s32 (*D_8008F940[])(Game1D4E00Curve *);
-extern s32 (*D_8008F948[])(Game1D4E00Curve *);
+typedef s32 (*Game1D4E00CurveCallback)(Game1D4E00Curve *);
+
+extern Game1D4E00CurveCallback D_8008F940[];
+extern Game1D4E00CurveCallback D_8008F948[];
 
 void func_151A7A90(void *arg0) {
     Game1D4E00Curve *self = arg0;
@@ -540,25 +543,25 @@ void func_151A8A78(void *arg0, void *arg1, u8 arg2) {
     s32 temp_a0;
     s32 temp_t6;
     s32 current_id;
-    void *temp_v0;
+    Game1D4E00OwnerData *temp_v0;
 
     temp_t6 = arg2;
-    temp_v0 = *(void **)((u8 *)arg0 + 0x60);
+    temp_v0 = ((Game1D4E00Beam *)arg0)->owner_data;
     if (temp_t6 == 0) {
-        current_id = *(s32 *)arg1;
-        if ((current_id == *(s32 *)temp_v0) || (*(u8 *)((u8 *)arg1 + 4) == *(u8 *)((u8 *)temp_v0 + 4))) {
+        current_id = ((EffectEvent *)arg1)->subject.address;
+        if ((current_id == (s32)temp_v0->owner) || (temp_v0->generation == ((EffectEvent *)arg1)->unk_04.key)) {
             func_1516972C(arg0);
         }
     } else if (temp_t6 == 0x2D) {
-        temp_a0 = *(s32 *)arg1;
-        if (temp_a0 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 9);
+        temp_a0 = ((EffectEvent *)arg1)->subject.address;
+        if (temp_a0 == (s32)temp_v0->owner) {
+            temp_v0->owner = ((EffectEvent *)arg1)->unk_04.object;
+            temp_v0->generation = ((EffectEvent *)arg1)->unk_09;
             return;
         }
-        if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = temp_a0;
-            *(u8 *)((u8 *)temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 8);
+        if ((s32)temp_v0->owner == ((EffectEvent *)arg1)->unk_04.address) {
+            temp_v0->owner = (void *)temp_a0;
+            temp_v0->generation = ((EffectEvent *)arg1)->unk_08;
         }
     }
 }
@@ -583,15 +586,15 @@ Gfx D_8008F930[] = {
     gsSPEndDisplayList(),
 };
 
-s32 (*D_8008F940[])(Game1D4E00Curve *) = {
+Game1D4E00CurveCallback D_8008F940[] = {
     (s32 (*)(Game1D4E00Curve *))func_150EFA4C,
     (s32 (*)(Game1D4E00Curve *))func_151A87F8,
 };
-s32 (*D_8008F948[])(Game1D4E00Curve *) = { NULL };
+Game1D4E00CurveCallback D_8008F948[] = { NULL };
 void (*D_8008F94C[])(s32) = { NULL, (void (*)(s32))func_150F0260, NULL };
 void (*D_8008F958[])(s32) = { NULL, (void (*)(s32))func_150F0280, NULL };
 void (*D_8008F964[])(void *, s32, u8) = {
     NULL,
-    func_150F07E4,
+    (Game1D4E00Callback)func_150F07E4,
     (Game1D4E00Callback)func_151A8A78,
 };

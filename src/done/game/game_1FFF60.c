@@ -48,7 +48,7 @@ void func_151D2B4C(s32 arg0) {
     }
 }
 void *func_10022EC0(void *, const void *, u32);
-void func_151D3308(void *);
+void func_151D3308(ListedParticleEffect *);
 
 void *func_151D2BA4(s32 arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
     ListedParticleEffect *temp_v0;
@@ -157,23 +157,23 @@ void func_151D2E5C(void *arg0, void *arg1, u8 arg2) {
     s32 message_id;
 
     if (arg2 == 0) {
-        temp_v0 = *(s32 *)((u8 *)arg0 + 0x10);
-        temp_v1 = *(s32 *)arg1;
-        owner_id = *(u8 *)((u8 *)arg0 + 0x14);
-        message_id = *(u8 *)((u8 *)arg1 + 4);
+        temp_v0 = (s32)((ListedParticleEffect *)arg0)->actor;
+        temp_v1 = ((EffectEvent *)arg1)->subject.address;
+        owner_id = ((ListedParticleEffect *)arg0)->actorKey;
+        message_id = ((EffectEvent *)arg1)->unk_04.key;
         if ((temp_v0 == temp_v1) || (message_id == owner_id)) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        temp_v0 = *(s32 *)arg1;
-        if (temp_v0 == *(s32 *)((u8 *)arg0 + 0x10)) {
-            *(s32 *)((u8 *)arg0 + 0x10) = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)arg0 + 0x14) = *(u8 *)((u8 *)arg1 + 9);
+        temp_v0 = ((EffectEvent *)arg1)->subject.address;
+        if (temp_v0 == (s32)((ListedParticleEffect *)arg0)->actor) {
+            ((ListedParticleEffect *)arg0)->actor = ((EffectEvent *)arg1)->unk_04.actor;
+            ((ListedParticleEffect *)arg0)->actorKey = ((EffectEvent *)arg1)->unk_09;
             return;
         }
-        if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)((u8 *)arg0 + 0x10)) {
-            *(s32 *)((u8 *)arg0 + 0x10) = temp_v0;
-            *(u8 *)((u8 *)arg0 + 0x14) = *(u8 *)((u8 *)arg1 + 8);
+        if ((s32)((ListedParticleEffect *)arg0)->actor == ((EffectEvent *)arg1)->unk_04.address) {
+            ((ListedParticleEffect *)arg0)->actor = (struct127 *)temp_v0;
+            ((ListedParticleEffect *)arg0)->actorKey = ((EffectEvent *)arg1)->unk_08;
         }
     }
 }
@@ -280,36 +280,36 @@ void func_151D324C(void *arg0, void *arg1, u8 arg2) {
 
         func_151D33FC(self, arg1);
     } else if (arg2 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)((u8 *)arg0 + 0x10)) {
-            *(s32 *)((u8 *)arg0 + 0x10) = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)arg0 + 0x14) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)((u8 *)arg0 + 0x10)) {
-            *(s32 *)((u8 *)arg0 + 0x10) = *(s32 *)arg1;
-            *(u8 *)((u8 *)arg0 + 0x14) = *(u8 *)((u8 *)arg1 + 8);
+        if (((ParticleListEffect *)arg0)->actor == ((EffectEvent *)arg1)->subject.actor) {
+            ((ParticleListEffect *)arg0)->actor = ((EffectEvent *)arg1)->unk_04.actor;
+            ((ParticleListEffect *)arg0)->actorKey = ((EffectEvent *)arg1)->unk_09;
+        } else if (((ParticleListEffect *)arg0)->actor == ((EffectEvent *)arg1)->unk_04.actor) {
+            ((ParticleListEffect *)arg0)->actor = ((EffectEvent *)arg1)->subject.actor;
+            ((ParticleListEffect *)arg0)->actorKey = ((EffectEvent *)arg1)->unk_08;
         }
     }
-    callback = D_8008FC64[*(u8 *)((u8 *)arg0 + 0x1D)];
+    callback = D_8008FC64[((ParticleListEffect *)arg0)->callbackSet];
     if (callback != 0) {
         callback(arg0, arg1, arg2);
     }
 }
-void func_151D3308(void *arg0) {
-    void *temp_v0;
-    void *temp_v1;
+void func_151D3308(ListedParticleEffect *arg0) {
+    ParticleListEffect *temp_v0;
+    ListedParticleEffect *temp_v1;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x30);
+    temp_v0 = arg0->list;
     if (temp_v0 != 0) {
-        *(void **)((u8 *)arg0 + 0x40) = (void *) *(void **)((u8 *)temp_v0 + 0x24);
-        temp_v1 = *(void **)((u8 *)temp_v0 + 0x24);
+        arg0->next = temp_v0->head;
+        temp_v1 = temp_v0->head;
         if (temp_v1 != 0) {
-            *(void **)((u8 *)temp_v1 + 0x44) = arg0;
+            temp_v1->prev = arg0;
         } else {
-            *(void **)((u8 *)temp_v0 + 0x28) = arg0;
+            temp_v0->tail = arg0;
         }
-        *(s32 *)((u8 *)arg0 + 0x44) = 0;
-        *(void **)((u8 *)temp_v0 + 0x24) = arg0;
-        *(s16 *)((u8 *)temp_v0 + 0x20) = (s16) (*(s16 *)((u8 *)temp_v0 + 0x20) + 1);
-        *(void **)((u8 *)arg0 + 0x30) = temp_v0;
+        arg0->prev = 0;
+        temp_v0->head = arg0;
+        temp_v0->count = temp_v0->count + 1;
+        arg0->list = temp_v0;
     }
 }
 typedef struct Game1FFF60Node Game1FFF60Node;

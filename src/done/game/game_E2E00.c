@@ -33,6 +33,18 @@ f32 func_150ADA68(void);
 void func_150B5A3C(void *, u8, s32);
 void func_150B60E0(struct127 *, f32 *);
 
+/* Five values for each spawn kind of func_150B648C of game_E3900: three factors and two integers. The reader does
+ * not bound the kind; three rows each are what fits up to the next table. No function of this unit reads them;
+ * they are defined here because D_8009FC6C and every object after it, up to this unit's literals, stands off a
+ * 16-byte address. Evidence: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_8009FC60[3] = { -3.71f, -1.302f, -1.302f };
+const f32 D_8009FC6C[3] = { 1.84f, 1.5430001f, 1.5430001f };
+const f32 D_8009FC78[3] = { 47.0f, 130.0f, 130.0f };
+const s16 D_8009FC84[3] = { 30, 70, 70 };
+/* The reader passes the low half of the word. */
+const s32 D_8009FC8C[3] = { 20, 50, 50 };
+
 void func_150B5950(GameE2E00Owner5950 *arg0) {
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x34 that no instruction touches; without this local the frame is 0x30 not 0x38 (score 61); an unused or once-used roll also scores 0
     f32 roll;
@@ -46,14 +58,14 @@ void func_150B5950(GameE2E00Owner5950 *arg0) {
     }
     if (target->field_1D4 != 0) {
         roll = func_150ADA68();
-        if (roll < D_8009FC98) {
+        if (roll < 0.10824f) {
             position[0] = target->position[0];
             position[1] = target->position[1];
             position[2] = target->position[2];
             func_150B5A3C(position, arg0->field_C, arg0->field_1);
         }
         roll = func_150ADA68();
-        if (roll < D_8009FC9C) {
+        if (roll < 0.10824f) {
             func_150B60E0((struct127 *)target, position);
             func_150B5A3C(position, arg0->field_C, arg0->field_1);
         }
@@ -101,9 +113,9 @@ void func_150B5A3C(void *arg0, u8 arg1, s32 arg2) {
     descriptor.field4 = 5;
     descriptor.position8 = *(Vec3f *)arg0;
     descriptor.field14 = 20.0f;
-    descriptor.field18 = D_8009FCA0;
-    descriptor.field1C = D_8009FCA4;
-    descriptor.field20 = D_8009FCA8;
+    descriptor.field18 = 10.08f;
+    descriptor.field1C = -1.353f;
+    descriptor.field20 = 0.731f;
     descriptor.field24 = 39.0f;
     descriptor.field28 = 35.0f;
     descriptor.field2C = 0;
@@ -160,10 +172,10 @@ void func_150B5C38(void *arg0, u8 arg1, s32 arg2) {
     descriptor.field0 = 0xD;
     descriptor.field4 = 8;
     descriptor.position8 = *(Vec3f *)arg0;
-    descriptor.field14 = D_8009FCAC;
-    descriptor.field18 = D_8009FCB0;
-    descriptor.field1C = D_8009FCB4;
-    descriptor.field20 = D_8009FCB8;
+    descriptor.field14 = 15.88f;
+    descriptor.field18 = 36.1f;
+    descriptor.field1C = -3.6030002f;
+    descriptor.field20 = 2.1660001f;
     descriptor.field24 = 152.0f;
     descriptor.field28 = 100.0f;
     descriptor.field2C = 0;

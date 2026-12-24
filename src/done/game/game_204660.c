@@ -322,37 +322,6 @@ void func_151D7830(TimedEffect *arg0) {
 }
 void func_151D8718(Vec3f *, f32 *, f32);
 
-s32 func_151D792C(void *arg0) {
-    u8 *points;
-
-    points = *(u8 **)((u8 *)arg0 + 0x94);
-    if ((*(s8 *)((u8 *)arg0 + 0x2C) < 2) &&
-        (*(u16 *)((u8 *)arg0 + 0x1E) & 8)) {
-        return 0;
-    } else {
-        s32 index = *(s8 *)((u8 *)arg0 + 0x2E);
-
-        while (index != *(s8 *)((u8 *)arg0 + 0x2D)) {
-            u8 *point;
-
-            index--;
-            if (index < 0) {
-                index = *(u8 *)((u8 *)arg0 + 0x25) - 1;
-            }
-            point = points + (index * 0x1C);
-            func_151D8718((Vec3f *)point, (f32 *)(point + 0xC), D_800BE9A4);
-        }
-    }
-    if (*(s8 *)((u8 *)arg0 + 0x2C) > 0) {
-        *(Vec3i *)((u8 *)arg0 + 0x54) =
-            *(Vec3i *)((u8 (*)[0x1C])points)[*(s8 *)((u8 *)arg0 + 0x2D)];
-    } else {
-        *(f32 *)((u8 *)arg0 + 0x54) = 0.0f;
-        *(f32 *)((u8 *)arg0 + 0x58) = 0.0f;
-        *(f32 *)((u8 *)arg0 + 0x5C) = 0.0f;
-    }
-    return 1;
-}
 typedef struct Game204660TrailPoint {
     Vec3f position;
     f32 velocity;
@@ -362,6 +331,36 @@ typedef struct Game204660TrailPoint {
     f32 value18;
 } Game204660TrailPoint;
 
+s32 func_151D792C(TrailEffect *arg0) {
+    Game204660TrailPoint *points;
+
+    points = arg0->points;
+    if ((arg0->count < 2) &&
+        (arg0->flags & 8)) {
+        return 0;
+    } else {
+        s32 index = arg0->head;
+
+        while (index != arg0->tail) {
+            Game204660TrailPoint *point;
+
+            index--;
+            if (index < 0) {
+                index = arg0->capacity - 1;
+            }
+            point = &points[index];
+            func_151D8718(&point->position, &point->velocity, D_800BE9A4);
+        }
+    }
+    if (arg0->count > 0) {
+        arg0->unk_54 = points[arg0->tail].position;
+    } else {
+        arg0->unk_54.x = 0.0f;
+        arg0->unk_54.y = 0.0f;
+        arg0->unk_54.z = 0.0f;
+    }
+    return 1;
+}
 typedef struct Game204660Trail {
     u8 unknown0[0x10];
     Vec3f position;

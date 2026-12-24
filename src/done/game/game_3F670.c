@@ -55,6 +55,10 @@ typedef struct Game3F670Packet {
 
 void *func_10022EC0(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+
+/* Read only here: the point whose x and z are looked up below; its y is not read. */
+const f32 D_80096550[3] = { -21.0f, 1631.0f, -1535.0f };
+
 /* The raw caller forwards ignored integer arguments to this legacy entry. */
 void func_1510F800();
 void *func_1510FD20(s32, s32);

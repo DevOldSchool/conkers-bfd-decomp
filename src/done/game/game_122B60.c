@@ -304,64 +304,59 @@ void func_150F6138(s32 arg0, s32 arg1, u8 arg2) {
 }
 void func_15145EA4(s32 *, s32 *, s32, s32);
 
-typedef struct Game122B60Vec3Bits {
-    u32 words[3];
-} Game122B60Vec3Bits;
-
 void func_150F6178(TimedEffect *arg0) {
-    u8 *actor;
-    u8 *entry;
-    f32 vector0[3];
-    f32 vector1[3];
+    struct127 *actor;
+    Game3E890Controller *entry;
+    Vec3f vector0;
+    Vec3f vector1;
     u8 *source[2];
-    f32 *target[2];
-    u8 *link;
-    u8 *sub;
-    u8 *link2;
-    u8 *object2;
-    u8 *sub2;
+    Vec3f *target[2];
+    LightEffect *light;
+    PointLight *hiddenLight;
+    Game127060BurstSpark *hidden;
+    Game127060BurstSpark *spark;
 
-    entry = (u8 *)(arg0 + 1);
-    actor = *(u8 **)entry;
-    if (*(s32 *)actor == 0 || entry[4] != actor[0x3B]) {
+    entry = (Game3E890Controller *)(arg0 + 1);
+    actor = entry->owner;
+    if (actor->interaction_state == 0 || actor->unique_id != entry->id) {
         arg0->timer = -1;
         return;
     }
-    if (*(s32 *)(actor + 0x1D4) != 0 && !(*(s32 *)(actor + 0x94) & 2)) {
+    if (actor->jointMatrices != 0 && !(actor->hiddenParts & 2)) {
         source[0] = (u8 *)&D_800A1B18;
         source[1] = (u8 *)&D_800A1B24;
-        target[0] = vector0;
-        target[1] = vector1;
-        func_15145EA4((s32 *)source, (s32 *)target, *(s32 *)(actor + 0x1D4), 2);
-        link = *(u8 **)(entry + 8);
-        if (link != 0) {
-            link[0x168] |= 1;
-            *(Game122B60Vec3Bits *)(link + 0x34) = *(Game122B60Vec3Bits *)vector0;
-            *(Game122B60Vec3Bits *)(link + 0x40) = *(Game122B60Vec3Bits *)vector1;
+        target[0] = &vector0;
+        target[1] = &vector1;
+        func_15145EA4((s32 *)source, (s32 *)target, (s32)actor->jointMatrices, 2);
+        if (entry->effect != 0) {
+            BeamEffect *beam = entry->effect;
+            ((Game127060BurstSpark *)(beam + 1))->field58 |= 1;
+            beam->position = vector0;
+            beam->unk_40 = vector1;
         }
-        link = *(u8 **)(entry + 0xC);
-        if (link != 0) {
-            u8 *object = *(u8 **)(link + 0x14);
-            object[9] = 0;
-            *(s16 *)(object + 0xE) = (s32)vector0[0];
-            *(s16 *)(object + 0x10) = (s32)vector0[1];
-            *(s16 *)(object + 0x12) = (s32)vector0[2];
+        light = entry->light;
+        if (light != 0) {
+            PointLight *point = light->light;
+            point->disabled = 0;
+            point->position[0] = (s32)vector0.x;
+            point->position[1] = (s32)vector0.y;
+            point->position[2] = (s32)vector0.z;
         }
     } else {
-        if (*(u8 **)(entry + 8) != 0) {
-            sub = *(u8 **)(entry + 8) + 0x110;
-            sub[0x58] &= ~1;
+        if (entry->effect != 0) {
+            hidden = (Game127060BurstSpark *)(entry->effect + 1);
+            hidden->field58 &= ~1;
         }
-        link2 = *(u8 **)(entry + 0xC);
-        if (link2 != 0) {
-            object2 = *(u8 **)(link2 + 0x14);
-            object2[9] = 1;
+        light = entry->light;
+        if (light != 0) {
+            hiddenLight = light->light;
+            hiddenLight->disabled = 1;
         }
     }
-    if (*(u8 **)(entry + 8) != 0) {
-        sub2 = *(u8 **)(entry + 8) + 0x110;
-        *(f32 *)(sub2 + 0x48) = 4.0f;
-        *(f32 *)(sub2 + 0x4C) = 8.0f;
+    if (entry->effect != 0) {
+        spark = (Game127060BurstSpark *)(entry->effect + 1);
+        spark->field48 = 4.0f;
+        spark->field4C = 8.0f;
     }
 }
 void func_150F631C(u8 *arg0) {

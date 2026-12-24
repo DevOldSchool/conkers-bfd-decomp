@@ -14,11 +14,6 @@
  */
 const u8 D_800A7170[4] = { 0, 42, 84, 127 };
 
-typedef struct Game17725CEntry {
-    Vtx *model;
-    u8 pad[0x10];
-} Game17725CEntry;
-extern Game17725CEntry D_800DDE88[];
 typedef struct Game174BF0Actor {
     u8 kind;
     u8 pad1[0xF];
@@ -31,7 +26,7 @@ typedef struct Game174BF0Actor {
     f32 pitch, yaw, roll, velocity, yawStep, fieldBC, scale;
     u8 padC4[4];
     f32 baseHeight;
-    u8 padCC[4];
+    f32 fieldCC;
     s16 homeX, homeY, homeZ, range, minRange, heightRange, turnTimer, climbTimer;
     f32 targetYaw, targetHeight;
     u32 surfaceFlags;
@@ -89,7 +84,7 @@ void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f
             actor->fieldBC = 0.0f;
             actor->scale = (f32)(s32)(func_150ADA20() & 0xFFFF) * 0.000030517578125f * arg7 + arg6;
             modelIndex = func_150ADA20() & 1;
-            actor->model = D_800DDE88[modelIndex].model;
+            actor->model = D_800DDE80[modelIndex].downVertices;
             actor->modelIndex = modelIndex;
             if (index == 0) actor->sound = func_10010E78(0, 0xA2, 0x7D00, 0, 0, 0, x, arg3, z, 0x3E8, 0xFA0);
             else actor->sound = 0;
@@ -176,15 +171,15 @@ void func_15174FA4(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                 } else {
                     actor->phase = 2;
                     actor->flags = 4;
-                    *(f32 *)((u8 *)actor + 0xE4) = (f32)((s32)(func_150ADA20() & 0x7F) + minimum + 300);
+                    actor->targetHeight = (f32)((s32)(func_150ADA20() & 0x7F) + minimum + 300);
                     actor->y = (f32)((s32)(func_150ADA20() & 0x7F) + minimum + 300);
                 }
-                *(f32 *)((u8 *)actor + 0xCC) = 0;
-                *(s16 *)((u8 *)actor + 0xD0) = initialX;
-                *(s16 *)((u8 *)actor + 0xD4) = arg4;
-                *(s16 *)((u8 *)actor + 0xD6) = radius;
-                *(f32 *)((u8 *)actor + 0xE0) = 0;
-                *(s16 *)((u8 *)actor + 0xDC) = 0;
+                actor->fieldCC = 0;
+                actor->homeX = initialX;
+                actor->homeZ = arg4;
+                actor->range = radius;
+                actor->targetYaw = 0;
+                actor->turnTimer = 0;
                 actor->surfaceFlags = 0;
                 actor->brightness = 0;
                 actor->opacity = 0;
@@ -273,7 +268,7 @@ void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
                 else slot = 0;
             }
             slot += arg12;
-            actor->model = D_800DDE88[slot].model;
+            actor->model = D_800DDE80[slot].downVertices;
             actor->modelIndex = slot;
             actor->homeX = arg2;
             actor->homeY = arg3;
@@ -746,9 +741,9 @@ void func_15176B84(Game176B84Actor *arg0) {
         if (func_150AD960(D_800CC2D0[0].x_position, D_800CC2D0[0].z_position, arg0->x, arg0->z) < 0xC8) {
             arg0->phase = 2;
             arg0->delay = (f32)(func_150ADA20() % arg0->delayRange) + arg0->delayBase;
-            arg0->model = D_800DDE88[arg0->slot].model;
+            arg0->model = D_800DDE80[arg0->slot].downVertices;
         } else {
-            arg0->model = *(Vtx **)(D_800DDE84 + arg0->slot * 0x14);
+            arg0->model = D_800DDE80[arg0->slot].upVertices;
         }
         break;
     case 4:
@@ -823,7 +818,7 @@ void *func_15176DF0(u32 *gdl, Game174BF0Actor *state, s16 arg2) {
         gdl = func_15142FBC(gdl, 0x82CA0, 0x504A50, &loaded);
     }
     { u32 *g = gdl; gdl += 2; g[0] = 0xFB000000; g[1] = _SHIFTL(color[0], 24, 8) | _SHIFTL(color[1], 16, 8) | _SHIFTL(color[2], 8, 8) | _SHIFTL(state->opacity, 0, 8); }
-    { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = *(u32 *)((u8 *)D_800DDE8C + state->modelIndex * 0x14); }
+    { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)D_800DDE80[state->modelIndex].displayList; }
     return gdl;
 }
 typedef struct Game1770C8Packet {
@@ -834,22 +829,22 @@ void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
 
-void *func_151770C8(u32 *gdl, u8 *arg1, s16 arg2) {
+void *func_151770C8(u32 *gdl, Game174BF0Actor *arg1, s16 arg2) {
     Game1770C8Packet packet;
     s32 culled;
 
     culled = func_1510AEE0((f32 *)(D_800D9C10 + (arg2 << 6)),
-                      *(f32 *)(arg1 + 0x98), *(f32 *)(arg1 + 0x9C), *(f32 *)(arg1 + 0xA0),
+                      arg1->x, arg1->y, arg1->z,
                       D_800D9B20, 4000.0f, D_800D35E0, D_800D35E4, 0, 0);
     if (culled == 0) {
-        switch (arg1[0x91]) {
+        switch (arg1->phase) {
         case 0:
-            func_150A8050(&packet, *(f32 *)(arg1 + 0xA8), *(f32 *)(arg1 + 0xAC), *(f32 *)(arg1 + 0xB0));
-            packet.m[3][0] = *(f32 *)(arg1 + 0x98);
-            packet.m[3][1] = *(f32 *)(arg1 + 0x9C);
-            packet.m[3][2] = *(f32 *)(arg1 + 0xA0);
-            func_150A7790(&packet, (s32)((arg1 + 0x10) + (D_800BE9C0 << 6)));
-            { u32 *g = gdl; gdl += 2; g[0] = 0xDA380003; g[1] = (u32)((arg1 + 0x10) + (D_800BE9C0 << 6)); }
+            func_150A8050(&packet, arg1->pitch, arg1->yaw, arg1->roll);
+            packet.m[3][0] = arg1->x;
+            packet.m[3][1] = arg1->y;
+            packet.m[3][2] = arg1->z;
+            func_150A7790(&packet, (s32)arg1->matrices[D_800BE9C0]);
+            { u32 *g = gdl; gdl += 2; g[0] = 0xDA380003; g[1] = (u32)arg1->matrices[D_800BE9C0]; }
             { u32 *g = gdl; gdl += 2; g[0] = 0xDB060004; g[1] = (u32)D_800DDE80[10].upVertices; }
             { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)D_800DDE80[10].displayList; }
             break;
@@ -857,7 +852,7 @@ void *func_151770C8(u32 *gdl, u8 *arg1, s16 arg2) {
         case 2:
         case 3:
         default:
-            gdl = func_15176DF0(gdl, (Game174BF0Actor *)arg1, arg2);
+            gdl = func_15176DF0(gdl, arg1, arg2);
             break;
         }
     }
@@ -879,7 +874,7 @@ void func_1517725C(u8 arg0) {
     f32 cs;
 
     state = &D_8008D0B0[arg0];
-    model = D_800DDE88[arg0].model;
+    model = D_800DDE80[arg0].downVertices;
     radians = state->unk_24 * 0.017453292f;
     state->unk_18 = func_150AD78C(radians) * state->amplitude;
     radians = state->unk_18 * 0.017453292f;

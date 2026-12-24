@@ -640,7 +640,8 @@ def candidate_section(unit: dict, base: Path) -> tuple[bytes, int]:
     unit['candidate_section_size'] = header[5]
     unit['candidate_compiler_padding_bytes'] = padding
     # Keep the full base object unchanged. Objdiff decides how its actual
-    # symbols compare with the shorter independent target; no padding is credited.
+    # symbols compare with the shorter independent target. The padding is no
+    # part of this unit; objdiff_padding may count it as a range of its own.
     return payload[:size], sum(section == index for section, _ in obj.relocations)
 
 

@@ -207,42 +207,42 @@ void func_1517A644(f32 arg0, u8 arg1, s16 arg2, s16 arg3, s16 arg4) {
     }
 }
 
-void func_1517A84C(u8 *arg0) {
+void func_1517A84C(Game1A7490Motion *arg0) {
     s16 temp_v0_2;
     s32 height_delta;
     s16 temp_v1;
     s32 remaining_time;
 
-    remaining_time = *(u16 *)(arg0 + 0xA6);
+    remaining_time = arg0->timerA6;
     if (remaining_time == 0) {
-        *(s16 *)(arg0 + 0x90) += *(s16 *)(arg0 + 0xA0);
-        temp_v0_2 = *(s16 *)(arg0 + 0xA2);
-        *(s16 *)(arg0 + 0x92) += temp_v0_2;
-        *(s16 *)(arg0 + 0x94) += *(s16 *)(arg0 + 0xA4);
+        arg0->pos90 += arg0->speedA0;
+        temp_v0_2 = arg0->speedA2;
+        arg0->pos92 += temp_v0_2;
+        arg0->pos94 += arg0->speedA4;
         if (temp_v0_2 > 0) {
-            *(s16 *)(arg0 + 0xA2) = temp_v0_2 - 1;
-            if (*(s16 *)(arg0 + 0xA2) <= 0) {
-                *(s16 *)(arg0 + 0xA2) = -3;
+            arg0->speedA2 = temp_v0_2 - 1;
+            if (arg0->speedA2 <= 0) {
+                arg0->speedA2 = -3;
             }
         }
-        temp_v1 = *(s16 *)(arg0 + 0xB0);
-        height_delta = *(s16 *)(arg0 + 0x92) - temp_v1;
+        temp_v1 = arg0->posB0;
+        height_delta = arg0->pos92 - temp_v1;
         if (height_delta <= 0) {
-            *(s16 *)(arg0 + 0x96) = 0x5A;
-            *(s16 *)(arg0 + 0x9A) = 0;
-            *(u16 *)(arg0 + 0xA6) = 0x3C;
-            *(s16 *)(arg0 + 0x92) = temp_v1;
+            arg0->pos96 = 0x5A;
+            arg0->pos9A = 0;
+            arg0->timerA6 = 0x3C;
+            arg0->pos92 = temp_v1;
             return;
         }
-        *(s16 *)(arg0 + 0x96) += *(s8 *)(arg0 + 0x9C);
-        *(s16 *)(arg0 + 0x98) += *(s8 *)(arg0 + 0x9D);
-        *(s16 *)(arg0 + 0x9A) += *(s8 *)(arg0 + 0x9E);
+        arg0->pos96 += arg0->inc9C;
+        arg0->pos98 += arg0->inc9D;
+        arg0->pos9A += arg0->inc9E;
         return;
     }
     remaining_time = (u32)remaining_time - (u32)D_800BE9E4;
     if (remaining_time > 0) {
-        *(u16 *)(arg0 + 0xA6) = remaining_time;
-        *(s8 *)(arg0 + 0xB3) = (s32)((u32)remaining_time << 8) / 60;
+        arg0->timerA6 = remaining_time;
+        arg0->fadeB3 = (s32)((u32)remaining_time << 8) / 60;
         return;
     }
     func_1516972C(arg0);

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_vec.h"
 #include "globals.h"
+#include "game_collision.h"
 
 /*
  * Reviewed source unit: src/game/game_1F1F60.c
@@ -30,24 +31,6 @@ void func_151C4AB0(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-typedef struct Game1F1F60Hit {
-    void *actor;
-    f32 dist;
-    Vec3f hit;
-    Vec3f normal;
-    Vec3f point;
-    Vec3f start;
-    Vec3f end;
-    s16 surface[9];
-    s16 field_56;
-    s8 field_58;
-    u8 type;
-    s8 field_5A;
-    u8 pad5B;
-    PlacedObject *field_5C;
-    s32 field_60;
-} Game1F1F60Hit;
-
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);

@@ -381,6 +381,55 @@ class MainOwnDataPlacementTests(unittest.TestCase):
                              {'.rodata': 0x8002C000})
 
 
+class GameOwnDataPlacementTests(unittest.TestCase):
+    """A GAME unit's own .data and .rodata are admitted only at the address the link script places them at."""
+
+    def test_data_and_rodata_placements_are_read_from_the_link_script(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'config/game').mkdir(parents=True)
+            (root / 'config/game/us-rodata.ld').write_text(
+                '    .game_rodata_dae50 0x8009F740 (INFO) : SUBALIGN(4) { *game_DAE50.o(.rodata) }\n'
+                '    .game_rodata_DAE50_data 0x800885B0 (INFO) : SUBALIGN(4) { *game_DAE50.o(.data) }\n'
+                '    .game_rodata_dafa0_data 0x800885C0 (INFO) : SUBALIGN(4) { *game_DAFA0.o(.data) }\n'
+                '    .game_rodata_df260 0x8009F8D0 (INFO) : SUBALIGN(4) { *game_DF260.o(.rodata) }\n'
+                '    .game_rodata_1dae50 0x80090000 (INFO) : SUBALIGN(4) { *game_1DAE50.o(.rodata) }\n'
+                '    .game_rodata_d0960_10 0x80091000 (INFO) : SUBALIGN(4) { *game_D0960.o(.rodata.game_10) }\n')
+            def placement(unit):
+                return original.own_data_placement(root, {'overlay': 'game', 'source': f'src/game/{unit}.c'})
+            self.assertEqual(placement('game_DAE50'), {'.data': 0x800885B0, '.rodata': 0x8009F740})
+            self.assertEqual(placement('game_DAFA0'), {'.data': 0x800885C0})
+            self.assertEqual(placement('game_DF260'), {'.rodata': 0x8009F8D0})
+            # Another unit's line, and a part of a section, place nothing.
+            self.assertEqual(placement('game_D0960'), {})
+            self.assertEqual(placement('game_D4C20'), {})
+
+    def test_two_placements_of_one_section_are_an_error(self):
+        for section, name in (('.data', 'dae50_data'), ('.rodata', 'dae50')):
+            with self.subTest(section=section), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                (root / 'config/game').mkdir(parents=True)
+                (root / 'config/game/us-rodata.ld').write_text(''.join(
+                    f'    .game_rodata_{prefix}{name} {address} (INFO) : SUBALIGN(4) {{ *game_DAE50.o({section}) }}\n'
+                    for prefix, address in (('', '0x8009F740'), ('other_', '0x8009F750'))))
+                with self.assertRaisesRegex(ValueError, 'game_DAE50: 2 whole-section placements'):
+                    original.own_data_placement(root, {'overlay': 'game', 'source': 'src/game/game_DAE50.c'})
+
+    def test_the_checked_in_script_places_the_constants_of_the_maintained_files(self):
+        expected = {'game_D0F20': 0x8009F680, 'game_D2570': 0x8009F690, 'game_D36C0': 0x8009F6A0,
+                    'game_D52A0': 0x8009F6B0, 'game_D5500': 0x8009F6C0, 'game_D5650': 0x8009F6D0,
+                    'game_D7980': 0x8009F6E0, 'game_D86A0': 0x8009F6F0, 'game_DAC30': 0x8009F710,
+                    'game_DAE50': 0x8009F740, 'game_DF260': 0x8009F8D0}
+        for unit, address in expected.items():
+            with self.subTest(unit=unit):
+                found = original.own_data_placement(ROOT, {'overlay': 'game', 'source': f'src/game/{unit}.c'})
+                self.assertEqual(found.get('.rodata'), address)
+                self.assertIn('.section .rodata', (ROOT / f'src/game/{unit}.s').read_text())
+        self.assertEqual(original.own_data_placement(ROOT, {'overlay': 'game', 'source': 'src/game/game_DAE50.c'}),
+                         {'.data': 0x800885B0, '.rodata': 0x8009F740})
+        self.assertEqual(original.own_data_placement(ROOT, {'overlay': 'game', 'source': 'src/game/game_D4C20.c'}), {})
+
+
 class SharedAssemblerSettingsTests(unittest.TestCase):
     def test_report_target_obeys_make_assembler_and_flags(self):
         with tempfile.TemporaryDirectory() as tmp:

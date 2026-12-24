@@ -17,7 +17,5 @@ extern u8 D_800C3671;
 extern u8 D_800CBDD2;
 extern u8 D_800CBDD3;
 extern u8 D_800CBDD4;
-extern u8 D_800DC204[];
-extern u8 D_800DC206[];
 
 #endif

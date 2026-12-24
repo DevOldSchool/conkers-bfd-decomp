@@ -14,7 +14,6 @@ void func_1501A8C0(s32, s32, s32, s16);
 void func_1510B070(s32);
 
 void func_1501A220(s32 arg0, s32 arg1) {
-    f32 temp_fv0;
     f32 scaled;
     s32 temp_ft4;
     register s32 temp_s1;
@@ -31,10 +30,9 @@ void func_1501A220(s32 arg0, s32 arg1) {
     D_800BE628 = (GameRenderView *)func_10003C40(var_s0 * 0x180, 1, 1, 0);
     D_800BE62C = func_10003C40(var_s0 * 0x10, 1, 1, 0);
     if (D_80082FA0 == 1) {
-        temp_fv0 = (f32)D_800BE63C - 2.0f;
-        scaled = temp_fv0 * D_800968E0;
-        temp_ft4 = (s32)scaled;
-        D_800BE6B8 = (f32)(temp_ft4 - (temp_ft4 % 4)) / temp_fv0;
+        scaled = (D_800BE63C - 2.0f) * 0.8f;
+        temp_ft4 = scaled;
+        D_800BE6B8 = (temp_ft4 - temp_ft4 % 4) / (D_800BE63C - 2.0f);
     }
     func_150006E0(D_800BE9F0);
     temp_s1 = D_80082FA0;
@@ -338,19 +336,19 @@ void func_1501B22C(s32 arg0) {
     c = func_15047C00(-hx * 0.017453292f);
     s = func_15047D60(-hx * 0.017453292f);
     n = -c;
-    *(f32 *)((u8 *)view + 0x88) = -n;
-    *(f32 *)((u8 *)view + 0x94) = n;
-    *(f32 *)((u8 *)view + 0x9C) = s;
-    *(f32 *)((u8 *)view + 0x90) = s;
-    *(f32 *)((u8 *)view + 0x98) = 0.0f;
-    *(f32 *)((u8 *)view + 0x8C) = 0.0f;
+    view->unk_88.x = -n;
+    view->unk_94.x = n;
+    view->unk_94.z = s;
+    view->unk_88.z = s;
+    view->unk_94.y = 0.0f;
+    view->unk_88.y = 0.0f;
     c = func_15047C00(hy * 0.017453292f);
     s = -func_15047D60(hy * 0.017453292f);
     n = -c;
-    *(f32 *)((u8 *)view + 0xA0) = 0.0f;
-    *(f32 *)((u8 *)view + 0xA4) = n;
-    *(f32 *)((u8 *)view + 0xA8) = s;
-    *(f32 *)((u8 *)view + 0xAC) = 0.0f;
-    *(f32 *)((u8 *)view + 0xB0) = -n;
-    *(f32 *)((u8 *)view + 0xB4) = s;
+    view->unk_A0.x = 0.0f;
+    view->unk_A0.y = n;
+    view->unk_A0.z = s;
+    view->unk_AC.x = 0.0f;
+    view->unk_AC.y = -n;
+    view->unk_AC.z = s;
 }

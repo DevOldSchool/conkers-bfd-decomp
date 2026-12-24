@@ -180,3 +180,13 @@ func_150A8050:
 
 /* Original alignment. */
     nop
+
+/* The unit's .rodata, 0x8009F6C0-0x8009F6C4 and padding to 0x8009F6D0. The code above loads
+ * the constant with lwc1 at one place. The integrated link checks that
+ * this section is 0x10 bytes. */
+.section .rodata
+.balign 4
+.globl D_8009F6C0
+D_8009F6C0:
+    .float 0.017453292                          /* pi/180, degrees to radians; func_150A8050 loads it at 0x150A8074. */
+.balign 16

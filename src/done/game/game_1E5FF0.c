@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E5FF0.c
@@ -10,12 +11,15 @@
 f32 func_15047D60(f32);                             /* extern */
 f32 func_15144B68(f32);                             /* extern */
 
+/* Moves a model up and down and turns it. It keeps the motion in velocity: x is the phase, y the middle height and z
+ * the speed of the phase; gravity is the amplitude (game_39750.c fills them in). */
+
 s32 func_151B8B40(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) (*(f32 *)((u8 *)arg0 + 0x48) + (*(f32 *)((u8 *)arg0 + 0x5C) * func_15047D60(*(f32 *)((u8 *)arg0 + 0x44))));
-    *(f32 *)((u8 *)arg0 + 0x44) = (f32) ((*(f32 *)((u8 *)arg0 + 0x4C) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x44));
-    *(f32 *)((u8 *)arg0 + 0x44) = func_15144B68(*(f32 *)((u8 *)arg0 + 0x44));
-    *(f32 *)((u8 *)arg0 + 0x20) = (f32) ((*(f32 *)((u8 *)arg0 + 0x50) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x20));
-    *(f32 *)((u8 *)arg0 + 0x28) = (f32) ((*(f32 *)((u8 *)arg0 + 0x58) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x28));
+    ((ModelEffect *)arg0)->position.y = ((ModelEffect *)arg0)->velocity.y + (((ModelEffect *)arg0)->gravity * func_15047D60(((ModelEffect *)arg0)->velocity.x));
+    ((ModelEffect *)arg0)->velocity.x += (((ModelEffect *)arg0)->velocity.z * D_800BE9A4);
+    ((ModelEffect *)arg0)->velocity.x = func_15144B68(((ModelEffect *)arg0)->velocity.x);
+    ((ModelEffect *)arg0)->rotation.x += (((ModelEffect *)arg0)->rotationSpeed.x * D_800BE9A4);
+    ((ModelEffect *)arg0)->rotation.z += (((ModelEffect *)arg0)->rotationSpeed.z * D_800BE9A4);
     return 1;
 }
 typedef struct Game1E5FF0MotionState {
@@ -39,28 +43,48 @@ void func_151B8BE0(Game1E5FF0MotionState *arg0, void *arg1) {
 /* Call context: func_15047D60: unique active declaration in the allowed source */
 /* Call context: func_15144B68: unique active declaration in the allowed source */
 
-s32 func_151B8C54(u8 *arg0) {
-    u8 *temp_v1;
+/* The payload of the models that func_151B8C54 turns and moves up and down. */
+typedef struct Game1E5FF0ModelMotion {
+    Vec3f rotation;
+    u8 unk_0C[4];
+    f32 phase;
+    f32 middleY;
+    f32 phaseSpeed;
+    Vec3f rotationSpeed;    // y is not read
+    f32 amplitude;
+} Game1E5FF0ModelMotion;
 
-    temp_v1 = (void *)(arg0 + 0x120);
-    *(f32 *)((u8 *)arg0 + 0x58) = (f32) (*(f32 *)((u8 *)temp_v1 + 0x14) + (*(f32 *)((u8 *)temp_v1 + 0x28) * func_15047D60(*(f32 *)((u8 *)arg0 + 0x130))));
-    *(f32 *)((u8 *)temp_v1 + 0x10) = (f32) ((*(f32 *)((u8 *)temp_v1 + 0x18) * D_800BE9A4) + *(f32 *)((u8 *)temp_v1 + 0x10));
-    *(f32 *)((u8 *)temp_v1 + 0x10) = func_15144B68(*(f32 *)((u8 *)temp_v1 + 0x10));
-    *(f32 *)temp_v1 = (f32) ((*(f32 *)((u8 *)temp_v1 + 0x1C) * D_800BE9A4) + *(f32 *)temp_v1);
-    *(f32 *)((u8 *)temp_v1 + 8) = (f32) ((*(f32 *)((u8 *)temp_v1 + 0x24) * D_800BE9A4) + *(f32 *)((u8 *)temp_v1 + 8));
+s32 func_151B8C54(u8 *arg0) {
+    Game1E5FF0ModelMotion *temp_v1;
+
+    temp_v1 = (Game1E5FF0ModelMotion *)((AnimatedModelEffect *)arg0 + 1);
+    ((AnimatedModelEffect *)arg0)->position.y = temp_v1->middleY + (temp_v1->amplitude * func_15047D60(temp_v1->phase));
+    temp_v1->phase += temp_v1->phaseSpeed * D_800BE9A4;
+    temp_v1->phase = func_15144B68(temp_v1->phase);
+    temp_v1->rotation.x += temp_v1->rotationSpeed.x * D_800BE9A4;
+    temp_v1->rotation.z += temp_v1->rotationSpeed.z * D_800BE9A4;
     return 1;
 }
 /* Call context: func_15047D60: unique active declaration in the allowed source */
 /* Call context: func_15144B68: unique active declaration in the allowed source */
 
-s32 func_151B8CFC(u8 *arg0) {
-    u8 *temp_v1;
+/* What func_1500CE4C (game_39750.c) puts after the quads that func_151B8CFC moves. */
+typedef struct Game1E5FF0QuadMotion {
+    f32 middleY;
+    f32 amplitude;
+    f32 phase;
+    f32 phaseSpeed;
+    Vec3f velocity;         // of unk_40; y is 0 and not read
+} Game1E5FF0QuadMotion;
 
-    temp_v1 = (void *)(arg0 + 0x110);
-    *(f32 *)((u8 *)arg0 + 0x38) = (f32) (*(f32 *)temp_v1 + (*(f32 *)((u8 *)temp_v1 + 4) * func_15047D60(*(f32 *)((u8 *)arg0 + 0x118))));
-    *(f32 *)((u8 *)temp_v1 + 8) = (f32) ((*(f32 *)((u8 *)temp_v1 + 0xC) * D_800BE9A4) + *(f32 *)((u8 *)temp_v1 + 8));
-    *(f32 *)((u8 *)temp_v1 + 8) = func_15144B68(*(f32 *)((u8 *)temp_v1 + 8));
-    *(f32 *)((u8 *)arg0 + 0x40) = (f32) ((*(f32 *)((u8 *)temp_v1 + 0x10) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x40));
-    *(f32 *)((u8 *)arg0 + 0x48) = (f32) ((*(f32 *)((u8 *)temp_v1 + 0x18) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x48));
+s32 func_151B8CFC(u8 *arg0) {
+    Game1E5FF0QuadMotion *temp_v1;
+
+    temp_v1 = (Game1E5FF0QuadMotion *)((BeamEffect *)arg0 + 1);
+    ((BeamEffect *)arg0)->position.y = temp_v1->middleY + (temp_v1->amplitude * func_15047D60(temp_v1->phase));
+    temp_v1->phase += temp_v1->phaseSpeed * D_800BE9A4;
+    temp_v1->phase = func_15144B68(temp_v1->phase);
+    ((BeamEffect *)arg0)->unk_40.x += temp_v1->velocity.x * D_800BE9A4;
+    ((BeamEffect *)arg0)->unk_40.z += temp_v1->velocity.z * D_800BE9A4;
     return 1;
 }

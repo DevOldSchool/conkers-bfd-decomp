@@ -7,30 +7,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
  */
 
-typedef struct {
-    u8 pad00[0x10];
-    s32 field10;
-    s32 field14;
-    void *owner;
-    u8 ownerId;
-    s8 data1D[3];
-    f32 x;
-    f32 y;
-    f32 z;
-    s8 field2C;
-    s8 field2D;
-    s8 field2E;
-    s8 field2F;
-    s8 field30;
-    s8 field31;
-    u8 pad32[0x1E];
-    s8 field50;
-} Game186080Effect;
-
 s32 func_15159370(void *, s8 *);
 
 u8 *func_15158BD0(struct127 *arg0, u8 arg1, s32 arg2) {
-    u8 *effect;
+    ActorStateEffect *effect;
 
     if (arg0 == 0) {
         return 0;
@@ -39,28 +19,28 @@ u8 *func_15158BD0(struct127 *arg0, u8 arg1, s32 arg2) {
     if (effect == 0) {
         return 0;
     }
-    *(void **)(effect + 0x18) = arg0;
-    *(u8 *)(effect + 0x1C) = arg0->unique_id;
-    *(s8 *)(effect + 0x2C) = 2;
-    *(s8 *)(effect + 0x2D) = 2;
-    *(s8 *)(effect + 0x2E) = 2;
-    *(s8 *)(effect + 0x2F) = 3;
-    *(s8 *)(effect + 0x30) = 0;
-    *(f32 *)(effect + 0x20) = arg0->x_position;
-    *(f32 *)(effect + 0x24) = arg0->y_position;
-    *(f32 *)(effect + 0x28) = arg0->z_position;
-    *(u8 *)(effect + 0x31) = 0;
+    effect->actor = arg0;
+    effect->actorKey = arg0->unique_id;
+    effect->state[0] = 2;
+    effect->state[1] = 2;
+    effect->state[2] = 2;
+    effect->state[3] = 3;
+    effect->state[4] = 0;
+    effect->position.x = arg0->x_position;
+    effect->position.y = arg0->y_position;
+    effect->position.z = arg0->z_position;
+    effect->flags = 0;
     if (arg1 != 0) {
-        *(u8 *)(effect + 0x31) |= 1;
+        effect->flags |= 1;
     }
-    *(s32 *)(effect + 0x10) = 1;
-    *(s32 *)(effect + 0x14) = 0;
-    if (func_15159370(arg0, (s8 *)(effect + 0x1D)) == 0) {
+    effect->unk_10 = 1;
+    effect->unk_14 = 0;
+    if (func_15159370(arg0, (s8 *)&effect->id) == 0) {
         func_1516979C(effect);
         return 0;
     }
-    *(s8 *)(effect + 0x50) = 0;
-    return effect;
+    effect->ground.flags = 0;
+    return (u8 *)effect;
 }
 /* Call context: func_1514EDF0: unique active project prototype */
 /* Call context: func_15169804: unique active project prototype */

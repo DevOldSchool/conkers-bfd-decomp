@@ -147,18 +147,6 @@ typedef struct Game3E890Effect {
     u8 unk_4C[0xC]; /* func_1513D2F0 copies the 0x58-byte descriptor */
 } Game3E890Effect;
 
-typedef struct Game3E890Spawned {
-    u8 unk_00[0x110];
-    Game3E890Motion motion;
-} Game3E890Spawned;
-
-typedef struct Game3E890Controller {
-    void *owner;
-    u8 id;
-    Game3E890Spawned *effect;
-    LightEffect *light;
-} Game3E890Controller;
-
 typedef struct Game3E890Object {
     u8 unk_00[0x28];
     Game3E890Controller controller;
@@ -239,7 +227,7 @@ void func_1501175C(struct127 *arg0, u8 arg1, s32 arg2) {
             state->effect = func_1513D2F0(&effect, &D_800A4AA0, 0, 0x25, 0,
                                     0x1D, mode + 1, 0, 0, 0x5C, arg1, arg2);
             if (state->effect != NULL) {
-                func_10022EC0(&state->effect->motion, &motion, sizeof(motion));
+                func_10022EC0(state->effect + 1, &motion, sizeof(motion));
             }
             light.settings.flags = 2;
             light.settings.updateCallback = -1;

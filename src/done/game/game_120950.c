@@ -20,7 +20,7 @@ f32 func_150F34A0(s32 arg0, f32 arg1) {
 }
 
 void func_150585F0(u8 *, f32);
-void func_15059140(u8 *);
+void func_15059140(struct127 *);
 /* Raw callee overwrites a2 at 15059628 before reading it. */
 void func_1505959C(void *, s32);
 u8 func_150599C8(u8 *, u8, u16);
@@ -74,7 +74,7 @@ void func_150F34F4(struct127 *arg0) {
     }
     if (arg0->stunned != 0) {
         func_150585F0((u8 *) arg0, 0.25f);
-        func_15059140((u8 *) arg0);
+        func_15059140(arg0);
         arg0->yaw = ((s16) arg0->facingAngle + 0x4000) * 0.005493164f;
         if (arg0->carriedActor != 0) {
             s32 slot;
@@ -243,7 +243,7 @@ void func_150F34F4(struct127 *arg0) {
         // RULE-EXCEPTION: reuse, speed saves y_velocity in its home (0x150F3EB4 swc1 $fv1,0x68($sp)); a separate local scores 106
         speed = arg0->y_velocity;
         D_800CBDD3 = 1;
-        func_15059140((u8 *) arg0);
+        func_15059140(arg0);
         D_800CBDD3 = 0;
         if ((arg0->carriedActor != 0) && (arg0->heightAboveGround < 50.0f)) {
             floor = 50.0f;

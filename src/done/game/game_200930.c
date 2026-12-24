@@ -805,21 +805,21 @@ void func_151D4DAC(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4, s32
     s32 sp24;
     s32 temp_v0_3;
 
-    if ((*(u8 *)((u8 *)arg0 + 4) == 9) || (*(u8 *)((u8 *)arg0 + 4) == 0xF) || (*(u8 *)((u8 *)arg0 + 4) == 0x10) || (*(u8 *)((u8 *)arg0 + 4) == 0x12) || (*(u8 *)((u8 *)arg0 + 4) == 0x17) || (*(u8 *)((u8 *)arg0 + 4) == 0x1B) || (*(u8 *)((u8 *)arg0 + 4) == 0x1E) || (*(u8 *)((u8 *)arg0 + 4) == 0x28) || (*(u8 *)((u8 *)arg0 + 4) == 0x29) || (*(u8 *)((u8 *)arg0 + 4) == 0x2A) || (*(u8 *)((u8 *)arg0 + 4) == 0x2B) || (*(u8 *)((u8 *)arg0 + 4) == 0x2C) || (*(u8 *)((u8 *)arg0 + 4) == 0x2E) || (*(u8 *)((u8 *)arg0 + 4) == 0x38) || (*(u8 *)((u8 *)arg0 + 4) == 0x41) || (*(u8 *)((u8 *)arg0 + 4) == 0x42) || (*(u8 *)((u8 *)arg0 + 4) == 0x4B) || (*(u8 *)((u8 *)arg0 + 4) == 0x46) || (*(u8 *)((u8 *)arg0 + 4) == 0x47) || (*(u8 *)((u8 *)arg0 + 4) == 0x49) || (*(u8 *)((u8 *)arg0 + 4) == 0x4A) || (*(u8 *)((u8 *)arg0 + 4) == 0x4C) || (*(u8 *)((u8 *)arg0 + 4) == 0x4D) || (*(u8 *)((u8 *)arg0 + 4) == 0x4E) || (*(u8 *)((u8 *)arg0 + 4) == 0x4F) || (*(u8 *)((u8 *)arg0 + 4) == 0x52) || (*(u8 *)((u8 *)arg0 + 4) == 0x5D) || (*(u8 *)((u8 *)arg0 + 4) == 0x60) || (*(u8 *)((u8 *)arg0 + 4) == 0x61) || (*(u8 *)((u8 *)arg0 + 4) == 0x66) || (*(u8 *)((u8 *)arg0 + 4) == 0x67) || (*(u8 *)((u8 *)arg0 + 4) == 0x70) || (*(u8 *)((u8 *)arg0 + 4) == 0x73) || (*(u8 *)((u8 *)arg0 + 4) == 0x77) || (*(u8 *)((u8 *)arg0 + 4) == 0x7B) || (*(u8 *)((u8 *)arg0 + 4) == 0x89) || (*(u8 *)((u8 *)arg0 + 4) == 0x8C) || (*(u8 *)((u8 *)arg0 + 4) == 0x8E) || (*(u8 *)((u8 *)arg0 + 4) == 0x8F) || (*(u8 *)((u8 *)arg0 + 4) == 0x91) || (*(u8 *)((u8 *)arg0 + 4) == 0x9E) || (*(u8 *)((u8 *)arg0 + 4) == 0xA6) || (*(u8 *)((u8 *)arg0 + 4) == 0xAB) || (*(u8 *)((u8 *)arg0 + 4) == 0xAC) || (*(u8 *)((u8 *)arg0 + 4) == 0xB2) || (*(u8 *)((u8 *)arg0 + 4) == 0xB4) || (*(u8 *)((u8 *)arg0 + 4) == 0x5B)) {
+    if ((((struct127 *)arg0)->id == 9) || (((struct127 *)arg0)->id == 0xF) || (((struct127 *)arg0)->id == 0x10) || (((struct127 *)arg0)->id == 0x12) || (((struct127 *)arg0)->id == 0x17) || (((struct127 *)arg0)->id == 0x1B) || (((struct127 *)arg0)->id == 0x1E) || (((struct127 *)arg0)->id == 0x28) || (((struct127 *)arg0)->id == 0x29) || (((struct127 *)arg0)->id == 0x2A) || (((struct127 *)arg0)->id == 0x2B) || (((struct127 *)arg0)->id == 0x2C) || (((struct127 *)arg0)->id == 0x2E) || (((struct127 *)arg0)->id == 0x38) || (((struct127 *)arg0)->id == 0x41) || (((struct127 *)arg0)->id == 0x42) || (((struct127 *)arg0)->id == 0x4B) || (((struct127 *)arg0)->id == 0x46) || (((struct127 *)arg0)->id == 0x47) || (((struct127 *)arg0)->id == 0x49) || (((struct127 *)arg0)->id == 0x4A) || (((struct127 *)arg0)->id == 0x4C) || (((struct127 *)arg0)->id == 0x4D) || (((struct127 *)arg0)->id == 0x4E) || (((struct127 *)arg0)->id == 0x4F) || (((struct127 *)arg0)->id == 0x52) || (((struct127 *)arg0)->id == 0x5D) || (((struct127 *)arg0)->id == 0x60) || (((struct127 *)arg0)->id == 0x61) || (((struct127 *)arg0)->id == 0x66) || (((struct127 *)arg0)->id == 0x67) || (((struct127 *)arg0)->id == 0x70) || (((struct127 *)arg0)->id == 0x73) || (((struct127 *)arg0)->id == 0x77) || (((struct127 *)arg0)->id == 0x7B) || (((struct127 *)arg0)->id == 0x89) || (((struct127 *)arg0)->id == 0x8C) || (((struct127 *)arg0)->id == 0x8E) || (((struct127 *)arg0)->id == 0x8F) || (((struct127 *)arg0)->id == 0x91) || (((struct127 *)arg0)->id == 0x9E) || (((struct127 *)arg0)->id == 0xA6) || (((struct127 *)arg0)->id == 0xAB) || (((struct127 *)arg0)->id == 0xAC) || (((struct127 *)arg0)->id == 0xB2) || (((struct127 *)arg0)->id == 0xB4) || (((struct127 *)arg0)->id == 0x5B)) {
         func_151C2050(arg1, arg2, arg6, 9,
-                      arg4 != 0 ? *(f32 *)((u8 *)arg4 + 4) : 0.0f);
+                      arg4 != 0 ? ((Game1F1F60Hit *)arg4)->dist : 0.0f);
     }
-    if (*(u8 *)((u8 *)arg0 + 0x1CA) == 0) {
+    if (((struct127 *)arg0)->health == 0) {
         sp24 = 1;
     } else {
         sp24 = 0;
     }
     arg5 = arg5 | 0x60000;
-    if ((arg4 != 0) && (*(u8 *)((u8 *)arg4 + 0x59) == 3) && (*(u8 *)((u8 *)arg4 + 0x58) == 0xA)) {
-        if ((s32)*(u8 *)((u8 *)arg0 + 0x1CA) >= 3) {
-            (*(u8 *)((u8 *)arg0 + 0x1CA))--;
+    if ((arg4 != 0) && (((Game1F1F60Hit *)arg4)->type == 3) && (((Game1F1F60Hit *)arg4)->field_58 == 0xA)) {
+        if ((s32)((struct127 *)arg0)->health >= 3) {
+            ((struct127 *)arg0)->health--;
         } else {
-            *(u8 *)((u8 *)arg0 + 0x1CA) = 0U;
+            ((struct127 *)arg0)->health = 0U;
             func_1507DE4C(arg0);
             func_15138C80(arg0, 0xFF, 1);
             arg5 = 0x100020;
@@ -827,7 +827,7 @@ void func_151D4DAC(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4, s32
     }
     func_15137610(arg0, arg2, arg3, arg6, (s32)(u8)arg7, arg8);
     if (sp24 == 0) {
-        temp_v0_3 = (u32) (func_150484A0(*(f32 *)((u8 *)arg6 + 0), *(f32 *)((u8 *)arg6 + 8)) * 10430.378f) & 0xFFFF;
+        temp_v0_3 = (u32) (func_150484A0(((Vec3f *)arg6)->x, ((Vec3f *)arg6)->z) * 10430.378f) & 0xFFFF;
         func_1505D024(arg0, arg5 | 0x80000, ((temp_v0_3 - 0x4000) | 1) & 0xFFFF, arg1 != 0 ? (arg1 - (s32)D_800CC2D0) / 812 : -1);
     }
 }
@@ -920,15 +920,6 @@ typedef struct {
     u8 pad7;
 } Game200930EventDescriptor;
 
-typedef struct {
-    Vec3i position;
-    f32 value1;
-    f32 value2;
-    f32 value3;
-    s8 index;
-    u8 pad19[3];
-} Game200930EventPayload;
-
 void func_151D5404(void *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
                    s16 arg5, s32 arg6, s32 arg7) {
     struct {
@@ -939,7 +930,7 @@ void func_151D5404(void *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
     u8 *temp_v0;
     s32 var_s0;
 
-    locals.payload.position = *(Vec3i *)arg0;
+    locals.payload.position = *(Vec3f *)arg0;
     locals.payload.value1 = arg1;
     locals.payload.value2 = arg2;
     locals.descriptor.field0 = 1;
@@ -1095,27 +1086,27 @@ void func_151D57F8(void *arg0, s32 arg1) {
     func_151D5174(arg0, &position, &direction, &first, &second,
                   &result_position, &result_direction, (void **)&position_ptr,
                   (void **)&direction_ptr, 0);
-    *(u8 *)(*(u8 **)((u8 *)arg0 + 0x31C) + 0x109) = 1;
+    ((Game1F1F60Hit *)((struct127 *)arg0)->extension->unk_B0)->type = 1;
     if (position_ptr == 0) {
         position_ptr = &position;
     }
     if (direction_ptr == 0) {
         direction_ptr = &direction;
     }
-    *(f32 *)(*(u8 **)((u8 *)arg0 + 0x31C) + 0xB8) = position_ptr->x + direction_ptr->x * 9999.0f;
-    *(f32 *)(*(u8 **)((u8 *)arg0 + 0x31C) + 0xBC) = position_ptr->y + direction_ptr->y * 9999.0f;
-    *(f32 *)(*(u8 **)((u8 *)arg0 + 0x31C) + 0xC0) = position_ptr->z + direction_ptr->z * 9999.0f;
-    if (*(u8 *)(*(u8 **)((u8 *)arg0 + 0x31C) + 0x109) != 0) {
+    ((Game1F1F60Hit *)((struct127 *)arg0)->extension->unk_B0)->hit.x = position_ptr->x + direction_ptr->x * 9999.0f;
+    ((Game1F1F60Hit *)((struct127 *)arg0)->extension->unk_B0)->hit.y = position_ptr->y + direction_ptr->y * 9999.0f;
+    ((Game1F1F60Hit *)((struct127 *)arg0)->extension->unk_B0)->hit.z = position_ptr->z + direction_ptr->z * 9999.0f;
+    if (((Game1F1F60Hit *)((struct127 *)arg0)->extension->unk_B0)->type != 0) {
         Vec3f delta;
         f32 length;
 
-        delta.x = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x31C) + 0xB8) - position.x;
-        delta.y = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x31C) + 0xBC) - position.y;
-        delta.z = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x31C) + 0xC0) - position.z;
+        delta.x = ((Game1F1F60Hit *)((struct127 *)arg0)->extension->unk_B0)->hit.x - position.x;
+        delta.y = ((Game1F1F60Hit *)((struct127 *)arg0)->extension->unk_B0)->hit.y - position.y;
+        delta.z = ((Game1F1F60Hit *)((struct127 *)arg0)->extension->unk_B0)->hit.z - position.z;
         if (func_15145128(&delta.x, &delta.x, &length, 0) != 0) {
             func_15081690(arg0, position.x, position.y, position.z,
                           delta.x, delta.y, delta.z,
-                          *(u8 **)((u8 *)arg0 + 0x31C) + 0xB0,
+                          ((struct127 *)arg0)->extension->unk_B0,
                           length * 1.01f, 0, 0, 0, -1, 0, 0);
         }
     }

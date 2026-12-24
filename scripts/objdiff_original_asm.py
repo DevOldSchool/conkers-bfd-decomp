@@ -37,7 +37,7 @@ def linked_object(spec: dict) -> str:
 
 
 def own_data_placement(root: Path, spec: dict) -> dict[str, int]:
-    """Reviewed link address of a GAME unit's own .data, from the checked-in link script.
+    """Reviewed link address of a GAME unit's own .data and .rodata, from the checked-in link script.
 
     The integrated link places such a section by name and asserts its size
     (config/game/us-rodata.ld). A maintained file that defines the section is
@@ -58,9 +58,19 @@ def own_data_placement(root: Path, spec: dict) -> dict[str, int]:
         return {}
     script = root / 'config/game/us-rodata.ld'
     unit = Path(spec['source']).stem
-    found = re.search(r'\.game_rodata_\w+_data (0x[0-9A-Fa-f]+) \(INFO\) : SUBALIGN\(4\) \{ \*'
-                      + re.escape(unit) + r'\.o\(\.data\) \}', script.read_text()) if script.is_file() else None
-    return {'.data': int(found[1], 16)} if found else {}
+    text = script.read_text() if script.is_file() else ''
+    placements = {}
+    # The unit's own .data is placed under a name that ends in _data, its own
+    # .rodata (the constants a maintained file's routines load) under the
+    # unit's name alone. Each is one whole section of the unit's object.
+    for section, name in (('.data', r'\w+_data'), ('.rodata', r'\w+')):
+        found = re.findall(r'\.game_rodata_' + name + r' (0x[0-9A-Fa-f]+) \(INFO\) : SUBALIGN\(4\) \{ \*'
+                           + re.escape(unit) + r'\.o\(' + re.escape(section) + r'\) \}', text)
+        if len(found) > 1:
+            raise ValueError(f'{unit}: {len(found)} whole-section placements of {section} in {script.name}')
+        if found:
+            placements[section] = int(found[0], 16)
+    return placements
 
 
 OWNED_TEXT_TAIL = re.compile(

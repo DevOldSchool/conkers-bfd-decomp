@@ -130,10 +130,10 @@ f32 func_15048C30(f32 arg0) {
     }
     return 0.0f;
 }
-void func_15048F20(void *arg0, void *arg1, void *arg2) {
-    *(f32 *)((u8 *)arg2 + 0) = (f32) (*(f32 *)((u8 *)arg1 + 0) + *(f32 *)((u8 *)arg0 + 0));
-    *(f32 *)((u8 *)arg2 + 4) = (f32) (*(f32 *)((u8 *)arg1 + 4) + *(f32 *)((u8 *)arg0 + 4));
-    *(f32 *)((u8 *)arg2 + 8) = (f32) (*(f32 *)((u8 *)arg1 + 8) + *(f32 *)((u8 *)arg0 + 8));
+void func_15048F20(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
+    arg2->x = arg0->x + arg1->x;
+    arg2->y = arg0->y + arg1->y;
+    arg2->z = arg0->z + arg1->z;
 }
 void func_15048F58(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
     arg2->x = (arg0->x - arg1->x);
@@ -141,9 +141,9 @@ void func_15048F58(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
     arg2->z = (arg0->z - arg1->z);
 }
 void func_15048F90(void *arg0, void *arg1, void *arg2) {
-    *(f32 *)((u8 *)arg2 + 0) = (f32) (*(f32 *)((u8 *)arg1 + 0) - *(f32 *)((u8 *)arg0 + 0));
-    *(f32 *)((u8 *)arg2 + 4) = (f32) (*(f32 *)((u8 *)arg1 + 4) - *(f32 *)((u8 *)arg0 + 4));
-    *(f32 *)((u8 *)arg2 + 8) = (f32) (*(f32 *)((u8 *)arg1 + 8) - *(f32 *)((u8 *)arg0 + 8));
+    ((Vec3f *)arg2)->x = ((Vec3f *)arg1)->x - ((Vec3f *)arg0)->x;
+    ((Vec3f *)arg2)->y = ((Vec3f *)arg1)->y - ((Vec3f *)arg0)->y;
+    ((Vec3f *)arg2)->z = ((Vec3f *)arg1)->z - ((Vec3f *)arg0)->z;
 }
 
 
@@ -217,9 +217,9 @@ void func_1504917C(void *arg0, void *arg1) {
     ((Vec3f *)arg1)->y = (f32) (((Vec3f *)arg0)->y * var_fv1);
     ((Vec3f *)arg1)->z = (f32) (((Vec3f *)arg0)->z * var_fv1);
 }
-void func_150491EC(void *arg0, void *arg1, void *arg2) {
-    *(f32 *)((u8 *)arg2 + 0) = (f32) (*(f32 *)((u8 *)arg1 + 0) - *(f32 *)((u8 *)arg0 + 0));
-    *(f32 *)((u8 *)arg2 + 4) = (f32) (*(f32 *)((u8 *)arg1 + 4) - *(f32 *)((u8 *)arg0 + 4));
-    *(f32 *)((u8 *)arg2 + 8) = (f32) (*(f32 *)((u8 *)arg1 + 8) - *(f32 *)((u8 *)arg0 + 8));
+void func_150491EC(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
+    arg2->x = arg1->x - arg0->x;
+    arg2->y = arg1->y - arg0->y;
+    arg2->z = arg1->z - arg0->z;
     func_1504917C(arg2, arg2);
 }

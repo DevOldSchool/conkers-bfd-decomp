@@ -124,7 +124,7 @@ halves link is not registered for that reason alone.
 | `game_14EE80` | `0x800A3428`, zero bytes to `0x800A3430` | `func_15121C00` | both halves pass the check, but the word after the zero bytes gives the same code as a literal and as an `extern`, so it is not shown to be a literal of the second part; held for a decision (local branch `claude/game-unit-splits-weak`) |
 | `game_14F580` | `0x800A3464`, zero bytes to `0x800A3470` | `func_15122170` | as `game_14EE80`: the word before the zero bytes is not shown to be a literal; held for a decision (local branch `claude/game-unit-splits-weak`) |
 | `game_11D830` | `0x800A18B8`, zero bytes to `0x800A18C0` | `func_150F1A00` | the first half is not a whole object: its `.rodata` starts at `0x800A1838`, off a 16-byte address, and continues the data of the units before it |
-| `game_EF410` | `0x800A0294`, zero bytes to `0x800A02A0` | `func_150C29F0` | `func_150C2424` takes the address of a literal of the first half through an `extern`; writing the literal is function work |
+| `game_EF410` | `0x800A0294`, zero bytes to `0x800A02A0` | `func_150C29F0` | the literal of `func_150C2424` that stood in the way is written since 2026-12-24; the split itself is not registered |
 | `game_EF410` | `0x800A0318`, zero bytes to `0x800A0320` | `func_150C3160`, `func_150C3230` | two starts fit |
 | `game_3F820` | `0x80096564`, zero bytes to `0x80096570` | `func_15012470`, `func_150124A0` | two starts fit |
 | `game_13F9D0` | `0x800A2F58`, zero bytes to `0x800A2F60` | `func_15112A80`, `func_15113180`, `func_15114050` | three starts fit |

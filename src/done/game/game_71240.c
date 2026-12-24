@@ -45,19 +45,19 @@ void func_15043E68(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
     sp18.m[3][2] = arg6;
     func_150A7790(&sp18, arg0);
 }
-void func_15043EC8(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    *(f32 *)((u8 *)arg0 + 0x30) = arg4;
-    *(f32 *)((u8 *)arg0 + 0x34) = arg5;
-    *(f32 *)((u8 *)arg0 + 0x38) = arg6;
-    *(f32 *)((u8 *)arg0 + 0) = (f32) (*(f32 *)((u8 *)arg0 + 0) * arg1);
-    *(f32 *)((u8 *)arg0 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) * arg1);
-    *(f32 *)((u8 *)arg0 + 8) = (f32) (*(f32 *)((u8 *)arg0 + 8) * arg1);
-    *(f32 *)((u8 *)arg0 + 0x10) = (f32) (*(f32 *)((u8 *)arg0 + 0x10) * arg2);
-    *(f32 *)((u8 *)arg0 + 0x14) = (f32) (*(f32 *)((u8 *)arg0 + 0x14) * arg2);
-    *(f32 *)((u8 *)arg0 + 0x18) = (f32) (*(f32 *)((u8 *)arg0 + 0x18) * arg2);
-    *(f32 *)((u8 *)arg0 + 0x20) = (f32) (*(f32 *)((u8 *)arg0 + 0x20) * arg3);
-    *(f32 *)((u8 *)arg0 + 0x24) = (f32) (*(f32 *)((u8 *)arg0 + 0x24) * arg3);
-    *(f32 *)((u8 *)arg0 + 0x28) = (f32) (*(f32 *)((u8 *)arg0 + 0x28) * arg3);
+void func_15043EC8(Game71240Work *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+    arg0->m[3][0] = arg4;
+    arg0->m[3][1] = arg5;
+    arg0->m[3][2] = arg6;
+    arg0->m[0][0] = arg0->m[0][0] * arg1;
+    arg0->m[0][1] = arg0->m[0][1] * arg1;
+    arg0->m[0][2] = arg0->m[0][2] * arg1;
+    arg0->m[1][0] = arg0->m[1][0] * arg2;
+    arg0->m[1][1] = arg0->m[1][1] * arg2;
+    arg0->m[1][2] = arg0->m[1][2] * arg2;
+    arg0->m[2][0] = arg0->m[2][0] * arg3;
+    arg0->m[2][1] = arg0->m[2][1] * arg3;
+    arg0->m[2][2] = arg0->m[2][2] * arg3;
 }
 void func_150A9B0C(void *, f32, f32, f32, f32, f32, f32);
 
@@ -94,7 +94,7 @@ void func_15043FF0(Vec3f *arg0, Game71240TransformSource *arg1) {
 }
 f32 func_10026530(f32);
 
-void func_150440A0(void *arg0, f32 arg1, f32 arg2, f32 arg3,
+void func_150440A0(Game71240Work *arg0, f32 arg1, f32 arg2, f32 arg3,
                    f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
     f32 x;
     f32 y;
@@ -127,20 +127,20 @@ void func_150440A0(void *arg0, f32 arg1, f32 arg2, f32 arg3,
     arg7 *= inv_len;
     arg8 *= inv_len;
     arg9 *= inv_len;
-    *(f32 *)((u8 *)arg0 + 0x00) = side_x;
-    *(f32 *)((u8 *)arg0 + 0x10) = arg7;
-    *(f32 *)((u8 *)arg0 + 0x20) = x;
-    *(f32 *)((u8 *)arg0 + 0x30) = arg1;
-    *(f32 *)((u8 *)arg0 + 0x04) = side_y;
-    *(f32 *)((u8 *)arg0 + 0x14) = arg8;
-    *(f32 *)((u8 *)arg0 + 0x24) = y;
-    *(f32 *)((u8 *)arg0 + 0x34) = arg2;
-    *(f32 *)((u8 *)arg0 + 0x08) = side_z;
-    *(f32 *)((u8 *)arg0 + 0x18) = arg9;
-    *(f32 *)((u8 *)arg0 + 0x28) = z;
-    *(f32 *)((u8 *)arg0 + 0x38) = arg3;
-    *(f32 *)((u8 *)arg0 + 0x0C) = 0.0f;
-    *(f32 *)((u8 *)arg0 + 0x1C) = 0.0f;
-    *(f32 *)((u8 *)arg0 + 0x2C) = 0.0f;
-    *(f32 *)((u8 *)arg0 + 0x3C) = 1.0f;
+    arg0->m[0][0] = side_x;
+    arg0->m[1][0] = arg7;
+    arg0->m[2][0] = x;
+    arg0->m[3][0] = arg1;
+    arg0->m[0][1] = side_y;
+    arg0->m[1][1] = arg8;
+    arg0->m[2][1] = y;
+    arg0->m[3][1] = arg2;
+    arg0->m[0][2] = side_z;
+    arg0->m[1][2] = arg9;
+    arg0->m[2][2] = z;
+    arg0->m[3][2] = arg3;
+    arg0->m[0][3] = 0.0f;
+    arg0->m[1][3] = 0.0f;
+    arg0->m[2][3] = 0.0f;
+    arg0->m[3][3] = 1.0f;
 }

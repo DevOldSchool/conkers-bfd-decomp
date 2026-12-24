@@ -164,7 +164,6 @@ s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 f32 func_15144AA8(s32);
 Vec3f *func_15144B34(s32);
 void *func_10022EC0(void *, const void *, u32);
-extern Game71820Hit D_800D9860;
 
 void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
     struct108 *entity;
@@ -177,7 +176,7 @@ void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
         Vec3f position;
         f32 extra;
     } effect;
-    void *result;
+    TimedEffect *result;
 
     entity = arg0->camera;
     if (entity != 0 && func_150ADA68() < 0.22200002f) {
@@ -194,7 +193,7 @@ void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
             effect.extra = 0.0f;
             result = func_15149130((s16)((func_150ADA20() % 131U) + 0x33), -1, 0x20, -1, 1, 0, 0x10, 0xFF, 1);
             if (result != 0) {
-                func_10022EC0((u8 *)result + 0x28, &effect, 0x10);
+                func_10022EC0(result + 1, &effect, 0x10);
             }
         }
     }
@@ -603,25 +602,25 @@ Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
 /* Call context: func_1516972C: unique active declaration in the allowed source */
 
 void func_151D08F0(void *arg0, u8 *arg1, u8 arg2) {
-    u8 *temp_v0;
-    s32 temp_v1;
+    EffectOwner *temp_v0;
+    struct127 *temp_v1;
 
-    temp_v0 = (u8 *)arg0 + 0x28;
+    temp_v0 = (EffectOwner *)((TimedEffect *)arg0 + 1);
     if ((arg2 == 0) || (arg2 == 0x18)) {
-        temp_v1 = *(s32 *)arg1;
-        if ((temp_v1 == *(s32 *)temp_v0) ||
-            (*(u8 *)(temp_v0 + 4) == *(u8 *)(arg1 + 4))) {
+        temp_v1 = ((EffectEvent *)arg1)->subject.actor;
+        if ((temp_v1 == temp_v0->actor) ||
+            (((EffectEvent *)arg1)->unk_04.key == temp_v0->actorKey)) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)(arg1 + 4);
-            *(u8 *)(temp_v0 + 4) = *(u8 *)(arg1 + 9);
+        if (temp_v0->actor == ((EffectEvent *)arg1)->subject.actor) {
+            temp_v0->actor = ((EffectEvent *)arg1)->unk_04.actor;
+            temp_v0->actorKey = ((EffectEvent *)arg1)->unk_09;
             return;
         }
-        if (*(s32 *)(arg1 + 4) == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)arg1;
-            *(u8 *)(temp_v0 + 4) = *(u8 *)(arg1 + 8);
+        if (temp_v0->actor == ((EffectEvent *)arg1)->unk_04.actor) {
+            temp_v0->actor = ((EffectEvent *)arg1)->subject.actor;
+            temp_v0->actorKey = ((EffectEvent *)arg1)->unk_08;
         }
     }
 }

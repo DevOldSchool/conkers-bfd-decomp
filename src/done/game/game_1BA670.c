@@ -14,7 +14,8 @@ typedef struct Game1BA670Matrix {
 
 typedef struct Game1BA670Owner {
     s32 active;
-    u8 unk_04[0x10];
+    u8 id;
+    u8 unk_05[0xF];
     Vec3f position;
     u8 unk_20[0x1B];
     u8 group;
@@ -46,7 +47,7 @@ typedef struct Game1BA670Spawn {
     u8 mode;
 } Game1BA670Spawn;
 
-void *func_1518E3C4(void **arg0, u8 arg1);
+void *func_1518E3C4(Game1BA670Spawn *arg0, u8 arg1);
 
 void *func_1518D1C0(Game1BA670Owner *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
     Game1BA670Spawn spawn;
@@ -77,109 +78,109 @@ void *func_1518D1C0(Game1BA670Owner *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4,
         spawn.enabled = arg0->flag1CA ? 1 : 0;
         spawn.direction = 1;
         spawn.mode = 7;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 11:
         spawn.duration = 0x4B;
         spawn.enabled = arg0->flag1CA ? 1 : 0;
         spawn.direction = 0;
         spawn.mode = 1;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 12:
         spawn.duration = 0x4B;
         spawn.enabled = arg0->flag1CA ? 1 : 0;
         spawn.direction = 1;
         spawn.mode = 7;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 1:
         spawn.duration = 0x1F4;
         spawn.enabled = 1;
         spawn.direction = 0;
         spawn.mode = 1;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 2:
         spawn.duration = 0xBB8;
         spawn.enabled = 1;
         spawn.direction = 1;
         spawn.mode = 7;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 3:
         spawn.duration = 0xC8;
         spawn.enabled = 1;
         spawn.direction = -1;
         spawn.mode = 8;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 4:
         spawn.duration = 0xC8;
         spawn.enabled = 1;
         spawn.direction = -1;
         spawn.mode = 9;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 5:
         spawn.duration = 0xBB8;
         spawn.enabled = 0;
         spawn.direction = -1;
         spawn.mode = 2;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 6:
         spawn.duration = 0xBB8;
         spawn.enabled = 0;
         spawn.direction = -1;
         spawn.mode = 3;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 7:
         spawn.duration = 0xBB8;
         spawn.enabled = 0;
         spawn.direction = -1;
         spawn.mode = 4;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 8:
         spawn.duration = 0xBB8;
         spawn.enabled = 0;
         spawn.direction = -1;
         spawn.mode = 5;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 9:
         spawn.duration = 0xBB8;
         spawn.enabled = 0;
         spawn.direction = -1;
         spawn.mode = 6;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 13:
         spawn.duration = arg2;
         spawn.enabled = (arg2 == 999) ? 0 : 1;
         spawn.direction = -1;
         spawn.mode = 10;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 14:
         spawn.duration = arg2;
         spawn.enabled = 1;
         spawn.direction = -1;
         spawn.mode = 11;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 15:
         spawn.duration = arg2;
         spawn.enabled = (arg2 == 999) ? 0 : 1;
         spawn.direction = -1;
         spawn.mode = 12;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 16:
         spawn.duration = arg2;
         spawn.enabled = (arg2 == 999) ? 0 : 1;
         spawn.direction = -1;
         spawn.mode = 13;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 17:
         spawn.duration = 0x12C;
         spawn.enabled = 1;
         spawn.direction = -1;
         spawn.mode = 14;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     case 18:
         spawn.duration = arg2;
         spawn.enabled = 1;
         spawn.direction = -1;
         spawn.mode = 15;
-        return func_1518E3C4((void **)&spawn, arg4);
+        return func_1518E3C4(&spawn, arg4);
     }
     return NULL;
 }
@@ -285,8 +286,6 @@ f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);
 typedef void (*Game1BA670Callback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
 typedef s32 (*Game1BA670StateCallback)(struct JointEmitterEffect *);
-extern Game1BA670Record *D_8008D5E0[];
-extern Game1BA670StateCallback D_8008D628[];
 void func_1518D6E0(void *arg0) {
     Game1BA670State *state = arg0;
     s8 kill;
@@ -584,29 +583,29 @@ void func_1518E37C(Game1BA670State *arg0, u8 arg1) {
     }
 }
 
-void *func_1518E3C4(void **arg0, u8 arg1) {
-    u8 *result;
+void *func_1518E3C4(Game1BA670Spawn *arg0, u8 arg1) {
+    JointEmitterEffect *result;
 
-    if (*(u8 *)((u8 *)*arg0 + 4) == 0x96) {
+    if (arg0->owner->id == 0x96) {
         return 0;
     }
     result = func_15167A68(0x21, 1, 0x9EC, 1, arg1, 1);
     if (result == 0) {
         return 0;
     }
-    func_10022EC0(result + 0x18, arg0, 0xC);
-    *(s32 *)(result + 0x28) = 0;
-    *(s8 *)(result + 0x2C) = 8;
-    *(s8 *)(result + 0x2D) = 4;
-    *(s32 *)(result + 0x30) = 0;
-    *(s32 *)(result + 0x10) = 1;
-    *(s32 *)(result + 0x14) = 0;
-    *(f32 *)(result + 0x24) = 0.0f;
-    *(f32 *)(result + 0x38) = 0.0f;
-    *(f32 *)(result + 0x3C) = 0.0f;
-    *(f32 *)(result + 0x40) = 0.0f;
-    *(f32 *)(result + 0x34) = 1.0f;
-    func_100226F0(result + 0x48, 0x960);
+    func_10022EC0(&result->actor, arg0, 0xC);
+    result->unk_28 = 0;
+    result->unk_2C = 8;
+    result->unk_2D = 4;
+    result->unk_30 = 0;
+    result->flags = 1;
+    result->unk_14 = 0;
+    result->unk_24 = 0.0f;
+    result->position.x = 0.0f;
+    result->position.y = 0.0f;
+    result->position.z = 0.0f;
+    result->scale = 1.0f;
+    func_100226F0(result->slots, sizeof(result->slots));
     return result;
 }
 

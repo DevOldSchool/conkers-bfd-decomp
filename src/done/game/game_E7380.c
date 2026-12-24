@@ -201,20 +201,22 @@ s32 func_150BA35C(GameE7380Object *arg0) {
     return 1;
 }
 
-s32 func_150BA37C(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x114) = (f32) (*(f32 *)((u8 *)arg0 + 0x114) + (-0.6f * D_800BE9A4));
-    *(f32 *)((u8 *)arg0 + 0x34) += *(f32 *)((u8 *)arg0 + 0x110) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x38) += *(f32 *)((u8 *)arg0 + 0x114) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x3C) += *(f32 *)((u8 *)arg0 + 0x118) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x40) += *(f32 *)((u8 *)arg0 + 0x11C) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x44) += *(f32 *)((u8 *)arg0 + 0x120) * D_800BE9A4;
-    return 1;
-}
 typedef struct GameE7380Payload {
-    u8 unk_00[0x14];
+    Vec3f velocity;
+    f32 unk_0C;             // per frame, added to unk_40.x
+    f32 unk_10;             // per frame, added to unk_40.y
     f32 unk_14;             // the height at which the falling beam ends; it fades out on the way
 } GameE7380Payload;
 
+s32 func_150BA37C(BeamEffect *arg0) {
+    ((GameE7380Payload *)(arg0 + 1))->velocity.y = ((GameE7380Payload *)(arg0 + 1))->velocity.y + (-0.6f * D_800BE9A4);
+    arg0->position.x += ((GameE7380Payload *)(arg0 + 1))->velocity.x * D_800BE9A4;
+    arg0->position.y += ((GameE7380Payload *)(arg0 + 1))->velocity.y * D_800BE9A4;
+    arg0->position.z += ((GameE7380Payload *)(arg0 + 1))->velocity.z * D_800BE9A4;
+    arg0->unk_40.x += ((GameE7380Payload *)(arg0 + 1))->unk_0C * D_800BE9A4;
+    arg0->unk_40.y += ((GameE7380Payload *)(arg0 + 1))->unk_10 * D_800BE9A4;
+    return 1;
+}
 s32 func_150BA424(void *arg0) {
     f32 temp_fv0;
     s32 var_v0;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_FD110.c
@@ -8,24 +9,24 @@
 
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-s32 func_150CFC60(void *arg0) {
+s32 func_150CFC60(ScreenEffect *arg0) {
     f32 temp_fa0;
     f32 temp_fv0;
     f32 temp_fv1;
-    u8 *state;
+    GameFC9E0Motion *state;
 
-    *(f32 *)((u8 *)arg0 + 0x10) += *(f32 *)((u8 *)arg0 + 0x70) * D_800BE9A4;
-    temp_fv1 = *(f32 *)((u8 *)arg0 + 0x74);
-    *(f32 *)((u8 *)arg0 + 0x14) +=
+    arg0->x += ((GameFC9E0Motion *)(arg0 + 1))->x * D_800BE9A4;
+    temp_fv1 = ((GameFC9E0Motion *)(arg0 + 1))->y;
+    arg0->y +=
         temp_fv1 * D_800BE9A4 +
-        0.5f * (temp_fa0 = *(f32 *)((u8 *)arg0 + 0x78)) * D_800BE9A4 * D_800BE9A4;
-    state = (u8 *)arg0 + 0x70;
-    *(f32 *)(state + 4) = (f32)temp_fv1 + temp_fa0 * D_800BE9A4;
-    if (*(f32 *)((u8 *)arg0 + 0x7C) < *(f32 *)((u8 *)arg0 + 0x14)) {
-        *(f32 *)((u8 *)arg0 + 0x14) = *(f32 *)(state + 0xC);
-        temp_fv0 = fabsf(*(f32 *)(state + 4));
-        *(f32 *)state *= 0.3f;
-        *(f32 *)(state + 4) = temp_fv0 * -0.15f;
+        0.5f * (temp_fa0 = ((GameFC9E0Motion *)(arg0 + 1))->z) * D_800BE9A4 * D_800BE9A4;
+    state = (GameFC9E0Motion *)(arg0 + 1);
+    state->y = (f32)temp_fv1 + temp_fa0 * D_800BE9A4;
+    if (((GameFC9E0Motion *)(arg0 + 1))->height < arg0->y) {
+        arg0->y = state->height;
+        temp_fv0 = fabsf(state->y);
+        state->x *= 0.3f;
+        state->y = temp_fv0 * -0.15f;
     }
     return 1;
 }

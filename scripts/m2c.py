@@ -10,6 +10,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -100,7 +101,9 @@ def write_reference_index(
 ) -> None:
     cache = reference_index_path(profile, game_reference=game_reference)
     cache.parent.mkdir(parents=True, exist_ok=True)
-    temporary = cache.with_suffix(f"{cache.suffix}.tmp.{os.getpid()}")
+    # The process id alone is shared by the threads of one process, such as the report's build workers.
+    temporary = cache.with_suffix(
+        f"{cache.suffix}.tmp.{os.getpid()}.{threading.get_ident()}")
     temporary.write_text(
         json.dumps(
             {

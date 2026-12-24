@@ -79,3 +79,15 @@ func_150B1DB0:
     jr         $ra
      nop
 .size func_150B1DB0, . - func_150B1DB0
+
+/* The unit's .rodata, 0x8009F8D0-0x8009F8E0. The code above loads
+ * each constant with ld at one place. The integrated link checks that
+ * this section is 0x10 bytes. */
+.section .rodata
+.balign 8
+.globl D_8009F8D0
+D_8009F8D0:
+    .word 0x07C007C0, 0x07C007C0                /* 0x07C0 four times, the green mask; func_150B1DB0 loads it at 0x150B1DBC. */
+.globl D_8009F8D8
+D_8009F8D8:
+    .word 0x07C107C1, 0x07C107C1                /* 0x07C1 four times, green and the lowest bit; func_150B1DB0 loads it at 0x150B1DC4. */

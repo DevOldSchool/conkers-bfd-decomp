@@ -36,7 +36,7 @@ s32 func_1502FE10(s32 arg0, void *arg1, void *arg2, void **arg3, void *arg4, s32
         *(u8 *)arg2 = (u32)header[1] >> 2;
     }
     D_800DF7D0[arg0] += 1;
-    *arg3 = (u8 *)header + 0x18;
+    *arg3 = &header[6];
     if (arg4 != 0) {
         *(s32 *)arg4 = header[4];
     }
@@ -226,7 +226,6 @@ void func_150A7A48(void *, void *, void *);
 void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 void func_1503F4B0(AttachedModel *);
-extern AttachmentCallback D_800841C0[];
 
 void func_15030468(void) {
     ActorAttachment *node;
@@ -566,7 +565,7 @@ s32 func_15030E08(s32 arg0, s32 arg1, s32 arg2) {
                 continue;
             }
         } else {
-            temp_v0_2 = func_1506196C((u8 *)temp_v0, arg1);
+            temp_v0_2 = func_1506196C(temp_v0, arg1);
             if (arg2 == 1) {
                 if (!(var_s0->flags & 2) && (temp_v0_2 == 0xFF) && (temp_v0->unk5 != 1)) {
                     var_s0 = temp_s2;
@@ -668,7 +667,7 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
     }
     { Game5D2C0Command *g = dl++; g->w0 = 0xE7000000; g->w1 = 0; }
     alpha = arg1->opacity;
-    scale = func_1506196C((u8 *)arg2, arg3);
+    scale = func_1506196C(arg2, arg3);
     if (scale != 0xFF) {
         alpha = (scale * alpha) >> 8;
     }
@@ -974,7 +973,6 @@ s32 func_15031E7C(ActorAttachment *arg0, struct127 *arg1) {
     struct197 *object;
     Game5D2C0Command *commands;
     f32 factor;
-    f32 progress;
     u32 index;
     s32 count;
 
@@ -991,9 +989,8 @@ s32 func_15031E7C(ActorAttachment *arg0, struct127 *arg1) {
     } else if (arg1->animationId.uh == 0x56) {
         factor = 0.0f;
     } else {
-        progress = object->animationTime;
-        if ((progress >= 0.0f) && (progress <= 120.0f)) {
-            factor = progress * D_800970DC;
+        if ((object->animationTime >= 0.0f) && (object->animationTime <= 120.0f)) {
+            factor = object->animationTime * 0.008333334f;
             factor = 1.0f - factor;
         } else {
             factor = 0.0f;
@@ -1014,7 +1011,7 @@ s32 func_15031E7C(ActorAttachment *arg0, struct127 *arg1) {
     return 0;
 }
 
-void func_1505E060(u8 *);
+void func_1505E060(struct197 *);
 
 s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
     struct197 *linked;
@@ -2216,7 +2213,7 @@ s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
     if (linked != NULL) {
         head = arg0->model;
         if (id == current && linked->blendRemaining == 0x3FF) {
-            func_1505E060((u8 *)&head->animation);
+            func_1505E060(&head->animation);
             head = arg0->model;
         }
         head->animation.animationTime = linked->animationTime;
@@ -2347,7 +2344,7 @@ s32 func_150334B8(ActorAttachment *arg0, struct127 *arg1) {
     s32 var_t3;
     u8 *var_v0;
     s32 var_v1;
-    u8 *temp_a2;
+    Gfx *temp_a2;
 
     var_v0 = 0;
     var_v1 = 0;
@@ -2355,7 +2352,7 @@ s32 func_150334B8(ActorAttachment *arg0, struct127 *arg1) {
     if (arg0->type == 0x37) {
         var_v1 = 4;
         var_a1 = -0x64;
-        var_v0 = (u8 *)*arg0->displayLists;
+        var_v0 = (u8 *)arg0->displayLists[0];
     }
     if (var_v0 != 0) {
         var_a0 = 0;
@@ -2372,10 +2369,9 @@ s32 func_150334B8(ActorAttachment *arg0, struct127 *arg1) {
                 }
             } while (var_v1 != 0);
         }
-        temp_a2 = var_v0;
-        temp_a2 += var_a0 << 3;
-        var_v1 = *(s32 *)((u8 *)temp_a2 + 0);
-        temp_a3 = *(s32 *)((u8 *)temp_a2 + 4);
+        temp_a2 = (Gfx *)var_v0 + var_a0;
+        var_v1 = temp_a2->words.w0;
+        temp_a3 = temp_a2->words.w1;
         temp_t0 = ((temp_a3 >> 0xC) & 0xFFF) + 2;
         temp_t2 = var_t1 = ((var_v1 >> 0xC) & 0xFFF) + var_a1;
         temp_t4 = var_t3 = var_v1 & 0xFFF;
@@ -2392,7 +2388,7 @@ s32 func_150334B8(ActorAttachment *arg0, struct127 *arg1) {
         if (var_t3 < 0) {
             var_t3 += temp_v0;
         }
-        *(s32 *)((u8 *)temp_a2 + 0) = (s32) (((var_t1 & 0xFFF) << 0xC) | 0xF2000000 | (var_t3 & 0xFFF));
+        temp_a2->words.w0 = (((var_t1 & 0xFFF) << 0xC) | 0xF2000000 | (var_t3 & 0xFFF));
     }
     return 0;
 }
@@ -2403,7 +2399,7 @@ void func_150A9B0C(void *, f32, f32, f32, f32, f32, f32);
 void func_151EFEB8(void *, s32);
 s32 func_15083568(s32, s32, f32, s32);
 
-void *func_150335C8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void *func_150335C8(struct127 *arg0, struct127 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     ActorAttachment *sp164;
     u8 sp124[0x40];
     f32 spE4[16];
@@ -2421,26 +2417,26 @@ void *func_150335C8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
     f32 temp_fv0;
     ActorAttachment *temp_v0;
 
-    if (*(s32 *)((u8 *)arg1 + 0x1D4) == 0) {
+    if (arg1->jointMatrices == NULL) {
         return 0;
     }
     temp_v0 = (ActorAttachment *)func_15083568((s32)arg1, arg2, 1.0f, 0);
     sp164 = temp_v0;
     if (temp_v0 != 0) {
         temp_v0->joint = (s8) arg3;
-        temp_v0->scale = (f32) *(f32 *)((u8 *)arg0 + 0x14C);
+        temp_v0->scale = arg0->xz_scale;
         if (arg4 != 0) {
             temp_v0->unk_16 = temp_v0->unk_16 & 0xFFFB;
         } else {
             temp_v0->unk_16 = temp_v0->unk_16 | 4;
         }
-        func_151EFEB8(sp124, *(s32 *)((u8 *)arg1 + 0x1D4) + (arg3 << 6));
+        func_151EFEB8(sp124, (s32)arg1->jointMatrices + (arg3 << 6));
         func_15048B10(sp124, spE4);
-        temp_fv0 = *(f32 *)((u8 *)arg0 + 0x14C);
-        func_150A9B0C(spA4, *(f32 *)((u8 *)arg0 + 0xB8), *(f32 *)((u8 *)arg0 + 0x40), *(f32 *)((u8 *)arg0 + 0xC4), temp_fv0, *(f32 *)((u8 *)arg0 + 0x150), temp_fv0);
-        spA4[12] = *(f32 *)((u8 *)arg0 + 0x14);
-        spA4[13] = *(f32 *)((u8 *)arg0 + 0x18);
-        spA4[14] = *(f32 *)((u8 *)arg0 + 0x1C);
+        temp_fv0 = arg0->xz_scale;
+        func_150A9B0C(spA4, arg0->pitch, arg0->yaw, arg0->roll, temp_fv0, arg0->y_scale, temp_fv0);
+        spA4[12] = arg0->x_position;
+        spA4[13] = arg0->y_position;
+        spA4[14] = arg0->z_position;
         spA4[3] = 0.0f;
         spA4[7] = 0.0f;
         spA4[11] = 0.0f;

@@ -235,27 +235,36 @@ s32 func_150C5B88(GameF2820State *arg0) {
 }
 void func_15143134(const f32 *, f32 *, s32);
 
-s32 func_150C5BD4(void *arg0) {
-    u8 *temp_t0;
-    void *temp_v0;
-    void *temp_v1;
+/* What lies behind the state with update callback 1; func_1514D564 makes it. It begins like an EffectOwner. */
+typedef struct GameF2820Joint {
+    struct127 *actor;
+    u8 actorKey;            // the actor's unique_id
+    u8 joint;
+    u8 unk_06[2];
+    Vec3f offset;           // from the joint
+} GameF2820Joint;           // size 0x14
 
-    temp_v0 = (u8 *)arg0 + 0xC8;
-    if (*(s32 *)*(void **)temp_v0 == 0) {
+s32 func_150C5BD4(GameF2820State *arg0) {
+    struct255 *temp_t0;
+    GameF2820Joint *temp_v0;
+    struct127 *temp_v1;
+
+    temp_v0 = (GameF2820Joint *)(arg0 + 1);
+    if (temp_v0->actor->interaction_state == 0) {
         return 0;
     }
-    temp_v1 = *(void **)temp_v0;
-    if (*(u8 *)((u8 *)temp_v0 + 4) != *(u8 *)((u8 *)temp_v1 + 0x3B)) {
+    temp_v1 = temp_v0->actor;
+    if (temp_v1->unique_id != temp_v0->actorKey) {
         return 0;
     }
-    temp_t0 = *(u8 **)((u8 *)temp_v1 + 0x1D4);
+    temp_t0 = temp_v1->jointMatrices;
     if (temp_t0 == 0) {
-        *(f32 *)((u8 *)arg0 + 0x24) = *(f32 *)((u8 *)temp_v1 + 0x14);
-        *(f32 *)((u8 *)arg0 + 0x28) = *(f32 *)((u8 *)*(void **)temp_v0 + 0x18);
-        *(f32 *)((u8 *)arg0 + 0x2C) = *(f32 *)((u8 *)*(void **)temp_v0 + 0x1C);
+        arg0->prev[0] = temp_v1->x_position;
+        arg0->prev[1] = temp_v0->actor->y_position;
+        arg0->prev[2] = temp_v0->actor->z_position;
     } else {
-        func_15143134((f32 *)((u8 *)temp_v0 + 8), (f32 *)((u8 *)arg0 + 0x24),
-                      (s32)((u8 (*)[0x40])temp_t0)[*(u8 *)((u8 *)temp_v0 + 5)]);
+        func_15143134(&temp_v0->offset.x, arg0->prev,
+                      (s32)((f32 (*)[4][4])temp_t0)[temp_v0->joint]);
     }
     return 1;
 }
@@ -277,23 +286,23 @@ void func_150C5CC4(GameF2820State *arg0, void *arg1, u8 arg2) {
     }
 }
 
-void func_150C5D0C(void *arg0, void *arg1, u8 arg2) {
+void func_150C5D0C(GameF2820State *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_v0;
-    u8 *temp_a3 = (u8 *)arg0 + 0xC8;
+    EffectOwner *temp_a3 = (EffectOwner *)(arg0 + 1);
 
     temp_v0 = arg2;
     if (temp_v0 == 0) {
-        if (*(s32 *)temp_a3 == *(s32 *)arg1 ||
-            (*(u8 *)(temp_a3 + 4) == *(u8 *)((u8 *)arg1 + 4))) {
+        if (arg1->subject.address == (s32)temp_a3->actor ||
+            (arg1->unk_04.key == temp_a3->actorKey)) {
             func_1516972C((u8 *)arg0);
         }
     } else if (temp_v0 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_a3) {
-            *(s32 *)temp_a3 = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)(temp_a3 + 4) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_a3) {
-            *(s32 *)temp_a3 = *(s32 *)arg1;
-            *(u8 *)(temp_a3 + 4) = *(u8 *)((u8 *)arg1 + 8);
+        if ((s32)temp_a3->actor == arg1->subject.address) {
+            temp_a3->actor = (struct127 *)arg1->unk_04.address;
+            temp_a3->actorKey = arg1->unk_09;
+        } else if ((s32)temp_a3->actor == arg1->unk_04.address) {
+            temp_a3->actor = (struct127 *)arg1->subject.address;
+            temp_a3->actorKey = arg1->unk_08;
         }
     }
 }
@@ -326,4 +335,4 @@ Gfx D_80088790[] = {
 
 void (*D_800887B8[])(void *) = { func_150C5430, (void ( *)(void*))func_150C5510 };
 void (*D_800887C0[])(void *) = { func_150C5450, (void ( *)(void*))func_150C553C };
-void (*D_800887C8[])(void *, void *, u8) = { NULL, func_150C5D0C };
+void (*D_800887C8[])(void *, void *, u8) = { NULL, (void (*)(void *, void *, u8))func_150C5D0C };

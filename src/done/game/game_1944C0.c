@@ -667,10 +667,10 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
     return func_15095760(func_15142C10(gdl, envRed, envGreen, envBlue, 0, &changed), &params.x);
 }
 
-void func_1516865C(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
-    u8 *cursor;
+void func_1516865C(Game1944C0SpritePacket *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     TextureSource **table;
     s32 index;
+    s32 vertex;
     s16 value0;
     s16 value1;
     s16 value2;
@@ -679,66 +679,49 @@ void func_1516865C(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
 
     table = D_8008CA4C;
     value0 = 0x2000;
-    value2 = (s16)((table[arg0[0xA0]]->height + 0x100) << 5);
+    value2 = (s16)((table[arg0->texture]->height + 0x100) << 5);
     value1 = 0x2000;
-    value3 = (s16)((table[arg0[0xA0]]->width + 0x100) << 5);
-    index = 0;
-    cursor = arg0;
-    do {
-        index++;
-        cursor += 0x40;
-        *(s16 *)(cursor - 0x2A) = 0;
-        cursor[-0x24] = arg1;
-        cursor[-0x23] = arg2;
-        cursor[-0x22] = arg3;
-        cursor[-0x21] = arg4;
-        *(s16 *)(cursor - 0x1A) = 0;
-        cursor[-0x14] = arg1;
-        cursor[-0x13] = arg2;
-        cursor[-0x12] = arg3;
-        cursor[-0x11] = arg4;
-        *(s16 *)(cursor - 0xA) = 0;
-        cursor[-4] = arg1;
-        cursor[-3] = arg2;
-        cursor[-2] = arg3;
-        cursor[-1] = arg4;
-        *(s16 *)(cursor - 0x3A) = 0;
-        cursor[-0x34] = arg1;
-        cursor[-0x33] = arg2;
-        cursor[-0x32] = arg3;
-        cursor[-0x31] = arg4;
-    } while (index != 2);
-    if (*(u16 *)(arg0 + 0x98) & 0x80) {
+    value3 = (s16)((table[arg0->texture]->width + 0x100) << 5);
+    for (index = 0; index < 2; index++) {
+        for (vertex = 0; vertex < 4; vertex++) {
+            arg0->vertices[index][vertex].v.flag = 0;
+            arg0->vertices[index][vertex].v.cn[0] = arg1;
+            arg0->vertices[index][vertex].v.cn[1] = arg2;
+            arg0->vertices[index][vertex].v.cn[2] = arg3;
+            arg0->vertices[index][vertex].v.cn[3] = arg4;
+        }
+    }
+    if (arg0->flags & 0x80) {
         value2 = 0x2000;
-        value0 = (s16)((table[arg0[0xA0]]->height + 0x100) << 5);
+        value0 = (s16)((table[arg0->texture]->height + 0x100) << 5);
     }
-    if (*(u16 *)(arg0 + 0x98) & 0x100) {
+    if (arg0->flags & 0x100) {
         value3 = 0x2000;
-        value1 = (s16)((table[arg0[0xA0]]->width + 0x100) << 5);
+        value1 = (s16)((table[arg0->texture]->width + 0x100) << 5);
     }
-    *(s16 *)(arg0 + 0x68) = value1;
-    *(s16 *)(arg0 + 0x7A) = value0;
-    *(s16 *)(arg0 + 0x78) = value3;
-    temp = *(s16 *)(arg0 + 0x68);
-    *(s16 *)(arg0 + 0x28) = temp;
-    *(s16 *)(arg0 + 0x58) = temp;
-    *(s16 *)(arg0 + 0x18) = temp;
-    *(s16 *)(arg0 + 0x5A) = value2;
-    *(s16 *)(arg0 + 0x88) = 0;
-    temp = *(s16 *)(arg0 + 0x7A);
-    *(s16 *)(arg0 + 0x3A) = temp;
-    *(s16 *)(arg0 + 0x6A) = temp;
-    *(s16 *)(arg0 + 0x2A) = temp;
-    *(s16 *)(arg0 + 0x9C) = 0;
-    *(s16 *)(arg0 + 0x9E) = 0;
-    temp = *(s16 *)(arg0 + 0x78);
-    *(s16 *)(arg0 + 0x38) = temp;
-    *(s16 *)(arg0 + 0x48) = temp;
-    *(s16 *)(arg0 + 8) = temp;
-    temp = *(s16 *)(arg0 + 0x5A);
-    *(s16 *)(arg0 + 0x1A) = temp;
-    *(s16 *)(arg0 + 0x4A) = temp;
-    *(s16 *)(arg0 + 0xA) = temp;
+    arg0->vertices[1][2].v.tc[0] = value1;
+    arg0->vertices[1][3].v.tc[1] = value0;
+    arg0->vertices[1][3].v.tc[0] = value3;
+    temp = arg0->vertices[1][2].v.tc[0];
+    arg0->vertices[0][2].v.tc[0] = temp;
+    arg0->vertices[1][1].v.tc[0] = temp;
+    arg0->vertices[0][1].v.tc[0] = temp;
+    arg0->vertices[1][1].v.tc[1] = value2;
+    arg0->frame = 0;
+    temp = arg0->vertices[1][3].v.tc[1];
+    arg0->vertices[0][3].v.tc[1] = temp;
+    arg0->vertices[1][2].v.tc[1] = temp;
+    arg0->vertices[0][2].v.tc[1] = temp;
+    arg0->unk_9C = 0;
+    arg0->unk_9E = 0;
+    temp = arg0->vertices[1][3].v.tc[0];
+    arg0->vertices[0][3].v.tc[0] = temp;
+    arg0->vertices[1][0].v.tc[0] = temp;
+    arg0->vertices[0][0].v.tc[0] = temp;
+    temp = arg0->vertices[1][1].v.tc[1];
+    arg0->vertices[0][1].v.tc[1] = temp;
+    arg0->vertices[1][0].v.tc[1] = temp;
+    arg0->vertices[0][0].v.tc[1] = temp;
 }
 typedef struct Game1944C0EffectB8 {
     u8 pad0[0x10];
@@ -1365,7 +1348,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 11 */ {
         (Game1944C0NodeCallback)func_150E1D14, NULL, (Game1944C0DrawCallback)func_150E28DC, NULL,
-        D_800889E0, NULL, NULL, func_150E2FC0, (Game1944C0PostCallback)func_150E2F90, NULL, NULL,
+        D_800889E0, NULL, NULL, (Game1944C0EventCallback)func_150E2FC0, (Game1944C0PostCallback)func_150E2F90, NULL, NULL,
         NULL, 1,
     },
     /* 12 */ {
@@ -1424,7 +1407,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 25 */ {
         (Game1944C0NodeCallback)func_151321D0, NULL, (Game1944C0DrawCallback)func_15132B80,
-        (Game1944C0NodeCallback)func_15132A88, NULL, NULL, NULL, func_15133588, NULL, NULL,
+        (Game1944C0NodeCallback)func_15132A88, NULL, NULL, NULL, (Game1944C0EventCallback)func_15133588, NULL, NULL,
         (Game1944C0DestroyCallback)func_151323AC, (Game1944C0DestroyCallback)func_151323F8, 1,
     },
     /* 26 */ {
@@ -1449,7 +1432,7 @@ Game1944C0Class D_8008B4A8[104] = {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, -1,
     },
     /* 31 */ {
-        (Game1944C0NodeCallback)func_1518BD60, NULL, NULL, NULL, NULL, NULL, NULL, func_1518C850,
+        (Game1944C0NodeCallback)func_1518BD60, NULL, NULL, NULL, NULL, NULL, NULL, (Game1944C0EventCallback)func_1518C850,
         NULL, NULL, NULL, NULL, -1,
     },
     /* 32 */ {
@@ -1560,7 +1543,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 55 */ {
         (Game1944C0NodeCallback)func_15158224, NULL, (Game1944C0DrawCallback)func_151582C8, NULL,
-        D_8008ADD0, NULL, NULL, func_15158B3C, NULL, D_8008ADF0,
+        D_8008ADD0, NULL, NULL, (Game1944C0EventCallback)func_15158B3C, NULL, D_8008ADF0,
         (Game1944C0DestroyCallback)func_15158AA4, (Game1944C0DestroyCallback)func_15158AD0, 1,
     },
     /* 56 */ {
@@ -1636,7 +1619,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 72 */ {
         (Game1944C0NodeCallback)func_151321D0, NULL, (Game1944C0DrawCallback)func_15132B80,
-        (Game1944C0NodeCallback)func_15132A88, NULL, NULL, NULL, func_15133588, NULL, NULL,
+        (Game1944C0NodeCallback)func_15132A88, NULL, NULL, NULL, (Game1944C0EventCallback)func_15133588, NULL, NULL,
         (Game1944C0DestroyCallback)func_151323AC, (Game1944C0DestroyCallback)func_151323F8, 1,
     },
     /* 73 */ {
@@ -1696,7 +1679,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 85 */ {
         (Game1944C0NodeCallback)func_15158224, NULL, (Game1944C0DrawCallback)func_151582C8, NULL,
-        D_8008ADD0, NULL, NULL, func_15158B3C, NULL, D_8008ADF0,
+        D_8008ADD0, NULL, NULL, (Game1944C0EventCallback)func_15158B3C, NULL, D_8008ADF0,
         (Game1944C0DestroyCallback)func_15158AA4, (Game1944C0DestroyCallback)func_15158AD0, 1,
     },
     /* 86 */ {

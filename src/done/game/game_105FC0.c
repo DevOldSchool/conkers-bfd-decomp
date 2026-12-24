@@ -577,14 +577,14 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_150D9C7C(u8 *arg0, Gfx *arg1, s16 arg2) {
+Gfx *func_150D9C7C(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
     Game105FC0TrailRecord *records;
     Vec3f next;
     Vec3f cur;
     Vec3f toCamera;
     Vec3f delta;
     Vec3f normal;
-    u8 *state;
+    Game105FC0Payload *state;
     Vec3f *camera;
     s32 index;
     s32 previous;
@@ -595,12 +595,12 @@ Gfx *func_150D9C7C(u8 *arg0, Gfx *arg1, s16 arg2) {
     f32 curTexture;
     Vtx_t *vtx;
 
-    if (*(s8 *)(arg0 + 0x2C) < 2) {
+    if (arg0->count < 2) {
         return arg1;
     }
-    state = *(u8 **)(arg0 + 0x98);
-    records = *(Game105FC0TrailRecord **)(arg0 + 0x94);
-    func_151D5D60(arg0 + 0x84, arg2, (arg0[0x25] * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    state = arg0->data;
+    records = arg0->points;
+    func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return arg1;
     }
@@ -610,21 +610,21 @@ Gfx *func_150D9C7C(u8 *arg0, Gfx *arg1, s16 arg2) {
     arg1 = func_15142B7C(arg1, 0x220005, 0x1D0600);
     arg1 = func_1513F4E4(arg1, 0x4E, &flag);
     arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
-    if (*(u16 *)(arg0 + 0x1E) & 2) {
-        index = *(s8 *)(arg0 + 0x2E) - 1;
+    if (arg0->flags & 2) {
+        index = arg0->head - 1;
         if (index < 0) {
-            index = arg0[0x25] - 1;
+            index = arg0->capacity - 1;
         }
-        cur = *(Vec3f *)(arg0 + 0x10);
-        curTexture = *(f32 *)(state + 0x38);
+        cur = arg0->position;
+        curTexture = state->value38;
     } else {
-        previous = *(s8 *)(arg0 + 0x2E) - 1;
+        previous = arg0->head - 1;
         if (previous < 0) {
-            previous = arg0[0x25] - 1;
+            previous = arg0->capacity - 1;
         }
         index = previous - 1;
         if (index < 0) {
-            index = arg0[0x25] - 1;
+            index = arg0->capacity - 1;
         }
         cur = records[previous].position;
         curTexture = records[previous].texture;
@@ -732,14 +732,14 @@ Gfx *func_150D9C7C(u8 *arg0, Gfx *arg1, s16 arg2) {
         previous = index;
         index--;
         if (index < 0) {
-            index = arg0[0x25] - 1;
+            index = arg0->capacity - 1;
         }
         cur = records[previous].position;
         next = records[index].position;
         alpha = records[index].alpha;
         curTexture = records[previous].texture;
         nextTexture = records[index].texture;
-    } while (previous != *(s8 *)(arg0 + 0x2D));
+    } while (previous != arg0->tail);
     return arg1;
 }
 void func_150DA484(TrailEffect *arg0) {

@@ -15,34 +15,46 @@ typedef struct Game1B7EC0Node {
     u8 field1C;
 } Game1B7EC0Node;
 
-void func_1518AA10(u8 *arg0) {
+typedef struct Game1B7EC0RadialEffect {
+    u8 pad0[0x10];
+    Game1B7EC0Node *field_10;
+    Game1B7EC0Node *field_14;
+    s32 field_18;
+    s32 field_1C;
+    s16 field_20;
+    s16 field_22;
+    u8 field_24;            // bit 0: count field_22 down
+    u8 pad25[3];
+} Game1B7EC0RadialEffect;
+
+void func_1518AA10(Game1B7EC0RadialEffect *arg0) {
     Game1B7EC0Node *next;
     Game1B7EC0Node *node;
     s16 timer;
 
-    if (*(s32 *)(arg0 + 0x1C) == 0) {
+    if (arg0->field_1C == 0) {
         return;
     }
-    timer = *(s16 *)(arg0 + 0x22);
+    timer = arg0->field_22;
     if (timer < 0) {
-        node = *(Game1B7EC0Node **)(arg0 + 0x14);
+        node = arg0->field_14;
         next = node->field18;
         if (next == 0) {
-            *(s32 *)(arg0 + 0x10) = 0;
-            *(void **)(arg0 + 0x14) = 0;
+            arg0->field_10 = 0;
+            arg0->field_14 = 0;
         } else {
             next->field14 = 0;
-            *(Game1B7EC0Node **)(arg0 + 0x14) = node->field18;
+            arg0->field_14 = node->field18;
         }
         if (node->field1C != 0) {
             D_8008D5C0[node->field1C](node->field10);
         }
         func_1516972C(node);
-        *(s32 *)(arg0 + 0x1C) -= 1;
+        arg0->field_1C -= 1;
         return;
     }
-    if (*(u8 *)(arg0 + 0x24) & 1) {
-        *(s16 *)(arg0 + 0x22) = timer - D_800BE9E4;
+    if (arg0->field_24 & 1) {
+        arg0->field_22 = timer - D_800BE9E4;
     }
 }
 typedef struct Game1B7EC0Effect {
@@ -53,18 +65,6 @@ typedef struct Game1B7EC0Effect {
     u8 field_1C;
     u8 pad1D[3];
 } Game1B7EC0Effect;
-
-typedef struct Game1B7EC0RadialEffect {
-    u8 pad0[0x10];
-    s32 field_10;
-    s32 field_14;
-    s32 field_18;
-    s32 field_1C;
-    s16 field_20;
-    s16 field_22;
-    u8 field_24;
-    u8 pad25[3];
-} Game1B7EC0RadialEffect;
 
 void *func_1518AADC(s32 arg0, s16 arg1, u8 arg2) {
     s32 temp_t8;
@@ -117,25 +117,25 @@ s32 func_1518ABD0(Game1B7EC0RadialEffect *arg0, s32 arg1, u8 arg2) {
         }
         return 0;
     }
-    node->field14 = (Game1B7EC0Node *)arg0->field_10;
+    node->field14 = arg0->field_10;
     if (node->field14 != 0) {
         node->field14->field18 = node;
     } else {
-        arg0->field_14 = (s32)node;
+        arg0->field_14 = node;
     }
-    arg0->field_10 = (s32)node;
+    arg0->field_10 = node;
     node->field18 = 0;
     arg0->field_22 = arg0->field_20;
     arg0->field_1C += 1;
     if (arg0->field_18 < arg0->field_1C) {
-        oldTail = (Game1B7EC0Node *)arg0->field_14;
+        oldTail = arg0->field_14;
         arg0->field_1C -= 1;
         if (oldTail->field18 == 0) {
             arg0->field_10 = 0;
             arg0->field_14 = 0;
         } else {
             oldTail->field18->field14 = 0;
-            arg0->field_14 = (s32)oldTail->field18;
+            arg0->field_14 = oldTail->field18;
         }
         if (oldTail->field1C != 0) {
             D_8008D5C0[oldTail->field1C](oldTail->field10);

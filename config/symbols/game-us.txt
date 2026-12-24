@@ -313,6 +313,38 @@ func_151787A4 = 0x151787A4; // type:func size:0x8
 // See docs/evidence/data-layout/game_unit_data.md (ruling of 2026-12-23).
 D_80087430 = 0x80087430; // size:0xFF0
 
+// blood's fragment profiles are one object of 20 sixteen-byte records
+// (src/done/game/effects/blood.c). The code also names eight of the records by
+// their own addresses; without the size the reference splits the table there.
+// See docs/evidence/data-layout/game_blood_fragment_profiles.md.
+D_800A3FD8 = 0x800A3FD8; // size:0x140
+
+// Byte tables of game_981E0 (src/done/game/game_981E0.c): two hold elements
+// that the code also names by their own addresses, and padding follows the
+// first and the last. See docs/evidence/data-layout/game_981e0_front_tables.md.
+D_80099A30 = 0x80099A30; // size:0x9
+D_80099A3C = 0x80099A3C; // size:0x78
+D_80099AC4 = 0x80099AC4; // size:0x13
+
+// Two tables of game_142560 that game_1483E0 reads (src/done/game/game_142560.c):
+// the code also names the second byte of the first, and padding follows both.
+// See docs/evidence/data-layout/game_142560_float_constants.md.
+D_800A2F70 = 0x800A2F70; // size:0x11
+D_800A2F84 = 0x800A2F84; // size:0x6
+
+// Two data-only files and the odd-sized model groups of game_B21B0; padding
+// follows each. See docs/evidence/data-layout/game_data_files.md and
+// game_b21b0_jump_table.md.
+D_80084300 = 0x80084300; // size:0x50
+D_800A19E0 = 0x800A19E0; // size:0xC
+D_8009D920 = 0x8009D920; // size:0x15
+D_8009D938 = 0x8009D938; // size:0x5
+D_8009D940 = 0x8009D940; // size:0x2
+D_8009D944 = 0x8009D944; // size:0x3
+D_8009D948 = 0x8009D948; // size:0x2
+D_8009D94C = 0x8009D94C; // size:0x2
+D_8009D954 = 0x8009D954; // size:0x7
+
 // Objects of the data-only files under src/done/game/data whose extent the
 // reference would otherwise read differently: a symbol padded up to the next
 // one, an array that pointers enter past its start, or a word that code also

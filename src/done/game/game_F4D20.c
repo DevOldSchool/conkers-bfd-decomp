@@ -43,7 +43,7 @@ void func_15116110(PlacedObject *);
 
 void func_150C7968(PlacedObject *arg0) {
     PlacedObject *var_v0;
-    void *temp_v1;
+    CharacterFlamethrowerPanel *temp_v1;
     s32 value;
 
     func_15116110(arg0);
@@ -53,7 +53,7 @@ void func_150C7968(PlacedObject *arg0) {
         temp_v1 = arg0->unk_7C.p;
         value = var_v0->settings.h[0] >> 4;
         if (temp_v1 != 0) {
-            *(s8 *)((u8 *)temp_v1 + 0x13) = value;
+            temp_v1->control13 = value;
         }
     }
 }

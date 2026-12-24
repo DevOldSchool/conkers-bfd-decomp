@@ -29,7 +29,7 @@ typedef struct GameA9D90Status {
     s16 elapsed;
 } GameA9D90Status;
 
-void func_1506160C(u8 *, u8, u8, u8, u8);
+void func_1506160C(struct127 *, u8, u8, u8, u8);
 void func_1507CD0C(struct127 *);
 void func_1507D4F8(s32);
 void func_1507E1D0(struct127 *, f32 *, f32 *, f32 *);
@@ -83,7 +83,7 @@ void func_1507C8FC(void) {
                         player->extension->deathStageTicks -= D_800BE9E4;
                     } else {
                         player->extension->deathStage = 8;
-                        func_1506160C((u8 *)player, 2, 0, 60, 0);
+                        func_1506160C(player, 2, 0, 60, 0);
                     }
                 }
                 ((GameA9D90Status *)player->extension)->elapsed += D_800BE9E4;
@@ -114,7 +114,7 @@ void func_1507C8FC(void) {
             } else {
                 ((GameA9D90Status *)player->extension)->elapsed += D_800BE9E4;
                 if (player->opacity == 0xFF && ((GameA9D90Status *)player->extension)->elapsed >= 161) {
-                    func_1506160C((u8 *)player, 2, 0, 60, 0);
+                    func_1506160C(player, 2, 0, 60, 0);
                 }
                 if (((GameA9D90Status *)player->extension)->elapsed >= 181 && player->extension->deathStage != 10) {
                     func_1507D4F8(i);
