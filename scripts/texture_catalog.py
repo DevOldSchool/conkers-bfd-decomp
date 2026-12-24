@@ -236,8 +236,8 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
                                  layout['flat_assets_start'] + entry.end, entry.data)
         result[index] = (texture, {'identity': 'runtime-resource',
                                   'runtime_resource_id': resource, **contract})
-    # Rows of the ruling of 2026-12-24, each on its own named basis because a
-    # check of the families above refuses or cannot judge it.
+    # Rows of the rulings of 2026-12-24 and 2026-12-25, each on its own named
+    # basis because a check of the families above refuses or cannot judge it.
     classified = dict.fromkeys(classified_ids)
     classified.update((contract['runtime_resource_id'], contract) for _, contract in result.values())
     for resource, contract in texture_pinned_sources.load(root, rom, entries, classified).items():

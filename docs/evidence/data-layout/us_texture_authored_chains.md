@@ -152,7 +152,8 @@ and no generator is called.
   evidence alone.
 - The authored levels cannot be checked against level 0 beyond the image
   review; any change to them rebuilds as long as the PNGs stay valid.
-- 1692 (RULING_REQUEST Q2) stays unreconstructed.
+- 1692 (RULING_REQUEST Q2) stayed unreconstructed here; it is credited as a single IA4
+  image since 2026-12-25 ([record](us_texture_row_pitch.md#flat-1692-ruling-of-2026-12-25)).
 
 ## Validation (research step, host)
 

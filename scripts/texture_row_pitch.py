@@ -64,7 +64,7 @@ AGREEMENT = Fraction(2, 5)
 IA8_STEP = Fraction(3)
 I8_STEP = Fraction(5)
 MIDPOINT = Fraction(4, 5)
-BITS = {'rgba32': 32, 'rgba16': 16, 'ia16': 16, 'ia8': 8, 'i8': 8, 'ci8': 8, 'i4': 4, 'ci4': 4}
+BITS = {'rgba32': 32, 'rgba16': 16, 'ia16': 16, 'ia8': 8, 'i8': 8, 'ci8': 8, 'i4': 4, 'ia4': 4, 'ci4': 4}
 KINDS = {'rgba16-opaque-alpha': 'rgba16', 'rgba32-opaque-alpha': 'rgba32',
          'ci8-palette-domain': 'ci8', 'image-review': None}
 SCOPE = 'complete-stored-source-image-only; no-runtime-selection-placement-or-appearance-claim'
@@ -184,7 +184,7 @@ REVIEW = {
 # this module.  For 3580 the checks would even accept a wrong reading, I8 32x64,
 # and refuse I4 64x64, so no reading of a held resource is ever proved here.
 HELD = {
-    1692: 'nibbles 0 and 1 only: I4 or IA4 silhouette',
+    1692: 'nibbles 0 and 1 only: I4 or IA4 silhouette; see texture_pinned_sources',
     1759: 'I4 discs or IA4 ring',
     3580: 'I4 64x64 aeroplane; the nibble check refuses it and accepts the wrong I8 32x64; '
           'see texture_pinned_sources',
@@ -212,6 +212,8 @@ def texels(payload: bytes, fmt: str) -> list[tuple[int, ...]]:
         return [(byte,) for byte in payload]
     if fmt == 'ia8':
         return [(byte >> 4, byte & 15) for byte in payload]
+    if fmt == 'ia4':
+        return [(nibble >> 1, nibble & 1) for byte in payload for nibble in (byte >> 4, byte & 15)]
     if fmt == 'i4':
         return [(nibble,) for byte in payload for nibble in (byte >> 4, byte & 15)]
     raise ValueError(f'unsupported row-pitch format: {fmt}')

@@ -1,4 +1,4 @@
-"""Rows of the ruling of 2026-12-24: one named basis per resource, never a rule for others."""
+"""Rows of the rulings of 2026-12-24 and 2026-12-25: one named basis per resource, never a rule for others."""
 import hashlib
 import tempfile
 import unittest
@@ -11,11 +11,14 @@ from scripts import (rzip_gzip, texture_assets as t, texture_build, texture_cata
 ROOT = Path(__file__).resolve().parents[1]
 ROM = ROOT / 'roms/baserom.us.z64'
 ROM_SHA1 = '4cbadd3c4e0729dec46af64ad018050eada4f47a'
-SEAL = '0d92c06ce5bd8004dd496aa1bd2351cbc6981f9e'
-STORED = {2: 97, 3: 96, 4: 100, 5: 98, 6: 94, 184: 88, 304: 1519, 2873: 100, 2951: 306, 3352: 51,
+SEAL = 'cfd371eaf0c3c7923ea39da13c0d11aa57dc7941'
+STORED = {2: 97, 3: 96, 4: 100, 5: 98, 6: 94, 184: 88, 304: 1519, 1692: 466, 2873: 100, 2951: 306, 3352: 51,
           3580: 346, 3775: 632, 4679: 441}
 TWIN_3064 = {'family': 'ci8-proven', 'format': 'ci8', 'width': 16, 'height': 32,
              'row_layout': t.ROW_LAYOUT_TMEM}
+DRAWN = {resource: {'family': family, 'format': 'ia8', 'width': 64, 'height': 64, 'row_layout': t.ROW_LAYOUT_TMEM}
+         for resource, family in ((4035, 'native-proven'), (4036, 'model-material'))}
+KNOWN = {3064: TWIN_3064, **DRAWN}
 GZIP = {184, 3352}
 
 
@@ -37,8 +40,8 @@ class TableTests(unittest.TestCase):
 
     def test_a_basis_covers_its_named_resources_only(self):
         for kind in pinned.KINDS:
-            row = (1692, kind, 'i4', 64, 128, pinned.TMEM, 'bottom-left', '0' * 40)
-            with self.subTest(kind=kind), mock.patch.dict(pinned.REVIEW, {1692: 'forged'}), \
+            row = (1759, kind, 'i4', 64, 128, pinned.TMEM, 'bottom-left', '0' * 40)
+            with self.subTest(kind=kind), mock.patch.dict(pinned.REVIEW, {1759: 'forged'}), \
                     self.assertRaisesRegex(ValueError, 'not approved'):
                 pinned.validate_records(tuple(sorted(pinned.RECORDS + (row,))))
         rows = [r if r[0] != 304 else r[:5] + (pinned.HALFWORD,) + r[6:] for r in pinned.RECORDS]
@@ -85,7 +88,7 @@ class RomTests(unittest.TestCase):
         cls.layout, cls.entries, _ = texture_catalog.runtime_context(ROM, cls.rom)
         cls.by_id = {entry.index: (ordinal, entry) for ordinal, entry in enumerate(cls.entries)}
         cls.game = pinned.h.parse_game_archive(cls.rom[cls.layout['game_start']:cls.layout['game_end']])
-        cls.contracts = pinned.load(ROOT, cls.rom, cls.entries, {3064: TWIN_3064})
+        cls.contracts = pinned.load(ROOT, cls.rom, cls.entries, KNOWN)
 
     def test_real_build_path_reproduces_every_stored_stream(self):
         self.assertEqual(set(self.contracts), set(STORED))
@@ -164,7 +167,7 @@ class RomTests(unittest.TestCase):
         for known in ({}, {3064: None}, {3064: {**TWIN_3064, 'width': 32, 'height': 16}},
                       {3064: {**TWIN_3064, 'family': 'row-pitch-source-image'}}):
             with self.subTest(known=known), self.assertRaisesRegex(ValueError, 'twin 3064 has no contract'):
-                pinned.load(ROOT, self.rom, self.entries, known)
+                pinned.load(ROOT, self.rom, self.entries, {**DRAWN, **known})
 
     def test_3580_is_i4_64x64_and_never_i8_32x64(self):
         contract = self.contracts[3580]
@@ -175,6 +178,43 @@ class RomTests(unittest.TestCase):
             pinned.record_contract(self.forged(3580, fmt='i8', width=32), payload, self.game, self.layout)
         # The order test tells a proven I8 image apart.
         self.assertEqual(pinned.nibble_order(self.by_id[4179][1].data, 128), (71, 1134))
+
+    def drawn(self, **changed):
+        return [(changed.get('data') if half == changed.get('half') else self.by_id[half][1].data,
+                 {**DRAWN[half], **(changed.get('contract', {}) if half == changed.get('half') else {})})
+                for half in (4036, 4035)]
+
+    def test_1692_is_the_mirrored_silhouette_the_game_draws(self):
+        contract = self.contracts[1692]
+        evidence = contract['storage_evidence']
+        self.assertEqual((contract['format'], contract['width'], contract['height']), ('ia4', 64, 128))
+        self.assertIsNone(contract['consumer'])
+        self.assertEqual((evidence['texels_set'], evidence['set_in_both'], evidence['set_in_either']),
+                         (3682, 3394, 3682))
+        self.assertLess(evidence['set_in_both_when_moved_one_texel'], 3394)
+        self.assertEqual((evidence['nibble_order'], evidence['drawn_textures']), ([202, 0], [4036, 4035]))
+        self.assertIn('2026-12-25', evidence['ruling'])
+        self.assertIn('2026-12-24', self.contracts[3580]['storage_evidence']['ruling'])
+        self.assertIn('inference', evidence['scope'])
+
+    def test_1692_is_refused_without_the_drawn_textures(self):
+        payload, record = self.by_id[1692][1].data, self.forged(1692)
+        def prove(drawn, record=record):
+            return pinned.record_contract(record, payload, self.game, self.layout, drawn=drawn)
+        self.assertEqual(prove(self.drawn())['format'], 'ia4')
+        for changes in ({'fmt': 'i4'}, {'width': 128, 'height': 64}, {'width': 32, 'height': 256}):
+            with self.subTest(**changes), self.assertRaisesRegex(ValueError, 'IA4 64x128 only'):
+                prove(self.drawn(), self.forged(1692, **changes))
+        lit = bytearray(self.by_id[4035][1].data)
+        lit[0] |= 0x10
+        for drawn, message in (((), 'shorter'), (self.drawn()[::-1], 'no IA8 64x64 contract'),
+                               (self.drawn(half=4035, contract={'family': 'row-pitch-source-image'},
+                                           data=self.by_id[4035][1].data), 'no IA8 64x64 contract'),
+                               (self.drawn(half=4035, data=None), 'no IA8 64x64 contract'),
+                               (self.drawn(half=4035, data=bytes(lit)), 'no longer black'),
+                               (self.drawn(half=4035, data=bytes(4096)), 'no longer matches')):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                prove(drawn)
 
     def test_304_keeps_colour_under_low_alpha(self):
         payload = self.by_id[304][1].data
