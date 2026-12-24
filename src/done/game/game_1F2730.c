@@ -106,13 +106,13 @@ void func_151C5588(s32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4) {
     f32 random_angle;
     u32 random[2];
 
-    scale[1] = ((func_150ADA68() * D_800AAABC) + 604.0f) * D_800AAAC0;
-    scale[0] = ((func_150ADA68() * 59.0f) + 141.0f) * D_800AAAC4;
+    scale[1] = ((func_150ADA68() * 1001.0f) + 604.0f) * 0.01f;
+    scale[0] = ((func_150ADA68() * 59.0f) + 141.0f) * 0.1f;
     random[0] = func_150ADA20();
     random[1] = func_150ADA20();
     random_angle = func_150ADA68();
     func_15102B38(arg0, 0, (s32)&D_800AAA90, (s32)&D_800AAA9C,
-                  scale, (random[0] & 3) + 6, 0xFF, (random_angle * 270.0f) + D_800AAAC8,
+                  scale, (random[0] & 3) + 6, 0xFF, (random_angle * 270.0f) + 359.0f,
                   arg1, 0xFF, 0, arg2, arg3, arg4);
 }
 
@@ -339,7 +339,7 @@ s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
     packet.colors[6] = 0;
     packet.field1C = 0xFF;
     packet.field24 = 1.0f;
-    extra.scale = D_800AAAF0;
+    extra.scale = 0.703f;
     packet.position = *arg0;
     packet.velocity.x = 0.0f;
     packet.velocity.y = 0.0f;
@@ -404,9 +404,9 @@ void func_151C61A0(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
     packet.field25 = 0x41;
     packet.field26 = 0xC8;
     packet.field28 = 0x96;
-    packet.field18 = D_800AAAF4;
-    packet.field1C = D_800AAAF8;
-    packet.field20 = D_800AAAFC;
+    packet.field18 = -0.208f;
+    packet.field1C = 0.085f;
+    packet.field20 = 0.970632f;
     packet.field2C = 96.0f;
     packet.field30 = 109.0f;
     packet.field34 = 1.0f;

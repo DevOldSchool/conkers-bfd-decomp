@@ -378,3 +378,10 @@ it left the split tool ([record](game_1a20a0_float_constants.md)).
 literals of their only reader `func_151E4EE8` on 2026-12-24, between the pool of `func_151E3344` and the table of
 `func_151E565C`, in function order; the function's code is unchanged. The unit's `.rodata` is now one piece,
 `0x800AB570`-`0x800ABA90`, and it left the split tool ([record](game_20b0d0_jump_table.md)).
+
+`game_1F2730`'s eight extern words became literals on 2026-12-24: `0x800AAABC`-`0x800AAACC` (`1001.0f`, `0.01f`,
+`0.1f`, `359.0f`) of `func_151C5588` and `0x800AAAF0`-`0x800AAB00` (`0.703f` of `func_151C5F44`; `-0.208f`,
+`0.085f`, `0.970632f` of `func_151C61A0`). Each group stands where its function's literals fall in function order,
+and the three functions' code is unchanged. The unit keeps a split layout, now three ranges, because the word
+`0x800AAAD8`, which no code reads, still divides its literals
+([placements](game_rodata_literal_sub_pools.md)).
