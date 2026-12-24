@@ -5,6 +5,7 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1FA770.c
@@ -202,8 +203,8 @@ typedef struct Game1FA770Particle {
     f32 angle;
 } Game1FA770Particle;
 
-s32 func_151CD674(u8 *actor) {
-    u8 *owner;
+s32 func_151CD674(TrailEffect *actor) {
+    Game1CD4C0Data *owner;
     Game1FA770Particle *particles;
     Game1FA770Particle *particle;
     s32 cursor;
@@ -214,19 +215,19 @@ s32 func_151CD674(u8 *actor) {
     f32 travel;
     f32 squared;
 
-    owner = *(u8 **)(actor + 0x98);
-    particles = *(Game1FA770Particle **)(actor + 0x94);
-    if ((*(s8 *)(actor + 0x2C) < 2) && (*(u16 *)(actor + 0x1E) & 8)) {
+    owner = actor->data;
+    particles = actor->points;
+    if ((actor->count < 2) && (actor->flags & 8)) {
         return 0;
     }
-    cursor = *(s8 *)(actor + 0x2E);
-    if (cursor != *(s8 *)(actor + 0x2D)) {
+    cursor = actor->head;
+    if (cursor != actor->tail) {
         gravity = -0.25500003f;
         acceleration = -0.12750001f;
         do {
             cursor--;
             if (cursor < 0) {
-                cursor = actor[0x25] - 1;
+                cursor = actor->capacity - 1;
             }
             particle = &particles[cursor];
             velocity = particle->velocity;
@@ -235,21 +236,21 @@ s32 func_151CD674(u8 *actor) {
             squared = step * step;
             particle->position.y = particle->position.y + (travel + acceleration * squared);
             particle->velocity = (f32)velocity + gravity * D_800BE9A4;
-            if (particle->position.y < *(f32 *)(owner + 0x44)) {
-                if (cursor != *(s8 *)(actor + 0x2D)) {
+            if (particle->position.y < owner->values[17]) {
+                if (cursor != actor->tail) {
                     do {
-                        *(s8 *)(actor + 0x2D) += 1;
-                        if (actor[0x25] == *(s8 *)(actor + 0x2D)) {
-                            *(s8 *)(actor + 0x2D) = 0;
+                        actor->tail += 1;
+                        if (actor->tail == actor->capacity) {
+                            actor->tail = 0;
                         }
-                        *(s8 *)(actor + 0x2C) -= 1;
-                    } while (cursor != *(s8 *)(actor + 0x2D));
+                        actor->count -= 1;
+                    } while (cursor != actor->tail);
                 }
-                particles[*(s8 *)(actor + 0x2D)].position.y = *(f32 *)(owner + 0x44);
+                particles[actor->tail].position.y = owner->values[17];
             }
-        } while (cursor != *(s8 *)(actor + 0x2D));
+        } while (cursor != actor->tail);
     }
-    *(Vec3i *)(actor + 0x54) = *(Vec3i *)(actor + 0x10);
+    actor->unk_54 = actor->position;
     return 1;
 }
 /* Call context: func_15047D60: unique active project prototype */

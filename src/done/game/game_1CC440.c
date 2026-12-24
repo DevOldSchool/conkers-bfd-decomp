@@ -71,7 +71,9 @@ typedef struct Game1CC440State {
     s8 count;
     s8 tail;
     s8 head;
-    u8 unk_2F[0x31];
+    u8 unk_2F;
+    u8 unk_30;
+    u8 unk_31[0x2F];
     f32 ground;
     u8 unk_64[0x20];
     void *buffer;
@@ -298,26 +300,23 @@ void func_1519F400(ActorStateEffect *arg0) {
     }
 }
 void func_1519F48C(Game1CC440State *arg0) {
-    u8 *record;
-    u8 *object;
-    u8 *fields;
+    Game1CC440Node **link;
+    Game1CC440NodeData *data;
 
-    record = *(u8 **)((u8 *)arg0 + 0x98);
-    object = *(u8 **)record;
-    fields = object;
-    if (object != 0) {
-        fields += 0x58;
-        if (*(s32 *)((u8 *)arg0 + 0x20) == 6) {
-            *(s32 *)fields = 0;
+    link = arg0->link98;
+    if (*link != NULL) {
+        data = &(*link)->data58;
+        if (arg0->mode == 6) {
+            data->field0 = 0;
         }
-        if (*(s32 *)((u8 *)arg0 + 0x20) == 7) {
-            *(s32 *)(fields + 8) = 0;
+        if (arg0->mode == 7) {
+            data->field8 = 0;
         }
-        *(void **)record = 0;
+        *link = NULL;
     }
-    *(s8 *)((u8 *)arg0 + 0x30) = 0;
-    *(u16 *)((u8 *)arg0 + 0x1E) = (u16) (*(u16 *)((u8 *)arg0 + 0x1E) & 0xFFFD);
-    *(u8 *)((u8 *)record + 4) = (u8) (*(u8 *)((u8 *)record + 4) | 1);
+    arg0->unk_30 = 0;
+    arg0->flags &= 0xFFFD;
+    ((Game1CC440Config *)link)->type |= 1;    // the node is the first member of the config
 }
 typedef struct Game1CC440Velocity {
     f32 x, z;
@@ -333,21 +332,21 @@ typedef struct Game1CC440TrailPoint {
 
 s32 func_15045800(Vec3f *, u16, f32, void *);
 
-s32 func_1519F4F0(u8 *arg0) {
+s32 func_1519F4F0(TrailEffect *arg0) {
     Game1CC440TrailPoint *base;
     Game1CC440TrailPoint *point;
     Game1CC440Config *config;
     s32 index, expired;
 
-    config = *(Game1CC440Config **)(arg0 + 0x98);
-    base = *(Game1CC440TrailPoint **)(arg0 + 0x94);
-    if (*(s8 *)(arg0 + 0x2C) < 2 && (config->type & 1)) return 0;
-    index = *(s8 *)(arg0 + 0x2E);
-    if (index != *(s8 *)(arg0 + 0x2D)) {
+    config = arg0->data;
+    base = arg0->points;
+    if (arg0->count < 2 && (config->type & 1)) return 0;
+    index = arg0->head;
+    if (index != arg0->tail) {
         do {
             index--;
             expired = 0;
-            if (index < 0) index = arg0[0x25] - 1;
+            if (index < 0) index = arg0->capacity - 1;
             point = base + index;
             point->life = (u32)point->life - (u32)D_800BE9E4;
             if (point->life < 0) expired = 1;
@@ -363,32 +362,32 @@ s32 func_1519F4F0(u8 *arg0) {
                 probe.y = point->y + 30.0f;
                 probe.z = point->z;
                 if (20000.0f < fabsf(probe.x) || 20000.0f < fabsf(probe.z)) expired = 1;
-                else if (func_15045800(&probe, 0, point->y - 30.0f, arg0 + 0x60) != 0) {
-                    point->y = *(f32 *)(arg0 + 0x60);
+                else if (func_15045800(&probe, 0, point->y - 30.0f, &arg0->ground) != 0) {
+                    point->y = arg0->ground.height;
                 } else expired = 1;
             }
             if (point->size < 0) expired = 1;
             if (expired != 0) {
-                if (index != *(s8 *)(arg0 + 0x2D)) {
+                if (index != arg0->tail) {
                     do {
-                        *(s8 *)(arg0 + 0x2D) += 1;
-                        if (arg0[0x25] == *(s8 *)(arg0 + 0x2D)) *(s8 *)(arg0 + 0x2D) = 0;
-                        *(s8 *)(arg0 + 0x2C) -= 1;
-                    } while (index != *(s8 *)(arg0 + 0x2D));
+                        arg0->tail += 1;
+                        if (arg0->tail == arg0->capacity) arg0->tail = 0;
+                        arg0->count -= 1;
+                    } while (index != arg0->tail);
                 }
-                base[*(s8 *)(arg0 + 0x2D)].size = 0;
+                base[arg0->tail].size = 0;
             }
-        } while (index != *(s8 *)(arg0 + 0x2D));
+        } while (index != arg0->tail);
     }
     config->field46 = (u32)config->field46 + (u32)config->field48 * (u32)D_800BE9E4;
-    if (*(s8 *)(arg0 + 0x2C) > 0) {
-        *(f32 *)(arg0 + 0x54) = base[*(s8 *)(arg0 + 0x2D)].x;
-        *(f32 *)(arg0 + 0x58) = base[*(s8 *)(arg0 + 0x2D)].y;
-        *(f32 *)(arg0 + 0x5C) = base[*(s8 *)(arg0 + 0x2D)].z;
+    if (arg0->count > 0) {
+        arg0->unk_54.x = base[arg0->tail].x;
+        arg0->unk_54.y = base[arg0->tail].y;
+        arg0->unk_54.z = base[arg0->tail].z;
     } else {
-        *(f32 *)(arg0 + 0x54) = 0.0f;
-        *(f32 *)(arg0 + 0x58) = 0.0f;
-        *(f32 *)(arg0 + 0x5C) = 0.0f;
+        arg0->unk_54.x = 0.0f;
+        arg0->unk_54.y = 0.0f;
+        arg0->unk_54.z = 0.0f;
     }
     return 1;
 }

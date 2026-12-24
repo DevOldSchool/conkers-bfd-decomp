@@ -239,53 +239,60 @@ typedef struct {
     void *parent;
 } Game1BC650Motion;
 
+/* One row of the point set that D_800E0990 holds for a character model. */
+typedef struct Game1BC650JointPoint {
+    u8 joint;
+    u8 unk_01[3];
+    Vec3f position;         // from the joint
+} Game1BC650JointPoint;
+
 void func_1518F8E0(void *arg0) {
-    u8 *source;
-    u8 *state;
+    struct127 *source;
+    Game1BC650CreatePacket *state;
     f32 sizes[2];
     Vec3f position;
     s32 model;
-    u8 *entry;
+    Game1BC650JointPoint *entry;
     void *effect;
     Game1BC650Motion motion;
 
-    source = *(u8 **)((u8 *)arg0 + 0x10);
-    if (*(f32 *)((u8 *)arg0 + 0x30) > 1.0f) {
-        state = (u8 *)arg0 + 0x30;
-        if ((*(s32 *)(source + 0x1D4) != 0) && ((source[0x74] & 15) != 15)) {
+    source = ((CharacterFireEffect *)arg0)->list.actor;
+    if (((CharacterFireEffect *)arg0)->packet.zero > 1.0f) {
+        state = &((CharacterFireEffect *)arg0)->packet;
+        if (((s32)source->jointMatrices != 0) && ((source->hiddenViews & 15) != 15)) {
             do {
-                if (*(s16 *)((u8 *)arg0 + 0x20) < *(s32 *)(state + 0x2C)) {
-                    model = *(s32 *)(state + 0x48);
-                    entry = (u8 *)D_800E0990[model] + (func_150ADA20() % (u16)D_800E0968[model]) * 16;
-                    sizes[0] = *(f32 *)(state + 0x14) + *(f32 *)(state + 0x1C) * func_150ADA68();
-                    sizes[1] = *(f32 *)(state + 0x18) + *(f32 *)(state + 0x20) * func_150ADA68();
-                    func_15143134((f32 *)(entry + 4), (f32 *)&position, (entry[0] << 6) + *(s32 *)(source + 0x1D4));
+                if (((CharacterFireEffect *)arg0)->list.count < state->record.limit) {
+                    model = state->record.model;
+                    entry = (Game1BC650JointPoint *)D_800E0990[model] + func_150ADA20() % (u16)D_800E0968[model];
+                    sizes[0] = state->record.width + state->record.widthRange * func_150ADA68();
+                    sizes[1] = state->record.height + state->record.heightRange * func_150ADA68();
+                    func_15143134(&entry->position.x, (f32 *)&position, (s32)source->jointMatrices + (entry->joint << 6));
                     effect = func_1514B8E4(&position, sizes, -1,
-                        state[0x24] + func_150ADA20() % (u32)(state[0x25] + 1),
-                        &D_800A5480, 0.0f, 1.0f, *(f32 *)(state + 0x50),
+                        state->record.frame + func_150ADA20() % (u32)(state->record.frameRange + 1),
+                        &D_800A5480, 0.0f, 1.0f, state->record.unk_4C,
                         0, 0x23, 0, (func_150ADA20() & 1) ? 0x13 : 0x14, 1, 1, 255, 0,
-                        *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
+                        ((CharacterFireEffect *)arg0)->list.unk_0C, ((CharacterFireEffect *)arg0)->list.link.group);
                     if (effect != NULL) {
                         motion.source = source;
-                        motion.owner = source[0x3B];
-                        motion.position = *(Vec3f *)(entry + 4);
-                        motion.frame = entry[0];
-                        motion.duration = *(s16 *)(state + 0x26) + func_150ADA20() % (u32)(*(s16 *)(state + 0x28) + 1);
+                        motion.owner = source->unique_id;
+                        motion.position = entry->position;
+                        motion.frame = entry->joint;
+                        motion.duration = state->record.duration + func_150ADA20() % (u32)(state->record.durationRange + 1);
                         motion.enabled = 1;
-                        if (state[0x4C] & 1) motion.callback = 1;
+                        if (state->record.flags & 1) motion.callback = 1;
                         else motion.callback = 0;
                         motion.endCallback = 0;
                         motion.parent = arg0;
                         motion.effect = (s32)effect;
-                        func_151D2BA4(&motion, &position, 0, *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
+                        func_151D2BA4(&motion, &position, 0, ((CharacterFireEffect *)arg0)->list.unk_0C, ((CharacterFireEffect *)arg0)->list.link.group);
                     }
                 }
-                *(f32 *)state -= 1.0f;
-            } while (*(f32 *)state > 1.0f);
+                state->zero -= 1.0f;
+            } while (state->zero > 1.0f);
         } else {
             do {
-                *(f32 *)state -= 1.0f;
-            } while (*(f32 *)state > 1.0f);
+                state->zero -= 1.0f;
+            } while (state->zero > 1.0f);
         }
     }
 }

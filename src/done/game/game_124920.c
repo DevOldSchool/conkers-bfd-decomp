@@ -112,23 +112,6 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
         func_10022EC0(result + 1, packet + 0x7C, 0xB4);
     }
 }
-typedef struct Game1F1F60Hit {
-    void *actor;
-    f32 dist;
-    Vec3f hit;
-    Vec3f normal;
-    Vec3f point;
-    Vec3f start;
-    Vec3f end;
-    s16 surface[9];
-    s16 field_56;
-    s8 field_58;
-    u8 type;
-    s8 field_5A;
-    u8 pad5B;
-    PlacedObject *field_5C;
-    s32 field_60;
-} Game1F1F60Hit;
 typedef struct Game78B4State {
     u8 unk_0[0x38];
     Vec3f target;

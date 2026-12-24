@@ -153,7 +153,8 @@ typedef struct {
     /* 0xA8 */ f32 unkA8;
     /* 0xAC */ u8  unkAC;
     /* 0xAD */ u8  unkAD;
-    u8  padAE[0x2E];
+    u8  padAE[0x2];
+    /* 0xB0 */ u8  unk_B0[0x2C];  // a Game1F1F60Hit starts here and ends at 0x114; func_15063628 and func_151D57F8 have func_15081690 fill it
     f32 unk_DC[3];  // position
     f32 unk_E8[3];  // direction
     u8  padF4[0x20];

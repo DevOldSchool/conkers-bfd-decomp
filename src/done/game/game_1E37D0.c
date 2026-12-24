@@ -743,7 +743,7 @@ s32 func_151B7678(TrailEffect *arg0, f32 *arg1) {
     return 1;
 }
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150A8050(f32 *, s32, f32, s32);
+void func_150A8050(f32 *, f32, f32, f32);
 
 typedef struct Game1E37D0TransformLocals {
     u8 pad0[4];
@@ -753,30 +753,30 @@ typedef struct Game1E37D0TransformLocals {
 } Game1E37D0TransformLocals;
 
 s32 func_151B76CC(TrailEffect *arg0, f32 *arg1) {
-    void *entry;
-    void *root;
-    void *data;
+    ModelEffect **entry;    // the caller's data: func_150B0094 stores the model that the ring follows
+    Game1E37D0RingState *root;
+    ModelEffect *data;
     Game1E37D0TransformLocals local;
 
     root = arg0->data;
-    entry = *(void **)((u8 *)root + 4);
-    data = *(void **)entry;
-    func_150A8050(local.matrix, *(s32 *)((u8 *)data + 0x20),
-                    *(f32 *)((u8 *)data + 0x24), *(s32 *)((u8 *)data + 0x28));
-    local.translation[0] = *(f32 *)((u8 *)data + 0x38);
-    local.translation[1] = *(f32 *)((u8 *)data + 0x3C);
-    local.translation[2] = *(f32 *)((u8 *)data + 0x40);
-    local.matrix[0] *= *(f32 *)((u8 *)data + 0x18);
-    local.matrix[1] *= *(f32 *)((u8 *)data + 0x18);
-    local.matrix[2] *= *(f32 *)((u8 *)data + 0x18);
-    local.matrix[4] *= *(f32 *)((u8 *)data + 0x1C);
-    local.matrix[5] *= *(f32 *)((u8 *)data + 0x1C);
-    local.matrix[6] *= *(f32 *)((u8 *)data + 0x1C);
-    local.matrix[8] *= *(f32 *)((u8 *)data + 0x18);
-    local.matrix[9] *= *(f32 *)((u8 *)data + 0x18);
-    local.matrix[10] *= *(f32 *)((u8 *)data + 0x18);
+    entry = (ModelEffect **)root->data;
+    data = *entry;
+    func_150A8050(local.matrix, data->rotation.x,
+                    data->rotation.y, data->rotation.z);
+    local.translation[0] = data->position.x;
+    local.translation[1] = data->position.y;
+    local.translation[2] = data->position.z;
+    local.matrix[0] *= data->unk_18;
+    local.matrix[1] *= data->unk_18;
+    local.matrix[2] *= data->unk_18;
+    local.matrix[4] *= data->unk_1C;
+    local.matrix[5] *= data->unk_1C;
+    local.matrix[6] *= data->unk_1C;
+    local.matrix[8] *= data->unk_18;
+    local.matrix[9] *= data->unk_18;
+    local.matrix[10] *= data->unk_18;
     func_150A7960(local.matrix, 0.0f, 0.0f, -250.0f, arg1,
-                  (f32 *)((u8 *)arg1 + 4), (f32 *)((u8 *)arg1 + 8));
+                  &arg1[1], &arg1[2]);
     return 1;
 }
 

@@ -5,6 +5,7 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D4E00.c
@@ -540,25 +541,25 @@ void func_151A8A78(void *arg0, void *arg1, u8 arg2) {
     s32 temp_a0;
     s32 temp_t6;
     s32 current_id;
-    void *temp_v0;
+    Game1D4E00OwnerData *temp_v0;
 
     temp_t6 = arg2;
-    temp_v0 = *(void **)((u8 *)arg0 + 0x60);
+    temp_v0 = ((Game1D4E00Beam *)arg0)->owner_data;
     if (temp_t6 == 0) {
-        current_id = *(s32 *)arg1;
-        if ((current_id == *(s32 *)temp_v0) || (*(u8 *)((u8 *)arg1 + 4) == *(u8 *)((u8 *)temp_v0 + 4))) {
+        current_id = ((EffectEvent *)arg1)->subject.address;
+        if ((current_id == (s32)temp_v0->owner) || (temp_v0->generation == ((EffectEvent *)arg1)->unk_04.key)) {
             func_1516972C(arg0);
         }
     } else if (temp_t6 == 0x2D) {
-        temp_a0 = *(s32 *)arg1;
-        if (temp_a0 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 9);
+        temp_a0 = ((EffectEvent *)arg1)->subject.address;
+        if (temp_a0 == (s32)temp_v0->owner) {
+            temp_v0->owner = ((EffectEvent *)arg1)->unk_04.object;
+            temp_v0->generation = ((EffectEvent *)arg1)->unk_09;
             return;
         }
-        if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = temp_a0;
-            *(u8 *)((u8 *)temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 8);
+        if ((s32)temp_v0->owner == ((EffectEvent *)arg1)->unk_04.address) {
+            temp_v0->owner = (void *)temp_a0;
+            temp_v0->generation = ((EffectEvent *)arg1)->unk_08;
         }
     }
 }

@@ -46,29 +46,28 @@ void func_151D2718(s16 arg0) {
 }
 
 void func_151D275C(void *arg0) {
-    u8 *p = arg0;
+    Game1FFB70Effect *p = arg0;
     s8 temp_v0;
     u16 temp_v1; // stored as s16 either way, but s32 here changes register allocation
 
-    // the target loads the step (lb 0x16) before the position (lh 0xE)
-    *(s16 *)(p + 0xE) = (s16)(D_800BE9E4 * (temp_v0 = *(s8 *)(p + 0x16)) + *(s16 *)(p + 0xE));
-    if (temp_v0 > 0 && *(s16 *)(p + 0xE) >= 0xED) {
-        temp_v1 = 0x128 - *(s16 *)(p + 0xE);
-        *(s16 *)(p + 0x14) = (s16)(temp_v1 * 4);
-        if (*(s16 *)(p + 0x14) < 0) {
-            *(s16 *)(p + 0x14) = 0;
+    p->level += D_800BE9E4 * (temp_v0 = p->step);
+    if (temp_v0 > 0 && p->level >= 0xED) {
+        temp_v1 = 0x128 - p->level;
+        p->opacity = (s16)(temp_v1 * 4);
+        if (p->opacity < 0) {
+            p->opacity = 0;
         }
     } else {
-        *(s16 *)(p + 0x14) = (s16)(*(s16 *)(p + 0xE) * 2);
+        p->opacity = (s16)(p->level * 2);
     }
-    if (*(s16 *)(p + 0x14) >= 0x80) {
-        *(s16 *)(p + 0x14) = 0x80;
+    if (p->opacity >= 0x80) {
+        p->opacity = 0x80;
     }
-    *(s16 *)(p + 0x12) = (s16)(*(s16 *)(p + 0x12) + 1);
-    if (*(s16 *)(p + 0x12) >= 0x100) {
-        *(s16 *)(p + 0x12) = (s16)(*(s16 *)(p + 0x12) - 0x100);
+    p->phase = (s16)(p->phase + 1);
+    if (p->phase >= 0x100) {
+        p->phase = (s16)(p->phase - 0x100);
     }
-    if (*(s16 *)(p + 0xE) >= 0x12D || *(s16 *)(p + 0xE) < 0) {
+    if (p->level >= 0x12D || p->level < 0) {
         func_1516972C(arg0);
     }
 }

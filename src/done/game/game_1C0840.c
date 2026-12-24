@@ -8,9 +8,11 @@
  */
 
 typedef struct {
-    u8 pad00[0x86];
+    u8 pad00[0x84];
+    s16 field84;
     s16 field86;
-    u8 pad88[4];
+    s16 field88;            // what func_15168870 advances, 8.8 frames; -1 at the end
+    u8 pad8A[2];
     s16 field8C;
     s16 field8E;
     s16 field90;
@@ -18,14 +20,23 @@ typedef struct {
     s16 field94;
     s16 field96;
     s16 field98;
-    u8 pad9A[6];
+    s16 field9A;
+    u8 pad9C[4];
     s8 fieldA0;
     u8 padA1;
     s8 fieldA2;
-    u8 fieldA3;
+    s8 fieldA3;
     u8 fieldA4;
     u8 padA5[3];
 } Game1C0840Packet;
+
+/* Type 0xE: what func_15168800 makes of the packet. */
+typedef struct Game1C0840Effect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    Game1C0840Packet packet;
+} Game1C0840Effect;         // size 0xB8
 
 void func_100226F0(void *, s32);
 void func_1516865C(void *, u8, u8, u8, u8);
@@ -74,27 +85,27 @@ void func_151934B4(u8 *actor) {
     f32 position[3];
     s16 timer;
 
-    if (*(s16 *)(actor + 0xA4) < *(s16 *)(actor + 0x96)) {
-        timer = *(s16 *)(actor + 0xAA);
+    if (((Game1C0840Effect *)actor)->packet.field94 < ((Game1C0840Effect *)actor)->packet.field86) {
+        timer = ((Game1C0840Effect *)actor)->packet.field9A;
         quarter = timer >> 2;
-        *(s16 *)(actor + 0xA4) = (quarter * 0x18) / 3;
-        *(s16 *)(actor + 0xA2) = (quarter * 6) / 3;
-        *(s16 *)(actor + 0xAA) = (s32)((u32)(s32)timer + (u32)D_800BE9E4);
+        ((Game1C0840Effect *)actor)->packet.field94 = (quarter * 0x18) / 3;
+        ((Game1C0840Effect *)actor)->packet.field92 = (quarter * 6) / 3;
+        ((Game1C0840Effect *)actor)->packet.field9A = (s32)((u32)(s32)timer + (u32)D_800BE9E4);
         return;
     }
 
-    *(s16 *)(actor + 0x94) += 1;
-    if (*(s16 *)(actor + 0x94) >= 0x15) {
-        *(s16 *)(actor + 0x94) = 0x14;
+    ((Game1C0840Effect *)actor)->packet.field84 += 1;
+    if (((Game1C0840Effect *)actor)->packet.field84 >= 0x15) {
+        ((Game1C0840Effect *)actor)->packet.field84 = 0x14;
     }
-    *(s16 *)(actor + 0x9E) = (s32)((u32)(s32)*(s16 *)(actor + 0x9E) - (u32)((s32)((u32)(s32)*(s16 *)(actor + 0x94) * (u32)D_800BE9E4) >> 1));
-    if (*(s16 *)(actor + 0x9E) < *(s16 *)(actor + 0xA6)) {
-        if (*(s8 *)(actor + 0xB3) == 1) {
-            position[0] = *(s16 *)(actor + 0x9C);
-            position[1] = *(s16 *)(actor + 0xA6);
-            position[2] = *(s16 *)(actor + 0xA0);
-            func_151DBCBC(5, 30.0f, 0xFF, 0, position, actor[0xC], actor[1]);
+    ((Game1C0840Effect *)actor)->packet.field8E = (s32)((u32)(s32)((Game1C0840Effect *)actor)->packet.field8E - (u32)((s32)((u32)(s32)((Game1C0840Effect *)actor)->packet.field84 * (u32)D_800BE9E4) >> 1));
+    if (((Game1C0840Effect *)actor)->packet.field8E < ((Game1C0840Effect *)actor)->packet.field96) {
+        if (((Game1C0840Effect *)actor)->packet.fieldA3 == 1) {
+            position[0] = ((Game1C0840Effect *)actor)->packet.field8C;
+            position[1] = ((Game1C0840Effect *)actor)->packet.field96;
+            position[2] = ((Game1C0840Effect *)actor)->packet.field90;
+            func_151DBCBC(5, 30.0f, 0xFF, 0, position, ((Game1C0840Effect *)actor)->unk_0C, ((Game1C0840Effect *)actor)->link.group);
         }
-        *(s16 *)(actor + 0x98) = -1;
+        ((Game1C0840Effect *)actor)->packet.field88 = -1;
     }
 }

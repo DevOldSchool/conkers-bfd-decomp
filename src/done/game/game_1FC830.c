@@ -603,25 +603,25 @@ Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
 /* Call context: func_1516972C: unique active declaration in the allowed source */
 
 void func_151D08F0(void *arg0, u8 *arg1, u8 arg2) {
-    u8 *temp_v0;
-    s32 temp_v1;
+    EffectOwner *temp_v0;
+    struct127 *temp_v1;
 
-    temp_v0 = (u8 *)arg0 + 0x28;
+    temp_v0 = (EffectOwner *)((TimedEffect *)arg0 + 1);
     if ((arg2 == 0) || (arg2 == 0x18)) {
-        temp_v1 = *(s32 *)arg1;
-        if ((temp_v1 == *(s32 *)temp_v0) ||
-            (*(u8 *)(temp_v0 + 4) == *(u8 *)(arg1 + 4))) {
+        temp_v1 = ((EffectEvent *)arg1)->subject.actor;
+        if ((temp_v1 == temp_v0->actor) ||
+            (((EffectEvent *)arg1)->unk_04.key == temp_v0->actorKey)) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)(arg1 + 4);
-            *(u8 *)(temp_v0 + 4) = *(u8 *)(arg1 + 9);
+        if (temp_v0->actor == ((EffectEvent *)arg1)->subject.actor) {
+            temp_v0->actor = ((EffectEvent *)arg1)->unk_04.actor;
+            temp_v0->actorKey = ((EffectEvent *)arg1)->unk_09;
             return;
         }
-        if (*(s32 *)(arg1 + 4) == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)arg1;
-            *(u8 *)(temp_v0 + 4) = *(u8 *)(arg1 + 8);
+        if (temp_v0->actor == ((EffectEvent *)arg1)->unk_04.actor) {
+            temp_v0->actor = ((EffectEvent *)arg1)->subject.actor;
+            temp_v0->actorKey = ((EffectEvent *)arg1)->unk_08;
         }
     }
 }

@@ -119,16 +119,16 @@ void *func_151B8400(void *arg0) {
 }
 
 s32 func_151B85AC(void *arg0) {
-    void *temp_v0;
+    ModelEffect *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x110);
+    temp_v0 = *(ModelEffect **)((BeamEffect *)arg0 + 1);
     if (temp_v0 != 0) {
-        *(Vec3f *)((u8 *)arg0 + 0x34) = *(Vec3f *)((u8 *)temp_v0 + 0x38);
-        *(f32 *)((u8 *)arg0 + 0x40) += *(f32 *)((u8 *)arg0 + 0x4C) * D_800BE9A4;
-        *(f32 *)((u8 *)arg0 + 0x44) += *(f32 *)((u8 *)arg0 + 0x50) * D_800BE9A4;
-        *(f32 *)((u8 *)arg0 + 0x48) += *(f32 *)((u8 *)arg0 + 0x54) * D_800BE9A4;
+        ((BeamEffect *)arg0)->position = temp_v0->position;
+        ((BeamEffect *)arg0)->unk_40.x += ((BeamEffect *)arg0)->unk_4C.x * D_800BE9A4;
+        ((BeamEffect *)arg0)->unk_40.y += ((BeamEffect *)arg0)->unk_4C.y * D_800BE9A4;
+        ((BeamEffect *)arg0)->unk_40.z += ((BeamEffect *)arg0)->unk_4C.z * D_800BE9A4;
     } else {
-        *(s32 *)((u8 *)arg0 + 0x58) = (s32) (*(s32 *)((u8 *)arg0 + 0x58) | 1);
+        ((BeamEffect *)arg0)->flags |= 1;
     }
     return 1;
 }

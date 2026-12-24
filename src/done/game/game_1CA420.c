@@ -654,33 +654,33 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *arg1, s16 arg2) {
 
 void func_1519E1F4(void *arg0, void *arg1, u8 arg2) {
     s32 temp_v1;
-    void *temp_v0;
+    Game1CA420TrailData *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x98);
+    temp_v0 = ((TrailEffect *)arg0)->data;
     if (arg2 == 0) {
-        if ((*(s32 *)((u8 *)temp_v0 + 0) == *(s32 *)((u8 *)arg1 + 0)) || (*(u8 *)((u8 *)temp_v0 + 4) == *(u8 *)((u8 *)arg1 + 4))) {
+        if ((((EffectEvent *)arg1)->subject.address == (s32)temp_v0->owner) || (((EffectEvent *)arg1)->unk_04.key == temp_v0->generation)) {
             func_1519CFA0(arg0);
         }
     } else if (arg2 == 6) {
-        if (*(u8 *)arg1 == *(u8 *)((u8 *)temp_v0 + 0x4C)) {
+        if (temp_v0->field4C == ((EffectEvent *)arg1)->subject.key) {
             func_1519CFA0(arg0);
         }
     } else if (arg2 == 7) {
-        if ((*(s32 *)((u8 *)temp_v0 + 0) == *(s32 *)((u8 *)arg1 + 0)) || (*(u8 *)((u8 *)temp_v0 + 4) == *(u8 *)((u8 *)arg1 + 4))) {
+        if ((((EffectEvent *)arg1)->subject.address == (s32)temp_v0->owner) || (((EffectEvent *)arg1)->unk_04.key == temp_v0->generation)) {
             func_1519CFA0(arg0);
         }
     } else if (arg2 == 0x2D) {
-        arg0 = *(void **)arg1;
-        temp_v1 = *(s32 *)temp_v0;
+        arg0 = ((EffectEvent *)arg1)->subject.object;
+        temp_v1 = (s32)temp_v0->owner;
         if ((s32)arg0 == temp_v1) {
-            *(s32 *)((u8 *)temp_v0 + 0) = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)temp_v0 + 4) = (u8) *(u8 *)((u8 *)arg1 + 9);
+            temp_v0->owner = ((EffectEvent *)arg1)->unk_04.object;
+            temp_v0->generation = ((EffectEvent *)arg1)->unk_09;
             return;
         }
-        temp_v1 = ((s32 *)arg1)[1] ^ temp_v1;
+        temp_v1 = ((EffectEvent *)arg1)->unk_04.address ^ temp_v1;
         if (temp_v1 == 0) {
-            *(s32 *)((u8 *)temp_v0 + 0) = (s32)arg0;
-            *(u8 *)((u8 *)temp_v0 + 4) = (u8) *(u8 *)((u8 *)arg1 + 8);
+            temp_v0->owner = arg0;
+            temp_v0->generation = ((EffectEvent *)arg1)->unk_08;
         }
     }
 }

@@ -261,62 +261,74 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
 void func_151A175C(u8 *arg0) {
     s16 temp_lo;
     s16 temp_lo_2;
-    u8 *temp_v0 = arg0 + 0x50;
+    Game1CE2F0SparkTrail *temp_v0 = (Game1CE2F0SparkTrail *)((Game1944C0MovingEffect *)arg0 + 1);
 
-    if (*(s16 *)((u8 *)arg0 + 0x54) < *(s16 *)(arg0 + 0x38)) {
-        *(s8 *)((u8 *)arg0 + 0x3F) = (s8) (*(s16 *)temp_v0 * (*(s16 *)(temp_v0 + 2) - *(s16 *)(arg0 + 0x38)));
+    if (temp_v0->a.lim < ((Game1944C0MovingEffect *)arg0)->lifetime) {
+        ((Game1944C0MovingEffect *)arg0)->alpha = (temp_v0->a.base - ((Game1944C0MovingEffect *)arg0)->lifetime) * temp_v0->a.mul;
     }
-    if (*(s16 *)((u8 *)temp_v0 + 0xA) < *(s16 *)(arg0 + 0x38)) {
-        temp_lo = *(s16 *)((u8 *)temp_v0 + 6) * (*(s16 *)((u8 *)temp_v0 + 8) - *(s16 *)(arg0 + 0x38));
-        *(s16 *)((u8 *)arg0 + 0x36) = temp_lo;
-        *(s16 *)((u8 *)arg0 + 0x34) = temp_lo;
+    if (temp_v0->b.lim < ((Game1944C0MovingEffect *)arg0)->lifetime) {
+        temp_lo = (temp_v0->b.base - ((Game1944C0MovingEffect *)arg0)->lifetime) * temp_v0->b.mul;
+        ((Game1944C0MovingEffect *)arg0)->scaleY = temp_lo;
+        ((Game1944C0MovingEffect *)arg0)->scaleX = temp_lo;
     }
-    if (*(s16 *)((u8 *)temp_v0 + 0xC) < *(s16 *)(arg0 + 0x38)) {
+    if (temp_v0->steps < ((Game1944C0MovingEffect *)arg0)->lifetime) {
         s32 x;
         s32 y;
         s32 z;
         s32 vx;
         s32 v;
 
-        x = *(s16 *)(arg0 + 0x20);
+        x = ((Game1944C0MovingEffect *)arg0)->x;
         x <<= 8;
-        x |= *(u8 *)(arg0 + 0x2C);
-        vx = *(s16 *)(temp_v0 + 0xE);
+        x |= ((Game1944C0MovingEffect *)arg0)->fx;
+        vx = temp_v0->velocity[0];
         vx <<= 8;
-        vx |= *(s16 *)(temp_v0 + 0x14);
+        vx |= temp_v0->frac[0];
         x += vx * D_800BE9E4;
-        *(s16 *)(arg0 + 0x20) = x >> 8;
-        *(u8 *)(arg0 + 0x2C) = x & 0xFF;
-        y = *(s16 *)(arg0 + 0x22);
+        ((Game1944C0MovingEffect *)arg0)->x = x >> 8;
+        ((Game1944C0MovingEffect *)arg0)->fx = x & 0xFF;
+        y = ((Game1944C0MovingEffect *)arg0)->y;
         y <<= 8;
-        y |= *(u8 *)(arg0 + 0x2E);
-        v = *(s16 *)(temp_v0 + 0x10);
+        y |= ((Game1944C0MovingEffect *)arg0)->fy;
+        v = temp_v0->velocity[1];
         v <<= 8;
-        v |= *(s16 *)(temp_v0 + 0x16);
+        v |= temp_v0->frac[1];
         y += v * D_800BE9E4;
-        *(s16 *)(arg0 + 0x22) = y >> 8;
-        *(u8 *)(arg0 + 0x2E) = y & 0xFF;
-        z = *(s16 *)(arg0 + 0x24);
+        ((Game1944C0MovingEffect *)arg0)->y = y >> 8;
+        ((Game1944C0MovingEffect *)arg0)->fy = y & 0xFF;
+        z = ((Game1944C0MovingEffect *)arg0)->z;
         z <<= 8;
-        z |= *(u8 *)(arg0 + 0x2D);
-        v = *(s16 *)(temp_v0 + 0x12);
+        z |= ((Game1944C0MovingEffect *)arg0)->fz;
+        v = temp_v0->velocity[2];
         v <<= 8;
-        v |= *(s16 *)(temp_v0 + 0x18);
+        v |= temp_v0->frac[2];
         z += v * D_800BE9E4;
-        *(s16 *)(arg0 + 0x24) = z >> 8;
-        *(u8 *)(arg0 + 0x2D) = z & 0xFF;
+        ((Game1944C0MovingEffect *)arg0)->z = z >> 8;
+        ((Game1944C0MovingEffect *)arg0)->fz = z & 0xFF;
     }
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)((u8 *)temp_v0 + 0x1A)) {
-        *(s8 *)((u8 *)arg0 + 0x3F) = (s8) (*(s16 *)((u8 *)temp_v0 + 0x1C) * *(s16 *)(arg0 + 0x38));
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->c.lim) {
+        ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->c.mul;
     }
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)((u8 *)temp_v0 + 0x1E)) {
-        temp_lo_2 = *(s16 *)((u8 *)temp_v0 + 0x20) * *(s16 *)(arg0 + 0x38);
-        *(s16 *)((u8 *)arg0 + 0x36) = temp_lo_2;
-        *(s16 *)((u8 *)arg0 + 0x34) = temp_lo_2;
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->d.lim) {
+        temp_lo_2 = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->d.mul;
+        ((Game1944C0MovingEffect *)arg0)->scaleY = temp_lo_2;
+        ((Game1944C0MovingEffect *)arg0)->scaleX = temp_lo_2;
     }
 }
 
-void func_151A18DC(void *arg0) {
+/* The payload of the timed effects whose end func_151A18DC and func_151A1EE8 handle: the settings of the emitter
+ * (Game1CE2F0SparkSource) that starts then. */
+typedef struct Game1CE2F0SparkDelay {
+    Vec3f position;
+    f32 radius;
+    f32 rate;
+    s16 duration;           // of the emitter
+    s16 delayBase, delayRange;
+    s16 lifeBase, lifeRange;
+    s16 field16, field18;   // only read by func_151A1EE8
+} Game1CE2F0SparkDelay;
+
+void func_151A18DC(TimedEffect *arg0) {
     TimedEffect *result;
     struct {
         Vec3f header;
@@ -328,18 +340,19 @@ void func_151A18DC(void *arg0) {
         s16 value50;
         s16 value52;
     } packet;
+    Game1CE2F0SparkDelay *delay = (Game1CE2F0SparkDelay *)(arg0 + 1);
 
-    packet.header = *(Vec3f *)((u8 *)arg0 + 0x28);
-    packet.value40 = *(f32 *)((u8 *)arg0 + 0x34);
+    packet.header = delay->position;
+    packet.value40 = delay->radius;
     packet.value44 = 0.0f;
-    packet.value48 = *(f32 *)((u8 *)arg0 + 0x38);
-    packet.value4C = *(s16 *)((u8 *)arg0 + 0x3E);
-    packet.value4E = *(s16 *)((u8 *)arg0 + 0x40);
-    packet.value50 = *(s16 *)((u8 *)arg0 + 0x42);
-    packet.value52 = *(s16 *)((u8 *)arg0 + 0x44);
-    result = func_151491F4(*(s16 *)((u8 *)arg0 + 0x3C), -1, 3, 1, 0,
-                           0x20, *(u8 *)((u8 *)arg0 + 0xC),
-                           *(u8 *)((u8 *)arg0 + 1));
+    packet.value48 = delay->rate;
+    packet.value4C = delay->delayBase;
+    packet.value4E = delay->delayRange;
+    packet.value50 = delay->lifeBase;
+    packet.value52 = delay->lifeRange;
+    result = func_151491F4(delay->duration, -1, 3, 1, 0,
+                           0x20, arg0->unk_0C,
+                           arg0->link.group);
     if (result != 0) {
         func_10022EC0(result + 1, &packet, 0x20);
     }
@@ -458,22 +471,23 @@ typedef union Game1CE2F0CopyParams {
     f64 align;
 } Game1CE2F0CopyParams;
 
-void func_151A1EE8(u8 *arg0) {
+void func_151A1EE8(TimedEffect *arg0) {
     Game1CE2F0CopyParams params;
     TimedEffect *result;
+    Game1CE2F0SparkDelay *delay = (Game1CE2F0SparkDelay *)(arg0 + 1);
 
-    params.fields.header = *(Game1CE2F0CopyHeader *)(arg0 + 0x28);
-    params.fields.valueC = *(f32 *)(arg0 + 0x34);
+    params.fields.header = *(Game1CE2F0CopyHeader *)&delay->position;
+    params.fields.valueC = delay->radius;
     params.fields.value10 = 0.0f;
-    params.fields.value14 = *(f32 *)(arg0 + 0x38);
-    params.fields.values18[0] = *(s16 *)(arg0 + 0x3E);
-    params.fields.values18[1] = *(s16 *)(arg0 + 0x40);
-    params.fields.values18[2] = *(s16 *)(arg0 + 0x42);
-    params.fields.values18[3] = *(s16 *)(arg0 + 0x44);
-    params.fields.values18[4] = *(s16 *)(arg0 + 0x46);
-    params.fields.values18[5] = *(s16 *)(arg0 + 0x48);
-    result = func_151491F4(*(s16 *)(arg0 + 0x3C), -1, 4, 1, 0, 0x24,
-                           *(u8 *)(arg0 + 0xC), *(u8 *)(arg0 + 1));
+    params.fields.value14 = delay->rate;
+    params.fields.values18[0] = delay->delayBase;
+    params.fields.values18[1] = delay->delayRange;
+    params.fields.values18[2] = delay->lifeBase;
+    params.fields.values18[3] = delay->lifeRange;
+    params.fields.values18[4] = delay->field16;
+    params.fields.values18[5] = delay->field18;
+    result = func_151491F4(delay->duration, -1, 4, 1, 0, 0x24,
+                           arg0->unk_0C, arg0->link.group);
     if (result != 0) {
         func_10022EC0(result + 1, &params, 0x24);
     }
@@ -567,70 +581,70 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
 void func_151A24A8(u8 *arg0) {
     s16 temp_lo;
     u8 temp_lo_3;
-    u8 *temp_v0 = arg0 + 0x50;
+    Game1CE2F0SparkFade *temp_v0 = (Game1CE2F0SparkFade *)((Game1944C0MovingEffect *)arg0 + 1);
 
-    if (*(s16 *)((u8 *)arg0 + 0x54) < *(s16 *)(arg0 + 0x38)) {
-        *(s8 *)((u8 *)arg0 + 0x3F) = (s8) (*(s16 *)temp_v0 * (*(s16 *)(temp_v0 + 2) - *(s16 *)(arg0 + 0x38)));
+    if (temp_v0->ramp.a.lim < ((Game1944C0MovingEffect *)arg0)->lifetime) {
+        ((Game1944C0MovingEffect *)arg0)->alpha = (temp_v0->ramp.a.base - ((Game1944C0MovingEffect *)arg0)->lifetime) * temp_v0->ramp.a.mul;
     }
-    if (*(s16 *)((u8 *)temp_v0 + 0xA) < *(s16 *)(arg0 + 0x38)) {
-        temp_lo = *(s16 *)((u8 *)temp_v0 + 6) * (*(s16 *)((u8 *)temp_v0 + 8) - *(s16 *)(arg0 + 0x38));
-        *(s16 *)((u8 *)arg0 + 0x36) = temp_lo;
-        *(s16 *)((u8 *)arg0 + 0x34) = temp_lo;
+    if (temp_v0->ramp.b.lim < ((Game1944C0MovingEffect *)arg0)->lifetime) {
+        temp_lo = (temp_v0->ramp.b.base - ((Game1944C0MovingEffect *)arg0)->lifetime) * temp_v0->ramp.b.mul;
+        ((Game1944C0MovingEffect *)arg0)->scaleY = temp_lo;
+        ((Game1944C0MovingEffect *)arg0)->scaleX = temp_lo;
     }
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)((u8 *)temp_v0 + 0x10)) {
-        *(s8 *)((u8 *)arg0 + 0x3F) = (s8) (*(s16 *)((u8 *)temp_v0 + 0x12) * *(s16 *)(arg0 + 0x38));
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->ramp.d.lim) {
+        ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->ramp.d.mul;
     }
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)((u8 *)temp_v0 + 0x14)) {
-        s16 temp_lo_2 = *(s16 *)((u8 *)temp_v0 + 0x16) * D_800BE9E4;
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->unk_14) {
+        s16 temp_lo_2 = temp_v0->unk_16 * D_800BE9E4;
 
-        *(s16 *)((u8 *)arg0 + 0x34) = (s16) (*(s16 *)((u8 *)arg0 + 0x34) + temp_lo_2);
-        *(s16 *)((u8 *)arg0 + 0x36) = (s16) (*(s16 *)((u8 *)arg0 + 0x36) + temp_lo_2);
+        ((Game1944C0MovingEffect *)arg0)->scaleX += temp_lo_2;
+        ((Game1944C0MovingEffect *)arg0)->scaleY += temp_lo_2;
     }
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)((u8 *)temp_v0 + 0xC)) {
-        *(s8 *)((u8 *)arg0 + 0x2F) = 0x13;
-        *(u16 *)((u8 *)arg0 + 0x44) = (u16) (*(u16 *)((u8 *)arg0 + 0x44) | 0x101);
-        temp_lo_3 = *(s16 *)((u8 *)temp_v0 + 0xE) * *(s16 *)(arg0 + 0x38);
-        *(s32 *)((u8 *)arg0 + 0x14) = 0x520003;
-        *(s8 *)((u8 *)arg0 + 0x42) = temp_lo_3;
-        *(s8 *)((u8 *)arg0 + 0x41) = temp_lo_3;
-        *(s8 *)((u8 *)arg0 + 0x40) = temp_lo_3;
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->ramp.c.lim) {
+        ((Game1944C0MovingEffect *)arg0)->callback = 0x13;
+        ((Game1944C0MovingEffect *)arg0)->flags |= 0x101;
+        temp_lo_3 = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->ramp.c.mul;
+        ((Game1944C0MovingEffect *)arg0)->unk_14 = 0x520003;
+        ((Game1944C0MovingEffect *)arg0)->env2 = temp_lo_3;
+        ((Game1944C0MovingEffect *)arg0)->env1 = temp_lo_3;
+        ((Game1944C0MovingEffect *)arg0)->env0 = temp_lo_3;
     }
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)((u8 *)temp_v0 + 0x18)) {
-        *(s16 *)((u8 *)arg0 + 0x32) = (s16) *(s16 *)((u8 *)temp_v0 + 0x1A);
-        *(s16 *)((u8 *)temp_v0 + 0x18) = -0x270F;
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->unk_18) {
+        ((Game1944C0MovingEffect *)arg0)->gravity = temp_v0->unk_1A;
+        temp_v0->unk_18 = -0x270F;
     }
 }
 
 void func_151A25E0(u8 *arg0) {
     s16 temp_lo;
     u8 temp_lo_3;
-    u8 *temp_v0 = arg0 + 0x50;
+    Game1CE2F0SparkFade *temp_v0 = (Game1CE2F0SparkFade *)((Game1944C0MovingEffect *)arg0 + 1);
 
-    if (*(s16 *)((u8 *)arg0 + 0x54) < *(s16 *)(arg0 + 0x38)) {
-        *(s8 *)((u8 *)arg0 + 0x3F) = (s8) (*(s16 *)temp_v0 * (*(s16 *)(temp_v0 + 2) - *(s16 *)(arg0 + 0x38)));
+    if (temp_v0->ramp.a.lim < ((Game1944C0MovingEffect *)arg0)->lifetime) {
+        ((Game1944C0MovingEffect *)arg0)->alpha = (temp_v0->ramp.a.base - ((Game1944C0MovingEffect *)arg0)->lifetime) * temp_v0->ramp.a.mul;
     }
-    if (*(s16 *)((u8 *)temp_v0 + 0xA) < *(s16 *)(arg0 + 0x38)) {
-        temp_lo = *(s16 *)((u8 *)temp_v0 + 6) * (*(s16 *)((u8 *)temp_v0 + 8) - *(s16 *)(arg0 + 0x38));
-        *(s16 *)((u8 *)arg0 + 0x36) = temp_lo;
-        *(s16 *)((u8 *)arg0 + 0x34) = temp_lo;
+    if (temp_v0->ramp.b.lim < ((Game1944C0MovingEffect *)arg0)->lifetime) {
+        temp_lo = (temp_v0->ramp.b.base - ((Game1944C0MovingEffect *)arg0)->lifetime) * temp_v0->ramp.b.mul;
+        ((Game1944C0MovingEffect *)arg0)->scaleY = temp_lo;
+        ((Game1944C0MovingEffect *)arg0)->scaleX = temp_lo;
     }
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)((u8 *)temp_v0 + 0x10)) {
-        *(s8 *)((u8 *)arg0 + 0x3F) = (s8) (*(s16 *)((u8 *)temp_v0 + 0x12) * *(s16 *)(arg0 + 0x38));
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->ramp.d.lim) {
+        ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->ramp.d.mul;
     }
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)((u8 *)temp_v0 + 0x14)) {
-        s16 temp_lo_2 = *(s16 *)((u8 *)temp_v0 + 0x16) * D_800BE9E4;
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->unk_14) {
+        s16 temp_lo_2 = temp_v0->unk_16 * D_800BE9E4;
 
-        *(s16 *)((u8 *)arg0 + 0x34) = (s16) (*(s16 *)((u8 *)arg0 + 0x34) + temp_lo_2);
-        *(s16 *)((u8 *)arg0 + 0x36) = (s16) (*(s16 *)((u8 *)arg0 + 0x36) + temp_lo_2);
+        ((Game1944C0MovingEffect *)arg0)->scaleX += temp_lo_2;
+        ((Game1944C0MovingEffect *)arg0)->scaleY += temp_lo_2;
     }
-    if (*(s16 *)(arg0 + 0x38) < *(s16 *)((u8 *)temp_v0 + 0x18)) {
-        *(s16 *)((u8 *)arg0 + 0x32) = (s16) *(s16 *)((u8 *)temp_v0 + 0x1A);
-        *(s16 *)((u8 *)temp_v0 + 0x18) = -0x270F;
+    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->unk_18) {
+        ((Game1944C0MovingEffect *)arg0)->gravity = temp_v0->unk_1A;
+        temp_v0->unk_18 = -0x270F;
     }
-    temp_lo_3 = *(s16 *)((u8 *)temp_v0 + 0xE) * *(s16 *)(arg0 + 0x38);
-    *(s8 *)((u8 *)arg0 + 0x42) = temp_lo_3;
-    *(s8 *)((u8 *)arg0 + 0x41) = temp_lo_3;
-    *(s8 *)((u8 *)arg0 + 0x40) = temp_lo_3;
+    temp_lo_3 = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->ramp.c.mul;
+    ((Game1944C0MovingEffect *)arg0)->env2 = temp_lo_3;
+    ((Game1944C0MovingEffect *)arg0)->env1 = temp_lo_3;
+    ((Game1944C0MovingEffect *)arg0)->env0 = temp_lo_3;
 }
 typedef struct Game1CE2F0Particle {
     s32 flags;
