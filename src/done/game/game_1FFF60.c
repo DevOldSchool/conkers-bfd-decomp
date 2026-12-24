@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1FFF60.c
@@ -130,22 +131,22 @@ void func_151D2DAC(void *arg0) {
     func_151D3354(arg0);
 }
 
-void func_151D2DCC(void *arg0) {
-    u8 *obj = arg0;
+void func_151D2DCC(ListedParticleEffect *arg0) {
+    ListedParticleEffect *obj = arg0;
 
     func_151D2DAC(obj);
-    if (*(s32 *)(obj + 0x2C) != 0) {
-        func_1516972C((void *)*(s32 *)(obj + 0x2C));
+    if ((s32)obj->list != 0) {
+        func_1516972C((void *)(s32)obj->list);
     }
     func_15169804(obj);
 }
 
-void func_151D2E14(void *arg0) {
-    u8 *obj = arg0;
+void func_151D2E14(ListedParticleEffect *arg0) {
+    ListedParticleEffect *obj = arg0;
 
     func_151D2DAC(obj);
-    if (*(s32 *)(obj + 0x2C) != 0) {
-        func_1516979C((void *)*(s32 *)(obj + 0x2C));
+    if ((s32)obj->list != 0) {
+        func_1516979C((void *)(s32)obj->list);
     }
     func_15169824(obj);
 }
@@ -193,31 +194,31 @@ void *func_151D2F00(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     return (void *)sp24;
 }
 
-void func_151D2F90(u8 *arg0) {
+void func_151D2F90(ParticleListEffect *arg0) {
     u8 *actor;
     s32 flags;
     u8 previousMode;
     u8 currentMode;
     s8 callback;
 
-    actor = *(u8 **)(arg0 + 0x10);
-    flags = arg0[0x18];
+    actor = (u8 *)arg0->actor;
+    flags = arg0->flags;
     previousMode = flags & 2;
-    if (*(s32 *)actor == 0 || actor[4] == 0xFF || arg0[0x14] != actor[0x3B]) {
+    if (*(s32 *)actor == 0 || actor[4] == 0xFF || arg0->actorKey != actor[0x3B]) {
         func_1516972C(arg0);
         return;
     }
     if (*(s32 *)(actor + 0x1D4) != 0 && (actor[0x74] & 0xF) != 0xF) {
         flags |= 2;
-        arg0[0x18] = flags;
+        arg0->flags = flags;
     } else {
         flags &= ~2;
-        arg0[0x18] = flags;
+        arg0->flags = flags;
     }
-    if (arg0[0x18] & 1) {
-        *(s16 *)(arg0 + 0x16) -= D_800BE9E4;
-        if (*(s16 *)(arg0 + 0x16) < 0) {
-            callback = *(s8 *)(arg0 + 0x1C);
+    if (arg0->flags & 1) {
+        arg0->timer -= D_800BE9E4;
+        if (arg0->timer < 0) {
+            callback = arg0->expiredCallback;
             if (callback != -1) {
                 D_8008FC58[callback](arg0);
             }
@@ -225,41 +226,41 @@ void func_151D2F90(u8 *arg0) {
             return;
         }
     }
-    currentMode = arg0[0x18] & 2;
+    currentMode = arg0->flags & 2;
     if (previousMode != currentMode) {
         if (currentMode != 0) {
-            D_8008FC50[*(s8 *)(arg0 + 0x1A)](arg0);
+            D_8008FC50[arg0->shownCallback](arg0);
         } else {
-            D_8008FC54[*(s8 *)(arg0 + 0x1B)](arg0);
+            D_8008FC54[arg0->hiddenCallback](arg0);
         }
     }
-    callback = *(s8 *)(arg0 + 0x19);
+    callback = arg0->updateCallback;
     if (callback != -1 && D_8008FC4C[callback](arg0) == 0) {
         func_1516972C(arg0);
     }
 }
 
-void func_151D3130(u8 *arg0) {
-    u8 *node;
+void func_151D3130(ParticleListEffect *arg0) {
+    ListedParticleEffect *node;
     void (*fn)(s32);
 
-    fn = D_8008FC5C[arg0[0x1D]];
+    fn = D_8008FC5C[arg0->destroyCallback];
     if (fn != 0) {
         fn((s32)arg0);
     }
-    node = *(u8 **)(arg0 + 0x24);
+    node = arg0->head;
     while (node != 0) {
-        u8 *next = *(u8 **)(node + 0x40);
-        if (*(s8 *)(node + 0x2A) != -1) {
-            D_8008FC48[*(s8 *)(node + 0x2A)](node, node + 0x34);
+        ListedParticleEffect *next = node->next;
+        if (node->endCallback != -1) {
+            D_8008FC48[node->endCallback](node, &node->position);
         }
-        *(s32 *)(node + 0x2C) = 0;
+        node->list = 0;
         func_1516972C(node);
         node = next;
     }
-    func_1514EDF0(arg0, *(void **)(arg0 + 0x10));
+    func_1514EDF0(arg0, arg0->actor);
 }
-void func_151D3130(u8 *arg0);
+void func_151D3130(ParticleListEffect *arg0);
 
 void func_151D31F4(void *arg0) {
     func_151D3130(arg0);
@@ -269,7 +270,7 @@ void func_151D3220(void *arg0) {
     func_151D3130(arg0);
     func_15169824(arg0);
 }
-void func_151D33FC(void *, EffectEvent *);
+void func_151D33FC(struct ParticleListEffect *, struct EffectEvent *);
 
 void func_151D324C(void *arg0, void *arg1, u8 arg2) {
     void (*callback)(void *, void *, u8);
@@ -348,23 +349,23 @@ void func_151D3354(Game1FFF60Node *arg0) {
     }
 }
 
-void func_151D33B8(void *arg0) {
-    if (*(s16 *)((u8 *)arg0 + 0x20) > 0) {
+void func_151D33B8(ParticleListEffect *arg0) {
+    if (arg0->count > 0) {
         do {
-            func_1516972C(*(void **)((u8 *)arg0 + 0x24));
-        } while (*(s16 *)((u8 *)arg0 + 0x20) > 0);
+            func_1516972C(arg0->head);
+        } while (arg0->count > 0);
     }
 }
 
-void func_151D33FC(void *arg0, EffectEvent *arg1) {
+void func_151D33FC(ParticleListEffect *arg0, EffectEvent *arg1) {
     s32 temp_v0;
     s32 temp_v1;
     u8 temp_a2;
     u8 temp_a3;
 
-    temp_v0 = *(s32 *)((u8 *)arg0 + 0x10);
+    temp_v0 = (s32)arg0->actor;
     temp_v1 = arg1->subject.address;
-    temp_a2 = *(u8 *)((u8 *)arg0 + 0x14);
+    temp_a2 = arg0->actorKey;
     temp_a3 = arg1->unk_04.key;
     if ((temp_v0 == temp_v1) || (temp_a2 == temp_a3)) {
         func_1516972C(arg0);
@@ -388,7 +389,7 @@ s32 func_1518FC44(void *, void *);
 void func_1518FC84(u8 *, f32 *);
 s32 func_1518F7C4(void *);
 void func_1518F89C(void *);
-void func_151D33B8(void *);
+void func_151D33B8(ParticleListEffect *);
 void func_1518F858(void *);
 void func_151904BC(void *);
 void func_15190550(void *, void *, u8);
@@ -397,7 +398,7 @@ s32 (*D_8008FC40[])(void *, void *) = { func_1518FC04, func_1518FC44 };
 void (*D_8008FC48[])(void *, void *) = { (void (*)(void *, void *))func_1518FC84 };
 s32 (*D_8008FC4C[])(void *) = { func_1518F7C4 };
 void (*D_8008FC50[])(void *) = { func_1518F89C };
-void (*D_8008FC54[])(void *) = { func_151D33B8 };
+void (*D_8008FC54[])(void *) = { (void ( *)(void*))func_151D33B8 };
 void (*D_8008FC58[])(void *) = { func_1518F858 };
 void (*D_8008FC5C[])(s32) = { NULL, (void (*)(s32))func_151904BC };
 void (*D_8008FC64[])(void *, void *, u8) = { NULL, func_15190550 };

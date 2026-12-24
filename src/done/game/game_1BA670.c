@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1BA670.c
@@ -283,7 +284,7 @@ void func_15143134(const f32 *, f32 *, s32);
 f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);
 typedef void (*Game1BA670Callback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
-typedef s32 (*Game1BA670StateCallback)(struct Game1BB950State *);
+typedef s32 (*Game1BA670StateCallback)(struct JointEmitterEffect *);
 extern Game1BA670Record *D_8008D5E0[];
 extern Game1BA670StateCallback D_8008D628[];
 void func_1518D6E0(void *arg0) {
@@ -321,7 +322,7 @@ void func_1518D6E0(void *arg0) {
             state->timer -= D_800BE9E4;
             if (state->timer < 0) {
                 if (state->callback != -1) {
-                    kill = D_8008D628[state->callback]((struct Game1BB950State *)state);
+                    kill = D_8008D628[state->callback]((struct JointEmitterEffect *)state);
                 } else {
                     kill = 1;
                 }
@@ -576,10 +577,10 @@ void func_1518E308(Game1BA670State *arg0) {
     func_100226F0(arg0->slots, sizeof(arg0->slots));
 }
 
-void func_1518E37C(void *arg0, u8 arg1) {
-    if (arg1 != *(u8 *)((u8 *)arg0 + 0x22)) {
+void func_1518E37C(Game1BA670State *arg0, u8 arg1) {
+    if (arg0->table != arg1) {
         func_1518E308(arg0);
-        *(u8 *)((u8 *)arg0 + 0x22) = arg1;
+        arg0->table = arg1;
     }
 }
 

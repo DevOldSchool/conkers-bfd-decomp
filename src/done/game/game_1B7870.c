@@ -115,7 +115,7 @@ void *func_1518A3C0(Vec3f *arg0, Vec3f *arg1,
     func_10022EC0(result + 0x100, &payload, 0x30);
     return result;
 }
-typedef struct {
+typedef struct Game1B7870Object {
     u8 pad0[0x48];
     Vec3f position;
     u8 pad54[0xAC];
@@ -160,15 +160,15 @@ s32 func_1518A5F4(Game1B7870Object *arg0) {
 void func_150A7790(void *, s32);
 void func_150A8050(f32 *, f32, f32, f32);
 
-s32 func_1518A914(s32 arg0, u8 *arg1) {
+s32 func_1518A914(s32 arg0, Game1B7870Object *arg1) {
     f32 *rotation;
     f32 matrix[4][4];
 
-    rotation = (f32 *)(arg1 + 0x100);
+    rotation = &arg1->payload.first.x;
     func_150A8050((f32 *)matrix, rotation[0], rotation[1], rotation[2]);
-    matrix[3][0] = *(f32 *)(arg1 + 0x48);
-    matrix[3][1] = *(f32 *)(arg1 + 0x4C);
-    matrix[3][2] = *(f32 *)(arg1 + 0x50);
+    matrix[3][0] = arg1->position.x;
+    matrix[3][1] = arg1->position.y;
+    matrix[3][2] = arg1->position.z;
     matrix[0][0] *= rotation[3];
     matrix[0][1] *= rotation[3];
     matrix[0][2] *= rotation[3];

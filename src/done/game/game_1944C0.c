@@ -348,7 +348,7 @@ void func_15167B44(void *arg0) {
         func_1516972C(effect);
     }
 }
-typedef struct {
+typedef struct Game1944C0RenderInput {
     u8 pad0[0x10];
     TextureSource *source;
     s16 frame;
@@ -1503,7 +1503,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 35 */ {
         (Game1944C0NodeCallback)func_15149264, NULL, (Game1944C0DrawCallback)func_15149490, NULL,
-        D_8008A470, NULL, NULL, func_15149434, NULL, D_8008A498,
+        D_8008A470, NULL, NULL, (Game1944C0EventCallback)func_15149434, NULL, D_8008A498,
         (Game1944C0DestroyCallback)func_15149394, (Game1944C0DestroyCallback)func_151493E4, 1,
     },
     /* 36 */ {
@@ -1660,7 +1660,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 70 */ {
         (Game1944C0NodeCallback)func_150C5568, NULL, (Game1944C0DrawCallback)func_150C56A4, NULL,
-        D_80088768, NULL, NULL, func_150C5CC4, NULL, D_80088790,
+        D_80088768, NULL, NULL, (Game1944C0EventCallback)func_150C5CC4, NULL, D_80088790,
         (Game1944C0DestroyCallback)func_150C5470, (Game1944C0DestroyCallback)func_150C54C0, 1,
     },
     /* 71 */ {
@@ -1776,7 +1776,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 95 */ {
         (Game1944C0NodeCallback)func_15149264, NULL, (Game1944C0DrawCallback)func_15149490, NULL,
-        D_8008A470, NULL, NULL, func_15149434, NULL, D_8008A498,
+        D_8008A470, NULL, NULL, (Game1944C0EventCallback)func_15149434, NULL, D_8008A498,
         (Game1944C0DestroyCallback)func_15149394, (Game1944C0DestroyCallback)func_151493E4, 1,
     },
     /* 96 */ {

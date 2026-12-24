@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E6B10.c

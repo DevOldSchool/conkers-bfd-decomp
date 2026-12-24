@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_12F400.c
@@ -160,7 +161,7 @@ typedef struct {
     u8 field78;
 } Game12F400Inner;
 
-typedef struct {
+typedef struct Game12F400Object {
     u8 pad0[4];
     u8 type;
     u8 pad5[0x317];

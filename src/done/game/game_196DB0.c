@@ -32,42 +32,15 @@ void *func_15169968(void *arg0) {
     return func_15169900(arg0, 0xFF);
 }
 
-void func_15169988(void *arg0) {
-    s32 temp_v1;
-    s32 var_v0;
-    s32 temp_t1;
-    s8 temp_v0;
-
-    temp_v0 = *(s8 *)((u8 *)arg0 + 0x40);
-    if (temp_v0 != 0) {
-        D_8008CA20[(s32)temp_v0]();
-    }
-    var_v0 = *(s16 *)((u8 *)arg0 + 0x26);
-    var_v0 += *(s16 *)((u8 *)arg0 + 0x28) * (u32)D_800BE9E4;
-    temp_t1 = *(u8 *)((u8 *)arg0 + 0x41) << 8;
-    if (var_v0 >= temp_t1) {
-        var_v0 -= temp_t1;
-    } else if (var_v0 < 0) {
-        var_v0 += temp_t1;
-    }
-    temp_v1 = *(s16 *)((u8 *)arg0 + 0x24);
-    *(s16 *)((u8 *)arg0 + 0x26) = var_v0;
-    if (temp_v1 != 0) {
-        temp_v1 -= D_800BE9E4;
-        if (temp_v1 <= 0) {
-            func_1516972C(arg0);
-            return;
-        }
-        *(s16 *)((u8 *)arg0 + 0x24) = temp_v1;
-    }
-}
 typedef struct Game196DB0RenderEffect {
     u8 pad0[0x10];
     void *image;
     void *palette;
-    u8 pad18[0xE];
-    s16 frame;
-    u8 pad28[4];
+    u8 pad18[0xC];
+    s16 timer;              // 0: no limit
+    s16 frame;              // in 1/256 of a frame
+    s16 frameSpeed;
+    u8 pad2A[2];
     f32 x;
     f32 y;
     s16 scale_s;
@@ -76,11 +49,41 @@ typedef struct Game196DB0RenderEffect {
     s16 height;
     u16 start_s;
     u16 start_t;
-    u8 pad40[2];
+    s8 callback;            // row of D_8008CA20, 0 for none
+    u8 frameCount;
     u8 red, green, blue, alpha;
     u8 mode, material, blend, flags;
 } Game196DB0RenderEffect;
 
+void func_15169988(Game196DB0RenderEffect *arg0) {
+    s32 temp_v1;
+    s32 var_v0;
+    s32 temp_t1;
+    s8 temp_v0;
+
+    temp_v0 = arg0->callback;
+    if (temp_v0 != 0) {
+        D_8008CA20[(s32)temp_v0]();
+    }
+    var_v0 = arg0->frame;
+    var_v0 += arg0->frameSpeed * (u32)D_800BE9E4;
+    temp_t1 = arg0->frameCount << 8;
+    if (var_v0 >= temp_t1) {
+        var_v0 -= temp_t1;
+    } else if (var_v0 < 0) {
+        var_v0 += temp_t1;
+    }
+    temp_v1 = arg0->timer;
+    arg0->frame = var_v0;
+    if (temp_v1 != 0) {
+        temp_v1 -= D_800BE9E4;
+        if (temp_v1 <= 0) {
+            func_1516972C(arg0);
+            return;
+        }
+        arg0->timer = temp_v1;
+    }
+}
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 s32 func_15094F70();

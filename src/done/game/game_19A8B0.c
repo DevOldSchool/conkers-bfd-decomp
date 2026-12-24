@@ -840,43 +840,43 @@ void func_1516F864(Game19A8B0Motion *arg0) {
     arg0->zFraction = z;
 }
 
-void func_1516F8EC(void *arg0, s32 arg1) {
+void func_1516F8EC(Game19A8B0Motion *arg0, s32 arg1) {
     s32 temp_v0;
 
-    temp_v0 = *(s8 *)((u8 *)arg0 + 0x26);
+    temp_v0 = arg0->velocityXHigh;
     temp_v0 <<= 8;
-    temp_v0 += *(u8 *)((u8 *)arg0 + 0x27);
+    temp_v0 += arg0->velocityXLow;
     temp_v0 *= arg1;
     temp_v0 >>= 8;
-    *(s8 *)((u8 *)arg0 + 0x26) = (s8)(temp_v0 >> 8);
+    arg0->velocityXHigh = (s8)(temp_v0 >> 8);
     temp_v0 = (u8)temp_v0;
-    *(u8 *)((u8 *)arg0 + 0x27) = temp_v0;
+    arg0->velocityXLow = temp_v0;
 }
-void func_1516F91C(void *arg0, s32 arg1) {
+void func_1516F91C(Game19A8B0Motion *arg0, s32 arg1) {
     s32 temp_v0;
 
-    temp_v0 = *(s8 *)((u8 *)arg0 + 0x28);
+    temp_v0 = arg0->velocityZHigh;
     temp_v0 <<= 8;
-    temp_v0 += *(u8 *)((u8 *)arg0 + 0x29);
+    temp_v0 += arg0->velocityZLow;
     temp_v0 *= arg1;
     temp_v0 >>= 8;
-    *(s8 *)((u8 *)arg0 + 0x28) = (s8)(temp_v0 >> 8);
+    arg0->velocityZHigh = (s8)(temp_v0 >> 8);
     temp_v0 = (u8)temp_v0;
-    *(u8 *)((u8 *)arg0 + 0x29) = temp_v0;
+    arg0->velocityZLow = temp_v0;
 }
 void func_1516F94C(s32 arg0, s32 arg1) {
     func_1516F8EC((void *)arg0, arg1);
     func_1516F91C((void *)arg0, arg1);
 }
-void func_1516F984(s32 arg0, s32 arg1) {
+void func_1516F984(Game19A8B0Motion *arg0, s32 arg1) {
     s32 temp_t6;
     s32 temp_v0;
 
-    func_1516F94C(arg0, arg1);
+    func_1516F94C((s32)arg0, arg1);
     temp_t6 = arg1;
-    temp_v0 = *(s16 *)((u8 *)arg0 + 0x18);
+    temp_v0 = arg0->velocityY;
     temp_v0 = (temp_v0 * temp_t6) >> 8;
-    *(s16 *)((u8 *)arg0 + 0x18) = (s16)temp_v0;
+    arg0->velocityY = (s16)temp_v0;
 }
 s32 func_1516F9C4(Game19A8B0Motion *arg0) {
     s32 alpha;
@@ -907,7 +907,7 @@ s32 func_1516F9C4(Game19A8B0Motion *arg0) {
         return 1;
     }
     func_1516F864(arg0);
-    func_1516F984((s32)arg0, 0xF0);
+    func_1516F984(arg0, 0xF0);
     return 0;
 }
 void func_1516FA88(s16 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, s32 arg5) {

@@ -200,23 +200,23 @@ s32 func_1518AD20(Game1B81D0Splash *arg0) {
     }
     return 1;
 }
-s32 func_1518B1AC(void *arg0) {
-    if (*(f32 *)((u8 *)arg0 + 0x3C) < *(f32 *)((u8 *)arg0 + 0x170)) {
+s32 func_1518B1AC(ModelEffect *arg0) {
+    if (arg0->position.y < *(f32 *)(arg0 + 1)) {
         return 0;
     }
     return 1;
 }
-s32 func_1518B1D8(void *arg0) {
+s32 func_1518B1D8(ModelEffect *arg0) {
     f32 temp_fv0;
     s32 var_v0;
     s32 var_a1;
     s32 var_v1;
 
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x3C) - *(f32 *)((u8 *)arg0 + 0x170);
+    temp_fv0 = arg0->position.y - *(f32 *)(arg0 + 1);
     if (temp_fv0 < 0.0f) {
         return 0;
     }
-    var_v0 = *(s16 *)((u8 *)arg0 + 0x64);
+    var_v0 = arg0->timer;
     var_v0 *= 4;
     if (var_v0 >= 0x100) {
         var_v0 = 0xFF;
@@ -229,7 +229,7 @@ s32 func_1518B1D8(void *arg0) {
     if (var_a1 < 0) {
         return 0;
     }
-    *(s8 *)((u8 *)arg0 + 0x70) = (s8) var_a1;
+    arg0->alpha = (s8) var_a1;
     return 1;
 }
 extern void func_1518B2A8(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, u16 arg4, s32 arg5, u8 arg6);

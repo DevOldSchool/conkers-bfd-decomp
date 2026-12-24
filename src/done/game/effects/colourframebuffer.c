@@ -11,7 +11,10 @@ typedef struct ColourFramebufferPayload {
     u8 unk_00;
     s8 unk_01;
     s8 unk_02;
-    u8 unk_03[5];
+    u8 unk_03;
+    s16 timer;              // counted down while bit 0 of unk_00 is set
+    u8 unk_06;              // row of D_8008B0E4
+    u8 unk_07;
 } ColourFramebufferPayload;
 
 typedef struct ColourFramebufferEffect {
@@ -75,18 +78,18 @@ ColourFramebufferEffect *func_1515FF74(void *arg0, s32 arg1, u8 arg2, s32 arg3) 
 }
 typedef s32 (*ColourFramebufferCallback)(void *);
 
-void func_1515FFEC(void *arg0) {
-    u8 *p = (u8 *)arg0;
+void func_1515FFEC(ColourFramebufferEffect *arg0) {
+    ColourFramebufferEffect *p = arg0;
     u8 finished = 0;
 
-    if (p[0xE] & 1) {
-        *(s16 *)(p + 0x12) -= D_800BE9E4;
-        if (*(s16 *)(p + 0x12) < 0) {
+    if (p->payload.unk_00 & 1) {
+        p->payload.timer -= D_800BE9E4;
+        if (p->payload.timer < 0) {
             finished = 1;
         }
     }
     if (finished == 0) {
-        s8 callback = *(s8 *)(p + 0xF);
+        s8 callback = p->payload.unk_01;
         if (callback != -1) {
             if (D_8008B0D0[callback](arg0) == 0) {
                 finished = 1;
@@ -98,10 +101,10 @@ void func_1515FFEC(void *arg0) {
     }
 }
 
-void func_15160090(void *arg0, s32 arg1, u8 arg2) {
+void func_15160090(ColourFramebufferEffect *arg0, s32 arg1, u8 arg2) {
     void (*temp_v0)(void *, s32, u8);
 
-    temp_v0 = D_8008B0E4[*(u8 *)((u8 *)arg0 + 0x14)];
+    temp_v0 = D_8008B0E4[arg0->payload.unk_06];
     if (temp_v0 != 0) {
         temp_v0(arg0, arg1, arg2);
     }

@@ -442,7 +442,7 @@ typedef struct {
 void *func_151303BC(s32, u8, s32);
 f32 func_150ADA68(void);
 
-typedef struct { u8 pad00[0x74]; f32 speed; } Game1D6E80Emitter;
+typedef struct Game1D6E80Emitter { u8 pad00[0x74]; f32 speed; } Game1D6E80Emitter;
 void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
                    s32 arg2, s32 arg3, f32 arg4, Game1D6E80Emitter *arg5) {
     Game1D6E80Particle particle;
@@ -518,7 +518,7 @@ f32 func_151AAA4C(u8 *arg0) {
     return result;
 }
 void *func_151AA48C(u8 *, ActorStateEffect *);
-s32 func_151AB2C4(s32, ActorStateEffect *);
+s32 func_151AB2C4(s32, struct ActorStateEffect *);
 
 typedef struct Game1D6E80Slot {
     u8 pad00[0x14];
@@ -549,10 +549,10 @@ void func_151AAABC(ActorStateEffect *arg0) {
     }
 }
 
-void func_151AAB50(u8 *arg0) {
+void func_151AAB50(BloodSprayEffect *arg0) {
     u8 *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x80) + 0x58;
+    temp_v0 = *(u8 **)(arg0 + 1) + 0x58;
     *(s32 *)(temp_v0 + 0x14) = 0;
     func_151352EC(arg0);
 }

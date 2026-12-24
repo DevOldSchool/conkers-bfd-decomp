@@ -149,7 +149,7 @@ void func_15164EE4(void) {
     func_100226F0(D_800DCDE0, sizeof(D_800DCDE0));
 }
 
-typedef struct {
+typedef struct Game191C30Motion {
     Vec3f points[4];
     f32 firstDuration, holdDuration, secondDuration;
 } Game191C30Motion;
@@ -168,15 +168,18 @@ typedef struct {
     f32 firstDuration, holdDuration, secondDuration, elapsed;
 } Game191C30Payload;
 
-typedef struct {
+typedef struct Game191C30Object {
     u8 pad00[0x10];
     Game191C30Header header;
     u8 pad48[0x20];
     Game191C30Payload payload;
-    u8 unk_108[0x18];
+    Vec3f unk_108;
+    f32 unk_114;
+    f32 unk_118;
+    f32 unk_11C;
 } Game191C30Object;
 
-void *func_15165628(Game191C30Motion *arg0, u8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5);
+void *func_15165628(struct Game191C30Motion *, u8, s8, s32, s32, s32);
 
 void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
     switch (arg0) {
@@ -322,7 +325,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
         result = func_15165628(&motion, arg1, 1, 0x18, arg3, arg4);
 
         if (result != NULL) {
-            func_10022EC0(result->unk_108, arg2, 0x18);
+            func_10022EC0(&result->unk_108, arg2, 0x18);
         }
         return result;
     }
@@ -348,7 +351,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
         result = func_15165628(&motion, arg1, 1, 0x18, arg3, arg4);
 
         if (result != NULL) {
-            func_10022EC0(result->unk_108, arg2, 0x18);
+            func_10022EC0(&result->unk_108, arg2, 0x18);
         }
         return result;
     }
@@ -468,22 +471,22 @@ s32 func_151658DC(Game191C30Object *arg0) {
     }
     return result;
 }
-f32 func_15165BB0(void *, void *, f32, f32, f32);
+f32 func_15165BB0(struct Game191C30Object *, Vec3f *, f32, f32, f32);
 
-void func_15165B80(u8 *arg0) {
-    func_15165BB0(arg0, arg0 + 0x108, *(f32 *)((u8 *)arg0 + 0x114), *(f32 *)((u8 *)arg0 + 0x118), *(f32 *)((u8 *)arg0 + 0x11C));
+void func_15165B80(Game191C30Object *arg0) {
+    func_15165BB0(arg0, (Vec3f *)((u8 *)&arg0->unk_108), arg0->unk_114, arg0->unk_118, arg0->unk_11C);
 }
 Vec3f *func_15144B34(s32);                    /* extern */
 
-f32 func_15165BB0(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4) {
+f32 func_15165BB0(Game191C30Object *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4) {
     struct { f32 x; f32 y; f32 z; f32 length; } position;
     f32 var_fv1;
     Vec3f *temp_v0;
 
-    temp_v0 = func_15144B34(*(u8 *)((u8 *)arg0 + 0x16));
-    position.x = *(f32 *)((u8 *)arg1 + 0) - temp_v0->x;
-    position.y = *(f32 *)((u8 *)arg1 + 4) - temp_v0->y;
-    position.z = *(f32 *)((u8 *)arg1 + 8) - temp_v0->z;
+    temp_v0 = func_15144B34(arg0->header.owner);
+    position.x = arg1->x - temp_v0->x;
+    position.y = arg1->y - temp_v0->y;
+    position.z = arg1->z - temp_v0->z;
     position.length = func_15143E64(&position);
     if (position.length < arg2) {
         var_fv1 = 1.0f;

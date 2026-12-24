@@ -2,6 +2,7 @@
 #define F3DEX_GBI_2
 #include "PR/gbi.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_F4B20.c

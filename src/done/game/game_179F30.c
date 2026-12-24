@@ -1299,30 +1299,30 @@ void func_1514E850(void *arg0) {
 void func_1514E87C(void *arg0) {
     func_1515F10C(arg0);
 }
-s32 func_1514E89C(void *arg0, s32 arg1, s32 arg2) {
+s32 func_1514E89C(JointEmitterEffect *arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
 
     switch (arg1) {
     case 0:
-        temp_v0 = *(s32 *)((u8 *)arg0 + 0x10);
+        temp_v0 = arg0->flags;
         if (temp_v0 & 1) {
-            *(s32 *)((u8 *)arg0 + 0x10) = temp_v0 & ~1;
+            arg0->flags = temp_v0 & ~1;
         } else {
-            *(s32 *)((u8 *)arg0 + 0x10) = temp_v0 | 1;
+            arg0->flags = temp_v0 | 1;
         }
         break;
     case 2:
-        *(s32 *)((u8 *)arg0 + 0x10) &= ~1;
+        arg0->flags &= ~1;
         break;
     case 1:
-        *(s32 *)((u8 *)arg0 + 0x10) |= 1;
+        arg0->flags |= 1;
         break;
     default:
         return 0;
     }
     return 1;
 }
-s32 func_1514E89C(void *, s32, s32);
+s32 func_1514E89C(JointEmitterEffect *, s32, s32);
 s32 func_1514E920(s32, s32, s32);
 
 s32 func_1514E920(s32 arg0, s32 arg1, s32 arg2) {
@@ -1367,10 +1367,10 @@ void func_1514E9FC(void *arg0, s32 arg1, s32 arg2) {
 }
 void func_1518E37C(void *, u8);
 
-s32 func_1514EA1C(void *arg0, s32 arg1, s32 arg2) {
+s32 func_1514EA1C(JointEmitterEffect *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {
         case 3:
-            if (*(u8 *)((u8 *)arg0 + 0x22) == 2) {
+            if (arg0->table == 2) {
                 func_1518E37C(arg0, 3);
             } else {
                 func_1518E37C(arg0, 2);
@@ -1383,7 +1383,7 @@ s32 func_1514EA1C(void *arg0, s32 arg1, s32 arg2) {
             func_1518E37C(arg0, 2);
             break;
         case 6:
-            if (*(u8 *)((u8 *)arg0 + 0x22) == 2) {
+            if (arg0->table == 2) {
                 func_1518E37C(arg0, 5);
             } else {
                 func_1518E37C(arg0, 2);
@@ -1396,7 +1396,7 @@ s32 func_1514EA1C(void *arg0, s32 arg1, s32 arg2) {
             func_1518E37C(arg0, 2);
             break;
         case 9:
-            if (*(u8 *)((u8 *)arg0 + 0x22) == 2) {
+            if (arg0->table == 2) {
                 func_1518E37C(arg0, 6);
             } else {
                 func_1518E37C(arg0, 2);
@@ -1707,12 +1707,12 @@ typedef struct {
     u8 field_9;
 } Game179F30Mode;
 
-typedef struct {
+typedef struct Game179F30ModeState {
     u8 pad_0[0x14];
     Game179F30Mode *field_14;
 } Game179F30ModeState;
 
-s32 func_1514E89C(void *, s32, s32);
+s32 func_1514E89C(JointEmitterEffect *, s32, s32);
 
 s32 func_1514F130(Game179F30ModeState *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {
@@ -1723,7 +1723,7 @@ s32 func_1514F130(Game179F30ModeState *arg0, s32 arg1, s32 arg2) {
             arg0->field_14->field_9 = 1;
             break;
         default:
-            return func_1514E89C(arg0, arg1, arg2);
+            return func_1514E89C((JointEmitterEffect *)arg0, arg1, arg2);
     }
     return 1;
 }

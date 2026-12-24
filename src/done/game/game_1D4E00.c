@@ -14,8 +14,8 @@
 void *func_10022EC0(void *, const void *, u32);
 void func_100226F0(void *, s32);
 
-typedef struct { u8 bytes[4]; } Game1D4E00Colour;
-typedef struct {
+typedef struct Game1D4E00Colour { u8 bytes[4]; } Game1D4E00Colour;
+typedef struct Game1D4E00Descriptor {
     s16 lifetime;
     s16 count;
     f32 field04;
@@ -69,7 +69,7 @@ void *func_151A7950(Game1D4E00Descriptor *arg0, s32 arg1, u8 arg2, s32 arg3) {
 }
 
 f32 func_150ADA68(void);
-void func_151A8340(Game1D4E00Curve *, s16, s16, f32, s16);
+void func_151A8340(struct Game1D4E00Curve *, s16, s16, f32, s16);
 void func_151450B4(void *, void *, void *);
 extern s32 (*D_8008F940[])(Game1D4E00Curve *);
 extern s32 (*D_8008F948[])(Game1D4E00Curve *);
@@ -326,7 +326,7 @@ void func_151A8340(Game1D4E00Curve *arg0, s16 first, s16 last, f32 amp, s16 dept
 void func_151A8560(s32 arg0) {
     func_151D5E30(arg0 + 0x6C, arg0);
 }
-typedef struct {
+typedef struct Game1D4E00State {
     u8 pad_0[0x5C];
     u8 field_5C;
 } Game1D4E00State;
@@ -522,11 +522,11 @@ s32 func_151A87F8(Game1D4E00Beam *arg0) {
 }
 typedef void (*Game1D4E00Callback)(void *, s32, u8);
 
-void func_151A8A20(void *arg0, s32 arg1, u8 arg2) {
+void func_151A8A20(Game1D4E00State *arg0, s32 arg1, u8 arg2) {
     Game1D4E00Callback temp_v1;
     u8 var_v0;
 
-    var_v0 = *(u8 *)((u8 *)arg0 + 0x5C);
+    var_v0 = arg0->field_5C;
     if (var_v0 >= 3) {
         var_v0 = 0;
     }

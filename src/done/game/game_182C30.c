@@ -182,12 +182,12 @@ Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
 
 extern void func_1518CA04(s32 arg0);
 
-void func_15155EF8(void *arg0) {
-    void *temp_a1;
+void func_15155EF8(Game182C30Effect *arg0) {
+    Game182C30Effect *temp_a1;
 
     temp_a1 = arg0;
-    if (*(void **)((u8 *)temp_a1 + 0x14) != 0) {
-        func_1515F10C(*(void **)((u8 *)temp_a1 + 0x14));
+    if (temp_a1->field14 != 0) {
+        func_1515F10C(temp_a1->field14);
     }
     func_15169804(temp_a1);
     func_1518CA04(0xA6);

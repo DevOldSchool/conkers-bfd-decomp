@@ -10,30 +10,12 @@
 
 s32 func_15168118(s32, void *, s16);
 
-s32 func_15178750(s32 arg0, void *arg1, s16 arg2) {
-    s32 temp_t0;
-    void *temp_v0;
-
-    temp_v0 = *(void **)((u8 *)arg1 + 0x14);
-    temp_t0 = 1 << arg2;
-    if (*(u8 *)((u8 *)temp_v0 + 0x36) & temp_t0) {
-        return func_15168118(arg0, arg1, arg2);
-    }
-    return arg0;
-}
-void func_151787A4(void) {
-
-}
-void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
-f32 sqrtf(f32);
-#pragma intrinsic(sqrtf)
-
 typedef struct Game1A5C00Emitter {
-    u8 unk_00[0x10];
+    EffectLink link;
+    u8 unk_0C[4];
     union {
         s16 pos[3];
+        s32 words[2];
         f32 *target;
     } source;
     s32 x;
@@ -46,10 +28,37 @@ typedef struct Game1A5C00Emitter {
     u16 handle;
     s16 offsetY;
     s16 volume;
-    u8 unk_34[2];
+    u8 id;
+    u8 unk_35;
     u8 mask;
     u8 active;
 } Game1A5C00Emitter;
+
+/* The effect that func_15178750 draws: its emitter says which views see it. */
+typedef struct Game1A5C00Particle {
+    u8 unk_00[0x14];
+    Game1A5C00Emitter *emitter;
+} Game1A5C00Particle;
+
+s32 func_15178750(s32 arg0, Game1A5C00Particle *arg1, s16 arg2) {
+    s32 temp_t0;
+    Game1A5C00Emitter *temp_v0;
+
+    temp_v0 = arg1->emitter;
+    temp_t0 = 1 << arg2;
+    if (temp_v0->mask & temp_t0) {
+        return func_15168118(arg0, arg1, arg2);
+    }
+    return arg0;
+}
+void func_151787A4(void) {
+
+}
+void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
+s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
+f32 sqrtf(f32);
+#pragma intrinsic(sqrtf)
 
 void func_151787AC(Game1A5C00Emitter *arg0) {
     f32 fromX;
@@ -152,16 +161,16 @@ void func_151787AC(Game1A5C00Emitter *arg0) {
 }
 
 void *func_15178B98(u8 arg0) {
-    void *var_v1;
+    Game1A5C00Emitter *var_v1;
     u8 target;
 
     var_v1 = D_800DCF38;
     target = arg0;
     while (var_v1 != 0) {
-        if (target == *(u8 *)((u8 *)var_v1 + 0x34)) {
+        if (var_v1->id == target) {
             return var_v1;
         }
-        var_v1 = *(void **)((u8 *)var_v1 + 8);
+        var_v1 = (Game1A5C00Emitter *)var_v1->link.next;
     }
     return 0;
 }
@@ -169,25 +178,25 @@ void *func_15178B98(u8 arg0) {
 void * func_15178B98(u8);
 
 void func_15178BE4(u8 arg0, void *arg1, s16 arg2) {
-    void *temp_v0;
+    Game1A5C00Emitter *temp_v0;
 
     temp_v0 = func_15178B98(arg0);
     if (temp_v0 != 0) {
-        *(void **)((u8 *)temp_v0 + 0x10) = arg1;
-        *(s32 *)((u8 *)temp_v0 + 0x14) = 0x80000000;
-        *(s16 *)((u8 *)temp_v0 + 0x30) = arg2;
+        temp_v0->source.target = arg1;
+        temp_v0->source.words[1] = 0x80000000;
+        temp_v0->offsetY = arg2;
     }
 }
 /* Call context: func_15178B98: unique active project prototype */
 
 void func_15178C34(u8 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
-    void *temp_v0;
+    Game1A5C00Emitter *temp_v0;
 
     temp_v0 = func_15178B98(arg0);
     if (temp_v0 != 0) {
-        *(s32 *)((u8 *)temp_v0 + 0x10) = (s32) ((arg1 << 0x10) | (arg2 & 0xFFFF));
-        *(s32 *)((u8 *)temp_v0 + 0x14) = (s32) (arg3 << 0x10);
-        *(s16 *)((u8 *)temp_v0 + 0x30) = arg4;
+        temp_v0->source.words[0] = (s32) ((arg1 << 0x10) | (arg2 & 0xFFFF));
+        temp_v0->source.words[1] = (s32) (arg3 << 0x10);
+        temp_v0->offsetY = arg4;
     }
 }
 
@@ -196,17 +205,17 @@ s32 func_15178C9C(u8 arg0, s32 arg1) {
     s32 temp_ft3;
     s32 temp_ft4;
     struct127 *temp_a2;
-    u8 *temp_v0;
+    Game1A5C00Emitter *temp_v0;
 
     temp_v0 = func_15178B98(arg0);
     if (temp_v0 != 0) {
         temp_a2 = &D_800CC2D0[arg1];
         temp_ft4 = (s32)(temp_a2->x_position -
-                             (f32)*(s32 *)(temp_v0 + 0x18));
+                             (f32)temp_v0->x);
         temp_ft3 = (s32)(temp_a2->y_position -
-                             (f32)*(s32 *)(temp_v0 + 0x1C));
+                             (f32)temp_v0->y);
         temp_ft2 = (s32)(temp_a2->z_position -
-                             (f32)*(s32 *)(temp_v0 + 0x20));
+                             (f32)temp_v0->z);
         temp_ft4 *= temp_ft4;
         temp_ft3 *= temp_ft3;
         temp_ft2 *= temp_ft2;

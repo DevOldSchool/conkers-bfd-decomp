@@ -276,7 +276,7 @@ void *func_1513C350(void *arg0, void *arg1, u8 arg2, u8 arg3,
 void *func_1513C350(void *, void *, u8, u8, s32, s32, s32, void *, s32, s32, s32);
 typedef struct Game169510DrawOwner Game169510DrawOwner;
 
-void func_1513E13C(Game169510DrawOwner *, f32, f32, f32, f32, f32, u8);
+void func_1513E13C(struct Game169510DrawOwner *, f32, f32, f32, f32, f32, u8);
 
 void *func_1513C4EC(s32 arg0, s32 arg1, register u8 arg2, register u8 arg3, f32 arg4,
     f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10, s32 arg11,
@@ -318,7 +318,7 @@ void *func_1513C5B0(void *arg0, void *arg1, u8 arg2, u8 arg3, f32 arg4,
     func_1513E13C(temp_v0, arg4, arg5, arg6, arg7, arg8, (u8) (s32) arg9);
     return sp3C;
 }
-s32 func_1513E2AC(Game169510DrawOwner *, s32, s32, f32, f32, f32, f32, f32, u8);
+s32 func_1513E2AC(struct Game169510DrawOwner *, s32, s32, f32, f32, f32, f32, f32, u8);
 
 void *func_1513C650(s32 arg0, u8 arg1, u8 arg2, s32 arg3, f32 arg4,
     f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10, s32 arg11,
@@ -1586,9 +1586,9 @@ void func_1513F680(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
     *(s8 *)((u8 *)arg0 + 0x72) = arg3;
     *(u8 *)((u8 *)arg0 + 0x73) = arg4;
 }
-void func_1513F6C0(void *arg0, u8 arg1, u8 arg2) {
-    *(u8 *)((u8 *)arg0 + 0x80) = arg1;
-    *(u8 *)((u8 *)arg0 + 0x81) = arg2;
+void func_1513F6C0(QuadEffect *arg0, u8 arg1, u8 arg2) {
+    arg0->updateCallback = arg1;
+    arg0->expiredCallback = arg2;
 }
 
 s32 func_1513F6E8(void *arg0) {
@@ -1642,7 +1642,7 @@ typedef struct Game169510RibbonScale {
     f32 width, length;
 } Game169510RibbonScale;
 
-void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, Game169510RibbonScale *scale, s16 arg3);
+void *func_1513FAB4(struct Game169510ScaledOwner *, u8, struct Game169510RibbonScale *, s16);
 
 void func_1513FA2C(void *arg0, s16 arg1) {
     Game169510RibbonScale scale;

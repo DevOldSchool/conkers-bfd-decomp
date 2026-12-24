@@ -13,23 +13,32 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_path_owner_lifecycles.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
-
-typedef struct F2820Obj {
+/* Type 0x46, 0xC8 bytes; func_150C5BD4 and others read an owner in the payload. */
+typedef struct GameF2820State {
     u8 pad00[0x10];
-    s32 field10;
+    s32 field10;            // bit 0: update
     s32 field14;
     f32 pos[3];
     f32 prev[3];
-    u8 unk_30[4];
+    s8 updateCallback;      // row of D_80088760, -1 for none
+    u8 unk_31[3];
     f32 field34;
-    u8 unk_38[8];
+    u8 field_38;            // row of D_800887B8, D_800887C0 and D_800887C8
+    u8 unk_39[7];
     Vtx_t vtx[2][4];
     f32 fieldC0;
-} F2820Obj;
+    u8 unk_C4[4];
+} GameF2820State;
+
+typedef struct GameF2820Owner {
+    struct127 *actor;
+    u8 actorKey;            // the actor's unique_id
+} GameF2820Owner;
+
+void *func_10022EC0(void *, const void *, u32);
 
 void *func_150C5370(void *arg0, s32 arg1) {
-    F2820Obj *object;
+    GameF2820State *object;
 
     object = func_15167A68(0x46, 0, arg1 + 0xC8, 1, 0xFF, 1);
     if (object == 0) {
@@ -55,10 +64,6 @@ void func_150C5430(void *arg0) {
 void func_150C5450(void *arg0) {
     func_15169824(arg0);
 }
-typedef struct GameF2820State {
-    u8 pad_0[0x38];
-    u8 field_38;
-} GameF2820State;
 
 void func_150C5470(GameF2820State *arg0) {
     s32 temp_v0;
@@ -86,19 +91,19 @@ void func_150C54C0(GameF2820State *arg0) {
 /* Call context: func_150C5430: unique active project prototype */
 /* Call context: func_1514EDF0: unique active project prototype */
 
-void func_150C5510(void *arg0) {
-    func_1514EDF0(arg0, *(void **)((u8 *)arg0 + 0xC8));
+void func_150C5510(GameF2820State *arg0) {
+    func_1514EDF0(arg0, ((GameF2820Owner *)(arg0 + 1))->actor);
     func_150C5430(arg0);
 }
 /* Call context: func_150C5450: unique active project prototype */
 /* Call context: func_1514EDF0: unique active project prototype */
 
-void func_150C553C(void *arg0) {
-    func_1514EDF0(arg0, *(void **)((u8 *)arg0 + 0xC8));
+void func_150C553C(GameF2820State *arg0) {
+    func_1514EDF0(arg0, ((GameF2820Owner *)(arg0 + 1))->actor);
     func_150C5450(arg0);
 }
 
-void func_150C5568(u8 *arg0) {
+void func_150C5568(GameF2820State *arg0) {
     s32 result;
     u8 removed;
     f32 prevZ;
@@ -107,24 +112,24 @@ void func_150C5568(u8 *arg0) {
     Vec3f delta;
     s8 handler;
 
-    if (*(s32 *)(arg0 + 0x10) & 1) {
+    if (arg0->field10 & 1) {
         removed = 0;
-        handler = *(s8 *)(arg0 + 0x30);
-        prevX = *(f32 *)(arg0 + 0x18) - *(f32 *)(arg0 + 0x24);
-        prevY = *(f32 *)(arg0 + 0x1C) - *(f32 *)(arg0 + 0x28);
-        prevZ = *(f32 *)(arg0 + 0x20) - *(f32 *)(arg0 + 0x2C);
+        handler = arg0->updateCallback;
+        prevX = arg0->pos[0] - arg0->prev[0];
+        prevY = arg0->pos[1] - arg0->prev[1];
+        prevZ = arg0->pos[2] - arg0->prev[2];
         if (handler != -1) {
-            result = D_80088760[handler](arg0);
+            result = D_80088760[handler]((u8 *)arg0);
             if (result == 0) {
                 removed = 1;
             }
         }
         if (removed == 0) {
-            delta.x = *(f32 *)(arg0 + 0x18) - *(f32 *)(arg0 + 0x24);
-            delta.y = *(f32 *)(arg0 + 0x1C) - *(f32 *)(arg0 + 0x28);
-            delta.z = *(f32 *)(arg0 + 0x20) - *(f32 *)(arg0 + 0x2C);
+            delta.x = arg0->pos[0] - arg0->prev[0];
+            delta.y = arg0->pos[1] - arg0->prev[1];
+            delta.z = arg0->pos[2] - arg0->prev[2];
             if (delta.x != prevX || delta.y != prevY || delta.z != prevZ) {
-                *(f32 *)(arg0 + 0xC0) = func_15143E64(&delta);
+                arg0->fieldC0 = func_15143E64(&delta);
             }
         }
         if (removed) {
@@ -142,7 +147,7 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
 Gfx *func_150C56A4(Gfx *gdl, void *arg1, s16 arg2) {
-    F2820Obj *obj = arg1;
+    GameF2820State *obj = arg1;
     u8 flag;
     Vtx_t *vtx;
     Vec3f *camera;
@@ -220,16 +225,16 @@ Gfx *func_150C56A4(Gfx *gdl, void *arg1, s16 arg2) {
     }
     return gdl;
 }
-s32 func_150C5B88(void *arg0) {
+s32 func_150C5B88(GameF2820State *arg0) {
     void **temp_v1;
 
-    temp_v1 = (void **)((u8 *)arg0 + 0xC8);
-    if (*(s32 *)*(void **)((u8 *)arg0 + 0xC8) == 0) {
+    temp_v1 = (void **)(arg0 + 1);
+    if (((GameF2820Owner *)(arg0 + 1))->actor->interaction_state == 0) {
         return 0;
     }
-    *(f32 *)((u8 *)arg0 + 0x24) = *(f32 *)((u8 *)*temp_v1 + 0x14);
-    *(f32 *)((u8 *)arg0 + 0x28) = *(f32 *)((u8 *)*temp_v1 + 0x18);
-    *(f32 *)((u8 *)arg0 + 0x2C) = *(f32 *)((u8 *)*temp_v1 + 0x1C);
+    arg0->prev[0] = *(f32 *)((u8 *)*temp_v1 + 0x14);
+    arg0->prev[1] = *(f32 *)((u8 *)*temp_v1 + 0x18);
+    arg0->prev[2] = *(f32 *)((u8 *)*temp_v1 + 0x1C);
     return 1;
 }
 void func_15143134(const f32 *, f32 *, s32);
@@ -267,10 +272,10 @@ void func_150C5C9C(void *arg0) {
     func_1514D3B0(arg0, 0x15, 2, 0);
 }
 
-void func_150C5CC4(void *arg0, void *arg1, u8 arg2) {
+void func_150C5CC4(GameF2820State *arg0, void *arg1, u8 arg2) {
     void (*temp_v0)(void *, void *, u8);
 
-    temp_v0 = D_800887C8[((u8 *)arg0)[0x38]];
+    temp_v0 = D_800887C8[arg0->field_38];
     if (temp_v0 != 0) {
         temp_v0(arg0, arg1, arg2);
     }
@@ -323,6 +328,6 @@ Gfx D_80088790[] = {
     gsSPEndDisplayList(),
 };
 
-void (*D_800887B8[])(void *) = { func_150C5430, func_150C5510 };
-void (*D_800887C0[])(void *) = { func_150C5450, func_150C553C };
+void (*D_800887B8[])(void *) = { func_150C5430, (void ( *)(void*))func_150C5510 };
+void (*D_800887C0[])(void *) = { func_150C5450, (void ( *)(void*))func_150C553C };
 void (*D_800887C8[])(void *, void *, u8) = { NULL, func_150C5D0C };

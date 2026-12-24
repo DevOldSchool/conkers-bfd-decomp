@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1EBFD0.c
@@ -10,23 +11,23 @@
 /* Call context: func_150A8050: unique active project prototype */
 void func_150A8050(void *, f32, f32, f32);
 
-s32 func_151BEB20(u8 *arg0) {
+s32 func_151BEB20(AnimatedModelEffect *arg0) {
     f32 scale;
 
-    func_150A8050(((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0], 0.0f, *(f32 *)(arg0 + 0x120), 0.0f);
+    func_150A8050(arg0->matrices[D_800BE9C0], 0.0f, *(f32 *)(arg0 + 1), 0.0f);
     scale = 0.92300004f;
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][12] = *(f32 *)(arg0 + 0x54);
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][13] = *(f32 *)(arg0 + 0x58);
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][14] = *(f32 *)(arg0 + 0x5C);
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][0] *= scale;
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][1] *= scale;
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][2] *= scale;
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][4] *= scale;
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][5] *= scale;
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][6] *= scale;
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][8] *= scale;
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][9] *= scale;
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][10] *= scale;
+    arg0->matrices[D_800BE9C0][12] = arg0->position.x;
+    arg0->matrices[D_800BE9C0][13] = arg0->position.y;
+    arg0->matrices[D_800BE9C0][14] = arg0->position.z;
+    arg0->matrices[D_800BE9C0][0] *= scale;
+    arg0->matrices[D_800BE9C0][1] *= scale;
+    arg0->matrices[D_800BE9C0][2] *= scale;
+    arg0->matrices[D_800BE9C0][4] *= scale;
+    arg0->matrices[D_800BE9C0][5] *= scale;
+    arg0->matrices[D_800BE9C0][6] *= scale;
+    arg0->matrices[D_800BE9C0][8] *= scale;
+    arg0->matrices[D_800BE9C0][9] *= scale;
+    arg0->matrices[D_800BE9C0][10] *= scale;
     return 1;
 }
 s32 func_151BEC94(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 *arg4) {

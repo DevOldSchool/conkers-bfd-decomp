@@ -484,6 +484,222 @@ typedef struct ScreenEffect {
     u8 unk_69[7];
 } ScreenEffect;             // size 0x70
 
+/* Type 0x28, effects/blood.c: func_1513418C(params, payload size, ...). Drips from a joint of an actor. */
+typedef struct BloodDripEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    u8 unk_10[8];
+    u8 actorKey;            // the actor's unique_id
+    u8 unk_19[3];
+    struct struct127 *actor;
+    u8 joint;
+    u8 unk_21[3];
+    Vec3f offset;           // from the joint
+    f32 radius;
+    f32 rate;
+    s16 timer;
+    u8 flags;
+    u8 emitter;
+    s8 updateCallback;
+    u8 callbackSet;
+    u8 unk_3E[2];
+    Vec3f previous;         // the position of the last update
+    f32 inverseDiameter;
+    f32 accumulator;
+    u8 unk_54[4];
+} BloodDripEffect;          // size 0x58
+
+/* Type 0x29, effects/blood.c: func_15134DAC(params, payload size). Sprays between two points that hang on a joint of an actor. */
+typedef struct BloodSprayEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    s32 flags;
+    u8 unk_14[4];
+    u8 actorKey;            // the actor's unique_id
+    u8 unk_19[3];
+    struct struct127 *actor;
+    u8 joint;
+    u8 unk_21[3];
+    Vec3f offsets[2];       // of the two points, from the joint
+    u8 unk_3C;
+    u8 unk_3D;
+    s16 unk_3E;
+    s16 unk_40;
+    s16 timer;
+    u16 unk_44;
+    s8 unk_46;              // row of D_80089B1C, -1 for none
+    s8 unk_47;              // row of D_80089B38, -1 for none
+    s8 unk_48;              // row of D_80089B5C, -1 for none
+    u8 unk_49[3];
+    f32 rate;
+    u8 callbackSet;
+    s8 updateCallback;      // row of D_80089B6C, -1 for none
+    u8 unk_52[2];
+    s16 unk_54;
+    u8 unk_56[2];
+    Vec3f points[2];        // of the last update
+    f32 unk_70;
+    f32 unk_74;             // what the callback of unk_48 returned
+    f32 unk_78;
+    u8 unk_7C[4];
+} BloodSprayEffect;         // size 0x80
+
+/* Types 0x36, 0x4C and 0x5B, game_1844C0.c: func_15157010 allocates it. An animated model. */
+typedef struct AnimatedModelEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    u8 flags;               // bit 0: count the timer down; 0x20: fade out at the end
+    s8 updateCallback;      // row of D_8008AD90, -1 for none
+    s8 updateCallback2;     // row of D_8008ADA0, -1 for none
+    s8 unk_13;
+    s8 unk_14;
+    u8 unk_15;
+    s16 timer;
+    s32 modelId;            // func_1503F62C loads it, func_1518CA04 releases it
+    s32 unk_1C;
+    s32 unk_20;
+    s32 unk_24;
+    s32 unk_28;
+    s32 unk_2C;
+    u8 unk_30[3];
+    u8 unk_33;
+    s32 unk_34;
+    s32 unk_38;
+    s8 unk_3C;
+    s8 unk_3D;
+    u8 unk_3E[2];
+    u8 unk_40[3];
+    u8 alpha;
+    u8 unk_44[4];
+    u8 unk_48;
+    u8 unk_49[3];
+    struct struct127 *actor;
+    u8 actorKey;            // the actor's unique_id
+    u8 unk_51;
+    u8 unk_52[2];
+    Vec3f position;
+    void *unk_60;
+    s16 fadeTime;           // once the timer is below this, alpha is at most timer * fadeRate
+    s16 fadeRate;
+    struct AttachedModel *model;
+    void *unk_6C;
+    u8 unk_70;
+    u8 unk_71[3];
+    void *unk_74;
+    u8 unk_78[4];
+    f32 matrices[2][16];    // by D_800BE9C0
+    EffectLights lights;
+    u8 unk_11C[4];
+} AnimatedModelEffect;      // size 0x120
+
+/* Type 0x61, drawn by func_1515BBF0 and updated by func_1515BAE0. A textured quad. No code that makes one is known. */
+typedef struct FlatQuadEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    u8 texture;             // row of D_80090B60
+    u8 flags;               // bit 0: count the timer down
+    u8 unk_12;
+    u8 unk_13;
+    s16 timer;
+    u8 unk_16[2];
+    s32 frame;
+    s32 frameSpeed;
+    u8 unk_20[4];
+    u8 unk_24[4];
+    u8 unk_28;
+    u8 primMode;            // see func_151441A4
+    u8 envMode;             // see func_151442FC
+    u8 renderMode;          // row of D_800A4AC8
+    u8 unk_2C;
+    u8 unk_2D[3];
+    s32 geometrySet;
+    s32 geometryClear;
+    s8 updateCallback;      // row of D_8008B078, -1 for none
+    s8 expiredCallback;     // row of D_8008B07C, -1 for none
+    u8 unk_3A[0x16];
+    u8 vertices[0x40];
+} FlatQuadEffect;           // read up to 0x90
+
+/* Type 0x21, game_1BA670.c: func_1518E3C4 allocates it. Emits particles from the joints of an actor. */
+typedef struct JointEmitterEffect {
+    EffectLink link;
+    u8 unk_0C;              // the fifth argument of func_15167A68
+    u8 unk_0D[3];
+    s32 flags;              // bit 0: update
+    void *unk_14;
+    struct struct127 *actor;
+    u8 actorKey;            // the actor's unique_id
+    u8 unk_1D;
+    s16 timer;
+    u8 timerFlags;          // bit 0: count the timer down
+    s8 callback;            // -1 for none
+    u8 table;               // which emitters run; func_1518E37C changes it
+    u8 unk_23;
+    f32 unk_24;
+    s32 unk_28;
+    u8 unk_2C;
+    u8 unk_2D;
+    u8 unk_2E[2];
+    void *unk_30;
+    f32 scale;
+    Vec3f position;
+    u8 unk_44[4];
+    u8 slots[0x960];        // 100 slots, see Game1BA670Slot of game_1BA670.c
+    u8 unk_9A8[0x44];
+} JointEmitterEffect;       // size 0x9EC
+
+struct ParticleListEffect;
+
+/* Type 0x3D, game_1FFF60.c: func_151D2BA4 allocates it. A particle that follows a joint of an actor, in the list of a ParticleListEffect. */
+typedef struct ListedParticleEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    struct struct127 *actor;
+    u8 actorKey;            // the actor's unique_id
+    u8 unk_15[3];
+    Vec3f offset;           // from the joint
+    u8 joint;
+    u8 unk_25;
+    s16 timer;
+    u8 flags;
+    s8 updateCallback;
+    s8 endCallback;         // row of D_8008FC48, -1 for none
+    u8 unk_2B;
+    struct ParticleListEffect *list;
+    u8 unk_30[4];
+    Vec3i position;
+    struct ListedParticleEffect *next;
+    struct ListedParticleEffect *prev;
+} ListedParticleEffect;     // size 0x48
+
+/* Type 0x3E, game_1FFF60.c: func_151D2F00 allocates it. Emits particles on an actor and holds the list of them. */
+typedef struct ParticleListEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    struct struct127 *actor;
+    u8 actorKey;            // the actor's unique_id
+    u8 unk_15;
+    s16 timer;
+    u8 flags;               // bit 0: count the timer down; bit 1: the actor is drawn
+    s8 updateCallback;      // row of D_8008FC4C, -1 for none
+    s8 shownCallback;       // row of D_8008FC50, when bit 1 of flags is set
+    s8 hiddenCallback;      // row of D_8008FC54, when it is cleared
+    s8 expiredCallback;     // row of D_8008FC58, -1 for none
+    u8 destroyCallback;     // row of D_8008FC5C
+    u8 unk_1E[2];
+    s16 count;
+    u8 unk_22[2];
+    ListedParticleEffect *head;
+    ListedParticleEffect *tail;
+    u8 unk_2C[4];
+} ParticleListEffect;       // size 0x30
+
 /*
  * What a class's event callback (func(effect, event, code)) receives. Codes 0,
  * 4, 0x1A and 0x2A carry an object and, in unk_04, its key: with code 0 the

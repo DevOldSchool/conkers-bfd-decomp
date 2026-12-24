@@ -71,8 +71,8 @@ s32 func_150E9FE0(struct127 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     }
     return result;
 }
-s32 func_150EA10C(u8 *arg0) {
-    *(s32 *)(arg0 + 0x80) = 0;
+s32 func_150EA10C(BloodSprayEffect *arg0) {
+    *(s32 *)(arg0 + 1) = 0;
     return 1;
 }
 typedef struct {
@@ -102,7 +102,7 @@ typedef struct {
 void *func_151303BC(s32, u8, s32);
 f32 func_150ADA68(void);
 
-typedef struct { u8 pad[0x74]; f32 scale; } Game117490Owner;
+typedef struct Game117490Owner { u8 pad[0x74]; f32 scale; } Game117490Owner;
 void func_150EA11C(Vec3f *arg0, Vec3f *arg1,
                    s32 arg2, s32 arg3, f32 arg4, Game117490Owner *arg5) {
     Game117490Particle particle;

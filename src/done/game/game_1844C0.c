@@ -6,6 +6,7 @@
 #include <PR/mbi.h>
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1844C0.c
@@ -76,54 +77,39 @@ s32 func_15157010(s32 arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
 }
 void func_100043B4(void *, s32);
 
-void func_151571C4(void *arg0) {
+void func_151571C4(AnimatedModelEffect *arg0) {
     s32 i;
 
     for (i = 0; i <= D_80082FA0; i++) {
-        if (((s32 *)((u8 *)arg0 + 0x104))[i] != 0) {
-            func_100043B4((void *)((s32 *)((u8 *)arg0 + 0x104))[i], 4);
+        if ((s32)arg0->lights.lights[i] != 0) {
+            func_100043B4((void *)(s32)arg0->lights.lights[i], 4);
         }
     }
-    if (*(s32 *)((u8 *)arg0 + 0x114) != 0) {
-        func_100043B4((void *)*(s32 *)((u8 *)arg0 + 0x114), 4);
+    if ((s32)arg0->lights.ambient != 0) {
+        func_100043B4((void *)(s32)arg0->lights.ambient, 4);
     }
 }
-extern void func_151571C4(void *arg0);
+extern void func_151571C4(AnimatedModelEffect *arg0);
 extern void func_1518CA04(s32 arg0);
 
-void func_15157248(void *arg0) {
+void func_15157248(AnimatedModelEffect *arg0) {
     func_151571C4(arg0);
-    func_1518CA04(*(s32 *)((u8 *)arg0 + 0x18));
-    func_1503F7B8(*(void **)((u8 *)arg0 + 0x68));
+    func_1518CA04(arg0->modelId);
+    func_1503F7B8(arg0->model);
     func_15169804(arg0);
 }
-void func_1515728C(void *arg0) {
+void func_1515728C(AnimatedModelEffect *arg0) {
     func_151571C4(arg0);
-    func_1518CA04(*(s32 *)((u8 *)arg0 + 0x18));
-    func_1503F7B8(*(void **)((u8 *)arg0 + 0x68));
+    func_1518CA04(arg0->modelId);
+    func_1503F7B8(arg0->model);
     func_15169824(arg0);
 }
 void func_1503F4B0(void *);
 
-typedef struct Game1844C0Effect {
-    u8 unk_0[0x10];
-    u8 flags;
-    s8 updateCallback;
-    s8 drawCallback;
-    u8 unk_13[3];
-    s16 timer;
-    u8 unk_18[0x43 - 0x18];
-    u8 alpha;
-    u8 unk_44[0x64 - 0x44];
-    s16 fadeTime;
-    s16 fadeStep;
-    void *model;
-} Game1844C0Effect;
+extern s32 (*D_8008AD90[])(AnimatedModelEffect *);
+extern s32 (*D_8008ADA0[])(AnimatedModelEffect *);
 
-extern s32 (*D_8008AD90[])(Game1844C0Effect *);
-extern s32 (*D_8008ADA0[])(Game1844C0Effect *);
-
-void func_151572D0(Game1844C0Effect *effect) {
+void func_151572D0(AnimatedModelEffect *effect) {
     s32 result;
     u8 stopped;
 
@@ -141,8 +127,8 @@ void func_151572D0(Game1844C0Effect *effect) {
                 stopped = 1;
             }
         }
-        if (effect->drawCallback != -1) {
-            result = D_8008ADA0[effect->drawCallback](effect);
+        if (effect->updateCallback2 != -1) {
+            result = D_8008ADA0[effect->updateCallback2](effect);
             if (result == 0) {
                 stopped = 1;
             }
@@ -156,7 +142,7 @@ void func_151572D0(Game1844C0Effect *effect) {
 
         if (timer < effect->fadeTime) {
             // RULE-EXCEPTION: reuse, result holds the callback status then the fade alpha; the reference computes the alpha into $v0 (0x151573EC mflo $v0) with the timer in $v1; a separate alpha local scores 30 (v0/v1 swapped)
-            result = timer * effect->fadeStep;
+            result = timer * effect->fadeRate;
             if (result < effect->alpha) {
                 effect->alpha = result;
             }
@@ -314,23 +300,23 @@ s32 func_15157898(void *arg0, void *arg1, s32 arg2, f32 arg3, s32 arg4,
 /* Call context: func_150A8050: unique active project prototype */
 void func_150A8050(void *, f32, f32, f32);
 
-s32 func_15157918(u8 *arg0) {
+s32 func_15157918(AnimatedModelEffect *arg0) {
     f32 *rotation;
 
-    rotation = (f32 *)(arg0 + 0x120);
-    func_150A8050(((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0], rotation[0], rotation[1], rotation[2]);
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][12] = *(f32 *)(arg0 + 0x54);
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][13] = *(f32 *)(arg0 + 0x58);
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][14] = *(f32 *)(arg0 + 0x5C);
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][0] *= rotation[3];
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][1] *= rotation[3];
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][2] *= rotation[3];
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][4] *= rotation[3];
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][5] *= rotation[3];
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][6] *= rotation[3];
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][8] *= rotation[3];
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][9] *= rotation[3];
-    ((f32 (*)[16])(arg0 + 0x7C))[D_800BE9C0][10] *= rotation[3];
+    rotation = (f32 *)(arg0 + 1);
+    func_150A8050(arg0->matrices[D_800BE9C0], rotation[0], rotation[1], rotation[2]);
+    arg0->matrices[D_800BE9C0][12] = arg0->position.x;
+    arg0->matrices[D_800BE9C0][13] = arg0->position.y;
+    arg0->matrices[D_800BE9C0][14] = arg0->position.z;
+    arg0->matrices[D_800BE9C0][0] *= rotation[3];
+    arg0->matrices[D_800BE9C0][1] *= rotation[3];
+    arg0->matrices[D_800BE9C0][2] *= rotation[3];
+    arg0->matrices[D_800BE9C0][4] *= rotation[3];
+    arg0->matrices[D_800BE9C0][5] *= rotation[3];
+    arg0->matrices[D_800BE9C0][6] *= rotation[3];
+    arg0->matrices[D_800BE9C0][8] *= rotation[3];
+    arg0->matrices[D_800BE9C0][9] *= rotation[3];
+    arg0->matrices[D_800BE9C0][10] *= rotation[3];
     return 1;
 }
 /* Slot 0 of D_8008AD90 receives the live owner. The selected constructor
@@ -340,13 +326,6 @@ s32 func_15157918(u8 *arg0) {
  * live owner remain stable apart from these writes during normal execution,
  * with matching nontrapping binary32 operations.
  */
-
-typedef struct Game1844C0MotionOwnerPrefix {
-    u8 unknown00[0x54];
-    f32 positionX54;
-    f32 positionY58;
-    f32 positionZ5C;
-} Game1844C0MotionOwnerPrefix;
 
 typedef struct Game1844C0MotionExtension {
     f32 value00;
@@ -362,7 +341,7 @@ typedef struct Game1844C0MotionExtension {
     u8 flags30;
 } Game1844C0MotionExtension;
 
-s32 func_15157AA8(Game1844C0MotionOwnerPrefix *arg0) {
+s32 func_15157AA8(AnimatedModelEffect *arg0) {
     Game1844C0MotionExtension *motion;
     Vec3f initialVelocity;
     u32 remaining;
@@ -370,7 +349,7 @@ s32 func_15157AA8(Game1844C0MotionOwnerPrefix *arg0) {
     f32 accelerationY;
     f32 accelerationZ;
 
-    motion = (Game1844C0MotionExtension *)((u8 *)arg0 + 0x120);
+    motion = (Game1844C0MotionExtension *)(arg0 + 1);
     if (motion->flags30 & 1U) {
         initialVelocity = motion->velocity10;
         if (motion->flags30 & 8U) {
@@ -391,9 +370,9 @@ s32 func_15157AA8(Game1844C0MotionOwnerPrefix *arg0) {
         }
         accelerationX = (motion->velocity10.x - initialVelocity.x) * D_800BE9A8;
         accelerationZ = (motion->velocity10.z - initialVelocity.z) * D_800BE9A8;
-        arg0->positionX54 = arg0->positionX54 + (initialVelocity.x + (0.5f * accelerationX) * D_800BE9A4) * D_800BE9A4;
-        arg0->positionY58 = arg0->positionY58 + (initialVelocity.y + (0.5f * accelerationY) * D_800BE9A4) * D_800BE9A4;
-        arg0->positionZ5C = arg0->positionZ5C + (initialVelocity.z + (0.5f * accelerationZ) * D_800BE9A4) * D_800BE9A4;
+        arg0->position.x = arg0->position.x + (initialVelocity.x + (0.5f * accelerationX) * D_800BE9A4) * D_800BE9A4;
+        arg0->position.y = arg0->position.y + (initialVelocity.y + (0.5f * accelerationY) * D_800BE9A4) * D_800BE9A4;
+        arg0->position.z = arg0->position.z + (initialVelocity.z + (0.5f * accelerationZ) * D_800BE9A4) * D_800BE9A4;
     }
     if (motion->flags30 & 2U) {
         motion->value00 = motion->value00 + motion->rate1C * D_800BE9A4;
@@ -460,7 +439,7 @@ void func_15158078(s32 arg0, u8 arg1) {
     func_15169260(&D_800A6060, 3, arg0, arg1);
 }
 
-typedef s32 (*Game1844C0Update)(Game1844C0Effect *);
+typedef s32 (*Game1844C0Update)(AnimatedModelEffect *);
 
 s32 func_151BECB8(void *);
 s32 func_151B8C54(u8 *);

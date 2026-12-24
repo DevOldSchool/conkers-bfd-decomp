@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1BC650.c
@@ -88,17 +89,17 @@ void func_1518F45C(s32 arg0, u8 arg1) {
 }
 void func_15169850(void *, u8, void *, void *, void *);
 
-void func_1518F49C(u8 *arg0, EffectEvent *arg1, u8 arg2) {
+void func_1518F49C(JointEmitterEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 first;
     s32 second;
     u8 first_kind;
     u8 second_kind;
 
-    func_15169850(arg1, arg2, arg0 + 0x18, arg0 + 0x1C, arg0);
+    func_15169850(arg1, arg2, &arg0->actor, &arg0->actorKey, arg0);
     if (arg2 == 0x49) {
-        first = *(s32 *)((u8 *)arg0 + 0x18);
+        first = (s32)arg0->actor;
         second = arg1->subject.address;
-        first_kind = *(u8 *)((u8 *)arg0 + 0x1C);
+        first_kind = arg0->actorKey;
         second_kind = arg1->unk_04.key;
         if ((first == second) || (first_kind == second_kind)) {
             func_1516972C(arg0);
@@ -204,8 +205,8 @@ s32 func_1518F5D0(struct127 *arg0, s32 arg1, s16 arg2, s8 arg3,
 }
 extern void func_1518F8E0(void *arg0);
 
-s32 func_1518F7C4(void *arg0) {
-    f32 *p = (f32 *)((u8 *)arg0 + 0x30);
+s32 func_1518F7C4(ParticleListEffect *arg0) {
+    f32 *p = (f32 *)(arg0 + 1);
 
     p[0] += (p[1] + (func_150ADA68() * p[2])) * D_800BE9A4;
     func_1518F8E0(arg0);
@@ -215,18 +216,18 @@ s32 func_1518F7C4(void *arg0) {
     return 1;
 }
 
-void func_1518F858(void *arg0) {
+void func_1518F858(ParticleListEffect *arg0) {
     s8 *field;
 
-    field = (s8 *)((u8 *)arg0 + 0x89);
+    field = &((Game1BC650CreatePacket *)(arg0 + 1))->field59;
     if (*field != -1) {
         D_8008D680[*field]();
     }
 }
-void func_1518F89C(void *arg0) {
+void func_1518F89C(ParticleListEffect *arg0) {
     f32 *temp_v0;
 
-    temp_v0 = (f32 *)((u8 *)arg0 + 0x30);
+    temp_v0 = (f32 *)(arg0 + 1);
     *temp_v0 = temp_v0[3] + (temp_v0[4] * func_150ADA68());
     func_1518F8E0(arg0);
 }

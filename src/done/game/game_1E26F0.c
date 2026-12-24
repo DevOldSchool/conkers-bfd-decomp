@@ -6,6 +6,7 @@
 #include <PR/mbi.h>
 #include "game_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E26F0.c

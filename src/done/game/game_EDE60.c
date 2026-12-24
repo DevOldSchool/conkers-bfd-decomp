@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_EDE60.c
@@ -251,13 +252,13 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
     }
     if (kill) func_1516972C(arg0);
 }
-void func_150C1198(u8 *arg0) {
+void func_150C1198(SpriteEffect *arg0) {
     GameEDE60ResourceList *list;
     s16 index;
     s16 previous;
     s32 found;
 
-    list = *(GameEDE60ResourceList **) (arg0 + 0xA8);
+    list = *(GameEDE60ResourceList **)(arg0 + 1);
     found = 0;
     previous = -1;
     index = list->first_index;

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_FE340.c
@@ -103,14 +104,14 @@ void func_150D10E4(u8 *arg0, u8 arg1) {
 }
 f32 func_150ADA68();                                /* extern */
 
-s32 func_150D11B4(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x74) = (f32) (((func_150ADA68() * 150.0f) + 350.0f) * 0.001f);
+s32 func_150D11B4(BloodSprayEffect *arg0) {
+    arg0->unk_74 = (f32) (((func_150ADA68() * 150.0f) + 350.0f) * 0.001f);
     return 1;
 }
 
 void *func_151DB5D0(u8, void *, void *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
-typedef struct { u8 unk0; u8 unk1; u8 pad2[0xA]; u8 unkC; u8 padD[0x67]; f32 unk74; } Fx150D1204;
+typedef struct Fx150D1204 { u8 unk0; u8 unk1; u8 pad2[0xA]; u8 unkC; u8 padD[0x67]; f32 unk74; } Fx150D1204;
 
 void func_150D1204(Vec3f *arg0, Vec3f *arg1,
                     Vec3f *arg2, Vec3f *arg3,

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_123D40.c
@@ -67,7 +68,7 @@ void func_1504715C(f32 *, s32);
 f32 func_150ADA68(void);
 
 void func_150F695C(void *arg0, void *arg1, void *arg2, void *arg3,
-                    f32 arg4, u8 *arg5) {
+                    f32 arg4, BloodSprayEffect *arg5) {
     struct {
         f32 value;
         u8 pad60[0x14];
@@ -97,7 +98,7 @@ void func_150F695C(void *arg0, void *arg1, void *arg2, void *arg3,
     local.scale *= 1.0f + (random + random);
     selected = func_150ADA68() < 0.6f;
     if (selected != 0) {
-        func_1504715C(&local.value, *(s32 *)(arg5 + 0x1C));
+        func_1504715C(&local.value, (s32)arg5->actor);
     } else {
         local.field74 = 0;
         local.field78 = 0;
@@ -113,5 +114,5 @@ void func_150F695C(void *arg0, void *arg1, void *arg2, void *arg3,
     func_151D9014(local.vectorA4, local.vector8C, 1, local.field88,
                    local.field86, (u8)local.field85, local.scale, selected,
                    1.8f, 1.8f, 1, (s32)&local.value, 1,
-                   variant, arg5[0xC], arg5[1]);
+                   variant, arg5->unk_0C, arg5->link.group);
 }
