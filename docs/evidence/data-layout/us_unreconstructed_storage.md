@@ -345,3 +345,15 @@ readers of the items themselves; here the trace showed other textures of the sam
 
 **1,594 bytes stay out**: flat 1,354 (1035, 1036, 1208, 3062, 4018, 1586, 1759, 2647, 2687,
 3312 and 3811) and bank0C child 7, 240. The reasons in the table above are unchanged.
+
+### Validation (2026-12-25)
+
+At `ef39af14`, in the pinned toolchain container; the commit after it changes only this
+record.
+
+| Check | Result |
+| --- | --- |
+| `./conker build --assets` | pass; the rebuilt US ROM has SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, equal to the original. Run on the same files just before they were committed |
+| full test suite, in three parts | 4,330 run, 44 skipped, none failed |
+| `./conker objdiff report` | no compile error; Data matched 65,116,666 of 65,120,512, up 466 from main `f57c1de1` (65,116,200); `assets/flat/textures/1692` 466 of 466; code 100% |
+| uncredited asset units | flat 1,354 and bank0C 240 bytes |
