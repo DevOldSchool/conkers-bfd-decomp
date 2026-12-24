@@ -7,6 +7,123 @@
  * Boundary evidence: docs/evidence/boundaries/effects/effects_blood.md
  */
 
+typedef struct {
+    s32 value[3];
+} Blood38424Ids3;
+
+typedef struct {
+    s32 value[4];
+} Blood38424Ids4;
+
+typedef struct {
+    s32 value[2];
+} Blood38424Ids2;
+
+typedef struct BloodA24CLookup {
+    u16 values[4];
+} BloodA24CLookup;
+
+/* Tables of the fragment and burst effects, in two runs that stand before and after the strings of
+ * func_15135670 and the 20 fragment profiles at D_800A3FD8, which are not defined here.
+ *
+ * First run, indexed by the profile number func_15134070 gives an actor's model (0 to 19): D_80089A20
+ * points to the 20 lists of fragment model ids, D_800A3F14 gives their lengths and D_800A3F64 the
+ * variant passed on with each; D_800A3C30 holds the fragment scales, all 1.0 (func_15136C3C,
+ * func_1513783C; game_1028F0 reads the lists and lengths as well).
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800A3C30[15] = {
+    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+};
+const s32 D_800A3C6C[10] = { 2, 3, 58, 59, 59, 61, 61, 62, 60, 60 };
+const s32 D_800A3C94[8] = { 2, 3, 48, 146, 146, 145, 49, 49 };
+const s32 D_800A3CB4[8] = { 2, 3, 68, 70, 70, 71, 69, 69 };
+const s32 D_800A3CD4[8] = { 2, 3, 73, 73, 75, 76, 74, 74 };
+const s32 D_800A3CF4[8] = { 2, 3, 129, 128, 127, 127, 126, 126 };
+const s32 D_800A3D14[8] = { 2, 3, 178, 160, 160, 161, 159, 159 };
+const s32 D_800A3D34[8] = { 2, 3, 178, 157, 157, 158, 156, 156 };
+const s32 D_800A3D54[10] = { 2, 3, 58, 142, 142, 61, 61, 143, 144, 144 };
+const s32 D_800A3D7C[8] = { 2, 3, 187, 172, 172, 174, 173, 173 };
+const s32 D_800A3D9C[8] = { 2, 3, 188, 175, 175, 177, 176, 176 };
+const s32 D_800A3DBC[12] = { 149, 149, 150, 151, 149, 149, 45, 46, 45, 46, 149, 149 };
+const s32 D_800A3DEC[8] = { 2, 3, 152, 153, 153, 155, 154, 154 };
+const s32 D_800A3E0C[8] = { 2, 3, 192, 192, 194, 195, 193, 193 };
+const s32 D_800A3E2C[7] = { 231, 231, 216, 216, 231, 215, 215 };
+const s32 D_800A3E48[10] = { 2, 3, 220, 220, 219, 219, 219, 218, 217, 217 };
+const s32 D_800A3E70[8] = { 2, 3, 222, 222, 232, 68, 221, 221 };
+const s32 D_800A3E90[9] = { 226, 226, 225, 225, 223, 227, 229, 224, 224 };
+const s32 D_800A3EB4[8] = { 226, 226, 213, 213, 211, 214, 212, 212 };
+const s32 D_800A3ED4[7] = { 14, 14, 14, 14, 14, 14, 14 };
+const s32 D_800A3EF0[9] = { 2, 3, 50, 23, 23, 51, 51, 26, 26 };
+const s32 D_800A3F14[20] = { 10, 8, 8, 8, 8, 8, 8, 10, 8, 8, 12, 8, 8, 7, 10, 8, 9, 8, 7, 9 };
+const s32 D_800A3F64[20] = { 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 11, 11, 13, 11, 11, 11, 11, 10, 11 };
+
+/* Second run, in the order of the functions that read it: model ids and part masks of func_15138424,
+ * then for each of func_15138E98, func_15139768, func_15139D74, func_1513A6E0, func_1513ABB8 and
+ * func_1513B0F8 the masks of the parts that stay on, the model ids of both sets of parts and the
+ * joint-space points the parts start from; between them the sound lookup of func_1513A24C and the
+ * ids and scales that func_1513A48C and func_1513A5E0 pass on.
+ */
+const Blood38424Ids3 D_800A4118 = { { 118, 119, 120 } };
+const Blood38424Ids3 D_800A4124 = { { 132, 131, 130 } };
+const Blood38424Ids4 D_800A4130 = { { 2, 8, 16, 32 } };
+const Blood38424Ids4 D_800A4140 = { { 135, 136, 137, 138 } };
+const Blood38424Ids2 D_800A4150 = { { 2, 8 } };
+const Blood38424Ids2 D_800A4158 = { { 141, 139 } };
+const u8 D_800A4160[6] = { 8, 12, 10, 14, 13, 0 };
+const s32 D_800A4168[4] = { 89, 90, 91, 92 };
+const s32 D_800A4178[4] = { 78, 79, 80, 81 };
+const Vec3f D_800A4188[4] = {
+    { -7.2473803f, 40.4506f, 6.7134f },
+    { 10.305f, 37.725998f, 5.6588f },
+    { -18.678f, 15.5406f, 0.3136f },
+    { 4.6474f, 13.705f, 17.1138f },
+};
+const Vec3f D_800A41B8 = { -0.2532f, 47.663998f, -2.545f };
+const u8 D_800A41C4[4] = { 8, 12, 10, 0 };
+const s32 D_800A41C8[4] = { 97, 98, 99, 100 };
+const s32 D_800A41D8[4] = { 93, 94, 95, 96 };
+const Vec3f D_800A41E8[4] = {
+    { -15.082999f, 50.3348f, 3.2628f },
+    { 14.2554f, 52.1254f, 4.4064f },
+    { -14.681799f, 17.8482f, -1.3326f },
+    { 9.2282f, 23.578999f, 8.4736f },
+};
+const u8 D_800A4218[3] = { 0, 4, 0 };
+const s32 D_800A421C[3] = { 105, 106, 107 };
+const s32 D_800A4228[3] = { 102, 103, 104 };
+const Vec3f D_800A4234[3] = {
+    { 0.06725f, 14.119f, 66.579254f },
+    { 4.36975f, 22.8435f, 17.31975f },
+    { -2.76875f, 8.011f, 10.78625f },
+};
+const BloodA24CLookup D_800A4258 = { { 131, 129, 130, 132 } };
+const s32 D_800A4260[1] = { 57 };
+const f32 D_800A4264[1] = { 1.0f };
+const s32 D_800A4268[2] = { 57, 101 };
+const f32 D_800A4270[2] = { 1.0f, 4.0f };
+const u8 D_800A4278[6] = { 4, 12, 6, 7, 13, 0 };
+const s32 D_800A4280[4] = { 122, 123, 124, 125 };
+const s32 D_800A4290[4] = { 118, 119, 120, 121 };
+const Vec3f D_800A42A0[4] = {
+    { 14.159599f, 51.866f, 11.1582f },
+    { -16.682f, 45.5596f, 13.6838f },
+    { -8.215199f, 13.5648f, 26.177399f },
+    { 16.7724f, 15.549001f, 19.3364f },
+};
+const u8 D_800A42D0[3] = { 0, 1, 2 };
+const s32 D_800A42D4[2][2] = { { 179, 180 }, { 183, 184 } };
+const s32 D_800A42E4[2][2] = { { 181, 182 }, { 185, 186 } };
+const Vec3f D_800A42F4[2][2] = {
+    { { 12.4256f, 18.9344f, 17.148f }, { -17.1182f, 32.8964f, 4.2846003f } },
+    { { 11.5694f, 18.168f, 18.0524f }, { -13.6272f, 34.7778f, 7.015f } },
+};
+const u8 D_800A4324[3] = { 0, 1, 2 };
+const s32 D_800A4328[2] = { 227, 229 };
+const s32 D_800A4330[2] = { 228, 230 };
+const f32 D_800A4338[2][3] = { { -15.369999f, 15.095f, 13.3182f }, { -0.0834f, -19.5498f, 23.541f } };
+
 typedef struct BloodState {
     u8 pad0[0x1C];
     s16 unk1C;
@@ -146,7 +263,7 @@ s32 func_1513416C(QuadEffect *arg0) {
     return 1;
 }
 void *func_10022EC0(void *, const void *, u32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     void *temp_v0;
@@ -1437,7 +1554,7 @@ typedef struct Blood36C3CSpray {
 } Blood36C3CSpray;
 
 s32 func_15134070();
-void func_1513A24C(Vec3f *, s32 *, f32 *, s32, f32, u8, u8, u8 *, void *,
+void func_1513A24C(Vec3f *, const s32 *, const f32 *, s32, f32, u8, u8, u8 *, void *,
                    u8, s32);
 void func_15150D1C(Blood36C3CSpray *, u8, s32);
 void func_151A9834(Vec3f *, f32, f32, void *, s32, u8, s8 *, u8, s32);
@@ -1466,7 +1583,7 @@ void func_15136C3C(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     }
     func_1504715C(&hit, arg0);
     if (arg3 != 0) {
-        func_1513A24C(&position, D_80089A20[kind], &D_800A3C30,
+        func_1513A24C(&position, D_80089A20[kind], D_800A3C30,
                       ((arg5 != 0) || ((kind == 4) && (arg0->id != 0x16)))
                           ? D_800A3F14[kind] - 2
                           : D_800A3F14[kind],
@@ -1770,10 +1887,10 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 arg2) {
         heavy = 0;
         probe = position;
     }
-    func_1513A24C(&position, D_80089A20[kind] + 2, &D_800A3C30,
+    func_1513A24C(&position, D_80089A20[kind] + 2, D_800A3C30,
                   D_800A3F14[kind] - 2, halfHeight, kind, D_800A3F64[kind],
                   (u8 *)arg0, &hit, arg1, arg2);
-    if (D_800A3FE6[kind * 16] != 2) {
+    if (D_800A3FD8[kind].variant != 2) {
         func_1513A48C((Vec3i *)&position, arg1, arg2);
         if (heavy != 0) {
             func_15136698(((func_150ADA68() * 25.0f) + 75.0f) * D_800A481C,
@@ -1904,7 +2021,7 @@ typedef struct {
     u8 *field_1D4;
 } Blood1380B4State;
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 /*
  * Descriptive role: actor_transform_effect_profile_offset.
@@ -2027,7 +2144,7 @@ void func_151382E0(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32 arg4) {
     Blood382E0Packet packet;
     s32 kind;
 
-    kind = D_800A3FE6[arg1 * 0x10];
+    kind = D_800A3FD8[arg1].variant;
     if (kind != 2) {
         packet.position = *(Vec3i *)arg0;
         packet.field_14 = D_800A4830;
@@ -2081,25 +2198,6 @@ void func_15143794(s16, s16, f32, void *);
 void *func_1503195C(void *, s32, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-
-typedef struct {
-    s32 value[3];
-} Blood38424Ids3;
-
-typedef struct {
-    s32 value[4];
-} Blood38424Ids4;
-
-typedef struct {
-    s32 value[2];
-} Blood38424Ids2;
-
-extern Blood38424Ids3 D_800A4118;
-extern Blood38424Ids3 D_800A4124;
-extern Blood38424Ids4 D_800A4130;
-extern Blood38424Ids4 D_800A4140;
-extern Blood38424Ids2 D_800A4150;
-extern Blood38424Ids2 D_800A4158;
 
 void func_15138424(Blood1380B4State *arg0, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 arg5) {
     Vec3f angles;
@@ -2868,15 +2966,10 @@ typedef struct BloodA24CHeader {
     s32 mode;
 } BloodA24CHeader;
 
-typedef struct BloodA24CLookup {
-    u16 values[4];
-} BloodA24CLookup;
-
 void func_15133E3C(s32, u8);
-void func_1515080C(BloodA24CDescriptor *, s32 *, f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
-extern BloodA24CLookup D_800A4258;
+void func_1515080C(BloodA24CDescriptor *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
 
-void func_1513A24C(Vec3f *arg0, s32 *arg1, f32 *arg2, s32 arg3,
+void func_1513A24C(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
                    f32 arg4, u8 arg5, u8 arg6, u8 *arg7, void *arg8,
                    u8 arg9, s32 arg10) {
     BloodA24CDescriptor descriptor;
@@ -2964,7 +3057,7 @@ typedef struct {
     f32 field_38;
 } BloodA48CConfig;
 
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_1513A48C(Vec3i *arg0, u8 arg1, s32 arg2) {
     BloodA48CConfig config;
@@ -3021,7 +3114,7 @@ typedef struct {
     f32 field_38;
 } BloodA5E0Config;
 
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_1513A5E0(s32 arg0, u8 arg1, s32 arg2) {
     BloodA5E0Config config;
@@ -3485,7 +3578,7 @@ void func_151AAB78(u8 *);
  * D_80089A20.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 *D_80089A20[] = {
+const s32 *D_80089A20[] = {
     D_800A3C6C, D_800A3C94, D_800A3CB4, D_800A3CD4,
     D_800A3CF4, D_800A3D14, D_800A3D34, D_800A3D54,
     D_800A3D7C, D_800A3D9C, D_800A3DBC, D_800A3DEC,

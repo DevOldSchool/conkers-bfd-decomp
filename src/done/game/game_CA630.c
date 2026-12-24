@@ -414,7 +414,9 @@ s32 func_1509D8FC(s32 arg0, s32 arg1, GameCA630Input *arg2) {
         if (arg1 == 5) {
             index = arg2->value;
             if (index < 0 || index >= 3) return 1;
-            func_151494E0(D_800A0960[index], 0x32);
+            /* The row is sent as an event message. func_151494E0 hands a message on to the event callbacks, which
+             * take it without const, so its parameter cannot be const and the constant row is cast. */
+            func_151494E0((void *)&D_800A0960[index], 0x32);
             return;
         }
         return;

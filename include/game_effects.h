@@ -639,4 +639,156 @@ typedef struct Game1FC830ImpactResources {
     s32 ids[7];
 } Game1FC830ImpactResources;
 
+/* D_800A74D8: the settings of the "fire on a character" effect for one character model, 0x50 bytes. func_1518F5D0 of
+ * game_1BC650 copies one record to offset 0x34 of the effect; the other functions of that unit read the copy. */
+typedef struct Game1BC650Record {
+    f32 rate;           // func_1518F7C4: counter += (rate + random * rateRange) * D_800BE9A4
+    f32 rateRange;
+    f32 burst;          // func_1518F89C: counter = burst + burstRange * random
+    f32 burstRange;
+    f32 width;          // func_1518F8E0: the particle's size is width + widthRange * random by height + heightRange * random
+    f32 height;
+    f32 widthRange;
+    f32 heightRange;
+    u8 frame;           // fourth argument of func_1514B8E4: frame + random % (frameRange + 1)
+    u8 frameRange;
+    s16 duration;       // duration + random % (durationRange + 1)
+    s16 durationRange;
+    u8 pad26[2];        // zero, copied but not read
+    s32 limit;          // func_1518F8E0 spawns while the effect's count is below it
+    f32 scale;          // func_1518FC84: the factor of the particle's velocity
+    f32 base;
+    f32 range;
+    f32 riseHeight;
+    s16 unk_3C;         // func_1518FC84 copies it to unk_6C of the particle
+    s16 unk_3E;         // and this to unk_6E
+    s16 minTime;
+    s16 timeRange;
+    s32 model;          // index of D_800E0990, D_800E0968 and D_800AB140: the character model's point set
+    u8 flags;           // bit 0 picks the particle's draw kind and its end callback
+    u8 pad49[3];        // zero, copied but not read
+    f32 unk_4C;         // eighth argument of func_1514B8E4
+} Game1BC650Record;
+
+/* D_800A74D4: the one effect kind of func_1518F45C (game_1BC650), which copies the whole struct to a local and passes
+ * the address of value as a list of length 1 to func_15169260. */
+typedef struct Game1BC650DispatchDescriptor {
+    s32 value;
+} Game1BC650DispatchDescriptor;
+
+/* D_80095FA0: an emitter template of func_150139AC (game_40490), 0x38 bytes; the level object's word 0x18 picks one. */
+typedef struct Game40490EmitterTemplate {
+    f32 scale;
+    f32 values4[4];
+    s16 angles[2];
+    f32 values18[2];
+    f32 values20[4];
+    u8 color[3];
+    u8 hasSound;
+    u8 hasRegion;
+    u8 pad35[3];
+} Game40490EmitterTemplate;
+
+/* D_800A9020 to D_800A925C: the surface impact tables that func_151ABE40 and func_151AC078 (game_1D92F0) and
+ * func_151AC61C (game_1D9A00) read. A selection row names a row in each of the other tables, -1 for none. */
+typedef struct Game1D92F0Selection {
+    s8 first, firstStyle, second, secondStyle, third;
+} Game1D92F0Selection;
+
+typedef struct Game1D92F0Range {
+    f32 radius;
+    s16 base;
+    u16 range;
+} Game1D92F0Range;
+
+typedef struct Game1D92F0Impact {
+    f32 scale;
+    s16 duration;
+    u8 pad6[2];
+    f32 magnitude;
+} Game1D92F0Impact;
+
+typedef struct {
+    u8 alphaBase, alphaRange;
+    s16 pitchBase;
+    u16 pitchRange;
+    u8 pad06[2];
+    f32 speedBase, speedRange;
+    s32 fadeBase, fadeRange;
+    s16 lifeBase;
+    u16 lifeRange;
+    f32 sizeBase, sizeRange, growthBase, growthRange, chance;
+} Game1D92F0ParticleStyle;
+
+typedef struct Game1D9A00EmitterConfig {
+    u8 unk_00[4];       // 00 0A 00 19 in every row of D_800A9180; no code reads it. It may be two s16, 10 and 25.
+    s16 angle;
+    u16 angleRange;
+    f32 speed;
+    f32 speedRange;
+    s16 life;
+    u16 lifeRange;
+    u8 alpha;
+    u8 alphaRange;
+    u8 pad16[2];
+    f32 size;
+    f32 sizeRange;
+    f32 rate;
+    f32 rateRange;
+    f32 probability;
+} Game1D9A00EmitterConfig;
+
+/* D_8008F9A4, D_8008F9AC and the records at D_800A8DF0: the particle emitter presets of game_1D6570. func_151A9390
+ * copies the emitter record of a preset into the new effect, and func_151A9634 reads the copy. */
+typedef struct Game1D6570Emitter {
+    f32 field0;
+    f32 field4;
+    f32 field8;
+    f32 fieldC;
+    s16 field10;
+    s16 field12;
+    s16 field14;
+    s16 field16;
+    s16 field18;
+    s16 field1A;
+    s16 field1C;
+    s16 field1E;
+    f32 field20;
+    f32 field24;
+    u8 flags28;
+} Game1D6570Emitter;
+
+typedef struct Game1D6570Preset {
+    f32 first, second;
+    u8 field8, field9, fieldA, fieldB, fieldC;
+    u8 padD[3];
+    const Game1D6570Emitter *data;
+} Game1D6570Preset;
+
+/* The callback tables of the particle emitter code that stand with those presets (game_data_8008F980.c). Each type
+ * is the call its one reader makes: func_151A8CEC of game_1D5FD0 calls D_8008F980[testCallback](effect) and tests
+ * the result; func_151A9060 of game_1D6510 calls D_8008F984[callbackIndex](effect, callbackIndex) and uses no result;
+ * func_151A9834 of game_1D6570 calls D_8008FA60[kind](position, surface, value, kind byte, value). */
+struct Game1D5FD0State;
+struct Game1D6510State;
+typedef s32 (*Game1D5FD0TestCallback)(struct Game1D5FD0State *);
+typedef void (*Game1D6510Callback)(struct Game1D6510State *, s32);
+typedef void (*Game1D6570LandCallback)(f32 *, s32, s32, u8, s32);
+
+/* D_8008D684: the event callbacks of the "fire on a character" effect; func_15190550 of game_1BDA00 calls
+ * D_8008D684[callback_index](effect, event, event kind). */
+struct Game1BDA00CallbackState;
+typedef void (*Game1BDA00Callback)(struct Game1BDA00CallbackState *, void *, u8);
+
+typedef struct Game1D6570Choices {
+    s16 values[3];
+} Game1D6570Choices;
+
+/* D_800A0960: where and how large the six-beam light effect of game_FF0E0 stands; a level script sends one row to
+ * the effect as message 0x32 (func_1509D8FC of game_CA630), and func_150D1F6C copies it. */
+typedef struct GameFF0E0Placement {
+    Vec3f position;
+    f32 scale;
+} GameFF0E0Placement;
+
 #endif

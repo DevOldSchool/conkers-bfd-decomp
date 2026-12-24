@@ -753,7 +753,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     kind = func_150849A0(actor);
     found = 0;
     for (i = 0; i < 2; i++) {
-        if (kind == D_800A7230[i][0]) {
+        if (kind == D_800A7230[i].set) {
             found = 1;
             break;
         }

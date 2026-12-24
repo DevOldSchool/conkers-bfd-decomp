@@ -205,7 +205,7 @@ Gfx *func_151A7D6C(Gfx *gdl, Game1D4E00Bolt *arg1, s16 arg2) {
             last = arg1->count - 1;
             j = 0;
             i = 1;
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80090D70, 0, 0, 0, 0, 0x2C, 0, 0, &changed, 3);
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[44], 0, 0, 0, 0, 0x2C, 0, 0, &changed, 3);
             gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
             gdl = func_15142C10(gdl, arg1->r, arg1->g, arg1->b, arg1->a, &changed);
             gdl = func_1513F4E4(gdl, 0x19, &changed);
@@ -464,7 +464,7 @@ typedef struct Game1D4E00Beam {
 } Game1D4E00Beam;
 
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 s32 func_15145C90(s32);
 s32 func_15146078(void *, void *, void *);
 

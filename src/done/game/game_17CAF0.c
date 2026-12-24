@@ -428,7 +428,7 @@ typedef struct Game15080CConfig {
 
 void *func_10003C40(s32, s32, s32, s32);
 
-void func_1515080C(Game15080CConfig *arg0, s32 *arg1, f32 *arg2, s32 arg3, void *arg4, u32 arg5, u8 arg6, u8 arg7,
+void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32 arg3, void *arg4, u32 arg5, u8 arg6, u8 arg7,
                    s8 arg8, s32 arg9, f32 arg10, u8 arg11, u8 arg12, u8 arg13, s32 arg14) {
     s32 j;
     Game150400Particle desc;
@@ -1055,7 +1055,7 @@ typedef struct Game152190Config {
 
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-void func_15152190(Game152190Config *arg0, s32 *arg1, f32 *arg2, u32 arg3,
+void func_15152190(Game152190Config *arg0, const s32 *arg1, const f32 *arg2, u32 arg3,
                    f32 arg4, u8 arg5, u8 arg6, s32 arg7) {
     u32 flags;
     Game154884Descriptor packet;

@@ -33,7 +33,7 @@ typedef struct GameE0F60Packet {
 } GameE0F60Packet;
 
 void func_1512D748(struct108 *, s32, s32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_151D8868(s8 *, s32, u8, s32);
 

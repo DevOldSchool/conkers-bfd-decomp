@@ -64,7 +64,7 @@ typedef struct {
     f32 fadeMax;
 } Game1E26F0State;
 f32 func_15047D60(f32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
@@ -114,7 +114,7 @@ Gfx *func_151B5328(Gfx *gdl, u8 *arg1, s16 arg2) {
         vtx = state->vertices[D_800BE9C0];
         pos = &D_800DBFF0[arg2].position;
         gdl = func_15142B7C(gdl, 0x200005, 0x60600);
-        gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80090F68, 0, 0, 0, 0, 0x56, 0, 0, &changed, 3);
+        gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[86], 0, 0, 0, 0, 0x56, 0, 0, &changed, 3);
         gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
         gdl = func_15142CF0(gdl, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
         gdl = func_1513F4E4(gdl, 0x2E, &changed);

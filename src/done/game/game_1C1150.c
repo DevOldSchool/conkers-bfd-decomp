@@ -81,7 +81,7 @@ void func_151942E8(s32 arg0, s32 arg1, s32 arg2) {
     func_15193CA0((Game1C1150Event *)arg1, 1, 0xFF, 1);
 }
 
-void *func_1518D1C0(Game1C1150Event *, s16, s16, u8, u8, s32, void *);
+void *func_1518D1C0(Game1C1150Event *, s16, s16, u8, u8, s32, const void *);
 
 void func_15194320(void *arg0, Game1C1150Event *arg1, s32 arg2) {
     switch (arg1->type) {
@@ -216,7 +216,7 @@ void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
         func_1504715C(scratch, arg1);
         slot = func_15134070(arg1);
         if (slot != 0x63) {
-            kind = D_800A3FE6[slot * 0x10];
+            kind = D_800A3FD8[slot].variant;
             if (kind != 2) {
                 *(Vec3f *)packet.position = position;
                 packet.field14 = 6.7f;

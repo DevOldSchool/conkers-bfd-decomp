@@ -312,9 +312,9 @@ void func_1504332C(u8 red, u8 green, u8 blue, u8 alpha) {
     D_800CBD63 = alpha;
 }
 void func_10004074(s32);
-s32 func_10022EEC(void *);
-void *func_150417AC(void *, f32, f32, void *, s32, s32, s32, s32, f32, f32, s32);
-void func_150428D4(void *, s32 *, s32 *, s32 *);
+s32 func_10022EEC(const void *);
+void *func_150417AC(void *, f32, f32, const void *, s32, s32, s32, s32, f32, f32, s32);
+void func_150428D4(const void *, s32 *, s32 *, s32 *);
 s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
 void *func_151ED430(void *, TextureSource *, s32, s32, s32, s32, f32, s32);
 

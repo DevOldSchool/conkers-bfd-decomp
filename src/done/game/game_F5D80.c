@@ -195,8 +195,8 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
         mode = D_800A4AC8[14][0] | D_800A4AC8[14][1];
         gdl = func_15142FBC(gdl, 0x1DACA0, mode, &changed);
     }
-    // RULE-EXCEPTION: frame, texture has its own home; passing *D_80090E84 directly makes the frame 0x1B0 not 0x1B8 (0x150C8DB8 addiu sp,sp,-440) and scores 148
-    texture = *D_80090E84;
+    // RULE-EXCEPTION: frame, texture has its own home; passing *D_80090B60[67].image.table directly makes the frame 0x1B0 not 0x1B8 (0x150C8DB8 addiu sp,sp,-440) and scores 148
+    texture = *D_80090B60[67].image.table;
     image = func_1510D0EC(texture, &size, 3, 0);
     gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTextureImage(gdl++, G_IM_FMT_CI, G_IM_SIZ_16b, 1, image);

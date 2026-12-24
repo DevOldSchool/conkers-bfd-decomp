@@ -378,7 +378,153 @@ D_800AB310 = 0x800AB310; // size:0xD
 // file's section, not part of it.
 D_800A5FCC = 0x800A5FCC; // size:0x8
 
-// game_83300's animation lengths, u16, read as D_80099420[animationId - 20]
-// by func_1505E0C4 (config/relocs/game-us.txt). No code names the table's own
-// address, so the disassembly alone finds no symbol here.
-D_80099420 = 0x80099420;
+// Objects of the data-only file game_data_80090150.c (texture ids and texture
+// records) whose extent the reference would otherwise read differently.
+// - Code reads the low half of five id words at +2 (D_80090258, D_80090260,
+//   D_80090264, D_8009026C, D_80090270), elements of D_80090298 and entries
+//   and members of the record table D_80090B60 by their own addresses, and
+//   the width of the records D_8009055C and D_8009057C; a pointer
+//   of D_80089324 enters D_80090324 at its sixth element.
+// - No code and no pointer names D_8009025C, D_80090268, D_8009030C,
+//   D_80090394, D_800903A0, D_800907D4, D_800907E0 and D_800917BC, so the
+//   reference has no symbol there and the object before each would run over
+//   it.
+// - D_80091948 is the file's last object; the twelve bytes after it up to
+//   0x80091960 are the padding of the file's section, not part of it.
+// The sizes are those of the definitions. See
+// docs/evidence/data-layout/game_data_files.md.
+D_80090258 = 0x80090258; // size:0x4
+D_8009025C = 0x8009025C; // size:0x4
+D_80090260 = 0x80090260; // size:0x4
+D_80090264 = 0x80090264; // size:0x4
+D_80090268 = 0x80090268; // size:0x4
+D_8009026C = 0x8009026C; // size:0x4
+D_80090270 = 0x80090270; // size:0x4
+D_80090298 = 0x80090298; // size:0x74
+D_8009030C = 0x8009030C; // size:0x4
+D_80090324 = 0x80090324; // size:0x34
+D_80090394 = 0x80090394; // size:0xC
+D_800903A0 = 0x800903A0; // size:0xC
+// type:u32 on the two records below and on D_8008F9AC: code reads their
+// halfwords or floats, so the disassembly would write them as shorts or
+// floats and their pointer word would carry no relocation.
+D_8009055C = 0x8009055C; // type:u32 size:0xC
+D_8009057C = 0x8009057C; // type:u32 size:0xC
+D_800907D4 = 0x800907D4; // size:0xC
+D_800907E0 = 0x800907E0; // size:0xC
+D_80090B60 = 0x80090B60; // size:0x9B4
+D_800917BC = 0x800917BC; // size:0x1C
+D_80091948 = 0x80091948; // size:0xC
+
+// Objects of the data-only files of the third batch (src/done/game/data,
+// game_data_80087260.c to game_data_800A9020.c) whose extent the reference
+// would otherwise read differently:
+// - a variable or array whose size is not a multiple of four, with alignment
+//   bytes after it;
+// - the last object of a file that is placed with the zero bytes up to the
+//   next 16-byte address (D_80087280, D_80087414, D_8008D684, D_8008FA60,
+//   D_800A5760, D_800A5770, D_800A6060, D_800A925C), which are the padding of
+//   the file's section, not part of the object;
+// - an array that pointers or code enter past its start: D_80095CE0 (code
+//   reads members of an entry by their own addresses), D_800A74D8 (19
+//   pointers of D_8008D630), D_800A9020 (code reads the second and fourth
+//   byte of a row), D_8009FC8C (code reads the low half of each word),
+//   D_8008FE44, D_8008FE54, D_8008FE6C and D_8008FE84 (code reads elements by
+//   their own addresses) and D_8008FEC4 (code names its last byte, 0x8008FEE3,
+//   as the element before D_8008FEE4);
+// - D_8008FEE4, which no code names by its own address, so the reference has
+//   no symbol there.
+// The sizes are those of the definitions. See
+// docs/evidence/data-layout/game_data_files.md.
+D_80087260 = 0x80087260; // size:0x1
+D_80087264 = 0x80087264; // size:0x1
+D_80087268 = 0x80087268; // size:0x1
+D_8008726C = 0x8008726C; // size:0x1
+D_80087280 = 0x80087280; // size:0x8
+D_80087414 = 0x80087414; // size:0x14
+D_800886F0 = 0x800886F0; // size:0x3
+D_800886F4 = 0x800886F4; // size:0x3
+D_800886F8 = 0x800886F8; // size:0x3
+D_80088980 = 0x80088980; // size:0x1
+D_80088984 = 0x80088984; // size:0x3
+D_80088988 = 0x80088988; // size:0x1
+D_80088B10 = 0x80088B10; // size:0x1
+D_8008D684 = 0x8008D684; // size:0x8
+D_8008F9A4 = 0x8008F9A4; // size:0x6
+D_8008F9AC = 0x8008F9AC; // type:u32 size:0xB4
+D_8008FA60 = 0x8008FA60; // size:0x8
+D_8008FD70 = 0x8008FD70; // size:0x1
+D_8008FD74 = 0x8008FD74; // size:0x1
+D_8008FD7C = 0x8008FD7C; // size:0x1
+D_8008FD80 = 0x8008FD80; // size:0x1
+D_8008FD84 = 0x8008FD84; // size:0x1
+D_8008FD88 = 0x8008FD88; // size:0x1
+D_8008FD8C = 0x8008FD8C; // size:0x1
+D_8008FD90 = 0x8008FD90; // size:0x1
+D_8008FD94 = 0x8008FD94; // size:0x1
+D_8008FD98 = 0x8008FD98; // size:0x1
+D_8008FD9C = 0x8008FD9C; // size:0x1
+D_8008FDA0 = 0x8008FDA0; // size:0x1
+D_8008FDA4 = 0x8008FDA4; // size:0x1
+D_8008FDA8 = 0x8008FDA8; // size:0x1
+D_8008FDAC = 0x8008FDAC; // size:0x2
+D_8008FDB0 = 0x8008FDB0; // size:0x1
+D_8008FDB4 = 0x8008FDB4; // size:0x1
+D_8008FDB8 = 0x8008FDB8; // size:0x1
+D_8008FDBC = 0x8008FDBC; // size:0x2
+D_8008FDC0 = 0x8008FDC0; // size:0x2
+D_8008FDC4 = 0x8008FDC4; // size:0x1
+D_8008FDC8 = 0x8008FDC8; // size:0x1
+D_8008FDCC = 0x8008FDCC; // size:0x2
+D_8008FDDC = 0x8008FDDC; // size:0x1
+D_8008FDE0 = 0x8008FDE0; // size:0x1
+D_8008FDE4 = 0x8008FDE4; // size:0x1
+D_8008FE28 = 0x8008FE28; // size:0x1
+D_8008FE2C = 0x8008FE2C; // size:0x1
+D_8008FE30 = 0x8008FE30; // size:0x1
+D_8008FE34 = 0x8008FE34; // size:0x1
+D_8008FE40 = 0x8008FE40; // size:0x1
+D_8008FE44 = 0x8008FE44; // size:0x10
+D_8008FE54 = 0x8008FE54; // size:0x17
+D_8008FE6C = 0x8008FE6C; // size:0x17
+D_8008FE84 = 0x8008FE84; // size:0x17
+D_8008FEC4 = 0x8008FEC4; // size:0x20
+D_8008FEE4 = 0x8008FEE4; // size:0x8
+D_8008FEEC = 0x8008FEEC; // size:0x1
+D_80095CC4 = 0x80095CC4; // size:0xF
+D_80095CE0 = 0x80095CE0; // size:0x2B2
+D_8009FC84 = 0x8009FC84; // size:0x6
+D_8009FC8C = 0x8009FC8C; // size:0xC
+D_800A0938 = 0x800A0938; // size:0x12
+D_800A094C = 0x800A094C; // size:0x12
+D_800A2CD0 = 0x800A2CD0; // size:0x15
+D_800A2CE8 = 0x800A2CE8; // size:0x3
+D_800A2CEC = 0x800A2CEC; // size:0x15
+D_800A2D04 = 0x800A2D04; // size:0x15
+D_800A5760 = 0x800A5760; // size:0x8
+D_800A5770 = 0x800A5770; // size:0x8
+D_800A6060 = 0x800A6060; // size:0xC
+D_800A7460 = 0x800A7460; // size:0x3A
+D_800A749C = 0x800A749C; // size:0x36
+D_800A74D8 = 0x800A74D8; // size:0x5F0
+D_800A7AC8 = 0x800A7AC8; // size:0x1
+D_800A7ACC = 0x800A7ACC; // size:0x1
+D_800A7AD0 = 0x800A7AD0; // size:0x1
+D_800A7AD4 = 0x800A7AD4; // size:0x1
+D_800A7AD8 = 0x800A7AD8; // size:0x1
+D_800A7ADC = 0x800A7ADC; // size:0x1
+D_800A7AE0 = 0x800A7AE0; // size:0x1
+D_800A7AE4 = 0x800A7AE4; // size:0x1
+D_800A7AE8 = 0x800A7AE8; // size:0x1
+D_800A7AEC = 0x800A7AEC; // size:0x1
+D_800A7AF0 = 0x800A7AF0; // size:0x1
+D_800A7AF4 = 0x800A7AF4; // size:0x1
+D_800A7AF8 = 0x800A7AF8; // size:0x1
+D_800A7AFC = 0x800A7AFC; // size:0x1
+D_800A7B00 = 0x800A7B00; // size:0x1
+D_800A7B04 = 0x800A7B04; // size:0x1
+D_800A7B08 = 0x800A7B08; // size:0x1
+D_800A7B0C = 0x800A7B0C; // size:0x1
+D_800A7B10 = 0x800A7B10; // size:0x1
+D_800A9020 = 0x800A9020; // size:0x1E
+D_800A925C = 0x800A925C; // size:0xC

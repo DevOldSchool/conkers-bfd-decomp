@@ -8,6 +8,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_owner_particle_lifecycle.md
  */
 
+/* One effect kind: func_15191B8C copies the list to a local and passes it with its length, 1, to func_15169260.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s32 D_800A8010[1] = { 32 };
+
 void *func_10022EC0(void *, const void *, u32);
 void func_100226F0(void *, s32);
 void func_15191B8C(void *, u8);
@@ -158,7 +163,7 @@ typedef struct Game1BDC20Effect {
 } Game1BDC20Effect;
 
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
 
 void func_15190898(void *arg0) {
@@ -605,7 +610,7 @@ void func_15169260(s32 *, s32, void *, u8);
 void func_15191B8C(void *arg0, u8 arg1) {
     s32 sp1C;
 
-    sp1C = D_800A8010;
+    sp1C = D_800A8010[0];
     func_151494E0(arg0, arg1);
     func_15169260(&sp1C, 1, arg0, arg1);
 }

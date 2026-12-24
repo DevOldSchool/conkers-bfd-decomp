@@ -150,8 +150,6 @@ const s32 D_800A5178[3] = { 27, 97, 74 };
 void func_1513C92C(u8 *arg0);
 void func_1513CAD4(void *arg0);
 
-/* frames of D_80090B60[0]; the code addresses it by its own symbol */
-
 void func_1513C060(u8 *arg0) {
     s32 boundary;
     s8 expired;
@@ -186,7 +184,7 @@ void func_1513C060(u8 *arg0) {
     if (expired == 0) {
         speed = *(s32 *)(arg0 + 0x24);
         if (speed != 0) {
-            size = D_80090B64[arg0[0x1E] * sizeof(TextureSource)];
+            size = D_80090B60[arg0[0x1E]].frames;
             boundary = (size << 16) - 1;
             *(s32 *)(arg0 + 0x20) += speed * D_800BE9E4;
             if (boundary < *(s32 *)(arg0 + 0x20)) {
@@ -616,7 +614,7 @@ void func_1513CFE4(void *arg0) {
         if (expired == 0) {
             speed = *(s32 *)((u8 *)arg0 + 0x24);
             if (speed != 0) {
-                width = D_80090B64[*((u8 *)arg0 + 0x18) * sizeof(TextureSource)];
+                width = D_80090B60[*((u8 *)arg0 + 0x18)].frames;
                 boundary = (width << 16) - 1;
                 *(s32 *)((u8 *)arg0 + 0x20) += speed * D_800BE9E4;
                 if (boundary < *(s32 *)((u8 *)arg0 + 0x20)) {

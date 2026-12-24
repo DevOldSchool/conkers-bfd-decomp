@@ -9,6 +9,112 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_connected_controller_groups.md
  */
 
+/* One row of look-at limits, in degrees. func_15039A78 and func_15039ED0 read all six words as floats. */
+typedef struct Game64120Entry {
+    f32 unk_00; /* largest yaw */
+    f32 unk_04; /* smallest yaw */
+    f32 unk_08; /* largest pitch */
+    f32 unk_0C; /* smallest pitch */
+    f32 unk_10; /* yaw margin: past unk_00 + unk_10 or unk_04 - unk_10 the old angles are kept */
+    f32 unk_14; /* pitch margin, used in the same way */
+} Game64120Entry;
+
+typedef struct Game64120Rate {
+    f32 yawBlend;
+    f32 pitchBlend;
+    f32 yawStep;
+    f32 pitchStep;
+} Game64120Rate;
+
+/* The look-at (head turning) tables. func_15039CC8 takes a model type's group from D_80097E7C (group
+ * number + 1, 0 for none) and looks for the model's animation in that group's list: D_80084380 points
+ * to the 24 lists and D_80098050 gives their lengths. D_80098068 holds the yaw and pitch limits that
+ * func_15036F34 and func_15039A54 select by row, D_800981A0 the turn rates of func_15038620.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u16 D_80097D90[117] = {
+    22, 235, 13, 415, 14, 8, 240, 48, 114, 239, 88, 241,
+    242, 89, 245, 20, 19, 7, 62, 61, 65, 37, 44, 169,
+    36, 173, 46, 45, 105, 47, 369, 371, 372, 378, 370, 246,
+    17, 38, 41, 124, 85, 86, 87, 73, 71, 53, 58, 63,
+    93, 94, 95, 96, 97, 99, 130, 135, 136, 137, 138, 103,
+    115, 134, 154, 155, 175, 148, 118, 119, 120, 189, 196, 197,
+    198, 199, 190, 191, 192, 193, 180, 181, 182, 217, 250, 283,
+    284, 285, 300, 301, 322, 302, 266, 62, 58, 394, 395, 441,
+    442, 443, 444, 459, 460, 526, 527, 602, 603, 598, 607, 461,
+    462, 463, 464, 623, 624, 625, 626, 627, 628,
+};
+const u8 D_80097E7C[187] = {
+    12, 12, 12, 12, 12, 0, 0, 0, 0, 0, 0, 2,
+    1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 6, 18, 2, 0,
+    0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0,
+    0, 21, 0, 0, 14, 0, 4, 0, 0, 0, 7, 12,
+    0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0,
+    0, 0, 0, 9, 0, 0, 0, 0, 10, 0, 0, 5,
+    11, 0, 0, 0, 23, 0, 16, 17, 0, 0, 22, 16,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    15, 0, 0, 0, 0, 0, 0, 0, 16, 12, 0, 0,
+    0, 19, 16, 0, 0, 0, 0, 0, 12, 0, 0, 0,
+    0, 0, 0, 0, 12, 0, 0, 20, 6, 16, 0, 0,
+    12, 0, 0, 6, 0, 0, 12, 24, 0, 0, 10, 10,
+    12, 12, 0, 12, 12, 0, 0, 0, 0, 5, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 12, 12, 12, 2, 12,
+    0, 0, 0, 0, 0, 0, 0,
+};
+const u16 D_80097F38[7] = { 4, 5, 6, 7, 9, 10, 11 };
+const u16 D_80097F48[5] = { 1, 3, 4, 5, 6 };
+const u16 D_80097F54[1] = { 1 };
+const u16 D_80097F58[6] = { 0, 1, 2, 3, 4, 5 };
+const u16 D_80097F64[7] = { 0, 1, 2, 3, 4, 5, 6 };
+const u16 D_80097F74[11] = { 1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 2 };
+const u16 D_80097F8C[6] = { 1, 2, 5, 6, 8, 9 };
+const u16 D_80097F98[3] = { 2, 3, 5 };
+const u16 D_80097FA0[4] = { 0, 2, 5, 34 };
+const u16 D_80097FA8[6] = { 2, 3, 6, 7, 8, 9 };
+const u16 D_80097FB4[24] = { 2, 3, 6, 7, 8, 9, 12, 14, 17, 18, 19, 25, 11, 13, 16, 21, 29, 28, 34, 31, 4, 5, 13, 16 };
+const u16 D_80097FE4[4] = { 0, 3, 4, 5 };
+const u16 D_80097FEC[1] = { 21 };
+const u16 D_80097FF0[6] = { 0, 6, 9, 10, 11, 24 };
+const u16 D_80097FFC[1] = { 15 };
+const u16 D_80098000[6] = { 13, 14, 16, 22, 18, 30 };
+const u16 D_8009800C[1] = { 15 };
+const u16 D_80098010[18] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19 };
+const u16 D_80098034[1] = { 37 };
+const u16 D_80098038[2] = { 8, 9 };
+const u16 D_8009803C[2] = { 59, 60 };
+const u16 D_80098040[4] = { 11, 19, 21, 20 };
+const u16 D_80098048[4] = { 26, 0, 0, 0 };
+const u8 D_80098050[24] = { 6, 3, 4, 6, 24, 4, 1, 6, 1, 6, 1, 117, 18, 10, 7, 1, 2, 7, 5, 1, 6, 4, 2, 4 };
+const Game64120Entry D_80098068[13] = {
+    { 70.0f, -70.0f, 47.0f, -47.0f, 30.0f, 43.0f },
+    { 68.0f, -80.0f, 47.0f, -47.0f, 30.0f, 43.0f },
+    { 70.0f, -70.0f, 30.0f, -10.0f, 20.0f, 60.0f },
+    { 400.0f, -400.0f, 400.0f, -400.0f, 0.0f, 0.0f },
+    { 120.0f, -120.0f, 90.0f, -40.0f, 50.0f, 30.0f },
+    { 70.0f, -70.0f, 150.0f, -40.0f, 50.0f, 30.0f },
+    { 90.0f, -90.0f, 80.0f, -80.0f, 30.0f, 30.0f },
+    { 60.0f, -60.0f, 90.0f, -40.0f, 80.0f, 30.0f },
+    { 70.0f, -70.0f, 40.0f, -40.0f, 20.0f, 30.0f },
+    { 70.0f, -70.0f, 90.0f, -90.0f, 0.0f, 0.0f },
+    { 90.0f, -90.0f, 90.0f, -90.0f, 0.0f, 0.0f },
+    { 180.0f, -180.0f, 90.0f, -90.0f, 0.0f, 0.0f },
+    { 35.0f, -35.0f, 90.0f, -90.0f, 45.0f, 45.0f },
+};
+const Game64120Rate D_800981A0[11] = {
+    { 0.1f, 0.1f, 0.6f, 0.6f },
+    { 0.4f, 0.4f, 1.5f, 1.5f },
+    { 0.35f, 0.35f, 0.5f, 0.5f },
+    { 0.35f, 0.35f, 0.5f, 0.5f },
+    { 0.8f, 0.8f, 0.3f, 0.3f },
+    { 0.7f, 0.7f, 2.0f, 2.0f },
+    { 0.008f, 0.008f, 0.6f, 0.6f },
+    { 0.08f, 0.08f, 0.6f, 0.6f },
+    { 1.0f, 1.0f, 360.0f, 360.0f },
+    { 0.08f, 0.08f, 0.6f, 0.6f },
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+};
+
 typedef struct Game64120InitBlock {
     f32 first[3];
     f32 second[3];
@@ -152,20 +258,11 @@ void func_15036CE8(void) {
         D_800C3FFA++;
     }
 }
-typedef struct Game64120Entry {
-    f32 unk_00;
-    f32 unk_04;
-    u8 unk_08[8];
-    f32 unk_10;
-    u8 unk_14[4];
-} Game64120Entry;
-
-extern Game64120Entry D_80098068[];
 void func_1503B708(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                    s32 arg5, f32 *arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10);
 
 void func_15036F34(void) {
-    Game64120Entry *e;
+    const Game64120Entry *e;
     s32 modeA;
     s32 speed;
     s32 entry;
@@ -637,7 +734,7 @@ void *func_15083E90(u8);
  * selects by D_800C3FFA.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u16 *D_80084380[] = {
+const u16 *D_80084380[] = {
     D_80097F8C, D_80097F98, D_80097FA0, D_80097FA8, D_80097FB4, D_80097FE4, D_80097FEC, D_80097FF0,
     D_80097FFC, D_80098000, D_8009800C, D_80097D90, D_80098010, D_80097F74, D_80097F64, D_80098034,
     D_80098038, D_80097F38, D_80097F48, D_80097F54, D_80097F58, D_80098040, D_8009803C, D_80098048,
@@ -960,12 +1057,6 @@ void func_15038468(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5)
         *arg1 = var_fv0 - 360.0f;
     }
 }
-typedef struct Game64120Rate {
-    f32 yawBlend;
-    f32 pitchBlend;
-    f32 yawStep;
-    f32 pitchStep;
-} Game64120Rate;
 
 
 void func_10023A10(void *, void *, s32);
@@ -977,7 +1068,6 @@ void func_15049EDC(f32 *q0, f32 *q1, f32 t, f32 *out);
 void func_1504A140(f32 *q, f32 m[4][4]);
 void func_150A7A48(void *, void *, void *);
 void func_150A8050(void *, f32, f32, f32);
-extern Game64120Rate D_800981A0[];
 
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -1022,7 +1112,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     // RULE-EXCEPTION: frame-only pointer local (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM frame of 0x268 holds one more
     // local word that no instruction touches, so its name and type are a guess and another used one-word local also fits;
     // without it the frame is 0x260 (score 2301).
-    Game64120Rate *rate;
+    const Game64120Rate *rate;
     Game64120InitBlock *block;
     f32 quatB[4];
     f32 quatA[4];
@@ -1379,18 +1469,18 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     }
 }
 
-Game64120Entry *func_15039A54(s32 arg0, s32 arg1) {
+const Game64120Entry *func_15039A54(s32 arg0, s32 arg1) {
     return &D_80098068[arg1];
 }
 
 void func_15039A78(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 arg5, s32 arg6) {
-    f32 *b;
+    const Game64120Entry *b;
     struct108 *obj;
 
     obj = *(struct108 **)((u8 *)&D_800CC5E8 + arg6 * 0x32C);
-    b = (f32 *)func_15039A54(arg6, 0);
+    b = func_15039A54(arg6, 0);
     if ((obj != NULL) && (obj->movementMode != 0x100)) {
-        if (((b[0] + b[4]) < *arg0) || (*arg0 < (b[1] - b[4]))) {
+        if (((b->unk_00 + b->unk_10) < *arg0) || (*arg0 < (b->unk_04 - b->unk_10))) {
             *arg0 = arg4;
             *arg1 = arg5;
             if (arg2 != NULL) {
@@ -1402,16 +1492,16 @@ void func_15039A78(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 arg
                 *arg2 = *arg0;
                 *arg3 = *arg1;
             }
-            *arg0 = (*arg0 < b[1]) ? b[1] : ((b[0] < *arg0) ? b[0] : *arg0);
-            if (((b[2] + b[5]) < *arg1) || (*arg1 < (b[3] - b[5]))) {
+            *arg0 = (*arg0 < b->unk_04) ? b->unk_04 : ((b->unk_00 < *arg0) ? b->unk_00 : *arg0);
+            if (((b->unk_08 + b->unk_14) < *arg1) || (*arg1 < (b->unk_0C - b->unk_14))) {
                 *arg1 = arg5;
             } else {
-                *arg1 = (*arg1 < b[3]) ? b[3] : ((b[2] < *arg1) ? b[2] : *arg1);
+                *arg1 = (*arg1 < b->unk_0C) ? b->unk_0C : ((b->unk_08 < *arg1) ? b->unk_08 : *arg1);
             }
         }
     } else {
-        *arg0 = (*arg0 < b[1]) ? b[1] : ((b[0] < *arg0) ? b[0] : *arg0);
-        *arg1 = (*arg1 < b[3]) ? b[3] : ((b[2] < *arg1) ? b[2] : *arg1);
+        *arg0 = (*arg0 < b->unk_04) ? b->unk_04 : ((b->unk_00 < *arg0) ? b->unk_00 : *arg0);
+        *arg1 = (*arg1 < b->unk_0C) ? b->unk_0C : ((b->unk_08 < *arg1) ? b->unk_08 : *arg1);
     }
 }
 typedef struct Game64120ControllerView {
@@ -1439,7 +1529,7 @@ void func_15039CC8(Game64120ControllerView *object) {
     s32 group;
     s32 count;
     s32 index;
-    u16 *animations;
+    const u16 *animations;
 
     block = object->block324;
     if (block != 0) {
@@ -1480,14 +1570,14 @@ void func_15039A78(f32 *, f32 *, f32 *, f32 *, f32, f32, s32);
 
 void func_15039ED0(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3,
                    f32 *arg4, f32 arg5, f32 arg6, s32 arg7, s32 arg8) {
-    f32 *b;
+    const Game64120Entry *b;
 
     if (arg0 == 0) {
         func_15039A78(arg1, arg2, arg3, arg4, arg5, arg6, arg7);
         return;
     }
-    b = (f32 *)func_15039A54(arg7, arg0);
-    if (((b[0] + b[4]) < *arg1) || (*arg1 < (b[1] - b[4]))) {
+    b = func_15039A54(arg7, arg0);
+    if (((b->unk_00 + b->unk_10) < *arg1) || (*arg1 < (b->unk_04 - b->unk_10))) {
         *arg1 = arg5;
         *arg2 = arg6;
         if (arg3 != NULL) {
@@ -1499,11 +1589,11 @@ void func_15039ED0(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3,
             *arg3 = *arg1;
             *arg4 = *arg2;
         }
-        *arg1 = (*arg1 < b[1]) ? b[1] : ((b[0] < *arg1) ? b[0] : *arg1);
-        if (((b[2] + b[5]) < *arg2) || (*arg2 < (b[3] - b[5]))) {
+        *arg1 = (*arg1 < b->unk_04) ? b->unk_04 : ((b->unk_00 < *arg1) ? b->unk_00 : *arg1);
+        if (((b->unk_08 + b->unk_14) < *arg2) || (*arg2 < (b->unk_0C - b->unk_14))) {
             *arg2 = arg6;
         } else {
-            *arg2 = (*arg2 < b[3]) ? b[3] : ((b[2] < *arg2) ? b[2] : *arg2);
+            *arg2 = (*arg2 < b->unk_0C) ? b->unk_0C : ((b->unk_08 < *arg2) ? b->unk_08 : *arg2);
         }
     }
 }

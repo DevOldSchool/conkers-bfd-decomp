@@ -611,7 +611,7 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
     }
     camera = func_15144B34(arg2);
     flag = 1;
-    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80091100, 0, 0, 0, 0, 0x78, 0, 0, &flag, 0x3E);
+    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[120], 0, 0, 0, 0, 0x78, 0, 0, &flag, 0x3E);
     gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
     gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
     gdl = func_1513F4E4(gdl, 0x55, &flag);

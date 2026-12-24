@@ -8,6 +8,47 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  */
 
+typedef struct Game981E0SpawnOffset {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 bone;
+} Game981E0SpawnOffset;
+
+/* Tables of the thrown and fired objects and of single effects: where each of 19 objects leaves its
+ * joint (func_1506C460), three pairs of ray ends, four joints from which func_150718E4 picks one,
+ * the point of func_15071A64, and the three points, six debris models and their sizes of
+ * func_15071B18. The name passed by func_15074E04 follows them as a string literal.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game981E0SpawnOffset D_80099AD8[19] = {
+    { -2, -14, 60, 4 },
+    { -2, -14, 60, 4 },
+    { -1, -22, 77, 9 },
+    { 0, 0, 0, 2 },
+    { 14, -28, 37, 9 },
+    { -4, 23, 201, 3 },
+    { 0, 0, 0, 2 },
+    { 0, 0, 0, 0 },
+    { 0, 0, 0, 0 },
+    { -4, 23, 201, 3 },
+    { -4, 23, 201, 3 },
+    { -1, -20, 12, 14 },
+    { -1, -20, 12, 14 },
+    { 60, 0, 0, 23 },
+    { -40, 0, 0, 23 },
+    { 48, 148, 74, 0 },
+    { 0, 0, 0, 0 },
+    { 0, 0, 0, 9 },
+    { -1, -22, 77, 9 },
+};
+const Vec3f D_80099B70 = { 0.0f, 12.0f, 120.0f };
+const Vec3f D_80099B7C = { 0.0f, 27.0f, 215.0f };
+const Vec3f D_80099B88 = { 0.0f, 0.0f, 544.0f };
+const Vec3f D_80099B94 = { 0.0f, 0.0f, 700.0f };
+const Vec3f D_80099BA0 = { 0.0f, 0.0f, 278.0f };
+const Vec3f D_80099BAC = { 0.0f, 0.0f, 556.0f };
+
 typedef struct {
     f32 time;
     u8 pad4[3];
@@ -645,13 +686,6 @@ void func_1506C418(void) {
 void func_1506C43C(void) {
     func_100109D0((s32) D_800D154C);
 }
-typedef struct Game981E0SpawnOffset {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 bone;
-} Game981E0SpawnOffset;
-
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 u8 *func_1505ED34(void);
 void func_15060F28(u8 *, s32);
@@ -668,7 +702,6 @@ u8 *func_15158BD0(void *, u8, s32);
 void func_10010154(s32, u8 *, u32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern Game981E0SpawnOffset D_80099AD8[];
 
 void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f32 arg6, f32 arg7, f32 *arg8, s32 arg9, s32 arg10)
 {
@@ -2688,7 +2721,7 @@ void func_15070D00(s32 arg0) {
     func_15070C40(0);
 }
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void func_15070D24(s32 arg0) {
@@ -2940,25 +2973,28 @@ void func_15071860(s32 arg0) {
 void func_15071888(s32 arg0) {
     func_151D5714(D_800D154C, &D_800A1FB0, &D_800A1FBC, D_80088B90, D_80099F30, 0xFF, 1);
 }
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_151C329C(f32 *, u8, s32);
 
 void func_150718E4(s32 arg0) {
-    struct {
-        s32 seed;
-        f32 vector[3];
-    } packet;
+    f32 vector[3];
+    const u8 joints[4] = { 13, 16, 24, 27 };
 
-    packet.seed = D_80099BB8;
     if ((D_800D154C->jointMatrices != 0) ||
         ((D_800D154C->hiddenViews & 0xF) == 0xF)) {
-        func_15143134(&D_800A5480.x, packet.vector,
+        func_15143134(&D_800A5480.x, vector,
                       (s32)D_800D154C->jointMatrices +
-                      (((u8 *)&packet.seed)[func_150ADA20() & 3] << 6));
-        packet.vector[1] = D_800D154C->groundY + 20.0f;
-        func_151C329C(packet.vector, 0xFF, 1);
+                      (joints[func_150ADA20() & 3] << 6));
+        vector[1] = D_800D154C->groundY + 20.0f;
+        func_151C329C(vector, 0xFF, 1);
     }
 }
+
+/* The tables of the next functions; they stand after the four joint numbers above in the ROM. */
+const f32 D_80099BBC[3] = { 0.0f, 17.0f, 7.0f };
+const f32 D_80099BC8[3][3] = { { 0.0f, 2.0f, 145.0f }, { 62.0f, 11.0f, 114.0f }, { -62.0f, 11.0f, 114.0f } };
+const s32 D_80099BEC[6] = { 57, 17, 18, 19, 20, 21 };
+const f32 D_80099C04[6] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 void func_150FA520(u8 *arg0, u8 arg1, u8 arg2, s32 arg3);
 
 void func_15071998(s32 arg0) {
@@ -2976,7 +3012,7 @@ void func_15071A34(s32 arg0) {
     func_151D09A8((u8 *)D_800D154C, 0xFF, 1);
 }
 void func_1504715C(void *, void *);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_151DC484(f32 *, void *, u8, u8, s32);
 
 void func_15071A64(s32 arg0) {
@@ -2992,7 +3028,7 @@ void func_15071A64(s32 arg0) {
         (D_800CC2D0[0].stunned != 0) &&
         (D_800CC2D0[0].health > 0)) {
         func_1504715C(locals.packet, D_800D154C);
-        func_15143134(&D_80099BBC, &locals.result,
+        func_15143134(D_80099BBC, &locals.result,
                       (s32)D_800D154C->jointMatrices + 0x3C0);
         func_151DC484(&locals.result, locals.packet, 0, 0xFF, 1);
     }
@@ -3021,7 +3057,7 @@ typedef struct Game981E0SmokeConfig {
 } Game981E0SmokeConfig;
 
 void func_151DC260(f32 *, void *, u8, u8, s32);
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_15071B18(s32 arg0) {
     Game981E0EffectPoint point;
@@ -4353,11 +4389,11 @@ void func_15074DEC(struct127 *arg0, s32 arg1, s32 arg2) {
     arg0->unk2E8 = 1;
 }
 void func_1516FE1C(s32, s32, u8, s32);
-void *func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
+void *func_1518D1C0(void *, s16, s16, u8, u8, s32, const void *);
 
 void func_15074E04(s32 arg0, void *arg1, s32 arg2) {
     func_1516FE1C((struct127 *)arg1 - D_800CC2D0, 0xB4, 0xFF, 0);
-    func_1518D1C0(arg1, 0xB, 0, 1, 0xFF, 0, &D_80099C1C);
+    func_1518D1C0(arg1, 0xB, 0, 1, 0xFF, 0, "mvmt_imp_set_up_smoke");
 }
 
 typedef struct Game981E0EventObject {

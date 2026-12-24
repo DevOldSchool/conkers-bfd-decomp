@@ -503,7 +503,7 @@ typedef struct {
     u8 pad0[0xA8];
     Game127060DropExtra extra;
 } Game127060DropObject;
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
 void func_15153F18(s16 *, void *, void *, u8, s32);
 void func_15150178(s16 *, f32 *, s32, u8, s32);

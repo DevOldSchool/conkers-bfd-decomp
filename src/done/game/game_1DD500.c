@@ -63,7 +63,7 @@ typedef struct Game1DD500Impact {
 typedef struct Game1DD500Hit { f32 height; u8 geometry[0x20]; } Game1DD500Hit;
 void func_1504715C(void *, void *);
 s32 func_15134070(void *);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_15153F18(s16 *, void *, s32, u8, s32);
 
 /*
@@ -319,10 +319,10 @@ void *func_151B09BC(Game1DD500Owner *arg0, u8 *arg1, s16 arg2, u8 arg3, s32 arg4
     if (classification == 0x63) {
         return NULL;
     }
-    if (D_800A3FE6[classification * 0x10] == 2) {
+    if (D_800A3FD8[classification].variant == 2) {
         return NULL;
     }
-    if (D_800A3FE6[classification * 0x10] == 1) {
+    if (D_800A3FD8[classification].variant == 1) {
         packet.kind = 1;
     } else {
         packet.kind = 0;

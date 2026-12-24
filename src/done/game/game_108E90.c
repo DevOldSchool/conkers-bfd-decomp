@@ -137,7 +137,7 @@ void func_150DB9E0(void *arg0, s32 arg1, u8 arg2) {
             config.field32 = 0x73;
             config.field34 = 0x73;
             config.field36 = 0x87;
-            config.data = D_80090514;
+            config.data = &D_80090514;
             config.color = 0xFF;
             config.alpha = 0xFF;
             func_15153298(&config, arg2, 1);

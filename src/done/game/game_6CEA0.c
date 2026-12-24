@@ -11,6 +11,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
+/* Three strings of the task list, in ROM order, which is not the order of their use: the line func_1503FB40
+ * shows while all tasks are reset, the dot it draws beside a task (used at three places, stored once), and the
+ * prompt of the selected task.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const char D_80098930[] = "RESETTING ALL TASKS";
+const char D_80098944[] = ".";
+const char D_80098948[] = "RESET TO PLAY !";
+
 s16 D_80084480 = 0;
 
 void func_1503F9F0(s16 arg0, s16 *arg1, s16 *arg2) {
@@ -62,11 +71,11 @@ void func_1503FB08(void) {
 
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-s32 func_10022EEC(void *);
+s32 func_10022EEC(const void *);
 void func_15017790(void);
 void func_150177F8(void);
-void *func_150417AC(void *, f32, f32, void *, s32, s32, s32, s32, f32, f32, s32);
-void func_150428D4(void *, s32 *, s32 *, s32 *);
+void *func_150417AC(void *, f32, f32, const void *, s32, s32, s32, s32, f32, f32, s32);
+void func_150428D4(const void *, s32 *, s32 *, s32 *);
 const char *func_1509CA10(s32);
 s32 func_1509CA78(s32);
 s32 func_1509CA98(s32);
@@ -172,14 +181,14 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
         taskOrLength = func_1509CA98(index + 1);
         if (D_8008448C != 0) {
             name = D_80098930;
-            func_150428D4((void *)name, &width, &height, &spacing);
+            func_150428D4(name, &width, &height, &spacing);
         } else {
             name = func_1509CA10(taskOrLength);
-            func_150428D4((void *)name, &width, &height, &spacing);
+            func_150428D4(name, &width, &height, &spacing);
             if (D_800D2E4C[taskOrLength >> 3] & (1 << (taskOrLength & 7))) {
                 if (index == D_80084498) {
                     name = D_80084494 ? D_80098948 : func_1509CA10(taskOrLength);
-                    func_150428D4((void *)name, &width, &selectedHeight, &spacing);
+                    func_150428D4(name, &width, &selectedHeight, &spacing);
                 } else {
                     name = func_1509CA10(taskOrLength);
                 }
@@ -216,12 +225,12 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
             name = D_8008449C;
         }
         if (D_8008448C == 0 && (index != D_80084498 || D_80084488 != 0)) {
-            taskOrLength = func_10022EEC((void *)name);
-            *gdl = func_150417AC(*gdl, textX, textY, (void *)name, 255, 255, 255, alpha,
+            taskOrLength = func_10022EEC(name);
+            *gdl = func_150417AC(*gdl, textX, textY, name, 255, 255, 255, alpha,
                                  4096.0f, 4096.0f, taskOrLength);
         } else {
-            taskOrLength = func_10022EEC((void *)name);
-            *gdl = func_150417AC(*gdl, textX, textY, (void *)name, 255, 0, 0, alpha,
+            taskOrLength = func_10022EEC(name);
+            *gdl = func_150417AC(*gdl, textX, textY, name, 255, 0, 0, alpha,
                                  4096.0f, 4096.0f, taskOrLength);
         }
         y += height;

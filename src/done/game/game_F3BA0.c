@@ -299,7 +299,7 @@ typedef struct GameF3BA0ParticleState {
     f32 interpolation;
 } GameF3BA0ParticleState;
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 u8 func_151D8E20(void);
 /* This unit's complete .data section, a zero vector at 0x800887E0 plus
  * end-of-object padding to 0x800887F0.

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "globals.h"
 
 /*
  * Reviewed source unit: src/game/game_1D6510.c
@@ -13,11 +14,9 @@ typedef struct Game1D6510State {
     s32 callbackIndex;
 } Game1D6510State;
 
-extern s32 (*D_8008F984[])(Game1D6510State *, s32);
-
 s32 func_151A9060(Game1D6510State *arg0) {
     s32 index;
-    s32 (*callback)(Game1D6510State *, s32);
+    Game1D6510Callback callback;
 
     index = arg0->callbackIndex;
     arg0->flags |= 4;

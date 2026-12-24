@@ -17,12 +17,6 @@ typedef struct {
     u8 hold;
 } Game1A8060Blend;
 
-typedef struct {
-    u8 set;
-    u8 slots;
-    u16 vertexCounts[3];
-} Game1A8060Config;
-
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 void func_10023D20(void *, s32);
@@ -34,7 +28,7 @@ void func_1517ABB0(void) {
     s32 group;
 
     for (group = 0; group != 2; group++) {
-        Game1A8060Config *config = (Game1A8060Config *)D_800A7230[group];
+        const Game1A8060Config *config = &D_800A7230[group];
         if (D_800DD460[group] != NULL) {
             s32 set;
             s32 setCount = D_800C4310[config->set];
@@ -59,7 +53,7 @@ void func_1517ABB0(void) {
 }
 s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
     Game1A8060Blend *blend;
-    Game1A8060Config *config;
+    const Game1A8060Config *config;
     s32 type;
     u32 size;
     s32 kind;
@@ -77,8 +71,8 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
     index = D_800CC2D0[arg2].representationIndex;
     config = NULL;
     for (i = 0; i < 2; i++) {
-        if (kind == D_800A7230[i][0]) {
-            config = (Game1A8060Config *)D_800A7230[i];
+        if (kind == D_800A7230[i].set) {
+            config = &D_800A7230[i];
             group = i;
             break;
         }

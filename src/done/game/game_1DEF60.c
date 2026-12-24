@@ -67,7 +67,7 @@ typedef struct Game1DEF60Billboard {
 
 f32 func_150ADA68(void);
 void *func_15130374(void *, u8, s32, u8, s32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 void func_151B1B34(Game1DEF60Emitter *arg0) {
     struct Game1DEF60Link *link;

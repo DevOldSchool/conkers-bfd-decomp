@@ -347,18 +347,6 @@ s32 func_1501396C(struct178 *arg0) {
     }
     return 1;
 }
-typedef struct Game40490EmitterTemplate {
-    f32 scale;
-    f32 values4[4];
-    s16 angles[2];
-    f32 values18[2];
-    f32 values20[4];
-    u8 color[3];
-    u8 hasSound;
-    u8 hasRegion;
-    u8 pad35[3];
-} Game40490EmitterTemplate;
-
 typedef struct Game40490EmitterPacket {
     struct178 *object;
     f32 radiusSq;
@@ -383,13 +371,12 @@ typedef struct Game40490EmitterPacket {
     s32 region;
 } Game40490EmitterPacket;
 
-extern Game40490EmitterTemplate D_80095FA0[];
 void func_1510F800(s32);
 s32 func_1510FD20();
 
 s32 func_150139AC(struct178 *arg0) {
     Game40490EmitterPacket packet;
-    Game40490EmitterTemplate *template;
+    const Game40490EmitterTemplate *template;
     s32 index;
 
     index = arg0->unk_18.w;

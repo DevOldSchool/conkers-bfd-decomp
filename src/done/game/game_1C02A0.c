@@ -28,7 +28,7 @@ typedef struct Game1C02A0Particle {
 
 void *func_10022EC0(void *, const void *, u32);
 void *func_15130374(void *, u8, s32, u8, s32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_15143794(s16, s16, f32, void *);
 f32 func_150ADA68(void);
 

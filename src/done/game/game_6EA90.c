@@ -116,10 +116,10 @@ f32 func_15047C00(f32);
 s32 func_15094F70(s32, void *, s32, void *, s32, s32, s32, s32, s32);
 s32 func_15095A48(s32, void *, f32, f32);
 
-Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
+Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
                                 u8 alpha, f32 scaleX, f32 scaleY, s32 count) {
     u8 glyph;
-    u8 *image;
+    TextureSource *image;
     Game6EA90Sprite sprite;
     s32 frame;
     GameRenderView *view;
@@ -265,84 +265,84 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
                 D_800CBD5D = 1;
                 break;
             case 0xA8:
-                image = D_800915DC;
+                image = &D_800915DC;
                 frame = 0;
                 break;
             case 0xA9:
-                image = D_800915EC;
+                image = &D_800915EC;
                 frame = 0;
                 break;
             case 0xAE:
-                image = D_800915FC;
+                image = &D_800915FC;
                 frame = 0;
                 break;
             case 0xAF:
-                image = D_8009160C;
+                image = &D_8009160C;
                 frame = 0;
                 break;
             case 0xB0:
-                image = D_8009161C;
+                image = &D_8009161C;
                 frame = 0;
                 break;
             case 0xAA:
-                image = D_8009162C;
+                image = &D_8009162C;
                 frame = 0;
                 break;
             case 0xAB:
-                image = D_8009163C;
+                image = &D_8009163C;
                 frame = 0;
                 break;
             case 0xAC:
-                image = D_8009164C;
+                image = &D_8009164C;
                 frame = 0;
                 break;
             case 0xAD:
-                image = D_8009165C;
+                image = &D_8009165C;
                 frame = 0;
                 break;
             case 0xB2:
-                image = D_800916AC;
+                image = &D_800916AC;
                 frame = (D_800CBD4E >> 8) & 3;
                 break;
             case 0xB4:
-                image = D_800916C8;
+                image = &D_800916C8;
                 frame = (D_800CBD4E >> 8) & 3;
                 break;
             case 0xB3:
-                image = D_800916E4;
+                image = &D_800916E4;
                 frame = (D_800CBD4E >> 8) & 3;
                 break;
             case 0xB5:
-                image = D_80091700;
+                image = &D_80091700;
                 frame = (D_800CBD4E >> 8) & 3;
                 break;
             case 0xB6:
-                image = D_80091710;
+                image = &D_80091710;
                 frame = 0;
                 break;
             case 0xB7:
-                image = D_80091720;
+                image = &D_80091720;
                 frame = 0;
                 break;
             case 0xB8:
-                image = D_80091730;
+                image = &D_80091730;
                 frame = 0;
                 break;
             case 0xB9:
-                image = D_80091740;
+                image = &D_80091740;
                 frame = 0;
                 break;
             case 0xBA:
-                image = D_80091750;
+                image = &D_80091750;
                 frame = 0;
                 break;
             case 0xBB:
-                image = D_80091764;
+                image = &D_80091764;
                 frame = (D_800CBD4E >> 10) & 1;
                 break;
             case 0xB1:
                 frame = (D_800CBD4E >> 8) % 10;
-                image = D_80091690;
+                image = &D_80091690;
                 break;
         }
         gDPPipeSync(dl++);
@@ -446,7 +446,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, u8 *text, u8 red, u8 green, u8 blue,
     return dl;
 }
 
-void func_150428D4(u8 *text, s32 *width, s32 *height, s32 *depth) {
+void func_150428D4(const u8 *text, s32 *width, s32 *height, s32 *depth) {
     s32 i;
     s32 lineHeight;
     s32 maxWidth;

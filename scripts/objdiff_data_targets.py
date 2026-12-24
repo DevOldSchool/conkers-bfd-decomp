@@ -763,6 +763,25 @@ def integrated_game_object(unit: dict) -> Path | None:
     return ROOT / ('build/game-integrated/us/' + source.removesuffix('.c') + '.o')
 
 
+# GAME units whose data only their maintained assembly file can define (tables
+# of labels inside a routine): the C scaffold named in the owner row holds no
+# definition to compare, so the candidate is the object the integrated link
+# takes, assembled from src/game/<unit>.s. Units whose scaffold repeats the
+# data in C (game_D5650, game_DAE50) keep the C comparison.
+GAME_ASSEMBLY_DATA = frozenset({'src/game/game_DAFA0.c'})
+
+
+def maintained_game_object(source: Path) -> Path | None:
+    """Integrated object of a GAME unit of GAME_ASSEMBLY_DATA, or None for any other source."""
+    try:
+        relative = source.relative_to(ROOT).as_posix()
+    except ValueError:
+        return None
+    if relative not in GAME_ASSEMBLY_DATA or not source.with_suffix('.s').is_file():
+        return None
+    return ROOT / 'build/game-integrated/us' / (relative.removesuffix('.c') + '.o')
+
+
 def integrated_game_data(units: list[dict], output: Path) -> dict | None:
     """Refresh the integrated game link and read its verified data-image proof."""
     if not any(integrated_game_object(u) is not None or (
@@ -864,6 +883,14 @@ def prepare_candidates(units: list[dict], *, output: Path | None = None) -> list
                     raise ValueError(f"{unit['key']}: missing maintained assembly object {linked}")
                 base.write_bytes(linked.read_bytes())
                 unit['source'] = relative
+                unit['candidate_origin'] = 'actual_build_object'
+            elif source and maintained_game_object(source) is not None:
+                # Data that only the unit's maintained assembly file defines.
+                linked = maintained_game_object(source)
+                if not linked.is_file():
+                    raise ValueError(f"{unit['key']}: missing maintained assembly object {linked}")
+                base.write_bytes(linked.read_bytes())
+                unit['source'] = source.with_suffix('.s').relative_to(ROOT).as_posix()
                 unit['candidate_origin'] = 'actual_build_object'
             elif source:
                 focused = directory / 'base.c'

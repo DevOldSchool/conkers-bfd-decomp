@@ -51,7 +51,7 @@ void *func_15109410(struct127 *arg0, s16 arg1, s8 arg2, s8 arg3,
     return result;
 }
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 s32 func_15145128(void *, void *, f32 *, f32 *);
 f32 func_150ADA68(void);
 

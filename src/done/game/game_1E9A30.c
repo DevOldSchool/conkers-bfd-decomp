@@ -250,7 +250,7 @@ Gfx *func_151BCA90(u8 *arg0, Gfx *arg1, s16 arg2) {
             records = *(Game1E9A30Trail **)(arg0 + 0x94);
             camera = func_15144B34(arg2);
             flag = 1;
-            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80090CD4, 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
+            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
             arg1 = func_15142C10(arg1, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
             arg1 = func_1513F4E4(arg1, 0x4E, &flag);
             arg1 = func_15142B7C(arg1, 0x200005, 0x1F0600);

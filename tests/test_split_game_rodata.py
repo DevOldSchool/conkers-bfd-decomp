@@ -29,16 +29,23 @@ POOL_RODATA = struct.pack('>4I', 0, 4, 0x3F800000, 0x40000000) + bytes(16)
 
 
 def fixture(text=TABLE_TEXT, relocations=TABLE_RELOCATIONS,
-            rodata=struct.pack('>4I', 0, 4, 8, 12) + bytes(16), table_words=range(0, 16, 4)):
+            rodata=struct.pack('>4I', 0, 4, 8, 12) + bytes(16), table_words=range(0, 16, 4),
+            named=(), pointers=()):
+    """`named`: (value, size) of global objects in .rodata, symbols 3 onward. `relocations` entries
+    may carry a third member, the symbol index (default 2, the .rodata section). `pointers`:
+    (offset, symbol index) of further R_MIPS_32 words in .rodata."""
     names = b'\0.text\0.rodata\0.symtab\0.strtab\0.rel.text\0.rel.rodata\0.shstrtab\0'
     symbols = bytes(16) + struct.pack('>IIIBBH', 0, 0, 16, 3, 0, 1) + struct.pack('>IIIBBH', 0, 0, 32, 3, 0, 2)
+    symbols += b''.join(struct.pack('>IIIBBH', 0, value, size, 0x11, 0, 2) for value, size in named)
+    words = sorted([(offset, 1) for offset in table_words or ()] + list(pointers))
     payloads = [b'', struct.pack(f'>{len(text)}I', *text), rodata, symbols, b'\0',
-                b''.join(struct.pack('>II', offset, 2 << 8 | kind) for offset, kind in relocations),
-                b''.join(struct.pack('>II', offset, 1 << 8 | 2) for offset in table_words or ()), names]
+                b''.join(struct.pack('>II', item[0], (item[2] if len(item) > 2 else 2) << 8 | item[1])
+                         for item in relocations),
+                b''.join(struct.pack('>II', offset, symbol << 8 | 2) for offset, symbol in words), names]
     specs = [('', 0, 0, 0, 0, 0), ('.text', 1, 6, 0, 0, 0), ('.rodata', 1, 2, 0, 0, 0),
              ('.symtab', 2, 0, 4, 3, 16), ('.strtab', 3, 0, 0, 0, 0),
              ('.rel.text', 9, 0, 3, 1, 8), ('.rel.rodata', 9, 0, 3, 2, 8), ('.shstrtab', 3, 0, 0, 0, 0)]
-    if table_words is None:
+    if table_words is None and not pointers:
         # A literal-only unit has no data relocation section.
         del payloads[6], specs[6]
     result = bytearray(52)
@@ -161,3 +168,86 @@ class SplitLiteralPoolTests(unittest.TestCase):
         for ranges in (((0, 8, 0, 4), (12, 4)), ((0, 8, 0, 4), (8, 6)), ((0, 8, 0, 4), (8, 32))):
             with self.subTest(ranges=ranges), self.assertRaises(ValueError):
                 self.run_split(data, ranges)
+
+
+# A unit with two original objects: a table of the second stands after a literal of the first
+# in the ROM, and before every literal in the compiled object. The const run holds a word, a
+# named four-byte object and a string; the pool holds two literals.
+CONST_RODATA = struct.pack('>4I', 7, 0x01020304, 0x25640000, 0) + struct.pack('>2f', 1.0, 2.0) + bytes(8)
+CONST_TEXT = (0x3C010000, 0x90220000,   # lui/lbu of the named object: relocated against its symbol
+              0x3C040000, 0x24840008,   # lui/addiu of the string at .rodata+8: against the section
+              0x3C010000, 0xC4240010)   # lui/lwc1 of the first literal at .rodata+0x10
+CONST_RELOCATIONS = ((0, 5, 3), (4, 6, 3), (8, 5), (12, 6), (16, 5), (20, 6))
+NAMED_ONLY = ((0, 5, 3), (4, 6, 3), (16, 5), (20, 6))   # the same without the string reference
+CONST_LAYOUT = {'game_test': (32, [(0, 16, 'const'), (16, 8)])}
+TWO_RUNS = {'game_test': (32, [(0, 8, 'const'), (8, 8, 'const'), (16, 8)])}
+
+
+class SplitConstRangeTests(unittest.TestCase):
+    def split(self, layout=CONST_LAYOUT, **changes):
+        arguments = dict(text=CONST_TEXT, relocations=CONST_RELOCATIONS, rodata=CONST_RODATA,
+                         table_words=None, named=((4, 4),))
+        arguments.update(changes)
+        with patch.dict(splitter.LAYOUTS, layout):
+            return splitter.split(fixture(**arguments), 'game_test')
+
+    def test_const_run_keeps_its_bytes_and_names(self):
+        after = unpack(self.split())
+        self.assertEqual(after['.rodata'][1], b'')
+        self.assertEqual(after['.rodata.test_0'][1], CONST_RODATA[:16])
+        self.assertEqual(after['.rodata.test_10'][1], CONST_RODATA[16:24])
+        self.assertEqual(after['.text'][1], struct.pack('>6I', *CONST_TEXT))
+        sections = list(after)
+        symbols = list(struct.iter_unpack('>IIIBBH', after['.symtab'][1]))
+        # The named object moved with its run: same name, offset inside the run, in the run's section.
+        self.assertEqual((symbols[3][1], symbols[3][2], sections[symbols[3][5]]), (4, 4, '.rodata.test_0'))
+        self.assertNotIn('.rel.rodata.test_0', after)
+        relocations = list(struct.iter_unpack('>II', after['.rel.text'][1]))
+        base_const, base_pool = 4, 5   # the two bases the split adds after the four symbols
+        # The name keeps its relocation; the string takes the run's base; the literal its pool's.
+        self.assertEqual([info >> 8 for _, info in relocations], [3, 3, base_const, base_const, base_pool, base_pool])
+
+    def test_named_object_outside_a_const_run_is_refused(self):
+        with self.assertRaisesRegex(ValueError, 'named rodata object outside the reviewed const ranges'):
+            self.split(named=((16, 4),))        # a name on a literal
+        with self.assertRaisesRegex(ValueError, 'named rodata object outside the reviewed const ranges'):
+            self.split(named=((12, 8),))        # an object that runs past the end of its run
+        with self.assertRaisesRegex(ValueError, 'named rodata object outside the reviewed const ranges'):
+            self.split(layout={'game_test': (32, [(0, 16), (16, 8)])})   # no const run at all
+
+    def test_no_byte_of_the_compiled_section_is_dropped(self):
+        # A layout that skips four bytes of the const run, one that stops before nonzero bytes, and
+        # one that stops sixteen zero bytes short of the section's end.
+        with self.assertRaisesRegex(ValueError, 'must tile the object rodata'):
+            self.split(layout={'game_test': (32, [(0, 12, 'const'), (16, 8)])})
+        with self.assertRaisesRegex(ValueError, 'nonzero object alignment bytes'):
+            self.split(layout={'game_test': (32, [(0, 16, 'const')])}, text=CONST_TEXT[:4],
+                       relocations=CONST_RELOCATIONS[:4])
+        with self.assertRaisesRegex(ValueError, 'more than alignment padding follows the last reviewed range'):
+            self.split(layout={'game_test': (32, [(0, 16, 'const')])}, text=CONST_TEXT[:4],
+                       relocations=CONST_RELOCATIONS[:4], rodata=CONST_RODATA[:16] + bytes(16))
+        with self.assertRaisesRegex(ValueError, 'must tile the object rodata'):
+            self.split(layout={'game_test': (32, [(0, 16, 'table'), (16, 8)])})
+
+    def test_const_run_holds_a_named_object_and_no_relocated_word(self):
+        # A range marked const that holds only unnamed bytes could be a literal pool or a jump
+        # table in disguise.
+        with self.assertRaisesRegex(ValueError, 'a const range holds no named object'):
+            self.split(layout=TWO_RUNS, relocations=NAMED_ONLY)     # nothing named in the second run
+        with self.assertRaisesRegex(ValueError, 'a const range holds no relocated word'):
+            self.split(pointers=((0, 1),))
+        with self.assertRaisesRegex(ValueError, 'table relocation coverage changed'):
+            self.split(pointers=((16, 1),))                          # a relocated word in the literal pool
+
+    def test_unnamed_object_is_reached_only_in_a_single_const_run(self):
+        # With two runs the string's addend could belong to either: `t[i - 1]` of the second run's
+        # first table has an addend inside the first run.
+        named = ((4, 4), (12, 4))
+        with self.assertRaisesRegex(ValueError, 'with more than one const range every const object needs a name'):
+            self.split(layout=TWO_RUNS, named=named)
+        after = unpack(self.split(layout=TWO_RUNS, named=named, relocations=NAMED_ONLY))
+        sections = list(after)
+        symbols = list(struct.iter_unpack('>IIIBBH', after['.symtab'][1]))
+        self.assertEqual([(symbols[i][1], sections[symbols[i][5]]) for i in (3, 4)],
+                         [(4, '.rodata.test_0'), (4, '.rodata.test_8')])
+        self.assertEqual(after['.rodata.test_8'][1], CONST_RODATA[8:16])

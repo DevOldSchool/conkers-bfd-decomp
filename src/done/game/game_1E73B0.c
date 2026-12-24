@@ -295,7 +295,7 @@ typedef struct Game1E73B0Particle {
 void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1504715C(void *, void *);
 f32 func_150ADA68(void);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_1514FCE8(s16 *, u8, s32);
 void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
 
@@ -795,7 +795,7 @@ typedef struct Game1E73B0Config {
 void func_15055A2C(s32, f32, f32, f32, s32);
 s32 func_15144E80(void *, void *, void *, void *);
 void func_1514FCE8(s16 *, u8, s32);
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 void func_151BBEE4(void *, u8, s32);
 void func_151BBFBC(s32, s32, u8, s32);
 void func_151C0644(void *, u8, s32);

@@ -158,7 +158,7 @@ Gfx *func_150C56A4(Gfx *gdl, void *arg1, s16 arg2) {
         vtx = obj->vtx[D_800BE9C0];
         camera = &D_800DBFF0[arg2].position;
         gdl = func_15142B7C(gdl, 1, 0x600);
-        gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80090DE8, 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
+        gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
         if (D_800DBFF0[arg2].unk5F0 & 1) {
             gdl = func_15142C10(gdl, D_800D9B78[arg2][0], D_800D9B78[arg2][1], D_800D9B78[arg2][2], 0xFF, &flag);
             gdl = func_15142CF0(gdl, 0xF2, 0, D_800D9B68[arg2][0], D_800D9B68[arg2][1], D_800D9B68[arg2][2], 0xFF, &flag);
@@ -232,7 +232,7 @@ s32 func_150C5B88(void *arg0) {
     *(f32 *)((u8 *)arg0 + 0x2C) = *(f32 *)((u8 *)*temp_v1 + 0x1C);
     return 1;
 }
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 s32 func_150C5BD4(void *arg0) {
     u8 *temp_t0;

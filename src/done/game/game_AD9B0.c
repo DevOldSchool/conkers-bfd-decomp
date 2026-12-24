@@ -116,7 +116,7 @@ typedef struct GameAD9B0TextResource {
     u16 *codes;
     u32 codeBytes;
 } GameAD9B0TextResource;
-s32 func_10022EEC(void *);
+s32 func_10022EEC(const void *);
 void func_10023A10(void *, void *, s32);
 void *func_10003C40(s32, s32, s32, s32);
 void *func_1502B6BC(u32 *, s32, s32 *, s32, ...);

@@ -361,3 +361,11 @@ void func_150B9D8C(void *arg0) {
             3, 0xFF, 0, *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
     }
 }
+
+/*
+ * This unit's .data section, 0x80088740-0x80088744 plus end-of-object padding to 0x80088750 (maintainer
+ * ruling 2026-12-12, one end fixed: the end follows from the references, the start is the 16-byte address
+ * above the sound ids of game_E5E90): the sound that func_150B963C plays.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s32 D_80088740 = 0x69;

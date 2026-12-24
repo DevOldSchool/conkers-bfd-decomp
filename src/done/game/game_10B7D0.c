@@ -7,6 +7,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_code_selected_callback_groups.md
  */
 
+/* Tables that only later units read: the two particle kinds from which func_150DE7C0 of game_10BC70 picks one
+ * at random, and two lists of eight ids, of which func_150DEC28 of game_10C090 passes the low byte of one
+ * entry each to func_151616D0 and func_151417C4. They stand directly before this unit's literals.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game10BC70Pair D_800A0D00 = { { 190, 191 } };
+const s32 D_800A0D08[8] = { 23, 24, 26, 25, 27, 28, 30, 29 };
+const s32 D_800A0D28[8] = { 2, 3, 5, 4, 6, 7, 9, 8 };
+
 void func_150DE320(s32 arg0) {
 
 }
@@ -108,7 +117,7 @@ void func_150DE458(void *arg0) {
         }
     }
     if ((state->flags & 0xFFFF7FFF) == 12) {
-        cursor = (s32 (*)[2])D_80090204 + state->kind;
+        cursor = D_80090204 + state->kind;
         for (i = 0; i < 2; i++) {
             result = func_1510D0EC((*cursor)[i], &size, 3, 0);
             func_1510D874((s32)state, result, size + result - 0x200, i * 2 + 4, i * 2 + 5);

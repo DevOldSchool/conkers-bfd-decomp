@@ -76,16 +76,16 @@ typedef struct Game1BB950State {
     s8 callback;
 } Game1BB950State;
 
-void *func_1518D1C0(s32, s16, s16, u8, u8, s32, void *);
+void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
 
 s32 func_1518E66C(Game1BB950State *arg0) {
-    func_1518D1C0(arg0->owner, 3, 0, 0, arg0->intensity, arg0->variant, &D_800A7460);
+    func_1518D1C0(arg0->owner, 3, 0, 0, arg0->intensity, arg0->variant, D_800A7460);
     arg0->timer = 0x80;
     arg0->callback = -1;
     return 0;
 }
 s32 func_1518E6D4(Game1BB950State *arg0) {
-    func_1518D1C0(arg0->owner, 4, 0, 0, arg0->intensity, arg0->variant, &D_800A749C);
+    func_1518D1C0(arg0->owner, 4, 0, 0, arg0->intensity, arg0->variant, D_800A749C);
     arg0->timer = 0x80;
     arg0->callback = -1;
     return 0;

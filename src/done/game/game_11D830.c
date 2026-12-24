@@ -789,8 +789,8 @@ typedef struct GameF1D10ExtendedBurst {
 } GameF1D10ExtendedBurst;
 
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
-void func_1515080C(void *, s32 *, f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
+void func_1515080C(void *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 void func_151D5514(void *, u8, s32);

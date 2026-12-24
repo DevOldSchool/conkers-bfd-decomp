@@ -91,7 +91,7 @@ s32 func_15191BE0(struct127 *arg0, Vec3i *arg1, u8 arg2,
 }
 struct Game1BF090Packed;
 f32 func_150ADA68(void);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 s32 func_1514672C(f32 *);
 s32 func_15046F84(f32 *, u16, f32, void *);
 void *func_1519203C(Vec3i *, Vec3i *, f32, s32, s32,

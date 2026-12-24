@@ -14,39 +14,19 @@ typedef struct Game1D92F0Surface {
     u8 flags;
 } Game1D92F0Surface;
 
-typedef struct Game1D92F0Selection {
-    s8 first, firstStyle, second, secondStyle, third;
-} Game1D92F0Selection;
-
-typedef struct Game1D92F0Range {
-    f32 radius;
-    s16 base;
-    u16 range;
-} Game1D92F0Range;
-
-typedef struct Game1D92F0Impact {
-    f32 scale;
-    s16 duration;
-    u8 pad6[2];
-    f32 magnitude;
-} Game1D92F0Impact;
-
 typedef struct Game1D92F0Payload {
     Game1D92F0Surface *surface;
     s32 allocatorArg;
     u8 kind;
 } Game1D92F0Payload;
 
-extern Game1D92F0Selection D_800A9020[];
-extern Game1D92F0Range D_800A9040[], D_800A9158[];
-extern Game1D92F0Impact D_800A925C[];
 u8 func_151D8E20(void);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, void *, u8);
 void func_151DBE80(u8, f32, f32, s16, void *, void *, u8, u8, u8, s32);
 
 void func_151ABE40(Vec3f *arg0, Game1D92F0Surface *arg1,
                    s32 arg2, s32 arg3, s32 arg4) {
-    Game1D92F0Selection *selection;
+    const Game1D92F0Selection *selection;
     u8 kind;
 
     kind = func_151D8E20();
@@ -59,7 +39,7 @@ void func_151ABE40(Vec3f *arg0, Game1D92F0Surface *arg1,
             firstPayload.allocatorArg = arg4;
             firstPayload.kind = kind;
             {
-                Game1D92F0Range *first = &D_800A9040[selection->first];
+                const Game1D92F0Range *first = &D_800A9040[selection->first];
 
                 func_1514C678(arg0->x, arg0->y, arg0->z, first->radius, 0, 0xFF,
                              (func_150ADA20() % (u32)(first->range + 1)) + first->base,
@@ -73,7 +53,7 @@ void func_151ABE40(Vec3f *arg0, Game1D92F0Surface *arg1,
             secondPayload.allocatorArg = arg4;
             secondPayload.kind = kind;
             {
-                Game1D92F0Range *second = &D_800A9158[selection->second];
+                const Game1D92F0Range *second = &D_800A9158[selection->second];
 
                 func_1514C678(arg0->x, arg0->y, arg0->z, second->radius, 0, 0xFF,
                              (func_150ADA20() % (u32)(second->range + 1)) + second->base,
@@ -81,25 +61,13 @@ void func_151ABE40(Vec3f *arg0, Game1D92F0Surface *arg1,
             }
         }
         if ((selection->third != -1) && (arg1->flags & 1)) {
-            Game1D92F0Impact *impact = &D_800A925C[selection->third];
+            const Game1D92F0Impact *impact = &D_800A925C[selection->third];
 
             func_151DBE80(kind, impact->scale, impact->magnitude, impact->duration,
                          arg0, arg1->normal, 0x96, 0, ((u8 *)&arg3)[3], arg4);
         }
     }
 }
-typedef struct {
-    u8 alphaBase, alphaRange;
-    s16 pitchBase;
-    u16 pitchRange;
-    u8 pad06[2];
-    f32 speedBase, speedRange;
-    s32 fadeBase, fadeRange;
-    s16 lifeBase;
-    u16 lifeRange;
-    f32 sizeBase, sizeRange, growthBase, growthRange, chance;
-} Game1D92F0ParticleStyle;
-
 typedef struct {
     Vec3f position;
     s16 life, enabled;
@@ -120,14 +88,13 @@ typedef struct {
     u8 callback, endCallback, pad1E[2];
 } Game1D92F0Flags;
 
-extern Game1D92F0ParticleStyle D_800A9068[];
 f32 func_150ADA68(void);
 
 s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, Game1D92F0Payload *arg13,
                    s32 arg14) {
-    Game1D92F0ParticleStyle *style;
+    const Game1D92F0ParticleStyle *style;
     Game1D92F0Spawn spawn;
     Game1D92F0Motion motion;
     f32 roll;
@@ -147,7 +114,7 @@ s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     {
         s32 colorFlag;
 
-        style = &D_800A9068[D_800A9021[arg11 * 5]];
+        style = &D_800A9068[D_800A9020[arg11].firstStyle];
         sineYaw = func_151423D8(((u8 *)&arg8)[3]);
         cosineYaw = func_151423D8(arg8 - 0x40);
         flags.words[0] = 0;

@@ -962,7 +962,7 @@ s32 func_15031E2C(ActorAttachment *arg0, struct127 *arg1) {
     if (var_v0 >= 3) {
         var_v0 = 5 - var_v0;
     }
-    arg0->textures[0] = (s16)D_800902BC[var_v0];
+    arg0->textures[0] = (s16)D_80090298[var_v0 + 9];
     arg0->unk_38 = arg0->unk_38 + 1;
     if (arg0->unk_38 >= 6) {
         arg0->unk_38 = 0;
@@ -1069,9 +1069,9 @@ s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
     case 0x74:
     case 0x7A:
         if (arg1->unk2E8 != 0) {
-            arg0->textures[0] = D_800902D4;
+            arg0->textures[0] = D_80090298[15];
         } else {
-            arg0->textures[0] = D_800902D0;
+            arg0->textures[0] = D_80090298[14];
         }
         switch (anim) {
         case 6:
@@ -2473,7 +2473,7 @@ s32 func_150337E4(ActorAttachment *arg0, struct127 *arg1) {
         arg0->unk_38 = 0;
         arg0->unk_3C ^= 1;
     }
-    arg0->textures[0] = D_800902FC[arg0->unk_3C];
+    arg0->textures[0] = D_80090298[arg0->unk_3C + 25];
     return 0;
 }
 void func_151027E8(void *);

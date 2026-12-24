@@ -3591,7 +3591,9 @@ void func_1505E0C4(struct127 *arg0, u16 *arg1, u8 *arg2, s32 arg3, s32 arg4, s32
         if (arg2[0x43] == 0xFF && arg0 != NULL) {
             switch (arg0->id) {
             case 0x92:
-                *(f32 *)(arg2 + 0x18) = (u32)D_80099420[arg0->animationId.uh - 20];
+                /* The table is the four u16 at 0x80099420, entered at animation 20: D_800993F8 is that
+                 * address less 20 entries, which is what the code builds. */
+                *(f32 *)(arg2 + 0x18) = (u32)D_800993F8[arg0->animationId.uh];
                 break;
             case 0xB7:
             case 0xB8:

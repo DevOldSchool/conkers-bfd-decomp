@@ -142,7 +142,6 @@ typedef struct Game15D730Particle {
 
 extern s32 (*D_80089760[])(Game15D730Particle *, Vec3f *);
 extern void (*D_80089800[])(Game15D730Particle *);
-/* frames of D_80090B60[0]; the code addresses it by its own symbol */
 
 void func_151303EC(Game15D730Particle *arg0) {
     s32 unused;
@@ -207,7 +206,7 @@ void func_151303EC(Game15D730Particle *arg0) {
     if (!dead) {
         rate = arg0->rate20;
         if (rate != 0) {
-            frames = D_80090B64[arg0->anim2D * sizeof(TextureSource)];
+            frames = D_80090B60[arg0->anim2D].frames;
             max = (frames << 16) - 1;
             arg0->frame1C += rate * D_800BE9E4;
             if (max < arg0->frame1C) {

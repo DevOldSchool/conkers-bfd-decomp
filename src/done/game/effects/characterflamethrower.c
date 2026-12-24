@@ -878,7 +878,7 @@ static const CharacterFlamethrowerJetTemplate D_800A87A0[7] = {
         2, 1, 100, 0.8f, 1, 0.15f, 1, 0.2f, 6, 42, 6, 42,
     },
 };
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
@@ -1761,7 +1761,7 @@ typedef struct CharacterFlamethrowerPoint {
 } CharacterFlamethrowerPoint;
 
 s32 func_1505D024(void *, s32, u16, s32);
-s32 func_1518D1C0(void *, s16, s16, u8, u8, s32, void *);
+s32 func_1518D1C0(void *, s16, s16, u8, u8, s32, const void *);
 
 s32 func_15198570(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
@@ -2146,7 +2146,7 @@ void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
     packet.flags = 0x12;
     packet.frame = 0;
     packet.frame_rate = 0;
-    packet.texture = D_80090514;
+    packet.texture = &D_80090514;
     packet.lifetime = 300;
     do {
         speed = func_150ADA68() * preset->speed_range + preset->speed;
@@ -3180,7 +3180,7 @@ Gfx *func_1519B4B8(CharacterFlamethrowerActor *arg0, Gfx *arg1, s16 arg2) {
     }
     camera = func_15144B34(arg2);
     flag = 1;
-    arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)D_80091064, 0, 0, 0, 0, 0x6B, 0, 0, &flag, 3);
+    arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[107], 0, 0, 0, 0, 0x6B, 0, 0, &flag, 3);
     arg1 = func_15142B7C(arg1, 0x200005, 0x1F0600);
     arg1 = func_1513F4E4(arg1, 0x4C, &flag);
     arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);

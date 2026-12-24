@@ -333,7 +333,7 @@ s32 func_15063A38(struct127 *arg0, s32 arg1, s32 arg2) {
 }
 ActorAttachment *func_1503195C(struct127 *, s32, s32);
 void func_1506AC8C(void *, s32, void *);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 typedef struct Game90840ActionPacket {
     struct127 *actor;

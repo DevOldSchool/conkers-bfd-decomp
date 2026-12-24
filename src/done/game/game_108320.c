@@ -53,7 +53,7 @@ typedef struct Game108320Geometry {
     Game108320BeamMotion motion;
 } Game108320Geometry;
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 f32 sqrtf(f32);
 f32 fabsf(f32);

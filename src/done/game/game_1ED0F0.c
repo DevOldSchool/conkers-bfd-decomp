@@ -771,7 +771,7 @@ void func_151C1654(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
 }
 
 
-void func_15143134(f32 *, f32 *, s32); /* extern */
+void func_15143134(const f32 *, f32 *, s32); /* extern */
 
 void func_151C1798(Game1ED0F0Object *arg0, f32 *arg1) {
     s32 index;

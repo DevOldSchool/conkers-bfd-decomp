@@ -256,7 +256,7 @@ void func_150F3194(s32 arg0, s32 arg1, u8 arg2) {
 void func_150F31D4(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, (s32) arg2, arg0 + 0x110, arg0 + 0x114, arg0);
 }
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 

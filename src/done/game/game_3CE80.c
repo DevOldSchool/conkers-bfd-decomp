@@ -33,6 +33,16 @@ typedef struct {
     f32 x1, y1, z1, x2, y2, z2;
 } Game3CE80Bounds;
 
+/* The upper and lower end of five hanging lines, which func_1500FA64 copies one by one into the request it
+ * passes to func_151ACBD4 (the fourth is copied and not passed on).
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game3CE80Bounds D_80096320 = { -2544.0f, 2426.0f, 2213.0f, -2544.0f, 1144.0f, 2213.0f };
+const Game3CE80Bounds D_80096338 = { -1987.0f, 1380.0f, 1904.0f, -1987.0f, 249.0f, 1904.0f };
+const Game3CE80Bounds D_80096350 = { -2162.0f, 534.0f, 1344.0f, -2162.0f, -645.0f, 1344.0f };
+const Game3CE80Bounds D_80096368 = { -2128.0f, -701.0f, 2129.0f, -2128.0f, -1545.0f, 2129.0f };
+const Game3CE80Bounds D_80096380 = { -2893.0f, 2648.0f, 2174.0f, -2893.0f, 2111.0f, 2174.0f };
+
 typedef struct {
     u8 kind, pad1[3];
     Game3CE80Bounds bounds;
@@ -41,7 +51,6 @@ typedef struct {
 } Game3CE80Descriptor;
 
 void *func_151ACBD4(Game3CE80Descriptor *, void *);
-extern Game3CE80Bounds D_80096320, D_80096338, D_80096350, D_80096368, D_80096380;
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 

@@ -265,7 +265,7 @@ void func_150BF760(u8 *arg0) {
     if (D_800C35EA[0] != 1 || D_800C35E8[0] == 1) {
         func_1511B51C(arg0);
         if (*(void **)(arg0 + 0x124) == 0) {
-            *(void **)(arg0 + 0x124) = func_15195FB0((PlacedObject *)arg0, D_800902B8, 1, -1, 0, 0, -8);
+            *(void **)(arg0 + 0x124) = func_15195FB0((PlacedObject *)arg0, D_80090298[8], 1, -1, 0, 0, -8);
         }
         actor = func_15083E90(0x14);
         mode = arg0[0x73] & 3;
@@ -583,7 +583,7 @@ typedef struct GameEC420Burst {
     f32 field34;
     f32 field38;
 } GameEC420Burst;
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     Vec3f position;

@@ -49,7 +49,7 @@ typedef struct Game197F20Camera {
     f32 unk_70;
 } Game197F20Camera;
 
-void func_150428D4(void *, s32 *, s32 *, s32 *);
+void func_150428D4(const void *, s32 *, s32 *, s32 *);
 s32 func_151F2CDC(void);
 u8 *func_1516C878(TextDescriptor *arg0, s32 arg1, s16 arg2);
 void func_1516CC58(Game197F20Camera *arg0);
@@ -300,11 +300,11 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
     Gfx *original = arg0;
     // RULE-EXCEPTION: compiler-deleted reads (maintainer ruling 2026-12-22, MATCH-PENDING): texWidth and texHeight are read here
     // and never used. The ROM has no instruction for these reads; it only reserves two homes that no instruction touches
-    // (frame 0x98) and keeps the converted D_8009055C[3] and [4] in $f0 and $f2 and the camera width in $f14. The same reads
+    // (frame 0x98) and keeps the converted D_8009055C.width and .height in $f0 and $f2 and the camera width in $f14. The same reads
     // next to the D_800D2DA8 store give the same bytes, so the names and the position are a guess. Without them the frame is
     // 0x90 (score 1067); declared but unread scores 135.
-    f32 texWidth = D_8009055C[3];
-    f32 texHeight = D_8009055C[4];
+    f32 texWidth = D_8009055C.width;
+    f32 texHeight = D_8009055C.height;
 
     if (arg1->config->flags & 4) {
         dim = 1;
@@ -322,10 +322,15 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
     sprite.flip = 0;
     sprite.alpha = (scale * 64) >> 8;
     width = arg1->width;
-    sprite.scaleX = ((2.0f * width + 1.0f) / D_8009055C[3]) * 2355.2f * arg1->unk_28;
-    sprite.scaleY = ((arg1->height + 1.0f) / D_8009055C[4]) * 4259.84f * arg1->unk_28;
-    offsetX = D_8009057C[3] * (arg1->width / D_8009055C[3]) * 0.25f * arg1->unk_28;
-    offsetY = D_8009057C[4] * (arg1->height / D_8009055C[4]) * 0.5f * arg1->unk_28;
+    // RULE-EXCEPTION: subscripted record (MATCH-PENDING): the next four lines read the width and height of
+    // D_8009055C as (&D_8009055C)[0].width and .height. Written D_8009055C.width and .height, or through
+    // (&D_8009055C)->width, this function compiles to other code than the ROM's (1,770 words). The ROM reads this
+    // record and D_8009057C in the same way, so the subscript says nothing about the data; D_8009057C matches by
+    // its members.
+    sprite.scaleX = ((2.0f * width + 1.0f) / (&D_8009055C)[0].width) * 2355.2f * arg1->unk_28;
+    sprite.scaleY = ((arg1->height + 1.0f) / (&D_8009055C)[0].height) * 4259.84f * arg1->unk_28;
+    offsetX = D_8009057C.width * (arg1->width / (&D_8009055C)[0].width) * 0.25f * arg1->unk_28;
+    offsetY = D_8009057C.height * (arg1->height / (&D_8009055C)[0].height) * 0.5f * arg1->unk_28;
     arg1->drawX = func_15047C00(arg1->angle + 3.1415927f) * (arg1->width * 0.5f) * 1.15f * arg1->unk_28 + arg1->outX - offsetX;
     arg1->drawY = func_15047D60(arg1->angle + 3.1415927f) * (arg1->height * 0.5f) * 1.04f * arg1->unk_28 + arg1->outY - offsetY;
     gDPPipeSync(arg0++);
@@ -334,9 +339,9 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
     if (arg1->config->flags & 2) {
         sprite.alpha = arg1->unk_1B[0] * 64.0f / 255.0f;
         sprite.alpha = (sprite.alpha * scale) >> 8;
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009056C, 0, &sprite, 0, 0, 0, 2, 3);
+        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009056C, 0, &sprite, 0, 0, 0, 2, 3);
     } else {
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
+        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
     }
     if (dim == 0) {
         arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->drawX + 5.0f, arg1->drawY + -5.0f);
@@ -359,7 +364,7 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
         if (arg1->state == 1) {
             arg1->unk_70 = arg1->x;
         }
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
+        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
         sprite.alpha = arg1->unk_1B[1] * 64.0f / 255.0f;
         sprite.alpha = (sprite.alpha * scale) >> 8;
         if (arg1->angle > 1.5707964f) {
@@ -373,14 +378,14 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
         sprite.scaleY /= 2;
         sprite.alpha = arg1->unk_1B[2] * 64.0f / 255.0f;
         sprite.alpha = (sprite.alpha * scale) >> 8;
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
+        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
         if (arg1->angle > 1.5707964f) {
             arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX - 2.5f, arg1->outY + -2.5f);
         } else {
             arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX + 2.5f, arg1->outY + -2.5f);
         }
     } else {
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
+        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
         if (dim == 0) {
             if (arg1->angle > 1.5707964f) {
                 arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, (arg1->outX + offsetX) - 2.5f, (arg1->outY - offsetY) + -2.5f);
@@ -420,16 +425,16 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
     } else {
         sprite.flip &= ~1;
     }
-    sprite.scaleX = (arg1->width / D_8009055C[3]) * 2355.2f * arg1->unk_28;
-    sprite.scaleY = (arg1->height / D_8009055C[4]) * 4259.84f * arg1->unk_28;
+    sprite.scaleX = (arg1->width / D_8009055C.width) * 2355.2f * arg1->unk_28;
+    sprite.scaleY = (arg1->height / D_8009055C.height) * 4259.84f * arg1->unk_28;
     if (arg1->config->flags & 2) {
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
+        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
         sprite.alpha = arg1->unk_1B[1];
         sprite.alpha = (sprite.alpha * scale) >> 8;
         arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->unk_70, arg1->outY - offsetY);
         sprite.scaleX /= 2;
         sprite.scaleY /= 2;
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
+        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
         sprite.alpha = arg1->unk_1B[2];
         sprite.alpha = (sprite.alpha * scale) >> 8;
         if (arg1->angle > 1.5707964f) {
@@ -438,14 +443,14 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
             arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX, arg1->outY);
         }
     } else if (arg1->config->flags & 8) {
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009059C, 0, &sprite, 0, 0, 0, 2, 3);
+        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009059C, 0, &sprite, 0, 0, 0, 2, 3);
         if (arg1->angle > 1.5707964f) {
             arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
         } else {
             arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX - offsetX, arg1->outY - offsetY);
         }
     } else {
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
+        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
         if (arg1->angle > 1.5707964f) {
             arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
         } else {
@@ -453,14 +458,14 @@ Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
         }
     }
     width = arg1->width;
-    sprite.scaleX = ((2.0f * width) / D_8009055C[3]) * 2355.2f * arg1->unk_28;
-    sprite.scaleY = (arg1->height / D_8009055C[4]) * 4259.84f * arg1->unk_28;
+    sprite.scaleX = ((2.0f * width) / D_8009055C.width) * 2355.2f * arg1->unk_28;
+    sprite.scaleY = (arg1->height / D_8009055C.height) * 4259.84f * arg1->unk_28;
     if (arg1->config->flags & 2) {
         sprite.alpha = arg1->unk_1B[0];
         sprite.alpha = (sprite.alpha * scale) >> 8;
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009056C, 0, &sprite, 0, 0, 0, 2, 3);
+        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009056C, 0, &sprite, 0, 0, 0, 2, 3);
     } else {
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
+        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
     }
     arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, (s32)arg1->drawX, (s32)arg1->drawY);
     full = (D_800BEBA4 < arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
@@ -507,7 +512,7 @@ u8 *func_1516C878(TextDescriptor *arg0, s32 arg1, s16 arg2) {
     }
     return cursor;
 }
-Gfx *func_150417AC(Gfx *, f32, f32, u8 *, u8, u8, u8, u8, f32, f32, s32);
+Gfx *func_150417AC(Gfx *, f32, f32, const u8 *, u8, u8, u8, u8, f32, f32, s32);
 
 Gfx *func_1516C934(Gfx *arg0, Game197F20Camera *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     Gfx *original;
@@ -650,8 +655,10 @@ void func_1516CC58(Game197F20Camera *arg0) {
     }
     arg0->outX = arg0->x;
     arg0->outY = arg0->y;
-    offsetX = D_8009057C[3] * (arg0->width / D_8009055C[3]) * 0.25f;
-    offsetY = D_8009057C[4] * (arg0->height / D_8009055C[4]) * 0.5f;
+    // RULE-EXCEPTION: subscripted record (MATCH-PENDING): as in func_1516B6BC. Through the plain members the two
+    // record bases take each other's registers ($v0/$v1, 44 words); the order of the operands does not change that.
+    offsetX = D_8009057C.width * (arg0->width / (&D_8009055C)[0].width) * 0.25f;
+    offsetY = D_8009057C.height * (arg0->height / (&D_8009055C)[0].height) * 0.5f;
     arg0->screenX = (s32)(func_15047C00(arg0->angle + 3.1415927f) * (arg0->width * 0.5f) * 1.15f + arg0->x - offsetX);
     arg0->screenY = func_15047D60(arg0->angle + 3.1415927f) * (arg0->height * 0.5f) * 1.04f + arg0->y - offsetY;
 }
@@ -664,7 +671,7 @@ void func_1516D0CC(Game197F20Camera *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     f32 offset;
     f32 x;
 
-    offset = arg0->width / D_80090562 * D_80090582 * 0.25f * arg0->unk_28;
+    offset = arg0->width / D_8009055C.width * D_8009057C.width * 0.25f * arg0->unk_28;
     x = *arg1 + func_15047C00(arg0->angle + 3.1415927f) * (arg0->width * 0.5f) * 1.15f * arg0->unk_28 - offset;
     top = *arg2 - arg0->height;
     bottom = *arg2;

@@ -11,6 +11,19 @@ typedef struct Game3D5C0PositionBlock {
     f32 values[6];
 } Game3D5C0PositionBlock;
 
+/* The upper and lower end of six hanging lines, which func_15010110 copies one by one into the request it
+ * passes to func_151ACBD4.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game3D5C0PositionBlock D_800963A0[6] = {
+    { { 17.0f, 96.0f, -1183.0f, 17.0f, -983.0f, -1183.0f } },
+    { { 321.0f, 530.0f, -1506.0f, 321.0f, -8.0f, -1506.0f } },
+    { { 585.0f, 642.0f, -1579.0f, 585.0f, -369.0f, -1579.0f } },
+    { { 832.0f, 149.0f, -1461.0f, 832.0f, -1077.0f, -1461.0f } },
+    { { 432.0f, 630.0f, -777.0f, 432.0f, -589.0f, -777.0f } },
+    { { 440.0f, -260.0f, -601.0f, 440.0f, -1246.0f, -601.0f } },
+};
+
 typedef struct Game3D5C0Request {
     s8 enabled;
     u8 pad1[3];
@@ -31,7 +44,7 @@ void func_15010110(void) {
     func_15195AA8(D_800B0E00[1], D_80090298[0x50 / 4], 0, -1, 0, 1, 0, -8);
     request.unused = 0;
     for (i = 0; i < 6; i++) {
-        request.position = ((Game3D5C0PositionBlock *)D_800963A0)[i];
+        request.position = D_800963A0[i];
         request.enabled = i + 1;
         request.distance = fabsf(request.position.values[1] - request.position.values[4]);
         func_151ACBD4(&request, 0);

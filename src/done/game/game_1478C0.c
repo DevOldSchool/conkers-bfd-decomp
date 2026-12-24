@@ -27,15 +27,6 @@ s32 func_1511A410(s8 *arg0, s32 *arg1) {
     *arg1 = found[1];
     return found[0];
 }
-typedef struct {
-    s32 *entries;
-    u8 count, kind;
-    s8 world;
-    u8 stride, bounce;
-    u8 pad9[3];
-} Game1478C0Sequence;
-
-extern Game1478C0Sequence D_80089324[];
 s32 func_1511A410(s8 *, s32 *);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_1510D874(s32, s32, s32, s32, s32);

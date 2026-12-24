@@ -9,6 +9,9 @@
  * Every member is original assembly. The integrated GAME image and the
  * objdiff candidate assemble the maintained src/game/game_DAFA0.s; the
  * GLOBAL_ASM lines are kept for the independent original-span verification.
+ * The unit's .data, 0x800885C0-0x800886E0 (six dispatch tables of labels of
+ * func_150ADAF0), is defined in that file only: C cannot name the labels, so
+ * this scaffold repeats nothing of it.
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 

@@ -8,11 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-typedef union Game10BC70Pair {
-    s32 value[2];
-    f32 f[2];
-} Game10BC70Pair;
-
 typedef struct Game10BC70SpawnPacket {
     u8 field0;
     s8 field1;
@@ -67,7 +62,6 @@ f32 func_150ADA68(void);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_1514470C(struct178 *, void *);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
-extern Game10BC70Pair D_800A0D00;
 
 void func_150DE7C0(Game10BC70Emitter *arg0) {
     Game10BC70Link *link;

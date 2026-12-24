@@ -28,24 +28,6 @@ s32 func_151AC550(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     motion->update = 4;
     return 1;
 }
-typedef struct Game1D9A00EmitterConfig {
-    u8 pad0[4];
-    s16 angle;
-    u16 angleRange;
-    f32 speed;
-    f32 speedRange;
-    s16 life;
-    u16 lifeRange;
-    u8 alpha;
-    u8 alphaRange;
-    u8 pad16[2];
-    f32 size;
-    f32 sizeRange;
-    f32 rate;
-    f32 rateRange;
-    f32 probability;
-} Game1D9A00EmitterConfig;
-
 typedef struct Game1D9A00EmitterOwner {
     s32 first;
     s32 second;
@@ -56,7 +38,6 @@ f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32,
                    u8, f32, f32, u8, s32, u8, u8, s32, s32);
-extern Game1D9A00EmitterConfig D_800A9180[];
 
 /* D_8008AA00[12] points here; its existing callback declaration fixes the slots. */
 s32 func_151AC61C(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4,
@@ -65,14 +46,14 @@ s32 func_151AC61C(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg14) {
     Game1D9A00EmitterOwner *owner;
     f32 scale;
-    s8 *entry;
+    const s8 *entry;
     f32 position[3];
     f32 direction[3];
-    Game1D9A00EmitterConfig *config;
+    const Game1D9A00EmitterConfig *config;
 
     owner = arg13;
     scale = 1.0f;
-    entry = &D_800A9023[arg11 * 5];
+    entry = &D_800A9020[arg11].secondStyle;
     config = &D_800A9180[*entry];
     position[0] = arg2;
     position[1] = arg3;

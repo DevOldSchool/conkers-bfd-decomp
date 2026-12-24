@@ -197,7 +197,7 @@ Gfx *func_1515C6F4(TrailEffect *arg0, Gfx *gdl, s16 viewport) {
             func_151442FC(&red2, &green2, &blue2, &alpha2, settings->red, settings->green, settings->blue,
                           settings->intensity, settings->red2, settings->green2, settings->blue2,
                           settings->alpha, settings->blend, settings->alphaMode);
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)D_80090E78, 0, 0, 0, 0, 0x42, 0, 0, &changed, 0x3E);
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[66], 0, 0, 0, 0, 0x42, 0, 0, &changed, 0x3E);
             gdl = func_1513F4E4(gdl, settings->combineMode, &changed);
             gdl = func_15142B7C(gdl, settings->geometry, settings->geometryMask);
             gdl = func_15142CF0(gdl, 0, 0, red, green, blue, alpha, &changed);
@@ -427,6 +427,15 @@ typedef struct Game1897A0EmitterSettings {
     f32 field3C;
 } Game1897A0EmitterSettings;
 
+/* The settings of the two emitter kinds: func_1515D130 takes the row of the effect's selector, and
+ * func_1515D088 creates the effect only for selector 0 or 1. Row 0 is all zero.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game1897A0EmitterSettings D_800A64A0[2] = {
+    { 0.0f, 0.0f, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0, 0, 0.0f },
+    { 0.0f, 0.033f, 5, 15, 6.0f, 9.0f, -2.2050002f, 0.753f, 20.1f, 10.1f, 3, 4, 16, 9, 6, 42, 6, 0.99000007f },
+};
+
 typedef struct Game1897A0EmitterState {
     s16 *origin;
     f32 accumulator;
@@ -445,10 +454,9 @@ typedef struct Game1897A0EmitterOwner {
 void func_15143794(s16, s16, f32, void *);
 void func_15152B38(void *, u8, s32);
 f32 func_150ADA68();
-extern Game1897A0EmitterSettings D_800A64A0[];
 
 void func_1515D130(Game1897A0EmitterOwner *arg0) {
-    Game1897A0EmitterSettings *settings;
+    const Game1897A0EmitterSettings *settings;
     Game1897A0EmitterState *state;
     Game1897A0EmitterParticle descriptor;
     s32 random;

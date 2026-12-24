@@ -80,7 +80,7 @@ void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 arg4) {
     }
     return result;
 }
-typedef struct {
+typedef struct Game1D5FD0State {
     u8 pad_0[0x2C];
     s32 field_2C;
 } Game1D5FD0State;
@@ -89,7 +89,6 @@ f32 func_150ADA68(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_151A8F1C(Game1D5FD0State *, f32 *, f32 *, f32 *);
 void func_151A8F6C(Game1D5FD0State *, f32 *, f32 *, f32 *);
-extern s32 (*D_8008F980[])(Game1D5FD0State *);
 extern void (*D_8008F970[])(Game1D5FD0State *, f32 *, f32, u8);
 
 void func_151A8CEC(Game1D5FD0State *arg0) {

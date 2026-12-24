@@ -1,0 +1,844 @@
+#include "types.h"
+#include "globals.h"
+
+/*
+ * Data-only source file: US GAME .data 0x80090150-0x80091954 (6,148 bytes, placed
+ * with the twelve zero bytes up to 0x80091960).
+ * Texture numbers and texture records of the whole game, 404 objects: lists of
+ * texture ids, single TextureSource records with their frame tables, the table
+ * D_80090B60 of 207 records that the effect code indexes with a texture
+ * number, and four ResolvedTexture records.
+ * Original file unknown. The block stands directly after the placed .data of
+ * game_215960, whose last object ends at 0x80090148 and is followed by two
+ * zero words, and before the 16 zero bytes at 0x80091960, which are where the
+ * .data of controller.o falls in link order. Two readings fit:
+ * - It is the rest of game_215960's .data. Then the two zero words at
+ *   0x80090148 are variables that nothing reads, not padding.
+ * - It is one or several objects that hold only data. Such an object can
+ *   begin at any 16-byte address inside the block at which an object starts
+ *   (97 of the 404 do), outside D_80090298, D_80090324 and D_80090B60.
+ * The bytes do not decide, and nothing shows a boundary inside the block: no
+ * zero byte in it is padding between objects. The file is one file because the range is one
+ * run, not because one object is proven.
+ * Read by: 74 units, named in the comments below (73 name a symbol of the
+ * block; game_1478C0 reaches it through a pointer of its own table). game_215960 takes the
+ * addresses of six records (D_800917EC to D_80091828) and reads nothing else
+ * of the block; an address taken that way looks the same for a global of the
+ * same file and for one of another.
+ * Limits of the evidence:
+ * - 420 bytes have their type from a reader and their count only by fit up to
+ *   the next object ("count by fit" below): D_80090204, D_80090214, the
+ *   five three-frame tables D_800909A0, D_800909A8, D_800909AC, D_800909B0
+ *   and D_800909B4, D_80090B60[189] to [206] with their frame tables
+ *   D_80090B18 to D_80090B5C, D_80091564 and D_80091770.
+ * - 156 bytes are read by no code ("not read" below) and are defined because
+ *   they lie inside the run: D_8009025C, D_80090268, five words of
+ *   D_80090298, D_8009030C, D_80090394, D_800903A0, D_800907AC to
+ *   D_800907E0, D_800917BC and the last eight bytes of D_80091514.
+ * - A word that code reads by its own address mostly compiles the same as a
+ *   variable and as an array element with a constant index, so the id words
+ *   and lists up to D_80090358 are split where the readers name them. The
+ *   code decides three cases: D_80090298 and D_80090324 are one object each
+ *   (units load their address and read at offsets), and the five words that
+ *   func_1509093C reads in D_80090258 to D_80090270 are variables (see the
+ *   comment there).
+ * Evidence: docs/evidence/data-layout/game_data_files.md
+ */
+
+/* Texture ids of four scene asset lists, each ended by a 0 word. D_80082B20, the pointer table of
+ * game_305D0, names them as its entries 4, 1, 2 and 3, and func_150031EC passes each id of the scene's list
+ * to func_1510D0EC until it meets the 0. */
+s32 D_80090150[7] = { 0x1134, 0x1132, 0x1136, 0x5C1, 0x721, 0x71F, 0 };
+s32 D_8009016C[6] = { 0x923, 0x924, 0x925, 0x926, 0xBA6, 0 };
+s32 D_80090184[16] = {
+    0x923, 0x924, 0x925, 0x926, 0xBA6, 0x125E, 0x1260, 0x1262, 0x1264, 0x1266,
+    0x1259, 0x125A, 0x125B, 0x125C, 0x125D, 0,
+};
+s32 D_800901C4[11] = {
+    0x125E, 0x1260, 0x1262, 0x1264, 0x1266, 0x1259, 0x125A, 0x125B, 0x125C, 0x125D,
+    0,
+};
+
+/* The frame table of D_80090B60[113]. A record whose image word is an address has such a table, one texture
+ * id for each frame: func_15095060 of game_C2350 reads table[frame >> 8]. Every u32 array of this file is a
+ * frame table. One that a D_80090B60 entry points at has the entry's index beside it; the others stand
+ * before their records. */
+u32 D_800901F0[5] = { 0x909, 0x90B, 0x90C, 0x90D, 0x90E };
+
+/* Two texture ids for each kind of the object of game_10B7D0: func_150DE458 takes the row state->kind and
+ * passes both ids to func_1510D0EC. Count by fit: two rows reach D_80090214, and the reader does not bound
+ * the kind. */
+s32 D_80090204[2][2] = { { 0x692, 0x693 }, { 0x694, 0x695 } };
+
+/* Texture ids that func_1502460C of game_50D80 indexes with a byte of its record and stores in a bone's
+ * textures. Count by fit: five words reach D_80090228, and the index comes from data. */
+s32 D_80090214[5] = { 0x1063, 0x1065, 0x1064, 0x1066, 0x1C0C };
+
+/* Two texture ids that func_15031A50 of game_5D2C0 stores in textures[0]. */
+s32 D_80090228 = 0x1C0D;
+s32 D_8009022C = 0x1C0E;
+
+/* Two lists of five texture ids, named by the pointer tables D_80088810 of game_F5800 and D_80088900 of
+ * game_104AE0, whose readers index a list with 0 to 4. */
+s32 D_80090230[5] = { 0x125E, 0x1260, 0x1262, 0x1264, 0x1266 };
+s32 D_80090244[5] = { 0x1259, 0x125A, 0x125B, 0x125C, 0x125D };
+
+/* Seven texture ids, a variable each. func_1509093C of game_BC510 loads the low halves of five of them into
+ * the u16 resource numbers of D_800D24C8. Read as elements of one array the function compiles to other code
+ * than the ROM's; read as variables it gives the ROM's bytes. D_8009025C and D_80090268 are not read: nothing
+ * shows whether they are variables or part of a neighbour; they are split like the five by default. */
+s32 D_80090258 = 0x791;
+s32 D_8009025C = 0x793; /* not read */
+s32 D_80090260 = 0x79A;
+s32 D_80090264 = 0x796;
+s32 D_80090268 = 0x797; /* not read */
+s32 D_8009026C = 0xE41;
+s32 D_80090270 = 0xE49;
+
+/* The texture ids of nine frames: func_150F56B0 of game_122B60 indexes them with a frame it computes as 0 to
+ * 8. */
+s32 D_80090274[9] = { 0xCB2, 0xCB3, 0xCB4, 0xCB5, 0xCB6, 0xCB7, 0xCB8, 0xCB9, 0xCBA };
+
+/* One object of 29 texture ids. game_3D5C0, game_105760 and game_1AC2F0 load its address and read at offsets
+ * up to 0x70. game_3C3D0, game_3C6C0, game_EC420, game_5D2C0, game_1483E0, game_3D2E0, game_3D6F0,
+ * game_3F120, game_3BA70 and game_3D780 read single elements. Elements 0, 18, 22, 23 and 24 are not read. */
+s32 D_80090298[29] = {
+    0xF59, 0x7B0, 0x1141, 0x113E, 0x113F, 0x1140, 0x548, 0x547, 0x102D, 0xA54,
+    0xA55, 0xA56, 0x7A4, 0x7A5, 0xECF, 0xED0, 0x730, 0x14B, 0x14C, 0x154,
+    0x1FA, 0xFDD, 0x101C, 0x10A1, 0x10A0, 0x609, 0x60A, 0x1C23, 0xCB1,
+};
+
+/* Not read: one texture id between the last element of D_80090298 and D_80090310. */
+s32 D_8009030C = 0xD07;
+
+/* Texture ids read one by one: D_80090310 and D_80090314 by game_3E460, D_80090318 and D_8009031C by
+ * game_3E5A0, D_80090320 by game_3BA70. Each goes to func_15195AA8 or func_15195FB0. */
+s32 D_80090310 = 0x3FC;
+s32 D_80090314 = 0x1A8;
+s32 D_80090318 = 0x182;
+s32 D_8009031C = 0x127;
+s32 D_80090320 = 0xB09;
+
+/* One object of 13 texture ids. func_15100464 of game_12D7F0 reads elements 0 to 4 and func_150DFBD0 of
+ * game_10D080 elements 8 to 12, both from the object's address. Elements 5 to 7 are a list of D_80089324,
+ * the table game_1478C0 reads. */
+s32 D_80090324[13] = {
+    0x60B, 0x60C, 0x60D, 0x16C, 0xC7D, 0x102, 0x103, 0x104, 0x766, 0x767,
+    0x768, 0x769, 0x76A,
+};
+
+/* Single texture records, each after its frame table if its image is a table. D_8008CA4C, the pointer table
+ * of game_1944C0, names 50 of the records from here to D_8009080C and 13 more from D_80091834; the comments
+ * say who reads the others. */
+u32 D_80090358[12] = {
+    0xCFD, 0xCFE, 0xCFF, 0xD00, 0xD01, 0xD02, 0xCF7, 0xCF8, 0xCF9, 0xCFA,
+    0xCFB, 0xCFC,
+};
+TextureSource D_80090388 = { { (u32)D_80090358 }, 12, 0, 44, 44, 0, 2 };
+
+/* Not read: two records that no instruction and no data word names. The first has the same bytes as
+ * D_800903D4. */
+TextureSource D_80090394 = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
+TextureSource D_800903A0 = { { 0x619 }, 1, 0, 32, 32, 0, 2 };
+
+/* A resolved texture that func_1517E4A8 of game_1AB530 passes to func_150950D4. */
+ResolvedTexture D_800903AC = { 0xBB5, 64, 64, 4, 1, 0, 0 };
+
+/* Drawn by func_150368C4 of game_63A20. */
+u32 D_800903B8[1] = { 0x50D };
+TextureSource D_800903BC = { { (u32)D_800903B8 }, 1, 0, 32, 16, 0, 2 };
+
+/* Named by D_8008CA4C. game_109220 also stores D_800903C8 in an effect descriptor, and func_15090630 of
+ * game_BC510 draws D_800903D4. */
+TextureSource D_800903C8 = { { 0x714 }, 1, 0, 16, 16, 3, 1 };
+TextureSource D_800903D4 = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
+
+/* D_800903F4 is the record func_151668B8 of game_193430 selects; game_109220 stores D_80090414 in an effect
+ * descriptor. */
+u32 D_800903E0[5] = { 0x910, 0x911, 0x912, 0x913, 0x914 };
+TextureSource D_800903F4 = { { (u32)D_800903E0 }, 5, 0, 32, 32, 0, 3 };
+u32 D_80090400[5] = { 0xFD3, 0xFD4, 0xFD5, 0xFD6, 0xFD7 };
+TextureSource D_80090414 = { { (u32)D_80090400 }, 5, 0, 32, 32, 0, 3 };
+
+/* Named by D_8008CA4C. effects/characterflamethrower and game_108E90 also store D_80090514 in a descriptor
+ * and game_111A00 D_80090520; func_15168118 of game_1944C0 compares a source with D_8009053C. */
+TextureSource D_80090420 = { { 0x52F }, 1, 0, 16, 16, 3, 1 };
+TextureSource D_8009042C = { { 0xB05 }, 1, 0, 32, 32, 0, 3 };
+TextureSource D_80090438 = { { 0xB06 }, 1, 0, 32, 32, 0, 3 };
+TextureSource D_80090444 = { { 0xB07 }, 1, 0, 32, 32, 0, 3 };
+TextureSource D_80090450 = { { 0x11FC }, 1, 0, 64, 16, 0, 3 };
+TextureSource D_8009045C = { { 0x11FE }, 1, 0, 64, 16, 0, 3 };
+TextureSource D_80090468 = { { 0x11FD }, 1, 0, 64, 16, 0, 3 };
+TextureSource D_80090474 = { { 0x105D }, 1, 0, 16, 64, 0, 3 };
+u32 D_80090480[5] = { 0xB0B, 0xB0C, 0xB0D, 0xB0E, 0xB0F };
+TextureSource D_80090494 = { { (u32)D_80090480 }, 5, 0, 32, 32, 0, 3 };
+u32 D_800904A0[5] = { 0xE4C, 0xE4D, 0xE4E, 0xE4F, 0xE50 };
+TextureSource D_800904B4 = { { (u32)D_800904A0 }, 5, 0, 32, 32, 0, 3 };
+TextureSource D_800904C0 = { { 0xB0A }, 1, 0, 16, 64, 0, 3 };
+TextureSource D_800904CC = { { 0xABE }, 1, 0, 32, 16, 0, 3 };
+TextureSource D_800904D8 = { { 0x681 }, 1, 0, 16, 16, 0, 3 };
+TextureSource D_800904E4 = { { 0xA9E }, 1, 0, 32, 32, 0, 3 };
+TextureSource D_800904F0 = { { 0x4AC }, 1, 0, 32, 32, 0, 3 };
+TextureSource D_800904FC = { { 0x1043 }, 1, 0, 32, 32, 3, 1 };
+TextureSource D_80090508 = { { 0x1E30 }, 1, 0, 32, 32, 0, 3 };
+TextureSource D_80090514 = { { 0xBA6 }, 1, 0, 16, 16, 0, 3 };
+TextureSource D_80090520 = { { 0x1C2B }, 1, 0, 16, 16, 0, 3 };
+TextureSource D_8009052C = { { 0x4BD }, 1, 0, 16, 16, 5, 2 };
+u32 D_80090538[1] = { 0x721 };
+TextureSource D_8009053C = { { (u32)D_80090538 }, 1, 0, 32, 32, 3, 1 };
+
+/* D_8009054C is the record func_15166F6C of game_193E50 selects. The five after it are drawn by game_197F20,
+ * which also reads the width and height of D_8009055C and D_8009057C. Six of the 13 reads of D_8009055C's
+ * width and height, in func_1516B6BC and func_1516CC58, give the ROM's code only with the record
+ * subscripted; they carry a note there. The record itself is like its four neighbours. */
+u32 D_80090548[1] = { 0x10B3 };
+TextureSource D_8009054C = { { (u32)D_80090548 }, 1, 0, 64, 32, 4, 1 };
+u32 D_80090558[1] = { 0x1047 };
+TextureSource D_8009055C = { { (u32)D_80090558 }, 1, 0, 64, 64, 3, 1 };
+u32 D_80090568[1] = { 0x1048 };
+TextureSource D_8009056C = { { (u32)D_80090568 }, 1, 0, 64, 64, 3, 1 };
+u32 D_80090578[1] = { 0x1049 };
+TextureSource D_8009057C = { { (u32)D_80090578 }, 1, 0, 16, 16, 3, 1 };
+u32 D_80090588[1] = { 0x104A };
+TextureSource D_8009058C = { { (u32)D_80090588 }, 1, 0, 16, 16, 3, 1 };
+u32 D_80090598[1] = { 0x4B4 };
+TextureSource D_8009059C = { { (u32)D_80090598 }, 1, 0, 16, 32, 3, 1 };
+
+/* Named by D_8008CA4C. */
+TextureSource D_800905A8 = { { 0xF85 }, 1, 0, 16, 16, 0, 3 };
+TextureSource D_800905B4 = { { 0x103E }, 1, 0, 16, 16, 0, 3 };
+TextureSource D_800905C0 = { { 0x1C62 }, 1, 0, 16, 16, 0, 3 };
+TextureSource D_800905CC = { { 0xD0C }, 1, 0, 16, 16, 0, 3 };
+TextureSource D_800905D8 = { { 0xFDE }, 1, 0, 16, 16, 0, 3 };
+TextureSource D_800905E4 = { { 0xF81 }, 1, 0, 16, 16, 0, 3 };
+TextureSource D_800905F0 = { { 0x3F4 }, 1, 0, 64, 64, 3, 1 };
+u32 D_800905FC[1] = { 0x619 };
+TextureSource D_80090600 = { { (u32)D_800905FC }, 1, 0, 32, 32, 0, 2 };
+
+/* Drawn by func_1517A9A8 of game_1A7490. */
+u32 D_8009060C[2] = { 0xBAE, 0xBAC };
+TextureSource D_80090614 = { { (u32)D_8009060C }, 2, 0, 32, 44, 2, 1 };
+
+/* Named by D_8008CA4C. The four tables at D_80090640 stand before their four records. */
+u32 D_80090620[5] = { 0x1090, 0x1091, 0x1092, 0x1093, 0x1094 };
+TextureSource D_80090634 = { { (u32)D_80090620 }, 5, 0, 16, 16, 0, 2 };
+u32 D_80090640[2] = { 0x3B4, 0x3B3 };
+u32 D_80090648[2] = { 0x3AC, 0x3AB };
+u32 D_80090650[2] = { 0x3B2, 0x3B1 };
+u32 D_80090658[2] = { 0x3AE, 0x3AD };
+TextureSource D_80090660 = { { (u32)D_80090648 }, 2, 0, 32, 32, 2, 0 };
+TextureSource D_8009066C = { { (u32)D_80090640 }, 2, 0, 32, 32, 2, 0 };
+TextureSource D_80090678 = { { (u32)D_80090650 }, 2, 0, 32, 32, 2, 0 };
+TextureSource D_80090684 = { { (u32)D_80090658 }, 2, 0, 32, 32, 2, 0 };
+TextureSource D_80090690 = { { 0x1C28 }, 1, 0, 16, 64, 0, 3 };
+u32 D_8009069C[10] = { 0xE5E, 0xE64, 0xE65, 0xE66, 0xE67, 0xE5F, 0xE60, 0xE61, 0xE62, 0xE63 };
+TextureSource D_800906C4 = { { (u32)D_8009069C }, 10, 0, 16, 16, 4, 1 };
+u32 D_800906D0[10] = { 0xED9, 0xEDF, 0xEE0, 0xEE1, 0xEE2, 0xEDA, 0xEDB, 0xEDC, 0xEDD, 0xEDE };
+TextureSource D_800906F8 = { { (u32)D_800906D0 }, 10, 0, 64, 64, 4, 1 };
+TextureSource D_80090704 = { { 0x1C03 }, 1, 0, 32, 32, 0, 3 };
+TextureSource D_80090710 = { { 0x1C02 }, 1, 0, 16, 64, 0, 3 };
+u32 D_8009071C[5] = { 0x79E, 0x79F, 0x7A0, 0x7A1, 0x7A2 };
+TextureSource D_80090730 = { { (u32)D_8009071C }, 5, 0, 32, 32, 0, 3 };
+
+/* Frame tables of eight D_80090B60 entries. */
+u32 D_8009073C[1] = { 0x79B }; /* [4] */
+u32 D_80090740[1] = { 0x79C }; /* [5] */
+u32 D_80090744[1] = { 0x3FE }; /* [0] */
+u32 D_80090748[1] = { 0x3FF }; /* [1] */
+u32 D_8009074C[1] = { 0x400 }; /* [2] */
+u32 D_80090750[1] = { 0xE51 }; /* [143] */
+u32 D_80090754[1] = { 0xE52 }; /* [144] */
+u32 D_80090758[1] = { 0xE53 }; /* [145] */
+
+/* Named by D_8008CA4C. D_8009078C and D_80090798 share one frame table. */
+TextureSource D_8009075C = { { 0x401 }, 1, 0, 16, 64, 0, 3 };
+u32 D_80090768[5] = { 0xE4C, 0xE4D, 0xE4E, 0xE4F, 0xE50 };
+TextureSource D_8009077C = { { (u32)D_80090768 }, 5, 0, 32, 32, 0, 3 };
+u32 D_80090788[1] = { 0x1C27 };
+TextureSource D_8009078C = { { (u32)D_80090788 }, 1, 0, 32, 32, 0, 3 };
+TextureSource D_80090798 = { { (u32)D_80090788 }, 1, 0, 32, 32, 0, 3 };
+
+/* Frame tables of two D_80090B60 entries. */
+u32 D_800907A4[1] = { 0x544 }; /* [8] */
+u32 D_800907A8[1] = { 0x545 }; /* [9] */
+
+/* Not read: two records of five frames with their frame tables. No instruction and no data word names the
+ * records. The same ten ids are the frame tables of D_80090B60[102] and [103]. */
+u32 D_800907AC[5] = { 0x102F, 0x1030, 0x1031, 0x1032, 0x1033 };
+u32 D_800907C0[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 };
+TextureSource D_800907D4 = { { (u32)D_800907AC }, 5, 0, 32, 32, 0, 3 };
+TextureSource D_800907E0 = { { (u32)D_800907C0 }, 5, 0, 32, 32, 0, 3 };
+
+/* Named by D_8008CA4C; func_15168118 compares a source with D_800907FC. */
+TextureSource D_800907EC = { { 0x102E }, 1, 0, 16, 64, 0, 3 };
+u32 D_800907F8[1] = { 0x103C };
+TextureSource D_800907FC = { { (u32)D_800907F8 }, 1, 0, 32, 32, 4, 1 };
+u32 D_80090808[1] = { 0x103D };
+TextureSource D_8009080C = { { (u32)D_80090808 }, 1, 0, 16, 16, 5, 2 };
+
+/* Frame tables of D_80090B60 entries, with the entry's index beside each. */
+u32 D_80090818[1] = { 0x721 }; /* [22] */
+u32 D_8009081C[1] = { 0xD93 }; /* [37] */
+u32 D_80090820[1] = { 0x1C26 }; /* [13] */
+u32 D_80090824[1] = { 0x1C27 }; /* [14] */
+u32 D_80090828[1] = { 0xF80 }; /* [10] */
+u32 D_8009082C[1] = { 0xD0C }; /* [11] */
+u32 D_80090830[1] = { 0xFDE }; /* [12] */
+u32 D_80090834[1] = { 0x4A9 }; /* [24] */
+u32 D_80090838[1] = { 0xFDB }; /* [25] */
+u32 D_8009083C[1] = { 0xE36 }; /* [26] */
+u32 D_80090840[1] = { 0x4B8 }; /* [32] */
+u32 D_80090844[1] = { 0x4B9 }; /* [33] */
+u32 D_80090848[1] = { 0x4BA }; /* [34] */
+u32 D_8009084C[1] = { 0x4BB }; /* [35] */
+u32 D_80090850[1] = { 0x4BC }; /* [36] */
+u32 D_80090854[1] = { 0x4C0 }; /* [38] */
+u32 D_80090858[1] = { 0x1C03 }; /* [18] */
+u32 D_8009085C[1] = { 0xBA6 }; /* [40] */
+u32 D_80090860[1] = { 0x721 }; /* [41] */
+u32 D_80090864[1] = { 0x71F }; /* [108] */
+u32 D_80090868[3] = { 0x931, 0x932, 0x933 }; /* [42] */
+u32 D_80090874[1] = { 0x1042 }; /* [43] */
+u32 D_80090878[1] = { 0x753 }; /* [44] */
+u32 D_8009087C[1] = { 0xB39 }; /* [120] */
+u32 D_80090880[1] = { 0x78A }; /* [39] */
+u32 D_80090884[1] = { 0x1C2B }; /* [45] */
+u32 D_80090888[1] = { 0x1C2D }; /* [46] */
+u32 D_8009088C[1] = { 0x4B3 }; /* [47] */
+u32 D_80090890[1] = { 0x185 }; /* [48] */
+u32 D_80090894[1] = { 0x187 }; /* [49] */
+u32 D_80090898[1] = { 0x188 }; /* [50] */
+u32 D_8009089C[1] = { 0x189 }; /* [51] */
+u32 D_800908A0[1] = { 0x18A }; /* [52] */
+u32 D_800908A4[1] = { 0x183 }; /* [53] */
+u32 D_800908A8[1] = { 0x184 }; /* [54] */
+u32 D_800908AC[20] = {
+    0xED9, 0xED9, 0xEDF, 0xEDF, 0xEE0, 0xEE0, 0xEE1, 0xEE1, 0xEE2, 0xEE2,
+    0xEDA, 0xEDA, 0xEDB, 0xEDB, 0xEDC, 0xEDC, 0xEDD, 0xEDD, 0xEDE, 0xEDE,
+}; /* [56] */
+u32 D_800908FC[1] = { 0x1C2C }; /* [57] */
+u32 D_80090900[1] = { 0xFAE }; /* [58] */
+u32 D_80090904[1] = { 0xFAF }; /* [59] */
+u32 D_80090908[1] = { 0xFB0 }; /* [60] */
+u32 D_8009090C[1] = { 0xFB1 }; /* [61] */
+u32 D_80090910[1] = { 0x40A }; /* [62] */
+u32 D_80090914[1] = { 0x403 }; /* [63] */
+u32 D_80090918[1] = { 0x408 }; /* [64] */
+u32 D_8009091C[1] = { 0x11FE }; /* [65] */
+u32 D_80090920[1] = { 0x1041 }; /* [66] */
+u32 D_80090924[1] = { 0xDC5 }; /* [67] */
+u32 D_80090928[1] = { 0xA68 }; /* [68] */
+u32 D_8009092C[1] = { 0xA66 }; /* [69] */
+u32 D_80090930[1] = { 0xA67 }; /* [70], [71] */
+u32 D_80090934[1] = { 0xA63 }; /* [72] */
+u32 D_80090938[1] = { 0xA64 }; /* [73] */
+u32 D_8009093C[1] = { 0xA65 }; /* [74] */
+u32 D_80090940[1] = { 0x1272 }; /* [75] */
+u32 D_80090944[1] = { 0x1271 }; /* [76] */
+u32 D_80090948[1] = { 0x126F }; /* [77] */
+u32 D_8009094C[1] = { 0x1270 }; /* [78] */
+u32 D_80090950[1] = { 0x4E5 }; /* [79] */
+u32 D_80090954[1] = { 0x6B9 }; /* [80] */
+u32 D_80090958[1] = { 0x126A }; /* [81] */
+u32 D_8009095C[1] = { 0x126B }; /* [82] */
+u32 D_80090960[1] = { 0x126C }; /* [83] */
+u32 D_80090964[1] = { 0x126D }; /* [84] */
+u32 D_80090968[1] = { 0xB30 }; /* [85] */
+u32 D_8009096C[1] = { 0xAD0 }; /* [86] */
+u32 D_80090970[1] = { 0xE27 }; /* [127] */
+u32 D_80090974[1] = { 0x617 }; /* [87] */
+u32 D_80090978[1] = { 0x407 }; /* [88] */
+u32 D_8009097C[1] = { 0xB97 }; /* [89] */
+u32 D_80090980[1] = { 0x542 }; /* [90] */
+u32 D_80090984[1] = { 0x543 }; /* [91] */
+u32 D_80090988[1] = { 0xA5A }; /* [92] */
+u32 D_8009098C[1] = { 0xFEE }; /* [93] */
+u32 D_80090990[1] = { 0xFF0 }; /* [101] */
+u32 D_80090994[1] = { 0xFF2 }; /* [153] */
+u32 D_80090998[1] = { 0xFF3 }; /* [154] */
+u32 D_8009099C[1] = { 0xFF4 }; /* [155] */
+
+/* D_80090B60[95] to [99] have three frames each and point at D_800909A0, D_800909A8, D_800909AC, D_800909B0
+ * and D_800909B4, four or eight bytes apart, so their frames run across the words after them, which entries
+ * 128, 100 and 114 point at as well. The nine words up to D_800909C0 are split at every word an entry points
+ * at; for the five tables of three frames that count of one is by fit. */
+u32 D_800909A0[1] = { 0x3CF }; /* [95] */
+u32 D_800909A4[1] = { 0x3D0 }; /* [128] */
+u32 D_800909A8[1] = { 0x923 }; /* [96] */
+u32 D_800909AC[1] = { 0x924 }; /* [97] */
+u32 D_800909B0[1] = { 0x925 }; /* [98] */
+u32 D_800909B4[1] = { 0x926 }; /* [99] */
+u32 D_800909B8[1] = { 0x1013 }; /* [100] */
+u32 D_800909BC[1] = { 0xD1A }; /* [114] */
+u32 D_800909C0[1] = { 0xD1B }; /* [115] */
+
+/* Frame tables of D_80090B60 entries, continued. */
+u32 D_800909C4[5] = { 0x102F, 0x1030, 0x1031, 0x1032, 0x1033 }; /* [102] */
+u32 D_800909D8[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 }; /* [103] */
+u32 D_800909EC[1] = { 0x11F }; /* [104] */
+u32 D_800909F0[1] = { 0x173 }; /* [105] */
+u32 D_800909F4[1] = { 0xFD8 }; /* [106] */
+u32 D_800909F8[1] = { 0x916 }; /* [107] */
+u32 D_800909FC[1] = { 0x4C2 }; /* [109] */
+u32 D_80090A00[1] = { 0x4BF }; /* [110] */
+u32 D_80090A04[1] = { 0x4C1 }; /* [111] */
+u32 D_80090A08[1] = { 0x4BE }; /* [112] */
+u32 D_80090A0C[3] = { 0x1DF, 0x1DD, 0x1DE }; /* [116] */
+u32 D_80090A18[1] = { 0xE4A }; /* [117] */
+u32 D_80090A1C[1] = { 0xE4B }; /* [118] */
+u32 D_80090A20[1] = { 0x406 }; /* [119] */
+u32 D_80090A24[1] = { 0xDD0 }; /* [121] */
+u32 D_80090A28[1] = { 0xC80 }; /* [122] */
+u32 D_80090A2C[1] = { 0x3D1 }; /* [123] */
+u32 D_80090A30[1] = { 0x3D2 }; /* [124] */
+u32 D_80090A34[1] = { 0x11D6 }; /* [125] */
+u32 D_80090A38[1] = { 0x235 }; /* [126] */
+u32 D_80090A3C[1] = { 0x1C47 }; /* [129] */
+u32 D_80090A40[1] = { 0x1C48 }; /* [130] */
+u32 D_80090A44[1] = { 0x1C49 }; /* [131] */
+u32 D_80090A48[1] = { 0x1C4A }; /* [132] */
+u32 D_80090A4C[1] = { 0xC82 }; /* [133] */
+u32 D_80090A50[1] = { 0xDD4 }; /* [134] */
+u32 D_80090A54[1] = { 0xB98 }; /* [135] */
+u32 D_80090A58[1] = { 0xB99 }; /* [136] */
+u32 D_80090A5C[1] = { 0xB9A }; /* [137] */
+u32 D_80090A60[1] = { 0xB9B }; /* [138] */
+u32 D_80090A64[1] = { 0xBA1 }; /* [139] */
+u32 D_80090A68[1] = { 0xBA2 }; /* [140] */
+u32 D_80090A6C[1] = { 0xBA3 }; /* [141] */
+u32 D_80090A70[1] = { 0xBA4 }; /* [142] */
+u32 D_80090A74[1] = { 0x1C3D }; /* [146] */
+u32 D_80090A78[1] = { 0x1C60 }; /* [147] */
+u32 D_80090A7C[1] = { 0x1BF7 }; /* [148] */
+u32 D_80090A80[1] = { 0x3B5 }; /* [149] */
+u32 D_80090A84[1] = { 0x1039 }; /* [150] */
+u32 D_80090A88[1] = { 0x103A }; /* [151] */
+u32 D_80090A8C[1] = { 0x103B }; /* [152] */
+u32 D_80090A90[1] = { 0x1197 }; /* [156] */
+u32 D_80090A94[1] = { 0x1198 }; /* [157] */
+u32 D_80090A98[1] = { 0x1127 }; /* [158] */
+u32 D_80090A9C[1] = { 0x538 }; /* [159] */
+u32 D_80090AA0[1] = { 0x539 }; /* [160] */
+u32 D_80090AA4[1] = { 0x53A }; /* [161] */
+u32 D_80090AA8[1] = { 0x53B }; /* [162] */
+u32 D_80090AAC[1] = { 0x53C }; /* [163] */
+u32 D_80090AB0[1] = { 0x1C02 }; /* [164] */
+u32 D_80090AB4[1] = { 0x7A3 }; /* [165] */
+u32 D_80090AB8[1] = { 0x401 }; /* [166] */
+u32 D_80090ABC[1] = { 0x105D }; /* [167] */
+u32 D_80090AC0[1] = { 0xE40 }; /* [168] */
+u32 D_80090AC4[1] = { 0x1C5F }; /* [169] */
+u32 D_80090AC8[1] = { 0xD3B }; /* [170] */
+u32 D_80090ACC[1] = { 0xB0A }; /* [171] */
+u32 D_80090AD0[1] = { 0xFD8 }; /* [172] */
+u32 D_80090AD4[1] = { 0xBA7 }; /* [173] */
+u32 D_80090AD8[1] = { 0x102E }; /* [174] */
+u32 D_80090ADC[1] = { 0x4AA }; /* [175] */
+u32 D_80090AE0[1] = { 0x403 }; /* [176] */
+u32 D_80090AE4[1] = { 0x53C }; /* [177] */
+u32 D_80090AE8[1] = { 0xE34 }; /* [178] */
+u32 D_80090AEC[1] = { 0xE35 }; /* [179] */
+u32 D_80090AF0[1] = { 0xD0E }; /* [180] */
+u32 D_80090AF4[1] = { 0xAFA }; /* [181] */
+u32 D_80090AF8[1] = { 0xAFB }; /* [182] */
+u32 D_80090AFC[1] = { 0xAFC }; /* [183] */
+u32 D_80090B00[1] = { 0xAFD }; /* [184] */
+u32 D_80090B04[1] = { 0x549 }; /* [31] */
+u32 D_80090B08[1] = { 0xB05 }; /* [185] */
+u32 D_80090B0C[1] = { 0xB06 }; /* [186] */
+u32 D_80090B10[1] = { 0xB07 }; /* [187] */
+u32 D_80090B14[1] = { 0x6C5 }; /* [188] */
+
+/* Frame tables of D_80090B60[189] to [206]. Those entries are in the table by fit only, and so are these. */
+u32 D_80090B18[1] = { 0x10DF }; /* [189] */
+u32 D_80090B1C[1] = { 0x4FC }; /* [190] */
+u32 D_80090B20[1] = { 0x4FD }; /* [191] */
+u32 D_80090B24[1] = { 0x405 }; /* [192] */
+u32 D_80090B28[1] = { 0xE28 }; /* [193] */
+u32 D_80090B2C[1] = { 0x506 }; /* [194] */
+u32 D_80090B30[1] = { 0x508 }; /* [195] */
+u32 D_80090B34[1] = { 0x8B2 }; /* [196] */
+u32 D_80090B38[1] = { 0x890 }; /* [197] */
+u32 D_80090B3C[1] = { 0x8AB }; /* [198] */
+u32 D_80090B40[1] = { 0x8A8 }; /* [199] */
+u32 D_80090B44[1] = { 0x882 }; /* [200] */
+u32 D_80090B48[1] = { 0x881 }; /* [201] */
+u32 D_80090B4C[1] = { 0x8A2 }; /* [202] */
+u32 D_80090B50[1] = { 0x8A1 }; /* [203] */
+u32 D_80090B54[1] = { 0x880 }; /* [204] */
+u32 D_80090B58[1] = { 0x88F }; /* [205] */
+u32 D_80090B5C[1] = { 0x7F6 }; /* [206] */
+
+/* Frame tables that stand after D_80090B60, which points at them: declared here, defined below. */
+extern u32 D_80091520[1];
+extern u32 D_80091524[1];
+extern u32 D_80091528[1];
+extern u32 D_8009152C[1];
+extern u32 D_80091530[1];
+extern u32 D_80091534[1];
+extern u32 D_80091538[1];
+extern u32 D_8009153C[5];
+extern u32 D_80091550[5];
+extern u32 D_800915BC[5];
+extern u32 D_800915D0[1];
+extern u32 D_800915D4[1];
+extern u32 D_800917E4[1];
+extern u32 D_800917E8[1];
+
+/* Texture records by texture number. game_10A350, game_15D730, game_15F680, game_169510, game_16EE20,
+ * game_182140, game_1890A0, game_1CE2F0, game_1D9F10 and game_1FA770 index the table with a number from
+ * their data; game_1CA420, game_1D0840, game_1E37D0, game_1E9A30, game_204660, game_133190, game_1D4E00,
+ * game_F2820, game_1DFE00, effects/holtenrope, game_1CC440, game_1897A0, game_F5D80, game_1E26F0,
+ * effects/characterflamethrower, game_100810, game_1FC830, game_E1280, game_105FC0 and game_1FEA80 take one
+ * entry with a constant number, 188 at most. Count by fit: 207 records reach D_80091514, and entries 189 to
+ * 206 are reached by no constant number. Entry 55 holds a texture id in place of a table; entry 94 has no
+ * image and 22 frames. */
+TextureSource D_80090B60[207] = {
+    /*   0 */ { { (u32)D_80090744 }, 1, 0, 32, 32, 0, 3 },
+    /*   1 */ { { (u32)D_80090748 }, 1, 0, 32, 32, 0, 3 },
+    /*   2 */ { { (u32)D_8009074C }, 1, 0, 32, 32, 0, 3 },
+    /*   3 */ { { (u32)D_800917E4 }, 1, 0, 64, 64, 4, 1 },
+    /*   4 */ { { (u32)D_8009073C }, 1, 0, 32, 32, 0, 3 },
+    /*   5 */ { { (u32)D_80090740 }, 1, 0, 32, 32, 0, 3 },
+    /*   6 */ { { (u32)D_800915D0 }, 1, 0, 32, 32, 0, 3 },
+    /*   7 */ { { (u32)D_800915D4 }, 1, 0, 32, 32, 0, 3 },
+    /*   8 */ { { (u32)D_800907A4 }, 1, 0, 32, 32, 0, 3 },
+    /*   9 */ { { (u32)D_800907A8 }, 1, 0, 32, 32, 0, 3 },
+    /*  10 */ { { (u32)D_80090828 }, 1, 0, 16, 16, 0, 3 },
+    /*  11 */ { { (u32)D_8009082C }, 1, 0, 16, 16, 0, 3 },
+    /*  12 */ { { (u32)D_80090830 }, 1, 0, 16, 16, 0, 3 },
+    /*  13 */ { { (u32)D_80090820 }, 1, 0, 32, 32, 0, 3 },
+    /*  14 */ { { (u32)D_80090824 }, 1, 0, 32, 32, 0, 3 },
+    /*  15 */ { { (u32)D_80091530 }, 1, 0, 32, 32, 0, 3 },
+    /*  16 */ { { (u32)D_80091534 }, 1, 0, 32, 32, 0, 3 },
+    /*  17 */ { { (u32)D_80091538 }, 1, 0, 32, 32, 0, 3 },
+    /*  18 */ { { (u32)D_80090858 }, 1, 0, 32, 32, 0, 3 },
+    /*  19 */ { { (u32)D_8009153C }, 5, 0, 16, 32, 0, 3 },
+    /*  20 */ { { (u32)D_80091550 }, 5, 0, 16, 32, 0, 3 },
+    /*  21 */ { { (u32)D_800917E8 }, 1, 0, 64, 64, 4, 1 },
+    /*  22 */ { { (u32)D_80090818 }, 1, 0, 32, 32, 3, 1 },
+    /*  23 */ { { (u32)D_800915BC }, 5, 0, 64, 64, 4, 1 },
+    /*  24 */ { { (u32)D_80090834 }, 1, 0, 32, 32, 0, 3 },
+    /*  25 */ { { (u32)D_80090838 }, 1, 0, 32, 64, 0, 2 },
+    /*  26 */ { { (u32)D_8009083C }, 1, 0, 32, 64, 0, 2 },
+    /*  27 */ { { (u32)D_80091520 }, 1, 0, 32, 32, 0, 3 },
+    /*  28 */ { { (u32)D_80091524 }, 1, 0, 32, 32, 0, 3 },
+    /*  29 */ { { (u32)D_80091528 }, 1, 0, 32, 32, 0, 3 },
+    /*  30 */ { { (u32)D_8009152C }, 1, 0, 32, 32, 0, 3 },
+    /*  31 */ { { (u32)D_80090B04 }, 1, 0, 32, 32, 3, 1 },
+    /*  32 */ { { (u32)D_80090840 }, 1, 0, 64, 64, 3, 1 },
+    /*  33 */ { { (u32)D_80090844 }, 1, 0, 64, 64, 3, 1 },
+    /*  34 */ { { (u32)D_80090848 }, 1, 0, 64, 64, 3, 1 },
+    /*  35 */ { { (u32)D_8009084C }, 1, 0, 64, 64, 3, 1 },
+    /*  36 */ { { (u32)D_80090850 }, 1, 0, 64, 64, 3, 1 },
+    /*  37 */ { { (u32)D_8009081C }, 1, 0, 16, 16, 0, 3 },
+    /*  38 */ { { (u32)D_80090854 }, 1, 0, 16, 16, 5, 2 },
+    /*  39 */ { { (u32)D_80090880 }, 1, 0, 32, 32, 0, 3 },
+    /*  40 */ { { (u32)D_8009085C }, 1, 0, 16, 16, 0, 3 },
+    /*  41 */ { { (u32)D_80090860 }, 1, 0, 32, 32, 3, 1 },
+    /*  42 */ { { (u32)D_80090868 }, 3, 0, 64, 64, 4, 0 },
+    /*  43 */ { { (u32)D_80090874 }, 1, 0, 16, 16, 3, 2 },
+    /*  44 */ { { (u32)D_80090878 }, 1, 0, 16, 16, 3, 2 },
+    /*  45 */ { { (u32)D_80090884 }, 1, 0, 16, 16, 0, 3 },
+    /*  46 */ { { (u32)D_80090888 }, 1, 0, 16, 16, 0, 3 },
+    /*  47 */ { { (u32)D_8009088C }, 1, 0, 32, 32, 0, 3 },
+    /*  48 */ { { (u32)D_80090890 }, 1, 0, 16, 16, 0, 3 },
+    /*  49 */ { { (u32)D_80090894 }, 1, 0, 32, 32, 0, 3 },
+    /*  50 */ { { (u32)D_80090898 }, 1, 0, 32, 32, 0, 3 },
+    /*  51 */ { { (u32)D_8009089C }, 1, 0, 32, 32, 0, 3 },
+    /*  52 */ { { (u32)D_800908A0 }, 1, 0, 16, 16, 0, 3 },
+    /*  53 */ { { (u32)D_800908A4 }, 1, 0, 64, 16, 0, 3 },
+    /*  54 */ { { (u32)D_800908A8 }, 1, 0, 16, 16, 0, 3 },
+    /*  55 */ { { 0x734 }, 1, 0, 32, 64, 2, 1 },
+    /*  56 */ { { (u32)D_800908AC }, 20, 0, 64, 64, 4, 1 },
+    /*  57 */ { { (u32)D_800908FC }, 1, 0, 32, 16, 3, 2 },
+    /*  58 */ { { (u32)D_80090900 }, 1, 0, 32, 32, 0, 3 },
+    /*  59 */ { { (u32)D_80090904 }, 1, 0, 32, 32, 0, 3 },
+    /*  60 */ { { (u32)D_80090908 }, 1, 0, 16, 16, 0, 3 },
+    /*  61 */ { { (u32)D_8009090C }, 1, 0, 16, 16, 0, 3 },
+    /*  62 */ { { (u32)D_80090910 }, 1, 0, 16, 16, 0, 3 },
+    /*  63 */ { { (u32)D_80090914 }, 1, 0, 16, 64, 0, 3 },
+    /*  64 */ { { (u32)D_80090918 }, 1, 0, 16, 16, 0, 3 },
+    /*  65 */ { { (u32)D_8009091C }, 1, 0, 64, 16, 0, 3 },
+    /*  66 */ { { (u32)D_80090920 }, 1, 0, 32, 16, 4, 1 },
+    /*  67 */ { { (u32)D_80090924 }, 1, 0, 32, 64, 2, 1 },
+    /*  68 */ { { (u32)D_80090928 }, 1, 0, 64, 64, 3, 1 },
+    /*  69 */ { { (u32)D_8009092C }, 1, 0, 64, 64, 3, 1 },
+    /*  70 */ { { (u32)D_80090930 }, 1, 0, 64, 64, 3, 1 },
+    /*  71 */ { { (u32)D_80090930 }, 1, 0, 64, 64, 3, 1 },
+    /*  72 */ { { (u32)D_80090934 }, 1, 0, 64, 64, 3, 1 },
+    /*  73 */ { { (u32)D_80090938 }, 1, 0, 64, 64, 3, 1 },
+    /*  74 */ { { (u32)D_8009093C }, 1, 0, 64, 64, 3, 1 },
+    /*  75 */ { { (u32)D_80090940 }, 1, 0, 32, 32, 0, 3 },
+    /*  76 */ { { (u32)D_80090944 }, 1, 0, 32, 32, 0, 3 },
+    /*  77 */ { { (u32)D_80090948 }, 1, 0, 32, 32, 0, 3 },
+    /*  78 */ { { (u32)D_8009094C }, 1, 0, 32, 32, 0, 3 },
+    /*  79 */ { { (u32)D_80090950 }, 1, 0, 32, 32, 4, 0 },
+    /*  80 */ { { (u32)D_80090954 }, 1, 0, 32, 32, 0, 3 },
+    /*  81 */ { { (u32)D_80090958 }, 1, 0, 32, 32, 0, 3 },
+    /*  82 */ { { (u32)D_8009095C }, 1, 0, 32, 32, 0, 3 },
+    /*  83 */ { { (u32)D_80090960 }, 1, 0, 32, 32, 0, 3 },
+    /*  84 */ { { (u32)D_80090964 }, 1, 0, 32, 32, 0, 3 },
+    /*  85 */ { { (u32)D_80090968 }, 1, 0, 32, 32, 0, 3 },
+    /*  86 */ { { (u32)D_8009096C }, 1, 0, 32, 32, 0, 3 },
+    /*  87 */ { { (u32)D_80090974 }, 1, 0, 16, 16, 3, 1 },
+    /*  88 */ { { (u32)D_80090978 }, 1, 0, 32, 32, 0, 3 },
+    /*  89 */ { { (u32)D_8009097C }, 1, 0, 128, 32, 4, 1 },
+    /*  90 */ { { (u32)D_80090980 }, 1, 0, 32, 32, 0, 3 },
+    /*  91 */ { { (u32)D_80090984 }, 1, 0, 32, 32, 0, 3 },
+    /*  92 */ { { (u32)D_80090988 }, 1, 0, 32, 32, 0, 3 },
+    /*  93 */ { { (u32)D_8009098C }, 1, 0, 64, 64, 4, 1 },
+    /*  94 */ { { 0 }, 22, 0, 32, 32, 0, 3 },
+    /*  95 */ { { (u32)D_800909A0 }, 3, 0, 32, 32, 0, 3 },
+    /*  96 */ { { (u32)D_800909A8 }, 3, 0, 32, 32, 0, 3 },
+    /*  97 */ { { (u32)D_800909AC }, 3, 0, 32, 32, 0, 3 },
+    /*  98 */ { { (u32)D_800909B0 }, 3, 0, 32, 32, 0, 3 },
+    /*  99 */ { { (u32)D_800909B4 }, 3, 0, 32, 32, 0, 3 },
+    /* 100 */ { { (u32)D_800909B8 }, 1, 0, 32, 32, 4, 1 },
+    /* 101 */ { { (u32)D_80090990 }, 1, 0, 64, 64, 4, 1 },
+    /* 102 */ { { (u32)D_800909C4 }, 5, 0, 32, 32, 0, 3 },
+    /* 103 */ { { (u32)D_800909D8 }, 5, 0, 32, 32, 0, 3 },
+    /* 104 */ { { (u32)D_800909EC }, 1, 0, 32, 32, 0, 3 },
+    /* 105 */ { { (u32)D_800909F0 }, 1, 0, 64, 64, 4, 1 },
+    /* 106 */ { { (u32)D_800909F4 }, 1, 0, 16, 64, 0, 3 },
+    /* 107 */ { { (u32)D_800909F8 }, 1, 0, 32, 32, 0, 3 },
+    /* 108 */ { { (u32)D_80090864 }, 1, 0, 32, 32, 4, 1 },
+    /* 109 */ { { (u32)D_800909FC }, 1, 0, 16, 32, 5, 2 },
+    /* 110 */ { { (u32)D_80090A00 }, 1, 0, 16, 32, 5, 2 },
+    /* 111 */ { { (u32)D_80090A04 }, 1, 0, 16, 16, 5, 2 },
+    /* 112 */ { { (u32)D_80090A08 }, 1, 0, 16, 16, 5, 2 },
+    /* 113 */ { { (u32)D_800901F0 }, 5, 0, 16, 32, 0, 3 },
+    /* 114 */ { { (u32)D_800909BC }, 1, 0, 32, 32, 4, 1 },
+    /* 115 */ { { (u32)D_800909C0 }, 1, 0, 32, 32, 4, 1 },
+    /* 116 */ { { (u32)D_80090A0C }, 3, 0, 64, 32, 0, 2 },
+    /* 117 */ { { (u32)D_80090A18 }, 1, 0, 32, 32, 0, 3 },
+    /* 118 */ { { (u32)D_80090A1C }, 1, 0, 32, 32, 0, 3 },
+    /* 119 */ { { (u32)D_80090A20 }, 1, 0, 32, 32, 0, 3 },
+    /* 120 */ { { (u32)D_8009087C }, 1, 0, 256, 1, 4, 1 },
+    /* 121 */ { { (u32)D_80090A24 }, 1, 0, 64, 64, 4, 1 },
+    /* 122 */ { { (u32)D_80090A28 }, 1, 0, 32, 32, 4, 1 },
+    /* 123 */ { { (u32)D_80090A2C }, 1, 0, 64, 32, 3, 2 },
+    /* 124 */ { { (u32)D_80090A30 }, 1, 0, 64, 32, 3, 2 },
+    /* 125 */ { { (u32)D_80090A34 }, 1, 0, 16, 16, 0, 3 },
+    /* 126 */ { { (u32)D_80090A38 }, 1, 0, 64, 64, 4, 1 },
+    /* 127 */ { { (u32)D_80090970 }, 1, 0, 32, 32, 0, 3 },
+    /* 128 */ { { (u32)D_800909A4 }, 1, 0, 32, 32, 0, 3 },
+    /* 129 */ { { (u32)D_80090A3C }, 1, 0, 32, 32, 2, 1 },
+    /* 130 */ { { (u32)D_80090A40 }, 1, 0, 32, 32, 2, 1 },
+    /* 131 */ { { (u32)D_80090A44 }, 1, 0, 32, 32, 2, 1 },
+    /* 132 */ { { (u32)D_80090A48 }, 1, 0, 32, 32, 2, 1 },
+    /* 133 */ { { (u32)D_80090A4C }, 1, 0, 32, 32, 0, 3 },
+    /* 134 */ { { (u32)D_80090A50 }, 1, 0, 32, 32, 0, 3 },
+    /* 135 */ { { (u32)D_80090A54 }, 1, 0, 32, 64, 2, 1 },
+    /* 136 */ { { (u32)D_80090A58 }, 1, 0, 32, 64, 2, 1 },
+    /* 137 */ { { (u32)D_80090A5C }, 1, 0, 32, 64, 2, 1 },
+    /* 138 */ { { (u32)D_80090A60 }, 1, 0, 32, 64, 2, 1 },
+    /* 139 */ { { (u32)D_80090A64 }, 1, 0, 32, 64, 2, 1 },
+    /* 140 */ { { (u32)D_80090A68 }, 1, 0, 32, 64, 2, 1 },
+    /* 141 */ { { (u32)D_80090A6C }, 1, 0, 32, 64, 2, 1 },
+    /* 142 */ { { (u32)D_80090A70 }, 1, 0, 32, 64, 2, 1 },
+    /* 143 */ { { (u32)D_80090750 }, 1, 0, 32, 32, 0, 3 },
+    /* 144 */ { { (u32)D_80090754 }, 1, 0, 32, 32, 0, 3 },
+    /* 145 */ { { (u32)D_80090758 }, 1, 0, 32, 32, 0, 3 },
+    /* 146 */ { { (u32)D_80090A74 }, 1, 0, 64, 16, 0, 3 },
+    /* 147 */ { { (u32)D_80090A78 }, 1, 0, 16, 16, 0, 3 },
+    /* 148 */ { { (u32)D_80090A7C }, 1, 0, 32, 4, 0, 3 },
+    /* 149 */ { { (u32)D_80090A80 }, 1, 0, 16, 16, 0, 3 },
+    /* 150 */ { { (u32)D_80090A84 }, 1, 0, 32, 32, 0, 3 },
+    /* 151 */ { { (u32)D_80090A88 }, 1, 0, 32, 32, 0, 3 },
+    /* 152 */ { { (u32)D_80090A8C }, 1, 0, 32, 32, 0, 3 },
+    /* 153 */ { { (u32)D_80090994 }, 1, 0, 8, 8, 4, 1 },
+    /* 154 */ { { (u32)D_80090998 }, 1, 0, 16, 8, 4, 1 },
+    /* 155 */ { { (u32)D_8009099C }, 1, 0, 8, 16, 4, 1 },
+    /* 156 */ { { (u32)D_80090A90 }, 1, 0, 16, 16, 4, 0 },
+    /* 157 */ { { (u32)D_80090A94 }, 1, 0, 16, 16, 4, 0 },
+    /* 158 */ { { (u32)D_80090A98 }, 1, 0, 16, 16, 4, 1 },
+    /* 159 */ { { (u32)D_80090A9C }, 1, 0, 16, 16, 0, 3 },
+    /* 160 */ { { (u32)D_80090AA0 }, 1, 0, 32, 32, 0, 3 },
+    /* 161 */ { { (u32)D_80090AA4 }, 1, 0, 32, 32, 0, 3 },
+    /* 162 */ { { (u32)D_80090AA8 }, 1, 0, 32, 32, 0, 3 },
+    /* 163 */ { { (u32)D_80090AAC }, 1, 0, 16, 64, 0, 3 },
+    /* 164 */ { { (u32)D_80090AB0 }, 1, 0, 16, 64, 0, 3 },
+    /* 165 */ { { (u32)D_80090AB4 }, 1, 0, 16, 64, 0, 3 },
+    /* 166 */ { { (u32)D_80090AB8 }, 1, 0, 16, 64, 0, 3 },
+    /* 167 */ { { (u32)D_80090ABC }, 1, 0, 16, 64, 0, 3 },
+    /* 168 */ { { (u32)D_80090AC0 }, 1, 0, 16, 64, 0, 3 },
+    /* 169 */ { { (u32)D_80090AC4 }, 1, 0, 16, 64, 0, 3 },
+    /* 170 */ { { (u32)D_80090AC8 }, 1, 0, 16, 64, 0, 3 },
+    /* 171 */ { { (u32)D_80090ACC }, 1, 0, 16, 64, 0, 3 },
+    /* 172 */ { { (u32)D_80090AD0 }, 1, 0, 16, 64, 0, 3 },
+    /* 173 */ { { (u32)D_80090AD4 }, 1, 0, 16, 64, 0, 3 },
+    /* 174 */ { { (u32)D_80090AD8 }, 1, 0, 16, 64, 0, 3 },
+    /* 175 */ { { (u32)D_80090ADC }, 1, 0, 16, 64, 0, 3 },
+    /* 176 */ { { (u32)D_80090AE0 }, 1, 0, 16, 64, 0, 3 },
+    /* 177 */ { { (u32)D_80090AE4 }, 1, 0, 16, 64, 0, 3 },
+    /* 178 */ { { (u32)D_80090AE8 }, 1, 0, 16, 64, 0, 3 },
+    /* 179 */ { { (u32)D_80090AEC }, 1, 0, 16, 16, 0, 3 },
+    /* 180 */ { { (u32)D_80090AF0 }, 1, 0, 64, 64, 4, 1 },
+    /* 181 */ { { (u32)D_80090AF4 }, 1, 0, 32, 32, 0, 3 },
+    /* 182 */ { { (u32)D_80090AF8 }, 1, 0, 32, 32, 0, 3 },
+    /* 183 */ { { (u32)D_80090AFC }, 1, 0, 32, 32, 0, 3 },
+    /* 184 */ { { (u32)D_80090B00 }, 1, 0, 32, 32, 0, 3 },
+    /* 185 */ { { (u32)D_80090B08 }, 1, 0, 32, 32, 0, 3 },
+    /* 186 */ { { (u32)D_80090B0C }, 1, 0, 32, 32, 0, 3 },
+    /* 187 */ { { (u32)D_80090B10 }, 1, 0, 32, 32, 0, 3 },
+    /* 188 */ { { (u32)D_80090B14 }, 1, 0, 32, 32, 0, 3 },
+    /* 189 */ { { (u32)D_80090B18 }, 1, 0, 16, 16, 0, 3 },
+    /* 190 */ { { (u32)D_80090B1C }, 1, 0, 32, 32, 0, 3 },
+    /* 191 */ { { (u32)D_80090B20 }, 1, 0, 32, 32, 0, 3 },
+    /* 192 */ { { (u32)D_80090B24 }, 1, 0, 32, 64, 0, 2 },
+    /* 193 */ { { (u32)D_80090B28 }, 1, 0, 16, 16, 0, 3 },
+    /* 194 */ { { (u32)D_80090B2C }, 1, 0, 16, 16, 0, 2 },
+    /* 195 */ { { (u32)D_80090B30 }, 1, 0, 16, 16, 0, 2 },
+    /* 196 */ { { (u32)D_80090B34 }, 1, 0, 32, 32, 0, 3 },
+    /* 197 */ { { (u32)D_80090B38 }, 1, 0, 32, 32, 0, 3 },
+    /* 198 */ { { (u32)D_80090B3C }, 1, 0, 32, 32, 0, 3 },
+    /* 199 */ { { (u32)D_80090B40 }, 1, 0, 32, 32, 0, 3 },
+    /* 200 */ { { (u32)D_80090B44 }, 1, 0, 32, 32, 0, 3 },
+    /* 201 */ { { (u32)D_80090B48 }, 1, 0, 32, 32, 0, 3 },
+    /* 202 */ { { (u32)D_80090B4C }, 1, 0, 32, 32, 0, 3 },
+    /* 203 */ { { (u32)D_80090B50 }, 1, 0, 32, 32, 0, 3 },
+    /* 204 */ { { (u32)D_80090B54 }, 1, 0, 32, 32, 0, 3 },
+    /* 205 */ { { (u32)D_80090B58 }, 1, 0, 32, 32, 0, 3 },
+    /* 206 */ { { (u32)D_80090B5C }, 1, 0, 32, 32, 0, 3 },
+};
+
+/* A resolved texture: func_1514306C of game_16EE20 reads its image word. The eight bytes after that word are
+ * not read; they have the form of the two records at D_800915A4. */
+ResolvedTexture D_80091514 = { 0x1C3D, 64, 16, 0, 3, 1, 0 };
+
+/* Frame tables of nine D_80090B60 entries. */
+u32 D_80091520[1] = { 0x3B6 }; /* [27] */
+u32 D_80091524[1] = { 0x3B7 }; /* [28] */
+u32 D_80091528[1] = { 0xFD9 }; /* [29] */
+u32 D_8009152C[1] = { 0xFDA }; /* [30] */
+u32 D_80091530[1] = { 0x1C5C }; /* [15] */
+u32 D_80091534[1] = { 0x1C5D }; /* [16] */
+u32 D_80091538[1] = { 0x1C5E }; /* [17] */
+u32 D_8009153C[5] = { 0x8FF, 0x900, 0x901, 0x902, 0x903 }; /* [19] */
+u32 D_80091550[5] = { 0x904, 0x905, 0x906, 0x907, 0x908 }; /* [20] */
+
+/* Texture ids that func_1514306C of game_16EE20 and func_1514803C of game_175250 index with a number from
+ * effect data. Count by fit: 16 words reach D_800915A4. */
+s32 D_80091564[16] = {
+    0x1C02, 0x7A3, 0x401, 0x105D, 0xE40, 0x186, 0x1C5F, 0xD3B, 0xB0A, 0xFD8,
+    0xBA7, 0x102E, 0x4AA, 0x403, 0x53C, 0xE34,
+};
+
+/* Two resolved textures. func_1514803C of game_175250 stores an id of D_80091564 in D_800915A4 and draws it.
+ * func_15197148 of effects/characterflamethrower copies D_800915B0, and func_1514306C reads its image word. */
+ResolvedTexture D_800915A4 = { 0, 16, 64, 0, 3, 1, 0 };
+ResolvedTexture D_800915B0 = { 0x916, 32, 32, 0, 3, 1, 0 };
+
+/* Frame tables of three D_80090B60 entries. */
+u32 D_800915BC[5] = { 0x101E, 0x101F, 0x1020, 0x1021, 0x1022 }; /* [23] */
+u32 D_800915D0[1] = { 0x364 }; /* [6] */
+u32 D_800915D4[1] = { 0xE11 }; /* [7] */
+
+/* The font icons: 20 records with their frame tables, read by func_150417AC of game_6EA90. The first nine
+ * have a frames member of 0 and are drawn with frame 0. D_800916AC, D_800916C8, D_800916E4 and D_80091700
+ * say three frames, but the reader asks for frame (D_800CBD4E >> 8) & 3, so their tables have four words. */
+u32 D_800915D8[1] = { 0x874 };
+TextureSource D_800915DC = { { (u32)D_800915D8 }, 0, 0, 32, 32, 0, 3 };
+u32 D_800915E8[1] = { 0x878 };
+TextureSource D_800915EC = { { (u32)D_800915E8 }, 0, 0, 32, 32, 0, 3 };
+u32 D_800915F8[1] = { 0x1E33 };
+TextureSource D_800915FC = { { (u32)D_800915F8 }, 0, 0, 16, 32, 0, 2 };
+u32 D_80091608[1] = { 0xB7D };
+TextureSource D_8009160C = { { (u32)D_80091608 }, 0, 0, 32, 16, 0, 2 };
+u32 D_80091618[1] = { 0xE54 };
+TextureSource D_8009161C = { { (u32)D_80091618 }, 0, 0, 32, 16, 0, 2 };
+u32 D_80091628[1] = { 0xBA9 };
+TextureSource D_8009162C = { { (u32)D_80091628 }, 0, 0, 32, 32, 0, 2 };
+u32 D_80091638[1] = { 0xEA0 };
+TextureSource D_8009163C = { { (u32)D_80091638 }, 0, 0, 32, 32, 0, 2 };
+u32 D_80091648[1] = { 0x1257 };
+TextureSource D_8009164C = { { (u32)D_80091648 }, 0, 0, 32, 32, 0, 2 };
+u32 D_80091658[1] = { 0x699 };
+TextureSource D_8009165C = { { (u32)D_80091658 }, 0, 0, 32, 32, 0, 2 };
+u32 D_80091668[10] = { 0x7E7, 0x7E8, 0x7E9, 0x7EA, 0x7EB, 0x7EC, 0x7EB, 0x7EA, 0x7E9, 0x7E8 };
+TextureSource D_80091690 = { { (u32)D_80091668 }, 10, 0, 32, 32, 0, 3 };
+u32 D_8009169C[4] = { 0x1000, 0x1001, 0x1002, 0x1003 };
+TextureSource D_800916AC = { { (u32)D_8009169C }, 3, 0, 16, 16, 0, 2 };
+u32 D_800916B8[4] = { 0x108B, 0x108C, 0x108D, 0x108E };
+TextureSource D_800916C8 = { { (u32)D_800916B8 }, 3, 0, 16, 16, 0, 2 };
+u32 D_800916D4[4] = { 0x10E0, 0x10E1, 0x10E2, 0x10E3 };
+TextureSource D_800916E4 = { { (u32)D_800916D4 }, 3, 0, 16, 16, 0, 2 };
+u32 D_800916F0[4] = { 0xBFD, 0xBFE, 0xBFF, 0xC00 };
+TextureSource D_80091700 = { { (u32)D_800916F0 }, 3, 0, 16, 16, 0, 2 };
+u32 D_8009170C[1] = { 0x1081 };
+TextureSource D_80091710 = { { (u32)D_8009170C }, 1, 0, 16, 16, 0, 2 };
+u32 D_8009171C[1] = { 0xD21 };
+TextureSource D_80091720 = { { (u32)D_8009171C }, 1, 0, 16, 16, 0, 2 };
+u32 D_8009172C[1] = { 0xEA2 };
+TextureSource D_80091730 = { { (u32)D_8009172C }, 1, 0, 16, 16, 0, 2 };
+u32 D_8009173C[1] = { 0x11B7 };
+TextureSource D_80091740 = { { (u32)D_8009173C }, 1, 0, 16, 16, 0, 2 };
+u32 D_8009174C[1] = { 0xCED };
+TextureSource D_80091750 = { { (u32)D_8009174C }, 1, 0, 32, 16, 0, 2 };
+u32 D_8009175C[2] = { 0x67B, 0x67C };
+TextureSource D_80091764 = { { (u32)D_8009175C }, 2, 0, 16, 16, 0, 2 };
+
+/* Texture ids that func_1510E120 of game_13AE20 indexes with a byte of its object. Count by fit: three words
+ * reach D_8009177C. */
+s32 D_80091770[3] = { 0x11A9, 0x1062, 0x443 };
+
+/* A list of 15 texture ids, named by 21 records of D_80089324, the table game_1478C0 reads. */
+s32 D_8009177C[15] = {
+    0x1C14, 0x1C1B, 0x1C1C, 0x1C1D, 0x1C1E, 0x1C1F, 0x1C20, 0x1C21, 0x1C22, 0x1C15,
+    0x1C16, 0x1C17, 0x1C18, 0x1C19, 0x1C1A,
+};
+
+/* A texture id that func_1500FF9C of game_3D2E0 and game_139410 pass on. */
+s32 D_800917B8 = 0x14C;
+
+/* Not read: the seven ids that follow D_800917B8 in number. */
+s32 D_800917BC[7] = { 0x14D, 0x14E, 0x14F, 0x150, 0x151, 0x152, 0x153 };
+
+/* A list of three texture ids, named by D_80089324[16] and [17]. */
+s32 D_800917D8[3] = { 0xFF, 0x100, 0x101 };
+
+/* Frame tables of two D_80090B60 entries. */
+u32 D_800917E4[1] = { 0xE20 }; /* [3] */
+u32 D_800917E8[1] = { 0xE21 }; /* [21] */
+
+/* Six records of the score display: func_151EBB50, func_151EC1F0 and func_151ED09C of game_215960 pass their
+ * addresses to func_151ED430. game_137DE0 stores D_800917EC in an effect descriptor and game_1228D0
+ * D_800917F8. */
+TextureSource D_800917EC = { { 0x6DB }, 1, 0, 32, 32, 0, 3 };
+TextureSource D_800917F8 = { { 0x96C }, 1, 0, 32, 32, 0, 3 };
+TextureSource D_80091804 = { { 0x9FE }, 1, 0, 32, 32, 0, 3 };
+TextureSource D_80091810 = { { 0x9F4 }, 1, 0, 32, 32, 4, 1 };
+TextureSource D_8009181C = { { 0x9CA }, 1, 0, 32, 32, 0, 3 };
+TextureSource D_80091828 = { { 0x9B2 }, 1, 0, 32, 32, 4, 1 };
+
+/* Named by D_8008CA4C, except D_80091840, which func_15090630 of game_BC510 draws. game_111A00 and
+ * game_1CDEC0 also store D_8009187C and D_800918A0 in particle descriptors, and game_111A00 D_800918AC. */
+TextureSource D_80091834 = { { 0x1101 }, 1, 0, 32, 32, 0, 3 };
+TextureSource D_80091840 = { { 0x4B5 }, 1, 0, 32, 32, 5, 2 };
+TextureSource D_8009184C = { { 0x443 }, 1, 0, 64, 64, 4, 1 };
+TextureSource D_80091858 = { { 0xEBF }, 1, 0, 64, 64, 4, 0 };
+TextureSource D_80091864 = { { 0x4C2 }, 1, 0, 16, 32, 5, 2 };
+TextureSource D_80091870 = { { 0x4C1 }, 1, 0, 16, 16, 5, 2 };
+TextureSource D_8009187C = { { 0x4C0 }, 1, 0, 16, 16, 5, 2 };
+TextureSource D_80091888 = { { 0x4BF }, 1, 0, 16, 32, 5, 2 };
+TextureSource D_80091894 = { { 0x4BE }, 1, 0, 16, 16, 5, 2 };
+TextureSource D_800918A0 = { { 0x4BD }, 1, 0, 16, 16, 5, 2 };
+TextureSource D_800918AC = { { 0x4C4 }, 1, 0, 16, 16, 5, 2 };
+TextureSource D_800918B8 = { { 0x4C3 }, 1, 0, 16, 32, 5, 2 };
+TextureSource D_800918C4 = { { 0x4C5 }, 1, 0, 32, 32, 5, 2 };
+TextureSource D_800918D0 = { { 0x11A9 }, 1, 0, 64, 64, 4, 1 };
+
+/* Seven records that game_E4070 stores in effect descriptors. */
+TextureSource D_800918DC = { { 0x1154 }, 1, 0, 64, 64, 3, 1 };
+TextureSource D_800918E8 = { { 0x1190 }, 1, 0, 64, 64, 3, 1 };
+TextureSource D_800918F4 = { { 0x1195 }, 1, 0, 64, 64, 4, 0 };
+TextureSource D_80091900 = { { 0x1196 }, 1, 0, 64, 1, 4, 0 };
+TextureSource D_8009190C = { { 0x1192 }, 1, 0, 64, 16, 4, 0 };
+TextureSource D_80091918 = { { 0x1153 }, 1, 0, 128, 16, 4, 0 };
+TextureSource D_80091924 = { { 0x1197 }, 1, 0, 16, 16, 4, 0 };
+
+/* Three records that func_150F5420 of game_1228D0 stores in an effect descriptor. */
+TextureSource D_80091930 = { { 0x9E2 }, 1, 0, 32, 64, 0, 2 };
+TextureSource D_8009193C = { { 0xA08 }, 1, 0, 32, 64, 0, 2 };
+TextureSource D_80091948 = { { 0xA1A }, 1, 0, 32, 64, 0, 2 };

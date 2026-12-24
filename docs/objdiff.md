@@ -223,7 +223,11 @@ of them in the two `parameters.o`, the rest 4 to 12 bytes of alignment each).
 
 The data of a maintained assembly file of main is its own unit beside the
 file's code unit, named `main/init_6240.s.data`; its candidate is the object
-the link takes.
+the link takes. A GAME unit with maintained assembly normally repeats its data
+in the C scaffold, which the data comparison compiles. Where the data cannot
+be written in C (`game_DAFA0`'s tables of labels inside its routine), the unit
+is listed in `GAME_ASSEMBLY_DATA` of `scripts/objdiff_data_targets.py` and its
+candidate is the object the integrated link assembles from the `.s` file.
 
 Output is local under `build/us/objdiff-report/`:
 

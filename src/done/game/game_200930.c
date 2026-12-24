@@ -351,7 +351,7 @@ s32 func_151D3D50(u8 *arg0) {
     return 1;
 }
 /* Call context: func_15143134: unique active project prototype */
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 void func_151D3E04(void *arg0, f32 *arg1, f32 *arg2, u8 arg3, f32 arg4) {
     u8 *temp_v0;

@@ -36,7 +36,7 @@ typedef struct GameAE1D0Sphere {
 
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 typedef struct GameAE1D0ModelEntry {
     u16 model;

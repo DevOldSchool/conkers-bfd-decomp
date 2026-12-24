@@ -86,7 +86,7 @@ void func_150B0D20(u8 *arg0) {
     u8 *player;
     s32 big;
     f32 forward[2], side[2];
-    Vec3f *motion;
+    const Vec3f *motion;
     f32 position[3], velocity[3];
     s16 angle;
     u8 idx;

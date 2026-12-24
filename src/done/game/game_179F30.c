@@ -1220,7 +1220,7 @@ void func_1514E31C(struct127 *arg0) {
     }
 }
 
-void *func_1518D1C0(s32, s16, s16, u8, u8, s32, void *);
+void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
 
 void func_1514E508(s32 arg0) {
     s32 temp_v1;
@@ -1231,7 +1231,7 @@ void func_1514E508(s32 arg0) {
 }
 
 
-void *func_1518D1C0(s32, s16, s16, u8, u8, s32, void *);
+void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
 
 void func_1514E5B8(s32 arg0) {
     s32 temp_v1;
@@ -1242,7 +1242,7 @@ void func_1514E5B8(s32 arg0) {
 }
 
 
-void *func_1518D1C0(s32, s16, s16, u8, u8, s32, void *);
+void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
 
 void func_1514E668(s32 arg0) {
     s32 temp_v1;
@@ -1253,7 +1253,7 @@ void func_1514E668(s32 arg0) {
 }
 
 
-void *func_1518D1C0(s32, s16, s16, u8, u8, s32, void *);
+void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
 
 void func_1514E718(s32 arg0) {
     s32 temp_v1;
@@ -1264,7 +1264,7 @@ void func_1514E718(s32 arg0) {
 }
 
 
-void *func_1518D1C0(s32, s16, s16, u8, u8, s32, void *);
+void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
 
 void func_1514E7C8(s32 arg0) {
     void *temp_v0;

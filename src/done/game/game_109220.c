@@ -215,7 +215,7 @@ void *func_150DBD70(u8 arg0) {
         data.field64 = 0.0f;
         data.field68 = 0.0f;
         data.field72 = 0;
-        data.field90 = D_800903C8;
+        data.field90 = &D_800903C8;
         data.field94 = 0;
         data.fieldA0 = 0.0f;
         data.fieldCA = 0xC;
@@ -228,7 +228,7 @@ void *func_150DBD70(u8 arg0) {
         data.fieldEA = 7;
         data.fieldEC = 3;
         data.fieldEE = 0x135;
-        data.fieldF4 = D_800903C8;
+        data.fieldF4 = &D_800903C8;
         data.fieldF8 = 0;
         data.fieldFC = -1;
         data.field104 = 0.0f;
@@ -337,7 +337,7 @@ void *func_150DBD70(u8 arg0) {
         data.field58 = 0;
         data.field5C = 0;
         data.field68 = 0.0f;
-        data.field90 = D_80090414;
+        data.field90 = &D_80090414;
         data.fieldA0 = 0.0f;
         data.fieldD0 = 0.0f;
         data.fieldD8 = -0x38;
@@ -348,7 +348,7 @@ void *func_150DBD70(u8 arg0) {
         data.fieldEA = 6;
         data.fieldEC = 4;
         data.fieldEE = 0x514;
-        data.fieldF4 = D_80090414;
+        data.fieldF4 = &D_80090414;
         data.fieldF8 = 0xAB;
         data.fieldFC = 0xC;
         data.field108 = 0.0f;

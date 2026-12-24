@@ -6,6 +6,17 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
+/* The colour ramps of five vertex groups: the number of colour stops of each group, then the stops.
+ * func_1501B660 blends two neighbouring stops of the group's ramp, which it reaches through D_80084040; groups
+ * 1 and 2 share the first ramp. The length of each ramp is its group's count.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_80096920[5] = { 4, 4, 3, 3, 2 };
+const ColorRgb D_80096928[4] = { { 255, 100, 0 }, { 255, 0, 0 }, { 255, 255, 255 }, { 255, 255, 255 } };
+const ColorRgb D_80096934[3] = { { 255, 90, 0 }, { 255, 30, 0 }, { 255, 255, 255 } };
+const ColorRgb D_80096940[3] = { { 180, 60, 0 }, { 180, 0, 0 }, { 255, 255, 255 } };
+const ColorRgb D_8009694C[2] = { { 255, 255, 255 }, { 255, 0, 0 } };
+
 typedef struct Game48B10Actor {
     u8 pad00[4];
     u8 type;
@@ -23,8 +34,8 @@ typedef struct Game48B10Vertex {
 
 void func_1501B660(Game48B10Actor *arg0, f32 *arg1, s32 arg2) {
     Game48B10Vertex *vertices;
-    ColorRgb *first;
-    ColorRgb *second;
+    const ColorRgb *first;
+    const ColorRgb *second;
     f32 value;
     f32 interval;
     f32 fraction;
@@ -81,4 +92,4 @@ void func_1501B660(Game48B10Actor *arg0, f32 *arg1, s32 arg2) {
  * at D_80096920 (groups 1 and 2 share a ramp).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-ColorRgb *D_80084040[] = { D_80096928, D_80096928, D_80096934, D_80096940, D_8009694C };
+const ColorRgb *D_80084040[] = { D_80096928, D_80096928, D_80096934, D_80096940, D_8009694C };

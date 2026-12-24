@@ -251,7 +251,7 @@ void func_151668B8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 offset;
 
     offset = D_800DCE40;
-    D_800DD228 = (TextureSource *)&D_800903F4;
+    D_800DD228 = &D_800903F4;
     D_800DCE40 = offset + 0x80;
     changed = 1;
     D_800DD220 = offset;

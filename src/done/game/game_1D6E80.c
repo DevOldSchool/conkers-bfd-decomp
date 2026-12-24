@@ -8,6 +8,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_table_runs.md
  */
 
+/* The joint of the actor that func_151AABC4 takes the impact position from, for each of its four kinds.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800A8F70[4] = { 5, 10, 19, 23 };
+
 s32 func_15045800(Vec3f *, u16, f32, void *);
 void func_151ABE40(Vec3f *, void *, s32, s32, s32);
 

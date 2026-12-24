@@ -686,11 +686,11 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
         envRed = arg1->env0;
         envGreen = arg1->env1;
         envBlue = arg1->env2;
-    } else if ((u8 *)arg1->source == D_800907FC) {
+    } else if (arg1->source == &D_800907FC) {
         envRed = 0x80;
         envGreen = 0x80;
         envBlue = 0xFF;
-    } else if ((u8 *)arg1->source == D_8009053C) {
+    } else if (arg1->source == &D_8009053C) {
         envRed = 0xFF;
         envGreen = 0xFF;
         envBlue = 0xFF;
@@ -1844,26 +1844,25 @@ void (*D_8008CA20[])(void) = {
     (Game1944C0EffectCallback)func_150F55C8,
 };
 
-/* include/globals.h still declares the records as u8 []. */
 TextureSource *D_8008CA4C[] = {
-    (TextureSource *)D_8009053C, (TextureSource *)D_80090388, (TextureSource *)D_800904FC, (TextureSource *)D_8009052C,
-    (TextureSource *)D_800903C8, &D_800903D4, (TextureSource *)D_8009066C, (TextureSource *)D_80090660,
-    (TextureSource *)D_80090678, (TextureSource *)D_80090684, (TextureSource *)D_8009053C, (TextureSource *)D_80090600,
-    (TextureSource *)D_80090634, (TextureSource *)D_8009053C, NULL, (TextureSource *)D_8009080C,
-    (TextureSource *)D_800907FC, (TextureSource *)D_80090690, (TextureSource *)D_800906C4, (TextureSource *)D_800906F8,
-    (TextureSource *)D_800905C0, (TextureSource *)D_800905A8, (TextureSource *)D_800905B4, (TextureSource *)D_800905CC,
-    (TextureSource *)D_800905D8, (TextureSource *)D_800905E4, (TextureSource *)D_800905F0, (TextureSource *)D_80090420,
+    &D_8009053C, &D_80090388, &D_800904FC, &D_8009052C,
+    &D_800903C8, &D_800903D4, &D_8009066C, &D_80090660,
+    &D_80090678, &D_80090684, &D_8009053C, &D_80090600,
+    &D_80090634, &D_8009053C, NULL, &D_8009080C,
+    &D_800907FC, &D_80090690, &D_800906C4, &D_800906F8,
+    &D_800905C0, &D_800905A8, &D_800905B4, &D_800905CC,
+    &D_800905D8, &D_800905E4, &D_800905F0, &D_80090420,
     NULL, NULL, NULL, NULL,
-    (TextureSource *)D_8009042C, (TextureSource *)D_80090438, (TextureSource *)D_80090444, (TextureSource *)D_80090450,
-    (TextureSource *)D_80090494, (TextureSource *)D_800904C0, (TextureSource *)D_800904B4, (TextureSource *)D_800904CC,
-    (TextureSource *)D_80090730, (TextureSource *)D_8009075C, (TextureSource *)D_800904D8, (TextureSource *)D_800904E4,
-    (TextureSource *)D_800904F0, (TextureSource *)D_80090508, (TextureSource *)D_8009077C, (TextureSource *)D_80090514,
-    (TextureSource *)D_8009078C, (TextureSource *)D_80090798, (TextureSource *)D_80090704, (TextureSource *)D_80090710,
-    (TextureSource *)D_80090520, (TextureSource *)D_800907EC, (TextureSource *)D_80091834, (TextureSource *)D_80091864,
-    (TextureSource *)D_80091870, (TextureSource *)D_8009187C, (TextureSource *)D_80091888, (TextureSource *)D_80091894,
-    (TextureSource *)D_800918A0, (TextureSource *)D_800918AC, (TextureSource *)D_800918B8, (TextureSource *)D_800918C4,
-    (TextureSource *)D_800918D0, (TextureSource *)D_8009184C, (TextureSource *)D_80091858, (TextureSource *)D_8009045C,
-    (TextureSource *)D_80090468, (TextureSource *)D_80090474,
+    &D_8009042C, &D_80090438, &D_80090444, &D_80090450,
+    &D_80090494, &D_800904C0, &D_800904B4, &D_800904CC,
+    &D_80090730, &D_8009075C, &D_800904D8, &D_800904E4,
+    &D_800904F0, &D_80090508, &D_8009077C, &D_80090514,
+    &D_8009078C, &D_80090798, &D_80090704, &D_80090710,
+    &D_80090520, &D_800907EC, &D_80091834, &D_80091864,
+    &D_80091870, &D_8009187C, &D_80091888, &D_80091894,
+    &D_800918A0, &D_800918AC, &D_800918B8, &D_800918C4,
+    &D_800918D0, &D_8009184C, &D_80091858, &D_8009045C,
+    &D_80090468, &D_80090474,
 };
 void (*D_8008CB64[])(void) = {
     func_15164EE4,

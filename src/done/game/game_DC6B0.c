@@ -524,7 +524,7 @@ typedef struct GameDC6B0Emission {
 } GameDC6B0Emission;
 
 void func_15153634(GameDC6B0Burst *, u8, u8, s32);
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_150B0348(void *arg0, s32 arg1, s32 arg2) {
     Vec3f position;

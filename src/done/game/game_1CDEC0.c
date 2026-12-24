@@ -149,10 +149,10 @@ s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.fieldE = 0;
     switch (arg11) {
         case 0:
-            particle.descriptor = D_800918A0;
+            particle.descriptor = &D_800918A0;
             break;
         case 1:
-            particle.descriptor = D_8009187C;
+            particle.descriptor = &D_8009187C;
             break;
     }
     particle.field28 = 0xC8;

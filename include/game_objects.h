@@ -169,7 +169,7 @@ typedef struct GroundSprite {
 /* A ground sprite texture, D_80095CE0 holds them. */
 typedef struct GroundSpriteTexture {
     u8  flags;
-    u8  frames;         // code also reaches it as D_80095CE1
+    u8  frames;         // code also reads it by its own address, 0x80095CE1, as D_80095CE0[0].frames
     u16 frameSize;      // in bytes
     s16 width;          // half the width of the sprite
     s16 height;         // negative when the sprite hangs down
@@ -465,8 +465,8 @@ typedef struct ZoneSet {
 } ZoneSet;
 
 /*
- * Saved multiplayer settings; D_80082BBC points to the ten records in the save block at D_800BE2F0. D_800AB690 gives
- * the record of each set of rules; several can share one.
+ * Saved multiplayer settings; D_80082BBC points to the ten records in the save block at D_800BE2F0. D_800AB68C[rules].unk4
+ * gives the record of each set of rules; several can share one.
  */
 typedef struct MatchSettings {
     u8 unk_00;
@@ -855,5 +855,58 @@ typedef struct {
     u8 action;
     u8 param;
 } Game83300Rule;
+
+/* D_800A7230: the morph vertex set of one model kind (game_1A8060). func_1517AD00 and func_15082A44 of game_AEB40 look a
+ * kind up by its set number. */
+typedef struct Game1A8060Config {
+    u8 set;
+    u8 slots;
+    u16 vertexCounts[3];
+} Game1A8060Config;
+
+/* D_800A1C40: the two selectors that func_150F9720 of game_126BD0 sends as message 0x42 for one number. */
+typedef struct Game126BD0LookupRecord {
+    u8 first;
+    u8 second;
+} Game126BD0LookupRecord;
+
+/* D_800A0D00: two particle kinds; func_150DE7C0 of game_10BC70 copies both to a local and picks one at random. */
+typedef struct Game10BC70Pair {
+    s32 value[2];
+} Game10BC70Pair;
+
+/* D_80088984: three indices that func_150DF8C0 of game_10CD70 copies to a local. */
+typedef struct Game10CD70Indices {
+    u8 values[3];
+} Game10CD70Indices;
+
+/* D_80089320, D_80089324 and D_80089444: tables of the placed-object code from game_143DE0 to game_1483E0: the bank
+ * and frame count of a morph animation (func_15116EA4), a texture sequence (func_1511A494) and a scroll record
+ * (func_1511D394). */
+typedef struct Game143DE0MorphAnim {
+    u8 bank;
+    u8 frames;
+} Game143DE0MorphAnim;
+
+typedef struct Game1478C0Sequence {
+    s32 *entries;
+    u8 count, kind;
+    s8 world;
+    u8 stride, bounce;
+    u8 pad9[3];
+} Game1478C0Sequence;
+
+typedef struct Game1483E0ScrollEntry {
+    f32 rate;
+    f32 step;
+    u16 base;
+    u16 scale;
+    u8 phase;
+    u8 unk_D;
+    u16 amplitude;
+    u8 speed;
+    u8 counter;
+    u8 unk_12[2];
+} Game1483E0ScrollEntry;
 
 #endif

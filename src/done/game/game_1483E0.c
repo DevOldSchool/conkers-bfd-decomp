@@ -947,7 +947,7 @@ void func_1511CB44(Game1483E0Flame *arg0) {
             }
         }
         if (mode == 1) {
-            state->panel = func_15195FB0((PlacedObject *)arg0, D_800902D8, 0, 0, 0, 0, 8);
+            state->panel = func_15195FB0((PlacedObject *)arg0, D_80090298[16], 0, 0, 0, 0, 8);
         }
     }
     dst = arg0->buffers[D_800BE9C0];
@@ -1002,19 +1002,6 @@ void func_1511CB44(Game1483E0Flame *arg0) {
     }
 }
 
-typedef struct Game1483E0ScrollEntry {
-    f32 rate;
-    f32 step;
-    u16 base;
-    u16 scale;
-    u8 phase;
-    u8 unk_D;
-    u16 amplitude;
-    u8 speed;
-    u8 counter;
-    u8 unk_12[2];
-} Game1483E0ScrollEntry;
-
 typedef struct Game1483E0ScrollMesh {
     u8 unk_00[0x16];
     u16 count;
@@ -1041,7 +1028,6 @@ typedef struct Game1483E0ScrollOwner {
     Game1483E0ScrollTarget *target;
 } Game1483E0ScrollOwner;
 
-extern Game1483E0ScrollEntry D_80089444[];
 
 void func_1511D394(Game1483E0ScrollMesh *arg0) {
     Game1483E0ScrollTarget *target;

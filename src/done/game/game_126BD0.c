@@ -7,17 +7,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct Game126BD0LookupRecord {
-    u8 first;
-    u8 second;
-} Game126BD0LookupRecord;
-
 typedef struct Game126BD0Message {
     s32 value;
     u8 selector;
 } Game126BD0Message;
 
-extern Game126BD0LookupRecord D_800A1C40[];
 
 void func_150F9720(u8 arg0) {
     Game126BD0Message message;
@@ -51,7 +45,7 @@ void func_150F97EC(void *arg0, u8 arg1, s32 arg2) {
     s32 position[3];
     s32 matrix;
     f32 dimensions[2];
-    s32 *source;
+    const Vec3f *source;
     s32 *target;
 
     if (*(s32 *)((u8 *)arg0 + 0x1D4) == 0) {

@@ -21,8 +21,8 @@ void func_1500EF20(void) {
     void *result;
     Game3C3D0Spark spark;
 
-    func_15195AA8(D_800B0E00[0], D_800902B8, 1, -1, 0, 0, 0, -8);
-    func_15195AA8(D_800B0E04, D_800902B8, 1, -1, 0, 1, 0, -8);
+    func_15195AA8(D_800B0E00[0], D_80090298[8], 1, -1, 0, 0, 0, -8);
+    func_15195AA8(D_800B0E04, D_80090298[8], 1, -1, 0, 1, 0, -8);
     spark.x = 9776.0f;
     spark.y = -1770.0f;
     spark.z = -1278.0f;

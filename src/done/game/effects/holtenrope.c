@@ -179,7 +179,7 @@ Gfx *func_151B32C8(Gfx *arg0, HoltenRopeEffect *arg1, s16 arg2) {
             arg0 = func_15142C10(arg0, primR, primG, primB, primA, &flag);
             arg0 = func_15142CF0(arg0, 0, 0, envR, envG, envB, envA, &flag);
             arg0 = func_1513F4E4(arg0, combine, &flag);
-            arg0 = (Gfx *)func_15142E24((s32)arg0, (s32)D_80090DE8, 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
+            arg0 = (Gfx *)func_15142E24((s32)arg0, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
             arg0 = func_15142FBC(arg0, renderFlags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
                                  D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &flag);
         }
@@ -654,7 +654,7 @@ typedef struct {
     f32 secondaryVector[3];
 } HoltenRopePair;
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 s32 func_151B47D8(HoltenRopeEffect *arg0, HoltenRopePair *arg1, f32 *arg2, u8 arg3) {
     f32 *input;

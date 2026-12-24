@@ -141,7 +141,7 @@ void func_150C4120(u8 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     }
 }
 s32 func_150A29C8(u32, u32);
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 void func_15143794(s16, s16, f32, void *);
 s32 func_1514654C(void *, void *, s32, void **, void **, s32);
 s32 func_10010154(s32, void *, s32, s32, s32);
@@ -163,7 +163,7 @@ void func_150C44A4(u8 *arg0) {
     void *posPtr;
     void *bone;
     s32 enabled;
-    Vec3f *wind;
+    const Vec3f *wind;
     Vec3f vel;
 
     state = (GameF15D0State *)(arg0 + 0x28);

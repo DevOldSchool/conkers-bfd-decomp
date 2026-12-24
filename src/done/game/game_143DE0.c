@@ -45,7 +45,7 @@ void func_151169B4(void *arg0) {
     if (*(s32 *)((u8 *)arg0 + 0x7C) != *(s16 *)((u8 *)arg0 + 0x10) ||
         *(s32 *)((u8 *)arg0 + 0x80) != *(s16 *)((u8 *)arg0 + 0x12) ||
         *(s32 *)((u8 *)arg0 + 0x84) != *(s16 *)((u8 *)arg0 + 0x14)) {
-        if (index != 0 && D_80089268[index][0] != 0) {
+        if (index != 0 && D_80089260[index][4] != 0) {
             func_15116BAC(arg0);
             return;
         }
@@ -82,7 +82,7 @@ void func_151169B4(void *arg0) {
     *(s16 *)((u8 *)arg0 + 0x5A) = *(s16 *)((u8 *)arg0 + 0x5C) = *(s16 *)((u8 *)arg0 + 0x5E) = 0;
     if (*(u16 *)((u8 *)arg0 + 0x74) != 0) {
         if (index != 0) {
-            sound = D_80089264[index][0];
+            sound = D_80089260[index][2];
             if (sound != 0) {
                 func_15114D24((s32)arg0, sound, 0x5DC0, 0x7D0, 0xFA0, 4);
             }
@@ -197,14 +197,8 @@ typedef struct Game143DE0Morph {
     s32 current;
 } Game143DE0Morph;
 
-typedef struct Game143DE0MorphAnim {
-    u8 bank;
-    u8 frames;
-} Game143DE0MorphAnim;
-
 s32 func_10003C40(s32, s32, s32, s32);
 void func_10004514(s32, s32, s32, s32);
-extern Game143DE0MorphAnim D_80089320[];
 
 void func_15116EA4(Game143DE0Morph *arg0) {
     s32 size;
@@ -320,3 +314,21 @@ f32 func_151172D8(Game143DE0Motion *arg0, f32 angle) {
     }
     return angle;
 }
+
+/*
+ * This unit's .data section, 0x80089260-0x80089320 (maintainer ruling 2026-12-12, one end fixed: the start
+ * follows from the references, the end is the 16-byte address before the table at 0x80089324, which this unit
+ * does not read): the sounds of each of 16 sound sets, which this unit, game_1449A0, game_144C70 and
+ * game_14BC30 read. No reader bounds the row; 16 rows are what fits.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+s16 D_80089260[16][6] = {
+    { 0, 0, 0, 0, 0, 0 }, { 1205, 1206, 0, 1207, 0, 0 },
+    { 1208, 1208, 1209, 1209, 0, 0 }, { 1217, 1218, -1, 1219, 0, 0 },
+    { 865, 865, 1217, 1217, 0, 0 }, { 1212, 1212, 0, 0, 1213, 30 },
+    { 0, 0, 130, 130, 0, 0 }, { 1214, 1215, 1216, 0, 0, 0 },
+    { 1215, 1215, -1, 0, 0, 0 }, { 1218, 1218, -1, -1, 0, 0 },
+    { 1220, 1221, -1, -1, 0, 0 }, { 26, 1221, -1, -1, 0, 0 },
+    { 1210, 0, 1211, 0, 0, 0 }, { 75, 75, 1224, 1224, 0, 0 },
+    { 1659, 1659, 1224, 1224, 0, 0 }, { 1580, 1580, 1218, 1218, 0, 0 },
+};

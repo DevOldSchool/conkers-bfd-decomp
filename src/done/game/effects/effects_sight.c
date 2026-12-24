@@ -8,6 +8,57 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_beta_sight.md
  */
 
+typedef struct SightTwinColor {
+    f32 r;
+    f32 g;
+    f32 b;
+    f32 a;
+} SightTwinColor;
+
+/* The two sounds of the actor a beam hits, picked by SightBeamState.field94 (func_151C899C).
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s32 D_800AAC30[2] = { 23, 24 };
+
+/* A second run, after the unit's first literals in the ROM: the parameters of the five sight
+ * overlays that func_151C9F38 builds. One colour for all, then per sight two colours, depth, size
+ * and position, and two tables with one value for each display state (the second column when
+ * D_80082FA0 == 1); D_800AAD94 holds the reciprocals of the magnitudes in D_800AAD6C.
+ * func_151CB5FC reads row 3 and func_151CCF08 row 4 of the last two tables.
+ */
+const SightTwinColor D_800AAC80 = { 255.0f, 0.0f, 0.0f, 255.0f };
+const SightTwinColor D_800AAC90[5] = {
+    { 0.0f, 255.0f, 0.0f, 130.0f },
+    { 0.0f, 255.0f, 0.0f, 130.0f },
+    { 0.0f, 255.0f, 0.0f, 130.0f },
+    { 255.0f, 255.0f, 0.0f, 90.0f },
+    { 0.0f, 0.0f, 180.0f, 90.0f },
+};
+const SightTwinColor D_800AACE0[5] = {
+    { 0.0f, 255.0f, 0.0f, 65.0f },
+    { 0.0f, 255.0f, 0.0f, 65.0f },
+    { 0.0f, 255.0f, 0.0f, 65.0f },
+    { 255.0f, 0.0f, 0.0f, 65.0f },
+    { 0.0f, 0.0f, 180.0f, 65.0f },
+};
+const f32 D_800AAD30[5] = { 2.0f, 2.0f, 2.0f, 1.0f, 1.0f };
+const f32 D_800AAD44[5] = { 60.0f, 60.0f, 60.0f, 30.0f, 30.0f };
+const f32 D_800AAD58[5] = { -90.0f, -90.0f, -90.0f, 37.0f, 37.0f };
+const f32 D_800AAD6C[5][2] = {
+    { -50.0f, -62.0f },
+    { -38.0f, -46.5f },
+    { -38.0f, -46.0f },
+    { -25.0f, -31.0f },
+    { -25.0f, -31.0f },
+};
+const f32 D_800AAD94[5][2] = {
+    { 0.02f, 0.016129032f },
+    { 0.02631579f, 0.021505376f },
+    { 0.02631579f, 0.02173913f },
+    { 0.04f, 0.032258064f },
+    { 0.04f, 0.032258064f },
+};
+
 typedef struct Sight71Parameters {
     s16 position[3];
     u8 pad06[2];
@@ -1233,9 +1284,6 @@ void func_151C9ED4(void *arg0) {
     func_151494E0((void *)(s32)&sp24, 0x21);
     D_8008CD00 = 0;
 }
-typedef struct SightTwinColor {
-    f32 r, g, b, a;
-} SightTwinColor;
 
 typedef struct SightTwinPayload {
     struct108 *owner;
@@ -1277,9 +1325,6 @@ typedef struct SightTwinSpawn {
     f32 value_48, value_4C, value_50, value_54;
 } SightTwinSpawn;
 
-extern SightTwinColor D_800AAC80;
-extern SightTwinColor D_800AAC90[];
-extern SightTwinColor D_800AACE0[];
 
 void func_151C9F38(struct108 *arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     SightTwinSpawn spawn;
@@ -1919,8 +1964,8 @@ void func_151CB5FC(struct108 *arg0, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     payload.unk1C = 0.0f;
     spawn.x = 88.0f;
     spawn.y = 91.0f;
-    payload.unk18 = D_800AAD84[D_80082FA0 == 1];
-    payload.unk20 = D_800AADAC[D_80082FA0 == 1];
+    payload.unk18 = D_800AAD6C[3][D_80082FA0 == 1];
+    payload.unk20 = D_800AAD94[3][D_80082FA0 == 1];
     object = func_1515548C(&spawn, 5, 0, 0, 0x58, arg4, 0);
     if (object != NULL) {
         func_10022EC0(object + 1, &payload, 0x58);
@@ -2514,8 +2559,8 @@ void func_151CCF08(struct108 *arg0, u8 arg1, s8 arg2, u8 arg3) {
     payload.unk1C = 0.0f;
     payload.owner = arg0;
     payload.unk4 = 0.0f;
-    payload.unk18 = D_800AAD8C[D_80082FA0 == 1];
-    payload.unk20 = D_800AADB4[D_80082FA0 == 1];
+    payload.unk18 = D_800AAD6C[4][D_80082FA0 == 1];
+    payload.unk20 = D_800AAD94[4][D_80082FA0 == 1];
     payload.unk8 = 130.0f;
     // RULE-EXCEPTION: once-used copy, the reference merges both arms into $v0 and stores once (sb $v0,144(sp)); storing the select directly scores 745, an unused s32 740, through slot/side 20/417
     mode = (arg2 == -1) ? 0 : 4;

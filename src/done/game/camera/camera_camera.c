@@ -10,6 +10,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_beta_camera_rope_bee.md
  */
 
+/* Target distance and default height of each distance preset (Camera.distancePreset), which
+ * func_15124B18 reads. The presets in use are 1 to 3. That function turns preset 0 into 4 and then
+ * reads a fifth row, which is past this table: the two words there are the first two literals of
+ * this unit.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800A34B0[4][2] = { { 267.0f, 100.0f }, { 247.0f, 100.0f }, { 370.0f, 185.0f }, { 530.0f, 400.0f } };
+
 s32 func_150859AC(s16, s16);
 void func_15122C5C(struct108 *);
 void func_15123568(struct108 *);
@@ -1369,7 +1377,7 @@ void func_15126138(u8 *arg0) {
     func_15124C38(arg0, 0);
 }
 
-void func_15143134(f32 *, f32 *, s32);
+void func_15143134(const f32 *, f32 *, s32);
 
 void func_1512623C(u8 *arg0, u8 *arg1, s32 arg2, f32 *arg3, f32 *arg4,
                    f32 *arg5, s32 arg6) {

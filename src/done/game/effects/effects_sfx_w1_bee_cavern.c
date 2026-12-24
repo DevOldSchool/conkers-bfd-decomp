@@ -239,8 +239,8 @@ typedef struct BeeCavernParticles {
     s32 field40;
 } BeeCavernParticles;
 void func_1504715C(void *, void *);
-void func_1515080C(void *, s32 *, f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_1515080C(void *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 void func_15153F18(s16 *, void *, void *, u8, s32);
 
 void func_150BE494(void *arg0, u8 arg1, s32 arg2) {

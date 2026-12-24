@@ -88,7 +88,7 @@ typedef struct Game1CBE20ParticleConfig {
     f32 field_38;
 } Game1CBE20ParticleConfig;
 
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
+void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_1519EA78(Vec3i *arg0, u16 arg1, f32 arg2, u8 arg3,
                    s32 arg4) {
