@@ -42,7 +42,8 @@ typedef struct {
     f32 field_4;
     f32 field_8;
     u8 state;
-    u8 pad_D[0x27];
+    u8 pad_D[3];
+    u8 field_10[0x24];
     s8 field_34;
     u8 pad_35[3];
     s32 field_38;
@@ -135,7 +136,7 @@ s32 func_151745F0(f32 arg0, f32 arg1, f32 arg2, void *arg3, s8 arg4, s32 arg5) {
             entry->field_34 = arg4;
             entry->field_38 = arg5;
             if (arg3 != 0) {
-                *(Copy9 *)((u8 *)entry + 0x10) = *(Copy9 *)arg3;
+                *(Copy9 *)entry->field_10 = *(Copy9 *)arg3;
             }
             return 0;
         }

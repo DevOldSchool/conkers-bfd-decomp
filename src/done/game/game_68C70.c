@@ -104,12 +104,12 @@ void func_1503B840(Game68C70Status *arg0) {
     }
 }
 
-s32 func_1503B95C(s32 arg0, void *arg1) {
+s32 func_1503B95C(s32 arg0, Game68C70Leaf *arg1) {
     s32 temp_v0;
 
     temp_v0 = *(u8 *)((u8 *)&D_800CC5CB + (arg0 * 0x32C));
     if (temp_v0 & 2) {
-        *(s8 *)((u8 *)arg1 + 0x4E) = 0;
+        arg1->field_4E = 0;
         return 0;
     }
     if (temp_v0 & 1) {
@@ -117,7 +117,7 @@ s32 func_1503B95C(s32 arg0, void *arg1) {
     }
     return 1;
 }
-s32 func_1503B95C(s32, void *);
+s32 func_1503B95C(s32, struct Game68C70Leaf *);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 f32 func_15048360(f32);

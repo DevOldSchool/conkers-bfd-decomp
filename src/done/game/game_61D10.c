@@ -212,21 +212,21 @@ void func_15034EB4(void *arg0, s32 arg1, s32 arg2) {
     s32 temp_v1;
     void *temp_a2;
     void *tmp2;
-    u8 *tmp3;
+    f32 *tmp3;
     s16 *tmp4;
     void *temp_v0;
 
     if (D_800C3EF0 != 0) {
         tmp2 = arg0;
-        temp_v1 = *(s32 *)((u8 *)arg0 + 0x1D4);
-        tmp3 = (u8 *)tmp2 + 0x14C;
+        temp_v1 = (s32)((struct127 *)arg0)->jointMatrices;
+        tmp3 = &((struct127 *)tmp2)->xz_scale;
         temp_a2 = (void *)(((u32)arg1 << 6) + temp_v1);
         temp_v0 = (void *)(((u32)arg2 << 6) + temp_v1);
         tmp4 = &D_800C3EF0;
-        temp_fv0 = *(f32 *)tmp3 * ((f32) *tmp4 * 0.00076296274f);
-        *(f32 *)((u8 *)temp_a2 + 0x34) = (f32) (*(f32 *)((u8 *)temp_a2 + 0x34) - temp_fv0);
+        temp_fv0 = *tmp3 * ((f32) *tmp4 * 0.00076296274f);
+        ((f32 (*)[4])temp_a2)[3][1] = (f32) (((f32 (*)[4])temp_a2)[3][1] - temp_fv0);
         if (arg2 != -1) {
-            *(f32 *)((u8 *)temp_v0 + 0x34) = (f32) (*(f32 *)((u8 *)temp_v0 + 0x34) - temp_fv0);
+            ((f32 (*)[4])temp_v0)[3][1] = (f32) (((f32 (*)[4])temp_v0)[3][1] - temp_fv0);
         }
     }
 }

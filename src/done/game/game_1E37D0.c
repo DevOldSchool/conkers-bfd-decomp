@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E37D0.c
@@ -322,7 +323,7 @@ Gfx *func_151B6928(Game1B6420Actor *arg0, Gfx *arg1, s16 arg2) {
     s32 nextAlpha;
 
     if (arg0->count >= 2) {
-        func_151D5D60((u8 *)arg0 + 0x84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+        func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
             records = arg0->records;
             camera = func_15144B34(arg2);
@@ -461,12 +462,12 @@ Gfx *func_151B6928(Game1B6420Actor *arg0, Gfx *arg1, s16 arg2) {
     return arg1;
 }
 void func_151B70B4(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    void *target;
+    EffectOwner *target;
     s32 current;
     s32 value;
 
     target = arg0->data;
-    current = *(s32 *)target;
+    current = (s32)target->actor;
     if (arg2 == 0) {
         if (current == arg1->subject.address) {
             u16 *flags = &arg0->flags;
@@ -476,14 +477,14 @@ void func_151B70B4(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     } else if (arg2 == 0x2D) {
         value = arg1->subject.address;
-        if (value == *(s32 *)target) {
-            *(s32 *)target = arg1->unk_04.address;
-            *(u8 *)((u8 *)target + 4) = arg1->unk_09;
+        if ((s32)target->actor == value) {
+            target->actor = arg1->unk_04.actor;
+            target->actorKey = arg1->unk_09;
             return;
         }
-        if (arg1->unk_04.address == *(s32 *)target) {
-            *(s32 *)target = value;
-            *(u8 *)((u8 *)target + 4) = arg1->unk_08;
+        if ((s32)target->actor == arg1->unk_04.address) {
+            target->actor = (struct127 *)value;
+            target->actorKey = arg1->unk_08;
         }
     }
 }
@@ -726,19 +727,19 @@ typedef struct {
 } Game1E37D0State;
 
 s32 func_151B7678(TrailEffect *arg0, f32 *arg1) {
-    u8 *container;
-    void *temp_v1;
-    void *temp_a2;
+    Game1E37D0RingState *container;
+    EffectOwner *temp_v1;
+    struct127 *temp_a2;
 
     container = arg0->data;
-    temp_v1 = *(void **)(container + 4);
-    temp_a2 = *(void **)temp_v1;
-    if ((*(s32 *)temp_a2 == 0) || (*(u8 *)((u8 *)temp_v1 + 4) != *(u8 *)((u8 *)temp_a2 + 0x3B))) {
+    temp_v1 = (EffectOwner *)container->data;
+    temp_a2 = temp_v1->actor;
+    if ((temp_a2->interaction_state == 0) || (temp_a2->unique_id != temp_v1->actorKey)) {
         return 0;
     }
-    arg1[0] = *(f32 *)((u8 *)temp_a2 + 0x14);
-    arg1[1] = *(f32 *)((u8 *)temp_a2 + 0x18);
-    arg1[2] = *(f32 *)((u8 *)temp_a2 + 0x1C);
+    arg1[0] = temp_a2->x_position;
+    arg1[1] = temp_a2->y_position;
+    arg1[2] = temp_a2->z_position;
     return 1;
 }
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -925,7 +926,7 @@ Gfx *func_151B7C38(Game1E37D0RingObject *arg0, Gfx *arg1, s16 arg2) {
         return arg1;
     }
     entries = arg0->entries;
-    func_151D5D60((u8 *)arg0 + 0x84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return arg1;
     }
@@ -1039,11 +1040,11 @@ Gfx *func_151B7C38(Game1E37D0RingObject *arg0, Gfx *arg1, s16 arg2) {
 }
 
 void func_151B82CC(TrailEffect *arg0, s32 arg1, u8 arg2) {
-    u8 *state;
+    Game1E37D0RingState *state;
     void (*temp_v1)(void *, s32, u8);
 
     state = arg0->data;
-    temp_v1 = D_8008FB98[state[8]];
+    temp_v1 = D_8008FB98[state->selector];
     if (temp_v1 != 0) {
         temp_v1(arg0, arg1, arg2);
     }
@@ -1054,12 +1055,12 @@ void func_151B8318(void *arg0, void *arg1, u8 arg2) {
     void *temp_v1;
     s32 value;
 
-    state = *(u8 **)((u8 *)arg0 + 0x98);
-    temp_v1 = *(void **)(state + 4);
+    state = ((TrailEffect *)arg0)->data;
+    temp_v1 = ((Game1E37D0RingState *)state)->data;
     if (arg2 == 0) {
-        value = *(s32 *)arg1;
-        if ((value == *(s32 *)temp_v1) ||
-            (*(u8 *)((u8 *)temp_v1 + 4) == *(u8 *)((u8 *)arg1 + 4))) {
+        value = ((EffectEvent *)arg1)->subject.address;
+        if ((value == (s32)((EffectOwner *)temp_v1)->actor) ||
+            (((EffectEvent *)arg1)->unk_04.key == ((EffectOwner *)temp_v1)->actorKey)) {
             func_1516972C(arg0);
         }
     }

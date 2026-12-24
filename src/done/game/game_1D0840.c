@@ -6,6 +6,7 @@
 #include "game_view.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D0840.c
@@ -240,7 +241,7 @@ s32 func_151A361C(Game1D0840TimedObject *arg0) {
     }
     return 1;
 }
-void func_151A4E9C(void *);
+void func_151A4E9C(TrailEffect *);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 
@@ -279,7 +280,7 @@ s32 func_151A37C0(Game1D0840TimedObject *object) {
         Game1D0840TimedEffect *effect;
         Game1D0840LaunchPacket params;
 
-        func_151A4E9C(object);
+        func_151A4E9C((TrailEffect *)object);
         func_10022EC0(&params, state, 0x30);
         effect = func_151491F4(0x12C, -1, 0xA, 0, 5, 0x30, object->fieldC, 0);
         if (effect != NULL) {
@@ -784,7 +785,7 @@ typedef struct Game1D0840EffectPacket {
 
 void func_151A499C(struct127 *arg0, u8 arg1) {
     Game1D0840EffectPacket packet;
-    u8 *temp_v0;
+    TimedEffect *temp_v0;
 
     packet.field_0 = arg0;
     packet.field_4 = arg0->unique_id;
@@ -796,7 +797,7 @@ void func_151A499C(struct127 *arg0, u8 arg1) {
     packet.field_1C = 0.0f;
     temp_v0 = func_151491F4(0x12C, -1, 5, 0, 1, 0x20, (s32) arg1, 0);
     if (temp_v0 != 0) {
-        func_10022EC0((void *)(temp_v0 + 0x28), &packet, 0x20);
+        func_10022EC0(temp_v0 + 1, &packet, 0x20);
     }
 }
 typedef struct Game1D0840BurstPacket {
@@ -849,22 +850,22 @@ typedef struct Game1D0840BurstPacket {
 void func_15143134(const f32 *, f32 *, s32);
 void func_15153634(Game1D0840BurstPacket *, u8, u8, s32);
 
-void func_151A4A38(u8 *object) {
+void func_151A4A38(TimedEffect *object) {
     Game1D0840EffectPacket *state;
     Vec3f position;
     Game1D0840BurstPacket packet;
     s16 angle;
 
-    state = (Game1D0840EffectPacket *) (object + 0x28);
-    if ((*(s32 *) *(void **) (object + 0x28) == 0) ||
-        (*(s32 *) state->field_0 == 8) ||
-        (state->field_4 != ((u8 *) state->field_0)[0x3B])) {
-        *(s16 *) (object + 0xE) = -1;
-        object[0xD] |= 1;
+    state = (Game1D0840EffectPacket *)(object + 1);
+    if (((struct127 *)((Game1D0840EffectPacket *)(object + 1))->field_0)->interaction_state == 0 ||
+        (((struct127 *) state->field_0)->interaction_state == 8) ||
+        (((struct127 *) state->field_0)->unique_id != state->field_4)) {
+        object->timer = -1;
+        object->flags |= 1;
         return;
     }
     if ((*(void **) (((u8 *) state->field_0) + 0x1D4) != 0) &&
-        ((((u8 *) state->field_0)[0x74] & 0xF) != 0xF)) {
+        ((((struct127 *) state->field_0)->hiddenViews & 0xF) != 0xF)) {
         state->field_C += state->field_8 * D_800BE9A4;
         if (state->field_C > 1.0f) {
             angle = (*(u16 *) (((u8 *) state->field_0) + 0x76) >> 8) - 0x40;
@@ -919,7 +920,7 @@ void func_151A4A38(u8 *object) {
             packet.field25 = 0xFF;
             packet.field60 = -1;
             packet.field61 = -1;
-            func_15153634(&packet, 0xFF, object[0xC], object[1]);
+            func_15153634(&packet, 0xFF, object->unk_0C, object->link.group);
         }
     }
 }
@@ -1001,12 +1002,12 @@ s32 func_151A4E34(Game1D0840TransformRequest *arg0, f32 *arg1) {
     func_15143134(arg0->input, arg1, (s32)temp_v1 + (arg0->transformIndex << 6));
     return 1;
 }
-void func_151A4E9C(void *arg0) {
+void func_151A4E9C(TrailEffect *arg0) {
     u8 *temp_v0;
 
-    temp_v0 = *(u8 **)((u8 *)arg0 + 0x98);
-    *(s8 *)((u8 *)arg0 + 0x30) = 0;
-    *(u16 *)((u8 *)arg0 + 0x1E) = (u16) (*(u16 *)((u8 *)arg0 + 0x1E) & 0xFFFD);
+    temp_v0 = arg0->data;
+    arg0->unk_30 = 0;
+    arg0->flags = (u16)(arg0->flags & 0xFFFD);
     temp_v0[0x30] |= 1;
     temp_v0[0x30] |= 4;
 }
@@ -1027,7 +1028,7 @@ typedef struct {
     u8 id;
 } Game1D0840Link;
 
-typedef struct {
+typedef struct Game1D0840LinkState {
     u8 pad_0[0xC];
     u8 unk_C;
     u8 unk_D;
@@ -1059,12 +1060,12 @@ void func_151A4ECC(Game1D0840LinkState *arg0) {
         arg0->unk_D |= 1;
     }
 }
-typedef struct {
+typedef struct Game1D0840Data {
     s32 field_0;
     u8 field_4;
 } Game1D0840Data;
 
-typedef struct {
+typedef struct Game1D0840State {
     u8 pad_0[0x28];
     Game1D0840Data field_28;
 } Game1D0840State;

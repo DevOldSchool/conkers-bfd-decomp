@@ -1,6 +1,8 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
+#include "game_objects.h"
 
 /*
  * Reviewed source unit: src/game/game_17CAF0.c
@@ -16,14 +18,23 @@ f32 func_15144A74(Vec3f *, Vec3f *);                  /* extern */
 s32 func_15144E80(void *, void *, void *, void *);  /* extern */
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);      /* extern */
 
+typedef struct Game17CAF0Plane {
+    u8 flags;               // 1: the normal has its length, 2: the tangents are made, 4: they have length 1
+    u8 unk_01[3];
+    Vec3f normal;           // of length 1000
+    Vec3f tangent0;
+    Vec3f tangent1;
+    f32 spread;
+} Game17CAF0Plane;
+
 void func_1514F640(s32 arg0, u8 *arg1) {
 
-    *(s8 *)((u8 *)arg1 + 0) = 2;
-    *(f32 *)((u8 *)arg1 + 0x28) = (f32) *(f32 *)(arg0 + 0x20);
-    if ((func_15144E80((void *)(arg0 + 0xC), arg1 + 0x10, arg1 + 0x1C, (arg1 + 4)) != 0) && (func_15144A74((arg1 + 4), (void *)arg0) < 0.0f)) {
-        *(f32 *)((u8 *)arg1 + 4) = (f32) -*(f32 *)((u8 *)arg1 + 4);
-        *(f32 *)((u8 *)arg1 + 8) = (f32) -*(f32 *)((u8 *)arg1 + 8);
-        *(f32 *)((u8 *)arg1 + 0xC) = (f32) -*(f32 *)((u8 *)arg1 + 0xC);
+    ((Game17CAF0Plane *)arg1)->flags = 2;
+    ((Game17CAF0Plane *)arg1)->spread = (f32) ((ParticleSurfaceEmitter *)arg0)->spread;
+    if ((func_15144E80(&((ParticleSurfaceEmitter *)arg0)->triangle, &((Game17CAF0Plane *)arg1)->tangent0, &((Game17CAF0Plane *)arg1)->tangent1, &((Game17CAF0Plane *)arg1)->normal) != 0) && (func_15144A74(&((Game17CAF0Plane *)arg1)->normal, &((ParticleSurfaceEmitter *)arg0)->axis) < 0.0f)) {
+        ((Game17CAF0Plane *)arg1)->normal.x = (f32) -((Game17CAF0Plane *)arg1)->normal.x;
+        ((Game17CAF0Plane *)arg1)->normal.y = (f32) -((Game17CAF0Plane *)arg1)->normal.y;
+        ((Game17CAF0Plane *)arg1)->normal.z = (f32) -((Game17CAF0Plane *)arg1)->normal.z;
     }
 }
 s32 func_15146078(void *, void *, void *);
@@ -34,36 +45,36 @@ s32 func_1514F6E8(void *arg0) {
     f32 *temp_a0_3;
     s32 var_v0;
 
-    var_v0 = *(u8 *)arg0;
-    temp_a0 = (f32 *)((u8 *)arg0 + 4);
+    var_v0 = ((Game17CAF0Plane *)arg0)->flags;
+    temp_a0 = &((Game17CAF0Plane *)arg0)->normal.x;
     if (!(var_v0 & 1)) {
         if (func_15145128(temp_a0, temp_a0, 0, 0) == 0) {
             return 0;
         }
-        *(u8 *)arg0 |= 1;
-        *(f32 *)((u8 *)arg0 + 4) *= 1000.0f;
-        var_v0 = *(u8 *)arg0;
-        *(f32 *)((u8 *)arg0 + 8) *= 1000.0f;
-        *(f32 *)((u8 *)arg0 + 0xC) *= 1000.0f;
+        ((Game17CAF0Plane *)arg0)->flags |= 1;
+        ((Game17CAF0Plane *)arg0)->normal.x *= 1000.0f;
+        var_v0 = ((Game17CAF0Plane *)arg0)->flags;
+        ((Game17CAF0Plane *)arg0)->normal.y *= 1000.0f;
+        ((Game17CAF0Plane *)arg0)->normal.z *= 1000.0f;
     }
     if (!(var_v0 & 2)) {
-        if ((var_v0 = func_15146078((u8 *)arg0 + 4, (u8 *)arg0 + 0x10,
-                          (u8 *)arg0 + 0x1C)) == 0) {
+        if ((var_v0 = func_15146078(&((Game17CAF0Plane *)arg0)->normal, &((Game17CAF0Plane *)arg0)->tangent0,
+                          &((Game17CAF0Plane *)arg0)->tangent1)) == 0) {
             return 0;
         }
-        *(u8 *)arg0 |= 6;
-        var_v0 = *(u8 *)arg0;
+        ((Game17CAF0Plane *)arg0)->flags |= 6;
+        var_v0 = ((Game17CAF0Plane *)arg0)->flags;
     }
-    temp_a0_2 = (f32 *)((u8 *)arg0 + 0x10);
+    temp_a0_2 = &((Game17CAF0Plane *)arg0)->tangent0.x;
     if (!(var_v0 & 4)) {
         if (func_15145128(temp_a0_2, temp_a0_2, 0, 0) == 0) {
             return 0;
         }
-        temp_a0_3 = (f32 *)((u8 *)arg0 + 0x1C);
+        temp_a0_3 = &((Game17CAF0Plane *)arg0)->tangent1.x;
         if (func_15145128(temp_a0_3, temp_a0_3, 0, 0) == 0) {
             return 0;
         }
-        *(u8 *)arg0 |= 4;
+        ((Game17CAF0Plane *)arg0)->flags |= 4;
     }
     return 1;
 }
@@ -209,7 +220,7 @@ void func_1514FCE8(s16 *arg0, u8 arg1, s32 arg2) {
     }
 }
 void func_1514F640(s32, u8 *);
-typedef struct {
+typedef struct Game17CAF0ParticleConfig {
     Vec3f position;
     s16 countBase;
     s16 countRange;
@@ -618,7 +629,7 @@ void func_15150F90(ParticleBurstConfig *arg0, u8 arg1, u8 arg2, s32 arg3) {
         } while (count != 0);
     }
 }
-typedef struct {
+typedef struct Game1511FCConfig {
     s16 countBase;
     s16 countRange;
     Vec3f position;
@@ -785,7 +796,7 @@ typedef struct {
     s16 field1C, field1E;
 } Game151A38Motion;
 
-typedef struct {
+typedef struct Game151670Config {
     Vec3f position;
     Vec3f normal;
     s16 triangle[9];
@@ -865,7 +876,7 @@ void func_15151670(Game151670Config *arg0, u8 arg1, s32 arg2) {
     }
 }
 
-typedef struct {
+typedef struct Game151A38Config {
     Vec3f position;
     f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
@@ -1123,14 +1134,14 @@ void func_15152190(Game152190Config *arg0, const s32 *arg1, const f32 *arg2, u32
     }
 }
 
-typedef struct {
+typedef struct Game17CAF0Color {
     u8 red;
     u8 green;
     u8 blue;
     u8 alpha;
 } Game17CAF0Color;
 
-typedef struct {
+typedef struct Game152520Config {
     s32 countBase, countRange;
     Vec3f position;
     s16 yawBase, yawRange, pitchBase, pitchRange;
@@ -1230,7 +1241,7 @@ void func_15152520(Game152520Config *arg0, u8 arg1, s32 arg2) {
     }
 }
 
-typedef struct {
+typedef struct Game152874Config {
     s32 countBase, countRange;
     Vec3f position;
     s16 angleBase, angleRange, pitchBase, pitchRange;
@@ -1307,7 +1318,7 @@ void func_15152ABC(Game17CAF0Color *arg0) {
     arg0->green = locals.color[1];
     arg0->blue = locals.color[2];
 }
-typedef struct {
+typedef struct Game152B38Config {
     s32 countBase, countRange;
     Vec3f position;
     f32 sizeBase, sizeRange, spreadBase, spreadRange, speedBase, speedRange;
@@ -1399,7 +1410,7 @@ void func_15152B38(Game152B38Config *arg0, u8 arg1, s32 arg2) {
         } while (count != 0);
     }
 }
-typedef struct {
+typedef struct Game152F70Config {
     Vec3f position;
     f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
@@ -1481,7 +1492,7 @@ void func_15152F70(Game152F70Config *arg0, u8 arg1) {
         } while (count != 0);
     }
 }
-typedef struct {
+typedef struct Game153298Config {
     Vec3f position;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
     f32 speedBase, speedRange;
@@ -1564,7 +1575,7 @@ void func_15153298(Game153298Config *arg0, u8 arg1, s32 arg2) {
         } while (count != 0);
     }
 }
-typedef struct {
+typedef struct Game153634Config {
     s16 countBase, countRange;
     u8 kind, pad05;
     u16 variant;
@@ -1616,7 +1627,7 @@ void func_15153634(Game153634Config *arg0, u8 arg1, u8 arg2, s32 arg3) {
     s16 yaw;
     s16 pitch;
     s32 count;
-    u8 *result;
+    SpriteEffect *result;
 
     count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
     extra = arg0->extra;
@@ -1665,13 +1676,13 @@ void func_15153634(Game153634Config *arg0, u8 arg1, u8 arg2, s32 arg3) {
             packet.colors[7] = (func_150ADA20() % (u32) (arg0->alphaRange + 1)) + arg0->alphaBase;
             result = func_15130280(&packet, arg0->spawnKind, NULL, 4, arg2, arg3);
             if (result != NULL) {
-                func_10022EC0((u8 *) result + 0xA8, &extra, 4U);
+                func_10022EC0(result + 1, &extra, 4U);
             }
             count -= 1;
         } while (count != 0);
     }
 }
-typedef struct {
+typedef struct Game1539B4Config {
     s16 countBase, countRange;
     Vec3f position;
     s16 yawBase, pitchBase, yawRange, pitchRange;
@@ -1744,7 +1755,7 @@ void func_151539B4(Game1539B4Config *arg0, u8 arg1) {
     }
 }
 void func_1514F640(s32, u8 *);
-typedef struct {
+typedef struct Game153CCCConfig {
     Vec3f position;
     f32 magnitudeBase, magnitudeRange;
     f32 scaleBase, scaleRange;
@@ -2000,7 +2011,7 @@ void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
 void *func_15154884(Vec3f *arg0, f32 arg1, f32 arg2,
                     f32 arg3, u8 arg4, s32 arg5) {
-    u8 *result;
+    ModelEffect *result;
     Game154884Descriptor descriptor;
     f32 payload[5];
     f32 random;
@@ -2054,7 +2065,7 @@ void *func_15154884(Vec3f *arg0, f32 arg1, f32 arg2,
     descriptor.field54 = 0x12C;
     result = func_15132A4C(&descriptor, 0, 0, 0x14, arg4, arg5);
     if (result != 0) {
-        func_10022EC0((u8 *) result + 0x170, payload, 0x14);
+        func_10022EC0(result + 1, payload, 0x14);
     }
     return result;
 }

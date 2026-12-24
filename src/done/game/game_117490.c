@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_117490.c
@@ -70,8 +71,8 @@ s32 func_150E9FE0(struct127 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     }
     return result;
 }
-s32 func_150EA10C(u8 *arg0) {
-    *(s32 *)(arg0 + 0x80) = 0;
+s32 func_150EA10C(BloodSprayEffect *arg0) {
+    *(s32 *)(arg0 + 1) = 0;
     return 1;
 }
 typedef struct {
@@ -101,11 +102,11 @@ typedef struct {
 void *func_151303BC(s32, u8, s32);
 f32 func_150ADA68(void);
 
-typedef struct { u8 pad[0x74]; f32 scale; } Game117490Owner;
+typedef struct Game117490Owner { u8 pad[0x74]; f32 scale; } Game117490Owner;
 void func_150EA11C(Vec3f *arg0, Vec3f *arg1,
                    s32 arg2, s32 arg3, f32 arg4, Game117490Owner *arg5) {
     Game117490Particle particle;
-    void *result;
+    SpriteEffect *result;
     Game117490Extra extra;
 
     particle.mode = 0x2F;
@@ -163,6 +164,6 @@ void func_150EA11C(Vec3f *arg0, Vec3f *arg1,
     particle.field54 = (func_150ADA68() * 70.0f + 73.0f) * 0.001f;
     result = func_151303BC((s32)&particle, 2U, 0x28);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0xA8, &extra, 0x28U);
+        func_10022EC0(result + 1, &extra, 0x28U);
     }
 }

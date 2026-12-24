@@ -2,6 +2,7 @@
 #include "game_vec.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_E7380.c
@@ -209,16 +210,21 @@ s32 func_150BA37C(void *arg0) {
     *(f32 *)((u8 *)arg0 + 0x44) += *(f32 *)((u8 *)arg0 + 0x120) * D_800BE9A4;
     return 1;
 }
+typedef struct GameE7380Payload {
+    u8 unk_00[0x14];
+    f32 unk_14;             // the height at which the falling beam ends; it fades out on the way
+} GameE7380Payload;
+
 s32 func_150BA424(void *arg0) {
     f32 temp_fv0;
     s32 var_v0;
     s32 var_v1;
 
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x38) - *(f32 *)((u8 *)arg0 + 0x124);
+    temp_fv0 = ((BeamEffect *)arg0)->position.y - ((GameE7380Payload *)((BeamEffect *)arg0 + 1))->unk_14;
     if (temp_fv0 < 0.0f) {
         return 0;
     }
-    var_v0 = *(s16 *)((u8 *)arg0 + 0x1C);
+    var_v0 = ((BeamEffect *)arg0)->timer;
     var_v0 *= 0x10;
     if (var_v0 >= 0x100) {
         var_v0 = 0xFF;
@@ -228,11 +234,11 @@ s32 func_150BA424(void *arg0) {
         var_v1 = 0xFF;
     }
     if (var_v1 < var_v0) {
-        *(s8 *)((u8 *)arg0 + 0x5C) = var_v1;
+        ((BeamEffect *)arg0)->alpha = var_v1;
     } else {
-        *(s8 *)((u8 *)arg0 + 0x5C) = var_v0;
+        ((BeamEffect *)arg0)->alpha = var_v0;
     }
-    if ((s32) (u8) *(s8 *)((u8 *)arg0 + 0x5C) < 0) {
+    if ((s32) (u8) ((BeamEffect *)arg0)->alpha < 0) {
         return 0;
     }
     return 1;

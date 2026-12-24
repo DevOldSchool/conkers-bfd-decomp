@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_124920.c
@@ -21,7 +22,7 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
                    f32 arg7, f32 arg8, u8 *arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13,
                    s32 arg14, s8 arg15, s32 arg16, u8 arg17, u8 arg18, s32 arg19) {
     u8 packet[0x130];
-    void *result;
+    ModelEffect *result;
     Vec3f sourceDir;
     u8 useSource;
     Vec3f targetDir;
@@ -108,7 +109,7 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
     }
     result = func_1513264C(packet, 0, 0, 0, 0xB4, arg18, arg19);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x170, packet + 0x7C, 0xB4);
+        func_10022EC0(result + 1, packet + 0x7C, 0xB4);
     }
 }
 typedef struct Game1F1F60Hit {
@@ -309,13 +310,13 @@ f32 func_15047D60(f32);
 f32 func_15144B68(f32);                     /* extern */
 
 s32 func_150F7E20(u8 *arg0) {
-    f32 *state = (f32 *)(arg0 + 0x110);
+    f32 *state = (f32 *)((BeamEffect *)arg0 + 1);
     f32 value;
 
-    *(s8 *)(arg0 + 0x5C) = (u32)(*(f32 *)(arg0 + 0x128) * 6.4814816f);
+    ((BeamEffect *)arg0)->alpha = (u32)(((f32 *)((BeamEffect *)arg0 + 1))[6] * 6.4814816f);
     value = state[9] + state[10] * func_15047D60(state[7]);
-    *(f32 *)(arg0 + 0x30) = value;
-    *(f32 *)(arg0 + 0x2C) = value;
+    ((BeamEffect *)arg0)->height = value;
+    ((BeamEffect *)arg0)->width = value;
     state[7] = func_15144B68(state[8] * D_800BE9A4 + state[7]);
     state[6] -= D_800BE9A4;
     if (state[6] < 0.0f) {
@@ -346,7 +347,7 @@ void *func_10022EC0(void *, const void *, u32);
 
 void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     u8 packet[0x90];
-    void *result;
+    ModelEffect *result;
 
     *(void **)(packet + 0x7C) = arg0;
     *(f32 *)(packet + 0x80) = arg0[0];
@@ -393,7 +394,7 @@ void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     *(s32 *)(packet + 0x78) = 0;
     result = func_1513264C(packet, 3, 0xFF, 0, 0xB4, arg2, arg3);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x170, packet + 0x7C, 0x14);
+        func_10022EC0(result + 1, packet + 0x7C, 0x14);
     }
 }
 typedef struct GameF81BCTrail {

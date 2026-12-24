@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_E8710.c
@@ -18,33 +19,28 @@ s32 func_150BB260(f32 *arg0, s32 arg1) {
     }
     return 1;
 }
-typedef struct {
-    u8 pad000[0x18];
-    s32 field18;
-    s16 field1C;
-    u8 pad01E[0x81 - 0x1E];
-    u8 field81;
-    u8 pad082[0xB0 - 0x82];
-    s16 fieldB0;
-    s16 fieldB2;
-} Func150BB408State;
+/* The payload that func_150BB408 and func_150BB450 keep behind a QuadEffect. */
+typedef struct GameE8710Fade {
+    s16 time;               // once the timer is below this, alpha is at most timer * rate
+    s16 rate;
+} GameE8710Fade;
 
-void func_150BB408(Func150BB408State *arg0) {
-    arg0->field18 |= 1;
-    arg0->field1C = 0x32;
-    arg0->fieldB0 = arg0->field1C;
-    arg0->fieldB2 = 5;
-    func_1513F6C0(arg0, 6, arg0->field81);
+void func_150BB408(QuadEffect *arg0) {
+    arg0->flags |= 1;
+    arg0->timer = 0x32;
+    ((GameE8710Fade *)(arg0 + 1))->time = arg0->timer;
+    ((GameE8710Fade *)(arg0 + 1))->rate = 5;
+    func_1513F6C0(arg0, 6, arg0->expiredCallback);
 }
-s32 func_150BB450(Func150BB408State *arg0) {
+s32 func_150BB450(QuadEffect *arg0) {
     s16 temp_lo;
     s16 temp_v0;
 
-    temp_v0 = arg0->field1C;
-    if (temp_v0 < arg0->fieldB0) {
-        temp_lo = temp_v0 * arg0->fieldB2;
-        if (temp_lo < (s32)((u8 *)arg0)[0x28]) {
-            ((u8 *)arg0)[0x28] = (u8)temp_lo;
+    temp_v0 = arg0->timer;
+    if (temp_v0 < ((GameE8710Fade *)(arg0 + 1))->time) {
+        temp_lo = temp_v0 * ((GameE8710Fade *)(arg0 + 1))->rate;
+        if (temp_lo < (s32)arg0->alpha) {
+            arg0->alpha = (u8)temp_lo;
         }
     }
     return 1;

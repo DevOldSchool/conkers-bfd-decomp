@@ -1,61 +1,59 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_11CC60.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-void func_150EF7B0(void *arg0) {
-    void **var_s1;
-    void **base;
-    s32 var_s0;
+/* The payload of a beam that owns other effects. */
+typedef struct Game11CC60Children {
+    u8 unk_00[0x1C];
+    void *unk_1C[2];
+    void *unk_24;
+    void *unk_28;
+    void *unk_2C;
+} Game11CC60Children;
 
-    var_s0 = 0;
-    base = (void **)((u8 *)arg0 + 0x110);
-    var_s1 = base;
-    do {
-        if (var_s1[7] != 0) {
-            func_1516972C(var_s1[7]);
+void func_150EF7B0(BeamEffect *arg0) {
+    Game11CC60Children *children = (Game11CC60Children *)(arg0 + 1);
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (children->unk_1C[i] != NULL) {
+            func_1516972C(children->unk_1C[i]);
         }
-        var_s0 += 4;
-        var_s1 = (void **)((u8 *)var_s1 + 4);
-    } while (var_s0 != 8);
-    if (base[9] != 0) {
-        func_1516972C(base[9]);
     }
-    if (base[10] != 0) {
-        func_1516972C(base[10]);
+    if (children->unk_24 != NULL) {
+        func_1516972C(children->unk_24);
     }
-    if (base[11] != 0) {
-        func_1516972C(base[11]);
+    if (children->unk_28 != NULL) {
+        func_1516972C(children->unk_28);
+    }
+    if (children->unk_2C != NULL) {
+        func_1516972C(children->unk_2C);
     }
     func_1513CA6C(arg0);
 }
-void func_150EF860(void *arg0) {
-    void **var_s1;
-    void **base;
-    s32 var_s0;
+void func_150EF860(BeamEffect *arg0) {
+    Game11CC60Children *children = (Game11CC60Children *)(arg0 + 1);
+    s32 i;
 
-    var_s0 = 0;
-    base = (void **)((u8 *)arg0 + 0x110);
-    var_s1 = base;
-    do {
-        if (var_s1[7] != 0) {
-            func_1516979C(var_s1[7]);
+    for (i = 0; i < 2; i++) {
+        if (children->unk_1C[i] != NULL) {
+            func_1516979C(children->unk_1C[i]);
         }
-        var_s0 += 4;
-        var_s1 = (void **)((u8 *)var_s1 + 4);
-    } while (var_s0 != 8);
-    if (base[9] != 0) {
-        func_1516979C(base[9]);
     }
-    if (base[10] != 0) {
-        func_1516979C(base[10]);
+    if (children->unk_24 != NULL) {
+        func_1516979C(children->unk_24);
     }
-    if (base[11] != 0) {
-        func_1516979C(base[11]);
+    if (children->unk_28 != NULL) {
+        func_1516979C(children->unk_28);
+    }
+    if (children->unk_2C != NULL) {
+        func_1516979C(children->unk_2C);
     }
     func_1513CAA0(arg0);
 }

@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_E8090.c
@@ -40,24 +41,24 @@ s32 func_1518ABD0(void *, void *, u8);
  */
 void *D_80088750 = NULL;
 
-void func_150BABE0(u8 *arg0, u8 arg1, u8 arg2) {
+void func_150BABE0(struct127 *arg0, u8 arg1, u8 arg2) {
     f32 position[3];
     s32 type;
     s32 angle;
     Game71820Hit hit;
     f32 probe[3];
     GameBABE0Packet packet;
-    void *created;
+    QuadEffect *created;
     f32 scale;
 
     angle = (s32)(D_800DBFF0[D_80082FA4].viewYaw * 0.7111111f);
     if (arg0 == NULL) {
         return;
     }
-    if (*(s32 *)arg0 == 0 || *(s32 *)arg0 == 8) {
+    if (arg0->interaction_state == 0 || arg0->interaction_state == 8) {
         return;
     }
-    if (*(s32 *)(arg0 + 0x1D4) == 0) {
+    if ((s32)arg0->jointMatrices == 0) {
         return;
     }
     switch (arg1) {
@@ -68,8 +69,8 @@ void func_150BABE0(u8 *arg0, u8 arg1, u8 arg2) {
         type = 0x1A;
         break;
     }
-    func_15142314((void *)*(s32 *)(arg0 + 0x1D4), type, position);
-    position[1] = *(f32 *)(arg0 + 0x180);
+    func_15142314((void *)(s32)arg0->jointMatrices, type, position);
+    position[1] = arg0->groundY;
     func_15143E94(5, 0x4022);
     func_15165F80(-1, (s32)position[0], (s32)(position[1] + 6.0f),
                  (s32)position[2], 0x19, 0x12, 0, arg2, 1);
@@ -144,7 +145,7 @@ s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
                   s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
     f32 scale;
     f32 horizontal;
-    void *created;
+    SpriteEffect *created;
     GameBAFECPacket packet;
     f32 speed;
     f32 extra;
@@ -205,7 +206,7 @@ s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     extra = 0.95f;
     created = func_15130374((s32)&packet, 0, 4, arg14, 1);
     if (created != NULL) {
-        func_10022EC0((u8 *)created + 0xA8, &extra, 4);
+        func_10022EC0(created + 1, &extra, 4);
     }
     return 1;
 }

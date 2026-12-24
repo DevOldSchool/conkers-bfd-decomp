@@ -288,9 +288,11 @@ Game157840Record D_80089590[] = {
 f32 D_800895B0 = 0.0f;
 typedef struct Game1512B730Slot {
     u8 state;
-    u8 pad01[3];
+    u8 unk_01;              // 0 when value grows
+    u8 unk_02;              // unk_01 of the last call
+    u8 pad03;
     s32 value;
-    u8 pad08[4];
+    s32 unk_08;
 } Game1512B730Slot;
 
 typedef struct Game1512B730Entry {
@@ -556,25 +558,25 @@ s32 func_1512B53C(struct108 *arg0) {
     return 0;
 }
 void func_1512B5FC(void *arg0, s32 arg1, s32 arg2) {
-    *(u8 *)((u8 *)arg0 + 2) = (u8) *(u8 *)((u8 *)arg0 + 1);
-    if (*(s32 *)((u8 *)arg0 + 4) < arg1) {
-        *(u8 *)((u8 *)arg0 + 1) = 0U;
+    ((Game1512B730Slot *)arg0)->unk_02 = ((Game1512B730Slot *)arg0)->unk_01;
+    if (((Game1512B730Slot *)arg0)->value < arg1) {
+        ((Game1512B730Slot *)arg0)->unk_01 = 0U;
     } else {
-        *(u8 *)((u8 *)arg0 + 1) = 1U;
+        ((Game1512B730Slot *)arg0)->unk_01 = 1U;
     }
-    *(s32 *)((u8 *)arg0 + 8) = arg2;
-    *(s32 *)((u8 *)arg0 + 4) = arg1;
+    ((Game1512B730Slot *)arg0)->unk_08 = arg2;
+    ((Game1512B730Slot *)arg0)->value = arg1;
 }
 
 s32 func_1512B630(void *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s16 var_v0;
 
     if (arg5 == 0) {
-        var_v0 = *(s16 *)(D_800DC204 + (*(s16 *)((u8 *)arg0 + 0x1B4) << 3) + (*(u8 *)((u8 *)arg0 + 0x23D) << 5));
+        var_v0 = *(s16 *)((((Game157840Owner *)arg0)->unk_23D << 5) + (D_800DC204 + (((Game157840Owner *)arg0)->unk_1B4 << 3)));
     } else {
-        var_v0 = *(s16 *)(D_800DC206 + (*(s16 *)((u8 *)arg0 + 0x1B4) << 3) + (*(u8 *)((u8 *)arg0 + 0x23D) << 5));
+        var_v0 = *(s16 *)((((Game157840Owner *)arg0)->unk_23D << 5) + (D_800DC206 + (((Game157840Owner *)arg0)->unk_1B4 << 3)));
     }
-    if (*(s32 *)((u8 *)arg0 + 0x84) & 0x8000) {
+    if (((Game157840Owner *)arg0)->unk_084 & 0x8000) {
         var_v0 *= 2;
     }
     if ((var_v0 < arg2) && (arg3 < arg4)) {
@@ -589,7 +591,7 @@ s32 func_1512B630(void *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) 
     }
     arg1[1] = 0;
     arg1[0] = 0;
-    *(u32 *)(arg1 + 8) = 0xFFFC;
+    ((Game1512B730Slot *)arg1)->unk_08 = 0xFFFC;
     return 0;
 }
 

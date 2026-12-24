@@ -1,5 +1,6 @@
 #include "types.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_FEFF0.c
@@ -16,12 +17,12 @@ s32 func_1509BE40(s32, s32, s32, ...);
 void func_151467A4(f32 *, f32, f32 *, f32, f32, f32, f32, f32 *);
 void func_1515D4D4(s32, s32, s32, u8);
 
-void func_150D1B40(void *arg0) {
+void func_150D1B40(TimedEffect *arg0) {
     f32 *sp28;
 
-    sp28 = (f32 *)((u8 *)arg0 + 0x28);
-    func_151467A4((f32 *)((u8 *)arg0 + 0x30), 10.0f,
-                  (f32 *)((u8 *)arg0 + 0x2C), 86.0f,
+    sp28 = (f32 *)(arg0 + 1);
+    func_151467A4((f32 *)(arg0 + 1) + 2, 10.0f,
+                  (f32 *)(arg0 + 1) + 1, 86.0f,
                   170.0f, 255.0f, 0.2489f, sp28);
     func_1515D4D4((s32) *sp28, D_800DCD20[1], D_800DCD20[2], 0);
 }

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1CE2F0.c
@@ -316,7 +317,7 @@ void func_151A175C(u8 *arg0) {
 }
 
 void func_151A18DC(void *arg0) {
-    u8 *result;
+    TimedEffect *result;
     struct {
         Vec3f header;
         f32 value40;
@@ -340,7 +341,7 @@ void func_151A18DC(void *arg0) {
                            0x20, *(u8 *)((u8 *)arg0 + 0xC),
                            *(u8 *)((u8 *)arg0 + 1));
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &packet, 0x20);
+        func_10022EC0(result + 1, &packet, 0x20);
     }
 }
 void func_151A1998(Game1CE2F0SparkOwner *arg0) {
@@ -426,20 +427,20 @@ void func_151A1E34(u8 *arg0) {
     s16 t;
     Game1CE2F0RampSet *p;
 
-    p = (Game1CE2F0RampSet *)(arg0 + 0x50);
-    t = *(s16 *)(arg0 + 0x38);
+    p = (Game1CE2F0RampSet *)((Game1944C0MovingEffect *)arg0 + 1);
+    t = ((Game1944C0MovingEffect *)arg0)->lifetime;
 
     if (p->a.lim < t) {
-        *(s8 *)(arg0 + 0x3F) = (p->a.base - t) * p->a.mul;
+        ((Game1944C0MovingEffect *)arg0)->alpha = (p->a.base - t) * p->a.mul;
     }
     if (p->b.lim < t) {
-        *(s16 *)(arg0 + 0x34) = *(s16 *)(arg0 + 0x36) = (p->b.base - t) * p->b.mul;
+        ((Game1944C0MovingEffect *)arg0)->scaleX = ((Game1944C0MovingEffect *)arg0)->scaleY = (p->b.base - t) * p->b.mul;
     }
     if (t < p->c.lim) {
-        *(s8 *)(arg0 + 0x3F) = t * p->c.mul;
+        ((Game1944C0MovingEffect *)arg0)->alpha = t * p->c.mul;
     }
     if (t < p->d.lim) {
-        *(s16 *)(arg0 + 0x34) = *(s16 *)(arg0 + 0x36) = t * p->d.mul;
+        ((Game1944C0MovingEffect *)arg0)->scaleX = ((Game1944C0MovingEffect *)arg0)->scaleY = t * p->d.mul;
     }
 }
 typedef struct Game1CE2F0CopyHeader {
@@ -459,7 +460,7 @@ typedef union Game1CE2F0CopyParams {
 
 void func_151A1EE8(u8 *arg0) {
     Game1CE2F0CopyParams params;
-    u8 *result;
+    TimedEffect *result;
 
     params.fields.header = *(Game1CE2F0CopyHeader *)(arg0 + 0x28);
     params.fields.valueC = *(f32 *)(arg0 + 0x34);
@@ -474,7 +475,7 @@ void func_151A1EE8(u8 *arg0) {
     result = func_151491F4(*(s16 *)(arg0 + 0x3C), -1, 4, 1, 0, 0x24,
                            *(u8 *)(arg0 + 0xC), *(u8 *)(arg0 + 1));
     if (result != 0) {
-        func_10022EC0((void *)(result + 0x28), &params, 0x24);
+        func_10022EC0(result + 1, &params, 0x24);
     }
 }
 

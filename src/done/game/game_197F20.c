@@ -11,52 +11,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_reconciled_empty_stub_splits.md
  */
 
-typedef struct Game197F20Camera {
-    u8 pad0[0xD];
-    u8 unk_D;
-    u8 unk_E;
-    u8 unk_F;
-    TextDescriptor *config;
-    u8 unk_14;
-    u8 state;
-    s16 unk_16;
-    s16 unk_18;
-    u8 unk_1A;
-    u8 unk_1B[3];
-    u8 unk_1E;
-    u8 initialised;
-    s8 unk_20;
-    u8 unk_21[3];
-    u8 *unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-    f32 unk_30;
-    f32 unk_34;
-    f32 width;
-    f32 height;
-    f32 outX;
-    f32 outY;
-    f32 drawX;
-    f32 drawY;
-    f32 screenX;
-    f32 screenY;
-    f32 angle;
-    f32 x;
-    f32 y;
-    f32 baseX;
-    f32 baseY;
-    f32 yaw;
-    f32 unk_70;
-} Game197F20Camera;
-
 void func_150428D4(const void *, s32 *, s32 *, s32 *);
 s32 func_151F2CDC(void);
 u8 *func_1516C878(TextDescriptor *arg0, s32 arg1, s16 arg2);
-void func_1516CC58(Game197F20Camera *arg0);
+void func_1516CC58(TextBoxEffect *arg0);
 
 #define CAMERA_MODE(config) ((config)->flags & 0xF00)
 
-void func_1516AA70(Game197F20Camera *arg0) {
+void func_1516AA70(TextBoxEffect *arg0) {
     TextCallback callback;
     struct108 *player;
     s32 width;
@@ -282,11 +244,11 @@ typedef struct Game197F20Sprite {
 
 s32 func_15094F70(s32, void *, s32, void *, s32, s32, s32, s32, s32);
 s32 func_15095A48(s32, void *, f32, f32);
-Gfx *func_1516C934(Gfx *, Game197F20Camera *, u8, u8, u8, u8);
+Gfx *func_1516C934(Gfx *, TextBoxEffect *, u8, u8, u8, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 
-Gfx *func_1516B6BC(Gfx *arg0, Game197F20Camera *arg1, s16 arg2) {
+Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
     Game197F20Sprite sprite;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0x80($sp) that no instruction touches; without this local score
     // 204. Reading arg1->width directly in both scaleX expressions with the local unused gives the same bytes, so where it is
@@ -514,7 +476,7 @@ u8 *func_1516C878(TextDescriptor *arg0, s32 arg1, s16 arg2) {
 }
 Gfx *func_150417AC(Gfx *, f32, f32, const u8 *, u8, u8, u8, u8, f32, f32, s32);
 
-Gfx *func_1516C934(Gfx *arg0, Game197F20Camera *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
+Gfx *func_1516C934(Gfx *arg0, TextBoxEffect *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     Gfx *original;
     s32 index;
     u8 line[80];
@@ -523,7 +485,7 @@ Gfx *func_1516C934(Gfx *arg0, Game197F20Camera *arg1, u8 arg2, u8 arg3, u8 arg4,
     f32 x;
     f32 y;
     f32 offset;
-    Game197F20Camera *text;
+    TextBoxEffect *text;
 
     index = 0;
     count = 0;
@@ -597,11 +559,11 @@ Gfx *func_1516C934(Gfx *arg0, Game197F20Camera *arg1, u8 arg2, u8 arg3, u8 arg4,
     }
 }
 void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_1516D0CC(Game197F20Camera *, f32 *, f32 *, f32 *);
+void func_1516D0CC(TextBoxEffect *, f32 *, f32 *, f32 *);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 
-void func_1516CC58(Game197F20Camera *arg0) {
+void func_1516CC58(TextBoxEffect *arg0) {
     f32 x;
     f32 y;
     f32 z;
@@ -663,7 +625,7 @@ void func_1516CC58(Game197F20Camera *arg0) {
     arg0->screenY = func_15047D60(arg0->angle + 3.1415927f) * (arg0->height * 0.5f) * 1.04f + arg0->y - offsetY;
 }
 
-void func_1516D0CC(Game197F20Camera *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+void func_1516D0CC(TextBoxEffect *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     f32 top;
     f32 bottom;
     f32 left;
@@ -696,39 +658,29 @@ void func_1516D2D8(void) {
 
 }
 
-typedef struct {
-    u8 field_0;
-    u8 pad_1[0xF];
-    TextDescriptor *field_10;
-    u8 pad_14;
-    s8 field_15;
-    u8 pad_16[0xA];
-    u8 field_20;
-} Game197F20State;
-
 void func_1516D2E0(void *arg0) {
-    Game197F20State *box = arg0;
+    TextBoxEffect *box = arg0;
 
-    if ((box != 0) && (box->field_0 == 0x51)) {
-        box->field_10->count = 0;
+    if ((box != 0) && (box->link.type == 0x51)) {
+        box->config->count = 0;
         func_1516972C(box);
-        box->field_15 = 0;
+        box->state = 0;
     }
 }
-void func_1516D328(Game197F20State *arg0) {
-    if ((arg0 != 0) && (arg0->field_0 == 0x51)) {
-        arg0->field_10->flags |= 0x100;
-        arg0->field_10->flags &= ~0x400;
-        arg0->field_20 = arg0->field_10->count;
+void func_1516D328(TextBoxEffect *arg0) {
+    if ((arg0 != 0) && (arg0->link.type == 0x51)) {
+        arg0->config->flags |= 0x100;
+        arg0->config->flags &= ~0x400;
+        arg0->unk_20 = arg0->config->count;
     }
 }
 void *func_1516D378(void *arg0) {
     s32 *temp_v1;
 
-    if ((arg0 != 0) && (*(u8 *)((u8 *)arg0 + 0) == 0x51)) {
-        temp_v1 = *(s32 **)((u8 *)arg0 + 0x10);
+    if ((arg0 != 0) && (((TextBoxEffect *)arg0)->link.type == 0x51)) {
+        temp_v1 = (s32 *)&((TextBoxEffect *)arg0)->config->flags;
         *temp_v1 |= 0x100;
-        temp_v1 = *(s32 **)((u8 *)arg0 + 0x10);
+        temp_v1 = (s32 *)&((TextBoxEffect *)arg0)->config->flags;
         *temp_v1 &= ~0x400;
         return arg0;
     }
@@ -737,8 +689,8 @@ void *func_1516D378(void *arg0) {
 void *func_1516D3C4(void *arg0) {
     s32 *temp_v1;
 
-    if ((arg0 != 0) && (*(u8 *)((u8 *)arg0 + 0) == 0x51)) {
-        temp_v1 = *(s32 **)((u8 *)arg0 + 0x10);
+    if ((arg0 != 0) && (((TextBoxEffect *)arg0)->link.type == 0x51)) {
+        temp_v1 = (s32 *)&((TextBoxEffect *)arg0)->config->flags;
         *temp_v1 |= 0x500;
         return arg0;
     }

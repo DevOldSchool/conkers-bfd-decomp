@@ -6,6 +6,7 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1897A0.c
@@ -19,8 +20,8 @@ void *func_1515C2F0(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg
     TrailEffect *temp_v0;
     TrailEffect *sp3C;
 
-    *(s32 *)((u8 *)arg0 + 0x10) = 0xA;
-    temp_v0 = func_15147A80(arg0, (u8 *)arg1 + 0x40, 0x10, 8, 8, 8, 0, 0,
+    ((TrailEffectParams *)arg0)->callbackSet = 0xA;
+    temp_v0 = func_15147A80(arg0, (void *)((s32)arg1 + 0x40), 0x10, 8, 8, 8, 0, 0,
                             arg3, arg4, arg5);
     if (temp_v0 == 0) {
         return 0;
@@ -371,7 +372,7 @@ s32 func_1515D088(struct178 *arg0) {
     packet.value = 0.0f;
     temp_v0 = (s32)func_151491F4(0x12C, -1, 0x11, 0, 0xD, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0x28, &packet, 0xC);
+        func_10022EC0((TimedEffect *)temp_v0 + 1, &packet, 0xC);
     }
     return temp_v0;
 }

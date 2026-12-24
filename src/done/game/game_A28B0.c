@@ -981,17 +981,17 @@ void func_15077C1C(void) {
 void func_15077C38(void) {
     f32 distance;
     f32 best;
-    s32 *entry;
+    struct127 *entry;
     s32 i;
 
     best = 9999999.0f;
     D_800D154C->unk222 = 0;
-    for (i = 0, entry = (s32 *)D_800CC2D0; i != 25; i++, entry = (s32 *)((u8 *)entry + 0x32C)) {
-        if (*entry != 0 && *(u8 *)((u8 *)entry + 0x1CA) != 0 &&
-            (*(u8 *)((u8 *)entry + 0x125) == 0 || *(u8 *)((u8 *)entry + 0x125) == 0xFF) &&
-            (*(u8 *)((u8 *)entry + 0x65) == 0 || D_800D1892 != 0) &&
-            (D_800D1890 == *(u8 *)((u8 *)entry + 4) ||
-             (D_800D1891 == *entry && *(u8 *)((u8 *)entry + 0x104) == 0))) {
+    for (i = 0, entry = D_800CC2D0; i != 25; i++, entry++) {
+        if (entry->interaction_state != 0 && entry->health != 0 &&
+            (entry->immune == 0 || entry->immune == 0xFF) &&
+            (entry->parentIndexPlusOne == 0 || D_800D1892 != 0) &&
+            (entry->id == D_800D1890 ||
+             (entry->interaction_state == D_800D1891 && entry->stunned == 0))) {
             if (D_800D1893 == 0) {
                 D_800D154C->unk222 = i;
                 return;
@@ -1061,11 +1061,11 @@ void func_15077F64(void) {
 void func_15078074(void) {
     f32 temp_fs0;
     s32 var_s0;
-    s32 *var_s1;
+    struct127 *var_s1;
 
     temp_fs0 = (f32) (D_800D1893 * 8);
-    for (var_s0 = 0, var_s1 = (s32 *)D_800CC2D0; var_s0 < 0x19; var_s0++, var_s1 = (s32 *) ((u8 *) var_s1 + 0x32C)) {
-        if ((*var_s1 != 0) && (var_s0 != D_800C3E78) && (func_1505A6F8(D_800D154C, var_s1) < temp_fs0)) {
+    for (var_s0 = 0, var_s1 = D_800CC2D0; var_s0 < 0x19; var_s0++, var_s1 = (var_s1 + 1)) {
+        if ((var_s1->interaction_state != 0) && (var_s0 != D_800C3E78) && (func_1505A6F8(D_800D154C, var_s1) < temp_fs0)) {
             func_15075400((s32) D_800D1890);
             return;
         }
@@ -1416,14 +1416,14 @@ void func_150792FC(void) {
     D_800D154C->unk2F8 = (u16) (D_800D154C->unk2F8 | D_800D1890);
 }
 void func_15079334(void) {
-    u8 *temp_v1;
+    struct127 *temp_v1;
     u32 temp_v0;
 
     temp_v0 = D_800D154C->unkA8;
     if (temp_v0 != 0) {
-        temp_v1 = (u8 *)&D_800CC2D0[temp_v0 & 0x7F];
-        *(s32 *)((u8 *)temp_v1 + 0x218) = 0;
-        *(u8 *)((u8 *)temp_v1 + 0x232) = (u8) D_800D1890;
+        temp_v1 = &D_800CC2D0[temp_v0 & 0x7F];
+        temp_v1->scriptCommand = 0;
+        temp_v1->scriptKey = (u8) D_800D1890;
     }
 }
 /* Raw callee sign-extends arg1 to 16 bits and returns its result in v0. */
@@ -1586,12 +1586,12 @@ u16 func_1505A630(f32, f32, s32);
 
 s32 func_15079A98(s32 arg0) {
     GameSpatialPoint *temp_v0;
-    u8 *temp_v1;
+    struct127 *temp_v1;
 
     temp_v0 = D_800D2104[D_800D154C->spawnIndex];
-    temp_v1 = (u8 *)&D_800CC2D0[arg0];
-    return func_1505A630((f32)temp_v0->x - *(f32 *)(temp_v1 + 0x14),
-                  *(f32 *)(temp_v1 + 0x1C) - (f32)temp_v0->z,
+    temp_v1 = &D_800CC2D0[arg0];
+    return func_1505A630((f32)temp_v0->x - temp_v1->x_position,
+                  temp_v1->z_position - (f32)temp_v0->z,
                   0);
 }
 
@@ -2237,7 +2237,7 @@ void func_1507B630(void) {
         }
         if (D_800D1890 != 0) {
             temp_v1 = (GameA28B0NestedState *)D_800D154C->extension;
-            *(u16 *)((u8 *) temp_v1 + 0x8C) = (u16) (*(u16 *)((u8 *) temp_v1 + 0x8C) | 0x4000);
+            ((struct126 *)temp_v1)->pressedButtons = (u16) (((struct126 *)temp_v1)->pressedButtons | 0x4000);
             D_800D154C->extension->pressedButtonsTicks = 0;
         }
     } else {
@@ -2268,10 +2268,10 @@ void func_1507B7BC(void) {
     D_800D154C->unk223 = 0x11;
 }
 void func_1507B7E8(void) {
-    void *temp_v0;
+    struct127 *temp_v0;
 
-    temp_v0 = (u8 *)&D_800CC2D0[D_800D154C->unk222];
-    if ((*(u8 *)((u8 *)temp_v0 + 0x104) != 0) || (*(u8 *)((u8 *)temp_v0 + 0x1CA) == 0)) {
+    temp_v0 = &D_800CC2D0[D_800D154C->unk222];
+    if ((temp_v0->stunned != 0) || (temp_v0->health == 0)) {
         D_800D1891 ^= 1;
     }
     if (D_800D1891 != 0) {
@@ -2297,9 +2297,9 @@ void func_1507B884(void) {
     }
 }
 void func_1507B8F4(void) {
-    void *temp_v0;
+    struct126 *temp_v0;
 
-    if ((D_800BE616 != 0) && ((D_800D1891 != 0) || ((temp_v0 = (void *)D_800D154C->extension, (temp_v0 != 0)) && (*(u8 *)((u8 *)temp_v0 + 0x84) != 0)))) {
+    if ((D_800BE616 != 0) && ((D_800D1891 != 0) || ((temp_v0 = D_800D154C->extension, (temp_v0 != 0)) && (temp_v0->computerControlled != 0)))) {
         func_15075400((s32) D_800D1890);
     }
 }
@@ -2351,6 +2351,14 @@ typedef struct GameA28B0ScriptEntry {
 
 extern GameA28B0ScriptEntry D_80086A88[];
 
+/* What stands before the animation routes of a model. */
+typedef struct GameA28B0RouteHeader {
+    GameA28B0ScriptEntry *entries;
+    void *unk_04;
+    void *records;
+    s32 recordsSize;
+} GameA28B0RouteHeader;
+
 s32 func_1507BB28(s32 arg0, s32 arg1) {
     AnimationRoute *data;
     GameA28B0ScriptEntry *entries;
@@ -2360,7 +2368,7 @@ s32 func_1507BB28(s32 arg0, s32 arg1) {
     if (data == NULL) {
         return (s32)D_8009A120;
     }
-    entries = *(GameA28B0ScriptEntry **)((u8 *)data - 0x10);
+    entries = ((GameA28B0RouteHeader *)data - 1)->entries;
     if (entries == NULL) {
         return (s32)D_8009A120;
     }

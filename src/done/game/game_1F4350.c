@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1F4350.c
@@ -37,7 +38,7 @@ typedef struct {
 
 void func_151C6EA0(struct127 *arg0, u8 arg1, s32 arg2) {
     Game1F4350Packet packet;
-    void *result;
+    ModelEffect *result;
 
     packet.flags = 0;
     packet.field04 = 1.0f;
@@ -75,7 +76,7 @@ void func_151C6EA0(struct127 *arg0, u8 arg1, s32 arg2) {
     packet.field7C = 0;
     result = func_1513264C(&packet.field04, 3, 0xFF, 0, 1, arg1, arg2);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x170, &packet, 1);
+        func_10022EC0(result + 1, &packet, 1);
     }
 }
 s32 func_15142A5C(void *);          /* extern */

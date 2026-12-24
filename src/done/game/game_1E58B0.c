@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E58B0.c
@@ -75,7 +76,7 @@ void *func_151B8400(void *arg0) {
         Game1E58B0MotionPacket motion;
     } packet;
     Vec3i position;
-    void *result;
+    BeamEffect *result;
 
     saved_actor = arg0;
 
@@ -92,12 +93,12 @@ void *func_151B8400(void *arg0) {
     packet.spawn.scale = 9.0f;
     packet.spawn.rate = 1.0f;
 
-    position = *(Vec3i *)(actor + 0x38);
+    position = *(Vec3i *)&((ModelEffect *)actor)->position;
     packet.motion.second = position;
     packet.motion.first = position;
-    packet.motion.velocity[0] = *(f32 *)(actor + 0x44) * 0.25f;
-    packet.motion.velocity[1] = *(f32 *)(actor + 0x48) * 0.25f;
-    packet.motion.velocity[2] = *(f32 *)(actor + 0x4C) * 0.25f;
+    packet.motion.velocity[0] = ((ModelEffect *)actor)->velocity.x * 0.25f;
+    packet.motion.velocity[1] = ((ModelEffect *)actor)->velocity.y * 0.25f;
+    packet.motion.velocity[2] = ((ModelEffect *)actor)->velocity.z * 0.25f;
     packet.motion.tag = 0x0CCC0000;
     packet.motion.color0 = 0xC8;
     packet.motion.color1 = 0xFF;
@@ -110,9 +111,9 @@ void *func_151B8400(void *arg0) {
     packet.motion.mode = 5;
 
     result = func_1513D2F0((s32)&packet, (s32)&D_800AA490, 0x1B, 0, 0, 0x19,
-                           0, 0, 0, 4, actor[0xC], actor[1]);
+                           0, 0, 0, 4, ((ModelEffect *)actor)->unk_0C, ((ModelEffect *)actor)->link.group);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x110, &saved_actor, 4);
+        func_10022EC0(result + 1, &saved_actor, 4);
     }
     return result;
 }
@@ -168,7 +169,7 @@ s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,
 f32 func_150ADA68(void);
 
 void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   f32 arg5, void *arg6) {
+                   f32 arg5, BloodTrailEffect *arg6) {
     f32 position[3];
     f32 velocity[3];
     f32 zero[3];
@@ -202,7 +203,7 @@ void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    (randomScale1 * 55.0f) + 75.0f,
                    (random0 % 26U) + 0x19, (random1 % 101U) + 0x64,
                    0xA, 0x19, 0, -1, 0, 0, 0,
-                   *(u8 *)((u8 *)arg6 + 0xC), *(u8 *)((u8 *)arg6 + 1));
+                   arg6->unk_0C, arg6->link.group);
 }
 typedef struct Game1E58B0ActorDescriptor {
     s32 field00;

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_DC6B0.c
@@ -32,11 +33,11 @@ void func_150AF200(s32 arg0, s32 arg1) {
 }
 extern void func_151CF898(void *arg0, f32 arg1, f32 arg2);
 
-void func_150AF2E0(void *arg0, void *arg1) {
+void func_150AF2E0(void *arg0, struct178 *arg1) {
     s32 temp_v0;
 
-    temp_v0 = *(s16 *)((u8 *)arg1 + 2);
-    func_151CF898(arg0, (f32)(*(s16 *)((u8 *)arg1 + 8) + *(s16 *)((u8 *)arg1 + 2)), (f32)temp_v0);
+    temp_v0 = arg1->y;
+    func_151CF898(arg0, (f32)(arg1->y + arg1->height), (f32)temp_v0);
 }
 typedef struct GameAF328State {
     Vec3i position;
@@ -112,7 +113,7 @@ void func_150AF328(TimedEffect *arg0) {
         packet.field4C = 0.0f;
         packet.field50 = 0.0f;
         do {
-            void *result;
+            SpriteEffect *result;
             extension.field2 = func_150ADA20() % 5U + 4;
             extension.field3 = func_150ADA20() % 5U + 4;
             extension.x = func_150ADA68() * 11.0f;
@@ -125,7 +126,7 @@ void func_150AF328(TimedEffect *arg0) {
             packet.scaleX = packet.scaleY = func_150ADA68() * 71.0f + 80.0f;
             result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0xA8, &extension, 0x10);
+                func_10022EC0(result + 1, &extension, 0x10);
             }
             state->counter -= 1.0f;
         } while (state->counter > 1.0f);
@@ -138,13 +139,13 @@ void func_15131828(s32, s32, s32, s32);
 void func_15131958(void *, f32, s32);
 
 s32 func_150AF6E4(s32 arg0, s32 arg1) {
-    s32 sp20;
-    s32 temp_a2;
+    SpriteSway *sp20;
+    SpriteSway *temp_a2;
 
-    temp_a2 = arg0 + 0xA8;
+    temp_a2 = (SpriteSway *)((SpriteEffect *)arg0 + 1);
     sp20 = temp_a2;
-    func_15131828(arg0, arg0 + 0xAC, temp_a2, arg0 + 0xAA);
-    func_15131958((void *)(arg0 + 0x58), *(f32 *)((u8 *)temp_a2 + 0xC), temp_a2);
+    func_15131828(arg0, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->speed, (s32)temp_a2, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->phaseStep);
+    func_15131958(&((SpriteEffect *)arg0)->velocity, temp_a2->damping, (s32)temp_a2);
     return 1;
 }
 struct ColourFramebufferEffect;
@@ -327,7 +328,7 @@ void func_150AFDB0(void) {
     D_800DD190++;
     while (node != 0) {
         D_800DD198[D_800DD190] = node->next;
-        if (D_800C3E78 == ((u8 *)node)[0x3F]) {
+        if (D_800C3E78 == ((Game19A8B0Emitter *)node)->data[0x1B]) {
             func_1516972C(node);
         }
         node = D_800DD198[D_800DD190];
@@ -371,7 +372,7 @@ void func_150AFE64(s32 arg0) {
                      0, 0, 0, 0, 0, 0, 0, 0, 0,
                      0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         arg0 = (s32)D_800D154C;
-        func_150E2DB4(arg0, *((u8 *)arg0 + 0x3B),
+        func_150E2DB4(arg0, ((struct127 *)arg0)->unique_id,
                      (s16)index, -1, 0.0f, 0.0f, -39.0f,
                      0.0f, 0.0f, -150.0f, 3, 255, 4, 0);
     }
@@ -426,7 +427,7 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     Vec3f delta;
     f32 length;
     f32 inverse_length;
-    u8 *created;
+    ModelEffect *created;
     GameDC6B0Link link;
     void **slot;
 
@@ -468,17 +469,17 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
         packet.field4C = 0.0f;
         created = func_1513264C(&packet, 3, 0xFF, 0, 4, arg2, arg3);
         if (created != 0) {
-            slot = (void **)(created + 0x170);
+            slot = (void **)(created + 1);
             func_10022EC0(slot, &link.zero, 4);
             link.object = created;
             *slot = func_151B7328(&link, 1, 8, arg2, arg3);
         }
     }
 }
-void func_150B02C0(void *arg0);
+void func_150B02C0(ModelEffect *arg0);
 
-void func_150B02C0(void *arg0) {
-    void **field_170 = (void **)((u8 *)arg0 + 0x170);
+void func_150B02C0(ModelEffect *arg0) {
+    void **field_170 = (void **)(arg0 + 1);
 
     if (*field_170 != 0) {
         func_1516972C((void *)*field_170);
@@ -526,13 +527,13 @@ typedef struct GameDC6B0Emission {
 void func_15153634(GameDC6B0Burst *, u8, u8, s32);
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void func_150B0348(void *arg0, s32 arg1, s32 arg2) {
+void func_150B0348(struct127 *arg0, s32 arg1, s32 arg2) {
     Vec3f position;
     GameDC6B0Burst burst;
     GameDC6B0Emission emission;
 
     {
-        Vec3f *src = (Vec3f *) ((u8 *) arg0 + 0x14);
+        Vec3f *src = (Vec3f *)&arg0->x_position;
 
         position.x = src->x;
         position.y = src->y + 30.0f;
@@ -607,15 +608,15 @@ s32 func_150B060C(u8 arg0, void *arg1) {
     PlacedObject *temp_v1;
 
     temp_v0 = func_151149AC(arg0);
-    *(void **)((u8 *)arg1 + 8) = temp_v0;
+    ((Game16DC80Reach *)arg1)->object = temp_v0;
     if (temp_v0 == 0) {
         return 0;
     }
-    temp_v1 = *(void **)((u8 *)arg1 + 8);
-    *(f32 *)((u8 *)arg1 + 0) = -150.0f;
-    *(f32 *)((u8 *)arg1 + 4) = 4.5f;
-    *(f32 *)((u8 *)arg1 + 0xC) = (f32)temp_v1->x;
-    *(f32 *)((u8 *)arg1 + 0x10) = (f32)temp_v1->y;
-    *(f32 *)((u8 *)arg1 + 0x14) = (f32)temp_v1->z;
+    temp_v1 = ((Game16DC80Reach *)arg1)->object;
+    ((Game16DC80Reach *)arg1)->unk_00 = -150.0f;
+    ((Game16DC80Reach *)arg1)->unk_04 = 4.5f;
+    ((Game16DC80Reach *)arg1)->position.x = (f32)temp_v1->x;
+    ((Game16DC80Reach *)arg1)->position.y = (f32)temp_v1->y;
+    ((Game16DC80Reach *)arg1)->position.z = (f32)temp_v1->z;
     return 1;
 }

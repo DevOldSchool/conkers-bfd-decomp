@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1B6DB0.c
@@ -57,7 +58,7 @@ void func_15189900(void *arg0, u8 arg1) {
 
     effect = func_15167A68(0x1A, 1, 0x78, 1, 0xFF, 1);
     if (effect != 0) {
-        func_10022EC0((u8 *)effect + 0x10, arg0, 0x50);
+        func_10022EC0(&effect->field10, arg0, 0x50);
         func_1510F800(0);
         effect->field6C = (s16 *)func_1510FD20(
             (s32)(effect->field18 + (effect->field24 * 0.5f)),

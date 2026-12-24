@@ -1,33 +1,46 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1FFB70.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_compact_display_resource_pairs.md
  */
 
+/* Type 0x3C, in the list D_800DD0E0. */
+typedef struct Game1FFB70Effect {
+    EffectLink link;
+    u8 unk_0C[2];
+    s16 level;              // 0 to 300; the effect ends outside that range
+    s16 id;
+    s16 phase;
+    s16 opacity;
+    s8 step;                // added to level each tick, below 0 to fade out
+    u8 unk_17;
+} Game1FFB70Effect;
+
 void func_151D26C0(s16 arg0) {
-    void *temp_v0;
+    Game1FFB70Effect *temp_v0;
 
     temp_v0 = func_15167A68(0x3C, 1, 0x18, 0, 0xFF, 1);
-    *(s16 *)((u8 *)temp_v0 + 0x14) = 0;
-    *(s16 *)((u8 *)temp_v0 + 0x12) = 0;
-    *(s16 *)((u8 *)temp_v0 + 0xE) = 0;
-    *(s8 *)((u8 *)temp_v0 + 0x16) = 1;
-    *(s16 *)((u8 *)temp_v0 + 0x10) = arg0;
+    temp_v0->opacity = 0;
+    temp_v0->phase = 0;
+    temp_v0->level = 0;
+    temp_v0->step = 1;
+    temp_v0->id = arg0;
 }
 
 void func_151D2718(s16 arg0) {
-    void *var_v0;
+    Game1FFB70Effect *var_v0;
 
     var_v0 = D_800DD0E0;
     if (var_v0 != 0) {
         do {
-            if (arg0 == *(s16 *)((u8 *)var_v0 + 0x10)) {
-                *(s8 *)((u8 *)var_v0 + 0x16) = -2;
+            if (arg0 == var_v0->id) {
+                var_v0->step = -2;
             }
-            var_v0 = *(void **)((u8 *)var_v0 + 8);
+            var_v0 = (Game1FFB70Effect *)var_v0->link.next;
         } while (var_v0 != 0);
     }
 }
@@ -60,15 +73,9 @@ void func_151D275C(void *arg0) {
     }
 }
 typedef struct GameD2830Command { u32 word0, word1; } GameD2830Command;
-typedef struct GameD2830State {
-    u8 pad00[0x10];
-    s16 id;
-    s16 phase;
-    s16 opacity;
-} GameD2830State;
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 
-void *func_151D2830(GameD2830Command *arg0, GameD2830State *arg1, s16 arg2) {
+void *func_151D2830(GameD2830Command *arg0, Game1FFB70Effect *arg1, s16 arg2) {
     s32 resource;
 
     if (arg2 != arg1->id || arg1->opacity == 0) return arg0;

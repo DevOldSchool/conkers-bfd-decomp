@@ -77,7 +77,7 @@ void func_150F64DC(Game123960Object *arg0) {
                 color[1] = 0xA0;
                 color[2] = 0xFF;
                 color[3] = func_150ADA20() % 101U + 0x9B;
-                func_15107C1C(actor, 0, D_800A1B30, func_150ADA20() & 0xFF,
+                func_15107C1C((struct127 *)actor, 0, D_800A1B30, func_150ADA20() & 0xFF,
                     func_150ADA20() % 43U - 0x32, func_150ADA20() % 18U + 5, 4, 27.0f,
                     func_150ADA68() * 16.0f + 20.0f, 0, 2, (struct Game133190Color *)color, arg0->flags0C, arg0->flags01);
                 count--;

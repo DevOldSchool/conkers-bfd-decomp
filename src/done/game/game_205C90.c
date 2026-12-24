@@ -7,6 +7,21 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_slot_view_controller_groups.md
  */
 
+/* Type 0x3F, 0x18 bytes. */
+typedef struct Game205C90Effect {
+    EffectLink link;
+    u8 unk_0C[2];
+    u8 flags;               // bit 0: count the timer down
+    u8 unk_0F;
+    s16 timer;
+    u8 unk_12;              // what func_1501C010 gets for each view of viewMask
+    u8 viewMask;            // one bit per view
+    s8 updateCallback;      // row of D_8008FCC0, -1 for none
+    u8 unk_15;
+    u8 unk_16;              // unk_12 as of the last call
+    u8 unk_17;
+} Game205C90Effect;
+
 /* One effect kind: func_151D8DB4 passes the list and its length, 1, to func_15169260.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -73,31 +88,31 @@ void *func_151D8868(u8 *arg0, s32 arg1, u8 arg2, s32 arg3) {
 }
 void func_1501C17C(u8);
 
-void func_151D8A24(void *arg0) {
+void func_151D8A24(Game205C90Effect *arg0) {
     s32 sp24;
     u8 sp23;
     u8 i;
     s8 temp_v0;
 
     sp23 = 0;
-    if (*(u8 *)((u8 *)arg0 + 0xE) & 1) {
-        *(s16 *)((u8 *)arg0 + 0x10) = *(s16 *)((u8 *)arg0 + 0x10) - D_800BE9E4;
-        if (*(s16 *)((u8 *)arg0 + 0x10) < 0) {
+    if (arg0->flags & 1) {
+        arg0->timer = arg0->timer - D_800BE9E4;
+        if (arg0->timer < 0) {
             sp23 = 1;
         }
     }
-    temp_v0 = *(s8 *)((u8 *)arg0 + 0x14);
+    temp_v0 = arg0->updateCallback;
     if (temp_v0 != -1) {
         D_8008FCC0[temp_v0](arg0);
     }
-    if (*(u8 *)((u8 *)arg0 + 0x12) != *(u8 *)((u8 *)arg0 + 0x16)) {
+    if (arg0->unk_16 != arg0->unk_12) {
         for (i = 0; i < 4; i++) {
-            if (*(u8 *)((u8 *)arg0 + 0x13) & (1 << i)) {
+            if (arg0->viewMask & (1 << i)) {
                 func_1501C17C(i);
-                func_1501C010(i, *(u8 *)((u8 *)arg0 + 0x12));
+                func_1501C010(i, arg0->unk_12);
             }
         }
-        *(u8 *)((u8 *)arg0 + 0x16) = *(u8 *)((u8 *)arg0 + 0x12);
+        arg0->unk_16 = arg0->unk_12;
     }
     if (sp23 != 0) {
         func_1516972C(arg0);
@@ -105,18 +120,18 @@ void func_151D8A24(void *arg0) {
 }
 /* Call context: func_1501C17C: unique active project prototype */
 void func_1501C17C(u8);
-void func_151D8B24(u8 *);
+void func_151D8B24(struct Game205C90Effect *);
 
-void func_151D8B24(u8 *arg0) {
+void func_151D8B24(Game205C90Effect *arg0) {
     u8 i;
 
     for (i = 0; i < 4; i++) {
-        if (*(u8 *)((u8 *)arg0 + 0x13) & (1 << i)) {
+        if (arg0->viewMask & (1 << i)) {
             func_1501C17C(i);
         }
     }
 }
-void func_151D8B24(u8 *arg0);
+void func_151D8B24(Game205C90Effect *arg0);
 
 void func_151D8B88(void *arg0) {
     func_151D8B24(arg0);

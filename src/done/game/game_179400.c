@@ -1,16 +1,17 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_179400.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
  */
 
-void func_1514BF50(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x40) = (f32) *(f32 *)((u8 *)arg0 + 0x34);
-    *(f32 *)((u8 *)arg0 + 0x44) = (f32) (*(f32 *)((u8 *)arg0 + 0x38) + 100.0f);
-    *(f32 *)((u8 *)arg0 + 0x48) = (f32) *(f32 *)((u8 *)arg0 + 0x3C);
+void func_1514BF50(BeamEffect *arg0) {
+    arg0->unk_40.x = arg0->position.x;
+    arg0->unk_40.y = (arg0->position.y + 100.0f);
+    arg0->unk_40.z = arg0->position.z;
 }
 void func_1514BF7C(u8 *arg0) {
     func_1514BC08(arg0, arg0 + 0x110);
@@ -57,11 +58,17 @@ s32 func_1514C288(s32 arg0) {
     func_1514BF50((void *)arg0);
     return 1;
 }
-s32 func_1514C2B8(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0x72) = 0;
-    *(s8 *)((u8 *)arg0 + 0x71) = 0x24;
-    *(s16 *)((u8 *)arg0 + 0x1C) = (s16) *(s16 *)((u8 *)arg0 + 0x164);
-    *(s32 *)((u8 *)arg0 + 0x58) = (s32) (*(s32 *)((u8 *)arg0 + 0x58) | 0x08000000);
-    *(f32 *)((u8 *)arg0 + 0x154) = (f32) *(f32 *)((u8 *)arg0 + 0x160);
+typedef struct Game179400Payload {
+    Game177B50Motion motion;
+    f32 unk_50;
+    s16 unk_54;
+} Game179400Payload;
+
+s32 func_1514C2B8(BeamEffect *arg0) {
+    arg0->expiredCallback = 0;
+    arg0->updateCallback2 = 0x24;
+    arg0->timer = ((Game179400Payload *)(arg0 + 1))->unk_54;
+    arg0->flags = (arg0->flags | 0x08000000);
+    ((Game179400Payload *)(arg0 + 1))->motion.velocity.x = ((Game179400Payload *)(arg0 + 1))->unk_50;
     return 1;
 }

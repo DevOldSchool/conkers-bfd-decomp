@@ -94,7 +94,7 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     if (arg1 > 0) {
         return arg0;
     }
-    colors = (u8 *)effect->vertices[D_800BE9C0] + 0x300;
+    colors = (u8 *)((Vtx *)effect->vertices[D_800BE9C0] + 0x30);
     for (index = 0; index < 5; index++) {
         D_800C3FC0[arg1][index].v.cn[0] = colors[0xC];
         D_800C3FC0[arg1][index].v.cn[1] = colors[0xD];

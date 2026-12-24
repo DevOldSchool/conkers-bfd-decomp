@@ -30,28 +30,37 @@ typedef struct {
 void func_100226F0(void *, s32);
 void func_1516865C(void *, u8, u8, u8, u8);
 
+/* The payload of the timed effect whose end func_15193390 handles. */
+typedef struct Game1C0840Place {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 height;             // -10000 for none
+    u8 unk_08;
+} Game1C0840Place;
+
 void func_15193390(TimedEffect *arg0) {
-    s16 *pos = (s16 *)(arg0 + 1);
+    Game1C0840Place *pos = (Game1C0840Place *)(arg0 + 1);
     s16 height;
     Game1C0840Packet packet;
 
     func_100226F0(&packet, 0xA8);
-    height = pos[3];
+    height = pos->height;
     if (-10000.0f != (f32)height) {
         packet.field96 = height;
     } else {
-        packet.field96 = (s16)((f32)pos[1] - 200.0f);
-        ((u8 *)pos)[8] = 0;
+        packet.field96 = (s16)((f32)pos->y - 200.0f);
+        pos->unk_08 = 0;
     }
-    packet.field8C = pos[0];
-    packet.field8E = pos[1];
-    packet.field90 = pos[2];
+    packet.field8C = pos->x;
+    packet.field8E = pos->y;
+    packet.field90 = pos->z;
     packet.field92 = 0;
     packet.field94 = 0;
     packet.fieldA2 = 0xF;
     packet.fieldA0 = 0x45;
     packet.field86 = 0xA;
-    packet.fieldA3 = ((u8 *)pos)[8];
+    packet.fieldA3 = pos->unk_08;
     packet.field98 = 0x4880;
     packet.fieldA4 = 0x80;
     func_1516865C(&packet, 0xFF, 0xFF, 0xFF, 0x80);

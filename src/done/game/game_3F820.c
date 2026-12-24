@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_3F820.c
@@ -40,7 +41,7 @@ void func_150124A0(void) {
     s16 pitch;
     f32 yawCos;
     f32 yawSin;
-    void *result;
+    TimedEffect *result;
     Vec3f hit;
     f32 pitchCos;
     f32 radius;
@@ -80,6 +81,6 @@ void func_150124A0(void) {
     timer[2] = 0;
     result = func_151491F4(0x12C, -1, 7, 0, 0, 6, 0xFF, 0);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x28, timer, 6);
+        func_10022EC0(result + 1, timer, 6);
     }
 }

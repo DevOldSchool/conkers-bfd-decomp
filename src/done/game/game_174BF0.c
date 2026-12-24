@@ -5,6 +5,7 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_174BF0.c
@@ -65,7 +66,7 @@ void func_15147740(TrailEffect *arg0) {
 void func_151478D0(u8 *arg0) {
     func_151D5E30(arg0 + 0x84, arg0);
 }
-void func_1514795C(u8 *arg0);
+void func_1514795C(TrailEffect *arg0);
 
 void func_151478F4(void *arg0) {
     func_151478D0(arg0);
@@ -79,16 +80,16 @@ void func_15147928(void *arg0) {
 }
 void func_100043B4(void *, s32);
 
-void func_1514795C(u8 *arg0) {
+void func_1514795C(TrailEffect *arg0) {
     s32 i;
 
     for (i = 0; i <= D_80082FA0; i++) {
-        if (((s32 *)((u8 *)arg0 + 0x3C))[i] != 0) {
-            func_100043B4((void *)((s32 *)((u8 *)arg0 + 0x3C))[i], 4);
+        if ((s32)arg0->lights.lights[i] != 0) {
+            func_100043B4((void *)(s32)arg0->lights.lights[i], 4);
         }
     }
-    if (*(s32 *)((u8 *)arg0 + 0x4C) != 0) {
-        func_100043B4((void *)*(s32 *)((u8 *)arg0 + 0x4C), 4);
+    if ((s32)arg0->lights.ambient != 0) {
+        func_100043B4((void *)(s32)arg0->lights.ambient, 4);
     }
 }
 typedef struct Game174BF0State {
@@ -151,7 +152,7 @@ typedef struct Game174BF0Allocation {
     u8 pad9C[4];
 } Game174BF0Allocation;
 
-void *func_15147A80(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
+void *func_15147A80(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7,
                    Game174BF0Packet *arg8, u8 arg9, s32 arg10) {
     Game174BF0Allocation *allocation;
@@ -159,13 +160,13 @@ void *func_15147A80(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
     s32 size;
     u8 type;
 
-    size = arg0[0x15] * arg2;
-    type = (*(u16 *)(arg0 + 0xE) & 0x40) ? 0x4D : 0x22;
+    size = arg0->capacity * arg2;
+    type = (arg0->flags & 0x40) ? 0x4D : 0x22;
     allocation = func_15167A68(type, arg10, arg1 + size + 0xA0, 1, arg9, 1);
     if (allocation == NULL) {
         return NULL;
     }
-    allocation->start = (u8 *)allocation + 0xA0;
+    allocation->start = (TrailEffect *)allocation + 1;
     allocation->end = (u8 *)allocation->start + arg1;
     func_10022EC0(allocation->header, arg0, 0x1C);
     allocation->state2C = 0;
@@ -177,7 +178,7 @@ void *func_15147A80(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
     if (arg8 != NULL) {
         allocation->packet = *arg8;
     } else {
-        *((u8 *)&allocation->packet + 0x1C) = 0;
+        ((Game71820Hit *)&allocation->packet)->flags = 0;
     }
     allocation->parameter34 = arg6;
     allocation->parameter50 = arg7;

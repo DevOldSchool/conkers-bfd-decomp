@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_FC5F0.c
@@ -21,28 +22,33 @@ f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
+typedef struct GameFC5F0Payload {
+    EffectOwner owner;
+    f32 pending;            // particles still to make
+} GameFC5F0Payload;
+
 void func_150CF140(u8 *arg0) {
     u8 angle;
-    u8 *owner;
+    struct127 *owner;
     Vec3f origin;
     f32 radius;
     GameFC5F0Surface surface;
     f32 upper, lower;
     Vec3f position, direction;
-    u8 *state;
+    GameFC5F0Payload *state;
 
-    owner = *(u8 **)(arg0 + 0x28);
-    state = arg0 + 0x28;
-    if (*(s32 *)owner == 0 || state[4] != owner[0x3B]) {
-        *(s16 *)(arg0 + 0xE) = -1;
+    owner = ((GameFC5F0Payload *)((TimedEffect *)arg0 + 1))->owner.actor;
+    state = (GameFC5F0Payload *)((TimedEffect *)arg0 + 1);
+    if (owner->interaction_state == 0 || owner->unique_id != state->owner.actorKey) {
+        ((TimedEffect *)arg0)->timer = -1;
         return;
     }
-    if (*(s32 *)(owner + 0x1D4) != 0) {
-        *(f32 *)(state + 8) += (0.06f + func_150ADA68() * 0.0704f) * D_800BE9A4;
+    if ((s32)owner->jointMatrices != 0) {
+        state->pending += (0.06f + func_150ADA68() * 0.0704f) * D_800BE9A4;
         func_1515C244(owner, &origin, &upper, &lower);
         radius = (upper + lower) * 0.5f;
         func_1504715C(&surface, owner);
-        while (*(f32 *)(state + 8) > 1.0f) {
+        while (state->pending > 1.0f) {
             angle = func_150ADA20() & 0xFF;
             func_15143794(angle, (s16)((func_150ADA20() % 76U) - 0x40), radius, &position);
             position.x += origin.x;
@@ -54,29 +60,29 @@ void func_150CF140(u8 *arg0) {
                            (func_150ADA20() % 21U) + 0x1E, (func_150ADA20() % 156U) + 0x64,
                            func_150ADA68() * 50.0f + 48.0f, 1, 1.0f, 1.0f,
                            0, &surface, 1, 0, arg0[0xC], arg0[1]);
-            *(f32 *)(state + 8) -= 1.0f;
+            state->pending -= 1.0f;
         }
     }
 }
 
 
-void func_150CF484(void *arg0, u8 *arg1, u8 arg2) {
-    u8 *temp_v0;
+void func_150CF484(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    EffectOwner *temp_v0;
     s32 first;
 
-    temp_v0 = (u8 *)arg0 + 0x28;
+    temp_v0 = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0) {
-        first = *(s32 *)arg1;
-        if ((first == *(s32 *)temp_v0) || (temp_v0[4] == arg1[4])) {
+        first = arg1->subject.address;
+        if ((first == (s32)temp_v0->actor) || (arg1->unk_04.key == temp_v0->actorKey)) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)(arg1 + 4);
-            temp_v0[4] = arg1[9];
-        } else if (*(s32 *)(arg1 + 4) == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)arg1;
-            temp_v0[4] = arg1[8];
+        if ((s32)temp_v0->actor == arg1->subject.address) {
+            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actorKey = arg1->unk_09;
+        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
+            temp_v0->actor = (struct struct127 *)arg1->subject.address;
+            temp_v0->actorKey = arg1->unk_08;
         }
     }
 }

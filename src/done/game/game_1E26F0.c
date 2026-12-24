@@ -6,6 +6,7 @@
 #include <PR/mbi.h>
 #include "game_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E26F0.c
@@ -74,7 +75,7 @@ Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-Gfx *func_151B5328(Gfx *gdl, u8 *arg1, s16 arg2) {
+Gfx *func_151B5328(Gfx *gdl, TimedEffect *arg1, s16 arg2) {
     Game1E26F0State *state;
     u8 failed;
     u8 changed;
@@ -100,7 +101,7 @@ Gfx *func_151B5328(Gfx *gdl, u8 *arg1, s16 arg2) {
     f32 wave;
 
     failed = 0;
-    state = (Game1E26F0State *)(arg1 + 0x28);
+    state = (Game1E26F0State *)(arg1 + 1);
     if (*(s32 *)state->first == 0 || state->firstFlag != *(u8 *)(state->first + 0x3B)) {
         failed = 1;
     }
@@ -212,16 +213,16 @@ Gfx *func_151B5328(Gfx *gdl, u8 *arg1, s16 arg2) {
         } while (i != 10);
     }
     if (failed) {
-        *(s16 *)(arg1 + 0xE) = -1;
+        arg1->timer = -1;
     }
     return gdl;
 }
 
-void func_151B5A9C(u8 *arg0, void *arg1, u8 arg2) {
-    Game1E26F0State *state = (Game1E26F0State *)(arg0 + 0x28);
+void func_151B5A9C(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    Game1E26F0State *state = (Game1E26F0State *)(arg0 + 1);
 
     if (arg2 == 0x2D) {
-        Game1E26F0Pair *pair = arg1;
+        Game1E26F0Pair *pair = (Game1E26F0Pair *)arg1;
 
         if (state->first == pair->first) {
             state->first = pair->second;
@@ -238,10 +239,10 @@ void func_151B5A9C(u8 *arg0, void *arg1, u8 arg2) {
             state->secondFlag = pair->firstFlag;
         }
     } else if (arg2 == 0) {
-        s32 current = *(s32 *)arg1;
+        s32 current = arg1->subject.address;
 
         if (current == state->first || current == state->second ||
-            state->firstFlag == ((u8 *)arg1)[4] || state->secondFlag == ((u8 *)arg1)[4]) {
+            arg1->unk_04.key == state->firstFlag || arg1->unk_04.key == state->secondFlag) {
             func_1516972C(arg0);
         }
     }

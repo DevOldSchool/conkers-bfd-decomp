@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_179F30.c
@@ -425,29 +426,21 @@ s32 func_1514D15C(struct127 *arg0) {
     }
     return 1;
 }
-typedef struct {
-    u8 pad_0[0x10];
-    s32 field_10;
-    void *next;
-    u8 pad_18[4];
-    s16 dispatch_index;
-} Game179F30Node;
-
-s32 func_1514D310(void *arg0) {
-    Game179F30Node *node;
-    Game179F30Node *next;
+s32 func_1514D310(struct127 *arg0) {
+    AttachedEffect *node;
+    AttachedEffect *next;
     s16 sentinel;
     const s16 (**entries)[4];
 
     sentinel = -1;
-    node = *(Game179F30Node **)((u8 *)arg0 + 0x2F4);
+    node = arg0->attachedEffects;
     if (node != 0) {
         entries = D_8008ABE8;
         do {
-            next = (Game179F30Node *)node->next;
+            next = node->next;
 
-            if (sentinel != (*entries[node->dispatch_index])[1]) {
-                D_8008AB58[(*entries[node->dispatch_index])[1]](node->field_10);
+            if (sentinel != (*entries[node->kind])[1]) {
+                D_8008AB58[(*entries[node->kind])[1]]((s32)node->object);
             }
             func_1516972C(node);
             node = next;
@@ -459,18 +452,18 @@ s32 func_1514D4B8(s16, s16);
 
 s32 func_1514D3B0(struct127 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     s32 result;
-    Game179F30Node *node;
+    AttachedEffect *node;
 
     result = 0;
     node = arg0->attachedEffects;
     while (node != 0) {
-        if (arg1 == node->dispatch_index ||
-            func_1514D4B8((*D_8008ABE8[arg1])[2], node->dispatch_index) != 0) {
-            if ((*D_8008ABE8[node->dispatch_index])[0] != -1) {
-                result = D_8008AB64[(*D_8008ABE8[node->dispatch_index])[0]](node->field_10, arg2, arg3) != 0 ? 1 : 0;
+        if (arg1 == node->kind ||
+            func_1514D4B8((*D_8008ABE8[arg1])[2], node->kind) != 0) {
+            if ((*D_8008ABE8[node->kind])[0] != -1) {
+                result = D_8008AB64[(*D_8008ABE8[node->kind])[0]]((s32)node->object, arg2, arg3) != 0 ? 1 : 0;
             }
         }
-        node = (Game179F30Node *)node->next;
+        node = node->next;
     }
     return result;
 }
@@ -840,12 +833,12 @@ void func_1514DCAC(struct127 *parentActor) {
 }
 void *func_15083568(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 
-void func_1514DCF4(void *arg0) {
-    void *temp_v0;
+void func_1514DCF4(struct127 *arg0) {
+    struct126 *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x31C);
+    temp_v0 = arg0->extension;
     if (temp_v0 != 0) {
-        *(s8 *)((u8 *)temp_v0 + 0x94) = 1;
+        temp_v0->unk94 = 1;
     }
     func_15083568(arg0, 0x17, 0x3F800000, 0);
 }
@@ -1298,30 +1291,30 @@ void func_1514E850(void *arg0) {
 void func_1514E87C(void *arg0) {
     func_1515F10C(arg0);
 }
-s32 func_1514E89C(void *arg0, s32 arg1, s32 arg2) {
+s32 func_1514E89C(UpdatedEffect *arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
 
     switch (arg1) {
     case 0:
-        temp_v0 = *(s32 *)((u8 *)arg0 + 0x10);
+        temp_v0 = arg0->flags;
         if (temp_v0 & 1) {
-            *(s32 *)((u8 *)arg0 + 0x10) = temp_v0 & ~1;
+            arg0->flags = temp_v0 & ~1;
         } else {
-            *(s32 *)((u8 *)arg0 + 0x10) = temp_v0 | 1;
+            arg0->flags = temp_v0 | 1;
         }
         break;
     case 2:
-        *(s32 *)((u8 *)arg0 + 0x10) &= ~1;
+        arg0->flags &= ~1;
         break;
     case 1:
-        *(s32 *)((u8 *)arg0 + 0x10) |= 1;
+        arg0->flags |= 1;
         break;
     default:
         return 0;
     }
     return 1;
 }
-s32 func_1514E89C(void *, s32, s32);
+s32 func_1514E89C(UpdatedEffect *, s32, s32);
 s32 func_1514E920(s32, s32, s32);
 
 s32 func_1514E920(s32 arg0, s32 arg1, s32 arg2) {
@@ -1366,10 +1359,10 @@ void func_1514E9FC(void *arg0, s32 arg1, s32 arg2) {
 }
 void func_1518E37C(void *, u8);
 
-s32 func_1514EA1C(void *arg0, s32 arg1, s32 arg2) {
+s32 func_1514EA1C(JointEmitterEffect *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {
         case 3:
-            if (*(u8 *)((u8 *)arg0 + 0x22) == 2) {
+            if (arg0->table == 2) {
                 func_1518E37C(arg0, 3);
             } else {
                 func_1518E37C(arg0, 2);
@@ -1382,7 +1375,7 @@ s32 func_1514EA1C(void *arg0, s32 arg1, s32 arg2) {
             func_1518E37C(arg0, 2);
             break;
         case 6:
-            if (*(u8 *)((u8 *)arg0 + 0x22) == 2) {
+            if (arg0->table == 2) {
                 func_1518E37C(arg0, 5);
             } else {
                 func_1518E37C(arg0, 2);
@@ -1395,7 +1388,7 @@ s32 func_1514EA1C(void *arg0, s32 arg1, s32 arg2) {
             func_1518E37C(arg0, 2);
             break;
         case 9:
-            if (*(u8 *)((u8 *)arg0 + 0x22) == 2) {
+            if (arg0->table == 2) {
                 func_1518E37C(arg0, 6);
             } else {
                 func_1518E37C(arg0, 2);
@@ -1411,7 +1404,7 @@ s32 func_1514EA1C(void *arg0, s32 arg1, s32 arg2) {
             func_1518E37C(arg0, 2);
             break;
         default:
-            return func_1514E89C(arg0, arg1, arg2);
+            return func_1514E89C((UpdatedEffect *)arg0, arg1, arg2);
     }
     return 1;
 }
@@ -1421,41 +1414,32 @@ void func_1514EB6C(void *arg0, s32 arg1, s32 arg2) {
 s32 func_1514EB8C(s32 arg0, s32 arg1, s32 arg2) {
     return 1;
 }
-typedef struct {
-    u8 pad0[0x10];
-    void *owner;
-    void *field_14;
-    void *field_18;
-    s16 id;
-    u8 pad1E[2];
-} Game179F30Effect;
+AttachedEffect *func_1514EBA4(void *arg0, s16 arg1, s32 arg2) {
+    AttachedEffect *effect;
 
-Game179F30Effect *func_1514EBA4(void *arg0, s16 arg1, s32 arg2) {
-    Game179F30Effect *effect;
-
-    effect = func_15167A68(0x24, 1, arg2 + sizeof(Game179F30Effect), 1, 0xFF, 1);
+    effect = func_15167A68(0x24, 1, arg2 + sizeof(AttachedEffect), 1, 0xFF, 1);
     if (effect == 0) {
         return 0;
     }
-    effect->owner = arg0;
-    effect->field_14 = 0;
-    effect->field_18 = 0;
-    effect->id = arg1;
+    effect->object = arg0;
+    effect->next = 0;
+    effect->previous = 0;
+    effect->kind = arg1;
     return effect;
 }
 s32 func_1514EC1C(s32 arg0, s32 arg1, s16 arg2) {
-    Game179F30Effect *var_t0;
+    AttachedEffect *var_t0;
     s16 temp_v0_2;
 
     var_t0 = 0;
     if (arg0 != 0) {
         var_t0 = func_1514EBA4((void *)arg0, arg2, 0);
         if (var_t0 != 0) {
-            var_t0->field_14 = *(Game179F30Effect **)((u8 *)arg1 + 0x2F4);
-            *(Game179F30Effect **)((u8 *)arg1 + 0x2F4) = var_t0;
-            var_t0->field_18 = 0;
-            if (var_t0->field_14 != 0) {
-                *(void **)((u8 *)var_t0->field_14 + 0x18) = var_t0;
+            var_t0->next = ((struct127 *)arg1)->attachedEffects;
+            ((struct127 *)arg1)->attachedEffects = var_t0;
+            var_t0->previous = 0;
+            if (var_t0->next != 0) {
+                var_t0->next->previous = var_t0;
             }
         } else {
             temp_v0_2 = (*D_8008ABE8[arg2])[1];
@@ -1470,14 +1454,14 @@ s32 func_1514EC1C(s32 arg0, s32 arg1, s16 arg2) {
 }
 s32 func_1514ECE0(void *arg0, s16 arg1, void **arg2) {
     s32 var_v1;
-    void *var_v0;
-    void *next;
+    AttachedEffect *var_v0;
+    AttachedEffect *next;
 
     var_v1 = 0;
     var_v0 = arg0;
     while ((var_v0 != 0) && (var_v1 == 0)) {
-        next = *(void **)((u8 *)var_v0 + 0x14);
-        if (arg1 == *(s16 *)((u8 *)var_v0 + 0x1C)) {
+        next = var_v0->next;
+        if (arg1 == var_v0->kind) {
             var_v1 = 1;
         } else {
             var_v0 = next;
@@ -1490,14 +1474,14 @@ s32 func_1514ECE0(void *arg0, s16 arg1, void **arg2) {
 }
 s32 func_1514ED3C(void *arg0, void *arg1, void **arg2) {
     s32 var_v1;
-    void *var_v0;
-    void *next;
+    AttachedEffect *var_v0;
+    AttachedEffect *next;
 
     var_v1 = 0;
     var_v0 = arg0;
     while ((var_v0 != 0) && (var_v1 == 0)) {
-        next = *(void **)((u8 *)var_v0 + 0x14);
-        if (arg1 == *(void **)((u8 *)var_v0 + 0x10)) {
+        next = var_v0->next;
+        if (arg1 == var_v0->object) {
             var_v1 = 1;
         } else {
             var_v0 = next;
@@ -1508,23 +1492,23 @@ s32 func_1514ED3C(void *arg0, void *arg1, void **arg2) {
     }
     return var_v1;
 }
-s32 func_1514ED8C(void *arg0, struct127 *arg1) {
+s32 func_1514ED8C(AttachedEffect *arg0, struct127 *arg1) {
     s32 sp1C;
-    void *temp_v0;
-    void *temp_v0_2;
+    AttachedEffect *temp_v0;
+    AttachedEffect *temp_v0_2;
 
     if (arg0 == arg1->attachedEffects) {
-        arg1->attachedEffects = *(void **)((u8 *)arg0 + 0x14);
+        arg1->attachedEffects = arg0->next;
     }
-    temp_v0 = *(void **)((u8 *)arg0 + 0x14);
+    temp_v0 = arg0->next;
     if (temp_v0 != 0) {
-        *(void **)((u8 *)temp_v0 + 0x18) = (void *) *(void **)((u8 *)arg0 + 0x18);
+        temp_v0->previous = arg0->previous;
     }
-    temp_v0_2 = *(void **)((u8 *)arg0 + 0x18);
+    temp_v0_2 = arg0->previous;
     if (temp_v0_2 != 0) {
-        *(void **)((u8 *)temp_v0_2 + 0x14) = (void *) *(void **)((u8 *)arg0 + 0x14);
+        temp_v0_2->next = arg0->next;
     }
-    sp1C = *(s32 *)((u8 *)arg0 + 0x10);
+    sp1C = (s32)arg0->object;
     func_1516972C(arg0);
     return sp1C;
 }
@@ -1532,17 +1516,17 @@ s32 func_1514ED8C(void *arg0, struct127 *arg1) {
 
 void func_1514EDF0(void *arg0, struct127 *arg1) {
     s32 temp_v0;
-    void *var_s1;
+    AttachedEffect *var_s1;
 
     var_s1 = arg1->attachedEffects;
     {
-        void *sp34 = 0;
+        AttachedEffect *sp34 = 0;
         u8 loop_flag;
         do {
-            temp_v0 = func_1514ED3C(var_s1, arg0, &sp34);
+            temp_v0 = func_1514ED3C(var_s1, arg0, (void **)&sp34);
             loop_flag = temp_v0;
             if (temp_v0 != 0) {
-                var_s1 = *(void **)((u8 *)sp34 + 0x14);
+                var_s1 = sp34->next;
                 func_1514ED8C(sp34, arg1);
             }
         } while (loop_flag != 0);
@@ -1701,28 +1685,18 @@ void func_1514EECC(struct127 *arg0) {
 void func_1514F110(void) {
     func_1514F194();
 }
-typedef struct {
-    u8 pad_0[9];
-    u8 field_9;
-} Game179F30Mode;
+s32 func_1514E89C(UpdatedEffect *, s32, s32);
 
-typedef struct {
-    u8 pad_0[0x14];
-    Game179F30Mode *field_14;
-} Game179F30ModeState;
-
-s32 func_1514E89C(void *, s32, s32);
-
-s32 func_1514F130(Game179F30ModeState *arg0, s32 arg1, s32 arg2) {
+s32 func_1514F130(LightEffect *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {
         case 0xD:
-            arg0->field_14->field_9 = 0;
+            arg0->light->disabled = 0;
             break;
         case 0xE:
-            arg0->field_14->field_9 = 1;
+            arg0->light->disabled = 1;
             break;
         default:
-            return func_1514E89C(arg0, arg1, arg2);
+            return func_1514E89C((void *)arg0, arg1, arg2);
     }
     return 1;
 }
@@ -1769,14 +1743,14 @@ typedef struct Game179F30F3CCPacket {
 
 void func_1514F3CC(struct127 *arg0) {
     Game179F30F3CCPacket packet;
-    void *temp_v0;
+    TimedEffect *temp_v0;
 
     packet.actor = arg0;
     packet.type = arg0->unique_id;
     packet.value = 0.0f;
     temp_v0 = func_15149130(0x12C, -1, 0x3A, -1, 0, 0x2B, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0x28, &packet, 0xC);
+        func_10022EC0(temp_v0 + 1, &packet, 0xC);
     }
 }
 
@@ -1814,7 +1788,7 @@ typedef struct Game179F30Actor {
     u8 type;
 } Game179F30Actor;
 
-typedef struct Game179F30EffectPacket {
+typedef struct AttachedEffectPacket {
     s32 field_0;
     f32 field_4;
     Game179F30Actor *actor;
@@ -1824,12 +1798,12 @@ typedef struct Game179F30EffectPacket {
     s16 field_14;
     s16 field_16;
     u8 field_18;
-} Game179F30EffectPacket;
+} AttachedEffectPacket;
 
-void *func_150C0AC0(Game179F30EffectPacket *, u8, s32);
+void *func_150C0AC0(AttachedEffectPacket *, u8, s32);
 
 void func_1514F5CC(Game179F30Actor *arg0) {
-    Game179F30EffectPacket packet;
+    AttachedEffectPacket packet;
 
     packet.field_0 = 0;
     packet.actor = arg0;

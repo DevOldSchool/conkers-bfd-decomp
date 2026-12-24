@@ -7,21 +7,26 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
  */
 
+typedef struct Game1F1F60Payload {
+    u8 unk_00[0x90];
+    EffectOwner owner;
+} Game1F1F60Payload;
+
 void func_151C4AB0(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_v1;
-    u8 *temp_v0;
+    Game1F1F60Payload *temp_v0;
 
-    temp_v0 = (u8 *)(arg0 + 1);
+    temp_v0 = (Game1F1F60Payload *)(arg0 + 1);
     if (arg2 == 0x2D) {
         temp_v1 = arg1->subject.address;
-        if (temp_v1 == *(s32 *)((u8 *)temp_v0 + 0x90)) {
-            *(s32 *)((u8 *)temp_v0 + 0x90) = (s32) arg1->unk_04.address;
-            *(u8 *)((u8 *)temp_v0 + 0x94) = arg1->unk_09;
+        if (temp_v1 == (s32)temp_v0->owner.actor) {
+            temp_v0->owner.actor = (struct127 *) (s32) arg1->unk_04.address;
+            temp_v0->owner.actorKey = arg1->unk_09;
             return;
         }
-        if (arg1->unk_04.address == *(s32 *)((u8 *)temp_v0 + 0x90)) {
-            *(s32 *)((u8 *)temp_v0 + 0x90) = temp_v1;
-            *(u8 *)((u8 *)temp_v0 + 0x94) = arg1->unk_08;
+        if ((s32)temp_v0->owner.actor == arg1->unk_04.address) {
+            temp_v0->owner.actor = (struct127 *) temp_v1;
+            temp_v0->owner.actorKey = arg1->unk_08;
         }
     }
 }

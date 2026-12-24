@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_127060.c
@@ -59,43 +60,6 @@ typedef struct Game127060Event {
 void *func_151D8868(void *, s32, u8, s32);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
-
-typedef struct Game127060BurstData {
-    void *owner;
-    u8 id;
-    u8 pad05[3];
-    void *sparks[2];
-    void *glows[2];
-} Game127060BurstData;
-
-typedef struct Game127060BurstSpark {
-    void *owner;
-    u8 id;
-    u8 index;
-    u8 pad06[2];
-    f32 field08;
-    f32 field0C;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-    f32 field48;
-    f32 field4C;
-    void *object;
-    f32 field54;
-    s8 field58;
-    u8 pad59[3];
-} Game127060BurstSpark;
 
 typedef struct Game127060BurstEffect {
     u8 kind;
@@ -156,41 +120,29 @@ typedef struct Game127060BurstGlowShape {
     u8 pad5A[2];
 } Game127060BurstGlowShape;
 
-typedef struct Game127060BurstGlow {
-    s16 field00;
-    u8 pad02[2];
-    f32 field04;
-    void *object;
-    u8 index;
-    u8 pad0D[3];
-    void *owner;
-    u8 id;
-    u8 pad15[3];
-} Game127060BurstGlow;
-
-void func_150F9BB0(u8 *arg0, u8 arg1, s32 arg2) {
-    void *object;
+void func_150F9BB0(struct127 *arg0, u8 arg1, s32 arg2) {
+    TimedEffect *object;
     Game127060BurstData burst;
     Game127060BurstData *data;
 
     burst.owner = arg0;
-    burst.id = arg0[0x3B];
+    burst.id = arg0->unique_id;
     burst.sparks[0] = 0;
     burst.sparks[1] = 0;
     burst.glows[0] = 0;
     burst.glows[1] = 0;
     object = func_15149130(0x46, -1, 0x4D, -1, 1, 0x33, 0x18, arg1, arg2);
     if (object != NULL) {
-        data = (Game127060BurstData *)((u8 *)object + 0x28);
+        data = (Game127060BurstData *)(object + 1);
         func_10022EC0(data, &burst, sizeof(burst));
         {
             Game127060BurstSpark spark;
             Game127060BurstEffect sparkEffect;
 
             spark.field58 = 0;
-            spark.field54 = (*(f32 *)(arg0 + 0x150) + *(f32 *)(arg0 + 0x14C)) * 0.5f;
+            spark.field54 = (arg0->xz_scale + arg0->y_scale) * 0.5f;
             spark.owner = arg0;
-            spark.id = arg0[0x3B];
+            spark.id = arg0->unique_id;
             spark.field08 = 15.045272f;
             spark.field10 = 5.8676558f;
             spark.field18 = 12.111444f;
@@ -237,7 +189,7 @@ void func_150F9BB0(u8 *arg0, u8 arg1, s32 arg2) {
                 data->sparks[spark.index] = func_1513D2F0(&sparkEffect, D_800A4AA0, 0, 0x25, 0, 0x1D,
                     ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, arg1, arg2);
                 if (data->sparks[spark.index] != 0) {
-                    func_10022EC0((u8 *)data->sparks[spark.index] + 0x110, &spark, sizeof(spark));
+                    func_10022EC0(data->sparks[spark.index] + 1, &spark, sizeof(spark));
                 }
             }
         }
@@ -250,7 +202,7 @@ void func_150F9BB0(u8 *arg0, u8 arg1, s32 arg2) {
             glow.field04 = 1.0f;
             glow.owner = arg0;
             glow.object = object;
-            glow.id = arg0[0x3B];
+            glow.id = arg0->unique_id;
             shape.field00 = 50.3f;
             shape.field04 = 50.3f;
             shape.field08 = 30.9f;
@@ -307,7 +259,7 @@ void func_150F9BB0(u8 *arg0, u8 arg1, s32 arg2) {
             for (glow.index = 0; glow.index < 2; glow.index++) {
                 data->glows[glow.index] = (void *)func_151407D0(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, arg2);
                 if (data->glows[glow.index] != 0) {
-                    func_10022EC0((u8 *)data->glows[glow.index] + 0x170, &glow, sizeof(glow));
+                    func_10022EC0(data->glows[glow.index] + 1, &glow, sizeof(glow));
                 }
             }
         }
@@ -322,67 +274,25 @@ void func_150F9BB0(u8 *arg0, u8 arg1, s32 arg2) {
         event.field6 = -1;
         func_151D8868(&event, 0, arg1, arg2);
     }
-    func_15160A58((struct127 *)arg0, 1, &D_800A1CC0, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, arg1, arg2);
+    func_15160A58(arg0, 1, &D_800A1CC0, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, arg1, arg2);
 }
-typedef struct {
-    u8 pad0[0x48];
-    f32 width, height;
-    u8 pad50[8];
-    u8 flags;
-} Game127060FirstParams;
-typedef struct {
-    u8 pad0[0x34];
-    Vec3f position, direction;
-    u8 pad4C[0xC4];
-    Game127060FirstParams params;
-} Game127060First;
-typedef struct { u8 pad0[4]; f32 size; } Game127060SecondParams;
-typedef struct {
-    u8 pad0[0x34];
-    Vec3f position, direction;
-    u8 pad4C[0xC];
-    u32 flags;
-    u8 pad5C[0x114];
-    Game127060SecondParams params;
-} Game127060Second;
 typedef f32 Game127060Matrix[4][4];
-typedef struct {
-    s32 active;
-    u8 pad4[0x37];
-    u8 generation;
-    u8 pad3C[0x198];
-    Game127060Matrix *transform;
-} Game127060Owner;
-typedef struct {
-    Game127060Owner *owner;
-    u8 generation;
-    u8 pad5[3];
-    Game127060First *first[2];
-    Game127060Second *second[2];
-} Game127060Group;
-typedef struct {
-    u8 pad0[0xE];
-    s16 age;
-    u8 pad10[0x18];
-    Game127060Group group;
-} Game127060Effect;
-
 void func_15145EA4(const f32 **, f32 **, s32, s32);
 
-void func_150FA1B8(Game127060Effect *effect) {
-    Game127060Owner *owner;
-    Game127060Group *group;
+void func_150FA1B8(TimedEffect *effect) {
+    struct127 *owner;
+    Game127060BurstData *group;
     Vec3f first[2];
     Vec3f second[2];
     u8 k;
 
-    owner = effect->group.owner;
-    group = &effect->group;
-    if (!owner->active || owner->generation != group->generation) {
-        effect->age = -1;
+    owner = ((Game127060BurstData *)(effect + 1))->owner;
+    group = (Game127060BurstData *)(effect + 1);
+    if (!owner->interaction_state || owner->unique_id != group->id) {
+        effect->timer = -1;
         return;
     }
-    if (owner->transform) {
+    if (owner->jointMatrices) {
         const f32 *inputs[4];
         f32 *outputs[4];
         u8 i;
@@ -395,60 +305,60 @@ void func_150FA1B8(Game127060Effect *effect) {
         outputs[1] = &first[1].x;
         outputs[2] = &second[0].x;
         outputs[3] = &second[1].x;
-        func_15145EA4(inputs, outputs, (s32)&owner->transform[1], 4);
+        func_15145EA4(inputs, outputs, (s32)&((Game127060Matrix *)owner->jointMatrices)[1], 4);
         for (i = 0; i < 2; i++) {
-            if (group->first[i] != NULL) {
-                Game127060First *firstObject = group->first[i];
+            if (group->sparks[i] != NULL) {
+                BeamEffect *firstObject = group->sparks[i];
 
-                firstObject->params.flags |= 1;
+                ((Game127060BurstSpark *)(firstObject + 1))->field58 |= 1;
                 firstObject->position = first[i];
-                firstObject->direction = second[i];
+                firstObject->unk_40 = second[i];
             }
-            if (group->second[i] != NULL) {
-                Game127060Second *secondObject = group->second[i];
+            if (group->glows[i] != NULL) {
+                FlareBeamEffect *secondObject = group->glows[i];
 
-                secondObject->flags |= 2;
-                secondObject->flags &= ~4;
-                secondObject->position = first[i];
-                secondObject->direction = second[i];
+                secondObject->beam.flags |= 2;
+                secondObject->beam.flags &= ~4;
+                secondObject->beam.position = first[i];
+                secondObject->beam.unk_40 = second[i];
             }
         }
     } else {
         u8 j;
 
         for (j = 0; j < 2; j++) {
-            Game127060Second *secondObject;
+            FlareBeamEffect *secondObject;
 
-            if (group->first[j] != NULL) {
-                Game127060FirstParams *firstParams = &group->first[j]->params;
+            if (group->sparks[j] != NULL) {
+                Game127060BurstSpark *firstParams = (Game127060BurstSpark *)(group->sparks[j] + 1);
 
-                firstParams->flags &= ~1;
+                firstParams->field58 &= ~1;
             }
-            secondObject = group->second[j];
+            secondObject = group->glows[j];
             if (secondObject != NULL) {
-                secondObject->flags &= ~2;
+                secondObject->beam.flags &= ~2;
             }
         }
     }
     for (k = 0; k < 2; k++) {
-        if (group->first[k] != NULL) {
-            Game127060FirstParams *firstParams = &group->first[k]->params;
+        if (group->sparks[k] != NULL) {
+            Game127060BurstSpark *firstParams = (Game127060BurstSpark *)(group->sparks[k] + 1);
 
-            if (effect->age < 10) {
-                firstParams->width = 0.0f;
-                firstParams->height = 0.0f;
+            if (effect->timer < 10) {
+                firstParams->field48 = 0.0f;
+                firstParams->field4C = 0.0f;
             } else {
-                firstParams->width = 6.0f;
-                firstParams->height = 15.0f;
+                firstParams->field48 = 6.0f;
+                firstParams->field4C = 15.0f;
             }
         }
-        if (group->second[k] != NULL) {
-            Game127060SecondParams *secondParams = &group->second[k]->params;
+        if (group->glows[k] != NULL) {
+            Game127060BurstGlow *secondParams = (Game127060BurstGlow *)(group->glows[k] + 1);
 
-            if (effect->age < 10) {
-                secondParams->size = 0.0f;
+            if (effect->timer < 10) {
+                secondParams->field04 = 0.0f;
             } else {
-                secondParams->size = 1.3060001f;
+                secondParams->field04 = 1.3060001f;
             }
         }
     }
@@ -535,14 +445,14 @@ void *func_10022EC0(void *, const void *, u32);
 void func_151C329C(void *, u8, s32);
 f32 func_150ADA68(void);
 
-void func_150FA520(Game127060Owner *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
     Vec3f position;
     Game71820Hit hit;
 
-    if (!arg0->transform) {
+    if (!arg0->jointMatrices) {
         return;
     }
-    func_15143134(&D_800A1CFC[arg1].x, &position.x, (s32)&arg0->transform[5]);
+    func_15143134(&D_800A1CFC[arg1].x, &position.x, (s32)&((Game127060Matrix *)arg0->jointMatrices)[5]);
     func_1504715C(&hit, arg0);
     {
         Game127060Spray spray;
@@ -662,7 +572,7 @@ u8 D_80088B60 = 0;
 
 void func_150FAA40(u8 arg0, s32 arg1) {
     struct { struct178 *first; struct178 *second; f32 value; } packet;
-    u8 *temp_v0;
+    TimedEffect *temp_v0;
 
     if (D_80088B60 == 0) {
         packet.first = &D_800D3098[35];
@@ -673,7 +583,7 @@ void func_150FAA40(u8 arg0, s32 arg1) {
             D_80088B60 = 1;
         }
         if (temp_v0 != 0) {
-            func_10022EC0((u8 *)temp_v0 + 0x28, &packet, 0xCU);
+            func_10022EC0(temp_v0 + 1, &packet, 0xCU);
         }
     }
 }

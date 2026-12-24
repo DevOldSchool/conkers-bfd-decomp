@@ -49,9 +49,9 @@ s32 func_151CD2C0(void *arg0, u8 arg1, s32 arg2) {
     Game1FA770Packet packet;
 
     packet.field_0 = arg0;
-    packet.field_4 = *(s32 *)((u8 *)arg0 + 0x18);
+    packet.field_4 = ((struct178 *)arg0)->unk_18.w;
     packet.field_8 = 0;
-    packet.field_C = (s8) *(s32 *)((u8 *)arg0 + 0x1C);
+    packet.field_C = (s8) ((struct178 *)arg0)->unk_1C.w;
     result = (s32)func_15149130(0x12C, -1, -1, -1, 0, 0x1E, 0x10, (s32) arg1, arg2);
     if (result != 0) {
         func_10022EC0((void *)(result + 0x28), &packet, 0x10);
@@ -109,7 +109,7 @@ void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
 
         if ((id == *arg1) && (state->handle == 0)) {
             state->handle = (void *)func_151CD4C0(state->object, state->field_C, id, arg0->field_C, arg0->field_1);
-            *(s8 *)((u8 *)state->object + 0x14) = 0;
+            ((struct178 *)state->object)->disabled = 0;
         }
     } else if (event == 0x18) {
         if (state->id == *arg1) {
@@ -121,7 +121,7 @@ void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
         }
     } else if ((event == 0x23) && (state->id == *arg1)) {
         state->handle = 0;
-        *(s8 *)((u8 *)state->object + 0x14) = 1;
+        ((struct178 *)state->object)->disabled = 1;
     }
 }
 
@@ -388,11 +388,11 @@ f32 fabsf(f32);
 #pragma intrinsic (fabsf)
 
 s32 func_151CDB94(TrailEffect *arg0) {
-    u8 *base;
+    Game1FA770Particle *base;
     s32 prev;
     s32 i;
-    u8 *first;
-    u8 *entry;
+    Game1FA770Particle *first;
+    Game1FA770Particle *entry;
     f32 span;
     f32 inv;
     f32 diff;
@@ -407,8 +407,8 @@ s32 func_151CDB94(TrailEffect *arg0) {
     if (prev < 0) {
         prev = arg0->capacity - 1;
     }
-    first = arg0->tail * 0x1C + base;
-    span = fabsf(*(f32 *)(prev * 0x1C + base + 4) - *(f32 *)(first + 4));
+    first = &base[arg0->tail];
+    span = fabsf((prev + base)->position.y - first->position.y);
     if (span == 0.0f) {
         return 1;
     }
@@ -416,14 +416,14 @@ s32 func_151CDB94(TrailEffect *arg0) {
     scale = inv * 10.0f;
     i = arg0->tail;
     do {
-        entry = i * 0x1C + base;
-        diff = *(f32 *)(entry + 4) - *(f32 *)(first + 4);
-        *(s16 *)(entry + 0x14) = 0xFF;
+        entry = &base[i];
+        diff = entry->position.y - first->position.y;
+        entry->alpha = 0xFF;
         if (diff < span * 0.19700001f) {
             ratio = inv * 5.076142f;
-            *(s16 *)(entry + 0x14) = (u32)(diff * ratio * 255.0f) & 0xFF;
+            entry->alpha = (u32)(diff * ratio * 255.0f) & 0xFF;
         } else if (span - span * 0.1f < diff) {
-            *(s16 *)(entry + 0x14) = (u32)((span - diff) * scale * 255.0f) & 0xFF;
+            entry->alpha = (u32)((span - diff) * scale * 255.0f) & 0xFF;
         }
         i++;
         if (i >= arg0->capacity) {
@@ -568,21 +568,21 @@ void func_151CE47C(Game1FA770Object *arg0) {
     arg0->flags &= 0xFFFD;
     arg0->flags |= 8;
 }
-void func_151CE49C(void *arg0) {
+void func_151CE49C(TrailEffect *arg0) {
     s32 sp1C;
-    u8 *state;
+    Game1CD4C0Data *state;
 
-    state = *(u8 **)((u8 *)arg0 + 0x98);
-    sp1C = *(s32 *)(state + 0x48);
+    state = arg0->data;
+    sp1C = state->id;
     func_151494E0(&sp1C, 0x23);
     func_151478F4(arg0);
 }
-void func_151CE4DC(void *arg0) {
+void func_151CE4DC(TrailEffect *arg0) {
     s32 sp1C;
-    u8 *state;
+    Game1CD4C0Data *state;
 
-    state = *(u8 **)((u8 *)arg0 + 0x98);
-    sp1C = *(s32 *)(state + 0x48);
+    state = arg0->data;
+    sp1C = state->id;
     func_151494E0(&sp1C, 0x23);
     func_15147928(arg0);
 }

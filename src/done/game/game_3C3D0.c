@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_3C3D0.c
@@ -18,7 +19,7 @@ void *func_10022EC0(void *, const void *, u32);
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void func_1500EF20(void) {
-    void *result;
+    TimedEffect *result;
     Game3C3D0Spark spark;
 
     func_15195AA8(D_800B0E00[0], D_80090298[8], 1, -1, 0, 0, 0, -8);
@@ -29,26 +30,26 @@ void func_1500EF20(void) {
     spark.size = 400.0f;
     result = func_151491F4(func_150ADA20() % 51U + 25, 5, -1, 1, 0, 0x10, 0xFF, 0);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x28, &spark, 0x10);
+        func_10022EC0(result + 1, &spark, 0x10);
     }
     spark.x = 7207.0f;
     spark.y = -1412.0f;
     spark.z = -1733.0f;
     result = func_151491F4(func_150ADA20() % 51U + 25, 5, -1, 1, 0, 0x10, 0xFF, 0);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x28, &spark, 0x10);
+        func_10022EC0(result + 1, &spark, 0x10);
     }
     spark.y = 1412.0f;
     result = func_151491F4(func_150ADA20() % 51U + 25, 5, -1, 1, 0, 0x10, 0xFF, 0);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x28, &spark, 0x10);
+        func_10022EC0(result + 1, &spark, 0x10);
     }
     spark.x = 9776.0f;
     spark.y = 1770.0f;
     spark.z = -1278.0f;
     result = func_151491F4(func_150ADA20() % 51U + 25, 5, -1, 1, 0, 0x10, 0xFF, 0);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x28, &spark, 0x10);
+        func_10022EC0(result + 1, &spark, 0x10);
     }
     D_800DCD94 = D_800DCD20[0];
     D_800DCD98 = D_800DCD20[1];

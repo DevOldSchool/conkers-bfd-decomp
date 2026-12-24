@@ -492,10 +492,10 @@ void func_150548E4(struct127 *arg0) {
     }
 }
 void func_15054A0C(struct127 *arg0) {
-    void *temp_v0;
+    struct197 *temp_v0;
 
     temp_v0 = arg0->animation;
-    if ((temp_v0 != 0) && ((*(f32 *)((u8 *)temp_v0 + 0x18) - 1.0f) <= *(f32 *)((u8 *)temp_v0 + 8))) {
+    if ((temp_v0 != 0) && ((temp_v0->duration - 1.0f) <= temp_v0->animationTime)) {
         func_15060F28((u8 *)arg0, 0);
     }
 }
@@ -512,9 +512,9 @@ s32 func_151026BC(void *, s16, u8, u8, u8, s32);
 void func_15188810(u8 *, s32, s32);
 
 void func_15054A94(struct127 *arg0) {
-    u8 *anim;
+    struct197 *anim;
     struct127 *other;
-    u8 *otherAnim;
+    struct197 *otherAnim;
     s32 motion;
     s32 attach;
     s32 action;
@@ -524,12 +524,12 @@ void func_15054A94(struct127 *arg0) {
     s32 index;
     u8 ready;
 
-    anim = (u8 *)arg0->animation;
+    anim = arg0->animation;
     if (anim == NULL || arg0->parentIndexPlusOne == 0) {
         return;
     }
     other = &D_800CC2D0[arg0->parentIndexPlusOne - 1];
-    otherAnim = (u8 *)other->animation;
+    otherAnim = other->animation;
     if (otherAnim == NULL) {
         return;
     }
@@ -538,13 +538,13 @@ void func_15054A94(struct127 *arg0) {
             func_15060F28((u8 *)arg0, 0);
             return;
         }
-        if (arg0->animationId.uh == 0 && *(f32 *)(anim + 8) == 0.0f) {
+        if (arg0->animationId.uh == 0 && anim->animationTime == 0.0f) {
             func_15188810((u8 *)arg0, 0x64, 0);
         }
         if (arg0->animationId.uh == 0 && other->animationId.uh == 0x4B) {
             func_1505E650((u8 *)arg0, 1, 1.0f, 3.0f, 0.0f, 0.0f, 0);
         }
-        if (arg0->animationId.uh == 1 && *(f32 *)(anim + 0x18) - 1.0f <= *(f32 *)(anim + 8)) {
+        if (arg0->animationId.uh == 1 && anim->duration - 1.0f <= anim->animationTime) {
             func_15060F28((u8 *)arg0, 0);
         }
         return;
@@ -586,11 +586,11 @@ void func_15054A94(struct127 *arg0) {
     if (hold == other->animationId.uh) {
         motion = 2;
         if (arg0->unk2E4.w == 0) {
-            if (*(f32 *)(otherAnim + 8) >= 6.0f && *(f32 *)(otherAnim + 8) < 11.0f) {
+            if (otherAnim->animationTime >= 6.0f && otherAnim->animationTime < 11.0f) {
                 arg0->unk2E4.w = 1;
                 func_15083568((u8 *)arg0, action, 1.0f, 0);
             }
-        } else if (*(f32 *)(otherAnim + 8) >= 11.0f) {
+        } else if (otherAnim->animationTime >= 11.0f) {
             arg0->unk2E4.w = 0;
             func_150836CC((u8 *)arg0, action);
         }
@@ -624,7 +624,7 @@ void func_15054A94(struct127 *arg0) {
             }
         }
     }
-    if (other->animationId.uh == 0x10A && *(s16 *)(otherAnim + 0x3C) <= 0 && ready &&
+    if (other->animationId.uh == 0x10A && otherAnim->blendRemaining <= 0 && ready &&
         (state->heldButtons & 0x2000)) {
         if (arg0->unk2E8 == 0) {
             func_151026BC(other, -1, 3, 1, 0xFF, 1);
@@ -890,12 +890,12 @@ void func_15055A2C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
 /* Call context: func_1505E650: unique active project prototype */
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 
-void func_15055B0C(u8 *arg0, s32 arg1) {
-    *(s32 *)((u8 *)arg0 + 0) = 0x27;
-    func_1505E650(arg0, (s32) *(u16 *)((u8 *)arg0 + 0x84), 0.0, 0.0f, 0.0f, 0.0f, 0);
-    *(s16 *)((u8 *)arg0 + 0xE4) = 0;
-    *(s16 *)((u8 *)arg0 + 0xE6) = 0;
-    *(s16 *)((u8 *)arg0 + 0x21C) = (s16) arg1;
+void func_15055B0C(struct127 *arg0, s32 arg1) {
+    arg0->interaction_state = 0x27;
+    func_1505E650((u8 *)arg0, (s32)arg0->animationId.uh, 0.0, 0.0f, 0.0f, 0.0f, 0);
+    arg0->collisionRadius = 0;
+    arg0->collisionHalfHeight = 0;
+    arg0->unk21C = (s16) arg1;
 }
 /* Call context: func_15060F28: unique active project prototype */
 

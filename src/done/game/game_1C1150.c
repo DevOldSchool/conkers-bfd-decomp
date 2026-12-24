@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1C1150.c
@@ -138,13 +139,13 @@ void func_1504715C(void *, void *);
 void func_15153F18(s16 *, void *, s32, u8, s32);
 void *func_151AE7B0(void *, f32, s16, u8, s32);
 
-void func_15194408(s32 arg0, Game1C1150Event *arg1) {
+void func_15194408(s32 arg0, struct127 *arg1) {
     struct {
         u8 scratch[0x24];
         Game194408Packet packet;
     } locals;
 
-    switch (arg1->type) {
+    switch (arg1->id) {
     case 0:
         goto spawn;
     case 1:
@@ -160,10 +161,10 @@ void func_15194408(s32 arg0, Game1C1150Event *arg1) {
 
 spawn:
     func_151AE7B0(arg1, 0.6f, 0x5A, 0xFF, 1);
-    func_1504715C(locals.scratch, (s32)arg1);
-    locals.packet.position[0] = *(f32 *)((u8 *)arg1 + 0x14);
-    locals.packet.position[1] = *(f32 *)((u8 *)arg1 + 0x18) + 50.0f;
-    locals.packet.position[2] = *(f32 *)((u8 *)arg1 + 0x1C);
+    func_1504715C(locals.scratch, arg1);
+    locals.packet.position[0] = arg1->x_position;
+    locals.packet.position[1] = arg1->y_position + 50.0f;
+    locals.packet.position[2] = arg1->z_position;
     locals.packet.field14 = 6.0f;
     locals.packet.field2C = 0xC;
     locals.packet.field2E = 5;
@@ -194,7 +195,7 @@ extern void func_150C7020(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
 
 void func_15194588(s32 arg0, s32 arg1, s32 arg2) {
     func_150C7020(arg0, 0x1F4, 0xFF, 1);
-    func_15194408(arg0, (Game1C1150Event *)arg1);
+    func_15194408(arg0, (struct127 *)arg1);
 }
 
 s32 func_15134070(void *);
@@ -204,10 +205,10 @@ void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
     s16 angle;
     Game194408Packet packet;
 
-    angle = (*(u16 *)((u8 *)arg0 + 0x7A) >> 8) - 0x40;
-    position.x = *(f32 *)(arg1 + 0x14);
-    position.y = (f32)((f64)*(f32 *)(arg1 + 0x18) + 270.0);
-    position.z = *(f32 *)(arg1 + 0x1C);
+    angle = (((struct127 *)arg0)->facingAngle >> 8) - 0x40;
+    position.x = ((struct127 *)arg1)->x_position;
+    position.y = (f32)((f64)((struct127 *)arg1)->y_position + 270.0);
+    position.z = ((struct127 *)arg1)->z_position;
     {
         u8 scratch[0x24];
         s32 slot;
@@ -295,9 +296,9 @@ void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
     default:
         return;
     }
-    position.x = *(f32 *)((u8 *)arg1 + 0x14);
-    position.y = *(f32 *)((u8 *)arg1 + 0x18) + 95.0f;
-    position.z = *(f32 *)((u8 *)arg1 + 0x1C);
+    position.x = ((struct127 *)arg1)->x_position;
+    position.y = ((struct127 *)arg1)->y_position + 95.0f;
+    position.z = ((struct127 *)arg1)->z_position;
     {
         Game194408Packet packet;
         u8 scratch[0x24];
@@ -371,12 +372,12 @@ void func_15194A68(s32 arg0, s32 arg1, s32 arg2) {
 /* Call context: func_15083568: unique active project prototype */
 s32 func_15083568(void *, s32, s32, s32);
 
-void func_15194AB4(void *arg0) {
+void func_15194AB4(struct127 *arg0) {
     s32 var_a1;
     u8 temp_v0;
 
-    temp_v0 = *(u8 *)((u8 *)arg0 + 4);
-    *(s32 *)((u8 *)arg0 + 0x9C) = (s32) (*(s32 *)((u8 *)arg0 + 0x9C) | 0xFFFE);
+    temp_v0 = arg0->id;
+    arg0->hiddenJoints = (arg0->hiddenJoints | 0xFFFE);
     var_a1 = -1;
     switch (temp_v0) {                              /* irregular */
     case 0x75:
@@ -422,18 +423,18 @@ void func_1507CD64(void *, s32);
 void func_15063B64(void *);
 
 void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
-    switch (*((u8 *)arg1 + 4)) {
+    switch (((struct127 *)arg1)->id) {
     case 0x16:
         func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
         func_15145A50(arg1);
         /* fallthrough */
     case 0x7C:
-        if (*((u8 *)arg1 + 0x65) != 0) {
-            s32 index = *((u8 *)arg1 + 0x65) - 1;
-            u8 *actor = (u8 *)&D_800CC2D0[index];
-            actor[0x232] = 0xA;
-            *(s32 *)(actor + 0x218) = 0;
-            *((u8 *)arg1 + 0x65) = 0;
+        if (((struct127 *)arg1)->parentIndexPlusOne != 0) {
+            s32 index = ((struct127 *)arg1)->parentIndexPlusOne - 1;
+            struct127 *actor = &D_800CC2D0[index];
+            actor->scriptKey = 0xA;
+            actor->scriptCommand = 0;
+            ((struct127 *)arg1)->parentIndexPlusOne = 0;
         }
         return;
     case 0x0:
@@ -468,35 +469,35 @@ void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
         func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
         func_15145A50(arg1);
         func_1507CD64(arg1, 6);
-        if (*(void **)((u8 *)arg1 + 0x31C) != NULL && *((u8 *)*(void **)((u8 *)arg1 + 0x31C) + 0x19B) != 0) {
+        if (((struct127 *)arg1)->extension != NULL && ((struct127 *)arg1)->extension->grenadeThrowStage != 0) {
             func_15063B64(arg1);
         }
         break;
     }
 }
 /* Call context: func_15194FF4: raw o32 argument homes in asm/nonmatchings/game_1C1150/func_15194FF4.s; pointer uses in entry block; caller discards result */
-void func_15194FF4(s32, s32, u8); /* CONKER_ABI_DISCARDED_RETURN */
+void func_15194FF4(struct127 *, s32, u8); /* CONKER_ABI_DISCARDED_RETURN */
 
 void func_15194D80(s32 arg0, s32 arg1, s32 arg2) {
-    func_15194FF4(arg0, arg1, 0);
+    func_15194FF4((struct127 *)arg0, arg1, 0);
 }
 /* Call context: func_15194FF4: raw o32 argument homes in asm/nonmatchings/game_1C1150/func_15194FF4.s; pointer uses in entry block; caller discards result */
 
 void func_15194DA4(s32 arg0, s32 arg1, s32 arg2) {
-    func_15194FF4(arg0, arg1, 1);
+    func_15194FF4((struct127 *)arg0, arg1, 1);
 }
 void func_1514B364(f32 *, void *, u8, s32);
 
-void func_15194DC8(s32 arg0, s32 arg1, s32 arg2) {
+void func_15194DC8(s32 arg0, struct127 *arg1, s32 arg2) {
     u8 sp2C[0x24];
 
     if (D_800BE616 != 0) {
-        func_15194DA4(arg0, arg1, arg2);
+        func_15194DA4(arg0, (s32)arg1, arg2);
     } else {
         func_1518D1C0((Game1C1150Event *)arg1, 0xB, 0, 1, 0xFF, 1, "effects_impact_lava");
     }
     func_1504715C(sp2C, (void *)arg1);
-    func_1514B364((f32 *)((u8 *)arg1 + 0x14), sp2C, 0xFF, 1);
+    func_1514B364(&arg1->x_position, sp2C, 0xFF, 1);
 }
 typedef struct Game1C1150Data {
     u8 pad_0[4];
@@ -556,15 +557,9 @@ void *func_10022EC0(void *, const void *, u32);
 s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
 void func_15190518(void *);
 
-typedef struct Game1C1150SpawnInfo {
-    s32 duration;
-    s32 mode;
-    void *owner;
-} Game1C1150SpawnInfo;
-
-void func_15194FF4(s32 arg0, s32 arg1, u8 arg2) {
+void func_15194FF4(struct127 *arg0, s32 arg1, u8 arg2) {
     s32 result;
-    Game1C1150SpawnInfo info;
+    CharacterFireDamage info;
     s32 enabled;
     s32 second;
     s32 first;
@@ -605,13 +600,13 @@ void func_15194FF4(s32 arg0, s32 arg1, u8 arg2) {
     case 0xB2:
     case 0xB4:
         if (D_800BE616 != 0) {
-            info.duration = 125;
-            info.mode = 5;
-            if (((Game1C1150Event *)arg0)->type == 0xFF &&
-                *(u8 *)(arg0 + 0x124) != 0) {
-                info.owner = &D_800CC2D0[*(u8 *)(arg0 + 0x124) - 1];
+            info.period = 125;
+            info.elapsed = 5;
+            if (arg0->id == 0xFF &&
+                arg0->unk124 != 0) {
+                info.source = &D_800CC2D0[arg0->unk124 - 1];
             } else {
-                info.owner = (void *)arg0;
+                info.source = arg0;
             }
             if (arg2) first = 0; else first = -1;
             if (arg2) second = 0; else second = -1;
@@ -621,7 +616,7 @@ void func_15194FF4(s32 arg0, s32 arg1, u8 arg2) {
             if (result != 0 && arg2) {
                 struct126 *state;
 
-                func_10022EC0((void *)(result + 0x90), &info, sizeof(info));
+                func_10022EC0((CharacterFireEffect *)result + 1, &info, sizeof(info));
                 state = *(struct126 **)(arg1 + 0x31C);
                 if (state != 0) {
                     state->unk_1AC = 1;
@@ -684,7 +679,7 @@ void func_151951E0(Game1C1150Actor *arg0) {
 
     arg0->unk_1CA = 0;
     func_1507CD64(arg0, 5);
-    func_15194AB4(arg0);
+    func_15194AB4((struct127 *)arg0);
     arg0->state = 0x28;
     arg0->unk_3C = -3.0f;
     arg0->unk_BC = -10.0f - (f32)(func_150ADA20() % 5U);
@@ -732,25 +727,25 @@ typedef struct Game1C1150BoundsLocals {
     Vec3f maximum;
 } Game1C1150BoundsLocals;
 
-void func_15195528(void *arg0, Game1C1150Position *arg1, s32 arg2) {
+void func_15195528(struct127 *arg0, struct127 *arg1, s32 arg2) {
     f32 angle;
     Game1C1150BoundsLocals locals;
 
     if (arg0 != 0) {
-        angle = *(f32 *)((u8 *)arg0 + 0x40) - 90.0f;
+        angle = arg0->yaw - 90.0f;
     } else if (arg1 != 0) {
-        angle = *(f32 *)((u8 *)arg1 + 0x40) - 90.0f;
+        angle = arg1->yaw - 90.0f;
     } else {
         angle = func_150ADA68() * 360.0f;
     }
     func_1514373C(angle * 0.017453292f, 1.0f, &locals.direction.x, &locals.direction.z);
     locals.direction.y = 0.0f;
-    locals.maximum.x = arg1->x + (locals.direction.x * 20.0f);
-    locals.maximum.y = arg1->y + 50.0f;
-    locals.maximum.z = arg1->z + (locals.direction.z * 20.0f);
-    locals.minimum.x = arg1->x - (locals.direction.x * 20.0f);
-    locals.minimum.y = arg1->y + 50.0f;
-    locals.minimum.z = arg1->z - (locals.direction.z * 20.0f);
+    locals.maximum.x = arg1->x_position + (locals.direction.x * 20.0f);
+    locals.maximum.y = arg1->y_position + 50.0f;
+    locals.maximum.z = arg1->z_position + (locals.direction.z * 20.0f);
+    locals.minimum.x = arg1->x_position - (locals.direction.x * 20.0f);
+    locals.minimum.y = arg1->y_position + 50.0f;
+    locals.minimum.z = arg1->z_position - (locals.direction.z * 20.0f);
     func_15137610(arg1, &locals.maximum, &locals.minimum, (s32)&locals.direction, 0xFF, 1);
 }
 /* Call context: func_151B01B8: unique active project prototype */

@@ -446,8 +446,8 @@ s16 *func_15001B10(void) {
     D_800B0DE0 = (s8 *)(((s32)D_800B0DE0 + 3) & ~3);
     temp_v0 = (s16 *)D_800B0DE0;
     D_800B0DCC += 1;
-    *(s16 *)((u8 *)temp_v0 + 0xC) = 0;
-    *(s16 *)((u8 *)temp_v0 + 4) = 0;
+    temp_v0[6] = 0;
+    temp_v0[2] = 0;
     D_800B0DE0 += 0xE;
     return temp_v0;
 }
@@ -709,6 +709,13 @@ s32 func_15002248(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 *arg4, s32 *arg5, 
     output[0] = count;
     return count;
 }
+typedef struct Game2DF70Node {
+    u8 unk_00[4];
+    s16 next;               // bytes to the next one, 0 for the last
+    u8 unk_06[6];
+    s16 child;              // bytes to the first below this one, 0 for none
+} Game2DF70Node;
+
 void func_15002560(void *arg0, void *arg1) {
     s32 var_v0;
     u8 *temp_s0;
@@ -716,20 +723,20 @@ void func_15002560(void *arg0, void *arg1) {
 
 loop_1:
     if (arg0 != 0) {
-        if (*(s16 *)((u8 *)arg0 + 4) == 0) {
+        if (((Game2DF70Node *)arg0)->next == 0) {
             var_v0 = arg1 != 0 ? (u8 *)arg1 - (u8 *)arg0 : 0;
-            *(s16 *)((u8 *)arg0 + 4) = var_v0;
+            ((Game2DF70Node *)arg0)->next = var_v0;
         }
-        var_v0 = *(s16 *)((u8 *)arg0 + 0xC);
+        var_v0 = ((Game2DF70Node *)arg0)->child;
         if (var_v0 != 0) {
             var_s1 = (u8 *)arg0 + var_v0;
-            if (*(s16 *)((u8 *)var_s1 + 4) != 0) {
+            if (((Game2DF70Node *)var_s1)->next != 0) {
                 do {
                     temp_s0 = var_s1;
-                    temp_s0 += *(s16 *)((u8 *)var_s1 + 4);
+                    temp_s0 += ((Game2DF70Node *)var_s1)->next;
                     func_15002560(var_s1, temp_s0);
                     var_s1 = temp_s0;
-                } while (*(s16 *)((u8 *)temp_s0 + 4) != 0);
+                } while (((Game2DF70Node *)temp_s0)->next != 0);
             }
             arg0 = var_s1;
             goto loop_1;

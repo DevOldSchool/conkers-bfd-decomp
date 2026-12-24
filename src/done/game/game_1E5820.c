@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E5820.c
@@ -10,7 +11,7 @@ void func_151B8370(void *arg0) {
     s32 *temp_v0;
     s32 temp_a1;
 
-    temp_v0 = *(s32 **)((u8 *)arg0 + 0x98);
+    temp_v0 = ((TrailEffect *)arg0)->data;
     temp_a1 = *temp_v0;
     if (temp_a1 != 0) {
         func_1516972C((void *)temp_a1);

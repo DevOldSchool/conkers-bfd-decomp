@@ -38,6 +38,7 @@ Start with the [conversion audit](matching_conversion_audit.md) for the distinct
 - [Scheduled boolean work beside a US switch bound](scheduled_boolean_switch_bounds.md)
 - [Setup-wrapper helper contract (US)](game_setup_wrapper_contract.md)
 - [Targeted candidate tooling pilot, 2026-09-21](targeted_candidate_pilot.md)
+- [Types that are only a reading (US)](r4_unproven_types.md)
 
 These are scoped research records, not a fresh verification of the checkout.
 Keep new evidence with its topic and link it from this index; amend an existing

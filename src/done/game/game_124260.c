@@ -1,13 +1,14 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_124260.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_secondary_stream_families.md
  */
 
-void func_150F739C(u8 *arg0);
+void func_150F739C(TimedEffect *arg0);
 
 void func_150F6DB0(struct127 *arg0) {
     struct {
@@ -224,41 +225,40 @@ void func_150F706C(Game124260Root *arg0) {
 }
 void func_15149514(s32, u8, s32, s32, s32);
 
-void func_150F7310(void *arg0, void *arg1, u8 arg2) {
-    u8 *temp_a2;
+void func_150F7310(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    EffectOwner *owner;
 
-    temp_a2 = (u8 *)arg0 + 0x28;
+    owner = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0x3E) {
-        if (*(s32 *)temp_a2 == *(s32 *)arg1) {
+        if (arg1->subject.address == (s32)owner->actor) {
             goto hit;
         }
-        if (temp_a2[4] == ((u8 *)arg1)[4]) {
+        if (arg1->unk_04.key == owner->actorKey) {
         hit:
             func_1516972C(arg0);
         }
     } else {
-        func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) (temp_a2 + 4), (s32) arg0);
+        func_15149514((s32) arg1, arg2, (s32) &owner->actor, (s32) &owner->actorKey, (s32) arg0);
     }
 }
 /* Call context: func_1514EDF0: unique active project prototype */
 
-void func_150F739C(u8 *arg0) {
+void func_150F739C(TimedEffect *arg0) {
     s32 var_s0;
     void *temp_a0;
-    u8 *state;
+    Game124260Spawn *state;
 
-    state = (u8 *)arg0;
-    state += 0x28;
+    state = (Game124260Spawn *)(arg0 + 1);
     var_s0 = 0;
     do {
-        temp_a0 = ((void **)(state + 8))[var_s0];
+        temp_a0 = state->children[var_s0];
         if (temp_a0 != 0) {
             func_1516972C(temp_a0);
         }
         var_s0++;
         var_s0 &= 0xFF;
     } while (var_s0 < 2);
-    func_1514EDF0(arg0, *(void **)state);
+    func_1514EDF0(arg0, state->owner);
 }
 void func_150F740C(void *arg0) {
     func_150F739C(arg0);

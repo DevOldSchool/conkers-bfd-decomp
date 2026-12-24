@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_176A00.c
@@ -253,10 +254,10 @@ s32 func_15149A94(u8 *arg0) {
     }
     return 1;
 }
-s32 func_15149BF4(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x2C) -= *(f32 *)((u8 *)arg0 + 0x2C) * *(f32 *)((u8 *)arg0 + 0x150);
-    *(f32 *)((u8 *)arg0 + 0x30) -= *(f32 *)((u8 *)arg0 + 0x30) * *(f32 *)((u8 *)arg0 + 0x150);
-    if ((*(f32 *)((u8 *)arg0 + 0x2C) < 2.0f) || (*(f32 *)((u8 *)arg0 + 0x30) < 2.0f)) {
+s32 func_15149BF4(BeamEffect *arg0) {
+    arg0->width -= arg0->width * ((Game176A00MotionInit *)(arg0 + 1))->field40;
+    arg0->height -= arg0->height * ((Game176A00MotionInit *)(arg0 + 1))->field40;
+    if ((arg0->width < 2.0f) || (arg0->height < 2.0f)) {
         return 0;
     }
     return 1;
@@ -362,7 +363,7 @@ s32 func_15149EC4(void *arg0) {
     u8 effect_storage[sizeof(Game176A00Effect)];
     Game176A00Effect *effect = (Game176A00Effect *)effect_storage;
 
-    effect->position = *(Game176A00Position *)((u8 *)arg0 + 0x34);
+    effect->position = *(Game176A00Position *)&((BeamEffect *)arg0)->position;
     effect->field16 = 0;
     effect->field18 = 0;
     effect->field1C = (func_150ADA20() % 6U) + 8;

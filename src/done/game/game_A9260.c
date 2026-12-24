@@ -172,16 +172,16 @@ void func_1507C22C(s32 arg0) {
 }
 void func_1507C324(struct127 *arg0, struct127 *arg1) {
     f32 temp_fv0;
-    void *temp_v0;
-    void *temp_v1;
+    struct197 *temp_v0;
+    struct197 *temp_v1;
 
     temp_v0 = arg0->animation;
     temp_v1 = arg1->animation;
     if ((temp_v0 != 0) && (temp_v1 != 0)) {
-        *(f32 *)((u8 *)temp_v0 + 8) = (f32) *(f32 *)((u8 *)temp_v1 + 8);
-        temp_fv0 = *(f32 *)((u8 *)temp_v0 + 0x18) - 1.0f;
-        if (temp_fv0 <= *(f32 *)((u8 *)temp_v0 + 8)) {
-            *(f32 *)((u8 *)temp_v0 + 8) = temp_fv0;
+        temp_v0->animationTime = temp_v1->animationTime;
+        temp_fv0 = temp_v0->duration - 1.0f;
+        if (temp_fv0 <= temp_v0->animationTime) {
+            temp_v0->animationTime = temp_fv0;
         }
     }
 }

@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_14C3F0.c
@@ -24,7 +25,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 void func_1511EF40(PlacedObject *arg0) {
-    u8 *player;
+    struct127 *player;
     f32 x, y, z, angle;
     Game11EF40Motion *motion;
     struct108 *actor;
@@ -44,18 +45,18 @@ void func_1511EF40(PlacedObject *arg0) {
         }
     }
     if (arg0->unk_80.w == 1) {
-        player = (u8 *)&D_800CC2D0[arg0->unk_84.w];
-        arg0->x = (s32)*(f32 *)(player + 0x14);
-        arg0->y = (s16)*(f32 *)(player + 0x18) + 100;
-        arg0->z = (s32)*(f32 *)(player + 0x1C);
+        player = &D_800CC2D0[arg0->unk_84.w];
+        arg0->x = (s32)player->x_position;
+        arg0->y = (s16)player->y_position + 100;
+        arg0->z = (s32)player->z_position;
         func_15086CBC(func_15086D48(0x28), &x, &y, &z);
-        motion->dx = (x - *(f32 *)(player + 0x14)) * 0.5f;
+        motion->dx = (x - player->x_position) * 0.5f;
         dx = motion->dx;
-        motion->dz = (z - *(f32 *)(player + 0x1C)) * 0.5f;
+        motion->dz = (z - player->z_position) * 0.5f;
         angle = motion->dz;
-        motion->x = *(f32 *)(player + 0x14) + dx;
-        motion->y = *(f32 *)(player + 0x18) + 100.0f;
-        motion->z = *(f32 *)(player + 0x1C) + angle;
+        motion->x = player->x_position + dx;
+        motion->y = player->y_position + 100.0f;
+        motion->z = player->z_position + angle;
         motion->radius = sqrtf(dx * dx + angle * angle);
         motion->angle = -90.0f;
         arg0->unk_80.w = 2;

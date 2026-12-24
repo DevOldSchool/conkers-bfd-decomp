@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_DDF10.c
@@ -60,14 +61,14 @@ typedef struct GameDDF10B0C58Packet {
 
 void func_150B0C58(struct127 *arg0, u8 arg1, s32 arg2) {
     GameDDF10B0C58Packet packet;
-    u8 *temp_v0;
+    TimedEffect *temp_v0;
 
     packet.owner = arg0;
     packet.type = arg0->unique_id;
     packet.value = 0.0f;
     temp_v0 = func_15149130(0x12C, -1, 0x58, -1, 0, 0x43, 0xC, arg1, arg2);
     if (temp_v0 != 0) {
-        func_10022EC0((void *)(temp_v0 + 0x28), &packet, 0xC);
+        func_10022EC0(temp_v0 + 1, &packet, 0xC);
     }
 }
 void func_150B0CE0(s32 arg0, s32 arg1, u8 arg2) {
@@ -80,10 +81,10 @@ void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, 
 
 void func_150B0D20(u8 *arg0) {
     f32 randomSize;
-    u8 *owner;
+    struct127 *owner;
     f32 randomAlpha;
     GameDDF10B0C58Packet *state;
-    u8 *player;
+    struct127 *player;
     s32 big;
     f32 forward[2], side[2];
     const Vec3f *motion;
@@ -93,21 +94,21 @@ void func_150B0D20(u8 *arg0) {
     u32 choice;
     u32 other;
 
-    owner = *(u8 **)(arg0 + 0x28);
-    state = (GameDDF10B0C58Packet *)(arg0 + 0x28);
-    if (*(s32 *)owner == 0 || state->type != owner[0x3B]) {
-        *(s16 *)(arg0 + 0xE) = -1;
+    owner = ((GameDDF10B0C58Packet *)((TimedEffect *)arg0 + 1))->owner;
+    state = (GameDDF10B0C58Packet *)((TimedEffect *)arg0 + 1);
+    if (owner->interaction_state == 0 || owner->unique_id != state->type) {
+        ((TimedEffect *)arg0)->timer = -1;
         return;
     }
-    idx = owner[0x124];
-    player = (u8 *)&D_800CC2D0[idx];
+    idx = owner->unk124;
+    player = &D_800CC2D0[idx];
     big = 0;
-    if ((*(u8 **)(player + 0x31C))[0x4F] == 2) {
+    if (player->extension->unk_4F == 2) {
         f32 size;
         f32 min;
 
-        size = *(f32 *)(owner + 0x3C);
-        min = *(f32 *)(player + 0x44) * 1.35f;
+        size = owner->xz_velocity;
+        min = player->unk44 * 1.35f;
         if (size < min) {
             size = min;
         }
@@ -121,7 +122,7 @@ void func_150B0D20(u8 *arg0) {
             if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&motion) == 0) {
                 motion = &D_800A5480;
             }
-            func_1514373C(*(f32 *)(owner + 0x40) * 0.017453292f, 1.0f,
+            func_1514373C(owner->yaw * 0.017453292f, 1.0f,
                           &forward[0], &forward[1]);
             side[0] = forward[1];
             side[1] = -forward[0];

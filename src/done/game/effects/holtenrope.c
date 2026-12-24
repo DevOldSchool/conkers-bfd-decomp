@@ -6,48 +6,12 @@
 #include "game_view.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/effects/holtenrope.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_beta_camera_rope_bee.md
  */
-
-typedef struct HoltenRopePoint {
-    f32 x;
-    f32 y;
-    f32 z;
-    Vec3f velocity;
-} HoltenRopePoint;
-
-typedef struct HoltenRopeLink {
-    struct127 *target;
-    u8 id;
-} HoltenRopeLink;
-
-typedef struct HoltenRopeEffect {
-    u8 pad0[0x10];
-    u8 flags;
-    u8 pad11;
-    s16 timer;
-    u8 primaryState[0xC];
-    u8 secondaryState[0xC];
-    s8 primaryCallback;
-    s8 secondaryCallback;
-    u8 renderCallback;
-    u8 pad2F;
-    f32 width;
-    s8 updateCallback;
-    u8 pad35[3];
-    f32 radius;
-    f32 gain;
-    f32 stiffness;
-    u8 pad44[4];
-    HoltenRopePoint points[10];
-    f32 doubledRadiusSquared;
-    s32 scaledRadius;
-    u8 resetState[0x10];
-    HoltenRopeLink link;
-} HoltenRopeEffect;
 
 typedef s32 (*HoltenRopeStateCallback)(HoltenRopeEffect *, void *, s32);
 typedef s32 (*HoltenRopeUpdateCallback)(HoltenRopeEffect *);
@@ -280,10 +244,10 @@ Gfx *func_151B32C8(Gfx *arg0, HoltenRopeEffect *arg1, s16 arg2) {
     return arg0;
 }
 
-void func_151B3A34(void *arg0, s32 arg1, u8 arg2) {
+void func_151B3A34(HoltenRopeEffect *arg0, s32 arg1, u8 arg2) {
     void (*temp_v0)(void *, s32, u8);
 
-    temp_v0 = D_8008FB68[*(u8 *)((u8 *)arg0 + 0x44)];
+    temp_v0 = D_8008FB68[arg0->field_44];
     if (temp_v0 != 0) {
         temp_v0(arg0, arg1, arg2);
     }
@@ -374,28 +338,28 @@ s32 func_151B3CF0(HoltenRopeEffect *arg0) {
     return 1;
 }
 
-s32 func_151B3F28(void *arg0, Vec3f *arg1, u8 arg2) {
+s32 func_151B3F28(HoltenRopeEffect *arg0, Vec3f *arg1, u8 arg2) {
     s32 result;
 
     result = 1;
     if (arg2 != 0) {
         u8 *base;
 
-        base = (u8 *)arg0 + 0x150;
+        base = (u8 *)&arg0->link;
         if (*(s32 *)*(u8 **)base != 0 && base[4] == (*(u8 **)base)[0x3B]) {
             arg1->x = *(f32 *)(*(u8 **)base + 0x14);
             arg1->y = *(f32 *)(*(u8 **)base + 0x18);
             arg1->z = *(f32 *)(*(u8 **)base + 0x1C);
-            *(u8 *)((u8 *)arg0 + 0x10) &= ~4;
+            arg0->flags &= ~4;
         } else {
             result = 0;
-            *(u8 *)((u8 *)arg0 + 0x10) |= 0xC;
+            arg0->flags |= 0xC;
         }
     } else {
         arg1->x = 0.0f;
         arg1->y = 3000.0f;
         arg1->z = 0.0f;
-        *(u8 *)((u8 *)arg0 + 0x10) &= ~8;
+        arg0->flags &= ~8;
     }
     return result;
 }
@@ -641,7 +605,7 @@ typedef struct {
     s32 transform;
 } HoltenRopeResource;
 
-typedef struct {
+typedef struct HoltenRopePair {
     HoltenRopeResource *primary;
     u8 primaryIndex;
     u8 primaryOffset;

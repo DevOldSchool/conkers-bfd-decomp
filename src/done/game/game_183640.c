@@ -7,6 +7,7 @@
 #include "game_view.h"
 #include "game_vec.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_183640.c
@@ -288,7 +289,7 @@ Game183640Gfx *func_151564F8(Game183640Gfx *gdl, void *arg1, s16 viewport) {
 }
 typedef struct { f32 first, second; } Game183640Pair;
 
-typedef struct {
+typedef struct Game183640CombinedRecord {
     Vec3f position;
     s16 field_0C, field_0E, field_10, field_12, field_14, field_16;
     f32 field_18, field_1C, field_20, field_24;
@@ -429,18 +430,25 @@ void func_151568F8(Game183640CombinedRecord *arg0, u8 arg1) {
 }
 void func_15156D24(void *, u8);
 
-void func_15156B54(u8 *arg0) {
+/* The payload of the timed effect that places lights at random points. */
+typedef struct Game183640Timers {
+    s16 minimum;
+    s16 range;
+    s16 left;
+} Game183640Timers;
+
+void func_15156B54(TimedEffect *arg0) {
     u32 index;
     u32 row;
-    s16 *timers;
+    Game183640Timers *timers;
     LightSettings light;
     s32 position[3];
-    *(s16 *)(arg0 + 0x2C) -= D_800BE9E4;
-    if (*(s16 *)(arg0 + 0x2C) < 0) {
+    ((Game183640Timers *)(arg0 + 1))->left -= D_800BE9E4;
+    if (((Game183640Timers *)(arg0 + 1))->left < 0) {
         row = func_150ADA20() % 3U;
         index = func_150ADA20() % 10U;
         if (D_800DCA30[row][index].x != 0.0f && D_800DCA30[row][index].y != 0.0f && D_800DCA30[row][index].z != 0.0f) {
-            func_15156D24(&D_800DCA30[row][index], arg0[0xC]);
+            func_15156D24(&D_800DCA30[row][index], arg0->unk_0C);
             light.flags = 3;
             light.updateCallback = -1;
             light.timer = func_150ADA20() % 11U + 5;
@@ -449,10 +457,10 @@ void func_15156B54(u8 *arg0) {
             position[1] = D_800DCA30[row][index].y;
             position[2] = D_800DCA30[row][index].z;
             func_151602C0(&light, position, func_150ADA20() % 156U + 0x64,
-                         0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0[0xC], arg0[1]);
+                         0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);
         }
-        timers = (s16 *)(arg0 + 0x28);
-        timers[2] = timers[0] + func_150ADA20() % (timers[1] + 1);
+        timers = (Game183640Timers *)(arg0 + 1);
+        timers->left = timers->minimum + func_150ADA20() % (timers->range + 1);
     }
 }
 void *func_10022EC0(void *, const void *, u32);

@@ -37,7 +37,7 @@ void func_150C7020(u8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     } effect;
 
     if (arg0 != 0) {
-        func_1516962C(0x29, arg0, 0x12);
+        func_1516962C(0x29, (struct127 *)arg0, 0x12);
         effect.kind = arg0[0x3B];
         effect.mode = 0xD;
         effect.enabled = 0;

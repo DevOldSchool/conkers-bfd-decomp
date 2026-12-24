@@ -68,20 +68,20 @@ typedef struct Game1B7EC0RadialEffect {
 
 void *func_1518AADC(s32 arg0, s16 arg1, u8 arg2) {
     s32 temp_t8;
-    void *temp_v0;
+    Game1B7EC0RadialEffect *temp_v0;
 
     temp_v0 = func_15167A68(0x1D, 0, 0x28, 1, 0xFF, 1);
     if (temp_v0 == 0) {
         return 0;
     }
-    *(s32 *)((u8 *)temp_v0 + 0x1C) = 0;
+    temp_v0->field_1C = 0;
     temp_t8 = arg0;
-    *(s32 *)((u8 *)temp_v0 + 0x18) = temp_t8;
-    *(s16 *)((u8 *)temp_v0 + 0x22) = arg1;
-    *(s16 *)((u8 *)temp_v0 + 0x20) = arg1;
-    *(s32 *)((u8 *)temp_v0 + 0x10) = 0;
-    *(s32 *)((u8 *)temp_v0 + 0x14) = 0;
-    *(u8 *)((u8 *)temp_v0 + 0x24) = arg2;
+    temp_v0->field_18 = temp_t8;
+    temp_v0->field_22 = arg1;
+    temp_v0->field_20 = arg1;
+    temp_v0->field_10 = 0;
+    temp_v0->field_14 = 0;
+    temp_v0->field_24 = arg2;
     return temp_v0;
 }
 

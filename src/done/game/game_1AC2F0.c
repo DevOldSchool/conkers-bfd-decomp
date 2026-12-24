@@ -7,6 +7,7 @@
 #include <PR/gbi.h>
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1AC2F0.c
@@ -752,13 +753,13 @@ void func_15181D00(s32 arg0, s32 arg1) {
 }
 
 void func_15181D70(s32 arg0) {
-    void *temp_v1;
+    f32 *temp_v1;
 
     D_800DDDD8[arg0] = 0.01f;
     D_800DDDC8[arg0] = 0.0f;
-    temp_v1 = D_800DDDE8 + (arg0 * 8);
-    *(f32 *)temp_v1 = 0.0f;
-    *(f32 *)((u8 *)temp_v1 + 4) = 0.0f;
+    temp_v1 = (f32 *)(D_800DDDE8 + (arg0 * 8));
+    temp_v1[0] = 0.0f;
+    temp_v1[1] = 0.0f;
     D_800DDE20[arg0] = 1;
 }
 
@@ -777,7 +778,7 @@ void func_15181DC8(s32 arg0) {
 
 void func_15181E18(s32 arg0) {
     ColorRgb *temp_v0;
-    void *temp_v0_2;
+    f32 *temp_v0_2;
 
     if (D_800BE616 != 0) {
         temp_v0 = &D_800DDDA0[arg0];
@@ -792,9 +793,9 @@ void func_15181E18(s32 arg0) {
     }
     D_800DDE3C[arg0] = 1;
     D_800DDDC8[arg0] = 1.0f;
-    temp_v0_2 = (arg0 * 8) + D_800DDDE8;
-    *(f32 *)((u8 *)temp_v0_2 + 0) = 0.0f;
-    *(f32 *)((u8 *)temp_v0_2 + 4) = 0.0f;
+    temp_v0_2 = (f32 *)((arg0 * 8) + D_800DDDE8);
+    temp_v0_2[0] = 0.0f;
+    temp_v0_2[1] = 0.0f;
     D_800DDDD8[arg0] = -0.004f;
 }
 Gfx *func_15181EE0(Gfx *gdl) {
@@ -887,7 +888,7 @@ void *func_10022EC0(void *, const void *, u32);
 
 void func_15182670(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
                    u8 arg5, u8 arg6, s32 arg7) {
-    void *result;
+    TimedEffect *result;
     struct {
         u8 value0;
         u8 value1;
@@ -908,7 +909,7 @@ void func_15182670(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
     payload.quotient = arg3 / arg4;
     result = func_15149130(arg4, -1, 0x39, 3, 1, 0, 8, arg6, arg7);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &payload, 8);
+        func_10022EC0(result + 1, &payload, 8);
     }
 }
 typedef struct Game1AC2F0Object {
@@ -925,16 +926,24 @@ void func_15182748(Game1AC2F0Object *arg0) {
 }
 s32 func_1517F08C(s32, s32, s32, s32, s32, s32);  /* extern */
 
-s32 func_15182768(s32 arg0, u8 *arg1, s16 arg2) {
-    u8 *temp_v0;
+typedef struct Game1AC2F0Tint {
+    u8 unk_00;
+    u8 unk_01;
+    u8 unk_02;
+    u8 unk_03;
+    u8 view;                // drawn in this view only
+} Game1AC2F0Tint;
 
-    temp_v0 = (void *)(arg1 + 0x28);
-    if (arg2 == *(u8 *)((u8 *)arg1 + 0x2C)) {
-        arg0 = func_1517F08C(arg0, *(u8 *)((u8 *)temp_v0 + 3),
-                                *(u8 *)temp_v0,
-                                *(u8 *)((u8 *)temp_v0 + 1),
-                                (s32)*(u8 *)((u8 *)temp_v0 + 2),
-                                (s32)*(u8 *)((u8 *)temp_v0 + 4));
+s32 func_15182768(s32 arg0, u8 *arg1, s16 arg2) {
+    Game1AC2F0Tint *temp_v0;
+
+    temp_v0 = (Game1AC2F0Tint *)((TimedEffect *)arg1 + 1);
+    if (arg2 == ((Game1AC2F0Tint *)((TimedEffect *)arg1 + 1))->view) {
+        arg0 = func_1517F08C(arg0, temp_v0->unk_03,
+                                temp_v0->unk_00,
+                                temp_v0->unk_01,
+                                (s32)temp_v0->unk_02,
+                                (s32)temp_v0->view);
     }
     return arg0;
 }

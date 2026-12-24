@@ -6,6 +6,7 @@
 #include <PR/mbi.h>
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_15D730.c
@@ -95,11 +96,11 @@ void *func_15130280(void *arg0, u8 arg1, Game15D730CopyBlock *arg2,
     if (sp24 == 0) {
         return 0;
     }
-    func_10022EC0((u8 *)sp24 + 0x10, arg0, 0x70);
+    func_10022EC0(&((SpriteEffect *)sp24)->unk_10, arg0, 0x70);
     if (arg2 != 0) {
-        *(Game15D730CopyBlock *)((u8 *)sp24 + 0x80) = *arg2;
+        *(Game15D730CopyBlock *)(&((SpriteEffect *)sp24)->ground) = *arg2;
     } else {
-        *(s8 *)((u8 *)sp24 + 0x9C) = 0;
+        ((SpriteEffect *)sp24)->ground.flags = 0;
     }
     return sp24;
 }
@@ -534,22 +535,22 @@ void func_1513164C(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3,
     func_15131514(arg4, arg5, arg6, arg7, arg8);
     func_1513137C(arg0, arg1, arg2, arg3, arg8);
 }
-void func_151318E8(void *, f32);
+void func_151318E8(Vec3f *, f32);
 
-s32 func_151316AC(u8 *arg0, s32 arg1) {
-    func_151318E8(arg0 + 0x58, *(f32 *)((u8 *)arg0 + 0xA8));
+s32 func_151316AC(SpriteEffect *arg0, s32 arg1) {
+    func_151318E8(&arg0->velocity, *(f32 *)(arg0 + 1));
     return 1;
 }
-void func_15131918(void *, f32);
+void func_15131918(Vec3f *, f32);
 
-s32 func_151316DC(u8 *arg0, s32 arg1) {
-    func_15131918(arg0 + 0x58, *(f32 *)((u8 *)arg0 + 0xA8));
+s32 func_151316DC(SpriteEffect *arg0, s32 arg1) {
+    func_15131918(&arg0->velocity, *(f32 *)(arg0 + 1));
     return 1;
 }
-void func_15131958(void *, f32);
+void func_15131958(Vec3f *, f32);
 
 s32 func_1513170C(SpriteEffect *arg0, s32 arg1) {
-    func_15131958((u8 *)&arg0->velocity, *(f32 *)(arg0 + 1));
+    func_15131958(&arg0->velocity, *(f32 *)(arg0 + 1));
     return 1;
 }
 void func_1513173C(void *arg0) {
@@ -585,50 +586,50 @@ s32 func_15131814(s32 arg0, s32 arg1) {
 }
 /* Call context: func_151423D8: unique active project prototype */
 
-void func_15131828(void *arg0, void *arg1, void *arg2, void *arg3) {
-    *(f32 *)((u8 *)arg0 + 0x4C) = *(f32 *)((u8 *)arg1 + 0) * func_151423D8(*(u8 *)((u8 *)arg2 + 0) - 0x40);
-    *(f32 *)((u8 *)arg0 + 0x54) = *(f32 *)((u8 *)arg1 + 4) * func_151423D8(*(u8 *)((u8 *)arg2 + 1) - 0x40);
-    *(u8 *)((u8 *)arg2 + 0) += *(u8 *)((u8 *)arg3 + 0) * D_800BE9E4;
-    *(u8 *)((u8 *)arg2 + 1) += *(u8 *)((u8 *)arg3 + 1) * D_800BE9E4;
+void func_15131828(void *arg0, void *arg1, u8 *arg2, u8 *arg3) {
+    ((SpriteEffect *)arg0)->offset.x = ((f32 *)arg1)[0] * func_151423D8(arg2[0] - 0x40);
+    ((SpriteEffect *)arg0)->offset.z = ((f32 *)arg1)[1] * func_151423D8(arg2[1] - 0x40);
+    arg2[0] += arg3[0] * D_800BE9E4;
+    arg2[1] += arg3[1] * D_800BE9E4;
 }
 
-void func_151318E8(void *arg0, f32 arg1) {
+void func_151318E8(Vec3f *arg0, f32 arg1) {
     s32 var_v0;
 
     var_v0 = D_800BE9E4;
     if (var_v0 > 0) {
         do {
             var_v0 -= 1;
-            *(f32 *)((u8 *)arg0 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) * arg1);
+            arg0->y = (arg0->y * arg1);
         } while (var_v0 > 0);
     }
 }
-void func_15131918(void *arg0, f32 arg1) {
+void func_15131918(Vec3f *arg0, f32 arg1) {
     s32 var_v0;
 
     var_v0 = D_800BE9E4;
     if (var_v0 > 0) {
         do {
             var_v0 -= 1;
-            *(f32 *)((u8 *)arg0 + 0) = (f32) (*(f32 *)((u8 *)arg0 + 0) * arg1);
-            *(f32 *)((u8 *)arg0 + 8) = (f32) (*(f32 *)((u8 *)arg0 + 8) * arg1);
+            arg0->x = (arg0->x * arg1);
+            arg0->z = (arg0->z * arg1);
         } while (var_v0 > 0);
     }
 }
-void func_15131958(void *arg0, f32 arg1) {
+void func_15131958(Vec3f *arg0, f32 arg1) {
     s32 var_v0;
 
     var_v0 = D_800BE9E4;
     if (var_v0 > 0) {
         do {
             var_v0 -= 1;
-            *(f32 *)((u8 *)arg0 + 0) = (f32) (*(f32 *)((u8 *)arg0 + 0) * arg1);
-            *(f32 *)((u8 *)arg0 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) * arg1);
-            *(f32 *)((u8 *)arg0 + 8) = (f32) (*(f32 *)((u8 *)arg0 + 8) * arg1);
+            arg0->x = (arg0->x * arg1);
+            arg0->y = (arg0->y * arg1);
+            arg0->z = (arg0->z * arg1);
         } while (var_v0 > 0);
     }
 }
-s32 func_151319C4(void *arg0, s32 arg1, void *arg2);
+s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2);
 
 void func_151319A4(SpriteEffect *arg0, s32 arg1) {
     func_151319C4(arg0, arg1, (u8 *)(arg0 + 1));
@@ -636,31 +637,39 @@ void func_151319A4(SpriteEffect *arg0, s32 arg1) {
 s32 func_1514672C(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 
-s32 func_151319C4(void *arg0, s32 arg1, void *arg2) {
+/* What a bounce does; the last argument of the D_80089874 callbacks. */
+typedef struct Game15D730Bounce {
+    u8 flags;
+    s8 callback;            // row of D_80089874, -1 for none
+    u8 unk_02[2];
+    f32 speed;              // factor for the velocity after it
+} Game15D730Bounce;
+
+s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
     u8 result;
     s8 index;
 
     result = 1;
     if ((*(u8 *)arg2 & 1) &&
-        ((index = *(s8 *)((u8 *)arg2 + 1)) != -1) &&
+        ((index = ((Game15D730Bounce *)arg2)->callback) != -1) &&
         (D_80089874[index] != 0) &&
-        (*(f32 *)(((u8 *)arg0) + 0x44) < *(f32 *)(arg1 + 4))) {
+        (arg0->position.y < *(f32 *)(arg1 + 4))) {
         f32 position[3];
-        position[0] = *(f32 *)(((u8 *)arg0) + 0x40);
+        position[0] = arg0->position.x;
         position[1] = *(f32 *)(arg1 + 4);
-        position[2] = *(f32 *)((u8 *)arg0 + 0x48);
+        position[2] = arg0->position.z;
         if (func_1514672C(position) == 0) {
             return 0;
         }
         if (func_15046C80(position, 0,
-                          *(f32 *)((u8 *)arg0 + 0x44) -
-                              (*(f32 *)((u8 *)arg0 + 0x3C) * 0.060000002f),
-                          (u8 *)arg0 + 0x80) != 0) {
+                          arg0->position.y -
+                              (arg0->halfHeight * 0.060000002f),
+                          &arg0->ground) != 0) {
             f32 output[3];
             output[0] = position[0];
-            output[1] = *(f32 *)((u8 *)arg0 + 0x80);
+            output[1] = arg0->ground.height;
             output[2] = position[2];
-            result = D_80089874[*(s8 *)((u8 *)arg2 + 1)](
+            result = D_80089874[((Game15D730Bounce *)arg2)->callback](
                 arg0, arg1, output, arg2);
         }
     }
@@ -669,34 +678,41 @@ s32 func_151319C4(void *arg0, s32 arg1, void *arg2) {
 /* Call context: func_15131958: unique active project prototype */
 /* Call context: func_151319C4: unique active project prototype */
 
-void func_15131AFC(u8 *arg0, s32 arg1) {
-    func_15131958(arg0 + 0x58, *(f32 *)((u8 *)arg0 + 0xA8));
-    func_151319C4(arg0, arg1, arg0 + 0xB0);
+/* The payload of the sprites that func_15131AFC slows down and func_151319C4 lets hit the ground. */
+typedef struct Game15D730FallPayload {
+    f32 damping;
+    u8 unk_04[4];
+    Game15D730Bounce landing;
+} Game15D730FallPayload;
+
+void func_15131AFC(SpriteEffect *arg0, s32 arg1) {
+    func_15131958(&arg0->velocity, ((Game15D730FallPayload *)(arg0 + 1))->damping);
+    func_151319C4(arg0, arg1, &((Game15D730FallPayload *)(arg0 + 1))->landing);
 }
 /* Call context: func_15131918: unique active project prototype */
 /* Call context: func_151319C4: unique active project prototype */
 
-void func_15131B3C(u8 *arg0, s32 arg1) {
-    func_15131918(arg0 + 0x58, *(f32 *)((u8 *)arg0 + 0xA8));
-    func_151319C4(arg0, arg1, arg0 + 0xB0);
+void func_15131B3C(SpriteEffect *arg0, s32 arg1) {
+    func_15131918(&arg0->velocity, ((Game15D730FallPayload *)(arg0 + 1))->damping);
+    func_151319C4(arg0, arg1, &((Game15D730FallPayload *)(arg0 + 1))->landing);
 }
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_15131B7C(SpriteEffect *arg0, s32 arg1, void *arg2, void *arg3) {
+s32 func_15131B7C(SpriteEffect *arg0, s32 arg1, Vec3f *arg2, void *arg3) {
     f32 temp_fv0;
 
-    arg0->position.y = ((arg0->halfHeight * 0.060000002f) + *(f32 *)((u8 *)arg2 + 4));
-    arg0->velocity.x *= *(f32 *)((u8 *)arg3 + 4);
-    arg0->velocity.y *= -*(f32 *)((u8 *)arg3 + 4);
+    arg0->position.y = (arg2->y + (arg0->halfHeight * 0.060000002f));
+    arg0->velocity.x *= ((Game15D730Bounce *)arg3)->speed;
+    arg0->velocity.y *= -((Game15D730Bounce *)arg3)->speed;
     temp_fv0 = fabsf(arg0->velocity.y);
-    arg0->velocity.z *= *(f32 *)((u8 *)arg3 + 4);
+    arg0->velocity.z *= ((Game15D730Bounce *)arg3)->speed;
     if (temp_fv0 < 1.9970001f) {
         arg0->velocity.x = 0.0f;
         arg0->velocity.y = 0.0f;
         arg0->velocity.z = 0.0f;
         arg0->gravity = 0.0f;
-        *(u8 *)((u8 *)arg3 + 0) = (u8) (*(u8 *)((u8 *)arg3 + 0) & 0xFFFE);
+        ((Game15D730Bounce *)arg3)->flags = (u8) (((Game15D730Bounce *)arg3)->flags & 0xFFFE);
         arg0->flags = (arg0->flags & ~6);
     }
     return 1;
@@ -715,11 +731,11 @@ void func_15131C2C(SpriteEffect *arg0, s32 arg1, u8 arg2) {
 }
 /* Call context: func_151423D8: unique active project prototype */
 
-void func_15131C84(s16 *arg0, s16 *arg1, s32 arg2, s32 *arg3, s32 *arg4, s32 *arg5) {
-    ((u8 *)arg0)[0] += ((s8 *)arg1)[0] * D_800BE9E4;
-    ((u8 *)arg0)[1] += ((s8 *)arg1)[1] * D_800BE9E4;
-    *(f32 *)arg4 = *(f32 *)&arg2 + ((f32 *)arg3)[0] * func_151423D8(((u8 *)arg0)[0] - 0x40);
-    *(f32 *)arg5 = *(f32 *)&arg2 + ((f32 *)arg3)[1] * func_151423D8(((u8 *)arg0)[1] - 0x40);
+void func_15131C84(u8 *phase, s8 *phaseStep, f32 base, f32 *amplitude, f32 *halfWidth, f32 *halfHeight) {
+    phase[0] += phaseStep[0] * D_800BE9E4;
+    phase[1] += phaseStep[1] * D_800BE9E4;
+    *halfWidth = base + amplitude[0] * func_151423D8(phase[0] - 0x40);
+    *halfHeight = base + amplitude[1] * func_151423D8(phase[1] - 0x40);
 }
 void func_15169260(Game15D730Args *, s32, void *, u8);
 
@@ -729,22 +745,20 @@ void func_15131D4C(void *arg0, u8 arg1) {
     sp1C = D_800A37F0;
     func_15169260(&sp1C, 3, arg0, arg1);
 }
-typedef struct {
-    u8 pad_0[0x38];
-    s32 field_38;
-    s32 field_3C;
-    u8 pad_40[0x68];
-    s16 field_A8;
-    s16 field_AA;
-    s32 field_AC;
-    s32 field_B0;
-} Game15D730State;
+/* The payload of sprites whose half sizes func_15131C84 makes swing. */
+typedef struct Game15D730Pulse {
+    u8 phase[2];
+    s8 phaseStep[2];
+    f32 base;
+    f32 amplitude[2];
+} Game15D730Pulse;
 
-void func_15131C84(s16 *, s16 *, s32, s32 *, s32 *, s32 *);
+void func_15131C84(u8 *, s8 *, f32, f32 *, f32 *, f32 *);
 
-s32 func_15131D9C(Game15D730State *arg0, s32 arg1) {
-    func_15131C84(&arg0->field_A8, &arg0->field_AA, arg0->field_AC, &arg0->field_B0,
-                  &arg0->field_38, &arg0->field_3C);
+s32 func_15131D9C(SpriteEffect *arg0, s32 arg1) {
+    Game15D730Pulse *pulse = (Game15D730Pulse *)(arg0 + 1);
+
+    func_15131C84(pulse->phase, pulse->phaseStep, pulse->base, pulse->amplitude, &arg0->halfWidth, &arg0->halfHeight);
     return 1;
 }
 
@@ -813,7 +827,7 @@ f32 func_150ADA68(void);
 void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 arg3) {
     Game131EE4Spawn spawn;
     Game131EE4Fade fade;
-    void *result;
+    SpriteEffect *result;
     s32 secondFlag;
     s32 firstFlag;
 
@@ -865,7 +879,7 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 arg3) {
     spawn.acceleration = 0.0f;
     result = func_15130280(&spawn, 1, 0, sizeof(fade), arg2, arg3);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0xA8, &fade, sizeof(fade));
+        func_10022EC0(result + 1, &fade, sizeof(fade));
     }
     return result;
 }
@@ -907,7 +921,7 @@ s32 func_151D93F4(s32, s32);
 s32 func_151D9534(SpriteEffect *, Vec3f *);
 s32 func_150DA628(s32, s32);
 s32 func_150F0E48(SpriteEffect *, s32);
-void func_150C1198(u8 *);
+void func_150C1198(SpriteEffect *);
 s32 func_1510281C(void *, s16);
 s32 func_15102884(void *, s32);
 s32 func_15104620(s32, s32);

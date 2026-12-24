@@ -373,20 +373,18 @@ s32 func_15044ED0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         u32 index;
         s16 *(*tri)[3];
         u32 copy_index;
-        u8 *output;
         s32 offset;
 
         candidate = &D_800D3300[best];
         tri = candidate->tri;
         copy_index = 0;
-        output = (u8 *)arg2;
         index = (u32)candidate->base;
         offset = index * 0x10;
-        for (; copy_index != 3; copy_index++, output += 6) {
+        for (; copy_index != 3; copy_index++) {
             s16 *point = (s16 *)((s32)(*tri)[copy_index] + offset);
-            *(s16 *)(output + 4) = point[0];
-            *(s16 *)(output + 6) = point[1];
-            *(s16 *)(output + 8) = point[2];
+            arg2->points[copy_index * 3] = point[0];
+            arg2->points[copy_index * 3 + 1] = point[1];
+            arg2->points[copy_index * 3 + 2] = point[2];
         }
         {
             s32 diff = candidate->tri - D_800DBE3C;
@@ -441,21 +439,19 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         u32 index;
         s16 *(*tri)[3];
         u32 copy_index;
-        u8 *output;
         s32 offset;
         s32 *objects;
 
         candidate = &D_800D3300[best];
         tri = candidate->tri;
         copy_index = 0;
-        output = (u8 *)arg2;
         index = (u32)candidate->base;
         offset = index * 0x10;
-        for (; copy_index != 3; copy_index++, output += 6) {
+        for (; copy_index != 3; copy_index++) {
             s16 *point = (s16 *)((s32)(*tri)[copy_index] + offset);
-            *(s16 *)(output + 4) = point[0];
-            *(s16 *)(output + 6) = point[1];
-            *(s16 *)(output + 8) = point[2];
+            arg2->points[copy_index * 3] = point[0];
+            arg2->points[copy_index * 3 + 1] = point[1];
+            arg2->points[copy_index * 3 + 2] = point[2];
         }
         objects = D_800DBE5C;
         if (objects) {
@@ -477,7 +473,7 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     return 0;
 }
 s32 func_15044ED0(Vec3f *, f32, Game71820Hit *); /* extern */
-s32 func_150470B0(void *, f32, Game71820Hit *);             /* extern */
+s32 func_150470B0(Vec3f *, f32, struct Game71820Hit *);             /* extern */
 
 s32 func_1504530C(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     /* func_150470B0 returns only 0, 1, or 2. */
@@ -522,7 +518,6 @@ s32 func_15045384(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         SurfaceCandidate *candidate;
         s16 *(*tri)[3];
         u32 copy_index;
-        u8 *output;
         u8 *base;
         s32 flags;
         s32 updated_flags;
@@ -532,12 +527,11 @@ s32 func_15045384(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         tri = candidate->tri;
         base = candidate->base;
         copy_index = 0;
-        output = (u8 *)arg2;
-        for (; copy_index != 3; copy_index++, output += 6) {
+        for (; copy_index != 3; copy_index++) {
             s16 *point = (s16 *)((s32)(*tri)[copy_index] + base);
-            *(s16 *)(output + 4) = point[0];
-            *(s16 *)(output + 6) = point[1];
-            *(s16 *)(output + 8) = point[2];
+            arg2->points[copy_index * 3] = point[0];
+            arg2->points[copy_index * 3 + 1] = point[1];
+            arg2->points[copy_index * 3 + 2] = point[2];
         }
         arg2->object = 0;
         arg2->flags |= 6;
@@ -584,7 +578,6 @@ s32 func_1504554C(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         SurfaceCandidate *candidate;
         s16 *(*tri)[3];
         u32 copy_index;
-        u8 *output;
         u8 *base;
         s32 flags;
         s32 updated_flags;
@@ -594,12 +587,11 @@ s32 func_1504554C(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         tri = candidate->tri;
         base = candidate->base;
         copy_index = 0;
-        output = (u8 *)arg2;
-        for (; copy_index != 3; copy_index++, output += 6) {
+        for (; copy_index != 3; copy_index++) {
             s16 *point = (s16 *)((s32)(*tri)[copy_index] + base);
-            *(s16 *)(output + 4) = point[0];
-            *(s16 *)(output + 6) = point[1];
-            *(s16 *)(output + 8) = point[2];
+            arg2->points[copy_index * 3] = point[0];
+            arg2->points[copy_index * 3 + 1] = point[1];
+            arg2->points[copy_index * 3 + 2] = point[2];
         }
         arg2->object = 0;
         arg2->flags |= 6;
@@ -635,7 +627,7 @@ s32 func_15045780(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
     return func_15045F8C(arg0, arg2, &sp18, arg3);
 }
 s32 func_15045780(Vec3f *, u16, f32, Game71820Hit *); /* extern */
-s32 func_15047004(void *, f32, Game71820Hit *);             /* extern */
+s32 func_15047004(Vec3f *, f32, struct Game71820Hit *);             /* extern */
 
 s32 func_15045800(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
     /* func_15047004 returns only 0, 1, or 2. */
@@ -678,8 +670,6 @@ u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         SurfaceCandidate *candidate;
         s16 *(*tri)[3];
         s32 copy_index;
-        s16 **copy_source;
-        u8 *output;
         u8 *base;
         s32 *materials;
         u32 surface_index;
@@ -688,13 +678,11 @@ u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         tri = candidate->tri;
         base = candidate->base;
         copy_index = 0;
-        output = (u8 *)arg3;
-        copy_source = *tri;
-        for (; copy_index != 3; copy_index++, copy_source++, output += 6) {
-            s16 *point = (s16 *)((s32)*copy_source + base);
-            *(s16 *)(output + 4) = point[0];
-            *(s16 *)(output + 6) = point[1];
-            *(s16 *)(output + 8) = point[2];
+        for (; copy_index != 3; copy_index++) {
+            s16 *point = (s16 *)((s32)(*tri)[copy_index] + base);
+            arg3->points[copy_index * 3] = point[0];
+            arg3->points[copy_index * 3 + 1] = point[1];
+            arg3->points[copy_index * 3 + 2] = point[2];
         }
         surface_index = candidate->id;
         arg3->field20 = &D_800DBEF4[surface_index];
@@ -751,8 +739,6 @@ u8 func_15045AE4(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         SurfaceCandidate *candidate;
         s16 *(*tri)[3];
         s32 copy_index;
-        s16 **copy_source;
-        u8 *output;
         u8 *base;
         s32 *materials;
         u32 surface_index;
@@ -761,13 +747,11 @@ u8 func_15045AE4(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         tri = candidate->tri;
         base = candidate->base;
         copy_index = 0;
-        output = (u8 *)arg3;
-        copy_source = *tri;
-        for (; copy_index != 3; copy_index++, copy_source++, output += 6) {
-            s16 *point = (s16 *)((s32)*copy_source + base);
-            *(s16 *)(output + 4) = point[0];
-            *(s16 *)(output + 6) = point[1];
-            *(s16 *)(output + 8) = point[2];
+        for (; copy_index != 3; copy_index++) {
+            s16 *point = (s16 *)((s32)(*tri)[copy_index] + base);
+            arg3->points[copy_index * 3] = point[0];
+            arg3->points[copy_index * 3 + 1] = point[1];
+            arg3->points[copy_index * 3 + 2] = point[2];
         }
         surface_index = candidate->id;
         arg3->field20 = &D_800DBEF4[surface_index];
@@ -824,9 +808,7 @@ s32 func_15045D48(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         SurfaceCandidate *candidate;
         s16 *(*tri)[3];
         s32 copy_index;
-        s16 **copy_source;
         s32 surface_index;
-        u8 *output;
         u8 *base;
         s32 *materials;
 
@@ -834,22 +816,20 @@ s32 func_15045D48(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         tri = candidate->tri;
         base = candidate->base;
         copy_index = 0;
-        output = (u8 *)arg3;
-        copy_source = *tri;
-        for (; copy_index != 3; copy_index++, copy_source++, output += 6) {
-            s16 *point = (s16 *)((s32)*copy_source + base);
-            *(s16 *)(output + 4) = point[0];
-            *(s16 *)(output + 6) = point[1];
-            *(s16 *)(output + 8) = point[2];
+        for (; copy_index != 3; copy_index++) {
+            s16 *point = (s16 *)((s32)(*tri)[copy_index] + base);
+            arg3->points[copy_index * 3] = point[0];
+            arg3->points[copy_index * 3 + 1] = point[1];
+            arg3->points[copy_index * 3 + 2] = point[2];
         }
         surface_index = candidate->id;
         arg3->field20 = &D_800DBEF4[surface_index];
         materials = arg3->field20->materials;
         if (materials != 0) {
             s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
-            *(s32 *)((u8 *)arg3 + 0x18) = materials[triangle_index];
+            arg3->object = materials[triangle_index];
         } else {
-            *(s32 *)((u8 *)arg3 + 0x18) = arg3->field20->material;
+            arg3->object = arg3->field20->material;
         }
         arg3->flags |= 6;
         if ((arg3->field20->viewMask & 0x80) == 0x80) {
@@ -893,9 +873,7 @@ s32 func_15045F8C(Vec3f *arg0, f32 arg1, void *arg2, Game71820Hit *arg3) {
         SurfaceCandidate *candidate;
         s16 *(*tri)[3];
         s32 copy_index;
-        s16 **copy_source;
         s32 surface_index;
-        u8 *output;
         u8 *base;
         s32 *materials;
 
@@ -903,22 +881,20 @@ s32 func_15045F8C(Vec3f *arg0, f32 arg1, void *arg2, Game71820Hit *arg3) {
         tri = candidate->tri;
         base = candidate->base;
         copy_index = 0;
-        output = (u8 *)arg3;
-        copy_source = *tri;
-        for (; copy_index != 3; copy_index++, copy_source++, output += 6) {
-            s16 *point = (s16 *)((s32)*copy_source + base);
-            *(s16 *)(output + 4) = point[0];
-            *(s16 *)(output + 6) = point[1];
-            *(s16 *)(output + 8) = point[2];
+        for (; copy_index != 3; copy_index++) {
+            s16 *point = (s16 *)((s32)(*tri)[copy_index] + base);
+            arg3->points[copy_index * 3] = point[0];
+            arg3->points[copy_index * 3 + 1] = point[1];
+            arg3->points[copy_index * 3 + 2] = point[2];
         }
         surface_index = candidate->id;
         arg3->field20 = &D_800DBEF4[surface_index];
         materials = arg3->field20->materials;
         if (materials != 0) {
             s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
-            *(s32 *)((u8 *)arg3 + 0x18) = materials[triangle_index];
+            arg3->object = materials[triangle_index];
         } else {
-            *(s32 *)((u8 *)arg3 + 0x18) = arg3->field20->material;
+            arg3->object = arg3->field20->material;
         }
         arg3->flags |= 6;
         if ((arg3->field20->viewMask & 0x80) == 0x80) {
@@ -1183,12 +1159,12 @@ s32 func_15046F84(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
 }
 extern s32 func_150A3FC4(f32, f32, s32, void *, f32 *);
 
-s32 func_15047004(void *arg0, f32 arg1, Game71820Hit *arg2) {
+s32 func_15047004(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     f32 sp24;
 
     if ((arg2->flags & 4) &&
-        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, arg2->points, &sp24) != 0)) {
-        if ((arg1 <= sp24) && (sp24 <= *(f32 *)((u8 *)arg0 + 4))) {
+        (func_150A3FC4(arg0->x, arg0->z, 0, arg2->points, &sp24) != 0)) {
+        if ((arg1 <= sp24) && (sp24 <= arg0->y)) {
             arg2->height = sp24;
             arg2->flags = (u8)(arg2->flags | 2);
             return 2;
@@ -1197,12 +1173,12 @@ s32 func_15047004(void *arg0, f32 arg1, Game71820Hit *arg2) {
     }
     return 0;
 }
-s32 func_150470B0(void *arg0, f32 arg1, Game71820Hit *arg2) {
+s32 func_150470B0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     f32 sp24;
 
     if ((arg2->flags & 4) &&
-        (func_150A3FC4(*(f32 *)arg0, *(f32 *)((u8 *)arg0 + 8), 0, arg2->points, &sp24) != 0)) {
-        if ((sp24 <= arg1) && (*(f32 *)((u8 *)arg0 + 4) <= sp24)) {
+        (func_150A3FC4(arg0->x, arg0->z, 0, arg2->points, &sp24) != 0)) {
+        if ((sp24 <= arg1) && (arg0->y <= sp24)) {
             arg2->height = sp24;
             arg2->flags = (u8)(arg2->flags | 2);
             return 2;
@@ -1288,7 +1264,7 @@ void func_150472C0(void *arg0, void *arg1) {
     *(u8 *)((u8 *)arg0 + 0x1D) = (*(u8 *)((u8 *)arg1 + 0x59) == 1) ? 1 : 0;
     *(s32 *)((u8 *)arg0 + 0x20) = *(s32 *)((u8 *)arg1 + 0x5C);
 }
-typedef struct {
+typedef struct Game71820Matrix {
     f32 elements[16];
 } Game71820Matrix;
 

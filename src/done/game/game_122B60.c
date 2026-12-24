@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_122B60.c
@@ -16,7 +17,7 @@ const Vec3f D_800A1B18 = { 0.0f, -55.0f, 0.0f };
 const Vec3f D_800A1B24 = { 0.0f, -115.0f, 0.0f };
 const f32 D_800A1B30[3] = { 0.0f, 465.0f, -102.0f };
 
-void func_150F631C(u8 *arg0);
+void func_150F631C(u8 *);
 void *func_10022EC0(void *, const void *, u32);
 
 s32 func_150F56B0(ActorAttachment *attachment, struct127 *actor) {
@@ -189,9 +190,14 @@ typedef struct Game122B60SparkPacket {
 f32 func_150ADA68(void);
 void func_15145EA4(s32 *, s32 *, s32, s32);
 
+typedef struct Game122B60Payload {
+    EffectOwner owner;
+    f32 pending;            // sparks to make
+} Game122B60Payload;
+
 void func_150F5C98(TimedEffect *arg0) {
-    u8 *state;
-    u8 *actor;
+    Game122B60Payload *state;
+    struct127 *actor;
     Game122B60SparkPacket packet;
     f32 tail;
     Vec3f start;
@@ -206,17 +212,17 @@ void func_150F5C98(TimedEffect *arg0) {
     s32 n;
     s32 flags2;
     s32 flags1;
-    void *result;
+    SpriteEffect *result;
 
-    state = (u8 *)(arg0 + 1);
-    actor = *(u8 **)state;
-    if (*(s32 *)actor == 0 || state[4] != actor[0x3B]) {
+    state = (Game122B60Payload *)(arg0 + 1);
+    actor = state->owner.actor;
+    if (actor->interaction_state == 0 || actor->unique_id != state->owner.actorKey) {
         arg0->timer = -1;
         return;
     }
-    if (*(s32 *)(actor + 0x1D4) != 0) {
-        *(f32 *)(state + 8) += (0.26000002f + func_150ADA68() * 0.19500001f) * D_800BE9A4;
-        if (*(f32 *)(state + 8) > 1.0f) {
+    if ((s32)actor->jointMatrices != 0) {
+        state->pending += (0.26000002f + func_150ADA68() * 0.19500001f) * D_800BE9A4;
+        if (state->pending > 1.0f) {
             packet.colors[0] = 0xFF;
             packet.colors[1] = 0xFF;
             packet.colors[2] = 0xFF;
@@ -227,7 +233,7 @@ void func_150F5C98(TimedEffect *arg0) {
             sources[1] = (u8 *)&D_800A1B0C;
             targets[0] = &start;
             targets[1] = &end;
-            func_15145EA4((s32 *)sources, (s32 *)targets, *(s32 *)(actor + 0x1D4) + 0x140, 2);
+            func_15145EA4((s32 *)sources, (s32 *)targets, (s32)((f32 (*)[4][4])actor->jointMatrices)[0x5], 2);
             packet.colors[9] = 0x6C;
             packet.kind = 0x5103;
             packet.config = 0x200005;
@@ -284,10 +290,10 @@ void func_150F5C98(TimedEffect *arg0) {
                 packet.flags |= (u32)(flags1 | flags2);
                 result = func_15130280(&packet, 1, NULL, 4, arg0->unk_0C, arg0->link.group);
                 if (result != NULL) {
-                    func_10022EC0((u8 *)result + 0xA8, &tail, 4);
+                    func_10022EC0(result + 1, &tail, 4);
                 }
-                *(f32 *)(state + 8) -= 1.0f;
-            } while (*(f32 *)(state + 8) > 1.0f);
+                state->pending -= 1.0f;
+            } while (state->pending > 1.0f);
         }
     }
 }

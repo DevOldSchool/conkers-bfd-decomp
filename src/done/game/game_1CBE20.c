@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1CBE20.c
@@ -18,22 +19,6 @@ typedef struct Game1CBE20TrackEntry {
     f32 unk1C;
 } Game1CBE20TrackEntry;
 
-void *func_1519E970(s16 arg0, s32 arg1, u8 arg2, s32 arg3, s32 arg4, u8 arg5, s32 arg6) {
-    void *temp_v0;
-
-    temp_v0 = func_15167A68(0x26, arg6, 0x2C, 1, arg5, 1);
-    if (temp_v0 == 0) {
-        return 0;
-    }
-    *(s32 *)((u8 *)temp_v0 + 0x18) = arg3;
-    *(s32 *)((u8 *)temp_v0 + 0x1C) = arg4;
-    *(s16 *)((u8 *)temp_v0 + 0x20) = arg0;
-    *(u8 *)((u8 *)temp_v0 + 0x28) = arg2;
-    *(s32 *)((u8 *)temp_v0 + 0x24) = arg1;
-    *(s32 *)((u8 *)temp_v0 + 0x10) = 1;
-    *(s32 *)((u8 *)temp_v0 + 0x14) = 0;
-    return temp_v0;
-}
 typedef struct Game1CBE20Owner {
     u8 pad0[0x30];
     s32 effect;
@@ -42,13 +27,31 @@ typedef struct Game1CBE20Owner {
 typedef struct Game1CBE20Effect {
     u8 pad0[0x10];
     u32 flags;
-    u8 pad14[0xC];
+    s32 unk_14;
+    s32 unk_18;
+    s32 unk_1C;
     s16 timer;
     u8 pad22[2];
     Game1CBE20Owner *owner;
     u8 field_28;
 } Game1CBE20Effect;
 
+void *func_1519E970(s16 arg0, s32 arg1, u8 arg2, s32 arg3, s32 arg4, u8 arg5, s32 arg6) {
+    Game1CBE20Effect *temp_v0;
+
+    temp_v0 = func_15167A68(0x26, arg6, 0x2C, 1, arg5, 1);
+    if (temp_v0 == 0) {
+        return 0;
+    }
+    temp_v0->unk_18 = arg3;
+    temp_v0->unk_1C = arg4;
+    temp_v0->timer = arg0;
+    temp_v0->field_28 = arg2;
+    temp_v0->owner = (Game1CBE20Owner *)arg1;
+    temp_v0->flags = 1;
+    temp_v0->unk_14 = 0;
+    return temp_v0;
+}
 void func_1519EA04(Game1CBE20Effect *arg0) {
     Game1CBE20Owner *owner;
     s32 expired;
@@ -145,7 +148,7 @@ void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 arg4) {
         u8 pad7A[2];
         s32 field7C;
     } packet;
-    void *result;
+    ModelEffect *result;
 
     packet.owner = arg0;
     packet.values[0] = 1.0f;
@@ -186,7 +189,7 @@ void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 arg4) {
     packet.field7C = 0;
     result = func_1513264C(&packet.values[0], 3, 0xFF, 0, 4, arg3, arg4);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x170, &packet.owner, 4);
+        func_10022EC0(result + 1, &packet.owner, 4);
     }
 }
 

@@ -15,7 +15,7 @@ typedef struct Game1D2480Effect {
     u8 field_15;
     u8 field_16;
     u8 field_17;
-    s8 field_18;
+    u8 field_18;
     u8 field_19;
     u8 field_1A;
 } Game1D2480Effect;
@@ -40,39 +40,39 @@ Game1D2480Effect *func_151A4FD0(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
 }
 void func_10011FA0(s32, void *);
 
-void func_151A5070(u8 *arg0) {
+void func_151A5070(Game1D2480Effect *arg0) {
     s32 temp_v0;
     s32 temp_t8;
     s32 var_v0;
 
-    temp_v0 = *(s32 *)((u8 *)arg0 + 0x10);
+    temp_v0 = arg0->field_10;
     if (temp_v0 != 0) {
         temp_v0 -= D_800BE9E4;
         if (temp_v0 <= 0) {
             func_1516972C(arg0);
             return;
         }
-        *(s32 *)((u8 *)arg0 + 0x10) = temp_v0;
+        arg0->field_10 = temp_v0;
     }
-    if (*(u8 *)((u8 *)arg0 + 0x19) == 0) {
+    if (arg0->field_19 == 0) {
         func_10011FA0(2, arg0);
     }
-    var_v0 = *(u8 *)((u8 *)arg0 + 0x15);
+    var_v0 = arg0->field_15;
     temp_t8 = D_800BE9E4 << 1;
-    if (*(u8 *)((u8 *)arg0 + 0x18) == 0) {
+    if (arg0->field_18 == 0) {
         var_v0 -= temp_t8;
         if (var_v0 < 0x90) {
             var_v0 = 0x90;
-            *(u8 *)((u8 *)arg0 + 0x18) = 1;
+            arg0->field_18 = 1;
         }
     } else {
         var_v0 += temp_t8;
         if (var_v0 >= 0x100) {
             var_v0 = 0xFF;
-            *(u8 *)((u8 *)arg0 + 0x18) = 0;
+            arg0->field_18 = 0;
         }
     }
-    *(u8 *)((u8 *)arg0 + 0x15) = (u8)var_v0;
+    arg0->field_15 = (u8)var_v0;
 }
 typedef void (*Func151A5130Callback)(s32 arg0, void *arg1, s16 arg2, s32 arg3);
 extern void (*D_8008F900[])(s32 arg0, void *arg1, s16 arg2, s32 arg3);
@@ -141,10 +141,10 @@ void func_151A5170(Game1D2480Command *arg0, Game1D2480Effect *arg1, s32 arg2) {
     func_15142FBC(arg0, 0x2C00, 0x0F0A4004, &sync);
 }
 
-void func_151A55D4(void *arg0, s32 arg1, u8 arg2) {
+void func_151A55D4(Game1D2480Effect *arg0, s32 arg1, u8 arg2) {
     void (*temp_v0)(void *, s32, u8);
 
-    temp_v0 = D_8008F904[*(u8 *)((u8 *)arg0 + 0x19)];
+    temp_v0 = D_8008F904[arg0->field_19];
     if (temp_v0 != 0) {
         temp_v0(arg0, arg1, arg2);
     }
