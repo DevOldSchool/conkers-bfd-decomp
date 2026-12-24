@@ -768,8 +768,6 @@ f32 func_15142B44(f32 arg0) {
 }
 
 Gfx *func_15142B7C(Gfx *gdl, s32 arg1, s32 arg2) {
-    extern s32 D_800DD200;
-    extern s32 D_800DD1FC;
 
     if ((~D_800DD200) & arg2) {
         gSPClearGeometryMode(gdl++, arg2);
@@ -783,10 +781,6 @@ Gfx *func_15142B7C(Gfx *gdl, s32 arg1, s32 arg2) {
 }
 
 Gfx *func_15142C10(Gfx *gdl, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 *arg5) {
-    extern s16 D_800DD1C8;
-    extern s16 D_800DD1CA;
-    extern s16 D_800DD1CC;
-    extern s16 D_800DD1CE;
 
     if ((arg1 != D_800DD1C8) || (arg2 != D_800DD1CA) || (arg3 != D_800DD1CC) || (arg4 != D_800DD1CE)) {
         if (*arg5 == 1) {
@@ -803,12 +797,6 @@ Gfx *func_15142C10(Gfx *gdl, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 *arg5) {
 }
 
 Gfx *func_15142CF0(Gfx *gdl, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 *arg7) {
-    extern s16 D_800DD204;
-    extern s16 D_800DD206;
-    extern s16 D_800DD1C0;
-    extern s16 D_800DD1C2;
-    extern s16 D_800DD1C4;
-    extern s16 D_800DD1C6;
 
     if ((arg1 != D_800DD204) || (arg2 != D_800DD206) || (arg3 != D_800DD1C0) || (arg4 != D_800DD1C2) || (arg5 != D_800DD1C4) || (arg6 != D_800DD1C6)) {
         if (*arg7 == 1) {
@@ -851,8 +839,6 @@ s32 func_15142E24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
 }
 
 Gfx *func_15142FBC(Gfx *gdl, s32 arg1, s32 arg2, u8 *arg3) {
-    extern s32 D_800DD218;
-    extern s32 D_800DD21C;
 
     if ((arg1 != D_800DD218) || (arg2 != D_800DD21C)) {
         if (*arg3 == 1) {

@@ -1543,7 +1543,6 @@ s16 func_15143044(u8, s32);
 
 
 Gfx *func_1513F4E4(Gfx *gdl, u8 arg1, u8 *arg2) {
-    extern s16 D_800DD1BE;
     s32 v0;
     const u8 *p;
 

@@ -380,7 +380,7 @@ original source.
 | `unk7B4` | `timeStep` | seconds since the last update; not slowed by D_800BEA0C | camera_camera.c:27; last argument of every func_150495B0 and func_15049688 call. Check: camera_camera.c:18, 27: D_800BEA08 * D_800A34D0, which is 1/60 in the ROM; D_800BEA08 is taken before the slowing (game_45B80.c:634-657) |
 | `unk37C` | `yaw` | degrees, direction from lookAt to the camera | func_15125330 camera_camera.c:944-949; position = lookAt + (sin, cos) * distance, camera_camera.c:638 |
 | `unk39C` | `yawRadians` | yaw in radians | camera_camera.c:949; game_156160.c:148, 234 |
-| `unk380` | `viewYaw` | degrees, yaw less yawOffset; the one the drawing code uses | func_15125594 camera_camera.c:1056-1060; game_13D350.c:79, game_16EE20.c:1534 |
+| `unk380` | `viewYaw` | degrees, yaw less yawOffset; the one the drawing code uses | func_15125594 camera_camera.c:1056-1060; game_13D350.c:79, game_16EE20.c:1520 |
 | `unk3A0` | `viewYawRadians` | viewYaw in radians | camera_camera.c:1062, 1040; game_156160.c:235; game_159940.c:200 |
 | `unk388` | `pitch` | degrees, negative when the camera looks down; pitchOffset is already taken off, as in viewYaw, not as in yaw | func_1512523C camera_camera.c:930-936; game_13D350.c:72. Check: camera_camera.c:930-937; yaw next to it does not have yawOffset taken off |
 | `unk398` | `pitchRadians` | pitch in radians | camera_camera.c:937, 1041; game_1A6360.c:177 |
@@ -721,7 +721,7 @@ original source.
 |---|---|---|---|
 | `unk_3F0` | `joints` | jointCount entries of 16 bytes | func_1502FE10 (game_5D2C0.c:43-46): header[2], with header[3] >> 4 entries as jointCount; game_6C960.c:41 to func_150A81D0 |
 | `unk_3F5` | `animationSet` | entry of bank 0A with the animations of this model | game_6C960.c:55: arg6 of func_1505E0C4, which game_83300.c:3540 fills with actor unk6 (actorA: animationModel). Check: game_6C960.c:55 to game_83300.c:3535,3602: without an actor the bank is 10, not 2, and the entry is not a model index |
-| `unk_3F6` | `matricesReady` | set once the matrices are filled in | game_6C960.c:45, 75; game_5D2C0.c:610, game_16EE20.c:2317, game_64120.c:695 skip the model at 0 |
+| `unk_3F6` | `matricesReady` | set once the matrices are filled in | game_6C960.c:45, 75; game_5D2C0.c:610, game_16EE20.c:2303, game_64120.c:695 skip the model at 0 |
 
 ## AttachmentPlacement
 
