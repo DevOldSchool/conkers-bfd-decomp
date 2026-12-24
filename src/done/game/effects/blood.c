@@ -1315,10 +1315,6 @@ void func_15136404(Blood364Actor *actor, f32 radius, u8 kind, s32 mode) {
 }
 
 typedef struct {
-    s32 values[4];
-} Blood36698Kinds;
-
-typedef struct {
     u8 kind;
     u8 pad01;
     s16 mode;
@@ -1338,7 +1334,6 @@ typedef struct {
     u8 unknown46[0x12];
 } Blood36698Descriptor;
 
-extern Blood36698Kinds D_80089BAC;
 void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32,
                     s32, s32, s32, s32, u8, s32, u8, s32);
 
@@ -1346,7 +1341,7 @@ void *func_15136698(f32 arg0, f32 arg1, u8 arg2, u8 arg3, s16 arg4, s32 arg5, vo
     u8 *result;
     Blood36698Descriptor descriptor;
     f32 rate;
-    Blood36698Kinds kinds;
+    Game1EB6C0Choices kinds;
     s32 option;
     s32 intensity;
     s32 mode;
@@ -3693,4 +3688,4 @@ BloodStateHook D_80089B88[] = {
 Blood356D4Kinds D_80089BA0 = { { 0x3A, 0x3B } };
 s32 D_80089BA4 = 2;
 Blood356D4Kinds D_80089BA8 = { { 0x3C, 0x3D } };
-Blood36698Kinds D_80089BAC = { { 0x3A, 0x3B, 0x3C, 0x3D } };
+Game1EB6C0Choices D_80089BAC = { { 0x3A, 0x3B, 0x3C, 0x3D } };

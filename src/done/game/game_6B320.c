@@ -503,16 +503,9 @@ void func_1503F0AC(void *arg0, u8 arg1) {
 void func_1503F0D8(void *arg0, s32 arg1) {
     func_1503EB78(arg0, 2.06f, 3.0f, 1);
 }
-typedef struct {
-    s32 field_0;
-    u8 pad_4[0x328];
-} Game6B320EntityRecordField94;
-
-extern Game6B320EntityRecordField94 D_800CC364[];
-
 void func_1503F108(s32 arg0) {
     D_800C6660[arg0].timer = 0x8C;
-    D_800CC364[arg0].field_0 = 6;
+    D_800CC2D0[arg0].hiddenParts = 6;
     D_800C6660[arg0].parts[4].velocity[1] = 10.0f;
 }
 s32 func_1503EF4C(s32, s32, s32);

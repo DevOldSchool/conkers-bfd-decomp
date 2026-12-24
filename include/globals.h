@@ -256,6 +256,12 @@ extern s32 (*D_8008FAF8[])(HoltenRopeEffect *);
 extern s32 (*D_8008FB10[])(HoltenRopeEffect *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u8 *,
                                   u8 *);
 extern Game71820Hit D_800D9860;
+extern Game1EB6C0Choices D_80089BAC;
+extern const Game1EB6C0Choices D_800AA7A8;
+extern Game11D830Flags D_8008D00C;
+extern Game11D830Flags D_8008D008;
+extern Game11D830Flags D_8008D004;
+extern Game10CD70Indices D_8008FBC0;
 
 /* BEGIN hoist-externs generated section: ./conker hoist-externs rewrites it */
 #include "game_vec.h"
@@ -3170,8 +3176,6 @@ extern u8 D_800DDE50;
 extern u8 D_800DDE54[];
 extern WaveSurfaceSample *D_800DDE60[];
 extern ModelSlot D_800DDE80[11];
-extern u8 D_800DDE84[];
-extern u32 D_800DDE8C[];
 extern s32 D_800DDF14;
 extern void *D_800DDF20;
 extern u8 D_800DDF5C[];
@@ -3207,14 +3211,11 @@ extern s32 D_800DF0F0;
 extern s32 D_800DF0F4;
 extern u8 D_800DF2F8[];
 extern f32 D_800DF6F8;
-extern f32 D_800DF70C[];
 extern s32 D_800DF7B4;
 extern s32 D_800DF7C0;
 extern u8 D_800DF7C4;
 extern MotionTrail *D_800DF7C8[2];
 extern u8 D_800DF7D0[483];
-extern u8 D_800DF7D1;
-extern u8 D_800DF7D2;
 extern s32 D_800DF9B8[];
 extern s32 *D_800E0148[];
 extern s32 *D_800E03E0;

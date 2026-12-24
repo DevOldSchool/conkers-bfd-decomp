@@ -270,7 +270,10 @@ void func_1512A390(Game1512A390Camera *arg0) {
 }
 
 typedef struct Game157840Record {
-    u8 bytes[8];
+    s16 unk_00;
+    s16 unk_02;
+    s16 unk_04;
+    s16 unk_06;
 } Game157840Record;
 
 void func_100226F0(void *, s32);
@@ -280,10 +283,10 @@ void func_100226F0(void *, s32);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Game157840Record D_80089590[] = {
-    { { 0x00, 0x23, 0x00, 0x2D, 0x01, 0x90, 0x01, 0x2C } },
-    { { 0x00, 0x23, 0x00, 0x2D, 0x01, 0x2C, 0x01, 0x2C } },
-    { { 0x00, 0x23, 0x00, 0x2D, 0x00, 0xFA, 0x01, 0x2C } },
-    { { 0x00, 0x23, 0x00, 0x2D, 0x02, 0x12, 0x01, 0x2C } },
+    { 35, 45, 400, 300 },
+    { 35, 45, 300, 300 },
+    { 35, 45, 250, 300 },
+    { 35, 45, 530, 300 },
 };
 f32 D_800895B0 = 0.0f;
 typedef struct Game1512B730Slot {
@@ -313,12 +316,12 @@ void func_1512ABF8(void) {
         while (column < 4) {
             D_800DC200[row][column] = D_80089590[column];
             if ((D_80082FA0 > 0) && (D_80082FA0 < 4)) {
-                *(s16 *)&D_800DC200[row][column].bytes[0] = *(s16 *)&D_800DC200[row][column].bytes[0] * 0.5f;
-                *(s16 *)&D_800DC200[row][column].bytes[2] = *(s16 *)&D_800DC200[row][column].bytes[2] * 0.5f;
+                D_800DC200[row][column].unk_00 = D_800DC200[row][column].unk_00 * 0.5f;
+                D_800DC200[row][column].unk_02 = D_800DC200[row][column].unk_02 * 0.5f;
             }
             if ((D_800BE9F0 == 0x1B) || (D_800BE9F0 == 0x1E)) {
-                *(s16 *)&D_800DC200[row][column].bytes[0] = *(s16 *)&D_800DC200[row][column].bytes[0] * 0.75f;
-                *(s16 *)&D_800DC200[row][column].bytes[2] = *(s16 *)&D_800DC200[row][column].bytes[2] * 0.75f;
+                D_800DC200[row][column].unk_00 = D_800DC200[row][column].unk_00 * 0.75f;
+                D_800DC200[row][column].unk_02 = D_800DC200[row][column].unk_02 * 0.75f;
             }
             column++;
         }
@@ -505,8 +508,8 @@ void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 hit;
 
     record = &D_800DC200[arg0->unk_23D][arg0->unk_1B4];
-    radius = *(s16 *)&record->bytes[0];
-    targetY = *(s16 *)&record->bytes[2];
+    radius = record->unk_00;
+    targetY = record->unk_02;
     arg0->unk_60C += ((f32)radius - arg0->unk_60C) * 0.05f;
     radius = (s16)arg0->unk_60C + 0.5f;
     arg0->unk_610 += ((f32)targetY - arg0->unk_610) * 0.05f;
@@ -572,9 +575,9 @@ s32 func_1512B630(void *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) 
     s16 var_v0;
 
     if (arg5 == 0) {
-        var_v0 = *(s16 *)((((Game157840Owner *)arg0)->unk_23D << 5) + (D_800DC204 + (((Game157840Owner *)arg0)->unk_1B4 << 3)));
+        var_v0 = D_800DC200[((Game157840Owner *)arg0)->unk_23D][((Game157840Owner *)arg0)->unk_1B4].unk_04;
     } else {
-        var_v0 = *(s16 *)((((Game157840Owner *)arg0)->unk_23D << 5) + (D_800DC206 + (((Game157840Owner *)arg0)->unk_1B4 << 3)));
+        var_v0 = D_800DC200[((Game157840Owner *)arg0)->unk_23D][((Game157840Owner *)arg0)->unk_1B4].unk_06;
     }
     if (((Game157840Owner *)arg0)->unk_084 & 0x8000) {
         var_v0 *= 2;
@@ -622,7 +625,7 @@ s32 func_1512B730(Game157840Owner *arg0, f32 *arg1, f32 *arg2) {
         D_800DC0C0[arg0->unk_23D].side = 3;
     }
     if ((first == 2) || (second == 2)) {
-        f32 base = (f32)(*(s16 *)&D_800DC200[arg0->unk_23D][arg0->unk_1B4].bytes[0] + 1);
+        f32 base = (f32)(D_800DC200[arg0->unk_23D][arg0->unk_1B4].unk_00 + 1);
         if ((first == 2) && (second == 2)) {
             if (arg0->unk_3D0->unk_AD != 1) {
                 if (arg0->unk_3D4->unk_120 == 0) {

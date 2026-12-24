@@ -353,7 +353,7 @@ original source.
 | `unk30` | `savedMovementMode` | one per save slot | func_15123934 camera_camera.c:384-389 stores, func_151239CC camera_camera.c:400-407 restores |
 | `unk134` | `angleOffsetPreset` | row of D_800894F0, the settings for pitchOffset and yawOffset | func_151287E0 game_155C90.c:64-77 (`setting`); game_14D110.c:512-513 |
 | `unk138` | `savedAngleOffsetPreset` | one per save slot | func_15123934 camera_camera.c:384-389 stores, func_151239CC camera_camera.c:400-407 restores |
-| `unk1B4` | `distancePreset` | row of D_800A34B0: targetDistance and defaultHeight; button 0x8 goes down to the next allowed one and from the lowest back to 3, but does nothing at 1 | func_15124B18 camera_camera.c:779-781; camera_camera.c:289-298; game_157840.c:498 (scan size per preset). Check: camera_camera.c:287-297: no change when it is 1; with allowedPresets 0xD (game_32740.c:86) it only goes 3, 2, 3, so "steps through 3, 2, 1" is wrong |
+| `unk1B4` | `distancePreset` | row of D_800A34B0: targetDistance and defaultHeight; button 0x8 goes down to the next allowed one and from the lowest back to 3, but does nothing at 1 | func_15124B18 camera_camera.c:779-781; camera_camera.c:289-298; game_157840.c:501 (scan size per preset). Check: camera_camera.c:287-297: no change when it is 1; with allowedPresets 0xD (game_32740.c:86) it only goes 3, 2, 3, so "steps through 3, 2, 1" is wrong |
 | `unk1B6` | `savedDistancePreset` | one per save slot | func_15123934 camera_camera.c:384-389 stores, func_151239CC camera_camera.c:400-407 restores |
 | `unk1E0` | `allowedPresets` | bit n set: distancePreset n can be chosen with the button | func_15123568 camera_camera.c:295, the only read; writes 0xD, 3 |
 | `unk1E2` | `savedAllowedPresets` | one per save slot | func_15123934 camera_camera.c:384-389 stores, func_151239CC camera_camera.c:400-407 restores |
@@ -362,11 +362,11 @@ original source.
 | `unk2C8` | `previousLookAt` | lookAt of the frame before | camera_camera.c:95; game_156160.c:151; game_14F580.c:18-19 adds the difference |
 | `unk2E0` | `savedLookAt` | lookAt before the view offsets are added; put back at the start of the next frame unless snapUpdates or movementMode bit 0x400000 is set; not a save slot | game_159940.c:184 (stored), camera_camera.c:88 (restored). Check: camera_camera.c:76-90: with unk23C set it is overwritten from lookAt first; the other saved... members are the 21 slots |
 | `unk2EC` | `savedPosition` | position before the view offsets are added; put back like savedLookAt; not a save slot | game_159940.c:185 (stored), camera_camera.c:89 (restored). Check: camera_camera.c:76-90, same as unk2E0 |
-| `unk304` | `previousPosition` | position of the frame before | camera_camera.c:93; game_CDE80.c:151-153 copies it to old_x_position and so on; game_157840.c:798 start of the collision move |
+| `unk304` | `previousPosition` | position of the frame before | camera_camera.c:93; game_CDE80.c:151-153 copies it to old_x_position and so on; game_157840.c:801 start of the collision move |
 | `unk2A4` | `focus` | x and z ease to the actor, or to the middle of two actors, and are copied to lookAt; lookAt.y does not come from it; in scenes it is the point looked at | func_151247C0 camera_camera.c:693-732; game_156160.c:204 and game_159940.c:189 (scene target). Check: camera_camera.c:730-731 copies only x and z; lookAt.y is made from the y or groundY of the actor, never from focus.y (:838-906); scenes game_156160.c:204-214, game_159940.c:187-189 |
 | `unk2B0` | `previousActorPosition` | position of the followed actor at the end of the last frame | func_151284C4 camera_camera.c:2065-2067; compared in camera_camera.c:1350-1353; game_157840.c:230 |
 | `unk_3C0` | `positionVelocity` | units per second; velocity of position in movementMode 0x40, 0x80 and 0x800000 | game_156D70.c:79-99; game_15B200.c:158-160. Check: also used by func_15122440 for mode 0x80 (game_14F8F0.c:146-159, velocity at 0x3C0), not only by the fixed and line cameras (game_156D70.c:79-99, game_15B200.c:158-160) |
-| `unk_3FC` | `swingVelocity` | velocity of position while the camera swings round something that hides the view | game_157840.c:446-448 |
+| `unk_3FC` | `swingVelocity` | velocity of position while the camera swings round something that hides the view | game_157840.c:449-451 |
 | `unk_2A0` | `lookAtVelocityY` | velocity of lookAt.y in the smoothing | func_15124C38 camera_camera.c:835, 886, 906 |
 | `unk3D0` | `actor` | the actor the camera follows | func_151254F4 camera_camera.c:1046; camera_camera.c:2148; focus is read from it, camera_camera.c:693-714 |
 | `unk244` | `secondActorIndex` | 0 when there is none | func_15124770 camera_camera.c:654-657; test camera_camera.c:693 |
@@ -391,13 +391,13 @@ original source.
 | `unk_5EC` | `roll` | degrees | z angle of the view matrix, game_159940.c:324; game_13D350.c:85; game_156160.c:212, 227 |
 | `unk_264` | `rollVelocity` | | game_159940.c:312 |
 | `unk_29C` | `swayPhase` | radians; its sine drives roll while the camera sways | func_151256BC camera_camera.c:1119-1123, 1139 |
-| `unk390` | `relativeYaw` | degrees, 0 to 360, 0 when the camera is behind the actor; in zone sub-types 10 and 14 yaw less the direction from focus to the point of the zone | func_15123070 camera_camera.c:178-186; game_157840.c:846; game_14F8F0.c:208; game_155C90.c:86, 109. Check: camera_camera.c:175-185; in the sub-type case the camera opposite the point gives 180, not 0, and the value can be negative; the point is unk618 |
+| `unk390` | `relativeYaw` | degrees, 0 to 360, 0 when the camera is behind the actor; in zone sub-types 10 and 14 yaw less the direction from focus to the point of the zone | func_15123070 camera_camera.c:178-186; game_157840.c:849; game_14F8F0.c:208; game_155C90.c:86, 109. Check: camera_camera.c:175-185; in the sub-type case the camera opposite the point gives 180, not 0, and the value can be negative; the point is unk618 |
 | `unk_3A4` | `returnYaw` | degrees; yaw the camera takes when a scene ends without a blend; -1 at the start of a scene; D_800D2DB0 replaces it when not 999 | game_156160.c:101-146; written game_156160.c:176, game_C3E20.c:82, 290. Check: game_156160.c:92, 100-105, 111-147; with a blend endYaw is used (game_156160.c:165-170) |
 | `unk7C8` | `yawVelocity` | degrees per second; only for the turn of yaw to behind the actor in movementMode 8 | func_15121C80 game_14F130.c:89, 91, 116, 135. Check: only func_15121C80 uses it (game_14F130.c:89-135); the other turns of yaw have velocities at 0x630, 0x758, 0x844, 0x8C0 and 0x8E0 |
-| `unk384` | `controlYaw` | degrees; reference yaw for stick input; 999: use yaw | game_77BE0.c:115-118 gives D_800CC280, which game_120950.c:99 adds to the stick angle; game_157840.c:858, 877-885 |
-| `unk5CC` | `controlYawFraction` | 0 to 1, share of the way controlYaw moves to yaw per step; grows by 0.006 each step, at 1 controlYaw becomes 999 | func_1512C150 game_157840.c:871-887. Check: game_157840.c:868-886, D_800A3694 = 0.006; the step runs at least twice a frame (camera_camera.c:154 through game_157840.c:864, and camera_camera.c:166) |
+| `unk384` | `controlYaw` | degrees; reference yaw for stick input; 999: use yaw | game_77BE0.c:115-118 gives D_800CC280, which game_120950.c:99 adds to the stick angle; game_157840.c:861, 877-885 |
+| `unk5CC` | `controlYawFraction` | 0 to 1, share of the way controlYaw moves to yaw per step; grows by 0.006 each step, at 1 controlYaw becomes 999 | func_1512C150 game_157840.c:874-890. Check: game_157840.c:871-889, D_800A3694 = 0.006; the step runs at least twice a frame (camera_camera.c:154 through game_157840.c:867, and camera_camera.c:166) |
 | `unk_7E0` | `spinDirection` | 1 or -1, picked at random; way the camera turns while D_800BEA0C is not 0 | camera_camera.c:491-496 |
-| `unk_370` | `distance` | horizontal distance from lookAt to position | camera_camera.c:505, 640; game_14D110.c:288; game_157840.c:856 |
+| `unk_370` | `distance` | horizontal distance from lookAt to position | camera_camera.c:505, 640; game_14D110.c:288; game_157840.c:859 |
 | `unk374` | `targetDistance` | horizontal distance the camera moves to; in movementMode 0x80 the full distance | camera_camera.c:625-630; camera_camera.c:779; game_14F8F0.c:117. Check: game_14F8F0.c:114-124: there it is multiplied by the cosine and sine of the pitch |
 | `unk_258` | `distanceVelocity` | | camera_camera.c:625-635 |
 | `unk_344` | `height` | height of position above baseY; 5 while the camera is held 5 above the water | game_15B5F0.c:130; camera_camera.c:1184. Check: game_15B5F0.c:130-135: in the water case it is not position.y - baseY |
@@ -412,13 +412,13 @@ original source.
 | `unk7B8` | `distanceChangeTicks` | 1/60 s left of a change of distance; the preset button waits for 0 | camera_camera.c:277-298, 456; faster smoothing while set, camera_camera.c:597. Check: camera_camera.c:277-298 takes off D_800BE9E4 ticks, not frames; the names already given use Ticks for this and Updates for 1 per update |
 | `unk_600` | `distanceBlocked` | 1 when a wall shortened targetDistance this frame | camera_camera.c:431, 569, 623; game_14D110.c:299, 369 |
 | `unk_604` | `freeDistance` | distance to the wall less 12 or 16, at least 50; targetDistance when none is hit | camera_camera.c:432, 568; game_14D110.c:300. Check: camera_camera.c:432, 551-568 |
-| `unk3E8` | `collisionFree` | 0 when the collision step hit something this frame; 1 when it did not or was skipped | func_1512BB10 game_157840.c:805, 806, 828; read game_1319D0.c:21, game_14D110.c:412, game_14F8F0.c:119. Check: game_157840.c:801-830: result of func_15044380 for the move of the camera; it says nothing about the view being hidden, which unobstructed next to the "unblocked" names suggests; noCollision would clash with struct126.noCollisionTicks |
+| `unk3E8` | `collisionFree` | 0 when the collision step hit something this frame; 1 when it did not or was skipped | func_1512BB10 game_157840.c:808, 806, 828; read game_1319D0.c:21, game_14D110.c:412, game_14F8F0.c:119. Check: game_157840.c:804-833: result of func_15044380 for the move of the camera; it says nothing about the view being hidden, which unobstructed next to the "unblocked" names suggests; noCollision would clash with struct126.noCollisionTicks |
 | `unk_6F0` | `minHeight` | lowest targetHeight that a zone allows; used only when maxHeight is not 0 either | game_15B5F0.c:105-106; written by zone sub-type 0xB, game_15BD90.c:360-361. Check: game_15B5F0.c:105-107 clamps targetHeight, not the present height; the camera can be outside while it moves |
 | `unk_6F4` | `maxHeight` | highest targetHeight that a zone allows; used only when minHeight is not 0 either | game_15B5F0.c:105-106; game_15BD90.c:360-362. Check: game_15B5F0.c:105-107, same |
 | `unk_6F8` | `maxDistance` | limit of targetDistance from a zone, 0 for none | camera_camera.c:434-435; game_15BD90.c:360-363 |
-| `unk_3F0` | `closeUpTicks` | 1/60 s left with targetDistance 150 because the view is blocked on both sides; starts at 30 | game_157840.c:627, 637, 661-672. Check: game_157840.c:627, 661-665 takes off D_800BE9E4 ticks, not frames |
-| `unk3F4` | `distanceBeforeCloseUp` | targetDistance kept while closeUpTicks runs, -1 when nothing is kept | game_157840.c:668-677; game_32740.c:110. Check: game_157840.c:668-678; "unblocked" reads as the opposite of distanceBlocked, but that is about walls and its free value is freeDistance |
-| `unk3F8` | `heightBeforeCloseUp` | targetHeight kept while closeUpTicks runs, -1 when nothing is kept | game_157840.c:670, 674, 676; game_32740.c:111. Check: game_157840.c:668-679, same |
+| `unk_3F0` | `closeUpTicks` | 1/60 s left with targetDistance 150 because the view is blocked on both sides; starts at 30 | game_157840.c:630, 637, 661-672. Check: game_157840.c:630, 661-665 takes off D_800BE9E4 ticks, not frames |
+| `unk3F4` | `distanceBeforeCloseUp` | targetDistance kept while closeUpTicks runs, -1 when nothing is kept | game_157840.c:671-680; game_32740.c:110. Check: game_157840.c:671-681; "unblocked" reads as the opposite of distanceBlocked, but that is about walls and its free value is freeDistance |
+| `unk3F8` | `heightBeforeCloseUp` | targetHeight kept while closeUpTicks runs, -1 when nothing is kept | game_157840.c:673, 674, 676; game_32740.c:111. Check: game_157840.c:671-682, same |
 | `unk_3B4` | `followRate` | rate of the smoothing of distance and height; a quarter of it for focusFollowFraction | camera_camera.c:630; game_15B5F0.c:126. Check: camera_camera.c:690 |
 | `unk_3B8` | `followResponse` | response of the same smoothing; a quarter of it for focusFollowFraction | camera_camera.c:630; game_15B5F0.c:126; camera_camera.c:691. Check: camera_camera.c:691 |
 | `unk_964` | `easedFollowRate` | followRate while it changes slowly | camera_camera.c:608 (value), 610 (copied) |
@@ -445,7 +445,7 @@ original source.
 | `unk194` | `sideOffset` | shift of position and lookAt to the left of the view, world units; negative to the right | game_159940.c:196-206, 209-210. Check: game_159940.c:200-206: along viewYaw - 90 degrees, and viewYaw points from lookAt to the camera |
 | `unk198` | `targetSideOffset` | value sideOffset moves to | game_159940.c:175-181; game_14D110.c:297, 305, 310 |
 | `unk_7D0` | `sideOffsetVelocity` | | game_159940.c:173-181; game_14D110.c:374 |
-| `unk18C` | `verticalOffset` | upward shift of position and lookAt, world units | game_159940.c:197-208; game_157840.c:769, 812 |
+| `unk18C` | `verticalOffset` | upward shift of position and lookAt, world units | game_159940.c:197-208; game_157840.c:772, 812 |
 | `unk190` | `targetVerticalOffset` | value verticalOffset moves to | game_159940.c:176-182; game_14D110.c:651-687 |
 | `unk_7D4` | `verticalOffsetVelocity` | | game_159940.c:174-182; game_14D110.c:375 |
 | `unk_994` | `focusSideOffset` | shift of focus to the left of the view, world units; negative to the right | camera_camera.c:717-728. Check: camera_camera.c:725-728: along yaw - 90 degrees |
@@ -463,13 +463,13 @@ original source.
 | `unk_8E8` | `recenterTicks` | 1/60 s left to turn behind the actor after button 0x4 is let go; not affected by slow motion | camera_camera.c:447, 469-471. Unit: camera_camera.c:469 takes off D_800BEA08 |
 | `unk_8E0` | `recenterYawVelocity` | velocity of yaw while the camera turns behind the actor | camera_camera.c:448, 459, 464 |
 | `unk_8EC` | `recenterDistanceSet` | 1 while the held button has replaced the distance preset by 300 and 150 | camera_camera.c:455-458, 479-481, 612 |
-| `unk_8B8` | `depthRowValid` | 0 when lookAt is off the right or bottom edge; then no row is copied to rowDepths | game_157840.c:426-429; game_138B40.c:146 |
-| `unk_8BA` | `depthRow` | screen row of lookAt | game_157840.c:430; game_15BAA0.c:16 picks this row of the z-buffer |
-| `unk8BC` | `rowDepths` | 16-bit depths of screen row depthRow, one per column | game_15BAA0.c:16-21 copies the row from D_800BE9C4; game_157840.c:507-524 decodes it as z; 541 clears it |
-| `unk_3EC` | `swingAngle` | degrees to turn round lookAt to get past what hides it | game_157840.c:433-435, 627-655 |
-| `unk_60C` | `depthScanRadius` | pixels to each side of lookAt that are scanned, smoothed | game_157840.c:501-522, 543 |
-| `unk5FC` | `clearDepthFrames` | frames for which rowDepths is cleared and not scanned | game_157840.c:538-546; writes 480, game_156160.c:74, game_32740.c:98 |
-| `unk5FE` | `blockedTicksLeft` | counts down from 60 (1 s) in 1/60 s while both sides are blocked; at 0 the camera is put on the actor | game_157840.c:620-622; camera_camera.c:2071-2073. Unit: game_157840.c:620 takes off D_800BE9E4 |
+| `unk_8B8` | `depthRowValid` | 0 when lookAt is off the right or bottom edge; then no row is copied to rowDepths | game_157840.c:429-432; game_138B40.c:146 |
+| `unk_8BA` | `depthRow` | screen row of lookAt | game_157840.c:433; game_15BAA0.c:16 picks this row of the z-buffer |
+| `unk8BC` | `rowDepths` | 16-bit depths of screen row depthRow, one per column | game_15BAA0.c:16-21 copies the row from D_800BE9C4; game_157840.c:510-527 decodes it as z; 541 clears it |
+| `unk_3EC` | `swingAngle` | degrees to turn round lookAt to get past what hides it | game_157840.c:436-438, 627-655 |
+| `unk_60C` | `depthScanRadius` | pixels to each side of lookAt that are scanned, smoothed | game_157840.c:504-525, 543 |
+| `unk5FC` | `clearDepthFrames` | frames for which rowDepths is cleared and not scanned | game_157840.c:541-549; writes 480, game_156160.c:74, game_32740.c:98 |
+| `unk5FE` | `blockedTicksLeft` | counts down from 60 (1 s) in 1/60 s while both sides are blocked; at 0 the camera is put on the actor | game_157840.c:623-625; camera_camera.c:2071-2073. Unit: game_157840.c:623 takes off D_800BE9E4 |
 | `unk618` | `facedPoint` | world point the camera faces across the actor: yaw is kept on the far side of the actor from it (movementMode 0x400) | game_15BD90.c:381-410 and type 3; camera_camera.c:177; game_14F580.c:51-60. Check: "behind the actor" reads as "at the actor's back"; game_14F580.c:57-90, game_15BD90.c:381-410 |
 | `unk_614` | `activeFacedPoint` | &facedPoint, or NULL when it is not used | game_15BD90.c:381; game_14F580.c:51-54 |
 | `unk272` | `cameraPointIndex` | entry of D_800DC020 used by the fixed camera, -1 for none | game_15BD90.c:195, 330-332, 348-350 index the CameraPoint table; game_32740.c:87 |
@@ -507,11 +507,11 @@ original source.
 | `unk87C` | `lineOriginZ` | | game_15B200.c:85, 124 |
 | `unk_898` | `lineFollowRate` | rate of the smoothing of position in the line camera | game_15B200.c:152, 156-160 (`acceleration`); game_14D110.c:712 |
 | `unk_89C` | `lineFollowResponse` | response of the same smoothing | game_15B200.c:153, 157-160 (`maximum`); game_14D110.c:713 |
-| `unk_938` | `keepOutRadius` | | game_CDE80.c:74; func_1512C20C game_157840.c:929, 939 |
-| `unk_93C` | `keepOutX` | axis of an upright cylinder the camera is pushed out of | game_CDE80.c:71; game_157840.c:927, 940 |
-| `unk_940` | `keepOutY` | y of the same zone; no effect, the push works in x and z only | game_CDE80.c:72; game_157840.c:935. Check: game_157840.c:927-943 clears it before use |
-| `unk_944` | `keepOutZ` | | game_CDE80.c:73; game_157840.c:927, 942 |
-| `unk_948` | `keepOutActive` | set by a zone, cleared after each use | game_CDE80.c:76; game_157840.c:918, 969 (`pending`) |
+| `unk_938` | `keepOutRadius` | | game_CDE80.c:74; func_1512C20C game_157840.c:932, 939 |
+| `unk_93C` | `keepOutX` | axis of an upright cylinder the camera is pushed out of | game_CDE80.c:71; game_157840.c:930, 940 |
+| `unk_940` | `keepOutY` | y of the same zone; no effect, the push works in x and z only | game_CDE80.c:72; game_157840.c:938. Check: game_157840.c:930-946 clears it before use |
+| `unk_944` | `keepOutZ` | | game_CDE80.c:73; game_157840.c:930, 942 |
+| `unk_948` | `keepOutActive` | set by a zone, cleared after each use | game_CDE80.c:76; game_157840.c:921, 969 (`pending`) |
 | `unk7F4` | `blend` | | the CameraBlend that func_15128030 runs, camera_camera.c:1937 |
 | `unk_838` | `blendEndHeight` | camera height at the end of the blend | camera_camera.c:1976, 1999 |
 | `unk_83C` | `blendStartHeight` | camera height at the start of the blend | camera_camera.c:1956, 1999 |
@@ -582,7 +582,7 @@ original source.
 | `unk_2` | `nearPlane` | | to D_800D9B20 (game_2D540.c:197), near distance of the same matrix; game_1A0790.c:38, 130, 135; game_32740.c:90 |
 | `unk_E` | `cameraInitCallback` | index into D_80082B40, 0 for none | func_15005A60 calls D_80082B40[n], from func_150054C4 when the camera of a view is set up (game_32740.c:119) |
 | `unk_F` | `cameraUpdateCallback` | index into D_80089670, 0 for none | func_15130230 calls D_80089670[n] on each camera update (camera/camera_camera.c:124) |
-| `unk_10` | `flarePosition` | index into D_8008CFFC, 0 for none | game_1AB530.c:114, game_36600.c:15: position from D_8008CFFC goes into a FlareNode |
+| `unk_10` | `flarePosition` | index into D_8008CFFC, 0 for none | game_1AB530.c:108, game_36600.c:15: position from D_8008CFFC goes into a FlareNode |
 | `unk_18` | `maxGroundSprites` | entries func_1500BEC0 allocates, the last one is a spare | func_1500BEC0 (game_36680.c:659, 663), :879, :886: count of the GroundSprite array D_800DDD18 |
 | `unk_29` | `viewTint` | index into D_800A2CD0: rate, amplitude and base of a pulsing tint, applied while bit 0 of the view's unk5F0 is set | func_15000940 (game_2DDF0.c:14) to func_1510CB10 (game_139FC0.c). Check: game_139FC0.c:22 tests the bit; game_2DDF0.c:18-20 reads the row |
 | `unk_2B` | `microcode` | set of graphics microcode that func_1501CC3C loads from D_80084078 | func_1501CC3C: text to D_800C1060 (gSPLoadUcode, game_45B80.c:148) and D_800BEBB0 (task ucode, game_49D30.c:71) |

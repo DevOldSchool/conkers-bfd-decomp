@@ -14,11 +14,6 @@
  */
 const u8 D_800A7170[4] = { 0, 42, 84, 127 };
 
-typedef struct Game17725CEntry {
-    Vtx *model;
-    u8 pad[0x10];
-} Game17725CEntry;
-extern Game17725CEntry D_800DDE88[];
 typedef struct Game174BF0Actor {
     u8 kind;
     u8 pad1[0xF];
@@ -89,7 +84,7 @@ void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f
             actor->fieldBC = 0.0f;
             actor->scale = (f32)(s32)(func_150ADA20() & 0xFFFF) * 0.000030517578125f * arg7 + arg6;
             modelIndex = func_150ADA20() & 1;
-            actor->model = D_800DDE88[modelIndex].model;
+            actor->model = D_800DDE80[modelIndex].downVertices;
             actor->modelIndex = modelIndex;
             if (index == 0) actor->sound = func_10010E78(0, 0xA2, 0x7D00, 0, 0, 0, x, arg3, z, 0x3E8, 0xFA0);
             else actor->sound = 0;
@@ -273,7 +268,7 @@ void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
                 else slot = 0;
             }
             slot += arg12;
-            actor->model = D_800DDE88[slot].model;
+            actor->model = D_800DDE80[slot].downVertices;
             actor->modelIndex = slot;
             actor->homeX = arg2;
             actor->homeY = arg3;
@@ -746,9 +741,9 @@ void func_15176B84(Game176B84Actor *arg0) {
         if (func_150AD960(D_800CC2D0[0].x_position, D_800CC2D0[0].z_position, arg0->x, arg0->z) < 0xC8) {
             arg0->phase = 2;
             arg0->delay = (f32)(func_150ADA20() % arg0->delayRange) + arg0->delayBase;
-            arg0->model = D_800DDE88[arg0->slot].model;
+            arg0->model = D_800DDE80[arg0->slot].downVertices;
         } else {
-            arg0->model = *(Vtx **)(D_800DDE84 + arg0->slot * 0x14);
+            arg0->model = D_800DDE80[arg0->slot].upVertices;
         }
         break;
     case 4:
@@ -823,7 +818,7 @@ void *func_15176DF0(u32 *gdl, Game174BF0Actor *state, s16 arg2) {
         gdl = func_15142FBC(gdl, 0x82CA0, 0x504A50, &loaded);
     }
     { u32 *g = gdl; gdl += 2; g[0] = 0xFB000000; g[1] = _SHIFTL(color[0], 24, 8) | _SHIFTL(color[1], 16, 8) | _SHIFTL(color[2], 8, 8) | _SHIFTL(state->opacity, 0, 8); }
-    { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = *(u32 *)((u8 *)D_800DDE8C + state->modelIndex * 0x14); }
+    { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)D_800DDE80[state->modelIndex].displayList; }
     return gdl;
 }
 typedef struct Game1770C8Packet {
@@ -879,7 +874,7 @@ void func_1517725C(u8 arg0) {
     f32 cs;
 
     state = &D_8008D0B0[arg0];
-    model = D_800DDE88[arg0].model;
+    model = D_800DDE80[arg0].downVertices;
     radians = state->unk_24 * 0.017453292f;
     state->unk_18 = func_150AD78C(radians) * state->amplitude;
     radians = state->unk_18 * 0.017453292f;

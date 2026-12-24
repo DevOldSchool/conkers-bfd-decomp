@@ -139,12 +139,6 @@ f32 func_15182F58(s32 arg0, s32 arg1) {
     }
     return var_fv1;
 }
-typedef struct {
-    s8 value;
-    u8 pad01[0x17];
-} Game1AFC80Contribution;
-
-extern Game1AFC80Contribution D_8008D066[];
 void func_150A8050(void *, f32, f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
@@ -183,7 +177,7 @@ s32 func_15182FDC(struct127 *actor, s32 arg1, s32 arg2) {
     }
     position = func_15182F58(localZ, arg2);
     sample = position;
-    contribution = D_8008D066[D_800DDE54[arg2]].value;
+    contribution = D_8008D050[D_800DDE54[arg2]].push;
     if (arg1 == sample) {
         return contribution;
     }
@@ -196,7 +190,7 @@ s32 func_15182FDC(struct127 *actor, s32 arg1, s32 arg2) {
 /*
  * This unit's complete .data section, 0x8008D050-0x8008D0B0: four presets.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
- * game_362B0 reads the presets and keeps its extern; D_8008D066 is the byte at 0x16 of the first.
+ * game_362B0 reads the presets and keeps its extern.
  */
 WaveSurfacePreset D_8008D050[] = {
     { -5.0f, 0.92f, -0.0014880953f, -672, 209, 29, 0, 3136, -50, 0 },

@@ -926,7 +926,14 @@ typedef struct Game10BC70Pair {
     s32 value[2];
 } Game10BC70Pair;
 
-/* D_80088984: three indices that func_150DF8C0 of game_10CD70 copies to a local. */
+/* D_800AA7A8 and D_80089BAC: four numbers that func_151BE6CC of game_1EB6C0 and func_15136698 of blood copy to a
+ * local. */
+typedef struct Game1EB6C0Choices {
+    s32 values[4];
+} Game1EB6C0Choices;
+
+/* D_80088984: three indices that func_150DF8C0 of game_10CD70 copies to a local; D_8008FBC0: the same in
+ * func_151BEEE0 of game_1EC390. */
 typedef struct Game10CD70Indices {
     u8 values[3];
 } Game10CD70Indices;
