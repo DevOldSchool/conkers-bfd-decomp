@@ -325,7 +325,7 @@ SECTIONS
         *game_EEB70.o(.rodata)
     }
     /* ROM-verified constants: docs/evidence/data-layout/game_476d0_float_constants.md. */
-    .game_rodata_476d0 0x800968F4 (INFO) : SUBALIGN(4)
+    .game_rodata_476d0 0x800968E4 (INFO) : SUBALIGN(4)
     {
         *game_476D0.o(.rodata)
     }
@@ -1703,7 +1703,7 @@ ASSERT(SIZEOF(.game_rodata_1eb6c0) == 0x14, "game_1EB6C0 .rodata extent changed"
 ASSERT(SIZEOF(.game_rodata_135d00) == 0x38, "game_135D00 billboard literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1368c0) == 0x1E8, "game_1368C0 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_eeb70) == 0x14, "game_EEB70 motion literal extent changed")
-ASSERT(SIZEOF(.game_rodata_476d0) == 0x14, "game_476D0 view literal extent changed")
+ASSERT(SIZEOF(.game_rodata_476d0) == 0x24, "game_476D0 view literal extent changed")
 ASSERT(SIZEOF(.game_rodata_487d0) == 0x10, "game_487D0 camera literal extent changed")
 ASSERT(SIZEOF(.game_rodata_ddf10) == 0x38, "game_DDF10 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e35c0) == 0x10, "game_E35C0 effect literal extent changed")

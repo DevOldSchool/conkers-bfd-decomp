@@ -166,7 +166,6 @@ These float-only units keep their `extern` declarations:
 - `game_188440`: the literal form changes the code size.
 - `game_1C0B10`: the literal form changes the code size.
 - `game_209B50`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
-- `game_476D0`: the literal form changes instructions.
 - `game_7FC10`: the literal form moves relocation sites.
 - `game_C1D70`: the literal form changes instructions.
 - `game_FB060`: the literal form changes instructions.
@@ -205,3 +204,8 @@ front of them, and its whole placement grew from `0x800AA2F0`-`0x800AA300` to `0
 `0x800A2634`-`0x800A268C` are literals of `func_15109848`, `func_15109C20` and `func_1510A344`, and the unit defines
 the tables before them, so its `.rodata` is one whole placement at `0x800A24B0`. `func_15109C20` keeps the ROM's code
 only with its size statement written another way ([record](game_1368c0_float_constants.md)).
+
+`game_476D0` left this list on 2026-12-24 in part: the four words `0x800968E4`-`0x800968F4` are literals of
+`func_1501A8C0` and join the unit's placement, which now starts at `0x800968E4`. The word at `0x800968E0` (`0.8f`)
+is not a literal: `func_1501A220` does not keep the ROM's code with it in the three spellings tried
+([record](game_476d0_float_constants.md)).
