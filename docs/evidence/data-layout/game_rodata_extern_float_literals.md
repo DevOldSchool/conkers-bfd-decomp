@@ -427,3 +427,11 @@ registers change), and a division changes the function's size
 before the last function's word. Both functions keep their code. Between the two runs stands a zero word, and each
 run starts on a 16-byte address, so the unit holds two original objects; it got a split layout of two literal
 ranges and no boundary is changed ([placements](game_rodata_literal_sub_pools.md)).
+
+`game_18A8F0`, which was not a float-only unit and so stood in neither list, was converted on 2026-12-24: the
+words `0x800A6530` (`0.071f`, `func_1515F850`) and `0x800A6534` (`0.01f`, `func_1515FC60`) are literals now. Order
+check: one reader per word, in function order, after the two words the unit owned (`func_1515F040`,
+`func_1515F0AC`, `0x800A6520`-`0x800A6528`). Both functions keep their code. Eight zero bytes stand between the
+owned words and the new ones, and both runs start on a 16-byte address, so the unit holds two original objects;
+its placement became a split layout of two literal ranges and no boundary is changed
+([placements](game_rodata_literal_sub_pools.md)).

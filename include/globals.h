@@ -2026,8 +2026,6 @@ extern const s8 D_800A6318[28];
 extern const s8 D_800A6334[28];
 extern const s8 D_800A6350[28];
 extern const Game1865D0EmitterPreset D_800A636C[1];
-extern f32 D_800A6530;
-extern f32 D_800A6534;
 extern const f32 D_800A66B4[3];
 extern const f32 D_800A66C0[9];
 extern const f32 D_800A670C[3][3];
