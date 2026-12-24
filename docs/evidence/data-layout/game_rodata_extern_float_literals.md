@@ -467,3 +467,12 @@ frame of `func_150CDF10` by eight bytes when the product is assigned to `size`; 
 compiles to the ROM's code. The object's `.rodata` is the 13 words and twelve zero bytes; the zero words
 `0x800A07E4`-`0x800A07EC` up to `game_FB600` are read by no code and are not placed. Checked on the object alone
 (code and the 52 bytes against the ROM).
+
+`game_E0F60` was not in the list above: it takes the address of one of its symbols. On 2026-12-24 its six extern
+floats `0x8009FBCC`-`0x8009FBE0` became literals of `func_150B3C0C` without a change to either function's code,
+together with the definition of the point at `0x8009FBC0` in front of them
+([tables](game_rodata_tables.md#tables)). Order check: only this unit's reference code names the seven symbols;
+the address-taken object stands first, as a const definition does in an object, and the six words follow in the
+order `func_150B3C0C` uses them. The literals are the shortest that round to the ROM words (`1.9530001f`, `3.736f`,
+`0.94000006f`, `2.223f`, `2.6599998f`, `1.8499999f`); three of them stand one unit beside a short decimal, and what
+expression the source had is not shown. New placement `0x8009FBC0`, 36 bytes.

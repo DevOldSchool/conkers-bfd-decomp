@@ -375,6 +375,8 @@ SECTIONS
     .game_rodata_df2d0 0x8009F8E0 (INFO) : SUBALIGN(4) { *game_DF2D0.o(.rodata) }
     /* ROM-verified id tables and constants: docs/evidence/data-layout/effects_pipeexplode_rodata.md. */
     .game_rodata_pipeexplode 0x8009F920 (INFO) : SUBALIGN(4) { *pipeexplode.o(.rodata) }
+    /* Table and literals: docs/evidence/data-layout/game_rodata_tables.md. */
+    .game_rodata_e0f60 0x8009FBC0 (INFO) : SUBALIGN(4) { *game_E0F60.o(.rodata) }
     /* ROM-verified constants and condition switch: docs/evidence/data-layout/game_a28b0_float_constants.md. */
     .game_rodata_a28b0 0x8009A120 (INFO) : SUBALIGN(4) { *game_A28B0.o(.rodata) }
     /* ROM-verified tables and constants: docs/evidence/data-layout/game_3df10_spawn_constants.md. */
@@ -1743,6 +1745,7 @@ ASSERT(SIZEOF(.game_rodata_97aa0) == 0x1C, "game_97AA0 constant pool extent chan
 ASSERT(SIZEOF(.game_rodata_de5a0) == 0x30, "game_DE5A0 constant pool extent changed")
 ASSERT(SIZEOF(.game_rodata_df2d0) == 0x20, "game_DF2D0 func_150B1F90 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_pipeexplode) == 0x294, "pipeexplode table and literal extent changed")
+ASSERT(SIZEOF(.game_rodata_e0f60) == 0x24, "game_E0F60 table and literal extent changed")
 
 ASSERT(SIZEOF(.game_rodata_133190) == 0x18, "game_133190 .rodata extent changed")
 ASSERT(SIZEOF(.game_rodata_1355d0) == 0x18, "game_1355D0 table and literal extent changed")
