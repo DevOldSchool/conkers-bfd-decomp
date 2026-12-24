@@ -93,3 +93,57 @@ word each, as IDO emits for literals.
 
 The next word, `0x800994A4` (0.6), is `func_15058F24`'s literal, so the two functions share
 `.rodata.83300_20`: 0x20 bytes at `0x80099488`-`0x800994A7`.
+
+## Whole placement (2026-12-24)
+
+The section names above (`.rodata.83300_20`, `_40`, `_164` and the others) are those of the split layout the unit
+had until 2026-12-24. Since then every float word between the unit's ranges is a literal of its function and the
+unit has one whole placement.
+
+The 45 words that were still read through `extern f32` symbols, by reader in code order (all read only by this
+unit in the reference assembly; each function's words are contiguous and the groups stand in function order between
+the pools the unit already owned):
+
+| Words | Function |
+| --- | --- |
+| `0x80099440` | `func_15056150` |
+| `0x80099444` | `func_15056258` |
+| `0x80099448`, `0x8009944C` | `func_150562FC` |
+| `0x80099450`-`0x80099464` (6) | `func_15056B08` |
+| `0x80099468`-`0x80099474` (4) | `func_1505841C` |
+| `0x80099478`-`0x80099484` (4) | `func_150585F0` |
+| `0x800994A8`-`0x800994B4` (4) | `func_15059140` |
+| `0x800994B8`, `0x800994BC` | `func_1505A184` |
+| `0x800994C0`-`0x800994D0` (5) | `func_1505A3A8` |
+| `0x800994D4` | `func_1505A5CC` |
+| `0x800994D8` | `func_1505A630` |
+| `0x8009950C`-`0x80099514` (3) | `func_1505B5F8` |
+| `0x80099518` | `func_1505B9C4` |
+| `0x8009951C` | `func_1505C7D8` |
+| `0x80099520` | `func_1505D34C` |
+| `0x80099524`-`0x8009952C` (3) | `func_1505D408` |
+| `0x80099530` | `func_1505D6F0` |
+| `0x80099534`, `0x80099538` | `func_1505DADC` |
+| `0x8009953C` | `func_1505E0C4` |
+| `0x80099690` | `func_15061B4C` |
+
+Each is written as the shortest literal that rounds to the ROM word. Forty-three are plain replacements of the
+symbol and leave every instruction of their function as it was.
+
+Two are not. `func_1505A184` computed `angle = (f32)arg0 * D_800994BC` and `func_1505D34C` computed
+`angle = (arg0 - 90.0f) * D_80099520`, each passing `angle` to the sine and the cosine call. With the literal in
+that statement both functions' frames grow by eight bytes (0x30 to 0x38, 0x28 to 0x30) and the saved product moves
+to a compiler temporary below the locals; the instructions are otherwise the same. Both functions compile to the
+ROM's code when the product is written in each of the two calls, without the local
+(`func_150AD780((arg0 - 90.0f) * 0.017453292f)`, then `func_150AD78C` with the same expression): the compiler
+computes it once, keeps it in a temporary across the first call, and emits one literal word, as the ROM has. That
+the original source had this form is not shown; it is the one form tried that keeps the code. `func_1505A184`'s
+`register f32 angle` local is gone with it.
+
+The compiled object's `.rodata` is 0x280 bytes: the three tables (0x18), the literals of `func_15055E50` to
+`func_1505E0C4` (0x108), the `func_1505E874` switch table (0xEC), the literals of `func_1505F188` to
+`func_150623F4` (0x6C) and eight zero alignment bytes. The first 0x278 bytes equal ROM `0x80099420`-`0x80099697`
+with the table's 59 relocations resolved. The unit therefore left the split tool: its `LAYOUTS` entry, its name in
+`GAME_SPLIT_RODATA_OBJS`, its sections, base symbols and assertions are replaced by one placement of the whole
+`.rodata` at `0x80099420` with a 0x278 extent assertion and one owner row. Checked per object (code and `.rodata`
+against the ROM with every relocation resolved); no link or build has run on this state.

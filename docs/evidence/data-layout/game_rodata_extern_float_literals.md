@@ -313,3 +313,10 @@ double of `func_150896EC` at `0x8009DA18`, and the compiler's alignment word for
 `0x8009DA14`; `0x8009DA8C` stands between the literals of `func_1508CAD8` and `func_1508DC24`. The unit keeps
 its split layout, because its object writes the format string of `func_1508A6FC` first and the ROM has it at
 `0x8009DA20` ([placements](game_rodata_literal_sub_pools.md)).
+
+`game_83300` stood in neither list (it had a split layout and reads tables). On 2026-12-24 its 45 remaining extern
+floats (`0x80099440`-`0x80099484`, `0x800994A8`-`0x800994D8`, `0x8009950C`-`0x8009953C`, `0x80099690`) became
+literals of the 24 functions that read them. Forty-three keep their function's code as plain replacements.
+`func_1505A184` and `func_1505D34C` do not: with a local holding the product the frame grows by eight bytes, and
+both keep the ROM's code with the product written in the two calls that use it. The unit's `.rodata` is now one
+whole placement at `0x80099420` ([record](game_83300_float_constants.md#whole-placement-2026-12-24)).
