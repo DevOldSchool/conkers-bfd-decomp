@@ -293,3 +293,9 @@ one extern double (22 words at `0x800A3188`, `0x800A31BC`, `0x800A31D0`-`0x800A3
 are literals of nine functions without a change to any function's code; `0x800A3208` is the double `0.01` of
 `func_1511D9E4`. The object's `.rodata` is then one piece equal to the ROM and the unit has a whole placement
 again ([record](game_1483e0_jump_table.md)).
+
+`game_40490`, a split-layout unit with tables and a switch table, was converted on 2026-12-24: its 19 extern
+floats (`0x80096640`-`0x80096684` and `0x800966B4`) are literals of seven functions. Six keep their code as it
+was; `func_150142EC` needed its two reads of `arg0->unk_20` written directly instead of through a local copy
+(with the copy, the literal form moves two products behind a call). The object's `.rodata` is then one piece
+equal to the ROM and the unit has a whole placement again ([record](game_40490_float_constants.md)).

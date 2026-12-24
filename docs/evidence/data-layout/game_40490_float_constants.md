@@ -35,3 +35,36 @@ and `regionModes` (`00000002`..`00000009`) tables, the literals `0.003921569f`, 
 the object at 0x0 (0x64 pool), 0x64 (0x4C table), 0xB0 (0x10 pool) and 0xC0 (the 0x2C pool above, still at
 0x80096688). The six-byte `objectIds` initializer is IDO's anonymous `.data` copy at 0x80082E98; the unit defines
 `D_80082E30` ahead of the function so the copy follows it. `./conker game-build` reports every range matching US ROM data.
+
+## The 19 extern words become literals (2026-12-24)
+
+The sections above describe the split layout as it stood. The unit read 19 more float words through
+`extern f32`:
+
+| Address | Words | Literals | Function |
+| --- | --- | --- | --- |
+| `0x80096640` | `3E4D013A 3D4CCCCC` | `0.20019999f`, `0.049999997f` | `func_15013778` |
+| `0x80096648` | `40490FDB C61C4000` | `3.1415927f`, `-10000.0f` | `func_150139AC` |
+| `0x80096650` | `3A83126F` | `0.001f` | `func_15013C38` |
+| `0x80096654` | `3D4CCCCD 3CA3D70A 47C34FF3 3D3851EC 3F333333 41B4CCCD 415C9375 4267E042 422ADB23 42ED86A8` | `0.05f`, `0.02f`, `99999.9f`, `0.045f`, `0.7f`, `22.6f`, `13.786f`, `57.969f`, `42.714f`, `118.763f` | `func_15013DE8` |
+| `0x8009667C` | `C61C4000` | `-10000.0f` | `func_15014144` |
+| `0x80096680` | `3A83126F 2F0BCDFE` | `0.001f`, `1.271516e-10f` | `func_150142EC` |
+| `0x800966B4` | `C61C4000` | `-10000.0f` | `func_150151D4` |
+
+Order check: only this unit's code reads the words, each has one reading function, every function's words are
+contiguous, and the functions stand in code order between the ranges the unit already owned (`func_150130B4`'s
+at `0x80096580`-`0x80096640`, the later functions' at `0x80096688`-`0x800966B4`); `func_150151D4` is the last
+function with a literal. The literals are the shortest that give the ROM words.
+
+Six functions take the literals with no change to their code. `func_150142EC` uses `0.001f` four times and the
+ROM has one word and one load, kept in `$f0` over the four products, all before the call of `func_1514462C`.
+With the source's `first = arg0->unk_20;` and the two later products written from `first`, the literal form
+moves those two products behind the call and emits `0.001f` twice (47 code words differ); a local holding
+`0.001f` gives the same 47 words. Written like the two products before them, from the member itself
+(`(f32)(arg0->unk_20 & 0xFFFF) * 0.001f` and `(f32)((arg0->unk_20 >> 16) & 0xFFFF) * 0.001f`), the function
+compiles to the ROM's code and the object has one `0.001f` word. The local `first` keeps its later use.
+
+The object's `.rodata` is then 0x140 bytes: 0x138 of payload equal to the ROM from `0x80096580` to
+`0x800966B8`, then zero padding; the two words `0x800966B8` and `0x800966BC` are zero in the ROM and no code
+reads them. The unit leaves the split tool and has one whole placement at `0x80096580` with a 0x138
+extent assertion.

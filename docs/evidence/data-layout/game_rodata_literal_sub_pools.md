@@ -242,10 +242,6 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_173D40 | 0x58 | 0x18 | 0x800A573C | pool (func_15147318, func_15147478, func_151475D8) | `3BFC0FC1 3F360B61` ×3 |
 | game_131F30 | 0x0 | 0xC | 0x800A23B4 | pool (func_151050B0) | `3D23D70B 3D8F5C29 3EA66667` (0.040000003, 0.07, 0.32500002) |
 | game_131F30 | 0xC | 0x18 | 0x800A23EC | pool (func_151058B4) | `3AAA64C3 3AF9096B 40ECCCCC 4122147B 3FBE3540 C043126F` |
-| game_40490 | 0x0 | 0x64 | 0x80096580 | pool (func_150130B4) | modes initializer, kinds/textures/regionModes tables, 4 literals ([record](game_40490_float_constants.md#func_150130b4-tables-switch-table-and-literals-round-44); round-44) |
-| game_40490 | 0x64 | 0x4C | 0x800965E4 | table, sites 0x3F4 / 0x3FC | 19 targets (func_150130B4 index switch; round-44) |
-| game_40490 | 0xB0 | 0x10 | 0x80096630 | pool (func_150130B4) | `3F79999A 3EA66666 3D741F21 BC4CCCCD` (round-44) |
-| game_40490 | 0xC0 | 0x2C | 0x80096688 | pool (func_150144B8, func_1501474C, func_15014B60) | unchanged ([record](game_40490_float_constants.md)) |
 | game_16EE20 | 0x0 | 0x18 | 0x800A5200 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
 | game_16EE20 | 0x18 | 0x1A4 | 0x800A5480 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
 | game_16EE20 | 0x478 | 0x4 | 0x800A56A0 | pool (func_1514470C) | `40C90FDB` (6.2831855; offset 0x2A4 until round-34) |
@@ -877,6 +873,14 @@ byte.
   function's code as it was, the object `.rodata` is one contiguous 0x194 payload equal to the ROM from 0x800A3188 to
   0x800A331C, and the unit returned to a single whole-object placement, checked per object; no link has run on it
   yet (see [record](game_1483e0_jump_table.md)).
+
+- **game_40490 (no longer split, 2026-12-24):** its ranges at 0x80096580, 0x800965E4, 0x80096630 and 0x80096688
+  were separated by 18 words at 0x80096640 that six of its functions read through externs, and one more extern
+  word followed at 0x800966B4 (`func_150151D4`). Written as literals, with the two `arg0->unk_20` reads of
+  `func_150142EC` written directly, they leave every function's code as it was; the object `.rodata` is one
+  contiguous 0x138 payload equal to the ROM from 0x80096580 to 0x800966B8, and the unit returned to a single
+  whole-object placement, checked per object; no link has run on it yet (see
+  [record](game_40490_float_constants.md)).
 
 - **game_127060 (split again, 2026-12-24):** the unit had left the split tool when its literals became one
   contiguous 0x64 payload at 0x800A1D60. Its six tables at 0x800A1CC0..0x800A1D1F and the initializer of the local
