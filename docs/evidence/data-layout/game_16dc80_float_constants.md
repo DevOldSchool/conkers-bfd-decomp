@@ -10,10 +10,11 @@ offset to the target must exceed it for the billboard to be drawn) and `0.002f`
 (the scale of the projected distance, the reciprocal of the 500-unit direction
 length), in load order. `1.0f`, `32.0f`, `255.0f` and `500.0f` are built with `lui`.
 
-The generated `game_16DC80.o` has 0x10 bytes of `.rodata`: the two constants and
-8 zero bytes of object alignment, with no data relocations. The zero tail is not
-in the ROM, where the next word, 0x800A5200, is `game_16EE20` data
-(`D_800A5200`, `0000402E`), so the build trims it and only the 0x8 payload is
-mapped. `config/game/us-rodata.ld` places it as an INFO section at 0x800A51F8
-with a 0x8 extent assertion; `config/data/us.json` records the owner. No
+The two constants follow a table of 40 bytes at 0x800A51D0 without a gap. No code
+reads the table; it is a copy of `D_800A4AA0`, and because 0x800A51F8 is not a
+16-byte address it is part of this object ([unread data](game_unread_data.md)). The
+generated `game_16DC80.o` has 0x30 bytes of `.rodata`, the table and the two
+constants, with no padding and no data relocations.
+`config/game/us-rodata.ld` places it as an INFO section at 0x800A51D0
+with a 0x30 extent assertion; `config/data/us.json` records the owner. No
 reference assembly, compiler flag or verifier change is involved.

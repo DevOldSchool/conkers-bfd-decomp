@@ -18,3 +18,12 @@ void func_15023870(s32 arg0, s32 arg1, s32 arg2, void *arg3) {
         }
     }
 }
+
+/*
+ * This unit's .data: the calls func_1501D348 makes for a non-zero fourth
+ * argument, which counts from 1. That it is this unit's is strong, not proven:
+ * the word fills a 16-byte block of its own, and this unit links between the two
+ * neighbours and defines the function.
+ * Evidence: docs/evidence/data-layout/game_unread_data.md
+ */
+void (*D_80084100[1])(s32, s32, s32, void *) = { func_15023870 };

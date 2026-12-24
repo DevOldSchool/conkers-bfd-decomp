@@ -157,6 +157,18 @@ def text_extent(data: bytes) -> int:
     return extent
 
 
+def reviewed_relocation_symbols(text: str) -> str:
+    """Definitions of the address-named symbols a config/relocs file refers to.
+
+    splat lists the unresolved symbols it finds itself. A table that only
+    reviewed relocations name, such as one indexed from 1, is not among them.
+    The linked target must still equal the ROM.
+    """
+    rows = [line.split('//', 1)[0] for line in text.splitlines()]
+    names = sorted(set(re.findall(r'\bsymbol:(D_[0-9A-F]{8})\b', '\n'.join(rows))))
+    return '\n'.join(f'{name} = 0x{name[2:]};' for name in names)
+
+
 def linker_script(specs: list[dict], objects: list[Path], externals: str) -> str:
     lines = ['SECTIONS {']
     for i, (spec, path) in enumerate(zip(specs, objects, strict=True)):
@@ -298,6 +310,8 @@ def prepare(specs: list[dict], output: Path) -> tuple[dict, dict]:
             prepared = dict(pool.map(assemble, units))
         objects = [(output / prepared[s['key']]['path']).relative_to(ROOT) for s in units]
         externals = '\n'.join((dest / name).read_text() for name in ('undefined_funcs.txt', 'undefined_syms.txt'))
+        relocations = 'config/relocs/' + ('game-us' if overlay == 'game' else 'us') + '.txt'
+        externals += '\n' + reviewed_relocation_symbols((ROOT / relocations).read_text())
         script = dest / 'targets.ld'
         content = linker_script(units, objects, externals)
         context_objects = []

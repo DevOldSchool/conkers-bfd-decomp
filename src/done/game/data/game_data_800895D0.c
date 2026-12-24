@@ -5,7 +5,7 @@
  * Data-only source file: US GAME .data 0x800895D0-0x8008962A (90 bytes, placed
  * with the six zero bytes up to 0x80089630).
  * Original file unknown. The presets stand 16 bytes after the .data of
- * game_157840 (those 16 bytes are not read and not defined here) and before
+ * game_157840 (those 16 bytes are in game_data_800895C0.c) and before
  * the depth table at 0x80089630; their reader, game_15ABA0, has no .data of
  * its own.
  * Candidates: game_15ABA0 or another unit linked from game_157840 to

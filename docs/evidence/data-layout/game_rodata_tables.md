@@ -107,7 +107,7 @@ that the unit does not read belongs to" below).
 | `game_130B40` | `0x800A2350`-`0x800A236C` | 8 new | one model id and its scale, then the literals it already owned |
 | `game_FBBF0` | `0x800A0810`-`0x800A082C` | 16 new | eight script keys, a script key and two attack settings for two actor types, two bytes no code reads, then the literals it already owned |
 | `game_36680` | `0x80095B60`-`0x80095BDC` | 22 new | six byte tables by light-handler slot, then the literals it already owned |
-| `game_EC420` | `0x800A0100`-`0x800A01B4` | 16 new | one model id and its scale, two more scales, then the literals it already owned; the 32 bytes before them, `0x800A00E0`-`0x800A00FF`, have no reader and stay unassigned |
+| `game_EC420` | `0x800A0100`-`0x800A01B4` | 16 new | one model id and its scale, two more scales, then the literals it already owned; the 32 bytes before them, `0x800A00E0`-`0x800A00FF`, have no reader and a [data file of their own](game_unread_data.md) |
 | `game_1C1150` | `0x800A8210`-`0x800A870C` | 70 new | three effect names, then the literals it already owned |
 | `game_F15D0` | `0x800A0340`-`0x800A03E4` | 107 new | four ids, three points and their joints, four points and their joint arguments, then the literals it already owned |
 | `game_11C2B0` | `0x800A15F0`-`0x800A1824` | 540 new | points, joints and part bits of effects on the two sides of an actor, then the literals it already owned; `0x800A1620` is read only by `game_11CC60` and the nine tables from `0x800A1640` to `0x800A1811` only by `game_11D830`; `0x800A1620` and `0x800A1810` are in this object by alignment and the others by enclosure: `func_150EF38C` reads `0x800A15F0` before them and loads the literal `0x800A181C` after them (see below); the previous unit's literals end directly before `0x800A15F0`, its code is padded there and no unit links between the two, so the first table cannot belong to an earlier unit's object; several of the tables start on 16-byte addresses, so an object that holds only data, from `0x800A15F0` to at most `0x800A180F`, is not excluded; no code reads `0x800A1608`-`0x800A161F`, which is in the object by the same test, but its type and count (two points) rest on its position and on values like those of its neighbours |
@@ -195,8 +195,9 @@ bytes between them, and counts where the second unit's `.rodata` starts:
 | not padded | 42 | 42 | 0 |
 
 The one padded pair off a boundary is `game_6EA90`, `game_70200`: `game_70200`'s
-`.rodata` is placed from `0x80098B98`, but its code also reads the two zero
-words at `0x80098B90`, so its object starts on the 16-byte address too. (The
+`.rodata` was placed from `0x80098B98` when this was counted, but its code also
+reads the two zero words at `0x80098B90`. They are two empty strings, which the
+unit defines since 2026-12-24, so its object starts on the 16-byte address too. (The
 pair `game_DB750`, `game_DBA60` is not counted: the reference has no code file
 under `game_DB750`'s own offset.) Under 4-byte packing a padded pair would
 start on a 16-byte address one time in four; all of them do. So the data keeps

@@ -32,6 +32,18 @@ typedef struct Game16DC80Object {
     Game16DC80Inner inner;
 } Game16DC80Object;
 
+/* Not read: a copy of the default corner colours D_800A4AA0. It runs without a
+ * gap into this unit's first literal at 0x800A51F8, which is not a 16-byte
+ * address, so both are in one object.
+ * Evidence: docs/evidence/data-layout/game_unread_data.md
+ */
+const s16 D_800A51D0[4][5] = {
+    { 255, 255, 255, 255, 0 },
+    { 255, 255, 255, 255, 0 },
+    { 255, 255, 255, 255, 0 },
+    { 255, 255, 255, 255, 0 },
+};
+
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D524();
 

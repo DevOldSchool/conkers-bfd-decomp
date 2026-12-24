@@ -343,17 +343,26 @@ addresses. An open GAME range counts only if:
   tail without the section growing or moving. A trailing `0.0f`, empty string or
   zero table entry belongs to a declared object and fails this test;
 - no symbol, relocation, code operand or data word refers to an address in the
-  range. The disassembly must show every word of the ROM code; if a file, symbol
-  list or data image is missing or incomplete, nothing counts.
+  range. An operand that `config/relocs` gives as a table less a bias
+  (`table[index - 1]`) refers to the table, not to the bytes before it. The
+  compiled function has the same relocation, or it would not match. The
+  disassembly must show every word of the ROM code; if a file, symbol list or
+  data image is missing or incomplete, nothing counts.
 
 Everything else stays open: zeros beyond the object's section, a tail that
 differs from the range, seams between pieces of split units, and zeros in
-assembly sources. Ranges after data-only files (original object unknown) and
-after SDK members are measured in `coverage.json` but not counted.
+assembly sources. Ranges after SDK members are measured in `coverage.json` but
+not counted.
+
+Ranges after data-only files need the same proof. Because the original object is
+unknown they count under a label of their own, **Padding after data-only files**
+(maintainer ruling of 2026-12-24), with their own total,
+`object_padding.after_data_only_files`.
 
 Each counted range keeps its unit `game/data/<ADDRESS>`, in the category
 **Object padding**. It is matched, never fully linked. The summary prints
-"matched X, of which object padding Y (without it Z)", and `validation.json`
+"matched X, of which object padding Y and padding after data-only files W
+(without both Z)", and `validation.json`
 holds `object_padding` with the refusal reasons and
 `matched_data_without_padding`, the figure to compare with reports made before
 this rule. The placements, the linked image and total data are unchanged. That
@@ -536,6 +545,10 @@ a word that code also reads in part, and the last object of a data-only file,
 which it would extend over the padding of the file's section. A size is
 declared only where the
 definition in the source gives it; padding after an array stays alignment.
+
+A data-only GAME source is compared as it is, except where one of its sections
+holds nothing but string literals: its comparison copy names them through the
+source's own pointer table.
 
 In the comparison copy of a completed GAME source, a data word that points at
 an object the source leaves without a name (a string literal in a table) is

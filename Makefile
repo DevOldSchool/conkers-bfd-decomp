@@ -233,6 +233,10 @@ GAME_LIB_OBJECTS := $(addprefix lib/ultralib/build/G/libultra_rom/src/,\
 	io/visetspecial.o io/piread.o io/sirawdma.o io/crc.o io/controller.o \
 	io/pfsinit.o io/contreaddata.o io/pfsisplug.o io/contramread.o io/contramwrite.o \
 	os/settimer.o os/gettime.o os/parameters.o libc/sprintf.o io/contpfs.o io/pfschecker.o)
+# One data section each of three members, with its symbol made local: the
+# overlay image holds these copies, but its code reads main's (config/game/us-sdk.ld).
+GAME_LIB_DATA_DIR := $(GAME_LIB_DIR)/data-members
+GAME_LIB_DATA_OBJECTS := $(addprefix $(GAME_LIB_DATA_DIR)/,controller_data.o siacs_data.o libm_vals_rodata.o)
 GAME_RARE_OBJECTS := $(addprefix lib/libultrare/build/libultrare/io/,\
 	conteepread.o conteeplongread.o conteepprobe.o) \
 	lib/libultrare/build/libultrare/gu/rotate.o \
@@ -1054,10 +1058,25 @@ game-libs:
 	$(MAKE) --no-print-directory libultrare
 	$(MAKE) --no-print-directory "$(GAME_LIB)" "$(GAME_RARE_LIB)"
 
-$(GAME_LIB): $(GAME_LIB_OBJECTS) Makefile
+$(GAME_LIB): $(GAME_LIB_OBJECTS) $(GAME_LIB_DATA_OBJECTS) Makefile
 	@mkdir -p "$(@D)"
 	rm -f "$@"
-	$(AR) crs "$@" $(GAME_LIB_OBJECTS)
+	$(AR) crs "$@" $(GAME_LIB_OBJECTS) $(GAME_LIB_DATA_OBJECTS)
+
+$(GAME_LIB_DATA_DIR)/controller_data.o: lib/ultralib/build/G/libultra_rom/src/io/controller.o Makefile
+	@mkdir -p "$(@D)"
+	$(OBJCOPY) -j .data --redefine-sym __osContinitialized=__conker_game_osContinitialized $< $@
+	$(OBJCOPY) -S -K __conker_game_osContinitialized -L __conker_game_osContinitialized $@
+
+$(GAME_LIB_DATA_DIR)/siacs_data.o: lib/ultralib/build/G/libultra_rom/src/io/siacs.o Makefile
+	@mkdir -p "$(@D)"
+	$(OBJCOPY) -j .data --redefine-sym __osSiAccessQueueEnabled=__conker_game_osSiAccessQueueEnabled $< $@
+	$(OBJCOPY) -S -K __conker_game_osSiAccessQueueEnabled -L __conker_game_osSiAccessQueueEnabled $@
+
+$(GAME_LIB_DATA_DIR)/libm_vals_rodata.o: lib/ultralib/build/G/libultra_rom/src/gu/libm_vals.o Makefile
+	@mkdir -p "$(@D)"
+	$(OBJCOPY) -j .rodata --redefine-sym __libm_qnan_f=__conker_game_libm_qnan_f $< $@
+	$(OBJCOPY) -S -K __conker_game_libm_qnan_f -L __conker_game_libm_qnan_f $@
 
 $(GAME_RARE_LIB): $(GAME_RARE_OBJECTS) Makefile
 	@mkdir -p "$(@D)"

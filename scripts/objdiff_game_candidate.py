@@ -242,6 +242,15 @@ def dispatches(obj: Elf, text: int, site: int) -> bool:
     return load >> 26 == WORD_LOAD and rt(load) != 0 and jump == (rt(load) << 21 | 8)
 
 
+def code_section(obj: Elf, layout: Layout) -> int | None:
+    """Index of the code section; None for a data-only source, placed without one."""
+    if '.text' in obj.names:
+        return obj.names.index('.text')
+    if '.text' in layout.pieces:
+        raise AnnotationError('candidate has no code section')
+    return None
+
+
 def discover(candidate: bytes, layout: Layout) -> list[Symbol]:
     """Name the unnamed data objects the candidate itself addresses.
 
@@ -249,9 +258,7 @@ def discover(candidate: bytes, layout: Layout) -> list[Symbol]:
     outside it fails closed.
     """
     obj = Elf(candidate)
-    if '.text' not in obj.names:
-        raise AnnotationError('candidate has no code section')
-    text = obj.names.index('.text')
+    text = code_section(obj, layout)
     refs = references(obj)
     named: dict[int, list[tuple[int, int]]] = {}
     for name, value, size, info, _, shndx in obj.symbols:
@@ -338,7 +345,7 @@ def discover(candidate: bytes, layout: Layout) -> list[Symbol]:
 
 def destination_labels(obj: Elf, symbols: list[Symbol], layout: Layout) -> list[tuple]:
     """Label only the code destinations of discovered tables."""
-    text = obj.names.index('.text')
+    text = code_section(obj, layout)
     labels = set()
     for table in symbols:
         if table.kind != 'jump_table':
@@ -694,7 +701,7 @@ def canonicalize(candidate: bytes, layout: Layout) -> tuple[bytes, dict]:
     data = bytearray(labeled)
     words = {(obj.names.index(s.section), at) for s in symbols if s.kind == 'jump_table'
              for at in range(s.offset, s.offset + s.entries * 4, 4)}
-    text = obj.names.index('.text')
+    text = code_section(obj, layout)
     pointers = pointer_words(obj, symbols)
     if not distinct(words, pointers, externs, code):
         raise AnnotationError('a word has two respellings')
@@ -786,7 +793,7 @@ def verify(before: bytes, after: bytes, layout: Layout, image: bytes, image_base
         raise AnnotationError('comparison copy changed object structure or symbols')
     words = {(left.names.index(s.section), at) for s in symbols if s.kind == 'jump_table'
              for at in range(s.offset, s.offset + s.entries * 4, 4)}
-    text = left.names.index('.text')
+    text = code_section(left, layout)
     pointers = pointer_words(left, symbols)
     externs = extern_pointer_words(left, layout)
     # Words left as `D_<address> + offset`: not in any set of respelled words,

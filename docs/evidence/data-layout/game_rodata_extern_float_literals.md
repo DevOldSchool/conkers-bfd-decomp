@@ -554,7 +554,7 @@ Six more units were converted on 2026-12-24, each compared on its own object:
 - `game_193430`: `0x800A6C94` of `func_15165F80`. With the literal, the raw cursor loops give a frame eight bytes off.
   Written with the unit's own vertex type and one loop counter, as `func_15166118` beside it is, and with the angle
   expression in both calls, the function compiles to the ROM's code. The word is not on a 16-byte address, so its
-  object starts at the 17 bytes of `0xFF` at `0x800A6C80`; no code reads those and they are not defined.
+  object starts at the 17 bytes of `0xFF` at `0x800A6C80`; no code reads those; the unit defines them since 2026-12-24 ([unread data](game_unread_data.md)).
 - `game_B21B0`: two literals behind its model groups ([record](game_b21b0_jump_table.md)).
 
 ## Words that needed another source form
