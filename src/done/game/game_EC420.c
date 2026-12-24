@@ -256,7 +256,7 @@ s32 func_15083E0C(u8);
 void *func_15083E90(u8);
 void func_1511B51C(void *);
 
-/* The door that this object turns is the next object of the list. */
+/* This object also turns the next object of the list. */
 
 void func_150BF760(u8 *arg0) {
     struct127 *actor;

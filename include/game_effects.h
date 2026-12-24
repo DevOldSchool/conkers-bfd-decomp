@@ -1412,7 +1412,7 @@ typedef struct Game19A8B0Motion {
 
 
 
-/* What follows the TimedEffect that holds the ropes between two actors: func_151B2060 makes it. */
+/* What follows the TimedEffect that holds the ropes of `actor`, some of them to `other`: func_151B2060 makes it. */
 typedef struct Game1DF510Grip {
     struct struct127 *actor;
     u8 actorKey;            // the unique_id of actor
@@ -1433,7 +1433,7 @@ typedef struct Game1DF510Anchor {
 } Game1DF510Anchor;
 
 
-/* The payload of a rope between two actors, from HoltenRopeEffect.link on. */
+/* The payload of a rope between two anchors, on one actor or two, from HoltenRopeEffect.link on. */
 typedef struct Game1DF510Pair {
     Game1DF510Anchor first;
     Game1DF510Anchor second;
