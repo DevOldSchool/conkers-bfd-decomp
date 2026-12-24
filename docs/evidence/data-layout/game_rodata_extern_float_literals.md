@@ -542,3 +542,10 @@ exchanged), while the yaw and the `999.0f` are held in the locals `speed` and `l
 the source does not change it. With the test, the copy and the store written on the field itself
 (`if (arg0->target->yaw != 999.0f)`), the function compiles to the ROM's code; the two locals keep only their use as
 speed and limit. Checked on the object alone (code and the 24 bytes against the ROM).
+
+`game_14F8F0` was converted on 2026-12-24: seven words `0x800A3480`-`0x800A349C` are literals of `func_15122440` and
+`0x800A34A0` is one of `func_15122980`. The zero word `0x800A349C` and the 16-byte start of the second run show two
+original objects, so the unit has a split layout of two pieces and its code boundary is unchanged
+([placements](game_rodata_literal_sub_pools.md)). `func_15122440` loads `2.2f` twice and adds the two; with
+`rate = 2.2f;` before the branches and `rate *= 2.0f;` in one of them it compiles to the ROM's code, while the
+literals in place of the symbols in the sum change 242 words. Checked on the object alone.

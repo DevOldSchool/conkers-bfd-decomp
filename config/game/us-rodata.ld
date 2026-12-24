@@ -1023,6 +1023,8 @@ SECTIONS
     .game_rodata_14c3f0 0x800A3378 (INFO) : SUBALIGN(4) { *game_14C3F0.o(.rodata) }
     /* Literals: docs/evidence/data-layout/game_rodata_extern_float_literals.md. */
     .game_rodata_14f130 0x800A3440 (INFO) : SUBALIGN(4) { *game_14F130.o(.rodata) }
+    .game_rodata_14f8f0_0 0x800A3480 (INFO) : SUBALIGN(4) { *game_14F8F0.o(.rodata.14f8f0_0) }
+    .game_rodata_14f8f0_1c 0x800A34A0 (INFO) : SUBALIGN(4) { *game_14F8F0.o(.rodata.14f8f0_1c) }
     .game_rodata_15a840 0x800A36E0 (INFO) : SUBALIGN(4) { *game_15A840.o(.rodata) }
     .game_rodata_15b200 0x800A3710 (INFO) : SUBALIGN(4) { *game_15B200.o(.rodata) }
     /* Literals: docs/evidence/data-layout/game_rodata_extern_float_literals.md. */
@@ -1347,6 +1349,8 @@ __game_rodata_aeb40_170_base = ADDR(.game_rodata_aeb40_170) - 0x170;
 __game_rodata_14bc30_0_base = ADDR(.game_rodata_14bc30_0);
 __game_rodata_14bc30_38_base = ADDR(.game_rodata_14bc30_38) - 0x38;
 __game_rodata_14bc30_50_base = ADDR(.game_rodata_14bc30_50) - 0x50;
+__game_rodata_14f8f0_0_base = ADDR(.game_rodata_14f8f0_0);
+__game_rodata_14f8f0_1c_base = ADDR(.game_rodata_14f8f0_1c) - 0x1C;
 __game_rodata_fe850_0_base = ADDR(.game_rodata_fe850_0);
 __game_rodata_fe850_c_base = ADDR(.game_rodata_fe850_c) - 0xC;
 __game_rodata_18a8f0_0_base = ADDR(.game_rodata_18a8f0_0);
@@ -2202,6 +2206,10 @@ ASSERT(SIZEOF(.game_rodata_1435c0) == 0x8, "game_1435C0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_143de0) == 0x8, "game_143DE0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_14c3f0) == 0x4, "game_14C3F0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_14f130) == 0x18, "game_14F130 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_14f8f0_0) == 0x1C,
+       "game_14F8F0 func_15122440 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_14f8f0_1c) == 0x4,
+       "game_14F8F0 func_15122980 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_15a840) == 0x4, "game_15A840 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_15b200) == 0x8, "game_15B200 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_15b5f0) == 0x4, "game_15B5F0 literal extent changed")
