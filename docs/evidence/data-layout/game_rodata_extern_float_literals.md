@@ -165,7 +165,6 @@ These float-only units keep their `extern` declarations:
 - `game_209B50`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_476D0`: one word left (`0x800968E0`, `func_1501A220`); the literal form changes instructions.
 - `game_7FC10`: the literal form moves relocation sites.
-- `game_C1D70`: the literal form changes instructions.
 - `game_FC410`: the literal form changes the code size.
 - `game_14F580`: needs a split layout.
 
@@ -476,3 +475,18 @@ the address-taken object stands first, as a const definition does in an object, 
 order `func_150B3C0C` uses them. The literals are the shortest that round to the ROM words (`1.9530001f`, `3.736f`,
 `0.94000006f`, `2.223f`, `2.6599998f`, `1.8499999f`); three of them stand one unit beside a short decimal, and what
 expression the source had is not shown. New placement `0x8009FBC0`, 36 bytes.
+
+`game_C1D70` left the list above on 2026-12-24 and got a new placement: `0x8009DEA0`, 4 bytes, one literal
+(`0.017453292f`), read only by `func_15094AB8` (`lwc1` at `0x15094AD8`); the unit has no other `.rodata`, the word
+starts at a 16-byte address and twelve zero bytes follow up to `game_C2350`. The ROM's frame is 0x40 bytes, with the
+angle in radians saved at `0x24(sp)` across the sine call and the sine at `0x34(sp)` across the cosine call; the
+half sizes are recomputed in the loop and never stored. With the `extern` read the function had eight locals
+(`halfWidth`, `halfHeight`, `sine`, `cosine`, `centerX`, `centerY`, `angle`, `i`) whose slots gave those offsets.
+With the literal the compiler no longer keeps the product in the local's slot and saves it in a slot of its own
+below the locals: the same eight locals give a 0x48 frame (15 words differ); without `halfWidth` and `halfHeight`
+the frame is 0x40 but the two slots are `0x20` and `0x3C` (4 words); with `centerX`, `centerY` declared in front and
+`angle` kept, the angle's slot is `0x20` (2 words); with the product assigned to `arg3` the frame is 0x30. The
+function compiles to the ROM's code with five locals, two of them declared before `sine`, and the conversion
+written in both calls (`func_15047D60(arg3 * 0.017453292f)`, `func_15047C00(arg3 * 0.017453292f)`); the compiler
+computes it once and emits one word. Which two locals stand before `sine` is not shown (`centerX`, `centerY` and
+`i`, `cosine` both match). Checked on the object alone (code and the word against the ROM).

@@ -3696,6 +3696,16 @@
         }
       },
       {
+        "address": "0x8009DEA0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_C1D70.c",
+            "src/done/game/game_C1D70.c"
+          ]
+        }
+      },
+      {
         "address": "0x8009DEB0",
         "section": ".rodata",
         "owner": {

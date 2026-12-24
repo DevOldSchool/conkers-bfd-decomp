@@ -1562,7 +1562,6 @@ extern const s16 D_8009DC90[6][3];
 extern const s16 D_8009DCB4[6];
 extern f32 D_8009DD20;
 extern f32 D_8009DD24;
-extern f32 D_8009DEA0;
 extern const u8 D_8009DEB0[4];
 extern const u8 D_8009DEB4[4];
 extern const u8 D_8009DEB8[4];

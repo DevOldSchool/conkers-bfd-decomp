@@ -58,22 +58,16 @@ f32 func_15047D60(f32);
 f32 func_15047C00(f32);                             /* extern */
 
 void func_15094AB8(Vtx *arg0, s16 (*arg1)[2], s32 arg2, f32 arg3, s32 arg4, s32 arg5) {
-    s32 halfWidth;
-    s32 halfHeight;
-    f32 sine;
-    f32 cosine;
     f32 centerX;
     f32 centerY;
-    f32 angle;
+    f32 sine;
+    f32 cosine;
     s32 i;
 
-    angle = arg3 * D_8009DEA0;
-    sine = func_15047D60(angle);
-    cosine = func_15047C00(angle);
-    halfWidth = arg4 / 2;
-    halfHeight = arg5 / 2;
-    centerX = halfWidth << 5;
-    centerY = halfHeight << 5;
+    sine = func_15047D60(arg3 * 0.017453292f);
+    cosine = func_15047C00(arg3 * 0.017453292f);
+    centerX = (arg4 / 2) << 5;
+    centerY = (arg5 / 2) << 5;
     for (i = 0; i < arg2; i++) {
         arg0[i].v.tc[0] = ((arg1[i][0] - centerX) * cosine - (arg1[i][1] - centerY) * sine) + centerX;
         arg0[i].v.tc[1] = ((arg1[i][0] - centerX) * sine + (arg1[i][1] - centerY) * cosine) + centerY;
