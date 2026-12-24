@@ -515,3 +515,9 @@ reads the words, one function each, in function order. The object's `.rodata` is
 bytes; `game_E35C0`'s literals follow directly at `0x8009FCBC`. With the literals placed, the tables in front of
 them (`0x8009FC30`-`0x8009FC98`, until then a data-only file) are defined in the unit, and its `.rodata` is one
 placement at `0x8009FC30`, 0x8C bytes ([tables](game_rodata_tables.md#tables)).
+
+`game_15B5F0` got a new placement on 2026-12-24: `0x800A3720`, 4 bytes, one literal (`-10000.0f`), read only by
+`func_1512E140` (`lwc1` at `0x1512E45C`, a comparison with `actor->unk360`); the word is a plain read, not an
+address. It starts at a 16-byte address after `game_15B200`'s literals and eight zero bytes, and twelve zero bytes
+follow. The comparison is written `actor->unk360 != -10000.0f`; the earlier constant-first order gives the same
+code with the literal too. The function's code is unchanged.

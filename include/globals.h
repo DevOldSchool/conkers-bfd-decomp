@@ -1838,7 +1838,6 @@ extern f32 D_800A3494;
 extern f32 D_800A3498;
 extern f32 D_800A34A0;
 extern const f32 D_800A34B0[4][2];
-extern f32 D_800A3720;
 extern f32 D_800A3730;
 extern const s32 D_800A3880[233];
 extern const f32 D_800A3C30[15];
