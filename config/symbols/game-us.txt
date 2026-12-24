@@ -326,6 +326,12 @@ D_80099A30 = 0x80099A30; // size:0x9
 D_80099A3C = 0x80099A3C; // size:0x78
 D_80099AC4 = 0x80099AC4; // size:0x13
 
+// Two tables of game_142560 that game_1483E0 reads (src/done/game/game_142560.c):
+// the code also names the second byte of the first, and padding follows both.
+// See docs/evidence/data-layout/game_142560_float_constants.md.
+D_800A2F70 = 0x800A2F70; // size:0x11
+D_800A2F84 = 0x800A2F84; // size:0x6
+
 // Objects of the data-only files under src/done/game/data whose extent the
 // reference would otherwise read differently: a symbol padded up to the next
 // one, an array that pointers enter past its start, or a word that code also
