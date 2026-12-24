@@ -7032,6 +7032,26 @@
         }
       },
       {
+        "address": "0x800A08B0",
+        "section": ".rodata.fe850_0",
+        "owner": {
+          "sources": [
+            "src/game/game_FE850.c",
+            "src/done/game/game_FE850.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A08C0",
+        "section": ".rodata.fe850_c",
+        "owner": {
+          "sources": [
+            "src/game/game_FE850.c",
+            "src/done/game/game_FE850.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A08D0",
         "section": ".rodata",
         "owner": {

@@ -170,7 +170,6 @@ These float-only units keep their `extern` declarations:
 - `game_FC410`: the literal form changes the code size.
 - `game_14EE80`: needs a split layout.
 - `game_14F580`: needs a split layout.
-- `game_FE850`: needs a split layout.
 
 One unit that stood in this list was converted on 2026-12-24, when its word was
 taken as a literal of a second original object
@@ -421,3 +420,10 @@ an eleventh range. Its other extern word, `0x800970DC` (`0.008333334f`, `func_15
 the literal and `(1.0f / 120.0f)` change ten words (the two statements of the computation are joined and the
 registers change), and a division changes the function's size
 ([record](blocked_switch_jump_tables.md)).
+
+`game_FE850` left the list above on 2026-12-24. Its four words are literals now: `0x800A08B0`-`0x800A08BC`
+(`0.99f`, `0.97f`, `0.95f`, in order of use in `func_150D13A0`) and `0x800A08C0` (`0.2489f`, an argument of
+`func_150D149C`). Order check: one reader per word, the first function's three words are contiguous and stand
+before the last function's word. Both functions keep their code. Between the two runs stands a zero word, and each
+run starts on a 16-byte address, so the unit holds two original objects; it got a split layout of two literal
+ranges and no boundary is changed ([placements](game_rodata_literal_sub_pools.md)).

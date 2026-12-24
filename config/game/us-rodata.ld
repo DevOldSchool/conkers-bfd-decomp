@@ -979,6 +979,8 @@ SECTIONS
     .game_rodata_fc4f0 0x800A0838 (INFO) : SUBALIGN(4) { *game_FC4F0.o(.rodata) }
     .game_rodata_fd110 0x800A0878 (INFO) : SUBALIGN(4) { *game_FD110.o(.rodata) }
     .game_rodata_fe340 0x800A0890 (INFO) : SUBALIGN(4) { *game_FE340.o(.rodata) }
+    .game_rodata_fe850_0 0x800A08B0 (INFO) : SUBALIGN(4) { *game_FE850.o(.rodata.fe850_0) }
+    .game_rodata_fe850_c 0x800A08C0 (INFO) : SUBALIGN(4) { *game_FE850.o(.rodata.fe850_c) }
     .game_rodata_fe9e0 0x800A08D0 (INFO) : SUBALIGN(4) { *game_FE9E0.o(.rodata) }
     .game_rodata_feff0 0x800A08E0 (INFO) : SUBALIGN(4) { *game_FEFF0.o(.rodata) }
     .game_rodata_1045d0 0x800A0AE0 (INFO) : SUBALIGN(4) { *game_1045D0.o(.rodata) }
@@ -1327,6 +1329,8 @@ __game_rodata_aeb40_170_base = ADDR(.game_rodata_aeb40_170) - 0x170;
 __game_rodata_14bc30_0_base = ADDR(.game_rodata_14bc30_0);
 __game_rodata_14bc30_38_base = ADDR(.game_rodata_14bc30_38) - 0x38;
 __game_rodata_14bc30_50_base = ADDR(.game_rodata_14bc30_50) - 0x50;
+__game_rodata_fe850_0_base = ADDR(.game_rodata_fe850_0);
+__game_rodata_fe850_c_base = ADDR(.game_rodata_fe850_c) - 0xC;
 ASSERT(SIZEOF(.game_rodata_433f0) == 0xA0, "game_433F0 rodata extent changed")
 ASSERT(SIZEOF(.game_rodata_43d00) == 0x14C, "game_43D00 switch table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_50d80) == 0x3B4, "game_50D80 constant and switch table extent changed")
@@ -2124,6 +2128,10 @@ ASSERT(SIZEOF(.game_rodata_fa240) == 0x10, "game_FA240 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_fc4f0) == 0x4, "game_FC4F0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_fd110) == 0x8, "game_FD110 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_fe340) == 0x18, "game_FE340 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_fe850_0) == 0xC,
+       "game_FE850 func_150D13A0 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_fe850_c) == 0x4,
+       "game_FE850 func_150D149C literal extent changed")
 ASSERT(SIZEOF(.game_rodata_fe9e0) == 0x8, "game_FE9E0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_feff0) == 0x4, "game_FEFF0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1045d0) == 0xC, "game_1045D0 literal extent changed")

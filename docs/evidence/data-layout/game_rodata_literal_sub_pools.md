@@ -238,6 +238,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_58F80 | 0x10C | 0x18 | 0x80096F04 | table, sites 0x3040 / 0x3048 | `1502EB24 1502EB24 1502EB8C 1502EB5C 1502EBB0 1502EBFC` (func_1502EAFC) |
 | game_58F80 | 0x124 | 0x1C | 0x80096F1C | table, sites 0x3180 / 0x3188 | `1502EC64 1502ED04 1502ED04 1502ED3C 1502ED3C 1502EE24 1502EE24` (func_1502EC34; round-29) |
 | game_58F80 | 0x140 | 0x8 | 0x80096F38 | literals | `40233333 3CC90FDB` = 2.55f, 0.024543693f (func_1502EC34; round-29) |
+| game_FE850 | 0x0 | 0xC | 0x800A08B0 | pool (func_150D13A0) | `3F7D70A4 3F7851EC 3F733333` (0.99, 0.97, 0.95); extern reads until 2026-12-24 |
+| game_FE850 | 0xC | 0x4 | 0x800A08C0 | pool (func_150D149C) | `3E7EDFA4` (0.2489); extern read until 2026-12-24. The zero word `0x800A08BC` between the two pools is read by no code and is not placed |
 
 The blood table hashes are SHA-256
 `d321edfcf0ef657c343364be6b03428e24a84df3a377f3acee9bfa8fee19b509` and
@@ -950,6 +952,18 @@ byte.
   whose object `.rodata` is one contiguous 0x258 payload at 0x800A1190, tables first and then the literals of the
   five former units, with a single whole-object placement; the GAME image built with it is byte-identical to the ROM's (see
   [record](game_113d60_float_constants.md)).
+
+- **game_FE850 (split, 2026-12-24):** the unit's four extern floats became literals: `0.99f`, `0.97f` and
+  `0.95f` of `func_150D13A0` (0x800A08B0..0x800A08BB) and `0.2489f` of `func_150D149C` (0x800A08C0). No other
+  reference code names an address in 0x800A08A8..0x800A08CF and no function's code changed. The object's `.rodata`
+  is the four words in one run of 0x10 bytes; in the ROM a zero word (0x800A08BC) stands between the third and the
+  fourth, and both runs start on a 16-byte address. One object would write the four words without a gap, so the
+  unit holds two original objects, each with its own aligned `.rodata`. The layout is two pools,
+  `.rodata.fe850_0` at 0x800A08B0 and `.rodata.fe850_c` at 0x800A08C0; no unit boundary is changed, and where the
+  second object starts is not registered (of the three later functions only `func_150D1410` starts on a 16-byte
+  code address). The zero words 0x800A08A8..0x800A08AF, 0x800A08BC and 0x800A08C4..0x800A08CF are alignment
+  padding, read by no code, and are not placed. Checked per object (code with the literal pairs resolved at the
+  two placements, and both pieces against the ROM); no link has run on it yet.
 
 ## Full-unit proof
 
