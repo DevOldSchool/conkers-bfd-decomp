@@ -40,6 +40,7 @@ import objdiff_snapshot
 import objdiff_sdk_metadata
 import objdiff_sdk_pointers
 import objdiff_ownership
+import objdiff_padding
 import objdiff_targets
 import objdiff_original_asm
 import objdiff_rsp
@@ -167,6 +168,8 @@ def prepare_data() -> tuple[list[dict], list[dict], dict]:
             audit['images'][overlay], rom, overlay=overlay, output=directory)
         built.extend(current)
     config = objdiff_data_targets.prepare_candidates(built, output=directory)
+    # Zero end padding that a unit's own object produces: docs/objdiff.md.
+    scanned = objdiff_padding.prepare(built, config, output=directory, root=ROOT)
     for item, unit in zip(config, built, strict=True):
         unit.update(key='data/' + unit['key'], report_code_bytes=0,
                     report_data_bytes=unit['size'])
@@ -177,9 +180,12 @@ def prepare_data() -> tuple[list[dict], list[dict], dict]:
         if unit.get('compile_error'):
             unit['compile_error'] = 'data/' + unit['compile_error']
         item['metadata']['progress_categories'] = [unit['overlay'], 'data']
+        if unit.get('padding_proof'):
+            item['metadata']['progress_categories'].append(objdiff_padding.CATEGORY)
         if unit.get('source'):
             item['metadata']['source_path'] = unit['source']
     return built, config, {
+        'object_padding': objdiff_padding.summary(built, scanned),
         'expected_data_bytes': sum(i['loaded_bytes'] for i in audit['images'].values()),
         'mapped_data_bytes': sum(i['mapped_bytes'] for i in audit['images'].values()),
         'unassigned_data_bytes': sum(i['unassigned_bytes'] for i in audit['images'].values()),
@@ -1236,7 +1242,8 @@ def prepare(*, fresh: bool = False) -> None:
         'units': grouped_config, 'progress_categories': [{'id': k, 'name': n} for k,n in
             [('main','Main executable'),('game','Game overlay'),('debugger','Debugger overlay'),
              ('project','Project code'),('sdk','SDK libraries'),('data','Data'),
-             ('original_assembly','Original assembly')]]})
+             ('original_assembly','Original assembly'),
+             (objdiff_padding.CATEGORY, objdiff_padding.CATEGORY_NAME)]]})
 
 
 def validate_candidate_source(spec: dict, root: Path | None) -> None:
@@ -1289,6 +1296,7 @@ def validate_report(report: dict, coverage: dict, config: dict, *, root: Path | 
             or coverage.get('mapped_data_bytes', 0) + coverage.get('unassigned_data_bytes', 0) != data_total):
         raise ValueError('native data total differs from audited data and storage ranges')
     by_name = {u['name']: u['measures'] for u in report['units']}
+    padding = 0
     for item, spec in zip(config['units'], coverage['units']):
         measures = by_name[item['name']]
         if 'complete' in item:
@@ -1297,6 +1305,15 @@ def validate_report(report: dict, coverage: dict, config: dict, *, root: Path | 
         matched = int(measures.get('matched_data', 0))
         if not 0 <= matched <= total or (not item.get('base_path') and matched):
             raise ValueError('data without a matching candidate earned native credit')
+        if spec.get('kind') == 'unassigned' or objdiff_padding.CATEGORY in item.get(
+                'metadata', {}).get('progress_categories', []):
+            objdiff_padding.check_recorded(spec, item)
+            if spec.get('padding_proof'):
+                if matched != total:
+                    raise ValueError('object padding differs from the independent ROM reference')
+                if root is not None:
+                    objdiff_padding.verify_recorded(spec, item, root, OUTPUT)
+                padding += total
         if spec.get('kind') == 'unreconstructed_asset' and (item.get('base_path') or
                 spec.get('base_path') or spec.get('complete') or item.get('metadata', {}).get('complete')):
             raise ValueError('unreconstructed storage cannot have a candidate or completion')
@@ -1334,6 +1351,8 @@ def validate_report(report: dict, coverage: dict, config: dict, *, root: Path | 
     for field in ('matched_data', 'complete_data'):
         if int(report['measures'].get(field, 0)) != sum(int(m.get(field, 0)) for m in by_name.values()):
             raise ValueError('native data measures do not reconcile')
+    if padding != coverage.get('object_padding', {}).get('bytes', 0):
+        raise ValueError('object padding total differs from the proved ranges')
 
 
 def data_completion_notes(report: dict, coverage: dict, config: dict) -> list[dict]:
@@ -1379,6 +1398,8 @@ def summary_lines(validation: dict, coverage: dict, report: dict) -> list[str]:
     for unit in units:
         kinds[unit.get('kind', 'unknown')] = kinds.get(unit.get('kind', 'unknown'), 0) + 1
     candidates = coverage.get('asset_candidates', {})
+    padding = coverage.get('object_padding', {})
+    uncounted = padding.get('uncounted', {})
     code_units = sum(1 for unit in units if unit.get('report_code_bytes'))
     lines = [f"objdiff report: profile {validation['profile']}, revision {validation['git_revision'][:12]}"
              f"{' (modified inputs)' if validation.get('source_dirty') else ''}, "
@@ -1391,7 +1412,13 @@ def summary_lines(validation: dict, coverage: dict, report: dict) -> list[str]:
              f"  code: matched {int(measures.get('matched_code', 0))} / {int(measures.get('total_code', 0))} bytes, "
              f"complete {int(measures.get('complete_code', 0))} ({float(measures.get('complete_code_percent', 0)):.3f}%)",
              f"  data: matched {int(measures.get('matched_data', 0))} / {int(measures.get('total_data', 0))} bytes, "
+             f"of which object padding {padding.get('bytes', 0)} (without it "
+             f"{int(measures.get('matched_data', 0)) - padding.get('bytes', 0)}), "
              f"complete {int(measures.get('complete_data', 0))} ({float(measures.get('complete_data_percent', 0)):.3f}%)",
+             f"  object padding: {padding.get('bytes', 0)} bytes in {padding.get('ranges', 0)} ranges, zeros the units' "
+             f"own objects end with (matched, not fully linked); not counted: "
+             f"{uncounted.get('data_only_file', {}).get('bytes', 0)} after data-only files, "
+             f"{uncounted.get('sdk_member', {}).get('bytes', 0)} after SDK members",
              f"  timings: preparation {validation['preparation_seconds']:.1f}s, "
              f"report and validation {validation['report_and_validation_seconds']:.1f}s"]
     errors = validation.get('compile_errors', [])
@@ -1471,6 +1498,9 @@ def generate(binary: Path, *, fresh: bool = False) -> int:
                   'comparison_copy_errors': {u['key']: u['comparison_copy_error'] for u in coverage['units']
                                              if 'comparison_copy_error' in u},
                   'compile_errors': coverage['compile_errors'],
+                  'object_padding': coverage.get('object_padding', {}),
+                  'matched_data_without_padding': int(report['measures'].get('matched_data', 0))
+                      - coverage.get('object_padding', {}).get('bytes', 0),
                   'existing_progress': state.summary(state.validate_project()[1])['code_bytes']['regions']['us'],
                   'measures': report['measures']}
     objdiff.write_json(OUTPUT/'validation.json', validation)
