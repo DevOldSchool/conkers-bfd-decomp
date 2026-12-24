@@ -67,12 +67,19 @@ void *func_151BE4B8(BeamEffect *arg0, s16 arg1) {
     scale.length = state->field44 * state->field54;
     return func_1513FAB4(arg0, 0, &scale, arg1);
 }
+/* What follows the sprites that func_151BD43C makes. */
+typedef struct Game1EB6C0SpritePayload {
+    f32 drag;
+    u8 unk_04[4];
+    EffectOwner owner;
+} Game1EB6C0SpritePayload;
+
 void func_151BE558(void *arg0, void *arg1, u8 arg2) {
     s32 temp_t6;
     EffectOwner *temp_v0;
 
     temp_t6 = arg2;
-    temp_v0 = (EffectOwner *)((QuadEffect *)arg0 + 1);
+    temp_v0 = &((Game1EB6C0SpritePayload *)((SpriteEffect *)arg0 + 1))->owner;
     if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->subject.address) {
             temp_v0->actor = (struct127 *)((EffectEvent *)arg1)->unk_04.address;

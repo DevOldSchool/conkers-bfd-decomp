@@ -130,13 +130,8 @@ void func_150BE150(BeeCavernEffect *arg0, BeeCavernMessage *arg1, u8 arg2) {
     }
 }
 
-typedef struct EffectsSfxW1BeeCavernRise {
-    u8 unk_00[0x10];
-    f32 speed;
-} EffectsSfxW1BeeCavernRise;
-
 s32 func_150BE1C4(void *arg0) {
-    ((ScreenEffect *)arg0)->y = (f32) (((ScreenEffect *)arg0)->y + (((EffectsSfxW1BeeCavernRise *)((ScreenEffect *)arg0 + 1))->speed * D_800BE9A4));
+    ((ScreenEffect *)arg0)->y = (f32) (((ScreenEffect *)arg0)->y + (((BeeCavernPayload *)((ScreenEffect *)arg0 + 1))->field10 * D_800BE9A4));
     if (((ScreenEffect *)arg0)->y > 120.0f) {
         return 0;
     }

@@ -368,7 +368,7 @@ void func_150AED4C(struct Game1944C0MovingEffect *);
 void func_150B003C(s32);
 s32 func_150B66DC(struct LightEffect *);
 void func_150B6BC0(s32);
-void func_150B6DFC(struct Game1944C0MovingEffect *);
+void func_150B6DFC(struct Game196DB0RenderEffect *);
 void func_150B6E3C(struct GameE4070Effect *);
 void func_150B709C(struct GameE4070Effect *);
 void func_150B71A8(void *);

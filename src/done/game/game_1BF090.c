@@ -31,7 +31,7 @@ const u8 D_800A80E4[4] = { 4, 4, 4, 2 };
 
 typedef struct Game1BF090Payload {
     void *owner;
-    u8 mode;
+    u8 mode;                // the unique_id of owner
     u8 pad5[3];
     Vec3i origin;
     s32 radius;

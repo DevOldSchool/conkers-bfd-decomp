@@ -71,11 +71,11 @@ void *func_15101F50(u8 *arg0, s32 arg1) {
 }
 typedef struct Game12F400Animation {
     u8 pad0[0x24];
-    u8 *linked24;
+    SpriteEffect *linked24;
     BeamEffect *linked28;
     u8 *linked2C;
     u8 pad30[4];
-    u8 *linked34;
+    SpriteEffect *linked34;
     f32 field38, field3C, field40;
     u8 pad44[0xC];
     f32 angle, rate, rotation, velocity, targetVelocity, velocityRange;
@@ -90,7 +90,7 @@ s32 func_151022AC(u8 *arg0) {
     Game12F400Animation *state;
     BeamEffect *scaleLink;
     LightEffect *particleLink;
-    Game12F400Animation *child;
+    SpriteEffect *child;
 
     state = (Game12F400Animation *)((BeamEffect *)arg0 + 1);
     state->angle += state->rate * D_800BE9A4;
@@ -125,15 +125,15 @@ s32 func_151022AC(u8 *arg0) {
         state->linked28->alpha = arg0[0x5C];
     }
     if (state->linked24 != NULL) {
-        state->linked24[0x2B] = arg0[0x5C];
+        state->linked24->alpha = arg0[0x5C];
     }
     if (state->linked2C != NULL) {
         particleLink = (LightEffect *)state->linked2C;
         particleLink->light->range = (func_150ADA20() & 3) + 2;
     }
     if (state->linked34 != NULL) {
-        child = (Game12F400Animation *)state->linked34;
-        child->field38 = child->field3C = func_150ADA68() * 10.0f + 120.0f;
+        child = state->linked34;
+        child->halfWidth = child->halfHeight = func_150ADA68() * 10.0f + 120.0f;
     }
     return 1;
 }

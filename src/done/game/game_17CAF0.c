@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_effects.h"
+#include "game_objects.h"
 
 /*
  * Reviewed source unit: src/game/game_17CAF0.c
@@ -17,27 +18,20 @@ f32 func_15144A74(Vec3f *, Vec3f *);                  /* extern */
 s32 func_15144E80(void *, void *, void *, void *);  /* extern */
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);      /* extern */
 
-typedef struct Game17CAF0SpawnArea {
-    Vec3f position;
-    s16 points[9];          // as in Game71820Hit
-    u8 unk_1E[2];
-    f32 unk_20;
-} Game17CAF0SpawnArea;
-
 typedef struct Game17CAF0Plane {
-    s8 kind;
+    u8 flags;               // 1: the normal has its length, 2: the tangents are made, 4: they have length 1
     u8 unk_01[3];
-    Vec3f normal;
-    Vec3f unk_10;
-    Vec3f unk_1C;
-    f32 unk_28;
+    Vec3f normal;           // of length 1000
+    Vec3f tangent0;
+    Vec3f tangent1;
+    f32 spread;
 } Game17CAF0Plane;
 
 void func_1514F640(s32 arg0, u8 *arg1) {
 
-    ((Game17CAF0Plane *)arg1)->kind = 2;
-    ((Game17CAF0Plane *)arg1)->unk_28 = (f32) ((Game17CAF0SpawnArea *)arg0)->unk_20;
-    if ((func_15144E80(((Game17CAF0SpawnArea *)arg0)->points, &((Game17CAF0Plane *)arg1)->unk_10, &((Game17CAF0Plane *)arg1)->unk_1C, &((Game17CAF0Plane *)arg1)->normal) != 0) && (func_15144A74(&((Game17CAF0Plane *)arg1)->normal, &((Game17CAF0SpawnArea *)arg0)->position) < 0.0f)) {
+    ((Game17CAF0Plane *)arg1)->flags = 2;
+    ((Game17CAF0Plane *)arg1)->spread = (f32) ((ParticleSurfaceEmitter *)arg0)->spread;
+    if ((func_15144E80(&((ParticleSurfaceEmitter *)arg0)->triangle, &((Game17CAF0Plane *)arg1)->tangent0, &((Game17CAF0Plane *)arg1)->tangent1, &((Game17CAF0Plane *)arg1)->normal) != 0) && (func_15144A74(&((Game17CAF0Plane *)arg1)->normal, &((ParticleSurfaceEmitter *)arg0)->axis) < 0.0f)) {
         ((Game17CAF0Plane *)arg1)->normal.x = (f32) -((Game17CAF0Plane *)arg1)->normal.x;
         ((Game17CAF0Plane *)arg1)->normal.y = (f32) -((Game17CAF0Plane *)arg1)->normal.y;
         ((Game17CAF0Plane *)arg1)->normal.z = (f32) -((Game17CAF0Plane *)arg1)->normal.z;
@@ -51,36 +45,36 @@ s32 func_1514F6E8(void *arg0) {
     f32 *temp_a0_3;
     s32 var_v0;
 
-    var_v0 = *(u8 *)arg0;
-    temp_a0 = (f32 *)((u8 *)arg0 + 4);
+    var_v0 = ((Game17CAF0Plane *)arg0)->flags;
+    temp_a0 = &((Game17CAF0Plane *)arg0)->normal.x;
     if (!(var_v0 & 1)) {
         if (func_15145128(temp_a0, temp_a0, 0, 0) == 0) {
             return 0;
         }
-        *(u8 *)arg0 |= 1;
-        *(f32 *)((u8 *)arg0 + 4) *= 1000.0f;
-        var_v0 = *(u8 *)arg0;
-        *(f32 *)((u8 *)arg0 + 8) *= 1000.0f;
-        *(f32 *)((u8 *)arg0 + 0xC) *= 1000.0f;
+        ((Game17CAF0Plane *)arg0)->flags |= 1;
+        ((Game17CAF0Plane *)arg0)->normal.x *= 1000.0f;
+        var_v0 = ((Game17CAF0Plane *)arg0)->flags;
+        ((Game17CAF0Plane *)arg0)->normal.y *= 1000.0f;
+        ((Game17CAF0Plane *)arg0)->normal.z *= 1000.0f;
     }
     if (!(var_v0 & 2)) {
-        if ((var_v0 = func_15146078((u8 *)arg0 + 4, (u8 *)arg0 + 0x10,
-                          (u8 *)arg0 + 0x1C)) == 0) {
+        if ((var_v0 = func_15146078(&((Game17CAF0Plane *)arg0)->normal, &((Game17CAF0Plane *)arg0)->tangent0,
+                          &((Game17CAF0Plane *)arg0)->tangent1)) == 0) {
             return 0;
         }
-        *(u8 *)arg0 |= 6;
-        var_v0 = *(u8 *)arg0;
+        ((Game17CAF0Plane *)arg0)->flags |= 6;
+        var_v0 = ((Game17CAF0Plane *)arg0)->flags;
     }
-    temp_a0_2 = (f32 *)((u8 *)arg0 + 0x10);
+    temp_a0_2 = &((Game17CAF0Plane *)arg0)->tangent0.x;
     if (!(var_v0 & 4)) {
         if (func_15145128(temp_a0_2, temp_a0_2, 0, 0) == 0) {
             return 0;
         }
-        temp_a0_3 = (f32 *)((u8 *)arg0 + 0x1C);
+        temp_a0_3 = &((Game17CAF0Plane *)arg0)->tangent1.x;
         if (func_15145128(temp_a0_3, temp_a0_3, 0, 0) == 0) {
             return 0;
         }
-        *(u8 *)arg0 |= 4;
+        ((Game17CAF0Plane *)arg0)->flags |= 4;
     }
     return 1;
 }

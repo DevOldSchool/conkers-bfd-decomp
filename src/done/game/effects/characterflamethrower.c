@@ -182,7 +182,7 @@ typedef struct CharacterFlamethrowerState {
     s8 unk_151;
     s16 unk_152;
     char unk_154[4];
-    s32 unk158;
+    s32 unk158;             // unk158 and unk15C: Game97AA0Packet.animations
     s32 unk15C;
 } CharacterFlamethrowerState;
 
@@ -3746,12 +3746,6 @@ typedef union {
 
 void *func_151994B8(s32, CharacterFlamethrowerSetup *, u8, s32);
 
-typedef struct CharacterFlamethrowerTrigger {
-    CharacterFlamethrowerIdentity *identity;
-    u8 unk_04[4];
-    s32 unk_08[2];
-} CharacterFlamethrowerTrigger;
-
 void func_1519C9C4(void *arg0) {
     void *result;
     CharacterFlamethrowerPreset preset;
@@ -3762,7 +3756,7 @@ void func_1519C9C4(void *arg0) {
 
     firstScale = 0.1f;
     secondScale = 0.05f;
-    owner = ((CharacterFlamethrowerTrigger *)((TimedEffect *)arg0 + 1))->identity;
+    owner = (CharacterFlamethrowerIdentity *)((Game97AA0Packet *)((TimedEffect *)arg0 + 1))->owner.actor;
     preset.values.field004 = owner;
     preset.values.field008 = owner->unk3B;
     preset.values.field010 = -147.0f;
@@ -3855,7 +3849,7 @@ void func_1519C9C4(void *arg0) {
     result = func_151994B8(8, &preset.setup, ((TimedEffect *)arg0)->unk_0C, ((TimedEffect *)arg0)->link.group);
     if (result != NULL) {
         state = ((CharacterFlamethrowerActor *)result)->state;
-        func_10022EC0(&state->unk158, ((CharacterFlamethrowerTrigger *)((TimedEffect *)arg0 + 1))->unk_08, 8U);
+        func_10022EC0(&state->unk158, ((Game97AA0Packet *)((TimedEffect *)arg0 + 1))->animations, 8U);
     }
 }
 void func_1519CD64(TimedEffect *arg0) {

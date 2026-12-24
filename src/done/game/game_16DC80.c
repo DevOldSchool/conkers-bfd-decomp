@@ -502,19 +502,12 @@ void func_1514182C(u8 *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5
 }
 void func_1514182C(u8 *, Vec3f *, f32, f32, f32, f32);
 
-typedef struct Game16DC80Reach {
-    f32 unk_00;
-    f32 unk_04;
-    PlacedObject *unk_08;
-    Vec3f unk_0C;
-} Game16DC80Reach;
-
 s32 func_15141928(FlareBeamEffect *arg0) {
     PlacedObject *temp_v0;
 
-    temp_v0 = ((Game16DC80Reach *)(arg0 + 1))->unk_08;
+    temp_v0 = ((Game16DC80Reach *)(arg0 + 1))->object;
     func_1514182C((u8 *)arg0,
-                  &((Game16DC80Reach *)(arg0 + 1))->unk_0C,
+                  &((Game16DC80Reach *)(arg0 + 1))->position,
                   ((Game16DC80Reach *)(arg0 + 1))->unk_00,
                   ((Game16DC80Reach *)(arg0 + 1))->unk_04,
                   temp_v0->angleX,

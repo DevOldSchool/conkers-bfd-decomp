@@ -212,7 +212,7 @@ s32 func_150BA37C(void *arg0) {
 }
 typedef struct GameE7380Payload {
     u8 unk_00[0x14];
-    f32 unk_14;             // the beam fades in above this height
+    f32 unk_14;             // the height at which the falling beam ends; it fades out on the way
 } GameE7380Payload;
 
 s32 func_150BA424(void *arg0) {

@@ -153,21 +153,14 @@ void func_1506AA08(void *arg0, s32 arg1) {
     func_151B6320(arg0, 0xFF, 1);
 }
 void *func_10022EC0(void *, const void *, u32);
-typedef struct Game97AA0Packet {
-    void *arg0;
-    u8 byte;
-    u8 pad[3];
-    s32 values[2];
-} Game97AA0Packet;
-
 void func_1506AA48(void *arg0, void *arg1) {
     typedef struct { s32 words[2]; } Copy2;
     TimedEffect *temp_v0;
     Game97AA0Packet packet;
 
-    packet.arg0 = arg0;
-    packet.byte = ((struct127 *)arg0)->unique_id;
-    *(Copy2 *)packet.values = *(Copy2 *)arg1;
+    packet.owner.actor = arg0;
+    packet.owner.actorKey = ((struct127 *)arg0)->unique_id;
+    *(Copy2 *)packet.animations = *(Copy2 *)arg1;
     temp_v0 = func_15149130(0xA, 7, 0x23, -1, 1, 0x21, 0x10, 0xFF, 1);
     if (temp_v0 != 0) {
         func_10022EC0(temp_v0 + 1, &packet, 0x10);

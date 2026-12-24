@@ -203,7 +203,7 @@ typedef struct {
     u16 unk1A0;
     u8  pad1A2[0x4];
     /* 0x1A6 */ u16 extraHeight;  // added to the actor's height by func_1507C3E0; one attachment type adds 0xAA
-    u8  pad1A8;
+    u8  pad1A8;  // game ticks that func_1504C8BC has kept back
     u8  unk1A9;
     /* 0x1AA */ s16 attackCount;  // attacks counted for the accuracy percentage: shots, grenade throws, starts of action 0x15, about one per second of flame, and amounts added by scripts; hits are divided by it, and it breaks score ties (fewer is better); kept across a respawn
     u8  unk_1AC;
@@ -1195,6 +1195,7 @@ typedef struct PlacedObject {
         s32 w;
         f32 f;
         s16 h[2];
+        void *p;
     }   unk_84;
     u16 fadeRange;
     u8  alpha;

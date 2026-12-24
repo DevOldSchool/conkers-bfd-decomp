@@ -844,8 +844,8 @@ s32 func_15114CC4(void *arg0, s32 arg1, s32 *arg2, s32 arg3) {
     PlacedObject *temp_v1;
 
     temp_v1 = ((SoundSource *)arg0)->owner;
-    if ((temp_v1 != 0) && ((*arg2 != 0) || (((SoundSource *)arg0)->state == 0))) {
-        ((SoundSource *)arg0)->state = 1;
+    if ((temp_v1 != 0) && ((*arg2 != 0) || (((SoundSource *)arg0)->key == 0))) {
+        ((SoundSource *)arg0)->key = 1;
         ((SoundSource *)arg0)->x = temp_v1->x;
         ((SoundSource *)arg0)->y = temp_v1->y;
         ((SoundSource *)arg0)->z = temp_v1->z;

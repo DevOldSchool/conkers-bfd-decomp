@@ -5,6 +5,7 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_196DB0.c
@@ -31,29 +32,6 @@ Game196DB0Effect *func_15169900(void *arg0, s32 arg1) {
 void *func_15169968(void *arg0) {
     return func_15169900(arg0, 0xFF);
 }
-
-typedef struct Game196DB0RenderEffect {
-    u8 pad0[0x10];
-    void *image;
-    void *palette;
-    u8 pad18[0xC];
-    s16 timer;              // 0: no limit
-    s16 frame;              // in 1/256 of a frame
-    s16 frameSpeed;
-    u8 pad2A[2];
-    f32 x;
-    f32 y;
-    s16 scale_s;
-    s16 scale_t;
-    s16 width;
-    s16 height;
-    u16 start_s;
-    u16 start_t;
-    s8 callback;            // row of D_8008CA20, 0 for none
-    u8 frameCount;
-    u8 red, green, blue, alpha;
-    u8 mode, material, blend, flags;
-} Game196DB0RenderEffect;
 
 void func_15169988(Game196DB0RenderEffect *arg0) {
     s32 temp_v1;

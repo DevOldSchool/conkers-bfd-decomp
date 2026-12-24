@@ -228,7 +228,7 @@ void func_1513C060(u8 *arg0) {
 void *func_10022EC0(void *, const void *, u32);
 void func_1513FFF4(void *, u8, u8);
 void func_151400D0(void *, void *);
-s32 func_1515D480(s32);
+void *func_1515D480(s32);
 
 // arg0 and arg1 are pointers: arg0 is read through and copied with func_10022EC0;
 // arg1 is null-tested, replaced by &D_800A4AA0 and passed to func_151400D0.
@@ -265,7 +265,7 @@ void *func_1513C350(void *arg0, void *arg1, u8 arg2, u8 arg3,
     *(s32 *)(effect + 0x9C) = 0;
     if (arg5 != 0) {
         for (index = 0; index <= D_80082FA0; index++) {
-            ((s32 *)(effect + 0x8C))[index] = func_1515D480(arg5);
+            ((void **)(effect + 0x8C))[index] = func_1515D480(arg5);
         }
         *(void **)(effect + 0x9C) = func_1515D440();
     }
@@ -676,15 +676,6 @@ typedef struct Game169510EffectDescriptor {
     u8 unk_54[4];
 } Game169510EffectDescriptor;
 
-typedef struct Game169510EffectAttachment {
-    s32 resource;
-    u8 flagA0;
-    u8 padA1[3];
-    s32 resources[4];
-    void *resourceState;
-    s32 fieldB8;
-} Game169510EffectAttachment;
-
 typedef struct Game169510Effect {
     EffectLink link;
     u8 padC[4];
@@ -704,7 +695,7 @@ typedef struct Game169510Effect {
     u8 flag95;
     u8 pad96[2];
     s32 field98;
-    Game169510EffectAttachment attachment;
+    EffectLights attachment;
     u8 padBC[4];
     u8 transform[0x40];
     s32 instances[4];
@@ -757,18 +748,18 @@ void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
     effect->flag95 = 0;
     effect->flag94 = 0;
     effect->field90 = 0;
-    effect->attachment.resource = arg7;
-    effect->attachment.fieldB8 = arg8;
-    effect->attachment.flagA0 = 0;
+    effect->attachment.maxLights = arg7;
+    effect->attachment.mask = arg8;
+    effect->attachment.count = 0;
     for (index = 0; index < 4; index++) {
-        effect->attachment.resources[index] = 0;
+        effect->attachment.lights[index] = 0;
     }
-    effect->attachment.resourceState = 0;
+    effect->attachment.ambient = 0;
     if (arg7 != 0) {
         for (index = 0; index <= D_80082FA0; index++) {
-            effect->attachment.resources[index] = func_1515D480(arg7);
+            effect->attachment.lights[index] = func_1515D480(arg7);
         }
-        effect->attachment.resourceState = func_1515D440();
+        effect->attachment.ambient = func_1515D440();
     }
     return effect;
 }

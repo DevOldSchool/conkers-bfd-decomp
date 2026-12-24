@@ -543,7 +543,7 @@ typedef struct GameC9EC0Resource {
     s32 unk_04;
 } GameC9EC0Resource;
 
-/* What one resource entry points to; func_1509CF28 turns the count from words of flags and halves it. */
+/* What one resource entry points to; func_1509CF28 drops the top four bits of count and halves the rest. */
 typedef struct GameC9EC0Data {
     s16 *unk_00;
     s32 unk_04;

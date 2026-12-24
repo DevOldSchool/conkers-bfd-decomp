@@ -9,13 +9,11 @@
  */
 
 f32 func_150484A0(f32, f32);
-void func_1505D1C4(f32, f32, s32, s32, s32, u16, s32, s32);
+void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 
 typedef struct Game1114C0Payload {
     u8 unk_00[0x30];
-    f32 unk_30;
-    f32 unk_34;
-    s32 unk_38;
+    Vec3f position;
     u8 unk_3C[0x24];
     f32 unk_60;
     f32 unk_64;
@@ -28,9 +26,9 @@ void func_150E4010(void *arg0) {
 
     temp_v0 = (Game1114C0Payload *)((BeamEffect *)arg0 + 1);
     if (((Game1114C0Payload *)((BeamEffect *)arg0 + 1))->unk_A4 != 0) {
-        func_1505D1C4(temp_v0->unk_30,
-                      temp_v0->unk_34,
-                      temp_v0->unk_38,
+        func_1505D1C4(temp_v0->position.x,
+                      temp_v0->position.y,
+                      temp_v0->position.z,
                       temp_v0->unk_A4 | 0x60000,
                       -1,
                       (((u32)(func_150484A0(temp_v0->unk_60,

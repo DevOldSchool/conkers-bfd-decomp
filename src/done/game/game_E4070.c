@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_E4070.c
@@ -121,10 +122,10 @@ void func_150B6D78(void) {
     D_800D9890 = 3;
 }
 
-void func_150B6DFC(Game1944C0MovingEffect *arg0) {
-    arg0->scaleX = (s16)(arg0->scaleX + (D_800BE9E4 * 0x30));
-    if (arg0->scaleX >= 0x801) {
-        arg0->scaleX = -0xC00;
+void func_150B6DFC(Game196DB0RenderEffect *arg0) {
+    arg0->scale_s = (s16)(arg0->scale_s + (D_800BE9E4 * 0x30));
+    if (arg0->scale_s >= 0x801) {
+        arg0->scale_s = -0xC00;
     }
 }
 void func_150B6E3C(GameE4070Effect *effect) {
@@ -215,17 +216,17 @@ void func_150B71A8(void *arg0) {
     s32 limit;
 
     limit = 0x1000;
-    if (limit != *(s16 *)((u8 *)arg0 + 0x38)) {
-        *(s16 *)((u8 *)arg0 + 0x38) = (s16) (*(s16 *)((u8 *)arg0 + 0x38) + ((u32)D_800BE9E4 << 8));
-        if (*(s16 *)((u8 *)arg0 + 0x38) >= 0x1001) {
-            *(s16 *)((u8 *)arg0 + 0x38) = limit;
+    if (limit != ((Game196DB0RenderEffect *)arg0)->width) {
+        ((Game196DB0RenderEffect *)arg0)->width = (s16) (((Game196DB0RenderEffect *)arg0)->width + ((u32)D_800BE9E4 << 8));
+        if (((Game196DB0RenderEffect *)arg0)->width >= 0x1001) {
+            ((Game196DB0RenderEffect *)arg0)->width = limit;
         }
     } else {
-        temp_v0_2 = *(s16 *)((u8 *)arg0 + 0x3A);
+        temp_v0_2 = ((Game196DB0RenderEffect *)arg0)->height;
         if (limit != temp_v0_2) {
-            *(s16 *)((u8 *)arg0 + 0x3A) = (s16) (temp_v0_2 + ((u32)D_800BE9E4 << 8));
-            if (*(s16 *)((u8 *)arg0 + 0x3A) >= 0x1001) {
-                *(s16 *)((u8 *)arg0 + 0x3A) = limit;
+            ((Game196DB0RenderEffect *)arg0)->height = (s16) (temp_v0_2 + ((u32)D_800BE9E4 << 8));
+            if (((Game196DB0RenderEffect *)arg0)->height >= 0x1001) {
+                ((Game196DB0RenderEffect *)arg0)->height = limit;
             }
         }
     }
@@ -313,38 +314,24 @@ void func_150B7220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     descriptor.scale_x = arg0 + extent;
     func_15169900(&descriptor, arg3);
 }
-/* The moving picture of func_15169968 as callback 7 of D_8008CA20 uses it. */
-typedef struct GameE4070Slide {
-    u8 unk_00[0x18];
-    s16 startX;
-    s16 startY;
-    s32 duration;
-    s16 targetX;
-    s16 targetY;
-    s16 time;
-    u8 unk_26[6];
-    f32 x;
-    f32 y;
-} GameE4070Slide;
-
 void func_150B73F0(void *arg0) {
-    s16 target_y;
-    s16 target_x;
-    s16 scale;
     s16 start_y;
-    s32 divisor;
     s16 start_x;
+    s16 scale;
+    s16 end_y;
+    s32 divisor;
+    s16 end_x;
     s32 temp_lo;
 
-    start_x = ((GameE4070Slide *)arg0)->startX;
-    start_y = ((GameE4070Slide *)arg0)->startY;
-    target_x = ((GameE4070Slide *)arg0)->targetX;
-    target_y = ((GameE4070Slide *)arg0)->targetY;
-    divisor = ((GameE4070Slide *)arg0)->duration;
-    scale = ((GameE4070Slide *)arg0)->time;
+    end_x = ((Game196DB0RenderEffect *)arg0)->own.slide.endX;
+    end_y = ((Game196DB0RenderEffect *)arg0)->own.slide.endY;
+    start_x = ((Game196DB0RenderEffect *)arg0)->own.slide.startX;
+    start_y = ((Game196DB0RenderEffect *)arg0)->own.slide.startY;
+    divisor = ((Game196DB0RenderEffect *)arg0)->own.slide.duration;
+    scale = ((Game196DB0RenderEffect *)arg0)->timer;
     temp_lo = (scale * 0x10000) / divisor;
-    ((GameE4070Slide *)arg0)->x = (f32) (((s32) ((target_x - start_x) * temp_lo) >> 0x10) + start_x);
-    ((GameE4070Slide *)arg0)->y = (f32) (((s32) ((target_y - start_y) * temp_lo) >> 0x10) + start_y);
+    ((Game196DB0RenderEffect *)arg0)->x = (f32) (((s32) ((start_x - end_x) * temp_lo) >> 0x10) + end_x);
+    ((Game196DB0RenderEffect *)arg0)->y = (f32) (((s32) ((start_y - end_y) * temp_lo) >> 0x10) + end_y);
 }
 
 

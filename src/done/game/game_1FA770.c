@@ -387,19 +387,12 @@ s32 func_151CD7BC(Game1FA770Trail *arg0) {
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
 
-typedef struct Game1FA770FadePoint {
-    Vec3f position;
-    u8 unk_0C[8];
-    s16 alpha;
-    u8 unk_16[6];
-} Game1FA770FadePoint;
-
 s32 func_151CDB94(TrailEffect *arg0) {
-    Game1FA770FadePoint *base;
+    Game1FA770Particle *base;
     s32 prev;
     s32 i;
-    Game1FA770FadePoint *first;
-    Game1FA770FadePoint *entry;
+    Game1FA770Particle *first;
+    Game1FA770Particle *entry;
     f32 span;
     f32 inv;
     f32 diff;

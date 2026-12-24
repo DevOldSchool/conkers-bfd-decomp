@@ -15,11 +15,11 @@
  */
 
 void func_151B2950(u8 *arg0) {
-    Game1DF510EffectOwner *temp_v0;
+    TimedEffect *temp_v0;
 
     temp_v0 = ((Game1DF510Pair *)&((HoltenRopeEffect *)arg0)->link)->owner;
     if (temp_v0 != 0) {
-        temp_v0->slots.effects[((Game1DF510Pair *)&((HoltenRopeEffect *)arg0)->link)->active] = 0;
+        ((Game1DF510Grip *)(temp_v0 + 1))->effects[((Game1DF510Pair *)&((HoltenRopeEffect *)arg0)->link)->active] = 0;
     }
 }
 f32 sqrtf(f32);

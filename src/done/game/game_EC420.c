@@ -256,14 +256,7 @@ s32 func_15083E0C(u8);
 void *func_15083E90(u8);
 void func_1511B51C(void *);
 
-typedef struct GameEC420PanelObject {
-    u8 unk_00[0x73];
-    u8 state;
-    u8 unk_74[0x34];
-    f32 unk_A8;
-    u8 unk_AC[0x78];
-    struct CharacterFlamethrowerPanel *panel; // from func_15195FB0
-} GameEC420PanelObject;
+/* The door that this object turns is the next object of the list. */
 
 void func_150BF760(u8 *arg0) {
     struct127 *actor;
@@ -274,19 +267,19 @@ void func_150BF760(u8 *arg0) {
 
     if (D_800C35EA[0] != 1 || D_800C35E8[0] == 1) {
         func_1511B51C(arg0);
-        if (((GameEC420PanelObject *)arg0)->panel == 0) {
-            ((GameEC420PanelObject *)arg0)->panel = func_15195FB0((PlacedObject *)arg0, D_80090298[8], 1, -1, 0, 0, -8);
+        if (((PlacedObject *)arg0)[1].unk_84.p == 0) {
+            ((PlacedObject *)arg0)[1].unk_84.p = func_15195FB0((PlacedObject *)arg0, D_80090298[8], 1, -1, 0, 0, -8);
         }
         actor = func_15083E90(0x14);
-        mode = ((GameEC420PanelObject *)arg0)->state & 3;
+        mode = ((PlacedObject *)arg0)->state & 3;
         if (actor != 0) {
             motion = actor->animation;
             ratio = motion->animationTime / (motion->duration - 2.0f);
         }
-        ((GameEC420PanelObject *)arg0)->unk_A8 = 0.0f;
+        ((PlacedObject *)arg0)[1].angleZ = 0.0f;
         if (mode == 2) {
             if (ratio <= 0.75f) {
-                ((GameEC420PanelObject *)arg0)->unk_A8 = -func_15047D60(ratio * 3.1415927f * 1.3333333f) * 10.0f;
+                ((PlacedObject *)arg0)[1].angleZ = -func_15047D60(ratio * 3.1415927f * 1.3333333f) * 10.0f;
             }
             if (actor == 0) {
                 index = func_15083E0C(0x14);
@@ -304,14 +297,14 @@ void func_150BF760(u8 *arg0) {
             }
         } else if (mode == 0) {
             if (ratio >= 0.25f) {
-                ((GameEC420PanelObject *)arg0)->unk_A8 = func_15047D60(ratio * 4.1887894f - 4.1887894f) * 10.0f;
+                ((PlacedObject *)arg0)[1].angleZ = func_15047D60(ratio * 4.1887894f - 4.1887894f) * 10.0f;
             }
             if (actor != 0 && ratio >= 1.0f) {
                 func_15060F28((u8 *)actor, 0);
             }
         } else if (mode == 1) {
             if (ratio >= 0.25f) {
-                ((GameEC420PanelObject *)arg0)->unk_A8 = func_15047D60(ratio * 4.1887894f - 4.1887894f) * 10.0f;
+                ((PlacedObject *)arg0)[1].angleZ = func_15047D60(ratio * 4.1887894f - 4.1887894f) * 10.0f;
             }
             if (actor == 0) {
                 index = func_15083E0C(0x14);

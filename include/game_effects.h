@@ -1380,7 +1380,7 @@ typedef struct SoundSource {
     s16 z;
     u8 unk_08[0x10];
     void *owner;
-    s32 state;
+    s32 key;                // as SoundArrayRecord of init_EB00 names it; may be an actor
 } SoundSource;
 
 typedef struct Game19A8B0Motion {
@@ -1403,35 +1403,29 @@ typedef struct Game19A8B0Motion {
     u8 velocityZLow;
     u8 xFraction;
     u8 zFraction;
-    u8 sizeHigh;
+    u8 sizeHigh;            // sizeHigh and sizeLow: two bytes that each callback uses its own way
     u8 sizeLow;
     u8 pad2E[2];
     struct TriggerVolume *link;
 } Game19A8B0Motion;
 
-typedef struct Game1DF510EffectSlots {
-    u8 pad0[0x10];
-    void *effects[3];
-    void *field_1C;
-} Game1DF510EffectSlots;
 
 
-typedef struct Game1DF510EffectOwner {
-    u8 pad0[0x28];
-    Game1DF510EffectSlots slots;
-} Game1DF510EffectOwner;
 
+/* What follows the TimedEffect that holds the ropes between two actors: func_151B2060 makes it. */
+typedef struct Game1DF510Grip {
+    struct struct127 *actor;
+    u8 actorKey;            // the unique_id of actor
+    struct struct127 *other;
+    u8 otherKey;
+    u8 state;               // from func_151B22F4
+    void *effects[3];       // the ropes
+    void *line;
+} Game1DF510Grip;           // size 0x20
 
-typedef struct Game1DF510Actor {
-    u8 pad0[0x14];
-    Vec3f position;
-    u8 pad20[0x1B];
-    u8 generation;
-} Game1DF510Actor;
-
-
+/* An end of a rope: a point of an actor. */
 typedef struct Game1DF510Anchor {
-    Game1DF510Actor *actor;
+    struct struct127 *actor;
     u8 generation;
     u8 mode;
     u8 pad6[2];
@@ -1439,12 +1433,12 @@ typedef struct Game1DF510Anchor {
 } Game1DF510Anchor;
 
 
-/* The raw copy spans are 0x30, 0x28 and 0x38 bytes. */
+/* The payload of a rope between two actors, from HoltenRopeEffect.link on. */
 typedef struct Game1DF510Pair {
     Game1DF510Anchor first;
     Game1DF510Anchor second;
-    Game1DF510EffectOwner *owner;
-    u8 active;
+    TimedEffect *owner;     // a Game1DF510Grip follows it
+    u8 active;              // the rope's place in Game1DF510Grip.effects
     u8 pad2D[3];
 } Game1DF510Pair;
 
@@ -1464,8 +1458,8 @@ typedef struct Game1944C0AnimatedEffect {
 } Game1944C0AnimatedEffect;
 
 typedef struct Game19A8B0Emitter {
-    u8 type;
-    u8 owner;
+    u8 type;                // this and the next 0xB bytes are an EffectLink
+    u8 owner;               // EffectLink.group: 0 or 1
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D;
@@ -1480,8 +1474,54 @@ typedef struct Game19A8B0Emitter {
     u16 spread;
     u16 timer;
     u16 flags;
-    u8 data[0x25];          // the later arguments of its maker; 0x1B is an actor index or 0xFF
+    u8 data[0x25];          // mostly byte arguments of func_1516D99C; 0x18 the first timer, 0x1B an actor index or 0xFF, 0x1E the time left
     u8 pad49[3];
 } Game19A8B0Emitter;
+
+/* Object type 0x5E, a picture on the screen: func_15169900 makes it. */
+typedef struct Game196DB0RenderEffect {
+    EffectLink link;
+    u8 unk_0C[4];
+    void *image;
+    void *palette;
+    union {                 // what callback keeps for itself
+        s32 words[3];
+        struct {            // row 7: moves from start to end while timer runs down
+            s16 endX, endY;
+            s32 duration;
+            s16 startX, startY;
+        } slide;
+    } own;
+    s16 timer;              // time left; 0: no limit
+    s16 frame;              // in 1/256 of a frame
+    s16 frameSpeed;
+    u8 pad2A[2];
+    f32 x;
+    f32 y;
+    s16 scale_s;
+    s16 scale_t;
+    s16 width;
+    s16 height;
+    u16 start_s;
+    u16 start_t;
+    s8 callback;            // row of D_8008CA20, 0 for none
+    u8 frameCount;
+    u8 red, green, blue, alpha;
+    u8 mode, material, blend, flags;
+} Game196DB0RenderEffect;
+
+/* What follows a beam or a light that swings with a placed object. */
+typedef struct Game16DC80Reach {
+    f32 unk_00;
+    f32 unk_04;
+    PlacedObject *object;
+    Vec3f position;
+} Game16DC80Reach;
+
+/* What follows the TimedEffect that func_1506AA48 makes. */
+typedef struct Game97AA0Packet {
+    EffectOwner owner;
+    s32 animations[2];      // animationId of the actor while the effect lasts
+} Game97AA0Packet;
 
 #endif
