@@ -280,3 +280,10 @@ switch tables and three literal ranges, each equal to the ROM, and together with
 `.rodata` equals the ROM from `0x800A4118` to `0x800A49B8`
 ([placements](game_rodata_literal_sub_pools.md)). The unit keeps its split layout: the 20 fragment profiles at
 `0x800A3FD8`-`0x800A4118` are still not defined in it.
+
+`game_F5D80`, a split-layout unit with a table, was converted in part on 2026-12-24: 24 of its 25 extern floats
+(`0x800A0528`, `0x800A0570`-`0x800A059C` and `0x800A05B0`-`0x800A05D8`) are literals of `func_150C88D0`,
+`func_150C99B4`, `func_150C9DC4`, `func_150CAA04` and `func_150CADD0`. `func_150CADD0` needed its last product
+written in the chained store (the plain form grew the frame by 8 bytes); `0x800A05AC` (401.0) stays an extern
+read of `func_150CAA04`, where the literal changes the float register numbering
+([record](game_f5d80_float_constants.md)).

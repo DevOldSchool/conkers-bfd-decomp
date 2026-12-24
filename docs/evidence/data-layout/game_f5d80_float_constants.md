@@ -34,3 +34,35 @@ the range; since round-39 it is a range of the split described in
 until the unit's table was defined on 2026-12-24, and `.rodata.f5d80_28`, the second, since then); `scripts/trim_game_rodata.py` drops the zero tail. Focused
 matching, source-unit integration and clean batch verification remain
 separate required checks.
+
+## The 25 extern words (2026-12-24)
+
+The paragraphs above describe the placement as it stood. The unit read 25 more float words through
+`extern f32`: `0x800A0528` (`func_150C88D0`), `0x800A0570`-`0x800A057C` (`func_150C99B4`),
+`0x800A0580`-`0x800A059C` (`func_150C9DC4`), `0x800A05AC`-`0x800A05B8` (`func_150CAA04`) and
+`0x800A05BC`-`0x800A05D8` (`func_150CADD0`). Order check: only this unit's code reads them, each word has one
+reading function, every function's words are contiguous, and the groups stand in code order around the literals
+the unit already owned (`func_150C8A68` and `func_150C8DB8` at `0x800A052C`, `func_150CA150` at `0x800A05A0`).
+With all 25 as literals the object's `.rodata` equals the ROM from `0x800A0500` to `0x800A05DC`; the word
+`0x800A05DC` is zero and no code reads it, and `0x800A05E0` onward is read only by `game_F8590`.
+
+24 of the 25 are literals now. Three functions took the shortest literal with no change to their code
+(`func_150C88D0`, `func_150C99B4`, `func_150C9DC4`). The other two:
+
+- `func_150CADD0`: with `fraction = ((func_150ADA68() * 601.0f) + 200.0f) * 0.001f;` followed by the two stores
+  of `fraction`, the frame is 176 bytes instead of 168 and every stack offset is 8 higher (47 code words), with
+  no other instruction change; either constant left as an extern gives the ROM's frame. Written
+  `fraction = (func_150ADA68() * 601.0f) + 200.0f;` and, after the two zero stores,
+  `packet.field8 = packet.fieldC = fraction * 0.001f;`, the function compiles to the ROM's code. Other spellings
+  measured: `packet.fieldC = packet.field8 = fraction * 0.001f` and `packet.field8 = fraction * 0.001f;
+  packet.fieldC = packet.field8;` give the ROM's frame with the two stores exchanged (2 words);
+  `fraction *= 0.001f` as a statement of its own gives the 176-byte frame. `func_150C9DC4` of this unit has the
+  same chained form for its two sizes.
+- `func_150CAA04`: the words `0x800A05B0`-`0x800A05B8` are literals. `size = (func_150ADA68() * 401.0f) +
+  800.0f;` changes nine code words (`0x150CAAD4`-`0x150CAAF4`): the same instructions, but the three position
+  copies take `$f4`, `$f6`, `$f8` and the product and sum `$f10`, `$f16`, `$f18`, where the ROM numbers the
+  product and sum first. Forms measured with the same nine words: the sum moved into a chained store after the
+  copies, the product moved there too, `800` as an integer constant; `packet.size0 = packet.size1 = size` gives
+  eleven. So `0x800A05AC` stays an extern read (`D_800A05AC`), and the unit keeps a split layout with that one
+  word open between its two literal ranges: `.rodata.f5d80_28` (0x84 bytes at `0x800A0528`) and
+  `.rodata.f5d80_ac` (0x2C bytes at `0x800A05B0`). The object's `.rodata` is 0xE0 bytes, 0xD8 of payload.
