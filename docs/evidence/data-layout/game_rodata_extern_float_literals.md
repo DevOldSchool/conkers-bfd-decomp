@@ -159,7 +159,6 @@ join them in source order, so the placement keeps one contiguous range.
 
 These float-only units keep their `extern` declarations:
 
-- `game_10D080`: the literal form moves relocation sites.
 - `game_14F130`: the literal form changes instructions.
 - `game_15B960`: the literal form changes instructions.
 - `game_173D40`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
@@ -217,3 +216,18 @@ literals of `func_1505210C`, its last function, and its placement runs `0x800992
 `game_E6A10`, which was not a float-only unit and so stood in neither list, was converted on 2026-12-24: the eleven
 words at `0x8009FDD4`-`0x8009FE00` are literals of `func_150B9560` and `func_150B963C`, and the unit's placement grew
 from `0x8009FE00`-`0x8009FE04` to `0x8009FDD4`-`0x8009FE04` ([record](game_e6a10_float_constant.md)).
+
+`game_10D080` left this list on 2026-12-24. Its five words, `0x800A0FA0`-`0x800A0FB4`, stand in function order
+(`0.55`, `0.55`, `0.05`, `0.05` read by `func_150DFCA8`, `2706.0` by `func_150DFDA4`), and no other unit's reference
+code names them. Three are literals now: the two `0.05f` and `2706.0f`. The two `0.55` words are not literals:
+`func_150DFCA8` loads the second (`lwc1 $f14` at `0x150DFD18`) and negates it in code (`neg.s` at `0x150DFD20`), and
+with `0.55f` written in its place the compiler folds the negation into one literal `-0.55f` (`BF0CCCCD`, which the
+ROM does not have; 46 code words differ). A word that is read as an object stands before every literal of its
+object, so the first `0.55` is not a literal either. A scalar `const f32` was compiled as well: the compiler puts it
+in `.data`, so the words are elements of a constant aggregate. The unit defines them as
+`const f32 D_800A0FA0[2] = { 0.55f, 0.55f }`, read as `[0]` and `[1]`; that the two words are one array of two, and
+that the `0.05` words are literals and not two more elements, is not shown by the ROM (both readings give the same
+bytes). The object's `.rodata` is the array, the three literals and twelve zero bytes; it is placed whole at
+`0x800A0FA0` (20 bytes). Measured on the compiled object (`romcheck`): the code of the three functions and the 20
+bytes equal the ROM. The words stand after two tables that only `game_10D7B0` reads (`0x800A0F70`-`0x800A0FA0`) and
+before that unit's literals, so the two units' functions were compiled in one object; the units are not merged here.
