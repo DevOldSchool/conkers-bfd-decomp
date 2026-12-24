@@ -81,8 +81,8 @@ changed.
 | `game_10B7D0` | `0x800A0D48` | 16 | 4 |
 | `game_10CCD0` | `0x800A0F60` | 8 | 2 |
 | `game_1114C0` | `0x800A1050` | 8 | 2 |
-| `game_114740` | `0x800A1340` | 16 | 4 |
-| `game_115D70` | `0x800A1378` | 4 | 1 |
+| `game_114740` (now part of `game_113D60`) | `0x800A1340` | 16 | 4 |
+| `game_115D70` (now part of `game_113D60`) | `0x800A1378` | 4 | 1 |
 | `game_117490` | `0x800A1410` | 40 | 10 |
 | `game_117FC0` | `0x800A1460` | 4 | 1 |
 | `game_118400` | `0x800A1470` | 8 | 2 |
@@ -160,7 +160,6 @@ join them in source order, so the placement keeps one contiguous range.
 These float-only units keep their `extern` declarations:
 
 - `game_10D080`: the literal form moves relocation sites.
-- `game_121A20`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_14F130`: the literal form changes instructions.
 - `game_15B960`: the literal form changes instructions.
 - `game_173D40`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
@@ -180,3 +179,7 @@ One unit that stood in this list was converted on 2026-12-24, when its word was
 taken as a literal of a second original object
 ([boundaries](../boundaries/game/game_object_seams.md)): `game_156160` (a
 literal of `game_156D70`). It needed no split layout.
+
+`game_121A20` left this list on 2026-12-24 as well: its two remaining constants, the doubles at `0x800A1A88` and
+`0x800A1A90`, are literals of `func_150F4A38`, and with them the unit's `.rodata` is one whole placement and needs no
+split layout ([record](game_121a20_float_constants.md)).

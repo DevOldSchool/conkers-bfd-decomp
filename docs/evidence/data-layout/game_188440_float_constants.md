@@ -22,7 +22,7 @@ the matched definition in `src/game/game_15D730.c` takes `void *arg0` (casting i
 0x800A6458..0x800A646B, which hold `44C56000 3C23D70A 3A83126F 43F48000 43968000`:
 exactly `1579.0f`, `0.01f`, `0.001f`, `489.0f` and `301.0f`. Written as those
 literals (and with `count = (func_150ADA20() % 1U) + 10`, the RAND_RANGE form already
-used in `game_115F30.c` and `game_1F3780.c`, which keeps the reference's `divu` and
+used in `game_115F30.c` (now part of `game_113D60.c`) and `game_1F3780.c`, which keeps the reference's `divu` and
 `count--` guard) the deferred body (CURRENT 5500) reaches `CURRENT (0)`.
 
 The generated `game_188440.o` has 0x34 payload bytes of `.rodata`: the eight

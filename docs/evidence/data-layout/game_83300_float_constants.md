@@ -13,8 +13,9 @@ The generated `build/us/src/game/game_83300.o` has rodata `3dcccccd3d4ccccd3d4cc
 The INFO mapping retains linked bytes for verification without appending to the code-only payload. A size assertion detects unexpected constant-pool growth. The function reached full registered CURRENT (0) with focused layout, progress and whitespace checks passed; the clean linked verify-batch result is recorded in the commit that adds this mapping. No reference assembly, compiler flag or verifier changes are involved.
 
 Update: `func_1505F188` added a second pool at 0x8009962C. The unit is now
-split, and this pool is mapped as the exact 0x30-byte `.rodata.83300_28`
-section (0xC bytes before round 45, which also moved it to offset 0x28) with no payload-size symbol. See
+split, and this pool is mapped as the exact 0x30-byte `.rodata.83300_40`
+section (0xC bytes before round 45, which also moved it to offset 0x28; offset 0x40 since the unit's
+tables were defined on 2026-12-24) with no payload-size symbol. See
 [literal sub-pools](game_rodata_literal_sub_pools.md).
 
 ## func_1505A9AC (round 45)
@@ -35,7 +36,7 @@ pool in ROM, and the two functions are adjacent in the unit, so the pools share 
 | `0x80099504` | `3DCCCCCD` | 0.1 | `0x1505B48C` | height kept when flag 8 of +0x100 is set |
 | `0x80099508` | `3F19999A` | 0.6 | `0x1505B544` | speed factor when +0x109 is set |
 
-The C uses the literals in the same order, so `.rodata.83300_28` is 0x30 bytes at
+The C uses the literals in the same order, so `.rodata.83300_40` is 0x30 bytes at
 `0x800994DC`-`0x8009950B`. The words from `0x8009950C` to the `func_1505E874` table at
 `0x80099540` are read by later members and keep their extern symbols.
 
@@ -71,7 +72,7 @@ and the `func_150611E8` pool, which is where the function sits in the unit.
 | `0x80099684` | `3DCCCCCD` | 0.1 | `0x15060308` | fraction of the way the rate moves |
 | `0x80099688` | `40C66666` | 6.2 | `0x15060440` | value stored at +0x24 when button 0x8000 is up |
 
-The C uses the literals in the same order, so `.rodata.83300_14c` is 0x58 bytes at
+The C uses the literals in the same order, so `.rodata.83300_164` is 0x58 bytes at
 `0x80099634`-`0x8009968B`.
 
 ## func_15058898 (round 45)
@@ -91,4 +92,4 @@ word each, as IDO emits for literals.
 | `0x800994A0` | `C61C4000` | -10000.0 | `0x15058DC4` | thirteenth argument of the second `func_1510E8BC` call |
 
 The next word, `0x800994A4` (0.6), is `func_15058F24`'s literal, so the two functions share
-`.rodata.83300_8`: 0x20 bytes at `0x80099488`-`0x800994A7`.
+`.rodata.83300_20`: 0x20 bytes at `0x80099488`-`0x800994A7`.

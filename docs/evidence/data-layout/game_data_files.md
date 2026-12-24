@@ -120,7 +120,6 @@ relocation.
 | `game_data_80091AF0.c` | `0x80091AF0`-`0x80091D18` | 552 | `game_2DF70` | two `s32` tables of 69 sizes, one per level |
 | `game_data_800990C0.c` | `0x800990C0`-`0x80099100` | 64 | `game_79F10` | two tables of eight `f32` push speeds by slide class |
 | `game_data_8009FF40.c` | `0x8009FF40`-`0x8009FFD0` | 144 | `game_E8C10` | three tables of four points |
-| `game_data_800A1290.c` | `0x800A1290`-`0x800A12F0` | 96 | `game_114B80` | eight effect positions |
 | `game_data_800A1D30.c` | `0x800A1D30`-`0x800A1D60` | 48 | `game_128790` | four joint-space points |
 | `game_data_800A21A0.c` | `0x800A21A0`-`0x800A224F` (placed to `0x800A2250`) | 175 | `game_12F400` | seven start points, seven end points, seven styles |
 | `game_data_800A5E60.c` | `0x800A5E60`-`0x800A5FD4` (placed to `0x800A5FE0`) | 372 | `game_179F30`, `game_50D80` | 22 rows of action numbers, two action lists of 22 and 28, 28 effect kind records |
@@ -160,6 +159,10 @@ relocation.
 | `game_data_800859A0.c` | `.data 0x800859A0`-`0x800859E0` | 64 | `game_6EA90`, `game_70200`, `game_6CEA0`, `game_197F20` | the five-command text display list and 24 bytes without a reader |
 | `game_data_80088C90.c` | `.data 0x80088C90`-`0x800890BC` (placed to `0x800890C0`) | 1,068 | `game_30E90`, `game_CBDB0` | 89 placed-object behaviours (update and contact callbacks); 87 proven, two by fit |
 | `game_data_80088420.c` | `.data 0x80088420`-`0x80088528` (placed to `0x80088530`) | 264 | `game_DAFA0`, `game_C8950`, `game_CD5A0` | four tables of 15 script handlers by descriptor class, and two `u16[6]` counter tables |
+
+`game_data_800A1290.c` is no longer in this list: its eight effect positions are
+defined in `game_113D60` since the units `game_113D60` to `game_115F30` were
+merged ([GAME constant tables](game_rodata_tables.md)).
 
 `game_data_800A3880.c`: `func_151336A8` of `game_15F680` reads
 `D_800A3880[index]` and passes the word to `func_1502B6BC` as an asset index of
@@ -462,25 +465,44 @@ reads its own table from `0x80099140`, a 16-byte address, so nothing ties the
 range to it. Either its object starts here or an object of its own stood between
 them; `game_79F10` links later.
 
-`game_data_800A1290.c`: `func_150E81A8` of `game_114B80` copies `D_800A1290[arg0]` after
-a check that `arg0` is 4, 5, 6 or 7; no other code or data word refers to the
-range. Eight rows end at `0x800A12F0`, where `game_115F30`'s first table starts;
-rows 0 to 3 are not read. The table follows the line segments that `game_113D60`
-reaches through its pointers and precedes its literals, but it starts and ends
-on 16-byte addresses, so the alignment test does not reach it. The enclosure
-test ([which object a table belongs to](game_rodata_tables.md#which-object-a-table-that-the-unit-does-not-read-belongs-to))
-fails because `game_113480` and `game_1136E0` link between `game_112F90` and
-`game_113D60` without `.rodata`, so the tables before it could be another
-object's. Those two units, `game_113D60` or an object of its own could have
-defined it; `game_114B80` links later.
-
 `game_data_800A1D30.c`: `func_150FB324` of `game_128790` copies the four points into
 locals; no other code or data word refers to the range. They fill it exactly.
-They follow `game_127060`'s last table and end at its first literal
-(`0x800A1D60`), both on 16-byte addresses, and `game_126BD0`, `game_126ED0` and
-`game_126F60` link before that unit without `.rodata`, so both tests fail as for
-`game_data_800A1290.c`. Those three units, `game_127060` or an object of its own
-could have defined the points; `game_128790` links later.
+The file stands between `game_127060`'s tables and its literals: that unit
+defines `0x800A1CC0`-`0x800A1D30` (its tables, the last of them the
+initializer of a local array of `func_150FAE18` at `0x800A1D20`) and its
+literals start at `0x800A1D60`, so its `.rodata` is placed in two pieces
+around this file ([its row](game_rodata_tables.md)). Both ends of the file
+are 16-byte addresses, so the alignment test does not reach the points, and
+`game_126BD0`, `game_126ED0` and `game_126F60` link before `game_127060`
+without `.rodata`, so the tables before them could be another object's and the
+enclosure test ([which object a table belongs to](game_rodata_tables.md#which-object-a-table-that-the-unit-does-not-read-belongs-to))
+fails. Whose the points are is not shown. Three readings remain:
+
+- `game_127060`'s own globals, defined after `func_150FAE18`. Then that unit's
+  `.rodata` is `0x800A1CC0`-`0x800A1DD0` in one piece (a scratch copy with the
+  points defined there compiles to exactly those bytes), it may be one object,
+  and `game_128790` reads them from another object, as it does now.
+- The initializers of four `const` locals of `func_150FB324`. A local's
+  initializer stands in its function's object, after that object's tables and
+  before its literals, so `game_127060`, `game_1286F0` and `game_128790` would
+  be one object.
+- Another object's: one of the three units above or an object that holds only
+  data. Then the tables before the points are not in the object of
+  `game_127060`'s literals either.
+
+The position speaks for the first two. If the 16 bytes at `0x800A1D20` are
+the initializer of the local that `game_127060`'s source now writes, they
+stand in `func_150FAE18`'s object, and the points lie between two pieces of
+that object: they are then that unit's globals or initializers of a later
+function of the same object, and the third reading needs `0x800A1D20` and the
+tables before it to be the other object's globals. That the 16 bytes are a
+local's initializer rests on fit, so this suggests, and does not prove, that
+the points are `game_127060`'s.
+
+Both ways of writing `func_150FB324` give the ROM's code: copying a global
+`const` into a plain local, as the source does now, and a `const` local with an
+initializer. The bytes are the same in every reading, so the file keeps the
+points and its reader stays as it is.
 
 `game_data_80090150.c`: the texture numbers and texture records of the whole
 game, 404 objects that fill `.data` `0x80090150`-`0x80091954` without a gap.

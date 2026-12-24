@@ -7,6 +7,30 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
+/*
+ * The unit's const tables, 0x800A1CC0-0x800A1D20, in ROM order. The initializer of the const local in
+ * func_150FAE18 follows them at 0x800A1D20. The unit's float literals stand at 0x800A1D60-0x800A1DC4: in the ROM
+ * the four points of data/game_data_800A1D30.c (48 bytes, read by func_150FB324 of game_128790) stand between,
+ * so the unit's .rodata is placed in two pieces. Whose the points are is not shown (see the row).
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+
+/* Offset of the light that func_150F9BB0 attaches. */
+const Vec3f D_800A1CC0 = { 0.0f, -8.0f, -85.0f };
+
+/* Joint-space ends of the two lines that func_150FA1B8 transforms. */
+const Vec3f D_800A1CCC = { 24.0f, -8.0f, -85.0f };
+const Vec3f D_800A1CD8 = { -24.0f, -8.0f, -85.0f };
+const Vec3f D_800A1CE4 = { 30.0f, -70.0f, -85.0f };
+const Vec3f D_800A1CF0 = { -30.0f, -70.0f, -85.0f };
+
+/* Joint-space spray positions; func_150FA520 takes the row its caller names, and game_981E0 names 0, 1 and 2. */
+const Vec3f D_800A1CFC[3] = {
+    { -31.0f, -6.0f, 24.0f },
+    { 31.0f, -6.0f, 24.0f },
+    { 1.0f, -51.0f, 53.0f },
+};
+
 typedef struct Game127060State {
     u8 pad0[0x54];
     f32 field54;
@@ -298,7 +322,7 @@ void func_150F9BB0(u8 *arg0, u8 arg1, s32 arg2) {
         event.field6 = -1;
         func_151D8868(&event, 0, arg1, arg2);
     }
-    func_15160A58((struct127 *)arg0, 1, D_800A1CC0, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, arg1, arg2);
+    func_15160A58((struct127 *)arg0, 1, &D_800A1CC0, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, arg1, arg2);
 }
 typedef struct {
     u8 pad0[0x48];
@@ -343,7 +367,7 @@ typedef struct {
     Game127060Group group;
 } Game127060Effect;
 
-void func_15145EA4(f32 **, f32 **, s32, s32);
+void func_15145EA4(const f32 **, f32 **, s32, s32);
 
 void func_150FA1B8(Game127060Effect *effect) {
     Game127060Owner *owner;
@@ -359,7 +383,7 @@ void func_150FA1B8(Game127060Effect *effect) {
         return;
     }
     if (owner->transform) {
-        f32 *inputs[4];
+        const f32 *inputs[4];
         f32 *outputs[4];
         u8 i;
 
@@ -753,8 +777,6 @@ typedef struct {
     f32 field48, field4C, field50, field54;
 } Game127060Sprite;
 
-typedef struct { s16 values[8]; } Game127060Kinds;
-extern Game127060Kinds D_800A1D20;
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 
 void func_150FAE18(s16 arg0, u8 arg1, s32 arg2) {
@@ -804,10 +826,9 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 arg2) {
         {
             Game127060Sprite sprite;
             u8 index;
-            Game127060Kinds kinds;
+            const s16 kinds[8] = { 0xCE, 0xC5, 0xC4, 0xC4, 0xC4, 0xC4, 0xC4, 0xC4 };
             ScreenEffect *effect;
 
-            kinds = D_800A1D20;
             sprite.flags = 0x29;
             sprite.field16 = 10;
             sprite.field18 = 25;
@@ -841,7 +862,7 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 arg2) {
             sprite.y = 62.0f;
             for (index = 0; index < 8; index++) {
                 sprite.x = -65.0f + index * 24.75f;
-                sprite.kind = kinds.values[index];
+                sprite.kind = kinds[index];
                 effect = func_1515548C(&sprite, 14, 0, 0, 2, arg1, arg2);
                 if (effect != 0) {
                     func_10022EC0(effect + 1, id, 2);

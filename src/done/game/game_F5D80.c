@@ -13,6 +13,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_radial_composite_effect.md
  */
 
+/* The cross-section of a ring effect: five (along, lift) pairs, which func_150C8DB8 scales by the
+ * effect's size. It reaches them through D_80088820 = { 5, D_800A0500 }.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800A0500[5][2] = {
+    { 0.0f, 0.0f }, { -1.0f, 3.0f }, { -3.0f, 5.0f }, { -8.0f, 5.0f }, { -18.0f, 0.0f },
+};
+
 void *func_10022EC0(void *, const void *, u32);
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
@@ -159,7 +167,7 @@ void func_150C8A68(GameF5D80RadialEffect *arg0) {
 }
 typedef struct GameF5D80List {
     s32 count;
-    u8 *items;
+    const u8 *items;
 } GameF5D80List;
 
 extern GameF5D80List D_80088820;
@@ -260,8 +268,8 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                 f32 offsetZ;
 
                 // RULE-EXCEPTION: R4, the pair table is indexed as bytes (0x150C91F4 sll $t4,$s1,3 inside the loop); a typed pair pointer is strength-reduced and scores 5203, ((f32 *)items)[j << 1] 1110
-                along = ((f32 *)(D_80088820.items + (j << 3)))[0] * effect->size;
-                lift = ((f32 *)(D_80088820.items + (j << 3)))[1] * effect->size;
+                along = ((const f32 *)(D_80088820.items + (j << 3)))[0] * effect->size;
+                lift = ((const f32 *)(D_80088820.items + (j << 3)))[1] * effect->size;
                 if (inside) {
                     height = lift;
                 } else {
@@ -328,8 +336,8 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                 f32 x;
                 f32 z;
 
-                along = ((f32 *)(D_80088820.items + (j << 3)))[0] * effect->size;
-                lift = ((f32 *)(D_80088820.items + (j << 3)))[1] * effect->size;
+                along = ((const f32 *)(D_80088820.items + (j << 3)))[0] * effect->size;
+                lift = ((const f32 *)(D_80088820.items + (j << 3)))[1] * effect->size;
                 if (inside) {
                     height = lift;
                 } else {
@@ -975,7 +983,7 @@ s32 func_150CB008(ModelEffect *arg0) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
-GameF5D80List D_80088820 = { 5, D_800A0500 };
+GameF5D80List D_80088820 = { 5, (const u8 *)D_800A0500 };
 
 Gfx D_80088828[] = {
     gsDPPipeSync(),

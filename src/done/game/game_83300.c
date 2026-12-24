@@ -13,6 +13,19 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
  */
 
+/* Three tables of this unit's own functions.
+ * D_80099420: the run time of animations 20 to 23 of character 0x92, which func_1505E0C4 reads by
+ * the animation id less 20. The index has no check; four entries reach the next table.
+ * D_80099428: the animation list, ended by 0, that func_1505F298 hands to the sound callback
+ * D_1000EFB4.
+ * D_8009942C: the eye texture of each blink step (0 to 2) of character 0x5B, which func_15061B4C
+ * reads.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u16 D_80099420[4] = { 533, 270, 264, 585 };
+const u16 D_80099428[2] = { 0xE9, 0 };
+const s32 D_8009942C[3] = { 18, 11, 19 };
+
 typedef struct Game83300Inner {
     u8 pad0[0x28];
     s32 field_28;
@@ -3591,9 +3604,7 @@ void func_1505E0C4(struct127 *arg0, u16 *arg1, u8 *arg2, s32 arg3, s32 arg4, s32
         if (arg2[0x43] == 0xFF && arg0 != NULL) {
             switch (arg0->id) {
             case 0x92:
-                /* The table is the four u16 at 0x80099420, entered at animation 20: D_800993F8 is that
-                 * address less 20 entries, which is what the code builds. */
-                *(f32 *)(arg2 + 0x18) = (u32)D_800993F8[arg0->animationId.uh];
+                *(f32 *)(arg2 + 0x18) = (u32)D_80099420[arg0->animationId.uh - 20];
                 break;
             case 0xB7:
             case 0xB8:

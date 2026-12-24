@@ -7,12 +7,25 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
+/* Three points relative to the weapon attachment (attachment kind 0x46). func_151C5280 has
+ * func_1514654C transform the first and the third; func_151C5588 hands the first and the second to
+ * func_15102B38; game_50D80 transforms the first.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800AAA90 = { -113.8288f, -14.082394f, 14.5422f };
+const Vec3f D_800AAA9C = { -124.648605f, -14.082394f, 14.5422f };
+const Vec3f D_800AAAA8 = { 7.3199987f, -14.082394f, 4.5422006f };
+
 typedef struct Game1F2730PointPair {
     void *points[2];
 } Game1F2730PointPair;
 
+typedef struct Game1F2730InputPair {
+    const Vec3f *points[2];
+} Game1F2730InputPair;
+
 void func_15145740(void *, void *, void *, void *, f32);
-s32 func_1514654C(void *, s32, s32, void **, void **, s32);
+s32 func_1514654C(void *, s32, s32, const Vec3f **, void **, s32);
 void *func_1503195C(void *, s32, s32);
 void func_151C56A4(void *, u8, s32);
 void func_151C5588(s32, s32, s16, u8, s32);
@@ -25,7 +38,7 @@ void func_151C5280(struct127 *arg0, u8 arg1, s32 arg2) {
     Vec3f direction;
     Vec3f side;
     void *model;
-    Game1F2730PointPair inputs;
+    Game1F2730InputPair inputs;
     Game1F2730PointPair outputs;
     s32 mode;
     s32 alpha;
@@ -39,8 +52,8 @@ void func_151C5280(struct127 *arg0, u8 arg1, s32 arg2) {
         direction.y *= 0.001f;
         direction.z *= 0.001f;
         if (arg0->jointMatrices != 0) {
-            inputs.points[0] = D_800AAA90;
-            inputs.points[1] = D_800AAAA8;
+            inputs.points[0] = &D_800AAA90;
+            inputs.points[1] = &D_800AAAA8;
             outputs.points[0] = &position;
             outputs.points[1] = &endpoint;
             model = func_1503195C(arg0, 0x46, 0);
@@ -98,7 +111,7 @@ void func_151C5588(s32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4) {
     random[0] = func_150ADA20();
     random[1] = func_150ADA20();
     random_angle = func_150ADA68();
-    func_15102B38(arg0, 0, (s32)D_800AAA90, (s32)&D_800AAA9C,
+    func_15102B38(arg0, 0, (s32)&D_800AAA90, (s32)&D_800AAA9C,
                   scale, (random[0] & 3) + 6, 0xFF, (random_angle * 270.0f) + D_800AAAC8,
                   arg1, 0xFF, 0, arg2, arg3, arg4);
 }

@@ -88,7 +88,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_1EB6C0 sway constants](game_1eb6c0_float_constants.md)
 - [US game_135D00 billboard constants](game_135d00_float_constants.md)
 - [US game_EEB70 motion constants](game_eeb70_float_constants.md)
-- [US game_114B80 float constants](game_114b80_float_constant.md)
+- [US game_114B80 float constants](game_114b80_float_constant.md) (the unit is now part of `game_113D60`)
 - [US game_DDF10 spawn constants](game_ddf10_float_constants.md)
 - [US game_E35C0 effect constants](game_e35c0_float_constants.md)
 - [US game_E3C90 camera scale constants](game_e3c90_float_constants.md)
@@ -276,7 +276,7 @@ record when extending the same claim.
 
 - [US native character animation reconstruction](us_animation_reconstruction.md)
 
-- [US residual bank-02 animation clips](us_residual_animation_clips.md) · [JSON](us_residual_animation_clips.json): two clips whose frame segment outlasts the runtime duration, and the unrouted clip 82/0 with a data-derived header variant (maintainer ruling 2026-12-24); the unrouted clip 83/18 stays raw.
+- [US residual bank-02 animation clips](us_residual_animation_clips.md) · [JSON](us_residual_animation_clips.json): two clips whose frame segment outlasts the runtime duration, and the unrouted clips 82/0 and 83/18, each with a header variant pinned to it (maintainer rulings of 2026-12-24); for 83/18 a 16-bit field is measured and its width rule is inferred.
 
 - [Extended US scene-model reconstruction](us_model_extended_reconstruction.md)
 

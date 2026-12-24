@@ -29,7 +29,8 @@ the scale inside the loop; the literals give the reference's hoisted
 The mapping in `config/game/us-rodata.ld` places the range at `0x800A052C`
 as informational data with `SUBALIGN(4)` and a section-size
 assertion (0xC bytes at first; 0x44 since round-40, when `func_150C8DB8`'s 14 words joined
-the range; since round-39 it is `.rodata.f5d80_0`, the first range of the split
-described in [game_rodata_literal_sub_pools.md](game_rodata_literal_sub_pools.md)); `scripts/trim_game_rodata.py` drops the zero tail. Focused
+the range; since round-39 it is a range of the split described in
+[game_rodata_literal_sub_pools.md](game_rodata_literal_sub_pools.md): `.rodata.f5d80_0`, the first range,
+until the unit's table was defined on 2026-12-24, and `.rodata.f5d80_28`, the second, since then); `scripts/trim_game_rodata.py` drops the zero tail. Focused
 matching, source-unit integration and clean batch verification remain
 separate required checks.

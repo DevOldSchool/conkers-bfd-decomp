@@ -19,12 +19,39 @@ extern symbols the candidate scored CURRENT 300; with the literals, its byte par
 homes show (also in the local prototype used by `func_150F4DEC`, which stays `CURRENT (0)`) and the descriptor's
 `field69` typed `s8`, the function is `CURRENT (0)`.
 
-The generated `game_121A20.o` has 0x40 bytes of `.rodata`: the `func_150F4570` words at object offset 0, the
-`func_150F4DEC` words at object offset 0x20 and 12 zero alignment bytes, with no data relocations. Between the two
-ROM ranges lie a zero word at `0x800A1A84` and the doubles `D_800A1A88`/`D_800A1A90` that `func_150F4A38` still reads
-through extern symbols; as literals those doubles would be 8-aligned at object offset 0x20 rather than at the ROM's
-relative offset 0x24, so they stay extern. `scripts/split_game_rodata.py` therefore cuts the object pool into
-`.rodata.121a20_0` (0x20 bytes) and `.rodata.121a20_20` (0x14 bytes), and `config/game/us-rodata.ld` maps them as INFO
-sections at `0x800A1A64` and `0x800A1A98` with exact extent assertions and per-range base symbols, as described in
-[game rodata literal sub-pools](game_rodata_literal_sub_pools.md). `config/data/us.json` records both owners. No
-reference assembly, compiler flag or verifier change is involved.
+`func_150F4A38` sets the actor's opacity from 0 at a camera distance of 500 to 255 at 1200:
+`(u32) ((f64) (distance - 500.0f) * 0.0014285714285714286 * 255.0)`. Its two doubles are the ROM words
+`3F5767DC E434A9B1` at `0x800A1A88` and `406FE000 00000000` at `0x800A1A90`, in that order.
+
+## One whole placement (2026-12-24)
+
+Until 2026-12-24 the unit had a split layout. `func_150F4A38` read the two doubles through the extern symbols
+`D_800A1A88` and `D_800A1A90`, the object had 0xB0 bytes of `.rodata` (the four tables, the `func_150F4570` words, the
+`func_150F4DEC` words and 8 zero alignment bytes), and `scripts/split_game_rodata.py` cut it into
+`.rodata.121a20_0`, `.rodata.121a20_74` and `.rodata.121a20_94`, which `config/game/us-rodata.ld` placed at
+`0x800A19F0`, `0x800A1A64` and `0x800A1A98`. The doubles were extern because, before the tables were defined, the
+object's `.rodata` began with the `func_150F4570` words, and as literals the doubles would have been 8-aligned at
+object offset 0x20, not at the ROM's relative offset 0x24.
+
+With the four tables defined (0x74 bytes, [rows](game_rodata_tables.md)) that reason no longer holds, and the source
+now writes the doubles as literals. The object's `.rodata` is 0xC0 bytes with no relocation:
+
+| Object offset | Size | Runtime address | Content |
+| --- | --- | --- | --- |
+| 0x0 | 0x74 | 0x800A19F0 | the four tables |
+| 0x74 | 0x20 | 0x800A1A64 | the eight words of `func_150F4570` |
+| 0x94 | 0x4 | 0x800A1A84 | zero word, the compiler's alignment of the first double |
+| 0x98 | 0x10 | 0x800A1A88 | the two doubles of `func_150F4A38` |
+| 0xA8 | 0x14 | 0x800A1A98 | the five words of `func_150F4DEC` |
+| 0xBC | 0x4 | 0x800A1AAC | zero bytes, the section's padding to 16 |
+
+The whole section equals ROM `0x800A19F0`-`0x800A1AB0`, and the unit's code, with the section placed at
+`0x800A19F0`, is the ROM's. `game_121A20.o` therefore leaves `GAME_SPLIT_RODATA_OBJS` and
+`scripts/split_game_rodata.py` `LAYOUTS`; `config/game/us-rodata.ld` places the whole object `.rodata` at
+`0x800A19F0` and asserts its 0xBC payload, and `scripts/trim_game_rodata.py` drops the four zero bytes after it (the
+ROM has zero there too; `game_1227F0`'s table starts at `0x800A1AB0`). The three base symbols and the per-range
+assertions are gone, the two `extern f64` declarations are removed from `include/globals.h`, and
+`config/data/us.json` names one `.rodata` owner. No reference assembly, compiler flag or verifier change is involved.
+
+Checked per object only: the compiled object's code, `.rodata` and `.data` against the ROM at these placements, for
+this unit and for `game_127060`, which reads the tables. No link, integrated build or report has run on this state.

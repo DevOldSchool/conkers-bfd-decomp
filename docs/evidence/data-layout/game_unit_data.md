@@ -129,7 +129,7 @@ only.
 | `game_10EF60` | `0x800889E0`-`0x80088A00` | 32 | one unreferenced display list |
 | `game_112F90` | `0x80088A00`-`0x80088A10` | 8 | an unreferenced zero word and the `s32` state flag |
 | `game_1136E0` (partial) | `0x80088A10`-`0x80088A20` | 4 | callback table |
-| `game_115D70` | `0x80088A80`-`0x80088A90` | 8 | pair `{25, 72}` |
+| `game_113D60` | `0x80088A20`-`0x80088A90` | 101 (104) | three callback tables (3, 2 and 2 entries), eight line segment pointers, then the initializers of five local arrays: `s32[2]` `{4, 5}` (`func_150E7290`), `u8[1]` `{0x44}` (`func_150E75A0`), two `s32[3]` lists (`func_150E76D0`) and the pair `{25, 72}` (`func_150E8930`) |
 | `game_118670` | `0x80088A90`-`0x80088AA0` | 4 | zero flag |
 | `game_1188E0` | `0x80088AA0`-`0x80088AD0` | 48 | four- and eight-entry id tables |
 | `game_1199D0` | `0x80088AD0`-`0x80088B00` | 36 | nine `f32` colour channels |
@@ -813,6 +813,29 @@ it, `0x8008B6F4`, is in a record that carries the `game_10EF60` callbacks
 object starts at `0x80088A00`, which ends `game_10EF60`; `game_1136E0`'s placed
 extent ends `game_112F90`. The zero word at `0x80088A00` is not referenced.
 
+`game_113D60` is the object that the former `game_113D60`, `game_114740`,
+`game_114B80`, `game_115D70` and `game_115F30` are since their
+[merge](../boundaries/game/families/game_raw_actor_classification_emitter.md#merged-object-at-0xe68b00xe9890).
+Both ends are fixed: `game_1136E0`'s only referenced address is `0x80088A10`
+and this unit's first is `0x80088A20`; its last is `0x80088A80` (eight bytes)
+and `game_118670` reads `0x80088A90`. Only this unit's code refers to an
+address in the extent. `func_150E68B0` calls through `D_80088A20`,
+`D_80088A2C` and `D_80088A34` with the start, end and motion numbers of an
+emission source, `func_150E6E34` reads `D_80088A3C` and `D_80088A40`, and
+`func_150E6F18` reads `D_80088A44[random % 6]`; the eight pointers name the
+unit's line segments at `0x800A11D0`-`0x800A1290`. The 44 bytes from
+`0x80088A5C` are read as initializers of local arrays: each function copies
+the bytes to its stack and reads only the copy, which is how IDO compiles a
+local array with an initializer, and the code is the ROM's with the arrays
+written that way. A global of a wrapper struct type copied into the local
+gives the same code, so the bytes do not prove it; four independent items
+would then each be exported for one foreign reader. In
+`func_150E7290` that holds only with every local declared inside the `if`
+block, the array first. The three bytes after the byte at `0x80088A64` are
+alignment. Before the merge the range `0x80088A20`-`0x80088A7F` had no owner,
+because three units' references shared its 16-byte blocks, and `game_115D70`
+owned `0x80088A80`-`0x80088A90` alone.
+
 `game_1188E0` starts at `game_118670`'s placed end. `func_150EB484` loops over
 four ids at `0x80088AA0` and eight at `0x80088AB0`; its reference to
 `0x80088AD0` is the loop end pointer. `game_1199D0`'s nine `f32` follow at
@@ -1375,9 +1398,6 @@ declares `D_8008FD04` as the array it is.
   unit's; the earliest is `game_CD5A0` if it defines the `u16` tables, which
   is not shown either. They stay unowned.
 
-- `0x80088A20`-`0x80088A7F`: `game_113D60`'s six-entry table at `0x80088A44`
-  ends at `0x80088A5C`, where `game_114740` reads a pair, and `game_114B80`
-  reads `0x80088A68`; the three units' references share 16-byte blocks.
 - `0x80088C70`-`0x80088C8F`: two identical 16-byte records that no code or
   data word refers to. The behaviour table after them
   (`0x80088C90`-`0x800890BF`, read by `game_30E90` and `game_CBDB0`) is defined

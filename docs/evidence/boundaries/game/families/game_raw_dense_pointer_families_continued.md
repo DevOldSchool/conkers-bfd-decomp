@@ -23,7 +23,7 @@ crosses an endpoint. Beta correlations support identity and order only.
 | `src/game/game_157840.c` | `0x12A390:0x12C490` | 15 | 8,448 | 0 | 7 | 5/6 | 4/5 | `28c2a63442a764ab64e231f6c60513b04b5d0ca6` |
 | `src/game/game_EC420.c` | `0xBEF70:0xC09B0` | 10 | 6,720 | 7 | 0 | 2/4 | 2/2 | `08db85d603fb7199f4f5d40bb817092510d0e6b0` |
 | `src/game/game_124920.c` | `0xF7470:0xF85A0` | 7 | 4,400 | 4 | 1 | 3/4 | 2/3 | `508764063a07ea123b9977536c8c7622b05444e3` |
-| `src/game/game_115F30.c` | `0xE8A80:0xE9890` | 7 | 3,600 | 5 | 0 | 3/5 | 2/4 | `4c9884b49c4df8e3d4f1c54c352578cb2f284f6e` |
+| `src/game/game_115F30.c` (now the end of `src/game/game_113D60.c`; [merge evidence](game_raw_actor_classification_emitter.md#merged-object-at-0xe68b00xe9890)) | `0xE8A80:0xE9890` | 7 | 3,600 | 5 | 0 | 3/5 | 2/4 | `4c9884b49c4df8e3d4f1c54c352578cb2f284f6e` |
 | `src/game/game_E8C10.c` | `0xBB760:0xBDB70` | 9 | 9,232 | 3 | 0 | 5/6 | 0/1 | `abe349ce154927d06b58119dd541071f0de85468` |
 | `src/game/game_E6A10.c` | `0xB9560:0xB9ED0` | 6 | 2,416 | 5 | 0 | 2/4 | 1/3 | `2a782d0af8bd8d1a6805c0cda3b9f5597cddd806` |
 

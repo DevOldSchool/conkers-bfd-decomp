@@ -43,9 +43,7 @@ order with the literals and switch tables it already owned, equal one ROM range.
 | `game_103BE0` | `0x800A0ACC`-`0x800A0AD8` | 0xC | 12 | 0 |
 | `game_105FC0` | `0x800A0B40`-`0x800A0BE0` | 0xA0 | 20 | 1 |
 | `game_10BC70` | `0x800A0D58`-`0x800A0D60` | 0x8 | 4 | 1 |
-| `game_113D60` | `0x800A12F8`-`0x800A1340` | 0x48 | 64 | 1 |
-| `game_114B80` | `0x800A1350`-`0x800A1378` | 0x28 | 32 | 2 |
-| `game_115F30` | `0x800A137C`-`0x800A13E8` | 0x6C | 16 | 2 |
+| `game_113D60` | `0x800A1190`-`0x800A13E8` | 0x258 | 112 | 5 |
 | `game_1188E0` | `0x800A14DC`-`0x800A1500` | 0x24 | 12 | 1 |
 | `game_119370` | `0x800A154C`-`0x800A1568` | 0x1C | 28 | 0 |
 | `game_11C2B0` | `0x800A1814`-`0x800A1824` | 0x10 | 8 | 1 |
@@ -108,7 +106,12 @@ order with the literals and switch tables it already owned, equal one ROM range.
 | `game_2062D0` | `0x800AB43C`-`0x800AB4F8` | 0xBC | 132 | 4 |
 | `game_209B50` | `0x800AB500`-`0x800AB544` | 0x44 | 32 | 2 |
 
-92 units, 2,424 bytes added.
+90 units, 2,424 bytes added. The list had 92 rows when it was written:
+`game_113D60` (`0x800A12F8`-`0x800A1340`, 64 bytes added, 1 former placement),
+`game_114B80` (`0x800A1350`-`0x800A1378`, 32, 2) and `game_115F30`
+(`0x800A137C`-`0x800A13E8`, 16, 2) are one unit since their
+[merge](../boundaries/game/families/game_raw_actor_classification_emitter.md#merged-object-at-0xe68b00xe9890),
+and its row gives the merged object's whole `.rodata`, tables included.
 
 ## Verification
 

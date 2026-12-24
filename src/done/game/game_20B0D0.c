@@ -61,14 +61,15 @@ typedef struct Game20F9A0SpawnPosition {
     u8 pad7;
 } Game20F9A0SpawnPosition;
 
-/* Tables of the multiplayer menus, in three runs; the format strings that stand between and after
- * them in the ROM are not defined here.
+/* Tables of the multiplayer menus. The ROM has them in three runs with the string literals of the
+ * menu functions between them. The compiler writes tables and string literals in source order, so
+ * each run is defined at the place among the functions that its place among the strings gives.
  *
- * First run: the order of the pages (func_151E50C8, func_151E6C1C), the 22 playable characters
- * (func_151E7F60, func_151E2834), ten team colours of three bytes each (func_151E1744; game_BC510
- * reads them too), the option menu script (func_151E3344), the 13 rule sets, the five team layouts
- * they select, player limits, match flags and the two selection lists (func_151E1214, func_151E2834,
- * func_151E4314, func_151E43DC).
+ * First run, before every string: the order of the pages (func_151E50C8, func_151E6C1C), the 22
+ * playable characters (func_151E7F60, func_151E2834), ten team colours of three bytes each
+ * (func_151E1744; game_BC510 reads them too), the option menu script (func_151E3344), the 13 rule
+ * sets, the five team layouts they select, player limits, match flags and the two selection lists
+ * (func_151E1214, func_151E2834, func_151E4314, func_151E43DC).
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u8 D_800AB570[10] = { 0, 5, 3, 1, 4, 6, 2, 7, 8, 9 };
@@ -139,30 +140,6 @@ const s16 D_800AB77C[10] = { 0x15, 0xC14, 0x1C, 0x4014, 0xC14, 0x54, 0x114, (s16
 const s16 D_800AB790[10] = { 0x100, 0, 0xB, 0x300, 0, 0x21, 0, 0, 0x100, 0x140 };
 const Game20F9A0Selection D_800AB7A4[6] = { { 26, 1, 1 }, { 36, 1, 1 }, { 45, 1, 3 }, { 43, 1, 2 }, { 48, 3, 4 }, { 63, 1, 3 } };
 const Game20F9A0Selection D_800AB7BC[6] = { { 26, 2, 3 }, { 36, 2, 2 }, { 48, 1, 5 }, { 45, 2, 4 }, { 43, 4, 3 }, { 63, 2, 4 } };
-
-/* Second run: the number of scenes in each of the nine chapters (func_151DF1BC). */
-const s8 D_800AB804[9] = { 4, 9, 10, 9, 5, 10, 5, 14, 5 };
-
-/* Third run: the camera travel sounds of the two menu layouts (func_151E6C1C) and the four places
- * where a chosen character stands (func_151E7F60).
- */
-const Game20F9A0Sound D_800AB908[6] = { { 40, 41 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 } };
-const Game20F9A0Sound D_800AB920[8] = {
-    { 41, 40 },
-    { 42, 43 },
-    { 42, 43 },
-    { 42, 43 },
-    { 42, 43 },
-    { 42, 43 },
-    { 42, 43 },
-    { 42, 43 },
-};
-const Game20F9A0SpawnPosition D_800AB940[4] = {
-    { -30, -5, -52, 201, 0 },
-    { -9, -5, -52, 192, 0 },
-    { 11, -5, -52, 192, 0 },
-    { 32, -5, -52, 179, 0 },
-};
 
 void func_10022D10(void *, s32);
 void func_10023D20(void *, s32);
@@ -245,7 +222,7 @@ void func_151DDC20(void) {
         }
         seconds = D_8008FD78 / 60;
         func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
-        func_15042D94(0x87, x, 0x80, D_800AB7D4, seconds / 60, seconds % 60);
+        func_15042D94(0x87, x, 0x80, "%d:%02d", seconds / 60, seconds % 60);
     }
     if (D_8008FEF0 > 0) {
         D_8008FEF0--;
@@ -302,17 +279,17 @@ void func_151DDC20(void) {
         // The mask value is a guess (0x1FF and 0xFFFF also score 0); without it 760.
         if (single & 0xFF) {
             D_8008FE2C = 0;
-            func_15042D94(0x94, y, 1, D_800AB7DC, 0xD);
+            func_15042D94(0x94, y, 1, "#", 0xD);
         } else {
-            func_15042D94(0x94, y, 1, D_800AB7E0, 0x1A);
+            func_15042D94(0x94, y, 1, "#", 0x1A);
             if (D_8008FE2C < count) {
-                func_15042D94(0xD5, y, 1, D_800AB7E4, (D_8008FE2C == 0) + 0xC);
+                func_15042D94(0xD5, y, 1, "#", (D_8008FE2C == 0) + 0xC);
             }
             func_150432FC(0x94, offset + 0x55);
             if (count == D_8008FE2C) {
-                func_15042E3C(D_800AB7E8, 0x32);
+                func_15042E3C("#", 0x32);
             } else if (count < D_8008FE2C) {
-                func_15042E3C(D_800AB7EC, 0x33);
+                func_15042E3C("#", 0x33);
             }
         }
         func_150432FC(0x53, y);
@@ -324,11 +301,11 @@ void func_151DDC20(void) {
                 i = 1;
                 if (count == 3) {
                     func_150432FC(0x53, offset + 0x63);
-                    func_15042E3C(D_800AB7F0, (D_8008FE2C == 1) + 0x21);
+                    func_15042E3C("#", (D_8008FE2C == 1) + 0x21);
                     i = 2;
                     func_150432FC(0x53, offset + 0x82);
                 }
-                func_15042E3C(D_800AB7F4, (i == D_8008FE2C) + 0xE);
+                func_15042E3C("#", (i == D_8008FE2C) + 0xE);
             }
             if (D_800E0B9A & 0x1000) {
                 D_8008FEF0 = 5;
@@ -347,8 +324,8 @@ void func_151DDC20(void) {
                 sound = 0x500;
             }
         } else {
-            func_15042D94(0x6C, y, 1, D_800AB7F8, D_8008FD98 + 0x1F);
-            func_15042D94(0xBC, y, 1, D_800AB7FC, 0x1E - D_8008FD98);
+            func_15042D94(0x6C, y, 1, "#", D_8008FD98 + 0x1F);
+            func_15042D94(0xBC, y, 1, "#", 0x1E - D_8008FD98);
             if (D_800E0B9A & 0x8000) {
                 if (D_8008FD98 != 0) {
                     D_800E0B94 = 7;
@@ -788,7 +765,7 @@ void func_151DF1BC(void) {
         D_8008FDD4->buttons &= 0xFFDF;
         if (D_8008FEF8 != 0) {
             func_1504332C(0xFF, 0, 0, alpha);
-            func_15042D94(0x94, 0x14, 0x81, D_800AB800, 0x10);
+            func_15042D94(0x94, 0x14, 0x81, "#", 0x10);
         }
         D_800BE9EC = 0;
         if (D_800E9D00 & 0x400000) D_800BE9EC = 1;
@@ -803,6 +780,11 @@ void func_151E30C4(void);
 /* Page and selected entry; func_151E30C4 reads both. */
 s8 D_8008FF00 = 0;
 u8 D_8008FF04 = 0;
+
+/* The number of scenes in each of the nine chapters. In the ROM it stands between the string of
+ * func_151DF1BC and the string of func_151DF574, its only reader.
+ */
+const s8 D_800AB804[9] = { 4, 9, 10, 9, 5, 10, 5, 14, 5 };
 
 void func_151DF574(void) {
     s32 pulse;
@@ -984,7 +966,7 @@ void func_151DF574(void) {
         sound = 0;
     }
     func_1504332C(0xFF, 0xFF, 0xFF, alpha);
-    func_15042D94(0x94, 0x4D, 0x81, D_800AB810, D_8008FF00 + 0x42);
+    func_15042D94(0x94, 0x4D, 0x81, "#", D_8008FF00 + 0x42);
     j = 0;
     for (i = 0; i < count; i++) {
         while (!((1 << j) & mask)) {
@@ -1129,7 +1111,7 @@ void func_151DFF38(void) {
             func_150432BC(0.75f);
             y = 2;
         }
-        func_15042D94(0x70, y + 0x33, 0, D_800AB814, score);
+        func_15042D94(0x70, y + 0x33, 0, "%d", score);
         func_150432BC(1.0f);
         {
             u32 seconds;
@@ -1140,25 +1122,25 @@ void func_151DFF38(void) {
             seconds = time % 60;
             time /= 60;
             minutes = time % 60;
-            func_15042D94(0xA4, 0x33, 0, D_800AB818, time / 60, minutes, seconds);
+            func_15042D94(0xA4, 0x33, 0, "%d:%02d:%02d", time / 60, minutes, seconds);
         }
     }
     func_1504332C(0xFF, 0xFF, 0xFF, alpha);
     if (D_800BE3F8[slot].index >= 0) {
-        func_15042D94(0x94, 0xAF, 1, D_800AB828, 0x1A);
+        func_15042D94(0x94, 0xAF, 1, "#", 0x1A);
         func_150432FC(0x58, 0xAF);
         if (D_8008FE2C < 2) {
-            func_15042E3C(D_800AB82C, (D_8008FE2C == 0) + 0x16);
+            func_15042E3C("#", (D_8008FE2C == 0) + 0x16);
         } else {
-            func_15042D94(0x94, 0x91, 1, D_800AB830, 0x19);
+            func_15042D94(0x94, 0x91, 1, "#", 0x19);
         }
     } else {
-        func_15042D94(0x94, 0x6E, 1, D_800AB834, 0x31);
+        func_15042D94(0x94, 0x6E, 1, "#", 0x31);
     }
     func_150432FC(0xD0, 0xAF);
     if (D_8008FE2C < 2) {
         if (D_800BE3F8[slot].index >= 0) {
-            func_15042E3C(D_800AB838, (D_8008FE2C != 0) + 0x18);
+            func_15042E3C("#", (D_8008FE2C != 0) + 0x18);
         }
         if (D_8008FE2C == 0) {
             if (D_8008FDD4->buttons & 0x10) {
@@ -1179,8 +1161,8 @@ void func_151DFF38(void) {
             sound = 0x500;
         }
     } else {
-        func_15042D94(0x6C, 0xAF, 1, D_800AB83C, (D_8008FE2C == 3) + 0x1F);
-        func_15042D94(0xBC, 0xAF, 1, D_800AB840, (D_8008FE2C == 2) + 0x1D);
+        func_15042D94(0x6C, 0xAF, 1, "#", (D_8008FE2C == 3) + 0x1F);
+        func_15042D94(0xBC, 0xAF, 1, "#", (D_8008FE2C == 2) + 0x1D);
         if (D_8008FDD4->buttons & 0x10) {
             if (D_8008FE2C == 3) {
                 D_8008FE2C = 0;
@@ -1264,9 +1246,9 @@ void func_151E0424(void) {
             func_10010F30(0x62D, 0x4650, 0x40, 0, 0);
         }
         func_1504332C(0xFF, 0xFF, 0xFF, fade);
-        func_15042D94(0x94, 0x7E, 1, D_800AB844, 0x1A);
+        func_15042D94(0x94, 0x7E, 1, "#", 0x1A);
         func_1504332C(0xFF, 0xFF, 0xFF, alpha);
-        func_15042D94(0xD5, 0x7E, 1, D_800AB848, (D_8008FE2C == 1) + 0x1B);
+        func_15042D94(0xD5, 0x7E, 1, "#", (D_8008FE2C == 1) + 0x1B);
         if (alpha == 0xFF && D_8008FE2C == 0) {
             // RULE-EXCEPTION: redundant test, the reference tests count == 5 twice (0x151E066C and 0x151E0674 bne s3,s1); count != 5 || D_8008FDE8 == 0.0f scores 870
             if (count != 5 || (count == 5 && D_8008FDE8 == 0.0f)) {
@@ -1301,7 +1283,7 @@ void func_151E0424(void) {
                 if (i == sel && D_8008FE2C == 0) {
                     v++;
                 }
-                func_15042E3C(D_800AB84C, v);
+                func_15042E3C("#", v);
                 x += 0x1C;
             }
         } else {
@@ -1351,7 +1333,7 @@ void func_151E09DC(void) {
     s32 var_v1;
 
     func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
-    func_15042D94(0x94, 0x7E, 1, D_800AB850, 0x1A);
+    func_15042D94(0x94, 0x7E, 1, "#", 0x1A);
     func_15042D78(0x81);
     sp24 = D_800AB754[D_800AB68C[D_8008FDD4->rules].unk4];
     if (D_800E0A96 == 0) {
@@ -1470,7 +1452,7 @@ void func_151E0B70(void) {
         if (D_800E0BA0[0] == NULL) {
             func_151E7F60(0, D_800E0B90[0]);
         }
-        func_15042D94(0x94, 0x9B, 1, D_800AB854, 0x1A);
+        func_15042D94(0x94, 0x9B, 1, "#", 0x1A);
         D_800E0B8C = 1;
     }
     for (i = 1; i < 4; i++) {
@@ -1631,15 +1613,15 @@ void func_151E1214(void) {
             D_800E0A88 = func_151E4314;
         }
     }
-    func_15042D94(0x94, 0x55, 1, D_800AB858, 0x1A);
+    func_15042D94(0x94, 0x55, 1, "#", 0x1A);
     x = 0xA1 - D_8008FE40 * 13 - D_8008FDA0 * 10;
     for (i = 0; i < limit; i++) {
         func_150432FC(x, 0x82);
         if (D_8008FE44[i] >= 0) {
-            func_15042E3C(D_800AB85C, D_8008FE44[i] + 1);
+            func_15042E3C("#", D_8008FE44[i] + 1);
             x += 0x1A;
         } else {
-            func_15042E3C(D_800AB860, 5);
+            func_15042E3C("#", 5);
             x += 0x14;
         }
     }
@@ -1849,7 +1831,7 @@ void func_151E1744(void) {
     D_8008FDD4->buttons &= 0xFFDF;
     func_1504332C(0xFF, 0xFF, 0, alpha);
     func_150432FC(0x94, (D_800E0BB0 == 4) * 32 + 0x78);
-    func_15042E3C(D_800AB864, 0x1A);
+    func_15042E3C("#", 0x1A);
     for (i = 0; i < D_800E0BB0; i++) {
         x = xs[i];
         // RULE-EXCEPTION: reuse, team holds the colour offset (0x151E1F4C mflo $t0 keeps the product in a coloured register and the frame has no free word for another local); the inline product scores 645
@@ -1857,19 +1839,19 @@ void func_151E1744(void) {
         func_1504332C((D_800AB62C + team)[0], (D_800AB62C + team)[1], (D_800AB62C + team)[2], alpha);
         func_150432FC(x, 0x50);
         if (D_800E0BC8[i] == 4) {
-            func_15042E3C(D_800AB868, 9);
+            func_15042E3C("#", 9);
         } else if (D_800E0BC8[i] == 5) {
-            func_15042E3C(D_800AB86C, 8);
+            func_15042E3C("#", 8);
         } else if (D_800E0BC8[i] == 7) {
-            func_15042E3C(D_800AB870, 0xA);
+            func_15042E3C("#", 0xA);
         } else if (D_800E0BC8[i] == 8) {
-            func_15042E3C(D_800AB874, 0xB);
+            func_15042E3C("#", 0xB);
         } else if (D_800E0BC8[i] == 9) {
-            func_15042E3C(D_800AB878, 0x34);
+            func_15042E3C("#", 0x34);
         } else {
             // RULE-EXCEPTION: reuse, team holds the glyph base (0x151E2038 li $t0,89 uses the same register); the inline form scores 50
             team = D_800E0BC8[i] < 4 ? 0x59 : 0x4C;
-            func_15042E3C(D_800AB87C, team + D_800E0BC8[i]);
+            func_15042E3C("#", team + D_800E0BC8[i]);
         }
     }
     hasPicks = func_151E24F0(picks);
@@ -1887,21 +1869,21 @@ void func_151E1744(void) {
         }
         func_150432FC(x, y);
         if (D_8008FE44[i] >= 0) {
-            func_15042E3C(D_800AB880, D_8008FE44[i] + 1);
+            func_15042E3C("#", D_8008FE44[i] + 1);
             if (hasPicks != 0) {
-                func_15042E3C(D_800AB884, picks[i] + 1);
+                func_15042E3C("    :%d", picks[i] + 1);
             }
         } else {
-            func_15042E3C(D_800AB88C, 5);
+            func_15042E3C("#", 5);
         }
     }
     if (sound != 0) {
         func_10010F30(sound, (u16)(sound == 0x4FF ? 0x4650 : 0x7D00), 0x40, 0, 0);
     }
     if (D_800E0BB0 == 2) {
-        func_15042D94(0x94, 0xB4, 0x81, D_800AB890, 0x3A);
-        func_15042D94(0x7B, 0xB4, 0x81, D_800AB894, 0x3B);
-        func_15042D94(0xAD, 0xB4, 0x81, D_800AB898, 0x3C);
+        func_15042D94(0x94, 0xB4, 0x81, "#", 0x3A);
+        func_15042D94(0x7B, 0xB4, 0x81, "#", 0x3B);
+        func_15042D94(0xAD, 0xB4, 0x81, "#", 0x3C);
     }
 }
 void func_151E530C(void);
@@ -2814,8 +2796,8 @@ void func_151E43DC(void) {
         }
         D_800E0BDC = 0xFF - D_8008FDCC;
         func_1504332C(0xFF, 0xFF, 0, D_8008FDCC);
-        func_15042D94(0x94, 0x14, 0x81, D_800AB8CC, 0x4B);
-        func_15042E3C(D_800AB8D0);
+        func_15042D94(0x94, 0x14, 0x81, "#", 0x4B);
+        func_15042E3C(" ");
         func_1504332C(0xFF, 0xFF, 0xFF, D_8008FDCC);
         func_150432FC(0x94, 0x32);
         if (D_8008FD80 == 4) {
@@ -2828,11 +2810,11 @@ void func_151E43DC(void) {
                     if (D_8008FE44[i] >= 0) {
                         // RULE-EXCEPTION: reuse, count holds the player's character here; a separate local scores 876, indexing D_800E0AC0[i] inline 1593
                         count = D_800E0AC0[i];
-                        func_15042D94(0x58, y, 0x81, D_800AB8D4, D_800E0BD8[count + 0x5D]);
+                        func_15042D94(0x58, y, 0x81, "       : %s", D_800E0BD8[count + 0x5D]);
                         func_150916B4(0x8A, y, D_800E0C18[i], 0x80);
                         func_150916B4(0xBC, y, D_800E0C10[i], 0x80);
-                        func_15042D94(0xA8, y, 0x80, D_800AB8E0);
-                        func_15042D94(0xD6, y, 0x80, D_800AB8E4);
+                        func_15042D94(0xA8, y, 0x80, "(");
+                        func_15042D94(0xD6, y, 0x80, ")");
                         y += 0x12;
                     }
                 }
@@ -2853,21 +2835,21 @@ void func_151E43DC(void) {
             // RULE-EXCEPTION: once-used copy, the reference makes the comparison an s8 value before testing it (0x151E47C0 slti $t2,$a0,2; xori $t2,$t2,1; sll $t9,$t2,24; sra $t3,$t9,24); testing joined >= 2 directly scores 1425
             ready = joined >= 2;
             if (ready) {
-                func_15042D94(0x94, 0x32, 0x81, D_800AB8E8, 0x58);
+                func_15042D94(0x94, 0x32, 0x81, "#", 0x58);
             } else if (count == 1) {
-                func_15042D94(0x76, 0x32, 0x81, D_800AB8EC, 0x52);
+                func_15042D94(0x76, 0x32, 0x81, "#", 0x52);
                 // RULE-EXCEPTION: reuse, count holds the text id here; a separate local scores 41
                 if (D_800E0AC0[D_800E0C00[0]] == 1) {
                     count = 0x56;
                 } else {
                     count = 0x57;
                 }
-                func_15042D94(0xB2, 0x32, 0x81, D_800AB8F0, count);
+                func_15042D94(0xB2, 0x32, 0x81, "#", count);
             } else {
                 for (i = 0; i < 4; i++) {
                     if (D_800E0AC0[i] == 1) {
-                        func_15042D94(0x71 - (D_800E0BC8[i] == 4 ? -12 : 0), 0x32, 0x81, D_800AB8F4, D_800E0BC8[i] + 0x4C);
-                        func_15042D94((D_800E0BC8[i] == 4 ? 0x15 : 0) + 0xB7, 0x32, 0x81, D_800AB8F8, 0x56);
+                        func_15042D94(0x71 - (D_800E0BC8[i] == 4 ? -12 : 0), 0x32, 0x81, "#", D_800E0BC8[i] + 0x4C);
+                        func_15042D94((D_800E0BC8[i] == 4 ? 0x15 : 0) + 0xB7, 0x32, 0x81, "#", 0x56);
                         i = 4;
                     }
                 }
@@ -2879,9 +2861,9 @@ void func_151E43DC(void) {
             func_10010F30(0x62D, 0x4650, 0x40, 0, 0);
         }
         D_8008FF3C = cur;
-        func_15042D94(0x53, 0xB4, 1, D_800AB8FC, (D_8008FE2C == 0) + 0x21);
-        func_15042D94(0xD5, 0xB4, 1, D_800AB900, (D_8008FE2C == 1) + 0xE);
-        func_15042D94(0x94, 0xB4, 1, D_800AB904, 0x1A);
+        func_15042D94(0x53, 0xB4, 1, "#", (D_8008FE2C == 0) + 0x21);
+        func_15042D94(0xD5, 0xB4, 1, "#", (D_8008FE2C == 1) + 0xE);
+        func_15042D94(0x94, 0xB4, 1, "#", 0x1A);
         if ((D_800E0B9A & 0x8000) || D_800E0A90 >= 0x961) {
             if (D_800C35EA[0] == 1 && func_151F2CDC() == 1) {
                 func_151F2D6C(0, 0x2DE0);
@@ -2920,6 +2902,28 @@ void func_151E43DC(void) {
     }
     D_8008FDD4->buttons &= 0xFFDF;
 }
+
+/* The camera travel sounds of the two menu layouts (func_151E6C1C) and the four places where a
+ * chosen character stands (func_151E7F60). In the ROM they stand after the last string of
+ * func_151E43DC, which is the last string of the unit.
+ */
+const Game20F9A0Sound D_800AB908[6] = { { 40, 41 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 }, { 38, 39 } };
+const Game20F9A0Sound D_800AB920[8] = {
+    { 41, 40 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+    { 42, 43 },
+};
+const Game20F9A0SpawnPosition D_800AB940[4] = {
+    { -30, -5, -52, 201, 0 },
+    { -9, -5, -52, 192, 0 },
+    { 11, -5, -52, 192, 0 },
+    { 32, -5, -52, 179, 0 },
+};
 
 void func_151E4BD8(void) {
     s16 selection;

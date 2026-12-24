@@ -1,5 +1,12 @@
 # US game_115F30 effect constants
 
+`game_115F30` is no longer a unit. Since 2026-12-24 its functions are part of
+`game_113D60` ([merge evidence](../boundaries/game/families/game_raw_actor_classification_emitter.md#merged-object-at-0xe68b00xe9890)),
+whose single `.rodata` placement holds the words below at the same addresses
+([current layout](game_113d60_float_constants.md)). The rest of this page is
+the record of the rounds that matched the four functions; the split layout it
+describes ended when `func_150E90DC` took its two words as literals.
+
 `func_150E8B1C` reads three float constants. The raw HI16/LO16 pairs in
 `asm/nonmatchings/game_115F30/func_150E8B1C.s` address `0x800A1384`,
 `0x800A1388` and `0x800A138C`. The checksum-validated US ROM (SHA1

@@ -484,7 +484,111 @@ def canonical_debugger_candidates(units: list[dict], configs: list[dict]) -> Non
         unit['base_sha256'] = objdiff_targets.sha256(path)
 
 
-def game_c_only_layout(unit: dict, raw: bytes, manifest: dict, functions: dict) -> tuple | None:
+def linked_game_placement(span: dict, manifest: dict, linked: str, digest: str) -> bool:
+    """The data range is a linked range of the verified GAME data image, taken from this object."""
+    placed = manifest['by_placement'].get((span['start'], span.get('output')))
+    return not (placed is None or span.get('kind') != 'external_payload' or span.get('linker_mode') != 'INFO'
+                or placed.get('kind') != 'source' or placed['size'] != span['size']
+                or placed['sha256'] != span['sha256'] or placed['input_selector'] != span['input_selector']
+                or placed['object'] != linked or placed['object_sha256'] != digest)
+
+
+def game_assembly_unit(unit: dict) -> bool:
+    """A GAME data unit whose candidate is the object assembled from its maintained file.
+
+    Data that only a maintained assembly file can define (tables of labels
+    inside a routine) has no C definition to compile:
+    ``objdiff_data_targets.prepare_candidates`` takes the object of the
+    integrated link for the sources in ``GAME_ASSEMBLY_DATA``. The routine
+    itself is the file's own original-assembly unit, so this unit holds the
+    data alone.
+    """
+    return (unit.get('overlay') == 'game' and unit.get('kind') == 'external_payload'
+            and unit.get('candidate_origin') == 'actual_build_object' and bool(unit.get('source'))
+            and objdiff_data_targets.maintained_game_object(ROOT / unit['source']) is not None)
+
+
+def game_assembly_refusal(unit: dict) -> str | None:
+    """Why a data unit of a source in ``GAME_ASSEMBLY_DATA`` gets no copy of its assembled object, or None.
+
+    The C scaffold of such a source defines none of the data, so nothing but
+    `game_assembly_unit` compares it. A unit of that source that holds data
+    and is not selected (another ``kind`` or ``candidate_origin`` than
+    ``objdiff_data_targets.prepare_candidates`` and
+    ``objdiff_ownership.group_units`` leave today, a ``source`` that still
+    names the ``.s`` file, a missing file or candidate) would keep its raw
+    candidate with no trace; the caller records this reason instead.
+
+    None for a selected unit, for any other source, and for a unit without
+    data ranges: the routine of the file is its own original-assembly unit
+    under the same source and has no data to compare.
+    """
+    source = unit.get('source') or ''
+    listed = Path(source).with_suffix('.c').as_posix() if source else ''
+    if listed not in objdiff_data_targets.GAME_ASSEMBLY_DATA or not unit.get('data_ranges'):
+        return None
+    if source != listed:
+        reason = f'its source is {source}, not the listed {listed}'
+    elif unit.get('overlay') != 'game':
+        reason = f"its overlay is {unit.get('overlay')}, not game"
+    elif unit.get('kind') != 'external_payload':
+        reason = f"its kind is {unit.get('kind')}, not external_payload"
+    elif unit.get('candidate_origin') != 'actual_build_object':
+        reason = f"its candidate_origin is {unit.get('candidate_origin')}, not actual_build_object"
+    elif objdiff_data_targets.maintained_game_object(ROOT / source) is None:
+        reason = 'its maintained assembly file is missing'
+    elif not unit.get('base_path'):
+        reason = 'it has no candidate object'
+    else:
+        return None
+    return 'unit of GAME_ASSEMBLY_DATA is not compared through its assembled object: ' + reason
+
+
+def game_assembly_layout(unit: dict, raw: bytes, manifest: dict, functions: dict,
+                         declared_extents: dict | None = None) -> tuple:
+    """Linked pieces of the object assembled from a maintained GAME assembly file.
+
+    The candidate must be the object the data link took: the file on disk has
+    the candidate's hash, and every data range of the unit is a ``linked``
+    range of the verified image that names this object with this hash. So the
+    bytes the image holds at the unit's ranges are what the linker made of this
+    object, and the image equals the ROM.
+
+    ``.text`` gets one piece per registered function the object defines, at
+    the function's registered address. All of them must give one base: that is
+    the unit's linked ``.text`` base, which names each table entry by base
+    plus offset. The verifier does not trust it: it requires the image word to
+    equal every such address. A unit this cannot describe raises, and the
+    caller records the reason and keeps the raw candidate.
+    """
+    path = objdiff_data_targets.maintained_game_object(ROOT / unit['source'])
+    linked = path.relative_to(ROOT).as_posix()
+    digest = hashlib.sha256(raw).hexdigest()
+    if not path.is_file() or objdiff_targets.sha256(path) != digest:
+        raise objdiff_candidate.AnnotationError('candidate is not the assembled object of the integrated link')
+    pieces = {}
+    for span in unit['data_ranges']:
+        if span['section'] not in ('.data', '.rodata') or span['section'] in pieces:
+            raise objdiff_candidate.AnnotationError('assembled data needs one whole-section placement per section')
+        if not linked_game_placement(span, manifest, linked, digest):
+            raise objdiff_candidate.AnnotationError(
+                'data range is not a linked range of the GAME data image from the assembled object')
+        pieces[span['section']] = [(0, span['size'], span['start'])]
+    obj = objdiff_candidate.Elf(raw)
+    if '.text' not in obj.names:
+        raise objdiff_candidate.AnnotationError('assembled object has no code section')
+    text = obj.names.index('.text')
+    pieces['.text'] = [(value, functions[name][1], functions[name][0])
+                       for name, value, _, info, _, section in obj.symbols
+                       if section == text and info & 15 != 3 and name in functions]
+    if len({address - value for value, _, address in pieces['.text']}) != 1:
+        raise objdiff_candidate.AnnotationError('registered functions do not give the assembled code one linked base')
+    return (objdiff_game_candidate.Layout(pieces, declared_extents=declared_extents, assembled=True),
+            {linked: digest})
+
+
+def game_c_only_layout(unit: dict, raw: bytes, manifest: dict, functions: dict,
+                       declared_extents: dict | None = None) -> tuple | None:
     """Linked pieces of a C-only GAME candidate, or None when a range is not linked from this source.
 
     A unit that still holds ``GLOBAL_ASM`` is compared from a compile without
@@ -492,6 +596,7 @@ def game_c_only_layout(unit: dict, raw: bytes, manifest: dict, functions: dict) 
     assembly functions, so each reviewed placement becomes one piece of the
     candidate section and each registered function one piece of ``.text``.
     The verifier then proves that these candidate bytes equal the linked image.
+    ``declared_extents`` are the symbol file's sizes, passed on to the layout.
     """
     linked = 'build/game-integrated/us/' + unit['source'].removesuffix('.c') + '.o'
     if not (ROOT / linked).is_file():
@@ -500,11 +605,7 @@ def game_c_only_layout(unit: dict, raw: bytes, manifest: dict, functions: dict) 
     prefix = Path(unit['source']).stem.removeprefix('game_').lower()
     pieces = {}
     for span in unit['data_ranges']:
-        placed = manifest['by_placement'].get((span['start'], span.get('output')))
-        if (placed is None or span.get('kind') != 'external_payload' or span.get('linker_mode') != 'INFO'
-                or placed.get('kind') != 'source' or placed['size'] != span['size']
-                or placed['sha256'] != span['sha256'] or placed['input_selector'] != span['input_selector']
-                or placed['object'] != linked or placed['object_sha256'] != digest):
+        if not linked_game_placement(span, manifest, linked, digest):
             return None
         section = span['section']
         if section in ('.data', '.rodata'):
@@ -524,7 +625,7 @@ def game_c_only_layout(unit: dict, raw: bytes, manifest: dict, functions: dict) 
                        for name, value, _, info, _, section in obj.symbols
                        if section == text and info & 15 != 3 and name in functions
                        and low <= functions[name][0] < high]
-    return objdiff_game_candidate.Layout(pieces), {linked: digest}
+    return objdiff_game_candidate.Layout(pieces, declared_extents=declared_extents), {linked: digest}
 
 
 def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
@@ -540,17 +641,42 @@ def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
     image bytes. An owner the discovery cannot describe keeps its actual base
     and earns no native credit; the reason is recorded as
     ``comparison_copy_error``. Completion is not changed.
+
+    The sizes ``config/symbols/game-us.txt`` declares are passed to the copy:
+    the reference writes a pointer into a sized symbol as ``symbol + offset``,
+    so the copy keeps that spelling of an extern there and respells it as
+    ``D_<address>`` everywhere else. Either spelling is checked against the
+    linked image. Symbol sizes are not taken from the declarations here.
+
+    A unit whose data only its maintained assembly file defines
+    (``game_assembly_unit``) is compared through a copy of the assembled
+    object: its table labels get the reference's names and extents and each
+    entry that addresses the object's own code is named ``func_<linked
+    address>``. The copy is used only after the verifier found every such
+    address in the linked image; otherwise the unit keeps the assembled object
+    as it is, with the reason in ``comparison_copy_error``. A data unit of a
+    listed source that `game_assembly_unit` does not select is recorded the
+    same way (`game_assembly_refusal`) and gets no other copy. An assembled
+    unit takes this path whether or not it is marked ``complete``: the
+    completed-owner path is for compiled objects only.
     """
     image_path = 'build/game-integrated/us/game.data.bin'
-    image = manifest = functions = None
+    symbol_path = 'config/symbols/game-us.txt'
+    image = manifest = functions = declared = symbol_digest = None
     for unit, config in zip(units, configs, strict=True):
         ranges = unit.get('data_ranges') or []
-        if not (unit.get('overlay') == 'game' and unit.get('kind') == 'source' and ranges
+        assembled = game_assembly_unit(unit)
+        refusal = game_assembly_refusal(unit)
+        if refusal is not None:
+            unit['comparison_copy_error'] = refusal
+            continue
+        if not (unit.get('overlay') == 'game' and (unit.get('kind') == 'source' or assembled) and ranges
                 and unit.get('base_path')):
             continue
-        completed = bool(unit.get('complete') and unit.get('data_completion_verified')
+        completed = bool(not assembled and unit.get('complete') and unit.get('data_completion_verified')
                          and unit.get('candidate_origin') == 'actual_build_object')
-        if not completed and (unit.get('complete') or unit.get('candidate_origin') != 'C_only_assembly_excluded'):
+        if not assembled and not completed and (
+                unit.get('complete') or unit.get('candidate_origin') != 'C_only_assembly_excluded'):
             continue
         if image is None:
             import link_game_data
@@ -561,9 +687,12 @@ def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
             if (manifest['image']['path'] != image_path or not manifest['image']['matches_rom']
                     or hashlib.sha256(image).hexdigest() != manifest['image']['sha256']):
                 raise ValueError('GAME comparison copies require the verified linked data image')
+            # The file the reference's splat run reads its symbol sizes from.
+            declared = objdiff_data_targets.declared_data_symbols(ROOT / symbol_path)
+            symbol_digest = objdiff_targets.sha256(ROOT / symbol_path)
         raw_path = OUTPUT / unit['base_path']
         raw = raw_path.read_bytes()
-        proof_inputs = {image_path: manifest['image']['sha256']}
+        proof_inputs = {image_path: manifest['image']['sha256'], symbol_path: symbol_digest}
         if completed:
             if unit.get('linked_inputs', {}).get(image_path) != manifest['image']['sha256']:
                 raise ValueError('GAME comparison copy requires the fresh linked data image proof')
@@ -578,14 +707,15 @@ def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
                     raise ValueError('GAME comparison copy requires one verified placement per section')
                 bases[span['section']] = span['start']
                 extents[span['section']] = span['size']
-            layout = objdiff_game_candidate.Layout.placed(bases, extents)
+            layout = objdiff_game_candidate.Layout.placed(bases, extents, declared_extents=declared)
             origin = 'integrated_object'
         else:
             if functions is None:
                 functions = objdiff_data_targets.registered_game_function_symbols(
                     ROOT, code_start=objdiff_targets.origin('game'), code_size=0x1000000)
             try:
-                described = game_c_only_layout(unit, raw, manifest, functions)
+                described = (game_assembly_layout if assembled else game_c_only_layout)(
+                    unit, raw, manifest, functions, declared)
             except objdiff_candidate.AnnotationError as error:
                 unit['comparison_copy_error'] = str(error)
                 continue
@@ -593,7 +723,7 @@ def canonical_game_candidates(units: list[dict], configs: list[dict]) -> None:
                 continue
             layout, source_proof = described
             proof_inputs.update(source_proof)
-            origin = 'c_only_candidate'
+            origin = 'maintained_assembly_object' if assembled else 'c_only_candidate'
         try:
             canonical, proof = objdiff_game_candidate.canonicalize(raw, layout)
             if canonical == raw:

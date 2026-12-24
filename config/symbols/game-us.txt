@@ -405,6 +405,15 @@ D_8009030C = 0x8009030C; // size:0x4
 D_80090324 = 0x80090324; // size:0x34
 D_80090394 = 0x80090394; // size:0xC
 D_800903A0 = 0x800903A0; // size:0xC
+// game_981E0's last switch table. game_75E60's code builds the address
+// 0x8009A020 inside it (as D_8009A220 - 0x200, see config/relocs/game-us.txt),
+// and without a size the disassembly cuts the table there.
+jtbl_80099F68 = 0x80099F68; // type:jtbl size:0x12C
+// game_80B80's second switch table. game_83300's code builds the address
+// 0x800993F8, its last word (the base of D_80099420 for an index that starts
+// at 20), and without a size the disassembly cuts the table there.
+jtbl_800993C0 = 0x800993C0; // type:jtbl size:0x3C
+
 // type:u32 on the two records below and on D_8008F9AC: code reads their
 // halfwords or floats, so the disassembly would write them as shorts or
 // floats and their pointer word would carry no relocation.

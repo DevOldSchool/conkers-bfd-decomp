@@ -428,6 +428,128 @@ class StaticDataTests(unittest.TestCase):
         with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
             game.verify(raw, result, layout, other, 0x80080000)
 
+    RECORDS = 0x800A74D8  # 19 records of 0x50 bytes in a data-only file: 0x5F0 bytes
+
+    def extern_table(self, addends, declared=None, symbol=4):
+        # Record *table[] = { &D_800A74D8[0], &D_800A74D8[1], ... }; every word relocates
+        # against the undefined extern with the element offset as its in-place addend.
+        count = len(addends)
+        symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.data'), ('D_80083000', 0, 4 * count, 0x11, '.data'),
+                   ('D_800A74D8', 0, 0, 0x10, ''), ('D_800B0000', 0, 0, 0x10, '')]
+        raw = elf([('.text', struct.pack('>2I', NOP, NOP), 6), ('.data', struct.pack(f'>{count}I', *addends), 3)],
+                  symbols, {'.data': [(4 * at, 2, symbol) for at in range(count)]})
+        layout = game.Layout.placed({'.text': TEXT_BASE, '.data': 0x80083000}, {'.data': 4 * count},
+                                    declared_extents=declared)
+        return raw, layout
+
+    def targets(self, data, count):
+        obj = common.Elf(data)
+        index = obj.names.index('.data')
+        return [(obj.symbols[obj.relocations[(index, 4 * at)][1]][0], obj.word(index, 4 * at)) for at in range(count)]
+
+    @staticmethod
+    def table_image(*words):
+        return bytes(0x3000) + struct.pack(f'>{len(words)}I', *words) + bytes(8)
+
+    def test_extern_offset_inside_a_declared_extent_keeps_its_spelling_and_verifies(self):
+        # config/symbols/game-us.txt: `D_800A74D8 = 0x800A74D8; // size:0x5F0`. The reference
+        # then writes `.word D_800A74D8 + 0x50`, so the copy must not respell the word.
+        raw, layout = self.extern_table((0, 0x50, 0x5A0), {'D_800A74D8': (self.RECORDS, 0x5F0)})
+        with patch.object(builtins, 'open', side_effect=AssertionError('file access')):
+            result, _ = game.canonicalize(raw, layout)
+        self.assertEqual(self.targets(result, 3),
+                         [('D_800A74D8', 0), ('D_800A74D8', 0x50), ('D_800A74D8', 0x5A0)])
+        self.assertEqual(result, raw)
+        proof = game.verify(raw, result, layout,
+                            self.table_image(self.RECORDS, self.RECORDS + 0x50, self.RECORDS + 0x5A0), 0x80080000)
+        self.assertEqual((proof['declared_extent_words'], proof['canonical_words']), (2, 0))
+
+    def test_extern_offset_without_a_containing_declared_extent_is_respelled_as_before(self):
+        image = self.table_image(self.RECORDS, self.RECORDS + 0x50)
+        cases = {'no declaration': None,
+                 'size ends at the destination': {'D_800A74D8': (self.RECORDS, 0x50)},
+                 'size ends before the destination': {'D_800A74D8': (self.RECORDS, 0x4C)},
+                 'another symbol is declared': {'D_800B0000': (0x800B0000, 0x5F0)},
+                 'declared at another address': {'D_800A74D8': (self.RECORDS - 0x10, 0x5F0)},
+                 'a nearer declared symbol': {'D_800A74D8': (self.RECORDS, 0x5F0),
+                                              'D_800A7500': (0x800A7500, 0x100)}}
+        for name, declared in cases.items():
+            with self.subTest(name):
+                raw, layout = self.extern_table((0, 0x50), declared)
+                result, proof = game.canonicalize(raw, layout)
+                self.assertEqual(self.targets(result, 2), [('D_800A74D8', 0), ('D_800A7528', 0)])
+                self.assertEqual(proof['canonical_pointer_words'], 1)
+                verified = game.verify(raw, result, layout, image, 0x80080000)
+                self.assertEqual((verified['declared_extent_words'], verified['canonical_words']), (0, 1))
+
+    def test_another_declared_symbol_at_the_destination_takes_the_word(self):
+        # The disassembly names a word by the nearest symbol at or below its value, so a symbol
+        # declared exactly at the destination is the word's name, not `D_800A74D8 + 0x50`.
+        image = self.table_image(self.RECORDS, self.RECORDS + 0x50)
+        at = {'D_800A74D8': (self.RECORDS, 0x5F0), 'D_800A7528': (self.RECORDS + 0x50, 0x50)}
+        raw, layout = self.extern_table((0, 0x50), at)
+        self.assertFalse(layout.within_declared('D_800A74D8', self.RECORDS, self.RECORDS + 0x50))
+        result, proof = game.canonicalize(raw, layout)
+        self.assertEqual(self.targets(result, 2), [('D_800A74D8', 0), ('D_800A7528', 0)])
+        self.assertEqual(proof['canonical_pointer_words'], 1)
+        verified = game.verify(raw, result, layout, image, 0x80080000)
+        self.assertEqual((verified['declared_extent_words'], verified['canonical_words']), (0, 1))
+        # One word further on, the other symbol starts past the destination and the word is kept.
+        after = {'D_800A74D8': (self.RECORDS, 0x5F0), 'D_800A752C': (self.RECORDS + 0x54, 0x50)}
+        raw, layout = self.extern_table((0, 0x50), after)
+        self.assertTrue(layout.within_declared('D_800A74D8', self.RECORDS, self.RECORDS + 0x50))
+        result, _ = game.canonicalize(raw, layout)
+        self.assertEqual(self.targets(result, 2), [('D_800A74D8', 0), ('D_800A74D8', 0x50)])
+        self.assertEqual(game.verify(raw, result, layout, image, 0x80080000)['declared_extent_words'], 1)
+        # A second name declared at the extern's own address does not take its words.
+        alias = {'D_800A74D8': (self.RECORDS, 0x5F0), 'other_name': (self.RECORDS, 0x5F0)}
+        self.assertTrue(game.Layout({}, declared_extents=alias).within_declared(
+            'D_800A74D8', self.RECORDS, self.RECORDS + 0x50))
+
+    def test_kept_extern_offset_that_points_elsewhere_than_the_image_fails(self):
+        declared = {'D_800A74D8': (self.RECORDS, 0x5F0), 'D_800B0000': (0x800B0000, 0x5F0)}
+        raw, layout = self.extern_table((0, 0x50), declared)
+        result, _ = game.canonicalize(raw, layout)
+        self.assertEqual(self.targets(result, 2), [('D_800A74D8', 0), ('D_800A74D8', 0x50)])
+        game.verify(raw, result, layout, self.table_image(self.RECORDS, self.RECORDS + 0x50), 0x80080000)
+        # The image holds another element of the same array (the addend is wrong) ...
+        with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+            game.verify(raw, result, layout, self.table_image(self.RECORDS, self.RECORDS + 0xA0), 0x80080000)
+        # ... or the same offset into another object (the symbol is wrong).
+        with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+            game.verify(raw, result, layout, self.table_image(self.RECORDS, 0x800B0050), 0x80080000)
+        # The candidate itself names the other object where the image holds the records.
+        other, layout = self.extern_table((0x50, 0x50), declared, symbol=5)
+        kept, _ = game.canonicalize(other, layout)
+        self.assertEqual(self.targets(kept, 2), [('D_800B0000', 0x50), ('D_800B0000', 0x50)])
+        with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+            game.verify(other, kept, layout,
+                        self.table_image(self.RECORDS + 0x50, self.RECORDS + 0x50), 0x80080000)
+        # A kept word whose addend the copy changed is no longer the candidate's.
+        changed = bytearray(result)
+        obj = common.Elf(result)
+        struct.pack_into('>I', changed, obj.headers[obj.names.index('.data')][4] + 4, 0xA0)
+        with self.assertRaises(common.AnnotationError):
+            game.verify(raw, bytes(changed), layout, self.table_image(self.RECORDS, self.RECORDS + 0xA0), 0x80080000)
+
+    def test_destination_outside_the_declared_extent_is_not_kept(self):
+        # The last element is kept; the address after the array and the one after that are
+        # not `D_800A74D8 + offset` in the reference, whatever the extern is called here.
+        raw, layout = self.extern_table((0x5A0, 0x5F0, 0x5F4), {'D_800A74D8': (self.RECORDS, 0x5F0)})
+        result, proof = game.canonicalize(raw, layout)
+        self.assertEqual(self.targets(result, 3),
+                         [('D_800A74D8', 0x5A0), ('D_800A7AC8', 0), ('D_800A7ACC', 0)])
+        self.assertEqual(proof['canonical_pointer_words'], 2)
+        image = (self.RECORDS + 0x5A0, self.RECORDS + 0x5F0, self.RECORDS + 0x5F4)
+        verified = game.verify(raw, result, layout, self.table_image(*image), 0x80080000)
+        self.assertEqual((verified['declared_extent_words'], verified['canonical_words']), (1, 2))
+        self.assertEqual(game.canonicalize(result, layout)[0], result)
+        for at in range(3):
+            wrong = list(image)
+            wrong[at] += 4
+            with self.subTest(at=at), self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+                game.verify(raw, result, layout, self.table_image(*wrong), 0x80080000)
+
     def test_recorded_size_that_overruns_the_next_object_is_cut_back(self):
         symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.data'), ('D_80083000', 0, 224, 0x11, '.data'),
                    ('D_80083004', 4, 4, 0x11, '.data')]
@@ -448,6 +570,316 @@ class StaticDataTests(unittest.TestCase):
         self.assertEqual(after.relocations, before.relocations)
         linked = game.verify(self.raw, result, self.LAYOUT, self.image, 0x80080000)
         self.assertEqual([p['bytes'] for p in linked['linked_image_sections']['.data']], [12])
+
+
+ASSEMBLED_DATA_BASE = 0x800A0100
+ASSEMBLED_ENTRIES = (0x10, 0x18, 0x10, 0, 0x20, 0x24, 0, 0x28)  # in-place addends; the fourth is `.word 0`
+ASSEMBLED_LINKED = (TEXT_BASE + 0x10, TEXT_BASE + 0x18, TEXT_BASE + 0x10, 0, TEXT_BASE + 0x20, TEXT_BASE + 0x24,
+                    0x15000500, TEXT_BASE + 0x28)
+
+
+def assembled_object(entries=ASSEMBLED_ENTRIES,
+                     labels=('jtbl_800A0100_game', 'jtbl_800A010C_game', 'D_800A0118'), extra=(),
+                     offsets=(0, 0xC, 0x18), padding=0, sections=(), relocated=None):
+    """Three tables of labels inside a routine, as GNU as assembles a maintained file.
+
+    `.word .Llabel` is R_MIPS_32 against the .text section symbol with the
+    label's offset in place; a global label has no size without `.size`. Two
+    routines (0x30 and 0xC bytes of a 0x40-byte .text), 0x20 bytes of tables
+    and 4 of section padding; the seventh word is another unit's function.
+    ``offsets`` are the three labels' places, ``padding`` the word after the
+    tables, ``sections`` further sections and ``relocated`` further
+    relocations by section name.
+    """
+    text = [LUI_AT, lw_t7(0), JR_T7, NOP] + [NOP] * 12
+    data = struct.pack('>9I', *entries, padding)
+    symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.data'),
+               ('func_15001000', 0, 0x30, 0x12, '.text'), ('func_15001030', 0x30, 0xC, 0x12, '.text'),
+               (labels[0], offsets[0], 0, 0x10, '.data'), (labels[1], offsets[1], 0, 0x10, '.data'),
+               (labels[2], offsets[2], 0, 0x10, '.data'), ('func_15000500', 0, 0, 0x10, ''), *extra]
+    relocations = {'.text': [(0, 5, 5), (4, 6, 5)],
+                   '.data': [(0, 2, 1), (4, 2, 1), (8, 2, 1), (0x10, 2, 1), (0x14, 2, 1), (0x18, 2, 8), (0x1C, 2, 1)]}
+    for name, items in (relocated or {}).items():
+        relocations.setdefault(name, []).extend(items)
+    return elf([('.text', struct.pack(f'>{len(text)}I', *text), 6), ('.data', data, 3), *sections],
+               symbols, relocations)
+
+
+def assembled_image(words=ASSEMBLED_LINKED):
+    """The linked data image from IMAGE_BASE with the tables at ASSEMBLED_DATA_BASE."""
+    return bytes(ASSEMBLED_DATA_BASE - IMAGE_BASE) + struct.pack('>8I', *words) + bytes(32)
+
+
+class AssembledTableTests(unittest.TestCase):
+    """An object assembled from a maintained file: named tables of labels inside its routine."""
+    DATA_BASE = ASSEMBLED_DATA_BASE
+    # Two registered functions tile .text; the tables are the placed 0x20 bytes of a 0x24-byte .data.
+    LAYOUT = game.Layout({'.text': [(0, 0x30, TEXT_BASE), (0x30, 0x10, TEXT_BASE + 0x30)],
+                          '.data': [(0, 0x20, DATA_BASE)]}, assembled=True)
+    ENTRIES, LINKED = ASSEMBLED_ENTRIES, ASSEMBLED_LINKED
+
+    def assembled(self, entries=ENTRIES, **fields):
+        return assembled_object(entries, **fields)
+
+    def image(self, words=LINKED):
+        return assembled_image(words)
+
+    @staticmethod
+    def entries(data):
+        obj = common.Elf(data)
+        index = obj.names.index('.data')
+        return [(obj.symbols[obj.relocations[(index, at)][1]][0], obj.symbols[obj.relocations[(index, at)][1]][5],
+                 obj.word(index, at)) for at in (0, 4, 8, 0x10, 0x14, 0x18, 0x1C)]
+
+    def test_tables_get_the_reference_names_extents_and_code_names(self):
+        raw = self.assembled()
+        with patch.object(builtins, 'open', side_effect=AssertionError('file access')), \
+                patch.object(subprocess, 'run', side_effect=AssertionError('subprocess access')):
+            result, proof = game.canonicalize(raw, self.LAYOUT)
+        before, after = common.Elf(raw), common.Elf(result)
+        data = after.names.index('.data')
+        # Names without the code disassembly's suffix; each label reaches the next one or the payload end.
+        self.assertEqual([(s[0], s[1], s[2], s[3]) for s in after.symbols if s[5] == data and s[0]],
+                         [('jtbl_800A0100', 0, 0xC, 0x10), ('jtbl_800A010C', 0xC, 0xC, 0x10),
+                          ('D_800A0118', 0x18, 8, 0x10)])
+        self.assertFalse([s[0] for s in after.symbols if s[0].endswith('_game')])
+        self.assertEqual(proof['renamed_tables'], {'jtbl_800A0100_game': 'jtbl_800A0100',
+                                                   'jtbl_800A010C_game': 'jtbl_800A010C'})
+        self.assertEqual(proof['sized_labels'], ['D_800A0118', 'jtbl_800A0100', 'jtbl_800A010C'])
+        self.assertEqual((proof['canonical_code_words'], proof['symbols'], proof['padded_symbols']), (6, [], []))
+        # Each entry names the linked address of its offset, undefined and with a zero addend;
+        # the pointer to another unit's function is the object's own relocation, untouched.
+        self.assertEqual(self.entries(result),
+                         [('func_15001010', 0, 0), ('func_15001018', 0, 0), ('func_15001010', 0, 0),
+                          ('func_15001020', 0, 0), ('func_15001024', 0, 0), ('func_15000500', 0, 0),
+                          ('func_15001028', 0, 0)])
+        self.assertEqual(after.payload(data), bytes(0x24))
+        self.assertEqual([s for s in after.symbols if s[0] == 'func_15001010'], [('func_15001010', 0, 0, 0x10, 0, 0)])
+        # The code, its relocations and every symbol's place are as assembled.
+        text = before.names.index('.text')
+        self.assertEqual(after.payload(text), before.payload(text))
+        self.assertEqual({k: v for k, v in after.relocations.items() if k[0] == text},
+                         {k: v for k, v in before.relocations.items() if k[0] == text})
+        self.assertEqual([s[1:] for s in after.symbols[:len(before.symbols)] if s[5] != data],
+                         [s[1:] for s in before.symbols if s[5] != data])
+        verified = game.verify(raw, result, self.LAYOUT, self.image(), IMAGE_BASE)
+        self.assertEqual((verified['code_words'], verified['canonical_words']), (6, 6))
+        self.assertEqual([(p['address'], p['bytes']) for p in verified['linked_image_sections']['.data']],
+                         [(self.DATA_BASE, 0x20)])
+        self.assertEqual(game.canonicalize(result, self.LAYOUT)[0], result)
+
+    def test_a_compiled_objects_layout_does_none_of_this(self):
+        # Without `assembled` the same object is left exactly as it is: the rules are opt-in.
+        raw = self.assembled()
+        plain = game.Layout(self.LAYOUT.pieces)
+        self.assertEqual(game.canonicalize(raw, plain)[0], raw)
+        self.assertEqual((game.code_words(common.Elf(raw), plain), game.table_renames(common.Elf(raw), plain, set()),
+                          game.label_extents(common.Elf(raw), [], plain)), ({}, {}, {}))
+
+    def test_a_table_word_at_another_label_than_the_image_fails(self):
+        raw = self.assembled()
+        result, _ = game.canonicalize(raw, self.LAYOUT)
+        # The ROM-checked image holds another label of the routine in the second entry ...
+        other = list(self.LINKED)
+        other[1] = TEXT_BASE + 0x1C
+        with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+            game.verify(raw, result, self.LAYOUT, self.image(other), IMAGE_BASE)
+        # ... or the candidate's entry addresses another label than the image's.
+        for at, addend in ((1, 0x1C), (4, 0x24), (7, 0x2C)):
+            entries = list(self.ENTRIES)
+            entries[at] = addend
+            wrong = self.assembled(entries)
+            copy, _ = game.canonicalize(wrong, self.LAYOUT)
+            with self.subTest(at=at), self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+                game.verify(wrong, copy, self.LAYOUT, self.image(), IMAGE_BASE)
+        # A linked base that is off by one instruction names every entry wrongly.
+        shifted = game.Layout({'.text': [(0, 0x40, TEXT_BASE + 4)], '.data': self.LAYOUT.pieces['.data']},
+                              assembled=True)
+        copy, _ = game.canonicalize(raw, shifted)
+        with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+            game.verify(raw, copy, shifted, self.image(), IMAGE_BASE)
+        # The plain word and the other unit's function are compared with the image as well.
+        for at in (3, 6):
+            other = list(self.LINKED)
+            other[at] ^= 4
+            with self.subTest(image=at), self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+                game.verify(raw, result, self.LAYOUT, self.image(other), IMAGE_BASE)
+
+    def test_a_copy_that_names_another_destination_than_the_candidate_is_refused(self):
+        raw = self.assembled()
+        result, _ = game.canonicalize(raw, self.LAYOUT)
+        obj = common.Elf(result)
+        data = obj.names.index('.data')
+        relocations = next(h for h in obj.headers if h[1] == 9 and h[7] == data)
+        # The second entry renamed as the first one's destination, with an image that agrees with the new name.
+        retargeted = bytearray(result)
+        first = struct.unpack_from('>I', result, relocations[4] + 4)[0]
+        struct.pack_into('>I', retargeted, relocations[4] + 12, first)
+        agreeing = list(self.LINKED)
+        agreeing[1] = agreeing[0]
+        with self.assertRaisesRegex(common.AnnotationError, 'code pointer changed'):
+            game.verify(raw, bytes(retargeted), self.LAYOUT, self.image(agreeing), IMAGE_BASE)
+        # A nonzero addend left under the new name.
+        offset = bytearray(result)
+        struct.pack_into('>I', offset, obj.headers[data][4] + 4, 4)
+        with self.assertRaisesRegex(common.AnnotationError, 'code pointer changed'):
+            game.verify(raw, bytes(offset), self.LAYOUT, self.image(), IMAGE_BASE)
+        # A label given another extent or another name than the derived one.
+        table = obj.headers[obj.symtab][4]
+        index = next(i for i, s in enumerate(obj.symbols) if s[0] == 'jtbl_800A010C')
+        for field, value in ((8, 8), (4, 0x10)):
+            changed = bytearray(result)
+            struct.pack_into('>I', changed, table + index * 16 + field, value)
+            with self.subTest(field=field), self.assertRaisesRegex(common.AnnotationError, 'structure or symbols'):
+                game.verify(raw, bytes(changed), self.LAYOUT, self.image(), IMAGE_BASE)
+        with self.assertRaisesRegex(common.AnnotationError, 'structure or symbols'):
+            game.verify(raw, result.replace(b'jtbl_800A010C\0', b'jtbl_800A010D\0'), self.LAYOUT, self.image(),
+                        IMAGE_BASE)
+        # The raw object is not its own copy.
+        with self.assertRaises(common.AnnotationError):
+            game.verify(raw, raw, self.LAYOUT, self.image(), IMAGE_BASE)
+
+    def test_a_table_word_outside_the_units_linked_code_fails(self):
+        cases = {'past the end of the object\'s code': (0x40, self.LAYOUT, 'outside candidate text'),
+                 'far outside': (0x15001010, self.LAYOUT, 'outside candidate text'),
+                 'not an instruction boundary': (0x12, self.LAYOUT, 'outside candidate text'),
+                 # Code of the object that no registered function of the unit covers.
+                 'outside the registered functions': (0x34, game.Layout(
+                     {'.text': [(0, 0x30, TEXT_BASE)], '.data': self.LAYOUT.pieces['.data']}, assembled=True),
+                     'outside the linked code')}
+        for name, (addend, layout, message) in cases.items():
+            entries = list(self.ENTRIES)
+            entries[1] = addend
+            with self.subTest(name), self.assertRaisesRegex(common.AnnotationError, message):
+                game.canonicalize(self.assembled(entries), layout)
+
+    def test_a_label_that_states_another_address_than_its_own_fails(self):
+        # jtbl_800A0110_game at 0x800A010C: the name would not say where the bytes are linked.
+        raw = self.assembled(labels=('jtbl_800A0100_game', 'jtbl_800A0110_game', 'D_800A0118'))
+        with self.assertRaisesRegex(common.AnnotationError, 'table label is not linked at the address it states'):
+            game.canonicalize(raw, self.LAYOUT)
+        moved = game.Layout({'.text': self.LAYOUT.pieces['.text'], '.data': [(0, 0x20, self.DATA_BASE + 4)]},
+                            assembled=True)
+        with self.assertRaisesRegex(common.AnnotationError, 'table label is not linked at the address it states'):
+            game.canonicalize(self.assembled(), moved)
+        # The new name may not be one the object already uses for something else.
+        taken = self.assembled(extra=[('jtbl_800A0100', 0x20, 4, 0x11, '.text')])
+        with self.assertRaisesRegex(common.AnnotationError, 'name collision'):
+            game.canonicalize(taken, self.LAYOUT)
+
+    def test_an_entry_name_the_object_already_uses_is_reused_or_refused(self):
+        # A word that addresses the start of the object's own second routine uses that symbol.
+        entries = list(self.ENTRIES)
+        entries[7] = 0x30
+        raw = self.assembled(entries)
+        result, _ = game.canonicalize(raw, self.LAYOUT)
+        text = common.Elf(result).names.index('.text')
+        self.assertEqual(self.entries(result)[-1], ('func_15001030', text, 0))
+        linked = list(self.LINKED)
+        linked[7] = TEXT_BASE + 0x30
+        game.verify(raw, result, self.LAYOUT, self.image(linked), IMAGE_BASE)
+        with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+            game.verify(raw, result, self.LAYOUT, self.image(), IMAGE_BASE)
+        # An undefined reference to the same name is that name already.
+        declared = self.assembled(extra=[('func_15001010', 0, 0, 0x10, '')])
+        result, _ = game.canonicalize(declared, self.LAYOUT)
+        self.assertEqual(len([s for s in common.Elf(result).symbols if s[0] == 'func_15001010']), 1)
+        game.verify(declared, result, self.LAYOUT, self.image(), IMAGE_BASE)
+        # The name defined anywhere else in the object would mean two addresses.
+        elsewhere = self.assembled(extra=[('func_15001010', 0x14, 0, 0x10, '.text')])
+        with self.assertRaisesRegex(common.AnnotationError, 'code pointer name collision'):
+            game.canonicalize(elsewhere, self.LAYOUT)
+
+    def test_a_code_word_outside_the_placed_payload_is_left_as_assembled(self):
+        # Two more `.word .Lentry`: one in the section padding after the placed 0x20 bytes of
+        # .data, one in a .rodata the unit has no placement for. `verify` compares only placed
+        # bytes with the image, so a respelled name there would never be checked against it.
+        raw = self.assembled(padding=0x14, sections=[('.rodata', struct.pack('>2I', 0x2C, 0), 2)],
+                             relocated={'.data': [(0x20, 2, 1)], '.rodata': [(0, 2, 1)]})
+        obj = common.Elf(raw)
+        data, rodata = obj.names.index('.data'), obj.names.index('.rodata')
+        self.assertEqual(sorted(game.code_words(obj, self.LAYOUT)),
+                         [(data, at) for at in (0, 4, 8, 0x10, 0x14, 0x1C)])
+        result, proof = game.canonicalize(raw, self.LAYOUT)
+        after = common.Elf(result)
+        self.assertEqual(proof['canonical_code_words'], 6)
+        for key, addend in (((data, 0x20), 0x14), ((rodata, 0), 0x2C)):
+            with self.subTest(key=key):
+                # Still `.text + offset`: the section symbol, with the offset in place.
+                self.assertEqual(after.relocations[key], obj.relocations[key])
+                self.assertEqual(after.symbols[after.relocations[key][1]], obj.symbols[1])
+                self.assertEqual(after.word(*key), addend)
+        # No name was made for either destination.
+        self.assertFalse([s[0] for s in after.symbols if s[0] in ('func_15001014', 'func_1500102C')])
+        self.assertEqual(self.entries(result), self.entries(game.canonicalize(self.assembled(), self.LAYOUT)[0]))
+        verified = game.verify(raw, result, self.LAYOUT, self.image(), IMAGE_BASE)
+        self.assertEqual((verified['code_words'], set(verified['linked_image_sections'])), (6, {'.data'}))
+
+    def test_another_units_function_with_an_addend_must_be_in_the_image(self):
+        # `.word func_15000500 + 8`: the object's own relocation, kept as it is. The image must
+        # hold the address in the name plus the addend, not merely whatever word it has there.
+        entries = list(self.ENTRIES)
+        entries[6] = 8
+        raw = self.assembled(entries)
+        result, _ = game.canonicalize(raw, self.LAYOUT)
+        self.assertEqual(self.entries(result)[5], ('func_15000500', 0, 8))
+        with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+            game.verify(raw, result, self.LAYOUT, self.image(), IMAGE_BASE)  # the image holds func_15000500
+        linked = list(self.LINKED)
+        for value, passes in ((0x15000508, True), (0x15000504, False), (0x1500050C, False), (8, False)):
+            linked[6] = value
+            with self.subTest(value=hex(value)):
+                if passes:
+                    game.verify(raw, result, self.LAYOUT, self.image(linked), IMAGE_BASE)
+                else:
+                    with self.assertRaisesRegex(common.AnnotationError, 'linked GAME data image'):
+                        game.verify(raw, result, self.LAYOUT, self.image(linked), IMAGE_BASE)
+
+    def test_a_data_label_that_states_another_address_than_its_own_fails(self):
+        # D_800A0118 four bytes on: the bytes, the relocated words and the image are the same,
+        # so only the label's own name shows that it does not stand where it says.
+        moved = self.assembled(offsets=(0, 0xC, 0x1C))
+        with self.assertRaisesRegex(common.AnnotationError, 'data label is not linked at the address it states: '
+                                                            'D_800A0118'):
+            game.canonicalize(moved, self.LAYOUT)
+        # The same label under a name that states another address, in either letter case.
+        for name in ('D_800A011C', 'D_800a011c'):
+            with self.subTest(name), self.assertRaisesRegex(common.AnnotationError,
+                                                            'data label is not linked at the address it states'):
+                game.canonicalize(self.assembled(labels=('jtbl_800A0100_game', 'jtbl_800A010C_game', name)),
+                                  self.LAYOUT)
+        # A placement four bytes off moves every label; with no table label left to refuse, the data label does.
+        plain = self.assembled(labels=('D_800A0100', 'D_800A010C', 'D_800A0118'))
+        game.verify(plain, game.canonicalize(plain, self.LAYOUT)[0], self.LAYOUT, self.image(), IMAGE_BASE)
+        shifted = game.Layout({'.text': self.LAYOUT.pieces['.text'], '.data': [(0, 0x20, self.DATA_BASE + 4)]},
+                              assembled=True)
+        with self.assertRaisesRegex(common.AnnotationError, 'data label is not linked at the address it states'):
+            game.canonicalize(plain, shifted)
+        # A label in the section's padding, outside the placed payload, has no linked address to state.
+        with self.assertRaisesRegex(common.AnnotationError, 'data label is not linked at the address it states'):
+            game.canonicalize(self.assembled(offsets=(0, 0xC, 0x20), labels=(
+                'jtbl_800A0100_game', 'jtbl_800A010C_game', 'D_800A0120')), self.LAYOUT)
+        # The verifier refuses such an object whatever made the copy.
+        with patch.object(game, 'stated_addresses', return_value=[]):
+            copy, _ = game.canonicalize(moved, self.LAYOUT)
+            game.verify(moved, copy, self.LAYOUT, self.image(), IMAGE_BASE)  # what passed before the check
+        with self.assertRaisesRegex(common.AnnotationError, 'data label is not linked at the address it states'):
+            game.verify(moved, copy, self.LAYOUT, self.image(), IMAGE_BASE)
+        # A compiled object's layout is not held to this: its names are the build's own.
+        self.assertEqual(game.stated_addresses(common.Elf(moved), game.Layout(self.LAYOUT.pieces)), [])
+        self.assertEqual(game.stated_addresses(common.Elf(self.assembled()), self.LAYOUT), ['D_800A0118'])
+
+    def test_the_table_name_pattern_is_the_code_comparisons_and_costs_no_import(self):
+        import linked_aliases
+        self.assertEqual((game.GAME_TABLE.pattern, game.GAME_TABLE.flags),
+                         (linked_aliases.GAME_TABLE.pattern, linked_aliases.GAME_TABLE.flags))
+        # The module stays self-contained: importing it loads neither linked_aliases nor what that loads.
+        scripts = str(Path(game.__file__).resolve().parent)
+        loaded = subprocess.run(
+            [sys.executable, '-c', 'import sys; sys.path.insert(0, sys.argv[1]); import objdiff_game_candidate; '
+                                   'print(sorted(set(sys.modules) & {"linked_aliases", "yaml", "compile_c", "layout_check"}))',
+             scripts], capture_output=True, text=True, check=True)
+        self.assertEqual(loaded.stdout.strip(), '[]')
 
 
 class PiecewiseLayoutTests(unittest.TestCase):
@@ -523,6 +955,72 @@ class SplitSectionTests(unittest.TestCase):
         raw = elf([('.text', struct.pack('>2I', NOP, NOP), 6), ('.rodata', b'', 2)],
                   [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.rodata')], {})
         self.assertEqual(game.canonicalize(raw, game.Layout.placed({'.text': TEXT_BASE}, {}))[0], raw)
+
+
+class OwnTableOperandTests(unittest.TestCase):
+    """A code operand against the unit's own source-named table, with an offset below the table.
+
+    game_83300 reads ``D_80099420[id - 20]``: the object relocates ``lui``/``lhu`` against
+    D_80099420 with the in-place addend -0x28, and the address the code builds is the last word
+    of another unit's switch table. The copy leaves such an operand exactly as the object has
+    it, whatever the symbol file declares about the other table. Nothing here proves the address:
+    the report's function comparison requires only a relocation of the same type at that place
+    and compares neither its symbol nor its addend, so only the integrated build's code image,
+    compared with the ROM, proves it.
+    """
+    BASES = {'.text': TEXT_BASE, '.rodata.test_0': RODATA_BASE, '.rodata.test_8': RODATA_BASE + 8}
+    EXTENTS = {'.rodata.test_0': 8, '.rodata.test_8': 4}
+    LHU_T8 = 37 << 26 | 24 << 21 | 24 << 16 | 0xFFD8  # lhu t8, -0x28(t8)
+
+    def setUp(self):
+        text = [0x3C180000, self.LHU_T8, LUI_AT, lwc1(8), NOP, NOP]  # lui t8, 0; ...; the unit's own float
+        symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.rodata'),
+                   ('__game_rodata_test_0_base', 0, 0, 0x10, ''), ('__game_rodata_test_8_base', 0, 0, 0x10, ''),
+                   ('D_800A0100', 0, 8, 0x11, '.rodata.test_0')]
+        relocations = {'.text': [(0, 5, 5), (4, 6, 5), (8, 5, 4), (12, 6, 4)]}
+        self.raw = elf([('.text', struct.pack('>6I', *text), 6), ('.rodata', b'', 2),
+                        ('.rodata.test_0', struct.pack('>4H', 533, 270, 264, 585), 2),
+                        ('.rodata.test_8', struct.pack('>f', 1.5), 2)], symbols, relocations)
+        self.image = (bytes(RODATA_BASE - IMAGE_BASE) + struct.pack('>4H', 533, 270, 264, 585)
+                      + struct.pack('>f', 1.5) + bytes(16))
+        self.layout = game.Layout.placed(self.BASES, self.EXTENTS)
+
+    def test_the_operand_is_left_as_the_object_has_it(self):
+        result, proof = game.canonicalize(self.raw, self.layout)
+        self.assertEqual([(s['section'], s['kind'], s['name']) for s in proof['symbols']],
+                         [('.rodata.test_8', 'float', 'D_800A0108')])
+        before, after = common.Elf(self.raw), common.Elf(result)
+        text = before.names.index('.text')
+        self.assertEqual(after.payload(text), before.payload(text))
+        for site, kind in ((0, 5), (4, 6)):
+            self.assertEqual(after.relocations[(text, site)][0], kind)
+            name, value, size, _, _, section = after.symbols[after.relocations[(text, site)][1]]
+            self.assertEqual((name, value, size, after.names[section]), ('D_800A0100', 0, 8, '.rodata.test_0'))
+        self.assertEqual(after.word(text, 4) & 0xFFFF, 0xFFD8)
+        game.verify(self.raw, result, self.layout, self.image, IMAGE_BASE)
+
+    def test_a_declared_size_of_the_table_the_address_lies_in_changes_nothing(self):
+        # The other unit's switch table, 0x3C bytes, whose last word is at D_800A0100 - 0x28.
+        declared = {'jtbl_800A00A0': (0x800A00A0, 0x3C)}
+        self.assertEqual(0x800A0100 - 0x28, 0x800A00A0 + 0x3C - 4)
+        sized = game.Layout.placed(self.BASES, self.EXTENTS, declared_extents=declared)
+        self.assertEqual(game.canonicalize(self.raw, sized)[0], game.canonicalize(self.raw, self.layout)[0])
+        game.verify(self.raw, game.canonicalize(self.raw, sized)[0], sized, self.image, IMAGE_BASE)
+
+    def test_a_copy_that_changes_the_operand_is_refused(self):
+        result, _ = game.canonicalize(self.raw, self.layout)
+        obj = common.Elf(result)
+        text = obj.names.index('.text')
+        moved = bytearray(result)  # lhu t8, -0x24(t8): another address than the object states
+        struct.pack_into('>I', moved, obj.headers[text][4] + 4, self.LHU_T8 + 4)
+        with self.assertRaisesRegex(common.AnnotationError, 'unapproved section/header byte change'):
+            game.verify(self.raw, bytes(moved), self.layout, self.image, IMAGE_BASE)
+        renamed = bytearray(result)  # the same instruction against the unit's float instead of its table
+        relocations = next(h for h in obj.headers if h[1] == 9 and h[7] == text)
+        added = next(i for i, symbol in enumerate(obj.symbols) if symbol[0] == 'D_800A0108')
+        struct.pack_into('>I', renamed, relocations[4] + 8 + 4, added << 8 | 6)
+        with self.assertRaisesRegex(common.AnnotationError, 'unrelated relocation changed'):
+            game.verify(self.raw, bytes(renamed), self.layout, self.image, IMAGE_BASE)
 
 
 if __name__ == '__main__':

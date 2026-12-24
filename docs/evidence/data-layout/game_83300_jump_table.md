@@ -36,13 +36,14 @@ order. The words before the table, up to `0x8009953F`, are read by other `game_8
 members through extern symbols, which they keep. The table ends at `0x8009962B`, directly before
 `func_1505F188`'s literal pool at `0x8009962C`.
 
-The generated `game_83300.o` has 0x1B0 bytes of `.rodata`. The table is object offset 0x58
-(0xEC bytes, 59 `R_MIPS_32` text relocations), after the literal pools of `func_15055E50`,
+The generated `game_83300.o` has 0x1D0 bytes of `.rodata`. The table is object offset 0x70
+(0xEC bytes, 59 `R_MIPS_32` text relocations), after the unit's three tables (0x18 bytes, defined on
+2026-12-24) and the literal pools of `func_15055E50`,
 `func_15058898`, `func_15058F24`, `func_1505A770` and `func_1505A9AC`. The four later pools, starting with
-`func_1505F188`'s, follow it, and 4 zero alignment bytes end the section. `scripts/split_game_rodata.py` maps it as the table range
-`(0x58, 0xEC, 0x8CF4, 0x8CFC)`. `config/game/us-rodata.ld` places `.rodata.83300_58`
+`func_1505F188`'s, follow it, and 12 zero alignment bytes end the section. `scripts/split_game_rodata.py` maps it as the table range
+`(0x70, 0xEC, 0x8CF4, 0x8CFC)`. `config/game/us-rodata.ld` places `.rodata.83300_70`
 as an INFO section at `0x80099540` with an exact 0xEC size assertion, the later pools
-are `.rodata.83300_144`, `_14c`, `_1a4` and `_1a8` at unchanged addresses, and
+are `.rodata.83300_15c`, `_164`, `_1bc` and `_1c0` at unchanged addresses, and
 `config/data/us.json` records the owner. See
 [literal sub-pools](game_rodata_literal_sub_pools.md). No reference assembly, compiler flag
 or verifier change is involved.

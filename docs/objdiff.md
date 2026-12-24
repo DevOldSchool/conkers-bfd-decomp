@@ -227,7 +227,10 @@ the link takes. A GAME unit with maintained assembly normally repeats its data
 in the C scaffold, which the data comparison compiles. Where the data cannot
 be written in C (`game_DAFA0`'s tables of labels inside its routine), the unit
 is listed in `GAME_ASSEMBLY_DATA` of `scripts/objdiff_data_targets.py` and its
-candidate is the object the integrated link assembles from the `.s` file.
+candidate is the object the integrated link assembles from the `.s` file,
+compared through a proven copy (see
+[Linked GAME data image](#linked-game-data-image), tables of a maintained
+assembly file).
 
 Output is local under `build/us/objdiff-report/`:
 
@@ -409,7 +412,10 @@ object and declaration disagree, the copy does not adjust the size and the
 comparison shows the difference. Of the 13 main units with data only
 `init_B1B0` has declared symbols, and only its copy changes; four others
 (`init_1050`, `init_34E0`, `init_49E0`, `init_8F90`) keep the padded reach they
-need. GAME and debugger copies pass no declarations and are unchanged.
+need. GAME and debugger copies take no symbol size from a declaration and are
+unchanged in that respect; GAME copies use the declared sizes of
+`config/symbols/game-us.txt` only for the spelling of pointers into another
+object, described below.
 
 Four main SDK members get the same copy for another reason: the SDK source
 defines some of their data `static`, so the archive member has no symbol for
@@ -496,6 +502,86 @@ an object the source leaves without a name (a string literal in a table) is
 spelled as the object discovered at that address, as a pointer past the start
 of a named object already was. The verifier requires the same destination and
 compares the copy with the linked image.
+
+A data word that points into another object, `&D_800A74D8[1]`, is a relocation
+against the extern with the element offset as its in-place addend. The
+reference has two spellings for it, and the copy follows the same rule from
+the same file. Where `config/symbols/game-us.txt` declares the extern with a
+size that contains the destination, splat writes `D_800A74D8 + 0x50`, and the
+copy leaves the word as the object has it. Everywhere else the reference has a
+plain word that is spelled `D_<value>`, and the copy respells the word as
+`D_<address + offset>` with a zero addend, as before. A destination at or past
+the end of the declared size is respelled, and so is one that another declared
+symbol starts at or before. `canonical_game_candidates` reads the declarations
+and passes them to the copy; the copy code reads no file. The verifier checks
+both spellings against the linked image: a kept word must hold the declared
+address plus its addend, a respelled word the address in its new name, so a
+word that points elsewhere than the ROM does fails either way and the unit
+keeps its raw candidate. Every other word against another object's symbol (a
+`D_<address>` with a zero addend, a `func_<address>` in a compiled object, an
+extern with any other name) is not checked that way: the verifier takes the
+image's own word for it and so proves nothing about where it points. That is
+safe only because the copy leaves such a word exactly as the object has it, so
+the comparison with the reference itself shows a wrong symbol or addend.
+(`game_1BC650`'s `D_8008D630` holds 19 pointers into
+the 0x5F0-byte `D_800A74D8`; respelled, 18 of them named `D_800A7528` and so
+on where the reference has `D_800A74D8 + 0x50`, and the unit's `.data` scored
+35%.) Main copies do not pass these declarations and respell as before.
+
+Tables of a maintained assembly file (`game_DAFA0`: five jump tables and a
+table of native functions, 284 bytes) are compared through a copy of the
+assembled object as well. The assembled object and the reference describe the
+same bytes with different names, so stock objdiff paired nothing and the unit
+scored 9.6%:
+
+- The file labels a table `jtbl_<address>_game`, the name the GAME code
+  disassembly gives it and the file's code is compared under; the data
+  reference says `jtbl_<address>`. The copy drops the suffix where the label
+  is linked at exactly the address its name states
+  (`linked_aliases.GAME_TABLE`, the rule the code comparison resolves such a
+  name by). A label that states another address is refused.
+- A data label the file names `D_<address>` keeps its name, so it must be
+  linked at exactly that address too. The placed bytes are compared with the
+  image position by position whatever the labels are called; without this
+  rule a label four bytes from where its name says would pass the verifier.
+- A label without `.size` has size 0 in the object. The copy gives it the
+  extent up to the next label of the section, or the end of the placed
+  payload, as the reference sizes its symbols. No byte is left out.
+- `.word .Lentry` is a relocation against `.text` with the label's offset in
+  place; the reference names the ROM word `func_<address>` with a zero addend
+  (`named_game_code_words`). The copy spells each such entry `func_<linked
+  address>`, where the linked address is the registered address of the
+  routine the offset lies in plus the offset into it. An entry outside the
+  unit's registered code is refused.
+
+Nothing is read from the reference, and the source file and the linker input
+are not changed. The copy is used only when all of this holds: the candidate is
+the file the integrated link took (the manifest of the linked image names that
+object with that hash for the unit's range); the verifier re-derives every
+change from the assembled object and finds no other; and the placed bytes of
+the copy, with each `func_<address>` resolved to the address in its name,
+equal the linked image that `link_game_data.py` compared with the ROM. That
+last check is what stops a wrong entry: an entry at another label than the
+ROM's has a name the image contradicts. It covers every relocated word of the
+tables, including the pointers to routines of other units, and the one plain
+word. If a step fails the unit keeps the assembled object as its candidate and
+`comparison_copy_errors` in `validation.json` gives the reason. Compiled
+objects are not affected: these rules apply only to a layout marked
+`assembled`, which `canonical_game_candidates` sets for the units of
+`GAME_ASSEMBLY_DATA` alone. Completion is not changed.
+
+The unit must be the one `prepare_candidates` and `group_units` produce for a
+listed source: a GAME `external_payload` unit whose candidate is the build's
+object and whose source is the listed `.c` scaffold beside the `.s` file. Each
+of its data ranges must be a whole `.data` or `.rodata`, one range per
+section. A data unit of a listed source that is anything else (another `kind`
+or `candidate_origin`, a source that still names the `.s` file, a missing
+file or candidate) gets no copy of any kind, and `comparison_copy_errors`
+says which condition failed; it does not silently keep its raw candidate.
+The file's routine, an original-assembly unit under the same source with no
+data ranges, is not a data unit and is passed over. An assembled unit takes
+this path whether or not it is marked complete; the path of completed
+compiled owners never applies to it.
 
 Completion and native matching are independent measures. Generation passes the
 verified eligibility through `metadata.complete` to stock objdiff, which computes
@@ -776,8 +862,10 @@ entry 146 pair 21 (43,817 bytes) in the same linker objects, and, since the ruli
 of 2026-12-23, their 590- and 145-byte tails of stored frames the game does not
 fetch. The unrouted clip 82/0 (1,344 bytes) is rebuilt under the ruling of
 2026-12-24 with a data-derived header variant pinned to it. The unrouted clip
-83/18 (736 bytes) stays uncredited: the descriptor consumer does not parse it to
-its stored extent.
+83/18 (736 bytes) is rebuilt under a second ruling of 2026-12-24 with a five-bit
+root Z width pinned to it; the one header bit whose meaning cannot be recovered
+is named unknown in its source. All three objects are then complete, and
+`assets/storage/bank02/unreconstructed` no longer exists.
 
 
 ### MP3 decoder tables

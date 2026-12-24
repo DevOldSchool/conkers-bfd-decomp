@@ -306,7 +306,7 @@ typedef struct LightJoint {
     u8 eventCallback;       // row of D_8008B374 with callbackSet 0x10
 } LightJoint;
 
-LightEffect *func_15160A58(struct127 *arg0, u8 arg1, void *arg2, u8 arg3, s16 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s8 argB, s32 argC, u8 argD, u8 argE, s32 argF) {
+LightEffect *func_15160A58(struct127 *arg0, u8 arg1, const void *arg2, u8 arg3, s16 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s8 argB, s32 argC, u8 argD, u8 argE, s32 argF) {
     LightEffect *v0;
     struct {
         s32 position[3];
@@ -326,7 +326,7 @@ LightEffect *func_15160A58(struct127 *arg0, u8 arg1, void *arg2, u8 arg3, s16 ar
     s.payload.actor = arg0;
     s.payload.uniqueId = arg0->unique_id;
     s.payload.joint = arg1;
-    s.payload.offset = *(Vec3f *) arg2;
+    s.payload.offset = *(const Vec3f *) arg2;
     s.position[0] = 0;
     s.position[1] = 0;
     s.position[2] = 0;
