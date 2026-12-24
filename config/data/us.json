@@ -2348,7 +2348,7 @@
         }
       },
       {
-        "address": "0x80095B78",
+        "address": "0x80095B60",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -2838,7 +2838,17 @@
         }
       },
       {
-        "address": "0x80098918",
+        "address": "0x80098860",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_6A3D0.c",
+            "src/done/game/game_6A3D0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80098890",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -2956,7 +2966,17 @@
         }
       },
       {
-        "address": "0x800991A8",
+        "address": "0x800990C0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_800990C0.c",
+            "src/done/game/data/game_data_800990C0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80099140",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -3236,7 +3256,7 @@
         }
       },
       {
-        "address": "0x8009A13C",
+        "address": "0x8009A120",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -3516,7 +3536,7 @@
         }
       },
       {
-        "address": "0x8009DD04",
+        "address": "0x8009DC90",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -3526,7 +3546,7 @@
         }
       },
       {
-        "address": "0x8009DEC0",
+        "address": "0x8009DEB0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -3666,7 +3686,7 @@
         }
       },
       {
-        "address": "0x8009F774",
+        "address": "0x8009F760",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -3676,7 +3696,7 @@
         }
       },
       {
-        "address": "0x8009F7B8",
+        "address": "0x8009F790",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -3686,7 +3706,7 @@
         }
       },
       {
-        "address": "0x8009F820",
+        "address": "0x8009F810",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -3696,7 +3716,7 @@
         }
       },
       {
-        "address": "0x8009F870",
+        "address": "0x8009F860",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -3776,7 +3796,7 @@
         }
       },
       {
-        "address": "0x8009FD54",
+        "address": "0x8009FD30",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -3846,7 +3866,7 @@
         }
       },
       {
-        "address": "0x800A0110",
+        "address": "0x800A0100",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -3896,7 +3916,7 @@
         }
       },
       {
-        "address": "0x800A03AC",
+        "address": "0x800A0340",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4016,7 +4036,7 @@
         }
       },
       {
-        "address": "0x800A07FC",
+        "address": "0x800A07F0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4026,7 +4046,7 @@
         }
       },
       {
-        "address": "0x800A0820",
+        "address": "0x800A0810",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4076,7 +4096,7 @@
         }
       },
       {
-        "address": "0x800A09E8",
+        "address": "0x800A09C0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4086,7 +4106,7 @@
         }
       },
       {
-        "address": "0x800A0A3C",
+        "address": "0x800A0A30",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4176,7 +4196,7 @@
         }
       },
       {
-        "address": "0x800A1014",
+        "address": "0x800A0FE0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4216,7 +4236,17 @@
         }
       },
       {
-        "address": "0x800A12F8",
+        "address": "0x800A1290",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_800A1290.c",
+            "src/done/game/data/game_data_800A1290.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A12F0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4306,7 +4336,7 @@
         }
       },
       {
-        "address": "0x800A1814",
+        "address": "0x800A15F0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4356,7 +4386,7 @@
         }
       },
       {
-        "address": "0x800A1968",
+        "address": "0x800A1950",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4386,7 +4416,17 @@
         }
       },
       {
-        "address": "0x800A1B3C",
+        "address": "0x800A1AB0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_1227F0.c",
+            "src/done/game/game_1227F0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A1B00",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4406,7 +4446,7 @@
         }
       },
       {
-        "address": "0x800A1B98",
+        "address": "0x800A1B80",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4446,6 +4486,16 @@
         }
       },
       {
+        "address": "0x800A1D30",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_800A1D30.c",
+            "src/done/game/data/game_data_800A1D30.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A1D60",
         "section": ".rodata",
         "owner": {
@@ -4466,7 +4516,7 @@
         }
       },
       {
-        "address": "0x800A1F14",
+        "address": "0x800A1EE0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4486,7 +4536,7 @@
         }
       },
       {
-        "address": "0x800A1F94",
+        "address": "0x800A1F70",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4496,7 +4546,7 @@
         }
       },
       {
-        "address": "0x800A1FEC",
+        "address": "0x800A1FB0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4506,7 +4556,7 @@
         }
       },
       {
-        "address": "0x800A2030",
+        "address": "0x800A2000",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4526,7 +4576,7 @@
         }
       },
       {
-        "address": "0x800A2170",
+        "address": "0x800A2130",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4586,7 +4636,7 @@
         }
       },
       {
-        "address": "0x800A2358",
+        "address": "0x800A2350",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4596,7 +4646,7 @@
         }
       },
       {
-        "address": "0x800A23AC",
+        "address": "0x800A2380",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -4616,7 +4666,7 @@
         }
       },
       {
-        "address": "0x800A2438",
+        "address": "0x800A2430",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5026,7 +5076,7 @@
         }
       },
       {
-        "address": "0x800A37FC",
+        "address": "0x800A37F0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5036,7 +5086,7 @@
         }
       },
       {
-        "address": "0x800A3868",
+        "address": "0x800A3860",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5156,7 +5206,7 @@
         }
       },
       {
-        "address": "0x800A5184",
+        "address": "0x800A4AA0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5286,7 +5336,17 @@
         }
       },
       {
-        "address": "0x800A5FF0",
+        "address": "0x800A5E60",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_800A5E60.c",
+            "src/done/game/data/game_data_800A5E60.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A5FE0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5326,7 +5386,7 @@
         }
       },
       {
-        "address": "0x800A63A0",
+        "address": "0x800A6200",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5366,7 +5426,7 @@
         }
       },
       {
-        "address": "0x800A6674",
+        "address": "0x800A6540",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5376,7 +5436,7 @@
         }
       },
       {
-        "address": "0x800A6A18",
+        "address": "0x800A6690",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5436,7 +5496,7 @@
         }
       },
       {
-        "address": "0x800A6E84",
+        "address": "0x800A6E00",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5456,7 +5516,7 @@
         }
       },
       {
-        "address": "0x800A7000",
+        "address": "0x800A6FD0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5536,7 +5596,17 @@
         }
       },
       {
-        "address": "0x800A7280",
+        "address": "0x800A7250",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_1AB530.c",
+            "src/done/game/game_1AB530.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A7260",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5546,7 +5616,7 @@
         }
       },
       {
-        "address": "0x800A72F0",
+        "address": "0x800A72D0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5566,7 +5636,7 @@
         }
       },
       {
-        "address": "0x800A7398",
+        "address": "0x800A7390",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5706,7 +5776,7 @@
         }
       },
       {
-        "address": "0x800A8258",
+        "address": "0x800A8210",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5946,7 +6016,7 @@
         }
       },
       {
-        "address": "0x800AA418",
+        "address": "0x800AA400",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5966,7 +6036,7 @@
         }
       },
       {
-        "address": "0x800AA470",
+        "address": "0x800AA460",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5976,7 +6046,7 @@
         }
       },
       {
-        "address": "0x800AA4C8",
+        "address": "0x800AA490",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -6046,7 +6116,7 @@
         }
       },
       {
-        "address": "0x800AA8DC",
+        "address": "0x800AA8B0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -6206,7 +6276,7 @@
         }
       },
       {
-        "address": "0x800AAFB4",
+        "address": "0x800AAEE0",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -6276,7 +6346,7 @@
         }
       },
       {
-        "address": "0x800AB25C",
+        "address": "0x800AB250",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -6306,7 +6376,27 @@
         }
       },
       {
-        "address": "0x800AB43C",
+        "address": "0x800AB300",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_205C90.c",
+            "src/done/game/game_205C90.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800AB310",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_800AB310.c",
+            "src/done/game/data/game_data_800AB310.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800AB320",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -6326,7 +6416,7 @@
         }
       },
       {
-        "address": "0x800AB558",
+        "address": "0x800AB550",
         "section": ".rodata",
         "owner": {
           "sources": [

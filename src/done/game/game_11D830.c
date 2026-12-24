@@ -613,8 +613,6 @@ void func_150F1684(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-typedef union { u16 word; u8 bytes[2]; } Game11D830Flags;
-extern Game11D830Flags D_800A1810;
 
 void func_150F16DC(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
     f32 position[3];

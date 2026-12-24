@@ -6,6 +6,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
+/* The score text of func_151D6BFC, which copies its four bytes as one word, then the money format func_151D7000 (game_204310) prints.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800AB250[4] = "500";
+const u8 D_800AB254[5] = "$ %d";
+
 extern void func_150D6730(s32 arg0, u8 arg1, s32 arg2);
 
 void func_151D6970(s32 arg0, s32 arg1) {
@@ -208,7 +214,7 @@ void func_151D6BFC(struct127 *arg0, u8 arg1, s32 arg2) {
         s32 amount;
 
         work.payload.owner = arg0;
-        work.variant = D_800AB250;
+        work.variant = *(s32 *)D_800AB250;
         work.payload.mode = arg0->unique_id;
         work.payload.fieldC = 8;
         work.payload.fieldE = 0x1F;

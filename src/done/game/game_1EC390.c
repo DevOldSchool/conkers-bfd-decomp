@@ -276,12 +276,6 @@ void *func_10022EC0(void *, const void *, u32);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 f32 func_15047D60(f32);
 
-typedef struct Game1EC390Kinds {
-    s32 values[10];
-} Game1EC390Kinds;
-
-extern Game1EC390Kinds D_800AA8B4;
-
 void func_151BF340(u8 arg0, s32 arg1) {
     Game1EC390Animation animation;
     s32 count;

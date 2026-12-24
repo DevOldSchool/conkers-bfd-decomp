@@ -7,13 +7,26 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_owner_chain_resource_emitters.md
  */
 
+typedef struct { s32 values[4]; } GameF15D0Choices;
+
+/* Four ids, probably textures, one of which func_150C4120 picks at random, then the points and joints along which the emitter of func_150C44A4 moves: three points with their joint numbers, then four points with the joint argument each passes to func_1514654C.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const GameF15D0Choices D_800A0340 = { { 96, 97, 98, 99 } };
+const Vec3f D_800A0350[3] = { { 0.0f, 16.0f, 0.0f }, { 0.0f, 16.0f, 0.0f }, { 0.0f, 13.0f, 0.0f } };
+const u8 D_800A0374[3] = { 1, 2, 3 };
+const Vec3f D_800A0378[4] = {
+    { 0.0f, 37.447796f, 32.766823f },
+    { 0.0f, 31.686598f, 29.166073f },
+    { 0.0f, 34.567196f, 30.966448f },
+    { 0.0f, 29.109827f, 25.313755f },
+};
+const u8 D_800A03A8[4] = { 1, 2, 3, 4 };
+
 void func_150C4AD8(void *arg0);
 
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
-
-typedef struct { s32 values[4]; } GameF15D0Choices;
-extern GameF15D0Choices D_800A0340;
 
 typedef struct {
     u8 *owner;

@@ -7,6 +7,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_audio_owner_emitters.md
  */
 
+/* Emission rate and its random part in func_150B0D20, by whether the character is large.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_8009F860[2] = { 1.0f, 1.2590001f };
+const f32 D_8009F868[2] = { 0.0f, 1.079f };
+
 f32 func_150ADA68();                                /* extern */
 
 void func_150B0A60(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4, s16 *arg5) {

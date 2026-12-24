@@ -7,6 +7,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_emission_descriptor_groups.md
  */
 
+/* Five red, green and blue colours; func_15152ABC picks one at random for a particle.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800A5FE0[15] = { 222, 162, 42, 56, 136, 204, 151, 193, 42, 189, 36, 9, 176, 170, 142 };
+
 f32 func_15144A74(Vec3f *, Vec3f *);                  /* extern */
 s32 func_15144E80(void *, void *, void *, void *);  /* extern */
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);      /* extern */

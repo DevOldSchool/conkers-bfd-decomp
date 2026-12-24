@@ -753,6 +753,15 @@ void func_150D49C0(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
+
+/* Four texture ids picked at random, and two points on a model that func_150D4AE0 transforms.
+ * Defined at the top of the file, D_800A09C0 changes the code of func_150D4300.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s32 D_800A09C0[4] = { 96, 97, 98, 99 };
+const Vec3f D_800A09D0 = { -151.7874f, -23.267801f, -20.8778f };
+const Vec3f D_800A09DC = { -283.44f, -23.267801f, -20.8778f };
+
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 
 s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3) {

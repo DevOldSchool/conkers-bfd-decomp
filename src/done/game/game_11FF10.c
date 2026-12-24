@@ -7,6 +7,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
+/* Two joint-space points of the effect of func_150F2D14: where it starts, and a second point that gives its direction. func_150F3214 also reads the first.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800A1950 = { 0.0f, 24.0f, 11.0f };
+const Vec3f D_800A195C = { 0.0f, 71.0f, 9.0f };
+
 void func_10010630(u16, void *, s32, s16, u16);
 void func_15060F28(u8 *, s32);
 void func_1507CD64(void *, s32);
@@ -193,8 +199,8 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                     f32 *dsts[2];
                     Vec3f dir;
 
-                    srcs[0] = &D_800A1950;
-                    srcs[1] = &D_800A195C;
+                    srcs[0] = &D_800A1950.x;
+                    srcs[1] = &D_800A195C.x;
                     dsts[0] = &spawn.position1C.x;
                     dsts[1] = &dir.x;
                     func_15145EA4(srcs, dsts, target->field1D4 + 0x3C0, 2);
@@ -265,7 +271,7 @@ s32 func_150F3214(u8 *owner) {
         *(s32 *)(link + 0x1D4) == 0) {
         return 0;
     }
-    func_15143134(&D_800A1950, (f32 *)(owner + 0x34), (s32)((u32)*(s32 *)(link + 0x1D4) + 0x3C0U));
+    func_15143134(&D_800A1950.x, (f32 *)(owner + 0x34), (s32)((u32)*(s32 *)(link + 0x1D4) + 0x3C0U));
     scale = *(f32 *)(slot + 0x10) * sqrtf(*(f32 *)(slot + 8));
     *(f32 *)(owner + 0x30) = scale;
     *(f32 *)(owner + 0x2C) = scale;

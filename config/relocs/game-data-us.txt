@@ -35,3 +35,8 @@ rom:0x206EB0 vram:0x8008F8A0 value:0x15161700 reloc:MIPS_NONE symbol:func_151617
 // func_151E6C1C reads as bytes. The value lies in the GAME code in the same
 // way.
 rom:0x20759C vram:0x8008FF8C value:0x15161718 reloc:MIPS_NONE symbol:func_15161718
+
+// D_80098874 of game_6A3D0: u8[3] holding the model numbers 21, 24 and 30, and
+// one padding byte; func_1503D510 and func_1503D5F0 read the list as bytes
+// through D_80084410. The value lies in the GAME code in the same way.
+rom:0x20FE84 vram:0x80098874 value:0x15181E00 reloc:MIPS_NONE symbol:func_15181E00

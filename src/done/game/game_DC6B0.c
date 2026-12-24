@@ -7,6 +7,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
+/* The five model ids and their size factors that func_150B0348 gives to func_15152190, which picks one pair at random for each particle.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s32 D_8009F790[5] = { 6, 6, 6, 82, 82 };
+const f32 D_8009F7A4[5] = { 0.2f, 0.2f, 0.2f, 0.2f, 0.2f };
+
 s32 func_1505D024(void *, s32, u16, s32);
 
 void func_150AF200(s32 arg0, s32 arg1) {

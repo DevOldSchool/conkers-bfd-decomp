@@ -7,6 +7,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_slot_view_controller_groups.md
  */
 
+/* One effect kind: func_151D8DB4 passes the list and its length, 1, to func_15169260.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s32 D_800AB300[1] = { 63 };
+
 s32 func_151D87E0(u8 arg0) {
     u8 i;
 
@@ -160,7 +165,7 @@ void func_151D8D5C(void *arg0, s32 arg1, u8 arg2) {
 void func_15169260(void *arg0, s32 arg1, s32 arg2, u8 arg3);
 
 void func_151D8DB4(s32 arg0, u8 arg1) {
-    func_15169260(&D_800AB300, 1, arg0, arg1);
+    func_15169260(D_800AB300, 1, arg0, arg1);
 }
 void func_151D8DB4(s32 arg0, u8 arg1);
 

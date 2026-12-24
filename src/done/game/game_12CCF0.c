@@ -7,6 +7,19 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dispatch_position_groups.md
  */
 
+typedef struct Game12CCF0Colors {
+    s32 value[4];
+} Game12CCF0Colors;
+
+/* Two pairs of points on model joint 9 (D_80088BB0) and the four texture ids of the sparks at the beam's start. Only func_150714E8 (game_981E0) reads the second pair.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800A2130 = { 10.0f, -121.0f, 81.0f };
+const Vec3f D_800A213C = { 10.0f, -155.0f, 99.0f };
+const Vec3f D_800A2148 = { -1.0f, -38.0f, 38.0f };
+const Vec3f D_800A2154 = { -26.0f, -23.0f, 51.0f };
+const Game12CCF0Colors D_800A2160 = { { 96, 97, 98, 99 } };
+
 typedef struct Game12CCF0State {
     u8 pad0[0x1D4];
     s32 field1D4;
@@ -48,7 +61,7 @@ void func_150FF840(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
         motion[0] = (func_150ADA68() * 220.0f + 320.0f) * 0.1f;
         random1 = func_150ADA20();
         random2 = func_150ADA20();
-        func_15102B38((s32)arg0, D_80088BB0, (s32)&D_800A2130, (s32)D_800A213C,
+        func_15102B38((s32)arg0, D_80088BB0, (s32)&D_800A2130, (s32)&D_800A213C,
                      motion, random1 % 3U + 4, (random2 & 127) + 128,
                      func_150ADA68() * 450.0f + 780.0f, (s32)&position,
                      255, 0, -1, arg3, arg4);
@@ -160,13 +173,8 @@ typedef struct Game12CCF0Particle {
     u8 pad67;
 } Game12CCF0Particle;
 
-typedef struct Game12CCF0Colors {
-    s32 value[4];
-} Game12CCF0Colors;
-
 void func_15143794(s16, s16, f32, void *);
 void func_15145974(void *, f32 *, f32 *);
-extern Game12CCF0Colors D_800A2160;
 
 void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 arg3) {
     u32 random1;

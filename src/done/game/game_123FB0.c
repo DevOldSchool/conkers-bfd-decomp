@@ -7,6 +7,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
+/* The two ends of the line that func_150F6B00 projects the actor's position on.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800A1B80[3] = { 0.0f, 98.0f, -5530.0f };
+const f32 D_800A1B8C[3] = { 0.0f, 98.0f, 1198.0f };
+
 typedef struct {
     u8 pad0[0x1CA];
     u8 enabled;

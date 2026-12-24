@@ -7,6 +7,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_buffer_stream_families.md
  */
 
+/* The point in the object's own space that func_150CE200 projects to place the screen warp.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800A07F0[3] = { 0.0f, -49.0f, -2.0f };
+
 void *func_10022EC0(void *, const void *, u32);
 
 typedef struct ColourFramebufferPayload {

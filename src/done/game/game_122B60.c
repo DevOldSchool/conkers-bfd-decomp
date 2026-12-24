@@ -7,6 +7,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
+/* Joint-space points of effects attached to an actor: the start and end of the particle stream of func_150F5C98, the two points func_150F6178 passes for its linked effects, and the light and spark origin of game_123960.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800A1B00 = { 0.0f, 0.0f, 14.0f };
+const Vec3f D_800A1B0C = { 0.0f, 0.0f, 78.0f };
+const Vec3f D_800A1B18 = { 0.0f, -55.0f, 0.0f };
+const Vec3f D_800A1B24 = { 0.0f, -115.0f, 0.0f };
+const f32 D_800A1B30[3] = { 0.0f, 465.0f, -102.0f };
+
 void func_150F631C(u8 *arg0);
 void *func_10022EC0(void *, const void *, u32);
 
@@ -214,8 +223,8 @@ void func_150F5C98(TimedEffect *arg0) {
             packet.colors[4] = 0xB4;
             packet.colors[5] = 0xB4;
             packet.colors[6] = 0xB4;
-            sources[0] = D_800A1B00;
-            sources[1] = D_800A1B0C;
+            sources[0] = (u8 *)&D_800A1B00;
+            sources[1] = (u8 *)&D_800A1B0C;
             targets[0] = &start;
             targets[1] = &end;
             func_15145EA4((s32 *)sources, (s32 *)targets, *(s32 *)(actor + 0x1D4) + 0x140, 2);
@@ -313,8 +322,8 @@ void func_150F6178(TimedEffect *arg0) {
         return;
     }
     if (*(s32 *)(actor + 0x1D4) != 0 && !(*(s32 *)(actor + 0x94) & 2)) {
-        source[0] = D_800A1B18;
-        source[1] = D_800A1B24;
+        source[0] = (u8 *)&D_800A1B18;
+        source[1] = (u8 *)&D_800A1B24;
         target[0] = vector0;
         target[1] = vector1;
         func_15145EA4((s32 *)source, (s32 *)target, *(s32 *)(actor + 0x1D4), 2);

@@ -90,7 +90,7 @@ void func_15194320(void *arg0, Game1C1150Event *arg1, s32 arg2) {
         case 2:
         case 3:
         case 4:
-            func_1518D1C0(arg1, 0xA, 0, 1, 0xFF, 1, &D_800A8210);
+            func_1518D1C0(arg1, 0xA, 0, 1, 0xFF, 1, "effects_impact_lavaboulder");
             break;
     }
 }
@@ -102,7 +102,7 @@ void func_15194394(void *arg0, Game1C1150Event *arg1, s32 arg2) {
         case 2:
         case 3:
         case 4:
-            func_1518D1C0(arg1, 0xC, 0, 1, 0xFF, 1, &D_800A822C);
+            func_1518D1C0(arg1, 0xC, 0, 1, 0xFF, 1, "effects_impact_fireimp");
             break;
     }
 }
@@ -493,7 +493,7 @@ void func_15194DC8(s32 arg0, s32 arg1, s32 arg2) {
     if (D_800BE616 != 0) {
         func_15194DA4(arg0, arg1, arg2);
     } else {
-        func_1518D1C0((Game1C1150Event *)arg1, 0xB, 0, 1, 0xFF, 1, &D_800A8244);
+        func_1518D1C0((Game1C1150Event *)arg1, 0xB, 0, 1, 0xFF, 1, "effects_impact_lava");
     }
     func_1504715C(sp2C, (void *)arg1);
     func_1514B364((f32 *)((u8 *)arg1 + 0x14), sp2C, 0xFF, 1);

@@ -16,6 +16,19 @@
  * This source unit is fully implemented.
  */
 
+/* Positions of the six pieces of the health display (func_150900F0), then the display's hidden and shown positions, x, y, z each.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s16 D_8009DC90[6][3] = {
+    { -83, 0, -166 },
+    { 83, 0, -166 },
+    { -83, 0, 0 },
+    { 83, 0, 0 },
+    { -83, 0, 166 },
+    { 83, 0, 166 },
+};
+const s16 D_8009DCB4[6] = { -1500, 580, -1668, -600, 580, -1668 };
+
 void func_1508F060(void) {
     s32 i;
 
@@ -858,14 +871,14 @@ void func_150916B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         } else {
             shift = 0;
         }
-        func_15042D94(arg0 - shift - 8, arg1, arg3, D_8009DCC0, minutes);
+        func_15042D94(arg0 - shift - 8, arg1, arg3, "%d", minutes);
         rem = seconds % 60;
-        func_15042D94(arg0, arg1, arg3, D_8009DCC4, rem);
-        func_15042D94(arg0 + 0x10, arg1, arg3, D_8009DCCC, hundredths);
+        func_15042D94(arg0, arg1, arg3, ":%02d", rem);
+        func_15042D94(arg0 + 0x10, arg1, arg3, ":%02d", hundredths);
     } else {
-        func_15042D94(arg0 - 8, arg1, arg3, D_8009DCD4);
-        func_15042D94(arg0, arg1, arg3, D_8009DCD8);
-        func_15042D94(arg0 + 0x10, arg1, arg3, D_8009DCE0);
+        func_15042D94(arg0 - 8, arg1, arg3, "--");
+        func_15042D94(arg0, arg1, arg3, ": --");
+        func_15042D94(arg0 + 0x10, arg1, arg3, ": --");
     }
 }
 
@@ -980,14 +993,14 @@ Gfx *func_150918EC(Gfx *dl) {
                     if (D_8008FE1C != 1.0f) {
                         x -= 8;
                     }
-                    func_15042D94(x, top, 0x41, D_8009DCE8, D_8008FDD4->scores[i]);
+                    func_15042D94(x, top, 0x41, "%d", D_8008FDD4->scores[i]);
                 }
                 if (D_8008FDC0 & 0x800) {
                     x = (width >> 1) + left + 0x10;
                     if (D_8008FE1C != 1.0f) {
                         x += 0x10;
                     }
-                    func_15042D94(x, top, 0x41, D_8009DCEC, D_800E0BD8[D_800E0AC0[i] + 8]);
+                    func_15042D94(x, top, 0x41, "(%s)", D_800E0BD8[D_800E0AC0[i] + 8]);
                 }
             }
         }
@@ -1291,8 +1304,8 @@ Gfx *func_150918EC(Gfx *dl) {
             x = (s32)D_800BE628[i].left + (width >> 1);
             lap = D_800872A0[i].lap + 1;
             if (lap <= total) {
-                func_15042D94(x, y, 0xC1, D_8009DCF4, D_800E0BD8[D_800E0AC0[i] + 8]);
-                func_15042D94((s32)D_800BE628[i].left + 0x1D, y + 0xE, 0xC1, D_8009DCF8, lap, total);
+                func_15042D94(x, y, 0xC1, "%s", D_800E0BD8[D_800E0AC0[i] + 8]);
+                func_15042D94((s32)D_800BE628[i].left + 0x1D, y + 0xE, 0xC1, "lap %d/%d", lap, total);
                 func_150916B4(x, (s32)D_800BE628[i].bottom - 0xC, D_800872A0[i].elapsed, 0xC0);
             }
         }

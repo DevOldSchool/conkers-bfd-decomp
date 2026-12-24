@@ -8,6 +8,17 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
  */
 
+/* Five lists of model numbers that share one route, which func_1503D510 and func_1503D5F0 reach through
+ * D_80084410, and the length of each list.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_80098860[20] = { 0, 1, 2, 3, 4, 59, 130, 136, 144, 150, 152, 156, 157, 159, 160, 176, 177, 178, 117, 180 };
+const u8 D_80098874[3] = { 21, 24, 30 };
+const u8 D_80098878[2] = { 58, 61 };
+const u8 D_8009887C[5] = { 90, 116, 116, 95, 141 };
+const u8 D_80098884[4] = { 5, 173, 174, 175 };
+const u8 D_80098888[5] = { 20, 3, 2, 5, 4 };
+
 s32 *func_1502B6BC(u32 *, s32, s32, s32, ...);
 void func_1503D368(s8 *, s32);
 s32 func_150028BC(s32);
@@ -474,4 +485,4 @@ void func_1503DD1C(s32 arg0) {
  * unit's .rodata whose length is the matching entry of D_80098888.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u8 *D_80084410[] = { D_80098860, D_80098874, D_80098878, D_8009887C, D_80098884 };
+const u8 *D_80084410[] = { D_80098860, D_80098874, D_80098878, D_8009887C, D_80098884 };

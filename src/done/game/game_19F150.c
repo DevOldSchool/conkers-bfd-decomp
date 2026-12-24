@@ -11,6 +11,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_animated_emission_controllers.md
  */
 
+/* Texture coordinates of the four corners of a decal quad, one table per texture size (64, 32 and 16 texels). func_151725FC picks one, rotates it and writes it to the vertices.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s16 D_800A6FD0[4][2] = { { 2048, 0 }, { 0, 0 }, { 0, 2048 }, { 2048, 2048 } };
+const s16 D_800A6FE0[4][2] = { { 1024, 0 }, { 0, 0 }, { 0, 1024 }, { 1024, 1024 } };
+const s16 D_800A6FF0[4][2] = { { 512, 0 }, { 0, 0 }, { 0, 512 }, { 512, 512 } };
+
 typedef struct Game19F150Object {
     u8 pad0[0x10];
     Vtx unk_10[4];
@@ -289,7 +296,7 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
     f32 yawDelta;
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x9C that no instruction touches; without this local the frame is 0xA0 not 0xA8 (score 169); other named temps (maxSqB) also score 0
     f32 maxLenSq;
-    s16 (*uvTable)[2];
+    const s16 (*uvTable)[2];
     f32 lenA;
     f32 lenB;
     f32 minSq;

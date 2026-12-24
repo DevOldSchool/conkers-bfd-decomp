@@ -7,6 +7,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_actor_classification_emitter.md
  */
 
+/* The kind and scale factor of the one particle type that game_115F30 emits: func_150E93DC picks the entry with
+ * random % 1. This unit does not read them.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800A12F0[1] = { 7 };
+const f32 D_800A12F4[1] = { 0.1f };
+
 typedef struct Game113D60Emission {
     f32 x, y, amplitudeX, amplitudeY;
     f32 phaseX, phaseY, speedX, speedY;
