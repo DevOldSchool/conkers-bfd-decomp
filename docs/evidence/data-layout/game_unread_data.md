@@ -84,3 +84,25 @@ Both were listed as unread before this review.
 skip index 0. The zeros there are the end padding of `game_5D2C0` and
 `game_FB600`. `config/relocs/game-us.txt` names the tables and their bias, so the
 [padding check](../../objdiff.md#object-padding) reads them as table references.
+
+## State with the other changes of 2026-12-25
+
+Measured at `2df44eef`, where this change stands together with the last three float
+literals, the typed members of five functions, the proven assembly markers,
+[flat 1692](us_texture_row_pitch.md#flat-1692-ruling-of-2026-12-25) and the review fixes.
+The commit after it changes only this section.
+
+| Check | Result |
+| --- | --- |
+| US ROM build and `./conker build --all --assets` | both images equal the ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) |
+| GAME build | equal to the ROM |
+| `verify-batch --full-tests`, 713 functions of 34 changed sources | `BATCH_COMPLETE`; 4,338 tests run, 44 skipped, none failed |
+| `./conker rules` | 5,337 of 5,415 matched functions pass, 78 are `MATCH-PENDING` |
+| `./conker objdiff report` | no compile error; code 100%; Data matched 65,118,306 of 65,120,512, up 2,106 from main `f57c1de1` |
+
+2,206 bytes stay open: 612 bytes of GAME data and 1,594 bytes of
+[stored assets](us_unreconstructed_storage.md#ruling-of-2026-12-25-maintainer-flat-1692).
+Of the GAME bytes 608 are zeros: the four zero blocks and padding the report cannot
+prove. The other four are the word `0x800AAAD8` (`3DCCCCCD`, `0.1f`). No code reads it; it
+stands among the literals of `func_151C577C` in `game_1F2730`, and no C form tried makes
+the compiler emit it ([record](game_rodata_literal_sub_pools.md)).
