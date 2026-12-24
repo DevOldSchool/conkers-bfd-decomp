@@ -1852,7 +1852,6 @@ extern const u8 D_800A2D04[7][3];
 extern f32 D_800A2F60;
 extern const u8 D_800A2F70[17];
 extern const Game1483E0SoundSet D_800A2F84;
-extern f32 D_800A3430;
 extern f32 D_800A3440;
 extern f32 D_800A3444;
 extern f32 D_800A3448;

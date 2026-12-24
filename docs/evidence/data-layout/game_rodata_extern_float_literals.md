@@ -168,7 +168,6 @@ These float-only units keep their `extern` declarations:
 - `game_C1D70`: the literal form changes instructions.
 - `game_FB060`: the literal form changes instructions.
 - `game_FC410`: the literal form changes the code size.
-- `game_14EE80`: needs a split layout.
 - `game_14F580`: needs a split layout.
 
 One unit that stood in this list was converted on 2026-12-24, when its word was
@@ -435,3 +434,9 @@ check: one reader per word, in function order, after the two words the unit owne
 owned words and the new ones, and both runs start on a 16-byte address, so the unit holds two original objects;
 its placement became a split layout of two literal ranges and no boundary is changed
 ([placements](game_rodata_literal_sub_pools.md)).
+
+`game_14EE80` left the list above on 2026-12-24. Its word `0x800A3430` (`0.017453292f`) is a literal of its only
+reader `func_15121C00`, the function after `func_151219D0`, whose two words the unit owned (`0x800A3420`); the
+function's code is unchanged. Eight zero bytes stand between the owned words and the new one, which starts on a
+16-byte address, so the unit holds two original objects; its placement became a split layout of two literal
+ranges and no boundary is changed ([record](game_14ee80_float_constants.md)).
