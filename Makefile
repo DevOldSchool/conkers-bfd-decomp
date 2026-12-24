@@ -76,7 +76,7 @@ endif
 PROFILE_INPUTS := $(patsubst dep=%,%,$(filter dep=%,$(PROFILE_ASSETS)))
 FONT_BINS := $(patsubst font=%,%,$(filter font=%,$(PROFILE_ASSETS)))
 AUDIO_BANK_BINS := $(patsubst audio=%,%,$(filter audio=%,$(PROFILE_ASSETS)))
-SOUND_BANK_BINS := $(filter assets/audio/bank17/sound_bank_control_rzip.bin assets/audio/bank17/sound-bank/regions/%.bin,$(AUDIO_BANK_BINS))
+SOUND_BANK_BINS := $(filter assets/audio/bank17/sound_bank_control_rzip.bin assets/audio/bank17/sound-bank/regions/%.bin assets/audio/bank17/sound-bank/marker-lists/%.bin,$(AUDIO_BANK_BINS))
 ADPCM_BINS := $(filter assets/audio/bank17/samples/%.bin,$(AUDIO_BANK_BINS))
 SEQUENCE_BINS := $(filter-out assets/audio/bank17/sequences/index.bin assets/audio/bank17/sequences/padding/%.bin,$(filter assets/audio/bank17/sequences/%.bin,$(AUDIO_BANK_BINS)))
 MP3_TABLE_BINS := $(filter assets/audio/bank17/mp3_huffman_offsets.bin assets/audio/bank17/mp3_lookup.bin assets/audio/bank17/mp3_huffman.bin,$(AUDIO_BANK_BINS))
@@ -102,14 +102,6 @@ C_SRCS := $(shell python3 scripts/list_integrated_sources.py --overlay main --pr
 endif
 C_OBJS := $(patsubst src/%.c,$(BUILD_DIR)/src/%.o,$(C_SRCS))
 # Reviewed main tables and literal pools are external to their text units.
-PROFILE_MAIN_RODATA_SECTIONS_us := $(if $(filter $(BUILD_DIR)/src/done/main/init_2E50.o,$(C_OBJS)),.main_rodata_init_2e50) $(if $(filter $(BUILD_DIR)/src/done/main/init_11FA0.o,$(C_OBJS)),.main_rodata_init_11fa0) $(if $(filter $(BUILD_DIR)/src/done/main/init_49E0.o,$(C_OBJS)),.main_rodata_init_49e0)
-# The maintained assembly objects of main always supply their own data.
-PROFILE_MAIN_RODATA_SECTIONS_us += .main_rodata_asm_6240 .main_rodata_asm_71d0
-PROFILE_MAIN_RODATA_SECTIONS := $(strip $(PROFILE_MAIN_RODATA_SECTIONS_$(PROFILE)))
-PROFILE_MAIN_RODATA_SCRIPT_us := $(if $(PROFILE_MAIN_RODATA_SECTIONS),config/main/us-rodata.ld)
-PROFILE_MAIN_RODATA_SCRIPT := $(PROFILE_MAIN_RODATA_SCRIPT_$(PROFILE))
-PROFILE_MAIN_RODATA_VERIFY_us := $(if $(PROFILE_MAIN_RODATA_SCRIPT),scripts/verify_main_rodata.py)
-PROFILE_MAIN_RODATA_VERIFY := $(PROFILE_MAIN_RODATA_VERIFY_$(PROFILE))
 PROFILE_MAIN_VI_BSS_SCRIPT_us := $(if $(filter $(BUILD_DIR)/src/done/main/init_34E0.o,$(C_OBJS)),config/main/us-vi-bss.ld)
 PROFILE_MAIN_VI_BSS_SCRIPT := $(PROFILE_MAIN_VI_BSS_SCRIPT_$(PROFILE))
 PROFILE_MAIN_VI_BSS_VERIFY := $(if $(PROFILE_MAIN_VI_BSS_SCRIPT),scripts/verify_main_vi_bss.py)
@@ -121,7 +113,7 @@ PROFILE_MAIN_PRIVATE_DATA_SCRIPT := $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT_$(PROFILE
 PROFILE_MAIN_PRIVATE_DATA_VERIFY_us := scripts/main_private_data.py
 PROFILE_MAIN_PRIVATE_DATA_VERIFY := $(PROFILE_MAIN_PRIVATE_DATA_VERIFY_$(PROFILE))
 MAIN_PRIVATE_DATA_SOURCES := $(foreach source,$(C_SRCS),--source $(source))
-LDFLAGS := -m elf32btsmip $(if $(PROFILE_RODATA_SCRIPT),-T $(PROFILE_RODATA_SCRIPT)) $(if $(PROFILE_MAIN_RODATA_SCRIPT),-T $(PROFILE_MAIN_RODATA_SCRIPT)) $(if $(PROFILE_MAIN_VI_BSS_SCRIPT),-T $(PROFILE_MAIN_VI_BSS_SCRIPT)) $(if $(PROFILE_MAIN_SCHED_BSS_SCRIPT),-T $(PROFILE_MAIN_SCHED_BSS_SCRIPT)) $(if $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT),-T $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT)) -T $(ROM_BUILD_DIR)/conker.$(PROFILE).ld
+LDFLAGS := -m elf32btsmip $(if $(PROFILE_RODATA_SCRIPT),-T $(PROFILE_RODATA_SCRIPT)) $(if $(PROFILE_MAIN_VI_BSS_SCRIPT),-T $(PROFILE_MAIN_VI_BSS_SCRIPT)) $(if $(PROFILE_MAIN_SCHED_BSS_SCRIPT),-T $(PROFILE_MAIN_SCHED_BSS_SCRIPT)) $(if $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT),-T $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT)) -T $(ROM_BUILD_DIR)/conker.$(PROFILE).ld
 NORMALIZED_ASM_DIR := $(BUILD_DIR)/normalized-asm
 BOOTSTRAP_SYMBOLS := $(BUILD_DIR)/bootstrap-symbols.ld
 ifeq ($(PROFILE),us)
@@ -395,12 +387,9 @@ prepare-reference:
 build: prepare
 	+$(TIMING) --stage compile-link-verify -- $(MAKE) --no-print-directory raw-build PROFILE=$(PROFILE) ASSETS=$(ASSETS)
 
-raw-build: $(ROM_BUILD_DIR)/$(ROM_NAME) $(PROFILE_RODATA_VERIFY) $(PROFILE_MAIN_RODATA_VERIFY) $(PROFILE_MAIN_VI_BSS_VERIFY) $(PROFILE_MAIN_SCHED_BSS_VERIFY) $(PROFILE_MAIN_PRIVATE_DATA_VERIFY)
+raw-build: $(ROM_BUILD_DIR)/$(ROM_NAME) $(PROFILE_RODATA_VERIFY) $(PROFILE_MAIN_VI_BSS_VERIFY) $(PROFILE_MAIN_SCHED_BSS_VERIFY) $(PROFILE_MAIN_PRIVATE_DATA_VERIFY)
 ifneq ($(PROFILE_RODATA_VERIFY),)
 	python3 $(PROFILE_RODATA_VERIFY) "$(ROM_BUILD_DIR)/conker.$(PROFILE).elf"
-endif
-ifneq ($(PROFILE_MAIN_RODATA_VERIFY),)
-	python3 $(PROFILE_MAIN_RODATA_VERIFY) "$(ROM_BUILD_DIR)/conker.$(PROFILE).elf" $(foreach section,$(PROFILE_MAIN_RODATA_SECTIONS),--require $(section))
 endif
 ifneq ($(PROFILE_MAIN_VI_BSS_VERIFY),)
 	python3 $(PROFILE_MAIN_VI_BSS_VERIFY) "$(ROM_BUILD_DIR)/conker.$(PROFILE).elf"
@@ -430,7 +419,7 @@ main-private-data-refresh:
 build/us/main-private-data.ld: config/main/private-data.json scripts/main_private_data.py progress/source_units.json main-private-data-refresh
 	python3 scripts/main_private_data.py linker --output $@ $(MAIN_PRIVATE_DATA_SOURCES)
 
-$(ROM_BUILD_DIR)/conker.$(PROFILE).elf: $(ROM_BUILD_DIR)/conker.$(PROFILE).ld $(BOOTSTRAP_SYMBOLS) $(ASM_OBJS) $(C_OBJS) $(ASSET_OBJS) $(PROFILE_LIB_DEPS) $(PROFILE_RODATA_SCRIPT) $(PROFILE_MAIN_RODATA_SCRIPT) $(PROFILE_MAIN_VI_BSS_SCRIPT) $(PROFILE_MAIN_SCHED_BSS_SCRIPT) $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT) scripts/link_groups.py
+$(ROM_BUILD_DIR)/conker.$(PROFILE).elf: $(ROM_BUILD_DIR)/conker.$(PROFILE).ld $(BOOTSTRAP_SYMBOLS) $(ASM_OBJS) $(C_OBJS) $(ASSET_OBJS) $(PROFILE_LIB_DEPS) $(PROFILE_RODATA_SCRIPT) $(PROFILE_MAIN_VI_BSS_SCRIPT) $(PROFILE_MAIN_SCHED_BSS_SCRIPT) $(PROFILE_MAIN_PRIVATE_DATA_SCRIPT) scripts/link_groups.py
 	$(call WRITE_WORDS,$(ROM_BUILD_DIR)/link-inputs.txt,$(ASM_OBJS) $(C_OBJS) $(ASSET_OBJS))
 	python3 scripts/link_groups.py $(ROM_BUILD_DIR)/conker.$(PROFILE).ld \
 		--output $(ROM_BUILD_DIR)/conker.$(PROFILE).grouped.ld --group-dir $(ROM_BUILD_DIR)/link-groups \
@@ -565,8 +554,8 @@ BOUNDED_DEFLATE_DEPS := scripts/rzip_bounded.py scripts/deflate_encoder.py
 
 ifneq ($(ANIMATION_CLIP_PARTS),)
 ANIMATION_CLIP_DIRS := $(patsubst assets/models/raw/%.bin,build/assets/animation-clips/us/%,$(ANIMATION_CLIP_BINS))
-# Objects that hold a reviewed residual clip (entries 124 and 146); 00D3CBA0 has no residual child.
-ANIMATION_RESIDUAL_DIRS := $(filter %/00E86CF8 %/00EEC120,$(ANIMATION_CLIP_DIRS))
+# Every partial-animation object holds a reviewed residual clip (entries 82, 124 and 146).
+ANIMATION_RESIDUAL_DIRS := $(ANIMATION_CLIP_DIRS)
 ANIMATION_CLIP_INPUTS := $(wildcard $(ANIMATION_CLIP_DIRS) $(addsuffix /*,$(ANIMATION_CLIP_DIRS)) $(addsuffix /indexes/*,$(ANIMATION_CLIP_DIRS)) $(addsuffix /residual/*,$(ANIMATION_RESIDUAL_DIRS)))
 ANIMATION_CLIP_REQUIRED := $(foreach dir,$(ANIMATION_CLIP_DIRS),$(addprefix $(dir)/,manifest.json backing.bin clips.json indexes/manifest.json indexes/indexes.json)) \
 	$(foreach dir,$(ANIMATION_RESIDUAL_DIRS),$(addprefix $(dir)/residual/,manifest.json clips.json))
@@ -611,7 +600,7 @@ endif
 
 ifneq ($(SOUND_BANK_PARTS),)
 SOUND_BANK_INPUTS := $(wildcard build/assets/sound-bank-build/us build/assets/sound-bank-build/us/* build/assets/sound-bank-build/us/*/*)
-SOUND_BANK_MANIFESTS := $(if $(filter assets/audio/bank17/sound_bank_control_rzip.bin,$(SOUND_BANK_BINS)),build/assets/sound-bank-build/us/control/manifest.json) $(patsubst assets/audio/bank17/sound-bank/regions/%.bin,build/assets/sound-bank-build/us/%/manifest.json,$(filter assets/audio/bank17/sound-bank/regions/%.bin,$(SOUND_BANK_BINS)))
+SOUND_BANK_MANIFESTS := $(if $(filter assets/audio/bank17/sound_bank_control_rzip.bin,$(SOUND_BANK_BINS)),build/assets/sound-bank-build/us/control/manifest.json) $(patsubst assets/audio/bank17/sound-bank/regions/%.bin,build/assets/sound-bank-build/us/%/manifest.json,$(filter assets/audio/bank17/sound-bank/regions/%.bin,$(SOUND_BANK_BINS))) $(patsubst assets/audio/bank17/sound-bank/marker-lists/%.bin,build/assets/sound-bank-build/us/marker-%/manifest.json,$(filter assets/audio/bank17/sound-bank/marker-lists/%.bin,$(SOUND_BANK_BINS)))
 SOUND_BANK_REQUIRED_INPUTS := $(SOUND_BANK_MANIFESTS) $(patsubst %/manifest.json,%/records.json,$(SOUND_BANK_MANIFESTS))
 SOUND_BANK_MISSING := $(filter-out $(wildcard $(SOUND_BANK_PARTS) $(SOUND_BANK_REQUIRED_INPUTS)),$(SOUND_BANK_PARTS) $(SOUND_BANK_REQUIRED_INPUTS))
 SOUND_BANK_CODEC_DEPS := scripts/asset_inputs.py scripts/audio_consumers.py scripts/sound_bank_build.py scripts/sound_bank_codec.py scripts/audio_assets.py scripts/audio_boundaries.py scripts/texture_build.py scripts/rzip_pack.py
@@ -1175,6 +1164,40 @@ $(GAME_INTEGRATED_BUILD_DIR)/asm/%.o: $(GAME_INTEGRATED_NORMALIZED_ASM_DIR)/%.s
 	$(AS) $(ASFLAGS) -o $@ $<
 
 -include $(C_OBJS:.o=.asmproc.d) $(GAME_INTEGRATED_C_OBJS:.o=.asmproc.d)
+
+# C objects also depend on the headers their sources include. IDO cannot list
+# them, so scripts/c_dependencies.py reads the #include lines. One generated
+# makefile per build directory holds the rules; Make remakes it when a source
+# or a listed header changes, or when the set of sources differs from the one
+# it records, and then reads the new list. A scanner that fails stops the
+# build (`include`, not `-include`). The GAME list is read only by the goals
+# that compile GAME objects; the sources of maintained assembly are scaffolds
+# that no object is compiled from.
+C_HEADER_DEPS := $(if $(strip $(C_SRCS)),$(BUILD_DIR)/c-headers.d)
+GAME_C_HEADER_GOALS := $(filter-out $(GAME_INTEGRATED_PREPARED),$(filter game-integrated-raw game-data-link build/game-integrated/%,$(MAKECMDGOALS)))
+GAME_C_HEADER_DEPS := $(if $(GAME_C_HEADER_GOALS),$(GAME_INTEGRATED_BUILD_DIR)/c-headers.d)
+GAME_C_HEADER_SRCS := $(filter-out $(patsubst %,src/game/%.c,$(GAME_MAINTAINED_ASM)),$(GAME_INTEGRATED_C_SRCS))
+C_HEADER_EXTRA := $(if $(wildcard src/header.c),--object src/header.c $(BUILD_DIR)/asm/$(PROFILE)/header.o)
+
+$(BUILD_DIR)/c-headers.d: $(C_SRCS) $(wildcard src/header.c) scripts/c_dependencies.py
+	python3 scripts/c_dependencies.py --output $@ --object-dir $(BUILD_DIR) --variable C_HEADER_SOURCES $(C_HEADER_EXTRA) $(C_SRCS)
+
+$(GAME_INTEGRATED_BUILD_DIR)/c-headers.d: $(GAME_C_HEADER_SRCS) scripts/c_dependencies.py
+	python3 scripts/c_dependencies.py --output $@ --object-dir $(GAME_INTEGRATED_BUILD_DIR) --variable GAME_C_HEADER_SOURCES $(GAME_C_HEADER_SRCS)
+
+.PHONY: c-header-sources-changed
+ifneq ($(C_HEADER_DEPS),)
+include $(C_HEADER_DEPS)
+ifneq ($(sort $(C_SRCS) $(wildcard src/header.c)),$(sort $(C_HEADER_SOURCES)))
+$(BUILD_DIR)/c-headers.d: c-header-sources-changed
+endif
+endif
+ifneq ($(GAME_C_HEADER_DEPS),)
+include $(GAME_C_HEADER_DEPS)
+ifneq ($(sort $(GAME_C_HEADER_SRCS)),$(sort $(GAME_C_HEADER_SOURCES)))
+$(GAME_INTEGRATED_BUILD_DIR)/c-headers.d: c-header-sources-changed
+endif
+endif
 
 # RSP source is assembled independently of the R4300 compiler. Verification is
 # mandatory before the archive is replaced, including on an incremental build.

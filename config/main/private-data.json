@@ -28,7 +28,8 @@
             }
           ]
         }
-      ]
+      ],
+      "linked": true
     },
     {
       "sources": [
@@ -47,7 +48,8 @@
           "flags": 3,
           "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
         }
-      ]
+      ],
+      "linked": true
     },
     {
       "sources": [
@@ -66,7 +68,8 @@
           "flags": 3,
           "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
         }
-      ]
+      ],
+      "linked": true
     },
     {
       "sources": [
@@ -91,7 +94,8 @@
         "size": 4208,
         "alignment": 16,
         "placement": "config/main/us-vi-bss.ld"
-      }
+      },
+      "linked": true
     },
     {
       "sources": [
@@ -110,7 +114,8 @@
           "flags": 3,
           "sha256": "e63c9d63b08122b3cef0db876b3679134b6e50558fc0526e25da8b30c23cd236"
         }
-      ]
+      ],
+      "linked": true
     },
     {
       "sources": [
@@ -129,7 +134,8 @@
           "flags": 3,
           "sha256": "dd6d46fc8dc0f1e3bb3c6b8bdfcc3383ef44d162381c207d9bd22d39a5a6f006"
         }
-      ]
+      ],
+      "linked": true
     },
     {
       "sources": [
@@ -148,7 +154,8 @@
           "flags": 3,
           "sha256": "39c96046218d445d4c9f0c1ef0c5f9b77c9fd5e4552e679c2e1da2b56f7f5980"
         }
-      ]
+      ],
+      "linked": true
     },
     {
       "sources": [
@@ -167,7 +174,8 @@
           "flags": 3,
           "sha256": "d50df91bc78bd9724e99701f295d1688880f1c6697bd2121db980eafaa7782c2"
         }
-      ]
+      ],
+      "linked": true
     },
     {
       "sources": [
@@ -262,7 +270,8 @@
           "flags": 2,
           "sha256": "76a3a9dd9215a4e3ee3e9603efa0b6fa98e48f718d47170c931ae857b27e2092"
         }
-      ]
+      ],
+      "linked": true
     },
     {
       "sources": [
@@ -281,7 +290,8 @@
           "flags": 3,
           "sha256": "3d83d8cf3e33b1a9a424040cf86e2f99b4eceea7c0c3c2bcb6d879c9282aa62f"
         }
-      ]
+      ],
+      "linked": true
     },
     {
       "sources": [
@@ -300,7 +310,8 @@
           "flags": 2,
           "sha256": "1ec6a096dc7db2c744f975236628bd773bfd2db91c349bf199079c4b87ca3570"
         }
-      ]
+      ],
+      "linked": true
     },
     {
       "sources": [
@@ -319,7 +330,8 @@
           "flags": 2,
           "sha256": "6eb4fefbcc1950d244d4589e4c4a98a25bdb0dda8fc691c487a25e27b860d047"
         }
-      ]
+      ],
+      "linked": true
     }
   ]
 }

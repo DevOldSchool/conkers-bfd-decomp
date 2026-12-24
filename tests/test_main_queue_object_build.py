@@ -77,6 +77,8 @@ class MainQueueObjectBuildTests(unittest.TestCase):
                 "output.write_bytes(Path('fixture.o').read_bytes())\n")
             preparer = root / "scripts/prepare_main_library_object.py"
             preparer.write_bytes((ROOT / "scripts/prepare_main_library_object.py").read_bytes())
+            # The build lists the headers of its sources before it compiles one.
+            (root / "scripts/c_dependencies.py").write_bytes((ROOT / "scripts/c_dependencies.py").read_bytes())
             (root / "scripts/list_integrated_sources.py").write_text(
                 "import sys\n"
                 "if '--overlay' in sys.argv and sys.argv[sys.argv.index('--overlay') + 1] == 'main':\n"

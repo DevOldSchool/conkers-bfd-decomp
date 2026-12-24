@@ -154,17 +154,52 @@ ROM's words for any of them. The least differences, counted by position up to th
   `sw $zero`, stores `$a1`-`$a3` raw, fills the return slot and multiplies in place on
   `$f4` and `$f8`.
 - **What GCC does not give:** for the matrix leaves, 1.0 in `$f4` (it uses `$f0`) and the
-  order of two stores; for the vector length, the ROM's order and registers together. In
-  another form it has all ten instructions of that routine, with one pair swapped and
-  the `nop` missing.
+  order of two stores; for the vector length, assembled with the GNU assembler, the ROM's
+  order and registers together. In another form it has all ten instructions of that
+  routine, with one pair swapped and the `nop` missing.
 - **Control:** the same GCC gives none of 342 matched functions with float code and no
   frame, so a match here would have meant something. No library or unit points to GCC.
 - **IDO 7.1 is no independent alternative:** at the GAME flags it gives the ROM's words
   for 295 of 346 matched float functions without a frame.
 
+### GCC output through IDO's assembler (2026-12-24)
+
+GCC's text was also assembled with IDO's `as1` instead of the GNU assembler. For one
+routine, `func_150AD930`, that gives the ROM's words. **This is not a match, and none is
+claimed:** the function stays provisional original assembly.
+
+- **What gives the words:** `x`, `y` and `z` loaded into locals and
+  `return sqrtf(x * x + y * y + z * z);`, `nop` included. It needs two compilers' tools at
+  two `-mips` levels: GCC 2.7.2's `cc1` at
+  `-O1 -mips2 -ffast-math -fno-delayed-branch` (or `-O2` with `-fno-schedule-insns`), then
+  IDO 5.3's `as1` at `-mips1 -Wab,-r4300_mul`. `as1 -mips2` does not give them.
+- **Why it is not a match:** that GCC is not in this project's toolchain, no build is known
+  that pairs the two at different `-mips` levels, and no other function points to one. It
+  does mean that this routine's registers no longer count against C in general.
+- **Where the GCC came from:** it is the Linux binary of the `decompals/mips-gcc-2.7.2`
+  v0.2 build named above, already present from the 2026-12-23 test. Nothing was downloaded
+  for this one. It ran in a container without network access. SHA-256 of `cc1`:
+  `fb79cb82b2de2437d7cf11feb4a6a6415f8b375d79bbbf1d7a9eb935331c9f7b`.
+- **The other four stay unmatched.** The least instructions not matched are 5 of 19 for each
+  matrix leaf, 14 of 19 for `func_150AD8B0` and 4 of 12 for `func_150AD900`. In every
+  form tried GCC kept the matrix leaves' 1.0 in `$f0` or `$f2`.
+
+### Was the code scheduled by IDO's assembler?
+
+`as1` at `-O2` reordered none of 118 small functions when its own output was fed back to
+it. The words of the five were tested the same way at `-O1` and `-O2`, `-mips1` to
+`-mips3`, with and without `-r4300_mul`:
+
+- `func_150AD930` comes back unchanged, only at `-mips1 -Wab,-r4300_mul`.
+- The other four are reordered at every setting.
+
+This is a hint that `as1` did not schedule those four, not proof. In a larger control, 38 of
+45 functions from GAME sources compiled without `-g3` came back unchanged. With `-g3` the
+test says little: 106 of 194 matched functions kept their order.
+
 ## Limits
 
-- **One GCC build and one other IDO were tested, on 2026-12-23.** See
+- **One GCC build and one other IDO were tested, on 2026-12-23 and 2026-12-24.** See
   [Other compilers](#other-compilers). A GCC that schedules for the R4300 was not tested;
   that matters mainly for `func_150AD930`.
 - **as1's renaming order was measured, not read from its source.** 676 functions whose

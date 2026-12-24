@@ -52,3 +52,47 @@ ROM backing. Verification checks ownership, mapping metadata, original payload,
 allocated backing and every linked text byte of the entire reviewed unit.
 `finish`, integration and clean `verify-batch` remain required, including the
 whole-US-ROM comparison. A manifest entry does not itself mark a match.
+
+## Units linked from their own sections
+
+Decided by the coordinating session on 2026-12-24 under the user's mandate.
+A unit marked `"linked": true` in the manifest has its `.data` and `.rodata`
+placed by the canonical map itself (`{start: 0x2AC30, type: .data, name:
+done/main/init_3C40}` in `config/profiles/us.yaml`), with no extracted data
+object behind them: the linker takes the bytes of the image from the unit's
+object. For such a unit:
+
+- no INFO output section is generated, and one found in the linked ELF is an
+  error;
+- the build's comparison of the whole ROM is the check of the data. It
+  replaces the four things the INFO verification checked for the unit: the
+  section's address and extent (a different size moves what follows), its
+  bytes against the ROM, the equality of copy and backing (there is no copy),
+  and the unit's text;
+- the manifest entry stays, as the contract of the focused proof (`finish`)
+  and as the record of ownership.
+
+Since 2026-12-24 every unit of the manifest is linked this way. The same holds
+for three jump-table pools (`init_2E50`, `init_49E0`, `init_11FA0` `.rodata`) and
+for the data of two maintained assembly files (`init_6240.s` `.rodata`,
+`init_71D0.s` `.data`), which the manifest does not list: the map names their
+objects, and `scripts/data_boundaries.py` reads their ownership from the map.
+`config/main/us-rodata.ld` and `scripts/verify_main_rodata.py`, which placed and
+compared those five sections as copies, are removed; the ROM comparison
+replaces the address, extent and byte checks of that verifier. Private `.bss`
+keeps its placement scripts, because `.bss` is not in the ROM.
+
+The last 48 bytes of main `.rodata` (`0x2C930`) have no owner among main's
+units: no main object refers to them. They are linked from a data-only file,
+`src/done/main/data/main_data_8002C930.c`, marked "original file unknown"
+([evidence](evidence/data-layout/main_unit_data.md#not-mapped)). Such a
+file has no code, so the map has no `c` entry for it; it names the file only
+where it links its section
+(`{start: 0x2C930, type: .rodata, name: done/main/data/main_data_8002C930}`), and
+`profile_config.profile_sources` lists a `.data` or `.rodata` entry under
+`done/<segment>/data/` as a source to compile. No extracted initialized data
+is left in the main link.
+
+A wrong initializer now fails the build at `build mismatch: conker.us.z64`.
+Section alignment comes from the objects (16 for IDO) and the entries'
+addresses; nothing is added to make the image tile.

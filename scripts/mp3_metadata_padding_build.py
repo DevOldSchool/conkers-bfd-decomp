@@ -2,8 +2,11 @@
 
 A child of the MP3 metadata source (``mp3_metadata_build``): the tag text
 decides where a fill starts, this source names the character that fills it.
-Only a remainder that is one repeated printable character is owned. Any other
-bytes after a terminator stay unreconstructed.
+Only a remainder that is one repeated printable character is owned here.
+
+The bytes after the title's terminator are derived without any source of their
+own (``codec.title_remainder``, maintainer ruling of 2026-12-24): one constant
+shared by all reviewed entries, then characters of the tag's typed artist text.
 """
 from __future__ import annotations
 import hashlib
@@ -26,9 +29,9 @@ class InputError(ValueError):
 
 
 # The reviewed metadata entries whose artist ends with a NUL followed by
-# spaces up to the field width. Their title also ends with a NUL, but the 21
-# bytes after it are not uniform and are not owned. Entries 118, 119, 141, 142
-# and 175 fill every field with text and have no fill source.
+# spaces up to the field width. Their title also ends with a NUL; the 21 bytes
+# after it follow codec.title_remainder. Entries 118, 119, 141, 142 and 175 fill
+# every field with text and have neither.
 ENTRIES = (
     7, 18, 19, 20, 21, 28, 125, 126, 127, 128, 129, 131, 134, 135, 136, 139,
     140, 143, 144, 146, 148, 155, 156, 158, 160, 161, 162, 163, 164, 165, 166, 168,
@@ -60,6 +63,7 @@ def sha256(data):
 # The reviewed US scope: every entry owns one range, the fill of this field.
 REVIEWED_FIELDS = ('artist',)
 REVIEWED_FILL_BYTES = 15
+REVIEWED_TITLE_RANGE = (12, 33)
 
 
 def verify_reader(rom, layout):
@@ -73,7 +77,8 @@ def verify_entries(selected):
     ``selected`` is ``mp3_spectral_build.reviewed_streams()[1]``. Each of the
     151 entries must own exactly one range: the 15-byte artist fill that ends
     where the album field begins. A stream that owns less, more or another
-    field is a contract change and stops the build.
+    field is a contract change and stops the build. So is a stream whose 21
+    bytes after the title's terminator do not follow the derived rule.
     """
     total = 0
     for expected, original in selected:
@@ -87,10 +92,14 @@ def verify_entries(selected):
         if (tuple(record['fields']) != REVIEWED_FIELDS
                 or manifest['ranges'] != [[at + 63 - REVIEWED_FILL_BYTES, at + 63]]):
             raise ValueError(f"MP3 entry {expected['entry']} does not own exactly its artist fill")
+        title = reviewed_title(original, expected)
+        if title is None or title[0]['ranges'] != [[at + end for end in REVIEWED_TITLE_RANGE]]:
+            raise ValueError(f"MP3 entry {expected['entry']} has a title remainder outside the reviewed rule")
         total += 1
     if total != len(ENTRIES):
         raise ValueError('reviewed MP3 field fill entries are missing from the stream set')
-    return {'entries': total, 'bytes': total * REVIEWED_FILL_BYTES}
+    start, end = REVIEWED_TITLE_RANGE
+    return {'entries': total, 'bytes': total * REVIEWED_FILL_BYTES, 'title_bytes': total * (end - start)}
 
 
 def input_directory(index):
@@ -129,6 +138,43 @@ def reviewed_padding(original, stream):
         'ranges': [[offset + at, offset + at + len(data)] for at, data in spans],
         'padding_sha256': sha256(b''.join(data for _, data in spans))}
     return expected, record, tag_expected
+
+
+def reviewed_title(original, stream):
+    """Return ``(contract, tag manifest)`` of the derived title remainder.
+
+    ``None`` when the entry is not reviewed, has no bytes after the title's
+    terminator or holds other bytes there than the rule gives: those are not
+    owned, and ``verify_entries`` stops the build if a reviewed entry has them.
+    """
+    if stream['entry'] not in ENTRIES:
+        return None
+    tag_expected, tag = metadata.reviewed_tag(original, stream)
+    offset = tag_expected['tag_offset']
+    try:
+        spans = [(offset + at, data) for at, data in codec.title_remainder(tag)]
+    except ValueError:
+        return None
+    if not spans or any(original[at:at + len(data)] != data for at, data in spans):
+        return None
+    return {'tag_offset': offset, 'ranges': [[at, at + len(data)] for at, data in spans],
+            'title_sha256': sha256(b''.join(data for _, data in spans))}, tag_expected
+
+
+def packed_title(expected, tag_directory, tag_expected):
+    """Derive the title remainder from the tag text currently on disk."""
+    before = metadata.input_hashes(tag_directory, tag_expected)
+    try:
+        tag = json.loads((tag_directory / 'tag.json').read_bytes())
+        spans = [(expected['tag_offset'] + at, data) for at, data in codec.title_remainder(tag)]
+        if ([[at, at + len(data)] for at, data in spans] != expected['ranges']
+                or sha256(b''.join(data for _, data in spans)) != expected['title_sha256']):
+            raise ValueError('tag text no longer reproduces the reviewed title remainder')
+    except (OSError, ValueError) as error:
+        raise metadata.input_error(tag_directory, tag_expected, str(error)) from error
+    if metadata.input_hashes(tag_directory, tag_expected) != before:
+        raise ValueError('MP3 metadata inputs changed during title derivation')
+    return spans
 
 
 def input_files(expected, record):

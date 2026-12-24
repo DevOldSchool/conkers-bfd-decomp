@@ -788,6 +788,73 @@ def annotate_sdk_literal_candidates(units: list[dict], configs: list[dict]) -> N
         unit['base_sha256'] = objdiff_targets.sha256(path)
 
 
+# Main SDK members with data objects the SDK source defines `static`. The
+# archive member has no symbol for such an object, the reference names every
+# object, and objdiff then matches none of the section. Listed members only.
+SDK_STATIC_OWNERS = frozenset({
+    ('main', 'libultra_2_0G', 'vi.o'),        # static __OSViContext vi[2]
+    ('main', 'libultra_2_0G', 'sinf.o'),      # static const P[], rpi, pihi, pilo, zero
+    ('main', 'libultra_2_0G', 'xlitob.o'),    # static char ldigs[], udigs[]
+    ('main', 'libultrare', 'n_drvrNew.o'),    # static s32 NULL_PARAMS[10]
+})
+
+
+def canonical_main_sdk_candidates(units: list[dict], configs: list[dict]) -> None:
+    """Name the unnamed statics of listed main SDK members on a copy of the archive member.
+
+    The same derivation as for completed main sources: an object starts where
+    the member's own instructions and pointer words address its data section,
+    reaches the next object or the end of the reviewed placement, and is named
+    by its linked address. Names an earlier step gave (SDK literals) keep
+    their sizes. No reference object or ROM byte is read to make the copy; the
+    copy is then checked against the ROM at its placement. Completion is not
+    changed.
+    """
+    rom = declared = None
+    for unit, config in zip(units, configs, strict=True):
+        identity = (unit.get('overlay'), unit.get('archive'), unit.get('member'))
+        if unit.get('kind') != 'sdk' or identity not in SDK_STATIC_OWNERS:
+            continue
+        overlay, archive_name, member = identity
+        ranges = unit.get('data_ranges') or []
+        if not ranges or not unit.get('base_path') or any(
+                span.get('kind') != 'sdk_placement' or span.get('evidence_reference') != 'config/profiles/us.yaml'
+                or span.get('owner') != {'archive': archive_name, 'member': member} for span in ranges):
+            raise ValueError('SDK static comparison copy requires reviewed archive placements')
+        archive = ROOT / 'build/us/lib' / (archive_name + '.a')
+        member_bytes = subprocess.check_output(['mips-linux-gnu-ar', 'p', str(archive), member])
+        raw = (OUTPUT / unit['base_path']).read_bytes()
+        earlier = unit.get('comparison_copy')
+        if (earlier['raw_base_sha256'] if earlier else hashlib.sha256(raw).hexdigest()) \
+                != hashlib.sha256(member_bytes).hexdigest():
+            raise ValueError('SDK static candidate differs from the actual archive member')
+        if rom is None:
+            rom = main_private_data.validated_rom(ROOT)
+            declared = frozenset(objdiff_data_targets.declared_data_symbols(ROOT / 'config/symbols/us.txt'))
+        keep = declared | frozenset(s['name'] for s in (earlier or {}).get('symbols', []))
+        bases, extents = {'.text': 0x80000000 + unit['start']}, {}
+        for span in ranges:
+            if span['section'] in bases:
+                raise ValueError('two SDK data ranges share a section')
+            bases[span['section']] = span['start']
+            extents[span['section']] = span['size']
+        layout = objdiff_game_candidate.Layout.placed(bases, extents, declared=keep)
+        canonical, proof = objdiff_game_candidate.canonicalize(raw, layout)
+        if canonical == raw:
+            continue
+        proof['semantic_verification'] = objdiff_game_candidate.verify(raw, canonical, layout, rom, 0x80000000)
+        path = OUTPUT / 'owned' / unit['key'] / 'base.o'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(canonical)
+        unit['comparison_copy'] = {**(earlier or {'raw_base_path': unit['base_path'],
+                                                  'raw_base_sha256': hashlib.sha256(member_bytes).hexdigest()}),
+                                   'static_data': {'candidate': 'actual_archive_member',
+                                                   'proof_inputs': {'rom_sha1': hashlib.sha1(rom).hexdigest()}, **proof}}
+        unit.setdefault('linked_inputs', {})[archive.relative_to(ROOT).as_posix()] = objdiff_targets.sha256(archive)
+        unit['base_path'] = config['base_path'] = path.relative_to(OUTPUT).as_posix()
+        unit['base_sha256'] = objdiff_targets.sha256(path)
+
+
 # Report unit order; functions are looked up by name when the report runs.
 ASSET_FAMILIES = (
     ('asset directories', 'prepare_asset_directories'),
@@ -1021,6 +1088,7 @@ def prepare(*, fresh: bool = False) -> None:
     canonical_game_candidates(grouped, grouped_config)
     canonical_main_candidates(grouped, grouped_config)
     annotate_sdk_literal_candidates(grouped, grouped_config)
+    canonical_main_sdk_candidates(grouped, grouped_config)
     objdiff_sdk_metadata.repair_vi_candidates(grouped, grouped_config, ROOT, OUTPUT)
     objdiff_sdk_pointers.prepare_candidates(grouped, grouped_config, ROOT, OUTPUT)
     canonical_game_sdk_candidates(grouped, grouped_config)
