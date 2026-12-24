@@ -343,3 +343,11 @@ now of twelve ranges ([placements](game_rodata_literal_sub_pools.md#placements))
 `0x800A5480`, after the literals of `func_15142180` and two zero words, so the unit holds more than one original
 object and its `.rodata` is not one piece. Three zero words (`0x800A5478`, `0x800A547C`, `0x800A56CC`) are read by
 no code and stay unplaced.
+
+`effects_sight` (split layout, reads tables): on 2026-12-24 its 13 extern floats (`0x800AAC38`, `0x800AAC3C`,
+`0x800AAC50`, `0x800AAC54`, `0x800AAC7C`, `0x800AAE88`, `0x800AAEA8`-`0x800AAEB8`, `0x800AAED4`, `0x800AAED8`)
+became literals of the eight functions that read them, without a change to any function's code. `func_151C9198`
+uses `0x800AAC7C` (`0.4f`) twice and the compiler emits one word for both, as the ROM has. The unit's seven ranges
+became five ([placements](game_rodata_literal_sub_pools.md#placements)); it stays split because its second run of
+tables (`0x800AAC80`) follows the first literal range. The zero word `0x800AAEDC` is read by no code and stays
+unplaced.

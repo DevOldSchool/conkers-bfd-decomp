@@ -6576,6 +6576,16 @@
         }
       },
       {
+        "address": "0x800AAC38",
+        "section": ".rodata.effects_sight_144",
+        "owner": {
+          "sources": [
+            "src/game/effects/effects_sight.c",
+            "src/done/game/effects/effects_sight.c"
+          ]
+        }
+      },
+      {
         "address": "0x800AAC80",
         "section": ".rodata.effects_sight_8",
         "owner": {
@@ -6586,28 +6596,8 @@
         }
       },
       {
-        "address": "0x800AAC40",
-        "section": ".rodata.effects_sight_144",
-        "owner": {
-          "sources": [
-            "src/game/effects/effects_sight.c",
-            "src/done/game/effects/effects_sight.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800AAC58",
-        "section": ".rodata.effects_sight_154",
-        "owner": {
-          "sources": [
-            "src/game/effects/effects_sight.c",
-            "src/done/game/effects/effects_sight.c"
-          ]
-        }
-      },
-      {
         "address": "0x800AADBC",
-        "section": ".rodata.effects_sight_178",
+        "section": ".rodata.effects_sight_18c",
         "owner": {
           "sources": [
             "src/game/effects/effects_sight.c",
@@ -6616,18 +6606,8 @@
         }
       },
       {
-        "address": "0x800AAE8C",
-        "section": ".rodata.effects_sight_244",
-        "owner": {
-          "sources": [
-            "src/game/effects/effects_sight.c",
-            "src/done/game/effects/effects_sight.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800AAEBC",
-        "section": ".rodata.effects_sight_260",
+        "address": "0x800AAE88",
+        "section": ".rodata.effects_sight_258",
         "owner": {
           "sources": [
             "src/game/effects/effects_sight.c",

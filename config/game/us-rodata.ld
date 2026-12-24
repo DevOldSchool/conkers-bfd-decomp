@@ -197,12 +197,10 @@ SECTIONS
     /* func_151C756C pool, func_151C9BA0 switch and interpolation constant:
      * docs/evidence/data-layout/effects_sight_float_constant.md. */
     .game_rodata_effects_sight_0 0x800AAC30 (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_0) }
+    .game_rodata_effects_sight_144 0x800AAC38 (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_144) }
     .game_rodata_effects_sight_8 0x800AAC80 (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_8) }
-    .game_rodata_effects_sight_144 0x800AAC40 (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_144) }
-    .game_rodata_effects_sight_154 0x800AAC58 (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_154) }
-    .game_rodata_effects_sight_178 0x800AADBC (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_178) }
-    .game_rodata_effects_sight_244 0x800AAE8C (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_244) }
-    .game_rodata_effects_sight_260 0x800AAEBC (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_260) }
+    .game_rodata_effects_sight_18c 0x800AADBC (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_18c) }
+    .game_rodata_effects_sight_258 0x800AAE88 (INFO) : SUBALIGN(4) { *effects_sight.o(.rodata.effects_sight_258) }
     /* ROM-verified constants: docs/evidence/data-layout/game_e7970_float_constants.md. */
     .game_rodata_e7970 0x8009FE30 (INFO) : SUBALIGN(4)
     {
@@ -1379,12 +1377,10 @@ __game_rodata_blood_aac_base = ADDR(.game_rodata_blood_aac) - 0xAAC;
 __game_rodata_blood_b04_base = ADDR(.game_rodata_blood_b04) - 0xB04;
 __game_rodata_blood_b54_base = ADDR(.game_rodata_blood_b54) - 0xB54;
 __game_rodata_effects_sight_0_base = ADDR(.game_rodata_effects_sight_0);
-__game_rodata_effects_sight_8_base = ADDR(.game_rodata_effects_sight_8) - 0x8;
 __game_rodata_effects_sight_144_base = ADDR(.game_rodata_effects_sight_144) - 0x144;
-__game_rodata_effects_sight_154_base = ADDR(.game_rodata_effects_sight_154) - 0x154;
-__game_rodata_effects_sight_178_base = ADDR(.game_rodata_effects_sight_178) - 0x178;
-__game_rodata_effects_sight_244_base = ADDR(.game_rodata_effects_sight_244) - 0x244;
-__game_rodata_effects_sight_260_base = ADDR(.game_rodata_effects_sight_260) - 0x260;
+__game_rodata_effects_sight_8_base = ADDR(.game_rodata_effects_sight_8) - 0x8;
+__game_rodata_effects_sight_18c_base = ADDR(.game_rodata_effects_sight_18c) - 0x18C;
+__game_rodata_effects_sight_258_base = ADDR(.game_rodata_effects_sight_258) - 0x258;
 __game_rodata_aeb40_0_base = ADDR(.game_rodata_aeb40_0);
 __game_rodata_aeb40_44_base = ADDR(.game_rodata_aeb40_44) - 0x44;
 __game_rodata_aeb40_48_base = ADDR(.game_rodata_aeb40_48) - 0x48;
@@ -1653,13 +1649,13 @@ ASSERT(SIZEOF(.game_rodata_holtenrope) == 0x3C, "holtenrope .rodata extent chang
 ASSERT(SIZEOF(.game_rodata_characterflamethrower) == 0x464, "characterflamethrower table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_effects_sight_0) == 0x8,
        "effects_sight tables at 800AAC30 extent changed")
+ASSERT(SIZEOF(.game_rodata_effects_sight_144) == 0x48,
+       "effects_sight literals at 800AAC38 extent changed")
 ASSERT(SIZEOF(.game_rodata_effects_sight_8) == 0x13C,
        "effects_sight tables at 800AAC80 extent changed")
-ASSERT(SIZEOF(.game_rodata_effects_sight_144) == 0x10, "effects_sight func_151C756C literal extent changed")
-ASSERT(SIZEOF(.game_rodata_effects_sight_154) == 0x24, "effects_sight func_151C899C and func_151C8FCC literal extent changed")
-ASSERT(SIZEOF(.game_rodata_effects_sight_178) == 0xCC, "effects_sight func_151C9BA0 table extent changed")
-ASSERT(SIZEOF(.game_rodata_effects_sight_244) == 0x1C, "effects_sight func_151CA6A0 and func_151CB110 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_effects_sight_260) == 0x18, "effects_sight func_151CBC60/func_151CC1D4/func_151CC524 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_effects_sight_18c) == 0xCC, "effects_sight func_151C9BA0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_effects_sight_258) == 0x54,
+       "effects_sight literals at 800AAE88 extent changed")
 ASSERT(SIZEOF(.game_rodata_e7970) == 0x2C, "game_E7970 particle literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1cc440) == 0x24, "game_1CC440 .rodata extent changed")
 ASSERT(SIZEOF(.game_rodata_177b50) == 0xE4, "game_177B50 .rodata extent changed")
