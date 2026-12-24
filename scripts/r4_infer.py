@@ -26,7 +26,7 @@ GENERIC_TYPES = frozenset({"Vec3f", "Vec3i", "EffectLink"})
 
 # Shared types the reviewed batches left out: other objects fit them as well.
 # `--include-type` uses one of them after all.
-HELD_TYPES = frozenset({"struct17", "struct37", "struct197", "struct255",
+HELD_TYPES = frozenset({"struct17", "struct37", "struct197",
                         "BotTable", "SpatialNode", "SpawnRecord"})
 
 ROUNDS = 9  # labels further than this from a declared type are not trusted
