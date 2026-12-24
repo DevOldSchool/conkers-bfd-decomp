@@ -100,22 +100,11 @@ typedef struct Game1D9F10LineVertex {
     u8 color[4];
 } Game1D9F10LineVertex;
 
-typedef struct Game1D9F10MotionKey {
-    f32 x, y, z;
-    u8 other[12];
-} Game1D9F10MotionKey;
-typedef struct Game1D9F10MotionModel {
-    u8 pad00[0x38];
-    Game1D9F10MotionKey *keys;
-    f32 spacing;
-    u8 pad40[2];
-    u8 count;
-} Game1D9F10MotionModel;
 typedef struct {
     u8 pad0[0x98];
     u8 active_type;
     u8 pad99[3];
-    Game1D9F10MotionModel *model;
+    struct Game1D9F10Line *model;
     f32 progress;
     u8 padA4[4];
     f32 swingSpeed;
@@ -583,7 +572,7 @@ void func_151AE0E4(void *arg0, u8 arg1) {
     }
     ((Game1D9F10Actor *)arg0)->nested->active_type = arg1;
     ((struct127 *)arg0)->disable_jump = 0x12;
-    ((Game1D9F10Actor *)arg0)->nested->model = (Game1D9F10MotionModel *)record;
+    ((Game1D9F10Actor *)arg0)->nested->model = record;
     record->rider = arg0;
 }
 
@@ -591,7 +580,7 @@ void func_151AE264(void *arg0) {
     f32 temp_fv0;
     Game1D9F10Line *temp_v0;
 
-    temp_v0 = (Game1D9F10Line *)((Game1D9F10Actor *)arg0)->nested->model;
+    temp_v0 = ((Game1D9F10Actor *)arg0)->nested->model;
     temp_fv0 = ((struct127 *)arg0)->xz_velocity * 0.89f;
     temp_v0->field4C = temp_fv0;
     temp_v0->unk_50 = ((struct127 *)arg0)->moveAngle >> 8;
@@ -672,7 +661,7 @@ void func_151AE3A8(s32 arg0) {
     f32 progress;
     f32 fraction;
     Game1D9F10Actor *actor;
-    Game1D9F10MotionModel *model;
+    Game1D9F10Line *model;
     u8 angle;
     f32 cosine;
     f32 sine;
@@ -691,7 +680,7 @@ void func_151AE3A8(s32 arg0) {
     progress = state->progress;
     oldY = actor->y;
     oldZ = actor->z;
-    reserve = (s32)(140.0f / model->spacing);
+    reserve = (s32)(140.0f / model->step);
     {
         s32 frame;
         f32 first[3];
@@ -700,12 +689,12 @@ void func_151AE3A8(s32 arg0) {
         frame = (s32)((f32)(model->count - reserve - 1) * progress);
         state->frame = frame;
         fraction = (f32)(model->count - reserve - 1) * progress - (f32)frame;
-        first[0] = model->keys[frame].x;
-        first[1] = model->keys[frame].y;
-        first[2] = model->keys[frame].z;
-        next[0] = model->keys[frame + 1].x;
-        next[1] = model->keys[frame + 1].y;
-        next[2] = model->keys[frame + 1].z;
+        first[0] = model->points[frame].position[0];
+        first[1] = model->points[frame].position[1];
+        first[2] = model->points[frame].position[2];
+        next[0] = model->points[frame + 1].position[0];
+        next[1] = model->points[frame + 1].position[1];
+        next[2] = model->points[frame + 1].position[2];
         interpX = first[0] + (next[0] - first[0]) * fraction;
         interpY = first[1] + (next[1] - first[1]) * fraction;
         interpZ = first[2] + (next[2] - first[2]) * fraction;

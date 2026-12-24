@@ -13,7 +13,7 @@ typedef struct {
     f32 phaseZ;
 } GameDAFA0Sway;
 
-typedef struct {
+typedef struct GameDAFA0Swayer {
     u8 unk_0[0x20];
     f32 unk_20;
     f32 unk_24;
@@ -42,13 +42,6 @@ s32 func_150AE2A0(GameDAFA0Swayer *arg0) {
 s32 func_150AE35C(s32 arg0) {
     return 1;
 }
-typedef struct {
-    s16 position[3];
-    u16 flag;
-    s16 s, t;
-    u8 color[4];
-} GameAE36CVertex;
-
 void *func_10022EC0(void *, const void *, u32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_15142914(void *, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -61,7 +54,7 @@ typedef struct GameAE36CPayload {
 } GameAE36CPayload;
 
 void *func_150AE36C(BeamEffect *arg0, s16 arg1) {
-    GameAE36CVertex *vertices;
+    Vtx_t *vertices;
     void *result;
     f32 dx;
     f32 dz;
@@ -78,7 +71,7 @@ void *func_150AE36C(BeamEffect *arg0, s16 arg1) {
     if (vertices != 0) {
         if (created != 0) {
             func_10022EC0(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40);
-            func_10022EC0((GameAE36CVertex *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40);
+            func_10022EC0((Vtx_t *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40);
         }
         offset = arg1 * 4;
     } else {
@@ -94,11 +87,11 @@ void *func_150AE36C(BeamEffect *arg0, s16 arg1) {
     vertices[1].flag = 0;
     vertices[2].flag = 0;
     vertices[3].flag = 0;
-    vertices[0].position[0] = vertices[3].position[0] = (s32)(x + dx);
-    vertices[0].position[1] = vertices[1].position[1] = (s32)y;
-    vertices[0].position[2] = vertices[3].position[2] = (s32)(z - dz);
-    vertices[1].position[0] = vertices[2].position[0] = (s32)(x - dx);
-    vertices[2].position[1] = vertices[3].position[1] = (s32)(arg0->height + y);
-    vertices[1].position[2] = vertices[2].position[2] = (s32)(z + dz);
+    vertices[0].ob[0] = vertices[3].ob[0] = (s32)(x + dx);
+    vertices[0].ob[1] = vertices[1].ob[1] = (s32)y;
+    vertices[0].ob[2] = vertices[3].ob[2] = (s32)(z - dz);
+    vertices[1].ob[0] = vertices[2].ob[0] = (s32)(x - dx);
+    vertices[2].ob[1] = vertices[3].ob[1] = (s32)(arg0->height + y);
+    vertices[1].ob[2] = vertices[2].ob[2] = (s32)(z + dz);
     return result;
 }

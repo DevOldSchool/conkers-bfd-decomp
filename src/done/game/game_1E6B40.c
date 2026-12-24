@@ -193,7 +193,8 @@ void func_151B9964(Game1E6B40Pulse *arg0) {
     }
 }
 
-/* Type 7, made by func_151B9BF0: starts `count` packets of func_151B9690 and four larger ones every frame. */
+/* Type 7, made by func_151B9BF0: starts `count` packets of func_151B9690 every frame, and four more
+ * with 1.5 times the fall and twice its range. */
 typedef struct Game1E6B40Controller {
     EffectLink link;
     u8 unk_0C;

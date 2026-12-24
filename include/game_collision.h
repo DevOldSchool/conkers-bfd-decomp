@@ -28,7 +28,7 @@ typedef struct Game1F1F60Hit {
     Vec3f normal;
     Vec3f point;
     Vec3f start;
-    Vec3f end;
+    Vec3f end;              // not a point: the direction from start
     s16 surface[9];
     s16 field_56;
     u8 field_58;

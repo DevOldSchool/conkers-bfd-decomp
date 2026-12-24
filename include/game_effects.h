@@ -1611,9 +1611,9 @@ typedef struct Game200930EventPayload {
 
 /* Argument of func_150C0AC0. */
 typedef struct AttachedEffectPacket {
-    Vec3f *field_0;         // where the sprites start; used with bit 1 of field_18
+    Vec3f *field_0;         // where the sprites are, with bit 1 of field_18
     f32 field_4;
-    struct127 *actor;       // used without that bit
+    struct127 *actor;       // gives the position without that bit; its speed is always read
     u8 type;
     u8 padD[3];
     f32 field_10;
@@ -1669,5 +1669,13 @@ typedef struct Game1C0840Effect {
     u8 unk_0D[3];
     Game1944C0SpritePacket packet;
 } Game1C0840Effect;         // size 0xB8
+
+/* How a spark ends: once the timer is below a limit, colour and alpha are timer * rate and the size changes by sizeRate
+ * for each 1/60 s. */
+typedef struct Game1D0840SparkFade {
+    s16 colorLimit, colorRate;
+    s16 alphaLimit, alphaRate;
+    s16 sizeLimit, sizeRate;
+} Game1D0840SparkFade;
 
 #endif

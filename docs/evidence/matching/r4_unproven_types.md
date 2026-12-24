@@ -38,6 +38,16 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | `Game1E37D0RingState.data` | `game_1E37D0.c` | `func_151B7678` reads it as an `EffectOwner`; that holds for the two makers found, but the data is whatever the caller copies |
 | `GameE7380Payload` | `game_E7380.c` | No maker passes this callback's number (`func_150BA424`) |
 | `GameC2350Owner` | `game_C2350.c` | Callers not traced |
+| Effect of `func_150AECCC` | `game_DBA60.c` | Offsets fit `Game1C0840Effect`; no maker with row 10 of `D_8008C9C8` found |
+| `GameE7380Payload` for `func_150BA37C` | `game_E7380.c` | No call names its row; the same payload as `func_150BA424` is an assumption |
+| `GameAE36CPayload` | `game_DB750.c` | No call with vertex row 21 found |
+| `Game1CE2F0SparkDelay` | `game_1CE2F0.c` | No call with expiry row 3 or 4 found |
+| `Game1D0840SparkFade` for `func_151A77C0`, `func_151A787C` | `game_1D4AC0.c` | Maker not found; the reads equal those of `func_151A483C` |
+| `Game1E5FF0ModelMotion` | `game_1E5FF0.c` | Maker not found; `unk_0C` is a scale if `func_15157918` reads the same payload |
+| `f32` payloads of `func_150C0648`, `func_151B9310` | `game_EC420.c`, `game_1E5FF0.c` | Makers not found |
+| `ParticleSpreadConfig` in `func_150D64E8` | `game_1028F0.c` | No caller; typed like its twin `func_151BFC40` |
+| `Game177480Interpolation` for `func_1514A498`, `func_1514A380` | `game_177480.c` | No call names their rows; typed like row 4 |
+| Effect of `func_1516A3F4` | `game_197120.c` | From the table and the offsets; maker not traced |
 
 ## Meaning of a member
 
@@ -70,3 +80,8 @@ prove that they are the same object.
 - `Game144C70VertexState`: a view of `PlacedObject`.
 - The `Burst` structures of `game_1E9A30.c` repeat the shared
   `Game127060Burst` types.
+- `Game1F1F60Hit` and `HitAEB40`, the record that `func_15081690` fills: the
+  signs of 0x56 and 0x5A differ.
+- `Game1C0840Effect`, `Game1944C0EffectB8`, `Game168870State`,
+  `Game1A6360Drop` and `Game111670Fader`: views of effect type 0xE.
+- `Game1CC440State`: a `TrailEffect` in other functions of its unit.

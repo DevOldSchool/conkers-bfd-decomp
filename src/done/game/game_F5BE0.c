@@ -57,6 +57,7 @@ s32 func_150C8730(ActorAttachment *arg0, struct127 *arg1) {
         object->pitch = out3;
         object->yaw = out4;
         object->roll = out5;
+        // RULE-EXCEPTION: R17, MATCH-PENDING, the mask changes nothing in a u16; without it the value is in $t6, not $t7 (mfc1 before sh 0x76)
         object->facingAngle = object->moveAngle = (s32)((object->yaw - 90.0f) * 182.04445f) & 0xFFFF;
         return 1;
     }

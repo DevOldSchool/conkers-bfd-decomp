@@ -46,17 +46,9 @@ void func_151A7610(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, B
                   15, 20, 0, -1, 86, 39, 0, arg6->unk_0C, arg6->link.group);
 }
 
-/* How a spark ends: once the timer is below a limit, colour and alpha are timer * rate and the size changes by sizeRate
- * for each 1/60 s. */
-typedef struct Game1D4AC0SparkFade {
-    s16 colorLimit, colorRate;
-    s16 alphaLimit, alphaRate;
-    s16 sizeLimit, sizeRate;
-} Game1D4AC0SparkFade;
-
 void func_151A77C0(u8 *arg0) {
     u8 temp_lo_2;
-    Game1D4AC0SparkFade *temp_v0 = (Game1D4AC0SparkFade *)((Game1944C0MovingEffect *)arg0 + 1);
+    Game1D0840SparkFade *temp_v0 = (Game1D0840SparkFade *)((Game1944C0MovingEffect *)arg0 + 1);
 
     if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->alphaLimit) {
         ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->alphaRate;
@@ -80,7 +72,7 @@ void func_151A77C0(u8 *arg0) {
 
 void func_151A787C(u8 *arg0) {
     u8 temp_lo_2;
-    Game1D4AC0SparkFade *temp_v0 = (Game1D4AC0SparkFade *)((Game1944C0MovingEffect *)arg0 + 1);
+    Game1D0840SparkFade *temp_v0 = (Game1D0840SparkFade *)((Game1944C0MovingEffect *)arg0 + 1);
 
     if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->alphaLimit) {
         ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->alphaRate;

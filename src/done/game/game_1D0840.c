@@ -671,14 +671,6 @@ typedef struct Game1D0840EmitterPacket {
 f32 func_150ADA68(void);
 void *func_15130374(s32, u8, s32, u8, s32);
 
-/* How a spark ends: once the timer is below a limit, colour and alpha are timer * rate and the size changes by sizeRate
- * for each 1/60 s. */
-typedef struct Game1D0840SparkFade {
-    s16 colorLimit, colorRate;
-    s16 alphaLimit, alphaRate;
-    s16 sizeLimit, sizeRate;
-} Game1D0840SparkFade;
-
 void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
                    f32 velocityZ, u8 *owner) {
     Game1D0840EmitterPacket packet;
