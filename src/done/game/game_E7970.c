@@ -74,7 +74,7 @@ void func_150BA55C(TimedEffect *arg0) {
         if (packet->field_8 > 1.0f) {
             size = (owner->lowerSize + owner->upperSize) * 0.5f;
             heading = (owner->yaw >> 8) - 0x40;
-            func_1515C244(owner, (Vec3f *)position, &radius, &unusedOutput);
+            func_1515C244(owner, position, &radius, &unusedOutput);
             growth[1] = 0.0f;
             do {
                 randomYaw = func_150ADA20();

@@ -209,7 +209,7 @@ struct Game1944C0EffectB8 *func_15168800(void *, u8, s32);
 void func_1507EABC(struct127 *);
 void func_1518E308(struct Game1BA670State *);
 void func_1516D2E0(void *);
-void func_1515C244(void *, Vec3f *, f32 *, f32 *);
+void func_1515C244(void *, void *, f32 *, f32 *);
 f32 func_1505A72C(void *, void *);
 void func_1503F5B8(struct AttachedModel *, s32, s32, f32, f32, s32);
 struct LightEffect *func_1516037C(struct LightSettings *, struct PointLight *, s32, u8, s32);

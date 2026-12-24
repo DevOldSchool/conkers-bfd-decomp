@@ -256,7 +256,7 @@ void func_150BE494(void *arg0, u8 arg1, s32 arg2) {
 
     if (arg0 != NULL) {
         radius = (((BeeCavernBounds *)arg0)->lower + ((BeeCavernBounds *)arg0)->upper) * 0.5f;
-        func_1515C244(arg0, (Vec3f *)&position, &upper, &lower);
+        func_1515C244(arg0, &position, &upper, &lower);
         func_1504715C(&hit, arg0);
         primary.count = 10;
         primary.countRange = 0;

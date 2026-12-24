@@ -188,7 +188,7 @@ void func_1515C1A0(struct127 *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3) {
     arg1->y = arg0->y_position;
     arg1->z = arg0->z_position;
 }
-void func_1515C244(void *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3) {
+void func_1515C244(void *arg0, void *arg1, f32 *arg2, f32 *arg3) {
     u8 temp_v0;
     f32 fallback;
 
@@ -196,15 +196,15 @@ void func_1515C244(void *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3) {
     if (((s32) temp_v0 < 0xBB) && (temp_v0 != 0xFF)) {
         *arg2 = (f32)((struct127 *)arg0)->collisionRadius;
         *arg3 = (f32)((struct127 *)arg0)->collisionHalfHeight;
-        arg1->x = ((struct127 *)arg0)->x_position;
-        arg1->y = ((struct127 *)arg0)->y_position + (f32)((struct127 *)arg0)->collisionCenterY;
-        arg1->z = ((struct127 *)arg0)->z_position;
+        ((Vec3f *)arg1)->x = ((struct127 *)arg0)->x_position;
+        ((Vec3f *)arg1)->y = ((struct127 *)arg0)->y_position + (f32)((struct127 *)arg0)->collisionCenterY;
+        ((Vec3f *)arg1)->z = ((struct127 *)arg0)->z_position;
         return;
     }
     fallback = 1.0f;
     *arg2 = fallback;
     *arg3 = fallback;
-    arg1->x = ((struct127 *)arg0)->x_position;
-    arg1->y = ((struct127 *)arg0)->y_position;
-    arg1->z = ((struct127 *)arg0)->z_position;
+    ((Vec3f *)arg1)->x = ((struct127 *)arg0)->x_position;
+    ((Vec3f *)arg1)->y = ((struct127 *)arg0)->y_position;
+    ((Vec3f *)arg1)->z = ((struct127 *)arg0)->z_position;
 }
