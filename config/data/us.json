@@ -4147,27 +4147,7 @@
       },
       {
         "address": "0x800A0500",
-        "section": ".rodata.f5d80_0",
-        "owner": {
-          "sources": [
-            "src/game/game_F5D80.c",
-            "src/done/game/game_F5D80.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A0528",
-        "section": ".rodata.f5d80_28",
-        "owner": {
-          "sources": [
-            "src/game/game_F5D80.c",
-            "src/done/game/game_F5D80.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A05B0",
-        "section": ".rodata.f5d80_ac",
+        "section": ".rodata",
         "owner": {
           "sources": [
             "src/game/game_F5D80.c",

@@ -825,12 +825,12 @@ s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field1C = 0xFF;
     packet.field60 = 3;
     packet.field61 = 3;
-    size = (func_150ADA68() * D_800A05AC) + 800.0f;
+    size = (func_150ADA68() * 401.0f) + 800.0f;
+    packet.size0 = size;
+    packet.size1 = size;
     packet.position.values[0] = arg2;
     packet.position.values[1] = arg3;
     packet.position.values[2] = arg4;
-    packet.size0 = size;
-    packet.size1 = size;
     sp24 = func_150ADA20();
     fraction = func_150ADA68();
     func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 12U) - 0x15), ((fraction * 300.0f) + 498.0f) * 0.1f, &packet.direction);
@@ -943,10 +943,9 @@ s32 func_150CADD0(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field48 = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
     packet.field54 = (func_150ADA20() % 51U) + 0x32;
     packet.field4C = ((func_150ADA68() * 1008.0f) + -3085.0f) * 0.001f;
-    fraction = (func_150ADA68() * 601.0f) + 200.0f;
+    packet.field8 = packet.fieldC = ((func_150ADA68() * 601.0f) + 200.0f) * 0.001f;
     packet.field58 = 0;
     packet.field5C = 0;
-    packet.field8 = packet.fieldC = fraction * 0.001f;
     packet.field60 = (func_150ADA20() % 76U) + 0xB4;
     packet.field61 = 4;
     packet.field62 = 0;

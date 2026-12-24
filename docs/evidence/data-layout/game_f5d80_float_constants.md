@@ -46,23 +46,30 @@ the unit already owned (`func_150C8A68` and `func_150C8DB8` at `0x800A052C`, `fu
 With all 25 as literals the object's `.rodata` equals the ROM from `0x800A0500` to `0x800A05DC`; the word
 `0x800A05DC` is zero and no code reads it, and `0x800A05E0` onward is read only by `game_F8590`.
 
-24 of the 25 are literals now. Three functions took the shortest literal with no change to their code
+All 25 are literals now. Three functions took the shortest literal with no change to their code
 (`func_150C88D0`, `func_150C99B4`, `func_150C9DC4`). The other two:
 
 - `func_150CADD0`: with `fraction = ((func_150ADA68() * 601.0f) + 200.0f) * 0.001f;` followed by the two stores
   of `fraction`, the frame is 176 bytes instead of 168 and every stack offset is 8 higher (47 code words), with
-  no other instruction change; either constant left as an extern gives the ROM's frame. Written
-  `fraction = (func_150ADA68() * 601.0f) + 200.0f;` and, after the two zero stores,
-  `packet.field8 = packet.fieldC = fraction * 0.001f;`, the function compiles to the ROM's code. Other spellings
-  measured: `packet.fieldC = packet.field8 = fraction * 0.001f` and `packet.field8 = fraction * 0.001f;
-  packet.fieldC = packet.field8;` give the ROM's frame with the two stores exchanged (2 words);
-  `fraction *= 0.001f` as a statement of its own gives the 176-byte frame. `func_150C9DC4` of this unit has the
-  same chained form for its two sizes.
-- `func_150CAA04`: the words `0x800A05B0`-`0x800A05B8` are literals. `size = (func_150ADA68() * 401.0f) +
-  800.0f;` changes nine code words (`0x150CAAD4`-`0x150CAAF4`): the same instructions, but the three position
-  copies take `$f4`, `$f6`, `$f8` and the product and sum `$f10`, `$f16`, `$f18`, where the ROM numbers the
-  product and sum first. Forms measured with the same nine words: the sum moved into a chained store after the
-  copies, the product moved there too, `800` as an integer constant; `packet.size0 = packet.size1 = size` gives
-  eleven. So `0x800A05AC` stays an extern read (`D_800A05AC`), and the unit keeps a split layout with that one
-  word open between its two literal ranges: `.rodata.f5d80_28` (0x84 bytes at `0x800A0528`) and
-  `.rodata.f5d80_ac` (0x2C bytes at `0x800A05B0`). The object's `.rodata` is 0xE0 bytes, 0xD8 of payload.
+  no other instruction change; either constant left as an extern gives the ROM's frame. The function is written
+  as `func_150C9DC4` of this unit writes its two sizes, a chained store of the whole expression followed by the
+  two zero stores: `packet.field8 = packet.fieldC = ((func_150ADA68() * 601.0f) + 200.0f) * 0.001f;`. That
+  compiles to the ROM's code. Other spellings that do: the random value or its product kept in the local and
+  the rest written in a chained store after the zero stores. Spellings that do not: the whole product in the
+  local and then a chained store or two stores of it (the 176-byte frame);
+  `packet.fieldC = packet.field8 = ...` and `packet.field8 = ...; packet.fieldC = packet.field8;` (the ROM's
+  frame with the two stores exchanged, 2 words).
+- `func_150CAA04`: with `size = (func_150ADA68() * 401.0f) + 800.0f;` followed by the three position copies and
+  then the two stores of `size`, ten code words change (`0x150CAACC` and `0x150CAAD4`-`0x150CAAF4`): the same
+  instructions, but the position copies take `$f4`, `$f6`, `$f8` and the product and sum `$f10`, `$f16`, `$f18`,
+  where the ROM numbers the product and sum first. With `packet.size0 = size; packet.size1 = size;` directly
+  after the assignment and the position copies after them, the function compiles to the ROM's code; that is the
+  order in which the sibling `func_150C99B4` fills the same packet type. The order of the ROM's store
+  instructions decides nothing here (the former order with the extern read, the moved order with the extern
+  read and the moved order with the literal all give the same instructions); the register numbering does, because it shows that the size
+  expression was evaluated before the copies. In the moved order `packet.size0 = packet.size1 = size` and the
+  two stores exchanged differ in 2 words.
+
+The object's `.rodata` is 0xE0 bytes: 0xDC equal to the ROM at `0x800A0500`-`0x800A05DC` and four zero bytes, zero
+in the ROM too (`0x800A05DC`, which no code reads, is the object's padding). The unit left the split tool and has
+one whole placement at `0x800A0500` with a 0xDC assertion.
