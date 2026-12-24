@@ -30,7 +30,8 @@ the one exception: between its const range and its literals stand only the
 before its literals and it may be one object
 (docs/evidence/data-layout/game_rodata_tables.md). game_10D7B0 is part of
 an object and not more than one: between its const range and its literals
-stand game_10D080's words, and the two units were compiled together
+stand game_10D080's words, whose last literal is followed by game_10D7B0's
+first off a 16-byte address, so the two units were compiled together
 (docs/evidence/data-layout/game_10d7b0_float_constants.md). That the const
 ranges stand in the ROM in source order, and that no two placements overlap,
 is checked against the linker script by

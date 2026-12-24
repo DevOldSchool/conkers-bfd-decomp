@@ -79,7 +79,7 @@ void func_1515AF90(s16 arg0) {
                 packet.position.y = lowerHeight;
             }
         }
-        // The reference calls func_150ADA68 and drops its result (0x1515B17C), then multiplies 195.0f by the 0.001f word at run time (0x1515B19C): a random range of zero.
+        // The reference calls func_150ADA68 and drops its result (0x1515B17C), then multiplies 195.0f by the 0.001f word at run time (0x1515B19C). Written as a random value with a range of zero, in the form of func_1515B674's values; a local that holds the scale after a bare call gives the same code.
         packet.scale = (func_150ADA68() * 0.0f + 195.0f) * 0.001f;
         packet.zero = 0.0f;
         if (valid) {

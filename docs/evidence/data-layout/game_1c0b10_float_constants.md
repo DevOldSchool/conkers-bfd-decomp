@@ -45,6 +45,10 @@ had `func_150ADA68(); motion.speed = 340.0f * D_800A81F0;`, and `340.0f * 0.001f
 * 0.01f`, `(func_150ADA68() * 121.0f + -135.0f) * 0.001f`. Written the same way with a range of zero,
 `(func_150ADA68() * 0.0f + 340.0f) * 0.001f`, the compiler removes the multiply by zero and the addition, keeps
 the call and the run-time multiply, and the function compiles to the ROM's code. That form replaces the bare call.
+It is not the only form that does: with the bare call kept, a local that holds `0.001f` or the base, and
+`motion.speed = 340.0f; motion.speed *= 0.001f;`, give the same code. The range of zero is used because it accounts
+for the dropped call and the unfolded product in one statement of the neighbours' form. `* 0`, `* 0.0`, a
+block-scope local and `/ 1000.0f` do not give the ROM's code.
 
 The object's `.rodata` is now `0x50` bytes: `0x4C` bytes equal to the ROM at `0x800A81C0`-`0x800A820C` and four
 zero padding bytes, zero in the ROM too, up to `game_1C1150`'s placement at `0x800A8210`. The extent assertion is

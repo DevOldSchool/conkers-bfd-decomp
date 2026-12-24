@@ -1323,7 +1323,7 @@ s32 func_15163704(LightEffect *arg0) {
     state->angle += state->speed * D_800BE9A4;
     angle = func_15144B68(state->angle);
     state->angle = angle;
-    if (3.1415927f < angle) {
+    if (angle > 3.1415927f) {
         return 0;
     }
     return 1;

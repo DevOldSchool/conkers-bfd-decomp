@@ -230,7 +230,7 @@ void func_151938FC(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
                 motion.rotationX = func_150ADA68() * 360.0f;
                 motion.rotationY = func_150ADA68() * 360.0f;
                 motion.rotationZ = func_150ADA68() * 360.0f;
-                // The reference calls func_150ADA68 and drops its result (0x15193B64), then multiplies 340.0f by the 0.001f word at run time (0x15193B7C): a random range of zero, like the ranges of the values below.
+                // The reference calls func_150ADA68 and drops its result (0x15193B64), then multiplies 340.0f by the 0.001f word at run time (0x15193B7C). Written as a random value with a range of zero, in the form of the statements below; a local that holds the scale after a bare call gives the same code.
                 motion.speed = (func_150ADA68() * 0.0f + 340.0f) * 0.001f;
                 random = func_150ADA68() * 1000.0f;
                 motion.field1C = (random + -500.0f) * 0.01f;

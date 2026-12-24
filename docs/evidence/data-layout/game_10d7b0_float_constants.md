@@ -45,7 +45,13 @@ The upper threshold at `0x800A0FD4` (`4570A000`, `3850.0f`) was an extern until 
 `1 / (3850.0f - 2570.0f)` the compiler folds the quotient into one constant (`3A4CCCCD`), which the ROM does not
 have; the ROM loads the word once (`lui` at `0x150E0628`, `lwc1` at `0x150E0678`), compares with it and subtracts
 `2570.0` from it in code. A local initialised with the literal, `f32 fadeEnd = 3850.0f;`, used in the comparison
-and in the difference, compiles to the ROM's code, and the literal is the next word of the pool.
+and in the difference, compiles to the ROM's code, and the literal is the next word of the pool. The local is not
+the only form: `fadeStart = 2570.0f` as the only local, both bounds as locals in either order, and an assignment in
+place of the initialiser give the same code. The ROM shows only that one bound was not a literal operand of both
+uses.
+
+`10.900001f` is one unit in the last place above `10.9f`. `109.0f * 0.1f` and `10900 * 0.001f` both fold to the
+word with the same code, so the factor is not determined and the literal is kept.
 
 ## The whole pool (2026-12-24)
 
@@ -80,15 +86,18 @@ Spellings of the three uses compiled against the ROM, with the typed tables:
 | same | `(s32)(D_800A0F70 + arg1)`, `(s32)(D_800A0F88 + arg1)` (kept) | equal |
 | same | `(s32)&((Vec3f *)D_800A0F70)[arg1]`, `(s32)&((Vec3f *)D_800A0F88)[arg1]` | equal |
 | `(s32 *)&D_800A0F70[arg1]` or `(s32 *)&D_800A0F70[arg1].x` | `(s32)&D_800A0F70[arg1]`, `(s32)&D_800A0F88[arg1]` | 45 code words differ |
-| `(s32 *)(D_800A0F70 + arg1)` | `(s32)(D_800A0F70 + arg1)`, `(s32)(D_800A0F88 + arg1)` | 95 code words differ (the frame is 8 bytes larger) |
+| `(s32 *)(D_800A0F70 + arg1)` | `(s32)(D_800A0F70 + arg1)`, `(s32)(D_800A0F88 + arg1)` | 93 code words differ apart from relocation fields (the frame is 8 bytes larger) |
 
 The compiler writes the tables before the unit's literals, so the object's `.rodata` is 0x60 bytes: 0x30 of tables,
 the nine literals and twelve zero bytes. In the ROM `game_10D080`'s five words (`0x800A0FA0`-`0x800A0FB4`) stand
 between the two parts, so the unit has a split layout of two pieces
 ([placements](game_rodata_literal_sub_pools.md)): `.rodata.10d7b0_0` at `0x800A0F70` and `.rodata.10d7b0_30` at
-`0x800A0FB4`, each with an exact extent assertion. A table before another unit's words before this unit's literals
-is what one object gives: the functions of `game_10D080` and `game_10D7B0` were compiled together. The units are
-not merged here.
+`0x800A0FB4`, each with an exact extent assertion. `game_10D080`'s last literal (`0x800A0FB0`) is followed
+by this unit's first (`0x800A0FB4`) off a 16-byte address, which only one object gives: the functions of
+`game_10D080` and `game_10D7B0` were compiled together. The tables start and end on 16-byte addresses, so their
+place in front agrees with that without showing it. The units are not merged here; compiled as one file with the
+tables defined before `game_10D080`'s pair, the object's `.rodata` is the ROM's `0x800A0F70`-`0x800A0FD8` and
+eight zero bytes, so the zero bytes `0x800A0FD8`-`0x800A0FE0` are that object's padding.
 
 Measured on the compiled object: `romcheck` (the code of the five functions with every relocation resolved at the
 two placements, and both pieces against the ROM) and the split tool on the object (`split ok`, two placements

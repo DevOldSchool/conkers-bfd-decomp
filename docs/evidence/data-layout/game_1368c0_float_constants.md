@@ -26,14 +26,21 @@ The bounds are the readers': both functions walk the six weights (the loop index
 because the seventh weight is their sum) and read rows `index` and `index + 1` of the line and row
 `index` of the other table, so seven and six rows. The weights are the lengths of the six segments
 of `D_800A24B0` (five equal the rounded length exactly, the first is three units in the last place
-below it) and the seventh is two units below their float sum; `func_15109FB8` uses the same weights
+below it) and the seventh (`43AFEE94`) is their single-precision sum taken in order, two units in
+the last place below the sum of the exact lengths; `func_15109FB8` uses the same weights
 for `D_800A2568`, whose segments have other lengths. Each table ends where the next referenced
 address begins, and the last ends at the unit's first literal.
 
 The values are written as the shortest literal that rounds to the ROM word
-(`sweep.shortest_f32_literal`). Six words are one unit in the last place away from a short decimal
-(`7.6670003f`, `78.600006f`, `102.00001f`, `99.00001f` in the tables, `-0.81500006f` and
-`0.20400001f` among the literals); what the source wrote there is not shown.
+(`sweep.shortest_f32_literal`). Seven words are one unit in the last place away from a short decimal
+(`7.6670003f`, `-7.6670003f`, `78.600006f`, `102.00001f`, `99.00001f` in the tables, `-0.81500006f`
+and `0.20400001f` among the literals). Products give all of them. In `D_800A2568` and `D_800A25BC`
+every y is a whole number times `0.451f` and every z a whole number times `0.6f` in single
+precision: (15, -5), (24, 133), (17, 153), (0, 160), (-19, 153), (-24, 131), (-17, 0) for the
+first and (39, 133), (24, 158), (-2, 170), (-23, 165), (-33, 135), (-30, 1) for the second; with
+the initialisers written as those products (`15 * 0.451f`, `-5 * 0.6f`) the unit compiles to the
+same code and bytes. The two literals are `-815.0f * 0.001f` and `204.0f * 0.001f`. The source
+keeps the folded values, as the rest of the tree does.
 
 Not defined: the eight zero bytes `0x800A24A8`-`0x800A24B0`, which pad the end of `game_135D00`'s
 object to the 16-byte address, and the eight zero bytes `0x800A2698`-`0x800A26A0` that pad this
@@ -67,12 +74,16 @@ no other instruction changes), while any one of the three left as a symbol gives
 is written
 
 ```c
-size = func_150ADA68() * 3522.0f + 4599.0f;
-burst.width = burst.height = size * 0.000001f;
+size = func_150ADA68();
+burst.width = burst.height = (size * 3522.0f + 4599.0f) * 0.000001f;
 ```
 
-which compiles to the ROM's code and the ROM's pool. That this is the spelling of the original is
-not shown; it is the one tried form that fits. Other forms tried: the chained store of the whole
+which compiles to the ROM's code and the ROM's pool and keeps the `(random * range + base) * scale`
+shape of the function's other statements. The ROM fixes a first-declared four-byte local and one
+chained store, not where the expression is cut: `size = func_150ADA68() * 3522.0f + 4599.0f;` with
+`size * 0.000001f` stored, and `size = func_150ADA68() * 3522.0f;` with
+`(size + 4599.0f) * 0.000001f` stored, give the same code. Every form in which `size` holds the
+final value does not. Other forms tried: the chained store of the whole
 expression without the local gives a 168-byte frame but moves every local by 4; the same store in
 the other order and `burst.height = burst.width`, also without the local, give 168 and were not
 compared further; `size` scaled in a second statement (`size *= 0.000001f`) and a chained store

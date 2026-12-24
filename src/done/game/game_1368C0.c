@@ -408,8 +408,8 @@ void func_15109C20(Game1368C0BurstOwner *arg0, Vec3f *arg1,
     speed = (func_150ADA68() * 4611.0f + 1581.0f) * 0.001f;
     burst.first = 1.0f;
     burst.second = 1.0f;
-    size = func_150ADA68() * 3522.0f + 4599.0f;
-    burst.width = burst.height = size * 0.000001f;
+    size = func_150ADA68();
+    burst.width = burst.height = (size * 3522.0f + 4599.0f) * 0.000001f;
     burst.angles.x = func_150ADA68() * 360.0f;
     burst.angles.y = func_150ADA68() * 360.0f;
     burst.angles.z = func_150ADA68() * 360.0f;

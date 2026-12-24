@@ -66,6 +66,14 @@ the functions leaves the function's code as it is, but the compiler puts a const
 (the object then has 0x10 bytes of `.data` and no such word in `.rodata`). What the original source
 held at `0x800968E0` is not shown.
 
+A second pass compiled twelve spellings of the literal form (the literal on either side, `*=`, the
+local reassigned, `(f32)0.8`, block-scope declarations with and without initialisers, a nested
+block, a chained assignment, an integer quotient): each differs in the same seven words, the
+nested block in eleven. A one-element `const` array differs in one word (the operands of `mul.s`
+are exchanged). A `const` struct that holds the one value gives the ROM's code and bytes, which
+shows that the word behaves as an object at the head of the object's `.rodata`; a struct around
+one scalar is not a form the source is likely to have had, and it is not used.
+
 The generated `game_476D0.o` has 0x30 bytes of `.rodata`: the nine constants in this order and 12
 zero alignment bytes, with no data relocations. `config/game/us-rodata.ld` maps it as an INFO
 section at `0x800968E4` with a 0x24 extent assertion; `config/data/us.json` records the owner. Only

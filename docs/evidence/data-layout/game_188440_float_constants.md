@@ -51,11 +51,15 @@ reads these words, and they stand in the order the function uses them:
 
 The unit stood among the units not converted because the plain literal form changed the code size: the source
 had `func_150ADA68(); packet.scale = 195.0f * D_800A6434;`, and `195.0f * 0.001f` folds into the single constant
-`0.195f` (`3E47AE15`), so the multiply at `0x1515B19C` disappears (589 code words differ). The ROM calls
+`3E47AE15` (one unit in the last place above `0.195f`), so the multiply at `0x1515B19C` disappears (589 code words differ). The ROM calls
 `func_150ADA68` at `0x1515B17C`, drops the result and multiplies `195.0f` by the `0.001f` word at run time.
-`func_1515B674` of this unit scales a random value the same way (`func_150ADA68() * 3008.0f * 0.001f`). Written
-as a random value with a range of zero, `(func_150ADA68() * 0.0f + 195.0f) * 0.001f`, the function compiles to
-the ROM's code; that statement replaces the bare call. `game_1C0B10` has the same form
+`func_1515B21C` and `func_1515B674` of this unit scale a random value with a base in one form:
+`(func_150ADA68() * 105.0f + 105.0f) * 0.001f`. Written in that form with a range of zero,
+`(func_150ADA68() * 0.0f + 195.0f) * 0.001f`, the function compiles to the ROM's code; that statement replaces the
+bare call. It is not the only form that does: with the bare call kept, a local that holds `0.001f` or the base, and
+`packet.scale = 195.0f; packet.scale *= 0.001f;`, give the same code. The range of zero is used because it accounts
+for the dropped call and the unfolded product in one statement of the unit's own form. `* 0`, `* 0.0`, a
+block-scope local and `/ 1000.0f` do not give the ROM's code. `game_1C0B10` has the same form
 ([record](game_1c0b10_float_constants.md)).
 
 The object's `.rodata` is now `0x50` bytes: `0x4C` bytes equal to the ROM at `0x800A6420`-`0x800A646C` (the six

@@ -349,7 +349,7 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
     }
     lenA = sqrtf(lenA);
     lenSqB = axes[1][0] * axes[1][0] + axes[1][1] * axes[1][1] + axes[1][2] * axes[1][2];
-    if (100000000.0f < lenSqB) {
+    if (lenSqB > 100000000.0f) {
         lenSqB = 100000000.0f;
     }
     if (lenSqB < minSq) {

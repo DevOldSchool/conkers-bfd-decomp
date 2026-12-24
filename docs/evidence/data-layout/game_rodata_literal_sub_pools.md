@@ -897,11 +897,13 @@ byte.
   them are `game_10D080`'s constant pair and literals, placed whole. The layout is one `const` range,
   `.rodata.10d7b0_0` at 0x800A0F70, and the pool `.rodata.10d7b0_30` at 0x800A0FB4. Both tables have names, so the
   three address pairs of `func_150E06D8` are relocated against the names; the nine literal pairs are rebased on
-  `__game_rodata_10d7b0_30_base`. The tables stand before another unit's words and those before this unit's
-  literals, which a compiler writes only inside one object: `game_10D080` and `game_10D7B0` are parts of one
-  original object (the `.data` at 0x80088980 shows the same for `game_10CD70` to `game_10D7B0`,
-  [file](game_data_files.md)). The units are not merged; merged, the three placements would be one whole section
-  0x800A0F70..0x800A0FD7. Checked per object; no link has run on it yet (see
+  `__game_rodata_10d7b0_30_base`. `game_10D080`'s last literal (0x800A0FB0) is followed by this
+  unit's first (0x800A0FB4) off a 16-byte address, which only one object gives: `game_10D080` and `game_10D7B0` are
+  parts of one original object (the `.data` at 0x80088980 shows the same for `game_10CD70` to `game_10D7B0`,
+  [file](game_data_files.md)). The tables in front start and end on 16-byte addresses, so their place agrees with
+  that without showing it. The units are not merged; compiled as one file with the tables defined before
+  `game_10D080`'s pair, the object's `.rodata` is the ROM's 0x800A0F70..0x800A0FD7 and eight zero bytes (with the
+  pair first, as the order of the code would give, it is not). Checked per object; no link has run on it yet (see
   [record](game_10d7b0_float_constants.md)).
 
 - **game_114B80 and game_115F30 (no longer units, 2026-12-24):** each had two rows in the table above, for the

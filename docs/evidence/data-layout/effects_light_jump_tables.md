@@ -66,6 +66,7 @@ of padding, which are zero in the ROM up to `0x800A6B20` too. The placement's ex
 
 Each literal is the shortest decimal that gives the ROM word. `3BA3D70B` and `3F333334` are one unit in the last
 place above `0.005f` and `0.7f`, so the original source wrote something else there (a product or a sum folded by
-the compiler would give such a word); which expression it was is not established.
+the compiler would give such a word); which expression it was is not established. `5.0f * 0.001f` and
+`700.0f * 0.001f` give the two words with the same code, and so do `0.3f / 60.0f` and `0.4f + 0.3f`.
 
 Measured on the object alone. No link, integrated build or report has run on this state.
