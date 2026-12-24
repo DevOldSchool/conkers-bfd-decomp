@@ -225,7 +225,7 @@ SECTIONS
     /* ROM-verified constants: docs/evidence/data-layout/game_12c1e0_float_constant.md. */
     .game_rodata_12c1e0 0x800A2050 (INFO) : SUBALIGN(4) { *game_12C1E0.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_1dd500_float_constant.md. */
-    .game_rodata_1dd500 0x800AA2F0 (INFO) : SUBALIGN(4)
+    .game_rodata_1dd500 0x800AA120 (INFO) : SUBALIGN(4)
     {
         *game_1DD500.o(.rodata)
     }
@@ -1667,7 +1667,7 @@ ASSERT(SIZEOF(.game_rodata_f15d0) == 0xA4, "game_F15D0 table and literal extent 
 ASSERT(SIZEOF(.game_rodata_f21d0) == 0xC, "game_F21D0 wave literal extent changed")
 ASSERT(SIZEOF(.game_rodata_f2820) == 0x4, "game_F2820 trail width literal extent changed")
 ASSERT(SIZEOF(.game_rodata_12c1e0) == 0xE0, "game_12C1E0 table and literal extent changed")
-ASSERT(SIZEOF(.game_rodata_1dd500) == 0x10, "game_1DD500 particle and quad literal extent changed")
+ASSERT(SIZEOF(.game_rodata_1dd500) == 0x1E0, "game_1DD500 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1def60) == 0x1C, "game_1DEF60 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_71820) == 0x2C, "game_71820 look-at literal extent changed")
 ASSERT(SIZEOF(.game_rodata_2062d0) == 0x1D8, "game_2062D0 table and literal extent changed")

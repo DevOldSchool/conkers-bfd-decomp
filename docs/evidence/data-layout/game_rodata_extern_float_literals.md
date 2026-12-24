@@ -194,3 +194,9 @@ floats `0x800AA108`-`0x800AA11C` became literals of `func_151AF6D4` and `func_15
 function's code, together with the definition of its two tables in front of them
 ([tables](game_rodata_tables.md#tables)); the two equal words `0x800AA108` and `0x800AA10C` (`0.001f`) are two
 uses in one function and the compiler emits both.
+
+`game_1DD500` likewise indexes two of its symbols and so was not in this list. On 2026-12-24 its 25 extern floats
+`0x800AA28C`-`0x800AA2EC` became literals of `func_151B0050`, `func_151B01B8`, `func_151B03B8` and
+`func_151B0B88` without a change to any function's code, together with the definition of its three tables in
+front of them, and its whole placement grew from `0x800AA2F0`-`0x800AA300` to `0x800AA120`-`0x800AA300`
+([record](game_1dd500_float_constant.md)).
