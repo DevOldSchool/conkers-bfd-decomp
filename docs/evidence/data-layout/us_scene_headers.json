@@ -1018,5 +1018,28 @@
     "report_audit",
     "source_audit",
     "tested_base"
-  ]
+  ],
+  "ruling_2026_12_24": {
+    "basis": "maintainer ruling of 2026-12-24; reverses the exclusion recorded in field_contract.remaining ('unknown12bytes/header stay backing')",
+    "fields": [
+      "unconsumed_04",
+      "unconsumed_15",
+      "unconsumed_20",
+      "unconsumed_22",
+      "unconsumed_23",
+      "unconsumed_24",
+      "unconsumed_25",
+      "unconsumed_26",
+      "unconsumed_27",
+      "unconsumed_28",
+      "unconsumed_47",
+      "unconsumed_48"
+    ],
+    "type": "u8",
+    "bytes": 804,
+    "headers": 67,
+    "format": "scene-header-native-v2",
+    "unit_bytes_after": 7096,
+    "not_proved": "any reader, hence the purpose of each byte; bytes 47 and 48 are zero in all 67 headers and are not called padding"
+  }
 }

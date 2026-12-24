@@ -48,6 +48,7 @@ MATCHING_SCRIPTS = frozenset({
     "candidate_rewrites",
     "candidate_syntax",
     "candidate_tables",
+    "c_dependencies",
     "compile_c",
     "compile_diff_candidate",
     "data_boundaries",
@@ -101,7 +102,6 @@ MATCHING_SCRIPTS = frozenset({
     "type_audit",
     "verify_debugger_rodata",
     "verify_game_rodata",
-    "verify_main_rodata",
     "verify_main_sched_bss",
     "verify_main_vi_bss",
 })

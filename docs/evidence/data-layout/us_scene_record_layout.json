@@ -62,6 +62,7 @@
       "unit": {
         "name": "assets/scenes/group-reference-slot",
         "key": "scene-group-reference-slot",
+        "state": "as accepted under RULING 4 on 2026-12-20; ruling_2026_12_24.group_reference_slots_2_7 gives the present unit",
         "format": "scene-group-reference-slot-1-v1",
         "ranges": 334,
         "bytes": 668,
@@ -121,5 +122,106 @@
       "child_7": 240
     }
   },
-  "scene_field_typed_bytes_after": 44411
+  "scene_field_typed_bytes_after": 44411,
+  "ruling_2026_12_24": {
+    "basis": "maintainer ruling of 2026-12-24; reverses exclusions recorded under not_covered on 2026-12-20",
+    "group_model_halfword": {
+      "unit": "assets/scenes/group-model-halfword",
+      "format": "scene-group-model-halfword-v1",
+      "record_bytes": [
+        0,
+        2
+      ],
+      "ranges": 511,
+      "bytes": 1022,
+      "representation": "derived: model_source index of the child 2 record selected by the one kind-2 member, plus 23, with four unexplained exceptions; a mismatch is refused",
+      "exceptions": {
+        "0x01": "0x0E",
+        "0x03": "0x02",
+        "0x59": "0x71",
+        "0x5A": "0x70"
+      },
+      "exception_records": {
+        "0x01": 12,
+        "0x03": 165,
+        "0x59": 1,
+        "0x5A": 1
+      },
+      "plain_rule_records": 332,
+      "distinct_indexes": 66,
+      "not_proved": "any reader, hence the meaning of the value"
+    },
+    "unconsumed_zero_members": {
+      "unit": "assets/scenes/unconsumed-zero-members",
+      "format": "scene-unconsumed-zero-members-v1",
+      "ranges": 1185,
+      "bytes": 3392,
+      "members": {
+        "child_2": [
+          {
+            "name": "unconsumed_word_1C",
+            "record_bytes": [
+              28,
+              32
+            ],
+            "records": 511
+          }
+        ],
+        "child_8": [
+          {
+            "name": "unconsumed_06",
+            "record_bytes": [
+              6,
+              8
+            ],
+            "records": 337
+          },
+          {
+            "name": "unconsumed_08",
+            "record_bytes": [
+              8,
+              10
+            ],
+            "records": 337
+          }
+        ]
+      },
+      "representation": "named members, generated zero, nonzero refused; not padding",
+      "not_proved": "any reader, hence the purpose of the members"
+    },
+    "view_pose_halfword_0A": {
+      "unit": "assets/scenes/fields",
+      "field": "unconsumed_0A",
+      "type": "u16",
+      "record_bytes": [
+        10,
+        12
+      ],
+      "records": 337,
+      "bytes": 674,
+      "distinct_values": 69,
+      "format": "conker-scene-view-pose-fields-v2",
+      "not_proved": "any reader, the purpose, and the width (u16 at 0A or u32 at 08)"
+    },
+    "scene_field_typed_bytes_after": 45085,
+    "group_reference_slots_2_7": {
+      "unit": "assets/scenes/group-reference-slot",
+      "format": "scene-group-reference-slots-v2",
+      "record_bytes": [
+        12,
+        24
+      ],
+      "records": 511,
+      "bytes": 6132,
+      "unit_ranges_after": 511,
+      "unit_bytes_after": 6800,
+      "representation": "generated zero from the member count; nonzero refused",
+      "capacity": "eight slots, inferred from stride 24 minus base 8; no code bounds the count",
+      "not_proved": "the capacity, and that unread slots must be zero"
+    },
+    "total_bytes": 11220,
+    "still_raw": {
+      "child_7": 240
+    }
+  }
 }

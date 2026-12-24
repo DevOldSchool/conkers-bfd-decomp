@@ -51,16 +51,46 @@ class SceneHeaderTests(unittest.TestCase):
         for offset, data in spans:
             self.assertEqual(self.container[offset:offset + len(data)], data)
             covered.update(range(offset, offset + len(data)))
-        self.assertEqual(len(covered), len(self.container) - 12)
-        excluded = {16 + i for i in (4, 0x15, 0x20, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x47, 0x48)}
-        self.assertEqual(set(range(len(self.container))) - covered, excluded)
+        self.assertEqual(covered, set(range(len(self.container))))
+        self.assertEqual(sum(struct.calcsize(codec.FORMATS[kind][0]) for _, kind in codec.FIELDS), 76)
         for at in (0, 4, 8, 12, 92, 95, 100, 103):
             changed = bytearray(self.container); changed[at] ^= 1
             with self.assertRaises(ValueError): codec.decode(changed)
         for data in (self.container[:95], self.container[:-1], self.container + bytes(8)):
             with self.assertRaises(ValueError): codec.decode(data)
-        changed = bytearray(self.container); changed[20] = 1
-        self.assertEqual(codec.decode(changed), self.source)  # Unclaimed byte, never exported.
+
+    def test_unread_header_bytes_are_named_fields(self):
+        offsets = (0x04, 0x15, 0x20, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x47, 0x48)
+        self.assertEqual(tuple(codec.UNCONSUMED), offsets)
+        self.assertEqual({off: kind for off, kind in codec.FIELDS if off in offsets}, dict.fromkeys(offsets, 'u8'))
+        for off in offsets:
+            name = f'unconsumed_{off:02X}'
+            self.assertEqual(codec.key(off, 'u8'), name)
+            changed = bytearray(self.container); changed[16 + off] = 0xA5
+            source = codec.decode(bytes(changed))
+            self.assertEqual({k for k in source['fields'] if source['fields'][k] != self.source['fields'][k]}, {name})
+            legacy = copy.deepcopy(self.source); legacy['fields'][f'u8_{off:02X}'] = legacy['fields'].pop(name)
+            with self.assertRaises(ValueError): codec.encode(legacy)
+        with self.assertRaises(ValueError): codec.encode({**self.source, 'format': 'scene-header-native-v1'})
+
+    def test_original_bank_is_fully_typed(self):
+        try:
+            rom, reviewed = build.reviewed_directories()
+        except (ImportError, OSError, ValueError) as error:
+            self.skipTest(f'US reference unavailable: {error}')
+        expected = next(row for row, _ in reviewed if row['key'] == 'bank15')
+        backing = rom[expected['rom_start']:expected['rom_end']]
+        manifest, source = inputs.reviewed(backing, expected)
+        self.assertEqual(sum(b - a for row in manifest['records'] for a, b in row['ranges']), 6292 + 804)
+        self.assertEqual(len(backing), 552 + 6292 + 804)
+        headers = [record['scene']['fields'] for record in source['records']]
+        self.assertEqual(len(headers), 67)
+        self.assertEqual({row['unconsumed_04'] for row in headers}, {0xFF})
+        self.assertEqual({row[name] for row in headers for name in ('unconsumed_47', 'unconsumed_48')}, {0})
+        self.assertEqual([sum(row[name] for row in headers) for name in
+                          ('unconsumed_15', 'unconsumed_20', 'unconsumed_22')], [2, 5, 1])
+        patterns = [tuple(row[f'unconsumed_{off:02X}'] for off in range(0x23, 0x29)) for row in headers]
+        self.assertEqual(sorted(patterns.count(p) for p in set(patterns)), [1, 1, 1, 1, 6, 57])
 
     def test_strict_source_schema_and_native_domains(self):
         for off, kind in codec.FIELDS:
@@ -130,7 +160,7 @@ class SceneHeaderTests(unittest.TestCase):
         linked.write_bytes(object_file([('.data', 1, 3, self.payload)]))
         with patch.object(targets, 'ROOT', self.root):
             unit, _ = targets.prepare_scene_headers_object(self.rom, self.expected, output=self.root / 'report')
-            self.assertEqual(unit['report_data_bytes'], 67 * (len(self.container) - 12))
+            self.assertEqual(unit['report_data_bytes'], 67 * len(self.container))
             self.assertEqual(unit['rom_ranges'], [[6 + off, 6 + off + len(data)] for off, data in spans])
             for at in (0, 552, 552 + 20, 552 + 92, len(self.payload) - 1):
                 changed = bytearray(self.payload); changed[at] ^= 1

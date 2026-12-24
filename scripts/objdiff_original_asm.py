@@ -45,13 +45,15 @@ def own_data_placement(root: Path, spec: dict) -> dict[str, int]:
     its own data resolve as they do in the image.
     """
     if spec.get('overlay') == 'main':
-        # A main unit is linked as the object named after its ROM offset; its
-        # data is placed by name in config/main/us-rodata.ld, which asserts the
-        # size, and scripts/verify_main_rodata.py compares it with the ROM.
-        script = root / 'config/main/us-rodata.ld'
-        found = re.findall(r'\.main_rodata_asm_\w+ (0x[0-9A-Fa-f]+) \(INFO\) : SUBALIGN\(4\)\s*\{\s*\*'
-                           + f"{spec['start']:X}" + r'\.o\((\.\w+)\)\s*\}', script.read_text()) if script.is_file() else []
-        return {section: int(address, 16) for address, section in found}
+        # A main unit is linked as the object named after its ROM offset. The
+        # canonical map links its data from that object by the same name
+        # (`{start: 0x2C0C0, type: .rodata, name: 6240}`), so the address is the
+        # map's; the build's ROM comparison checks the bytes.
+        profile = root / 'config/profiles/us.yaml'
+        found = re.findall(r'^\s*-\s*\{start:\s*(0x[0-9A-Fa-f]+),\s*type:\s*(\.\w+),\s*name:\s*'
+                           + f"{spec['start']:X}" + r'\b[^}]*\}\s*$',
+                           profile.read_text(), re.M) if profile.is_file() else []
+        return {section: 0x80000000 + int(address, 16) for address, section in found}
     if spec.get('overlay') != 'game':
         return {}
     script = root / 'config/game/us-rodata.ld'

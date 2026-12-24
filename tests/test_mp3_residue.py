@@ -13,7 +13,7 @@ from scripts import mp3_spectral_codec as spectral, mp3_metadata_codec, mp3_cue_
 from test_mp3_spectral_build import fixture
 
 COMMAND = b'L:\x01\x05\x80\x80\x87\xe8\0'
-# The title remainder is the non-uniform residue of the real US tags (never owned);
+# The title remainder is that of the real US tags, derived since the ruling of 2026-12-24;
 # the artist remainder is the uniform fill the metadata fill child owns (RULING 4).
 TAG = (b'TAG' + b'untitled\0' + b' /c:"" /a:"Robin Bean' + b'Robin Beanland\0'.ljust(30, b' ')
        + bytes(30) + b'2000' + bytes(30) + b'\x0c')
@@ -357,9 +357,9 @@ class ResidueReportTests(unittest.TestCase):
         contract = residue.reviewed_stream(self.original, self.expected, [[a, a + len(d)] for a, d in legacy[1]])
         added = sum(len(d) for _, d in spans) - sum(len(d) for _, d in legacy[1])
         self.assertEqual(added, sum(z - a for a, z in contract['ranges']))
-        # The 21 title-residue copies stay uncredited; the 15 artist-fill copies follow the
-        # metadata fill child (RULING 4) through sibling coverage, with no residue change.
-        self.assertEqual(added, 1020 - (65 + 21 + 29 + 29))
+        # The 21 title-remainder copies and the 15 artist-fill copies follow the metadata fill
+        # child (rulings of 2026-12-24 and 2026-12-20) through sibling coverage, with no residue change.
+        self.assertEqual(added, 1020 - (65 + 29 + 29))
         self.assertEqual(hashes, legacy[2])                    # no input of its own
         self.assertFalse((self.root / 'build/assets/mp3-residue').exists())
         self.assertEqual([[a, a + len(d)] for a, d in spans], build.report_ranges(self.original, self.expected))

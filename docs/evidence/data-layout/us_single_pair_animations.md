@@ -51,7 +51,9 @@ Four entries remain unselected: 82 has a truncated rotation descriptor in pair
 pair 36; and 146 has a 145-byte tail in pair 21 after its route-selected runtime
 duration. Their valid sibling clips do not give those whole entries credit.
 The descriptor and runtime-reached frames of the last two are rebuilt by the
-[residual animation clips](us_residual_animation_clips.md) contract; both tails stay raw.
+[residual animation clips](us_residual_animation_clips.md) contract, which
+also rebuilds both tails since the ruling of 2026-12-23 and pair 0 of entry 82 since the ruling
+of 2026-12-24.
 
 Eight codec tests and 39 model-builder tests pass. The tests cover one-pair
 containers without changing the scene contract, table/flag/offset errors,

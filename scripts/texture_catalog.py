@@ -18,7 +18,7 @@ try:
                          texture_unreferenced, texture_referenced_sources,
                          texture_authored_chains,
                          texture_structured_sources, texture_tmem_structure,
-                         texture_row_pitch)
+                         texture_row_pitch, texture_pinned_sources)
 except ModuleNotFoundError:
     import texture_assets as t
     import texture_ci8
@@ -48,6 +48,7 @@ except ModuleNotFoundError:
     import texture_structured_sources
     import texture_tmem_structure
     import texture_row_pitch
+    import texture_pinned_sources
 
 
 def runtime_context(path: Path, rom: bytes):
@@ -169,7 +170,7 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
                    texture_ci8_sources, texture_tiled_edges,
                    texture_unreferenced_grids, texture_mip_chain,
                    texture_indexed_sources, texture_ci8_factored,
-                   texture_referenced_sources, texture_authored_chains):
+                   texture_referenced_sources):
         # The consumer-less source-image contract stays last: any module that
         # proves a real consumer for the same resources takes precedence.
         for resource, contract in module.load(root, rom, entries, excluded_ids).items():
@@ -185,6 +186,18 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
     # Last: resources no consumer names whose bytes equal a classified twin.
     # The module needs the contracts, not only the IDs, to prove each record.
     classified = dict.fromkeys(excluded_ids)
+    classified.update((contract['runtime_resource_id'], contract) for _, contract in result.values())
+    # Authored chains need the contracts too: 1706 takes its geometry from a twin.
+    for resource, contract in texture_authored_chains.load(root, rom, entries, classified).items():
+        if resource in classified:
+            raise ValueError('late texture catalog module returned an already classified texture')
+        entry = by_id[resource]
+        index = ordinals[resource]
+        texture = t.TextureAsset(index, layout['flat_assets_start'] + entry.start,
+                                 layout['flat_assets_start'] + entry.end, entry.data)
+        result[index] = (texture, {'identity': 'runtime-resource',
+                                  'runtime_resource_id': resource, **contract})
+        excluded_ids.add(resource)
     classified.update((contract['runtime_resource_id'], contract) for _, contract in result.values())
     for resource, contract in texture_unreferenced.load(root, rom, entries, classified).items():
         entry = by_id[resource]
@@ -217,6 +230,17 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
     # Consumer-less images whose stored odd-row exchange measures the row pitch.
     classified_ids.update(contract['runtime_resource_id'] for _, contract in result.values())
     for resource, contract in texture_row_pitch.load(root, rom, entries, classified_ids).items():
+        entry = by_id[resource]
+        index = ordinals[resource]
+        texture = t.TextureAsset(index, layout['flat_assets_start'] + entry.start,
+                                 layout['flat_assets_start'] + entry.end, entry.data)
+        result[index] = (texture, {'identity': 'runtime-resource',
+                                  'runtime_resource_id': resource, **contract})
+    # Rows of the ruling of 2026-12-24, each on its own named basis because a
+    # check of the families above refuses or cannot judge it.
+    classified = dict.fromkeys(classified_ids)
+    classified.update((contract['runtime_resource_id'], contract) for _, contract in result.values())
+    for resource, contract in texture_pinned_sources.load(root, rom, entries, classified).items():
         entry = by_id[resource]
         index = ordinals[resource]
         texture = t.TextureAsset(index, layout['flat_assets_start'] + entry.start,

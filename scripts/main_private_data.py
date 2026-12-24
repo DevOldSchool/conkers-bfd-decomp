@@ -124,6 +124,8 @@ def mappings(root: Path = ROOT) -> list[dict]:
         bss = private_bss(unit)
         if bss is not None and not (root / unit["bss"]["placement"]).is_file():
             raise ValueError("private .bss needs its reviewed placement script")
+        if unit.get("linked", False) not in (False, True):
+            raise ValueError("invalid private-data linked flag")
     return value["units"]
 
 
@@ -269,6 +271,10 @@ def linker(root: Path, output: Path, sources: list[str]) -> None:
              "    __main_private_saved_dot = ABSOLUTE(.);"]
     assertions = []
     for unit, source in active_units(root, sources):
+        if unit.get("linked"):
+            # The canonical map links these sections from the object itself;
+            # an INFO copy would take them out of the image.
+            continue
         object_path = "build/us/" + source.removesuffix(".c") + ".o"
         for record in unit["sections"]:
             lines.extend([f"    {record['output']} {record['vram']} (INFO) : SUBALIGN({record['alignment']})",
@@ -284,7 +290,7 @@ def linker(root: Path, output: Path, sources: list[str]) -> None:
 def verify(root: Path, elf: Path, sources: list[str]) -> None:
     linked = sections(elf.read_bytes(), 2)
     active = active_units(root, sources)
-    outputs = {s["output"] for unit, _ in active for s in unit["sections"]}
+    outputs = {s["output"] for unit, _ in active if not unit.get("linked") for s in unit["sections"]}
     all_outputs = {s["output"] for unit in mappings(root) for s in unit["sections"]}
     if ({name for name in linked if name.startswith(".main_private_")} != outputs
             or all_outputs.intersection(linked) != outputs):
@@ -312,6 +318,15 @@ def verify(root: Path, elf: Path, sources: list[str]) -> None:
         rom_offset = int(owner["regions"]["us"]["start"], 0)
         if offset < 0 or offset + text_size > len(backing) or backing[offset:offset + text_size] != rom[rom_offset:rom_offset + text_size]:
             raise ValueError("entire linked private-data source unit differs from US ROM")
+        if unit.get("linked"):
+            # Linked from the object: the image itself holds the section, so
+            # the whole-ROM comparison of the build is its check. The manifest
+            # entry stays as the contract of the focused proof.
+            for record in unit["sections"]:
+                expected_data(record, rom)
+            print(f"{source}: data linked from the object ({sum(r['size'] for r in unit['sections'])} bytes); "
+                  "checked by the ROM comparison")
+            continue
         for record in unit["sections"]:
             s, payload = linked[record["output"]]
             address = int(record["vram"], 0)
