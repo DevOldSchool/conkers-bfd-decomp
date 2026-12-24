@@ -166,6 +166,7 @@ void func_15056258(void *arg) {
     arg0[0x18 / 4] += scale * delta * 0.002997f;
 }
 
+// A joint matrix as fixed-point Mtx (func_150A9984 converts them in place): the integer half of the y translation.
 typedef struct Game83300RiderMtx562FC {
     u8 unk_0[0x1A];
     s16 transY;
@@ -4624,18 +4625,6 @@ s32 func_15060BA4(struct127 *arg0, s32 arg1) {
     }
     return 1;
 }
-typedef struct Game83300Motion {
-    u8 pad0[0x10];
-    f32 directionX;
-    f32 directionY;
-    f32 directionZ;
-    u8 pad1C[0x14];
-    f32 positionX;
-    f32 positionY;
-    f32 positionZ;
-    u8 pad3C[4];
-} Game83300Motion;
-
 void func_15060BE0(struct127 *arg0) {
     f32 pad0;
     f32 pad1;
@@ -4652,19 +4641,19 @@ void func_15060BE0(struct127 *arg0) {
     f32 var_f2;
     s32 var_v0;
     ModelDescriptor *temp_v0;
-    Game83300Motion *temp_a2;
+    f32 (*temp_a2)[4][4];
 
     var_v0 = 0;
     if (arg0->id != 0xFF) {
         if ((arg0->jointMatrices != 0) && (D_800C3E90 == 0)) {
             temp_v0 = D_800D1C90[arg0->id];
-            temp_a2 = (Game83300Motion *)arg0->jointMatrices;
+            temp_a2 = arg0->jointMatrices;
             temp_a2 += temp_v0->unk_27;
             temp_f2 = (f32) temp_v0->unk_14 * arg0->y_scale;
             if (temp_f2) {
-                temp_f12 = temp_a2->directionX;
-                temp_f14 = temp_a2->directionY;
-                temp_f16 = temp_a2->directionZ;
+                temp_f12 = (*temp_a2)[1][0];
+                temp_f14 = (*temp_a2)[1][1];
+                temp_f16 = (*temp_a2)[1][2];
                 temp_f0 = sqrtf((temp_f12 * temp_f12) + (temp_f14 * temp_f14) + (temp_f16 * temp_f16));
                 var_f18 = temp_f0;
                 if (temp_f0) {
@@ -4678,9 +4667,9 @@ void func_15060BE0(struct127 *arg0) {
                 var_f2 = var_f0;
             }
             var_v0 = 1;
-            arg0->unk_1BC = temp_a2->positionX + var_f2;
-            arg0->unk_1BE = temp_a2->positionY + var_f0;
-            arg0->unk_1C0 = temp_a2->positionZ + sp4;
+            arg0->unk_1BC = (*temp_a2)[3][0] + var_f2;
+            arg0->unk_1BE = (*temp_a2)[3][1] + var_f0;
+            arg0->unk_1C0 = (*temp_a2)[3][2] + sp4;
         }
     }
     if (var_v0 == 0) {

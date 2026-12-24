@@ -24,7 +24,7 @@ s32 func_15102D90(void *arg0) {
     if ((owner->unique_id != link->owner.actorKey) || (owner->interaction_state == 0)) {
         return 0;
     }
-    if (((s32)owner->jointMatrices == 0) || ((owner->hiddenViews & 0xF) == 0xF)) {
+    if ((owner->jointMatrices == NULL) || ((owner->hiddenViews & 0xF) == 0xF)) {
         return 1;
     }
     sources[0] = &((BeamEffect *)arg0)->position;
@@ -43,6 +43,7 @@ s32 func_15102D90(void *arg0) {
             return 0;
         }
     } else {
+        // matrixOffset is in bytes, 0x40 for each joint.
         func_15145EA4((s32 *)sources, (s32 *)targets,
                       (s32)owner->jointMatrices + link->matrixOffset, 2);
     }

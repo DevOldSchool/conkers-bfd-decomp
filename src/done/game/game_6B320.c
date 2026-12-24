@@ -182,14 +182,14 @@ void func_1503E3C4(s32 arg0, s32 arg1, s32 arg2, DetachedPart *arg3, s32 arg4) {
     struct127 *temp_s1;
 
     temp_s1 = &D_800CC2D0[arg0];
-    func_10023A10((u8 *)temp_s1->jointMatrices + ((arg1 + arg2) << 6), (u8 *)matrix, 0x40);
+    func_10023A10(&temp_s1->jointMatrices[arg1 + arg2], matrix, 0x40);
     if (arg4 != 0) {
         var_v0 = -1;
     } else {
         var_v0 = D_80084454[D_800C6660[arg0].kind][arg1];
     }
     if (var_v0 != -1) {
-        func_150499A0((u8 *)temp_s1->jointMatrices + (var_v0 << 6), inverse);
+        func_150499A0(temp_s1->jointMatrices[var_v0], inverse);
         matrix[1][3] = 0.0f;
         matrix[0][3] = 0.0f;
         matrix[2][3] = 0.0f;
@@ -301,7 +301,7 @@ void func_1503E82C(s32 arg0) {
     s32 i;
     s8 *list;
     s32 parentIndex;
-    u8 *bone;
+    f32 (*bone)[4];
     f32 matrix[4][4];
 
     if (D_800CC2D0[arg0].jointMatrices != 0) {
@@ -311,11 +311,11 @@ void func_1503E82C(s32 arg0) {
             if ((list[i] == -2) || (D_800C6660[arg0].parts[i].active == 0)) {
                 continue;
             }
-            bone = (u8 *)D_800CC2D0[arg0].jointMatrices + (i << 6);
+            bone = D_800CC2D0[arg0].jointMatrices[i];
             parentIndex = D_80084454[D_800C6660[arg0].kind][i];
             if (parentIndex != -1) {
                 func_150A7DA0(matrix, D_800C6660[arg0].parts[i].pos[0], D_800C6660[arg0].parts[i].pos[1], D_800C6660[arg0].parts[i].pos[2]);
-                func_150A7A48(matrix, (u8 *)D_800CC2D0[arg0].jointMatrices + (parentIndex << 6), matrix);
+                func_150A7A48(matrix, D_800CC2D0[arg0].jointMatrices[parentIndex], matrix);
                 func_150A8050(bone, D_800C6660[arg0].parts[i].rot[0], D_800C6660[arg0].parts[i].rot[1], D_800C6660[arg0].parts[i].rot[2]);
                 func_150A7A48(bone, matrix, bone);
                 func_150A7CB0(matrix, D_800C6660[arg0].parts[i].scale[0], D_800C6660[arg0].parts[i].scale[1], D_800C6660[arg0].parts[i].scale[2]);

@@ -268,7 +268,6 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 arg2) {
     }
     func_15160A58(arg0, 1, &D_800A1CC0, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, arg1, arg2);
 }
-typedef f32 Game127060Matrix[4][4];
 void func_15145EA4(const f32 **, f32 **, s32, s32);
 
 void func_150FA1B8(TimedEffect *effect) {
@@ -297,7 +296,7 @@ void func_150FA1B8(TimedEffect *effect) {
         outputs[1] = &first[1].x;
         outputs[2] = &second[0].x;
         outputs[3] = &second[1].x;
-        func_15145EA4(inputs, outputs, (s32)&((Game127060Matrix *)owner->jointMatrices)[1], 4);
+        func_15145EA4(inputs, outputs, (s32)&owner->jointMatrices[1], 4);
         for (i = 0; i < 2; i++) {
             if (group->sparks[i] != NULL) {
                 BeamEffect *firstObject = group->sparks[i];
@@ -444,7 +443,7 @@ void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
     if (!arg0->jointMatrices) {
         return;
     }
-    func_15143134(&D_800A1CFC[arg1].x, &position.x, (s32)&((Game127060Matrix *)arg0->jointMatrices)[5]);
+    func_15143134(&D_800A1CFC[arg1].x, &position.x, (s32)&arg0->jointMatrices[5]);
     func_1504715C(&hit, arg0);
     {
         Game127060Spray spray;

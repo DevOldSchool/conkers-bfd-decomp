@@ -22,7 +22,6 @@
 typedef struct struct108 struct108;
 typedef struct struct127 struct127;
 typedef struct struct216 struct216;
-typedef struct struct255 struct255;
 
 struct FLOAT {
     f32 unk0;
@@ -327,16 +326,6 @@ struct struct216 {
     u8 unk4;
 };
 
-typedef struct {
-    u8 pad0[0x1A];
-    s16 unk1A;
-} struct254;
-
-struct struct255 {
-    u8 pad0[0x240];
-    struct254 *unk240;
-};
-
 struct struct127 {
     /* 0x00 */  s32 interaction_state;
     /* 0x04 */  u8  id; // bank-01 model index; not an actor-instance ID
@@ -555,7 +544,7 @@ struct struct127 {
     s8  unk1D0;
     /* 0x1D1 */ s8  aimPitch;  // 200/65536 turn per unit, positive is down
     u16 pad1D2;
-    /* 0x1D4 */ struct255 *jointMatrices;  // one 4x4 matrix per joint, NULL while not drawn
+    /* 0x1D4 */ f32 (*jointMatrices)[4][4];  // one 4x4 matrix per joint, NULL while not drawn; func_1502E474 turns them into fixed-point Mtx in place
     f32 (*unk_1D8)[4][4];  // copy of jointMatrices that func_1502F948 makes, as many matrices
     u8  unk_1DC;  // 0xFF at the start
     /* 0x1DD */ u8  ambientColor[3];  // red, green, blue; ambient light of the last draw, smoothed over time

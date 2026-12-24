@@ -839,7 +839,7 @@ void func_151BDD8C(TimedEffect *arg0) {
         outputs[1] = &starts[1];
         outputs[2] = &ends[0];
         outputs[3] = &ends[1];
-        func_15145EA4((f32 **)inputs, (f32 **)outputs, (s32)owner->jointMatrices + 0x40, 4);
+        func_15145EA4((f32 **)inputs, (f32 **)outputs, (s32)&owner->jointMatrices[1], 4);
         for (i = 0; i < 2; i++) {
             if (data->sparks[i] != NULL) {
                 BeamEffect *sparkObject = data->sparks[i];

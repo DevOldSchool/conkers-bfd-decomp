@@ -489,7 +489,7 @@ Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
         arg1->unk_0E = -1;
         return gdl;
     }
-    if ((s32)owner->jointMatrices == 0) {
+    if (owner->jointMatrices == NULL) {
         return gdl;
     }
     func_151D5D60(arg1->unk_14, arg2, 0x1C0, (void **)&vtx, NULL);
@@ -497,8 +497,8 @@ Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
         return gdl;
     }
     changed = 1;
-    func_15143134(&D_800AAF5C[state->index].x, &start.x, (s32)owner->jointMatrices + 0x80);
-    func_15143134(&D_800AAF74.x, &end.x, (s32)owner->jointMatrices + (D_800AAF80[state->index] << 6));
+    func_15143134(&D_800AAF5C[state->index].x, &start.x, (s32)&owner->jointMatrices[2]);
+    func_15143134(&D_800AAF74.x, &end.x, (s32)&owner->jointMatrices[D_800AAF80[state->index]]);
     pos = func_15144B34(arg2);
     gdl = func_15142B7C(gdl, 0x200005, 0x60600);
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[127], 0, 0, 0, 0, 0x7F, 0, 0, &changed, 3);

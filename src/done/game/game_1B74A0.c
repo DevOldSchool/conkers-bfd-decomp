@@ -50,7 +50,7 @@ s32 func_1518A094(FlareBeamEffect *arg0) {
             }
         }
         if (inner->target->jointMatrices != NULL) {
-            u8 *frame = (u8 *)((f32 (*)[4][4])inner->target->jointMatrices)[inner->frameIndex];
+            f32 (*frame)[4] = inner->target->jointMatrices[inner->frameIndex];
 
             func_150A7960(frame, inner->posA[0], inner->posA[1], inner->posA[2],
                           &arg0->beam.position.x, &arg0->beam.position.y, &arg0->beam.position.z);

@@ -314,6 +314,7 @@ void func_15188F84(u8 *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
+// A joint matrix as fixed-point Mtx (func_150A9984 converts them in place): integer and fraction halves of the translation.
 typedef struct Game1B5CC0Bone {
     u8 unk_0[0x18];
     s16 hi[3];

@@ -39,7 +39,7 @@ s32 func_150D88E0(f32 *arg0, struct127 *arg1, u8 arg2) {
         break;
     }
     local.sp34 = 0.0f;
-    func_150A7960(((f32 (*)[4][4])arg1->jointMatrices)[local.sp3C],
+    func_150A7960(arg1->jointMatrices[local.sp3C],
                    local.sp38, 0.0f, local.sp30, &local.sp38, &local.sp34, &local.sp30);
     arg0[0] = local.sp38;
     arg0[1] = local.sp34;

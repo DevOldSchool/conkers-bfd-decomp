@@ -42,11 +42,11 @@ void func_150FE860(struct127 *arg0, s32 arg1, s32 arg2) {
 
     func_151D5148(arg0);
     func_15145740(arg0, &direction, &right, &up, 0.81100005f);
-    if ((s32)arg0->jointMatrices != 0) {
+    if (arg0->jointMatrices != NULL) {
         s32 sources[3];
         s32 destinations[3];
 
-        matrix = (s32)arg0->jointMatrices + (D_80088BA0 << 6);
+        matrix = (s32)&arg0->jointMatrices[D_80088BA0];
         sources[0] = (s32)&D_800A2000;
         sources[1] = (s32)&D_800A2018;
         sources[2] = (s32)&D_800A2024;
@@ -80,7 +80,7 @@ void func_150FE860(struct127 *arg0, s32 arg1, s32 arg2) {
                    func_150ADA68() * 10.0f + 25.0f, func_150ADA68() * 200.0f + 400.0f, 50.0f,
                    (u32)func_150ADA20() % 156U + 0x64, arg0, 1, 1, 0, 0, 1, 1,
                    0, 0x35, 0.0f, 0xFF, -1, 0, ((u8 *)&arg1)[3], arg2);
-    if ((s32)arg0->jointMatrices != 0 && (arg0->hiddenViews & 0xF) != 0xF) {
+    if (arg0->jointMatrices != NULL && (arg0->hiddenViews & 0xF) != 0xF) {
         func_151D3F14(&position, ((u8 *)&arg1)[3], arg2);
         func_151D4408(&origin, &delta, matrix, arg0, 1.0f, ((u8 *)&arg1)[3], arg2);
         if (func_150ADA20() & 1) {
@@ -94,7 +94,7 @@ void func_150FEBC8(struct127 *arg0, s32 arg1, s32 arg2) {
     s32 source;
     s32 destination;
 
-    matrix = (s32)arg0->jointMatrices + (D_80088BA0 << 6);
+    matrix = (s32)&arg0->jointMatrices[D_80088BA0];
     source = (s32) &D_800A2000;
     destination = arg2;
     func_15145EA4(&source, &destination, matrix, 1);

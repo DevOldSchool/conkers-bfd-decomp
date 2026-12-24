@@ -78,7 +78,7 @@ typedef struct Game63A20Command {
 } Game63A20Command;
 
 Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
-    u8 *transform;
+    f32 (*transform)[4][4];
     ActorAttachment *effect;
     u8 *colors;
     s32 index;
@@ -100,11 +100,11 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
         D_800C3FC0[arg1][index].v.cn[1] = colors[0xD];
         D_800C3FC0[arg1][index].v.cn[2] = colors[0xE];
     }
-    transform = (u8 *)D_800CC2D0[arg1].jointMatrices;
+    transform = D_800CC2D0[arg1].jointMatrices;
     if (transform == NULL) {
         return arg0;
     }
-    func_15036570(arg1, transform + 0x240, transform + 0x100);
+    func_15036570(arg1, transform[9], transform[4]);
     { Game63A20Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80084350; }
     arg0 = (Game63A20Command *)func_1515E544((s32)arg0, (s32)D_800CC2D0[arg1].viewLights[arg2],
                                                     D_800CC2D0[arg1].lightCounts[0], D_800CC2D0[arg1].lightCounts[1],
@@ -121,7 +121,7 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     arg0 = (Game63A20Command *)func_15094F70((s32)arg0, &D_800903BC, 0, NULL, 0, 0, 0, 2, 3);
     { Game63A20Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_80089470; }
     { Game63A20Command *command = arg0++; command->w0 = 0x01001002; command->w1 = (u32)D_800C3FC0[arg1]; }
-    { Game63A20Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)(transform + 0x100); }
+    { Game63A20Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)transform[4]; }
     { Game63A20Command *command = arg0++; command->w0 = 0x0100400A; command->w1 = (u32)(D_800C3FC0[arg1] + 1); }
     { Game63A20Command *command = arg0++; command->w0 = 0x05000204; command->w1 = 0; }
     { Game63A20Command *command = arg0++; command->w0 = 0x05000608; command->w1 = 0; }

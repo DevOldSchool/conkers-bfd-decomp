@@ -774,20 +774,20 @@ void func_15143134(const f32 *, f32 *, s32);
 
 void func_1507E1D0(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     if (arg0->jointMatrices != 0) {
-        s32 var_a2;
+        f32 (*var_a2)[4][4];
         Vec3f input;
         Vec3f output;
 
         input.x = 0.0f;
         input.y = arg0->y_scale * 30.0f;
         input.z = 0.0f;
-        var_a2 = (s32)arg0->jointMatrices;
+        var_a2 = arg0->jointMatrices;
         if (arg0->interaction_state == 1) {
-            var_a2 += 0x300;
+            var_a2 += 12;
         } else if (arg0->interaction_state == 0x1E) {
-            var_a2 += 0xC0;
+            var_a2 += 3;
         }
-        func_15143134(&input.x, &output.x, var_a2);
+        func_15143134(&input.x, &output.x, (s32)var_a2);
         *arg1 = output.x;
         *arg2 = output.y;
         *arg3 = output.z;

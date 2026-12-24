@@ -358,7 +358,7 @@ void func_15063B64(struct127 *arg0) {
     }
     if (func_1503195C(arg0, animation, 0) != 0) {
         if (arg0->jointMatrices != NULL) {
-            func_15143134(0, packet.position, (s32)((f32 (*)[4][4])arg0->jointMatrices)[4]);
+            func_15143134(0, packet.position, (s32)&arg0->jointMatrices[4]);
         } else {
             packet.position[0] = arg0->x_position;
             packet.position[1] = arg0->y_position;
@@ -521,6 +521,7 @@ u16 func_150641D8(struct127 *arg0, u16 arg1, u16 arg2, u16 arg3) {
     return selected;
 }
 
+// A joint matrix as fixed-point Mtx (func_150A9984 converts them in place): the integer half of the y translation.
 typedef struct Game90840Joint {
     u8 pad0[0x1A];
     s16 y;

@@ -907,7 +907,7 @@ s32 func_1504C8BC(void *arg0) {
     if (temp_v1 == 0) {
         return 1;
     }
-    if ((s32)((struct127 *)arg0)->jointMatrices != 0 || D_800BE9F0 == 0x33 || ((struct127 *)arg0)->interaction_state == 0x25) {
+    if (((struct127 *)arg0)->jointMatrices != NULL || D_800BE9F0 == 0x33 || ((struct127 *)arg0)->interaction_state == 0x25) {
         temp_v1->pad1A8 = 0;
         return 1;
     }

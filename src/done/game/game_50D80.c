@@ -2159,7 +2159,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                         offset = &large[func_150ADA20() % 6];
                         break;
                     }
-                    func_15143134((f32 *) offset, &pos.x, (joints[arg0->variant] << 6) + (s32) arg5->jointMatrices);
+                    func_15143134((f32 *) offset, &pos.x, (s32)&arg5->jointMatrices[joints[arg0->variant]]);
                     func_151C329C(&pos.x, arg8, 1);
                 }
                 break;
@@ -2252,7 +2252,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
                     const Vec3f *point;  // the ROM keeps an unused frame word for it (sp+0x334); without it scores 619
 
                     point = &points[arg0->variant];
-                    func_15143134((f32 *) point, &pos.x, (bones[arg0->variant] << 6) + (s32) arg5->jointMatrices);
+                    func_15143134((f32 *) point, &pos.x, (s32)&arg5->jointMatrices[bones[arg0->variant]]);
                     func_15131EE4(&pos, 6.9900002f, arg8, 0);
                 }
                 break;

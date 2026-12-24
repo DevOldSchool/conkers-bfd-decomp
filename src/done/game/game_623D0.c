@@ -35,7 +35,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*arg4)[
     f32 (*src)[4];
     f32 dist;
     f32 temp[4][4];
-    void *saved;
+    f32 (*saved)[4][4];
 
     func_150A7BC0(flip);
     if (arg2 == 1 || arg2 == 0) {
@@ -123,7 +123,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*arg4)[
     }
     if (arg0 != NULL && ((struct127 *)arg0)->hiddenJoints != 0) {
         saved = ((struct127 *)arg0)->jointMatrices;
-        ((struct127 *)arg0)->jointMatrices = (struct255 *)arg4;
+        ((struct127 *)arg0)->jointMatrices = arg4;
         func_15034728(arg0);
         ((struct127 *)arg0)->jointMatrices = saved;
     }

@@ -71,13 +71,13 @@ void func_150FDF38(void *arg0, u8 arg1, s32 arg2,
     if (arg0 == 0) {
         return;
     }
-    if ((s32)((struct127 *)arg0)->jointMatrices != 0) {
+    if (((struct127 *)arg0)->jointMatrices != NULL) {
         locals.source_ptr = &D_800A1F70;
         locals.target_ptr = &D_800A1F88;
         locals.input_ptr = &locals.input;
         locals.output_ptr = &locals.output;
         func_15145EA4((s32 *)&locals.source_ptr, (s32 *)&locals.input_ptr,
-                      (s32)((struct127 *)arg0)->jointMatrices + (D_80088B80 << 6), 2);
+                      (s32)&((struct127 *)arg0)->jointMatrices[D_80088B80], 2);
     } else {
         locals.input.x = ((struct127 *)arg0)->x_position;
         locals.input.y = ((struct127 *)arg0)->y_position + 56.0f;

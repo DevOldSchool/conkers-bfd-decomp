@@ -331,7 +331,7 @@ void func_15113218(void) {
     PlacedObject *motion;
     s32 view;
     struct127 *actor;
-    Game13F9D0Transform *parent;
+    f32 (*parent)[4];
     f32 translation[3];
 
     for (view = 0; view <= D_80082FA0; view++) {
@@ -374,11 +374,11 @@ void func_15113218(void) {
 
                     translation[0] = translation[2] = 0.0f;
                     translation[1] = actor->unk90;
-                    parent = (Game13F9D0Transform *)actor->jointMatrices;
+                    parent = actor->jointMatrices[0];
                     func_150A7CB0((Game13F9D0Matrix *)&matrix, motion->scaleX, motion->scaleY, motion->scaleZ);
-                    matrix.position_x = parent->position_x;
-                    matrix.position_y = parent->position_y;
-                    matrix.position_z = parent->position_z;
+                    matrix.position_x = parent[3][0];
+                    matrix.position_y = parent[3][1];
+                    matrix.position_z = parent[3][2];
                     func_150442C0((f32 (*)[4])&matrix, translation[0], translation[1], translation[2]);
                     motion->x = matrix.position_x;
                     motion->y = matrix.position_y;

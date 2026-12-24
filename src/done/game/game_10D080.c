@@ -69,7 +69,7 @@ void func_150DFCA8(PlacedObject *arg0) {
 void func_150DFDA4(struct127 *arg0) {
     f32 (*temp_v0)[4];
 
-    temp_v0 = ((f32 (*)[4][4])arg0->jointMatrices)[1];
+    temp_v0 = arg0->jointMatrices[1];
     temp_v0[3][0] = arg0->x_position;
     temp_v0[3][1] = 2706.0f;
     temp_v0[3][2] = arg0->z_position;

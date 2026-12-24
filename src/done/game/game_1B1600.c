@@ -38,12 +38,12 @@ s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     count = func_1502DB20(kind);
     for (i = 0; i < count; i++) {
         // RULE-EXCEPTION: copy of actor->jointMatrices, the reference reloads lw $v1,0x1D4($t0) once per iteration (0x15184200, 0x151842AC) and indexes from it; indexing actor->jointMatrices directly scores 220 with frame 0x38
-        Game184150Matrix *matrices = (Game184150Matrix *)actor->jointMatrices;
+        f32 (*matrices)[4][4] = actor->jointMatrices;
 
         // RULE-EXCEPTION: in-place update, x/y/z hold the matrix translation and are then reduced in place (0x1518421C sub.s $f0,$f0,$f4 subtracts into the loaded register); the joined subtraction scores 140
-        x = matrices[i].values[12];
-        y = matrices[i].values[13];
-        z = matrices[i].values[14];
+        x = matrices[i][3][0];
+        y = matrices[i][3][1];
+        z = matrices[i][3][2];
         x -= actor->x_position;
         y -= actor->y_position;
         z -= actor->z_position;
@@ -328,7 +328,7 @@ typedef struct Game1B1600Command {
 
 void *func_1501A490(void *, s16, s32, s32, s32, s32);
 void *func_1501A680(void *);
-void *func_1502CCFC(void *, s32, s32, Game184150Matrix *, s32, s32 *, s32, s32);
+void *func_1502CCFC(void *, s32, s32, f32 (*)[4][4], s32, s32 *, s32, s32);
 void *func_1510B7B4(void *, s32);
 
 void *func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -348,7 +348,7 @@ void *func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     { Game1B1600Command *command = arg0++; command->w0 = 0xDA380007; command->w1 = (u32)(D_800DF2F8 + (arg2 << 7) + (D_800BE9C0 << 6)); }
     { Game1B1600Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_89470; }
     bounds[0] = bounds[1] = bounds[2] = 0;
-    arg0 = func_1502CCFC(arg0, arg1, arg3, (Game184150Matrix *)D_800CC2D0[arg1].jointMatrices, func_1506196C(&D_800CC2D0[arg1], arg3), bounds, 3, 1);
+    arg0 = func_1502CCFC(arg0, arg1, arg3, D_800CC2D0[arg1].jointMatrices, func_1506196C(&D_800CC2D0[arg1], arg3), bounds, 3, 1);
     { Game1B1600Command *command = arg0++; command->w0 = 0xD7000002; command->w1 = 0xFFFFFFFF; }
     { Game1B1600Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
     if (count < 2) {

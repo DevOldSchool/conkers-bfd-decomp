@@ -359,7 +359,7 @@ u8 func_15160B74(LightEffect *arg0) {
         f32 transformed[3];
 
         func_15143134(&slot->offset.x, transformed,
-                       (s32)entity->jointMatrices + (slot->joint << 6));
+                       (s32)&entity->jointMatrices[slot->joint]);
         arg0->light->position[0] = (s16)(s32)transformed[0];
         arg0->light->position[1] = (s16)(s32)transformed[1];
         arg0->light->position[2] = (s16)(s32)transformed[2];
@@ -465,7 +465,7 @@ s32 func_15160E30(LightEffect *arg0) {
             inputs[1] = (f32 *)&payload->end;
             outputs[0] = &second.x;
             outputs[1] = &first.x;
-            func_15145EA4(inputs, outputs, (s32)entity->jointMatrices + (payload->joint << 6), 2);
+            func_15145EA4(inputs, outputs, (s32)&entity->jointMatrices[payload->joint], 2);
         }
         first.x -= second.x;
         first.y -= second.y;

@@ -75,7 +75,7 @@ void func_150EEE00(struct127 *arg0, u8 arg1) {
         func_150EEF80((Game11C2B0Actor *)arg0, arg1, 0xFF, 1);
         if (arg0->jointMatrices != 0) {
             func_15143134(&D_800A15F0[arg1].x, work.transformed,
-                           (u32)arg0->jointMatrices + (D_800A1638[arg1] << 6));
+                           (s32)&arg0->jointMatrices[D_800A1638[arg1]]);
             work.descriptor.flags = 3;
             work.descriptor.updateCallback = -1;
             work.descriptor.timer = (func_150ADA20() % 3U) + 4;
@@ -321,9 +321,9 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
         return 0;
     }
     link->flags &= ~1;
-    if ((s32)actor->jointMatrices != 0) {
+    if (actor->jointMatrices != NULL) {
         func_15143134(&D_800A15F0[link->slot].x, &arg0->start.x,
-                      (s32)actor->jointMatrices + (D_800A1638[link->slot] << 6));
+                      (s32)&actor->jointMatrices[D_800A1638[link->slot]]);
         arg0->end.x = target->x_position;
         arg0->end.y = target->y_position;
         arg0->end.z = target->z_position;

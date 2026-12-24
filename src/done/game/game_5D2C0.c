@@ -311,7 +311,7 @@ void func_15030468(void) {
                             func_151EFEB8(local, offset);
                         }
                     } else {
-                        matrix = ((f32 (*)[16])object->jointMatrices)[node->joint];
+                        matrix = object->jointMatrices[node->joint][0];
                     }
                     if (node->matrices != NULL) {
                         // RULE-EXCEPTION: in-place update, dest takes matrices and then adds the buffer offset (0x150306B4 addu $s5,$v1,$t3); one expression scores 4593 and moves dest out of $s5
@@ -613,7 +613,7 @@ s32 func_15031070(ActorAttachment *arg0, struct127 *arg1, s32 *arg2, s32 *arg3) 
         *arg3 = (s32)arg0->model->parentMatrix[D_800BE9C0];
     } else if (arg0->matrices != 0) {
         *arg2 = (s32)arg0->matrices + (D_800BE9C0 << 6);
-        *arg3 = (s32)arg1->jointMatrices + (arg0->joint << 6);
+        *arg3 = (s32)&arg1->jointMatrices[arg0->joint];
     } else if (arg0->parentId) {
         ActorAttachment *object = func_1503195C(arg1, arg0->parentId, 0);
 
@@ -625,6 +625,7 @@ s32 func_15031070(ActorAttachment *arg0, struct127 *arg1, s32 *arg2, s32 *arg3) 
         }
         *arg2 += arg0->parentJoint << 6;
     } else {
+        // RULE-EXCEPTION: byte offset, &jointMatrices[joint] in one step swaps arg0 and arg2 (0x1503107C or $s0,$a2,$zero; 0x15031080 or $s1,$a0,$zero)
         *arg2 = (s32)arg1->jointMatrices;
         *arg2 += arg0->joint << 6;
         *arg3 = *arg2;
@@ -2430,7 +2431,7 @@ void *func_150335C8(struct127 *arg0, struct127 *arg1, s32 arg2, s32 arg3, s32 ar
         } else {
             temp_v0->unk_16 = temp_v0->unk_16 | 4;
         }
-        func_151EFEB8(sp124, (s32)arg1->jointMatrices + (arg3 << 6));
+        func_151EFEB8(sp124, (s32)&arg1->jointMatrices[arg3]);
         func_15048B10(sp124, spE4);
         temp_fv0 = arg0->xz_scale;
         func_150A9B0C(spA4, arg0->pitch, arg0->yaw, arg0->roll, temp_fv0, arg0->y_scale, temp_fv0);

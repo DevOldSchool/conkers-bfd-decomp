@@ -979,7 +979,7 @@ s32 func_15107E48(Game133190BeamInstance *arg0, s8 *arg1) {
 void func_15143134(const f32 *, f32 *, s32);
 
 void func_15107F54(struct127 *arg0, u8 arg1, f32 *arg2, f32 *arg3) {
-    func_15143134(arg2, arg3, (s32)((f32 (*)[4][4])arg0->jointMatrices)[arg1]);
+    func_15143134(arg2, arg3, (s32)&arg0->jointMatrices[arg1]);
 }
 void func_15107F98(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_a2;

@@ -245,7 +245,7 @@ typedef struct GameF2820Joint {
 } GameF2820Joint;           // size 0x14
 
 s32 func_150C5BD4(GameF2820State *arg0) {
-    struct255 *temp_t0;
+    f32 (*temp_t0)[4][4];
     GameF2820Joint *temp_v0;
     struct127 *temp_v1;
 
@@ -264,7 +264,7 @@ s32 func_150C5BD4(GameF2820State *arg0) {
         arg0->prev[2] = temp_v0->actor->z_position;
     } else {
         func_15143134(&temp_v0->offset.x, arg0->prev,
-                      (s32)((f32 (*)[4][4])temp_t0)[temp_v0->joint]);
+                      (s32)temp_t0[temp_v0->joint]);
     }
     return 1;
 }

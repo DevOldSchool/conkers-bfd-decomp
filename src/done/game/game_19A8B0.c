@@ -408,8 +408,8 @@ void func_1516DB90(void *arg0) {
                     if (D_800A6E30[emitter->x][6] != 0) {
                         endZ += func_150ADA20() & D_800A6E30[emitter->x][6];
                     }
-                    func_150A7960(((f32 (*)[4][4])D_800CC2D0[emitter->data[0x1B]].jointMatrices)[emitter->data[0x23]], startX, startY, startZ, &startX, &startY, &startZ);
-                    func_150A7960(((f32 (*)[4][4])D_800CC2D0[emitter->data[0x1B]].jointMatrices)[emitter->data[0x23]], endX, endY, endZ, &endX, &endY, &endZ);
+                    func_150A7960(D_800CC2D0[emitter->data[0x1B]].jointMatrices[emitter->data[0x23]], startX, startY, startZ, &startX, &startY, &startZ);
+                    func_150A7960(D_800CC2D0[emitter->data[0x1B]].jointMatrices[emitter->data[0x23]], endX, endY, endZ, &endX, &endY, &endZ);
                     dx = (endX - startX) * 8.0f;
                     dy = (endY - startY) * 8.0f;
                     dz = (endZ - startZ) * 8.0f;

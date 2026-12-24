@@ -617,7 +617,7 @@ void func_1510A40C(TimedEffect *arg0) {
     }
     state->zero += (state->value_1 + func_150ADA68() * state->value_2) * D_800BE9A4;
     if (state->zero > 1.0f && source->jointMatrices != NULL) {
-        transform = (s32)((f32 (*)[4][4])source->jointMatrices)[9];
+        transform = (s32)&source->jointMatrices[9];
         func_15143134(&D_800A2604.x, &origins[0].x, transform);
         func_15143134(&D_800A2610.x, &origins[1].x, transform);
         func_15143134(&D_800A261C.x, &directions[0].x, transform);

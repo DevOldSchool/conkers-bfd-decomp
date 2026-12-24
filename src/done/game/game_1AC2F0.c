@@ -629,12 +629,12 @@ void func_151814FC(void) {
             actor = &D_800CC2D0[i];
             D_800DDDC8[i] += D_800DDDD8[i] * D_800BE9E4;
             if (actor->jointMatrices != NULL) {
-                u8 *model;
+                f32 (*model)[4][4];
                 f32 height;
 
-                model = (u8 *)actor->jointMatrices;
+                model = actor->jointMatrices;
                 if (actor->interaction_state == 1) {
-                    model += 0x300;
+                    model += 12;
                 }
                 height = actor->y_scale * 40.0f;
                 func_150A7960(model, 0.0f, height, 0.0f, &x, &y, &z);

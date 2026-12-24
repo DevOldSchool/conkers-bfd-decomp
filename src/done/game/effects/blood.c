@@ -189,7 +189,7 @@ void func_15143134(const f32 *, f32 *, s32);
 void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     void *temp_v0;
     BloodDripEffect *sp24;
-    struct255 *temp_v1;
+    f32 (*temp_v1)[4][4];
     u8 temp_a0;
     struct127 *temp_v0_2;
     f32 one;
@@ -214,7 +214,7 @@ void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
         if ((temp_v1 != 0) && ((temp_v0_2->hiddenViews & 0xF) != 0xF)) {
             func_15143134(&sp24->offset.x,
                           &sp24->previous.x,
-                          (s32)((f32 (*)[4][4])temp_v1)[sp24->joint]);
+                          (s32)temp_v1[sp24->joint]);
         } else {
             sp24->flags = temp_a0 | 8;
         }
@@ -235,7 +235,7 @@ void func_151342BC(BloodDripEffect *drip) {
     u8 flags;
     f32 position[3];
     s32 target;
-    struct255 *bones;
+    f32 (*bones)[4][4];
     f32 deltaZ;
     f32 deltaY;
     f32 deltaX;
@@ -269,7 +269,7 @@ void func_151342BC(BloodDripEffect *drip) {
                 drip->flags = flags | 8;
                 return;
             }
-            target = (s32)((f32 (*)[4][4])bones)[drip->joint];
+            target = (s32)bones[drip->joint];
         } else if (!(flags & 0x10)) {
             index = D_800BE9C0 ? 0 : 1;
             target = drip->unk_10[index];
@@ -2000,16 +2000,16 @@ void func_15143134(const f32 *, f32 *, s32);
  * contains packed selector/variant data, not another offset component.
  */
 s32 func_151380B4(struct127 *actor, s32 effectProfileIndex, f32 *outPosition) {
-    u8 *actorMatrices;
+    f32 (*actorMatrices)[4][4];
 
-    actorMatrices = (u8 *)actor->jointMatrices;
-    if (actorMatrices == 0) {
+    actorMatrices = actor->jointMatrices;
+    if (actorMatrices == NULL) {
         return 0;
     }
     if ((actor->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
-    func_15143134(D_800A3FD8[effectProfileIndex].offset, outPosition, (s32)(actorMatrices + 0x300));
+    func_15143134(D_800A3FD8[effectProfileIndex].offset, outPosition, (s32)&actorMatrices[12]);
     return 1;
 }
 void *func_15134DAC(void *, s32);
@@ -2174,7 +2174,7 @@ void func_15138424(struct127 *arg0, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s3
     Vec3f first;
     Vec3f second;
 
-    func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first.x, (s32)&first.y, (s32)&first.z,
+    func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first.x, (s32)&first.y, (s32)&first.z,
                   (s32)&angles.x, (s32)&angles.y, (s32)&angles.z, (s32)&second.x,
                   (s32)&second.y, (s32)&second.z);
     burst.scale.x = 1.0f;
@@ -2509,7 +2509,7 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         u32 yaw;
         u32 pitch;
 
-        func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
@@ -2540,7 +2540,7 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
             if (!(D_800A4160[index] & bit)) {
                 packet.field56 = D_800A4178[j];
-                func_15143134(&D_800A4188[j].x, &packet.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
+                func_15143134(&D_800A4188[j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
                 func_15143794((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
@@ -2581,7 +2581,7 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         spray.field68 = 2;
         spray.field63 = 0xB;
         spray.field56 = 0x48;
-        func_15143134(&D_800A41B8.x, &spray.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
+        func_15143134(&D_800A41B8.x, &spray.position.x, (s32)&arg0->jointMatrices[0xC]);
         yaw = func_150ADA20();
         pitch = func_150ADA20();
         func_15143794((u8)yaw, (s16)(pitch % 16U - 0x3C), func_150ADA68() * 7.1499996f + 10.889999f,
@@ -2730,7 +2730,7 @@ void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s3
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
@@ -2761,7 +2761,7 @@ void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s3
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
             if (!(D_800A41C4[index] & bit)) {
                 packet.field56 = D_800A41D8[j];
-                func_15143134(&D_800A41E8[j].x, &packet.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
+                func_15143134(&D_800A41E8[j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
                 func_15143794(func_150ADA20() & 0xFF, func_150ADA20() % 35U - 0x54, func_150ADA68() * 6.12f + 3.0f,
                               &packet.velocity);
                 packet.field40.x = func_150ADA68() * 30.746002f + -15.373001f;
@@ -2851,7 +2851,7 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
@@ -2882,7 +2882,7 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         for (j = 0, bit = 1; j < 3; j++, bit <<= 1) {
             if (!(D_800A4218[index] & bit)) {
                 packet.field56 = D_800A4228[j];
-                func_15143134(&D_800A4234[j].x, &packet.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
+                func_15143134(&D_800A4234[j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
                 func_15143794((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
@@ -3165,7 +3165,7 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
@@ -3196,7 +3196,7 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
             if (!(D_800A4278[index] & bit)) {
                 packet.field56 = D_800A4290[j];
-                func_15143134(&D_800A42A0[j].x, &packet.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
+                func_15143134(&D_800A42A0[j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
                 func_15143794((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
@@ -3288,7 +3288,7 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
@@ -3319,7 +3319,7 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         for (j = 0, bit = 1; j < 2; j++, bit <<= 1) {
             if (!(D_800A42D0[index] & bit)) {
                 packet.field56 = D_800A42E4[arg2][j];
-                func_15143134(&D_800A42F4[arg2][j].x, &packet.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
+                func_15143134(&D_800A42F4[arg2][j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
                 func_15143794((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
@@ -3419,7 +3419,7 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
     if ((arg0->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+    func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                   (s32)&rotation.x, (s32)&rotation.y, (s32)&rotation.z,
                   (s32)&second[0], (s32)&second[1], (s32)&second[2]);
     drop.field0 = 1.0f;
@@ -3452,7 +3452,7 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
             u32 random;
 
             drop.field56 = D_800A4330[i];
-            func_15143134(D_800A4338[i], &drop.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
+            func_15143134(D_800A4338[i], &drop.position.x, (s32)&arg0->jointMatrices[0xC]);
             yaw = func_150ADA20();
             pitch = func_150ADA20();
             func_15143794((u8)yaw, (pitch % 35U) - 0x54, (func_150ADA68() * 6.12f) + 3.0f, &drop.velocity);

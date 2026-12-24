@@ -222,7 +222,7 @@ void func_150C44A4(TimedEffect *arg0) {
         offset.x = D_800A0350[index].x * scale;
         offset.y = D_800A0350[index].y * scale;
         offset.z = D_800A0350[index].z * scale;
-        func_15143134(&offset.x, &pos.x, (s32)owner->jointMatrices + (D_800A0374[index] << 6));
+        func_15143134(&offset.x, &pos.x, (s32)&owner->jointMatrices[D_800A0374[index]]);
     }
     if (state->child != NULL) {
         state->child->unk_74 = -1;

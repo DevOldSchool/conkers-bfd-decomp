@@ -815,7 +815,7 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f
     }
     else
     {
-        bones = (f32 (*)[4][4])D_800D154C->jointMatrices;
+        bones = D_800D154C->jointMatrices;
         if (D_800C3E90 != 0)
         {
             func_151EFEB8(matrix, (s32) (bones + D_80099AD8[arg5].bone));
@@ -1074,7 +1074,7 @@ void func_1506CE6C(void) {
     }
     if (bone != -1) {
         if (D_800D154C->jointMatrices != NULL) {
-            bones = (f32 (*)[4][4])D_800D154C->jointMatrices;
+            bones = D_800D154C->jointMatrices;
             func_150A7960(bones[bone], 0.0f, 0.0f, 1.0f, &px, &py, &pz);
             px -= bones[bone][3][0];
             py -= bones[bone][3][1];
@@ -2568,7 +2568,7 @@ void func_15070300(s32 arg0) {
         inputPointer = &input.x;
         outputPointer = transformed;
         func_15145EA4((s32 *)&inputPointer, (s32 *)&outputPointer,
-                      (s32)D_800D154C->jointMatrices + 0x100, 1);
+                      (s32)&D_800D154C->jointMatrices[4], 1);
         firstRandom = func_150ADA20();
         secondRandom = func_150ADA20();
         func_15102B38((s32)D_800D154C, 4, (s32)&input, (s32)&second,
@@ -2770,7 +2770,7 @@ void func_15070D24(s32 arg0) {
         ranges[0] = func_150ADA68() * 101.0f + 151.0f;
         ranges[1] = func_150ADA68() * 4.0f + 4.0f;
         func_15143134(&input.x, transformed,
-                      (s32)D_800D154C->jointMatrices + 0x40);
+                      (s32)&D_800D154C->jointMatrices[1]);
         func_15102B38((s32)D_800D154C, 1, (s32)&input, (s32)&second,
                       ranges, func_150ADA20() % 6U + 5,
                       func_150ADA20() % 156U + 100,
@@ -2807,7 +2807,7 @@ void func_15070F60(s32 arg0) {
         ranges[0] = func_150ADA68() * 180.0f + 150.0f;
         ranges[1] = 2.0f * func_150ADA68() + 2.5f;
         func_15143134(&input.x, (f32 *)&transformed,
-                      (s32)D_800D154C->jointMatrices + ((((u8 *)&arg0)[3] != 0 ? 1 : 2) << 6));
+                      (s32)&D_800D154C->jointMatrices[((u8 *)&arg0)[3] != 0 ? 1 : 2]);
         func_15102B38((s32)D_800D154C, ((u8 *)&arg0)[3] != 0 ? 1 : 2,
                       (s32)&input, (s32)&second, ranges,
                       func_150ADA20() % 5U + 5,
@@ -3014,8 +3014,7 @@ void func_150718E4(s32 arg0) {
     if ((D_800D154C->jointMatrices != 0) ||
         ((D_800D154C->hiddenViews & 0xF) == 0xF)) {
         func_15143134(&D_800A5480.x, vector,
-                      (s32)D_800D154C->jointMatrices +
-                      (joints[func_150ADA20() & 3] << 6));
+                      (s32)&D_800D154C->jointMatrices[joints[func_150ADA20() & 3]]);
         vector[1] = D_800D154C->groundY + 20.0f;
         func_151C329C(vector, 0xFF, 1);
     }
@@ -3060,7 +3059,7 @@ void func_15071A64(s32 arg0) {
         (D_800CC2D0[0].health > 0)) {
         func_1504715C(locals.packet, D_800D154C);
         func_15143134(D_80099BBC, &locals.result,
-                      (s32)D_800D154C->jointMatrices + 0x3C0);
+                      (s32)&D_800D154C->jointMatrices[15]);
         func_151DC484(&locals.result, locals.packet, 0, 0xFF, 1);
     }
 }
@@ -3097,7 +3096,7 @@ void func_15071B18(s32 arg0) {
     if ((D_800D154C->jointMatrices != 0) &&
         ((D_800D154C->hiddenViews & 0xF) != 0xF)) {
         func_15143134(D_80099BC8[func_150ADA20() % 3U], point.values,
-                      (s32)D_800D154C->jointMatrices + 0x1C0);
+                      (s32)&D_800D154C->jointMatrices[7]);
         func_1504715C(collision, D_800D154C);
         if (func_150ADA20() & 1) {
             if (func_150ADA20() & 1) {
@@ -3710,7 +3709,7 @@ u8 *func_15073118(struct127 *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     actor->xz_velocity = arg7;
     actor->unk83 = arg10;
     if (arg0->jointMatrices != NULL && arg1 != -1) {
-        transform = ((f32 (*)[4][4])arg0->jointMatrices)[arg1];
+        transform = arg0->jointMatrices[arg1];
         if (D_800C3E90 != 0) {
             func_151EFEB8(matrix, (s32)transform);
             transform = matrix;
@@ -4052,7 +4051,7 @@ void func_15073FA0(void) {
         }
         if (useDefault == 0) {
             {
-                s32 transform = (s32)actor->jointMatrices + (bone << 6);
+                s32 transform = (s32)&actor->jointMatrices[bone];
 
                 func_15143134(NULL, &D_800CC2D0[index].x_position, transform);
             }

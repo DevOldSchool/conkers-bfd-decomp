@@ -345,16 +345,16 @@ void func_150AFE64(s32 arg0) {
     s32 index;
     /* Keep the matrix snapshot in its local home across the transform call. */
     void *matrix[1];
-    u8 *matrices;
+    f32 (*matrices)[4][4];
 
-    matrices = (u8 *)D_800D154C->jointMatrices;
-    if (matrices != 0) {
+    matrices = D_800D154C->jointMatrices;
+    if (matrices != NULL) {
         if (arg0 == 0) {
             index = 3;
         } else {
             index = 2;
         }
-        matrix[0] = (void *)((u32)matrices + ((u32)index << 6));
+        matrix[0] = matrices[index];
         near_x = 0.0f;
         near_y = 0.0f;
         near_z = -20.0f;

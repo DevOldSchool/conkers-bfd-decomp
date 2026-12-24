@@ -156,7 +156,7 @@ void func_150E1D14(void *arg0) {
     f32 hitAlpha;
     f32 distance;
     f32 speed;
-    Mtx *matrix;
+    f32 (*matrix)[4];
     s32 range;
     s32 material;
     s32 fire;
@@ -187,7 +187,7 @@ void func_150E1D14(void *arg0) {
             if (effect->owner != NULL && effect->owner->jointMatrices != NULL && effect->owner->unique_id == effect->fieldDA) {
                 range = effect->owner->playerIndex;
                 if (range != 0xFF) {
-                    matrix = &((Mtx *)effect->owner->jointMatrices)[effect->fieldE2];
+                    matrix = effect->owner->jointMatrices[effect->fieldE2];
                     func_150A7960(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
                     func_150A7960(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
                     effect->fieldE3 = 3;
@@ -200,7 +200,7 @@ void func_150E1D14(void *arg0) {
         if (effect->fieldD6 < -effect->fieldD4) {
             effect->fieldD6 = effect->fieldD2;
             if (effect->owner != NULL && effect->owner->jointMatrices != NULL && effect->owner->unique_id == effect->fieldDA) {
-                matrix = &((Mtx *)effect->owner->jointMatrices)[effect->fieldE2];
+                matrix = effect->owner->jointMatrices[effect->fieldE2];
                 func_150A7960(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
                 range = effect->owner->playerIndex;
                 func_150A7960(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);

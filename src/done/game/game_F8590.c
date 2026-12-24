@@ -31,9 +31,9 @@ s32 func_150CB0E0(f32 *arg0, struct127 *arg1, s32 arg2, u8 arg3) {
         var_a0 = D_800A05E0;
     }
     if (arg3 == 1) {
-        var_a2 = (s32)((f32 (*)[4][4])arg1->jointMatrices)[40];
+        var_a2 = (s32)&arg1->jointMatrices[40];
     } else {
-        var_a2 = (s32)((f32 (*)[4][4])arg1->jointMatrices)[47];
+        var_a2 = (s32)&arg1->jointMatrices[47];
     }
     func_15143134(var_a0, arg0, var_a2);
     if (arg2 == 0) {
