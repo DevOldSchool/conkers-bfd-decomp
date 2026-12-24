@@ -416,7 +416,7 @@ SECTIONS
     .game_rodata_1f2730_2c 0x800AAACC (INFO) : SUBALIGN(4) { *game_1F2730.o(.rodata.1f2730_2c) }
     .game_rodata_1f2730_38 0x800AAADC (INFO) : SUBALIGN(4) { *game_1F2730.o(.rodata.1f2730_38) }
     /* ROM-verified constants: docs/evidence/data-layout/game_1e9a30_float_constants.md. */
-    .game_rodata_1e9a30 0x800AA868 (INFO) : SUBALIGN(4) { *game_1E9A30.o(.rodata) }
+    .game_rodata_1e9a30 0x800AA848 (INFO) : SUBALIGN(4) { *game_1E9A30.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_49d30_float_constants.md
        and docs/evidence/data-layout/game_rodata_literal_sub_pools.md. */
     .game_rodata_49d30 0x800969C0 (INFO) : SUBALIGN(4) { *game_49D30.o(.rodata) }
@@ -1797,7 +1797,7 @@ ASSERT(SIZEOF(.game_rodata_1f2730_2c) == 0xC,
        "game_1F2730 func_151C577C first literal range changed")
 ASSERT(SIZEOF(.game_rodata_1f2730_38) == 0x14,
        "game_1F2730 func_151C577C second literal range changed")
-ASSERT(SIZEOF(.game_rodata_1e9a30) == 0x34, "game_1E9A30 func_151BD828 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_1e9a30) == 0x54, "game_1E9A30 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_49d30) == 0x60, "game_49D30 .rodata extent changed")
 ASSERT(SIZEOF(.game_rodata_197f20) == 0x114, "game_197F20 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_40490_0) == 0x64, "game_40490 func_150130B4 table and literal extent changed")

@@ -183,3 +183,8 @@ literal of `game_156D70`). It needed no split layout.
 `game_121A20` left this list on 2026-12-24 as well: its two remaining constants, the doubles at `0x800A1A88` and
 `0x800A1A90`, are literals of `func_150F4A38`, and with them the unit's `.rodata` is one whole placement and needs no
 split layout ([record](game_121a20_float_constants.md)).
+
+`game_1E9A30` was never in this list because it also reads other symbols. Its eight extern floats
+`0x800AA848`-`0x800AA864` became literals of `func_151BC794`, `func_151BD2F8`, `func_151BD43C` and `func_151BD750`
+on 2026-12-24, and its whole placement grew from `0x800AA868`-`0x800AA89C` to `0x800AA848`-`0x800AA89C`
+([record](game_1e9a30_float_constants.md)). `func_151BD750` needed its counter read written in the expression.
