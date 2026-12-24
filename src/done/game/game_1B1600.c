@@ -387,18 +387,6 @@ void *func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_800CC2D0[arg1].unk123 = 1;
     return arg0;
 }
-void *func_15185454(u8 *arg0, u8 *arg1, u8 *arg2) {
-    f32 ratio;
-
-    ratio = (*(f32 *)(arg0 + 8) - *(f32 *)(arg0 + 4)) /
-        ((*(f32 *)(arg1 + 4) - *(f32 *)(arg0 + 4)) - (*(f32 *)(arg1 + 8) - *(f32 *)(arg0 + 8)));
-    *(f32 *)arg2 = (*(f32 *)arg1 - *(f32 *)arg0) * ratio + *(f32 *)arg0;
-    *(f32 *)(arg2 + 4) = *(f32 *)(arg2 + 8) = (*(f32 *)(arg1 + 4) - *(f32 *)(arg0 + 4)) * ratio + *(f32 *)(arg0 + 4);
-    *(s16 *)(arg2 + 0xC) = (s32)((f32)(*(s16 *)(arg1 + 0xC) - *(s16 *)(arg0 + 0xC)) * ratio + (f32)*(s16 *)(arg0 + 0xC));
-    *(s16 *)(arg2 + 0xE) = (s32)((f32)(*(s16 *)(arg1 + 0xE) - *(s16 *)(arg0 + 0xE)) * ratio + (f32)*(s16 *)(arg0 + 0xE));
-    *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
-    return arg2 + 0x14;
-}
 typedef struct Game1B1600Record {
     f32 x;
     f32 y;
@@ -409,117 +397,129 @@ typedef struct Game1B1600Record {
     } c;
 } Game1B1600Record;
 
+Game1B1600Record *func_15185454(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
+    f32 ratio;
+
+    ratio = (arg0->z - arg0->y) /
+        ((arg1->y - arg0->y) - (arg1->z - arg0->z));
+    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
+    arg2->y = arg2->z = arg0->y + (arg1->y - arg0->y) * ratio;
+    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
+    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
+    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
+    return arg2 + 1;
+}
 s32 func_15185554(Game1B1600Record *arg0) {
     return arg0->z < arg0->y;
 }
-void *func_1518557C(u8 *arg0, u8 *arg1, u8 *arg2) {
+Game1B1600Record *func_1518557C(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
     f32 ratio;
 
-    ratio = (*(f32 *)(arg0 + 8) + *(f32 *)arg0) /
-        ((*(f32 *)(arg0 + 8) - *(f32 *)(arg1 + 8)) + (*(f32 *)arg0 - *(f32 *)arg1));
-    *(f32 *)arg2 = (*(f32 *)arg1 - *(f32 *)arg0) * ratio + *(f32 *)arg0;
-    *(f32 *)(arg2 + 4) = (*(f32 *)(arg1 + 4) - *(f32 *)(arg0 + 4)) * ratio + *(f32 *)(arg0 + 4);
-    *(f32 *)(arg2 + 8) = -*(f32 *)arg2;
-    *(s16 *)(arg2 + 0xC) = (s32)((f32)(*(s16 *)(arg1 + 0xC) - *(s16 *)(arg0 + 0xC)) * ratio + (f32)*(s16 *)(arg0 + 0xC));
-    *(s16 *)(arg2 + 0xE) = (s32)((f32)(*(s16 *)(arg1 + 0xE) - *(s16 *)(arg0 + 0xE)) * ratio + (f32)*(s16 *)(arg0 + 0xE));
-    *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
-    return arg2 + 0x14;
+    ratio = (arg0->z + arg0->x) /
+        ((arg0->x - arg1->x) + (arg0->z - arg1->z));
+    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
+    arg2->y = arg0->y + (arg1->y - arg0->y) * ratio;
+    arg2->z = -arg2->x;
+    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
+    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
+    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
+    return arg2 + 1;
 }
 s32 func_1518567C(Game1B1600Record *arg0) {
     return arg0->x < -arg0->z;
 }
-void *func_151856A8(u8 *arg0, u8 *arg1, u8 *arg2) {
+Game1B1600Record *func_151856A8(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
     f32 ratio;
 
-    ratio = (*(f32 *)(arg0 + 8) + *(f32 *)(arg0 + 4)) /
-        ((*(f32 *)(arg0 + 8) - *(f32 *)(arg1 + 8)) + (*(f32 *)(arg0 + 4) - *(f32 *)(arg1 + 4)));
-    *(f32 *)arg2 = (*(f32 *)arg1 - *(f32 *)arg0) * ratio + *(f32 *)arg0;
-    *(f32 *)(arg2 + 4) = (*(f32 *)(arg1 + 4) - *(f32 *)(arg0 + 4)) * ratio + *(f32 *)(arg0 + 4);
-    *(f32 *)(arg2 + 8) = -*(f32 *)(arg2 + 4);
-    *(s16 *)(arg2 + 0xC) = (s32)((f32)(*(s16 *)(arg1 + 0xC) - *(s16 *)(arg0 + 0xC)) * ratio + (f32)*(s16 *)(arg0 + 0xC));
-    *(s16 *)(arg2 + 0xE) = (s32)((f32)(*(s16 *)(arg1 + 0xE) - *(s16 *)(arg0 + 0xE)) * ratio + (f32)*(s16 *)(arg0 + 0xE));
-    *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
-    return arg2 + 0x14;
+    ratio = (arg0->z + arg0->y) /
+        ((arg0->y - arg1->y) + (arg0->z - arg1->z));
+    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
+    arg2->y = arg0->y + (arg1->y - arg0->y) * ratio;
+    arg2->z = -arg2->y;
+    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
+    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
+    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
+    return arg2 + 1;
 }
 s32 func_151857B0(Game1B1600Record *arg0) {
     return arg0->y < -arg0->z;
 }
-void *func_151857DC(u8 *arg0, u8 *arg1, u8 *arg2) {
+Game1B1600Record *func_151857DC(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
     f32 ratio;
 
-    ratio = (*(f32 *)(arg0 + 8) - *(f32 *)arg0) /
-        ((*(f32 *)arg1 - *(f32 *)arg0) - (*(f32 *)(arg1 + 8) - *(f32 *)(arg0 + 8)));
-    *(f32 *)arg2 = (*(f32 *)arg1 - *(f32 *)arg0) * ratio + *(f32 *)arg0;
-    *(f32 *)(arg2 + 4) = (*(f32 *)(arg1 + 4) - *(f32 *)(arg0 + 4)) * ratio + *(f32 *)(arg0 + 4);
-    *(f32 *)(arg2 + 8) = *(f32 *)arg2;
-    *(s16 *)(arg2 + 0xC) = (s32)((f32)(*(s16 *)(arg1 + 0xC) - *(s16 *)(arg0 + 0xC)) * ratio + (f32)*(s16 *)(arg0 + 0xC));
-    *(s16 *)(arg2 + 0xE) = (s32)((f32)(*(s16 *)(arg1 + 0xE) - *(s16 *)(arg0 + 0xE)) * ratio + (f32)*(s16 *)(arg0 + 0xE));
-    *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
-    return arg2 + 0x14;
+    ratio = (arg0->z - arg0->x) /
+        ((arg1->x - arg0->x) - (arg1->z - arg0->z));
+    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
+    arg2->y = arg0->y + (arg1->y - arg0->y) * ratio;
+    arg2->z = arg2->x;
+    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
+    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
+    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
+    return arg2 + 1;
 }
 s32 func_151858D4(Game1B1600Record *arg0) {
     return arg0->z < arg0->x;
 }
 
-void *func_151858FC(u8 *arg0, u8 *arg1, u8 *arg2) {
+Game1B1600Record *func_151858FC(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
     f32 ratio;
 
-    ratio = (D_800D3688 - *(f32 *)(arg0 + 8)) / (*(f32 *)(arg1 + 8) - *(f32 *)(arg0 + 8));
-    *(f32 *)(arg2 + 0) = (*(f32 *)(arg1 + 0) - *(f32 *)(arg0 + 0)) * ratio + *(f32 *)(arg0 + 0);
-    *(f32 *)(arg2 + 4) = (*(f32 *)(arg1 + 4) - *(f32 *)(arg0 + 4)) * ratio + *(f32 *)(arg0 + 4);
-    *(f32 *)(arg2 + 8) = D_800D3688;
-    *(s16 *)(arg2 + 0xC) = (s32)((f32)(*(s16 *)(arg1 + 0xC) - *(s16 *)(arg0 + 0xC)) * ratio + (f32)*(s16 *)(arg0 + 0xC));
-    *(s16 *)(arg2 + 0xE) = (s32)((f32)(*(s16 *)(arg1 + 0xE) - *(s16 *)(arg0 + 0xE)) * ratio + (f32)*(s16 *)(arg0 + 0xE));
-    *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
-    return arg2 + 0x14;
+    ratio = (D_800D3688 - arg0->z) / (arg1->z - arg0->z);
+    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
+    arg2->y = arg0->y + (arg1->y - arg0->y) * ratio;
+    arg2->z = D_800D3688;
+    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
+    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
+    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
+    return arg2 + 1;
 }
 
 s32 func_151859FC(Game1B1600Record *arg0) {
     return D_800D3688 < arg0->z;
 }
 
-void *func_15185A28(u8 *arg0, u8 *arg1, u8 *arg2) {
+Game1B1600Record *func_15185A28(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
     f32 ratio;
 
-    ratio = (D_800D368C - *(f32 *)(arg0 + 8)) / (*(f32 *)(arg1 + 8) - *(f32 *)(arg0 + 8));
-    *(f32 *)(arg2 + 0) = (*(f32 *)(arg1 + 0) - *(f32 *)(arg0 + 0)) * ratio + *(f32 *)(arg0 + 0);
-    *(f32 *)(arg2 + 4) = (*(f32 *)(arg1 + 4) - *(f32 *)(arg0 + 4)) * ratio + *(f32 *)(arg0 + 4);
-    *(f32 *)(arg2 + 8) = D_800D368C;
-    *(s16 *)(arg2 + 0xC) = (s32)((f32)(*(s16 *)(arg1 + 0xC) - *(s16 *)(arg0 + 0xC)) * ratio + (f32)*(s16 *)(arg0 + 0xC));
-    *(s16 *)(arg2 + 0xE) = (s32)((f32)(*(s16 *)(arg1 + 0xE) - *(s16 *)(arg0 + 0xE)) * ratio + (f32)*(s16 *)(arg0 + 0xE));
-    *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
-    return arg2 + 0x14;
+    ratio = (D_800D368C - arg0->z) / (arg1->z - arg0->z);
+    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
+    arg2->y = arg0->y + (arg1->y - arg0->y) * ratio;
+    arg2->z = D_800D368C;
+    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
+    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
+    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
+    return arg2 + 1;
 }
 
 s32 func_15185B28(Game1B1600Record *arg0) {
     return arg0->z < D_800D368C;
 }
-void *func_15185B54(u8 *arg0, u8 *arg1, u8 *arg2) {
+Game1B1600Record *func_15185B54(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
     f32 ratio;
 
-    ratio = *(f32 *)arg0 / (*(f32 *)arg0 - *(f32 *)arg1);
-    *(f32 *)arg2 = 0.0f;
-    *(f32 *)(arg2 + 4) = (*(f32 *)(arg1 + 4) - *(f32 *)(arg0 + 4)) * ratio + *(f32 *)(arg0 + 4);
-    *(f32 *)(arg2 + 8) = (*(f32 *)(arg1 + 8) - *(f32 *)(arg0 + 8)) * ratio + *(f32 *)(arg0 + 8);
-    *(s16 *)(arg2 + 0xC) = (s32)((f32)(*(s16 *)(arg1 + 0xC) - *(s16 *)(arg0 + 0xC)) * ratio + (f32)*(s16 *)(arg0 + 0xC));
-    *(s16 *)(arg2 + 0xE) = (s32)((f32)(*(s16 *)(arg1 + 0xE) - *(s16 *)(arg0 + 0xE)) * ratio + (f32)*(s16 *)(arg0 + 0xE));
-    *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
-    return arg2 + 0x14;
+    ratio = arg0->x / (arg0->x - arg1->x);
+    arg2->x = 0.0f;
+    arg2->y = arg0->y + (arg1->y - arg0->y) * ratio;
+    arg2->z = arg0->z + (arg1->z - arg0->z) * ratio;
+    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
+    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
+    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
+    return arg2 + 1;
 }
 s32 func_15185C44(Game1B1600Record *arg0) {
     return arg0->x <= 0.0f;
 }
-void *func_15185C6C(u8 *arg0, u8 *arg1, u8 *arg2) {
+Game1B1600Record *func_15185C6C(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
     f32 ratio;
 
-    ratio = *(f32 *)(arg0 + 4) / (*(f32 *)(arg0 + 4) - *(f32 *)(arg1 + 4));
-    *(f32 *)(arg2 + 4) = 0.0f;
-    *(f32 *)arg2 = (*(f32 *)arg1 - *(f32 *)arg0) * ratio + *(f32 *)arg0;
-    *(f32 *)(arg2 + 8) = (*(f32 *)(arg1 + 8) - *(f32 *)(arg0 + 8)) * ratio + *(f32 *)(arg0 + 8);
-    *(s16 *)(arg2 + 0xC) = (s32)((f32)(*(s16 *)(arg1 + 0xC) - *(s16 *)(arg0 + 0xC)) * ratio + (f32)*(s16 *)(arg0 + 0xC));
-    *(s16 *)(arg2 + 0xE) = (s32)((f32)(*(s16 *)(arg1 + 0xE) - *(s16 *)(arg0 + 0xE)) * ratio + (f32)*(s16 *)(arg0 + 0xE));
-    *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
-    return arg2 + 0x14;
+    ratio = arg0->y / (arg0->y - arg1->y);
+    arg2->y = 0.0f;
+    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
+    arg2->z = arg0->z + (arg1->z - arg0->z) * ratio;
+    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
+    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
+    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
+    return arg2 + 1;
 }
 s32 func_15185D5C(Game1B1600Record *arg0) {
     return arg0->y <= 0.0f;
