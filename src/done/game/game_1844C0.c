@@ -443,8 +443,8 @@ typedef s32 (*Game1844C0Update)(AnimatedModelEffect *);
 
 s32 func_151BECB8(void *);
 s32 func_151B8C54(u8 *);
-s32 func_150FB29C(u8 *);
-s32 func_151BEB20(u8 *);
+s32 func_150FB29C(struct AnimatedModelEffect *);
+s32 func_151BEB20(struct AnimatedModelEffect *);
 s32 func_151D6E60(u8 *);
 s32 func_150FB188(void *);
 s32 func_150C52CC(s32);

@@ -484,12 +484,20 @@ typedef struct ScreenEffect {
     u8 unk_69[7];
 } ScreenEffect;             // size 0x70
 
+/* How types 0x21, 0x2E, 0x30, 0x32 and 0x46 begin, as far as func_1514E89C needs it. */
+typedef struct UpdatedEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    s32 flags;              // bit 0: update
+} UpdatedEffect;
+
 /* Type 0x28, effects/blood.c: func_1513418C(params, payload size, ...). Drips from a joint of an actor. */
 typedef struct BloodDripEffect {
     EffectLink link;
     u8 unk_0C;
     u8 unk_0D[3];
-    u8 unk_10[8];
+    s32 unk_10[2];          // by D_800BE9C0
     u8 actorKey;            // the actor's unique_id
     u8 unk_19[3];
     struct struct127 *actor;
@@ -516,7 +524,7 @@ typedef struct BloodSprayEffect {
     u8 unk_0C;
     u8 unk_0D[3];
     s32 flags;
-    u8 unk_14[4];
+    s32 unk_14;
     u8 actorKey;            // the actor's unique_id
     u8 unk_19[3];
     struct struct127 *actor;
@@ -571,9 +579,14 @@ typedef struct AnimatedModelEffect {
     s8 unk_3C;
     s8 unk_3D;
     u8 unk_3E[2];
-    u8 unk_40[3];
+    u8 red;
+    u8 green;
+    u8 blue;
     u8 alpha;
-    u8 unk_44[4];
+    u8 red2;
+    u8 green2;
+    u8 blue2;
+    u8 alpha2;
     u8 unk_48;
     u8 unk_49[3];
     struct struct127 *actor;
@@ -589,7 +602,7 @@ typedef struct AnimatedModelEffect {
     u8 unk_70;
     u8 unk_71[3];
     void *unk_74;
-    u8 unk_78[4];
+    void *unk_78;           // func_1503F62C fills it in
     f32 matrices[2][16];    // by D_800BE9C0
     EffectLights lights;
     u8 unk_11C[4];
@@ -630,7 +643,7 @@ typedef struct JointEmitterEffect {
     u8 unk_0C;              // the fifth argument of func_15167A68
     u8 unk_0D[3];
     s32 flags;              // bit 0: update
-    void *unk_14;
+    s32 unk_14;
     struct struct127 *actor;
     u8 actorKey;            // the actor's unique_id
     u8 unk_1D;
@@ -670,9 +683,9 @@ typedef struct ListedParticleEffect {
     s8 updateCallback;
     s8 endCallback;         // row of D_8008FC48, -1 for none
     u8 unk_2B;
+    BeamEffect *effect;     // the quad that is drawn; ends with this
     struct ParticleListEffect *list;
-    u8 unk_30[4];
-    Vec3i position;
+    Vec3f position;
     struct ListedParticleEffect *next;
     struct ListedParticleEffect *prev;
 } ListedParticleEffect;     // size 0x48
@@ -691,7 +704,7 @@ typedef struct ParticleListEffect {
     s8 shownCallback;       // row of D_8008FC50, when bit 1 of flags is set
     s8 hiddenCallback;      // row of D_8008FC54, when it is cleared
     s8 expiredCallback;     // row of D_8008FC58, -1 for none
-    u8 destroyCallback;     // row of D_8008FC5C
+    u8 callbackSet;         // row of D_8008FC5C and D_8008FC64
     u8 unk_1E[2];
     s16 count;
     u8 unk_22[2];

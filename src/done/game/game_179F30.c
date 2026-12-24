@@ -1299,7 +1299,7 @@ void func_1514E850(void *arg0) {
 void func_1514E87C(void *arg0) {
     func_1515F10C(arg0);
 }
-s32 func_1514E89C(JointEmitterEffect *arg0, s32 arg1, s32 arg2) {
+s32 func_1514E89C(UpdatedEffect *arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
 
     switch (arg1) {
@@ -1322,7 +1322,7 @@ s32 func_1514E89C(JointEmitterEffect *arg0, s32 arg1, s32 arg2) {
     }
     return 1;
 }
-s32 func_1514E89C(JointEmitterEffect *, s32, s32);
+s32 func_1514E89C(UpdatedEffect *, s32, s32);
 s32 func_1514E920(s32, s32, s32);
 
 s32 func_1514E920(s32 arg0, s32 arg1, s32 arg2) {
@@ -1412,7 +1412,7 @@ s32 func_1514EA1C(JointEmitterEffect *arg0, s32 arg1, s32 arg2) {
             func_1518E37C(arg0, 2);
             break;
         default:
-            return func_1514E89C(arg0, arg1, arg2);
+            return func_1514E89C((UpdatedEffect *)arg0, arg1, arg2);
     }
     return 1;
 }
@@ -1702,28 +1702,18 @@ void func_1514EECC(struct127 *arg0) {
 void func_1514F110(void) {
     func_1514F194();
 }
-typedef struct {
-    u8 pad_0[9];
-    u8 field_9;
-} Game179F30Mode;
+s32 func_1514E89C(UpdatedEffect *, s32, s32);
 
-typedef struct Game179F30ModeState {
-    u8 pad_0[0x14];
-    Game179F30Mode *field_14;
-} Game179F30ModeState;
-
-s32 func_1514E89C(JointEmitterEffect *, s32, s32);
-
-s32 func_1514F130(Game179F30ModeState *arg0, s32 arg1, s32 arg2) {
+s32 func_1514F130(LightEffect *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {
         case 0xD:
-            arg0->field_14->field_9 = 0;
+            arg0->light->disabled = 0;
             break;
         case 0xE:
-            arg0->field_14->field_9 = 1;
+            arg0->light->disabled = 1;
             break;
         default:
-            return func_1514E89C((JointEmitterEffect *)arg0, arg1, arg2);
+            return func_1514E89C((void *)arg0, arg1, arg2);
     }
     return 1;
 }

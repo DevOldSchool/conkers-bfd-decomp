@@ -908,7 +908,7 @@ s32 func_151D93F4(s32, s32);
 s32 func_151D9534(SpriteEffect *, Vec3f *);
 s32 func_150DA628(s32, s32);
 s32 func_150F0E48(SpriteEffect *, s32);
-void func_150C1198(u8 *);
+void func_150C1198(SpriteEffect *);
 s32 func_1510281C(void *, s16);
 s32 func_15102884(void *, s32);
 s32 func_15104620(s32, s32);

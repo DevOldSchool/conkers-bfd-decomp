@@ -135,8 +135,8 @@ void func_151D2DCC(ListedParticleEffect *arg0) {
     ListedParticleEffect *obj = arg0;
 
     func_151D2DAC(obj);
-    if ((s32)obj->list != 0) {
-        func_1516972C((void *)(s32)obj->list);
+    if ((s32)obj->effect != 0) {
+        func_1516972C((void *)(s32)obj->effect);
     }
     func_15169804(obj);
 }
@@ -145,8 +145,8 @@ void func_151D2E14(ListedParticleEffect *arg0) {
     ListedParticleEffect *obj = arg0;
 
     func_151D2DAC(obj);
-    if ((s32)obj->list != 0) {
-        func_1516979C((void *)(s32)obj->list);
+    if ((s32)obj->effect != 0) {
+        func_1516979C((void *)(s32)obj->effect);
     }
     func_15169824(obj);
 }
@@ -244,7 +244,7 @@ void func_151D3130(ParticleListEffect *arg0) {
     ListedParticleEffect *node;
     void (*fn)(s32);
 
-    fn = D_8008FC5C[arg0->destroyCallback];
+    fn = D_8008FC5C[arg0->callbackSet];
     if (fn != 0) {
         fn((s32)arg0);
     }
@@ -254,7 +254,7 @@ void func_151D3130(ParticleListEffect *arg0) {
         if (node->endCallback != -1) {
             D_8008FC48[node->endCallback](node, &node->position);
         }
-        node->list = 0;
+        node->effect = 0;
         func_1516972C(node);
         node = next;
     }

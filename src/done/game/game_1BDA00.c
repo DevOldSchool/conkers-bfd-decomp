@@ -13,13 +13,13 @@ typedef struct Game1BDA00CallbackState {
     u8 callback_index;
 } Game1BDA00CallbackState;
 
-void func_151D33FC(void *, EffectEvent *);
+void func_151D33FC(ParticleListEffect *, EffectEvent *);
 
 void func_15190550(Game1BDA00CallbackState *arg0, void *arg1, u8 arg2) {
     Game1BDA00Callback callback;
 
     if (arg2 == 0x2A) {
-        func_151D33FC(arg0, arg1);
+        func_151D33FC((ParticleListEffect *)arg0, arg1);
     }
     callback = D_8008D684[arg0->callback_index];
     if (callback != 0) {

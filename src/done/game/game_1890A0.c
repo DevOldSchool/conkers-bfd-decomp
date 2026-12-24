@@ -79,7 +79,7 @@ typedef struct Game1890A0Effect {
     s16 timer;
     Vec3f position;         // the actor's
     Vec3f previous;         // position before the last update
-    Vec3f velocity;
+    Vec3f backwards;        // (previous - position) per second
     s32 field44;
     s32 field48;
 } Game1890A0Effect;
@@ -107,9 +107,9 @@ void *func_1515BE50(void **arg0, s32 arg1, u8 arg2, s32 arg3) {
     result->field48 = -1;
     result->field10 = 1;
     result->field14 = 0;
-    result->velocity.x = 0.0f;
-    result->velocity.y = 0.0f;
-    result->velocity.z = 0.0f;
+    result->backwards.x = 0.0f;
+    result->backwards.y = 0.0f;
+    result->backwards.z = 0.0f;
     return result;
 }
 /* Call context: func_1514EDF0: unique active project prototype */
@@ -145,9 +145,9 @@ void func_1515BFA8(Game1890A0Effect *arg0) {
         arg0->position.x = temp_v0->x_position;
         arg0->position.y = temp_v0->y_position;
         arg0->position.z = temp_v0->z_position;
-        arg0->velocity.x = (arg0->previous.x - arg0->position.x) * D_800BE9A8;
-        arg0->velocity.y = (arg0->previous.y - arg0->position.y) * D_800BE9A8;
-        arg0->velocity.z = (arg0->previous.z - arg0->position.z) * D_800BE9A8;
+        arg0->backwards.x = (arg0->previous.x - arg0->position.x) * D_800BE9A8;
+        arg0->backwards.y = (arg0->previous.y - arg0->position.y) * D_800BE9A8;
+        arg0->backwards.z = (arg0->previous.z - arg0->position.z) * D_800BE9A8;
     }
     if (var_a1 != 0) {
         func_1516972C(arg0);
