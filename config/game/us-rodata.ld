@@ -1152,6 +1152,8 @@ SECTIONS
     .game_rodata_1227F0 0x800A1AB0 (INFO) : SUBALIGN(4) { *game_1227F0.o(.rodata) }
     /* The unit's whole .rodata: sprite sizes of two lens flare kinds. */
     .game_rodata_1AB530 0x800A7250 (INFO) : SUBALIGN(4) { *game_1AB530.o(.rodata) }
+    /* The unit's whole .rodata: one point. */
+    .game_rodata_3F670 0x80096550 (INFO) : SUBALIGN(4) { *game_3F670.o(.rodata) }
     /* The unit's whole .rodata: one effect kind. */
     .game_rodata_205C90 0x800AB300 (INFO) : SUBALIGN(4) { *game_205C90.o(.rodata) }
     /* Data-only file, original file unknown: docs/evidence/data-layout/game_data_files.md. */
@@ -2270,6 +2272,7 @@ __game_rodata_data_8008D690_data_payload_size = 0x21B0;
 ASSERT(SIZEOF(.game_rodata_6A3D0) == 0x30, "game_6A3D0 table extent changed")
 ASSERT(SIZEOF(.game_rodata_1227F0) == 0x50, "game_1227F0 table extent changed")
 ASSERT(SIZEOF(.game_rodata_1AB530) == 0x10, "game_1AB530 table extent changed")
+ASSERT(SIZEOF(.game_rodata_3F670) == 0x10, "game_3F670 table extent changed")
 ASSERT(SIZEOF(.game_rodata_205C90) == 0x10, "game_205C90 table extent changed")
 ASSERT(SIZEOF(.game_rodata_data_800990C0) == 0x40, "game_data_800990C0 table extent changed")
 ASSERT(SIZEOF(.game_rodata_data_800A1D30) == 0x30, "game_data_800A1D30 table extent changed")

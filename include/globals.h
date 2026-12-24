@@ -1249,7 +1249,7 @@ extern const f32 D_80095C28[15];
 extern const f32 D_80095C64[8][2];
 extern const u8 D_80095CC4[15];
 extern const GroundSpriteTexture D_80095CE0[69];
-extern f32 D_80096550[];
+extern const f32 D_80096550[3];
 extern f32 D_800968E0;
 extern const u8 D_80096920[5];
 extern const ColorRgb D_80096928[4];

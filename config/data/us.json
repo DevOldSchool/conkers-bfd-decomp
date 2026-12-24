@@ -2698,6 +2698,16 @@
         }
       },
       {
+        "address": "0x80096550",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_3F670.c",
+            "src/done/game/game_3F670.c"
+          ]
+        }
+      },
+      {
         "address": "0x80096560",
         "section": ".rodata.3f820_0",
         "owner": {
