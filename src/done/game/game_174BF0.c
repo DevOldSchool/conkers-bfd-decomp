@@ -312,7 +312,7 @@ void func_150D4C00(void *);
 void func_151B83CC(void *);
 void func_151D87AC(void *);
 void func_151D2284(void *);
-void func_150DA50C(TrailEffect *, u8 *, u8);
+void func_150DA50C(TrailEffect *, EffectEvent *, u8);
 void func_15198054(void *, void *, u8);
 void func_1519E1F4(void *, void *, u8);
 void func_151A0950(void *, void *, u8);

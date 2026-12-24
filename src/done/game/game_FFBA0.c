@@ -313,20 +313,12 @@ s32 func_150D317C(BeamEffect *arg0) {
     }
     return 0;
 }
-typedef struct GameFFBA0State {
-    u8 pad_0;
-    u8 field_1;
-    u8 pad_2[0xA];
-    u8 field_C;
-    u8 pad_D[0x1B];
-    GameFFBA0Timer child;
-} GameFFBA0State;
-
 void func_150D278C(s32, void *, u8, s32);
 
-void func_150D32FC(GameFFBA0State *arg0, u8 *arg1, u8 arg2) {
-    GameFFBA0Timer *child = &arg0->child;
-    if (arg2 == 0x34 && *arg1 == ((u8 *)child)[0x51]) {
-        func_150D278C(child->arg, child->data, arg0->field_C, arg0->field_1);
+void func_150D32FC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    GameFFBA0Timer *child = (GameFFBA0Timer *)(arg0 + 1);
+
+    if (arg2 == 0x34 && child->key == arg1->subject.key) {
+        func_150D278C(child->arg, child->data, arg0->unk_0C, arg0->link.group);
     }
 }
