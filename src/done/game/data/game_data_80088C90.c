@@ -18,8 +18,8 @@
  * 88 are all zero and rest on fit: 89 elements end at 0x800890BC, four bytes before the next object.
  * With 87 elements the 28 zero bytes after them would be padding and a 16-byte zero object that nothing
  * reads. All-zero elements also occur inside the proven part (0, 15 and 35).
- * Not defined: the two identical 16-byte records at 0x80088C70 and 0x80088C80 in front of the table,
- * which no code or data word refers to. They stay unowned.
+ * The two identical 16-byte records in front of the table, which no code or data word refers to, are in
+ * game_data_80088C70.c.
  * Casts: 20 of the 82 update functions (83 entries) are defined with a unit-local type for the object
  * (a struct of their own, void *, u8 * or f32 *) instead of PlacedObject *; each is cast below. The five
  * contact functions (nine entries) have the member's type.

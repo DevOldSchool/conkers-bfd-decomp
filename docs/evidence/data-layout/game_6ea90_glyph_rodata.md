@@ -28,7 +28,7 @@ The compiled `game_6EA90.o` emits one `.rodata` section in precisely that order,
 212 bytes (`0xD4`) through `0x80098B83`: 19 case relocations, five literals, one
 literal, 27 case relocations and one literal. The assembler pads it with 12 zero
 bytes, which `scripts/trim_game_rodata.py` drops; the ROM is zero from
-`0x80098B84` to `game_70200`'s first word at `0x80098B98`.
+`0x80098B84` to the end of `game_70200`'s two empty strings at `0x80098B98`.
 `config/game/us-rodata.ld` assigns the section its original
 runtime address as informational data and asserts its exact extent. This keeps
 it out of the code-only image; the original game-data archive supplies it at

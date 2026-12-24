@@ -43,6 +43,17 @@ typedef struct Game193430State {
     u8 pad_A2[6];
 } Game193430State;              // size 0xA8
 
+/* Not read. The bytes run without a gap into this unit's literal at 0x800A6C94,
+ * which is not a 16-byte address, so at least the last four are in its object;
+ * for the first sixteen that is strong, not proven. One array is only a reading;
+ * the last byte is no variable of its own, as the compiler puts a const scalar
+ * in .data.
+ * Evidence: docs/evidence/data-layout/game_unread_data.md
+ */
+const u8 D_800A6C80[17] = {
+    255, 255, 255, 255, 255, 255, 101, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
+};
+
 void func_15165F80(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                    s32 arg5, s32 arg6, u8 arg7, s32 arg8) {
     s32 i;

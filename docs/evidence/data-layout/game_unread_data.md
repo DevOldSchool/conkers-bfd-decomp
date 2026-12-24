@@ -1,0 +1,86 @@
+# US GAME data that no code reads
+
+[Data layout index](README.md)
+
+A maintainer ruling of 2026-12-24 allows definitions for GAME data that no known
+code reads, in one of two ways:
+
+- Where the bytes support an owner, the owner defines them and the comment says
+  "not read". Where that support is strong but not proof, the comment says so.
+- Everything else goes in a data-only file ([GAME data files](game_data_files.md))
+  marked "Original file unknown. Not read." Its header lists the candidates.
+
+Four 16-byte blocks of zeros stay open, because giving them to a unit would be a
+guess: `0x800848C0`, `0x800888F0`, `0x80088B70` and `0x80091A20`.
+
+## How a reader was looked for
+
+The search covered `lui` pairs and pointer words in the code and data of the US
+main program, overlay and debugger, and then the same blocks in the EU, debug and
+ECTS builds. It finds direct addresses and pointers. It would miss an address
+that is computed from another object. "Not read" means no more than that.
+
+## Data with a supported owner
+
+| Range | Bytes | Owner | Evidence | How sure |
+| --- | ---: | --- | --- | --- |
+| `0x8009A324`-`0x8009A42C` | 264 | `game_data_8009A220.c` | neither end is a 16-byte address and there is no padding, so no object starts or ends there | the object: proven. Its source file is unknown |
+| `0x800A51D0`-`0x800A51F8` | 40 | `game_16DC80` | runs into the unit's literal at `0x800A51F8`, not a 16-byte address. A copy of `D_800A4AA0` | proven |
+| `0x800A6C80`-`0x800A6C94` | 20 | `game_193430` | runs into the unit's literal at `0x800A6C94`, not a 16-byte address | proven for the last 4 bytes, strong for the first 16 |
+| `0x80089200`-`0x80089230` | 48 | `game_13F9D0` | with the two half-words behind it, exactly the unit's `Game13F9D0CameraParams`, with fitting values | strong; `game_13D350` also links there |
+| `0x80091960`, `0x80091980`, `0x800ABB10` | 48 | `controller.o`, `siacs.o`, `libm_vals.o` | see below | proven |
+
+The 264 bytes are the arctangent of `i / 32` in degrees and 45 times the tangent
+of `i * 45 / 32` degrees, 33 entries each. All follow the formula except entry 2
+of the second table, 2.1071 where the formula gives 2.2107.
+
+The last byte of `game_193430`'s 17 is no variable of its own: IDO puts a scalar
+`const u8` in `.data`, not in `.rodata`. The unit defines one array of 17.
+
+### Library copies
+
+The overlay holds its own copies of three library data sections, 16 bytes each.
+The US overlay uses the main program's copies instead (`0x8002BE10`,
+`0x8002BE20`, `0x8002C920`). The debug build shows what the blocks are: there
+`osContInit` reads and writes its overlay copy of `__osContinitialized`, the SI
+access functions theirs of `__osSiAccessQueueEnabled`, and `sinf` and `cosf` load
+`__libm_qnan_f` from theirs.
+
+The `Makefile` takes that one section of each library object into the GAME
+archive as `controller_data.o`, `siacs_data.o` and `libm_vals_rodata.o`, with its
+symbol made local and named `__conker_game_…`, and `config/game/us-sdk.ld` places it. The functions stay
+bound to main's copies, as in the ROM.
+
+## Data-only files
+
+| File | Range | Bytes | Contents | Candidates |
+| --- | --- | ---: | --- | --- |
+| `game_data_80098C70.c` | `.data 0x80085CE0`-`0x80085E80`, `.rodata 0x80098C70`-`0x80098D40` | 416 + 208 | 52 accented letters with the number of an accent glyph, and their strings | `game_71240`, `game_71770`, `game_71820` |
+| `game_data_80099100.c` | `0x80099100`-`0x80099140` | 64 | sixteen `f32`, like the push speeds before them | the file of `game_data_800990C0.c`, `game_77BE0`, an object of its own |
+| `game_data_800A6470.c` | `0x800A6470`-`0x800A6498` | 40 | another copy of `D_800A4AA0` | `game_188F90`, `game_1890A0` |
+| `game_data_80088C70.c` | `.data 0x80088C70`-`0x80088C90` | 32 | two equal records | twelve units, `game_1368C0` to `game_13AE20` |
+| `game_data_800A00E0.c` | `0x800A00E0`-`0x800A0100` | 32 | four positions with a radius (a reading) | `game_EC360`, `game_EC420` |
+| `game_data_8009A210.c` | `0x8009A210`-`0x8009A220` | 16 | four `s16` pairs (a reading) | the file of `game_data_8009A220.c`, an object of its own |
+| `game_data_800A6DF0.c` | `0x800A6DF0`-`0x800A6DFF` (placed to `0x800A6E00`) | 15 | five RGB colours | `game_19A8B0`, `game_197F20` |
+| `game_data_800895C0.c` | `.data 0x800895C0`-`0x800895D0` | 16 | the words 0, 1, 0, 0 | `game_159940` to `game_15ABA0` |
+| `game_data_80088530.c` | `.data 0x80088530`-`0x80088534` (placed to `0x80088540`) | 4 | the string `"%d\n"` | `game_CD5A0` to `game_D5650` |
+
+## Two ranges that are read after all
+
+Both were listed as unread before this review.
+
+- `0x80098B90`: two empty strings. `func_15042ECC` of `game_70200` passes them to
+  the `"%s%s"` prefix. The unit writes `""` twice and its `.rodata` starts there.
+- `0x80084100`: a pointer to `func_15023870`. `func_1501D348` of `game_49D30`
+  calls it as `D_80084100[arg3 - 1]`. `game_50D20` defines it, which is strong,
+  not proven: the word fills a 16-byte block of its own, and the unit links
+  between the neighbours and defines the function.
+
+## Two addresses that are no data
+
+`0x8008422C` and `0x800A080F` look like references into zeros. They come from
+`D_80084230[jointTable - 1]` in `func_1502DB84` and `D_800A0810[var_a1 - 1]` in
+`func_150CE740`: the compiler puts the `-1` into the address, and both functions
+skip index 0. The zeros there are the end padding of `game_5D2C0` and
+`game_FB600`. `config/relocs/game-us.txt` names the tables and their bias, so the
+[padding check](../../objdiff.md#object-padding) reads them as table references.

@@ -171,7 +171,12 @@ does not rule out indirect or more distant address construction. The already
 identified sine/cosine implementations explicitly reference the main
 `__libm_qnan_f` at `0x8002C920`. There is no supporting code/object-boundary
 evidence for assigning any of the three new data hits to its template's SDK
-owner. They remain unassigned, with no archive or progress credit.
+owner. They remained unassigned, with no archive or progress credit.
+
+Update of 2026-12-24: `0x800ABB10` is `libm_vals.o`'s `.rodata`. The debug
+build's own `sinf` and `cosf` load the same block of its overlay
+([unread data](../data-layout/game_unread_data.md)). `0x800895C0` has no such
+evidence; a data-only file holds it, marked "original file unknown".
 
 ### Inputs, verification and remaining action
 
@@ -226,7 +231,8 @@ four. Thus the matching `FFFFFFFF` is part of an independently referenced game
 data structure, followed by zero padding, rather than evidence of an SDK
 `contramread` allocation. No game source was implemented or registered.
 
-The other two scalar matches remain insufficiently identified:
+At the time of this audit the other two scalar matches were insufficiently
+identified (see the update above for `0x800ABB10`):
 
 - `0x800895C0` (`syncputchars` pattern) lies between a float global referenced
   at `0x1512C408`, `0x1512C43C` and `0x1512C45C`, and a byte table whose base
@@ -239,7 +245,7 @@ The other two scalar matches remain insufficiently identified:
   possibilities. The known trigonometric code still binds to the main NaN.
 
 No new supporting direct reference was found for either isolated scalar in
-this bounded check. Both remain unassigned. The storage review now records
+this bounded check. The storage review now records
 the MP3 stream's used `0x8480`-byte extent, window and scaling-table extents,
 and the sound player's used view, while retaining unresolved original BSS
 ownership; see [workspace bounds](libultrare_us_workspace_bounds.md).

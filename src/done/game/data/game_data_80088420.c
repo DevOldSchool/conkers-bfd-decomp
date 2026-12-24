@@ -23,8 +23,8 @@
  * does not call class 0; the two C callers do not test for it). Six entries in each u16 table by fit: the index is a 4-bit field with no bound in the
  * reader, the first table has six entries up to the address of the second, and the second is written with
  * six like it; its last entry and the eight zero bytes after it could as well be more zero entries.
- * Not defined: the string "%d\n" at 0x80088530 and the twelve zero bytes after it, which no code or data
- * word refers to. They stay unowned; the padding of this file's section ends before them.
+ * The string "%d\n" at 0x80088530, which no code or data word refers to, is in game_data_80088530.c; the
+ * padding of this file's section ends before it.
  * Casts: 14 of the 39 handlers are defined with another type than their table has and are cast below.
  * Twelve take a struct of their own unit laid over the argument words (four of them with a u32 command,
  * and one returns nothing), func_1509DDC4 takes a u16, and func_1509DFB4 has the table's parameters but

@@ -209,6 +209,7 @@ class CoveragePlanTests(unittest.TestCase):
                 {'id': 'data', 'name': 'Data'},
                 {'id': 'original_assembly', 'name': 'Original assembly'},
                 {'id': 'object_padding', 'name': 'Object padding'},
+                {'id': 'data_file_padding', 'name': 'Padding after data-only files'},
             ])
             self.assertEqual(coverage['mapped_code_bytes'], 12)
             self.assertEqual(coverage['expected_code_bytes'], 12)
@@ -306,12 +307,24 @@ class NativeReportValidationTests(unittest.TestCase):
         with patch.object(report.objdiff_padding, 'verify_recorded', side_effect=ValueError('rechecked')):
             with self.assertRaisesRegex(ValueError, 'rechecked'):
                 report.validate_report(native, coverage, config, root=Path('/synthetic'))
+        # The same range after a data-only file has a label and a total of its own.
+        proof = {**spec['padding_proof'], 'owner_source': 'src/done/game/data/game_data_1.c'}
+        after = {**coverage, 'units': [{**spec, 'padding_proof': proof}],
+                 'object_padding': {'bytes': 0, 'after_data_only_files': {'ranges': 1, 'bytes': 12}}}
+        with self.assertRaisesRegex(ValueError, 'labelled'):
+            report.validate_report(native, after, config)
+        labelled = copy.deepcopy(config)
+        labelled['units'][0]['metadata']['progress_categories'][-1] = 'data_file_padding'
+        report.validate_report(native, after, labelled)
+        with self.assertRaisesRegex(ValueError, 'padding total'):
+            report.validate_report(native, {**after, 'object_padding': {'bytes': 12}}, labelled)
         # The figure without padding stays readable next to the total.
         validation = {'profile': 'us', 'git_revision': 'a' * 40, 'native_toolchain': {},
                       'preparation_seconds': 0, 'report_and_validation_seconds': 0, 'report_sha256': ''}
         native['measures']['matched_data'] = '112'
         text = '\n'.join(report.summary_lines(validation, coverage, native))
-        self.assertIn('matched 112 / 12 bytes, of which object padding 12 (without it 100)', text)
+        self.assertIn('matched 112 / 12 bytes, of which object padding 12 and padding after data-only files 0 '
+                      '(without both 100)', text)
 
     def test_original_assembly_credit_requires_maintained_source_and_native_match(self):
         import copy
@@ -777,6 +790,25 @@ class GameComparisonCopyTests(unittest.TestCase):
                 'candidate_origin': 'actual_build_object', 'base_path': 'code/base.o',
                 'data_ranges': [{**placed, 'section': '.rodata', 'start': 0x800A0000, 'size': 12},
                                 {**placed, 'section': '.data', 'start': 0x80083000, 'size': 8}], **fields}
+
+    def test_a_completed_data_only_source_gets_a_copy_without_a_code_base(self):
+        unit = self.owner(kind='external_payload', key='data/80083000')
+        del unit['end']
+        named = dict(unit)
+        with patch.object(report, 'unnamed_section', return_value=False):
+            self.assertEqual(self.run_hook(named)[1]['base_path'], 'code/base.o')
+        with patch.object(report, 'unnamed_section', return_value=True):
+            unit, config, written, verified, seen = self.run_hook(unit)
+        self.assertEqual((config['base_path'], written, verified), ('owned/data/80083000/base.o', b'canonical', 1))
+        self.assertEqual(set(seen[0]), {'.rodata', '.data'})
+        raw = self.owner(kind='external_payload', key='data/80083000', complete=False)
+        self.assertEqual(self.run_hook(raw)[1]['base_path'], 'code/base.o')
+
+    def test_a_section_without_a_named_object_is_recognised(self):
+        raw = report.objdiff_padding.padding_object('.data', bytes(12), [('D_80083000', 0, 12)])
+        bare = report.objdiff_padding.padding_object('.data', bytes(12), [])
+        self.assertFalse(report.unnamed_section(raw, {'.data'}))
+        self.assertTrue(report.unnamed_section(bare, {'.data'}))
 
     def test_verified_completed_owner_uses_a_verified_comparison_copy(self):
         unit, config, written, verified, seen = self.run_hook(self.owner())

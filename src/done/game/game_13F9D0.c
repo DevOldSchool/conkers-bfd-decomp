@@ -12,11 +12,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
  */
 
-/* This unit's .data from 0x80089230 (maintainer ruling 2026-12-12, one end fixed).
- * The two half-words at 0x80089230 are not referenced by native code; the
- * definition only reproduces the bytes. */
-s16 D_80089230[2] = { 27, 0 };
-
 f32 func_150484A0(f32, f32);
 f32 func_15048A70(f32, f32);
 void func_10010F30(s32, s32, s32, s32, s32);
@@ -49,6 +44,15 @@ typedef struct Game13F9D0CameraParams {
     u16 sound;
     u16 delay;
 } Game13F9D0CameraParams;
+
+/* This unit's .data from 0x80089200. Not read: no code or data word refers to
+ * the record. That it is this unit's is strong, not proven: the values fill
+ * this structure and suit its members, but game_13D350 links here too.
+ * Evidence: docs/evidence/data-layout/game_unread_data.md
+ */
+Game13F9D0CameraParams D_80089200 = {
+    0.1f, 0.05f, 15.0f, 90.0f, -90.0f, 30.0f, 40.0f, -20.0f, 20.0f, 145.0f, -10.0f, 1000.0f, 27, 0,
+};
 
 typedef struct Game13F9D0Camera {
     f32 pitch;
