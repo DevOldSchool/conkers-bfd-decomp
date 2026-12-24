@@ -398,7 +398,9 @@ Not as things stand.
   one (0 of 5,406 matched; 0 of 551 at each of 14 option sets).
 - **Missing:** a marker GCC cannot produce. GCC 2.7.2 emits `j` for loops.
 - **Context:** it reads the three globals that `func_150183D0` (proven) sets
-  up, and repeats that routine's bit-walk loop instruction for instruction.
+  up, and repeats that routine's bit-walk loop: the last eight instructions
+  (`0x150A67EC`-`0x150A6808` and `0x15018498`-`0x150184B4`) are the same but for
+  registers and the `j` target; the ones before differ in instructions and order.
   It doubles an index with two `addu` (`0x150A678C`, `0x150A6790`) where both
   compilers shift.
 - **C attempt:** one form. IDO differs in 57 of 62 words at best; GCC at
@@ -454,14 +456,16 @@ matched C.
     `random`/`rng_set_seed` have the same instructions on the same registers
     (`$a0`-`$a2` rewritten in place, no temporaries). Both projects keep them
     as assembly. They differ from Conker's only in instruction order.
-  - C at `-mips3`: 15 forms at 5 levels. The best differs in 15 of 18 words
-    for `func_150ADA20`, because IDO routes every step through `$t6`-`$t9`.
+  - C at `-mips3` with IDO: 15 forms at 5 levels. The best differs in 15 of 18
+    words for `func_150ADA20`, because IDO routes every step through
+    `$t6`-`$t9`. GCC comes much closer; see the
+    [second look](#second-look-at-the-eight-older-routines-2026-12-24).
   - `func_150ADAF0` (proven) keeps `$t2` live across its call to
     `func_150ADA20` (`0x150AE198`-`0x150AE1A0`), so its author knew which
     registers the routine touches.
   - `func_150ADACC` ends with a dead `addiu $a0, $zero, 0` (`0x150ADAD8`).
-    Optimised C drops a dead assignment; unoptimised C keeps arguments on the
-    stack, which this routine does not.
+    Optimised C drops a dead assignment. IDO 5.3 at `-O0`, `-O1` and `-O2 -g` can keep one, as
+    `move $a0, $zero`, but then the addition is not done in `$a0`.
 - **Against:** `dsll32 $v0, $a0, 0` then `dsra32 $v0, $v0, 0` is exactly how
   IDO at `-mips3` narrows a 64-bit value to `s32`. The routine may have started
   as compiler output that was then edited by hand.
@@ -497,6 +501,89 @@ repeated for the audit, which put them under "not proven". Its new evidence only
   further IDO trials showed only for the dot product and only with changed register
   options. Other compilers are not excluded, so they are not proven. The decision covers
   these five only and adds no marker.
+
+### Second look at the eight older routines, 2026-12-24
+
+The eight routines above were compiled again from new C forms. **No plain C form gives the
+ROM's words for any of them, and no class was changed.** GNU C with the registers named by
+hand gives those of `func_150ADA20`. 31,690 single-file objects were
+compiled, with 3,247 different instruction sequences: IDO 5.3 (6,506), IDO 7.1 (1,328),
+GCC 2.7.2 through GNU as (8,928) and GCC 2.7.2 through IDO 5.3's assembler (14,928). The
+levels were `-O0` to `-O3` for IDO 5.3 and for GCC through GNU as (binutils 2.42), `-O1`
+to `-O3` for IDO 7.1, and `-O1` and `-O2`, always with `-fno-delayed-branch`, for GCC
+through IDO's assembler. 21 of the random-number forms were compiled only with IDO 7.1 and
+with GCC through IDO's assembler. The 64-bit forms were compiled at `-mips3` with 32-bit
+pointers, and with GCC at `-mips2` too. IDO 5.3 and the 7.1 driver used here refuse
+64-bit pointers.
+
+| Routine | Forms | Objects | Words not matched, IDO / GCC | The same ignoring register numbers |
+| --- | ---: | ---: | --- | --- |
+| `func_150ADA20` | 36 | 3,592 | 16 / 8 of 18 | 4 / **0** |
+| `func_150ADA68` | 88 | 9,320 | 21 / 12 of 24 | 3 / 2 |
+| `func_150ADACC` | 57 | 5,712 | 2 / **1** of 5 | 1 / 1 |
+| `func_150A7B80` | 40 | 4,240 | 5 / 5 of 14 | 1 / **0** |
+| `func_150A7C10` | 28 | 2,968 | 29 / 25 of 37 | 23 / 16 |
+| `func_150A7D00` | 28 | 2,968 | 37 / 29 of 37 | 26 / 16 |
+| `func_150A7960` | 15 | 1,884 | 34 / 35 of 40 | 10 / 8 |
+| `func_150A6760` | 8 | 1,006 | 67 / 53 of 61 | 35 / 17 |
+
+Closing `nop` words are left out. A form longer than the routine can score above its size.
+
+**Random numbers.**
+
+- GCC at `-mips3` with 64-bit registers gives all 18 operations of `func_150ADA20` in the
+  ROM's order, in 92 objects from 11 plain forms. Only registers differ: the ROM works in
+  `$a0`, `$a2` and `$a1`, GCC in `$a0`, `$v1` and `$v0` or another order of `$v0`, `$v1`
+  and `$a0`.
+- With the three variables bound to `$4`, `$5` and `$6` by GNU C's `register ... asm`, GCC
+  gives **every word** of `func_150ADA20` (address fields masked), at 8 of 32 option sets.
+  The registers were taken from the ROM, so this is weak evidence for C. It does show that
+  the in-place steps are no sign of hand-writing against GCC.
+- For `func_150ADACC` GCC gives everything but the dead `addiu $a0, $zero, 0`. No object
+  from plain C has that instruction, and none that clears `$a0` also adds in place.
+- **The return slots prove nothing.** `func_150ADA20` has its `jr $ra` slot filled, while
+  `func_150ADACC` has a `nop` there after an instruction that could move into it. One
+  compile of C can mix the two: in one file at `-mips3 -O2 -g3`, IDO 5.3 fills the slot of
+  the step with `dsra32` when unreachable code follows its `return`, and leaves the slot of
+  a plain leaf empty.
+- **Proposal:** keep "likely" for the three. The case for `func_150ADA20` is weaker than
+  before. The dead `addiu` in `func_150ADACC` is the best evidence left for the object.
+
+**Fixed-point matrices.**
+
+- `func_150A7B80`: GCC at `-mips3` gives the ROM's operations in order from plain C (504
+  objects), with the constant 1 in `$v0`, not `$t0`. No object of the three routines has
+  the constant in `$t0` while `$t6`-`$t9` are unnamed (0 of 10,176).
+- GO came from C for `func_150A7B80` only, in 48 GCC objects at `-O0`, and never for the
+  other two (0 of 5,936).
+- `func_150A7C10` and `func_150A7D00` move all three float arguments into `$f0` and
+  truncate in place, `trunc.w.s $f0, $f0`. No object for them does either (0 of 5,936).
+  `func_150A7DF0` (proven) truncates in place too. That is no marker: 11 of the 601
+  matched GAME functions with `trunc.w.s` do so.
+- Nothing in the GAME code calls `func_150A7C10` by `jal` or `j`.
+- **Proposal:** keep "likely". The case for `func_150A7B80` alone is weaker than before.
+
+**Point transform, `func_150A7960`.**
+
+- `func_150A7A14` (proven) computes the fourth component with the same eleven
+  instructions as this routine's first (`0x150A796C`-`0x150A7994`). Only the offsets, the
+  register of the stack argument and that of the result differ. It uses `$f0`, `$f2` and
+  `$f4` as this body left them.
+- No object holds x, y and z in `$f0`, `$f2` and `$f4` (0 of 1,884). No matched GAME
+  function moves an incoming `$a1`-`$a3` to `$f0` or `$f2` in its first 14 instructions
+  (0 of 5,163).
+- **Proposal:** keep "likely"; it is the best supported of the eight. "Proven" would need
+  the register contract to count as a marker.
+
+**Visibility decoder, `func_150A6760`.**
+
+- J stays its only marker, and GCC produces it: all 640 GCC objects have an absolute `j`,
+  none of the 366 IDO objects has.
+- The routine compares with a 7 kept in `$t9` and doubles the player number by adding it
+  twice. All 1,006 objects compare with the constant itself, and none adds twice. The C
+  given to them did not ask for either, and it shifted signed values (`srav`) where the
+  ROM has `srlv`, so the scores in the table are not a fair lower bound.
+- **Proposal:** keep "likely". It has the weakest evidence of the eight.
 
 ### Padding: `func_151EF000` (64 bytes)
 
@@ -565,7 +652,8 @@ doubtful routines, and supplied the fall-through argument for
 - **The other-game comparison uses decompilation projects**, not original
   sources.
 - **C attempts stayed within the limits in `CONTRIBUTING.md`:** an initial form
-  and at most two revisions per routine. None was landed or registered.
+  and at most two revisions per routine. None was landed or registered. The
+  [second look](#second-look-at-the-eight-older-routines-2026-12-24) went beyond that.
 
 ## Reproduction
 
