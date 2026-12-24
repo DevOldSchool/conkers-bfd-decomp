@@ -523,8 +523,8 @@ void func_15142180(u8 arg0, s32 *arg1, s32 arg2, f32 arg3, f32 arg4) {
     packet.position = *(Vec3i *)arg1;
     packet.field14 = 2.5f * arg3;
     packet.field18 = 2 * arg3;
-    packet.field1C = D_800A5470;
-    packet.field20 = D_800A5474;
+    packet.field1C = 0.108f;
+    packet.field20 = 0.20500001f;
     packet.field2C = 3;
     packet.field2E = 3;
     packet.field02 = 0xFF;
@@ -754,7 +754,7 @@ s32 func_15142A5C(struct127 *arg0) {
 }
 
 f32 func_15142A80(f32 arg0) {
-    return (1.0f - arg0) * (arg0 - 2.0f) * arg0 * D_800A5624;
+    return (1.0f - arg0) * (arg0 - 2.0f) * arg0 * 0.16666667f;
 }
 f32 func_15142AC0(f32 arg0) {
     return (arg0 + 1.0f) * (arg0 - 1.0f) * (arg0 - 2.0f) * 0.5f;
@@ -764,7 +764,7 @@ f32 func_15142B04(f32 arg0) {
 }
 
 f32 func_15142B44(f32 arg0) {
-    return (arg0 + 1.0f) * (arg0 - 1.0f) * arg0 * D_800A5628;
+    return (arg0 + 1.0f) * (arg0 - 1.0f) * arg0 * 0.16666667f;
 }
 
 Gfx *func_15142B7C(Gfx *gdl, s32 arg1, s32 arg2) {
@@ -966,7 +966,7 @@ void func_151432BC(Game16EE20Emitter *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32
             f32 offsetX;
             f32 offsetZ;
 
-            angle = arg0->rotation * D_800A5644;
+            angle = arg0->rotation * 0.7111111f;
             cosine = func_151423D8(angle - 0x40);
             sine = func_151423D8(angle);
             offsetX = func_150ADA68() * (2.0f * arg0->radiusX) + -arg0->radiusX;
@@ -1550,15 +1550,13 @@ f32 func_15144598(struct178 *arg0) {
     case 0:
     case 1:
         temp_v0 = arg0->halfWidth;
-        var_fv1 = (f32) (temp_v0 * temp_v0) * D_800A5694;
+        var_fv1 = (f32) (temp_v0 * temp_v0) * 3.1415927f;
         break;
     }
     return var_fv1;
 }
 
 f32 func_1514462C(struct178 *arg0) {
-    extern f32 D_800A5698;
-    extern f32 D_800A569C;
     s16 v0;
     f32 f0;
     f32 f2;
@@ -1569,11 +1567,11 @@ f32 func_1514462C(struct178 *arg0) {
         break;
     case 0:
         v0 = arg0->halfWidth;
-        f2 = (v0 * v0) * D_800A5698 * arg0->height;
+        f2 = (v0 * v0) * 3.1415927f * arg0->height;
         break;
     case 1:
         f0 = arg0->halfWidth;
-        f2 = ((f0 * D_800A569C) * f0) * f0;
+        f2 = ((f0 * 1.0471976f) * f0) * f0;
         break;
     default:
         f2 = 1.0f;
@@ -1690,7 +1688,7 @@ Vec3f *func_15144B34(s32 arg0) {
 }
 
 f32 func_15144B68(f32 arg0) {
-    f32 hi = D_800A56A4;
+    f32 hi = 6.2831855f;
     {
         f32 x = arg0;
         if (hi < arg0) {
@@ -1749,8 +1747,8 @@ f32 func_15144C8C(f32 arg0, f32 arg1) {
     {
         f32 temp_fv0 = fabsf(arg0 - func_15144B68(arg1));
     var_fv1 = temp_fv0;
-    if (D_800A56A8 < temp_fv0) {
-        var_fv1 = D_800A56AC - temp_fv0;
+    if (3.1415927f < temp_fv0) {
+        var_fv1 = 6.2831855f - temp_fv0;
     }
     return var_fv1;
     }
@@ -1776,7 +1774,7 @@ s32 func_15144CEC(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3,
     }
     func_150A7A00(D_800D9D10[arg5], arg0[0], arg0[1], arg0[2],
                    arg1, arg1 + 1, arg2, arg3);
-    if ((D_800A56B0 <= *arg3) || (*arg3 <= D_800D9B20)) {
+    if ((6000.0f <= *arg3) || (*arg3 <= D_800D9B20)) {
         return 0;
     }
     if (*arg3 != 0.0f) {
@@ -2085,11 +2083,11 @@ void func_15145974(Vec3f *arg0, f32 *arg1, f32 *arg2) {
     f32 temp_ft4;
     f32 temp_fv1;
 
-    *arg1 = func_150484A0(arg0->x, arg0->z) * D_800A56BC;
+    *arg1 = func_150484A0(arg0->x, arg0->z) * 57.295776f;
     if (arg2 != 0) {
         temp_fv1 = arg0->x;
         temp_ft4 = arg0->z;
-        *arg2 = (func_150484A0(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), arg0->y) * D_800A56C0) - 90.0f;
+        *arg2 = (func_150484A0(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), arg0->y) * 57.295776f) - 90.0f;
     }
 }
 
@@ -2494,10 +2492,10 @@ s32 func_1514654C(struct127 *arg0, ActorAttachment *arg1, s32 arg2,
 
 
 s32 func_1514672C(struct17 *arg0) {
-    f32 hi = D_800A56C4;
+    f32 hi = 19500.0f;
     {
         f32 x = fabsf(arg0->unk0);
-        if ((hi < x) || (hi < fabsf(arg0->unk8)) || (hi < arg0->unk4) || (arg0->unk4 < D_800A56C8)) {
+        if ((hi < x) || (hi < fabsf(arg0->unk8)) || (hi < arg0->unk4) || (arg0->unk4 < -9500.0f)) {
             return 0;
         }
         return 1;

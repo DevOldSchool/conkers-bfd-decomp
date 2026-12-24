@@ -334,3 +334,12 @@ the frame is the ROM's but the mode byte is loaded into `$t6` where the ROM uses
 literals of `func_15063FA0` without a change to the function's code, and with them the unit's `.rodata` is one whole
 placement at `0x800996A0` (0x364 bytes) and needs no split layout
 ([record](game_rodata_literal_sub_pools.md#placements)).
+
+`game_16EE20` (split layout, reads tables): on 2026-12-24 its 16 extern floats (`0x800A5470`, `0x800A5474`,
+`0x800A5624`, `0x800A5628`, `0x800A5644`, `0x800A5694`-`0x800A569C`, `0x800A56A4`-`0x800A56B0`,
+`0x800A56BC`-`0x800A56C8`) became literals of the eleven functions that read them, without a change to any
+function's code; `func_1514462C` loses its two block-scope `extern` declarations. The unit keeps a split layout,
+now of twelve ranges ([placements](game_rodata_literal_sub_pools.md#placements)): its second run of tables stands at
+`0x800A5480`, after the literals of `func_15142180` and two zero words, so the unit holds more than one original
+object and its `.rodata` is not one piece. Three zero words (`0x800A5478`, `0x800A547C`, `0x800A56CC`) are read by
+no code and stay unplaced.

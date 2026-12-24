@@ -225,8 +225,10 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_131F30 | 0xC | 0x18 | 0x800A23EC | pool (func_151058B4) | `3AAA64C3 3AF9096B 40ECCCCC 4122147B 3FBE3540 C043126F` |
 | game_16EE20 | 0x0 | 0x18 | 0x800A5200 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
 | game_16EE20 | 0x18 | 0x1A4 | 0x800A5480 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
-| game_16EE20 | 0x478 | 0x4 | 0x800A56A0 | pool (func_1514470C) | `40C90FDB` (6.2831855; offset 0x2A4 until round-34) |
-| game_16EE20 | 0x47C | 0x8 | 0x800A56B4 | pool (func_15145740) | `3C8EFA35 38C90FDB` (0.017453292, 0.0000958738; round-45) |
+| game_16EE20 | 0x414 | 0x8 | 0x800A5470 | pool (func_15142180) | `3DDD2F1B 3E51EB86` (0.108, 0.20500001); extern reads until 2026-12-24. The two zero words `0x800A5478` and `0x800A547C` after it, up to the tables at `0x800A5480`, are read by no code and are not placed |
+| game_16EE20 | 0x41C | 0x8 | 0x800A5624 | pool (func_15142A80, func_15142B44) | `3E2AAAAB 3E2AAAAB` (1/6, one word each); extern reads until 2026-12-24 |
+| game_16EE20 | 0x43C | 0x4 | 0x800A5644 | pool (func_151432BC) | `3F360B61` (0.7111111); extern read until 2026-12-24 |
+| game_16EE20 | 0x48C | 0x38 | 0x800A5694 | pool (func_15144598 to func_1514672C) | 14 words: `40490FDB` (`func_15144598`), `40490FDB 3F860A92` (`func_1514462C`), `40C90FDB` (`func_1514470C`, owned since round-34), `40C90FDB` (`func_15144B68`), `40490FDB 40C90FDB` (`func_15144C8C`), `45BB8000` (`func_15144CEC`), `3C8EFA35 38C90FDB` (`func_15145740`, round-45), `42652EE0 42652EE0` (`func_15145974`), `46985800 C6147000` (`func_1514672C`); the eleven words outside the two owned pools were extern reads until 2026-12-24. The zero word `0x800A56CC` after it is read by no code and is not placed |
 | game_BC510 | 0x0 | 0x18 | 0x8009DD04 | pool (func_1508F0D4) | `3F59999A BDCCCCCD 3C23D70A 3DCCCCCD 3CF5C28F 3CF5C28F` ([record](game_bc510_float_constants.md); round-32) |
 | game_BC510 | 0x18 | 0x8 | 0x8009DD20 | pool (func_15090630) | `BE4CCCCD 3E4CCCCD` (-0.2, 0.2; unchanged) |
 | game_BC510 | 0x20 | 0x18 | 0x8009DD28 | pool (func_1509093C) | `3CA3D70A 404CCCCD 3E4CCCCD 3E4CCCCD 3F19999A 3E4CCCCD` (0.02, 3.2, 0.2, 0.2, 0.6, 0.2; former externs `D_8009DD28`-`D_8009DD3C`; [record](game_bc510_float_constants.md); round-45) |
