@@ -8,9 +8,8 @@ SECTIONS
     /* ROM-backed scalar literals: docs/evidence/data-layout/game_second_batch_literals.md;
        func_15126378 and func_151279A0 pools: docs/evidence/data-layout/game_rodata_literal_sub_pools.md. */
     .game_rodata_camera_camera_0 0x800A34B0 (INFO) : SUBALIGN(4) { *camera_camera.o(.rodata.camera_camera_0) }
-    .game_rodata_camera_camera_20 0x800A352C (INFO) : SUBALIGN(4) { *camera_camera.o(.rodata.camera_camera_20) }
-    .game_rodata_camera_camera_24 0x800A3558 (INFO) : SUBALIGN(4) { *camera_camera.o(.rodata.camera_camera_24) }
-    .game_rodata_camera_camera_4c 0x800A3584 (INFO) : SUBALIGN(4) { *camera_camera.o(.rodata.camera_camera_4c) }
+    .game_rodata_camera_camera_20 0x800A34D0 (INFO) : SUBALIGN(4) { *camera_camera.o(.rodata.camera_camera_20) }
+    .game_rodata_camera_camera_a0 0x800A3558 (INFO) : SUBALIGN(4) { *camera_camera.o(.rodata.camera_camera_a0) }
     .game_rodata_18a8f0 0x800A6520 (INFO) : SUBALIGN(4)
     {
         *game_18A8F0.o(.rodata)
@@ -1351,8 +1350,7 @@ __game_rodata_1a20a0_4_base = ADDR(.game_rodata_1a20a0_4) - 0x4;
 __game_rodata_1a20a0_8_base = ADDR(.game_rodata_1a20a0_8) - 0x8;
 __game_rodata_camera_camera_0_base = ADDR(.game_rodata_camera_camera_0);
 __game_rodata_camera_camera_20_base = ADDR(.game_rodata_camera_camera_20) - 0x20;
-__game_rodata_camera_camera_24_base = ADDR(.game_rodata_camera_camera_24) - 0x24;
-__game_rodata_camera_camera_4c_base = ADDR(.game_rodata_camera_camera_4c) - 0x4C;
+__game_rodata_camera_camera_a0_base = ADDR(.game_rodata_camera_camera_a0) - 0xA0;
 __game_rodata_20b0d0_0_base = ADDR(.game_rodata_20b0d0_0);
 __game_rodata_20b0d0_3f0_base = ADDR(.game_rodata_20b0d0_3f0) - 0x3F0;
 __game_rodata_20b0d0_408_base = ADDR(.game_rodata_20b0d0_408) - 0x408;
@@ -1828,12 +1826,10 @@ ASSERT(SIZEOF(.game_rodata_blood_b54) == 0xF4, "effects/blood func_15138E98 to f
 
 ASSERT(SIZEOF(.game_rodata_camera_camera_0) == 0x20,
        "camera_camera tables at 800A34B0 extent changed")
-ASSERT(SIZEOF(.game_rodata_camera_camera_20) == 0x4,
-       "camera_camera angle literal extent changed")
-ASSERT(SIZEOF(.game_rodata_camera_camera_24) == 0x28,
-       "camera_camera func_15126378 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_camera_camera_4c) == 0x1C,
-       "camera_camera func_151279A0 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_camera_camera_20) == 0x80,
+       "camera_camera literals at 800A34D0 extent changed")
+ASSERT(SIZEOF(.game_rodata_camera_camera_a0) == 0x58,
+       "camera_camera literals at 800A3558 extent changed")
 ASSERT(SIZEOF(.game_rodata_18a8f0) == 0x8,
        "game_18A8F0 clamp literal extent changed")
 

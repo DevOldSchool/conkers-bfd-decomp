@@ -5206,7 +5206,7 @@
         }
       },
       {
-        "address": "0x800A352C",
+        "address": "0x800A34D0",
         "section": ".rodata.camera_camera_20",
         "owner": {
           "sources": [
@@ -5217,17 +5217,7 @@
       },
       {
         "address": "0x800A3558",
-        "section": ".rodata.camera_camera_24",
-        "owner": {
-          "sources": [
-            "src/game/camera/camera_camera.c",
-            "src/done/game/camera/camera_camera.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A3584",
-        "section": ".rodata.camera_camera_4c",
+        "section": ".rodata.camera_camera_a0",
         "owner": {
           "sources": [
             "src/game/camera/camera_camera.c",
