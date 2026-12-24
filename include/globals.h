@@ -2022,8 +2022,6 @@ extern const u16 D_800A19F0[3];
 extern const f32 D_800A19F8[3];
 extern const u16 D_800A1A04[16];
 extern const f32 D_800A1A24[16];
-extern f64 D_800A1A88;
-extern f64 D_800A1A90;
 extern const Vec3f D_800A1B00;
 extern const Vec3f D_800A1B0C;
 extern const Vec3f D_800A1B18;

@@ -198,7 +198,7 @@ s32 func_150F4A38(Game121A20Actor *arg0) {
         if (distance < 500.0f) {
             arg0->opacity = 0;
         } else if (distance < 1200.0f) {
-            arg0->opacity = (u32) ((f64) (distance - 500.0f) * D_800A1A88 * D_800A1A90);
+            arg0->opacity = (u32) ((f64) (distance - 500.0f) * 0.0014285714285714286 * 255.0);
         } else {
             arg0->opacity = 255;
         }

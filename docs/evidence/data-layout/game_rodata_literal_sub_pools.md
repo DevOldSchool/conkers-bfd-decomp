@@ -151,9 +151,6 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_EC420 | 0x14 | 0x24 | 0x800A014C | pool (func_150C01DC) | nine words, 0.26200002 once ([record](game_ec420_float_constants.md); round-24) |
 | game_115F30 | 0x0 | 0x2C | 0x800A1384 | pool (func_150E8B1C, func_150E8D5C) | 3 + 8 words ([record](game_115f30_float_constants.md); grown in round-25) |
 | game_115F30 | 0x2C | 0x30 | 0x800A13B8 | pool (func_150E9178, func_150E93DC) | 4 + 8 words ([record](game_115f30_float_constants.md); grown in round-34) |
-| game_121A20 | 0x0 | 0x74 | 0x800A19F0 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
-| game_121A20 | 0x74 | 0x20 | 0x800A1A64 | pool (func_150F4570) | eight words, 6.2831855 twice ([record](game_121a20_float_constants.md); round-25) |
-| game_121A20 | 0x94 | 0x14 | 0x800A1A98 | pool (func_150F4DEC) | `3D50E561 3E1CAC09 3F360B61 43BE8000 3D99999A` |
 | game_100810 | 0x0 | 0x1C | 0x800A09E8 | pool (func_150D3360) | seven words ([record](game_100810_float_constants.md); round-27) |
 | game_100810 | 0x1C | 0x14 | 0x800A0A18 | pool (func_150D4D58) | `43360B61 3F4E147C 3E645A1D 3F256042 BF4B4396` (round-28) |
 | game_157840 | 0x0 | 0x24 | 0x800A3650 | pool (func_1512A390) | `C61C4000` ×5, `461C4000`, `C61C4000` ×2, `3F59999A` (-10000.0, 10000.0, 0.85; round-44, [record](game_157840_float_constant.md)) |
@@ -869,6 +866,14 @@ byte.
   table at 0x800A2F30 by the word 0x800A2F20 (`469C4000`, 20000.0) of `func_15110CFC`. Once that function matched with
   the literal `20000.0f`, the object `.rodata` is one contiguous 0x148 payload and the unit returned to a single
   whole-object placement (see [record](game_13d350_float_constants.md)).
+
+- **game_121A20 (no longer split, 2026-12-24):** its four tables at 0x800A19F0 and the `func_150F4570` pool at
+  0x800A1A64 were separated from the `func_150F4DEC` pool at 0x800A1A98 by the zero word 0x800A1A84 and the two doubles
+  0x800A1A88 and 0x800A1A90 of `func_150F4A38`, which stayed extern while the object began with the `func_150F4570`
+  words (as literals they would have stood four bytes too early). With the tables defined in front, the doubles are
+  written as literals, the object `.rodata` is one contiguous 0xBC payload, including that zero alignment word, and the
+  unit returned to a single whole-object placement, checked per object; no link has run on it yet (see
+  [record](game_121a20_float_constants.md)).
 
 ## Full-unit proof
 
