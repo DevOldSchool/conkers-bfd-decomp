@@ -1165,6 +1165,40 @@ $(GAME_INTEGRATED_BUILD_DIR)/asm/%.o: $(GAME_INTEGRATED_NORMALIZED_ASM_DIR)/%.s
 
 -include $(C_OBJS:.o=.asmproc.d) $(GAME_INTEGRATED_C_OBJS:.o=.asmproc.d)
 
+# C objects also depend on the headers their sources include. IDO cannot list
+# them, so scripts/c_dependencies.py reads the #include lines. One generated
+# makefile per build directory holds the rules; Make remakes it when a source
+# or a listed header changes, or when the set of sources differs from the one
+# it records, and then reads the new list. A scanner that fails stops the
+# build (`include`, not `-include`). The GAME list is read only by the goals
+# that compile GAME objects; the sources of maintained assembly are scaffolds
+# that no object is compiled from.
+C_HEADER_DEPS := $(if $(strip $(C_SRCS)),$(BUILD_DIR)/c-headers.d)
+GAME_C_HEADER_GOALS := $(filter-out $(GAME_INTEGRATED_PREPARED),$(filter game-integrated-raw game-data-link build/game-integrated/%,$(MAKECMDGOALS)))
+GAME_C_HEADER_DEPS := $(if $(GAME_C_HEADER_GOALS),$(GAME_INTEGRATED_BUILD_DIR)/c-headers.d)
+GAME_C_HEADER_SRCS := $(filter-out $(patsubst %,src/game/%.c,$(GAME_MAINTAINED_ASM)),$(GAME_INTEGRATED_C_SRCS))
+C_HEADER_EXTRA := $(if $(wildcard src/header.c),--object src/header.c $(BUILD_DIR)/asm/$(PROFILE)/header.o)
+
+$(BUILD_DIR)/c-headers.d: $(C_SRCS) $(wildcard src/header.c) scripts/c_dependencies.py
+	python3 scripts/c_dependencies.py --output $@ --object-dir $(BUILD_DIR) --variable C_HEADER_SOURCES $(C_HEADER_EXTRA) $(C_SRCS)
+
+$(GAME_INTEGRATED_BUILD_DIR)/c-headers.d: $(GAME_C_HEADER_SRCS) scripts/c_dependencies.py
+	python3 scripts/c_dependencies.py --output $@ --object-dir $(GAME_INTEGRATED_BUILD_DIR) --variable GAME_C_HEADER_SOURCES $(GAME_C_HEADER_SRCS)
+
+.PHONY: c-header-sources-changed
+ifneq ($(C_HEADER_DEPS),)
+include $(C_HEADER_DEPS)
+ifneq ($(sort $(C_SRCS) $(wildcard src/header.c)),$(sort $(C_HEADER_SOURCES)))
+$(BUILD_DIR)/c-headers.d: c-header-sources-changed
+endif
+endif
+ifneq ($(GAME_C_HEADER_DEPS),)
+include $(GAME_C_HEADER_DEPS)
+ifneq ($(sort $(GAME_C_HEADER_SRCS)),$(sort $(GAME_C_HEADER_SOURCES)))
+$(GAME_INTEGRATED_BUILD_DIR)/c-headers.d: c-header-sources-changed
+endif
+endif
+
 # RSP source is assembled independently of the R4300 compiler. Verification is
 # mandatory before the archive is replaced, including on an incremental build.
 .PHONY: rsp

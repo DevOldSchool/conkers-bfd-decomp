@@ -1943,6 +1943,25 @@ missing or extra keys in `config/data/us.json`; resolve the ownership evidence
 rather than disabling the audit. The audit decompresses the checked GAME archive
 and currently takes about 0.4 seconds locally.
 
+**Header dependencies.** A C object is rebuilt when a header its source
+includes changes, in the main build and in the goals that compile GAME objects
+(`game-build`, `game-data-link`). IDO cannot list the files it reads, so
+[`scripts/c_dependencies.py`](../scripts/c_dependencies.py) reads the
+`#include` lines of each source and of every header it reaches, and writes one
+makefile per build directory (`build/us/c-headers.d`,
+`build/game-integrated/us/c-headers.d`). No `#if` is evaluated, so the list can
+name a header the compiler skips. It misses only what is not a plain
+`#include "name"` or `<name>` line (none exist in the tree) and files generated
+during the build, which have their own rules (the debugger's `ui.inc.c`). For
+the sources of this tree the list equals a preprocessor's. Make remakes the list
+when a source or a listed header changes and when the set of sources differs
+from the one the list records; a scanner that fails stops the build. Before
+this, a change to `globals.h` alone recompiled nothing: objects kept debug
+information of the old header (the report then refused a stale debugger
+object), and a unit whose static storage order depends on the declarations it
+sees could go stale. `init_2E50`, `init_49E0` and `init_11FA0` are still
+recompiled on every build, by their own rules.
+
 `./conker game-build` incrementally rebuilds the canonical game overlay and
 verifies mixed or completed source units against the decompressed payload. Use
 `./conker game-build --refresh` before a pull request, after shared build or
