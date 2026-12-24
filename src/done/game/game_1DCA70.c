@@ -71,6 +71,7 @@ typedef struct Game1DCA70Spray {
     u8 pad48[0x10];
 } Game1DCA70Spray;
 
+/* The local that func_151AF6D4 copies a BeamSprayTail from; its frame has 4 bytes more. */
 typedef struct Game1DCA70SprayTail {
     s16 duration;
     f32 scale;
@@ -82,13 +83,6 @@ void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
-/* The beam that func_1513D668 makes, the 0x18 bytes it fills, then what func_151AF6D4 adds. */
-typedef struct Game1DCA70SprayEffect {
-    BeamEffect beam;
-    u8 unk_110[0x18];
-    Game1DCA70SprayTail tail;
-} Game1DCA70SprayEffect;
-
 void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     u8 buffer[0x20];
@@ -98,7 +92,7 @@ void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 blue;
     Game1DCA70SprayTail tail;
     Game1DCA70Spray packet;
-    Game1DCA70SprayEffect *result;
+    BeamSprayEffect *result;
     s16 colors[4][5];
     s16 count;
     u8 r;
@@ -197,9 +191,9 @@ s32 func_151AFBD4(QuadEffect *arg0) {
     return 1;
 }
 
-s32 func_151AFC08(Game1DCA70SprayEffect *arg0) {
+s32 func_151AFC08(BeamSprayEffect *arg0) {
     f32 temp_fv0;
-    Game1DCA70SprayTail *subrecord;
+    BeamSprayTail *subrecord;
     s32 temp_v0;
 
     if (arg0->beam.flags & 1) {

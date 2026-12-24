@@ -629,6 +629,18 @@ typedef struct FlareBeamEffect {
     u8 unk_16C[4];
 } FlareBeamEffect;          // size 0x170
 
+/* What func_151AF6D4 and func_150CBF80 make through func_1513D668: a beam that grows after `duration`. */
+typedef struct BeamSprayTail {
+    s16 duration;
+    f32 scale;
+} BeamSprayTail;
+
+typedef struct BeamSprayEffect {
+    BeamEffect beam;
+    Vec3f unk_110[2];       // written by func_1513D6FC
+    BeamSprayTail tail;
+} BeamSprayEffect;          // size 0x130
+
 /* Type 0x28, effects/blood.c: func_1513418C(params, payload size, ...). Drips from a joint of an actor. */
 typedef struct BloodDripEffect {
     EffectLink link;
@@ -1018,7 +1030,23 @@ typedef struct Game1865D0EmitterPreset {
     u8 pad31[3];        // zero, copied but not read
 } Game1865D0EmitterPreset;
 
-/* D_800A1810: the hiddenParts bit of each side; func_150F16DC copies the object as one halfword and reads bytes[side]. */
+/* What a bounce does; the last argument of the D_80089874 callbacks. */
+typedef struct Game15D730Bounce {
+    u8 flags;
+    s8 callback;            // row of D_80089874, -1 for none
+    u8 unk_02[2];
+    f32 speed;              // factor for the velocity after it
+} Game15D730Bounce;
+
+/* The payload of the sprites that func_15131AFC slows down and func_151319C4 lets hit the ground. */
+typedef struct Game15D730FallPayload {
+    f32 damping;
+    u8 unk_04[4];
+    Game15D730Bounce landing;
+} Game15D730FallPayload;
+
+/* Two bytes copied as one halfword: the hiddenParts bit of each side in D_800A1810 (func_150F16DC),
+ * a byte per kind of flare in D_8008D004, D_8008D008 and D_8008D00C (func_1517E28C). */
 typedef union { u16 word; u8 bytes[2]; } Game11D830Flags;
 
 /* D_800AAF40: the resource ids of seven burst pieces; func_151CFA4C copies the whole struct and reads ids[i]. */

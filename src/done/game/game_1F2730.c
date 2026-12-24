@@ -286,20 +286,7 @@ typedef struct {
     u8 pad66[0xA];
 } Game1F2730SpawnInit;
 
-typedef struct {
-    u8 enabled, field01;
-    u8 pad02[2];
-    f32 scale;
-} Game1F2730SpawnExtra;
-
 void *func_10022EC0(void *, const void *, u32);
-
-/* What follows the SpriteEffect that func_151C5F44 makes. */
-typedef struct Game1F2730SpawnPayload {
-    f32 value;
-    u8 unk_04[4];
-    Game1F2730SpawnExtra extra;
-} Game1F2730SpawnPayload;
 
 s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, f32 arg3, u8 arg4, s16 arg5,
@@ -307,7 +294,7 @@ s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
     Game1F2730SpawnInit packet;
     f32 value;
     s32 result;
-    Game1F2730SpawnExtra extra;
+    Game15D730Bounce extra;
     s32 second_flag;
     s32 has_lifetime;
     s32 first_flag;
@@ -336,8 +323,8 @@ s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
     packet.controls[4] = -1;
     packet.field22 = 1;
     packet.controls[5] = 0;
-    extra.enabled = 1;
-    extra.field01 = 0;
+    extra.flags = 1;
+    extra.callback = 0;
     packet.colors[0] = 0xE2;
     packet.colors[1] = 0xB2;
     packet.colors[2] = 0x60;
@@ -347,7 +334,7 @@ s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
     packet.colors[6] = 0;
     packet.field1C = 0xFF;
     packet.field24 = 1.0f;
-    extra.scale = 0.703f;
+    extra.speed = 0.703f;
     packet.position = *arg0;
     packet.velocity.x = 0.0f;
     packet.velocity.y = 0.0f;
@@ -364,8 +351,8 @@ s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
     packet.field28 = arg6;
     result = func_15130280(&packet, 1, arg8, 0x10, arg9, arg10);
     if (result != 0) {
-        func_10022EC0(&((Game1F2730SpawnPayload *)((SpriteEffect *)result + 1))->value, &value, 4U);
-        func_10022EC0(&((Game1F2730SpawnPayload *)((SpriteEffect *)result + 1))->extra, &extra, 8U);
+        func_10022EC0(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->damping, &value, 4U);
+        func_10022EC0(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->landing, &extra, 8U);
     }
     return result;
 }

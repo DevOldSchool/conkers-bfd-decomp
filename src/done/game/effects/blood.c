@@ -62,24 +62,7 @@ const s32 D_800A3EF0[9] = { 2, 3, 50, 23, 23, 51, 51, 26, 26 };
 const s32 D_800A3F14[20] = { 10, 8, 8, 8, 8, 8, 8, 10, 8, 8, 12, 8, 8, 7, 10, 8, 9, 8, 7, 9 };
 const s32 D_800A3F64[20] = { 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 11, 11, 13, 11, 11, 11, 11, 10, 11 };
 
-typedef struct BloodState {
-    u8 pad0[0x1C];
-    s16 unk1C;
-    u8 pad1E[0xA];
-    u8 unk28;
-    u8 pad29[0x14];
-    u8 field3D;
-    u8 pad3E[0x6];
-    u16 field44;
-    u8 pad46[0xA];
-    u8 field50;
-    u8 pad51[0xF];
-    s32 flags60;
-    u8 pad64[0x10C];
-    s32 unk170;
-} BloodState;
-
-void func_151BC5A4(BloodState *arg0, s32 arg1, u8 arg2);
+void func_151BC5A4(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2);
 void func_1513A5E0(s32 arg0, u8 arg1, s32 arg2);
 
 enum {
@@ -349,10 +332,10 @@ void func_1513470C(void *arg0) {
     func_15169824(arg0);
 }
 
-void func_1513472C(BloodState *arg0) {
+void func_1513472C(BloodDripEffect *arg0) {
     s32 temp_v0;
 
-    temp_v0 = arg0->field3D;
+    temp_v0 = arg0->callbackSet;
     if (temp_v0 < 0) {
         temp_v0 = 0;
     }
@@ -362,10 +345,10 @@ void func_1513472C(BloodState *arg0) {
     D_80089AAC[temp_v0]();
 }
 
-void func_1513477C(BloodState *arg0) {
+void func_1513477C(BloodDripEffect *arg0) {
     s32 temp_v0;
 
-    temp_v0 = arg0->field3D;
+    temp_v0 = arg0->callbackSet;
     if (temp_v0 < 0) {
         temp_v0 = 0;
     }
@@ -515,8 +498,8 @@ void func_151349D0(BloodTrailEffect *trail) {
         }
     }
 }
-void func_15134C98(BloodState *arg0, s32 arg1, u8 arg2) {
-    if (arg0->unk28 == 1) {
+void func_15134C98(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    if (arg0->callbackSet == 1) {
         func_151BC5A4(arg0, arg1, arg2);
     }
 }
@@ -745,9 +728,9 @@ void func_1513530C(void *arg0) {
 /* extern */
 
 void func_100111C8(u16 arg0);
-void func_1513532C(struct102 *arg0) {
-    void (**tbl)(struct102 *) = (void (**)(struct102 *))D_80089B70;
-    s32 idx = *(u8 *)((s32)arg0 + 0x50);
+void func_1513532C(BloodSprayEffect *arg0) {
+    void (**tbl)(BloodSprayEffect *) = D_80089B70;
+    s32 idx = arg0->callbackSet;
     u16 tmp;
 
     if (idx < 0) {
@@ -755,17 +738,17 @@ void func_1513532C(struct102 *arg0) {
     } else if (idx >= 6) {
         idx = 0;
     }
-    tmp = *(u16 *)((s32)arg0 + 0x44);
+    tmp = arg0->unk_44;
     if (tmp != 0) {
         func_100111C8(tmp);
-        *(u16 *)((s32)arg0 + 0x44) = 0;
+        arg0->unk_44 = 0;
     }
     tbl[idx](arg0);
 }
 
-void func_151353A8(struct102 *arg0) {
-    void (**tbl)(struct102 *) = (void (**)(struct102 *))D_80089B88;
-    s32 idx = *(u8 *)((s32)arg0 + 0x50);
+void func_151353A8(BloodSprayEffect *arg0) {
+    void (**tbl)(BloodSprayEffect *) = D_80089B88;
+    s32 idx = arg0->callbackSet;
     u16 tmp;
 
     if (idx < 0) {
@@ -773,10 +756,10 @@ void func_151353A8(struct102 *arg0) {
     } else if (idx >= 6) {
         idx = 0;
     }
-    tmp = *(u16 *)((s32)arg0 + 0x44);
+    tmp = arg0->unk_44;
     if (tmp != 0) {
         func_100111C8(tmp);
-        *(u16 *)((s32)arg0 + 0x44) = 0;
+        arg0->unk_44 = 0;
     }
     tbl[idx](arg0);
 }
@@ -1424,13 +1407,13 @@ void func_15136918(f32 arg0, u8 arg1, u8 arg2, s16 arg3, s16 arg4,
     func_1513C73C((s32) &packet.field00, 0xD, 0, (s32) arg5, position[0], position[1],
                   position[2], scale, scale, arg4, 0, 0, arg7, arg8);
 }
-s32 func_15136A1C(BloodState *arg0) {
-    s16 temp_v0 = arg0->unk1C;
+s32 func_15136A1C(QuadEffect *arg0) {
+    s16 temp_v0 = arg0->timer;
 
     if (temp_v0 < 0x20) {
         s32 temp_v1 = temp_v0 * 8;
-        if (temp_v1 < arg0->unk28) {
-            arg0->unk28 = temp_v1;
+        if (temp_v1 < arg0->alpha) {
+            arg0->alpha = temp_v1;
         }
     }
     return 1;
@@ -3322,12 +3305,12 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
     }
 }
 
-void func_1513B0B8(BloodState *arg0, s32 arg1, u8 arg2) {
-    s32 *counter = &arg0->unk170;
+void func_1513B0B8(ModelEffect *arg0, s32 arg1, u8 arg2) {
+    s32 *counter = (s32 *)(arg0 + 1);
 
     if (arg2 == 0x45) {
         if (--*counter < 0) {
-            arg0->flags60 |= 0x80;
+            arg0->flags |= 0x80;
         }
     }
 }
@@ -3457,7 +3440,7 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
 typedef void (*BloodEmitter)(f32, f32, f32, f32, f32, f32, void *);
 typedef s32 (*BloodDripCallback)(void *);
 typedef void (*BloodHook)(void);
-typedef void (*BloodStateHook)(BloodState *);
+typedef void (*BloodSprayHook)(BloodSprayEffect *);
 
 void func_151A4638(f32, f32, f32, f32, f32, f32, u8 *);
 void func_151AA30C(f32, f32, f32, s32, f32, s32, void *);
@@ -3603,21 +3586,21 @@ BloodSprayScale D_80089B5C[] = {
 BloodSprayCallback D_80089B6C[] = {
     (BloodSprayCallback)func_151AABA0,
 };
-BloodStateHook D_80089B70[] = {
-    (BloodStateHook)func_151352EC,
-    (BloodStateHook)func_151AAB50,
-    (BloodStateHook)func_151352EC,
-    (BloodStateHook)func_151352EC,
-    (BloodStateHook)func_151352EC,
-    (BloodStateHook)func_151352EC,
+BloodSprayHook D_80089B70[] = {
+    (BloodSprayHook)func_151352EC,
+    (BloodSprayHook)func_151AAB50,
+    (BloodSprayHook)func_151352EC,
+    (BloodSprayHook)func_151352EC,
+    (BloodSprayHook)func_151352EC,
+    (BloodSprayHook)func_151352EC,
 };
-BloodStateHook D_80089B88[] = {
-    (BloodStateHook)func_1513530C,
-    (BloodStateHook)func_151AAB78,
-    (BloodStateHook)func_1513530C,
-    (BloodStateHook)func_1513530C,
-    (BloodStateHook)func_1513530C,
-    (BloodStateHook)func_1513530C,
+BloodSprayHook D_80089B88[] = {
+    (BloodSprayHook)func_1513530C,
+    (BloodSprayHook)func_151AAB78,
+    (BloodSprayHook)func_1513530C,
+    (BloodSprayHook)func_1513530C,
+    (BloodSprayHook)func_1513530C,
+    (BloodSprayHook)func_1513530C,
 };
 Blood356D4Kinds D_80089BA0 = { { 0x3A, 0x3B } };
 s32 D_80089BA4 = 2;

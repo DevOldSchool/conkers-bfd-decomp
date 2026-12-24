@@ -634,14 +634,6 @@ void func_151319A4(SpriteEffect *arg0, s32 arg1) {
 s32 func_1514672C(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 
-/* What a bounce does; the last argument of the D_80089874 callbacks. */
-typedef struct Game15D730Bounce {
-    u8 flags;
-    s8 callback;            // row of D_80089874, -1 for none
-    u8 unk_02[2];
-    f32 speed;              // factor for the velocity after it
-} Game15D730Bounce;
-
 s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
     u8 result;
     s8 index;
@@ -674,13 +666,6 @@ s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
 }
 /* Call context: func_15131958: unique active project prototype */
 /* Call context: func_151319C4: unique active project prototype */
-
-/* The payload of the sprites that func_15131AFC slows down and func_151319C4 lets hit the ground. */
-typedef struct Game15D730FallPayload {
-    f32 damping;
-    u8 unk_04[4];
-    Game15D730Bounce landing;
-} Game15D730FallPayload;
 
 void func_15131AFC(SpriteEffect *arg0, s32 arg1) {
     func_15131958(&arg0->velocity, ((Game15D730FallPayload *)(arg0 + 1))->damping);

@@ -50,6 +50,9 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | Effect of `func_1516A3F4` | `game_197120.c` | From the table and the offsets; maker not traced |
 | `Game1865D0ParticleMotion` for `func_15159594` | `game_1865D0.c` | No maker with row 3 of `D_80089760` found |
 | `Game1844C0Transform` behind the effect of `func_15157DC8` | `game_1844C0.c` | No maker with row 5 of `D_8008ADA0` found |
+| `Game1C0840Effect` for `func_150B9D8C` | `game_E6A10.c` | No reference to the function in code, data or tables; the type fits every read and the maker `func_150BBB5C` of the same class |
+| `BloodScreenDrip` for `func_15134CEC` | `effects/blood.c` | The effect class is proven by the dispatcher `func_15154C90`; no call asks for row 1 of `D_8008ACC8` |
+| The parameters in `D_800891D8` | `include/globals.h` | Fit `func_15111AF4` only; the other rows take fewer |
 
 ## Meaning of a member
 
@@ -101,8 +104,13 @@ prove that they are the same object.
 - `struct108`: `GameA9820Owner`, `Game14D110Camera` and `Game14D110State` are
   views of it.
 - `Game1CC440State`: a `TrailEffect` in other functions of its unit.
-- `Game1DCA70SprayEffect`, `GameF9430SprayEffect` and the spray effect of
-  `game_F8590.c`: one 0x130-byte effect.
+- `BeamSprayEffect` and `GameF8590SprayEffect`: one 0x130-byte effect; the
+  second has 4 bytes too many at the end.
+- `BloodSpray` (`effects/blood.c`): a view of `BloodSprayEffect`.
+- `Game15D730Particle`, `Game15F680TransformState`, `Game169510Effect`,
+  `Game1765E0Effect`, `Game1765E0DispatchState` and
+  `Game1844C0RenderActor`: older names of the shared effect classes, used in
+  the callback tables of `include/globals.h`.
 - `Game6A3D0Resource` and `GameA28B0RouteHeader`: the 0x10 bytes before a
   model's `AnimationRoute` table.
 - `Game58F80Anim`: a view of `struct197`.

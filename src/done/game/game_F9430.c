@@ -63,17 +63,6 @@ typedef struct GameF9430Spray {
     u8 unk_48[0x10];
 } GameF9430Spray;
 
-typedef struct GameF9430SprayTail {
-    s16 duration;
-    f32 scale;
-} GameF9430SprayTail;
-
-typedef struct GameF9430SprayEffect {
-    BeamEffect beam;
-    u8 unk_110[0x18];
-    GameF9430SprayTail tail;
-} GameF9430SprayEffect;
-
 typedef struct GameF9430RadialDesc {
     Vec3f position;
     u8 flags;
@@ -137,9 +126,9 @@ void func_150CBF80(GameF9430Actor *arg0, u8 arg1, s32 arg2, u8 arg3) {
     g = green;
     b = blue;
     {
-        GameF9430SprayTail tail;
+        BeamSprayTail tail;
         GameF9430Spray packet;
-        GameF9430SprayEffect *result;
+        BeamSprayEffect *result;
         s16 colors[4][5];
 
         colors[0][0] = r;
@@ -237,9 +226,9 @@ void func_150CBF80(GameF9430Actor *arg0, u8 arg1, s32 arg2, u8 arg3) {
     func_151D5404(&position, 500.0f, 5000.0f, 0.0002f, 0xC, 0xF, 0xFF, 0);
 }
 
-s32 func_150CC638(GameF9430SprayEffect *arg0) {
+s32 func_150CC638(BeamSprayEffect *arg0) {
     f32 temp_fv0;
-    GameF9430SprayTail *subrecord;
+    BeamSprayTail *subrecord;
     s32 temp_v0;
 
     if (arg0->beam.flags & 1) {

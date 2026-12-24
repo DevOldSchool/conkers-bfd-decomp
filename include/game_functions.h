@@ -8,6 +8,7 @@
 
 struct TimedEffect;
 struct BloodDripEffect;
+struct BloodSprayEffect;
 struct BloodTrailEffect;
 struct Game11C2B0PartHandle;
 struct ModelEffect;
@@ -321,7 +322,6 @@ struct Game1D9F10Record *func_151ACA60(void *, f32, s32);
 /* Callbacks stored in the .data tables of 0x8008B0F0-0x8008D4F0. */
 struct Blood347CCEvent;
 struct Blood347CCState;
-struct BloodState;
 struct DisplayCommand193E50;
 struct Game111670Fader;
 struct Game131620Effect;
@@ -454,14 +454,14 @@ s32 *func_15132B80(s32 *, struct Game15F680TransformState *, s16);
 void func_15133588(struct ModelEffect *, struct EffectEvent *, u8);
 void func_151342BC(struct BloodDripEffect *);
 s32 func_151346D0(s32, struct BloodDripEffect *, s32);
-void func_1513472C(struct BloodState *);
-void func_1513477C(struct BloodState *);
+void func_1513472C(struct BloodDripEffect *);
+void func_1513477C(struct BloodDripEffect *);
 void func_151347CC(struct Blood347CCState *, struct Blood347CCEvent *, u8);
 void func_151349D0(struct BloodTrailEffect *);
-void func_15134C98(struct BloodState *, s32, u8);
+void func_15134C98(struct BloodTrailEffect *, struct EffectEvent *, u8);
 void func_15134E48(void *);
-void func_1513532C(struct102 *);
-void func_151353A8(struct102 *);
+void func_1513532C(struct BloodSprayEffect *);
+void func_151353A8(struct BloodSprayEffect *);
 void func_15135480(void *, s32 *, u8);
 void func_1513B798(void *);
 struct Game168A90Command *func_1513B83C(struct Game168A90Command *, struct MeshEffect *, s16);
