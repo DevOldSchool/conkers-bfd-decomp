@@ -107,14 +107,187 @@ typedef s32 (*SequenceCallback)(s32, s32, f32, f32, f32);
 
 typedef struct {
     u16 volume;
-    u8 pad2[2];
     s32 flags;
     SequenceCallback callback;
     u8 markerCount;
-    u8 padD[3];
 } SequenceVolumeEntry;
 
-extern SequenceVolumeEntry D_8002B074[];
+/* The callbacks below are functions of this unit, named by the address the
+ * image runs them at (0x10000000 and up). */
+s32 D_1000B638(s32, s32, s32, s32);
+s32 D_1000B830(s32, s32, s32, s32);
+s32 D_1000B8B8(s32, u8, f32, f32, f32);
+s32 D_1000BA18(s32, s32, f32, f32, f32);
+s32 D_1000BAFC(s32, s32, f32, f32, f32);
+s32 D_1000BBE8(s32, s32, s32, s32);
+s32 D_1000BC28(s32, s32, s32, s32);
+s32 D_1000BCBC(s32, s32, f32, f32, f32);
+s32 D_1000BF60(u32, s32, s32, s32);
+s32 D_1000C350(s32, u8, s32, s32);
+s32 D_1000C530(s32, u8, f32, f32, f32);
+s32 D_1000C7E8(s32, s32, f32, s32, f32);
+s32 D_1000C934(s32, s32, s32, s32);
+s32 D_1000CA18(s32, s32, s32, s32);
+s32 D_1000CAE4(s32, s32, s32, s32);
+
+s32 D_8002B070 = 0;
+/* One entry for each of the 150 sequences. */
+SequenceVolumeEntry D_8002B074[150] = {
+    { 18000, 0, 0, 0 },
+    { 14400, 0x20, (SequenceCallback)D_1000B638, 1 },
+    { 26000, 0, 0, 0 },
+    { 30000, 0x20, 0, 0 },
+    { 18000, 0x22, 0, 1 },
+    { 18000, 0x1, 0, 0 },
+    { 18000, 0, 0, 1 },
+    { 19000, 0x21, 0, 0 },
+    { 18000, 0, 0, 0 },
+    { 26000, 0, 0, 0 },
+    { 20000, 0, 0, 0 },
+    { 26000, 0x10, 0, 0 },
+    { 26000, 0x1, 0, 0 },
+    { 30000, 0, 0, 1 },
+    { 18000, 0x4, 0, 0 },
+    { 30000, 0, 0, 0 },
+    { 18000, 0, (SequenceCallback)D_1000B830, 0 },
+    { 18000, 0x4, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 18000, 0x10, (SequenceCallback)D_1000B8B8, 0 },
+    { 18000, 0x1, (SequenceCallback)D_1000BBE8, 0 },
+    { 18000, 0x85, 0, 0 },
+    { 25000, 0x85, 0, 0 },
+    { 21000, 0x85, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 18000, 0x52, (SequenceCallback)D_1000BC28, 0 },
+    { 28000, 0x1, 0, 0 },
+    { 32000, 0, 0, 0 },
+    { 18000, 0, 0, 0 },
+    { 32700, 0x1, 0, 0 },
+    { 13000, 0x10, 0, 0 },
+    { 24000, 0x10, 0, 0 },
+    { 18000, 0x10, 0, 0 },
+    { 32000, 0x10, (SequenceCallback)D_1000BCBC, 0 },
+    { 320, 0x2, (SequenceCallback)D_1000BF60, 0 },
+    { 260, 0x2, (SequenceCallback)D_1000C350, 0 },
+    { 32767, 0x10, (SequenceCallback)D_1000C530, 0 },
+    { 18000, 0x2, 0, 0 },
+    { 28000, 0, 0, 0 },
+    { 28000, 0, 0, 0 },
+    { 32000, 0, 0, 0 },
+    { 32000, 0, 0, 0 },
+    { 28000, 0, 0, 0 },
+    { 28000, 0, 0, 0 },
+    { 32700, 0, 0, 0 },
+    { 18000, 0, 0, 0 },
+    { 18000, 0, 0, 0 },
+    { 18000, 0, 0, 0 },
+    { 18000, 0, 0, 0 },
+    { 18000, 0, 0, 0 },
+    { 32000, 0, 0, 0 },
+    { 32000, 0, 0, 0 },
+    { 28000, 0, 0, 0 },
+    { 30000, 0x20, 0, 0 },
+    { 32700, 0x1, 0, 0 },
+    { 25000, 0, 0, 0 },
+    { 26000, 0x2, 0, 1 },
+    { 18000, 0x2, 0, 0 },
+    { 22000, 0, 0, 0 },
+    { 18000, 0, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 32767, 0x22, 0, 0 },
+    { 18000, 0x30, (SequenceCallback)D_1000C7E8, 0 },
+    { 32767, 0x10, 0, 0 },
+    { 18000, 0, 0, 0 },
+    { 32000, 0, 0, 0 },
+    { 24000, 0x22, 0, 7 },
+    { 32767, 0, 0, 0 },
+    { 18000, 0x3, 0, 0 },
+    { 28000, 0x1, 0, 0 },
+    { 28000, 0x11, 0, 0 },
+    { 28000, 0x1, 0, 0 },
+    { 28000, 0x1, 0, 0 },
+    { 18000, 0x2, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 32000, 0x10, 0, 0 },
+    { 12000, 0x10, (SequenceCallback)D_1000C934, 0 },
+    { 18000, 0x10, (SequenceCallback)D_1000BA18, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 28000, 0x1, 0, 0 },
+    { 28000, 0x1, 0, 0 },
+    { 24000, 0, 0, 0 },
+    { 24000, 0, 0, 0 },
+    { 24000, 0, 0, 0 },
+    { 18000, 0x10, (SequenceCallback)D_1000CA18, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 16000, 0, (SequenceCallback)D_1000CAE4, 0 },
+    { 32000, 0x58, 0, 0 },
+    { 20000, 0, 0, 0 },
+    { 32767, 0x18, 0, 0 },
+    { 25000, 0, 0, 0 },
+    { 25000, 0, 0, 0 },
+    { 25000, 0, 0, 0 },
+    { 24000, 0x10, 0, 0 },
+    { 18000, 0x10, 0, 0 },
+    { 18000, 0x10, 0, 0 },
+    { 15000, 0, 0, 0 },
+    { 24000, 0x1, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 32000, 0x8, 0, 0 },
+    { 18000, 0, 0, 0 },
+    { 18000, 0, 0, 0 },
+    { 26000, 0, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 26000, 0x1, 0, 0 },
+    { 26000, 0, 0, 0 },
+    { 32000, 0x1, 0, 0 },
+    { 26000, 0x1, 0, 0 },
+    { 18000, 0, 0, 0 },
+    { 22000, 0x8, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 32767, 0x1, 0, 0 },
+    { 18000, 0x3, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 24000, 0x1, 0, 0 },
+    { 32000, 0x1, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 18000, 0x3, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 32000, 0x3, 0, 0 },
+    { 24000, 0x3, 0, 0 },
+    { 18000, 0x3, 0, 0 },
+    { 18000, 0x3, 0, 0 },
+    { 18000, 0x3, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 24000, 0x1, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 32000, 0x1, 0, 0 },
+    { 18000, 0x10, (SequenceCallback)D_1000C530, 0 },
+    { 18000, 0, 0, 0 },
+    { 18000, 0, 0, 0 },
+    { 28000, 0, 0, 0 },
+    { 24000, 0, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 32000, 0x1, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 32000, 0x1, 0, 0 },
+    { 24000, 0x2, 0, 1 },
+    { 32767, 0x1, 0, 0 },
+    { 32000, 0x1, 0, 0 },
+    { 18000, 0x1, 0, 0 },
+    { 28000, 0x10, 0, 0 },
+    { 32767, 0x10, (SequenceCallback)D_1000BAFC, 0 },
+    { 18000, 0x3, 0, 0 },
+    { 18000, 0, 0, 0 },
+};
+/* What each of the eight bits of a queue message does, and the bits each of
+ * its eight kinds sets; every record starts with pointers to these two. */
+s32 D_8002B9D4[8] = { 1, 0, 0, 0, 0, 0, 0, 0 };
+u16 D_8002B9F4[8] = { 1, 3, 4, 8, 16, 32, 0, 0 };
 extern SequenceRecordState D_800419A8[];
 void func_800226F0(void *, s32);
 
@@ -135,7 +308,7 @@ SequenceRecordState *func_8000B2F4(s32 arg0) {
             D_800419A8[index].value = D_800419A8[index].current4C = D_800419A8[index].current52 =
                 D_800419A8[index].target54 = D_800419A8[index].current58 = D_800419A8[index].target5A = 0x8000;
             D_800419A8[index].id = arg0;
-            D_800419A8[index].field8 = __osRdbWriteOK;
+            D_800419A8[index].field8 = D_8002B9D4;
             D_800419A8[index].fieldC = D_8002B9F4;
             D_800419A8[index].owner = &D_800419A8[index];
             return &D_800419A8[index];
@@ -828,12 +1001,6 @@ s32 func_8000CD40(s32 arg0, s32 arg1, s32 arg2) {
     }
     return arg0;
 }
-typedef struct {
-    s32 flags;
-    u8 pad4[0xC];
-} SequenceModeEntry;
-
-extern SequenceModeEntry D_8002B078[];
 
 s32 func_8000853C(u8);
 
@@ -849,7 +1016,7 @@ s32 func_8000CDA0(u8 arg0, SequenceRecordState *record) {
             if (func_8000853C(record->index) == 3) {
                 return 1;
             }
-            if (!(D_8002B078[record->id].flags & 0x20)) {
+            if (!(D_8002B074[record->id].flags & 0x20)) {
                 D_800418AC[record->index] |= 3;
             }
             arg0 &= ~D_800418AC[record->index];
@@ -970,16 +1137,6 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     SequenceRecordState *owner;
     SequenceCallback callback;
     s32 i;
-    typedef struct {
-        SequenceCallback callback;
-        u8 pad4[12];
-    } CallbackEntry;
-    typedef struct {
-        u8 markerCount;
-        u8 pad1[15];
-    } MarkerEntry;
-    extern CallbackEntry D_8002B07C[];
-    extern MarkerEntry D_8002B080[];
 
     channel = (u8)((u32 *)&arg0)[0];
     status = func_8000853C((u8)((u32 *)&arg0)[0]);
@@ -1029,8 +1186,8 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
                             *(s32 *)((u8 *)D_80041890 + offset) = 0;
                             *(s32 *)((u8 *)D_80041880 + offset) = 0;
                             record = *slot;
-                            if (D_8002B080[record->id].markerCount != 0) {
-                                func_80008C04(((u8 *)&channel)[3], D_8002B080[record->id].markerCount, 0x64);
+                            if (D_8002B074[record->id].markerCount != 0) {
+                                func_80008C04(((u8 *)&channel)[3], D_8002B074[record->id].markerCount, 0x64);
                                 record = *slot;
                             }
                             if (record->field24 != 0) {
@@ -1075,7 +1232,7 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
         }
         if (record != 0) {
             if (record->id > 0) {
-                callback = D_8002B07C[record->id].callback;
+                callback = D_8002B074[record->id].callback;
                 if (callback != 0) {
                     (*slot)->callbackState = callback(record->callbackState, ((u8 *)&channel)[3], arg1, arg2, arg3);
                     record = *slot;
@@ -1307,7 +1464,7 @@ fallback_lookup:
                 outgoing->value = outgoing->current4C = outgoing->current52 =
                     outgoing->target54 = outgoing->current58 =
                     outgoing->target5A = 0x8000;
-                outgoing->field8 = __osRdbWriteOK;
+                outgoing->field8 = D_8002B9D4;
                 outgoing->fieldC = D_8002B9F4;
                 outgoing->owner = outgoing;
             } else {
@@ -1460,7 +1617,7 @@ s32 func_8000E134(s32 arg0) {
     s32 mode;
 
     if (arg0 < 0x96) {
-        mode = D_8002B078[arg0].flags & ~0xF0;
+        mode = D_8002B074[arg0].flags & ~0xF0;
         if (mode == 1 || mode == 3) {
             return 1;
         }

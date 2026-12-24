@@ -136,12 +136,12 @@ segments:
       - [0x214F0, lib, libultrare, n_load, .text]
       - [0x22040, lib, libultrare, n_resample2, .text]
       - [0x22460, lib, libultrare, n_resample, .text]
-      # Zero-filled tail outside the adjacent exact library objects; no C credit.
-      # Evidence: docs/evidence/data-layout/main_text_zero_tail_226b0.md
-      - {start: 0x226B0, type: data, name: main/data/padding_226B0, linker_section_order: .text}
       # Reviewed stock and Rare-modified libultra object boundaries. Link archive members
       # where GNU ld accepts the object and all referenced sections are mapped;
       # every comparison range remains raw ASM in config/reference/us.yaml.
+      # parameters.o: the SDK's boot-parameter addresses and its 64 zero bytes of text.
+      # Evidence: docs/evidence/data-layout/main_text_zero_tail_226b0.md
+      - [0x226B0, lib, libultra_2_0G, parameters, .text]
       - [0x226F0, lib, libultra_2_0G, bzero, .text]
       - [0x22790, lib, libultra_2_0G, initialize, .text]
       - [0x22A30, lib, libultra_2_0G, setsr, .text]
@@ -227,15 +227,23 @@ segments:
       - [0x290D0, lib, librsp, rspboot, .text]
       - [0x291A0, lib, librsp, asp_overlay0, .text]
       - [0x2A110, lib, librsp, asp_overlay1, .text]
-      - [0x2AAD0, data]
+      # Data linked from the unit's own object; see docs/main-private-data.md.
+      - {start: 0x2AAD0, type: .data, name: done/main/init_1050}
       - [0x2AAF0, lib, libultrare, xprintf, .data]
-      - [0x2AB40, data]
-      - [0x2B9D0, lib, libultrare, syncputchars_data, .data]
-      - [0x2B9E0, data]
+      - {start: 0x2AB40, type: .data, name: done/main/init_2DB0}
+      - {start: 0x2AB50, type: .data, name: done/main/init_30A0}
+      - {start: 0x2AB70, type: .data, name: done/main/init_34E0}
+      - {start: 0x2AB90, type: .data, name: done/main/init_39C0}
+      - {start: 0x2AC30, type: .data, name: done/main/init_3C40}
+      - {start: 0x2AC50, type: .data, name: done/main/init_49E0}
+      - {start: 0x2AC70, type: .data, name: 71D0}
+      - {start: 0x2AE40, type: .data, name: done/main/init_8F90}
+      - {start: 0x2B070, type: .data, name: done/main/init_B1B0}
+      - {start: 0x2BA10, type: .data, name: done/main/init_11FA0}
       - [0x2BA20, lib, libultrare, n_sndplayer, .data]
       - [0x2BA40, lib, libultrare, n_sl, .data]
       - [0x2BA50, lib, libultrare, n_csplayer, .data]
-      - [0x2BBE0, data]
+      - [0x2BBE0, lib, libultrare, n_drvrNew, .data]
       - [0x2BC10, lib, libultrare, n_env, .data]
       - [0x2BD10, lib, libultra_2_0G, initialize, .data]
       - [0x2BD30, lib, libultra_2_0G, xlitob, .data]
@@ -251,9 +259,14 @@ segments:
       - {start: 0x2BF20, type: lib, name: libultrare, object: xldtob, section: .rodata, linker_section_order: .data}
       # Keep the original input rodata at its reviewed position among data.
       - {start: 0x2BF80, type: lib, name: libultrare, object: xprintf, section: .rodata, linker_section_order: .data}
-      - [0x2C080, data]
+      - {start: 0x2C080, type: .rodata, name: done/main/init_2E50, linker_section_order: .data}
+      - {start: 0x2C0A0, type: .rodata, name: done/main/init_49E0, linker_section_order: .data}
+      - {start: 0x2C0C0, type: .rodata, name: 6240, linker_section_order: .data}
       - [0x2C1B0, lib, libultrare, exceptasm_data, .data]
-      - [0x2C200, data]
+      - {start: 0x2C200, type: .rodata, name: done/main/init_A420, linker_section_order: .data}
+      - {start: 0x2C220, type: .rodata, name: done/main/init_B1B0, linker_section_order: .data}
+      - {start: 0x2C240, type: .rodata, name: done/main/init_EB00, linker_section_order: .data}
+      - {start: 0x2C410, type: .rodata, name: done/main/init_11FA0, linker_section_order: .data}
       - [0x2C450, lib, libultrare, osc, .rodata]
       - [0x2C460, lib, libultrare, n_csplayer, .rodata]
       - [0x2C6B0, lib, libultrare, n_sndplayer, .rodata]
@@ -269,7 +282,7 @@ segments:
       - [0x2C850, lib, libultra_2_0G, setintmask, .rodata]
       - [0x2C8D0, lib, libultra_2_0G, sinf, .rodata]
       - [0x2C920, lib, libultra_2_0G, libm_vals, .rodata]
-      - [0x2C930, rodata]
+      - {start: 0x2C930, type: .rodata, name: done/main/data/main_data_8002C930}
       - [0x2C960, lib, librsp, asp_data, .rodata]
       - { type: bss, name: 2D4B0, vram: 0x8002D4B0 }
       - { start: 0x2D4B0, type: lib, name: libultrare, object: osc, section: .bss, vram: 0x80042800 }

@@ -240,6 +240,7 @@ REVIEW = {
 # their own image review (RULING 5). The image-review refusals are also refused
 # there (texture_structured_sources.REVIEW_REJECTED).  texture_row_pitch credits
 # the rows whose stored row pitch it can measure.
+# texture_pinned_sources credits 304 on its picture (ruling of 2026-12-24).
 DROPPED = {
     **{resource: 'margin below 13/10' for resource in (
         134, 135, 136, 138, 141, 142, 304, 1587, 2367, 2832, 3300, 3425, 7220, 7221, 7222, 7259)},

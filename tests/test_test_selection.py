@@ -259,7 +259,7 @@ class SelectModulesTests(unittest.TestCase):
                      "test_matching_history", "test_matching_context", "test_candidate_tables",
                      "test_linked_aliases", "test_prepare_nonmatching_asm", "test_list_integrated_sources",
                      "test_main_private_data", "test_data_boundaries", "test_objdiff_ownership",
-                     "test_verify_main_rodata", "test_verify_game_rodata", "test_verify_debugger_rodata",
+                     "test_verify_game_rodata", "test_verify_debugger_rodata",
                      "test_declaration_conflicts", "test_call_signatures", "test_siblings", "test_frame_plan",
                      "test_struct_layouts", "test_defer_shell", "test_matching_shell", "test_overlay_headers",
                      "test_repository_safety", "test_python_test_runner", "test_test_selection"):

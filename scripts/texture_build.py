@@ -100,8 +100,12 @@ def describe_texture(rom: bytes, texture: texture_assets.TextureAsset, *, encode
                            else 'tmem-odd-row-32bit-swap'), 'file': f'{texture.flat_index:04d}.ci4.png',
             'encoder': dict(encoder)}
     if contract is not None:
+        if (contract['row_layout'] == texture_assets.ROW_LAYOUT_HALFWORD
+                and contract.get('runtime_resource_id') not in texture_assets.HALFWORD_ROW_RESOURCES):
+            raise ValueError('the halfword row layout is reviewed for named resources only')
+        name = contract.get('image_name')
         expected.update(source_contract=contract, row_layout=contract['row_layout'],
-                        file=f"{texture.flat_index:04d}.{contract['format']}.png")
+                        file=f"{texture.flat_index:04d}.{name + '.' if name else ''}{contract['format']}.png")
         if 'levels' in contract:
             expected['schema_version'] = 4 if contract.get('mixed_detail') else (3 if 'zero_alignment' in contract else 2)
             expected['files'] = [f"{texture.flat_index:04d}.level-{level['level']}.{level.get('format', contract['format'])}.png"

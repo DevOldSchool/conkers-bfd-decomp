@@ -9,7 +9,15 @@ many live groups precede the terminator); it reads no other scene child.
 ``record-alignment`` and ``group-reference-slot`` are credited under maintainer
 RULING 4 (2026-12-20). They regenerate zero storage from the directory tree and
 the scene-field records (``records.json``): the alignment gaps of every child 2
-and child 6 record, and reference slot 1 of every one-member child 4 group.
+and child 6 record, and reference slot 1 of every one-member child 4 group. The
+ruling of 2026-12-24 extends the second family to the unused slots 2..7 of every
+group; that a group has eight slots is inferred from its stride, not proved.
+
+``group-model-halfword`` is credited under the maintainer ruling of 2026-12-24.
+It derives halfword 0 of every child 4 group from the scene-field records alone:
+the group's one kind-2 member and the model source of the child 2 record it selects.
+``unconsumed-zero-members``, under the same ruling, generates the named members that no
+code reads and that are zero in every record (``scene_field_codec.ZERO_MEMBERS``).
 """
 from __future__ import annotations
 
@@ -26,14 +34,17 @@ except ModuleNotFoundError:
     import scene_layout_codec as codec, scene_structure_codec as structures
     from model_character_alpha import checked_spans
 
-FAMILIES = ('cylinder-terminators', 'record-alignment', 'group-reference-slot')
-RECORD_FAMILIES = ('record-alignment', 'group-reference-slot')
+RECORD_FAMILIES = ('record-alignment', 'group-reference-slot', 'group-model-halfword', 'unconsumed-zero-members')
+FAMILIES = ('cylinder-terminators', *RECORD_FAMILIES)
 FORMATS = {'cylinder-terminators': codec.TERMINATOR_FORMAT, 'record-alignment': codec.ALIGNMENT_FORMAT,
-           'group-reference-slot': codec.GROUP_SLOT_FORMAT}
+           'group-reference-slot': codec.GROUP_SLOT_FORMAT, 'group-model-halfword': codec.GROUP_MODEL_FORMAT,
+           'unconsumed-zero-members': codec.ZERO_MEMBERS_FORMAT}
 SOURCES = {'directories': Path('scene-directories/directories.json'),
            'cylinders': Path('scene-cylinders/cylinders.json')}
 RECORD_SOURCES = {'directories': Path('scene-directories/directories.json'), 'records': Path('records.json')}
-FAMILY_CHILDREN = {'record-alignment': tuple(sorted(codec.MEMBERS)), 'group-reference-slot': (4,)}
+FAMILY_CHILDREN = {'record-alignment': tuple(sorted(codec.MEMBERS)), 'group-reference-slot': (4,),
+                   'group-model-halfword': (4,), 'unconsumed-zero-members': tuple(sorted(fields.ZERO_MEMBERS))}
+MODEL_CHILD = 2
 CYLINDER_CHILD = 9
 CYLINDER_SIZE = 10  # five halfwords per cylinder (func_15055E50 advances by ten)
 CONSUMERS = {
@@ -48,6 +59,17 @@ CONSUMERS = {
     'group-reference-slot': (
         (0x150174C0, 184, 'da6f2f90acb6ade2a374542cffb52669d233f55f'),
         (0x15017578, 104, 'f6259c9efe9c590262915929790350ea2ea7672e'),
+    ),
+    # Kind-2 reference relocation, the model source loads, and the only access to halfword 0 (a clear).
+    'group-model-halfword': (
+        (0x150174C0, 184, 'da6f2f90acb6ade2a374542cffb52669d233f55f'),
+        (0x150039E0, 2964, 'b7b5ae00e5b5a3c5a0d28ad82582a25479a3bc66'),
+        (0x1508EDBC, 80, 'a94080d9fa4e6d3e12d95a8f3e87a553265d2b87'),
+    ),
+    # The record readers (children 2 and 8), which load the members around the unread ones.
+    'unconsumed-zero-members': (
+        (0x150039E0, 2964, 'b7b5ae00e5b5a3c5a0d28ad82582a25479a3bc66'),
+        (0x15096A68, 672, '9f22ef86dcd8c6bb0e93b949475704c6d0ec8207'),
     ),
 }
 CODE_SPANS = tuple(span for family in FAMILIES for span in CONSUMERS[family])
@@ -93,8 +115,18 @@ def cylinder_tables(directories, parent):
     return child_tables(directories, parent, CYLINDER_CHILD)
 
 
+def group_models(records, scene):
+    """Member references of a scene's groups and the model sources of its child 2 records."""
+    key = f'{scene}:{MODEL_CHILD}'
+    if key not in records:
+        raise ValueError('scene groups have no child 2 records')
+    fields.encode(records[key], MODEL_CHILD)
+    return ([value['members'] for value in records[f'{scene}:4']['records']],
+            [value['model_source'] for value in records[key]['records']])
+
+
 def encode_records(sources, parent, family):
-    """Zero spans of the RULING 4 record families, from the directory tree and the scene-field records."""
+    """Spans of the record families, from the directory tree and the scene-field records."""
     if type(sources) is not dict or not set(RECORD_SOURCES) <= set(sources):
         raise ValueError('missing scene layout source')
     records = sources['records']
@@ -114,6 +146,10 @@ def encode_records(sources, parent, family):
             raise ValueError('scene record count differs from its directory extent')
         if family == 'record-alignment':
             fresh = codec.encode_alignment(len(values), child)
+        elif family == 'group-model-halfword':
+            fresh = codec.encode_group_model(*group_models(records, scene))
+        elif family == 'unconsumed-zero-members':
+            fresh = codec.encode_zero_members(len(values), child)
         else:
             fresh = codec.encode_group_slot([len(value['members']) for value in values])
         spans.extend((offset + a, data) for a, data in fresh)
@@ -160,7 +196,7 @@ def checked_order(spans, size):
 
 
 def recovered_records(backing, parent):
-    """Directory tree and scene-field records decoded from reviewed storage; nonzero lanes are refused."""
+    """Directory tree and scene-field records decoded from reviewed storage; bytes that break a rule are refused."""
     if (parent.get('bank') != 12 or len(backing) != parent['rom_end'] - parent['rom_start']
             or sha(backing) != parent['original_sha256']):
         raise ValueError('scene layout backing differs from reviewed bank')
@@ -172,8 +208,11 @@ def recovered_records(backing, parent):
             sources['records'][f'{scene}:{child}'] = fields.decode(data, child)
             if child in codec.MEMBERS:
                 codec.decode_alignment(data, child)
+            if child in fields.ZERO_MEMBERS:
+                codec.check_zero_members(data, child)
             if child == 4:
                 codec.decode_group_slot(data)
+                codec.check_group_model(data, *group_models(sources['records'], scene))
     return sources
 
 

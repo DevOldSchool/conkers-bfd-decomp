@@ -1,4 +1,4 @@
-"""Rebuild typed US B1 control and bounded external sound-bank regions."""
+"""Rebuild typed US B1 control, bounded external sound-bank regions and marker lists."""
 from __future__ import annotations
 
 import hashlib
@@ -23,6 +23,9 @@ except ModuleNotFoundError:
 
 ROOT = Path(__file__).resolve().parent.parent
 ROM_SHA1 = '4cbadd3c4e0729dec46af64ad018050eada4f47a'
+MARKER_PART = 'marker-'
+# The ruling of 2026-12-24 covers exactly these lists; the profile split names pin each one.
+MARKER_LISTS, MARKER_BYTES = 25, 656
 
 
 def sha256(data):
@@ -32,8 +35,10 @@ def sha256(data):
 def part_name(part):
     if part == 'control':
         return 'audio/bank17/sound_bank_control_rzip'
-    if not isinstance(part, str) or not re.fullmatch(r'[0-9A-F]{8}', part):
+    if not isinstance(part, str) or not re.fullmatch(rf'(?:{MARKER_PART})?[0-9A-F]{{8}}', part):
         raise ValueError('invalid sound-bank part selector')
+    if part.startswith(MARKER_PART):
+        return 'audio/bank17/sound-bank/marker-lists/' + part.removeprefix(MARKER_PART)
     return 'audio/bank17/sound-bank/regions/' + part
 
 
@@ -70,6 +75,9 @@ def reviewed_parts(root=ROOT):
               if external.rom_start <= at < external.rom_end]
     if actual != partition:
         raise ValueError('external sound-bank YAML differs from typed and excluded ranges')
+    markers = regions['external_marker_lists']
+    if (len(markers), sum(row['end'] - row['start'] for row in markers)) != (MARKER_LISTS, MARKER_BYTES):
+        raise ValueError('marker lists differ from the reviewed selection')
     selected = []
     for part, asset, records in [('control', control, regions['control'][0])] + [
             (f"{r['start']:08X}", external, r) for r in regions['external']]:
@@ -86,6 +94,18 @@ def reviewed_parts(root=ROOT):
                     'original_decoded_sha256': sha256(decoded), 'original_stored_sha256': sha256(stored),
                     'encoder': 'rzip-zlib9' if part == 'control' else 'native-records'}
         selected.append((expected, records))
+    typed = {row['start']: row for row in regions['external']}
+    for row in markers:
+        part = f"{MARKER_PART}{row['start']:08X}"
+        begin, finish = external.rom_start + row['start'], external.rom_start + row['end']
+        reference = sound_bank_codec.marker_reference(regions['control'][0], typed[row['region']])
+        stored = sound_bank_codec.encode_marker_list(row['source'], reference)
+        if extents.get(part_name(part)) != (begin, finish) or stored != rom[begin:finish]:
+            raise ValueError('marker list differs from its YAML extent or original storage')
+        selected.append(({'schema_version': 1, 'profile': 'us', 'part': part, 'rom_sha1': ROM_SHA1,
+                          'rom_start': begin, 'rom_end': finish, 'decoded_size': len(stored),
+                          'original_decoded_sha256': sha256(stored), 'original_stored_sha256': sha256(stored),
+                          'encoder': 'marker-list', 'sound_region': f"{row['region']:08X}"}, row['source']))
     return rom, selected
 
 
@@ -100,9 +120,17 @@ def input_files(expected, records):
             for name, value in [('manifest.json', expected), ('records.json', records)]}
 
 
+def reference_paths(expected):
+    """Typed records of other parts that locate a marker list, relative to its own folder."""
+    if expected['encoder'] != 'marker-list':
+        return ()
+    return tuple(f'../{part}/records.json' for part in ('control', expected['sound_region']))
+
+
 def input_hashes(directory, expected):
     try:
-        return asset_inputs.manifest_hashes(directory, expected, ('manifest.json', 'records.json'), 'sound-bank')
+        return asset_inputs.manifest_hashes(
+            directory, expected, ('manifest.json', 'records.json', *reference_paths(expected)), 'sound-bank')
     except (OSError, ValueError) as error:
         raise input_error(directory, expected, str(error)) from error
 
@@ -110,18 +138,24 @@ def input_hashes(directory, expected):
 def packed_part(directory, expected):
     before = input_hashes(directory, expected)
     try:
-        decoded = sound_bank_codec.encode_region(json.loads((directory / 'records.json').read_text()))
+        records = json.loads((directory / 'records.json').read_text())
+        if expected['encoder'] == 'marker-list':
+            reference = sound_bank_codec.marker_reference(
+                *(json.loads((directory / name).read_text()) for name in reference_paths(expected)))
+            decoded = sound_bank_codec.encode_marker_list(records, reference)
+        else:
+            decoded = sound_bank_codec.encode_region(records)
         if (len(decoded) != expected['decoded_size'] or sha256(decoded) != expected['original_decoded_sha256']):
             raise ValueError('sound-bank records no longer reconstruct original payload')
         if expected['encoder'] == 'rzip-zlib9':
             packed = rzip_pack.encode_rzip_chunk(decoded)
-        elif expected['encoder'] == 'native-records':
+        elif expected['encoder'] in ('native-records', 'marker-list'):
             packed = decoded
         else:
             raise ValueError('unsupported sound-bank encoder')
         if len(packed) != expected['rom_end'] - expected['rom_start'] or sha256(packed) != expected['original_stored_sha256']:
             raise ValueError('sound-bank encoding differs from original stored bytes')
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, KeyError, TypeError) as error:
         raise input_error(directory, expected, str(error)) from error
     if input_hashes(directory, expected) != before:
         raise ValueError('sound-bank inputs changed during packing')

@@ -11,11 +11,6 @@
 /*
  * Reviewed source unit: src/game/game_215960.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_connected_controller_groups.md
- *
- * TODO: Implement these source-unit functions:
- * - func_151EF000
- *
- * Unmatched members use generated GLOBAL_ASM placeholders below.
  */
 
 typedef void *(*Game215960Dispatch)(void *);
@@ -2147,5 +2142,3 @@ Game215960Command *func_151EEBE8(Game215960Command *arg0, s32 arg1) {
 void func_151EEFF0(void) {
     D_800E9D00 = 0;
 }
-/* Zero padding between the last game unit and libultra piread at 0x151EF040; not a routine. */
-#pragma GLOBAL_ASM("asm/nonmatchings/game_215960/func_151EF000.s")

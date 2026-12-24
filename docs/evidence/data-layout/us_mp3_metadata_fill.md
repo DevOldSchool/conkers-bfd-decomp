@@ -19,9 +19,12 @@ Text, terminators, marker and genre stay with the existing
 (15 in each of entries 21, 212, 219, 221, 302 and 313); it credits them
 through its existing sibling-coverage derivation, with no residue code change.
 
-Only uniform fill is credited. The 21 bytes after the title terminator of the
-same records (3,171 bytes), and the 126 residue bytes that repeat them, are not
-uniform, have no source form in this family and stay unreconstructed.
+RULING 4 credits uniform fill only. The 21 bytes after the title terminator of
+the same records (3,171 bytes), and the 126 residue bytes that repeat them, are
+not uniform and were excluded here on 2026-12-20. The maintainer's ruling of
+2026-12-24 reverses that exclusion: see
+[the title residue](#the-title-residue-ruling-of-2026-12-24). The sections below
+describe the artist fill as accepted on 2026-12-20, except where they say otherwise.
 
 ## Scope change to an accepted record
 
@@ -30,8 +33,10 @@ and stated "No arbitrary byte override or inferred trailing fill is
 supported". This family narrows that exclusion for one case: a remainder that
 is a single repeated printable character, with the character as a typed input
 and the extent fixed by the field width. It adds no byte override. The
-exclusion still holds for every other remainder. The narrowing is covered by
-RULING 4 for the 151 artist fills only (`verify_entries` pins that scope).
+exclusion held for every other remainder until the ruling of 2026-12-24, which
+reverses it for the title residue of the same 151 records and for nothing else.
+The narrowing here is covered by RULING 4 for the 151 artist fills only
+(`verify_entries` pins both scopes).
 
 ## Format and boundary
 
@@ -71,7 +76,7 @@ All 151 records are identical:
 | ---: | ---: | --- | --- |
 | 0 | 3 | `TAG` | existing family |
 | 3 | 9 | `untitled` and NUL | existing family |
-| 12 | 21 | ` /c:"" /a:"Robin Bean` | **none; unreconstructed** |
+| 12 | 21 | ` /c:"" /a:"Robin Bean` | **derived; ruling of 2026-12-24** |
 | 33 | 15 | `Robin Beanland` and NUL | existing family |
 | 48 | 15 | fifteen spaces | **this family** |
 | 63 | 30 | thirty spaces (album, no NUL) | existing family |
@@ -156,7 +161,35 @@ the album field of the same records is 30 spaces, the comment is space-filled
 up to its last two characters, and the five sibling records pad the same title
 and artist with spaces to the full width.
 
-## The title residue stays excluded
+## The title residue (ruling of 2026-12-24)
+
+This section was called "The title residue stays excluded". The maintainer's
+ruling of 2026-12-24 reverses that exclusion for 3,297 bytes: the 21 bytes in each
+of the 151 records (3,171), and the 126 bytes of block residue that mirror them in
+entries 21, 212, 219, 221, 302 and 313. Nothing in this record allowed them before,
+and no new evidence about their meaning was found; credit rests on the ruling.
+
+**Rule.** The bytes after the title's terminator are
+`(K + artist)[:30 - len(title) - 1]`. `artist` and `title` are the typed texts in
+the existing `tag.json`. `K` is the 11 characters ` /c:"" /a:"`, one constant for
+all records (`INFERRED_TAGGER_SWITCHES` in `scripts/mp3_metadata_padding_codec.py`).
+`codec.title_remainder` applies it. Nothing is stored per stream: `padding.json`
+still has no form for these bytes, and the manifests are unchanged.
+
+**What is transcribed.** `K` is copied from the ROM, not derived. The nearest
+precedent is the artist fill character of RULING 4, but that is one repeated
+character and this is an 11-character text. The other ten characters are taken from
+the typed artist.
+
+**The mirrors.** The accepted [block residue](us_mp3_block_residue.md) rule
+produces the 126 copies once their source bytes are generated. It needed no change
+and no data for those entries.
+
+**Refusal.** `verify_entries` runs in every build and report. It stops them if one
+of the 151 entries has any other byte in tag offsets 12 to 32.
+
+What follows is the reading of these bytes recorded on 2026-12-20. It is still
+only a reading.
 
 The 21 bytes after the title terminator read like part of a command line
 (` /c:"" /a:"Robin Bean`; the last ten characters equal the start of the
@@ -176,9 +209,11 @@ the bytes are the same, the meaning is not proved either way.
 
 An earlier draft of this lane stored those bytes as a printable `text` entry.
 Review rejected that as the arbitrary byte override the metadata record
-declined, and it was removed. The bytes can only be credited if the tool is
-identified from public documentation and the 21 bytes are derived from a typed
-argument list and the artist text.
+declined, and it was removed. This record then said that the bytes can only be
+credited if the tool is identified from public documentation and the 21 bytes are
+derived from a typed argument list and the artist text. The ruling of 2026-12-24
+drops the first condition: the tool is still not identified, and the constant is
+named as an inference. No stored text entry was added.
 
 The tracked guard `tests/test_mp3_metadata_build.py` is unchanged by this
 family. Its fixture has `UNEXPLAINED` residue after a title terminator, which
@@ -238,8 +273,9 @@ the patched builder (41 tests on the host).
   primary ID3v1 text specifies zero fill and stops readers at the first zero;
   the meaning of the spaces is not proved (fill, or argument-buffer padding).
 - **One sample.** All 151 sources are identical: one character, one field.
-- **Title residue.** 3,171 bytes (and the 126 residue copies) stay
-  unreconstructed.
+- **Title residue.** 3,171 bytes and the 126 residue copies are credited only by
+  the ruling of 2026-12-24. All 151 cases are one distinct observation, and 11 of
+  the 21 characters are transcribed.
 - **Out of scope.** Storage after the 128-byte record, terminal reservoir
   stuffing and the cue record bytes are separate families.
 
@@ -263,8 +299,19 @@ terminal-stuffing stream fixture with the residue inventory patched out, as
 child (spectral byte count 233 -> 414; the tracked-ranges helper adds the
 stuffing ranges). `tests/test_mp3_residue.py`: the report fixture's tag title
 remainder is now the real non-uniform residue, the composed options include
-the fill child, the added residue count is `1020 - (65 + 21 + 29 + 29)` (the
-15 artist-fill copies are credited, the 21 title-residue copies are not) and
+the fill child, the added residue count was then `1020 - (65 + 21 + 29 + 29)` (as
+of 2026-12-20: the 15 artist-fill copies credited, the 21 title-residue copies
+not; since the ruling of 2026-12-24 it is `1020 - (65 + 29 + 29)`) and
 the unit has 9 source inputs. `tests/test_asset_build.py`: stubs plus a Make
 test that fill edits and deletions reach the spectral builder.
 Acceptance: +2,265 fill bytes in 151 spectral units plus 90 residue copies credited by sibling coverage (bank-16 unreconstructed 15,508 -> 3,297 for the batch, = 9,856 cue + 2,265 + 90); the 126 title-residue copies stay out. Gates on the batch-5 tree (the three batch-5 commits): test_scene* 44 OK, test_mp3* 117 OK, test_asset_build* 55 OK, test_objdiff* 228 OK (1 skipped); `./conker build --assets` byte-identical US ROM (`build/us/conker.us.z64: OK`, 305 s); native objdiff report 0 compile errors, data matched 64,778,545 -> 64,796,972 / 65,120,512 (+18,427 for the batch), report sha256 `4141a1eae955530b2162ae1ab526356fb78e0905f8f5d08bdc0a57570632c96a`; progress check valid; diff --check clean.
+
+## Title residue checks (2026-12-24)
+
+`scripts/mp3_spectral_build.py build-parts` rebuilt all 453 streams from the
+existing typed inputs and compared them with the ROM. The generated ranges now cover
+every stored byte of every stream (23,581,009 bytes), including all 157 ranges (3,297
+bytes) that the storage map listed for this residue. `verify_entries` returns 151
+entries, 2,265 fill bytes and 3,171 title bytes. Tests: `tests/test_mp3_metadata_padding.py`
+(the rule, its refusals, and all 151 remainders and six mirrors against the ROM) and
+`tests/test_mp3_residue.py` (the 21 mirrored copies are now credited).

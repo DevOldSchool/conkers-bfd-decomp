@@ -12,7 +12,6 @@ e84b02761a0ffd9bf7224aac4f86d5d3  build/libultrare/io/vi.o
 8f417198581776f173dac94906e3fd2e  build/libultrare/os/destroythread.o
 1516460122d44d33e3feff1995e26623  build/libultrare/os/initialize.o
 9e97a8327d7b576ca80f0234f2b2492d  build/libultra/os/exceptasm_data.o
-891f7cd450c961a9ad4917a786b86baa  build/libultra/os/syncputchars_data.o
 # Conker US reconstructions; exact resolved text checked against retail images.
 # Objects built with -g2/-g3 omit non-runtime .mdebug host/time metadata.
 1a7b1770b504d6ae91fb48420e943ee6  build/libultrare/gu/mtxutil.o
@@ -47,7 +46,7 @@ a867aaeba9314c97fa71f0883d8016f9  build/libultrare/audio/n_synfilter13.o
 0645a44113e63236de8d4969dae0c219  build/libultrare/audio/n_cseqnextdelta.o
 97231c99cb43c199a338fe1cb3c7c74b  build/libultrare/libc/syncprintf.o
 a6bbe68588a5e3d50b331739541e4046  build/libultrare/audio/n_synthesizer.o
-101c524fed18ca3bc40e7838b0bfb1da  build/libultrare/audio/n_drvrNew.o
+628fcb85bb2364a7224f5692a5f3167c  build/libultrare/audio/n_drvrNew.o
 8fe243e53dc86ec6dd3a873bc6556b39  build/libultrare/audio/n_mainbus.o
 a1820cafda59b6d19b21d810ec62d5b9  build/libultrare/audio/n_cspchan.o
 35f91e87abd37cd4c0ee4fc8b2f04513  build/libultrare/audio/n_cspsetfxmix.o

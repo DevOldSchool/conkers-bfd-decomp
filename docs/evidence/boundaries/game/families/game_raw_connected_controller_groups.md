@@ -144,6 +144,11 @@ Since round-40 the sixteen zero words at `0x151EF000` are their own retained
 span, `func_151EF000`, and `func_151EEFF0` is the 0x10-byte function; see
 [the zero-padding split](../mapping/game_terminal_zero_padding_split.md).
 The unit's extent is unchanged.
+
+On 2026-12-24 those sixteen words were identified as the text of the SDK
+member `parameters.o`. `func_151EF000` was retired, the unit now ends at
+`0x1EF000`, and the link takes the words from the archive
+([record](../../../data-layout/main_text_zero_tail_226b0.md)).
 This is a game state/rendering group, not a stock library identity.
 
 ## Boundary and integration checks

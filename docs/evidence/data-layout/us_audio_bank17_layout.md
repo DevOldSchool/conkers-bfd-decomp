@@ -85,8 +85,13 @@ authoring residue derived from typed payload is acceptable, or the same
 relation shown in a second build of the game or another file from the same
 tool.
 
-**External sound-bank marker lists (25 spans, 656 bytes).** No native reader
-was found; see `RESULT.md`.
+**External sound-bank marker lists (25 spans, 656 bytes).** Credited since the
+maintainer's ruling of 2026-12-24, which reverses the exclusion recorded here;
+they belong to the [sound-bank family](us_sound_bank_reconstruction.md#marker-lists-ruling-of-2026-12-24).
+This entry used to say only that no native reader was found. That is still true
+of their contents, but it missed that credited data locates them: the word 112 at
+`+0x14` of the wave record points at the list, and the size byte of the sound's
+pointer ends where the list ends, in 25 of 25 cases.
 
 ## Pre-integration checks
 

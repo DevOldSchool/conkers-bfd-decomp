@@ -70,8 +70,8 @@ This builds the mapped SDK archives and active C implementations, prepares
 independent splat targets for every range in `config/overlays.json`, and
 invokes the pinned native `objdiff-cli report generate`. It covers tracked
 main/game/debugger US CPU code and initialized data, including raw/unassigned ranges,
-plus all bounded asset storage. The font, 7,731 reviewed textures and 914 reviewed
-assets in model banks, 149 compact audio sequences, 27 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 19 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates; remaining asset storage stays unmatched.
+plus all bounded asset storage. The font, 7,748 reviewed textures and 914 reviewed
+assets in model banks, 149 compact audio sequences, 52 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 19 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates; remaining asset storage stays unmatched.
 The command uses four object-preparation workers and validates cached base object hashes before
 reuse. The first run requires the pinned `lib/ultralib` submodule (`git
 submodule update --init lib/ultralib`).
@@ -209,6 +209,22 @@ Only zero-filled gaps are permitted. `coverage.json` records each gap's offsets
 and reconciles native symbol bytes plus excluded zero bytes with the complete
 mapped text size. No function is resized to include padding or improve a score.
 
+An SDK member's text without a label is counted the same way. `parameters.o`
+is 64 zero bytes of text with no symbol: the reference names only its first
+word, so the report counts 4 bytes and excludes 60 as zero fill, in main and
+in GAME. All 64 bytes are still linked from the archive member and compared in
+the image check. Until 2026-12-24 GAME's 64 bytes were an inventory function
+(`func_151EF000`, labelled with `size:0x40`) and were counted in full and
+unmatched; main's were always 4. Placing the member therefore changed the code
+total from 2,246,388 to 2,246,328 bytes and matched code from 2,246,000 to
+2,246,008. No rule counts an SDK section by its size: doing so for every SDK
+member would add the 960 zero bytes that 119 of the 174 members end with (120
+of them in the two `parameters.o`, the rest 4 to 12 bytes of alignment each).
+
+The data of a maintained assembly file of main is its own unit beside the
+file's code unit, named `main/init_6240.s.data`; its candidate is the object
+the link takes.
+
 Output is local under `build/us/objdiff-report/`:
 
 - `report.json`: the unmodified native objdiff v2 report.
@@ -294,7 +310,8 @@ see its [rendering implementation](https://github.com/encounter/decomp.dev/blob/
 Data placement alone grants no fully linked completion. A grouped unit is complete
 only when its code and every owned data range qualify through the actual build
 inputs and independent ROM checks. ROM-identical, relocation-free main SDK data
-linked through canonical archive placements is eligible. Debugger source data
+linked through canonical archive placements is eligible, and so is main data
+linked from its owner's own object. Debugger source data
 requires candidate/linked-object equivalence and a full runtime-image ROM proof.
 GAME placements qualify through the [linked GAME data image](#linked-game-data-image).
 
@@ -378,10 +395,64 @@ Linked GAME SDK members without a reviewed literal copy (`cosf.o`, `sinf.o`,
 `rotate.o`, `expf.o`, `logf.o`, `random.o`) get the same copy of their archive
 object, checked against the linked image in the same way.
 
+A symbol whose size `config/symbols/us.txt` declares is the exception to that
+reach, for completed main sources: the reference gives it exactly the declared
+size and keeps the zero padding after it as anonymous bytes, so the copy
+leaves the size the object states. (`D_8002B9F4`, the last object of
+`init_B1B0`'s `.data`, is 16 bytes in object and reference; stretched over the
+12 bytes of section padding it was 28 and the section scored 99.82%.) If
+object and declaration disagree, the copy does not adjust the size and the
+comparison shows the difference. Of the 13 main units with data only
+`init_B1B0` has declared symbols, and only its copy changes; four others
+(`init_1050`, `init_34E0`, `init_49E0`, `init_8F90`) keep the padded reach they
+need. GAME and debugger copies pass no declarations and are unchanged.
+
+Four main SDK members get the same copy for another reason: the SDK source
+defines some of their data `static`, so the archive member has no symbol for
+it, while the reference names every object, and objdiff then matched none of
+the section although the bytes were equal. `canonical_main_sdk_candidates`
+names those objects on a copy of the archive member, from the member's own
+instructions and pointer words, for the listed members only: `sinf.o` (five
+constants, 80 bytes), `xlitob.o` (two digit strings, 48), `n_drvrNew.o`
+(`NULL_PARAMS`, 48) and `vi.o` (the two halves of `vi[2]`, 112). Names that
+the SDK literal step gave keep their sizes. The copy is checked against the
+ROM at its placement, so another value in an object or in a pointer word
+fails. `vi.o`'s two pointer words are spelled `.data + offset` in the member;
+they match the reference only with the respelling of section-relative
+pointer words that `claude/game-data-files` adds to the same copy code.
+
 Completed main sources (`src/done/main/`) get the same copy of their actual
 build object for their switch tables and statics. Their reviewed ranges lie in
 the main image, which is the ROM itself, so that copy must reproduce the
-checksum-validated ROM bytes; ROM-backed main data stays incomplete.
+checksum-validated ROM bytes.
+
+Main data that the canonical map links from its owner's own object (see
+[private data](main-private-data.md#units-linked-from-their-own-sections)) is
+complete under the general rule: the bytes of the image come from the build
+input, and the build's comparison of the whole ROM proves them. The report
+runs that build, then requires the range to be in the proven image with the
+audited bytes and the owner's object to hold a section of that name and
+extent. It records the image as linked input and the digest of the object's
+section; the object file's own hash is not stable, because IDO writes the time
+of the compile into `.mdebug` and three main objects are recompiled on every
+build. Main data that still
+has ROM backing (an INFO copy, or an extracted data object) stays incomplete.
+
+Main SDK data with pointer words is complete on the same evidence, since
+2026-12-24: the canonical map places the archive member's section, the build's
+whole-ROM comparison proves the image, and the range must hold the audited
+bytes in that image. Before, only relocation-free SDK sections qualified,
+because a section with pointers cannot be compared from the member alone.
+The archive member must hold a section of that name and extent. This concerns
+eight members (`xprintf`, `n_csplayer`, `n_sndplayer`, `n_reverb`, `n_env`,
+`timerintr`, `vi`, `thread`). Equal bytes alone do not name a member (see the
+withdrawn `syncputchars` placement); what identifies these eight is that the
+member's own placed text reads the data, for eleven of their twelve ranges.
+The twelfth, `thread.o`'s `.data`, is not read by its own text: other linked
+SDK members refer to `__osRunQueue`, `__osRunningThread` and its other symbols
+by name, the link has no other definition of them, and its two words at
+`0x2BDF8` point to the section itself. The link map shows each of the twelve
+ranges supplied by its member alone.
 
 Two corrections apply to the independent GAME data reference before it is
 assembled, both decided by ROM values alone
@@ -524,7 +595,7 @@ Canonical YAML boundaries must agree. Changed glyphs remain in the denominator
 but cannot retain completion when their rebuilt bytes differ. This does
 not change function match records or certify original source-object boundaries.
 
-[The 7,731 selected textures](evidence/data-layout/us_texture_reconstruction.md) are independently
+[The 7,748 selected textures](evidence/data-layout/us_texture_reconstruction.md) are independently
 rebuilt from indexed or truecolor PNGs through fresh RZIP compression.
 Mipmap bundles require every declared level and a consistent shared palette.
 Explicitly verified zero alignment is regenerated; opaque tails are unsupported.
@@ -532,7 +603,7 @@ Independent texture references use four bounded workers with unchanged byte and 
 Each candidate is the actual ROM link object, checked against a fresh encode;
 each target comes from the checksum-validated ROM. Changed texture pixels,
 palette, metadata or compressed output fail this exact-reconstruction pilot.
-The 9,487,254 reconstructed stored bytes enter Data once; decoded bytes do not
+The 9,493,061 reconstructed stored bytes enter Data once; decoded bytes do not
 add storage, and adjacent raw storage remains in the denominator without credit. Native matching and source/link-input verification gate completion.
 
 [The 914 selected assets in banks 01, 02, 03, 04 and 09](evidence/data-layout/us_model_reconstruction.md)
@@ -643,11 +714,11 @@ retain their existing reconstruction status.
 
 ### B1 sound-bank records
 
-[Typed control and 26 external sound-bank regions](evidence/data-layout/us_sound_bank_reconstruction.md)
-reconstruct 434,837 stored bytes from native bank, instrument, sound, envelope,
-key-map, wavetable, predictor-book and loop fields. Fresh control compression,
+[Typed control, 26 external sound-bank regions and 25 marker lists](evidence/data-layout/us_sound_bank_reconstruction.md)
+reconstruct 435,493 stored bytes from native bank, instrument, sound, envelope,
+key-map, wavetable, predictor-book, loop and marker fields. Fresh control compression,
 actual linker objects and independent targets gate native Data credit. The
-656 unexplained external bytes stay raw and unmatched.
+marker lists (656 bytes) are credited since the ruling of 2026-12-24.
 
 
 ### Complete ADPCM samples
@@ -697,10 +768,12 @@ sibling clips and all container directory bytes remain uncredited.
 
 [Residual animation clips](evidence/data-layout/us_residual_animation_clips.md)
 rebuild the descriptor and the runtime-reached frames of entry 124 pair 36 and
-entry 146 pair 21 (43,817 bytes) in the same linker objects. Their 590- and
-145-byte frame tails past the runtime duration are stored frames the game does
-not fetch and stay uncredited, as do the unrouted clips 82/0 and 83/18 (2,080
-bytes), which the descriptor consumer does not parse to their stored extent.
+entry 146 pair 21 (43,817 bytes) in the same linker objects, and, since the ruling
+of 2026-12-23, their 590- and 145-byte tails of stored frames the game does not
+fetch. The unrouted clip 82/0 (1,344 bytes) is rebuilt under the ruling of
+2026-12-24 with a data-derived header variant pinned to it. The unrouted clip
+83/18 (736 bytes) stays uncredited: the descriptor consumer does not parse it to
+its stored extent.
 
 
 ### MP3 decoder tables
@@ -823,16 +896,18 @@ ruling.
 [MP3 source metadata fields](evidence/data-layout/us_mp3_metadata_fields.md)
 add 14,532 bytes from 156 ID3v1-shaped tags at the audio boundary. Only printable
 text, its explicit terminators, the marker and genre are regenerated.
-Non-uniform bytes after a field terminator and storage after the tag remain
-excluded.
+This family leaves out bytes after a field terminator and storage after the tag;
+the families below cover them.
 
 [MP3 source metadata field fill](evidence/data-layout/us_mp3_metadata_fill.md)
 adds 2,265 bytes under maintainer RULING 4 (credit rests on the ruling): the
 uniform space fill after the artist terminator in 151 of those tags,
 regenerated from one typed character (`build/assets/mp3-metadata-padding/us/<entry>/padding.json`)
 with its extent derived from the field width and the typed tag text. No game
-code reads these bytes. The 3,171 bytes after the title terminator are not
-uniform and stay unreconstructed.
+code reads these bytes. The 3,171 bytes after the title terminator are
+derived from one shared 11-character constant and the typed artist text under the
+maintainer's ruling of 2026-12-24; their 126 copies follow through the block residue
+rule.
 
 [Collision-control records](evidence/data-layout/us_collision_controls.md)
 add a separate bounded family for 16 bank-0F entries. The existing animation
@@ -840,13 +915,14 @@ control inputs remain intact, and the two families share the actual linked
 bank object while claiming disjoint ranges.
 
 [Animation programs](evidence/data-layout/us_animation_programs.md) add a
-third bank-0F child, `animation-programs/`, for 51 more entries (59,506 stored
+third bank-0F child, `animation-programs/`, for 54 more entries (61,224 stored
 bytes): behavior programs filled to whole five-byte records, present but empty
 behavior maps, event streams no route points at, route pointers to a later
-record of a stream, and collision byte `+33` as the named `unconsumed_33` field
-(maintainer ruling 2026-12-20). It composes into the same linked bank object
-with disjoint ranges; entries 21, 40 and 119 stay in bank 0F unreconstructed
-storage.
+record of a stream, collision byte `+33` as the named `unconsumed_33` field
+(maintainer ruling 2026-12-20), in entry 21 only an action record the header does
+not link, and in entries 40 and 119 only a program no map record names
+(maintainer ruling 2026-12-24). It composes into the same linked bank object with
+disjoint ranges; no bank-0F entry stays in unreconstructed storage.
 
 [MP3 directory and alignment](evidence/data-layout/us_mp3_layout.md) reconstructs
 462 index records and 368 minimal zero-fill spans through the actual index and
@@ -873,6 +949,12 @@ file under `src/done/game/data/`
 of 2026-12-23). The GAME linker places it at its address through an INFO
 placement and `scripts/verify_game_rodata.py` compares the bytes with the ROM;
 the original GAME archive still supplies the runtime storage.
+
+Main has one such file, `src/done/main/data/main_data_8002C930.c` (48 bytes,
+read only by GAME `func_1501A39C`). Unlike the GAME files it is linked: the
+canonical map takes its `.rodata` from its own object, so the build's ROM
+comparison proves the bytes and the range counts as fully linked, as the data
+of main's units does ([main private data](main-private-data.md)).
 
 MP3 stream comparisons also include all nine bytes
 of each reviewed animation cue, composed with the existing spectral and metadata spans.
@@ -928,8 +1010,8 @@ exhausted; entry 447 stays in the bank-09 remainder.
 
 [Scene headers](evidence/data-layout/us_scene_headers.md) reconstruct bank `15`
 containers from typed header fields and counted lookup IDs. Nested indexes and
-minimum alignment are generated; twelve unexplained bytes per header stay
-uncredited backing. Whole linked-bank verification precedes comparison of the
+minimum alignment are generated; twelve bytes per header that no code reads are
+stored as named `unconsumed_XX` fields (ruling of 2026-12-24). Whole linked-bank verification precedes comparison of the
 owned ranges, with editable inputs preserved on failure.
 
 [Spawn records](evidence/data-layout/us_spawn_records.md) reconstruct 68 bank
@@ -971,6 +1053,15 @@ with the scene structure units. See the
 Under maintainer RULING 4 two further derived units are reported with them:
 `assets/scenes/record-alignment` (zero gaps between natively proved members of
 child 2 and child 6 records, 3,504 bytes) and `assets/scenes/group-reference-slot`
-(slot 1 of the one-member groups, 668 bytes); `assets/scenes/fields` also owns the
+(the unused reference slots of each group: slot 1 of the one-member groups, 668
+bytes, and since the ruling of 2026-12-24 slots 2 to 7, 6,132 bytes, whose
+eight-slot capacity is inferred); `assets/scenes/fields` also owns the
 typed group field `unconsumed_state_04` (2,044 bytes). Credit rests on the ruling;
 see the [record layout evidence](evidence/data-layout/us_scene_record_layout.md).
+
+The maintainer ruling of 2026-12-24 adds to the bank-`0C` units, on the same page:
+`assets/scenes/group-model-halfword` (halfword 0 of the 511 group records, 1,022
+bytes, derived from the model each group selects; no code reads it) and
+`assets/scenes/unconsumed-zero-members` (named members that no code reads and that
+are zero in every record). `assets/scenes/fields` gains the unread view-position
+halfword `unconsumed_0A` (674 bytes).

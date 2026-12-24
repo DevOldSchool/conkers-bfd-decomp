@@ -20,6 +20,10 @@ The text, its NUL, the marker and the genre stay with ``mp3_metadata_codec``.
 No byte values, offsets or lengths are stored. The extent of a fill is derived
 from the field table and from the text length in the tag source, so a text
 edit moves and resizes the fill that follows it.
+
+``title_remainder`` is a separate, closed rule for the bytes after a title's
+terminator (maintainer ruling of 2026-12-24). It has no source of its own: one
+shared constant is followed by characters of the typed artist text.
 """
 try:
     from scripts import mp3_metadata_codec as tags
@@ -29,6 +33,11 @@ except ModuleNotFoundError:
 FORMAT = 'id3v1-field-fill-v1'
 RECORD_SIZE = 128
 FILL_KEYS = {'kind', 'character'}
+# Transcribed from the ROM, not derived: the same 11 characters follow the title's
+# terminator in all 151 reviewed tags. INFERENCE from one distinct sample: they look
+# like the rest of a tagging tool's command line, an empty /c: switch and the opening
+# of an /a: switch whose value is the artist. No tool is identified.
+INFERRED_TAGGER_SWITCHES = ' /c:"" /a:"'
 
 
 def printable(text):
@@ -49,6 +58,18 @@ def padded_fields(tag):
         if field['terminated'] and used < width:
             extents.append((name, offset + used, width - used))
     return extents
+
+
+def title_remainder(tag):
+    """Return ``[(offset_in_tag, bytes)]`` for the bytes after the title's terminator.
+
+    The constant and then the artist text, cut at the width of the title field.
+    """
+    extents = [(offset, length) for name, offset, length in padded_fields(tag) if name == 'title']
+    text = INFERRED_TAGGER_SWITCHES + tag['fields']['artist']['text']
+    if any(length > len(text) for _, length in extents):
+        raise ValueError('ID3v1 title remainder is longer than the switches and the artist text')
+    return [(offset, text[:length].encode('ascii')) for offset, length in extents]
 
 
 def fill_bytes(fill, length):

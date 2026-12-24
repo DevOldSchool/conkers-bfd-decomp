@@ -21,8 +21,8 @@ earns credit even when no game consumer is located (precedent:
 1,152 bytes are credited under this ruling. (The lane's draft held the bytes
 back pending this ruling; that condition is now met.)
 
-The lane's other entries (184, 1035, 1036) stay unreconstructed; see "Not
-reconstructed".
+The lane's other entries 1035 and 1036 stay unreconstructed; see "Not
+reconstructed". 184 was approved on 2026-12-24 (same section).
 
 ## What kind of evidence this is
 
@@ -210,6 +210,13 @@ structure and differ from each other only in bytes `0x09..0x1F`, where single
 bytes flip between `0x01` and `0xFE`. Nothing in GAME code, GAME data, the
 preload lists or any bank's `FD` words names 184 or 2..6. Without a consumer
 the record layout would be a guess.
+
+**Approved 2026-12-24; this reverses the exclusion recorded here.** 184 is no
+record table: it is an I8 8x11 picture of a capital C with cedilla, and 2-6 are
+capital A with five accents. They read when odd rows exchange the 16-bit halves
+of each 32-bit word, a layout this lane did not try. The equal byte pairs 6/7
+and 12/13 are the repeated last column in an even and an odd row
+([row pitch record](us_texture_row_pitch.md#rows-of-the-ruling-of-2026-12-24)).
 
 ## Validation
 

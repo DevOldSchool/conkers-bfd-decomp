@@ -22,9 +22,8 @@ as text-ordered data without assigning an original object owner.
 
 | Classification in CPU interval `0x1050:0x290D0` | Bytes |
 | --- | ---: |
-| Already exact CPU library text | 98,512 |
+| Already exact CPU library text | 98,576 |
 | Reviewed working units | 65,392 |
-| Known zero-filled text tail | 64 |
 | Total | 163,968 |
 
 The handwritten entry `0x1000:0x1050` lies outside this interval. The existing
@@ -41,7 +40,7 @@ The complete memberships and evidence are in:
 - [Fixed TLB alias](main_tlb_alias_boundary.md)
 - [Handwritten families and complete interior-entry accounting](main_handwritten_family_boundaries.md)
 - [Spatial-audio calculations](main_spatial_audio_boundaries.md)
-- [Zero-filled text tail](../../data-layout/main_text_zero_tail_226b0.md)
+- [Zero words at `0x226B0`: SDK `parameters.o`](../../data-layout/main_text_zero_tail_226b0.md)
 - [Beta-selected hardware-init/probe family](main_boundary_beta_comparison.md)
 
 These are working families, not claims that every historical filename or

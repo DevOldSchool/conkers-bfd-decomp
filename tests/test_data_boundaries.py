@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -228,7 +229,7 @@ class CheckedManifestTests(unittest.TestCase):
         # Run without a ROM in public CI and GAME-only verify-batch. A new
         # linker placement must not silently omit its ownership record.
         document = json.loads((ROOT / 'config/data/us.json').read_text())
-        for overlay in ('main', 'game', 'debugger'):
+        for overlay in ('game', 'debugger'):
             path = f'config/{overlay}/us-rodata.ld'
             owners = {(int(record['address'], 16), record['section']): record['owner']
                       for record in document['owners'][overlay]}
@@ -241,9 +242,62 @@ class CheckedManifestTests(unittest.TestCase):
                     sources = owners[key]['sources']
                     self.assertTrue(sources)
                     for source in sources:
-                        self.assertEqual('*' + Path(source).stem + '.o(' + key[1] + ')',
+                        self.assertEqual('*' + data.object_stem(source) + '.o(' + key[1] + ')',
                                          mapping['input_selector'])
                     data.active_source(ROOT, sources)
+
+    def test_main_data_linked_from_units_has_matching_source_owners(self):
+        # Main links its data from the units' own sections in the canonical
+        # map; there is no INFO script for it. Every such entry needs an owner
+        # whose object is the one the entry names. Runs without a ROM.
+        self.assertFalse((ROOT / 'config/main/us-rodata.ld').exists())
+        document = json.loads((ROOT / 'config/data/us.json').read_text())
+        owners = {(int(record['address'], 16), record['section']): record['owner']
+                  for record in document['owners']['main']}
+        text = (ROOT / 'config/profiles/us.yaml').read_text()
+        rows = re.findall(r'^\s*-\s*\{start:\s*(0x2[0-9A-F]{4}),\s*type:\s*(\.(?:data|rodata)),\s*name:\s*([\w/]+)',
+                          text, re.M)
+        self.assertGreaterEqual(len(rows), 19)
+        # No linked entry is written in a form this check would not read.
+        self.assertEqual(len(rows), len(re.findall(r'type:\s*\.(?:data|rodata)\b', text.split('- name: debugger')[0])))
+        self.assertIn(('0x2C930', '.rodata', 'done/main/data/main_data_8002C930'), rows)
+        for start, section, name in rows:
+            key = (0x80000000 + int(start, 16), section)
+            with self.subTest(start=start, section=section, name=name):
+                self.assertIn(key, owners, 'linked data needs a data owner')
+                for source in owners[key]['sources']:
+                    self.assertEqual(data.object_stem(source), Path(name).name)
+                data.active_source(ROOT, owners[key]['sources'])
+
+    def test_maintained_main_assembly_is_linked_under_its_rom_offset(self):
+        self.assertEqual(data.object_stem('src/main/init_6240.s'), '6240')
+        self.assertEqual(data.object_stem('src/done/main/init_71D0.s'), '71D0')
+        for source in ('src/main/init_6240.c', 'src/game/init_6240.s', 'src/main/tlb.s',
+                       'src/done/main/init_EB00.c'):
+            with self.subTest(source=source):
+                self.assertEqual(data.object_stem(source), Path(source).stem)
+
+    def test_a_main_data_only_file_owns_the_section_the_map_links_from_it(self):
+        if not (ROOT / 'roms/baserom.us.z64').is_file():
+            self.skipTest('owned US ROM unavailable')
+        _, _, owned = data.main_image(ROOT, data.main_private_data.validated_rom(ROOT))
+        owner = next(o for o in owned if o['start'] == 0x8002C930)
+        self.assertEqual((owner['end'], owner['kind'], owner['input'], owner['linker_mode']),
+                         (0x8002C960, 'source_placement', '.rodata', 'allocated'))
+        self.assertEqual(owner['source'], 'src/done/main/data/main_data_8002C930.c')
+        self.assertEqual(owner['input_selector'], '*main_data_8002C930.o(.rodata)')
+        self.assertTrue((ROOT / owner['source']).is_file())
+
+    def test_main_names_the_source_of_a_linked_section_or_refuses(self):
+        for name, source in (('done/main/init_A420', 'src/done/main/init_A420.c'),
+                             ('done/main/data/main_data_8002C930', 'src/done/main/data/main_data_8002C930.c'),
+                             ('6240', 'src/main/init_6240.s')):
+            with self.subTest(name=name):
+                self.assertEqual(data.main_section_source(name), source)
+        for name in ('done/main/data/deeper/file', 'done/game/data/game_data_80082FA0', 'done/main/../game/x',
+                     'done/main/data/', '', 'main/init_A420'):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'unsupported main source data owner'):
+                data.main_section_source(name)
 
     def test_active_source_rejects_missing_and_ambiguous_alternatives(self):
         with tempfile.TemporaryDirectory() as tmp:

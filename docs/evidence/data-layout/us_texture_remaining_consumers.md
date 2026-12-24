@@ -66,6 +66,11 @@ A second plane therefore needs different consumer or mutation evidence; this
 route does not establish one. Nonzero bytes in the tail must not be called
 padding merely to obtain a complete contract.
 
+Approved 2026-12-24; this reverses the exclusion recorded here: 3775 is
+credited as one I4 64x128 source image
+([row pitch record](us_texture_row_pitch.md#rows-of-the-ruling-of-2026-12-24)). The
+finding above stands. The second plane has no known reader, and the contract says so.
+
 ## HUD selectors
 
 `150911F4` loads four resource halfwords from `800D2578..800D257E` at

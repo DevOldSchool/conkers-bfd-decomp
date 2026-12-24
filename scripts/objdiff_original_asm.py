@@ -44,6 +44,16 @@ def own_data_placement(root: Path, spec: dict) -> dict[str, int]:
     linked alone with it at that address, so that the code's references to
     its own data resolve as they do in the image.
     """
+    if spec.get('overlay') == 'main':
+        # A main unit is linked as the object named after its ROM offset. The
+        # canonical map links its data from that object by the same name
+        # (`{start: 0x2C0C0, type: .rodata, name: 6240}`), so the address is the
+        # map's; the build's ROM comparison checks the bytes.
+        profile = root / 'config/profiles/us.yaml'
+        found = re.findall(r'^\s*-\s*\{start:\s*(0x[0-9A-Fa-f]+),\s*type:\s*(\.\w+),\s*name:\s*'
+                           + f"{spec['start']:X}" + r'\b[^}]*\}\s*$',
+                           profile.read_text(), re.M) if profile.is_file() else []
+        return {section: 0x80000000 + int(address, 16) for address, section in found}
     if spec.get('overlay') != 'game':
         return {}
     script = root / 'config/game/us-rodata.ld'
@@ -217,11 +227,26 @@ def prepare_candidate(spec: dict, root: Path, output: Path) -> dict:
             tail=None if tail is None else tail - spec['start'])
     expected = code[start - base:start - base + size]
     proof = objdiff_targets.verify_linked_bytes(payload, expected, f'maintained {overlay} assembly')
+    data_proof = {}
+    if overlay == 'main' and placements:
+        # The unit's own data, linked at its reviewed address in the same
+        # link, must equal the ROM in every byte.
+        import main_private_data
+        from elf_sections import sections
+        rom = main_private_data.validated_rom(root)
+        linked_sections = sections((directory / 'maintained-linked.elf').read_bytes(), 2)
+        for name, address in sorted(placements.items()):
+            header, linked_data = linked_sections[name]
+            offset = address - 0x80000000
+            if header[3] != address or not linked_data or linked_data != rom[offset:offset + len(linked_data)]:
+                raise ValueError(f'maintained main assembly data differs from the US ROM: {name}')
+            data_proof[name] = {'address': address, 'bytes': len(linked_data), 'matches_original': True}
     return {'assembly_source': source.as_posix(),
             'base_path': candidate.relative_to(output).as_posix(),
             'base_sha256': objdiff_targets.sha256(candidate),
             'candidate_origin': 'maintained_original_assembly',
             'maintained_assembly_proof': {**proof, 'rom_sha1': rom_hash},
+            **({'maintained_data_proof': data_proof} if data_proof else {}),
             'maintained_source_inputs': {source.as_posix(): objdiff_targets.sha256(path)},
             'maintained_linked_inputs': {linked: objdiff_targets.sha256(root / linked)}}
 

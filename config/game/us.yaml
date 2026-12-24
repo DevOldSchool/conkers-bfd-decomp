@@ -763,8 +763,10 @@ segments:
       - [0x1DD970, c, done/game/game_20AE20]
       - [0x1DDBA0, c, done/game/game_20B050]
       - [0x1DDC20, c, done/game/game_20B0D0]
-      - [0x1E84B0, c, game/game_215960]
+      - [0x1E84B0, c, done/game/game_215960]
       # Reviewed SDK archive extents: docs/evidence/libraries/game_sdk_additional_objects.md.
+      # parameters.o: 64 zero bytes of text; docs/evidence/data-layout/main_text_zero_tail_226b0.md
+      - [0x1EF000, lib, libultra_2_0G, parameters, .text]
       - [0x1EF040, lib, libultra_2_0G, piread, .text]
       - [0x1EF080, lib, libultra_2_0G, sqrtf, .text]
       - [0x1EF090, lib, libultra_2_0G, controller, .text]

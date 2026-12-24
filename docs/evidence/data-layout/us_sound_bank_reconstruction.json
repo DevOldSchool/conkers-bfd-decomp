@@ -126,6 +126,14 @@
       "sha1": "4d737ccdfc2ab189bcb5306fb866b9091b446f80"
     }
   ],
+  "ruling_2026_12_24": {
+    "credited": "external_unknown_ranges, as 25 marker lists",
+    "part_count": 52,
+    "stored_bytes": 435493,
+    "marker_count": 58,
+    "list_bytes": 448,
+    "zero_gap_and_alignment_bytes": 208
+  },
   "parts": [
     {
       "schema_version": 1,

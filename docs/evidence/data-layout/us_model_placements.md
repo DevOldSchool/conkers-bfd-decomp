@@ -54,7 +54,10 @@ Fresh length prefixes and level-six raw DEFLATE reproduce the stored streams.
 The 175 bytes between outer entries remain uncredited backing.
 
 For uncompressed bank-0C records, only the nine newly proved fields are encoded.
-The ten unexplained bytes per record remain backing. Previously owned fields and
+The ten unexplained bytes per record are not part of this unit. Six are generated
+as [record alignment](us_scene_record_layout.md) (RULING 4), and since the
+maintainer ruling of 2026-12-24 bytes `1C..1F` are the named zero member
+`unconsumed_word_1C`, shared with the bank-`0B` rule above. Previously owned fields and
 trigger volumes retain their source files, values and ownership ranges.
 
 ## Editable inputs and build verification

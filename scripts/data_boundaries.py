@@ -99,7 +99,7 @@ def main_image(root: Path, rom: bytes) -> tuple[bytes, int, list[dict]]:
     start = max(p['end'] for p in rsp['payloads'] if p['kind'] == 'code')
     end = min(p['start'] for p in rsp['payloads'] if p['kind'] == 'data')
     if not 0 <= start < end <= len(rom) or not any(
-            e['start'] == start and e['type'] == 'data' for e in entries) or not any(
+            e['start'] == start and e['type'] in ('data', '.data') for e in entries) or not any(
             e['start'] == end and e.get('name') == 'librsp' for e in entries):
         raise ValueError('main data endpoints disagree with the canonical/RSP maps')
     owned = []
@@ -114,14 +114,49 @@ def main_image(root: Path, rom: bytes) -> tuple[bytes, int, list[dict]]:
                       'kind': 'sdk_placement', 'archive': entry['name'],
                       'member': entry['object'] + '.o', 'input': entry['section'],
                       'evidence_reference': 'config/profiles/us.yaml'})
+    private = set()
     for unit in main_private_data.mappings(root):
         for section in unit['sections']:
             main_private_data.expected_data(section, rom)
             address = int(section['vram'], 0)
+            private.add(address)
             owned.append({'start': address, 'end': address + section['size'],
                           'kind': 'private_section', 'sources': unit['sources'],
-                          'input': section['input'], 'evidence_reference': unit['evidence_reference']})
+                          'input': section['input'], 'evidence_reference': unit['evidence_reference'],
+                          **({'linker_mode': 'allocated'} if unit.get('linked') else {})})
+    # A section the map links from a unit's own object, and no manifest entry
+    # records: a jump-table pool of a C unit, the data of a maintained
+    # assembly file (named by its ROM offset, as the map names its object), or
+    # a data-only file under done/main/data, whose original file is unknown.
+    for index, entry in enumerate(entries):
+        if entry.get('type') not in ('.data', '.rodata') or not start <= entry['start'] < end:
+            continue
+        address = 0x80000000 + entry['start']
+        if address in private:
+            continue
+        name, section = str(entry.get('name', '')), entry['type']
+        source = main_section_source(name)
+        stop = next(e['start'] for e in entries[index + 1:] if e['start'] > entry['start'])
+        owned.append({'start': address, 'end': 0x80000000 + stop, 'kind': 'source_placement',
+                      'input': section, 'input_selector': '*' + object_stem(source) + '.o(' + section + ')',
+                      'source': source, 'output': '.main', 'linker_mode': 'allocated',
+                      'emitted_size': stop - entry['start'], 'compiler_padding_bytes': 0,
+                      'evidence_reference': 'config/profiles/us.yaml'})
     return rom[start:end], 0x80000000 + start, owned
+
+
+def main_section_source(name: str) -> str:
+    """Source of a section the canonical map links from an object of main.
+
+    A C unit (``done/main/<unit>``), a data-only file whose original file is
+    unknown (``done/main/data/<file>``), or a maintained assembly file, which
+    the map names by its ROM offset. Any other name is refused.
+    """
+    if re.fullmatch(r'done/main/(data/)?\w+', name):
+        return 'src/' + name + '.c'
+    if re.fullmatch(r'[0-9A-F]+', name):
+        return f'src/main/init_{name}.s'
+    raise ValueError('unsupported main source data owner')
 
 
 def debugger_source_mappings(root: Path) -> list[dict]:
@@ -151,6 +186,19 @@ def debugger_source_mappings(root: Path) -> list[dict]:
                        'compiler_padding_bytes': 0,
                        'evidence_reference': 'config/profiles/us.yaml'})
     return result
+
+
+def object_stem(source: str) -> str:
+    """Name of the object a source is linked as.
+
+    The canonical map links a maintained assembly file of main as the unnamed
+    entry at its ROM offset, so src/main/init_6240.s is 6240.o.
+    """
+    path = Path(source)
+    if (path.suffix == '.s' and path.parent.as_posix() in ('src/main', 'src/done/main')
+            and path.stem.startswith('init_')):
+        return path.stem.removeprefix('init_')
+    return path.stem
 
 
 def active_source(root: Path, sources: list[str]) -> str:
@@ -205,7 +253,7 @@ def checked_manifest(root: Path, images: dict, digest: str) -> dict:
                     if sources != span['sources']:
                         raise ValueError('data owner disagrees with private placement')
                 elif span['kind'] not in ('external_payload', 'source_placement') or any(
-                        '*' + Path(p).stem + '.o(' + span['input'] + ')' != span['input_selector']
+                        '*' + object_stem(p) + '.o(' + span['input'] + ')' != span['input_selector']
                         for p in sources):
                     raise ValueError('data owner disagrees with linker selector')
                 active_source(root, sources)
@@ -244,6 +292,8 @@ def audit(root: Path = ROOT) -> dict:
         if overlay == 'game':
             paths.append('config/game/us-sdk.ld')
         for path in paths:
+            if not (root / path).is_file():
+                continue  # main links its data from the units' own sections
             for mapping in external_mappings((root / path).read_text(), path):
                 if mapping['input'] in ('.bss', '.sbss'):
                     excluded.append({**mapping, 'consumer_overlay': overlay, 'reason': 'BSS excluded'})

@@ -9,8 +9,8 @@ from scripts.texture_tmem_structure import unswap_rows
 
 ROM = Path(__file__).resolve().parents[1] / 'roms/baserom.us.z64'
 ROM_SHA1 = '4cbadd3c4e0729dec46af64ad018050eada4f47a'
-STORED = 90630
-SEAL = 'a169c44021537a42b631ee5c5a44e3473d7a4703'
+STORED = 91405
+SEAL = '3bf0158292724263e3f8584cefdd90bc0073c507'
 
 
 def smooth(width, height):
@@ -81,7 +81,7 @@ class RomTests(unittest.TestCase):
     def test_table_is_exactly_the_reviewed_readings(self):
         # Changing a reading must be a reviewed change to this pin as well.
         text = '\n'.join(':'.join(map(str, record)) for record in pitch.RECORDS)
-        self.assertEqual(len(pitch.RECORDS), 49)
+        self.assertEqual(len(pitch.RECORDS), 51)
         self.assertEqual(hashlib.sha1(text.encode()).hexdigest(), SEAL)
 
     def test_every_record_is_proved_and_consumerless(self):
@@ -134,6 +134,16 @@ class RomTests(unittest.TestCase):
 
     def test_inconclusive_i4_is_not_admitted(self):
         self.assertIsNone(pitch.nibble_evidence(self.payloads[3580], 'i4', 64))
+
+    def test_no_reading_of_3580_is_admitted(self):
+        # Its width and nibble checks together accept I8 32x64, which is wrong.
+        payload = self.payloads[3580]
+        self.assertIsNotNone(pitch.row_pitch(payload, 'i8', 32, 64))
+        self.assertIsNotNone(pitch.nibble_evidence(payload, 'i8', 32))
+        for fmt, width in (('i8', 32), ('i4', 64)):
+            record = (3580, 'image-review', fmt, width, 64, hashlib.sha1(payload).hexdigest())
+            with self.subTest(fmt=fmt), self.assertRaisesRegex(ValueError, 'is held'):
+                pitch.record_contract(record, payload)
 
     def test_weak_agreement_of_a_wrong_format_is_rejected(self):
         self.assertIsNone(pitch.row_pitch(self.payloads[4642], 'i8', 32, 128))
