@@ -176,7 +176,7 @@ void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
         Vec3f position;
         f32 extra;
     } effect;
-    void *result;
+    TimedEffect *result;
 
     entity = arg0->camera;
     if (entity != 0 && func_150ADA68() < 0.22200002f) {
@@ -193,7 +193,7 @@ void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
             effect.extra = 0.0f;
             result = func_15149130((s16)((func_150ADA20() % 131U) + 0x33), -1, 0x20, -1, 1, 0, 0x10, 0xFF, 1);
             if (result != 0) {
-                func_10022EC0((u8 *)result + 0x28, &effect, 0x10);
+                func_10022EC0(result + 1, &effect, 0x10);
             }
         }
     }

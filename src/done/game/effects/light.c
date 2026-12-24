@@ -1347,7 +1347,7 @@ LightEffect *func_1516387C(PointLight *arg0, u8 arg1, s8 arg2, s16 arg3, u8 arg4
     sp20.callbackSet = arg4;
     return func_1516037C(&sp20, arg0, arg5, arg6, arg7);
 }
-void func_15187FC0(s32, void *);
+void func_15187FC0(s32, s32 *);
 void func_15188010(s32, f32 *);
 
 /* Payload of update row 16: the range follows the level (0 to 1) of a row of D_800DF700. */
@@ -1359,7 +1359,7 @@ typedef struct LightLevelRow {
 
 s32 func_151638E0(LightEffect *arg0) {
     LightLevelRow *temp_v1;
-    f32 sp20[3];
+    s32 sp20[3];
     f32 sp1C;
 
     temp_v1 = (LightLevelRow *)(arg0 + 1);

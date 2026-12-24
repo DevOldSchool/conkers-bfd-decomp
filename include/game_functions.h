@@ -588,7 +588,7 @@ void func_151A1E34(u8 *);
 void func_151A24A8(u8 *);
 void func_151A25E0(u8 *);
 void func_151A5070(struct Game1D2480Effect *);
-void func_151A5130(s32, void *, s16, s32);
+void func_151A5130(s32, struct Game1D2480Effect *, s16, s32);
 void func_151A55D4(struct Game1D2480Effect *, s32, u8);
 void func_151A77C0(u8 *);
 void func_151A787C(u8 *);

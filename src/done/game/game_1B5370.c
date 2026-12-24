@@ -55,14 +55,14 @@ void func_15187F90(void) {
     func_100226F0(&D_800DF700, 0xB4);
     D_800DF7B4 = 0;
 }
-void func_15187FC0(s32 arg0, void *arg1) {
-    void *temp_v0;
+void func_15187FC0(s32 arg0, s32 *arg1) {
+    Game1B5370Fade *fade;
 
     if ((arg0 < D_800DF7B4) && (arg0 >= 0)) {
-        temp_v0 = (u8 *)&D_800DF700 + (arg0 * 0x24);
-        *(s32 *)((u8 *)arg1 + 0) = (s32) *(u8 *)((u8 *)temp_v0 + 6);
-        *(s32 *)((u8 *)arg1 + 4) = (s32) *(u8 *)((u8 *)temp_v0 + 7);
-        *(s32 *)((u8 *)arg1 + 8) = (s32) *(u8 *)((u8 *)temp_v0 + 8);
+        fade = &D_800DF700[arg0];
+        arg1[0] = fade->start[0];
+        arg1[1] = fade->start[1];
+        arg1[2] = fade->start[2];
     }
 }
 
