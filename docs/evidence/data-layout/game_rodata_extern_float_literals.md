@@ -358,3 +358,13 @@ code: `0x8009CBE0` (`func_15081690`, the unit's first function, in front of the 
 unit now has six ranges ([placements](game_rodata_literal_sub_pools.md#placements)) covering
 `0x8009CBE0`-`0x8009CDCC` except the zero word `0x8009CC2C`, which no code reads and which stays unplaced; because
 of that word the unit's `.rodata` is not one piece.
+
+`game_981E0` (split layout, reads tables) had 56 extern floats between its ranges, in five runs:
+`0x80099C34`-`0x80099C48`, `0x80099D44`-`0x80099D50`, `0x80099E98`-`0x80099EA8`, `0x80099F2C`-`0x80099F4C` and
+`0x8009A094`-`0x8009A110`. On 2026-12-24 fifty-four became literals of the 31 functions that read them, as plain
+replacements that leave every instruction as it was; the order check passes for all five runs. Two words stay
+extern reads: `0x8009A0DC` in `func_15073FA0`, where the block-scope `extern` declaration of the symbol is what opens
+a block the function's code needs, and `0x8009A0F4` in `func_15074A94`, which reads it through a pointer local and
+changes its float registers with `0.3f` written in the two places (two forms tried). The unit's layout has fifteen
+ranges ([placements](game_rodata_literal_sub_pools.md#placements)) and covers `0x80099AD8`-`0x8009A114` except those
+two words.
