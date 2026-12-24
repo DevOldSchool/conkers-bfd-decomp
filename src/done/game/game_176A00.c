@@ -363,7 +363,7 @@ s32 func_15149EC4(void *arg0) {
     u8 effect_storage[sizeof(Game176A00Effect)];
     Game176A00Effect *effect = (Game176A00Effect *)effect_storage;
 
-    effect->position = *(Game176A00Position *)((u8 *)arg0 + 0x34);
+    effect->position = *(Game176A00Position *)&((BeamEffect *)arg0)->position;
     effect->field16 = 0;
     effect->field18 = 0;
     effect->field1C = (func_150ADA20() % 6U) + 8;

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1FBB80.c
@@ -17,7 +18,7 @@ typedef struct Game1FBB80Effect {
     f32 rate;
     f32 accumulator;
     Game1FBB80Owner *owner;
-    f32 height;
+    Game71820Hit ground;
 } Game1FBB80Effect;
 
 typedef struct Game1FBB80Object {
@@ -96,8 +97,8 @@ void func_151CE6D0(Game1FBB80Object *arg0) {
                 packet.field14 = func_150ADA68() * 25.0f + 10.0f;
                 packet.field18 = func_150ADA68() * 60.0f + 60.0f;
                 func_151432BC(effect->shape, &packet.x, &packet.z, &upperHeight, &packet.y);
-                if (func_1504530C(&packet.x, upperHeight, (u8 *)effect + 0x10) != 0) {
-                    packet.y = effect->height;
+                if (func_1504530C(&packet.x, upperHeight, &effect->ground) != 0) {
+                    packet.y = effect->ground.height;
                     packet.field44 = func_150ADA20() % 101U + 0x9B;
                     func_1513D2F0(&packet, D_800A4AA0, 0x1C, 0, 0, 0x22, 0, 0, 0, 0, arg0->flags0C, arg0->flags01);
                 }

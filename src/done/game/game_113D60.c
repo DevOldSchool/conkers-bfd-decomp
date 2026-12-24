@@ -94,7 +94,7 @@ void func_150E6F18(Vec3f *arg0);
 void func_150E6FAC(f32 *arg0, u8 *arg1);
 void func_150E70CC(f32 *arg0, f32 *arg1);
 void func_150E70EC(s32 arg0, s32 arg1, Vec3f *arg2, Game113D60Emission *arg3);
-void func_150E71E4(s32 arg0, s32 arg1, void *arg2, Game113D60Emission *arg3);
+void func_150E71E4(struct127 *arg0, s32 arg1, void *arg2, Game113D60Emission *arg3);
 
 /*
  * The object's .data, 0x80088A20-0x80088A88 plus end-of-object padding to 0x80088A90: the tables below, then
@@ -323,7 +323,7 @@ void func_150E70EC(s32 arg0, s32 arg1, Vec3f *arg2, Game113D60Emission *arg3) {
     arg3->speedY = (f32) (func_150ADA68() * 0.5f);
 }
 
-void func_150E71E4(s32 arg0, s32 arg1, void *arg2, Game113D60Emission *arg3) {
+void func_150E71E4(struct127 *arg0, s32 arg1, void *arg2, Game113D60Emission *arg3) {
     arg3->x = func_150484A0(*(f32 *)((u8 *)arg2 + 0), *(f32 *)((u8 *)arg2 + 8));
     arg3->amplitudeX = (f32) 0.47123894f;
     arg3->phaseX = (f32) (func_150ADA68() * 6.2831855f);

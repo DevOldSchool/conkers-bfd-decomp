@@ -3174,7 +3174,7 @@ Gfx *func_1519B4B8(CharacterFlamethrowerActor *arg0, Gfx *arg1, s16 arg2) {
             return arg1;
         }
     }
-    func_151D5D60((u8 *)arg0 + 0x84, arg2, (arg0->point_capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (arg0->point_capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return arg1;
     }
@@ -3560,12 +3560,12 @@ void *func_1519C56C(CharacterFlamethrowerRibbon *arg0, s16 arg1) {
     f32 lengthSquared;
     u8 fresh;
 
-    func_151D5D60((u8 *)arg0 + 0x100, arg1, 0x40, (void **)&output, &fresh);
+    func_151D5D60((void **)((BeamEffect *)arg0)->vertexBuffers, arg1, 0x40, (void **)&output, &fresh);
     result = output;
     if (output != NULL) {
         if (fresh != 0) {
-            func_10022EC0(*(void **)((u8 *)arg0 + arg1 * 4 + 0x100), (u8 *)arg0 + 0xC0, 0x40);
-            func_10022EC0(*(u8 **)((u8 *)arg0 + arg1 * 4 + 0x100) + 0x40, (u8 *)arg0 + 0xC0, 0x40);
+            func_10022EC0(((BeamEffect *)arg0)->vertexBuffers[arg1], ((BeamEffect *)arg0)->templateVertices, 0x40);
+            func_10022EC0((u8 *)((BeamEffect *)arg0)->vertexBuffers[arg1] + 0x40, ((BeamEffect *)arg0)->templateVertices, 0x40);
         }
     } else {
         return NULL;

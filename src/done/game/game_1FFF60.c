@@ -51,16 +51,16 @@ void *func_10022EC0(void *, const void *, u32);
 void func_151D3308(void *);
 
 void *func_151D2BA4(s32 arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
-    void *temp_v0;
-    void *sp24;
+    ListedParticleEffect *temp_v0;
+    ListedParticleEffect *sp24;
 
     temp_v0 = func_15167A68(0x3D, arg4, arg2 + 0x48, 1, arg3, 1);
     if (temp_v0 == 0) {
         return 0;
     }
     sp24 = temp_v0;
-    func_10022EC0((u8 *)temp_v0 + 0x10, (void *)arg0, 0x24);
-    *(Vec3i *)((u8 *)sp24 + 0x34) = *(Vec3i *)arg1;
+    func_10022EC0(&temp_v0->actor, (void *)arg0, 0x24);
+    *(Vec3i *)&sp24->position = *(Vec3i *)arg1;
     func_151D3308(sp24);
     return sp24;
 }
@@ -195,20 +195,20 @@ void *func_151D2F00(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
 }
 
 void func_151D2F90(ParticleListEffect *arg0) {
-    u8 *actor;
+    struct127 *actor;
     s32 flags;
     u8 previousMode;
     u8 currentMode;
     s8 callback;
 
-    actor = (u8 *)arg0->actor;
+    actor = arg0->actor;
     flags = arg0->flags;
     previousMode = flags & 2;
-    if (*(s32 *)actor == 0 || actor[4] == 0xFF || arg0->actorKey != actor[0x3B]) {
+    if (actor->interaction_state == 0 || actor->id == 0xFF || actor->unique_id != arg0->actorKey) {
         func_1516972C(arg0);
         return;
     }
-    if (*(s32 *)(actor + 0x1D4) != 0 && (actor[0x74] & 0xF) != 0xF) {
+    if (actor->jointMatrices != 0 && (actor->hiddenViews & 0xF) != 0xF) {
         flags |= 2;
         arg0->flags = flags;
     } else {

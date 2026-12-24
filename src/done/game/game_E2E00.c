@@ -91,7 +91,7 @@ typedef struct GameE2E00Particle {
 } GameE2E00Particle;
 
 void func_150B5E34(void *, u8, s32);
-void func_150B6000(void *, u8, s32);
+void func_150B6000(Vec3f *, u8, s32);
 void func_15152B38(void *, u8, s32);
 
 void func_150B5A3C(void *arg0, u8 arg1, s32 arg2) {
@@ -299,7 +299,7 @@ void func_150B5E34(void *arg0, u8 arg1, s32 arg2) {
     func_15130280(&spawn, 1, 0, 0, arg1, arg2);
 }
 
-void func_150B6000(void *arg0, u8 arg1, s32 arg2) {
+void func_150B6000(Vec3f *arg0, u8 arg1, s32 arg2) {
     LightSettings descriptor;
     s32 position[3];
 
@@ -307,9 +307,9 @@ void func_150B6000(void *arg0, u8 arg1, s32 arg2) {
     descriptor.updateCallback = -1;
     descriptor.timer = (func_150ADA20() % 9U) + 3;
     descriptor.callbackSet = 0;
-    position[0] = (s32)*(f32 *)((u8 *)arg0 + 0);
-    position[1] = (s32)*(f32 *)((u8 *)arg0 + 4);
-    position[2] = (s32)*(f32 *)((u8 *)arg0 + 8);
+    position[0] = (s32)arg0->x;
+    position[1] = (s32)arg0->y;
+    position[2] = (s32)arg0->z;
     func_151602C0(&descriptor, position, (func_150ADA20(arg0) % 201U) + 0x37,
                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, arg2);
 }

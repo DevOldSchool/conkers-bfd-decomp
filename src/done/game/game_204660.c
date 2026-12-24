@@ -752,8 +752,8 @@ void func_151D8718(void *arg0, f32 *arg1, f32 arg2) {
     *arg1 += 0.23400001f * arg2;
     *(f32 *)((u8 *)arg0 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) + ((temp_fv1 * arg2) + (0.117000006f * (arg2 * arg2))));
 }
-void func_151D8764(void *arg0) {
-    register void **link = *(void ***)((u8 *)arg0 + 0x98);
+void func_151D8764(TrailEffect *arg0) {
+    register void **link = (void **)arg0->data;
     register void *leaf = *link;
 
     if (leaf) {

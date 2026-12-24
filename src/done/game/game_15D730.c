@@ -535,16 +535,16 @@ void func_1513164C(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3,
     func_15131514(arg4, arg5, arg6, arg7, arg8);
     func_1513137C(arg0, arg1, arg2, arg3, arg8);
 }
-void func_151318E8(void *, f32);
+void func_151318E8(Vec3f *, f32);
 
-s32 func_151316AC(u8 *arg0, s32 arg1) {
-    func_151318E8(arg0 + 0x58, *(f32 *)((u8 *)arg0 + 0xA8));
+s32 func_151316AC(SpriteEffect *arg0, s32 arg1) {
+    func_151318E8(&arg0->velocity, *(f32 *)(arg0 + 1));
     return 1;
 }
 void func_15131918(void *, f32);
 
-s32 func_151316DC(u8 *arg0, s32 arg1) {
-    func_15131918(arg0 + 0x58, *(f32 *)((u8 *)arg0 + 0xA8));
+s32 func_151316DC(SpriteEffect *arg0, s32 arg1) {
+    func_15131918(&arg0->velocity, *(f32 *)(arg0 + 1));
     return 1;
 }
 void func_15131958(void *, f32);
@@ -593,14 +593,14 @@ void func_15131828(void *arg0, void *arg1, void *arg2, void *arg3) {
     *(u8 *)((u8 *)arg2 + 1) += *(u8 *)((u8 *)arg3 + 1) * D_800BE9E4;
 }
 
-void func_151318E8(void *arg0, f32 arg1) {
+void func_151318E8(Vec3f *arg0, f32 arg1) {
     s32 var_v0;
 
     var_v0 = D_800BE9E4;
     if (var_v0 > 0) {
         do {
             var_v0 -= 1;
-            *(f32 *)((u8 *)arg0 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) * arg1);
+            arg0->y = (arg0->y * arg1);
         } while (var_v0 > 0);
     }
 }
@@ -670,16 +670,23 @@ s32 func_151319C4(void *arg0, s32 arg1, void *arg2) {
 /* Call context: func_15131958: unique active project prototype */
 /* Call context: func_151319C4: unique active project prototype */
 
-void func_15131AFC(u8 *arg0, s32 arg1) {
-    func_15131958(arg0 + 0x58, *(f32 *)((u8 *)arg0 + 0xA8));
-    func_151319C4(arg0, arg1, arg0 + 0xB0);
+/* The payload of the sprites that func_15131AFC slows down and func_151319C4 lets hit the ground. */
+typedef struct Game15D730FallPayload {
+    f32 damping;
+    s32 unk_04;
+    u8 landing[2];          // flags and row of D_80089874
+} Game15D730FallPayload;
+
+void func_15131AFC(SpriteEffect *arg0, s32 arg1) {
+    func_15131958(&arg0->velocity, ((Game15D730FallPayload *)(arg0 + 1))->damping);
+    func_151319C4(arg0, arg1, ((Game15D730FallPayload *)(arg0 + 1))->landing);
 }
 /* Call context: func_15131918: unique active project prototype */
 /* Call context: func_151319C4: unique active project prototype */
 
-void func_15131B3C(u8 *arg0, s32 arg1) {
-    func_15131918(arg0 + 0x58, *(f32 *)((u8 *)arg0 + 0xA8));
-    func_151319C4(arg0, arg1, arg0 + 0xB0);
+void func_15131B3C(SpriteEffect *arg0, s32 arg1) {
+    func_15131918(&arg0->velocity, ((Game15D730FallPayload *)(arg0 + 1))->damping);
+    func_151319C4(arg0, arg1, ((Game15D730FallPayload *)(arg0 + 1))->landing);
 }
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -730,7 +737,7 @@ void func_15131D4C(void *arg0, u8 arg1) {
     sp1C = D_800A37F0;
     func_15169260(&sp1C, 3, arg0, arg1);
 }
-typedef struct {
+typedef struct Game15D730State {
     u8 pad_0[0x38];
     s32 field_38;
     s32 field_3C;

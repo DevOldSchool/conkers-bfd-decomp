@@ -22,7 +22,7 @@ void func_151B1AB0(void *arg0) {
 
     if ((s32)arg0 != 0) {
         packet.owner = arg0;
-        packet.type = *(u8 *)((u8 *)packet.owner + 0x3B);
+        packet.type = ((struct127 *)packet.owner)->unique_id;
         packet.value = 0.0f;
         temp_v0 = func_151491F4(0x3C, -1, 0x15, 1, 0x11, 0xC, 0xFF, 1);
         if (temp_v0 != 0) {

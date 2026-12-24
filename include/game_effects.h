@@ -491,6 +491,19 @@ typedef struct UpdatedEffect {
     u8 unk_0D[3];
     s32 flags;              // bit 0: update
 } UpdatedEffect;
+/* Type 0x24, game_179F30.c: func_1514EBA4 makes it and func_1514EC1C puts it in the list of the actor that `object`
+ * follows, struct127.attachedEffects. */
+typedef struct AttachedEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    void *object;           // an effect, or a PointLight for kind 0x18
+    struct AttachedEffect *next;
+    struct AttachedEffect *previous;
+    s16 kind;               // row of D_8008ABE8
+    u8 unk_1E[2];
+} AttachedEffect;           // size 0x20
+
 /* How many payloads begin: the actor that the effect belongs to. */
 typedef struct EffectOwner {
     struct struct127 *actor;
@@ -529,6 +542,27 @@ typedef struct BloodDripEffect {
     f32 accumulator;
     u8 unk_54[4];
 } BloodDripEffect;          // size 0x58
+
+/* Type 0x2A, effects/blood.c: func_15134908(params, payload size). Leaves particles behind a point that the caller moves. */
+typedef struct BloodTrailEffect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    f32 *x;
+    f32 *y;
+    f32 *z;
+    f32 radius;
+    f32 rate;
+    s16 lifetime;
+    u8 flags;
+    u8 emitter;             // row of D_80089AFC
+    u8 callbackSet;
+    s8 callback;            // row of D_80089B18, -1 for none
+    u8 unk_2A[2];
+    Vec3f previous;         // the point of the last update
+    f32 inverseDiameter;
+    f32 accumulator;
+} BloodTrailEffect;         // size 0x40
 
 /* Type 0x29, effects/blood.c: func_15134DAC(params, payload size). Sprays between two points that hang on a joint of an actor. */
 typedef struct BloodSprayEffect {

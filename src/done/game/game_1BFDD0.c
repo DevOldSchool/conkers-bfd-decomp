@@ -24,7 +24,7 @@ void func_15192920(void *arg0) {
         return;
     }
     packet.owner = arg0;
-    packet.type = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.type = ((struct127 *)arg0)->unique_id;
     packet.value = 0.0f;
     result = func_151491F4(0x23, -1, 0x14, 1, 0x10, 0xC, 0xFF, 1);
     if (result != 0) {

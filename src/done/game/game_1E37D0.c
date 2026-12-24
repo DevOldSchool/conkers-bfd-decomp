@@ -322,7 +322,7 @@ Gfx *func_151B6928(Game1B6420Actor *arg0, Gfx *arg1, s16 arg2) {
     s32 nextAlpha;
 
     if (arg0->count >= 2) {
-        func_151D5D60((u8 *)arg0 + 0x84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+        func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
             records = arg0->records;
             camera = func_15144B34(arg2);
@@ -461,12 +461,12 @@ Gfx *func_151B6928(Game1B6420Actor *arg0, Gfx *arg1, s16 arg2) {
     return arg1;
 }
 void func_151B70B4(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    void *target;
+    EffectOwner *target;
     s32 current;
     s32 value;
 
     target = arg0->data;
-    current = *(s32 *)target;
+    current = (s32)target->actor;
     if (arg2 == 0) {
         if (current == arg1->subject.address) {
             u16 *flags = &arg0->flags;
@@ -476,14 +476,14 @@ void func_151B70B4(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     } else if (arg2 == 0x2D) {
         value = arg1->subject.address;
-        if (value == *(s32 *)target) {
-            *(s32 *)target = arg1->unk_04.address;
-            *(u8 *)((u8 *)target + 4) = arg1->unk_09;
+        if ((s32)target->actor == value) {
+            target->actor = arg1->unk_04.actor;
+            target->actorKey = arg1->unk_09;
             return;
         }
-        if (arg1->unk_04.address == *(s32 *)target) {
-            *(s32 *)target = value;
-            *(u8 *)((u8 *)target + 4) = arg1->unk_08;
+        if ((s32)target->actor == arg1->unk_04.address) {
+            target->actor = (struct127 *)value;
+            target->actorKey = arg1->unk_08;
         }
     }
 }
@@ -925,7 +925,7 @@ Gfx *func_151B7C38(Game1E37D0RingObject *arg0, Gfx *arg1, s16 arg2) {
         return arg1;
     }
     entries = arg0->entries;
-    func_151D5D60((u8 *)arg0 + 0x84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return arg1;
     }

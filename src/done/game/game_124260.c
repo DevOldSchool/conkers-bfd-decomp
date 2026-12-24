@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_secondary_stream_families.md
  */
 
-void func_150F739C(u8 *arg0);
+void func_150F739C(TimedEffect *arg0);
 
 void func_150F6DB0(struct127 *arg0) {
     struct {
@@ -243,7 +243,7 @@ void func_150F7310(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 /* Call context: func_1514EDF0: unique active project prototype */
 
-void func_150F739C(u8 *arg0) {
+void func_150F739C(TimedEffect *arg0) {
     s32 var_s0;
     void *temp_a0;
     u8 *state;

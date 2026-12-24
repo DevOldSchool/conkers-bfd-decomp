@@ -1361,12 +1361,12 @@ void *func_1513EAD8(void *arg0, s32 arg1, s16 arg2) {
     f32 heightDelta, heightScale, directionZ, directionX;
     u8 fresh;
 
-    func_151D5D60((u8 *)arg0 + 0x100, arg2, 0x40, (void **)&vertices, &fresh);
+    func_151D5D60(((BeamEffect *)arg0)->vertexBuffers, arg2, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            func_10022EC0(*(u8 **)((u8 *)arg0 + arg2 * 4 + 0x100), (u8 *)arg0 + 0xC0, 0x40);
-            func_10022EC0(*(u8 **)((u8 *)arg0 + arg2 * 4 + 0x100) + 0x40, (u8 *)arg0 + 0xC0, 0x40);
+            func_10022EC0((u8 *)((BeamEffect *)arg0)->vertexBuffers[arg2], ((BeamEffect *)arg0)->templateVertices, 0x40);
+            func_10022EC0((u8 *)((BeamEffect *)arg0)->vertexBuffers[arg2] + 0x40, ((BeamEffect *)arg0)->templateVertices, 0x40);
         }
     } else {
         return 0;
@@ -1612,7 +1612,7 @@ s32 func_1513F728(Game169510ScaledOwner *owner) {
     Vec3f previous;
     u32 ticks;
 
-    velocity = (Game169510Velocity *)((u8 *)owner + 0x110);
+    velocity = (Game169510Velocity *)&owner->motion;
     previous = *(Vec3f *)velocity;
     for (ticks = (u32)D_800BE9E4; ticks != 0; ticks--) {
         velocity->x *= velocity->damping;
@@ -1903,12 +1903,12 @@ s32 func_15140410(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     {
         u8 fresh;
 
-        func_151D5D60((u8 *)arg0 + 0x100, arg3, 0x40, (void **)&vertices, &fresh);
+        func_151D5D60(((BeamEffect *)arg0)->vertexBuffers, arg3, 0x40, (void **)&vertices, &fresh);
         result = vertices;
         if (vertices != 0) {
             if (fresh != 0) {
-                func_10022EC0(*(u8 **)((u8 *)arg0 + arg3 * 4 + 0x100), (u8 *)arg0 + 0xC0, 0x40);
-                func_10022EC0(*(u8 **)((u8 *)arg0 + arg3 * 4 + 0x100) + 0x40, (u8 *)arg0 + 0xC0, 0x40);
+                func_10022EC0((u8 *)((BeamEffect *)arg0)->vertexBuffers[arg3], ((BeamEffect *)arg0)->templateVertices, 0x40);
+                func_10022EC0((u8 *)((BeamEffect *)arg0)->vertexBuffers[arg3] + 0x40, ((BeamEffect *)arg0)->templateVertices, 0x40);
             }
         } else {
             return 0;

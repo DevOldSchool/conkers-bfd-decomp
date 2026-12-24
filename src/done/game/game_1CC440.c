@@ -837,20 +837,20 @@ void func_151A084C(TimedEffect *arg0) {
     struct Lookup { Game1CC440Node *node; u8 mode; };
     struct Lookup *lookup;
     Game1CC440NodeData *data;
-    u8 *object;
+    struct127 *object;
     u8 done;
 
     done = 0;
     lookup = (struct Lookup *)(arg0 + 1);
-    object = lookup->node->field18;
+    object = (struct127 *)lookup->node->field18;
     data = &lookup->node->data58;
-    if (*(s32 *)object == 0) {
+    if (object->interaction_state == 0) {
         done = 1;
     }
-    if (lookup->node->field1C != object[0x3B]) {
+    if (object->unique_id != lookup->node->field1C) {
         done = 1;
     }
-    if ((done == 0) && (*(s32 *)(object + 0x1D4) != 0)) {
+    if ((done == 0) && (object->jointMatrices != NULL)) {
         s32 result;
 
         done = 1;
@@ -877,7 +877,7 @@ void func_151A0928(void *arg0) {
     }
     *(s32 *)((u8 *)temp_v0 + 0xC) = 0;
 }
-typedef struct {
+typedef struct Game1CC440Lookup {
     void *field0;
     u8 field4;
 } Game1CC440Lookup;

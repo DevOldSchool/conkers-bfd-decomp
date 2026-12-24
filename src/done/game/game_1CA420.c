@@ -43,18 +43,18 @@ void func_1519CFA0(Game1CA420Actor *arg0) {
     packet->flags = (packet->flags |= 1) | 4;
 }
 /* Call context: func_1514EDF0: unique active project prototype */
-void func_1519CFD0(void *arg0) {
+void func_1519CFD0(TrailEffect *arg0) {
     void **temp_v0;
 
-    temp_v0 = *(void ***)((u8 *)arg0 + 0x98);
+    temp_v0 = (void **)arg0->data;
     func_1514EDF0(arg0, *temp_v0);
     func_151478F4(arg0);
 }
 /* Call context: func_1514EDF0: unique active project prototype */
-void func_1519D000(void *arg0) {
+void func_1519D000(TrailEffect *arg0) {
     void **temp_v0;
 
-    temp_v0 = *(void ***)((u8 *)arg0 + 0x98);
+    temp_v0 = (void **)arg0->data;
     func_1514EDF0(arg0, *temp_v0);
     func_15147928(arg0);
 }
@@ -499,7 +499,7 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *arg1, s16 arg2) {
     s32 cursor;
 
     if (arg0->count >= 2) {
-        func_151D5D60((u8 *)arg0 + 0x84, arg2, (arg0->capacity * 2 + 10) * sizeof(Game1CA420Vertex), (void **)&vtx, NULL);
+        func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Game1CA420Vertex), (void **)&vtx, NULL);
         if (vtx != NULL) {
             data = arg0->data;
             particles = arg0->particles;
@@ -872,12 +872,12 @@ void func_1519E818(void *arg0, void *arg1, u8 arg2) {
 /* Call context: func_1514933C: unique active project prototype */
 /* Call context: func_1514EDF0: unique active project prototype */
 
-void func_1519E8CC(void *arg0) {
-    func_1514EDF0(arg0, *(void **)((u8 *)arg0 + 0x28));
+void func_1519E8CC(TimedEffect *arg0) {
+    func_1514EDF0(arg0, ((EffectOwner *)(arg0 + 1))->actor);
     func_1514933C(arg0);
 }
-void func_1519E8F8(void *arg0) {
-    func_1514EDF0(arg0, *(void **)((u8 *)arg0 + 0x28));
+void func_1519E8F8(TimedEffect *arg0) {
+    func_1514EDF0(arg0, ((EffectOwner *)(arg0 + 1))->actor);
     func_15149368(arg0);
 }
 /* Call context: func_1514933C: unique active project prototype */

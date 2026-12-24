@@ -56,7 +56,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 func_15144528(f32, f32, f32);
 
-typedef struct {
+typedef struct Game1FEA80TrailActor {
     u8 pad00[0x10];
     Vec3f position;
     s16 field1C;
@@ -188,9 +188,9 @@ s32 func_151D197C(Game1FEA80TrailActor *arg0) {
     state = arg0->state;
     points = arg0->points;
     if (state->owner != NULL) {
-        u8 *model = state->owner->body.model;
+        struct127 *model = (struct127 *)state->owner->body.model;
 
-        state->ownerScale = *(f32 *)(model + 0x14C);
+        state->ownerScale = model->xz_scale;
     }
     count = arg0->count;
     if (count >= 2) {

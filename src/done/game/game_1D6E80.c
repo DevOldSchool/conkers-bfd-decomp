@@ -289,13 +289,13 @@ void *func_1515A238(f32 *, f32 *, f32, s32, s32, f32, s32, s32, s32, s32, s32);
 f32 func_150ADA68();
 
 void func_151AA30C(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
-                   f32 arg4, s32 arg5, void *arg6) {
+                   f32 arg4, s32 arg5, BloodDripEffect *arg6) {
     f32 position[3];
     f32 velocity[3];
     struct127 *object;
     s32 reference;
 
-    object = *(void **)((u8 *)arg6 + 0x1C);
+    object = arg6->actor;
     if (object->waterY < arg1) {
         return;
     }
@@ -312,11 +312,11 @@ void func_151AA30C(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
                    reference, (func_150ADA68() * 101.0f) + 101.0f,
                    (func_150ADA20() % 31U) + 0x32,
                    (func_150ADA20() % 101U) + 0x64, 1,
-                   *(u8 *)((u8 *)arg6 + 0xC), *(u8 *)((u8 *)arg6 + 1));
+                   arg6->unk_0C, arg6->link.group);
 }
 typedef struct {
     void *link;
-    s8 active;
+    u8 active;
     u8 pad05[3];
     s32 field08;
     s32 field0C;
@@ -355,14 +355,14 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 void *func_15134DAC(void *, s32);
 
-void *func_151AA48C(u8 *arg0, ActorStateEffect *arg1) {
+void *func_151AA48C(struct127 *arg0, ActorStateEffect *arg1) {
     Game1D6E80SpawnDesc desc;
-    void *result;
+    BloodSprayEffect *result;
     Game1D6E80SpawnLocals link;
 
     link.link = arg1;
     link.active = 1;
-    desc.id = arg0[0x3B];
+    desc.id = arg0->unique_id;
     desc.object = arg0;
     desc.field08 = 0xF;
     desc.field0C = -11.0f;
@@ -387,7 +387,7 @@ void *func_151AA48C(u8 *arg0, ActorStateEffect *arg1) {
     link.field14 = 0.3f;
     result = func_15134DAC(&desc, 0x18);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x80, &link, 0x18);
+        func_10022EC0(result + 1, &link, 0x18);
     }
     return result;
 }
@@ -517,7 +517,7 @@ f32 func_151AAA4C(u8 *arg0) {
     *(u32 *)(state + 0x08) += *(u32 *)(state + 0x0C) * (u32)D_800BE9E4;
     return result;
 }
-void *func_151AA48C(u8 *, ActorStateEffect *);
+void *func_151AA48C(struct127 *, struct ActorStateEffect *);
 s32 func_151AB2C4(s32, struct ActorStateEffect *);
 
 typedef struct Game1D6E80Slot {
@@ -538,7 +538,7 @@ void func_151AAABC(ActorStateEffect *arg0) {
 
         spawn->active = 1;
     } else {
-        slot->effectA = func_151AA48C((u8 *)id, arg0);
+        slot->effectA = func_151AA48C((struct127 *)id, arg0);
     }
     if (slot->effectB != NULL) {
         Game1D6E80SpawnLocals *effect = (Game1D6E80SpawnLocals *)(slot->effectB + 0x58);
@@ -557,21 +557,21 @@ void func_151AAB50(BloodSprayEffect *arg0) {
     func_151352EC(arg0);
 }
 
-void func_151AAB78(u8 *arg0) {
+void func_151AAB78(BloodSprayEffect *arg0) {
     u8 *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x80) + 0x58;
+    temp_v0 = *(u8 **)(arg0 + 1) + 0x58;
     *(s32 *)(temp_v0 + 0x14) = 0;
     func_1513530C(arg0);
 }
-s32 func_151AABA0(void *arg0) {
+s32 func_151AABA0(BloodSprayEffect *arg0) {
     s32 var_v1;
 
     var_v1 = 1;
-    if (*(u8 *)((u8 *)arg0 + 0x84) == 0) {
+    if (((Game1D6E80SpawnLocals *)(arg0 + 1))->active == 0) {
         var_v1 = 0;
     }
-    *(u8 *)((u8 *)arg0 + 0x84) = 0U;
+    ((Game1D6E80SpawnLocals *)(arg0 + 1))->active = 0U;
     return var_v1;
 }
 typedef struct Game1D6E80ImpactPacket {
@@ -825,13 +825,13 @@ s8 func_151AB090(QuadEffect *arg0) {
     return var_a2;
 }
 
-s32 func_151AB180(void *arg0) {
+s32 func_151AB180(QuadEffect *arg0) {
     u8 (*temp_v0)[0x58];
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0xB0);
+    temp_v0 = *(void **)(arg0 + 1);
     *(s32 *)((++temp_v0)[0] + 0x18) = 0;
-    *(void **)((u8 *)arg0 + 0xB0) = 0;
-    *(s32 *)((u8 *)arg0 + 0x18) |= 2;
+    *(void **)(arg0 + 1) = 0;
+    arg0->flags |= 2;
     func_1513F6C0(arg0, 0, 0);
     return 0;
 }
@@ -890,7 +890,7 @@ typedef struct Game1D6E80SpawnPacket {
 
 s32 func_151AB2C4(s32 arg0, ActorStateEffect *arg1) {
     Game1D6E80SpawnPacket packet;
-    void *result;
+    BloodDripEffect *result;
 
     packet.field_00 = arg1;
     packet.field_06 = 0;
@@ -913,7 +913,7 @@ s32 func_151AB2C4(s32 arg0, ActorStateEffect *arg1) {
     packet.field_39 = 1;
     result = func_1513418C(&packet.field_0C, 0xC, 0xFFU, 0);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x58, &packet, 0xC);
+        func_10022EC0(result + 1, &packet, 0xC);
     }
     return (s32)result;
 }
@@ -943,8 +943,17 @@ typedef struct Game1D6E80BurstMotion {
 
 void *func_151303BC(s32, u8, s32);
 
+/* The payload that func_151AB2C4 gives a drop. */
+typedef struct Game1D6E80DropPayload {
+    ActorStateEffect *state;
+    u8 active;
+    u8 unk_05;
+    s16 unk_06;
+    f32 waterY;
+} Game1D6E80DropPayload;
+
 void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
-                  f32 arg4, f32 arg5, void *arg6) {
+                  f32 arg4, f32 arg5, BloodDripEffect *arg6) {
     Game1D6E80Burst burst;
     SpriteEffect *spawned;
     Game1D6E80BurstMotion motion;
@@ -977,7 +986,7 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     burst.duration = 30;
     burst.period = 8;
     burst.z = arg2;
-    motion.sourceScale = *(f32 *)((u8 *)arg6 + 0x60);
+    motion.sourceScale = ((Game1D6E80DropPayload *)(arg6 + 1))->waterY;
     motion.speed = 4.0f;
     motion.damping = 0.25f;
     motion.mode0 = 0;

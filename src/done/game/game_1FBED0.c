@@ -61,7 +61,7 @@ f32 func_150ADA68(void);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
-void *func_151CEAAC(void *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
+void *func_151CEAAC(struct127 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     f32 random;
     struct {
         Game1FBED0Link link;
@@ -77,7 +77,7 @@ void *func_151CEAAC(void *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     locals.spawn.field14 = 3;
     locals.link.owner = arg0;
     if (arg0 != 0) {
-        locals.link.type = *(u8 *)((u8 *)arg0 + 0x3B);
+        locals.link.type = arg0->unique_id;
     } else {
         locals.link.type = 0;
     }

@@ -49,9 +49,9 @@ s32 func_151CD2C0(void *arg0, u8 arg1, s32 arg2) {
     Game1FA770Packet packet;
 
     packet.field_0 = arg0;
-    packet.field_4 = *(s32 *)((u8 *)arg0 + 0x18);
+    packet.field_4 = ((struct178 *)arg0)->unk_18.w;
     packet.field_8 = 0;
-    packet.field_C = (s8) *(s32 *)((u8 *)arg0 + 0x1C);
+    packet.field_C = (s8) ((struct178 *)arg0)->unk_1C.w;
     result = (s32)func_15149130(0x12C, -1, -1, -1, 0, 0x1E, 0x10, (s32) arg1, arg2);
     if (result != 0) {
         func_10022EC0((void *)(result + 0x28), &packet, 0x10);
@@ -109,7 +109,7 @@ void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
 
         if ((id == *arg1) && (state->handle == 0)) {
             state->handle = (void *)func_151CD4C0(state->object, state->field_C, id, arg0->field_C, arg0->field_1);
-            *(s8 *)((u8 *)state->object + 0x14) = 0;
+            ((struct178 *)state->object)->disabled = 0;
         }
     } else if (event == 0x18) {
         if (state->id == *arg1) {
@@ -121,7 +121,7 @@ void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
         }
     } else if ((event == 0x23) && (state->id == *arg1)) {
         state->handle = 0;
-        *(s8 *)((u8 *)state->object + 0x14) = 1;
+        ((struct178 *)state->object)->disabled = 1;
     }
 }
 
@@ -568,20 +568,20 @@ void func_151CE47C(Game1FA770Object *arg0) {
     arg0->flags &= 0xFFFD;
     arg0->flags |= 8;
 }
-void func_151CE49C(void *arg0) {
+void func_151CE49C(TrailEffect *arg0) {
     s32 sp1C;
     u8 *state;
 
-    state = *(u8 **)((u8 *)arg0 + 0x98);
+    state = arg0->data;
     sp1C = *(s32 *)(state + 0x48);
     func_151494E0(&sp1C, 0x23);
     func_151478F4(arg0);
 }
-void func_151CE4DC(void *arg0) {
+void func_151CE4DC(TrailEffect *arg0) {
     s32 sp1C;
     u8 *state;
 
-    state = *(u8 **)((u8 *)arg0 + 0x98);
+    state = arg0->data;
     sp1C = *(s32 *)(state + 0x48);
     func_151494E0(&sp1C, 0x23);
     func_15147928(arg0);

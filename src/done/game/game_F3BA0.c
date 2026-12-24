@@ -55,13 +55,13 @@ s8 func_150C673C(QuadEffect *arg0) {
     return var_a2;
 }
 
-s32 func_150C682C(void *arg0) {
+s32 func_150C682C(QuadEffect *arg0) {
     u8 (*temp_v0)[0x58];
 
-    temp_v0 = *(void **)((u8 *) arg0 + 0xB0);
+    temp_v0 = *(void **)(arg0 + 1);
     *(s32 *)((++temp_v0)[0] + 0x14) = 0;
-    *(void **)((u8 *) arg0 + 0xB0) = 0;
-    *(s32 *)((u8 *) arg0 + 0x18) |= 2;
+    *(void **)(arg0 + 1) = 0;
+    arg0->flags |= 2;
     func_1513F6C0(arg0, 0, 0);
     return 0;
 }
@@ -248,18 +248,18 @@ s32 func_150C6D1C(void *arg0) {
     return var_v1;
 }
 
-void func_150C6D40(u8 *arg0) {
+void func_150C6D40(BloodDripEffect *arg0) {
     u8 *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x58) + 0x58;
+    temp_v0 = *(u8 **)(arg0 + 1) + 0x58;
     *(s32 *)(temp_v0 + 0x18) = 0;
     func_151346EC(arg0);
 }
 
-void func_150C6D68(u8 *arg0) {
+void func_150C6D68(BloodDripEffect *arg0) {
     u8 *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x58) + 0x58;
+    temp_v0 = *(u8 **)(arg0 + 1) + 0x58;
     *(s32 *)(temp_v0 + 0x18) = 0;
     func_1513470C(arg0);
 }

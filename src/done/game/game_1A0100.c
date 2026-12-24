@@ -29,13 +29,13 @@ void func_15172CA8(s32 arg0) {
 }
 void func_15085430(void *, s32, s32);
 
-void func_15172D28(void *arg0, s32 arg1) {
+void func_15172D28(struct127 *arg0, s32 arg1) {
     void *temp_v0;
 
     func_15085430(arg0, arg1, 1);
-    *(u16 *)((u8 *)arg0 + 0x2F8) &= 0xFFEF;
+    arg0->unk2F8 &= 0xFFEF;
     if (D_800BE9B4 == 0) {
-        temp_v0 = *(void **)((u8 *)arg0 + 0x31C);
+        temp_v0 = arg0->extension;
         if (temp_v0 != 0) {
             *(s8 *)((u8 *)temp_v0 + 0x56) = 3;
         }

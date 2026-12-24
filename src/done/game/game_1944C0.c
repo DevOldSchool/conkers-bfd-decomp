@@ -1169,21 +1169,21 @@ void func_1516944C(s32 arg0, s8 *arg1, u8 arg2) {
         }
     }
 }
-void func_151695F0(void *arg0, u8 arg1) {
+void func_151695F0(struct127 *arg0, u8 arg1) {
     struct { void *object; u8 kind; } descriptor;
 
     descriptor.object = arg0;
-    descriptor.kind = *(u8 *)((u8 *)arg0 + 0x3B);
+    descriptor.kind = arg0->unique_id;
     func_15169040((s32) &descriptor, arg1);
 }
 /* Call context: func_1516944C: unique active project prototype */
 void func_1516944C(s32, s8 *, u8);
 
-void func_1516962C(s32 arg0, void *arg1, u8 arg2) {
+void func_1516962C(s32 arg0, struct127 *arg1, u8 arg2) {
     struct { void *object; u8 kind; } descriptor;
 
     descriptor.object = arg1;
-    descriptor.kind = *(u8 *)((u8 *)arg1 + 0x3B);
+    descriptor.kind = arg1->unique_id;
     func_1516944C(arg0, (s8 *) &descriptor, arg2);
 }
 

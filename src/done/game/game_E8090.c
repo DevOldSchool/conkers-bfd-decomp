@@ -41,7 +41,7 @@ s32 func_1518ABD0(void *, void *, u8);
  */
 void *D_80088750 = NULL;
 
-void func_150BABE0(u8 *arg0, u8 arg1, u8 arg2) {
+void func_150BABE0(struct127 *arg0, u8 arg1, u8 arg2) {
     f32 position[3];
     s32 type;
     s32 angle;
@@ -55,10 +55,10 @@ void func_150BABE0(u8 *arg0, u8 arg1, u8 arg2) {
     if (arg0 == NULL) {
         return;
     }
-    if (*(s32 *)arg0 == 0 || *(s32 *)arg0 == 8) {
+    if (arg0->interaction_state == 0 || arg0->interaction_state == 8) {
         return;
     }
-    if (*(s32 *)(arg0 + 0x1D4) == 0) {
+    if ((s32)arg0->jointMatrices == 0) {
         return;
     }
     switch (arg1) {
@@ -69,8 +69,8 @@ void func_150BABE0(u8 *arg0, u8 arg1, u8 arg2) {
         type = 0x1A;
         break;
     }
-    func_15142314((void *)*(s32 *)(arg0 + 0x1D4), type, position);
-    position[1] = *(f32 *)(arg0 + 0x180);
+    func_15142314((void *)(s32)arg0->jointMatrices, type, position);
+    position[1] = arg0->groundY;
     func_15143E94(5, 0x4022);
     func_15165F80(-1, (s32)position[0], (s32)(position[1] + 6.0f),
                  (s32)position[2], 0x19, 0x12, 0, arg2, 1);

@@ -17,6 +17,7 @@ typedef struct GameE1280State {
     f32 x;
     f32 y;
     f32 z;
+    u8 unk_1C;
 } GameE1280State;
 
 void func_1000FC18(s32, s16, s16, s16, s32);
@@ -486,12 +487,12 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *arg1, s16 arg2) {
     return arg1;
 }
 void func_150B5060(TrailEffect *arg0) {
-    void *temp_v0;
+    GameE1280State *temp_v0;
 
     temp_v0 = arg0->data;
     arg0->unk_30 = 0;
     arg0->flags = (u16)(arg0->flags & 0xFFFD);
-    *(u8 *)((u8 *)temp_v0 + 0x1C) = (u8) (*(u8 *)((u8 *)temp_v0 + 0x1C) | 1);
+    temp_v0->unk_1C |= 1;
 }
 f32 func_150ADA68(void);
 

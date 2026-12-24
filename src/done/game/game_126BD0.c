@@ -82,7 +82,7 @@ void func_150F9950(struct127 *arg0, u8 arg1, s32 arg2) {
         if (func_150FF6E0(workspace.vectors[4], workspace.vectors[3],
                           workspace.vectors[2], workspace.vectors[1],
                           workspace.vectors[0], arg0, (s32)lookup) != 0) {
-            func_151D3F14(workspace.vectors[3], arg1, arg2);
+            func_151D3F14((Vec3f *)workspace.vectors[3], arg1, arg2);
             func_151D4408(workspace.vectors[2], workspace.vectors[1],
                           (s32)((f32 (*)[4][4])arg0->jointMatrices)[lookup[2]], arg0,
                           1.0f, arg1, arg2);

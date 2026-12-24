@@ -201,22 +201,33 @@ void func_151A5660(TimedEffect *arg0) {
 
 extern void func_151A5D2C(u16 arg0, void *arg1);
 
-void func_151A5CAC(void *arg0) {
-    u8 *state;
+/* The payload of the timed effect that func_151A5CAC ends. */
+typedef struct Game1D2B10Sound {
+    u8 unk_00[0x14];
+    u16 handle;
+} Game1D2B10Sound;
 
-    state = (u8 *)arg0 + 0x58;
-    if (*(u16 *)((u8 *)arg0 + 0x6C) != 0) {
-        func_151A5D2C(*(u16 *)(state + 0x14), arg0);
+typedef struct Game1D2B10SoundPayload {
+    u8 unk_00[0x30];
+    Game1D2B10Sound sound;
+} Game1D2B10SoundPayload;
+
+void func_151A5CAC(TimedEffect *arg0) {
+    Game1D2B10Sound *state;
+
+    state = &((Game1D2B10SoundPayload *)(arg0 + 1))->sound;
+    if (((Game1D2B10SoundPayload *)(arg0 + 1))->sound.handle != 0) {
+        func_151A5D2C(state->handle, arg0);
     }
     func_1514933C(arg0);
 }
 
-void func_151A5CEC(void *arg0) {
-    u8 *state;
+void func_151A5CEC(TimedEffect *arg0) {
+    Game1D2B10Sound *state;
 
-    state = (u8 *)arg0 + 0x58;
-    if (*(u16 *)((u8 *)arg0 + 0x6C) != 0) {
-        func_151A5D2C(*(u16 *)(state + 0x14), arg0);
+    state = &((Game1D2B10SoundPayload *)(arg0 + 1))->sound;
+    if (((Game1D2B10SoundPayload *)(arg0 + 1))->sound.handle != 0) {
+        func_151A5D2C(state->handle, arg0);
     }
     func_15149368(arg0);
 }
@@ -302,14 +313,14 @@ typedef struct Game1D3420Target {
     s32 value;
 } Game1D3420Target;
 
-void func_151A5F70(u8 *arg0, void *arg1, u8 arg2) {
+void func_151A5F70(TimedEffect *arg0, void *arg1, u8 arg2) {
     Game1D3420Message *msg = arg1;
     s32 i;
     s32 found;
     Game1D3420Target *target;
 
     if (arg2 == 0x35) {
-        target = (Game1D3420Target *)(arg0 + 0x28);
+        target = (Game1D3420Target *)(arg0 + 1);
         i = 0;
         found = 0;
         while (i < msg->count && found == 0) {
@@ -321,7 +332,7 @@ void func_151A5F70(u8 *arg0, void *arg1, u8 arg2) {
         }
         if (found != 0) {
             if (target->object->active == 1) {
-                func_151A6068(target->object, target->argument, target->flags & 1, target->flags & 2, arg0[0xC], arg0[1]);
+                func_151A6068(target->object, target->argument, target->flags & 1, target->flags & 2, arg0->unk_0C, arg0->link.group);
                 target->object->active = 0;
                 target->value = msg->value;
             }
@@ -442,7 +453,7 @@ typedef struct {
     s16 s, t;
     u8 color[3], alpha;
 } Game1D3800Vertex;
-typedef struct {
+typedef struct Game1D3800Owner {
     u8 pad0[0x2C];
     f32 scale, height, x, y, z;
     u8 pad40[0x80];

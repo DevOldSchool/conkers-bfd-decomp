@@ -476,10 +476,10 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
         }
     }
 }
-void func_150B02C0(void *arg0);
+void func_150B02C0(ModelEffect *arg0);
 
-void func_150B02C0(void *arg0) {
-    void **field_170 = (void **)((u8 *)arg0 + 0x170);
+void func_150B02C0(ModelEffect *arg0) {
+    void **field_170 = (void **)(arg0 + 1);
 
     if (*field_170 != 0) {
         func_1516972C((void *)*field_170);

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D6570.c
@@ -25,6 +26,12 @@ typedef struct {
 
 void *func_10022EC0(void *, const void *, u32);
 s32 func_151A8B20(Game1D6570Descriptor *, s16, s32, u8, s32);
+
+/* What func_151A8B20 makes: a timed effect with 0x58 bytes of its own before the payload of the caller. */
+typedef struct Game1D6570SwayEffect {
+    TimedEffect timed;
+    u8 unk_28[0x58];
+} Game1D6570SwayEffect;
 
 void func_151A90C0(s32 arg0, s32 arg1) {
     Game1D6570Descriptor descriptor;
@@ -56,7 +63,7 @@ void func_151A90C0(s32 arg0, s32 arg1) {
     payload[0] = arg1;
     result = func_151A8B20(&descriptor, -1, 1, 0xFF, 0);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x80, payload, 1);
+        func_10022EC0((Game1D6570SwayEffect *)result + 1, payload, 1);
     }
 }
 typedef struct Game1D6570Particle {
@@ -220,6 +227,12 @@ f32 func_150ADA68(void);
 s32 func_1514B8E4(s32, f32 *, s16, s32, s32, f32, f32, f32,
     u8, u8, u8, s32, u8, s16, s16, s32, u8, s32);
 
+/* What func_1514B8E4 makes: a beam with 0x50 bytes of its own before the payload of the caller. */
+typedef struct Game1D6570RisingBeam {
+    BeamEffect beam;
+    u8 unk_110[0x50];
+} Game1D6570RisingBeam;
+
 void func_151A9634(Game1D6570Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 position[2];
     s32 choice;
@@ -255,7 +268,7 @@ void func_151A9634(Game1D6570Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
         0, 0.0f, 1.0f, 1.0f, 0x21, 0x23, 2, kind, flags,
         emitter->field1C, emitter->field1E, 8, arg0->fieldC, arg0->field1);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x160, &payload, 8);
+        func_10022EC0((Game1D6570RisingBeam *)result + 1, &payload, 8);
     }
 }
 f32 func_150ADA68(void);

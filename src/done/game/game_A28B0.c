@@ -1061,11 +1061,11 @@ void func_15077F64(void) {
 void func_15078074(void) {
     f32 temp_fs0;
     s32 var_s0;
-    s32 *var_s1;
+    struct127 *var_s1;
 
     temp_fs0 = (f32) (D_800D1893 * 8);
-    for (var_s0 = 0, var_s1 = (s32 *)D_800CC2D0; var_s0 < 0x19; var_s0++, var_s1 = (s32 *) ((u8 *) var_s1 + 0x32C)) {
-        if ((*var_s1 != 0) && (var_s0 != D_800C3E78) && (func_1505A6F8(D_800D154C, var_s1) < temp_fs0)) {
+    for (var_s0 = 0, var_s1 = D_800CC2D0; var_s0 < 0x19; var_s0++, var_s1 = (var_s1 + 1)) {
+        if ((var_s1->interaction_state != 0) && (var_s0 != D_800C3E78) && (func_1505A6F8(D_800D154C, var_s1) < temp_fs0)) {
             func_15075400((s32) D_800D1890);
             return;
         }
@@ -1416,14 +1416,14 @@ void func_150792FC(void) {
     D_800D154C->unk2F8 = (u16) (D_800D154C->unk2F8 | D_800D1890);
 }
 void func_15079334(void) {
-    u8 *temp_v1;
+    struct127 *temp_v1;
     u32 temp_v0;
 
     temp_v0 = D_800D154C->unkA8;
     if (temp_v0 != 0) {
-        temp_v1 = (u8 *)&D_800CC2D0[temp_v0 & 0x7F];
-        *(s32 *)((u8 *)temp_v1 + 0x218) = 0;
-        *(u8 *)((u8 *)temp_v1 + 0x232) = (u8) D_800D1890;
+        temp_v1 = &D_800CC2D0[temp_v0 & 0x7F];
+        temp_v1->scriptCommand = 0;
+        temp_v1->scriptKey = (u8) D_800D1890;
     }
 }
 /* Raw callee sign-extends arg1 to 16 bits and returns its result in v0. */
@@ -1586,12 +1586,12 @@ u16 func_1505A630(f32, f32, s32);
 
 s32 func_15079A98(s32 arg0) {
     GameSpatialPoint *temp_v0;
-    u8 *temp_v1;
+    struct127 *temp_v1;
 
     temp_v0 = D_800D2104[D_800D154C->spawnIndex];
-    temp_v1 = (u8 *)&D_800CC2D0[arg0];
-    return func_1505A630((f32)temp_v0->x - *(f32 *)(temp_v1 + 0x14),
-                  *(f32 *)(temp_v1 + 0x1C) - (f32)temp_v0->z,
+    temp_v1 = &D_800CC2D0[arg0];
+    return func_1505A630((f32)temp_v0->x - temp_v1->x_position,
+                  temp_v1->z_position - (f32)temp_v0->z,
                   0);
 }
 
@@ -2268,10 +2268,10 @@ void func_1507B7BC(void) {
     D_800D154C->unk223 = 0x11;
 }
 void func_1507B7E8(void) {
-    void *temp_v0;
+    struct127 *temp_v0;
 
-    temp_v0 = (u8 *)&D_800CC2D0[D_800D154C->unk222];
-    if ((*(u8 *)((u8 *)temp_v0 + 0x104) != 0) || (*(u8 *)((u8 *)temp_v0 + 0x1CA) == 0)) {
+    temp_v0 = &D_800CC2D0[D_800D154C->unk222];
+    if ((temp_v0->stunned != 0) || (temp_v0->health == 0)) {
         D_800D1891 ^= 1;
     }
     if (D_800D1891 != 0) {
@@ -2297,9 +2297,9 @@ void func_1507B884(void) {
     }
 }
 void func_1507B8F4(void) {
-    void *temp_v0;
+    struct126 *temp_v0;
 
-    if ((D_800BE616 != 0) && ((D_800D1891 != 0) || ((temp_v0 = (void *)D_800D154C->extension, (temp_v0 != 0)) && (*(u8 *)((u8 *)temp_v0 + 0x84) != 0)))) {
+    if ((D_800BE616 != 0) && ((D_800D1891 != 0) || ((temp_v0 = D_800D154C->extension, (temp_v0 != 0)) && (temp_v0->computerControlled != 0)))) {
         func_15075400((s32) D_800D1890);
     }
 }

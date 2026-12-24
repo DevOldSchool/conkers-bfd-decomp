@@ -534,13 +534,13 @@ void func_1507490C(void);
 void func_1504BAF0(struct127 *arg0) {
     s16 temp_v0;
     u8 temp_v0_2;
-    u8 *temp_v1;
+    struct127 *temp_v1;
 
     temp_v0 = (s16)(arg0->carriedActor - 0x64);
     if (temp_v0 >= 0) {
-        temp_v1 = (u8 *)&D_800CC2D0[temp_v0];
-        if ((*(u8 *)(temp_v1 + 0x13D) >= 0x64) &&
-            ((temp_v0_2 = *(u8 *)(temp_v1 + 4), temp_v0_2 == 0xA8) || (temp_v0_2 == 0xA9))) {
+        temp_v1 = &D_800CC2D0[temp_v0];
+        if ((temp_v1->carrierActor >= 0x64) &&
+            ((temp_v0_2 = temp_v1->id, temp_v0_2 == 0xA8) || (temp_v0_2 == 0xA9))) {
             D_800D1580 = 3;
             func_1507490C();
         }
@@ -734,11 +734,11 @@ void func_1504BE2C(Game77BE0State *arg0, u16 *arg1, f32 *arg2, s8 *arg3) {
 void func_1507F640(void);
 
 s32 func_1504C078(void) {
-    void *temp_v0;
+    struct126 *temp_v0;
 
-    temp_v0 = (void *)D_800D154C->extension;
-    if (*(u8 *)((u8 *)temp_v0 + 0x58) != 1) {
-        *(s8 *)((u8 *)temp_v0 + 0x59) = 0;
+    temp_v0 = D_800D154C->extension;
+    if (temp_v0->unk58 != 1) {
+        temp_v0->unk59 = 0;
         func_1507F640();
     }
     return 0x3E7;

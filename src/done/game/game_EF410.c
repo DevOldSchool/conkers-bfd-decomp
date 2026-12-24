@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_EF410.c
@@ -366,7 +367,7 @@ void func_150C2804(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 arg5) {
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 
 void func_150C2898(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   f32 arg5, void *arg6) {
+                   f32 arg5, BloodTrailEffect *arg6) {
     f32 sp6C[3];
     f32 sp60[3];
     f32 temp_fv1;
@@ -389,8 +390,8 @@ void func_150C2898(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     func_151D9014(sp6C, sp60, 6, (sp4C * D_800A028C) + D_800A0290,
                    (sp50 & 0xF) + 0x19, (sp54 % 101U) + 0x9B,
                    (random_float * 119.0f) + 129.0f, 0, 1.0f, 1.0f,
-                   1, 0, 1, 0, *(u8 *)((u8 *)arg6 + 0xC),
-                   *(u8 *)((u8 *)arg6 + 1));
+                   1, 0, 1, 0, arg6->unk_0C,
+                   arg6->link.group);
 }
 typedef struct GameEF410Particle {
     f32 position[3];

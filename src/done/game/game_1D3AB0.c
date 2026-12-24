@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D3AB0.c
@@ -107,12 +108,24 @@ s32 func_151A6600(u8 *arg0) {
 void func_1000FD38(void *, void *, s32, void *);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
-void func_151A6AB8(void *arg0) {
+/* The payload of the beam that func_151A6AB8 ends, with its trigger and the effect that goes with it. */
+typedef struct Game1D3AB0Trigger {
+    u8 unk_00[0x14];
+    u8 ended;
+} Game1D3AB0Trigger;
+
+typedef struct Game1D3AB0Payload {
+    Game1D3AB0Trigger *trigger;
+    u8 unk_04[0xC];
+    void *effect;
+} Game1D3AB0Payload;
+
+void func_151A6AB8(BeamEffect *arg0) {
     void *temp_a0;
 
-    *(s8 *)(*(u8 **)((u8 *)arg0 + 0x110) + 0x14) = 1;
-    func_1000FD38(D_1000EF40, *(void **)((u8 *)arg0 + 0x110), 0, arg0);
-    temp_a0 = *(void **)((u8 *)arg0 + 0x120);
+    ((Game1D3AB0Payload *)(arg0 + 1))->trigger->ended = 1;
+    func_1000FD38(D_1000EF40, ((Game1D3AB0Payload *)(arg0 + 1))->trigger, 0, arg0);
+    temp_a0 = ((Game1D3AB0Payload *)(arg0 + 1))->effect;
     if (temp_a0 != 0) {
         func_1516972C(temp_a0);
     }

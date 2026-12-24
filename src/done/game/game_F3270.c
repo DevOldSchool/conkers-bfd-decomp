@@ -25,12 +25,12 @@ typedef struct {
 } GameF3270Timer;
 
 void func_150C5DC0(ActorStateEffect *arg0) {
-    if (*(s32 *)((u8 *)arg0 + 0x58) != 0) {
-        GameF3270Timer *timer = (GameF3270Timer *)(*(u8 **)((u8 *)arg0 + 0x58) + 0xB0);
+    if (*(s32 *)(arg0 + 1) != 0) {
+        GameF3270Timer *timer = (GameF3270Timer *)(*(u8 **)(arg0 + 1) + 0xB0);
 
         timer->unk4 = 1;
     } else {
-        *(s32 *)((u8 *)arg0 + 0x58) = func_150C6460(arg0);
+        *(s32 *)(arg0 + 1) = func_150C6460(arg0);
     }
 }
 f32 func_150ADA68();                                /* extern */
@@ -260,18 +260,18 @@ s32 func_150C63EC(void *arg0) {
     return var_v1;
 }
 
-void func_150C6410(u8 *arg0) {
+void func_150C6410(BloodDripEffect *arg0) {
     u8 *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x58) + 0x58;
+    temp_v0 = *(u8 **)(arg0 + 1) + 0x58;
     *(s32 *)(temp_v0 + 4) = 0;
     func_151346EC(arg0);
 }
 
-void func_150C6438(u8 *arg0) {
+void func_150C6438(BloodDripEffect *arg0) {
     u8 *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x58) + 0x58;
+    temp_v0 = *(u8 **)(arg0 + 1) + 0x58;
     *(s32 *)(temp_v0 + 4) = 0;
     func_1513470C(arg0);
 }

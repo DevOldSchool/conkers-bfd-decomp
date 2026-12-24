@@ -230,11 +230,16 @@ typedef struct Game12F400LinkedState {
     Game12F400DeepState *deep;
 } Game12F400LinkedState;
 
-typedef struct Game12F400ControlState {
-    u8 pad0[0x110];
+typedef struct Game12F400ControlPayload {
     Game12F400LinkedState *linked;
-    u8 pad114[0x1E];
+    u8 unk_04[0x1E];
     u8 selector;
+} Game12F400ControlPayload;
+
+/* The beam that a flare or a sprite belongs to. */
+typedef struct Game12F400ControlState {
+    BeamEffect beam;
+    Game12F400ControlPayload payload;
 } Game12F400ControlState;
 
 typedef struct Game12F400State {
@@ -244,12 +249,12 @@ typedef struct Game12F400State {
 } Game12F400State;
 
 s32 func_1510281C(Game12F400State *arg0, s16 arg1) {
-    Game12F400LinkedState **temp_v0;
+    Game12F400ControlPayload *temp_v0;
     Game12F400LinkedState *temp_v1;
 
-    temp_v0 = (Game12F400LinkedState **)((u8 (*)[1])arg0->control)[0x110];
-    if (arg1 == *(u8 *)((u8 *)temp_v0 + 0x22)) {
-        temp_v1 = *temp_v0;
+    temp_v0 = &arg0->control->payload;
+    if (arg1 == temp_v0->selector) {
+        temp_v1 = temp_v0->linked;
         if ((temp_v1 == 0) || (temp_v1->deep->active != 0)) {
             return 0;
         }
@@ -273,12 +278,12 @@ typedef struct Game12F400WideState {
 } Game12F400WideState;
 
 s32 func_151028AC(Game12F400WideState *arg0, s16 arg1) {
-    Game12F400LinkedState **temp_v0;
+    Game12F400ControlPayload *temp_v0;
     Game12F400LinkedState *temp_v1;
 
-    temp_v0 = (Game12F400LinkedState **)((u8 (*)[1])arg0->control)[0x110];
-    if (arg1 == *(u8 *)((u8 *)temp_v0 + 0x22)) {
-        temp_v1 = *temp_v0;
+    temp_v0 = &arg0->control->payload;
+    if (arg1 == temp_v0->selector) {
+        temp_v1 = temp_v0->linked;
         if ((temp_v1 == 0) || (temp_v1->deep->active != 0)) {
             return 0;
         }

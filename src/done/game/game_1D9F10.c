@@ -24,7 +24,7 @@ typedef struct Game1D9F10Record {
     f32 field28;
 } Game1D9F10Record;
 
-s32 func_151ACB38(void *, s8 *);
+s32 func_151ACB38(struct127 *, s8 *);
 
 Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
     Game1D9F10Record *record;
@@ -48,11 +48,11 @@ Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
     *(s32 *)((u8 *)record + 0x14) = 0;
     return record;
 }
-s32 func_151ACB38(void *arg0, s8 *arg1) {
+s32 func_151ACB38(struct127 *arg0, s8 *arg1) {
     u8 result;
 
     result = 0;
-    if (*(u8 *)((u8 *)arg0 + 0x3B) == 1) {
+    if (arg0->unique_id == 1) {
         *(u8 *)arg1 = 1;
         result = 1;
     }
@@ -124,7 +124,7 @@ typedef struct {
     u8 frame;
 } Game1D9F10NestedState;
 
-typedef struct {
+typedef struct Game1D9F10Actor {
     u8 pad0[0x14];
     f32 x, y, z;
     u8 pad20[0x1C];
@@ -518,12 +518,12 @@ Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
     }
     return gdl;
 }
-typedef struct {
+typedef struct Game1D9F10Event {
     u8 pad0[0x1B];
     u8 type;
 } Game1D9F10Event;
 
-s32 func_151ACB38(void *, s8 *);
+s32 func_151ACB38(struct127 *, s8 *);
 void func_151AE0E4(void *, u8);
 void func_151AE264(void *);
 
@@ -532,7 +532,7 @@ void func_151AE06C(Game1D9F10Actor *arg0, Game1D9F10Event *arg1) {
     u8 type;
     s32 active_type;
 
-    if (func_151ACB38(arg0, &matched) != 0) {
+    if (func_151ACB38((struct127 *)arg0, &matched) != 0) {
         type = arg1->type;
         active_type = arg0->nested->active_type;
         if (active_type == 0) {

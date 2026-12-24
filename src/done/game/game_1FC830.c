@@ -411,38 +411,41 @@ void func_151D0024(struct127 *arg0) {
 }
 void *func_10022EC0(void *, const void *, u32);
 
-void func_151D0058(void *arg0, u8 arg1, u8 arg2, s32 arg3) {
-    struct {
-        void *object;
-        u8 object_type;
-        u8 pad_5;
-        u16 field_6;
-        f32 value;
-        u8 random;
-        u8 type;
-        u8 pad_E[2];
-        u32 pad_10;
-    } packet;
+/* The payload of the effect that lasts as long as the actor's animation. */
+typedef struct Game1FC830AnimationPayload {
+    struct127 *object;
+    u8 object_type;
+    u8 pad_5;
+    u16 field_6;
+    f32 value;
+    u8 random;
+    u8 type;
+    u8 pad_E[2];
+    u32 pad_10;
+} Game1FC830AnimationPayload;
+
+void func_151D0058(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
+    Game1FC830AnimationPayload packet;
     TimedEffect *result;
 
     packet.object = arg0;
-    packet.object_type = *(u8 *)((u8 *)arg0 + 0x3B);
-    packet.value = (*(f32 *)((u8 *)arg0 + 0x150) +
-                    *(f32 *)((u8 *)arg0 + 0x14C)) * 0.5f;
+    packet.object_type = arg0->unique_id;
+    packet.value = (arg0->xz_scale +
+                    arg0->y_scale) * 0.5f;
     packet.type = (u8)arg1;
     packet.random = (func_150ADA20() % 56U) + 0xC8;
-    packet.field_6 = *(u16 *)((u8 *)arg0 + 0x84);
+    packet.field_6 = arg0->animationId.uh;
     result = func_15149130(0x12C, -1, 0x61, 4, 0, 0x31, 0x10, arg2, arg3);
     if (result != 0) {
         func_10022EC0(result + 1, &packet, 0x10);
     }
 }
-void func_151D0128(u8 *arg0) {
+void func_151D0128(TimedEffect *arg0) {
     struct127 *temp_v0;
 
-    temp_v0 = *(struct127 **)(arg0 + 0x28);
-    if (temp_v0->animationId.uh != *(u16 *)(arg0 + 0x2E)) {
-        *(s16 *)(arg0 + 0xE) = -1;
+    temp_v0 = ((Game1FC830AnimationPayload *)(arg0 + 1))->object;
+    if (((Game1FC830AnimationPayload *)(arg0 + 1))->field_6 != temp_v0->animationId.uh) {
+        arg0->timer = -1;
     }
 }
 f32 sqrtf(f32);
@@ -873,8 +876,8 @@ void func_151D09A8(Game1FC830RibbonTarget *arg0, u8 arg1, s32 arg2) {
         }
     }
 }
-void func_151D0ED8(void *arg0) {
-    void **field_A8 = (void **)((u8 *)arg0 + 0xA8);
+void func_151D0ED8(SpriteEffect *arg0) {
+    void **field_A8 = (void **)(arg0 + 1);
 
     if (*field_A8 != 0) {
         func_1516972C((void *)*field_A8);

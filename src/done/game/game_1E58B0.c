@@ -169,7 +169,7 @@ s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,
 f32 func_150ADA68(void);
 
 void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   f32 arg5, void *arg6) {
+                   f32 arg5, BloodTrailEffect *arg6) {
     f32 position[3];
     f32 velocity[3];
     f32 zero[3];
@@ -203,7 +203,7 @@ void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    (randomScale1 * 55.0f) + 75.0f,
                    (random0 % 26U) + 0x19, (random1 % 101U) + 0x64,
                    0xA, 0x19, 0, -1, 0, 0, 0,
-                   *(u8 *)((u8 *)arg6 + 0xC), *(u8 *)((u8 *)arg6 + 1));
+                   arg6->unk_0C, arg6->link.group);
 }
 typedef struct Game1E58B0ActorDescriptor {
     s32 field00;

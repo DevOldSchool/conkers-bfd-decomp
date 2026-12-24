@@ -106,7 +106,7 @@ void func_150FED30(f32 *arg0, s32 arg1, s32 arg2) {
                      0x63, 1, 1, 1, 0, 1, 0, kind, 0.0f, 0xFF,
                      directionSign, 0, *(u8 *)((u8 *)&arg1 + 3), arg2);
         if (valid != 0) {
-            func_151D3F14(position, *(u8 *)((u8 *)&arg1 + 3), arg2);
+            func_151D3F14((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), arg2);
             func_151D4408(hit, normal,
                 (s32)((Game12C1E0EmissionOwner *)arg0)->resource1D4[*(u8 *)(lookup + 2)], arg0, 1.0f, *(u8 *)((u8 *)&arg1 + 3), arg2);
             func_150FF474(position, points, *(u8 *)((u8 *)&arg1 + 3), arg2);
@@ -180,7 +180,7 @@ void func_150FF084(struct127 *arg0, s32 arg1, s32 arg2) {
                         0x1A, 1, ((u32)func_150ADA20() % 5U) + 0x327, 0,
                         *(u8 *)((u8 *)&arg1 + 3), arg2);
         if (valid != 0) {
-            func_151D3F14(position, *(u8 *)((u8 *)&arg1 + 3), arg2);
+            func_151D3F14((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), arg2);
             func_151D4408(hit, normal,
                             (s32)((f32 (*)[4][4])arg0->jointMatrices)[*(u8 *)(lookup + 2)],
                             arg0, 1.0f, *(u8 *)((u8 *)&arg1 + 3), arg2);

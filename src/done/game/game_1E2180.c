@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E2180.c
@@ -37,7 +38,7 @@ s32 func_15134070(void *);
 void *func_10022EC0(void *, const void *, u32);
 
 void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 arg2) {
-    void *result;
+    BloodDripEffect *result;
     Game1E2180EffectPacket packet;
     s8 flag[1];
     s32 classification;
@@ -52,7 +53,7 @@ void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 arg2) {
     if (D_800A3FD8[classification].variant == 2) {
         return 0;
     }
-    func_1516962C(0x28, arg0, 0x16);
+    func_1516962C(0x28, (struct127 *)arg0, 0x16);
     packet.field0 = 0;
     packet.field4 = 0;
     packet.field8 = arg0->field3B;
@@ -75,19 +76,19 @@ void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 arg2) {
     }
     result = func_1513418C(&packet, 1, arg1, arg2);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x58, flag, 1);
+        func_10022EC0(result + 1, flag, 1);
     }
     return result;
 }
 void func_151B4EA4(f32 *, f32, f32, f32, s32, s32);
 
-void func_151B4E4C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, void *arg6) {
+void func_151B4E4C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, BloodDripEffect *arg6) {
     f32 sp24[3];
 
     sp24[0] = arg0;
     sp24[1] = arg1;
     sp24[2] = arg2;
-    func_151B4EA4(sp24, arg3, arg4, arg5, *(u8 *)((u8 *)arg6 + 0x58), *(u8 *)((u8 *)arg6 + 0xC));
+    func_151B4EA4(sp24, arg3, arg4, arg5, *(u8 *)(arg6 + 1), arg6->unk_0C);
 }
 f32 func_150ADA68(void);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8,

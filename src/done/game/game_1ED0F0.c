@@ -50,7 +50,7 @@ void func_151BFC40(ParticleSpreadConfig *config, f32 *spread) {
     config->callbackIndex = ((D_80082FA0 >= 2) || (D_8008FD8C >= 8)) ? -1 : 0;
 }
 void func_151BFC40(ParticleSpreadConfig *, f32 *);
-void func_151C0418(void *, u8, s32);
+void func_151C0418(Vec3f *, u8, s32);
 void func_1514FB98(ParticleEmitter *, u8, s32);
 
 void func_151BFDA0(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 arg4) {
@@ -226,7 +226,7 @@ void func_151C0360(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
                   1, 1, 0, 0, 0, (s32)arg2, 0);
 }
 
-void func_151C0418(void *arg0, u8 arg1, s32 arg2) {
+void func_151C0418(Vec3f *arg0, u8 arg1, s32 arg2) {
     LightSettings particle;
     Vec3i position;
 
@@ -234,9 +234,9 @@ void func_151C0418(void *arg0, u8 arg1, s32 arg2) {
     particle.updateCallback = -1;
     particle.timer = (func_150ADA20() % 11U) + 0x14;
     particle.callbackSet = 0;
-    position.x = (s32)*(f32 *)((u8 *)arg0 + 0);
-    position.y = (s32)*(f32 *)((u8 *)arg0 + 4);
-    position.z = (s32)*(f32 *)((u8 *)arg0 + 8);
+    position.x = (s32)arg0->x;
+    position.y = (s32)arg0->y;
+    position.z = (s32)arg0->z;
     func_151602C0(&particle, &position.x,
                    (func_150ADA20(arg0) % 121U) + 0x3C,
                    0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, arg2);
@@ -270,7 +270,7 @@ typedef struct {
     u16 values[9];
 } Game1ED0F0Surface;
 
-typedef struct {
+typedef struct Game1ED0F0Trace {
     s32 field00;
     f32 distance;
     Vec3f position;
@@ -288,7 +288,7 @@ typedef struct {
     s32 field60;
 } Game1ED0F0Trace;
 
-typedef struct {
+typedef struct Game1ED0F0TraceHit {
     f32 height;
     Game1ED0F0Surface surface;
     u8 pad16[2];
@@ -298,7 +298,7 @@ typedef struct {
     void *hit;
 } Game1ED0F0TraceHit;
 
-typedef struct {
+typedef struct Game1ED0F0Query {
     s32 flags;
     void *owner;
     void *partner;
@@ -344,7 +344,7 @@ typedef struct {
     u8 unk23D;
 } Game1ED0F0Mount;
 
-typedef struct {
+typedef struct Game1ED0F0Object {
     u8 pad0[4];
     u8 type;
     u8 pad5[0xF];
@@ -396,7 +396,7 @@ void *func_151B8668(s32, u8, s32);
 void func_15145EA4(f32 **, f32 **, s32, s32);
 void *func_15102B38(void *, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void func_15103254(s32, s32, f32, Vec3f *, s32, u8, s32);
-void func_151C1860(void *arg0, u8 arg1, s32 arg2);
+void func_151C1860(Vec3f *arg0, u8 arg1, s32 arg2);
 
 void func_151C0698(Game1ED0F0Object *arg0, Game1ED0F0Object *arg1, Game1ED0F0Query *arg2,
                    u8 arg3, u8 arg4, s32 arg5) {
@@ -715,8 +715,8 @@ void func_1000FD38(s32 (*)(void *, s32, s32 *, s32, s32, s32, s16 *), s32, s32);
 
 typedef struct { u8 pad0[0x110]; s32 unk110; } Game1ED0F0Obj88;
 typedef struct { u8 pad0[0x80]; void *unk80; void *unk84; Game1ED0F0Obj88 *unk88; void *unk8C; } Game1ED0F0Sub170;
-void func_151C1570(void *arg0) {
-    Game1ED0F0Sub170 *sub = (Game1ED0F0Sub170 *)((u8 *)arg0 + 0x170);
+void func_151C1570(ModelEffect *arg0) {
+    Game1ED0F0Sub170 *sub = (Game1ED0F0Sub170 *)(arg0 + 1);
 
     if (sub->unk80 != NULL) {
         func_1516972C(sub->unk80);
@@ -734,7 +734,7 @@ void func_151C1570(void *arg0) {
     }
     func_1000FD38(func_151C110C, (s32)arg0, 0);
 }
-void func_151C1570(void *arg0);
+void func_151C1570(ModelEffect *arg0);
 
 void func_151C15FC(void *arg0) {
     func_151C1570(arg0);
@@ -806,7 +806,7 @@ void func_151C1814(u8 *arg0, u8 *arg1, u8 arg2) {
         }
     }
 }
-void func_151C1860(void *arg0, u8 arg1, s32 arg2) {
+void func_151C1860(Vec3f *arg0, u8 arg1, s32 arg2) {
     LightSettings particle;
     Vec3i position;
 
@@ -814,9 +814,9 @@ void func_151C1860(void *arg0, u8 arg1, s32 arg2) {
     particle.updateCallback = -1;
     particle.timer = (func_150ADA20() % 5U) + 5;
     particle.callbackSet = 0;
-    position.x = (s32)*(f32 *)((u8 *)arg0 + 0);
-    position.y = (s32)*(f32 *)((u8 *)arg0 + 4);
-    position.z = (s32)*(f32 *)((u8 *)arg0 + 8);
+    position.x = (s32)arg0->x;
+    position.y = (s32)arg0->y;
+    position.z = (s32)arg0->z;
     func_151602C0(&particle, &position.x,
                    (func_150ADA20(arg0) % 11U) + 5,
                    0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, arg2);

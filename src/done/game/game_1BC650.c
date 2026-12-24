@@ -205,13 +205,28 @@ s32 func_1518F5D0(struct127 *arg0, s32 arg1, s16 arg2, s8 arg3,
 }
 extern void func_1518F8E0(void *arg0);
 
-s32 func_1518F7C4(ParticleListEffect *arg0) {
-    f32 *p = (f32 *)(arg0 + 1);
+/* What follows the list in an emitter of particles: how many are due, and what each gets. */
+typedef struct Game1BC650EmitterPayload {
+    f32 due;
+    f32 rate;
+    f32 rateRange;
+    f32 unk_0C;
+    f32 unk_10;
+    f32 unk_14;
+    f32 unk_18;
+    f32 unk_1C;
+    f32 unk_20;
+    u8 unk_24[0x34];
+    s8 callback;            // row of D_8008D67C, -1 for none
+} Game1BC650EmitterPayload;
 
-    p[0] += (p[1] + (func_150ADA68() * p[2])) * D_800BE9A4;
+s32 func_1518F7C4(ParticleListEffect *arg0) {
+    Game1BC650EmitterPayload *p = (Game1BC650EmitterPayload *)(arg0 + 1);
+
+    p->due += (p->rate + (func_150ADA68() * p->rateRange)) * D_800BE9A4;
     func_1518F8E0(arg0);
-    if (((s8 *)p)[0x58] != -1) {
-        return D_8008D67C[((s8 *)p)[0x58]](arg0);
+    if (p->callback != -1) {
+        return D_8008D67C[p->callback](arg0);
     }
     return 1;
 }
@@ -302,31 +317,21 @@ void func_1518F8E0(void *arg0) {
 
 extern void func_1514BE20(s32 arg0);
 
-s32 func_1518FC04(void *arg0, void *arg1) {
-    struct {
-        u8 pad0[0x2C];
-        s32 *field2C;
-    } *temp_a2;
-    void *temp_a0;
+s32 func_1518FC04(ListedParticleEffect *arg0, void *arg1) {
+    BeamEffect *effect;
 
-    temp_a2 = arg0;
-    temp_a0 = temp_a2->field2C;
-    *(Vec3f *)((u8 *)temp_a0 + 0x34) = *(Vec3f *)arg1;
-    func_1514BE20((s32) temp_a0);
+    effect = arg0->effect;
+    effect->position = *(Vec3f *)arg1;
+    func_1514BE20((s32) effect);
     return 1;
 }
 
-s32 func_1518FC44(void *arg0, void *arg1) {
-    struct {
-        u8 pad0[0x2C];
-        s32 *field2C;
-    } *temp_a2;
-    void *temp_a0;
+s32 func_1518FC44(ListedParticleEffect *arg0, void *arg1) {
+    BeamEffect *effect;
 
-    temp_a2 = arg0;
-    temp_a0 = temp_a2->field2C;
-    *(Vec3f *)((u8 *)temp_a0 + 0x34) = *(Vec3f *)arg1;
-    func_1514BF50(temp_a0);
+    effect = arg0->effect;
+    effect->position = *(Vec3f *)arg1;
+    func_1514BF50(effect);
     return 1;
 }
 typedef struct Game1BC650EmitterParams {

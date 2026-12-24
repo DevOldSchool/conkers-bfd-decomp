@@ -697,7 +697,7 @@ void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 void func_15151D6C(void *, void *, void *, u32, u8, s32);
 void func_15055A2C(s32, f32, f32, f32, s32);
 s32 func_15144E80(void *, void *, void *, void *);
-void func_151BBEE4(void *, u8, s32);
+void func_151BBEE4(Vec3f *, u8, s32);
 void func_151BBFBC(s32, s32, u8, s32);
 void func_151C0644(void *, u8, s32);
 
@@ -719,7 +719,7 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         func_151C05A4(arg1, arg3, arg4);
         func_151C05F0(arg1, arg3, arg4);
         func_151C04F8(arg1, arg3, arg4);
-        func_151BBEE4(arg1, arg3, arg4);
+        func_151BBEE4((Vec3f *)arg1, arg3, arg4);
         if (func_150AC9C0(arg1[0], arg1[1], arg1[2], delta.x, delta.y, delta.z, NULL, surface.values,
                           &hit.x, &hit.y, &hit.z, NULL, &id, NULL, 0.0f) != 0) {
             if (func_15145C90(id) != 0) {
@@ -797,7 +797,7 @@ void func_15055A2C(s32, f32, f32, f32, s32);
 s32 func_15144E80(void *, void *, void *, void *);
 void func_1514FCE8(s16 *, u8, s32);
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
-void func_151BBEE4(void *, u8, s32);
+void func_151BBEE4(Vec3f *, u8, s32);
 void func_151BBFBC(s32, s32, u8, s32);
 void func_151C0644(void *, u8, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
@@ -909,7 +909,7 @@ typedef struct Game1EB6C0Choices {
 const Game1EB6C0Choices D_800AA7A8 = { { 96, 97, 98, 99 } };
 
 
-void func_151BBEE4(void *arg0, u8 arg1, s32 arg2) {
+void func_151BBEE4(Vec3f *arg0, u8 arg1, s32 arg2) {
     LightSettings descriptor;
     s32 position[3];
 
@@ -917,9 +917,9 @@ void func_151BBEE4(void *arg0, u8 arg1, s32 arg2) {
     descriptor.updateCallback = -1;
     descriptor.timer = (func_150ADA20() & 0xF) + 5;
     descriptor.callbackSet = 0;
-    position[0] = (s32)*(f32 *)arg0;
-    position[1] = (s32)*(f32 *)((u8 *)arg0 + 4);
-    position[2] = (s32)*(f32 *)((u8 *)arg0 + 8);
+    position[0] = (s32)arg0->x;
+    position[1] = (s32)arg0->y;
+    position[2] = (s32)arg0->z;
     func_151602C0(&descriptor, position,
                   (func_150ADA20() % 21U) + 0x1E,
                   0xFF, 0x61, 0x36, 0xFF, 0, 0, arg1, arg2);
@@ -991,9 +991,15 @@ typedef struct Game1E73B0Track {
 
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
+/* The payload of a light with its owner after the 0x10 bytes that the light callback uses. */
+typedef struct Game1E73B0GlowPayload {
+    u8 unk_00[0x10];
+    Game1E73B0Link link;
+} Game1E73B0GlowPayload;
+
 void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
     if (D_80082FA0 < 2 && D_8008FD8C < 5) {
-        void *spark_result;
+        BloodTrailEffect *spark_result;
         Game1E73B0Spark spark;
         Game1E73B0Link sparkLink;
 
@@ -1011,7 +1017,7 @@ void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
         sparkLink.id = arg0->id;
         spark_result = func_15134908(&spark, 8, arg1, arg2);
         if (spark_result != NULL) {
-            func_10022EC0((u8 *)spark_result + 0x40, &sparkLink, 8);
+            func_10022EC0(spark_result + 1, &sparkLink, 8);
         }
     }
     {
@@ -1041,7 +1047,7 @@ void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
         track.field1C = -16384.0f;
         track_result = func_15147A80(&spawn, (void *)0x28, 0x14, 0xA, 0xA, 0xA, 0, 0, 0, arg1, arg2);
         if (track_result != NULL) {
-            func_10022EC0(*(void **)((u8 *)track_result + 0x98), &track, 0x24);
+            func_10022EC0(track_result->data, &track, 0x24);
         }
         glowLink.owner = arg0;
         glowLink.id = arg0->id;
@@ -1051,7 +1057,7 @@ void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
         glow.settings.callbackSet = 0x1F;
         glow_result = func_15163414(&glow.settings, &arg0->x, &arg0->y, &arg0->z, 0, 0, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 8, arg1, arg2);
         if (glow_result != 0) {
-            func_10022EC0((u8 *)(glow_result + 1) + 0x10, &glowLink, 8);
+            func_10022EC0(&((Game1E73B0GlowPayload *)(glow_result + 1))->link, &glowLink, 8);
         }
     }
 }
