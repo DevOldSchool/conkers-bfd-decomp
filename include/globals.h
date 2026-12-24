@@ -990,7 +990,7 @@ extern u8 D_80042A90;
 extern u8 D_80044B20[];
 extern f32 D_80082FA8[5];
 extern void (*D_800840FC[])(s32, s32, s32, s32);
-extern u8 *D_8008422C[];
+extern const u8 *D_80084230[51];
 extern u8 D_80085CC4;
 extern s32 D_80086000;
 extern void (*D_80086004[2])(void *);

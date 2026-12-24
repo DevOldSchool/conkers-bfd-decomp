@@ -56,7 +56,7 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `D_8008ED80` | `Game1BA670Emitter[24]` | 0x540 | pointers enter it past its start |
 | `D_8008F728`, `D_8008F730`, `D_8008F734`, `D_8008F73C`, `D_8008F748`, `D_8008F74C` | `u8[7]`, `u8[1]`, `u8[6]`, `u8[10]`, `u8[2]`, `u8[1]` | 0x7, 0x1, 0x6, 0xA, 0x2, 0x1 | padding follows each |
 | `D_8009A42C` | `Game83300Rule[157]` | 0x274 | `D_80086AA0` points into it |
-| `D_80084230` | `const u8 *[51]` | 0xCC | no code names it by its own address; `game_58F80` indexes it from the word before it |
+| `D_80084230` | `const u8 *[51]` | 0xCC | the code addresses the word before it, so the disassembly has no symbol at its start |
 | `D_80097B70` to `D_80097C70` (51 symbols) | `u8[3]` (38), `u8[5]` (10), `u8[7]` (2), `u8[11]` (1) | 0x3, 0x5, 0x7, 0xB | padding follows each |
 | `D_8009CDD0`, `D_8009CDD8`, `D_8009CDE0`, `D_8009CDE8`, `D_8009CDEC`, `D_8009D910` | `u8[7]`, `u8[6]`, `u8[6]`, `u8[2]`, `u8[3]`, `u8[5]` | 0x7, 0x6, 0x6, 0x2, 0x3, 0x5 | padding follows each |
 | `D_800A2248` | `u8[7]` | 0x7 | one padding byte follows |
@@ -127,7 +127,7 @@ relocation.
 | `game_data_800A5E60.c` | `0x800A5E60`-`0x800A5FD4` (placed to `0x800A5FE0`) | 372 | `game_179F30`, `game_50D80` | 22 rows of action numbers, two action lists of 22 and 28, 28 effect kind records |
 | `game_data_800A6080.c` | `0x800A6080`-`0x800A6200` | 384 | display lists of `game_185560` | 24 vertices in five arrays |
 | `game_data_8009A220.c` | `0x8009A220`-`0x8009A324` | 260 | `game_75E60`, `game_16EE20`, `game_D4450` | a quarter wave of 65 `f32` |
-| `game_data_80097B70.c` | `.rodata 0x80097B70`-`0x80097C74`, `.data 0x80084230`-`0x800842FC` | 260 + 204 | `game_58F80` | 51 joint remap lists of byte pairs, 51 pointers to them |
+| `game_data_80097B70.c` | `.rodata 0x80097B70`-`0x80097C74`, `.data 0x80084230`-`0x800842FC` | 260 + 204 | `game_58F80` | 51 joint remap lists of byte pairs and 51 pointers to them. The count: the pointers end where the next object starts (the word after them is zero, then the vertices at `0x80084300`), the largest `jointTable` among the 186 models is 51, and the reader indexes from 1. `D_8008422C` was the zero word before the list and is no longer named by code |
 | `game_data_8009A42C.c` | `.rodata 0x8009A42C`-`0x8009B498`, `.data 0x80086AA0`-`0x80086B80` | 4,204 + 224 | `game_83300` | 157 hit rules, 56 rule counts, move sets of 20 and 68 moves, 56 rule set pointers |
 | `game_data_8009CDD0.c` | `0x8009CDD0`-`0x8009D915` (placed to `0x8009D918`) | 2,885 | `game_AEB40`, `game_5D2C0`, `game_981E0`, `game_58F80`, `game_AB760` | five model index lists, 178 sixteen-byte entries behind 175 lists, five list numbers |
 | `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
@@ -287,11 +287,18 @@ into data that `game_1861B0` reads from `0x800A6200`. `game_186080` and
 
 `game_data_80097B70.c` holds the joint remap lists and their pointer list
 (2026-12-24). `func_1502DB84` of `game_58F80` takes
-`D_8008422C[model->jointTable]` when `jointTable` is not 0 and copies the pairs
-of the list (an index into its `0x44`-byte table, then the value) up to an
-index byte of `0xFF`. `D_8008422C` is the zero word before the pointer list,
-the last padding word of `game_5D2C0`'s `.data`, so a `jointTable` of N names
-entry N - 1 of the list at `0x80084230`; the reader's declaration is unchanged.
+`D_80084230[model->jointTable - 1]` when `jointTable` is not 0 and copies the
+pairs of the list (an index into its `0x44`-byte table, then the value) up to
+an index byte of `0xFF`. The reader indexes from 1: the address its code
+builds is the list minus one word, `0x8008422C`, which is the last padding
+word of `game_5D2C0`'s `.data` and zero. Until this file existed the source
+named that word (`D_8008422C[jointTable]`); no source names it now. The
+function's code is the same either way. The reference disassembly still
+labels the address the two instructions build as `D_8008422C`: a relocation
+override naming `D_80084230 - 4` leaves that symbol undefined in the
+reference's link, because no instruction names `0x80084230` itself, and the
+report compares a function's relocations by type, so the label does not
+matter to it.
 No other code names either run.
 
 - `0x80084230`: 51 pointers. All 51 words point into
@@ -329,10 +336,9 @@ No other code names either run.
   candidate is an object without code. No unit boundary is changed. The five vertices at
   `0x80084300`, which `game_32200` reads, follow the pointers and are not
   defined here.
-- The reader still names the list by the word before it
-  (`D_8008422C[jointTable]`, declared `extern u8 *D_8008422C[]`), so it does
-  not see the definition through a header. `D_80084230[jointTable - 1]` gives
-  the same code (the compiler folds the `- 1` into the relocation's addend).
+- The reader sees the definition through `include/globals.h`
+  (`extern const u8 *D_80084230[51];`); the compiler folds the `- 1` into the
+  relocation's addend.
 - Checked on the object alone: `.rodata` against the ROM, `.data` with its 51
   relocations resolved against the ROM, and the trim tool.
 

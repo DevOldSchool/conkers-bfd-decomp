@@ -607,7 +607,7 @@ original source.
 | `unk_22` | `hitHalfHeight` | times y_scale | game_83300.c:5580 to unkD4; func_1505C7D8 tests `-height < dy && dy < height` |
 | `unk_24` | `hitCenterY` | above y_position, times y_scale | game_83300.c:5582 to unkD6; func_1505C7D8 `y - (y_position + unkD6)` |
 | `unk_26` | `boxMatrix` | index of the matrix whose origin and axes place the face made by func_1503A08C | func_1503A08C (game_64120.c:1555) `v += unk_26`, v is an array of matrices. Check: game_64120.c:1526-1645: only a top edge and one face are computed, not a box |
-| `unk_29` | `jointTable` | index into D_8008422C, a list of joint and value pairs; 0 for none | func_1502DB84 (game_58F80.c:897-907) walks D_8008422C[n]; game_AEB40.c:1052 |
+| `unk_29` | `jointTable` | 1-based index into D_80084230, a list of joint and value pairs; 0 for none | func_1502DB84 (game_58F80.c:897-907) walks D_8008422C[n]; game_AEB40.c:1052 |
 | `unk_2A` | `drawDistance` | used when the spawn record gives 0; 0 for no limit | game_AEB40.c:1027 to actor unk10 (actorA: drawDistance); func_1502E4C4 (game_58F80.c:1146) |
 | `unk_30` | `boxFront` | from the origin of matrix boxMatrix to the face along its third axis, may be negative, times y_scale | func_1503A08C (game_64120.c:1597): offset along v->c. Check: game_64120.c:1526-1645: it is the offset of one face, not a depth; ROM values run from -77 to 127 |
 | `unk_33` | `bounceFactor` | percent of the fall speed kept on landing | to actor unk2CB (actorB: bounceFactor); game_83300.c:2446 `(0 - vy) * unk2CB * D_80099510`. Check: game_83300.c:2430,2446 multiply by D_8009950C / D_80099510 = 0.01; ROM values 10 to 70 |

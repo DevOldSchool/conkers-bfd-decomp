@@ -1302,7 +1302,7 @@ typedef struct ModelDescriptor {
     /* 0x26 */ u8 boxMatrix;  // index of the matrix whose origin and axes place the face made by func_1503A08C
     /* 0x27 */ u8 unk_27; /* matrix index */
     /* 0x28 */ u8 flags;
-    /* 0x29 */ u8 jointTable;  // index into D_8008422C, a list of joint and value pairs; 0 for none
+    /* 0x29 */ u8 jointTable;  // 1-based index into D_80084230, a list of joint and value pairs; 0 for none
     /* 0x2A */ u16 drawDistance;  // used when the spawn record gives 0; 0 for no limit
     /* 0x2C */ s8 yawMin;
     /* 0x2D */ s8 yawMax;

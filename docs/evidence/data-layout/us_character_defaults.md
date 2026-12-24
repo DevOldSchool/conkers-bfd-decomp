@@ -66,7 +66,7 @@ from the checksum-validated ROM).
 | `26` | u8 | `lbu` `1503A100` | 64-byte matrix slot index |
 | `27` | u8 | `lbu` `15060C30` | 64-byte matrix slot index |
 | `28` | u8 | `lbu` `1505347C`, `15053634` | `flags` in `src/done/game/game_808E0.c` |
-| `29` | u8 | `lbu` `15083AA4`, `1502DD14`, `1502DD44` | `D_8008422C` selector |
+| `29` | u8 | `lbu` `15083AA4`, `1502DD14`, `1502DD44` | `D_80084230` selector, counted from 1 (0 for none) |
 | `2A` | u16 | `lhu` `150839F0` | default for actor halfword `10` |
 | `2C..2F` | s8 × 4 | `lb` `1503B3C0`, `1503B3C4`, `1503B46C`, `1503B468` | converted to float factors (`1503A830`) |
 | `30` | s8 | `lb` `1503A284` | float, times actor scale `150` |

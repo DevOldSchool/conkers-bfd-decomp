@@ -19,9 +19,9 @@
  * Count: the largest jointTable among the 186 models of bank 0x11 is 51; nine
  * values (1, 4, 7, 8, 15, 17, 19, 29, 34) occur in no model, so nine of the
  * lists are selected by no model in the ROM.
- * Read by: game_58F80 (func_1502DB84 takes D_8008422C[jointTable] for a
- * model whose jointTable is not 0; D_8008422C is the word before the
- * pointer list, so a jointTable of N names entry N - 1 here).
+ * Read by: game_58F80 (func_1502DB84 takes D_80084230[jointTable - 1] for a
+ * model whose jointTable is not 0; the address the code builds is the list
+ * minus one word, 0x8008422C, the last padding word of game_5D2C0's .data).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
@@ -79,7 +79,7 @@ const u8 D_80097C64[5] = { 4, 2, 5, 2, 0xFF };
 const u8 D_80097C6C[3] = { 4, 2, 0xFF };
 const u8 D_80097C70[3] = { 4, 2, 0xFF };
 
-/* The pointer list: entry N - 1 is what game_58F80 reads as D_8008422C[N] for a jointTable of N. */
+/* The pointer list: game_58F80 reads entry N - 1 for a jointTable of N. */
 const u8 *D_80084230[51] = {
     D_80097BAC, D_80097B78, D_80097B74, D_80097B80,
     D_80097B88, D_80097B9C, D_80097BA8, D_80097B8C,

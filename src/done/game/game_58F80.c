@@ -895,12 +895,12 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
         u8 table[0x44];
 
         if (D_800D1C90[model]->jointTable != 0) {
-            u8 *entry;
+            const u8 *entry;
             s32 index;
 
             D_800C3FFA = 0;
             func_100226F0(table, D_800C4ED0[model]);
-            entry = D_8008422C[D_800D1C90[model]->jointTable];
+            entry = D_80084230[D_800D1C90[model]->jointTable - 1];
             while (*entry != 0xFF) {
                 index = *entry++;
                 table[index] = *entry++;

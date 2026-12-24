@@ -1151,7 +1151,7 @@ object, and `game_5D2C0`'s first referenced address is `0x800841C0`.
 (`func_15030468` calls `D_800841C0[node->callback]` for a non-zero callback byte)
 holds this unit's node handlers and seven of later units; `0x80084224`-`0x8008422F`
 are zero. The 51 pointers at `0x80084230` (counted as 50 here before) that
-`game_58F80`'s `func_1502DB84` reads through `D_8008422C[i]` point at byte lists
+`game_58F80`'s `func_1502DB84` reads as `D_80084230[jointTable - 1]` (`D_8008422C[i]` until 2026-12-24) point at byte lists
 `0x80097B70`-`0x80097C74`, between this unit's last `.rodata` word (`0x80097B68`,
 its literal since 2026-12-24) and `game_61490`'s first (`0x80097C80`). Both the
 lists and the pointers are padded to 16-byte addresses in front and behind, so
