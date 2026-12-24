@@ -262,12 +262,6 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_AEB40 | 0x44 | 0x4 | 0x8009CC28 | pool (func_15081E78) | `43360B61` (182.04445) |
 | game_AEB40 | 0x48 | 0x114 | 0x8009CC40 | table, sites 0x138C / 0x1394 | unchanged (func_150829D8) |
 | game_AEB40 | 0x15C | 0x78 | 0x8009CD54 | table, sites 0x1D14 / 0x1D1C | unchanged (func_15083384) |
-| game_1483E0 | 0x0 | 0x20 | 0x800A3198 | table, sites 0x278 / 0x280 | func_1511B07C hatch modes 0..7 `1511B1BC 1511B1D8 1511B1E8 1511B1FC 1511B204 1511B228 1511B23C 1511B244` (round-35) |
-| game_1483E0 | 0x20 | 0x4 | 0x800A31B8 | pool (func_1511B07C) | `3CF5C28F` (0.03; former extern `D_800A31B8`; round-35) |
-| game_1483E0 | 0x24 | 0x4 | 0x800A31CC | pool (func_1511B7D4) | `3C8EFA35` (0.017453292, pi/180; former extern `D_800A31CC`; round-36) |
-| game_1483E0 | 0x28 | 0x10 | 0x800A31F8 | pool (func_1511CB44) | `3EE7EF9E 3DCCCCCD 3F4F5C29 463B8000` (0.453, 0.1, 0.81, 12000.0; round-32) |
-| game_1483E0 | 0x38 | 0xD8 | 0x800A3218 | table, sites 0x2EAC / 0x2EB4 | 54 sound-event targets ([record](game_1483e0_jump_table.md); unchanged) |
-| game_1483E0 | 0x110 | 0x2C | 0x800A32F0 | pool (func_1511DF6C) | `3FC28F5C 38C90FDB 38C90FDB 43FD8000 43D18000 3FB33333 3E851EB8 3E99999A 3CA3D70A 38C90FDB 3E851EB8` (1.52, 2pi/65536 ×2, 507.0, 419.0, 1.4, 0.26, 0.3, 0.02, 2pi/65536, 0.26; round-35) |
 | game_B4080 | 0x0 | 0x4 | 0x8009DA20 | pool (func_1508A6FC string) | `25640000` (`"%d"`; round-39) |
 | game_B4080 | 0x4 | 0xC | 0x8009D9E0 | pool (func_15087350) | `3D75C28F BD75C28F 461C4000` (0.06, -0.06, 10000.0; round-45) |
 | game_B4080 | 0x10 | 0x10 | 0x8009D9F0 | pool (func_15087350) | `3F91DE69 AD42C3CA 46EA6000 461C4000` (f64 0.01745, 30000.0, 10000.0; round-45) |
@@ -874,6 +868,15 @@ byte.
   written as literals, the object `.rodata` is one contiguous 0xBC payload, including that zero alignment word, and the
   unit returned to a single whole-object placement, checked per object; no link has run on it yet (see
   [record](game_121a20_float_constants.md)).
+
+- **game_1483E0 (no longer split, 2026-12-24):** its two switch tables (0x800A3198, 0x800A3218) and four literal
+  ranges (0x800A31B8, 0x800A31CC, 0x800A31F8, 0x800A32F0) were separated by 22 words that its functions read
+  through externs: `func_1511AF30`'s four at 0x800A3188, `func_1511B51C`'s four at 0x800A31BC, ten at 0x800A31D0
+  (`func_1511BB04`, `func_1511BE5C`, `func_1511BEBC`, `func_1511C548`, `func_1511CB2C`), the double `0.01` of
+  `func_1511D9E4` at 0x800A3208 and `func_1511DBC4`'s two at 0x800A3210. Written as literals they leave every
+  function's code as it was, the object `.rodata` is one contiguous 0x194 payload equal to the ROM from 0x800A3188 to
+  0x800A331C, and the unit returned to a single whole-object placement, checked per object; no link has run on it
+  yet (see [record](game_1483e0_jump_table.md)).
 
 - **game_127060 (split again, 2026-12-24):** the unit had left the split tool when its literals became one
   contiguous 0x64 payload at 0x800A1D60. Its six tables at 0x800A1CC0..0x800A1D1F and the initializer of the local

@@ -287,3 +287,9 @@ switch tables and three literal ranges, each equal to the ROM, and together with
 written in the chained store (the plain form grew the frame by 8 bytes); `0x800A05AC` (401.0) stays an extern
 read of `func_150CAA04`, where the literal changes the float register numbering
 ([record](game_f5d80_float_constants.md)).
+
+`game_1483E0`, a split-layout unit with two switch tables, was converted on 2026-12-24: its 20 extern floats and
+one extern double (22 words at `0x800A3188`, `0x800A31BC`, `0x800A31D0`-`0x800A31F4` and `0x800A3208`-`0x800A3214`)
+are literals of nine functions without a change to any function's code; `0x800A3208` is the double `0.01` of
+`func_1511D9E4`. The object's `.rodata` is then one piece equal to the ROM and the unit has a whole placement
+again ([record](game_1483e0_jump_table.md)).

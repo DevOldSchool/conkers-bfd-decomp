@@ -743,12 +743,7 @@ SECTIONS
     .game_rodata_90840_2d8 0x80099988 (INFO) : SUBALIGN(4) { *game_90840.o(.rodata.90840_2d8) }
     /* Hatch switch and its literal, flame literals: docs/evidence/data-layout/game_rodata_literal_sub_pools.md;
      * sound-event switch: docs/evidence/data-layout/game_1483e0_jump_table.md. */
-    .game_rodata_1483e0_0 0x800A3198 (INFO) : SUBALIGN(4) { *game_1483E0.o(.rodata.1483e0_0) }
-    .game_rodata_1483e0_20 0x800A31B8 (INFO) : SUBALIGN(4) { *game_1483E0.o(.rodata.1483e0_20) }
-    .game_rodata_1483e0_24 0x800A31CC (INFO) : SUBALIGN(4) { *game_1483E0.o(.rodata.1483e0_24) }
-    .game_rodata_1483e0_28 0x800A31F8 (INFO) : SUBALIGN(4) { *game_1483E0.o(.rodata.1483e0_28) }
-    .game_rodata_1483e0_38 0x800A3218 (INFO) : SUBALIGN(4) { *game_1483E0.o(.rodata.1483e0_38) }
-    .game_rodata_1483e0_110 0x800A32F0 (INFO) : SUBALIGN(4) { *game_1483E0.o(.rodata.1483e0_110) }
+    .game_rodata_1483e0 0x800A3188 (INFO) : SUBALIGN(4) { *game_1483E0.o(.rodata) }
     /* Door-trigger level switch: docs/evidence/data-layout/game_144c70_jump_table.md. */
     .game_rodata_144c70 0x800A2FDC (INFO) : SUBALIGN(4) { *game_144C70.o(.rodata) }
     /* Mover switch, its literals and 180.0: docs/evidence/data-layout/game_14bc30_jump_table.md. */
@@ -1437,12 +1432,6 @@ __game_rodata_aeb40_0_base = ADDR(.game_rodata_aeb40_0);
 __game_rodata_aeb40_44_base = ADDR(.game_rodata_aeb40_44) - 0x44;
 __game_rodata_aeb40_48_base = ADDR(.game_rodata_aeb40_48) - 0x48;
 __game_rodata_aeb40_15c_base = ADDR(.game_rodata_aeb40_15c) - 0x15C;
-__game_rodata_1483e0_0_base = ADDR(.game_rodata_1483e0_0);
-__game_rodata_1483e0_20_base = ADDR(.game_rodata_1483e0_20) - 0x20;
-__game_rodata_1483e0_24_base = ADDR(.game_rodata_1483e0_24) - 0x24;
-__game_rodata_1483e0_28_base = ADDR(.game_rodata_1483e0_28) - 0x28;
-__game_rodata_1483e0_38_base = ADDR(.game_rodata_1483e0_38) - 0x38;
-__game_rodata_1483e0_110_base = ADDR(.game_rodata_1483e0_110) - 0x110;
 __game_rodata_14bc30_0_base = ADDR(.game_rodata_14bc30_0);
 __game_rodata_14bc30_38_base = ADDR(.game_rodata_14bc30_38) - 0x38;
 __game_rodata_14bc30_50_base = ADDR(.game_rodata_14bc30_50) - 0x50;
@@ -1549,12 +1538,7 @@ ASSERT(SIZEOF(.game_rodata_11d830_4) == 0x20,
 
 ASSERT(SIZEOF(.game_rodata_1bc650) == 0x4A0, "game_1BC650 .rodata extent changed")
 
-ASSERT(SIZEOF(.game_rodata_1483e0_0) == 0x20, "game_1483E0 func_1511B07C table extent changed")
-ASSERT(SIZEOF(.game_rodata_1483e0_20) == 0x4, "game_1483E0 func_1511B07C literal extent changed")
-ASSERT(SIZEOF(.game_rodata_1483e0_24) == 0x4, "game_1483E0 func_1511B7D4 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_1483e0_28) == 0x10, "game_1483E0 func_1511CB44 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_1483e0_38) == 0xD8, "game_1483E0 table extent changed")
-ASSERT(SIZEOF(.game_rodata_1483e0_110) == 0x2C, "game_1483E0 func_1511DF6C literal extent changed")
+ASSERT(SIZEOF(.game_rodata_1483e0) == 0x194, "game_1483E0 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_144c70) == 0x194, "game_144C70 func_15117F3C jump table extent changed")
 ASSERT(SIZEOF(.game_rodata_147470) == 0x10, "game_147470 constant pool extent changed")
 ASSERT(SIZEOF(.game_rodata_147c70) == 0x8, "game_147C70 literal extent changed")

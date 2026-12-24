@@ -69,3 +69,33 @@ pool. The split sections are now `.rodata.1483e0_0` (`0x800A3198`), `_20`
 (`0x800A31B8`), `_24` (`0x800A31CC`), `_28` (`0x800A31F8`), `_38`
 (`0x800A3218`) and `_110` (`0x800A32F0`). ROM words `0x800A31BC..0x800A31CB`
 and `0x800A31D0..0x800A31F7` stay extern reads of other members.
+
+## The 22 extern words become literals (2026-12-24)
+
+The sections above describe the split layout as it stood. The unit read 21 more constants (22 words) through
+externs, all of them words between its placed ranges:
+
+| Address | Words | Literals | Function |
+| --- | --- | --- | --- |
+| `0x800A3188` | `3C23D70A 3B03126F 3C23D70A 3ECCCCCD` | `0.01f`, `0.002f`, `0.01f`, `0.4f` | `func_1511AF30` |
+| `0x800A31BC` | `3EE66666 3D4CCCCD 3C23D70A 3C23D70A` | `0.45f`, `0.05f`, `0.01f`, `0.01f` | `func_1511B51C` |
+| `0x800A31D0` | `45438000 C5125000 4089999A 4089999A` | `3128.0f`, `-2341.0f`, `4.3f`, `4.3f` | `func_1511BB04` |
+| `0x800A31E0` | `42652EE0` | `57.295776f` | `func_1511BE5C` |
+| `0x800A31E4` | `C4364000 3FA66666` | `-729.0f`, `1.3f` | `func_1511BEBC` |
+| `0x800A31EC` | `3D958106 3D851EB8` | `0.073f`, `0.065f` | `func_1511C548` |
+| `0x800A31F4` | `46ABE000` | `22000.0f` | `func_1511CB2C` |
+| `0x800A3208` | `3F847AE1 47AE147B` | `0.01` (a double: the ROM loads it with `ldc1` and multiplies in double) | `func_1511D9E4` |
+| `0x800A3210` | `3CCCCCCD 3C8EFA35` | `0.025f`, `0.017453292f` | `func_1511DBC4` |
+
+Order check: only this unit's code reads the words, each has one reading function, every function's words are
+contiguous, and the functions stand in code order around the ranges the unit already owned (`func_1511B07C`'s
+table and literal, `func_1511B7D4`'s literal, `func_1511CB44`'s four, `func_1511DD98`'s table, `func_1511DF6C`'s
+eleven). The first word `0.01f` is used three times by `func_1511AF30` in one product, `75.0f * scale * 0.01f`,
+and the compiler emits it once, as the ROM has it. The double stands on an 8-byte address in the ROM and at
+object offset 0x80.
+
+With the literals no function's code changes, and the object's `.rodata` is 0x1A0 bytes: 0x194 of payload equal
+to the ROM from `0x800A3188` to `0x800A331C`, then zero padding. The unit therefore leaves the split tool and has
+one whole placement at `0x800A3188` with a 0x194 extent assertion. The placement does not start on a 16-byte
+address: the words before it belong to the units placed at `0x800A3170` and `0x800A3180`, which this change does
+not touch.
