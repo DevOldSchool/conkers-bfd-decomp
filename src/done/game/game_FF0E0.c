@@ -9,22 +9,13 @@
  */
 
 typedef struct {
-    u8 pad_0[0x18];
-    s32 field_18;
-    s32 field_1C;
-    s32 field_20;
-    void *children[6];
-    f32 field_3C;
-    void *field_40;
-    u8 field_44;
-} GameFF0E0State;
-
-typedef struct {
     f32 position[3];
     f32 rotation[3];
-    f32 velocity[3];
+    Vec3f velocity;
     void *children[6];
     f32 intensity;
+    void *key;
+    u8 flags;               // 1: on
 } GameFF0E0Motion;
 
 void func_150A8050(void *, f32, f32, f32);
@@ -39,9 +30,9 @@ void func_150D1C30(u8 *arg0) {
 
     state = (GameFF0E0Motion *)(arg0 + 0x28);
     if (arg0[0x6C] & 1) {
-        state->rotation[0] += state->velocity[0] * D_800BE9A4;
-        state->rotation[1] += state->velocity[1] * D_800BE9A4;
-        state->rotation[2] += state->velocity[2] * D_800BE9A4;
+        state->rotation[0] += state->velocity.x * D_800BE9A4;
+        state->rotation[1] += state->velocity.y * D_800BE9A4;
+        state->rotation[2] += state->velocity.z * D_800BE9A4;
         func_150A8050(matrix, state->rotation[0], state->rotation[1], state->rotation[2]);
         for (index = 0; index != 6; index++) {
             child = state->children[index];
@@ -76,25 +67,25 @@ void func_150D1C30(u8 *arg0) {
 }
 
 void func_150D1F6C(TimedEffect *arg0, u8 *arg1, u8 arg2) {
-    GameFF0E0State *state = (GameFF0E0State *)(arg0 + 1);
+    GameFF0E0Motion *state = (GameFF0E0Motion *)(arg0 + 1);
 
     if (arg2 == 0x32) {
         GameFF0E0Placement *placement = (GameFF0E0Placement *)arg1;
 
-        *(Vec3f *)&state->field_18 = placement->position;
-        state->field_3C = placement->scale;
+        state->velocity = placement->position;
+        state->intensity = placement->scale;
     } else if ((arg2 == 0x30) || (arg2 == 0x31)) {
-        if (arg1 == state->field_40) {
+        if (arg1 == state->key) {
             if (arg2 == 0x30) {
-                state->field_44 |= 1;
+                state->flags |= 1;
             } else {
-                u8 *flags = &state->field_44;
+                u8 *flags = &state->flags;
 
                 *flags &= 0xFFFE;
             }
         }
     } else if (arg2 == 0x4E) {
-        *(Vec3f *)&((GameFF0E0State *)(arg0 + 1))->field_18 = D_800A5480;
+        ((GameFF0E0Motion *)(arg0 + 1))->velocity = D_800A5480;
     } else if (arg2 == 0x4F) {
         func_1516972C(arg0);
     }
@@ -104,10 +95,10 @@ void func_150D2054(TimedEffect *arg0);
 void func_150D2054(TimedEffect *arg0) {
     u8 var_s0;
     void *temp_a0;
-    GameFF0E0State *var_s1;
+    GameFF0E0Motion *var_s1;
 
     var_s0 = 0;
-    var_s1 = (GameFF0E0State *)(arg0 + 1);
+    var_s1 = (GameFF0E0Motion *)(arg0 + 1);
     do {
         temp_a0 = var_s1->children[var_s0];
         if (temp_a0 != 0) {

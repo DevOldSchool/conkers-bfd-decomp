@@ -219,7 +219,7 @@ void func_151BF0C8(f32 *arg0) {
 }
 
 typedef struct Game1EC390Animation {
-    void *primary;
+    AnimatedModelEffect *primary;
     ScreenEffect *secondary[2];
     f32 timer;
     f32 amount;
@@ -435,9 +435,9 @@ void func_151BF81C(TimedEffect *arg0) {
         amount = animation->amount;
     }
     if (animation->primary != NULL) {
-        ((AnimatedModelEffect *)animation->primary)->position.x = amount * -85.0f + 150.0f;
-        if (D_800D2458 != 0) ((AnimatedModelEffect *)animation->primary)->position.y = 32.0f;
-        else ((AnimatedModelEffect *)animation->primary)->position.y = 79.0f;
+        animation->primary->position.x = amount * -85.0f + 150.0f;
+        if (D_800D2458 != 0) animation->primary->position.y = 32.0f;
+        else animation->primary->position.y = 79.0f;
     }
     if (animation->secondary[0] != NULL) {
         animation->secondary[0]->x = ((amount * -85.0f + 150.0f) / 1.0f + 48.0f) - 12.0f;
@@ -457,7 +457,7 @@ void func_151BF81C(TimedEffect *arg0) {
 }
 
 typedef struct Game1EC390Resources {
-    void *primary;
+    AnimatedModelEffect *primary;
     ScreenEffect *secondary[2];
 } Game1EC390Resources;
 

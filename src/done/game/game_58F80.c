@@ -14,7 +14,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  */
 
-typedef struct { u32 first, second; } Game58F80Command;
+typedef struct Game58F80Command { u32 first, second; } Game58F80Command;
 void *func_1502C408(void *, s32);
 s32 func_1502C974(s32, s32, s32, s32, s32);
 void *func_150368C4(s32, s32, s32);
@@ -1417,13 +1417,13 @@ typedef struct Game58F80TileCommand {
     u32 word1;
 } Game58F80TileCommand;
 
-u8 *func_1507E908(struct127 *, s32);
+ModelExpression *func_1507E908(struct127 *, s32);
 
 void *func_1502F01C(Game58F80Command *arg0, s32 arg1) {
     ModelTexture *tiles;
     u8 selected[2];
     struct127 *actor;
-    u8 *record;
+    ModelExpression *record;
     u8 kind;
     s32 index;
 
@@ -1442,8 +1442,8 @@ void *func_1502F01C(Game58F80Command *arg0, s32 arg1) {
                 record = func_1507E908(actor, actor->expression);
             }
             if (record) {
-                values[0] = record[0];
-                values[1] = record[1];
+                values[0] = record->blinkCode[0];
+                values[1] = record->blinkCode[1];
                 if (record) {
                     if (values[index] != D_800D1C90[kind]->choices[index][2]) {
                         if (!actor->blinkCode[index]) {

@@ -246,7 +246,7 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
                 tint = (inner->tint_far + (inner->tint_near - inner->tint_far) * dot) * 255.0f;
                 arg0->unk5C = (inner->alpha[arg1] * tint) >> 8;
                 if (inner->field_44 != NULL) {
-                    inner->field_44->alpha = (arg0->unk5C * arg0->unk2B) >> 8;
+                    inner->field_44->intensity = (arg0->unk5C * arg0->unk2B) >> 8;
                 }
                 return result;
             }
@@ -439,13 +439,13 @@ void func_151416E8(FlareBeamEffect *arg0, u8 *arg1, u8 arg2) {
     u8 *selector;
     Game16DC80Inner *state;
 
-    selector = &arg0->flare.pad58;
+    selector = &arg0->flare.callbackSet;
     if (D_8008A02C[*selector] != 0) {
         D_8008A02C[*selector]((u8 *)arg0, arg1, arg2);
     }
     state = &arg0->flare;
     if ((arg2 == 0x22) || (arg2 == 0x24) || (arg2 == 0x25)) {
-        if (state->pad58 == ((EffectEvent *)arg1)->subject.key) {
+        if (state->callbackSet == ((EffectEvent *)arg1)->subject.key) {
             switch (arg2) {
                 case 0x22:
                     func_1516972C(arg0);

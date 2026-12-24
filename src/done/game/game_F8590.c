@@ -73,7 +73,8 @@ typedef struct GameF8590SprayTail {
 } GameF8590SprayTail;
 
 typedef struct GameF8590SprayEffect {
-    u8 unk_0[0x128];
+    BeamEffect beam;
+    u8 unk_110[0x18];
     GameF8590SprayTail tail;
 } GameF8590SprayEffect;
 

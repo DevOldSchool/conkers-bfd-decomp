@@ -241,14 +241,16 @@ void func_15179600(s32 arg0, s32 arg1) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-/* A quad of type 0xE that falls near the camera; func_15179660 makes it. */
+/* A quad of type 0xE that falls near the camera; func_15179600 makes it. */
 typedef struct Game1A6360Drop {
     EffectLink link;
     u8 unk_0C[4];
     u8 vertices[2][0x40];
     s32 flags;              // 1: hidden until it wraps, 2: ends when it wraps
     s16 index;              // in D_800DD440
-    u8 unk_96[6];
+    s16 unk_96;
+    s16 progress;
+    s16 progressSpeed;
     s16 x;
     s16 y;
     s16 z;

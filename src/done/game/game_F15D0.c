@@ -30,10 +30,10 @@ void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 
 typedef struct {
-    u8 *owner;
+    struct127 *owner;
     u8 ownerId, pad05[3];
     f32 field08;
-    void *child;
+    SpriteEffect *child;
     f32 field10;
     s16 kind;
     u8 flags, pad17;
@@ -72,7 +72,7 @@ void func_150C4120(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     GameF15D0Extra extra;
     GameF15D0Choices choices;
 
-    state.owner = (u8 *)arg0;
+    state.owner = arg0;
     state.ownerId = arg0->unique_id;
     state.field08 = 0.0f;
     state.child = 0;
@@ -137,7 +137,7 @@ void func_150C4120(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         packet.field6C = 10000.0f;
         parentData->child = func_15130280(&packet, 1U, NULL, 0x10, arg2, arg3);
         if (parentData->child != NULL) {
-            func_10022EC0((SpriteEffect *)parentData->child + 1, &extra, 0x10U);
+            func_10022EC0(parentData->child + 1, &extra, 0x10U);
         }
     }
 }
@@ -168,7 +168,7 @@ void func_150C44A4(u8 *arg0) {
     Vec3f vel;
 
     state = (GameF15D0State *)(arg0 + 0x28);
-    owner = state->owner;
+    owner = (u8 *)state->owner;
     if (*(s32 *)owner == 0 || state->ownerId != owner[0x3B]) {
         *(s16 *)(arg0 + 0xE) = -1;
         return;
@@ -255,10 +255,10 @@ void func_150C44A4(u8 *arg0) {
     }
 }
 void func_150C4AD8(TimedEffect *arg0) {
-    void **field_34 = &((GameF15D0State *)(arg0 + 1))->child;
+    SpriteEffect **field_34 = &((GameF15D0State *)(arg0 + 1))->child;
 
     if (*field_34 != 0) {
-        func_1516972C((void *)*field_34);
+        func_1516972C(*field_34);
     }
 }
 void func_150C4B08(void *arg0) {

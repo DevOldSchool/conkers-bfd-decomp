@@ -602,11 +602,6 @@ typedef struct ScatterEffect {
     ScatterState scatter;
 } ScatterEffect;            // size 0x80
 
-typedef struct Game16DC80Light {
-    u8 pad0[0x30];
-    u8 alpha;
-} Game16DC80Light;
-
 typedef struct Game16DC80Inner {
     f32 width_near;
     f32 height_near;
@@ -619,12 +614,12 @@ typedef struct Game16DC80Inner {
     f32 falloff;
     s32 x[4];
     s32 y[4];
-    Game16DC80Light *field_44;
+    struct FlareNode *field_44;
     f32 size;
     u16 value[4];
     u8 alpha[4];
-    u8 pad58;
-    s8 field59;
+    u8 callbackSet;         // row of D_8008A02C, D_80089F9C and D_80089FE4
+    s8 field59;             // row of D_80089F90, -1 for none
 } Game16DC80Inner;
 
 /* game_16DC80.c: func_151407D0 makes it from a BeamEffect. */

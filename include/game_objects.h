@@ -330,16 +330,56 @@ typedef struct TextDescriptor {
     void (*callback)(struct TextDescriptor *, s32, s32);
 } TextDescriptor;
 
+/* One expression of a model. */
+typedef struct ModelExpression {
+    u8 blinkCode[2];
+    u8 morph;               // to struct127.unk_134
+    u8 morphDuration;
+    u8 unk_04;
+    u8 unk_05;
+    u16 unk_06;
+    u8 texture[2];          // 0 for the model's own
+} ModelExpression;
+
 /* Type 0x51: the box that func_1516A7B0 makes for a TextDescriptor. */
 typedef struct TextBoxEffect {
     u8 type;
-    u8 unk_01[0xF];
-    TextDescriptor *text;
+    u8 unk_01[0xC];
+    u8 unk_D;
+    u8 unk_E;
+    u8 unk_F;
+    TextDescriptor *config;
     u8 unk_14;
-    s8 unk_15;
-    u8 unk_16[0xA];
-    u8 unk_20;              // counts down from text->count
-} TextBoxEffect;
+    u8 state;               // 0 when done
+    s16 unk_16;
+    s16 unk_18;
+    u8 unk_1A;
+    u8 unk_1B[3];
+    u8 unk_1E;
+    u8 initialised;
+    s8 unk_20;              // current string, counts up to config->count
+    u8 unk_21[3];
+    u8 *unk_24;
+    f32 unk_28;
+    f32 unk_2C;
+    f32 unk_30;
+    f32 unk_34;
+    f32 width;
+    f32 height;
+    f32 outX;
+    f32 outY;
+    f32 drawX;
+    f32 drawY;
+    f32 screenX;
+    f32 screenY;
+    f32 angle;
+    f32 x;
+    f32 y;
+    f32 baseX;
+    f32 baseY;
+    f32 yaw;
+    f32 unk_70;
+} TextBoxEffect;            // size 0x74
 
 typedef void (*TextCallback)(TextDescriptor *, s32, s32);
 

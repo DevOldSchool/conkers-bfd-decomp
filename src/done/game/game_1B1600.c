@@ -399,7 +399,17 @@ void *func_15185454(u8 *arg0, u8 *arg1, u8 *arg2) {
     *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
     return arg2 + 0x14;
 }
-s32 func_15185554(Vec3f *arg0) {
+typedef struct Game1B1600Record {
+    f32 x;
+    f32 y;
+    f32 z;
+    union {
+        s16 color[3];
+        s16 *source;
+    } c;
+} Game1B1600Record;
+
+s32 func_15185554(Game1B1600Record *arg0) {
     return arg0->z < arg0->y;
 }
 void *func_1518557C(u8 *arg0, u8 *arg1, u8 *arg2) {
@@ -415,7 +425,7 @@ void *func_1518557C(u8 *arg0, u8 *arg1, u8 *arg2) {
     *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
     return arg2 + 0x14;
 }
-s32 func_1518567C(Vec3f *arg0) {
+s32 func_1518567C(Game1B1600Record *arg0) {
     return arg0->x < -arg0->z;
 }
 void *func_151856A8(u8 *arg0, u8 *arg1, u8 *arg2) {
@@ -431,7 +441,7 @@ void *func_151856A8(u8 *arg0, u8 *arg1, u8 *arg2) {
     *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
     return arg2 + 0x14;
 }
-s32 func_151857B0(Vec3f *arg0) {
+s32 func_151857B0(Game1B1600Record *arg0) {
     return arg0->y < -arg0->z;
 }
 void *func_151857DC(u8 *arg0, u8 *arg1, u8 *arg2) {
@@ -447,7 +457,7 @@ void *func_151857DC(u8 *arg0, u8 *arg1, u8 *arg2) {
     *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
     return arg2 + 0x14;
 }
-s32 func_151858D4(Vec3f *arg0) {
+s32 func_151858D4(Game1B1600Record *arg0) {
     return arg0->z < arg0->x;
 }
 
@@ -464,7 +474,7 @@ void *func_151858FC(u8 *arg0, u8 *arg1, u8 *arg2) {
     return arg2 + 0x14;
 }
 
-s32 func_151859FC(Vec3f *arg0) {
+s32 func_151859FC(Game1B1600Record *arg0) {
     return D_800D3688 < arg0->z;
 }
 
@@ -481,7 +491,7 @@ void *func_15185A28(u8 *arg0, u8 *arg1, u8 *arg2) {
     return arg2 + 0x14;
 }
 
-s32 func_15185B28(Vec3f *arg0) {
+s32 func_15185B28(Game1B1600Record *arg0) {
     return arg0->z < D_800D368C;
 }
 void *func_15185B54(u8 *arg0, u8 *arg1, u8 *arg2) {
@@ -496,8 +506,8 @@ void *func_15185B54(u8 *arg0, u8 *arg1, u8 *arg2) {
     *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
     return arg2 + 0x14;
 }
-s32 func_15185C44(f32 *arg0) {
-    return *arg0 <= 0.0f;
+s32 func_15185C44(Game1B1600Record *arg0) {
+    return arg0->x <= 0.0f;
 }
 void *func_15185C6C(u8 *arg0, u8 *arg1, u8 *arg2) {
     f32 ratio;
@@ -511,25 +521,15 @@ void *func_15185C6C(u8 *arg0, u8 *arg1, u8 *arg2) {
     *(s16 *)(arg2 + 0x10) = (s32)((f32)(*(s16 *)(arg1 + 0x10) - *(s16 *)(arg0 + 0x10)) * ratio + (f32)*(s16 *)(arg0 + 0x10));
     return arg2 + 0x14;
 }
-s32 func_15185D5C(Vec3f *arg0) {
+s32 func_15185D5C(Game1B1600Record *arg0) {
     return arg0->y <= 0.0f;
 }
-s32 func_15185D84(f32 *arg0) {
-    return *arg0 > 0.0f;
+s32 func_15185D84(Game1B1600Record *arg0) {
+    return arg0->x > 0.0f;
 }
-s32 func_15185DAC(Vec3f *arg0) {
+s32 func_15185DAC(Game1B1600Record *arg0) {
     return arg0->y > 0.0f;
 }
-typedef struct Game1B1600Record {
-    f32 x;
-    f32 y;
-    f32 z;
-    union {
-        s16 color[3];
-        s16 *source;
-    } c;
-} Game1B1600Record;
-
 extern Game1B1600Record *(*D_8008D498[])(Game1B1600Record *, Game1B1600Record *, Game1B1600Record *);
 extern s32 (*D_8008D4C0[])(Game1B1600Record *);
 
@@ -1054,6 +1054,6 @@ Game1B1600Combine D_8008D498[] = {
     (Game1B1600Combine)func_15185A28, (Game1B1600Combine)func_15185B54, (Game1B1600Combine)func_15185B54, (Game1B1600Combine)func_15185C6C, (Game1B1600Combine)func_15185C6C,
 };
 Game1B1600Predicate D_8008D4C0[] = {
-    (Game1B1600Predicate)func_15185554, (Game1B1600Predicate)func_1518567C, (Game1B1600Predicate)func_151857B0, (Game1B1600Predicate)func_151858D4, (Game1B1600Predicate)func_151859FC,
-    (Game1B1600Predicate)func_15185B28, (Game1B1600Predicate)func_15185C44, (Game1B1600Predicate)func_15185D84, (Game1B1600Predicate)func_15185DAC, (Game1B1600Predicate)func_15185D5C,
+    func_15185554, func_1518567C, func_151857B0, func_151858D4, func_151859FC,
+    func_15185B28, func_15185C44, func_15185D84, func_15185DAC, func_15185D5C,
 };

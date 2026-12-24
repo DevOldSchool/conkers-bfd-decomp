@@ -23,7 +23,10 @@ typedef struct Game193E50Effect {
     u8 unk_0D[3];
     f32 matrices[3][4][4];
     u8 timer;               // goes down by 1 for each update
-    u8 unk_D1[7];
+    u8 unk_D1;
+    s16 x;
+    s16 y;
+    s16 z;
     f32 scale;
     u8 unk_DC[4];
 } Game193E50Effect;         // size 0xE0

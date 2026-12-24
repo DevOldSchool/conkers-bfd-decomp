@@ -108,18 +108,8 @@ typedef struct Game1BDC20Slot {
     struct Game1BDC20Slot *next;
 } Game1BDC20Slot;
 
-typedef struct Game1BDC20Actor {
-    s32 unk_0;
-    u8 unk_4[0x37];
-    u8 id;
-    u8 unk_3C[0xDC];
-    f32 unk_118;
-    u8 unk_11C[0xB8];
-    s32 matrices;
-} Game1BDC20Actor;
-
 typedef struct Game1BDC20Spawn {
-    Game1BDC20Actor *actor;
+    struct127 *actor;
     u8 id;
     u8 unk_5;
     s16 life;
@@ -200,11 +190,11 @@ void func_15190898(void *arg0) {
             done = 1;
         }
     }
-    if (!done && (self->spawn.actor->unk_0 == 0 || self->spawn.actor->id != self->spawn.id)) {
+    if (!done && (self->spawn.actor->interaction_state == 0 || self->spawn.actor->unique_id != self->spawn.id)) {
         done = 1;
     }
     if (done == 0) {
-        if (self->spawn.actor->matrices != 0) {
+        if ((s32)self->spawn.actor->jointMatrices != 0) {
             emitter = &D_8008FA70[self->spawn.emitter];
             head = NULL;
             tail = NULL;
@@ -213,7 +203,7 @@ void func_15190898(void *arg0) {
                 if (slot->particle != NULL) {
                     slot->particle->previous = slot->particle->position;
                     func_15143134((f32 *)&emitter->points[i].offset[0], &slot->particle->position.x,
-                                  (emitter->points[i].joint << 6) + self->spawn.actor->matrices);
+                                  (emitter->points[i].joint << 6) + (s32)self->spawn.actor->jointMatrices);
                     slot->timer -= D_800BE9E4;
                     if (slot->timer < 0) {
                         f32 vx;
@@ -302,9 +292,9 @@ void func_15190898(void *arg0) {
                             motion.sizeA = (func_150ADA20() % 5) + 4;
                             motion.sizeB = (func_150ADA20() % 5) + 4;
                             func_15143134((f32 *)&emitter->points[index].offset[0], &packet.position.x,
-                                          (emitter->points[index].joint << 6) + self->spawn.actor->matrices);
+                                          (emitter->points[index].joint << 6) + (s32)self->spawn.actor->jointMatrices);
                             packet.direction = packet.position;
-                            if (self->spawn.actor->unk_118 < packet.position.y - motion.low.y - motion.high.y) {
+                            if (self->spawn.actor->waterY < packet.position.y - motion.low.y - motion.high.y) {
                                 flags = ((func_150ADA20() % 1) ? 1 : 0) | (D_800AB404[self->owner] ? 0 : 2);
                                 head->particle = func_1513D524(&packet, 0xC, 0, 0, 0xD, flags, 0x60, 0xFF, 0);
                                 if (head->particle != NULL) {
@@ -524,33 +514,25 @@ s32 func_1519187C(Game1BDC20Particle *arg0) {
     return 1;
 }
 
-/* The payload of the timed effect that func_151918BC ticks. */
-typedef struct Game1BDC20Wait {
-    struct127 *actor;
-    u8 actorKey;            // the actor's unique_id
-    s16 timer;
-    u8 flags;               // 1: the timer counts
-} Game1BDC20Wait;
-
 void func_151918BC(TimedEffect *arg0) {
     struct127 *temp_v1;
-    Game1BDC20Wait *temp_a0;
+    Game1BDC20Spawn *temp_a0;
     u8 var_v0;
 
-    temp_a0 = (Game1BDC20Wait *)(arg0 + 1);
+    temp_a0 = (Game1BDC20Spawn *)(arg0 + 1);
     temp_v1 = temp_a0->actor;
     var_v0 = 0;
     if (temp_v1->interaction_state == 0) {
         var_v0 = 1;
-    } else if (temp_v1->unique_id != temp_a0->actorKey) {
+    } else if (temp_v1->unique_id != temp_a0->id) {
         var_v0 = 1;
     }
     if (!var_v0 && ((s32)temp_v1->jointMatrices != 0)) {
         if ((arg0->flags & 1) != 0) {
-            temp_a0->timer = arg0->timer;
+            temp_a0->life = arg0->timer;
             temp_a0->flags |= 1;
         } else {
-            temp_a0->timer = 0x12C;
+            temp_a0->life = 0x12C;
         }
         var_v0 = 1;
         func_15190770(temp_a0, 0, arg0->unk_0C, arg0->link.group);

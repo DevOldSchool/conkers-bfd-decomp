@@ -16,21 +16,15 @@ typedef struct GameFFBA0Timer {
     s32 baseDelay;
     s32 delayRange;
     s32 countdown;
-    u8 data[4];
-} GameFFBA0Timer;
-
-typedef struct {
-    s32 field_0;
-    u8 pad_4[0xC];
-    u8 field_10[0x40];
+    u8 data[0x40];
     u8 flags;               // bit 0: count down
-    u8 field_51;
-} GameFFBA0Child;
+    u8 key;
+} GameFFBA0Timer;
 
 void func_150D26F0(TimedEffect *arg0) {
     GameFFBA0Timer *state = (GameFFBA0Timer *)(arg0 + 1);
 
-    if (((GameFFBA0Child *)(arg0 + 1))->flags & 1) {
+    if (((GameFFBA0Timer *)(arg0 + 1))->flags & 1) {
         if ((state->countdown -= D_800BE9E4) < 0) {
             func_150D278C(state->arg, state->data, arg0->unk_0C, arg0->link.group);
             state->countdown = state->baseDelay + (func_150ADA20() % (u32)(state->delayRange + 1));
@@ -325,14 +319,14 @@ typedef struct GameFFBA0State {
     u8 pad_2[0xA];
     u8 field_C;
     u8 pad_D[0x1B];
-    GameFFBA0Child child;
+    GameFFBA0Timer child;
 } GameFFBA0State;
 
 void func_150D278C(s32, void *, u8, s32);
 
 void func_150D32FC(GameFFBA0State *arg0, u8 *arg1, u8 arg2) {
-    GameFFBA0Child *child = &arg0->child;
+    GameFFBA0Timer *child = &arg0->child;
     if (arg2 == 0x34 && *arg1 == ((u8 *)child)[0x51]) {
-        func_150D278C(child->field_0, child->field_10, arg0->field_C, arg0->field_1);
+        func_150D278C(child->arg, child->data, arg0->field_C, arg0->field_1);
     }
 }

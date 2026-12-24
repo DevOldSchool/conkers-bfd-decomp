@@ -65,14 +65,9 @@ s32 func_150C5EFC(void *arg0) {
     func_1513F6C0(arg0, 0, 0);
     return 0;
 }
-typedef struct {
-    u8 pad_0[0x5C];
-    s8 field_5C;
-} GameF3270Data;
-
 typedef struct GameF3270Payload {
-    void *unk_00;           // from func_150C6460
-    GameF3270Data *unk_04;  // from func_150C5F94
+    QuadEffect *unk_00;           // from func_150C6460
+    BloodDripEffect *unk_04;  // from func_150C5F94
 } GameF3270Payload;
 
 s32 func_150C5F94(struct127 *, ActorStateEffect *);
@@ -83,12 +78,12 @@ void func_150C5F40(ActorStateEffect *arg0) {
 
     payload = (GameF3270Payload *)(arg0 + 1);
     actor = arg0->actor;
-    if (*(GameF3270Data *volatile *)&payload->unk_04 != 0) { // volatile: the ROM loads the pointer twice, lw at 0x150C5F4C (test) and 0x150C5F5C (use); one load scores 420
-        GameF3270Timer *timer = (GameF3270Timer *)((BloodDripEffect *)payload->unk_04 + 1);
+    if (*(BloodDripEffect *volatile *)&payload->unk_04 != 0) { // volatile: the ROM loads the pointer twice, lw at 0x150C5F4C (test) and 0x150C5F5C (use); one load scores 420
+        GameF3270Timer *timer = (GameF3270Timer *)(payload->unk_04 + 1);
 
         timer->unk4 = 1;
     } else {
-        payload->unk_04 = (GameF3270Data *)func_150C5F94(actor, arg0);
+        payload->unk_04 = (BloodDripEffect *)func_150C5F94(actor, arg0);
     }
 }
 s32 func_15045800(f32 *, u16, f32, void *);

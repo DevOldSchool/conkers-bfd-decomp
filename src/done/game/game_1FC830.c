@@ -883,7 +883,7 @@ typedef struct Game1FC830ParticlePacket {
     void *object;
     u8 object_type;
     u8 pad5[3];
-    s32 field_08;
+    TrailEffect *trail;
     Vec3f position;
     Vec3f callback_position;
     Vec3f default_position;
@@ -899,7 +899,7 @@ void func_151D0F60(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
 
     packet.object = arg0;
     packet.object_type = arg0->unique_id;
-    packet.field_08 = 0;
+    packet.trail = NULL;
     if (D_8008FC30[arg1](arg0, &packet.callback_position) == 0) {
         packet.callback_position = D_800A5480;
     }
@@ -995,7 +995,7 @@ void func_151D1138(TimedEffect *arg0) {
         func_151D13E0((Game1FC830ActorContext *)arg0);
         return;
     }
-    if (packet->field_08 == 0) {
+    if (packet->trail == NULL) {
         func_151D1448(arg0);
     }
 }
@@ -1091,7 +1091,7 @@ void func_151D1448(TimedEffect *arg0) {
     result = func_15147A80(&packet, (void *)0x20, 0x28, 0, 0x11, 0x12, 0, 0, 0, arg0->unk_0C, arg0->link.group);
     if (result != 0) {
         func_10022EC0(result->data, &packet.object, 0x20);
-        link->field_08 = (s32)result;
+        link->trail = result;
     }
 }
 
