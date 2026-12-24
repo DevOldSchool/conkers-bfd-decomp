@@ -313,6 +313,12 @@ func_151787A4 = 0x151787A4; // type:func size:0x8
 // See docs/evidence/data-layout/game_unit_data.md (ruling of 2026-12-23).
 D_80087430 = 0x80087430; // size:0xFF0
 
+// blood's fragment profiles are one object of 20 sixteen-byte records
+// (src/done/game/effects/blood.c). The code also names eight of the records by
+// their own addresses; without the size the reference splits the table there.
+// See docs/evidence/data-layout/game_blood_fragment_profiles.md.
+D_800A3FD8 = 0x800A3FD8; // size:0x140
+
 // Objects of the data-only files under src/done/game/data whose extent the
 // reference would otherwise read differently: a symbol padded up to the next
 // one, an array that pointers enter past its start, or a word that code also

@@ -279,8 +279,9 @@ are separate uses and the compiler emits each. Every use took the shortest liter
 no function's code changed. The object's `.rodata` is 0xC50 bytes; its ranges from offset 0x840 on are now two
 switch tables and three literal ranges, each equal to the ROM, and together with the tables in front the compiled
 `.rodata` equals the ROM from `0x800A4118` to `0x800A49B8`
-([placements](game_rodata_literal_sub_pools.md)). The unit keeps its split layout: the 20 fragment profiles at
-`0x800A3FD8`-`0x800A4118` are still not defined in it.
+([placements](game_rodata_literal_sub_pools.md)). The unit kept its split layout then, because the 20 fragment
+profiles at `0x800A3FD8`-`0x800A4118` were not defined in it; they are since, and the unit has one whole
+placement ([record](game_blood_fragment_profiles.md)).
 
 `game_F5D80`, a split-layout unit with a table, was converted on 2026-12-24: its 25 extern floats (`0x800A0528`,
 `0x800A0570`-`0x800A059C` and `0x800A05AC`-`0x800A05D8`) are literals of `func_150C88D0`, `func_150C99B4`,

@@ -916,6 +916,35 @@ f32 func_15135670(s32 arg0) {
                              "../Effects/Blood/blood.c", 0xB7A) * 0.001f;
 }
 
+/* The 20 fragment profiles; func_15134070 maps an actor's model to one of them.
+ * Eight elements also have a name of their own (D_800A3FF8 and the others in include/globals.h): declarations
+ * without a definition, which the link places at the address in the name, the start of the element noted here.
+ * They stay because the ROM loads the address of each compared element on its own; written &D_800A3FD8[n], the
+ * compiler keeps the table's address in a register and func_15136C3C compiles to other code. A form to replace
+ * if a natural one is found: docs/evidence/data-layout/game_blood_fragment_profiles.md. */
+const FragmentProfile D_800A3FD8[20] = {
+    { { 0.0f, 30.0f, 8.0f }, 58, 0 },  /* 0 */
+    { { 0.0f, 20.0f, 30.0f }, 48, 0 },  /* 1 */
+    { { 0.0f, 30.0f, 8.0f }, 68, 1 },  /* 2, also named D_800A3FF8 */
+    { { 0.0f, 30.0f, 8.0f }, 75, 0 },  /* 3 */
+    { { 0.0f, 30.0f, 8.0f }, 129, 0 },  /* 4, also named D_800A4018 */
+    { { 0.0f, 30.0f, 8.0f }, 178, 0 },  /* 5, also named D_800A4028 */
+    { { 0.0f, 30.0f, 8.0f }, 178, 0 },  /* 6, also named D_800A4038 */
+    { { 0.0f, 30.0f, 8.0f }, 58, 0 },  /* 7 */
+    { { 0.0f, 30.0f, 8.0f }, 187, 0 },  /* 8, also named D_800A4058 */
+    { { 0.0f, 30.0f, 8.0f }, 188, 0 },  /* 9, also named D_800A4068 */
+    { { 0.0f, 30.0f, 8.0f }, 188, 1 },  /* 10 */
+    { { 0.0f, 30.0f, 8.0f }, 152, 0 },  /* 11 */
+    { { 0.0f, 20.0f, 30.0f }, 48, 0 },  /* 12 */
+    { { 0.0f, 20.0f, 30.0f }, 48, 0 },  /* 13 */
+    { { 0.0f, 20.0f, 30.0f }, 218, 0 },  /* 14 */
+    { { 0.0f, 20.0f, 30.0f }, 68, 1 },  /* 15, also named D_800A40C8 */
+    { { 0.0f, 20.0f, 30.0f }, 227, 2 },  /* 16 */
+    { { 0.0f, 20.0f, 30.0f }, 211, 2 },  /* 17 */
+    { { 0.0f, 20.0f, 30.0f }, 211, 1 },  /* 18, also named D_800A40F8 */
+    { { 0.0f, 30.0f, 8.0f }, 58, 0 },  /* 19 */
+};
+
 /* Second run of tables. In the ROM it stands after the strings of func_15135670 and the fragment
  * profiles; where after that function it stood in the source is not known.
  *

@@ -1903,15 +1903,15 @@ extern const s32 D_800A3ED4[7];
 extern const s32 D_800A3EF0[9];
 extern const s32 D_800A3F14[20];
 extern const s32 D_800A3F64[20];
-extern FragmentProfile D_800A3FD8[20];
-extern FragmentProfile D_800A3FF8;
-extern FragmentProfile D_800A4018;
-extern FragmentProfile D_800A4028;
-extern FragmentProfile D_800A4038;
-extern FragmentProfile D_800A4058;
-extern FragmentProfile D_800A4068;
-extern FragmentProfile D_800A40C8;
-extern FragmentProfile D_800A40F8;
+extern const FragmentProfile D_800A3FD8[20];
+extern const FragmentProfile D_800A3FF8; /* D_800A3FD8[2], named on its own (see src/done/game/effects/blood.c) */
+extern const FragmentProfile D_800A4018; /* D_800A3FD8[4] */
+extern const FragmentProfile D_800A4028; /* D_800A3FD8[5] */
+extern const FragmentProfile D_800A4038; /* D_800A3FD8[6] */
+extern const FragmentProfile D_800A4058; /* D_800A3FD8[8] */
+extern const FragmentProfile D_800A4068; /* D_800A3FD8[9] */
+extern const FragmentProfile D_800A40C8; /* D_800A3FD8[15] */
+extern const FragmentProfile D_800A40F8; /* D_800A3FD8[18] */
 extern const u8 D_800A4160[6];
 extern const s32 D_800A4168[4];
 extern const s32 D_800A4178[4];
