@@ -4306,6 +4306,16 @@
         }
       },
       {
+        "address": "0x800A07B0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_FB060.c",
+            "src/done/game/game_FB060.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A07F0",
         "section": ".rodata",
         "owner": {

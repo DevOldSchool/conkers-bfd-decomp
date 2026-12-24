@@ -465,6 +465,8 @@ SECTIONS
     {
         *game_FA360.o(.rodata)
     }
+    /* Literals: docs/evidence/data-layout/game_rodata_extern_float_literals.md. */
+    .game_rodata_fb060 0x800A07B0 (INFO) : SUBALIGN(4) { *game_FB060.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_fb600_float_constant.md. */
     .game_rodata_fb600 0x800A07F0 (INFO) : SUBALIGN(4) { *game_FB600.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_123d40_float_constants.md. */
@@ -1645,6 +1647,7 @@ ASSERT(SIZEOF(.game_rodata_1b81d0) == 0x24,
        "game_1B81D0 particle literal extent changed")
 ASSERT(SIZEOF(.game_rodata_fa360) == 0x98,
        "game_FA360 drift literal extent changed")
+ASSERT(SIZEOF(.game_rodata_fb060) == 0x34, "game_FB060 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_fb600) == 0x14, "game_FB600 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_123d40) == 0x10,
        "game_123D40 spawn literal extent changed")

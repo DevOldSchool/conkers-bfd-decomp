@@ -166,7 +166,6 @@ These float-only units keep their `extern` declarations:
 - `game_476D0`: one word left (`0x800968E0`, `func_1501A220`); the literal form changes instructions.
 - `game_7FC10`: the literal form moves relocation sites.
 - `game_C1D70`: the literal form changes instructions.
-- `game_FB060`: the literal form changes instructions.
 - `game_FC410`: the literal form changes the code size.
 - `game_14F580`: needs a split layout.
 
@@ -454,3 +453,17 @@ stands before the one the unit owned (`0x80096570`, `func_150124A0`, its last fu
 twelve zero bytes between them and both on 16-byte addresses, so the unit holds two original objects; its
 placement became a split layout of two literal ranges and no boundary is changed
 ([record](game_3f820_float_constant.md)).
+
+`game_FB060` left the list above on 2026-12-24 and got a new placement: `0x800A07B0`, 52 bytes, 13 literals. Order
+check: only this unit's reference code reads the words, one function each, in function order (`3000.0f` of
+`func_150CDBB0`; `401.0f`, `0.1f`, `1.0196f`, `0.95091f` of `func_150CDCF4`; `0.2f`, `0.1f` three times, `311.0f`,
+`-1217.0f` and `0.001f` twice of `func_150CDF10`). As plain replacements eleven words keep the code. `401.0f`
+changes register numbers in twelve words of `func_150CDCF4` while the two stores of `size` follow the position
+copies; with `packet.size0 = size; packet.size1 = size;` directly after the assignment the function compiles to the
+ROM's code, as `func_150CC6B8` of `game_F9430` does. The ROM stores the position before the size with either source
+order, so its store order does not show the source order; the register numbers do. The last `0.001f` grows the
+frame of `func_150CDF10` by eight bytes when the product is assigned to `size`; with the sum in `size` and
+`packet.size0 = packet.size1 = size * 0.001f;` after the two zero stores, as `func_150CCA7C` has, the function
+compiles to the ROM's code. The object's `.rodata` is the 13 words and twelve zero bytes; the zero words
+`0x800A07E4`-`0x800A07EC` up to `game_FB600` are read by no code and are not placed. Checked on the object alone
+(code and the 52 bytes against the ROM).
