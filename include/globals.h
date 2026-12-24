@@ -2397,8 +2397,6 @@ extern f32 D_800A714C;
 extern f32 D_800A7150;
 extern f32 D_800A7154;
 extern f32 D_800A7158;
-extern f32 D_800A7160;
-extern f32 D_800A7164;
 extern const u8 D_800A7170[4];
 extern f32 D_800A7178;
 extern const Game1A8060Config D_800A7230[2];

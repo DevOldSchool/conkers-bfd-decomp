@@ -7862,6 +7862,16 @@
         }
       },
       {
+        "address": "0x800A7160",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_1A1B40.c",
+            "src/done/game/game_1A1B40.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A7220",
         "section": ".rodata",
         "owner": {

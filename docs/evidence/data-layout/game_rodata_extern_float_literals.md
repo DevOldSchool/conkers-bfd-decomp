@@ -236,3 +236,12 @@ before that unit's literals, so the two units' functions were compiled in one ob
 sixteen literals at `0x800A6AD4`-`0x800A6B14`, one reader per word, in function order after the switch tables of
 `func_151604A0`; its placement grew from `0x800A6690`-`0x800A6AD4` to `0x800A6690`-`0x800A6B14`
 ([record](effects_light_jump_tables.md)). Checked on the object alone (code and whole `.rodata` against the ROM).
+
+`game_19F150` was converted in part on 2026-12-24: the three words at `0x800A7144`-`0x800A7150` are literals of
+`func_151725FC` and its placement grew from `0x800A6FD0`-`0x800A7144` to `0x800A6FD0`-`0x800A7150`. The next three
+words keep their `extern` declarations: with `0x800A7150` as a literal `func_151725FC` saves the angle in another
+stack slot or gets a smaller frame ([record](game_19f150_jump_table.md)).
+
+`game_1A1B40` got a new placement on 2026-12-24: `0x800A7160`, 8 bytes, 2 literals. Both words (`-10000.0f`,
+`0.017453292f`) are read only by `func_15174690`, in order of use; they start at a 16-byte address and eight zero
+bytes follow up to `game_1A20A0`'s tables at `0x800A7170`. The function's code is unchanged with the literals.
