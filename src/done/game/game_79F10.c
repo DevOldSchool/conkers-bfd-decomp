@@ -169,7 +169,7 @@ void func_1505A3A8(f32, void *, f32, f32, u8);
 f32 func_1505A5CC(void *);
 u16 func_1505A630(f32, f32, s32);
 void func_1505A770(void *);
-void func_1505B5F8(u8 *, f32);
+void func_1505B5F8(struct127 *, f32);
 s32 func_1505D024(void *, s32, u16, s32);
 void func_1505D6F0(void *, s32);
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
@@ -1270,8 +1270,8 @@ void func_1504CB98(struct127 *arg0) {
             ceiling = arg0->old_y_position;
         }
         if ((arg0->waterY != -10000.0f) || !(arg0->unkF8 & 2) ||
-            (func_150A3FC4(arg0->x_position, arg0->z_position, arg0->groundTriangle, &arg0->unk18C, &ground) == 0)) {
-            func_1510E8BC((s32) &arg0->groundTriangle, (s32) &arg0->unk18C, (s32) &ground, (s32) &arg0->waterY, (s32) &arg0->groundMaterial,
+            (func_150A3FC4(arg0->x_position, arg0->z_position, arg0->groundTriangle, arg0->unk18C, &ground) == 0)) {
+            func_1510E8BC((s32) &arg0->groundTriangle, (s32) arg0->unk18C, (s32) &ground, (s32) &arg0->waterY, (s32) &arg0->groundMaterial,
                           (s32) &arg0->groundLayer, arg0->x_position, arg0->y_position, arg0->z_position, ceiling, 0, (s32) arg0, -10000.0f,
                           arg0->y_position, arg0->unkF8 & 0x04000000);
             if (arg0->waterY < arg0->minWaterY) {
@@ -1306,8 +1306,8 @@ void func_1504CB98(struct127 *arg0) {
 
             arg0->unkF4 |= 0x10000;
             if ((arg0->waterY != -10000.0f) || (ground != -10000.0f) || !(arg0->unkF8 & 2) ||
-                (func_150A3FC4(arg0->x_position, arg0->z_position, arg0->groundTriangle, &arg0->unk18C, &ground) == 0)) {
-                func_1510E8BC((s32) &arg0->groundTriangle, (s32) &arg0->unk18C, (s32) &ground, (s32) &arg0->waterY, (s32) &arg0->groundMaterial,
+                (func_150A3FC4(arg0->x_position, arg0->z_position, arg0->groundTriangle, arg0->unk18C, &ground) == 0)) {
+                func_1510E8BC((s32) &arg0->groundTriangle, (s32) arg0->unk18C, (s32) &ground, (s32) &arg0->waterY, (s32) &arg0->groundMaterial,
                               (s32) &arg0->groundLayer, arg0->x_position, arg0->y_position, arg0->z_position, ceiling, 0, (s32) arg0, -10000.0f,
                               arg0->y_position, arg0->unkF8 & 0x04000000);
                 if (arg0->waterY < arg0->minWaterY) {
@@ -1414,7 +1414,7 @@ void func_1504CB98(struct127 *arg0) {
             arg0->y_position = ground - 1.0f;
         }
         if ((arg0->extension->unk4E == 2) || (arg0->extension->matrix_physics != 0)) {
-            func_1505B5F8((u8 *) arg0, arg0->groundY);
+            func_1505B5F8(arg0, arg0->groundY);
         } else {
             func_1505A9AC(arg0, arg0->groundY);
         }
@@ -1713,11 +1713,11 @@ void func_150511E8(struct127 *arg0) {
             scale = 7.0f;
             rise = 0.6f;
         }
-        func_1510F820(arg0->groundTriangle, &arg0->unk18C, &normalX, &normalZ, &length, &x, &z);
+        func_1510F820(arg0->groundTriangle, arg0->unk18C, &normalX, &normalZ, &length, &x, &z);
         if (arg0->unkF8 & 0x100000) {
             f32 pitch;
 
-            func_1510F820(arg0->groundTriangle, &arg0->unk18C, &normalX, &normalZ, &length, &x, &z);
+            func_1510F820(arg0->groundTriangle, arg0->unk18C, &normalX, &normalZ, &length, &x, &z);
             result = func_1505210C(arg0, x, z, &pitch, 50.0f);
             pitch *= gain;
             arg0->pitch += (pitch - arg0->pitch) * damping;
@@ -1814,7 +1814,7 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
         nz = 0.0f;
         len = 3.0f;
         if (arg0->extension->unk4E == 2) {
-            func_1510F820(arg0->groundTriangle, &arg0->unk18C, &nx, &nz, &len, &x, &z);
+            func_1510F820(arg0->groundTriangle, arg0->unk18C, &nx, &nz, &len, &x, &z);
             if (1.4f < x * x + z * z && x * x + z * z < 1000.0f) {
                 arg0->disable_jump = 6;
                 if (height < 80.0f && arg0->disable_run == 0) {
@@ -1829,7 +1829,7 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
                 len = 3.0f;
             }
         } else if ((height <= 0.0f || arg0->unk_110 != 0) && ((Game79F10ActorState *)arg0->extension)->unk_4F == 0) {
-            func_1510F820(NULL, &arg0->unk18C, &nx, &nz, &len, &x, &z);
+            func_1510F820(NULL, arg0->unk18C, &nx, &nz, &len, &x, &z);
         }
         if (arg0->extension->unk4E == 0 && arg0->extension->computerControlled == 0 &&
             ((D_800CC27C == 0 && (x * x + z * z > 1.0f || ((arg0->groundMaterial >> 12) & 0xF) == 4)) ||

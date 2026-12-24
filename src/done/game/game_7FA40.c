@@ -13,7 +13,7 @@ void func_1504BB88(struct127 *);
 s32 func_150535F4(u8 *);
 void func_15056B08(u8 *);
 void func_150585F0(u8 *, f32);
-void func_15059140(u8 *);
+void func_15059140(struct127 *);
 void func_150AFC68(s32, s32, s32, s32, u8, s32);
 void func_15053750(struct127 *);
 void func_15054F74(u8 *);
@@ -39,7 +39,7 @@ void func_15052590(struct127 *arg0) {
             func_150585F0((u8 *)arg0, 0.05f);
         }
         arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.0054931640625f;
-        func_15059140((u8 *)arg0);
+        func_15059140(arg0);
         if ((arg0->heightAboveGround == 0.0f) && ((arg0->groundMaterial & 0x1F) == 0xE)) {
             arg0->health = 0;
         }

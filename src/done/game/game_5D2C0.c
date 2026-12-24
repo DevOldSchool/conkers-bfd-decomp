@@ -565,7 +565,7 @@ s32 func_15030E08(s32 arg0, s32 arg1, s32 arg2) {
                 continue;
             }
         } else {
-            temp_v0_2 = func_1506196C((u8 *)temp_v0, arg1);
+            temp_v0_2 = func_1506196C(temp_v0, arg1);
             if (arg2 == 1) {
                 if (!(var_s0->flags & 2) && (temp_v0_2 == 0xFF) && (temp_v0->unk5 != 1)) {
                     var_s0 = temp_s2;
@@ -667,7 +667,7 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
     }
     { Game5D2C0Command *g = dl++; g->w0 = 0xE7000000; g->w1 = 0; }
     alpha = arg1->opacity;
-    scale = func_1506196C((u8 *)arg2, arg3);
+    scale = func_1506196C(arg2, arg3);
     if (scale != 0xFF) {
         alpha = (scale * alpha) >> 8;
     }
@@ -1013,7 +1013,7 @@ s32 func_15031E7C(ActorAttachment *arg0, struct127 *arg1) {
     return 0;
 }
 
-void func_1505E060(u8 *);
+void func_1505E060(struct197 *);
 
 s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
     struct197 *linked;
@@ -2215,7 +2215,7 @@ s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
     if (linked != NULL) {
         head = arg0->model;
         if (id == current && linked->blendRemaining == 0x3FF) {
-            func_1505E060((u8 *)&head->animation);
+            func_1505E060(&head->animation);
             head = arg0->model;
         }
         head->animation.animationTime = linked->animationTime;

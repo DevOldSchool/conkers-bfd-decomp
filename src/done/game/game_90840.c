@@ -2960,7 +2960,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
                         actor->unk83 = 0xFF;
                         actor->extension->grenadeThrowStage = 6;
                         spawned->immune = 0xFF;
-                        func_15062BDC((u8 *)spawned, 1.0f, 1.0f);
+                        func_15062BDC(spawned, 1.0f, 1.0f);
                         spawned->unk2E4.w = 0xF0;
                         spawned->unk2E8 = 0xF0;
                         spawned->unk124 = D_800C3E78 + 1;

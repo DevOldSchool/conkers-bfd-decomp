@@ -898,6 +898,14 @@ typedef struct {
     u8 pad26[2];
 } Game83300Move;
 
+/* What stands before the animation routes of a model (D_800D1588). */
+typedef struct GameA28B0RouteHeader {
+    void *entries;  // GameA28B0ScriptEntry entries, NULL for none
+    Game83300Move *unk_04;  // the model's moves, NULL for none; func_1505C1A4 returns it
+    void *records;  // Game83300AnimationRecord entries, NULL for none
+    s32 recordsSize;  // in bytes
+} GameA28B0RouteHeader;
+
 /* One hit rule, four bytes; D_80086AA0 gives the rules of a rule set and D_8009A6A0 their number
  * (func_1505C1E4). Bit 7 of action inverts the id test. */
 typedef struct {

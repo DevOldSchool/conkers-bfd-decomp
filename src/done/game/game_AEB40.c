@@ -558,10 +558,10 @@ void func_150829D8(struct127 *arg0) {
         }
     }
 }
-void func_1505F188(u8 *);
+void func_1505F188(struct127 *);
 void func_15084488(u8 *, s32, s32);
 void *func_10003C40(s32, s32, s32, s32);
-void func_1506160C(u8 *, u8, u8, u8, u8);
+void func_1506160C(struct127 *, u8, u8, u8, u8);
 s32 func_151E5F64(s32);
 void func_150839B8(void *, s32, SpawnRecord *);
 void func_150837D4(s32, s32, s32);
@@ -594,10 +594,10 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     model = arg0->kind;
     if (arg4 != 0) {
         actor = &D_800CC2D0[arg4 - 1];
-        func_1505F188((u8 *)actor);
+        func_1505F188(actor);
     } else if ((arg1 != -1) && (arg1 < D_8008FD8C)) {
         actor = &D_800CC2D0[arg1];
-        func_1505F188((u8 *)actor);
+        func_1505F188(actor);
     } else {
         actor = (struct127 *)func_1505ED34();
     }
@@ -646,7 +646,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     actor->old_z_position = actor->z_position;
     // RULE-EXCEPTION: redundant condition; the reference tests the flags three times (andi 0x6 at 0x15082D48, andi 0x4 at 0x15082D50, andi 0x2 at 0x15082D58), cf. game_215960.c
     if ((arg0->spawnFlags & 6) || (arg0->spawnFlags & 4) || (arg0->spawnFlags & 2)) {
-        func_1506160C((u8 *)actor, 4, 0, 0, 0);
+        func_1506160C(actor, 4, 0, 0, 0);
     }
     actor->scriptKey = arg0->scriptKey;
     if ((arg1 < D_8008FD8C) && (D_8008FE44[arg1] == -2)) {
@@ -975,7 +975,7 @@ void func_150837D4(s32 arg0, s32 arg1, s32 arg2) {
         ModelDescriptor *p;
 
         *(f32 *)(state + 0xC8) = (f32)D_800D1C90[arg1]->modelOffsetY;
-        func_15062BDC(state, *(f32 *)(state + 0x14C), *(f32 *)(state + 0x150));
+        func_15062BDC((struct127 *)state, *(f32 *)(state + 0x14C), *(f32 *)(state + 0x150));
         p = D_800D1C90[arg1];
         state[5] = p->unk_12;
     }

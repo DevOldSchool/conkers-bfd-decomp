@@ -55,7 +55,7 @@ void func_1502178C(void *, s32, s32);
 s32 func_150535F4(u8 *);
 void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
 void func_15056B08(u8 *);
-void func_15059140(u8 *);
+void func_15059140(struct127 *);
 
 void func_150B12FC(struct127 *arg0) {
     s16 delta;
@@ -85,7 +85,7 @@ void func_150B12FC(struct127 *arg0) {
         arg0->roll += arg0->unk148;
     }
     arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
-    func_15059140((u8 *)arg0);
+    func_15059140(arg0);
     if (func_150535F4((u8 *)arg0) == 0) {
         func_1502178C(arg0, 0, -1);
     }
@@ -151,7 +151,7 @@ void func_150B1484(struct127 *arg0) {
         func_150585F0((u8 *)arg0, 0.05f);
     }
     arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
-    func_15059140((u8 *)arg0);
+    func_15059140(arg0);
     if (arg0->id == 5 || arg0->id == 0xAD || arg0->id == 0xAE || arg0->id == 0xAF || arg0->id == 0x44) {
         func_15052760(arg0, (s16)original);
     }
@@ -267,7 +267,7 @@ void func_150B19E0(struct127 *arg0) {
     }
     arg0->pitch += (target - arg0->pitch) * 0.2f;
     arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
-    func_15059140((u8 *)arg0);
+    func_15059140(arg0);
     func_150597FC(arg0);
     target = 0.0f;
     func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, target, target, 0);

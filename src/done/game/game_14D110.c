@@ -260,7 +260,7 @@ f32 func_15048A70(f32, f32);
 void func_150491EC(void *, void *, void *);
 void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
 void func_15049688(f32 *, f32, f32 *, f32, f32, f32);
-void func_1506160C(u8 *, u8, u8, u8, u8);
+void func_1506160C(struct127 *, u8, u8, u8, u8);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_151218C4(struct108 *);
 void func_15123A54(void *);
@@ -316,7 +316,7 @@ void func_15120158(Game14D110Camera *arg0) {
         }
     }
     arg0->unk_35C = arg0->unk_354 = arg0->unk_2BC.y;
-    func_1506160C((u8 *)arg0->unk_3D0, 2, 0xFF, 0x20, arg0->unk_23D);
+    func_1506160C((struct127 *)arg0->unk_3D0, 2, 0xFF, 0x20, arg0->unk_23D);
     distance = turn->unk_44;
     if (arg0->unk_73C == 1) {
         s32 inside;
@@ -698,7 +698,7 @@ void func_151216F8(struct108 *arg0) {
     arg0->targetVerticalOffset = 25.0f;
     arg0->targetFocusSideOffset = 0.0f;
 }
-void func_1506160C(u8 *, u8, u8, u8, u8);
+void func_1506160C(struct127 *, u8, u8, u8, u8);
 void func_151C9ED4(void *);
 
 void func_151218C4(struct108 *arg0) {
@@ -726,7 +726,7 @@ void func_151218C4(struct108 *arg0) {
     arg0->targetVerticalOffset = 0.0f;
     arg0->targetFocusSideOffset = 0.0f;
     arg0->targetSideOffset = 0.0f;
-    func_1506160C((u8 *)arg0->actor, 2, 0xFF, 0x20,
+    func_1506160C(arg0->actor, 2, 0xFF, 0x20,
                   arg0->viewIndex);
     if (arg0->unk_84C != 0) {
         func_151C9ED4(arg0);

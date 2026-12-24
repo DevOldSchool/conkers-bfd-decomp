@@ -56,7 +56,7 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | Member | Source | What is open |
 | --- | --- | --- |
 | `FlatQuadEffect.unk_20`, `unk_24` | `include/game_effects.h` | Meaning |
-| `GameA28B0RouteHeader.unk_04` and its records | `game_A28B0.c` | Meaning |
+| `GameA28B0RouteHeader.records` | `game_A28B0.c` | Meaning |
 | `struct126.unk_1B1`, `unk_56`, `unk_7A` | `include/types.h` | Meaning |
 | `Game71820Hit` flags in `func_151AA264` | `game_1D6E80.c` | Meaning of the bits |
 | `Game131F30Spark.unk_70` | `game_131F30.c` | What the value sent with event 0x38 means (`func_15105548`) |

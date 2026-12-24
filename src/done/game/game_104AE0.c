@@ -161,8 +161,8 @@ void func_150D7928(struct127 *actor) {
         actor->collisionRadius = 0;
         actor->groundY = other->groundY;
         actor->groundMaterial = other->groundMaterial;
-        dst = (s16 *)&actor->unk18C;
-        src = (s16 *)&other->unk18C;
+        dst = actor->unk18C[0];
+        src = other->unk18C[0];
         for (j = 0; j < 9; j++) {
             dst[j] = src[j];
         }

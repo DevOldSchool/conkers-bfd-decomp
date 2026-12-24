@@ -76,7 +76,7 @@ typedef struct {
     u8  unkC;
     u8  padD;
     u16 unkE;
-    u8  pad10[0x2];
+    u16 unk_10;  // angle, added to the heading while unk_46 is above 0
     /* 0x12 */ s16 aimYawOffset;  // the actor aims along facingAngle minus this; 65536 per turn, limited to +-0x2328
     u8  unk14;
     u8  pad15;
@@ -84,7 +84,9 @@ typedef struct {
     u8  unk_17;
     s16 unk_18;
     u8  unk_1A;
-    u8  pad1B[0x9];
+    u8  pad1B[0x6];
+    u8  unk_21;
+    u8  pad22[0x2];
     s16 unk24;
     u8  unk26;
     u8  unk27;
@@ -116,21 +118,23 @@ typedef struct {
     u8  unk57;
     u8  unk58;   // used
     u8  unk59;   // used
-    u8  pad5A[0xC];
+    s16 unk_5A;
+    u8  pad5C[0xA];
     s16 unk66;
     u8  pad68[0x3];
     u8  unk6B;
     s16 unk_6C;
     s16 unk_6E;
     s16 unk_70;
-    u8  pad72[0x2];
+    u16 unk_72;  // counted down by func_1506045C
     u8  unk_74;
     /* 0x75 */ u8  availableAction;  // action the actor can start: number in the low 7 bits; with 0x80 zones neither replace nor clear it
     u8  pad76[0x2];
     /* 0x78 */ u8  currentAction;  // number of the action in progress, 0 for none; numbered as availableAction without 0x80, already 0 while the end animation plays
     u8  pad79;
     u8  unk_7A;
-    u8  pad7B[0x2];
+    u8  unk_7B;
+    u8  unk_7C;  // action used when availableAction is 0
     /* 0x7D */  u8  matrix_physics; //unk7D;
     u8  pad7E[0x2];
     s16 unk80;
@@ -268,21 +272,40 @@ typedef struct {
 } struct17;
 
 typedef struct {
-    u8  pad0[0x4];
+    /* 0x0 */ void (*unk_0)(void);  // entry of D_8008630C
     /* 0x4 */ u16 animationId;  // low 15 bits; 0x8000 stops on the last frame instead of looping
-    u8  pad6[0x2];
+    /* 0x6 */ u16 previousAnimationId;  // animationId of the animation being blended out
     /* 0x8 */ f32 animationTime;  // in animation frames, 30 per second at speed 1; below duration when looping, up to duration - 1 when it stops at the end
     /* 0xC */ f32 previousAnimationTime;  // animationTime of the animation being blended out; does not advance
     /* 0x10 */ f32 animationSpeed;  // 1 is 30 animation frames per second, or half a frame per game tick; negative plays backwards
-    u8  pad14[0x4];
+    f32 unk_14;  // animationSpeed of the animation being blended out
     /* 0x18 */ f32 duration;  // in animation frames, 30 per second at speed 1
-    u8  pad1C[0x1D];
-    s8  unk_39;
+    f32 unk_1C;  // duration of the animation being blended out
+    f32 unk_20;
+    f32 unk_24;  // unk_20 of the animation being blended out
+    s32 unk_28;  // 0 when no animation is loaded
+    s32 unk_2C;  // unk_28 of the animation being blended out
+    s32 unk_30;
+    s32 unk_34;
+    s8  unk_38;
+    s8  unk_39;  // unk_38 of the animation being blended out
     /* 0x3A */ s16 blendStep;  // taken from blendRemaining per game tick (1/60 s)
     /* 0x3C */ s16 blendRemaining;  // share of the old animation in 1024ths, counted down from 0x3FF or less; above 0 while blending
-    u8  pad3E[0x7];
+    u8  pad3E[0x2];
+    /* 0x40 */ u8  unk_40;  // the loaded animation starts here, 0x1D0 bytes
+    u8  unk_41;
+    u8  pad42;
+    u8  unk_43;  // duration, 0xFF for the values in func_1505E0C4
+    u8  pad44;
     /* 0x45 */ u8  frameStride;  // bytes per stored frame, 0 when the animation has no frames; a new attached model starts with 1
-    u8  pad46[0x1CF];
+    u8  pad46;
+    u8  unk_47;  // flags
+    u8  pad48[0x3];
+    u8  unk_4B;  // animationEndTurn of the actor when unk_47 has 0x20
+    u8  pad4C[0x1C4];
+    /* 0x210 */ u8  unk_210;  // the animation being blended out starts here, 0x1D0 bytes
+    u8  unk_211;
+    u8  pad212[0x3];
     /* 0x215 */ u8  previousFrameStride;  // the same for the animation being blended out
     u8  pad216[0x1CA];
 } struct197; // size: 0x3E0
@@ -314,13 +337,8 @@ struct struct127 {
     /* 0x8 */ u8  targetOpacity;  // value opacity moves to
     /* 0x9 */ u8  opacityStep;  // change of opacity per update
     /* 0xA */ u8  fadeMode;  // 0 when no fade runs; 5 and 6 remove the actor at the end; a lower request cannot replace a higher one
-    u8  unkB;
-    u8  unkC;
-    u8  unkD;
-    union {
-      s16 h;
-      u8  ub[2];
-    } unkE;
+    u8  unkB[4];  // opacity in each view, multiplied by opacity in func_1506196C
+    u8  unkF;  // per view: bits 0 to 3 and 4 to 7, set by func_1506160C
     /* 0x10 */ u16 drawDistance;  // in a view farther away than this the actor fades out; 0 for no limit
     u16 unk12;
     /* 0x14 */  f32 x_position;
@@ -342,7 +360,7 @@ struct struct127 {
     /* 0x4C */  f32 animation_speed;
     u32 pad50;
     f32 unk_54;
-    u32 pad58;
+    u8  *unk_58;  // bank 02 address of the model's animations, kept by func_150837D4; NULL to look it up
     /* 0x5C */ u32 parentJoint;  // joint matrix of the parent that this actor follows
     /* 0x60 */ s16 spriteFrame;  // texture frame of a sprite actor, 8.8 fixed point
     /* 0x62 */ s16 spriteFrameStep;  // added to spriteFrame each update
@@ -499,17 +517,7 @@ struct struct127 {
     /* 0x180 */ f32 groundY;  // height of the ground below the actor, -10000 if none
     /* 0x184 */ u32 groundMaterial;  // material word of the ground triangle; the low five bits are the type
     /* 0x188 */ void *groundTriangle;  // collision triangle below the actor; NULL when its corners were copied to unk18C, as func_1510E950 always does for actors
-    f32 unk18C; // used
-    u32 pad190;
-    u8  pad194;
-    u8  unk195;
-    u8  pad196;
-    u8  unk197;
-    u8  unk198;
-    u8  pad199;
-    u8  pad19A;
-    u8  pad19B;
-    u8  pad19C[0x2];
+    /* 0x18C */ s16 unk18C[3][3];  // corners of the ground triangle: x, y, z each
     /* 0x19E */ u16 groundTriangleIndex;  // index of the ground triangle in the level's list, or in the list of the model stood on for layer 3
     u16 unk_1A0;
     /* 0x1A2 */ u16 groundLayer;  // collision layer the ground was found on, 0 to 3
@@ -525,8 +533,10 @@ struct struct127 {
     s16 unk_1B6;
     s8  unk_1B8[3];
     u8  pad1BB;
-    u32 pad1BC;
-    u32 pad1C0;
+    s16 unk_1BC;  // position of a joint, or of the actor when it is not drawn; x, y, z from func_15060BE0
+    s16 unk_1BE;
+    s16 unk_1C0;
+    u8  pad1C2[0x2];
     s32 unk_1C4;
     /* 0x1C8 */ u8  representationIndex;  // last applied entry of representationModels; 0 at spawn
     /* 0x1C9 */ u8  representationOverride;  // 0 for automatic, else entry + 1; 0xFF asks for a reset
@@ -538,7 +548,7 @@ struct struct127 {
     u16 pad1D2;
     /* 0x1D4 */ struct255 *jointMatrices;  // one 4x4 matrix per joint, NULL while not drawn
     u32 pad1D8;
-    u8  pad1DC;
+    u8  unk_1DC;  // 0xFF at the start
     /* 0x1DD */ u8  ambientColor[3];  // red, green, blue; ambient light of the last draw, smoothed over time
     u8  unk_1E0[3];
     u8  pad1E3;

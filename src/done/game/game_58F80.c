@@ -40,10 +40,10 @@ Game58F80Command *func_1502BAD0(Game58F80Command *commands, s32 mode, s16 arg2) 
             if (!((actor->groundMaterial >> 9) & 1)) continue;
         } else if (mode == 1) {
             if (actor->unk5 == 7 || actor->unk5 == 1) continue;
-            if (actor->unk5 == 0 && func_1506196C((u8 *)actor, arg2) < 0xFF) continue;
+            if (actor->unk5 == 0 && func_1506196C(actor, arg2) < 0xFF) continue;
         } else if (mode == 2 && actor->unk5 != 2) {
             if (actor->unk5 == 7 || (actor->unk5 != 0 && actor->unk5 != 1)) continue;
-            if (actor->unk5 == 0 && func_1506196C((u8 *)actor, arg2) == 0xFF) continue;
+            if (actor->unk5 == 0 && func_1506196C(actor, arg2) == 0xFF) continue;
         }
         if (actor->unk5 == 2) {
             commands = func_1502C408(commands, index);
@@ -224,7 +224,7 @@ void func_1502C1A4(void) {
                 index = 0;
                 if (D_80082FA0 >= 0) {
                     do {
-                        if (func_1506196C((u8 *)actor, index) != 0) {
+                        if (func_1506196C(actor, index) != 0) {
                             needed = 1;
                         }
                         index++;
@@ -451,7 +451,7 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (mask == (D_800CC2D0[arg1].hiddenViews & mask)) {
         return arg0;
     }
-    if (func_1506196C((u8 *)(&D_800CC2D0[arg1]), arg2) == 0) {
+    if (func_1506196C((&D_800CC2D0[arg1]), arg2) == 0) {
         return arg0;
     }
     if (D_800CC2D0[arg1].jointMatrices == 0) {
@@ -469,7 +469,7 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     } else {
         color[3] = 0xFF;
     }
-    opacity = func_1506196C((u8 *)(&D_800CC2D0[arg1]), arg2);
+    opacity = func_1506196C((&D_800CC2D0[arg1]), arg2);
     if (opacity < 0xFF && D_800CC2D0[arg1].camera != NULL && D_800CC2D0[arg1].camera->movementMode == 0x100 &&
         arg2 != D_800CC2D0[arg1].playerIndex) {
         opacity = 0xFF;
@@ -998,7 +998,7 @@ void func_1502DF38(s32 arg0, s32 arg1) {
         }
         max = 0;
         for (i = 0; i <= D_80082FA4; i++) {
-            s32 level = func_1506196C((u8 *)actor, i);
+            s32 level = func_1506196C(actor, i);
             if (max < level) {
                 max = level;
             }
@@ -1092,7 +1092,7 @@ void func_1502E474(void) {
 void func_1502E9FC(s32, s32);
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 func_1503F904(void *, s32, s32);
-void func_1506160C(u8 *, u8, u8, u8, u8);
+void func_1506160C(struct127 *, u8, u8, u8, u8);
 
 void func_1502E4C4(s32 arg0) {
     struct127 *actor;
@@ -1192,10 +1192,10 @@ void func_1502E4C4(s32 arg0) {
                 } else {
                     state = 9;
                 }
-                func_1506160C((u8 *)actor, state, 0, 0, i);
+                func_1506160C(actor, state, 0, 0, i);
             } else {
-                actor->unkE.ub[1] |= (1 << i) << 4;
-                func_1506160C((u8 *)actor, 9, 0, 0, i);
+                actor->unkF |= (1 << i) << 4;
+                func_1506160C(actor, 9, 0, 0, i);
                 state = -1;
             }
             if ((actor->unkF8 & 0x800000) && state != 8 && D_800C35EA[0] != 1) {
@@ -1207,12 +1207,12 @@ void func_1502E4C4(s32 arg0) {
             state = 10;
         }
         if (state != -1) {
-            func_1506160C((u8 *)actor, state, 1, 0, i);
+            func_1506160C(actor, state, 1, 0, i);
         }
         if (failed == 0) {
             actor->hiddenViews &= ~bit;
         }
-        if (func_1506196C((u8 *)actor, i) == 0) {
+        if (func_1506196C(actor, i) == 0) {
             actor->hiddenViews |= bit;
         }
         bit <<= 1;
@@ -1503,7 +1503,7 @@ void func_1502F264(s32 arg0) {
                 actor->targetOpacity = parent->targetOpacity;
                 actor->opacityStep = parent->opacityStep;
                 actor->fadeMode = parent->fadeMode;
-                actor->unkE.ub[1] = parent->unkE.ub[1];
+                actor->unkF = parent->unkF;
                 for (i = 0, src = (u8 *)parent, dst = (u8 *)actor; i <= D_80082FA0; i++, src++, dst++) {
                     dst[0xB] = src[0xB];
                 }

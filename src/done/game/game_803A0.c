@@ -28,7 +28,7 @@ ActorAttachment *func_15033E84(struct127 *);
 void func_1506E5FC(void);
 s32 func_15083568(s32, s32, f32, s32);
 void func_15060F28(u8 *, s32);
-void func_1506160C(u8 *, u8, u8, u8, u8);
+void func_1506160C(struct127 *, u8, u8, u8, u8);
 
 s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
@@ -98,7 +98,7 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
         arg0->scriptKey = arg5;
         arg0->scriptCommand = 0;
         if (arg4 != 0) {
-            func_1506160C((u8 *)actor, 1, 0, 0, 0);
+            func_1506160C(actor, 1, 0, 0, 0);
             actor->unk101 |= 0x40;
         }
     }

@@ -38,18 +38,18 @@ void func_15053750(struct127 *arg0) {
     if (delta != 0.0f) {
         limit = arg0->scaleStep;
         if (fabsf(delta) < limit) {
-            func_15062BDC((u8 *)arg0, arg0->targetXzScale, arg0->y_scale);
+            func_15062BDC(arg0, arg0->targetXzScale, arg0->y_scale);
         } else {
-            func_15062BDC((u8 *)arg0, arg0->xz_scale + ((delta < 0.0f) ? -1 : 1) * limit, arg0->y_scale);
+            func_15062BDC(arg0, arg0->xz_scale + ((delta < 0.0f) ? -1 : 1) * limit, arg0->y_scale);
         }
     }
     delta = arg0->targetYScale - arg0->y_scale;
     if (delta != 0.0f) {
         limit = arg0->scaleStep;
         if (fabsf(delta) < limit) {
-            func_15062BDC((u8 *)arg0, arg0->xz_scale, arg0->targetYScale);
+            func_15062BDC(arg0, arg0->xz_scale, arg0->targetYScale);
         } else {
-            func_15062BDC((u8 *)arg0, arg0->xz_scale, arg0->y_scale + ((delta < 0.0f) ? -1 : 1) * limit);
+            func_15062BDC(arg0, arg0->xz_scale, arg0->y_scale + ((delta < 0.0f) ? -1 : 1) * limit);
         }
     }
 }
@@ -924,7 +924,7 @@ void func_15055BF8(struct127 *arg0) {
         func_15060F28((u8 *)arg0, 0);
     }
 }
-void func_1506160C(u8 *, u8, u8, u8, u8);
+void func_1506160C(struct127 *, u8, u8, u8, u8);
 s32 func_1506E46C(void *, s32 *, s32);
 void func_15060A30();
 void func_1507CD64(u8 *, s32);
@@ -937,7 +937,7 @@ void func_15055C88(struct127 *arg0) {
         func_15060A30(sp2C, arg0);
     }
     arg0->extension->unk36 = 0x64;
-    func_1506160C((u8 *)arg0, 2, 0, 6, 0);
+    func_1506160C(arg0, 2, 0, 6, 0);
     arg0->disable_run = 0xC8;
     arg0->unk83 = 0xC8;
     arg0->fallStartY = 70000.0f;

@@ -459,7 +459,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
             target = -20.0f;
         }
         if (arg0->heightAboveGround < 40.0f) {
-            func_1510F820(arg0->groundTriangle, (u8 *)&arg0->unk18C, &normalX, &normalZ, &length, &x, &pitch);
+            func_1510F820(arg0->groundTriangle, arg0->unk18C, &normalX, &normalZ, &length, &x, &pitch);
             // RULE-EXCEPTION: dead store, the reference stores the result to x's home (0x1504B7F0 swc1 $fv0,0x4C($sp))
             x = func_1505210C(arg0, x, pitch, &pitch, 180.0f);
             if (pitch < arg0->pitch) {
