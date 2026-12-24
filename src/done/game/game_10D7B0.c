@@ -48,8 +48,8 @@ void func_150E0348(struct127 *arg0, u8 arg1, s32 arg2) {
     packet.sp43 = 0xB;
     packet.sp44 = -1;
     packet.sp45 = 0;
-    packet.sp38 = D_800A0FB4;
-    packet.sp3C = D_800A0FB8;
+    packet.sp38 = 10.900001f;
+    packet.sp3C = 0.23121f;
     func_1513418C(&packet, 0, arg1, arg2);
 }
 /* Call context: func_150ADA20: unique active declaration in the allowed source */
@@ -99,16 +99,18 @@ void func_150E05F8(PlacedObject *arg0) {
     f32 temp_fv0;
     f32 temp_fv1;
     s32 var_v0;
+    f32 fadeEnd = 3850.0f;
+
     temp_fv1 = D_800DBFF0->position.z - (f32)arg0->z;
     temp_fa0 = D_800DBFF0->position.x - (f32)arg0->x;
     temp_fa1 = D_800DBFF0->position.y - (f32)arg0->y;
     temp_fv0 = sqrtf((temp_fv1 * temp_fv1) + ((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1)));
     if (temp_fv0 <= 2570.0f) {
         var_v0 = 0xFF;
-    } else if (temp_fv0 >= D_800A0FD4) {
+    } else if (temp_fv0 >= fadeEnd) {
         var_v0 = 0;
     } else {
-        var_v0 = 255 - (temp_fv0 - 2570.0f) * (1 / (D_800A0FD4 - 2570.0f)) * 255.0f;
+        var_v0 = 255 - (temp_fv0 - 2570.0f) * (1 / (fadeEnd - 2570.0f)) * 255.0f;
     }
     arg0->alpha = var_v0;
 }

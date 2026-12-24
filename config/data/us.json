@@ -4596,7 +4596,7 @@
         }
       },
       {
-        "address": "0x800A0FBC",
+        "address": "0x800A0FB4",
         "section": ".rodata",
         "owner": {
           "sources": [

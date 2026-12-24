@@ -41,6 +41,25 @@ is now `40bbd70a3e2d0e573e3e76c93e6b851fbeac8b444520a0000000000000000000`: 0x18
 payload bytes and eight zero alignment bytes, so the 32-byte extent is
 unchanged and the payload-size symbol grows from 0x14 to 0x18.
 
-The upper threshold `D_800A0FD4` (`4570A000`, 3850.0f) stays an extern: as a
-literal IDO folds `1 / (hi - lo)` into a constant, which the raw code does not.
-That word is read through its symbol and is not owned by this mapping.
+The upper threshold at `0x800A0FD4` (`4570A000`, `3850.0f`) was an extern until 2026-12-24: written in place as
+`1 / (3850.0f - 2570.0f)` the compiler folds the quotient into one constant (`3A4CCCCD`), which the ROM does not
+have; the ROM loads the word once (`lui` at `0x150E0628`, `lwc1` at `0x150E0678`), compares with it and subtracts
+`2570.0` from it in code. A local initialised with the literal, `f32 fadeEnd = 3850.0f;`, used in the comparison
+and in the difference, compiles to the ROM's code, and the literal is the next word of the pool.
+
+## The whole pool (2026-12-24)
+
+`func_150E0348` read `0x800A0FB4` (`412E6667`) and `0x800A0FB8` (`3E6CC250`) through extern symbols (`lwc1` at
+`0x150E03A8` and `0x150E03B0`). They are its literals `10.900001f` and `0.23121f`, the shortest spellings that round
+to the two words; the function compiles to the same code. No other reference code names the three addresses.
+
+The unit's literals now stand in function order from `0x800A0FB4` to `0x800A0FD8`: two of `func_150E0348`, five of
+`func_150E03F8`, two of `func_150E05F8`. The object's `.rodata` is these nine words and twelve zero bytes, with no
+relocation; `config/game/us-rodata.ld` places it at `0x800A0FB4` with a 0x24 extent assertion. Measured on the
+compiled object (`romcheck`): the code of the five functions equals the ROM with every literal load resolved at
+this placement, and the 36 bytes equal the ROM. The link, the full build and the report have not been run with this
+change.
+
+The two zero words after the pool, `0x800A0FD8` and `0x800A0FDC`, are read by no code; `game_10E510`'s tables start
+at `0x800A0FE0`. The words before the pool, `0x800A0FA0`-`0x800A0FB4`, are `game_10D080`'s
+([record](game_rodata_extern_float_literals.md)).

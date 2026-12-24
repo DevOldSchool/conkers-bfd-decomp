@@ -57,7 +57,7 @@ SECTIONS
     }
     /* Burst spread scale: docs/evidence/data-layout/game_1188e0_float_constant.md. */
     /* ROM-verified constants: docs/evidence/data-layout/game_10d7b0_float_constants.md. */
-    .game_rodata_10d7b0 0x800A0FBC (INFO) : SUBALIGN(4)
+    .game_rodata_10d7b0 0x800A0FB4 (INFO) : SUBALIGN(4)
     {
         *game_10D7B0.o(.rodata)
     }
@@ -1919,7 +1919,7 @@ ASSERT(SIZEOF(.game_rodata_1ba1d0) == 0x10, "game_1BA1D0 ring burst literal exte
 
 ASSERT(SIZEOF(.game_rodata_116d40) == 0x20, "game_116D40 constant pool extent changed")
 
-ASSERT(SIZEOF(.game_rodata_10d7b0) == 0x18, "game_10D7B0 constant pool extent changed")
+ASSERT(SIZEOF(.game_rodata_10d7b0) == 0x24, "game_10D7B0 constant pool extent changed")
 
 ASSERT(SIZEOF(.game_rodata_1188e0) == 0x70, "game_1188E0 table and literal extent changed")
 
