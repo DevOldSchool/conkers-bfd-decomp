@@ -385,3 +385,11 @@ literals of their only reader `func_151E4EE8` on 2026-12-24, between the pool of
 and the three functions' code is unchanged. The unit keeps a split layout, now three ranges, because the word
 `0x800AAAD8`, which no code reads, still divides its literals
 ([placements](game_rodata_literal_sub_pools.md)).
+
+`game_11D830`'s 36 extern words became literals on 2026-12-24: `0x800A1838`-`0x800A1854` (`func_150F03F8`),
+`0x800A1858`-`0x800A1878` (`func_150F0A24`, `func_150F0BEC`, `func_150F0E48`), `0x800A1898`-`0x800A18B8`
+(`func_150F16DC`) and `0x800A18E8`-`0x800A191C` (`func_150F1A00`, `func_150F1B48`, `func_150F1D10`). Every word
+has one reader, the groups stand in function order around the literals the unit already owned, and all eight
+functions keep their code. The comparison in `func_150F1B48` is written `(f32)value > -6553.6f`; the earlier
+constant-first order gives the same code. The unit keeps a split layout, three ranges, because its
+`func_150F1D10` tables stand between its literals ([placements](game_rodata_literal_sub_pools.md)).

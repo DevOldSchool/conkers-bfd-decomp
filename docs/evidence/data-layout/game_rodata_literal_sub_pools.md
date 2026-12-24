@@ -266,6 +266,19 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_B4080 | 0x1AC | 0xE4 | 0x8009DB90 | table, sites 0x7BD4 / 0x7BDC | unchanged |
 | game_11D830 | 0x0 | 0x4 | 0x800A1854 | pool (func_150F0A24) | `416E147B` (14.88) |
 | game_11D830 | 0x4 | 0x20 | 0x800A1878 | pool (func_150F1170) | `3DDF3B65 3E916873 3F7C82E0 3F83D19A 3EAA7EFA 3F039581 3F27EF9E 44008000` |
+| game_B4080 | 0x20 | 0x8 | 0x8009DA18 | pool (func_150896EC) | `3F91DE69 AD42C3CA` (f64 0.01745) |
+| game_B4080 | 0x28 | 0x20 | 0x8009DA24 | table, sites 0x3028 / 0x3030 | unchanged |
+| game_B4080 | 0x48 | 0x18 | 0x8009DA44 | pool (func_15089F9C) | `443B8000 455AC000 44BB8000 C9742400 BFC90FDB 40C90FDB` (round-24) |
+| game_B4080 | 0x60 | 0x4 | 0x8009DA5C | pool (func_1508B3F8) | `4CBEBC20` (100000000.0; former extern `D_8009DA5C`; round-37) |
+| game_B4080 | 0x64 | 0x8 | 0x8009DA60 | pool (func_1508B9BC) | `3F4CCCCD 3B808081` (0.8, 0.003921569; nov14) |
+| game_B4080 | 0x6C | 0x4 | 0x8009DA68 | pool (func_1508C5B8) | `4E5693A4` (900000000.0; round-35) |
+| game_B4080 | 0x70 | 0x20 | 0x8009DA6C | pool (func_1508CAD8) | `3C83126F 3CCAE5D8 3C83126F 3D03126F 3DC90625 3E333333 3CD273D7 3C8D3CFF` (former externs `D_8009DA6C`-`D_8009DA88`; round-45) |
+| game_B4080 | 0x90 | 0x4 | 0x8009DA90 | pool (func_1508DC24) | `3F7FFF58` (0.99999; former extern `D_8009DA90`; round-45) |
+| game_B4080 | 0x94 | 0xFC | 0x8009DA94 | table, sites 0x7B10 / 0x7B18 | unchanged |
+| game_B4080 | 0x190 | 0xE4 | 0x8009DB90 | table, sites 0x7BD4 / 0x7BDC | unchanged |
+| game_11D830 | 0x28 | 0x80 | 0x800A1838 | pools (func_150F03F8, func_150F0A24, func_150F0BEC, func_150F0E48, func_150F1170, func_150F16DC) | `3BDA740E 43B58000 44EE4000 44724000 3A83126F 4463C000 3DCCCCCD` (2026-12-24), `416E147B` (14.88) `BFAD2F1B 3F37CEDA` (2026-12-24), `461C4000 40490FDB 40490FDB 40490FDB` (2026-12-24), `3E86A7F0 3E9B22D1` (2026-12-24), `3DDF3B65 3E916873 3F7C82E0 3F83D19A 3EAA7EFA 3F039581 3F27EF9E 44008000`, `442F4000 44F0A000 3A83126F 44906000 44BEC000 3DCCCCCD 44EAA000 4516E000` (2026-12-24) |
+| game_11D830 | 0x0 | 0x28 | 0x800A18C0 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)); they stand after the first literal range, so the unit holds more than one original object |
+| game_11D830 | 0xA8 | 0x34 | 0x800A18E8 | pools (func_150F1A00, func_150F1B48, func_150F1D10) | `38C90FDB 3EB33334 3F666666`, `C5CCCCCD 45AAAAAB`, `BFED70A5 3F32B021 410FD70B BF9E978E 3EC08313 3F00C49C 3E83126F 415EED92` (2026-12-24) |
 | game_1E73B0 | 0x0 | 0x48 | 0x800AA718 | pool (func_151BB61C `const` arrays) | `4 4 7 8 18 19 1D 1E 20`, `3F800000 3F800000 3E19999A 3E19999A 3F800000 3F800000 3DC6A7F0 3F800000 3E4CCCCD` |
 | game_1E73B0 | 0x48 | 0x28 | 0x800AA7B8 | pool (func_151BA084, func_151BA518) | `400020C5 44184000 43878000 3F44DD30 BE2D0E57 3F333333 3A83126F 46E18000 C6618000 3F0D0E56` (2.002, 609.0, 271.0, 0.769, -0.169, 0.7, 0.001, 28864.0, -14432.0, 0.551) |
 | game_1E73B0 | 0x70 | 0x4 | 0x800AA7F4 | pool (func_151BB61C) | `3CA3D70B` (0.020000001) |
@@ -768,6 +781,19 @@ keep their runtime addresses.
   placement became two ranges and `game_11D830.o` joined
   `GAME_SPLIT_RODATA_OBJS`; the former payload-size symbol is gone. The object
   `.rodata` is 0x30 bytes: 0x24 of payload and 12 zero alignment bytes.
+  On 2026-12-24 the 36 words that had stayed extern became literals of their only readers, each group where
+  its function falls in function order: 0x800A1838..0x800A1853 (`func_150F03F8`, 7), 0x800A1858..0x800A185F
+  (`func_150F0A24`, 2, after its 14.88), 0x800A1860..0x800A186F (`func_150F0BEC`, 4), 0x800A1870..0x800A1877
+  (`func_150F0E48`, 2), 0x800A1898..0x800A18B7 (`func_150F16DC`, 8), and, after the tables,
+  0x800A18E8..0x800A18F3 (`func_150F1A00`, 3), 0x800A18F4..0x800A18FB (`func_150F1B48`, 2) and
+  0x800A18FC..0x800A191B (`func_150F1D10`, 8). Every function compiles to the same code. The four tables of
+  `func_150F1D10` at 0x800A18C0..0x800A18E7 are defined in the unit as named `const` objects; the compiler writes
+  them first, so the object `.rodata` is the tables (0x28), the 0x80 bytes of the first six functions and the
+  0x34 bytes of the last three, 0xE0 bytes with four zero alignment bytes. The eight zero bytes
+  0x800A18B8..0x800A18BF between the first literal range and the tables are not defined: they end an object on a
+  16-byte address, so the unit holds the end of one original object and the start of the next, and where the
+  source file divided is not recorded here beyond that. Checked on the object alone (code and the three ranges
+  against the ROM); no link has run on this layout.
 
 - **game_1E73B0:** `func_151BB61C` passes two nine-element tables to
   `func_15151D6C`: `const s32 indices[9]` (4, 4, 7, 8, 24, 25, 29, 30, 32) and

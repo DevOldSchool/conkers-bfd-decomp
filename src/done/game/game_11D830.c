@@ -104,8 +104,8 @@ s32 func_150F03F8(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, s32 arg3) {
         LightSettings light;
 
         result = (s32)func_151C229C(&position, &direction, 0, NULL, 0, 0,
-                                    150.0f, D_800A1838, func_150ADA68() * 19.0f + 38.0f,
-                                    func_150ADA68() * D_800A183C + 149.0f, 50.0f,
+                                    150.0f, 0.006666667f, func_150ADA68() * 19.0f + 38.0f,
+                                    func_150ADA68() * 363.0f + 149.0f, 50.0f,
                                     func_150ADA20() % 1U + 0xFF,
                                     (u8 *)arg0, 1, 1, 0, 8, 0, 1, 0, 0xA0038, 0.0f,
                                     255, -1, 0, arg2, arg3);
@@ -122,8 +122,8 @@ s32 func_150F03F8(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, s32 arg3) {
             lightPosition[2] = position.z;
             func_151602C0(&light, lightPosition, func_150ADA20() % 51U + 80,
                           255, 255, 255, 255, 0, 0, arg2, arg3);
-            values[1] = (func_150ADA68() * D_800A1840 + D_800A1844) * D_800A1848;
-            values[0] = (func_150ADA68() * D_800A184C + 628.0f) * D_800A1850;
+            values[1] = (func_150ADA68() * 1906.0f + 969.0f) * 0.001f;
+            values[0] = (func_150ADA68() * 911.0f + 628.0f) * 0.1f;
             func_15102B38((s32)arg0, D_800A1670[arg1], &D_800A1640[arg1], &D_800A1658[arg1], values,
                           func_150ADA20() % 3U + 8, func_150ADA20() % 1U + 0xFF,
                           func_150ADA68() * 2000.0f + 2000.0f,
@@ -233,8 +233,8 @@ void func_150F0A24(void *arg0) {
     packet.position = *(Vec3f *)arg0;
     packet.field_14 = 14.88f;
     packet.field_18 = 14.88f;
-    packet.field_1C = D_800A1858;
-    packet.field_20 = D_800A185C;
+    packet.field_1C = -1.353f;
+    packet.field_20 = 0.71800005f;
     packet.field_24 = 39.0f;
     packet.field_28 = 35.0f;
     packet.field_2C = 0;
@@ -378,11 +378,11 @@ void func_150F0BEC(struct127 *arg0) {
     packet.field_66 = 0xFF;
     packet.field_68 = 0;
     tail.actor = arg0;
-    packet.field_6C = D_800A1860;
+    packet.field_6C = 10000.0f;
     tail.mode = arg0->unique_id;
-    tail.x = 2.0f * func_150ADA68() * D_800A1864;
-    tail.y = 2.0f * func_150ADA68() * D_800A1868;
-    tail.z = 2.0f * func_150ADA68() * D_800A186C;
+    tail.x = 2.0f * func_150ADA68() * 3.1415927f;
+    tail.y = 2.0f * func_150ADA68() * 3.1415927f;
+    tail.z = 2.0f * func_150ADA68() * 3.1415927f;
     result = func_15130280(&packet, 1, 0, 0x14, 0xFF, 1);
     if (result != 0) {
         func_10022EC0((u8 *)result + 0xA8, &tail, 0x14);
@@ -402,8 +402,8 @@ s32 func_150F0E48(SpriteEffect *arg0, s32 arg1) {
     arg0->position.x = *(f32 *)(actor + 0x14);
     arg0->position.y = *(f32 *)(actor + 0x18);
     arg0->position.z = *(f32 *)(actor + 0x1C);
-    tail->x += D_800A1870 * D_800BE9A4;
-    tail->y += D_800A1874 * D_800BE9A4;
+    tail->x += 0.263f * D_800BE9A4;
+    tail->y += 0.303f * D_800BE9A4;
     tail->z += 0.25f * D_800BE9A4;
     tail->x = func_15144B68(tail->x);
     tail->y = func_15144B68(tail->y);
@@ -667,15 +667,15 @@ void func_150F16DC(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, u8 arg3, s32 ar
         func_151602C0(&light, lightPosition, random,
                       255, 255, 255, 255, 0, 0, arg3, arg4);
 
-        motion.values[1] = (func_150ADA68() * D_800A1898 + D_800A189C) * D_800A18A0;
-        motion.values[0] = (func_150ADA68() * D_800A18A4 + D_800A18A8) * D_800A18AC;
+        motion.values[1] = (func_150ADA68() * 701.0f + 1925.0f) * 0.001f;
+        motion.values[0] = (func_150ADA68() * 1155.0f + 1526.0f) * 0.1f;
         random = func_150ADA20();
         motion.seed = func_150ADA20();
         angle = func_150ADA68();
         func_15102B38((s32)arg0, D_800A180C[variant][arg1], &D_800A168C[variant][arg2][arg1],
                       &D_800A174C[variant][arg2][arg1],
                       motion.values, random % 6U + 8, 255,
-                      angle * D_800A18B0 + D_800A18B4,
+                      angle * 1877.0f + 2414.0f,
                       (s32)position, 255, 0, -1, arg3, arg4);
     }
 }
@@ -689,6 +689,15 @@ f32 func_15047C00(f32);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Game11D830Weights D_80088B00 = { { 720, 2000, 3000 } };
+
+/* The three kinds and their scales that func_150F1D10 gives to func_1515080C, then the two kinds and
+ * their scales it gives to func_15152190.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s32 D_800A18C0[3] = { 189, 190, 191 };
+const f32 D_800A18CC[3] = { 1.0f, 1.0f, 1.0f };
+const s32 D_800A18D8[2] = { 45, 46 };
+const f32 D_800A18E0[2] = { 1.0f, 1.0f };
 
 void func_150F1A00(void *arg0) {
     s32 i;
@@ -714,8 +723,8 @@ void func_150F1A00(void *arg0) {
     angle = &D_800CC298.scaleAngle;
     weight = weights.value[index];
     *angle += weight * D_800BE9E4;
-    scale = ((func_15047C00((f32)*angle * D_800A18E8) + 1.0f)
-             * 0.5f * D_800A18EC) + D_800A18F0;
+    scale = ((func_15047C00((f32)*angle * 0.0000958738f) + 1.0f)
+             * 0.5f * 0.35000002f) + 0.9f;
     base = *(u8 **)((u8 *)arg0 + 0x1D4);
     for (i = 0, row = (f32 *)(base + 0xF80); i != 3; i++, row += 4) {
         for (j = 0; j != 3; j++) {
@@ -738,14 +747,14 @@ GameCommand *func_150F1B48(GameCommand *arg0, s32 arg1) {
     increment = D_800BE9E4 * 0x222;
     if (matched != 0) {
         value = D_800CC298.unk_12 - increment;
-        if (D_800A18F4 < (f32)value) {
+        if ((f32)value > -6553.6f) {
             D_800CC298.unk_12 = value;
         } else {
             D_800CC298.unk_12 = -0x1999;
         }
     } else {
         value = D_800CC298.unk_12 + increment;
-        if ((f32)value < D_800A18F8) {
+        if ((f32)value < 5461.3335f) {
             D_800CC298.unk_12 = value;
         } else {
             D_800CC298.unk_12 = 0x1555;
@@ -828,8 +837,8 @@ void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 arg2) {
             first.base.position = position;
             first.base.field1C = 30.0f;
             first.base.field20 = 20.0f;
-            first.base.field24 = D_800A18FC;
-            first.base.field28 = D_800A1900;
+            first.base.field24 = -1.8550001f;
+            first.base.field28 = 0.698f;
             first.base.yaw = 0;
             first.base.yawRange = 255;
             first.base.pitch = -0x40;
@@ -842,7 +851,7 @@ void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 arg2) {
             first.base.field34 = 0 * scale;
             first.field3C = 0.0f;
             first.field40 = 12;
-            first.base.field38 = D_800A1904;
+            first.base.field38 = 8.990001f;
             func_1515080C(&first, D_800A18C0, D_800A18CC, 3, NULL, 0, 0, 1, -1, NULL, 0.0f, 0, 0, arg1, arg2);
         }
         {
@@ -859,11 +868,11 @@ void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 arg2) {
             second.pitchRange = 30;
             second.lifetime = 70;
             second.lifetimeRange = 20;
-            second.field24 = D_800A1908;
-            second.field28 = D_800A190C;
-            second.field30 = D_800A1910;
-            second.field34 = D_800A1914;
-            second.field38 = D_800A1918;
+            second.field24 = -1.2390001f;
+            second.field28 = 0.37600002f;
+            second.field30 = 0.503f;
+            second.field34 = 0.256f;
+            second.field38 = 13.933001f;
             func_15152190(&second, D_800A18D8, D_800A18E0, 2, 0.0f, 0, arg1, arg2);
         }
     }
