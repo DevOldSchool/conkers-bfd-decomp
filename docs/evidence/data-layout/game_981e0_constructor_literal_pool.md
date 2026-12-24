@@ -294,5 +294,5 @@ first table stay extern reads of matched members. `./conker game-build` reports 
 the US ROM.
 
 Since 2026-12-24 the float words between the ranges described above are literals of their functions and the
-unit's layout has fourteen ranges; the object offsets and section names on this page are those of the layouts at the
+unit's layout has thirteen ranges; the object offsets and section names on this page are those of the layouts at the
 time each paragraph was written. Current offsets: [placements](game_rodata_literal_sub_pools.md#placements).

@@ -4002,8 +4002,8 @@ void func_15073FA0(void) {
     s16 yaw;
     s16 offset;
     s32 bone;
-    struct127 *obj;
     struct127 *actor;
+    ActorAttachment *model;
     f32 sp60;
     f32 sp5C;
     f32 sp58;
@@ -4011,7 +4011,6 @@ void func_15073FA0(void) {
     f32 sp50;
     f32 sp4C;
     s32 angle;
-    ActorAttachment *model;
 
     mode = D_800D1580 & 0xFFFF;
     index = func_15083E0C(mode);
@@ -4025,9 +4024,8 @@ void func_15073FA0(void) {
         return;
     }
     index--;
-    obj = &D_800CC2D0[index];
-    obj->unk124 = D_800C3E78 + 1;
-    obj->unique_id = D_800C3E78 + 0x96;
+    D_800CC2D0[index].unk124 = D_800C3E78 + 1;
+    D_800CC2D0[index].unique_id = D_800C3E78 + 0x96;
     actor = D_800D154C;
     height = 40.0f;
     useDefault = 1;
@@ -4056,25 +4054,25 @@ void func_15073FA0(void) {
             {
                 s32 transform = (s32)actor->jointMatrices + (bone << 6);
 
-                func_15143134(NULL, &obj->x_position, transform);
+                func_15143134(NULL, &D_800CC2D0[index].x_position, transform);
             }
             actor = D_800D154C;
         }
     }
     if (useDefault != 0) {
-        obj->x_position = actor->x_position;
-        obj->y_position = actor->y_position + 100.0f;
-        obj->z_position = actor->z_position;
+        D_800CC2D0[index].x_position = actor->x_position;
+        D_800CC2D0[index].y_position = actor->y_position + 100.0f;
+        D_800CC2D0[index].z_position = actor->z_position;
     }
     if (D_800BE616 != 0) {
         s32 flag;
 
-        obj->unk2E4.w = ((Game981E0ActorState *)actor->extension)->unk_19C;
+        D_800CC2D0[index].unk2E4.w = ((Game981E0ActorState *)actor->extension)->unk_19C;
         state = 5;
         ((Game981E0ActorState *)actor->extension)->unk_19B = 0;
         ((Game981E0ActorState *)D_800D154C->extension)->unk_78 = 0;
         flag = (D_800D1580 >> 16) & 1;
-        obj->gravity = 4.0f;
+        D_800CC2D0[index].gravity = 4.0f;
         actor = D_800D154C;
         height = (0xF0 - ((Game981E0ActorState *)actor->extension)->unk_19C) * 60.0f / 240.0f;
         height += 40.0f;
@@ -4083,17 +4081,14 @@ void func_15073FA0(void) {
         }
         if (actor->extension->unk198 != 0) {
             {
-                // RULE-EXCEPTION: block-scope extern, this declaration opens a -g3 block that ends after the
-                // obj->y_velocity store; without the block the $f0 reload and the lui after the call swap (60), and a
-                // block-scoped local carrying the boundary grows the frame from 0x88 to 0x90
-                extern f32 D_8009A0DC;
+                Game981E0ActorState *ext = (Game981E0ActorState *)actor->extension;
 
-                func_1505A184((s16)((45.0f - ((Game981E0ActorState *)actor->extension)->unk_170) * D_8009A0DC), height * 4, 0.0f, &sp60, &sp5C, &sp58);
-                obj->y_velocity = -sp5C;
+                func_1505A184((s16)((45.0f - ext->unk_170) * 182.04445f), height * 4, 0.0f, &sp60, &sp5C, &sp58);
+                D_800CC2D0[index].y_velocity = -sp5C;
             }
             actor = D_800D154C;
         } else {
-            obj->y_velocity = 50.0f;
+            D_800CC2D0[index].y_velocity = 50.0f;
         }
         if (actor->id == 0x75) {
             model = func_1503195C(actor, 0x64, 0);
@@ -4101,8 +4096,8 @@ void func_15073FA0(void) {
             model = func_1503195C(actor, 0x2C, 0);
         }
         if (model != NULL) {
-            obj->unk8E = model->unk_3C;
-            func_100100E0(func_15033BDC, model, D_800D154C, D_1000EE70, obj, obj->unique_id);
+            D_800CC2D0[index].unk8E = model->unk_3C;
+            func_100100E0(func_15033BDC, model, D_800D154C, D_1000EE70, &D_800CC2D0[index], D_800CC2D0[index].unique_id);
         }
         actor = D_800D154C;
     }
@@ -4110,24 +4105,24 @@ void func_15073FA0(void) {
     if (actor->extension != NULL) {
         yaw -= actor->extension->aimYawOffset;
     }
-    obj->facingAngle = yaw;
-    obj->moveAngle = yaw;
-    obj->xz_velocity = height;
-    obj->fallStartY = obj->y_position;
+    D_800CC2D0[index].facingAngle = yaw;
+    D_800CC2D0[index].moveAngle = yaw;
+    D_800CC2D0[index].xz_velocity = height;
+    D_800CC2D0[index].fallStartY = D_800CC2D0[index].y_position;
     if (actor->id == 0x4A) {
         state = 5;
-        obj->xz_velocity = 0.0f;
-        func_151A3390(obj, 0xFF);
-        PATH_POINTS(obj)[1].x = D_800CC2E4;
-        PATH_POINTS(obj)[1].z = D_800CC2EC;
+        D_800CC2D0[index].xz_velocity = 0.0f;
+        func_151A3390(&D_800CC2D0[index], 0xFF);
+        PATH_POINTS(&D_800CC2D0[index])[1].x = D_800CC2E4;
+        PATH_POINTS(&D_800CC2D0[index])[1].z = D_800CC2EC;
     } else if (actor->id == 0x7B) {
         if (mode == 0x10) {
             state = 7;
-            PATH_POINTS(obj)[1].x = D_800CC2E4;
-            PATH_POINTS(obj)[1].y = 0x3D4;
-            PATH_POINTS(obj)[1].z = D_800CC2EC;
-            obj->unique_id = 0xFF - index;
-            func_1506AC8C(obj, 0xC, 0);
+            PATH_POINTS(&D_800CC2D0[index])[1].x = D_800CC2E4;
+            PATH_POINTS(&D_800CC2D0[index])[1].y = 0x3D4;
+            PATH_POINTS(&D_800CC2D0[index])[1].z = D_800CC2EC;
+            D_800CC2D0[index].unique_id = 0xFF - index;
+            func_1506AC8C(&D_800CC2D0[index], 0xC, 0);
             {
                 s32 random = func_150ADA20();
 
@@ -4135,29 +4130,29 @@ void func_15073FA0(void) {
             }
         } else if (mode == 0xA) {
             state = 0xE;
-            obj->y_position = actor->y_position;
+            D_800CC2D0[index].y_position = actor->y_position;
         } else {
             state = 4;
-            obj->unique_id = 0x12;
-            obj->y_position = 1040.0f;
-            obj->xz_velocity = 0.0f;
+            D_800CC2D0[index].unique_id = 0x12;
+            D_800CC2D0[index].y_position = 1040.0f;
+            D_800CC2D0[index].xz_velocity = 0.0f;
         }
     } else if (actor->id == 0x9A) {
         angle = (func_150ADA20() & 0xFFF) - 0x800;
         offset = func_150ADA20() % 800U;
         state = 7;
         func_1505A184(D_800D154C->moveAngle + angle, 30.0f - offset * 0.01f, 0.0f, &sp54, &sp50, &sp4C);
-        obj->x_position -= sp54;
-        obj->z_position -= sp50;
+        D_800CC2D0[index].x_position -= sp54;
+        D_800CC2D0[index].z_position -= sp50;
         actor = D_800D154C;
-        obj->xz_velocity = actor->xz_velocity * 1.35f + 6.0f;
-        obj->y_velocity = actor->y_velocity;
-        obj->immune = 0xFF;
-        obj->y_position = actor->y_position - 40.0f;
-        obj->unk222 = actor->unk222;
+        D_800CC2D0[index].xz_velocity = actor->xz_velocity * 1.35f + 6.0f;
+        D_800CC2D0[index].y_velocity = actor->y_velocity;
+        D_800CC2D0[index].immune = 0xFF;
+        D_800CC2D0[index].y_position = actor->y_position - 40.0f;
+        D_800CC2D0[index].unk222 = actor->unk222;
     }
-    obj->scriptKey = state;
-    obj->health |= 0x80;
+    D_800CC2D0[index].scriptKey = state;
+    D_800CC2D0[index].health |= 0x80;
 }
 void func_15074644(void) {
     ((Game981E0NestedState *)D_800D154C->extension)->field_11A = (s8)D_800D1580;

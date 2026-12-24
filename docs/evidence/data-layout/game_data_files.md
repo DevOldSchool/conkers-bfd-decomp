@@ -933,8 +933,8 @@ follow, then the tables, then fifteen literals of `func_150BE2E8` and
 `func_150BE494`. Tables cannot follow literals inside one object, so the unit
 is two original objects, split at `func_150BE150` or `func_150BE210`; the data
 does not say which, and neither has padding before it. The unit is not split
-here; since 2026-12-24 its literals are placed in two pieces around the tables,
-except `0x800A0068`. With a split, the tables are the second object's own.
+here; since 2026-12-24 its literals are placed in two pieces around the tables.
+With a split, the tables are the second object's own.
 
 `game_data_800A08F0.c`: the tables of the six-beam light effect of
 `game_FF0E0`. `func_150D1C30` of that unit reads the six beam ends,
