@@ -124,8 +124,9 @@ bytes without the zero padding outside its symbol.
 
 `game_D5070`, `game_D5250`, `game_DAD60` and `game_DADB0`, the units of the five
 float helpers, were added on 2026-12-24: 336 registered bytes, of which 320 are
-counted and 16 are zero padding. The report was not run with that change; the
-counts in their rows are the sizes of the function symbols.
+counted and 16 are zero padding. `./conker objdiff report`
+at `272f22de`, which joins that change with other work, passes with code at
+2,246,328 of 2,246,328 bytes and 5,919 of 5,919 functions matched.
 
 Left out: `game_215960`, where the 64 zero bytes of `func_151EF000` shared a unit
 with matched C.
