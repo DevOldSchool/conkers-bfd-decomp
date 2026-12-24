@@ -36,16 +36,16 @@ Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
     if (record == 0) {
         return 0;
     }
-    if (func_151ACB38(arg0, (s8 *)record + 0x18) == 0) {
+    if (func_151ACB38(arg0, (s8 *)record->pad18) == 0) {
         func_1516979C((u8 *)record);
         return 0;
     }
-    *(void **)((u8 *)record + 0x1C) = arg0;
-    *(u8 *)((u8 *)record + 0x20) = *(u8 *)((u8 *)arg0 + 0x3B);
-    *(s32 *)((u8 *)record + 0x24) = ((s32)arg0 - (s32)D_800CC2D0) / 0x32C;
-    *(f32 *)((u8 *)record + 0x28) = arg1;
-    *(s32 *)((u8 *)record + 0x10) = 1;
-    *(s32 *)((u8 *)record + 0x14) = 0;
+    record->field1C = arg0;
+    record->field20 = ((struct127 *)arg0)->unique_id;
+    record->field24 = ((s32)arg0 - (s32)D_800CC2D0) / 0x32C;
+    record->field28 = arg1;
+    record->field10 = 1;
+    record->field14 = 0;
     return record;
 }
 s32 func_151ACB38(struct127 *arg0, s8 *arg1) {
@@ -745,16 +745,16 @@ void *func_151AE590(u8 arg0) {
 }
 void func_151AE640(void *arg0, void *arg1, u8 arg2) {
     if (arg2 == 0) {
-        s32 id = *(s32 *)arg1;
+        s32 id = ((EffectEvent *)arg1)->subject.address;
 
-        if (id == *(s32 *)((u8 *)arg0 + 0x44)) {
-            *(s32 *)((u8 *)arg0 + 0x44) = 0;
+        if (id == (s32)((Game1D9F10Line *)arg0)->rider) {
+            ((Game1D9F10Line *)arg0)->rider = 0;
         }
     } else if (arg2 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)((u8 *)arg0 + 0x44)) {
-            *(s32 *)((u8 *)arg0 + 0x44) = *(s32 *)((u8 *)arg1 + 4);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)((u8 *)arg0 + 0x44)) {
-            *(s32 *)((u8 *)arg0 + 0x44) = *(s32 *)arg1;
+        if ((s32)((Game1D9F10Line *)arg0)->rider == ((EffectEvent *)arg1)->subject.address) {
+            ((Game1D9F10Line *)arg0)->rider = (Game1D9F10Actor *)((EffectEvent *)arg1)->unk_04.address;
+        } else if ((s32)((Game1D9F10Line *)arg0)->rider == ((EffectEvent *)arg1)->unk_04.address) {
+            ((Game1D9F10Line *)arg0)->rider = (Game1D9F10Actor *)((EffectEvent *)arg1)->subject.address;
         }
     }
 }

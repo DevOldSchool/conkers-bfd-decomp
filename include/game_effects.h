@@ -1067,6 +1067,34 @@ typedef struct Game1BC650CreatePacket {
     u8 pad5B;
 } Game1BC650CreatePacket;
 
+/* Types 5 and 0x42, func_15167D84(params, kind, payload size, end callback, ...): a small moving picture. */
+typedef struct Game1944C0MovingEffect {
+    EffectLink link;
+    u8 unk_0C[4];
+    struct TextureSource *source;
+    s32 unk_14;             // with flag 0x100 the draw function reads a row of D_800A4AC8 (low half) and the argument of func_1513F4E4 (high half); update callbacks use it their own way, see func_15168B44
+    s32 unk_18;
+    s16 frame, step;
+    s16 x, y, z;
+    s16 vx, vz;
+    u8 unk_2A[2];
+    u8 fx, fz, fy;
+    s8 callback;
+    s16 vy, gravity;
+    s16 scaleX, scaleY;
+    s16 lifetime;
+    s8 fade;
+    u8 unk_3B;
+    u8 red, green, blue;
+    u8 alpha;
+    u8 env0, env1, env2;
+    u8 unk_43;
+    u16 flags;
+    u8 unk_46[2];
+    s8 endCallback;
+    u8 unk_49[7];
+} Game1944C0MovingEffect;   // size 0x50
+
 /* What func_1518F5D0 makes: the list effect with its settings. */
 typedef struct CharacterFireEffect {
     ParticleListEffect list;

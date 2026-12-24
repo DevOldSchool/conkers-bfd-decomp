@@ -1224,12 +1224,12 @@ Gfx *func_15197148(u8 *arg0, Gfx *arg1, s16 arg2) {
     f32 width;
     s32 previous;
 
-    if (*(s8 *)(arg0 + 0x2C) >= 2) {
-        func_151D5D60(arg0 + 0x84, arg2, (arg0[0x25] * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    if (((TrailEffect *)arg0)->count >= 2) {
+        func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (((TrailEffect *)arg0)->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
             camera = &D_800DBFF0[arg2].position;
-            settings = *(CharacterFlamethrowerRibbonStyle **)(arg0 + 0x98);
-            records = *(CharacterFlamethrowerRibbonNode **)(arg0 + 0x94);
+            settings = ((TrailEffect *)arg0)->data;
+            records = ((TrailEffect *)arg0)->points;
             flag = 1;
             {
                 TextureSource texture;
@@ -1248,23 +1248,23 @@ Gfx *func_15197148(u8 *arg0, Gfx *arg1, s16 arg2) {
             arg1 = func_15142B7C(arg1, 1, 0x160600);
             arg1 = func_1513F4E4(arg1, 0xB, &flag);
             arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
-            if (*(u16 *)(arg0 + 0x1E) & 2) {
-                index = *(s8 *)(arg0 + 0x2E) - 1;
+            if (((TrailEffect *)arg0)->flags & 2) {
+                index = ((TrailEffect *)arg0)->head - 1;
                 if (index < 0) {
-                    index = arg0[0x25] - 1;
+                    index = ((TrailEffect *)arg0)->capacity - 1;
                 }
-                cur = *(Vec3f *)(arg0 + 0x10);
+                cur = ((TrailEffect *)arg0)->position;
                 next = records[index].position;
                 curTexture = nextTexture = records[index].texture;
                 width = settings->width;
             } else {
-                previous = *(s8 *)(arg0 + 0x2E) - 1;
+                previous = ((TrailEffect *)arg0)->head - 1;
                 if (previous < 0) {
-                    previous = arg0[0x25] - 1;
+                    previous = ((TrailEffect *)arg0)->capacity - 1;
                 }
                 index = previous - 1;
                 if (index < 0) {
-                    index = arg0[0x25] - 1;
+                    index = ((TrailEffect *)arg0)->capacity - 1;
                 }
                 cur = records[previous].position;
                 next = records[index].position;
@@ -1377,12 +1377,12 @@ Gfx *func_15197148(u8 *arg0, Gfx *arg1, s16 arg2) {
                 previous = index;
                 index--;
                 if (index < 0) {
-                    index = arg0[0x25] - 1;
+                    index = ((TrailEffect *)arg0)->capacity - 1;
                 }
                 cur = records[previous].position;
                 next = records[index].position;
                 nextTexture = records[index].texture;
-            } while (previous != *(s8 *)(arg0 + 0x2D));
+            } while (previous != ((TrailEffect *)arg0)->tail);
         }
     }
     return arg1;

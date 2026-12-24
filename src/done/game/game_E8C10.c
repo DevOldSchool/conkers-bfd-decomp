@@ -921,7 +921,7 @@ f32 func_150ADA68(void);
 void func_15143134(const f32 *, f32 *, s32);
 void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
 
-void func_150BD740(u8 *arg0, u8 arg1, s32 arg2) {
+void func_150BD740(struct127 *arg0, u8 arg1, s32 arg2) {
     f32 pointsA[12];
     f32 pointsB[12];
     f32 pointsC[12];
@@ -936,11 +936,11 @@ void func_150BD740(u8 *arg0, u8 arg1, s32 arg2) {
     f32 width1;
 
     if (arg0 != 0) {
-        if (*(s32 *)(arg0 + 0x1D4) != 0) {
+        if (arg0->jointMatrices != 0) {
             for (i = 0; i < 4; i++) {
-                func_15143134((f32 *)&D_8009FF40[i * 3], &pointsA[i * 3], *(s32 *)(arg0 + 0x1D4));
-                func_15143134((f32 *)&D_8009FF70[i * 3], &pointsB[i * 3], *(s32 *)(arg0 + 0x1D4));
-                func_15143134((f32 *)&D_8009FFA0[i * 3], &pointsC[i * 3], *(s32 *)(arg0 + 0x1D4));
+                func_15143134((f32 *)&D_8009FF40[i * 3], &pointsA[i * 3], (s32)arg0->jointMatrices);
+                func_15143134((f32 *)&D_8009FF70[i * 3], &pointsB[i * 3], (s32)arg0->jointMatrices);
+                func_15143134((f32 *)&D_8009FFA0[i * 3], &pointsC[i * 3], (s32)arg0->jointMatrices);
             }
             direction0[0] = pointsC[6] - pointsB[6];
             direction0[1] = pointsC[7] - pointsB[7];

@@ -890,12 +890,12 @@ void func_15055A2C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
 /* Call context: func_1505E650: unique active project prototype */
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 
-void func_15055B0C(u8 *arg0, s32 arg1) {
-    *(s32 *)((u8 *)arg0 + 0) = 0x27;
-    func_1505E650(arg0, (s32) *(u16 *)((u8 *)arg0 + 0x84), 0.0, 0.0f, 0.0f, 0.0f, 0);
-    *(s16 *)((u8 *)arg0 + 0xE4) = 0;
-    *(s16 *)((u8 *)arg0 + 0xE6) = 0;
-    *(s16 *)((u8 *)arg0 + 0x21C) = (s16) arg1;
+void func_15055B0C(struct127 *arg0, s32 arg1) {
+    arg0->interaction_state = 0x27;
+    func_1505E650((u8 *)arg0, (s32)arg0->animationId.uh, 0.0, 0.0f, 0.0f, 0.0f, 0);
+    arg0->collisionRadius = 0;
+    arg0->collisionHalfHeight = 0;
+    arg0->unk21C = (s16) arg1;
 }
 /* Call context: func_15060F28: unique active project prototype */
 

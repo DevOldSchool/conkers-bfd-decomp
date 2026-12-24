@@ -119,10 +119,10 @@ typedef struct Game11C2B0Glow {
 } Game11C2B0Glow;
 
 typedef struct Game11C2B0Link {
-    u8 *actor;
+    struct127 *actor;
     u8 group;
     u8 pad5[3];
-    u8 *target;
+    struct127 *target;
     u8 targetGroup;
     u8 slot;
     u8 padE[2];
@@ -230,7 +230,7 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
     }
     link.phase10 = func_150ADA68() * 6.2831855f;
     link.phase14 = func_150ADA68() * 6.2831855f;
-    link.actor = (u8 *)arg0;
+    link.actor = (struct127 *)arg0;
     link.group = arg0->group;
     link.target = func_15083E90(0x12);
     link.targetGroup = 0x12;
@@ -336,8 +336,8 @@ s32 func_1505D024(void *, s32, u16, s32);
 
 s32 func_150EF38C(Game11C2B0Beam *arg0) {
     Game11C2B0Link *link;
-    u8 *actor;
-    u8 *target;
+    struct127 *actor;
+    struct127 *target;
     s16 *position;
     Game11C2B0Hit hit;
     f32 angle;
@@ -346,22 +346,22 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
     link = &arg0->link;
     actor = link->actor;
     target = link->target;
-    if (link->group != actor[0x3B] || *(s32 *)actor == 0 || actor[4] == 0xFF) {
+    if (actor->unique_id != link->group || actor->interaction_state == 0 || actor->id == 0xFF) {
         return 0;
     }
-    if (link->targetGroup != target[0x3B] || *(s32 *)target == 0) {
+    if (target->unique_id != link->targetGroup || target->interaction_state == 0) {
         return 0;
     }
-    if (*(s32 *)(actor + 0x94) & D_800A163C[link->slot]) {
+    if (actor->hiddenParts & D_800A163C[link->slot]) {
         return 0;
     }
     link->flags &= ~1;
-    if (*(s32 *)(actor + 0x1D4) != 0) {
+    if ((s32)actor->jointMatrices != 0) {
         func_15143134(&D_800A15F0[link->slot].x, &arg0->start.x,
-                      *(s32 *)(actor + 0x1D4) + (D_800A1638[link->slot] << 6));
-        arg0->end.x = ((Vec3f *)(target + 0x14))->x;
-        arg0->end.y = ((Vec3f *)(target + 0x14))->y;
-        arg0->end.z = ((Vec3f *)(target + 0x14))->z;
+                      (s32)actor->jointMatrices + (D_800A1638[link->slot] << 6));
+        arg0->end.x = target->x_position;
+        arg0->end.y = target->y_position;
+        arg0->end.z = target->z_position;
         link->direction.x = arg0->end.x - arg0->start.x;
         link->direction.y = arg0->end.y - arg0->start.y;
         link->direction.z = arg0->end.z - arg0->start.z;
@@ -391,7 +391,7 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
         if (hit.count >= 2) {
             object = hit.object;
             func_1502EA98(object, 0xFF, 0, 0, 0x90, 0, 1);
-            func_1505D024(object, 0xA0038, 0, (struct127 *)actor - D_800CC2D0);
+            func_1505D024(object, 0xA0038, 0, actor - D_800CC2D0);
         }
     } else if (link->light != NULL) {
         link->light->light->disabled = 1;

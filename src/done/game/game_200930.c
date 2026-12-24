@@ -340,14 +340,14 @@ s32 func_151D3D50(u8 *arg0) {
     } Game200930Swing;
     Game200930Swing *temp_v0;
 
-    temp_v0 = (Game200930Swing *)(arg0 + 0x170);
+    temp_v0 = (Game200930Swing *)((ModelEffect *)arg0 + 1);
     if (temp_v0->timer > 0) {
         temp_v0->angle += temp_v0->rate * D_800BE9A4;
         temp_v0->angle = func_15144B68(temp_v0->angle);
-        *(f32 *)((u8 *)arg0 + 0x24) = *(f32 *)((u8 *)arg0 + 0x54) + (func_15047D60(temp_v0->angle) * temp_v0->amplitude);
+        ((ModelEffect *)arg0)->rotation.y = ((ModelEffect *)arg0)->rotationSpeed.y + (func_15047D60(temp_v0->angle) * temp_v0->amplitude);
         temp_v0->timer = (s16) (temp_v0->timer - D_800BE9E4);
     } else {
-        *(Vec3f *)((u8 *)arg0 + 0x20) = *(Vec3f *)((u8 *)arg0 + 0x50);
+        ((ModelEffect *)arg0)->rotation = ((ModelEffect *)arg0)->rotationSpeed;
     }
     return 1;
 }

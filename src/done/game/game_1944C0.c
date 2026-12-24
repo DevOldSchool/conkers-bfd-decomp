@@ -412,40 +412,15 @@ void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
 /* Call context: func_10023A10: unique active project prototype */
 
 void *func_15167D84(void *arg0, s32 arg1, s32 arg2, s8 arg3, u8 arg4, s32 arg5) {
-    void *v0 = func_15167A68(arg1 == 0 ? 5 : 0x42, arg5, arg2 + 0x50, 0, arg4, 1);
+    Game1944C0MovingEffect *v0 = func_15167A68(arg1 == 0 ? 5 : 0x42, arg5, arg2 + sizeof(Game1944C0MovingEffect), 0, arg4, 1);
 
     if (v0 == 0) {
         return v0;
     }
-    func_10023A10(arg0, (u8 *)v0 + 0x10, 0x38);
-    ((s8 *)v0)[0x48] = arg3;
+    func_10023A10(arg0, &v0->source, 0x38);
+    v0->endCallback = arg3;
     return v0;
 }
-
-typedef struct Game1944C0MovingEffect {
-    u8 unk_00[0x10];
-    TextureSource *source;
-    s32 unk_14;             // with flag 0x100 the draw function reads a row of D_800A4AC8 (low half) and the argument of func_1513F4E4 (high half); update callbacks use it their own way, see func_15168B44
-    s32 unk_18;
-    s16 frame, step;
-    s16 x, y, z;
-    s16 vx, vz;
-    u8 unk_2A[2];
-    u8 fx, fz, fy;
-    s8 callback;
-    s16 vy, gravity;
-    s16 scaleX, scaleY;
-    s16 lifetime;
-    s8 fade;
-    u8 unk_3B;
-    u8 red, green, blue;
-    u8 alpha;
-    u8 env0, env1, env2;
-    u8 unk_43;
-    u16 flags;
-    u8 unk_46[2];
-    s8 endCallback;
-} Game1944C0MovingEffect;
 
 void func_15167E0C(Game1944C0MovingEffect *arg0) {
     s32 y;
@@ -1281,7 +1256,6 @@ void func_15169850(EffectEvent *arg0, u8 arg1, s32 *arg2, u8 *arg3, u8 *arg4) {
  * inside D_8008CA4C and keep their extern.
  */
 void func_15167C58(s32, Game1944C0RenderInput *, s32);
-struct Game1944C0MovingEffect;
 struct ScreenEffect;
 void *func_15168118(void *, struct Game1944C0MovingEffect *, s16);
 /* Draw callbacks of other units: game_functions.h has no Gfx type. */

@@ -548,13 +548,13 @@ void func_1518D6E0(void *arg0) {
     }
 }
 s32 func_1518E298(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    void *temp_v1;
+    struct127 *temp_v1;
 
     temp_v1 = *(void **)((u8 *)arg0 + 0x1C);
-    if ((temp_v1 != 0) && (*(s32 *)((u8 *)temp_v1 + 0) != 0)) {
-        *(s16 *)((u8 *)arg0 + 2) = (s16) (s32) *(f32 *)((u8 *)temp_v1 + 0x14);
-        *(s16 *)((u8 *)arg0 + 4) = (s16) (s32) *(f32 *)((u8 *)temp_v1 + 0x18);
-        *(s16 *)((u8 *)arg0 + 6) = (s16) (s32) *(f32 *)((u8 *)temp_v1 + 0x1C);
+    if ((temp_v1 != 0) && (temp_v1->interaction_state != 0)) {
+        *(s16 *)((u8 *)arg0 + 2) = (s16)(s32)temp_v1->x_position;
+        *(s16 *)((u8 *)arg0 + 4) = (s16)(s32)temp_v1->y_position;
+        *(s16 *)((u8 *)arg0 + 6) = (s16)(s32)temp_v1->z_position;
         return 0;
     }
     return 1;

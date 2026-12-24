@@ -69,16 +69,16 @@ typedef struct Game12D630Payload {
 } Game12D630Payload;
 
 void func_151002BC(TimedEffect *arg0) {
-    u8 *temp_v1;
-    u8 *temp_v0;
+    struct127 *temp_v1;
+    Game12D630Payload *temp_v0;
 
-    temp_v0 = (u8 *)(arg0 + 1);
-    temp_v1 = (void *)(*(void **)temp_v0);
-    if ((*(s32 *)((u8 *)temp_v1 + 0) == 0) || ((*(u8 *)((u8 *)temp_v1 + 4) == 0xFF)) || (*(u8 *)((u8 *)temp_v0 + 4) != *(u8 *)((u8 *)temp_v1 + 0x3B))) {
+    temp_v0 = (Game12D630Payload *)(arg0 + 1);
+    temp_v1 = temp_v0->actor;
+    if ((temp_v1->interaction_state == 0) || ((temp_v1->id == 0xFF)) || (temp_v1->unique_id != temp_v0->actorKey)) {
         arg0->timer = -1;
         return;
     }
-    if (*(s32 *)((u8 *)temp_v1 + 0x318) != 0) {
-        *(s16 *)((u8 *)temp_v0 + 6) = (s16) (*(s16 *)((u8 *)temp_v0 + 6) - D_800BE9E4);
+    if ((s32)temp_v1->camera != 0) {
+        temp_v0->timer = (s16) (temp_v0->timer - D_800BE9E4);
     }
 }

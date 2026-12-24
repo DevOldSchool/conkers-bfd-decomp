@@ -1576,13 +1576,13 @@ void func_1502F490(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
         }
         j++;
     } while (found != 7);
-    if (*(u8 **)((u8 *)arg0 + 0x1D8) == NULL || *(u8 **)((u8 *)arg0 + 0x1D4) == NULL) {
+    if ((u8 *)arg0->pad1D8 == NULL || (u8 *)arg0->jointMatrices == NULL) {
         return;
     }
-    mtx = *(u8 **)((u8 *)arg0 + 0x1D8);
+    mtx = (u8 *)arg0->pad1D8;
     for (i = 0; i < 2; i++) {
         if (i == 1) {
-            mtx = *(u8 **)((u8 *)arg0 + 0x1D4);
+            mtx = (u8 *)arg0->jointMatrices;
         }
         for (k = 0; k < 3; k++) {
             func_150A7960(mtx + (idx[k] << 6), verts[k]->v.ob[0], verts[k]->v.ob[1], verts[k]->v.ob[2],

@@ -12,7 +12,7 @@ void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 s32 func_15046C80(f32 *, u16, f32, f32 *);
 void func_1504715C(f32 *, void *);
 
-void func_150CDBB0(void *arg0, u8 arg1, s32 arg2) {
+void func_150CDBB0(struct127 *arg0, u8 arg1, s32 arg2) {
     f32 position[3];
 
     if (arg0 == 0) {
@@ -22,10 +22,10 @@ void func_150CDBB0(void *arg0, u8 arg1, s32 arg2) {
         Game71820Hit hit;
 
         func_1504715C(&hit.height, arg0);
-        position[0] = *(f32 *)((u8 *)arg0 + 0x14);
-        position[1] = *(f32 *)((u8 *)arg0 + 0x18) + 1000.0f;
-        position[2] = *(f32 *)((u8 *)arg0 + 0x1C);
-        if (func_15046C80(position, 0, *(f32 *)((u8 *)arg0 + 0x18) - D_800A07B0, &hit.height) == 0) {
+        position[0] = arg0->x_position;
+        position[1] = arg0->y_position + 1000.0f;
+        position[2] = arg0->z_position;
+        if (func_15046C80(position, 0, arg0->y_position - D_800A07B0, &hit.height) == 0) {
             return;
         }
         position[1] = hit.height;

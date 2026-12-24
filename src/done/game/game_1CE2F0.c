@@ -427,20 +427,20 @@ void func_151A1E34(u8 *arg0) {
     s16 t;
     Game1CE2F0RampSet *p;
 
-    p = (Game1CE2F0RampSet *)(arg0 + 0x50);
-    t = *(s16 *)(arg0 + 0x38);
+    p = (Game1CE2F0RampSet *)((Game1944C0MovingEffect *)arg0 + 1);
+    t = ((Game1944C0MovingEffect *)arg0)->lifetime;
 
     if (p->a.lim < t) {
-        *(s8 *)(arg0 + 0x3F) = (p->a.base - t) * p->a.mul;
+        ((Game1944C0MovingEffect *)arg0)->alpha = (p->a.base - t) * p->a.mul;
     }
     if (p->b.lim < t) {
-        *(s16 *)(arg0 + 0x34) = *(s16 *)(arg0 + 0x36) = (p->b.base - t) * p->b.mul;
+        ((Game1944C0MovingEffect *)arg0)->scaleX = ((Game1944C0MovingEffect *)arg0)->scaleY = (p->b.base - t) * p->b.mul;
     }
     if (t < p->c.lim) {
-        *(s8 *)(arg0 + 0x3F) = t * p->c.mul;
+        ((Game1944C0MovingEffect *)arg0)->alpha = t * p->c.mul;
     }
     if (t < p->d.lim) {
-        *(s16 *)(arg0 + 0x34) = *(s16 *)(arg0 + 0x36) = t * p->d.mul;
+        ((Game1944C0MovingEffect *)arg0)->scaleX = ((Game1944C0MovingEffect *)arg0)->scaleY = t * p->d.mul;
     }
 }
 typedef struct Game1CE2F0CopyHeader {

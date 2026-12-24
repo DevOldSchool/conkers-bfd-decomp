@@ -623,7 +623,7 @@ Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
     }
     points = trail->points;
     state = trail->state;
-    func_151D5D60((u8 *)trail + 0x84, arg2, (trail->capacity * 2 + 10) * sizeof(Game204660TrailVertex), (void **)&vtx, NULL);
+    func_151D5D60(((TrailEffect *)trail)->buffers, arg2, (trail->capacity * 2 + 10) * sizeof(Game204660TrailVertex), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return gdl;
     }
@@ -632,14 +632,14 @@ Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
     gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
     gdl = func_1513F4E4(gdl, 0x4C, &flag);
     gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
-    if (*(u16 *)((u8 *)trail + 0x1E) & 2) {
+    if (trail->flags & 2) {
         index = trail->end - 1;
         if (index < 0) {
             index = trail->capacity - 1;
         }
         previous = trail->position;
         previousAlpha = 0;
-        previousS = *(f32 *)((u8 *)state + 0x18);
+        previousS = state->angle;
     } else {
         s32 cursor;
 
@@ -660,8 +660,8 @@ Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
     zOffset = D_800DD1D8[arg2] * 5.5f;
     alpha = points[index].active;
     s = points[index].value18;
-    if (*(u16 *)((u8 *)trail + 0x1E) & 8) {
-        scale = (u8)(*(s16 *)((u8 *)trail + 0x1C) * 12);
+    if (trail->flags & 8) {
+        scale = (u8)(((TrailEffect *)trail)->timer * 12);
     } else {
         scale = 0xFF;
     }

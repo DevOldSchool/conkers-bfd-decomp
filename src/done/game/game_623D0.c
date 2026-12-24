@@ -121,11 +121,11 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*arg4)[
     } else {
         return;
     }
-    if (arg0 != NULL && *(s32 *)(arg0 + 0x9C) != 0) {
-        saved = *(void **)(arg0 + 0x1D4);
-        *(void **)(arg0 + 0x1D4) = arg4;
+    if (arg0 != NULL && ((struct127 *)arg0)->hiddenJoints != 0) {
+        saved = ((struct127 *)arg0)->jointMatrices;
+        ((struct127 *)arg0)->jointMatrices = (struct255 *)arg4;
         func_15034728(arg0);
-        *(void **)(arg0 + 0x1D4) = saved;
+        ((struct127 *)arg0)->jointMatrices = saved;
     }
 }
 

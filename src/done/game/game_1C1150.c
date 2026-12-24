@@ -423,18 +423,18 @@ void func_1507CD64(void *, s32);
 void func_15063B64(void *);
 
 void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
-    switch (*((u8 *)arg1 + 4)) {
+    switch (((struct127 *)arg1)->id) {
     case 0x16:
         func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
         func_15145A50(arg1);
         /* fallthrough */
     case 0x7C:
-        if (*((u8 *)arg1 + 0x65) != 0) {
-            s32 index = *((u8 *)arg1 + 0x65) - 1;
-            u8 *actor = (u8 *)&D_800CC2D0[index];
-            actor[0x232] = 0xA;
-            *(s32 *)(actor + 0x218) = 0;
-            *((u8 *)arg1 + 0x65) = 0;
+        if (((struct127 *)arg1)->parentIndexPlusOne != 0) {
+            s32 index = ((struct127 *)arg1)->parentIndexPlusOne - 1;
+            struct127 *actor = &D_800CC2D0[index];
+            actor->scriptKey = 0xA;
+            actor->scriptCommand = 0;
+            ((struct127 *)arg1)->parentIndexPlusOne = 0;
         }
         return;
     case 0x0:
@@ -469,7 +469,7 @@ void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
         func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
         func_15145A50(arg1);
         func_1507CD64(arg1, 6);
-        if (*(void **)((u8 *)arg1 + 0x31C) != NULL && *((u8 *)*(void **)((u8 *)arg1 + 0x31C) + 0x19B) != 0) {
+        if (((struct127 *)arg1)->extension != NULL && ((struct127 *)arg1)->extension->grenadeThrowStage != 0) {
             func_15063B64(arg1);
         }
         break;

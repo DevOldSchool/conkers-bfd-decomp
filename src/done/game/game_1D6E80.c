@@ -403,23 +403,31 @@ void *func_151AA48C(struct127 *arg0, ActorStateEffect *arg1) {
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_151EF610(void);
 
+typedef struct Game1D6E80Wave {
+    u8 unk_00[8];
+    u32 angle;              // 1/256 turn in the top 16 bits
+    u32 angleSpeed;
+    f32 base;
+    f32 amplitude;
+} Game1D6E80Wave;
+
 s32 func_151AA5A4(void *arg0) {
-    register u8 *object;
+    register BloodSprayEffect *object;
 
     object = arg0;
-    *(s32 *)(object + 0x88) = 0;
+    ((Game1D6E80Wave *)(object + 1))->angle = 0;
     if (func_150ADA20() & 1) {
         func_10010F88(0xA, 0x55F0,
                       (s16)((func_151EF610() % 1200) - 0x258), 0, 0,
-                      (s32)*(f32 *)(object + 0x58),
-                      (s32)*(f32 *)(object + 0x5C),
-                      (s32)*(f32 *)(object + 0x60), 0x1F4, 0x9C4);
+                      (s32)object->points[0].x,
+                      (s32)object->points[0].y,
+                      (s32)object->points[0].z, 0x1F4, 0x9C4);
     } else {
         func_10010F88(0xB, 0x55F0,
                       (s16)((func_151EF610() % 1200) - 0x258), 0, 0,
-                      (s32)*(f32 *)(object + 0x58),
-                      (s32)*(f32 *)(object + 0x5C),
-                      (s32)*(f32 *)(object + 0x60), 0x1F4, 0x9C4);
+                      (s32)object->points[0].x,
+                      (s32)object->points[0].y,
+                      (s32)object->points[0].z, 0x1F4, 0x9C4);
     }
     return 1;
 }
@@ -516,14 +524,6 @@ void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
     }
 }
 /* Call context: func_151423D8: unique active project prototype */
-
-typedef struct Game1D6E80Wave {
-    u8 unk_00[8];
-    u32 angle;              // 1/256 turn in the top 16 bits
-    u32 angleSpeed;
-    f32 base;
-    f32 amplitude;
-} Game1D6E80Wave;
 
 f32 func_151AAA4C(u8 *arg0) {
     Game1D6E80Wave *state = (Game1D6E80Wave *)((BloodSprayEffect *)arg0 + 1);

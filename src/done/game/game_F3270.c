@@ -54,14 +54,18 @@ s8 func_150C5E0C(QuadEffect *arg0) {
     return var_a2;
 }
 
+typedef struct GameF3270Owned {
+    ActorStateEffect *owner;    // keeps this quad in its GameF3270Payload
+} GameF3270Owned;
+
 s32 func_150C5EFC(void *arg0) {
     void *temp_v0;
 
-    temp_v0 = *(void **)((u8 *) arg0 + 0xB0);
-    temp_v0 = (u8 *) temp_v0 + 0x58;
+    temp_v0 = ((GameF3270Owned *)((QuadEffect *)arg0 + 1))->owner;
+    temp_v0 = (ActorStateEffect *) temp_v0 + 1;
     *(s32 *) temp_v0 = 0;
-    *(void **)((u8 *) arg0 + 0xB0) = 0;
-    *(s32 *)((u8 *) arg0 + 0x18) |= 2;
+    ((GameF3270Owned *)((QuadEffect *)arg0 + 1))->owner = 0;
+    ((QuadEffect *)arg0)->flags |= 2;
     func_1513F6C0(arg0, 0, 0);
     return 0;
 }

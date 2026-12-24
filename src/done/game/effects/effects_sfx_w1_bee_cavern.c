@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_effects.h"
+#include "game_command.h"
 
 /*
  * Reviewed source unit: src/game/effects/effects_sfx_w1_bee_cavern.c
@@ -189,14 +190,14 @@ void func_150BE2E8(PlacedObject *arg0) {
 }
 
 void *func_150BE438(void *arg0, s32 arg1) {
-    u8 *temp_v1;
+    struct127 *temp_v1;
 
     *(s16 *)arg0 = 0x68;
-    temp_v1 = (u8 *)&D_800CC2D0[arg1];
-    *(s16 *)((u8 *)arg0 + 2) = *(s32 *)((u8 *)temp_v1 + 0x2E8);
-    *(s16 *)((u8 *)arg0 + 4) = 0xE;
-    *(s16 *)((u8 *)arg0 + 6) = *(s32 *)((u8 *)temp_v1 + 0x2E4);
-    return (u8 *)arg0 + 8;
+    temp_v1 = &D_800CC2D0[arg1];
+    ((GameCommand *)arg0)[0].value = temp_v1->unk2E8;
+    ((GameCommand *)arg0)[1].opcode = 0xE;
+    ((GameCommand *)arg0)[1].value = temp_v1->unk2E4.w;
+    return (GameCommand *)arg0 + 2;
 }
 typedef struct BeeCavernBounds {
     u8 pad0[0x14C];

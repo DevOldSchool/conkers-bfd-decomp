@@ -142,10 +142,10 @@ s32 func_150DE2A4(Game10B380Object *arg0) {
 
     return 1;
 }
-void func_150DE2C4(void *arg0) {
-    *(s16 *)((u8 *)arg0 + 0x34) = (s16) (*(s16 *)((u8 *)arg0 + 0x34) - 0x1A);
-    *(s16 *)((u8 *)arg0 + 0x36) = (s16) (*(s16 *)((u8 *)arg0 + 0x36) - 0x1A);
-    if ((*(s16 *)((u8 *)arg0 + 0x34) < 0xA) || (*(s16 *)((u8 *)arg0 + 0x36) < 0xA)) {
-        *(s16 *)((u8 *)arg0 + 0x38) = 0;
+void func_150DE2C4(Game1944C0MovingEffect *arg0) {
+    arg0->scaleX = (s16)(arg0->scaleX - 0x1A);
+    arg0->scaleY = (s16)(arg0->scaleY - 0x1A);
+    if ((arg0->scaleX < 0xA) || (arg0->scaleY < 0xA)) {
+        arg0->lifetime = 0;
     }
 }
