@@ -760,23 +760,13 @@ void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
     effect->attachment.resource = arg7;
     effect->attachment.fieldB8 = arg8;
     effect->attachment.flagA0 = 0;
-    index = 0;
-    cursor = (u8 *)effect;
-    do {
-        index++;
-        cursor += 4;
-        *(s32 *)(cursor + 0xA0) = 0;
-    } while (index < 4);
+    for (index = 0; index < 4; index++) {
+        effect->attachment.resources[index] = 0;
+    }
     effect->attachment.resourceState = 0;
     if (arg7 != 0) {
-        index = 0;
-        cursor = (u8 *)effect;
-        if (D_80082FA0 >= 0) {
-            do {
-                *(s32 *)(cursor + 0xA4) = func_1515D480(arg7);
-                index++;
-                cursor += 4;
-            } while (D_80082FA0 >= index);
+        for (index = 0; index <= D_80082FA0; index++) {
+            effect->attachment.resources[index] = func_1515D480(arg7);
         }
         effect->attachment.resourceState = func_1515D440();
     }

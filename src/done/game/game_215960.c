@@ -29,7 +29,7 @@ struct Game215960Command {
 
 typedef Gfx *(*Game215960Callback)(Gfx *, s32);
 
-typedef struct {
+typedef struct Game1ED90CObject {
     Game215960Command **original;
     Game215960Command *copies[4];
     u8 count;
@@ -1668,19 +1668,12 @@ void func_100043B4(void *, s32);
  */
 void func_151EDB58(void *uiModel) {
     s32 displayListIndex;
-    void *displayListCursor;
 
     if (uiModel != 0) {
-        func_1503F7B8(*(void **)((u8 *)uiModel + 0x24));
+        func_1503F7B8(((Game1ED90CObject *)uiModel)->actor);
         func_100043B4(uiModel, 4);
-        displayListIndex = 0;
-        displayListCursor = uiModel;
-        if ((s32) *(u8 *)((u8 *)uiModel + 0x14) > 0) {
-            do {
-                func_100043B4(*(void **)((u8 *)displayListCursor + 4), 4);
-                displayListIndex += 1;
-                displayListCursor = (void *)((u8 *)displayListCursor + 4);
-            } while (displayListIndex < (s32) *(u8 *)((u8 *)uiModel + 0x14));
+        for (displayListIndex = 0; displayListIndex < ((Game1ED90CObject *)uiModel)->count; displayListIndex++) {
+            func_100043B4(((Game1ED90CObject *)uiModel)->copies[displayListIndex], 4);
         }
     }
 }

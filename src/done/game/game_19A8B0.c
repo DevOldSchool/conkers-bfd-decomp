@@ -223,27 +223,6 @@ Game19A8B0Command *func_1516D738(Game19A8B0Command *arg0, Game19A8B0Motion *arg1
     return func_15095760(arg0, &sprite);
 }
 
-typedef struct Game19A8B0Emitter {
-    u8 type;
-    u8 owner;
-    u8 unk_2[0xA];
-    u8 unk_C;
-    u8 unk_D;
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 scaleX;
-    s16 scaleY;
-    s16 scaleTargetX;
-    s16 scaleTargetY;
-    s16 angle;
-    u16 spread;
-    u16 timer;
-    u16 flags;
-    u8 data[0x25];
-    u8 pad49[3];
-} Game19A8B0Emitter;
-
 // arg41 is a u8: lbu 0xC7($sp) + slti 4 at 0x1516DB40 and sb 3 to its home at 0x1516DB54; func_1516FE1C stores it as its own li 1 at 0x1516FF30.
 void func_1516D99C(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, s32 arg15, s32 arg16, s32 arg17, s32 arg18, s32 arg19, s32 arg20, s32 arg21, s32 arg22, s32 arg23, s32 arg24, s32 arg25, s32 arg26, s32 arg27, s32 arg28, s32 arg29, s32 arg30, s32 arg31, s32 arg32, s32 arg33, s32 arg34, s32 arg35, s32 arg36, s32 arg37, s32 arg38, s32 arg39, s32 arg40, u8 arg41, s32 arg42, s32 arg43, s32 arg44, s32 arg45, s32 arg46, u8 arg47, s32 arg48) {
     s32 var_a0;

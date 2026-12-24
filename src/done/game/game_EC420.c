@@ -262,7 +262,7 @@ typedef struct GameEC420PanelObject {
     u8 unk_74[0x34];
     f32 unk_A8;
     u8 unk_AC[0x78];
-    void *panel;            // from func_15195FB0
+    struct CharacterFlamethrowerPanel *panel; // from func_15195FB0
 } GameEC420PanelObject;
 
 void func_150BF760(u8 *arg0) {

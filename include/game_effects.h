@@ -1463,4 +1463,25 @@ typedef struct Game1944C0AnimatedEffect {
     u8 unk_25;
 } Game1944C0AnimatedEffect;
 
+typedef struct Game19A8B0Emitter {
+    u8 type;
+    u8 owner;
+    u8 unk_2[0xA];
+    u8 unk_C;
+    u8 unk_D;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 scaleX;
+    s16 scaleY;
+    s16 scaleTargetX;
+    s16 scaleTargetY;
+    s16 angle;
+    u16 spread;
+    u16 timer;
+    u16 flags;
+    u8 data[0x25];          // the later arguments of its maker; 0x1B is an actor index or 0xFF
+    u8 pad49[3];
+} Game19A8B0Emitter;
+
 #endif

@@ -3746,6 +3746,12 @@ typedef union {
 
 void *func_151994B8(s32, CharacterFlamethrowerSetup *, u8, s32);
 
+typedef struct CharacterFlamethrowerTrigger {
+    CharacterFlamethrowerIdentity *identity;
+    u8 unk_04[4];
+    s32 unk_08[2];
+} CharacterFlamethrowerTrigger;
+
 void func_1519C9C4(void *arg0) {
     void *result;
     CharacterFlamethrowerPreset preset;
@@ -3756,7 +3762,7 @@ void func_1519C9C4(void *arg0) {
 
     firstScale = 0.1f;
     secondScale = 0.05f;
-    owner = *(CharacterFlamethrowerIdentity **)((TimedEffect *)arg0 + 1);
+    owner = ((CharacterFlamethrowerTrigger *)((TimedEffect *)arg0 + 1))->identity;
     preset.values.field004 = owner;
     preset.values.field008 = owner->unk3B;
     preset.values.field010 = -147.0f;
@@ -3849,7 +3855,7 @@ void func_1519C9C4(void *arg0) {
     result = func_151994B8(8, &preset.setup, ((TimedEffect *)arg0)->unk_0C, ((TimedEffect *)arg0)->link.group);
     if (result != NULL) {
         state = ((CharacterFlamethrowerActor *)result)->state;
-        func_10022EC0((u8 *)state + 0x158, (u8 *) arg0 + 0x30, 8U);
+        func_10022EC0(&state->unk158, ((CharacterFlamethrowerTrigger *)((TimedEffect *)arg0 + 1))->unk_08, 8U);
     }
 }
 void func_1519CD64(TimedEffect *arg0) {

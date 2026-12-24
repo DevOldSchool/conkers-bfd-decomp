@@ -328,7 +328,7 @@ void func_150AFDB0(void) {
     D_800DD190++;
     while (node != 0) {
         D_800DD198[D_800DD190] = node->next;
-        if (D_800C3E78 == ((u8 *)node)[0x3F]) {
+        if (D_800C3E78 == ((Game19A8B0Emitter *)node)->data[0x1B]) {
             func_1516972C(node);
         }
         node = D_800DD198[D_800DD190];
