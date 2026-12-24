@@ -440,3 +440,10 @@ reader `func_15121C00`, the function after `func_151219D0`, whose two words the 
 function's code is unchanged. Eight zero bytes stand between the owned words and the new one, which starts on a
 16-byte address, so the unit holds two original objects; its placement became a split layout of two literal
 ranges and no boundary is changed ([record](game_14ee80_float_constants.md)).
+
+`game_13F9D0`, which was not a float-only unit and so stood in neither list, was converted on 2026-12-24: the
+word `0x800A2F60` (`182.04445f`) is a literal of its only reader `func_1511473C`, a later function than
+`func_15112520`, whose two words the unit owned (`0x800A2F50`); the function's code is unchanged. Eight zero bytes
+stand between the owned words and the new one, which starts on a 16-byte address, so the unit holds two original
+objects; its placement became a split layout of two literal ranges and no boundary is changed
+([record](game_13f9d0_float_constants.md)).

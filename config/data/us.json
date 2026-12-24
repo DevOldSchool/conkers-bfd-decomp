@@ -5037,7 +5037,17 @@
       },
       {
         "address": "0x800A2F50",
-        "section": ".rodata",
+        "section": ".rodata.13f9d0_0",
+        "owner": {
+          "sources": [
+            "src/game/game_13F9D0.c",
+            "src/done/game/game_13F9D0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A2F60",
+        "section": ".rodata.13f9d0_8",
         "owner": {
           "sources": [
             "src/game/game_13F9D0.c",
