@@ -387,7 +387,7 @@ s32 func_1505693C(struct127 *arg0, s32 arg1) {
 void func_15056A00(void *arg0, u8 arg1, u8 arg2) {
     u8 index;
     u16 current;
-    u8 *entry;
+    const u8 *entry;
 
     index = 0;
     if (D_80099A3C[arg2][7] < arg1) {

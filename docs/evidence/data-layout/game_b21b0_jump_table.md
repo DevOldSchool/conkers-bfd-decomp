@@ -50,3 +50,13 @@ rule is changed. The unchanged game-data archive supplies these bytes at runtime
 Both matched functions take `s16` selector arguments (raw `sll`/`sra` prologue
 on both registers); `func_15085710` takes a full-word third argument. The
 remaining `game_B21B0` members are `GLOBAL_ASM` and emit no `.rodata`.
+
+## The model groups and two literals (2026-12-24)
+
+`0x8009D920`-`0x8009D95B` holds seven byte lists and their seven sizes (21, 5, 2, 3, 2, 2, 4). Only `func_15084D00`
+reads them, the lists through the unit's own pointer table `D_80087240`, and the sizes bound its inner loop, so every
+count is the reader's. The lists fill the bytes from a 16-byte address with alignment only. The unit's literals
+`0x8009D960` (`1e8f`) and `0x8009D964` (pi) start on the next 16-byte address, not directly after the sizes, and the
+switch tables start on the one after that: compiled as one file the object has no such gaps, so the unit holds more
+than one original object. It has a split layout of four pieces ([placements](game_rodata_literal_sub_pools.md)); no
+code boundary changes. The tables, the pointer table and their declarations are `const u8` now.

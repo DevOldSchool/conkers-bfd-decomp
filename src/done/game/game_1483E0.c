@@ -312,7 +312,7 @@ typedef struct Game1483E0RotateMesh {
 } Game1483E0RotateMesh;
 
 void func_1511B7D4(Game1483E0RotateMesh *mesh) {
-    u8 *pairs;
+    const u8 *pairs;
     s32 count;
     s32 dx, dy;
     f32 angle, sine, cosine;
@@ -324,8 +324,8 @@ void func_1511B7D4(Game1483E0RotateMesh *mesh) {
     count = 0;
     // RULE-EXCEPTION: uninitialised read, pairs and neighbors are set only when flags == 0 and the reference reloads their homes on both paths (0x1511B838 lw $t9,0x5C($sp); 0x1511B840 lw $s4,0x8C($sp); 0x1511B848 lw $t0,0x60($sp)); setting them unconditionally scores 1259
     if (mesh->flags == 0) {
-        pairs = D_800A2F71;
-        count = D_800A2F70;
+        pairs = &D_800A2F70[1];
+        count = D_800A2F70[0];
         neighbors[0] = mesh - 1;
         neighbors[1] = mesh - 2;
     }
@@ -700,15 +700,10 @@ void func_1511C548(PlacedObject *arg0) {
         arg0->angleZ = 8.0f;
     }
 }
-typedef struct Game1483E0SoundSet {
-    u16 id[3];
-} Game1483E0SoundSet;
-
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_150B2740(s32, u8);
 void func_15170F4C(u8 *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
-extern Game1483E0SoundSet D_800A2F84;
 
 void func_1511C638(void *arg0) {
     s32 state;

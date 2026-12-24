@@ -15,68 +15,6 @@ f32 func_15047D60(f32);
 f32 func_15047C00(f32);
 void func_1517E05C(s32, s32, s32);
 
-void func_15165F80(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
-                   s32 arg5, s32 arg6, u8 arg7, s32 arg8) {
-    u8 *cursor;
-    u8 *effect;
-    f32 angle;
-    s32 i;
-    s32 j;
-
-    effect = func_15167A68(4, arg8, 0xA8, 1, arg7, 1);
-    if (effect == 0) {
-        return;
-    }
-    if (arg0 == -1) {
-        i = 0;
-        cursor = effect;
-        do {
-            i += 0x40;
-            cursor += 0x40;
-            *(s16 *)(cursor - 0x2E) = arg2;
-            *(s16 *)(cursor - 0x1E) = arg2;
-            *(s16 *)(cursor - 0xE) = arg2;
-            *(s16 *)(cursor + 2) = arg2;
-            *(s16 *)(cursor - 0x2A) = 0;
-            *(s16 *)(cursor - 0x1A) = 0;
-            *(s16 *)(cursor - 0xA) = 0;
-            *(s16 *)(cursor + 6) = 0;
-        } while (i != 0x80);
-        effect[0x95] = 0;
-    } else {
-        angle = (f32)arg0 * D_800A6C94;
-        effect[0x91] = (s32)(func_15047D60(angle) * 127.0f);
-        effect[0x90] = (s32)(-func_15047C00(angle) * 127.0f);
-        effect[0x95] = 1;
-    }
-    j = 0;
-    {
-    u8 *cursor2 = effect;
-    do {
-        j++;
-        cursor2 += 0x40;
-        *(s16 *)(cursor2 - 0x28) = 0x2000;
-        *(s16 *)(cursor2 - 0x26) = 0x2000;
-        *(s16 *)(cursor2 - 0x18) = 0x2800;
-        *(s16 *)(cursor2 - 0x16) = 0x2000;
-        *(s16 *)(cursor2 - 8) = 0x2800;
-        *(s16 *)(cursor2 - 6) = 0x2800;
-        *(s16 *)(cursor2 + 8) = 0x2000;
-        *(s16 *)(cursor2 + 0xA) = 0x2800;
-    } while (j != 2);
-    *(s16 *)(effect + 0x9A) = arg2;
-    *(s16 *)(effect + 0x9E) = 1;
-    effect[0x92] = arg5;
-    effect[0x93] = arg5;
-    *(s16 *)(effect + 0x98) = arg1;
-    *(s16 *)(effect + 0x9C) = arg3;
-    *(s16 *)(effect + 0x96) = arg4;
-    effect[0x94] = arg6;
-    func_1517E05C(arg1, arg2, arg3);
-    }
-}
-void func_1517E05C(s32, s32, s32);
-
 typedef struct Game193430Vertex {
     s16 position[3];
     u16 flag;
@@ -87,6 +25,54 @@ typedef struct Game193430Vertex {
 typedef struct Game193430Quad {
     Game193430Vertex vertices[4];
 } Game193430Quad;
+
+void func_15165F80(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
+                   s32 arg5, s32 arg6, u8 arg7, s32 arg8) {
+    s32 i;
+    u8 *effect;
+
+    effect = func_15167A68(4, arg8, 0xA8, 1, arg7, 1);
+    if (effect == 0) {
+        return;
+    }
+    if (arg0 == -1) {
+        for (i = 0; i < 2; i++) {
+            ((Game193430Quad *)(effect + 0x10))[i].vertices[0].position[1] = arg2;
+            ((Game193430Quad *)(effect + 0x10))[i].vertices[1].position[1] = arg2;
+            ((Game193430Quad *)(effect + 0x10))[i].vertices[2].position[1] = arg2;
+            ((Game193430Quad *)(effect + 0x10))[i].vertices[3].position[1] = arg2;
+            ((Game193430Quad *)(effect + 0x10))[i].vertices[0].flag = 0;
+            ((Game193430Quad *)(effect + 0x10))[i].vertices[1].flag = 0;
+            ((Game193430Quad *)(effect + 0x10))[i].vertices[2].flag = 0;
+            ((Game193430Quad *)(effect + 0x10))[i].vertices[3].flag = 0;
+        }
+        effect[0x95] = 0;
+    } else {
+        effect[0x91] = (s32)(func_15047D60(arg0 * 0.017453292f) * 127.0f);
+        effect[0x90] = (s32)(-func_15047C00(arg0 * 0.017453292f) * 127.0f);
+        effect[0x95] = 1;
+    }
+    for (i = 0; i < 2; i++) {
+        ((Game193430Quad *)(effect + 0x10))[i].vertices[0].texcoord[0] = 0x2000;
+        ((Game193430Quad *)(effect + 0x10))[i].vertices[0].texcoord[1] = 0x2000;
+        ((Game193430Quad *)(effect + 0x10))[i].vertices[1].texcoord[0] = 0x2800;
+        ((Game193430Quad *)(effect + 0x10))[i].vertices[1].texcoord[1] = 0x2000;
+        ((Game193430Quad *)(effect + 0x10))[i].vertices[2].texcoord[0] = 0x2800;
+        ((Game193430Quad *)(effect + 0x10))[i].vertices[2].texcoord[1] = 0x2800;
+        ((Game193430Quad *)(effect + 0x10))[i].vertices[3].texcoord[0] = 0x2000;
+        ((Game193430Quad *)(effect + 0x10))[i].vertices[3].texcoord[1] = 0x2800;
+    }
+    *(s16 *)(effect + 0x9A) = arg2;
+    *(s16 *)(effect + 0x9E) = 1;
+    effect[0x92] = arg5;
+    effect[0x93] = arg5;
+    *(s16 *)(effect + 0x98) = arg1;
+    *(s16 *)(effect + 0x9C) = arg3;
+    *(s16 *)(effect + 0x96) = arg4;
+    effect[0x94] = arg6;
+    func_1517E05C(arg1, arg2, arg3);
+}
+void func_1517E05C(s32, s32, s32);
 
 void func_15166118(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, u8 arg8, s32 arg9) {

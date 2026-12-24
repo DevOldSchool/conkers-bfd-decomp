@@ -25,7 +25,7 @@ void func_150CDBB0(struct127 *arg0, u8 arg1, s32 arg2) {
         position[0] = arg0->x_position;
         position[1] = arg0->y_position + 1000.0f;
         position[2] = arg0->z_position;
-        if (func_15046C80(position, 0, arg0->y_position - D_800A07B0, &hit.height) == 0) {
+        if (func_15046C80(position, 0, arg0->y_position - 3000.0f, &hit.height) == 0) {
             return;
         }
         position[1] = hit.height;
@@ -87,15 +87,15 @@ s32 func_150CDCF4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field1C = 0xFF;
     packet.field60 = 3;
     packet.field61 = 3;
-    size = (func_150ADA68() * D_800A07B4) + 404.0f;
+    size = (func_150ADA68() * 401.0f) + 404.0f;
+    packet.size0 = size;
+    packet.size1 = size;
     packet.position[0] = arg2;
     packet.position[1] = arg3;
     packet.position[2] = arg4;
-    packet.size0 = size;
-    packet.size1 = size;
     sp24 = func_150ADA20();
     fraction = func_150ADA68();
-    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 20U) - 0x13), ((fraction * 150.0f) + 150.0f) * D_800A07B8, &packet.direction);
+    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 20U) - 0x13), ((fraction * 150.0f) + 150.0f) * 0.1f, &packet.direction);
     packet.flags58 = 0xE05;
     packet.field54 = 0.0f;
     if (func_150ADA20() & 1) {
@@ -109,8 +109,8 @@ s32 func_150CDCF4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field1E = 0x1E;
     packet.field20 = 8;
     packet.field22 = 0x46;
-    packet.field24 = D_800A07BC;
-    sp2C = D_800A07C0;
+    packet.field24 = 1.0196f;
+    sp2C = 0.95091f;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
         func_10022EC0(temp_v0 + 1, &sp2C, 4U);
@@ -157,21 +157,20 @@ s32 func_150CDF10(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field0 = 1.0f;
     packet.resource = 0x20;
     packet.position[2] = arg4;
-    packet.field4 = D_800A07C4;
+    packet.field4 = 0.2f;
     random = func_150ADA20();
     magnitude = func_150ADA68();
     func_15143794(((s16 *)&arg8)[1], (s16)((random % 41U) - 0x3D),
-                 ((magnitude * 101.0f) + 150.0f) * D_800A07C8,
+                 ((magnitude * 101.0f) + 150.0f) * 0.1f,
                  packet.velocity);
-    packet.rotationRate[0] = ((func_150ADA68() * 260.0f) + -130.0f) * D_800A07CC;
-    packet.rotationRate[2] = ((func_150ADA68() * 260.0f) + -130.0f) * D_800A07D0;
+    packet.rotationRate[0] = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
+    packet.rotationRate[2] = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
     packet.lifetime = (func_150ADA20() % 21U) + 0x32;
-    packet.field4C = ((func_150ADA68() * D_800A07D4) + D_800A07D8) * D_800A07DC;
-    size = ((func_150ADA68() * 302.0f) + 52.0f) * D_800A07E0;
+    packet.field4C = ((func_150ADA68() * 311.0f) + -1217.0f) * 0.001f;
+    size = (func_150ADA68() * 302.0f) + 52.0f;
     packet.field58 = 0;
     packet.field5C = 0;
-    packet.size0 = size;
-    packet.size1 = size;
+    packet.size0 = packet.size1 = size * 0.001f;
     packet.alpha = (func_150ADA20() % 76U) + 0xB4;
     packet.update = 8;
     packet.secondary = 0;

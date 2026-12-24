@@ -37,6 +37,11 @@ void func_15143134(const f32 *, f32 *, s32);
 void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_151D8868(s8 *, s32, u8, s32);
 
+/* The point func_150B3AB0 passes to func_15143134, which reads three floats.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+static const f32 D_8009FBC0[3] = { 58.0f, -30.0f, 0.0f };
+
 void func_150B3AB0(GameE0F60Entity *arg0, u8 arg1) {
     GameE0F60Position position;
     GameE0F60Packet packet;
@@ -44,7 +49,7 @@ void func_150B3AB0(GameE0F60Entity *arg0, u8 arg1) {
     if (arg0 != 0 && arg0->field1D4 != 0) {
         func_1512D748(&D_800DBFF0[D_800BE9E8], 6, 1);
         position.fieldE = (arg0->field7A >> 8) + 0x40;
-        func_15143134(&D_8009FBC0, &position.x, arg0->field1D4 + 0x640);
+        func_15143134(D_8009FBC0, &position.x, arg0->field1D4 + 0x640);
         func_1514C858(position.x, position.y, position.z, 10.0f,
                        position.fieldE, 0, 0xFF,
                        (func_150ADA20() % 31U) + 0x28, 8, 0, 0.0f, 0,
@@ -99,8 +104,8 @@ s32 func_150B3C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.velocity[0] = temp_fv1 * sp6C;
     particle.velocity[1] = -10.0f * sp64;
     particle.velocity[2] = temp_fv1 * sp68;
-    particle.field18 = (func_150ADA68() * D_8009FBCC) + D_8009FBD0;
-    particle.field1C = (func_150ADA68() * D_8009FBD4) + D_8009FBD8;
+    particle.field18 = (func_150ADA68() * 1.9530001f) + 3.736f;
+    particle.field1C = (func_150ADA68() * 0.94000006f) + 2.223f;
     func_151429E0(8, &particle.color20[0], &particle.color20[1], &particle.color20[2]);
     func_151429E0(8, &particle.color24[0], &particle.color24[1], &particle.color24[2]);
     particle.color20[3] = 0xFF;
@@ -112,7 +117,7 @@ s32 func_150B3C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.field34 = 0xFF;
     particle.field36 = 0xA;
     particle.field38 = 0x19;
-    particle.field30 = temp_fv1 * D_8009FBDC + D_8009FBE0;
+    particle.field30 = temp_fv1 * 2.6599998f + 1.8499999f;
     func_15156190(&particle, 1, 0, arg14, 1);
     func_15156388(&particle, 1, 0);
     return 1;

@@ -20,7 +20,7 @@ void func_15052760(void *arg0, s16 arg1) {
     var_v0 = (arg1 * 0x64) / (s16) D_800CC264;
     temp_v1 = *(u8 *)((u8 *)arg0 + 4);
     if (((temp_v1 == 0x29) || (temp_v1 != 8)) && !(*(u16 *)((u8 *)arg0 + 0x22C) & 8)) {
-        var_fv0 = D_80099348;
+        var_fv0 = 0.08f;
         var_a1 = 7;
         if (temp_v1 == 0xA) {
             var_a1 = 0x28;
@@ -30,7 +30,7 @@ void func_15052760(void *arg0, s16 arg1) {
             if ((*(u8 *)((u8 *)arg0 + 0x87) ^ direction) & 0x80) {
                 var_v0 = 0;
             }
-            var_fv0 = D_8009934C;
+            var_fv0 = 0.3f;
             var_a1 = 4;
             *(u8 *)((u8 *)arg0 + 0x87) = direction;
         }
@@ -97,7 +97,7 @@ void func_150528C8(struct127 *actor) {
         } else {
             mode = 1;
             if (D_800CC2D0[actor->unk124 - 1].playerIndex == 0xFF) {
-                actor->pitch *= D_80099350;
+                actor->pitch *= 0.2f;
             }
         }
     }
@@ -107,7 +107,7 @@ void func_150528C8(struct127 *actor) {
             targetY = actor->unk224;
         }
         if (limit < actor->y_position && actor->y_velocity > 0.0f) {
-            actor->y_velocity *= D_80099354;
+            actor->y_velocity *= 0.8f;
         }
         if (actor->unk223 != 3) {
             mode = 1;
@@ -123,7 +123,7 @@ void func_150528C8(struct127 *actor) {
         tolerance = scale * D_800BE9A4;
         delta = targetY - actor->y_position;
         if (delta < tolerance && -tolerance < delta) {
-            actor->y_position += delta * D_80099358;
+            actor->y_position += delta * 0.15f;
             mode = 2;
             actor->y_velocity = 0.0f;
             actor->gravity = 0.0f;
@@ -151,7 +151,7 @@ void func_150528C8(struct127 *actor) {
         if (speed > 30.0f) {
             speed = 30.0f;
         }
-        actor->pitch += (speed - actor->pitch) * D_8009935C;
+        actor->pitch += (speed - actor->pitch) * 0.4f;
     } else {
         if (mode != 2 && count != 0) {
             f32 width;
@@ -160,7 +160,7 @@ void func_150528C8(struct127 *actor) {
             func_15058EA4(actor, targetY, width, targetY, -width, scale, -scale);
         }
         if (flag != 0 && actor->id != 0x49 && !(actor->unk22C & 8)) {
-            actor->pitch += (actor->y_velocity * -2.5f - actor->pitch) * D_80099364;
+            actor->pitch += (actor->y_velocity * -2.5f - actor->pitch) * 0.18f;
         }
     }
     if (actor->stunned != 0) {

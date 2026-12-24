@@ -947,6 +947,10 @@ typedef struct Game1478C0Sequence {
     u8 pad9[3];
 } Game1478C0Sequence;
 
+typedef struct Game1483E0SoundSet {
+    u16 id[3];
+} Game1483E0SoundSet;
+
 typedef struct Game1483E0ScrollEntry {
     f32 rate;
     f32 step;

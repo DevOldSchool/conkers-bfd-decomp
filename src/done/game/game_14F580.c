@@ -19,7 +19,7 @@ void func_151220D0(struct108 *arg0) {
         vector[2] += arg0->previousLookAt.z - arg0->lookAt.z;
         temp_fv0 = func_15048FC8(&vector[0]);
         arg0->yaw = temp_fv0;
-        arg0->yawRadians = temp_fv0 * D_800A3460;
+        arg0->yawRadians = temp_fv0 * 0.017453292f;
     }
     func_15122980(arg0);
 }
@@ -45,7 +45,7 @@ void func_15122170(void *arg0) {
         func_15122980(arg0);
         return;
     }
-    *(f32 *)((u8 *)arg0 + 0x5DC) -= *(f32 *)((u8 *)arg0 + 0x5DC) * D_800A3470;
+    *(f32 *)((u8 *)arg0 + 0x5DC) -= *(f32 *)((u8 *)arg0 + 0x5DC) * 0.08f;
     *(f32 *)((u8 *)arg0 + 0x6C4) = 0.0f;
     func_15125330(arg0);
     point = *(f32 **)((u8 *)arg0 + 0x614);
@@ -62,9 +62,9 @@ void func_15122170(void *arg0) {
     }
     angle = func_15048C30(-deltaX / distance);
     if (deltaZ > 0.0f) {
-        heading = 270.0f - angle * D_800A3474;
+        heading = 270.0f - angle * 57.295776f;
     } else {
-        heading = angle * D_800A3478 + 90.0f;
+        heading = angle * 57.295776f + 90.0f;
     }
     heading += -90.0f + *(f32 *)((u8 *)arg0 + 0x5DC);
     while (heading < 0.0f) {
@@ -90,7 +90,7 @@ void func_15122170(void *arg0) {
                     1.5f, 2.0f, *(f32 *)((u8 *)arg0 + 0x7B4));
             }
         }
-        *(f32 *)((u8 *)arg0 + 0x39C) = *(f32 *)((u8 *)arg0 + 0x37C) * D_800A347C;
+        *(f32 *)((u8 *)arg0 + 0x39C) = *(f32 *)((u8 *)arg0 + 0x37C) * 0.017453292f;
     }
     func_1512A390(arg0);
     func_15123A54(arg0);

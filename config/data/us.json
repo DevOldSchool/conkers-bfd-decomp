@@ -646,6 +646,16 @@
         }
       },
       {
+        "address": "0x80084300",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_80084300.c",
+            "src/done/game/data/game_data_80084300.c"
+          ]
+        }
+      },
+      {
         "address": "0x80084350",
         "section": ".data",
         "owner": {
@@ -2698,8 +2708,28 @@
         }
       },
       {
-        "address": "0x80096570",
+        "address": "0x80096550",
         "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_3F670.c",
+            "src/done/game/game_3F670.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80096560",
+        "section": ".rodata.3f820_0",
+        "owner": {
+          "sources": [
+            "src/game/game_3F820.c",
+            "src/done/game/game_3F820.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80096570",
+        "section": ".rodata.3f820_4",
         "owner": {
           "sources": [
             "src/game/game_3F820.c",
@@ -3206,7 +3236,7 @@
         }
       },
       {
-        "address": "0x80099AD8",
+        "address": "0x80099A30",
         "section": ".rodata.981e0_0",
         "owner": {
           "sources": [
@@ -3217,7 +3247,7 @@
       },
       {
         "address": "0x80099C34",
-        "section": ".rodata.981e0_15c",
+        "section": ".rodata.981e0_204",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3227,7 +3257,7 @@
       },
       {
         "address": "0x80099C4C",
-        "section": ".rodata.981e0_174",
+        "section": ".rodata.981e0_21c",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3237,7 +3267,7 @@
       },
       {
         "address": "0x80099C90",
-        "section": ".rodata.981e0_1b8",
+        "section": ".rodata.981e0_260",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3247,7 +3277,7 @@
       },
       {
         "address": "0x80099C98",
-        "section": ".rodata.981e0_1c0",
+        "section": ".rodata.981e0_268",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3257,7 +3287,7 @@
       },
       {
         "address": "0x80099CD8",
-        "section": ".rodata.981e0_200",
+        "section": ".rodata.981e0_2a8",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3267,7 +3297,7 @@
       },
       {
         "address": "0x80099CE8",
-        "section": ".rodata.981e0_210",
+        "section": ".rodata.981e0_2b8",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3277,7 +3307,7 @@
       },
       {
         "address": "0x80099D30",
-        "section": ".rodata.981e0_258",
+        "section": ".rodata.981e0_300",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3287,7 +3317,7 @@
       },
       {
         "address": "0x80099D54",
-        "section": ".rodata.981e0_27c",
+        "section": ".rodata.981e0_324",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3297,7 +3327,7 @@
       },
       {
         "address": "0x80099D8C",
-        "section": ".rodata.981e0_2b4",
+        "section": ".rodata.981e0_35c",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3307,7 +3337,7 @@
       },
       {
         "address": "0x80099F50",
-        "section": ".rodata.981e0_478",
+        "section": ".rodata.981e0_520",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3317,7 +3347,7 @@
       },
       {
         "address": "0x80099F68",
-        "section": ".rodata.981e0_490",
+        "section": ".rodata.981e0_538",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3327,7 +3357,7 @@
       },
       {
         "address": "0x8009A094",
-        "section": ".rodata.981e0_5bc",
+        "section": ".rodata.981e0_664",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3337,7 +3367,7 @@
       },
       {
         "address": "0x8009A0E0",
-        "section": ".rodata.981e0_604",
+        "section": ".rodata.981e0_6ac",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3347,7 +3377,7 @@
       },
       {
         "address": "0x8009A0F8",
-        "section": ".rodata.981e0_618",
+        "section": ".rodata.981e0_6c0",
         "owner": {
           "sources": [
             "src/game/game_981E0.c",
@@ -3516,8 +3546,38 @@
         }
       },
       {
+        "address": "0x8009D920",
+        "section": ".rodata.b21b0_0",
+        "owner": {
+          "sources": [
+            "src/game/game_B21B0.c",
+            "src/done/game/game_B21B0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009D960",
+        "section": ".rodata.b21b0_3c",
+        "owner": {
+          "sources": [
+            "src/game/game_B21B0.c",
+            "src/done/game/game_B21B0.c"
+          ]
+        }
+      },
+      {
         "address": "0x8009D970",
-        "section": ".rodata",
+        "section": ".rodata.b21b0_44",
+        "owner": {
+          "sources": [
+            "src/game/game_B21B0.c",
+            "src/done/game/game_B21B0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009D9A0",
+        "section": ".rodata.b21b0_74",
         "owner": {
           "sources": [
             "src/game/game_B21B0.c",
@@ -3676,6 +3736,16 @@
         }
       },
       {
+        "address": "0x8009DEA0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_C1D70.c",
+            "src/done/game/game_C1D70.c"
+          ]
+        }
+      },
+      {
         "address": "0x8009DEB0",
         "section": ".rodata",
         "owner": {
@@ -3806,6 +3876,106 @@
         }
       },
       {
+        "address": "0x8009F680",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_D0F20.c",
+            "src/done/game/game_D0F20.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009F690",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_D2570.c",
+            "src/done/game/game_D2570.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009F6A0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_D36C0.c",
+            "src/done/game/game_D36C0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009F6B0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_D52A0.c",
+            "src/done/game/game_D52A0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009F6C0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_D5500.c",
+            "src/done/game/game_D5500.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009F6D0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_D5650.c",
+            "src/done/game/game_D5650.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009F6E0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_D7980.c",
+            "src/done/game/game_D7980.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009F6F0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_D86A0.c",
+            "src/done/game/game_D86A0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009F710",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_DAC30.c",
+            "src/done/game/game_DAC30.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009F740",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_DAE50.c",
+            "src/done/game/game_DAE50.c"
+          ]
+        }
+      },
+      {
         "address": "0x8009F750",
         "section": ".rodata",
         "owner": {
@@ -3866,6 +4036,16 @@
         }
       },
       {
+        "address": "0x8009F8D0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_DF260.c",
+            "src/done/game/game_DF260.c"
+          ]
+        }
+      },
+      {
         "address": "0x8009F8E0",
         "section": ".rodata",
         "owner": {
@@ -3886,6 +4066,16 @@
         }
       },
       {
+        "address": "0x8009FBC0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_E0F60.c",
+            "src/done/game/game_E0F60.c"
+          ]
+        }
+      },
+      {
         "address": "0x8009FBF0",
         "section": ".rodata",
         "owner": {
@@ -3902,6 +4092,16 @@
           "sources": [
             "src/game/data/game_data_8009FC30.c",
             "src/done/game/data/game_data_8009FC30.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009FC60",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_E2E00.c",
+            "src/done/game/game_E2E00.c"
           ]
         }
       },
@@ -3987,7 +4187,7 @@
       },
       {
         "address": "0x8009FE90",
-        "section": ".rodata",
+        "section": ".rodata.e8c10_0",
         "owner": {
           "sources": [
             "src/game/game_E8C10.c",
@@ -4002,6 +4202,16 @@
           "sources": [
             "src/game/data/game_data_8009FF40.c",
             "src/done/game/data/game_data_8009FF40.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009FFD0",
+        "section": ".rodata.e8c10_ac",
+        "owner": {
+          "sources": [
+            "src/game/game_E8C10.c",
+            "src/done/game/game_E8C10.c"
           ]
         }
       },
@@ -4156,6 +4366,16 @@
         }
       },
       {
+        "address": "0x800A05E0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_F8590.c",
+            "src/done/game/game_F8590.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A0640",
         "section": ".rodata",
         "owner": {
@@ -4176,6 +4396,16 @@
         }
       },
       {
+        "address": "0x800A07B0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_FB060.c",
+            "src/done/game/game_FB060.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A07F0",
         "section": ".rodata",
         "owner": {
@@ -4192,6 +4422,16 @@
           "sources": [
             "src/game/game_FBBF0.c",
             "src/done/game/game_FBBF0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A0830",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_FC410.c",
+            "src/done/game/game_FC410.c"
           ]
         }
       },
@@ -4532,6 +4772,16 @@
           "sources": [
             "src/game/game_11FF10.c",
             "src/done/game/game_11FF10.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A19E0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/data/game_data_800A19E0.c",
+            "src/done/game/data/game_data_800A19E0.c"
           ]
         }
       },
@@ -4927,7 +5177,7 @@
       },
       {
         "address": "0x800A2F50",
-        "section": ".rodata",
+        "section": ".rodata.13f9d0_0",
         "owner": {
           "sources": [
             "src/game/game_13F9D0.c",
@@ -4936,7 +5186,17 @@
         }
       },
       {
-        "address": "0x800A2F8C",
+        "address": "0x800A2F60",
+        "section": ".rodata.13f9d0_8",
+        "owner": {
+          "sources": [
+            "src/game/game_13F9D0.c",
+            "src/done/game/game_13F9D0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A2F70",
         "section": ".rodata",
         "owner": {
           "sources": [
@@ -5047,11 +5307,31 @@
       },
       {
         "address": "0x800A3420",
-        "section": ".rodata",
+        "section": ".rodata.14ee80_0",
         "owner": {
           "sources": [
             "src/game/game_14EE80.c",
             "src/done/game/game_14EE80.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A3430",
+        "section": ".rodata.14ee80_8",
+        "owner": {
+          "sources": [
+            "src/game/game_14EE80.c",
+            "src/done/game/game_14EE80.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A3440",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_14F130.c",
+            "src/done/game/game_14F130.c"
           ]
         }
       },
@@ -5136,6 +5416,26 @@
         }
       },
       {
+        "address": "0x800A3720",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_15B5F0.c",
+            "src/done/game/game_15B5F0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A3730",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_15B960.c",
+            "src/done/game/game_15B960.c"
+          ]
+        }
+      },
+      {
         "address": "0x800A3740",
         "section": ".rodata",
         "owner": {
@@ -5177,97 +5477,7 @@
       },
       {
         "address": "0x800A3C30",
-        "section": ".rodata.blood_0",
-        "owner": {
-          "sources": [
-            "src/game/effects/blood.c",
-            "src/done/game/effects/blood.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A3FB4",
-        "section": ".rodata.blood_384",
-        "owner": {
-          "sources": [
-            "src/game/effects/blood.c",
-            "src/done/game/effects/blood.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A4118",
-        "section": ".rodata.blood_3a8",
-        "owner": {
-          "sources": [
-            "src/game/effects/blood.c",
-            "src/done/game/effects/blood.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A4350",
-        "section": ".rodata.blood_5e0",
-        "owner": {
-          "sources": [
-            "src/game/effects/blood.c",
-            "src/done/game/effects/blood.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A4554",
-        "section": ".rodata.blood_7e4",
-        "owner": {
-          "sources": [
-            "src/game/effects/blood.c",
-            "src/done/game/effects/blood.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A45B0",
-        "section": ".rodata.blood_840",
-        "owner": {
-          "sources": [
-            "src/game/effects/blood.c",
-            "src/done/game/effects/blood.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A4650",
-        "section": ".rodata.blood_8e0",
-        "owner": {
-          "sources": [
-            "src/game/effects/blood.c",
-            "src/done/game/effects/blood.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A481C",
-        "section": ".rodata.blood_aac",
-        "owner": {
-          "sources": [
-            "src/game/effects/blood.c",
-            "src/done/game/effects/blood.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A4874",
-        "section": ".rodata.blood_b04",
-        "owner": {
-          "sources": [
-            "src/game/effects/blood.c",
-            "src/done/game/effects/blood.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800A48C4",
-        "section": ".rodata.blood_b54",
+        "section": ".rodata",
         "owner": {
           "sources": [
             "src/game/effects/blood.c",
@@ -5587,7 +5797,17 @@
       },
       {
         "address": "0x800A6520",
-        "section": ".rodata",
+        "section": ".rodata.18a8f0_0",
+        "owner": {
+          "sources": [
+            "src/game/game_18A8F0.c",
+            "src/done/game/game_18A8F0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A6530",
+        "section": ".rodata.18a8f0_8",
         "owner": {
           "sources": [
             "src/game/game_18A8F0.c",
@@ -5632,6 +5852,16 @@
           "sources": [
             "src/game/game_193130.c",
             "src/done/game/game_193130.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A6C94",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_193430.c",
+            "src/done/game/game_193430.c"
           ]
         }
       },
@@ -6802,6 +7032,26 @@
         }
       },
       {
+        "address": "0x80099348",
+        "section": ".rodata.7fc10_0",
+        "owner": {
+          "sources": [
+            "src/game/game_7FC10.c",
+            "src/done/game/game_7FC10.c"
+          ]
+        }
+      },
+      {
+        "address": "0x80099364",
+        "section": ".rodata.7fc10_18",
+        "owner": {
+          "sources": [
+            "src/game/game_7FC10.c",
+            "src/done/game/game_7FC10.c"
+          ]
+        }
+      },
+      {
         "address": "0x80099368",
         "section": ".rodata",
         "owner": {
@@ -7008,6 +7258,26 @@
           "sources": [
             "src/game/game_FE340.c",
             "src/done/game/game_FE340.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A08B0",
+        "section": ".rodata.fe850_0",
+        "owner": {
+          "sources": [
+            "src/game/game_FE850.c",
+            "src/done/game/game_FE850.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A08C0",
+        "section": ".rodata.fe850_c",
+        "owner": {
+          "sources": [
+            "src/game/game_FE850.c",
+            "src/done/game/game_FE850.c"
           ]
         }
       },
@@ -7288,6 +7558,46 @@
           "sources": [
             "src/game/game_14C3F0.c",
             "src/done/game/game_14C3F0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A3460",
+        "section": ".rodata.14f580_0",
+        "owner": {
+          "sources": [
+            "src/game/game_14F580.c",
+            "src/done/game/game_14F580.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A3470",
+        "section": ".rodata.14f580_4",
+        "owner": {
+          "sources": [
+            "src/game/game_14F580.c",
+            "src/done/game/game_14F580.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A3480",
+        "section": ".rodata.14f8f0_0",
+        "owner": {
+          "sources": [
+            "src/game/game_14F8F0.c",
+            "src/done/game/game_14F8F0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x800A34A0",
+        "section": ".rodata.14f8f0_1c",
+        "owner": {
+          "sources": [
+            "src/game/game_14F8F0.c",
+            "src/done/game/game_14F8F0.c"
           ]
         }
       },

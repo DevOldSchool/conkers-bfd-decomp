@@ -156,3 +156,45 @@ func_150AD89C:
     nop
     nop
     nop
+
+/* The unit's .rodata, 0x8009F710-0x8009F740. The code above loads
+ * each constant with lwc1 at one place. The integrated link checks that
+ * this section is 0x30 bytes. */
+.section .rodata
+.balign 4
+.globl D_8009F710
+D_8009F710:
+    .float 1.5707964                            /* Pi/2; func_150AD780 loads it at 0x150AD784. */
+.globl D_8009F714
+D_8009F714:
+    .float 2.6057805e-06                        /* Coefficient of x^9; func_150AD78C loads it at 0x150AD7B8. */
+.globl D_8009F718
+D_8009F718:
+    .float -0.00019809602                       /* Coefficient of x^7; func_150AD78C loads it at 0x150AD7C4. */
+.globl D_8009F71C
+D_8009F71C:
+    .float 0.0083330665                         /* Coefficient of x^5; func_150AD78C loads it at 0x150AD7D4. */
+.globl D_8009F720
+D_8009F720:
+    .float -0.1666666                           /* Coefficient of x^3; func_150AD78C loads it at 0x150AD7E4. */
+.globl D_8009F724
+D_8009F724:
+    .float 0.31830987                           /* 1/pi; func_150AD78C loads it at 0x150AD810. */
+.globl D_8009F728
+D_8009F728:
+    .float 3.1415927                            /* Pi as a float; func_150AD78C loads it at 0x150AD828. */
+.globl D_8009F72C
+D_8009F72C:
+    .float 3.178651e-08                         /* Second, small part of the reduction by pi; func_150AD78C loads it at 0x150AD838. */
+.globl D_8009F730
+D_8009F730:
+    .float 2.6057805e-06                        /* Coefficient of r^9; func_150AD78C loads it at 0x150AD84C. */
+.globl D_8009F734
+D_8009F734:
+    .float -0.00019809602                       /* Coefficient of r^7; func_150AD78C loads it at 0x150AD858. */
+.globl D_8009F738
+D_8009F738:
+    .float 0.0083330665                         /* Coefficient of r^5; func_150AD78C loads it at 0x150AD868. */
+.globl D_8009F73C
+D_8009F73C:
+    .float -0.1666666                           /* Coefficient of r^3; func_150AD78C loads it at 0x150AD878. */

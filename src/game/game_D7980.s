@@ -1261,3 +1261,13 @@ func_150AB1A0:
 /* Original alignment. */
     nop
     nop
+
+/* The unit's .rodata, 0x8009F6E0-0x8009F6E4 and padding to 0x8009F6F0. The code above loads
+ * the constant with lwc1 at one place. The integrated link checks that
+ * this section is 0x10 bytes. */
+.section .rodata
+.balign 4
+.globl D_8009F6E0
+D_8009F6E0:
+    .float 0.005                                /* 0.005, the margin of the bounding box; func_150AA814 loads it at 0x150AA824. */
+.balign 16

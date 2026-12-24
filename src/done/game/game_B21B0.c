@@ -24,6 +24,20 @@ typedef struct GameB21B0Inner {
     s8 unk_1B0;
 } GameB21B0Inner;
 
+/*
+ * The seven model groups that func_15084D00 scans and their sizes. The original
+ * object with these ends here in the ROM: the unit's literals start on the
+ * next 16-byte address (docs/evidence/data-layout/game_rodata_literal_sub_pools.md).
+ */
+const u8 D_8009D920[21] = { 0, 1, 2, 3, 4, 59, 117, 128, 130, 136, 144, 150, 152, 156, 157, 159, 160, 176, 177, 178, 180 };
+const u8 D_8009D938[5] = { 90, 95, 116, 122, 141 };
+const u8 D_8009D940[2] = { 58, 61 };
+const u8 D_8009D944[3] = { 80, 154, 155 };
+const u8 D_8009D948[2] = { 16, 56 };
+const u8 D_8009D94C[2] = { 83, 165 };
+const u8 D_8009D950[4] = { 5, 173, 174, 175 };
+const u8 D_8009D954[7] = { 21, 5, 2, 3, 2, 2, 4 };
+
 /* Semantic role: actor_get_animation_model_representative.
  * Scans seven model-sharing groups, returning the first member of the first
  * matching group or the current model byte unchanged. Model assignment stores
@@ -108,7 +122,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
             cur = inner->unk_1B0;
             for (j = 0; j < count; j++) {
                 if (cur != candidates[j]) {
-                    minDist = D_8009D960;
+                    minDist = 100000000.0f;
                     for (player = 0; player < D_8008FD8C; player++) {
                         if (team != D_800CC2D0[player].team) {
                             dx = D_800CC2D0[player].x_position - D_800D212C[candidates[j]].x;
@@ -169,7 +183,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
             f32 dist;
             f32 offset;
 
-            angle = *arg6 * D_8009D964 * 0.0078125f;
+            angle = *arg6 * 3.1415927f * 0.0078125f;
             dist = func_150ADA68() * 80.0f - 40.0f;
             offset = func_15047D60(angle) * dist;
             arg3[j] += offset;
@@ -361,13 +375,11 @@ void func_15085ABC(s16 arg0) {
     }
 }
 
-/* The seven model groups in this unit's .rodata; D_8009D954 holds their sizes. */
-
 /*
  * This unit's .data from 0x80087240 (partial): the group table func_15084D00
  * scans, 0x80087240-0x8008725C plus end-of-object padding to 0x80087260.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u8 *D_80087240[] = {
+const u8 *D_80087240[7] = {
     D_8009D920, D_8009D938, D_8009D940, D_8009D944, D_8009D948, D_8009D94C, D_8009D950,
 };

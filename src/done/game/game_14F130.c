@@ -90,11 +90,11 @@ void func_15121C80(Game14F130Camera *arg0, f32 arg1) {
         } else {
             func_15049688(&arg0->yaw, arg0->actor->yaw - 180.0f, &arg0->yawVelocity, 5.0f, 8.0f, arg0->delta);
         }
-        arg0->yawRadians = arg0->yaw * D_800A3440;
+        arg0->yawRadians = arg0->yaw * 0.017453292f;
     } else if (arg0->locked == 0) {
         angle = ((arg0->actor->yaw + (f32) (u32) arg0->actor->angle * 0.0054931640625f) - 180.0f) - arg1;
         if (active != 0 && arg0->mode != 0x1C) {
-            angle -= (f32) (arg0->actor->rotation >> 16) * D_800A3444;
+            angle -= (f32) (arg0->actor->rotation >> 16) * 0.02f;
         }
         mode = arg0->mode;
         if (mode == 9 || mode == 0x38 || mode == 0x39 || mode == 0x37 || mode == 0x3B || mode == 0x12) {
@@ -102,14 +102,12 @@ void func_15121C80(Game14F130Camera *arg0, f32 arg1) {
         }
         func_15048758(&angle);
         if (arg0->instant != 0) {
-            speed = arg0->target->yaw;
-            limit = D_800A3448;
-            if (limit != speed) {
-                arg0->yaw = speed;
+            if (arg0->target->yaw != 999.0f) {
+                arg0->yaw = arg0->target->yaw;
                 position = arg0->target->position;
                 arg0->position = position;
                 arg0->previousPosition = position;
-                arg0->target->yaw = limit;
+                arg0->target->yaw = 999.0f;
             } else {
                 arg0->yaw = angle;
             }
@@ -125,17 +123,17 @@ void func_15121C80(Game14F130Camera *arg0, f32 arg1) {
                     limit = 6.0f;
                 } else if (arg0->flags84 & 0x200000) {
                     speed = 1.0f;
-                    limit = D_800A344C;
+                    limit = 2.8f;
                 } else {
                     speed = 0.75f;
-                    limit = D_800A3450;
+                    limit = 2.2f;
                 }
             }
             if (D_800BEA0C == 0) {
                 func_15049688(&arg0->yaw, angle, &arg0->yawVelocity, speed, limit, arg0->delta);
             }
         }
-        arg0->yawRadians = arg0->yaw * D_800A3454;
+        arg0->yawRadians = arg0->yaw * 0.017453292f;
     }
     func_1512A390(arg0);
     func_15123A54(arg0);

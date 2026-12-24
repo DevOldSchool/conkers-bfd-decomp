@@ -1114,3 +1114,13 @@ func_150A5AB8:
     nop
     nop
     nop
+
+/* The unit's .rodata, 0x8009F690-0x8009F694 and padding to 0x8009F6A0. The code above loads
+ * the constant with lwc1 at one place. The integrated link checks that
+ * this section is 0x10 bytes. */
+.section .rodata
+.balign 4
+.globl D_8009F690
+D_8009F690:
+    .float 0.1                                  /* 0.1; func_150A5610 loads it at 0x150A5698. */
+.balign 16

@@ -46,6 +46,12 @@ and `__game_rodata_18a8f0_payload_size` is 8; the section size stays 0x10. The
 camera placement is unchanged. The paragraphs below describe the original
 review.
 
+On 2026-12-24 the unit's two other float words, `0x800A6530` and `0x800A6534`, became literals of
+`func_1515F850` and `func_1515FC60`. The object's pool is then four words; the two above are its first range,
+`.rodata.18a8f0_0`, still at `0x800A6520` with an 8-byte extent, and the new ones a second range at `0x800A6530`
+([placements](game_rodata_literal_sub_pools.md)). The whole-section mapping described below is replaced by the two
+ranges.
+
 Future natural literals in either source may change the object pool's order,
 contents or size. Keeping the same 16-byte size alone is insufficient: a second
 nonzero word would fail the current zero-tail check even if the SIZEOF assert

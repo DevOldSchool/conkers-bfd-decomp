@@ -16,3 +16,17 @@
 s32 func_150AC2D8(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D86A0/func_150AC9B0.s")
+
+/*
+ * This unit's .rodata section, 0x8009F6F0-0x8009F704 plus end-of-object
+ * padding to 0x8009F710: the constants the handwritten code loads with lwc1.
+ * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
+ * A constant stands in .rodata only as an array, so each is an array of one.
+ *
+ * The linked section is defined in src/game/game_D86A0.s. The definitions below
+ * are the same bytes; they are kept for the report's C-only data comparison.
+ */
+const f32 D_8009F6F0[2] = { 0.017453292f, 0.9f };
+const f32 D_8009F6F8[1] = { 90000.0f };
+const f32 D_8009F6FC[1] = { 441.0f };
+const f32 D_8009F700[1] = { 57.29578f };

@@ -2836,3 +2836,13 @@ D_80088584:
     .word func_1503A678, 1
     .word func_1503A7F0, 1
 .balign 16
+
+/* The unit's .rodata, 0x8009F6D0-0x8009F6D4 and padding to 0x8009F6E0. The code above loads
+ * the constant with lwc1 at one place. The integrated link checks that
+ * this section is 0x10 bytes. */
+.section .rodata
+.balign 4
+.globl D_8009F6D0
+D_8009F6D0:
+    .float 0.017453292                          /* pi/180, degrees to radians; func_150A9B0C loads it at 0x150A9B1C. */
+.balign 16
