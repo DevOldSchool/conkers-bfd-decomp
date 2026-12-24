@@ -58,41 +58,40 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
 }
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void func_151C436C(s32, void *, s32);
-u8 func_151C43E0(void *, u8 *, f32);
-void func_151C4510(void *, void *, f32);
-s32 func_151C455C(s32, u8 *, f32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
-struct Game1F1F60Hit;
-s32 func_151C4B0C(struct Game1F1F60Hit *, struct Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
+s32 func_151C4B0C(Game1F1F60Hit *, Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
                   Vec3f *, u8 *, u8, f32, void *, s8, u8, u8, s32, u8);
 s32 func_151D5B6C(void *, void *, void *, s8, s32);
 
+/* The payload of the BeamEffect that func_151C229C makes. */
 typedef struct Game1EF500TrailExt {
     u8 flags;
     u8 pad1[3];
-    f32 velocity[3];
-    f32 accel[3];
-    f32 drift[3];
-    u8 path[0x38];
-    f32 direction[3];
-    u8 pad6C[0x20];
-    u8 extra[4];
-    u8 *owner;
+    Vec3f velocity;
+    Vec3f accel;
+    Vec3f drift;
+    Game1F1F60Hit path;     // what lies ahead: path.start is the start and path.end the direction
+    f32 lifetime;           // func_151C455C ends the effect when it is used up
+    struct127 *owner;
     u8 ownerId;
     u8 pad95[3];
     f32 scale;
-    s8 field9C;
+    s8 field9C;             // row of D_8008FBD0, -1 for none
     u8 pad9D;
-    s16 field9E;
-    u8 chance;
-    u8 fieldA1;
+    u16 sound;
+    u8 enabled;
+    u8 listener;
     u8 padA2[2];
     s32 fieldA4;
     s8 fieldA8;
     u8 padA9[3];
     s32 handle;
-} Game1EF500TrailExt;
+} Game1EF500TrailExt;       // size 0xB0
+
+void func_151C436C(BeamEffect *, Game1EF500TrailExt *, s32);
+u8 func_151C43E0(BeamEffect *, Game1EF500TrailExt *, f32);
+void func_151C4510(BeamEffect *, Game1EF500TrailExt *, f32);
+s32 func_151C455C(BeamEffect *, Game1EF500TrailExt *, f32);
 
 typedef struct Game1EF500TrailSpawn {
     u8 field00;
@@ -123,10 +122,10 @@ typedef struct Game1EF500TrailSpawn {
 } Game1EF500TrailSpawn;
 
 void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, void *sourcePath,
-                    f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, u8 arg11, u8 *arg12,
+                    f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, u8 arg11, struct127 *arg12,
                     u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17, u8 arg18, s8 arg19,
                     s32 arg20, f32 arg21, u8 arg22, s8 arg23, s32 arg24, u8 arg25, s32 arg26) {
-    void *result;
+    BeamEffect *result;
     Game1EF500TrailSpawn spawn;
     Game1EF500TrailExt ext;
     Vec3f sourceDir;
@@ -147,9 +146,9 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
     ext.fieldA8 = arg23;
     ext.field9C = arg19;
     ext.fieldA4 = arg20;
-    ext.chance = (func_150ADA20() & 0xFF) < arg16 ? 1 : 0;
-    ext.field9E = 0;
-    ext.fieldA1 = 0;
+    ext.enabled = (func_150ADA20() & 0xFF) < arg16 ? 1 : 0;
+    ext.sound = 0;
+    ext.listener = 0;
     if (arg2 != 0 && arg3 != NULL) {
         if (!useTarget) {
             if (func_15145128(&arg3->x, &targetDir.x, NULL, NULL) != 0) {
@@ -172,23 +171,23 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
         dir = &sourceDir;
     }
     ext.handle = arg14 ? func_151D5B6C(from, dir, arg12, arg23, 0) : -1;
-    if (func_151C4B0C((struct Game1F1F60Hit *)sourcePath, (struct Game1F1F60Hit *)ext.path, arg0,
-                      useSource ? &sourceDir : NULL, (f32 *)ext.extra, arg7, arg13, (Vec3f *)arg2,
+    if (func_151C4B0C((Game1F1F60Hit *)sourcePath, &ext.path, arg0,
+                      useSource ? &sourceDir : NULL, &ext.lifetime, arg7, arg13, (Vec3f *)arg2,
                       useTarget ? &targetDir : NULL, &ext.flags, 3, arg10, arg12, arg23, arg14, arg15,
                       ext.handle, 0) == 0) {
         return NULL;
     }
-    ext.velocity[0] = ext.direction[0] * arg6;
-    ext.velocity[1] = ext.direction[1] * arg6;
-    ext.velocity[2] = ext.direction[2] * arg6;
-    ext.accel[0] = 0.0f;
-    ext.accel[1] = 0.0f;
-    ext.accel[2] = 0.0f;
-    ext.drift[0] = ext.direction[0] * arg9;
-    ext.drift[1] = ext.direction[1] * arg9;
-    ext.drift[2] = ext.direction[2] * arg9;
+    ext.velocity.x = ext.path.end.x * arg6;
+    ext.velocity.y = ext.path.end.y * arg6;
+    ext.velocity.z = ext.path.end.z * arg6;
+    ext.accel.x = 0.0f;
+    ext.accel.y = 0.0f;
+    ext.accel.z = 0.0f;
+    ext.drift.x = ext.path.end.x * arg9;
+    ext.drift.y = ext.path.end.y * arg9;
+    ext.drift.z = ext.path.end.z * arg9;
     ext.owner = arg12;
-    ext.ownerId = (arg12 != NULL) ? arg12[0x3B] : 0x63;
+    ext.ownerId = (arg12 != NULL) ? arg12->unique_id : 0x63;
     spawn.field00 = 0x41;
     ext.scale = arg6;
     spawn.field01 = 4;
@@ -220,13 +219,13 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
         u8 failed;
 
         failed = 0;
-        func_10022EC0((u8 *)result + 0x110, &ext, 0xB0);
-        func_151C436C((s32)result, (u8 *)result + 0x110, (s32)arg21);
-        if (func_151C43E0(result, (u8 *)result + 0x110, arg21) == 0) {
+        func_10022EC0(result + 1, &ext, sizeof(ext));
+        func_151C436C(result, (Game1EF500TrailExt *)(result + 1), (s32)arg21);
+        if (func_151C43E0(result, (Game1EF500TrailExt *)(result + 1), arg21) == 0) {
             failed = 1;
         }
-        func_151C4510(result, (u8 *)result + 0x110, arg21);
-        if (func_151C455C((s32)result, (u8 *)result + 0x110, arg21) == 0) {
+        func_151C4510(result, (Game1EF500TrailExt *)(result + 1), arg21);
+        if (func_151C455C(result, (Game1EF500TrailExt *)(result + 1), arg21) == 0) {
             failed = 1;
         }
         if (failed) {
@@ -237,31 +236,9 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
     return result;
 }
 typedef struct {
-    u8 pad00[0x60];
-    Vec3f direction;
-    u8 pad6C[0x20];
-    f32 lifetime;
-    u8 pad90[8];
-    f32 scale;
-    s8 field9C;
-    u8 pad9D;
-    u16 sound;
-    u8 enabled, listener;
-} Game1C2734State;
-
-typedef struct {
-    u8 pad00[0x34];
-    Vec3f position;
-} Game1C2734Owner;
-
-typedef struct {
     u16 sound, range;
 } Game1C2734Sound;
 
-void func_151C436C(s32, void *, s32);
-u8 func_151C43E0(void *, u8 *, f32);
-void func_151C4510(void *, void *, f32);
-s32 func_151C455C(s32, u8 *, f32);
 s32 func_1000A420(s32, s32, s32, f32, s32, s32, s32, s32, s32,
                   s32 *, s32 *, s32 *);
 s32 func_1000F3D0(u16);
@@ -271,9 +248,9 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern Game1C2734Sound D_8008FBE8[];
 
-s8 func_151C2734(Game1C2734Owner *arg0) {
+s8 func_151C2734(BeamEffect *arg0) {
     s8 success;
-    Game1C2734State *state;
+    Game1EF500TrailExt *state;
     struct108 *selected;
     s32 sound;
     u32 random;
@@ -284,14 +261,14 @@ s8 func_151C2734(Game1C2734Owner *arg0) {
     s32 pan;
     s32 attenuation;
 
-    state = (Game1C2734State *)((u8 *)arg0 + 0x110);
+    state = (Game1EF500TrailExt *)(arg0 + 1);
     success = 1;
-    func_151C436C((s32)arg0, state, D_800BE9E4);
-    if (func_151C43E0(arg0, (u8 *)state, D_800BE9A4) == 0) {
+    func_151C436C(arg0, state, D_800BE9E4);
+    if (func_151C43E0(arg0, state, D_800BE9A4) == 0) {
         success = 0;
     }
     func_151C4510(arg0, state, D_800BE9A4);
-    if (func_151C455C((s32)arg0, (u8 *)state, D_800BE9A4) == 0) {
+    if (func_151C455C(arg0, state, D_800BE9A4) == 0) {
         success = 0;
     }
     if (state->enabled && success == 1) {
@@ -304,7 +281,7 @@ s8 func_151C2734(Game1C2734Owner *arg0) {
                 dx = selected->position.x - arg0->position.x;
                 dy = selected->position.y - arg0->position.y;
                 dz = selected->position.z - arg0->position.z;
-                dot = state->direction.x * dx + dy * state->direction.y + dz * state->direction.z;
+                dot = state->path.end.x * dx + dy * state->path.end.y + dz * state->path.end.z;
                 if (dot < (f32)(u32)D_8008FBE8[random & 7].range * state->scale &&
                     (f32)(D_8008FBE8[random & 7].range - 10) * state->scale < dot) {
                     distance = sqrtf(dx * dx + dy * dy + dz * dz);
@@ -346,31 +323,13 @@ void *func_10022EC0(void *, const void *, u32);
 Vec3f *func_15144B34(s32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
-typedef struct {
-    u8 pad0[0x10];
-    Vec3f displacement;
-} Game1C2AD0Motion;
-
-typedef struct {
-    u8 pad0[0x2C];
-    f32 width;
-    u8 pad30[4];
-    Vec3f position;
-    u8 pad40[0x1C];
-    u8 alpha;
-    u8 pad5D[0x63];
-    u8 vertexTemplate[0x40];
-    void *buffers[4];
-    Game1C2AD0Motion motion;
-} Game1C2AD0Strip;
-
 typedef struct Game1C2AD0Vertex {
     s16 x, y, z, flag;
     u8 pad8[7];
     u8 alpha;
 } Game1C2AD0Vertex;
 
-void *func_151C2AD0(Game1C2AD0Strip *arg0, s16 arg1) {
+void *func_151C2AD0(BeamEffect *arg0, s16 arg1) {
     Vec3f start;
     Vec3f end;
     Vec3f delta;
@@ -381,26 +340,26 @@ void *func_151C2AD0(Game1C2AD0Strip *arg0, s16 arg1) {
     f32 scale;
     Game1C2AD0Vertex *vertices;
     void *base;
-    Game1C2AD0Motion *motion;
+    Game1EF500TrailExt *motion;
     u8 fresh;
     Vec3f *camera;
 
-    func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    func_151D5D60(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
     base = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            func_10022EC0(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
-            func_10022EC0((u8 *)arg0->buffers[arg1] + 0x40, arg0->vertexTemplate, 0x40);
+            func_10022EC0(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40);
+            func_10022EC0((Vtx *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40);
         }
     } else {
         return NULL;
     }
-    motion = &arg0->motion;
+    motion = (Game1EF500TrailExt *)(arg0 + 1);
     camera = func_15144B34(arg1);
     start = arg0->position;
-    end.x = arg0->position.x - motion->displacement.x;
-    end.y = arg0->position.y - motion->displacement.y;
-    end.z = arg0->position.z - motion->displacement.z;
+    end.x = arg0->position.x - motion->accel.x;
+    end.y = arg0->position.y - motion->accel.y;
+    end.z = arg0->position.z - motion->accel.z;
     delta.x = end.x - start.x;
     delta.y = end.y - start.y;
     delta.z = end.z - start.z;
@@ -446,14 +405,14 @@ void *func_151C2AD0(Game1C2AD0Strip *arg0, s16 arg1) {
     vertices->flag = 0;
     return base;
 }
-s32 func_151C2E4C(void *arg0, void *arg1) {
+s32 func_151C2E4C(struct127 *arg0, struct127 *arg1) {
     if (arg0 == arg1) {
         return 0;
     }
-    if (*(s32 *)((u8 *)arg0 + 0) == 0) {
+    if (arg0->interaction_state == 0) {
         return 0;
     }
-    if (*(u8 *)((u8 *)arg0 + 4) == 0xFF) {
+    if (arg0->id == 0xFF) {
         return 0;
     }
     return 1;
@@ -476,8 +435,8 @@ s32 func_151C2E94(struct127 *arg0, struct127 *arg1) {
 void func_151D4DAC(s32, s32, s32, s32, s32, s32, void *, s32, s32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
-void func_151C2EF0(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
-    func_151D4DAC(arg0, arg1, arg3, arg4, arg5, *(s32 *)((u8 *)arg2 + 0x1B4), (u8 *)arg2 + 0x170, *(u8 *)((u8 *)arg2 + 0xC), *(u8 *)((u8 *)arg2 + 1));
+void func_151C2EF0(s32 arg0, s32 arg1, BeamEffect *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    func_151D4DAC(arg0, arg1, arg3, arg4, arg5, ((Game1EF500TrailExt *)(arg2 + 1))->fieldA4, &((Game1EF500TrailExt *)(arg2 + 1))->path.end, arg2->unk_0C, arg2->link.group);
 }
 
 typedef struct Game1EF500EmitterParticle {
@@ -510,54 +469,35 @@ typedef struct Game1EF500EmitterParticle {
     s8 fields70[4];
 } Game1EF500EmitterParticle;
 
-typedef struct Game1EF500EmitterState {
-    u8 pad0[0x30];
-    Vec3f position30;
-    u8 pad3C[0x24];
-    Vec3f position60;
-    Vec3f vector6C;
-    u8 pad78[0x10];
-    s32 field88;
-} Game1EF500EmitterState;
-
-typedef struct Game1EF500EmitterOwner {
-    u8 pad0;
-    u8 field1;
-    u8 pad2[0xA];
-    u8 fieldC;
-    u8 padD[0x103];
-    Game1EF500EmitterState state110;
-} Game1EF500EmitterOwner;
-
 s32 func_15102920(f32, u8, void *, void *, s16, u8, u8, s32, u8, s32);
 void func_15152B38(void *, u8, s32);
 f32 func_150ADA68();
 
-void func_151C2F48(Game1EF500EmitterOwner *arg0) {
-    Game1EF500EmitterState *state;
+void func_151C2F48(BeamEffect *arg0) {
+    Game1EF500TrailExt *state;
     LightSettings light;
     s32 coordinates[3];
 
-    state = &arg0->state110;
-    func_15102920(func_150ADA68() * 30.0f + 8.0f, 0xFF, &state->vector6C, &state->position30,
-                 (func_150ADA20() % 46U) + 0x19, 1, 1, state->field88,
-                 arg0->fieldC, arg0->field1);
+    state = (Game1EF500TrailExt *)(arg0 + 1);
+    func_15102920(func_150ADA68() * 30.0f + 8.0f, 0xFF, state->path.surface, &state->path.hit,
+                 (func_150ADA20() % 46U) + 0x19, 1, 1, state->path.field_60,
+                 arg0->unk_0C, arg0->link.group);
     if (func_150ADA68() < 0.25300002f * D_800DCA24) {
         light.flags = 3;
         light.updateCallback = -1;
         light.timer = (func_150ADA20() % 7U) + 4;
         light.callbackSet = 0;
-        coordinates[0] = (s32)state->position30.x;
-        coordinates[1] = (s32)state->position30.y;
-        coordinates[2] = (s32)state->position30.z;
+        coordinates[0] = (s32)state->path.hit.x;
+        coordinates[1] = (s32)state->path.hit.y;
+        coordinates[2] = (s32)state->path.hit.z;
         func_151602C0(&light, coordinates, (func_150ADA20() % 9U) + 0xC,
-                     0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->fieldC, arg0->field1);
+                     0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);
         {
             Game1EF500EmitterParticle descriptor;
 
             descriptor.field0 = 5 >> D_800DCA20;
             descriptor.field4 = 4 >> D_800DCA20;
-            descriptor.position8 = state->position30;
+            descriptor.position8 = state->path.hit;
             descriptor.field14 = 8.25f;
             descriptor.field18 = 5.8599997f;
             descriptor.field1C = 0.0f;
@@ -607,7 +547,7 @@ void func_151C2F48(Game1EF500EmitterOwner *arg0) {
             descriptor.fields70[1] = 0;
             descriptor.fields70[2] = -1;
             descriptor.fields70[3] = -1;
-            func_15152B38(&descriptor, arg0->fieldC, arg0->field1);
+            func_15152B38(&descriptor, arg0->unk_0C, arg0->link.group);
         }
     }
 }
@@ -895,13 +835,13 @@ typedef struct Game1EF500ImpactBurst {
 void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 void func_15153634(Game1EF500ImpactBurst *, u8, u8, s32);
 
-void func_151C3B0C(Game1EF500EmitterOwner *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 arg6, u8 arg7) {
-    Game1EF500EmitterState *state;
+void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 arg6, u8 arg7) {
+    Game1EF500TrailExt *state;
     s32 kind;
     s32 type;
 
-    state = &arg0->state110;
-    kind = state->field88 & 0x1F;
+    state = (Game1EF500TrailExt *)(arg0 + 1);
+    kind = state->path.field_60 & 0x1F;
     if (D_800BE9F0 == 0x2B || D_800BE9F0 == 0x30) {
         switch (kind) {
         case 1:
@@ -953,9 +893,9 @@ void func_151C3B0C(Game1EF500EmitterOwner *arg0, f32 arg1, f32 arg2, f32 arg3, f
         effect.field20 = arg5;
         effect.field22 = 0x20;
         effect.field24 = 7;
-        func_1513C650((s32)&effect, 0, 0, (s32)&state->vector6C,
-                      state->position30.x, state->position30.y, state->position30.z,
-                      scale, scale, func_150ADA20() & 0xFF, 0, 0, 0, 0, arg0->fieldC, arg0->field1);
+        func_1513C650((s32)&effect, 0, 0, (s32)state->path.surface,
+                      state->path.hit.x, state->path.hit.y, state->path.hit.z,
+                      scale, scale, func_150ADA20() & 0xFF, 0, 0, 0, 0, arg0->unk_0C, arg0->link.group);
     }
     if (func_150ADA68() < arg2) {
         Game1EF500TrailSpawn spawn;
@@ -973,10 +913,10 @@ void func_151C3B0C(Game1EF500EmitterOwner *arg0, f32 arg1, f32 arg2, f32 arg3, f
         spawn.field13 = 0xFF;
         spawn.field14 = func_150ADA68() * 5.0f + 7.0f;
         spawn.field18 = func_150ADA68() * 40.0f + 10.0f;
-        spawn.position = state->position30;
-        spawn.field28[0] = state->position30.x - state->position60.x;
-        spawn.field28[1] = state->position30.y - state->position60.y;
-        spawn.field28[2] = state->position30.z - state->position60.z;
+        spawn.position = state->path.hit;
+        spawn.field28[0] = state->path.hit.x - state->path.end.x;
+        spawn.field28[1] = state->path.hit.y - state->path.end.y;
+        spawn.field28[2] = state->path.hit.z - state->path.end.z;
         spawn.field28[3] = 1.27f;
         spawn.field28[4] = 1.0f;
         spawn.field28[5] = 56.82f;
@@ -989,7 +929,7 @@ void func_151C3B0C(Game1EF500EmitterOwner *arg0, f32 arg1, f32 arg2, f32 arg3, f
         spawn.field4C = arg7;
         spawn.field54 = 8;
         spawn.field56 = 0x1F;
-        func_1513D2F0((s32)&spawn, (s32)D_800A4AA0, 0x22, 0, 0, 0x1C, 2, 0, 0, 0, arg0->fieldC, arg0->field1);
+        func_1513D2F0((s32)&spawn, (s32)D_800A4AA0, 0x22, 0, 0, 0x1C, 2, 0, 0, 0, arg0->unk_0C, arg0->link.group);
     }
     if (func_150ADA68() < arg3) {
         Game1EF500ImpactBurst burst;
@@ -1028,7 +968,7 @@ void func_151C3B0C(Game1EF500EmitterOwner *arg0, f32 arg1, f32 arg2, f32 arg3, f
         burst.field2C = 1.05f;
         burst.field30 = 60.0f;
         burst.field34 = 65.0f;
-        burst.position = state->position30;
+        burst.position = state->path.hit;
         burst.yaw = 0;
         burst.pitch = -0x28;
         burst.yawRange = 0xFF;
@@ -1044,7 +984,7 @@ void func_151C3B0C(Game1EF500EmitterOwner *arg0, f32 arg1, f32 arg2, f32 arg3, f
         burst.field63 = 6;
         burst.field64 = 1;
         burst.field68 = 0.870207f;
-        func_15153634(&burst, arg6, arg0->fieldC, arg0->field1);
+        func_15153634(&burst, arg6, arg0->unk_0C, arg0->link.group);
     }
     if (func_150ADA68() < arg4) {
         LightSettings light;
@@ -1056,95 +996,85 @@ void func_151C3B0C(Game1EF500EmitterOwner *arg0, f32 arg1, f32 arg2, f32 arg3, f
         light.updateCallback = -1;
         light.timer = (func_150ADA20() % 6U) + 3;
         light.callbackSet = 0;
-        coordinates[0] = (s32)state->position30.x;
-        coordinates[1] = (s32)state->position30.y;
-        coordinates[2] = (s32)state->position30.z;
+        coordinates[0] = (s32)state->path.hit.x;
+        coordinates[1] = (s32)state->path.hit.y;
+        coordinates[2] = (s32)state->path.hit.z;
         choice = func_150ADA20() & 1;
         func_151602C0(&light, coordinates, (func_150ADA20() % 6U) + 0xA,
                       colors[choice][0], colors[choice][1], colors[choice][2], 0xFF, 0, 0,
-                      arg0->fieldC, arg0->field1);
+                      arg0->unk_0C, arg0->link.group);
     }
 }
 
-void func_151C436C(s32 arg0, void *arg1, s32 arg2) {
+void func_151C436C(BeamEffect *arg0, Game1EF500TrailExt *arg1, s32 arg2) {
     while (arg2 > 0) {
         arg2--;
-        *(f32 *)((u8 *)arg1 + 0x10) += (*(f32 *)((u8 *)arg1 + 0x1C) - *(f32 *)((u8 *)arg1 + 0x10)) * 0.228659f;
-        *(f32 *)((u8 *)arg1 + 0x14) += (*(f32 *)((u8 *)arg1 + 0x20) - *(f32 *)((u8 *)arg1 + 0x14)) * 0.228659f;
-        *(f32 *)((u8 *)arg1 + 0x18) += (*(f32 *)((u8 *)arg1 + 0x24) - *(f32 *)((u8 *)arg1 + 0x18)) * 0.228659f;
+        arg1->accel.x += (arg1->drift.x - arg1->accel.x) * 0.228659f;
+        arg1->accel.y += (arg1->drift.y - arg1->accel.y) * 0.228659f;
+        arg1->accel.z += (arg1->drift.z - arg1->accel.z) * 0.228659f;
     }
 }
-typedef struct Game1EF500Hit {
-    s32 surface;
-    u8 pad04[4];
-    Vec3f position;
-    u8 pad14[0xC];
-    Vec3f normal;
-    u8 pad2C[0x2D];
-    u8 status;
-    u8 pad5A[0xA];
-} Game1EF500Hit;
-
-u8 func_151C43E0(void *arg0, u8 *arg1, f32 arg2) {
+// RULE-EXCEPTION: copy, ext has a home in the frame of 0xE0 bytes (0x151C43E0 addiu $sp,$sp,-0xE0); with arg1 alone it is 0xD8
+u8 func_151C43E0(BeamEffect *arg0, Game1EF500TrailExt *arg1, f32 arg2) {
     u8 result;
-    void *object;
-    Game1EF500TrailExt *ext = (Game1EF500TrailExt *)arg1;
+    struct127 *object;
+    Game1EF500TrailExt *ext = arg1;
     u8 flags;
     f32 limit;
     f32 amount;
-    Game1EF500Hit hit;
+    Game1F1F60Hit hit;
 
     result = 1;
     object = ext->owner;
     flags = ext->flags;
     if (flags & 4) {
-        limit = *(f32 *)ext->extra;
+        limit = ext->lifetime;
         if (limit < arg2) {
             amount = ext->scale * limit;
         } else {
             amount = ext->scale * arg2;
         }
         if (amount != 0.0f) {
-            Vec3f *pos = (Vec3f *)((u8 *)arg0 + 0x34);
-            f32 *dir = ext->direction;
+            Vec3f *pos = &arg0->position;
+            Vec3f *dir = &ext->path.end;
 
             func_15081690(object, pos->x, pos->y,
-                          pos->z, dir[0], dir[1],
-                          dir[2], &hit, amount, 1, 0, !(ext->flags & 8),
+                          pos->z, dir->x, dir->y,
+                          dir->z, &hit, amount, 1, 0, !(ext->flags & 8),
                           ext->fieldA8, 0, ext->handle);
-            if (hit.status >= 2) {
-                func_151C2EF0(hit.surface, (s32)object, arg0, (s32)&hit.position, (s32)&hit.normal, (s32)&hit);
+            if (hit.type >= 2) {
+                func_151C2EF0((s32)hit.actor, (s32)object, arg0, (s32)&hit.hit, (s32)&hit.point, (s32)&hit);
                 result = 0;
             }
         }
     }
     return result;
 }
-void func_151C4510(void *arg0, void *arg1, f32 arg2) {
-    *(f32 *)((u8 *)arg0 + 0x34) = (f32) ((*(f32 *)((u8 *)arg1 + 4) * arg2) + *(f32 *)((u8 *)arg0 + 0x34));
-    *(f32 *)((u8 *)arg0 + 0x38) = (f32) ((*(f32 *)((u8 *)arg1 + 8) * arg2) + *(f32 *)((u8 *)arg0 + 0x38));
-    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) ((*(f32 *)((u8 *)arg1 + 0xC) * arg2) + *(f32 *)((u8 *)arg0 + 0x3C));
+void func_151C4510(BeamEffect *arg0, Game1EF500TrailExt *arg1, f32 arg2) {
+    arg0->position.x += arg1->velocity.x * arg2;
+    arg0->position.y += arg1->velocity.y * arg2;
+    arg0->position.z += arg1->velocity.z * arg2;
 }
 typedef void (*Game1EF500DoneCallback)(s32);
 
-s32 func_151C455C(s32 arg0, u8 *arg1, f32 arg2) {
+s32 func_151C455C(BeamEffect *arg0, Game1EF500TrailExt *arg1, f32 arg2) {
     PlacedObject *object;
     s32 var_v1;
     s8 temp_v0;
 
     var_v1 = 1;
-    *(f32 *)(arg1 + 0x8C) -= arg2;
-    if (*(f32 *)(arg1 + 0x8C) <= 0.0f) {
-        if ((D_800E0940 != 0) && (arg1[0] & 1)) {
-            object = *(PlacedObject **)(arg1 + 0x84);
+    arg1->lifetime -= arg2;
+    if (arg1->lifetime <= 0.0f) {
+        if ((D_800E0940 != 0) && (arg1->flags & 1)) {
+            object = arg1->path.field_5C;
             if (object != NULL) {
-                D_800E0940(arg1 + 0x30, object - D_800DBEF4);
+                D_800E0940(&arg1->path.hit, object - D_800DBEF4);
             }
         }
-        if (arg1[0] & 2) {
-            temp_v0 = *(s8 *)(arg1 + 0x9C);
+        if (arg1->flags & 2) {
+            temp_v0 = arg1->field9C;
             if (temp_v0 != -1) {
-                D_8008FBD0[temp_v0](arg0);
+                D_8008FBD0[temp_v0]((s32)arg0);
             }
         }
         var_v1 = 0;

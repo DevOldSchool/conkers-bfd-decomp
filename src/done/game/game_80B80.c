@@ -701,7 +701,7 @@ void func_15054F74(struct127 *arg0) {
     }
 }
 
-void func_15055260(void *arg0, void *arg1, s32 arg2) {
+void func_15055260(struct127 *arg0, struct127 *arg1, s32 arg2) {
     func_150335C8(arg0, arg1, 0x4D, arg2, 0, 0);
 }
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);

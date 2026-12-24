@@ -254,7 +254,7 @@ void func_15036CE8(void) {
         D_800C3FFA++;
     }
 }
-void func_1503B708(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
+void func_1503B708(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                    s32 arg5, f32 *arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10);
 
 void func_15036F34(void) {
@@ -2153,16 +2153,16 @@ void func_1503A830(struct127 *record) {
 s32 func_15037880(s32, f32 *);
 s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
 
-void func_1503B708(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
+void func_1503B708(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                    s32 arg5, f32 *arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
     f32 *scratch;
     f32 value;
 
     scratch = D_800C3FD0;
     value = -99999.0f;
-    *(f32 *)((u8 *)arg0 + 0) = value;
-    *(f32 *)((u8 *)arg0 + 4) = value;
-    *(f32 *)((u8 *)arg0 + 8) = value;
+    arg0[0] = value;
+    arg0[1] = value;
+    arg0[2] = value;
     scratch[0] = value;
     scratch[1] = value;
     scratch[2] = value;

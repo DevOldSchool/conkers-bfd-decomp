@@ -4329,54 +4329,32 @@ void func_15074C00(s32 arg0, Game981E0SightActor *arg1, s32 arg2) {
         func_150C04C0(sp44, (s32) sp20, 0x16, 1, 0xFF, 0);
     }
 }
-typedef struct Game981E0BeamActor {
-    u8 pad0[0x14];
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    u8 pad24[0x18];
-    f32 field3C;
-    u8 pad40[0x36];
-    u16 field76;
-    u8 pad78[0x152];
-    u8 field1CA;
-    u8 pad1CB[0xAD];
-    u16 field278;
-} Game981E0BeamActor;
-
-typedef struct Game981E0BeamEvent {
-    s32 kind;
-    u8 pad4[0x1C6];
-    u8 field1CA;
-} Game981E0BeamEvent;
-
 f32 func_150484A0(f32, f32);
 void func_15166118(s32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-void func_15074C80(Game981E0BeamActor *arg0, Game981E0BeamEvent *arg1, s32 arg2) {
+void func_15074C80(struct127 *arg0, struct127 *arg1, s32 arg2) {
     s32 effect;
 
-    if (arg0->field278 == 0x11) {
+    if (arg0->unk278 == 0x11) {
         func_151942E8((s32)arg0, (s32)arg1, arg2);
     }
-    if ((arg0->field278 == 2) || (arg0->field278 == 0x12) || (arg0->field278 == 3) || (arg0->field278 == 6)) {
-        if (arg1->field1CA == 0) {
-            if (arg0->field278 == 2) {
+    if ((arg0->unk278 == 2) || (arg0->unk278 == 0x12) || (arg0->unk278 == 3) || (arg0->unk278 == 6)) {
+        if (arg1->health == 0) {
+            if (arg0->unk278 == 2) {
                 effect = 0x2A;
-            } else if (arg0->field278 == 0x12) {
+            } else if (arg0->unk278 == 0x12) {
                 effect = 0x2F;
-            } else if (arg0->field278 == 3) {
+            } else if (arg0->unk278 == 3) {
                 effect = 0x39;
             } else {
                 effect = 0x51;
             }
             func_150335C8(arg0, arg1, effect, 0xC, 1, 0);
         }
-        arg0->field1CA = 0;
+        arg0->health = 0;
     }
-    if (arg1->kind == 0x19) {
-        func_15166118((s32)(256.0f - (func_150484A0(arg0->field20, arg0->field3C) * 40.743664f)), 0xC0 - ((s32)arg0->field76 >> 8), (s32)arg0->field14, (s32)arg0->field18, (s32)arg0->field1C, 0x10, 0x14, 0, 0xFF, 0);
+    if (arg1->interaction_state == 0x19) {
+        func_15166118((s32)(256.0f - (func_150484A0(arg0->y_velocity, arg0->xz_velocity) * 40.743664f)), 0xC0 - ((s32)arg0->moveAngle >> 8), (s32)arg0->x_position, (s32)arg0->y_position, (s32)arg0->z_position, 0x10, 0x14, 0, 0xFF, 0);
     }
 }
 void func_15074DEC(struct127 *arg0, s32 arg1, s32 arg2) {

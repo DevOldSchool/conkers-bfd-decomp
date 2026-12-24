@@ -88,7 +88,8 @@ typedef struct {
     f32 unk_1C;  // rise per time step near the water surface, func_1504B0FC
     u8  pad20;
     u8  unk_21;
-    u8  pad22[0x2];
+    u8  pad22;
+    s8  unk_23;
     s16 unk24;
     u8  unk26;
     u8  unk27;
@@ -101,7 +102,8 @@ typedef struct {
     u8  unk36;
     u8  unk_37;
     s32 unk38;
-    u8  pad3C[0x8];
+    u8  unk_3C;
+    u8  pad3D[0x7];
     s8  unk44;
     u8  pad45;
     s16 unk_46;
@@ -111,7 +113,8 @@ typedef struct {
     /* 0x4C */ u16 wantedHeading;  // direction the actor is asked to move in (stick, C buttons or computer), facingAngle without input; 65536 per turn
     u8  unk4E;
     u8  unk_4F;
-    u8  pad50[0x2];
+    s8  unk_50;
+    u8  pad51;
     /* 0x52 */ u8  strafeUpdates;  // set to 2 while C buttons are held, halved each update
     u8  pad53;
     /* 0x54 */ s8  noCollisionTicks;  // while above 0 the map collision check func_15044380 is skipped; in 1/30 s
@@ -164,7 +167,8 @@ typedef struct {
     /* 0xA8 */ f32 unkA8;
     /* 0xAC */ u8  unkAC;
     /* 0xAD */ u8  unkAD;
-    u8  padAE[0x2];
+    u8  padAE;
+    u8  unk_AF;
     /* 0xB0 */ u8  unk_B0[0x2C];  // a Game1F1F60Hit starts here and ends at 0x114; func_15063628 and func_151D57F8 have func_15081690 fill it
     f32 unk_DC[3];  // position
     f32 unk_E8[3];  // direction
@@ -204,7 +208,7 @@ typedef struct {
     /* 0x190 */ s32 viewZoomAction;  // the action that viewZoomX was chosen for
     /* 0x194 */ u8  resetViewAngles;  // 1 makes the next first person view start from the actor's yaw
     u8  unk195;
-    u8  pad196;
+    s8  unk_196;  // index of the actor whose line met this one, set by func_150636A4
     /* 0x197 */ u8  firstPersonView;  // 0 off, 2 on
     u8  unk198;
     u8  pad199;
@@ -224,9 +228,10 @@ typedef struct {
     s8  unk_1AF;
     s8  unk_1B0;
     u8  unk_1B1;
-    u8  pad1B2;
+    u8  unk_1B2;
     /* 0x1B3 */ u8  strafing;  // 1 when the C buttons moved the actor in this update
-    u8  pad1B4[0x4];
+    u8  unk_1B4;  // requests for func_150636F0, one bit each
+    u8  pad1B5[0x3];
     /* 0x1B8 */ f32 turretPitch;  // degrees relative to the vehicle, -20 to 80, positive is up
     /* 0x1BC */ f32 turretYaw;  // degrees relative to the vehicle, 0 to 360
 } struct126;
@@ -551,7 +556,7 @@ struct struct127 {
     /* 0x1D1 */ s8  aimPitch;  // 200/65536 turn per unit, positive is down
     u16 pad1D2;
     /* 0x1D4 */ struct255 *jointMatrices;  // one 4x4 matrix per joint, NULL while not drawn
-    u32 pad1D8;
+    void *unk_1D8;  // copy of jointMatrices that func_1502F948 makes, as many matrices
     u8  unk_1DC;  // 0xFF at the start
     /* 0x1DD */ u8  ambientColor[3];  // red, green, blue; ambient light of the last draw, smoothed over time
     u8  unk_1E0[3];
@@ -650,7 +655,8 @@ struct struct127 {
     u8  unk_25B;
     s32 unk25C;
     /* 0x260 */ void *morphBlend;  // blend between two vertex sets of the model: amount, rate and the two set numbers, 12 bytes; NULL for most models
-    u8  pad264[0xC];
+    s32 unk_264;  // func_1502F948 copies the joint matrices only while this is not 0
+    u8  pad268[0x8];
     /* 0x270 */ f32 scaledRadius;  // model radius times xz_scale
     /* 0x274 */ u8  platformIndexPlusOne;  // actor this one stands on, 0 if none
     /* 0x275 */ u8  touchedIndexPlusOne;  // last actor whose triangles the collision check met, 0 if none
@@ -688,7 +694,7 @@ struct struct127 {
     u8  unk2FB;
     /* 0x2FC */ u8  forcedHiddenViews;  // one bit per view, added to hiddenViews when the actor is drawn
     /* 0x2FD */ u8  snapUpdates;  // updates left in which fades and lights jump to their goal; 2 for a new actor
-    u8  pad2FE;
+    u8  unk_2FE;  // 1 once func_1502CCFC has drawn the actor
     /* 0x2FF */ u8  hasUpdated;  // 0 until the first update; while it is 0 animations start without a blend
     /* 0x300 */ u8  moved;  // 1 if the last update changed the position
     /* 0x301 */ u8  lightCounts[0x3];  // [0] most lights the buffers hold, [1] lights of the last draw without the ambient one (bit 7: the shared D_800DCD40 is one of them)

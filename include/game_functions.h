@@ -202,7 +202,7 @@ void *func_15147DA0(void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32,
 void func_15132570(void *);
 void func_1513259C(void *);
 void *func_15134908(void *, s32, u8, s32);
-void *func_150335C8(void *, void *, s32, s32, s32, s32);
+void *func_150335C8(struct struct127 *, struct struct127 *, s32, s32, s32, s32);
 s32 func_150849A0(struct struct127 *);
 void func_1503DE70(void *, s32, s32);
 void func_151D74B0(struct127 *, u8, s8, u8, s32);
