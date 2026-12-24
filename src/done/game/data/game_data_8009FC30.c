@@ -9,7 +9,7 @@
  * its literals, and six of these tables are read only by game_E3900, whose own literals come last: the bytes
  * show one original object mapped as game_E2E00, game_E35C0 and game_E3900 (game_E2DA0, which links
  * before them without .rodata, may be its first part), of which this is the table part. game_E2E00's
- * literals are not placed yet, so no unit's placement reaches the tables.
+ * literals are placed at 0x8009FC98, directly after the tables.
  * Candidates: that one object. The unit boundaries are not changed here.
  * Read by: game_E2E00 (D_8009FC30), game_E3900 (the rest).
  * Evidence: docs/evidence/data-layout/game_data_files.md

@@ -506,3 +506,10 @@ follows `game_FBBF0`'s last literal up to the 16-byte boundary and is not placed
 directly at `0x800A0838`, off a 16-byte address, where two objects would be separated by alignment padding
 ([criterion](game_rodata_tables.md)); the units are not merged here. Checked on the object alone (code and the two
 words against the ROM).
+
+`game_E2E00` was not in the list above: it also takes the address of a table. On 2026-12-24 its nine extern floats
+`0x8009FC98`-`0x8009FCB8` became literals without a change to any function's code: `0.10824f` twice in
+`func_150B5950` (two comparisons; the compiler emits both words), `10.08f`, `-1.353f`, `0.731f` in `func_150B5A3C`
+and `15.88f`, `36.1f`, `-3.6030002f`, `2.1660001f` in `func_150B5C38`. Order check: only this unit's reference code
+reads the words, one function each, in function order. The object's `.rodata` is the 36 bytes and twelve zero
+bytes, placed at `0x8009FC98`; `game_E35C0`'s literals follow directly at `0x8009FCBC`.

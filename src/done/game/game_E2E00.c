@@ -46,14 +46,14 @@ void func_150B5950(GameE2E00Owner5950 *arg0) {
     }
     if (target->field_1D4 != 0) {
         roll = func_150ADA68();
-        if (roll < D_8009FC98) {
+        if (roll < 0.10824f) {
             position[0] = target->position[0];
             position[1] = target->position[1];
             position[2] = target->position[2];
             func_150B5A3C(position, arg0->field_C, arg0->field_1);
         }
         roll = func_150ADA68();
-        if (roll < D_8009FC9C) {
+        if (roll < 0.10824f) {
             func_150B60E0((struct127 *)target, position);
             func_150B5A3C(position, arg0->field_C, arg0->field_1);
         }
@@ -101,9 +101,9 @@ void func_150B5A3C(void *arg0, u8 arg1, s32 arg2) {
     descriptor.field4 = 5;
     descriptor.position8 = *(Vec3f *)arg0;
     descriptor.field14 = 20.0f;
-    descriptor.field18 = D_8009FCA0;
-    descriptor.field1C = D_8009FCA4;
-    descriptor.field20 = D_8009FCA8;
+    descriptor.field18 = 10.08f;
+    descriptor.field1C = -1.353f;
+    descriptor.field20 = 0.731f;
     descriptor.field24 = 39.0f;
     descriptor.field28 = 35.0f;
     descriptor.field2C = 0;
@@ -160,10 +160,10 @@ void func_150B5C38(void *arg0, u8 arg1, s32 arg2) {
     descriptor.field0 = 0xD;
     descriptor.field4 = 8;
     descriptor.position8 = *(Vec3f *)arg0;
-    descriptor.field14 = D_8009FCAC;
-    descriptor.field18 = D_8009FCB0;
-    descriptor.field1C = D_8009FCB4;
-    descriptor.field20 = D_8009FCB8;
+    descriptor.field14 = 15.88f;
+    descriptor.field18 = 36.1f;
+    descriptor.field1C = -3.6030002f;
+    descriptor.field20 = 2.1660001f;
     descriptor.field24 = 152.0f;
     descriptor.field28 = 100.0f;
     descriptor.field2C = 0;

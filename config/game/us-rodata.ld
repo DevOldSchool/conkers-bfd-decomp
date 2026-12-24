@@ -970,6 +970,8 @@ SECTIONS
     .game_rodata_df260 0x8009F8D0 (INFO) : SUBALIGN(4) { *game_DF260.o(.rodata) }
     .game_rodata_df930 0x8009F900 (INFO) : SUBALIGN(4) { *game_DF930.o(.rodata) }
     .game_rodata_e2880 0x8009FC20 (INFO) : SUBALIGN(4) { *game_E2880.o(.rodata) }
+    /* Literals: docs/evidence/data-layout/game_rodata_extern_float_literals.md. */
+    .game_rodata_e2e00 0x8009FC98 (INFO) : SUBALIGN(4) { *game_E2E00.o(.rodata) }
     .game_rodata_e7380 0x8009FE10 (INFO) : SUBALIGN(4) { *game_E7380.o(.rodata) }
     .game_rodata_e7de0 0x8009FE60 (INFO) : SUBALIGN(4) { *game_E7DE0.o(.rodata) }
     .game_rodata_e8090 0x8009FE70 (INFO) : SUBALIGN(4) { *game_E8090.o(.rodata) }
@@ -2145,6 +2147,7 @@ __game_rodata_dae50_payload_size = 0x4;
 ASSERT(SIZEOF(.game_rodata_df260) == 0x10, "game_DF260 .rodata extent changed")
 ASSERT(SIZEOF(.game_rodata_df930) == 0x18, "game_DF930 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e2880) == 0x10, "game_E2880 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_e2e00) == 0x24, "game_E2E00 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e7380) == 0x20, "game_E7380 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e7de0) == 0x8, "game_E7DE0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e8090) == 0xC, "game_E8090 literal extent changed")

@@ -4056,6 +4056,16 @@
         }
       },
       {
+        "address": "0x8009FC98",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_E2E00.c",
+            "src/done/game/game_E2E00.c"
+          ]
+        }
+      },
+      {
         "address": "0x8009FCBC",
         "section": ".rodata",
         "owner": {
