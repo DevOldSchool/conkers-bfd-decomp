@@ -478,15 +478,15 @@ void func_150896EC(RaceEntry *, void *, s32);
 void func_15087CC0(void) {
     s32 var_s0;
     RaceEntry *temp_a0;
-    u8 *temp_a1;
+    struct127 *temp_a1;
 
     D_800D23A9 = 0;
     if (D_800872A0 != NULL) {
         for (var_s0 = 0; var_s0 < D_800D2398; var_s0++) {
             temp_a0 = &D_800872A0[var_s0];
-            temp_a1 = (u8 *)D_800CC2D0;
-            temp_a1 += temp_a0->actor * 0x32C;
-            if (*(s32 *)(temp_a1 + 0x318) != 0) {
+            temp_a1 = D_800CC2D0;
+            temp_a1 += temp_a0->actor;
+            if (temp_a1->camera != NULL) {
                 if (temp_a0->state >= 2) {
                     func_150891E8(temp_a0, temp_a1);
                 } else if (temp_a0->unk_48 == 0) {
@@ -2415,8 +2415,8 @@ s32 func_1508C9CC(void) {
     s8 current;
     s32 found;
     s32 scanned;
-    void *actor;
-    void *object;
+    struct127 *actor;
+    struct126 *object;
 
     scanned = 0;
     found = -1;
@@ -2426,10 +2426,10 @@ s32 func_1508C9CC(void) {
         if (current >= D_8008FD8C) {
             current = 0;
         }
-        actor = (u8 *)&D_800CC2D0[current];
-        if (*(s32 *)actor != 0) {
-            object = *(void **)((u8 *)actor + 0x31C);
-            if (object != 0 && *(u8 *)((u8 *)object + 0x84) != 0 &&
+        actor = &D_800CC2D0[current];
+        if (actor->interaction_state != 0) {
+            object = actor->extension;
+            if (object != 0 && object->computerControlled != 0 &&
                 !(D_800D18A0 & (1 << current))) {
                 scanned = D_8008FD8C;
                 found = current;

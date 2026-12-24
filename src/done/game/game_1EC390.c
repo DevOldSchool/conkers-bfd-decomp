@@ -7,10 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct Game1EC390Selector {
-    u8 values[3];
-} Game1EC390Selector;
-
 typedef struct Game1EC390Spawn {
     f32 scale0;
     f32 scale4;
@@ -50,13 +46,12 @@ typedef struct Game1EC390Spawn {
 } Game1EC390Spawn;
 
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-extern Game1EC390Selector D_8008FBC0;
 
 void *func_151BEEE0(f32 arg0, Vec3f *arg1, s32 arg2,
                    u8 arg3, u8 arg4, u8 arg5, s32 arg6,
                    u8 arg7, s32 arg8) {
     f32 scale;
-    Game1EC390Selector selectors;
+    Game10CD70Indices selectors;
     u8 *object;
     Game1EC390Spawn spawn;
 
@@ -490,4 +485,4 @@ void func_151BFBA4(void *arg0) {
  * padding to 0x8008FBD0: the three selector bytes func_151BEEE0 copies whole.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game1EC390Selector D_8008FBC0 = { { 4, 2, 3 } };
+Game10CD70Indices D_8008FBC0 = { { 4, 2, 3 } };

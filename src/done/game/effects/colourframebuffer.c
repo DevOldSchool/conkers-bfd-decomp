@@ -24,13 +24,6 @@ typedef struct ColourFramebufferEffect {
     u8 pad16[2];
 } ColourFramebufferEffect;
 
-typedef struct ColourFramebufferGroup {
-    ColourFramebufferEffect *head;
-    u8 pad4[0x19C];
-} ColourFramebufferGroup;
-
-extern ColourFramebufferGroup D_800DCF20[];
-extern void (*D_8008B0D8[])(ColourFramebufferEffect *, s32);
 s32 func_1517EF00(s32);
 s32 func_15181CC8(s32);
 
@@ -38,7 +31,7 @@ void func_1515FDA0(s32 arg0) {
     u8 row;
 
     for (row = 0; row < 2; row++) {
-        ColourFramebufferEffect *effect = D_800DCF20[row].head;
+        ColourFramebufferEffect *effect = (ColourFramebufferEffect *)D_800DCE50[row][0x34];
 
         D_800DD190++;
         while (effect != NULL) {

@@ -273,14 +273,16 @@ void func_150AEB9C(void *arg0) {
 }
 
 void func_150AECCC(void *arg0) {
-    *(s16 *)((u8 *)arg0 + 0x96) = (s16) ((*(s16 *)((u8 *)arg0 + 0x94) * D_800BE9E4) + *(s16 *)((u8 *)arg0 + 0x96));
-    if (*(s16 *)((u8 *)arg0 + 0x96) >= 0x1401) {
-        *(s16 *)((u8 *)arg0 + 0x96) = 0x1400;
+    Game1C0840Effect *effect = arg0;
+
+    effect->packet.unk_86 += effect->packet.unk_84 * D_800BE9E4;
+    if (effect->packet.unk_86 >= 0x1401) {
+        effect->packet.unk_86 = 0x1400;
     }
-    *(s16 *)((u8 *)arg0 + 0x9E) = (s16) (*(s16 *)((u8 *)arg0 + 0x9E) - (*(s16 *)((u8 *)arg0 + 0x96) >> 8));
-    *(s16 *)((u8 *)arg0 + 0xA4) = (s16) (*(s16 *)((u8 *)arg0 + 0xA4) + D_800BE9E4);
-    if (*(s16 *)((u8 *)arg0 + 0xA4) >= 0x1A) {
-        *(s16 *)((u8 *)arg0 + 0xA4) = 0x19;
+    effect->packet.y -= (effect->packet.unk_86 >> 8);
+    effect->packet.halfHeight += D_800BE9E4;
+    if (effect->packet.halfHeight >= 0x1A) {
+        effect->packet.halfHeight = 0x19;
     }
 }
 

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1B9210.c
@@ -358,22 +359,23 @@ s32 func_1518C69C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     return 1;
 }
 
-void func_1518C850(void *arg0, void *arg1, u8 arg2) {
+void func_1518C850(Game1B9210Emitter *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)((u8 *)arg0 + 0x24)) {
-            *(s32 *)((u8 *)arg0 + 0x24) = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)arg0 + 0x28) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)((u8 *)arg0 + 0x24)) {
-            u8 *dst = arg0;
+        if (arg0->model == arg1->subject.object) {
+            arg0->model = arg1->unk_04.object;
+            arg0->unk_28 = arg1->unk_09;
+        } else if (arg0->model == arg1->unk_04.object) {
+            // RULE-EXCEPTION: copy, after sb $t0,40($a0) the ROM leaves by a branch of its own, with a nop in its delay slot; with
+            // arg0 the store moves into that slot
+            Game1B9210Emitter *dst = arg0;
 
-            *(s32 *)(dst + 0x24) = *(s32 *)arg1;
-            *(u8 *)(dst + 0x28) = *(u8 *)((u8 *)arg1 + 8);
+            dst->model = arg1->subject.object;
+            dst->unk_28 = arg1->unk_08;
         }
     } else if (arg2 == 0) {
-        s32 temp_v0 = *(s32 *)arg1;
+        void *temp_v0 = arg1->subject.object;
 
-        if ((temp_v0 == *(s32 *)((u8 *)arg0 + 0x24)) ||
-            (*(u8 *)((u8 *)arg0 + 0x28) == *(u8 *)((u8 *)arg1 + 4))) {
+        if ((temp_v0 == arg0->model) || (arg1->unk_04.key == arg0->unk_28)) {
             func_1516972C(arg0);
         }
     }

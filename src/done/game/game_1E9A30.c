@@ -5,40 +5,41 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E9A30.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-s32 func_151BC580(void *arg0) {
-    s32 *value_ptr = *(s32 **)((u8 *)arg0 + 0x40);
+s32 func_151BC580(BloodTrailEffect *arg0) {
+    struct127 *actor = ((EffectOwner *)(arg0 + 1))->actor;
     s32 result = 1;
 
-    if (*value_ptr == 0) {
+    if (actor->interaction_state == 0) {
         return 0;
     }
     return result;
 }
 
-void func_151BC5A4(void *arg0, void *arg1, u8 arg2) {
+void func_151BC5A4(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_v1;
-    u8 *temp_v0;
+    EffectOwner *temp_v0;
 
-    temp_v1 = *(s32 *)((u8 *)arg0 + 0x40);
+    temp_v1 = (s32)((EffectOwner *)(arg0 + 1))->actor;
     if (arg2 == 0) {
-        if ((temp_v1 == *(s32 *)arg1) || (*(u8 *)((u8 *)arg1 + 4) == *(u8 *)((u8 *)arg0 + 0x44))) {
+        if ((temp_v1 == arg1->subject.address) || (((EffectOwner *)(arg0 + 1))->actorKey == arg1->unk_04.key)) {
             func_1516972C(arg0);
         }
     } else {
-        temp_v0 = (u8 *)arg0 + 0x40;
+        temp_v0 = (EffectOwner *)(arg0 + 1);
         if (arg2 == 0x2D) {
-            if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-                *(s32 *)temp_v0 = *(s32 *)((u8 *)arg1 + 4);
-                *(u8 *)(temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 9);
-            } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_v0) {
-                *(s32 *)temp_v0 = *(s32 *)arg1;
-                *(u8 *)(temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 8);
+            if ((s32)temp_v0->actor == arg1->subject.address) {
+                temp_v0->actor = (struct127 *)arg1->unk_04.address;
+                temp_v0->actorKey = arg1->unk_09;
+            } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
+                temp_v0->actor = (struct127 *)arg1->subject.address;
+                temp_v0->actorKey = arg1->unk_08;
             }
         }
     }
@@ -51,36 +52,36 @@ typedef struct Game1E9A30Trail {
     f32 texture;
 } Game1E9A30Trail;
 
-s32 func_151BC64C(u8 *actor) {
+s32 func_151BC64C(TrailEffect *actor) {
     Game1E9A30Trail *entries;
     Game1E9A30Trail *entry;
     s32 cursor;
     s16 lifetime;
     s32 opacity;
 
-    entries = *(Game1E9A30Trail **)(actor + 0x94);
-    if ((*(s8 *)(actor + 0x2C) < 2) && (*(u16 *)(actor + 0x1E) & 8)) {
+    entries = actor->points;
+    if ((actor->count < 2) && (actor->flags & 8)) {
         return 0;
     }
-    cursor = *(s8 *)(actor + 0x2E);
-    if (cursor != *(s8 *)(actor + 0x2D)) {
+    cursor = actor->head;
+    if (cursor != actor->tail) {
         do {
             cursor--;
             if (cursor < 0) {
-                cursor = actor[0x25] - 1;
+                cursor = actor->capacity - 1;
             }
             entry = &entries[cursor];
             entry->lifetime -= D_800BE9E4;
             lifetime = entry->lifetime;
             if (lifetime < 0) {
-                if (cursor != *(s8 *)(actor + 0x2D)) {
+                if (cursor != actor->tail) {
                     do {
-                        *(s8 *)(actor + 0x2D) += 1;
-                        if (actor[0x25] == *(s8 *)(actor + 0x2D)) {
-                            *(s8 *)(actor + 0x2D) = 0;
+                        actor->tail += 1;
+                        if (actor->tail == actor->capacity) {
+                            actor->tail = 0;
                         }
-                        *(s8 *)(actor + 0x2C) -= 1;
-                    } while (cursor != *(s8 *)(actor + 0x2D));
+                        actor->count -= 1;
+                    } while (cursor != actor->tail);
                 }
             } else if (lifetime < 0xA) {
                 opacity = lifetime * 0x19;
@@ -88,27 +89,20 @@ s32 func_151BC64C(u8 *actor) {
                     entry->alpha = opacity;
                 }
             }
-        } while (cursor != *(s8 *)(actor + 0x2D));
+        } while (cursor != actor->tail);
     }
-    if (*(s8 *)(actor + 0x2C) > 0) {
-        *(Vec3i *)(actor + 0x54) = *(Vec3i *)((u8 (*)[sizeof(Game1E9A30Trail)])entries)[*(s8 *)(actor + 0x2D)];
+    if (actor->count > 0) {
+        actor->unk_54 = entries[actor->tail].position;
     } else {
-        *(f32 *)(actor + 0x54) = 0.0f;
-        *(f32 *)(actor + 0x58) = 0.0f;
-        *(f32 *)(actor + 0x5C) = 0.0f;
+        actor->unk_54.x = 0.0f;
+        actor->unk_54.y = 0.0f;
+        actor->unk_54.z = 0.0f;
     }
     return 1;
 }
 
-typedef struct Game1E9A30TrailSource {
-    s32 unk_0;
-    u8 unk_4[0x10];
-    Vec3f unk_14;
-    u8 unk_20[0x1B];
-    u8 unk_3B;
-} Game1E9A30TrailSource;
 typedef struct Game1E9A30TrailPart {
-    Game1E9A30TrailSource *unk_0;
+    struct127 *unk_0;
     u8 unk_4;
     u8 unk_5[3];
     Vec3f unk_8;
@@ -117,42 +111,26 @@ typedef struct Game1E9A30TrailPart {
     f32 unk_1C;
     f32 unk_20;
 } Game1E9A30TrailPart;
-typedef struct Game1E9A30TrailOwner {
-    u8 unk_0[0x10];
-    Vec3f unk_10;
-    u8 unk_1C[2];
-    u16 unk_1E;
-    u8 unk_20[5];
-    u8 unk_25;
-    u8 unk_26[6];
-    s8 unk_2C;
-    s8 unk_2D;
-    s8 unk_2E;
-    u8 unk_2F[0x65];
-    Game1E9A30Trail *unk_94;
-    Game1E9A30TrailPart *unk_98;
-} Game1E9A30TrailOwner;
-
-s32 func_151BC794(Game1E9A30TrailOwner *arg0) {
+s32 func_151BC794(TrailEffect *arg0) {
     Game1E9A30TrailPart *part;
     Game1E9A30Trail *entries;
-    Game1E9A30TrailSource *header;
+    struct127 *header;
     Vec3f delta;
     f32 distance;
 
-    part = arg0->unk_98;
-    entries = arg0->unk_94;
+    part = arg0->data;
+    entries = arg0->points;
     header = part->unk_0;
-    if ((header->unk_0 == 0) || (header->unk_3B != part->unk_4)) {
-        arg0->unk_1E |= 8;
+    if ((header->interaction_state == 0) || (header->unique_id != part->unk_4)) {
+        arg0->flags |= 8;
         return 1;
     }
-    arg0->unk_10.x = header->unk_14.x;
-    arg0->unk_10.y = header->unk_14.y;
-    arg0->unk_10.z = header->unk_14.z;
-    delta.x = arg0->unk_10.x - part->unk_8.x;
-    delta.y = arg0->unk_10.y - part->unk_8.y;
-    delta.z = arg0->unk_10.z - part->unk_8.z;
+    arg0->position.x = header->x_position;
+    arg0->position.y = header->y_position;
+    arg0->position.z = header->z_position;
+    delta.x = arg0->position.x - part->unk_8.x;
+    delta.y = arg0->position.y - part->unk_8.y;
+    delta.z = arg0->position.z - part->unk_8.z;
     distance = func_15143E64(&delta);
     part->unk_14 += distance * 0.048708f * D_800BE9A4;
     part->unk_1C += distance * 9.708836f;
@@ -180,7 +158,7 @@ s32 func_151BC794(Game1E9A30TrailOwner *arg0) {
         turn = part->unk_1C - part->unk_20;
         angleStep = turn * scale;
         do {
-            entry = &entries[arg0->unk_2E];
+            entry = &entries[arg0->head];
             entry->position = position;
             entry->lifetime = 0xC;
             entry->alpha = 0x64;
@@ -190,17 +168,17 @@ s32 func_151BC794(Game1E9A30TrailOwner *arg0) {
                     entry->texture -= 32768.0f;
                 } while (entry->texture > 16384.0f);
             }
-            arg0->unk_2E += 1;
-            if (arg0->unk_2E == arg0->unk_25) {
-                arg0->unk_2E = 0;
+            arg0->head += 1;
+            if (arg0->head == arg0->capacity) {
+                arg0->head = 0;
             }
-            arg0->unk_2C += 1;
-            if (arg0->unk_2E == arg0->unk_2D) {
-                arg0->unk_2D += 1;
-                if (arg0->unk_2D == arg0->unk_25) {
-                    arg0->unk_2D = 0;
+            arg0->count += 1;
+            if (arg0->head == arg0->tail) {
+                arg0->tail += 1;
+                if (arg0->tail == arg0->capacity) {
+                    arg0->tail = 0;
                 }
-                arg0->unk_2C -= 1;
+                arg0->count -= 1;
             }
             angle += angleStep;
             position.x += stepX;
@@ -225,7 +203,7 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151BCA90(u8 *arg0, Gfx *arg1, s16 arg2) {
+Gfx *func_151BCA90(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
     Vtx_t *vtx;
     Game1E9A30Trail *records;
     Vec3f *camera;
@@ -244,10 +222,10 @@ Gfx *func_151BCA90(u8 *arg0, Gfx *arg1, s16 arg2) {
     s32 curAlpha;
     s32 nextAlpha;
 
-    if (*(s8 *)(arg0 + 0x2C) >= 2) {
-        func_151D5D60(arg0 + 0x84, arg2, (arg0[0x25] * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    if (arg0->count >= 2) {
+        func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
-            records = *(Game1E9A30Trail **)(arg0 + 0x94);
+            records = arg0->points;
             camera = func_15144B34(arg2);
             flag = 1;
             arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
@@ -255,22 +233,22 @@ Gfx *func_151BCA90(u8 *arg0, Gfx *arg1, s16 arg2) {
             arg1 = func_1513F4E4(arg1, 0x4E, &flag);
             arg1 = func_15142B7C(arg1, 0x200005, 0x1F0600);
             arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
-            if (*(u16 *)(arg0 + 0x1E) & 2) {
-                index = *(s8 *)(arg0 + 0x2E) - 1;
+            if (arg0->flags & 2) {
+                index = arg0->head - 1;
                 if (index < 0) {
-                    index = arg0[0x25] - 1;
+                    index = arg0->capacity - 1;
                 }
-                cur = *(Vec3f *)(arg0 + 0x10);
+                cur = arg0->position;
                 curAlpha = 0x80;
                 curTexture = 0.0f;
             } else {
-                previous = *(s8 *)(arg0 + 0x2E) - 1;
+                previous = arg0->head - 1;
                 if (previous < 0) {
-                    previous = arg0[0x25] - 1;
+                    previous = arg0->capacity - 1;
                 }
                 index = previous - 1;
                 if (index < 0) {
-                    index = arg0[0x25] - 1;
+                    index = arg0->capacity - 1;
                 }
                 cur = records[previous].position;
                 curAlpha = records[previous].alpha;
@@ -370,43 +348,43 @@ Gfx *func_151BCA90(u8 *arg0, Gfx *arg1, s16 arg2) {
                 previous = index;
                 index--;
                 if (index < 0) {
-                    index = arg0[0x25] - 1;
+                    index = arg0->capacity - 1;
                 }
-                if (previous != *(s8 *)(arg0 + 0x2D)) {
+                if (previous != arg0->tail) {
                     cur = next;
                     next = records[index].position;
                     nextAlpha = records[index].alpha;
                     nextTexture = records[index].texture;
                 }
-            } while (previous != *(s8 *)(arg0 + 0x2D));
+            } while (previous != arg0->tail);
         }
     }
     return arg1;
 }
-void func_151BD21C(void *arg0, void *arg1, u8 arg2) {
-    void *target;
+void func_151BD21C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    Game1E9A30TrailPart *target;
     s32 current;
     s32 value;
 
-    target = *(void **)((u8 *)arg0 + 0x98);
-    current = *(s32 *)target;
+    target = arg0->data;
+    current = (s32)target->unk_0;
     if (arg2 == 0) {
-        if (current == *(s32 *)arg1 || *(u8 *)((u8 *)target + 4) == *(u8 *)((u8 *)arg1 + 4)) {
-            u16 *flags = (u16 *)((u8 *)arg0 + 0x1E);
+        if (current == arg1->subject.address || arg1->unk_04.key == target->unk_4) {
+            u16 *flags = &arg0->flags;
 
-            *(s8 *)((u8 *)arg0 + 0x30) = 0;
+            arg0->unk_30 = 0;
             *flags |= 8;
         }
     } else if (arg2 == 0x2D) {
-        value = *(s32 *)arg1;
-        if (value == *(s32 *)target) {
-            *(s32 *)target = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)target + 4) = *(u8 *)((u8 *)arg1 + 9);
+        value = arg1->subject.address;
+        if (value == (s32)target->unk_0) {
+            target->unk_0 = (struct127 *)arg1->unk_04.address;
+            target->unk_4 = arg1->unk_09;
             return;
         }
-        if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)target) {
-            *(s32 *)target = value;
-            *(u8 *)((u8 *)target + 4) = *(u8 *)((u8 *)arg1 + 8);
+        if ((s32)target->unk_0 == arg1->unk_04.address) {
+            target->unk_0 = (struct127 *)value;
+            target->unk_4 = arg1->unk_08;
         }
     }
 }
@@ -465,7 +443,7 @@ void *func_15134DAC(void *, s32);
 
 void func_151BD2F8(struct127 *arg0, s32 arg1, s32 arg2) {
     Game1E9A30Spawn spawn;
-    void *result;
+    BloodSprayEffect *result;
 
     if (arg0 != 0) {
         spawn.id = arg0->unique_id;
@@ -490,18 +468,18 @@ void func_151BD2F8(struct127 *arg0, s32 arg1, s32 arg2) {
         spawn.copyValue = 0;
         result = func_15134DAC(&spawn.id, 2);
         if (result != 0) {
-            func_10022EC0((u8 *)result + 0x80, &spawn.copyValue, 2);
+            func_10022EC0(result + 1, &spawn.copyValue, 2);
         }
         spawn.x1 = -spawn.x1;
         spawn.x2 = -spawn.x2;
         result = func_15134DAC(&spawn.id, 2);
         if (result != 0) {
-            func_10022EC0((u8 *)result + 0x80, &spawn.copyValue, 2);
+            func_10022EC0(result + 1, &spawn.copyValue, 2);
         }
     }
 }
-s32 func_151BD42C(u8 *arg0) {
-    *(s16 *)(arg0 + 0x80) = 0;
+s32 func_151BD42C(BloodSprayEffect *arg0) {
+    *(s16 *)(arg0 + 1) = 0;
     return 1;
 }
 typedef struct Game1E9A30Particle {
@@ -528,17 +506,6 @@ typedef struct Game1E9A30Owner {
 void *func_15130374(void *, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 
-typedef struct Game1E9A30Emitter {
-    u8 pad00;
-    u8 field01;
-    u8 pad02[0xA];
-    u8 field0C;
-    u8 pad0D[0xF];
-    struct127 *owner;
-    u8 pad20[0x54];
-    f32 scale;
-} Game1E9A30Emitter;
-
 /* What follows the SpriteEffect that func_151BD43C makes. */
 typedef struct Game1E9A30Payload {
     f32 drag;
@@ -546,13 +513,13 @@ typedef struct Game1E9A30Payload {
     Game1E9A30Owner owner;
 } Game1E9A30Payload;
 
-void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1E9A30Emitter *arg5) {
+void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, BloodSprayEffect *arg5) {
     Game1E9A30Particle particle;
     f32 scale;
     SpriteEffect *spawned;
     Game1E9A30Owner owner;
-    // RULE-EXCEPTION: once-used copy, obj holds arg5->owner in $v0 at 0x151BD460 (lw $v0,0x1C($s0)) and its home sizes the 0xB8 frame; reading arg5->owner directly scores 895 with frame 0xB0
-    struct127 *obj = arg5->owner;
+    // RULE-EXCEPTION: once-used copy, obj holds arg5->actor in $v0 at 0x151BD460 (lw $v0,0x1C($s0)) and its home sizes the 0xB8 frame; reading arg5->actor directly scores 895 with frame 0xB0
+    struct127 *obj = arg5->actor;
 
     if ((obj->hiddenViews & 0xF) != 0xF) {
         particle.kind = 0x29;
@@ -584,22 +551,22 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
         particle.maximum = 0xFF;
         particle.lifetime = func_150ADA20() % 18U + 0x19;
         particle.width = particle.height = func_150ADA68() * 53.0f + 49.0f;
-        particle.vx = (arg1->x - arg0->x) * arg5->scale;
-        particle.vy = (arg1->y - arg0->y) * arg5->scale;
-        particle.vz = (arg1->z - arg0->z) * arg5->scale;
-        particle.x = arg0->x - arg5->owner->x_position;
-        particle.y = arg0->y - arg5->owner->y_position;
-        particle.z = arg0->z - arg5->owner->z_position;
+        particle.vx = (arg1->x - arg0->x) * arg5->unk_74;
+        particle.vy = (arg1->y - arg0->y) * arg5->unk_74;
+        particle.vz = (arg1->z - arg0->z) * arg5->unk_74;
+        particle.x = arg0->x - arg5->actor->x_position;
+        particle.y = arg0->y - arg5->actor->y_position;
+        particle.z = arg0->z - arg5->actor->z_position;
         particle.x += particle.vx * arg4;
         particle.y += particle.vy * arg4;
         particle.z += particle.vz * arg4;
-        owner.object = arg5->owner;
-        owner.id = arg5->owner->unique_id;
+        owner.object = arg5->actor;
+        owner.id = arg5->actor->unique_id;
         particle.field62 = 0x13;
-        particle.originX = arg5->owner->x_position;
-        particle.originY = arg5->owner->y_position;
-        particle.originZ = arg5->owner->z_position;
-        spawned = func_15130374(&particle, 1, 0x10, arg5->field0C, arg5->field01);
+        particle.originX = arg5->actor->x_position;
+        particle.originY = arg5->actor->y_position;
+        particle.originZ = arg5->actor->z_position;
+        spawned = func_15130374(&particle, 1, 0x10, arg5->unk_0C, arg5->link.group);
         if (spawned != NULL) {
             func_10022EC0(&((Game1E9A30Payload *)(spawned + 1))->drag, &scale, 4);
             func_10022EC0(&((Game1E9A30Payload *)(spawned + 1))->owner, &owner, 8);
@@ -607,11 +574,11 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
     }
 }
 
-f32 func_151BD750(void *arg0) {
+f32 func_151BD750(BloodSprayEffect *arg0) {
     f32 result;
 
-    result = (((f32) *(s16 *)((u8 *)arg0 + 0x80) * 2) * 0.001f) + 0.040000003f;
-    *(s16 *)((u8 *)arg0 + 0x80) += D_800BE9E4;
+    result = (((f32) *(s16 *)(arg0 + 1) * 2) * 0.001f) + 0.040000003f;
+    *(s16 *)(arg0 + 1) += D_800BE9E4;
     return result;
 }
 /* Call context: func_1513170C: unique active project prototype */
@@ -641,43 +608,6 @@ void func_151BD7F4(struct127 *arg0) {
 }
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
-
-typedef struct Game1E9A30BurstData {
-    void *owner;
-    u8 id;
-    u8 pad05[3];
-    struct Game1E9A30SparkObject *sparks[2];
-    struct Game1E9A30GlowObject *glows[2];
-} Game1E9A30BurstData;
-
-typedef struct Game1E9A30BurstSpark {
-    void *owner;
-    u8 id;
-    u8 index;
-    u8 pad06[2];
-    f32 field08;
-    f32 field0C;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-    f32 field48;
-    f32 field4C;
-    void *object;
-    f32 field54;
-    u8 field58;
-    u8 pad59[3];
-} Game1E9A30BurstSpark;
 
 typedef struct Game1E9A30BurstEffect {
     u8 kind;
@@ -738,41 +668,29 @@ typedef struct Game1E9A30BurstGlowShape {
     u8 pad5A[2];
 } Game1E9A30BurstGlowShape;
 
-typedef struct Game1E9A30BurstGlow {
-    s16 field00;
-    u8 pad02[2];
-    f32 field04;
-    void *object;
-    u8 index;
-    u8 pad0D[3];
-    void *owner;
-    u8 id;
-    u8 pad15[3];
-} Game1E9A30BurstGlow;
-
-void func_151BD828(u8 *arg0, u8 arg1, s32 arg2) {
-    void *object;
-    Game1E9A30BurstData burst;
-    Game1E9A30BurstData *data;
+void func_151BD828(struct127 *arg0, u8 arg1, s32 arg2) {
+    TimedEffect *object;
+    Game127060BurstData burst;
+    Game127060BurstData *data;
 
     burst.owner = arg0;
-    burst.id = arg0[0x3B];
+    burst.id = arg0->unique_id;
     burst.sparks[0] = 0;
     burst.sparks[1] = 0;
     burst.glows[0] = 0;
     burst.glows[1] = 0;
     object = func_15149130(0x12C, -1, 0x40, -1, 0, 0x33, 0x18, arg1, arg2);
     if (object != NULL) {
-        data = (Game1E9A30BurstData *)((u8 *)object + 0x28);
+        data = (Game127060BurstData *)(object + 1);
         func_10022EC0(data, &burst, sizeof(burst));
         {
-            Game1E9A30BurstSpark spark;
+            Game127060BurstSpark spark;
             Game1E9A30BurstEffect sparkEffect;
 
             spark.field58 = 0;
-            spark.field54 = (*(f32 *)(arg0 + 0x150) + *(f32 *)(arg0 + 0x14C)) * 0.5f;
+            spark.field54 = (arg0->xz_scale + arg0->y_scale) * 0.5f;
             spark.owner = arg0;
-            spark.id = arg0[0x3B];
+            spark.id = arg0->unique_id;
             spark.field08 = 15.045272f;
             spark.field10 = 5.8676558f;
             spark.field18 = 12.111444f;
@@ -819,20 +737,20 @@ void func_151BD828(u8 *arg0, u8 arg1, s32 arg2) {
                 data->sparks[spark.index] = func_1513D2F0(&sparkEffect, D_800A4AA0, 0, 0x25, 0, 0x1D,
                     ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, arg1, arg2);
                 if (data->sparks[spark.index] != 0) {
-                    func_10022EC0((u8 *)data->sparks[spark.index] + 0x110, &spark, sizeof(spark));
+                    func_10022EC0(data->sparks[spark.index] + 1, &spark, sizeof(spark));
                 }
             }
         }
         {
             Game1E9A30BurstGlowShape shape;
             Game1E9A30BurstEffect glowEffect;
-            Game1E9A30BurstGlow glow;
+            Game127060BurstGlow glow;
 
             glow.field00 = 0;
             glow.field04 = 1.0f;
             glow.owner = arg0;
             glow.object = object;
-            glow.id = arg0[0x3B];
+            glow.id = arg0->unique_id;
             shape.field00 = 50.3f;
             shape.field04 = 50.3f;
             shape.field08 = 30.9f;
@@ -889,46 +807,21 @@ void func_151BD828(u8 *arg0, u8 arg1, s32 arg2) {
             for (glow.index = 0; glow.index < 2; glow.index++) {
                 data->glows[glow.index] = (void *)func_151407D0(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, arg2);
                 if (data->glows[glow.index] != 0) {
-                    func_10022EC0((u8 *)data->glows[glow.index] + 0x170, &glow, sizeof(glow));
+                    func_10022EC0(data->glows[glow.index] + 1, &glow, sizeof(glow));
                 }
             }
         }
     }
 }
 
-typedef struct Game1E9A30BurstObject {
-    u8 unk_00[0xE];
-    s16 unk_0E;
-    u8 unk_10[0x18];
-    Game1E9A30BurstData data;
-} Game1E9A30BurstObject;
-
-typedef struct Game1E9A30SparkObject {
-    u8 unk_00[0x34];
-    Vec3f unk_34;
-    Vec3f unk_40;
-    u8 unk_4C[0xC4];
-    Game1E9A30BurstSpark spark;
-} Game1E9A30SparkObject;
-
-typedef struct Game1E9A30GlowObject {
-    u8 unk_00[0x34];
-    Vec3f unk_34;
-    Vec3f unk_40;
-    u8 unk_4C[0xC];
-    s32 unk_58;
-    u8 unk_5C[0x114];
-    Game1E9A30BurstGlow glow;
-} Game1E9A30GlowObject;
-
 void func_15145EA4(f32 **, f32 **, s32, s32);
 
-void func_151BDD8C(Game1E9A30BurstObject *arg0) {
-    Game1E9A30BurstData *data = &arg0->data;
+void func_151BDD8C(TimedEffect *arg0) {
+    Game127060BurstData *data = (Game127060BurstData *)(arg0 + 1);
     struct127 *owner = data->owner;
 
     if ((owner->interaction_state == 0) || (owner->unique_id != data->id)) {
-        arg0->unk_0E = -1;
+        arg0->timer = -1;
         return;
     }
     if ((owner->jointMatrices != 0) && ((owner->hiddenViews & 0xF) != 0xF)) {
@@ -949,19 +842,19 @@ void func_151BDD8C(Game1E9A30BurstObject *arg0) {
         func_15145EA4((f32 **)inputs, (f32 **)outputs, (s32)owner->jointMatrices + 0x40, 4);
         for (i = 0; i < 2; i++) {
             if (data->sparks[i] != NULL) {
-                Game1E9A30SparkObject *sparkObject = data->sparks[i];
+                BeamEffect *sparkObject = data->sparks[i];
 
-                sparkObject->spark.field58 |= 1;
-                sparkObject->unk_34 = starts[i];
+                ((Game127060BurstSpark *)(sparkObject + 1))->field58 |= 1;
+                sparkObject->position = starts[i];
                 sparkObject->unk_40 = ends[i];
             }
             if (data->glows[i] != NULL) {
-                Game1E9A30GlowObject *glowObject = data->glows[i];
+                FlareBeamEffect *glowObject = data->glows[i];
 
-                glowObject->unk_58 |= 2;
-                glowObject->unk_58 &= ~4;
-                glowObject->unk_34 = starts[i];
-                glowObject->unk_40 = ends[i];
+                glowObject->beam.flags |= 2;
+                glowObject->beam.flags &= ~4;
+                glowObject->beam.position = starts[i];
+                glowObject->beam.unk_40 = ends[i];
             }
         }
     } else {
@@ -969,12 +862,12 @@ void func_151BDD8C(Game1E9A30BurstObject *arg0) {
 
         for (i = 0; i < 2; i++) {
             if (data->sparks[i] != NULL) {
-                Game1E9A30BurstSpark *spark = &data->sparks[i]->spark;
+                Game127060BurstSpark *spark = (Game127060BurstSpark *)(data->sparks[i] + 1);
 
                 spark->field58 &= ~1;
             }
             if (data->glows[i] != NULL) {
-                data->glows[i]->unk_58 &= ~2;
+                data->glows[i]->beam.flags &= ~2;
             }
         }
     }
@@ -986,7 +879,7 @@ void func_151BDD8C(Game1E9A30BurstObject *arg0) {
 
             for (i = 0; i < 2; i++) {
                 if (data->sparks[i] != NULL) {
-                    Game1E9A30BurstSpark *spark = &data->sparks[i]->spark;
+                    Game127060BurstSpark *spark = (Game127060BurstSpark *)(data->sparks[i] + 1);
 
                     if (D_800BE728[(u8)player]->button & 0x8000) {
                         spark->field48 = 6.0f;
@@ -997,7 +890,7 @@ void func_151BDD8C(Game1E9A30BurstObject *arg0) {
                     }
                 }
                 if (data->glows[i] != NULL) {
-                    Game1E9A30BurstGlow *glow = &data->glows[i]->glow;
+                    Game127060BurstGlow *glow = (Game127060BurstGlow *)(data->glows[i] + 1);
 
                     if (D_800BE728[(u8)player]->button & 0x8000) {
                         glow->field04 = 1.5f;
@@ -1011,20 +904,20 @@ void func_151BDD8C(Game1E9A30BurstObject *arg0) {
 }
 void func_15169850(s32, u8, s32, s32, s32);
 
-void func_151BE0AC(void *arg0, void *arg1, u8 arg2) {
-    u8 *temp_a2;
+void func_151BE0AC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    Game127060BurstData *temp_a2;
 
-    temp_a2 = (u8 *)arg0 + 0x28;
+    temp_a2 = (Game127060BurstData *)(arg0 + 1);
     if (arg2 == 0x3B) {
-        if (*(s32 *)temp_a2 == *(s32 *)arg1) {
+        if (arg1->subject.address == (s32)temp_a2->owner) {
             goto hit;
         }
-        if (temp_a2[4] == ((u8 *)arg1)[4]) {
+        if (arg1->unk_04.key == temp_a2->id) {
         hit:
             func_1516972C(arg0);
         }
     } else {
-        func_15169850((s32) arg1, arg2, (s32) temp_a2, (s32) (temp_a2 + 4), (s32) arg0);
+        func_15169850((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->id, (s32) arg0);
     }
 }
 

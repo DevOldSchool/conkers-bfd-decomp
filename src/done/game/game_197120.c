@@ -194,44 +194,44 @@ void func_1510F800(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 void func_15167AD8(void *, u8, s32);
 
-void func_1516A3F4(void *arg0) {
+void func_1516A3F4(Game1944C0MovingEffect *arg0) {
     s32 current;
     s32 limit;
     s32 shade;
     Game197120SpawnPacket packet;
     u8 color;
 
-    current = *(s32 *)((u8 *)arg0 + 0x14);
-    limit = *(s16 *)((u8 *)arg0 + 0x2A) + *(s16 *)((u8 *)arg0 + 0x22);
+    current = arg0->unk_14;
+    limit = arg0->y + arg0->unk_2A;
     if (current >= limit) {
         func_1510F800(0);
-        *(s32 *)((u8 *)arg0 + 0x14) = func_1510F8D8(*(s16 *)((u8 *)arg0 + 0x20),
-                                *(s16 *)((u8 *)arg0 + 0x22),
-                                *(s16 *)((u8 *)arg0 + 0x24), 0);
-        current = *(s32 *)((u8 *)arg0 + 0x14);
+        arg0->unk_14 = func_1510F8D8(arg0->x,
+                                arg0->y,
+                                arg0->z, 0);
+        current = arg0->unk_14;
     }
     if (current >= limit) {
-        *(s16 *)((u8 *)arg0 + 0x38) = 0;
+        arg0->lifetime = 0;
         if ((limit - current) < 0x32) {
             packet.resource = D_8008CADC;
             packet.field_4 = 0;
             packet.field_6 = 0x100;
-            packet.field_8 = *(s16 *)((u8 *)arg0 + 0x20);
-            packet.field_A = *(s32 *)((u8 *)arg0 + 0x14) + 0xA;
-            packet.field_C = *(s16 *)((u8 *)arg0 + 0x24);
-            color = *(u8 *)((u8 *)arg0 + 0x3B);
+            packet.field_8 = arg0->x;
+            packet.field_A = arg0->unk_14 + 0xA;
+            packet.field_C = arg0->z;
+            color = arg0->unk_3B;
             shade = ((s32)(color << 12) / 5100) + 0xCC;
             packet.field_12 = 0;
             packet.field_E = shade;
             packet.field_10 = shade;
             packet.field_15 = color;
             packet.field_14 = 3;
-            func_15167AD8(&packet, *(u8 *)((u8 *)arg0 + 0xC),
-                           *(u8 *)((u8 *)arg0 + 1));
+            func_15167AD8(&packet, arg0->unk_0C[0],
+                           arg0->link.group);
         }
     } else {
-        *(s16 *)((u8 *)arg0 + 0x26) = (s32)((f32)*(s16 *)((u8 *)arg0 + 0x26) * 0.98f);
-        *(s16 *)((u8 *)arg0 + 0x28) = (s32)((f32)*(s16 *)((u8 *)arg0 + 0x28) * 0.98f);
+        arg0->vx = (s32)((f32)arg0->vx * 0.98f);
+        arg0->vz = (s32)((f32)arg0->vz * 0.98f);
     }
 }
 void func_15171D4C(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);

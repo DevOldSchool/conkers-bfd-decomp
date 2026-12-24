@@ -1732,7 +1732,7 @@ typedef struct Game49D30PlacedActor {
 } Game49D30PlacedActor;
 
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_1506160C(u8 *, u8, u8, u8, u8);
+void func_1506160C(struct127 *, u8, u8, u8, u8);
 
 void func_1502178C(void *arg0, s32 arg1, s32 arg2) {
     s32 i;
@@ -1815,7 +1815,7 @@ void func_1502178C(void *arg0, s32 arg1, s32 arg2) {
                 scaled = 1;
             }
             if (scaled) {
-                func_15062BDC((u8 *)actor, actor->scaleX, actor->scaleZ);
+                func_15062BDC((struct127 *)actor, actor->scaleX, actor->scaleZ);
             }
             actor->fieldB8 = D_800C3958[arg1][i].unk_C;
             yaw = D_800C3958[arg1][i].yaw + 180.0f;
@@ -1835,7 +1835,7 @@ void func_1502178C(void *arg0, s32 arg1, s32 arg2) {
                 D_800C3958[arg1][i].unk_34 < 0.0f ? 0.0f
                 : D_800C3958[arg1][i].unk_34 > 255.0f ? 255.0f
                 : D_800C3958[arg1][i].unk_34;
-            func_1506160C((u8 *)actor, 1, (u8)D_800C3958[arg1][i].unk_34, 0, 0);
+            func_1506160C((struct127 *)actor, 1, (u8)D_800C3958[arg1][i].unk_34, 0, 0);
             actor->prevX = actor->x;
             actor->prevY = actor->y;
             actor->prevZ = actor->z;

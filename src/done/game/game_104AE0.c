@@ -46,27 +46,27 @@ Gfx *func_150D765C(Gfx *gdl) {
     return gdl;
 }
 void func_10010154(s32, void *, s32, s32, s32);
-u8 *func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s32);
+struct127 *func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s32);
 s32 func_1508855C(s32);
 void func_150885EC(s32, s32);
 
-void func_150D7790(u8 *arg0, s32 arg1) {
+void func_150D7790(struct127 *arg0, s32 arg1) {
     s32 new_id;
     s32 old_id;
     s32 variant;
-    u8 *created;
+    struct127 *created;
 
     /* Keep field reads inline: named pointer/value locals change IDO stack layout. */
     variant = 0;
-    if ((*(u8 **)(arg0 + 0x31C)) != 0 && *(s8 *)((*(u8 **)(arg0 + 0x31C)) + 0x1AE) <= 0) {
+    if (arg0->extension != 0 && arg0->extension->unk_1AE <= 0) {
         return;
     }
     switch (arg1) {
     case 0x30:
     case 0x31:
-        if ((*(u8 **)(arg0 + 0x31C)) != 0) {
-            *(s16 *)((*(u8 **)(arg0 + 0x31C)) + 0x12C) = 0x78;
-            *(s8 *)((*(u8 **)(arg0 + 0x31C)) + 0x1AE) -= 1;
+        if (arg0->extension != 0) {
+            arg0->extension->unk_12C = 0x78;
+            arg0->extension->unk_1AE -= 1;
             func_10010154(0x628, arg0, 0x7FFF, 0x1F4, 0x3E8);
         }
         return;
@@ -77,23 +77,23 @@ void func_150D7790(u8 *arg0, s32 arg1) {
     default:
         return;
     }
-    created = func_1506C460(*(f32 *)(arg0 + 0x40), 310.0f, 0.0f, 0.0f,
+    created = func_1506C460(arg0->yaw, 310.0f, 0.0f, 0.0f,
                              ((variant * 0x1E) + 0x1E), 0xD, 0.0f, 1.0f, 0, 1, variant == 0);
     if (created != 0) {
-        *(s8 *)(created + 0x124) = D_800C3E78 + 1;
+        created->unk124 = D_800C3E78 + 1;
     }
     if (created != 0 && ((variant * 0x1E) + 0x1E) != 0x1E) {
-        *(s8 *)(created + 0x221) = -1;
+        created->unk221 = -1;
         old_id = func_1508855C((s32)arg0);
         if (old_id != -1) {
-            new_id = func_1508868C(created);
+            new_id = func_1508868C((u8 *)created);
             if (new_id != -1) {
                 func_150885EC(old_id, new_id);
             }
         }
     }
-    if ((*(u8 **)(arg0 + 0x31C)) != 0) {
-        *(s8 *)((*(u8 **)(arg0 + 0x31C)) + 0x1AE) -= 1;
+    if (arg0->extension != 0) {
+        arg0->extension->unk_1AE -= 1;
     }
 }
 typedef struct Game104AE0State {
@@ -161,8 +161,8 @@ void func_150D7928(struct127 *actor) {
         actor->collisionRadius = 0;
         actor->groundY = other->groundY;
         actor->groundMaterial = other->groundMaterial;
-        dst = (s16 *)&actor->unk18C;
-        src = (s16 *)&other->unk18C;
+        dst = actor->unk18C[0];
+        src = other->unk18C[0];
         for (j = 0; j < 9; j++) {
             dst[j] = src[j];
         }

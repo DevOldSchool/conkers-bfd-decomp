@@ -80,14 +80,14 @@ s32 func_1514F6E8(void *arg0) {
 }
 f32 func_150ADA68(void);
 
-void func_1514F808(u8 *arg0, f32 arg1, f32 *arg2) {
+void func_1514F808(Game17CAF0Plane *arg0, f32 arg1, f32 *arg2) {
     f32 second;
     f32 first;
 
-    func_15143874((s16)(func_150ADA20() & 0xFF), *(f32 *)(arg0 + 0x28) * func_150ADA68(), &first, &second);
-    arg2[0] = (*(f32 *)(arg0 + 0x4) + (*(f32 *)(arg0 + 0x1C) * second + *(f32 *)(arg0 + 0x10) * first)) * arg1;
-    arg2[1] = (*(f32 *)(arg0 + 0x8) + (*(f32 *)(arg0 + 0x20) * second + *(f32 *)(arg0 + 0x14) * first)) * arg1;
-    arg2[2] = (*(f32 *)(arg0 + 0xC) + (*(f32 *)(arg0 + 0x24) * second + *(f32 *)(arg0 + 0x18) * first)) * arg1;
+    func_15143874((s16)(func_150ADA20() & 0xFF), arg0->spread * func_150ADA68(), &first, &second);
+    arg2[0] = ((arg0->tangent0.x * first + arg0->tangent1.x * second) + arg0->normal.x) * arg1;
+    arg2[1] = ((arg0->tangent0.y * first + arg0->tangent1.y * second) + arg0->normal.y) * arg1;
+    arg2[2] = ((arg0->tangent0.z * first + arg0->tangent1.z * second) + arg0->normal.z) * arg1;
 }
 
 void func_151A2AD4(Vec3f *, Vec3f *, f32, f32, s32, f32, f32, f32, f32,
@@ -252,7 +252,7 @@ void func_1514FEFC(s32 arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3, 
     func_1514FF44(sp24 + 4, arg1, arg2, arg3, arg4);
 }
 
-void func_1514F808(u8 *, f32, f32 *);
+void func_1514F808(Game17CAF0Plane *, f32, f32 *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
 void func_1514FF44(void *arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3, s32 arg4) {
@@ -1264,7 +1264,9 @@ typedef struct {
 
 void func_15143794(s16, s16, f32, void *);
 void *func_150CCEB0(Game152874Packet *, u8, u8);
-extern void (*D_8008AC60[])(Game17CAF0Color *);
+typedef void (*Game17CAF0ColorCallback)(Game17CAF0Color *);
+
+extern Game17CAF0ColorCallback D_8008AC60[];
 
 void func_15152874(Game152874Config *arg0, u8 arg1, s32 arg2) {
     u8 mode;
@@ -1933,26 +1935,26 @@ void *func_151541B8(void *arg0, f32 arg1, f32 arg2, f32 arg3,
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-s32 func_1515452C(u8 *arg0) {
+s32 func_1515452C(ModelEffect *arg0) {
     f32 temp_fv1;
     Game1541B8Extra *temp_v0;
 
-    temp_v0 = (void *)(arg0 + 0x170);
-    temp_fv1 = *(f32 *)((u8 *)arg0 + 0x178) * sqrtf(*(f32 *)((u8 *)arg0 + 0x170));
-    *(f32 *)((u8 *)arg0 + 0x18) = temp_fv1;
-    if (!(*(u8 *)((u8 *)arg0 + 0x184) & 1)) {
-        *(f32 *)((u8 *)arg0 + 0x1C) = temp_fv1;
+    temp_v0 = (Game1541B8Extra *)(arg0 + 1);
+    temp_fv1 = temp_v0->size * sqrtf(temp_v0->elapsed);
+    arg0->unk_18 = temp_fv1;
+    if (!(temp_v0->mode & 1)) {
+        arg0->unk_1C = temp_fv1;
     }
     {
         f32 temp_fv0 = temp_v0->elapsed;
-    *(s8 *)((u8 *)arg0 + 0x70) = (s8)(u32)(temp_v0->alpha - (temp_v0->decay * temp_fv0 * temp_fv0));
+    arg0->alpha = (s8)(u32)(temp_v0->alpha - (temp_v0->decay * temp_fv0 * temp_fv0));
     temp_v0->elapsed += D_800BE9A4;
     if (temp_v0->duration < temp_v0->elapsed) {
         return 0;
     }
-    *(f32 *)((u8 *)arg0 + 0x20) += *(f32 *)((u8 *)arg0 + 0x50) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x24) += *(f32 *)((u8 *)arg0 + 0x54) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x28) += *(f32 *)((u8 *)arg0 + 0x58) * D_800BE9A4;
+    arg0->rotation.x += arg0->rotationSpeed.x * D_800BE9A4;
+    arg0->rotation.y += arg0->rotationSpeed.y * D_800BE9A4;
+    arg0->rotation.z += arg0->rotationSpeed.z * D_800BE9A4;
     return 1;
     }
 }
@@ -2009,25 +2011,33 @@ void func_15154684(s16 *arg0, u8 arg1, s32 arg2) {
 void *func_10022EC0(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
+typedef struct Game17CAF0Pulse {
+    f32 timer;
+    f32 size;
+    f32 alpha;
+    f32 angle;
+    f32 angleSpeed;
+} Game17CAF0Pulse;
+
 void *func_15154884(Vec3f *arg0, f32 arg1, f32 arg2,
                     f32 arg3, u8 arg4, s32 arg5) {
     ModelEffect *result;
     Game154884Descriptor descriptor;
-    f32 payload[5];
+    Game17CAF0Pulse payload;
     f32 random;
 
     if (arg1 <= 0.0f) {
         return 0;
     }
-    payload[0] = arg1;
-    payload[1] = arg2;
-    payload[3] = 0.0f;
+    payload.timer = arg1;
+    payload.size = arg2;
+    payload.angle = 0.0f;
     descriptor.field08 = 0.0f;
     descriptor.field0C = 0.0f;
     descriptor.field00 = 1.0f;
     descriptor.field04 = 1.0f;
-    payload[2] = arg3;
-    payload[4] = 3.1415927f / arg1;
+    payload.alpha = arg3;
+    payload.angleSpeed = 3.1415927f / arg1;
     descriptor.angles.x = func_150ADA68() * 360.0f;
     descriptor.angles.y = func_150ADA68() * 360.0f;
     random = func_150ADA68();
@@ -2065,29 +2075,29 @@ void *func_15154884(Vec3f *arg0, f32 arg1, f32 arg2,
     descriptor.field54 = 0x12C;
     result = func_15132A4C(&descriptor, 0, 0, 0x14, arg4, arg5);
     if (result != 0) {
-        func_10022EC0(result + 1, payload, 0x14);
+        func_10022EC0(result + 1, &payload, 0x14);
     }
     return result;
 }
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 
-s32 func_15154A88(u8 *arg0) {
+s32 func_15154A88(ModelEffect *arg0) {
     f32 scale;
-    u8 *timer;
+    Game17CAF0Pulse *pulse;
 
-    timer = arg0 + 0x170;
-    scale = func_15047D60(*(f32 *)(arg0 + 0x17C));
-    *(f32 *)(arg0 + 0x18) = *(f32 *)(arg0 + 0x1C) = *(f32 *)(timer + 4) * scale;
-    arg0[0x70] = (u32)(((u32)*(f32 *)(timer + 8) & 0xFF) * scale);
-    *(f32 *)timer -= D_800BE9A4;
-    if (*(f32 *)timer <= 0.0f) {
+    pulse = (Game17CAF0Pulse *)(arg0 + 1);
+    scale = func_15047D60(pulse->angle);
+    arg0->unk_18 = arg0->unk_1C = pulse->size * scale;
+    arg0->alpha = (u32)(((u32)pulse->alpha & 0xFF) * scale);
+    pulse->timer -= D_800BE9A4;
+    if (pulse->timer <= 0.0f) {
         return 0;
     }
-    *(f32 *)(timer + 0xC) += *(f32 *)(timer + 0x10) * D_800BE9A4;
-    *(f32 *)(arg0 + 0x20) += *(f32 *)(arg0 + 0x50) * D_800BE9A4;
-    *(f32 *)(arg0 + 0x24) += *(f32 *)(arg0 + 0x54) * D_800BE9A4;
-    *(f32 *)(arg0 + 0x28) += *(f32 *)(arg0 + 0x58) * D_800BE9A4;
+    pulse->angle += pulse->angleSpeed * D_800BE9A4;
+    arg0->rotation.x += arg0->rotationSpeed.x * D_800BE9A4;
+    arg0->rotation.y += arg0->rotationSpeed.y * D_800BE9A4;
+    arg0->rotation.z += arg0->rotationSpeed.z * D_800BE9A4;
     return 1;
 }
 
@@ -2096,4 +2106,4 @@ s32 func_15154A88(u8 *arg0) {
  * 0x8008AC60 plus end-of-object padding to 0x8008AC70.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void (*D_8008AC60[])(Game17CAF0Color *) = { func_15152ABC };
+Game17CAF0ColorCallback D_8008AC60[] = { func_15152ABC };

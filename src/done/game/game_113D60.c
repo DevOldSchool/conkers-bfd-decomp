@@ -91,7 +91,7 @@ const f32 D_800A12F4[1] = { 0.1f };
 void func_150E6E34(Vec3f *arg0);
 void func_150E6ED8(Vec3f *arg0);
 void func_150E6F18(Vec3f *arg0);
-void func_150E6FAC(f32 *arg0, u8 *arg1);
+void func_150E6FAC(f32 *arg0, struct127 *arg1);
 void func_150E70CC(f32 *arg0, f32 *arg1);
 void func_150E70EC(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *arg3);
 void func_150E71E4(Vec3f *, Vec3f *, Vec3f *, struct Game113D60Emission *);
@@ -273,11 +273,11 @@ void func_150E6F18(Vec3f *arg0) {
 }
 s32 func_1514ECE0();
 
-void func_150E6FAC(f32 *arg0, u8 *arg1) {
-    void *model;
+void func_150E6FAC(f32 *arg0, struct127 *arg1) {
+    AttachedEffect *model;
 
-    if (func_1514ECE0(*(s32 *)(arg1 + 0x2F4), 0x16, &model) != 0) {
-        u8 *node;
+    if (func_1514ECE0(arg1->attachedEffects, 0x16, &model) != 0) {
+        Game1890A0Effect *node;
         f32 radius;
         s16 angle;
         f32 cosine;
@@ -287,14 +287,14 @@ void func_150E6FAC(f32 *arg0, u8 *arg1) {
         angle = func_150ADA20() & 0xFF;
         cosine = func_151423D8(angle - 0x40);
         sine = func_151423D8(angle);
-        node = *(u8 **)((u8 *)model + 0x10);
-        arg0[0] = *(f32 *)(node + 0x38) * -80.0f + *(f32 *)(arg1 + 0x14) + cosine * radius;
-        arg0[1] = *(f32 *)(node + 0x3C) * -80.0f + *(f32 *)(arg1 + 0x18) + 100.0f;
-        arg0[2] = *(f32 *)(node + 0x40) * -80.0f + *(f32 *)(arg1 + 0x1C) + sine * radius;
+        node = model->object;
+        arg0[0] = arg1->x_position + node->backwards.x * -80.0f + cosine * radius;
+        arg0[1] = arg1->y_position + node->backwards.y * -80.0f + 100.0f;
+        arg0[2] = arg1->z_position + node->backwards.z * -80.0f + sine * radius;
     } else {
-        arg0[0] = *(f32 *)(arg1 + 0x14);
-        arg0[1] = *(f32 *)(arg1 + 0x18);
-        arg0[2] = *(f32 *)(arg1 + 0x1C);
+        arg0[0] = arg1->x_position;
+        arg0[1] = arg1->y_position;
+        arg0[2] = arg1->z_position;
     }
 }
 void func_150E70CC(f32 *arg0, f32 *arg1) {

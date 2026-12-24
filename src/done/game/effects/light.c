@@ -87,7 +87,7 @@ void func_151603FC(void *object) {
         func_1516972C(light);
     }
 }
-void func_151618BC(u16, s16, u8, s32, void *, s16, s16);
+void func_151618BC(u16, s16, u8, s32, Vec3f *, s16, s16);
 
 void func_151604A0(void *object, EffectEvent *arg1, u8 arg2) {
     LightEffect *light = object;
@@ -292,7 +292,7 @@ void func_15160954(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3,
     position[1] = (f32) state->light->position[1];
     position[2] = (f32) state->light->position[2];
     if (((LightSpark *)(state + 1))->sound != 0) {
-        func_151618BC(0x61A8U, 0, 0U, 0, position, 0x1F4, 0x5DC);
+        func_151618BC(0x61A8U, 0, 0U, 0, (Vec3f *)position, 0x1F4, 0x5DC);
     }
 }
 /* Payload of update row 5: the light follows a point of a joint. More may follow it. */
@@ -724,14 +724,14 @@ void func_15161860(LightEffect *arg0) {
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_151618BC(u16 arg0, s16 arg1, u8 arg2, s32 arg3,
-                   void *arg4, s16 arg5, s16 arg6) {
+                   Vec3f *arg4, s16 arg5, s16 arg6) {
     GameLightSoundIds sp38;
 
     sp38 = D_800A66E4;
     func_10010F88(sp38.values[func_150ADA20() % 10U], arg0, arg1, arg2,
-                   arg3, (s32)*(f32 *)((u8 *)arg4 + 0),
-                   (s32)*(f32 *)((u8 *)arg4 + 4),
-                   (s32)*(f32 *)((u8 *)arg4 + 8), arg5, arg6);
+                   arg3, (s32)arg4->x,
+                   (s32)arg4->y,
+                   (s32)arg4->z, arg5, arg6);
 }
 
 LightEffect *func_151619A0(s32 arg0, s16 arg1, u8 arg2, s32 arg3) {
@@ -873,7 +873,7 @@ LightEffect *func_15162034(PointLight *arg0, u8 arg1, s32 arg2) {
 }
 
 void func_15162110(s32 arg0) {
-    u8 *temp_v0;
+    TimedEffect *temp_v0;
     struct {
         f32 values[8];
     } payload;
@@ -888,7 +888,7 @@ void func_15162110(s32 arg0) {
     payload.values[7] = 0.0761f;
     temp_v0 = func_15149130(0x12C, -1, 0x1E, -1, 0, 0, 0x20, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0x28, payload.values, 0x20);
+        func_10022EC0(temp_v0 + 1, payload.values, 0x20);
     }
 }
 f32 func_15047D60(f32);
@@ -1347,7 +1347,7 @@ LightEffect *func_1516387C(PointLight *arg0, u8 arg1, s8 arg2, s16 arg3, u8 arg4
     sp20.callbackSet = arg4;
     return func_1516037C(&sp20, arg0, arg5, arg6, arg7);
 }
-void func_15187FC0(s32, void *);
+void func_15187FC0(s32, s32 *);
 void func_15188010(s32, f32 *);
 
 /* Payload of update row 16: the range follows the level (0 to 1) of a row of D_800DF700. */
@@ -1359,7 +1359,7 @@ typedef struct LightLevelRow {
 
 s32 func_151638E0(LightEffect *arg0) {
     LightLevelRow *temp_v1;
-    f32 sp20[3];
+    s32 sp20[3];
     f32 sp1C;
 
     temp_v1 = (LightLevelRow *)(arg0 + 1);

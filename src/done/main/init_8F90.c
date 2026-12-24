@@ -499,8 +499,6 @@ void func_850AD770(void);
 
 void func_80009BE4(void *arg0) {
     AudioBufferState *record = arg0;
-    extern AudioBufferState *D_800406A4;
-    extern AudioBufferState *D_800406B0;
 
     if ((u32)arg0 & 1) {
         D_8003C8E0 = 0x0F000004;
@@ -513,7 +511,7 @@ void func_80009BE4(void *arg0) {
         *ownerSlot = record->savedValue;
     }
     if (record == D_800406A0.active) {
-        D_800406A4 = record->next;
+        D_800406A0.active = record->next;
     }
     if (record->next != 0) {
         record->next->prev = record->prev;
@@ -532,7 +530,7 @@ void func_80009BE4(void *arg0) {
         }
         linkAfter->next = linkNode;
     } else {
-        D_800406B0 = record;
+        D_800406A0.freeAnchor = record;
         record->next = 0;
         record->prev = 0;
     }

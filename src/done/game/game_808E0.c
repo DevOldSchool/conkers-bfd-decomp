@@ -78,11 +78,11 @@ s32 func_150535F4(struct127 *arg0) {
     return 0;
 }
 /* Call context: func_1506160C: unique active project prototype */
-void func_1506160C(u8 *, u8, u8, u8, u8);
+void func_1506160C(struct127 *, u8, u8, u8, u8);
 
 void func_15053694(struct127 *arg0) {
     arg0->interaction_state = 8;
     arg0->collisionRadius = 0;
     arg0->collisionHalfHeight = 0;
-    func_1506160C((u8 *)arg0, 6, 0, 0, 0U);
+    func_1506160C(arg0, 6, 0, 0, 0U);
 }

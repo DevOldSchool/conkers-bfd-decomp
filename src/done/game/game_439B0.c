@@ -28,7 +28,6 @@ void func_100226F0(void *arg0, s32 arg1);
 s32 func_1502B020(s32 *arg0, s32 arg1, ...);
 
 void func_15016588(void) {
-    extern u8 D_800BE580[];
     s32 i;
     s32 byte;
     s32 bit;

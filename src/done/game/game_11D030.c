@@ -29,12 +29,6 @@ typedef struct Game11D030Motion {
     s8 field38, field39;
     u8 pad3A[2];
 } Game11D030Motion;
-/* The payload of the beam that the emitter belongs to, made by func_150EEF80. */
-typedef struct Game11D030ParentPayload {
-    u8 unk_00[0x18];
-    u8 flags;
-} Game11D030ParentPayload;
-
 typedef struct Game11D030EmitterState {
     BeamEffect *parent;
     f32 accumulator;
@@ -54,7 +48,7 @@ void func_150EFB80(TimedEffect *arg0) {
     state->accumulator += (364.0f + func_150ADA68() * 300.0f) * 0.001f;
     if (state->accumulator > 1.0f) {
         parent = state->parent;
-        if (((Game11D030ParentPayload *)(parent + 1))->flags & 1) {
+        if (((Game11C2B0Link *)(parent + 1))->flags & 1) {
             spawn.position = parent->unk_40;
             spawn.fieldE = 5;
             spawn.field10 = 10;
@@ -131,7 +125,7 @@ typedef struct Game11D030SpawnOwner {
     u8 *actor;
     u8 kind, mode;
     u8 pad6[2];
-    s32 data;
+    BeamEffect *data;
 } Game11D030SpawnOwner;
 
 void *func_10022EC0(void *, const void *, u32);
@@ -147,7 +141,7 @@ s32 func_150EFEC8(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     owner.actor = arg0;
     owner.kind = arg0[0x3B];
     owner.mode = arg1;
-    owner.data = arg5;
+    owner.data = (BeamEffect *)arg5;
     descriptor.kind = D_8008FD00(arg0, arg1);
     descriptor.mode = 3;
     descriptor.flags = 0x2203;
@@ -206,26 +200,26 @@ s32 func_150EFEC8(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     parameters.mode = -1;
     value = func_151407D0(&parameters, 0x6C, &descriptor, 0x1E, 0, 0, 0, -1, arg6, arg7);
     if (value != 0) {
-        func_10022EC0((void *)(value + 0x170), &owner, 0xC);
+        func_10022EC0((FlareBeamEffect *)value + 1, &owner, 0xC);
     }
     return value;
 }
 
-s32 func_150F00EC(u8 *arg0) {
-    u8 *object;
-    u8 *motion;
+s32 func_150F00EC(FlareBeamEffect *arg0) {
+    BeamEffect *object;
+    Game11C2B0Link *motion;
 
-    object = *(u8 **)(arg0 + 0x178);
-    motion = object + 0x110;
-    if (object[0x128] & 1) {
-        *(Vec3f *)(arg0 + 0x34) = *(Vec3f *)(object + 0x34);
-        *(f32 *)(arg0 + 0x40) = (*(f32 *)(motion + 0x30) * 500.0f) + *(f32 *)(object + 0x34);
-        *(f32 *)(arg0 + 0x44) = (*(f32 *)(motion + 0x34) * 500.0f) + *(f32 *)(object + 0x38);
-        *(f32 *)(arg0 + 0x48) = (*(f32 *)(motion + 0x38) * 500.0f) + *(f32 *)(object + 0x3C);
-        *(s32 *)(arg0 + 0x58) |= 6;
+    object = ((Game11D030SpawnOwner *)(arg0 + 1))->data;
+    motion = (Game11C2B0Link *)(object + 1);
+    if (motion->flags & 1) {
+        arg0->beam.position = object->position;
+        arg0->beam.unk_40.x = object->position.x + (motion->direction.x * 500.0f);
+        arg0->beam.unk_40.y = object->position.y + (motion->direction.y * 500.0f);
+        arg0->beam.unk_40.z = object->position.z + (motion->direction.z * 500.0f);
+        arg0->beam.flags |= 6;
     } else {
-        *(s32 *)(arg0 + 0x58) &= ~4;
-        *(s32 *)(arg0 + 0x58) &= ~2;
+        arg0->beam.flags &= ~4;
+        arg0->beam.flags &= ~2;
     }
     return 1;
 }

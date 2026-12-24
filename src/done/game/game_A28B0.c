@@ -579,10 +579,10 @@ void func_15076B94(void) {
         }
     }
 }
-void func_1506160C(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
+void func_1506160C(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
 
 void func_15076C7C(void) {
-    func_1506160C((u8 *)D_800D154C, 1, D_800D1890, 0, 0);
+    func_1506160C(D_800D154C, 1, D_800D1890, 0, 0);
 }
 void func_15076CB4(void) {
     D_800D154C->moveAngle = D_800D154C->targetAngle;
@@ -607,7 +607,7 @@ void func_15076D3C(void) {
     D_800D154C->y_scale = (f32) y * scale;
     D_800D154C->targetXzScale = D_800D154C->xz_scale;
     D_800D154C->targetYScale = D_800D154C->y_scale;
-    func_15062BDC((u8 *)D_800D154C, D_800D154C->xz_scale, D_800D154C->y_scale);
+    func_15062BDC(D_800D154C, D_800D154C->xz_scale, D_800D154C->y_scale);
 }
 void func_15076DF4(void) {
     D_800D154C->interaction_state = D_800D1890;
@@ -705,7 +705,7 @@ void func_150771F0(void) {
         } else {
             mode = 2;
         }
-        func_1506160C((u8 *) D_800D154C, mode, first, second, 0U);
+        func_1506160C(D_800D154C, mode, first, second, 0U);
         return;
     }
     if (D_800D1892 == 0) {
@@ -2064,7 +2064,7 @@ void func_1507B040(void) {
     D_800D154C->moveAngle = D_800D154C->facingAngle;
 }
 void *func_15072208(void *, s32);
-void func_1506160C(u8 *, u8, u8, u8, u8);
+void func_1506160C(struct127 *, u8, u8, u8, u8);
 s32 func_1507BB28(s32, s32);
 
 void func_1507B058(void) {
@@ -2078,7 +2078,7 @@ void func_1507B058(void) {
     if (D_800D154C != 0) {
         switch (D_800D1890) {
         case 0:
-            func_1506160C((u8 *) D_800D154C, 1, (s32) D_800D1891, 0, 0U);
+            func_1506160C(D_800D154C, 1, (s32) D_800D1891, 0, 0U);
             break;
         case 1:
             D_800D154C->scriptKey = D_800D1891;
@@ -2350,14 +2350,6 @@ typedef struct GameA28B0ScriptEntry {
 } GameA28B0ScriptEntry;
 
 extern GameA28B0ScriptEntry D_80086A88[];
-
-/* What stands before the animation routes of a model. */
-typedef struct GameA28B0RouteHeader {
-    GameA28B0ScriptEntry *entries;
-    void *unk_04;
-    void *records;
-    s32 recordsSize;
-} GameA28B0RouteHeader;
 
 s32 func_1507BB28(s32 arg0, s32 arg1) {
     AnimationRoute *data;

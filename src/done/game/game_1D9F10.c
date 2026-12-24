@@ -100,22 +100,11 @@ typedef struct Game1D9F10LineVertex {
     u8 color[4];
 } Game1D9F10LineVertex;
 
-typedef struct Game1D9F10MotionKey {
-    f32 x, y, z;
-    u8 other[12];
-} Game1D9F10MotionKey;
-typedef struct Game1D9F10MotionModel {
-    u8 pad00[0x38];
-    Game1D9F10MotionKey *keys;
-    f32 spacing;
-    u8 pad40[2];
-    u8 count;
-} Game1D9F10MotionModel;
 typedef struct {
     u8 pad0[0x98];
     u8 active_type;
     u8 pad99[3];
-    Game1D9F10MotionModel *model;
+    struct Game1D9F10Line *model;
     f32 progress;
     u8 padA4[4];
     f32 swingSpeed;
@@ -550,9 +539,8 @@ void *func_151AE590(u8);
 void func_151AE2BC(void *, void *, f32, f32, f32);
 
 void func_151AE0E4(void *arg0, u8 arg1) {
-    u8 *record;
+    Game1D9F10Line *record;
     f32 point[3];
-    u32 point_index;
     f32 dist;
     s32 count;
     s32 index;
@@ -562,47 +550,45 @@ void func_151AE0E4(void *arg0, u8 arg1) {
         for (;;) {
         }
     }
-    if (*(s16 *)(record + 0x52) != 0 ||
-        *(u8 *)((u8 *)arg0 + 0x1CA) == 0 ||
-        *(u8 *)((u8 *)arg0 + 0x104) != 0) {
+    if (record->field52 != 0 ||
+        ((struct127 *)arg0)->health == 0 ||
+        ((struct127 *)arg0)->stunned != 0) {
         return;
     }
-    func_151AE2BC(*(u8 **)((u8 *)arg0 + 0x31C) + 0xA0, record,
-                   *(f32 *)((u8 *)arg0 + 0x14),
-                   *(f32 *)((u8 *)arg0 + 0x18),
-                   *(f32 *)((u8 *)arg0 + 0x1C));
-    count = 140.0f / *(f32 *)(record + 0x3C);
-    index = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x31C) + 0xA0) *
-            (f32)(record[0x42] - count - 1);
-    point_index = index * 0x18;
-    point[0] = *(f32 *)((u32)*(u8 **)(record + 0x38) + point_index);
-    point[1] = *(f32 *)((u32)*(u8 **)(record + 0x38) + point_index + 4U);
-    point[2] = *(f32 *)((u32)*(u8 **)(record + 0x38) + point_index + 8U);
-    dist = (point[0] - *(f32 *)((u8 *)arg0 + 0x14)) * (point[0] - *(f32 *)((u8 *)arg0 + 0x14)) +
-           (point[1] - *(f32 *)((u8 *)arg0 + 0x18)) * (point[1] - *(f32 *)((u8 *)arg0 + 0x18)) +
-           (point[2] - *(f32 *)((u8 *)arg0 + 0x1C)) * (point[2] - *(f32 *)((u8 *)arg0 + 0x1C));
+    func_151AE2BC(&((Game1D9F10Actor *)arg0)->nested->progress, record,
+                   ((struct127 *)arg0)->x_position,
+                   ((struct127 *)arg0)->y_position,
+                   ((struct127 *)arg0)->z_position);
+    count = 140.0f / record->step;
+    index = (f32)(record->count - count - 1) * ((Game1D9F10Actor *)arg0)->nested->progress;
+    point[0] = record->points[index].position[0];
+    point[1] = record->points[index].position[1];
+    point[2] = record->points[index].position[2];
+    dist = (point[0] - ((struct127 *)arg0)->x_position) * (point[0] - ((struct127 *)arg0)->x_position) +
+           (point[1] - ((struct127 *)arg0)->y_position) * (point[1] - ((struct127 *)arg0)->y_position) +
+           (point[2] - ((struct127 *)arg0)->z_position) * (point[2] - ((struct127 *)arg0)->z_position);
     if (dist > 10000.0f) {
         return;
     }
-    (*(u8 **)((u8 *)arg0 + 0x31C))[0x98] = arg1;
-    *(s8 *)((u8 *)arg0 + 0x8A) = 0x12;
-    *(u8 **)(*(u8 **)((u8 *)arg0 + 0x31C) + 0x9C) = record;
-    *(void **)(record + 0x44) = arg0;
+    ((Game1D9F10Actor *)arg0)->nested->active_type = arg1;
+    ((struct127 *)arg0)->disable_jump = 0x12;
+    ((Game1D9F10Actor *)arg0)->nested->model = record;
+    record->rider = arg0;
 }
 
 void func_151AE264(void *arg0) {
     f32 temp_fv0;
-    void *temp_v0;
+    Game1D9F10Line *temp_v0;
 
-    temp_v0 = *(void **)(*(u8 **)((u8 *)arg0 + 0x31C) + 0x9C);
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x3C) * 0.89f;
-    *(f32 *)((u8 *)temp_v0 + 0x4C) = temp_fv0;
-    *(s8 *)((u8 *)temp_v0 + 0x50) = *(u16 *)((u8 *)arg0 + 0x76) >> 8;
-    *(u8 *)((u8 *)temp_v0 + 0x51) = *(u8 *)(*(u8 **)((u8 *)arg0 + 0x31C) + 0xAE);
-    *(s16 *)((u8 *)temp_v0 + 0x52) = 0x14;
-    *(s32 *)((u8 *)temp_v0 + 0x44) = 0;
-    *(s8 *)(*(u8 **)((u8 *)arg0 + 0x31C) + 0x98) = 0;
-    *(void **)(*(u8 **)((u8 *)arg0 + 0x31C) + 0x9C) = 0;
+    temp_v0 = ((Game1D9F10Actor *)arg0)->nested->model;
+    temp_fv0 = ((struct127 *)arg0)->xz_velocity * 0.89f;
+    temp_v0->field4C = temp_fv0;
+    temp_v0->unk_50 = ((struct127 *)arg0)->moveAngle >> 8;
+    temp_v0->unk_51 = ((Game1D9F10Actor *)arg0)->nested->frame;
+    temp_v0->field52 = 0x14;
+    temp_v0->rider = 0;
+    ((Game1D9F10Actor *)arg0)->nested->active_type = 0;
+    ((Game1D9F10Actor *)arg0)->nested->model = 0;
 }
 typedef struct {
     f32 field_0;
@@ -675,7 +661,7 @@ void func_151AE3A8(s32 arg0) {
     f32 progress;
     f32 fraction;
     Game1D9F10Actor *actor;
-    Game1D9F10MotionModel *model;
+    Game1D9F10Line *model;
     u8 angle;
     f32 cosine;
     f32 sine;
@@ -694,7 +680,7 @@ void func_151AE3A8(s32 arg0) {
     progress = state->progress;
     oldY = actor->y;
     oldZ = actor->z;
-    reserve = (s32)(140.0f / model->spacing);
+    reserve = (s32)(140.0f / model->step);
     {
         s32 frame;
         f32 first[3];
@@ -703,12 +689,12 @@ void func_151AE3A8(s32 arg0) {
         frame = (s32)((f32)(model->count - reserve - 1) * progress);
         state->frame = frame;
         fraction = (f32)(model->count - reserve - 1) * progress - (f32)frame;
-        first[0] = model->keys[frame].x;
-        first[1] = model->keys[frame].y;
-        first[2] = model->keys[frame].z;
-        next[0] = model->keys[frame + 1].x;
-        next[1] = model->keys[frame + 1].y;
-        next[2] = model->keys[frame + 1].z;
+        first[0] = model->points[frame].position[0];
+        first[1] = model->points[frame].position[1];
+        first[2] = model->points[frame].position[2];
+        next[0] = model->points[frame + 1].position[0];
+        next[1] = model->points[frame + 1].position[1];
+        next[2] = model->points[frame + 1].position[2];
         interpX = first[0] + (next[0] - first[0]) * fraction;
         interpY = first[1] + (next[1] - first[1]) * fraction;
         interpZ = first[2] + (next[2] - first[2]) * fraction;

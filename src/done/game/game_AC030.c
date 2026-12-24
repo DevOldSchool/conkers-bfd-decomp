@@ -210,48 +210,6 @@ void func_1507EEB8(u8 arg0, u8 *arg1) {
     arg1[0] = arg0;
 }
 
-void func_1507EEF4(void) {
-    u8 *temp_v1;
-    s32 temp_v0;
-
-    temp_v1 = (u8 *)D_800D154C->extension;
-    temp_v0 = *(u8 *)((u8 *)temp_v1 + 0x64);
-    temp_v1 += 0x58;
-    if (temp_v0 == 0) {
-        *(s8 *)((u8 *)temp_v1 + 0xC) = 1;
-        *(u8 *)((u8 *)temp_v1 + 0xD) = 0;
-        return;
-    }
-    if (temp_v0 == 1) {
-        func_150ADA20();
-        if ((s32) *(u8 *)((u8 *)temp_v1 + 0xD) >= 3) {
-            *(s8 *)((u8 *)temp_v1 + 0xC) = 2;
-            *(u8 *)((u8 *)temp_v1 + 0xD) = 0;
-            return;
-        }
-    } else {
-        if ((s32) *(u8 *)((u8 *)temp_v1 + 0xD) >= ((s32)(func_150ADA20() & 3) + 8)) {
-            *(s8 *)((u8 *)temp_v1 + 0xC) = 1;
-            *(u8 *)((u8 *)temp_v1 + 0xD) = 0U;
-        }
-    }
-}
-void func_1507EFA0(s32 arg0, u8 *arg1) {
-    s32 i;
-
-    for (i = 4; i >= 0; i--) {
-        if (arg0 == arg1[i]) {
-            arg1[i] = 0;
-            return;
-        }
-    }
-}
-void *func_1503195C(void *, s32, s32);
-u8 func_1515942C(void *, s16, s16, s16, s16, s16);
-s32 func_1507FFD8(void *);
-s32 func_1507F4C0(s32);
-void func_1507FF94(struct127 *);
-
 typedef struct GameAC030AnimationState {
     u8 mode;
     u8 pad1;
@@ -271,6 +229,47 @@ typedef struct GameAC030NestedState {
     u8 unk_68[0x10];
     u8 unk_78;
 } GameAC030NestedState;
+
+void func_1507EEF4(void) {
+    GameAC030AnimationState *state;
+    s32 mode;
+
+    state = &((GameAC030NestedState *)D_800D154C->extension)->animation;
+    mode = state->field_C;
+    if (mode == 0) {
+        state->field_C = 1;
+        state->field_D = 0;
+        return;
+    }
+    if (mode == 1) {
+        func_150ADA20();
+        if (state->field_D >= 3) {
+            state->field_C = 2;
+            state->field_D = 0;
+            return;
+        }
+    } else {
+        if (state->field_D >= (s32)(func_150ADA20() & 3) + 8) {
+            state->field_C = 1;
+            state->field_D = 0;
+        }
+    }
+}
+void func_1507EFA0(s32 arg0, u8 *arg1) {
+    s32 i;
+
+    for (i = 4; i >= 0; i--) {
+        if (arg0 == arg1[i]) {
+            arg1[i] = 0;
+            return;
+        }
+    }
+}
+void *func_1503195C(void *, s32, s32);
+u8 func_1515942C(void *, s16, s16, s16, s16, s16);
+s32 func_1507FFD8(void *);
+s32 func_1507F4C0(s32);
+void func_1507FF94(struct127 *);
 
 void func_1507EFD0(void) {
     GameAC030AnimationState *state;

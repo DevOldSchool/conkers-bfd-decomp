@@ -11,7 +11,7 @@
 typedef struct Game1D2480Effect {
     u8 pad_0[0x10];
     s32 field_10;
-    s8 field_14;
+    u8 field_14;            // row of D_8008F900
     u8 field_15;
     u8 field_16;
     u8 field_17;
@@ -28,7 +28,7 @@ Game1D2480Effect *func_151A4FD0(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     if (effect == 0) {
         return 0;
     }
-    effect->field_14 = (s8)arg0;
+    effect->field_14 = arg0;
     effect->field_10 = arg1;
     effect->field_15 = (s8)arg2;
     effect->field_16 = (s8)arg3;
@@ -75,10 +75,9 @@ void func_151A5070(Game1D2480Effect *arg0) {
     arg0->field_15 = (u8)var_v0;
 }
 typedef void (*Func151A5130Callback)(s32 arg0, void *arg1, s16 arg2, s32 arg3);
-extern void (*D_8008F900[])(s32 arg0, void *arg1, s16 arg2, s32 arg3);
 
-void func_151A5130(s32 arg0, void *arg1, s16 arg2, s32 arg3) {
-    D_8008F900[((u8 *) arg1)[0x14]](arg0, arg1, arg2, arg3);
+void func_151A5130(s32 arg0, Game1D2480Effect *arg1, s16 arg2, s32 arg3) {
+    D_8008F900[arg1->field_14](arg0, arg1, arg2, arg3);
 }
 
 typedef struct Game1D2480Command {

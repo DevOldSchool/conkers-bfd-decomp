@@ -69,20 +69,27 @@ typedef struct {
 } struct102;
 
 typedef struct {
-    u8  pad0[0x8];
+    u8  pad0[0x4];
+    s32 unk_4;
     s16 unk8;
     u8  padA[0x2];
     u8  unkC;
     u8  padD;
     u16 unkE;
-    u8  pad10[0x2];
+    u16 unk_10;  // angle, added to the heading while unk_46 is above 0; the writers store a signed swing
     /* 0x12 */ s16 aimYawOffset;  // the actor aims along facingAngle minus this; 65536 per turn, limited to +-0x2328
     u8  unk14;
     u8  pad15;
     u8  unk16;
-    u8  pad17;
+    u8  unk_17;
     s16 unk_18;
-    u8  pad1A[0xA];
+    u8  unk_1A;
+    u8  pad1B;
+    f32 unk_1C;  // rise per time step near the water surface, func_1504B0FC
+    u8  pad20;
+    u8  unk_21;
+    u8  pad22;
+    s8  unk_23;
     s16 unk24;
     u8  unk26;
     u8  unk27;
@@ -90,11 +97,13 @@ typedef struct {
     /* 0x2C */ f32 pullZ;  // z position the actor is moved towards while pullTicks runs
     /* 0x30 */ s8  pullTicks;  // while above 0 the actor covers a fifth of the way to pullX, pullZ each update; in 1/30 s, not while unk6B is set
     /* 0x31 */ u8  jumpStage;  // 0 when no hover can start, 1 after a jump, 2 after a running jump, 3 to 62 the time of the hover from a second A press, in 1/30 s
-    u8  pad32[0x4];
+    u16 unk_32;
+    u8  pad34[0x2];
     u8  unk36;
-    u8  pad37;
+    u8  unk_37;
     s32 unk38;
-    u8  pad3C[0x8];
+    u8  unk_3C;
+    u8  pad3D[0x7];
     s8  unk44;
     u8  pad45;
     s16 unk_46;
@@ -104,7 +113,8 @@ typedef struct {
     /* 0x4C */ u16 wantedHeading;  // direction the actor is asked to move in (stick, C buttons or computer), facingAngle without input; 65536 per turn
     u8  unk4E;
     u8  unk_4F;
-    u8  pad50[0x2];
+    s8  unk_50;
+    u8  pad51;
     /* 0x52 */ u8  strafeUpdates;  // set to 2 while C buttons are held, halved each update
     u8  pad53;
     /* 0x54 */ s8  noCollisionTicks;  // while above 0 the map collision check func_15044380 is skipped; in 1/30 s
@@ -113,21 +123,23 @@ typedef struct {
     u8  unk57;
     u8  unk58;   // used
     u8  unk59;   // used
-    u8  pad5A[0xC];
+    s16 unk_5A;
+    u8  pad5C[0xA];
     s16 unk66;
     u8  pad68[0x3];
     u8  unk6B;
     s16 unk_6C;
     s16 unk_6E;
     s16 unk_70;
-    u8  pad72[0x2];
+    u16 unk_72;  // counted down by func_1506045C
     u8  unk_74;
     /* 0x75 */ u8  availableAction;  // action the actor can start: number in the low 7 bits; with 0x80 zones neither replace nor clear it
     u8  pad76[0x2];
     /* 0x78 */ u8  currentAction;  // number of the action in progress, 0 for none; numbered as availableAction without 0x80, already 0 while the end animation plays
     u8  pad79;
     u8  unk_7A;
-    u8  pad7B[0x2];
+    u8  unk_7B;
+    u8  unk_7C;  // action used when availableAction is 0
     /* 0x7D */  u8  matrix_physics; //unk7D;
     u8  pad7E[0x2];
     s16 unk80;
@@ -149,11 +161,15 @@ typedef struct {
     /* 0x95 */ u8  climbZone;  // 0 for none, else index + 1 in D_800D3098; 0x80 when the climb stops at the top
     u8  pad96;
     /* 0x97 */ u8  climbFromTop;  // 1 while the actor gets onto climbZone from its top end
-    u8  pad98[0x10];
+    u8  pad98[0x4];
+    void *unk_9C;  // line that the actor holds, set by func_151AE0E4; NULL for none
+    u8  padA0[0x8];
     /* 0xA8 */ f32 unkA8;
     /* 0xAC */ u8  unkAC;
     /* 0xAD */ u8  unkAD;
-    u8  padAE[0x2E];
+    u8  padAE;
+    u8  unk_AF;
+    /* 0xB0 */ u8  unk_B0[0x2C];  // a Game1F1F60Hit starts here and ends at 0x114; func_15063628 and func_151D57F8 have func_15081690 fill it
     f32 unk_DC[3];  // position
     f32 unk_E8[3];  // direction
     u8  padF4[0x20];
@@ -191,8 +207,8 @@ typedef struct {
     f32 unk_18C;
     /* 0x190 */ s32 viewZoomAction;  // the action that viewZoomX was chosen for
     /* 0x194 */ u8  resetViewAngles;  // 1 makes the next first person view start from the actor's yaw
-    u8  unk195;
-    u8  pad196;
+    s8  unk195;  // counts down from 0x1E
+    s8  unk_196;  // index of the actor whose line met this one, set by func_150636A4
     /* 0x197 */ u8  firstPersonView;  // 0 off, 2 on
     u8  unk198;
     u8  pad199;
@@ -207,13 +223,15 @@ typedef struct {
     u8  unk1A9;
     /* 0x1AA */ s16 attackCount;  // attacks counted for the accuracy percentage: shots, grenade throws, starts of action 0x15, about one per second of flame, and amounts added by scripts; hits are divided by it, and it breaks score ties (fewer is better); kept across a respawn
     u8  unk_1AC;
-    u8  pad1AD[0x2];
+    u8  pad1AD;
+    s8  unk_1AE;
     s8  unk_1AF;
     s8  unk_1B0;
     u8  unk_1B1;
-    u8  pad1B2;
+    u8  unk_1B2;
     /* 0x1B3 */ u8  strafing;  // 1 when the C buttons moved the actor in this update
-    u8  pad1B4[0x4];
+    u8  unk_1B4;  // requests for func_150636F0, one bit each
+    u8  pad1B5[0x3];
     /* 0x1B8 */ f32 turretPitch;  // degrees relative to the vehicle, -20 to 80, positive is up
     /* 0x1BC */ f32 turretYaw;  // degrees relative to the vehicle, 0 to 360
 } struct126;
@@ -263,21 +281,40 @@ typedef struct {
 } struct17;
 
 typedef struct {
-    u8  pad0[0x4];
+    /* 0x0 */ void (*unk_0)(void);  // entry of D_8008630C
     /* 0x4 */ u16 animationId;  // low 15 bits; 0x8000 stops on the last frame instead of looping
-    u8  pad6[0x2];
+    /* 0x6 */ u16 previousAnimationId;  // animationId of the animation being blended out
     /* 0x8 */ f32 animationTime;  // in animation frames, 30 per second at speed 1; below duration when looping, up to duration - 1 when it stops at the end
     /* 0xC */ f32 previousAnimationTime;  // animationTime of the animation being blended out; does not advance
     /* 0x10 */ f32 animationSpeed;  // 1 is 30 animation frames per second, or half a frame per game tick; negative plays backwards
-    u8  pad14[0x4];
+    f32 unk_14;  // animationSpeed of the animation being blended out
     /* 0x18 */ f32 duration;  // in animation frames, 30 per second at speed 1
-    u8  pad1C[0x1D];
-    s8  unk_39;
+    f32 unk_1C;  // duration of the animation being blended out
+    f32 unk_20;
+    f32 unk_24;  // unk_20 of the animation being blended out
+    s32 unk_28;  // 0 when no animation is loaded
+    s32 unk_2C;  // unk_28 of the animation being blended out
+    s32 unk_30;
+    s32 unk_34;
+    s8  unk_38;
+    s8  unk_39;  // unk_38 of the animation being blended out
     /* 0x3A */ s16 blendStep;  // taken from blendRemaining per game tick (1/60 s)
     /* 0x3C */ s16 blendRemaining;  // share of the old animation in 1024ths, counted down from 0x3FF or less; above 0 while blending
-    u8  pad3E[0x7];
+    u8  pad3E[0x2];
+    /* 0x40 */ u8  unk_40;  // the loaded animation starts here, 0x1D0 bytes
+    u8  unk_41;
+    u8  pad42;
+    u8  unk_43;  // duration, 0xFF for the values in func_1505E0C4
+    u8  pad44;
     /* 0x45 */ u8  frameStride;  // bytes per stored frame, 0 when the animation has no frames; a new attached model starts with 1
-    u8  pad46[0x1CF];
+    u8  pad46;
+    u8  unk_47;  // flags
+    u8  pad48[0x3];
+    u8  unk_4B;  // animationEndTurn of the actor when unk_47 has 0x20
+    u8  pad4C[0x1C4];
+    /* 0x210 */ u8  unk_210;  // the animation being blended out starts here, 0x1D0 bytes
+    u8  unk_211;
+    u8  pad212[0x3];
     /* 0x215 */ u8  previousFrameStride;  // the same for the animation being blended out
     u8  pad216[0x1CA];
 } struct197; // size: 0x3E0
@@ -309,13 +346,8 @@ struct struct127 {
     /* 0x8 */ u8  targetOpacity;  // value opacity moves to
     /* 0x9 */ u8  opacityStep;  // change of opacity per update
     /* 0xA */ u8  fadeMode;  // 0 when no fade runs; 5 and 6 remove the actor at the end; a lower request cannot replace a higher one
-    u8  unkB;
-    u8  unkC;
-    u8  unkD;
-    union {
-      s16 h;
-      u8  ub[2];
-    } unkE;
+    u8  unkB[4];  // opacity in each view, multiplied by opacity in func_1506196C
+    u8  unkF;  // one bit per view: 0 to 3 fades out, 4 to 7 the next change applies at once
     /* 0x10 */ u16 drawDistance;  // in a view farther away than this the actor fades out; 0 for no limit
     u16 unk12;
     /* 0x14 */  f32 x_position;
@@ -337,7 +369,7 @@ struct struct127 {
     /* 0x4C */  f32 animation_speed;
     u32 pad50;
     f32 unk_54;
-    u32 pad58;
+    u8  *unk_58;  // bank 02 address of the model's animations, kept by func_150837D4; NULL to look it up
     /* 0x5C */ u32 parentJoint;  // joint matrix of the parent that this actor follows
     /* 0x60 */ s16 spriteFrame;  // texture frame of a sprite actor, 8.8 fixed point
     /* 0x62 */ s16 spriteFrameStep;  // added to spriteFrame each update
@@ -494,17 +526,7 @@ struct struct127 {
     /* 0x180 */ f32 groundY;  // height of the ground below the actor, -10000 if none
     /* 0x184 */ u32 groundMaterial;  // material word of the ground triangle; the low five bits are the type
     /* 0x188 */ void *groundTriangle;  // collision triangle below the actor; NULL when its corners were copied to unk18C, as func_1510E950 always does for actors
-    f32 unk18C; // used
-    u32 pad190;
-    u8  pad194;
-    u8  unk195;
-    u8  pad196;
-    u8  unk197;
-    u8  unk198;
-    u8  pad199;
-    u8  pad19A;
-    u8  pad19B;
-    u8  pad19C[0x2];
+    /* 0x18C */ s16 unk18C[3][3];  // corners of the ground triangle: x, y, z each
     /* 0x19E */ u16 groundTriangleIndex;  // index of the ground triangle in the level's list, or in the list of the model stood on for layer 3
     u16 unk_1A0;
     /* 0x1A2 */ u16 groundLayer;  // collision layer the ground was found on, 0 to 3
@@ -520,8 +542,10 @@ struct struct127 {
     s16 unk_1B6;
     s8  unk_1B8[3];
     u8  pad1BB;
-    u32 pad1BC;
-    u32 pad1C0;
+    s16 unk_1BC;  // position of a joint plus an offset along it, or of the actor when it is not drawn; x, y, z from func_15060BE0
+    s16 unk_1BE;
+    s16 unk_1C0;
+    u8  pad1C2[0x2];
     s32 unk_1C4;
     /* 0x1C8 */ u8  representationIndex;  // last applied entry of representationModels; 0 at spawn
     /* 0x1C9 */ u8  representationOverride;  // 0 for automatic, else entry + 1; 0xFF asks for a reset
@@ -532,8 +556,8 @@ struct struct127 {
     /* 0x1D1 */ s8  aimPitch;  // 200/65536 turn per unit, positive is down
     u16 pad1D2;
     /* 0x1D4 */ struct255 *jointMatrices;  // one 4x4 matrix per joint, NULL while not drawn
-    u32 pad1D8;
-    u8  pad1DC;
+    struct255 *unk_1D8;  // copy of jointMatrices that func_1502F948 makes, as many matrices
+    u8  unk_1DC;  // 0xFF at the start
     /* 0x1DD */ u8  ambientColor[3];  // red, green, blue; ambient light of the last draw, smoothed over time
     u8  unk_1E0[3];
     u8  pad1E3;
@@ -631,7 +655,9 @@ struct struct127 {
     u8  unk_25B;
     s32 unk25C;
     /* 0x260 */ void *morphBlend;  // blend between two vertex sets of the model: amount, rate and the two set numbers, 12 bytes; NULL for most models
-    u8  pad264[0xC];
+    void *unk_264;  // world vertices of the actor's collision triangles, NULL for none; func_1502F948 copies the joint matrices only when there are some
+    void *unk_268;  // freed with unk_264 by func_15060F28
+    void *unk_26C;  // freed with unk_264 by func_15060F28
     /* 0x270 */ f32 scaledRadius;  // model radius times xz_scale
     /* 0x274 */ u8  platformIndexPlusOne;  // actor this one stands on, 0 if none
     /* 0x275 */ u8  touchedIndexPlusOne;  // last actor whose triangles the collision check met, 0 if none
@@ -669,7 +695,7 @@ struct struct127 {
     u8  unk2FB;
     /* 0x2FC */ u8  forcedHiddenViews;  // one bit per view, added to hiddenViews when the actor is drawn
     /* 0x2FD */ u8  snapUpdates;  // updates left in which fades and lights jump to their goal; 2 for a new actor
-    u8  pad2FE;
+    u8  unk_2FE;  // 1 once func_1502CCFC has drawn the actor
     /* 0x2FF */ u8  hasUpdated;  // 0 until the first update; while it is 0 animations start without a blend
     /* 0x300 */ u8  moved;  // 1 if the last update changed the position
     /* 0x301 */ u8  lightCounts[0x3];  // [0] most lights the buffers hold, [1] lights of the last draw without the ambient one (bit 7: the shared D_800DCD40 is one of them)
@@ -841,7 +867,8 @@ struct struct108 {
     /* 0x624 */ u8  pad624[0x4];
     /* 0x628 */ s32 unk_628;
     /* 0x62C */ f32 unk_62C;
-    /* 0x630 */ u8  pad630[0x10];
+    /* 0x630 */ f32 unk_630;  // velocity of yaw while func_15122170 turns the camera
+    /* 0x634 */ u8  pad634[0xC];
     /* 0x640 */ s32 unk_640;
     /* 0x644 */ s32 floorTriangle;  // collision triangle below the camera; always 0, as func_1510E950 clears it when the corners go to floorVertices
     /* 0x648 */ s32 floorVertices;  // the 3 corners of floorTriangle, 9 s16; this is the first word
@@ -859,7 +886,8 @@ struct struct108 {
     /* 0x698 */ s32 unk698;
     /* 0x69C */ u8  pad69C[0x14];
     /* 0x6B0 */ s32 unk6B0;
-    /* 0x6B4 */ u8  pad6B4[0x14];
+    /* 0x6B4 */ u8  pad6B4[0x10];
+    /* 0x6C4 */ f32 unk_6C4;
     /* 0x6C8 */ s32 zoneCommandApplied;  // 1 while the settings of a zone are in force; sub-types 0xB, 0xD and 0xF do not set it
     /* 0x6CC */ s16 zoneCommandReceived;  // set each frame a zone command comes, else 0
     /* 0x6CE */ u8  pad6CE[0x22];
@@ -1001,7 +1029,13 @@ struct struct108 {
     /* 0x944 */ f32 keepOutZ;
     /* 0x948 */ u8  keepOutActive;  // set by a zone, cleared after each use
     /* 0x949 */ s8  unk_949;
-    /* 0x94A */ u8  pad94A[0x1A];
+    /* 0x94A */ u8  pad94A[0x2];
+    /* 0x94C */ f32 unk_94C;  // width that unk_95C moves to
+    /* 0x950 */ f32 unk_950;  // height that unk_960 moves to
+    /* 0x954 */ f32 unk_954;  // velocity of unk_95C
+    /* 0x958 */ f32 unk_958;  // velocity of unk_960
+    /* 0x95C */ f32 unk_95C;  // width of the box that func_1507C3E0 returns
+    /* 0x960 */ f32 unk_960;  // its height
     /* 0x964 */ f32 easedFollowRate;  // followRate while it changes slowly
     /* 0x968 */ f32 easedFollowResponse;  // followResponse while it changes slowly
     /* 0x96C */ f32 yawFollowRate;  // rate of the smoothing of yaw while D_800BE616 is not 0

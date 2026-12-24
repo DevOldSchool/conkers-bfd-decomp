@@ -39,14 +39,6 @@ typedef struct Game127060State {
     f32 field5C;
 } Game127060State;
 
-typedef struct Game127060Transform {
-    f32 field0;
-    f32 field4;
-    f32 field8;
-    f32 fieldC;
-    f32 field10;
-} Game127060Transform;
-
 void *func_10022EC0(void *, const void *, u32);
 typedef struct Game127060Event {
     u8 type;
@@ -783,17 +775,17 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 arg2) {
 }
 
 s32 func_150FB188(Game127060State *arg0) {
-    Game127060Transform transform;
+    Game1844C0Transform transform;
 
     arg0->field5C = 0.0f;
     arg0->field54 = -95.0f;
     arg0->field58 = -80.0f;
-    transform.field0 = 0.0f;
-    transform.field4 = 0.0f;
-    transform.field8 = 0.0f;
-    transform.fieldC = 0.3f;
-    transform.field10 = 0.3f;
-    func_15157DEC((u8 *)arg0, (u8 *)&transform);
+    transform.angles.x = 0.0f;
+    transform.angles.y = 0.0f;
+    transform.angles.z = 0.0f;
+    transform.scale = 0.3f;
+    transform.scaleY = 0.3f;
+    func_15157DEC((AnimatedModelEffect *)arg0, &transform);
     return 1;
 }
 

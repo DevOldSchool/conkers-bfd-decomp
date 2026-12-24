@@ -64,20 +64,20 @@ That JSON is the round-43 snapshot: it predates the later rulings and still list
 
 Every function below is guarded by SHA-1 in one of the three families.
 
-- `func_1503D660` (`0x1503D660`, `src/done/game/game_6A3D0.c:250`) loads a
+- `func_1503D660` (`0x1503D660`, `src/done/game/game_6A3D0.c:232`) loads a
   bank-`0F` entry, relocates header words 0, 1 and 2 when nonzero and stores
-  the route base (`+16`) in `D_800D1588`. `func_1503D45C` (`:174`) relocates
+  the route base (`+16`) in `D_800D1588`. `func_1503D45C` (`:156`) relocates
   eight-byte behavior-map records until a zero pointer. `func_1503D484`
-  (`:192`) walks eight-byte routes to descriptor 999 and relocates every
+  (`:174`) walks eight-byte routes to descriptor 999 and relocates every
   nonzero event pointer.
-- `func_1505E0C4` (`src/done/game/game_83300.c:3515`) copies a route's event
+- `func_1505E0C4` (`src/done/game/game_83300.c:3500`) copies a route's event
   pointer to the actor. `func_1506AD30` (`0x1506AD30`,
   `src/done/game/game_981E0.c:41`) indexes twelve-byte records from that pointer:
   float time at `+0`, id byte at `+7`, parameter word at `+8`. It handles a
   record only while its time is below `900.0`, calls `D_800863FC[id]` only for
   a nonzero id, and stops at the first record whose time exceeds the requested
   time. The stored terminator is time `999.0` with zero id and parameter.
-- `func_1507BC14` (`0x1507BC14`, `src/done/game/game_A28B0.c:2391`) is the behavior
+- `func_1507BC14` (`0x1507BC14`, `src/done/game/game_A28B0.c:2383`) is the behavior
   interpreter: a byte `>= 0xF7` is a one-byte marker (`command++`); any other
   byte is an opcode followed by four parameter bytes, dispatched through
   `D_80086730`, then `command += 5`. `func_15075400` (`0x15075400`, `:31`)
@@ -94,11 +94,11 @@ Every function below is guarded by SHA-1 in one of the three families.
   requested key it searches the built-in table `D_80086A88`. An absent map
   (header word 0) and a present map whose first record is the zero sentinel
   are therefore different native states.
-- `func_1505E7CC` (`src/done/game/game_83300.c:3718`) and `func_1505959C` (`:1487`)
+- `func_1505E7CC` (`src/done/game/game_83300.c:3703`) and `func_1505959C` (`:1475`)
   read the action table through header words 2 and 3.
 - Collision records are reached only through `func_1505C1A4`
-  (`src/done/game/game_83300.c:2697`), called by `func_1505D024` (`:3100`) and
-  `func_1505C7D8`, which pass the table to `func_1505B9C4` (`:2492`) and
+  (`src/done/game/game_83300.c:2683`), called by `func_1505D024` (`:3086`) and
+  `func_1505C7D8`, which pass the table to `func_1505B9C4` (`:2478`) and
   `func_1505C1E4`.
 
 | Function | Size | SHA-1 | Guarded by |

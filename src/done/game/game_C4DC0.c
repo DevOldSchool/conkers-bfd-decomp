@@ -136,7 +136,7 @@ void func_1505959C(void *, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
-void func_1506160C(u8 *, u8, u8, u8, u8);
+void func_1506160C(struct127 *, u8, u8, u8, u8);
 void func_15063254(void *, s32, s32, f32);
 void func_15063404(void *);
 void func_150634E4(void *);
@@ -549,7 +549,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         if (other != NULL) {
             switch (arg2[3]) {
             case 0:
-                func_15062BDC((u8 *)actor, arg2[4] * (1.0f / 65536.0f), arg2[5] * (1.0f / 65536.0f));
+                func_15062BDC(actor, arg2[4] * (1.0f / 65536.0f), arg2[5] * (1.0f / 65536.0f));
                 break;
             case 1:
                 func_1505E650(other, (u16)arg2[4], arg2[5] * (1.0f / 65536.0f), arg2[6] * (1.0f / 65536.0f), 0.0f, 0.0f, 0);
@@ -628,7 +628,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         f32 scale;
 
         scale = arg2[2] * (1.0f / 65536.0f);
-        func_15062BDC((u8 *)actor, scale, scale);
+        func_15062BDC(actor, scale, scale);
     }
         break;
     case 0x3B:
@@ -781,7 +781,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             index = 2;
             value = arg2[3];
         }
-        func_1506160C((u8 *)actor, index, kind, value, 0);
+        func_1506160C(actor, index, kind, value, 0);
     }
         break;
     case 0x57:

@@ -296,19 +296,19 @@ void *func_150D2D6C(GameFFBA0Beam *arg0, s16 arg1) {
 f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
 
-s32 func_150D317C(u8 *arg0) {
-    u8 *temp_s0;
+s32 func_150D317C(BeamEffect *arg0) {
+    GameFFBA0Spark *temp_s0;
 
-    *(f32 *)(arg0 + 0x128) += *(f32 *)(arg0 + 0x130) * D_800BE9A4;
-    *(f32 *)(arg0 + 0x12C) += *(f32 *)(arg0 + 0x134) * D_800BE9A4;
-    temp_s0 = (void *)(arg0 + 0x110);
-    *(f32 *)((u8 *)temp_s0 + 0x18) = func_15144B68(*(f32 *)((u8 *)arg0 + 0x128));
-    *(f32 *)((u8 *)temp_s0 + 0x1C) = func_15144B68(*(f32 *)((u8 *)temp_s0 + 0x1C));
-    *(f32 *)temp_s0 = *(f32 *)(temp_s0 + 8) + *(f32 *)(temp_s0 + 0x10) * func_15047D60(*(f32 *)(temp_s0 + 0x18));
-    *(f32 *)((u8 *)temp_s0 + 4) = *(f32 *)(temp_s0 + 0xC) + *(f32 *)(temp_s0 + 0x14) * func_15047D60(*(f32 *)(temp_s0 + 0x1C));
-    *(f32 *)((u8 *)temp_s0 + 0x28) = (f32) (*(f32 *)((u8 *)temp_s0 + 0x28) - D_800BE9A4);
-    *(s8 *)((u8 *)arg0 + 0x5C) = (s8) (u32) (*(f32 *)((u8 *)temp_s0 + 0x28) * *(f32 *)((u8 *)temp_s0 + 0x2C));
-    if (*(f32 *)((u8 *)temp_s0 + 0x28) > 0.0f) {
+    ((GameFFBA0Spark *)(arg0 + 1))->field18 += ((GameFFBA0Spark *)(arg0 + 1))->field20 * D_800BE9A4;
+    ((GameFFBA0Spark *)(arg0 + 1))->field1C += ((GameFFBA0Spark *)(arg0 + 1))->field24 * D_800BE9A4;
+    temp_s0 = (GameFFBA0Spark *)(arg0 + 1);
+    temp_s0->field18 = func_15144B68(((GameFFBA0Spark *)(arg0 + 1))->field18);
+    temp_s0->field1C = func_15144B68(temp_s0->field1C);
+    temp_s0->field0 = temp_s0->field8 + temp_s0->field10 * func_15047D60(temp_s0->field18);
+    temp_s0->field4 = temp_s0->fieldC + temp_s0->field14 * func_15047D60(temp_s0->field1C);
+    temp_s0->field28 = (f32) (temp_s0->field28 - D_800BE9A4);
+    arg0->alpha = (s8) (u32) (temp_s0->field2C * temp_s0->field28);
+    if (temp_s0->field28 > 0.0f) {
         return 1;
     }
     return 0;

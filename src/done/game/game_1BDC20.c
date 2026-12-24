@@ -19,42 +19,6 @@ void func_100226F0(void *, s32);
 void func_15191B8C(void *, u8);
 u8 func_151D8E20(void);
 
-void *func_15190770(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
-    void *result;
-    struct {
-        void *field_0;
-        u8 field_4;
-    } data;
-
-    data.field_0 = *(void **)arg0;
-    data.field_4 = *(u8 *)((u8 *)*(void **)arg0 + 0x3B);
-    func_15191B8C(&data, 0xE);
-    result = func_15167A68(0x20, arg3, arg1 + 0x300, 1, arg2, 1);
-    if (result == 0) {
-        return 0;
-    }
-    func_10022EC0((u8 *)result + 0x10, arg0, 0xC);
-    *(void **)((u8 *)result + 0x24) = (u8 *)result + 0x30;
-    *(void **)((u8 *)result + 0x28) = (u8 *)result + 0x300;
-    *(s32 *)((u8 *)result + 0x20) = 0;
-    *(f32 *)((u8 *)result + 0x1C) = 0.0f;
-    func_100226F0((u8 *)result + 0x30, 0x2D0);
-    *(u8 *)((u8 *)result + 0x2C) = func_151D8E20();
-    return result;
-}
-struct Game1BDC20Owner;
-void func_15191400(struct Game1BDC20Owner *);
-
-void func_15190840(void *arg0) {
-    func_15191400(arg0);
-    func_15169804(arg0);
-}
-
-void func_1519086C(void *arg0) {
-    func_15191400(arg0);
-    func_15169824(arg0);
-}
-
 typedef struct Game1BDC20Contact {
     f32 groundY;
     u8 unk_4[0x19];
@@ -128,6 +92,41 @@ typedef struct Game1BDC20Owner {
     void *unk_28;
     u8 owner;
 } Game1BDC20Owner;
+
+void *func_15190770(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
+    Game1BDC20Owner *result;
+    struct {
+        void *field_0;
+        u8 field_4;
+    } data;
+
+    data.field_0 = ((Game1BDC20Spawn *)arg0)->actor;
+    data.field_4 = ((Game1BDC20Spawn *)arg0)->actor->unique_id;
+    func_15191B8C(&data, 0xE);
+    result = func_15167A68(0x20, arg3, arg1 + 0x300, 1, arg2, 1);
+    if (result == 0) {
+        return 0;
+    }
+    func_10022EC0(&result->spawn, arg0, 0xC);
+    result->slots = (Game1BDC20Slot *)(result + 1);
+    result->unk_28 = (Game1BDC20Slot *)(result + 1) + 0x3C;
+    result->count = 0;
+    result->accum = 0.0f;
+    func_100226F0(result + 1, 0x2D0);
+    result->owner = func_151D8E20();
+    return result;
+}
+void func_15191400(Game1BDC20Owner *);
+
+void func_15190840(void *arg0) {
+    func_15191400(arg0);
+    func_15169804(arg0);
+}
+
+void func_1519086C(void *arg0) {
+    func_15191400(arg0);
+    func_15169824(arg0);
+}
 
 typedef struct Game1BDC20Packet {
     s8 kind;
@@ -353,8 +352,8 @@ f32 func_15047D60(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void *func_1519108C(u8 *arg0, s16 arg1) {
-    void *vertices;
+void *func_1519108C(BeamEffect *arg0, s16 arg1) {
+    Vtx_t *vertices;
     void *base;
     f32 cosine;
     f32 sine;
@@ -368,49 +367,49 @@ void *func_1519108C(u8 *arg0, s16 arg1) {
     f32 angle;
     u8 fresh;
 
-    func_151D5D60(arg0 + 0x100, arg1, 0x40, &vertices, &fresh);
+    func_151D5D60(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
     base = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            func_10022EC0(((void **)(arg0 + 0x100))[arg1], arg0 + 0xC0, 0x40U);
-            func_10022EC0(((u8 **)(arg0 + 0x100))[arg1] + 0x40, arg0 + 0xC0, 0x40U);
+            func_10022EC0(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40U);
+            func_10022EC0((Vtx_t *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40U);
         }
     } else {
         return 0;
     }
     sign = -1.0f;
-    x = (D_800DD1E8[arg1] * (*(f32 *)(arg0 + 0x40) - *(f32 *)(arg0 + 0x34)) -
-         (*(f32 *)(arg0 + 0x48) - *(f32 *)(arg0 + 0x3C)) * D_800DD1D8[arg1]) * D_800BE9A8;
+    x = (D_800DD1E8[arg1] * (arg0->unk_40.x - arg0->position.x) -
+         (arg0->unk_40.z - arg0->position.z) * D_800DD1D8[arg1]) * D_800BE9A8;
     if (x < 0.0f) {
         sign = 1.0f;
         x = -x;
     }
-    angle = *(f32 *)(arg0 + 0x12C) * sqrtf(x);
+    angle = ((Game1BDC20Motion *)(arg0 + 1))->dragB * sqrtf(x);
     if (1.5707964f < angle) angle = 1.5707964f;
     angle *= sign;
     sine = func_15047D60(angle);
     cosine = func_15047C00(angle);
-    widthCos = *(f32 *)(arg0 + 0x2C) * cosine;
-    widthSin = *(f32 *)(arg0 + 0x2C) * sine;
-    heightCos = *(f32 *)(arg0 + 0x30) * cosine;
-    heightSin = *(f32 *)(arg0 + 0x30) * sine;
+    widthCos = arg0->width * cosine;
+    widthSin = arg0->width * sine;
+    heightCos = arg0->height * cosine;
+    heightSin = arg0->height * sine;
     neg = -widthCos;
-    *(s16 *)vertices = (s32)(*(f32 *)(arg0 + 0x34) + D_800DD1E8[arg1] * neg);
-    *(s16 *)((u8 *)vertices + 2) = (s32)(*(f32 *)(arg0 + 0x38) + widthSin);
-    *(s16 *)((u8 *)vertices + 4) = (s32)(*(f32 *)(arg0 + 0x3C) - D_800DD1D8[arg1] * neg);
-    *(s16 *)((u8 *)vertices + 6) = 0;
-    *(s16 *)((u8 *)vertices + 0x10) = (s32)(*(f32 *)(arg0 + 0x34) + D_800DD1E8[arg1] * widthCos);
-    *(s16 *)((u8 *)vertices + 0x12) = (s32)(*(f32 *)(arg0 + 0x38) - widthSin);
-    *(s16 *)((u8 *)vertices + 0x14) = (s32)(*(f32 *)(arg0 + 0x3C) - D_800DD1D8[arg1] * widthCos);
-    *(s16 *)((u8 *)vertices + 0x16) = 0;
-    *(s16 *)((u8 *)vertices + 0x20) = (s32)(*(f32 *)(arg0 + 0x34) + D_800DD1E8[arg1] * (widthCos - heightSin));
-    *(s16 *)((u8 *)vertices + 0x22) = (s32)(*(f32 *)(arg0 + 0x38) - widthSin - heightCos);
-    *(s16 *)((u8 *)vertices + 0x24) = (s32)(*(f32 *)(arg0 + 0x3C) - D_800DD1D8[arg1] * (widthCos - heightSin));
-    *(s16 *)((u8 *)vertices + 0x26) = 0;
-    *(s16 *)((u8 *)vertices + 0x30) = (s32)(*(f32 *)(arg0 + 0x34) + D_800DD1E8[arg1] * -(widthCos + heightSin));
-    *(s16 *)((u8 *)vertices + 0x32) = (s32)(*(f32 *)(arg0 + 0x38) + widthSin - heightCos);
-    *(s16 *)((u8 *)vertices + 0x34) = (s32)(*(f32 *)(arg0 + 0x3C) - D_800DD1D8[arg1] * -(widthCos + heightSin));
-    *(s16 *)((u8 *)vertices + 0x36) = 0;
+    vertices[0].ob[0] = (s32)(arg0->position.x + D_800DD1E8[arg1] * neg);
+    vertices[0].ob[1] = (s32)(arg0->position.y + widthSin);
+    vertices[0].ob[2] = (s32)(arg0->position.z - D_800DD1D8[arg1] * neg);
+    vertices[0].flag = 0;
+    vertices[1].ob[0] = (s32)(arg0->position.x + D_800DD1E8[arg1] * widthCos);
+    vertices[1].ob[1] = (s32)(arg0->position.y - widthSin);
+    vertices[1].ob[2] = (s32)(arg0->position.z - D_800DD1D8[arg1] * widthCos);
+    vertices[1].flag = 0;
+    vertices[2].ob[0] = (s32)(arg0->position.x + D_800DD1E8[arg1] * (widthCos - heightSin));
+    vertices[2].ob[1] = (s32)(arg0->position.y - widthSin - heightCos);
+    vertices[2].ob[2] = (s32)(arg0->position.z - D_800DD1D8[arg1] * (widthCos - heightSin));
+    vertices[2].flag = 0;
+    vertices[3].ob[0] = (s32)(arg0->position.x + D_800DD1E8[arg1] * -(widthCos + heightSin));
+    vertices[3].ob[1] = (s32)(arg0->position.y + widthSin - heightCos);
+    vertices[3].ob[2] = (s32)(arg0->position.z - D_800DD1D8[arg1] * -(widthCos + heightSin));
+    vertices[3].flag = 0;
     return base;
 }
 
@@ -545,28 +544,28 @@ void func_15169850(void *, u8, s32 *, u8 *, void *);
 
 void func_15191980(void *arg0, void *arg1, u8 arg2) {
     if (arg2 == 0xD) {
-        if (*(s32 *)((u8 *)arg0 + 0x10) == *(s32 *)arg1) {
+        if (((EffectEvent *)arg1)->subject.address == (s32)((Game1BDC20Owner *)arg0)->spawn.actor) {
             goto hit2;
         }
-        if (*((u8 *)arg0 + 0x14) != ((u8 *)arg1)[4]) {
+        if (((EffectEvent *)arg1)->unk_04.key != ((Game1BDC20Owner *)arg0)->spawn.id) {
             goto skip;
         }
     hit2:
-        *((u8 *)arg0 + 0x18) |= 1;
-        *(s16 *)((u8 *)arg0 + 0x16) = 0x64;
+        ((Game1BDC20Owner *)arg0)->spawn.flags |= 1;
+        ((Game1BDC20Owner *)arg0)->spawn.life = 0x64;
     skip:;
     } else if ((arg2 == 0xC) || (arg2 == 0x50) || (arg2 == 0xE)) {
-        if (*(s32 *)((u8 *)arg0 + 0x10) == *(s32 *)arg1) {
+        if (((EffectEvent *)arg1)->subject.address == (s32)((Game1BDC20Owner *)arg0)->spawn.actor) {
             goto hit;
         }
-        if (*((u8 *)arg0 + 0x14) == ((u8 *)arg1)[4]) {
+        if (((EffectEvent *)arg1)->unk_04.key == ((Game1BDC20Owner *)arg0)->spawn.id) {
         hit:
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x4E) {
         func_1516972C(arg0);
     } else {
-        func_15169850(arg1, arg2, (s32 *)((u8 *)arg0 + 0x10), (u8 *)arg0 + 0x14, arg0);
+        func_15169850(arg1, arg2, (s32 *)&((Game1BDC20Owner *)arg0)->spawn, &((Game1BDC20Owner *)arg0)->spawn.id, arg0);
     }
 }
 void func_15191A84(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {

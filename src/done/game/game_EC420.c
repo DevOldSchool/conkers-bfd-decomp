@@ -57,47 +57,48 @@ void func_150BEF7C(s32 arg0) {
 }
 
 s32 func_150BF0F4(void *arg0) {
+    Game19A8B0Motion *motion = arg0;
     s32 var_v1;
     s32 var_v0;
 
-    var_v0 = *(u8 *)((u8 *)arg0 + 0x1F);
-    var_v1 = *(u8 *)((u8 *)arg0 + 0x26);
-    if (*(u8 *)((u8 *)arg0 + 0x24) != 0) {
+    var_v0 = motion->alpha;
+    var_v1 = (u8)motion->velocityXHigh;
+    if (motion->active != 0) {
         if (var_v0 != var_v1) {
-            var_v0 += D_800BE9E4 * *(u8 *)((u8 *)arg0 + 0x27);
+            var_v0 += D_800BE9E4 * motion->velocityXLow;
             if ((s32) var_v1 < (s32) var_v0) {
                 var_v0 = var_v1;
             }
-            *(u8 *)((u8 *)arg0 + 0x1F) = var_v0;
+            motion->alpha = var_v0;
         }
     } else if (var_v0 != 0) {
-        var_v0 -= D_800BE9E4 * *(u8 *)((u8 *)arg0 + 0x2F);
+        var_v0 -= D_800BE9E4 * motion->unk_2F;
         if ((s32) var_v0 < 0) {
             var_v0 = 0;
         }
-        *(u8 *)((u8 *)arg0 + 0x1F) = var_v0;
+        motion->alpha = var_v0;
     }
-    if ((*(u8 *)((u8 *)arg0 + 0x24) == 0) && (var_v0 == 0)) {
+    if ((motion->active == 0) && (var_v0 == 0)) {
         return 1;
     }
-    var_v0 = *(s8 *)((u8 *)arg0 + 0x2D);
+    var_v0 = (s8)motion->sizeLow;
     var_v0 *= D_800BE9E4;
-    *(s16 *)((u8 *)arg0 + 0x14) += var_v0;
-    var_v1 = *(s16 *)((u8 *)arg0 + 0x14);
-    var_v0 = *(s8 *)((u8 *)arg0 + 0x2E);
+    motion->scaleX += var_v0;
+    var_v1 = motion->scaleX;
+    var_v0 = motion->unk_2E;
     var_v0 *= D_800BE9E4;
-    *(s16 *)((u8 *)arg0 + 0x16) += var_v0;
+    motion->scaleY += var_v0;
     if ((var_v1 <= 0) || (var_v1 <= 0)) {
-        *(s16 *)((u8 *)arg0 + 0x16) = 0;
-        *(s16 *)((u8 *)arg0 + 0x14) = (s16) *(s16 *)((u8 *)arg0 + 0x16);
+        motion->scaleY = 0;
+        motion->scaleX = motion->scaleY;
         return 1;
     }
-    var_v1 = *(u8 *)((u8 *)arg0 + 0x2C);
+    var_v1 = motion->sizeHigh;
     var_v1 += D_800BE9E4;
     if (var_v1 >= 0x80) {
         var_v1 = 0x7F;
     }
-    *(u8 *)((u8 *)arg0 + 0x2C) = (u8) var_v1;
+    motion->sizeHigh = (u8) var_v1;
     return 0;
 }
 typedef struct {
@@ -780,29 +781,29 @@ typedef struct GameEC420CollisionPacket {
 f32 func_150ADA68(void);
 s32 func_15133B98(ModelEffect *, f32, f32, f32, f32, s32);
 
-s32 func_150C0648(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
+s32 func_150C0648(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     s32 enabled;
 
-    if (func_150ADA68() < *(f32 *)((u8 *)arg0 + 0x170)) {
+    if (func_150ADA68() < *(f32 *)(arg0 + 1)) {
         {
             GameEC420CollisionPacket packet;
 
             packet.head = D_800A010C;
-            packet.arg2 = *(u16 *)((u8 *)arg0 + 0x66);
+            packet.arg2 = arg0->unk_66;
             packet.count = 2;
             packet.mode = 0;
-            packet.position.x = *(f32 *)((u8 *)arg0 + 0x38);
+            packet.position.x = arg0->position.x;
             packet.position.y = arg4 + 20.0f;
-            packet.position.z = *(f32 *)((u8 *)arg0 + 0x40);
+            packet.position.z = arg0->position.z;
             packet.value50 = 0x28;
             packet.value3C = 0x1E;
             packet.value4 = 5.0f;
             packet.value7 = 4.0f;
             packet.value2C = -1.21f;
             packet.value30 = 0.47200003f;
-            packet.value38 = *(f32 *)((u8 *)arg0 + 0x18) * 0.36f;
-            packet.value3CFloat = *(f32 *)((u8 *)arg0 + 0x18) * 0.41300002f;
-            packet.arg1 = (s32)((u8 *)arg0 + 0x110);
+            packet.value38 = arg0->unk_18 * 0.36f;
+            packet.value3CFloat = arg0->unk_18 * 0.41300002f;
+            packet.arg1 = (s32)&arg0->ground;
             packet.value4C = 0;
             packet.value50Float = 0;
             packet.arg2Pointer = &packet.arg2;
@@ -812,7 +813,7 @@ s32 func_150C0648(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) 
             packet.value40 = 31.527002f;
             packet.value48 = 1.0f;
             packet.value10 = 10.0f;
-            if (*(s32 *)((u8 *)arg0 + 0x60) & 0x800) {
+            if (arg0->flags & 0x800) {
                 enabled = 1;
             } else {
                 enabled = 0;
@@ -825,7 +826,7 @@ s32 func_150C0648(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) 
             packet.config[1] = 0xFF;
             packet.config[2] = -0x2A;
             packet.config[3] = 0x19;
-            func_15150400(&packet.count, packet.config, *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
+            func_15150400(&packet.count, packet.config, arg0->unk_0C, arg0->link.group);
         }
         {
             GameEC420Spawn spawn;
@@ -856,9 +857,9 @@ s32 func_150C0648(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) 
             spawn.field2C = 1.024462f;
             spawn.field30 = 178.0f;
             spawn.field34 = 91.0f;
-            spawn.field38 = *(f32 *)((u8 *)arg0 + 0x38);
+            spawn.field38 = arg0->position.x;
             spawn.field3C = arg4 + 20.0f;
-            spawn.field40 = *(f32 *)((u8 *)arg0 + 0x40);
+            spawn.field40 = arg0->position.z;
             spawn.field44 = 0;
             spawn.field46 = -0x12;
             spawn.field48 = 0xFF;
@@ -874,7 +875,7 @@ s32 func_150C0648(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) 
             spawn.field54 = 0.006f;
             spawn.field58 = 0.0f;
             spawn.field68 = 0.9536f;
-            func_15153634(&spawn, 0xFF, *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
+            func_15153634(&spawn, 0xFF, arg0->unk_0C, arg0->link.group);
         }
         return 0;
     }

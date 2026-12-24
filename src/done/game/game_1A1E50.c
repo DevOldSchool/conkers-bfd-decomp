@@ -51,8 +51,6 @@ typedef union Game1A1E50DisplayCommand {
 
 typedef Game1A1E50DisplayCommand *(*Game1A1E50Callback)(Game1A1E50DisplayCommand *, s32);
 
-extern Game1A1E50Callback D_8008CD74[];
-extern Game1A1E50Callback D_8008CD7C[];
 
 /* Packet macros preserve the IDO instruction ordering of the display-list writes. */
 #define GAME1A1E50_PIPE_SYNC(pkt)                               \

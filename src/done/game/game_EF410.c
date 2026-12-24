@@ -749,7 +749,7 @@ void func_1001091C(u8 *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_150C3574(u8 *arg0) {
+void func_150C3574(struct127 *arg0) {
     f32 speed;
     f32 dist;
     f32 x;
@@ -761,90 +761,90 @@ void func_150C3574(u8 *arg0) {
 
     speed = 0.25f;
     rate = 0.5f;
-    arg0[0x80] = 10;
-    if (arg0[4] == 0x25) {
-        func_1505A250(0.0f, 0.0f, 0.15f, (f32 *)(arg0 + 0x164), (f32 *)(arg0 + 0x168));
+    arg0->unk80 = 10;
+    if (arg0->id == 0x25) {
+        func_1505A250(0.0f, 0.0f, 0.15f, &arg0->extraVelocityX, &arg0->extraVelocityZ);
         speed = D_800A0320;
-        if (arg0[0x87] & 1) {
-            *(s16 *)(arg0 + 0x224) = *(f32 *)(arg0 + 0x18);
+        if (arg0->unk87 & 1) {
+            arg0->unk224 = arg0->y_position;
         }
-        *(s16 *)(arg0 + 0x160) = 0;
+        arg0->unk_160 = 0;
     }
     func_1505A3A8(0.0f, arg0, 2.0f, speed, 0);
-    *(f32 *)(arg0 + 0x24) = 3.0f;
-    if (arg0[4] == 0x10) {
+    arg0->gravity = 3.0f;
+    if (arg0->id == 0x10) {
         rate = 0.375f;
     }
-    if (arg0[4] == 0xAC) {
+    if (arg0->id == 0xAC) {
         rate = 1.5f;
     }
     rate *= 0.75f;
-    func_15056B08(arg0);
-    if (arg0[0x13D] != 0) {
-        func_150562FC(arg0);
+    func_15056B08((u8 *)arg0);
+    if (arg0->carrierActor != 0) {
+        func_150562FC((u8 *)arg0);
     }
-    func_15059140(arg0);
-    *(f32 *)(arg0 + 0xBC) = (*(f32 *)(arg0 + 0x14) - *(f32 *)(arg0 + 0x2C)) * D_800BE9A8;
-    x = *(f32 *)(arg0 + 0xBC);
-    *(f32 *)(arg0 + 0x148) = (*(f32 *)(arg0 + 0x1C) - *(f32 *)(arg0 + 0x34)) * D_800BE9A8;
-    z = *(f32 *)(arg0 + 0x148);
+    func_15059140((u8 *)arg0);
+    arg0->unk_BC = (arg0->x_position - arg0->old_x_position) * D_800BE9A8;
+    x = arg0->unk_BC;
+    arg0->unk148 = (arg0->z_position - arg0->old_z_position) * D_800BE9A8;
+    z = arg0->unk148;
     dist = sqrtf(x * x + z * z);
-    if ((dist + 4.0f) * 2.0f < *(f32 *)(arg0 + 0x3C)) {
-        *(f32 *)(arg0 + 0x3C) = dist * 2.0f;
+    if ((dist + 4.0f) * 2.0f < arg0->xz_velocity) {
+        arg0->xz_velocity = dist * 2.0f;
     }
-    if (arg0[0x87] == 4) {
+    if (arg0->unk87 == 4) {
         D_800D1580 = 0xFF020133;
         D_800D154C = D_800CC2D0;
         func_1506E8D8();
-        D_800D154C = (struct127 *)arg0;
-        *(f32 *)(arg0 + 0x164) = *(f32 *)(arg0 + 0xBC);
-        *(f32 *)(arg0 + 0x168) = *(f32 *)(arg0 + 0x148);
-        *(f32 *)(arg0 + 0x3C) = 0.0f;
+        D_800D154C = arg0;
+        arg0->extraVelocityX = arg0->unk_BC;
+        arg0->extraVelocityZ = arg0->unk148;
+        arg0->xz_velocity = 0.0f;
     }
-    arg0[0x87] *= 2;
-    if (dist > 0.5f && arg0[0x13D] == 0) {
-        *(u16 *)(arg0 + 0x78) = func_1505A630(*(f32 *)(arg0 + 0x14) - *(f32 *)(arg0 + 0x2C),
-                                              *(f32 *)(arg0 + 0x34) - *(f32 *)(arg0 + 0x1C), 0);
+    arg0->unk87 *= 2;
+    if (dist > 0.5f && arg0->carrierActor == 0) {
+        arg0->targetAngle = func_1505A630(arg0->x_position - arg0->old_x_position,
+                                              arg0->old_z_position - arg0->z_position, 0);
     }
-    angle = *(u16 *)(arg0 + 0x78);
-    if ((*(u16 *)(arg0 + 0x7A) - angle - 0x4000) & 0x8000) {
+    angle = arg0->targetAngle;
+    if ((arg0->facingAngle - angle - 0x4000) & 0x8000) {
         heading = angle;
     } else {
         heading = angle ^ 0x8000;
     }
-    func_150599C8(arg0, 2, heading);
-    if (*(f32 *)(arg0 + 0x28) > 30.0f) {
-        *(f32 *)(arg0 + 0x44) *= D_800A0324;
+    func_150599C8((u8 *)arg0, 2, heading);
+    if (arg0->heightAboveGround > 30.0f) {
+        arg0->unk44 *= D_800A0324;
     } else {
-        *(f32 *)(arg0 + 0x44) = dist * 2.0f;
+        arg0->unk44 = dist * 2.0f;
     }
-    if (arg0[0x13D] != 0) {
-        *(f32 *)(arg0 + 0x44) = 0.0f;
+    if (arg0->carrierActor != 0) {
+        arg0->unk44 = 0.0f;
     }
-    func_15052490(arg0, *(u16 *)(arg0 + 0x78), *(f32 *)(arg0 + 0x44),
-                  (2.0f - *(f32 *)(arg0 + 0x14C)) * rate);
-    if (*(f32 *)(arg0 + 0x44) < D_800A0328) {
+    func_15052490(arg0, arg0->targetAngle, arg0->unk44,
+                  (2.0f - arg0->xz_scale) * rate);
+    if (arg0->unk44 < D_800A0328) {
         func_100109D0((s32)arg0);
-    } else if (func_100107F8(arg0) == 0) {
-        if (arg0[4] == 0xAC) {
+    } else if (func_100107F8((u8 *)arg0) == 0) {
+        if (arg0->id == 0xAC) {
             D_800D1580 = 0x630;
-        } else if (arg0[4] == 0x25) {
+        } else if (arg0->id == 0x25) {
             D_800D1580 = 0x67A;
         } else {
             D_800D1580 = 0x62A;
         }
         func_1506E5FC();
     } else {
-        volume = *(f32 *)(arg0 + 0x44) * D_800A032C;
+        volume = arg0->unk44 * D_800A032C;
         if (volume > 0x6D60) {
             volume = 0x6D60;
         }
-        if (arg0[4] == 0x25) {
+        if (arg0->id == 0x25) {
             volume >>= 1;
         }
-        func_1001091C(arg0, volume);
+        func_1001091C((u8 *)arg0, volume);
     }
-    if (*(f32 *)(arg0 + 0x44) < D_800A0330) {
+    if (arg0->unk44 < D_800A0330) {
         func_100109D0((s32)arg0);
     }
 }
@@ -852,57 +852,57 @@ void func_15059140(u8 *);
 void func_15060F28(u8 *, s32);
 void func_1506AC8C(void *, s32, void *);
 void func_150C1660(f32, f32, f32, u8);
-void func_150C3D5C(u8 *);
+void func_150C3D5C(struct127 *);
 void func_15188810(u8 *, s32, s32);
 void func_151B9BF0(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
 s32 func_10010344(s32, void *, u32, s16, s32);
 void func_10010630(u16, void *, s32, s32, s32);
 
-void func_150C3994(u8 *arg0) {
-    if (*(s32 *)arg0 == 0x14) {
-        if (*(s32 *)(arg0 + 0x2E4) == 0) {
-            func_151B9BF0(0x2F, 1, *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18) + 30.0f,
-                          *(f32 *)(arg0 + 0x1C), 0x7D0, 0x3E8, 0x190, 0xC8, 0xC00, 0xC00, 1, 1, 0,
+void func_150C3994(struct127 *arg0) {
+    if (arg0->interaction_state == 0x14) {
+        if (arg0->unk2E4.w == 0) {
+            func_151B9BF0(0x2F, 1, arg0->x_position, arg0->y_position + 30.0f,
+                          arg0->z_position, 0x7D0, 0x3E8, 0x190, 0xC8, 0xC00, 0xC00, 1, 1, 0,
                           0xFF, 0);
         } else {
-            func_15188810(arg0, 0x64, 0);
+            func_15188810((u8 *)arg0, 0x64, 0);
         }
     }
-    if (*(f32 *)(arg0 + 0x20) < 0.0f && *(f32 *)(arg0 + 0x28) > 20.0f && arg0[0x136] == 0 &&
-        -20.0f * *(f32 *)(arg0 + 0x20) > *(f32 *)(arg0 + 0x28)) {
+    if (arg0->y_velocity < 0.0f && arg0->heightAboveGround > 20.0f && arg0->unk_136 == 0 &&
+        arg0->heightAboveGround < -20.0f * arg0->y_velocity) {
         func_10010630(0x92, arg0, 0x7D00, 0xC8, 0x9C4);
-        arg0[0x136] = 1;
+        arg0->unk_136 = 1;
     }
-    if (arg0[0x83] == 0) {
-        *(f32 *)(arg0 + 0x148) = 70.0f;
-        if (*(s32 *)(arg0 + 0x2E4) == 0) {
-            func_151B9BF0(0x2F, 1, *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18) + 30.0f,
-                          *(f32 *)(arg0 + 0x1C), 0x898, 0x500, 0x320, 0x2BC, 0xC00, 0xC00, 0x14, 1,
+    if (arg0->unk83 == 0) {
+        arg0->unk148 = 70.0f;
+        if (arg0->unk2E4.w == 0) {
+            func_151B9BF0(0x2F, 1, arg0->x_position, arg0->y_position + 30.0f,
+                          arg0->z_position, 0x898, 0x500, 0x320, 0x2BC, 0xC00, 0xC00, 0x14, 1,
                           0, 0xFF, 0);
-            func_150C1660(*(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18) + 30.0f,
-                          *(f32 *)(arg0 + 0x1C), 0xFF);
+            func_150C1660(arg0->x_position, arg0->y_position + 30.0f,
+                          arg0->z_position, 0xFF);
             func_1506AC8C(arg0, 6, NULL);
         } else {
-            func_15188810(arg0, 0x64, 0);
+            func_15188810((u8 *)arg0, 0x64, 0);
         }
         func_10010344(0x1A9, arg0, 0x7FFF, 0x3E8, 0x7D0);
-        arg0[0xD0] = 1;
-        *(f32 *)(arg0 + 0x114) = 500.0f;
-        *(s32 *)(arg0 + 0xF8) |= 0x01008000;
+        arg0->attackMoveIndexPlusOne = 1;
+        arg0->attackMoveTimeLeft = 500.0f;
+        arg0->unkF8 |= 0x01008000;
     }
-    arg0[0x125] = 0xFF;
-    if (++arg0[0x83] >= 11) {
-        *(s32 *)(arg0 + 0xF8) &= ~0x8000;
+    arg0->immune = 0xFF;
+    if (++arg0->unk83 >= 11) {
+        arg0->unkF8 &= ~0x8000;
     }
-    *(f32 *)(arg0 + 0x40) = (*(u16 *)(arg0 + 0x7A) + 0x4000) * 0.005493164f;
-    func_15059140(arg0);
-    *(f32 *)(arg0 + 0xB8) += *(f32 *)(arg0 + 0x148);
-    *(f32 *)(arg0 + 0x148) *= D_800A0334;
-    if ((*(f32 *)(arg0 + 0x28) == 0.0f && arg0[0x83] >= 21 && *(s16 *)(arg0 + 0xCC) == 0) ||
-        arg0[0x107] != 0 || arg0[0x1CA] == 0) {
+    arg0->yaw = (arg0->facingAngle + 0x4000) * 0.005493164f;
+    func_15059140((u8 *)arg0);
+    arg0->pitch += arg0->unk148;
+    arg0->unk148 *= D_800A0334;
+    if ((arg0->heightAboveGround == 0.0f && arg0->unk83 >= 21 && arg0->rootOffsetY == 0) ||
+        arg0->unk107 != 0 || arg0->health == 0) {
         func_150C3D5C(arg0);
         func_10010630(0x93, arg0, 0x7D00, 0xC8, 0x9C4);
-        func_15060F28(arg0, 1);
+        func_15060F28((u8 *)arg0, 1);
     }
 }
 s32 func_150C3D48(s32 arg0) {
@@ -914,16 +914,16 @@ void func_151709B4(s32, s32, s32, s32, f32, u8, s32);
 void func_15171200(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
 void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
-void func_150C3D5C(u8 *arg0) {
+void func_150C3D5C(struct127 *arg0) {
     s32 check;
     void (*readCode)(s32, s32 *);
     u32 *code;
     LightSettings light;
     s32 position[3];
 
-    func_151B9BF0(0x2F, 1, (s16)(s32)*(f32 *)(arg0 + 0x14),
-                  (s16)(s32)*(f32 *)(arg0 + 0x18),
-                  (s16)(s32)*(f32 *)(arg0 + 0x1C), 0x578, 0x500, 0x320,
+    func_151B9BF0(0x2F, 1, (s16)(s32)arg0->x_position,
+                  (s16)(s32)arg0->y_position,
+                  (s16)(s32)arg0->z_position, 0x578, 0x500, 0x320,
                   0x4B0, 0x200, 0x200, 0x1E, 1, 0, 255, 0);
     check = 0xC23459B8;
     readCode = func_151EF040;
@@ -933,15 +933,15 @@ void func_150C3D5C(u8 *arg0) {
         code[0] = 0x03E00008;
         code[1] = 0;
     }
-    func_15171200(3, 0xCB, *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18),
-                   *(f32 *)(arg0 + 0x1C), 10.0f, 1.0f, 2.0f, 60.0f, 3,
+    func_15171200(3, 0xCB, arg0->x_position, arg0->y_position,
+                   arg0->z_position, 10.0f, 1.0f, 2.0f, 60.0f, 3,
                    60, D_800A0338, 255, 0);
-    func_151709B4((s32)*(f32 *)(arg0 + 0x14),
-                   (s32)(*(f32 *)(arg0 + 0x18) + 20.0f),
-                   (s32)*(f32 *)(arg0 + 0x1C), 10, 2000.0f, 255, 0);
-    func_1516D99C((s16)(s32)*(f32 *)(arg0 + 0x14),
-                   (s16)(s32)*(f32 *)(arg0 + 0x18),
-                   (s16)(s32)*(f32 *)(arg0 + 0x1C),
+    func_151709B4((s32)arg0->x_position,
+                   (s32)(arg0->y_position + 20.0f),
+                   (s32)arg0->z_position, 10, 2000.0f, 255, 0);
+    func_1516D99C((s16)(s32)arg0->x_position,
+                   (s16)(s32)arg0->y_position,
+                   (s16)(s32)arg0->z_position,
                    0xD, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 255, 0, 0, 0,
                    20, 20, 2, 0, 0, 0, 0, 0x51, 0x51, 0x51, 0x51, 10, 1,
                    0, 255, 10, 0x578, 0x190, 1, 1, 0, 1, 0, 0, 0, 0, 0, 255, 0);
@@ -949,9 +949,9 @@ void func_150C3D5C(u8 *arg0) {
     light.updateCallback = -1;
     light.timer = func_150ADA20() % 11U + 10;
     light.callbackSet = 0;
-    position[0] = *(f32 *)(arg0 + 0x14);
-    position[1] = *(f32 *)(arg0 + 0x18);
-    position[2] = *(f32 *)(arg0 + 0x1C);
+    position[0] = arg0->x_position;
+    position[1] = arg0->y_position;
+    position[2] = arg0->z_position;
     func_151602C0(&light, position, func_150ADA20() % 52U + 40,
                    255, 255, 90, 255, 0, 0, 255, 1);
 }

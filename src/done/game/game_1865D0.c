@@ -132,9 +132,9 @@ s32 func_15159370(struct127 *arg0, s8 *arg1) {
 /* Call context: func_1514ECE0: unique active declaration in the allowed source */
 s32 func_1514ECE0();
 
-u8 func_1515942C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) {
+u8 func_1515942C(struct127 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) {
     s32 actual;
-    void *sp38;
+    AttachedEffect *sp38;
     u8 var_t2;
     s32 temp_v0;
     s32 var_a0;
@@ -142,13 +142,13 @@ u8 func_1515942C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) {
     s32 var_a3;
     s32 var_t0;
     s32 var_t1;
-    void *temp_a1;
+    ActorStateEffect *temp_a1;
 
     var_t2 = 0;
-    if (func_1514ECE0(*(s32 *)((u8 *)arg0 + 0x2F4), 0x13, &sp38) == 0) {
+    if (func_1514ECE0(arg0->attachedEffects, 0x13, &sp38) == 0) {
         return 0U;
     }
-    temp_a1 = *(void **)((u8 *)sp38 + 0x10);
+    temp_a1 = sp38->object;
     if (arg4 == -1) {
         var_t1 = 0x1E00;
     } else {
@@ -174,41 +174,50 @@ u8 func_1515942C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) {
     } else {
         var_a0 = 1 << (arg5 + 0xD);
     }
-    actual = (1 << (*(u8 *)((u8 *)temp_a1 + 0x2D) + 3)) | (1 << (*(u8 *)((u8 *)temp_a1 + 0x2E) + 6)) | (1 << (*(u8 *)((u8 *)temp_a1 + 0x2F) + 9)) | (1 << (*(u8 *)((u8 *)temp_a1 + 0x30) + 0xD)) | (1 << *(u8 *)((u8 *)temp_a1 + 0x2C));
+    actual = (1 << (temp_a1->state[1] + 3)) | (1 << (temp_a1->state[2] + 6)) | (1 << (temp_a1->state[3] + 9)) | (1 << (temp_a1->state[4] + 0xD)) | (1 << temp_a1->state[0]);
     temp_v0 = var_a0 | var_a3 | var_a2 | var_t0 | var_t1;
     if (temp_v0 == (temp_v0 | actual)) {
         var_t2 = 1;
     }
     return var_t2;
 }
-u8 func_151596BC(u8 *, s32);
+u8 func_151596BC(SpriteEffect *, Vec3f *);
 u8 func_151D8E20(void);
 void func_151DBCBC(s32, f32, s16, s32, f32 *, u8, s32);
 s32 func_15046C00(f32 *, u16, f32, u8 *);
 s32 func_1514672C(f32 *);
 
-u8 func_15159594(u8 *arg0, s32 arg1) {
+typedef struct {
+    f32 size;
+    u8 phase0, phase1;
+    s8 step0, step1;
+    f32 amount0, amount1, speed, damping;
+    u8 phase2, phase3, step2, step3;
+    f32 amount2, amount3, limit;
+} Game1865D0ParticleMotion;
+
+u8 func_15159594(SpriteEffect *arg0, Vec3f *arg1) {
     u8 result;
     s32 found;
 
     result = 1;
     if (func_151596BC(arg0, arg1) != 0) {
-        if (*(f32 *)(arg0 + 0x5C) > 0.0f) {
+        if (arg0->velocity.y > 0.0f) {
             f32 position[3];
 
-            position[0] = *(f32 *)(arg0 + 0x4C) + *(f32 *)(arg0 + 0x40);
-            position[1] = *(f32 *)((u8 *)arg1 + 4);
-            position[2] = *(f32 *)(arg0 + 0x54) + *(f32 *)(arg0 + 0x48);
+            position[0] = arg0->position.x + arg0->offset.x;
+            position[1] = arg1->y;
+            position[2] = arg0->position.z + arg0->offset.z;
             if (func_1514672C(position) == 0) {
                 return 0;
             }
-            found = func_15046C00(position, 0, *(f32 *)(arg0 + 0x44), arg0 + 0x80);
+            found = func_15046C00(position, 0, arg0->position.y, (u8 *)&arg0->ground);
             if (found != 0) {
-                position[1] = *(f32 *)(arg0 + 0x80);
-                if (*(u8 *)(arg0 + 0x9D) == 3) {
-                    func_151DBCBC(func_151D8E20() & 0xFF, *(f32 *)(arg0 + 0xA8) * 0.2f,
-                                  0xFF, (s32)(arg0 + 0x84), position,
-                                  *(u8 *)(arg0 + 0xC), *(u8 *)(arg0 + 1));
+                position[1] = arg0->ground.height;
+                if (arg0->ground.active == 3) {
+                    func_151DBCBC(func_151D8E20() & 0xFF, ((Game1865D0ParticleMotion *)(arg0 + 1))->size * 0.2f,
+                                  0xFF, (s32)arg0->ground.points, position,
+                                  arg0->unk_0C, arg0->link.group);
                 }
                 result = 0;
             }
@@ -220,34 +229,34 @@ u8 func_15159594(u8 *arg0, s32 arg1) {
 }
 /* Call context: func_151423D8: unique active project prototype */
 
-u8 func_151596BC(u8 *arg0, s32 arg1) {
-    u8 *motion = arg0 + 0xA8;
+u8 func_151596BC(SpriteEffect *arg0, Vec3f *arg1) {
+    Game1865D0ParticleMotion *motion = (Game1865D0ParticleMotion *)(arg0 + 1);
     f32 cosA;
     f32 cosB;
     u8 result;
     f32 scale;
 
     result = 1;
-    *(u8 *)(arg0 + 0xAC) += *(s8 *)(arg0 + 0xAE) * D_800BE9E4;
-    *(u8 *)(arg0 + 0xAD) += *(s8 *)(arg0 + 0xAF) * D_800BE9E4;
-    cosA = func_151423D8(*(u8 *)(arg0 + 0xAC) - 0x40);
-    cosB = func_151423D8(*(u8 *)(motion + 5) - 0x40);
-    *(f32 *)(arg0 + 0x38) = *(f32 *)(motion + 8) * cosA + *(f32 *)motion;
-    *(f32 *)(arg0 + 0x3C) = *(f32 *)(motion + 0xC) * cosB + *(f32 *)motion;
-    if (*(f32 *)(arg0 + 0x5C) > 0.0f) {
-        if (*(f32 *)(motion + 0x10) < *(f32 *)(arg0 + 0x5C)) {
-            *(f32 *)(arg0 + 0x5C) = *(f32 *)(motion + 0x10);
+    motion->phase0 += motion->step0 * D_800BE9E4;
+    motion->phase1 += motion->step1 * D_800BE9E4;
+    cosA = func_151423D8(motion->phase0 - 0x40);
+    cosB = func_151423D8(motion->phase1 - 0x40);
+    arg0->halfWidth = motion->size + motion->amount0 * cosA;
+    arg0->halfHeight = motion->size + motion->amount1 * cosB;
+    if (arg0->velocity.y > 0.0f) {
+        if (motion->speed < arg0->velocity.y) {
+            arg0->velocity.y = motion->speed;
         }
-        scale = *(f32 *)(motion + 0x14) * *(f32 *)(arg0 + 0x5C);
-        *(u8 *)(motion + 0x18) += *(u8 *)(motion + 0x1A) * D_800BE9E4;
-        *(u8 *)(motion + 0x19) += *(u8 *)(motion + 0x1B) * D_800BE9E4;
-        cosA = func_151423D8(*(u8 *)(motion + 0x18) - 0x40);
-        cosB = func_151423D8(*(u8 *)(motion + 0x19) - 0x40);
-        *(f32 *)(arg0 + 0x4C) = *(f32 *)(motion + 0x1C) * cosA * scale;
-        *(f32 *)(arg0 + 0x54) = *(f32 *)(motion + 0x20) * cosB * scale;
+        scale = arg0->velocity.y * motion->damping;
+        motion->phase2 += motion->step2 * D_800BE9E4;
+        motion->phase3 += motion->step3 * D_800BE9E4;
+        cosA = func_151423D8(motion->phase2 - 0x40);
+        cosB = func_151423D8(motion->phase3 - 0x40);
+        arg0->offset.x = motion->amount2 * cosA * scale;
+        arg0->offset.z = motion->amount3 * cosB * scale;
     }
-    if ((*(s32 *)(arg0 + 0x68) & 0x2000) &&
-        (*(f32 *)(motion + 0x24) < *(f32 *)(arg0 + 0x44) + *(f32 *)(arg0 + 0x50))) {
+    if ((arg0->flags & 0x2000) &&
+        (motion->limit < arg0->offset.y + arg0->position.y)) {
         result = 0;
     }
     return result;
@@ -269,14 +278,6 @@ typedef struct {
     s8 field60, field61, field62, field63;
     u8 pad64[0xC];
 } Game1865D0Particle;
-
-typedef struct {
-    f32 size;
-    u8 phase0, phase1, step0, step1;
-    f32 amount0, amount1, speed, damping;
-    u8 phase2, phase3, step2, step3;
-    f32 amount2, amount3, limit;
-} Game1865D0ParticleMotion;
 
 f32 func_150ADA68(void);
 void *func_151303BC(void *, u8, s32);
@@ -360,7 +361,8 @@ void func_15159BB0(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, B
 }
 typedef struct {
     f32 size;
-    u8 phase0, phase1, step0, step1;
+    u8 phase0, phase1;
+    s8 step0, step1;
     f32 amount0, amount1;
     Vec3f offset;
     f32 angle, spin;
@@ -476,31 +478,32 @@ f32 func_15047D60(f32);
 f32 func_15144B68(f32);                             /* extern */
 
 s32 func_1515A11C(SpriteEffect *arg0, s32 arg1) {
-    u8 *motion = (u8 *)(arg0 + 1);
+    Game159C08Motion *motion = (Game159C08Motion *)(arg0 + 1);
     f32 cosA;
     f32 cosB;
 
-    *(u8 *)(motion + 4) += *(s8 *)(motion + 6) * D_800BE9E4;
-    *(u8 *)(motion + 5) += *(s8 *)(motion + 7) * D_800BE9E4;
-    cosA = func_151423D8(*(u8 *)(motion + 4) - 0x40);
-    cosB = func_151423D8(*(u8 *)(motion + 5) - 0x40);
-    arg0->halfWidth = *(f32 *)(motion + 8) * cosA + *(f32 *)motion;
-    arg0->halfHeight = *(f32 *)(motion + 0xC) * cosB + *(f32 *)motion;
+    motion->phase0 += motion->step0 * D_800BE9E4;
+    motion->phase1 += motion->step1 * D_800BE9E4;
+    cosA = func_151423D8(motion->phase0 - 0x40);
+    cosB = func_151423D8(motion->phase1 - 0x40);
+    arg0->halfWidth = motion->size + motion->amount0 * cosA;
+    arg0->halfHeight = motion->size + motion->amount1 * cosB;
     {
         f32 angle;
 
-        *(f32 *)(motion + 0x1C) += *(f32 *)(motion + 0x20) * D_800BE9A4;
-        *(f32 *)(motion + 0x1C) = func_15144B68(*(f32 *)(motion + 0x1C));
-        angle = func_15047D60(*(f32 *)(motion + 0x1C));
-        arg0->offset.x = *(f32 *)(motion + 0x10) * angle;
-        arg0->offset.y = *(f32 *)(motion + 0x14) * angle;
-        arg0->offset.z = *(f32 *)(motion + 0x18) * angle;
+        motion->angle += motion->spin * D_800BE9A4;
+        motion->angle = func_15144B68(motion->angle);
+        angle = func_15047D60(motion->angle);
+        arg0->offset.x = motion->offset.x * angle;
+        arg0->offset.y = motion->offset.y * angle;
+        arg0->offset.z = motion->offset.z * angle;
     }
     return 1;
 }
 typedef struct {
     f32 size;
-    u8 phase0, phase1, step0, step1;
+    u8 phase0, phase1;
+    s8 step0, step1;
     f32 amount0, amount1;
     u8 phase2, phase3, step2, step3;
     f32 amount2, amount3, speed, limit;
@@ -592,62 +595,62 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3,
 }
 /* Call context: func_151423D8: unique active project prototype */
 
-s32 func_1515A60C(u8 *arg0, s32 arg1) {
+s32 func_1515A60C(SpriteEffect *arg0, Vec3f *arg1) {
     s32 var_v0;
-    u8 *temp_s1;
+    Game1865D0A238Motion *temp_s1;
 
-    temp_s1 = (void *)(arg0 + 0xA8);
-    *(f32 *)((u8 *)arg0 + 0x38) = *(f32 *)temp_s1 + *(f32 *)(temp_s1 + 8) * func_151423D8(*(u8 *)(arg0 + 0xAC) - 0x40);
-    *(f32 *)((u8 *)arg0 + 0x3C) = *(f32 *)temp_s1 + *(f32 *)(temp_s1 + 0xC) * func_151423D8(*(u8 *)(temp_s1 + 5) - 0x40);
-    *(f32 *)((u8 *)arg0 + 0x4C) = *(f32 *)(temp_s1 + 0x14) * func_151423D8(*(u8 *)(temp_s1 + 0x10) - 0x40);
-    *(f32 *)((u8 *)arg0 + 0x54) = *(f32 *)(temp_s1 + 0x18) * func_151423D8(*(u8 *)(temp_s1 + 0x11) - 0x40);
-    *(u8 *)(temp_s1 + 4) += *(s8 *)(temp_s1 + 6) * D_800BE9E4;
-    *(u8 *)(temp_s1 + 5) += *(s8 *)(temp_s1 + 7) * D_800BE9E4;
-    *(u8 *)(temp_s1 + 0x10) += *(u8 *)(temp_s1 + 0x12) * D_800BE9E4;
-    *(u8 *)(temp_s1 + 0x11) += *(u8 *)(temp_s1 + 0x13) * D_800BE9E4;
+    temp_s1 = (Game1865D0A238Motion *)(arg0 + 1);
+    arg0->halfWidth = temp_s1->size + temp_s1->amount0 * func_151423D8(temp_s1->phase0 - 0x40);
+    arg0->halfHeight = temp_s1->size + temp_s1->amount1 * func_151423D8(temp_s1->phase1 - 0x40);
+    arg0->offset.x = temp_s1->amount2 * func_151423D8(temp_s1->phase2 - 0x40);
+    arg0->offset.z = temp_s1->amount3 * func_151423D8(temp_s1->phase3 - 0x40);
+    temp_s1->phase0 += temp_s1->step0 * D_800BE9E4;
+    temp_s1->phase1 += temp_s1->step1 * D_800BE9E4;
+    temp_s1->phase2 += temp_s1->step2 * D_800BE9E4;
+    temp_s1->phase3 += temp_s1->step3 * D_800BE9E4;
     var_v0 = D_800BE9E4;
     if (var_v0 > 0) {
         do {
             var_v0 -= 1;
-            *(f32 *)(arg0 + 0x58) *= *(f32 *)(temp_s1 + 0x1C);
-            *(f32 *)(arg0 + 0x5C) *= *(f32 *)(temp_s1 + 0x1C);
-            *(f32 *)(arg0 + 0x60) *= *(f32 *)(temp_s1 + 0x1C);
+            arg0->velocity.x *= temp_s1->speed;
+            arg0->velocity.y *= temp_s1->speed;
+            arg0->velocity.z *= temp_s1->speed;
         } while (var_v0 > 0);
     }
     return 1;
 }
-s32 func_1515A60C(u8 *, s32);
+s32 func_1515A60C(SpriteEffect *, Vec3f *);
 f32 func_150ADA68(void);
 
-u8 func_1515A78C(u8 *arg0, s32 arg1) {
-    Game1865D0A238Motion *motion = (Game1865D0A238Motion *)(arg0 + 0xA8);
+u8 func_1515A78C(SpriteEffect *arg0, Vec3f *arg1) {
+    Game1865D0A238Motion *motion = (Game1865D0A238Motion *)(arg0 + 1);
     u8 result;
     f32 position[3];
 
     result = 1;
     func_1515A60C(arg0, arg1);
-    if (*(f32 *)(arg0 + 0x5C) < 0.0f) {
+    if (arg0->velocity.y < 0.0f) {
         return 1;
     }
-    position[0] = *(f32 *)(arg0 + 0x4C) + *(f32 *)(arg0 + 0x40);
-    position[1] = *(f32 *)((u8 *)arg1 + 4);
-    position[2] = *(f32 *)(arg0 + 0x54) + *(f32 *)(arg0 + 0x48);
+    position[0] = arg0->position.x + arg0->offset.x;
+    position[1] = arg1->y;
+    position[2] = arg0->position.z + arg0->offset.z;
     if (-99999.9f == motion->limit) {
         if (func_1514672C(position) == 0) {
             return 0;
         }
-        if (func_15046C00(position, 0, *(f32 *)(arg0 + 0x44), arg0 + 0x80) != 0) {
-            position[1] = *(f32 *)(arg0 + 0x80);
+        if (func_15046C00(position, 0, arg0->position.y, (u8 *)&arg0->ground) != 0) {
+            position[1] = arg0->ground.height;
             result = 0;
         }
-    } else if (motion->limit <= *(f32 *)(arg0 + 0x44)) {
+    } else if (motion->limit <= arg0->position.y) {
         position[1] = motion->limit;
         result = 0;
     }
-    if (result == 0 && func_150ADA68() < 0.2f && arg0[0x9D] == 3) {
+    if (result == 0 && func_150ADA68() < 0.2f && arg0->ground.active == 3) {
         func_151DBCBC(func_151D8E20() & 0xFF, motion->size * 0.2f,
-                      arg0[0x2B], (s32)(arg0 + 0x84), position,
-                      arg0[0xC], arg0[1]);
+                      arg0->alpha, (s32)arg0->ground.points, position,
+                      arg0->unk_0C, arg0->link.group);
     }
     return result;
 }

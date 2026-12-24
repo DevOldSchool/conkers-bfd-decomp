@@ -518,7 +518,6 @@ void func_1500A904(PointLight *arg0, s32 arg1) {
     func_151615F8(arg0, 1, (arg1 - 0x50) & 0xFF, 0xE, 0xFF, 1);
 }
 typedef void (*Func1500A94CCallback)(PointLight *arg0, s32 arg1);
-extern void (*D_80082BFC[])(PointLight *arg0, s32 arg1);
 
 void func_1500A94C(PointLight *arg0, s32 arg1) {
     Func1500A94CCallback temp_v0;
@@ -562,7 +561,6 @@ void func_1500A990(s32 arg0) {
     }
 }
 typedef void (*Func1500AB5CCallback)(s32 arg0);
-extern void (*D_80082D60[])(s32 arg0);
 
 void func_1500AB5C(s32 arg0) {
     Func1500AB5CCallback temp_v0;

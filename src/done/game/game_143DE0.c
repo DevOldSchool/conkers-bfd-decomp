@@ -22,7 +22,7 @@ void func_15116930(PlacedObject *arg0, struct127 *arg1) {
     }
 }
 
-void func_151169B4(void *);
+void func_151169B4(PlacedObject *);
 
 void func_15116984(PlacedObject *arg0) {
     if (arg0->state & 2) {
@@ -33,7 +33,7 @@ void func_15114D24(s32, s32, s32, s16, s32, s32);
 
 void func_15116BAC(PlacedObject *);
 
-void func_151169B4(void *arg0) {
+void func_151169B4(PlacedObject *arg0) {
     s32 step;
     s32 index;
     s32 i;
@@ -42,24 +42,24 @@ void func_151169B4(void *arg0) {
     s32 *target;
     s16 sound;
 
-    index = *(s32 *)((u8 *)arg0 + 0x3C) >> 10;
-    if (*(s32 *)((u8 *)arg0 + 0x7C) != *(s16 *)((u8 *)arg0 + 0x10) ||
-        *(s32 *)((u8 *)arg0 + 0x80) != *(s16 *)((u8 *)arg0 + 0x12) ||
-        *(s32 *)((u8 *)arg0 + 0x84) != *(s16 *)((u8 *)arg0 + 0x14)) {
+    index = arg0->settings.w >> 10;
+    if (arg0->x != arg0->unk_7C.w ||
+        arg0->y != arg0->unk_80.w ||
+        arg0->z != arg0->unk_84.w) {
         if (index != 0 && D_80089260[index][4] != 0) {
             func_15116BAC(arg0);
             return;
         }
-        step = *(s32 *)((u8 *)arg0 + 0x3C) & 0xFFFF03FF;
-        if (index != 0 && *(u16 *)((u8 *)arg0 + 0x74) == 0) {
+        step = arg0->settings.w & 0xFFFF03FF;
+        if (index != 0 && arg0->sound == 0) {
             sound = D_80089260[index][0];
             if (sound != 0) {
                 func_15114D24((s32)arg0, sound, 0x5DC0, 0x7D0, 0xFA0, 0);
             }
         }
-        current = (s16 *)((u8 *)arg0 + 0x10);
-        target = (s32 *)((u8 *)arg0 + 0x7C);
-        previous = (s16 *)((u8 *)arg0 + 0x5A);
+        current = &arg0->x;
+        target = &arg0->unk_7C.w;
+        previous = &arg0->velocityX;
         step = (step * D_800BE9E4) >> 1;
         for (i = 0; i < 3; i++) {
             previous[i] = current[i];
@@ -80,15 +80,15 @@ void func_151169B4(void *arg0) {
         }
         return;
     }
-    *(s16 *)((u8 *)arg0 + 0x5A) = *(s16 *)((u8 *)arg0 + 0x5C) = *(s16 *)((u8 *)arg0 + 0x5E) = 0;
-    if (*(u16 *)((u8 *)arg0 + 0x74) != 0) {
+    arg0->velocityX = arg0->velocityY = arg0->velocityZ = 0;
+    if (arg0->sound != 0) {
         if (index != 0) {
             sound = D_80089260[index][2];
             if (sound != 0) {
                 func_15114D24((s32)arg0, sound, 0x5DC0, 0x7D0, 0xFA0, 4);
             }
         }
-        *(u16 *)((u8 *)arg0 + 0x74) = 0;
+        arg0->sound = 0;
     }
 }
 

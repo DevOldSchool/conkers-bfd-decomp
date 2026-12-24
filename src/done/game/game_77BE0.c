@@ -459,7 +459,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
             target = -20.0f;
         }
         if (arg0->heightAboveGround < 40.0f) {
-            func_1510F820(arg0->groundTriangle, (u8 *)&arg0->unk18C, &normalX, &normalZ, &length, &x, &pitch);
+            func_1510F820(arg0->groundTriangle, arg0->unk18C, &normalX, &normalZ, &length, &x, &pitch);
             // RULE-EXCEPTION: dead store, the reference stores the result to x's home (0x1504B7F0 swc1 $fv0,0x4C($sp))
             x = func_1505210C(arg0, x, pitch, &pitch, 180.0f);
             if (pitch < arg0->pitch) {
@@ -753,113 +753,113 @@ s32 func_1504C0B8(void) {
 void func_15064A14(void *);
 s32 func_15064B94(u8 *, f32, f32, s32, f32);
 
-void func_1504C0E8(u8 *arg0, s32 arg1, f32 arg2) {
+void func_1504C0E8(struct127 *arg0, s32 arg1, f32 arg2) {
     f32 blend;
     f32 start;
     f32 vel;
     s32 pressed;
     f32 speed;
     s32 anim;
-    u8 *st;
+    struct126 *st;
 
     f32 diff;
 
-    if ((s16)D_800CC2B2 == 0 && (st = *(u8 **)(arg0 + 0x31C), *(s16 *)(st + 0x12) >= -29) && *(s16 *)(st + 0x12) < 30) {
-        *(s16 *)(st + 0x12) = 0;
+    if ((s16)D_800CC2B2 == 0 && (st = arg0->extension, st->aimYawOffset >= -29) && st->aimYawOffset < 30) {
+        st->aimYawOffset = 0;
     } else {
-        st = *(u8 **)(arg0 + 0x31C);
-        diff = (s16)D_800CC2B2 - *(s16 *)(st + 0x12);
+        st = arg0->extension;
+        diff = (s16)D_800CC2B2 - st->aimYawOffset;
         diff = (D_800D1550 / D_800CC2B4) * diff;
-        *(s16 *)(st + 0x12) += (s16)(s32)diff;
+        st->aimYawOffset += (s16)(s32)diff;
     }
-    st = *(u8 **)(arg0 + 0x31C);
-    if (*(st + 0x6B) != 0) {
+    st = arg0->extension;
+    if (st->unk6B != 0) {
         return;
     }
     anim = 999;
-    if (arg0[0x65] != 0 && arg0[0x104] == 0) {
+    if (arg0->parentIndexPlusOne != 0 && arg0->stunned == 0) {
         func_15064A14(arg0);
         return;
     }
-    if (arg0[0x81] == 0 && arg0[0x104] == 0 && arg0[0xAD] == 0) {
-        if (arg0[0x83] == 0 && *(st + 0x11A) != 3) {
-            arg0[0x80] = 1;
-            arg0[0x100] &= 0xF3;
+    if (arg0->unk81 == 0 && arg0->stunned == 0 && arg0->in_water == 0) {
+        if (arg0->unk83 == 0 && st->actionStage != 3) {
+            arg0->unk80 = 1;
+            arg0->unk100 &= 0xF3;
             D_800CC2BC |= 0x80;
             speed = 1.0f;
             start = 0.0f;
             blend = 4.0f;
-            vel = *(f32 *)(arg0 + 0x3C) * 0.4f + arg2 * 0.6f;
-            st = *(u8 **)(arg0 + 0x31C);
-            if (*(s16 *)(st + 0x46) > 0 || *(st + 0x4E) != 0 || arg0[0x13C] >= 100 || arg1 != 0 ||
-                (*(u16 *)(st + 0x32) & 3) || *(st + 0x78) != 0 || *(st + 0x1A) != 0 ||
-                *(s16 *)(st + 8) > 0 || *(st + 0x17) != 0) {
-                if (func_15064B94(arg0, vel, vel, arg1, arg2) != 0) {
+            vel = arg0->xz_velocity * 0.4f + arg2 * 0.6f;
+            st = arg0->extension;
+            if (st->unk_46 > 0 || st->unk4E != 0 || arg0->carriedActor >= 100 || arg1 != 0 ||
+                (st->unk_32 & 3) || st->currentAction != 0 || st->unk_1A != 0 ||
+                st->unk8 > 0 || st->unk_17 != 0) {
+                if (func_15064B94((u8 *)arg0, vel, vel, arg1, arg2) != 0) {
                     return;
                 }
-                st = *(u8 **)(arg0 + 0x31C);
+                st = arg0->extension;
             }
             pressed = D_800CC284->button & 0x2000;
-            if (pressed == 0 || D_800CC2B1 != 0 || *(st + 0x78) != 0 || (*(st + 0x4E) & 0xF) == 1) {
-                if (*(f32 *)(arg0 + 0x3C) > 4.0f) {
-                    *(st + 0x37) = 0;
-                    st = *(u8 **)(arg0 + 0x31C);
+            if (pressed == 0 || D_800CC2B1 != 0 || st->currentAction != 0 || (st->unk4E & 0xF) == 1) {
+                if (arg0->xz_velocity > 4.0f) {
+                    st->unk_37 = 0;
+                    st = arg0->extension;
                 }
-                pressed = *(st + 0x4E);
-                if ((*(st + 0x4E) == 1 || pressed == 0x81) && vel > 1.0f) {
+                pressed = st->unk4E;
+                if ((st->unk4E == 1 || pressed == 0x81) && vel > 1.0f) {
                     arg2 = 10.0f;
                     anim = 0x302;
-                    speed = *(f32 *)(arg0 + 0x3C) / 7.0f + 0.2f;
-                    if (*(f32 *)(arg0 + 0x3C) > 23.0f) {
+                    speed = arg0->xz_velocity / 7.0f + 0.2f;
+                    if (arg0->xz_velocity > 23.0f) {
                         anim = 0x303;
-                        speed = *(f32 *)(arg0 + 0x3C) / 23.0f + 0.3f;
+                        speed = arg0->xz_velocity / 23.0f + 0.3f;
                     }
-                } else if (*(s8 *)(st + 0x4A) > 0 && vel >= 5.0f) {
+                } else if (st->chased > 0 && vel >= 5.0f) {
                     anim = 0x2B;
                     speed = vel / 12.0f;
-                } else if (*(s8 *)(st + 0x4B) > 0 && vel >= 5.0f) {
+                } else if (st->chasing > 0 && vel >= 5.0f) {
                     anim = 0xDF;
                     speed = vel / 12.0f;
-                } else if (*(f32 *)(arg0 + 0x118) != -10000.0f && *(f32 *)(arg0 + 0x18) < *(f32 *)(arg0 + 0x118) &&
-                           *(f32 *)(arg0 + 0x3C) >= 1.0f && *(st + 0x4E) == 0) {
+                } else if (arg0->waterY != -10000.0f && arg0->y_position < arg0->waterY &&
+                           arg0->xz_velocity >= 1.0f && st->unk4E == 0) {
                     speed = vel / 18.0f + 0.2f;
                     anim = 0x8B;
-                    arg0[0xAA] = 0x4B;
+                    arg0->speedPercent = 0x4B;
                 } else if (vel > 14.0f) {
                     anim = (D_800BE9F0 != 4) ? 2 : 0x1B2;
                     speed = vel / 23.0f + 0.8f;
-                } else if (vel > 6.0f || (arg2 < 1.0f && *(f32 *)(arg0 + 0x3C) > 1.0f)) {
+                } else if (vel > 6.0f || (arg2 < 1.0f && arg0->xz_velocity > 1.0f)) {
                     anim = 1;
                     speed = vel * 0.125f + 0.3f;
                 } else if (vel > 1.0f) {
                     blend = 15.0f;
-                    anim = (arg0[4] == 0x80) ? 1 : 0;
+                    anim = (arg0->id == 0x80) ? 1 : 0;
                     speed = vel * 0.125f + 0.1f;
                 } else {
                     anim = func_1504C078();
                 }
-                if (*(f32 *)(arg0 + 0x28) > 60.0f && *(*(u8 **)(arg0 + 0x31C) + 0x4E) == 0) {
+                if (arg0->heightAboveGround > 60.0f && arg0->extension->unk4E == 0) {
                     speed = 0.5f;
                     anim = 0x38;
-                    arg0[0x100] |= 0x10;
+                    arg0->unk100 |= 0x10;
                 }
-                if (*(f32 *)(arg0 + 0x3C) > 18.0f && *(*(u8 **)(arg0 + 0x31C) + 0x11A) != 1 && *(*(u8 **)(arg0 + 0x31C) + 0x11A) != 3 && arg2 == 0.0f &&
-                    *(f32 *)(arg0 + 0x28) == 0.0f && D_800CC27C == 0) {
+                if (arg0->xz_velocity > 18.0f && arg0->extension->actionStage != 1 && arg0->extension->actionStage != 3 && arg2 == 0.0f &&
+                    arg0->heightAboveGround == 0.0f && D_800CC27C == 0) {
                     speed = 0.5f;
                     anim = 0x21;
                     blend = 3.0f;
-                    arg0[0x89] = 8;
-                    arg0[0x83] = 0x11;
+                    arg0->disable_run = 8;
+                    arg0->unk83 = 0x11;
                 }
             } else if (pressed != 0) {
-                if (*(f32 *)(arg0 + 0x3C) < 3.0f) {
-                    *(st + 0x37) = 1;
+                if (arg0->xz_velocity < 3.0f) {
+                    st->unk_37 = 1;
                 }
-                if (*(f32 *)(arg0 + 0x44) > 2.6f && *((st = *(u8 **)(arg0 + 0x31C)) + 0x37) != 0) {
-                    *(s32 *)(st + 4) = 1;
-                    arg0[0xAA] = 0x28;
+                if (arg0->unk44 > 2.6f && (st = arg0->extension)->unk_37 != 0) {
+                    st->unk_4 = 1;
+                    arg0->speedPercent = 0x28;
                     blend = 5.0f;
-                    speed = *(f32 *)(arg0 + 0x44) / 15.0f + 0.5f;
+                    speed = arg0->unk44 / 15.0f + 0.5f;
                     anim = func_1504C0B8();
                 } else {
                     blend = 6.0f;
@@ -869,11 +869,11 @@ void func_1504C0E8(u8 *arg0, s32 arg1, f32 arg2) {
             }
         }
         if (anim != 999) {
-            func_1505E650(arg0, anim & 0xFFFF, speed, blend, start, 0.0f, 0);
+            func_1505E650((u8 *)arg0, anim & 0xFFFF, speed, blend, start, 0.0f, 0);
         }
-    } else if (*(u16 *)(arg0 + 0x84) == 0x21 && D_800CC2B1 == 0 && *(f32 *)(arg0 + 0x44) == 0.0f &&
+    } else if (arg0->animationId.uh == 0x21 && D_800CC2B1 == 0 && arg0->unk44 == 0.0f &&
                (D_800CC284->button & 0x2000)) {
-        func_1505E650(arg0, 0x16, 1.5f, 6.0f, 0.0f, 0.0f, 0);
+        func_1505E650((u8 *)arg0, 0x16, 1.5f, 6.0f, 0.0f, 0.0f, 0);
     }
 }
 

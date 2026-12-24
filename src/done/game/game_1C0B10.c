@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1C0B10.c
@@ -128,8 +129,8 @@ void func_151937F4(struct127 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-s32 func_151938E4(u8 *arg0) {
-    *(f32 *)(arg0 + 0x74) = 0.402f;
+s32 func_151938E4(BloodSprayEffect *arg0) {
+    arg0->unk_74 = 0.402f;
     return 1;
 }
 
@@ -145,7 +146,7 @@ typedef struct Game1938FCDescriptor {
     u8 colors[8];
     u8 field38;
     u8 pad39[3];
-    struct Game1890A0State *owner;
+    struct127 *owner;
     u8 generation, field41;
     u8 pad42[2];
     Vec3f position;
@@ -167,26 +168,15 @@ f32 func_150ADA68(void);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-typedef struct Game1938FCEmitter {
-    u8 pad00;
-    u8 field01;
-    u8 pad02[0xA];
-    u8 field0C;
-    u8 pad0D[0xF];
-    struct Game1890A0State *owner;
-    u8 pad20[0x54];
-    f32 scale;
-} Game1938FCEmitter;
-
-void func_151938FC(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1938FCEmitter *arg5) {
+void func_151938FC(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, BloodSprayEffect *arg5) {
     Game1938FCDescriptor descriptor;
     Game1938FCMotion motion;
     Vec3f *velocity;
     Vec3f delta;
     f32 random;
 
-    if (func_1515C0F8(arg5->owner, (u8 **)&velocity) != 0) {
-        if (*(u8 *)((u8 *)arg5->owner + 0xAD) == 0) {
+    if (func_1515C0F8((struct Game1890A0State *)arg5->actor, (u8 **)&velocity) != 0) {
+        if (arg5->actor->in_water == 0) {
             delta.x = velocity->x;
             delta.y = velocity->y;
             delta.z = velocity->z;
@@ -217,13 +207,13 @@ void func_151938FC(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
                 descriptor.colors[5] = 0xFF;
                 descriptor.colors[6] = 0xFF;
                 descriptor.colors[7] = 0xFF;
-                descriptor.owner = arg5->owner;
-                descriptor.generation = *(u8 *)((u8 *)arg5->owner + 0x3B);
+                descriptor.owner = arg5->actor;
+                descriptor.generation = arg5->actor->unique_id;
                 descriptor.field41 = 1;
                 descriptor.position = *arg0;
-                motion.velocity.x = (arg1->x - arg0->x) * arg5->scale;
-                motion.velocity.y = (arg1->y - arg0->y) * arg5->scale;
-                motion.velocity.z = (arg1->z - arg0->z) * arg5->scale;
+                motion.velocity.x = (arg1->x - arg0->x) * arg5->unk_74;
+                motion.velocity.y = (arg1->y - arg0->y) * arg5->unk_74;
+                motion.velocity.z = (arg1->z - arg0->z) * arg5->unk_74;
                 descriptor.position.x += motion.velocity.x * arg4;
                 descriptor.position.y += motion.velocity.y * arg4;
                 descriptor.position.z += motion.velocity.z * arg4;
@@ -243,7 +233,7 @@ void func_151938FC(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
                 motion.field28 = random * 0.001f;
                 motion.field2C = 0.982883f;
                 func_15157898(&descriptor, &motion, 0, func_150ADA68() * 1814.0f * 0.001f,
-                    0, 0, 0, arg5->field0C, arg5->field01);
+                    0, 0, 0, arg5->unk_0C, arg5->link.group);
             }
         }
     }

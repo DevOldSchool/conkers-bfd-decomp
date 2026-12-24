@@ -95,15 +95,14 @@ f32 fabsf(f32);
  * func_15013FC4 and func_15015300 (two entries, bounds-checked).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-struct Game40490Struct134;
 s32 func_1501370C(struct178 *);
 s32 func_1501396C(struct178 *);
 s32 func_15014144(struct178 *);
 s32 func_150142EC(struct178 *);
 s32 func_150144B8(struct178 *);
-s32 func_1501474C(void *);
+s32 func_1501474C(struct178 *);
 s32 func_15014B60(struct178 *);
-s32 func_15014F6C(struct Game40490Struct134 *);
+s32 func_15014F6C(struct178 *);
 s32 func_150130B4(struct178 *arg0);
 void (*D_80082E30[])(struct178 *, void *) = {
     NULL, NULL, NULL, (Game40490DispatchCallback)func_1501396C, NULL, NULL, NULL, NULL, NULL, NULL,
@@ -376,8 +375,8 @@ s32 func_1510FD20();
 
 s32 func_150139AC(struct178 *arg0) {
     Game40490EmitterPacket packet;
-    const Game40490EmitterTemplate *template;
     s32 index;
+    TimedEffect *effect;
 
     index = arg0->unk_18.w;
     arg0->flags |= 4;
@@ -398,49 +397,47 @@ s32 func_150139AC(struct178 *arg0) {
         packet.range = (f32)(arg0->y + arg0->height);
         break;
     }
-    template = &D_80095FA0[index];
-    packet.values14[0] = template->values4[0];
-    packet.values14[1] = template->values4[1];
-    packet.values14[2] = template->values4[2];
-    packet.values14[3] = template->values4[3];
-    packet.values28[0] = template->values18[0];
-    packet.values28[1] = template->values18[1];
+    packet.values14[0] = D_80095FA0[index].values4[0];
+    packet.values14[1] = D_80095FA0[index].values4[1];
+    packet.values14[2] = D_80095FA0[index].values4[2];
+    packet.values14[3] = D_80095FA0[index].values4[3];
+    packet.values28[0] = D_80095FA0[index].values18[0];
+    packet.values28[1] = D_80095FA0[index].values18[1];
     packet.zero60 = 0;
     packet.zero64 = 0;
     packet.zero65 = 0;
     packet.zero68 = 0;
-    packet.angles[0] = template->angles[0];
-    packet.angles[1] = template->angles[1];
-    packet.values30[0] = template->values20[0];
-    packet.values30[1] = template->values20[1];
-    packet.values30[2] = template->values20[2];
-    packet.values30[3] = template->values20[3];
-    packet.scale = template->scale;
-    packet.color[0] = template->color[0];
-    packet.color[1] = template->color[1];
-    packet.color[2] = template->color[2];
+    packet.angles[0] = D_80095FA0[index].angles[0];
+    packet.angles[1] = D_80095FA0[index].angles[1];
+    packet.values30[0] = D_80095FA0[index].values20[0];
+    packet.values30[1] = D_80095FA0[index].values20[1];
+    packet.values30[2] = D_80095FA0[index].values20[2];
+    packet.values30[3] = D_80095FA0[index].values20[3];
+    packet.scale = D_80095FA0[index].scale;
+    packet.color[0] = D_80095FA0[index].color[0];
+    packet.color[1] = D_80095FA0[index].color[1];
+    packet.color[2] = D_80095FA0[index].color[2];
     packet.constant48 = -10000.0f;
-    if (template->hasRegion != 0) {
+    if (D_80095FA0[index].hasRegion != 0) {
         func_1510F800(0);
         packet.region = func_1510FD20(arg0->x, arg0->z);
     } else {
         packet.region = 0;
     }
-    if (template->hasSound != 0) {
+    if (D_80095FA0[index].hasSound != 0) {
         packet.sound = func_1000FA64(0x4D, arg0->x, arg0->y, arg0->z,
                                      0x5DC0, 0x3E8, 0x12C, NULL, 0, 0, 0, 0);
     } else {
         packet.sound = 0;
     }
-    template = func_151491F4(0x12C, -1, 6, 0, 0xA, 0x70, 0xFF, 0);
-    if (template != NULL) {
-        func_10022EC0((u8 *)template + 0x28, &packet, 0x70);
+    effect = func_151491F4(0x12C, -1, 6, 0, 0xA, 0x70, 0xFF, 0);
+    if (effect != NULL) {
+        func_10022EC0(effect + 1, &packet, 0x70);
     }
     return 1;
 }
 typedef void (*Game40490Callback)(struct178 *, f32);
 
-extern Game40490Callback D_80082F28[];
 
 s32 func_15013C38(struct178 *state) {
     Game40490Callback callback;
@@ -657,15 +654,15 @@ typedef struct Game4049014210Packet {
 
 s32 func_15014220(struct178 *arg0) {
     Game4049014210Packet packet;
-    u8 *temp_v0;
+    TimedEffect *temp_v0;
 
     arg0->flags |= 4;
     packet.active = 1;
     packet.owner = arg0;
     packet.value = 0.0f;
     temp_v0 = func_15149130(0x12C, -1, 0x26, -1, 0, 0x24, 0xC, 0xFF, 0);
-    if (temp_v0 != 0) {
-        func_10022EC0((void *)(temp_v0 + 0x28), &packet, 0xC);
+    if (temp_v0 != NULL) {
+        func_10022EC0(temp_v0 + 1, &packet, 0xC);
     }
     return 1;
 }
@@ -794,50 +791,51 @@ typedef struct Game40490PlanePacket {
     s8 bytes[4];
 } Game40490PlanePacket;
 
-s32 func_1501474C(void *arg) {
+s32 func_1501474C(struct178 *arg) {
     Game40490PlanePacket packet;
-    void *result;
+    TimedEffect *result;
     Game40490PlanePoint corners[4];
     f32 s;
     f32 c;
     f32 z;
-    u8 *arg0;
+    struct178 *arg0;
     f32 x;
 
+    // RULE-EXCEPTION: copy, a pointer local puts x at 56(sp) (swc1 $f14,56($sp)); with the parameter it is at 60(sp)
     arg0 = arg;
-    arg0[0x16] |= 4;
-    x = *(s16 *)arg0;
-    z = *(s16 *)(arg0 + 4);
-    s = func_15047D60(*(f32 *)(arg0 + 0x10) * 0.017453292f);
-    c = func_15047C00(*(f32 *)(arg0 + 0x10) * 0.017453292f);
-    corners[0].x = *(s16 *)(arg0 + 0xA) * s + (*(s16 *)(arg0 + 6) * c + x);
-    corners[0].z = *(s16 *)(arg0 + 0xA) * c + z - *(s16 *)(arg0 + 6) * s;
-    corners[1].x = -*(s16 *)(arg0 + 0xA) * s + (*(s16 *)(arg0 + 6) * c + x);
-    corners[1].z = -*(s16 *)(arg0 + 0xA) * c + z - *(s16 *)(arg0 + 6) * s;
-    corners[2].x = -*(s16 *)(arg0 + 0xA) * s + (-*(s16 *)(arg0 + 6) * c + x);
-    corners[2].z = -*(s16 *)(arg0 + 0xA) * c + z - -*(s16 *)(arg0 + 6) * s;
-    corners[3].x = *(s16 *)(arg0 + 0xA) * s + (-*(s16 *)(arg0 + 6) * c + x);
-    corners[3].z = *(s16 *)(arg0 + 0xA) * c + z - -*(s16 *)(arg0 + 6) * s;
+    arg0->flags |= 4;
+    x = arg0->x;
+    z = arg0->z;
+    s = func_15047D60(arg0->yaw * 0.017453292f);
+    c = func_15047C00(arg0->yaw * 0.017453292f);
+    corners[0].x = (arg0->halfWidth * c + x) + arg0->halfDepth * s;
+    corners[0].z = arg0->halfDepth * c + z - arg0->halfWidth * s;
+    corners[1].x = (arg0->halfWidth * c + x) + -arg0->halfDepth * s;
+    corners[1].z = -arg0->halfDepth * c + z - arg0->halfWidth * s;
+    corners[2].x = (-arg0->halfWidth * c + x) + -arg0->halfDepth * s;
+    corners[2].z = -arg0->halfDepth * c + z - -arg0->halfWidth * s;
+    corners[3].x = (-arg0->halfWidth * c + x) + arg0->halfDepth * s;
+    corners[3].z = arg0->halfDepth * c + z - -arg0->halfWidth * s;
     packet.start = corners[1];
     packet.end = corners[2];
     packet.edge[0] = corners[0].x - corners[1].x;
     packet.edge[1] = corners[0].z - corners[1].z;
     packet.edge[2] = corners[3].x - corners[2].x;
     packet.edge[3] = corners[3].z - corners[2].z;
-    packet.top = *(s16 *)(arg0 + 8) + *(s16 *)(arg0 + 2);
-    packet.bottom = *(s16 *)(arg0 + 2);
-    packet.scaleX = (f32)(*(u32 *)(arg0 + 0x1C) & 0xFF) * 0.00390625f * 0.5f;
-    packet.scaleZ = (f32)((*(u32 *)(arg0 + 0x1C) >> 8) & 0xFF) * 0.00390625f * 0.5f;
+    packet.top = arg0->y + arg0->height;
+    packet.bottom = arg0->y;
+    packet.scaleX = (f32)(arg0->unk_1C.w & 0xFF) * 0.00390625f * 0.5f;
+    packet.scaleZ = (f32)((arg0->unk_1C.w >> 8) & 0xFF) * 0.00390625f * 0.5f;
     packet.unk30 = 0.0f;
-    packet.unk34 = (f32)((*(u32 *)(arg0 + 0x1C) >> 16) & 0xFF) * 0.00390625f * 250.0f;
-    packet.unk38 = (f32)((*(u32 *)(arg0 + 0x1C) >> 24) & 0xFF) * 0.00390625f * 250.0f;
-    packet.bytes[0] = *(u32 *)(arg0 + 0x18) & 0xFF;
-    packet.bytes[1] = (*(u32 *)(arg0 + 0x18) >> 8) & 0xFF;
-    packet.bytes[2] = (*(u32 *)(arg0 + 0x18) >> 16) & 0xFF;
-    packet.bytes[3] = (*(u32 *)(arg0 + 0x18) >> 24) & 0xFF;
+    packet.unk34 = (f32)((arg0->unk_1C.w >> 16) & 0xFF) * 0.00390625f * 250.0f;
+    packet.unk38 = (f32)((arg0->unk_1C.w >> 24) & 0xFF) * 0.00390625f * 250.0f;
+    packet.bytes[0] = arg0->unk_18.w & 0xFF;
+    packet.bytes[1] = (arg0->unk_18.w >> 8) & 0xFF;
+    packet.bytes[2] = (arg0->unk_18.w >> 16) & 0xFF;
+    packet.bytes[3] = (arg0->unk_18.w >> 24) & 0xFF;
     result = func_15149130(0x12C, -1, 0x2C, -1, 0, 0, 0x40, 0xFF, 0);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x28, &packet, 0x40);
+        func_10022EC0(result + 1, &packet, 0x40);
     }
     return 1;
 }
@@ -855,7 +853,7 @@ typedef struct Game4049014B60Packet {
 
 s32 func_15014B60(struct178 *arg0) {
     Game4049014B60Packet packet;
-    void *result;
+    TimedEffect *result;
     s32 i;
     s32 lightPosition[3];
 
@@ -889,7 +887,7 @@ s32 func_15014B60(struct178 *arg0) {
     }
     result = func_15149130(0x12C, -1, 0x2E, -1, 0, 0x29, 0x48, 0xFF, 0);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x28, &packet, 0x48);
+        func_10022EC0(result + 1, &packet, 0x48);
     } else {
         for (i = 0; i < 6; i++) {
             if (packet.lights[i] != NULL) {
@@ -914,15 +912,9 @@ typedef struct {
 
 void func_150A8050(f32 *, f32, f32, f32);
 
-typedef struct struct260 { u8 bytes[0x24]; } struct260;
-
-typedef struct Game40490Struct134 {
-    s16 unk0; s16 unk2; s16 unk4; s16 unk6; u16 unk8; u16 unkA; s32 unkC; s32 unk10; u16 unk14; u8 unk16; u8 unk17; s32 unk18; s32 unk1C; s32 unk20; s32 unk24;
-} struct134;
-
-s32 func_15014F6C(struct134 *arg0) {
+s32 func_15014F6C(struct178 *arg0) {
     typedef struct {
-        struct134 *unk0;
+        struct178 *unk0;
         s32 unk4;
         s32 unk8;
         s32 unkC;
@@ -932,29 +924,29 @@ s32 func_15014F6C(struct134 *arg0) {
         u8 pad52[2];
     } Pack;
     Pack p;
-    struct260 *v0;
+    TimedEffect *v0;
     s32 v;
 
-    arg0->unk16 |= 4;
-    p.unk51 = arg0->unk20;
+    arg0->flags |= 4;
+    p.unk51 = arg0->unk_20;
     v = 0;
-    if (arg0->unk1C & 1) {
+    if (arg0->unk_1C.w & 1) {
         v = 1;
     } else {
         v = 0;
     }
     p.unk50 = v;
     p.unk0 = arg0;
-    p.unk4 = arg0->unk18 & 0xFFFF;
-    p.unk8 = ((u32) arg0->unk18 >> 16) & 0xFFFF;
-    p.unkC = (func_150ADA20() % (u32) (p.unk8 + 1)) + p.unk4;
-    func_150A8050((f32 *)p.mtx, *(f32 *) &arg0->unkC, *(f32 *) &arg0->unk10, 0.0f);
-    p.mtx[3][0] = (f32) arg0->unk0;
-    p.mtx[3][1] = (f32) (s16) arg0->unk2;
-    p.mtx[3][2] = (f32) arg0->unk4;
+    p.unk4 = arg0->unk_18.w & 0xFFFF;
+    p.unk8 = (arg0->unk_18.w >> 16) & 0xFFFF;
+    p.unkC = p.unk4 + (func_150ADA20() % (u32) (p.unk8 + 1));
+    func_150A8050((f32 *)p.mtx, arg0->pitch, arg0->yaw, 0.0f);
+    p.mtx[3][0] = (f32) arg0->x;
+    p.mtx[3][1] = (f32) arg0->y;
+    p.mtx[3][2] = (f32) arg0->z;
     v0 = func_15149130(0x12C, -1, 0x31, -1, 0, 0x2A, 0x54, 0xFF, 0);
-    if (v0 != 0) {
-        func_10022EC0((u8 *) v0 + 0x28, &p, 0x54);
+    if (v0 != NULL) {
+        func_10022EC0(v0 + 1, &p, 0x54);
     }
     return 1;
 }
@@ -986,7 +978,7 @@ typedef struct Game40490SpawnPacket {
 
 s32 func_15015104(struct178 *arg0) {
     Game40490SpawnPacket packet;
-    u8 *result;
+    TimedEffect *result;
     s32 present;
     s32 flag1;
     s32 flag2;
@@ -1011,8 +1003,8 @@ s32 func_15015104(struct178 *arg0) {
     packet.value10 = 0;
     result = func_15149130(0x12C, -1, -1, -1, 0, 0x2C, 0x14, 0xFF,
                            0);
-    if (result != 0) {
-        func_10022EC0((void *)(result + 0x28), &packet, 0x14);
+    if (result != NULL) {
+        func_10022EC0(result + 1, &packet, 0x14);
     }
     return 1;
 }
@@ -1035,7 +1027,7 @@ typedef struct Game40490LargeSpawnPacket {
 
 s32 func_150151D4(struct178 *arg0) {
     Game40490LargeSpawnPacket packet;
-    u8 *result;
+    TimedEffect *result;
 
     arg0->flags |= 4;
     arg0->disabled = 1;
@@ -1055,21 +1047,16 @@ s32 func_150151D4(struct178 *arg0) {
     func_1510F800(0);
     packet.value44 = func_1510FD20(arg0->x, arg0->z, arg0);
     result = func_15149130(0x12C, -1, 0x3C, -1, 0, 0x2D, 0x48, 0xFF, 0);
-    if (result != 0) {
-        func_10022EC0((void *)(result + 0x28), &packet, sizeof(packet));
+    if (result != NULL) {
+        func_10022EC0(result + 1, &packet, sizeof(packet));
     }
     return 1;
 }
-typedef struct {
-    u8 pad_0[0x1C];
-    s32 field_1C;
-} Game40490State;
-
-s32 func_15015300(Game40490State *arg0) {
+s32 func_15015300(struct178 *arg0) {
     void (*temp_v1)(void);
     s32 temp_v0;
 
-    temp_v0 = arg0->field_1C;
+    temp_v0 = arg0->unk_1C.w;
     if ((temp_v0 < 0) || (temp_v0 >= 2)) {
         return 1;
     }
@@ -1089,9 +1076,9 @@ typedef struct Game15354Packet {
     s32 zero;
 } Game15354Packet;
 
-void func_15015354(void *arg0) {
+void func_15015354(struct178 *arg0) {
     Game15354Packet packet;
-    s32 result;
+    TimedEffect *result;
     Vec3f origin;
     Vec3f corners[4];
     f32 matrix[16];
@@ -1100,23 +1087,23 @@ void func_15015354(void *arg0) {
     packet.owner = arg0;
     packet.index = -1;
     packet.elapsed = 0.0f;
-    *((u8 *)arg0 + 0x14) = 1;
-    origin.x = *(s16 *)arg0;
-    origin.y = *(s16 *)((u8 *)arg0 + 2);
-    origin.z = *(s16 *)((u8 *)arg0 + 4);
-    corners[0].x = *(s16 *)((u8 *)arg0 + 6);
+    arg0->disabled = 1;
+    origin.x = arg0->x;
+    origin.y = arg0->y;
+    origin.z = arg0->z;
+    corners[0].x = arg0->halfWidth;
     corners[0].y = 0.0f;
-    corners[0].z = *(s16 *)((u8 *)arg0 + 0xA);
-    corners[1].x = *(s16 *)((u8 *)arg0 + 6);
+    corners[0].z = arg0->halfDepth;
+    corners[1].x = arg0->halfWidth;
     corners[1].y = 0.0f;
-    corners[1].z = -*(s16 *)((u8 *)arg0 + 0xA);
-    corners[2].x = -*(s16 *)((u8 *)arg0 + 6);
+    corners[1].z = -arg0->halfDepth;
+    corners[2].x = -arg0->halfWidth;
     corners[2].y = 0.0f;
-    corners[2].z = -*(s16 *)((u8 *)arg0 + 0xA);
-    corners[3].x = -*(s16 *)((u8 *)arg0 + 6);
+    corners[2].z = -arg0->halfDepth;
+    corners[3].x = -arg0->halfWidth;
     corners[3].y = 0.0f;
-    corners[3].z = *(s16 *)((u8 *)arg0 + 0xA);
-    func_150A8050(matrix, *(f32 *)((u8 *)arg0 + 0xC), *(f32 *)((u8 *)arg0 + 0x10), 0.0f);
+    corners[3].z = arg0->halfDepth;
+    func_150A8050(matrix, arg0->pitch, arg0->yaw, 0.0f);
     index = 0;
     matrix[12] = origin.x;
     matrix[13] = origin.y;
@@ -1139,18 +1126,18 @@ void func_15015354(void *arg0) {
     packet.edges[3].y = packet.corners[0].y - packet.corners[3].y;
     packet.edges[3].z = packet.corners[0].z - packet.corners[3].z;
     func_1510F800(0);
-    packet.region = func_1510FD20(*(s16 *)arg0, *(s16 *)((u8 *)arg0 + 4));
+    packet.region = func_1510FD20(arg0->x, arg0->z);
     packet.zero = 0;
     result = func_15149130(300, -1, 0x3D, -1, 0, 0x2E, sizeof(packet), 0xFF, 0);
-    if (result != 0) {
-        func_10022EC0((void *)(result + 0x28), &packet, sizeof(packet));
+    if (result != NULL) {
+        func_10022EC0(result + 1, &packet, sizeof(packet));
     }
 }
 
 
 s32 func_15015644(struct178 *arg0, void *arg1) {
     struct { void *owner; f32 value; s32 index; s8 flag; } packet;
-    u8 *temp_v0;
+    TimedEffect *temp_v0;
 
     arg0->flags |= 4;
     arg0->disabled = 1;
@@ -1160,8 +1147,8 @@ s32 func_15015644(struct178 *arg0, void *arg1) {
     packet.index = func_1510FD20(arg0->x, arg0->z, arg0);
     packet.flag = 0;
     temp_v0 = func_15149130(0x12C, -1, 0x44, -1, 0, 0x2F, 0x10, 0xFF, 0);
-    if (temp_v0 != 0) {
-        func_10022EC0((void *)(temp_v0 + 0x28), &packet, 0x10);
+    if (temp_v0 != NULL) {
+        func_10022EC0(temp_v0 + 1, &packet, 0x10);
     }
     return 1;
 }

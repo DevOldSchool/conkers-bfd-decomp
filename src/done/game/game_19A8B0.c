@@ -94,8 +94,8 @@ void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         result->zFraction = arg18;
         result->sizeHigh = arg19;
         result->sizeLow = arg20;
-        result->pad2E[0] = arg21;
-        result->pad2E[1] = arg22;
+        result->unk_2E = arg21;
+        result->unk_2F = arg22;
         if (arg28 != 0) {
             result->link = func_150448D0(-1, 0, arg28, 0x14, 0x14, 0x14, 0, &result->x, &result->scaleX);
             return;
@@ -104,7 +104,6 @@ void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
     }
 }
 
-extern s32 (*D_8008CBA0[])(Game19A8B0Motion *);
 
 void func_1516D678(Game19A8B0Motion *arg0) {
     s32 value;
@@ -1201,7 +1200,7 @@ s32 func_151707E0(Game19A8B0Motion *arg0) {
         return 1;
     }
     func_1516F864(arg0);
-    if (arg0->pad2E[1] != 0) {
+    if (arg0->unk_2F != 0) {
         func_1516F8EC(arg0, (func_151EF610() % 32) + 0xE6);
         func_1516F91C(arg0, (func_151EF610() % 32) + 0xE6);
     } else {

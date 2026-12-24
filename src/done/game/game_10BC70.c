@@ -140,12 +140,13 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
     }
 }
 
-s32 func_150DEACC(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x34) = (f32) ((*(f32 *)((u8 *)arg0 + 0x110) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x34));
-    *(f32 *)((u8 *)arg0 + 0x38) = (f32) ((*(f32 *)((u8 *)arg0 + 0x114) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x38));
-    *(f32 *)((u8 *)arg0 + 0x3C) = (f32) ((*(f32 *)((u8 *)arg0 + 0x118) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x3C));
-    *(f32 *)((u8 *)arg0 + 0x11C) = (f32) (*(f32 *)((u8 *)arg0 + 0x11C) - D_800BE9A4);
-    if (*(f32 *)((u8 *)arg0 + 0x11C) < 0.0f) {
+s32 func_150DEACC(BeamEffect *arg0) {
+    Game10BC70Motion *motion = (Game10BC70Motion *)(arg0 + 1);
+    arg0->position.x += motion->velocity.x * D_800BE9A4;
+    arg0->position.y += motion->velocity.y * D_800BE9A4;
+    arg0->position.z += motion->velocity.z * D_800BE9A4;
+    motion->duration -= D_800BE9A4;
+    if (motion->duration < 0.0f) {
         return 0;
     }
     return 1;

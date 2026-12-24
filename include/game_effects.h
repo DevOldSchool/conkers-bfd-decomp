@@ -629,6 +629,19 @@ typedef struct FlareBeamEffect {
     u8 unk_16C[4];
 } FlareBeamEffect;          // size 0x170
 
+/* What func_151AF6D4 and func_150CBF80 make through func_1513D668: a beam that grows until its timer has
+ * come down to `duration`. */
+typedef struct BeamSprayTail {
+    s16 duration;
+    f32 scale;
+} BeamSprayTail;
+
+typedef struct BeamSprayEffect {
+    BeamEffect beam;
+    Vec3f unk_110[2];       // written by func_1513D6FC
+    BeamSprayTail tail;
+} BeamSprayEffect;          // size 0x130
+
 /* Type 0x28, effects/blood.c: func_1513418C(params, payload size, ...). Drips from a joint of an actor. */
 typedef struct BloodDripEffect {
     EffectLink link;
@@ -1018,7 +1031,24 @@ typedef struct Game1865D0EmitterPreset {
     u8 pad31[3];        // zero, copied but not read
 } Game1865D0EmitterPreset;
 
-/* D_800A1810: the hiddenParts bit of each side; func_150F16DC copies the object as one halfword and reads bytes[side]. */
+/* What a bounce does; the last argument of the D_80089874 callbacks. */
+typedef struct Game15D730Bounce {
+    u8 flags;
+    s8 callback;            // row of D_80089874, -1 for none
+    u8 unk_02[2];
+    f32 speed;              // factor for the velocity after it
+} Game15D730Bounce;
+
+/* The payload of the sprites that func_15131AFC and func_15131B3C slow down and func_151319C4 lets hit the ground
+ * (update rows 0x1C and 0x1D). func_151C5F44 makes one with row 0x1D. */
+typedef struct Game15D730FallPayload {
+    f32 damping;
+    u8 unk_04[4];
+    Game15D730Bounce landing;
+} Game15D730FallPayload;
+
+/* Two bytes copied as one halfword: the hiddenParts bit of each side in D_800A1810 (func_150F16DC),
+ * a byte per kind of flare in D_8008D004, D_8008D008 and D_8008D00C (func_1517E28C). */
 typedef union { u16 word; u8 bytes[2]; } Game11D830Flags;
 
 /* D_800AAF40: the resource ids of seven burst pieces; func_151CFA4C copies the whole struct and reads ids[i]. */
@@ -1257,7 +1287,7 @@ typedef struct Game108320Payload {
     f32 *alpha;             // 0 to 255
 } Game108320Payload;
 
-/* The burst of func_150F9BB0 (game_127060; game_1E9A30 keeps its own copies): a timed effect that lists two
+/* The bursts of func_150F9BB0 (game_127060) and func_151BD828 (game_1E9A30): a timed effect that lists two
  * flickering beams and two flares, and what each of those keeps. */
 typedef struct Game127060BurstData {
     void *owner;
@@ -1321,8 +1351,8 @@ typedef struct Game130240Link {
 /* The payload of func_1514B8E4's beams; the bytes that the caller asks for follow. */
 typedef struct Game177B50Motion {
     f32 values[14];
-    Vec3f direction;
-    Vec3f velocity;
+    Vec3f direction;        // the velocity
+    Vec3f velocity;         // x: gravity, added to direction.y; y: damping of direction per tick
 } Game177B50Motion;
 
 /* The payload of the text effects that func_150CFF10 makes. */
@@ -1378,9 +1408,15 @@ typedef struct SoundSource {
     s16 x;
     s16 y;
     s16 z;
-    u8 unk_08[0x10];
+    u8 unk_08[4];
+    s32 value;              // valueC in SoundArrayRecord of init_EB00, the same record
+    s32 flags;
+    u8 unk_14[4];
     void *owner;
-    s32 key;                // as SoundArrayRecord of init_EB00 names it; may be an actor
+    u32 key;                // may be an actor
+    s16 cents;
+    u8 unk_22[2];
+    u16 handle;             // of the sound itself, func_100111C8 stops it
 } SoundSource;
 
 typedef struct Game19A8B0Motion {
@@ -1405,12 +1441,10 @@ typedef struct Game19A8B0Motion {
     u8 zFraction;
     u8 sizeHigh;            // sizeHigh and sizeLow: two bytes that each callback uses its own way
     u8 sizeLow;
-    u8 pad2E[2];
+    s8 unk_2E;
+    u8 unk_2F;
     struct TriggerVolume *link;
 } Game19A8B0Motion;
-
-
-
 
 /* What follows the TimedEffect that holds the ropes of `actor`, some of them to `other`: func_151B2060 makes it. */
 typedef struct Game1DF510Grip {
@@ -1431,7 +1465,6 @@ typedef struct Game1DF510Anchor {
     u8 pad6[2];
     Vec3f offset;
 } Game1DF510Anchor;
-
 
 /* The payload of a rope between two anchors, on one actor or two, from HoltenRopeEffect.link on. */
 typedef struct Game1DF510Pair {
@@ -1523,5 +1556,210 @@ typedef struct Game97AA0Packet {
     EffectOwner owner;
     s32 animations[2];      // animationId of the actor while the effect lasts
 } Game97AA0Packet;
+
+/* Type 0x32, game_1890A0.c: func_1515BE50 allocates it, attached to its actor as kind 0x16. Measures how the actor moves. */
+typedef struct Game1890A0Effect {
+    EffectLink link;
+    u8 padC[4];
+    s32 field10;
+    s32 field14;
+    struct127 *actor;
+    u8 actorKey;            // the actor's unique_id
+    u8 flags;               // bit 0: count the timer down
+    s16 timer;
+    Vec3f position;         // the actor's
+    Vec3f previous;         // position before the last update
+    Vec3f backwards;        // (previous - position) per second
+    s32 field44;
+    s32 field48;
+} Game1890A0Effect;
+
+/* The payload of the beam that func_150EEF80 makes from one actor to another, and the parts that go with it. */
+typedef struct Game11C2B0PartHandle {
+    u8 unk_0[0x60];
+    void *unk_60;
+} Game11C2B0PartHandle;
+
+typedef struct Game11C2B0Pair {
+    void *effect;
+    f32 value;
+} Game11C2B0Pair;
+
+typedef struct Game11C2B0Glow {
+    u8 unk_0[0x28];
+    Game11C2B0Pair unk_28;
+} Game11C2B0Glow;
+
+typedef struct Game11C2B0Link {
+    struct127 *actor;
+    u8 group;
+    u8 pad5[3];
+    struct127 *target;
+    u8 targetGroup;
+    u8 slot;
+    u8 padE[2];
+    f32 phase10;
+    f32 phase14;
+    u8 flags;
+    Game11C2B0PartHandle *parts[2];
+    Game11C2B0Glow *glow;
+    s32 unk_28;
+    LightEffect *light;
+    Vec3f direction;
+    f32 distance;
+    f32 inverse;
+} Game11C2B0Link;
+
+/* The payload of the glow at the end of the beam that func_15100600 makes; `parent` is that beam. */
+typedef struct Game12E540Hit {
+    s16 data[9];
+} Game12E540Hit;
+
+typedef struct Game12E540LinkState {
+    u8 flags;               // bit 0: draw it
+    u8 unk_1;
+    Game12E540Hit hit;      // the triangle that the beam ends on
+    BeamEffect *parent;
+} Game12E540LinkState;
+
+/* The payload of the timed effect that func_1501175C makes: a beam and a light that stay on an actor. */
+typedef struct Game3E890Controller {
+    struct struct127 *owner;
+    u8 id;                  // the unique_id of owner
+    BeamEffect *effect;     // a Game127060BurstSpark follows it
+    LightEffect *light;
+} Game3E890Controller;
+
+/* Payload of an effect of type 0x3F: func_151D5404 copies it behind the effect, func_151D8C00 reads it. */
+typedef struct Game200930EventPayload {
+    Vec3f position;
+    f32 value1;             // full strength up to this distance
+    f32 value2;             // nothing from value1 + value2 on
+    f32 value3;             // strength lost per unit of distance in between
+    u8 index;               // view whose position is compared
+    u8 pad19[3];
+} Game200930EventPayload;   // size 0x1C
+
+/* Argument of func_150C0AC0. */
+typedef struct AttachedEffectPacket {
+    Vec3f *field_0;         // where the sprites are, with bit 1 of field_18
+    f32 field_4;
+    struct127 *actor;       // gives the position without that bit; its speed is always read
+    u8 type;
+    u8 padD[3];
+    f32 field_10;
+    s16 field_14;           // sprites
+    s16 field_16;
+    u8 field_18;
+} AttachedEffectPacket;
+
+/* Payload of a screen effect with update row 13 of D_8008ACC8; func_150CF800 makes it, func_150CFC60 moves the picture with it. */
+typedef struct GameFC9E0Motion {
+    f32 x, y;               // velocity
+    f32 z;                  // added to the velocity y
+    f32 height;             // the y at which the picture bounces
+} GameFC9E0Motion;          // size 0x10
+
+/* How func_15157DEC turns and scales an AnimatedModelEffect; the payload of the ones that use func_15157DC8. */
+typedef struct Game1844C0Transform {
+    Vec3f angles;
+    f32 scale;              // of the first and third axis
+    f32 scaleY;
+} Game1844C0Transform;
+
+/*
+ * What func_15168800 copies behind the link header of a type 0xE effect, one
+ * upright textured sprite; func_150A6860 draws it and func_15168870 steps it.
+ */
+typedef struct Game1944C0SpritePacket {
+    Vtx vertices[2][4];     // by D_800BE9C0
+    s32 unk_80;
+    s16 unk_84;
+    s16 unk_86;
+    s16 frame;              // 1/256 of a frame, -1 at the end
+    s16 frameSpeed;
+    s16 x, y, z;
+    s16 halfWidth, halfHeight;
+    s16 unk_96;
+    u16 flags;
+    s16 unk_9A;
+    s16 unk_9C;             // two angles, of which the high byte is used
+    s16 unk_9E;
+    u8 texture;             // row of D_8008CA4C
+    u8 unk_A1;
+    s8 callback;            // row of D_8008C9C8, -1 for none
+    s8 unk_A3;
+    u8 alpha;
+    u8 unk_A5[3];
+} Game1944C0SpritePacket;   // size 0xA8
+
+/* Type 0xE: what func_15168800 makes of the packet. */
+typedef struct Game1C0840Effect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    Game1944C0SpritePacket packet;
+} Game1C0840Effect;         // size 0xB8
+
+/* How a spark ends: once the timer is below a limit, colour and alpha are timer * rate and the size changes by sizeRate
+ * for each 1/60 s. */
+typedef struct Game1D0840SparkFade {
+    s16 colorLimit, colorRate;
+    s16 alphaLimit, alphaRate;
+    s16 sizeLimit, sizeRate;
+} Game1D0840SparkFade;
+
+typedef struct CharacterFlamethrowerListNode {
+    struct CharacterFlamethrowerListNode *next;
+    struct CharacterFlamethrowerListNode *previous;
+} CharacterFlamethrowerListNode;
+
+/* A panel of the list at D_800E08E8; func_15195984 makes it. An object with the update of func_150C7968 keeps one in unk_7C. */
+typedef struct CharacterFlamethrowerPanel {
+    CharacterFlamethrowerListNode links;
+    s16 identity;
+    s16 width;
+    s16 height;
+    u16 position[2];
+    u8 control12;
+    u8 control13;
+    u8 active;
+    u8 pad15[3];
+    struct CharacterFlamethrowerBinding *bindings;
+    s16 first[5];
+    s16 second[5];
+    u8 unk_30[5];
+    u8 unk_35[5];
+    u8 unk_3A[2];
+} CharacterFlamethrowerPanel;
+
+/* Payload of a FlareBeamEffect with update row 2 of D_80089CB8, func_1518A094, that func_15189FF0 makes: both ends follow a joint of an actor. */
+typedef struct Game18A094Inner {
+    f32 posA[3];
+    f32 posB[3];
+    struct struct127 *target;
+    u8 frameIndex;
+    u8 id;
+    s8 callback;
+    u8 unk_1F;
+} Game18A094Inner;
+
+/* Bank-01 model header: seven relocated offset/size regions, data follows. */
+typedef struct Game6A3D0StreamHeader {
+    void *vertices;
+    u32 vertexSize;
+    Gfx **displayLists;
+    u32 displayListSize;
+    s32 joints;
+    u32 jointSize;
+    ModelTexture *textures;
+    u32 textureSize;
+    s32 normals;
+    u32 normalSize;
+    Gfx **altDisplayLists;
+    u32 altDisplayListSize;
+    s32 data_address;
+    u32 length;
+} Game6A3D0StreamHeader;
 
 #endif

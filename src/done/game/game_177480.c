@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_177480.c
@@ -62,9 +63,11 @@ typedef struct Game177480Interpolation {
     f32 high0, low0, target0;
     f32 split1, low1, high1, target1;
     s16 timer0, timer1;
-    u8 pad20[0x18];
+    u8 pad20[0x14];
+    f32 unk_34;
     f32 high2, low2, target2;
     s16 timer2;
+    s16 unk_46, unk_48;
 } Game177480Interpolation;
 
 typedef struct Game177480InterpolationOwner {
@@ -105,45 +108,45 @@ s32 func_1514A19C(Game177480InterpolationOwner *arg0) {
 }
 
 
-s32 func_1514A380(void *arg0) {
-    u8 *ext;
+s32 func_1514A380(BeamEffect *arg0) {
+    Game177480Interpolation *ext;
     s32 ok;
 
     ok = 1;
-    ext = (u8 *)arg0 + 0x110;
-    if (!(*(u8 *)((u8 *)arg0 + 0x74) & 2)) {
-        *(f32 *)((u8 *)arg0 + 0x2C) += (*(f32 *)(ext + 8) - *(f32 *)((u8 *)arg0 + 0x2C)) * 0.7f;
-        if ((*(f32 *)(ext + 8) * 0.95f) < *(f32 *)((u8 *)arg0 + 0x2C)) {
-            *(u8 *)((u8 *)arg0 + 0x74) |= 2;
+    ext = (Game177480Interpolation *)(arg0 + 1);
+    if (!(arg0->unk_74 & 2)) {
+        arg0->width += (ext->target0 - arg0->width) * 0.7f;
+        if ((ext->target0 * 0.95f) < arg0->width) {
+            arg0->unk_74 |= 2;
         } else {
             ok = 0;
         }
     }
-    if (!(*(u8 *)((u8 *)arg0 + 0x74) & 8)) {
-        *(f32 *)((u8 *)arg0 + 0x30) += (*(f32 *)(ext + 0x18) - *(f32 *)((u8 *)arg0 + 0x30)) * 0.7f;
-        if ((*(f32 *)(ext + 0x18) * 0.95f) < *(f32 *)((u8 *)arg0 + 0x30)) {
-            *(u8 *)((u8 *)arg0 + 0x74) |= 8;
+    if (!(arg0->unk_74 & 8)) {
+        arg0->height += (ext->target1 - arg0->height) * 0.7f;
+        if ((ext->target1 * 0.95f) < arg0->height) {
+            arg0->unk_74 |= 8;
         } else {
             ok = 0;
         }
     }
     if (ok) {
-        func_1513F680(arg0, *(u8 *)((u8 *)arg0 + 0x70), 4, *(u8 *)((u8 *)arg0 + 0x72), *(u8 *)((u8 *)arg0 + 0x73));
+        func_1513F680(arg0, arg0->updateCallback, 4, arg0->expiredCallback, arg0->vertexCallback);
     }
     return 1;
 }
-s32 func_1514A498(void *arg0) {
+s32 func_1514A498(BeamEffect *arg0) {
     f32 temp_fa0;
     f32 temp_fv0;
     f32 temp_fv1;
 
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x30);
-    temp_fv1 = *(f32 *)((u8 *)arg0 + 0x144);
-    temp_fa0 = *(f32 *)((u8 *)arg0 + 0x2C);
-    *(f32 *)((u8 *)arg0 + 0x30) = (f32) (temp_fv0 - (temp_fv0 * temp_fv1));
-    *(f32 *)((u8 *)arg0 + 0x2C) = (f32) (temp_fa0 - (temp_fa0 * temp_fv1));
-    if (*(s16 *)((u8 *)arg0 + 0x1C) < *(s16 *)((u8 *)arg0 + 0x156)) {
-        *(s8 *)((u8 *)arg0 + 0x5C) = (s8) (*(s16 *)((u8 *)arg0 + 0x158) * *(s16 *)((u8 *)arg0 + 0x1C));
+    temp_fv0 = arg0->height;
+    temp_fv1 = ((Game177480Interpolation *)(arg0 + 1))->unk_34;
+    temp_fa0 = arg0->width;
+    arg0->height = (f32) (temp_fv0 - (temp_fv0 * temp_fv1));
+    arg0->width = (f32) (temp_fa0 - (temp_fa0 * temp_fv1));
+    if (arg0->timer < ((Game177480Interpolation *)(arg0 + 1))->unk_46) {
+        arg0->alpha = (s8)(arg0->timer * ((Game177480Interpolation *)(arg0 + 1))->unk_48);
     }
     return 1;
 }

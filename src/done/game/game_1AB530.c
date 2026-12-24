@@ -85,15 +85,9 @@ void func_1517E1AC(void) {
         } while (var_v0 != 0);
     }
 }
-typedef union Game1AB530BytePair {
-    u16 word;
-    u8 bytes[2];
-} Game1AB530BytePair;
-
 s32 func_1517E4A8(s32, FlareNode *, s32, s32, s32, s32, u8 *);
 s32 func_1517EAAC(f32, f32, f32, f32 *, f32 *);
 s32 func_1517EC1C(FlareNode *, s32 *);
-extern Game1AB530BytePair D_8008D004, D_8008D008, D_8008D00C;
 
 s32 func_1517E28C(s32 arg0, s32 arg1) {
     s32 depth;
@@ -101,9 +95,9 @@ s32 func_1517E28C(s32 arg0, s32 arg1) {
     s32 distance;
     u8 *flag;
     f32 *position;
-    Game1AB530BytePair first;
-    Game1AB530BytePair second;
-    Game1AB530BytePair third;
+    Game11D830Flags first;
+    Game11D830Flags second;
+    Game11D830Flags third;
     FlareNode *node;
 
     first = D_8008D004;
@@ -359,6 +353,6 @@ s32 func_1517EC1C(FlareNode *arg0, s32 *arg1) {
  */
 f32 D_8008CFF0[] = { -73.0f, 80.0f, -95.0f };
 f32 *D_8008CFFC[] = { NULL, D_8008CFF0 };
-Game1AB530BytePair D_8008D004 = { 0x0001 };
-Game1AB530BytePair D_8008D008 = { 0x0703 };
-Game1AB530BytePair D_8008D00C = { 0x011E };
+Game11D830Flags D_8008D004 = { 0x0001 };
+Game11D830Flags D_8008D008 = { 0x0703 };
+Game11D830Flags D_8008D00C = { 0x011E };

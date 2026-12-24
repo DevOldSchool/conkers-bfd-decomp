@@ -7,6 +7,7 @@
 #include "game_view.h"
 #include "game_collision.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_F5D80.c
@@ -619,7 +620,7 @@ s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 void func_1512D748(struct108 *, s32, s32);
 void func_15193CA0(void *, u8, u8, s32);
 void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
-void func_150CA930(void *);
+void func_150CA930(Vec3f *);
 
 void func_150CA150(struct127 *arg0) {
     Vec3f pos;
@@ -769,13 +770,13 @@ void func_150CA150(struct127 *arg0) {
     }
 }
 
-void func_150CA930(void *arg0) {
+void func_150CA930(Vec3f *arg0) {
     s16 sp3E;
 
     sp3E = (s16)((func_150ADA20() % 21U) + 0xA);
-    func_1514C678(*(f32 *)((u8 *)arg0 + 0),
-                  *(f32 *)((u8 *)arg0 + 4),
-                  *(f32 *)((u8 *)arg0 + 8),
+    func_1514C678(arg0->x,
+                  arg0->y,
+                  arg0->z,
                   (func_150ADA68() * 59.0f) + 170.0f,
                   0, 0xFF, (s32)sp3E, 0x13, 0, 0.0f, 0, 0xFF);
 }
@@ -800,7 +801,7 @@ void func_15143794(s16, s16, f32, void *);
 s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
-    void *temp_v0;
+    SpriteEffect *temp_v0;
     GameF5D80Particle packet;
     f32 size;
     f32 sp2C;
@@ -851,7 +852,7 @@ s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp2C = 0.95100003f;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0xA8, &sp2C, 4U);
+        func_10022EC0(temp_v0 + 1, &sp2C, 4U);
     }
     return 1;
 }

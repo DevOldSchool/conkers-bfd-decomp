@@ -3,6 +3,7 @@
 #include "game_collision.h"
 #include "game_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_188440.c
@@ -22,7 +23,7 @@ s32 func_1504697C(Vec3f *, u16, f32, Game71820Hit *);
 
 void func_1515AF90(s16 arg0) {
     if (!(func_150ADA20() & 0xF)) {
-        void *result;
+        TimedEffect *result;
         GameAF90Packet packet;
         Vec3f *base;
         s32 offset;
@@ -86,7 +87,7 @@ void func_1515AF90(s16 arg0) {
             angle = (func_150ADA20() % 61U) + 5;
             result = func_151491F4(angle, -1, 0xC, 1, 7, 0x18, 0xFF, 0);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0x28, &packet, sizeof(packet));
+                func_10022EC0(result + 1, &packet, sizeof(packet));
             }
         }
     }
@@ -134,7 +135,7 @@ void func_1515B21C(TimedEffect *arg0) {
     if (emitter->count > 1.0f) {
         GameB21CParticle particle;
     GameB21CMotion motion;
-        void *result;
+        SpriteEffect *result;
 
         particle.kind = 0x2F;
         particle.texture = 0xC01;
@@ -191,7 +192,7 @@ void func_1515B21C(TimedEffect *arg0) {
             motion.amount3 = (func_150ADA68() * 0.07f + 0.06f) * motion.size;
             particle.rotation = (func_150ADA68() * 1005.0f + 600.0f) * 0.001f;
             result = func_151303BC(&particle, 2, 0x28);
-            if (result != 0) func_10022EC0((u8 *)result + 0xA8, &motion, 0x28);
+            if (result != 0) func_10022EC0(result + 1, &motion, 0x28);
             emitter->count -= 1.0f;
         } while (emitter->count > 1.0f);
     }
@@ -208,8 +209,15 @@ void func_1515B5F4(s16 arg0) {
     sp.sp1C = arg0;
     func_1515572C(&sp.sp1C, 0xB, arg0);
 }
-void func_1515B62C(void *arg0, s16 *arg1, u8 arg2) {
-    if ((arg2 == 0xB) && (*(s16 *)((u8 *)arg0 + 0x70) == *arg1)) {
+typedef struct {
+    s16 owner;
+    s16 pad2;
+    f32 acceleration, velocity, base, scale;
+    f32 pad14;
+} Game188440Motion;
+
+void func_1515B62C(ScreenEffect *arg0, s16 *arg1, u8 arg2) {
+    if ((arg2 == 0xB) && (((Game188440Motion *)(arg0 + 1))->owner == *arg1)) {
         func_1516972C(arg0);
     }
 }
@@ -233,13 +241,6 @@ typedef struct {
     s8 owner;
     u8 pad45[0x13];
 } Game188440Particle;
-
-typedef struct {
-    s16 owner;
-    s16 pad2;
-    f32 acceleration, velocity, base, scale;
-    f32 pad14;
-} Game188440Motion;
 
 void func_1515B674(s16 arg0) {
     s16 count;

@@ -14,17 +14,12 @@
  * Boundary evidence: docs/evidence/boundaries/effects/effects_characterflamethrower.md
  */
 
-extern struct CharacterFlamethrowerListNode *D_800E08E0;
-extern struct CharacterFlamethrowerListNode *D_800E08E4;
-extern struct CharacterFlamethrowerListNode *D_800E08E8;
-extern struct CharacterFlamethrowerListNode *D_800E08EC;
 
 struct CharacterFlamethrowerActor;
 void func_1519CDB0(struct CharacterFlamethrowerActor *arg0, f32 arg1, s32 arg2);
 void func_10010F30(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_15199980(void *arg0);
 void func_100111C8(u16 arg0);
-struct CharacterFlamethrowerPanel;
 struct CharacterFlamethrowerPanel *func_15195DD4(s32, s32, s32, s32, s32, s32, s32);
 
 typedef struct CharacterFlamethrowerDispatch {
@@ -233,11 +228,6 @@ void func_15147D64(void *arg0, u8 arg1, CharacterFlamethrowerActor *arg2);
 
 void func_1519C258(struct CharacterFlamethrowerContext *);
 
-typedef struct CharacterFlamethrowerListNode {
-    struct CharacterFlamethrowerListNode *next;
-    struct CharacterFlamethrowerListNode *previous;
-} CharacterFlamethrowerListNode;
-
 void *func_10003C40(s32, s32, s32, s32); /* extern */
 
 CharacterFlamethrowerListNode *func_151957B0(
@@ -312,24 +302,6 @@ s32 func_15195868(Gfx *commands, s32 texture, s32 occurrence, s32 *count) {
     } while (tile == -0xB && next == -0xE);
     return index;
 }
-typedef struct CharacterFlamethrowerPanel {
-    CharacterFlamethrowerListNode links;
-    s16 identity;
-    s16 width;
-    s16 height;
-    u16 position[2];
-    u8 control12;
-    u8 control13;
-    u8 active;
-    u8 pad15[3];
-    struct CharacterFlamethrowerBinding *bindings;
-    s16 first[5];
-    s16 second[5];
-    u8 unk_30[5];
-    u8 unk_35[5];
-    u8 unk_3A[2];
-} CharacterFlamethrowerPanel;
-
 CharacterFlamethrowerPanel *func_15195984(s32 identity, s32 dimensions, s32 position, s32 doubled) {
     CharacterFlamethrowerPanel *node;
     CharacterFlamethrowerPanel *result;
@@ -988,9 +960,6 @@ typedef struct CharacterFlamethrowerRibbonNode {
 #define CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, capacity) (index)--; if ((index) < 0) (index) = (capacity) - 1
 
 void func_15198110(struct CharacterFlamethrowerActor *, s32);
-extern void (*D_8008F894[])(CharacterFlamethrowerActor *);
-extern void (*D_8008F89C[])(CharacterFlamethrowerActor *);
-extern s32 (*D_8008F880[])(CharacterFlamethrowerActor *);
 
 s32 func_15196748(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerJet *state;
@@ -1410,40 +1379,68 @@ void func_15197A7C(CharacterFlamethrowerActor *arg0) {
     }
 }
 
-s32 func_15197AB4(void *arg0) {
+/* The payload of the beams that func_15198110 throws. */
+typedef struct CharacterFlamethrowerFlameMotion {
+    f32 field0;
+    f32 field4;
+    f32 field8;
+    f32 fieldC;
+    f32 field10;
+    f32 field14;
+    f32 field18;
+    s16 field1C;
+    s16 field1E;
+    f32 field20;
+    f32 field24;
+    u8 pad28[4];
+    s16 field2C;
+    u8 pad2E[2];
+    Vec3f end;
+    Vec3f start;
+    f32 field48;
+    f32 field4C;
+    f32 field50;
+    f32 field54;
+    s16 field58;
+    s16 field5A;
+} CharacterFlamethrowerFlameMotion;
+
+s32 func_15197AB4(BeamEffect *arg0) {
+    CharacterFlamethrowerFlameMotion *motion = (CharacterFlamethrowerFlameMotion *)(arg0 + 1);
     f32 damp1;
     f32 grav;
     f32 damp2;
 
-    damp1 = *(f32 *)((u8 *)arg0 + 0x15C);
-    grav = *(f32 *)((u8 *)arg0 + 0x158);
-    damp2 = *(f32 *)((u8 *)arg0 + 0x160);
-    *(f32 *)((u8 *)arg0 + 0x140) *= damp1;
-    *(f32 *)((u8 *)arg0 + 0x144) += grav * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x148) *= damp1;
-    *(f32 *)((u8 *)arg0 + 0x14C) *= damp2;
-    *(f32 *)((u8 *)arg0 + 0x150) += grav * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x154) *= damp2;
-    *(f32 *)((u8 *)arg0 + 0x34) += *(f32 *)((u8 *)arg0 + 0x140) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x38) += *(f32 *)((u8 *)arg0 + 0x144) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x3C) += *(f32 *)((u8 *)arg0 + 0x148) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x40) += *(f32 *)((u8 *)arg0 + 0x14C) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x44) += *(f32 *)((u8 *)arg0 + 0x150) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x48) += *(f32 *)((u8 *)arg0 + 0x154) * D_800BE9A4;
+    damp1 = motion->field4C;
+    grav = motion->field48;
+    damp2 = motion->field50;
+    motion->end.x *= damp1;
+    motion->end.y += grav * D_800BE9A4;
+    motion->end.z *= damp1;
+    motion->start.x *= damp2;
+    motion->start.y += grav * D_800BE9A4;
+    motion->start.z *= damp2;
+    arg0->position.x += motion->end.x * D_800BE9A4;
+    arg0->position.y += motion->end.y * D_800BE9A4;
+    arg0->position.z += motion->end.z * D_800BE9A4;
+    arg0->unk_40.x += motion->start.x * D_800BE9A4;
+    arg0->unk_40.y += motion->start.y * D_800BE9A4;
+    arg0->unk_40.z += motion->start.z * D_800BE9A4;
     return 1;
 }
-s32 func_15197BBC(void *arg0) {
+s32 func_15197BBC(BeamEffect *arg0) {
+    CharacterFlamethrowerFlameMotion *motion = (CharacterFlamethrowerFlameMotion *)(arg0 + 1);
     f32 temp_fa0;
     f32 temp_fv0;
     f32 temp_fv1;
 
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x30);
-    temp_fv1 = *(f32 *)((u8 *)arg0 + 0x164);
-    temp_fa0 = *(f32 *)((u8 *)arg0 + 0x2C);
-    *(f32 *)((u8 *)arg0 + 0x30) = (f32) (temp_fv0 - (temp_fv0 * temp_fv1));
-    *(f32 *)((u8 *)arg0 + 0x2C) = (f32) (temp_fa0 - (temp_fa0 * temp_fv1));
-    if (*(s16 *)((u8 *)arg0 + 0x1C) < *(s16 *)((u8 *)arg0 + 0x168)) {
-        *(s8 *)((u8 *)arg0 + 0x5C) = (s8) (*(s16 *)((u8 *)arg0 + 0x16A) * *(s16 *)((u8 *)arg0 + 0x1C));
+    temp_fv0 = arg0->height;
+    temp_fv1 = motion->field54;
+    temp_fa0 = arg0->width;
+    arg0->height = (f32) (temp_fv0 - (temp_fv0 * temp_fv1));
+    arg0->width = (f32) (temp_fa0 - (temp_fa0 * temp_fv1));
+    if (arg0->timer < motion->field58) {
+        arg0->alpha = (s8)(arg0->timer * motion->field5A);
     }
     return 1;
 }
@@ -1624,31 +1621,6 @@ typedef struct CharacterFlamethrowerFlamePacket {
     u8 field45;
     u8 pad46[0x12];
 } CharacterFlamethrowerFlamePacket;
-
-typedef struct CharacterFlamethrowerFlameMotion {
-    f32 field0;
-    f32 field4;
-    f32 field8;
-    f32 fieldC;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    s16 field1C;
-    s16 field1E;
-    f32 field20;
-    f32 field24;
-    u8 pad28[4];
-    s16 field2C;
-    u8 pad2E[2];
-    Vec3f end;
-    Vec3f start;
-    f32 field48;
-    f32 field4C;
-    f32 field50;
-    f32 field54;
-    s16 field58;
-    s16 field5A;
-} CharacterFlamethrowerFlameMotion;
 
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 
@@ -2427,8 +2399,6 @@ typedef struct CharacterFlamethrowerMovingPoint {
     f32 texture;
 } CharacterFlamethrowerMovingPoint;
 
-extern s32 (*D_8008F8C4[])(CharacterFlamethrowerActor *);
-extern void (*D_8008F8BC[])(CharacterFlamethrowerActor *);
 void func_1519BE1C(Vec3f *, Vec3f *, f32, f32);
 
 s32 func_15199A10(CharacterFlamethrowerActor *arg0) {
@@ -2802,7 +2772,6 @@ f32 func_15144528(f32, f32, f32);
 void func_15143794(s16, s16, f32, void *);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_1508B20C(f32, f32, f32, f32);
-extern s32 (*D_8008F8A8[])(CharacterFlamethrowerActor *);
 
 typedef struct CharacterFlamethrowerSparkMotion {
     Vec3f velocity;

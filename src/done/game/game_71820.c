@@ -1256,13 +1256,13 @@ void func_1504715C(Game71820Hit *arg0, Game71820CollisionState *arg1) {
     }
 }
 typedef struct Game71820HalfBlock18 { u16 h[9]; } Game71820HalfBlock18;
-void func_150472C0(void *arg0, void *arg1) {
-    *(f32 *)arg0 = *(f32 *)((u8 *)arg1 + 0xC);
-    *(Game71820HalfBlock18 *)((u8 *)arg0 + 4) = *(Game71820HalfBlock18 *)((u8 *)arg1 + 0x44);
-    *(s32 *)((u8 *)arg0 + 0x18) = *(s32 *)((u8 *)arg1 + 0x60);
-    *(u8 *)((u8 *)arg0 + 0x1C) = ((*(u8 *)((u8 *)arg1 + 0x59) == 1) ? 1 : 0) | ((*(u8 *)((u8 *)arg1 + 0x59) == 1) ? 2 : 0) | ((*(u8 *)((u8 *)arg1 + 0x59) == 1) ? 4 : 0);
-    *(u8 *)((u8 *)arg0 + 0x1D) = (*(u8 *)((u8 *)arg1 + 0x59) == 1) ? 1 : 0;
-    *(s32 *)((u8 *)arg0 + 0x20) = *(s32 *)((u8 *)arg1 + 0x5C);
+void func_150472C0(Game71820Hit *arg0, Game1F1F60Hit *arg1) {
+    arg0->height = arg1->hit.y;
+    *(Game71820HalfBlock18 *)arg0->points = *(Game71820HalfBlock18 *)arg1->surface;
+    arg0->object = arg1->field_60;
+    arg0->flags = ((arg1->type == 1) ? 1 : 0) | ((arg1->type == 1) ? 2 : 0) | ((arg1->type == 1) ? 4 : 0);
+    arg0->active = (arg1->type == 1) ? 1 : 0;
+    arg0->field20 = arg1->field_5C;
 }
 typedef struct Game71820Matrix {
     f32 elements[16];
@@ -1346,10 +1346,10 @@ void func_15047688(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
 void func_150A7BC0(Game71820Matrix *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_15047700(Game71820Matrix *, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void func_15047700(Game71820Matrix *, LookAt *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 #define FTOFRAC8(x) ((s32)MIN(((x) * (128.0f)), 127.0f) & 0xFF)
-void func_15047700(Game71820Matrix *arg0, s32 arg1, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp) {
+void func_15047700(Game71820Matrix *arg0, LookAt *arg1, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp) {
     f32 len;
     f32 xLook;
     f32 yLook;
@@ -1402,28 +1402,28 @@ void func_15047700(Game71820Matrix *arg0, s32 arg1, f32 xEye, f32 yEye, f32 zEye
         zUp = 0.0f;
     }
 
-    ((s8 *)arg1)[8] = FTOFRAC8(xRight);
-    ((s8 *)arg1)[9] = FTOFRAC8(yRight);
-    ((s8 *)arg1)[10] = FTOFRAC8(zRight);
-    ((s8 *)arg1)[0x18] = FTOFRAC8(xUp);
-    ((s8 *)arg1)[0x19] = FTOFRAC8(yUp);
-    ((s8 *)arg1)[0x1A] = FTOFRAC8(zUp);
-    ((u8 *)arg1)[0] = 0;
-    ((u8 *)arg1)[1] = 0;
-    ((u8 *)arg1)[2] = 0;
-    ((u8 *)arg1)[3] = 0;
-    ((u8 *)arg1)[4] = 0;
-    ((u8 *)arg1)[5] = 0;
-    ((u8 *)arg1)[6] = 0;
-    ((u8 *)arg1)[7] = 0;
-    ((u8 *)arg1)[0x10] = 0;
-    ((u8 *)arg1)[0x11] = 0x80;
-    ((u8 *)arg1)[0x12] = 0;
-    ((u8 *)arg1)[0x13] = 0;
-    ((u8 *)arg1)[0x14] = 0;
-    ((u8 *)arg1)[0x15] = 0x80;
-    ((u8 *)arg1)[0x16] = 0;
-    ((u8 *)arg1)[0x17] = 0;
+    arg1->l[0].l.dir[0] = FTOFRAC8(xRight);
+    arg1->l[0].l.dir[1] = FTOFRAC8(yRight);
+    arg1->l[0].l.dir[2] = FTOFRAC8(zRight);
+    arg1->l[1].l.dir[0] = FTOFRAC8(xUp);
+    arg1->l[1].l.dir[1] = FTOFRAC8(yUp);
+    arg1->l[1].l.dir[2] = FTOFRAC8(zUp);
+    arg1->l[0].l.col[0] = 0;
+    arg1->l[0].l.col[1] = 0;
+    arg1->l[0].l.col[2] = 0;
+    arg1->l[0].l.pad1 = 0;
+    arg1->l[0].l.colc[0] = 0;
+    arg1->l[0].l.colc[1] = 0;
+    arg1->l[0].l.colc[2] = 0;
+    arg1->l[0].l.pad2 = 0;
+    arg1->l[1].l.col[0] = 0;
+    arg1->l[1].l.col[1] = 0x80;
+    arg1->l[1].l.col[2] = 0;
+    arg1->l[1].l.pad1 = 0;
+    arg1->l[1].l.colc[0] = 0;
+    arg1->l[1].l.colc[1] = 0x80;
+    arg1->l[1].l.colc[2] = 0;
+    arg1->l[1].l.pad2 = 0;
 
     arg0->elements[0] = xRight;
     arg0->elements[4] = yRight;
@@ -1445,6 +1445,6 @@ void func_15047700(Game71820Matrix *arg0, s32 arg1, f32 xEye, f32 yEye, f32 zEye
 void func_15047B80(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10) {
     Game71820Matrix matrix;
 
-    func_15047700(&matrix, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10);
+    func_15047700(&matrix, (LookAt *)arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10);
     func_150A7790(&matrix, arg0);
 }

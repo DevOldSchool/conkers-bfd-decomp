@@ -236,22 +236,22 @@ void func_150D6E60(SpriteEffect *arg0, EffectEvent *arg1, u8 arg2) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-s32 func_150D6F0C(u8 *arg0, s32 arg1) {
-    u8 *temp_a3;
-    u8 *temp_v0;
+s32 func_150D6F0C(SpriteEffect *arg0, s32 arg1) {
+    struct127 *temp_a3;
+    Game103BE0LinkB *link;
 
-    temp_a3 = (void *)(*(void **)((u8 *)arg0 + 0xA8));
-    temp_v0 = (void *)(arg0 + 0xA8);
-    if ((*(s32 *)((u8 *)temp_a3 + 0) == 0) || (*(u8 *)((u8 *)temp_v0 + 4) != *(u8 *)((u8 *)temp_a3 + 0x3B))) {
+    temp_a3 = ((Game103BE0LinkB *)(arg0 + 1))->owner;
+    link = (Game103BE0LinkB *)(arg0 + 1);
+    if ((temp_a3->interaction_state == 0) || (temp_a3->unique_id != link->id)) {
         return 0;
     }
-    func_150D6C98((struct127 *)temp_a3, (Vec3f *)(arg0 + 0x40));
-    *(f32 *)((u8 *)arg0 + 0x38) =
-        *(f32 *)((u8 *)arg0 + 0x3C) =
-        *(f32 *)((u8 *)temp_v0 + 0x10) * sqrtf(*(f32 *)((u8 *)temp_v0 + 8));
-    *(s8 *)((u8 *)arg0 + 0x2B) = (s8) (u32) (*(f32 *)((u8 *)temp_v0 + 0x14) - (*(f32 *)((u8 *)temp_v0 + 8) * (*(f32 *)((u8 *)temp_v0 + 8) * *(f32 *)((u8 *)temp_v0 + 0x18))));
-    *(f32 *)((u8 *)temp_v0 + 8) = (f32) (*(f32 *)((u8 *)temp_v0 + 8) + D_800BE9A4);
-    if (*(f32 *)((u8 *)temp_v0 + 0xC) < *(f32 *)((u8 *)temp_v0 + 8)) {
+    func_150D6C98(temp_a3, &arg0->position);
+    arg0->halfWidth =
+        arg0->halfHeight =
+        link->f10 * sqrtf(link->f8);
+    arg0->alpha = (s8) (u32) (link->f14 - ((link->f18 * link->f8) * link->f8));
+    link->f8 = (f32) (link->f8 + D_800BE9A4);
+    if (link->fC < link->f8) {
         return 0;
     }
     return 1;

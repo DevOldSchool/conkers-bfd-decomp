@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_E6A10.c
@@ -327,13 +328,13 @@ typedef struct GameE6A10SpawnPacket {
     u8 pad_1C[8];
 } GameE6A10SpawnPacket;
 
-void func_150B9D8C(void *arg0) {
+void func_150B9D8C(Game1C0840Effect *arg0) {
     s32 unused0;
     s32 unused1;
     GameE6A10SpawnPacket packet;
     s32 random2;
 
-    if (*(s16 *)((u8 *)arg0 + 0x98) == -1) {
+    if (arg0->packet.frame == -1) {
         s32 random1;
         s32 random0;
 
@@ -343,7 +344,7 @@ void func_150B9D8C(void *arg0) {
         packet.kind = 0x11;
         packet.duration = 0x64;
         packet.field_10 = 0xFF;
-        packet.field_11 = *(s32 *)((u8 *)arg0 + 0x90);
+        packet.field_11 = arg0->packet.unk_80;
         packet.field_12 = 0;
         packet.field_13 = 0;
         packet.field_14 = 0;
@@ -352,11 +353,11 @@ void func_150B9D8C(void *arg0) {
         random0 = func_150ADA20();
         random1 = func_150ADA20();
         random2 = func_150ADA20();
-        func_1513C4EC(&packet, 0, 2, 0, (f32) *(s16 *)((u8 *)arg0 + 0x9C),
-            (f32) (*(s16 *)((u8 *)arg0 + 0xA6) + 2),
-            (f32) *(s16 *)((u8 *)arg0 + 0xA0), ((f32) *(s16 *)((u8 *)arg0 + 0xA2)), ((f32) *(s16 *)((u8 *)arg0 + 0xA2)),
+        func_1513C4EC(&packet, 0, 2, 0, (f32) arg0->packet.x,
+            (f32) (arg0->packet.unk_96 + 2),
+            (f32) arg0->packet.z, ((f32) arg0->packet.halfWidth), ((f32) arg0->packet.halfWidth),
             random0 & 0xFF, ((random2 & 1) * 2) + (random1 & 1),
-            3, 0xFF, 0, *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
+            3, 0xFF, 0, arg0->unk_0C, arg0->link.group);
     }
 }
 

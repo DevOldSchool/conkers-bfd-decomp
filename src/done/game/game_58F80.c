@@ -40,10 +40,10 @@ Game58F80Command *func_1502BAD0(Game58F80Command *commands, s32 mode, s16 arg2) 
             if (!((actor->groundMaterial >> 9) & 1)) continue;
         } else if (mode == 1) {
             if (actor->unk5 == 7 || actor->unk5 == 1) continue;
-            if (actor->unk5 == 0 && func_1506196C((u8 *)actor, arg2) < 0xFF) continue;
+            if (actor->unk5 == 0 && func_1506196C(actor, arg2) < 0xFF) continue;
         } else if (mode == 2 && actor->unk5 != 2) {
             if (actor->unk5 == 7 || (actor->unk5 != 0 && actor->unk5 != 1)) continue;
-            if (actor->unk5 == 0 && func_1506196C((u8 *)actor, arg2) == 0xFF) continue;
+            if (actor->unk5 == 0 && func_1506196C(actor, arg2) == 0xFF) continue;
         }
         if (actor->unk5 == 2) {
             commands = func_1502C408(commands, index);
@@ -125,7 +125,7 @@ void func_100226F0(void *, s32);
 void func_1503F964(void);
 void func_1502BD84(struct127 *, s32);
 void func_1502F3C8(void);
-void func_1502F948(void *);
+void func_1502F948(struct127 *);
 void func_15030468(void);
 void func_1507C22C(s32);
 
@@ -224,7 +224,7 @@ void func_1502C1A4(void) {
                 index = 0;
                 if (D_80082FA0 >= 0) {
                     do {
-                        if (func_1506196C((u8 *)actor, index) != 0) {
+                        if (func_1506196C(actor, index) != 0) {
                             needed = 1;
                         }
                         index++;
@@ -451,7 +451,7 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (mask == (D_800CC2D0[arg1].hiddenViews & mask)) {
         return arg0;
     }
-    if (func_1506196C((u8 *)(&D_800CC2D0[arg1]), arg2) == 0) {
+    if (func_1506196C((&D_800CC2D0[arg1]), arg2) == 0) {
         return arg0;
     }
     if (D_800CC2D0[arg1].jointMatrices == 0) {
@@ -469,7 +469,7 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     } else {
         color[3] = 0xFF;
     }
-    opacity = func_1506196C((u8 *)(&D_800CC2D0[arg1]), arg2);
+    opacity = func_1506196C((&D_800CC2D0[arg1]), arg2);
     if (opacity < 0xFF && D_800CC2D0[arg1].camera != NULL && D_800CC2D0[arg1].camera->movementMode == 0x100 &&
         arg2 != D_800CC2D0[arg1].playerIndex) {
         opacity = 0xFF;
@@ -526,7 +526,7 @@ s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32,
 void func_151EFE88(void *);
 
 void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 arg4, s32 *arg5, s32 arg6, s32 arg7) {
-    u8 *actor;
+    struct127 *actor;
     s32 i;
     s32 lod;
     s32 model;
@@ -540,18 +540,18 @@ void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 ar
     s32 fogR, fogG, fogB, fogA;
     s32 view;
 
-    actor = (u8 *)&D_800CC2D0[arg1];
-    model = actor[4];
+    actor = &D_800CC2D0[arg1];
+    model = actor->id;
     if ((arg6 == 3) || (arg6 == 4) || (arg6 == 5)) {
         model = func_150849CC(actor, &lod);
     } else {
-        lod = actor[0x1C8];
+        lod = actor->representationIndex;
     }
     if (func_1503DA9C(actor, model, lod, (arg6 == 3) ? 0 : 1) != 0) {
         return dl;
     }
     view = D_800BE9C0;
-    if (((s32 (*)[2])(actor + 0x28C))[lod][view] == 0) {
+    if (actor->unk_28C[lod][view] == NULL) {
         return dl;
     }
     if (arg7 != 0) {
@@ -561,8 +561,8 @@ void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 ar
     }
     dl = func_1502F9FC(func_1502F01C(dl, arg1), arg1);
     { Game58F80Command *g = dl++; g->first = 0xDB06000C; g->second = arg3; }
-    { Game58F80Command *g = dl++; g->first = 0xDB060004; g->second = ((s32 (*)[2])(actor + 0x28C))[lod][view] - 0x38; }
-    func_1502CC34((struct127 *)actor, (s32)arg2, arg4, arg5, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
+    { Game58F80Command *g = dl++; g->first = 0xDB060004; g->second = (s32)actor->unk_28C[lod][view] - 0x38; }
+    func_1502CC34(actor, (s32)arg2, arg4, arg5, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
     if (arg6 == 5) {
         { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)D_800832C0; }
     } else if (arg6 == 3) {
@@ -580,7 +580,7 @@ void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 ar
     }
     enabled = 1;
     fogMode = D_800B0DF0->fogEnd;
-    kind = actor[0x66] & 0xC;
+    kind = actor->unk_66 & 0xC;
     if (kind == 0xC) {
         { Game58F80Command *g = dl++; g->first = 0xD9FFFFFF; g->second = 0x20000; }
         { Game58F80Command *g = dl++; g->first = 0xD9BFFFFF; g->second = 0; }
@@ -598,16 +598,16 @@ void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 ar
         enabled = 0;
     }
     if (enabled) {
-        flags = (actor[0x2FE] == 0) ? 0xA : 2;
+        flags = (actor->unk_2FE == 0) ? 0xA : 2;
         if (D_800D9900 != 0) {
             flags |= 8;
         }
-        dl = (Game58F80Command *)func_1515D914((s32)dl, (s32)arg2, (s32)*(f32 *)(actor + 0x14), (s32)*(f32 *)(actor + 0x18), (s32)*(f32 *)(actor + 0x1C), *(s32 *)(actor + 0x184), ((s32 *)(actor + 0x304))[(s32)arg2], actor[0x301], *(s32 *)(actor + 0x314) + D_800BE9C0 * 8, actor + 0x302, 2, (s32)(actor + 0x1DD), flags, (s32)D_800D9E28);
+        dl = (Game58F80Command *)func_1515D914((s32)dl, (s32)arg2, (s32)actor->x_position, (s32)actor->y_position, (s32)actor->z_position, actor->groundMaterial, (s32)actor->viewLights[(s32)arg2], actor->lightCounts[0], (s32)actor->ambientLight + D_800BE9C0 * 8, &actor->lightCounts[1], 2, (s32)actor->ambientColor, flags, (s32)D_800D9E28);
     }
     mode = -1;
     for (i = 0; i < D_800C4778[model]; i++) {
-        if (!(*(s32 *)(actor + 0x94) & (1 << i))) {
-            if (!(*(s32 *)(actor + 0x98) & (1 << i))) {
+        if (!(actor->hiddenParts & (1 << i))) {
+            if (!(actor->pad98 & (1 << i))) {
                 if (mode != 0) {
                     { Game58F80Command *g = dl++; g->first = 0xE7000000; g->second = 0; }
                     mode = 0;
@@ -639,7 +639,7 @@ void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 ar
         }
     }
     func_1502FD70(actor);
-    actor[0x2FE] = 1;
+    actor->unk_2FE = 1;
     if (arg6 == 0) {
         dl = (Game58F80Command *)func_15030F94((s32)dl, actor, (s32)arg2, 1);
     }
@@ -998,7 +998,7 @@ void func_1502DF38(s32 arg0, s32 arg1) {
         }
         max = 0;
         for (i = 0; i <= D_80082FA4; i++) {
-            s32 level = func_1506196C((u8 *)actor, i);
+            s32 level = func_1506196C(actor, i);
             if (max < level) {
                 max = level;
             }
@@ -1092,7 +1092,7 @@ void func_1502E474(void) {
 void func_1502E9FC(s32, s32);
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 func_1503F904(void *, s32, s32);
-void func_1506160C(u8 *, u8, u8, u8, u8);
+void func_1506160C(struct127 *, u8, u8, u8, u8);
 
 void func_1502E4C4(s32 arg0) {
     struct127 *actor;
@@ -1192,10 +1192,10 @@ void func_1502E4C4(s32 arg0) {
                 } else {
                     state = 9;
                 }
-                func_1506160C((u8 *)actor, state, 0, 0, i);
+                func_1506160C(actor, state, 0, 0, i);
             } else {
-                actor->unkE.ub[1] |= (1 << i) << 4;
-                func_1506160C((u8 *)actor, 9, 0, 0, i);
+                actor->unkF |= (1 << i) << 4;
+                func_1506160C(actor, 9, 0, 0, i);
                 state = -1;
             }
             if ((actor->unkF8 & 0x800000) && state != 8 && D_800C35EA[0] != 1) {
@@ -1207,12 +1207,12 @@ void func_1502E4C4(s32 arg0) {
             state = 10;
         }
         if (state != -1) {
-            func_1506160C((u8 *)actor, state, 1, 0, i);
+            func_1506160C(actor, state, 1, 0, i);
         }
         if (failed == 0) {
             actor->hiddenViews &= ~bit;
         }
-        if (func_1506196C((u8 *)actor, i) == 0) {
+        if (func_1506196C(actor, i) == 0) {
             actor->hiddenViews |= bit;
         }
         bit <<= 1;
@@ -1503,7 +1503,7 @@ void func_1502F264(s32 arg0) {
                 actor->targetOpacity = parent->targetOpacity;
                 actor->opacityStep = parent->opacityStep;
                 actor->fadeMode = parent->fadeMode;
-                actor->unkE.ub[1] = parent->unkE.ub[1];
+                actor->unkF = parent->unkF;
                 for (i = 0, src = (u8 *)parent, dst = (u8 *)actor; i <= D_80082FA0; i++, src++, dst++) {
                     dst[0xB] = src[0xB];
                 }
@@ -1576,10 +1576,10 @@ void func_1502F490(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
         }
         j++;
     } while (found != 7);
-    if ((u8 *)arg0->pad1D8 == NULL || (u8 *)arg0->jointMatrices == NULL) {
+    if ((u8 *)arg0->unk_1D8 == NULL || (u8 *)arg0->jointMatrices == NULL) {
         return;
     }
-    mtx = (u8 *)arg0->pad1D8;
+    mtx = (u8 *)arg0->unk_1D8;
     for (i = 0; i < 2; i++) {
         if (i == 1) {
             mtx = (u8 *)arg0->jointMatrices;
@@ -1626,24 +1626,24 @@ void func_1502F490(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
 extern void *func_10003C40(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void func_10023A10(void *arg0, void *arg1, s32 arg2);
 
-void func_1502F948(void *arg0) {
+void func_1502F948(struct127 *arg0) {
     s32 temp_v1;
-    void *temp_v0;
+    struct255 *temp_v0;
 
-    if ((*(s32 *)((u8 *)arg0 + 0xF8) & 0x4000) == 0 ||
-        *(s32 *)((u8 *)arg0 + 0x264) == 0 ||
-        *(void **)((u8 *)arg0 + 0x1D4) == 0) {
+    if ((arg0->unkF8 & 0x4000) == 0 ||
+        arg0->unk_264 == NULL ||
+        arg0->jointMatrices == NULL) {
         return;
     }
-    temp_v1 = *(u8 *)((u8 *)arg0 + 4);
-    if (*(void **)((u8 *)arg0 + 0x1D8) == 0) {
+    temp_v1 = arg0->id;
+    if (arg0->unk_1D8 == NULL) {
         temp_v0 = func_10003C40(D_800C4ED0[temp_v1] << 6, 1, 1, 2);
-        *(void **)((u8 *)arg0 + 0x1D8) = temp_v0;
-        if (temp_v0 == 0) {
+        arg0->unk_1D8 = temp_v0;
+        if (temp_v0 == NULL) {
             return;
         }
     }
-    func_10023A10(*(void **)((u8 *)arg0 + 0x1D4), *(void **)((u8 *)arg0 + 0x1D8), D_800C4ED0[temp_v1] << 6);
+    func_10023A10(arg0->jointMatrices, arg0->unk_1D8, D_800C4ED0[temp_v1] << 6);
 }
 void *func_150C3160(void *, void *);
 

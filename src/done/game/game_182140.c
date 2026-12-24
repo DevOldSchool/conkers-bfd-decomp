@@ -10,6 +10,7 @@
 #include <PR/mbi.h>
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_182140.c
@@ -18,32 +19,32 @@
 
 typedef s32 (*Game182140Callback)(u8 *, s8);
 
-void func_15154C90(u8 *arg0) {
+void func_15154C90(ScreenEffect *arg0) {
     s32 index;
     s8 should_free;
 
     should_free = 0;
-    if (*(u16 *)(arg0 + 0x24) & 1) {
-        *(s16 *)(arg0 + 0x22) = *(s16 *)(arg0 + 0x22) - D_800BE9E4;
-        if (*(s16 *)(arg0 + 0x22) < 0) {
+    if (arg0->flags & 1) {
+        arg0->timer = arg0->timer - D_800BE9E4;
+        if (arg0->timer < 0) {
             should_free = 1;
         }
     }
 
-    index = arg0[0x68] & 0xF;
+    index = arg0->unk_68 & 0xF;
     if ((index != 0) && (should_free == 0)) {
-        if (D_8008ACC8[index](arg0, should_free) == 0) {
+        if (D_8008ACC8[index]((u8 *)arg0, should_free) == 0) {
             should_free = 1;
         }
     }
 
-    if (*(u16 *)(arg0 + 0x24) & 8) {
+    if (arg0->flags & 8) {
         s32 a;
 
-        a = *(s16 *)(arg0 + 0x22);
-        if (a < *(s16 *)(arg0 + 0x26)) {
-            if ((s16)(*(s16 *)(arg0 + 0x22) * *(s16 *)(arg0 + 0x28)) < arg0[0x2E]) {
-                arg0[0x2E] = (s16)(*(s16 *)(arg0 + 0x22) * *(s16 *)(arg0 + 0x28));
+        a = arg0->timer;
+        if (a < arg0->fadeTime) {
+            if ((s16)(arg0->timer * arg0->fadeRate) < arg0->env[3]) {
+                arg0->env[3] = (s16)(arg0->timer * arg0->fadeRate);
             }
         }
     }
@@ -292,7 +293,7 @@ s32 func_151CC77C(void *);
 s32 func_150BE1C4(void *);
 void func_151CD224(ScreenEffect *);
 s32 func_150CF800(void *);
-s32 func_150CFC60(void *);
+s32 func_150CFC60(ScreenEffect *);
 s32 func_150FB2E0(void *);
 void func_1515B62C(void *, s16 *, u8);
 void func_150CFBEC(u8 *, f32 *, u8);

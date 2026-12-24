@@ -26,10 +26,27 @@ typedef struct Game193430Quad {
     Game193430Vertex vertices[4];
 } Game193430Quad;
 
+typedef struct Game193430State {
+    u8 pad_0[0x10];
+    Game193430Quad quads[2];    // by D_800BE9C0
+    s8 field_90;                // direction in the plane, 127 for 1
+    s8 field_91;
+    u8 field_92;                // time left, fades out below 3/4 of field_93
+    u8 field_93;
+    u8 field_94;
+    u8 field_95;                // 0: flat, 1: upright, 2: turned by two angles
+    s16 field_96;
+    s16 x, y, z;
+    s16 field_9E;
+    u8 field_A0;
+    u8 field_A1;
+    u8 pad_A2[6];
+} Game193430State;              // size 0xA8
+
 void func_15165F80(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                    s32 arg5, s32 arg6, u8 arg7, s32 arg8) {
     s32 i;
-    u8 *effect;
+    Game193430State *effect;
 
     effect = func_15167A68(4, arg8, 0xA8, 1, arg7, 1);
     if (effect == 0) {
@@ -37,39 +54,39 @@ void func_15165F80(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
     }
     if (arg0 == -1) {
         for (i = 0; i < 2; i++) {
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[0].position[1] = arg2;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[1].position[1] = arg2;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[2].position[1] = arg2;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[3].position[1] = arg2;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[0].flag = 0;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[1].flag = 0;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[2].flag = 0;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[3].flag = 0;
+            effect->quads[i].vertices[0].position[1] = arg2;
+            effect->quads[i].vertices[1].position[1] = arg2;
+            effect->quads[i].vertices[2].position[1] = arg2;
+            effect->quads[i].vertices[3].position[1] = arg2;
+            effect->quads[i].vertices[0].flag = 0;
+            effect->quads[i].vertices[1].flag = 0;
+            effect->quads[i].vertices[2].flag = 0;
+            effect->quads[i].vertices[3].flag = 0;
         }
-        effect[0x95] = 0;
+        effect->field_95 = 0;
     } else {
-        effect[0x91] = (s32)(func_15047D60(arg0 * 0.017453292f) * 127.0f);
-        effect[0x90] = (s32)(-func_15047C00(arg0 * 0.017453292f) * 127.0f);
-        effect[0x95] = 1;
+        effect->field_91 = (s32)(func_15047D60(arg0 * 0.017453292f) * 127.0f);
+        effect->field_90 = (s32)(-func_15047C00(arg0 * 0.017453292f) * 127.0f);
+        effect->field_95 = 1;
     }
     for (i = 0; i < 2; i++) {
-        ((Game193430Quad *)(effect + 0x10))[i].vertices[0].texcoord[0] = 0x2000;
-        ((Game193430Quad *)(effect + 0x10))[i].vertices[0].texcoord[1] = 0x2000;
-        ((Game193430Quad *)(effect + 0x10))[i].vertices[1].texcoord[0] = 0x2800;
-        ((Game193430Quad *)(effect + 0x10))[i].vertices[1].texcoord[1] = 0x2000;
-        ((Game193430Quad *)(effect + 0x10))[i].vertices[2].texcoord[0] = 0x2800;
-        ((Game193430Quad *)(effect + 0x10))[i].vertices[2].texcoord[1] = 0x2800;
-        ((Game193430Quad *)(effect + 0x10))[i].vertices[3].texcoord[0] = 0x2000;
-        ((Game193430Quad *)(effect + 0x10))[i].vertices[3].texcoord[1] = 0x2800;
+        effect->quads[i].vertices[0].texcoord[0] = 0x2000;
+        effect->quads[i].vertices[0].texcoord[1] = 0x2000;
+        effect->quads[i].vertices[1].texcoord[0] = 0x2800;
+        effect->quads[i].vertices[1].texcoord[1] = 0x2000;
+        effect->quads[i].vertices[2].texcoord[0] = 0x2800;
+        effect->quads[i].vertices[2].texcoord[1] = 0x2800;
+        effect->quads[i].vertices[3].texcoord[0] = 0x2000;
+        effect->quads[i].vertices[3].texcoord[1] = 0x2800;
     }
-    *(s16 *)(effect + 0x9A) = arg2;
-    *(s16 *)(effect + 0x9E) = 1;
-    effect[0x92] = arg5;
-    effect[0x93] = arg5;
-    *(s16 *)(effect + 0x98) = arg1;
-    *(s16 *)(effect + 0x9C) = arg3;
-    *(s16 *)(effect + 0x96) = arg4;
-    effect[0x94] = arg6;
+    effect->y = arg2;
+    effect->field_9E = 1;
+    effect->field_92 = arg5;
+    effect->field_93 = arg5;
+    effect->x = arg1;
+    effect->z = arg3;
+    effect->field_96 = arg4;
+    effect->field_94 = arg6;
     func_1517E05C(arg1, arg2, arg3);
 }
 void func_1517E05C(s32, s32, s32);
@@ -77,42 +94,34 @@ void func_1517E05C(s32, s32, s32);
 void func_15166118(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, u8 arg8, s32 arg9) {
     s32 i;
-    u8 *effect;
+    Game193430State *effect;
 
     effect = func_15167A68(4, arg9, 0xA8, 1, arg8, 1);
     if (effect != 0) {
-        effect[0x95] = 2;
+        effect->field_95 = 2;
         for (i = 0; i < 2; i++) {
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[0].texcoord[0] = 0x2000;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[0].texcoord[1] = 0x2000;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[1].texcoord[0] = 0x2800;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[1].texcoord[1] = 0x2000;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[2].texcoord[0] = 0x2800;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[2].texcoord[1] = 0x2800;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[3].texcoord[0] = 0x2000;
-            ((Game193430Quad *)(effect + 0x10))[i].vertices[3].texcoord[1] = 0x2800;
+            effect->quads[i].vertices[0].texcoord[0] = 0x2000;
+            effect->quads[i].vertices[0].texcoord[1] = 0x2000;
+            effect->quads[i].vertices[1].texcoord[0] = 0x2800;
+            effect->quads[i].vertices[1].texcoord[1] = 0x2000;
+            effect->quads[i].vertices[2].texcoord[0] = 0x2800;
+            effect->quads[i].vertices[2].texcoord[1] = 0x2800;
+            effect->quads[i].vertices[3].texcoord[0] = 0x2000;
+            effect->quads[i].vertices[3].texcoord[1] = 0x2800;
         }
-        *(s16 *)(effect + 0x9E) = 1;
-        effect[0x92] = arg6;
-        effect[0x93] = arg6;
-        *(s16 *)(effect + 0x98) = arg2;
-        *(s16 *)(effect + 0x9A) = arg3;
-        *(s16 *)(effect + 0x9C) = arg4;
-        *(s16 *)(effect + 0x96) = arg5;
-        effect[0x94] = arg7;
-        effect[0xA0] = arg0;
-        effect[0xA1] = arg1;
+        effect->field_9E = 1;
+        effect->field_92 = arg6;
+        effect->field_93 = arg6;
+        effect->x = arg2;
+        effect->y = arg3;
+        effect->z = arg4;
+        effect->field_96 = arg5;
+        effect->field_94 = arg7;
+        effect->field_A0 = arg0;
+        effect->field_A1 = arg1;
         func_1517E05C(arg2, arg3, arg4);
     }
 }
-typedef struct Game193430State {
-    u8 pad_0[0x92];
-    u8 field_92;
-    u8 pad_93[3];
-    s16 field_96;
-    u8 pad_98[6];
-    s16 field_9E;
-} Game193430State;
 
 void func_15166204(Game193430State *arg0) {
     s32 temp_v0;
@@ -126,7 +135,7 @@ void func_15166204(Game193430State *arg0) {
     }
     arg0->field_92 = temp_v0;
 }
-Gfx *func_15166268(Gfx *gdl, u8 *effect, s32 arg2) {
+Gfx *func_15166268(Gfx *gdl, Game193430State *effect, s32 arg2) {
     s32 i;
     s32 x;
     s32 y;
@@ -139,49 +148,49 @@ Gfx *func_15166268(Gfx *gdl, u8 *effect, s32 arg2) {
     s32 dz;
     s32 mode;
 
-    if (effect[0x92] != 0) {
-        x = *(s16 *)(effect + 0x98);
-        y = *(s16 *)(effect + 0x9A);
-        z = *(s16 *)(effect + 0x9C);
-        size = *(s16 *)(effect + 0x9E);
-        half = effect[0x93] >> 1;
-        limit = effect[0x93] * 3 / 4;
-        if (effect[0x92] < half) {
-            *(s16 *)(effect + 0x96) = *(s16 *)(effect + 0x96) * 14 / 15;
-            if (*(s16 *)(effect + 0x96) <= 0) {
-                *(s16 *)(effect + 0x96) = 1;
+    if (effect->field_92 != 0) {
+        x = effect->x;
+        y = effect->y;
+        z = effect->z;
+        size = effect->field_9E;
+        half = effect->field_93 >> 1;
+        limit = effect->field_93 * 3 / 4;
+        if (effect->field_92 < half) {
+            effect->field_96 = effect->field_96 * 14 / 15;
+            if (effect->field_96 <= 0) {
+                effect->field_96 = 1;
             }
         }
-        if (effect[0x92] < limit) {
-            alpha = effect[0x92] * 255 / limit;
+        if (effect->field_92 < limit) {
+            alpha = effect->field_92 * 255 / limit;
         } else {
             alpha = 255;
         }
-        mode = effect[0x95];
+        mode = effect->field_95;
         if (mode == 0) {
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[0].position[0] = x - size;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[0].position[2] = z - size;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[1].position[0] = x + size;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[1].position[2] = z - size;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[2].position[0] = x + size;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[2].position[2] = z + size;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[3].position[0] = x - size;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[3].position[2] = z + size;
+            effect->quads[D_800BE9C0].vertices[0].position[0] = x - size;
+            effect->quads[D_800BE9C0].vertices[0].position[2] = z - size;
+            effect->quads[D_800BE9C0].vertices[1].position[0] = x + size;
+            effect->quads[D_800BE9C0].vertices[1].position[2] = z - size;
+            effect->quads[D_800BE9C0].vertices[2].position[0] = x + size;
+            effect->quads[D_800BE9C0].vertices[2].position[2] = z + size;
+            effect->quads[D_800BE9C0].vertices[3].position[0] = x - size;
+            effect->quads[D_800BE9C0].vertices[3].position[2] = z + size;
         } else if (mode == 1) {
-            dx = (s8)effect[0x90] * size / 127;
-            dz = (s8)effect[0x91] * size / 127;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[0].position[0] = x - dx;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[0].position[1] = y + size;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[0].position[2] = z - dz;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[1].position[0] = x + dx;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[1].position[1] = y + size;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[1].position[2] = z + dz;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[2].position[0] = x + dx;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[2].position[1] = y - size;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[2].position[2] = z + dz;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[3].position[0] = x - dx;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[3].position[1] = y - size;
-            ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[3].position[2] = z - dz;
+            dx = effect->field_90 * size / 127;
+            dz = effect->field_91 * size / 127;
+            effect->quads[D_800BE9C0].vertices[0].position[0] = x - dx;
+            effect->quads[D_800BE9C0].vertices[0].position[1] = y + size;
+            effect->quads[D_800BE9C0].vertices[0].position[2] = z - dz;
+            effect->quads[D_800BE9C0].vertices[1].position[0] = x + dx;
+            effect->quads[D_800BE9C0].vertices[1].position[1] = y + size;
+            effect->quads[D_800BE9C0].vertices[1].position[2] = z + dz;
+            effect->quads[D_800BE9C0].vertices[2].position[0] = x + dx;
+            effect->quads[D_800BE9C0].vertices[2].position[1] = y - size;
+            effect->quads[D_800BE9C0].vertices[2].position[2] = z + dz;
+            effect->quads[D_800BE9C0].vertices[3].position[0] = x - dx;
+            effect->quads[D_800BE9C0].vertices[3].position[1] = y - size;
+            effect->quads[D_800BE9C0].vertices[3].position[2] = z - dz;
         } else {
             f32 points[4][3];
             f32 sinA;
@@ -204,10 +213,10 @@ Gfx *func_15166268(Gfx *gdl, u8 *effect, s32 arg2) {
             points[3][0] = -size;
             points[3][1] = -size;
             points[3][2] = 0.0f;
-            sinA = func_15048A40(effect[0xA0]);
-            sinB = func_15048A40(effect[0xA1]);
-            cosA = func_150489B0(effect[0xA0]);
-            cosB = func_150489B0(effect[0xA1]);
+            sinA = func_15048A40(effect->field_A0);
+            sinB = func_15048A40(effect->field_A1);
+            cosA = func_150489B0(effect->field_A0);
+            cosB = func_150489B0(effect->field_A1);
             for (i = 0; i < 4; i++) {
                 py = points[i][1];
                 pz = points[i][2];
@@ -216,14 +225,14 @@ Gfx *func_15166268(Gfx *gdl, u8 *effect, s32 arg2) {
                 px = points[i][0];
                 points[i][0] = cosB * px - sinB * pz;
                 points[i][2] = cosB * pz + sinB * px;
-                ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[i].position[0] = points[i][0] + x;
-                ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[i].position[1] = points[i][1] + y;
-                ((Game193430Quad *)(effect + 0x10))[D_800BE9C0].vertices[i].position[2] = points[i][2] + z;
+                effect->quads[D_800BE9C0].vertices[i].position[0] = points[i][0] + x;
+                effect->quads[D_800BE9C0].vertices[i].position[1] = points[i][1] + y;
+                effect->quads[D_800BE9C0].vertices[i].position[2] = points[i][2] + z;
             }
         }
         gDPPipeSync(gdl++);
         gDPSetPrimColor(gdl++, 0, 0, 0xFF, 0xFF, 0xFF, alpha);
-        gSPVertex(gdl++, &((Game193430Quad *)(effect + 0x10))[D_800BE9C0], 4, 0);
+        gSPVertex(gdl++, &effect->quads[D_800BE9C0], 4, 0);
         gSP1Triangle(gdl++, 0, 1, 2, 0);
         gSP1Triangle(gdl++, 0, 2, 3, 0);
     }

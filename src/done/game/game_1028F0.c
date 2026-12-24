@@ -198,23 +198,23 @@ void func_150D54C8(Game1028F0Effect *arg0) {
         }
     }
 }
-void func_150D596C(void *arg0, void *arg1, u8 arg2) {
-    u8 *state;
-    s32 other;
+void func_150D596C(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    Game1028F0D5440Packet *state;
+    struct127 *other;
 
-    state = (u8 *)arg0 + 0x28;
+    state = (Game1028F0D5440Packet *)(arg0 + 1);
     if ((arg2 == 0) || (arg2 == 0x2F) || (arg2 == 3)) {
-        other = *(s32 *)arg1;
-        if ((other == *(s32 *)state) || (*(u8 *)(state + 4) == *(u8 *)((u8 *)arg1 + 4))) {
+        other = arg1->subject.actor;
+        if ((other == state->owner) || (arg1->unk_04.key == state->type)) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)state) {
-            *(s32 *)state = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)(state + 4) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)state) {
-            *(s32 *)state = *(s32 *)arg1;
-            *(u8 *)(state + 4) = *(u8 *)((u8 *)arg1 + 8);
+        if (state->owner == arg1->subject.actor) {
+            state->owner = arg1->unk_04.actor;
+            state->type = arg1->unk_09;
+        } else if (state->owner == arg1->unk_04.actor) {
+            state->owner = arg1->subject.actor;
+            state->type = arg1->unk_08;
         }
     }
 }
@@ -505,33 +505,33 @@ void func_150D6434(s32 arg0, u8 arg1, s32 arg2) {
                   (rand3 * 50.0f) + 100.0f, arg1, arg2);
 }
 
-void func_150D64E8(void *arg0, f32 *arg1) {
-    *(s32 *)((u8 *)arg0 + 0) = 6;
-    *(s32 *)((u8 *)arg0 + 4) = 3;
+void func_150D64E8(ParticleSpreadConfig *arg0, f32 *arg1) {
+    arg0->streamCountBase = 6;
+    arg0->streamCountRange = 3;
     *arg1 = 1263.0f;
-    *(f32 *)((u8 *)arg0 + 0x14) = (f32) 0.089999996f;
-    *(f32 *)((u8 *)arg0 + 0x18) = (f32) 0.030299999f;
-    *(f32 *)((u8 *)arg0 + 0x1C) = 150.0f;
-    *(f32 *)((u8 *)arg0 + 0x20) = 105.0f;
-    *(f32 *)((u8 *)arg0 + 0x24) = 396.0f;
-    *(f32 *)((u8 *)arg0 + 0x28) = 612.0f;
-    *(s32 *)((u8 *)arg0 + 0x2C) = 4;
-    *(s32 *)((u8 *)arg0 + 0x30) = 3;
-    *(f32 *)((u8 *)arg0 + 0x34) = 25.0f;
-    *(f32 *)((u8 *)arg0 + 0x38) = (f32) 0.81200004f;
-    *(f32 *)((u8 *)arg0 + 0x3C) = -2.0f;
-    *(f32 *)((u8 *)arg0 + 0x40) = (f32) 1.618f;
-    *(s16 *)((u8 *)arg0 + 0x44) = 0x14;
-    *(s16 *)((u8 *)arg0 + 0x46) = 0x1E;
-    *(s16 *)((u8 *)arg0 + 0x48) = 0x64;
-    *(s16 *)((u8 *)arg0 + 0x4A) = 0x64;
-    *(s16 *)((u8 *)arg0 + 0x4C) = 0xC;
-    *(s16 *)((u8 *)arg0 + 0x4E) = 0x14;
+    arg0->speedBase = (f32) 0.089999996f;
+    arg0->speedRange = (f32) 0.030299999f;
+    arg0->sizeBase = 150.0f;
+    arg0->sizeRange = 105.0f;
+    arg0->growthBase = 396.0f;
+    arg0->growthRange = 612.0f;
+    arg0->countBase = 4;
+    arg0->countRange = 3;
+    arg0->scatterRadius = 25.0f;
+    arg0->damping = (f32) 0.81200004f;
+    arg0->gravityBase = -2.0f;
+    arg0->gravityRange = (f32) 1.618f;
+    arg0->lifeBase = 0x14;
+    arg0->lifeRange = 0x1E;
+    arg0->alphaBase = 0x64;
+    arg0->alphaRange = 0x64;
+    arg0->fadeSteps = 0xC;
+    arg0->trackSteps = 0x14;
     if ((D_80082FA0 >= 2) || (D_8008FD8C >= 8)) {
-        *(s8 *)((u8 *)arg0 + 0x50) = -1;
+        arg0->callbackIndex = -1;
         return;
     }
-    *(s8 *)((u8 *)arg0 + 0x50) = 0;
+    arg0->callbackIndex = 0;
 }
 void *func_151A5D58(f32, u8, s32, f32 *, s16, u8, u8, u8, s32);
 

@@ -38,7 +38,12 @@ typedef struct GameRenderView {
     /* 0x7C */ f32 tangentPerPixelX;  // tangent of half the base field of view / half the width
     /* 0x80 */ f32 tangentPerPixelY;  // tangent of half the base field of view / half the height
     f32 field84;
-    u8 unknown88[0x30];
+    // the normals of the four side planes of the view, set by func_1501B22C from half of value_x and value_y;
+    // func_150A6360 tests a box against them
+    Vec3f unk_88;
+    Vec3f unk_94;
+    Vec3f unk_A0;
+    Vec3f unk_AC;
     u16 normalization;
     u8 unknownBA[2];
     f32 matrix[16];

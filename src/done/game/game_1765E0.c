@@ -70,8 +70,6 @@ typedef struct Game1765E0Effect {
     s8 callback_tick;
 } Game1765E0Effect;
 
-extern void (*D_8008A4C0[])(Game1765E0Effect *);
-extern void (*D_8008A4E8[])(Game1765E0Effect *);
 
 /*
  * Descriptive role: timer_callback_object_update.
@@ -160,7 +158,6 @@ typedef struct Game1765E0DispatchState {
     s8 drawCallbackIndex;
 } Game1765E0DispatchState;
 
-extern s32 (*D_8008A670[])(s32, Game1765E0DispatchState *, s16);
 
 s32 func_15149490(s32 arg0, Game1765E0DispatchState *arg1, s16 arg2) {
     s8 temp_v0;
@@ -190,8 +187,8 @@ typedef void (*Game1765E0Event)(void *, void *, u8);
 void func_150AE790(void *);
 void func_15193390(TimedEffect *);
 void func_150DDF88(void *);
-void func_151A18DC(void *);
-void func_151A1EE8(u8 *);
+void func_151A18DC(TimedEffect *);
+void func_151A1EE8(TimedEffect *);
 void func_150C29F0(void *);
 void func_1519E65C(s32);
 void func_1519C9C4(void *);
@@ -280,7 +277,7 @@ void func_150BDF0C(u8 *);
 void func_150DFEFC(void *);
 void func_150F5C98(TimedEffect *);
 void func_150BA55C(TimedEffect *);
-void func_150C44A4(u8 *);
+void func_150C44A4(TimedEffect *);
 void func_150F6178(TimedEffect *);
 void func_150F64DC(void *);
 void func_150F4DEC(TimedEffect *);

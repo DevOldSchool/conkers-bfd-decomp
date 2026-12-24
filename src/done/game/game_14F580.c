@@ -32,7 +32,7 @@ void func_1512E140(void *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_15122170(void *arg0) {
+void func_15122170(struct108 *arg0) {
     f32 deltaZ;
     f32 deltaX;
     f32 distance;
@@ -41,20 +41,20 @@ void func_15122170(void *arg0) {
     f32 *point;
     s32 flags;
 
-    if ((*(u16 **)((u8 *)arg0 + 0x36C))[0] & 4) {
+    if (arg0->controller->button & 4) {
         func_15122980(arg0);
         return;
     }
-    *(f32 *)((u8 *)arg0 + 0x5DC) -= *(f32 *)((u8 *)arg0 + 0x5DC) * 0.08f;
-    *(f32 *)((u8 *)arg0 + 0x6C4) = 0.0f;
+    arg0->unk_5DC -= arg0->unk_5DC * 0.08f;
+    arg0->unk_6C4 = 0.0f;
     func_15125330(arg0);
-    point = *(f32 **)((u8 *)arg0 + 0x614);
+    point = (f32 *)arg0->activeFacedPoint;
     if (point == 0) {
         func_15122980(arg0);
         return;
     }
-    deltaX = point[0] - *(f32 *)((u8 *)arg0 + 0x2BC);
-    deltaZ = point[2] - *(f32 *)((u8 *)arg0 + 0x2C4);
+    deltaX = point[0] - arg0->lookAt.x;
+    deltaZ = point[2] - arg0->lookAt.z;
     distance = sqrtf(deltaX * deltaX + deltaZ * deltaZ);
     if (distance == 0.0f) {
         func_15122980(arg0);
@@ -66,38 +66,38 @@ void func_15122170(void *arg0) {
     } else {
         heading = angle * 57.295776f + 90.0f;
     }
-    heading += -90.0f + *(f32 *)((u8 *)arg0 + 0x5DC);
+    heading += -90.0f + arg0->unk_5DC;
     while (heading < 0.0f) {
         heading += 360.0f;
     }
     while (heading > 360.0f) {
         heading -= 360.0f;
     }
-    if (*(s32 *)((u8 *)arg0 + 0x698) == 0) {
-        if (*(u8 *)((u8 *)arg0 + 0x23C) != 0) {
-            *(f32 *)((u8 *)arg0 + 0x630) = 0.0f;
-            *(f32 *)((u8 *)arg0 + 0x37C) = heading;
+    if (arg0->unk698 == 0) {
+        if (arg0->snapUpdates != 0) {
+            arg0->unk_630 = 0.0f;
+            arg0->yaw = heading;
         } else {
-            flags = *(s32 *)((u8 *)arg0 + 0x84);
+            flags = arg0->unk84;
             if (flags & 0x40000000) {
-                func_15049688((u8 *)arg0 + 0x37C, heading, (u8 *)arg0 + 0x630,
-                    3.0f, 6.0f, *(f32 *)((u8 *)arg0 + 0x7B4));
+                func_15049688(&arg0->yaw, heading, &arg0->unk_630,
+                    3.0f, 6.0f, arg0->timeStep);
             } else if (flags & 0x04000000) {
-                func_15049688((u8 *)arg0 + 0x37C, heading, (u8 *)arg0 + 0x630,
-                    3.0f, 6.0f, *(f32 *)((u8 *)arg0 + 0x7B4));
+                func_15049688(&arg0->yaw, heading, &arg0->unk_630,
+                    3.0f, 6.0f, arg0->timeStep);
             } else {
-                func_15049688((u8 *)arg0 + 0x37C, heading, (u8 *)arg0 + 0x630,
-                    1.5f, 2.0f, *(f32 *)((u8 *)arg0 + 0x7B4));
+                func_15049688(&arg0->yaw, heading, &arg0->unk_630,
+                    1.5f, 2.0f, arg0->timeStep);
             }
         }
-        *(f32 *)((u8 *)arg0 + 0x39C) = *(f32 *)((u8 *)arg0 + 0x37C) * 0.017453292f;
+        arg0->yawRadians = arg0->yaw * 0.017453292f;
     }
     func_1512A390(arg0);
     func_15123A54(arg0);
     func_1512E140(arg0);
-    if (*(s32 *)((u8 *)arg0 + 0x84) & 0x40000000) {
+    if (arg0->unk84 & 0x40000000) {
         func_15123A54(arg0);
-        *(f32 *)((u8 *)arg0 + 0x190) = 30.0f;
+        arg0->targetVerticalOffset = 30.0f;
         func_1512E140(arg0);
     }
 }

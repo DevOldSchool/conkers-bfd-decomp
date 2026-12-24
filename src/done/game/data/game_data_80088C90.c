@@ -20,7 +20,7 @@
  * reads. All-zero elements also occur inside the proven part (0, 15 and 35).
  * Not defined: the two identical 16-byte records at 0x80088C70 and 0x80088C80 in front of the table,
  * which no code or data word refers to. They stay unowned.
- * Casts: 22 of the 82 update functions (83 entries) are defined with a unit-local type for the object
+ * Casts: 20 of the 82 update functions (83 entries) are defined with a unit-local type for the object
  * (a struct of their own, void *, u8 * or f32 *) instead of PlacedObject *; each is cast below. The five
  * contact functions (nine entries) have the member's type.
  * Evidence: docs/evidence/data-layout/game_data_files.md
@@ -33,7 +33,6 @@ typedef struct Game144C70MotionState Game144C70MotionState;
 typedef struct Game144C70VertexState Game144C70VertexState;
 typedef struct Game147C70State Game147C70State;
 typedef struct Game1483E0Flame Game1483E0Flame;
-typedef struct Game1483E0Lift Game1483E0Lift;
 typedef struct Game1483E0Mesh Game1483E0Mesh;
 typedef struct Game1483E0RotateMesh Game1483E0RotateMesh;
 typedef struct Game1483E0ScrollMesh Game1483E0ScrollMesh;
@@ -56,11 +55,11 @@ void func_150BF760(u8 *arg0);
 void func_150BF21C(Game150BF21CObj *arg0);
 void func_1511BA24(PlacedObject *arg0);
 void func_1511BDF4(Game1483E0State *arg0);
-void func_1511BEBC(Game1483E0Lift *arg0);
+void func_1511BEBC(PlacedObject *arg0);
 void func_1511B7D4(Game1483E0RotateMesh *mesh);
 void func_1511C548(PlacedObject *arg0);
 void func_15119FC0(PlacedObject *arg0);
-void func_1511C638(void *arg0);
+void func_1511C638(PlacedObject *arg0);
 void func_1511CB44(Game1483E0Flame *arg0);
 void func_1511D394(Game1483E0ScrollMesh *arg0);
 void func_1511D7BC(Game1483E0WaveMesh *arg0);
@@ -78,7 +77,7 @@ void func_150C7968(PlacedObject *arg0);
 void func_151162D4(PlacedObject *arg0);
 void func_1511A838(Game147C70State *arg0);
 void func_150C4D20(PlacedObject *arg0);
-void func_150C4E9C(u8 *arg0);
+void func_150C4E9C(PlacedObject *arg0);
 void func_151193F4(PlacedObject *arg0);
 void func_1511DBC4(PlacedObject *arg0);
 void func_1511DF6C(PlacedObject *arg0);
@@ -143,12 +142,12 @@ PlacedObjectBehavior D_80088C90[89] = {
     { (void (*)(PlacedObject *))func_150BF21C, NULL, 0 },
     { func_1511BA24, NULL, 0 },
     { (void (*)(PlacedObject *))func_1511BDF4, NULL, 0 },
-    { (void (*)(PlacedObject *))func_1511BEBC, NULL, 0 },
+    { func_1511BEBC, NULL, 0 },
     { (void (*)(PlacedObject *))func_1511B7D4, NULL, 0 },
     { func_1511C548, NULL, 0 },
     { NULL, NULL, 0 },
     { func_15119FC0, NULL, 0 },
-    { (void (*)(PlacedObject *))func_1511C638, NULL, 0 },
+    { func_1511C638, NULL, 0 },
     { NULL, NULL, 1 },
     { (void (*)(PlacedObject *))func_1511CB44, NULL, 0 },
     { (void (*)(PlacedObject *))func_1511D394, NULL, 0 },

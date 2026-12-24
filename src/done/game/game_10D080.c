@@ -26,9 +26,9 @@ void *func_150DFBD0(Game10D080Command *arg0) {
     for (i = 0, segment = 2; i != 3; i++, segment++) {
         if (func_150DF8C0(i) != 0) {
             result = D_800DD405;
-            source = *(s32 *)((u8 *)&D_80090324 + (result * 4) + 0x24);
+            source = D_80090324[result + 9];
         } else {
-            source = *(s32 *)((u8 *)&D_80090324 + 0x20);
+            source = D_80090324[8];
         }
         result = func_1510D0EC(source, workspace, 3, 0);
         { Game10D080Command *command = arg0++; command->w0 = ((segment * 4) & 0xFFFF) | 0xDB060000; command->w1 = result; }
@@ -66,11 +66,11 @@ void func_150DFCA8(PlacedObject *arg0) {
     }
 }
 
-void func_150DFDA4(void *arg0) {
-    void *temp_v0;
+void func_150DFDA4(struct127 *arg0) {
+    f32 (*temp_v0)[4];
 
-    temp_v0 = (void *)(*(s32 *)((u8 *)arg0 + 0x1D4) + 0x40);
-    *(f32 *)((u8 *)temp_v0 + 0x30) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)temp_v0 + 0x34) = 2706.0f;
-    *(f32 *)((u8 *)temp_v0 + 0x38) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
+    temp_v0 = ((f32 (*)[4][4])arg0->jointMatrices)[1];
+    temp_v0[3][0] = arg0->x_position;
+    temp_v0[3][1] = 2706.0f;
+    temp_v0[3][2] = arg0->z_position;
 }

@@ -898,6 +898,14 @@ typedef struct {
     u8 pad26[2];
 } Game83300Move;
 
+/* What stands before the animation routes of a model (D_800D1588). */
+typedef struct GameA28B0RouteHeader {
+    void *entries;  // GameA28B0ScriptEntry entries, NULL for none
+    Game83300Move *unk_04;  // the model's moves, NULL for none; func_1505C1A4 returns it
+    void *records;  // Game83300AnimationRecord entries, NULL for none
+    s32 recordsSize;  // in bytes
+} GameA28B0RouteHeader;
+
 /* One hit rule, four bytes; D_80086AA0 gives the rules of a rule set and D_8009A6A0 their number
  * (func_1505C1E4). Bit 7 of action inverts the id test. */
 typedef struct {
@@ -926,7 +934,14 @@ typedef struct Game10BC70Pair {
     s32 value[2];
 } Game10BC70Pair;
 
-/* D_80088984: three indices that func_150DF8C0 of game_10CD70 copies to a local. */
+/* D_800AA7A8 and D_80089BAC: four numbers that func_151BE6CC of game_1EB6C0 and func_15136698 of blood copy to a
+ * local. */
+typedef struct Game1EB6C0Choices {
+    s32 values[4];
+} Game1EB6C0Choices;
+
+/* D_80088984: three indices that func_150DF8C0 of game_10CD70 copies to a local; D_8008FBC0: the same in
+ * func_151BEEE0 of game_1EC390. */
 typedef struct Game10CD70Indices {
     u8 values[3];
 } Game10CD70Indices;
