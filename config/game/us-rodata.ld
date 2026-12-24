@@ -1742,7 +1742,7 @@ ASSERT(SIZEOF(.game_rodata_1ef500_64) == 0x18, "game_1EF500 func_151C3B0C litera
 ASSERT(SIZEOF(.game_rodata_1ef500_7c) == 0x4, "game_1EF500 func_151C436C literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e8c10) == 0xB0,
        "game_E8C10 particle literal extent changed")
-ASSERT(SIZEOF(.game_rodata_19f150) == 0x174, "game_19F150 table and literal extent changed")
+ASSERT(SIZEOF(.game_rodata_19f150) == 0x180, "game_19F150 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_19a8b0) == 0x88, "game_19A8B0 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_19e040) == 0x130,
        "game_19E040 table and literal extent changed")

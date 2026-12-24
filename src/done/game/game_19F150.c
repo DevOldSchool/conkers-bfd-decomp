@@ -329,7 +329,7 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
     axes[0][1] = slopeX * axes[0][0] + slopeZ * axes[0][2];
     denom = (slopeZ + slopeZ) * (-axes[0][1] - axes[0][1]) + ((-axes[0][2] - axes[0][2]) + (-axes[0][2] - axes[0][2]));
     if (denom == 0.0f) {
-        denom = D_800A7144;
+        denom = 0.001f;
     }
     axes[1][0] = negHalf;
     axes[1][1] = ((slopeX * axes[1][0] + slopeX * axes[1][0]) * (-axes[0][2] - axes[0][2])) / denom;
@@ -339,7 +339,7 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
         axes[1][2] = (axes[1][1] - slopeX * axes[1][0]) / slopeZ;
     }
     lenA = axes[0][0] * axes[0][0] + axes[0][1] * axes[0][1] + axes[0][2] * axes[0][2];
-    maxLenSq = D_800A7148;
+    maxLenSq = 100000000.0f;
     if (maxLenSq < lenA) {
         lenA = maxLenSq;
     }
@@ -349,8 +349,8 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
     }
     lenA = sqrtf(lenA);
     lenSqB = axes[1][0] * axes[1][0] + axes[1][1] * axes[1][1] + axes[1][2] * axes[1][2];
-    if (D_800A714C < lenSqB) {
-        lenSqB = D_800A714C;
+    if (100000000.0f < lenSqB) {
+        lenSqB = 100000000.0f;
     }
     if (lenSqB < minSq) {
         lenSqB = minSq;

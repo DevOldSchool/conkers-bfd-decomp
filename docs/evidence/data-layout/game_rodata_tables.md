@@ -80,7 +80,7 @@ that the unit does not read belongs to" below).
 | `game_1028F0` | `0x800A0A30`-`0x800A0ACC` | 12 new | three model ids, then the literals it already owned |
 | `game_1B0740` | `0x800A72D0`-`0x800A7344` | 26 new | eleven part numbers, three vertex lists, seven list lengths, then the switch table and literals it already owned |
 | `game_131F30` | `0x800A2380`-`0x800A2404` | 35 new | three nine-entry choice lists, one model id and its scale, then the literals it already owned |
-| `game_19F150` | `0x800A6FD0`-`0x800A7144` | 48 new | three sets of four texture coordinates, then the switch table it already owned |
+| `game_19F150` | `0x800A6FD0`-`0x800A7144` | 48 new | three sets of four texture coordinates, then the switch table it already owned; three float literals of `func_151725FC` follow the switch table since 2026-12-24, to `0x800A7150` ([record](game_19f150_jump_table.md)) |
 | `game_1E58B0` | `0x800AA490`-`0x800AA4DC` | 56 new | four corner colours and four texture ids, then the literals it already owned |
 | `game_12B7D0` | `0x800A1FB0`-`0x800A1FF8` | 60 new | five joint-space points, then the literals it already owned; only `game_981E0` reads the first two points, whose owner rests on their position |
 | `game_12CCF0` | `0x800A2130`-`0x800A219C` | 64 new | four joint-space points and four texture ids, then the literals it already owned; only `game_981E0` reads the third and fourth point, whose owner rests on their position between objects this unit reads |

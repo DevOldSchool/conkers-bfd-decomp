@@ -245,3 +245,4 @@ stack slot or gets a smaller frame ([record](game_19f150_jump_table.md)).
 `game_1A1B40` got a new placement on 2026-12-24: `0x800A7160`, 8 bytes, 2 literals. Both words (`-10000.0f`,
 `0.017453292f`) are read only by `func_15174690`, in order of use; they start at a 16-byte address and eight zero
 bytes follow up to `game_1A20A0`'s tables at `0x800A7170`. The function's code is unchanged with the literals.
+
