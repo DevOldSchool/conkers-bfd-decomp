@@ -652,6 +652,7 @@ void func_15133588(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
         func_151B9660(arg0);
     }
     if (arg2 == 0x2D) {
+        // RULE-EXCEPTION: copy, a pointer local here puts index at 24(sp) (sw $v0,24($sp)); with arg1 it is at 28(sp)
         EffectEvent *event = arg1;
         struct127 *cur = event->subject.actor;
 

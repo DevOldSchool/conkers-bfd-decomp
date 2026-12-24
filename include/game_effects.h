@@ -1321,8 +1321,8 @@ typedef struct Game130240Link {
 /* The payload of func_1514B8E4's beams; the bytes that the caller asks for follow. */
 typedef struct Game177B50Motion {
     f32 values[14];
-    Vec3f direction;
-    Vec3f velocity;
+    Vec3f direction;        // the velocity
+    Vec3f velocity;         // x: gravity, added to direction.y; y: damping of direction per tick
 } Game177B50Motion;
 
 /* The payload of the text effects that func_150CFF10 makes. */
@@ -1379,7 +1379,7 @@ typedef struct SoundSource {
     s16 y;
     s16 z;
     u8 unk_08[4];
-    s32 value;              // the next names are those of SoundArrayRecord of init_EB00 too
+    s32 value;              // valueC in SoundArrayRecord of init_EB00, the same record
     u8 unk_10[8];
     void *owner;
     s32 key;                // may be an actor

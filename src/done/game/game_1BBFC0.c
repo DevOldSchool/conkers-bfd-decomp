@@ -161,6 +161,7 @@ s32 func_1518EF54(Game1BBFC0Beam *arg0) {
 }
 
 s32 func_1518F058(BeamEffect *arg0) {
+    // RULE-EXCEPTION: copy, the ROM keeps &D_800BE9A4 in $v1 and loads the return value early (li $v0,1); with arg0 it is $v0
     BeamEffect *base = arg0;
     f32 temp_fa0;
     f32 temp_fa1;

@@ -48,6 +48,8 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | `ParticleSpreadConfig` in `func_150D64E8` | `game_1028F0.c` | No caller; typed like its twin `func_151BFC40` |
 | `Game177480Interpolation` for `func_1514A498`, `func_1514A380` | `game_177480.c` | No call names their rows; typed like row 4 |
 | Effect of `func_1516A3F4` | `game_197120.c` | From the table and the offsets; maker not traced |
+| `Game1865D0ParticleMotion` for `func_15159594` | `game_1865D0.c` | No maker with row 3 of `D_80089760` found |
+| `Game1844C0Transform` behind the effect of `func_15157DC8` | `game_1844C0.c` | No maker with row 5 of `D_8008ADA0` found |
 
 ## Meaning of a member
 
@@ -84,4 +86,15 @@ prove that they are the same object.
   signs of 0x56 and 0x5A differ.
 - `Game1C0840Effect`, `Game1944C0EffectB8`, `Game168870State`,
   `Game1A6360Drop` and `Game111670Fader`: views of effect type 0xE.
+- `Game1944C0SpritePacket`, `Game1B9210EffectPacket`, `GameE8C10EffectPacket`
+  and `GameE4550Packet`: what `func_15168800` copies.
+- `Game12E540LinkState` and `Game12DAB0GlowState`; `Game12E540Children`,
+  `Game12E540BeamState` and `Game12DAB0BeamState`.
+- `Game128D70Shot` and `Game1EF500TrailExt`.
+- `Game3E890Controller` and `Game3E890Motion`.
+- `Game11C2B0PartHandle` and `Game1D4E00Curve`: effect type 0x2D.
+- `Game11C2B0Glow`: a `TimedEffect` with a `Game11C2B0Pair`.
+- `Game1B9210Emitter` and `Game1B8F40Effect`: effect type 0x1F.
+- `struct108`: `GameA9820Owner`, `Game14D110Camera` and `Game14D110State` are
+  views of it.
 - `Game1CC440State`: a `TrailEffect` in other functions of its unit.

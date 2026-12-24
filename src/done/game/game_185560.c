@@ -324,6 +324,8 @@ void func_15158B3C(Game185560RenderActor *arg0, EffectEvent *arg1, u8 arg2) {
             arg0->owner = arg1->unk_04.object;
             arg0->generation = arg1->unk_09;
         } else if (arg0->owner == arg1->unk_04.object) {
+            // RULE-EXCEPTION: copy, after sb $t0,68($a0) the ROM leaves by a branch of its own, with a nop in its delay slot; with
+            // arg0 the store moves into that slot
             Game185560RenderActor *dst = arg0;
 
             dst->owner = arg1->subject.object;

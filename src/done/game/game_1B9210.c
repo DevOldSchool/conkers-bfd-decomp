@@ -365,6 +365,8 @@ void func_1518C850(Game1B9210Emitter *arg0, EffectEvent *arg1, u8 arg2) {
             arg0->model = arg1->unk_04.object;
             arg0->unk_28 = arg1->unk_09;
         } else if (arg0->model == arg1->unk_04.object) {
+            // RULE-EXCEPTION: copy, after sb $t0,40($a0) the ROM leaves by a branch of its own, with a nop in its delay slot; with
+            // arg0 the store moves into that slot
             Game1B9210Emitter *dst = arg0;
 
             dst->model = arg1->subject.object;

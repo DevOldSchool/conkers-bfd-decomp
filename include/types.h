@@ -1009,12 +1009,12 @@ struct struct108 {
     /* 0x948 */ u8  keepOutActive;  // set by a zone, cleared after each use
     /* 0x949 */ s8  unk_949;
     /* 0x94A */ u8  pad94A[0x2];
-    /* 0x94C */ f32 unk_94C;  // value unk_95C moves to
-    /* 0x950 */ f32 unk_950;  // value unk_960 moves to
+    /* 0x94C */ f32 unk_94C;  // width that unk_95C moves to
+    /* 0x950 */ f32 unk_950;  // height that unk_960 moves to
     /* 0x954 */ f32 unk_954;  // velocity of unk_95C
     /* 0x958 */ f32 unk_958;  // velocity of unk_960
-    /* 0x95C */ f32 unk_95C;
-    /* 0x960 */ f32 unk_960;
+    /* 0x95C */ f32 unk_95C;  // width of the box that func_1507C3E0 returns
+    /* 0x960 */ f32 unk_960;  // its height
     /* 0x964 */ f32 easedFollowRate;  // followRate while it changes slowly
     /* 0x968 */ f32 easedFollowResponse;  // followResponse while it changes slowly
     /* 0x96C */ f32 yawFollowRate;  // rate of the smoothing of yaw while D_800BE616 is not 0

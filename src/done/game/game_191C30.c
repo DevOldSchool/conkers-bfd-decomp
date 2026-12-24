@@ -12,7 +12,7 @@
 void *func_10022EC0(void *, const void *, u32);
 
 typedef struct Game191C30Header {
-    u8 kind;                // flags; bit 0: count the duration down, 1: stop at the end of a swing, 2: use the scale callback
+    u8 kind;                // flags; bit 0: count the duration down, 1: stop after half a period, 2: use the scale callback
     s8 flags;               // row of D_8008B390, -1 for none
     s8 mode;                // row of D_8008B394, -1 for none
     u8 pad03;
@@ -32,7 +32,7 @@ typedef struct Game191C30Object {
     u8 pad00[0x10];
     Game191C30Header header;
     Vec3f phases[2];
-    Bytes3_1516489C rising[2];  // 1 in the first half of a swing
+    Bytes3_1516489C rising[2];  // 1 while the phase is below pi
     u8 pad66[2];
     Game191C30Payload payload;
     Vec3f unk_108;
