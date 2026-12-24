@@ -186,7 +186,7 @@ void func_1515C244(void *, void *, f32 *, f32 *);
 f32 func_1505A72C(void *, void *);
 void func_1503F5B8(struct AttachedModel *, s32, s32, f32, f32, s32);
 struct LightEffect *func_1516037C(struct LightSettings *, struct PointLight *, s32, u8, s32);
-struct LightEffect *func_15160A58(struct127 *, u8, void *, u8, s16, s32, s32, s32, s32, s32, s32, s8, s32, u8, u8, s32);
+struct LightEffect *func_15160A58(struct127 *, u8, const void *, u8, s16, s32, s32, s32, s32, s32, s32, s8, s32, u8, u8, s32);
 struct LightEffect *func_15160CDC(struct127 *, u8, void *, void *, f32, u8, s16, s32, s32, s32, s32, u8, u8, u8, u8, s32);
 struct LightEffect *func_15163414(struct LightSettings *, f32 *, f32 *, f32 *, s8, u8, u8, u8, u8, u8, u8, u8, s32, u8, s32);
 struct LightEffect *func_151619A0(s32, s16, u8, s32);

@@ -467,13 +467,42 @@ them; `game_79F10` links later.
 
 `game_data_800A1D30.c`: `func_150FB324` of `game_128790` copies the four points into
 locals; no other code or data word refers to the range. They fill it exactly.
-They follow `game_127060`'s last table and end at its first literal
-(`0x800A1D60`), both on 16-byte addresses, so the alignment test does not reach
-them, and `game_126BD0`, `game_126ED0` and `game_126F60` link before that unit
+The file stands between `game_127060`'s tables and its literals: that unit
+defines `0x800A1CC0`-`0x800A1D30` (its tables, the last of them the
+initializer of a local array of `func_150FAE18` at `0x800A1D20`) and its
+literals start at `0x800A1D60`, so its `.rodata` is placed in two pieces
+around this file ([its row](game_rodata_tables.md)). Both ends of the file
+are 16-byte addresses, so the alignment test does not reach the points, and
+`game_126BD0`, `game_126ED0` and `game_126F60` link before `game_127060`
 without `.rodata`, so the tables before them could be another object's and the
 enclosure test ([which object a table belongs to](game_rodata_tables.md#which-object-a-table-that-the-unit-does-not-read-belongs-to))
-fails. Those three units, `game_127060` or an object of its own
-could have defined the points; `game_128790` links later.
+fails. Whose the points are is not shown. Three readings remain:
+
+- `game_127060`'s own globals, defined after `func_150FAE18`. Then that unit's
+  `.rodata` is `0x800A1CC0`-`0x800A1DD0` in one piece (a scratch copy with the
+  points defined there compiles to exactly those bytes), it may be one object,
+  and `game_128790` reads them from another object, as it does now.
+- The initializers of four `const` locals of `func_150FB324`. A local's
+  initializer stands in its function's object, after that object's tables and
+  before its literals, so `game_127060`, `game_1286F0` and `game_128790` would
+  be one object.
+- Another object's: one of the three units above or an object that holds only
+  data. Then the tables before the points are not in the object of
+  `game_127060`'s literals either.
+
+The position speaks for the first two. If the 16 bytes at `0x800A1D20` are
+the initializer of the local that `game_127060`'s source now writes, they
+stand in `func_150FAE18`'s object, and the points lie between two pieces of
+that object: they are then that unit's globals or initializers of a later
+function of the same object, and the third reading needs `0x800A1D20` and the
+tables before it to be the other object's globals. That the 16 bytes are a
+local's initializer rests on fit, so this suggests, and does not prove, that
+the points are `game_127060`'s.
+
+Both ways of writing `func_150FB324` give the ROM's code: copying a global
+`const` into a plain local, as the source does now, and a `const` local with an
+initializer. The bytes are the same in every reading, so the file keeps the
+points and its reader stays as it is.
 
 `game_data_80090150.c`: the texture numbers and texture records of the whole
 game, 404 objects that fill `.data` `0x80090150`-`0x80091954` without a gap.

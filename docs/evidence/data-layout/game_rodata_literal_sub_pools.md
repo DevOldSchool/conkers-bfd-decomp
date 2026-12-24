@@ -76,7 +76,9 @@ with these conditions, which the tools enforce where they can:
   table never follows a literal inside one object. Where the objects divide
   is not known for these units; the layout records where each piece stands,
   nothing more. A unit whose tables all stand directly before its first
-  literal may be one object, and its row on the tables page says so.
+  literal may be one object, and its row on the tables page says so. So may
+  `game_127060`, whose tables and literals are separated only by the 48 bytes
+  of a data-only file that may be its own (its row says what is not shown).
 
 Tests: `tests/test_split_game_rodata.py` (a run keeps its bytes and names; a
 name outside a run; a skipped or dropped byte and a tail of 16 zero bytes; a
@@ -220,6 +222,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_F5D80 | 0x0 | 0x28 | 0x800A0500 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
 | game_F5D80 | 0x28 | 0x44 | 0x800A052C | pool (func_150C8A68, func_150C8DB8) | `40C90FDB 4B263BD7 3F360B61` ([record](game_f5d80_float_constants.md)), then `4B263BD7 3D236027 3D181D5B 42DC75CB 3D5DB114 BD6E28F9 424893C1 3D236027 4B263BD7 3D181D5B 42DC75CB 3D5DB114 BD6E28F9 424893C1` (round-40) |
 | game_F5D80 | 0x6C | 0xC | 0x800A05A0 | pool (func_150CA150) | `41AE6667 422CCCCD 38A7C5AC` (21.800001, 43.2, 0.00008; round-39) |
+| game_127060 | 0x0 | 0x70 | 0x800A1CC0 | named `const` objects and the initializer of one local array | six tables (0x60) and the `kinds` initializer of `func_150FAE18` (0x10), defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
+| game_127060 | 0x70 | 0x64 | 0x800A1D60 | pool (func_150F9BB0, func_150FA1B8, func_150FA520, func_150FAAEC, func_150FB188) | 25 words ([record](game_127060_float_constants.md)); the unit's whole literal pool, unchanged |
 | game_1F2730 | 0x0 | 0x24 | 0x800AAA90 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
 | game_1F2730 | 0x24 | 0x8 | 0x800AAAB4 | pool (func_151C5280) | `3A83126F 3B5A740E` (0.001, 0.0033333334; round-25) |
 | game_1F2730 | 0x2C | 0xC | 0x800AAACC | pool (func_151C577C) | `3DCCCCCD 3E25E354 3E45A1CB` (0.1, 0.162, 0.193) |
@@ -870,6 +874,20 @@ byte.
   written as literals, the object `.rodata` is one contiguous 0xBC payload, including that zero alignment word, and the
   unit returned to a single whole-object placement, checked per object; no link has run on it yet (see
   [record](game_121a20_float_constants.md)).
+
+- **game_127060 (split again, 2026-12-24):** the unit had left the split tool when its literals became one
+  contiguous 0x64 payload at 0x800A1D60. Its six tables at 0x800A1CC0..0x800A1D1F and the initializer of the local
+  `kinds` array of `func_150FAE18` at 0x800A1D20 are now defined in the unit, so the object `.rodata` is 0xE0 bytes:
+  0x70 of tables, 0x64 of literals and 12 zero alignment bytes. In the ROM the two parts are not adjacent: the 0x30
+  bytes 0x800A1D30..0x800A1D5F between them are the four points of the data-only file `game_data_800A1D30.c`, which
+  only `game_128790` reads. The layout is one `const` range, `.rodata.127060_0` at 0x800A1CC0, and the pool
+  `.rodata.127060_70` at 0x800A1D60. The initializer has no name; the section-relative reference to it (one
+  HI16/LO16 pair of `func_150FAE18`, addend 0x60) is accepted because the unit has a single `const` range, and it is
+  rebased on `__game_rodata_127060_0_base`. The 25 literal pairs are rebased on `__game_rodata_127060_70_base`. This
+  is the one layout whose two pieces would be a single whole placement if the bytes between them were the unit's
+  own (0x110 bytes equal to 0x800A1CC0..0x800A1DCF on a scratch copy that defines the points after
+  `func_150FAE18`); whose they are is not shown ([row](game_rodata_tables.md), [file](game_data_files.md)). Checked
+  per object; no link has run on it yet (see [record](game_127060_float_constants.md)).
 
 - **game_114B80 and game_115F30 (no longer units, 2026-12-24):** each had two rows in the table above, for the
   pools at 0x800A1350 and 0x800A1374 and at 0x800A1384 and 0x800A13B8. Both had left the split tool before, when
