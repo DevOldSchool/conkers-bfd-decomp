@@ -462,6 +462,16 @@
           "archive": "libultra_2_0G",
           "member": "libm_vals.o"
         }
+      },
+      {
+        "address": "0x8002C930",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/main/data/main_data_8002C930.c",
+            "src/done/main/data/main_data_8002C930.c"
+          ]
+        }
       }
     ],
     "game": [

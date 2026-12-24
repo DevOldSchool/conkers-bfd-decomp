@@ -28,16 +28,23 @@ DIRECTORY = Path('animation-programs')
 # Entries 0 and 128 also expose collision byte +33 as 'unconsumed_33' (no
 # native load, maintainer ruling 2026-12-20) and two route event pointers that
 # name a record inside their stream ('event_record').
-ENTRIES = (0, 5, 8, 10, 15, 16, 18, 22, 32, 33, 36, 37, 41, 43, 48, 52, 54, 56, 58, 60, 68, 70,
-           71, 74, 75, 76, 79, 80, 81, 83, 87, 88, 90, 91, 94, 96, 105, 109, 113, 121, 123,
+# Entry 21 holds one action record that its header does not link; no code was
+# found that reads it.  The identical entries 40 and 119 hold one behavior
+# program that no map record names; no code was found that reaches it.  Both
+# facts rest on the maintainer ruling of 2026-12-24.
+ENTRIES = (0, 5, 8, 10, 15, 16, 18, 21, 22, 32, 33, 36, 37, 40, 41, 43, 48, 52, 54, 56, 58, 60, 68, 70,
+           71, 74, 75, 76, 79, 80, 81, 83, 87, 88, 90, 91, 94, 96, 105, 109, 113, 119, 121, 123,
            128, 131, 140, 142, 146, 147, 149, 154, 155, 165)
 # Reviewed native facts beyond record fill.  An entry must show exactly the
 # facts listed here (none when absent), so an edit or a ROM difference cannot
-# silently move an entry into a less constrained class.
+# silently move an entry into a less constrained class.  The codec refuses an
+# unlinked action table and an unreferenced program unless the entry lists it.
 FACTS = {
     0: ('interior_event_record', 'unconsumed_collision_byte', 'unreferenced_event_stream', 'zero_event_record'),
     16: ('unreferenced_event_stream',),
+    21: ('unlinked_action_table',),
     36: ('empty_behavior_map',),
+    40: ('unreferenced_program',),
     48: ('empty_behavior_map',),
     52: ('unreferenced_event_stream',),
     56: ('unreferenced_event_stream',),
@@ -47,14 +54,14 @@ FACTS = {
     83: ('unreferenced_event_stream', 'zero_event_record'),
     88: ('unreferenced_event_stream',),
     96: ('unreferenced_event_stream',),
+    119: ('unreferenced_program',),
     128: ('interior_event_record', 'unconsumed_collision_byte', 'unreferenced_event_stream', 'zero_event_record'),
     165: ('unreferenced_event_stream', 'zero_event_record'),
 }
-# Bank-0F entries that stay unreconstructed: each needs a native fact this
-# family does not accept (see the evidence record).  Listed so the bank
-# composition is checked, not so that they can be enabled.
-EXCLUDED = {21: 'action record the header does not link',
-            40: 'behavior program without a map record', 119: 'behavior program without a map record'}
+# Written to the manifest, so the editable inputs say what the evidence record says.
+NOTES = {21: 'the header does not link the action record; no code was found that reads it',
+         40: 'no map record names the second program of its region; no code was found that reaches it',
+         119: 'no map record names the second program of its region; no code was found that reaches it'}
 # Consumers not already guarded by the parent and collision families: the two
 # remaining functions that receive a collision record pointer.
 CODE_SPANS = ((0x1505C1E4, 1524, '6c1a611855d77324c703fd0a9d47932094e18333'),
@@ -98,13 +105,18 @@ def facts(record):
     if any(not event['frame'] and not event['opcode'] and not event['argument']
            for stream in record['events'] for event in stream):
         found.add('zero_event_record')
+    if codec.UNLINKED_ACTION_TABLE in record:
+        found.add('unlinked_action_table')
+    if {binding['program'] for binding in record['behaviors'] or ()} != set(range(len(record['programs']))):
+        found.add('unreferenced_program')
     return tuple(sorted(found))
 
 
 def checked_record(index, record):
     """Validate one editable record against its reviewed facts; return its bytes."""
-    data = codec.encode(record)
-    if facts(record) != tuple(sorted(FACTS.get(index, ()))):
+    reviewed_facts = FACTS.get(index, ())
+    data = codec.encode(record, reviewed_facts)
+    if facts(record) != tuple(sorted(reviewed_facts)):
         raise ValueError('animation program facts differ from the reviewed entry')
     return data
 
@@ -115,7 +127,7 @@ def reviewed(backing, parent):
         raise ValueError('animation programs differ from the reviewed bank')
     entries = ENTRIES
     if (list(entries) != sorted(set(entries)) or set(entries) & set(collision_control_inputs.ENTRIES)
-            or set(entries) & set(EXCLUDED) or not set(FACTS) <= set(entries)):
+            or not set(FACTS) <= set(entries)):
         raise ValueError('animation program entry sets overlap')
     table_size = struct.unpack_from('>I', backing)[0]
     if table_size % 8 or table_size > len(backing) or table_size < (max(entries) + 1) * 8:
@@ -133,7 +145,7 @@ def reviewed(backing, parent):
             raise ValueError('animation program overlaps an existing reconstructed entry')
         original = backing[offset:previous_end]
         chunk = rzip_archive.decode_rzip_chunk(original)
-        record = codec.decode(chunk.data)
+        record = codec.decode(chunk.data, FACTS.get(index, ()))
         if chunk.consumed != size or compress(checked_record(index, record)) != original:
             raise ValueError('animation program does not reproduce original compression')
         records[str(index)] = record
@@ -143,7 +155,8 @@ def reviewed(backing, parent):
     manifest = {'schema_version': 1, 'format': codec.FORMAT, 'encoder': rzip_bounded.ENCODER,
                 'rom_start': parent['rom_start'], 'rom_end': parent['rom_end'],
                 'entries': rows, 'consumers': [{'start': a, 'size': n, 'sha1': h} for a, n, h in CODE_SPANS],
-                'dispatch': [{'table': DISPATCH_TABLE, 'opcode': slot, 'handler': handler} for slot, handler in DISPATCH_SLOTS]}
+                'dispatch': [{'table': DISPATCH_TABLE, 'opcode': slot, 'handler': handler} for slot, handler in DISPATCH_SLOTS],
+                'notes': {str(index): NOTES[index] for index in entries if index in NOTES}}
     return manifest, records
 
 

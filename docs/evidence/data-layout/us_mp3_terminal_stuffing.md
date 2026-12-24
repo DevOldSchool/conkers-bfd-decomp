@@ -167,8 +167,8 @@ What is and is not known:
   format-proven extent, no consumer and no specification. Its window clause
   covers only this window. The ID3v1 artist fill is a separate RULING 4 item,
   credited in [MP3 metadata fill](us_mp3_metadata_fill.md); the ID3v1 title
-  residue stays excluded as in
-  [MP3 source metadata fields](us_mp3_metadata_fields.md).
+  residue stayed excluded until the maintainer's ruling of 2026-12-24 and is
+  now credited in the same record.
 
 ### Typed description
 

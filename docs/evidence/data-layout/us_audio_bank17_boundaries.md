@@ -69,7 +69,9 @@ See [the published report scope](../../objdiff.md#scope).
 
 The later [B1 reconstruction](us_sound_bank_reconstruction.md) supplies fresh
 candidates for the 4,885-byte control and 429,952 external bytes. The other 656
-external bytes remain raw. This preserves the complete bank extent and its
+external bytes stayed raw until the ruling of 2026-12-24 credited them as
+[marker lists](us_sound_bank_reconstruction.md#marker-lists-ruling-of-2026-12-24).
+This preserves the complete bank extent and its
 original entry order.
 
 The PCM16 encoder supplies 2,690 complete-frame candidates totaling 21,691,971

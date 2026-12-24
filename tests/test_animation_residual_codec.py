@@ -72,7 +72,7 @@ class ResidualAnimationCodecTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             codec.encode_frames(dict(record, frames=[]))
 
-    def test_only_the_consumer_layout_exists(self):
+    def test_only_the_consumer_layout_exists_unless_the_variant_is_named(self):
         record = clip()
         descriptor, stream = codec.encode_clip(record)
         self.assertFalse(hasattr(codec, 'LAYOUTS'))
@@ -91,9 +91,23 @@ class ResidualAnimationCodecTests(unittest.TestCase):
             codec.decode_descriptor(bytes(wide))
         # The channel table starts at byte 10 (0x150A8A3C); a descriptor without the step and
         # reserved bytes does not parse.
-        short = descriptor[:8] + descriptor[10:]
+        short = descriptor[:8] + descriptor[10:26]              # the channel words end at 26
+        self.assertEqual((len(short), descriptor[26:]), (24, bytes(6)))
         with self.assertRaises(ValueError):
-            codec.decode_descriptor(short + bytes(-len(short) % 8))
+            codec.decode_descriptor(short)
+        # Only the caller can name the data-derived header variant, and the record must repeat it.
+        variant = codec.SHORT_HEADER
+        decoded = codec.decode_clip(short, stream, 5, header_variant=variant)
+        named = {**{key: value for key, value in record.items() if key != 'keyframe_step'}, 'header_variant': variant}
+        self.assertEqual(decoded, named)
+        self.assertEqual(codec.encode_clip(named, header_variant=variant), (short, stream))
+        for source, name in ((named, None), (record, variant), (dict(named, keyframe_step=1), variant),
+                             (dict(named, header_variant='header8'), variant), (named, 'header8')):
+            with self.assertRaises(ValueError):
+                codec.encode_clip(source, header_variant=name)
+        for data, name in ((descriptor, variant), (short, 'header8')):
+            with self.assertRaises(ValueError):
+                codec.decode_descriptor(data, header_variant=name)
 
     def test_edits_change_bytes_and_reparse(self):
         record = clip()

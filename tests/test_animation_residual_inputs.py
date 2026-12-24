@@ -123,7 +123,7 @@ class ResidualAnimationInputsTests(unittest.TestCase):
                 self.assertEqual([offset + 100 for offset, _ in spans], [credited[0]])
                 self.assertNotIn(b'unknown!', b''.join(data for _, data in spans))
                 self.assertEqual([c['entry'] for c in self.manifest()['clips']], [124])
-        # An object whose entries are all unreviewed (00D3CBA0 in the ROM) has no residual child at all.
+        # An object whose entries are all unreviewed has no residual child at all.
         with patch.dict(residual.REVIEWED, {}, clear=True):
             self.assertFalse(residual.has_clips(self.mixed))
             self.assertEqual(residual.input_files(self.backing, self.mixed), {})
@@ -188,8 +188,8 @@ class ResidualAnimationInputsTests(unittest.TestCase):
         self.assertFalse(self.source.exists()); self.source.write_bytes(original)
         encode = codec.encode_frames
 
-        def race(record):
-            result = encode(record)
+        def race(record, **options):
+            result = encode(record, **options)
             self.source.write_bytes(self.source.read_bytes() + b' ')
             return result
         with patch.object(residual.codec, 'encode_frames', side_effect=race):
@@ -216,39 +216,103 @@ class ResidualAnimationRomTests(unittest.TestCase):
         credited, uncredited, frames = [], {}, {}
         for expected, _ in self.objects:
             backing = self.rom[expected['rom_start']:expected['rom_end']]
-            self.assertEqual(bool(residual.input_files(backing, expected)), expected['part'] != '00D3CBA0')
             manifest, records = residual.reviewed(backing, expected)
             uncredited[expected['part']] = residual.uncredited_ranges(expected)
             for item in manifest['clips']:
                 record = records[str(item['entry'])][str(item['pair'])]
-                fresh = residual._encoded(record, item['uncredited_tail'] is None)
+                fresh = residual._encoded(record, item['uncredited_tail'] is None, item.get('header_variant'))
                 self.assertEqual(fresh, self.rom[item['rom_start']:item['rom_end']])
                 credited.append([item['rom_start'], item['rom_end']])
                 frames[item['entry']] = (item['stored_frames'], item['runtime_frames'], len(record['frames']))
         return credited, uncredited, frames
 
-    def test_prefix_contract_credits_the_consumer_reached_prefix_of_two_clips(self):
+    def test_prefix_contract_credits_the_consumer_reached_prefix_of_the_routed_clips(self):
         with patch.object(residual, 'CREDIT_UNPLAYED_FRAMES', False):
             credited, uncredited, frames = self.ranges()
-        self.assertEqual(credited, [[0xe8ed48, 0xe8f84a], [0xf07840, 0xf11867]])
-        self.assertEqual(sum(b - a for a, b in credited), 43817)
-        self.assertEqual(uncredited, {'00D3CBA0': [[0xd3cc80, 0xd3d1c0], [0xd42d88, 0xd43068]],
+        # The switch does not concern clip 82/0: no frame of it is ever played.
+        self.assertEqual(credited, [[0xd3cc80, 0xd3d1c0], [0xe8ed48, 0xe8f84a], [0xf07840, 0xf11867]])
+        self.assertEqual(sum(b - a for a, b in credited), 1344 + 43817)
+        self.assertEqual(uncredited, {'00D3CBA0': [[0xd42d88, 0xd43068]],
                                       '00E86CF8': [[0xe8f84a, 0xe8fa98]], '00EEC120': [[0xf11867, 0xf118f8]]})
-        self.assertEqual(frames, {124: (79, 65, 65), 146: (294, 293, 293)})
+        self.assertEqual(frames, {82: (75, 0, 75), 124: (79, 65, 65), 146: (294, 293, 293)})
 
-    def test_ruling_switch_completes_two_objects_and_leaves_entries_82_and_83_raw(self):
+    def test_ruling_switch_completes_two_objects_and_leaves_clip_83_18_raw(self):
         with patch.object(residual, 'CREDIT_UNPLAYED_FRAMES', True):
             credited, uncredited, frames = self.ranges()
-        self.assertEqual(credited, [[0xe8ed48, 0xe8fa98], [0xf07840, 0xf118f8]])
-        self.assertEqual(sum(b - a for a, b in credited), 44552)
-        self.assertEqual(uncredited, {'00D3CBA0': [[0xd3cc80, 0xd3d1c0], [0xd42d88, 0xd43068]],
+        self.assertEqual(credited, [[0xd3cc80, 0xd3d1c0], [0xe8ed48, 0xe8fa98], [0xf07840, 0xf118f8]])
+        self.assertEqual(sum(b - a for a, b in credited), 1344 + 44552)
+        self.assertEqual(uncredited, {'00D3CBA0': [[0xd42d88, 0xd43068]],
                                       '00E86CF8': [], '00EEC120': []})
-        self.assertEqual(frames, {124: (79, 65, 79), 146: (294, 293, 294)})
+        self.assertEqual(frames, {82: (75, 0, 75), 124: (79, 65, 79), 146: (294, 293, 294)})
+
+    def test_header_variant_of_clip_82_0_comes_from_the_data(self):
+        expected = next(e for e, _ in self.objects if e['part'] == '00D3CBA0')
+        entry = next(e for e in expected['entries'] if e['entry'] == 82)
+        raw = self.rom[entry['rom_start']:entry['rom_end']]
+        descriptor, stream = (part.data for part in accepted.animation_segments(raw)[:2])
+        self.assertEqual((len(descriptor), len(stream)), (64, 1280))
+        # The game's layout runs out of words; the eight-byte header closes everything.
+        with self.assertRaisesRegex(ValueError, 'truncated'):
+            codec.decode_descriptor(descriptor)
+        record = codec.decode_clip(descriptor, stream, 75, header_variant=codec.SHORT_HEADER)
+        self.assertEqual((record['duration'], record['joint_count'], len(record['frames'])), (75, 8, 75))
+        self.assertEqual((sum(codec._channel_widths(record)), codec.frame_stride(record)), (82, 17))
+        self.assertEqual(stream[75 * 17:], bytes(5))
+        self.assertNotIn('keyframe_step', record)
+        self.assertEqual(b''.join(codec.encode_clip(record, header_variant=codec.SHORT_HEADER)),
+                         self.rom[0xd3cc80:0xd3d1c0])
+        manifest, records = residual.reviewed(self.rom[expected['rom_start']:expected['rom_end']], expected)
+        self.assertEqual(records, {'82': {'0': record}})
+        clip_row, = manifest['clips']
+        self.assertEqual((clip_row['header_variant'], clip_row['runtime_frames']), (codec.SHORT_HEADER, 0))
+        for text in ('Nothing plays this clip', 'func_150A8A18 contradicts it', 'is inference'):
+            self.assertIn(text, clip_row['note'])
+
+    def test_variant_clip_is_packed_from_its_source_and_an_edit_is_refused(self):
+        expected = next(e for e, _ in self.objects if e['part'] == '00D3CBA0')
+        backing = self.rom[expected['rom_start']:expected['rom_end']]
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            (directory / 'backing.bin').write_bytes(backing)
+            child = directory / residual.DIRECTORY
+            child.mkdir()
+            for name, data in residual.input_files(backing, expected).items():
+                (child / name).write_bytes(data)
+            (offset, fresh), = residual.packed_spans(directory, expected)
+            self.assertEqual((expected['rom_start'] + offset, len(fresh)), (0xd3cc80, 1344))
+            self.assertEqual(fresh, self.rom[0xd3cc80:0xd3d1c0])
+            records = json.loads((child / 'clips.json').read_text())
+            records['82']['0']['frames'][0]['rotation_offsets'][3] ^= 1   # a used channel
+            (child / 'clips.json').write_text(json.dumps(records, indent=2) + '\n')
+            with self.assertRaises(ValueError):
+                residual.packed_spans(directory, expected)
+
+    def test_header_variant_is_pinned_to_clip_82_0(self):
+        self.assertEqual([entry for entry, row in residual.REVIEWED.items() if 'header_variant' in row], [82])
+        # The variant explains neither clip 83/18 nor a clip the ordinary layout explains.
+        expected = next(e for e, _ in self.objects if e['part'] == '00D3CBA0')
+        entry = next(e for e in expected['entries'] if e['entry'] == 83)
+        segments = accepted.animation_segments(self.rom[entry['rom_start']:entry['rom_end']])
+        for variant in (None, codec.SHORT_HEADER):
+            with self.assertRaises(ValueError):
+                codec.decode_descriptor(segments[36].data, header_variant=variant)
+        row = residual.REVIEWED[82]
+        with self.assertRaisesRegex(ValueError, 'ordinary layout explains'):
+            residual._checked_variant_clip(segments[0].data, segments[1].data, row)
+        # A route that selected the clip would end the review.
+        with patch.dict(residual.REVIEWED, {82: dict(row, pair=1)}):
+            with self.assertRaisesRegex(ValueError, 'a route selects'):
+                residual.verify_runtime(self.rom, self.layout, self.game)
+        backing = self.rom[expected['rom_start']:expected['rom_end']]
+        for change in ({'stored_frames': 74}, {'frame_stride': 16}, {'descriptor_size': 72},
+                       {'runtime_frames': 1}, {'runtime_duration': 255}, {'logical_indices': [3]}):
+            with patch.dict(residual.REVIEWED, {82: dict(row, **change)}), self.assertRaises(ValueError):
+                residual.reviewed(backing, expected)
 
     def test_runtime_evidence_and_guards(self):
         evidence = residual.verify_runtime(self.rom, self.layout, self.game)
         self.assertEqual([(c['entry'], c['logical_indices'], c['runtime_duration'], c['runtime_frames'])
-                          for c in evidence['clips']], [(124, [37], 255, 65), (146, [23], 585, 293)])
+                          for c in evidence['clips']], [(82, [], None, 0), (124, [37], 255, 65), (146, [23], 585, 293)])
         data_offset = 0x80099426 - int(self.layout['game_data_vram'])
         code_offset = 0x1505E0C4 - int(self.layout['game_vram'])
         for field, offset in (('data', data_offset), ('data', data_offset + 1),

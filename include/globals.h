@@ -41,6 +41,7 @@ extern u8 D_16003C70[33];
 extern u8 D_16003C94[33];
 extern OSThread *D_8002BDFC;
 extern OSThread *D_8002BE00;
+extern const Gfx D_8002C930[5]; /* src/done/main/data/main_data_8002C930.c: original file unknown */
 extern u8 D_8002D4B0[0x400]; /* start of the main .bss */
 extern u8 D_8002D8B0[0x4000];
 /* The three threads are 0x230 bytes each in the ROM: the context saves f0 to f31 as 32 doubles (sdc1 at 0x800073E8). The SDK's
@@ -866,7 +867,6 @@ extern f32 D_8002C22C;
 extern f32 D_8002C230;
 extern f32 D_8002C234;
 extern f32 D_8002C238;
-extern u8 D_8002C930;
 extern u8 D_8002C960[];
 extern u8 D_80032B30;
 extern u8 D_80033330;

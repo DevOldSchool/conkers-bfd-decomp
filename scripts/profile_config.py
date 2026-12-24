@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import textwrap
 
 import yaml
@@ -139,8 +140,16 @@ def render_profile(path: Path, target_path: str, *, reference: bool = False) -> 
 
 
 def profile_sources(configuration: dict, segment_name: str) -> list[str]:
-    """Read executable sources without importing the progress tooling."""
+    """Read executable sources without importing the progress tooling.
+
+    A C unit is a ``c`` entry. A data-only file has no code, so it has no such
+    entry: the map names it only where it links one of its sections, as a
+    ``.data`` or ``.rodata`` entry under ``done/<segment>/data/``. It is
+    compiled like a unit and listed after the units.
+    """
     sources = []
+    data_only = []
+    data_only_name = re.compile(rf"done/{re.escape(segment_name)}/data/\w+")
     for segment in configuration["segments"]:
         if not isinstance(segment, dict) or segment.get("name") != segment_name:
             continue
@@ -152,7 +161,9 @@ def profile_sources(configuration: dict, segment_name: str) -> list[str]:
                 name = entry[2] if len(entry) > 2 else None
             if kind == "c" and name:
                 sources.append(f"src/{name}.c")
-    return sources
+            elif kind in (".data", ".rodata") and data_only_name.fullmatch(str(name)):
+                data_only.append(f"src/{name}.c")
+    return sources + [source for source in dict.fromkeys(data_only) if source not in sources]
 
 
 def original_asset_profile(path: Path) -> dict:

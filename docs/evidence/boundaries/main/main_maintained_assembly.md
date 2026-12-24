@@ -103,16 +103,19 @@ follow that order ([rule](../../data-layout/main_unit_data.md#ownership-rule)).
   no reader. Bytes after the last message and after the word are zero
   alignment.
 
-**Route.** `config/main/us-rodata.ld` places `6240.o(.rodata)` and
-`71D0.o(.data)` as non-allocated sections at these addresses and asserts
-their sizes (`0xF0`, `0x1D0`); the original bytes stay the ROM backing, as for
-the C units' private data. `scripts/verify_main_rodata.py` compares every
-linked byte with the ROM on each main build. The files write each table by
-its meaning, the messages as strings and the font one row a byte; there is no
-`.incbin`.
+**Route.** The canonical map links both sections from the files' own objects
+(`{start: 0x2C0C0, type: .rodata, name: 6240}` and
+`{start: 0x2AC70, type: .data, name: 71D0}` in `config/profiles/us.yaml`); no
+extracted data lies behind them, and the build's comparison of the whole ROM
+checks every byte. (They were first placed as non-allocated copies by
+`config/main/us-rodata.ld` and compared by `scripts/verify_main_rodata.py`;
+both are gone since main links its data from the units' own sections, see
+[private data](../../../main-private-data.md#units-linked-from-their-own-sections).)
+The files write each table by its meaning, the messages as strings and the
+font one row a byte; there is no `.incbin`.
 
 **Report.** `scripts/objdiff_original_asm.py` reads the two placements from
-the link script. A unit with data is linked alone with its text and its data
+the canonical map. A unit with data is linked alone with its text and its data
 at their addresses; the text and every data byte must equal the ROM, and an
 allocated section without a placement is refused, as for GAME.
 

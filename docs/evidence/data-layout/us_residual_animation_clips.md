@@ -8,9 +8,12 @@ limit — **1 frame of entry 146 pair 21 and 14 frames of entry 124 pair 36, whi
 play** — and their segment alignment (735 bytes) were first left as backing storage. **The
 maintainer ruling of 2026-12-23 credits them** ([record](us_unreconstructed_storage.md)): the
 contract now rebuilds both whole segments, 44,552 bytes, and the manifest still records which
-frames the game never fetches (see "Unplayed frames"). The two
-other excluded clips, entry 82 pair 0 and entry 83 pair 18 (2,080 bytes), are not reconstructed at
-all (see "Not reconstructed").
+frames the game never fetches (see "Unplayed frames").
+
+A third clip, entry 82 pair 0 (1,344 bytes), is rebuilt since the maintainer ruling of 2026-12-24
+with a header variant derived from its data and pinned to it (see "Entry 82 pair 0"). The contract
+now rebuilds 45,896 bytes. The last excluded clip, entry 83 pair 18 (736 bytes), is not
+reconstructed at all (see "Not reconstructed").
 
 | ROM span | Bytes | Entry / pair | Linked object | Content | Status |
 | --- | ---: | --- | --- | --- | --- |
@@ -18,13 +21,15 @@ all (see "Not reconstructed").
 | `0xE8ED48:0xE8F84A` | 2,818 | 124 / 36 | `models/raw/00E86CF8` | 88-byte descriptor + frames 0–64 (42 bytes each) | rebuilt |
 | `0xF11867:0xF118F8` | 145 | 146 / 21 | `models/raw/00EEC120` | frame 293 + 6 zero bytes | rebuilt (ruling of 2026-12-23); never fetched by the game |
 | `0xE8F84A:0xE8FA98` | 590 | 124 / 36 | `models/raw/00E86CF8` | frames 65–78 + 2 zero bytes | rebuilt (ruling of 2026-12-23); never fetched by the game |
-| `0xD3CC80:0xD3D1C0` | 1,344 | 82 / 0 | `models/raw/00D3CBA0` | — | raw, no consumer |
+| `0xD3CC80:0xD3D1C0` | 1,344 | 82 / 0 | `models/raw/00D3CBA0` | 64-byte descriptor + 75 frames (17 bytes each) + 5 zero bytes | rebuilt (ruling of 2026-12-24); nothing plays it, layout derived from the data |
 | `0xD42D88:0xD43068` | 736 | 83 / 18 | `models/raw/00D3CBA0` | — | raw, no consumer |
 
 The original US ROM SHA-1 is `4cbadd3c4e0729dec46af64ad018050eada4f47a`. The research audit
 script reproduces every number below and wrote [the JSON record](us_residual_animation_clips.json);
 the research verification script rebuilt the spans from the JSON inputs (both scripts stayed in the
-round's scratch workspace; the production checks are in the modules and tests named below).
+round's scratch workspace; the production checks are in the modules and tests named below). The
+JSON record is the round-43 snapshot: it predates the rulings of 2026-12-23 and 2026-12-24 and
+still lists 82/0 among its unreviewed clips.
 
 ## Consumers
 
@@ -160,28 +165,71 @@ for these two clips only.
 The single extra frame of 146/21 is the thinner of the two cases (continuity, zero alignment bits
 and exact closure, but no range evidence).
 
-## Not reconstructed: entry 82 pair 0 and entry 83 pair 18 (2,080 bytes)
+## Entry 82 pair 0 (1,344 bytes, credited by the ruling of 2026-12-24)
 
-No bank-0F route selects either clip, and the only descriptor consumer does not parse them to their
+This reverses the exclusion recorded here in round 43. The clip was refused because no game code
+backs its layout; that is still so. The maintainer accepted a header variant that is derived from
+the stored data and pinned to this one clip.
+
+**Nothing plays the clip.** The bank-0F route table of entry 82 has 15 routes. They select pairs 1
+to 13, all of the entry's clips except pair 0, and `verify_runtime` fails if a route ever names it.
+No transfer touched its bytes in the scene tour ([runtime reads](us_unreconstructed_runtime_reads.md)).
+
+**The game's parser contradicts the layout.** `func_150A8A18` starts the channel table at `+10`
+(`0x150A8A3C`) and reads byte 8 as the keyframe step (`0x150A8A80`). Read that way, the 64-byte
+descriptor runs out of words after 23 of the 24 rotation words: the 24th would start at offset 64,
+the end of the descriptor. So the game would misread this clip if it ever loaded it.
+
+**With an eight-byte header everything closes.** The variant is the ordinary header without its
+last two bytes, the step and the reserved byte. Every other field keeps its ordinary meaning:
+
+| Check | Value |
+| --- | --- |
+| Joints; optional words; translation mask | 8; none; joint 4 |
+| Descriptor end after 24 rotation words, 3 of them with a scale word | 64, the size in the segment record |
+| Channel bits per frame | 82, i.e. 11 bytes, plus 6 bytes of joint translation |
+| Stride from the channels / stored in byte 5 | 17 / 17 |
+| Whole frames in the 1,280-byte segment / duration byte 3 | 75 / 75 |
+| Six packed alignment bits per frame | zero in all 75 frames |
+| Rest of the segment | 5 zero bytes, the derived alignment |
+| Sum of absolute rotation and scale differences | 103 on average between consecutive frames, 1,208 between any two frames |
+
+The eight-byte header also agrees with the frame count: 75 frames for a duration of 75 is what a step of
+one gives. `reviewed()` puts a step of one and a zero reserved byte into the descriptor and requires
+the accepted clip codec to read the same 75 frames from the same segment.
+
+**What is not known.** That the clip has an older version of the header is an inference from this
+one clip. The field meanings are carried over from the ordinary layout, not read from code. Every
+stored byte is a typed value or a derived zero, so no unknown field remains.
+
+The typed record has no `keyframe_step` and carries `header_variant:
+"without_step_and_reserved"`. The codec accepts that form only when the caller names the variant,
+and only the `REVIEWED` row of entry 82 does. A clip the ordinary layout explains is refused under
+the variant. `residual/manifest.json` repeats in a `note` that nothing plays the clip and that the
+layout comes from the data. `CREDIT_UNPLAYED_FRAMES` does not concern it.
+
+The family builder regenerates 51,888 of the 52,624 bytes of object `00D3CBA0`. An existing
+checkout needs no recovery step: the build publishes the missing `residual/` child of that object,
+and the inputs of the other two objects are unchanged.
+
+## Not reconstructed: entry 83 pair 18 (736 bytes)
+
+No bank-0F route selects the clip, and the only descriptor consumer does not parse it to its
 stored extent, so no field meaning can be backed by game code:
 
-* 82/0: read as `func_150A8A18` reads it (channel table at `+10`), the rotation words run past the
-  64-byte descriptor and the channels need 11 bytes against a declared stride of 17. An
-  eight-byte-header reading closes every byte, but no game code parses such a header and the
-  consumer reads byte 8 as the keyframe step (`0x150A8A80`).
 * 83/18: byte 7 is `0x50`; the consumer takes the root Z width from its low nibble
   (`0x150A8CFC andi $s0, $s1, 0xF`), i.e. width 0 with flag `0x10`, and the channels then need 59
   bytes against a declared stride of 61. A sixteen-bit root Z would close the stride, but nothing
   consumes such a width and eight frames are too few to carry the claim.
 
-Both readings were proposed in an earlier draft of this lane and rejected in review; the codec has
-no layout switch and `decode_descriptor` refuses both descriptors ("descriptor is truncated",
-"stride differs from the declared channels"). Object `00D3CBA0` gets no `residual/` child and keeps
-both raw gaps.
+This reading was proposed in an earlier draft of this lane and rejected in review.
+`decode_descriptor` refuses the descriptor ("stride differs from the declared channels"), also under
+the header variant of 82/0. Object `00D3CBA0` keeps this raw gap.
 
 ## Representation and validation
 
-`residual/clips.json` holds, per clip: `joint_count`, `root_base`, `duration`, `keyframe_step`,
+`residual/clips.json` holds, per clip: `joint_count`, `root_base`, `duration`, `keyframe_step` (for
+82/0 `header_variant` instead),
 `root_bit_widths`, `optional_words` (`flag_40`/`flag_20`), `translation_joints`,
 `separate_frame_decode`, `rotation_channels` (`base`, `bit_width`, `scale_base`,
 `scale_bit_width`) and `frames` (`joint_translations`, `root_offsets`, `rotation_offsets`,
