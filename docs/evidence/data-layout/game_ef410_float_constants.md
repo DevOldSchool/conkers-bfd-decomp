@@ -42,7 +42,7 @@ constants, no alignment bytes and no data relocations; `func_150C3230`, the
 other member, is still a `GLOBAL_ASM` placeholder and emits none.
 `config/game/us-rodata.ld` maps it as an INFO section at `0x800A02C0` with a
 0x50 extent assertion; `config/data/us.json` records the owner. The words from
-`0x800A0310` belong to `func_150C3230` and stay extern reads; the words through
+`0x800A0310` belonged to `func_150C308C` and stayed extern reads; the words through
 `0x800A02BF` stay extern reads of the unit's other matched functions. No
 reference assembly, compiler flag or verifier change is involved.
 
@@ -56,7 +56,7 @@ code ([form](game_rodata_extern_float_literals.md#words-that-needed-another-sour
 
 | Object range | Address | Functions |
 | --- | --- | --- |
-| `0x0`-`0x64` | `0x800A0230` | `func_150C1F60`, `func_150C2290`, `func_150C2424`, `func_150C251C`, `func_150C2804` |
+| `0x0`-`0x64` | `0x800A0230` | `func_150C1F60`, `func_150C2290`, `func_150C2424`, `func_150C2558`, `func_150C2700`, `func_150C2804`, `func_150C2898` |
 | `0x64`-`0xDC` | `0x800A02A0` | `func_150C29F0`, `func_150C2C00`, `func_150C308C` |
 | `0xDC`-`0xF8` | `0x800A0320` | `func_150C3574`, `func_150C3994`, `func_150C3D5C` |
 

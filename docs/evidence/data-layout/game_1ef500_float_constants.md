@@ -42,8 +42,10 @@ multiplies, `mul.s` at `0x151C2188`). With the literal the compiler keeps the va
 locals, so the home of `intensity` is unused weight in the frame. Two forms without the local do give the ROM's
 code, and with them the object's `.rodata` would be one piece equal to the ROM at `0x800AA9D0`-`0x800AAA88`: the
 expression `255.0f - arg4 * 0.1f` written in both of its uses (the comparison and the shifted cast), with either
-one scene local for both branches or the two scene locals declared next to each other. Both write the
-expression twice and change other declarations to make the frame fit, so they are recorded and not used.
+one scene local for both branches or the two scene locals declared next to each other. They are
+recorded and not used: each repeats a calculation the source needs only once, while the form below takes locals
+away. That is the only ground. Writing an expression twice or moving a declaration does not rule a form out:
+`func_15172B20` and `func_1501A220` do the first, and the form in use does the second.
 
 The form in use keeps `intensity` and drops the two scene locals instead: each comparison reads
 `D_800B0DF0->music.tracks[0].id`, which the compiler loads once per branch, as the ROM does. With `intensity`

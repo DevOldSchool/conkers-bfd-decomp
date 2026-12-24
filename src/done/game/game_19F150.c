@@ -290,6 +290,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw, s32 size, u8 format) {
+    // RULE-EXCEPTION: frame, found, yawDelta and maxLenSq have homes that no instruction touches; without any one of them the frame is 0xA0, not 0xA8
     s32 found;
     f32 yawDelta;
     f32 maxLenSq;
