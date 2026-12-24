@@ -1702,4 +1702,33 @@ typedef struct CharacterFlamethrowerPanel {
     u8 unk_3A[2];
 } CharacterFlamethrowerPanel;
 
+/* Payload of a FlareBeamEffect with update row 11 of D_80089D60, func_1518A094: both ends follow a joint of an actor. */
+typedef struct Game18A094Inner {
+    f32 posA[3];
+    f32 posB[3];
+    struct struct127 *target;
+    u8 frameIndex;
+    u8 id;
+    s8 callback;
+    u8 unk_1F;
+} Game18A094Inner;
+
+/* Bank-01 model header: seven relocated offset/size regions, data follows. */
+typedef struct Game6A3D0StreamHeader {
+    void *vertices;
+    u32 vertexSize;
+    Gfx **displayLists;
+    u32 displayListSize;
+    s32 joints;
+    u32 jointSize;
+    ModelTexture *textures;
+    u32 textureSize;
+    s32 normals;
+    u32 normalSize;
+    Gfx **altDisplayLists;
+    u32 altDisplayListSize;
+    s32 data_address;
+    u32 length;
+} Game6A3D0StreamHeader;
+
 #endif

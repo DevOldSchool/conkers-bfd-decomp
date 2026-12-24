@@ -29,16 +29,6 @@ typedef s32 (*Game18A094Callback)(void *, u8 *);
 void *func_15083E90(u8);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-typedef struct Game18A094Inner {
-    /* 0x00 */ f32 posA[3];
-    /* 0x0C */ f32 posB[3];
-    /* 0x18 */ struct127 *target;
-    /* 0x1C */ u8 frameIndex;
-    /* 0x1D */ u8 id;
-    /* 0x1E */ s8 callback;
-    /* 0x1F */ u8 unk_1F;
-} Game18A094Inner;
-
 typedef struct Game18A094Actor {
     /* 0x000 */ u8 unk_000[0x34];
     /* 0x034 */ f32 posA[3];

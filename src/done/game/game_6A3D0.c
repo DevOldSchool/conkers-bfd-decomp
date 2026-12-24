@@ -31,24 +31,6 @@ s32 func_1503D660(s32, s32);
 void func_10004074(s32);
 void func_1503DD1C(s32);
 
-/* Bank-01 model header: seven relocated offset/size regions, data follows. */
-typedef struct Game6A3D0StreamHeader {
-    void *vertices;
-    u32 vertexSize;
-    Gfx **displayLists;
-    u32 displayListSize;
-    s32 joints;
-    u32 jointSize;
-    ModelTexture *textures;
-    u32 textureSize;
-    s32 normals;
-    u32 normalSize;
-    Gfx **altDisplayLists;
-    u32 altDisplayListSize;
-    s32 data_address;
-    u32 length;
-} Game6A3D0StreamHeader;
-
 /* Only the flags word of the caller's render node is read here. */
 typedef struct Game6A3D0Node {
     u8 unk_0[0x18];

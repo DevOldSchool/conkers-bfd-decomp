@@ -64,11 +64,11 @@ That JSON is the round-43 snapshot: it predates the later rulings and still list
 
 Every function below is guarded by SHA-1 in one of the three families.
 
-- `func_1503D660` (`0x1503D660`, `src/done/game/game_6A3D0.c:250`) loads a
+- `func_1503D660` (`0x1503D660`, `src/done/game/game_6A3D0.c:232`) loads a
   bank-`0F` entry, relocates header words 0, 1 and 2 when nonzero and stores
-  the route base (`+16`) in `D_800D1588`. `func_1503D45C` (`:174`) relocates
+  the route base (`+16`) in `D_800D1588`. `func_1503D45C` (`:156`) relocates
   eight-byte behavior-map records until a zero pointer. `func_1503D484`
-  (`:192`) walks eight-byte routes to descriptor 999 and relocates every
+  (`:174`) walks eight-byte routes to descriptor 999 and relocates every
   nonzero event pointer.
 - `func_1505E0C4` (`src/done/game/game_83300.c:3500`) copies a route's event
   pointer to the actor. `func_1506AD30` (`0x1506AD30`,

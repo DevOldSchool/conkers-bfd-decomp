@@ -84,7 +84,9 @@ typedef struct {
     u8  unk_17;
     s16 unk_18;
     u8  unk_1A;
-    u8  pad1B[0x6];
+    u8  pad1B;
+    f32 unk_1C;  // rise per time step near the water surface, func_1504B0FC
+    u8  pad20;
     u8  unk_21;
     u8  pad22[0x2];
     s16 unk24;
@@ -156,7 +158,9 @@ typedef struct {
     /* 0x95 */ u8  climbZone;  // 0 for none, else index + 1 in D_800D3098; 0x80 when the climb stops at the top
     u8  pad96;
     /* 0x97 */ u8  climbFromTop;  // 1 while the actor gets onto climbZone from its top end
-    u8  pad98[0x10];
+    u8  pad98[0x4];
+    void *unk_9C;  // line that the actor holds, set by func_151AE0E4; NULL for none
+    u8  padA0[0x8];
     /* 0xA8 */ f32 unkA8;
     /* 0xAC */ u8  unkAC;
     /* 0xAD */ u8  unkAD;

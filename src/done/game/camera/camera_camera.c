@@ -48,12 +48,12 @@ void func_15097798(s32);
 void func_1510B128(s32, f32, f32, f32, f32);
 void func_15123508(struct108 *);
 void func_15125394(struct108 *);
-void func_15125594(void *);
-void func_151256BC(u8 *);
-void func_15126138(u8 *);
+void func_15125594(struct108 *);
+void func_151256BC(struct108 *);
+void func_15126138(struct108 *);
 void func_15127EB8(struct108 *);
 void func_151283B8(struct108 *);
-s32 func_15128540(u8 *);
+s32 func_15128540(struct108 *);
 void func_15128680(s32);
 void func_1512B100(void *);
 void func_1512C150(void *);
@@ -72,7 +72,7 @@ void func_15125A6C(struct108 *);
 void func_15125DB4(struct108 *);
 void func_15125C40();
 void func_151284C4();
-void func_1512317C(u8 *);
+void func_1512317C(struct108 *);
 void func_15125924(struct108 *);
 
 void func_15122C5C(struct108 *arg0) {
@@ -124,16 +124,16 @@ void func_15122C5C(struct108 *arg0) {
     if (arg0->unk3D4->deathStage != 0 && arg0->unk3D4->firstPersonView != 0) {
         func_15127EB8(arg0);
     }
-    if (func_15128540((u8 *)arg0) == 0) {
+    if (func_15128540(arg0) == 0) {
         flags = arg0->unk84;
         if ((flags & 0x08000000) && !(flags & 0x400)) {
             func_1512E8E0(arg0);
         }
         func_15130230(arg0, (void *)D_800BE9F0);
-        func_15126138((u8 *)arg0);
+        func_15126138(arg0);
         func_15125C40(arg0);
         func_15128680((s32)arg0);
-        func_1512317C((u8 *)arg0);
+        func_1512317C(arg0);
         func_15125394(arg0);
         flags = arg0->unk84;
         if (!(flags & 0x08000000) && !(flags & 0x400)) {
@@ -154,7 +154,7 @@ void func_15122C5C(struct108 *arg0) {
             func_1512D390(arg0);
         }
         func_15125594(arg0);
-        func_151256BC((u8 *)arg0);
+        func_151256BC(arg0);
         func_1512D980(arg0);
         func_1512C068(arg0);
         func_1512B100(arg0);
@@ -203,60 +203,60 @@ void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
 void func_1511FC60(void *);
 s32 func_15125490(void *);
 
-void func_1512317C(u8 *arg0) {
-    u8 *target;
-    u8 *other;
+void func_1512317C(struct108 *arg0) {
+    struct127 *target;
+    struct126 *other;
     u16 *status;
     s32 first_flag;
     s32 second_flag;
     s32 special;
     s32 blocked;
 
-    target = *(u8 **)(arg0 + 0x3D0);
-    first_flag = *(s32 *)(arg0 + 0x5F0) & 0x100;
-    second_flag = *(s32 *)(arg0 + 0x5F0) & 0x200;
-    special = target[0x104] != 0 && arg0[0x23E] != 9 && arg0[0x23E] != 0x38 && arg0[0x23E] != 0x39 &&
-        arg0[0x23E] != 0x3B && arg0[0x23E] != 0x37 && arg0[0x23E] != 0x15 && arg0[0x23E] != 0x26 && arg0[0x23E] != 0x3A;
-    blocked = (*(s32 *)(arg0 + 0x2C) & 0x80) != 0 ||
-        (*(s32 *)(arg0 + 0x84) & 0x1000000) != 0 ||
-        (*(f32 *)(target + 0x28) != 0.0f && target[0xAD] == 0 &&
-         *(s32 *)(*(u8 **)(arg0 + 0x3D4) + 0x9C) == 0 &&
-         first_flag == 0 && second_flag == 0 && arg0[0x23E] != 3) ||
-        (target[0x65] != 0 && first_flag == 0 && second_flag == 0) ||
+    target = arg0->actor;
+    first_flag = arg0->unk5F0 & 0x100;
+    second_flag = arg0->unk5F0 & 0x200;
+    special = target->stunned != 0 && arg0->unk23E != 9 && arg0->unk23E != 0x38 && arg0->unk23E != 0x39 &&
+        arg0->unk23E != 0x3B && arg0->unk23E != 0x37 && arg0->unk23E != 0x15 && arg0->unk23E != 0x26 && arg0->unk23E != 0x3A;
+    blocked = (arg0->movementMode & 0x80) != 0 ||
+        (arg0->unk84 & 0x1000000) != 0 ||
+        (target->heightAboveGround != 0.0f && target->in_water == 0 &&
+         arg0->unk3D4->unk_9C == NULL &&
+         first_flag == 0 && second_flag == 0 && arg0->unk23E != 3) ||
+        (target->parentIndexPlusOne != 0 && first_flag == 0 && second_flag == 0) ||
         special != 0 || func_15125490(arg0) != 0 ||
-        (target = *(u8 **)(arg0 + 0x3D0))[0x1CA] == 0 ||
-        (((other = *(u8 **)(arg0 + 0x3D4))[0x4E] & 0xF) == 1 && *(f32 *)(target + 0x3C) > 15.0f) ||
-        other[0x1AC] != 0;
-    if ((**(u16 **)(arg0 + 0x36C) & 0x10) && blocked == 0) {
-        if ((*(u16 *)(arg0 + 0x36A) & 0x10) &&
-            func_15123934(arg0, 0x100, 4, *(s32 *)(arg0 + 0x134), 1) != 0) {
+        (target = arg0->actor)->health == 0 ||
+        (((other = arg0->unk3D4)->unk4E & 0xF) == 1 && target->xz_velocity > 15.0f) ||
+        other->unk_1AC != 0;
+    if ((arg0->controller->button & 0x10) && blocked == 0) {
+        if ((arg0->pressedButtons & 0x10) &&
+            func_15123934(arg0, 0x100, 4, arg0->angleOffsetPreset, 1) != 0) {
             func_1511FC60(arg0);
         }
     } else {
-        if (*(s32 *)(arg0 + 0x2C) == 0x100 && *(s16 *)(arg0 + 0x73C) == 0) {
+        if (arg0->movementMode == 0x100 && arg0->unk73C == 0) {
             func_151239CC(arg0, 1);
-            (*(u8 **)(arg0 + 0x3D4))[0x198] = 0;
-            (*(u8 **)(arg0 + 0x3D4))[0x197] = 0;
-            status = *(u16 **)(arg0 + 0x36C);
-            *(s16 *)(arg0 + 0x5F8) = 1;
-            *(s16 *)(arg0 + 0x5FC) = 2;
-            *(u16 *)(arg0 + 0x36A) &= ~0x10;
+            arg0->unk3D4->unk198 = 0;
+            arg0->unk3D4->firstPersonView = 0;
+            status = &arg0->controller->button;
+            arg0->unk_5F8 = 1;
+            arg0->clearDepthFrames = 2;
+            arg0->pressedButtons &= ~0x10;
             *status &= ~0x10;
         }
-        if (*(s32 *)(arg0 + 0x2C) == 0x100 || *(s16 *)(arg0 + 0x73C) != 0) {
-            status = *(u16 **)(arg0 + 0x36C);
-            *(u16 *)(arg0 + 0x36A) &= ~0x10;
+        if (arg0->movementMode == 0x100 || arg0->unk73C != 0) {
+            status = &arg0->controller->button;
+            arg0->pressedButtons &= ~0x10;
             *status &= ~0x10;
         }
-        (*(u8 **)(arg0 + 0x3D4))[0x198] = *(s16 *)(arg0 + 0x73C);
-        if (*(s16 *)(arg0 + 0x73C) != 0 || *(s16 *)(arg0 + 0x73C) == 3) {
-            func_150495B0((f32 *)(arg0 + 0x74C), 0.0f, (f32 *)(arg0 + 0x79C),
-                4.0f, 9.0f, *(f32 *)(arg0 + 0x7B4));
-            func_150495B0((f32 *)(arg0 + 0x754), 0.0f, (f32 *)(arg0 + 0x7A0),
-                4.0f, 9.0f, *(f32 *)(arg0 + 0x7B4));
+        arg0->unk3D4->unk198 = arg0->unk73C;
+        if (arg0->unk73C != 0 || arg0->unk73C == 3) {
+            func_150495B0(&arg0->offsetX, 0.0f, &arg0->offsetVelocityX,
+                4.0f, 9.0f, arg0->timeStep);
+            func_150495B0(&arg0->offsetZ, 0.0f, &arg0->offsetVelocityZ,
+                4.0f, 9.0f, arg0->timeStep);
         }
-        if (*(s32 *)(arg0 + 0x2C) != 0x100 && *(s16 *)(arg0 + 0x73C) != 0) {
-            *(s16 *)(arg0 + 0x73C) = 0;
+        if (arg0->movementMode != 0x100 && arg0->unk73C != 0) {
+            arg0->unk73C = 0;
         }
     }
 }
@@ -270,14 +270,14 @@ void func_15123508(struct108 *arg0) {
         }
     }
 }
-void func_15124B18(u8 *);
+void func_15124B18(struct108 *);
 void func_15125608(f32 *);
 
 void func_15123568(struct108 *arg0) {
     if (arg0->unk3D4->deathStage == 4 && arg0->movementMode != 0x40 && arg0->pathActive == 0) {
         arg0->unk_7C0 = 999.0f;
         arg0->distancePreset = 1;
-        func_15124B18((u8 *)arg0);
+        func_15124B18(arg0);
         arg0->targetSideOffset = 0.0f;
         arg0->targetVerticalOffset = 0.0f;
         return;
@@ -301,7 +301,7 @@ void func_15123568(struct108 *arg0) {
                     arg0->distancePreset = 3;
                 }
             } while (!((1 << arg0->distancePreset) & arg0->allowedPresets));
-            func_15124B18((u8 *)arg0);
+            func_15124B18(arg0);
             func_15125608((f32 *)arg0);
             arg0->distanceChangeTicks = 0x14;
         }
@@ -314,107 +314,104 @@ void func_1515BA54(s16);
 void func_1515BA80(s16);
 void func_1515BAAC(s16);
 
-void func_151236D0(u8 *arg0) {
+void func_151236D0(struct108 *arg0) {
     s32 isSet;
-    void *ptr;
+    struct126 *ptr;
 
-    ptr = *(void **)(arg0 + 0x3D4);
-    isSet = *(s32 *)(arg0 + 0x5F0) & 1;
+    ptr = arg0->unk3D4;
+    isSet = arg0->unk5F0 & 1;
     if (ptr != NULL) {
-        if (*(s32 *)((u8 *)ptr + 0x9C) != 0 || (*(u8 *)((u8 *)ptr + 0x95) != 0 && *(u8 *)(*(u8 **)(arg0 + 0x3D0) + 0x137) == 0)) {
-            *(s32 *)(arg0 + 0x5F0) |= 0x40;
+        if (ptr->unk_9C != 0 || (ptr->climbZone != 0 && arg0->actor->unk137 == 0)) {
+            arg0->unk5F0 |= 0x40;
         } else {
-            *(s32 *)(arg0 + 0x5F0) &= ~0x40;
+            arg0->unk5F0 &= ~0x40;
         }
-        if (*(f32 *)(*(u8 **)(arg0 + 0x3D0) + 0x28) == 0.0f) {
-            *(s32 *)(arg0 + 0x5F0) &= ~0x400;
+        if (arg0->actor->heightAboveGround == 0.0f) {
+            arg0->unk5F0 &= ~0x400;
         }
-        ptr = *(void **)(arg0 + 0x3D4);
-        if (*(s16 *)((u8 *)ptr + 8) != 0 && *(u8 *)((u8 *)ptr + 0x16) == 0) {
-            *(s32 *)(arg0 + 0x5F0) |= 8;
+        ptr = arg0->unk3D4;
+        if (ptr->unk8 != 0 && ptr->unk16 == 0) {
+            arg0->unk5F0 |= 8;
         } else {
-            *(s32 *)(arg0 + 0x5F0) &= ~8;
+            arg0->unk5F0 &= ~8;
         }
-        if (*(u8 *)(*(u8 **)(arg0 + 0x3D4) + 0x4E) == 2) {
-            *(s32 *)(arg0 + 0x5F0) |= 0x80;
+        if (arg0->unk3D4->unk4E == 2) {
+            arg0->unk5F0 |= 0x80;
         } else {
-            *(s32 *)(arg0 + 0x5F0) &= ~0x80;
+            arg0->unk5F0 &= ~0x80;
         }
     }
-    if (*(f32 *)(arg0 + 0x2FC) <= *(f32 *)(arg0 + 0x360) && *(s32 *)(arg0 + 0x2C) != 0x100) {
-        *(s32 *)(arg0 + 0x5F0) |= 1;
+    if (arg0->position.y <= arg0->waterY && arg0->movementMode != 0x100) {
+        arg0->unk5F0 |= 1;
     } else {
-        *(s32 *)(arg0 + 0x5F0) &= ~1;
+        arg0->unk5F0 &= ~1;
     }
-    if (*(u8 *)(arg0 + 0x23C) != 0) {
-        if (*(s32 *)(arg0 + 0x5F0) & 1) {
-            func_1515BA80(*(u8 *)(arg0 + 0x23D));
+    if (arg0->snapUpdates != 0) {
+        if (arg0->unk5F0 & 1) {
+            func_1515BA80(arg0->viewIndex);
             return;
         }
-        func_1515BA48(*(u8 *)(arg0 + 0x23D));
-        *(f32 *)(arg0 + 0x7B0) = 0.0f;
+        func_1515BA48(arg0->viewIndex);
+        arg0->stretchPhase = 0.0f;
         return;
     }
-    if (!isSet && (*(s32 *)(arg0 + 0x5F0) & 1)) {
-        if ((*(s32 *)(arg0 + 0x5F0) & 4) || (*(s32 *)(arg0 + 0x2C) & 0x40000)) {
-            func_1515BA80(*(u8 *)(arg0 + 0x23D));
+    if (!isSet && (arg0->unk5F0 & 1)) {
+        if ((arg0->unk5F0 & 4) || (arg0->movementMode & 0x40000)) {
+            func_1515BA80(arg0->viewIndex);
             return;
         }
-        func_1515BAAC(*(u8 *)(arg0 + 0x23D));
+        func_1515BAAC(arg0->viewIndex);
         return;
     }
-    if (isSet && !(*(s32 *)(arg0 + 0x5F0) & 1)) {
-        if ((*(s32 *)(arg0 + 0x5F0) & 4) || (*(s32 *)(arg0 + 0x2C) & 0x40000)) {
-            func_1515BA48(*(u8 *)(arg0 + 0x23D));
-            *(f32 *)(arg0 + 0x7B0) = 0.0f;
+    if (isSet && !(arg0->unk5F0 & 1)) {
+        if ((arg0->unk5F0 & 4) || (arg0->movementMode & 0x40000)) {
+            func_1515BA48(arg0->viewIndex);
+            arg0->stretchPhase = 0.0f;
             return;
         }
-        func_1515BA54(*(u8 *)(arg0 + 0x23D));
+        func_1515BA54(arg0->viewIndex);
         func_15124B18(arg0);
         return;
     }
-    if (*(s32 *)(arg0 + 0x5F0) & 1) {
-        func_1515BA1C(*(u8 *)(arg0 + 0x23D));
+    if (arg0->unk5F0 & 1) {
+        func_1515BA1C(arg0->viewIndex);
         return;
     }
-    func_1515BA10(*(u8 *)(arg0 + 0x23D));
+    func_1515BA10(arg0->viewIndex);
 }
 void func_15125394(struct108 *);
 
 s32 func_15123934(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 *temp_v0;
-    u8 *temp_v1;
+    struct108 *camera = arg0;
 
-    temp_v1 = (u8 *)arg0 + (arg4 * 2);
-    if (*(s16 *)(temp_v1 + 0x20C) == 0) {
-        *(u16 *)(temp_v1 + 2) = *(u16 *)arg0;
-        temp_v0 = (u8 *)arg0 + (arg4 * 4);
-        *(s32 *)(temp_v0 + 0x30) = *(s32 *)((u8 *)arg0 + 0x2C);
-        *(s32 *)(temp_v0 + 0x88) = *(s32 *)((u8 *)arg0 + 0x84);
-        *(s32 *)(temp_v0 + 0xE0) = *(s32 *)((u8 *)arg0 + 0xDC);
-        *(s32 *)(temp_v0 + 0x138) = *(s32 *)((u8 *)arg0 + 0x134);
-        *(s16 *)(temp_v1 + 0x1B6) = *(s16 *)((u8 *)arg0 + 0x1B4);
-        *(s16 *)(temp_v1 + 0x1E2) = *(s16 *)((u8 *)arg0 + 0x1E0);
-        *(s32 *)((u8 *)arg0 + 0x2C) = arg1;
-        *(s32 *)((u8 *)arg0 + 0xDC) = arg2;
-        *(s32 *)((u8 *)arg0 + 0x134) = arg3;
-        *(s16 *)(temp_v1 + 0x20C) = 1;
-        func_15125394(arg0);
+    if (camera->savedSlotUsed[arg4] == 0) {
+        camera->savedMovementModeIndex[arg4] = camera->movementModeIndex;
+        camera->savedMovementMode[arg4] = camera->movementMode;
+        camera->unk88[arg4] = camera->unk84;
+        camera->unkE0[arg4] = camera->unkDC;
+        camera->savedAngleOffsetPreset[arg4] = camera->angleOffsetPreset;
+        camera->savedDistancePreset[arg4] = camera->distancePreset;
+        camera->savedAllowedPresets[arg4] = camera->allowedPresets;
+        camera->movementMode = arg1;
+        camera->unkDC = arg2;
+        camera->angleOffsetPreset = arg3;
+        camera->savedSlotUsed[arg4] = 1;
+        func_15125394(camera);
         return 1;
     }
     return 0;
 }
 s32 func_151239CC(void *arg0, s32 arg1) {
-    if (*(s16 *)((u8 *)arg0 + (arg1 * 2) + 0x20C) != 0) {
-        *(u16 *)arg0 = *(u16 *)((u8 *)arg0 + (arg1 * 2) + 2);
-        *(s32 *)((u8 *)arg0 + 0x2C) = *(s32 *)((u8 *)arg0 + (arg1 * 4) + 0x30);
-        *(s32 *)((u8 *)arg0 + 0xDC) = *(s32 *)((u8 *)arg0 + (arg1 * 4) + 0xE0);
-        *(s32 *)((u8 *)arg0 + 0x84) = *(s32 *)((u8 *)arg0 + (arg1 * 4) + 0x88);
-        *(s32 *)((u8 *)arg0 + 0x134) = *(s32 *)((u8 *)arg0 + (arg1 * 4) + 0x138);
-        *(s16 *)((u8 *)arg0 + 0x1B4) = *(s16 *)((u8 *)arg0 + (arg1 * 2) + 0x1B6);
-        *(s16 *)((u8 *)arg0 + 0x1E0) = *(s16 *)((u8 *)arg0 + (arg1 * 2) + 0x1E2);
+    if (((struct108 *)arg0)->savedSlotUsed[arg1] != 0) {
+        ((struct108 *)arg0)->movementModeIndex = ((struct108 *)arg0)->savedMovementModeIndex[arg1];
+        ((struct108 *)arg0)->movementMode = ((struct108 *)arg0)->savedMovementMode[arg1];
+        ((struct108 *)arg0)->unkDC = ((struct108 *)arg0)->unkE0[arg1];
+        ((struct108 *)arg0)->unk84 = ((struct108 *)arg0)->unk88[arg1];
+        ((struct108 *)arg0)->angleOffsetPreset = ((struct108 *)arg0)->savedAngleOffsetPreset[arg1];
+        ((struct108 *)arg0)->distancePreset = ((struct108 *)arg0)->savedDistancePreset[arg1];
+        ((struct108 *)arg0)->allowedPresets = ((struct108 *)arg0)->savedAllowedPresets[arg1];
         func_15124B18(arg0);
-        *(s16 *)((u8 *)arg0 + (arg1 * 2) + 0x20C) = 0;
+        ((struct108 *)arg0)->savedSlotUsed[arg1] = 0;
         return 1;
     }
     return 0;
@@ -485,7 +482,7 @@ void func_15123A54(struct108 *arg0) {
                         }
                     }
                 } else if (arg0->recenterDistanceSet != 0) {
-                    func_15124B18((u8 *)arg0);
+                    func_15124B18(arg0);
                     arg0->recenterDistanceSet = 0;
                     arg0->recenterHeldTicks = 0;
                 }
@@ -669,161 +666,161 @@ void func_15124770(struct108 *arg0, s32 arg1) {
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
-void func_15125594(void *);
+void func_15125594(struct108 *);
 
-void func_151247C0(void *arg0) {
-    u8 *camera = arg0;
-    u8 *target;
+void func_151247C0(struct108 *camera) {
+    struct127 *target;
+    struct126 *extension;
     s32 state;
     f32 offset_x;
     f32 offset_z;
 
-    if (*(u16 *)(camera + 0x7F4) == 0) {
-        target = *(u8 **)(camera + 0x3D4);
-        if (target != 0) {
-            state = (target[0x95] | *(s32 *)(target + 0x9C)) & 0xFF;
+    if (camera->blend.stage == 0) {
+        extension = camera->unk3D4;
+        if (extension != NULL) {
+            state = ((s32)extension->unk_9C | extension->climbZone) & 0xFF;
         } else {
             state = 0;
         }
         if (state != 0) {
-            *(f32 *)(camera + 0x674) = 0.25f;
+            camera->targetFocusFollowFraction = 0.25f;
         } else {
-            *(f32 *)(camera + 0x674) = 1.0f;
+            camera->targetFocusFollowFraction = 1.0f;
         }
-        if (camera[0x23C] != 0) {
-            *(f32 *)(camera + 0x670) = *(f32 *)(camera + 0x674);
-            *(f32 *)(camera + 0x678) = 0.0f;
+        if (camera->snapUpdates != 0) {
+            camera->focusFollowFraction = camera->targetFocusFollowFraction;
+            camera->focusFollowFractionVelocity = 0.0f;
         } else {
-            func_150495B0((f32 *)(camera + 0x670), *(f32 *)(camera + 0x674),
-                (f32 *)(camera + 0x678), *(f32 *)(camera + 0x3B4) * 0.25f,
-                *(f32 *)(camera + 0x3B8) * 0.25f, *(f32 *)(camera + 0x7B4));
+            func_150495B0(&camera->focusFollowFraction, camera->targetFocusFollowFraction,
+                &camera->focusFollowFractionVelocity, camera->followRate * 0.25f,
+                camera->followResponse * 0.25f, camera->timeStep);
         }
-        if (*(s16 *)(camera + 0x244) != 0) {
-            if (camera[0x23C] != 0) {
-                target = *(u8 **)(camera + 0x3D0);
-                *(f32 *)(camera + 0x2A4) = (*(f32 *)(*(u8 **)(camera + 0x248) + 0x14) + *(f32 *)(target + 0x14)) * 0.5f;
-                *(f32 *)(camera + 0x2A8) = (*(f32 *)(*(u8 **)(camera + 0x248) + 0x18) + *(f32 *)(target + 0x18)) * 0.5f;
-                *(f32 *)(camera + 0x2AC) = (*(f32 *)(*(u8 **)(camera + 0x248) + 0x1C) + *(f32 *)(target + 0x1C)) * 0.5f;
+        if (camera->secondActorIndex != 0) {
+            if (camera->snapUpdates != 0) {
+                target = camera->actor;
+                camera->focus.x = (target->x_position + camera->secondActor->x_position) * 0.5f;
+                camera->focus.y = (target->y_position + camera->secondActor->y_position) * 0.5f;
+                camera->focus.z = (target->z_position + camera->secondActor->z_position) * 0.5f;
             } else {
-                target = *(u8 **)(camera + 0x3D0);
-                *(f32 *)(camera + 0x2A4) = ((*(f32 *)(target + 0x14) + *(f32 *)(*(u8 **)(camera + 0x248) + 0x14)) * 0.5f - *(f32 *)(camera + 0x2A4)) * *(f32 *)(camera + 0x670) + *(f32 *)(camera + 0x2A4);
-                *(f32 *)(camera + 0x2A8) = (*(f32 *)(*(u8 **)(camera + 0x248) + 0x18) + *(f32 *)(target + 0x18)) * 0.5f;
-                *(f32 *)(camera + 0x2AC) = ((*(f32 *)(target + 0x1C) + *(f32 *)(*(u8 **)(camera + 0x248) + 0x1C)) * 0.5f - *(f32 *)(camera + 0x2AC)) * *(f32 *)(camera + 0x670) + *(f32 *)(camera + 0x2AC);
+                target = camera->actor;
+                camera->focus.x = camera->focus.x + ((target->x_position + camera->secondActor->x_position) * 0.5f - camera->focus.x) * camera->focusFollowFraction;
+                camera->focus.y = (target->y_position + camera->secondActor->y_position) * 0.5f;
+                camera->focus.z = camera->focus.z + ((target->z_position + camera->secondActor->z_position) * 0.5f - camera->focus.z) * camera->focusFollowFraction;
             }
         } else {
-            if (camera[0x23C] != 0) {
-                target = *(u8 **)(camera + 0x3D0);
-                *(f32 *)(camera + 0x2A4) = *(f32 *)(target + 0x14);
-                *(f32 *)(camera + 0x2AC) = *(f32 *)(target + 0x1C);
+            if (camera->snapUpdates != 0) {
+                target = camera->actor;
+                camera->focus.x = target->x_position;
+                camera->focus.z = target->z_position;
             } else {
-                target = *(u8 **)(camera + 0x3D0);
-                *(f32 *)(camera + 0x2A4) = (*(f32 *)(target + 0x14) - *(f32 *)(camera + 0x2A4)) * *(f32 *)(camera + 0x670) + *(f32 *)(camera + 0x2A4);
-                *(f32 *)(camera + 0x2AC) = (*(f32 *)(target + 0x1C) - *(f32 *)(camera + 0x2AC)) * *(f32 *)(camera + 0x670) + *(f32 *)(camera + 0x2AC);
+                target = camera->actor;
+                camera->focus.x = camera->focus.x + (target->x_position - camera->focus.x) * camera->focusFollowFraction;
+                camera->focus.z = camera->focus.z + (target->z_position - camera->focus.z) * camera->focusFollowFraction;
             }
-            *(f32 *)(camera + 0x2A8) = *(f32 *)(target + 0x18);
+            camera->focus.y = target->y_position;
         }
-        if (*(f32 *)(camera + 0x994) != 0 || *(f32 *)(camera + 0x99C) != 0) {
-            if (camera[0x23C] != 0) {
-                *(f32 *)(camera + 0x994) = *(f32 *)(camera + 0x99C);
-                *(f32 *)(camera + 0x998) = 0.0f;
+        if (camera->focusSideOffset != 0 || camera->targetFocusSideOffset != 0) {
+            if (camera->snapUpdates != 0) {
+                camera->focusSideOffset = camera->targetFocusSideOffset;
+                camera->focusSideOffsetVelocity = 0.0f;
             } else {
-                func_150495B0((f32 *)(camera + 0x994), *(f32 *)(camera + 0x99C), (f32 *)(camera + 0x998),
-                    4.0f, 6.0f, *(f32 *)(camera + 0x7B4));
+                func_150495B0(&camera->focusSideOffset, camera->targetFocusSideOffset, &camera->focusSideOffsetVelocity,
+                    4.0f, 6.0f, camera->timeStep);
             }
-            offset_x = *(f32 *)(camera + 0x994) * func_15047D60(*(f32 *)(camera + 0x39C) - 1.5707964f);
-            offset_z = *(f32 *)(camera + 0x994) * func_15047C00(*(f32 *)(camera + 0x39C) - 1.5707964f);
-            *(f32 *)(camera + 0x2A4) += offset_x;
-            *(f32 *)(camera + 0x2AC) += offset_z;
+            offset_x = camera->focusSideOffset * func_15047D60(camera->yawRadians - 1.5707964f);
+            offset_z = camera->focusSideOffset * func_15047C00(camera->yawRadians - 1.5707964f);
+            camera->focus.x += offset_x;
+            camera->focus.z += offset_z;
         }
-        *(f32 *)(camera + 0x2BC) = *(f32 *)(camera + 0x2A4);
-        *(f32 *)(camera + 0x2C4) = *(f32 *)(camera + 0x2AC);
+        camera->lookAt.x = camera->focus.x;
+        camera->lookAt.z = camera->focus.z;
         func_15125594(camera);
     }
 }
 f32 func_15047C00(f32);                             /* extern */
 f32 func_15047D60(f32);                             /* extern */
 
-void func_15124AB4(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x668) = (f32) -func_15047D60(*(f32 *)((u8 *)arg0 + 0x398));
-    *(f32 *)((u8 *)arg0 + 0x66C) = func_15047C00(*(f32 *)((u8 *)arg0 + 0x398));
-    *(f32 *)((u8 *)arg0 + 0x664) = (f32) (*(f32 *)((u8 *)arg0 + 0x66C) * func_15047D60(*(f32 *)((u8 *)arg0 + 0x39C)));
-    *(f32 *)((u8 *)arg0 + 0x66C) = (f32) (*(f32 *)((u8 *)arg0 + 0x66C) * func_15047C00(*(f32 *)((u8 *)arg0 + 0x39C)));
+void func_15124AB4(struct108 *arg0) {
+    arg0->unk668 = -func_15047D60(arg0->pitchRadians);
+    arg0->unk66C = func_15047C00(arg0->pitchRadians);
+    arg0->unk664 = arg0->unk66C * func_15047D60(arg0->yawRadians);
+    arg0->unk66C = arg0->unk66C * func_15047C00(arg0->yawRadians);
 }
 
 
-void func_15124B18(u8 *arg0) {
+void func_15124B18(struct108 *arg0) {
     s32 temp_t8;
 
-    if (*(s16 *)(arg0 + 0x1B4) == 0) {
-        *(s16 *)(arg0 + 0x1B4) = 4;
+    if (arg0->distancePreset == 0) {
+        arg0->distancePreset = 4;
     }
-    temp_t8 = *(s32 *)(arg0 + 0x2C) & 0x80;
+    temp_t8 = arg0->movementMode & 0x80;
     if ((temp_t8 != 0) &&
-        (**(u16 **)(arg0 + 0x36C) & 0x10)) {
-        *(f32 *)(arg0 + 0x348) = 40.0f;
-        *(f32 *)(arg0 + 0x34C) = 40.0f;
-        *(f32 *)(arg0 + 0x374) = 150.0f;
+        (arg0->controller->button & 0x10)) {
+        arg0->targetHeight = 40.0f;
+        arg0->defaultHeight = 40.0f;
+        arg0->targetDistance = 150.0f;
         return;
     }
     if (temp_t8 != 0) {
-        *(f32 *)(arg0 + 0x348) =
-            *(f32 *)(arg0 + 0x2FC) - *(f32 *)(arg0 + 0x354);
+        arg0->targetHeight =
+            arg0->position.y - arg0->baseY;
         return;
     }
     if ((temp_t8 != 0) &&
-        ((*(u8 **)(arg0 + 0x3D0))[0x102] == 0) &&
+        (arg0->actor->unk102 == 0) &&
         (D_800BE9F0 != 0x17)) {
-        *(f32 *)(arg0 + 0x348) = 40.0f;
-        *(f32 *)(arg0 + 0x34C) = 40.0f;
-        *(f32 *)(arg0 + 0x374) = 150.0f;
+        arg0->targetHeight = 40.0f;
+        arg0->defaultHeight = 40.0f;
+        arg0->targetDistance = 150.0f;
         return;
     }
-    if ((*(u8 **)(arg0 + 0x3D0))[0x102] != 0) {
-        *(f32 *)(arg0 + 0x348) = 40.0f;
-        *(f32 *)(arg0 + 0x34C) = 40.0f;
-        *(f32 *)(arg0 + 0x374) = 194.0f;
+    if (arg0->actor->unk102 != 0) {
+        arg0->targetHeight = 40.0f;
+        arg0->defaultHeight = 40.0f;
+        arg0->targetDistance = 194.0f;
         return;
     }
-    *(f32 *)(arg0 + 0x374) = D_800A34B0[*(s16 *)(arg0 + 0x1B4)][0];
-    *(f32 *)(arg0 + 0x348) = D_800A34B0[*(s16 *)(arg0 + 0x1B4)][1];
-    *(f32 *)(arg0 + 0x34C) = *(f32 *)(arg0 + 0x348);
+    arg0->targetDistance = D_800A34B0[arg0->distancePreset][0];
+    arg0->targetHeight = D_800A34B0[arg0->distancePreset][1];
+    arg0->defaultHeight = arg0->targetHeight;
 }
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 void func_1507E1D0(void *, f32 *, f32 *, f32 *);
 
-void func_15124C38(void *arg0, f32 *arg1) {
+void func_15124C38(struct108 *arg0, f32 *arg1) {
     f32 target;
     f32 factor;
     f32 height;
 
-    if ((*(u16 *)((u8 *)arg0 + 0x7F4) == 0) || (arg1 != 0)) {
-        if ((*(u8 **)((u8 *)arg0 + 0x3D4)) != NULL) {
-            if (((*(u8 **)((u8 *)arg0 + 0x3D4))[0x4E] & 0xF) == 1) {
-                if (*(s32 *)((u8 *)arg0 + 0x2C) & 0x100) {
-                    height = *(s16 *)((*(u8 **)((u8 *)arg0 + 0x3D4)) + 0x114) * 0.65f;
+    if ((arg0->blend.stage == 0) || (arg1 != 0)) {
+        if (arg0->unk3D4 != NULL) {
+            if ((arg0->unk3D4->unk4E & 0xF) == 1) {
+                if (arg0->movementMode & 0x100) {
+                    height = arg0->unk3D4->height * 0.65f;
                 } else {
-                    height = *(s16 *)((*(u8 **)((u8 *)arg0 + 0x3D4)) + 0x114) * 0.55f;
+                    height = arg0->unk3D4->height * 0.55f;
                 }
-            } else if (*(s32 *)((u8 *)arg0 + 0x2C) & 0x100) {
-                if (*((u8 *)arg0 + 0x23E) == 0) {
-                    if (*(f32 *)((u8 *)arg0 + 0x77C) < -15.0f) {
-                        height = *(s16 *)((*(u8 **)((u8 *)arg0 + 0x3D4)) + 0x114) * 0.9f + *(s16 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0xCC);
+            } else if (arg0->movementMode & 0x100) {
+                if (arg0->unk23E == 0) {
+                    if (arg0->unk_77C < -15.0f) {
+                        height = arg0->actor->rootOffsetY + arg0->unk3D4->height * 0.9f;
                     } else {
-                        height = *(s16 *)((*(u8 **)((u8 *)arg0 + 0x3D4)) + 0x114) * 0.75f + *(s16 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0xCC);
+                        height = arg0->actor->rootOffsetY + arg0->unk3D4->height * 0.75f;
                     }
                 } else {
-                    height = *(s16 *)((*(u8 **)((u8 *)arg0 + 0x3D4)) + 0x114) * 0.85f + *(s16 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0xCC);
+                    height = arg0->actor->rootOffsetY + arg0->unk3D4->height * 0.85f;
                 }
-            } else if ((*((u8 *)arg0 + 0x23C) == 0) && (*((u8 *)arg0 + 0x600) != 0)) {
-                height = (f32)*(s16 *)((*(u8 **)((u8 *)arg0 + 0x3D4)) + 0x114) + *(s16 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0xCC);
+            } else if ((arg0->snapUpdates == 0) && (arg0->distanceBlocked != 0)) {
+                height = arg0->actor->rootOffsetY + (f32)arg0->unk3D4->height;
             } else {
-                height = *(s16 *)((*(u8 **)((u8 *)arg0 + 0x3D4)) + 0x114) * 0.75f + *(s16 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0xCC);
+                height = arg0->actor->rootOffsetY + arg0->unk3D4->height * 0.75f;
             }
-            if (*(s32 *)((u8 *)arg0 + 0x5F0) & 0x100) {
+            if (arg0->unk5F0 & 0x100) {
                 height += 50.0f;
-            } else if (*(s32 *)((u8 *)arg0 + 0x5F0) & 0x200) {
+            } else if (arg0->unk5F0 & 0x200) {
                 height += 150.0f;
-            } else if (*(s32 *)((u8 *)arg0 + 0x5F0) & 0x800) {
+            } else if (arg0->unk5F0 & 0x800) {
                 height = 135.0f;
             }
         } else {
@@ -831,130 +828,129 @@ void func_15124C38(void *arg0, f32 *arg1) {
             s16 sp50;
             s16 sp4E;
 
-            func_1507C3E0(*(void **)((u8 *)arg0 + 0x3D0), &sp52, &sp50, &sp4E);
+            func_1507C3E0(arg0->actor, &sp52, &sp50, &sp4E);
             height = sp52;
         }
-        if ((*(u8 **)((u8 *)arg0 + 0x3D4))[0x120] != 0) {
+        if (arg0->unk3D4->deathStage != 0) {
             f32 sp48;
             f32 sp44;
             f32 sp40;
 
-            func_1507E1D0(*(void **)((u8 *)arg0 + 0x3D0), &sp40, &sp44, &sp48);
-            func_150495B0((f32 *)((u8 *)arg0 + 0x2C0), sp44, (f32 *)((u8 *)arg0 + 0x2A0), 4.0f, 8.0f,
-                          *(f32 *)((u8 *)arg0 + 0x7B4));
+            func_1507E1D0(arg0->actor, &sp40, &sp44, &sp48);
+            func_150495B0(&arg0->lookAt.y, sp44, &arg0->lookAtVelocityY, 4.0f, 8.0f,
+                          arg0->timeStep);
             return;
         }
         {
             f32 speed;
             f32 limit;
 
-            if (((*((u8 *)arg0 + 0x23E) == 0xC) || (*((u8 *)arg0 + 0x23E) == 9) || (*((u8 *)arg0 + 0x23E) == 0x38) ||
-                 (*((u8 *)arg0 + 0x23E) == 0x39) || (*((u8 *)arg0 + 0x23E) == 0x37) || (*((u8 *)arg0 + 0x23E) == 0x3B) ||
-                 (*((u8 *)arg0 + 0x23E) == 0x12) || (*((u8 *)arg0 + 0x23E) == 0x15) || (*((u8 *)arg0 + 0x23E) == 0x26) ||
-                 (*((u8 *)arg0 + 0x23E) == 0x3A)) &&
-                (*(s32 *)((u8 *)arg0 + 0x2C) & 0x100)) {
+            if (((arg0->unk23E == 0xC) || (arg0->unk23E == 9) || (arg0->unk23E == 0x38) ||
+                 (arg0->unk23E == 0x39) || (arg0->unk23E == 0x37) || (arg0->unk23E == 0x3B) ||
+                 (arg0->unk23E == 0x12) || (arg0->unk23E == 0x15) || (arg0->unk23E == 0x26) ||
+                 (arg0->unk23E == 0x3A)) &&
+                (arg0->movementMode & 0x100)) {
                 height += 30.0f;
             }
-            if ((*(s32 *)((u8 *)arg0 + 0x2C) & 0x80) || (func_15125490(arg0) != 0)) {
-                target = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0x18) + height * 0.25f;
-            } else if (*(s32 *)((u8 *)arg0 + 0x84) & 0x20000000) {
-                target = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0x180) + height;
-            } else if ((D_800C3671 != 0) || ((*(u8 **)((u8 *)arg0 + 0x3D0))[0x137] != 0) ||
-                       (*(u16 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0x84) == 0x194) ||
-                       ((*(u8 **)((u8 *)arg0 + 0x3D0))[0xAD] == 1)) {
-                target = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0x18) + height;
-            } else if ((-10000.0f == *(f32 *)((u8 *)arg0 + 0x360)) && !(*(s32 *)((u8 *)arg0 + 0x84) & 0x20000000) &&
-                       !(*(s32 *)((u8 *)arg0 + 0x84) & 0x200000) &&
-                       (*(f32 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0x28) < 170.0f) &&
-                       (300.0f < *(f32 *)((u8 *)arg0 + 0x370))) {
-                target = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0x180) + height;
+            if ((arg0->movementMode & 0x80) || (func_15125490(arg0) != 0)) {
+                target = arg0->actor->y_position + height * 0.25f;
+            } else if (arg0->unk84 & 0x20000000) {
+                target = arg0->actor->groundY + height;
+            } else if ((D_800C3671 != 0) || (arg0->actor->unk137 != 0) ||
+                       (arg0->actor->animationId.uh == 0x194) ||
+                       (arg0->actor->in_water == 1)) {
+                target = arg0->actor->y_position + height;
+            } else if ((-10000.0f == arg0->waterY) && !(arg0->unk84 & 0x20000000) &&
+                       !(arg0->unk84 & 0x200000) &&
+                       (arg0->actor->heightAboveGround < 170.0f) &&
+                       (300.0f < arg0->distance)) {
+                target = arg0->actor->groundY + height;
             } else {
-                factor = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0x28) * 0.0033333334f;
+                factor = arg0->actor->heightAboveGround * 0.0033333334f;
                 factor = (factor < 0.0f) ? 0.0f : ((1.0f < factor) ? 1.0f : factor);
-                target = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0x28) * factor +
-                         *(f32 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0x180) + height;
+                target = arg0->actor->groundY + arg0->actor->heightAboveGround * factor + height;
             }
-            if ((*(u8 **)((u8 *)arg0 + 0x3D0))[0x102] != 0) {
-                if (*(f32 *)((u8 *)arg0 + 0x370) < 100.0f) {
-                    if (*(f32 *)((u8 *)arg0 + 0x2FC) < *(f32 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0x18)) {
-                        target = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0x18) - 10.0f;
+            if (arg0->actor->unk102 != 0) {
+                if (arg0->distance < 100.0f) {
+                    if (arg0->position.y < arg0->actor->y_position) {
+                        target = arg0->actor->y_position - 10.0f;
                     } else {
-                        target = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0x18) + 10.0f;
+                        target = arg0->actor->y_position + 10.0f;
                     }
                 } else {
-                    target = *(f32 *)(*(u8 **)((u8 *)arg0 + 0x3D0) + 0x18);
+                    target = arg0->actor->y_position;
                 }
             }
             if (arg1 != 0) {
                 *arg1 = target;
                 return;
             }
-            if (*((u8 *)arg0 + 0x23C) != 0) {
-                *(f32 *)((u8 *)arg0 + 0x2C0) = target;
-                *(f32 *)((u8 *)arg0 + 0x2A0) = 0.0f;
+            if (arg0->snapUpdates != 0) {
+                arg0->lookAt.y = target;
+                arg0->lookAtVelocityY = 0.0f;
                 return;
             }
-            if (*(s32 *)((u8 *)arg0 + 0x5F0) & 0x80) {
+            if (arg0->unk5F0 & 0x80) {
                 speed = 5.0f;
                 limit = 8.0f;
-            } else if (*(s32 *)((u8 *)arg0 + 0x2C) & 0x100) {
+            } else if (arg0->movementMode & 0x100) {
                 speed = 5.0f;
                 limit = 9.0f;
-            } else if ((*(u8 **)((u8 *)arg0 + 0x3D0))[0x102] != 0) {
+            } else if (arg0->actor->unk102 != 0) {
                 speed = 7.0f;
                 limit = 9.0f;
             } else {
                 speed = 4.0f;
                 limit = 8.0f;
             }
-            if ((*(s32 *)((u8 *)arg0 + 0x84) & 0x200000) && (target < *(f32 *)((u8 *)arg0 + 0x2CC))) {
+            if ((arg0->unk84 & 0x200000) && (target < arg0->previousLookAt.y)) {
                 speed += speed;
                 limit += limit;
             }
-            func_150495B0((f32 *)((u8 *)arg0 + 0x2C0), target, (f32 *)((u8 *)arg0 + 0x2A0), speed, limit,
-                          *(f32 *)((u8 *)arg0 + 0x7B4));
+            func_150495B0(&arg0->lookAt.y, target, &arg0->lookAtVelocityY, speed, limit,
+                          arg0->timeStep);
         }
     }
 }
 
 f32 func_150484A0(f32, f32);                        /* extern */
 
-void func_1512523C(void *arg0) {
+void func_1512523C(struct108 *arg0) {
     f32 temp_fa0;
     f32 temp_fv0;
     f32 temp_fv1;
     f32 temp_fv1_2;
     f32 var_fa1;
 
-    temp_fv1 = *(f32 *)((u8 *)arg0 + 0x2BC) - *(f32 *)((u8 *)arg0 + 0x2F8);
-    temp_fa0 = *(f32 *)((u8 *)arg0 + 0x2C4) - *(f32 *)((u8 *)arg0 + 0x300);
+    temp_fv1 = arg0->lookAt.x - arg0->position.x;
+    temp_fa0 = arg0->lookAt.z - arg0->position.z;
     temp_fv0 = sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0));
     if (temp_fv0 < 0.0f) {
         var_fa1 = -temp_fv0;
     } else {
         var_fa1 = temp_fv0;
     }
-    temp_fv1_2 = func_150484A0(*(f32 *)((u8 *)arg0 + 0x2FC) - *(f32 *)((u8 *)arg0 + 0x2C0), var_fa1) * 57.295776f;
-    *(f32 *)((u8 *)arg0 + 0x388) = temp_fv1_2;
+    temp_fv1_2 = func_150484A0(arg0->position.y - arg0->lookAt.y, var_fa1) * 57.295776f;
+    arg0->pitch = temp_fv1_2;
     if (temp_fv1_2 > 180.0f) {
-        *(f32 *)((u8 *)arg0 + 0x388) = (f32) (*(f32 *)((u8 *)arg0 + 0x388) - 360.0f);
+        arg0->pitch = arg0->pitch - 360.0f;
     }
-    *(f32 *)((u8 *)arg0 + 0x388) = (f32) -*(f32 *)((u8 *)arg0 + 0x388);
-    *(f32 *)((u8 *)arg0 + 0x388) = (f32) (*(f32 *)((u8 *)arg0 + 0x388) - *(f32 *)((u8 *)arg0 + 0x3A8));
-    *(f32 *)((u8 *)arg0 + 0x388) = (f32) (*(f32 *)((u8 *)arg0 + 0x38C) + *(f32 *)((u8 *)arg0 + 0x388));
-    *(f32 *)((u8 *)arg0 + 0x398) = (f32) (*(f32 *)((u8 *)arg0 + 0x388) * 0.017453292f);
+    arg0->pitch = -arg0->pitch;
+    arg0->pitch = arg0->pitch - arg0->pitchOffset;
+    arg0->pitch = arg0->pitch + arg0->unk38C;
+    arg0->pitchRadians = arg0->pitch * 0.017453292f;
 }
 
-void func_15125330(void *arg0) {
+void func_15125330(struct108 *arg0) {
     f32 vector[3];
     f32 temp_fv0;
 
-    vector[0] = *(f32 *)((u8 *)arg0 + 0x2BC) - *(f32 *)((u8 *)arg0 + 0x2F8);
+    vector[0] = arg0->lookAt.x - arg0->position.x;
     vector[1] = 0.0f;
-    vector[2] = *(f32 *)((u8 *)arg0 + 0x2C4) - *(f32 *)((u8 *)arg0 + 0x300);
+    vector[2] = arg0->lookAt.z - arg0->position.z;
     temp_fv0 = func_15048FC8(vector);
-    *(f32 *)((u8 *)arg0 + 0x37C) = temp_fv0;
-    *(f32 *)((u8 *)arg0 + 0x39C) = (f32) (temp_fv0 * 0.017453292f);
+    arg0->yaw = temp_fv0;
+    arg0->yawRadians = temp_fv0 * 0.017453292f;
 }
 void func_15125394(struct108 *arg0) {
     s32 var_v0;
@@ -971,33 +967,33 @@ void func_15125394(struct108 *arg0) {
     }
     arg0->movementModeIndex = var_v0;
 }
-void func_15124AB4(void *);
-void func_1512523C(void *);
-void func_15125330(void *);
+void func_15124AB4(struct108 *);
+void func_1512523C(struct108 *);
+void func_15125330(struct108 *);
 void func_15127EB8(struct108 *);
 void func_1512C490(void *);
 
-s32 func_151253CC(u8 *arg0) {
+s32 func_151253CC(struct108 *arg0) {
     f32 value;
     f32 scale;
 
-    if (*(s32 *)(arg0 + 0x2C) & 0x40000) {
-        *(s32 *)(arg0 + 0x84) &= ~0x4F;
-        *(s32 *)(arg0 + 0x84) |= 0x2680;
+    if (arg0->movementMode & 0x40000) {
+        arg0->unk84 &= ~0x4F;
+        arg0->unk84 |= 0x2680;
         value = 0.0f;
-        *(f32 *)(arg0 + 0x3A8) = value;
-        *(f32 *)(arg0 + 0x5E8) = value;
-        *(f32 *)(arg0 + 0x38C) = value;
+        arg0->pitchOffset = value;
+        arg0->yawOffset = value;
+        arg0->unk38C = value;
         func_15125330(arg0);
         func_1512523C(arg0);
         scale = 0.017453292f;
-        value = *(f32 *)(arg0 + 0x37C);
-        *(f32 *)(arg0 + 0x380) = value;
-        *(f32 *)(arg0 + 0x3A0) = value * scale;
-        *(f32 *)(arg0 + 0x398) = *(f32 *)(arg0 + 0x388) * scale;
+        value = arg0->yaw;
+        arg0->viewYaw = value;
+        arg0->viewYawRadians = value * scale;
+        arg0->pitchRadians = arg0->pitch * scale;
         func_15124AB4(arg0);
-        if ((*(u8 **)(arg0 + 0x3D4))[0x197] != 0) {
-            func_15127EB8((struct108 *)arg0);
+        if (arg0->unk3D4->firstPersonView != 0) {
+            func_15127EB8(arg0);
         }
         func_1512C490(arg0);
         return 1;
@@ -1055,19 +1051,19 @@ void func_151254F4(struct108 *arg0, s32 arg1) {
     arg0->focusFollowFraction = 0.0f;
 }
 
-void func_15125594(void *arg0) {
+void func_15125594(struct108 *arg0) {
     f32 temp_fv0;
     f32 temp_fv1;
 
     func_1512523C(arg0);
     func_15125330(arg0);
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x37C);
-    temp_fv1 = *(f32 *)((u8 *)arg0 + 0x5E8);
-    *(f32 *)((u8 *)arg0 + 0x380) = (f32) (temp_fv0 - temp_fv1);
+    temp_fv0 = arg0->yaw;
+    temp_fv1 = arg0->yawOffset;
+    arg0->viewYaw = temp_fv0 - temp_fv1;
     if (temp_fv0 < temp_fv1) {
-        *(f32 *)((u8 *)arg0 + 0x380) = (f32) (*(f32 *)((u8 *)arg0 + 0x380) + 360.0f);
+        arg0->viewYaw = arg0->viewYaw + 360.0f;
     }
-    *(f32 *)((u8 *)arg0 + 0x3A0) = (f32) (*(f32 *)((u8 *)arg0 + 0x380) * 0.017453292f);
+    arg0->viewYawRadians = arg0->viewYaw * 0.017453292f;
     func_15124AB4(arg0);
 }
 void func_15125608(f32 *arg0) {
@@ -1100,17 +1096,17 @@ void func_15125628(void) {
     }
 }
 
-void func_15125690(void *arg0, s32 arg1) {
+void func_15125690(struct108 *arg0, s32 arg1) {
     u8 *temp_v0;
 
-    temp_v0 = &D_800DBFF4[*(u8 *)((u8 *)arg0 + 0x23D)];
+    temp_v0 = &D_800DBFF4[arg0->viewIndex];
     if ((s32) *temp_v0 < arg1) {
         *temp_v0 = (u8) arg1;
     }
 }
 void func_1508EF80(f32 *, f32 *, f32, f32 *);
 
-void func_151256BC(u8 *arg0) {
+void func_151256BC(struct108 *arg0) {
     f32 bound;
     f32 factor;
     f32 first_scale;
@@ -1120,35 +1116,35 @@ void func_151256BC(u8 *arg0) {
     f32 *first;
     f32 *second;
 
-    flags = *(s32 *)(arg0 + 0x2C);
-    if ((flags & 0x80000) || ((*(s32 *)(arg0 + 0x5F0) & 8) && !(flags & 0x40000))) {
+    flags = arg0->movementMode;
+    if ((flags & 0x80000) || ((arg0->unk5F0 & 8) && !(flags & 0x40000))) {
         random_bits = func_150ADA20() % 3U;
         bound = 6.2831855f;
-        *(f32 *)(arg0 + 0x29C) += ((f32)random_bits + (f32)random_bits) * 0.017453292f * D_800BE9A4;
-        while (bound < *(f32 *)(arg0 + 0x29C)) {
-            *(f32 *)(arg0 + 0x29C) -= bound;
+        arg0->swayPhase += ((f32)random_bits + (f32)random_bits) * 0.017453292f * D_800BE9A4;
+        while (bound < arg0->swayPhase) {
+            arg0->swayPhase -= bound;
         }
-        *(f32 *)(arg0 + 0x5EC) += ((func_15047D60(*(f32 *)(arg0 + 0x29C)) * 4.0f - *(f32 *)(arg0 + 0x5EC)) * 0.04f);
-        factor = *(f32 *)(arg0 + 0x5EC) * 0.05f;
-        if (*(s32 *)(arg0 + 0x2C) & 0x80000) {
+        arg0->roll += ((func_15047D60(arg0->swayPhase) * 4.0f - arg0->roll) * 0.04f);
+        factor = arg0->roll * 0.05f;
+        if (arg0->movementMode & 0x80000) {
             first_scale = 4.0f;
             second_scale = 4.0f;
         } else {
             first_scale = 1.0f;
             second_scale = 20.0f;
         }
-        first = (f32 *)(arg0 + 0x2F8);
-        second = (f32 *)(arg0 + 0x2BC);
+        first = &arg0->position.x;
+        second = &arg0->lookAt.x;
         func_1508EF80(first, second, factor * first_scale, first);
         func_1508EF80(second, first, factor * second_scale, second);
         return;
     }
-    if ((*(f32 *)(arg0 + 0x29C)) != 0.0f) {
-        *(f32 *)(arg0 + 0x29C) = (*(f32 *)(arg0 + 0x29C)) - (*(f32 *)(arg0 + 0x29C)) * 0.08f;
-        first = (f32 *)(arg0 + 0x2F8);
-        second = (f32 *)(arg0 + 0x2BC);
-        *(f32 *)(arg0 + 0x5EC) += ((func_15047D60(*(f32 *)(arg0 + 0x29C)) * 4.0f - *(f32 *)(arg0 + 0x5EC)) * 0.04f);
-        factor = *(f32 *)(arg0 + 0x5EC) * 0.05f;
+    if (arg0->swayPhase != 0.0f) {
+        arg0->swayPhase = arg0->swayPhase - arg0->swayPhase * 0.08f;
+        first = &arg0->position.x;
+        second = &arg0->lookAt.x;
+        arg0->roll += ((func_15047D60(arg0->swayPhase) * 4.0f - arg0->roll) * 0.04f);
+        factor = arg0->roll * 0.05f;
         func_1508EF80(first, second, factor, first);
         func_1508EF80(second, first, factor * 20.0f, second);
     }
@@ -1157,12 +1153,12 @@ void func_151256BC(u8 *arg0) {
 void func_15125924(struct108 *arg0) {
     s32 type;
     s32 value;
-    u8 *target;
+    struct126 *target;
 
-    target = (u8 *)arg0->unk3D4;
+    target = arg0->unk3D4;
     if (target != 0) {
-        type = target[0x4E];
-        value = (s32)*(f32 *)(target + 0x1C);
+        type = target->unk4E;
+        value = (s32)target->unk_1C;
     } else {
         value = 0;
         type = 0;
@@ -1174,7 +1170,7 @@ void func_15125924(struct108 *arg0) {
             (type == 0) && (value == 0)) {
             if ((func_15123934(arg0, 0x80, 1, 1, 0xD) != 0) &&
                 (arg0->zoneCommandApplied == 0)) {
-                func_15124B18((u8 *)arg0);
+                func_15124B18(arg0);
                 arg0->unk5F0 |= 0x1000;
             }
         } else {
@@ -1341,30 +1337,30 @@ void func_15125DB4(struct108 *arg0) {
     }
 }
 void func_151220D0(void *);
-void func_151247C0(void *);
-void func_15124C38(void *, f32 *);
+void func_151247C0(struct108 *);
+void func_15124C38(struct108 *, f32 *);
 
-void func_15126138(u8 *arg0) {
-    u8 *target;
+void func_15126138(struct108 *arg0) {
+    struct127 *target;
 
     func_151247C0(arg0);
-    target = *(u8 **)(arg0 + 0x3D0);
-    if (((*(f32 *)(arg0 + 0x2B0) != *(f32 *)(target + 0x14)) ||
-         (*(f32 *)(arg0 + 0x2B4) != *(f32 *)(target + 0x18)) ||
-         (*(f32 *)(arg0 + 0x2B8) != *(f32 *)(target + 0x1C))) &&
-        (*(s32 *)(arg0 + 0x2C) & ~0x100)) {
-        *(s16 *)(arg0 + 0x298) = 1;
-        *(s16 *)(arg0 + 0x7E6) = 0x3C;
-        *(s8 *)(arg0 + 0x8ED) = 0;
+    target = arg0->actor;
+    if (((target->x_position != arg0->previousActorPosition.x) ||
+         (target->y_position != arg0->previousActorPosition.y) ||
+         (target->z_position != arg0->previousActorPosition.z)) &&
+        (arg0->movementMode & ~0x100)) {
+        arg0->actorMoved = 1;
+        arg0->unk7E6 = 0x3C;
+        arg0->unk8ED = 0;
     } else {
-        *(s16 *)(arg0 + 0x298) = 0;
+        arg0->actorMoved = 0;
     }
-    if (*(s32 *)(arg0 + 0x84) & 0x200000) {
-        target = *(u8 **)(arg0 + 0x3D0);
-        if ((*(s32 *)target != 0x1E) &&
-            (target[0x102] == 0) &&
-            (**(u16 **)(arg0 + 0x36C) & 0xF) &&
-            !(*(s32 *)(arg0 + 0x2C) & 0x40)) {
+    if (arg0->unk84 & 0x200000) {
+        target = arg0->actor;
+        if ((target->interaction_state != 0x1E) &&
+            (target->unk102 == 0) &&
+            (arg0->controller->button & 0xF) &&
+            !(arg0->movementMode & 0x40)) {
             func_151220D0(arg0);
         }
     }
@@ -1373,7 +1369,7 @@ void func_15126138(u8 *arg0) {
 
 void func_15143134(const f32 *, f32 *, s32);
 
-void func_1512623C(u8 *arg0, u8 *arg1, s32 arg2, f32 *arg3, f32 *arg4,
+void func_1512623C(struct127 *arg0, struct126 *arg1, s32 arg2, f32 *arg3, f32 *arg4,
                    f32 *arg5, s32 arg6) {
     s32 saved_result;
     Vec3f input;
@@ -1382,7 +1378,7 @@ void func_1512623C(u8 *arg0, u8 *arg1, s32 arg2, f32 *arg3, f32 *arg4,
     s32 result;
 
     result = 1;
-    if (*(s32 *)(arg0 + 0x1D4) != 0) {
+    if (arg0->jointMatrices != 0) {
         result = 0;
         if (arg6 != 0) {
             mode = 3;
@@ -1398,7 +1394,7 @@ void func_1512623C(u8 *arg0, u8 *arg1, s32 arg2, f32 *arg3, f32 *arg4,
             result = 1;
         }
         if (result == 0) {
-            arg2 = *(s32 *)(arg0 + 0x1D4);
+            arg2 = (s32)arg0->jointMatrices;
             arg2 += mode << 6;
             func_15143134(&input.x, &output.x, (saved_result = result, arg2));
             result = saved_result;
@@ -1408,16 +1404,15 @@ void func_1512623C(u8 *arg0, u8 *arg1, s32 arg2, f32 *arg3, f32 *arg4,
         }
     }
     if (result != 0) {
-        *arg3 = *(f32 *)(arg0 + 0x14);
-        *arg4 = ((f32)*(s16 *)(arg1 + 0x114) * 0.75f) + *(f32 *)(arg0 + 0x18);
-        *arg5 = *(f32 *)(arg0 + 0x1C);
+        *arg3 = arg0->x_position;
+        *arg4 = arg0->y_position + ((f32)arg1->height * 0.75f);
+        *arg5 = arg0->z_position;
     }
 }
 void func_15048758(f32 *);
 void func_150627D4(void *);
 void func_1510B32C(s32, f32, f32, f32);
 void func_151C9BA0(struct108 *, s32);
-s32 func_15127520(u8 *, s32, s32, s32, s32, s32, u16 *);
 typedef struct CameraCameraSoundRecord {
     u8 unk_0[0x2];
     s16 unk_2;
@@ -1431,6 +1426,7 @@ typedef struct CameraCameraSoundRecord {
     u8 unk_20[0x4];
     u16 unk_24;
 } CameraCameraSoundRecord;
+s32 func_15127520(CameraCameraSoundRecord *, s32, s32, s32, s32, s32, u16 *);
 s32 func_151277B0(CameraCameraSoundRecord *, s32, s32, s32, s32, s32, u16 *);
 
 s32 func_15126378(struct108 *arg0) {
@@ -1498,7 +1494,7 @@ s32 func_15126378(struct108 *arg0) {
         state->firstPersonView = 2;
         func_151C9BA0(arg0, mode);
         // RULE-EXCEPTION: reload, the reference reloads arg0->unk3D4 (lw a1,0x3D4(s0)) at 0x15126668 and 0x15126BCC; state in both calls scores 10514
-        func_1512623C((u8 *)player, (u8 *)arg0->unk3D4, mode, &arg0->position.x, &arg0->position.y, &arg0->position.z,
+        func_1512623C(player, arg0->unk3D4, mode, &arg0->position.x, &arg0->position.y, &arg0->position.z,
                       arg0->unk5F0 & 0x10);
         arg0->lookAt.x = arg0->position.x + func_15047D60(radians) * 100.0f;
         // RULE-EXCEPTION: reload, the reference reloads arg0->unk3D4 (lw t8,0x3D4(s0)) at 0x151266B0; state here scores 1160
@@ -1560,7 +1556,7 @@ s32 func_15126378(struct108 *arg0) {
     }
     if (status == 2) {
         buttons = arg0->controller->button;
-        func_1512623C((u8 *)player, (u8 *)arg0->unk3D4, mode, &arg0->position.x, &arg0->position.y, &arg0->position.z,
+        func_1512623C(player, arg0->unk3D4, mode, &arg0->position.x, &arg0->position.y, &arg0->position.z,
                       arg0->unk5F0 & 0x10);
         ratio = arg0->fovOffsetX / min_zoom;
         ratio = (ratio < 0.0f) ? 0.0f : ((ratio > 1.0f) ? 1.0f : ratio);
@@ -1675,61 +1671,61 @@ u16 D_800894E0[][3] = {
     { 0x0620, 0x0621, 0x0622 },
 };
 
-s32 func_15127520(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, u16 *arg6) {
+s32 func_15127520(CameraCameraSoundRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, u16 *arg6) {
     u32 previous;
-    u8 *state;
+    struct108 *state;
     u32 index;
     s32 flags;
     s32 changed;
     f32 amount;
 
-    state = *(u8 **)(arg0 + 0x18);
-    index = *(u32 *)(arg0 + 0x1C) >> 31;
-    previous = *(u32 *)(arg0 + 0x1C) & 0xFFFFFF;
-    amount = *(f32 *)(state + 0x1A4) * -10000.0f;
+    state = arg0->unk_18;
+    index = arg0->unk_1C >> 31;
+    previous = arg0->unk_1C & 0xFFFFFF;
+    amount = state->targetFovOffsetX * -10000.0f;
     changed = 0;
     if (*arg6 == D_800894E0[index][2]) {
         *arg6 = 0;
     }
-    *(s16 *)(arg0 + 2) = (s32)*(f32 *)(*(u8 **)(state + 0x3D0) + 0x14);
-    *(s16 *)(arg0 + 4) = (s32)*(f32 *)(*(u8 **)(state + 0x3D0) + 0x18);
-    *(s16 *)(arg0 + 6) = (s32)*(f32 *)(*(u8 **)(state + 0x3D0) + 0x1C);
-    if ((*(u8 **)(state + 0x3D4))[0x197] == 2) {
+    arg0->unk_2 = (s32)state->actor->x_position;
+    arg0->unk_4 = (s32)state->actor->y_position;
+    arg0->unk_6 = (s32)state->actor->z_position;
+    if (state->unk3D4->firstPersonView == 2) {
         if (previous != (u32)amount) {
             changed = 1;
-            *(u32 *)(arg0 + 0x1C) = (index << 31) | (u32)amount;
+            arg0->unk_1C = (index << 31) | (u32)amount;
         }
         if (changed != 0) {
             if (*arg6 != D_800894E0[index][0]) {
-                if (*(u16 *)(arg0 + 0x24) != 0) {
-                    func_100111C8(*(u16 *)(arg0 + 0x24));
+                if (arg0->unk_24 != 0) {
+                    func_100111C8(arg0->unk_24);
                 }
-                *(u16 *)(arg0 + 0x24) = 0;
-                *(s32 *)(arg0 + 0x10) &= ~0x80;
+                arg0->unk_24 = 0;
+                arg0->unk_10 &= ~0x80;
                 *arg6 = D_800894E0[index][0];
             }
-            flags = *(s32 *)(arg0 + 0x10);
+            flags = arg0->unk_10;
         } else if (*arg6 == D_800894E0[index][0]) {
-            if (*(u16 *)(arg0 + 0x24) != 0) {
-                func_100111C8(*(u16 *)(arg0 + 0x24));
+            if (arg0->unk_24 != 0) {
+                func_100111C8(arg0->unk_24);
             }
-            *(u16 *)(arg0 + 0x24) = 0;
+            arg0->unk_24 = 0;
             *arg6 = D_800894E0[index][1];
             func_10010F30(D_800894E0[index][1], 0x4E20, 0x40, 0, 0);
-            *(s32 *)(arg0 + 0x10) &= ~0x80;
-            flags = *(s32 *)(arg0 + 0x10);
+            arg0->unk_10 &= ~0x80;
+            flags = arg0->unk_10;
         } else {
-            flags = *(s32 *)(arg0 + 0x10);
+            flags = arg0->unk_10;
             if (flags & 0x80) {
                 func_151CC290((s32)state);
                 func_10010F30(D_800894E0[index][2], 0x4E20, 0x40, 0, 0);
-                flags = *(s32 *)(arg0 + 0x10);
+                flags = arg0->unk_10;
             }
         }
     } else {
         return 1;
     }
-    *(s32 *)(arg0 + 0x10) = flags & ~0x80;
+    arg0->unk_10 = flags & ~0x80;
     return 0;
 }
 void func_100111C8(u16);
@@ -1926,8 +1922,8 @@ void func_15127FEC(struct108 *arg0, s32 arg1, f32 arg2) {
     func_1512A390();
 }
 f32 func_15048720(f32, f32, f32);
-void func_15124C38(void *, f32 *);
-void func_15125594(void *);
+void func_15124C38(struct108 *, f32 *);
+void func_15125594(struct108 *);
 void func_151287E0(void *, void *, void *);
 
 s32 func_15128030(struct108 *arg0) {
@@ -2075,55 +2071,54 @@ void func_151284C4(struct108 *arg0) {
         func_15128774(arg0, arg0->actor);
     }
 }
-s32 func_151253CC(u8 *);
+s32 func_151253CC(struct108 *);
 s32 func_15128030(struct108 *);
 void func_1512A360(void *);
-void func_151256BC(u8 *);
-void func_151236D0(u8 *);
+void func_151256BC(struct108 *);
+void func_151236D0(struct108 *);
 void func_1512E4B0(u8 *);
 void func_151219D0(u8 *);
 void func_1512D380(s32);
 s32 func_15126378(struct108 *);
 
-s32 func_15128540(u8 *arg0) {
+s32 func_15128540(struct108 *arg0) {
     s32 temp_v0;
 
     if (func_151253CC(arg0) != 0) {
         return 1;
     }
-    if (func_15128030((struct108 *)arg0) != 0) {
+    if (func_15128030(arg0) != 0) {
         return 0;
     }
-    temp_v0 = *(s32 *)(arg0 + 0x2C);
+    temp_v0 = arg0->movementMode;
     if (temp_v0 & 0x80000) {
         func_1512A360(arg0);
-        *(Vec3i *)(arg0 + 0x2BC) =
-            *(Vec3i *)(arg0 + 0x2A4);
+        arg0->lookAt = arg0->focus;
         func_151256BC(arg0);
         func_151236D0(arg0);
-        func_151284C4((struct108 *)arg0);
+        func_151284C4(arg0);
         return 1;
     }
     if (temp_v0 & 0x100000) {
-        func_1512E4B0(arg0);
+        func_1512E4B0((u8 *)arg0);
         func_151236D0(arg0);
-        func_151284C4((struct108 *)arg0);
+        func_151284C4(arg0);
         return 1;
     }
     if (temp_v0 & 0x200000) {
-        func_151219D0(arg0);
+        func_151219D0((u8 *)arg0);
         func_151236D0(arg0);
-        func_151284C4((struct108 *)arg0);
+        func_151284C4(arg0);
         return 1;
     }
     if (temp_v0 & 0x400000) {
         func_1512D380((s32)arg0);
         func_151236D0(arg0);
-        func_151284C4((struct108 *)arg0);
+        func_151284C4(arg0);
         return 1;
     }
-    if (func_15126378((struct108 *)arg0) != 0) {
-        func_151284C4((struct108 *)arg0);
+    if (func_15126378(arg0) != 0) {
+        func_151284C4(arg0);
         return 1;
     }
     return 0;
