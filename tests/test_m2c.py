@@ -4,7 +4,9 @@ import importlib.util
 import json
 import os
 import tempfile
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -129,6 +131,39 @@ class M2CHelperTests(unittest.TestCase):
                     m2c_helper.locate_function(
                         "us", "func_new", game_reference=True
                     )
+
+    def test_threads_can_write_the_reference_index_together(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temporary_root = Path(temporary_directory)
+            assembly_root = temporary_root / "reference" / "us" / "asm"
+            assembly_root.mkdir(parents=True)
+            symbols = {"func_new": ["main.s"]}
+            both_written = threading.Barrier(2, timeout=10)
+            replace = Path.replace
+
+            def replace_together(path: Path, target: Path) -> Path:
+                both_written.wait()
+                return replace(path, target)
+
+            with patch.object(m2c_helper, "ROOT", temporary_root), patch.object(
+                Path, "replace", replace_together
+            ), ThreadPoolExecutor(max_workers=2) as pool:
+                writes = [
+                    pool.submit(
+                        m2c_helper.write_reference_index,
+                        assembly_root,
+                        "us",
+                        symbols,
+                        game_reference=False,
+                    )
+                    for _ in range(2)
+                ]
+                for write in writes:
+                    write.result()
+
+            cache = temporary_root / "build" / "reference-index" / "main-us.json"
+            self.assertEqual([cache], list(cache.parent.iterdir()))
+            self.assertEqual(symbols, json.loads(cache.read_text(encoding="utf-8"))["symbols"])
 
     def test_extracts_only_requested_function(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:

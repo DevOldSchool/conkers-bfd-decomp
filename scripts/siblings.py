@@ -26,6 +26,7 @@ import json
 import os
 import re
 import sys
+import threading
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -153,7 +154,9 @@ def scan_reference(roots: list[tuple[str, Path]]) -> dict[int, dict[str, dict]]:
 def write_index(level: int, fingerprint: dict[str, int], functions: dict[str, dict]) -> None:
     path = index_path(level)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(f"{path.suffix}.tmp.{os.getpid()}")
+    # The process id alone is shared by the threads of one process, such as the report's build workers.
+    temporary = path.with_suffix(
+        f"{path.suffix}.tmp.{os.getpid()}.{threading.get_ident()}")
     temporary.write_text(json.dumps({
         "schema_version": SCHEMA_VERSION, "level": level,
         "assembly_roots_mtime_ns": fingerprint, "functions": functions,
