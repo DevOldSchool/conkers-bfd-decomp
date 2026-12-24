@@ -57,25 +57,6 @@ s32 func_151D71B0(s16 arg0, u8 arg1, u8 arg2, f32 arg3,
 void func_151D7830(struct TimedEffect *);
 void func_151D77C8();
 
-typedef struct Game204660ActorState {
-    s32 active;
-} Game204660ActorState;
-
-typedef struct Game204660Actor {
-    u8 pad0[0x1C];
-    s16 timer;
-    u16 flags;
-    u8 pad20[0x10];
-    s8 mode;
-    u8 pad31[0x67];
-    Game204660ActorState *state;
-} Game204660Actor;
-
-typedef struct Game204660ActorContext {
-    u8 pad0[0x28];
-    Game204660Actor *actor;
-} Game204660ActorContext;
-
 /* Whom a point follows; func_151D74B0 fills it in. */
 typedef struct Game204660FollowOwner {
     struct127 *actor;
@@ -86,7 +67,7 @@ typedef struct Game204660FollowOwner {
 } Game204660FollowOwner;
 
 typedef struct Game204660Follow {
-    TrailEffect *trail;     // from func_151D7830 while the point moves
+    TrailEffect *trail;     // from func_151D7830, while the point moves less than unk_14 a frame
     u8 callbackSet;         // row of D_8008FCA0
     u8 flags;               // 1: the position is valid
     u8 unk_06[2];
@@ -94,6 +75,14 @@ typedef struct Game204660Follow {
     f32 unk_14;
     Game204660FollowOwner owner;
 } Game204660Follow;
+
+typedef struct Game204660TrailState {
+    TimedEffect *owner;     // the Game204660Follow effect that made the trail
+    Vec3f previous;
+    f32 time;
+    f32 phase;
+    f32 angle;
+} Game204660TrailState;
 
 void func_151D7264(TimedEffect *arg0) {
     Game204660Follow *link;
@@ -119,17 +108,16 @@ void func_151D7264(TimedEffect *arg0) {
                     func_151D7830(arg0);
                 }
             } else {
-                func_151D77C8((Game204660ActorContext *)arg0);
+                func_151D77C8(arg0);
             }
         } else {
-            func_151D77C8((Game204660ActorContext *)arg0);
+            func_151D77C8(arg0);
         }
     } else {
-        func_151D77C8((Game204660ActorContext *)arg0);
+        func_151D77C8(arg0);
     }
 }
 
-/* The payload of what func_151D71B0 makes. The actor is what its callers add. */
 void func_151D73A8(void *arg0, s32 arg1, u8 arg2) {
     u8 *selector;
 
@@ -266,19 +254,19 @@ s32 func_151D779C(TimedEffect *arg0) {
     }
     return 1;
 }
-void func_151D77C8(Game204660ActorContext *arg0) {
-    Game204660ActorState *temp_v1;
-    Game204660Actor **temp_v0;
+void func_151D77C8(TimedEffect *arg0) {
+    Game204660TrailState *temp_v1;
+    TrailEffect **temp_v0;
 
-    temp_v0 = &arg0->actor;
+    temp_v0 = &((Game204660Follow *)(arg0 + 1))->trail;
     if (*temp_v0 != 0) {
-        temp_v1 = (*temp_v0)->state;
-        (*temp_v0)->mode = 0;
+        temp_v1 = (*temp_v0)->data;
+        (*temp_v0)->unk_30 = 0;
         (*temp_v0)->flags &= 0xFFFD;
         (*temp_v0)->flags |= 8;
         (*temp_v0)->flags |= 1;
         (*temp_v0)->timer = 0x14;
-        temp_v1->active = 0;
+        temp_v1->owner = 0;
         *temp_v0 = 0;
     }
 }
@@ -365,21 +353,6 @@ s32 func_151D792C(void *arg0) {
     }
     return 1;
 }
-typedef struct Game204660TrailOwner {
-    u8 unknown0[0x2D];
-    u8 flags;
-    u8 unknown2E[2];
-    Vec3f position;
-} Game204660TrailOwner;
-
-typedef struct Game204660TrailState {
-    Game204660TrailOwner *owner;
-    Vec3f previous;
-    f32 time;
-    f32 phase;
-    f32 angle;
-} Game204660TrailState;
-
 typedef struct Game204660TrailPoint {
     Vec3f position;
     f32 velocity;
@@ -409,7 +382,7 @@ s32 func_151D7A38(Game204660Trail *trail) {
     Game204660TrailState *state;
     Game204660TrailPoint *points;
     Vec3f endpoint;
-    Game204660TrailOwner *owner;
+    TimedEffect *owner;
     f32 phase;
     f32 reciprocal;
     f32 xDifference;
@@ -425,10 +398,10 @@ s32 func_151D7A38(Game204660Trail *trail) {
     state = trail->state;
     points = trail->points;
     owner = state->owner;
-    if (!(owner->flags & 1)) {
+    if (!(((Game204660Follow *)(owner + 1))->flags & 1)) {
         return 0;
     }
-    endpoint = owner->position;
+    endpoint = ((Game204660Follow *)(owner + 1))->position;
     trail->position = endpoint;
     state->phase += 0.25f * D_800BE9A4;
     phase = state->phase;

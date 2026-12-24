@@ -326,10 +326,10 @@ typedef struct {
     void *link;
     u8 active;
     u8 pad05[3];
-    s32 field08;
-    s32 field0C;
-    f32 field10;
-    f32 field14;
+    u32 angle;              // 1/256 turn in the top 16 bits
+    u32 angleSpeed;
+    f32 base;
+    f32 amplitude;
 } Game1D6E80SpawnLocals;
 
 typedef struct {
@@ -386,13 +386,13 @@ void *func_151AA48C(struct127 *arg0, ActorStateEffect *arg1) {
     desc.field30 = 1;
     desc.field38 = 1;
     desc.field39 = 0;
-    link.field08 = 0;
-    link.field0C = 0x11111;
+    link.angle = 0;
+    link.angleSpeed = 0x11111;
     desc.field14 = 8.0f;
     desc.field20 = 20.0f;
     desc.field34 = 0.5f;
-    link.field10 = 0.2f;
-    link.field14 = 0.3f;
+    link.base = 0.2f;
+    link.amplitude = 0.3f;
     result = func_15134DAC(&desc, 0x18);
     if (result != 0) {
         func_10022EC0(result + 1, &link, 0x18);
@@ -403,19 +403,11 @@ void *func_151AA48C(struct127 *arg0, ActorStateEffect *arg1) {
 s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_151EF610(void);
 
-typedef struct Game1D6E80Wave {
-    u8 unk_00[8];
-    u32 angle;              // 1/256 turn in the top 16 bits
-    u32 angleSpeed;
-    f32 base;
-    f32 amplitude;
-} Game1D6E80Wave;
-
 s32 func_151AA5A4(void *arg0) {
     register BloodSprayEffect *object;
 
     object = arg0;
-    ((Game1D6E80Wave *)(object + 1))->angle = 0;
+    ((Game1D6E80SpawnLocals *)(object + 1))->angle = 0;
     if (func_150ADA20() & 1) {
         func_10010F88(0xA, 0x55F0,
                       (s16)((func_151EF610() % 1200) - 0x258), 0, 0,
@@ -526,7 +518,7 @@ void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
 /* Call context: func_151423D8: unique active project prototype */
 
 f32 func_151AAA4C(u8 *arg0) {
-    Game1D6E80Wave *state = (Game1D6E80Wave *)((BloodSprayEffect *)arg0 + 1);
+    Game1D6E80SpawnLocals *state = (Game1D6E80SpawnLocals *)((BloodSprayEffect *)arg0 + 1);
     f32 result;
 
     result = state->base + (state->amplitude * func_151423D8((state->angle >> 16) - 0x40));
@@ -957,7 +949,7 @@ typedef struct Game1D6E80DropPayload {
     ActorStateEffect *state;
     u8 active;
     u8 unk_05;
-    s16 unk_06;
+    u16 sound;              // 0 for none
     f32 waterY;
 } Game1D6E80DropPayload;
 
@@ -1025,21 +1017,13 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
 s32 func_10010F30(s32, s32, s32, s32, s32);
 void func_100111C8(s32, void *);
 
-/* The payload of the drip that func_151AB2C4 makes. */
-typedef struct Game1D6E80Drip {
-    ActorStateEffect *owner;
-    u8 active;
-    u16 sound;
-    f32 unk_08;
-} Game1D6E80Drip;
-
 u8 func_151AB6B8(BloodDripEffect *arg0) {
     u8 result;
-    Game1D6E80Drip *state;
+    Game1D6E80DropPayload *state;
 
     result = 1;
-    state = (Game1D6E80Drip *)(arg0 + 1);
-    if ((((Game1D6E80Drip *)(arg0 + 1))->sound != 0) &&
+    state = (Game1D6E80DropPayload *)(arg0 + 1);
+    if ((((Game1D6E80DropPayload *)(arg0 + 1))->sound != 0) &&
         ((D_800DBFF0->unk5F0 & 1) == 0)) {
         func_100111C8(state->sound, arg0);
         state->sound = 0;
@@ -1058,12 +1042,12 @@ u8 func_151AB6B8(BloodDripEffect *arg0) {
 void func_100111C8(s32, void *);
 
 void func_151AB788(void *arg0) {
-    Game1D6E80Drip *state;
+    Game1D6E80DropPayload *state;
     Game1D6E80Slot *data;
 
-    state = (Game1D6E80Drip *)((BloodDripEffect *)arg0 + 1);
+    state = (Game1D6E80DropPayload *)((BloodDripEffect *)arg0 + 1);
     data = (Game1D6E80Slot *)((ActorStateEffect *)*(void **)state + 1);
-    if (((Game1D6E80Drip *)((BloodDripEffect *)arg0 + 1))->sound != 0) {
+    if (((Game1D6E80DropPayload *)((BloodDripEffect *)arg0 + 1))->sound != 0) {
         func_100111C8(state->sound, arg0);
     }
     data->effectB = 0;
@@ -1073,12 +1057,12 @@ void func_151AB788(void *arg0) {
 /* Call context: func_1513470C: unique active project prototype */
 
 void func_151AB7D8(void *arg0) {
-    Game1D6E80Drip *state;
+    Game1D6E80DropPayload *state;
     Game1D6E80Slot *data;
 
-    state = (Game1D6E80Drip *)((BloodDripEffect *)arg0 + 1);
+    state = (Game1D6E80DropPayload *)((BloodDripEffect *)arg0 + 1);
     data = (Game1D6E80Slot *)((ActorStateEffect *)*(void **)state + 1);
-    if (((Game1D6E80Drip *)((BloodDripEffect *)arg0 + 1))->sound != 0) {
+    if (((Game1D6E80DropPayload *)((BloodDripEffect *)arg0 + 1))->sound != 0) {
         func_100111C8(state->sound, arg0);
     }
     data->effectB = 0;

@@ -343,8 +343,8 @@ typedef struct ModelExpression {
 
 /* Type 0x51: the box that func_1516A7B0 makes for a TextDescriptor. */
 typedef struct TextBoxEffect {
-    u8 type;
-    u8 unk_01[0xC];
+    EffectLink link;
+    u8 unk_0C;
     u8 unk_D;
     u8 unk_E;
     u8 unk_F;

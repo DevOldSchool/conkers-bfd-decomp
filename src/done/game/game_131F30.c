@@ -222,6 +222,7 @@ typedef struct Game131F30Spark {
     Vec3f points[4];
     Vec3f spans[4];
     s16 *shape;
+    s32 unk_70;             // of event 0x38
 } Game131F30Spark;
 s32 func_15106F98(Vec3f *, Vec3f *, s32, Game131F30Burst *, f32, u8, u8, s32);
 
@@ -292,12 +293,12 @@ void func_1510550C(s32 arg0, s32 arg1, u8 arg2) {
     }
 }
 void func_15105548(TimedEffect *arg0, s32 *arg1, u8 arg2) {
-    void *temp_v0;
+    Game131F30Spark *temp_v0;
 
-    temp_v0 = (TimedEffect *)(arg0 + 1);
-    if ((arg2 == 0x38) && (*(u8 *)((u8 *)(*(void **)temp_v0) + 0x14) == 1)) {
-        *(s32 *)((u8 *)temp_v0 + 0x70) = *arg1;
-        *(s16 *)((u8 *)temp_v0 + 4) = 0x12C;
+    temp_v0 = (Game131F30Spark *)(arg0 + 1);
+    if ((arg2 == 0x38) && (temp_v0->owner->unk14 == 1)) {
+        temp_v0->unk_70 = *arg1;
+        temp_v0->timer = 0x12C;
     }
 }
 typedef struct Game131F30Surface { s16 values[9]; } Game131F30Surface;

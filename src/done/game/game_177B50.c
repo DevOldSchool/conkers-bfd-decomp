@@ -570,12 +570,6 @@ typedef struct {
     s16 field54, field56;
 } Game177B50Descriptor;
 
-typedef struct {
-    f32 values[14];
-    Vec3f direction;
-    Vec3f velocity;
-} Game177B50Motion;
-
 void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 arg2, u8 arg3,
                      Vec3f *arg4, f32 arg5, f32 arg6, f32 arg7,
                      u8 arg8, u8 arg9, u8 arg10, s32 arg11, u8 arg12,

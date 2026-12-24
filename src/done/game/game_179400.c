@@ -59,9 +59,7 @@ s32 func_1514C288(s32 arg0) {
     return 1;
 }
 typedef struct Game179400Payload {
-    u8 unk_00[0x44];
-    f32 unk_44;
-    u8 unk_48[8];
+    Game177B50Motion motion;
     f32 unk_50;
     s16 unk_54;
 } Game179400Payload;
@@ -71,6 +69,6 @@ s32 func_1514C2B8(BeamEffect *arg0) {
     arg0->updateCallback2 = 0x24;
     arg0->timer = ((Game179400Payload *)(arg0 + 1))->unk_54;
     arg0->flags = (arg0->flags | 0x08000000);
-    ((Game179400Payload *)(arg0 + 1))->unk_44 = ((Game179400Payload *)(arg0 + 1))->unk_50;
+    ((Game179400Payload *)(arg0 + 1))->motion.velocity.x = ((Game179400Payload *)(arg0 + 1))->unk_50;
     return 1;
 }

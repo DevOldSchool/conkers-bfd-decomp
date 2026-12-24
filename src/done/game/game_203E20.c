@@ -237,7 +237,7 @@ void func_151D6BFC(struct127 *arg0, u8 arg1, s32 arg2) {
         }
         object = func_150CFF10(0x63, (u8 *)&work, 0x96, 0x10, 3, 1, arg1, arg2);
         if (object != 0) {
-            func_10022EC0(((void **)((TimedEffect *)object + 1))[8], &work.payload, 0x10);
+            func_10022EC0(((GameFD1D0TextCursor *)((TimedEffect *)object + 1))->state, &work.payload, 0x10);
         }
     }
 }

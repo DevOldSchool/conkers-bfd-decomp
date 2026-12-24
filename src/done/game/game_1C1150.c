@@ -557,15 +557,9 @@ void *func_10022EC0(void *, const void *, u32);
 s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
 void func_15190518(void *);
 
-typedef struct Game1C1150SpawnInfo {
-    s32 duration;
-    s32 mode;
-    void *owner;
-} Game1C1150SpawnInfo;
-
 void func_15194FF4(struct127 *arg0, s32 arg1, u8 arg2) {
     s32 result;
-    Game1C1150SpawnInfo info;
+    CharacterFireDamage info;
     s32 enabled;
     s32 second;
     s32 first;
@@ -606,13 +600,13 @@ void func_15194FF4(struct127 *arg0, s32 arg1, u8 arg2) {
     case 0xB2:
     case 0xB4:
         if (D_800BE616 != 0) {
-            info.duration = 125;
-            info.mode = 5;
+            info.period = 125;
+            info.elapsed = 5;
             if (arg0->id == 0xFF &&
                 arg0->unk124 != 0) {
-                info.owner = &D_800CC2D0[arg0->unk124 - 1];
+                info.source = &D_800CC2D0[arg0->unk124 - 1];
             } else {
-                info.owner = (void *)arg0;
+                info.source = arg0;
             }
             if (arg2) first = 0; else first = -1;
             if (arg2) second = 0; else second = -1;
@@ -622,7 +616,7 @@ void func_15194FF4(struct127 *arg0, s32 arg1, u8 arg2) {
             if (result != 0 && arg2) {
                 struct126 *state;
 
-                func_10022EC0((void *)(result + 0x90), &info, sizeof(info));
+                func_10022EC0((CharacterFireEffect *)result + 1, &info, sizeof(info));
                 state = *(struct126 **)(arg1 + 0x31C);
                 if (state != 0) {
                     state->unk_1AC = 1;

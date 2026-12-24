@@ -6,6 +6,7 @@
 #include "game_view.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_E1280.c
@@ -59,7 +60,7 @@ void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 typedef struct {
-    u8 copied[0x40];
+    GameE3900Spawn copied;
     f32 combined_copy;
     f32 zero_a;
     u8 flag_a;
@@ -74,7 +75,7 @@ typedef struct {
     u8 color;
 } GameE1280Packet;
 
-void *func_150B3F5C(u8 *arg0, Vec3f *arg1, s16 arg2) {
+void *func_150B3F5C(GameE3900Spawn *arg0, Vec3f *arg1, s16 arg2) {
     Vec3f *position = arg1;
     GameE1280Packet packet;
     TrailEffect *result;
@@ -85,7 +86,7 @@ void *func_150B3F5C(u8 *arg0, Vec3f *arg1, s16 arg2) {
     packet.color = arg2;
     packet.subtype = 2;
     packet.mode = 0x1F4;
-    packet.combined = ((f32 *)arg0)[6] + ((f32 *)arg0)[5];
+    packet.combined = arg0->field14 + arg0->field18;
     packet.zero_b = 0.0f;
     packet.flag_b = 0;
     packet.combined_copy = packet.combined;

@@ -65,7 +65,7 @@ void func_15100230(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 typedef struct Game12D630Payload {
     struct127 *actor;
     u8 actorKey;            // the actor's unique_id
-    s16 timer;              // goes down while the actor has unk_318
+    s16 timer;              // goes down while the actor has a camera
 } Game12D630Payload;
 
 void func_151002BC(TimedEffect *arg0) {

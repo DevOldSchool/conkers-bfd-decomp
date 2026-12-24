@@ -39,16 +39,16 @@ void *func_1510D970(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     result = func_15167A68(0x4B, 0, size, 1, 0xFF, 1);
     if (result != 0) {
         for (i = 0; i < 2; i++) {
-            ((Game13AE20RenderState *)result)->vtx[i][0].v.tc[-1] = 0;
+            ((Game13AE20RenderState *)result)->vtx[i][0].v.flag = 0;
             ((Game13AE20RenderState *)result)->vtx[i][0].v.tc[0] = 0x800;
             ((Game13AE20RenderState *)result)->vtx[i][0].v.tc[1] = 0;
-            ((Game13AE20RenderState *)result)->vtx[i][1].v.tc[-1] = 0;
+            ((Game13AE20RenderState *)result)->vtx[i][1].v.flag = 0;
             ((Game13AE20RenderState *)result)->vtx[i][1].v.tc[0] = 0;
             ((Game13AE20RenderState *)result)->vtx[i][1].v.tc[1] = 0;
-            ((Game13AE20RenderState *)result)->vtx[i][2].v.tc[-1] = 0;
+            ((Game13AE20RenderState *)result)->vtx[i][2].v.flag = 0;
             ((Game13AE20RenderState *)result)->vtx[i][2].v.tc[0] = 0;
             ((Game13AE20RenderState *)result)->vtx[i][2].v.tc[1] = 0x800;
-            ((Game13AE20RenderState *)result)->vtx[i][3].v.tc[-1] = 0;
+            ((Game13AE20RenderState *)result)->vtx[i][3].v.flag = 0;
             ((Game13AE20RenderState *)result)->vtx[i][3].v.tc[0] = 0x800;
             ((Game13AE20RenderState *)result)->vtx[i][3].v.tc[1] = 0x800;
         }

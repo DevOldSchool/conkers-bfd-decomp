@@ -48,38 +48,6 @@ s32 func_150CFDB8(u8 *arg0) {
 }
 void *func_10022EC0(void *, const void *, u32);
 
-struct GameFD1D0State;
-
-void func_150CFE3C(struct GameFD1D0State *arg0) {
-    struct Text {
-        u8 pad0[0xC];
-        void *source;
-        u8 pad10[4];
-        u8 width;
-        u8 page;
-        u8 pad16[2];
-        u8 *buffers[2];
-    } *text = (struct Text *)((TimedEffect *)arg0 + 1);
-
-    func_10022EC0(text->buffers[text->page], text->source, text->width);
-    text->buffers[text->page][text->width] = 0;
-}
-typedef struct GameFD1D0TextCursor {
-    u8 field_0;
-    u8 pad1[7];
-    u8 flags;
-    u8 pad9[3];
-    s32 field_C;
-    u8 *cursor;
-    u8 width;
-    u8 page;
-    u8 pad16[2];
-    u8 *buffers[2];
-    void *state;
-    s8 handler;
-    u8 mode;
-    u8 pad26[2];
-} GameFD1D0TextCursor;
 
 typedef struct GameFD1D0State {
     u8 pad0[0xE];
@@ -88,6 +56,12 @@ typedef struct GameFD1D0State {
     GameFD1D0TextCursor text;
 } GameFD1D0State;
 
+void func_150CFE3C(GameFD1D0State *arg0) {
+    GameFD1D0TextCursor *text = &arg0->text;
+
+    func_10022EC0(text->buffers[text->page], (void *)text->field_C, text->width);
+    text->buffers[text->page][text->width] = 0;
+}
 void func_150CFE3C(GameFD1D0State *);
 
 void func_150CFE98(GameFD1D0State *arg0) {

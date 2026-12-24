@@ -1040,20 +1040,15 @@ Gfx *func_151B7C38(Game1E37D0RingObject *arg0, Gfx *arg1, s16 arg2) {
 }
 
 void func_151B82CC(TrailEffect *arg0, s32 arg1, u8 arg2) {
-    u8 *state;
+    Game1E37D0RingState *state;
     void (*temp_v1)(void *, s32, u8);
 
     state = arg0->data;
-    temp_v1 = D_8008FB98[state[8]];
+    temp_v1 = D_8008FB98[state->selector];
     if (temp_v1 != 0) {
         temp_v1(arg0, arg1, arg2);
     }
 }
-
-typedef struct Game1E37D0Link {
-    s32 unk_00;
-    EffectOwner *target;
-} Game1E37D0Link;
 
 void func_151B8318(void *arg0, void *arg1, u8 arg2) {
     u8 *state;
@@ -1061,7 +1056,7 @@ void func_151B8318(void *arg0, void *arg1, u8 arg2) {
     s32 value;
 
     state = ((TrailEffect *)arg0)->data;
-    temp_v1 = ((Game1E37D0Link *)state)->target;
+    temp_v1 = ((Game1E37D0RingState *)state)->data;
     if (arg2 == 0) {
         value = ((EffectEvent *)arg1)->subject.address;
         if ((value == (s32)((EffectOwner *)temp_v1)->actor) ||

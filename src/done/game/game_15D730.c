@@ -586,11 +586,11 @@ s32 func_15131814(s32 arg0, s32 arg1) {
 }
 /* Call context: func_151423D8: unique active project prototype */
 
-void func_15131828(void *arg0, void *arg1, void *arg2, void *arg3) {
-    *(f32 *)((u8 *)arg0 + 0x4C) = *(f32 *)((u8 *)arg1 + 0) * func_151423D8(*(u8 *)((u8 *)arg2 + 0) - 0x40);
-    *(f32 *)((u8 *)arg0 + 0x54) = *(f32 *)((u8 *)arg1 + 4) * func_151423D8(*(u8 *)((u8 *)arg2 + 1) - 0x40);
-    *(u8 *)((u8 *)arg2 + 0) += *(u8 *)((u8 *)arg3 + 0) * D_800BE9E4;
-    *(u8 *)((u8 *)arg2 + 1) += *(u8 *)((u8 *)arg3 + 1) * D_800BE9E4;
+void func_15131828(void *arg0, void *arg1, u8 *arg2, u8 *arg3) {
+    ((SpriteEffect *)arg0)->offset.x = ((f32 *)arg1)[0] * func_151423D8(arg2[0] - 0x40);
+    ((SpriteEffect *)arg0)->offset.z = ((f32 *)arg1)[1] * func_151423D8(arg2[1] - 0x40);
+    arg2[0] += arg3[0] * D_800BE9E4;
+    arg2[1] += arg3[1] * D_800BE9E4;
 }
 
 void func_151318E8(Vec3f *arg0, f32 arg1) {
@@ -682,12 +682,7 @@ s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
 typedef struct Game15D730FallPayload {
     f32 damping;
     u8 unk_04[4];
-    struct {
-        u8 flags;           // bit 0: use the callback
-        s8 callback;        // row of D_80089874, -1 for none
-        u8 unk_02[2];
-        f32 bounce;
-    } landing;
+    Game15D730Bounce landing;
 } Game15D730FallPayload;
 
 void func_15131AFC(SpriteEffect *arg0, s32 arg1) {
@@ -736,11 +731,11 @@ void func_15131C2C(SpriteEffect *arg0, s32 arg1, u8 arg2) {
 }
 /* Call context: func_151423D8: unique active project prototype */
 
-void func_15131C84(s16 *arg0, s16 *arg1, s32 arg2, s32 *arg3, s32 *arg4, s32 *arg5) {
-    ((u8 *)arg0)[0] += ((s8 *)arg1)[0] * D_800BE9E4;
-    ((u8 *)arg0)[1] += ((s8 *)arg1)[1] * D_800BE9E4;
-    *(f32 *)arg4 = *(f32 *)&arg2 + ((f32 *)arg3)[0] * func_151423D8(((u8 *)arg0)[0] - 0x40);
-    *(f32 *)arg5 = *(f32 *)&arg2 + ((f32 *)arg3)[1] * func_151423D8(((u8 *)arg0)[1] - 0x40);
+void func_15131C84(u8 *phase, s8 *phaseStep, f32 base, f32 *amplitude, f32 *halfWidth, f32 *halfHeight) {
+    phase[0] += phaseStep[0] * D_800BE9E4;
+    phase[1] += phaseStep[1] * D_800BE9E4;
+    *halfWidth = base + amplitude[0] * func_151423D8(phase[0] - 0x40);
+    *halfHeight = base + amplitude[1] * func_151423D8(phase[1] - 0x40);
 }
 void func_15169260(Game15D730Args *, s32, void *, u8);
 
@@ -750,22 +745,20 @@ void func_15131D4C(void *arg0, u8 arg1) {
     sp1C = D_800A37F0;
     func_15169260(&sp1C, 3, arg0, arg1);
 }
-typedef struct Game15D730State {
-    u8 pad_0[0x38];
-    s32 field_38;
-    s32 field_3C;
-    u8 pad_40[0x68];
-    s16 field_A8;
-    s16 field_AA;
-    s32 field_AC;
-    s32 field_B0;
-} Game15D730State;
+/* The payload of sprites whose half sizes func_15131C84 makes swing. */
+typedef struct Game15D730Pulse {
+    u8 phase[2];
+    s8 phaseStep[2];
+    f32 base;
+    f32 amplitude[2];
+} Game15D730Pulse;
 
-void func_15131C84(s16 *, s16 *, s32, s32 *, s32 *, s32 *);
+void func_15131C84(u8 *, s8 *, f32, f32 *, f32 *, f32 *);
 
-s32 func_15131D9C(Game15D730State *arg0, s32 arg1) {
-    func_15131C84(&arg0->field_A8, &arg0->field_AA, arg0->field_AC, &arg0->field_B0,
-                  &arg0->field_38, &arg0->field_3C);
+s32 func_15131D9C(SpriteEffect *arg0, s32 arg1) {
+    Game15D730Pulse *pulse = (Game15D730Pulse *)(arg0 + 1);
+
+    func_15131C84(pulse->phase, pulse->phaseStep, pulse->base, pulse->amplitude, &arg0->halfWidth, &arg0->halfHeight);
     return 1;
 }
 

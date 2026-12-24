@@ -43,14 +43,14 @@ void func_1509499C(u8 *arg0, u8 *arg1) {
     temp_a2 = temp_v1 & 0xF;
     temp_v1 = (temp_v1 >> 4) + 1;
     for (var_a3 = 0; var_a3 < temp_a2; var_a3++) {
-        ((s32 *)arg1)[var_a3] = 0;
+        ((u8 **)arg1)[var_a3] = 0;
     }
     for (var_a3 = temp_a2; var_a3 < temp_v1; var_a3++) {
         ((u8 **)arg1)[var_a3] = var_v0;
         var_v0 += 0x10;
     }
     for (; var_a3 < 0x10; var_a3++) {
-        ((s32 *)arg1)[var_a3] = 0;
+        ((u8 **)arg1)[var_a3] = 0;
     }
 }
 /* Call context: func_15047D60: unique active project prototype */

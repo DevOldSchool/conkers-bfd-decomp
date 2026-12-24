@@ -661,14 +661,14 @@ void func_1516D2D8(void) {
 void func_1516D2E0(void *arg0) {
     TextBoxEffect *box = arg0;
 
-    if ((box != 0) && (box->type == 0x51)) {
+    if ((box != 0) && (box->link.type == 0x51)) {
         box->config->count = 0;
         func_1516972C(box);
         box->state = 0;
     }
 }
 void func_1516D328(TextBoxEffect *arg0) {
-    if ((arg0 != 0) && (arg0->type == 0x51)) {
+    if ((arg0 != 0) && (arg0->link.type == 0x51)) {
         arg0->config->flags |= 0x100;
         arg0->config->flags &= ~0x400;
         arg0->unk_20 = arg0->config->count;
@@ -677,7 +677,7 @@ void func_1516D328(TextBoxEffect *arg0) {
 void *func_1516D378(void *arg0) {
     s32 *temp_v1;
 
-    if ((arg0 != 0) && (((TextBoxEffect *)arg0)->type == 0x51)) {
+    if ((arg0 != 0) && (((TextBoxEffect *)arg0)->link.type == 0x51)) {
         temp_v1 = (s32 *)&((TextBoxEffect *)arg0)->config->flags;
         *temp_v1 |= 0x100;
         temp_v1 = (s32 *)&((TextBoxEffect *)arg0)->config->flags;
@@ -689,7 +689,7 @@ void *func_1516D378(void *arg0) {
 void *func_1516D3C4(void *arg0) {
     s32 *temp_v1;
 
-    if ((arg0 != 0) && (((TextBoxEffect *)arg0)->type == 0x51)) {
+    if ((arg0 != 0) && (((TextBoxEffect *)arg0)->link.type == 0x51)) {
         temp_v1 = (s32 *)&((TextBoxEffect *)arg0)->config->flags;
         *temp_v1 |= 0x500;
         return arg0;

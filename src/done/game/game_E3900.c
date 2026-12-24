@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_E3900.c
@@ -12,33 +13,6 @@ void func_150B6450(s32 arg0, s32 arg1, u8 arg2) {
         func_1516972C((u8 *)arg0);
     }
 }
-
-typedef struct {
-    Vec3f position;
-    f32 fieldC;
-    u8 field10;
-    u8 pad11[3];
-    f32 field14;
-    f32 field18;
-    u8 field1C;
-    u8 pad1D[3];
-    f32 field20;
-    u8 field24;
-    u8 pad25;
-    s16 field26;
-    f32 field28;
-    f32 field2C;
-    u8 field30;
-    u8 field31;
-    u8 field32;
-    u8 field33;
-    u8 field34;
-    u8 field35;
-    s16 field36;
-    u8 field38;
-    u8 pad39[3];
-    f32 field3C;
-} GameE3900Spawn;
 
 void func_15143794(s16, s16, f32, void *);
 void *func_150B3F5C(GameE3900Spawn *, Vec3f *, s16);

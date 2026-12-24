@@ -939,29 +939,9 @@ s32 func_1510F8CC(s32);
 void func_151D13E0();
 void func_151D1448(struct TimedEffect *);
 
-typedef struct Game1FC830ActorState {
-    s32 active;
-} Game1FC830ActorState;
-
-typedef struct Game1FC830Actor {
-    u8 pad0[0x1C];
-    s16 timer;
-    u16 flags;
-    u8 pad20[0x10];
-    s8 mode;
-    u8 pad31[0x67];
-    Game1FC830ActorState *state;
-} Game1FC830Actor;
-
-typedef struct Game1FC830ActorLink {
-    u8 pad0[8];
-    Game1FC830Actor *actor;
-} Game1FC830ActorLink;
-
-typedef struct Game1FC830ActorContext {
-    u8 pad0[0x28];
-    Game1FC830ActorLink link;
-} Game1FC830ActorContext;
+typedef struct Game1FC830TrailOwner {
+    TimedEffect *effect;    // that made the trail
+} Game1FC830TrailOwner;
 
 void func_151D1138(TimedEffect *arg0) {
     Game1FC830ParticlePacket *packet;
@@ -992,7 +972,7 @@ void func_151D1138(TimedEffect *arg0) {
         failed = 1;
     }
     if (failed != 0) {
-        func_151D13E0((Game1FC830ActorContext *)arg0);
+        func_151D13E0(arg0);
         return;
     }
     if (packet->trail == NULL) {
@@ -1018,20 +998,20 @@ void func_151D13B4(void *arg0) {
     func_151D1368(arg0);
     func_15149368(arg0);
 }
-void func_151D13E0(Game1FC830ActorContext *arg0) {
-    Game1FC830ActorState *temp_v1;
-    Game1FC830ActorLink *temp_v0;
+void func_151D13E0(TimedEffect *arg0) {
+    Game1FC830TrailOwner *temp_v1;
+    Game1FC830ParticlePacket *temp_v0;
 
-    temp_v0 = &arg0->link;
-    if (temp_v0->actor != 0) {
-        temp_v1 = temp_v0->actor->state;
-        temp_v0->actor->mode = 0;
-        temp_v0->actor->flags &= 0xFFFD;
-        temp_v0->actor->flags |= 8;
-        temp_v0->actor->flags |= 1;
-        temp_v0->actor->timer = 0x28;
-        temp_v1->active = 0;
-        temp_v0->actor = 0;
+    temp_v0 = (Game1FC830ParticlePacket *)(arg0 + 1);
+    if (temp_v0->trail != 0) {
+        temp_v1 = temp_v0->trail->data;
+        temp_v0->trail->unk_30 = 0;
+        temp_v0->trail->flags &= 0xFFFD;
+        temp_v0->trail->flags |= 8;
+        temp_v0->trail->flags |= 1;
+        temp_v0->trail->timer = 0x28;
+        temp_v1->effect = 0;
+        temp_v0->trail = 0;
     }
 }
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);

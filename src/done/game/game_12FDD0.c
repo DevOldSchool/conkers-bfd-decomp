@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_12FDD0.c
@@ -107,20 +108,6 @@ typedef struct Game12FDD0Copy2 {
     s32 words[2];
 } Game12FDD0Copy2;
 
-typedef struct Game12FDD0Extra {
-    void *object;
-    u8 object_kind;
-    u8 pad5[3];
-    s32 scaled_count;
-    s16 fieldC;
-    u8 padE[2];
-    s32 count;
-    u8 field14;
-    u8 pad15[3];
-    Vec3f field18;
-    Vec3f field24;
-} Game12FDD0Extra;
-
 typedef struct Game12FDD0Effect {
     u8 kind;
     u8 mode;
@@ -159,19 +146,19 @@ void *func_15102B38(Game12FDD0Object *arg0, u8 arg1, Game12FDD0Copy3 *arg2,
     s32 arg13) {
     BeamEffect *result;
     Game12FDD0Effect effect;
-    Game12FDD0Extra extra;
+    Game130240Link extra;
 
     if (arg0 == 0) {
         return 0;
     }
-    extra.field14 = 0;
-    extra.field18 = D_800A5480;
-    extra.field24 = D_800A5480;
-    extra.count = arg1;
-    extra.object = arg0;
-    extra.fieldC = arg11;
-    extra.object_kind = arg0->kind;
-    extra.scaled_count = arg1 << 6;
+    extra.flags = 0;
+    extra.points[0] = D_800A5480;
+    extra.points[1] = D_800A5480;
+    extra.unk_10 = arg1;
+    extra.owner.actor = (struct127 *) arg0;
+    extra.part = arg11;
+    extra.owner.actorKey = arg0->kind;
+    extra.matrixOffset = arg1 << 6;
     effect.kind = 0x5F;
     effect.mode = 5;
     effect.flags = 0x2203;

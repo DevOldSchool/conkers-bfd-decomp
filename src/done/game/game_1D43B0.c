@@ -36,15 +36,6 @@ typedef struct Game1D43B0Link {
     u8 pad18[4];
 } Game1D43B0Link;
 
-typedef struct Game1D43B0Entry {
-    f32 field_0;
-    void *field_4;
-    u8 spawn;
-    u8 alternate;
-    s16 first;
-    s16 last;
-} Game1D43B0Entry;
-
 typedef struct Game1D43B0Emitter {
     s16 count;
     u8 pad2[2];

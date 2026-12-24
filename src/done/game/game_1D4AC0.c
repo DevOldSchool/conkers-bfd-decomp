@@ -89,17 +89,12 @@ void func_151A787C(u8 *arg0) {
     *(s8 *)((u8 *)arg0 + 0x40) = temp_lo_2;
 }
 
-typedef struct Game1D4AC0Payload {
-    s32 unk_00;
-    void *effect;
-} Game1D4AC0Payload;
+void func_151A7908(ModelEffect *arg0) {
+    Game1D43B0Entry *temp_v0;
 
-void func_151A7908(FlareBeamEffect *arg0) {
-    Game1D4AC0Payload *temp_v0;
-
-    temp_v0 = (Game1D4AC0Payload *)(arg0 + 1);
-    if (((Game1D4AC0Payload *)(arg0 + 1))->effect != 0) {
-        func_1516972C(temp_v0->effect);
-        temp_v0->effect = 0;
+    temp_v0 = (Game1D43B0Entry *)(arg0 + 1);
+    if (((Game1D43B0Entry *)(arg0 + 1))->field_4 != 0) {
+        func_1516972C(temp_v0->field_4);
+        temp_v0->field_4 = 0;
     }
 }

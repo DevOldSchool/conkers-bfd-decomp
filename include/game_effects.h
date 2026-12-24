@@ -1102,7 +1102,7 @@ typedef struct CharacterFireEffect {
     u8 unk_8C[4];
 } CharacterFireEffect;      // size 0x90
 
-/* Follows it when the character is hurt: func_151905BC deals damage once for each period. */
+/* Follows it when func_15194FF4 made it for a fire that hurts: func_151905BC deals damage once for each period. */
 typedef struct CharacterFireDamage {
     s32 period;
     s32 elapsed;
@@ -1216,8 +1216,8 @@ typedef void (*Game1D6570LandCallback)(f32 *, s32, s32, u8, s32);
 
 /* D_8008D684: the event callbacks of the "fire on a character" effect; func_15190550 of game_1BDA00 calls
  * D_8008D684[callback_index](effect, event, event kind). */
-struct Game1BDA00CallbackState;
-typedef void (*Game1BDA00Callback)(struct Game1BDA00CallbackState *, void *, u8);
+struct CharacterFireEffect;
+typedef void (*Game1BDA00Callback)(struct CharacterFireEffect *, void *, u8);
 
 typedef struct Game1D6570Choices {
     s16 values[3];
@@ -1237,5 +1237,138 @@ typedef struct ActorEffectHandler {
     void (*handler)();      // no parameter list: func_15141A7C calls it with three arguments in its loop and with four directly
     s32 timer;              // what func_15141E38 sets the object's timer to; when not positive, func_15141A7C makes no object and calls handler(actor, its second argument, 0, effect index) at once
 } ActorEffectHandler;
+
+/* The payload of the models that func_151A6F00 throws; func_151A7908 frees the linked effect. */
+typedef struct Game1D43B0Entry {
+    f32 field_0;
+    void *field_4;
+    u8 spawn;
+    u8 alternate;
+    s16 first;
+    s16 last;
+} Game1D43B0Entry;
+
+/* The payload of the picture that func_150DB518 stands up: where its owner keeps the values. */
+typedef struct Game108320Payload {
+    Vec3f *position;
+    f32 *yaw;               // degrees
+    f32 *halfWidth;
+    f32 *halfHeight;
+    f32 *alpha;             // 0 to 255
+} Game108320Payload;
+
+/* The burst of func_150F9BB0 (game_127060; game_1E9A30 keeps its own copies): a timed effect that lists two
+ * flickering beams and two flares, and what each of those keeps. */
+typedef struct Game127060BurstData {
+    void *owner;
+    u8 id;
+    u8 pad05[3];
+    BeamEffect *sparks[2];
+    FlareBeamEffect *glows[2];
+} Game127060BurstData;
+
+typedef struct Game127060BurstSpark {
+    void *owner;
+    u8 id;
+    u8 index;
+    u8 pad06[2];
+    f32 field08;
+    f32 field0C;
+    f32 field10;
+    f32 field14;
+    f32 field18;
+    f32 field1C;
+    f32 field20;
+    f32 field24;
+    f32 field28;
+    f32 field2C;
+    f32 field30;
+    f32 field34;
+    f32 field38;
+    f32 field3C;
+    f32 field40;
+    f32 field44;
+    f32 field48;
+    f32 field4C;
+    TimedEffect *object;    // the one that lists this, 0 for none
+    f32 field54;
+    u8 field58;             // 1: drawn
+    u8 pad59[3];
+} Game127060BurstSpark;
+
+typedef struct Game127060BurstGlow {
+    s16 field00;
+    u8 pad02[2];
+    f32 field04;
+    TimedEffect *object;    // the one that lists this, 0 for none
+    u8 index;
+    u8 pad0D[3];
+    void *owner;
+    u8 id;
+    u8 pad15[3];
+} Game127060BurstGlow;
+
+/* The payload of the beams of func_15102B38, held between two joints of an actor. */
+typedef struct Game130240Link {
+    EffectOwner owner;
+    s32 matrixOffset;
+    s16 part;               // -1 for a joint of the actor itself
+    s32 unk_10;
+    u8 flags;               // 1: the points are valid
+    Vec3f points[2];
+} Game130240Link;
+
+/* The payload of func_1514B8E4's beams; the bytes that the caller asks for follow. */
+typedef struct Game177B50Motion {
+    f32 values[14];
+    Vec3f direction;
+    Vec3f velocity;
+} Game177B50Motion;
+
+/* The payload of the text effects that func_150CFF10 makes. */
+typedef struct GameFD1D0TextCursor {
+    u8 field_0;
+    u8 pad1[7];
+    u8 flags;
+    u8 pad9[3];
+    s32 field_C;            // the string that func_150CFE3C copies from
+    u8 *cursor;
+    u8 width;
+    u8 page;
+    u8 pad16[2];
+    u8 *buffers[2];
+    void *state;
+    s8 handler;
+    u8 mode;
+    u8 pad26[2];
+} GameFD1D0TextCursor;
+
+/* The first argument of func_150B3F5C. */
+typedef struct GameE3900Spawn {
+    Vec3f position;
+    f32 fieldC;
+    u8 field10;
+    u8 pad11[3];
+    f32 field14;
+    f32 field18;
+    u8 field1C;
+    u8 pad1D[3];
+    f32 field20;
+    u8 field24;
+    u8 pad25;
+    s16 field26;
+    f32 field28;
+    f32 field2C;
+    u8 field30;
+    u8 field31;
+    u8 field32;
+    u8 field33;
+    u8 field34;
+    u8 field35;
+    s16 field36;
+    u8 field38;
+    u8 pad39[3];
+    f32 field3C;
+} GameE3900Spawn;
 
 #endif

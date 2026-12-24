@@ -262,25 +262,20 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
     }
     return effect;
 }
-typedef struct {
-    u8 pad_0[0x38];
-    s32 field_38;
-    s32 field_3C;
-    u8 pad_40[0x68];
-    s32 field_A8;
-    s16 field_AC;
-    s16 field_AE;
-    s32 field_B0;
-} Game1BF090State;
+/* The payload of sprites whose half sizes func_15131C84 makes swing. */
+typedef struct Game1BF090Pulse {
+    f32 base;
+    u8 phase[2];
+    s8 phaseStep[2];
+    f32 amplitude[2];
+} Game1BF090Pulse;
 
-void func_15131C84(s16 *, s16 *, s32, s32 *, s32 *, s32 *);
+void func_15131C84(u8 *, s8 *, f32, f32 *, f32 *, f32 *);
 
 s32 func_15192308(s32 arg0, s32 arg1) {
-    Game1BF090State *state;
+    Game1BF090Pulse *pulse = (Game1BF090Pulse *)((SpriteEffect *)arg0 + 1);
 
-    state = (Game1BF090State *)arg0;
-    func_15131C84(&state->field_AC, &state->field_AE, state->field_A8, &state->field_B0,
-                  &state->field_38, &state->field_3C);
+    func_15131C84(pulse->phase, pulse->phaseStep, pulse->base, pulse->amplitude, &((SpriteEffect *)arg0)->halfWidth, &((SpriteEffect *)arg0)->halfHeight);
     return 1;
 }
 typedef struct Game1BF090FloatVector {

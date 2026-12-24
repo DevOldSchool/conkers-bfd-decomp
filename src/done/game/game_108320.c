@@ -213,14 +213,6 @@ typedef struct Game108320SpawnConfig {
 
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 
-typedef struct Game108320Payload {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 alpha;              // address of an f32, see func_150DB630
-} Game108320Payload;
-
 void func_150DB518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                    s16 arg5, u8 arg6, s32 arg7) {
     Game108320SpawnConfig config;
@@ -242,11 +234,11 @@ void func_150DB518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
         result = func_1513D524(&config, 0, 0xA, 0, 8, 0, 0x14,
                                arg6, arg7);
         if (result != 0) {
-            ((Game108320Payload *)(result + 1))->unk_00 = arg0;
-            ((Game108320Payload *)(result + 1))->unk_04 = arg1;
-            ((Game108320Payload *)(result + 1))->unk_08 = arg2;
-            ((Game108320Payload *)(result + 1))->unk_0C = arg4;
-            ((Game108320Payload *)(result + 1))->alpha = arg3;
+            ((Game108320Payload *)(result + 1))->position = (Vec3f *)arg0;
+            ((Game108320Payload *)(result + 1))->yaw = (f32 *)arg1;
+            ((Game108320Payload *)(result + 1))->halfWidth = (f32 *)arg2;
+            ((Game108320Payload *)(result + 1))->halfHeight = (f32 *)arg4;
+            ((Game108320Payload *)(result + 1))->alpha = (f32 *)arg3;
         }
     }
 }

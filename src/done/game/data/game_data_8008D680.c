@@ -1,5 +1,6 @@
 #include "types.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Data-only source file: US GAME .data 0x8008D680-0x8008D68C (12 bytes, placed with the zero word up
@@ -15,9 +16,8 @@
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-struct Game1BDA00Object;
-void func_151906C4(struct Game1BDA00Object *);
-void func_151906E0(u8 *, u8 *, u8);
+void func_151906C4(CharacterFireEffect *);
+void func_151906E0(CharacterFireEffect *, EffectEvent *, u8);
 
 /* The end callback of the "fire on a character" effect: func_1518F858 of game_1BC650 calls D_8008D680[index] for the
  * effect's byte 0x89 unless that is -1. Every caller of func_1518F5D0 gives 0 or -1, so one entry. The call leaves the
@@ -25,6 +25,6 @@ void func_151906E0(u8 *, u8 *, u8);
 void (*D_8008D680[1])(void) = { (void (*)(void))func_151906C4 };
 /* The event callback: func_15190550 of game_1BDA00 calls D_8008D684[index] for the effect's byte 0x8A if the entry is
  * not null. Every caller gives 0 or 1, so two entries; the zero word after them may be a third. The type is the
- * reader's call (include/game_effects.h); the one callee, func_151906E0 of game_1BDB90, declares the effect and the
- * event as u8 *, so it is cast. */
+ * reader's call (include/game_effects.h); the one callee, func_151906E0 of game_1BDB90, declares the
+ * event as EffectEvent *, so it is cast. */
 Game1BDA00Callback D_8008D684[2] = { NULL, (Game1BDA00Callback)func_151906E0 };
