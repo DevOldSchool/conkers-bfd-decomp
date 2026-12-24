@@ -1150,11 +1150,14 @@ object, and `game_5D2C0`'s first referenced address is `0x800841C0`.
 `game_5D2C0` has only its start fixed: the 25-word table at `0x800841C0`
 (`func_15030468` calls `D_800841C0[node->callback]` for a non-zero callback byte)
 holds this unit's node handlers and seven of later units; `0x80084224`-`0x8008422F`
-are zero. The 50 pointers at `0x80084230` that `game_58F80`'s `func_1502DB84`
-reads through `D_8008422C[i]` point at byte lists `0x80097B70`-`0x80097C70`,
-between this unit's last referenced `.rodata` word (`0x80097B68`) and
-`game_61490`'s first (`0x80097C80`), so they belong to this unit or to
-`game_61490`; the extent ends at `0x80084230`.
+are zero. The 51 pointers at `0x80084230` (counted as 50 here before) that
+`game_58F80`'s `func_1502DB84` reads through `D_8008422C[i]` point at byte lists
+`0x80097B70`-`0x80097C74`, between this unit's last `.rodata` word (`0x80097B68`,
+its literal since 2026-12-24) and `game_61490`'s first (`0x80097C80`). Both the
+lists and the pointers are padded to 16-byte addresses in front and behind, so
+they are the tables of neither object, and they have the data-only file
+`game_data_80097B70.c` ([GAME data files](game_data_files.md)); the extent of
+this unit ends at `0x80084230`.
 
 `game_1944C0`'s class table at `0x8008B4A8` holds 104 records of `0x34` bytes
 (`func_15167010` walks `0x1484` bytes, 101 records; `D_800DCE50` has 104
@@ -1410,9 +1413,11 @@ declares `D_8008FD04` as the array it is.
 - `game_49D30`, `game_50D20` and `game_50D80`: `0x80084100`-`0x8008410F`, the
   entry `func_15023870` (`game_50D20`) that `func_1501D348` reads as
   `D_800840FC[1]`, then zero.
-- `game_5D2C0` to `game_63A20`: `0x80084230`-`0x8008434F`, the 50 byte-list
-  pointers `game_58F80` reads (into `.rodata` that is `game_5D2C0`'s or
-  `game_61490`'s) and five vertices read only by `game_32200`.
+- `game_5D2C0` to `game_63A20`: `0x80084300`-`0x8008434F`, five vertices read
+  only by `game_32200`. The 51 byte-list pointers in front of them,
+  `0x80084230`-`0x800842FB`, which `game_58F80` reads, have the data file
+  `game_data_80097B70.c` since 2026-12-24, with the lists they point at
+  ([GAME data files](game_data_files.md)).
 
 
 Ranges that this page gives to no unit and that now have typed data-only

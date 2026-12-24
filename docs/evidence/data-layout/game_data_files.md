@@ -125,6 +125,7 @@ relocation.
 | `game_data_800A5E60.c` | `0x800A5E60`-`0x800A5FD4` (placed to `0x800A5FE0`) | 372 | `game_179F30`, `game_50D80` | 22 rows of action numbers, two action lists of 22 and 28, 28 effect kind records |
 | `game_data_800A6080.c` | `0x800A6080`-`0x800A6200` | 384 | display lists of `game_185560` | 24 vertices in five arrays |
 | `game_data_8009A220.c` | `0x8009A220`-`0x8009A324` | 260 | `game_75E60`, `game_16EE20`, `game_D4450` | a quarter wave of 65 `f32` |
+| `game_data_80097B70.c` | `.rodata 0x80097B70`-`0x80097C74`, `.data 0x80084230`-`0x800842FC` | 260 + 204 | `game_58F80` | 51 joint remap lists of byte pairs, 51 pointers to them |
 | `game_data_8009A42C.c` | `.rodata 0x8009A42C`-`0x8009B498`, `.data 0x80086AA0`-`0x80086B80` | 4,204 + 224 | `game_83300` | 157 hit rules, 56 rule counts, move sets of 20 and 68 moves, 56 rule set pointers |
 | `game_data_8009CDD0.c` | `0x8009CDD0`-`0x8009D915` (placed to `0x8009D918`) | 2,885 | `game_AEB40`, `game_5D2C0`, `game_981E0`, `game_58F80`, `game_AB760` | five model index lists, 178 sixteen-byte entries behind 175 lists, five list numbers |
 | `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
@@ -281,6 +282,42 @@ range exactly. They follow `game_185560`'s one literal (`0x800A6070`) after
 twelve zero bytes, so they are not part of that object, and run without a gap
 into data that `game_1861B0` reads from `0x800A6200`. `game_186080` and
 `game_1861B0` are the units linked next; neither refers to the vertices.
+
+`game_data_80097B70.c` holds the joint remap lists and their pointer list
+(2026-12-24). `func_1502DB84` of `game_58F80` takes
+`D_8008422C[model->jointTable]` when `jointTable` is not 0 and copies the pairs
+of the list (an index into its `0x44`-byte table, then the value) up to an
+index byte of `0xFF`. `D_8008422C` is the zero word before the pointer list,
+the last padding word of `game_5D2C0`'s `.data`, so a `jointTable` of N names
+entry N - 1 of the list at `0x80084230`; the reader's declaration is unchanged.
+No other code names either run.
+
+- `0x80084230`: 51 pointers. The count rests on the data: all 51 words point
+  into `0x80097B70`-`0x80097C70`, each at a different list, and the word after
+  them is zero; no code bounds the index, and the largest `jointTable` among
+  the models was not read from the assets.
+- `0x80097B70`: 51 lists, each defined through its `0xFF` byte: 38 of 3 bytes,
+  10 of 5, two of 7 and one of 11.
+  Each list starts where exactly one pointer names it, the 51 lists with their
+  zero alignment bytes tile the 260 bytes without a gap, and the largest index
+  byte is 44, inside the reader's table. The bytes after a list's `0xFF` are
+  taken as alignment; nothing reads them.
+- Owner: the lists start on the 16-byte address after `game_5D2C0`'s last
+  literal (`0x80097B68`) and a zero word, so they are not that object's tables
+  (the compiler writes tables before literals), and twelve zero bytes follow
+  them up to `game_61490`'s jump table at `0x80097C80`, so they are not that
+  object's tables either (its table would follow them directly). The pointers
+  start on the 16-byte address after `game_5D2C0`'s `.data`. The compiled
+  file's sections, padded to 16 bytes by the assembler (`.rodata` `0x110`,
+  `.data` `0xD0`), equal the ROM over their whole length, as the sections of an
+  object of its own would. Which source file that object was, and whether it
+  had code, is not known; no unit boundary is changed. The five vertices at
+  `0x80084300`, which `game_32200` reads, follow the pointers and are not
+  defined here.
+- Checked on the object alone: `.rodata` against the ROM, `.data` with its 51
+  relocations resolved against the ROM, and the trim tool. No link and no
+  report has run with this file, and no size lines were added for the
+  report's reference.
 
 `game_data_8009A220.c` and `game_data_8009A42C.c` are two parts of one run,
 `0x8009A210`-`0x8009B498`, between `game_A28B0`'s last literal (which ends at
