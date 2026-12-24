@@ -114,22 +114,26 @@ s32 func_151600D8(u8 *arg0) {
 
     selector = 0;
     values = (f32 *)((u8 *)arg0 + 0x18);
-    index = func_151422DC(selector++, &D_800A6540, -0x7D0, 0x7D0, 0, &D_800A6548, 0x1C4);
+    index = func_151422DC(selector++, "pos s", -0x7D0, 0x7D0, 0, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1C4);
     values[0] = (f32)index * 0.001f;
-    index = func_151422DC(selector++, &D_800A657C, -0x7D0, 0x7D0, 0, &D_800A6584, 0x1C9);
+    index = func_151422DC(selector++, "pos t", -0x7D0, 0x7D0, 0, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1C9);
     values[1] = (f32)index * 0.001f;
-    index = func_151422DC(selector++, &D_800A65B8, 0, 0x7D0, 0x1F4, &D_800A65C0, 0x1CE);
+    index = func_151422DC(selector++, "size s", 0, 0x7D0, 0x1F4, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1CE);
     values[2] = (f32)index * 0.001f;
-    index = func_151422DC(selector++, &D_800A65F4, 0, 0x7D0, 0x1F4, &D_800A65FC, 0x1D3);
+    index = func_151422DC(selector++, "size t", 0, 0x7D0, 0x1F4, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1D3);
     values[3] = (f32)index * 0.001f;
-    *(s32 *)(values + 4) = func_151422DC(selector, &D_800A6630, 0, 0x10000, 0x10000, &D_800A663C, 0x1D9);
+    *(s32 *)(values + 4) = func_151422DC(selector, "pixelation", 0, 0x10000, 0x10000, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1D9);
     return 1;
 }
 typedef struct {
     s32 field_0;
 } ColourFramebufferArgs;
 
-extern ColourFramebufferArgs D_800A6670;
+/* The one-entry texture list that func_15160274 copies and passes to func_15169260.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const ColourFramebufferArgs D_800A6670 = { 52 };
+
 void func_15169260(ColourFramebufferArgs *, s32, s32, u8);
 
 void func_15160274(s32 arg0, u8 arg1) {

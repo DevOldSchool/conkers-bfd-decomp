@@ -19,7 +19,9 @@ rebuilds its text and the single NUL; every subsequent byte in that field is
 excluded. Spaces in a full-width field remain authored text. No arbitrary byte
 override or inferred trailing fill is supported. Round 44 (RULING 4) credits
 the uniform artist fill of 151 tags from a typed character in a separate
-child; see [field fill](us_mp3_metadata_fill.md).
+child; see [field fill](us_mp3_metadata_fill.md). The maintainer's ruling of
+2026-12-24 reverses the exclusion for the bytes after the title terminator of the
+same tags; that child derives them from one constant and the typed artist text.
 
 This distinction matters: 151 tags contain command-line-looking bytes after
 the title's NUL, and spaces after the artist's NUL. The codec excludes all

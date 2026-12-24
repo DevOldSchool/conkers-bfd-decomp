@@ -1,4 +1,4 @@
-"""Typed inputs for two clips the bounded partial-animation reconstruction left raw.
+"""Typed inputs for three clips the bounded partial-animation reconstruction left raw.
 
 This is a child contract of ``animation_clips_build`` in the same way as
 ``animation_index_inputs``: the accepted parent manifest, ``clips.json`` and
@@ -15,10 +15,15 @@ the segment alignment as well; it is on by the maintainer ruling of 2026-12-23
 ``stored_frames`` and ``runtime_frames`` apart, so the sources say which frames
 are never played.
 
-Entry 82 pair 0 and entry 83 pair 18 (object 00D3CBA0) are not reviewed here:
-no route selects them and the only descriptor consumer contradicts every layout
-that would close their bytes.  Their object gets no ``residual/`` child and
-keeps both raw gaps.
+Entry 82 pair 0 (object 00D3CBA0) is credited by the maintainer ruling of
+2026-12-24 with a header variant pinned to this clip: eight bytes, without the
+step and reserved bytes.  No route selects the clip.  The layout is derived from
+the stored data, and the game's parser ``func_150A8A18`` contradicts it: it would
+misread the clip.  ``CREDIT_UNPLAYED_FRAMES`` does not concern this clip; none of
+its frames is ever played.
+
+Entry 83 pair 18 of the same object is not reviewed here: no route selects it
+and its declared stride contradicts its channels.  It keeps its raw gap.
 """
 from __future__ import annotations
 
@@ -49,12 +54,20 @@ CREDIT_UNPLAYED_FRAMES = True
 # records and verify_runtime().  ``runtime_duration`` is the tick limit func_1505E0C4 stores
 # at state + 0x18; ``runtime_frames`` is the number of leading frames func_1502D824 can fetch
 # under that limit; ``stored_frames`` is frame-segment size // stride.
+# A row with ``header_variant`` is a clip no route selects: no runtime value exists for it.
 REVIEWED = {
+    82: {'pair': 0, 'descriptor_size': 64, 'frame_stride': 17, 'stored_frames': 75,
+         'logical_indices': [], 'runtime_duration': None, 'runtime_frames': 0,
+         'header_variant': codec.SHORT_HEADER},
     124: {'pair': 36, 'descriptor_size': 88, 'frame_stride': 42, 'stored_frames': 79,
           'logical_indices': [37], 'runtime_duration': 255, 'runtime_frames': 65},
     146: {'pair': 21, 'descriptor_size': 272, 'frame_stride': 139, 'stored_frames': 294,
           'logical_indices': [23], 'runtime_duration': 585, 'runtime_frames': 293},
 }
+# Written to the manifest of a clip with a header variant.
+VARIANT_NOTE = ('Nothing plays this clip: no route selects it. The eight-byte header, without the step and reserved '
+                'bytes, is derived from the stored data; the game\'s parser func_150A8A18 contradicts it and would '
+                'misread the clip. That it is an older header version is inference.')
 # Route loading, logical-route selection and the two record loaders (in addition to
 # model_animation_build.CONSUMER_SPANS, which pins the decoder, frame transfer and
 # duration initializer).
@@ -103,8 +116,12 @@ def _clip_gap(expected, entry):
     return gaps[0]
 
 
+def _whole_segment(row):
+    return CREDIT_UNPLAYED_FRAMES or 'header_variant' in row
+
+
 def _credited_frames(row):
-    return row['stored_frames'] if CREDIT_UNPLAYED_FRAMES else row['runtime_frames']
+    return row['stored_frames'] if _whole_segment(row) else row['runtime_frames']
 
 
 def residual_ranges(expected):
@@ -112,7 +129,7 @@ def residual_ranges(expected):
     ranges = []
     for entry, row in _reviewed_rows(expected):
         start, end = _clip_gap(expected, entry)
-        if CREDIT_UNPLAYED_FRAMES:
+        if _whole_segment(row):
             credited = end
         else:
             credited = start + row['descriptor_size'] + row['runtime_frames'] * row['frame_stride']
@@ -145,10 +162,65 @@ def uncredited_ranges(expected, ranges=None):
     return gaps
 
 
-def _encoded(record, whole):
+def _encoded(record, whole, header_variant=None):
     if whole:
-        return b''.join(codec.encode_clip(record))
+        return b''.join(codec.encode_clip(record, header_variant=header_variant))
     return codec.encode_descriptor(record) + codec.encode_frames(record)
+
+
+def _checked_variant_clip(descriptor, stream, row):
+    """Re-derive the facts of a clip whose header variant comes from the stored data alone."""
+    variant = row['header_variant']
+    try:
+        codec.decode_descriptor(descriptor)
+    except ValueError:
+        pass
+    else:
+        raise ValueError('animation header variant is pinned to a clip the ordinary layout explains')
+    head = codec.decode_descriptor(descriptor, header_variant=variant)
+    stride = codec.frame_stride(head)
+    count = codec.stored_frame_count(len(stream), stride)
+    # The duration byte equals the frame count; nothing else selects a duration for this clip.
+    if (len(descriptor) != row['descriptor_size'] or stride != row['frame_stride']
+            or not count == row['stored_frames'] == head['duration']):
+        raise ValueError('residual animation descriptor or frame counts changed')
+    # Nothing plays such a clip, and the manifest repeats these three facts from the row.
+    if row['runtime_frames'] != 0 or row['runtime_duration'] is not None or row['logical_indices'] != []:
+        raise ValueError('animation header variant is pinned to a clip that nothing plays')
+    record = codec.decode_clip(descriptor, stream, count, header_variant=variant)
+    # Independent agreement: with a step of one and a zero reserved byte put in, the
+    # accepted clip codec must read the same frames from the same frame segment.
+    ordinary = {**{key: value for key, value in record.items() if key != 'header_variant'}, 'keyframe_step': 1}
+    completed = codec.encode_descriptor(ordinary)
+    accepted = model_animation_build.clip_records(completed, stream, runtime_duration=count)
+    if (accepted['frames'] != record['frames']
+            or model_animation_build.encode_clip(accepted, runtime_duration=count) != (completed, stream)):
+        raise ValueError('residual animation frames disagree with the accepted clip codec')
+    return record
+
+
+def _checked_runtime_clip(descriptor, stream, row):
+    """Re-derive the facts of an ordinary clip that stores more frames than the game fetches."""
+    head = codec.decode_descriptor(descriptor)
+    stride = codec.frame_stride(head)
+    # Stored frames follow from the eight-byte segment record and descriptor byte 5 alone.
+    count = codec.stored_frame_count(len(stream), stride)
+    reach = codec.runtime_frame_count(row['runtime_duration'], head['keyframe_step'])
+    if (len(descriptor) != row['descriptor_size'] or stride != row['frame_stride'] or count != row['stored_frames']
+            or reach != row['runtime_frames'] or head['duration'] != 255):
+        raise ValueError('residual animation descriptor or frame counts changed')
+    if not reach < count:
+        # A clip whose runtime frames cover its segment belongs to the ordinary clip codec.
+        raise ValueError('stored animation frames do not extend the reviewed runtime view')
+    # The whole segment must be this descriptor's frames plus zero alignment, whatever is credited.
+    record = codec.decode_clip(descriptor, stream, count)
+    # Independent agreement with the accepted clip codec over the whole stored extent.
+    extent_duration = (count - 1) * record['keyframe_step'] + 1
+    accepted = model_animation_build.clip_records(descriptor, stream, runtime_duration=extent_duration)
+    if (accepted['frames'] != record['frames']
+            or model_animation_build.encode_clip(accepted, runtime_duration=extent_duration) != (descriptor, stream)):
+        raise ValueError('residual animation frames disagree with the accepted clip codec')
+    return record
 
 
 def reviewed(backing, expected):
@@ -167,29 +239,14 @@ def reviewed(backing, expected):
         start, end = entry['rom_start'] + descriptor.offset, entry['rom_start'] + stream.offset + stream.size
         if [start, end] != _clip_gap(expected, entry):
             raise ValueError('residual animation clip is not the uncredited gap of its entry')
-        head = codec.decode_descriptor(descriptor.data)
-        stride = codec.frame_stride(head)
-        # Stored frames follow from the eight-byte segment record and descriptor byte 5 alone.
-        count = codec.stored_frame_count(stream.size, stride)
-        reach = codec.runtime_frame_count(row['runtime_duration'], head['keyframe_step'])
-        if (descriptor.size != row['descriptor_size'] or stride != row['frame_stride'] or count != row['stored_frames']
-                or reach != row['runtime_frames'] or head['duration'] != 255):
-            raise ValueError('residual animation descriptor or frame counts changed')
-        if not reach < count:
-            # A clip whose runtime frames cover its segment belongs to the ordinary clip codec.
-            raise ValueError('stored animation frames do not extend the reviewed runtime view')
-        # The whole segment must be this descriptor's frames plus zero alignment, whatever is credited.
-        record = codec.decode_clip(descriptor.data, stream.data, count)
-        # Independent agreement with the accepted clip codec over the whole stored extent.
-        extent_duration = (count - 1) * record['keyframe_step'] + 1
-        accepted = model_animation_build.clip_records(descriptor.data, stream.data, runtime_duration=extent_duration)
-        if (accepted['frames'] != record['frames']
-                or model_animation_build.encode_clip(accepted, runtime_duration=extent_duration)
-                != (descriptor.data, stream.data)):
-            raise ValueError('residual animation frames disagree with the accepted clip codec')
+        variant = row.get('header_variant')
+        check = _checked_runtime_clip if variant is None else _checked_variant_clip
+        record = check(descriptor.data, stream.data, row)
+        # Both checks compared these with the values derived from the segments.
+        stride, count, reach = row['frame_stride'], row['stored_frames'], row['runtime_frames']
         credited = _credited_frames(row)
         record['frames'] = record['frames'][:credited]
-        fresh = _encoded(record, credited == count)
+        fresh = _encoded(record, credited == count, variant)
         finish = start + len(fresh)
         if [start, finish] not in credited_ranges or finish > end or (credited == count) != (finish == end):
             raise ValueError('residual animation credited range changed')
@@ -201,7 +258,8 @@ def reviewed(backing, expected):
                       'stored_frames': count, 'runtime_frames': reach, 'credited_frames': credited,
                       'uncredited_tail': None if finish == end else [finish, end],
                       'logical_indices': row['logical_indices'], 'runtime_duration': row['runtime_duration'],
-                      'original_sha256': sha(fresh)})
+                      'original_sha256': sha(fresh),
+                      **({} if variant is None else {'header_variant': variant, 'note': VARIANT_NOTE})})
     manifest = {'schema_version': 2, 'profile': 'us', 'part': expected['part'], 'format': codec.FORMAT,
                 'parent_sha256': expected['original_sha256'], 'credit_unplayed_frames': CREDIT_UNPLAYED_FRAMES,
                 'clips': clips}
@@ -244,7 +302,7 @@ def packed_spans(directory, expected):
         if (type(record) is not dict or type(record.get('frames')) is not list
                 or len(record['frames']) != clip['credited_frames']):
             raise ValueError('residual animation credited frame count changed')
-        fresh = _encoded(record, clip['uncredited_tail'] is None)
+        fresh = _encoded(record, clip['uncredited_tail'] is None, clip.get('header_variant'))
         if len(fresh) != clip['rom_end'] - clip['rom_start'] or sha(fresh) != clip['original_sha256']:
             raise ValueError('residual animation fields no longer reproduce reviewed storage')
         spans.append((clip['rom_start'] - expected['rom_start'], fresh))
@@ -282,6 +340,12 @@ def verify_runtime(rom, layout, game):
             raise ValueError('reviewed animation entry has no route table')
         table = model_assets.parse_character_animation_route_table(_route_payload(rom, route_entry))
         logical = [r['logical_animation_index'] for r in table if r['pair_index'] == row['pair']]
+        if 'header_variant' in row:
+            if logical:
+                raise ValueError('a route selects the animation clip reviewed as unplayed')
+            evidence.append({'entry': entry, 'pair': row['pair'], 'route_entry': route_entry.index,
+                             'logical_indices': [], 'runtime_duration': None, 'runtime_frames': 0})
+            continue
         if not logical or logical != row['logical_indices']:
             raise ValueError('reviewed animation logical routes changed')
         payload = rom[animations[entry].start:animations[entry].end]

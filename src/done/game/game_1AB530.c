@@ -8,6 +8,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_indexed_controller_view_worklist.md
  */
 
+/* Sprite sizes of the two lens flare kinds, one row each. func_1517E4A8 reads the first arg3 of a row: 7 for
+ * row 0, 3 for row 1 (D_8008D008), so the last four of row 1 are not read.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800A7250[2][7] = { { 128, 64, 128, 255, 128, 64, 128 }, { 32, 64, 32, 32, 32, 32, 32 } };
+
 void *func_10003C40(s32, s32, s32, s32);
 
 FlareNode *func_1517E080(s32 arg0, s32 arg1) {

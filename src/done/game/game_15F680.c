@@ -7,6 +7,16 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_clipping_resource_families.md
  */
 
+typedef struct {
+    s32 field0;
+    s32 field4;
+} Func15133E3CData;
+
+/* The two effect kinds (0x19 and 0x48) that func_15133E3C sends an event to.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Func15133E3CData D_800A3860 = { 25, 72 };
+
 typedef struct Game15F680HitObject {
     u8 unk_00[0x4F];
     u8 unk_4F;
@@ -861,11 +871,6 @@ void func_15133DE8(void *arg0, s32 *arg1, u8 arg2) {
     }
 }
 void func_15169260(void *, s32, s32, u8);
-typedef struct {
-    s32 field0;
-    s32 field4;
-} Func15133E3CData;
-extern Func15133E3CData D_800A3860;
 
 void func_15133E3C(s32 arg0, u8 arg1) {
     Func15133E3CData sp18;

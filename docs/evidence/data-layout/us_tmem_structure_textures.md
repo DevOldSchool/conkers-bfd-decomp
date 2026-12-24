@@ -290,7 +290,9 @@ the four landed blueprint tiles 131, 132, 137 and 139 (one 4×3 chalk drawing,
 alternative is torn or doubled; 2367 is the weaker of the two. The other
 margin refusals stay unreconstructed: 3381 and 7220-7222 because an
 alternative picture is also plausible, 3425 likewise (its double-width
-reading), and 304, 2832, 3300 and 7259 have no format property. The
+reading), and 304, 2832, 3300 and 7259 have no format property (the ruling of
+2026-12-24 credits 304 on its picture, [record](us_texture_row_pitch.md#rows-of-the-ruling-of-2026-12-24);
+this module still refuses it). The
 image-review refusals of this module, and
 3381, 3425 and 7220-7222, are listed in
 `texture_structured_sources.REVIEW_REJECTED`, so neither module admits them.

@@ -11,6 +11,12 @@ typedef struct Game1EBD00Shades {
     u8 value[3];
 } Game1EBD00Shades;
 
+/* The shade of each of three trail kinds (func_151BE850), then the sprite kinds of the digits 0 to 9 with which func_151BF340 (game_1EC390) draws a two-digit number.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game1EBD00Shades D_800AA8B0 = { { 3, 1, 2 } };
+const Game1EC390Kinds D_800AA8B4 = { { 196, 197, 198, 199, 200, 201, 202, 203, 204, 205 } };
+
 typedef struct Game1EBD00Trail {
     f32 rate;
     Vec3f position;
@@ -49,7 +55,6 @@ void func_1510F800(s32);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_151BEEE0(f32, f32 *, s32, u8, u8, u8, s32, u8, s32);
 s32 func_1510FD20(s32, s32);
-extern Game1EBD00Shades D_800AA8B0;
 
 /* The three ROM callers pass seven arguments (0x15013D38, 0x1502460C, 0x150265CC); arg5 and arg6 are never read. */
 s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s32 arg6) {

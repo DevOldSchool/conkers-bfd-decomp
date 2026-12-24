@@ -7,16 +7,24 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_extended_code_selected_groups.md
  */
 
-void func_15103690(s32 arg0) {
-    func_15103828();
-}
-void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
 typedef struct Game130B40Word {
     s32 value;
 } Game130B40Word;
 
-extern Game130B40Word D_800A2350;
-extern Game130B40Word D_800A2354;
+typedef struct Game130B40Scale {
+    f32 value;
+} Game130B40Scale;
+
+/* The one model id and its scale that func_151036B4 passes to the debris spawner func_15152190.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game130B40Word D_800A2350 = { 226 };
+const Game130B40Scale D_800A2354 = { 1.0f };
+
+void func_15103690(s32 arg0) {
+    func_15103828();
+}
+void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
 
 typedef struct Game130B40Params {
     s32 field_0;
@@ -40,7 +48,7 @@ typedef struct Game130B40Params {
 void func_151036B4(Vec3i *arg0, u8 arg1, s32 arg2) {
     Game130B40Params params;
     Game130B40Word word1;
-    Game130B40Word word2;
+    Game130B40Scale word2;
 
     word1 = D_800A2350;
     word2 = D_800A2354;

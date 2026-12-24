@@ -11,15 +11,24 @@ typedef struct Game131F30Choices {
     u8 bytes[9];
 } Game131F30Choices;
 
+typedef struct Game131F30Color { s32 value; } Game131F30Color;
+
+typedef struct Game131F30Factor { f32 value; } Game131F30Factor;
+
+/* Three nine-entry choice lists for placed objects 0xF9, 0xF8 and 0xF7 (func_15104A80), then the one model id and scale of func_1510558C.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game131F30Choices D_800A2380 = { { 0, 1, 2, 3, 4, 5, 15, 16, 17 } };
+const Game131F30Choices D_800A238C = { { 6, 7, 8, 24, 25, 26, 18, 19, 20 } };
+const Game131F30Choices D_800A2398 = { { 9, 10, 11, 12, 13, 14, 21, 22, 23 } };
+const Game131F30Color D_800A23A4 = { 133 };
+const Game131F30Factor D_800A23A8 = { 0.1f };
+
 typedef struct Game131F30Request {
     s32 count;
     Game131F30Choices *choices;
     void *selected;
 } Game131F30Request;
-
-extern Game131F30Choices D_800A2380;
-extern Game131F30Choices D_800A238C;
-extern Game131F30Choices D_800A2398;
 
 void func_15104A80(PlacedObject *arg0) {
     struct127 *selected;
@@ -291,8 +300,6 @@ void func_15105548(void *arg0, s32 *arg1, u8 arg2) {
     }
 }
 typedef struct Game131F30Surface { s16 values[9]; } Game131F30Surface;
-typedef struct Game131F30Color { s32 value; } Game131F30Color;
-typedef struct Game131F30Factor { f32 value; } Game131F30Factor;
 typedef struct Game131F30Descriptor {
     s32 count, spread;
     Vec3f position, velocity;
@@ -320,8 +327,6 @@ s32 func_15102920(f32, s32, void *, void *, s16, u8, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 void func_151C329C(void *, u8, s32);
 void func_15151D6C(Game131F30Descriptor *, Game131F30Color *, Game131F30Factor *, u32, u8, s32);
-extern Game131F30Color D_800A23A4;
-extern Game131F30Factor D_800A23A8;
 
 void func_1510558C(Game131F30Emitter *arg0) {
     Game131F30Part *part;

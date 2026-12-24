@@ -7,6 +7,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_radial_queue_render_groups.md
  */
 
+/* Three points in a model joint's own space that the unit turns into world positions to measure the joint's height and radius.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_8009FD30 = { 0.0f, 0.0f, 0.0f };
+const Vec3f D_8009FD3C = { 0.0f, 83.0f, 0.0f };
+const Vec3f D_8009FD48 = { 136.0f, -88.0f, 0.0f };
+
 typedef struct GameE4FF0Owner {
     u8 pad0[0x14];
     Vec3f position;

@@ -7,11 +7,94 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-s32 func_150A29C8(u32, u32);
 typedef struct {
     u8 values[5];
 } Func151D8F30Bytes;
-extern Func151D8F30Bytes D_800AB344;
+
+typedef struct {
+    u8 field0;
+    u8 field1;
+    u8 field2;
+} Func151D8E6CBytes;
+
+typedef struct {
+    u32 field_0;
+    u32 field_4;
+    u32 field_8;
+    u32 field_C;
+    u32 field_10;
+    u32 field_14;
+    u32 field_18;
+} Game2062D0Septuple;
+
+typedef struct {
+    u32 field_0;
+    u32 field_4;
+    u32 field_8;
+} Game2062D0Triple;
+
+typedef struct Game2062D0Pair {
+    s32 values[2];
+} Game2062D0Pair;
+
+typedef struct Game2062D0Quint {
+    u32 field_0;
+    u32 field_4;
+    u32 field_8;
+    u32 field_C;
+    u32 field_10;
+} Game2062D0Quint;
+
+typedef union {
+    struct {
+        u32 field_0;
+        u32 field_4;
+        u32 field_8;
+        u32 field_C;
+    } fields;
+    u64 alignment;
+} Game2062D0Quad;
+
+/* Tables of the 13 debris and splash materials, by material number (texture, flags, mode and RGB colour), and between them the short lists of texture numbers from which the texture pickers func_151D8E6C to func_151D9B34 choose at random. D_800AB3C8 is a list of one, like its sibling lists. D_800AB3E8 is the up vector of func_151D9B8C.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800AB320[13] = { 119, 118, 29, 147, 91, 45, 103, 149, 119, 159, 179, 118, 97 };
+const u8 D_800AB330[13] = { 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0 };
+const Func151D8E6CBytes D_800AB340 = { 88, 64, 62 };
+const Func151D8F30Bytes D_800AB344 = { { 46, 48, 45, 51, 52 } };
+const u8 D_800AB34C[4] = { 96, 97, 98, 99 };
+const Game2062D0Septuple D_800AB350 = { 0, 1, 2, 58, 59, 60, 61 };
+const Game2062D0Triple D_800AB36C = { 15, 16, 17 };
+const Game2062D0Triple D_800AB378 = { 143, 144, 145 };
+const Game2062D0Pair D_800AB384 = { { 29, 30 } };
+const Game2062D0Pair D_800AB38C = { { 8, 9 } };
+const Game2062D0Quint D_800AB394 = { 49, 50, 51, 13, 14 };
+const Game2062D0Triple D_800AB3A8 = { 150, 151, 152 };
+const Game2062D0Pair D_800AB3B4 = { { 27, 28 } };
+const Game2062D0Triple D_800AB3BC = { 160, 161, 162 };
+const s32 D_800AB3C8[1] = { 179 };
+const Game2062D0Triple D_800AB3CC = { 185, 186, 187 };
+const Game2062D0Quad D_800AB3D8 = { { 96, 97, 98, 99 } };
+const Vec3f D_800AB3E8 = { 0.0f, -1.0f, 0.0f };
+const u8 D_800AB3F4[13] = { 13, 0, 9, 6, 4, 5, 11, 12, 12, 14, 15, 8, 10 };
+const u8 D_800AB404[13] = { 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0 };
+const u8 D_800AB414[13][3] = {
+    { 255, 255, 255 },
+    { 255, 255, 255 },
+    { 190, 100, 0 },
+    { 255, 255, 255 },
+    { 255, 255, 255 },
+    { 255, 255, 255 },
+    { 30, 200, 10 },
+    { 255, 255, 255 },
+    { 255, 255, 255 },
+    { 255, 255, 255 },
+    { 255, 255, 255 },
+    { 255, 255, 255 },
+    { 255, 255, 255 },
+};
+
+s32 func_150A29C8(u32, u32);
 
 u8 func_151D8E20(void) {
     if ((D_800BE9F0 == 0) && (func_150A29C8(0, 0x1C) == 0)) {
@@ -19,12 +102,6 @@ u8 func_151D8E20(void) {
     }
     return D_800E0A10;
 }
-typedef struct {
-    u8 field0;
-    u8 field1;
-    u8 field2;
-} Func151D8E6CBytes;
-extern Func151D8E6CBytes D_800AB340;
 
 u8 func_151D8E6C(void) {
     Func151D8E6CBytes sp1C;
@@ -93,7 +170,7 @@ s32 func_151D8FD4(void) {
 s32 func_151D8FE0(void) {
     s32 sp1C;
 
-    sp1C = D_800AB34C;
+    sp1C = *(s32 *)D_800AB34C;
     return ((u8 *)&sp1C)[func_150ADA20() & 3];
 }
 typedef struct {
@@ -312,17 +389,6 @@ s32 func_151D9534(SpriteEffect *actor, Vec3f *arg1) {
     }
     return active;
 }
-typedef struct {
-    u32 field_0;
-    u32 field_4;
-    u32 field_8;
-    u32 field_C;
-    u32 field_10;
-    u32 field_14;
-    u32 field_18;
-} Game2062D0Septuple;
-
-extern Game2062D0Septuple D_800AB350;
 
 u8 func_151D97A8(void) {
     Game2062D0Septuple sp1C;
@@ -330,29 +396,6 @@ u8 func_151D97A8(void) {
     sp1C = D_800AB350;
     return *((u8 *)&sp1C + ((func_150ADA20() % 7U) * 4) + 3);
 }
-
-typedef struct {
-    u32 field_0;
-    u32 field_4;
-    u32 field_8;
-} Game2062D0Triple;
-
-typedef union {
-    struct {
-        u32 field_0;
-        u32 field_4;
-        u32 field_8;
-        u32 field_C;
-    } fields;
-    u64 alignment;
-} Game2062D0Quad;
-
-extern Game2062D0Triple D_800AB36C;
-extern Game2062D0Triple D_800AB378;
-extern Game2062D0Triple D_800AB3A8;
-extern Game2062D0Triple D_800AB3BC;
-extern Game2062D0Triple D_800AB3CC;
-extern Game2062D0Quad D_800AB3D8;
 
 u8 func_151D9820(void) {
     Game2062D0Triple sp1C;
@@ -366,11 +409,6 @@ u8 func_151D9878(void) {
     sp1C = D_800AB378;
     return *((u8 *)&sp1C + ((func_150ADA20() % 3U) * 4) + 3);
 }
-typedef struct Game2062D0Pair {
-    s32 values[2];
-} Game2062D0Pair;
-
-extern Game2062D0Pair D_800AB384;
 
 u8 func_151D98D0(void) {
     Game2062D0Pair sp20;
@@ -380,7 +418,6 @@ u8 func_151D98D0(void) {
     index = func_150ADA20() % 2U;
     return *((u8 *)&sp20 + (index * 4) + 3);
 }
-extern Game2062D0Pair D_800AB38C;
 
 u8 func_151D9918(void) {
     Game2062D0Pair sp20;
@@ -390,15 +427,6 @@ u8 func_151D9918(void) {
     index = func_150ADA20() % 2U;
     return *((u8 *)&sp20 + (index * 4) + 3);
 }
-typedef struct Game2062D0Quint {
-    u32 field_0;
-    u32 field_4;
-    u32 field_8;
-    u32 field_C;
-    u32 field_10;
-} Game2062D0Quint;
-
-extern Game2062D0Quint D_800AB394;
 
 u8 func_151D9960(void) {
     Game2062D0Quint sp1C;
@@ -412,7 +440,6 @@ u8 func_151D99C8(void) {
     sp1C = D_800AB3A8;
     return *((u8 *)&sp1C + ((func_150ADA20() % 3U) * 4) + 3);
 }
-extern Game2062D0Pair D_800AB3B4;
 
 u8 func_151D9A20(void) {
     Game2062D0Pair sp20;
@@ -436,7 +463,7 @@ typedef union Game2062D0Word {
 u8 func_151D9AC0(void) {
     Game2062D0Word word;
 
-    word.value = D_800AB3C8;
+    word.value = D_800AB3C8[0];
     return word.bytes[3];
 }
 u8 func_151D9ADC(void) {

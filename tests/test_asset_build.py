@@ -389,7 +389,7 @@ for part in ('00D3CBA0','00E86CF8','00EEC120'):
  assert (source/'manifest.json').read_text()=='{}'
  assert (source/'backing.bin').read_bytes()==b'backing'
  assert (source/'indexes/manifest.json').read_text()=='{}'
- assert (source/'residual/manifest.json').is_file()==(source/'residual/clips.json').is_file()==(part!='00D3CBA0')
+ assert (source/'residual/manifest.json').is_file() and (source/'residual/clips.json').is_file()
  write_if_changed(Path('build/us/animation-clips/parts/models/raw')/(part+'.bin'),(source/'clips.json').read_bytes()+(source/'indexes/indexes.json').read_bytes())
 with Path('animation-clips.calls').open('a') as log:log.write('packed\\n')
 """)
@@ -403,10 +403,9 @@ with Path('animation-clips.calls').open('a') as log:log.write('packed\\n')
             (source / 'indexes').mkdir()
             (source / 'indexes/manifest.json').write_text('{}')
             (source / 'indexes/indexes.json').write_bytes(b'')
-            if part != '00D3CBA0':     # only objects with a reviewed residual clip have the child
-                (source / 'residual').mkdir()
-                (source / 'residual/manifest.json').write_text('{}')
-                (source / 'residual/clips.json').write_text('{}')
+            (source / 'residual').mkdir()
+            (source / 'residual/manifest.json').write_text('{}')
+            (source / 'residual/clips.json').write_text('{}')
         raw = self.root / 'assets/models/raw/UNREVIEWED.bin'
         raw.parent.mkdir(parents=True); raw.write_bytes(b'unreviewed storage')
         names = ['build/us/assets/models/raw/' + part + '.o' for part in (*parts, 'UNREVIEWED')]
@@ -432,7 +431,8 @@ with Path('animation-clips.calls').open('a') as log:log.write('packed\\n')
         self.assertEqual(part.read_bytes(), b'edited channels')
         for name in parts:
             directory = self.root / 'build/assets/animation-clips/us' / name
-            for field in ('manifest.json', 'backing.bin', 'clips.json', 'indexes/manifest.json', 'indexes/indexes.json'):
+            for field in ('manifest.json', 'backing.bin', 'clips.json', 'indexes/manifest.json', 'indexes/indexes.json',
+                          'residual/manifest.json', 'residual/clips.json'):
                 file = directory / field; data = file.read_bytes(); file.unlink()
                 os.utime(directory, ns=(1000000000, 1000000000))
                 self.assertNotEqual(run().returncode, 0)
@@ -1164,11 +1164,13 @@ with Path('sequence.calls').open('a') as log:
     return 0, 100, [(0, 'audio/bank17/index'),
                     (8, 'audio/bank17/sound_bank_control_rzip'),
                     (40, 'audio/bank17/sound-bank/regions/00000000'),
-                    (48, 'audio/bank17/sound-bank/unreconstructed/00000008')]
+                    (48, 'audio/bank17/sound-bank/unreconstructed/00000008'),
+                    (56, 'audio/bank17/sound-bank/marker-lists/00000010')]
 """)
         (self.root / 'scripts/sound_bank_build.py').write_text("""from pathlib import Path
 from build_files import write_if_changed
-for part, name in [('control', 'sound_bank_control_rzip'), ('00000000', 'sound-bank/regions/00000000')]:
+for part, name in [('control', 'sound_bank_control_rzip'), ('00000000', 'sound-bank/regions/00000000'),
+                   ('marker-00000010', 'sound-bank/marker-lists/00000010')]:
     source = Path('build/assets/sound-bank-build/us') / part
     assert (source / 'manifest.json').read_text() == '{}'
     payload = (source / 'records.json').read_bytes()
@@ -1176,7 +1178,7 @@ for part, name in [('control', 'sound_bank_control_rzip'), ('00000000', 'sound-b
 with Path('sound-bank.calls').open('a') as log:
     log.write('packed\\n')
 """)
-        for part in ('control', '00000000'):
+        for part in ('control', '00000000', 'marker-00000010'):
             source = self.root / 'build/assets/sound-bank-build/us' / part
             source.mkdir(parents=True)
             (source / 'manifest.json').write_text('{}')
@@ -1185,7 +1187,8 @@ with Path('sound-bank.calls').open('a') as log:
         hole.parent.mkdir(parents=True)
         hole.write_text('unexplained original bytes')
         names = ['build/us/assets/audio/bank17/' + name + '.o' for name in (
-            'sound_bank_control_rzip', 'sound-bank/regions/00000000', 'sound-bank/unreconstructed/00000008')]
+            'sound_bank_control_rzip', 'sound-bank/regions/00000000', 'sound-bank/unreconstructed/00000008',
+            'sound-bank/marker-lists/00000010')]
         def run():
             return subprocess.run([MAKE, 'ASSETS=1', '-j4', f'LD={sys.executable} {self.ld}', *names],
                                   cwd=self.root, text=True, capture_output=True)
@@ -1195,6 +1198,7 @@ with Path('sound-bank.calls').open('a') as log:
         # The unreconstructed hole is an extracted original, still linked by LD.
         self.assertEqual([linked_payload(p).decode() for p in objects[:2]] + [objects[2].read_text()],
                          ['control', '00000000', 'unexplained original bytes'])
+        self.assertEqual(linked_payload(objects[3]).decode(), 'marker-00000010')
         before = [p.stat().st_mtime_ns for p in objects]
         self.assertEqual(run().returncode, 0)
         self.assertEqual([p.stat().st_mtime_ns for p in objects], before)
@@ -1204,7 +1208,7 @@ with Path('sound-bank.calls').open('a') as log:
         source.write_text('changed native records')
         self.assertEqual(run().returncode, 0)
         self.assertEqual(linked_payload(objects[1]).decode(), 'changed native records')
-        self.assertEqual([objects[i].stat().st_mtime_ns for i in (0, 2)], [before[i] for i in (0, 2)])
+        self.assertEqual([objects[i].stat().st_mtime_ns for i in (0, 2, 3)], [before[i] for i in (0, 2, 3)])
         part = self.root / 'build/us/sound-bank/parts/audio/bank17/sound-bank/regions/00000000.bin'
         part.unlink()
         self.assertEqual(run().returncode, 0)

@@ -11,6 +11,17 @@
  * Every source-unit function has a C body.
  */
 
+/* The default actor script, five commands of an opcode and four argument bytes, which func_1507BB28 returns and D_80086A88 names.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_8009A120[25] = {
+    0x67, 0x14, 0x0F, 0x19, 0x00,
+    0x31, 0x80, 0x00, 0x00, 0x00,
+    0x33, 0xFF, 0x00, 0x00, 0x00,
+    0x01, 0x14, 0x00, 0x00, 0x00,
+    0x08, 0x00, 0x00, 0x00, 0x00,
+};
+
 typedef struct GameA28B0NestedState {
     u8 unk_00[8];
     s16 unk_08;
@@ -2481,7 +2492,7 @@ void (*D_80086730[])(void) = {
 };
 /* Key 1 and 0xFA both select the script D_8009A120; a NULL value ends the table. */
 GameA28B0ScriptEntry D_80086A88[] = {
-    { D_8009A120, 1 },
-    { D_8009A120, 0xFA },
+    { (u8 *)D_8009A120, 1 },
+    { (u8 *)D_8009A120, 0xFA },
     { NULL, 0 },
 };

@@ -437,7 +437,7 @@ s32 func_1514D310(void *arg0) {
     Game179F30Node *node;
     Game179F30Node *next;
     s16 sentinel;
-    s16 (**entries)[4];
+    const s16 (**entries)[4];
 
     sentinel = -1;
     node = *(Game179F30Node **)((u8 *)arg0 + 0x2F4);
@@ -1856,8 +1856,8 @@ void func_1501214C(void *);
  * This unit's complete .data section, 0x8008AA70-0x8008AC58 plus end-of-object
  * padding to 0x8008AC60: a 58-entry action table (the index lists in .rodata
  * reach 57; func_1514D15C calls entry 23 directly), signal and query tables,
- * 22 pointers to index lists in .rodata and 28 pointers to dispatch entries
- * in .rodata. game_50D80 also reads D_8008ABE8.
+ * 22 pointers to index lists and 28 pointers to dispatch entries, both in
+ * data/game_data_800A5E60.c. game_50D80 also reads D_8008ABE8.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void (*D_8008AA70[])(void *) = {
@@ -1938,7 +1938,7 @@ s32 (*D_8008AB64[])(s32, s32, s32) = {
     NULL,
     NULL,
 };
-u8 *D_8008AB90[] = {
+const u8 *D_8008AB90[] = {
     D_800A5E64, D_800A5E68, D_800A5E74, D_800A5E60,
     D_800A5E78, D_800A5E7C, D_800A5E80, D_800A5E84,
     D_800A5E88, D_800A5E8C, D_800A5E90, D_800A5E94,
@@ -1946,7 +1946,7 @@ u8 *D_8008AB90[] = {
     D_800A5EA8, D_800A5EAC, D_800A5EB0, D_800A5EB4,
     D_800A5EB8, D_800A5EBC,
 };
-s16 (*D_8008ABE8[28])[4] = {
+const s16 (*D_8008ABE8[28])[4] = {
     &D_800A5FCC, &D_800A5FC4, &D_800A5FBC, &D_800A5FAC,
     &D_800A5FA4, &D_800A5FB4, &D_800A5F9C, &D_800A5F94,
     &D_800A5F2C, &D_800A5F34, &D_800A5F3C, &D_800A5F4C,

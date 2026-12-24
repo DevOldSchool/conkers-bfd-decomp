@@ -26,8 +26,9 @@ batch retains these accepted clip inputs and unresolved-clip exclusions.
 
 A later child contract rebuilds the descriptor and the runtime-reached frames
 of pair 36 of entry 124 and pair 21 of entry 146; see
-[residual animation clips](us_residual_animation_clips.md). Both duration tails and the
-excluded clips of entries 82 and 83 stay raw.
+[residual animation clips](us_residual_animation_clips.md). It rebuilds both duration
+tails since the ruling of 2026-12-23 and the excluded clip of entry 82 since the ruling of
+2026-12-24; the excluded clip of entry 83 stays raw.
 
 ## Character 146 runtime routing
 

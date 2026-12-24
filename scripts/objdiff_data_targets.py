@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import posixpath
 import re
 import subprocess
 import sys
@@ -1019,7 +1020,8 @@ def prepare_rebuilt_asset(rom, *, key, name, extent, packed, hashes,
                                               original, label)
     unit = {'key': key, 'kind': 'rebuilt_asset', 'section': '.data',
             'size': end - start, 'rom_start': start, 'rom_end': end,
-            'source_inputs': {(source_directory / p).as_posix(): h for p, h in hashes.items()},
+            # Normalised like a build receipt's inputs: a part may name a sibling's records with '..'.
+            'source_inputs': {posixpath.normpath((source_directory / p).as_posix()): h for p, h in hashes.items()},
             'linked_inputs': {linked.relative_to(ROOT).as_posix(): hashlib.sha256(linked_bytes).hexdigest()},
             'target_path': key + '/target.o', 'target_sha256': objdiff_targets.sha256(target),
             'base_path': key + '/base.o', 'base_sha256': objdiff_targets.sha256(base),

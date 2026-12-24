@@ -7,6 +7,24 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
+typedef struct Game36680FourBytes {
+    u32 word;
+} Game36680FourBytes;
+
+typedef struct Game36680TwoBytes {
+    u16 half;
+} Game36680TwoBytes;
+
+/* Byte tables of the point-light handlers in D_80082BFC. A handler gets its slot number as arg1 and subtracts the first slot of its group: 0x18 for the first three tables (func_15009990), 0x45 for the fourth (func_15009A38), 0x33 for the fifth (func_1500A2AC) and 0x38 for the last (func_1500A2F4).
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_80095B60[4] = { 1, 2, 3, 4 };
+const u8 D_80095B64[4] = { 23, 24, 25, 26 };
+const u8 D_80095B68[4] = { 246, 243, 237, 240 };
+const u8 D_80095B6C[4] = { 27, 28, 29, 30 };
+const Game36680FourBytes D_80095B70 = { 0x02030405 }; // the bytes 2, 3, 4, 5
+const Game36680TwoBytes D_80095B74 = { 0x0001 }; // the bytes 0, 1
+
 void func_100226F0(void *, s32);
 void func_1515D4D4(s32, s32, s32, u8);
 
@@ -227,8 +245,8 @@ void func_15009990(PointLight *arg0, s32 arg1) {
     LightEffect *temp_v0;
     u8 sp40[1];
 
-    sp40[0] = D_80095B50[arg1];
-    temp_v0 = func_1516295C(arg0, D_80095B48[arg1], D_80095B4C[arg1], 2, 0x12C, 0xC, -1, 0, -1, 1, 1, 0xFF, 1);
+    sp40[0] = D_80095B68[arg1 - 0x18];
+    temp_v0 = func_1516295C(arg0, D_80095B60[arg1 - 0x18], D_80095B64[arg1 - 0x18], 2, 0x12C, 0xC, -1, 0, -1, 1, 1, 0xFF, 1);
     if (temp_v0 != 0) {
         func_10022EC0((u8 *)temp_v0 + 0x48, sp40, 1);
     }
@@ -240,7 +258,7 @@ void func_15009A38(PointLight *arg0, s32 arg1) {
     sp20.flags = 2;
     sp20.updateCallback = -1;
     sp20.timer = 0x12C;
-    sp20.callbackSet = D_80095B27[arg1];
+    sp20.callbackSet = D_80095B6C[arg1 - 0x45];
     func_1516037C(&sp20, arg0, 0, 0xFF, 1);
 }
 LightEffect *func_15162FAC(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s8 arg5, u8 arg6, s32 arg7);
@@ -361,10 +379,6 @@ void func_1500A21C(PointLight *arg0, u8 arg1) {
 void func_1500A260(PointLight *arg0, u8 arg1) {
     func_15162FAC(arg0, 2, 0, 2, 0x12C, 0xD, 0xFF, 1);
 }
-typedef struct Game36680FourBytes {
-    u32 word;
-} Game36680FourBytes;
-extern Game36680FourBytes D_80095B70;
 
 void func_1500A2AC(PointLight *arg0, s32 arg1) {
     Game36680FourBytes sp1C;
@@ -373,10 +387,6 @@ void func_1500A2AC(PointLight *arg0, s32 arg1) {
     func_151B8DB0(arg0, *((u8 *)&sp1C + arg1 - 0x33), 0xFF, 1);
 }
 LightEffect *func_15164208(PointLight *, u8, u8, s32);
-typedef struct Game36680TwoBytes {
-    u16 half;
-} Game36680TwoBytes;
-extern Game36680TwoBytes D_80095B74;
 
 void func_1500A2F4(PointLight *arg0, s32 arg1) {
     Game36680TwoBytes sp1C;

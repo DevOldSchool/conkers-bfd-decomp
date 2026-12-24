@@ -7,6 +7,17 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_continued.md
  */
 
+/* Direction of the particles of three regions as a base and a random range, in 1/256 turns (func_150FCBC0), then the corner colours of the ground quad that game_12A460 spawns: red, green, blue, alpha and a vertex flag for each of four corners.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s16 D_800A1EE0[3][2] = { { -40, 80 }, { -13, 63 }, { -50, 63 } };
+const s16 D_800A1EEC[4][5] = {
+    { 255, 255, 255, 255, 0 },
+    { 255, 255, 255, 0, 0 },
+    { 255, 255, 255, 0, 0 },
+    { 255, 255, 255, 255, 0 },
+};
+
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void func_150FCBC0(u8);
 void *func_151D8868(s8 *, s32, u8, s32);

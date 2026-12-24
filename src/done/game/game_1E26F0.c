@@ -12,6 +12,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_radial_queue_render_groups.md
  */
 
+/* The two end points of the beam between two characters, each in the space of a joint of its character. func_151B5328 reads them.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const f32 D_800AA400[3] = { -3.0f, 11.0f, -4.0f };
+const f32 D_800AA40C[3] = { 0.0f, -5.0f, -7.0f };
+
 void *func_10022EC0(void *, const void *, u32);
 s32 func_15083E90(u8);
 

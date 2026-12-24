@@ -1,7 +1,8 @@
 """Uniform fill after terminated ID3v1 fields: derived extents, one closed form, source recovery.
 
-Bytes after a terminator that are not one repeated printable character are
-never owned, represented or credited.
+Bytes after a terminator that are not one repeated printable character have no
+source form. The one exception is derived, not stored: the title remainder that
+follows the rule of 2026-12-24 (a shared constant, then the artist text).
 """
 import copy
 import json
@@ -15,7 +16,7 @@ from scripts import mp3_spectral_build as build
 from test_mp3_spectral_build import fixture
 
 # The 21 bytes after the title terminator of the reviewed US records. They are
-# not uniform, so this family leaves them unreconstructed.
+# not uniform, so padding.json can never describe them; codec.title_remainder derives them.
 TITLE_RESIDUE = b' /c:"" /a:"Robin Bean'
 FILL = {'kind': 'fill', 'character': ' '}
 
@@ -54,7 +55,7 @@ class FillCodecTests(unittest.TestCase):
         # Both fields have bytes after their NUL; only the artist's are uniform.
         self.assertEqual(codec.padded_fields(self.tag), [('title', 12, 21), ('artist', 48, 15)])
         self.assertEqual(codec.encode(self.record, self.tag), [(48, b' ' * 15)])
-        # Text and fill are disjoint and leave exactly the title residue unproduced.
+        # Text and fill are disjoint; only the derived title remainder is left.
         joined = tags.merge([*tags.encode(self.tag), *codec.encode(self.record, self.tag)])
         self.assertEqual(joined, [(0, tag()[:12]), (33, tag()[33:])])
         self.assertEqual(sum(len(data) for _, data in joined), 92 + 15)
@@ -150,6 +151,29 @@ class FillCodecTests(unittest.TestCase):
         with self.assertRaises(ValueError): codec.encode(self.record, broken)
 
 
+class TitleRemainderTests(unittest.TestCase):
+    def test_remainder_is_the_constant_and_the_artist_cut_at_the_title_width(self):
+        self.assertEqual(len(codec.INFERRED_TAGGER_SWITCHES), 11)
+        record = tags.decode(tag())
+        self.assertEqual(codec.title_remainder(record), [(12, TITLE_RESIDUE)])
+        joined = tags.merge([*tags.encode(record), *codec.encode(codec.decode(tag()), record),
+                             *codec.title_remainder(record)])
+        self.assertEqual(joined, [(0, tag())])
+        # It follows the typed text: another artist, another title length, no terminator.
+        other = copy.deepcopy(record); other['fields']['artist']['text'] = 'Someone Else'
+        self.assertEqual(codec.title_remainder(other), [(12, b' /c:"" /a:"Someone El')])
+        other['fields']['title']['text'] = 'untitled 2'
+        self.assertEqual(codec.title_remainder(other), [(14, b' /c:"" /a:"Someone ')])
+        other['fields']['title']['text'] = 'x' * 24
+        self.assertEqual(codec.title_remainder(other), [(28, b' /c:"')])
+        other['fields']['title'] = {'text': 'x' * 29, 'terminated': True}
+        self.assertEqual(codec.title_remainder(other), [])
+        self.assertEqual(codec.title_remainder(tags.decode(space_filled_tag())), [])
+        # Text that does not reach the field width is refused, never padded.
+        other = copy.deepcopy(record); other['fields']['artist']['text'] = 'Nine char'
+        with self.assertRaisesRegex(ValueError, 'longer than'): codec.title_remainder(other)
+
+
 class FillBuildTests(unittest.TestCase):
     def stream(self, record):
         original = self.audio + record + b'unknown tail'
@@ -220,42 +244,46 @@ class FillBuildTests(unittest.TestCase):
 
     def test_verify_entries_pins_exactly_one_artist_fill_per_entry(self):
         with patch.object(padding, 'ENTRIES', (7,)):
-            self.assertEqual(padding.verify_entries([(self.expected, self.original)]), {'entries': 1, 'bytes': 15})
+            wanted = {'entries': 1, 'bytes': 15, 'title_bytes': 21}
+            self.assertEqual(padding.verify_entries([(self.expected, self.original)]), wanted)
             unrelated = dict(self.expected, entry=8)
             self.assertEqual(padding.verify_entries([(unrelated, self.original), (self.expected, self.original)]),
-                             {'entries': 1, 'bytes': 15})
+                             wanted)
             with self.assertRaisesRegex(ValueError, 'missing from the stream set'):
                 padding.verify_entries([(unrelated, self.original)])
             for record, reason in ((metadata_fixture_tag(), 'no uniform field fill'),
                                    (space_filled_tag(), 'no uniform field fill'),
                                    (tag(artist=b'Robin Beanland\0' + b' ' * 14 + b'x'), 'no uniform field fill'),
                                    (tag(title=b'untitled\0' + b' ' * 21), 'exactly its artist fill'),
-                                   (tag(artist=b'Robin Beanlan\0' + b' ' * 16), 'exactly its artist fill')):
+                                   (tag(artist=b'Robin Beanlan\0' + b' ' * 16), 'exactly its artist fill'),
+                                   # One changed byte, in the constant or in the artist characters.
+                                   (tag(title=b'untitled\0' + b' /d:"" /a:"Robin Bean'), 'outside the reviewed rule'),
+                                   (tag(title=b'untitled\0' + b' /c:"" /a:"Robin Beam'), 'outside the reviewed rule'),
+                                   (tag(title=b'untitled \0' + b' /c:"" /a:"Robin Bea'), 'outside the reviewed rule')):
                 original, expected = self.stream(record)
                 with self.assertRaisesRegex(ValueError, reason):
                     padding.verify_entries([(expected, original)])
         with self.assertRaisesRegex(ValueError, 'missing from the stream set'):
             padding.verify_entries([(self.expected, self.original)])
 
-    def test_composition_and_report_credit_exclude_the_title_residue(self):
+    def test_composition_and_report_credit_the_fill_and_the_derived_title_remainder(self):
         at = self.offset
         packed, spans, hashes = build.packed_stream(self.directory, self.expected,
             include_partial=True, include_metadata=True, include_padding=True)
         self.assertEqual(packed, self.original)
-        self.assertEqual(sum(len(data) for _, data in spans), 414 + 92 + 15)
-        self.assertIn((at + 33, tag()[33:]), spans)
-        # No generated span reaches into the 21 bytes after the title terminator.
-        self.assertTrue(all(start + len(data) <= at + 12 or start >= at + 33 for start, data in spans))
+        self.assertEqual(sum(len(data) for _, data in spans), 414 + 128)
+        # Text, fill and title remainder close the whole record; the remainder adds no input.
+        self.assertTrue(any(start <= at and start + len(data) == at + 128 and data.endswith(tag())
+                            for start, data in spans))
         self.assertEqual(len(hashes), 7)
         text_only = build.packed_stream(self.directory, self.expected, include_partial=True, include_metadata=True)
         self.assertEqual(sum(len(data) for _, data in text_only[1]), 414 + 92)
         with self.assertRaisesRegex(ValueError, 'placed by the tag text'):
             build.packed_stream(self.directory, self.expected, include_partial=True, include_padding=True)
         ranges = build.report_ranges(self.original, self.expected)
-        self.assertIn([at + 33, at + 128], ranges)
-        self.assertTrue(all(end <= at + 12 or start >= at + 33 for start, end in ranges))
+        self.assertTrue(any(start <= at and end == at + 128 for start, end in ranges))
         self.assertEqual(sum(end - start for start, end in ranges)
-                         - sum(end - start for start, end in self.tracked_ranges(self.original, self.expected)), 15)
+                         - sum(end - start for start, end in self.tracked_ranges(self.original, self.expected)), 36)
         from test_objdiff_data_targets import object_file, targets
         linked = self.root / 'build/us/assets/audio/mp3/streams/0007.o'
         linked.parent.mkdir(parents=True); linked.write_bytes(object_file([('.data', 1, 3, packed)]))
@@ -263,9 +291,9 @@ class FillBuildTests(unittest.TestCase):
             unit, _ = targets.prepare_mp3_spectral_stream(self.original, self.expected, output=self.root / 'report')
             self.assertEqual(unit['report_data_bytes'], sum(end - start for start, end in ranges))
             self.assertEqual(unit['report_data_bytes'],
-                             sum(end - start for start, end in self.tracked_ranges(self.original, self.expected)) + 15)
+                             sum(end - start for start, end in self.tracked_ranges(self.original, self.expected)) + 36)
             self.assertEqual(len(unit['source_inputs']), 9)
-            # The whole linked object is compared with the ROM; only the ranges are credited.
+            # The whole linked object is compared with the ROM, uncredited tail included.
             for position in (at + 48, at + 62, at + 12, len(packed) - 1):
                 changed = bytearray(packed); changed[position] ^= 1
                 linked.write_bytes(object_file([('.data', 1, 3, changed)]))
@@ -299,7 +327,7 @@ class FillBuildTests(unittest.TestCase):
     def test_edits_fail_the_reviewed_contract_and_races_are_detected(self):
         residue = TITLE_RESIDUE.decode()
         edits = [lambda r: r['fields']['artist'].update(character='_'),
-                 # Claiming the title residue is refused in every form.
+                 # Storing the title residue is refused in every form.
                  lambda r: r['fields'].update(title={'kind': 'text', 'text': residue}),
                  lambda r: r['fields'].update(title={'kind': 'fill', 'character': ' '}),
                  lambda r: r['fields'].pop('artist'), lambda r: r.update(raw='00')]
@@ -317,6 +345,22 @@ class FillBuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'no longer reproduces'):
             padding.packed_padding(self.pad, self.contract, self.meta, self.tag_contract)
         (self.meta / 'tag.json').write_text(json.dumps(text))
+        contract, tag_contract = padding.reviewed_title(self.original, self.expected)
+        self.assertEqual(contract['ranges'], [[self.offset + 12, self.offset + 33]])
+        self.assertEqual(padding.packed_title(contract, self.meta, tag_contract), [(self.offset + 12, TITLE_RESIDUE)])
+        changed = copy.deepcopy(text); changed['fields']['artist']['text'] = 'Sobin Beanland'
+        (self.meta / 'tag.json').write_text(json.dumps(changed))
+        with self.assertRaisesRegex(metadata.InputError, 'recover-metadata'):
+            padding.packed_title(contract, self.meta, tag_contract)
+        (self.meta / 'tag.json').write_text(json.dumps(text))
+        derive = codec.title_remainder
+        def racing_title(record):
+            with (self.meta / 'tag.json').open('a') as stream: stream.write(' ')
+            return derive(record)
+        with patch.object(codec, 'title_remainder', side_effect=racing_title):
+            with self.assertRaisesRegex(ValueError, 'changed during title derivation'):
+                padding.packed_title(contract, self.meta, tag_contract)
+        (self.meta / 'tag.json').write_text(json.dumps(text))
         encode = codec.encode
         for racing_path in (self.pad / 'padding.json', self.meta / 'tag.json'):
             def racing(record, tag_record, path=racing_path):
@@ -326,3 +370,42 @@ class FillBuildTests(unittest.TestCase):
             with patch.object(codec, 'encode', side_effect=racing):
                 with self.assertRaisesRegex(ValueError, 'changed during packing'):
                     padding.packed_padding(self.pad, self.contract, self.meta, self.tag_contract)
+
+    def test_unreviewed_or_different_title_remainders_are_not_owned(self):
+        self.assertIsNone(padding.reviewed_title(self.original, dict(self.expected, entry=118)))
+        for record in (metadata_fixture_tag(), space_filled_tag(), tag(title=b'untitled\0' + b' ' * 21)):
+            original, expected = self.stream(record)
+            self.assertIsNone(padding.reviewed_title(original, expected))
+
+
+ROM = Path(__file__).resolve().parents[1] / 'roms/baserom.us.z64'
+
+
+@unittest.skipUnless(ROM.exists(), 'US ROM not available')
+class TitleRemainderRomTests(unittest.TestCase):
+    def test_all_151_title_remainders_and_their_six_mirrors_are_derived(self):
+        from scripts import mp3_assets, mp3_residue_codec
+        _, _, _, family = mp3_assets.load_profile_mp3_assets('us', ROM)
+        remainders, mirrored = set(), {}
+        for stream in family.streams:
+            if stream.entry_index not in padding.ENTRIES: continue
+            data = stream.data
+            at = mp3_assets.parse_mp3_cue_stream(data).trailing_offset
+            (start, text), = codec.title_remainder(tags.decode(data[at:at + 128]))
+            self.assertEqual((start, data[at + 12:at + 33]), (12, text))
+            remainders.add(text)
+            # The accepted block rule mirrors six of them. Its positions leave out the nine-byte
+            # command records, which all precede the tag.
+            frames, _, _, _ = build.codec.scan_stream(data)
+            shift = 9 * sum(1 for frame in frames if frame['header']['copyright'])
+            positions = mp3_residue_codec.sources(at + 128 - shift, len(data) - shift)
+            copies = [at + 128 + n for n, source in enumerate(positions) if 12 <= source - (at - shift) < 33]
+            if copies:
+                self.assertEqual(bytes(data[n] for n in copies), text[::-1])
+                mirrored[stream.entry_index] = len(copies)
+        self.assertEqual(remainders, {TITLE_RESIDUE})
+        self.assertEqual(mirrored, dict.fromkeys((21, 212, 219, 221, 302, 313), 21))
+
+
+if __name__ == '__main__':
+    unittest.main()

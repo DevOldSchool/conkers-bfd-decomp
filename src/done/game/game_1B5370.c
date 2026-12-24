@@ -6,6 +6,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_display_transition_groups.md
  */
 
+/* Delays in ticks between flashes of a type 2 light fade, which func_151880C0 steps through and repeats.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800A7390[8] = { 60, 6, 100, 6, 40, 55, 6, 90 };
+
 void func_100226F0(void *, s32);
 
 typedef struct Game1B5370Fade {

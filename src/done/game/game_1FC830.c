@@ -255,10 +255,6 @@ typedef struct Game1FC830ImpactBurst {
     u8 kind;
 } Game1FC830ImpactBurst;
 
-typedef struct Game1FC830ImpactResources {
-    s32 ids[7];
-} Game1FC830ImpactResources;
-
 void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15143134(f32 *, f32 *, s32);
 void func_15143794(s16, s16, f32, void *);
@@ -267,7 +263,6 @@ void func_15151A38(Game1FC830ImpactSpray *, u8, s32);
 void func_15150D1C(Game1FC830ImpactBurst *, u8, s32);
 void func_1504715C(Game71820Hit *, void *);
 void func_151A9834(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
-extern Game1FC830ImpactResources D_800AAF40;
 
 void func_151CFA4C(Game1FC830ImpactOwner *arg0, u8 arg1, s32 arg2) {
     Vec3f angles;

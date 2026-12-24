@@ -12,6 +12,28 @@ typedef struct Game6B320MaskPair {
     u32 second;
 } Game6B320MaskPair;
 
+/* Tables for the three kinds of detached body parts: the parent of each part (reached through D_80084454), the part masks of the three groups of kind 2 (through D_8008446C), and the part counts.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const s8 D_80098890[31] = {
+    -2, -2, -2, -1, -1, 4, 5, 6, 4, 8, 4, 10,
+    4, 4, -2, -2, -2, -2, 3, 18, 19, 20, -1, 22,
+    23, -1, 25, 26, -1, 28, 29,
+};
+const s8 D_800988B0[27] = {
+    -2, -1, -1, 2, 3, -1, 5, 6, -1, 8, 9, -1,
+    11, 12, -1, -1, -1, 16, -1, 18, -1, 20, -1, 22,
+    23, 24, 25,
+};
+const s8 D_800988CC[45] = {
+    -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2,
+    -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2,
+    -2, -1, 25, 26, 25, 28, 25, 30, -2, -2, -2, -2,
+    -1, 36, 37, 36, 39, 36, 41, -2, -1,
+};
+const Game6B320MaskPair D_800988FC[3] = { { 0xFE000000, 0 }, { 0, 0x7F0 }, { 0, 0x1000 } };
+const u8 D_80098914[3] = { 27, 31, 45 };
+
 extern Game6B320MaskPair *D_8008446C[];
 void func_1503DF0C(s32, s32, s32, s32);
 
@@ -560,12 +582,11 @@ void func_1503F404(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
  * unit's .rodata.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-extern Game6B320MaskPair D_800988FC[];
 void (*D_80084430[])(void *, s32) = {
     func_1503F078, (void (*)(void *, s32))func_1503F0AC, func_1503F0D8,
 };
 void (*D_8008443C[])(s32) = { func_1503EFC4, func_1503F108, func_1503F16C };
 void (*D_80084448[])(s32) = { func_1503EEC0, func_1503EEC0, func_1503F2B0 };
-s8 *D_80084454[] = { D_800988B0, D_80098890, D_800988CC };
+s8 *D_80084454[] = { (s8 *)D_800988B0, (s8 *)D_80098890, (s8 *)D_800988CC };
 u8 *D_80084460[] = { NULL, NULL, NULL };
-Game6B320MaskPair *D_8008446C[] = { NULL, NULL, D_800988FC };
+Game6B320MaskPair *D_8008446C[] = { NULL, NULL, (Game6B320MaskPair *)D_800988FC };

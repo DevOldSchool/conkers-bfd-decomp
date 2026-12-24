@@ -667,10 +667,6 @@ typedef struct Game1865D0A974Payload {
     u8 bytes[0x2C];
 } Game1865D0A974Payload;
 
-typedef struct Game1865D0A974Entry {
-    u8 bytes[0x34];
-} Game1865D0A974Entry;
-
 typedef struct Game1865D0A974Descriptor {
     s8 field00;
     u8 pad01[3];
@@ -694,7 +690,6 @@ typedef struct Game1865D0A974Locals {
     Game1865D0A974Descriptor descriptor;
 } Game1865D0A974Locals;
 
-extern Game1865D0A974Entry D_800A636C[];
 void *func_151A8B20(void *, s16, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
@@ -702,7 +697,7 @@ void func_1515A974(void *arg0, s32 arg1) {
     typedef struct { u8 bytes[4]; } Byte4;
     typedef struct { s32 words[10]; } Copy40;
     Game1865D0A974Descriptor descriptor;
-    Game1865D0A974Entry *temp_v0;
+    const Game1865D0EmitterPreset *temp_v0;
     void *result;
     Game1865D0A974Payload payload;
     u8 temp_v1;
@@ -714,8 +709,8 @@ void func_1515A974(void *arg0, s32 arg1) {
     temp_v0 = &D_800A636C[temp_v1];
     descriptor.field00 = 0xF;
     descriptor.owner = arg0;
-    descriptor.field08 = *(f32 *)&temp_v0->bytes[0];
-    descriptor.field0C = *(f32 *)&temp_v0->bytes[4];
+    descriptor.field08 = temp_v0->rate;
+    descriptor.field0C = temp_v0->randomRate;
     descriptor.field24 = 0;
     descriptor.field25 = -1;
     descriptor.field26 = 2;
@@ -724,8 +719,8 @@ void func_1515A974(void *arg0, s32 arg1) {
     descriptor.zero18 = 0.0f;
     descriptor.zero1C = 0.0f;
     descriptor.zero20 = 0.0f;
-    *(Byte4 *)&payload.bytes[0] = *(Byte4 *)&temp_v0->bytes[8];
-    *(Copy40 *)&payload.bytes[4] = *(Copy40 *)&temp_v0->bytes[0xC];
+    *(Byte4 *)&payload.bytes[0] = *(Byte4 *)&temp_v0->lifeBase;
+    *(Copy40 *)&payload.bytes[4] = *(Copy40 *)&temp_v0->rateBase;
     result = func_151A8B20(&descriptor, -1, 0x2C, 0xFF, 0);
     if (result != 0) {
         func_10022EC0((u8 *)result + 0x80, &payload, 0x2C);

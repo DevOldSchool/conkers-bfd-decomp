@@ -7,6 +7,22 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
+typedef struct GameEC420Word { s32 value; } GameEC420Word;
+
+typedef struct GameEC420Scale { f32 value; } GameEC420Scale;
+
+typedef struct GameEC420Head {
+    f32 value;
+} GameEC420Head;
+
+/* Initial values of four small locals, one entry each: the model id and scale that func_150C01DC passes to the debris spawner func_15152190, and the scales that func_150C04C0 and func_150C0648 pass to func_15150400.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const GameEC420Word D_800A0100 = { 5 };
+const GameEC420Scale D_800A0104 = { 1.0f };
+const GameEC420Head D_800A0108 = { 1.0f };
+const GameEC420Head D_800A010C = { 1.0f };
+
 void func_150BEF70(s32 arg0) {
 
 }
@@ -549,7 +565,6 @@ void func_150BFFE0(struct127 *arg0) {
     spawn.field68 = 0.877551f;
     func_15153634(&spawn, 0xFF, 0xFF, 1);
 }
-typedef struct GameEC420Word { s32 value; } GameEC420Word;
 typedef struct GameEC420Burst {
     s32 field00;
     s32 field04;
@@ -569,8 +584,6 @@ typedef struct GameEC420Burst {
     f32 field38;
 } GameEC420Burst;
 void func_15152190(void *, void *, void *, u32, f32, u8, u8, s32);
-extern GameEC420Word D_800A0100;
-extern GameEC420Word D_800A0104;
 
 s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     Vec3f position;
@@ -581,7 +594,7 @@ s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     {
         GameEC420Burst burst;
         GameEC420Word word1;
-        GameEC420Word word2;
+        GameEC420Scale word2;
         word1 = D_800A0100;
         word2 = D_800A0104;
         burst.field00 = 5;
@@ -651,10 +664,6 @@ s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     return 0;
 }
 
-typedef struct GameEC420Head {
-    s32 value;
-} GameEC420Head;
-
 typedef struct GameEC420Packet {
     f32 base;
     GameEC420Head head;
@@ -689,7 +698,6 @@ typedef struct GameEC420Packet {
 } GameEC420Packet;
 
 void func_15150400(s32 *, s16 *, u8, s32);
-extern GameEC420Head D_800A0108;
 
 void func_150C04C0(void *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s32 arg5) {
     GameEC420Packet packet;
@@ -768,7 +776,6 @@ typedef struct GameEC420CollisionPacket {
 
 f32 func_150ADA68(void);
 s32 func_15133B98(ModelEffect *, f32, f32, f32, f32, s32);
-extern GameEC420Head D_800A010C;
 
 s32 func_150C0648(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     s32 enabled;

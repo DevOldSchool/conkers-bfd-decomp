@@ -80,7 +80,8 @@ def reviewed_streams(root=ROOT):
                     'seed_source_sha256': seed_sha, 'frame_count': count, 'selected_frames': selected_count,
                     'rom_ranges': [[stream.rom_start + start, stream.rom_start + end] for start, end in ranges]}
         selected.append((expected, stream.data))
-    # Each reviewed tag owns exactly its uniform artist fill (RULING 4); anything else is a contract change.
+    # Each reviewed tag owns exactly its uniform artist fill (RULING 4) and the derived title
+    # remainder (ruling of 2026-12-24); anything else is a contract change.
     padding.verify_entries(selected)
     return rom, selected
 
@@ -253,6 +254,12 @@ def packed_stream(directory, expected, *, include_partial=False, cache_directory
                     directory / padding.relative_directory(expected['entry']), reviewed[0],
                     directory / metadata.relative_directory(expected['entry']), reviewed[2])
                 spans = metadata.codec.merge([*spans, *extra])
+            # Bytes after the title's terminator: derived from the tag text, no source of their own.
+            reviewed = padding.reviewed_title(original, expected)
+            if reviewed is not None:
+                extra = padding.packed_title(
+                    reviewed[0], directory / metadata.relative_directory(expected['entry']), reviewed[1])
+                spans = metadata.codec.merge([*spans, *extra])
         if include_stuffing:
             # Zero stuffing after the last granule comes from the same typed
             # frames; a credited fill window also from the bank fill rule
@@ -272,7 +279,8 @@ def packed_stream(directory, expected, *, include_partial=False, cache_directory
         packed = bytearray(original)
         if len(packed) != expected['rom_end'] - expected['rom_start']:
             raise ValueError('original MP3 input extent changed')
-        # Only uncredited reservoir bytes, the tag title residue and their residue copies come from this backing.
+        # Bytes that no child above generated would come from this backing. With every child
+        # enabled no reviewed US stream has any since the ruling of 2026-12-24.
         for start, payload in spans:
             packed[start:start + len(payload)] = payload
         if sha256(packed) != expected['original_sha256']:
@@ -294,9 +302,9 @@ def report_ranges(original, expected):
     reviewed = cues.reviewed_stream(original, expected)
     if reviewed is not None:
         ranges += reviewed[0]['ranges']
-    reviewed = padding.reviewed_padding(original, expected)
-    if reviewed is not None:
-        ranges += reviewed[0]['ranges']
+    for reviewed in (padding.reviewed_padding(original, expected), padding.reviewed_title(original, expected)):
+        if reviewed is not None:
+            ranges += reviewed[0]['ranges']
     ranges += stuffing.reviewed_stream(original, expected)['ranges']
     merged = metadata.codec.merge([(a, original[a:z]) for a, z in ranges])
     ranges = [[a, a + len(data)] for a, data in merged]

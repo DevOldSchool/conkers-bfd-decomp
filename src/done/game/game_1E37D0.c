@@ -11,6 +11,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
+typedef struct Game1E37D0FourChoices {
+    s32 values[4];
+} Game1E37D0FourChoices;
+
+/* Four texture ids. func_151B7328 picks one at random; the values are those of D_800A09C0 in game_100810.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Game1E37D0FourChoices D_800AA460 = { { 96, 97, 98, 99 } };
+
 typedef struct {
     u8 field04;
     u8 pad05[3];
@@ -611,12 +620,6 @@ typedef struct Game1E37D0RingConfig {
     s32 flags;
     s8 mode, kind;
 } Game1E37D0RingConfig;
-
-typedef struct Game1E37D0FourChoices {
-    s32 values[4];
-} Game1E37D0FourChoices;
-
-extern Game1E37D0FourChoices D_800AA460;
 
 Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 arg4) {
     s32 secondFlag;

@@ -218,6 +218,8 @@ After the raw base split map is available
   mupen [mupen64plus-options]    Run the pinned headless Mupen64Plus debugger on the US ROM.
   mupen-trace --spec <path> --output <build-path> [options]
                                  Record versioned model draw-state evidence from debugger stops.
+  asset-read-watch --output <build-path> [options]
+                                 Watch run-time CPU reads of uncredited asset storage.
   m2c [--profile us] <work-item-id>
                                  Generate a starter; CONKER_MIPS_TO_C may select a local m2c.py.
   m2c-context [--profile us] <source.c>
@@ -1559,6 +1561,19 @@ case "$command" in
             ensure_mupen_software_image
         fi
         run_in_ephemeral_container python3 scripts/mupen_trace.py record "$@"
+        ;;
+    asset-read-watch)
+        [[ $# -ge 1 ]] || die "usage: ./conker asset-read-watch --output <build-path> [options]"
+        python3 "$state_tool" setup-check --profile us
+        watch_headless=0
+        for watch_argument in "$@"; do
+            [[ "$watch_argument" == --headless ]] && watch_headless=1
+        done
+        ensure_mupen_image
+        if [[ "$watch_headless" == 0 ]]; then
+            ensure_mupen_software_image
+        fi
+        run_in_ephemeral_container python3 scripts/asset_read_watch.py "$@"
         ;;
     game-asm)
         parse_profile_only "usage: ./conker game-asm [--profile us]" "$@"

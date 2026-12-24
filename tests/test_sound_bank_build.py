@@ -80,3 +80,68 @@ class SoundBankBuildTests(unittest.TestCase):
             linked.write_bytes(object_file([('.data', 1, 3, bytes(len(self.packed)))]))
             with self.assertRaisesRegex(ValueError, 'candidate differs'):
                 targets.prepare_sound_part(self.rom, self.expected, output=self.root / 'report')
+
+    def test_report_unit_names_marker_inputs_as_a_build_receipt_does(self):
+        # A marker list hashes the sibling records that locate it through '..'.  A reused build
+        # receipt normalises those paths, so the report unit must too, or validate_candidate_source
+        # refuses every reused marker candidate.
+        import posixpath
+        from scripts import objdiff_report
+        from test_objdiff_data_targets import object_file, targets
+        asset_receipts = targets.asset_receipts
+        from test_sound_bank_codec import marker_fixture
+        control, region, raw = marker_fixture()
+        base = self.root / 'build/assets/sound-bank-build/us'
+        for part, value in (('control', control), ('00000000', region)):
+            (base / part).mkdir(parents=True, exist_ok=True)
+            (base / part / 'records.json').write_text(json.dumps(value))
+        source = build.sound_bank_codec.decode_marker_list(raw, build.sound_bank_codec.marker_reference(control, region))
+        expected = {'part': 'marker-00000088', 'encoder': 'marker-list', 'sound_region': '00000000', 'rom_start': 6,
+                    'rom_end': 6 + len(raw), 'decoded_size': len(raw), 'original_decoded_sha256': build.sha256(raw),
+                    'original_stored_sha256': build.sha256(raw)}
+        directory = build.input_directory('marker-00000088')
+        build.texture_build.publish_inputs(self.root / directory, build.input_files(expected, source))
+        rom = b'prefix' + raw + b'tail'
+        linked = self.root / ('build/us/assets/' + build.part_name('marker-00000088') + '.o')
+        linked.parent.mkdir(parents=True)
+        linked.write_bytes(object_file([('.data', 1, 3, raw)]))
+        def link(args, *, cwd, check):
+            (cwd / 'target.o').write_bytes(object_file([('.data', 1, 3, (cwd / args[-1]).read_bytes())]))
+        with patch.object(targets, 'ROOT', self.root), patch.object(targets.subprocess, 'run', side_effect=link):
+            unit, _ = targets.prepare_sound_part(rom, expected, output=self.root / 'report',
+                                                 receipts=asset_receipts.empty('sound-bank'))
+        hashes = build.input_hashes(self.root / directory, expected)
+        self.assertEqual(unit['source_inputs'],
+                         {posixpath.normpath((directory / name).as_posix()): value for name, value in hashes.items()})
+        self.assertIn('build/assets/sound-bank-build/us/control/records.json', unit['source_inputs'])
+        self.assertFalse(any('..' in name for name in unit['source_inputs']))
+        # The same comparison the report makes for a reused candidate.
+        receipt = {'encoder_sha256': 'x', 'encoder_module': 'scripts/sound_bank_build.py', 'output': 'o',
+                   'output_sha256': unit['payload_sha256'],
+                   'source_inputs': {posixpath.normpath((directory / name).as_posix()): value
+                                     for name, value in hashes.items()}}
+        objdiff_report.validate_candidate_source(
+            {**unit, 'candidate_source': asset_receipts.REUSED_RECEIPT, 'receipt': receipt}, None)
+
+    def test_marker_list_reads_and_hashes_the_records_that_locate_it(self):
+        from test_sound_bank_codec import marker_fixture
+        control,region,raw=marker_fixture()
+        for part,value in (('control',control),('00000000',region)):
+            directory=self.root/'markers'/part;directory.mkdir(parents=True)
+            (directory/'records.json').write_text(json.dumps(value))
+        source=build.sound_bank_codec.decode_marker_list(raw,build.sound_bank_codec.marker_reference(control,region))
+        expected={'part':'marker-00000088','encoder':'marker-list','sound_region':'00000000','rom_start':6,
+                  'rom_end':6+len(raw),'decoded_size':len(raw),'original_decoded_sha256':build.sha256(raw),
+                  'original_stored_sha256':build.sha256(raw)}
+        directory=self.root/'markers/marker-00000088'
+        build.texture_build.publish_inputs(directory,build.input_files(expected,source))
+        packed,hashes=build.packed_part(directory,expected)
+        self.assertEqual(packed,raw)
+        self.assertEqual(set(hashes),{'manifest.json','records.json','../control/records.json','../00000000/records.json'})
+        self.assertEqual(build.part_name('marker-00000088'),'audio/bank17/sound-bank/marker-lists/00000088')
+        path=self.root/'markers/00000000/records.json';original=path.read_text()
+        region['records'][1]['conker_field_0x14']=0x78;path.write_text(json.dumps(region))
+        with self.assertRaisesRegex(ValueError,'does not reach'):build.packed_part(directory,expected)
+        path.write_text(original)
+        source['markers'][0]['position']+=1;(directory/'records.json').write_text(json.dumps(source))
+        with self.assertRaisesRegex(ValueError,'Inputs were preserved'):build.packed_part(directory,expected)
