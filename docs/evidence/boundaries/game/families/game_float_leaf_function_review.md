@@ -1,14 +1,23 @@
-# US float matrix and vector leaves: provisional original assembly
+# US float matrix and vector leaves: likely original assembly
 
 Evidence kind: `structural_analysis`.
 
-**These five functions are recorded as `original_asm` provisionally, by maintainer
-decision of 2026-12-22.** They were rechecked on 2026-12-23 without a change of status.
-None of them carries a marker accepted in the
-[per-function review](game_raw_handwritten_function_review.md#markers).
-That review left them as `raw_asm`, and its marker list is unchanged. The register
-use described below is an observation, not a marker or a rule. The decision covers
-these five only and sets no precedent for any other function.
+**These five functions count as original assembly, in the class "likely", not "proven",
+by maintainer decision of 2026-12-24.** The decision rests on this page. It replaces the
+provisional record of 2026-12-22.
+
+- **For it:** they sit among 65 reviewed assembly routines. No C form tried gives the ROM's
+  words with one compiler's own tools. No [new IDO trial](#new-ido-trials-of-2026-12-24)
+  used `$f4`-`$f10` as they do, except for the dot product with changed register options.
+- **Against "proven":** none carries a marker accepted in the
+  [per-function review](game_raw_handwritten_function_review.md#markers), and compilers
+  other than the IDO releases tested are not excluded. One C form of `func_150AD930` gives
+  its words through
+  [GCC and IDO's assembler together](#gcc-output-through-idos-assembler-2026-12-24).
+
+The marker list is unchanged. The register use described below is an observation, not a
+marker or a rule. The decision covers these five only and sets no precedent for any other
+function.
 
 | Function | Unit | US address | Bytes | Role | Observation |
 | --- | --- | --- | ---: | --- | --- |
@@ -18,6 +27,10 @@ these five only and sets no precedent for any other function.
 | `func_150AD930` | `game_DADB0` | `0x150AD930` | 48 | vector length | in-place `mul.s` on `$f4` |
 | `func_150AD8B0` | `game_DAD60` | `0x150AD8B0` | 80 | cross product | four pointer loads in `$f4`-`$f10`, each read twice |
 
+Together they span 336 bytes. 16 of those are zero padding, so the progress report counts
+320. Their maintained source is `src/game/<unit>.s`
+([route](../game_maintained_assembly.md)).
+
 The tool's ROM proof shows that each listing assembles to the ROM's bytes. It does
 not show who wrote the code. The classification gives no C-match credit and cannot
 complete a C source unit.
@@ -26,14 +39,12 @@ complete a C source unit.
 
 No natural C matches any of the five, and none was changed. The result is narrower than
 "handwritten": **the register use excludes the IDO 5.3 C tested here, not every
-compiler.** Hand assembly is inferred from the neighbouring routines. The status stays
-provisional until the maintainer rules on it.
+compiler.** Hand assembly is inferred from the neighbouring routines.
 
 ## Observations
 
-In IDO 5.3, uopt gives variables `$f0`, `$f2` and `$f12`-`$f18` among the
-caller-saved float registers. `$f4`-`$f10` are ugen's expression temporaries, and a
-freed one goes to the back of its list. as1 can rename registers afterwards.
+Every statement about IDO below is a count over C compiled for this page or over the
+matched functions, not a general rule about the compiler.
 
 ### Matrix leaves: `func_150A7BC0`, `func_150A7DA0`
 
@@ -41,8 +52,9 @@ freed one goes to the back of its list. as1 can rename registers afterwards.
   is then stored through `$a0` at `+0x0`, `+0x14`, `+0x28` and `+0x3C`, the last in the
   `jr $ra` slot. `$f0`, `$f2` and `$f12`-`$f18` stay free.
 - In the C compiled for the recheck, a literal kept for all four stores was in `$f0` or
-  `$f2`, or in `$f12` or `$f14` with a stack store. It was never in `$f4`. An earlier
-  trial at `-O1` did share one in `$f4`, with a visible stack store.
+  `$f2`, or in `$f12` or `$f14` with a stack store. It was never in `$f4`. At `-O1`
+  with a local variable, `$f4` fed a stack store and the first store only, and the value
+  was then loaded again.
 - **The register is most of the case.** An earlier C form with a volatile matrix, at `-O2`
   without `-g3`, gives the ROM's instructions in order and differs only in using `$f0`.
 - Without `-g3`, simple C also loses the ROM's store order: the integer stores move ahead
@@ -59,7 +71,8 @@ freed one goes to the back of its list. as1 can rename registers afterwards.
 
 - `mul.s $f4, $f4, $f6` (`0x150AD918`), `mul.s $f8, $f8, $f10` (`0x150AD924`) and
   `mul.s $f4, $f4, $f4` (`0x150AD948`) overwrite a register they read, although neither
-  function names `$f12`-`$f18`. No C form tried did that.
+  function names `$f12`-`$f18`. No C form of the recheck did that; for the later
+  trials see [the counts below](#new-ido-trials-of-2026-12-24).
 - For `func_150AD930`, plain assembly text (three loads, three multiplies, two adds,
   square root) gives the ROM's bytes through IDO's own assembler, including the `nop` at
   `0x150AD944`. That needs `-mips1 -Wab,-r4300_mul`; the GAME units use `-mips2`, where no
@@ -70,14 +83,15 @@ freed one goes to the back of its list. as1 can rename registers afterwards.
 - `$f4`, `$f6`, `$f8` and `$f10` are loaded through pointers at `0x150AD8B8`-`0x150AD8CC`
   and each is read twice, with no reload and no stack store. The products use
   `$f12`-`$f18`.
-- IDO at `-O2` and `-O3` does the opposite: the six inputs take `$f0`, `$f2` and
-  `$f12`-`$f18`, and the products take `$f4`-`$f10`.
+- With the six inputs in locals, IDO at `-O2` and `-O3` did the opposite: they took `$f0`,
+  `$f2` and `$f12`-`$f18`, and the products took `$f4`-`$f10`. Without locals it used
+  `$f4`-`$f10` for inputs too, but loaded them again for later products.
 
 ### Assembler renaming does not explain the registers
 
-ugen's text was compared with the finished object for 5,349 compiled functions, of which
-2,377 use float registers. The finer comparison covered the 6,515 blocks that could be
-aligned.
+The compiler's assembly text was compared with the finished object for 5,349 compiled
+functions, of which 2,377 use float registers. The finer comparison covered the 6,515
+blocks that could be aligned.
 
 - as1 renamed about 260 values in some 40 functions. **It can create in-place
   operations:** 18 arithmetic results reused a source register although a higher one was
@@ -166,7 +180,7 @@ ROM's words for any of them. The least differences, counted by position up to th
 
 GCC's text was also assembled with IDO's `as1` instead of the GNU assembler. For one
 routine, `func_150AD930`, that gives the ROM's words. **This is not a match, and none is
-claimed:** the function stays provisional original assembly.
+claimed:** the function stays "likely", not matched C.
 
 - **What gives the words:** `x`, `y` and `z` loaded into locals and
   `return sqrtf(x * x + y * y + z * z);`, `nop` included. It needs two compilers' tools at
@@ -197,8 +211,43 @@ This is a hint that `as1` did not schedule those four, not proof. In a larger co
 45 functions from GAME sources compiled without `-g3` came back unchanged. With `-g3` the
 test says little: 106 of 194 matched functions kept their order.
 
+## New IDO trials of 2026-12-24
+
+10,019 single-file objects were compiled from new C forms and compiler settings. They hold
+4,002 different instruction sequences, because many forms and settings give the same code.
+**None has the ROM's words for any of the five.** The least instructions not matched were
+5 of 19 for each matrix leaf, 16 of 19 for `func_150AD8B0`, 8 of 12 for `func_150AD900`
+and 8 of 11 for `func_150AD930`.
+
+- **Forms:** one-expression macros, static functions at `-O3`, struct copies, unions, K&R
+  definitions, and later 1.0s copied from a stored one. For the vector routines, every
+  choice of which loads are locals was compiled.
+- **Settings:** IDO 5.3 at `-O0` to `-O3` and `-mips1` to `-mips3`, and IDO 7.1's C and
+  C++ front ends. `-O0` was used for the matrix leaves only. 6,538 vector and 354 matrix
+  objects also changed the float register options (`-Wc,-freg...`), which nothing in the
+  game is known to use. 6,624 of the vector objects are at `-O2 -g3 -mips2` only.
+- **Pascal**, not in the total: versions of all but `func_150A7DA0`, at three levels. None
+  had the ROM's registers.
+
+One script read the registers in all objects and, as a check, in the ROM's words.
+"Changed" means the float register options:
+
+| What the ROM does | Trial objects that do it |
+| --- | --- |
+| Matrix leaves: one value in `$f4`-`$f10` stored in all four diagonal places | 0 of 1,505. None stores one in two places. Where one value serves all four, it is in `$f0` (839) or `$f12` (40) |
+| `func_150AD8B0`: three pointer loads in `$f4`-`$f10` read after a store through a pointer | 0 of 2,027 has even one |
+| `func_150AD900`: `mul.s` over an operand in two of `$f4`-`$f10`, without `$f12`-`$f18` or the stack | 0 of 822 with the normal options; 59 of 4,360 with changed ones |
+| `func_150AD930`: a register of `$f4`-`$f10` squared in place, without `$f12`-`$f18` or the stack | 0 of 1,305 |
+
+A small test shows the same for stores. At `-O1` a constant in `$f4` served five direct
+stores, four to globals and one to the stack. When the stores to memory went through a
+pointer, the value was loaded again for each one after the first.
+
+These counts describe the C that was tried. They do not show that no C could do it.
+
 ## Limits
 
+- **Other compilers are not excluded.** This is why the five are "likely" and not "proven".
 - **One GCC build and one other IDO were tested, on 2026-12-23 and 2026-12-24.** See
   [Other compilers](#other-compilers). A GCC that schedules for the R4300 was not tested;
   that matters mainly for `func_150AD930`.
@@ -220,8 +269,8 @@ test says little: 106 of 194 matched functions kept their order.
   `func_150A7DA0` 145, `func_150AD8B0` 490, `func_150AD900` 660, `func_150AD930` 320.
   Later trials without `-g3` reached 420, 315 and 260 for the last three.
 
-If a recheck finds matching C, or decides the evidence is too weak, the function goes
-back to `raw_asm` or matched C.
+If a recheck finds matching C, the function becomes matched C. If the evidence turns out
+too weak, it goes back to `raw_asm`. Both take the function out of the "likely" class.
 
 ## Reproduction
 

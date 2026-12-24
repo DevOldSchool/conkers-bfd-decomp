@@ -42,7 +42,7 @@ Range-specific evidence for callback, resource, rendering and lifecycle groups. 
 - [US handwritten alternate-entry families](game_raw_handwritten_entry_families.md)
 - [US handwritten GAME routines: per-function review](game_raw_handwritten_function_review.md)
 - [US handwritten GAME routines: blocked and refused spans](game_blocked_handwritten_function_review.md)
-- [US float matrix and vector leaves: provisional original assembly](game_float_leaf_function_review.md)
+- [US float matrix and vector leaves: likely original assembly](game_float_leaf_function_review.md)
 - [US indexed controller and linked view worklist](game_raw_indexed_controller_view_worklist.md)
 - [US internal-call and callback clusters](game_raw_internal_call_callback_clusters.md)
 - [US isolated selector and call families](game_raw_isolated_selectors_and_calls.md)
