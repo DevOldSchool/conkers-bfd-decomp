@@ -162,7 +162,6 @@ These float-only units keep their `extern` declarations:
 - `game_14F130`: the literal form changes instructions.
 - `game_15B960`: the literal form changes instructions.
 - `game_173D40`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
-- `game_188440`: the literal form changes the code size.
 - `game_209B50`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_7FC10`: the literal form moves relocation sites.
 - `game_C1D70`: the literal form changes instructions.
@@ -251,3 +250,9 @@ placement grew from `0x800A81C0`-`0x800A81E4` to `0x800A81C0`-`0x800A820C`. The 
 `340.0f * 0.001f` folds into one constant; written with a random range of zero,
 `(func_150ADA68() * 0.0f + 340.0f) * 0.001f`, the function compiles to the ROM's code
 ([record](game_1c0b10_float_constants.md)).
+
+`game_188440` left the list above on 2026-12-24 too. The six words before its placement, `0x800A6420`-`0x800A6438`,
+are literals of its first function, `func_1515AF90`; the placement now starts at `0x800A6420` and runs to
+`0x800A646C`. As in `game_1C0B10`, the code size changed because `195.0f * 0.001f` folds; written
+`(func_150ADA68() * 0.0f + 195.0f) * 0.001f` the function compiles to the ROM's code
+([record](game_188440_float_constants.md)).

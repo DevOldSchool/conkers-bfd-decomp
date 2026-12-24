@@ -33,3 +33,33 @@ it as an INFO section at 0x800A6438 with a 0x40 extent assertion and a 0x34 payl
 alignment tail beyond it is not part of the owned payload. The words
 0x800A6420..0x800A6437 stay extern reads of the deferred `func_1515AF90`. No
 reference assembly, compiler flag or verifier change is involved.
+
+## The six words of func_1515AF90 (2026-12-24)
+
+The paragraphs above describe the placement at `0x800A6438`. `func_1515AF90`, the unit's first function, is
+matched, and the six words it reads are now literals, so the placement starts at `0x800A6420`. No other function
+reads these words, and they stand in the order the function uses them:
+
+| Address | Word | Literal | Load at |
+| --- | --- | --- | --- |
+| `0x800A6420` | `3F360B61` | `0.7111111f` | `0x1515AFF4` |
+| `0x800A6424` | `44EDE000` | `1903.0f` | `0x1515B038` |
+| `0x800A6428` | `46985800` | `19500.0f` | `0x1515B0B0` |
+| `0x800A642C` | `C61C4000` | `-10000.0f` | `0x1515B0BC` |
+| `0x800A6430` | `C61C4000` | `-10000.0f` | `0x1515B11C` |
+| `0x800A6434` | `3A83126F` | `0.001f` | `0x1515B190` |
+
+The unit stood among the units not converted because the plain literal form changed the code size: the source
+had `func_150ADA68(); packet.scale = 195.0f * D_800A6434;`, and `195.0f * 0.001f` folds into the single constant
+`0.195f` (`3E47AE15`), so the multiply at `0x1515B19C` disappears (589 code words differ). The ROM calls
+`func_150ADA68` at `0x1515B17C`, drops the result and multiplies `195.0f` by the `0.001f` word at run time.
+`func_1515B674` of this unit scales a random value the same way (`func_150ADA68() * 3008.0f * 0.001f`). Written
+as a random value with a range of zero, `(func_150ADA68() * 0.0f + 195.0f) * 0.001f`, the function compiles to
+the ROM's code; that statement replaces the bare call. `game_1C0B10` has the same form
+([record](game_1c0b10_float_constants.md)).
+
+The object's `.rodata` is now `0x50` bytes: `0x4C` bytes equal to the ROM at `0x800A6420`-`0x800A646C` (the six
+words, then the thirteen it already owned) and four zero padding bytes, zero in the ROM too. The placement is at
+`0x800A6420` with a `0x4C` extent assertion, and `config/data/us.json` records the owner at that address.
+
+Measured on the object alone. No link, integrated build or report has run on this state.
