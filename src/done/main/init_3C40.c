@@ -13,12 +13,9 @@ s32 func_80003C6C(s32, s32, s32, s32, s32);
 s32 func_80003C40(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return func_80003C6C(arg0, arg1, arg2, 0, arg3);
 }
-typedef struct {
-    s16 values[5];
-} AllocatorAlignmentTable;
 
-extern AllocatorAlignmentTable D_8002AC34;
-extern AllocatorAlignmentTable D_8002AC40;
+/* Size of the largest free block. */
+s32 D_8002AC30 = 0x10000000;
 void func_850AD770(void);
 void func_8000440C(void);
 
@@ -34,12 +31,10 @@ s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     AllocatorFreeBlock *prevFree;
     s32 offset;
     s32 mask;
-    AllocatorAlignmentTable offsets;
-    AllocatorAlignmentTable masks;
+    s16 offsets[5] = { 3, 7, 0xF, 0x3F, 0x1FFF };
+    s16 masks[5] = { ~3, ~7, ~0xF, ~0x3F, ~0x1FFF };
     s32 interruptMask;
 
-    offsets = D_8002AC34;
-    masks = D_8002AC40;
     D_800380C0 = arg0;
     D_800380C4 = arg1;
     D_800380C8 = arg2;
@@ -52,8 +47,8 @@ s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         arg0 = 8;
     }
     arg0 = (arg0 + 3) & ~3;
-    offset = offsets.values[arg2];
-    mask = masks.values[arg2];
+    offset = offsets[arg2];
+    mask = masks[arg2];
     if (arg4 == 1 && D_8002AC30 < 0x7800) {
         return 0;
     }

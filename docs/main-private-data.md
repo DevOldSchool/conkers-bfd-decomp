@@ -4,9 +4,24 @@ A private initializer needs independent storage ownership and ROM evidence,
 as well as matching text. `config/main/private-data.json` contains reviewed
 mappings; `scripts/main_private_data.py` supplies focused comparison and build
 verification through that same contract. It supports initialized `.data`,
-`.sdata` and `.rodata` sections whose emitted bytes need no relocations.
-Private BSS, pointer initializers and GP-relative relocations require separate
-reviewed support.
+`.sdata` and `.rodata` sections. GP-relative relocations are not supported.
+
+Two extensions were decided by the coordinating session on 2026-12-24 under
+the user's mandate, for reviewed units only:
+
+- **Pointer words.** A section may list `relocations`: each entry gives the
+  `offset` of one word and the `symbol` it points to, named by address
+  (`D_1000B638`, `func_80023390`, or a ROM address such as `D_42450`). The object must hold exactly these
+  `R_MIPS_32` relocations, against undefined symbols and with a zero word in
+  place; an unlisted, missing, retargeted or differently typed relocation is
+  refused. The ROM word at each offset must equal the address in the symbol's
+  name, and the linked section must equal the ROM payload.
+- **A unit's own `.bss`.** A unit may record `bss` with its `vram`, `size`,
+  `alignment` and the reviewed `placement` script under `config/main/`. The
+  object's `.bss` must have that size and alignment; the focused proof places it
+  at that address in the same link as the data, and build verification requires
+  a linked section of that address and size. Without the record a unit with
+  `.bss` is still refused.
 
 For a new mapping, first document original instruction accesses, original data
 boundaries, source-unit ownership and the checksum-validated US bytes under

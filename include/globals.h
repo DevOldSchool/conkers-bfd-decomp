@@ -804,17 +804,9 @@ extern s32 D_80000300;
 extern s32 D_80000308;
 extern s32 D_8000030C;
 extern s32 D_80000310;
-extern s32 D_8002AC30;
-extern s32 D_8002B070;
-extern u8 D_8002B9F4[];
 extern s16 D_8002BC10[];
 extern u64 D_8002BD10;
 extern u32 D_8002BD60;
-extern f32 D_8002C200;
-extern f64 D_8002C208;
-extern f32 D_8002C210;
-extern f32 D_8002C214;
-extern f64 D_8002C218;
 extern f32 D_8002C220;
 extern f32 D_8002C224;
 extern f32 D_8002C228;
@@ -822,10 +814,6 @@ extern f32 D_8002C22C;
 extern f32 D_8002C230;
 extern f32 D_8002C234;
 extern f32 D_8002C238;
-extern f32 D_8002C3F8;
-extern f32 D_8002C3FC;
-extern f32 D_8002C400;
-extern f32 D_8002C404;
 extern u8 D_8002C930;
 extern u8 D_8002C960[];
 extern u8 D_80032B30;
@@ -3865,7 +3853,6 @@ extern u8 D_D10[];
 extern u8 D_D13[];
 extern u8 D_D14[];
 extern u8 D_D16[];
-extern u8 __osRdbWriteOK[];
 /* END hoist-externs generated section */
 
 #endif

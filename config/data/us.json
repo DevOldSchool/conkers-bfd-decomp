@@ -4,6 +4,16 @@
   "owners": {
     "main": [
       {
+        "address": "0x8002AAD0",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_1050.c",
+            "src/done/main/init_1050.c"
+          ]
+        }
+      },
+      {
         "address": "0x8002AAF0",
         "section": ".data",
         "owner": {
@@ -32,12 +42,32 @@
         }
       },
       {
+        "address": "0x8002AB70",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_34E0.c",
+            "src/done/main/init_34E0.c"
+          ]
+        }
+      },
+      {
         "address": "0x8002AB90",
         "section": ".data",
         "owner": {
           "sources": [
             "src/main/init_39C0.c",
             "src/done/main/init_39C0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8002AC30",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_3C40.c",
+            "src/done/main/init_3C40.c"
           ]
         }
       },
@@ -52,6 +82,16 @@
         }
       },
       {
+        "address": "0x8002AC70",
+        "section": ".data",
+        "owner": {
+          "sources": [
+            "src/main/init_71D0.s",
+            "src/done/main/init_71D0.s"
+          ]
+        }
+      },
+      {
         "address": "0x8002AE40",
         "section": ".data",
         "owner": {
@@ -62,11 +102,13 @@
         }
       },
       {
-        "address": "0x8002B9D0",
+        "address": "0x8002B070",
         "section": ".data",
         "owner": {
-          "archive": "libultrare",
-          "member": "syncputchars_data.o"
+          "sources": [
+            "src/main/init_B1B0.c",
+            "src/done/main/init_B1B0.c"
+          ]
         }
       },
       {
@@ -101,6 +143,14 @@
         "owner": {
           "archive": "libultrare",
           "member": "n_csplayer.o"
+        }
+      },
+      {
+        "address": "0x8002BBE0",
+        "section": ".data",
+        "owner": {
+          "archive": "libultrare",
+          "member": "n_drvrNew.o"
         }
       },
       {
@@ -236,11 +286,31 @@
         }
       },
       {
+        "address": "0x8002C0C0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/main/init_6240.s",
+            "src/done/main/init_6240.s"
+          ]
+        }
+      },
+      {
         "address": "0x8002C1B0",
         "section": ".data",
         "owner": {
           "archive": "libultrare",
           "member": "exceptasm_data.o"
+        }
+      },
+      {
+        "address": "0x8002C200",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/main/init_A420.c",
+            "src/done/main/init_A420.c"
+          ]
         }
       },
       {
@@ -250,6 +320,16 @@
           "sources": [
             "src/main/init_B1B0.c",
             "src/done/main/init_B1B0.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8002C240",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/main/init_EB00.c",
+            "src/done/main/init_EB00.c"
           ]
         }
       },

@@ -2,11 +2,16 @@
 
 /* Conker US 0x1CBF0:0x1D900. Driver-family reconstruction from the pinned
  * Rare source lineage, using the retail float ABI and physical-voice layout.
- * Default effect parameters remain external until their full extent is proven.
+ * NULL_PARAMS is the SDK's table of that name (lib/ultralib/src/audio/drvrnew.c);
+ * the SDK's other parameter tables are not in this object.
  */
 #define SCALE 16384.0f
 extern f32 __conker_game_atan2f(f32, f32);
-extern s32 __conker_default_fx_params[];
+
+static s32 NULL_PARAMS[10] = {
+    0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0
+};
 
 #define M_PI    3.141592741f
 
@@ -130,7 +135,7 @@ void n_alFxNew(ALFxRef *fx_ar, ConkerNAudioConfig *c, s16 bus, ALHeap *hp)
 		param = c->params[bus];
 		break;
 	default:
-		param = __conker_default_fx_params;
+		param = NULL_PARAMS;
 		break;
 	}
 

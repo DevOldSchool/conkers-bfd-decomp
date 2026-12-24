@@ -70,7 +70,6 @@ SOURCES := \
 	src/libultrare/audio/n_synaddplayer.c \
 	src/libultrare/audio/n_synsetpriority.c \
 	src/libultra/os/exceptasm_data.c \
-	src/libultra/os/syncputchars_data.c \
 	src/libultrare/gu/mtxutil.c \
 	src/libultrare/gu/rotate.c \
 	src/libultrare/gu/cosf.c \

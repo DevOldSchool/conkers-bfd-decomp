@@ -42,10 +42,10 @@ s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
         if (panOut != 0) {
             if (func_850AD960(x, z, 0, 0) >= 0x1F) {
                 ratio = sqrtf((f32)(x * x + z * z));
-                if (D_8002C200 < ratio) {
+                if (0.01f < ratio) {
                     ratio = (f32)x / ratio;
                 }
-                rounded = (s32)((f64)func_850487E0(ratio) * D_8002C208);
+                rounded = (s32)((f64)func_850487E0(ratio) * 40.74366543152521);
                 value = rounded;
                 if (z > 0) {
                     if ((s16)rounded < 0) {
@@ -54,7 +54,7 @@ s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
                         value = 0x80 - (s16)rounded;
                     }
                 }
-                value += rotation * D_8002C210;
+                value += rotation * 0.7111111f;
                 value = (s8)value;
                 if (value >= 0x60 || value < -0x60) {
                     value = 0;
@@ -202,11 +202,11 @@ s32 func_8000B060(f32 x, f32 y, s32 offset) {
     s32 rounded;
 
     ratio = sqrtf(x * x + y * y);
-    if (D_8002C214 < ratio) {
+    if (0.01f < ratio) {
         ratio = x / ratio;
     }
     mode = 0x80;
-    rounded = (s32)((f64)func_850487E0(ratio) * D_8002C218);
+    rounded = (s32)((f64)func_850487E0(ratio) * 40.74366543152521);
     value = rounded;
     if (y > 0.0f) {
         if ((s16)rounded < 0) {

@@ -244,6 +244,43 @@ class StaticDataTests(unittest.TestCase):
         self.raw = elf([('.text', struct.pack(f'>{len(text)}I', *text), 6), ('.data', data, 3)], symbols, relocations)
         self.image = bytes(0x3000) + struct.pack('>b3xII', 5, 0x1234, 0x15002000) + bytes(16)
 
+    def declared_case(self, last_size, declared):
+        # Two objects and 12 zero bytes of section padding, as IDO ends a section:
+        # `u16 D_80083000[4]`, `u16 D_80083008[8]` (16 bytes), padding to 0x28.
+        text = [NOP, NOP]
+        symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.data'), ('D_80083000', 0, 8, 0x11, '.data'),
+                   ('D_80083008', 8, last_size, 0x11, '.data')]
+        data = struct.pack('>12H', 1, 2, 3, 4, 1, 3, 4, 8, 16, 32, 0, 0) + bytes(12)
+        raw = elf([('.text', struct.pack('>2I', *text), 6), ('.data', data, 3)], symbols, {})
+        layout = game.Layout.placed({'.text': TEXT_BASE, '.data': 0x80083000}, {'.data': 36}, declared=declared)
+        result, proof = game.canonicalize(raw, layout)
+        sizes = {s[0]: s[2] for s in common.Elf(result).symbols if s[0].startswith('D_')}
+        game.verify(raw, result, layout, bytes(0x3000) + data, 0x80080000)
+        return sizes, proof.get('padded_symbols', [])
+
+    def test_declared_last_symbol_keeps_the_size_the_object_states(self):
+        # The symbol file declares the size: the reference keeps 16 bytes and
+        # leaves the padding anonymous, so the copy must not stretch it to 28.
+        sizes, padded = self.declared_case(16, frozenset({'D_80083008'}))
+        self.assertEqual(sizes, {'D_80083000': 8, 'D_80083008': 16})
+        self.assertEqual(padded, [])
+
+    def test_undeclared_last_symbol_reaches_the_padding_as_before(self):
+        sizes, padded = self.declared_case(16, frozenset())
+        self.assertEqual(sizes, {'D_80083000': 8, 'D_80083008': 28})
+        self.assertEqual(padded, ['D_80083008'])
+        # A declaration of another symbol changes nothing for this one.
+        sizes, padded = self.declared_case(16, frozenset({'D_80083000'}))
+        self.assertEqual(sizes['D_80083008'], 28)
+
+    def test_declared_symbol_of_another_size_is_not_adjusted(self):
+        # The object states 12 bytes where 16 are declared: the copy keeps
+        # 12, so the comparison with the 16-byte reference symbol differs.
+        # Stretching would have hidden it.
+        sizes, padded = self.declared_case(12, frozenset({'D_80083008'}))
+        self.assertEqual(sizes['D_80083008'], 12)
+        self.assertEqual(padded, [])
+
     def test_named_object_reaches_over_zero_alignment_padding_only(self):
         # `u8 D_80083004 = 0x12;` in a 4-byte slot, then a relocated word.
         text = [NOP, NOP]

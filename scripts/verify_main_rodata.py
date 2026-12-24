@@ -19,7 +19,11 @@ REVIEWED_SECTIONS = {
     SECTION_NAME: (SECTION_VRAM, SECTION_SIZE, ROM_START),
     ".main_rodata_init_11fa0": (0x8002C410, 0x40, 0x2C410),
     ".main_rodata_init_49e0": (0x8002C0A0, 0x20, 0x2C0A0),
+    ".main_rodata_asm_6240": (0x8002C0C0, 0xF0, 0x2C0C0),
+    ".main_rodata_asm_71d0": (0x8002AC70, 0x1D0, 0x2AC70),
 }
+# Sections taken from an object's writable .data keep the write flag.
+WRITABLE_SECTIONS = frozenset({".main_rodata_asm_71d0"})
 
 
 def external_payloads(elf: bytes, required: tuple[str, ...]) -> dict[str, bytes]:
@@ -63,7 +67,7 @@ def external_payloads(elf: bytes, required: tuple[str, ...]) -> dict[str, bytes]
             raise ValueError(f"unreviewed external main section: {name}")
         if name in payloads:
             raise ValueError("duplicate external main table")
-        if section[1] != 1 or section[2] != 0:
+        if section[1] != 1 or section[2] != (1 if name in WRITABLE_SECTIONS else 0):
             raise ValueError(f"{name}: expected non-allocated read-only INFO PROGBITS")
         address, size, _ = REVIEWED_SECTIONS[name]
         if (section[3], section[5]) != (address, size):

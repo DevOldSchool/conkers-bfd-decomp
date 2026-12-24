@@ -1385,3 +1385,450 @@ func_80007F70:
 /* Original object alignment. */
     nop
     nop
+
+/* This object's initialized data, ROM 0x2AC70:0x2AE40. */
+.section .data, "wa"
+.balign 4
+
+/* The SDK's __osHwIntTable: one handler address for each of five hardware
+ * interrupt lines, all empty. Only the SDK's sethwinterrupt (0x80026AC0)
+ * stores to it; the interrupt code in this file does not read it. The SDK
+ * objects reach it through a linker definition of that name. */
+dlabel D_8002AC70
+    .word 0, 0, 0, 0, 0
+
+/* The 8 by 8 font of the fault display: one byte for each row, the leftmost
+ * pixel in bit 7. It holds the characters from space to '9' without '!' to
+ * "'" (space, then '(' to '9') and the letters 'A' to 'Z', 45 in all.
+ * func_80007A38 takes its address. */
+dlabel D_8002AC84
+    /* ' ' */
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    /* '(' */
+    .byte 0b00001100
+    .byte 0b00011000
+    .byte 0b00110000
+    .byte 0b00110000
+    .byte 0b00110000
+    .byte 0b00011000
+    .byte 0b00001100
+    .byte 0b00000000
+    /* ')' */
+    .byte 0b00110000
+    .byte 0b00011000
+    .byte 0b00001100
+    .byte 0b00001100
+    .byte 0b00001100
+    .byte 0b00011000
+    .byte 0b00110000
+    .byte 0b00000000
+    /* '*' */
+    .byte 0b00000000
+    .byte 0b00011000
+    .byte 0b01111110
+    .byte 0b00111100
+    .byte 0b01111110
+    .byte 0b00011000
+    .byte 0b00000000
+    .byte 0b00000000
+    /* '+' */
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b01111110
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00000000
+    /* ',' */
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00110000
+    .byte 0b00000000
+    /* '-' */
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b01111110
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    /* '.' */
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00000000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00000000
+    /* '/' */
+    .byte 0b00000000
+    .byte 0b00000110
+    .byte 0b00001100
+    .byte 0b00011000
+    .byte 0b00110000
+    .byte 0b01100000
+    .byte 0b11000000
+    .byte 0b00000000
+    /* '0' */
+    .byte 0b00111100
+    .byte 0b01100110
+    .byte 0b01101110
+    .byte 0b01111110
+    .byte 0b01110110
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b00000000
+    /* '1' */
+    .byte 0b00011000
+    .byte 0b00111000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b01111110
+    .byte 0b00000000
+    /* '2' */
+    .byte 0b00111100
+    .byte 0b01100110
+    .byte 0b00000110
+    .byte 0b00011100
+    .byte 0b00110000
+    .byte 0b01100000
+    .byte 0b01111110
+    .byte 0b00000000
+    /* '3' */
+    .byte 0b00111100
+    .byte 0b01100110
+    .byte 0b00000110
+    .byte 0b00011100
+    .byte 0b00000110
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b00000000
+    /* '4' */
+    .byte 0b00001100
+    .byte 0b00011100
+    .byte 0b00111100
+    .byte 0b01101100
+    .byte 0b01111110
+    .byte 0b00001100
+    .byte 0b00001100
+    .byte 0b00000000
+    /* '5' */
+    .byte 0b01111110
+    .byte 0b01100000
+    .byte 0b01111100
+    .byte 0b00000110
+    .byte 0b00000110
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b00000000
+    /* '6' */
+    .byte 0b00011100
+    .byte 0b00110000
+    .byte 0b01100000
+    .byte 0b01111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b00000000
+    /* '7' */
+    .byte 0b01111110
+    .byte 0b00000110
+    .byte 0b00001100
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00000000
+    /* '8' */
+    .byte 0b00111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b00000000
+    /* '9' */
+    .byte 0b00111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00111110
+    .byte 0b00000110
+    .byte 0b00001100
+    .byte 0b00111000
+    .byte 0b00000000
+    /* 'A' */
+    .byte 0b00111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01111110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00000000
+    /* 'B' */
+    .byte 0b01111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01111100
+    .byte 0b00000000
+    /* 'C' */
+    .byte 0b00111100
+    .byte 0b01100110
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b00000000
+    /* 'D' */
+    .byte 0b01111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01111100
+    .byte 0b00000000
+    /* 'E' */
+    .byte 0b01111110
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b01111000
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b01111110
+    .byte 0b00000000
+    /* 'F' */
+    .byte 0b01111110
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b01111000
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b00000000
+    /* 'G' */
+    .byte 0b00111100
+    .byte 0b01100110
+    .byte 0b01100000
+    .byte 0b01101110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b00000000
+    /* 'H' */
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01111110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00000000
+    /* 'I' */
+    .byte 0b01111110
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b01111110
+    .byte 0b00000000
+    /* 'J' */
+    .byte 0b00111110
+    .byte 0b00001100
+    .byte 0b00001100
+    .byte 0b00001100
+    .byte 0b00001100
+    .byte 0b01101100
+    .byte 0b00111000
+    .byte 0b00000000
+    /* 'K' */
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01101100
+    .byte 0b01111000
+    .byte 0b01101100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00000000
+    /* 'L' */
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b01111110
+    .byte 0b00000000
+    /* 'M' */
+    .byte 0b11000110
+    .byte 0b11101110
+    .byte 0b11111110
+    .byte 0b11010110
+    .byte 0b11000110
+    .byte 0b11000110
+    .byte 0b11000110
+    .byte 0b00000000
+    /* 'N' */
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01110110
+    .byte 0b01111110
+    .byte 0b01101110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00000000
+    /* 'O' */
+    .byte 0b00111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b00000000
+    /* 'P' */
+    .byte 0b01111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01111100
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b01100000
+    .byte 0b00000000
+    /* 'Q' */
+    .byte 0b00111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01101100
+    .byte 0b00110110
+    .byte 0b00000000
+    /* 'R' */
+    .byte 0b01111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00000000
+    /* 'S' */
+    .byte 0b00111100
+    .byte 0b01100110
+    .byte 0b01100000
+    .byte 0b00111100
+    .byte 0b00000110
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b00000000
+    /* 'T' */
+    .byte 0b01111110
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00000000
+    /* 'U' */
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b00000000
+    /* 'V' */
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b00011000
+    .byte 0b00000000
+    /* 'W' */
+    .byte 0b11000110
+    .byte 0b11000110
+    .byte 0b11000110
+    .byte 0b11010110
+    .byte 0b11111110
+    .byte 0b11101110
+    .byte 0b11000110
+    .byte 0b00000000
+    /* 'X' */
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b00011000
+    .byte 0b00111100
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00000000
+    /* 'Y' */
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b01100110
+    .byte 0b00111100
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00011000
+    .byte 0b00000000
+    /* 'Z' */
+    .byte 0b01111110
+    .byte 0b00000110
+    .byte 0b00001100
+    .byte 0b00011000
+    .byte 0b00110000
+    .byte 0b01100000
+    .byte 0b01111110
+    .byte 0b00000000
+
+/* The messages of the fault display. func_80007DAC and func_80007F70 take
+ * their addresses; nothing refers to "CHECKING". */
+dlabel D_8002ADEC
+    .asciz "EXITED OK"
+dlabel D_8002ADF6
+    .asciz "CHECKING"
+dlabel D_8002ADFF
+    .asciz "DMAING"
+dlabel D_8002AE06
+    .asciz "DMA-OK"
+dlabel D_8002AE0D
+    .asciz "DMA-FAILED"
+dlabel D_8002AE18
+    .asciz "TLB-OK"
+dlabel D_8002AE1F
+    .asciz "ERROR SKIPING DEBUG"
+
+/* Next position on the fault display; func_80007DAC loads and stores it. */
+.balign 4
+dlabel D_8002AE34
+    .word 0
+
+/* Original section alignment. */
+.balign 16

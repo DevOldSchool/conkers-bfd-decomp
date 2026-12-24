@@ -40,7 +40,8 @@ def elf(entries, *, kind=2):
     return bytes(body)
 
 
-def object_image(*, data=bytes(16), alignment=16, flags=3, addend=0, extra=False):
+def object_image(*, data=bytes(16), alignment=16, flags=3, addend=0, extra=False,
+                 data_relocations=(), bss=0):
     strings = b"\0.data\0" + ai.SYMBOL.encode() + b"\0func_80023390\0func_800233C0\0"
     def symbol(name, value, size, info, section):
         return struct.pack(">IIIBBH", strings.index(name.encode() + b"\0"), value, size, info, 0, section)
@@ -56,11 +57,23 @@ def object_image(*, data=bytes(16), alignment=16, flags=3, addend=0, extra=False
         relocations.append(struct.pack(">II", offset, ((3 + index) << 8) | 4))
     if extra:
         relocations.append(struct.pack(">II", 0x14, 261))
-    return elf([(".text", 1, 6, 0, struct.pack(">40I", *words), 16, 0, 0, 0),
-                (".data", 1, flags, 0, data, alignment, 0, 0, 0),
-                (".strtab", 3, 0, 0, strings, 1, 0, 0, 0),
-                (".symtab", 2, 0, 0, symbols, 4, 4, 2, 16),
-                (".rel.text", 9, 0, 0, b"".join(relocations), 4, 5, 2, 8)], kind=1)
+    entries = [(".text", 1, 6, 0, struct.pack(">40I", *words), 16, 0, 0, 0),
+               (".data", 1, flags, 0, data, alignment, 0, 0, 0),
+               (".strtab", 3, 0, 0, strings, 1, 0, 0, 0),
+               (".symtab", 2, 0, 0, symbols, 4, 4, 2, 16),
+               (".rel.text", 9, 0, 0, b"".join(relocations), 4, 5, 2, 8)]
+    if data_relocations:
+        # (offset, symbol index, type): symbol 3 is func_80023390, 4 is func_800233C0.
+        entries.append((".rel.data", 9, 0, 0, b"".join(struct.pack(">II", offset, (index << 8) | kind)
+                                                        for offset, index, kind in data_relocations), 4, 5, 3, 8))
+    image = elf(entries, kind=1)
+    if bss:
+        # A NOBITS section has no file bytes; give it its size afterwards.
+        image = bytearray(elf(entries + [(".bss", 8, 3, 0, b"", 16, 0, 0, 0)], kind=1))
+        table = struct.unpack_from(">16sHHIIIIIHHHHHH", image)[6]
+        struct.pack_into(">I", image, table + (len(entries) + 2) * 40 + 20, bss)
+        image = bytes(image)
+    return image
 
 
 def executable(*, flags=1, address=ai.DATA_VRAM, data=bytes(16), alignment=16,
@@ -186,6 +199,118 @@ class PrivateDataTests(unittest.TestCase):
                 (root/"config/roms.json").write_text(json.dumps({"profiles":{"us":{"sha1":sha,"size_bytes":size}}}))
                 with patch.object(private.rzip_archive,"normalize_rom",return_value=(b"wrong",None)), self.assertRaisesRegex(ValueError,"checksum-validated"):
                     private.validated_rom(root)
+
+
+class RelocatedAndBssTests(unittest.TestCase):
+    """A listed pointer word and a unit's own reviewed .bss (ruling of 2026-12-24)."""
+    ROM_DATA = bytes(4) + struct.pack(">I", 0x80023390) + bytes(8)
+
+    def unit(self, root, relocations, bss=None):
+        unit = manifest(root, self.ROM_DATA)
+        unit["sections"][0]["relocations"] = relocations
+        if bss is not None:
+            (root / "config/main").mkdir(parents=True, exist_ok=True)
+            (root / "config/main/us-own-bss.ld").write_text("/* fixture */")
+            unit["bss"] = {"vram": "0x80036DD0", "size": bss, "alignment": 16,
+                           "placement": "config/main/us-own-bss.ld"}
+        (root / private.MANIFEST).write_text(json.dumps({"schema_version": 1, "units": [unit]}))
+        return private.mappings(root)[0]
+
+    def test_listed_relocation_is_accepted_and_everything_else_refused(self):
+        rom = bytes(ai.DATA_ROM) + self.ROM_DATA
+        listed = [{"offset": "0x4", "symbol": "func_80023390"}]
+        with tempfile.TemporaryDirectory() as temporary:
+            unit = self.unit(Path(temporary), listed)
+            good = Object32(object_image(data=bytes(16), data_relocations=[(4, 3, 2)]))
+            self.assertEqual(private.candidate_sections(good, unit, rom), frozenset({3}))
+            self.assertEqual(linked_aliases.definitions(good, private_sections=frozenset({3})),
+                             {"func_80023390": 0x80023390, "func_800233C0": 0x800233C0})
+            refused = {
+                "no relocation in the object": object_image(data=bytes(16)),
+                "extra relocation": object_image(data=bytes(16), data_relocations=[(4, 3, 2), (8, 3, 2)]),
+                "wrong target": object_image(data=bytes(16), data_relocations=[(4, 4, 2)]),
+                "wrong offset": object_image(data=bytes(16), data_relocations=[(8, 3, 2)]),
+                "wrong type": object_image(data=bytes(16), data_relocations=[(4, 3, 5)]),
+                "addend in the word": object_image(data=bytes(4) + b"\0\0\0\4" + bytes(8), data_relocations=[(4, 3, 2)]),
+                "changed value": object_image(data=bytes(12) + b"\0\0\0\1", data_relocations=[(4, 3, 2)]),
+                "unlisted private .bss": object_image(data=bytes(16), data_relocations=[(4, 3, 2)], bss=0x40),
+            }
+            for name, image in refused.items():
+                with self.subTest(name=name):
+                    self.assertIsNone(private.candidate_sections(Object32(image), unit, rom))
+
+    def test_listed_target_must_be_the_rom_word(self):
+        rom = bytes(ai.DATA_ROM) + self.ROM_DATA
+        with tempfile.TemporaryDirectory() as temporary:
+            unit = self.unit(Path(temporary), [{"offset": "0x4", "symbol": "func_800233C0"}])
+            with self.assertRaisesRegex(ValueError, "relocation target func_800233C0 differs"):
+                private.expected_data(unit["sections"][0], rom)
+            image = object_image(data=bytes(16), data_relocations=[(4, 4, 2)])
+            self.assertIsNone(private.candidate_sections(Object32(image), unit, rom))
+
+    def test_short_address_names_are_targets_too(self):
+        section = {"size": 16, "relocations": [{"offset": "0x0", "symbol": "D_42450"},
+                                               {"offset": "0x4", "symbol": "D_19EA88"}]}
+        self.assertEqual(private.relocated_words(section), {0: ("D_42450", 0x42450), 4: ("D_19EA88", 0x19EA88)})
+        for symbol in ("D_", "D_123456789", "D_4245g", "d_42450"):
+            with self.subTest(symbol=symbol), self.assertRaisesRegex(ValueError, "relocation"):
+                private.relocated_words({"size": 16, "relocations": [{"offset": "0x0", "symbol": symbol}]})
+
+    def test_manifest_refuses_malformed_relocations(self):
+        for listed in ([{"offset": "0x2", "symbol": "func_80023390"}], [{"offset": "0x10", "symbol": "func_80023390"}],
+                       [{"offset": "0x4", "symbol": "memcpy"}], [{"offset": "0x4", "symbol": "func_80023390", "addend": 4}],
+                       [{"offset": "0x4", "symbol": "func_80023390"}] * 2, {"0x4": "func_80023390"}):
+            with self.subTest(listed=listed), tempfile.TemporaryDirectory() as temporary:
+                with self.assertRaisesRegex(ValueError, "relocation"):
+                    self.unit(Path(temporary), listed)
+
+    def test_own_bss_needs_its_reviewed_size_and_placement(self):
+        rom = bytes(ai.DATA_ROM) + self.ROM_DATA
+        listed = [{"offset": "0x4", "symbol": "func_80023390"}]
+        with tempfile.TemporaryDirectory() as temporary:
+            unit = self.unit(Path(temporary), listed, bss=0x40)
+            image = object_image(data=bytes(16), data_relocations=[(4, 3, 2)], bss=0x40)
+            self.assertEqual(len(private.candidate_sections(Object32(image), unit, rom)), 2)
+            for size in (0x30, 0x50):
+                wrong = object_image(data=bytes(16), data_relocations=[(4, 3, 2)], bss=size)
+                with self.subTest(size=size):
+                    self.assertIsNone(private.candidate_sections(Object32(wrong), unit, rom))
+            missing = object_image(data=bytes(16), data_relocations=[(4, 3, 2)])
+            self.assertIsNone(private.candidate_sections(Object32(missing), unit, rom))
+            (Path(temporary) / "config/main/us-own-bss.ld").unlink()
+            with self.assertRaisesRegex(ValueError, "placement script"):
+                private.mappings(Path(temporary))
+        with tempfile.TemporaryDirectory() as temporary:
+            unit = manifest(Path(temporary), self.ROM_DATA)
+            for record in ({"vram": "0x80036DD4", "size": 0x40, "alignment": 16, "placement": "config/main/us-own-bss.ld"},
+                           {"vram": "0x80036DD0", "size": 0, "alignment": 16, "placement": "config/main/us-own-bss.ld"},
+                           {"vram": "0x80036DD0", "size": 0x40, "alignment": 16, "placement": "../x.ld"}):
+                unit["bss"] = record
+                with self.subTest(record=record), self.assertRaisesRegex(ValueError, "private .bss"):
+                    private.private_bss(unit)
+
+
+class ReferenceRelocationListTests(unittest.TestCase):
+    """The report's reference and the manifest name the same pointer words."""
+
+    def test_listed_main_data_words_agree_with_the_manifest(self):
+        root = Path(__file__).resolve().parent.parent
+        listed = {}
+        for line in (root / "config/relocs/main-data-us.txt").read_text().splitlines():
+            parts = dict(field.split(":", 1) for field in line.split()) if line.startswith("rom:") else None
+            if parts and parts["symbol"].startswith("D_1000"):
+                self.assertEqual(parts["reloc"], "MIPS_32")
+                listed[int(parts["rom"], 16)] = parts["symbol"]
+        unit = private.mapping(root, "src/done/main/init_B1B0.c")
+        section = next(s for s in unit["sections"] if s["input"] == ".data")
+        base = int(section["rom_offset"], 16)
+        manifest = {base + offset: symbol for offset, (symbol, _) in private.relocated_words(section).items()}
+        self.assertEqual(len(manifest), 16)
+        self.assertEqual(listed, manifest)
+        for address, symbol in manifest.items():
+            self.assertEqual((address - 0x2B074) % 16, 8, hex(address))
+            self.assertTrue(0x2B074 <= address < 0x2B9D4, hex(address))
+            self.assertRegex(symbol, r"^D_1000[B-C][0-9A-F]{3}$")
 
 
 @unittest.skipUnless(shutil.which("mips-linux-gnu-as") and shutil.which("mips-linux-gnu-ld"),
