@@ -651,10 +651,14 @@ typedef struct BloodSpray {
     f32 unk78;
 } BloodSpray;
 
-extern s32 (*D_80089B1C[])(BloodSpray *);
-extern void (*D_80089B38[])(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, BloodSpray *);
-extern f32 (*D_80089B5C[])(BloodSpray *);
-extern s32 (*D_80089B6C[])(BloodSpray *);
+typedef s32 (*BloodSprayCallback)(BloodSpray *);
+typedef void (*BloodSprayShape)(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, BloodSpray *);
+typedef f32 (*BloodSprayScale)(BloodSpray *);
+
+extern BloodSprayCallback D_80089B1C[];
+extern BloodSprayShape D_80089B38[];
+extern BloodSprayScale D_80089B5C[];
+extern BloodSprayCallback D_80089B6C[];
 void func_15135424(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_15134E48(void *arg0) {
@@ -3526,9 +3530,6 @@ void func_1513B0F8(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
 typedef void (*BloodEmitter)(f32, f32, f32, f32, f32, f32, void *);
 typedef s32 (*BloodDripCallback)(void *);
 typedef void (*BloodHook)(void);
-typedef s32 (*BloodSprayCallback)(BloodSpray *);
-typedef void (*BloodSprayShape)(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, BloodSpray *);
-typedef f32 (*BloodSprayScale)(BloodSpray *);
 typedef void (*BloodStateHook)(BloodState *);
 
 void func_151A4638(f32, f32, f32, f32, f32, f32, u8 *);

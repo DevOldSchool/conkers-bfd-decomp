@@ -72,8 +72,10 @@ void *func_151A7950(Game1D4E00Descriptor *arg0, s32 arg1, u8 arg2, s32 arg3) {
 f32 func_150ADA68(void);
 void func_151A8340(struct Game1D4E00Curve *, s16, s16, f32, s16);
 void func_151450B4(void *, void *, void *);
-extern s32 (*D_8008F940[])(Game1D4E00Curve *);
-extern s32 (*D_8008F948[])(Game1D4E00Curve *);
+typedef s32 (*Game1D4E00CurveCallback)(Game1D4E00Curve *);
+
+extern Game1D4E00CurveCallback D_8008F940[];
+extern Game1D4E00CurveCallback D_8008F948[];
 
 void func_151A7A90(void *arg0) {
     Game1D4E00Curve *self = arg0;
@@ -584,11 +586,11 @@ Gfx D_8008F930[] = {
     gsSPEndDisplayList(),
 };
 
-s32 (*D_8008F940[])(Game1D4E00Curve *) = {
+Game1D4E00CurveCallback D_8008F940[] = {
     (s32 (*)(Game1D4E00Curve *))func_150EFA4C,
     (s32 (*)(Game1D4E00Curve *))func_151A87F8,
 };
-s32 (*D_8008F948[])(Game1D4E00Curve *) = { NULL };
+Game1D4E00CurveCallback D_8008F948[] = { NULL };
 void (*D_8008F94C[])(s32) = { NULL, (void (*)(s32))func_150F0260, NULL };
 void (*D_8008F958[])(s32) = { NULL, (void (*)(s32))func_150F0280, NULL };
 void (*D_8008F964[])(void *, s32, u8) = {

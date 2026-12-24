@@ -530,8 +530,11 @@ s32 func_15185D84(Game1B1600Record *arg0) {
 s32 func_15185DAC(Game1B1600Record *arg0) {
     return arg0->y > 0.0f;
 }
-extern Game1B1600Record *(*D_8008D498[])(Game1B1600Record *, Game1B1600Record *, Game1B1600Record *);
-extern s32 (*D_8008D4C0[])(Game1B1600Record *);
+typedef Game1B1600Record *(*Game1B1600Combine)(Game1B1600Record *, Game1B1600Record *, Game1B1600Record *);
+typedef s32 (*Game1B1600Predicate)(Game1B1600Record *);
+
+extern Game1B1600Combine D_8008D498[];
+extern Game1B1600Predicate D_8008D4C0[];
 
 Game1B1600Record *func_15185DD4(Game1B1600Record *arg0, s32 arg1, s32 arg2,
                                   Game1B1600Record *arg3) {
@@ -1008,8 +1011,6 @@ s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
  * This unit's complete .data section, 0x8008D3E0-0x8008D4E8 plus end-of-object padding to 0x8008D4F0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-typedef Game1B1600Record *(*Game1B1600Combine)(Game1B1600Record *, Game1B1600Record *, Game1B1600Record *);
-typedef s32 (*Game1B1600Predicate)(Game1B1600Record *);
 
 /* func_15186794 reads and writes this word; IDO places the viewport on the next 8-byte boundary. */
 s32 D_8008D3E0 = 0;

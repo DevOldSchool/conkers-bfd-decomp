@@ -1264,7 +1264,9 @@ typedef struct {
 
 void func_15143794(s16, s16, f32, void *);
 void *func_150CCEB0(Game152874Packet *, u8, u8);
-extern void (*D_8008AC60[])(Game17CAF0Color *);
+typedef void (*Game17CAF0ColorCallback)(Game17CAF0Color *);
+
+extern Game17CAF0ColorCallback D_8008AC60[];
 
 void func_15152874(Game152874Config *arg0, u8 arg1, s32 arg2) {
     u8 mode;
@@ -2104,4 +2106,4 @@ s32 func_15154A88(ModelEffect *arg0) {
  * 0x8008AC60 plus end-of-object padding to 0x8008AC70.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void (*D_8008AC60[])(Game17CAF0Color *) = { func_15152ABC };
+Game17CAF0ColorCallback D_8008AC60[] = { func_15152ABC };
