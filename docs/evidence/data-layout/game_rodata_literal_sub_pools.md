@@ -259,16 +259,16 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_B4080 | 0x0 | 0x4 | 0x8009DA20 | pool (func_1508A6FC string) | `25640000` (`"%d"`; round-39) |
 | game_B4080 | 0x4 | 0xC | 0x8009D9E0 | pool (func_15087350) | `3D75C28F BD75C28F 461C4000` (0.06, -0.06, 10000.0; round-45) |
 | game_B4080 | 0x10 | 0x10 | 0x8009D9F0 | pool (func_15087350) | `3F91DE69 AD42C3CA 46EA6000 461C4000` (f64 0.01745, 30000.0, 10000.0; round-45) |
-| game_B4080 | 0x20 | 0x8 | 0x8009DA18 | pool (func_150896EC) | `3F91DE69 AD42C3CA` (f64 0.01745) |
-| game_B4080 | 0x28 | 0x20 | 0x8009DA24 | table, sites 0x3028 / 0x3030 | unchanged |
-| game_B4080 | 0x48 | 0x18 | 0x8009DA44 | pool (func_15089F9C) | `443B8000 455AC000 44BB8000 C9742400 BFC90FDB 40C90FDB` (round-24) |
-| game_B4080 | 0x60 | 0x4 | 0x8009DA5C | pool (func_1508B3F8) | `4CBEBC20` (100000000.0; former extern `D_8009DA5C`; round-37) |
-| game_B4080 | 0x64 | 0x8 | 0x8009DA60 | pool (func_1508B9BC) | `3F4CCCCD 3B808081` (0.8, 0.003921569; nov14) |
-| game_B4080 | 0x6C | 0x4 | 0x8009DA68 | pool (func_1508C5B8) | `4E5693A4` (900000000.0; round-35) |
-| game_B4080 | 0x70 | 0x20 | 0x8009DA6C | pool (func_1508CAD8) | `3C83126F 3CCAE5D8 3C83126F 3D03126F 3DC90625 3E333333 3CD273D7 3C8D3CFF` (former externs `D_8009DA6C`-`D_8009DA88`; round-45) |
-| game_B4080 | 0x90 | 0x4 | 0x8009DA90 | pool (func_1508DC24) | `3F7FFF58` (0.99999; former extern `D_8009DA90`; round-45) |
-| game_B4080 | 0x94 | 0xFC | 0x8009DA94 | table, sites 0x7B10 / 0x7B18 | unchanged |
-| game_B4080 | 0x190 | 0xE4 | 0x8009DB90 | table, sites 0x7BD4 / 0x7BDC | unchanged |
+| game_B4080 | 0x20 | 0x20 | 0x8009DA00 | pool (func_150883B0, func_15088D58, func_150891E8, func_150896EC) | `461C4000` (10000.0, func_150883B0), `43360B61` (182.04445, func_15088D58), `4E6E6B28` (1000000000.0, func_150891E8), `4479C000 3C8B4396` (999.0, 0.017; func_150896EC), the former externs `D_8009DA00..10`, literals since 2026-12-24; then the zero alignment word 0x8009DA14 and `3F91DE69 AD42C3CA` (f64 0.01745, func_150896EC), which was the range (0x20, 0x8) at 0x8009DA18 |
+| game_B4080 | 0x40 | 0x20 | 0x8009DA24 | table, sites 0x3028 / 0x3030 | unchanged |
+| game_B4080 | 0x60 | 0x18 | 0x8009DA44 | pool (func_15089F9C) | `443B8000 455AC000 44BB8000 C9742400 BFC90FDB 40C90FDB` (round-24) |
+| game_B4080 | 0x78 | 0x4 | 0x8009DA5C | pool (func_1508B3F8) | `4CBEBC20` (100000000.0; former extern `D_8009DA5C`; round-37) |
+| game_B4080 | 0x7C | 0x8 | 0x8009DA60 | pool (func_1508B9BC) | `3F4CCCCD 3B808081` (0.8, 0.003921569; nov14) |
+| game_B4080 | 0x84 | 0x4 | 0x8009DA68 | pool (func_1508C5B8) | `4E5693A4` (900000000.0; round-35) |
+| game_B4080 | 0x88 | 0x24 | 0x8009DA6C | pool (func_1508CAD8, func_1508D850) | `3C83126F 3CCAE5D8 3C83126F 3D03126F 3DC90625 3E333333 3CD273D7 3C8D3CFF` (former externs `D_8009DA6C`-`D_8009DA88`; round-45), then `459C4000` (5000.0, func_1508D850; former extern `D_8009DA8C`, a literal since 2026-12-24) |
+| game_B4080 | 0xAC | 0x4 | 0x8009DA90 | pool (func_1508DC24) | `3F7FFF58` (0.99999; former extern `D_8009DA90`; round-45) |
+| game_B4080 | 0xB0 | 0xFC | 0x8009DA94 | table, sites 0x7B10 / 0x7B18 | unchanged |
+| game_B4080 | 0x1AC | 0xE4 | 0x8009DB90 | table, sites 0x7BD4 / 0x7BDC | unchanged |
 | game_11D830 | 0x0 | 0x4 | 0x800A1854 | pool (func_150F0A24) | `416E147B` (14.88) |
 | game_11D830 | 0x4 | 0x20 | 0x800A1878 | pool (func_150F1170) | `3DDF3B65 3E916873 3F7C82E0 3F83D19A 3EAA7EFA 3F039581 3F27EF9E 44008000` |
 | game_1E73B0 | 0x0 | 0x48 | 0x800AA718 | pool (func_151BB61C `const` arrays) | `4 4 7 8 18 19 1D 1E 20`, `3F800000 3F800000 3E19999A 3E19999A 3F800000 3F800000 3DC6A7F0 3F800000 3E4CCCCD` |

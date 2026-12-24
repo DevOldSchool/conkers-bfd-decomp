@@ -304,3 +304,12 @@ equal to the ROM and the unit has a whole placement again ([record](game_40490_f
 (`0x800AAA34`, `0x800AAA3C`-`0x800AAA60`, `0x800AAA80` and `0x800AAA84`) are literals of five functions without
 a change to any function's code. `0x800AAA30` (0.1) stays an extern read of `func_151C2050`, where the literal
 grows the frame by 8 bytes ([record](game_1ef500_float_constants.md)).
+
+`game_B4080`, a split-layout unit, was converted on 2026-12-24: its six extern floats (`0x8009DA00`-`0x8009DA10`
+and `0x8009DA8C`) are literals of `func_150883B0`, `func_15088D58`, `func_150891E8`, `func_150896EC` and
+`func_1508D850` without a change to any function's code. Order check: only this unit's code reads them, one
+function each, in code order; the five at `0x8009DA00` stand between the literals of `func_15087350` and the
+double of `func_150896EC` at `0x8009DA18`, and the compiler's alignment word for that double is the zero word
+`0x8009DA14`; `0x8009DA8C` stands between the literals of `func_1508CAD8` and `func_1508DC24`. The unit keeps
+its split layout, because its object writes the format string of `func_1508A6FC` first and the ROM has it at
+`0x8009DA20` ([placements](game_rodata_literal_sub_pools.md)).

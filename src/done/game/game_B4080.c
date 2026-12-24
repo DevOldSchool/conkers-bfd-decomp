@@ -739,7 +739,7 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     dz = entry->directionZ * sign;
     baseline = -(dx * x + dz * z);
     winner = NULL;
-    best = D_8009DA00;
+    best = 10000.0f;
     for (i = 0; i < D_800D2398; i++) {
         // RULE-EXCEPTION: reuse, entry moves from the caller's entry to each candidate (0x15088498 addu $v1,$t2,$t7 rebuilds it in the prologue entry's register); a separate candidate pointer scores 200
         entry = &D_800872A0[i];
@@ -1051,7 +1051,7 @@ void func_15088D58(struct127 *arg0) {
         arg0->z_position = func_150498A4(zs, 0, entry->phase, &z_derivative);
         angle = func_15144BC8((f32)(func_1505A630(entry->directionZ, entry->directionX, 0) + 0x8000) * 0.005493164f);
         arg0->yaw = angle;
-        rotation = (s32)(short)(s32)(angle * D_8009DA04) - 0x4000;
+        rotation = (s32)(short)(s32)(angle * 182.04445f) - 0x4000;
         arg0->facingAngle = rotation;
         arg0->targetAngle = rotation;
         arg0->moveAngle = rotation;
@@ -1185,7 +1185,7 @@ void func_150891E8(RaceEntry *arg0, void *arg1) {
             }
         }
         current = arg0->cameraNextNode;
-        distance = D_8009DA08;
+        distance = 1000000000.0f;
         previous = arg0->cameraNode;
         first = current;
         do {
@@ -1273,7 +1273,7 @@ void func_150896EC(RaceEntry *arg0, void *arg1, s32 arg2) {
     model = ((GameB4080RailActor *)arg1)->field_318;
     if (arg2 != 0) {
         packet->blendDuration = 0x78;
-        packet->returnYaw = D_8009DA0C;
+        packet->returnYaw = 999.0f;
         func_1512D560(((GameB4080RailActor *)arg1)->field_318, 0xA, packet);
         func_1512D560(((GameB4080RailActor *)arg1)->field_318, 6, (void *)model[0x23D]);
         arg0->cameraActive = 0;
@@ -1298,7 +1298,7 @@ void func_150896EC(RaceEntry *arg0, void *arg1, s32 arg2) {
         func_1512D560(((GameB4080RailActor *)arg1)->field_318, 5, (void *)model[0x23D]);
         arg0->cameraActive = 1;
     }
-    arg0->cameraPhase += D_8009DA10 * D_800BE9E4;
+    arg0->cameraPhase += 0.017f * D_800BE9E4;
     if (arg0->cameraPhase >= 1.0f) {
         if (arg0->cameraNodes[2] == 0xFF) {
             arg0->cameraPhase = 1.0f;
@@ -2815,7 +2815,7 @@ s32 func_1508D850(s32 arg0) {
     dx = other->x_position - self->x_position;
     dz = other->z_position - self->z_position;
     dist = sqrtf(dx * dx + dz * dz);
-    if (D_8009DA8C < dist) {
+    if (5000.0f < dist) {
         range = 0;
     } else if (dist > 2000.0f) {
         range = 1;

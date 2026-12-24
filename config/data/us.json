@@ -3746,7 +3746,7 @@
         }
       },
       {
-        "address": "0x8009DA18",
+        "address": "0x8009DA00",
         "section": ".rodata.b4080_20",
         "owner": {
           "sources": [
@@ -3767,7 +3767,7 @@
       },
       {
         "address": "0x8009DA24",
-        "section": ".rodata.b4080_28",
+        "section": ".rodata.b4080_40",
         "owner": {
           "sources": [
             "src/game/game_B4080.c",
@@ -3777,16 +3777,6 @@
       },
       {
         "address": "0x8009DA44",
-        "section": ".rodata.b4080_48",
-        "owner": {
-          "sources": [
-            "src/game/game_B4080.c",
-            "src/done/game/game_B4080.c"
-          ]
-        }
-      },
-      {
-        "address": "0x8009DA5C",
         "section": ".rodata.b4080_60",
         "owner": {
           "sources": [
@@ -3796,8 +3786,18 @@
         }
       },
       {
+        "address": "0x8009DA5C",
+        "section": ".rodata.b4080_78",
+        "owner": {
+          "sources": [
+            "src/game/game_B4080.c",
+            "src/done/game/game_B4080.c"
+          ]
+        }
+      },
+      {
         "address": "0x8009DA60",
-        "section": ".rodata.b4080_64",
+        "section": ".rodata.b4080_7c",
         "owner": {
           "sources": [
             "src/game/game_B4080.c",
@@ -3807,7 +3807,7 @@
       },
       {
         "address": "0x8009DA68",
-        "section": ".rodata.b4080_6c",
+        "section": ".rodata.b4080_84",
         "owner": {
           "sources": [
             "src/game/game_B4080.c",
@@ -3817,7 +3817,7 @@
       },
       {
         "address": "0x8009DA6C",
-        "section": ".rodata.b4080_70",
+        "section": ".rodata.b4080_88",
         "owner": {
           "sources": [
             "src/game/game_B4080.c",
@@ -3827,7 +3827,7 @@
       },
       {
         "address": "0x8009DA90",
-        "section": ".rodata.b4080_90",
+        "section": ".rodata.b4080_ac",
         "owner": {
           "sources": [
             "src/game/game_B4080.c",
@@ -3837,7 +3837,7 @@
       },
       {
         "address": "0x8009DA94",
-        "section": ".rodata.b4080_94",
+        "section": ".rodata.b4080_b0",
         "owner": {
           "sources": [
             "src/game/game_B4080.c",
@@ -3847,7 +3847,7 @@
       },
       {
         "address": "0x8009DB90",
-        "section": ".rodata.b4080_190",
+        "section": ".rodata.b4080_1ac",
         "owner": {
           "sources": [
             "src/game/game_B4080.c",
