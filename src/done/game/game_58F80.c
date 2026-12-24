@@ -1628,7 +1628,7 @@ extern void func_10023A10(void *arg0, void *arg1, s32 arg2);
 
 void func_1502F948(struct127 *arg0) {
     s32 temp_v1;
-    struct255 *temp_v0;
+    f32 (*temp_v0)[4][4];
 
     if ((arg0->unkF8 & 0x4000) == 0 ||
         arg0->unk_264 == NULL ||

@@ -39,10 +39,6 @@ void func_150AF2E0(void *arg0, struct178 *arg1) {
     temp_v0 = arg1->y;
     func_151CF898(arg0, (f32)(arg1->y + arg1->height), (f32)temp_v0);
 }
-typedef struct GameAF328State {
-    Vec3i position;
-    f32 counter;
-} GameAF328State;
 typedef struct GameAF328Packet {
     u32 flags;
     s32 field4;
@@ -52,7 +48,7 @@ typedef struct GameAF328Packet {
     u8 field1A, field1B, field1C, kind;
     s16 field1E, field20, field22;
     f32 field24, scaleX, scaleY;
-    Vec3i position;
+    Vec3f position;
     f32 field3C, field40, field44, field48, field4C, field50;
     f32 speed;
     u32 spriteFlags;

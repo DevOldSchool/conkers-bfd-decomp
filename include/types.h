@@ -556,7 +556,7 @@ struct struct127 {
     /* 0x1D1 */ s8  aimPitch;  // 200/65536 turn per unit, positive is down
     u16 pad1D2;
     /* 0x1D4 */ struct255 *jointMatrices;  // one 4x4 matrix per joint, NULL while not drawn
-    struct255 *unk_1D8;  // copy of jointMatrices that func_1502F948 makes, as many matrices
+    f32 (*unk_1D8)[4][4];  // copy of jointMatrices that func_1502F948 makes, as many matrices
     u8  unk_1DC;  // 0xFF at the start
     /* 0x1DD */ u8  ambientColor[3];  // red, green, blue; ambient light of the last draw, smoothed over time
     u8  unk_1E0[3];
@@ -656,8 +656,8 @@ struct struct127 {
     s32 unk25C;
     /* 0x260 */ void *morphBlend;  // blend between two vertex sets of the model: amount, rate and the two set numbers, 12 bytes; NULL for most models
     void *unk_264;  // world vertices of the actor's collision triangles, NULL for none; func_1502F948 copies the joint matrices only when there are some
-    void *unk_268;  // freed with unk_264 by func_15060F28
-    void *unk_26C;  // freed with unk_264 by func_15060F28
+    void *unk_268;  // four s16 for each of those triangles: lowest x, lowest z, highest x, highest z (func_150A4B04)
+    void *unk_26C;  // two s16 for each of those triangles: lowest y, highest y (func_150A4B04)
     /* 0x270 */ f32 scaledRadius;  // model radius times xz_scale
     /* 0x274 */ u8  platformIndexPlusOne;  // actor this one stands on, 0 if none
     /* 0x275 */ u8  touchedIndexPlusOne;  // last actor whose triangles the collision check met, 0 if none

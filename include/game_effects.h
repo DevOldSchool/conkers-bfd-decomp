@@ -41,6 +41,12 @@ typedef struct TimedEffect {
     u8 unk_24[4];
 } TimedEffect;              // size 0x28
 
+/* Payload of the TimedEffect with tickCallback 0x20: func_151CF898 makes it, func_150AF328 reads it. */
+typedef struct GameAF328State {
+    Vec3f position;         // where the particles start
+    f32 counter;            // grows each update; past 1.0 particles are made
+} GameAF328State;           // size 0x10
+
 /*
  * Type 0x27, game_1104D0.c. A point that moves to a target; shots fly from
  * source to the ground under the path of the point. D_800D99D0 holds up to

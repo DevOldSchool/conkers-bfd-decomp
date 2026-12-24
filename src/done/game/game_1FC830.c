@@ -172,10 +172,7 @@ void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
     f32 yaw;
     f32 angle;
     f32 distance;
-    struct {
-        Vec3f position;
-        f32 extra;
-    } effect;
+    GameAF328State effect;
     TimedEffect *result;
 
     entity = arg0->camera;
@@ -190,7 +187,7 @@ void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
         if (func_15046C80(&position, 0, arg2, &D_800D9860) != 0) {
             position.y = D_800D9860.height;
             effect.position = position;
-            effect.extra = 0.0f;
+            effect.counter = 0.0f;
             result = func_15149130((s16)((func_150ADA20() % 131U) + 0x33), -1, 0x20, -1, 1, 0, 0x10, 0xFF, 1);
             if (result != 0) {
                 func_10022EC0(result + 1, &effect, 0x10);
