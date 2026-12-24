@@ -48,13 +48,11 @@ typedef struct {
     s32 field_38;
 } Game1A11B0Entry;
 
-typedef void (*Game1A11B0Callback)(Game1A11B0Entry *entry, s32 red, s32 green, s32 blue);
-
-/* Entry 0 is null in the ROM and game_16EE20's callbacks start at D_8008A084.
- * The ROM has no direct call to func_151745F0, which sets field_34 here, so
- * the argument list rests on the call at 0x15174424 alone.
+/* D_8008A080, which func_151742EC indexes below, is one null word that game_16EE20.c defines in front of its
+ * selector callbacks at D_8008A084 (declared in globals.h). The GAME code has no call to func_151745F0, which
+ * sets field_34 here, and the GAME data no pointer to it, so the call never runs and its argument list rests on
+ * the call at 0x15174424 alone.
  */
-extern Game1A11B0Callback D_8008A080[];
 extern Game1A11B0Entry D_800DD348[];
 
 void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);

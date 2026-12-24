@@ -74,7 +74,7 @@ s32 func_150A02D0(s32 arg0, s32 arg1, s32 *arg2) {
     }
 }
 
-s32 func_150A0374(s32 arg0, s32 arg1, s32 arg2) {
+s32 func_150A0374(s32 arg0, s32 arg1, s32 *arg2) {
     if (arg1 == 3) {
         return D_800D3010[arg0].field_4;
     }

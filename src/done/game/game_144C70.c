@@ -879,7 +879,7 @@ typedef struct {
     u8 pad8[8];
 } Game144C70Vertex;
 
-typedef struct {
+typedef struct Game144C70VertexState {
     u8 pad0[4];
     f32 unk4;
     u8 pad8[8];

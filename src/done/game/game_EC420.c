@@ -106,7 +106,7 @@ typedef struct {
     u8 pad6[0xA];
 } Game150BF21CVtx;
 
-typedef struct {
+typedef struct Game150BF21CObj {
     f32 x;
     f32 y;
     f32 z;

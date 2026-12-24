@@ -22,9 +22,11 @@ void func_1509DF20(s32 arg0, GameCB3D0Record *arg1) {
         D_800D2FEC[arg1->index] = 1;
     }
 }
-void func_1509DFB4(s32 arg0, s32 arg1) {
+/* Entry 14 of D_8008845C. It sets no result: the ROM code stores its two arguments to their homes and returns
+ * (0x1509DFB4-0x1509DFC0), and the script gets what $v0 held. */
+void func_1509DFB4(s32 arg0, s32 *arg1) {
 }
-typedef struct {
+typedef struct GameCB3D0Query {
     s32 pad0[2];
     s32 first;
     s32 second;

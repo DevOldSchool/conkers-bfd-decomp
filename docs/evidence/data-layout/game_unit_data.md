@@ -39,8 +39,10 @@ address in the table, and that it holds exactly 204 records of 20 bytes, which
 `"<NO TASK NAME SET!>"` ends at `0x80087427`; a following definition in the same
 object would sit at `0x80087428`, so the table most likely starts a new object
 at `0x80087430`, but an unreferenced eight-byte object at `0x80087428` is not
-excluded. After it, the handler tables at `0x80088420` stay unassigned. Other
-data with neither end fixed still needs a ruling of its own.
+excluded. After it, the handler tables at `0x80088420` have no proven owner
+and are defined in the data file `game_data_80088420.c`
+([GAME data files](game_data_files.md)). Other data with neither end fixed
+still needs a ruling of its own.
 
 A second ruling of 2026-12-23 covers tables whose original source file cannot
 be determined: each may be defined in a data-only C file of its own under
@@ -164,6 +166,7 @@ only.
 | `game_168A90` | `0x80089BC0`-`0x80089C70` | 164 | two unreferenced display lists, four callback tables |
 | `game_169510` | `0x80089C70`-`0x80089F90` | 800 | effect callback tables, two unreferenced display lists, hook and event tables |
 | `game_16DC80` | `0x80089F90`-`0x8008A080` | 236 | spawn, release and event tables, one id pair |
+| `game_16EE20` | `0x8008A080`-`0x8008A1D0` | 332 | one zero word, the twelve effect selector callbacks of the actor models, 20 effect handler records, twelve unreferenced zero bytes, nine rows of four RGB shades |
 | `game_174BF0` | `0x8008A1D0`-`0x8008A3E0` | 520 | two unreferenced display lists, seven callback tables |
 | `game_175250` | `0x8008A3E0`-`0x8008A470` | 132 | five callback tables |
 | `game_1765E0` | `0x8008A470`-`0x8008AA00` | 1,424 | two unreferenced display lists, six callback tables |
@@ -851,18 +854,20 @@ handler table at `0x80088C38` was declared `u8` and read through casts in
 it, `0x8008C3F4`, is in a record that carries the `game_13AE20` callbacks
 `0x1510DA84`, `0x1510E120` and `0x1510E634`, and `game_13BB20` reads
 `0x80089120`. The start is the nearest boundary; the 16-byte records from
-`0x80088C70` and the preset table from `0x80088C90` that `game_CBDB0` reads
-stay outside. `game_13BB20`'s four flag bytes are also used by `game_71820`
-and `game_157840` (bounded). The seven row pointers at `0x800891BC` point into
-the `s32[7][5]` id table at `0x80089130`, so the table is `game_13D350`'s and
-ends `game_13BB20`. `func_15111AF4` copies the five small arrays at
-`0x800891EC`-`0x800891FD` whole into its frame (`lhu`/`lw` at
+`0x80088C70` and the behaviour table from `0x80088C90` that `game_30E90` and
+`game_CBDB0` read stay outside. The table is defined in the data file
+`game_data_80088C90.c` ([GAME data files](game_data_files.md)); the two records
+have no reader and stay unowned. `game_13BB20`'s four flag bytes are also used
+by `game_71820` and `game_157840` (bounded). The seven row pointers at
+`0x800891BC` point into the `s32[7][5]` id table at `0x80089130`, so the table
+is `game_13D350`'s and ends `game_13BB20`. `func_15111AF4` copies the five
+small arrays at `0x800891EC`-`0x800891FD` whole into its frame (`lhu`/`lw` at
 `0x15111B10`-`0x15111B38`); in the matched C they are its local array
 initializers. IDO emits `.data` in definition order, so the three tables are
-defined before the function. `game_13D350`'s end is the nearest
-boundary, `0x80089200` (maintainer ruling 2026-12-12); the values at
-`0x80089200` stay open as described for `game_13F9D0`. `game_2DF70` and
-`game_215960` read `0x800891BC`.
+defined before the function. `game_13D350`'s end is the nearest boundary,
+`0x80089200` (maintainer ruling 2026-12-12); the values at `0x80089200` stay
+open as described for `game_13F9D0`. `game_2DF70` and `game_215960` read
+`0x800891BC`.
 
 `game_14F8F0` reads `0x800894C0` and the `Vec3f` at `0x800894C8`;
 `camera_camera` reads `0x800894E0`, the only boundary after them, which ends
@@ -928,6 +933,71 @@ the next unit's first reference, and the entry kinds confirm it:
   taking an object and an `s16`.
 - `game_16DC80`'s 18-entry event table and its id pair end at `0x8008A07B`, and
   `game_16EE20` reads `0x8008A084`, so `game_16DC80` ends at `0x8008A080`.
+- `game_16EE20` starts there and is placed to `0x8008A1D0`: its colour table
+  ends at `0x8008A1CB` and the four bytes after it are zero. The start is an
+  exception to the rule that a unit's own code names its first address: only
+  `game_1A11B0` names `0x8008A080`, and the word is `game_16EE20`'s by
+  position, one boundary lying between `0x8008A07B` and `0x8008A084`. The end
+  rests on the reading that the lists at `0x8008A1D0` start `game_174BF0`'s
+  data: data words in `game_1944C0`'s records name them, `game_174BF0`'s own
+  code first reads `0x8008A200`, and `game_173D40`, which links between the
+  two units, has no `.data`. In every reading of the lists the bytes
+  `0x8008A080`-`0x8008A1CF` are in `game_16EE20`'s section. Its objects, in
+  order:
+  - `0x8008A080`, one zero word. `game_16EE20` does not read it.
+    `func_151742EC` of `game_1A11B0` indexes it as a table of colour
+    callbacks (`0x15174424`), but the index is set only by `func_151745F0`,
+    which no GAME code calls and no GAME data word points to, so that call
+    never runs. The word is
+    defined as a one-entry table of the type of that call,
+    `void (*[1])(void *, s32, s32, s32)`; whether it is an object of its own
+    or entry 0 of one 13-entry table with the selector callbacks the ROM does
+    not show. `game_1A11B0` links later, cannot own the address, and reads it
+    through the declaration in `include/globals.h`.
+  - `0x8008A084`, `s32 (*D_8008A084[12])()`: the effect selector of
+    each kind of actor model. `func_15141C0C` returns 0 to 11 and
+    `func_15141DA4` tests the index against 12; entry 11 is null.
+    `func_15141A7C` calls an entry with the value of `func_15141CC0` and the
+    actor, and the result is an index into the next table or -1.
+  - `0x8008A0B4`, `ActorEffectHandler D_8008A0B4[20]` (`include/game_effects.h`):
+    a handler and a word. `func_15141DA4` tests the index against 20; entry 19
+    is `{ NULL, -1 }`. The word is the value `func_15141E38` gives the timer
+    of the object it makes or finds for the effect among those attached to
+    the actor with id `0x1A` (the first argument of `func_15149130`, and the
+    `s16` at `0xE` of the object), so the member is named `timer`; when it is
+    not positive `func_15141A7C` makes no object and calls the handler at
+    once.
+  - `0x8008A154`, twelve zero bytes that no code reads and no data word points
+    to, written as `s32[3]`. A 21st handler record and one word fit as well,
+    and so does an all-zero row of four colours in front of the colour table;
+    nothing decides.
+  - `0x8008A160`, `ColorRgb D_8008A160[9][4]`: four shades of nine colours.
+    `func_151429E0` picks one of the four shades of a row at random. Its
+    thirteen callers pass rows 0, 1, 3, 4 and 8, so at least nine rows are
+    used; nothing bounds the row, and no more than nine fit before the end of
+    the section.
+
+  The tables hold functions of eleven other units. Neither table type has a
+  parameter list, as `D_8008A3E0` of `game_175250` already has none, because
+  the ROM does not show one list. For the handler, `func_15141A7C` passes three
+  arguments in its loop (`0x15141BC4`) and four in its direct call (the effect
+  index stays in `$a3` from `0x15141B08` to the `jalr` at `0x15141B58`). For
+  the selector, the caller passes the actor in `$a1`; the one selector that
+  reads its second parameter, `func_150EB030`, takes a pointer, `func_15146970`
+  takes `void *`, and the nine that do not read it are defined with an `s32`.
+  Six handlers are defined with other parameter types than the other thirteen
+  (`func_15146BB8` and `func_15146BD8` `void (s32, s32, s32)`, `func_15146E84`
+  `void (void *, s32, s32)`, `func_150C1A40` `void (GameEEE70State *, s32,
+  s32)`, `func_150BAA14` `void (struct127 *, u8, s32)`, `func_150F2390` `void
+  (void *, s32, void *)`). No definition was changed. One cast stays, on
+  `func_150BAA14` in the initialiser: its `u8` parameter is not what an
+  unprototyped call passes, and the compiler warns without the cast. The calls
+  have no cast. An earlier form of this commit gave both tables parameter lists
+  and needed eleven casts, among them `(s32)` on the actor pointer; a second
+  reader showed that the ROM supports neither list. The reads of the tables
+  themselves use the members; `func_151429E0` reproduces the ROM as
+  `D_8008A160[arg0] + (func_150ADA20() & 3)`, not as
+  `&D_8008A160[arg0][func_150ADA20() & 3]`, which adds in another order.
 - `game_174BF0`'s 18-entry event table ends at `0x8008A3D7` and `game_175250`
   reads `0x8008A3E0`; `game_175250`'s last table ends at `0x8008A463`, before
   `game_1765E0`'s lists.
@@ -1296,22 +1366,27 @@ declares `D_8008FD04` as the array it is.
   and `game_C8950` read, holding handlers of `game_C3E20` to `game_CD860`,
   could belong to `game_C9EC0` (whose descriptor table before them is owned by
   the ruling of 2026-12-23), any matched unit after it or `game_CD5A0`; so
-  `game_CD5A0`'s two `u16[6]` tables at `0x80088510` have neither end fixed.
+  `game_CD5A0`'s two `u16[6]` tables at `0x80088510` have neither end fixed,
+  and the one-end rule gives `game_CD5A0` nothing. All six tables are defined
+  in the data file `game_data_80088420.c`
+  ([GAME data files](game_data_files.md)), which says what is missing.
+- `0x80088530`-`0x8008853F`: the string `"%d\n"` and twelve zero bytes that
+  no code or data word refers to. They could be `game_D5650`'s or an earlier
+  unit's; the earliest is `game_CD5A0` if it defines the `u16` tables, which
+  is not shown either. They stay unowned.
 
 - `0x80088A20`-`0x80088A7F`: `game_113D60`'s six-entry table at `0x80088A44`
   ends at `0x80088A5C`, where `game_114740` reads a pair, and `game_114B80`
   reads `0x80088A68`; the three units' references share 16-byte blocks.
-- `0x80088C70`-`0x800890BF`: two 16-byte records and the preset table that
-  `game_CBDB0` reads (callbacks of about 25 units); no owner among
-  `game_1368C0`-`game_13AE20` is fixed.
+- `0x80088C70`-`0x80088C8F`: two identical 16-byte records that no code or
+  data word refers to. The behaviour table after them
+  (`0x80088C90`-`0x800890BF`, read by `game_30E90` and `game_CBDB0`) is defined
+  in the data file `game_data_80088C90.c`; no owner among
+  `game_1368C0`-`game_13AE20` is fixed for either.
 - `0x800895C0`-`0x800895CF`: four words (0, 1, 0, 0) that no code reads. The
   camera shake presets at `0x800895D0` and the depth-encoding table at
   `0x80089630` after them have data files of their own
   ([GAME data files](game_data_files.md)).
-- `game_16EE20` (`0x8008A080`-`0x8008A1CF`): its callback tables are declared
-  `s32[]` and called through casts in matched functions, so they cannot be
-  defined with symbol references without retyping that code.
-
 - `game_49D30`, `game_50D20` and `game_50D80`: `0x80084100`-`0x8008410F`, the
   entry `func_15023870` (`game_50D20`) that `func_1501D348` reads as
   `D_800840FC[1]`, then zero.
@@ -1324,7 +1399,8 @@ Ranges that this page gives to no unit and that now have typed data-only
 files, because the references still decide no single owner
 ([GAME data files](game_data_files.md)): `0x800859A0`-`0x800859DF`
 (`game_data_800859A0.c`), `0x80087260`-`0x80087287` (`game_data_80087260.c`),
-`0x80087410`-`0x80087427` (`game_data_80087410.c`), `0x800886F0`-`0x800886FA`
+`0x80087410`-`0x80087427` (`game_data_80087410.c`),
+`0x80088420`-`0x80088527` (`game_data_80088420.c`), `0x800886F0`-`0x800886FA`
 (`game_data_800886F0.c`), `0x80088720`-`0x8008873F` (`game_data_80088720.c`),
 `0x80088980`-`0x80088988` (`game_data_80088980.c`), `0x80088B10`
 (`game_data_80088B10.c`), `0x80089320`-`0x8008946B` (`game_data_80089320.c`),

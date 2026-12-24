@@ -42,6 +42,122 @@ const f32 D_800A548C[102] = {
     0.280002f, 0.243107f, 0.199001f, 0.141072f, 0.001145f, 0.0f,
 };
 
+typedef struct Game118400Record Game118400Record;
+typedef struct GameEEE70State GameEEE70State;
+
+s32 func_15146970(u32 arg0, void *arg1);
+s32 func_150C1A2C(s32 arg0, s32 arg1);
+s32 func_150D8A20(s32 arg0, s32 arg1);
+s32 func_150BAA00(s32 arg0, s32 arg1);
+s32 func_150B2480(s32 arg0, s32 arg1);
+s32 func_150CB1E0(s32 arg0, s32 arg1);
+s32 func_151AF6C0(s32 arg0, s32 arg1);
+s32 func_150EB030(s32 arg0, Game118400Record *arg1);
+s32 func_150F237C(s32 arg0, s32 arg1);
+s32 func_150BEAA8(s32 arg0, s32 arg1);
+s32 func_150BED28(s32 arg0, s32 arg1);
+void func_15146BB8(s32 arg0, s32 arg1, s32 arg2);
+void func_15146BD8(s32 arg0, s32 arg1, s32 arg2);
+void func_15146A98(struct127 *arg0, s32 arg1, s32 arg2);
+void func_15146D60(struct127 *arg0, s32 arg1, s32 arg2);
+void func_15146E84(void *arg0, s32 arg1, s32 arg2);
+void func_15147040(struct127 *arg0, s32 arg1, s32 arg2);
+void func_15147318(struct127 *arg0, s32 arg1, s32 arg2);
+void func_150C1A40(GameEEE70State *arg0, s32 arg1, s32 arg2);
+void func_150D8A34(struct127 *arg0, s32 arg1, s32 arg2);
+void func_150BAA14(struct127 *arg0, u8 arg1, s32 arg2);
+void func_150B2494(struct127 *arg0, s32 arg1, s32 arg2);
+void func_150CB1F4(struct127 *arg0, s32 arg1, s32 arg2);
+void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2);
+void func_150EB090(struct127 *arg0, s32 arg1, s32 arg2);
+void func_150F2390(void *arg0, s32 arg1, void *arg2);
+void func_15147478(struct127 *arg0, s32 arg1, s32 arg2);
+void func_151475D8(struct127 *arg0, s32 arg1, s32 arg2);
+void func_150BEACC(struct127 *arg0, s32 arg1, s32 arg2);
+void func_150BED4C(struct127 *arg0, s32 arg1, s32 arg2);
+
+/*
+ * This unit's .data, 0x8008A080-0x8008A1CB, plus four zero bytes to 0x8008A1D0.
+ * game_16DC80's last object ends at 0x8008A07B and this unit reads 0x8008A084, so one boundary lies between;
+ * the word at 0x8008A080, which only game_1A11B0 names, is given to this unit by position. The colour table
+ * ends at 0x8008A1CB. The lists at 0x8008A1D0 are taken as the start of game_174BF0's data (data words of
+ * game_1944C0 name them; game_174BF0's own code first reads 0x8008A200), and game_173D40, which links between,
+ * has no .data. If the lists were this unit's, the section would be longer; the bytes defined here are this
+ * unit's in every reading.
+ * Evidence: docs/evidence/data-layout/game_unit_data.md
+ */
+
+/* One zero word. This unit does not read it. func_151742EC of game_1A11B0 indexes it as a table of colour
+ * callbacks, in a call that never runs: the GAME code has no call to func_151745F0, the only function that sets
+ * the index, and the GAME data no pointer to it. Whether the word is an object of its own or entry 0 of one
+ * 13-entry table with D_8008A084 the ROM does not show; the callbacks from D_8008A084 on take other arguments
+ * than that call passes. */
+void (*D_8008A080[1])(void *, s32, s32, s32) = { NULL };
+
+/* The effect selector of each kind of actor model: func_15141C0C gives the index, 0 to 11, and entry 11 is null.
+ * func_15141A7C calls an entry with the value of func_15141CC0 and the actor; the result is an index into
+ * D_8008A0B4, or -1 for no effect. The table has no parameter list: the caller passes the actor as the second
+ * argument, the one selector that reads it (func_150EB030) takes a pointer, func_15146970 takes void *, and the
+ * nine that do not read it are defined with an s32. */
+s32 (*D_8008A084[12])() = {
+    func_15146970,
+    func_150C1A2C,
+    func_150D8A20,
+    func_150BAA00,
+    func_150B2480,
+    func_150CB1E0,
+    func_151AF6C0,
+    func_150EB030,
+    func_150F237C,
+    func_150BEAA8,
+    func_150BED28,
+    NULL,
+};
+
+/* The 20 effects a selector can return; func_15141DA4 tests the index against 20, and entry 19 is null. The
+ * member has no parameter list, because the ROM calls it with three arguments in one place and four in
+ * another (func_15141A7C), and six handlers are defined with other parameter types than the rest. */
+ActorEffectHandler D_8008A0B4[20] = {
+    { func_15146BB8, 130 },
+    { func_15146BD8, 130 },
+    { func_15146A98, 85 },
+    { func_15146D60, 85 },
+    { func_15146E84, 80 },
+    { func_15147040, -1 },
+    { func_15147318, 130 },
+    { func_150C1A40, -1 },
+    { func_150D8A34, -1 },
+    { (void (*)())func_150BAA14, -1 }, /* its second parameter is a u8, which an unprototyped pointer does not take without the cast */
+    { func_150B2494, -1 },
+    { func_150CB1F4, -1 },
+    { func_151AF6D4, -1 },
+    { func_150EB090, 85 },
+    { func_150F2390, -1 },
+    { func_15147478, 130 },
+    { func_151475D8, 130 },
+    { func_150BEACC, 85 },
+    { func_150BED4C, 85 },
+    { NULL, -1 },
+};
+
+/* Twelve zero bytes that no code reads and no data word points to. Three words is one way to write them: a
+ * 21st record of D_8008A0B4 and one word fit the bytes as well. */
+s32 D_8008A154[3] = { 0, 0, 0 };
+
+/* Four shades of each of nine colours, read by func_151429E0, which picks one of the four at random. The callers
+ * pass rows 0, 1, 3, 4 and 8; nothing bounds the row, and nine is what stands before the end of the section. */
+ColorRgb D_8008A160[9][4] = {
+    { { 0x83, 0x94, 0xAA }, { 0x50, 0x5E, 0x76 }, { 0x28, 0x34, 0x40 }, { 0x1A, 0x24, 0x30 } },
+    { { 0xFF, 0xFF, 0xDE }, { 0xCA, 0xAA, 0x7A }, { 0xE9, 0xD4, 0x9F }, { 0xD5, 0xBC, 0x8A } },
+    { { 0xFF, 0xFF, 0x00 }, { 0xF0, 0xDC, 0x00 }, { 0xFF, 0xDC, 0x14 }, { 0xF5, 0xEB, 0x0A } },
+    { { 0xDC, 0xDC, 0xDC }, { 0xBE, 0xBE, 0xBE }, { 0xA0, 0xA0, 0xA0 }, { 0x82, 0x82, 0x82 } },
+    { { 0x6E, 0x6E, 0x6E }, { 0x50, 0x50, 0x50 }, { 0x3C, 0x3C, 0x3C }, { 0x28, 0x28, 0x28 } },
+    { { 0x96, 0x96, 0xFF }, { 0x64, 0x64, 0xFF }, { 0x32, 0x32, 0xFF }, { 0x00, 0x00, 0xFF } },
+    { { 0xFF, 0x96, 0x96 }, { 0xFF, 0x64, 0x64 }, { 0xFF, 0x32, 0x32 }, { 0xFF, 0x00, 0x00 } },
+    { { 0x96, 0xFF, 0x96 }, { 0x64, 0xFF, 0x64 }, { 0x32, 0xFF, 0x32 }, { 0x00, 0xFF, 0x00 } },
+    { { 0xFF, 0xFF, 0xFF }, { 0xFA, 0xFA, 0xFA }, { 0xE6, 0xE6, 0xE6 }, { 0xC8, 0xC8, 0xC8 } },
+};
+
 #if !defined(G_GEOMETRYMODE) || G_GEOMETRYMODE != 0xD9
 /* IDO treats #error and negative array bounds as warnings. */
 struct ConkerRequiresRetailGbi { int geometry_command_must_be_0xd9 : -1; };
@@ -127,7 +243,7 @@ typedef struct Game15141A7CLink {
 } Game15141A7CLink;
 void func_15141A7C(Game15141A7CActor *arg0, s32 arg1) {
     s32 result;
-    s32 *entry;
+    ActorEffectHandler *entry;
     Game15141A7CLink *current;
 
     if (D_800BE616 != 0) {
@@ -137,18 +253,17 @@ void func_15141A7C(Game15141A7CActor *arg0, s32 arg1) {
     {
         s32 index = func_15141C0C(arg0);
 
-        if (D_8008A084[index] != 0) {
-            result = ((s32 (*)(s32, void *))D_8008A084[index])(
-                func_15141CC0(func_1510F8CC(arg0->unk_184)), arg0);
+        if (D_8008A084[index] != NULL) {
+            result = D_8008A084[index](func_15141CC0(func_1510F8CC(arg0->unk_184)), arg0);
 
             if (result != -1) {
-                // RULE-EXCEPTION: cast, D_8008A0B4 is indexed as s32[2] rows here and in the loop; &D_8008A0B4[result * 2] scores 165 and D_8008A0B4[x * 2] in the loop scores 100
-                entry = ((s32 (*)[2])D_8008A0B4)[result];
-                if (entry[0] != 0) {
-                    if (entry[1] > 0) {
+                entry = &D_8008A0B4[result];
+                if (entry->handler != NULL) {
+                    if (entry->timer > 0) {
                         func_15141E38(arg0, result);
                     } else {
-                        ((void (*)(void *, s32, s32, s32))entry[0])(arg0, arg1, 0, result);
+                        // The ROM passes a fourth argument here, the effect index (or $a3,$v0,$zero at 0x15141B08, kept to the jalr at 0x15141B58); the loop below passes three.
+                        entry->handler(arg0, arg1, 0, result);
                     }
                 }
             }
@@ -159,8 +274,8 @@ void func_15141A7C(Game15141A7CActor *arg0, s32 arg1) {
         Game15141A7CObject *obj = current->unk_10;
 
         // RULE-EXCEPTION: two names, the test reads current->unk_10 directly so the call reloads obj->unk_28 at 0x15141BA8 (lw $t4,0x28($v0)); testing obj->unk_28 scores 1643; direct read at the call index instead (test through obj) scores 20, an unused obj 1706; obj->unk_0E may equally be read directly
-        if (((s32 (*)[2])D_8008A0B4)[current->unk_10->unk_28][0] != 0) {
-            ((void (*)(void *, s32, s16))((s32 (*)[2])D_8008A0B4)[obj->unk_28][0])(arg0, arg1, obj->unk_0E);
+        if (D_8008A0B4[current->unk_10->unk_28].handler != NULL) {
+            D_8008A0B4[obj->unk_28].handler(arg0, arg1, obj->unk_0E);
         }
         current = current->unk_14;
     }
@@ -257,12 +372,12 @@ void func_15141E38(void *, s32);
  * actorAddress retains the existing integer ABI.
  */
 void func_15141DA4(s32 actorAddress, s32 selectorCallbackIndex, s32 effectHandlerIndex) {
-    s32 *handlerRecord;
+    ActorEffectHandler *handlerRecord;
 
     if ((selectorCallbackIndex < 0xC) && (selectorCallbackIndex >= 0) && (effectHandlerIndex < 0x14) && (effectHandlerIndex >= 0) &&
-        (D_800BE616 == 0) && (D_8008A084[selectorCallbackIndex] != 0) && (effectHandlerIndex != -1)) {
-        handlerRecord = (s32 *)((u8 *)D_8008A0B4 + effectHandlerIndex * 8);
-        if ((handlerRecord[0] != 0) && (handlerRecord[1] > 0)) {
+        (D_800BE616 == 0) && (D_8008A084[selectorCallbackIndex] != NULL) && (effectHandlerIndex != -1)) {
+        handlerRecord = &D_8008A0B4[effectHandlerIndex];
+        if ((handlerRecord->handler != NULL) && (handlerRecord->timer > 0)) {
             func_15141E38((void *)actorAddress, effectHandlerIndex);
         }
     }
@@ -279,13 +394,13 @@ void func_15141E38(void *arg0, s32 arg1) {
     if (func_1514ECE0(current, 0x1A, &current) != 0) {
         do {
             u8 *obj;
-            s32 *entry;
+            ActorEffectHandler *entry;
 
             obj = *(u8 **)((u8 *)current + 0x10);
             if (arg1 == *(s32 *)(obj + 0x28)) {
-                entry = (s32 *)((u8 *)D_8008A0B4 + arg1 * 8);
+                entry = &D_8008A0B4[arg1];
                 found = current;
-                *(s16 *)(obj + 0xE) = entry[1];
+                *(s16 *)(obj + 0xE) = entry->timer;
             }
             current = *(void **)((u8 *)current + 0x14);
         } while (func_1514ECE0(current, 0x1A, &current) != 0);
@@ -301,7 +416,7 @@ void func_15141E38(void *arg0, s32 arg1) {
         packet.id = arg1;
         packet.owner = arg0;
         packet.flag = *(u8 *)((u8 *)arg0 + 0x3B);
-        created = func_15149130((s16)*(s32 *)((u8 *)D_8008A0B4 + arg1 * 8 + 4), -1, -1, -1,
+        created = func_15149130((s16)D_8008A0B4[arg1].timer, -1, -1, -1,
                                1, 0x32, 0xC, 0xFF, 1);
         if (created != 0) {
             func_10022EC0(created + 0x28, &packet, 0xC);
@@ -622,12 +737,12 @@ void func_15142914(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
 }
 
 void func_151429E0(u8 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {
-    u8 *entry;
+    ColorRgb *entry;
 
-    entry = ((func_150ADA20() & 3) * 3) + (arg0 * 0xC) + D_8008A160;
-    *arg1 = entry[0];
-    *arg2 = entry[1];
-    *arg3 = entry[2];
+    entry = D_8008A160[arg0] + (func_150ADA20() & 3);
+    *arg1 = entry->red;
+    *arg2 = entry->green;
+    *arg3 = entry->blue;
 }
 s32 func_15142A5C(struct127 *arg0) {
     s16 *state = (s16 *)arg0->animation;
