@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E37D0.c
@@ -1049,17 +1050,22 @@ void func_151B82CC(TrailEffect *arg0, s32 arg1, u8 arg2) {
     }
 }
 
+typedef struct Game1E37D0Link {
+    s32 unk_00;
+    EffectOwner *target;
+} Game1E37D0Link;
+
 void func_151B8318(void *arg0, void *arg1, u8 arg2) {
     u8 *state;
     void *temp_v1;
     s32 value;
 
-    state = *(u8 **)((u8 *)arg0 + 0x98);
-    temp_v1 = *(void **)(state + 4);
+    state = ((TrailEffect *)arg0)->data;
+    temp_v1 = ((Game1E37D0Link *)state)->target;
     if (arg2 == 0) {
-        value = *(s32 *)arg1;
-        if ((value == *(s32 *)temp_v1) ||
-            (*(u8 *)((u8 *)temp_v1 + 4) == *(u8 *)((u8 *)arg1 + 4))) {
+        value = ((EffectEvent *)arg1)->subject.address;
+        if ((value == (s32)((EffectOwner *)temp_v1)->actor) ||
+            (((EffectEvent *)arg1)->unk_04.key == ((EffectOwner *)temp_v1)->actorKey)) {
             func_1516972C(arg0);
         }
     }

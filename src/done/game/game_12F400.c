@@ -87,10 +87,10 @@ f32 func_150ADA68(void);
 s32 func_151022AC(u8 *arg0) {
     Game12F400Animation *state;
     u8 *scaleLink;
-    u8 *particleLink;
+    LightEffect *particleLink;
     Game12F400Animation *child;
 
-    state = (Game12F400Animation *)(arg0 + 0x110);
+    state = (Game12F400Animation *)((BeamEffect *)arg0 + 1);
     state->angle += state->rate * D_800BE9A4;
     state->angle = func_15144B68(state->angle);
     state->rotation += state->velocity * D_800BE9A4;
@@ -126,8 +126,8 @@ s32 func_151022AC(u8 *arg0) {
         state->linked24[0x2B] = arg0[0x5C];
     }
     if (state->linked2C != NULL) {
-        particleLink = state->linked2C;
-        (*(u8 **)(particleLink + 0x14))[0x2F] = (func_150ADA20() & 3) + 2;
+        particleLink = (LightEffect *)state->linked2C;
+        particleLink->light->range = (func_150ADA20() & 3) + 2;
     }
     if (state->linked34 != NULL) {
         child = (Game12F400Animation *)state->linked34;

@@ -310,13 +310,13 @@ f32 func_15047D60(f32);
 f32 func_15144B68(f32);                     /* extern */
 
 s32 func_150F7E20(u8 *arg0) {
-    f32 *state = (f32 *)(arg0 + 0x110);
+    f32 *state = (f32 *)((BeamEffect *)arg0 + 1);
     f32 value;
 
-    *(s8 *)(arg0 + 0x5C) = (u32)(*(f32 *)(arg0 + 0x128) * 6.4814816f);
+    ((BeamEffect *)arg0)->alpha = (u32)(((f32 *)((BeamEffect *)arg0 + 1))[6] * 6.4814816f);
     value = state[9] + state[10] * func_15047D60(state[7]);
-    *(f32 *)(arg0 + 0x30) = value;
-    *(f32 *)(arg0 + 0x2C) = value;
+    ((BeamEffect *)arg0)->height = value;
+    ((BeamEffect *)arg0)->width = value;
     state[7] = func_15144B68(state[8] * D_800BE9A4 + state[7]);
     state[6] -= D_800BE9A4;
     if (state[6] < 0.0f) {

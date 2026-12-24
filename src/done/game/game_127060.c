@@ -65,8 +65,8 @@ typedef struct Game127060BurstData {
     void *owner;
     u8 id;
     u8 pad05[3];
-    void *sparks[2];
-    void *glows[2];
+    BeamEffect *sparks[2];
+    FlareBeamEffect *glows[2];
 } Game127060BurstData;
 
 typedef struct Game127060BurstSpark {
@@ -238,7 +238,7 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 arg2) {
                 data->sparks[spark.index] = func_1513D2F0(&sparkEffect, D_800A4AA0, 0, 0x25, 0, 0x1D,
                     ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, arg1, arg2);
                 if (data->sparks[spark.index] != 0) {
-                    func_10022EC0((u8 *)data->sparks[spark.index] + 0x110, &spark, sizeof(spark));
+                    func_10022EC0(data->sparks[spark.index] + 1, &spark, sizeof(spark));
                 }
             }
         }
@@ -308,7 +308,7 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 arg2) {
             for (glow.index = 0; glow.index < 2; glow.index++) {
                 data->glows[glow.index] = (void *)func_151407D0(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, arg2);
                 if (data->glows[glow.index] != 0) {
-                    func_10022EC0((u8 *)data->glows[glow.index] + 0x170, &glow, sizeof(glow));
+                    func_10022EC0(data->glows[glow.index] + 1, &glow, sizeof(glow));
                 }
             }
         }

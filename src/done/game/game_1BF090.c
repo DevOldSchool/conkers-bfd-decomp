@@ -108,8 +108,8 @@ void func_15191D54(u8 *arg0) {
     u8 *owner;
     Game1BF090Payload *payload;
 
-    owner = *(u8 **)(arg0 + 0x28);
-    payload = (Game1BF090Payload *)(arg0 + 0x28);
+    owner = *(u8 **)((TimedEffect *)arg0 + 1);
+    payload = (Game1BF090Payload *)((TimedEffect *)arg0 + 1);
     if (*(s32 *)owner == 0 || ((u8 *)payload)[4] != owner[0x3B]) {
         *(s16 *)(arg0 + 0xE) = -1;
         return;

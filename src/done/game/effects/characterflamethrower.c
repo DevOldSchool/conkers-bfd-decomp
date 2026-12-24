@@ -2073,7 +2073,7 @@ void func_15198D88(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
         motion.velocity.y = (y - arg0->position[1]) * speed;
         motion.velocity.z = (z - arg0->position[2]) * speed;
         func_15147DA0(&spawn, &motion, 0, 1, 0, 0, 0, 0, 0, 0, 0, &flags, 0,
-                     *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
+                     arg0->unkC, arg0->unk1);
         state->unk7C -= 1.0f;
     } while (state->unk7C > 1.0f);
 }
@@ -3566,7 +3566,7 @@ void *func_1519C56C(CharacterFlamethrowerRibbon *arg0, s16 arg1) {
     if (output != NULL) {
         if (fresh != 0) {
             func_10022EC0(((BeamEffect *)arg0)->vertexBuffers[arg1], ((BeamEffect *)arg0)->templateVertices, 0x40);
-            func_10022EC0((u8 *)((BeamEffect *)arg0)->vertexBuffers[arg1] + 0x40, ((BeamEffect *)arg0)->templateVertices, 0x40);
+            func_10022EC0((Vtx *)((BeamEffect *)arg0)->vertexBuffers[arg1] + 4, ((BeamEffect *)arg0)->templateVertices, 0x40);
         }
     } else {
         return NULL;
@@ -3756,7 +3756,7 @@ void func_1519C9C4(void *arg0) {
 
     firstScale = 0.1f;
     secondScale = 0.05f;
-    owner = *(CharacterFlamethrowerIdentity **)((u8 *)arg0 + 0x28);
+    owner = *(CharacterFlamethrowerIdentity **)((TimedEffect *)arg0 + 1);
     preset.values.field004 = owner;
     preset.values.field008 = owner->unk3B;
     preset.values.field010 = -147.0f;
@@ -3846,7 +3846,7 @@ void func_1519C9C4(void *arg0) {
     preset.values.field10C = 43.0f;
     preset.values.field110 = -0.25f;
     preset.values.field114 = 0.178f;
-    result = func_151994B8(8, &preset.setup, ((u8 *)arg0)[0xC], ((u8 *)arg0)[1]);
+    result = func_151994B8(8, &preset.setup, ((TimedEffect *)arg0)->unk_0C, ((TimedEffect *)arg0)->link.group);
     if (result != NULL) {
         state = ((CharacterFlamethrowerActor *)result)->state;
         func_10022EC0((u8 *)state + 0x158, (u8 *) arg0 + 0x30, 8U);

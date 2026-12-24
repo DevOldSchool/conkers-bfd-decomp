@@ -9,17 +9,17 @@
 
 void func_151906E0(CharacterFireEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_v1;
-    u8 *temp_v0;
+    CharacterFireDamage *temp_v0;
 
-    temp_v0 = (u8 *)(arg0 + 1);
+    temp_v0 = (CharacterFireDamage *)(arg0 + 1);
     if (arg2 == 0x2D) {
         temp_v1 = arg1->subject.address;
-        if (temp_v1 == *(s32 *)((u8 *)temp_v0 + 8)) {
-            *(s32 *)((u8 *)temp_v0 + 8) = arg1->unk_04.address;
+        if (temp_v1 == (s32)temp_v0->source) {
+            temp_v0->source = (struct127 *)arg1->unk_04.address;
             return;
         }
-        if (arg1->unk_04.address == *(s32 *)((u8 *)temp_v0 + 8)) {
-            *(s32 *)((u8 *)temp_v0 + 8) = temp_v1;
+        if ((s32)temp_v0->source == arg1->unk_04.address) {
+            temp_v0->source = (struct127 *)temp_v1;
         }
     }
 }

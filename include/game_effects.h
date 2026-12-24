@@ -1061,7 +1061,7 @@ typedef struct Game1BC650CreatePacket {
     f32 zero;
     Game1BC650Record record;
     struct LightEffect *child;
-    s8 field58;
+    s8 field58;             // row of D_8008D67C, -1 for none
     s8 field59;
     u8 field5A;
     u8 pad5B;

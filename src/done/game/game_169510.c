@@ -1083,12 +1083,12 @@ void func_1513E070(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void func_1513E084(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    u8 *state;
+    EffectOwner *state;
 
-    state = (u8 *)(arg0 + 1);
+    state = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0x1A) {
         if ((arg1->subject.address == *(s32 *)state) ||
-            (arg1->unk_04.key == *(u8 *)(state + 4))) {
+            (state->actorKey == arg1->unk_04.key)) {
             func_1516972C(arg0);
         }
         return;
@@ -1098,10 +1098,10 @@ void func_1513E084(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
     if (arg1->subject.address == *(s32 *)state) {
         *(s32 *)state = arg1->unk_04.address;
-        *(u8 *)(state + 4) = arg1->unk_09;
+        state->actorKey = arg1->unk_09;
     } else if (arg1->unk_04.address == *(s32 *)state) {
         *(s32 *)state = arg1->subject.address;
-        *(u8 *)(state + 4) = arg1->unk_08;
+        state->actorKey = arg1->unk_08;
     }
 }
 void func_1513E134(void) {

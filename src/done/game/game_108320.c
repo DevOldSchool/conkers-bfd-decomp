@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_108320.c
@@ -212,10 +213,18 @@ typedef struct Game108320SpawnConfig {
 
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 
+typedef struct Game108320Payload {
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    s32 unk_0C;
+    s32 alpha;              // address of an f32, see func_150DB630
+} Game108320Payload;
+
 void func_150DB518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                    s16 arg5, u8 arg6, s32 arg7) {
     Game108320SpawnConfig config;
-    u8 *result;
+    BeamEffect *result;
 
     if ((arg0 != 0) && (arg1 != 0) && (arg2 != 0) && (arg3 != 0) &&
         (arg4 != 0) && (arg5 != 0)) {
@@ -233,11 +242,11 @@ void func_150DB518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
         result = func_1513D524(&config, 0, 0xA, 0, 8, 0, 0x14,
                                arg6, arg7);
         if (result != 0) {
-            *(s32 *)(result + 0x110) = arg0;
-            *(s32 *)(result + 0x114) = arg1;
-            *(s32 *)(result + 0x118) = arg2;
-            *(s32 *)(result + 0x11C) = arg4;
-            *(s32 *)(result + 0x120) = arg3;
+            ((Game108320Payload *)(result + 1))->unk_00 = arg0;
+            ((Game108320Payload *)(result + 1))->unk_04 = arg1;
+            ((Game108320Payload *)(result + 1))->unk_08 = arg2;
+            ((Game108320Payload *)(result + 1))->unk_0C = arg4;
+            ((Game108320Payload *)(result + 1))->alpha = arg3;
         }
     }
 }

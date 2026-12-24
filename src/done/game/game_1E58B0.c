@@ -93,12 +93,12 @@ void *func_151B8400(void *arg0) {
     packet.spawn.scale = 9.0f;
     packet.spawn.rate = 1.0f;
 
-    position = *(Vec3i *)(actor + 0x38);
+    position = *(Vec3i *)&((ModelEffect *)actor)->position;
     packet.motion.second = position;
     packet.motion.first = position;
-    packet.motion.velocity[0] = *(f32 *)(actor + 0x44) * 0.25f;
-    packet.motion.velocity[1] = *(f32 *)(actor + 0x48) * 0.25f;
-    packet.motion.velocity[2] = *(f32 *)(actor + 0x4C) * 0.25f;
+    packet.motion.velocity[0] = ((ModelEffect *)actor)->velocity.x * 0.25f;
+    packet.motion.velocity[1] = ((ModelEffect *)actor)->velocity.y * 0.25f;
+    packet.motion.velocity[2] = ((ModelEffect *)actor)->velocity.z * 0.25f;
     packet.motion.tag = 0x0CCC0000;
     packet.motion.color0 = 0xC8;
     packet.motion.color1 = 0xFF;
@@ -111,7 +111,7 @@ void *func_151B8400(void *arg0) {
     packet.motion.mode = 5;
 
     result = func_1513D2F0((s32)&packet, (s32)&D_800AA490, 0x1B, 0, 0, 0x19,
-                           0, 0, 0, 4, actor[0xC], actor[1]);
+                           0, 0, 0, 4, ((ModelEffect *)actor)->unk_0C, ((ModelEffect *)actor)->link.group);
     if (result != 0) {
         func_10022EC0(result + 1, &saved_actor, 4);
     }

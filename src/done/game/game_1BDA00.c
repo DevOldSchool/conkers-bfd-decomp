@@ -30,19 +30,19 @@ s32 func_1505D024(void *, s32, u16, s32);
 
 s32 func_151905BC(CharacterFireEffect *arg0) {
     s32 temp_v0;
-    u8 *temp_s0;
+    CharacterFireDamage *temp_s0;
     u8 *temp_v0_2;
 
-    temp_s0 = (u8 *)(arg0 + 1);
+    temp_s0 = (CharacterFireDamage *)(arg0 + 1);
     ((CharacterFireDamage *)(arg0 + 1))->elapsed += D_800BE9E4;
     if (((CharacterFireDamage *)(arg0 + 1))->elapsed >= ((CharacterFireDamage *)(arg0 + 1))->period) {
         do {
             func_1505D024(arg0->list.actor, 0x60021, 0,
-                          ((s32)(*(u8 **)(temp_s0 + 8) -
+                          ((s32)((u8 *)temp_s0->source -
                                  (u8 *)D_800CC2D0)) /
                               812);
-            temp_v0 = *(s32 *)temp_s0;
-        } while ((*(s32 *)(temp_s0 + 4) -= temp_v0) >= temp_v0);
+            temp_v0 = temp_s0->period;
+        } while ((temp_s0->elapsed -= temp_v0) >= temp_v0);
     }
     temp_v0_2 = (u8 *)arg0->list.actor->extension;
     if ((temp_v0_2 != 0) && (temp_v0_2[0x84] == 0)) {

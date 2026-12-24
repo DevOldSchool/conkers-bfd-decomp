@@ -48,14 +48,14 @@ typedef struct {
 
 f32 func_150ADA68(void);
 
-void func_150BDF0C(u8 *arg0) {
-    BeeCavernEffectPacket *state = (BeeCavernEffectPacket *)(arg0 + 0x28);
+void func_150BDF0C(TimedEffect *arg0) {
+    BeeCavernEffectPacket *state = (BeeCavernEffectPacket *)(arg0 + 1);
     BeeCavernSpawn spawn;
     ScreenEffect *effect;
     BeeCavernPayload payload;
 
-    *(s16 *)(arg0 + 0x2C) -= D_800BE9E4;
-    if (*(s16 *)(arg0 + 0x2C) < 0) {
+    ((BeeCavernEffectPacket *)(arg0 + 1))->field4 -= D_800BE9E4;
+    if (((BeeCavernEffectPacket *)(arg0 + 1))->field4 < 0) {
         spawn.field0 = func_150ADA68() * 270.0f + -135.0f;
         spawn.field4 = -120.0f;
         spawn.field8 = func_150ADA68() * 10.0f + 3.0f;
@@ -84,7 +84,7 @@ void func_150BDF0C(u8 *arg0) {
         spawn.field3C = 0x20;
         spawn.field40 = 0;
         spawn.field41 = 7;
-        spawn.field44 = ((u8 *)state->value)[0x23D];
+        spawn.field44 = ((struct127 *)state->value)->sightRange;
         spawn.field48 = 1.0f;
         spawn.field4C = 1.0f;
         spawn.field50 = 0.0f;
@@ -93,7 +93,7 @@ void func_150BDF0C(u8 *arg0) {
         payload.fieldD = 0;
         payload.fieldC = 0;
         payload.field10 = func_150ADA68() * D_800A0000 + D_800A0004;
-        effect = func_1515548C(&spawn, 10, 0, 0, 0x58, arg0[0xC], 0);
+        effect = func_1515548C(&spawn, 10, 0, 0, 0x58, arg0->unk_0C, 0);
         if (effect != 0) {
             func_10022EC0(effect + 1, &payload, 0x58);
         }

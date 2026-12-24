@@ -276,25 +276,25 @@ void func_151A0928(struct TimedEffect *);
 
 void func_1519F400(ActorStateEffect *arg0) {
     Game1CC440State *temp_a0;
-    register void *temp_s0;
+    register Game1CC440Attachments *temp_s0;
 
-    temp_s0 = (u8 *)(arg0 + 1);
+    temp_s0 = (Game1CC440Attachments *)(arg0 + 1);
     if (*(Game1CC440State **)temp_s0 != 0) {
         func_1519F48C(*(Game1CC440State **)temp_s0);
     }
-    temp_a0 = *(Game1CC440State **)((u8 *)temp_s0 + 8);
+    temp_a0 = temp_s0->field8;
     if (temp_a0 != 0) {
         func_1519F48C(temp_a0);
     }
-    temp_a0 = *(Game1CC440State **)((u8 *)temp_s0 + 4);
+    temp_a0 = temp_s0->field4;
     if (temp_a0 != 0) {
         func_151A0928((TimedEffect *)temp_a0);
-        func_1516972C(*(void **)((u8 *)temp_s0 + 4));
+        func_1516972C(temp_s0->field4);
     }
-    temp_a0 = *(Game1CC440State **)((u8 *)temp_s0 + 0xC);
+    temp_a0 = temp_s0->fieldC;
     if (temp_a0 != 0) {
         func_151A0928((TimedEffect *)temp_a0);
-        func_1516972C(*(void **)((u8 *)temp_s0 + 0xC));
+        func_1516972C(temp_s0->fieldC);
     }
 }
 void func_1519F48C(Game1CC440State *arg0) {

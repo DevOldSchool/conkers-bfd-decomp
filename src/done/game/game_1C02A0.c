@@ -39,7 +39,7 @@ typedef struct Game1C02A0Payload {
 } Game1C02A0Payload;
 
 void func_15192DF0(TimedEffect *arg0) {
-    u8 *data;
+    Game1C02A0Payload *data;
     Game1C02A0Particle packet;
     struct127 *owner;
     f32 factor;
@@ -49,12 +49,12 @@ void func_15192DF0(TimedEffect *arg0) {
     s16 angle;
     s16 base;
 
-    data = (u8 *)(arg0 + 1);
-    *(f32 *)(data + 8) += (792.0f + func_150ADA68() * 1202.0f) * 0.001f * D_800BE9A4;
-    if (*(f32 *)(data + 8) > 1.0f) {
+    data = (Game1C02A0Payload *)(arg0 + 1);
+    data->pending += (792.0f + func_150ADA68() * 1202.0f) * 0.001f * D_800BE9A4;
+    if (data->pending > 1.0f) {
         owner = *(struct127 **)data;
         if (owner->jointMatrices == 0) {
-            while (*(f32 *)(data + 8) > 1.0f) {
+            while (data->pending > 1.0f) {
             }
         } else {
             base = (owner->facingAngle >> 8) + 0x40;
@@ -97,7 +97,7 @@ void func_15192DF0(TimedEffect *arg0) {
                 packet.duration = (func_150ADA20() % 11U) + 0x1E;
                 packet.color1[3] = (func_150ADA20() % 101U) + 0x64;
                 packet.size0 = packet.size1 = func_150ADA68() * 150.0f + 100.0f;
-                func_15143134(offset, packet.position, (s32)((f32 (*)[4][4])((Game1C02A0Payload *)data)->owner.actor->jointMatrices)[1]);
+                func_15143134(offset, packet.position, (s32)((f32 (*)[4][4])data->owner.actor->jointMatrices)[1]);
                 random = func_150ADA20();
                 func_15143794(angle, (s16)((random % 28U) - 0x19),
                               func_150ADA68() * 3998.0f * 0.001f, packet.direction);
@@ -112,8 +112,8 @@ void func_15192DF0(TimedEffect *arg0) {
                 if (spawned != NULL) {
                     func_10022EC0(spawned + 1, &factor, 4);
                 }
-                *(f32 *)(data + 8) -= 1.0f;
-            } while (*(f32 *)(data + 8) > 1.0f);
+                data->pending -= 1.0f;
+            } while (data->pending > 1.0f);
         }
     }
 }

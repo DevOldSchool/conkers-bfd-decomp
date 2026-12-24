@@ -487,12 +487,12 @@ void func_151058B4(TimedEffect *arg0) {
 void func_1508B20C(f32, f32, f32, s32);
 
 void func_15105BC8(TimedEffect *arg0) {
-    void *temp_v0;
+    s16 *temp_v0;
 
     if (((Game131F30Handle *)(arg0 + 1))->flags & 1) {
         temp_v0 = ((Game131F30Handle *)(arg0 + 1))->shape;
-        func_1508B20C((f32)*(s16 *)temp_v0, (f32)*(s16 *)((u8 *)temp_v0 + 2),
-                       (f32)*(s16 *)((u8 *)temp_v0 + 4), 0x43FA0000);
+        func_1508B20C((f32)temp_v0[0], (f32)temp_v0[1],
+                       (f32)temp_v0[2], 0x43FA0000);
     }
 }
 typedef struct Game131F30Effect {

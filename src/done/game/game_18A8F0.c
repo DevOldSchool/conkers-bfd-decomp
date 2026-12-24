@@ -896,7 +896,7 @@ void (*D_8008B090[])(void *, void *) = {
     (void (*)(void *, void *))func_1515F2B8,
     (void (*)(void *, void *))func_1515F2E8,
     (void (*)(void *, void *))func_1515FB70,
-    func_150AF2E0,
+    (void (*)(void *, void *))func_150AF2E0,
     (void (*)(void *, void *))func_151A6B68,
     (void (*)(void *, void *))func_1515FB94,
     (void (*)(void *, void *))func_1515FC60,

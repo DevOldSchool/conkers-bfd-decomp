@@ -53,9 +53,9 @@ void func_151AB9C8(TimedEffect *arg0) {
     state = (Game1D8DE0Packet *)(arg0 + 1);
     if (*(s32 *)state->field_0 == 0) {
         invalid = 1;
-    } else if (state->field_4 != ((u8 *)state->field_0)[0x3B]) {
+    } else if (((struct127 *)state->field_0)->unique_id != state->field_4) {
         invalid = 1;
-    } else if (state->field_8 != *(u16 *)((u8 *)state->field_0 + 0x84)) {
+    } else if (((struct127 *)state->field_0)->animationId.uh != state->field_8) {
         invalid = 1;
     }
     if (!invalid) {
@@ -79,9 +79,9 @@ void func_151AB9C8(TimedEffect *arg0) {
                     sineYaw = func_151423D8(yaw);
                     cosineYaw = func_151423D8(yaw - 0x40);
                     speed = (func_150ADA68() * 713.0f + 500.0f) * 0.01f;
-                    position[0] = *(f32 *)((u8 *)state->field_0 + 0x14) + 30.0f * sinePitch * cosineYaw;
-                    position[1] = *(f32 *)((u8 *)state->field_0 + 0x18) - 75.0f * cosinePitch;
-                    position[2] = *(f32 *)((u8 *)state->field_0 + 0x1C) + 30.0f * sinePitch * sineYaw;
+                    position[0] = ((struct127 *)state->field_0)->x_position + 30.0f * sinePitch * cosineYaw;
+                    position[1] = ((struct127 *)state->field_0)->y_position - 75.0f * cosinePitch;
+                    position[2] = ((struct127 *)state->field_0)->z_position + 30.0f * sinePitch * sineYaw;
                     velocity[0] = speed * sinePitch * cosineYaw;
                     velocity[1] = -speed * cosinePitch;
                     velocity[2] = speed * sinePitch * sineYaw;

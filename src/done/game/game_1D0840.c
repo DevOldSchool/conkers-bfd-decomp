@@ -850,22 +850,22 @@ typedef struct Game1D0840BurstPacket {
 void func_15143134(const f32 *, f32 *, s32);
 void func_15153634(Game1D0840BurstPacket *, u8, u8, s32);
 
-void func_151A4A38(u8 *object) {
+void func_151A4A38(TimedEffect *object) {
     Game1D0840EffectPacket *state;
     Vec3f position;
     Game1D0840BurstPacket packet;
     s16 angle;
 
-    state = (Game1D0840EffectPacket *) (object + 0x28);
-    if ((*(s32 *) *(void **) (object + 0x28) == 0) ||
-        (*(s32 *) state->field_0 == 8) ||
-        (state->field_4 != ((u8 *) state->field_0)[0x3B])) {
-        *(s16 *) (object + 0xE) = -1;
-        object[0xD] |= 1;
+    state = (Game1D0840EffectPacket *)(object + 1);
+    if (((struct127 *)((Game1D0840EffectPacket *)(object + 1))->field_0)->interaction_state == 0 ||
+        (((struct127 *) state->field_0)->interaction_state == 8) ||
+        (((struct127 *) state->field_0)->unique_id != state->field_4)) {
+        object->timer = -1;
+        object->flags |= 1;
         return;
     }
     if ((*(void **) (((u8 *) state->field_0) + 0x1D4) != 0) &&
-        ((((u8 *) state->field_0)[0x74] & 0xF) != 0xF)) {
+        ((((struct127 *) state->field_0)->hiddenViews & 0xF) != 0xF)) {
         state->field_C += state->field_8 * D_800BE9A4;
         if (state->field_C > 1.0f) {
             angle = (*(u16 *) (((u8 *) state->field_0) + 0x76) >> 8) - 0x40;
@@ -920,7 +920,7 @@ void func_151A4A38(u8 *object) {
             packet.field25 = 0xFF;
             packet.field60 = -1;
             packet.field61 = -1;
-            func_15153634(&packet, 0xFF, object[0xC], object[1]);
+            func_15153634(&packet, 0xFF, object->unk_0C, object->link.group);
         }
     }
 }

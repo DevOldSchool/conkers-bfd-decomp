@@ -919,10 +919,26 @@ void func_15168B44(Game1944C0MovingEffect *arg0) {
     }
 }
 
-void func_15168BAC(void *arg0) {
+typedef struct Game1944C0RenderState {
+    u8 pad00[0x10];
+    u8 matrices[2][0x40];
+    f32 values90[3];
+    f32 field9C, fieldA0, fieldA4;
+    u8 padA8[0x18];
+    f32 valuesC0[3];
+    u8 padCC[4];
+    s32 displayList;
+    u8 padD4[0x10];
+    u8 callback;            // row of D_8008CA20, 0 for none
+    u8 alpha, tile;
+    u8 padE7[5];
+    u8 kind, mode;
+} Game1944C0RenderState;
+
+void func_15168BAC(Game1944C0RenderState *arg0) {
     u8 temp_v0;
 
-    temp_v0 = *(u8 *)((u8 *)arg0 + 0xE4);
+    temp_v0 = arg0->callback;
     if (temp_v0 != 0) {
         D_8008CA20[temp_v0]();
     }
@@ -952,20 +968,6 @@ void func_15168BE4(Game1944C0State *arg0, u8 arg1, s32 arg2) {
 typedef struct Game1944C0Command {
     u32 w0, w1;
 } Game1944C0Command;
-typedef struct Game1944C0RenderState {
-    u8 pad00[0x10];
-    u8 matrices[2][0x40];
-    f32 values90[3];
-    f32 field9C, fieldA0, fieldA4;
-    u8 padA8[0x18];
-    f32 valuesC0[3];
-    u8 padCC[4];
-    s32 displayList;
-    u8 padD4[0x11];
-    u8 alpha, tile;
-    u8 padE7[5];
-    u8 kind, mode;
-} Game1944C0RenderState;
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void *func_15168C4C(Game1944C0Command *arg0, Game1944C0RenderState *arg1, s32 arg2) {
@@ -1012,8 +1014,8 @@ void func_15168E54(s8 *arg0, s32 arg1) {
 
     for (i = 0; arg0[i << 3] != -0x21; i++) {
         p = arg0 + (i << 3);
-        if ((*p == 1) || ((*p == -0x24) && (*(u8 *)(p + 3) == 0xE))) {
-            func_15168E34((s32 *)(p + 4), arg1);
+        if ((*p == 1) || ((*p == -0x24) && ((u8)p[3] == 0xE))) {
+            func_15168E34((s32 *)&((Gfx *)p)->words.w1, arg1);
         }
     }
 }
@@ -1023,9 +1025,9 @@ void func_15168F08(s8 *arg0, s32 arg1) {
 
     for (i = 0; arg0[i << 3] != -0x21; i++) {
         p = arg0 + (i << 3);
-        if ((*p == 1) || ((*p == -0x24) && (*(u8 *)(p + 3) == 0xE))) {
-            *(s32 *)(p + 4) &= 0xFFFFFF;
-            *(s32 *)(p + 4) += arg1;
+        if ((*p == 1) || ((*p == -0x24) && ((u8)p[3] == 0xE))) {
+            *(s32 *)&((Gfx *)p)->words.w1 &= 0xFFFFFF;
+            *(s32 *)&((Gfx *)p)->words.w1 += arg1;
         }
     }
 }

@@ -19,15 +19,15 @@ typedef struct Game0D0960Cylinder {
 
 s32 func_150A3504(Game0D0960Cylinder *arg0, f32 *arg1, f32 *arg2, f32 *arg3);
 
-s32 func_150A34B0(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+s32 func_150A34B0(struct178 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 var_v0;
 
-    if (*(u8 *)((u8 *)arg0 + 0x14) == 1) {
+    if (arg0->disabled == 1) {
         return 0;
     }
     var_v0 = 0;
-    if (!(*(u8 *)((u8 *)arg0 + 0x15) & 3)) {
-        return func_150A3504(arg0, arg1, arg2, arg3);
+    if (!(arg0->kindAndShape & 3)) {
+        return func_150A3504((Game0D0960Cylinder *)arg0, arg1, arg2, arg3);
     }
     return var_v0;
 }

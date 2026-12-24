@@ -12,19 +12,19 @@ typedef struct Game108AE0Payload {
     f32 *alpha;             // 0 to 255
 } Game108AE0Payload;
 
-s32 func_150DB630(void *arg0) {
+s32 func_150DB630(BeamEffect *arg0) {
     f32 value;
-    f32 **source;
+    Game108AE0Payload *source;
 
-    source = (f32 **)((u8 *)arg0 + 0x120);
-    if (**(f32 **)((u8 *)arg0 + 0x120) > 255.0f) {
-        *(u8 *)((u8 *)arg0 + 0x5C) = 0xFF;
+    source = (Game108AE0Payload *)(arg0 + 1);
+    if (*((Game108AE0Payload *)(arg0 + 1))->alpha > 255.0f) {
+        arg0->alpha = 0xFF;
     } else {
-        value = **source;
+        value = *source->alpha;
         if (value < 0.0f) {
-            *(u8 *)((u8 *)arg0 + 0x5C) = 0;
+            arg0->alpha = 0;
         } else {
-            *(u8 *)((u8 *)arg0 + 0x5C) = (u32)value;
+            arg0->alpha = (u32)value;
         }
     }
     return 1;

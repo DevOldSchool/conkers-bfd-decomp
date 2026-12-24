@@ -13,7 +13,7 @@ s32 func_151CEC10(Vec3f *arg0, struct127 *arg1, void *arg2) {
 
     var_v0 = 1;
     if (arg2 != 0) {
-        *arg0 = *(Vec3f *)((u8 *)arg2 + 0x40);
+        *arg0 = ((SpriteEffect *)arg2)->position;
     } else {
         arg0->x = arg1->x_position;
         arg0->y = arg1->y_position;

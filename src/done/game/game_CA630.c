@@ -446,7 +446,7 @@ s32 func_1509D8FC(s32 arg0, s32 arg1, GameCA630Input *arg2) {
         func_151616D0(selected, action, 0);
         return;
     case 0x11:
-        func_150DEC28(((u8 *)&arg2->value)[3], (arg1 == 3) & 0xFF);
+        func_150DEC28(arg2->value, (arg1 == 3) & 0xFF);
         return;
     }
 }

@@ -637,13 +637,21 @@ void func_151319A4(SpriteEffect *arg0, s32 arg1) {
 s32 func_1514672C(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 
+/* What a bounce does; the last argument of the D_80089874 callbacks. */
+typedef struct Game15D730Bounce {
+    u8 flags;
+    s8 callback;            // row of D_80089874, -1 for none
+    u8 unk_02[2];
+    f32 speed;              // factor for the velocity after it
+} Game15D730Bounce;
+
 s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
     u8 result;
     s8 index;
 
     result = 1;
     if ((*(u8 *)arg2 & 1) &&
-        ((index = *(s8 *)((u8 *)arg2 + 1)) != -1) &&
+        ((index = ((Game15D730Bounce *)arg2)->callback) != -1) &&
         (D_80089874[index] != 0) &&
         (arg0->position.y < *(f32 *)(arg1 + 4))) {
         f32 position[3];
@@ -661,7 +669,7 @@ s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
             output[0] = position[0];
             output[1] = arg0->ground.height;
             output[2] = position[2];
-            result = D_80089874[*(s8 *)((u8 *)arg2 + 1)](
+            result = D_80089874[((Game15D730Bounce *)arg2)->callback](
                 arg0, arg1, output, arg2);
         }
     }
@@ -700,16 +708,16 @@ s32 func_15131B7C(SpriteEffect *arg0, s32 arg1, Vec3f *arg2, void *arg3) {
     f32 temp_fv0;
 
     arg0->position.y = (arg2->y + (arg0->halfHeight * 0.060000002f));
-    arg0->velocity.x *= *(f32 *)((u8 *)arg3 + 4);
-    arg0->velocity.y *= -*(f32 *)((u8 *)arg3 + 4);
+    arg0->velocity.x *= ((Game15D730Bounce *)arg3)->speed;
+    arg0->velocity.y *= -((Game15D730Bounce *)arg3)->speed;
     temp_fv0 = fabsf(arg0->velocity.y);
-    arg0->velocity.z *= *(f32 *)((u8 *)arg3 + 4);
+    arg0->velocity.z *= ((Game15D730Bounce *)arg3)->speed;
     if (temp_fv0 < 1.9970001f) {
         arg0->velocity.x = 0.0f;
         arg0->velocity.y = 0.0f;
         arg0->velocity.z = 0.0f;
         arg0->gravity = 0.0f;
-        *(u8 *)((u8 *)arg3 + 0) = (u8) (*(u8 *)((u8 *)arg3 + 0) & 0xFFFE);
+        ((Game15D730Bounce *)arg3)->flags = (u8) (((Game15D730Bounce *)arg3)->flags & 0xFFFE);
         arg0->flags = (arg0->flags & ~6);
     }
     return 1;

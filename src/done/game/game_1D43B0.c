@@ -166,9 +166,9 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 arg3) {
         if (result != NULL) {
             state = (Game1D43B0Entry *)(result + 1);
             func_10022EC0(state, &entry, 0x10);
-            link.x = (f32 *)((u8 *)result + 0x38);
-            link.y = (f32 *)((u8 *)result + 0x3C);
-            link.z = (f32 *)((u8 *)result + 0x40);
+            link.x = &result->position.x;
+            link.y = &result->position.y;
+            link.z = &result->position.z;
             link.size = 15.0f * desc.field0C;
             link.duration = 0x12C;
             link.field16 = 0;
@@ -178,7 +178,7 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 arg3) {
             linked = func_15134908(&link, 4, arg2, arg3);
             state->field_4 = linked;
             if (linked != NULL) {
-                func_10022EC0((u8 *)linked + 0x40, &size, 4);
+                func_10022EC0((BloodTrailEffect *)linked + 1, &size, 4);
             }
         }
     }
@@ -192,7 +192,7 @@ typedef struct {
     s16 last;
 } Game1D4140Entry;
 
-typedef struct {
+typedef struct Game1D4140State {
     u8 pad_0[0x10];
     f32 base_height;
     f32 bounce;

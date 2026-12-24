@@ -827,9 +827,9 @@ s32 func_15045D48(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         materials = arg3->field20->materials;
         if (materials != 0) {
             s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
-            *(s32 *)((u8 *)arg3 + 0x18) = materials[triangle_index];
+            arg3->object = materials[triangle_index];
         } else {
-            *(s32 *)((u8 *)arg3 + 0x18) = arg3->field20->material;
+            arg3->object = arg3->field20->material;
         }
         arg3->flags |= 6;
         if ((arg3->field20->viewMask & 0x80) == 0x80) {
@@ -892,9 +892,9 @@ s32 func_15045F8C(Vec3f *arg0, f32 arg1, void *arg2, Game71820Hit *arg3) {
         materials = arg3->field20->materials;
         if (materials != 0) {
             s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
-            *(s32 *)((u8 *)arg3 + 0x18) = materials[triangle_index];
+            arg3->object = materials[triangle_index];
         } else {
-            *(s32 *)((u8 *)arg3 + 0x18) = arg3->field20->material;
+            arg3->object = arg3->field20->material;
         }
         arg3->flags |= 6;
         if ((arg3->field20->viewMask & 0x80) == 0x80) {

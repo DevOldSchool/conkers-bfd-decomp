@@ -32,7 +32,7 @@ typedef struct Game193E50Effect {
 } Game193E50Effect;         // size 0xE0
 
 void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 arg3, u8 arg4, s32 arg5) {
-    u8 *object;
+    Game193E50Effect *object;
     u8 *cursor;
     s32 random_offset;
     s32 byte_offset;
@@ -42,16 +42,16 @@ void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 arg3, u8 arg4, s32 arg5) {
 
     object = func_15167A68(0xD, arg5, 0xE0, 1, arg4, 1);
     if (object != 0) {
-        object[0xD0] = 0xA;
-        *(s16 *)(object + 0xD2) = arg0;
-        *(s16 *)(object + 0xD4) = arg1;
-        *(s16 *)(object + 0xD6) = arg2;
-        *(f32 *)(object + 0xD8) = arg3;
+        object->timer = 0xA;
+        object->x = arg0;
+        object->y = arg1;
+        object->z = arg2;
+        object->scale = arg3;
         random_offset = func_150ADA20() & 0x7F;
         x = (f32)arg0;
         y = (f32)arg1;
         z = (f32)arg2;
-        for (byte_offset = 0, cursor = object + 0x10; byte_offset != 0xC0;
+        for (byte_offset = 0, cursor = (u8 *)object->matrices[0][0]; byte_offset != 0xC0;
              byte_offset += 0x40, cursor += 0x40) {
             if (arg3 != 1.0f) {
                 func_15043D90((s32)cursor, 0.0f, (f32)random_offset, 0.0f,

@@ -8,7 +8,7 @@
  */
 
 void *func_1513EDE4(void *, s16);
-void func_150FDC2C(u8 *arg0);
+void func_150FDC2C(u8 *);
 
 typedef struct Game12B050Cleanup {
     u8 pad0[0x14];

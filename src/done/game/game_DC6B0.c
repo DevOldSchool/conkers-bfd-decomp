@@ -33,11 +33,11 @@ void func_150AF200(s32 arg0, s32 arg1) {
 }
 extern void func_151CF898(void *arg0, f32 arg1, f32 arg2);
 
-void func_150AF2E0(void *arg0, void *arg1) {
+void func_150AF2E0(void *arg0, struct178 *arg1) {
     s32 temp_v0;
 
-    temp_v0 = *(s16 *)((u8 *)arg1 + 2);
-    func_151CF898(arg0, (f32)(*(s16 *)((u8 *)arg1 + 8) + *(s16 *)((u8 *)arg1 + 2)), (f32)temp_v0);
+    temp_v0 = arg1->y;
+    func_151CF898(arg0, (f32)(arg1->y + arg1->height), (f32)temp_v0);
 }
 typedef struct GameAF328State {
     Vec3i position;

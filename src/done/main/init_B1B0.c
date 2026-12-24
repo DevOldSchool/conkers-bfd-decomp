@@ -1586,7 +1586,7 @@ void func_8000E054(s32 arg0, s32 arg1) {
     record = (SequenceRecordState *)func_8000B1B0(arg0);
     if (record != 0) {
         if (record->pauseMode == 2 && arg1 == 0) {
-            func_800084D8(((u8 *)record)[3]);
+            func_800084D8((u8)*(s32 *)record);
             record->pauseMode = 0;
             record->current = -1;
             func_8000CC54(record->index);
@@ -1594,7 +1594,7 @@ void func_8000E054(s32 arg0, s32 arg1) {
         }
         if (record->pauseMode != 2 && arg1 != 0) {
             if (record->pauseMode != 1) {
-                func_80008F58(((u8 *)record)[3]);
+                func_80008F58((u8)*(s32 *)record);
             }
             record->pauseMode = 2;
         }
@@ -1720,10 +1720,10 @@ s32 func_8000E46C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (record != 0) {
         if (record->index >= 0) {
             if (arg3 < 0) {
-                func_8000886C(((u8 *)record)[3], arg2, arg1);
+                func_8000886C((u8)*(s32 *)record, arg2, arg1);
                 return 1;
             }
-            func_80008790(((u8 *)record)[3], arg2, arg1, arg3);
+            func_80008790((u8)*(s32 *)record, arg2, arg1, arg3);
             return 1;
         }
         if (arg1 == 0) {
@@ -1756,7 +1756,7 @@ s32 func_8000E588(s32 arg0, s32 arg1, s32 arg2) {
             } else if (arg1 < 0) {
                 arg1 = 0;
             }
-            func_8000886C(((u8 *)record)[3], arg2, arg1 * 0xFF / 100);
+            func_8000886C((u8)*(s32 *)record, arg2, arg1 * 0xFF / 100);
             return 1;
         }
         if (arg1 <= 0) {
@@ -1802,7 +1802,7 @@ s32 func_8000E704(s32 arg0, s32 arg1, s32 arg2) {
 
     record = func_8000B1B0(arg0);
     if (record != 0 && *record >= 0) {
-        func_80008A94(((u8 *)record)[3], arg2, arg1);
+        func_80008A94((u8)*record, arg2, arg1);
         return 1;
     }
     return 0;

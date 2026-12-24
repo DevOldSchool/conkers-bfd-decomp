@@ -614,7 +614,7 @@ void func_151D8B88(void *);
 void func_151D8BB4(void *);
 void func_151D8D5C(void *, s32, u8);
 /* Callbacks stored in other units' .data tables. */
-void func_150AF2E0(void *, void *);
+void func_150AF2E0(void *, struct178 *);
 void func_150F51A0(s32, s32);
 void func_150F884C(s32, s32);
 void func_151A6B68(struct127 *, s32);

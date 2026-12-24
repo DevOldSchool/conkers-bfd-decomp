@@ -174,7 +174,7 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
         enabled = 1;
         if (i != -1) {
             do {
-                *(GameEDE60Vec *)((u8 *)arg0->entries[i].resource + 0x40) = position;
+                *(GameEDE60Vec *)&((SpriteEffect *)arg0->entries[i].resource)->position = position;
                 i = arg0->entries[i].next_index;
             } while (i != -1);
         }
@@ -233,7 +233,7 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
                     packet.field24 = 1.035227f;
                     arg0->entries[index].resource = func_15130280(&packet, 1, NULL, 4, arg0->field0C, arg0->field01);
                     if (arg0->entries[index].resource != NULL) {
-                        func_10022EC0((u8 *)arg0->entries[index].resource + 0xA8, &owner, 4);
+                        func_10022EC0((SpriteEffect *)arg0->entries[index].resource + 1, &owner, 4);
                         arg0->last_index = arg0->entries[index].next_index;
                         arg0->entries[index].next_index = arg0->first_index;
                         arg0->first_index = index;
