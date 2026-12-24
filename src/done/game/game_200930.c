@@ -920,15 +920,6 @@ typedef struct {
     u8 pad7;
 } Game200930EventDescriptor;
 
-typedef struct {
-    Vec3i position;
-    f32 value1;
-    f32 value2;
-    f32 value3;
-    s8 index;
-    u8 pad19[3];
-} Game200930EventPayload;
-
 void func_151D5404(void *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
                    s16 arg5, s32 arg6, s32 arg7) {
     struct {
@@ -939,7 +930,7 @@ void func_151D5404(void *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
     u8 *temp_v0;
     s32 var_s0;
 
-    locals.payload.position = *(Vec3i *)arg0;
+    locals.payload.position = *(Vec3f *)arg0;
     locals.payload.value1 = arg1;
     locals.payload.value2 = arg2;
     locals.descriptor.field0 = 1;

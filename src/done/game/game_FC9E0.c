@@ -128,10 +128,6 @@ typedef struct GameFC9E0SpawnPacket {
     f32 field48, field4C, field50, field54;
 } GameFC9E0SpawnPacket;
 
-typedef struct GameFC9E0Motion {
-    f32 x, y, z, height;
-} GameFC9E0Motion;
-
 typedef struct GameFC9E0State {
     u8 flags;
     u8 pad01[3];

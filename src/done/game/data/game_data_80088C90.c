@@ -78,7 +78,7 @@ void func_150C7968(PlacedObject *arg0);
 void func_151162D4(PlacedObject *arg0);
 void func_1511A838(Game147C70State *arg0);
 void func_150C4D20(PlacedObject *arg0);
-void func_150C4E9C(u8 *arg0);
+void func_150C4E9C(PlacedObject *arg0);
 void func_151193F4(PlacedObject *arg0);
 void func_1511DBC4(PlacedObject *arg0);
 void func_1511DF6C(PlacedObject *arg0);

@@ -303,23 +303,23 @@ s32 func_150CB800(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     return 1;
 }
 
-s32 func_150CBA30(void *arg0) {
+s32 func_150CBA30(GameF8590SprayEffect *arg0) {
     f32 temp_fv0;
     s16 temp_v0;
     s32 temp_v1;
 
-    *(s16 *)((u8 *)arg0 + 0x128) = (s16) (*(s16 *)((u8 *)arg0 + 0x128) - D_800BE9E4);
-    if (*(s16 *)((u8 *)arg0 + 0x128) > 0) {
-        temp_fv0 = *(f32 *)((u8 *)arg0 + 0x12C) * D_800BE9A4;
-        *(f32 *)((u8 *)arg0 + 0x2C) = (f32) (*(f32 *)((u8 *)arg0 + 0x2C) + temp_fv0);
-        *(f32 *)((u8 *)arg0 + 0x30) = (f32) (*(f32 *)((u8 *)arg0 + 0x30) + temp_fv0);
+    arg0->tail.duration = (s16) (arg0->tail.duration - D_800BE9E4);
+    if (arg0->tail.duration > 0) {
+        temp_fv0 = arg0->tail.scale * D_800BE9A4;
+        arg0->beam.width = arg0->beam.width + temp_fv0;
+        arg0->beam.height = arg0->beam.height + temp_fv0;
     }
-    if (*(s32 *)((u8 *)arg0 + 0x58) & 1) {
-        temp_v0 = *(s16 *)((u8 *)arg0 + 0x1C);
+    if (arg0->beam.flags & 1) {
+        temp_v0 = arg0->beam.timer;
         if (temp_v0 < 0x20) {
             temp_v1 = temp_v0 * 8;
-            if (temp_v1 < (s32) *(u8 *)((u8 *)arg0 + 0x5C)) {
-                *(u8 *)((u8 *)arg0 + 0x5C) = (u8) temp_v1;
+            if (temp_v1 < (s32) arg0->beam.alpha) {
+                arg0->beam.alpha = (u8) temp_v1;
             }
         }
     }

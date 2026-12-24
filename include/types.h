@@ -69,7 +69,8 @@ typedef struct {
 } struct102;
 
 typedef struct {
-    u8  pad0[0x8];
+    u8  pad0[0x4];
+    s32 unk_4;
     s16 unk8;
     u8  padA[0x2];
     u8  unkC;
@@ -80,9 +81,10 @@ typedef struct {
     u8  unk14;
     u8  pad15;
     u8  unk16;
-    u8  pad17;
+    u8  unk_17;
     s16 unk_18;
-    u8  pad1A[0xA];
+    u8  unk_1A;
+    u8  pad1B[0x9];
     s16 unk24;
     u8  unk26;
     u8  unk27;
@@ -90,9 +92,10 @@ typedef struct {
     /* 0x2C */ f32 pullZ;  // z position the actor is moved towards while pullTicks runs
     /* 0x30 */ s8  pullTicks;  // while above 0 the actor covers a fifth of the way to pullX, pullZ each update; in 1/30 s, not while unk6B is set
     /* 0x31 */ u8  jumpStage;  // 0 when no hover can start, 1 after a jump, 2 after a running jump, 3 to 62 the time of the hover from a second A press, in 1/30 s
-    u8  pad32[0x4];
+    u16 unk_32;
+    u8  pad34[0x2];
     u8  unk36;
-    u8  pad37;
+    u8  unk_37;
     s32 unk38;
     u8  pad3C[0x8];
     s8  unk44;

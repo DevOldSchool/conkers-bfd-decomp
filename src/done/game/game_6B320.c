@@ -59,7 +59,7 @@ void func_1503DF0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 void *func_10003C40(s32, s32, s32, s32);
 s32 func_1503E1F4(s32, s32);
-void func_1503E3C4(s32, s32, s32, s32, s32);
+void func_1503E3C4(s32, s32, s32, DetachedPart *, s32);
 void func_1503EA54(s32);
 void func_1503E82C(s32);
 
@@ -104,7 +104,7 @@ void func_1503DF48(s32 arg0) {
             if (func_1503E1F4(i, arg0) == 0 || particle->active != 0) {
                 continue;
             }
-            func_1503E3C4(arg0, i, 0, (s32)particle, 0);
+            func_1503E3C4(arg0, i, 0, particle, 0);
             D_80084430[slot->kind](particle, arg0);
             particle->active = 1;
         }
@@ -170,7 +170,7 @@ void func_150499A0(void *, void *);
 f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
 
-void func_1503E3C4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void func_1503E3C4(s32 arg0, s32 arg1, s32 arg2, DetachedPart *arg3, s32 arg4) {
     s8 var_v0;
     f32 matrix[4][4];
     f32 inverse[4][4];
@@ -196,28 +196,30 @@ void func_1503E3C4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         matrix[3][3] = 1.0f;
         func_150A7A48((u8 *)matrix, inverse, (u8 *)matrix);
     }
-    func_1503E5F8((u8 *)matrix, arg3, arg3 + 4, arg3 + 8, arg3 + 0xC, arg3 + 0x10, arg3 + 0x14, arg3 + 0x18, arg3 + 0x1C, arg3 + 0x20);
-    *(f32 *)((u8 *)arg3 + 0x28) = (f32) *(f32 *)((u8 *)arg3 + 4);
-    *(f32 *)((u8 *)arg3 + 0x2C) = (f32) *(f32 *)((u8 *)arg3 + 8);
-    *(f32 *)((u8 *)arg3 + 0x30) = (f32) *(f32 *)((u8 *)arg3 + 0xC);
-    temp_fv0 = *(f32 *)((u8 *)arg3 + 0);
-    *(f32 *)((u8 *)arg3 + 0x34) = (f32) *(f32 *)((u8 *)arg3 + 0x10);
-    *(f32 *)((u8 *)arg3 + 0x24) = temp_fv0;
-    *(f32 *)((u8 *)arg3 + 0x38) = (f32) *(f32 *)((u8 *)arg3 + 0x14);
-    *(f32 *)((u8 *)arg3 + 0x3C) = (f32) *(f32 *)((u8 *)arg3 + 0x18);
-    *(f32 *)((u8 *)arg3 + 0x40) = (f32) *(f32 *)((u8 *)arg3 + 0x1C);
-    *(f32 *)((u8 *)arg3 + 0x44) = (f32) *(f32 *)((u8 *)arg3 + 0x20);
+    func_1503E5F8((u8 *)matrix, (s32)&arg3->startPos[0], (s32)&arg3->startPos[1], (s32)&arg3->startPos[2],
+                  (s32)&arg3->startRot[0], (s32)&arg3->startRot[1], (s32)&arg3->startRot[2],
+                  (s32)&arg3->startScale[0], (s32)&arg3->startScale[1], (s32)&arg3->startScale[2]);
+    arg3->pos[1] = arg3->startPos[1];
+    arg3->pos[2] = arg3->startPos[2];
+    arg3->rot[0] = arg3->startRot[0];
+    temp_fv0 = arg3->startPos[0];
+    arg3->rot[1] = arg3->startRot[1];
+    arg3->pos[0] = temp_fv0;
+    arg3->rot[2] = arg3->startRot[2];
+    arg3->scale[0] = arg3->startScale[0];
+    arg3->scale[1] = arg3->startScale[1];
+    arg3->scale[2] = arg3->startScale[2];
     temp_fa0 = temp_fv0 - temp_s1->x_position;
-    temp_fa1 = (*(f32 *)((u8 *)arg3 + 0x28) - temp_s1->y_position) - 30.0f;
-    temp_ft4 = *(f32 *)((u8 *)arg3 + 0x2C) - temp_s1->z_position;
+    temp_fa1 = (arg3->pos[1] - temp_s1->y_position) - 30.0f;
+    temp_ft4 = arg3->pos[2] - temp_s1->z_position;
     var_fv1 = sqrtf((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1) + (temp_ft4 * temp_ft4));
     if (var_fv1 == 0.0f) {
         var_fv1 = 1.0f;
     }
     var_fv1 = 1.0f / var_fv1;
-    *(f32 *)((u8 *)arg3 + 0x48) = (f32) (temp_fa0 * var_fv1);
-    *(f32 *)((u8 *)arg3 + 0x4C) = (f32) (temp_fa1 * var_fv1);
-    *(f32 *)((u8 *)arg3 + 0x50) = (f32) (temp_ft4 * var_fv1);
+    arg3->velocity[0] = temp_fa0 * var_fv1;
+    arg3->velocity[1] = temp_fa1 * var_fv1;
+    arg3->velocity[2] = temp_ft4 * var_fv1;
 }
 f32 func_150484A0(f32, f32);
 /* Used-input contract: raw callers set only f12; the matched callee
@@ -391,7 +393,7 @@ void func_1503ECA0(s32 arg0) {
     f32 velocityY;
     s32 index;
     s32 offset;
-    u8 *particle;
+    DetachedPart *particle;
     s32 count;
 
     func_1510F800(0);
@@ -404,29 +406,29 @@ void func_1503ECA0(s32 arg0) {
         largeScale = 0.8f;
         do {
             entity = slot->parts;
-            if (*((u8 *)slot->parts + offset + 0x64) != 0) {
-                particle = (u8 *)entity + offset;
-                if (D_80084454[slot->kind][index] == -1 && *(f32 *)(particle + 0x60) != 0.0f) {
-                    floor = func_1510F8D8((s32)*(f32 *)(particle + 0x24), (s32)*(f32 *)(particle + 0x28),
-                                          (s32)*(f32 *)(particle + 0x2C), 0) + 5;
-                    if (*(f32 *)(particle + 0x28) < floor) {
-                        velocityY = *(f32 *)(particle + 0x4C);
-                        *(f32 *)(particle + 0x28) = floor;
+            if (((DetachedPart *)((u8 *)slot->parts + offset))->active != 0) {
+                particle = (DetachedPart *)((u8 *)entity + offset);
+                if (D_80084454[slot->kind][index] == -1 && particle->gravity != 0.0f) {
+                    floor = func_1510F8D8((s32)particle->pos[0], (s32)particle->pos[1],
+                                          (s32)particle->pos[2], 0) + 5;
+                    if (particle->pos[1] < floor) {
+                        velocityY = particle->velocity[1];
+                        particle->pos[1] = floor;
                         if (velocityY < -4.0f) {
-                            *(f32 *)(particle + 0x48) = *(f32 *)(particle + 0x48) * largeScale;
-                            *(f32 *)(particle + 0x4C) = velocityY * -0.5f;
-                            *(f32 *)(particle + 0x50) = *(f32 *)(particle + 0x50) * largeScale;
-                            *(f32 *)(particle + 0x54) = *(f32 *)(particle + 0x54) * -1.0f;
-                            *(f32 *)(particle + 0x58) = *(f32 *)(particle + 0x58) * smallScale;
-                            *(f32 *)(particle + 0x5C) = *(f32 *)(particle + 0x5C) * -1.0f;
+                            particle->velocity[0] = particle->velocity[0] * largeScale;
+                            particle->velocity[1] = velocityY * -0.5f;
+                            particle->velocity[2] = particle->velocity[2] * largeScale;
+                            particle->spin[0] = particle->spin[0] * -1.0f;
+                            particle->spin[1] = particle->spin[1] * smallScale;
+                            particle->spin[2] = particle->spin[2] * -1.0f;
                         } else {
-                            *(f32 *)(particle + 0x5C) = 0.0f;
-                            *(f32 *)(particle + 0x58) = 0.0f;
-                            *(f32 *)(particle + 0x54) = 0.0f;
-                            *(f32 *)(particle + 0x60) = 0.0f;
-                            *(f32 *)(particle + 0x50) = 0.0f;
-                            *(f32 *)(particle + 0x4C) = 0.0f;
-                            *(f32 *)(particle + 0x48) = 0.0f;
+                            particle->spin[2] = 0.0f;
+                            particle->spin[1] = 0.0f;
+                            particle->spin[0] = 0.0f;
+                            particle->gravity = 0.0f;
+                            particle->velocity[2] = 0.0f;
+                            particle->velocity[1] = 0.0f;
+                            particle->velocity[0] = 0.0f;
                         }
                     }
                 }

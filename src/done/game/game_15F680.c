@@ -997,7 +997,7 @@ s32 func_150B36AC(void *, s32, s32, s32, f32);
 s32 func_151389A8(void *, s32, s32, s32, f32, s32);
 s32 func_15139578(void *, s32, s32, s32, f32, s32);
 s32 func_150C01DC(void *, s32, s32, s32, f32);
-s32 func_150C0648(void *, f32, f32, f32, f32, s32);
+s32 func_150C0648(ModelEffect *, f32, f32, f32, f32, s32);
 s32 func_150B8F44(void *, void *, f32, f32, f32);
 void func_151A7908(void *);
 void func_151B5FCC(ModelEffect *);

@@ -280,7 +280,7 @@ void func_150BDF0C(u8 *);
 void func_150DFEFC(void *);
 void func_150F5C98(TimedEffect *);
 void func_150BA55C(TimedEffect *);
-void func_150C44A4(u8 *);
+void func_150C44A4(TimedEffect *);
 void func_150F6178(TimedEffect *);
 void func_150F64DC(void *);
 void func_150F4DEC(TimedEffect *);

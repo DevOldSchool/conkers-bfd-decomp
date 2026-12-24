@@ -57,79 +57,21 @@ void func_150C0A48(u8 *arg0) {
 /* SDK memcpy alias and the matched allocator declaration. */
 void *func_10022EC0(void *, const void *, u32);
 
-void *func_150C0AC0(u8 *arg0, u8 arg1, s32 arg2) {
-    u8 *allocated;
-    s32 size;
-    s16 index;
-
-    size = (*(s16 *)(arg0 + 0x14) * 8) + 0x48;
-    if (!(arg0[0x18] & 2)) {
-        if (*(s32 **)(arg0 + 8) == 0) {
-            return 0;
-        }
-        if (**(s32 **)(arg0 + 8) == 0) {
-            return 0;
-        }
-    }
-    allocated = func_15167A68(0x25, arg2, size, 1, arg1, 1);
-    if (allocated == 0) {
-        return 0;
-    }
-    func_10022EC0(allocated + 0x18, arg0, 0x1C);
-    *(u8 **)(allocated + 0x40) = allocated + 0x48;
-    if (arg0[0x18] & 2) {
-        *(f32 *)(allocated + 0x34) = **(f32 **)(allocated + 0x18);
-        *(f32 *)(allocated + 0x38) = *(f32 *)(*(u8 **)(allocated + 0x18) + 8);
-    } else {
-        *(f32 *)(allocated + 0x34) = *(f32 *)(*(u8 **)(allocated + 0x20) + 0x14);
-        *(f32 *)(allocated + 0x38) = *(f32 *)(*(u8 **)(allocated + 0x20) + 0x1C);
-    }
-    *(f32 *)(allocated + 0x3C) = 0.0f;
-    *(s16 *)(allocated + 0x44) = -1;
-    *(s16 *)(allocated + 0x46) = 0;
-    for (index = 0; index < *(s16 *)(arg0 + 0x14) - 1; index++) {
-        *(s16 *)(*(u8 **)(allocated + 0x40) + (index * 8) + 4) = index + 1;
-    }
-    *(s16 *)(*(u8 **)(allocated + 0x40) + (*(s16 *)(arg0 + 0x14) * 8) - 4) = -1;
-    *(s32 *)(allocated + 0x10) = 1;
-    *(s32 *)(allocated + 0x14) = 0;
-    return allocated;
-}
-typedef struct GameEDE60Vec {
-    f32 x;
-    f32 y;
-    f32 z;
-} GameEDE60Vec;
-
-typedef struct GameEDE60Packet {
-    u32 field00, field04;
-    s16 field08, field0A;
-    u32 field0C, field10;
-    u8 field14, field15, field16, field17;
-    u8 field18, field19, field1A, field1B, field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 field24, scaleX, scaleY;
-    GameEDE60Vec position;
-    f32 field3C, field40, field44, field48, field4C, field50, speed;
-    u32 flags;
-    u8 pad5C[4];
-    s8 field60, field61, field62, field63, field64, field65;
-    u8 pad66[0xA];
-} GameEDE60Packet;
-
 typedef struct GameEDE60Emitter {
     u8 pad0;
     u8 field01;
     u8 pad2[0xA];
     u8 field0C;
-    u8 padD[0xB];
-    GameEDE60Vec *source;
+    u8 padD[3];
+    s32 unk_10;
+    s32 unk_14;
+    Vec3f *source;
     u8 pad1C[4];
-    u8 *target;
+    struct127 *target;
     u8 field24;
     u8 pad25[3];
     f32 rate;
-    u8 pad2C[2];
+    s16 count;              // entries
     s16 timer;
     u8 flags;
     u8 pad31[3];
@@ -139,14 +81,68 @@ typedef struct GameEDE60Emitter {
     GameEDE60ResourceEntry *entries;
     s16 first_index;
     s16 last_index;
-} GameEDE60Emitter;
+} GameEDE60Emitter;         // size 0x48, the entries follow
+
+void *func_150C0AC0(AttachedEffectPacket *arg0, u8 arg1, s32 arg2) {
+    GameEDE60Emitter *allocated;
+    s32 size;
+    s16 index;
+
+    size = (arg0->field_14 * 8) + 0x48;
+    if (!(arg0->field_18 & 2)) {
+        if (arg0->actor == 0) {
+            return 0;
+        }
+        if (arg0->actor->interaction_state == 0) {
+            return 0;
+        }
+    }
+    allocated = func_15167A68(0x25, arg2, size, 1, arg1, 1);
+    if (allocated == 0) {
+        return 0;
+    }
+    func_10022EC0(&allocated->source, arg0, 0x1C);
+    allocated->entries = (GameEDE60ResourceEntry *)(allocated + 1);
+    if (arg0->field_18 & 2) {
+        allocated->lastX = allocated->source->x;
+        allocated->lastZ = allocated->source->z;
+    } else {
+        allocated->lastX = allocated->target->x_position;
+        allocated->lastZ = allocated->target->z_position;
+    }
+    allocated->counter = 0.0f;
+    allocated->first_index = -1;
+    allocated->last_index = 0;
+    for (index = 0; index < arg0->field_14 - 1; index++) {
+        allocated->entries[index].next_index = index + 1;
+    }
+    allocated->entries[arg0->field_14 - 1].next_index = -1;
+    allocated->unk_10 = 1;
+    allocated->unk_14 = 0;
+    return allocated;
+}
+typedef struct GameEDE60Packet {
+    u32 field00, field04;
+    s16 field08, field0A;
+    u32 field0C, field10;
+    u8 field14, field15, field16, field17;
+    u8 field18, field19, field1A, field1B, field1C, field1D;
+    s16 field1E, field20, field22;
+    f32 field24, scaleX, scaleY;
+    Vec3f position;
+    f32 field3C, field40, field44, field48, field4C, field50, speed;
+    u32 flags;
+    u8 pad5C[4];
+    s8 field60, field61, field62, field63, field64, field65;
+    u8 pad66[0xA];
+} GameEDE60Packet;
 
 f32 func_150ADA68(void);
 
 void func_150C0C38(GameEDE60Emitter *arg0) {
     GameEDE60Emitter *self;
     u8 kill;
-    GameEDE60Vec position;
+    Vec3f position;
     s32 i;
     GameEDE60Packet packet;
     void *owner;
@@ -157,11 +153,11 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
     self = arg0;
     kill = 0;
     if (!(arg0->flags & 2)) {
-        if (*(s32 *)arg0->target == 0) kill = 1;
-        if (arg0->field24 != arg0->target[0x3B]) kill = 1;
-        position.x = *(f32 *)(arg0->target + 0x14);
-        position.y = *(f32 *)(arg0->target + 0x180);
-        position.z = *(f32 *)(arg0->target + 0x1C);
+        if (arg0->target->interaction_state == 0) kill = 1;
+        if (arg0->target->unique_id != arg0->field24) kill = 1;
+        position.x = arg0->target->x_position;
+        position.y = arg0->target->groundY;
+        position.z = arg0->target->z_position;
     } else {
         func_10022EC0(&position, arg0->source, 0xC);
         position.y -= 65.0f;
@@ -174,14 +170,14 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
         enabled = 1;
         if (i != -1) {
             do {
-                *(GameEDE60Vec *)&((SpriteEffect *)arg0->entries[i].resource)->position = position;
+                *(Vec3f *)&((SpriteEffect *)arg0->entries[i].resource)->position = position;
                 i = arg0->entries[i].next_index;
             } while (i != -1);
         }
         if (arg0->flags & 4) {
-            if (*(u16 *)(arg0->target + 0x84) != 0x1D && *(u16 *)(arg0->target + 0x84) != 0x1E) enabled = 0;
+            if (arg0->target->animationId.uh != 0x1D && arg0->target->animationId.uh != 0x1E) enabled = 0;
         }
-        if (*(f32 *)(arg0->target + 0x3C) < 3.0f) enabled = 0;
+        if (arg0->target->xz_velocity < 3.0f) enabled = 0;
         if ((position.x != arg0->lastX || position.z != arg0->lastZ) && enabled) {
             arg0->counter += arg0->rate * D_800BE9A4;
             if (arg0->counter > 1.0f) {

@@ -1,42 +1,12 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1C0840.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
-
-typedef struct {
-    u8 pad00[0x84];
-    s16 field84;
-    s16 field86;
-    s16 field88;            // what func_15168870 advances, 8.8 frames; -1 at the end
-    u8 pad8A[2];
-    s16 field8C;
-    s16 field8E;
-    s16 field90;
-    s16 field92;
-    s16 field94;
-    s16 field96;
-    s16 field98;
-    s16 field9A;
-    u8 pad9C[4];
-    s8 fieldA0;
-    u8 padA1;
-    s8 fieldA2;
-    s8 fieldA3;
-    u8 fieldA4;
-    u8 padA5[3];
-} Game1C0840Packet;
-
-/* Type 0xE: what func_15168800 makes of the packet. */
-typedef struct Game1C0840Effect {
-    EffectLink link;
-    u8 unk_0C;
-    u8 unk_0D[3];
-    Game1C0840Packet packet;
-} Game1C0840Effect;         // size 0xB8
 
 void func_100226F0(void *, s32);
 void func_1516865C(void *, u8, u8, u8, u8);

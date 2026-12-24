@@ -16,7 +16,7 @@ s32 func_150C8730(ActorAttachment *arg0, struct127 *arg1) {
     struct197 *state;
     s32 base;
     u8 flag;
-    void *object;
+    struct127 *object;
     f32 *m;
     s32 offset;
     u8 transform[0x40];
@@ -51,13 +51,13 @@ s32 func_150C8730(ActorAttachment *arg0, struct127 *arg1) {
                        (s32)&extra0, (s32)&extra1, (s32)&extra2);
         object = func_15073118(arg1, -1, 0x4E, 0.0f, 0.0f, 0.0f, 0.0f,
                                 42.8f, 49.9f, 2.9f, 0xC8);
-        *(f32 *)((u8 *)object + 0x14) = out0;
-        *(f32 *)((u8 *)object + 0x18) = out1;
-        *(f32 *)((u8 *)object + 0x1C) = out2;
-        *(f32 *)((u8 *)object + 0xB8) = out3;
-        *(f32 *)((u8 *)object + 0x40) = out4;
-        *(f32 *)((u8 *)object + 0xC4) = out5;
-        *(s16 *)((u8 *)object + 0x7A) = *(s16 *)((u8 *)object + 0x76) = (s32)((*(f32 *)((u8 *)object + 0x40) - 90.0f) * 182.04445f);
+        object->x_position = out0;
+        object->y_position = out1;
+        object->z_position = out2;
+        object->pitch = out3;
+        object->yaw = out4;
+        object->roll = out5;
+        object->facingAngle = object->moveAngle = (s32)((object->yaw - 90.0f) * 182.04445f) & 0xFFFF;
         return 1;
     }
     return 0;

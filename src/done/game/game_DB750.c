@@ -1,5 +1,6 @@
 #include "types.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_DB750.c
@@ -53,7 +54,13 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_15142914(void *, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
-void *func_150AE36C(u8 *arg0, s16 arg1) {
+/* What lies behind the beam effect that func_150AE36C draws. */
+typedef struct GameAE36CPayload {
+    u8 unk_00[0x50];
+    ModelEffect *unk_50;    // the vertices are placed by the matrix of this model
+} GameAE36CPayload;
+
+void *func_150AE36C(BeamEffect *arg0, s16 arg1) {
     GameAE36CVertex *vertices;
     void *result;
     f32 dx;
@@ -66,23 +73,23 @@ void *func_150AE36C(u8 *arg0, s16 arg1) {
     f32 transform[4][4];
     u8 created;
 
-    func_151D5D60(arg0 + 0x100, arg1, 0x40, (void **)&vertices, &created);
+    func_151D5D60(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &created);
     result = vertices;
     if (vertices != 0) {
         if (created != 0) {
-            func_10022EC0(((void **)(arg0 + 0x100))[arg1], arg0 + 0xC0, 0x40);
-            func_10022EC0(((u8 **)(arg0 + 0x100))[arg1] + 0x40, arg0 + 0xC0, 0x40);
+            func_10022EC0(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40);
+            func_10022EC0((GameAE36CVertex *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40);
         }
         offset = arg1 * 4;
     } else {
         return 0;
     }
-    func_15142914(transform, (*(f32 **)(arg0 + 0x160))[6], (*(f32 **)(arg0 + 0x160))[7], (*(f32 **)(arg0 + 0x160))[8],
-        (*(f32 **)(arg0 + 0x160))[9], (*(f32 **)(arg0 + 0x160))[10], (*(f32 **)(arg0 + 0x160))[14], (*(f32 **)(arg0 + 0x160))[15], (*(f32 **)(arg0 + 0x160))[16]);
-    func_150A7960(transform, *(f32 *)(arg0 + 0x34),
-        *(f32 *)(arg0 + 0x38), *(f32 *)(arg0 + 0x3C), &x, &y, &z);
-    dx = (*(f32 *)(arg0 + 0x2C)) * *(f32 *)((u8 *)D_800DD1E8 + offset);
-    dz = (*(f32 *)(arg0 + 0x2C)) * *(f32 *)((u8 *)D_800DD1D8 + offset);
+    func_15142914(transform, ((GameAE36CPayload *)(arg0 + 1))->unk_50->unk_18, ((GameAE36CPayload *)(arg0 + 1))->unk_50->unk_1C, ((GameAE36CPayload *)(arg0 + 1))->unk_50->rotation.x,
+        ((GameAE36CPayload *)(arg0 + 1))->unk_50->rotation.y, ((GameAE36CPayload *)(arg0 + 1))->unk_50->rotation.z, ((GameAE36CPayload *)(arg0 + 1))->unk_50->position.x, ((GameAE36CPayload *)(arg0 + 1))->unk_50->position.y, ((GameAE36CPayload *)(arg0 + 1))->unk_50->position.z);
+    func_150A7960(transform, arg0->position.x,
+        arg0->position.y, arg0->position.z, &x, &y, &z);
+    dx = (arg0->width) * *(f32 *)((u8 *)D_800DD1E8 + offset);
+    dz = (arg0->width) * *(f32 *)((u8 *)D_800DD1D8 + offset);
     vertices[0].flag = 0;
     vertices[1].flag = 0;
     vertices[2].flag = 0;
@@ -91,7 +98,7 @@ void *func_150AE36C(u8 *arg0, s16 arg1) {
     vertices[0].position[1] = vertices[1].position[1] = (s32)y;
     vertices[0].position[2] = vertices[3].position[2] = (s32)(z - dz);
     vertices[1].position[0] = vertices[2].position[0] = (s32)(x - dx);
-    vertices[2].position[1] = vertices[3].position[1] = (s32)(*(f32 *)(arg0 + 0x30) + y);
+    vertices[2].position[1] = vertices[3].position[1] = (s32)(arg0->height + y);
     vertices[1].position[2] = vertices[2].position[2] = (s32)(z + dz);
     return result;
 }

@@ -151,9 +151,9 @@ void func_1504715C(void *, void *);
 void func_151C36D8(Vec3f *, u8, s32);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
-void func_150C44A4(u8 *arg0) {
+void func_150C44A4(TimedEffect *arg0) {
     GameF15D0State *state;
-    u8 *owner;
+    struct127 *owner;
     Vec3f pos;
     Vec3f offset;
     f32 ratio;
@@ -167,15 +167,15 @@ void func_150C44A4(u8 *arg0) {
     const Vec3f *wind;
     Vec3f vel;
 
-    state = (GameF15D0State *)(arg0 + 0x28);
-    owner = (u8 *)state->owner;
-    if (*(s32 *)owner == 0 || state->ownerId != owner[0x3B]) {
-        *(s16 *)(arg0 + 0xE) = -1;
+    state = (GameF15D0State *)(arg0 + 1);
+    owner = state->owner;
+    if (*(s32 *)owner == 0 || owner->unique_id != state->ownerId) {
+        arg0->timer = -1;
         return;
     }
-    if (*(s32 *)(owner + 0x1D4) == 0 || (state->flags & 2)) {
+    if (owner->jointMatrices == 0 || (state->flags & 2)) {
         if (state->child != NULL) {
-            *((s8 *)state->child + 0x74) = 3;
+            state->child->unk_74 = 3;
         }
         return;
     }
@@ -188,8 +188,8 @@ void func_150C44A4(u8 *arg0) {
         if (bone == NULL) {
             return;
         }
-        if (*(s32 *)(owner + 0x2EC) != 0) {
-            ratio = *(f32 *)(owner + 0x2D8) * *(f32 *)(owner + 0x2DC);
+        if (owner->unk2EC != 0) {
+            ratio = owner->unk_2D8[0] * owner->unk_2D8[1];
         } else {
             ratio = 0.0f;
         }
@@ -204,13 +204,13 @@ void func_150C44A4(u8 *arg0) {
         offsetPtr = &offset;
         posPtr = &pos;
         if (func_1514654C(owner, bone, D_800A03A8[index], &offsetPtr, &posPtr, 1) == 0) {
-            pos.x = *(f32 *)(owner + 0x14);
-            pos.y = *(f32 *)(owner + 0x18) + 800.0f;
-            pos.z = *(f32 *)(owner + 0x1C);
+            pos.x = owner->x_position;
+            pos.y = owner->y_position + 800.0f;
+            pos.z = owner->z_position;
         }
     } else {
-        if (*(s32 *)(owner + 0x2E8) != 0) {
-            ratio = (f32)*(s32 *)(owner + 0x2E4) / (f32)*(s32 *)(owner + 0x2E8);
+        if (owner->unk2E8 != 0) {
+            ratio = (f32)owner->unk2E4.w / (f32)owner->unk2E8;
         } else {
             ratio = 1.0f;
         }
@@ -222,20 +222,20 @@ void func_150C44A4(u8 *arg0) {
         offset.x = D_800A0350[index].x * scale;
         offset.y = D_800A0350[index].y * scale;
         offset.z = D_800A0350[index].z * scale;
-        func_15143134(&offset.x, &pos.x, *(s32 *)(owner + 0x1D4) + (D_800A0374[index] << 6));
+        func_15143134(&offset.x, &pos.x, (s32)owner->jointMatrices + (D_800A0374[index] << 6));
     }
     if (state->child != NULL) {
-        *((s8 *)state->child + 0x74) = -1;
-        *(Vec3f *)((u8 *)state->child + 0x40) = pos;
+        state->child->unk_74 = -1;
+        state->child->position = pos;
     }
     enabled = 1;
-    if (D_800BE9F0 == 2 && func_150A29C8((struct127 *)owner - D_800CC2D0, 0x4065) == 0) {
+    if (D_800BE9F0 == 2 && func_150A29C8(owner - D_800CC2D0, 0x4065) == 0) {
         enabled = 0;
     }
     if (enabled) {
         state->field08 += (0.12900001f + func_150ADA68() * 0.117000006f) * D_800BE9A4;
         while (state->field08 > 1.0f) {
-            func_151C36D8(&pos, arg0[0xC], arg0[1]);
+            func_151C36D8(&pos, arg0->unk_0C, arg0->link.group);
             state->field08 -= 1.0f;
         }
     }
@@ -249,7 +249,7 @@ void func_150C44A4(u8 *arg0) {
             vel.x -= wind->x * 0.6f;
             vel.z -= wind->z * 0.6f;
             func_151D9014(&pos.x, &vel.x, 0xC, func_150ADA68() * 0.25800002f + (-0.60800004f), (func_150ADA20() % 41U) + 0x3C, (func_150ADA20() % 56U) + 0xC8,
-                          func_150ADA68() * 160.0f + 121.0f, func_150ADA68() < 0.70000005f, 1.0f, 1.0f, 0, surface, 1, 1, arg0[0xC], arg0[1]);
+                          func_150ADA68() * 160.0f + 121.0f, func_150ADA68() < 0.70000005f, 1.0f, 1.0f, 0, surface, 1, 1, arg0->unk_0C, arg0->link.group);
             state->field10 -= 1.0f;
         } while (state->field10 > 1.0f);
     }

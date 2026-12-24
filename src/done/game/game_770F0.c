@@ -5,15 +5,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_preserved_helper_groups.md
  */
 
-void func_15049C40(void *arg0, void *arg1) {
+void func_15049C40(f32 *arg0, f32 *arg1) {
     f32 dot;
 
-    dot = (*(f32 *)((u8 *)arg0 + 0) * *(f32 *)((u8 *)arg1 + 0)) + (*(f32 *)((u8 *)arg0 + 4) * *(f32 *)((u8 *)arg1 + 4)) + (*(f32 *)((u8 *)arg0 + 8) * *(f32 *)((u8 *)arg1 + 8)) + (*(f32 *)((u8 *)arg0 + 0xC) * *(f32 *)((u8 *)arg1 + 0xC));
+    dot = (arg0[0] * arg1[0]) + (arg0[1] * arg1[1]) + (arg0[2] * arg1[2]) + (arg0[3] * arg1[3]);
     if (dot < 0.0f) {
-        *(f32 *)((u8 *)arg1 + 0) = (f32) -*(f32 *)((u8 *)arg1 + 0);
-        *(f32 *)((u8 *)arg1 + 4) = (f32) -*(f32 *)((u8 *)arg1 + 4);
-        *(f32 *)((u8 *)arg1 + 8) = (f32) -*(f32 *)((u8 *)arg1 + 8);
-        *(f32 *)((u8 *)arg1 + 0xC) = (f32) -*(f32 *)((u8 *)arg1 + 0xC);
+        arg1[0] = -arg1[0];
+        arg1[1] = -arg1[1];
+        arg1[2] = -arg1[2];
+        arg1[3] = -arg1[3];
     }
 }
 typedef struct {

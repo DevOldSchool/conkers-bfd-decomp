@@ -292,7 +292,7 @@ s32 func_151CC77C(void *);
 s32 func_150BE1C4(void *);
 void func_151CD224(ScreenEffect *);
 s32 func_150CF800(void *);
-s32 func_150CFC60(void *);
+s32 func_150CFC60(ScreenEffect *);
 s32 func_150FB2E0(void *);
 void func_1515B62C(void *, s16 *, u8);
 void func_150CFBEC(u8 *, f32 *, u8);

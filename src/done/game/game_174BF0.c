@@ -246,7 +246,7 @@ s32 func_151CD674(TrailEffect *);
 s32 func_151BC64C(u8 *);
 s32 func_151B6420(void *);
 s32 func_15199A10(void *);
-s32 func_151D792C(void *);
+s32 func_151D792C(TrailEffect *);
 s32 func_150D8E4C(void *);
 s32 func_150D8FAC(void *);
 s32 func_15196B4C(void *, s32);

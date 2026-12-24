@@ -135,7 +135,8 @@ typedef struct GameE1280TimedState {
     u8 fadeOutCount34;
     u8 fadeOutStep35;
     s16 life36;
-    u8 pad38[4];
+    u8 preset38;            // row of D_8009FBF0
+    u8 pad39[3];
     f32 spawnRate3C;
     f32 scale40;
     f32 accum44;
@@ -216,7 +217,7 @@ s32 func_150B40E8(GameE1280TimedObject *arg0) {
     return 1;
 }
 f32 func_150ADA68(void);
-void func_150B5088(void *arg0);
+void func_150B5088(TrailEffect *arg0);
 
 s32 func_150B4294(GameE1280TimedObject *arg0) {
     GameE1280TimedState *state = arg0->state;
@@ -243,7 +244,7 @@ s32 func_150B4294(GameE1280TimedObject *arg0) {
         do {
             state->spawn54 += state->spawnRate3C;
             if (state->spawn54 > 1.0f) {
-                func_150B5088(arg0);
+                func_150B5088((TrailEffect *)arg0);
             }
             entries[arg0->head].position = arg0->position;
             entries[arg0->head].velocityC = direction.x * scale;
@@ -552,9 +553,9 @@ typedef struct GameE1280TrailPreset {
  */
 const GameE1280TrailPreset D_8009FBF0[1] = { { 5.0f, 2.0f, 3.0f, 20.0f, 20.0f, 1.7f, 0.605f, 70, 0, 4, 3 } };
 
-void func_150B5088(void *arg0) {
+void func_150B5088(TrailEffect *arg0) {
     GameE1280TrailStyle style;
-    u8 *state;
+    GameE1280TimedState *state;
     GameE1280TrailHeader header;
     GameE1280TrailParameters parameters;
     f32 x;
@@ -569,8 +570,8 @@ void func_150B5088(void *arg0) {
     u8 angle2;
     const GameE1280TrailPreset *preset;
 
-    state = *(u8 **)((u8 *)arg0 + 0x98);
-    preset = &D_8009FBF0[state[0x38]];
+    state = arg0->data;
+    preset = &D_8009FBF0[state->preset38];
     style.mode = 0;
     style.first = 1;
     style.second = 0x160600;
@@ -582,10 +583,10 @@ void func_150B5088(void *arg0) {
     style.alphaMode = 9;
     header.flags = 1;
     parameters.texture = 6;
-    parameters.color = state[0x24];
+    parameters.color = state->color24;
     parameters.flags = 8;
-    parameters.alpha = (s8)*(s16 *)(state + 0x26);
-    header.position = *(Vec3f *)((u8 *)arg0 + 0x10);
+    parameters.alpha = (s8)state->alpha26;
+    header.position = arg0->position;
     do {
         speed = func_150ADA68() * preset->speedRange + preset->speed;
         angle1 = func_150ADA20() % 256;
@@ -594,9 +595,9 @@ void func_150B5088(void *arg0) {
         sine1 = func_151423D8(angle1);
         cosine2 = func_151423D8(angle2 - 0x40);
         sine2 = func_151423D8(angle2);
-        x = *(f32 *)(state + 0) + preset->radius * sine2 * cosine1;
-        y = *(f32 *)(state + 4) - preset->radius * cosine2;
-        z = *(f32 *)(state + 8) + preset->radius * sine2 * sine1;
+        x = state->direction.x + preset->radius * sine2 * cosine1;
+        y = state->direction.y - preset->radius * cosine2;
+        z = state->direction.z + preset->radius * sine2 * sine1;
         header.capacity = func_150ADA20() % (u32)(preset->capacityRange + 1) + preset->capacity;
         header.life = func_150ADA20() % (u32)(preset->lifeRange + 1) + preset->life;
         parameters.width = func_150ADA68() * preset->widthRange + preset->width;
@@ -605,9 +606,9 @@ void func_150B5088(void *arg0) {
         parameters.velocity.y = speed * y;
         parameters.velocity.z = speed * z;
         func_15147DA0(&header, &parameters, 0, 1, 7, 0, 0, 0, 0, 0, 0,
-                     &style, 0, *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
-        *(f32 *)(state + 0x54) -= 1.0f;
-    } while (*(f32 *)(state + 0x54) > 1.0f);
+                     &style, 0, arg0->unk_0C, arg0->link.group);
+        state->spawn54 -= 1.0f;
+    } while (state->spawn54 > 1.0f);
 }
 void func_150B538C(TrailEffect *arg0, s32 arg1, u8 arg2) {
     if (arg2 == 5) {

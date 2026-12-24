@@ -108,36 +108,36 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
     // RULE-EXCEPTION: falls off the end, the reference sets no return value before its epilogue at 0x1505326C, but func_150D7928 tests $v0 right after the call (beql at 0x150D7CC0)
 }
 
-void func_1505327C(u8 *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4) {
+void func_1505327C(struct127 *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4) {
     u8 *source;
-    u8 *actor;
+    struct127 *actor;
     Vec3f position;
-    u8 *object;
+    struct126 *object;
 
-    actor = (u8 *)&D_800CC2D0[arg0[0x124]];
-    if (actor[0x89] != 0 || actor[0x104] != 0) {
+    actor = &D_800CC2D0[arg0->unk124];
+    if (actor->disable_run != 0 || actor->stunned != 0) {
         return;
     }
-    object = *(u8 **)(actor + 0x31C);
-    if (object == NULL || object[0x6B] == 0) {
-        actor[0x125] = 0xFF;
-        *(f32 *)(actor + 0x20) = arg1;
-        *(f32 *)(actor + 0x24) = arg2;
-        actor[0x83] = 0xFF;
-        actor[0x89] = 0xFF;
-        *(u16 *)(actor + 0x76) = *(u16 *)(arg0 + 0x7A);
-        arg0[0x232] = arg3;
-        *(s32 *)(arg0 + 0x218) = 0;
-        func_1505E650(actor, 0x32, 1.3f, 4.0f, 0.0f, 0.0f, 0);
-        D_800CC2D0[arg0[0x124]].extension->pullTicks = 0x46;
-        D_800CC2D0[arg0[0x124]].extension->pullX = *(f32 *)(arg0 + 0x14);
-        D_800CC2D0[arg0[0x124]].extension->pullZ = *(f32 *)(arg0 + 0x1C);
-        if (*(u8 **)(arg0 + 0x1D4) != NULL && arg4 != -1) {
-            source = *(u8 **)(arg0 + 0x1D4) + (arg4 << 6);
+    object = actor->extension;
+    if (object == NULL || object->unk6B == 0) {
+        actor->immune = 0xFF;
+        actor->y_velocity = arg1;
+        actor->gravity = arg2;
+        actor->unk83 = 0xFF;
+        actor->disable_run = 0xFF;
+        actor->moveAngle = arg0->facingAngle;
+        arg0->scriptKey = arg3;
+        arg0->scriptCommand = 0;
+        func_1505E650((u8 *)actor, 0x32, 1.3f, 4.0f, 0.0f, 0.0f, 0);
+        D_800CC2D0[arg0->unk124].extension->pullTicks = 0x46;
+        D_800CC2D0[arg0->unk124].extension->pullX = arg0->x_position;
+        D_800CC2D0[arg0->unk124].extension->pullZ = arg0->z_position;
+        if (arg0->jointMatrices != NULL && arg4 != -1) {
+            source = (u8 *)arg0->jointMatrices + (arg4 << 6);
             func_15043FF0(&position, (struct Game71240TransformSource *)source);
-            D_800CC2D0[arg0[0x124]].extension->pullX = position.x;
-            D_800CC2D0[arg0[0x124]].extension->pullZ = position.z;
+            D_800CC2D0[arg0->unk124].extension->pullX = position.x;
+            D_800CC2D0[arg0->unk124].extension->pullZ = position.z;
         }
-        D_800CC2D0[arg0[0x124]].extension->unk27 = 1;
+        D_800CC2D0[arg0->unk124].extension->unk27 = 1;
     }
 }

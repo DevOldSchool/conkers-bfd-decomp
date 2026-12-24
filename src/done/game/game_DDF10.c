@@ -16,17 +16,17 @@ const f32 D_8009F868[2] = { 0.0f, 1.079f };
 
 f32 func_150ADA68();                                /* extern */
 
-void func_150B0A60(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4, s16 *arg5) {
+void func_150B0A60(struct127 *arg0, struct127 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s16 *arg5) {
     f32 roll;
     f32 spread;
 
-    *arg5 = (s16) (s32) ((*(f32 *)((u8 *)arg0 + 0x40) * 0.7111111f) - 128.0f);
+    *arg5 = (s16) (s32) ((arg0->yaw * 0.7111111f) - 128.0f);
     roll = func_150ADA68() * 248.0f;
     spread = func_150ADA68() + -0.5f;
     if (roll < 122.0f) {
-        *(f32 *)((u8 *)arg4 + 0) = (*(f32 *)((u8 *)arg2 + 0) * -31.5f) + (*(f32 *)((u8 *)arg3 + 0) * spread * 122.0f);
-        *(f32 *)((u8 *)arg4 + 4) = 0.0f;
-        *(f32 *)((u8 *)arg4 + 8) = (*(f32 *)((u8 *)arg2 + 4) * -31.5f) + (*(f32 *)((u8 *)arg3 + 4) * spread * 122.0f);
+        arg4[0] = (arg2[0] * -31.5f) + (arg3[0] * spread * 122.0f);
+        arg4[1] = 0.0f;
+        arg4[2] = (arg2[1] * -31.5f) + (arg3[1] * spread * 122.0f);
     } else {
         f32 side;
 
@@ -38,13 +38,13 @@ void func_150B0A60(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4, s
         } else {
             *arg5 -= 0x40;
         }
-        *(f32 *)((u8 *)arg4 + 0) = (*(f32 *)((u8 *)arg2 + 0) * 63.0f * spread) + (*(f32 *)((u8 *)arg3 + 0) * side);
-        *(f32 *)((u8 *)arg4 + 4) = 0.0f;
-        *(f32 *)((u8 *)arg4 + 8) = (*(f32 *)((u8 *)arg2 + 4) * 63.0f * spread) + (*(f32 *)((u8 *)arg3 + 4) * side);
+        arg4[0] = (arg2[0] * 63.0f * spread) + (arg3[0] * side);
+        arg4[1] = 0.0f;
+        arg4[2] = (arg2[1] * 63.0f * spread) + (arg3[1] * side);
     }
-    *(f32 *)((u8 *)arg4 + 0) += *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)arg4 + 4) += *(f32 *)((u8 *)arg1 + 0x118);
-    *(f32 *)((u8 *)arg4 + 8) += *(f32 *)((u8 *)arg0 + 0x1C);
+    arg4[0] += arg0->x_position;
+    arg4[1] += arg1->waterY;
+    arg4[2] += arg0->z_position;
 }
 extern void func_150B0C58(struct127 *arg0, u8 arg1, s32 arg2);
 
@@ -74,7 +74,7 @@ void func_150B0C58(struct127 *arg0, u8 arg1, s32 arg2) {
 void func_150B0CE0(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
-void func_150B0A60(void *, void *, void *, void *, void *, s16 *);
+void func_150B0A60(struct127 *, struct127 *, f32 *, f32 *, f32 *, s16 *);
 void func_1514373C(f32, f32, f32 *, f32 *);
 void func_15143794(s16, s16, f32, void *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);

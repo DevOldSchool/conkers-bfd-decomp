@@ -58,14 +58,7 @@ s32 func_1511A410(s8 *, s32 *);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_1510D874(s32, s32, s32, s32, s32);
 
-typedef struct GameF21D0Vertex {
-    s16 ob[3];
-    u16 flag;
-    s16 tc[2];
-    u8 cn[4];
-} GameF21D0Vertex;
-
-void func_150C4E9C(u8 *arg0) {
+void func_150C4E9C(PlacedObject *arg0) {
     u8 *resource;
     s32 limit;
     GameF21D0ScrollState *initialState;
@@ -75,13 +68,13 @@ void func_150C4E9C(u8 *arg0) {
     s32 index;
     s32 result;
 
-    mode = arg0[0x73] & 3;
-    initialState = *(GameF21D0ScrollState **)(arg0 + 0x7C);
+    mode = arg0->state & 3;
+    initialState = arg0->unk_7C.p;
     if (initialState == NULL) {
         state = func_10003C40(0x10, 1, 0, 0);
-        *(GameF21D0ScrollState **)(arg0 + 0x7C) = state;
-        func_1511A410(*(s8 **)(arg0 + 0x1C), (s32 *)state);
-        state->initialPhase = (*(GameF21D0Vertex **)(arg0 + 0x28))->tc[1];
+        arg0->unk_7C.p = state;
+        func_1511A410((s8 *)arg0->commands, (s32 *)state);
+        state->initialPhase = arg0->sourceVertices->v.tc[1];
         state->speed = 0;
         state->remainder = 0;
     } else {
@@ -109,7 +102,7 @@ void func_150C4E9C(u8 *arg0) {
             state->speed = state->speed - 25.0f * (f32)D_800BE9E4;
         } else {
             state->speed = 100.0f;
-            phase = ((GameF21D0Vertex *)((u8 **)(arg0 + 0x20))[D_800BE9C0])->tc[1] % 1024;
+            phase = arg0->vertices[D_800BE9C0]->v.tc[1] % 1024;
             while (phase < 0) {
                 phase += 1024;
             }
@@ -119,19 +112,19 @@ void func_150C4E9C(u8 *arg0) {
             }
             if (phase >= initialPhase && (f32)phase - state->speed <= (f32)initialPhase) {
                 state->speed = (f32)(phase - initialPhase);
-                arg0[0x73] &= 0xFFFC;
-                arg0[0x73] |= 3;
+                arg0->state &= 0xFFFC;
+                arg0->state |= 3;
             }
         }
     }
     if (state->speed != 0.0f) {
-        for (index = 0; index < *(u16 *)(arg0 + 0x16); index++) {
-            ((GameF21D0Vertex *)((u8 **)(arg0 + 0x20))[D_800BE9C0])[index].tc[1] = (f32)((GameF21D0Vertex *)((u8 **)(arg0 + 0x20))[D_800BE9C0])[index].tc[1] - state->speed;
+        for (index = 0; index < arg0->vertexCount; index++) {
+            arg0->vertices[D_800BE9C0][index].v.tc[1] = (f32)arg0->vertices[D_800BE9C0][index].v.tc[1] - state->speed;
         }
     }
-    if (((GameF21D0Vertex *)((u8 **)(arg0 + 0x20))[D_800BE9C0])->tc[1] < -0x2800) {
-        for (index = 0; index < *(u16 *)(arg0 + 0x16); index++) {
-            ((GameF21D0Vertex *)((u8 **)(arg0 + 0x20))[D_800BE9C0])[index].tc[1] += 0x2800;
+    if (arg0->vertices[D_800BE9C0]->v.tc[1] < -0x2800) {
+        for (index = 0; index < arg0->vertexCount; index++) {
+            arg0->vertices[D_800BE9C0][index].v.tc[1] += 0x2800;
         }
     }
     adjustment = 0;

@@ -1788,27 +1788,15 @@ typedef struct Game179F30Actor {
     u8 type;
 } Game179F30Actor;
 
-typedef struct AttachedEffectPacket {
-    s32 field_0;
-    f32 field_4;
-    Game179F30Actor *actor;
-    u8 type;
-    u8 padD[3];
-    f32 field_10;
-    s16 field_14;
-    s16 field_16;
-    u8 field_18;
-} AttachedEffectPacket;
-
 void *func_150C0AC0(AttachedEffectPacket *, u8, s32);
 
-void func_1514F5CC(Game179F30Actor *arg0) {
+void func_1514F5CC(struct127 *arg0) {
     AttachedEffectPacket packet;
 
     packet.field_0 = 0;
     packet.actor = arg0;
     packet.field_4 = 0.0f;
-    packet.type = arg0->type;
+    packet.type = arg0->unique_id;
     packet.field_10 = 0.35f;
     packet.field_14 = 0x14;
     packet.field_16 = 0x12C;

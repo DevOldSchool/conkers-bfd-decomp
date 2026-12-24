@@ -1410,7 +1410,8 @@ typedef struct Game19A8B0Motion {
     u8 zFraction;
     u8 sizeHigh;            // sizeHigh and sizeLow: two bytes that each callback uses its own way
     u8 sizeLow;
-    u8 pad2E[2];
+    s8 unk_2E;
+    u8 unk_2F;
     struct TriggerVolume *link;
 } Game19A8B0Motion;
 
@@ -1601,5 +1602,67 @@ typedef struct Game3E890Controller {
     BeamEffect *effect;     // a Game127060BurstSpark follows it
     LightEffect *light;
 } Game3E890Controller;
+
+/* Payload of an effect of type 0x3F: func_151D5404 copies it behind the effect, func_151D8C00 reads it. */
+typedef struct Game200930EventPayload {
+    Vec3f position;
+    f32 value1;             // full strength up to this distance
+    f32 value2;             // nothing from value1 + value2 on
+    f32 value3;             // strength lost per unit of distance in between
+    u8 index;               // view whose position is compared
+    u8 pad19[3];
+} Game200930EventPayload;   // size 0x1C
+
+/* Argument of func_15168800, which copies it behind the first 0x10 bytes. The callers use descriptions of their own. */
+typedef struct Game1C0840Packet {
+    u8 pad00[0x84];
+    s16 field84;
+    s16 field86;
+    s16 field88;            // what func_15168870 advances, 8.8 frames; -1 at the end
+    u8 pad8A[2];
+    s16 field8C;
+    s16 field8E;
+    s16 field90;
+    s16 field92;
+    s16 field94;
+    s16 field96;
+    s16 field98;
+    s16 field9A;
+    u8 pad9C[4];
+    s8 fieldA0;
+    u8 padA1;
+    s8 fieldA2;
+    s8 fieldA3;
+    u8 fieldA4;
+    u8 padA5[3];
+} Game1C0840Packet;
+
+/* Type 0xE: what func_15168800 makes of the packet. */
+typedef struct Game1C0840Effect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    Game1C0840Packet packet;
+} Game1C0840Effect;         // size 0xB8
+
+/* Argument of func_150C0AC0. */
+typedef struct AttachedEffectPacket {
+    Vec3f *field_0;         // where the sprites start; used with bit 1 of field_18
+    f32 field_4;
+    struct127 *actor;       // used without that bit
+    u8 type;
+    u8 padD[3];
+    f32 field_10;
+    s16 field_14;           // sprites
+    s16 field_16;
+    u8 field_18;
+} AttachedEffectPacket;
+
+/* Payload of a screen effect with update row 13 of D_8008ACC8; func_150CF800 makes it, func_150CFC60 moves the picture with it. */
+typedef struct GameFC9E0Motion {
+    f32 x, y;               // velocity
+    f32 z;                  // added to the velocity y
+    f32 height;             // the y at which the picture bounces
+} GameFC9E0Motion;          // size 0x10
 
 #endif
