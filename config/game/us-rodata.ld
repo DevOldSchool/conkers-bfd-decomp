@@ -948,6 +948,19 @@ SECTIONS
     .game_rodata_80b80 0x80099368 (INFO) : SUBALIGN(4) { *game_80B80.o(.rodata) }
     .game_rodata_bc430 0x8009DC80 (INFO) : SUBALIGN(4) { *game_BC430.o(.rodata) }
     .game_rodata_d0960 0x8009F674 (INFO) : SUBALIGN(4) { *game_D0960.o(.rodata) }
+    /* Constants of the maintained assembly files, each in its file's own .rodata:
+       docs/evidence/boundaries/game/game_maintained_assembly.md. */
+    .game_rodata_d0f20 0x8009F680 (INFO) : SUBALIGN(4) { *game_D0F20.o(.rodata) }
+    .game_rodata_d2570 0x8009F690 (INFO) : SUBALIGN(4) { *game_D2570.o(.rodata) }
+    .game_rodata_d36c0 0x8009F6A0 (INFO) : SUBALIGN(4) { *game_D36C0.o(.rodata) }
+    .game_rodata_d52a0 0x8009F6B0 (INFO) : SUBALIGN(4) { *game_D52A0.o(.rodata) }
+    .game_rodata_d5500 0x8009F6C0 (INFO) : SUBALIGN(4) { *game_D5500.o(.rodata) }
+    .game_rodata_d5650 0x8009F6D0 (INFO) : SUBALIGN(4) { *game_D5650.o(.rodata) }
+    .game_rodata_d7980 0x8009F6E0 (INFO) : SUBALIGN(4) { *game_D7980.o(.rodata) }
+    .game_rodata_d86a0 0x8009F6F0 (INFO) : SUBALIGN(4) { *game_D86A0.o(.rodata) }
+    .game_rodata_dac30 0x8009F710 (INFO) : SUBALIGN(4) { *game_DAC30.o(.rodata) }
+    .game_rodata_dae50 0x8009F740 (INFO) : SUBALIGN(4) { *game_DAE50.o(.rodata) }
+    .game_rodata_df260 0x8009F8D0 (INFO) : SUBALIGN(4) { *game_DF260.o(.rodata) }
     .game_rodata_df930 0x8009F900 (INFO) : SUBALIGN(4) { *game_DF930.o(.rodata) }
     .game_rodata_e2880 0x8009FC20 (INFO) : SUBALIGN(4) { *game_E2880.o(.rodata) }
     .game_rodata_e7380 0x8009FE10 (INFO) : SUBALIGN(4) { *game_E7380.o(.rodata) }
@@ -2073,6 +2086,26 @@ ASSERT(SIZEOF(.game_rodata_7fa40) == 0x4, "game_7FA40 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_80b80) == 0xB8, "game_80B80 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_bc430) == 0x4, "game_BC430 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_d0960) == 0x8, "game_D0960 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_d0f20) == 0x10, "game_D0F20 .rodata extent changed")
+__game_rodata_d0f20_payload_size = 0x4;
+ASSERT(SIZEOF(.game_rodata_d2570) == 0x10, "game_D2570 .rodata extent changed")
+__game_rodata_d2570_payload_size = 0x4;
+ASSERT(SIZEOF(.game_rodata_d36c0) == 0x10, "game_D36C0 .rodata extent changed")
+__game_rodata_d36c0_payload_size = 0x4;
+ASSERT(SIZEOF(.game_rodata_d52a0) == 0x10, "game_D52A0 .rodata extent changed")
+__game_rodata_d52a0_payload_size = 0x4;
+ASSERT(SIZEOF(.game_rodata_d5500) == 0x10, "game_D5500 .rodata extent changed")
+__game_rodata_d5500_payload_size = 0x4;
+ASSERT(SIZEOF(.game_rodata_d5650) == 0x10, "game_D5650 .rodata extent changed")
+__game_rodata_d5650_payload_size = 0x4;
+ASSERT(SIZEOF(.game_rodata_d7980) == 0x10, "game_D7980 .rodata extent changed")
+__game_rodata_d7980_payload_size = 0x4;
+ASSERT(SIZEOF(.game_rodata_d86a0) == 0x20, "game_D86A0 .rodata extent changed")
+__game_rodata_d86a0_payload_size = 0x14;
+ASSERT(SIZEOF(.game_rodata_dac30) == 0x30, "game_DAC30 .rodata extent changed")
+ASSERT(SIZEOF(.game_rodata_dae50) == 0x10, "game_DAE50 .rodata extent changed")
+__game_rodata_dae50_payload_size = 0x4;
+ASSERT(SIZEOF(.game_rodata_df260) == 0x10, "game_DF260 .rodata extent changed")
 ASSERT(SIZEOF(.game_rodata_df930) == 0x18, "game_DF930 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e2880) == 0x10, "game_E2880 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e7380) == 0x20, "game_E7380 literal extent changed")

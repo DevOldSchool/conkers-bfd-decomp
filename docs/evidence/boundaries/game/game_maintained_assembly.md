@@ -150,6 +150,82 @@ The 388 code bytes that report left unmatched were the five float
 helpers (76, 76, 76, 48 and 44), `func_151EF000` (64) and the four counted
 bytes of main's zero words at `0x226B0`.
 
+## Constants the routines load
+
+Eleven of these units load constants from the GAME data image: ten float runs at
+`0x8009F680`-`0x8009F744` and two 64-bit masks at `0x8009F8D0`. Until now no
+source defined those bytes. Each run is now the `.rodata` of the maintained file
+whose routines load it, and `config/game/us-rodata.ld` places that section at the
+ROM address with a size assertion.
+
+| Unit | `.rodata` | Bytes | Padding | Values | Loaded at |
+| --- | --- | ---: | ---: | --- | --- |
+| `game_D0F20` | `0x8009F680` | 4 | 12 | pi/180 (`0x3C8EFA35`) | `0x150A45A4` |
+| `game_D2570` | `0x8009F690` | 4 | 12 | 0.1 (`0x3DCCCCCD`) | `0x150A5698` |
+| `game_D36C0` | `0x8009F6A0` | 4 | 12 | 0.70710677 (`0x3F3504F3`) | `0x150A6240` |
+| `game_D52A0` | `0x8009F6B0` | 4 | 12 | pi/180 | `0x150A7E14` |
+| `game_D5500` | `0x8009F6C0` | 4 | 12 | pi/180 | `0x150A8074` |
+| `game_D5650` | `0x8009F6D0` | 4 | 12 | pi/180 | `0x150A9B1C` |
+| `game_D7980` | `0x8009F6E0` | 4 | 12 | 0.005 (`0x3BA3D70A`) | `0x150AA824` |
+| `game_D86A0` | `0x8009F6F0` | 20 | 12 | pi/180, 0.9, 90000, 441, 57.29578 | `0x150AB614`, `0x150AC534`, `0x150AC648`, `0x150AC858`, `0x150AC920` |
+| `game_DAC30` | `0x8009F710` | 48 | 0 | pi/2; coefficients of x^9, x^7, x^5, x^3; 1/pi; pi; 3.178651e-8; the four coefficients again | `0x150AD784`, then `0x150AD7B8` to `0x150AD878` in the order of the words |
+| `game_DAE50` | `0x8009F740` | 4 | 12 | 1.5259022e-5 (`0x37800080`, 1/65535) | `0x150ADAB8` |
+| `game_DF260` | `0x8009F8D0` | 16 | 0 | `0x07C007C007C007C0`, `0x07C107C107C107C1` | `0x150B1DBC`, `0x150B1DC4` (`ld`) |
+
+Why each run is taken as its reader's own section:
+
+- **One reader.** A scan of the whole GAME code of the ROM for a `lui` of
+  `0x8009` or `0x800A` and a later instruction that uses the register as a base
+  finds each of the 25 float words and both masks read at exactly one place,
+  the address in the table, one instruction after its `lui`, and each place lies in the unit named.
+  No aligned word of the GAME data image holds an address in either range. The scan
+  does not follow an address that is computed in another way.
+- **Start.** Every run starts on a 16-byte address, where an assembled or
+  compiled object's section starts
+  ([alignment test](../../data-layout/game_rodata_tables.md#which-object-a-table-that-the-unit-does-not-read-belongs-to)).
+- **End.** Every run that is not a multiple of 16 bytes is followed by zero
+  bytes up to the next 16-byte address, and the next run or the next placed
+  section starts there.
+- **Order.** The runs stand in the link order of their units, and the units
+  between them (`game_D3040`, `game_D3D10` to `game_D5250`, `game_D7920`,
+  `game_D9E70`, `game_DAC20`, `game_DAD60` to `game_DAE10`) load nothing from
+  this part of the image. `game_D0960`'s literals end at `0x8009F67C` before the
+  first run, and `game_DB750`'s start at `0x8009F750` after the tenth. The masks
+  of `game_DF260` stand between the literals of `game_DE5A0` (to `0x8009F8D0`)
+  and of `game_DF2D0` (from `0x8009F8E0`), as the unit does in the link order.
+
+That shows an object of each unit with these bytes as its `.rodata`. It does not
+show how the original file wrote them.
+
+`game_D7980` loads its word with a number, `lwc1 $f8, -0x920($at)`, because the
+extracted listing gives that routine as data words; the instruction is unchanged
+and the file labels the word `D_8009F6E0` all the same. Every other load keeps
+the symbol and the relocation it had.
+
+Zero bytes inside these placements: the twelve after each of the eight one-word
+runs and the twelve after `game_D86A0`'s five words (`0x8009F704`-`0x8009F710`),
+108 bytes, the padding `.balign 16` puts at the end of the section as the
+assembler of an object pads it. Each such placement states its payload size in
+the link script, so the padding belongs to the section and not to the owned
+range. The four zero bytes at `0x8009F67C`, between `game_D0960`'s literals and
+the first run, are in no section of these files.
+
+Each scaffold repeats its constants in C for the report's data comparison, as
+`const` arrays of one element (the compiler puts a `const` array in `.rodata`
+and a `const` scalar elsewhere); `include/globals.h` declares them so.
+`objdiff_original_asm.own_data_placement` now reads a unit's `.rodata` placement
+beside its `.data` placement, so the object is linked alone with both.
+
+Checks made, single files only (no image was linked and no report was run):
+
+- each of the eleven files assembles with the Makefile's command to a `.text`
+  byte-identical to the one it gave before, with the same number of relocations;
+- its `.rodata` equals the ROM over the whole asserted size;
+- the object, linked alone with `.text` at the unit's address and `.rodata` (and
+  `.data`) at the placements, gives the ROM's code and the ROM's data;
+- the scaffold, compiled without its `GLOBAL_ASM` lines, has the same `.rodata`
+  bytes.
+
 ## Reproduction
 
 ```sh

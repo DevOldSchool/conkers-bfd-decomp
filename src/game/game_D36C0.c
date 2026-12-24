@@ -29,3 +29,14 @@ typedef struct GameD36C0TreeNode {
 } GameD36C0TreeNode;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6760.s")
+
+/*
+ * This unit's .rodata section, 0x8009F6A0-0x8009F6A4 plus end-of-object
+ * padding to 0x8009F6B0: the constant the handwritten code loads with lwc1.
+ * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
+ * A constant stands in .rodata only as an array, so each is an array of one.
+ *
+ * The linked section is defined in src/game/game_D36C0.s. The definition below
+ * is the same bytes; it is kept for the report's C-only data comparison.
+ */
+const f32 D_8009F6A0[1] = { 0.70710677f };

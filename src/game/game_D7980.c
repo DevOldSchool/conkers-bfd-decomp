@@ -19,3 +19,14 @@
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/func_150AA9A0.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/func_150AAA20.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D7980/func_150AAD98.s")
+
+/*
+ * This unit's .rodata section, 0x8009F6E0-0x8009F6E4 plus end-of-object
+ * padding to 0x8009F6F0: the constant the handwritten code loads with lwc1.
+ * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
+ * A constant stands in .rodata only as an array, so each is an array of one.
+ *
+ * The linked section is defined in src/game/game_D7980.s. The definition below
+ * is the same bytes; it is kept for the report's C-only data comparison.
+ */
+const f32 D_8009F6E0[1] = { 0.005f };

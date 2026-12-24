@@ -256,3 +256,13 @@ func_150A7DF0:
 /* Original alignment. */
     nop
     nop
+
+/* The unit's .rodata, 0x8009F6B0-0x8009F6B4 and padding to 0x8009F6C0. The code above loads
+ * the constant with lwc1 at one place. The integrated link checks that
+ * this section is 0x10 bytes. */
+.section .rodata
+.balign 4
+.globl D_8009F6B0
+D_8009F6B0:
+    .float 0.017453292                          /* pi/180, degrees to radians; func_150A7DF0 loads it at 0x150A7E14. */
+.balign 16

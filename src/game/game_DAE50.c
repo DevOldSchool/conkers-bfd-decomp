@@ -25,8 +25,20 @@
  * to 0x800885C0: the 64-bit random seed func_150AD9A0-func_150ADACC load and
  * store with ld/sd.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
+ * A constant stands in .rodata only as an array, so each is an array of one.
  *
  * The linked section is defined in src/game/game_DAE50.s. The definitions below are
  * the same bytes; they are kept for the report's C-only data comparison.
  */
 s64 D_800885B0 = 0xAB8D9F7781280783LL;
+
+/*
+ * This unit's .rodata section, 0x8009F740-0x8009F744 plus end-of-object
+ * padding to 0x8009F750: the constant the handwritten code loads with lwc1.
+ * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
+ * A constant stands in .rodata only as an array, so each is an array of one.
+ *
+ * The linked section is defined in src/game/game_DAE50.s. The definition below
+ * is the same bytes; it is kept for the report's C-only data comparison.
+ */
+const f32 D_8009F740[1] = { 1.5259022e-05f };

@@ -2084,3 +2084,23 @@ func_150AC9B0:
 /* Original alignment. */
     nop
     nop
+
+/* The unit's .rodata, 0x8009F6F0-0x8009F704 and padding to 0x8009F710. The code above loads
+ * each constant with lwc1 at one place. The integrated link checks that
+ * this section is 0x20 bytes. */
+.section .rodata
+.balign 4
+.globl D_8009F6F0
+D_8009F6F0:
+    .float 0.017453292                          /* pi/180, degrees to radians; func_150AB540 loads it at 0x150AB614. */
+    .float 0.9                                  /* 0.9; func_150AC3E4 loads it at 0x150AC534. */
+.globl D_8009F6F8
+D_8009F6F8:
+    .float 90000.0                              /* 90000, which stands for an endless slope; func_150AC5FC loads it at 0x150AC648. */
+.globl D_8009F6FC
+D_8009F6FC:
+    .float 441.0                                /* 441; func_150AC738 loads it at 0x150AC858. */
+.globl D_8009F700
+D_8009F700:
+    .float 57.29578                             /* 180/pi, radians to degrees; func_150AC738 loads it at 0x150AC920. */
+.balign 16
