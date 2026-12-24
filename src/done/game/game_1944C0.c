@@ -1365,7 +1365,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 11 */ {
         (Game1944C0NodeCallback)func_150E1D14, NULL, (Game1944C0DrawCallback)func_150E28DC, NULL,
-        D_800889E0, NULL, NULL, func_150E2FC0, (Game1944C0PostCallback)func_150E2F90, NULL, NULL,
+        D_800889E0, NULL, NULL, (Game1944C0EventCallback)func_150E2FC0, (Game1944C0PostCallback)func_150E2F90, NULL, NULL,
         NULL, 1,
     },
     /* 12 */ {
@@ -1424,7 +1424,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 25 */ {
         (Game1944C0NodeCallback)func_151321D0, NULL, (Game1944C0DrawCallback)func_15132B80,
-        (Game1944C0NodeCallback)func_15132A88, NULL, NULL, NULL, func_15133588, NULL, NULL,
+        (Game1944C0NodeCallback)func_15132A88, NULL, NULL, NULL, (Game1944C0EventCallback)func_15133588, NULL, NULL,
         (Game1944C0DestroyCallback)func_151323AC, (Game1944C0DestroyCallback)func_151323F8, 1,
     },
     /* 26 */ {
@@ -1636,7 +1636,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 72 */ {
         (Game1944C0NodeCallback)func_151321D0, NULL, (Game1944C0DrawCallback)func_15132B80,
-        (Game1944C0NodeCallback)func_15132A88, NULL, NULL, NULL, func_15133588, NULL, NULL,
+        (Game1944C0NodeCallback)func_15132A88, NULL, NULL, NULL, (Game1944C0EventCallback)func_15133588, NULL, NULL,
         (Game1944C0DestroyCallback)func_151323AC, (Game1944C0DestroyCallback)func_151323F8, 1,
     },
     /* 73 */ {

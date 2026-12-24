@@ -103,41 +103,6 @@ void func_150EEF40(struct127 *arg0, u8 arg1) {
     sp18.field5 = arg1;
     func_151403A8(&sp18, 0x43);
 }
-typedef struct Game11C2B0PartHandle {
-    u8 unk_0[0x60];
-    void *unk_60;
-} Game11C2B0PartHandle;
-
-typedef struct Game11C2B0Pair {
-    void *effect;
-    f32 value;
-} Game11C2B0Pair;
-
-typedef struct Game11C2B0Glow {
-    u8 unk_0[0x28];
-    Game11C2B0Pair unk_28;
-} Game11C2B0Glow;
-
-typedef struct Game11C2B0Link {
-    struct127 *actor;
-    u8 group;
-    u8 pad5[3];
-    struct127 *target;
-    u8 targetGroup;
-    u8 slot;
-    u8 padE[2];
-    f32 phase10;
-    f32 phase14;
-    u8 flags;
-    Game11C2B0PartHandle *parts[2];
-    Game11C2B0Glow *glow;
-    s32 unk_28;
-    LightEffect *light;
-    Vec3f direction;
-    f32 distance;
-    f32 inverse;
-} Game11C2B0Link;
-
 typedef struct Game11C2B0Beam {
     u8 pad0[0x2C];
     f32 width;

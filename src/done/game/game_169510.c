@@ -151,83 +151,86 @@ const s32 D_800A5178[3] = { 27, 97, 74 };
 void func_1513C92C(QuadEffect *arg0);
 void func_1513CAD4(BeamEffect *arg0);
 
-void func_1513C060(u8 *arg0) {
+void func_1513C060(QuadEffect *arg0) {
     s32 boundary;
     s8 expired;
-    s32 lifetime, speed;
+    s32 speed;
     u8 callback;
     s32 size;
 
-    if (!(*(s32 *)(arg0 + 0x10) & 1)) return;
+    if (!(arg0->active & 1)) return;
     expired = 0;
-    if (*(s32 *)(arg0 + 0x18) & 1) {
-        *(s16 *)(arg0 + 0x1C) -= D_800BE9E4;
-        if (*(s16 *)(arg0 + 0x1C) < 0) expired = 1;
+    if (arg0->flags & 1) {
+        arg0->timer -= D_800BE9E4;
+        if (arg0->timer < 0) expired = 1;
     }
-    callback = arg0[0x80];
+    callback = arg0->updateCallback;
     if (callback != 0) {
-        if (D_80089C70[callback](arg0) == 0) expired = 1;
+        if (D_80089C70[callback]((u8 *)arg0) == 0) expired = 1;
     }
-    if ((*(s32 *)(arg0 + 0x18) & 0x8000) && expired == 0) {
-        lifetime = *(s16 *)(arg0 + 0x1C);
-        if (lifetime < *(s16 *)(arg0 + 0x3A)) {
-            if (lifetime * *(s16 *)(arg0 + 0x3C) < arg0[0x28]) {
-                arg0[0x28] = lifetime * *(s16 *)(arg0 + 0x3C);
+    if ((arg0->flags & 0x8000) && expired == 0) {
+        if (arg0->timer < arg0->fadeTime) {
+            if (arg0->timer * arg0->fadeRate < arg0->alpha) {
+                arg0->alpha = arg0->timer * arg0->fadeRate;
             }
         }
     }
-    if ((*(s32 *)(arg0 + 0x18) & 0x10000) && expired == 0) {
-        lifetime = *(s16 *)(arg0 + 0x1C);
-        if (lifetime < *(s16 *)(arg0 + 0x3A)) {
-            if (lifetime * *(s16 *)(arg0 + 0x3C) < arg0[0x28]) arg0[0x2D] = lifetime * *(s16 *)(arg0 + 0x3C);
+    if ((arg0->flags & 0x10000) && expired == 0) {
+        if (arg0->timer < arg0->fadeTime) {
+            if (arg0->timer * arg0->fadeRate < arg0->alpha) arg0->colorAlpha = arg0->timer * arg0->fadeRate;
         }
     }
     if (expired == 0) {
-        speed = *(s32 *)(arg0 + 0x24);
+        speed = arg0->frameSpeed;
         if (speed != 0) {
-            size = D_80090B60[arg0[0x1E]].frames;
+            size = D_80090B60[arg0->texture].frames;
             boundary = (size << 16) - 1;
-            *(s32 *)(arg0 + 0x20) += speed * D_800BE9E4;
-            if (boundary < *(s32 *)(arg0 + 0x20)) {
-                if (*(s32 *)(arg0 + 0x18) & 2) expired = 1;
-                else if (*(s32 *)(arg0 + 0x18) & 0x40) {
-                    *(s32 *)(arg0 + 0x24) = 0;
-                    *(s32 *)(arg0 + 0x20) = boundary;
-                } else if (*(s32 *)(arg0 + 0x18) & 4) {
-                    *(s32 *)(arg0 + 0x20) = boundary - *(s32 *)(arg0 + 0x20) % boundary;
-                    *(s32 *)(arg0 + 0x24) = -speed;
+            arg0->frame += speed * D_800BE9E4;
+            if (boundary < arg0->frame) {
+                if (arg0->flags & 2) expired = 1;
+                else if (arg0->flags & 0x40) {
+                    arg0->frameSpeed = 0;
+                    arg0->frame = boundary;
+                } else if (arg0->flags & 4) {
+                    arg0->frame = boundary - arg0->frame % boundary;
+                    arg0->frameSpeed = -speed;
                 } else {
                     do {
-                        *(s32 *)(arg0 + 0x20) -= boundary;
-                    } while (boundary < *(s32 *)(arg0 + 0x20));
+                        arg0->frame -= boundary;
+                    } while (boundary < arg0->frame);
                 }
-            } else if (*(s32 *)(arg0 + 0x20) < 0) {
-                if (*(s32 *)(arg0 + 0x18) & 8) expired = 1;
-                else if (*(s32 *)(arg0 + 0x18) & 0x80) {
-                    *(s32 *)(arg0 + 0x24) = 0;
-                    *(s32 *)(arg0 + 0x20) = 0;
-                } else if (*(s32 *)(arg0 + 0x18) & 4) {
-                    *(s32 *)(arg0 + 0x20) = -*(s32 *)(arg0 + 0x20) % boundary;
-                    *(s32 *)(arg0 + 0x24) = -speed;
+            } else if (arg0->frame < 0) {
+                if (arg0->flags & 8) expired = 1;
+                else if (arg0->flags & 0x80) {
+                    arg0->frameSpeed = 0;
+                    arg0->frame = 0;
+                } else if (arg0->flags & 4) {
+                    arg0->frame = -arg0->frame % boundary;
+                    arg0->frameSpeed = -speed;
                 } else {
                     do {
-                        *(s32 *)(arg0 + 0x20) += boundary;
-                    } while (*(s32 *)(arg0 + 0x20) < 0);
+                        arg0->frame += boundary;
+                    } while (arg0->frame < 0);
                 }
             }
         }
     }
     if (expired != 0) {
-        callback = arg0[0x81];
+        callback = arg0->expiredCallback;
         if (callback != 0) {
-            if (D_80089CA8[callback](arg0) != 0) func_1516972C(arg0);
+            if (D_80089CA8[callback]((u8 *)arg0) != 0) func_1516972C(arg0);
         } else func_1516972C(arg0);
     }
 }
 
 void *func_10022EC0(void *, const void *, u32);
+typedef struct Game169510CornerRow {
+    s16 color[4];
+    u16 flag;
+} Game169510CornerRow;
+
 void func_1513FFF4(void *, u8, u8);
-void func_151400D0(void *, void *);
+void func_151400D0(Vtx_t *, Game169510CornerRow *);
 void *func_1515D480(s32);
 
 // arg0 and arg1 are pointers: arg0 is read through and copied with func_10022EC0;
@@ -235,8 +238,8 @@ void *func_1515D480(s32);
 void *func_1513C350(void *arg0, void *arg1, u8 arg2, u8 arg3,
                      s32 arg4, s32 arg5, s32 arg6, void *arg7,
                      s32 arg8, s32 arg9, s32 arg10) {
-    u8 *effect;
-    u8 *cursor;
+    QuadEffect *effect;
+    Vtx_t *vertices;
     s32 index;
     u8 kind;
 
@@ -249,28 +252,28 @@ void *func_1513C350(void *arg0, void *arg1, u8 arg2, u8 arg3,
     if (effect == 0) {
         return 0;
     }
-    func_10022EC0(effect + 0x18, arg0, 0x28);
-    cursor = effect + 0x40;
-    func_1513FFF4(cursor, effect[0x1E], (u8)arg4);
-    func_151400D0(cursor, arg1);
-    effect[0x80] = arg2;
-    effect[0x81] = arg3;
-    *(s32 *)(effect + 0x10) = 1;
-    *(s32 *)(effect + 0x14) = 0;
-    *(s32 *)(effect + 0x84) = arg5;
-    *(s32 *)(effect + 0xA0) = arg6;
+    func_10022EC0(&effect->flags, arg0, 0x28);
+    vertices = (Vtx_t *)effect->vertices;
+    func_1513FFF4(vertices, effect->texture, (u8)arg4);
+    func_151400D0(vertices, arg1);
+    effect->updateCallback = arg2;
+    effect->expiredCallback = arg3;
+    effect->active = 1;
+    effect->unk_14 = 0;
+    effect->lights.maxLights = arg5;
+    effect->lights.mask = arg6;
     for (index = 0; index < 4; index++) {
-        ((s32 *)(effect + 0x8C))[index] = 0;
+        effect->lights.lights[index] = 0;
     }
-    *(s32 *)(effect + 0x9C) = 0;
+    effect->lights.ambient = 0;
     if (arg5 != 0) {
         for (index = 0; index <= D_80082FA0; index++) {
-            ((void **)(effect + 0x8C))[index] = func_1515D480(arg5);
+            effect->lights.lights[index] = func_1515D480(arg5);
         }
-        *(void **)(effect + 0x9C) = func_1515D440();
+        effect->lights.ambient = func_1515D440();
     }
     if (arg7 != 0) {
-        *(Vec3i *)(effect + 0xA4) = *(Vec3i *)arg7;
+        effect->unk_A4 = *(Vec3f *)arg7;
     }
     return effect;
 }
@@ -573,76 +576,72 @@ void func_1513CF9C(s32 arg0, s32 arg1, u8 arg2) {
 void func_1513CFD0(s32 arg0, s32 arg1, s32 arg2) {
 }
 
-void func_1513CFE4(void *arg0) {
+void func_1513CFE4(BeamEffect *arg0) {
     s32 flags;
     s8 expired;
-    s32 lifetime, speed, boundary;
+    s32 speed, boundary;
     u8 width;
     u8 callback;
 
-    if (*(s32 *)((u8 *)arg0 + 0x10) & 1) {
+    if (arg0->active & 1) {
         expired = 0;
-        if (*(s32 *)((u8 *)arg0 + 0x58) & 1) {
-            *(s16 *)((u8 *)arg0 + 0x1C) -= D_800BE9E4;
-            if (*(s16 *)((u8 *)arg0 + 0x1C) < 0) expired = 1;
+        if (arg0->flags & 1) {
+            arg0->timer -= D_800BE9E4;
+            if (arg0->timer < 0) expired = 1;
         }
-        callback = *((u8 *)arg0 + 0x70);
+        callback = arg0->updateCallback;
         if (callback != 0) {
             if (D_80089CB8[callback](arg0) == 0) expired = 1;
         }
-        callback = *((u8 *)arg0 + 0x71);
+        callback = arg0->updateCallback2;
         if (callback != 0) {
             if (D_80089D60[callback](arg0) == 0) expired = 1;
         }
-        flags = *(s32 *)((u8 *)arg0 + 0x58);
-        if ((flags & 0x08000000) && expired == 0) {
-            lifetime = *(s16 *)((u8 *)arg0 + 0x1C);
-            if (lifetime < *(s16 *)((u8 *)arg0 + 0x6C)) {
-                if (lifetime * *(s16 *)((u8 *)arg0 + 0x6E) < *((u8 *)arg0 + 0x5C)) {
-                    *((u8 *)arg0 + 0x5C) = lifetime * *(s16 *)((u8 *)arg0 + 0x6E);
-                    flags = *(u32 *)((u8 *)arg0 + 0x58);
+        if ((arg0->flags & 0x08000000) && expired == 0) {
+            if (arg0->timer < arg0->fadeTime) {
+                if (arg0->timer * arg0->fadeRate < arg0->alpha) {
+                    arg0->alpha = arg0->timer * arg0->fadeRate;
                 }
             }
         }
-        if ((flags & 0x10000000) && expired == 0) {
-            lifetime = *(s16 *)((u8 *)arg0 + 0x1C);
-            if (lifetime < *(s16 *)((u8 *)arg0 + 0x6C)) {
-                if (lifetime * *(s16 *)((u8 *)arg0 + 0x6E) < *((u8 *)arg0 + 0x5C)) {
-                    *((u8 *)arg0 + 0x2B) = lifetime * *(s16 *)((u8 *)arg0 + 0x6E);
+        if ((arg0->flags & 0x10000000) && expired == 0) {
+            if (arg0->timer < arg0->fadeTime) {
+                if (arg0->timer * arg0->fadeRate < arg0->alpha) {
+                    arg0->colorAlpha = arg0->timer * arg0->fadeRate;
                 }
             }
         }
         if (expired == 0) {
-            speed = *(s32 *)((u8 *)arg0 + 0x24);
+            speed = arg0->frameSpeed;
             if (speed != 0) {
-                width = D_80090B60[*((u8 *)arg0 + 0x18)].frames;
+                width = D_80090B60[arg0->texture].frames;
                 boundary = (width << 16) - 1;
-                *(s32 *)((u8 *)arg0 + 0x20) += speed * D_800BE9E4;
-                if (boundary < *(s32 *)((u8 *)arg0 + 0x20)) {
-                    if (*(s32 *)((u8 *)arg0 + 0x58) & 0x800) expired = 1;
-                    else if (*(s32 *)((u8 *)arg0 + 0x58) & 0x400) {
-                        *(s32 *)((u8 *)arg0 + 0x20) = boundary - *(s32 *)((u8 *)arg0 + 0x20) % boundary;
-                        *(s32 *)((u8 *)arg0 + 0x24) = -speed;
+                arg0->frame += speed * D_800BE9E4;
+                if (boundary < arg0->frame) {
+                    if (arg0->flags & 0x800) expired = 1;
+                    else if (arg0->flags & 0x400) {
+                        arg0->frame = boundary - arg0->frame % boundary;
+                        arg0->frameSpeed = -speed;
                     } else {
                         do {
-                            *(s32 *)((u8 *)arg0 + 0x20) -= boundary;
-                        } while (boundary < *(s32 *)((u8 *)arg0 + 0x20));
+                            arg0->frame -= boundary;
+                        } while (boundary < arg0->frame);
                     }
-                } else if (*(s32 *)((u8 *)arg0 + 0x20) < 0) {
-                    if (*(s32 *)((u8 *)arg0 + 0x58) & 0x1000) expired = 1;
-                    else if (*(s32 *)((u8 *)arg0 + 0x58) & 0x400) {
-                        *(s32 *)((u8 *)arg0 + 0x20) = -*(s32 *)((u8 *)arg0 + 0x20) % boundary;
-                        *(s32 *)((u8 *)arg0 + 0x24) = -speed;
+                } else if (arg0->frame < 0) {
+                    if (arg0->flags & 0x1000) expired = 1;
+                    else if (arg0->flags & 0x400) {
+                        arg0->frame = -arg0->frame % boundary;
+                        arg0->frameSpeed = -speed;
                     } else {
                         do {
-                            *(s32 *)((u8 *)arg0 + 0x20) += boundary;
-                        } while (*(s32 *)((u8 *)arg0 + 0x20) < 0);
+                            arg0->frame += boundary;
+                        } while (arg0->frame < 0);
                     }
                 }
             }
         }
         if (expired != 0) {
-            callback = *((u8 *)arg0 + 0x72);
+            callback = arg0->expiredCallback;
             if (callback != 0) {
                 if (D_80089E10[callback](arg0) != 0) expired = 0;
             }
@@ -740,7 +739,7 @@ void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
     func_100226F0(effect->instances, 0x10);
     cursor = effect->transform;
     func_1513FFF4(cursor, effect->descriptor.texture, arg6);
-    func_151400D0(cursor, arg1);
+    func_151400D0((Vtx_t *)cursor, arg1);
     effect->active = 1;
     effect->state = 0;
     effect->scale = -10000.0f;
@@ -1782,33 +1781,40 @@ void func_1513FFF4(void *arg0, u8 arg1, u8 arg2) {
     ((LocalVtx *)arg0)[3].v.tc[1] = a;
     ((LocalVtx *)arg0)[2].v.tc[1] = a;
 }
-void func_151400D0(void *arg0, void *arg1) {
-    *(u16 *)((u8 *)arg0 + 6) = *(u16 *)((u8 *)arg1 + 8);
-    arg0 = (u8 *)arg0 + 0x30;
-    arg1 = (u8 *)arg1 + 0x1E;
-    *(s8 *)((u8 *)arg0 + -0x24) = (s8) *(s16 *)((u8 *)arg1 + -0x1E);
-    *(s8 *)((u8 *)arg0 + -0x23) = (s8) *(s16 *)((u8 *)arg1 + -0x1C);
-    *(s8 *)((u8 *)arg0 + -0x22) = (s8) *(s16 *)((u8 *)arg1 + -0x1A);
-    *(s8 *)((u8 *)arg0 + -0x21) = (s8) *(s16 *)((u8 *)arg1 + -0x18);
-    *(u16 *)((u8 *)arg0 + -0x2A) = 0U;
-    *(u16 *)((u8 *)arg0 + -0x1A) = (u16) *(u16 *)((u8 *)arg1 + -0xC);
-    *(s8 *)((u8 *)arg0 + -0x14) = (s8) *(s16 *)((u8 *)arg1 + -0x14);
-    *(s8 *)((u8 *)arg0 + -0x13) = (s8) *(s16 *)((u8 *)arg1 + -0x12);
-    *(s8 *)((u8 *)arg0 + -0x12) = (s8) *(s16 *)((u8 *)arg1 + -0x10);
-    *(s8 *)((u8 *)arg0 + -0x11) = (s8) *(s16 *)((u8 *)arg1 + -0xE);
-    *(u16 *)((u8 *)arg0 + -0x1A) = 0U;
-    *(u16 *)((u8 *)arg0 + -0xA) = (u16) *(u16 *)((u8 *)arg1 + -2);
-    *(s8 *)((u8 *)arg0 + -4) = (s8) *(s16 *)((u8 *)arg1 + -0xA);
-    *(s8 *)((u8 *)arg0 + -3) = (s8) *(s16 *)((u8 *)arg1 + -8);
-    *(s8 *)((u8 *)arg0 + -2) = (s8) *(s16 *)((u8 *)arg1 + -6);
-    *(s8 *)((u8 *)arg0 + -1) = (s8) *(s16 *)((u8 *)arg1 + -4);
-    *(u16 *)((u8 *)arg0 + -0xA) = 0U;
-    *(u16 *)((u8 *)arg0 + 6) = (u16) *(u16 *)((u8 *)arg1 + 8);
-    *(s8 *)((u8 *)arg0 + 0xC) = (s8) *(s16 *)arg1;
-    *(s8 *)((u8 *)arg0 + 0xD) = (s8) *(s16 *)((u8 *)arg1 + 2);
-    *(s8 *)((u8 *)arg0 + 0xE) = (s8) *(s16 *)((u8 *)arg1 + 4);
-    *(s8 *)((u8 *)arg0 + 0xF) = (s8) *(s16 *)((u8 *)arg1 + 6);
-    *(u16 *)((u8 *)arg0 + 6) = 0U;
+void func_151400D0(Vtx_t *arg0, Game169510CornerRow *arg1) {
+    arg0->flag = arg1->flag;
+    arg0->cn[0] = arg1->color[0];
+    arg0->cn[1] = arg1->color[1];
+    arg0->cn[2] = arg1->color[2];
+    arg0->cn[3] = arg1->color[3];
+    arg0->flag = 0;
+    arg0++;
+    arg1++;
+
+    arg0->flag = arg1->flag;
+    arg0->cn[0] = arg1->color[0];
+    arg0->cn[1] = arg1->color[1];
+    arg0->cn[2] = arg1->color[2];
+    arg0->cn[3] = arg1->color[3];
+    arg0->flag = 0;
+    arg0++;
+    arg1++;
+
+    arg0->flag = arg1->flag;
+    arg0->cn[0] = arg1->color[0];
+    arg0->cn[1] = arg1->color[1];
+    arg0->cn[2] = arg1->color[2];
+    arg0->cn[3] = arg1->color[3];
+    arg0->flag = 0;
+    arg0++;
+    arg1++;
+
+    arg0->flag = arg1->flag;
+    arg0->cn[0] = arg1->color[0];
+    arg0->cn[1] = arg1->color[1];
+    arg0->cn[2] = arg1->color[2];
+    arg0->cn[3] = arg1->color[3];
+    arg0->flag = 0;
 }
 typedef struct Game169510RenderOwner {
     u8 pad00[0x2C];

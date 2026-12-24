@@ -45,9 +45,9 @@ void func_1512C150(void *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_15129934(u8 *actor) {
+void func_15129934(struct108 *actor) {
     f32 x;
-    f32 direction[3];
+    Vec3f direction;
     f32 z;
     f32 y;
     f32 distance;
@@ -56,64 +56,64 @@ void func_15129934(u8 *actor) {
     f32 dy;
     f32 dz;
 
-    if (D_80089550 != 0 && *(s16 *)(actor + 0x73C) == 0) {
-        *(f32 *)(actor + 0x27C) = *(f32 *)(actor + 0x288);
-        *(f32 *)(actor + 0x280) = *(f32 *)(actor + 0x28C);
-        *(f32 *)(actor + 0x284) = *(f32 *)(actor + 0x290);
-        func_15048F90(actor + 0x27C, actor + 0x2BC, direction);
-        func_1504917C(direction, direction);
-        dx = *(f32 *)(actor + 0x2BC) - *(f32 *)(actor + 0x27C);
-        dy = *(f32 *)(actor + 0x2C0) - *(f32 *)(actor + 0x280);
-        dz = *(f32 *)(actor + 0x2C4) - *(f32 *)(actor + 0x284);
+    if (D_80089550 != 0 && actor->unk73C == 0) {
+        actor->unk_27C.x = actor->fixedPosition.x;
+        actor->unk_27C.y = actor->fixedPosition.y;
+        actor->unk_27C.z = actor->fixedPosition.z;
+        func_15048F90(&actor->unk_27C, &actor->lookAt, &direction);
+        func_1504917C(&direction, &direction);
+        dx = actor->lookAt.x - actor->unk_27C.x;
+        dy = actor->lookAt.y - actor->unk_27C.y;
+        dz = actor->lookAt.z - actor->unk_27C.z;
         distance = sqrtf(dx * dx + dy * dy + dz * dz);
-        distance -= *(f32 *)(actor + 0x278);
+        distance -= actor->fixedMaxDistance;
         if (distance < 0.0f) distance = 0.0f;
-        func_15049148(direction, distance, direction);
-        x = direction[0] + *(f32 *)(actor + 0x27C);
-        if (*(s32 *)(actor + 0x704) & 0xF) y = *(f32 *)(actor + 0x280);
-        else y = direction[1] * 1.2f + *(f32 *)(actor + 0x280);
-        z = direction[2] + *(f32 *)(actor + 0x284);
-        if (actor[0x23C] != 0) {
-            *(f32 *)(actor + 0x2F8) = x;
-            *(f32 *)(actor + 0x304) = x;
-            *(f32 *)(actor + 0x3C0) = 0;
+        func_15049148(&direction, distance, &direction);
+        x = actor->unk_27C.x + direction.x;
+        if (actor->unk_704 & 0xF) y = actor->unk_27C.y;
+        else y = actor->unk_27C.y + direction.y * 1.2f;
+        z = actor->unk_27C.z + direction.z;
+        if (actor->snapUpdates != 0) {
+            actor->position.x = x;
+            actor->previousPosition.x = x;
+            actor->positionVelocity.x = 0;
         } else {
-            func_150495B0((f32 *)(actor + 0x2F8), x, (f32 *)(actor + 0x3C0),
-                         1.0f, 3.0f, *(f32 *)(actor + 0x7B4));
+            func_150495B0(&actor->position.x, x, &actor->positionVelocity.x,
+                         1.0f, 3.0f, actor->timeStep);
         }
-        if (actor[0x23C] != 0) {
-            *(f32 *)(actor + 0x2FC) = y;
-            *(f32 *)(actor + 0x308) = y;
-            *(f32 *)(actor + 0x3C4) = 0;
+        if (actor->snapUpdates != 0) {
+            actor->position.y = y;
+            actor->previousPosition.y = y;
+            actor->positionVelocity.y = 0;
         } else {
-            func_150495B0((f32 *)(actor + 0x2FC), y, (f32 *)(actor + 0x3C4),
-                         1.0f, 2.0f, *(f32 *)(actor + 0x7B4));
+            func_150495B0(&actor->position.y, y, &actor->positionVelocity.y,
+                         1.0f, 2.0f, actor->timeStep);
         }
-        if (actor[0x23C] != 0) {
-            *(f32 *)(actor + 0x300) = z;
-            *(f32 *)(actor + 0x30C) = z;
-            *(f32 *)(actor + 0x3C8) = 0;
+        if (actor->snapUpdates != 0) {
+            actor->position.z = z;
+            actor->previousPosition.z = z;
+            actor->positionVelocity.z = 0;
         } else {
-            func_150495B0((f32 *)(actor + 0x300), z, (f32 *)(actor + 0x3C8),
-                         1.0f, 3.0f, *(f32 *)(actor + 0x7B4));
+            func_150495B0(&actor->position.z, z, &actor->positionVelocity.z,
+                         1.0f, 3.0f, actor->timeStep);
         }
         func_1512C150(actor);
-        if (actor[0x23C] != 0 || (*(u32 *)(actor + 0x84) & 0x400000U) != 0 ||
-            func_150A3FC4(*(f32 *)(actor + 0x2F8), *(f32 *)(actor + 0x300),
-                         *(s32 *)(actor + 0x644), actor + 0x648, (f32 *)(actor + 0x35C)) == 0) {
-            func_1510E7A4(0, 0, &surface, (s32)(actor + 0x360), (s32)(actor + 0x640), 0,
-                         *(f32 *)(actor + 0x2F8), *(f32 *)(actor + 0x2FC), *(f32 *)(actor + 0x300), *(f32 *)(actor + 0x2FC),
-                         0, 0, -10000.0f, *(f32 *)(actor + 0x2FC));
-            if (*(f32 *)(actor + 0x364) != -10000.0f) *(f32 *)(actor + 0x360) = *(f32 *)(actor + 0x364);
-            func_151236D0(actor);
+        if (actor->snapUpdates != 0 || (actor->unk84 & 0x400000U) != 0 ||
+            func_150A3FC4(actor->position.x, actor->position.z,
+                         actor->floorTriangle, &actor->floorVertices, &actor->unk35C) == 0) {
+            func_1510E7A4(0, 0, &surface, (s32)&actor->waterY, (s32)&actor->unk_640, 0,
+                         actor->position.x, actor->position.y, actor->position.z, actor->position.y,
+                         0, 0, -10000.0f, actor->position.y);
+            if (actor->waterYOverride != -10000.0f) actor->waterY = actor->waterYOverride;
+            func_151236D0((u8 *)actor);
         }
-        *(f32 *)(actor + 0x974) = 1.0f;
-        *(f32 *)(actor + 0x964) = 1.0f;
-        *(f32 *)(actor + 0x97C) = 1.0f;
-        *(f32 *)(actor + 0x96C) = 1.0f;
-        *(f32 *)(actor + 0x978) = 2.0f;
-        *(f32 *)(actor + 0x968) = 2.0f;
-        *(f32 *)(actor + 0x980) = 2.0f;
-        *(f32 *)(actor + 0x970) = 2.0f;
+        actor->targetFollowRate = 1.0f;
+        actor->easedFollowRate = 1.0f;
+        actor->targetYawFollowRate = 1.0f;
+        actor->yawFollowRate = 1.0f;
+        actor->targetFollowResponse = 2.0f;
+        actor->easedFollowResponse = 2.0f;
+        actor->targetYawFollowResponse = 2.0f;
+        actor->yawFollowResponse = 2.0f;
     }
 }

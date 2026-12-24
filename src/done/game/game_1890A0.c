@@ -68,22 +68,6 @@ void func_1515BE48(void) {
 }
 void *func_10022EC0(void *, const void *, u32);
 
-typedef struct Game1890A0Effect {
-    EffectLink link;
-    u8 padC[4];
-    s32 field10;
-    s32 field14;
-    struct127 *actor;
-    u8 actorKey;            // the actor's unique_id
-    u8 flags;               // bit 0: count the timer down
-    s16 timer;
-    Vec3f position;         // the actor's
-    Vec3f previous;         // position before the last update
-    Vec3f backwards;        // (previous - position) per second
-    s32 field44;
-    s32 field48;
-} Game1890A0Effect;
-
 void *func_1515BE50(void **arg0, s32 arg1, u8 arg2, s32 arg3) {
     Game1890A0Effect *result;
     void *allocation;

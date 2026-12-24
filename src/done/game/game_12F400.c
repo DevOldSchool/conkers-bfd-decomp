@@ -13,59 +13,56 @@ s32 func_15144E80(void *, void *, void *, void *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 
-void *func_15101F50(u8 *arg0, s32 arg1) {
-    u8 *source;
-    void *vertices;
+void *func_15101F50(BeamEffect *arg0, s16 arg1) {
+    Game12E540LinkState *state;
+    Vtx_t *vertices;
     void *result;
-    f32 first[3];
-    f32 second[3];
+    Vec3f first;
+    Vec3f second;
     u8 fresh;
-    u8 *slot;
 
-    func_151D5D60(arg0 + 0x100, ((s16 *)&arg1)[1], 0x40, &vertices, &fresh);
+    func_151D5D60(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            slot = arg0;
-            slot += ((s16 *)&arg1)[1] * 4;
-            source = arg0 + 0xC0;
-            func_10022EC0(*(void **)(slot + 0x100), source, 0x40U);
-            func_10022EC0(*(u8 **)(slot + 0x100) + 0x40, source, 0x40U);
+            func_10022EC0(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40U);
+            func_10022EC0((Vtx_t *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40U);
         }
     } else {
         return NULL;
     }
     {
-        if (!(arg0[0x110] & 1)) {
+        state = (Game12E540LinkState *)(arg0 + 1);
+        if (!(state->flags & 1)) {
             return NULL;
         }
-        if (func_15144E80(arg0 + 0x112, first, second, NULL) == 0) {
+        if (func_15144E80(state->hit.data, &first, &second, NULL) == 0) {
             return NULL;
         }
-        func_15145128(first, first, NULL, NULL);
-        func_15145128(second, second, NULL, NULL);
-        first[0] *= *(f32 *)(arg0 + 0x2C);
-        first[1] *= *(f32 *)(arg0 + 0x2C);
-        first[2] *= *(f32 *)(arg0 + 0x2C);
-        second[0] *= *(f32 *)(arg0 + 0x30);
-        second[1] *= *(f32 *)(arg0 + 0x30);
-        second[2] *= *(f32 *)(arg0 + 0x30);
-        ((s16 *)vertices)[0] = (s32)(second[0] + (*(f32 *)(arg0 + 0x34) - first[0]));
-        ((s16 *)vertices)[1] = (s32)(second[1] + (*(f32 *)(arg0 + 0x38) - first[1]));
-        ((s16 *)vertices)[2] = (s32)(second[2] + (*(f32 *)(arg0 + 0x3C) - first[2]));
-        ((s16 *)vertices)[3] = 0;
-        ((s16 *)vertices)[8] = (s32)(second[0] + (first[0] + *(f32 *)(arg0 + 0x34)));
-        ((s16 *)vertices)[9] = (s32)(second[1] + (first[1] + *(f32 *)(arg0 + 0x38)));
-        ((s16 *)vertices)[10] = (s32)(second[2] + (first[2] + *(f32 *)(arg0 + 0x3C)));
-        ((s16 *)vertices)[11] = 0;
-        ((s16 *)vertices)[16] = (s32)((*(f32 *)(arg0 + 0x34) + first[0]) - second[0]);
-        ((s16 *)vertices)[17] = (s32)((*(f32 *)(arg0 + 0x38) + first[1]) - second[1]);
-        ((s16 *)vertices)[18] = (s32)((*(f32 *)(arg0 + 0x3C) + first[2]) - second[2]);
-        ((s16 *)vertices)[19] = 0;
-        ((s16 *)vertices)[24] = (s32)((*(f32 *)(arg0 + 0x34) - first[0]) - second[0]);
-        ((s16 *)vertices)[25] = (s32)((*(f32 *)(arg0 + 0x38) - first[1]) - second[1]);
-        ((s16 *)vertices)[26] = (s32)((*(f32 *)(arg0 + 0x3C) - first[2]) - second[2]);
-        ((s16 *)vertices)[27] = 0;
+        func_15145128(&first.x, &first.x, NULL, NULL);
+        func_15145128(&second.x, &second.x, NULL, NULL);
+        first.x *= arg0->width;
+        first.y *= arg0->width;
+        first.z *= arg0->width;
+        second.x *= arg0->height;
+        second.y *= arg0->height;
+        second.z *= arg0->height;
+        vertices[0].ob[0] = (s32)(second.x + (arg0->position.x - first.x));
+        vertices[0].ob[1] = (s32)(second.y + (arg0->position.y - first.y));
+        vertices[0].ob[2] = (s32)(second.z + (arg0->position.z - first.z));
+        vertices[0].flag = 0;
+        vertices[1].ob[0] = (s32)(second.x + (first.x + arg0->position.x));
+        vertices[1].ob[1] = (s32)(second.y + (first.y + arg0->position.y));
+        vertices[1].ob[2] = (s32)(second.z + (first.z + arg0->position.z));
+        vertices[1].flag = 0;
+        vertices[2].ob[0] = (s32)((arg0->position.x + first.x) - second.x);
+        vertices[2].ob[1] = (s32)((arg0->position.y + first.y) - second.y);
+        vertices[2].ob[2] = (s32)((arg0->position.z + first.z) - second.z);
+        vertices[2].flag = 0;
+        vertices[3].ob[0] = (s32)((arg0->position.x - first.x) - second.x);
+        vertices[3].ob[1] = (s32)((arg0->position.y - first.y) - second.y);
+        vertices[3].ob[2] = (s32)((arg0->position.z - first.z) - second.z);
+        vertices[3].flag = 0;
         return result;
     }
 }

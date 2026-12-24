@@ -762,19 +762,28 @@ s32 func_15131D9C(SpriteEffect *arg0, s32 arg1) {
     return 1;
 }
 
+typedef struct Game131EE4Fade {
+    f32 elapsed;
+    f32 duration;
+    f32 scale;
+    f32 brightness;
+    f32 decay;
+} Game131EE4Fade;
+
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-s32 func_15131DEC(void *arg0, s32 arg1) {
+s32 func_15131DEC(SpriteEffect *arg0, s32 arg1) {
+    Game131EE4Fade *fade = (Game131EE4Fade *)(arg0 + 1);
     f32 temp_fa0;
     f32 temp_fv1;
 
-    temp_fv1 = *(f32 *)((u8 *)arg0 + 0xA8);
-    temp_fa0 = *(f32 *)((u8 *)arg0 + 0xB0) * sqrtf(temp_fv1);
-    *(f32 *)((u8 *)arg0 + 0x3C) = temp_fa0;
-    *(f32 *)((u8 *)arg0 + 0x38) = temp_fa0;
-    *(s8 *)((u8 *)arg0 + 0x2B) = (s8) (u32) (*(f32 *)((u8 *)arg0 + 0xB4) - (*(f32 *)((u8 *)arg0 + 0xB8) * temp_fv1 * temp_fv1));
-    *(f32 *)((u8 *)arg0 + 0xA8) = (f32) (temp_fv1 + D_800BE9A4);
-    if (*(f32 *)((u8 *)arg0 + 0xAC) < *(f32 *)((u8 *)arg0 + 0xA8)) {
+    temp_fv1 = fade->elapsed;
+    temp_fa0 = fade->scale * sqrtf(temp_fv1);
+    arg0->halfHeight = temp_fa0;
+    arg0->halfWidth = temp_fa0;
+    arg0->alpha = (u32)(fade->brightness - (fade->decay * temp_fv1 * temp_fv1));
+    fade->elapsed = temp_fv1 + D_800BE9A4;
+    if (fade->duration < fade->elapsed) {
         return 0;
     }
     return 1;
@@ -813,14 +822,6 @@ typedef struct Game131EE4Spawn {
     s16 reserved6A;
     f32 maximumSize;
 } Game131EE4Spawn;
-
-typedef struct Game131EE4Fade {
-    f32 elapsed;
-    f32 duration;
-    f32 scale;
-    f32 brightness;
-    f32 decay;
-} Game131EE4Fade;
 
 f32 func_150ADA68(void);
 

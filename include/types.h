@@ -208,7 +208,8 @@ typedef struct {
     u8  unk1A9;
     /* 0x1AA */ s16 attackCount;  // attacks counted for the accuracy percentage: shots, grenade throws, starts of action 0x15, about one per second of flame, and amounts added by scripts; hits are divided by it, and it breaks score ties (fewer is better); kept across a respawn
     u8  unk_1AC;
-    u8  pad1AD[0x2];
+    u8  pad1AD;
+    s8  unk_1AE;
     s8  unk_1AF;
     s8  unk_1B0;
     u8  unk_1B1;
@@ -842,7 +843,8 @@ struct struct108 {
     /* 0x624 */ u8  pad624[0x4];
     /* 0x628 */ s32 unk_628;
     /* 0x62C */ f32 unk_62C;
-    /* 0x630 */ u8  pad630[0x10];
+    /* 0x630 */ f32 unk_630;  // velocity of yaw while func_15122170 turns the camera
+    /* 0x634 */ u8  pad634[0xC];
     /* 0x640 */ s32 unk_640;
     /* 0x644 */ s32 floorTriangle;  // collision triangle below the camera; always 0, as func_1510E950 clears it when the corners go to floorVertices
     /* 0x648 */ s32 floorVertices;  // the 3 corners of floorTriangle, 9 s16; this is the first word
@@ -860,7 +862,8 @@ struct struct108 {
     /* 0x698 */ s32 unk698;
     /* 0x69C */ u8  pad69C[0x14];
     /* 0x6B0 */ s32 unk6B0;
-    /* 0x6B4 */ u8  pad6B4[0x14];
+    /* 0x6B4 */ u8  pad6B4[0x10];
+    /* 0x6C4 */ f32 unk_6C4;
     /* 0x6C8 */ s32 zoneCommandApplied;  // 1 while the settings of a zone are in force; sub-types 0xB, 0xD and 0xF do not set it
     /* 0x6CC */ s16 zoneCommandReceived;  // set each frame a zone command comes, else 0
     /* 0x6CE */ u8  pad6CE[0x22];
@@ -1002,7 +1005,13 @@ struct struct108 {
     /* 0x944 */ f32 keepOutZ;
     /* 0x948 */ u8  keepOutActive;  // set by a zone, cleared after each use
     /* 0x949 */ s8  unk_949;
-    /* 0x94A */ u8  pad94A[0x1A];
+    /* 0x94A */ u8  pad94A[0x2];
+    /* 0x94C */ f32 unk_94C;  // value unk_95C moves to
+    /* 0x950 */ f32 unk_950;  // value unk_960 moves to
+    /* 0x954 */ f32 unk_954;  // velocity of unk_95C
+    /* 0x958 */ f32 unk_958;  // velocity of unk_960
+    /* 0x95C */ f32 unk_95C;
+    /* 0x960 */ f32 unk_960;
     /* 0x964 */ f32 easedFollowRate;  // followRate while it changes slowly
     /* 0x968 */ f32 easedFollowResponse;  // followResponse while it changes slowly
     /* 0x96C */ f32 yawFollowRate;  // rate of the smoothing of yaw while D_800BE616 is not 0

@@ -1378,9 +1378,14 @@ typedef struct SoundSource {
     s16 x;
     s16 y;
     s16 z;
-    u8 unk_08[0x10];
+    u8 unk_08[4];
+    s32 value;              // the next names are those of SoundArrayRecord of init_EB00 too
+    u8 unk_10[8];
     void *owner;
-    s32 key;                // as SoundArrayRecord of init_EB00 names it; may be an actor
+    s32 key;                // may be an actor
+    s16 cents;
+    u8 unk_22[2];
+    u16 handle;             // of the sound itself, func_100111C8 stops it
 } SoundSource;
 
 typedef struct Game19A8B0Motion {
@@ -1523,5 +1528,78 @@ typedef struct Game97AA0Packet {
     EffectOwner owner;
     s32 animations[2];      // animationId of the actor while the effect lasts
 } Game97AA0Packet;
+
+/* Type 0x32, game_1890A0.c: func_1515BE50 allocates it, attached to its actor as kind 0x16. Measures how the actor moves. */
+typedef struct Game1890A0Effect {
+    EffectLink link;
+    u8 padC[4];
+    s32 field10;
+    s32 field14;
+    struct127 *actor;
+    u8 actorKey;            // the actor's unique_id
+    u8 flags;               // bit 0: count the timer down
+    s16 timer;
+    Vec3f position;         // the actor's
+    Vec3f previous;         // position before the last update
+    Vec3f backwards;        // (previous - position) per second
+    s32 field44;
+    s32 field48;
+} Game1890A0Effect;
+
+/* The payload of the beam that func_150EEF80 makes from one actor to another, and the parts that go with it. */
+typedef struct Game11C2B0PartHandle {
+    u8 unk_0[0x60];
+    void *unk_60;
+} Game11C2B0PartHandle;
+
+typedef struct Game11C2B0Pair {
+    void *effect;
+    f32 value;
+} Game11C2B0Pair;
+
+typedef struct Game11C2B0Glow {
+    u8 unk_0[0x28];
+    Game11C2B0Pair unk_28;
+} Game11C2B0Glow;
+
+typedef struct Game11C2B0Link {
+    struct127 *actor;
+    u8 group;
+    u8 pad5[3];
+    struct127 *target;
+    u8 targetGroup;
+    u8 slot;
+    u8 padE[2];
+    f32 phase10;
+    f32 phase14;
+    u8 flags;
+    Game11C2B0PartHandle *parts[2];
+    Game11C2B0Glow *glow;
+    s32 unk_28;
+    LightEffect *light;
+    Vec3f direction;
+    f32 distance;
+    f32 inverse;
+} Game11C2B0Link;
+
+/* The payload of the glow at the end of the beam that func_15100600 makes; `parent` is that beam. */
+typedef struct Game12E540Hit {
+    s16 data[9];
+} Game12E540Hit;
+
+typedef struct Game12E540LinkState {
+    u8 flags;               // bit 0: draw it
+    u8 unk_1;
+    Game12E540Hit hit;      // the triangle that the beam ends on
+    BeamEffect *parent;
+} Game12E540LinkState;
+
+/* The payload of the timed effect that func_1501175C makes: a beam and a light that stay on an actor. */
+typedef struct Game3E890Controller {
+    struct struct127 *owner;
+    u8 id;                  // the unique_id of owner
+    BeamEffect *effect;     // a Game127060BurstSpark follows it
+    LightEffect *light;
+} Game3E890Controller;
 
 #endif

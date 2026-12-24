@@ -111,18 +111,8 @@ typedef struct Game11FF10Spawn {
     s16 field56;
 } Game11FF10Spawn;
 
-typedef struct Game11FF10Target {
-    s32 field0;
-    u8 pad4[0x3B - 4];
-    u8 field3B;
-    u8 pad3C[0x1D4 - 0x3C];
-    s32 field1D4;
-    u8 pad1D8[0x222 - 0x1D8];
-    u8 field222;
-} Game11FF10Target;
-
 typedef struct Game11FF10Packet {
-    Game11FF10Target *owner;
+    struct127 *owner;
     u8 type;
     f32 field8;
     f32 fieldC;
@@ -134,7 +124,7 @@ typedef struct Game11FF10Packet {
 } Game11FF10Packet;
 
 typedef struct Game11FF10Emitter {
-    Game11FF10Target *target;
+    struct127 *target;
     u8 type;
     u8 field5;
     u8 pad6[2];
@@ -160,36 +150,36 @@ f32 func_150ADA68(void);
 
 void func_150F2D14(Game11FF10Owner *arg0) {
     Game11FF10Emitter *emitter;
-    Game11FF10Target *target;
+    struct127 *target;
     Game11FF10Spawn spawn;
     Game11FF10Packet packet;
-    u8 *result;
+    BeamEffect *result;
 
     emitter = &arg0->emitter;
     if (D_800C35EA[0] == 1) {
         return;
     }
     target = emitter->target;
-    if (target->field0 == 0 || target->field3B != emitter->type) {
+    if (target->interaction_state == 0 || target->unique_id != emitter->type) {
         arg0->fieldE = -1;
         return;
     }
-    if (emitter->field5 != target->field222) {
-        if (target->field222 != 0) {
+    if (emitter->field5 != target->unk222) {
+        if (target->unk222 != 0) {
             emitter->count = 3;
             emitter->timer = 0.0f;
         }
     }
-    emitter->field5 = target->field222;
-    if (target->field222) {
-        func_1502EA98(&D_800CC2D0[target->field222], 0xFF, 0, 0, 0x50, 0, 0xF);
+    emitter->field5 = target->unk222;
+    if (target->unk222) {
+        func_1502EA98(&D_800CC2D0[target->unk222], 0xFF, 0, 0, 0x50, 0, 0xF);
     }
-    if (target->field1D4 != 0 && emitter->count > 0) {
+    if (target->jointMatrices != 0 && emitter->count > 0) {
         emitter->timer += 0.148f * D_800BE9A4;
         if (emitter->timer > 1.0f) {
             do {
                 packet.owner = target;
-                packet.type = target->field3B;
+                packet.type = target->unique_id;
                 packet.field8 = 0.0f;
                 packet.fieldC = func_150ADA68() * 6.0f + 13.0f;
                 packet.field10 = 58.14f;
@@ -204,7 +194,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                     srcs[1] = &D_800A195C.x;
                     dsts[0] = &spawn.position1C.x;
                     dsts[1] = &dir.x;
-                    func_15145EA4(srcs, dsts, target->field1D4 + 0x3C0, 2);
+                    func_15145EA4(srcs, dsts, (s32)target->jointMatrices + 0x3C0, 2);
                     dir.x -= spawn.position1C.x;
                     dir.y -= spawn.position1C.y;
                     dir.z -= spawn.position1C.z;
@@ -240,7 +230,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                     result = func_1513D2F0((s32)&spawn, (s32)&D_800A4AA0, 0x26, 0, 0, 0x25, 0, 0, 0, 0x34,
                         arg0->fieldC, arg0->field1);
                     if (result != NULL) {
-                        func_10022EC0(result + 0x110, &packet, 0x34);
+                        func_10022EC0(result + 1, &packet, 0x34);
                     }
                 }
                 emitter->timer -= 1.0f;
@@ -261,25 +251,25 @@ void func_15143134(const f32 *, f32 *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-s32 func_150F3214(u8 *owner) {
-    u8 *link;
-    u8 *slot;
+s32 func_150F3214(BeamEffect *owner) {
+    struct127 *link;
+    Game11FF10Packet *slot;
     f32 scale;
 
-    link = *(u8 **)(owner + 0x110);
-    slot = owner + 0x110;
-    if (*(s32 *)link == 0 || slot[4] != link[0x3B] ||
-        *(s32 *)(link + 0x1D4) == 0) {
+    link = ((Game11FF10Packet *)(owner + 1))->owner;
+    slot = (Game11FF10Packet *)(owner + 1);
+    if (link->interaction_state == 0 || link->unique_id != slot->type ||
+        link->jointMatrices == 0) {
         return 0;
     }
-    func_15143134(&D_800A1950.x, (f32 *)(owner + 0x34), (s32)((u32)*(s32 *)(link + 0x1D4) + 0x3C0U));
-    scale = *(f32 *)(slot + 0x10) * sqrtf(*(f32 *)(slot + 8));
-    *(f32 *)(owner + 0x30) = scale;
-    *(f32 *)(owner + 0x2C) = scale;
-    *(s8 *)(owner + 0x5C) = (s8)(u32)(*(f32 *)(slot + 0x14) -
-        (*(f32 *)(slot + 8) * (*(f32 *)(slot + 8) * *(f32 *)(slot + 0x18))));
-    *(f32 *)(slot + 8) += D_800BE9A4;
-    if (*(f32 *)(slot + 0xC) < *(f32 *)(slot + 8)) {
+    func_15143134(&D_800A1950.x, &owner->position.x, (s32)link->jointMatrices + 0x3C0);
+    scale = slot->field10 * sqrtf(slot->field8);
+    owner->height = scale;
+    owner->width = scale;
+    owner->alpha = (s8)(u32)(slot->field14 -
+        ((slot->field18 * slot->field8) * slot->field8));
+    slot->field8 += D_800BE9A4;
+    if (slot->fieldC < slot->field8) {
         return 0;
     }
     return 1;

@@ -423,29 +423,29 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     }
     return 1;
 }
-s32 func_150B36AC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
+s32 func_150B36AC(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     f32 scale;
 
-    *(f32 *)((u8 *)arg0 + 0x3C) = *(f32 *)((u8 *)arg0 + 0x10) + arg4;
-    if (*(f32 *)((u8 *)arg0 + 0x170) < *(f32 *)((u8 *)arg0 + 0x48)) {
-        *(s32 *)((u8 *)arg0 + 0x60) &= ~7;
-        *(s32 *)((u8 *)arg0 + 0x60) &= ~8;
-        *(s32 *)((u8 *)arg0 + 0x60) &= ~0x40;
-        *(s32 *)((u8 *)arg0 + 0x60) &= ~0x20;
-        *(f32 *)((u8 *)arg0 + 0x44) = 0.0f;
-        *(f32 *)((u8 *)arg0 + 0x48) = 0.0f;
-        *(f32 *)((u8 *)arg0 + 0x4C) = 0.0f;
-        if (*(s16 *)((u8 *)arg0 + 0x64) > 0x20) {
-            *(s16 *)((u8 *)arg0 + 0x64) = 0x20;
+    arg0->position.y = arg0->unk_10 + arg4;
+    if (*(f32 *)(arg0 + 1) < arg0->velocity.y) {
+        arg0->flags &= ~7;
+        arg0->flags &= ~8;
+        arg0->flags &= ~0x40;
+        arg0->flags &= ~0x20;
+        arg0->velocity.x = 0.0f;
+        arg0->velocity.y = 0.0f;
+        arg0->velocity.z = 0.0f;
+        if (arg0->timer > 0x20) {
+            arg0->timer = 0x20;
         }
     } else {
-        scale = *(f32 *)((u8 *)arg0 + 0x14);
-        *(f32 *)((u8 *)arg0 + 0x44) *= scale;
-        *(f32 *)((u8 *)arg0 + 0x48) = -*(f32 *)((u8 *)arg0 + 0x48) * scale;
-        *(f32 *)((u8 *)arg0 + 0x4C) *= scale;
-        *(f32 *)((u8 *)arg0 + 0x50) *= scale;
-        *(f32 *)((u8 *)arg0 + 0x54) *= scale;
-        *(f32 *)((u8 *)arg0 + 0x58) *= scale;
+        scale = arg0->unk_14;
+        arg0->velocity.x *= scale;
+        arg0->velocity.y = -arg0->velocity.y * scale;
+        arg0->velocity.z *= scale;
+        arg0->rotationSpeed.x *= scale;
+        arg0->rotationSpeed.y *= scale;
+        arg0->rotationSpeed.z *= scale;
     }
     return 1;
 }

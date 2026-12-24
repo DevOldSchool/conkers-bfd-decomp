@@ -74,7 +74,7 @@ typedef struct {
     s32 unk_64;
 } Game14D110State;
 
-typedef struct {
+typedef struct Game14D110Camera {
     u8 pad0[0x34];
     s32 unk_34;
     u8 pad38[0x4C];
@@ -147,7 +147,7 @@ typedef struct {
      (kind) == 0x15 || (kind) == 0x26 || (kind) == 0x3A)
 
 void func_15048758(f32 *);
-void func_151216F8(void *);
+void func_151216F8(struct108 *);
 void func_151C9BA0(struct108 *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -203,7 +203,7 @@ void func_1511FC60(Game14D110Camera *arg0) {
             turn->unk_3C = 0.0f;
         }
     }
-    func_151216F8(arg0);
+    func_151216F8((struct108 *)arg0);
     func_15048758(&turn->angle);
     if (turn->field4C != 0) {
         turn->unk_38 = turn->unk_50;
@@ -262,7 +262,7 @@ void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
 void func_15049688(f32 *, f32, f32 *, f32, f32, f32);
 void func_1506160C(u8 *, u8, u8, u8, u8);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_151218C4(void *);
+void func_151218C4(struct108 *);
 void func_15123A54(void *);
 void func_15125594(void *);
 void func_1512E140(void *);
@@ -312,7 +312,7 @@ void func_15120158(Game14D110Camera *arg0) {
         } else {
             arg0->unk_190 = 20.0f;
             arg0->unk_198 = 0.0f;
-            func_151216F8(arg0);
+            func_151216F8((struct108 *)arg0);
         }
     }
     arg0->unk_35C = arg0->unk_354 = arg0->unk_2BC.y;
@@ -505,7 +505,7 @@ void func_15120158(Game14D110Camera *arg0) {
         } else {
             turn->unk_40 = turn->unk_3C;
         }
-        func_151218C4(arg0);
+        func_151218C4((struct108 *)arg0);
     } else if (arg0->unk_73C == 3) {
         f32 difference;
 
@@ -589,7 +589,7 @@ typedef struct {
     u8 active;
 } Game14D110Aim;
 
-typedef struct {
+typedef struct Game14D110Actor {
     u8 pad0[0x14];
     Vec3f position;
     u8 pad20[0x10];
@@ -642,94 +642,94 @@ void func_15121490(Game14D110Actor *arg0, u16 *arg1) {
     }
 }
 
-void func_151216F8(void *arg0) {
+void func_151216F8(struct108 *arg0) {
     s32 temp_v0;
 
-    temp_v0 = *(u8 *)((u8 *)arg0 + 0x23E);
+    temp_v0 = arg0->unk23E;
     if (temp_v0 != 0) {
         if (temp_v0 == 0x34) {
-            *(f32 *)((u8 *)arg0 + 0x190) = 80.0f;
-            *(f32 *)((u8 *)arg0 + 0x784) = 350.0f;
+            arg0->targetVerticalOffset = 80.0f;
+            arg0->unk_784 = 350.0f;
             return;
         }
         if ((temp_v0 == 0x3B) && ((D_800BE9F0 == 0x41) || (D_800BE9F0 == 0x3C))) {
-            *(f32 *)((u8 *)arg0 + 0x190) = -12.0f;
-            *(f32 *)((u8 *)arg0 + 0x99C) = -28.0f;
-            *(f32 *)((u8 *)arg0 + 0x784) = 106.0f;
+            arg0->targetVerticalOffset = -12.0f;
+            arg0->targetFocusSideOffset = -28.0f;
+            arg0->unk_784 = 106.0f;
             return;
         }
         if ((temp_v0 == 2) || (temp_v0 == 0xA) || (temp_v0 == 0x13)) {
-            *(f32 *)((u8 *)arg0 + 0x190) = 10.0f;
-            *(s32 *)((u8 *)arg0 + 0x84) = (s32) (*(s32 *)((u8 *)arg0 + 0x84) | 0x80);
-            *(f32 *)((u8 *)arg0 + 0x784) = 135.0f;
-            *(f32 *)((u8 *)arg0 + 0x99C) = 0.0f;
+            arg0->targetVerticalOffset = 10.0f;
+            arg0->unk84 = (arg0->unk84 | 0x80);
+            arg0->unk_784 = 135.0f;
+            arg0->targetFocusSideOffset = 0.0f;
             return;
         }
         if ((temp_v0 == 0x12) && (D_800BE9F0 == 0x3C)) {
-            *(f32 *)((u8 *)arg0 + 0x190) = 10.0f;
-            *(f32 *)((u8 *)arg0 + 0x784) = 180.0f;
-            *(f32 *)((u8 *)arg0 + 0x99C) = 0.0f;
+            arg0->targetVerticalOffset = 10.0f;
+            arg0->unk_784 = 180.0f;
+            arg0->targetFocusSideOffset = 0.0f;
             return;
         }
         if (temp_v0 == 0xF) {
-            *(f32 *)((u8 *)arg0 + 0x190) = 10.0f;
-            *(f32 *)((u8 *)arg0 + 0x784) = 480.0f;
-            *(f32 *)((u8 *)arg0 + 0x99C) = 0.0f;
+            arg0->targetVerticalOffset = 10.0f;
+            arg0->unk_784 = 480.0f;
+            arg0->targetFocusSideOffset = 0.0f;
             return;
         }
         if (temp_v0 == 0x38) {
-            *(f32 *)((u8 *)arg0 + 0x784) = 110.0f;
-            *(f32 *)((u8 *)arg0 + 0x190) = 5.0f;
-            *(f32 *)((u8 *)arg0 + 0x99C) = 0.0f;
+            arg0->unk_784 = 110.0f;
+            arg0->targetVerticalOffset = 5.0f;
+            arg0->targetFocusSideOffset = 0.0f;
             return;
         }
         if (temp_v0 == 0x15) {
-            *(f32 *)((u8 *)arg0 + 0x784) = 110.0f;
-            *(f32 *)((u8 *)arg0 + 0x190) = 25.0f;
-            *(f32 *)((u8 *)arg0 + 0x99C) = 0.0f;
+            arg0->unk_784 = 110.0f;
+            arg0->targetVerticalOffset = 25.0f;
+            arg0->targetFocusSideOffset = 0.0f;
             return;
         }
-        *(f32 *)((u8 *)arg0 + 0x190) = 5.0f;
-        *(f32 *)((u8 *)arg0 + 0x784) = 75.0f;
-        *(f32 *)((u8 *)arg0 + 0x99C) = 0.0f;
+        arg0->targetVerticalOffset = 5.0f;
+        arg0->unk_784 = 75.0f;
+        arg0->targetFocusSideOffset = 0.0f;
         return;
     }
-    *(f32 *)((u8 *)arg0 + 0x784) = 90.0f;
-    *(f32 *)((u8 *)arg0 + 0x190) = 25.0f;
-    *(f32 *)((u8 *)arg0 + 0x99C) = 0.0f;
+    arg0->unk_784 = 90.0f;
+    arg0->targetVerticalOffset = 25.0f;
+    arg0->targetFocusSideOffset = 0.0f;
 }
 void func_1506160C(u8 *, u8, u8, u8, u8);
 void func_151C9ED4(void *);
 
-void func_151218C4(void *arg0) {
-    Game14D110State *temp_v0 = (Game14D110State *)((u8 *)arg0 + 0x740);
+void func_151218C4(struct108 *arg0) {
+    Game14D110State *turn = &((Game14D110Camera *)arg0)->turn;
 
-    if (**(u16 **)((u8 *)arg0 + 0x36C) & 0x10) {
+    if (arg0->controller->button & 0x10) {
         return;
     }
-    if (*(s32 *)((u8 *)arg0 + 0x34) == 0x40) {
-        if (*(s32 *)((u8 *)arg0 + 0x6FC) == 0xF) {
-            *(f32 *)((u8 *)arg0 + 0x898) = 0.0f;
-            *(f32 *)((u8 *)arg0 + 0x89C) = 0.0f;
+    if (arg0->savedMovementMode[1] == 0x40) {
+        if (arg0->zoneSubtype == 0xF) {
+            arg0->lineFollowRate = 0.0f;
+            arg0->lineFollowResponse = 0.0f;
         }
-        *(s8 *)(*(u8 **)((u8 *)arg0 + 0x3D4) + 0x198) = 0;
-        *(s16 *)((u8 *)arg0 + 0x73C) = 0;
-        *(s16 *)((u8 *)arg0 + 0x84A) = 0x3C;
+        arg0->unk3D4->unk198 = 0;
+        arg0->unk73C = 0;
+        arg0->unk_84A = 0x3C;
     } else {
-        *(s16 *)((u8 *)arg0 + 0x84A) = 0x3C;
-        *(s16 *)((u8 *)arg0 + 0x73C) = 3;
+        arg0->unk_84A = 0x3C;
+        arg0->unk73C = 3;
     }
-    *(f32 *)((u8 *)arg0 + 0x374) = 200.0f;
-    *(f32 *)((u8 *)arg0 + 0x348) = 100.0f;
-    *(s32 *)((u8 *)arg0 + 0x134) = (s32)temp_v0->field2C;
-    temp_v0->field4C = 0;
-    *(f32 *)((u8 *)arg0 + 0x190) = 0.0f;
-    *(f32 *)((u8 *)arg0 + 0x99C) = 0.0f;
-    *(f32 *)((u8 *)arg0 + 0x198) = 0.0f;
-    func_1506160C(*(u8 **)((u8 *)arg0 + 0x3D0), 2, 0xFF, 0x20,
-                  *(u8 *)((u8 *)arg0 + 0x23D));
-    if (*(u8 *)((u8 *)arg0 + 0x84C) != 0) {
+    arg0->targetDistance = 200.0f;
+    arg0->targetHeight = 100.0f;
+    arg0->angleOffsetPreset = (s32)turn->field2C;
+    turn->field4C = 0;
+    arg0->targetVerticalOffset = 0.0f;
+    arg0->targetFocusSideOffset = 0.0f;
+    arg0->targetSideOffset = 0.0f;
+    func_1506160C((u8 *)arg0->actor, 2, 0xFF, 0x20,
+                  arg0->viewIndex);
+    if (arg0->unk_84C != 0) {
         func_151C9ED4(arg0);
-        *(u8 *)((u8 *)arg0 + 0x84C) = 0;
+        arg0->unk_84C = 0;
     }
 }
