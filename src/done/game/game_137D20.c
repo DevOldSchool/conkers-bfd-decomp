@@ -7,34 +7,34 @@
  */
 
 void func_1510A870(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    u8 *temp_v0;
+    EffectOwner *owner;
     s32 temp_v1;
 
-    temp_v0 = (u8 *)(arg0 + 1);
+    owner = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0x2D) {
         temp_v1 = arg1->subject.address;
-        if (temp_v1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = arg1->unk_04.address;
-            *(u8 *)((u8 *)temp_v0 + 4) = arg1->unk_09;
+        if ((s32)owner->actor == temp_v1) {
+            owner->actor = (struct127 *)arg1->unk_04.address;
+            owner->actorKey = arg1->unk_09;
             return;
         }
-        if (arg1->unk_04.address == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = temp_v1;
-            *(u8 *)((u8 *)temp_v0 + 4) = arg1->unk_08;
+        if ((s32)owner->actor == arg1->unk_04.address) {
+            owner->actor = (struct127 *)temp_v1;
+            owner->actorKey = arg1->unk_08;
         }
     }
 }
 void func_1510A8CC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    u8 *temp_v0;
+    EffectOwner *owner;
 
-    temp_v0 = (u8 *)(arg0 + 1);
+    owner = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0x2D) {
-        if (arg1->subject.address == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = arg1->unk_04.address;
-            *(u8 *)(temp_v0 + 4) = arg1->unk_09;
-        } else if (arg1->unk_04.address == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = arg1->subject.address;
-            *(u8 *)(temp_v0 + 4) = arg1->unk_08;
+        if ((s32)owner->actor == arg1->subject.address) {
+            owner->actor = (struct127 *)arg1->unk_04.address;
+            owner->actorKey = arg1->unk_09;
+        } else if ((s32)owner->actor == arg1->unk_04.address) {
+            owner->actor = (struct127 *)arg1->subject.address;
+            owner->actorKey = arg1->unk_08;
         }
     }
 }

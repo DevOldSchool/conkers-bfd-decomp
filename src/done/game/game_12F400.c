@@ -259,8 +259,8 @@ s32 func_1510281C(Game12F400State *arg0, s16 arg1) {
     }
     return 1;
 }
-s32 func_15102884(void *arg0, s32 arg1) {
-    if (!(*(u8 *)((u8 *)arg0 + 0xAC) & 1)) {
+s32 func_15102884(SpriteEffect *arg0, s32 arg1) {
+    if (!(((EffectOwner *)(arg0 + 1))->actorKey & 1)) {
         return 0;
     }
     return 1;

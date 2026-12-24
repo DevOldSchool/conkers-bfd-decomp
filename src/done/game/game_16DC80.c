@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_16DC80.c

@@ -7,6 +7,7 @@
 #include "game_vec.h"
 #include "game_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_F2820.c
@@ -29,11 +30,6 @@ typedef struct GameF2820State {
     f32 fieldC0;
     u8 unk_C4[4];
 } GameF2820State;
-
-typedef struct GameF2820Owner {
-    struct127 *actor;
-    u8 actorKey;            // the actor's unique_id
-} GameF2820Owner;
 
 void *func_10022EC0(void *, const void *, u32);
 
@@ -92,14 +88,14 @@ void func_150C54C0(GameF2820State *arg0) {
 /* Call context: func_1514EDF0: unique active project prototype */
 
 void func_150C5510(GameF2820State *arg0) {
-    func_1514EDF0(arg0, ((GameF2820Owner *)(arg0 + 1))->actor);
+    func_1514EDF0(arg0, ((EffectOwner *)(arg0 + 1))->actor);
     func_150C5430(arg0);
 }
 /* Call context: func_150C5450: unique active project prototype */
 /* Call context: func_1514EDF0: unique active project prototype */
 
 void func_150C553C(GameF2820State *arg0) {
-    func_1514EDF0(arg0, ((GameF2820Owner *)(arg0 + 1))->actor);
+    func_1514EDF0(arg0, ((EffectOwner *)(arg0 + 1))->actor);
     func_150C5450(arg0);
 }
 
@@ -229,7 +225,7 @@ s32 func_150C5B88(GameF2820State *arg0) {
     void **temp_v1;
 
     temp_v1 = (void **)(arg0 + 1);
-    if (((GameF2820Owner *)(arg0 + 1))->actor->interaction_state == 0) {
+    if (((EffectOwner *)(arg0 + 1))->actor->interaction_state == 0) {
         return 0;
     }
     arg0->prev[0] = *(f32 *)((u8 *)*temp_v1 + 0x14);

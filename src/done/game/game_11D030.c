@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_11D030.c
@@ -28,8 +29,14 @@ typedef struct Game11D030Motion {
     s8 field38, field39;
     u8 pad3A[2];
 } Game11D030Motion;
+/* The payload of the beam that the emitter belongs to, made by func_150EEF80. */
+typedef struct Game11D030ParentPayload {
+    u8 unk_00[0x18];
+    u8 flags;
+} Game11D030ParentPayload;
+
 typedef struct Game11D030EmitterState {
-    u8 *actor;
+    BeamEffect *parent;
     f32 accumulator;
 } Game11D030EmitterState;
 
@@ -39,16 +46,16 @@ void *func_1515C2F0(void *, void *, s32, s32, u8, s32);
 
 void func_150EFB80(TimedEffect *arg0) {
     Game11D030EmitterState *state;
-    u8 *actor;
+    BeamEffect *parent;
     Game11D030Motion *m;
     Game11D030Emission spawn;
     Game11D030Motion motion;
     state = (Game11D030EmitterState *)(arg0 + 1);
     state->accumulator += (364.0f + func_150ADA68() * 300.0f) * 0.001f;
     if (state->accumulator > 1.0f) {
-        actor = state->actor;
-        if (actor[0x128] & 1) {
-            spawn.position = *(Vec3f *)(actor + 0x40);
+        parent = state->parent;
+        if (((Game11D030ParentPayload *)(parent + 1))->flags & 1) {
+            spawn.position = parent->unk_40;
             spawn.fieldE = 5;
             spawn.field10 = 10;
             motion.kind = 4;

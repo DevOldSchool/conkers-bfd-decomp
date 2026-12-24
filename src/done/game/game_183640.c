@@ -7,6 +7,7 @@
 #include "game_view.h"
 #include "game_vec.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_183640.c
@@ -288,7 +289,7 @@ Game183640Gfx *func_151564F8(Game183640Gfx *gdl, void *arg1, s16 viewport) {
 }
 typedef struct { f32 first, second; } Game183640Pair;
 
-typedef struct {
+typedef struct Game183640CombinedRecord {
     Vec3f position;
     s16 field_0C, field_0E, field_10, field_12, field_14, field_16;
     f32 field_18, field_1C, field_20, field_24;

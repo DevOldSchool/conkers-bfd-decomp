@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_vec.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1BDC20.c

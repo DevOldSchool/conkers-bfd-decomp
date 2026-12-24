@@ -491,6 +491,18 @@ typedef struct UpdatedEffect {
     u8 unk_0D[3];
     s32 flags;              // bit 0: update
 } UpdatedEffect;
+/* How many payloads begin: the actor that the effect belongs to. */
+typedef struct EffectOwner {
+    struct struct127 *actor;
+    u8 actorKey;            // the actor's unique_id
+    u8 unk_05[3];
+} EffectOwner;
+
+/* game_16DC80.c: func_151407D0 makes it from a BeamEffect. */
+typedef struct FlareBeamEffect {
+    BeamEffect beam;
+    u8 flare[0x60];         // Game16DC80Inner of game_16DC80.c
+} FlareBeamEffect;          // size 0x170
 
 /* Type 0x28, effects/blood.c: func_1513418C(params, payload size, ...). Drips from a joint of an actor. */
 typedef struct BloodDripEffect {

@@ -41,19 +41,19 @@ f32 func_150ADA68(void);
 
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
 
-void func_150F97EC(void *arg0, u8 arg1, s32 arg2) {
+void func_150F97EC(struct127 *arg0, u8 arg1, s32 arg2) {
     s32 position[3];
     s32 matrix;
     f32 dimensions[2];
     const Vec3f *source;
     s32 *target;
 
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) == 0) {
+    if (arg0->jointMatrices == 0) {
         return;
     }
     source = &D_800A1C48;
     target = position;
-    matrix = *(s32 *)((u8 *)arg0 + 0x1D4) + (D_80088B50 << 6);
+    matrix = (s32)((f32 (*)[4][4])arg0->jointMatrices)[D_80088B50];
     func_15145EA4((s32 *)&source, (s32 *)&target, matrix, 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
@@ -73,7 +73,7 @@ void func_150FF474(void *, void *, u8, s32);
 s32 func_150FF6E0(void *, void *, void *, void *, void *, void *, s32);
 void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 
-void func_150F9950(u8 *arg0, u8 arg1, s32 arg2) {
+void func_150F9950(struct127 *arg0, u8 arg1, s32 arg2) {
     Game126BD0Workspace workspace;
     u8 *lookup;
 
@@ -84,7 +84,7 @@ void func_150F9950(u8 *arg0, u8 arg1, s32 arg2) {
                           workspace.vectors[0], arg0, (s32)lookup) != 0) {
             func_151D3F14(workspace.vectors[3], arg1, arg2);
             func_151D4408(workspace.vectors[2], workspace.vectors[1],
-                          (lookup[2] << 6) + *(s32 *)(arg0 + 0x1D4), arg0,
+                          (s32)((f32 (*)[4][4])arg0->jointMatrices)[lookup[2]], arg0,
                           1.0f, arg1, arg2);
             func_150FF474(workspace.vectors[3], workspace.vectors[4], arg1,
                           arg2);

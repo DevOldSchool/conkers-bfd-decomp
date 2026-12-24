@@ -5,13 +5,20 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_105FC0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_particle_emitter_groups.md
  */
 
-void func_150DA484(void *arg0);
+/* The payload of a trail with a sound. */
+typedef struct Game105FC0SoundPayload {
+    u8 unk_00[0x30];
+    u16 sound;
+} Game105FC0SoundPayload;
+
+void func_150DA484(struct TrailEffect *);
 void func_100111C8(s32 arg0, u16 arg1);
 void func_15145740(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4);
 
@@ -367,7 +374,7 @@ void func_1505A250(f32, f32, f32, f32 *, f32 *);
 s32 func_1505D024(void *, s32, u16, s32);
 f32 func_15144528(f32, f32, f32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void func_150DA67C(Game105FC0State *, Game105FC0Hit *, Vec3f *);
+void func_150DA67C(struct Game105FC0State *, struct Game105FC0Hit *, Vec3f *);
 
 s32 func_150D942C(Game105FC0State *arg0) {
     Game105FC0Timer *timer;
@@ -735,12 +742,12 @@ Gfx *func_150D9C7C(u8 *arg0, Gfx *arg1, s16 arg2) {
     } while (previous != *(s8 *)(arg0 + 0x2D));
     return arg1;
 }
-void func_150DA484(void *arg0) {
-    u8 *temp_v0;
+void func_150DA484(TrailEffect *arg0) {
+    Game105FC0SoundPayload *temp_v0;
     u16 temp_a1;
 
-    temp_v0 = *(u8 **)((u8 *)arg0 + 0x98);
-    temp_a1 = *(u16 *)(temp_v0 + 0x30);
+    temp_v0 = arg0->data;
+    temp_a1 = temp_v0->sound;
     if (temp_a1 != 0) {
         func_100111C8(temp_a1 & 0xFFFF, temp_a1);
     }

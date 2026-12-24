@@ -23,7 +23,7 @@ void func_1510D630(Game13AAE0ValueList *arg0) {
     count = arg0->count;
     current = arg0->values;
     if (count > 0) {
-        end = (s16 *)((count * 2) + (u8 *)arg0 + 2);
+        end = count + arg0->values;
         do {
             func_1510D694(*current);
             current++;

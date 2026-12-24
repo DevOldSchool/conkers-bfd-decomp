@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_12CCF0.c
@@ -55,7 +56,7 @@ void func_150FF840(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
 
     func_150FFCC8(arg0, &position, &direction, &third, &fourth);
     func_151D5148(arg0);
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0 && (arg0->hiddenViews & 15) != 15) {
+    if (arg0->jointMatrices != 0 && (arg0->hiddenViews & 15) != 15) {
         func_151D3F14(&position, arg3, arg4);
         motion[1] = (func_150ADA68() * 3400.0f + 4800.0f) * 0.001f;
         motion[0] = (func_150ADA68() * 220.0f + 320.0f) * 0.1f;
@@ -83,7 +84,7 @@ void func_150FF840(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
         func_150FFB6C(&end, &position, arg0, 0x31);
     }
     if (arg2 != 0) {
-        state = *(u8 **)((u8 *)arg0 + 0x31C);
+        state = (u8 *)arg0->extension;
         if (state != 0) result = state + 0xB0;
         else result = scratch;
         func_15081690(arg0, position.x, position.y, position.z,

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_12D630.c
@@ -17,7 +18,7 @@ void func_15100180(struct127 *arg0) {
     sp.sp1C = arg0->unique_id;
     func_151494E0(&sp, 0x48);
 }
-typedef struct {
+typedef struct Game12D630Actor {
     u8 pad0[0x3B];
     u8 field3B;
 } Game12D630Actor;
@@ -44,20 +45,20 @@ void func_151001B4(Game12D630Actor *arg0) {
     }
 }
 void func_15149514(s32, u8, s32, s32, s32);
-void func_15100230(void *arg0, void *arg1, u8 arg2) {
-    u8 *temp_a2;
+void func_15100230(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    EffectOwner *owner;
 
-    temp_a2 = (u8 *)arg0 + 0x28;
+    owner = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0x48) {
-        if (*(s32 *)temp_a2 == *(s32 *)arg1) {
+        if (arg1->subject.address == (s32)owner->actor) {
             goto hit;
         }
-        if (temp_a2[4] == ((u8 *)arg1)[4]) {
+        if (arg1->unk_04.key == owner->actorKey) {
         hit:
             func_1516972C(arg0);
         }
     } else {
-        func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) (temp_a2 + 4), (s32) arg0);
+        func_15149514((s32) arg1, arg2, (s32) &owner->actor, (s32) &owner->actorKey, (s32) arg0);
     }
 }
 

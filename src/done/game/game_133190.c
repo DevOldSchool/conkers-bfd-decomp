@@ -11,6 +11,17 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  */
 
+/* The payload of the effect that func_1510761C cleans up. */
+typedef struct Game133190ChildPayload {
+    u8 unk_00[8];
+    void *child;
+} Game133190ChildPayload;
+
+typedef struct Game133190HandlerPayload {
+    u8 unk_00[0x40];
+    u8 handler;             // row of D_80088C38
+} Game133190HandlerPayload;
+
 typedef struct Game133190Subobject {
     u8 pad0[8];
     s32 field_8;
@@ -482,7 +493,7 @@ Gfx *func_151067B8(Gfx *gdl, Game133190BeamInstance *arg1, s16 arg2) {
     return gdl;
 }
 void func_15106E78(struct Game133190BeamInstance *);
-void func_1510761C(void *arg0);
+void func_1510761C(struct TimedEffect *);
 
 typedef void (*Game133190Callback)(void *);
 void func_151D5E30(void *);
@@ -626,18 +637,18 @@ typedef struct Game133190Contact {
 Game133190BeamInstance *func_15105CE0(Game133190Beam *, s32, u8, s32);
 void func_15143794(s16, s16, f32, void *);
 
-void func_151072BC(u8 *arg0) {
+void func_151072BC(TimedEffect *arg0) {
     Game133190BeamChain *chain;
     Game133190Beam beam;
-    u8 *owner;
+    TimedEffect *owner;
     Vec3f direction;
     Game133190BeamConfig *config;
 
-    chain = (Game133190BeamChain *)(arg0 + 0x28);
-    if (*(s32 *)(arg0 + 0x30) == 0) {
+    chain = (Game133190BeamChain *)(arg0 + 1);
+    if (((Game133190BeamChain *)(arg0 + 1))->child == NULL) {
         if (chain->index >= chain->count - 1) {
-            *(s16 *)(arg0 + 0xE) = -1;
-            arg0[0xD] |= 1;
+            arg0->timer = -1;
+            arg0->flags |= 1;
             return;
         }
         owner = arg0;
@@ -669,7 +680,7 @@ void func_151072BC(u8 *arg0) {
         beam.color.bytes[3] = func_150ADA20() % (u32)(config->alphaRange + 1) + config->alphaBase;
         beam.mode = 1;
         beam.count = func_150ADA20() % (u32)(config->countRange + 1) + config->countBase;
-        chain->child = func_15105CE0(&beam, 4, arg0[0xC], arg0[1]);
+        chain->child = func_15105CE0(&beam, 4, arg0->unk_0C, arg0->link.group);
         if (chain->child != NULL) {
             func_10022EC0(chain->child->holder, &owner, 4U);
         }
@@ -686,8 +697,8 @@ Game133190Holder *func_15107604(Game133190BeamInstance *arg0) {
     return holder;
 }
 
-void func_1510761C(void *arg0) {
-    void **field_30 = (void **)((u8 *)arg0 + 0x30);
+void func_1510761C(TimedEffect *arg0) {
+    void **field_30 = &((Game133190ChildPayload *)(arg0 + 1))->child;
 
     if (*field_30 != 0) {
         func_1516972C((void *)*field_30);
@@ -703,11 +714,11 @@ void func_15107678(void *arg0) {
 }
 typedef void (*Game133190HandlerCallback)(void *, s32, u8);
 
-void func_151076A4(void *arg0, s32 arg1, u8 arg2) {
+void func_151076A4(TimedEffect *arg0, s32 arg1, u8 arg2) {
     u8 *handler;
 
-    handler = (u8 *)arg0 + 0x68;
-    if (D_80088C38[*(u8 *)((u8 *)arg0 + 0x68)] != 0) {
+    handler = &((Game133190HandlerPayload *)(arg0 + 1))->handler;
+    if (D_80088C38[((Game133190HandlerPayload *)(arg0 + 1))->handler] != 0) {
         D_80088C38[*handler](arg0, arg1, arg2);
     }
 }
@@ -879,9 +890,9 @@ typedef struct Game133190Attachment {
     u8 pad15[3];
 } Game133190Attachment;
 
-void func_15107F54(void *, u8, f32 *, f32 *);
+void func_15107F54(struct127 *, u8, f32 *, f32 *);
 
-Game133190BeamInstance *func_15107C1C(void *arg0, u8 arg1, f32 *arg2,
+Game133190BeamInstance *func_15107C1C(struct127 *arg0, u8 arg1, f32 *arg2,
                                s16 arg3, s16 arg4, s16 arg5, s32 arg6,
                                f32 arg7, f32 arg8, s16 arg9, s16 arg10,
                                Game133190Color *arg11, u8 arg12, s32 arg13) {
@@ -892,11 +903,11 @@ Game133190BeamInstance *func_15107C1C(void *arg0, u8 arg1, f32 *arg2,
     Vec3f direction;
     s8 enabled;
 
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) == 0) {
+    if (arg0->jointMatrices == 0) {
         return 0;
     }
     attachment.owner = arg0;
-    attachment.kind = *(u8 *)((u8 *)arg0 + 0x3B);
+    attachment.kind = arg0->unique_id;
     attachment.offset = *(Vec3f *)arg2;
     attachment.transform = arg1;
     if (arg5 == -1) {
@@ -940,7 +951,7 @@ Game133190BeamInstance *func_15107C1C(void *arg0, u8 arg1, f32 *arg2,
     }
     return result;
 }
-void func_15107F54(void *, u8, f32 *, f32 *);
+void func_15107F54(struct127 *, u8, f32 *, f32 *);
 void func_15107AE0(void *, void *, void *, void *);
 
 s32 func_15107E48(u8 *arg0, s8 *arg1) {
@@ -958,7 +969,7 @@ s32 func_15107E48(u8 *arg0, s8 *arg1) {
     }
     *arg1 = 0;
     *(Vec3f *)sp24 = *(Vec3f *)(arg0 + 0x14);
-    func_15107F54(temp_s1, *(u8 *)((u8 *)temp_v0 + 0x14), (f32 *) (temp_v0 + 8), (f32 *)(arg0 + 0x14));
+    func_15107F54((struct127 *)temp_s1, *(u8 *)((u8 *)temp_v0 + 0x14), (f32 *) (temp_v0 + 8), (f32 *)(arg0 + 0x14));
     if ((sp24[0] != *(f32 *)((u8 *)arg0 + 0x14)) || (sp24[1] != *(f32 *)((u8 *)arg0 + 0x18)) || (sp24[2] != *(f32 *)((u8 *)arg0 + 0x1C))) {
         *arg1 = 1;
         func_15107AE0((f32 *)(arg0 + 0x14), arg0 + 0x38, arg0 + 0x20, arg0 + 0x2C);
@@ -968,8 +979,8 @@ s32 func_15107E48(u8 *arg0, s8 *arg1) {
 /* Call context: func_15143134: unique active project prototype */
 void func_15143134(const f32 *, f32 *, s32);
 
-void func_15107F54(void *arg0, u8 arg1, f32 *arg2, f32 *arg3) {
-    func_15143134(arg2, arg3, *(s32 *)((u8 *)arg0 + 0x1D4) + (arg1 << 6));
+void func_15107F54(struct127 *arg0, u8 arg1, f32 *arg2, f32 *arg3) {
+    func_15143134(arg2, arg3, (s32)((f32 (*)[4][4])arg0->jointMatrices)[arg1]);
 }
 void func_15107F98(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_a2;

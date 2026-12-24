@@ -213,7 +213,7 @@ void *func_1518AADC(s32, s16, u8);
 void func_15011A78(struct127 *, u8, s32);
 void func_150BA4C0(struct127 *, u8, s32);
 void func_150E0348(struct127 *, u8, s32);
-void func_150F2230(void *, u8, s32);
+void func_150F2230(struct127 *, u8, s32);
 s32 func_150FDDA0(void *, u8, s32);
 s32 func_150FE320(void *, u8, s32);
 void func_15007718(s32);
@@ -237,7 +237,7 @@ void func_150E2EA4(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u1
 struct Game11D830Inner *func_150F0380(struct Game11D830Object *);
 void func_150FE49C(void *, u8, s32, Vec3f *, Vec3f *);
 void func_151036B4(Vec3i *, u8, s32);
-struct Game133190BeamInstance *func_15107C1C(void *, u8, f32 *, s16, s16, s16, s32, f32, f32, s16, s16, struct Game133190Color *, u8, s32);
+struct Game133190BeamInstance *func_15107C1C(struct127 *, u8, f32 *, s16, s16, s16, s32, f32, f32, s16, s16, struct Game133190Color *, u8, s32);
 void func_1511F31C(PlacedObject *);
 void func_15121C80(struct Game14F130Camera *, f32);
 void func_1512868C(struct108 *);

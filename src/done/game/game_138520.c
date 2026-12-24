@@ -67,13 +67,13 @@ void func_1510B128(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
 void func_1510B128(s32, f32, f32, f32, f32);
 
 void func_1510B32C(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    void *temp_v0;
+    f32 *temp_v0;
 
     func_1510B128(arg0, arg1, arg2, arg3, 0.0f);
-    temp_v0 = (void *)((u8 *)D_800D9AC0 + (arg0 * 0xC));
-    *(f32 *)((u8 *)temp_v0 + 0) = arg3;
-    *(f32 *)((u8 *)temp_v0 + 4) = arg1;
-    *(f32 *)((u8 *)temp_v0 + 8) = arg2;
+    temp_v0 = ((f32 (*)[3])D_800D9AC0)[arg0];
+    temp_v0[0] = arg3;
+    temp_v0[1] = arg1;
+    temp_v0[2] = arg2;
     D_800D9AF0 = 1;
 }
 void func_1510B3B0(void) {
@@ -90,7 +90,7 @@ void func_1510B3B0(void) {
 void func_1510B5F8(s32, void *, f32, f32, f32, f32, f32);
 
 void func_1510B458(s32 arg0, f32 arg1, f32 arg2) {
-    u8 *temp_v0;
+    f32 *temp_v0;
 
     if (arg1 == 0.0f) {
         arg1 = D_800D9B20;
@@ -100,9 +100,9 @@ void func_1510B458(s32 arg0, f32 arg1, f32 arg2) {
     }
     func_1510B5F8(arg0, &D_800BE628[arg0].normalization, D_800BE628[arg0].value_y,
         D_800BE628[arg0].value_x, arg1, arg2, D_800BE628[arg0].field84);
-    temp_v0 = (u8 *)D_800D9AF8 + arg0 * 8;
-    *(f32 *)(temp_v0 + 0) = arg1;
-    *(f32 *)(temp_v0 + 4) = arg2;
+    temp_v0 = ((f32 (*)[2])D_800D9AF8)[arg0];
+    temp_v0[0] = arg1;
+    temp_v0[1] = arg2;
     D_800D9B18 = 1;
 }
 void func_1510B51C(void) {

@@ -35,7 +35,7 @@ typedef struct {
     f32 f8, fC, f10, f14, f18;
 } Game103BE0LinkB;
 
-typedef struct {
+typedef struct Game103BE0Owner {
     u8 unk_00[0x3B];
     u8 unk_3B;
 } Game103BE0Owner;
@@ -176,12 +176,12 @@ void func_150D6C98(void *arg0, void *arg1) {
 void func_15131958(void *, f32);
 
 s32 func_150D6CC4(SpriteEffect *arg0, s32 arg1) {
-    u8 *state;
-    u8 *object;
+    Game103BE0LinkA *state;
+    struct127 *object;
 
-    state = (u8 *)(arg0 + 1);
-    object = *(u8 **)state;
-    if (*(s32 *)object == 0 || state[4] != object[0x3B]) {
+    state = (Game103BE0LinkA *)(arg0 + 1);
+    object = state->owner;
+    if (object->interaction_state == 0 || object->unique_id != state->id) {
         return 0;
     }
     func_150D6C98(object, &arg0->position);
@@ -192,7 +192,7 @@ s32 func_150D6CC4(SpriteEffect *arg0, s32 arg1) {
         f32 changeZ;
 
         arg0->velocity.y += arg0->gravity * D_800BE9A4;
-        func_15131958(&arg0->velocity, *(f32 *)(state + 8));
+        func_15131958(&arg0->velocity, state->value);
         changeX = (arg0->velocity.x - previous.x) * D_800BE9A8;
         changeY = (arg0->velocity.y - previous.y) * D_800BE9A8;
         changeZ = (arg0->velocity.z - previous.z) * D_800BE9A8;

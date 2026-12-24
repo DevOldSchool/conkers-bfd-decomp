@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_177B50.c
@@ -537,15 +538,15 @@ s32 func_1514B87C(BeamEffect *arg0) {
     arg0->height = (arg0->height + temp_fv0);
     return 1;
 }
-s32 func_1514B8B0(void *arg0) {
+s32 func_1514B8B0(BeamEffect *arg0) {
     s16 temp_v0;
     s32 temp_v1;
 
-    temp_v0 = *(s16 *)((u8 *)arg0 + 0x1C);
+    temp_v0 = arg0->timer;
     if (temp_v0 < 0x10) {
         temp_v1 = temp_v0 * 0x10;
-        if (temp_v1 < (s32) *(u8 *)((u8 *)arg0 + 0x5C)) {
-            *(u8 *)((u8 *)arg0 + 0x5C) = (u8) temp_v1;
+        if (temp_v1 < (s32)arg0->alpha) {
+            arg0->alpha = (u8) temp_v1;
         }
     }
     return 1;

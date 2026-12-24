@@ -60,9 +60,9 @@ typedef struct Game11C2B0Actor {
     u8 group;
 } Game11C2B0Actor;
 
-void *func_150EEF80(Game11C2B0Actor *, u8, u8, s32);
+void *func_150EEF80(struct Game11C2B0Actor *, u8, u8, s32);
 
-void func_150EEE00(void *arg0, u8 arg1) {
+void func_150EEE00(struct127 *arg0, u8 arg1) {
     typedef struct { u8 beforeFlags[0x94]; s32 flags; } ActorFlags;
     struct {
         s32 position[3];
@@ -71,10 +71,10 @@ void func_150EEE00(void *arg0, u8 arg1) {
     } work;
 
     if (!(D_800A163C[arg1] & ((ActorFlags *)arg0)->flags)) {
-        func_150EEF80(arg0, arg1, 0xFF, 1);
-        if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0) {
+        func_150EEF80((Game11C2B0Actor *)arg0, arg1, 0xFF, 1);
+        if (arg0->jointMatrices != 0) {
             func_15143134(&D_800A15F0[arg1].x, work.transformed,
-                           (u32)*(s32 *)((u8 *)arg0 + 0x1D4) + (D_800A1638[arg1] << 6));
+                           (u32)arg0->jointMatrices + (D_800A1638[arg1] << 6));
             work.descriptor.flags = 3;
             work.descriptor.updateCallback = -1;
             work.descriptor.timer = (func_150ADA20() % 3U) + 4;

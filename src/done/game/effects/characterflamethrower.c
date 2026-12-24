@@ -230,7 +230,7 @@ typedef struct CharacterFlamethrowerLocal {
 
 void func_15147D64(void *arg0, u8 arg1, CharacterFlamethrowerActor *arg2);
 
-void func_1519C258(CharacterFlamethrowerContext *arg0);
+void func_1519C258(struct CharacterFlamethrowerContext *);
 
 typedef struct CharacterFlamethrowerListNode {
     struct CharacterFlamethrowerListNode *next;
@@ -661,74 +661,6 @@ void func_15196318(CharacterFlamethrowerControl *arg0, s32 arg1, s32 arg2) {
         arg0->unk13 = arg2;
     }
 }
-void func_15196330(void *arg0) {
-    void *temp_v0;
-    s8 temp_v1;
-    s8 temp_v1_2;
-
-    temp_v0 = *(void **)((u8 *)arg0 + 0x98);
-    temp_v1 = *(s8 *)((u8 *)temp_v0 + 0x65);
-    if (temp_v1 != -1) {
-        D_8008F898[temp_v1](arg0);
-    }
-    temp_v1_2 = *(s8 *)((u8 *)temp_v0 + 0x62);
-    if (temp_v1_2 != -1) {
-        D_8008F88C[temp_v1_2](arg0);
-    }
-    func_151478F4(arg0);
-}
-void func_151963B4(void *arg0) {
-    void *temp_v0;
-    s8 temp_v1;
-    s8 temp_v1_2;
-
-    temp_v0 = *(void **)((u8 *)arg0 + 0x98);
-    temp_v1 = *(s8 *)((u8 *)temp_v0 + 0x65);
-    if (temp_v1 != -1) {
-        D_8008F898[temp_v1](arg0);
-    }
-    temp_v1_2 = *(s8 *)((u8 *)temp_v0 + 0x62);
-    if (temp_v1_2 != -1) {
-        D_8008F88C[temp_v1_2](arg0);
-    }
-    func_15147928(arg0);
-}
-typedef struct CharacterFlamethrowerJetTemplate {
-    s16 unk0;
-    f32 unk4;
-    f32 unk8;
-    u8 unkC;
-    s32 unk10;
-    u8 unk14;
-    Vec3f unk18;
-    Vec3f unk24;
-    s8 unk30;
-    u8 unk31;
-    u8 unk32;
-    u8 unk33;
-    f32 unk34;
-    f32 unk38;
-    s8 unk3C;
-    s8 unk3D;
-    s8 unk3E;
-    s8 unk3F;
-    s8 unk40;
-    s8 unk41;
-    s8 unk42;
-    u16 unk44;
-    u8 unk46;
-    u8 unk47;
-    f32 unk48;
-    u8 unk4C;
-    f32 unk50;
-    u8 unk54;
-    f32 unk58;
-    u8 unk5C;
-    u8 unk5D;
-    u8 unk5E;
-    u8 unk5F;
-} CharacterFlamethrowerJetTemplate;
-
 typedef struct CharacterFlamethrowerJet {
     CharacterFlamethrowerIdentity *owner;
     u8 unk4;
@@ -775,6 +707,74 @@ typedef struct CharacterFlamethrowerJet {
     u8 unk8E;
     u8 unk8F;
 } CharacterFlamethrowerJet;
+
+void func_15196330(TrailEffect *arg0) {
+    CharacterFlamethrowerJet *temp_v0;
+    s8 temp_v1;
+    s8 temp_v1_2;
+
+    temp_v0 = arg0->data;
+    temp_v1 = temp_v0->unk65;
+    if (temp_v1 != -1) {
+        D_8008F898[temp_v1](arg0);
+    }
+    temp_v1_2 = temp_v0->unk62;
+    if (temp_v1_2 != -1) {
+        D_8008F88C[temp_v1_2](arg0);
+    }
+    func_151478F4(arg0);
+}
+void func_151963B4(TrailEffect *arg0) {
+    CharacterFlamethrowerJet *temp_v0;
+    s8 temp_v1;
+    s8 temp_v1_2;
+
+    temp_v0 = arg0->data;
+    temp_v1 = temp_v0->unk65;
+    if (temp_v1 != -1) {
+        D_8008F898[temp_v1](arg0);
+    }
+    temp_v1_2 = temp_v0->unk62;
+    if (temp_v1_2 != -1) {
+        D_8008F88C[temp_v1_2](arg0);
+    }
+    func_15147928(arg0);
+}
+typedef struct CharacterFlamethrowerJetTemplate {
+    s16 unk0;
+    f32 unk4;
+    f32 unk8;
+    u8 unkC;
+    s32 unk10;
+    u8 unk14;
+    Vec3f unk18;
+    Vec3f unk24;
+    s8 unk30;
+    u8 unk31;
+    u8 unk32;
+    u8 unk33;
+    f32 unk34;
+    f32 unk38;
+    s8 unk3C;
+    s8 unk3D;
+    s8 unk3E;
+    s8 unk3F;
+    s8 unk40;
+    s8 unk41;
+    s8 unk42;
+    u16 unk44;
+    u8 unk46;
+    u8 unk47;
+    f32 unk48;
+    u8 unk4C;
+    f32 unk50;
+    u8 unk54;
+    f32 unk58;
+    u8 unk5C;
+    u8 unk5D;
+    u8 unk5E;
+    u8 unk5F;
+} CharacterFlamethrowerJetTemplate;
 
 typedef struct CharacterFlamethrowerJetSpawn {
     f32 position[3];
@@ -986,7 +986,7 @@ typedef struct CharacterFlamethrowerRibbonNode {
 #define CHARACTER_FLAMETHROWER_NEXT_POINT(index, capacity) (index)++; if ((index) == (capacity)) (index) = 0
 #define CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, capacity) (index)--; if ((index) < 0) (index) = (capacity) - 1
 
-void func_15198110(CharacterFlamethrowerActor *, s32);
+void func_15198110(struct CharacterFlamethrowerActor *, s32);
 extern void (*D_8008F894[])(CharacterFlamethrowerActor *);
 extern void (*D_8008F89C[])(CharacterFlamethrowerActor *);
 extern s32 (*D_8008F880[])(CharacterFlamethrowerActor *);
@@ -1070,8 +1070,8 @@ s32 func_15196748(CharacterFlamethrowerActor *arg0) {
     }
     return 1;
 }
-void func_15198D88(CharacterFlamethrowerActor *arg0, Vec3f *arg1);
-void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1);
+void func_15198D88(struct CharacterFlamethrowerActor *, Vec3f *);
+void func_151990AC(struct CharacterFlamethrowerActor *, Vec3f *);
 
 s32 func_15196B4C(CharacterFlamethrowerActor *arg0, s32 arg1) {
     CharacterFlamethrowerJet *state;
@@ -1569,7 +1569,7 @@ typedef union CharacterFlamethrowerEvent {
     } replaced;
 } CharacterFlamethrowerEvent;
 
-void func_151993B4(CharacterFlamethrowerActor *);
+void func_151993B4(struct CharacterFlamethrowerActor *);
 
 void func_15198054(CharacterFlamethrowerActor *actor, CharacterFlamethrowerEvent *event, u8 kind) {
     s32 key;
@@ -2243,7 +2243,7 @@ typedef struct {
 } CharacterFlamethrowerSeed;
 typedef struct { s32 words[17]; } CharacterFlamethrowerRecord44;
 typedef struct { s32 words[15]; } CharacterFlamethrowerRecord3C;
-typedef struct {
+typedef struct CharacterFlamethrowerSetup {
     s32 kind;
     CharacterFlamethrowerSeed seed;
     u8 red, green, blue, alpha, flags;

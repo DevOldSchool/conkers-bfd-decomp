@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_124260.c
@@ -224,20 +225,20 @@ void func_150F706C(Game124260Root *arg0) {
 }
 void func_15149514(s32, u8, s32, s32, s32);
 
-void func_150F7310(void *arg0, void *arg1, u8 arg2) {
-    u8 *temp_a2;
+void func_150F7310(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    EffectOwner *owner;
 
-    temp_a2 = (u8 *)arg0 + 0x28;
+    owner = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0x3E) {
-        if (*(s32 *)temp_a2 == *(s32 *)arg1) {
+        if (arg1->subject.address == (s32)owner->actor) {
             goto hit;
         }
-        if (temp_a2[4] == ((u8 *)arg1)[4]) {
+        if (arg1->unk_04.key == owner->actorKey) {
         hit:
             func_1516972C(arg0);
         }
     } else {
-        func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) (temp_a2 + 4), (s32) arg0);
+        func_15149514((s32) arg1, arg2, (s32) &owner->actor, (s32) &owner->actorKey, (s32) arg0);
     }
 }
 /* Call context: func_1514EDF0: unique active project prototype */

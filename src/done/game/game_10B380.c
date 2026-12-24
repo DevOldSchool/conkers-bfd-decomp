@@ -36,8 +36,8 @@ void func_150DDED0(void *arg0) {
 }
 extern void *func_150DBD70(u8, void *);
 
-void func_150DDF88(void *arg0) {
-    func_150DBD70(*(u8 *)((u8 *)arg0 + 0x28), arg0);
+void func_150DDF88(TimedEffect *arg0) {
+    func_150DBD70(*(u8 *)(arg0 + 1), arg0);
 }
 f32 func_150ADA68();
 
