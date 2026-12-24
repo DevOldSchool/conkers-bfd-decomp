@@ -5,9 +5,9 @@
   "base_commit": "f8d461e6",
   "bytes": 131325,
   "labels": {
-    "explained and rebuildable": 128529,
+    "explained and rebuildable": 129265,
     "explained but blocked": 1757,
-    "read by no code we can find": 1011,
+    "read by no code we can find": 275,
     "unknown": 28
   },
   "ruling_2026_12_23": {
@@ -86,6 +86,34 @@
     "regrouped": "flat groups were split by resource: the approved flats moved to the two flat-ruling-2026-12-24 groups; bank02-unrouted now holds clip 83/18 only and clip 82/0 is bank02-clip-82-0. The run-time read record of 2026-12-23 uses the group names as they were then.",
     "status": "implemented, one commit per item or small group; each independently reviewed (all accepted, fixes committed); validated at 348c6271",
     "validation": {"commit": "348c6271", "date": "2026-12-24", "asset_build": "pass", "build": "pass", "game_build": "pass", "tests": {"run": 4144, "skipped": 44, "failed": 0}, "objdiff_report": {"data_matched": 65042660, "data_total": 65120512, "data_matched_before": 65017814, "data_matched_change": 24846, "code_matched": 2246000, "code_total": 2246388, "functions_matched": 5912, "functions_total": 5919, "baseline": "report of main abb0ed44", "units_lower": 0, "units_changed": 159, "units_added": 44, "units_removed": 4}, "left_unreconstructed": {"flat": 1820, "bank02": 736, "bank0C": 240, "total": 2796}, "rules": {"bytes_matched_functions": 5415, "matched_under_the_rules": 4214, "match_pending": 1201}}
+  },
+  "ruling_2026_12_24_second": {
+    "bytes": 736,
+    "items": ["bank02-unrouted"],
+    "answer": "count animation clip 83/18; leave everything else out",
+    "conditions": [
+      "the source does not state the separate-decode flag (0x10 of header byte 7) as true or false; its value is the string unknown",
+      "the width rule is inferred: five bits for this clip only; the game reads four bits and would misread the clip",
+      "measured (16 bits at bits 21..36 of each frame) is kept apart from inferred (one field, and that it is travel)",
+      "the travel value of frame 6 is 0 as stored, unexplained",
+      "no route reaches the clip and no game code parses this layout",
+      "the form is pinned to entry 83 pair 18; root Z widths stay 0..15 for every other clip"
+    ],
+    "left_unreconstructed": 2060,
+    "left": {
+      "flat-format": "1692 (466): I4 or IA4, no stored byte depends on it, IA4 inferred from neighbours only; 1759 (240): I4 and IA4 give different pictures, not decidable",
+      "flat-blank": "1586 (59): every width 1..16 and 256x1 reads cleanly, not decidable; 3811 (53): best layout is a four-level 32x16 chain whose level 1 does not agree with level 0; 2687 (915): 128 unexplained bytes that no source form avoids storing; 2647 (24): three stray values, no format measurable",
+      "flat-unknown": "3312 (28): 4x32, 8x16 and 128x1 fit equally",
+      "flat-placeholder": "1035, 1036, 1208, 3062, 4018 (35): a source would record the container only; not accepted",
+      "bank0C-child7": "240: no archive loader call can ask for child 7; the layout would be guessed from the values"
+    },
+    "corrections": [
+      "bank02-unrouted: 'its place is chosen by fit' holds for the smoothness test only; the starting pose fixes place and width",
+      "bank0C-child7: the two loader call sites that were open are closed; the literal-children statement holds for all 61 path-loader call sites",
+      "flat-blank 2687: bytes 0..1023 are a recoloured copy of credited flats 2684, 2685 and 2777; only the sizes of the lower levels fit a chain"
+    ],
+    "status": "implemented; read by a second agent that was asked to refute it (not refuted, fixes committed); asset build and tests pass at d22b1dc1 (547f5a32 before the move onto main 7b159f05); native report totals open",
+    "validation": {"commit": "d22b1dc1", "commit_before_rebase": "547f5a32", "date": "2026-12-24", "asset_build": "pass", "animation_clip_bytes_verified": 268232, "tests": {"animation_container": 75, "changed_files_host_with_rom": 30, "changed_files_host_without_rom": {"run": 19, "skipped": 11}}, "objdiff_report": "not completed: one run at the first commit was stopped during preparation when free disk fell below 4 GB", "prepared_units_of_that_run": {"remainder_units": {"flat": 1820, "bank0C": 240}, "animation_clip_objects_base_equals_target": {"00D3CBA0": 52624, "00E86CF8": 44392, "00EEC120": 171216}}, "expected_data_matched_change": 736}
   },
   "followup_2026_12_23": {
     "base_commit": "5ab84c3b",
@@ -211,7 +239,7 @@
     "bank17-marker": {"unit": "bank17", "label": "explained and rebuildable", "what": "25 marker lists in the external sound bank", "reason": "typed {position, unknown_42, flag} records; the credited +0x14 word gives each start and the credited sound-pointer size byte each end, 25 of 25; no reader of the contents is known", "bytes": 656, "ranges": [[43879744, 43879768], [43879984, 43880008], [43880336, 43880360], [43880800, 43880824], [43881040, 43881064], [43881168, 43881192], [43881520, 43881544], [43881648, 43881672], [43881776, 43881800], [43882016, 43882040], [43882480, 43882504], [43882608, 43882632], [43883520, 43883568], [43883672, 43883712], [43884712, 43884736], [43885624, 43885648], [43886536, 43886560], [43888120, 43888144], [43888472, 43888496], [43888600, 43888624], [43888728, 43888752], [43890984, 43891008], [43912504, 43912544], [43915224, 43915248], [43915352, 43915376]], "ruling": "2026-12-24", "ruling_group": 1},
     "bank18": {"unit": "bank18", "label": "explained and rebuildable", "what": "232 ten-byte morph records", "reason": "rebuilt from typed vertices; bytes 6-9 are the named field unconsumed_color", "bytes": 785, "ranges": [[66593144, 66593929]], "ruling": "2026-12-23"},
     "bank02-clip-82-0": {"unit": "bank02", "label": "explained and rebuildable", "what": "clip 82/0, 75 frames behind an eight-byte header", "reason": "typed clip with a header variant pinned to this clip; nothing plays it and func_150A8A18 would misread it, so the layout is derived from the data", "bytes": 1344, "ranges": [[13880448, 13881792]], "ruling": "2026-12-24", "ruling_group": 3},
-    "bank02-unrouted": {"unit": "bank02", "label": "read by no code we can find", "what": "clip 83/18", "reason": "no route names it; the channels need 471 bits per frame against a 61-byte stride, so 16 bits and one spare bit per frame are unexplained; not approved on 2026-12-24", "bytes": 736, "ranges": [[13905288, 13906024]]},
+    "bank02-unrouted": {"unit": "bank02", "label": "explained and rebuildable", "what": "clip 83/18, 8 frames with a 16-bit field after root Y", "reason": "typed clip with the header variant five_bit_root_z_width pinned to this clip; frame 0 equals frame 0 of the credited clips 83/2 and 83/6 in the 55 rotation channels that move in this clip and in root X and Y (measured); one root Z field, its place in frames 1..7 and a five-bit width are inferred; the separate-decode flag is named unknown; no route selects the clip and func_150A8A18 would misread it", "bytes": 736, "ranges": [[13905288, 13906024]], "ruling": "2026-12-24 (second)"},
     "flat-ruling-2026-12-24-group-1": {"unit": "flat", "label": "explained and rebuildable", "what": "six accented-letter glyphs, one descriptor-proven strip and six pictures with a decided format", "reason": "rebuilt from PNG sources; each row names the landed gate it misses and its own basis", "bytes": 4091, "ranges": [[1720579, 1720676], [1720676, 1720772], [1720772, 1720872], [1720872, 1720970], [1720970, 1721064], [2006317, 2006405], [5998799, 5998899], [8447921, 8448362], [2211647, 2213166], [7259025, 7259657], [7893134, 7893423], [7821095, 7821581], [6678314, 6678365]], "resources": [2, 3, 4, 5, 6, 184, 2873, 4679, 304, 3775, 4245, 4179, 3352], "ruling": "2026-12-24", "ruling_group": 1, "source_forms": {"2": "I8 8x15 PNG, capital A with grave; odd rows exchange the 16-bit halves of each 32-bit word", "3": "I8 8x15 PNG, capital A with acute; same row rule", "4": "I8 8x15 PNG, capital A with circumflex; same row rule", "5": "I8 8x15 PNG, capital A with tilde; same row rule", "6": "I8 8x15 PNG, capital A with dieresis; same row rule", "184": "I8 8x11 PNG, capital C with cedilla; same row rule; GNU gzip 1.12 level 9", "2873": "I4 256x1 PNG; descriptor 80091100 samples the same bytes as I8 128x1 and uploads past the payload", "4679": "CI8 32x16 indexed PNG; image-review row", "304": "RGBA32 32x32 PNG, colour kept under low alpha; image-review row after missing two numeric gates", "3775": "I4 64x128 PNG; descriptor 80091858 declares and uploads only the first 64 rows, the lower half has no known reader", "4245": "I4 128x64 PNG; no consumer claimed; GNU gzip 1.12 level 9", "4179": "I8 64x64 PNG; meets the landed row-pitch rules", "3352": "CI4 16x16 indexed PNG with its palette; image-review row; GNU gzip 1.12 level 9"}},
     "flat-ruling-2026-12-24-group-2": {"unit": "flat", "label": "explained and rebuildable", "what": "four pictures admitted on a basis new to the texture rules, each pinned to its ID", "reason": "rebuilt from PNG sources: near-twin geometry (1706, 2951), nibble order and rim test (3580), authored RGBA16 levels (890)", "bytes": 1716, "ranges": [[4303871, 4304509], [6060677, 6060983], [7016848, 7017194], [3210600, 3211026]], "resources": [1706, 2951, 3580, 890], "ruling": "2026-12-24", "ruling_group": 2, "source_forms": {"1706": "three CI8 indexed PNGs (32x16, 16x8, 8x4) with one palette, authored levels; geometry from near-twin 1707", "2951": "CI8 16x32 indexed PNG; geometry from near-twin 3064", "3580": "I4 64x64 PNG; basis: nibble order and the rim test, not the landed nibble check", "890": "five RGBA16 PNGs (32 to 2 wide) as authored levels plus 16 zero alignment bytes; GNU gzip 1.12 level 9"}}
   }

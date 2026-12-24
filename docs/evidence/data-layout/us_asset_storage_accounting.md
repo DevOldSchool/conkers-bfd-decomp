@@ -38,7 +38,8 @@ ELF target using the ordinary binary linker wrapper. Its allocated data must
 match those original bytes exactly. The coverage proof records every physical
 span; concatenation does not claim contiguous storage or original object ownership.
 These remainder units (33 when this accounting landed; 3 since the ruling of
-2026-12-24: flat, bank02 and bank0C) have no base object and are explicitly incomplete.
+2026-12-24: flat, bank02 and bank0C; 2 since the second ruling of that day, which
+completed bank02) have no base object and are explicitly incomplete.
 Native objdiff measures their bytes; the generator never patches native totals.
 Validation rejects any credit, candidate or completion for these remainder units.
 
