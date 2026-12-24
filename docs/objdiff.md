@@ -407,6 +407,20 @@ comparison shows the difference. Of the 13 main units with data only
 (`init_1050`, `init_34E0`, `init_49E0`, `init_8F90`) keep the padded reach they
 need. GAME and debugger copies pass no declarations and are unchanged.
 
+Four main SDK members get the same copy for another reason: the SDK source
+defines some of their data `static`, so the archive member has no symbol for
+it, while the reference names every object, and objdiff then matched none of
+the section although the bytes were equal. `canonical_main_sdk_candidates`
+names those objects on a copy of the archive member, from the member's own
+instructions and pointer words, for the listed members only: `sinf.o` (five
+constants, 80 bytes), `xlitob.o` (two digit strings, 48), `n_drvrNew.o`
+(`NULL_PARAMS`, 48) and `vi.o` (the two halves of `vi[2]`, 112). Names that
+the SDK literal step gave keep their sizes. The copy is checked against the
+ROM at its placement, so another value in an object or in a pointer word
+fails. `vi.o`'s two pointer words are spelled `.data + offset` in the member;
+they match the reference only with the respelling of section-relative
+pointer words that `claude/game-data-files` adds to the same copy code.
+
 Completed main sources (`src/done/main/`) get the same copy of their actual
 build object for their switch tables and statics. Their reviewed ranges lie in
 the main image, which is the ROM itself, so that copy must reproduce the
