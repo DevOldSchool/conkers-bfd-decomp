@@ -481,7 +481,7 @@ void func_15063FA0(struct127 *arg0, s32 arg1) {
         magnitude = 500.0f;
         break;
     }
-    radians = ((Game90840AimState *)arg0->extension)->heading * D_80099790;
+    radians = ((Game90840AimState *)arg0->extension)->heading * 0.017453292f;
     horizontalOffset[0] = func_15047D60(radians) * radius;
     horizontalOffset[1] = func_15047C00(radians) * radius;
     position.x = horizontalOffset[0] + ((Game90840AimState *)arg0->extension)->position.x;
@@ -494,11 +494,11 @@ void func_15063FA0(struct127 *arg0, s32 arg1) {
         deltaX = ((Game90840AimState *)arg0->extension)->target.x - position.x;
         deltaY = ((Game90840AimState *)arg0->extension)->target.y - position.y;
         deltaZ = ((Game90840AimState *)arg0->extension)->target.z - position.z;
-        pitch = func_150484A0(deltaY, sqrtf(deltaX * deltaX + deltaZ * deltaZ)) * D_80099794;
-        heading = func_150484A0(deltaX, deltaZ) * D_80099798;
+        pitch = func_150484A0(deltaY, sqrtf(deltaX * deltaX + deltaZ * deltaZ)) * 57.295776f;
+        heading = func_150484A0(deltaX, deltaZ) * 57.295776f;
     }
 
-    func_1505A184((u16)(s16)(pitch * D_8009979C), magnitude, 0.0f,
+    func_1505A184((u16)(s16)(pitch * 182.04445f), magnitude, 0.0f,
                   &horizontal, &verticalVelocity, &unusedDirection);
     verticalVelocity = -verticalVelocity;
     func_1506C460(heading, horizontal, verticalVelocity, 0.0f, 100, arg1,

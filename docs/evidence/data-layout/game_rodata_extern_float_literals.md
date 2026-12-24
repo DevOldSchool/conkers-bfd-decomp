@@ -329,3 +329,8 @@ and `0x800A3554` (both `0.017453292f`) stay extern reads of `func_15125A6C`: wit
 statements the frame grows by eight bytes; with the products written in the calls and no angle locals the saved
 products stand four bytes too low; without the `mode` local as well, or with the test written as a one-case switch,
 the frame is the ROM's but the mode byte is loaded into `$t6` where the ROM uses `$v0`.
+
+`game_90840` (split layout, reads tables): on 2026-12-24 its four extern floats `0x80099790`-`0x8009979C` became
+literals of `func_15063FA0` without a change to the function's code, and with them the unit's `.rodata` is one whole
+placement at `0x800996A0` (0x364 bytes) and needs no split layout
+([record](game_rodata_literal_sub_pools.md#placements)).
