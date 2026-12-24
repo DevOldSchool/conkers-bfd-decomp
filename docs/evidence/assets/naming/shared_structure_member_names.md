@@ -348,16 +348,16 @@ original source.
 | Old | New | Meaning | Evidence |
 |---|---|---|---|
 | `unk0` | `movementModeIndex` | number of the bit set in movementMode | func_15125394 camera_camera.c:946-961 counts up to the set bit of unk2C |
-| `unk2` | `savedMovementModeIndex` | one per save slot | func_15123934 camera_camera.c:384-389 stores, func_151239CC camera_camera.c:400-404 restores |
+| `unk2` | `savedMovementModeIndex` | one per save slot | func_15123934 camera_camera.c:387-394 stores, func_151239CC camera_camera.c:405-412 restores |
 | `unk2C` | `movementMode` | one bit; selects the function that moves the camera | func_15128540 camera_camera.c:2092-2112 and func_151283B8 pick the mover from the bit; func_1512C490 game_159940.c:186-193, 226-237 picks what is drawn |
-| `unk30` | `savedMovementMode` | one per save slot | func_15123934 camera_camera.c:384-389 stores, func_151239CC camera_camera.c:400-404 restores |
+| `unk30` | `savedMovementMode` | one per save slot | func_15123934 camera_camera.c:387-394 stores, func_151239CC camera_camera.c:405-412 restores |
 | `unk134` | `angleOffsetPreset` | row of D_800894F0, the settings for pitchOffset and yawOffset | func_151287E0 game_155C90.c:64-77 (`setting`); game_14D110.c:512-513 |
-| `unk138` | `savedAngleOffsetPreset` | one per save slot | func_15123934 camera_camera.c:384-389 stores, func_151239CC camera_camera.c:400-404 restores |
+| `unk138` | `savedAngleOffsetPreset` | one per save slot | func_15123934 camera_camera.c:387-394 stores, func_151239CC camera_camera.c:405-412 restores |
 | `unk1B4` | `distancePreset` | row of D_800A34B0: targetDistance and defaultHeight; button 0x8 goes down to the next allowed one and from the lowest back to 3, but does nothing at 1 | func_15124B18 camera_camera.c:776-778; camera_camera.c:289-298; game_157840.c:501 (scan size per preset). Check: camera_camera.c:287-297: no change when it is 1; with allowedPresets 0xD (game_32740.c:86) it only goes 3, 2, 3, so "steps through 3, 2, 1" is wrong |
-| `unk1B6` | `savedDistancePreset` | one per save slot | func_15123934 camera_camera.c:384-389 stores, func_151239CC camera_camera.c:400-404 restores |
+| `unk1B6` | `savedDistancePreset` | one per save slot | func_15123934 camera_camera.c:387-394 stores, func_151239CC camera_camera.c:405-412 restores |
 | `unk1E0` | `allowedPresets` | bit n set: distancePreset n can be chosen with the button | func_15123568 camera_camera.c:295, the only read; writes 0xD, 3 |
-| `unk1E2` | `savedAllowedPresets` | one per save slot | func_15123934 camera_camera.c:384-389 stores, func_151239CC camera_camera.c:400-404 restores |
-| `unk20C` | `savedSlotUsed` | 1 while the save slot holds a copy | camera_camera.c:381, 393 test and set; camera_camera.c:400, 409 test and clear; camera_camera.c:2133 clears all |
+| `unk1E2` | `savedAllowedPresets` | one per save slot | func_15123934 camera_camera.c:387-394 stores, func_151239CC camera_camera.c:405-412 restores |
+| `unk20C` | `savedSlotUsed` | 1 while the save slot holds a copy | camera_camera.c:387, 398 test and set; camera_camera.c:405, 414 test and clear; camera_camera.c:2135 clears all |
 | `unk2BC` | `lookAt` | the point the camera looks at, world units | "at" argument of the look-at call func_15047B80, game_159940.c:203-205, 224; pitch and yaw come from it, camera_camera.c:917-944 |
 | `unk2C8` | `previousLookAt` | lookAt of the frame before | camera_camera.c:95; game_156160.c:151; game_14F580.c:18-19 adds the difference |
 | `unk2E0` | `savedLookAt` | lookAt before the view offsets are added; put back at the start of the next frame unless snapUpdates or movementMode bit 0x400000 is set; not a save slot | game_159940.c:184 (stored), camera_camera.c:88 (restored). Check: camera_camera.c:76-90: with unk23C set it is overwritten from lookAt first; the other saved... members are the 21 slots |
