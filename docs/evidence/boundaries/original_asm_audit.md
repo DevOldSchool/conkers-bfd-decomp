@@ -410,8 +410,8 @@ Four routines in this part are proven since 2026-12-24 by the
   up, and repeats that routine's bit-walk loop: the last eight instructions
   (`0x150A67EC`-`0x150A6808` and `0x15018498`-`0x150184B4`) are the same but for
   registers and the `j` target; the ones before differ in instructions and order.
-  It doubles an index with two `addu` (`0x150A678C`, `0x150A6790`) where both
-  compilers shift.
+  It doubles an index with two `addu` (`0x150A678C`, `0x150A6790`). This is no
+  sign of assembly: GCC adds twice when the C does (corrected 2026-12-24).
 - **C attempt:** one form. IDO differs in 57 of 62 words at best; GCC at
   `-O2` in 58 of 62 (26 by mnemonic).
 - **Proposal:** keep `original_asm`. Add to its reason that J is proof against
@@ -592,6 +592,8 @@ Closing `nop` words are left out. A form longer than the routine can score above
   twice. All 1,006 objects compare with the constant itself, and none adds twice. The C
   given to them did not ask for either, and it shifted signed values (`srav`) where the
   ROM has `srlv`, so the scores in the table are not a fair lower bound.
+- Neither detail points to assembly (corrected 2026-12-24). In 1,188 later objects from C that
+  asks for them, 180 of 648 from GCC add twice, and 72 of 540 from IDO compare two registers.
 - **Proposal:** keep "likely". It has the weakest evidence of the eight.
 
 ### Two markers added, 2026-12-24
