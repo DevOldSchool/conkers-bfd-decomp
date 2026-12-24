@@ -1678,4 +1678,28 @@ typedef struct Game1D0840SparkFade {
     s16 sizeLimit, sizeRate;
 } Game1D0840SparkFade;
 
+typedef struct CharacterFlamethrowerListNode {
+    struct CharacterFlamethrowerListNode *next;
+    struct CharacterFlamethrowerListNode *previous;
+} CharacterFlamethrowerListNode;
+
+/* A panel of the list at D_800E08E8; func_15195984 makes it. An object with the update of func_150C7968 keeps one in unk_7C. */
+typedef struct CharacterFlamethrowerPanel {
+    CharacterFlamethrowerListNode links;
+    s16 identity;
+    s16 width;
+    s16 height;
+    u16 position[2];
+    u8 control12;
+    u8 control13;
+    u8 active;
+    u8 pad15[3];
+    struct CharacterFlamethrowerBinding *bindings;
+    s16 first[5];
+    s16 second[5];
+    u8 unk_30[5];
+    u8 unk_35[5];
+    u8 unk_3A[2];
+} CharacterFlamethrowerPanel;
+
 #endif

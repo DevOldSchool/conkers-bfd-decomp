@@ -256,6 +256,10 @@ extern s32 (*D_8008FAF8[])(HoltenRopeEffect *);
 extern s32 (*D_8008FB10[])(HoltenRopeEffect *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u8 *,
                                   u8 *);
 extern Game71820Hit D_800D9860;
+extern CharacterFlamethrowerListNode *D_800E08E0;
+extern CharacterFlamethrowerListNode *D_800E08E4;
+extern CharacterFlamethrowerListNode *D_800E08E8;
+extern CharacterFlamethrowerListNode *D_800E08EC;
 extern Game1EB6C0Choices D_80089BAC;
 extern const Game1EB6C0Choices D_800AA7A8;
 extern Game11D830Flags D_8008D00C;

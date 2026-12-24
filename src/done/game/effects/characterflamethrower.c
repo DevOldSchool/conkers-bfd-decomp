@@ -14,17 +14,12 @@
  * Boundary evidence: docs/evidence/boundaries/effects/effects_characterflamethrower.md
  */
 
-extern struct CharacterFlamethrowerListNode *D_800E08E0;
-extern struct CharacterFlamethrowerListNode *D_800E08E4;
-extern struct CharacterFlamethrowerListNode *D_800E08E8;
-extern struct CharacterFlamethrowerListNode *D_800E08EC;
 
 struct CharacterFlamethrowerActor;
 void func_1519CDB0(struct CharacterFlamethrowerActor *arg0, f32 arg1, s32 arg2);
 void func_10010F30(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_15199980(void *arg0);
 void func_100111C8(u16 arg0);
-struct CharacterFlamethrowerPanel;
 struct CharacterFlamethrowerPanel *func_15195DD4(s32, s32, s32, s32, s32, s32, s32);
 
 typedef struct CharacterFlamethrowerDispatch {
@@ -233,11 +228,6 @@ void func_15147D64(void *arg0, u8 arg1, CharacterFlamethrowerActor *arg2);
 
 void func_1519C258(struct CharacterFlamethrowerContext *);
 
-typedef struct CharacterFlamethrowerListNode {
-    struct CharacterFlamethrowerListNode *next;
-    struct CharacterFlamethrowerListNode *previous;
-} CharacterFlamethrowerListNode;
-
 void *func_10003C40(s32, s32, s32, s32); /* extern */
 
 CharacterFlamethrowerListNode *func_151957B0(
@@ -312,24 +302,6 @@ s32 func_15195868(Gfx *commands, s32 texture, s32 occurrence, s32 *count) {
     } while (tile == -0xB && next == -0xE);
     return index;
 }
-typedef struct CharacterFlamethrowerPanel {
-    CharacterFlamethrowerListNode links;
-    s16 identity;
-    s16 width;
-    s16 height;
-    u16 position[2];
-    u8 control12;
-    u8 control13;
-    u8 active;
-    u8 pad15[3];
-    struct CharacterFlamethrowerBinding *bindings;
-    s16 first[5];
-    s16 second[5];
-    u8 unk_30[5];
-    u8 unk_35[5];
-    u8 unk_3A[2];
-} CharacterFlamethrowerPanel;
-
 CharacterFlamethrowerPanel *func_15195984(s32 identity, s32 dimensions, s32 position, s32 doubled) {
     CharacterFlamethrowerPanel *node;
     CharacterFlamethrowerPanel *result;
