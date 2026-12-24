@@ -1715,7 +1715,6 @@ extern f32 D_800A0624;
 extern f32 D_800A0628;
 extern f32 D_800A062C;
 extern f32 D_800A0630;
-extern f32 D_800A06CC;
 extern f32 D_800A07B0;
 extern f32 D_800A07B4;
 extern f32 D_800A07B8;

@@ -308,12 +308,12 @@ s32 func_150CC6B8(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field1C = 0xFF;
     packet.field60 = 3;
     packet.field61 = 3;
-    size = (func_150ADA68() * D_800A06CC) + 300.0f;
+    size = (func_150ADA68() * 401.0f) + 300.0f;
+    packet.size0 = size;
+    packet.size1 = size;
     packet.position[0] = arg2;
     packet.position[1] = arg3;
     packet.position[2] = arg4;
-    packet.size0 = size;
-    packet.size1 = size;
     sp24 = func_150ADA20();
     magnitude = ((func_150ADA68() * 200.0f) + 350.0f) * 0.1f;
     func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x19), magnitude, &packet.direction);

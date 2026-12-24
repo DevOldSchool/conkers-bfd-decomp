@@ -398,11 +398,14 @@ functions keep their code. The comparison in `func_150F1B48` is written `(f32)va
 constant-first order gives the same code. The unit keeps a split layout, three ranges, because its
 `func_150F1D10` tables stand between its literals ([placements](game_rodata_literal_sub_pools.md)).
 
-`game_F9430`'s eight extern words `0x800A06DC`-`0x800A06FC` became literals of their only reader `func_150CCA7C` on
-2026-12-24, directly after the three words of `func_150CC6B8`. Seven are plain replacements; the last `0.001f`
+`game_F9430`'s nine extern words became literals on 2026-12-24: `0x800A06CC` of `func_150CC6B8` and
+`0x800A06DC`-`0x800A06FC` of their only reader `func_150CCA7C`, directly after the other three words of
+`func_150CC6B8`. Seven are plain replacements; the last `0.001f`
 changes the frame as a plain replacement, and the function compiles to the ROM's code with the product written at
 the stores, `packet.size0 = packet.size1 = size * 0.001f;`. The word `0x800A06CC` (`401.0f`, `func_150CC6B8`)
-keeps its `extern` declaration: five literal forms change register numbers in ten or twelve words
+changes register numbers in ten or twelve words while the two stores of `size` follow the position copies; with
+the stores directly after the assignment the function compiles to the ROM's code. The object's `.rodata` is then
+one piece equal to the ROM at `0x800A0640`-`0x800A06FC` and the unit has a whole placement again
 ([record](game_f9430_float_constants.md)).
 
 `game_64120`'s extern word `0x80098250` (`-99999.0f`) became the literal of its only reader `func_15036C70` on

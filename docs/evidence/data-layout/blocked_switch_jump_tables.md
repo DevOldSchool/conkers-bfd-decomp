@@ -68,7 +68,7 @@ and the ROM multiplies into `$f0` and subtracts from `$f0`, with the pool word
 loaded into `$f6` before `1.0f` into `$f8`. With `0.008333334f` or
 `(1.0f / 120.0f)` in the first statement the compiler loads `1.0f` first (`$f6`),
 the pool word second (`$f8`) and multiplies into `$f10`, and later words use
-other FP registers: ten words differ from `0x15031F00` on. `progress / 120.0f`
+other FP registers: eleven words differ from `0x15031F00` on. `progress / 120.0f`
 gives a division and a shorter function. The order of the pool would allow the
 literal (the word stands between the table of `func_15031C14` and the first table
 of `func_15031FC8`, and `func_15031E7C` stands between those two functions).

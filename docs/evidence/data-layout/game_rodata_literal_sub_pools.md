@@ -137,9 +137,6 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_F3270 | 0x4 | 0x8 | 0x800A043C | pool (func_150C6460) | `46CCCCCD 3E6C8B44` (26214.4, 0.231) |
 | game_F3BA0 | 0x0 | 0x4 | 0x800A045C | pool (func_150C6A08) | `3E4CCCCD` (0.2) |
 | game_F3BA0 | 0x4 | 0x8 | 0x800A047C | pool (func_150C6D90) | `46CCCCCD 3E6C8B44` (26214.4, 0.231) |
-| game_F9430 | 0x0 | 0x84 | 0x800A0640 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
-| game_F9430 | 0x84 | 0x8 | 0x800A06C4 | pool (func_150CBF80) | `415E6667 428D3333` (13.900001, 70.6, [record](game_f9430_float_constants.md); round-37) |
-| game_F9430 | 0x8C | 0x2C | 0x800A06D0 | pools (func_150CC6B8, func_150CCA7C) | `3DCCCCCD 3F851EB8 3F66A7F0` (0.1, 1.04, 0.901, unchanged), then `3E4CCCCD 3DCCCCCD 3DCCCCCD 3DCCCCCD 44BB8000 C55AC000 3A83126F 3A83126F` (0.2, 0.1 ×3, 1500.0, -3500.0, 0.001 ×2; 2026-12-24, [record](game_f9430_float_constants.md)) |
 | game_1D6E80 | 0x0 | 0xC | 0x800A8FE0 | pool (func_151AADF8) | `C6147000 46CCCCCD 3E6C8B44` (-9500, 26214.4, 0.231) |
 | game_1D6E80 | 0xC | 0x4 | 0x800A8FF4 | pool (func_151AB3A4) | `3E4CCCCD` (0.2, [record](game_burst_velocity_literals.md)) |
 | game_2062D0 | 0x0 | 0x10 | 0x800AB470 | pool (func_151DA08C) | `3E4CCCCD 3DCCCCCD 3E4CCCCD 3DCCCCCD` (0.2, 0.1 ×2; round-23) |
@@ -861,6 +858,11 @@ byte.
   whole-object placement, checked per object; no link has run on it yet (see
   [record](game_64120_float_constant.md)).
 
+- **game_F9430 (no longer split, 2026-12-24):** its tables at 0x800A0640 and its literal ranges at 0x800A06C4 and
+  0x800A06D0 were separated by the one word 0x800A06CC (`401.0f` of `func_150CC6B8`), an extern read until that
+  function's size stores were written directly after the assignment. The object `.rodata` is one contiguous 0xBC
+  payload and the unit returned to a single whole-object placement at 0x800A0640 (see
+  [record](game_f9430_float_constants.md)).
 - **game_F5D80 (no longer split, 2026-12-24):** its table at 0x800A0500 and its two literal ranges at 0x800A0528
   and 0x800A05B0 were separated by the one word 0x800A05AC (`401.0f` of `func_150CAA04`), an extern read until that
   function's size stores were written directly after the assignment. The object `.rodata` is one contiguous 0xDC
