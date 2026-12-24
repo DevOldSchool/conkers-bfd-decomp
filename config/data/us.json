@@ -3266,16 +3266,6 @@
         }
       },
       {
-        "address": "0x8009A0E0",
-        "section": ".rodata.981e0_6ac",
-        "owner": {
-          "sources": [
-            "src/game/game_981E0.c",
-            "src/done/game/game_981E0.c"
-          ]
-        }
-      },
-      {
         "address": "0x8009A120",
         "section": ".rodata",
         "owner": {
@@ -6933,17 +6923,7 @@
       },
       {
         "address": "0x80099348",
-        "section": ".rodata.7fc10_0",
-        "owner": {
-          "sources": [
-            "src/game/game_7FC10.c",
-            "src/done/game/game_7FC10.c"
-          ]
-        }
-      },
-      {
-        "address": "0x80099364",
-        "section": ".rodata.7fc10_18",
+        "section": ".rodata",
         "owner": {
           "sources": [
             "src/game/game_7FC10.c",
@@ -7492,7 +7472,7 @@
         }
       },
       {
-        "address": "0x800A006C",
+        "address": "0x800A0068",
         "section": ".rodata.effects_sfx_w1_bee_cavern_8",
         "owner": {
           "sources": [

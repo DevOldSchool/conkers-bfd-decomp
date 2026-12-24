@@ -168,6 +168,9 @@ void func_150BE2E8(PlacedObject *arg0) {
     f32 dest_x;
     f32 dest_y;
     f32 dest_z;
+    f32 x;
+    f32 y;
+    f32 z;
 
     temp_fv0 = (f32) arg0->unk_7C.h[0];
     temp_fv1 = (f32) arg0->unk_7C.h[1];
@@ -177,13 +180,16 @@ void func_150BE2E8(PlacedObject *arg0) {
     dest_z = (f32) arg0->unk_84.h[1];
     temp_fs0 = (f32) arg0->settings.h[0] * 0.000061035156f;
     var_fs1 = (f32) arg0->settings.h[1] * 0.000061035156f;
-    temp_fs0 -= temp_fs0 * D_800A0068;
+    temp_fs0 -= temp_fs0 * 0.128f;
     var_fs1 += temp_fs0 * (f32) D_800BE9E4;
-    arg0->x = (s16) (s32) (((dest_x - temp_fv0) * var_fs1) + temp_fv0);
-    arg0->y = (s16) (s32) (((dest_y - temp_fv1) * var_fs1) + temp_fv1);
-    arg0->z = (s16) (s32) (((dest_z - temp_fa0) * var_fs1) + temp_fa0);
+    x = ((dest_x - temp_fv0) * var_fs1) + temp_fv0;
+    y = ((dest_y - temp_fv1) * var_fs1) + temp_fv1;
+    z = ((dest_z - temp_fa0) * var_fs1) + temp_fa0;
+    arg0->x = (s16) (s32) x;
+    arg0->y = (s16) (s32) y;
+    arg0->z = (s16) (s32) z;
     if (var_fs1 > 1.0f) {
-        var_fs1 = 1.0;
+        var_fs1 = 1.0f;
     }
     arg0->settings.h[0] = (s16) (s32) (temp_fs0 * 16384.0f);
     arg0->settings.h[1] = (s16) (s32) (var_fs1 * 16384.0f);
