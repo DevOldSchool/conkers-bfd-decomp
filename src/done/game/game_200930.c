@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_200930.c
@@ -571,7 +572,7 @@ typedef struct Game200930SpawnPacket {
 
 void func_151D469C(u8 *arg0, u8 arg1, s16 arg2, u8 arg3, s32 arg4) {
     Game200930SpawnPacket packet;
-    u8 *result;
+    TimedEffect *result;
 
     packet.owner = arg0;
     packet.type = arg0[0x3B];
@@ -589,7 +590,7 @@ void func_151D469C(u8 *arg0, u8 arg1, s16 arg2, u8 arg3, s32 arg4) {
     }
     result = func_15149130(arg2, -1, 0x41, -1, 1, 0x35, 0x20, arg3, arg4);
     if (result != 0) {
-        func_10022EC0(result + 0x28, &packet, 0x20U);
+        func_10022EC0(result + 1, &packet, 0x20U);
     }
 }
 

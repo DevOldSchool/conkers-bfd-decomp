@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1C02A0.c
@@ -37,7 +38,7 @@ void func_15192DF0(TimedEffect *arg0) {
     Game1C02A0Particle packet;
     struct127 *owner;
     f32 factor;
-    void *spawned;
+    SpriteEffect *spawned;
     f32 offset[3];
     u32 random;
     s16 angle;
@@ -104,7 +105,7 @@ void func_15192DF0(TimedEffect *arg0) {
                 }
                 spawned = func_15130374(&packet, 1, 4, arg0->unk_0C, arg0->link.group);
                 if (spawned != NULL) {
-                    func_10022EC0((u8 *)spawned + 0xA8, &factor, 4);
+                    func_10022EC0(spawned + 1, &factor, 4);
                 }
                 *(f32 *)(data + 8) -= 1.0f;
             } while (*(f32 *)(data + 8) > 1.0f);

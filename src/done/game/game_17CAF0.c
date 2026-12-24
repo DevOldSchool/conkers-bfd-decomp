@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_17CAF0.c
@@ -1616,7 +1617,7 @@ void func_15153634(Game153634Config *arg0, u8 arg1, u8 arg2, s32 arg3) {
     s16 yaw;
     s16 pitch;
     s32 count;
-    u8 *result;
+    SpriteEffect *result;
 
     count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
     extra = arg0->extra;
@@ -1665,7 +1666,7 @@ void func_15153634(Game153634Config *arg0, u8 arg1, u8 arg2, s32 arg3) {
             packet.colors[7] = (func_150ADA20() % (u32) (arg0->alphaRange + 1)) + arg0->alphaBase;
             result = func_15130280(&packet, arg0->spawnKind, NULL, 4, arg2, arg3);
             if (result != NULL) {
-                func_10022EC0((u8 *) result + 0xA8, &extra, 4U);
+                func_10022EC0(result + 1, &extra, 4U);
             }
             count -= 1;
         } while (count != 0);
@@ -2000,7 +2001,7 @@ void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
 void *func_15154884(Vec3f *arg0, f32 arg1, f32 arg2,
                     f32 arg3, u8 arg4, s32 arg5) {
-    u8 *result;
+    ModelEffect *result;
     Game154884Descriptor descriptor;
     f32 payload[5];
     f32 random;
@@ -2054,7 +2055,7 @@ void *func_15154884(Vec3f *arg0, f32 arg1, f32 arg2,
     descriptor.field54 = 0x12C;
     result = func_15132A4C(&descriptor, 0, 0, 0x14, arg4, arg5);
     if (result != 0) {
-        func_10022EC0((u8 *) result + 0x170, payload, 0x14);
+        func_10022EC0(result + 1, payload, 0x14);
     }
     return result;
 }

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1CE2F0.c
@@ -316,7 +317,7 @@ void func_151A175C(u8 *arg0) {
 }
 
 void func_151A18DC(void *arg0) {
-    u8 *result;
+    TimedEffect *result;
     struct {
         Vec3f header;
         f32 value40;
@@ -340,7 +341,7 @@ void func_151A18DC(void *arg0) {
                            0x20, *(u8 *)((u8 *)arg0 + 0xC),
                            *(u8 *)((u8 *)arg0 + 1));
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &packet, 0x20);
+        func_10022EC0(result + 1, &packet, 0x20);
     }
 }
 void func_151A1998(Game1CE2F0SparkOwner *arg0) {
@@ -459,7 +460,7 @@ typedef union Game1CE2F0CopyParams {
 
 void func_151A1EE8(u8 *arg0) {
     Game1CE2F0CopyParams params;
-    u8 *result;
+    TimedEffect *result;
 
     params.fields.header = *(Game1CE2F0CopyHeader *)(arg0 + 0x28);
     params.fields.valueC = *(f32 *)(arg0 + 0x34);
@@ -474,7 +475,7 @@ void func_151A1EE8(u8 *arg0) {
     result = func_151491F4(*(s16 *)(arg0 + 0x3C), -1, 4, 1, 0, 0x24,
                            *(u8 *)(arg0 + 0xC), *(u8 *)(arg0 + 1));
     if (result != 0) {
-        func_10022EC0((void *)(result + 0x28), &params, 0x24);
+        func_10022EC0(result + 1, &params, 0x24);
     }
 }
 

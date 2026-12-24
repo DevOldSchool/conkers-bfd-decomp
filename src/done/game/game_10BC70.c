@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_10BC70.c
@@ -73,7 +74,7 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
     Game10BC70Motion motion;
     Game10BC70SpawnPacket packet;
     Game10BC70Pair kinds;
-    void *result;
+    BeamEffect *result;
     f32 speed;
 
     link = &arg0->link;
@@ -133,7 +134,7 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
         result = func_1513D2F0((s32)&packet, (s32)&D_800A4AA0, 0x28, 0, 0,
                                0x26, 0, 3, 0xFF, 0x28, arg0->flags0C, arg0->flags01);
         if (result != 0) {
-            func_10022EC0((u8 *)result + 0x110, &motion, sizeof(motion));
+            func_10022EC0(result + 1, &motion, sizeof(motion));
         }
         link->timer = (func_150ADA20() % 201U) + 0xC8;
     }

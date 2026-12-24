@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_97AA0.c
@@ -161,7 +162,7 @@ typedef struct Game97AA0Packet {
 
 void func_1506AA48(void *arg0, void *arg1) {
     typedef struct { s32 words[2]; } Copy2;
-    void *temp_v0;
+    TimedEffect *temp_v0;
     Game97AA0Packet packet;
 
     packet.arg0 = arg0;
@@ -169,6 +170,6 @@ void func_1506AA48(void *arg0, void *arg1) {
     *(Copy2 *)packet.values = *(Copy2 *)arg1;
     temp_v0 = func_15149130(0xA, 7, 0x23, -1, 1, 0x21, 0x10, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0x28, &packet, 0x10);
+        func_10022EC0(temp_v0 + 1, &packet, 0x10);
     }
 }

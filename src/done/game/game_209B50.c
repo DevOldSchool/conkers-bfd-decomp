@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_209B50.c
@@ -78,7 +79,7 @@ void func_151DC8BC(void *arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
         f32 value;
         u8 byte;
     } packet;
-    u8 *temp_v0;
+    TimedEffect *temp_v0;
 
     if (arg2 != 0) {
         func_151DC6A0(arg0, arg4, arg5);
@@ -88,7 +89,7 @@ void func_151DC8BC(void *arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
     packet.byte = arg3;
     temp_v0 = func_15149130(arg1, -1, 0x5B, -1, 1, 0, 0x14, (s32)arg4, arg5);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0x28, &packet, 0x14U);
+        func_10022EC0(temp_v0 + 1, &packet, 0x14U);
     }
 }
 typedef struct Game209B50SpawnPacket {
@@ -162,7 +163,7 @@ void func_151DC97C(TimedEffect *arg0) {
             packet.field1A = 0x30;
         }
         do {
-            void *result;
+            SpriteEffect *result;
             extension.field2 = func_150ADA20() % 5U + 4;
             extension.field3 = func_150ADA20() % 5U + 4;
             extension.x = func_150ADA68() * 50.0f;
@@ -188,7 +189,7 @@ void func_151DC97C(TimedEffect *arg0) {
             }
             result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0xA8, &extension, 0x10);
+                func_10022EC0(result + 1, &extension, 0x10);
             }
             state->counter -= 1.0f;
         } while (state->counter > 1.0f);

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_E4FF0.c
@@ -421,7 +422,7 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 extra;
     s16 angle;
     GameE4FF0Descriptor descriptor;
-    void *object;
+    SpriteEffect *object;
     s32 second;
     s32 first;
 
@@ -473,7 +474,7 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.field24 = 1.033333f;
     object = func_15130374((s32)&descriptor, 1, 4, (u8)arg14, 1);
     if (object != 0) {
-        func_10022EC0((u8 *)object + 0xA8, &extra, 4);
+        func_10022EC0(object + 1, &extra, 4);
     }
     return 1;
 }

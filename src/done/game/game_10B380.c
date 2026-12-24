@@ -8,7 +8,7 @@
  */
 
 void func_150DDED0(void *arg0) {
-    void *object;
+    TimedEffect *object;
     s32 tag;
 
     object = func_151491F4(0x64, 2, -1, 1, 0, 1, 0xFF, 0);
@@ -18,16 +18,16 @@ void func_150DDED0(void *arg0) {
     tag = *(u8 *)((u8 *)arg0 + 0x72);
     switch (tag) {
     case 0xFB:
-        *(s8 *)((u8 *)object + 0x28) = 1;
+        *(s8 *)(object + 1) = 1;
         break;
     case 0xFC:
-        *(s8 *)((u8 *)object + 0x28) = 2;
+        *(s8 *)(object + 1) = 2;
         break;
     case 0xFD:
-        *(s8 *)((u8 *)object + 0x28) = 4;
+        *(s8 *)(object + 1) = 4;
         break;
     case 0xFE:
-        *(s8 *)((u8 *)object + 0x28) = 3;
+        *(s8 *)(object + 1) = 3;
         break;
     default:
         func_1516972C(object);

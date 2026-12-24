@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E58B0.c
@@ -75,7 +76,7 @@ void *func_151B8400(void *arg0) {
         Game1E58B0MotionPacket motion;
     } packet;
     Vec3i position;
-    void *result;
+    BeamEffect *result;
 
     saved_actor = arg0;
 
@@ -112,7 +113,7 @@ void *func_151B8400(void *arg0) {
     result = func_1513D2F0((s32)&packet, (s32)&D_800AA490, 0x1B, 0, 0, 0x19,
                            0, 0, 0, 4, actor[0xC], actor[1]);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x110, &saved_actor, 4);
+        func_10022EC0(result + 1, &saved_actor, 4);
     }
     return result;
 }

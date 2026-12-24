@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_E8090.c
@@ -47,7 +48,7 @@ void func_150BABE0(u8 *arg0, u8 arg1, u8 arg2) {
     Game71820Hit hit;
     f32 probe[3];
     GameBABE0Packet packet;
-    void *created;
+    QuadEffect *created;
     f32 scale;
 
     angle = (s32)(D_800DBFF0[D_80082FA4].viewYaw * 0.7111111f);
@@ -144,7 +145,7 @@ s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
                   s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
     f32 scale;
     f32 horizontal;
-    void *created;
+    SpriteEffect *created;
     GameBAFECPacket packet;
     f32 speed;
     f32 extra;
@@ -205,7 +206,7 @@ s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     extra = 0.95f;
     created = func_15130374((s32)&packet, 0, 4, arg14, 1);
     if (created != NULL) {
-        func_10022EC0((u8 *)created + 0xA8, &extra, 4);
+        func_10022EC0(created + 1, &extra, 4);
     }
     return 1;
 }

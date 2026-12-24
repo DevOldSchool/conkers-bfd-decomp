@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1BF090.c
@@ -59,7 +60,7 @@ s32 func_15191BE0(struct127 *arg0, Vec3i *arg1, u8 arg2,
                   f32 arg3, f32 arg4, s16 arg5, f32 arg6, f32 arg7,
                   s16 arg8, s16 arg9, u8 arg10, u8 arg11, f32 arg12,
                   f32 arg13, f32 arg14, u8 arg15, u8 arg16, s32 arg17) {
-    void *effect;
+    TimedEffect *effect;
     Game1BF090Payload payload;
 
     if (arg0 == 0) {
@@ -85,7 +86,7 @@ s32 func_15191BE0(struct127 *arg0, Vec3i *arg1, u8 arg2,
     payload.field64 = arg15;
     effect = func_15149130((arg5 == -1) ? 0x12C : arg5, -1, 0x1D, -1, (arg5 == -1) ? 0 : 1, 0x1D, 0x68, arg16, arg17);
     if (effect != 0) {
-        func_10022EC0((u8 *)effect + 0x28, &payload, 0x68);
+        func_10022EC0(effect + 1, &payload, 0x68);
     }
     return (s32)effect;
 }
@@ -194,7 +195,7 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
                     f32 speed, s32 lifetime, s32 mode, s32 group,
                     f32 scale, s32 unused, f32 height, Game1BF090Packed *body,
                     s32 kind, s32 priority, s32 owner) {
-    void *effect;
+    SpriteEffect *effect;
     Game1BF090Spawn spawn;
     Game1BF090Fragment fragment;
     s32 second;
@@ -257,7 +258,7 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
     fragment.kind = ((u8 *)&kind)[3];
     effect = func_15130374((s32)&spawn, 1, 0x28, ((u8 *)&priority)[3], owner);
     if (effect != 0) {
-        func_10022EC0((u8 *)effect + 0xA8, &fragment, 0x28U);
+        func_10022EC0(effect + 1, &fragment, 0x28U);
     }
     return effect;
 }

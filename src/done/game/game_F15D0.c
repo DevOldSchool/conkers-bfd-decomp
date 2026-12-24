@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_F15D0.c
@@ -65,7 +66,7 @@ typedef struct {
 
 void func_150C4120(u8 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     GameF15D0State state;
-    u8 *result;
+    TimedEffect *result;
     GameF15D0State *parentData;
     GameF15D0Packet packet;
     GameF15D0Extra extra;
@@ -86,7 +87,7 @@ void func_150C4120(u8 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     result = func_15149130(arg1 == -1 ? 0x12C : arg1, -1, 0x53, -1,
         arg1 == -1 ? 0 : 1, 0x40, 0x1C, arg2, arg3);
     if (result != NULL) {
-        parentData = (GameF15D0State *)(result + 0x28);
+        parentData = (GameF15D0State *)(result + 1);
         func_10022EC0(parentData, &state, 0x1C);
         choices = D_800A0340;
         extra.phaseX = func_150ADA20() & 0xFF;

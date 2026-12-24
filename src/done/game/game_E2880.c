@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_E2880.c
@@ -17,7 +18,7 @@ void *func_150B53D0(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         u8 pad[3];
         f32 x;
         f32 y;
-        void *result;
+        TimedEffect *result;
     } locals;
     s32 duration;
     s32 var_v0;

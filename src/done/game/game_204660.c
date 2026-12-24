@@ -5,6 +5,7 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_204660.c
@@ -29,7 +30,7 @@ void *func_10022EC0(void *, const void *, u32);
 
 s32 func_151D71B0(s16 arg0, u8 arg1, u8 arg2, f32 arg3,
                   s32 arg4, u8 arg5, s32 arg6) {
-    void *result;
+    TimedEffect *result;
     struct {
         s32 field0;
         u8 field4;
@@ -49,7 +50,7 @@ s32 func_151D71B0(s16 arg0, u8 arg1, u8 arg2, f32 arg3,
                             (s32)arg1, 0x36, arg4 + 0x18,
                             (s32)arg5, arg6);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &packet, 0x18);
+        func_10022EC0(result + 1, &packet, 0x18);
     }
     return (s32)result;
 }

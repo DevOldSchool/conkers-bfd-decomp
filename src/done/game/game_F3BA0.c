@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_F3BA0.c
@@ -178,7 +179,7 @@ void *func_151303BC(s32, u8, s32);
 void func_150C6A08(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                   f32 arg4, f32 arg5, void *arg6) {
     GameF3BA0Burst burst;
-    void *spawned;
+    SpriteEffect *spawned;
     GameF3BA0BurstMotion motion;
     burst.kind = 0x2F;
     burst.texture = 0xC01;
@@ -234,7 +235,7 @@ void func_150C6A08(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
     burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC((s32)&burst, 2, 0x28);
-    if (spawned != NULL) func_10022EC0((u8 *)spawned + 0xA8, &motion, 0x28);
+    if (spawned != NULL) func_10022EC0(spawned + 1, &motion, 0x28);
 }
 s32 func_150C6D1C(void *arg0) {
     s32 var_v1;
@@ -330,7 +331,7 @@ s32 func_150C6D90(void *arg0) {
     GameF3BA0ParticleState state;
     f32 scale;
     u8 color;
-    void *particle;
+    QuadEffect *particle;
     u32 secondRandom;
     u32 firstRandom;
 
@@ -374,7 +375,7 @@ s32 func_150C6D90(void *arg0) {
                                  0x20, *(u8 *)((u8 *)arg0 + 0xC), *(u8 *)((u8 *)arg0 + 1));
         result = particle;
         if (particle != 0) {
-            func_10022EC0((u8 *)particle + 0xB0, &state, 0x20);
+            func_10022EC0(particle + 1, &state, 0x20);
         }
     }
     }

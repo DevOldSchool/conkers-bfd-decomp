@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_173D40.c
@@ -236,7 +237,7 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
     Game173D40Particle packet;
-    void *temp_v0;
+    SpriteEffect *temp_v0;
     f32 sp2C;
     f32 fraction;
     u32 sp24;
@@ -284,7 +285,7 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp2C = 0.94000006f;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0xA8, &sp2C, 4U);
+        func_10022EC0(temp_v0 + 1, &sp2C, 4U);
     }
     return 1;
 }

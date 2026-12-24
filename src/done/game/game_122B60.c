@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_122B60.c
@@ -206,7 +207,7 @@ void func_150F5C98(TimedEffect *arg0) {
     s32 n;
     s32 flags2;
     s32 flags1;
-    void *result;
+    SpriteEffect *result;
 
     state = (u8 *)(arg0 + 1);
     actor = *(u8 **)state;
@@ -284,7 +285,7 @@ void func_150F5C98(TimedEffect *arg0) {
                 packet.flags |= (u32)(flags1 | flags2);
                 result = func_15130280(&packet, 1, NULL, 4, arg0->unk_0C, arg0->link.group);
                 if (result != NULL) {
-                    func_10022EC0((u8 *)result + 0xA8, &tail, 4);
+                    func_10022EC0(result + 1, &tail, 4);
                 }
                 *(f32 *)(state + 8) -= 1.0f;
             } while (*(f32 *)(state + 8) > 1.0f);

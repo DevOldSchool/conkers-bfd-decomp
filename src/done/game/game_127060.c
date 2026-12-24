@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_127060.c
@@ -662,7 +663,7 @@ u8 D_80088B60 = 0;
 
 void func_150FAA40(u8 arg0, s32 arg1) {
     struct { struct178 *first; struct178 *second; f32 value; } packet;
-    u8 *temp_v0;
+    TimedEffect *temp_v0;
 
     if (D_80088B60 == 0) {
         packet.first = &D_800D3098[35];
@@ -673,7 +674,7 @@ void func_150FAA40(u8 arg0, s32 arg1) {
             D_80088B60 = 1;
         }
         if (temp_v0 != 0) {
-            func_10022EC0((u8 *)temp_v0 + 0x28, &packet, 0xCU);
+            func_10022EC0(temp_v0 + 1, &packet, 0xCU);
         }
     }
 }

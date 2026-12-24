@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_36680.c
@@ -529,7 +530,7 @@ void func_1500A990(s32 arg0) {
     f32 parameters[12];
     f32 fraction;
     s32 seed;
-    void *result;
+    TimedEffect *result;
 
     parameters[0] = 35.0f;
     parameters[1] = 35.0f;
@@ -551,7 +552,7 @@ void func_1500A990(s32 arg0) {
     parameters[11] = 0.007f;
     result = func_15149130(0x12C, -1, 0x2D, -1, 0, 0, 0x30, 255, 1);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, parameters, 0x30);
+        func_10022EC0(result + 1, parameters, 0x30);
     }
 }
 typedef void (*Func1500AB5CCallback)(s32 arg0);

@@ -7,6 +7,7 @@
 #include <PR/gbi.h>
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1AC2F0.c
@@ -887,7 +888,7 @@ void *func_10022EC0(void *, const void *, u32);
 
 void func_15182670(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
                    u8 arg5, u8 arg6, s32 arg7) {
-    void *result;
+    TimedEffect *result;
     struct {
         u8 value0;
         u8 value1;
@@ -908,7 +909,7 @@ void func_15182670(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
     payload.quotient = arg3 / arg4;
     result = func_15149130(arg4, -1, 0x39, 3, 1, 0, 8, arg6, arg7);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &payload, 8);
+        func_10022EC0(result + 1, &payload, 8);
     }
 }
 typedef struct Game1AC2F0Object {

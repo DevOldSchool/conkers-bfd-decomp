@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1199D0.c
@@ -35,11 +36,11 @@ void func_150EC520(u8 *arg0) {
         if (state->accumulator > 1.0f) {
             point.w = 0.0f;
             do {
-                void *spawned;
+                TimedEffect *spawned;
                 func_151432BC(state->shape, &point.x, &point.z, &upper, &point.y);
                 spawned = func_15149130(func_150ADA20() % 131U + 0x50, -1, 0x5A, -1, 1, 0, 0x10, arg0[0xC], arg0[1]);
                 if (spawned != NULL) {
-                    func_10022EC0((u8 *)spawned + 0x28, &point, 0x10);
+                    func_10022EC0(spawned + 1, &point, 0x10);
                 }
                 state->accumulator -= 1.0f;
             } while (state->accumulator > 1.0f);
@@ -114,7 +115,7 @@ void func_150EC6B0(TimedEffect *arg0) {
         packet.field4C = 0.0f;
         packet.field50 = 0.0f;
         do {
-            void *result;
+            SpriteEffect *result;
             extension.field2 = func_150ADA20() % 5U + 4;
             extension.field3 = func_150ADA20() % 5U + 4;
             extension.x = func_150ADA68() * 11.0f;
@@ -127,7 +128,7 @@ void func_150EC6B0(TimedEffect *arg0) {
             packet.scaleX = packet.scaleY = func_150ADA68() * 80.0f + 92.0f;
             result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0xA8, &extension, 0x10);
+                func_10022EC0(result + 1, &extension, 0x10);
             }
             state->counter -= 1.0f;
         } while (state->counter > 1.0f);

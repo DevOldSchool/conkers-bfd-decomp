@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_FFBA0.c
@@ -159,7 +160,7 @@ void func_150D2924(u8 *arg0) {
         do {
             spark.field28 = 22.0f - emitter->age;
             if (spark.field28 > 0.0f) {
-                u8 *result;
+                BeamEffect *result;
 
                 func_1514373C(emitter->angle, record[3], &point[0], &point[2]);
                 point[1] = record[4];
@@ -177,7 +178,7 @@ void func_150D2924(u8 *arg0) {
                 result = func_1513D2F0(&spawn, &D_800A4AA0, 0, 0x26, 0, 0x1F, 0, 0, 0, 0x30,
                                        arg0[0xC], arg0[1]);
                 if (result != NULL) {
-                    func_10022EC0(result + 0x110, &spark, 0x30);
+                    func_10022EC0(result + 1, &spark, 0x30);
                 }
             }
             emitter->angle += emitter->spin;

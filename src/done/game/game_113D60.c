@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_113D60.c
@@ -126,7 +127,7 @@ void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     Vec3f start;
     Vec3f delta;
     Game113D60Emission emission;
-    void *result;
+    TimedEffect *result;
 
     if ((arg0 != 0) && ((D_800C35EA[0] != 1) || (D_800C35E8[0] != 9))) {
         source = &D_800A1190[arg3];
@@ -169,7 +170,7 @@ void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
                 emission.color = source->color;
                 result = func_151491F4(func_150ADA68() * 70.0f + 30.0f, -1, 0xF, 1, 0xB, 0x44, 0xFF, 1);
                 if (result != NULL) {
-                    func_10022EC0((u8 *)result + 0x28, &emission, 0x44);
+                    func_10022EC0(result + 1, &emission, 0x44);
                 }
             }
         }
@@ -585,7 +586,7 @@ f32 func_15142B04(f32);
 f32 func_15142B44(f32);
 
 void *func_150E7994(s16 arg0, f32 arg1, u8 arg2, s32 arg3) {
-    void *result;
+    TimedEffect *result;
     Game114B80CurveHeader header;
     Game114B80Cue cue;
     f32 points[4][2];
@@ -611,7 +612,7 @@ void *func_150E7994(s16 arg0, f32 arg1, u8 arg2, s32 arg3) {
     header.pending = 0.0f;
     result = func_151491F4(0x12C, -1, 0x10, 1, 0xC, arg0 * 8 + 0x10, arg2, arg3);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x28, &header, 0xC);
+        func_10022EC0(result + 1, &header, 0xC);
         points[0][0] = -146.0f;
         points[0][1] = func_150ADA68() * 160.0f - 80.0f;
         points[1][0] = -50.0f;
@@ -846,7 +847,7 @@ typedef struct GameE8470State {
 } GameE8470State;
 
 void func_150E8470(TimedEffect *arg0) {
-    void *result;
+    SpriteEffect *result;
     GameE8470Descriptor packet;
     GameE8470Extension extension;
     s32 firstFlip, secondFlip;
@@ -906,7 +907,7 @@ void func_150E8470(TimedEffect *arg0) {
             packet.field0A = (u32)func_150ADA20() % 34U + 0x8D;
             packet.scaleY = packet.scaleX = func_150ADA68() * 71.0f + 80.0f;
             result = func_15130280(&packet, 1, NULL, 0xC, arg0->unk_0C, arg0->link.group);
-            if (result != NULL) func_10022EC0((u8 *)result + 0xA8, &extension, 0xC);
+            if (result != NULL) func_10022EC0(result + 1, &extension, 0xC);
             state->pending -= 1.0f;
         } while (state->pending > 1.0f);
     }

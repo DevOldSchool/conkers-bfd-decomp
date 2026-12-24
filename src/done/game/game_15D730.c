@@ -6,6 +6,7 @@
 #include <PR/mbi.h>
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_15D730.c
@@ -813,7 +814,7 @@ f32 func_150ADA68(void);
 void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 arg3) {
     Game131EE4Spawn spawn;
     Game131EE4Fade fade;
-    void *result;
+    SpriteEffect *result;
     s32 secondFlag;
     s32 firstFlag;
 
@@ -865,7 +866,7 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 arg3) {
     spawn.acceleration = 0.0f;
     result = func_15130280(&spawn, 1, 0, sizeof(fade), arg2, arg3);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0xA8, &fade, sizeof(fade));
+        func_10022EC0(result + 1, &fade, sizeof(fade));
     }
     return result;
 }

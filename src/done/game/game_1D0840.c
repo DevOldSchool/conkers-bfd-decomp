@@ -6,6 +6,7 @@
 #include "game_view.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D0840.c
@@ -784,7 +785,7 @@ typedef struct Game1D0840EffectPacket {
 
 void func_151A499C(struct127 *arg0, u8 arg1) {
     Game1D0840EffectPacket packet;
-    u8 *temp_v0;
+    TimedEffect *temp_v0;
 
     packet.field_0 = arg0;
     packet.field_4 = arg0->unique_id;
@@ -796,7 +797,7 @@ void func_151A499C(struct127 *arg0, u8 arg1) {
     packet.field_1C = 0.0f;
     temp_v0 = func_151491F4(0x12C, -1, 5, 0, 1, 0x20, (s32) arg1, 0);
     if (temp_v0 != 0) {
-        func_10022EC0((void *)(temp_v0 + 0x28), &packet, 0x20);
+        func_10022EC0(temp_v0 + 1, &packet, 0x20);
     }
 }
 typedef struct Game1D0840BurstPacket {

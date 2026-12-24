@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E73B0.c
@@ -1014,7 +1015,7 @@ void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
         }
     }
     {
-        void *track_result;
+        TrailEffect *track_result;
         Game1E73B0Spawn spawn;
         LightEffect *glow_result;
         Game1E73B0Track track;

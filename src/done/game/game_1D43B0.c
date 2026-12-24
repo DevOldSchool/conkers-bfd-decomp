@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D43B0.c
@@ -68,7 +69,7 @@ void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 f32 func_150ADA68();
 
 void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 arg3) {
-    void *result;
+    ModelEffect *result;
     Game1D43B0Desc desc;
     s16 count;
     Game1D43B0Entry entry;
@@ -163,7 +164,7 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 arg3) {
         desc.field48 = func_150ADA68() * arg0->rollRange + arg0->rollBase;
         result = func_15132A4C(&desc, 0, 0, 0x10, arg2, arg3);
         if (result != NULL) {
-            state = (Game1D43B0Entry *)((u8 *)result + 0x170);
+            state = (Game1D43B0Entry *)(result + 1);
             func_10022EC0(state, &entry, 0x10);
             link.x = (f32 *)((u8 *)result + 0x38);
             link.y = (f32 *)((u8 *)result + 0x3C);

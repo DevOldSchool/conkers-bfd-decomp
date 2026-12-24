@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_DDF10.c
@@ -60,14 +61,14 @@ typedef struct GameDDF10B0C58Packet {
 
 void func_150B0C58(struct127 *arg0, u8 arg1, s32 arg2) {
     GameDDF10B0C58Packet packet;
-    u8 *temp_v0;
+    TimedEffect *temp_v0;
 
     packet.owner = arg0;
     packet.type = arg0->unique_id;
     packet.value = 0.0f;
     temp_v0 = func_15149130(0x12C, -1, 0x58, -1, 0, 0x43, 0xC, arg1, arg2);
     if (temp_v0 != 0) {
-        func_10022EC0((void *)(temp_v0 + 0x28), &packet, 0xC);
+        func_10022EC0(temp_v0 + 1, &packet, 0xC);
     }
 }
 void func_150B0CE0(s32 arg0, s32 arg1, u8 arg2) {

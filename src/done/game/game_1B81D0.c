@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1B81D0.c
@@ -100,7 +101,7 @@ s32 func_1518AD20(Game1B81D0Splash *arg0) {
     f32 cos_pitch;
     f32 horizontal;
     f32 sin_pitch;
-    void *spawned;
+    ModelEffect *spawned;
     s32 colour;
 
     ground = &arg0->ground;
@@ -163,7 +164,7 @@ s32 func_1518AD20(Game1B81D0Splash *arg0) {
             }
             spawned = func_15132A4C(&particle, 3, 0xFF, 4, arg0->fieldC, arg0->field1);
             if (spawned != NULL) {
-                *(f32 *)((u8 *)spawned + 0x170) = *ground;
+                *(f32 *)(spawned + 1) = *ground;
             }
             count--;
         }
@@ -307,7 +308,7 @@ void func_1518B2A8(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, u16 arg4, s32 arg5, 
     f32 baseY;
     f32 baseZ;
     f32 scale;
-    void *spawned;
+    ModelEffect *spawned;
 
     if (arg0 != NULL) {
         particle.field56 = arg4;
@@ -360,7 +361,7 @@ void func_1518B2A8(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, u16 arg4, s32 arg5, 
                 particle.field62 = 2;
                 spawned = func_15132A4C(&particle, 3, 0xFF, 4, arg6, 0);
                 if (spawned != NULL) {
-                    *(f32 *)((u8 *)spawned + 0x170) = ground.height;
+                    *(f32 *)(spawned + 1) = ground.height;
                 }
                 count = (func_150ADA20() & 3) + 1;
                 baseX = particle.field28;
@@ -382,7 +383,7 @@ void func_1518B2A8(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, u16 arg4, s32 arg5, 
                     particle.field62 = 3;
                     spawned = func_15132A4C(&particle, 3, 0xFF, 4, arg6, 0);
                     if (spawned != NULL) {
-                        *(f32 *)((u8 *)spawned + 0x170) = ground.height;
+                        *(f32 *)(spawned + 1) = ground.height;
                     }
                 }
             }

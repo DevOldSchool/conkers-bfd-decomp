@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1BFDD0.c
@@ -16,7 +17,7 @@ typedef struct Game1BFDD0Packet {
 } Game1BFDD0Packet;
 
 void func_15192920(void *arg0) {
-    void *result;
+    TimedEffect *result;
     Game1BFDD0Packet packet;
 
     if (arg0 == 0) {
@@ -27,7 +28,7 @@ void func_15192920(void *arg0) {
     packet.value = 0.0f;
     result = func_151491F4(0x23, -1, 0x14, 1, 0x10, 0xC, 0xFF, 1);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &packet, 0xC);
+        func_10022EC0(result + 1, &packet, 0xC);
     }
 }
 typedef struct Game1BFDD0Emitter {
@@ -56,7 +57,7 @@ void *func_15130374(void *, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 
 void func_151929A4(TimedEffect *arg0) {
-    void *result;
+    SpriteEffect *result;
     u8 side;
     f32 scale;
     f32 speed;
@@ -122,7 +123,7 @@ void func_151929A4(TimedEffect *arg0) {
             emitter.velocityZ = velocity->z * scale;
             result = func_15130374(&emitter, 1, 4, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0xA8, &extra, 4);
+                func_10022EC0(result + 1, &extra, 4);
             }
             packet->value -= 1.0f;
         } while (packet->value > 1.0f);
@@ -131,7 +132,7 @@ void func_151929A4(TimedEffect *arg0) {
 
 
 s32 func_15192D48(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
-    void *result;
+    TimedEffect *result;
     Game1BFDD0Packet packet;
 
     if (arg0 == 0) {
@@ -142,7 +143,7 @@ s32 func_15192D48(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     packet.value = 0.0f;
     result = func_151491F4(arg1, -1, 0x18, 1, 0x16, 0xC, (s32)arg2, arg3);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &packet, 0xC);
+        func_10022EC0(result + 1, &packet, 0xC);
     }
     return (s32)result;
 }

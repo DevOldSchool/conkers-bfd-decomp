@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_F8590.c
@@ -348,7 +349,7 @@ void *func_15130374(s32, u8, s32, u8, s32);
 s32 func_150CBABC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
-    void *temp_v0;
+    SpriteEffect *temp_v0;
     GameF8590Particle packet;
     f32 size;
     f32 sp2C;
@@ -399,7 +400,7 @@ s32 func_150CBABC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp2C = D_800A0630;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0xA8, &sp2C, 4U);
+        func_10022EC0(temp_v0 + 1, &sp2C, 4U);
     }
     return 1;
 }

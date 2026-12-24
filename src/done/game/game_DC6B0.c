@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_DC6B0.c
@@ -112,7 +113,7 @@ void func_150AF328(TimedEffect *arg0) {
         packet.field4C = 0.0f;
         packet.field50 = 0.0f;
         do {
-            void *result;
+            SpriteEffect *result;
             extension.field2 = func_150ADA20() % 5U + 4;
             extension.field3 = func_150ADA20() % 5U + 4;
             extension.x = func_150ADA68() * 11.0f;
@@ -125,7 +126,7 @@ void func_150AF328(TimedEffect *arg0) {
             packet.scaleX = packet.scaleY = func_150ADA68() * 71.0f + 80.0f;
             result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0xA8, &extension, 0x10);
+                func_10022EC0(result + 1, &extension, 0x10);
             }
             state->counter -= 1.0f;
         } while (state->counter > 1.0f);
@@ -426,7 +427,7 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     Vec3f delta;
     f32 length;
     f32 inverse_length;
-    u8 *created;
+    ModelEffect *created;
     GameDC6B0Link link;
     void **slot;
 
@@ -468,7 +469,7 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
         packet.field4C = 0.0f;
         created = func_1513264C(&packet, 3, 0xFF, 0, 4, arg2, arg3);
         if (created != 0) {
-            slot = (void **)(created + 0x170);
+            slot = (void **)(created + 1);
             func_10022EC0(slot, &link.zero, 4);
             link.object = created;
             *slot = func_151B7328(&link, 1, 8, arg2, arg3);

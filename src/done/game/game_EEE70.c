@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_EEE70.c
@@ -68,7 +69,7 @@ void func_150C1A40(GameEEE70State *arg0, s32 arg1, s32 arg2) {
     f32 size;
     s32 count;
     s32 direction;
-    void *result;
+    ModelEffect *result;
     u8 angle;
 
     if (arg0->field_1D4 != NULL) {
@@ -132,7 +133,7 @@ void func_150C1A40(GameEEE70State *arg0, s32 arg1, s32 arg2) {
                 packet.angularVelocity.y = 25.0f - func_150ADA68() * 50.0f;
                 result = func_15132A4C(&packet, 3, 0xFF, 4, 0xFF, 0);
                 if (result != NULL) {
-                    *(f32 *)((u8 *)result + 0x170) = *(f32 *)((u8 *)arg0 + 0x180);
+                    *(f32 *)(result + 1) = *(f32 *)((u8 *)arg0 + 0x180);
                 }
             } while (direction--);
         }

@@ -6,6 +6,7 @@
 #include "game_functions.h"
 #include "game_vec.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1FC830.c
@@ -422,7 +423,7 @@ void func_151D0058(void *arg0, u8 arg1, u8 arg2, s32 arg3) {
         u8 pad_E[2];
         u32 pad_10;
     } packet;
-    void *result;
+    TimedEffect *result;
 
     packet.object = arg0;
     packet.object_type = *(u8 *)((u8 *)arg0 + 0x3B);
@@ -433,7 +434,7 @@ void func_151D0058(void *arg0, u8 arg1, u8 arg2, s32 arg3) {
     packet.field_6 = *(u16 *)((u8 *)arg0 + 0x84);
     result = func_15149130(0x12C, -1, 0x61, 4, 0, 0x31, 0x10, arg2, arg3);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &packet, 0x10);
+        func_10022EC0(result + 1, &packet, 0x10);
     }
 }
 void func_151D0128(u8 *arg0) {

@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D6E80.c
@@ -445,7 +446,7 @@ typedef struct { u8 pad00[0x74]; f32 speed; } Game1D6E80Emitter;
 void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
                    s32 arg2, s32 arg3, f32 arg4, Game1D6E80Emitter *arg5) {
     Game1D6E80Particle particle;
-    void *result;
+    SpriteEffect *result;
     Game1D6E80Extra extra;
 
     particle.mode = 0x2F;
@@ -503,7 +504,7 @@ void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
     particle.field54 = (func_150ADA68() * 70.0f + 73.0f) * 0.001f;
     result = func_151303BC((s32)&particle, 2U, 0x28);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0xA8, &extra, 0x28U);
+        func_10022EC0(result + 1, &extra, 0x28U);
     }
 }
 /* Call context: func_151423D8: unique active project prototype */
@@ -945,7 +946,7 @@ void *func_151303BC(s32, u8, s32);
 void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                   f32 arg4, f32 arg5, void *arg6) {
     Game1D6E80Burst burst;
-    void *spawned;
+    SpriteEffect *spawned;
     Game1D6E80BurstMotion motion;
     burst.kind = 0x2F;
     burst.texture = 0xC01;
@@ -1001,7 +1002,7 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
     burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC((s32)&burst, 2, 0x28);
-    if (spawned != NULL) func_10022EC0((u8 *)spawned + 0xA8, &motion, 0x28);
+    if (spawned != NULL) func_10022EC0(spawned + 1, &motion, 0x28);
 }
 s32 func_10010F30(s32, s32, s32, s32, s32);
 void func_100111C8(s32, void *);

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1CBE20.c
@@ -145,7 +146,7 @@ void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 arg4) {
         u8 pad7A[2];
         s32 field7C;
     } packet;
-    void *result;
+    ModelEffect *result;
 
     packet.owner = arg0;
     packet.values[0] = 1.0f;
@@ -186,7 +187,7 @@ void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 arg4) {
     packet.field7C = 0;
     result = func_1513264C(&packet.values[0], 3, 0xFF, 0, 4, arg3, arg4);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x170, &packet.owner, 4);
+        func_10022EC0(result + 1, &packet.owner, 4);
     }
 }
 
