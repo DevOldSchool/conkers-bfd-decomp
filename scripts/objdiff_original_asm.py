@@ -66,7 +66,9 @@ def own_data_placement(root: Path, spec: dict) -> dict[str, int]:
     for section, name in (('.data', r'\w+_data'), ('.rodata', r'\w+')):
         found = re.findall(r'\.game_rodata_' + name + r' (0x[0-9A-Fa-f]+) \(INFO\) : SUBALIGN\(4\) \{ \*'
                            + re.escape(unit) + r'\.o\(' + re.escape(section) + r'\) \}', text)
-        if len(found) == 1:
+        if len(found) > 1:
+            raise ValueError(f'{unit}: {len(found)} whole-section placements of {section} in {script.name}')
+        if found:
             placements[section] = int(found[0], 16)
     return placements
 
