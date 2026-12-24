@@ -77,7 +77,6 @@ typedef struct {
 } Game6AD30Actor;
 
 typedef void Game6AD30Callback(void);
-extern Game6AD30Callback *D_800863FC[];
 
 f32 func_1506AD30(Game6AD30Actor *arg0, f32 arg1, u8 arg2) {
     s32 token;

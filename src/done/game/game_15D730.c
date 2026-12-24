@@ -141,8 +141,6 @@ typedef struct Game15D730Particle {
     s8 kill73;
 } Game15D730Particle;
 
-extern s32 (*D_80089760[])(Game15D730Particle *, Vec3f *);
-extern void (*D_80089800[])(Game15D730Particle *);
 
 void func_151303EC(Game15D730Particle *arg0) {
     s32 unused;
@@ -256,7 +254,6 @@ Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern s32 (*D_80089804[])(Game15D730Particle *, s16);
 
 Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
     if ((arg1->flags & 0x40000) && !(arg1->viewMask & (1 << arg2))) {

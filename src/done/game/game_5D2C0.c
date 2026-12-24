@@ -226,7 +226,6 @@ void func_150A7A48(void *, void *, void *);
 void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 void func_1503F4B0(AttachedModel *);
-extern AttachmentCallback D_800841C0[];
 
 void func_15030468(void) {
     ActorAttachment *node;

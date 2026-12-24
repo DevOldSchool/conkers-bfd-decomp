@@ -195,6 +195,68 @@ extern Gfx D_80083A40[24][2];
 extern Gfx D_80083BC0[24][2];
 extern Gfx D_80083D40[24][2];
 extern Gfx D_80083EC0[24][2];
+
+/* Tables of callbacks and other data of one unit each. The structures without a definition here belong to that unit;
+ * hoist-externs cannot see them. */
+union Game1A1E50DisplayCommand;
+struct BloodState;
+struct CharacterFlamethrowerActor;
+struct ColourFramebufferEffect;
+struct Game13D350Command;
+struct Game15D730Particle;
+struct Game15F680TransformState;
+struct Game169510Effect;
+struct Game1765E0DispatchState;
+struct Game1765E0Effect;
+struct Game1844C0RenderActor;
+struct Game185560RenderActor;
+extern void (*D_80082BFC[])(PointLight *, s32);
+extern void (*D_80082D60[])(s32);
+extern void (*D_80082F28[])(struct178 *, f32);
+extern AttachmentCallback D_800841C0[];
+extern void (*D_800863FC[])(void);
+extern struct Game13D350Command *(*D_800891D8[])(struct Game13D350Command *, f32, f32, f32, f32, f32, f32, s32);
+extern s32 (*D_80089760[])(struct Game15D730Particle *, Vec3f *);
+extern void (*D_80089800[])(struct Game15D730Particle *);
+extern s32 (*D_80089804[])(struct Game15D730Particle *, s16);
+extern s32 (*D_800898B0[])(struct Game15F680TransformState *);
+extern s32 (*D_80089914[])(struct Game15F680TransformState *);
+extern void (*D_8008997C[])(struct Game15F680TransformState *);
+extern s32 (*D_80089988[])(struct Game15F680TransformState *);
+extern s32 *(*D_800899A4[])(s32 *, struct Game15F680TransformState *, s32);
+extern void (*D_80089B70[])(struct BloodState *);
+extern void (*D_80089B88[])(struct BloodState *);
+extern Vtx *(*D_80089E1C[])(struct Game169510Effect *, s16);
+extern void (*D_8008A4C0[])(struct Game1765E0Effect *);
+extern void (*D_8008A4E8[])(struct Game1765E0Effect *);
+extern s32 (*D_8008A670[])(s32, struct Game1765E0DispatchState *, s16);
+extern s32 (*D_8008AD90[])(AnimatedModelEffect *);
+extern s32 (*D_8008ADA0[])(AnimatedModelEffect *);
+extern Gfx *(*D_8008ADBC[])(Gfx *, struct Game1844C0RenderActor *, s16, u8 *, u8 *);
+extern Gfx *(*D_8008ADCC[])(Gfx *, struct Game1844C0RenderActor *, s16, u8 *);
+extern s32 (*D_8008AE0C[])(void *, struct Game185560RenderActor *);
+extern void (*D_8008B0D8[])(struct ColourFramebufferEffect *, s32);
+extern s32 (*D_8008CBA0[])(Game19A8B0Motion *);
+extern union Game1A1E50DisplayCommand *(*D_8008CD74[])(union Game1A1E50DisplayCommand *, s32);
+extern union Game1A1E50DisplayCommand *(*D_8008CD7C[])(union Game1A1E50DisplayCommand *, s32);
+extern Game1BA670Record *D_8008D5E0[];
+extern s32 (*D_8008D628[])(JointEmitterEffect *);
+extern const Game1BC650Record *D_8008D630[];
+extern void (**D_8008F860[])(void *);
+extern s32 (*D_8008F880[])(struct CharacterFlamethrowerActor *);
+extern void (*D_8008F894[])(struct CharacterFlamethrowerActor *);
+extern void (*D_8008F89C[])(struct CharacterFlamethrowerActor *);
+extern s32 (*D_8008F8A8[])(struct CharacterFlamethrowerActor *);
+extern void (*D_8008F8BC[])(struct CharacterFlamethrowerActor *);
+extern s32 (*D_8008F8C4[])(struct CharacterFlamethrowerActor *);
+extern void (*D_8008F900[])(s32, void *, s16, s32);
+extern void (*D_8008F970[])(ScatterEffect *, f32 *, f32, u8);
+extern s32 (*D_8008FAF0[])(HoltenRopeEffect *, void *, s32);
+extern s32 (*D_8008FAF8[])(HoltenRopeEffect *);
+extern s32 (*D_8008FB10[])(HoltenRopeEffect *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u8 *,
+                                  u8 *);
+extern Game71820Hit D_800D9860;
+
 /* BEGIN hoist-externs generated section: ./conker hoist-externs rewrites it */
 #include "game_vec.h"
 

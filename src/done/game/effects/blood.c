@@ -776,7 +776,6 @@ void func_1513530C(void *arg0) {
     func_15169824(arg0);
 }
 /* extern */
-extern void (*D_80089B70[])(BloodState *);
 
 void func_100111C8(u16 arg0);
 void func_1513532C(struct102 *arg0) {
@@ -796,7 +795,6 @@ void func_1513532C(struct102 *arg0) {
     }
     tbl[idx](arg0);
 }
-extern void (*D_80089B88[])(BloodState *);
 
 void func_151353A8(struct102 *arg0) {
     void (**tbl)(struct102 *) = (void (**)(struct102 *))D_80089B88;

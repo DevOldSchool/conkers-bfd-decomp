@@ -97,8 +97,6 @@ void func_1515728C(AnimatedModelEffect *arg0) {
 }
 void func_1503F4B0(void *);
 
-extern s32 (*D_8008AD90[])(AnimatedModelEffect *);
-extern s32 (*D_8008ADA0[])(AnimatedModelEffect *);
 
 void func_151572D0(AnimatedModelEffect *effect) {
     s32 result;
@@ -187,8 +185,6 @@ typedef struct Game1844C0RenderActor {
 
 typedef Gfx *(*Game1844C0PreCallback)(Gfx *, Game1844C0RenderActor *, s16, u8 *, u8 *);
 typedef Gfx *(*Game1844C0PostCallback)(Gfx *, Game1844C0RenderActor *, s16, u8 *);
-extern Game1844C0PreCallback D_8008ADBC[];
-extern Game1844C0PostCallback D_8008ADCC[];
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);

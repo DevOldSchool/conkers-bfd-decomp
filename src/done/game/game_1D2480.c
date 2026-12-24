@@ -75,7 +75,6 @@ void func_151A5070(Game1D2480Effect *arg0) {
     arg0->field_15 = (u8)var_v0;
 }
 typedef void (*Func151A5130Callback)(s32 arg0, void *arg1, s16 arg2, s32 arg3);
-extern void (*D_8008F900[])(s32 arg0, void *arg1, s16 arg2, s32 arg3);
 
 void func_151A5130(s32 arg0, void *arg1, s16 arg2, s32 arg3) {
     D_8008F900[((u8 *) arg1)[0x14]](arg0, arg1, arg2, arg3);

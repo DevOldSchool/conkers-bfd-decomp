@@ -18,8 +18,6 @@ typedef s32 (*HoltenRopeUpdateCallback)(HoltenRopeEffect *);
 
 void func_100226F0(void *, s32);
 void *func_10022EC0(void *, const void *, u32);
-extern HoltenRopeStateCallback D_8008FAF0[];
-extern HoltenRopeUpdateCallback D_8008FAF8[];
 
 HoltenRopeEffect *func_151B30B0(void *arg0, f32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     HoltenRopeEffect *result;
@@ -88,7 +86,6 @@ Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-extern HoltenRopeRenderCallback D_8008FB10[];
 
 Gfx *func_151B32C8(Gfx *arg0, HoltenRopeEffect *arg1, s16 arg2) {
     s32 flags;

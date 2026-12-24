@@ -286,8 +286,6 @@ f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);
 typedef void (*Game1BA670Callback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
 typedef s32 (*Game1BA670StateCallback)(struct JointEmitterEffect *);
-extern Game1BA670Record *D_8008D5E0[];
-extern Game1BA670StateCallback D_8008D628[];
 void func_1518D6E0(void *arg0) {
     Game1BA670State *state = arg0;
     s8 kill;

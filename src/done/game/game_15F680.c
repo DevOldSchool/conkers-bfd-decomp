@@ -85,10 +85,6 @@ void func_15142838(s32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 typedef s32 (*Game15F680Update)(Game15F680TransformState *);
 typedef void (*Game15F680Cleanup)(Game15F680TransformState *);
-extern Game15F680Update D_800898B0[];
-extern Game15F680Update D_80089914[];
-extern Game15F680Update D_80089988[];
-extern Game15F680Cleanup D_8008997C[];
 s32 func_1514672C(f32 *);
 
 void func_151321D0(Game15F680TransformState *arg0) {
@@ -420,7 +416,6 @@ s32 *func_15142B7C(s32 *, s32, s32);
 void *func_15142C10(void *, s32, s32, s32, s32, u8 *);
 s32 func_151462C8(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
 typedef s32 *(*Game15F680Draw)(s32 *, Game15F680TransformState *, s32);
-extern Game15F680Draw D_800899A4[];
 
 typedef struct Game15F680Command {
     u32 w0;

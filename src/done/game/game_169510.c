@@ -919,7 +919,6 @@ s32 func_1513D6FC(void *arg0, s16 angle, f32 arg2, f32 arg3, s32 arg4, s32 arg5,
     }
     return 1;
 }
-extern Vtx *(*D_80089E1C[])(Game169510Effect *, s16);
 
 Gfx *func_1513DB00(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
     s32 mode;

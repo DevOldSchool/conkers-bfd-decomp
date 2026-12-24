@@ -104,7 +104,6 @@ void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
     }
 }
 
-extern s32 (*D_8008CBA0[])(Game19A8B0Motion *);
 
 void func_1516D678(Game19A8B0Motion *arg0) {
     s32 value;

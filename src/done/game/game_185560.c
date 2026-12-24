@@ -109,7 +109,6 @@ typedef struct Game185560Command {
 } Game185560Command;
 
 typedef s32 (*Game185560DrawCallback)(void *, Game185560RenderActor *);
-extern Game185560DrawCallback D_8008AE0C[];
 s32 *func_15142B7C(s32 *, s32, s32);
 void *func_15142C10(void *, s32, s32, s32, s32, u8 *);
 void *func_15142CF0(void *, s32, s32, s32, s32, s32, s32, u8 *);

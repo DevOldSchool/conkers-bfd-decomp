@@ -164,7 +164,6 @@ s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 f32 func_15144AA8(s32);
 Vec3f *func_15144B34(s32);
 void *func_10022EC0(void *, const void *, u32);
-extern Game71820Hit D_800D9860;
 
 void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
     struct108 *entity;

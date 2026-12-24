@@ -440,7 +440,6 @@ s32 func_150139AC(struct178 *arg0) {
 }
 typedef void (*Game40490Callback)(struct178 *, f32);
 
-extern Game40490Callback D_80082F28[];
 
 s32 func_15013C38(struct178 *state) {
     Game40490Callback callback;

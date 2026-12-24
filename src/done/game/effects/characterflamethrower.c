@@ -988,9 +988,6 @@ typedef struct CharacterFlamethrowerRibbonNode {
 #define CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, capacity) (index)--; if ((index) < 0) (index) = (capacity) - 1
 
 void func_15198110(struct CharacterFlamethrowerActor *, s32);
-extern void (*D_8008F894[])(CharacterFlamethrowerActor *);
-extern void (*D_8008F89C[])(CharacterFlamethrowerActor *);
-extern s32 (*D_8008F880[])(CharacterFlamethrowerActor *);
 
 s32 func_15196748(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerJet *state;
@@ -2430,8 +2427,6 @@ typedef struct CharacterFlamethrowerMovingPoint {
     f32 texture;
 } CharacterFlamethrowerMovingPoint;
 
-extern s32 (*D_8008F8C4[])(CharacterFlamethrowerActor *);
-extern void (*D_8008F8BC[])(CharacterFlamethrowerActor *);
 void func_1519BE1C(Vec3f *, Vec3f *, f32, f32);
 
 s32 func_15199A10(CharacterFlamethrowerActor *arg0) {
@@ -2805,7 +2800,6 @@ f32 func_15144528(f32, f32, f32);
 void func_15143794(s16, s16, f32, void *);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_1508B20C(f32, f32, f32, f32);
-extern s32 (*D_8008F8A8[])(CharacterFlamethrowerActor *);
 
 typedef struct CharacterFlamethrowerSparkMotion {
     Vec3f velocity;

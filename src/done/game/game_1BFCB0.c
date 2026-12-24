@@ -16,7 +16,6 @@ typedef void (*Game1BFCB0Handler)(void *arg0);
 
 extern s32 func_151928B0(void *arg0, s32 *arg1);
 extern s32 func_1510F8CC(s32 arg0);
-extern Game1BFCB0Handler *D_8008F860[];
 
 void func_15192800(struct127 *arg0, s32 arg1) {
     s32 sp2C;

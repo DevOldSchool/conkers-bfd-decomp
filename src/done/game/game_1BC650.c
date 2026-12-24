@@ -106,7 +106,6 @@ void func_1518F49C(JointEmitterEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-extern const Game1BC650Record *D_8008D630[];
 s32 func_1518FDC4(struct127 *, s8 *, u8);
 s32 func_1518F5D0(struct127 *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
 

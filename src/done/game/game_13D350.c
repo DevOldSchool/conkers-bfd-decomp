@@ -24,7 +24,6 @@ struct Game13D350Command *func_151106A8(struct Game13D350Command *);
 struct Game13D350Command *func_15110544(struct Game13D350Command *, s32, s32, s32, s32, s32, s32, u8);
 s32 func_151108C4(f32, f32, f32, f32, f32);
 void *func_1501A490(void *, s16, s32, s32, s32, s32);
-extern Game13D350ViewDraw D_800891D8[];
 
 Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
     s32 left;
