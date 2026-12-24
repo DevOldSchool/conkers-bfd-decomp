@@ -226,7 +226,7 @@ GAME_DEFINED_GLOBAL_OBJS := $(shell python3 scripts/game_defined_globals.py --li
 # Objects whose whole .rodata has a reviewed placement; the compile step trims
 # that section to its asserted size with 4-byte alignment (scripts/trim_game_rodata.py).
 GAME_TRIM_RODATA_OBJS := $(shell python3 scripts/trim_game_rodata.py --list)
-GAME_SPLIT_RODATA_OBJS := game_B4080.o game_5D2C0.o game_11D830.o game_16EE20.o game_1F2730.o game_981E0.o effects_sight.o game_127060.o game_10D7B0.o game_1EF500.o game_AEB40.o game_14BC30.o game_FE850.o game_18A8F0.o game_14EE80.o game_13F9D0.o game_3F820.o game_14F8F0.o
+GAME_SPLIT_RODATA_OBJS := game_B4080.o game_5D2C0.o game_11D830.o game_16EE20.o game_1F2730.o game_981E0.o effects_sight.o game_127060.o game_10D7B0.o game_1EF500.o game_AEB40.o game_14BC30.o game_FE850.o game_18A8F0.o game_14EE80.o game_13F9D0.o game_3F820.o game_14F8F0.o game_E8C10.o game_14F580.o game_7FC10.o game_B21B0.o
 GAME_LIB_OBJECTS := $(addprefix lib/ultralib/build/G/libultra_rom/src/,\
 	gu/random.o gu/ortho.o gu/normalize.o gu/mtxcatl.o gu/mtxcatf.o gu/sqrtf.o \
 	gu/mtxutil.o \

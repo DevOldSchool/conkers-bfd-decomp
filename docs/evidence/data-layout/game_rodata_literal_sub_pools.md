@@ -162,6 +162,16 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_981E0 | 0x6C0 | 0x1C | 0x8009A0F8 | pool (func_15074A94 to func_15074F48) | `44A28000 3CA3D70A` (1300.0, 0.02; `func_15074A94`), `3DCCCCCD` (`func_15074B7C`), `4222F983` (`func_15074C80`), `C5251000 453DF000 3CF5C28F` (`func_15074F48`); extern reads until 2026-12-24. The three zero words `0x8009A114`-`0x8009A11F` after it are read by no code and are not placed |
 | game_14F8F0 | 0x0 | 0x1C | 0x800A3480 | pool (func_15122440) | 0.017453292, 1.5707964, 999.0, 0.017453292, 2.2, 2.2, 0.15; literals since 2026-12-24 |
 | game_14F8F0 | 0x1C | 0x4 | 0x800A34A0 | pool (func_15122980) | 0.017453292; literal since 2026-12-24 |
+| game_B21B0 | 0x0 | 0x3C | 0x8009D920 | named `const` objects | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |
+| game_B21B0 | 0x3C | 0x8 | 0x8009D960 | pool | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |
+| game_B21B0 | 0x44 | 0x30 | 0x8009D970 | table, sites 0xA3C / 0xA44 | twelve setter targets |
+| game_B21B0 | 0x74 | 0x1C | 0x8009D9A0 | table, sites 0xCE4 / 0xCEC | seven selector targets |
+| game_7FC10 | 0x0 | 0x18 | 0x80099348 | pool | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |
+| game_7FC10 | 0x18 | 0x4 | 0x80099364 | pool | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |
+| game_14F580 | 0x0 | 0x4 | 0x800A3460 | pool | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |
+| game_14F580 | 0x4 | 0x10 | 0x800A3470 | pool | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |
+| game_E8C10 | 0x0 | 0xAC | 0x8009FE90 | pool | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |
+| game_E8C10 | 0xAC | 0x18 | 0x8009FFD0 | pool | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |
 | game_49D30 | 0x0 | 0x4 | 0x800969C0 | pool (func_1501D044) | `4479C000` (999.0) |
 | game_49D30 | 0x4 | 0x4 | 0x800969CC | pool (func_1501EC38) | `C61C3C00` (-9999.0; round-32) |
 | game_49D30 | 0x8 | 0x4 | 0x800969D0 | pool (func_1501F72C) | `3C23D70A` (0.01) |

@@ -426,10 +426,6 @@ SECTIONS
     .game_rodata_1ef500_0 0x800AA9D0 (INFO) : SUBALIGN(4) { *game_1EF500.o(.rodata.1ef500_0) }
     .game_rodata_1ef500_60 0x800AAA34 (INFO) : SUBALIGN(4) { *game_1EF500.o(.rodata.1ef500_60) }
     /* ROM-verified constants: docs/evidence/data-layout/game_e8c10_float_constants.md. */
-    .game_rodata_e8c10 0x8009FE90 (INFO) : SUBALIGN(4)
-    {
-        *game_E8C10.o(.rodata)
-    }
     /* ROM-verified constant: docs/evidence/data-layout/game_19a8b0_float_constant.md. */
     .game_rodata_19a8b0 0x800A6E00 (INFO) : SUBALIGN(4) { *game_19A8B0.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_19e040_float_constants.md. */
@@ -685,8 +681,6 @@ SECTIONS
     .game_rodata_15d730 0x800A37F0 (INFO) : SUBALIGN(4) { *game_15D730.o(.rodata) }
     /* Actor command dispatcher: docs/evidence/data-layout/game_61490_jump_table.md. */
     .game_rodata_61490 0x80097C80 (INFO) : SUBALIGN(4) { *game_61490.o(.rodata) }
-    /* Twelve setter and seven selector targets: docs/evidence/data-layout/game_b21b0_jump_table.md. */
-    .game_rodata_b21b0 0x8009D970 (INFO) : SUBALIGN(4) { *game_B21B0.o(.rodata) }
     /* Explosion and particle scale literals: docs/evidence/data-layout/game_10c170_float_constants.md. */
     .game_rodata_10c170 0x800A0D60 (INFO) : SUBALIGN(4) { *game_10C170.o(.rodata) }
     /* Range limits: docs/evidence/data-layout/game_b3020_float_constants.md. */
@@ -1023,6 +1017,28 @@ SECTIONS
     .game_rodata_14c3f0 0x800A3378 (INFO) : SUBALIGN(4) { *game_14C3F0.o(.rodata) }
     /* Literals: docs/evidence/data-layout/game_rodata_extern_float_literals.md. */
     .game_rodata_14f130 0x800A3440 (INFO) : SUBALIGN(4) { *game_14F130.o(.rodata) }
+    /* Literals: docs/evidence/data-layout/game_rodata_extern_float_literals.md. */
+    .game_rodata_193430 0x800A6C94 (INFO) : SUBALIGN(4) { *game_193430.o(.rodata) }
+    /* Model groups, literals, and twelve setter and seven selector targets:
+     * docs/evidence/data-layout/game_b21b0_jump_table.md. */
+    .game_rodata_b21b0_0 0x8009D920 (INFO) : SUBALIGN(4) { *game_B21B0.o(.rodata.b21b0_0) }
+    .game_rodata_b21b0_3c 0x8009D960 (INFO) : SUBALIGN(4) { *game_B21B0.o(.rodata.b21b0_3c) }
+    .game_rodata_b21b0_44 0x8009D970 (INFO) : SUBALIGN(4) { *game_B21B0.o(.rodata.b21b0_44) }
+    .game_rodata_b21b0_74 0x8009D9A0 (INFO) : SUBALIGN(4) { *game_B21B0.o(.rodata.b21b0_74) }
+    /* Data-only files: docs/evidence/data-layout/game_data_files.md. */
+    .game_rodata_data_800A19E0 0x800A19E0 (INFO) : SUBALIGN(4) { *game_data_800A19E0.o(.rodata) }
+    .game_rodata_data_80084300_data 0x80084300 (INFO) : SUBALIGN(4) { *game_data_80084300.o(.data) }
+    /* Literals: docs/evidence/data-layout/game_rodata_extern_float_literals.md. */
+    .game_rodata_7fc10_0 0x80099348 (INFO) : SUBALIGN(4) { *game_7FC10.o(.rodata.7fc10_0) }
+    .game_rodata_7fc10_18 0x80099364 (INFO) : SUBALIGN(4) { *game_7FC10.o(.rodata.7fc10_18) }
+    /* Literals: docs/evidence/data-layout/game_rodata_extern_float_literals.md. */
+    .game_rodata_14f580_0 0x800A3460 (INFO) : SUBALIGN(4) { *game_14F580.o(.rodata.14f580_0) }
+    .game_rodata_14f580_4 0x800A3470 (INFO) : SUBALIGN(4) { *game_14F580.o(.rodata.14f580_4) }
+    /* Literals: docs/evidence/data-layout/game_rodata_extern_float_literals.md. */
+    .game_rodata_e8c10_0 0x8009FE90 (INFO) : SUBALIGN(4) { *game_E8C10.o(.rodata.e8c10_0) }
+    .game_rodata_e8c10_ac 0x8009FFD0 (INFO) : SUBALIGN(4) { *game_E8C10.o(.rodata.e8c10_ac) }
+    /* Literals: docs/evidence/data-layout/game_rodata_extern_float_literals.md. */
+    .game_rodata_f8590 0x800A05E0 (INFO) : SUBALIGN(4) { *game_F8590.o(.rodata) }
     .game_rodata_14f8f0_0 0x800A3480 (INFO) : SUBALIGN(4) { *game_14F8F0.o(.rodata.14f8f0_0) }
     .game_rodata_14f8f0_1c 0x800A34A0 (INFO) : SUBALIGN(4) { *game_14F8F0.o(.rodata.14f8f0_1c) }
     .game_rodata_15a840 0x800A36E0 (INFO) : SUBALIGN(4) { *game_15A840.o(.rodata) }
@@ -1351,6 +1367,16 @@ __game_rodata_14bc30_38_base = ADDR(.game_rodata_14bc30_38) - 0x38;
 __game_rodata_14bc30_50_base = ADDR(.game_rodata_14bc30_50) - 0x50;
 __game_rodata_14f8f0_0_base = ADDR(.game_rodata_14f8f0_0);
 __game_rodata_14f8f0_1c_base = ADDR(.game_rodata_14f8f0_1c) - 0x1C;
+__game_rodata_b21b0_0_base = ADDR(.game_rodata_b21b0_0);
+__game_rodata_b21b0_3c_base = ADDR(.game_rodata_b21b0_3c) - 0x3C;
+__game_rodata_b21b0_44_base = ADDR(.game_rodata_b21b0_44) - 0x44;
+__game_rodata_b21b0_74_base = ADDR(.game_rodata_b21b0_74) - 0x74;
+__game_rodata_7fc10_0_base = ADDR(.game_rodata_7fc10_0);
+__game_rodata_7fc10_18_base = ADDR(.game_rodata_7fc10_18) - 0x18;
+__game_rodata_14f580_0_base = ADDR(.game_rodata_14f580_0);
+__game_rodata_14f580_4_base = ADDR(.game_rodata_14f580_4) - 0x4;
+__game_rodata_e8c10_0_base = ADDR(.game_rodata_e8c10_0);
+__game_rodata_e8c10_ac_base = ADDR(.game_rodata_e8c10_ac) - 0xAC;
 __game_rodata_fe850_0_base = ADDR(.game_rodata_fe850_0);
 __game_rodata_fe850_c_base = ADDR(.game_rodata_fe850_c) - 0xC;
 __game_rodata_18a8f0_0_base = ADDR(.game_rodata_18a8f0_0);
@@ -1481,7 +1507,6 @@ ASSERT(SIZEOF(.game_rodata_147470) == 0x10, "game_147470 constant pool extent ch
 ASSERT(SIZEOF(.game_rodata_147c70) == 0x8, "game_147C70 literal extent changed")
 
 ASSERT(SIZEOF(.game_rodata_61490) == 0x9C, "game_61490 table extent changed")
-ASSERT(SIZEOF(.game_rodata_b21b0) == 0x4C, "game_B21B0 table extent changed")
 ASSERT(SIZEOF(.game_rodata_b3020) == 0x14, "game_B3020 range literal extent changed")
 ASSERT(SIZEOF(.game_rodata_10c170) == 0x1F4, "game_10C170 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_cb3d0) == 0xC8, "game_CB3D0 table extent changed")
@@ -1639,8 +1664,6 @@ ASSERT(SIZEOF(.game_rodata_183640) == 0x14, "game_183640 constant pool extent ch
 ASSERT(SIZEOF(.game_rodata_1865d0) == 0x7C, "game_1865D0 .rodata extent changed")
 ASSERT(SIZEOF(.game_rodata_1ef500_0) == 0x60, "game_1EF500 func_151C3B0C table extent changed")
 ASSERT(SIZEOF(.game_rodata_1ef500_60) == 0x54, "game_1EF500 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_e8c10) == 0xB0,
-       "game_E8C10 particle literal extent changed")
 ASSERT(SIZEOF(.game_rodata_19f150) == 0x180, "game_19F150 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_19a8b0) == 0x88, "game_19A8B0 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_19e040) == 0x130,
@@ -2206,6 +2229,20 @@ ASSERT(SIZEOF(.game_rodata_1435c0) == 0x8, "game_1435C0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_143de0) == 0x8, "game_143DE0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_14c3f0) == 0x4, "game_14C3F0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_14f130) == 0x18, "game_14F130 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_193430) == 0x4, "game_193430 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_b21b0_0) == 0x3C, "game_B21B0 literals at 8009D920 extent changed")
+ASSERT(SIZEOF(.game_rodata_b21b0_3c) == 0x8, "game_B21B0 literals at 8009D960 extent changed")
+ASSERT(SIZEOF(.game_rodata_b21b0_44) == 0x30, "game_B21B0 literals at 8009D970 extent changed")
+ASSERT(SIZEOF(.game_rodata_b21b0_74) == 0x1C, "game_B21B0 literals at 8009D9A0 extent changed")
+ASSERT(SIZEOF(.game_rodata_data_800A19E0) == 0xC, "game_data_800A19E0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_data_80084300_data) == 0x50, "game_data_80084300 .data extent changed")
+ASSERT(SIZEOF(.game_rodata_7fc10_0) == 0x18, "game_7FC10 literals at 80099348 extent changed")
+ASSERT(SIZEOF(.game_rodata_7fc10_18) == 0x4, "game_7FC10 literals at 80099364 extent changed")
+ASSERT(SIZEOF(.game_rodata_14f580_0) == 0x4, "game_14F580 literals at 800A3460 extent changed")
+ASSERT(SIZEOF(.game_rodata_14f580_4) == 0x10, "game_14F580 literals at 800A3470 extent changed")
+ASSERT(SIZEOF(.game_rodata_e8c10_0) == 0xAC, "game_E8C10 literals at 8009FE90 extent changed")
+ASSERT(SIZEOF(.game_rodata_e8c10_ac) == 0x18, "game_E8C10 literals at 8009FFD0 extent changed")
+ASSERT(SIZEOF(.game_rodata_f8590) == 0x54, "game_F8590 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_14f8f0_0) == 0x1C,
        "game_14F8F0 func_15122440 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_14f8f0_1c) == 0x4,

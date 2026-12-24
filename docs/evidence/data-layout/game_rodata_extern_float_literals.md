@@ -162,11 +162,8 @@ These float-only units keep their `extern` declarations:
 - `game_173D40`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_209B50`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_476D0`: one word left (`0x800968E0`, `func_1501A220`); the literal form changes instructions.
-- `game_7FC10`: the literal form moves relocation sites.
-- `game_FC410`: the literal form changes the code size.
+- `game_7FC10`: one word left (`0x80099360`, `func_150528C8`); the literal form changes instructions.
 
-- `game_14EE80`: needs a split layout.
-- `game_14F580`: needs a split layout.
 
 One unit that stood in this list was converted on 2026-12-24, when its word was
 taken as a literal of a second original object
@@ -549,3 +546,21 @@ original objects, so the unit has a split layout of two pieces and its code boun
 ([placements](game_rodata_literal_sub_pools.md)). `func_15122440` loads `2.2f` twice and adds the two; with
 `rate = 2.2f;` before the branches and `rate *= 2.0f;` in one of them it compiles to the ROM's code, while the
 literals in place of the symbols in the sum change 242 words. Checked on the object alone.
+
+Six more units were converted on 2026-12-24, each compared on its own object:
+
+- `game_F8590`: two points (`0x800A05E0`, `0x800A05EC`, handed to `func_15143134`) and 15 literals, one whole
+  placement at `0x800A05E0`. `func_150CB800` stores its size in a chained store of the whole expression before the two
+  zero stores, and `func_150CBABC` stores `size` directly after the assignment; with the former statement order the
+  literals change 47 and 10 words. The siblings in `game_F5D80` and `game_F9430` have the same two forms.
+- `game_E8C10`: six literals of `func_150BD954` (`0x8009FFD0`), plain replacements. They start a second object after
+  the data-only file at `0x8009FF40`, so the unit has two pieces.
+- `game_14F580`: five literals, plain replacements, in two pieces (`0x800A3460`, `0x800A3470`).
+- `game_7FC10`: seven of eight literals, plain replacements, in two pieces. `0x80099360` (`0.1f`) stays an extern read
+  of `func_150528C8`: `width = count * 0.1f` changes eleven words from `0x15052D5C` on (the order of the multiply among
+  the argument moves), and ten other forms gave the same eleven or more.
+- `game_193430`: `0x800A6C94` of `func_15165F80`. With the literal, the raw cursor loops give a frame eight bytes off.
+  Written with the unit's own vertex type and one loop counter, as `func_15166118` beside it is, and with the angle
+  expression in both calls, the function compiles to the ROM's code. The word is not on a 16-byte address, so its
+  object starts at the 17 bytes of `0xFF` at `0x800A6C80`; no code reads those and they are not defined.
+- `game_B21B0`: two literals behind its model groups ([record](game_b21b0_jump_table.md)).

@@ -332,6 +332,19 @@ D_80099AC4 = 0x80099AC4; // size:0x13
 D_800A2F70 = 0x800A2F70; // size:0x11
 D_800A2F84 = 0x800A2F84; // size:0x6
 
+// Two data-only files and the odd-sized model groups of game_B21B0; padding
+// follows each. See docs/evidence/data-layout/game_data_files.md and
+// game_b21b0_jump_table.md.
+D_80084300 = 0x80084300; // size:0x50
+D_800A19E0 = 0x800A19E0; // size:0xC
+D_8009D920 = 0x8009D920; // size:0x15
+D_8009D938 = 0x8009D938; // size:0x5
+D_8009D940 = 0x8009D940; // size:0x2
+D_8009D944 = 0x8009D944; // size:0x3
+D_8009D948 = 0x8009D948; // size:0x2
+D_8009D94C = 0x8009D94C; // size:0x2
+D_8009D954 = 0x8009D954; // size:0x7
+
 // Objects of the data-only files under src/done/game/data whose extent the
 // reference would otherwise read differently: a symbol padded up to the next
 // one, an array that pointers enter past its start, or a word that code also

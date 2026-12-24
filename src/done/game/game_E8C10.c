@@ -1003,15 +1003,15 @@ s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     emission.mode = 8;
     emission.z = arg4;
     direction = arg13;
-    scale = ((func_150ADA68() * 127.0f) + 85.0f) * D_8009FFD0;
+    scale = ((func_150ADA68() * 127.0f) + 85.0f) * 0.001f;
     emission.dx = direction[0] * scale;
     emission.dy = direction[1] * scale;
     emission.dz = direction[2] * scale;
     emission.random = (func_150ADA20() % 86U) + 0xB4;
     emission.variant = (func_150ADA20() & 3) + 3;
     emission.count = (func_150ADA20() % 31U) + 0x27;
-    emission.angle = ((func_150ADA68() * D_8009FFD4) + D_8009FFD8) * D_8009FFDC;
-    emission.speed = ((func_150ADA68() * 356.0f) + D_8009FFE0) * D_8009FFE4;
+    emission.angle = ((func_150ADA68() * 602.0f) + 407.0f) * 0.01f;
+    emission.speed = ((func_150ADA68() * 356.0f) + 1017.0f) * 0.001f;
     func_15147DA0(&emission.x, &emission.angle, 0, 1, 0xB, 0, 0, 0, 0, 0, 0, &emission.zero, 0, arg14, 1);
     return 1;
 }
