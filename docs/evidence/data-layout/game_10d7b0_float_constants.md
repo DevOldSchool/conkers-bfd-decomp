@@ -63,3 +63,34 @@ change.
 The two zero words after the pool, `0x800A0FD8` and `0x800A0FDC`, are read by no code; `game_10E510`'s tables start
 at `0x800A0FE0`. The words before the pool, `0x800A0FA0`-`0x800A0FB4`, are `game_10D080`'s
 ([record](game_rodata_extern_float_literals.md)).
+
+## The two tables (2026-12-24)
+
+`func_150E06D8` addresses two tables: `0x800A0F70` (`lui`/`addiu` at `0x150E06F8`/`0x150E0714` and at
+`0x150E07C0`/`0x150E07FC`) and `0x800A0F88` (`0x150E07E8`/`0x150E07F8`), each indexed by `arg1 * 12`. The ROM holds
+`17, 0, 90`, `-17, 0, 90` at the first and `17, 0, 150`, `-17, 0, 150` at the second. The unit defines them as
+`const Vec3f D_800A0F70[2]` and `const Vec3f D_800A0F88[2]` (they were `extern u8 []`). The count of two rests on fit
+and on the mirrored values, not on a bound in the code ([row](game_rodata_tables.md)).
+
+Spellings of the three uses compiled against the ROM, with the typed tables:
+
+| First use (`source`) | Call arguments | Result |
+| --- | --- | --- |
+| `(s32 *)((u8 *)D_800A0F70 + arg1 * sizeof(Vec3f))` | `(s32)&D_800A0F70[arg1]`, `(s32)&D_800A0F88[arg1]` | 45 code words differ |
+| same | `(s32)(D_800A0F70 + arg1)`, `(s32)(D_800A0F88 + arg1)` (kept) | equal |
+| same | `(s32)&((Vec3f *)D_800A0F70)[arg1]`, `(s32)&((Vec3f *)D_800A0F88)[arg1]` | equal |
+| `(s32 *)&D_800A0F70[arg1]` or `(s32 *)&D_800A0F70[arg1].x` | `(s32)&D_800A0F70[arg1]`, `(s32)&D_800A0F88[arg1]` | 45 code words differ |
+| `(s32 *)(D_800A0F70 + arg1)` | `(s32)(D_800A0F70 + arg1)`, `(s32)(D_800A0F88 + arg1)` | 95 code words differ (the frame is 8 bytes larger) |
+
+The compiler writes the tables before the unit's literals, so the object's `.rodata` is 0x60 bytes: 0x30 of tables,
+the nine literals and twelve zero bytes. In the ROM `game_10D080`'s five words (`0x800A0FA0`-`0x800A0FB4`) stand
+between the two parts, so the unit has a split layout of two pieces
+([placements](game_rodata_literal_sub_pools.md)): `.rodata.10d7b0_0` at `0x800A0F70` and `.rodata.10d7b0_30` at
+`0x800A0FB4`, each with an exact extent assertion. A table before another unit's words before this unit's literals
+is what one object gives: the functions of `game_10D080` and `game_10D7B0` were compiled together. The units are
+not merged here.
+
+Measured on the compiled object: `romcheck` (the code of the five functions with every relocation resolved at the
+two placements, and both pieces against the ROM) and the split tool on the object (`split ok`, two placements
+accepted by the order check). The link, the full build and the report have not been run with this change. The
+eight zero bytes before the tables, `0x800A0F68`-`0x800A0F70`, are read by no code.

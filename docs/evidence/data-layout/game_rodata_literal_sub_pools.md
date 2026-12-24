@@ -224,6 +224,8 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_F5D80 | 0x6C | 0xC | 0x800A05A0 | pool (func_150CA150) | `41AE6667 422CCCCD 38A7C5AC` (21.800001, 43.2, 0.00008; round-39) |
 | game_127060 | 0x0 | 0x70 | 0x800A1CC0 | named `const` objects and the initializer of one local array | six tables (0x60) and the `kinds` initializer of `func_150FAE18` (0x10), defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
 | game_127060 | 0x70 | 0x64 | 0x800A1D60 | pool (func_150F9BB0, func_150FA1B8, func_150FA520, func_150FAAEC, func_150FB188) | 25 words ([record](game_127060_float_constants.md)); the unit's whole literal pool, unchanged |
+| game_10D7B0 | 0x0 | 0x30 | 0x800A0F70 | named `const` objects | two tables of two points, defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
+| game_10D7B0 | 0x30 | 0x24 | 0x800A0FB4 | pool (func_150E0348, func_150E03F8, func_150E05F8) | 9 words ([record](game_10d7b0_float_constants.md)); the unit's whole literal pool |
 | game_1F2730 | 0x0 | 0x24 | 0x800AAA90 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
 | game_1F2730 | 0x24 | 0x8 | 0x800AAAB4 | pool (func_151C5280) | `3A83126F 3B5A740E` (0.001, 0.0033333334; round-25) |
 | game_1F2730 | 0x2C | 0xC | 0x800AAACC | pool (func_151C577C) | `3DCCCCCD 3E25E354 3E45A1CB` (0.1, 0.162, 0.193) |
@@ -888,6 +890,19 @@ byte.
   own (0x110 bytes equal to 0x800A1CC0..0x800A1DCF on a scratch copy that defines the points after
   `func_150FAE18`); whose they are is not shown ([row](game_rodata_tables.md), [file](game_data_files.md)). Checked
   per object; no link has run on it yet (see [record](game_127060_float_constants.md)).
+
+- **game_10D7B0 (split, 2026-12-24):** the unit's two tables at 0x800A0F70..0x800A0F9F, which `func_150E06D8`
+  addresses, are now defined in the unit, so the object `.rodata` is 0x60 bytes: 0x30 of tables, 0x24 of literals and
+  12 zero alignment bytes. In the ROM the two parts are not adjacent: the 0x14 bytes 0x800A0FA0..0x800A0FB3 between
+  them are `game_10D080`'s constant pair and literals, placed whole. The layout is one `const` range,
+  `.rodata.10d7b0_0` at 0x800A0F70, and the pool `.rodata.10d7b0_30` at 0x800A0FB4. Both tables have names, so the
+  three address pairs of `func_150E06D8` are relocated against the names; the nine literal pairs are rebased on
+  `__game_rodata_10d7b0_30_base`. The tables stand before another unit's words and those before this unit's
+  literals, which a compiler writes only inside one object: `game_10D080` and `game_10D7B0` are parts of one
+  original object (the `.data` at 0x80088980 shows the same for `game_10CD70` to `game_10D7B0`,
+  [file](game_data_files.md)). The units are not merged; merged, the three placements would be one whole section
+  0x800A0F70..0x800A0FD7. Checked per object; no link has run on it yet (see
+  [record](game_10d7b0_float_constants.md)).
 
 - **game_114B80 and game_115F30 (no longer units, 2026-12-24):** each had two rows in the table above, for the
   pools at 0x800A1350 and 0x800A1374 and at 0x800A1384 and 0x800A13B8. Both had left the split tool before, when

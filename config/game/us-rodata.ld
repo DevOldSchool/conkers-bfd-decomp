@@ -57,10 +57,8 @@ SECTIONS
     }
     /* Burst spread scale: docs/evidence/data-layout/game_1188e0_float_constant.md. */
     /* ROM-verified constants: docs/evidence/data-layout/game_10d7b0_float_constants.md. */
-    .game_rodata_10d7b0 0x800A0FB4 (INFO) : SUBALIGN(4)
-    {
-        *game_10D7B0.o(.rodata)
-    }
+    .game_rodata_10d7b0_0 0x800A0F70 (INFO) : SUBALIGN(4) { *game_10D7B0.o(.rodata.10d7b0_0) }
+    .game_rodata_10d7b0_30 0x800A0FB4 (INFO) : SUBALIGN(4) { *game_10D7B0.o(.rodata.10d7b0_30) }
     .game_rodata_1188e0 0x800A1490 (INFO) : SUBALIGN(4) { *game_1188E0.o(.rodata) }
     /* ROM-verified constants: docs/evidence/data-layout/game_133190_float_constants.md. */
     .game_rodata_133190 0x800A2410 (INFO) : SUBALIGN(4) { *game_133190.o(.rodata) }
@@ -1350,6 +1348,8 @@ __game_rodata_1f2730_0_base = ADDR(.game_rodata_1f2730_0);
 __game_rodata_1f2730_24_base = ADDR(.game_rodata_1f2730_24) - 0x24;
 __game_rodata_1f2730_2c_base = ADDR(.game_rodata_1f2730_2c) - 0x2C;
 __game_rodata_1f2730_38_base = ADDR(.game_rodata_1f2730_38) - 0x38;
+__game_rodata_10d7b0_0_base = ADDR(.game_rodata_10d7b0_0);
+__game_rodata_10d7b0_30_base = ADDR(.game_rodata_10d7b0_30) - 0x30;
 __game_rodata_f5d80_0_base = ADDR(.game_rodata_f5d80_0);
 __game_rodata_f5d80_28_base = ADDR(.game_rodata_f5d80_28) - 0x28;
 __game_rodata_f5d80_6c_base = ADDR(.game_rodata_f5d80_6c) - 0x6C;
@@ -1919,7 +1919,10 @@ ASSERT(SIZEOF(.game_rodata_1ba1d0) == 0x10, "game_1BA1D0 ring burst literal exte
 
 ASSERT(SIZEOF(.game_rodata_116d40) == 0x20, "game_116D40 constant pool extent changed")
 
-ASSERT(SIZEOF(.game_rodata_10d7b0) == 0x24, "game_10D7B0 constant pool extent changed")
+ASSERT(SIZEOF(.game_rodata_10d7b0_0) == 0x30,
+       "game_10D7B0 tables at 800A0F70 extent changed")
+ASSERT(SIZEOF(.game_rodata_10d7b0_30) == 0x24,
+       "game_10D7B0 literal extent changed")
 
 ASSERT(SIZEOF(.game_rodata_1188e0) == 0x70, "game_1188E0 table and literal extent changed")
 
