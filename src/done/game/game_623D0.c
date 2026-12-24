@@ -121,11 +121,11 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*arg4)[
     } else {
         return;
     }
-    if (arg0 != NULL && *(s32 *)(arg0 + 0x9C) != 0) {
-        saved = *(void **)(arg0 + 0x1D4);
-        *(void **)(arg0 + 0x1D4) = arg4;
+    if (arg0 != NULL && ((struct127 *)arg0)->hiddenJoints != 0) {
+        saved = ((struct127 *)arg0)->jointMatrices;
+        ((struct127 *)arg0)->jointMatrices = (struct255 *)arg4;
         func_15034728(arg0);
-        *(void **)(arg0 + 0x1D4) = saved;
+        ((struct127 *)arg0)->jointMatrices = saved;
     }
 }
 
@@ -164,8 +164,8 @@ s32 func_15035714(s32 arg0, struct127 *arg1, u8 *arg2, f32 arg3) {
         var_fv1 = arg1->y_position + temp_fa0;
     }
     if (func_150A6360(sp28, &D_800D9C10,
-                      *(f32 *)(arg2 + 0x30), var_fv1,
-                      *(f32 *)(arg2 + 0x38), temp_ft4, temp_ft5,
+                      ((f32 (*)[4])arg2)[3][0], var_fv1,
+                      ((f32 (*)[4])arg2)[3][2], temp_ft4, temp_ft5,
                       20000.0f) == 0) {
         return 1;
     }

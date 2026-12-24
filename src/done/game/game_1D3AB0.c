@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D3AB0.c
@@ -24,10 +25,11 @@ typedef struct {
 } Game1D3AB0Descriptor;
 
 typedef struct {
-    s16 *origin;
+    struct178 *trigger;     // its place is the centre, halfWidth the radius
     f32 angle;
     f32 speed;
-    u8 pad0C[8];
+    u8 pad0C[4];
+    void *effect;           // ends with the beam
     u8 phase;
     u8 phaseRate;
     u8 alpha;
@@ -46,15 +48,15 @@ s32 func_151A6600(u8 *arg0) {
     u32 first;
     u32 second;
 
-    state = (Game1D3AB0State *)(arg0 + 0x110);
+    state = (Game1D3AB0State *)((BeamEffect *)arg0 + 1);
     if (arg0[0x127] != 0) {
-        func_1508B20C(*(f32 *)(arg0 + 0x34), *(f32 *)(arg0 + 0x38), *(f32 *)(arg0 + 0x3C), 500.0f);
+        func_1508B20C(((BeamEffect *)arg0)->position.x, ((BeamEffect *)arg0)->position.y, ((BeamEffect *)arg0)->position.z, 500.0f);
     }
     state->angle += state->speed * D_800BE9A4;
     state->angle = func_15144528(state->angle, 2048.0f, 0.0f);
     state->phase += state->phaseRate * D_800BE9E4;
     state->alpha = func_151423D8(state->phase - 0x40) * 63.0f + 192.0f;
-    if (!func_151464B8(*(s16 **)(arg0 + 0x60))) {
+    if (!func_151464B8(((BeamEffect *)arg0)->visibility)) {
         state->pending += (0.393f + func_150ADA68() * 0.437f) * D_800BE9A4;
         if (1.0f < state->pending) {
             packet.field1D = 0x28;
@@ -86,10 +88,10 @@ s32 func_151A6600(u8 *arg0) {
             packet.field65 = 0;
             do {
                 first = func_150ADA20();
-                func_15143874((u8)first, state->origin[3] * func_150ADA68(), &packet.position.x, &packet.position.z);
-                packet.position.x += state->origin[0];
-                packet.position.y = state->origin[1];
-                packet.position.z += state->origin[2];
+                func_15143874((u8)first, state->trigger->halfWidth * func_150ADA68(), &packet.position.x, &packet.position.z);
+                packet.position.x += state->trigger->x;
+                packet.position.y = state->trigger->y;
+                packet.position.z += state->trigger->z;
                 packet.field0A = (func_150ADA20() & 0xF) + 0x19;
                 packet.colors[7] = func_150ADA20() % 101 + 100;
                 packet.size1 = packet.size2 = func_150ADA68() * 205.0f + 98.0f;
@@ -107,12 +109,12 @@ s32 func_151A6600(u8 *arg0) {
 void func_1000FD38(void *, void *, s32, void *);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
-void func_151A6AB8(void *arg0) {
+void func_151A6AB8(BeamEffect *arg0) {
     void *temp_a0;
 
-    *(s8 *)(*(u8 **)((u8 *)arg0 + 0x110) + 0x14) = 1;
-    func_1000FD38(D_1000EF40, *(void **)((u8 *)arg0 + 0x110), 0, arg0);
-    temp_a0 = *(void **)((u8 *)arg0 + 0x120);
+    ((Game1D3AB0State *)(arg0 + 1))->trigger->disabled = 1;
+    func_1000FD38(D_1000EF40, ((Game1D3AB0State *)(arg0 + 1))->trigger, 0, arg0);
+    temp_a0 = ((Game1D3AB0State *)(arg0 + 1))->effect;
     if (temp_a0 != 0) {
         func_1516972C(temp_a0);
     }

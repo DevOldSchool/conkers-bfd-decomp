@@ -157,9 +157,9 @@ void func_15170F4C(u8 *arg0, u8 arg1, s32 arg2) {
     count = 6;
     entry = D_800A6ED8;
     index = 0;
-    originX = *(s16 *)(arg0 + 0x10);
-    originY = *(s16 *)(arg0 + 0x12);
-    originZ = *(s16 *)(arg0 + 0x14);
+    originX = ((PlacedObject *)arg0)->x;
+    originY = ((PlacedObject *)arg0)->y;
+    originZ = ((PlacedObject *)arg0)->z;
     packet.rotation[0] = 0.0f;
     packet.rotation[1] = 0.0f;
     packet.rotation[2] = 0.0f;
@@ -196,7 +196,7 @@ void func_15170F4C(u8 *arg0, u8 arg1, s32 arg2) {
         index++;
         entry++;
     } while (index < count);
-    arg0[0x6E] = 1;
+    ((PlacedObject *)arg0)->disabled = 1;
 }
 
 

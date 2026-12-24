@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D8DE0.c
@@ -22,7 +23,7 @@ typedef struct {
 } Game1D8DE0Packet;
 
 void func_151AB930(struct127 *arg0) {
-    u8 *temp_v0;
+    TimedEffect *temp_v0;
     Game1D8DE0Packet packet;
 
     packet.field_0 = arg0;
@@ -34,7 +35,7 @@ void func_151AB930(struct127 *arg0) {
     packet.field_18 = func_151D8E20();
     temp_v0 = func_151491F4(0x3C, -1, 0xE, 1, 9, 0x1C, 0xFF, 0);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0x28, (void *)&packet.field_0, 0x1C);
+        func_10022EC0(temp_v0 + 1, (void *)&packet.field_0, 0x1C);
     }
 }
 void func_1504715C(void *, void *);
@@ -52,9 +53,9 @@ void func_151AB9C8(TimedEffect *arg0) {
     state = (Game1D8DE0Packet *)(arg0 + 1);
     if (*(s32 *)state->field_0 == 0) {
         invalid = 1;
-    } else if (state->field_4 != ((u8 *)state->field_0)[0x3B]) {
+    } else if (((struct127 *)state->field_0)->unique_id != state->field_4) {
         invalid = 1;
-    } else if (state->field_8 != *(u16 *)((u8 *)state->field_0 + 0x84)) {
+    } else if (((struct127 *)state->field_0)->animationId.uh != state->field_8) {
         invalid = 1;
     }
     if (!invalid) {
@@ -78,9 +79,9 @@ void func_151AB9C8(TimedEffect *arg0) {
                     sineYaw = func_151423D8(yaw);
                     cosineYaw = func_151423D8(yaw - 0x40);
                     speed = (func_150ADA68() * 713.0f + 500.0f) * 0.01f;
-                    position[0] = *(f32 *)((u8 *)state->field_0 + 0x14) + 30.0f * sinePitch * cosineYaw;
-                    position[1] = *(f32 *)((u8 *)state->field_0 + 0x18) - 75.0f * cosinePitch;
-                    position[2] = *(f32 *)((u8 *)state->field_0 + 0x1C) + 30.0f * sinePitch * sineYaw;
+                    position[0] = ((struct127 *)state->field_0)->x_position + 30.0f * sinePitch * cosineYaw;
+                    position[1] = ((struct127 *)state->field_0)->y_position - 75.0f * cosinePitch;
+                    position[2] = ((struct127 *)state->field_0)->z_position + 30.0f * sinePitch * sineYaw;
                     velocity[0] = speed * sinePitch * cosineYaw;
                     velocity[1] = -speed * cosinePitch;
                     velocity[2] = speed * sinePitch * sineYaw;
@@ -98,21 +99,21 @@ void func_151AB9C8(TimedEffect *arg0) {
     }
 }
 
-void func_151ABD54(void *arg0, u8 *arg1, u8 arg2) {
-    u8 *temp_v0;
+void func_151ABD54(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    EffectOwner *temp_v0;
 
-    temp_v0 = (u8 *)arg0 + 0x28;
+    temp_v0 = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0) {
-        if ((*(s32 *)temp_v0 == *(s32 *)arg1) || (temp_v0[4] == arg1[4])) {
+        if ((arg1->subject.address == (s32)temp_v0->actor) || (arg1->unk_04.key == temp_v0->actorKey)) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)(arg1 + 4);
-            temp_v0[4] = arg1[9];
-        } else if (*(s32 *)(arg1 + 4) == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)arg1;
-            temp_v0[4] = arg1[8];
+        if ((s32)temp_v0->actor == arg1->subject.address) {
+            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actorKey = arg1->unk_09;
+        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
+            temp_v0->actor = (struct struct127 *)arg1->subject.address;
+            temp_v0->actorKey = arg1->unk_08;
         }
     }
 }

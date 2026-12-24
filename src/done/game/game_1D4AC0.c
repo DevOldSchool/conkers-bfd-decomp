@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D4AC0.c
@@ -10,7 +11,7 @@
 f32 func_150ADA68(void);
 s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void func_151A7610(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, u8 *arg6) {
+void func_151A7610(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, BloodTrailEffect *arg6) {
     f32 position[3];
     f32 velocity[3];
     f32 zero[3];
@@ -22,7 +23,7 @@ void func_151A7610(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, u
     f32 random1;
     f32 random0;
 
-    radius = *(f32 *)(arg6 + 0x40);
+    radius = *(f32 *)(arg6 + 1);
     position[0] = arg0;
     position[1] = arg1;
     position[2] = arg2;
@@ -42,7 +43,7 @@ void func_151A7610(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, u
     func_151A26EC(position, zero, velocity, 1.0f, spread,
                   ((random1 * 500.0f + 400.0f) * radius),
                   (random2 % 21U) + 15, (random3 % 101U) + 100,
-                  15, 20, 0, -1, 86, 39, 0, arg6[0xC], arg6[1]);
+                  15, 20, 0, -1, 86, 39, 0, arg6->unk_0C, arg6->link.group);
 }
 
 void func_151A77C0(u8 *arg0) {
@@ -88,12 +89,12 @@ void func_151A787C(u8 *arg0) {
     *(s8 *)((u8 *)arg0 + 0x40) = temp_lo_2;
 }
 
-void func_151A7908(void *arg0) {
-    void *temp_v0;
+void func_151A7908(ModelEffect *arg0) {
+    Game1D43B0Entry *temp_v0;
 
-    temp_v0 = (u8 *)arg0 + 0x170;
-    if (*(s32 *)((u8 *)arg0 + 0x174) != 0) {
-        func_1516972C(*(void **)((u8 *)temp_v0 + 4));
-        *(s32 *)((u8 *)temp_v0 + 4) = 0;
+    temp_v0 = (Game1D43B0Entry *)(arg0 + 1);
+    if (((Game1D43B0Entry *)(arg0 + 1))->field_4 != 0) {
+        func_1516972C(temp_v0->field_4);
+        temp_v0->field_4 = 0;
     }
 }

@@ -314,8 +314,8 @@ s32 func_15013778(struct178 *arg0) {
         packet.rotation[0] = arg0->pitch;
         packet.rotation[1] = arg0->yaw;
         packet.zero = 0.0f;
-        packet.field2C = D_80096640;
-        packet.field30 = D_80096644;
+        packet.field2C = 0.20019999f;
+        packet.field30 = 0.049999997f;
         packet.position[0] = (f32)arg0->x;
         packet.position[1] = (f32)arg0->y;
         packet.position[2] = (f32)arg0->z;
@@ -394,7 +394,7 @@ s32 func_150139AC(struct178 *arg0) {
         break;
     case 0:
     case 1:
-        packet.radiusSq = (f32)(arg0->halfWidth * arg0->halfWidth) * D_80096648;
+        packet.radiusSq = (f32)(arg0->halfWidth * arg0->halfWidth) * 3.1415927f;
         packet.range = (f32)(arg0->y + arg0->height);
         break;
     }
@@ -419,7 +419,7 @@ s32 func_150139AC(struct178 *arg0) {
     packet.color[0] = template->color[0];
     packet.color[1] = template->color[1];
     packet.color[2] = template->color[2];
-    packet.constant48 = D_8009664C;
+    packet.constant48 = -10000.0f;
     if (template->hasRegion != 0) {
         func_1510F800(0);
         packet.region = func_1510FD20(arg0->x, arg0->z);
@@ -461,7 +461,7 @@ s32 func_15013C38(struct178 *state) {
     }
     callback = D_80082F28[index];
     if (callback != 0) {
-        callback_value = D_80096650 * (f32)state->unk_1C.w;
+        callback_value = 0.001f * (f32)state->unk_1C.w;
         callback(state, callback_value);
     }
     return 1;
@@ -519,8 +519,8 @@ s32 func_15013DE8(struct178 *arg0) {
     s32 mode;
 
     arg0->flags |= 4;
-    scaledX = (f32)arg0->halfWidth * D_80096654;
-    scaledY = (f32)arg0->height * D_80096658;
+    scaledX = (f32)arg0->halfWidth * 0.05f;
+    scaledY = (f32)arg0->height * 0.02f;
     packet.first = 0x6231; packet.second = 0x1A4D;
     packet.bytes56[0] = 0;
     packet.bytes56[1] = 0;
@@ -532,17 +532,17 @@ s32 func_15013DE8(struct178 *arg0) {
     packet.bytes5C[2] = 0;
     packet.bytes5C[3] = 0;
     packet.field64 = 0;
-    packet.value6C = D_8009665C;
+    packet.value6C = 99999.9f;
     packet.position[0] = (f32)arg0->x;
     packet.position[1] = (f32)arg0->y;
     packet.position[2] = (f32)arg0->z;
     packet.angle = 300;
     packet.zero = 0.0f;
-    packet.value70 = D_80096660;
-    packet.value74 = D_80096664;
+    packet.value70 = 0.045f;
+    packet.value74 = 0.7f;
     packet.bytes5C[0] = (func_150ADA20() % 56U) + 200;
-    packet.offsets[0] = D_80096668 * scaledX; packet.offsets[2] = D_8009666C * scaledX;
-    packet.offsets[1] = D_80096670 * scaledY; packet.offsets[3] = D_80096674 * scaledY; packet.offsets[4] = D_80096678 * scaledY;
+    packet.offsets[0] = 22.6f * scaledX; packet.offsets[2] = 13.786f * scaledX;
+    packet.offsets[1] = 57.969f * scaledY; packet.offsets[3] = 42.714f * scaledY; packet.offsets[4] = 118.763f * scaledY;
     mode = arg0->unk_18.w ? 2 : 1;
     func_15149550(packet.position, 10, 1, mode & 0xFF, 0xFF, 1);
     return 1;
@@ -645,7 +645,7 @@ s32 func_15014144(struct178 *arg0) {
     bit4 = (flags & 0x10) ? 0x10 : 0;
     func_151A9390((bit4 | bit0 | bit1 | bit2 | bit3) & 0xFF,
                   arg0->unk_1C.ub[3], arg0, 0,
-                  D_8009667C, 100.0f, -1, 0xFF, 1);
+                  -10000.0f, 100.0f, -1, 0xFF, 1);
     return 1;
 }
 typedef struct Game4049014210Packet {
@@ -706,15 +706,14 @@ s32 func_150142EC(struct178 *arg0) {
     if ((D_800D2E4C[0x11] & 4) && (D_800BE9F0 == 0x13)) {
         return 1;
     }
-    low0 = (f32)(arg0->unk_1C.w & 0xFFFF) * D_80096680;
-    high0 = (f32)((arg0->unk_1C.w >> 16) & 0xFFFF) * D_80096680;
-    first = arg0->unk_20;
-    low1 = (f32)(first & 0xFFFF) * D_80096680;
-    high1 = (f32)((first >> 16) & 0xFFFF) * D_80096680;
+    low0 = (f32)(arg0->unk_1C.w & 0xFFFF) * 0.001f;
+    high0 = (f32)((arg0->unk_1C.w >> 16) & 0xFFFF) * 0.001f;
+    low1 = (f32)(arg0->unk_20 & 0xFFFF) * 0.001f;
+    high1 = (f32)((arg0->unk_20 >> 16) & 0xFFFF) * 0.001f;
     factor = func_1514462C(arg0);
     packet.owner = arg0;
-    packet.scaledX = low0 * factor * D_80096684;
-    packet.scaledY = high0 * factor * D_80096684;
+    packet.scaledX = low0 * factor * 1.271516e-10f;
+    packet.scaledY = high0 * factor * 1.271516e-10f;
     packet.x = low1;
     packet.y = high1;
     packet.zero = 0.0f;
@@ -1052,7 +1051,7 @@ s32 func_150151D4(struct178 *arg0) {
     packet.zero3D = 0;
     packet.zero3C = 0;
     packet.zero38 = 0;
-    packet.constant20 = D_800966B4;
+    packet.constant20 = -10000.0f;
     func_1510F800(0);
     packet.value44 = func_1510FD20(arg0->x, arg0->z, arg0);
     result = func_15149130(0x12C, -1, 0x3C, -1, 0, 0x2D, 0x48, 0xFF, 0);

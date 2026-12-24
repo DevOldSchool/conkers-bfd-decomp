@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1179B0.c
@@ -89,7 +90,7 @@ void *func_151303BC(s32, u8, s32);
 void func_150EA5CC(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                   f32 arg4, f32 arg5) {
     Game1179B0Burst burst;
-    void *spawned;
+    SpriteEffect *spawned;
     Game1179B0BurstMotion motion;
     burst.z = arg2;
     motion.sourceScale = 1000.0f;
@@ -145,5 +146,5 @@ void func_150EA5CC(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
     burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC((s32)&burst, 2, 0x28);
-    if (spawned != NULL) func_10022EC0((u8 *)spawned + 0xA8, &motion, 0x28);
+    if (spawned != NULL) func_10022EC0(spawned + 1, &motion, 0x28);
 }

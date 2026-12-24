@@ -226,7 +226,7 @@ GAME_DEFINED_GLOBAL_OBJS := $(shell python3 scripts/game_defined_globals.py --li
 # Objects whose whole .rodata has a reviewed placement; the compile step trims
 # that section to its asserted size with 4-byte alignment (scripts/trim_game_rodata.py).
 GAME_TRIM_RODATA_OBJS := $(shell python3 scripts/trim_game_rodata.py --list)
-GAME_SPLIT_RODATA_OBJS := game_B4080.o game_5D2C0.o game_11D830.o game_16EE20.o game_83300.o game_64120.o game_1F2730.o game_90840.o game_1A20A0.o camera_camera.o game_F9430.o game_981E0.o blood.o effects_sight.o game_F5D80.o game_127060.o game_1EF500.o game_1483E0.o game_AEB40.o game_14BC30.o game_40490.o game_20B0D0.o
+GAME_SPLIT_RODATA_OBJS := game_B4080.o game_5D2C0.o game_11D830.o game_16EE20.o game_1F2730.o game_981E0.o blood.o effects_sight.o game_127060.o game_10D7B0.o game_1EF500.o game_AEB40.o game_14BC30.o
 GAME_LIB_OBJECTS := $(addprefix lib/ultralib/build/G/libultra_rom/src/,\
 	gu/random.o gu/ortho.o gu/normalize.o gu/mtxcatl.o gu/mtxcatf.o gu/sqrtf.o \
 	gu/mtxutil.o \
@@ -1139,7 +1139,7 @@ $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.elf: $(GAME_INTEGRATED_BU
 # Maintained assembly source for reviewed original-assembly units of the GAME.
 # The unit's map entry and object name are unchanged; only this object is
 # assembled from src/game/<unit>.s instead of compiled from the C scaffold.
-GAME_MAINTAINED_ASM := game_128970 game_45880 game_D0F20 game_D2570 game_D3040 game_D36C0 game_D3D10 game_D4450 game_D4C20 game_D4C40 game_D4E10 game_D5030 game_D50C0 game_D51B0 game_D52A0 game_D5500 game_D5650 game_D7920 game_D7980 game_D86A0 game_D9E70 game_DAC20 game_DAC30 game_DAE10 game_DAE50 game_DAFA0 game_DF260
+GAME_MAINTAINED_ASM := game_128970 game_45880 game_D0F20 game_D2570 game_D3040 game_D36C0 game_D3D10 game_D4450 game_D4C20 game_D4C40 game_D4E10 game_D5030 game_D5070 game_D50C0 game_D51B0 game_D5250 game_D52A0 game_D5500 game_D5650 game_D7920 game_D7980 game_D86A0 game_D9E70 game_DAC20 game_DAC30 game_DAD60 game_DADB0 game_DAE10 game_DAE50 game_DAFA0 game_DF260
 GAME_MAINTAINED_ASM_OBJS := $(patsubst %,$(GAME_INTEGRATED_BUILD_DIR)/src/game/%.o,$(GAME_MAINTAINED_ASM))
 $(GAME_MAINTAINED_ASM_OBJS): $(GAME_INTEGRATED_BUILD_DIR)/src/game/%.o: src/game/%.s include/macro.inc Makefile
 	@mkdir -p "$(@D)"

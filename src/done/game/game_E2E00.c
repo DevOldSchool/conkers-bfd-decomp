@@ -31,7 +31,7 @@ typedef struct GameE2E00Owner5950 {
 
 f32 func_150ADA68(void);
 void func_150B5A3C(void *, u8, s32);
-void func_150B60E0(void *, f32 *);
+void func_150B60E0(struct127 *, f32 *);
 
 void func_150B5950(GameE2E00Owner5950 *arg0) {
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x34 that no instruction touches; without this local the frame is 0x30 not 0x38 (score 61); an unused or once-used roll also scores 0
@@ -54,7 +54,7 @@ void func_150B5950(GameE2E00Owner5950 *arg0) {
         }
         roll = func_150ADA68();
         if (roll < D_8009FC9C) {
-            func_150B60E0(target, position);
+            func_150B60E0((struct127 *)target, position);
             func_150B5A3C(position, arg0->field_C, arg0->field_1);
         }
     }
@@ -91,7 +91,7 @@ typedef struct GameE2E00Particle {
 } GameE2E00Particle;
 
 void func_150B5E34(void *, u8, s32);
-void func_150B6000(void *, u8, s32);
+void func_150B6000(Vec3f *, u8, s32);
 void func_15152B38(void *, u8, s32);
 
 void func_150B5A3C(void *arg0, u8 arg1, s32 arg2) {
@@ -299,7 +299,7 @@ void func_150B5E34(void *arg0, u8 arg1, s32 arg2) {
     func_15130280(&spawn, 1, 0, 0, arg1, arg2);
 }
 
-void func_150B6000(void *arg0, u8 arg1, s32 arg2) {
+void func_150B6000(Vec3f *arg0, u8 arg1, s32 arg2) {
     LightSettings descriptor;
     s32 position[3];
 
@@ -307,15 +307,15 @@ void func_150B6000(void *arg0, u8 arg1, s32 arg2) {
     descriptor.updateCallback = -1;
     descriptor.timer = (func_150ADA20() % 9U) + 3;
     descriptor.callbackSet = 0;
-    position[0] = (s32)*(f32 *)((u8 *)arg0 + 0);
-    position[1] = (s32)*(f32 *)((u8 *)arg0 + 4);
-    position[2] = (s32)*(f32 *)((u8 *)arg0 + 8);
+    position[0] = (s32)arg0->x;
+    position[1] = (s32)arg0->y;
+    position[2] = (s32)arg0->z;
     func_151602C0(&descriptor, position, (func_150ADA20(arg0) % 201U) + 0x37,
                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, arg2);
 }
 /* Call context: func_15143134: unique active project prototype */
 void func_15143134(const f32 *, f32 *, s32);
 
-void func_150B60E0(void *arg0, f32 *arg1) {
-    func_15143134(&D_8009FC30.x, arg1, *(s32 *)((u8 *)arg0 + 0x1D4) + 0x140);
+void func_150B60E0(struct127 *arg0, f32 *arg1) {
+    func_15143134(&D_8009FC30.x, arg1, (s32)((f32 (*)[4][4])arg0->jointMatrices)[5]);
 }

@@ -26,6 +26,7 @@ owner.
 The preceding words `0x800A3170..0x800A317F` are the reviewed game_147470 pool,
 which ends at `0x800A3180`. The informational alignment bytes cover
 `0x800A3188..0x800A318F`, which hold `3C23D70A 3B03126F` (0.01f, 0.002f). They
-are read through externs by game_1483E0 (`D_800A3188`, `D_800A318C`) and are
-not owned by this mapping; the game-data archive still supplies them. No
+are literals of game_1483E0 since 2026-12-24 and stand in that unit's placement
+(until then it read them through externs and the game-data archive supplied
+them); they are not owned by this mapping. No
 reference assembly, compiler flag or verifier change is involved.

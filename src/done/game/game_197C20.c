@@ -18,43 +18,21 @@ s32 func_1516A770(u8 *arg0) {
     if (var_v0 != 0) {
         do {
             if (delimiter == var_v0) {
-                *(u8 *)((u8 *)arg0 + 0) = 0;
+                arg0[0] = 0;
                 var_v1 += 1;
             }
-            var_v0 = *(u8 *)((u8 *)arg0 + 1);
+            var_v0 = arg0[1];
             arg0 += 1;
         } while (var_v0 != 0);
     }
     return var_v1;
 }
-typedef struct Game197C20Object {
-    u8 pad0[0xD];
-    u8 mode;
-    u8 state;
-    u8 kind;
-    TextDescriptor *descriptor;
-    u8 supplied;
-    u8 active;
-    u16 size;
-    s16 field18;
-    u8 field1A;
-    u8 pad1B[4];
-    u8 field1F;
-    u8 field20;
-    u8 pad21[3];
-    u8 *data;
-    f32 field28;
-    u8 pad2C[0xC];
-    f32 width;
-    f32 height;
-} Game197C20Object;
-
 void func_150428D4(const void *, s32 *, s32 *, s32 *);
 u8 *func_1516C878(TextDescriptor *, s32, s16);
 s32 func_1516A770(u8 *);
 
 void *func_1516A7B0(u32 arg0, s32 arg1, s32 arg2, TextCallback arg3, TextDescriptor *arg4, s32 arg5) {
-    Game197C20Object *object;
+    TextBoxEffect *object;
 
     object = func_15167A68(0x51, 0, 0x74, 0, arg5, 2);
     if (object != NULL) {
@@ -72,33 +50,33 @@ void *func_1516A7B0(u32 arg0, s32 arg1, s32 arg2, TextCallback arg3, TextDescrip
             descriptor = arg4;
         }
         if (arg4 != NULL) {
-            object->mode = 2;
+            object->unk_D = 2;
         } else if (arg0 >= 0x100) {
-            object->mode = 1;
+            object->unk_D = 1;
         } else {
-            object->mode = 0;
+            object->unk_D = 0;
         }
         descriptor->actorIndex = arg1;
         descriptor->unk_0A = arg2;
         descriptor->callback = arg3;
-        object->kind = descriptor->flags & 0xF;
-        object->descriptor = descriptor;
-        object->active = 1;
-        object->field1F = 0;
+        object->unk_F = descriptor->flags & 0xF;
+        object->config = descriptor;
+        object->state = 1;
+        object->initialised = 0;
         if (arg4 != NULL) {
-            object->supplied = 1;
-            object->size = arg4->countdownStart;
+            object->unk_14 = 1;
+            object->unk_16 = arg4->countdownStart;
         } else {
-            object->supplied = 0;
-            object->size = descriptor->countdownStart >> 1;
+            object->unk_14 = 0;
+            object->unk_16 = descriptor->countdownStart >> 1;
         }
-        object->field18 = 0;
-        object->field1A = 0;
-        object->field28 = 0.0f;
+        object->unk_18 = 0;
+        object->unk_1A = 0;
+        object->unk_28 = 0.0f;
         object->width = 0.0f;
         object->height = 0.0f;
         // RULE-EXCEPTION: single-case switch, the extra case block keeps width/height/baseline homed; the if form scores 3886 (frame 0x60)
-        switch (object->mode) {
+        switch (object->unk_D) {
         case 2:
             descriptor->count = func_1516A770(descriptor->text.string);
             break;
@@ -109,7 +87,7 @@ void *func_1516A7B0(u32 arg0, s32 arg1, s32 arg2, TextCallback arg3, TextDescrip
             s32 height;
             s32 baseline;
 
-            text = func_1516C878(descriptor, i, object->mode);
+            text = func_1516C878(descriptor, i, object->unk_D);
             func_150428D4(text, &width, &height, &baseline);
             if (object->width < width) {
                 object->width = width;
@@ -125,11 +103,11 @@ void *func_1516A7B0(u32 arg0, s32 arg1, s32 arg2, TextCallback arg3, TextDescrip
         }
         object->width = (object->width + margin * 0.5f) * 1.15f;
         object->height = (object->height + margin) * 1.04f;
-        object->data = func_1516C878(descriptor, 0, object->mode);
-        object->field20 = 0;
+        object->unk_24 = func_1516C878(descriptor, 0, object->unk_D);
+        object->unk_20 = 0;
         descriptor->flags &= ~0x7000;
         D_800CC4B3[descriptor->actorIndex * 0x32C] = 1;
-        object->state = 0;
+        object->unk_E = 0;
     }
     return object;
 }

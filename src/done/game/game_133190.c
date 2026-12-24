@@ -5,6 +5,7 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_133190.c
@@ -24,11 +25,6 @@ typedef struct Game133190Target {
 typedef struct Game133190Holder {
     Game133190Target *target;
 } Game133190Holder;
-
-typedef struct Game133190Object {
-    u8 pad0[0x60];
-    Game133190Holder *holder;
-} Game133190Object;
 
 typedef s32 (*Game133190EventCallback)(void *, u8 *);
 void func_15106214(s32);
@@ -54,7 +50,7 @@ typedef struct Game133190Beam {
     s16 lower;
     s16 upper;
     Game133190Color color;
-    s8 mode;
+    u8 mode;
     u8 pad4D[3];
 } Game133190Beam;
 
@@ -103,7 +99,7 @@ typedef struct Game133190EndpointDescriptor {
 void *func_10022EC0(void *, const void *, u32);
 void func_100226F0(void *, s32);
 
-Game133190Object *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 arg3) {
+Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 arg3) {
     s32 count;
     s32 points;
     u8 index;
@@ -172,7 +168,7 @@ Game133190Object *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 arg
             result->ends[index] = func_15130280(&descriptor, 0, NULL, 0, arg2, arg3);
         }
     }
-    return (Game133190Object *)result;
+    return (Game133190BeamInstance *)result;
 }
 
 void func_1510608C(void *arg0) {
@@ -211,10 +207,10 @@ void func_1510608C(void *arg0) {
 s32 func_151061E0(s32 arg0) {
     return arg0 + 0x88;
 }
-void *func_151061EC(u8 *arg0) {
+void *func_151061EC(Game133190BeamInstance *arg0) {
     s32 temp_v1;
 
-    temp_v1 = *(s32 *)((u8 *)arg0 + 0x48);
+    temp_v1 = arg0->beam.count;
     return (void *)((s32)arg0 + (temp_v1 * 0x34) + 0x88);
 }
 /* Call context: func_151061E0: unique active project prototype */
@@ -325,7 +321,7 @@ typedef struct Game133190CurveObject {
     f32 scale;
 } Game133190CurveObject;
 
-void *func_151061EC(u8 *);
+void *func_151061EC(Game133190BeamInstance *);
 f32 func_150ADA68(void);
 
 void func_15106610(void *arg0) {
@@ -339,7 +335,7 @@ void func_15106610(void *arg0) {
     f32 sp50;
 
     control = (Game133190CurvePoint *)func_151061E0((s32)arg0);
-    output = func_151061EC((u8 *)arg0);
+    output = func_151061EC(arg0);
     *(Vec3f *)output = ((Game133190CurveObject *)arg0)->first;
     ((Vec3f *)output)[((Game133190CurveObject *)arg0)->count + 1] = ((Game133190CurveObject *)arg0)->last;
     for (i = 1, curOutput = output + 3, curControl = control; i < ((Game133190CurveObject *)arg0)->count + 1; i++) {
@@ -370,9 +366,9 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
+Gfx *func_151067B8(Gfx *gdl, Game133190BeamInstance *arg1, s16 arg2) {
     Vec3f *camera;
-    Game133190CurveObject *curve = (Game133190CurveObject *)arg1;
+    Game133190BeamInstance *curve = arg1;
     Vtx_t *vtx;
     Vec3f delta;
     Vec3f toCamera;
@@ -383,15 +379,15 @@ Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
     s32 i;
     Vec3f previous;
 
-    func_151D5D60(arg1 + 0x74, arg2, *(s32 *)(arg1 + 0x84), (void **)&vtx, NULL);
+    func_151D5D60(arg1->cleared, arg2, arg1->vertexBytes, (void **)&vtx, NULL);
     if (vtx == NULL) {
         return gdl;
     }
     camera = func_15144B34(arg2);
     flag = 1;
-    points = func_151061EC(arg1);
+    points = func_151061EC((Game133190BeamInstance *)arg1);
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[44], 0, 0, 0, 0, 0x2C, 0, 0, &flag, 3);
-    gdl = func_15142C10(gdl, arg1[0x58], arg1[0x59], arg1[0x5A], arg1[0x5B], &flag);
+    gdl = func_15142C10(gdl, arg1->beam.color.bytes[0], arg1->beam.color.bytes[1], arg1->beam.color.bytes[2], arg1->beam.color.bytes[3], &flag);
     gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
     gdl = func_1513F4E4(gdl, 0x44, &flag);
     gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
@@ -406,7 +402,7 @@ Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
     normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
     lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
     if (lengthSquared > 0.0001f) {
-        f32 scale = *(f32 *)(arg1 + 0x50) / sqrtf(lengthSquared);
+        f32 scale = arg1->beam.scale / sqrtf(lengthSquared);
 
         normal.x *= scale;
         normal.y *= scale;
@@ -435,7 +431,7 @@ Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
     vtx->tc[1] = 0;
     vtx++;
     previous = points[0];
-    for (i = 1; i < curve->count + 2; i++) {
+    for (i = 1; i < curve->beam.count + 2; i++) {
         Vec3f *point = &points[i];
 
         delta.x = previous.x - point->x;
@@ -449,7 +445,7 @@ Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
         normal.z = delta.x * toCamera.y - toCamera.x * delta.y;
         lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
         if (lengthSquared > 0.0001f) {
-            f32 scale = *(f32 *)(arg1 + 0x50) / sqrtf(lengthSquared);
+            f32 scale = arg1->beam.scale / sqrtf(lengthSquared);
 
             normal.x *= scale;
             normal.y *= scale;
@@ -486,32 +482,32 @@ Gfx *func_151067B8(Gfx *gdl, u8 *arg1, s16 arg2) {
     }
     return gdl;
 }
-void func_15106E78(void *arg0);
-void func_1510761C(void *arg0);
+void func_15106E78(struct Game133190BeamInstance *);
+void func_1510761C(struct TimedEffect *);
 
 typedef void (*Game133190Callback)(void *);
 void func_151D5E30(void *);
 
-void func_15106E78(void *arg0) {
-    void *var_a1;
+void func_15106E78(Game133190BeamInstance *arg0) {
+    Game133190BeamInstance *var_a1;
     Game133190Callback temp_v0;
     void *temp_a0;
     void *temp_a0_2;
 
     var_a1 = arg0;
-    temp_v0 = D_80088C18[*(u8 *)((u8 *)var_a1 + 0x5C)];
+    temp_v0 = (Game133190Callback)D_80088C18[var_a1->beam.mode];
     if (temp_v0 != 0) {
         temp_v0(var_a1);
     }
-    temp_a0 = *(void **)((u8 *)var_a1 + 0x6C);
+    temp_a0 = var_a1->ends[0];
     if (temp_a0 != 0) {
         func_1516972C(temp_a0);
     }
-    temp_a0_2 = *(void **)((u8 *)var_a1 + 0x70);
+    temp_a0_2 = var_a1->ends[1];
     if (temp_a0_2 != 0) {
         func_1516972C(temp_a0_2);
     }
-    func_151D5E30((u8 *)var_a1 + 0x74);
+    func_151D5E30(var_a1->cleared);
 }
 void func_15106EF8(void *arg0) {
     func_15106E78(arg0);
@@ -522,10 +518,10 @@ void func_15106F24(void *arg0) {
     func_15169824(arg0);
 }
 
-void func_15106F50(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void func_15106F50(Game133190BeamInstance *arg0, s32 arg1, u8 arg2, s32 arg3) {
     void (*temp_v0)(void *, s32, u8, s32);
 
-    temp_v0 = D_80088C28[*(u8 *)((u8 *)arg0 + 0x5C)];
+    temp_v0 = D_80088C28[arg0->beam.mode];
     if (temp_v0 != 0) {
         temp_v0(arg0, arg1, arg2, arg3);
     }
@@ -553,10 +549,15 @@ typedef struct Game133190BeamConfig {
 } Game133190BeamConfig;
 typedef struct Game133190BeamChain {
     s32 count, index;
-    Game133190Object *child;
+    Game133190BeamInstance *child;
     Vec3f *points;
     Game133190BeamConfig config;
 } Game133190BeamChain;
+
+typedef struct Game133190HandlerPayload {
+    Game133190BeamChain chain;
+    u8 handler;             // row of D_80088C38
+} Game133190HandlerPayload;
 
 typedef struct Game133190ChainObject {
     u8 pad0[0x28];
@@ -564,7 +565,13 @@ typedef struct Game133190ChainObject {
 } Game133190ChainObject;
 
 void *func_10022EC0(void *, const void *, u32);
-void func_151070F8(Game133190ChainObject *, s16, s16, f32);
+void func_151070F8(struct Game133190ChainObject *, s16, s16, f32);
+
+typedef struct Game133190BeamPayload {
+    Game133190SpawnPacket packet;
+    s32 unk_44;
+    Vec3i points[1];        // packet.count of them
+} Game133190BeamPayload;
 
 // arg4 is f32: forwarded in a3 to func_151070F8 (mtc1 a3 at 0x1510712C);
 // callers in game_131F30.c and game_E35C0.c pass float literals.
@@ -573,7 +580,7 @@ s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
                   u8 arg5, u8 arg6, s32 arg7) {
     s32 result;
     Game133190SpawnPacket packet;
-    u8 *object;
+    Game133190BeamChain *object;
 
     packet.count = (1 << arg2) + 1;
     packet.field48 = 0;
@@ -583,11 +590,11 @@ s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
     result = func_15149130(0, -1, 0x3E, -1, 0, 0x30,
                            (packet.count * 0xC) + 0x48, arg6, arg7);
     if (result != 0) {
-        object = (u8 *)result + 0x28;
+        object = &((Game133190ChainObject *)result)->chain;
         func_10022EC0(object, &packet, 0x44);
-        *(Vec3i **)(object + 0xC) = (Vec3i *)(object + 0x48);
-        (*(Vec3i **)(object + 0xC))[0] = *arg0;
-        (*(Vec3i **)(object + 0xC))[packet.count - 1] = *arg1;
+        object->points = (Vec3f *)((Game133190BeamPayload *)object)->points;
+        ((Vec3i *)object->points)[0] = *arg0;
+        ((Vec3i *)object->points)[packet.count - 1] = *arg1;
         func_151070F8((Game133190ChainObject *)result, 0, (s16)(packet.count - 1), arg4);
     }
     return result;
@@ -628,21 +635,21 @@ typedef struct Game133190Contact {
 } Game133190Contact;
 
 
-Game133190Object *func_15105CE0(Game133190Beam *, s32, u8, s32);
+Game133190BeamInstance *func_15105CE0(Game133190Beam *, s32, u8, s32);
 void func_15143794(s16, s16, f32, void *);
 
-void func_151072BC(u8 *arg0) {
+void func_151072BC(TimedEffect *arg0) {
     Game133190BeamChain *chain;
     Game133190Beam beam;
-    u8 *owner;
+    TimedEffect *owner;
     Vec3f direction;
     Game133190BeamConfig *config;
 
-    chain = (Game133190BeamChain *)(arg0 + 0x28);
-    if (*(s32 *)(arg0 + 0x30) == 0) {
+    chain = (Game133190BeamChain *)(arg0 + 1);
+    if (((Game133190BeamChain *)(arg0 + 1))->child == NULL) {
         if (chain->index >= chain->count - 1) {
-            *(s16 *)(arg0 + 0xE) = -1;
-            arg0[0xD] |= 1;
+            arg0->timer = -1;
+            arg0->flags |= 1;
             return;
         }
         owner = arg0;
@@ -674,7 +681,7 @@ void func_151072BC(u8 *arg0) {
         beam.color.bytes[3] = func_150ADA20() % (u32)(config->alphaRange + 1) + config->alphaBase;
         beam.mode = 1;
         beam.count = func_150ADA20() % (u32)(config->countRange + 1) + config->countBase;
-        chain->child = func_15105CE0(&beam, 4, arg0[0xC], arg0[1]);
+        chain->child = func_15105CE0(&beam, 4, arg0->unk_0C, arg0->link.group);
         if (chain->child != NULL) {
             func_10022EC0(chain->child->holder, &owner, 4U);
         }
@@ -682,7 +689,7 @@ void func_151072BC(u8 *arg0) {
     }
 }
 
-Game133190Holder *func_15107604(Game133190Object *arg0) {
+Game133190Holder *func_15107604(Game133190BeamInstance *arg0) {
     Game133190Holder *holder;
     Game133190Subobject *subobject = &arg0->holder->target->subobject;
 
@@ -691,8 +698,8 @@ Game133190Holder *func_15107604(Game133190Object *arg0) {
     return holder;
 }
 
-void func_1510761C(void *arg0) {
-    void **field_30 = (void **)((u8 *)arg0 + 0x30);
+void func_1510761C(TimedEffect *arg0) {
+    void **field_30 = (void **)&((Game133190BeamChain *)(arg0 + 1))->child;
 
     if (*field_30 != 0) {
         func_1516972C((void *)*field_30);
@@ -708,11 +715,11 @@ void func_15107678(void *arg0) {
 }
 typedef void (*Game133190HandlerCallback)(void *, s32, u8);
 
-void func_151076A4(void *arg0, s32 arg1, u8 arg2) {
+void func_151076A4(TimedEffect *arg0, s32 arg1, u8 arg2) {
     u8 *handler;
 
-    handler = (u8 *)arg0 + 0x68;
-    if (D_80088C38[*(u8 *)((u8 *)arg0 + 0x68)] != 0) {
+    handler = &((Game133190HandlerPayload *)(arg0 + 1))->handler;
+    if (D_80088C38[((Game133190HandlerPayload *)(arg0 + 1))->handler] != 0) {
         D_80088C38[*handler](arg0, arg1, arg2);
     }
 }
@@ -727,15 +734,15 @@ typedef struct Game133190Owner {
 
 /* Pointer-leading ABI proved by raw actor dereference and independent caller. */
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void func_15107A20(struct127 *, s16, s16, void *, void *);
+void func_15107A20(struct127 *, s16, s16, Vec3f *, void *);
 void func_15107AE0(void *, void *, void *, void *);
-Game133190Object *func_15105CE0(Game133190Beam *, s32, u8, s32);
+Game133190BeamInstance *func_15105CE0(Game133190Beam *, s32, u8, s32);
 
-Game133190Object *func_15107700(struct127 *arg0, s16 arg1, s16 arg2, s16 arg3,
+Game133190BeamInstance *func_15107700(struct127 *arg0, s16 arg1, s16 arg2, s16 arg3,
                               s32 arg4, f32 arg5, f32 arg6, s16 arg7,
                               s16 arg8, Game133190Color *arg9, u8 arg10, s32 arg11) {
     Game133190Owner owner;
-    Game133190Object *result;
+    Game133190BeamInstance *result;
     Game133190Beam beam;
     Game133190Contact contact;
     Vec3f origin;
@@ -784,13 +791,13 @@ Game133190Object *func_15107700(struct127 *arg0, s16 arg1, s16 arg2, s16 arg3,
 
 void func_15169850(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_151078E4(void *arg0, EffectEvent *arg1, u8 arg2) {
+void func_151078E4(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_a2;
 
-    temp_a2 = *(s32 *)((u8 *)arg0 + 0x60);
-    func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32) arg0);
+    temp_a2 = (s32)arg0->holder;
+    func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32)arg0);
 }
-void func_15107A20(struct127 *, s16, s16, void *, void *);
+void func_15107A20(struct127 *, s16, s16, Vec3f *, void *);
 void func_15107AE0(void *, void *, void *, void *);
 
 s32 func_15107924(void *arg0, s8 *arg1) {
@@ -809,7 +816,7 @@ s32 func_15107924(void *arg0, s8 *arg1) {
     *arg1 = 0;
     sp2C = *(Vector *)((u8 *)arg0 + 0x14);
     func_15107A20(temp_t6, *(s16 *)((u8 *)temp_v0 + 6),
-                   *(s16 *)((u8 *)temp_v0 + 8), ((u8 *)arg0 + 0x14), 0);
+                   *(s16 *)((u8 *)temp_v0 + 8), (Vec3f *)((u8 *)arg0 + 0x14), 0);
     if ((sp2C.x != *(f32 *)((u8 *)arg0 + 0x14)) ||
         (sp2C.y != *(f32 *)((u8 *)arg0 + 0x18)) ||
         (sp2C.z != *(f32 *)((u8 *)arg0 + 0x1C))) {
@@ -821,17 +828,17 @@ s32 func_15107924(void *arg0, s8 *arg1) {
 }
 void func_15143794(s16, s16, f32, void *);
 
-void func_15107A20(struct127 *arg0, s16 arg1, s16 arg2, void *arg3, void *arg4) {
+void func_15107A20(struct127 *arg0, s16 arg1, s16 arg2, Vec3f *arg3, void *arg4) {
     f32 sp2C[3];
     f32 sp28;
     f32 sp24;
 
     func_1515C244(arg0, sp2C, &sp28, &sp24);
     func_15143794(arg1, arg2, sp28, arg3);
-    *(f32 *)((u8 *)arg3 + 4) *= arg0->collisionHeightOverRadius;
-    *(f32 *)((u8 *)arg3 + 0) += sp2C[0];
-    *(f32 *)((u8 *)arg3 + 4) += sp2C[1];
-    *(f32 *)((u8 *)arg3 + 8) += sp2C[2];
+    arg3->y *= arg0->collisionHeightOverRadius;
+    arg3->x += sp2C[0];
+    arg3->y += sp2C[1];
+    arg3->z += sp2C[2];
     if (arg4 != 0) {
         *(Vec3f *)arg4 = *(Vec3f *)sp2C;
     }
@@ -884,24 +891,24 @@ typedef struct Game133190Attachment {
     u8 pad15[3];
 } Game133190Attachment;
 
-void func_15107F54(void *, u8, f32 *, f32 *);
+void func_15107F54(struct127 *, u8, f32 *, f32 *);
 
-Game133190Object *func_15107C1C(void *arg0, u8 arg1, f32 *arg2,
+Game133190BeamInstance *func_15107C1C(struct127 *arg0, u8 arg1, f32 *arg2,
                                s16 arg3, s16 arg4, s16 arg5, s32 arg6,
                                f32 arg7, f32 arg8, s16 arg9, s16 arg10,
                                Game133190Color *arg11, u8 arg12, s32 arg13) {
     Game133190Attachment attachment;
-    Game133190Object *result;
+    Game133190BeamInstance *result;
     Game133190Beam beam;
     Game133190Contact contact;
     Vec3f direction;
     s8 enabled;
 
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) == 0) {
+    if (arg0->jointMatrices == 0) {
         return 0;
     }
     attachment.owner = arg0;
-    attachment.kind = *(u8 *)((u8 *)arg0 + 0x3B);
+    attachment.kind = arg0->unique_id;
     attachment.offset = *(Vec3f *)arg2;
     attachment.transform = arg1;
     if (arg5 == -1) {
@@ -945,7 +952,7 @@ Game133190Object *func_15107C1C(void *arg0, u8 arg1, f32 *arg2,
     }
     return result;
 }
-void func_15107F54(void *, u8, f32 *, f32 *);
+void func_15107F54(struct127 *, u8, f32 *, f32 *);
 void func_15107AE0(void *, void *, void *, void *);
 
 s32 func_15107E48(u8 *arg0, s8 *arg1) {
@@ -963,7 +970,7 @@ s32 func_15107E48(u8 *arg0, s8 *arg1) {
     }
     *arg1 = 0;
     *(Vec3f *)sp24 = *(Vec3f *)(arg0 + 0x14);
-    func_15107F54(temp_s1, *(u8 *)((u8 *)temp_v0 + 0x14), (f32 *) (temp_v0 + 8), (f32 *)(arg0 + 0x14));
+    func_15107F54((struct127 *)temp_s1, *(u8 *)((u8 *)temp_v0 + 0x14), (f32 *) (temp_v0 + 8), (f32 *)(arg0 + 0x14));
     if ((sp24[0] != *(f32 *)((u8 *)arg0 + 0x14)) || (sp24[1] != *(f32 *)((u8 *)arg0 + 0x18)) || (sp24[2] != *(f32 *)((u8 *)arg0 + 0x1C))) {
         *arg1 = 1;
         func_15107AE0((f32 *)(arg0 + 0x14), arg0 + 0x38, arg0 + 0x20, arg0 + 0x2C);
@@ -973,14 +980,14 @@ s32 func_15107E48(u8 *arg0, s8 *arg1) {
 /* Call context: func_15143134: unique active project prototype */
 void func_15143134(const f32 *, f32 *, s32);
 
-void func_15107F54(void *arg0, u8 arg1, f32 *arg2, f32 *arg3) {
-    func_15143134(arg2, arg3, *(s32 *)((u8 *)arg0 + 0x1D4) + (arg1 << 6));
+void func_15107F54(struct127 *arg0, u8 arg1, f32 *arg2, f32 *arg3) {
+    func_15143134(arg2, arg3, (s32)((f32 (*)[4][4])arg0->jointMatrices)[arg1]);
 }
-void func_15107F98(void *arg0, EffectEvent *arg1, u8 arg2) {
+void func_15107F98(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_a2;
 
-    temp_a2 = *(s32 *)((u8 *)arg0 + 0x60);
-    func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32) arg0);
+    temp_a2 = (s32)arg0->holder;
+    func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32)arg0);
 }
 
 /*

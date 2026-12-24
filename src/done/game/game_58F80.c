@@ -14,7 +14,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  */
 
-typedef struct { u32 first, second; } Game58F80Command;
+typedef struct Game58F80Command { u32 first, second; } Game58F80Command;
 void *func_1502C408(void *, s32);
 s32 func_1502C974(s32, s32, s32, s32, s32);
 void *func_150368C4(s32, s32, s32);
@@ -895,12 +895,12 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
         u8 table[0x44];
 
         if (D_800D1C90[model]->jointTable != 0) {
-            u8 *entry;
+            const u8 *entry;
             s32 index;
 
             D_800C3FFA = 0;
             func_100226F0(table, D_800C4ED0[model]);
-            entry = D_8008422C[D_800D1C90[model]->jointTable];
+            entry = D_80084230[D_800D1C90[model]->jointTable - 1];
             while (*entry != 0xFF) {
                 index = *entry++;
                 table[index] = *entry++;
@@ -1417,13 +1417,13 @@ typedef struct Game58F80TileCommand {
     u32 word1;
 } Game58F80TileCommand;
 
-u8 *func_1507E908(struct127 *, s32);
+ModelExpression *func_1507E908(struct127 *, s32);
 
 void *func_1502F01C(Game58F80Command *arg0, s32 arg1) {
     ModelTexture *tiles;
     u8 selected[2];
     struct127 *actor;
-    u8 *record;
+    ModelExpression *record;
     u8 kind;
     s32 index;
 
@@ -1442,8 +1442,8 @@ void *func_1502F01C(Game58F80Command *arg0, s32 arg1) {
                 record = func_1507E908(actor, actor->expression);
             }
             if (record) {
-                values[0] = record[0];
-                values[1] = record[1];
+                values[0] = record->blinkCode[0];
+                values[1] = record->blinkCode[1];
                 if (record) {
                     if (values[index] != D_800D1C90[kind]->choices[index][2]) {
                         if (!actor->blinkCode[index]) {
@@ -1576,13 +1576,13 @@ void func_1502F490(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
         }
         j++;
     } while (found != 7);
-    if (*(u8 **)((u8 *)arg0 + 0x1D8) == NULL || *(u8 **)((u8 *)arg0 + 0x1D4) == NULL) {
+    if ((u8 *)arg0->pad1D8 == NULL || (u8 *)arg0->jointMatrices == NULL) {
         return;
     }
-    mtx = *(u8 **)((u8 *)arg0 + 0x1D8);
+    mtx = (u8 *)arg0->pad1D8;
     for (i = 0; i < 2; i++) {
         if (i == 1) {
-            mtx = *(u8 **)((u8 *)arg0 + 0x1D4);
+            mtx = (u8 *)arg0->jointMatrices;
         }
         for (k = 0; k < 3; k++) {
             func_150A7960(mtx + (idx[k] << 6), verts[k]->v.ob[0], verts[k]->v.ob[1], verts[k]->v.ob[2],

@@ -154,8 +154,8 @@ s32 func_151BC794(Game1E9A30TrailOwner *arg0) {
     delta.y = arg0->unk_10.y - part->unk_8.y;
     delta.z = arg0->unk_10.z - part->unk_8.z;
     distance = func_15143E64(&delta);
-    part->unk_14 += distance * D_800AA848 * D_800BE9A4;
-    part->unk_1C += distance * D_800AA84C;
+    part->unk_14 += distance * 0.048708f * D_800BE9A4;
+    part->unk_1C += distance * 9.708836f;
     if (part->unk_14 > 1.0f) {
         f32 scale;
         f32 height;
@@ -477,7 +477,7 @@ void func_151BD2F8(struct127 *arg0, s32 arg1, s32 arg2) {
         spawn.x2 = 35.0f;
         spawn.y2 = -24.0f;
         spawn.z2 = -182.0f;
-        spawn.scale = D_800AA850;
+        spawn.scale = 0.30061f;
         spawn.field28 = 0;
         spawn.field2A = 0x32;
         spawn.field2C = 0x64;
@@ -561,7 +561,7 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
         particle.zero4 = 0;
         particle.zeroC = 0;
         particle.zero10 = 0;
-        particle.rotation = (func_150ADA68() * 251.0f + 44.0f) * D_800AA854;
+        particle.rotation = (func_150ADA68() * 251.0f + 44.0f) * 0.001f;
         particle.duration = 0x14;
         particle.period = 0xC;
         particle.mode = ((func_150ADA20() & 1) ? 0x40 : 0) | (((func_150ADA20() & 1) ? 0x80 : 0) | 7) | 0x8000 | 0x4000 | 0x1000 | 0x800 | 0x400 | 0x200;
@@ -578,8 +578,8 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
         particle.red1 = 0x57;
         particle.green1 = 0x55;
         particle.blue1 = 0x5A;
-        scale = D_800AA858;
-        particle.field24 = D_800AA85C;
+        scale = 0.934719f;
+        particle.field24 = 1.034358f;
         particle.alpha = func_150ADA20() % 156U + 0x64;
         particle.maximum = 0xFF;
         particle.lifetime = func_150ADA20() % 18U + 0x19;
@@ -608,12 +608,10 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
 }
 
 f32 func_151BD750(void *arg0) {
-    s16 temp_v0;
     f32 result;
 
-    temp_v0 = *(s16 *)((u8 *)arg0 + 0x80);
-    result = (((f32) temp_v0 * 2) * D_800AA860) + D_800AA864;
-    *(s16 *)((u8 *)arg0 + 0x80) = (s16) (temp_v0 + D_800BE9E4);
+    result = (((f32) *(s16 *)((u8 *)arg0 + 0x80) * 2) * 0.001f) + 0.040000003f;
+    *(s16 *)((u8 *)arg0 + 0x80) += D_800BE9E4;
     return result;
 }
 /* Call context: func_1513170C: unique active project prototype */

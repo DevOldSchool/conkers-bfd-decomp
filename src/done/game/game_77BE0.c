@@ -534,13 +534,13 @@ void func_1507490C(void);
 void func_1504BAF0(struct127 *arg0) {
     s16 temp_v0;
     u8 temp_v0_2;
-    u8 *temp_v1;
+    struct127 *temp_v1;
 
     temp_v0 = (s16)(arg0->carriedActor - 0x64);
     if (temp_v0 >= 0) {
-        temp_v1 = (u8 *)&D_800CC2D0[temp_v0];
-        if ((*(u8 *)(temp_v1 + 0x13D) >= 0x64) &&
-            ((temp_v0_2 = *(u8 *)(temp_v1 + 4), temp_v0_2 == 0xA8) || (temp_v0_2 == 0xA9))) {
+        temp_v1 = &D_800CC2D0[temp_v0];
+        if ((temp_v1->carrierActor >= 0x64) &&
+            ((temp_v0_2 = temp_v1->id, temp_v0_2 == 0xA8) || (temp_v0_2 == 0xA9))) {
             D_800D1580 = 3;
             func_1507490C();
         }
@@ -734,11 +734,11 @@ void func_1504BE2C(Game77BE0State *arg0, u16 *arg1, f32 *arg2, s8 *arg3) {
 void func_1507F640(void);
 
 s32 func_1504C078(void) {
-    void *temp_v0;
+    struct126 *temp_v0;
 
-    temp_v0 = (void *)D_800D154C->extension;
-    if (*(u8 *)((u8 *)temp_v0 + 0x58) != 1) {
-        *(s8 *)((u8 *)temp_v0 + 0x59) = 0;
+    temp_v0 = D_800D154C->extension;
+    if (temp_v0->unk58 != 1) {
+        temp_v0->unk59 = 0;
         func_1507F640();
     }
     return 0x3E7;
@@ -901,32 +901,32 @@ void func_1504C854(Game77BE0State *arg0) {
 }
 
 s32 func_1504C8BC(void *arg0) {
-    void *temp_v1;
+    struct126 *temp_v1;
 
-    temp_v1 = ((Game77BE0State *)arg0)->field_31C;
+    temp_v1 = ((struct127 *)arg0)->extension;
     if (temp_v1 == 0) {
         return 1;
     }
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0 || D_800BE9F0 == 0x33 || *(s32 *)arg0 == 0x25) {
-        *((u8 *)temp_v1 + 0x1A8) = 0;
+    if ((s32)((struct127 *)arg0)->jointMatrices != 0 || D_800BE9F0 == 0x33 || ((struct127 *)arg0)->interaction_state == 0x25) {
+        temp_v1->pad1A8 = 0;
         return 1;
     }
-    if (D_800CC2B8 == (*((u8 *)arg0 + 0x127) & 1)) {
-        if (*((u8 *)temp_v1 + 0x1A8) != 0) {
+    if ((((struct127 *)arg0)->playerIndex & 1) == D_800CC2B8) {
+        if (temp_v1->pad1A8 != 0) {
             D_800CC2BA = (s16)D_800BE9E4;
-            D_800BE9E4 += (u32)*((u8 *)((Game77BE0State *)arg0)->field_31C + 0x1A8);
+            D_800BE9E4 += (u32)((struct127 *)arg0)->extension->pad1A8;
             D_800BE9A4 = (f32)D_800BE9E4 * 0.5f;
             if (D_800BE9A4 != 0.0f) {
                 D_800BE9A8 = 1.0f / D_800BE9A4;
             } else {
                 D_800BE9A8 = 0.0f;
             }
-            *((u8 *)((Game77BE0State *)arg0)->field_31C + 0x1A8) = 0;
+            ((struct127 *)arg0)->extension->pad1A8 = 0;
             return 2;
         }
         return 1;
     }
-    *((u8 *)temp_v1 + 0x1A8) += (u32)D_800BE9E4;
+    temp_v1->pad1A8 += (u32)D_800BE9E4;
     return 0;
 }
 void func_1504C9E4(struct127 *arg0, s8 arg1, u8 arg2) {

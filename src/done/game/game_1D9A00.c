@@ -136,17 +136,17 @@ s32 func_151AC9EC(BeamEffect *arg0) {
     arg0->height = (arg0->height + temp_fv0);
     return 1;
 }
-s32 func_151ACA20(void *arg0) {
+s32 func_151ACA20(BeamEffect *arg0) {
     s16 temp_v1;
     s16 var_v0;
 
     var_v0 = 0xFF;
-    temp_v1 = *(s16 *)((u8 *)arg0 + 0x1C);
+    temp_v1 = arg0->timer;
     if (temp_v1 < 0x10) {
         var_v0 = temp_v1 * 0x10;
     }
-    if (var_v0 < (s32) *(u8 *)((u8 *)arg0 + 0x5C)) {
-        *(u8 *)((u8 *)arg0 + 0x5C) = (u8) var_v0;
+    if (var_v0 < (s32)arg0->alpha) {
+        arg0->alpha = (u8) var_v0;
     }
     return 1;
 }

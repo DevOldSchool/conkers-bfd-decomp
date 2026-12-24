@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_130240.c
@@ -11,41 +12,41 @@ void *func_1503195C(void *, s32, s32);
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 
 s32 func_15102D90(void *arg0) {
-    u8 *owner;
-    u8 *link;
+    struct127 *owner;
+    Game130240Link *link;
     void *sources[2];
     void *targets[2];
     s16 index;
 
-    link = (u8 *)arg0 + 0x110;
-    owner = *(u8 **)link;
-    link[0x14] &= 0xFFFE;
-    if ((link[4] != owner[0x3B]) || (*(s32 *)owner == 0)) {
+    link = (Game130240Link *)((BeamEffect *)arg0 + 1);
+    owner = link->owner.actor;
+    link->flags &= 0xFFFE;
+    if ((owner->unique_id != link->owner.actorKey) || (owner->interaction_state == 0)) {
         return 0;
     }
-    if ((*(s32 *)(owner + 0x1D4) == 0) || ((owner[0x74] & 0xF) == 0xF)) {
+    if (((s32)owner->jointMatrices == 0) || ((owner->hiddenViews & 0xF) == 0xF)) {
         return 1;
     }
-    sources[0] = (u8 *)arg0 + 0x34;
-    sources[1] = (u8 *)arg0 + 0x40;
-    targets[0] = link + 0x18;
-    targets[1] = link + 0x24;
-    index = *(s16 *)(link + 0xC);
+    sources[0] = &((BeamEffect *)arg0)->position;
+    sources[1] = &((BeamEffect *)arg0)->unk_40;
+    targets[0] = &link->points[0];
+    targets[1] = &link->points[1];
+    index = link->part;
     if (index != -1) {
         void *node = func_1503195C(owner, index, 0);
 
         if (node == 0) {
             return 0;
         }
-        if (func_1514654C(owner, (s32)node, *(s32 *)(link + 0x10),
+        if (func_1514654C(owner, (s32)node, link->unk_10,
                           sources, targets, 2) == 0) {
             return 0;
         }
     } else {
         func_15145EA4((s32 *)sources, (s32 *)targets,
-                      *(s32 *)(link + 8) + *(s32 *)(owner + 0x1D4), 2);
+                      (s32)owner->jointMatrices + link->matrixOffset, 2);
     }
-    link[0x14] |= 1;
+    link->flags |= 1;
     return 1;
 }
 

@@ -161,7 +161,7 @@ void func_1506B078(void) {
     f32 temp_fv0;
     f32 var_fv0;
 
-    temp_fv0 = (D_800D154C->y_position - (D_800D154C->waterY - 150.0f)) * D_80099C34;
+    temp_fv0 = (D_800D154C->y_position - (D_800D154C->waterY - 150.0f)) * 0.005f;
     if (temp_fv0 < 0.0f) {
         temp_fv0 = 1.0f;
     } else {
@@ -333,7 +333,7 @@ void func_1506B634(s32 arg0) {
         D_800D154C->extension->unkC =
             (func_150ADA20() % 3U) + 2;
         func_1506E8D8();
-        D_800D154C->xz_velocity *= D_80099C38;
+        D_800D154C->xz_velocity *= 0.2f;
     }
 }
 void func_1506B740(void) {
@@ -345,7 +345,7 @@ void func_1506B740(void) {
     var_a1 = func_150ADA20() & 0xFFFF;
     /* Keep this expression shape: a named 0x118 local reverses the FP compare
      * operands in IDO. */
-    if (((D_800D154C->waterY) != D_80099C3C) &&
+    if (((D_800D154C->waterY) != -10000.0f) &&
         (D_800D154C->y_position < (D_800D154C->waterY))) {
         D_800D154C->extension->unkE = 0x2D0;
         return;
@@ -516,7 +516,7 @@ void func_1506BCC8(void) {
 }
 
 void func_1506BDE8(void) {
-    if (D_800D154C->y_position < D_80099C40) {
+    if (D_800D154C->y_position < -1750.0f) {
         D_800D154C->y_velocity = (f32) D_800D1580;
     }
 }
@@ -525,7 +525,7 @@ void func_1506BE2C(void) {
 }
 
 void func_1506BE54(void) {
-    D_800D154C->gravity = (f32) ((f32) D_800D1580 * D_80099C44);
+    D_800D154C->gravity = (f32) ((f32) D_800D1580 * 0.1f);
 }
 void func_1506BE84(void) {
     D_800D154C->disable_run = 0;
@@ -599,7 +599,7 @@ void func_1506BF5C(void) {
         material = func_1510F8CC(D_800D154C->groundMaterial);
         if (material == 12 && D_800D154C->rootOffsetY > -17.0f) {
             sound = func_1000F568(156, 2);
-        } else if (D_80099C48 != D_800D154C->waterY && D_800D154C->y_position <= D_800D154C->waterY) {
+        } else if (-10000.0f != D_800D154C->waterY && D_800D154C->y_position <= D_800D154C->waterY) {
             sound = func_10011EB8(8, NULL, sound);
             material = 8;
         } else {
@@ -1165,7 +1165,7 @@ void func_1506D2E8(void) {
         actor->scriptKey = 2;
         actor->xz_velocity = -15.0f;
         actor->y_velocity = 34.0f;
-        actor->gravity = D_80099D44;
+        actor->gravity = 1.1f;
         actor->xz_scale = 0.5f;
         actor->y_scale = 0.5f;
     }
@@ -1199,7 +1199,7 @@ void func_1506D584(void) {
         packed = D_800D1580 & 0xFFFF;
         scale = D_800D154C->animation->animationSpeed;
         if (scale == 0.0f) {
-            scale = D_80099D48;
+            scale = 0.01f;
         }
         if (packed != 0xFFFF) {
             packed = packed / scale;
@@ -1216,7 +1216,7 @@ void func_1506D6B4(void)
   new_var = D_800D154C;
   v0 = new_var;
   temp_f0 = v0->waterY;
-  if (v0->waterY == D_80099D4C)
+  if (v0->waterY == -10000.0f)
   {
     return;
   }
@@ -1333,7 +1333,7 @@ void func_1506DC10(void) {
     s32 a0;
     s32 temp_v1;
 
-    if (((temp_a1->waterY - 60.0f) < temp_a1->y_position) || (D_80099D50 == temp_a1->waterY)) {
+    if (((temp_a1->waterY - 60.0f) < temp_a1->y_position) || (-10000.0f == temp_a1->waterY)) {
         temp_v1 = func_150ADA20() & 3;
         if (temp_v1 >= 2) {
             a0 = temp_v1 + 0x612;
@@ -2228,7 +2228,7 @@ void func_1506F8F0(s32 arg0) {
     random = func_150ADA68();
     arg0 = (s32)D_800D154C;
     func_150E2EA4(arg0, *(u8 *)(arg0 + 0x3B), 0x14, -1, 482.0f,
-                  -127.0f, -45.0f, D_80099E98, -211.0f, -114.0f,
+                  -127.0f, -45.0f, 659.0f, -211.0f, -114.0f,
                   3, 3, 5, 20.0f, (random * 10.0f) + 40.0f,
                   0, 0.0f);
 }
@@ -2249,7 +2249,7 @@ void func_1506FA90(s32 arg0) {
     random = func_150ADA68();
     arg0 = (s32)D_800D154C;
     func_150E2EA4(arg0, *(u8 *)(arg0 + 0x3B), 0x1A, -1, -181.0f,
-                  -218.0f, -1.0f, D_80099E9C, -584.0f, -2.0f,
+                  -218.0f, -1.0f, -681.0f, -584.0f, -2.0f,
                   3, 3, 5, 20.0f, (random * 10.0f) + 40.0f,
                   0, 0.0f);
 }
@@ -2302,7 +2302,7 @@ void func_1506FD30(s32 arg0) {
     // RULE-EXCEPTION: value-neutral (s32) round trip, it makes the ID read share the pointer the first argument loads into $a0 (0x1506FD58
     // lui $a0; lbu $a1,0x3B($a0)); a plain D_800D154C->unique_id loads it into $v0 and moves it to $a0 (8 instruction diff lines)
     func_150E2EA4((s32)D_800D154C, ((struct127 *)(s32)D_800D154C)->unique_id, 1, -1,
-                  0.0f, 0, D_80099EA0, 0.0f, 0, 414.0f,
+                  0.0f, 0, 345.0f, 0.0f, 0, 414.0f,
                   3, 3, 5, 20.0f, (random * 10.0f) + 40.0f,
                   1, 50.0f);
 }
@@ -2533,7 +2533,7 @@ void func_15070300(s32 arg0) {
         input = D_80099B70;
         second = D_80099B7C;
         ranges[0] = func_150ADA68() * 30.0f + 40.0f;
-        ranges[1] = func_150ADA68() * D_80099EA4 + D_80099EA8;
+        ranges[1] = func_150ADA68() * 2.512f + 3.5900002f;
         inputPointer = &input.x;
         outputPointer = transformed;
         func_15145EA4((s32 *)&inputPointer, (s32 *)&outputPointer,
@@ -2743,7 +2743,7 @@ void func_15070D24(s32 arg0) {
         func_15102B38((s32)D_800D154C, 1, (s32)&input, (s32)&second,
                       ranges, func_150ADA20() % 6U + 5,
                       func_150ADA20() % 156U + 100,
-                      func_150ADA68() * 2496.0f + D_80099F2C,
+                      func_150ADA68() * 2496.0f + 3496.0f,
                       (s32)transformed, 0xFF, 0, -1, 0xFF, 0);
         descriptor.flags = 3;
         descriptor.updateCallback = -1;
@@ -2971,7 +2971,7 @@ void func_15071860(s32 arg0) {
 }
 
 void func_15071888(s32 arg0) {
-    func_151D5714(D_800D154C, &D_800A1FB0, &D_800A1FBC, D_80088B90, D_80099F30, 0xFF, 1);
+    func_151D5714(D_800D154C, &D_800A1FB0, &D_800A1FBC, D_80088B90, 0.7f, 0xFF, 1);
 }
 void func_15143134(const f32 *, f32 *, s32);
 void func_151C329C(f32 *, u8, s32);
@@ -3089,11 +3089,11 @@ void func_15071B18(s32 arg0) {
             config.size1 = 10.0f;
             config.lifetime = 0x19;
             config.rate = 0x14;
-            config.range0 = D_80099F34;
-            config.range1 = D_80099F38;
-            config.value0 = D_80099F3C;
-            config.value1 = D_80099F40;
-            config.value2 = D_80099F44;
+            config.range0 = -0.97800004f;
+            config.range1 = 0.263f;
+            config.value0 = 0.096f;
+            config.value1 = 0.07f;
+            config.value2 = 21.892f;
             func_15152190(&config, D_80099BEC, D_80099C04,
                           6, 25.0f, 0, 0xFF, 1);
         }
@@ -3194,7 +3194,7 @@ void func_15071FDC(void) {
             return;
         }
         base->moveAngle = D_800D154C->moveAngle + 0x8000;
-        base->fallStartY = D_80099F48;
+        base->fallStartY = -5000.0f;
     } else {
         if (D_800D154C->unk2E8 >= 0x71) {
             mode = 0x2E5;
@@ -3409,7 +3409,7 @@ void func_15072740(void) {
 }
 
 void func_150727AC(void) {
-    D_800D154C->animation_speed = (f32) D_800D1580 * D_80099F4C;
+    D_800D154C->animation_speed = (f32) D_800D1580 * 0.1f;
     D_800D154C->animation->animationSpeed = D_800D154C->animation_speed;
 }
 
@@ -3628,9 +3628,9 @@ void func_15072F10(void) {
     func_1505A184(D_800D154C->facingAngle -
                       D_800D154C->extension->aimYawOffset,
                   2000.0f, angle * 0.005493164f, &x, &z, &y);
-    x = x * D_8009A094 + D_800D154C->x_position;
-    z = z * D_8009A094 + D_800D154C->z_position;
-    y = y * D_8009A094 + D_800D154C->y_position;
+    x = x * 5000.0f + D_800D154C->x_position;
+    z = z * 5000.0f + D_800D154C->z_position;
+    y = y * 5000.0f + D_800D154C->y_position;
     func_150E1570(D_800D154C, D_800D154C->x_position,
                   D_800D154C->y_position +
                       D_800D154C->hitCenterY,
@@ -3693,7 +3693,7 @@ u8 *func_15073118(struct127 *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     actor->x_position = x;
     actor->y_position = y;
     actor->z_position = z;
-    angle = arg0->facingAngle + arg6 * D_8009A098;
+    angle = arg0->facingAngle + arg6 * 182.04445f;
     actor->facingAngle = angle;
     actor->moveAngle = angle;
     actor->interaction_state = 0x21;
@@ -3760,13 +3760,13 @@ void func_1507342C(void) {
             func_150ADA20() % 1000 < 200) {
             hit = 1;
         }
-        obj = (struct127 *)func_15073118(D_800D154C, 0x17, 0x1F, 0.0f, 0.0f, 16.0f, 0.0f, D_8009A09C, D_8009A0A0, D_8009A0A4, 100);
+        obj = (struct127 *)func_15073118(D_800D154C, 0x17, 0x1F, 0.0f, 0.0f, 16.0f, 0.0f, 42.8f, 49.9f, 2.9f, 100);
         obj->unkF8 |= 0x01000000;
         if (hit != 0) {
             dx = target->position.x - obj->x_position;
             dy = target->position.y - obj->y_position;
             dz = target->position.z - obj->z_position;
-            angle = func_150484A0(dx, dz) * D_8009A0A8;
+            angle = func_150484A0(dx, dz) * 57.295776f;
             unk48 = angle;
             if (angle > 180.0f) {
                 unk48 = angle - 360.0f;
@@ -3775,7 +3775,7 @@ void func_1507342C(void) {
             obj->y_velocity = angle;
             obj->gravity = 0.0f;
             obj->unk2E4.w = 1;
-            rot = (s16)(unk48 * D_8009A0AC) - 0x4000;
+            rot = (s16)(unk48 * 182.04445f) - 0x4000;
             obj->facingAngle = rot;
             obj->moveAngle = rot;
         } else {
@@ -3785,24 +3785,24 @@ void func_1507342C(void) {
         f32 t;
         f32 spread;
 
-        spread = D_800D154C->unk2E4.w * D_8009A0B0;
+        spread = D_800D154C->unk2E4.w * 0.01f;
         t = (s32)(func_150ADA20() % 40 - 20) * spread;
-        y = D_8009A0B4 + t;
+        y = 58.4f + t;
         t = (s32)(func_150ADA20() % 40 - 20) * spread;
-        x = D_8009A0B8 + t;
-        func_15073118(D_800D154C, 0xE, 0x42, 0.0f, 0.0f, 16.0f, (s32)(func_150ADA20() % 40 - 20) * spread, x, y, D_8009A0BC, 100);
+        x = 42.8f + t;
+        func_15073118(D_800D154C, 0xE, 0x42, 0.0f, 0.0f, 16.0f, (s32)(func_150ADA20() % 40 - 20) * spread, x, y, 2.9f, 100);
     } else if (D_800D1580 == 2) {
-        obj = (struct127 *)func_15073118(D_800D154C, 9, 0x35, 0.0f, D_8009A0C0, 0.0f, 180.0f, D_8009A0C4, D_8009A0C8, 3.5f, 100);
+        obj = (struct127 *)func_15073118(D_800D154C, 9, 0x35, 0.0f, 27.3f, 0.0f, 180.0f, 23.4f, 45.2f, 3.5f, 100);
         obj->pitch = 180.0f;
         obj->unkF8 |= 0x01000000;
     } else if (D_800D1580 == 3) {
         f32 t;
 
         t = (s32)(func_150ADA20() % 40 - 20) * 10.0f;
-        y = D_8009A0CC + t;
+        y = 58.4f + t;
         t = (s32)(func_150ADA20() % 40 - 20) * 10.0f;
-        x = D_8009A0D0 + t;
-        func_15073118(D_800D154C, 0xE, 0x88, 0.0f, 0.0f, 16.0f, (s32)(func_150ADA20() % 40 - 20) * 10.0f, x, y, D_8009A0D4, 100);
+        x = 42.8f + t;
+        func_15073118(D_800D154C, 0xE, 0x88, 0.0f, 0.0f, 16.0f, (s32)(func_150ADA20() % 40 - 20) * 10.0f, x, y, 2.9f, 100);
     }
 }
 /* Call context: func_1505E650: unique active project prototype */
@@ -3856,7 +3856,7 @@ void func_15073A50(void) {
         parent[0x13C] = 0;
         (D_800CC2D0 + index)->immune = 0;
         func_1505D024(D_800CC2D0 + index, D_800D1580 & 0xFF00FF, 0, D_800C3E78);
-        (D_800CC2D0 + index)->fallStartY = D_8009A0D8;
+        (D_800CC2D0 + index)->fallStartY = 100000.0f;
         if (flags & 0x40000000) {
             (D_800CC2D0 + index)->fallStartY = D_800D154C->y_position;
         }
@@ -4115,11 +4115,11 @@ void func_15073FA0(void) {
         angle = (func_150ADA20() & 0xFFF) - 0x800;
         offset = func_150ADA20() % 800U;
         state = 7;
-        func_1505A184(D_800D154C->moveAngle + angle, 30.0f - offset * D_8009A0E0, 0.0f, &sp54, &sp50, &sp4C);
+        func_1505A184(D_800D154C->moveAngle + angle, 30.0f - offset * 0.01f, 0.0f, &sp54, &sp50, &sp4C);
         obj->x_position -= sp54;
         obj->z_position -= sp50;
         actor = D_800D154C;
-        obj->xz_velocity = actor->xz_velocity * D_8009A0E4 + 6.0f;
+        obj->xz_velocity = actor->xz_velocity * 1.35f + 6.0f;
         obj->y_velocity = actor->y_velocity;
         obj->immune = 0xFF;
         obj->y_position = actor->y_position - 40.0f;
@@ -4280,33 +4280,33 @@ void func_15074A94(void) {
     f32 *new_var = &D_8009A0F4;
 
     temp_f0 = func_1505A72C(D_800CC2D0, D_800D154C);
-    if (D_800D154C->unk148 < D_8009A0E8) {
+    if (D_800D154C->unk148 < 0.2f) {
         D_800D154C->unk148 = D_800D154C->targetXzScale;
     }
     if (temp_f0 < 200.0f) {
-        var_f2 = D_8009A0EC;
+        var_f2 = 0.3f;
     } else {
         temp_f14 = D_800D154C->unk148;
-        if (D_8009A0F0 < temp_f0) {
+        if (1500.0f < temp_f0) {
             var_f2 = temp_f14;
         } else {
             f32 temp_f12;
             temp_f12 = temp_f14 - *new_var;
             var_f2 = *new_var;
-            var_f2 = var_f2 + (((temp_f0 - 200.0f) / D_8009A0F8) * temp_f12);
+            var_f2 = var_f2 + (((temp_f0 - 200.0f) / 1300.0f) * temp_f12);
             temp_f14 = D_800D154C->unk148;
         }
     }
     D_800D154C->targetYScale = var_f2;
     D_800D154C->targetXzScale = D_800D154C->targetYScale;
-    D_800D154C->scaleStep = D_8009A0FC;
+    D_800D154C->scaleStep = 0.02f;
 }
 
 void func_15074B7C(void) {
     D_800D1880 = 0;
     D_800D1878 = (f32) D_800D1580;
     if (D_800D1580 == 0) {
-        D_800D1878 = D_8009A100;
+        D_800D1878 = 0.1f;
         D_800D154C->motionFlags = (u8) (D_800D154C->motionFlags | 4);
         D_800D154C->unk138 = 0;
     }
@@ -4382,7 +4382,7 @@ void func_15074C80(Game981E0BeamActor *arg0, Game981E0BeamEvent *arg1, s32 arg2)
         arg0->field1CA = 0;
     }
     if (arg1->kind == 0x19) {
-        func_15166118((s32)(256.0f - (func_150484A0(arg0->field20, arg0->field3C) * D_8009A104)), 0xC0 - ((s32)arg0->field76 >> 8), (s32)arg0->field14, (s32)arg0->field18, (s32)arg0->field1C, 0x10, 0x14, 0, 0xFF, 0);
+        func_15166118((s32)(256.0f - (func_150484A0(arg0->field20, arg0->field3C) * 40.743664f)), 0xC0 - ((s32)arg0->field76 >> 8), (s32)arg0->field14, (s32)arg0->field18, (s32)arg0->field1C, 0x10, 0x14, 0, 0xFF, 0);
     }
 }
 void func_15074DEC(struct127 *arg0, s32 arg1, s32 arg2) {
@@ -4438,10 +4438,10 @@ void func_15074F48(struct127 *arg0, struct127 *arg1, s32 arg2) {
     f32 temp_fa0;
     f32 temp_fa1;
 
-    temp_fa0 = D_8009A108 - arg0->x_position;
-    temp_fa1 = arg0->z_position - D_8009A10C;
+    temp_fa0 = -2641.0f - arg0->x_position;
+    temp_fa1 = arg0->z_position - 3039.0f;
     arg1->moveAngle = func_1505A630(temp_fa0, temp_fa1, 0);
-    arg1->xz_velocity = (f32) (sqrtf((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1)) * D_8009A110);
+    arg1->xz_velocity = (f32) (sqrtf((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1)) * 0.03f);
     func_15194408((s32)arg0, (s32)arg1);
 }
 /* Call context: func_15072740: unique active project prototype */

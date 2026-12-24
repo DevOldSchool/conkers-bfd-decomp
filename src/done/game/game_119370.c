@@ -131,16 +131,16 @@ s32 func_150EBEC0(Game119370Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     return value;
 }
-s32 func_150EC3D4(void *arg0, void *arg1) {
+s32 func_150EC3D4(struct127 *arg0, void *arg1) {
     s32 temp_v0;
 
     if (arg0 == arg1) {
         return 0;
     }
-    if (*(s32 *)((u8 *)arg0 + 0) == 0) {
+    if (arg0->interaction_state == 0) {
         return 0;
     }
-    temp_v0 = *(u8 *)((u8 *)arg0 + 4);
+    temp_v0 = arg0->id;
     if (temp_v0 == 0xFF) {
         return 0;
     }

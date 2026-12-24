@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_FE850.c
@@ -59,12 +60,12 @@ void func_150D146C(s32 arg0) {
         temp_v0->disabled = 1;
     }
 }
-void func_150D149C(void *arg0) {
+void func_150D149C(TimedEffect *arg0) {
     f32 *sp28;
 
-    sp28 = (f32 *)((u8 *)arg0 + 0x28);
-    func_151467A4((f32 *)((u8 *)arg0 + 0x30), 10.0f,
-                  (f32 *)((u8 *)arg0 + 0x2C), 50.0f,
+    sp28 = (f32 *)(arg0 + 1);
+    func_151467A4((f32 *)(arg0 + 1) + 2, 10.0f,
+                  (f32 *)(arg0 + 1) + 1, 50.0f,
                   100.0f, 123.0f, D_800A08C0, sp28);
     func_1515D4D4((s32)*sp28, D_800DCD20[1], D_800DCD20[2], 0);
 }

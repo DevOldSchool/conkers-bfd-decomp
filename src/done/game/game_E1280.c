@@ -6,6 +6,7 @@
 #include "game_view.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_E1280.c
@@ -17,6 +18,7 @@ typedef struct GameE1280State {
     f32 x;
     f32 y;
     f32 z;
+    u8 unk_1C;
 } GameE1280State;
 
 void func_1000FC18(s32, s16, s16, s16, s32);
@@ -58,7 +60,7 @@ void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 typedef struct {
-    u8 copied[0x40];
+    GameE3900Spawn copied;
     f32 combined_copy;
     f32 zero_a;
     u8 flag_a;
@@ -73,7 +75,7 @@ typedef struct {
     u8 color;
 } GameE1280Packet;
 
-void *func_150B3F5C(u8 *arg0, Vec3f *arg1, s16 arg2) {
+void *func_150B3F5C(GameE3900Spawn *arg0, Vec3f *arg1, s16 arg2) {
     Vec3f *position = arg1;
     GameE1280Packet packet;
     TrailEffect *result;
@@ -84,7 +86,7 @@ void *func_150B3F5C(u8 *arg0, Vec3f *arg1, s16 arg2) {
     packet.color = arg2;
     packet.subtype = 2;
     packet.mode = 0x1F4;
-    packet.combined = *(f32 *)(arg0 + 0x18) + *(f32 *)(arg0 + 0x14);
+    packet.combined = arg0->field14 + arg0->field18;
     packet.zero_b = 0.0f;
     packet.flag_b = 0;
     packet.combined_copy = packet.combined;
@@ -486,12 +488,12 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *arg1, s16 arg2) {
     return arg1;
 }
 void func_150B5060(TrailEffect *arg0) {
-    void *temp_v0;
+    GameE1280State *temp_v0;
 
     temp_v0 = arg0->data;
     arg0->unk_30 = 0;
     arg0->flags = (u16)(arg0->flags & 0xFFFD);
-    *(u8 *)((u8 *)temp_v0 + 0x1C) = (u8) (*(u8 *)((u8 *)temp_v0 + 0x1C) | 1);
+    temp_v0->unk_1C |= 1;
 }
 f32 func_150ADA68(void);
 

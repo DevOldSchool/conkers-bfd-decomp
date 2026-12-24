@@ -15,7 +15,7 @@ void func_100226F0(void *, s32);
 void func_15188A58(MotionTrail *, MotionTrail **);
 void func_10023A10(void *, void *, s32);
 
-void func_15188810(void *arg0, s32 arg1, s32 arg2) {
+void func_15188810(struct127 *arg0, s32 arg1, s32 arg2) {
     MotionTrail *var_s0;
     s32 count;
     s32 size;
@@ -34,7 +34,7 @@ void func_15188810(void *arg0, s32 arg1, s32 arg2) {
 
     var_s0 = func_10003C40(0x18, 1, 0, 0);
     if (var_s0 != 0) {
-        count = func_1502DB20(*(u8 *)((u8 *)arg0 + 4));
+        count = func_1502DB20(arg0->id);
         if (count == 0) {
             func_10004074((s32)var_s0);
             return;

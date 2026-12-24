@@ -390,7 +390,7 @@ void func_1507D1D8(struct127 *arg0) {
     arg0->extension->unk_11B = (s8)player;
     if (D_800BE616 != 0) {
         arg0->immune = 0x96;
-        *(u8 *)((u8 *)arg0->extension + 0x1B1) = arg0->immune;
+        arg0->extension->unk_1B1 = arg0->immune;
         if (D_800BE9F0 == 0x33) {
             func_1507D158(slot, 0x78, 0, 0, 0);
             func_15088D58(arg0);
@@ -613,7 +613,7 @@ void func_1507DB44(void *arg0, s32 arg1) {
 
 void func_1507DB64(void) {
 }
-typedef struct { u32 first, second; } GameA9D90Command;
+typedef struct GameA9D90Command { u32 first, second; } GameA9D90Command;
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_15181DC8(s32);

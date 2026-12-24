@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_15F680.c
@@ -141,22 +142,22 @@ void func_151321D0(Game15F680TransformState *arg0) {
     }
 }
 
-void func_151323AC(void *arg0) {
+void func_151323AC(ModelEffect *arg0) {
     u8 var_v0;
 
-    if (*(s32 *)((u8 *)arg0 + 0x60) & 0x100) {
-        var_v0 = *(u8 *)((u8 *)arg0 + 0x68);
+    if (arg0->flags & 0x100) {
+        var_v0 = arg0->callbackSet;
     } else {
         var_v0 = 0;
     }
     D_800899B0[var_v0]();
 }
 
-void func_151323F8(void *arg0) {
+void func_151323F8(ModelEffect *arg0) {
     u8 var_v0;
 
-    if (*(s32 *)((u8 *)arg0 + 0x60) & 0x100) {
-        var_v0 = *(u8 *)((u8 *)arg0 + 0x68);
+    if (arg0->flags & 0x100) {
+        var_v0 = arg0->callbackSet;
     } else {
         var_v0 = 0;
     }
@@ -231,7 +232,7 @@ void func_151325C8(void *arg0) {
         func_100043B4((void *)*(s32 *)((u8 *)arg0 + 0x164), 4);
     }
 }
-typedef struct {
+typedef struct Game15F680Source {
     u8 pad0[0x34];
     Vec3f velocity;
     u8 pad40[0x10];
@@ -240,7 +241,7 @@ typedef struct {
     u16 index;
 } Game15F680Source;
 
-typedef struct {
+typedef struct Game15F680Params {
     f32 unk0;
     u8 pad4[0x14];
     s32 unk18;
@@ -279,7 +280,7 @@ f32 sqrtf(f32);
 void *func_10003C40(s32, s32, s32, s32);
 void func_10004074(void *);
 void *func_10022EC0(void *, const void *, u32);
-s32 func_151336A8(s32, ModelResourceNode *, void *);
+s32 func_151336A8(s32, struct ModelResourceNode *, void *);
 void *func_1515D480(s32);
 void func_15168A9C(void *);
 
@@ -859,13 +860,13 @@ s32 func_15133D20(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) 
     }
     return 1;
 }
-void func_15133DE8(void *arg0, s32 *arg1, u8 arg2) {
+void func_15133DE8(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_v0;
 
     if (arg2 == 0) {
-        temp_v0 = *arg1;
-        if ((temp_v0 == *(s32 *)((u8 *)arg0 + 0x7C)) ||
-            (*((u8 *)arg1 + 4) == *(u8 *)((u8 *)arg0 + 0x80))) {
+        temp_v0 = arg1->subject.address;
+        if ((temp_v0 == (s32)arg0->actor) ||
+            (arg0->actorKey == arg1->unk_04.key)) {
             func_1516972C(arg0);
         }
     }
@@ -881,13 +882,26 @@ void func_15133E3C(s32 arg0, u8 arg1) {
 /* Call context: func_15133EEC: unique active project prototype */
 s32 func_15133EEC(s32, u16, u8, s32);
 
-void func_15133E84(s32 arg0, void *arg1, s32 arg2) {
-    func_15133EEC(arg0, *(u16 *)((u8 *)arg1 + 0x170), *(u8 *)((u8 *)arg1 + 0x172), *(s32 *)((u8 *)arg1 + 0x174));
+/* What func_15133EEC draws with: a row of D_80090B60, a segment and a frame. */
+typedef struct Game15F680TextureUse {
+    u16 texture;
+    u8 segment;
+    s32 frame;
+} Game15F680TextureUse;
+
+/* The payload of a model with two of them. */
+typedef struct Game15F680SecondTexture {
+    u8 unk_00[4];
+    Game15F680TextureUse use;
+} Game15F680SecondTexture;
+
+void func_15133E84(s32 arg0, ModelEffect *arg1, s32 arg2) {
+    func_15133EEC(arg0, ((Game15F680TextureUse *)(arg1 + 1))->texture, ((Game15F680TextureUse *)(arg1 + 1))->segment, ((Game15F680TextureUse *)(arg1 + 1))->frame);
 }
 /* Call context: func_15133EEC: unique active project prototype */
 
-void func_15133EB8(s32 arg0, void *arg1, s32 arg2) {
-    func_15133EEC(arg0, *(u16 *)((u8 *)arg1 + 0x174), *(u8 *)((u8 *)arg1 + 0x176), *(s32 *)((u8 *)arg1 + 0x178));
+void func_15133EB8(s32 arg0, ModelEffect *arg1, s32 arg2) {
+    func_15133EEC(arg0, ((Game15F680SecondTexture *)(arg1 + 1))->use.texture, ((Game15F680SecondTexture *)(arg1 + 1))->use.segment, ((Game15F680SecondTexture *)(arg1 + 1))->use.frame);
 }
 typedef struct Game15F680TextureLocals {
     s32 offset;
@@ -917,20 +931,27 @@ s32 func_15133EEC(s32 arg0, u16 arg1, u8 arg2, s32 arg3) {
 }
 s32 func_15133EEC(s32, u16, u8, s32);               /* extern */
 
-s32 func_15133FD8(s32 arg0, u8 *arg1, s32 arg2) {
+/* The payload of a model that changes textures: the first `count` entries are in use. */
+typedef struct Game15F680TexturePayload {
+    u8 count;
+    u8 unk_01[3];
+    Game15F680TextureUse uses[1];
+} Game15F680TexturePayload;
+
+s32 func_15133FD8(s32 arg0, ModelEffect *arg1, s32 arg2) {
     s32 var_s0;
-    u8 *temp_v0;
-    u8 *records;
+    Game15F680TextureUse *use;
+    Game15F680TexturePayload *records;
     u8 *count_ptr;
     s32 next_result;
 
-    records = arg1 + 0x170;
-    count_ptr = records;
+    records = (Game15F680TexturePayload *)(arg1 + 1);
+    count_ptr = &records->count;
     var_s0 = 0;
-    if (*records > 0) {
+    if (records->count > 0) {
         do {
-            temp_v0 = (u8 *)((s32)records + (var_s0 * 8));
-            next_result = func_15133EEC(arg0, *(u16 *)((u8 *)temp_v0 + 4), *(u8 *)((u8 *)temp_v0 + 6), *(s32 *)((u8 *)temp_v0 + 8));
+            use = &records->uses[var_s0];
+            next_result = func_15133EEC(arg0, use->texture, use->segment, use->frame);
             var_s0 = (u8)(var_s0 + 1);
             arg0 = next_result;
         } while (var_s0 < *count_ptr);

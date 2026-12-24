@@ -8,26 +8,26 @@
  */
 
 void func_150DDED0(void *arg0) {
-    void *object;
+    TimedEffect *object;
     s32 tag;
 
     object = func_151491F4(0x64, 2, -1, 1, 0, 1, 0xFF, 0);
     if (object == 0) {
         return;
     }
-    tag = *(u8 *)((u8 *)arg0 + 0x72);
+    tag = ((PlacedObject *)arg0)->objectId;
     switch (tag) {
     case 0xFB:
-        *(s8 *)((u8 *)object + 0x28) = 1;
+        *(s8 *)(object + 1) = 1;
         break;
     case 0xFC:
-        *(s8 *)((u8 *)object + 0x28) = 2;
+        *(s8 *)(object + 1) = 2;
         break;
     case 0xFD:
-        *(s8 *)((u8 *)object + 0x28) = 4;
+        *(s8 *)(object + 1) = 4;
         break;
     case 0xFE:
-        *(s8 *)((u8 *)object + 0x28) = 3;
+        *(s8 *)(object + 1) = 3;
         break;
     default:
         func_1516972C(object);
@@ -36,8 +36,8 @@ void func_150DDED0(void *arg0) {
 }
 extern void *func_150DBD70(u8, void *);
 
-void func_150DDF88(void *arg0) {
-    func_150DBD70(*(u8 *)((u8 *)arg0 + 0x28), arg0);
+void func_150DDF88(TimedEffect *arg0) {
+    func_150DBD70(*(u8 *)(arg0 + 1), arg0);
 }
 f32 func_150ADA68();
 
@@ -142,10 +142,10 @@ s32 func_150DE2A4(Game10B380Object *arg0) {
 
     return 1;
 }
-void func_150DE2C4(void *arg0) {
-    *(s16 *)((u8 *)arg0 + 0x34) = (s16) (*(s16 *)((u8 *)arg0 + 0x34) - 0x1A);
-    *(s16 *)((u8 *)arg0 + 0x36) = (s16) (*(s16 *)((u8 *)arg0 + 0x36) - 0x1A);
-    if ((*(s16 *)((u8 *)arg0 + 0x34) < 0xA) || (*(s16 *)((u8 *)arg0 + 0x36) < 0xA)) {
-        *(s16 *)((u8 *)arg0 + 0x38) = 0;
+void func_150DE2C4(Game1944C0MovingEffect *arg0) {
+    arg0->scaleX = (s16)(arg0->scaleX - 0x1A);
+    arg0->scaleY = (s16)(arg0->scaleY - 0x1A);
+    if ((arg0->scaleX < 0xA) || (arg0->scaleY < 0xA)) {
+        arg0->lifetime = 0;
     }
 }

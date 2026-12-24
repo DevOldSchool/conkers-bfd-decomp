@@ -2,6 +2,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_12E540.c
@@ -57,81 +58,102 @@ void func_15101148(void *arg0) {
     func_1513CAA0(arg0);
 }
 
-void func_151011E8(u8 *arg0) {
-    u8 *temp_v0;
+/* The payload of the beam that holds the others; each of them clears its pointer here when it ends. */
+typedef struct Game12E540Children {
+    u8 unk_00[0x24];
+    SpriteEffect *unk_24;
+    BeamEffect *unk_28;
+    LightEffect *unk_2C;
+    FlareBeamEffect *unk_30;
+    SpriteEffect *unk_34;
+} Game12E540Children;
 
-    temp_v0 = *(u8 **)(arg0 + 0x124) + 0x110;
-    *(s32 *)(temp_v0 + 0x28) = 0;
+/* The payloads of those effects; `parent` is the beam. */
+typedef struct Game12E540BeamPayload {
+    u8 unk_00[0x14];
+    BeamEffect *parent;
+} Game12E540BeamPayload;
+
+typedef struct Game12E540SpritePayload {
+    u8 unk_00[0x28];
+    BeamEffect *parent;
+} Game12E540SpritePayload;
+
+void func_151011E8(BeamEffect *arg0) {
+    Game12E540Children *children;
+
+    children = (Game12E540Children *)(((Game12E540BeamPayload *)(arg0 + 1))->parent + 1);
+    children->unk_28 = NULL;
     func_1513CA6C(arg0);
 }
 
-void func_15101210(u8 *arg0) {
-    u8 *temp_v0;
+void func_15101210(BeamEffect *arg0) {
+    Game12E540Children *children;
 
-    temp_v0 = *(u8 **)(arg0 + 0x124) + 0x110;
-    *(s32 *)(temp_v0 + 0x28) = 0;
+    children = (Game12E540Children *)(((Game12E540BeamPayload *)(arg0 + 1))->parent + 1);
+    children->unk_28 = NULL;
     func_1513CAA0(arg0);
 }
 
 void func_15101238(LightEffect *arg0) {
-    u8 *temp_v0;
+    Game12E540Children *children;
 
-    temp_v0 = *(u8 **)(arg0 + 1) + 0x110;
-    *(s32 *)(temp_v0 + 0x2C) = 0;
+    children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
+    children->unk_2C = NULL;
     func_151617C4(arg0);
 }
 
 void func_15101260(LightEffect *arg0) {
-    u8 *temp_v0;
+    Game12E540Children *children;
 
-    temp_v0 = *(u8 **)(arg0 + 1) + 0x110;
-    *(s32 *)(temp_v0 + 0x2C) = 0;
+    children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
+    children->unk_2C = NULL;
     func_151617E4(arg0);
 }
 
-void func_15101288(u8 *arg0) {
-    u8 *temp_v0;
+void func_15101288(SpriteEffect *arg0) {
+    Game12E540Children *children;
 
-    temp_v0 = *(u8 **)(arg0 + 0xD0) + 0x110;
-    *(s32 *)(temp_v0 + 0x24) = 0;
+    children = (Game12E540Children *)(((Game12E540SpritePayload *)(arg0 + 1))->parent + 1);
+    children->unk_24 = NULL;
     func_1513173C(arg0);
 }
 
-void func_151012B0(u8 *arg0) {
-    u8 *temp_v0;
+void func_151012B0(SpriteEffect *arg0) {
+    Game12E540Children *children;
 
-    temp_v0 = *(u8 **)(arg0 + 0xD0) + 0x110;
-    *(s32 *)(temp_v0 + 0x24) = 0;
+    children = (Game12E540Children *)(((Game12E540SpritePayload *)(arg0 + 1))->parent + 1);
+    children->unk_24 = NULL;
     func_1513175C(arg0);
 }
 
-void func_151012D8(u8 *arg0) {
-    u8 *temp_v0;
+void func_151012D8(FlareBeamEffect *arg0) {
+    Game12E540Children *children;
 
-    temp_v0 = *(u8 **)(arg0 + 0x170) + 0x110;
-    *(s32 *)(temp_v0 + 0x30) = 0;
+    children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
+    children->unk_30 = NULL;
     func_151411A4(arg0);
 }
 
-void func_15101300(u8 *arg0) {
-    u8 *temp_v0;
+void func_15101300(FlareBeamEffect *arg0) {
+    Game12E540Children *children;
 
-    temp_v0 = *(u8 **)(arg0 + 0x170) + 0x110;
-    *(s32 *)(temp_v0 + 0x30) = 0;
+    children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
+    children->unk_30 = NULL;
     func_151411C4(arg0);
 }
-void func_15101328(u8 *arg0) {
-    u8 *temp_v0;
+void func_15101328(SpriteEffect *arg0) {
+    Game12E540Children *children;
 
-    temp_v0 = *(u8 **)(arg0 + 0xA8) + 0x110;
-    *(s32 *)(temp_v0 + 0x34) = 0;
+    children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
+    children->unk_34 = NULL;
     func_1513173C(arg0);
 }
-void func_15101350(u8 *arg0) {
-    u8 *temp_v0;
+void func_15101350(SpriteEffect *arg0) {
+    Game12E540Children *children;
 
-    temp_v0 = *(u8 **)(arg0 + 0xA8) + 0x110;
-    *(s32 *)(temp_v0 + 0x34) = 0;
+    children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
+    children->unk_34 = NULL;
     func_1513175C(arg0);
 }
 void *func_10022EC0(void *, const void *, u32);

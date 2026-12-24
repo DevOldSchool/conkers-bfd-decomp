@@ -142,7 +142,7 @@ void func_15056150(void *arg0) {
         dx = *(f32 *)((u8 *)arg0 + 0x14) - cx;
         dz = *(f32 *)((u8 *)arg0 + 0x1C) - cz;
         dy = *(f32 *)((u8 *)arg0 + 0x18) - cy;
-        dist = sqrtf(dx * dx + dz * dz + dy * dy + D_80099440);
+        dist = sqrtf(dx * dx + dz * dz + dy * dy + 0.1f);
         dx *= 1.0f / dist;
         dz *= 1.0f / dist;
         dy *= 1.0f / dist;
@@ -175,7 +175,7 @@ void func_15056258(void *arg) {
     if (scale > 300.0f) {
         scale = 300.0f;
     }
-    arg0[0x18 / 4] += scale * delta * D_80099444;
+    arg0[0x18 / 4] += scale * delta * 0.002997f;
 }
 
 typedef struct Game83300RiderMtx562FC {
@@ -301,7 +301,7 @@ void func_150562FC(struct127 *self) {
             lerp = 1.0f;
         }
     } else {
-        lerp = D_80099448;
+        lerp = 0.8f;
     }
     dx = (f32)self->unk10F;
     func_150599C8((struct Game83300State585F0 *)self, 16, D_800CC2D0[index].facingAngle + (self->yawFromCarrier << 8));
@@ -337,7 +337,7 @@ void func_150562FC(struct127 *self) {
             rate = 0.0f;
         }
         dx = 0.0f;
-        self->roll += (D_800CC2D0[index].roll - self->roll) * D_8009944C;
+        self->roll += (D_800CC2D0[index].roll - self->roll) * 0.12f;
         self->xz_velocity = 0.0f;
     }
     func_1505A184(D_800CC2D0[index].facingAngle, dx, 0.0f, &dx, &dz, &dy);
@@ -486,7 +486,7 @@ void func_15056B08(struct127 *arg0) {
     if (D_800C3638 != 0 && func_150229E4(arg0) != 0) {
         return;
     }
-    if ((arg0->unkF4 & 0x1000) && arg0->heightAboveGround < D_80099450) {
+    if ((arg0->unkF4 & 0x1000) && arg0->heightAboveGround < 0.2f) {
         arg0->unk21C = 0;
     }
     func_1507BC14(arg0);
@@ -509,7 +509,7 @@ void func_15056B08(struct127 *arg0) {
     }
     info = D_800D1C90[arg0->id];
     if (arg0->sightRange == 0xFF) {
-        rangeSq = D_80099454;
+        rangeSq = 1000000000.0f;
     } else {
         rangeSq = arg0->sightRange * 8;
         rangeSq = rangeSq * rangeSq;
@@ -550,7 +550,7 @@ void func_15056B08(struct127 *arg0) {
         dx = targetX - arg0->x_position;
         dz = targetZ - arg0->z_position;
         dist = sqrtf(dx * dx + dz * dz);
-        if (mode == 1 && arg0->unk44 > 1.0f && sqrtf(rangeSq) < dist * D_80099458) {
+        if (mode == 1 && arg0->unk44 > 1.0f && sqrtf(rangeSq) < dist * 0.8f) {
             arg0->unk21C = 0;
         }
         if (arg0->id != 0x16) {
@@ -587,7 +587,7 @@ void func_15056B08(struct127 *arg0) {
             } else {
                 range = arg0->nearRange;
                 if (range == 0xFF) {
-                    lookDist = D_8009945C;
+                    lookDist = 3000000.0f;
                 } else {
                     lookDist = range * 8;
                 }
@@ -673,10 +673,10 @@ void func_15056B08(struct127 *arg0) {
                     ddx = D_800CC2E4 - arg0->unk_1A4;
                     ddz = arg0->unk_1A8 - D_800CC2EC;
                     if (arg0->id == 0x9E && arg0->unk2E4.w == 0) {
-                        rangeSq = D_80099460;
+                        rangeSq = 129600.0f;
                     }
                     distSq = ddx * ddx + ddz * ddz;
-                    if (distSq < rangeSq && distSq < D_80099464) {
+                    if (distSq < rangeSq && distSq < 100000000.0f) {
                         if (func_1505693C(arg0, 0) != 0) {
                             if (arg0->sightHeight == 0xFF) {
                                 height = sqrtf(rangeSq);
@@ -928,7 +928,7 @@ void func_1505841C(struct127 *arg0, f32 arg1) {
     s32 flags;
 
     flags = arg0->animationRateControl;
-    rate = (f32)(((flags & 0x1F) << 8) + arg0->animationRateControlLow) * D_80099468;
+    rate = (f32)(((flags & 0x1F) << 8) + arg0->animationRateControlLow) * 0.000390625f;
     if (!(flags & 0x80)) {
         speed = arg0->xz_velocity;
         if ((speed <= 1.0f) || ((arg0->unk22C & 0x10) && (arg0->heightAboveGround == 0.0f))) {
@@ -937,14 +937,14 @@ void func_1505841C(struct127 *arg0, f32 arg1) {
             scaled_speed = speed;
             scaled_speed *= 0.5f / arg0->xz_scale;
             rate *= 10.0f;
-            rate = scaled_speed / rate + D_8009946C;
+            rate = scaled_speed / rate + 0.1f;
             if (!(flags & 0x20)) {
-                rate += D_80099470;
+                rate += 0.4f;
             }
         }
     }
     if (arg0->unk223 == 0xD) {
-        rate = (f32)(arg0->turnAnimationRate & 0x7F) * D_80099474;
+        rate = (f32)(arg0->turnAnimationRate & 0x7F) * 0.1f;
     }
     if (flags == 0xFF) {
         rate = 0.0f;
@@ -1023,9 +1023,9 @@ void func_150585F0(u8 *arg0, f32 arg1) {
     s32 owner;
 
     actor = (void *)arg0;
-    arg1 = (f32)(u32)actor->strength109 * D_80099478;
+    arg1 = (f32)(u32)actor->strength109 * 0.1f;
     func_1505A3A8(0.0f, actor, 1.0f, arg1, 0);
-    if (actor->height1CC < D_8009947C) {
+    if (actor->height1CC < 100000.0f) {
         actor->height1CC = actor->height18;
     }
     mode = actor->modeAD;
@@ -1033,7 +1033,7 @@ void func_150585F0(u8 *arg0, f32 arg1) {
         value = actor->field20;
         actor->field24 = 0.0f;
         if (value < 60.0f) {
-            actor->field20 = value * D_80099480;
+            actor->field20 = value * 0.9f;
         }
         if ((actor->ground118 - 60.0f) + 40.0f < actor->height18) {
             actor->field81 = 0;
@@ -1052,7 +1052,7 @@ void func_150585F0(u8 *arg0, f32 arg1) {
             actor->count104 = count - 1;
         }
         actor->timer10C -= D_800CC264;
-        if (actor->field28 < D_80099484 && (actor->flagsF4 & 0x100)) {
+        if (actor->field28 < 0.2f && (actor->flagsF4 & 0x100)) {
             actor->timer10C = 0;
         }
         if (actor->timer10C <= 0) {
@@ -1357,7 +1357,7 @@ void func_15059140(u8 *arg0) {
     }
     value = *(s8 *)(arg0 + 0xB0);
     if (value != 0) {
-        func_15058F24((struct127 *)arg0, (f32)value * D_800994A8, 1.0f);
+        func_15058F24((struct127 *)arg0, (f32)value * 0.01f, 1.0f);
     }
     if (*(s32 *)(arg0 + 0xF8) & 0x20000) {
         func_15056258(arg0);
@@ -1366,18 +1366,18 @@ void func_15059140(u8 *arg0) {
         func_15059444((s32)arg0);
     }
     if (arg0[4] == 10) {
-        *(f32 *)(arg0 + 0x180) = D_800994AC;
+        *(f32 *)(arg0 + 0x180) = -5000.0f;
     }
     if (*(s32 *)(arg0 + 0xF8) & 0x180000) {
         func_150511E8(arg0);
     }
     func_1505B5F8(arg0, *(f32 *)(arg0 + 0x180));
     if ((*(s32 *)(arg0 + 0xF4) & 0x1000) &&
-        *(f32 *)(arg0 + 0x28) < D_800994B0) {
+        *(f32 *)(arg0 + 0x28) < 0.2f) {
         func_15056B08((struct127 *)arg0);
     }
     if (*(s32 *)(arg0 + 0xF8) & 0x80000) {
-        scale = D_800994B4;
+        scale = 0.15f;
     }
     func_1505A250(0.0f, 0.0f, scale,
                    (f32 *)(arg0 + 0x164), (f32 *)(arg0 + 0x168));
@@ -1775,15 +1775,13 @@ void func_1505A184(u16 arg0, register f32 arg1, f32 arg2, f32 *arg3,
     f32 *arg4, f32 *arg5) {
     f32 sine;
     f32 cosine;
-    f32 height;
-    register f32 angle;
+    f32 angle;
 
     arg1 *= 0.5f;
-    arg2 *= D_800994B8;
-    height = func_150AD78C(arg2) * -arg1;
-    *arg5 = height;
+    arg2 *= 0.017453292f;
+    *arg5 = func_150AD78C(arg2) * -arg1;
     arg1 = func_150AD780(arg2) * arg1;
-    angle = (f32)arg0 * D_800994BC;
+    angle = (f32)arg0 * 0.0000958738f;
     sine = func_150AD780(angle);
     cosine = -func_150AD78C(angle);
     *arg3 = sine * arg1;
@@ -1842,7 +1840,7 @@ void func_1505A3A8(f32 arg0, void *arg1, f32 arg2, f32 arg3, u8 arg4) {
     }
     if (actor->kind == 1) {
         if (actor->modeAD != 0) {
-            arg3 *= D_800994C0;
+            arg3 *= 0.4f;
             arg2 = 2.0f;
         }
         if (actor->unk_A8 != 0) {
@@ -1854,10 +1852,10 @@ void func_1505A3A8(f32 arg0, void *arg1, f32 arg2, f32 arg3, u8 arg4) {
                 if (temp_v0 & 0x20) {
                     arg3 = 0.0f;
                 } else {
-                    arg3 = D_800994C4;
+                    arg3 = 1.3f;
                 }
             } else {
-                arg3 *= D_800994C8;
+                arg3 *= 0.35f;
                 if ((s32) arg4 >= 0x2E) {
                     arg2 *= 0.5f;
                 }
@@ -1867,7 +1865,7 @@ void func_1505A3A8(f32 arg0, void *arg1, f32 arg2, f32 arg3, u8 arg4) {
             }
         }
         if (actor->unk_AE != 0) {
-            arg3 *= D_800994CC;
+            arg3 *= 0.2f;
         }
     }
     if (arg0 < 0.0f) {
@@ -1886,7 +1884,7 @@ void func_1505A3A8(f32 arg0, void *arg1, f32 arg2, f32 arg3, u8 arg4) {
         }
     } else {
         if ((arg0 - 1.0f) < actor->field3C) {
-            arg2 *= D_800994D0;
+            arg2 *= 0.01f;
         }
         actor->field3C += arg2;
         if (arg0 < actor->field3C) {
@@ -1903,7 +1901,7 @@ f32 func_1505A5CC(void *arg0) {
     temp_fv1 = (f32) *(s8 *)((u8 *)arg0 + 2);
     temp_fa0 = (f32) *(s8 *)((u8 *)arg0 + 3);
     /* The result-to-clamp handoff keeps IDO's scale and clamp FP registers. */
-    result = sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0)) * D_800994D4;
+    result = sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0)) * 0.6f;
     temp_fv1 = result;
     if (temp_fv1 > 35.0f) {
         temp_fv1 = 35.0f;
@@ -1913,7 +1911,7 @@ f32 func_1505A5CC(void *arg0) {
 f32 func_150484A0(f32, f32);
 
 u16 func_1505A630(f32 arg0, f32 arg1, s32 arg2) {
-    return (u16)(func_150484A0(-arg0, arg1) * D_800994D8) + 0x4000;
+    return (u16)(func_150484A0(-arg0, arg1) * 10430.378f) + 0x4000;
 }
 f32 func_1505A6F8(void *arg0, void *arg1) {
     f32 temp_fa0;
@@ -2440,7 +2438,7 @@ void func_1505B5F8(u8 *arg0, f32 arg1) {
                         if ((*(s32 *)(arg0 + 0xF8) & 0x800) && previousSpeed != 0.0f &&
                             *(f32 *)(arg0 + 0x20) < -4.0f * speed * D_800D1550) {
                             sound = *(s32 *)(arg0 + 0x2CC);
-                            factor = (f32)(s8)arg0[0x2CB] * D_8009950C;
+                            factor = (f32)(s8)arg0[0x2CB] * 0.01f;
                             *(f32 *)(arg0 + 0x20) = (0.0f - *(f32 *)(arg0 + 0x20)) * factor;
                             if (sound != 0 && *(f32 *)(arg0 + 0x20) > 5.0f) {
                                 D_800D1580 = sound;
@@ -2456,10 +2454,10 @@ void func_1505B5F8(u8 *arg0, f32 arg1) {
                                    -1.5f * *(f32 *)(arg0 + 0x24) * D_800D1550 < *(f32 *)(arg0 + 0x20)) {
                             *(f32 *)(arg0 + 0x20) = 0.0f;
                         } else {
-                            factor = (f32)(s8)arg0[0x2CB] * D_80099510;
+                            factor = (f32)(s8)arg0[0x2CB] * 0.01f;
                             *(f32 *)(arg0 + 0x20) = (0.0f - *(f32 *)(arg0 + 0x20)) * factor;
                         }
-                        *(f32 *)(arg0 + 0x3C) *= D_80099514;
+                        *(f32 *)(arg0 + 0x3C) *= 0.9f;
                     }
                 }
             }
@@ -2638,7 +2636,7 @@ void func_1505B9C4(struct127 *arg0, struct127 *arg1, Game83300Move *arg2, Game83
                 arg1->unk10B |= 0x20;
             }
             if (arg1->y_velocity > 0.0f) {
-                arg1->heightAboveGround += D_80099518;
+                arg1->heightAboveGround += 0.1f;
             }
             if (arg2[arg4].traits & 8) {
                 arg1->unk10B |= 0x40;
@@ -2951,7 +2949,7 @@ s32 func_1505C7D8(struct127 *actor, s32 attacker) {
             }
             // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): forward holds the angle, then the
             // rotated distance; both are in $ft5 (0x1505CB1C mul.s, 0x1505CB6C add.s). A separate angle local scores 20.
-            forward = (actor->yaw - 90.0f) * D_8009951C;
+            forward = (actor->yaw - 90.0f) * 0.017453292f;
             sine = func_150AD780(-forward);
             cosine = func_150AD78C(-forward);
             forward = dx * sine + side * cosine;
@@ -3168,23 +3166,19 @@ f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
 
 f32 func_1505D34C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 *arg4) {
-    struct {
-        f32 output;
-        f32 cosine;
-        f32 sine;
-    } rotation;
+    f32 sine;
+    f32 cosine;
     f32 angle;
 
     if (arg3 != 1.0f) {
         arg1 *= arg3;
         arg2 *= arg3;
     }
-    angle = (arg0 - 90.0f) * D_80099520;
-    rotation.sine = func_150AD780(angle);
-    rotation.cosine = func_150AD78C(angle);
-    rotation.output = (-arg1 * rotation.cosine) + (arg2 * rotation.sine);
-    *arg4 = rotation.output;
-    return (arg1 * rotation.sine) + (arg2 * rotation.cosine);
+    angle = (arg0 - 90.0f) * 0.017453292f;
+    sine = func_150AD780(angle);
+    cosine = func_150AD78C(angle);
+    *arg4 = (-arg1 * cosine) + (arg2 * sine);
+    return (arg1 * sine) + (arg2 * cosine);
 }
 
 void func_1505D408(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, s32 arg7) {
@@ -3194,11 +3188,11 @@ void func_1505D408(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg
     u8 rankA;
     u8 rankB;
 
-    scale = D_80099524;
+    scale = 0.4f;
     rankA = 0;
     rankB = 0;
     if (arg5 < 1.0f) {
-        arg5 = D_80099528;
+        arg5 = 1.2f;
     }
     if ((arg2 == 0.0f) && (arg4 == 0.0f)) {
         arg2 = 1.0f;
@@ -3206,7 +3200,7 @@ void func_1505D408(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg
     D_800CC268 |= 1 << arg7;
     if (*(s32 *)((u8 *)arg1 + 0xF8) & 0x10) {
         D_800CC26C = arg7;
-        scale = D_8009952C;
+        scale = 0.8f;
         if ((*(u8 *)((u8 *)arg1 + 4) == 0x61) && (*(s32 *)arg0 == 1)) {
             return;
         }
@@ -3328,7 +3322,7 @@ void func_1505D6F0(u8 *arg0, s32 arg1) {
                 dz = z - other->z_position;
                 dy = y - (other->y_position + other->collisionCenterY);
                 dy *= (scale + other->collisionRadiusOverHeight) * 0.5f;
-                if (D_800BE616 != 0 && dx * dx + dy * dy + dz * dz < D_80099530 &&
+                if (D_800BE616 != 0 && dx * dx + dy * dy + dz * dz < 30000.0f &&
                     self->interaction_state == 1 && other->interaction_state == 1 && self->team != other->team) {
                     detail = (u8 *)self->extension;
                     if (detail[0x78] == 0 && other->extension->currentAction != 0) {
@@ -3367,11 +3361,11 @@ s32 func_1505DADC(struct127 *self, u16 *angleOut, u8 pitch, u8 excluded, u8 rang
     f32 bestDistance;
     u8 result;
 
-    bestDistance = D_80099534;
+    bestDistance = 10000000.0f;
     priority = 0;
     result = 0xFF;
     if (excluded == 0xFE) {
-        bestDistance = D_80099538;
+        bestDistance = 40000.0f;
     }
     for (index = 0; index < 25; index++) {
         other = D_800CC2D0 + index;
@@ -3609,7 +3603,7 @@ void func_1505E0C4(struct127 *arg0, u16 *arg1, u8 *arg2, s32 arg3, s32 arg4, s32
             case 0xB7:
             case 0xB8:
             case 0xB9:
-                *(f32 *)(arg2 + 0x18) = D_8009953C;
+                *(f32 *)(arg2 + 0x18) = 641.0f;
                 break;
             }
         }
@@ -5290,7 +5284,7 @@ void func_15061B4C(void) {
                         D_800CC298.fade = 0;
                     }
                 }
-                fade = (u32)D_800CC298.fade * D_80099690;
+                fade = (u32)D_800CC298.fade * 0.003921569f;
                 func_1501B660(actor, &fade, 0);
             } else if (kind == 0x8A) {
                 if (D_800BE9F0 != 0x30) {

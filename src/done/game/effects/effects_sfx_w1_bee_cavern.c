@@ -1,6 +1,8 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
+#include "game_command.h"
 
 /*
  * Reviewed source unit: src/game/effects/effects_sfx_w1_bee_cavern.c
@@ -47,14 +49,14 @@ typedef struct {
 
 f32 func_150ADA68(void);
 
-void func_150BDF0C(u8 *arg0) {
-    BeeCavernEffectPacket *state = (BeeCavernEffectPacket *)(arg0 + 0x28);
+void func_150BDF0C(TimedEffect *arg0) {
+    BeeCavernEffectPacket *state = (BeeCavernEffectPacket *)(arg0 + 1);
     BeeCavernSpawn spawn;
     ScreenEffect *effect;
     BeeCavernPayload payload;
 
-    *(s16 *)(arg0 + 0x2C) -= D_800BE9E4;
-    if (*(s16 *)(arg0 + 0x2C) < 0) {
+    ((BeeCavernEffectPacket *)(arg0 + 1))->field4 -= D_800BE9E4;
+    if (((BeeCavernEffectPacket *)(arg0 + 1))->field4 < 0) {
         spawn.field0 = func_150ADA68() * 270.0f + -135.0f;
         spawn.field4 = -120.0f;
         spawn.field8 = func_150ADA68() * 10.0f + 3.0f;
@@ -83,7 +85,7 @@ void func_150BDF0C(u8 *arg0) {
         spawn.field3C = 0x20;
         spawn.field40 = 0;
         spawn.field41 = 7;
-        spawn.field44 = ((u8 *)state->value)[0x23D];
+        spawn.field44 = ((struct127 *)state->value)->sightRange;
         spawn.field48 = 1.0f;
         spawn.field4C = 1.0f;
         spawn.field50 = 0.0f;
@@ -92,7 +94,7 @@ void func_150BDF0C(u8 *arg0) {
         payload.fieldD = 0;
         payload.fieldC = 0;
         payload.field10 = func_150ADA68() * D_800A0000 + D_800A0004;
-        effect = func_1515548C(&spawn, 10, 0, 0, 0x58, arg0[0xC], 0);
+        effect = func_1515548C(&spawn, 10, 0, 0, 0x58, arg0->unk_0C, 0);
         if (effect != 0) {
             func_10022EC0(effect + 1, &payload, 0x58);
         }
@@ -129,8 +131,8 @@ void func_150BE150(BeeCavernEffect *arg0, BeeCavernMessage *arg1, u8 arg2) {
 }
 
 s32 func_150BE1C4(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x14) = (f32) ((*(f32 *)((u8 *)arg0 + 0x80) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x14));
-    if (*(f32 *)((u8 *)arg0 + 0x14) > 120.0f) {
+    ((ScreenEffect *)arg0)->y = (f32) (((ScreenEffect *)arg0)->y + (((BeeCavernPayload *)((ScreenEffect *)arg0 + 1))->field10 * D_800BE9A4));
+    if (((ScreenEffect *)arg0)->y > 120.0f) {
         return 0;
     }
     return 1;
@@ -188,14 +190,14 @@ void func_150BE2E8(PlacedObject *arg0) {
 }
 
 void *func_150BE438(void *arg0, s32 arg1) {
-    u8 *temp_v1;
+    struct127 *temp_v1;
 
     *(s16 *)arg0 = 0x68;
-    temp_v1 = (u8 *)&D_800CC2D0[arg1];
-    *(s16 *)((u8 *)arg0 + 2) = *(s32 *)((u8 *)temp_v1 + 0x2E8);
-    *(s16 *)((u8 *)arg0 + 4) = 0xE;
-    *(s16 *)((u8 *)arg0 + 6) = *(s32 *)((u8 *)temp_v1 + 0x2E4);
-    return (u8 *)arg0 + 8;
+    temp_v1 = &D_800CC2D0[arg1];
+    ((GameCommand *)arg0)[0].value = temp_v1->unk2E8;
+    ((GameCommand *)arg0)[1].opcode = 0xE;
+    ((GameCommand *)arg0)[1].value = temp_v1->unk2E4.w;
+    return (GameCommand *)arg0 + 2;
 }
 typedef struct BeeCavernBounds {
     u8 pad0[0x14C];

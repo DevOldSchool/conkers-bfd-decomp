@@ -2,6 +2,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1BB950.c
@@ -9,9 +10,9 @@
  */
 
 
-void func_1518E4A0(void *arg0) {
-    func_1518E308(arg0);
-    func_1514EDF0(arg0, *(void **)((u8 *)arg0 + 0x18));
+void func_1518E4A0(JointEmitterEffect *arg0) {
+    func_1518E308((struct Game1BA670State *)arg0);
+    func_1514EDF0(arg0, arg0->actor);
 }
 void func_1518E4CC(void *arg0) {
     func_1518E4A0(arg0);
@@ -63,29 +64,16 @@ void func_1518E5D8(s8 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, u8 *arg4, u8 *arg5, s
     *arg5 = 0xC8;
     *arg6 = 0x401;
 }
-typedef struct Game1BB950State {
-    u8 pad0;
-    u8 variant;
-    u8 pad2[0xA];
-    u8 intensity;
-    u8 padD[0xB];
-    s32 owner;
-    u8 pad1C[2];
-    s16 timer;
-    u8 pad20;
-    s8 callback;
-} Game1BB950State;
-
 void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
 
-s32 func_1518E66C(Game1BB950State *arg0) {
-    func_1518D1C0(arg0->owner, 3, 0, 0, arg0->intensity, arg0->variant, D_800A7460);
+s32 func_1518E66C(JointEmitterEffect *arg0) {
+    func_1518D1C0((s32)arg0->actor, 3, 0, 0, arg0->unk_0C, arg0->link.group, D_800A7460);
     arg0->timer = 0x80;
     arg0->callback = -1;
     return 0;
 }
-s32 func_1518E6D4(Game1BB950State *arg0) {
-    func_1518D1C0(arg0->owner, 4, 0, 0, arg0->intensity, arg0->variant, D_800A749C);
+s32 func_1518E6D4(JointEmitterEffect *arg0) {
+    func_1518D1C0((s32)arg0->actor, 4, 0, 0, arg0->unk_0C, arg0->link.group, D_800A749C);
     arg0->timer = 0x80;
     arg0->callback = -1;
     return 0;

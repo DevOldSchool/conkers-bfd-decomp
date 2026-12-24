@@ -10,9 +10,9 @@
 s32 func_15080738(s32);
 
 void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 *temp_v0;
+    struct126 *temp_v0;
 
-    if ((arg0 != 0) && (*(s32 *)arg0 != 0) && (arg0[0x127] != 0xFF)) {
+    if ((arg0 != 0) && (((struct127 *)arg0)->interaction_state != 0) && (((struct127 *)arg0)->playerIndex != 0xFF)) {
         if ((arg3 == 0x2B) || (arg3 == 0x2C)) {
             D_800D1940 = arg3;
             D_800D199C = arg1;
@@ -26,15 +26,15 @@ void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             }
         }
         if (arg2 == 0) {
-            temp_v0 = *(u8 **)(arg0 + 0x31C);
-            if (!(temp_v0[0x74] & 0x80)) {
-                temp_v0[0x74] = arg3;
+            temp_v0 = ((struct127 *)arg0)->extension;
+            if (!(temp_v0->unk_74 & 0x80)) {
+                temp_v0->unk_74 = arg3;
             }
         } else {
-            temp_v0 = *(u8 **)(arg0 + 0x31C);
-            if (!(temp_v0[0x75] & 0x80)) {
-                temp_v0[0x75] = arg3;
-                (*(u8 **)(arg0 + 0x31C))[0x7A] = arg1 - D_800D3098;
+            temp_v0 = ((struct127 *)arg0)->extension;
+            if (!(temp_v0->availableAction & 0x80)) {
+                temp_v0->availableAction = arg3;
+                ((struct127 *)arg0)->extension->unk_7A = arg1 - D_800D3098;
             }
         }
     }
@@ -202,7 +202,7 @@ void func_15080828(s32 arg0) {
         D_800D198C = 48.0f;
         D_800D1990 = 9.0f;
         D_800D1950 = func_1516A7B0(0, 0, 0, func_150807F4, &D_800D1958, 0);
-        *((u8 *)D_800D1950 + 0x14) = 0;
+        ((TextBoxEffect *)D_800D1950)->unk_14 = 0;
     }
 }
 
@@ -224,7 +224,7 @@ void func_15080BE8(void) {
 void func_15080BE8(void);
 
 void func_15080C64(void) {
-    if ((D_800D1941 != 0) && (*(u8 *)((u8 *)D_800D1950 + 0x15) == 0)) {
+    if ((D_800D1941 != 0) && (((TextBoxEffect *)D_800D1950)->state == 0)) {
         func_15080BE8();
         if ((D_800BE9F0 != 0x29) && (D_800BE9F0 != 0x2E)) {
             D_800D2E60[8] = (u8)(D_800D2E60[8] | 0x10);

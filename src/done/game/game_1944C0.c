@@ -6,6 +6,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1944C0.c
@@ -14,10 +15,9 @@
 
 
 struct Game15D730ColorState;
-struct Game197F20Camera;
 
 Gfx *func_15130A9C(Gfx *, struct Game15D730ColorState *, s16);
-Gfx *func_1516B6BC(Gfx *, struct Game197F20Camera *, s16);
+Gfx *func_1516B6BC(Gfx *, TextBoxEffect *, s16);
 
 typedef void (*Game1944C0NodeCallback)(EffectLink *);
 typedef s32 (*Game1944C0DrawCallback)(s32, EffectLink *, s16);
@@ -313,16 +313,6 @@ void func_15167AD8(void *arg0, u8 arg1, s32 arg2) {
 }
 typedef void (*Game1944C0EffectCallback)(void);
 
-typedef struct Game1944C0AnimatedEffect {
-    u8 pad0[0x10];
-    u8 *data;
-    s16 frame;
-    s16 step;
-    u8 pad18[0xA];
-    s8 fade;
-    u8 alpha;
-    u8 callback;
-} Game1944C0AnimatedEffect;
 void func_15167B44(void *arg0) {
     Game1944C0AnimatedEffect *effect = arg0;
 
@@ -348,7 +338,7 @@ void func_15167B44(void *arg0) {
         func_1516972C(effect);
     }
 }
-typedef struct {
+typedef struct Game1944C0RenderInput {
     u8 pad0[0x10];
     TextureSource *source;
     s16 frame;
@@ -412,40 +402,15 @@ void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
 /* Call context: func_10023A10: unique active project prototype */
 
 void *func_15167D84(void *arg0, s32 arg1, s32 arg2, s8 arg3, u8 arg4, s32 arg5) {
-    void *v0 = func_15167A68(arg1 == 0 ? 5 : 0x42, arg5, arg2 + 0x50, 0, arg4, 1);
+    Game1944C0MovingEffect *v0 = func_15167A68(arg1 == 0 ? 5 : 0x42, arg5, arg2 + sizeof(Game1944C0MovingEffect), 0, arg4, 1);
 
     if (v0 == 0) {
         return v0;
     }
-    func_10023A10(arg0, (u8 *)v0 + 0x10, 0x38);
-    ((s8 *)v0)[0x48] = arg3;
+    func_10023A10(arg0, &v0->source, 0x38);
+    v0->endCallback = arg3;
     return v0;
 }
-
-typedef struct Game1944C0MovingEffect {
-    u8 unk_00[0x10];
-    TextureSource *source;
-    s32 unk_14;             // with flag 0x100 the draw function reads a row of D_800A4AC8 (low half) and the argument of func_1513F4E4 (high half); update callbacks use it their own way, see func_15168B44
-    s32 unk_18;
-    s16 frame, step;
-    s16 x, y, z;
-    s16 vx, vz;
-    u8 unk_2A[2];
-    u8 fx, fz, fy;
-    s8 callback;
-    s16 vy, gravity;
-    s16 scaleX, scaleY;
-    s16 lifetime;
-    s8 fade;
-    u8 unk_3B;
-    u8 red, green, blue;
-    u8 alpha;
-    u8 env0, env1, env2;
-    u8 unk_43;
-    u16 flags;
-    u8 unk_46[2];
-    s8 endCallback;
-} Game1944C0MovingEffect;
 
 void func_15167E0C(Game1944C0MovingEffect *arg0) {
     s32 y;
@@ -919,10 +884,26 @@ void func_15168B44(Game1944C0MovingEffect *arg0) {
     }
 }
 
-void func_15168BAC(void *arg0) {
+typedef struct Game1944C0RenderState {
+    u8 pad00[0x10];
+    u8 matrices[2][0x40];
+    f32 values90[3];
+    f32 field9C, fieldA0, fieldA4;
+    u8 padA8[0x18];
+    f32 valuesC0[3];
+    u8 padCC[4];
+    s32 displayList;
+    u8 padD4[0x10];
+    u8 callback;            // row of D_8008CA20, 0 for none
+    u8 alpha, tile;
+    u8 padE7[5];
+    u8 kind, mode;
+} Game1944C0RenderState;
+
+void func_15168BAC(Game1944C0RenderState *arg0) {
     u8 temp_v0;
 
-    temp_v0 = *(u8 *)((u8 *)arg0 + 0xE4);
+    temp_v0 = arg0->callback;
     if (temp_v0 != 0) {
         D_8008CA20[temp_v0]();
     }
@@ -952,20 +933,6 @@ void func_15168BE4(Game1944C0State *arg0, u8 arg1, s32 arg2) {
 typedef struct Game1944C0Command {
     u32 w0, w1;
 } Game1944C0Command;
-typedef struct Game1944C0RenderState {
-    u8 pad00[0x10];
-    u8 matrices[2][0x40];
-    f32 values90[3];
-    f32 field9C, fieldA0, fieldA4;
-    u8 padA8[0x18];
-    f32 valuesC0[3];
-    u8 padCC[4];
-    s32 displayList;
-    u8 padD4[0x11];
-    u8 alpha, tile;
-    u8 padE7[5];
-    u8 kind, mode;
-} Game1944C0RenderState;
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void *func_15168C4C(Game1944C0Command *arg0, Game1944C0RenderState *arg1, s32 arg2) {
@@ -1012,8 +979,8 @@ void func_15168E54(s8 *arg0, s32 arg1) {
 
     for (i = 0; arg0[i << 3] != -0x21; i++) {
         p = arg0 + (i << 3);
-        if ((*p == 1) || ((*p == -0x24) && (*(u8 *)(p + 3) == 0xE))) {
-            func_15168E34((s32 *)(p + 4), arg1);
+        if ((*p == 1) || ((*p == -0x24) && ((u8)p[3] == 0xE))) {
+            func_15168E34((s32 *)&((Gfx *)p)->words.w1, arg1);
         }
     }
 }
@@ -1023,9 +990,9 @@ void func_15168F08(s8 *arg0, s32 arg1) {
 
     for (i = 0; arg0[i << 3] != -0x21; i++) {
         p = arg0 + (i << 3);
-        if ((*p == 1) || ((*p == -0x24) && (*(u8 *)(p + 3) == 0xE))) {
-            *(s32 *)(p + 4) &= 0xFFFFFF;
-            *(s32 *)(p + 4) += arg1;
+        if ((*p == 1) || ((*p == -0x24) && ((u8)p[3] == 0xE))) {
+            *(s32 *)&((Gfx *)p)->words.w1 &= 0xFFFFFF;
+            *(s32 *)&((Gfx *)p)->words.w1 += arg1;
         }
     }
 }
@@ -1168,21 +1135,21 @@ void func_1516944C(s32 arg0, s8 *arg1, u8 arg2) {
         }
     }
 }
-void func_151695F0(void *arg0, u8 arg1) {
+void func_151695F0(struct127 *arg0, u8 arg1) {
     struct { void *object; u8 kind; } descriptor;
 
     descriptor.object = arg0;
-    descriptor.kind = *(u8 *)((u8 *)arg0 + 0x3B);
+    descriptor.kind = arg0->unique_id;
     func_15169040((s32) &descriptor, arg1);
 }
 /* Call context: func_1516944C: unique active project prototype */
 void func_1516944C(s32, s8 *, u8);
 
-void func_1516962C(s32 arg0, void *arg1, u8 arg2) {
+void func_1516962C(s32 arg0, struct127 *arg1, u8 arg2) {
     struct { void *object; u8 kind; } descriptor;
 
     descriptor.object = arg1;
-    descriptor.kind = *(u8 *)((u8 *)arg1 + 0x3B);
+    descriptor.kind = arg1->unique_id;
     func_1516944C(arg0, (s8 *) &descriptor, arg2);
 }
 
@@ -1192,7 +1159,7 @@ s32 func_15169668(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 void func_1516968C(void *arg0, u8 *arg1, u8 arg2) {
     if (((arg2 == 0xF) || (arg2 == 0x10)) &&
-        (*arg1 == *(u8 *)((u8 *)arg0 + 0xC))) {
+        (((TimedEffect *)arg0)->unk_0C == ((EffectEvent *)arg1)->subject.key)) {
         func_1516972C(arg0);
     }
 }
@@ -1253,20 +1220,20 @@ void func_15169824(void *arg0) {
 }
 /* Call context: func_1516972C: unique active declaration in the allowed source */
 
-void func_15169850(void *arg0, u8 arg1, s32 *arg2, u8 *arg3, u8 *arg4) {
+void func_15169850(EffectEvent *arg0, u8 arg1, s32 *arg2, u8 *arg3, u8 *arg4) {
     if (arg1 == 0) {
-        if ((*(s32 *)((u8 *)arg0 + 0) == *arg2) || (*(u8 *)((u8 *)arg0 + 4) == *arg3)) {
+        if ((arg0->subject.address == *arg2) || (arg0->unk_04.key == *arg3)) {
             func_1516972C(arg4);
         }
     } else if (arg1 == 0x2D) {
-        s32 temp_v1 = *(s32 *)((u8 *)arg0 + 0);
+        s32 temp_v1 = arg0->subject.address;
 
         if (temp_v1 == *arg2) {
-            *arg2 = *(s32 *)((u8 *)arg0 + 4);
-            *arg3 = *(u8 *)((u8 *)arg0 + 9);
-        } else if (*(s32 *)((u8 *)arg0 + 4) == *arg2) {
+            *arg2 = arg0->unk_04.address;
+            *arg3 = arg0->unk_09;
+        } else if (arg0->unk_04.address == *arg2) {
             *arg2 = temp_v1;
-            *arg3 = *(u8 *)((u8 *)arg0 + 8);
+            *arg3 = arg0->unk_08;
         }
     }
 }
@@ -1279,7 +1246,6 @@ void func_15169850(void *arg0, u8 arg1, s32 *arg2, u8 *arg3, u8 *arg4) {
  * inside D_8008CA4C and keep their extern.
  */
 void func_15167C58(s32, Game1944C0RenderInput *, s32);
-struct Game1944C0MovingEffect;
 struct ScreenEffect;
 void *func_15168118(void *, struct Game1944C0MovingEffect *, s16);
 /* Draw callbacks of other units: game_functions.h has no Gfx type. */
@@ -1503,7 +1469,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 35 */ {
         (Game1944C0NodeCallback)func_15149264, NULL, (Game1944C0DrawCallback)func_15149490, NULL,
-        D_8008A470, NULL, NULL, func_15149434, NULL, D_8008A498,
+        D_8008A470, NULL, NULL, (Game1944C0EventCallback)func_15149434, NULL, D_8008A498,
         (Game1944C0DestroyCallback)func_15149394, (Game1944C0DestroyCallback)func_151493E4, 1,
     },
     /* 36 */ {
@@ -1660,7 +1626,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 70 */ {
         (Game1944C0NodeCallback)func_150C5568, NULL, (Game1944C0DrawCallback)func_150C56A4, NULL,
-        D_80088768, NULL, NULL, func_150C5CC4, NULL, D_80088790,
+        D_80088768, NULL, NULL, (Game1944C0EventCallback)func_150C5CC4, NULL, D_80088790,
         (Game1944C0DestroyCallback)func_150C5470, (Game1944C0DestroyCallback)func_150C54C0, 1,
     },
     /* 71 */ {
@@ -1776,7 +1742,7 @@ Game1944C0Class D_8008B4A8[104] = {
     },
     /* 95 */ {
         (Game1944C0NodeCallback)func_15149264, NULL, (Game1944C0DrawCallback)func_15149490, NULL,
-        D_8008A470, NULL, NULL, func_15149434, NULL, D_8008A498,
+        D_8008A470, NULL, NULL, (Game1944C0EventCallback)func_15149434, NULL, D_8008A498,
         (Game1944C0DestroyCallback)func_15149394, (Game1944C0DestroyCallback)func_151493E4, 1,
     },
     /* 96 */ {

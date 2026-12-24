@@ -537,13 +537,27 @@ typedef struct GameC9EC0Reloc {
     u32 flags;
 } GameC9EC0Reloc;
 
+/* One entry of the list D_800D2FB0. The first holds the number of the others. */
+typedef struct GameC9EC0Resource {
+    void *data;
+    s32 unk_04;
+} GameC9EC0Resource;
+
+/* What one resource entry points to; func_1509CF28 drops the top four bits of count and halves the rest. */
+typedef struct GameC9EC0Data {
+    s16 *unk_00;
+    s32 unk_04;
+    s16 *dependencies;
+    u32 count;
+} GameC9EC0Data;
+
 u8 func_1509CF28(s32 arg0, s32 *arg1) {
     u8 *base;
     u32 index;
     s32 done;
     u32 count;
     GameC9EC0Reloc *reloc;
-    void *resource;
+    GameC9EC0Data *resource;
 
     count = 0;
     base = D_800D2FB0 = (u8 *)func_1502B6BC(0, 0, &count, 3, 8, 0, arg0);
@@ -551,7 +565,7 @@ u8 func_1509CF28(s32 arg0, s32 *arg1) {
         *arg1 = 0;
         return 0;
     }
-    *(s32 *)(base + 4) = count - 1;
+    ((GameC9EC0Resource *)base)->unk_04 = count - 1;
     *arg1 = count - 1;
     for (index = 1; index < count; index++) {
         done = 0;
@@ -564,8 +578,8 @@ u8 func_1509CF28(s32 arg0, s32 *arg1) {
             reloc->flags &= 0x0FFFFFFF;
             reloc++;
         }
-        resource = *(void **)(((u8 (*)[8])base)[index - 1] + 8);
-        *(u32 *)((u8 *)resource + 0xC) = (*(u32 *)((u8 *)resource + 0xC) & 0x0FFFFFFF) >> 1;
+        resource = (&((GameC9EC0Resource *)base)[index - 1])[1].data;
+        resource->count = (resource->count & 0x0FFFFFFF) >> 1;
     }
     return 1;
 }
@@ -580,7 +594,7 @@ void func_1509D054(void) {
 s32 func_1509D08C(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
     u8 *base;
     u8 *entry;
-    s16 **resource;
+    GameC9EC0Data *resource;
     s16 *dependencies;
     s16 dependency;
     u32 index;
@@ -597,7 +611,7 @@ s32 func_1509D08C(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
         }
         return 0;
     }
-    resource = *(s16 ***)(entry + 8);
+    resource = ((GameC9EC0Resource *)entry)[1].data;
     if (resource == 0) {
         if (arg2 != 0) {
             *arg2 = 0xBF;
@@ -608,17 +622,17 @@ s32 func_1509D08C(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
         return 0;
     }
     if (arg2 != 0) {
-        *arg2 = resource[2][0];
-        resource = *(s16 ***)(entry + 8);
+        *arg2 = resource->dependencies[0];
+        resource = ((GameC9EC0Resource *)entry)[1].data;
     }
     if (arg3 != 0) {
-        *arg3 = resource[0][0];
-        resource = *(s16 ***)(entry + 8);
+        *arg3 = resource->unk_00[0];
+        resource = ((GameC9EC0Resource *)entry)[1].data;
     }
     index = 0;
-    count = *(u32 *)((u8 *)resource + 0xC);
+    count = resource->count;
     if (count != 0) {
-        dependencies = resource[2];
+        dependencies = resource->dependencies;
         do {
             dependency = *dependencies;
             index++;

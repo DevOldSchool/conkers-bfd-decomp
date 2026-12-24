@@ -1,10 +1,17 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_129DE0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
  */
+
+/* The payload of the effect that func_150FC974 cleans up. */
+typedef struct Game129DE0Payload {
+    u8 unk_00[0x10];
+    void *child;
+} Game129DE0Payload;
 
 s32 func_150FC930(struct127 *arg0, s32 arg1, s32 arg2) {
     u8 temp_v0;
@@ -15,10 +22,10 @@ s32 func_150FC930(struct127 *arg0, s32 arg1, s32 arg2) {
     }
     return 1;
 }
-void func_150FC974(void *arg0);
+void func_150FC974(struct TimedEffect *);
 
-void func_150FC974(void *arg0) {
-    void **field_38 = (void **)((u8 *)arg0 + 0x38);
+void func_150FC974(TimedEffect *arg0) {
+    void **field_38 = &((Game129DE0Payload *)(arg0 + 1))->child;
 
     if (*field_38 != 0) {
         func_1516972C(*field_38);

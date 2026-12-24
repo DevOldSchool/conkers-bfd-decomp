@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_vec.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1BDC20.c
@@ -41,7 +42,9 @@ void *func_15190770(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     *(u8 *)((u8 *)result + 0x2C) = func_151D8E20();
     return result;
 }
-void func_15191400(u8 *);
+struct Game1BDC20Owner;
+void func_15191400(struct Game1BDC20Owner *);
+
 void func_15190840(void *arg0) {
     func_15191400(arg0);
     func_15169804(arg0);
@@ -70,8 +73,8 @@ typedef struct Game1BDC20Motion {
     u8 shape;
     u8 unk_21;
     u8 unk_22;
-    u8 sizeA;
-    u8 sizeB;
+    s8 sizeA;
+    s8 sizeB;
     u8 unk_25[3];
     Game1BDC20Pair low;
     Game1BDC20Pair high;
@@ -105,18 +108,8 @@ typedef struct Game1BDC20Slot {
     struct Game1BDC20Slot *next;
 } Game1BDC20Slot;
 
-typedef struct Game1BDC20Actor {
-    s32 unk_0;
-    u8 unk_4[0x37];
-    u8 id;
-    u8 unk_3C[0xDC];
-    f32 unk_118;
-    u8 unk_11C[0xB8];
-    s32 matrices;
-} Game1BDC20Actor;
-
 typedef struct Game1BDC20Spawn {
-    Game1BDC20Actor *actor;
+    struct127 *actor;
     u8 id;
     u8 unk_5;
     s16 life;
@@ -197,11 +190,11 @@ void func_15190898(void *arg0) {
             done = 1;
         }
     }
-    if (!done && (self->spawn.actor->unk_0 == 0 || self->spawn.actor->id != self->spawn.id)) {
+    if (!done && (self->spawn.actor->interaction_state == 0 || self->spawn.actor->unique_id != self->spawn.id)) {
         done = 1;
     }
     if (done == 0) {
-        if (self->spawn.actor->matrices != 0) {
+        if ((s32)self->spawn.actor->jointMatrices != 0) {
             emitter = &D_8008FA70[self->spawn.emitter];
             head = NULL;
             tail = NULL;
@@ -210,7 +203,7 @@ void func_15190898(void *arg0) {
                 if (slot->particle != NULL) {
                     slot->particle->previous = slot->particle->position;
                     func_15143134((f32 *)&emitter->points[i].offset[0], &slot->particle->position.x,
-                                  (emitter->points[i].joint << 6) + self->spawn.actor->matrices);
+                                  (emitter->points[i].joint << 6) + (s32)self->spawn.actor->jointMatrices);
                     slot->timer -= D_800BE9E4;
                     if (slot->timer < 0) {
                         f32 vx;
@@ -299,9 +292,9 @@ void func_15190898(void *arg0) {
                             motion.sizeA = (func_150ADA20() % 5) + 4;
                             motion.sizeB = (func_150ADA20() % 5) + 4;
                             func_15143134((f32 *)&emitter->points[index].offset[0], &packet.position.x,
-                                          (emitter->points[index].joint << 6) + self->spawn.actor->matrices);
+                                          (emitter->points[index].joint << 6) + (s32)self->spawn.actor->jointMatrices);
                             packet.direction = packet.position;
-                            if (self->spawn.actor->unk_118 < packet.position.y - motion.low.y - motion.high.y) {
+                            if (self->spawn.actor->waterY < packet.position.y - motion.low.y - motion.high.y) {
                                 flags = ((func_150ADA20() % 1) ? 1 : 0) | (D_800AB404[self->owner] ? 0 : 2);
                                 head->particle = func_1513D524(&packet, 0xC, 0, 0, 0xD, flags, 0x60, 0xFF, 0);
                                 if (head->particle != NULL) {
@@ -339,19 +332,19 @@ void func_15190898(void *arg0) {
 }
 /* Call context: func_151423D8: unique active project prototype */
 
-s32 func_15190F9C(u8 *arg0) {
+s32 func_15190F9C(BeamEffect *arg0) {
     u8 angle;
     f32 second;
     f32 first;
-    Game1BDC20Motion *state = (Game1BDC20Motion *)(arg0 + 0x110);
+    Game1BDC20Motion *state = (Game1BDC20Motion *)(arg0 + 1);
 
-    arg0[0x131] += *(s8 *)(arg0 + 0x133) * D_800BE9E4;
-    arg0[0x132] += *(s8 *)(arg0 + 0x134) * D_800BE9E4;
-    angle = arg0[0x131] - 0x40;
+    ((Game1BDC20Motion *)(arg0 + 1))->unk_21 += ((Game1BDC20Motion *)(arg0 + 1))->sizeA * D_800BE9E4;
+    ((Game1BDC20Motion *)(arg0 + 1))->unk_22 += ((Game1BDC20Motion *)(arg0 + 1))->sizeB * D_800BE9E4;
+    angle = ((Game1BDC20Motion *)(arg0 + 1))->unk_21 - 0x40;
     first = func_151423D8(angle);
     second = func_151423D8(state->unk_22 - 0x40);
-    *(f32 *)(arg0 + 0x2C) += ((state->low.x + state->high.x * first) - *(f32 *)(arg0 + 0x2C)) * 0.5f;
-    *(f32 *)(arg0 + 0x30) += ((state->low.y + state->high.y * second) - *(f32 *)(arg0 + 0x30)) * 0.5f;
+    arg0->width += ((state->low.x + state->high.x * first) - arg0->width) * 0.5f;
+    arg0->height += ((state->low.y + state->high.y * second) - arg0->height) * 0.5f;
     return 1;
 }
 void func_151D5D60(void *, s16, s32, void **, u8 *);
@@ -421,28 +414,28 @@ void *func_1519108C(u8 *arg0, s16 arg1) {
     return base;
 }
 
-void func_15191400(u8 *arg0) {
+void func_15191400(Game1BDC20Owner *arg0) {
     s32 i;
-    u8 **entry;
+    Game1BDC20Slot *entry;
     const Game1BDC20Delay *delay;
-    u8 *state;
+    Game1BDC20Motion *state;
 
-    *(f32 *)(arg0 + 0x1C) = 0.0f;
-    *(s32 *)(arg0 + 0x20) = 0;
-    entry = *(u8 ***)(arg0 + 0x24);
-    for (i = 0; i < 0x3C; i++, entry += 3) {
-        state = *entry + 0x110;
-        if (*entry != 0) {
-            *(f32 *)(state + 0) = 0.0f;
-            *(f32 *)(state + 4) = 0.0f;
-            *(f32 *)(state + 8) = 0.0f;
-            delay = &D_800A9D40[state[0x20]];
-            func_1513F680(*entry, 0xD, 0x12, 0, 0xD);
-            *(s16 *)(*entry + 0x1C) = (func_150ADA20() % (u32)(delay->range + 1)) + delay->base;
-            *(s32 *)(*entry + 0x58) |= 1;
+    arg0->accum = 0.0f;
+    arg0->count = 0;
+    entry = arg0->slots;
+    for (i = 0; i < 0x3C; i++, entry++) {
+        state = &entry->particle->motion;
+        if (entry->particle != 0) {
+            state->velocity[0] = 0.0f;
+            state->velocity[1] = 0.0f;
+            state->velocity[2] = 0.0f;
+            delay = &D_800A9D40[state->shape];
+            func_1513F680(entry->particle, 0xD, 0x12, 0, 0xD);
+            entry->particle->delay = (func_150ADA20() % (u32)(delay->range + 1)) + delay->base;
+            entry->particle->flags |= 1;
         }
     }
-    func_100226F0(*(void **)(arg0 + 0x24), 0x2D0);
+    func_100226F0(arg0->slots, 0x2D0);
 }
 s32 func_1514672C(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
@@ -522,24 +515,24 @@ s32 func_1519187C(Game1BDC20Particle *arg0) {
 }
 
 void func_151918BC(TimedEffect *arg0) {
-    u8 *temp_v1;
-    u8 *temp_a0;
+    struct127 *temp_v1;
+    Game1BDC20Spawn *temp_a0;
     u8 var_v0;
 
-    temp_a0 = (u8 *)(arg0 + 1);
-    temp_v1 = *(u8 **)temp_a0;
+    temp_a0 = (Game1BDC20Spawn *)(arg0 + 1);
+    temp_v1 = temp_a0->actor;
     var_v0 = 0;
-    if (*(s32 *)temp_v1 == 0) {
+    if (temp_v1->interaction_state == 0) {
         var_v0 = 1;
-    } else if (temp_a0[4] != temp_v1[0x3B]) {
+    } else if (temp_v1->unique_id != temp_a0->id) {
         var_v0 = 1;
     }
-    if (!var_v0 && (*(s32 *)(temp_v1 + 0x1D4) != 0)) {
+    if (!var_v0 && ((s32)temp_v1->jointMatrices != 0)) {
         if ((arg0->flags & 1) != 0) {
-            *(s16 *)(temp_a0 + 6) = arg0->timer;
-            temp_a0[8] |= 1;
+            temp_a0->life = arg0->timer;
+            temp_a0->flags |= 1;
         } else {
-            *(s16 *)(temp_a0 + 6) = 0x12C;
+            temp_a0->life = 0x12C;
         }
         var_v0 = 1;
         func_15190770(temp_a0, 0, arg0->unk_0C, arg0->link.group);
@@ -576,33 +569,33 @@ void func_15191980(void *arg0, void *arg1, u8 arg2) {
         func_15169850(arg1, arg2, (s32 *)((u8 *)arg0 + 0x10), (u8 *)arg0 + 0x14, arg0);
     }
 }
-void func_15191A84(void *arg0, void *arg1, u8 arg2) {
-    u8 *temp_a2;
+void func_15191A84(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    EffectOwner *temp_a2;
 
-    temp_a2 = (u8 *)arg0 + 0x28;
+    temp_a2 = (EffectOwner *)(arg0 + 1);
     if ((arg2 == 0xC) || (arg2 == 0xE) || (arg2 == 0x50)) {
-        if (*(s32 *)temp_a2 == *(s32 *)arg1) {
+        if (arg1->subject.address == (s32)temp_a2->actor) {
             goto hit;
         }
-        if (temp_a2[4] == ((u8 *)arg1)[4]) {
+        if (arg1->unk_04.key == temp_a2->actorKey) {
         hit:
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x4E) {
         func_1516972C(arg0);
     } else if (arg2 == 0xD) {
-        if (*(s32 *)temp_a2 == *(s32 *)arg1) {
+        if (arg1->subject.address == (s32)temp_a2->actor) {
             goto hit2;
         }
-        if (temp_a2[4] != ((u8 *)arg1)[4]) {
+        if (arg1->unk_04.key != temp_a2->actorKey) {
             goto skip;
         }
     hit2:
-        *(u8 *)((u8 *)arg0 + 0xD) |= 1;
-        *(s16 *)((u8 *)arg0 + 0xE) = 0x64;
+        arg0->flags |= 1;
+        arg0->timer = 0x64;
     skip:;
     } else {
-        func_15169850(arg1, arg2, (s32 *)temp_a2, temp_a2 + 4, arg0);
+        func_15169850(arg1, arg2, (s32 *)temp_a2, &temp_a2->actorKey, arg0);
     }
 }
 void func_15169260(s32 *, s32, void *, u8);

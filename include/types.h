@@ -96,17 +96,20 @@ typedef struct {
     s32 unk38;
     u8  pad3C[0x8];
     s8  unk44;
-    u8  pad45[0x5];
+    u8  pad45;
+    s16 unk_46;
+    u8  pad48[0x2];
     /* 0x4A */ s8  chased; //unk4A;
     /* 0x4B */ s8  chasing; //unk4B;
     /* 0x4C */ u16 wantedHeading;  // direction the actor is asked to move in (stick, C buttons or computer), facingAngle without input; 65536 per turn
     u8  unk4E;
-    u8  pad4F[0x3];
+    u8  unk_4F;
+    u8  pad50[0x2];
     /* 0x52 */ u8  strafeUpdates;  // set to 2 while C buttons are held, halved each update
     u8  pad53;
     /* 0x54 */ s8  noCollisionTicks;  // while above 0 the map collision check func_15044380 is skipped; in 1/30 s
     /* 0x55 */ s8  jumpGraceUpdates;  // set to 4 on the ground, 1 less each update; a jump can still start until it reaches 0
-    u8  pad56;
+    u8  unk_56;
     u8  unk57;
     u8  unk58;   // used
     u8  unk59;   // used
@@ -122,7 +125,9 @@ typedef struct {
     /* 0x75 */ u8  availableAction;  // action the actor can start: number in the low 7 bits; with 0x80 zones neither replace nor clear it
     u8  pad76[0x2];
     /* 0x78 */ u8  currentAction;  // number of the action in progress, 0 for none; numbered as availableAction without 0x80, already 0 while the end animation plays
-    u8  pad79[0x4];
+    u8  pad79;
+    u8  unk_7A;
+    u8  pad7B[0x2];
     /* 0x7D */  u8  matrix_physics; //unk7D;
     u8  pad7E[0x2];
     s16 unk80;
@@ -198,14 +203,15 @@ typedef struct {
     u16 unk1A0;
     u8  pad1A2[0x4];
     /* 0x1A6 */ u16 extraHeight;  // added to the actor's height by func_1507C3E0; one attachment type adds 0xAA
-    u8  pad1A8;
+    u8  pad1A8;  // game ticks that func_1504C8BC has kept back
     u8  unk1A9;
     /* 0x1AA */ s16 attackCount;  // attacks counted for the accuracy percentage: shots, grenade throws, starts of action 0x15, about one per second of flame, and amounts added by scripts; hits are divided by it, and it breaks score ties (fewer is better); kept across a respawn
     u8  unk_1AC;
     u8  pad1AD[0x2];
     s8  unk_1AF;
     s8  unk_1B0;
-    u8  pad1B1[0x2];
+    u8  unk_1B1;
+    u8  pad1B2;
     /* 0x1B3 */ u8  strafing;  // 1 when the C buttons moved the actor in this update
     u8  pad1B4[0x4];
     /* 0x1B8 */ f32 turretPitch;  // degrees relative to the vehicle, -20 to 80, positive is up
@@ -1189,6 +1195,7 @@ typedef struct PlacedObject {
         s32 w;
         f32 f;
         s16 h[2];
+        void *p;
     }   unk_84;
     u16 fadeRange;
     u8  alpha;
@@ -1302,7 +1309,7 @@ typedef struct ModelDescriptor {
     /* 0x26 */ u8 boxMatrix;  // index of the matrix whose origin and axes place the face made by func_1503A08C
     /* 0x27 */ u8 unk_27; /* matrix index */
     /* 0x28 */ u8 flags;
-    /* 0x29 */ u8 jointTable;  // index into D_8008422C, a list of joint and value pairs; 0 for none
+    /* 0x29 */ u8 jointTable;  // 1-based index into D_80084230, a list of joint and value pairs; 0 for none
     /* 0x2A */ u16 drawDistance;  // used when the spawn record gives 0; 0 for no limit
     /* 0x2C */ s8 yawMin;
     /* 0x2D */ s8 yawMax;

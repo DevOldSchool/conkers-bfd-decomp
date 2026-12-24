@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1CA420.c
@@ -43,18 +44,18 @@ void func_1519CFA0(Game1CA420Actor *arg0) {
     packet->flags = (packet->flags |= 1) | 4;
 }
 /* Call context: func_1514EDF0: unique active project prototype */
-void func_1519CFD0(void *arg0) {
+void func_1519CFD0(TrailEffect *arg0) {
     void **temp_v0;
 
-    temp_v0 = *(void ***)((u8 *)arg0 + 0x98);
+    temp_v0 = (void **)arg0->data;
     func_1514EDF0(arg0, *temp_v0);
     func_151478F4(arg0);
 }
 /* Call context: func_1514EDF0: unique active project prototype */
-void func_1519D000(void *arg0) {
+void func_1519D000(TrailEffect *arg0) {
     void **temp_v0;
 
-    temp_v0 = *(void ***)((u8 *)arg0 + 0x98);
+    temp_v0 = (void **)arg0->data;
     func_1514EDF0(arg0, *temp_v0);
     func_15147928(arg0);
 }
@@ -499,7 +500,7 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *arg1, s16 arg2) {
     s32 cursor;
 
     if (arg0->count >= 2) {
-        func_151D5D60((u8 *)arg0 + 0x84, arg2, (arg0->capacity * 2 + 10) * sizeof(Game1CA420Vertex), (void **)&vtx, NULL);
+        func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Game1CA420Vertex), (void **)&vtx, NULL);
         if (vtx != NULL) {
             data = arg0->data;
             particles = arg0->particles;
@@ -843,41 +844,41 @@ void func_1519E754(TimedEffect *arg0) {
         arg0->flags |= 1;
     }
 }
-void func_1519E818(void *arg0, void *arg1, u8 arg2) {
+void func_1519E818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_t6;
-    u8 *temp_v0;
+    EffectOwner *temp_v0;
 
     temp_t6 = arg2;
-    temp_v0 = (u8 *)arg0 + 0x28;
+    temp_v0 = (EffectOwner *)(arg0 + 1);
     if (temp_t6 == 0) {
-        if ((*(s32 *)temp_v0 == *(s32 *)arg1) ||
-            (temp_v0[4] == *(u8 *)((u8 *)arg1 + 4))) {
-            u8 *owner = arg0;
+        if ((arg1->subject.address == (s32)temp_v0->actor) ||
+            (arg1->unk_04.key == temp_v0->actorKey)) {
+            u8 *owner = (u8 *)arg0;
 
             func_1516972C(owner);
             D_800E0920 = 0;
         }
     } else if (temp_t6 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)(temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_v0) {
-            u8 *dst = temp_v0;
+        if ((s32)temp_v0->actor == arg1->subject.address) {
+            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actorKey = arg1->unk_09;
+        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
+            EffectOwner *dst = temp_v0;
 
-            *(s32 *)dst = *(s32 *)arg1;
-            *(u8 *)(dst + 4) = *(u8 *)((u8 *)arg1 + 8);
+            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actorKey = arg1->unk_08;
         }
     }
 }
 /* Call context: func_1514933C: unique active project prototype */
 /* Call context: func_1514EDF0: unique active project prototype */
 
-void func_1519E8CC(void *arg0) {
-    func_1514EDF0(arg0, *(void **)((u8 *)arg0 + 0x28));
+void func_1519E8CC(TimedEffect *arg0) {
+    func_1514EDF0(arg0, ((EffectOwner *)(arg0 + 1))->actor);
     func_1514933C(arg0);
 }
-void func_1519E8F8(void *arg0) {
-    func_1514EDF0(arg0, *(void **)((u8 *)arg0 + 0x28));
+void func_1519E8F8(TimedEffect *arg0) {
+    func_1514EDF0(arg0, ((EffectOwner *)(arg0 + 1))->actor);
     func_15149368(arg0);
 }
 /* Call context: func_1514933C: unique active project prototype */

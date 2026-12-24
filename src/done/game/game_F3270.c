@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_F3270.c
@@ -24,12 +25,12 @@ typedef struct {
 } GameF3270Timer;
 
 void func_150C5DC0(ActorStateEffect *arg0) {
-    if (*(s32 *)((u8 *)arg0 + 0x58) != 0) {
-        GameF3270Timer *timer = (GameF3270Timer *)(*(u8 **)((u8 *)arg0 + 0x58) + 0xB0);
+    if (*(s32 *)(arg0 + 1) != 0) {
+        GameF3270Timer *timer = (GameF3270Timer *)(*(QuadEffect **)(arg0 + 1) + 1);
 
         timer->unk4 = 1;
     } else {
-        *(s32 *)((u8 *)arg0 + 0x58) = func_150C6460(arg0);
+        *(s32 *)(arg0 + 1) = func_150C6460(arg0);
     }
 }
 f32 func_150ADA68();                                /* extern */
@@ -53,25 +54,24 @@ s8 func_150C5E0C(QuadEffect *arg0) {
     return var_a2;
 }
 
+typedef struct GameF3270Owned {
+    ActorStateEffect *owner;    // keeps this quad in its GameF3270Payload
+} GameF3270Owned;
+
 s32 func_150C5EFC(void *arg0) {
     void *temp_v0;
 
-    temp_v0 = *(void **)((u8 *) arg0 + 0xB0);
-    temp_v0 = (u8 *) temp_v0 + 0x58;
+    temp_v0 = ((GameF3270Owned *)((QuadEffect *)arg0 + 1))->owner;
+    temp_v0 = (ActorStateEffect *) temp_v0 + 1;
     *(s32 *) temp_v0 = 0;
-    *(void **)((u8 *) arg0 + 0xB0) = 0;
-    *(s32 *)((u8 *) arg0 + 0x18) |= 2;
+    ((GameF3270Owned *)((QuadEffect *)arg0 + 1))->owner = 0;
+    ((QuadEffect *)arg0)->flags |= 2;
     func_1513F6C0(arg0, 0, 0);
     return 0;
 }
-typedef struct {
-    u8 pad_0[0x5C];
-    s8 field_5C;
-} GameF3270Data;
-
 typedef struct GameF3270Payload {
-    void *unk_00;           // from func_150C6460
-    GameF3270Data *unk_04;  // from func_150C5F94
+    QuadEffect *unk_00;           // from func_150C6460
+    BloodDripEffect *unk_04;  // from func_150C5F94
 } GameF3270Payload;
 
 s32 func_150C5F94(struct127 *, ActorStateEffect *);
@@ -82,12 +82,12 @@ void func_150C5F40(ActorStateEffect *arg0) {
 
     payload = (GameF3270Payload *)(arg0 + 1);
     actor = arg0->actor;
-    if (*(GameF3270Data *volatile *)&payload->unk_04 != 0) { // volatile: the ROM loads the pointer twice, lw at 0x150C5F4C (test) and 0x150C5F5C (use); one load scores 420
-        GameF3270Timer *timer = (GameF3270Timer *)((u8 *)payload->unk_04 + 0x58);
+    if (*(BloodDripEffect *volatile *)&payload->unk_04 != 0) { // volatile: the ROM loads the pointer twice, lw at 0x150C5F4C (test) and 0x150C5F5C (use); one load scores 420
+        GameF3270Timer *timer = (GameF3270Timer *)(payload->unk_04 + 1);
 
         timer->unk4 = 1;
     } else {
-        payload->unk_04 = (GameF3270Data *)func_150C5F94(actor, arg0);
+        payload->unk_04 = (BloodDripEffect *)func_150C5F94(actor, arg0);
     }
 }
 s32 func_15045800(f32 *, u16, f32, void *);
@@ -157,7 +157,7 @@ s32 func_150C5F94(struct127 *arg0, ActorStateEffect *arg1) {
     packet.field_2D = 2;
     spawned = func_1513418C(&packet, 0xC, 0xFF, 0);
     if (spawned != 0) {
-        func_10022EC0((u8 *)spawned + 0x58, &ray, 0xC);
+        func_10022EC0((BloodDripEffect *)spawned + 1, &ray, 0xC);
     }
     return (s32)spawned;
 }
@@ -188,9 +188,9 @@ typedef struct GameF3270BurstMotion {
 void *func_151303BC(s32, u8, s32);
 
 void func_150C60D8(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
-                  f32 arg4, f32 arg5, void *arg6) {
+                  f32 arg4, f32 arg5, BloodDripEffect *arg6) {
     GameF3270Burst burst;
-    void *spawned;
+    SpriteEffect *spawned;
     GameF3270BurstMotion motion;
     burst.kind = 0x2F;
     burst.texture = 0xC01;
@@ -221,7 +221,7 @@ void func_150C60D8(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     burst.duration = 30;
     burst.period = 8;
     burst.z = arg2;
-    motion.sourceScale = *(f32 *)((u8 *)arg6 + 0x60);
+    motion.sourceScale = ((GameF3270RayPacket *)(arg6 + 1))->result;
     motion.speed = 4.0f;
     motion.damping = 0.25f;
     motion.mode0 = 0;
@@ -246,32 +246,32 @@ void func_150C60D8(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
     burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC((s32)&burst, 2, 0x28);
-    if (spawned != NULL) func_10022EC0((u8 *)spawned + 0xA8, &motion, 0x28);
+    if (spawned != NULL) func_10022EC0(spawned + 1, &motion, 0x28);
 }
-s32 func_150C63EC(void *arg0) {
+s32 func_150C63EC(BloodDripEffect *arg0) {
     s32 var_v1;
 
     var_v1 = 1;
-    if (*(u8 *)((u8 *)arg0 + 0x5C) == 0) {
+    if (((GameF3270RayPacket *)(arg0 + 1))->flag == 0) {
         var_v1 = 0;
     }
-    *(u8 *)((u8 *)arg0 + 0x5C) = 0U;
+    ((GameF3270RayPacket *)(arg0 + 1))->flag = 0U;
     return var_v1;
 }
 
-void func_150C6410(u8 *arg0) {
-    u8 *temp_v0;
+void func_150C6410(BloodDripEffect *arg0) {
+    GameF3270Payload *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x58) + 0x58;
-    *(s32 *)(temp_v0 + 4) = 0;
+    temp_v0 = (GameF3270Payload *)(*(ActorStateEffect **)(arg0 + 1) + 1);
+    temp_v0->unk_04 = 0;
     func_151346EC(arg0);
 }
 
-void func_150C6438(u8 *arg0) {
-    u8 *temp_v0;
+void func_150C6438(BloodDripEffect *arg0) {
+    GameF3270Payload *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x58) + 0x58;
-    *(s32 *)(temp_v0 + 4) = 0;
+    temp_v0 = (GameF3270Payload *)(*(ActorStateEffect **)(arg0 + 1) + 1);
+    temp_v0->unk_04 = 0;
     func_1513470C(arg0);
 }
 typedef struct GameF3270ParticleDescriptor {
@@ -333,7 +333,7 @@ s32 func_150C6460(ActorStateEffect *arg0) {
     GameF3270ParticleState state;
     f32 scale;
     u8 color;
-    void *particle;
+    QuadEffect *particle;
     u32 secondRandom;
     u32 firstRandom;
 
@@ -377,7 +377,7 @@ s32 func_150C6460(ActorStateEffect *arg0) {
                                  0x20, arg0->unk_0C, arg0->link.group);
         result = particle;
         if (particle != 0) {
-            func_10022EC0((u8 *)particle + 0xB0, &state, 0x20);
+            func_10022EC0(particle + 1, &state, 0x20);
         }
     }
     }

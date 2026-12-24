@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1028F0.c
@@ -26,14 +27,14 @@ typedef struct Game1028F0D5440Packet {
 
 void func_150D5440(struct127 *arg0, u8 arg1, s32 arg2) {
     Game1028F0D5440Packet packet;
-    u8 *temp_v0;
+    TimedEffect *temp_v0;
 
     packet.owner = arg0;
     packet.type = arg0->unique_id;
     packet.value = 0.0f;
     temp_v0 = func_15149130(0x12C, -1, 0x38, -1, 0, 0x28, 0xC, (s32)arg1, arg2);
     if (temp_v0 != 0) {
-        func_10022EC0((void *)(temp_v0 + 0x28), &packet, 0xC);
+        func_10022EC0(temp_v0 + 1, &packet, 0xC);
     }
 }
 typedef struct Game1028F0Owner {

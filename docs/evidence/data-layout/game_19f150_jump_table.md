@@ -22,3 +22,42 @@ informational section with `SUBALIGN(4)` and an exact 0x144-byte payload asserti
 drops the zero assembler padding), and `config/data/us.json` records the owner. The word at `0x800A7144`
 (`3A83126F`) is a literal of the still-unmatched `func_151725FC` and stays external. No reference assembly,
 compiler flag or verifier change is involved.
+
+## Literals after the table (2026-12-24)
+
+The paragraph above describes the first placement. The unit's `.rodata` now starts with its three coordinate
+tables at `0x800A6FD0` ([tables](game_rodata_tables.md)), and `func_151725FC` is matched. Six float words follow
+the switch table, one reader each, in function order:
+
+| Address | Word | Value | Reader | State |
+| --- | --- | --- | --- | --- |
+| `0x800A7144` | `3A83126F` | `0.001f` | `func_151725FC` | literal |
+| `0x800A7148` | `4CBEBC20` | `100000000.0f` | `func_151725FC` | literal |
+| `0x800A714C` | `4CBEBC20` | `100000000.0f` | `func_151725FC` | literal |
+| `0x800A7150` | `3C8EFA35` | `0.017453292f` | `func_151725FC` | still `extern f32 D_800A7150` |
+| `0x800A7154` | `3C8EFA35` | `0.017453292f` | `func_15172B20` | still `extern f32 D_800A7154` |
+| `0x800A7158` | `C61C4000` | `-10000.0f` | `func_15172B20` | still `extern f32 D_800A7158` |
+
+With the first three written as literals the unit compiles to the ROM's code and its `.rodata` is `0x180` bytes,
+equal to the ROM at `0x800A6FD0`-`0x800A7150`; the placement's extent assertion is `0x180`.
+
+The fourth word does not convert. `func_151725FC` computes `(yaw - 225.0f) * 0.017453292f` once, saves it at
+`0x40($sp)` across the first of two calls and reloads it for the second; that slot is the home of the last local,
+`angle`. Forms tried:
+
+- `angle = yawDelta * 0.017453292f` and `angle = yawDelta * (3.1415927f / 180.0f)`: the compiler carries the
+  product to both calls and saves it in a temporary at `0x3C($sp)`, one slot under the unused home of `angle`
+  (two words differ; the same two words differ in `func_15172B20`, `0x38($sp)` for `0x3C($sp)`);
+- no `angle` local, the product written at both calls: the temporary takes the ROM's place under the 25 remaining
+  locals, but the frame is `0xA0` instead of `0xA8` (33 words differ). The same form does compile
+  `func_15172B20` to the ROM's code.
+
+A reading that fits these three results, not a measurement of the compiler's reasons: with the `extern` the value
+reads a global that the first call could change, so `angle` stays a variable and is saved in its own home; with a
+literal the product is carried to both calls and saved in the first temporary slot. Under that reading the ROM
+frame, taken with a literal, needs 25 local words, the product's temporary and one more word below it than this
+source produces; where that word would come from is not established.
+Because a unit's literals are one run, the two words of `func_15172B20` cannot be placed while `0x800A7150` is
+read through an `extern`.
+
+Measured on the object alone. No link, integrated build or report has run on this state.

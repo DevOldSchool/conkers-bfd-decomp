@@ -68,12 +68,12 @@ void func_1506AC8C(void *arg0, s32 arg1, s32 arg2) {
     void (*callback)(void *, s32);
 
     if ((arg1 >= 0) && (arg1 < 0xF)) {
-        *(f32 *)(void *)&D_800D1560 = *(f32 *)((u8 *)arg0 + 0x2C);
-        *(f32 *)((u8 *)&D_800D1560 + 4) = *(f32 *)((u8 *)arg0 + 0x30);
-        *(f32 *)((u8 *)&D_800D1560 + 8) = *(f32 *)((u8 *)arg0 + 0x34);
-        *(f32 *)(void *)&D_800D1570 = D_800CC254;
-        *(f32 *)((u8 *)&D_800D1570 + 4) = D_800CC258;
-        *(f32 *)((u8 *)&D_800D1570 + 8) = D_800CC25C;
+        D_800D1560[0] = ((struct127 *)arg0)->old_x_position;
+        D_800D1560[1] = ((struct127 *)arg0)->old_y_position;
+        D_800D1560[2] = ((struct127 *)arg0)->old_z_position;
+        D_800D1570[0] = D_800CC254;
+        D_800D1570[1] = D_800CC258;
+        D_800D1570[2] = D_800CC25C;
         callback = D_80086110[arg1];
         if (callback != 0) {
             callback(arg0, arg2);

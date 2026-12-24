@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1BF090.c
@@ -30,7 +31,7 @@ const u8 D_800A80E4[4] = { 4, 4, 4, 2 };
 
 typedef struct Game1BF090Payload {
     void *owner;
-    u8 mode;
+    u8 mode;                // the unique_id of owner
     u8 pad5[3];
     Vec3i origin;
     s32 radius;
@@ -59,7 +60,7 @@ s32 func_15191BE0(struct127 *arg0, Vec3i *arg1, u8 arg2,
                   f32 arg3, f32 arg4, s16 arg5, f32 arg6, f32 arg7,
                   s16 arg8, s16 arg9, u8 arg10, u8 arg11, f32 arg12,
                   f32 arg13, f32 arg14, u8 arg15, u8 arg16, s32 arg17) {
-    void *effect;
+    TimedEffect *effect;
     Game1BF090Payload payload;
 
     if (arg0 == 0) {
@@ -85,7 +86,7 @@ s32 func_15191BE0(struct127 *arg0, Vec3i *arg1, u8 arg2,
     payload.field64 = arg15;
     effect = func_15149130((arg5 == -1) ? 0x12C : arg5, -1, 0x1D, -1, (arg5 == -1) ? 0 : 1, 0x1D, 0x68, arg16, arg17);
     if (effect != 0) {
-        func_10022EC0((u8 *)effect + 0x28, &payload, 0x68);
+        func_10022EC0(effect + 1, &payload, 0x68);
     }
     return (s32)effect;
 }
@@ -104,18 +105,18 @@ void func_15191D54(u8 *arg0) {
     s32 enabled;
     Vec3i direction;
     s32 transform;
-    u8 *owner;
+    struct127 *owner;
     Game1BF090Payload *payload;
 
-    owner = *(u8 **)(arg0 + 0x28);
-    payload = (Game1BF090Payload *)(arg0 + 0x28);
-    if (*(s32 *)owner == 0 || ((u8 *)payload)[4] != owner[0x3B]) {
-        *(s16 *)(arg0 + 0xE) = -1;
+    owner = *(struct127 **)((TimedEffect *)arg0 + 1);
+    payload = (Game1BF090Payload *)((TimedEffect *)arg0 + 1);
+    if (owner->interaction_state == 0 || owner->unique_id != payload->mode) {
+        ((TimedEffect *)arg0)->timer = -1;
         return;
     }
     payload->zero += (payload->start + func_150ADA68() * payload->end) * D_800BE9A4;
     if (payload->zero > 1.0f) {
-        transform = *(s32 *)(owner + 0x1D4);
+        transform = (s32)owner->jointMatrices;
         if (transform != 0) {
             func_15143134((f32 *)&payload->origin, (f32 *)&position, (s32)((u8 *)transform + payload->radius));
             if (payload->field60 > 0.0f) {
@@ -194,7 +195,7 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
                     f32 speed, s32 lifetime, s32 mode, s32 group,
                     f32 scale, s32 unused, f32 height, Game1BF090Packed *body,
                     s32 kind, s32 priority, s32 owner) {
-    void *effect;
+    SpriteEffect *effect;
     Game1BF090Spawn spawn;
     Game1BF090Fragment fragment;
     s32 second;
@@ -257,29 +258,24 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
     fragment.kind = ((u8 *)&kind)[3];
     effect = func_15130374((s32)&spawn, 1, 0x28, ((u8 *)&priority)[3], owner);
     if (effect != 0) {
-        func_10022EC0((u8 *)effect + 0xA8, &fragment, 0x28U);
+        func_10022EC0(effect + 1, &fragment, 0x28U);
     }
     return effect;
 }
-typedef struct {
-    u8 pad_0[0x38];
-    s32 field_38;
-    s32 field_3C;
-    u8 pad_40[0x68];
-    s32 field_A8;
-    s16 field_AC;
-    s16 field_AE;
-    s32 field_B0;
-} Game1BF090State;
+/* The payload of sprites whose half sizes func_15131C84 makes swing. */
+typedef struct Game1BF090Pulse {
+    f32 base;
+    u8 phase[2];
+    s8 phaseStep[2];
+    f32 amplitude[2];
+} Game1BF090Pulse;
 
-void func_15131C84(s16 *, s16 *, s32, s32 *, s32 *, s32 *);
+void func_15131C84(u8 *, s8 *, f32, f32 *, f32 *, f32 *);
 
 s32 func_15192308(s32 arg0, s32 arg1) {
-    Game1BF090State *state;
+    Game1BF090Pulse *pulse = (Game1BF090Pulse *)((SpriteEffect *)arg0 + 1);
 
-    state = (Game1BF090State *)arg0;
-    func_15131C84(&state->field_AC, &state->field_AE, state->field_A8, &state->field_B0,
-                  &state->field_38, &state->field_3C);
+    func_15131C84(pulse->phase, pulse->phaseStep, pulse->base, pulse->amplitude, &((SpriteEffect *)arg0)->halfWidth, &((SpriteEffect *)arg0)->halfHeight);
     return 1;
 }
 typedef struct Game1BF090FloatVector {

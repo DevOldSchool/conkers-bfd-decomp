@@ -102,7 +102,7 @@ void func_15081690(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
     arg7->field_5C = NULL;
     arg7->field_60 = 0;
     if (arg8 == 0.0f) {
-        arg8 = D_8009CBE0;
+        arg8 = 9999999.0f;
     }
     if (arg0 != NULL) {
         self = arg0->unk124 - 1;
@@ -464,11 +464,11 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
         mode = flags & 6;
         if (mode != 0) {
             if (mode == 2) {
-                radius = D_8009CC30;
+                radius = 422500.0f;
             } else if (mode == 4) {
-                radius = D_8009CC34;
+                radius = 1690000.0f;
             } else {
-                radius = D_8009CC38;
+                radius = 7562500.0f;
             }
             blocked = 1;
             for (i = 0; i < D_8008FD8C; i++) {
@@ -500,7 +500,7 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
         for (i = 0; i <= D_80082FA0; i++) {
             if (func_150A6360(&D_800BE628[i], D_800D9C10 + i * 0x40, D_800D20FC[arg0].x,
                               D_800D20FC[arg0].y + 150, D_800D20FC[arg0].z, 150.0f, 150.0f,
-                              D_8009CC3C) != 0) {
+                              20000.0f) != 0) {
                 allowed = 0;
             }
         }

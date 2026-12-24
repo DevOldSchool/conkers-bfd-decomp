@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1B74A0.c
@@ -13,10 +14,10 @@ s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
 s32 func_15189FF0(void *arg0, void *arg1, void *arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6) {
     s32 result;
 
-    *(u8 *)((u8 *)arg1 + 0x58) = 0xB;
+    ((Game16DC80Inner *)arg1)->callbackSet = 0xB;
     result = func_151407D0(arg1, 0x80, arg0, arg3, arg4, arg5, arg6, -1, 0xFF, 1);
     if (result != 0) {
-        u8 *inner = (u8 *)result + 0x170;
+        FlareBeamEffect *inner = (FlareBeamEffect *)result + 1;
 
         func_10022EC0(inner, arg2, 0x20);
     } else {
@@ -28,18 +29,10 @@ typedef s32 (*Game18A094Callback)(void *, u8 *);
 void *func_15083E90(u8);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-typedef struct Game18A094Target {
-    /* 0x000 */ s32 unk_000;
-    /* 0x004 */ u8 unk_004[0x37];
-    /* 0x03B */ u8 id;
-    /* 0x03C */ u8 unk_03C[0x198];
-    /* 0x1D4 */ u8 *frames;
-} Game18A094Target;
-
 typedef struct Game18A094Inner {
     /* 0x00 */ f32 posA[3];
     /* 0x0C */ f32 posB[3];
-    /* 0x18 */ Game18A094Target *target;
+    /* 0x18 */ struct127 *target;
     /* 0x1C */ u8 frameIndex;
     /* 0x1D */ u8 id;
     /* 0x1E */ s8 callback;
@@ -64,7 +57,7 @@ s32 func_1518A094(Game18A094Actor *arg0) {
             return 0;
         }
     }
-    if (inner->target->unk_000 != 0 && inner->target->id == inner->id) {
+    if (inner->target->interaction_state != 0 && inner->target->unique_id == inner->id) {
         if (inner->callback != -1) {
             u8 value;
 
@@ -76,8 +69,8 @@ s32 func_1518A094(Game18A094Actor *arg0) {
                 return 0;
             }
         }
-        if (inner->target->frames != NULL) {
-            u8 *frame = inner->target->frames + (inner->frameIndex << 6);
+        if (inner->target->jointMatrices != NULL) {
+            u8 *frame = (u8 *)((f32 (*)[4][4])inner->target->jointMatrices)[inner->frameIndex];
 
             func_150A7960(frame, inner->posA[0], inner->posA[1], inner->posA[2],
                           &arg0->posA[0], &arg0->posA[1], &arg0->posA[2]);
@@ -135,28 +128,28 @@ s32 func_1518A214(void *arg0, s8 *arg1) {
     }
     return 1;
 }
-s32 func_1518A2E8(void *arg0, s8 *arg1) {
+s32 func_1518A2E8(Game18A094Actor *arg0, s8 *arg1) {
     s32 var_v0;
     u8 temp_t0;
 
     temp_t0 = 1;
     var_v0 = 1;
-    if (*(u8 *)(*(u8 **)((u8 *)arg0 + 0x188) + 0x6A) != 0) {
-        *(s32 *)((u8 *)arg0 + 0x58) = *(s32 *)((u8 *)arg0 + 0x58) & ~2;
+    if (((struct127 *)arg0->inner.target)->blinkControl[0] != 0) {
+        arg0->flags = arg0->flags & ~2;
         *arg1 = 0;
     } else {
         *arg1 = temp_t0;
     }
     return var_v0;
 }
-s32 func_1518A324(void *arg0, s8 *arg1) {
+s32 func_1518A324(Game18A094Actor *arg0, s8 *arg1) {
     s32 var_v0;
     s32 temp_t0;
 
     var_v0 = 1;
     temp_t0 = 1;
-    if (*(u8 *)(*(u8 **)((u8 *)arg0 + 0x188) + 0x6F) == 0) {
-        *(s32 *)((u8 *)arg0 + 0x58) = *(s32 *)((u8 *)arg0 + 0x58) & ~2;
+    if (((struct127 *)arg0->inner.target)->expression == 0) {
+        arg0->flags = arg0->flags & ~2;
         *arg1 = 0;
     } else {
         *arg1 = temp_t0;

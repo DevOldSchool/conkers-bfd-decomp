@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_12D630.c
@@ -17,7 +18,7 @@ void func_15100180(struct127 *arg0) {
     sp.sp1C = arg0->unique_id;
     func_151494E0(&sp, 0x48);
 }
-typedef struct {
+typedef struct Game12D630Actor {
     u8 pad0[0x3B];
     u8 field3B;
 } Game12D630Actor;
@@ -44,34 +45,40 @@ void func_151001B4(Game12D630Actor *arg0) {
     }
 }
 void func_15149514(s32, u8, s32, s32, s32);
-void func_15100230(void *arg0, void *arg1, u8 arg2) {
-    u8 *temp_a2;
+void func_15100230(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    EffectOwner *owner;
 
-    temp_a2 = (u8 *)arg0 + 0x28;
+    owner = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0x48) {
-        if (*(s32 *)temp_a2 == *(s32 *)arg1) {
+        if (arg1->subject.address == (s32)owner->actor) {
             goto hit;
         }
-        if (temp_a2[4] == ((u8 *)arg1)[4]) {
+        if (arg1->unk_04.key == owner->actorKey) {
         hit:
             func_1516972C(arg0);
         }
     } else {
-        func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) (temp_a2 + 4), (s32) arg0);
+        func_15149514((s32) arg1, arg2, (s32) &owner->actor, (s32) &owner->actorKey, (s32) arg0);
     }
 }
 
-void func_151002BC(TimedEffect *arg0) {
-    u8 *temp_v1;
-    u8 *temp_v0;
+typedef struct Game12D630Payload {
+    struct127 *actor;
+    u8 actorKey;            // the actor's unique_id
+    s16 timer;              // goes down while the actor has a camera
+} Game12D630Payload;
 
-    temp_v0 = (u8 *)(arg0 + 1);
-    temp_v1 = (void *)(*(void **)temp_v0);
-    if ((*(s32 *)((u8 *)temp_v1 + 0) == 0) || ((*(u8 *)((u8 *)temp_v1 + 4) == 0xFF)) || (*(u8 *)((u8 *)temp_v0 + 4) != *(u8 *)((u8 *)temp_v1 + 0x3B))) {
+void func_151002BC(TimedEffect *arg0) {
+    struct127 *temp_v1;
+    Game12D630Payload *temp_v0;
+
+    temp_v0 = (Game12D630Payload *)(arg0 + 1);
+    temp_v1 = temp_v0->actor;
+    if ((temp_v1->interaction_state == 0) || ((temp_v1->id == 0xFF)) || (temp_v1->unique_id != temp_v0->actorKey)) {
         arg0->timer = -1;
         return;
     }
-    if (*(s32 *)((u8 *)temp_v1 + 0x318) != 0) {
-        *(s16 *)((u8 *)temp_v0 + 6) = (s16) (*(s16 *)((u8 *)temp_v0 + 6) - D_800BE9E4);
+    if ((s32)temp_v1->camera != 0) {
+        temp_v0->timer = (s16) (temp_v0->timer - D_800BE9E4);
     }
 }

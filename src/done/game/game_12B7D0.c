@@ -72,17 +72,17 @@ void func_150FE49C(void *arg0, u8 arg1, s32 arg2,
     if (arg0 == 0) {
         return;
     }
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) != 0) {
+    if ((s32)((struct127 *)arg0)->jointMatrices != 0) {
         locals.source_ptr = &D_800A1FC8;
         locals.target_ptr = &D_800A1FD4;
         locals.input_ptr = &locals.input;
         locals.output_ptr = &locals.output;
         func_15145EA4((s32 *)&locals.source_ptr, (s32 *)&locals.input_ptr,
-                      *(s32 *)((u8 *)arg0 + 0x1D4) + (D_80088B94 << 6), 2);
+                      (s32)((struct127 *)arg0)->jointMatrices + (D_80088B94 << 6), 2);
     } else {
-        locals.input.x = *(f32 *)((u8 *)arg0 + 0x14);
-        locals.input.y = *(f32 *)((u8 *)arg0 + 0x18) + 70.0f;
-        locals.input.z = *(f32 *)((u8 *)arg0 + 0x1C);
+        locals.input.x = ((struct127 *)arg0)->x_position;
+        locals.input.y = ((struct127 *)arg0)->y_position + 70.0f;
+        locals.input.z = ((struct127 *)arg0)->z_position;
         locals.output = locals.input;
     }
     func_151D3E6C(arg0, &locals.input, &locals.output, 0x23);

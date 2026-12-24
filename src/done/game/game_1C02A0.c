@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1C02A0.c
@@ -32,23 +33,28 @@ void func_15143134(const f32 *, f32 *, s32);
 void func_15143794(s16, s16, f32, void *);
 f32 func_150ADA68(void);
 
+typedef struct Game1C02A0Payload {
+    EffectOwner owner;
+    f32 pending;            // particles to make
+} Game1C02A0Payload;
+
 void func_15192DF0(TimedEffect *arg0) {
-    u8 *data;
+    Game1C02A0Payload *data;
     Game1C02A0Particle packet;
     struct127 *owner;
     f32 factor;
-    void *spawned;
+    SpriteEffect *spawned;
     f32 offset[3];
     u32 random;
     s16 angle;
     s16 base;
 
-    data = (u8 *)(arg0 + 1);
-    *(f32 *)(data + 8) += (792.0f + func_150ADA68() * 1202.0f) * 0.001f * D_800BE9A4;
-    if (*(f32 *)(data + 8) > 1.0f) {
+    data = (Game1C02A0Payload *)(arg0 + 1);
+    data->pending += (792.0f + func_150ADA68() * 1202.0f) * 0.001f * D_800BE9A4;
+    if (data->pending > 1.0f) {
         owner = *(struct127 **)data;
         if (owner->jointMatrices == 0) {
-            while (*(f32 *)(data + 8) > 1.0f) {
+            while (data->pending > 1.0f) {
             }
         } else {
             base = (owner->facingAngle >> 8) + 0x40;
@@ -91,7 +97,7 @@ void func_15192DF0(TimedEffect *arg0) {
                 packet.duration = (func_150ADA20() % 11U) + 0x1E;
                 packet.color1[3] = (func_150ADA20() % 101U) + 0x64;
                 packet.size0 = packet.size1 = func_150ADA68() * 150.0f + 100.0f;
-                func_15143134(offset, packet.position, *(s32 *)(*(u8 **)data + 0x1D4) + 0x40);
+                func_15143134(offset, packet.position, (s32)((f32 (*)[4][4])data->owner.actor->jointMatrices)[1]);
                 random = func_150ADA20();
                 func_15143794(angle, (s16)((random % 28U) - 0x19),
                               func_150ADA68() * 3998.0f * 0.001f, packet.direction);
@@ -104,61 +110,61 @@ void func_15192DF0(TimedEffect *arg0) {
                 }
                 spawned = func_15130374(&packet, 1, 4, arg0->unk_0C, arg0->link.group);
                 if (spawned != NULL) {
-                    func_10022EC0((u8 *)spawned + 0xA8, &factor, 4);
+                    func_10022EC0(spawned + 1, &factor, 4);
                 }
-                *(f32 *)(data + 8) -= 1.0f;
-            } while (*(f32 *)(data + 8) > 1.0f);
+                data->pending -= 1.0f;
+            } while (data->pending > 1.0f);
         }
     }
 }
 
-void func_15193234(void *arg0, void *arg1, u8 arg2) {
+void func_15193234(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_t6;
-    u8 *temp_v0;
+    EffectOwner *temp_v0;
 
     temp_t6 = arg2;
-    temp_v0 = (u8 *)arg0 + 0x28;
+    temp_v0 = (EffectOwner *)(arg0 + 1);
     if (temp_t6 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)(temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_v0) {
-            u8 *dst = temp_v0;
+        if ((s32)temp_v0->actor == arg1->subject.address) {
+            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actorKey = arg1->unk_09;
+        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
+            EffectOwner *dst = temp_v0;
 
-            *(s32 *)dst = *(s32 *)arg1;
-            *(u8 *)(dst + 4) = *(u8 *)((u8 *)arg1 + 8);
+            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actorKey = arg1->unk_08;
         }
     } else if (temp_t6 == 0) {
-        s32 temp_v1 = *(s32 *)arg1;
+        s32 temp_v1 = arg1->subject.address;
 
-        if ((temp_v1 == *(s32 *)temp_v0) ||
-            (temp_v0[4] == *(u8 *)((u8 *)arg1 + 4))) {
-            func_1516972C((u8 *)arg0);
+        if ((temp_v1 == (s32)temp_v0->actor) ||
+            (arg1->unk_04.key == temp_v0->actorKey)) {
+            func_1516972C(arg0);
         }
     }
 }
-void func_151932E0(void *arg0, void *arg1, u8 arg2) {
+void func_151932E0(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_t6;
-    u8 *temp_v0;
+    EffectOwner *temp_v0;
 
     temp_t6 = arg2;
-    temp_v0 = (u8 *)arg0 + 0x28;
+    temp_v0 = (EffectOwner *)(arg0 + 1);
     if (temp_t6 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)(temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_v0) {
-            u8 *dst = temp_v0;
+        if ((s32)temp_v0->actor == arg1->subject.address) {
+            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actorKey = arg1->unk_09;
+        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
+            EffectOwner *dst = temp_v0;
 
-            *(s32 *)dst = *(s32 *)arg1;
-            *(u8 *)(dst + 4) = *(u8 *)((u8 *)arg1 + 8);
+            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actorKey = arg1->unk_08;
         }
     } else if (temp_t6 == 0) {
-        s32 temp_v1 = *(s32 *)arg1;
+        s32 temp_v1 = arg1->subject.address;
 
-        if ((temp_v1 == *(s32 *)temp_v0) ||
-            (temp_v0[4] == *(u8 *)((u8 *)arg1 + 4))) {
-            func_1516972C((u8 *)arg0);
+        if ((temp_v1 == (s32)temp_v0->actor) ||
+            (arg1->unk_04.key == temp_v0->actorKey)) {
+            func_1516972C(arg0);
         }
     }
 }

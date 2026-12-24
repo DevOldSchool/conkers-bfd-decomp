@@ -110,21 +110,31 @@ All fifty-five relocated words, the strings and the constants were compared with
 (`0.05f`), the step factor `func_151E0424` multiplies by `D_800BE9E4`
 (`lwc1` at `0x151E085C`); the compiler emits the tables and strings first, in
 source order, then every constant and jump table in function order. The object's
-`.rodata` is 1,300 bytes of payload (`0x514`); the compiled section is 1,312 bytes
-(`0x520`), and its 12 zero alignment bytes are not placed.
+`.rodata` is 1,312 bytes (`0x520`), all payload.
 
 The tables and strings are one block in ROM, `0x800AB570`..`0x800AB95F`, directly
 before the first jump table. Since 2026-12-24 the unit defines the tables and writes
 every string as a literal, so nothing in the block is reached through `extern`
 any more (before that, the strings `0x800AB8CC`..`0x800AB907` and the data words
-`0x800AB908`..`0x800AB95F` were). The object is not contiguous in ROM at one place:
-`func_151E4EE8` reads the three floats at `0x800ABA2C`..`0x800ABA37`, between two
-of the object's pieces, and the unit still reaches them through `extern`
-declarations. `scripts/split_game_rodata.py` therefore splits the object into the
-block, one range per jump table and one per literal group, and
-`config/game/us-rodata.ld` places each as informational data with `SUBALIGN(4)`,
-an exact size assertion and a base symbol; `config/data/us.json` records the
-twelve owners.
+`0x800AB908`..`0x800AB95F` were).
+
+`func_151E4EE8` reads the three floats at `0x800ABA2C`..`0x800ABA37`
+(`3F5EB852 358637BD 3C360B61`; `lwc1` at `0x151E4F5C`, `0x151E4F90` and `0x151E4FA4`),
+and no other reference function touches them. They stand between the last pool of
+`func_151E3344` and the table of `func_151E565C`, where the object puts the literals
+of a function between those two, in the function's order of use. Until 2026-12-24
+the unit reached them through `extern f32` declarations, and the object was split
+into twelve ranges around them. They are now the literals `0.87f`, `0.000001f` and
+`0.011111111f` of `func_151E4EE8` (`D_800DDDC8[0] > 0.87f`; the constant-first
+order `0.87f < D_800DDDC8[0]` gives the same code), the function's code is unchanged,
+and the three declarations, which nothing else used, are removed from
+`include/globals.h`. The compiled `.rodata` then equals ROM
+`0x800AB570`..`0x800ABA8F` as one piece (the 55 relocated table words resolved at
+the unit's code), so the unit left `scripts/split_game_rodata.py`:
+`config/game/us-rodata.ld` places the whole section at `0x800AB570` with a `0x520`
+size assertion and `config/data/us.json` records one owner. This was checked on
+the object alone (code and whole `.rodata` against the ROM); no link has run on
+this placement.
 
 | Object offset | Size | Runtime address | Contents |
 | --- | --- | --- | --- |
@@ -138,11 +148,11 @@ twelve owners.
 | `0x47C` | `0x18` | `0x800AB9EC` | `func_151E3344`, print table |
 | `0x494` | `0x18` | `0x800ABA04` | `func_151E3344`, step table |
 | `0x4AC` | `0x10` | `0x800ABA1C` | `func_151E3344`, `0.075f`, `-0.075f`, `3.1415f`, `0.1f` |
-| `0x4BC` | `0x2C` | `0x800ABA38` | `func_151E565C` table |
-| `0x4E8` | `0x2C` | `0x800ABA64` | `func_151E6C1C` ten constants, `func_151E7DC0` `0.8f` |
+| `0x4BC` | `0xC` | `0x800ABA2C` | `func_151E4EE8`, `0.87f`, `0.000001f`, `0.011111111f` |
+| `0x4C8` | `0x2C` | `0x800ABA38` | `func_151E565C` table |
+| `0x4F4` | `0x2C` | `0x800ABA64` | `func_151E6C1C` ten constants, `func_151E7DC0` `0.8f` |
 
-Every member of the unit is C. The ranges are also listed in the
-[sub-pool record](game_rodata_literal_sub_pools.md).
+Every member of the unit is C.
 
 ## Dispatch shape
 

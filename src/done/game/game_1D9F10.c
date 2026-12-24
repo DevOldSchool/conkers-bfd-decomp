@@ -24,7 +24,7 @@ typedef struct Game1D9F10Record {
     f32 field28;
 } Game1D9F10Record;
 
-s32 func_151ACB38(void *, s8 *);
+s32 func_151ACB38(struct127 *, s8 *);
 
 Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
     Game1D9F10Record *record;
@@ -36,23 +36,23 @@ Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
     if (record == 0) {
         return 0;
     }
-    if (func_151ACB38(arg0, (s8 *)record + 0x18) == 0) {
+    if (func_151ACB38(arg0, (s8 *)record->pad18) == 0) {
         func_1516979C((u8 *)record);
         return 0;
     }
-    *(void **)((u8 *)record + 0x1C) = arg0;
-    *(u8 *)((u8 *)record + 0x20) = *(u8 *)((u8 *)arg0 + 0x3B);
-    *(s32 *)((u8 *)record + 0x24) = ((s32)arg0 - (s32)D_800CC2D0) / 0x32C;
-    *(f32 *)((u8 *)record + 0x28) = arg1;
-    *(s32 *)((u8 *)record + 0x10) = 1;
-    *(s32 *)((u8 *)record + 0x14) = 0;
+    record->field1C = arg0;
+    record->field20 = ((struct127 *)arg0)->unique_id;
+    record->field24 = ((s32)arg0 - (s32)D_800CC2D0) / 0x32C;
+    record->field28 = arg1;
+    record->field10 = 1;
+    record->field14 = 0;
     return record;
 }
-s32 func_151ACB38(void *arg0, s8 *arg1) {
+s32 func_151ACB38(struct127 *arg0, s8 *arg1) {
     u8 result;
 
     result = 0;
-    if (*(u8 *)((u8 *)arg0 + 0x3B) == 1) {
+    if (arg0->unique_id == 1) {
         *(u8 *)arg1 = 1;
         result = 1;
     }
@@ -124,7 +124,7 @@ typedef struct {
     u8 frame;
 } Game1D9F10NestedState;
 
-typedef struct {
+typedef struct Game1D9F10Actor {
     u8 pad0[0x14];
     f32 x, y, z;
     u8 pad20[0x1C];
@@ -518,12 +518,12 @@ Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
     }
     return gdl;
 }
-typedef struct {
+typedef struct Game1D9F10Event {
     u8 pad0[0x1B];
     u8 type;
 } Game1D9F10Event;
 
-s32 func_151ACB38(void *, s8 *);
+s32 func_151ACB38(struct127 *, s8 *);
 void func_151AE0E4(void *, u8);
 void func_151AE264(void *);
 
@@ -532,7 +532,7 @@ void func_151AE06C(Game1D9F10Actor *arg0, Game1D9F10Event *arg1) {
     u8 type;
     s32 active_type;
 
-    if (func_151ACB38(arg0, &matched) != 0) {
+    if (func_151ACB38((struct127 *)arg0, &matched) != 0) {
         type = arg1->type;
         active_type = arg0->nested->active_type;
         if (active_type == 0) {
@@ -745,16 +745,16 @@ void *func_151AE590(u8 arg0) {
 }
 void func_151AE640(void *arg0, void *arg1, u8 arg2) {
     if (arg2 == 0) {
-        s32 id = *(s32 *)arg1;
+        s32 id = ((EffectEvent *)arg1)->subject.address;
 
-        if (id == *(s32 *)((u8 *)arg0 + 0x44)) {
-            *(s32 *)((u8 *)arg0 + 0x44) = 0;
+        if (id == (s32)((Game1D9F10Line *)arg0)->rider) {
+            ((Game1D9F10Line *)arg0)->rider = 0;
         }
     } else if (arg2 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)((u8 *)arg0 + 0x44)) {
-            *(s32 *)((u8 *)arg0 + 0x44) = *(s32 *)((u8 *)arg1 + 4);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)((u8 *)arg0 + 0x44)) {
-            *(s32 *)((u8 *)arg0 + 0x44) = *(s32 *)arg1;
+        if ((s32)((Game1D9F10Line *)arg0)->rider == ((EffectEvent *)arg1)->subject.address) {
+            ((Game1D9F10Line *)arg0)->rider = (Game1D9F10Actor *)((EffectEvent *)arg1)->unk_04.address;
+        } else if ((s32)((Game1D9F10Line *)arg0)->rider == ((EffectEvent *)arg1)->unk_04.address) {
+            ((Game1D9F10Line *)arg0)->rider = (Game1D9F10Actor *)((EffectEvent *)arg1)->subject.address;
         }
     }
 }

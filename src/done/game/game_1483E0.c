@@ -23,10 +23,10 @@ void func_1511AF30(PlacedObject *arg0) {
     u32 roll;
     f32 diff;
 
-    if (arg0->unk_7C.f != 75.0f * scale * D_800A3188) {
-        diff = 75.0f * scale * D_800A3188 - arg0->unk_7C.f;
+    if (arg0->unk_7C.f != 75.0f * scale * 0.01f) {
+        diff = 75.0f * scale * 0.01f - arg0->unk_7C.f;
         if (fabsf(diff) < 1.0f) {
-            arg0->unk_7C.f = 75.0f * scale * D_800A3188;
+            arg0->unk_7C.f = 75.0f * scale * 0.01f;
         } else {
             arg0->unk_7C.f += (diff < 0.0f) ? -1 : 1;
         }
@@ -34,10 +34,10 @@ void func_1511AF30(PlacedObject *arg0) {
     } else {
         roll = func_150ADA20() % 1000U;
         if ((s32)roll < 0x1F4) {
-            arg0->unk_84.f = (s32)roll * 5.0f * scale * D_800A318C * D_800A3190;
+            arg0->unk_84.f = (s32)roll * 5.0f * scale * 0.002f * 0.01f;
         }
         diff = arg0->unk_84.f - arg0->unk_80.f;
-        arg0->unk_80.f += diff * D_800A3194;
+        arg0->unk_80.f += diff * 0.4f;
     }
     arg0->angleX = arg0->unk_7C.f + arg0->unk_80.f;
 }
@@ -241,7 +241,7 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
     if (angle != desired || velocity != 0.0f) {
         restitution = arg0->restitution;
         if (restitution == 0.0f) {
-            restitution = D_800A31BC;
+            restitution = 0.45f;
         }
         acceleration = arg0->acceleration;
         if (acceleration == 0.0f) {
@@ -253,7 +253,7 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
         difference = func_15048A70(angle, desired);
         if (fabsf(difference) < fabsf(velocity)) {
             velocity = -velocity * restitution;
-            if (fabsf(velocity) < acceleration * D_800A31C0) {
+            if (fabsf(velocity) < acceleration * 0.05f) {
                 velocity = 0.0f;
                 angle = desired;
                 if (desired == 0.0f) {
@@ -263,9 +263,9 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
                 }
             }
         } else if (difference > 0.0f) {
-            velocity += (acceleration - velocity) * D_800A31C4;
+            velocity += (acceleration - velocity) * 0.01f;
         } else {
-            velocity -= (acceleration + velocity) * D_800A31C8;
+            velocity -= (acceleration + velocity) * 0.01f;
         }
         if (angle < 0.0f) {
             angle += 360.0f;
@@ -439,11 +439,11 @@ void func_1511BB04(Game1483E0State *arg0, f32 arg1, f32 arg2,
     }
 
     coords = arg0->coords;
-    s_offset = arg1 - ((f32)arg0->x + D_800A31D0);
-    t_offset = arg2 - ((f32)arg0->z + D_800A31D4);
+    s_offset = arg1 - ((f32)arg0->x + 3128.0f);
+    t_offset = arg2 - ((f32)arg0->z + -2341.0f);
     s_offset = -s_offset;
-    s_offset *= D_800A31D8;
-    t_offset *= D_800A31DC;
+    s_offset *= 4.3f;
+    t_offset *= 4.3f;
     s_offset -= 1024.0f;
     t_offset -= 1024.0f;
     s_scale = 1.0f;
@@ -481,7 +481,7 @@ void func_1511BDF4(Game1483E0State *arg0) {
 f32 func_150484A0(f32, f32);                        /* extern */
 
 void func_1511BE5C(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 4) = (f32) (func_150484A0((f32) *(s16 *)((u8 *)arg0 + 0x10) - D_800DBFF0->position.x, (f32) *(s16 *)((u8 *)arg0 + 0x14) - D_800DBFF0->position.z) * D_800A31E0);
+    *(f32 *)((u8 *)arg0 + 4) = (f32) (func_150484A0((f32) *(s16 *)((u8 *)arg0 + 0x10) - D_800DBFF0->position.x, (f32) *(s16 *)((u8 *)arg0 + 0x14) - D_800DBFF0->position.z) * 57.295776f);
 }
 
 typedef struct Game1483E0Lift {
@@ -546,7 +546,7 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
         timer = arg0->state >> 16;
         actor = NULL;
         pos[0] = arg0->x;
-        pos[1] = arg0->y + D_800A31E4;
+        pos[1] = arg0->y + -729.0f;
         pos[2] = arg0->z;
         if (mode != 3 && mode != 1) {
             for (i = 0; i < D_8008FD8C; i++) {
@@ -654,7 +654,7 @@ void func_1511BEBC(Game1483E0Lift *arg0) {
                     count++;
                 }
                 mode = 1;
-                speed += D_800A31E8;
+                speed += 1.3f;
                 arg0->y = arg0->y + speed;
                 if (arg0->y >= target) {
                     arg0->y = target;
@@ -690,8 +690,8 @@ void func_1511C548(PlacedObject *arg0) {
         cosY = func_15047D60(arg0->unk_84.f) * 16.0f;
         arg0->angleX = sinX * 16.0f;
         arg0->angleZ = cosY;
-        arg0->unk_80.f = arg0->unk_80.f + D_800A31EC * D_800BE9A4;
-        arg0->unk_84.f = arg0->unk_84.f + D_800A31F0 * D_800BE9A4;
+        arg0->unk_80.f = arg0->unk_80.f + 0.073f * D_800BE9A4;
+        arg0->unk_84.f = arg0->unk_84.f + 0.065f * D_800BE9A4;
         arg0->unk_80.f = func_15144B68(arg0->unk_80.f);
         arg0->unk_84.f = func_15144B68(arg0->unk_84.f);
     }
@@ -814,7 +814,7 @@ void func_1511C638(void *arg0) {
 }
 
 void func_1511CB2C(s32 arg0, f32 *arg1) {
-    *arg1 = D_800A31F4;
+    *arg1 = 22000.0f;
 }
 typedef struct Game1483E0Vertex {
     s16 x, y, z, flag, s, t;
@@ -1225,7 +1225,7 @@ void func_1511D9E4(Game1483E0Mesh *arg0) {
     }
     hi = arg0->flags >> 24;
     mid = arg0->flags >> 16;
-    delta = (f32)(s16)(arg0->flags & 0xFFFF) * D_800A3208;
+    delta = (f32)(s16)(arg0->flags & 0xFFFF) * 0.01;
     arg0->phase += delta * D_800BE9E4;
     func_15094AB8(arg0->buffers[D_800BE9C0], coords, arg0->count, arg0->phase, hi, mid);
 }
@@ -1243,7 +1243,7 @@ void func_1511DBC4(PlacedObject *arg0) {
         state->unk0 = 0.0f;
         state->unk4 = 0.0f;
         state->unk8 = 0.0f;
-        state->unkC = D_800A3210;
+        state->unkC = 0.025f;
     } else {
         state = arg0->unk_7C.p;
     }
@@ -1252,7 +1252,7 @@ void func_1511DBC4(PlacedObject *arg0) {
         arg0->angleZ = 0.0f;
     } else if (mode == 3) {
         arg0->angleZ = 90.0f;
-        arg0->angleZ += func_15047C00(state->unk0 * D_800A3214) * 0.5f;
+        arg0->angleZ += func_15047C00(state->unk0 * 0.017453292f) * 0.5f;
         state->unk0 += 3.0f * D_800BE9E4;
     } else if (mode == 2) {
         if (arg0->angleZ == 0.0f) {

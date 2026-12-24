@@ -103,3 +103,9 @@ moves to 0x800AAE8C and grows to 0x1C, and the last range is renamed by its new 
 (0x10 pool, 0x24 pool, 0xCC table, 0x1C pool, 0x18 pool and 0xC zero alignment bytes).
 Linker sections, base symbols, exact payload assertions, the split layout and
 `config/data/us.json` section names follow. No text or reference assembly changes.
+
+Since 2026-12-24 the unit's remaining 13 extern floats are literals of their functions and its layout has five
+ranges: the tables at `0x800AAC30` and `0x800AAC80`, literals at `0x800AAC38`-`0x800AAC7F` (object offset 0x144),
+this switch table at object offset 0x18C (still `0x800AADBC`), and literals at `0x800AAE88`-`0x800AAEDB` (object
+offset 0x258). Offsets and section names given above are those of the earlier layouts
+([placements](game_rodata_literal_sub_pools.md#placements)).

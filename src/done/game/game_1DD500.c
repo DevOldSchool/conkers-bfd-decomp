@@ -25,13 +25,13 @@ s32 func_151B0050(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     position[1] = arg3;
     position[2] = arg4;
     random_speed = func_150ADA68();
-    func_15143794(arg9, arg8, (random_speed * D_800AA28C) + D_800AA290, velocity);
+    func_15143794(arg9, arg8, (random_speed * 5.3f) + 4.4f, velocity);
     random_float0 = func_150ADA68();
     random_int0 = func_150ADA20();
     random_int1 = func_150ADA20();
     random_float1 = func_150ADA68();
     random_int2 = func_150ADA20();
-    func_151DA6F8(position, velocity, (random_float0 * 0) + D_800AA294, (s16) ((random_int0 % 20U) + 0x1F), (random_int1 % 101U) + 0x9B, (random_float1 * D_800AA298) + D_800AA29C, (random_int2 & 1) + 3, 1, 1.0f, 1.0f, 0, 0, 0, 0x10, 0xF, 0, arg14, 1);
+    func_151DA6F8(position, velocity, (random_float0 * 0) + 0.68f, (s16) ((random_int0 % 20U) + 0x1F), (random_int1 % 101U) + 0x9B, (random_float1 * 2.33f) + 6.7f, (random_int2 & 1) + 3, 1, 1.0f, 1.0f, 0, 0, 0, 0x10, 0xF, 0, arg14, 1);
     return 1;
 }
 typedef struct Game1DD500Impact {
@@ -66,6 +66,11 @@ s32 func_15134070(void *);
 void func_15143134(const f32 *, f32 *, s32);
 void func_15153F18(s16 *, void *, s32, u8, s32);
 
+/* The point of func_151B01B8's effect in the space of its joint.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+static const f32 D_800AA120[3] = { 0.0f, -12.0f, 96.0f };
+
 /*
  * The optional arg1 actor supplies the effect profile; arg0 supplies the
  * position/transform. Model bytes 83/165 or an absent arg1 select profile 4
@@ -85,11 +90,11 @@ void func_151B01B8(void *arg0, void *arg1) {
         if (effectProfileIndex != 0x63) {
             if (D_800A3FD8[effectProfileIndex].variant != 2) {
                 shade = ((s32) *(u16 *)((u8 *)arg0 + 0x7A) >> 8) + 0x40;
-                func_15143134(&D_800AA120, &packet.position[0], *(s32 *)((u8 *)arg0 + 0x1D4) + 0x180);
+                func_15143134(D_800AA120, &packet.position[0], *(s32 *)((u8 *)arg0 + 0x1D4) + 0x180);
                 packet.field2C = 0xA;
                 packet.field2E = 0x14;
                 packet.field00 = shade - 0x68;
-                packet.field14 = D_800AA2A0;
+                packet.field14 = 7.22f;
                 packet.field02 = 0xD0;
                 packet.field04 = -0x1B;
                 packet.field06 = 0x36;
@@ -99,11 +104,11 @@ void func_151B01B8(void *arg0, void *arg1) {
                 packet.field36 = 0x28;
                 packet.field38 = 0x9B;
                 packet.field3A = 0x64;
-                packet.field18 = D_800AA2A4;
-                packet.field1C = D_800AA2A8;
-                packet.field20 = D_800AA2AC;
+                packet.field18 = 3.04f;
+                packet.field1C = 0.81000006f;
+                packet.field20 = 0.40500003f;
                 packet.field24 = 6.0f;
-                packet.field28 = D_800AA2B0;
+                packet.field28 = 13.900001f;
                 packet.field40 = 0.5f;
                 if (D_800A3FD8[effectProfileIndex].variant == 1) {
                     packet.field3C = 1;
@@ -152,7 +157,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 arg2) {
     packet.position[0] = arg0->position.x;
     packet.position[1] = arg0->position.y;
     packet.position[2] = arg0->position.z;
-    packet.field14 = D_800AA2B4;
+    packet.field14 = 5.08f;
     packet.field2C = 0xA;
     packet.field02 = 0xFF;
     packet.field04 = -0x3F;
@@ -169,11 +174,11 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 arg2) {
     packet.field44 = 0x10;
     packet.field46 = 0xF;
     packet.field48 = 0;
-    packet.field18 = D_800AA2B8;
-    packet.field1C = D_800AA2BC;
-    packet.field20 = D_800AA2C0;
+    packet.field18 = 3.02f;
+    packet.field1C = 0.80700004f;
+    packet.field20 = 0.70100003f;
     packet.field24 = 18.0f;
-    packet.field28 = D_800AA2C4;
+    packet.field28 = 11.8f;
     packet.field40 = 0.5f;
     func_15153F18(&packet.field00, &packet.position[0], (s32)&hit, 0xFF, 1);
     count = func_150ADA20() % 6U + 0xC;
@@ -181,7 +186,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 arg2) {
     probe.unk1C = 0;
     probe.unk1D = 0;
     probe.unk20 = 0;
-    probe.height = D_800AA2C8;
+    probe.height = -10000.0f;
     top.y = arg0->position.y + 100.0f;
     if (count != 0) {
         for (;;) {
@@ -201,7 +206,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 arg2) {
             if (func_150ADA20() & 1) {
                 func_151D9B8C(0, func_150ADA68() * 4.5f + 15.0f, func_150ADA68() * 100 + 155, probe.geometry, &pos.x, 0x64, 0, 1, 0, arg1, arg2);
             } else {
-                func_151DAB58(0, func_150ADA68() * D_800AA2CC + D_800AA2D0, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, arg2);
+                func_151DAB58(0, func_150ADA68() * 5.9f + 6.1f, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, arg2);
             }
             count--;
             if (count == 0) {
@@ -216,7 +221,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 arg2) {
     baseProbe.unk1D = 0;
     baseProbe.unk1C = 0;
     baseProbe.unk18 = 0;
-    baseProbe.height = D_800AA2D4;
+    baseProbe.height = -10000.0f;
     {
         Vec3f baseTop;
 
@@ -231,7 +236,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 arg2) {
             return;
         }
         base.y += 10.0f;
-        func_15136698((func_150ADA68() * 40.0f + 120.0f) * D_800AA2D8, (func_150ADA68() * 123.0f + 123.0f) * D_800AA2DC, func_150ADA20() % 101U + 0x9B, func_150ADA20() % 101U + 0x64, func_150ADA20() % 56U + 0x46, (s32)baseProbe.geometry, &base, 0, 1, arg1, arg2);
+        func_15136698((func_150ADA68() * 40.0f + 120.0f) * 0.001f, (func_150ADA68() * 123.0f + 123.0f) * 0.00001f, func_150ADA20() % 101U + 0x9B, func_150ADA20() % 101U + 0x64, func_150ADA20() % 56U + 0x46, (s32)baseProbe.geometry, &base, 0, 1, arg1, arg2);
     }
 }
 void *func_10022EC0(void *, const void *, u32);
@@ -357,10 +362,9 @@ void *func_151B09BC(Game1DD500Owner *arg0, u8 *arg1, s16 arg2, u8 arg3, s32 arg4
     return result;
 }
 typedef struct Game1DD500Mount {
-    u8 joint;
-    u8 pad1[3];
-    Vec3f offset;
-} Game1DD500Mount;
+    /* 0x00 */ u8 joint;
+    /* 0x04 */ Vec3f offset;
+} Game1DD500Mount; /* size 0x10 */
 
 typedef struct Game1DD500SparkPacket {
     u8 kind;
@@ -383,8 +387,36 @@ typedef struct Game1DD500SparkPacket {
 
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void func_151B1918(u8 *arg0);
-extern Game1DD500Mount D_800AA12C[];
-extern Game1DD500Mount D_800AA1DC[];
+
+/* Joint and joint-space point of the eleven nodes of func_151B0B88's list. */
+static const Game1DD500Mount D_800AA12C[11] = {
+    { 5, { 0.0f, -10.0f, 159.0f } },
+    { 5, { 34.0f, -8.0f, 145.0f } },
+    { 5, { -34.0f, -8.0f, 145.0f } },
+    { 5, { -52.0f, 10.0f, 104.0f } },
+    { 5, { 52.0f, 10.0f, 104.0f } },
+    { 5, { 52.0f, 34.0f, 38.0f } },
+    { 5, { -52.0f, 34.0f, 38.0f } },
+    { 6, { 20.0f, -46.0f, 131.0f } },
+    { 6, { -20.0f, -46.0f, 131.0f } },
+    { 6, { -46.0f, -26.0f, 84.0f } },
+    { 6, { 46.0f, -26.0f, 84.0f } },
+};
+
+/* The same for an owner of kind 0x36. */
+static const Game1DD500Mount D_800AA1DC[11] = {
+    { 4, { 0.0f, -32.0f, 195.0f } },
+    { 4, { 40.0f, -25.0f, 154.0f } },
+    { 4, { 69.0f, 8.0f, 86.0f } },
+    { 4, { 79.0f, 29.0f, 62.0f } },
+    { 4, { -79.0f, 29.0f, 62.0f } },
+    { 4, { -69.0f, 8.0f, 86.0f } },
+    { 4, { -40.0f, -25.0f, 154.0f } },
+    { 5, { 0.0f, -47.0f, 101.0f } },
+    { 5, { -40.0f, -42.0f, 69.0f } },
+    { 5, { 40.0f, -42.0f, 69.0f } },
+    { 5, { -72.0f, 10.0f, 3.0f } },
+};
 
 void func_151B0B88(u8 *arg0) {
     Game1DD500Packet *list = (Game1DD500Packet *)(arg0 + 0x28);
@@ -444,7 +476,7 @@ void func_151B0B88(u8 *arg0) {
                 }
             }
             if (count != 0) {
-                list->time += func_150ADA68() * D_800AA2E0 * D_800AA2E4 * D_800BE9A4;
+                list->time += func_150ADA68() * 307.0f * 0.001f * D_800BE9A4;
                 if (list->time > 1.0f) {
                     Game1DD500SparkPacket packet;
                     Game1DD500SparkMotion motion;
@@ -491,7 +523,7 @@ void func_151B0B88(u8 *arg0) {
                         packet.field44 = func_150ADA20() % 101 + 0x9B;
                         motion.field12 = func_150ADA20() % 5 + 4;
                         motion.field13 = func_150ADA20() % 5 + 4;
-                        motion.fieldC = (func_150ADA68() * 506.0f + D_800AA2E8) * D_800AA2EC;
+                        motion.fieldC = (func_150ADA68() * 506.0f + -703.0f) * 0.001f;
                         func_15143134(&D_800AA12C[index].offset, &packet.position, (D_800AA12C[index].joint << 6) + list->owner->transform);
                         packet.direction = packet.position;
                         result = func_1513D524(&packet, 0x11, 0, 0, 0x10, ((func_150ADA20() % 1) ? 1 : 0) | 2, 0x28, arg0[0xC], arg0[1]);

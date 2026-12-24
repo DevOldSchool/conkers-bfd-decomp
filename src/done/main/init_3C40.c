@@ -200,7 +200,7 @@ void func_80004074(void *arg0) {
         merged = 0;
         mask = func_80024880(1);
         neighbor = (AllocatorFreeBlock *)cursor->header.prev;
-        ((u8 *)&cursor->header.taggedSize)[0] = 0;
+        *(u8 *)&cursor->header.taggedSize = 0;
         if ((neighbor != 0) && ((neighbor->header.taggedSize >> 24) == 0)) {
             neighbor->header.next = cursor->header.next;
             neighbor->header.taggedSize += cursor->header.taggedSize + 0xC;

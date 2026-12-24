@@ -16,11 +16,11 @@ void func_150F20F0(s32 arg0) {
     s32 sp4C;
     s32 sp48;
     s32 sp44;
-    u8 *temp_v0;
+    struct127 *temp_v0;
 
-    temp_v0 = (u8 *)&D_800CC2D0[arg0];
-    temp_fv1 = *(f32 *)(temp_v0 + 0x14);
-    temp_fv0 = *(f32 *)(temp_v0 + 0x1C);
+    temp_v0 = &D_800CC2D0[arg0];
+    temp_fv1 = temp_v0->x_position;
+    temp_fv0 = temp_v0->z_position;
     temp_fv1 *= temp_fv1;
     temp_fv0 *= temp_fv0;
     temp_fv1 = temp_fv1 * temp_fv1 + temp_fv0 * temp_fv0;

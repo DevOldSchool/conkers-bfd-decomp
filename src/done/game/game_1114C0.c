@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1114C0.c
@@ -8,20 +9,30 @@
  */
 
 f32 func_150484A0(f32, f32);
-void func_1505D1C4(f32, f32, s32, s32, s32, u16, s32, s32);
+void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
+
+typedef struct Game1114C0Payload {
+    u8 unk_00[0x30];
+    Vec3f position;
+    u8 unk_3C[0x24];
+    f32 unk_60;
+    f32 unk_64;
+    u8 unk_68[0x3C];
+    s32 unk_A4;
+} Game1114C0Payload;
 
 void func_150E4010(void *arg0) {
-    u8 *temp_v0;
+    Game1114C0Payload *temp_v0;
 
-    temp_v0 = (u8 *)arg0 + 0x110;
-    if (*(s32 *)((u8 *)arg0 + 0x1B4) != 0) {
-        func_1505D1C4(*(f32 *)(temp_v0 + 0x30),
-                      *(f32 *)(temp_v0 + 0x34),
-                      *(s32 *)(temp_v0 + 0x38),
-                      *(s32 *)(temp_v0 + 0xA4) | 0x60000,
+    temp_v0 = (Game1114C0Payload *)((BeamEffect *)arg0 + 1);
+    if (((Game1114C0Payload *)((BeamEffect *)arg0 + 1))->unk_A4 != 0) {
+        func_1505D1C4(temp_v0->position.x,
+                      temp_v0->position.y,
+                      temp_v0->position.z,
+                      temp_v0->unk_A4 | 0x60000,
                       -1,
-                      (((u32)(func_150484A0(*(f32 *)(temp_v0 + 0x60),
-                                            *(f32 *)(temp_v0 + 0x64)) *
+                      (((u32)(func_150484A0(temp_v0->unk_60,
+                                            temp_v0->unk_64) *
                                10430.378f) &
                         0xFFFF) -
                        0x4000) |
@@ -35,8 +46,8 @@ void func_150E411C(void *arg0) {
     func_151C3B0C(arg0, 0.35200003f, 0.70100003f, 0.56600004f, 0.22800002f, 0xFF, 0xFF, 0xFF);
 }
 
-s32 func_150E4174(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x2C) = (f32) ((*(f32 *)((u8 *)arg0 + 0x4C) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x2C));
-    *(f32 *)((u8 *)arg0 + 0x30) = (f32) ((*(f32 *)((u8 *)arg0 + 0x54) * D_800BE9A4) + *(f32 *)((u8 *)arg0 + 0x30));
+s32 func_150E4174(BeamEffect *arg0) {
+    arg0->width = (arg0->width + (arg0->unk_4C.x * D_800BE9A4));
+    arg0->height = (arg0->height + (arg0->unk_4C.z * D_800BE9A4));
     return 1;
 }

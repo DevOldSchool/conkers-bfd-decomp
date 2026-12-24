@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_39750.c
@@ -239,7 +240,7 @@ void func_1500C8D0(struct178 *arg0, f32 arg1) {
         extra.scaleZ = 1.0f;
         inv = 0.000015259022f;
         do {
-            void *result;
+            SpriteEffect *result;
             f32 y;
 
             {
@@ -287,7 +288,7 @@ void func_1500C8D0(struct178 *arg0, f32 arg1) {
             packet.surface = func_1510FD20((s32)packet.position.x, (s32)packet.position.z);
             result = func_15130280(&packet, 2, NULL, 0x1C, 0xFF, 1);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0xA8, &extra, 0x1C);
+                func_10022EC0(result + 1, &extra, 0x1C);
             }
             count -= 1.0f;
         } while (count > 1.0f);
@@ -568,7 +569,7 @@ void func_1500DE88(struct178 *arg0, f32 arg1) {
         extra.scaleZ = 1.0f;
         packet.byte1D = 0x6C;
         do {
-            void *result;
+            SpriteEffect *result;
 
             {
                 f32 above;
@@ -609,7 +610,7 @@ void func_1500DE88(struct178 *arg0, f32 arg1) {
             packet.surface = func_1510FD20((s32)packet.position.x, (s32)packet.position.z);
             result = func_15130280(&packet, 2, NULL, 0x1C, 0xFF, 1);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0xA8, &extra, 0x1C);
+                func_10022EC0(result + 1, &extra, 0x1C);
             }
             count -= 1.0f;
         } while (count > 1.0f);

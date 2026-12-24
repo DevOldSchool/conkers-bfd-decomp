@@ -1,24 +1,25 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_108AE0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-s32 func_150DB630(void *arg0) {
+s32 func_150DB630(BeamEffect *arg0) {
     f32 value;
-    f32 **source;
+    Game108320Payload *source;
 
-    source = (f32 **)((u8 *)arg0 + 0x120);
-    if (**(f32 **)((u8 *)arg0 + 0x120) > 255.0f) {
-        *(u8 *)((u8 *)arg0 + 0x5C) = 0xFF;
+    source = (Game108320Payload *)(arg0 + 1);
+    if (*((Game108320Payload *)(arg0 + 1))->alpha > 255.0f) {
+        arg0->alpha = 0xFF;
     } else {
-        value = **source;
+        value = *source->alpha;
         if (value < 0.0f) {
-            *(u8 *)((u8 *)arg0 + 0x5C) = 0;
+            arg0->alpha = 0;
         } else {
-            *(u8 *)((u8 *)arg0 + 0x5C) = (u32)value;
+            arg0->alpha = (u32)value;
         }
     }
     return 1;
@@ -29,15 +30,11 @@ typedef struct Game108AE0Vertex {
     u8 attributes[8];
 } Game108AE0Vertex;
 
-typedef struct Game108AE0Values {
-    f32 *data[4];
-} Game108AE0Values;
-
 typedef struct Game108AE0Owner {
     u8 pad0[0xC0];
     Game108AE0Vertex template[4];
     u8 *buffers[4];
-    Game108AE0Values values;
+    Game108320Payload values;
 } Game108AE0Owner;
 
 void *func_10022EC0(void *, const void *, u32);
@@ -51,7 +48,7 @@ void *func_150DB714(Game108AE0Owner *owner, s16 bufferIndex) {
     f32 sine;
     f32 offsetX;
     f32 offsetZ;
-    Game108AE0Values *values;
+    Game108320Payload *values;
     u8 fresh;
 
     func_151D5D60(owner->buffers, bufferIndex, 0x40, &vertices, &fresh);
@@ -64,27 +61,27 @@ void *func_150DB714(Game108AE0Owner *owner, s16 bufferIndex) {
     } else {
         return 0;
     }
-    angle = (s32)(*(owner->values.data[1]) * 0.7111111f);
-    values = (Game108AE0Values *)((u8 *)owner + 0x110);
+    angle = (s32)(*(owner->values.yaw) * 0.7111111f);
+    values = &owner->values;
     sine = func_151423D8((u8)angle);
     cosine = func_151423D8((u8)(angle - 0x40));
-    offsetX = *values->data[2] * sine;
-    offsetZ = -*values->data[2] * cosine;
-    ((Game108AE0Vertex *)vertices)[0].x = (s32)(values->data[0][0] + offsetX);
-    ((Game108AE0Vertex *)vertices)[0].y = (s32)(values->data[0][1] + *values->data[3]);
-    ((Game108AE0Vertex *)vertices)[0].z = (s32)(values->data[0][2] + offsetZ);
+    offsetX = *values->halfWidth * sine;
+    offsetZ = -*values->halfWidth * cosine;
+    ((Game108AE0Vertex *)vertices)[0].x = (s32)(values->position->x + offsetX);
+    ((Game108AE0Vertex *)vertices)[0].y = (s32)(values->position->y + *values->halfHeight);
+    ((Game108AE0Vertex *)vertices)[0].z = (s32)(values->position->z + offsetZ);
     ((Game108AE0Vertex *)vertices)[0].flag = 0;
-    ((Game108AE0Vertex *)vertices)[1].x = (s32)(values->data[0][0] + offsetX);
-    ((Game108AE0Vertex *)vertices)[1].y = (s32)(values->data[0][1] - *values->data[3]);
-    ((Game108AE0Vertex *)vertices)[1].z = (s32)(values->data[0][2] + offsetZ);
+    ((Game108AE0Vertex *)vertices)[1].x = (s32)(values->position->x + offsetX);
+    ((Game108AE0Vertex *)vertices)[1].y = (s32)(values->position->y - *values->halfHeight);
+    ((Game108AE0Vertex *)vertices)[1].z = (s32)(values->position->z + offsetZ);
     ((Game108AE0Vertex *)vertices)[1].flag = 0;
-    ((Game108AE0Vertex *)vertices)[2].x = (s32)(values->data[0][0] - offsetX);
-    ((Game108AE0Vertex *)vertices)[2].y = (s32)(values->data[0][1] - *values->data[3]);
-    ((Game108AE0Vertex *)vertices)[2].z = (s32)(values->data[0][2] - offsetZ);
+    ((Game108AE0Vertex *)vertices)[2].x = (s32)(values->position->x - offsetX);
+    ((Game108AE0Vertex *)vertices)[2].y = (s32)(values->position->y - *values->halfHeight);
+    ((Game108AE0Vertex *)vertices)[2].z = (s32)(values->position->z - offsetZ);
     ((Game108AE0Vertex *)vertices)[2].flag = 0;
-    ((Game108AE0Vertex *)vertices)[3].x = (s32)(values->data[0][0] - offsetX);
-    ((Game108AE0Vertex *)vertices)[3].y = (s32)(values->data[0][1] + *values->data[3]);
-    ((Game108AE0Vertex *)vertices)[3].z = (s32)(values->data[0][2] - offsetZ);
+    ((Game108AE0Vertex *)vertices)[3].x = (s32)(values->position->x - offsetX);
+    ((Game108AE0Vertex *)vertices)[3].y = (s32)(values->position->y + *values->halfHeight);
+    ((Game108AE0Vertex *)vertices)[3].z = (s32)(values->position->z - offsetZ);
     ((Game108AE0Vertex *)vertices)[3].flag = 0;
     return result;
 }

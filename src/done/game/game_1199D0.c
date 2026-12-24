@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1199D0.c
@@ -24,22 +25,22 @@ typedef struct Game1199D0Spawner {
     f32 accumulator;
 } Game1199D0Spawner;
 
-void func_150EC520(u8 *arg0) {
+void func_150EC520(TimedEffect *arg0) {
     Game1199D0Spawner *state;
     Game1199D0Point point;
     f32 upper;
 
-    if (func_151464B8(*(s16 **)(arg0 + 0x30)) == 0) {
-        state = (Game1199D0Spawner *)(arg0 + 0x28);
+    if (func_151464B8(((Game1199D0Spawner *)(arg0 + 1))->owner) == 0) {
+        state = (Game1199D0Spawner *)(arg0 + 1);
         state->accumulator += (9.04e-08f + func_150ADA68() * 9.87e-08f) * state->rate * D_800BE9A4;
         if (state->accumulator > 1.0f) {
             point.w = 0.0f;
             do {
-                void *spawned;
+                TimedEffect *spawned;
                 func_151432BC(state->shape, &point.x, &point.z, &upper, &point.y);
-                spawned = func_15149130(func_150ADA20() % 131U + 0x50, -1, 0x5A, -1, 1, 0, 0x10, arg0[0xC], arg0[1]);
+                spawned = func_15149130(func_150ADA20() % 131U + 0x50, -1, 0x5A, -1, 1, 0, 0x10, arg0->unk_0C, arg0->link.group);
                 if (spawned != NULL) {
-                    func_10022EC0((u8 *)spawned + 0x28, &point, 0x10);
+                    func_10022EC0(spawned + 1, &point, 0x10);
                 }
                 state->accumulator -= 1.0f;
             } while (state->accumulator > 1.0f);
@@ -114,7 +115,7 @@ void func_150EC6B0(TimedEffect *arg0) {
         packet.field4C = 0.0f;
         packet.field50 = 0.0f;
         do {
-            void *result;
+            SpriteEffect *result;
             extension.field2 = func_150ADA20() % 5U + 4;
             extension.field3 = func_150ADA20() % 5U + 4;
             extension.x = func_150ADA68() * 11.0f;
@@ -127,7 +128,7 @@ void func_150EC6B0(TimedEffect *arg0) {
             packet.scaleX = packet.scaleY = func_150ADA68() * 80.0f + 92.0f;
             result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0xA8, &extension, 0x10);
+                func_10022EC0(result + 1, &extension, 0x10);
             }
             state->counter -= 1.0f;
         } while (state->counter > 1.0f);
@@ -149,7 +150,7 @@ typedef struct Game1199D0SpawnParams {
 void func_150ECA68(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3,
                    u8 arg4, u8 arg5, s16 arg6, u8 arg7, s32 arg8) {
     Game1199D0SpawnParams params;
-    s32 result;
+    TimedEffect *result;
 
     params.actor = arg0;
     params.field_4 = arg0->unique_id;
@@ -158,10 +159,10 @@ void func_150ECA68(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3,
     params.field_7 = arg3;
     params.field_8 = arg4;
     params.field_9 = arg5;
-    result = func_15149130((arg6 == -1) ? 0x12C : arg6, -1, 0x5D, -1,
+    result = (TimedEffect *)func_15149130((arg6 == -1) ? 0x12C : arg6, -1, 0x5D, -1,
                            (arg6 == -1) ? 0 : 1, 0x45, 0xC, arg7, arg8);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &params, 0xC);
+        func_10022EC0(result + 1, &params, 0xC);
     }
 }
 void func_150ECB4C(s32 arg0, s32 arg1, u8 arg2) {

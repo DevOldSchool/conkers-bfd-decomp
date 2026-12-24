@@ -826,53 +826,6 @@ void func_151193F4(PlacedObject *arg0) {
         arg0->state |= 3;
     }
 }
-void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
-    s8 *cmd;
-    u32 word;
-    u32 base;
-    s32 found;
-    u32 i;
-    u32 bits;
-    s16 *v;
-    s32 z, x;
-
-    cmd = *(s8 **)((u8 *)arg0 + 0x1C);
-    while (cmd[0] != -0x21) {
-        switch (cmd[0]) {
-        case 1:
-            base = (*(u32 *)(cmd + 4) & 0xFFFFFF) >> 4;
-            break;
-        case 5:
-            word = *(u32 *)(cmd + 4);
-            found = 0;
-            for (bits = word, i = 0; i < 3; i++) {
-                v = (s16 *)(*(u8 **)((u8 *)arg0 + 0x28) + ((bits & 0xFF) / 10 + base) * 0x10);
-                if (v[0] == ((s16 *)arg1)[0] && v[1] == ((s16 *)arg1)[1] && v[2] == ((s16 *)arg1)[2]) {
-                    found = 1;
-                    ((u16 *)v)[3] = arg3;
-                } else {
-                    bits >>= 8;
-                }
-            }
-            if (found) {
-                for (bits = word, i = 0; i != 3; i++) {
-                    v = (s16 *)(*(u8 **)((u8 *)arg0 + 0x28) + ((bits & 0xFF) / 10 + base) * 0x10);
-                    if (((u16 *)v)[3] == 0) {
-                        x = v[0];
-                        z = v[2];
-                        if (arg2 < z * z + x * x) {
-                            ((u16 *)v)[3] = arg3;
-                            func_151194D4(arg0, v, arg2, arg3);
-                        }
-                    }
-                    bits >>= 8;
-                }
-            }
-            break;
-        }
-        cmd += 8;
-    }
-}
 typedef struct {
     s16 x, y, z;
     u16 group;
@@ -885,7 +838,8 @@ typedef struct Game144C70VertexState {
     u8 pad8[8];
     s16 x, y, z;
     u16 count;
-    u8 pad18[8];
+    u8 pad18[4];
+    Gfx *commands;
     Game144C70Vertex *outputs[2];
     Game144C70Vertex *vertices;
     f32 scaleX, scaleY, scaleZ;
@@ -897,6 +851,53 @@ typedef struct Game144C70VertexState {
     s32 active;
 } Game144C70VertexState;
 
+void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
+    Gfx *cmd;
+    u32 word;
+    u32 base;
+    s32 found;
+    u32 i;
+    u32 bits;
+    Game144C70Vertex *v;
+    s32 z, x;
+
+    cmd = ((Game144C70VertexState *)arg0)->commands;
+    while (*(s8 *)cmd != -0x21) {
+        switch (*(s8 *)cmd) {
+        case 1:
+            base = (cmd->words.w1 & 0xFFFFFF) >> 4;
+            break;
+        case 5:
+            word = cmd->words.w1;
+            found = 0;
+            for (bits = word, i = 0; i < 3; i++) {
+                v = &((Game144C70VertexState *)arg0)->vertices[(bits & 0xFF) / 10 + base];
+                if (((Game144C70Vertex *)arg1)->x == v->x && ((Game144C70Vertex *)arg1)->y == v->y && ((Game144C70Vertex *)arg1)->z == v->z) {
+                    found = 1;
+                    v->group = arg3;
+                } else {
+                    bits >>= 8;
+                }
+            }
+            if (found) {
+                for (bits = word, i = 0; i != 3; i++) {
+                    v = &((Game144C70VertexState *)arg0)->vertices[(bits & 0xFF) / 10 + base];
+                    if (v->group == 0) {
+                        x = v->x;
+                        z = v->z;
+                        if (arg2 < z * z + x * x) {
+                            v->group = arg3;
+                            func_151194D4(arg0, v, arg2, arg3);
+                        }
+                    }
+                    bits >>= 8;
+                }
+            }
+            break;
+        }
+        cmd++;
+    }
+}
 void func_151194D4(void *, void *, s32, s32);
 f32 func_150484A0(f32, f32);
 

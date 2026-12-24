@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_3D2E0.c
@@ -37,7 +38,7 @@ void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void func_1500FFCC(void) {
     f32 first;
-    u8 *object;
+    TimedEffect *object;
 
     func_15195AA8(D_800B0E00[0], D_80090298[17], 1, -1, 0, 0, 0, -4);
     func_15195AA8(D_800B0E04, D_80090298[17], 1, -1, 0, 1, 0, -4);
@@ -46,7 +47,7 @@ void func_1500FFCC(void) {
     first = 0.0f;
     object = func_151491F4(0x12C, -1, 0x12, 0, 0xE, 4, 0xFF, 0);
     if (object != 0) {
-        func_10022EC0(object + 0x28, &first, 4);
+        func_10022EC0(object + 1, &first, 4);
     }
     {
         f32 second[2];
@@ -55,7 +56,7 @@ void func_1500FFCC(void) {
         second[1] = 0.0f;
         D_80088870 = (s32)func_15149130(0x12C, -1, 0x17, -1, 0, 0x14, 8, 0xFF, 1);
         if (D_80088870 != 0) {
-            func_10022EC0((u8 *)D_80088870 + 0x28, second, 8);
+            func_10022EC0((TimedEffect *)D_80088870 + 1, second, 8);
         }
     }
 }

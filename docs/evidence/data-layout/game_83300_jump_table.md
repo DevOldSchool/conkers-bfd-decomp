@@ -47,3 +47,7 @@ are `.rodata.83300_15c`, `_164`, `_1bc` and `_1c0` at unchanged addresses, and
 `config/data/us.json` records the owner. See
 [literal sub-pools](game_rodata_literal_sub_pools.md). No reference assembly, compiler flag
 or verifier change is involved.
+
+Since 2026-12-24 the words before the table are literals of their functions and the unit has one whole `.rodata`
+placement at `0x80099420` (0x278 bytes); the table is object offset 0x120 and still stands at `0x80099540`. The
+split ranges named above no longer exist ([record](game_83300_float_constants.md#whole-placement-2026-12-24)).

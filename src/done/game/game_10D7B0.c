@@ -10,6 +10,12 @@
 
 void *func_1513BAE8(void);
 
+/* Two points that func_150E06D8 hands to func_15102B38 (the first also to func_15145EA4), a row for each index.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_800A0F70[2] = { { 17.0f, 0.0f, 90.0f }, { -17.0f, 0.0f, 90.0f } };
+const Vec3f D_800A0F88[2] = { { 17.0f, 0.0f, 150.0f }, { -17.0f, 0.0f, 150.0f } };
+
 void func_150E0300(void) {
     if (D_80088980 == 0) {
         func_1515F170(6, 0);
@@ -48,8 +54,8 @@ void func_150E0348(struct127 *arg0, u8 arg1, s32 arg2) {
     packet.sp43 = 0xB;
     packet.sp44 = -1;
     packet.sp45 = 0;
-    packet.sp38 = D_800A0FB4;
-    packet.sp3C = D_800A0FB8;
+    packet.sp38 = 10.900001f;
+    packet.sp3C = 0.23121f;
     func_1513418C(&packet, 0, arg1, arg2);
 }
 /* Call context: func_150ADA20: unique active declaration in the allowed source */
@@ -99,16 +105,18 @@ void func_150E05F8(PlacedObject *arg0) {
     f32 temp_fv0;
     f32 temp_fv1;
     s32 var_v0;
+    f32 fadeEnd = 3850.0f;
+
     temp_fv1 = D_800DBFF0->position.z - (f32)arg0->z;
     temp_fa0 = D_800DBFF0->position.x - (f32)arg0->x;
     temp_fa1 = D_800DBFF0->position.y - (f32)arg0->y;
     temp_fv0 = sqrtf((temp_fv1 * temp_fv1) + ((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1)));
     if (temp_fv0 <= 2570.0f) {
         var_v0 = 0xFF;
-    } else if (temp_fv0 >= D_800A0FD4) {
+    } else if (temp_fv0 >= fadeEnd) {
         var_v0 = 0;
     } else {
-        var_v0 = 255 - (temp_fv0 - 2570.0f) * (1 / (D_800A0FD4 - 2570.0f)) * 255.0f;
+        var_v0 = 255 - (temp_fv0 - 2570.0f) * (1 / (fadeEnd - 2570.0f)) * 255.0f;
     }
     arg0->alpha = var_v0;
 }
@@ -129,15 +137,15 @@ void func_150E06D8(void *arg0, u8 arg1, u8 arg2, s32 arg3) {
     }
     // RULE-EXCEPTION: interchangeable, the reference loads arg1 and multiplies it by 12 again for the call (0x150E07BC); with
     // the same spelling of the address here and there the product is kept in between (score 2401)
-    source = (s32 *)(D_800A0F70 + arg1 * sizeof(Vec3f));
+    source = (s32 *)((u8 *)D_800A0F70 + arg1 * sizeof(Vec3f));
     target = position;
     func_15145EA4((s32 *)&source, (s32 *)&target,
                   *(s32 *)((u8 *)arg0 + 0x1D4) + (D_80088988 << 6), 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
     func_15102B38((s32)arg0, D_80088988,
-                   (s32)&((Vec3f *)D_800A0F70)[arg1],
-                   (s32)&((Vec3f *)D_800A0F88)[arg1],
+                   (s32)(D_800A0F70 + arg1),
+                   (s32)(D_800A0F88 + arg1),
                    dimensions, (func_150ADA20() % 3U) + 4,
                    (func_150ADA20() % 156U) + 0x64,
                    RAND_RANGE(400.0f, 300.0f),

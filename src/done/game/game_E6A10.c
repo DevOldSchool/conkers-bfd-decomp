@@ -12,15 +12,15 @@ s32 func_150B9560(BeamEffect *arg0) {
     f32 scale;
 
     if (arg0->timer < 0x50) {
-        *p += D_8009FDD4 * D_800BE9A4;
+        *p += 0.3f * D_800BE9A4;
         arg0->position.y -= *p;
     }
     if (arg0->timer >= 0x73) {
-        scale = D_8009FDD8;
+        scale = 1.35f;
         arg0->width *= scale;
         arg0->height *= scale;
     } else if (arg0->timer < 0x41) {
-        arg0->height += D_8009FDDC;
+        arg0->height += 1.2f;
     }
     return 1;
 }
@@ -139,9 +139,6 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
     f32 z;
     f32 y;
     f32 x;
-    f32 sine;
-    f32 cosine;
-    Vec3f probe;
 
     if (D_80088730 == NULL || D_80088730->interaction_state == 0 || D_80088730->unique_id != 1) {
         D_80088730 = func_15083E90(1);
@@ -152,12 +149,10 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
         z = D_80088730->z_position;
         distance = (arg0->origin.x - x) * (arg0->origin.x - x) + (arg0->origin.y - y) * (arg0->origin.y - y) +
                    (arg0->origin.z - z) * (arg0->origin.z - z);
-        if (distance < arg0->radius * arg0->radius + D_8009FDE0) {
+        if (distance < arg0->radius * arg0->radius + 2500.0f) {
             if (D_80088730->xz_velocity > 15.0f && (func_150ADA20() & 1)) {
-                // RULE-EXCEPTION: block-scope externs, these declarations open a -g3 block here; declared at file scope
-                // 0x150B9870 is `beqz` with `li t2,25` in its delay slot, not `beqzl` with `addiu a0,sp,116` (630)
-                extern f32 D_8009FDE4;
-                extern f32 D_8009FDE8;
+                f32 sine;
+                f32 cosine;
 
                 sine = func_151423D8(D_80088730->moveAngle >> 8);
                 cosine = func_151423D8((D_80088730->moveAngle >> 8) + 0x40);
@@ -166,60 +161,63 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                 arg0->field73 = 1;
                 arg0->field75 = 1;
                 arg0->field78 = 0;
-                arg0->velocity.x = D_80088730->xz_velocity * sine * D_8009FDE4;
+                arg0->velocity.x = D_80088730->xz_velocity * sine * 1.3f;
                 arg0->velocity.y = func_150ADA68() * 15.0f + 10.0f;
-                arg0->velocity.z = D_80088730->xz_velocity * cosine * D_8009FDE8;
+                arg0->velocity.z = D_80088730->xz_velocity * cosine * 1.3f;
                 arg0->field64 = 0x12C;
                 arg0->flags |= 0x80;
                 arg0->position.x = 0.0f;
                 arg0->position.y = 0.0f;
                 arg0->position.z = 0.0f;
                 return 1;
-            }
-            probe.x = arg0->origin.x;
-            probe.y = arg0->origin.y + 100.0f;
-            probe.z = arg0->origin.z;
-            if (func_15046C80(&probe.x, 0, arg0->origin.y - 2000.0f, &arg0->floorY) != 0) {
-                probe.y = arg0->floorY;
-                {
-                GameE6A10Descriptor descriptor;
-                GameE6A10Particle *object;
-                f32 rate;
+            } else {
+                Vec3f probe;
 
-                descriptor.field54 = 0x19;
-                descriptor.field56 = 0xA;
-                descriptor.kind = 4;
-                descriptor.field01 = 0;
-                descriptor.mode = 0x3B02;
-                descriptor.lifetime = (func_150ADA20() % 31U) + 0x28;
-                descriptor.field08 = 0;
-                descriptor.field0C = 0;
-                descriptor.color[0] = 0xFF;
-                descriptor.color[1] = 0xFF;
-                descriptor.color[2] = 0xFF;
-                descriptor.color[3] = 0xFF;
-                descriptor.scale14 = descriptor.scale18 = (func_150ADA68() * 25.0f + 25.0f) * D_8009FDEC;
-                descriptor.position = probe;
-                descriptor.flags = 0x0C5C0001;
-                descriptor.field44 = 0xFF;
-                descriptor.field45 = 0xFF;
-                descriptor.field46 = 0;
-                descriptor.field47 = 7;
-                descriptor.velocity.x = 0.0f;
-                descriptor.velocity.y = 0.0f;
-                descriptor.velocity.z = 0.0f;
-                descriptor.acceleration.x = 0.0f;
-                descriptor.acceleration.y = 0.0f;
-                descriptor.acceleration.z = 0.0f;
-                rate = (func_150ADA68() * 80.0f + 50.0f) * D_8009FDF0;
-                descriptor.field50 = arg0->field128;
-                object = func_1513D594((s32)&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
-                                       (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1), func_150ADA20() & 0xFF,
-                                       500.0f, 500.0f, 0, (s32)arg0->field114, arg0->field14C,
-                                       arg0->field168, 0, 8, arg0->field0C, arg0->field01);
-                if (object != NULL) {
-                    func_10022EC0(object->field128, &rate, 8);
-                }
+                probe.x = arg0->origin.x;
+                probe.y = arg0->origin.y + 100.0f;
+                probe.z = arg0->origin.z;
+                if (func_15046C80(&probe.x, 0, arg0->origin.y - 2000.0f, &arg0->floorY) != 0) {
+                    probe.y = arg0->floorY;
+                    {
+                    GameE6A10Descriptor descriptor;
+                    GameE6A10Particle *object;
+                    f32 rate;
+
+                    descriptor.field54 = 0x19;
+                    descriptor.field56 = 0xA;
+                    descriptor.kind = 4;
+                    descriptor.field01 = 0;
+                    descriptor.mode = 0x3B02;
+                    descriptor.lifetime = (func_150ADA20() % 31U) + 0x28;
+                    descriptor.field08 = 0;
+                    descriptor.field0C = 0;
+                    descriptor.color[0] = 0xFF;
+                    descriptor.color[1] = 0xFF;
+                    descriptor.color[2] = 0xFF;
+                    descriptor.color[3] = 0xFF;
+                    descriptor.scale14 = descriptor.scale18 = (func_150ADA68() * 25.0f + 25.0f) * 0.001f;
+                    descriptor.position = probe;
+                    descriptor.flags = 0x0C5C0001;
+                    descriptor.field44 = 0xFF;
+                    descriptor.field45 = 0xFF;
+                    descriptor.field46 = 0;
+                    descriptor.field47 = 7;
+                    descriptor.velocity.x = 0.0f;
+                    descriptor.velocity.y = 0.0f;
+                    descriptor.velocity.z = 0.0f;
+                    descriptor.acceleration.x = 0.0f;
+                    descriptor.acceleration.y = 0.0f;
+                    descriptor.acceleration.z = 0.0f;
+                    rate = (func_150ADA68() * 80.0f + 50.0f) * 0.00001f;
+                    descriptor.field50 = arg0->field128;
+                    object = func_1513D594((s32)&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
+                                           (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1), func_150ADA20() & 0xFF,
+                                           500.0f, 500.0f, 0, (s32)arg0->field114, arg0->field14C,
+                                           arg0->field168, 0, 8, arg0->field0C, arg0->field01);
+                    if (object != NULL) {
+                        func_10022EC0(object->field128, &rate, 8);
+                    }
+                    }
                 }
             }
             {
@@ -227,7 +225,7 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
 
                 burst.position = arg0->origin;
                 burst.sizeBase = 3.0f;
-                burst.sizeRange = D_8009FDF4;
+                burst.sizeRange = 3.1000001f;
                 burst.countBase = 6;
                 burst.countRange = 6;
                 burst.yawRange = 0xFF;
@@ -250,8 +248,8 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                 burst.blue = 0;
                 burst.alphaBase = 0x9A;
                 burst.alphaRange = 0x65;
-                burst.growthBase = D_8009FDF8;
-                burst.growthRange = D_8009FDFC;
+                burst.growthBase = 0.70500004f;
+                burst.growthRange = 0.31f;
                 burst.speedBase = 5.0f;
                 burst.speedRange = 7.0f;
                 burst.field58 = arg0->field14C;

@@ -288,11 +288,11 @@ s32 func_15080D20(s32 arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4, s32 arg5) 
     }
     return 0;
 }
-s32 func_1508108C(void *arg0) {
+s32 func_1508108C(struct127 *arg0) {
     s32 index;
 
     for (index = 0; index < 0x17; index++) {
-        if (*(u8 *)((u8 *)arg0 + 4) == D_8009BD30[index].model) {
+        if (arg0->id == D_8009BD30[index].model) {
             return index;
         }
     }
@@ -324,7 +324,7 @@ s32 func_1508114C(GameAE1D0Actor *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec
     if (arg0->transform == 0) {
         return -1;
     }
-    index = func_1508108C(arg0);
+    index = func_1508108C((struct127 *)arg0);
     if (index == -1) {
         return -1;
     }
@@ -378,7 +378,7 @@ s32 func_1508114C(GameAE1D0Actor *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec
     return 1;
 }
 s32 func_15080D20(s32, void *, s32, f32, f32, s32);
-s32 func_1508108C(void *);
+s32 func_1508108C(struct127 *);
 
 s32 func_15081574(s32 arg0, f32 arg1, f32 arg2, void **arg3, s32 arg4, s32 arg5) {
     struct127 *var_s0;

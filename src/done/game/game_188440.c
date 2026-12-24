@@ -39,12 +39,12 @@ void func_1515AF90(s16 arg0) {
 
         valid = 1;
         base = &D_800DBFF0[arg0].position;
-        offset = D_800DBFF0[arg0].viewYaw * D_800A6420;
+        offset = D_800DBFF0[arg0].viewYaw * 0.7111111f;
         {
             u32 roll = func_150ADA20();
 
             angle = (roll % 41U) + offset - 0x14;
-            radius = func_150ADA68() * D_800A6424 + 107.0f;
+            radius = func_150ADA68() * 1903.0f + 107.0f;
             cosine = func_151423D8(angle);
             sine = func_151423D8(angle - 0x40);
             packet.position.x = base->x - radius * sine;
@@ -55,9 +55,9 @@ void func_1515AF90(s16 arg0) {
         hit.flags = 0;
         hit.active = 0;
         hit.field20 = 0;
-        query.y = D_800A6428;
+        query.y = 19500.0f;
         query.z = packet.position.z;
-        hit.height = D_800A642C;
+        hit.height = -10000.0f;
         if (func_1504697C(&query, 0, base->y, &hit) != 0) {
             packet.ground = hit.height;
         } else {
@@ -69,7 +69,7 @@ void func_1515AF90(s16 arg0) {
             lowerHit.active = 0;
             lowerHit.flags = 0;
             lowerHit.object = 0;
-            lowerHit.height = D_800A6430;
+            lowerHit.height = -10000.0f;
             lowerQuery.x = packet.position.x;
             lowerQuery.y = base->y;
             lowerQuery.z = packet.position.z;
@@ -79,8 +79,8 @@ void func_1515AF90(s16 arg0) {
                 packet.position.y = lowerHeight;
             }
         }
-        func_150ADA68();
-        packet.scale = 195.0f * D_800A6434;
+        // The reference calls func_150ADA68 and drops its result (0x1515B17C), then multiplies 195.0f by the 0.001f word at run time (0x1515B19C). Written as a random value with a range of zero, in the form of func_1515B674's values; a local that holds the scale after a bare call gives the same code.
+        packet.scale = (func_150ADA68() * 0.0f + 195.0f) * 0.001f;
         packet.zero = 0.0f;
         if (valid) {
             angle = (func_150ADA20() % 61U) + 5;

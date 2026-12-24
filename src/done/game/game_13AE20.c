@@ -5,49 +5,14 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_13AE20.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_type4b_framebuffer_groups.md
  */
 
-void *func_1510D970(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 *result;
-    s32 size;
-    s32 i;
-
-    size = 0x128;
-    if (arg3 & 1) {
-        size = 0x13A;
-    }
-    result = func_15167A68(0x4B, 0, size, 1, 0xFF, 1);
-    if (result != 0) {
-        for (i = 0; i < 2; i++) {
-            *(s16 *)(result + i * 0x40 + 0x96) = 0;
-            *(s16 *)(result + i * 0x40 + 0x98) = 0x800;
-            *(s16 *)(result + i * 0x40 + 0x9A) = 0;
-            *(s16 *)(result + i * 0x40 + 0xA6) = 0;
-            *(s16 *)(result + i * 0x40 + 0xA8) = 0;
-            *(s16 *)(result + i * 0x40 + 0xAA) = 0;
-            *(s16 *)(result + i * 0x40 + 0xB6) = 0;
-            *(s16 *)(result + i * 0x40 + 0xB8) = 0;
-            *(s16 *)(result + i * 0x40 + 0xBA) = 0x800;
-            *(s16 *)(result + i * 0x40 + 0xC6) = 0;
-            *(s16 *)(result + i * 0x40 + 0xC8) = 0x800;
-            *(s16 *)(result + i * 0x40 + 0xCA) = 0x800;
-        }
-        result[0x120] = arg0;
-        *(s32 *)(result + 0x110) = arg1;
-        result[0x121] = arg2;
-        result[0x124] = arg4;
-        if (arg3 & 1) {
-            for (i = 0; i < 9; i++) {
-                ((s16 *)(result + 0x128))[i] = 0x7FFF;
-            }
-        }
-    }
-    return result;
-}
+/* Type 0x4B; without the ground triangle it has 0x128 bytes. */
 typedef struct Game13AE20RenderState {
     u8 unk_0[0x10];
     Mtx matrices[2];
@@ -62,6 +27,43 @@ typedef struct Game13AE20RenderState {
     s16 floorData[3][3];
 } Game13AE20RenderState;
 
+void *func_1510D970(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 *result;
+    s32 size;
+    s32 i;
+
+    size = 0x128;
+    if (arg3 & 1) {
+        size = 0x13A;
+    }
+    result = func_15167A68(0x4B, 0, size, 1, 0xFF, 1);
+    if (result != 0) {
+        for (i = 0; i < 2; i++) {
+            ((Game13AE20RenderState *)result)->vtx[i][0].v.flag = 0;
+            ((Game13AE20RenderState *)result)->vtx[i][0].v.tc[0] = 0x800;
+            ((Game13AE20RenderState *)result)->vtx[i][0].v.tc[1] = 0;
+            ((Game13AE20RenderState *)result)->vtx[i][1].v.flag = 0;
+            ((Game13AE20RenderState *)result)->vtx[i][1].v.tc[0] = 0;
+            ((Game13AE20RenderState *)result)->vtx[i][1].v.tc[1] = 0;
+            ((Game13AE20RenderState *)result)->vtx[i][2].v.flag = 0;
+            ((Game13AE20RenderState *)result)->vtx[i][2].v.tc[0] = 0;
+            ((Game13AE20RenderState *)result)->vtx[i][2].v.tc[1] = 0x800;
+            ((Game13AE20RenderState *)result)->vtx[i][3].v.flag = 0;
+            ((Game13AE20RenderState *)result)->vtx[i][3].v.tc[0] = 0x800;
+            ((Game13AE20RenderState *)result)->vtx[i][3].v.tc[1] = 0x800;
+        }
+        ((Game13AE20RenderState *)result)->mode = arg0;
+        ((Game13AE20RenderState *)result)->source = (u8 *)arg1;
+        ((Game13AE20RenderState *)result)->texture = arg2;
+        ((Game13AE20RenderState *)result)->flags = arg4;
+        if (arg3 & 1) {
+            for (i = 0; i < 9; i++) {
+                ((Game13AE20RenderState *)result)->floorData[0][i] = 0x7FFF;
+            }
+        }
+    }
+    return result;
+}
 typedef struct Game13AE20Actor {
     u8 unk_0[4];
     u8 kind;

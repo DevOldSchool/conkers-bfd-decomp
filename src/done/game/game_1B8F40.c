@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1B8F40.c
@@ -15,7 +16,8 @@ typedef struct Game1B8F40Node {
 } Game1B8F40Node;
 
 typedef struct Game1B8F40Effect {
-    u8 pad0[0x2C];
+    u8 pad0[0x10];
+    u8 field10[0x1C];
     s32 field2C;
     s32 field30;
 } Game1B8F40Effect;
@@ -91,7 +93,7 @@ Game1B8F40Effect *func_1518BA90(struct127 *arg0, u8 arg1, s32 arg2) {
     return func_1518BCD0(&spawn, arg1, arg2);
 }
 
-void func_1518BBF4(void *arg0) {
+void func_1518BBF4(struct127 *arg0) {
     EffectLink *(*block)[104];
     EffectLink *(*end)[104];
 
@@ -108,7 +110,7 @@ void func_1518BBF4(void *arg0) {
                 do {
                     *link = node->link.next;
                     node->owner = arg0;
-                    if ((arg0 != 0) || (((u8 *)arg0)[0x3B] == ((u8 *)node)[0x28])) {
+                    if ((arg0 != 0) || (node->type == arg0->unique_id)) {
                         func_1516972C((u8 *)node);
                     }
                     link = &D_800DD198[D_800DD190];
@@ -128,7 +130,7 @@ Game1B8F40Effect *func_1518BCD0(void *arg0, u8 arg1, s32 arg2) {
     if (temp_v0 == 0) {
         return 0;
     }
-    func_10022EC0((u8 *)temp_v0 + 0x10, arg0, 0x1C);
+    func_10022EC0(temp_v0->field10, arg0, 0x1C);
     temp_v0->field2C = func_150ADA20() & 0x1F;
     temp_v0->field30 = func_150ADA20() & 0x1F;
     return temp_v0;

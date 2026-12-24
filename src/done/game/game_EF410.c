@@ -1,11 +1,18 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_EF410.c
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
+
+typedef struct GameEF410Spawned {
+    BeamEffect beam;
+    u8 unk_110[0x50];
+    f32 unk_160;
+} GameEF410Spawned;
 
 typedef struct GameC2290Packet {
     f32 floats[9];
@@ -366,7 +373,7 @@ void func_150C2804(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 arg5) {
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 
 void func_150C2898(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   f32 arg5, void *arg6) {
+                   f32 arg5, BloodTrailEffect *arg6) {
     f32 sp6C[3];
     f32 sp60[3];
     f32 temp_fv1;
@@ -389,8 +396,8 @@ void func_150C2898(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     func_151D9014(sp6C, sp60, 6, (sp4C * D_800A028C) + D_800A0290,
                    (sp50 & 0xF) + 0x19, (sp54 % 101U) + 0x9B,
                    (random_float * 119.0f) + 129.0f, 0, 1.0f, 1.0f,
-                   1, 0, 1, 0, *(u8 *)((u8 *)arg6 + 0xC),
-                   *(u8 *)((u8 *)arg6 + 1));
+                   1, 0, 1, 0, arg6->unk_0C,
+                   arg6->link.group);
 }
 typedef struct GameEF410Particle {
     f32 position[3];
@@ -480,11 +487,6 @@ Vec3f *func_15144B34(s32);
 f32 func_15144C8C(f32, f32);
 void *func_10022EC0(void *, const void *, u32);
 void func_1514373C(f32, f32, f32 *, f32 *);
-typedef struct GameEF410Spawned {
-    u8 unk_0[0x160];
-    f32 unk_160;
-} GameEF410Spawned;
-
 void func_150C2C00(GameEF410Emitter *arg0) {
     f32 *timer;
     Vec3f *vector;
@@ -571,14 +573,14 @@ s32 func_150C308C(void *arg0) {
     f32 x;
     f32 z;
     f32 magnitude;
-    u8 *vector;
+    f32 *vector;
 
     flag = 0;
-    if (*(s16 *)((u8 *)arg0 + 0x1C) >= 6) {
+    if (((BeamEffect *)arg0)->timer >= 6) {
         sp1F = 0;
-        vector = (u8 *)func_15144B34(D_80082FA4);
-        x = *(f32 *)vector;
-        tmp1 = *(f32 *)(vector + 8);
+        vector = (f32 *)func_15144B34(D_80082FA4);
+        x = vector[0];
+        tmp1 = vector[2];
         z = (magnitude = tmp1);
         tmp1 = x;
         magnitude = tmp1 * tmp1 + magnitude * z;
@@ -586,17 +588,17 @@ s32 func_150C308C(void *arg0) {
             flag = 1;
         } else {
             flag = sp1F;
-            magnitude = *(f32 *)vector;
+            magnitude = vector[0];
             if (D_800A0314 <
                 func_15144C8C(func_150484A0(magnitude,
-                                           *(f32 *)(vector + 8)),
-                              *(f32 *)((u8 *)arg0 + 0x160))) {
+                                           vector[2]),
+                              ((GameEF410Spawned *)arg0)->unk_160)) {
                 flag = 1;
             }
         }
     }
     if (flag != 0) {
-        *(s16 *)((u8 *)arg0 + 0x1C) = 5;
+        ((BeamEffect *)arg0)->timer = 5;
     }
     return 1;
 }

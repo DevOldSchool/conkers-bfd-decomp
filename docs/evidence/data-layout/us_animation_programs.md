@@ -77,7 +77,7 @@ Every function below is guarded by SHA-1 in one of the three families.
   record only while its time is below `900.0`, calls `D_800863FC[id]` only for
   a nonzero id, and stops at the first record whose time exceeds the requested
   time. The stored terminator is time `999.0` with zero id and parameter.
-- `func_1507BC14` (`0x1507BC14`, `src/done/game/game_A28B0.c:2383`) is the behavior
+- `func_1507BC14` (`0x1507BC14`, `src/done/game/game_A28B0.c:2391`) is the behavior
   interpreter: a byte `>= 0xF7` is a one-byte marker (`command++`); any other
   byte is an opcode followed by four parameter bytes, dispatched through
   `D_80086730`, then `command += 5`. `func_15075400` (`0x15075400`, `:31`)

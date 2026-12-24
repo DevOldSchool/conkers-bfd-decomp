@@ -3011,12 +3011,12 @@ void func_151E4EE8(void) {
 
     D_8008FDD0 = 1.0f - (f32)(u32)D_800E0B96 / 255.0f;
     if (D_8008FD74 == 0xFF) {
-        if (D_800ABA2C < D_800DDDC8[0]) {
+        if (D_800DDDC8[0] > 0.87f) {
             D_800E0B96 += D_800BE9E4;
             if (D_800E0B96 < 0x55) {
-                D_800DDDD8[0] = D_800ABA30;
+                D_800DDDD8[0] = 0.000001f;
             } else {
-                D_800DDDD8[0] = D_800ABA34;
+                D_800DDDD8[0] = 0.011111111f;
             }
         }
         if (D_800DDDC8[0] < 1.0f) {

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_3DB80.c
@@ -22,7 +23,7 @@ f32 func_15144598(struct178 *);
 s32 func_150106D0(struct178 *arg0) {
     Game3DB80Payload payload;
     s32 temp_v0;
-    void *temp_v0_2;
+    TimedEffect *temp_v0_2;
 
     payload.object = arg0;
     payload.field4 = func_15144598(arg0);
@@ -35,7 +36,7 @@ s32 func_150106D0(struct178 *arg0) {
     }
     temp_v0_2 = func_15149130(0x12C, -1, 0x59, -1, 0, 0, 0x10, 0xFF, 0);
     if (temp_v0_2 != 0) {
-        func_10022EC0((u8 *)temp_v0_2 + 0x28, &payload, sizeof(payload));
+        func_10022EC0(temp_v0_2 + 1, &payload, sizeof(payload));
     }
     return 1;
 }

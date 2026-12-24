@@ -292,3 +292,7 @@ earlier pools, so the object's rodata grows to 0x400 bytes and `scripts/split_ga
 assertion and a `config/data/us.json` owner. The literals `0x80099F2C..0x80099F4C` between the earlier pool and the
 first table stay extern reads of matched members. `./conker game-build` reports both sections' linked payload equal to
 the US ROM.
+
+Since 2026-12-24 the float words between the ranges described above are literals of their functions and the
+unit's layout has fifteen ranges; the object offsets and section names on this page are those of the layouts at the
+time each paragraph was written. Current offsets: [placements](game_rodata_literal_sub_pools.md#placements).

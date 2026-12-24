@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_97AA0.c
@@ -115,9 +116,9 @@ void func_1506A864(void *arg0, s32 arg1) {
     LightEffect *result;
     Game97AA0Spawn spawn;
 
-    spawn.position[0] = (s32)*(f32 *)((u8 *)arg0 + 0x14);
-    spawn.position[1] = (s32)(*(f32 *)((u8 *)arg0 + 0x18) + 50.0f);
-    spawn.position[2] = (s32)*(f32 *)((u8 *)arg0 + 0x1C);
+    spawn.position[0] = (s32)((struct127 *)arg0)->x_position;
+    spawn.position[1] = (s32)(((struct127 *)arg0)->y_position + 50.0f);
+    spawn.position[2] = (s32)((struct127 *)arg0)->z_position;
     spawn.values[0] = 0.0f;
     spawn.values[2] = 0.0f;
     spawn.descriptor.flags = 2;
@@ -152,23 +153,16 @@ void func_1506AA08(void *arg0, s32 arg1) {
     func_151B6320(arg0, 0xFF, 1);
 }
 void *func_10022EC0(void *, const void *, u32);
-typedef struct Game97AA0Packet {
-    void *arg0;
-    u8 byte;
-    u8 pad[3];
-    s32 values[2];
-} Game97AA0Packet;
-
 void func_1506AA48(void *arg0, void *arg1) {
     typedef struct { s32 words[2]; } Copy2;
-    void *temp_v0;
+    TimedEffect *temp_v0;
     Game97AA0Packet packet;
 
-    packet.arg0 = arg0;
-    packet.byte = *(u8 *)((u8 *)arg0 + 0x3B);
-    *(Copy2 *)packet.values = *(Copy2 *)arg1;
+    packet.owner.actor = arg0;
+    packet.owner.actorKey = ((struct127 *)arg0)->unique_id;
+    *(Copy2 *)packet.animations = *(Copy2 *)arg1;
     temp_v0 = func_15149130(0xA, 7, 0x23, -1, 1, 0x21, 0x10, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0x28, &packet, 0x10);
+        func_10022EC0(temp_v0 + 1, &packet, 0x10);
     }
 }

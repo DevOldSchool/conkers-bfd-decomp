@@ -123,13 +123,13 @@ void func_151937F4(struct127 *arg0, s32 arg1, s32 arg2) {
         packet.values[3] = -58.0f;
         packet.values[4] = -3.0f;
         packet.values[5] = -31.0f;
-        packet.field34 = D_800A81E4;
+        packet.field34 = 0.31157f;
         func_15134DAC(&packet.id, 0);
     }
 }
 
 s32 func_151938E4(u8 *arg0) {
-    *(f32 *)(arg0 + 0x74) = D_800A81E8;
+    *(f32 *)(arg0 + 0x74) = 0.402f;
     return 1;
 }
 
@@ -190,7 +190,7 @@ void func_151938FC(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
             delta.x = velocity->x;
             delta.y = velocity->y;
             delta.z = velocity->z;
-            if (!(sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) < D_800A81EC)) {
+            if (!(sqrtf(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) < 8.1f)) {
                 descriptor.field38 = 0;
                 descriptor.kind = 0x27;
                 descriptor.field01 = 0;
@@ -230,19 +230,19 @@ void func_151938FC(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Game1
                 motion.rotationX = func_150ADA68() * 360.0f;
                 motion.rotationY = func_150ADA68() * 360.0f;
                 motion.rotationZ = func_150ADA68() * 360.0f;
-                func_150ADA68();
-                motion.speed = 340.0f * D_800A81F0;
+                // The reference calls func_150ADA68 and drops its result (0x15193B64), then multiplies 340.0f by the 0.001f word at run time (0x15193B7C). Written as a random value with a range of zero, in the form of the statements below; a local that holds the scale after a bare call gives the same code.
+                motion.speed = (func_150ADA68() * 0.0f + 340.0f) * 0.001f;
                 random = func_150ADA68() * 1000.0f;
-                motion.field1C = (random + -500.0f) * D_800A81F4;
+                motion.field1C = (random + -500.0f) * 0.01f;
                 motion.field20 = 0.0f;
-                motion.field24 = (func_150ADA68() * 1000.0f + -500.0f) * D_800A81F8;
+                motion.field24 = (func_150ADA68() * 1000.0f + -500.0f) * 0.01f;
                 random = func_150ADA68() * 121.0f + -135.0f;
                 descriptor.field54 = 0x19;
                 descriptor.field56 = 0xA;
                 motion.flags = 0xF;
-                motion.field28 = random * D_800A81FC;
-                motion.field2C = D_800A8200;
-                func_15157898(&descriptor, &motion, 0, func_150ADA68() * D_800A8204 * D_800A8208,
+                motion.field28 = random * 0.001f;
+                motion.field2C = 0.982883f;
+                func_15157898(&descriptor, &motion, 0, func_150ADA68() * 1814.0f * 0.001f,
                     0, 0, 0, arg5->field0C, arg5->field01);
             }
         }

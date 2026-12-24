@@ -1,6 +1,7 @@
 #include "types.h"
 #include "globals.h"
 #include "rom_range.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_143DE0.c
@@ -30,7 +31,7 @@ void func_15116984(PlacedObject *arg0) {
 }
 void func_15114D24(s32, s32, s32, s16, s32, s32);
 
-void func_15116BAC(u8 *);
+void func_15116BAC(PlacedObject *);
 
 void func_151169B4(void *arg0) {
     s32 step;
@@ -91,7 +92,7 @@ void func_151169B4(void *arg0) {
     }
 }
 
-void func_15116BAC(u8 *arg0) {
+void func_15116BAC(PlacedObject *arg0) {
     s32 rate;
     s32 step;
     s32 soundIndex;
@@ -103,17 +104,17 @@ void func_15116BAC(u8 *arg0) {
     s32 distance;
     s32 maximum;
 
-    soundIndex = *(s32 *)(arg0 + 0x3C) >> 10;
+    soundIndex = arg0->settings.w >> 10;
     played = 0;
     maximum = 0;
-    rate = *(s32 *)(arg0 + 0x3C) & 0xFFFF03FF;
-    if (soundIndex != 0 && *(u16 *)(arg0 + 0x74) == 0 && D_80089260[soundIndex][0] != 0) {
+    rate = arg0->settings.w & 0xFFFF03FF;
+    if (soundIndex != 0 && arg0->sound == 0 && D_80089260[soundIndex][0] != 0) {
         func_15114D24((s32)arg0, D_80089260[soundIndex][0], 0x5DC0, 0x7D0, 0xFA0, 0);
         played = 1;
     }
-    current = (s16 *)(arg0 + 0x10);
-    target = (s32 *)(arg0 + 0x7C);
-    delta = (s16 *)(arg0 + 0x5A);
+    current = &arg0->x;
+    target = &arg0->unk_7C.w;
+    delta = &arg0->velocityX;
     step = (rate * D_800BE9E4) >> 1;
     for (i = 0; i < 3; i++) {
         delta[i] = current[i];
@@ -145,12 +146,12 @@ void func_15116BAC(u8 *arg0) {
     }
 }
 
-void func_15116D7C(f32 *arg0) {
-    f32 step = *(s32 *)((u8 *)arg0 + 0x3C) * 0.00390625f;
+void func_15116D7C(PlacedObject *arg0) {
+    f32 step = arg0->settings.w * 0.00390625f;
     f32 rate = D_800BE9E4;
-    f32 *vel = (f32 *)((u8 *)arg0 + 0x60);
-    f32 *target = (f32 *)((u8 *)arg0 + 0x7C);
-    f32 *rot = arg0;
+    f32 *vel = &arg0->spinX;
+    f32 *target = &arg0->unk_7C.f;
+    f32 *rot = &arg0->angleX;
     s32 i;
 
     for (i = 0; i < 3; i++) {

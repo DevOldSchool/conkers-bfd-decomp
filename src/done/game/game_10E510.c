@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_10E510.c
@@ -34,7 +35,7 @@ void func_1510F800(s32);
 s32 func_1510FD20(s32, s32);
 
 s32 func_150E1060(u8 arg0, u8 arg1, s32 arg2) {
-    s32 result;
+    TimedEffect *result;
     Game10E510Payload1060 payload;
 
     if (arg0 < 0) {
@@ -51,11 +52,11 @@ s32 func_150E1060(u8 arg0, u8 arg1, s32 arg2) {
     func_1510F800(0);
     payload.value = func_1510FD20(payload.object->field_10, payload.object->field_14);
     payload.zero = 0.0f;
-    result = (s32)func_15149130(0x12C, -1, 0x1F, -1, 0, 0x1F, 0x10, arg1, arg2);
+    result = func_15149130(0x12C, -1, 0x1F, -1, 0, 0x1F, 0x10, arg1, arg2);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &payload, 0x10U);
+        func_10022EC0(result + 1, &payload, 0x10U);
     }
-    return result;
+    return (s32)result;
 }
 typedef struct Game10E510Descriptor {
     s32 flags;
@@ -156,7 +157,7 @@ void func_150E114C(TimedEffect *arg0) {
             offset[2] -= descriptor.position[2];
         }
         do {
-            void *object;
+            SpriteEffect *object;
             s32 second;
             f32 size;
             f32 speed;
@@ -178,7 +179,7 @@ void func_150E114C(TimedEffect *arg0) {
             descriptor.acceleration[2] = offset[2] * speed;
             object = func_15130374(&descriptor, 1, 4, arg0->unk_0C, arg0->link.group);
             if (object != NULL) {
-                func_10022EC0((u8 *)object + 0xA8, &extra, 4);
+                func_10022EC0(object + 1, &extra, 4);
             }
             payload->zero -= 1.0f;
         } while (payload->zero > 1.0f);

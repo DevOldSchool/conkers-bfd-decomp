@@ -7,6 +7,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/effects/characterflamethrower.c
@@ -181,7 +182,7 @@ typedef struct CharacterFlamethrowerState {
     s8 unk_151;
     s16 unk_152;
     char unk_154[4];
-    s32 unk158;
+    s32 unk158;             // unk158 and unk15C: Game97AA0Packet.animations
     s32 unk15C;
 } CharacterFlamethrowerState;
 
@@ -230,7 +231,7 @@ typedef struct CharacterFlamethrowerLocal {
 
 void func_15147D64(void *arg0, u8 arg1, CharacterFlamethrowerActor *arg2);
 
-void func_1519C258(CharacterFlamethrowerContext *arg0);
+void func_1519C258(struct CharacterFlamethrowerContext *);
 
 typedef struct CharacterFlamethrowerListNode {
     struct CharacterFlamethrowerListNode *next;
@@ -661,74 +662,6 @@ void func_15196318(CharacterFlamethrowerControl *arg0, s32 arg1, s32 arg2) {
         arg0->unk13 = arg2;
     }
 }
-void func_15196330(void *arg0) {
-    void *temp_v0;
-    s8 temp_v1;
-    s8 temp_v1_2;
-
-    temp_v0 = *(void **)((u8 *)arg0 + 0x98);
-    temp_v1 = *(s8 *)((u8 *)temp_v0 + 0x65);
-    if (temp_v1 != -1) {
-        D_8008F898[temp_v1](arg0);
-    }
-    temp_v1_2 = *(s8 *)((u8 *)temp_v0 + 0x62);
-    if (temp_v1_2 != -1) {
-        D_8008F88C[temp_v1_2](arg0);
-    }
-    func_151478F4(arg0);
-}
-void func_151963B4(void *arg0) {
-    void *temp_v0;
-    s8 temp_v1;
-    s8 temp_v1_2;
-
-    temp_v0 = *(void **)((u8 *)arg0 + 0x98);
-    temp_v1 = *(s8 *)((u8 *)temp_v0 + 0x65);
-    if (temp_v1 != -1) {
-        D_8008F898[temp_v1](arg0);
-    }
-    temp_v1_2 = *(s8 *)((u8 *)temp_v0 + 0x62);
-    if (temp_v1_2 != -1) {
-        D_8008F88C[temp_v1_2](arg0);
-    }
-    func_15147928(arg0);
-}
-typedef struct CharacterFlamethrowerJetTemplate {
-    s16 unk0;
-    f32 unk4;
-    f32 unk8;
-    u8 unkC;
-    s32 unk10;
-    u8 unk14;
-    Vec3f unk18;
-    Vec3f unk24;
-    s8 unk30;
-    u8 unk31;
-    u8 unk32;
-    u8 unk33;
-    f32 unk34;
-    f32 unk38;
-    s8 unk3C;
-    s8 unk3D;
-    s8 unk3E;
-    s8 unk3F;
-    s8 unk40;
-    s8 unk41;
-    s8 unk42;
-    u16 unk44;
-    u8 unk46;
-    u8 unk47;
-    f32 unk48;
-    u8 unk4C;
-    f32 unk50;
-    u8 unk54;
-    f32 unk58;
-    u8 unk5C;
-    u8 unk5D;
-    u8 unk5E;
-    u8 unk5F;
-} CharacterFlamethrowerJetTemplate;
-
 typedef struct CharacterFlamethrowerJet {
     CharacterFlamethrowerIdentity *owner;
     u8 unk4;
@@ -775,6 +708,74 @@ typedef struct CharacterFlamethrowerJet {
     u8 unk8E;
     u8 unk8F;
 } CharacterFlamethrowerJet;
+
+void func_15196330(TrailEffect *arg0) {
+    CharacterFlamethrowerJet *temp_v0;
+    s8 temp_v1;
+    s8 temp_v1_2;
+
+    temp_v0 = arg0->data;
+    temp_v1 = temp_v0->unk65;
+    if (temp_v1 != -1) {
+        D_8008F898[temp_v1](arg0);
+    }
+    temp_v1_2 = temp_v0->unk62;
+    if (temp_v1_2 != -1) {
+        D_8008F88C[temp_v1_2](arg0);
+    }
+    func_151478F4(arg0);
+}
+void func_151963B4(TrailEffect *arg0) {
+    CharacterFlamethrowerJet *temp_v0;
+    s8 temp_v1;
+    s8 temp_v1_2;
+
+    temp_v0 = arg0->data;
+    temp_v1 = temp_v0->unk65;
+    if (temp_v1 != -1) {
+        D_8008F898[temp_v1](arg0);
+    }
+    temp_v1_2 = temp_v0->unk62;
+    if (temp_v1_2 != -1) {
+        D_8008F88C[temp_v1_2](arg0);
+    }
+    func_15147928(arg0);
+}
+typedef struct CharacterFlamethrowerJetTemplate {
+    s16 unk0;
+    f32 unk4;
+    f32 unk8;
+    u8 unkC;
+    s32 unk10;
+    u8 unk14;
+    Vec3f unk18;
+    Vec3f unk24;
+    s8 unk30;
+    u8 unk31;
+    u8 unk32;
+    u8 unk33;
+    f32 unk34;
+    f32 unk38;
+    s8 unk3C;
+    s8 unk3D;
+    s8 unk3E;
+    s8 unk3F;
+    s8 unk40;
+    s8 unk41;
+    s8 unk42;
+    u16 unk44;
+    u8 unk46;
+    u8 unk47;
+    f32 unk48;
+    u8 unk4C;
+    f32 unk50;
+    u8 unk54;
+    f32 unk58;
+    u8 unk5C;
+    u8 unk5D;
+    u8 unk5E;
+    u8 unk5F;
+} CharacterFlamethrowerJetTemplate;
 
 typedef struct CharacterFlamethrowerJetSpawn {
     f32 position[3];
@@ -986,7 +987,7 @@ typedef struct CharacterFlamethrowerRibbonNode {
 #define CHARACTER_FLAMETHROWER_NEXT_POINT(index, capacity) (index)++; if ((index) == (capacity)) (index) = 0
 #define CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, capacity) (index)--; if ((index) < 0) (index) = (capacity) - 1
 
-void func_15198110(CharacterFlamethrowerActor *, s32);
+void func_15198110(struct CharacterFlamethrowerActor *, s32);
 extern void (*D_8008F894[])(CharacterFlamethrowerActor *);
 extern void (*D_8008F89C[])(CharacterFlamethrowerActor *);
 extern s32 (*D_8008F880[])(CharacterFlamethrowerActor *);
@@ -1070,8 +1071,8 @@ s32 func_15196748(CharacterFlamethrowerActor *arg0) {
     }
     return 1;
 }
-void func_15198D88(CharacterFlamethrowerActor *arg0, Vec3f *arg1);
-void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1);
+void func_15198D88(struct CharacterFlamethrowerActor *, Vec3f *);
+void func_151990AC(struct CharacterFlamethrowerActor *, Vec3f *);
 
 s32 func_15196B4C(CharacterFlamethrowerActor *arg0, s32 arg1) {
     CharacterFlamethrowerJet *state;
@@ -1223,12 +1224,12 @@ Gfx *func_15197148(u8 *arg0, Gfx *arg1, s16 arg2) {
     f32 width;
     s32 previous;
 
-    if (*(s8 *)(arg0 + 0x2C) >= 2) {
-        func_151D5D60(arg0 + 0x84, arg2, (arg0[0x25] * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    if (((TrailEffect *)arg0)->count >= 2) {
+        func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (((TrailEffect *)arg0)->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
             camera = &D_800DBFF0[arg2].position;
-            settings = *(CharacterFlamethrowerRibbonStyle **)(arg0 + 0x98);
-            records = *(CharacterFlamethrowerRibbonNode **)(arg0 + 0x94);
+            settings = ((TrailEffect *)arg0)->data;
+            records = ((TrailEffect *)arg0)->points;
             flag = 1;
             {
                 TextureSource texture;
@@ -1247,23 +1248,23 @@ Gfx *func_15197148(u8 *arg0, Gfx *arg1, s16 arg2) {
             arg1 = func_15142B7C(arg1, 1, 0x160600);
             arg1 = func_1513F4E4(arg1, 0xB, &flag);
             arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
-            if (*(u16 *)(arg0 + 0x1E) & 2) {
-                index = *(s8 *)(arg0 + 0x2E) - 1;
+            if (((TrailEffect *)arg0)->flags & 2) {
+                index = ((TrailEffect *)arg0)->head - 1;
                 if (index < 0) {
-                    index = arg0[0x25] - 1;
+                    index = ((TrailEffect *)arg0)->capacity - 1;
                 }
-                cur = *(Vec3f *)(arg0 + 0x10);
+                cur = ((TrailEffect *)arg0)->position;
                 next = records[index].position;
                 curTexture = nextTexture = records[index].texture;
                 width = settings->width;
             } else {
-                previous = *(s8 *)(arg0 + 0x2E) - 1;
+                previous = ((TrailEffect *)arg0)->head - 1;
                 if (previous < 0) {
-                    previous = arg0[0x25] - 1;
+                    previous = ((TrailEffect *)arg0)->capacity - 1;
                 }
                 index = previous - 1;
                 if (index < 0) {
-                    index = arg0[0x25] - 1;
+                    index = ((TrailEffect *)arg0)->capacity - 1;
                 }
                 cur = records[previous].position;
                 next = records[index].position;
@@ -1376,12 +1377,12 @@ Gfx *func_15197148(u8 *arg0, Gfx *arg1, s16 arg2) {
                 previous = index;
                 index--;
                 if (index < 0) {
-                    index = arg0[0x25] - 1;
+                    index = ((TrailEffect *)arg0)->capacity - 1;
                 }
                 cur = records[previous].position;
                 next = records[index].position;
                 nextTexture = records[index].texture;
-            } while (previous != *(s8 *)(arg0 + 0x2D));
+            } while (previous != ((TrailEffect *)arg0)->tail);
         }
     }
     return arg1;
@@ -1569,7 +1570,7 @@ typedef union CharacterFlamethrowerEvent {
     } replaced;
 } CharacterFlamethrowerEvent;
 
-void func_151993B4(CharacterFlamethrowerActor *);
+void func_151993B4(struct CharacterFlamethrowerActor *);
 
 void func_15198054(CharacterFlamethrowerActor *actor, CharacterFlamethrowerEvent *event, u8 kind) {
     s32 key;
@@ -2072,7 +2073,7 @@ void func_15198D88(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
         motion.velocity.y = (y - arg0->position[1]) * speed;
         motion.velocity.z = (z - arg0->position[2]) * speed;
         func_15147DA0(&spawn, &motion, 0, 1, 0, 0, 0, 0, 0, 0, 0, &flags, 0,
-                     *((u8 *)arg0 + 0xC), *((u8 *)arg0 + 1));
+                     arg0->unkC, arg0->unk1);
         state->unk7C -= 1.0f;
     } while (state->unk7C > 1.0f);
 }
@@ -2243,7 +2244,7 @@ typedef struct {
 } CharacterFlamethrowerSeed;
 typedef struct { s32 words[17]; } CharacterFlamethrowerRecord44;
 typedef struct { s32 words[15]; } CharacterFlamethrowerRecord3C;
-typedef struct {
+typedef struct CharacterFlamethrowerSetup {
     s32 kind;
     CharacterFlamethrowerSeed seed;
     u8 red, green, blue, alpha, flags;
@@ -3174,7 +3175,7 @@ Gfx *func_1519B4B8(CharacterFlamethrowerActor *arg0, Gfx *arg1, s16 arg2) {
             return arg1;
         }
     }
-    func_151D5D60((u8 *)arg0 + 0x84, arg2, (arg0->point_capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (arg0->point_capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return arg1;
     }
@@ -3512,20 +3513,20 @@ s32 func_1519C26C(CharacterFlamethrowerMotion *arg0) {
     return 1;
 }
 
-s32 func_1519C4E4(u8 *arg0) {
+s32 func_1519C4E4(BeamEffect *arg0) {
     typedef struct Damping { u8 pad0[0x24]; f32 factor; s16 threshold, multiplier; } Damping;
-    Damping *damping = (Damping *)(arg0 + 0x110);
+    Damping *damping = (Damping *)(arg0 + 1);
     s32 i;
 
     for (i = D_800BE9E4; i > 0; i--) {
-        *(f32 *)(arg0 + 0x2C) -= *(f32 *)(arg0 + 0x2C) * damping->factor;
-        *(f32 *)(arg0 + 0x30) -= *(f32 *)(arg0 + 0x30) * damping->factor;
+        arg0->width -= arg0->width * damping->factor;
+        arg0->height -= arg0->height * damping->factor;
     }
-    if (*(s16 *)(arg0 + 0x1C) < damping->threshold) {
-        s32 limit = *(s16 *)(arg0 + 0x1C) * damping->multiplier;
+    if (arg0->timer < damping->threshold) {
+        s32 limit = arg0->timer * damping->multiplier;
 
-        if (limit < arg0[0x5C]) {
-            arg0[0x5C] = limit;
+        if (limit < arg0->alpha) {
+            arg0->alpha = limit;
         }
     }
     return 1;
@@ -3560,12 +3561,12 @@ void *func_1519C56C(CharacterFlamethrowerRibbon *arg0, s16 arg1) {
     f32 lengthSquared;
     u8 fresh;
 
-    func_151D5D60((u8 *)arg0 + 0x100, arg1, 0x40, (void **)&output, &fresh);
+    func_151D5D60((void **)((BeamEffect *)arg0)->vertexBuffers, arg1, 0x40, (void **)&output, &fresh);
     result = output;
     if (output != NULL) {
         if (fresh != 0) {
-            func_10022EC0(*(void **)((u8 *)arg0 + arg1 * 4 + 0x100), (u8 *)arg0 + 0xC0, 0x40);
-            func_10022EC0(*(u8 **)((u8 *)arg0 + arg1 * 4 + 0x100) + 0x40, (u8 *)arg0 + 0xC0, 0x40);
+            func_10022EC0(((BeamEffect *)arg0)->vertexBuffers[arg1], ((BeamEffect *)arg0)->templateVertices, 0x40);
+            func_10022EC0((Vtx *)((BeamEffect *)arg0)->vertexBuffers[arg1] + 4, ((BeamEffect *)arg0)->templateVertices, 0x40);
         }
     } else {
         return NULL;
@@ -3755,7 +3756,7 @@ void func_1519C9C4(void *arg0) {
 
     firstScale = 0.1f;
     secondScale = 0.05f;
-    owner = *(CharacterFlamethrowerIdentity **)((u8 *)arg0 + 0x28);
+    owner = (CharacterFlamethrowerIdentity *)((Game97AA0Packet *)((TimedEffect *)arg0 + 1))->owner.actor;
     preset.values.field004 = owner;
     preset.values.field008 = owner->unk3B;
     preset.values.field010 = -147.0f;
@@ -3845,19 +3846,19 @@ void func_1519C9C4(void *arg0) {
     preset.values.field10C = 43.0f;
     preset.values.field110 = -0.25f;
     preset.values.field114 = 0.178f;
-    result = func_151994B8(8, &preset.setup, ((u8 *)arg0)[0xC], ((u8 *)arg0)[1]);
+    result = func_151994B8(8, &preset.setup, ((TimedEffect *)arg0)->unk_0C, ((TimedEffect *)arg0)->link.group);
     if (result != NULL) {
         state = ((CharacterFlamethrowerActor *)result)->state;
-        func_10022EC0((u8 *)state + 0x158, (u8 *) arg0 + 0x30, 8U);
+        func_10022EC0(&state->unk158, ((Game97AA0Packet *)((TimedEffect *)arg0 + 1))->animations, 8U);
     }
 }
-void func_1519CD64(void *arg0) {
-    void *temp_v0;
+void func_1519CD64(TimedEffect *arg0) {
+    struct127 *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x28);
-    if ((*(s32 *)((u8 *)temp_v0 + 0) == 0) || (*(u8 *)((u8 *)temp_v0 + 4) == 0xFF) || (*(u8 *)((u8 *)arg0 + 0x2C) != *(u8 *)((u8 *)temp_v0 + 0x3B))) {
-        *(s16 *)((u8 *)arg0 + 0xE) = -1;
-        ((u8 *)arg0)[0xD] |= 1;
+    temp_v0 = ((EffectOwner *)(arg0 + 1))->actor;
+    if ((temp_v0->interaction_state == 0) || (temp_v0->id == 0xFF) || (temp_v0->unique_id != ((EffectOwner *)(arg0 + 1))->actorKey)) {
+        arg0->timer = -1;
+        arg0->flags |= 1;
     }
 }
 typedef struct CharacterFlamethrowerTrailPoint {

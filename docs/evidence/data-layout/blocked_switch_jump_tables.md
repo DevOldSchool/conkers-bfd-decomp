@@ -50,4 +50,25 @@ object's contiguous layout: the ROM word at `0x800970DC` (`0x3C088889`, the
 `func_15031E7C` float) is not emitted by the object. The unit's `.rodata` is
 therefore split by `scripts/split_game_rodata.py` into its ten tables, each placed
 at its ROM address with an exact size assertion. The word after the last table,
-`0x80097B68` (`0xC61C4000`), stays external.
+`0x80097B68` (`0xC61C4000`), stayed external until 2026-12-24.
+
+Since then it is the literal `-10000.0f` of `func_150333A8`, its only reader (`lwc1`
+at `0x150333F4`): the function stands after `func_15031FC8`, whose last table ends at
+`0x80097B68`, the compiled object puts the word directly after that table, and the
+function's code is unchanged (`arg1->waterY != -10000.0f`; the earlier
+constant-first order gives the same code). The object gains an eleventh range,
+`.rodata.5d2c0_c24`, 4 bytes at object offset `0xC24`, placed at `0x80097B68`; the
+object's `.rodata` stays `0xC30` bytes, now with 8 zero alignment bytes. The zero
+word `0x80097B6C` after it is not placed. Checked on the object alone (code and the
+eleven ranges against the ROM); no link has run on this layout.
+
+The word at `0x800970DC` (`0.008333334f`, 1/120) keeps its `extern` declaration.
+`func_15031E7C` computes `factor = progress * D_800970DC; factor = 1.0f - factor;`
+and the ROM multiplies into `$f0` and subtracts from `$f0`, with the pool word
+loaded into `$f6` before `1.0f` into `$f8`. With `0.008333334f` or
+`(1.0f / 120.0f)` in the first statement the compiler loads `1.0f` first (`$f6`),
+the pool word second (`$f8`) and multiplies into `$f10`, and later words use
+other FP registers: eleven words differ from `0x15031F00` on. `progress / 120.0f`
+gives a division and a shorter function. The order of the pool would allow the
+literal (the word stands between the table of `func_15031C14` and the first table
+of `func_15031FC8`, and `func_15031E7C` stands between those two functions).

@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_view.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D6E80.c
@@ -90,7 +91,15 @@ void func_151A9BA0(ActorStateEffect *arg0) {
         }
     }
 }
-void func_151AA264(struct127 *, void *);
+/* What the state effects of this unit keep for an actor. */
+typedef struct Game1D6E80Slot {
+    u8 pad00[0x14];
+    u8 *effectA;
+    u8 *effectC;            // a QuadEffect
+    u8 *effectB;
+} Game1D6E80Slot;
+
+void func_151AA264(struct127 *, Game71820Hit *);
 
 void func_151A9CA0(ActorStateEffect *arg0) {
     struct127 *object;
@@ -141,7 +150,7 @@ void func_151A9DC0(ActorStateEffect *arg0) {
         }
     }
 }
-void func_151AA264(struct127 *, void *);
+void func_151AA264(struct127 *, Game71820Hit *);
 
 void func_151A9EC0(ActorStateEffect *arg0) {
     struct127 *object;
@@ -248,7 +257,7 @@ void func_151AA210(ActorStateEffect *arg0) {
     func_1519F3B8(arg0);
 }
 
-void func_151AA264(struct127 *arg0, void *arg1) {
+void func_151AA264(struct127 *arg0, Game71820Hit *arg1) {
     struct {
         s32 field00;
         s32 field04;
@@ -265,7 +274,7 @@ void func_151AA264(struct127 *arg0, void *arg1) {
         s8 field2D;
     } packet;
 
-    if (*(u8 *)((u8 *)arg1 + 0x1C) & 1) {
+    if (arg1->flags & 1) {
         packet.field00 = 0;
         packet.field04 = 0;
         packet.field08 = arg0->unique_id;
@@ -288,13 +297,13 @@ void *func_1515A238(f32 *, f32 *, f32, s32, s32, f32, s32, s32, s32, s32, s32);
 f32 func_150ADA68();
 
 void func_151AA30C(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
-                   f32 arg4, s32 arg5, void *arg6) {
+                   f32 arg4, s32 arg5, BloodDripEffect *arg6) {
     f32 position[3];
     f32 velocity[3];
     struct127 *object;
     s32 reference;
 
-    object = *(void **)((u8 *)arg6 + 0x1C);
+    object = arg6->actor;
     if (object->waterY < arg1) {
         return;
     }
@@ -311,16 +320,16 @@ void func_151AA30C(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
                    reference, (func_150ADA68() * 101.0f) + 101.0f,
                    (func_150ADA20() % 31U) + 0x32,
                    (func_150ADA20() % 101U) + 0x64, 1,
-                   *(u8 *)((u8 *)arg6 + 0xC), *(u8 *)((u8 *)arg6 + 1));
+                   arg6->unk_0C, arg6->link.group);
 }
 typedef struct {
     void *link;
-    s8 active;
+    u8 active;
     u8 pad05[3];
-    s32 field08;
-    s32 field0C;
-    f32 field10;
-    f32 field14;
+    u32 angle;              // 1/256 turn in the top 16 bits
+    u32 angleSpeed;
+    f32 base;
+    f32 amplitude;
 } Game1D6E80SpawnLocals;
 
 typedef struct {
@@ -354,14 +363,14 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 void *func_15134DAC(void *, s32);
 
-void *func_151AA48C(u8 *arg0, ActorStateEffect *arg1) {
+void *func_151AA48C(struct127 *arg0, ActorStateEffect *arg1) {
     Game1D6E80SpawnDesc desc;
-    void *result;
+    BloodSprayEffect *result;
     Game1D6E80SpawnLocals link;
 
     link.link = arg1;
     link.active = 1;
-    desc.id = arg0[0x3B];
+    desc.id = arg0->unique_id;
     desc.object = arg0;
     desc.field08 = 0xF;
     desc.field0C = -11.0f;
@@ -377,16 +386,16 @@ void *func_151AA48C(u8 *arg0, ActorStateEffect *arg1) {
     desc.field30 = 1;
     desc.field38 = 1;
     desc.field39 = 0;
-    link.field08 = 0;
-    link.field0C = 0x11111;
+    link.angle = 0;
+    link.angleSpeed = 0x11111;
     desc.field14 = 8.0f;
     desc.field20 = 20.0f;
     desc.field34 = 0.5f;
-    link.field10 = 0.2f;
-    link.field14 = 0.3f;
+    link.base = 0.2f;
+    link.amplitude = 0.3f;
     result = func_15134DAC(&desc, 0x18);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x80, &link, 0x18);
+        func_10022EC0(result + 1, &link, 0x18);
     }
     return result;
 }
@@ -395,22 +404,22 @@ s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_151EF610(void);
 
 s32 func_151AA5A4(void *arg0) {
-    register u8 *object;
+    register BloodSprayEffect *object;
 
     object = arg0;
-    *(s32 *)(object + 0x88) = 0;
+    ((Game1D6E80SpawnLocals *)(object + 1))->angle = 0;
     if (func_150ADA20() & 1) {
         func_10010F88(0xA, 0x55F0,
                       (s16)((func_151EF610() % 1200) - 0x258), 0, 0,
-                      (s32)*(f32 *)(object + 0x58),
-                      (s32)*(f32 *)(object + 0x5C),
-                      (s32)*(f32 *)(object + 0x60), 0x1F4, 0x9C4);
+                      (s32)object->points[0].x,
+                      (s32)object->points[0].y,
+                      (s32)object->points[0].z, 0x1F4, 0x9C4);
     } else {
         func_10010F88(0xB, 0x55F0,
                       (s16)((func_151EF610() % 1200) - 0x258), 0, 0,
-                      (s32)*(f32 *)(object + 0x58),
-                      (s32)*(f32 *)(object + 0x5C),
-                      (s32)*(f32 *)(object + 0x60), 0x1F4, 0x9C4);
+                      (s32)object->points[0].x,
+                      (s32)object->points[0].y,
+                      (s32)object->points[0].z, 0x1F4, 0x9C4);
     }
     return 1;
 }
@@ -441,11 +450,11 @@ typedef struct {
 void *func_151303BC(s32, u8, s32);
 f32 func_150ADA68(void);
 
-typedef struct { u8 pad00[0x74]; f32 speed; } Game1D6E80Emitter;
+typedef struct Game1D6E80Emitter { u8 pad00[0x74]; f32 speed; } Game1D6E80Emitter;
 void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
                    s32 arg2, s32 arg3, f32 arg4, Game1D6E80Emitter *arg5) {
     Game1D6E80Particle particle;
-    void *result;
+    SpriteEffect *result;
     Game1D6E80Extra extra;
 
     particle.mode = 0x2F;
@@ -503,28 +512,21 @@ void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
     particle.field54 = (func_150ADA68() * 70.0f + 73.0f) * 0.001f;
     result = func_151303BC((s32)&particle, 2U, 0x28);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0xA8, &extra, 0x28U);
+        func_10022EC0(result + 1, &extra, 0x28U);
     }
 }
 /* Call context: func_151423D8: unique active project prototype */
 
 f32 func_151AAA4C(u8 *arg0) {
-    u8 *state = arg0 + 0x80;
+    Game1D6E80SpawnLocals *state = (Game1D6E80SpawnLocals *)((BloodSprayEffect *)arg0 + 1);
     f32 result;
 
-    result = *(f32 *)(state + 0x10) + (*(f32 *)(state + 0x14) * func_151423D8((*(u32 *)(state + 0x08) >> 16) - 0x40));
-    *(u32 *)(state + 0x08) += *(u32 *)(state + 0x0C) * (u32)D_800BE9E4;
+    result = state->base + (state->amplitude * func_151423D8((state->angle >> 16) - 0x40));
+    state->angle += state->angleSpeed * (u32)D_800BE9E4;
     return result;
 }
-void *func_151AA48C(u8 *, ActorStateEffect *);
-s32 func_151AB2C4(s32, ActorStateEffect *);
-
-typedef struct Game1D6E80Slot {
-    u8 pad00[0x14];
-    u8 *effectA;
-    u8 pad18[4];
-    u8 *effectB;
-} Game1D6E80Slot;
+void *func_151AA48C(struct127 *, struct ActorStateEffect *);
+s32 func_151AB2C4(s32, struct ActorStateEffect *);
 
 void func_151AAABC(ActorStateEffect *arg0) {
     s32 id;
@@ -537,7 +539,7 @@ void func_151AAABC(ActorStateEffect *arg0) {
 
         spawn->active = 1;
     } else {
-        slot->effectA = func_151AA48C((u8 *)id, arg0);
+        slot->effectA = func_151AA48C((struct127 *)id, arg0);
     }
     if (slot->effectB != NULL) {
         Game1D6E80SpawnLocals *effect = (Game1D6E80SpawnLocals *)(slot->effectB + 0x58);
@@ -548,29 +550,29 @@ void func_151AAABC(ActorStateEffect *arg0) {
     }
 }
 
-void func_151AAB50(u8 *arg0) {
-    u8 *temp_v0;
+void func_151AAB50(BloodSprayEffect *arg0) {
+    Game1D6E80Slot *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x80) + 0x58;
-    *(s32 *)(temp_v0 + 0x14) = 0;
+    temp_v0 = (Game1D6E80Slot *)(*(ActorStateEffect **)(arg0 + 1) + 1);
+    temp_v0->effectA = 0;
     func_151352EC(arg0);
 }
 
-void func_151AAB78(u8 *arg0) {
-    u8 *temp_v0;
+void func_151AAB78(BloodSprayEffect *arg0) {
+    Game1D6E80Slot *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x80) + 0x58;
-    *(s32 *)(temp_v0 + 0x14) = 0;
+    temp_v0 = (Game1D6E80Slot *)(*(ActorStateEffect **)(arg0 + 1) + 1);
+    temp_v0->effectA = 0;
     func_1513530C(arg0);
 }
-s32 func_151AABA0(void *arg0) {
+s32 func_151AABA0(BloodSprayEffect *arg0) {
     s32 var_v1;
 
     var_v1 = 1;
-    if (*(u8 *)((u8 *)arg0 + 0x84) == 0) {
+    if (((Game1D6E80SpawnLocals *)(arg0 + 1))->active == 0) {
         var_v1 = 0;
     }
-    *(u8 *)((u8 *)arg0 + 0x84) = 0U;
+    ((Game1D6E80SpawnLocals *)(arg0 + 1))->active = 0U;
     return var_v1;
 }
 typedef struct Game1D6E80ImpactPacket {
@@ -724,12 +726,12 @@ f32 func_150ADA68(void);
 
 void func_151AADF8(ActorStateEffect *arg0) {
     struct127 *object;
-    u8 *sub;
+    Game1D6E80Slot *sub;
 
     object = arg0->actor;
-    sub = (u8 *)(arg0 + 1);
-    if (*(void **)(sub + 0x18) != NULL) {
-        Game1D6E80GlowState *glow = (Game1D6E80GlowState *)(*(u8 **)(sub + 0x18) + 0xB0);
+    sub = (Game1D6E80Slot *)(arg0 + 1);
+    if (sub->effectC != NULL) {
+        Game1D6E80GlowState *glow = (Game1D6E80GlowState *)((QuadEffect *)sub->effectC + 1);
 
         glow->request = 1;
     } else {
@@ -779,12 +781,12 @@ void func_151AADF8(ActorStateEffect *arg0) {
             firstRandom = func_150ADA20();
             secondRandom = func_150ADA20();
             thirdRandom = func_150ADA20();
-            *(void **)(sub + 0x18) = func_1513C73C((s32)&descriptor, 7, 1, (s32)arg0->ground.points,
+            sub->effectC = func_1513C73C((s32)&descriptor, 7, 1, (s32)arg0->ground.points,
                                      position.x, position.y, position.z, scale, scale,
                                      (u8)(firstRandom & 0xFF), (u8)(((thirdRandom & 1) * 2) + (secondRandom & 1)),
                                      0x20, 0xFF, 1);
-            if (*(void **)(sub + 0x18) != NULL) {
-                func_10022EC0(*(u8 **)(sub + 0x18) + 0xB0, &state, 0x20);
+            if (sub->effectC != NULL) {
+                func_10022EC0((QuadEffect *)sub->effectC + 1, &state, 0x20);
             }
         }
     }
@@ -824,13 +826,13 @@ s8 func_151AB090(QuadEffect *arg0) {
     return var_a2;
 }
 
-s32 func_151AB180(void *arg0) {
+s32 func_151AB180(QuadEffect *arg0) {
     u8 (*temp_v0)[0x58];
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0xB0);
+    temp_v0 = *(void **)(arg0 + 1);
     *(s32 *)((++temp_v0)[0] + 0x18) = 0;
-    *(void **)((u8 *)arg0 + 0xB0) = 0;
-    *(s32 *)((u8 *)arg0 + 0x18) |= 2;
+    *(void **)(arg0 + 1) = 0;
+    arg0->flags |= 2;
     func_1513F6C0(arg0, 0, 0);
     return 0;
 }
@@ -889,7 +891,7 @@ typedef struct Game1D6E80SpawnPacket {
 
 s32 func_151AB2C4(s32 arg0, ActorStateEffect *arg1) {
     Game1D6E80SpawnPacket packet;
-    void *result;
+    BloodDripEffect *result;
 
     packet.field_00 = arg1;
     packet.field_06 = 0;
@@ -912,7 +914,7 @@ s32 func_151AB2C4(s32 arg0, ActorStateEffect *arg1) {
     packet.field_39 = 1;
     result = func_1513418C(&packet.field_0C, 0xC, 0xFFU, 0);
     if (result != NULL) {
-        func_10022EC0((u8 *)result + 0x58, &packet, 0xC);
+        func_10022EC0(result + 1, &packet, 0xC);
     }
     return (s32)result;
 }
@@ -942,10 +944,19 @@ typedef struct Game1D6E80BurstMotion {
 
 void *func_151303BC(s32, u8, s32);
 
+/* The payload that func_151AB2C4 gives a drop. */
+typedef struct Game1D6E80DropPayload {
+    ActorStateEffect *state;
+    u8 active;
+    u8 unk_05;
+    u16 sound;              // 0 for none
+    f32 waterY;
+} Game1D6E80DropPayload;
+
 void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
-                  f32 arg4, f32 arg5, void *arg6) {
+                  f32 arg4, f32 arg5, BloodDripEffect *arg6) {
     Game1D6E80Burst burst;
-    void *spawned;
+    SpriteEffect *spawned;
     Game1D6E80BurstMotion motion;
     burst.kind = 0x2F;
     burst.texture = 0xC01;
@@ -976,7 +987,7 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     burst.duration = 30;
     burst.period = 8;
     burst.z = arg2;
-    motion.sourceScale = *(f32 *)((u8 *)arg6 + 0x60);
+    motion.sourceScale = ((Game1D6E80DropPayload *)(arg6 + 1))->waterY;
     motion.speed = 4.0f;
     motion.damping = 0.25f;
     motion.mode0 = 0;
@@ -1001,29 +1012,29 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
     burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC((s32)&burst, 2, 0x28);
-    if (spawned != NULL) func_10022EC0((u8 *)spawned + 0xA8, &motion, 0x28);
+    if (spawned != NULL) func_10022EC0(spawned + 1, &motion, 0x28);
 }
 s32 func_10010F30(s32, s32, s32, s32, s32);
 void func_100111C8(s32, void *);
 
-u8 func_151AB6B8(void *arg0) {
+u8 func_151AB6B8(BloodDripEffect *arg0) {
     u8 result;
-    u8 *state;
+    Game1D6E80DropPayload *state;
 
     result = 1;
-    state = (u8 *)arg0 + 0x58;
-    if ((*(u16 *)((u8 *)arg0 + 0x5E) != 0) &&
+    state = (Game1D6E80DropPayload *)(arg0 + 1);
+    if ((((Game1D6E80DropPayload *)(arg0 + 1))->sound != 0) &&
         ((D_800DBFF0->unk5F0 & 1) == 0)) {
-        func_100111C8(*(u16 *)(state + 6), arg0);
-        *(u16 *)(state + 6) = 0;
-    } else if ((*(u16 *)(state + 6) == 0) &&
+        func_100111C8(state->sound, arg0);
+        state->sound = 0;
+    } else if ((state->sound == 0) &&
                (D_800DBFF0->unk5F0 & 1)) {
-        *(s16 *)(state + 6) = (s16)func_10010F30(0x355, 0x7D00, 0x40, 0, 0);
+        state->sound = (s16)func_10010F30(0x355, 0x7D00, 0x40, 0, 0);
     }
-    if (state[4] == 0) {
+    if (state->active == 0) {
         result = 0;
     }
-    state[4] = 0;
+    state->active = 0;
     return result;
 }
 /* Call context: func_100111C8: unique active project prototype */
@@ -1031,30 +1042,30 @@ u8 func_151AB6B8(void *arg0) {
 void func_100111C8(s32, void *);
 
 void func_151AB788(void *arg0) {
-    u8 *state;
-    void *data;
+    Game1D6E80DropPayload *state;
+    Game1D6E80Slot *data;
 
-    state = (u8 *)arg0 + 0x58;
-    data = (u8 *)*(void **)state + 0x58;
-    if (*(u16 *)((u8 *)arg0 + 0x5E) != 0) {
-        func_100111C8(*(u16 *)(state + 6), arg0);
+    state = (Game1D6E80DropPayload *)((BloodDripEffect *)arg0 + 1);
+    data = (Game1D6E80Slot *)((ActorStateEffect *)*(void **)state + 1);
+    if (((Game1D6E80DropPayload *)((BloodDripEffect *)arg0 + 1))->sound != 0) {
+        func_100111C8(state->sound, arg0);
     }
-    *(s32 *)((u8 *)data + 0x1C) = 0;
+    data->effectB = 0;
     func_151346EC(arg0);
 }
 /* Call context: func_100111C8: unique active project prototype */
 /* Call context: func_1513470C: unique active project prototype */
 
 void func_151AB7D8(void *arg0) {
-    u8 *state;
-    void *data;
+    Game1D6E80DropPayload *state;
+    Game1D6E80Slot *data;
 
-    state = (u8 *)arg0 + 0x58;
-    data = (u8 *)*(void **)state + 0x58;
-    if (*(u16 *)((u8 *)arg0 + 0x5E) != 0) {
-        func_100111C8(*(u16 *)(state + 6), arg0);
+    state = (Game1D6E80DropPayload *)((BloodDripEffect *)arg0 + 1);
+    data = (Game1D6E80Slot *)((ActorStateEffect *)*(void **)state + 1);
+    if (((Game1D6E80DropPayload *)((BloodDripEffect *)arg0 + 1))->sound != 0) {
+        func_100111C8(state->sound, arg0);
     }
-    *(s32 *)((u8 *)data + 0x1C) = 0;
+    data->effectB = 0;
     func_1513470C(arg0);
 }
 void func_15141DA4();

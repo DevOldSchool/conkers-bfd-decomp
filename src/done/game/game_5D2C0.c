@@ -2307,7 +2307,7 @@ s32 func_150333A8(ActorAttachment *arg0, struct127 *arg1) {
         }
         return 1;
     }
-    if ((D_80097B68 != arg1->waterY) && (arg1->y_position < (arg1->waterY + 300.0f))) {
+    if ((arg1->waterY != -10000.0f) && (arg1->y_position < (arg1->waterY + 300.0f))) {
         arg0->opacity = 0;
     } else {
         arg0->opacity = 0xFF;

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1DEF60.c
@@ -16,16 +17,16 @@ typedef struct Game1DEF60B1AB0Packet {
 } Game1DEF60B1AB0Packet;
 
 void func_151B1AB0(void *arg0) {
-    u8 *temp_v0;
+    TimedEffect *temp_v0;
     Game1DEF60B1AB0Packet packet;
 
     if ((s32)arg0 != 0) {
         packet.owner = arg0;
-        packet.type = *(u8 *)((u8 *)packet.owner + 0x3B);
+        packet.type = ((struct127 *)packet.owner)->unique_id;
         packet.value = 0.0f;
         temp_v0 = func_151491F4(0x3C, -1, 0x15, 1, 0x11, 0xC, 0xFF, 1);
         if (temp_v0 != 0) {
-            func_10022EC0((void *)(temp_v0 + 0x28), &packet, 0xC);
+            func_10022EC0(temp_v0 + 1, &packet, 0xC);
         }
     }
 }
@@ -160,27 +161,27 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
     }
 }
 
-void func_151B1FAC(void *arg0, void *arg1, u8 arg2) {
+void func_151B1FAC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_t6;
-    u8 *temp_v0;
+    EffectOwner *temp_v0;
 
     temp_t6 = arg2;
-    temp_v0 = (u8 *)arg0 + 0x28;
+    temp_v0 = (EffectOwner *)(arg0 + 1);
     if (temp_t6 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)(temp_v0 + 4) = *(u8 *)((u8 *)arg1 + 9);
-        } else if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)temp_v0) {
-            u8 *dst = temp_v0;
+        if ((s32)temp_v0->actor == arg1->subject.address) {
+            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actorKey = arg1->unk_09;
+        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
+            EffectOwner *dst = temp_v0;
 
-            *(s32 *)dst = *(s32 *)arg1;
-            *(u8 *)(dst + 4) = *(u8 *)((u8 *)arg1 + 8);
+            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actorKey = arg1->unk_08;
         }
     } else if (temp_t6 == 0) {
-        s32 temp_v1 = *(s32 *)arg1;
+        s32 temp_v1 = arg1->subject.address;
 
-        if ((temp_v1 == *(s32 *)temp_v0) ||
-            (temp_v0[4] == *(u8 *)((u8 *)arg1 + 4))) {
+        if ((temp_v1 == (s32)temp_v0->actor) ||
+            (arg1->unk_04.key == temp_v0->actorKey)) {
             func_1516972C(arg0);
         }
     }

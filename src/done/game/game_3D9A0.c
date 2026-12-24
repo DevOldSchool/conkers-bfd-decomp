@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_3D9A0.c
@@ -14,7 +15,7 @@ void func_150104F0(void) {
     Col *c = (Col *)&D_800D9950;
 
     c->unk[0] = c->unk[1] = c->unk[2] = 0;
-    *(f32 *)((u8 *)func_151149AC(0xF6) + 0x7C) = 2.0f;
+    ((PlacedObject *)func_151149AC(0xF6))->unk_7C.f = 2.0f;
     D_80088980 = 0;
 }
 
@@ -33,16 +34,16 @@ void func_15010538(struct127 *arg0) {
     func_15161E24(arg0, 2, 2, 0x12C, 0x1E, 0x64, 0xC8, 0xFF, 0xFF, 1);
     {
         Game3D9A0Packet packet;
-        u8 *object;
+        TimedEffect *object;
 
         packet.owner = arg0;
-        packet.type = ((u8 *)packet.owner)[0x3B];
+        packet.type = ((struct127 *)packet.owner)->unique_id;
         packet.x = 0;
         packet.y = 0;
         packet.z = 0;
         object = func_15149130(0x12C, -1, 0x50, -1, 0, 0x3D, 0xC, 0xFF, 1);
         if (object != 0) {
-            func_10022EC0(object + 0x28, &packet, sizeof(packet));
+            func_10022EC0(object + 1, &packet, sizeof(packet));
         }
     }
 }

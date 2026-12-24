@@ -1,7 +1,7 @@
 # Maintained assembly source for the GAME's original-assembly units
 
 Evidence kind: `structural_analysis`. The GAME routines recorded as
-`original_asm` are hand-written assembly; see the
+`original_asm` are original assembly, proven or likely; see the
 [audit](../original_asm_audit.md). This note records how their units get
 maintained source, in the way main's did
 ([main note](../main/main_maintained_assembly.md)). The routines stay
@@ -36,7 +36,9 @@ object
   its two routines now take this route and the C functions are
   `src/done/game/game_DB750.c`. `game_215960` also holds matched C and is
   left as it is.
-  The four units of the five provisional float helpers are left out.
+  The four units of the five float helpers were left out until 2026-12-24, when
+  the maintainer decided to count them as original assembly, likely rather than
+  proven ([review](families/game_float_leaf_function_review.md)).
 
 ## What the report credits, and when
 
@@ -78,8 +80,8 @@ bytes. With `src/game/game_D4C20.s`:
 
 ## All units
 
-27 units have maintained source: the 26 whose members were all original
-assembly, and `game_DAFA0` after its split. They hold 69 routines (42,448
+31 units have maintained source: the 30 whose members were all original
+assembly, and `game_DAFA0` after its split. They hold 74 routines (42,784
 registered bytes) and the sine table of `game_D5650` (2,096 bytes). Each
 file was written by one author and checked against the instructions by a
 different reader; every finding was applied. The report counts a routine's
@@ -98,8 +100,10 @@ bytes without the zero padding outside its symbol.
 | `game_D4C40` | `0xA7790:0xA7960` | 1 | 460 of 460 |
 | `game_D4E10` | `0xA7960:0xA7B80` | 4 | 536 of 536 |
 | `game_D5030` | `0xA7B80:0xA7BC0` | 1 | 56 of 56 |
+| `game_D5070` | `0xA7BC0:0xA7C10` | 1 | 76 of 76 |
 | `game_D50C0` | `0xA7C10:0xA7CB0` | 1 | 148 of 148 |
 | `game_D51B0` | `0xA7D00:0xA7DA0` | 1 | 148 of 148 |
+| `game_D5250` | `0xA7DA0:0xA7DF0` | 1 | 76 of 76 |
 | `game_D52A0` | `0xA7DF0:0xA8050` | 1 | 600 of 600 |
 | `game_D5500` | `0xA8050:0xA81A0` | 1 | 332 of 332 |
 | `game_D5650` | `0xA81A0:0xAA470` | 5 | 8,912 of 8,912 |
@@ -109,20 +113,26 @@ bytes without the zero padding outside its symbol.
 | `game_D9E70` | `0xAC9C0:0xAD770` | 2 | 3,492 of 3,492 |
 | `game_DAC20` | `0xAD770:0xAD780` | 1 | 4 of 4 |
 | `game_DAC30` | `0xAD780:0xAD8B0` | 2 | 292 of 292 |
+| `game_DAD60` | `0xAD8B0:0xAD900` | 1 | 76 of 76 |
+| `game_DADB0` | `0xAD900:0xAD960` | 2 | 92 of 92 |
 | `game_DAE10` | `0xAD960:0xAD9A0` | 1 | 56 of 56 |
 | `game_DAE50` | `0xAD9A0:0xADAF0` | 4 | 324 of 324 |
 | `game_DAFA0` | `0xADAF0:0xAE2A0` | 2 | 1,960 of 1,960 |
 | `game_DF260` | `0xB1DB0:0xB1E20` | 1 | 112 of 112 |
 | `game_128970` | `0xFB4C0:0xFB8C0` | 1 | 1,012 of 1,012 |
-| 27 units | | 69 | 44,332 of 44,332 |
+| 31 units | | 74 | 44,652 of 44,652 |
 
-Left out: the four units of the five provisional float helpers
-(`game_D5070`, `game_D5250`, `game_DAD60`, `game_DADB0`; 320 counted bytes)
-and `game_215960`, where the 64 zero bytes of `func_151EF000` share a unit
+`game_D5070`, `game_D5250`, `game_DAD60` and `game_DADB0`, the units of the five
+float helpers, were added on 2026-12-24: 336 registered bytes, of which 320 are
+counted and 16 are zero padding. `./conker objdiff report`
+at `272f22de`, which joins that change with other work, passes with code at
+2,246,328 of 2,246,328 bytes and 5,919 of 5,919 functions matched.
+
+Left out: `game_215960`, where the 64 zero bytes of `func_151EF000` shared a unit
 with matched C.
 
-Checks on 2026-12-23 at the tip that merges `origin/main` `48f16b19`, with
-main and GAME objects rebuilt from nothing:
+Checks on 2026-12-23, before the float helpers were added, at the tip that
+merges `origin/main` `48f16b19`, with main and GAME objects rebuilt from nothing:
 
 - `./conker build`, `./conker game-build` and `./conker build --all --assets`
   pass;
@@ -137,7 +147,7 @@ main and GAME objects rebuilt from nothing:
   bytes, 2 matched under the rules, the 16 R4 findings `func_150AE36C` had
   before the split, nothing new.
 
-The 388 code bytes the report still leaves unmatched are the five float
+The 388 code bytes that report left unmatched were the five float
 helpers (76, 76, 76, 48 and 44), `func_151EF000` (64) and the four counted
 bytes of main's zero words at `0x226B0`.
 

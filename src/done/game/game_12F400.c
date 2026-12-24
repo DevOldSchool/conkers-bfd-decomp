@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_12F400.c
@@ -70,9 +71,11 @@ void *func_15101F50(u8 *arg0, s32 arg1) {
 }
 typedef struct Game12F400Animation {
     u8 pad0[0x24];
-    u8 *linked24, *linked28, *linked2C;
+    SpriteEffect *linked24;
+    BeamEffect *linked28;
+    u8 *linked2C;
     u8 pad30[4];
-    u8 *linked34;
+    SpriteEffect *linked34;
     f32 field38, field3C, field40;
     u8 pad44[0xC];
     f32 angle, rate, rotation, velocity, targetVelocity, velocityRange;
@@ -85,11 +88,11 @@ f32 func_150ADA68(void);
 
 s32 func_151022AC(u8 *arg0) {
     Game12F400Animation *state;
-    u8 *scaleLink;
-    u8 *particleLink;
-    Game12F400Animation *child;
+    BeamEffect *scaleLink;
+    LightEffect *particleLink;
+    SpriteEffect *child;
 
-    state = (Game12F400Animation *)(arg0 + 0x110);
+    state = (Game12F400Animation *)((BeamEffect *)arg0 + 1);
     state->angle += state->rate * D_800BE9A4;
     state->angle = func_15144B68(state->angle);
     state->rotation += state->velocity * D_800BE9A4;
@@ -108,7 +111,7 @@ s32 func_151022AC(u8 *arg0) {
     state->field38 += (state->field3C - state->field38) * state->field40;
     if (state->linked28 != NULL) {
         scaleLink = state->linked28;
-        *(f32 *)(scaleLink + 0x2C) = *(f32 *)(scaleLink + 0x30) =
+        scaleLink->width = scaleLink->height =
             (func_150ADA68() * 0.2f + 0.4f) * state->field38;
     }
     state->alphaTimer -= D_800BE9A4;
@@ -119,18 +122,18 @@ s32 func_151022AC(u8 *arg0) {
     state->alpha += (state->targetAlpha - state->alpha) * state->alphaBlend;
     arg0[0x5C] = state->alpha;
     if (state->linked28 != NULL) {
-        state->linked28[0x5C] = arg0[0x5C];
+        state->linked28->alpha = arg0[0x5C];
     }
     if (state->linked24 != NULL) {
-        state->linked24[0x2B] = arg0[0x5C];
+        state->linked24->alpha = arg0[0x5C];
     }
     if (state->linked2C != NULL) {
-        particleLink = state->linked2C;
-        (*(u8 **)(particleLink + 0x14))[0x2F] = (func_150ADA20() & 3) + 2;
+        particleLink = (LightEffect *)state->linked2C;
+        particleLink->light->range = (func_150ADA20() & 3) + 2;
     }
     if (state->linked34 != NULL) {
-        child = (Game12F400Animation *)state->linked34;
-        child->field38 = child->field3C = func_150ADA68() * 10.0f + 120.0f;
+        child = state->linked34;
+        child->halfWidth = child->halfHeight = func_150ADA68() * 10.0f + 120.0f;
     }
     return 1;
 }
@@ -160,7 +163,7 @@ typedef struct {
     u8 field78;
 } Game12F400Inner;
 
-typedef struct {
+typedef struct Game12F400Object {
     u8 pad0[4];
     u8 type;
     u8 pad5[0x317];
@@ -229,11 +232,16 @@ typedef struct Game12F400LinkedState {
     Game12F400DeepState *deep;
 } Game12F400LinkedState;
 
-typedef struct Game12F400ControlState {
-    u8 pad0[0x110];
+typedef struct Game12F400ControlPayload {
     Game12F400LinkedState *linked;
-    u8 pad114[0x1E];
+    u8 unk_04[0x1E];
     u8 selector;
+} Game12F400ControlPayload;
+
+/* The beam that a flare or a sprite belongs to. */
+typedef struct Game12F400ControlState {
+    BeamEffect beam;
+    Game12F400ControlPayload payload;
 } Game12F400ControlState;
 
 typedef struct Game12F400State {
@@ -243,12 +251,12 @@ typedef struct Game12F400State {
 } Game12F400State;
 
 s32 func_1510281C(Game12F400State *arg0, s16 arg1) {
-    Game12F400LinkedState **temp_v0;
+    Game12F400ControlPayload *temp_v0;
     Game12F400LinkedState *temp_v1;
 
-    temp_v0 = (Game12F400LinkedState **)((u8 (*)[1])arg0->control)[0x110];
-    if (arg1 == *(u8 *)((u8 *)temp_v0 + 0x22)) {
-        temp_v1 = *temp_v0;
+    temp_v0 = &arg0->control->payload;
+    if (arg1 == temp_v0->selector) {
+        temp_v1 = temp_v0->linked;
         if ((temp_v1 == 0) || (temp_v1->deep->active != 0)) {
             return 0;
         }
@@ -258,8 +266,14 @@ s32 func_1510281C(Game12F400State *arg0, s16 arg1) {
     }
     return 1;
 }
-s32 func_15102884(void *arg0, s32 arg1) {
-    if (!(*(u8 *)((u8 *)arg0 + 0xAC) & 1)) {
+/* The payload of the puffs that game_12DAB0.c makes. */
+typedef struct Game12F400PuffPayload {
+    BeamEffect *parent;
+    u8 flags;               // bit 0: draw
+} Game12F400PuffPayload;
+
+s32 func_15102884(SpriteEffect *arg0, s32 arg1) {
+    if (!(((Game12F400PuffPayload *)(arg0 + 1))->flags & 1)) {
         return 0;
     }
     return 1;
@@ -272,12 +286,12 @@ typedef struct Game12F400WideState {
 } Game12F400WideState;
 
 s32 func_151028AC(Game12F400WideState *arg0, s16 arg1) {
-    Game12F400LinkedState **temp_v0;
+    Game12F400ControlPayload *temp_v0;
     Game12F400LinkedState *temp_v1;
 
-    temp_v0 = (Game12F400LinkedState **)((u8 (*)[1])arg0->control)[0x110];
-    if (arg1 == *(u8 *)((u8 *)temp_v0 + 0x22)) {
-        temp_v1 = *temp_v0;
+    temp_v0 = &arg0->control->payload;
+    if (arg1 == temp_v0->selector) {
+        temp_v1 = temp_v0->linked;
         if ((temp_v1 == 0) || (temp_v1->deep->active != 0)) {
             return 0;
         }

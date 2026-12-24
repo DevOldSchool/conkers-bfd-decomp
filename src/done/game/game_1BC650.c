@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1BC650.c
@@ -65,9 +66,9 @@ s32 func_1518F384(u8 *arg0) {
         f32 secondValue;
         s16 firstReady;
         s16 secondReady;
-    } *state = (struct RangeState *)(arg0 + 0x110);
+    } *state = (struct RangeState *)((BeamEffect *)arg0 + 1);
 
-    if (*(s16 *)(arg0 + 0x12C) == 0) {
+    if (((struct RangeState *)((BeamEffect *)arg0 + 1))->firstReady == 0) {
         state->firstValue = func_150ADA68() * (state->firstHigh - state->firstLow) + state->firstLow;
         state->firstReady = 1;
     }
@@ -75,8 +76,8 @@ s32 func_1518F384(u8 *arg0) {
         state->secondValue = func_150ADA68() * (state->secondHigh - state->secondLow) + state->secondLow;
         state->secondReady = 1;
     }
-    *(f32 *)(arg0 + 0x30) += (state->secondValue - *(f32 *)(arg0 + 0x30)) * 0.359f;
-    *(f32 *)(arg0 + 0x2C) += (state->firstValue - *(f32 *)(arg0 + 0x2C)) * 0.186f;
+    ((BeamEffect *)arg0)->height += (state->secondValue - ((BeamEffect *)arg0)->height) * 0.359f;
+    ((BeamEffect *)arg0)->width += (state->firstValue - ((BeamEffect *)arg0)->width) * 0.186f;
     return 1;
 }
 extern void func_15169260(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
@@ -88,17 +89,17 @@ void func_1518F45C(s32 arg0, u8 arg1) {
 }
 void func_15169850(void *, u8, void *, void *, void *);
 
-void func_1518F49C(u8 *arg0, EffectEvent *arg1, u8 arg2) {
+void func_1518F49C(JointEmitterEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 first;
     s32 second;
     u8 first_kind;
     u8 second_kind;
 
-    func_15169850(arg1, arg2, arg0 + 0x18, arg0 + 0x1C, arg0);
+    func_15169850(arg1, arg2, &arg0->actor, &arg0->actorKey, arg0);
     if (arg2 == 0x49) {
-        first = *(s32 *)((u8 *)arg0 + 0x18);
+        first = (s32)arg0->actor;
         second = arg1->subject.address;
-        first_kind = *(u8 *)((u8 *)arg0 + 0x1C);
+        first_kind = arg0->actorKey;
         second_kind = arg1->unk_04.key;
         if ((first == second) || (first_kind == second_kind)) {
             func_1516972C(arg0);
@@ -125,16 +126,6 @@ s32 func_1518F5D0(struct127 *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
         arg0, record,
         arg2, arg3, (s32)arg4, (s32)arg5, (s32)arg6, arg7, (s32)arg8, arg9);
 }
-typedef struct Game1BC650CreatePacket {
-    f32 zero;
-    Game1BC650Record record;
-    s32 child;
-    s8 field58;
-    s8 field59;
-    u8 field5A;
-    u8 pad5B;
-} Game1BC650CreatePacket;
-
 typedef struct Game1BC650Spawn {
     void *owner;
     u8 field4;
@@ -158,7 +149,7 @@ s32 func_1518F5D0(struct127 *arg0, s32 arg1, s16 arg2, s8 arg3,
     Game1BC650Spawn spawn;
     s8 enabled;
     Game1BC650CreatePacket packet;
-    u8 *data;
+    Game1BC650CreatePacket *data;
     void *result;
 
     packet.zero = 0.0f;
@@ -186,15 +177,15 @@ s32 func_1518F5D0(struct127 *arg0, s32 arg1, s16 arg2, s8 arg3,
     spawn.fieldD = 1;
     result = func_151D2F00(&spawn, arg7 + 0x60, arg8, arg9);
     if (result != 0) {
-        data = (u8 *)result + 0x30;
+        data = &((CharacterFireEffect *)result)->packet;
         func_10022EC0(data, &packet, 0x5CU);
         if (arg5 != -1) {
-            *(LightEffect **)(data + 0x54) = func_1519021C((s32)result, arg0,
+            data->child = func_1519021C((s32)result, arg0,
                 arg5, arg2, arg8, arg9);
         } else {
-            *(LightEffect **)(data + 0x54) = NULL;
+            data->child = NULL;
         }
-        func_151D2AB0(*(s32 *)(data + 0x48));
+        func_151D2AB0(data->record.model);
         func_1000FA64(0x4D, (s16)(s32)arg0->x_position,
             (s16)(s32)arg0->y_position,
             (s16)(s32)arg0->z_position, 0x3A98, 0x7D0, 0x320,
@@ -204,29 +195,29 @@ s32 func_1518F5D0(struct127 *arg0, s32 arg1, s16 arg2, s8 arg3,
 }
 extern void func_1518F8E0(void *arg0);
 
-s32 func_1518F7C4(void *arg0) {
-    f32 *p = (f32 *)((u8 *)arg0 + 0x30);
+s32 func_1518F7C4(ParticleListEffect *arg0) {
+    Game1BC650CreatePacket *p = (Game1BC650CreatePacket *)(arg0 + 1);
 
-    p[0] += (p[1] + (func_150ADA68() * p[2])) * D_800BE9A4;
+    p->zero += (p->record.rate + (func_150ADA68() * p->record.rateRange)) * D_800BE9A4;
     func_1518F8E0(arg0);
-    if (((s8 *)p)[0x58] != -1) {
-        return D_8008D67C[((s8 *)p)[0x58]](arg0);
+    if (p->field58 != -1) {
+        return D_8008D67C[p->field58](arg0);
     }
     return 1;
 }
 
-void func_1518F858(void *arg0) {
+void func_1518F858(ParticleListEffect *arg0) {
     s8 *field;
 
-    field = (s8 *)((u8 *)arg0 + 0x89);
+    field = &((Game1BC650CreatePacket *)(arg0 + 1))->field59;
     if (*field != -1) {
         D_8008D680[*field]();
     }
 }
-void func_1518F89C(void *arg0) {
+void func_1518F89C(ParticleListEffect *arg0) {
     f32 *temp_v0;
 
-    temp_v0 = (f32 *)((u8 *)arg0 + 0x30);
+    temp_v0 = (f32 *)(arg0 + 1);
     *temp_v0 = temp_v0[3] + (temp_v0[4] * func_150ADA68());
     func_1518F8E0(arg0);
 }
@@ -301,31 +292,21 @@ void func_1518F8E0(void *arg0) {
 
 extern void func_1514BE20(s32 arg0);
 
-s32 func_1518FC04(void *arg0, void *arg1) {
-    struct {
-        u8 pad0[0x2C];
-        s32 *field2C;
-    } *temp_a2;
-    void *temp_a0;
+s32 func_1518FC04(ListedParticleEffect *arg0, void *arg1) {
+    BeamEffect *effect;
 
-    temp_a2 = arg0;
-    temp_a0 = temp_a2->field2C;
-    *(Vec3f *)((u8 *)temp_a0 + 0x34) = *(Vec3f *)arg1;
-    func_1514BE20((s32) temp_a0);
+    effect = arg0->effect;
+    effect->position = *(Vec3f *)arg1;
+    func_1514BE20((s32) effect);
     return 1;
 }
 
-s32 func_1518FC44(void *arg0, void *arg1) {
-    struct {
-        u8 pad0[0x2C];
-        s32 *field2C;
-    } *temp_a2;
-    void *temp_a0;
+s32 func_1518FC44(ListedParticleEffect *arg0, void *arg1) {
+    BeamEffect *effect;
 
-    temp_a2 = arg0;
-    temp_a0 = temp_a2->field2C;
-    *(Vec3f *)((u8 *)temp_a0 + 0x34) = *(Vec3f *)arg1;
-    func_1514BF50(temp_a0);
+    effect = arg0->effect;
+    effect->position = *(Vec3f *)arg1;
+    func_1514BF50(effect);
     return 1;
 }
 typedef struct Game1BC650EmitterParams {
@@ -640,6 +621,13 @@ const u8 *func_1519003C(u8 *arg0, s32 *arg1) {
     }
     return var_v1;
 }
+/* The payload of the light that func_1519021C makes. */
+typedef struct Game19021CPayload {
+    EffectOwner owner;
+    f32 values[8];
+    s32 source;
+} Game19021CPayload;
+
 typedef struct Game19021CLocals {
     s32 position[3];
     s32 source;
@@ -683,8 +671,8 @@ LightEffect *func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4
                            0, 0xFF, 0xD1, 0, 0xFF, 0, 0x30, arg4, arg5);
     if (result != 0) {
         func_10022EC0(result + 1, &locals.node, 8);
-        func_10022EC0((u8 *)(result + 1) + 8, locals.values, 0x20);
-        func_10022EC0((u8 *)(result + 1) + 0x28, &locals.source, 4);
+        func_10022EC0(((Game19021CPayload *)(result + 1))->values, locals.values, 0x20);
+        func_10022EC0(&((Game19021CPayload *)(result + 1))->source, &locals.source, 4);
     }
     return result;
 }

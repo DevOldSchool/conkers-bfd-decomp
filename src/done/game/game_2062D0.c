@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_2062D0.c
@@ -173,7 +174,7 @@ s32 func_151D8FE0(void) {
     sp1C = *(s32 *)D_800AB34C;
     return ((u8 *)&sp1C)[func_150ADA20() & 3];
 }
-typedef struct {
+typedef struct Game1DC034Packet {
     s32 field00;
     s32 field04;
     s16 field08;
@@ -573,20 +574,20 @@ f32 func_150ADA68(void);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32,
                    f32, u8, void *, u8, u8, u8, s32);
 
-void func_151D9EB0(u8 *arg0) {
+void func_151D9EB0(TimedEffect *arg0) {
     Game2062D0Secondary *temp_v1;
 
-    *(s16 *)(arg0 + 0x28) =
-        (s16)(*(s16 *)(arg0 + 0x28) - D_800BE9E4);
-    if (*(s16 *)(arg0 + 0x28) < 0) {
-        temp_v1 = (Game2062D0Secondary *)(arg0 + 0x28);
+    ((Game2062D0Secondary *)(arg0 + 1))->timer =
+        (s16)(((Game2062D0Secondary *)(arg0 + 1))->timer - D_800BE9E4);
+    if (((Game2062D0Secondary *)(arg0 + 1))->timer < 0) {
+        temp_v1 = (Game2062D0Secondary *)(arg0 + 1);
         func_151D9014(&temp_v1->direction.x, &D_800A5480.x,
                        (s32)temp_v1->kind,
                        (func_150ADA68() * 0.157f) + -0.657f,
                        (func_150ADA20() % 41U) + 0x23,
                        (s32)temp_v1->color, temp_v1->size, 0,
                        1.0f, 1.0f, (s32)temp_v1->mode, 0, 1, 0,
-                       (s32)arg0[0xC], (s32)arg0[1]);
+                       (s32)arg0->unk_0C, (s32)arg0->link.group);
         temp_v1->timer =
             (s16)((func_150ADA20() % 111U) + 0x1E);
     }
@@ -769,15 +770,15 @@ s32 func_151DA368(BeamEffect *arg0) {
     return 1;
 }
 
-s32 func_151DA6A8(u8 *arg0) {
+s32 func_151DA6A8(BeamEffect *arg0) {
     s32 var_v1;
-    u8 *temp_v0;
+    Game1DA368Motion *temp_v0;
 
-    if (*(s32 *)((u8 *)arg0 + 0x58) & 1) {
-        temp_v0 = (void *)(arg0 + 0x128);
+    if (arg0->flags & 1) {
+        temp_v0 = &((Game1DA368Payload *)(arg0 + 1))->motion;
         var_v1 = D_800BE9E4;
         while (var_v1--) {
-            *(f32 *)((u8 *)temp_v0 + 0x10) *= *(f32 *)((u8 *)temp_v0 + 0x14);
+            temp_v0->center *= temp_v0->decay;
         }
     }
     return 1;
@@ -1107,110 +1108,110 @@ void *func_151DAE28(Game2062D0QuadMesh *arg0, s16 arg1) {
     return result;
 }
 void func_151DB004(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0x14) = (s8) ((func_150ADA20() % 56U) + 0x50);
-    *(s8 *)((u8 *)arg0 + 0x15) = 0;
-    *(s8 *)((u8 *)arg0 + 0x16) = 0;
-    *(s8 *)((u8 *)arg0 + 0x18) = (s8) ((func_150ADA20(arg0) % 46U) + 0xB4);
-    *(s8 *)((u8 *)arg0 + 0x19) = 0;
-    *(s8 *)((u8 *)arg0 + 0x1A) = 0;
+    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->field15 = 0;
+    ((Game1DC034Packet *)arg0)->field16 = 0;
+    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20(arg0) % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->field19 = 0;
+    ((Game1DC034Packet *)arg0)->field1A = 0;
 }
-void func_151DB068(void *arg0) {
-    s8 temp_v1;
-    s8 temp_v1_2;
+void func_151DB068(Game1DC034Packet *arg0) {
+    u8 temp_v1;
+    u8 temp_v1_2;
 
     temp_v1 = (func_150ADA20() % 56U) + 0x64;
-    *(s8 *)((u8 *)arg0 + 0x15) = temp_v1;
-    *(s8 *)((u8 *)arg0 + 0x14) = temp_v1;
-    *(s8 *)((u8 *)arg0 + 0x16) = 0;
+    arg0->field15 = temp_v1;
+    arg0->field14 = temp_v1;
+    arg0->field16 = 0;
     temp_v1_2 = (func_150ADA20(arg0) % 46U) + 0xB4;
-    *(s8 *)((u8 *)arg0 + 0x19) = temp_v1_2;
-    *(s8 *)((u8 *)arg0 + 0x18) = temp_v1_2;
-    *(s8 *)((u8 *)arg0 + 0x1A) = 0;
+    arg0->field19 = temp_v1_2;
+    arg0->field18 = temp_v1_2;
+    arg0->field1A = 0;
 }
 void func_151DB0CC(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0x14) = (s8) ((func_150ADA20() % 56U) + 0x50);
-    *(s8 *)((u8 *)arg0 + 0x15) = (s8) ((func_150ADA20() % 56U) + 0x50);
-    *(s8 *)((u8 *)arg0 + 0x16) = 0;
-    *(s8 *)((u8 *)arg0 + 0x18) = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    *(s8 *)((u8 *)arg0 + 0x19) = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    *(s8 *)((u8 *)arg0 + 0x1A) = 0;
+    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->field15 = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->field16 = 0;
+    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->field19 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->field1A = 0;
 }
 void func_151DB15C(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0x14) = (s8) ((func_150ADA20() % 56U) + 0x50);
-    *(s8 *)((u8 *)arg0 + 0x15) = (s8) ((func_150ADA20() % 56U) + 0x50);
-    *(s8 *)((u8 *)arg0 + 0x16) = 0;
-    *(s8 *)((u8 *)arg0 + 0x18) = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    *(s8 *)((u8 *)arg0 + 0x19) = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    *(s8 *)((u8 *)arg0 + 0x1A) = 0;
+    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->field15 = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->field16 = 0;
+    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->field19 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->field1A = 0;
 }
 void func_151DB1EC(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0x14) = (s8) ((func_150ADA20() % 56U) + 0x50);
-    *(s8 *)((u8 *)arg0 + 0x15) = (s8) ((func_150ADA20() % 56U) + 0x50);
-    *(s8 *)((u8 *)arg0 + 0x16) = 0;
-    *(s8 *)((u8 *)arg0 + 0x18) = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    *(s8 *)((u8 *)arg0 + 0x19) = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    *(s8 *)((u8 *)arg0 + 0x1A) = 0;
+    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->field15 = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->field16 = 0;
+    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->field19 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->field1A = 0;
 }
 void func_151DB27C(void *arg0) {
-    *(u8 *)((u8 *)arg0 + 0x14) = 0xFF;
-    *(u8 *)((u8 *)arg0 + 0x15) = 0xFF;
-    *(u8 *)((u8 *)arg0 + 0x16) = 0xFF;
-    *(u8 *)((u8 *)arg0 + 0x18) = 0xB4;
-    *(u8 *)((u8 *)arg0 + 0x19) = 0xC8;
-    *(u8 *)((u8 *)arg0 + 0x1A) = 0xC8;
+    ((Game1DC034Packet *)arg0)->field14 = 0xFF;
+    ((Game1DC034Packet *)arg0)->field15 = 0xFF;
+    ((Game1DC034Packet *)arg0)->field16 = 0xFF;
+    ((Game1DC034Packet *)arg0)->field18 = 0xB4;
+    ((Game1DC034Packet *)arg0)->field19 = 0xC8;
+    ((Game1DC034Packet *)arg0)->field1A = 0xC8;
 }
 void func_151DB2A8(void *arg0) {
-    *(u8 *)((u8 *)arg0 + 0x14) = 0;
-    *(u8 *)((u8 *)arg0 + 0x15) = 0xC8;
-    *(u8 *)((u8 *)arg0 + 0x16) = 0;
-    *(u8 *)((u8 *)arg0 + 0x18) = 0;
-    *(u8 *)((u8 *)arg0 + 0x19) = 0xC8;
-    *(u8 *)((u8 *)arg0 + 0x1A) = 0;
+    ((Game1DC034Packet *)arg0)->field14 = 0;
+    ((Game1DC034Packet *)arg0)->field15 = 0xC8;
+    ((Game1DC034Packet *)arg0)->field16 = 0;
+    ((Game1DC034Packet *)arg0)->field18 = 0;
+    ((Game1DC034Packet *)arg0)->field19 = 0xC8;
+    ((Game1DC034Packet *)arg0)->field1A = 0;
 }
 void func_151DB2CC(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0x14) = 0;
-    *(s8 *)((u8 *)arg0 + 0x15) = (s8) ((func_150ADA20() % 56U) + 0x50);
-    *(s8 *)((u8 *)arg0 + 0x16) = 0;
-    *(s8 *)((u8 *)arg0 + 0x18) = 0;
-    *(s8 *)((u8 *)arg0 + 0x19) = (s8) ((func_150ADA20(arg0) % 46U) + 0xB4);
-    *(s8 *)((u8 *)arg0 + 0x1A) = 0;
+    ((Game1DC034Packet *)arg0)->field14 = 0;
+    ((Game1DC034Packet *)arg0)->field15 = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->field16 = 0;
+    ((Game1DC034Packet *)arg0)->field18 = 0;
+    ((Game1DC034Packet *)arg0)->field19 = (s8) ((func_150ADA20(arg0) % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->field1A = 0;
 }
 void func_151DB330(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0x14) = (s8) ((func_150ADA20() % 21U) + 0x5F);
-    *(s8 *)((u8 *)arg0 + 0x15) = (s8) ((func_150ADA20() % 21U) + 0x5F);
-    *(s8 *)((u8 *)arg0 + 0x16) = (s8) ((func_150ADA20() % 11U) + 0x2D);
-    *(s8 *)((u8 *)arg0 + 0x18) = (s8) ((func_150ADA20() & 0xF) + 0x3A);
-    *(s8 *)((u8 *)arg0 + 0x19) = (s8) ((func_150ADA20() & 0xF) + 0x3C);
-    *(s8 *)((u8 *)arg0 + 0x1A) = (s8) ((func_150ADA20() % 11U) + 0x19);
+    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 21U) + 0x5F);
+    ((Game1DC034Packet *)arg0)->field15 = (s8) ((func_150ADA20() % 21U) + 0x5F);
+    ((Game1DC034Packet *)arg0)->field16 = (s8) ((func_150ADA20() % 11U) + 0x2D);
+    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20() & 0xF) + 0x3A);
+    ((Game1DC034Packet *)arg0)->field19 = (s8) ((func_150ADA20() & 0xF) + 0x3C);
+    ((Game1DC034Packet *)arg0)->field1A = (s8) ((func_150ADA20() % 11U) + 0x19);
 }
-void func_151DB3D8(void *arg0) {
-    s8 temp_v1;
-    s8 temp_v1_2;
+void func_151DB3D8(Game1DC034Packet *arg0) {
+    u8 temp_v1;
+    u8 temp_v1_2;
 
-    *(s8 *)((u8 *)arg0 + 0x14) = 0;
+    arg0->field14 = 0;
     temp_v1 = (func_150ADA20() % 56U) + 0x50;
-    *(s8 *)((u8 *)arg0 + 0x16) = temp_v1;
-    *(s8 *)((u8 *)arg0 + 0x15) = temp_v1;
-    *(s8 *)((u8 *)arg0 + 0x18) = 0;
+    arg0->field16 = temp_v1;
+    arg0->field15 = temp_v1;
+    arg0->field18 = 0;
     temp_v1_2 = (func_150ADA20(arg0) % 46U) + 0xB4;
-    *(s8 *)((u8 *)arg0 + 0x1A) = temp_v1_2;
-    *(s8 *)((u8 *)arg0 + 0x19) = temp_v1_2;
+    arg0->field1A = temp_v1_2;
+    arg0->field19 = temp_v1_2;
 }
 void func_151DB43C(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0x14) = (s8) ((func_150ADA20() % 56U) + 0x50);
-    *(s8 *)((u8 *)arg0 + 0x15) = 0;
-    *(s8 *)((u8 *)arg0 + 0x16) = (s8) ((func_150ADA20() % 56U) + 0x50);
-    *(s8 *)((u8 *)arg0 + 0x18) = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    *(s8 *)((u8 *)arg0 + 0x19) = 0;
-    *(s8 *)((u8 *)arg0 + 0x1A) = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->field15 = 0;
+    ((Game1DC034Packet *)arg0)->field16 = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->field19 = 0;
+    ((Game1DC034Packet *)arg0)->field1A = (s8) ((func_150ADA20() % 46U) + 0xB4);
 }
 void func_151DB4CC(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0x14) = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    *(s8 *)((u8 *)arg0 + 0x15) = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    *(s8 *)((u8 *)arg0 + 0x16) = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    *(s8 *)((u8 *)arg0 + 0x18) = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    *(s8 *)((u8 *)arg0 + 0x19) = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    *(s8 *)((u8 *)arg0 + 0x1A) = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((Game1DC034Packet *)arg0)->field15 = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((Game1DC034Packet *)arg0)->field16 = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((Game1DC034Packet *)arg0)->field19 = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((Game1DC034Packet *)arg0)->field1A = (s8) ((func_150ADA20() % 56U) + 0xC8);
 }
 
 
@@ -1326,7 +1327,7 @@ typedef struct {
     f32 scale[3];
 } Game2062D0Motion;
 
-typedef struct {
+typedef struct Game2062D0Owner {
     u8 pad0[0x4C];
     f32 out[3];
     u8 unk58[0x50];
@@ -1772,7 +1773,7 @@ s32 (*D_8008FD04[])(void) = {
 };
 void (*D_8008FD38[])(void *) = {
     func_151DB004,
-    func_151DB068,
+    (void ( *)(void*))func_151DB068,
     func_151DB0CC,
     func_151DB15C,
     func_151DB1EC,
@@ -1780,8 +1781,8 @@ void (*D_8008FD38[])(void *) = {
     func_151DB2A8,
     func_151DB2CC,
     func_151DB330,
-    func_151DB3D8,
+    (void ( *)(void*))func_151DB3D8,
     func_151DB43C,
-    func_151DB068,
+    (void ( *)(void*))func_151DB068,
     func_151DB4CC,
 };

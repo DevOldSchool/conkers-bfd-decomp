@@ -506,7 +506,7 @@ void func_150242F8(s32, s32);
 void func_1501EC38(s32);
 void func_15020EC4(s32);
 void func_1501E81C(s32, s32);
-s32 func_150229E4(void *);
+s32 func_150229E4(struct127 *);
 void func_1502178C(void *, s32, s32);
 
 void func_1501DE18(s32 arg0) {
@@ -537,8 +537,8 @@ void func_1000E17C(void);
 
 void func_1501DF04(s32 arg0) {
     u8 *temp_v0;
-    u8 *var_v0;
-    u8 *end_v1;
+    struct127 *var_v0;
+    struct127 *end_v1;
     u8 temp_s0;
     u8 temp_s0_2;
 
@@ -560,12 +560,12 @@ void func_1501DF04(s32 arg0) {
     if ((D_800C35A9 == 0) && (D_800C3C8A != 1) && (D_800C3C8D == 0)) {
         func_1517EE40(0, 0, 0, 0x1E, 0, 0);
     }
-    end_v1 = (var_v0 = (u8 *)D_800CC2D0, (u8 *)&D_800D121C);
+    end_v1 = (var_v0 = D_800CC2D0, (struct127 *)&D_800D121C);
     do {
-        if (*(s32 *)var_v0 != 0) {
-            *(s8 *)(var_v0 + 0xA4) = 0;
+        if (var_v0->interaction_state != 0) {
+            var_v0->unk_A4 = 0;
         }
-        var_v0 += 0x32C;
+        var_v0++;
     } while (var_v0 != end_v1);
     D_800C3663 = 0;
     func_1000E17C();
@@ -1999,7 +1999,7 @@ s32 func_15083E0C(u8);
 void func_1502225C(s32, s32);
 
 void func_15022398(s32 arg0, s32 arg1) {
-    u8 *actor;
+    struct127 *actor;
     s32 id;
     s32 kind;
 
@@ -2008,24 +2008,24 @@ void func_15022398(s32 arg0, s32 arg1) {
             kind = D_800C35F0[arg1][arg0].index;
             id = func_15083E0C(kind);
             if (id != -1) {
-                actor = func_1505EEF4(id);
+                actor = (struct127 *)func_1505EEF4(id);
                 if (actor != NULL) {
-                    if (actor[5] == 3) {
+                    if (actor->unk5 == 3) {
                         if (D_800C35F0 != &D_800C35F0[arg1]) {
-                            actor[5] = 4;
+                            actor->unk5 = 4;
                         } else {
-                            actor[5] = 0;
+                            actor->unk5 = 0;
                         }
                     }
                     if (kind == 1) {
-                        *(s32 *)(actor + 0xF4) &= ~0x2A;
+                        actor->unkF4 &= ~0x2A;
                     }
                 } else if (id < D_800D2100) {
                     func_15082A44(&D_800D20FC[id], id, 0, arg1, 0);
-                    actor = func_1505EEF4(id);
+                    actor = (struct127 *)func_1505EEF4(id);
                     if (actor != NULL) {
-                        func_1505E650(actor, 0, 0.0f, 0.0f, 0.0f, 0.0f, 1);
-                        func_1502225C((struct127 *)actor - D_800CC2D0, arg1);
+                        func_1505E650((u8 *)actor, 0, 0.0f, 0.0f, 0.0f, 0.0f, 1);
+                        func_1502225C(actor - D_800CC2D0, arg1);
                     }
                 }
             }
@@ -2164,7 +2164,7 @@ void func_15022998(s32 *arg0) {
     }
 }
 
-s32 func_150229E4(void *arg0) {
+s32 func_150229E4(struct127 *arg0) {
     s32 set;
     s32 i;
     s32 owner;
@@ -2174,20 +2174,20 @@ s32 func_150229E4(void *arg0) {
     if (arg0 == NULL) {
         return 0;
     }
-    if (*(s32 *)arg0 == 0) {
+    if (arg0->interaction_state == 0) {
         return 0;
     }
     if (D_800C35C8[set] == NULL) {
         return 0;
     }
-    if (((u8 *)arg0)[5] == 4) {
+    if (arg0->unk5 == 4) {
         set = 1;
     }
-    owner = ((u8 *)arg0)[0x65];
+    owner = arg0->parentIndexPlusOne;
     if (owner != 0) {
         team = *(u8 *)((u32)&D_800CBFDF + owner * 0x32C);
     } else {
-        team = ((u8 *)arg0)[0x3B];
+        team = arg0->unique_id;
     }
     for (i = 0; i < D_800C363A[set]; i++) {
         if ((((u16 *)D_800C35C8[set])[i] != 0) &&
@@ -2360,7 +2360,7 @@ s32 func_15023264(s32 arg0, s32 arg1) {
                 dist = func_15023BB0((u32)entry + 0x18, 3, i, &found, 0, 0, 0, 0, 0, 0, arg0);
                 if (found != 0 && dist < bestDist) {
                     bestDist = dist;
-                    best = *(s16 *)((u8 *)found + 2);
+                    best = ((s16 *)found)[1];
                 }
             }
             count = D_800C363A[arg0];
@@ -2528,28 +2528,28 @@ void func_15061B4C(void);
 void func_1507E73C(struct127 *);
 void func_1507FEA0(s32 *);
 void func_150627D4(void *);
-s32 func_150229E4(void *);
+s32 func_150229E4(struct127 *);
 
 void func_1502378C(void) {
-    u8 *actor = (u8 *)D_800CC2D0;
+    struct127 *actor = D_800CC2D0;
     s32 i;
 
     if (D_800C3654[0] != 0) {
         func_1504A730();
         return;
     }
-    for (i = 0; i < 25; i++, actor += 0x32C) {
-        if (*(s32 *)actor == 0) {
+    for (i = 0; i < 25; i++, actor++) {
+        if (actor->interaction_state == 0) {
             continue;
         }
         D_800C3E78 = i;
         func_15022998((s32 *)actor);
-        func_1507E73C((struct127 *)actor);
+        func_1507E73C(actor);
         if (func_150229E4(actor) != 0) {
-            func_1502178C(actor, 0, -1);
-            func_150627D4(actor);
+            func_1502178C((u8 *)actor, 0, -1);
+            func_150627D4((u8 *)actor);
             func_1507FEA0((s32 *)actor);
-            *(s8 *)(actor + 0x2FF) = 1;
+            actor->hasUpdated = 1;
         }
     }
     func_15061B4C();

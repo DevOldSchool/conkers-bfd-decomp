@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_EDE60.c
@@ -173,7 +174,7 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
         enabled = 1;
         if (i != -1) {
             do {
-                *(GameEDE60Vec *)((u8 *)arg0->entries[i].resource + 0x40) = position;
+                *(GameEDE60Vec *)&((SpriteEffect *)arg0->entries[i].resource)->position = position;
                 i = arg0->entries[i].next_index;
             } while (i != -1);
         }
@@ -232,7 +233,7 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
                     packet.field24 = 1.035227f;
                     arg0->entries[index].resource = func_15130280(&packet, 1, NULL, 4, arg0->field0C, arg0->field01);
                     if (arg0->entries[index].resource != NULL) {
-                        func_10022EC0((u8 *)arg0->entries[index].resource + 0xA8, &owner, 4);
+                        func_10022EC0((SpriteEffect *)arg0->entries[index].resource + 1, &owner, 4);
                         arg0->last_index = arg0->entries[index].next_index;
                         arg0->entries[index].next_index = arg0->first_index;
                         arg0->first_index = index;
@@ -251,13 +252,13 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
     }
     if (kill) func_1516972C(arg0);
 }
-void func_150C1198(u8 *arg0) {
+void func_150C1198(SpriteEffect *arg0) {
     GameEDE60ResourceList *list;
     s16 index;
     s16 previous;
     s32 found;
 
-    list = *(GameEDE60ResourceList **) (arg0 + 0xA8);
+    list = *(GameEDE60ResourceList **)(arg0 + 1);
     found = 0;
     previous = -1;
     index = list->first_index;

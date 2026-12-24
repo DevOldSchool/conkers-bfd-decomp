@@ -24,8 +24,8 @@ void func_15190400(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     u8 temp_a2;
     u8 temp_a3;
 
-    if (!arg2 && ((stateWord = *(s32 *)(arg0 + 1), dataWord = arg1->subject.address,
-        temp_a2 = ((u8 *)(arg0 + 1))[4], temp_a3 = arg1->unk_04.key,
+    if (!arg2 && ((stateWord = (s32)((EffectOwner *)(arg0 + 1))->actor, dataWord = arg1->subject.address,
+        temp_a2 = ((EffectOwner *)(arg0 + 1))->actorKey, temp_a3 = arg1->unk_04.key,
         (stateWord == dataWord)) || (temp_a2 == temp_a3))) {
         func_1516972C(arg0);
     }

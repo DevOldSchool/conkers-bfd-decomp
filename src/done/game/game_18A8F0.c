@@ -608,7 +608,7 @@ f32 func_1515F008(s32 arg0, s32 arg1) {
 
     temp_v1 = (s16 *)arg0 + arg1;
     value = *temp_v1;
-    temp_v1 = (s16 *)((u8 *)temp_v1 + 0x20);
+    temp_v1 = temp_v1 + 0x10;
     value = *(u16 *)temp_v1 | (value * 0x10000);
     return (f32)value * 0.000015258789f;
 }
@@ -717,12 +717,12 @@ s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 void func_1515F2B8(struct127 *arg0, s32 arg1) {
     func_1505D024(arg0, 0x6001D, arg0->facingAngle, -1);
 }
-typedef struct {
+typedef struct Game18A8F0State {
     u8 pad_0[0x3B];
     u8 field_3B;
 } Game18A8F0State;
 
-typedef struct {
+typedef struct Game18A8F0Selection {
     u8 pad_0[0x1C];
     s32 field_1C;
 } Game18A8F0Selection;
@@ -738,14 +738,14 @@ void func_1515F2E8(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
     }
 }
 
-void func_1515F338(s32 arg0, s32 arg1) {
+void func_1515F338(struct127 *arg0, s32 arg1) {
     u8 r;
     u8 g;
     u8 b;
 
-    r = ((u8 *)D_800DCD20)[0];
-    g = ((u8 *)D_800DCD20)[1];
-    b = ((u8 *)D_800DCD20)[2];
+    r = D_800DCD20[0];
+    g = D_800DCD20[1];
+    b = D_800DCD20[2];
     if (D_800DCD94 != 97.0f) {
         D_800DCD94 += (97.0f - D_800DCD94) * 0.5f;
         r = (u8)(u32)D_800DCD94;
@@ -765,9 +765,9 @@ void func_1515F5C4(s32 arg0, s32 arg1) {
     u8 g;
     u8 b;
 
-    r = ((u8 *)D_800DCD20)[0];
-    g = ((u8 *)D_800DCD20)[1];
-    b = ((u8 *)D_800DCD20)[2];
+    r = D_800DCD20[0];
+    g = D_800DCD20[1];
+    b = D_800DCD20[2];
     if (D_800DCD94 != 229.0f) {
         D_800DCD94 += (229.0f - D_800DCD94) * 0.5f;
         r = (u8)(u32)D_800DCD94;
@@ -793,9 +793,9 @@ void func_1515F850(s32 arg0, s32 arg1) {
     f32 temp_ft5;
     u8 color[3];
 
-    color[0] = *(u8 *)((u8 *)D_800DCD20 + 0);
-    color[1] = *(u8 *)((u8 *)D_800DCD20 + 1);
-    color[2] = *(u8 *)((u8 *)D_800DCD20 + 2);
+    color[0] = D_800DCD20[0];
+    color[1] = D_800DCD20[1];
+    color[2] = D_800DCD20[2];
     temp_fv0 = func_15047D60(D_800DCDA0);
     temp_fa1 = (temp_fv0 * 29.5f) + 127.5f;
     temp_ft4 = (temp_fv0 * 71.0f) + 109.0f;
@@ -896,7 +896,7 @@ void (*D_8008B090[])(void *, void *) = {
     (void (*)(void *, void *))func_1515F2B8,
     (void (*)(void *, void *))func_1515F2E8,
     (void (*)(void *, void *))func_1515FB70,
-    func_150AF2E0,
+    (void (*)(void *, void *))func_150AF2E0,
     (void (*)(void *, void *))func_151A6B68,
     (void (*)(void *, void *))func_1515FB94,
     (void (*)(void *, void *))func_1515FC60,

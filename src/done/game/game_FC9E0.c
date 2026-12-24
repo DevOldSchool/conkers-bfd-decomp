@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_FC9E0.c
@@ -219,15 +220,15 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
     }
     return 1;
 }
-void func_150CFBEC(u8 *arg0, f32 *arg1, u8 arg2) {
+void func_150CFBEC(ScreenEffect *arg0, f32 *arg1, u8 arg2) {
     GameFC9E0State *temp_v0;
 
-    temp_v0 = (void *)(arg0 + 0x70);
+    temp_v0 = (GameFC9E0State *)(arg0 + 1);
     if (arg2 == 0x52) {
         temp_v0->flags = (u8)(temp_v0->flags | 1);
         temp_v0->phase = 0.0f;
-        temp_v0->originX = (f32) *(f32 *)((u8 *)arg0 + 0x10);
-        temp_v0->deltaX = (f32) (*arg1 - *(f32 *)((u8 *)arg0 + 0x10));
+        temp_v0->originX = (f32) arg0->x;
+        temp_v0->deltaX = (f32) (*arg1 - arg0->x);
     }
 }
 void func_150CFC38(f32 arg0) {

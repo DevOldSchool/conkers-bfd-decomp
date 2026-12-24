@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/effects/pipeexplode.c
@@ -67,28 +68,6 @@ typedef struct PipeExplodeDebris {
     s32 callbacks[6];
     u8 blue, alpha;
 } PipeExplodeDebris;
-
-typedef struct PipeExplodeSpark {
-    Vec3f position;
-    f32 unk_C;
-    u8 unk_10;
-    u8 unk_11[3];
-    f32 unk_14;
-    f32 unk_18;
-    u8 unk_1C;
-    u8 unk_1D[3];
-    f32 unk_20;
-    u8 unk_24;
-    u8 unk_25;
-    s16 unk_26;
-    f32 unk_28;
-    f32 unk_2C;
-    u8 unk_30, unk_31, unk_32, unk_33, unk_34, unk_35;
-    s16 unk_36;
-    u8 unk_38;
-    u8 unk_39[3];
-    f32 unk_3C;
-} PipeExplodeSpark;
 
 typedef struct PipeExplodeMessage {
     u8 id;
@@ -218,7 +197,7 @@ void func_150B2740(u8 arg0, u8 arg1) {
         f32 sinYaw;
         f32 cosYaw;
         Vec3f position;
-        PipeExplodeSpark spark;
+        GameE3900Spawn spark;
         PipeExplodeMessage message;
 
         cosYaw = func_151423D8(D_8009F920[arg0].angle);
@@ -226,28 +205,28 @@ void func_150B2740(u8 arg0, u8 arg1) {
         position.x = D_8009F920[arg0].position.x - 150.0f * sinYaw;
         position.y = D_8009F920[arg0].position.y;
         position.z = D_8009F920[arg0].position.z - 150.0f * cosYaw;
-        spark.unk_24 = 0x80;
+        spark.field24 = 0x80;
         spark.position.x = 10.0f * sinYaw;
         spark.position.y = 3.0f;
         spark.position.z = 10.0f * cosYaw;
-        spark.unk_C = -3.71f;
-        spark.unk_26 = 0xFF;
-        spark.unk_30 = 2;
-        spark.unk_31 = 5;
-        spark.unk_10 = 4;
-        spark.unk_38 = 0;
-        spark.unk_36 = 0x1E;
-        spark.unk_1C = 6;
-        spark.unk_32 = 5;
-        spark.unk_33 = 0x33;
-        spark.unk_34 = 3;
-        spark.unk_35 = 0x55;
-        spark.unk_20 = 0.4f;
-        spark.unk_2C = 47.0f;
-        spark.unk_28 = 1.84f;
-        spark.unk_14 = 3.3f;
-        spark.unk_18 = 0.7f;
-        spark.unk_3C = 0.3f;
+        spark.fieldC = -3.71f;
+        spark.field26 = 0xFF;
+        spark.field30 = 2;
+        spark.field31 = 5;
+        spark.field10 = 4;
+        spark.field38 = 0;
+        spark.field36 = 0x1E;
+        spark.field1C = 6;
+        spark.field32 = 5;
+        spark.field33 = 0x33;
+        spark.field34 = 3;
+        spark.field35 = 0x55;
+        spark.field20 = 0.4f;
+        spark.field2C = 47.0f;
+        spark.field28 = 1.84f;
+        spark.field14 = 3.3f;
+        spark.field18 = 0.7f;
+        spark.field3C = 0.3f;
         {
             const s32 firstIds[3] = { 0, 2, 4 };
             const s32 secondIds[3] = { 1, 3, 5 };

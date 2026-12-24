@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_36680.c
@@ -241,6 +242,12 @@ void func_15009944(PointLight *arg0, u8 arg1) {
 void *func_10022EC0(void *, const void *, u32);
 LightEffect *func_1516295C(PointLight *, u8, u8, u8, s16, s8, s8, s8, s8, s8, s32, u8, s32);
 
+/* What func_1516295C makes: a light with 0x30 bytes of its own before the payload of the caller. */
+typedef struct Game36680FlickerLight {
+    LightEffect light;
+    u8 unk_18[0x30];
+} Game36680FlickerLight;
+
 void func_15009990(PointLight *arg0, s32 arg1) {
     LightEffect *temp_v0;
     u8 sp40[1];
@@ -248,7 +255,7 @@ void func_15009990(PointLight *arg0, s32 arg1) {
     sp40[0] = D_80095B68[arg1 - 0x18];
     temp_v0 = func_1516295C(arg0, D_80095B60[arg1 - 0x18], D_80095B64[arg1 - 0x18], 2, 0x12C, 0xC, -1, 0, -1, 1, 1, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0x48, sp40, 1);
+        func_10022EC0((Game36680FlickerLight *)temp_v0 + 1, sp40, 1);
     }
 }
 
@@ -529,7 +536,7 @@ void func_1500A990(s32 arg0) {
     f32 parameters[12];
     f32 fraction;
     s32 seed;
-    void *result;
+    TimedEffect *result;
 
     parameters[0] = 35.0f;
     parameters[1] = 35.0f;
@@ -551,7 +558,7 @@ void func_1500A990(s32 arg0) {
     parameters[11] = 0.007f;
     result = func_15149130(0x12C, -1, 0x2D, -1, 0, 0, 0x30, 255, 1);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, parameters, 0x30);
+        func_10022EC0(result + 1, parameters, 0x30);
     }
 }
 typedef void (*Func1500AB5CCallback)(s32 arg0);

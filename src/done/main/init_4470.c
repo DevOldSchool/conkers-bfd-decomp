@@ -139,7 +139,7 @@ void func_8000480C(u32 source, void *destination, u32 size) {
             do {
                 data.word = *(volatile u32 *)((readAddress + offset) | 0xA0000000);
                 offset += 4;
-                *(s16 *)(writeAddress + 2) = data.word >> 16;
+                ((s16 *)writeAddress)[1] = data.word >> 16;
                 writeAddress += 4;
                 *(u16 *)writeAddress = data.word & 0xFFFF;
             } while (offset < count);

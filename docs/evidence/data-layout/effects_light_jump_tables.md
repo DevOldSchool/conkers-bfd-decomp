@@ -32,3 +32,41 @@ and table entries that could bypass the bound. Unit tests include malformed
 variants and the raw nested dispatch. Full-span CURRENT (0), candidate table
 relocations, source layout, and clean linked-ROM batch verification remain
 separate gates.
+
+## Literals after the tables (2026-12-24)
+
+The sections above describe the tables as they were first placed. The unit's whole `.rodata` has since been placed
+at `0x800A6690` ([tables](game_rodata_tables.md)), with these two switch tables as its last 188 bytes, up to
+`0x800A6AD4`. The sixteen float words that follow, `0x800A6AD4`-`0x800A6B14`, are now literals of the unit as well:
+each was read through an `extern f32` by exactly one function of the unit, and the words stand in the order of
+their functions, all of which follow `func_151604A0`.
+
+| Address | Word | Literal | Function |
+| --- | --- | --- | --- |
+| `0x800A6AD4` | `3BA3D70B` | `0.0050000004f` | `func_151607A4` |
+| `0x800A6AD8` | `40C90FDB` | `6.2831855f` | `func_1516127C` |
+| `0x800A6ADC` | `3DD119CE` | `0.1021f` | `func_1516127C` |
+| `0x800A6AE0` | `3E7EDFA4` | `0.2489f` | `func_15161334` |
+| `0x800A6AE4` | `3DA3D70A` | `0.08f` | `func_15161494` |
+| `0x800A6AE8` | `40C90FDB` | `6.2831855f` | `func_15161540` |
+| `0x800A6AEC` | `3D9CE076` | `0.0766f` | `func_15161540` |
+| `0x800A6AF0` | `3E7EDFA4` | `0.2489f` | `func_15162034` |
+| `0x800A6AF4` | `3D9BDA51` | `0.0761f` | `func_15162110` |
+| `0x800A6AF8` | `3E7EDFA4` | `0.2489f` | `func_15162740` |
+| `0x800A6AFC` | `3E7EDFA4` | `0.2489f` | `func_1516284C` |
+| `0x800A6B00` | `40C90FDB` | `6.2831855f` | `func_15163604` |
+| `0x800A6B04` | `40490FDB` | `3.1415927f` | `func_15163704` |
+| `0x800A6B08` | `40C90FDB` | `6.2831855f` | `func_15163A60` |
+| `0x800A6B0C` | `40C90FDB` | `6.2831855f` | `func_15163BE8` |
+| `0x800A6B10` | `3F333334` | `0.70000005f` | `func_1516429C` |
+
+With the literals written, the object compiles to the ROM's code (every relocation resolved at the placement) and
+its `.rodata` is `0x490` bytes: `0x484` bytes equal to the ROM at `0x800A6690`-`0x800A6B14`, then twelve zero bytes
+of padding, which are zero in the ROM up to `0x800A6B20` too. The placement's extent assertion is `0x484`.
+
+Each literal is the shortest decimal that gives the ROM word. `3BA3D70B` and `3F333334` are one unit in the last
+place above `0.005f` and `0.7f`, so the original source wrote something else there (a product or a sum folded by
+the compiler would give such a word); which expression it was is not established. `5.0f * 0.001f` and
+`700.0f * 0.001f` give the two words with the same code, and so do `0.3f / 60.0f` and `0.4f + 0.3f`.
+
+Measured on the object alone. No link, integrated build or report has run on this state.

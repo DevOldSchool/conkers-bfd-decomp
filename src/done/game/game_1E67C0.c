@@ -38,7 +38,7 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
 typedef struct Game1E67C0State {
     ModelEffect *source;
-    u8 *target;
+    BeamEffect *target;
     f32 rate;
 } Game1E67C0State;
 
@@ -53,7 +53,7 @@ s32 func_151B9408(LightEffect *arg0) {
     f32 rate;
     register f32 dx, dy, dz;
     Game1E67C0State *state;
-    u8 *target;
+    BeamEffect *target;
 
     state = (Game1E67C0State *)(arg0 + 1);
     source = state->source;
@@ -82,15 +82,15 @@ s32 func_151B9408(LightEffect *arg0) {
         dx = -(work.x - source->position.x) * rate;
         dy = -(work.y - source->position.y) * rate;
         dz = -(work.z - source->position.z) * rate;
-        *(f32 *)(target + 0x34) = (f32)(source->position.x + dx * reach);
-        *(f32 *)(state->target + 0x38) = (f32)(source->position.y + dy * reach);
-        *(f32 *)(state->target + 0x3C) = (f32)(source->position.z + dz * reach);
+        target->position.x = (f32)(source->position.x + dx * reach);
+        state->target->position.y = (f32)(source->position.y + dy * reach);
+        state->target->position.z = (f32)(source->position.z + dz * reach);
         target = state->target;
-        *(f32 *)(target + 0x40) = (f32)(*(f32 *)(target + 0x34) + dx * extend);
+        target->unk_40.x = (f32)(target->position.x + dx * extend);
         target = state->target;
-        *(f32 *)(target + 0x44) = (f32)(*(f32 *)(target + 0x38) + dy * extend);
+        target->unk_40.y = (f32)(target->position.y + dy * extend);
         target = state->target;
-        *(f32 *)(target + 0x48) = (f32)(*(f32 *)(target + 0x3C) + dz * extend);
+        target->unk_40.z = (f32)(target->position.z + dz * extend);
     }
     return 1;
 }

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_FB060.c
@@ -11,7 +12,7 @@ void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 s32 func_15046C80(f32 *, u16, f32, f32 *);
 void func_1504715C(f32 *, void *);
 
-void func_150CDBB0(void *arg0, u8 arg1, s32 arg2) {
+void func_150CDBB0(struct127 *arg0, u8 arg1, s32 arg2) {
     f32 position[3];
 
     if (arg0 == 0) {
@@ -21,10 +22,10 @@ void func_150CDBB0(void *arg0, u8 arg1, s32 arg2) {
         Game71820Hit hit;
 
         func_1504715C(&hit.height, arg0);
-        position[0] = *(f32 *)((u8 *)arg0 + 0x14);
-        position[1] = *(f32 *)((u8 *)arg0 + 0x18) + 1000.0f;
-        position[2] = *(f32 *)((u8 *)arg0 + 0x1C);
-        if (func_15046C80(position, 0, *(f32 *)((u8 *)arg0 + 0x18) - D_800A07B0, &hit.height) == 0) {
+        position[0] = arg0->x_position;
+        position[1] = arg0->y_position + 1000.0f;
+        position[2] = arg0->z_position;
+        if (func_15046C80(position, 0, arg0->y_position - D_800A07B0, &hit.height) == 0) {
             return;
         }
         position[1] = hit.height;
@@ -61,7 +62,7 @@ f32 func_150ADA68(void);
 s32 func_150CDCF4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
-    void *temp_v0;
+    SpriteEffect *temp_v0;
     GameFB060Particle packet;
     f32 size;
     f32 sp2C;
@@ -112,7 +113,7 @@ s32 func_150CDCF4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp2C = D_800A07C0;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0xA8, &sp2C, 4U);
+        func_10022EC0(temp_v0 + 1, &sp2C, 4U);
     }
     return 1;
 }

@@ -28,7 +28,7 @@ typedef struct GameDC360Options {
     u8 field1C, field1D;
 } GameDC360Options;
 
-void func_150AEEB0(void *arg0, u8 arg1) {
+void func_150AEEB0(struct127 *arg0, u8 arg1) {
     f32 speed;
     GameDC360Spawn spawn;
     GameDC360Motion motion;
@@ -52,7 +52,7 @@ void func_150AEEB0(void *arg0, u8 arg1) {
         spawn.field10 = 1;
         spawn.field0E = 1;
         motion.field19 = 8;
-        motion.field1A = 0xFF - ((*(u32 *)((u8 *)arg0 + 0x184) >> 5) & 3) * 64;
+        motion.field1A = 0xFF - ((arg0->groundMaterial >> 5) & 3) * 64;
         motion.field18 = 0x28;
         motion.alpha = 0xFF;
         do {
@@ -63,9 +63,9 @@ void func_150AEEB0(void *arg0, u8 arg1) {
             sinAngle = func_151423D8(angle);
             cosAngle = func_151423D8(angle - 0x40);
             speed = func_150ADA68() * 5.0f + 10.0f;
-            spawn.x = *(f32 *)((u8 *)arg0 + 0x14) + 100.0f * cosAngle;
-            spawn.y = *(f32 *)((u8 *)arg0 + 0x18) + 15.0f * func_150ADA68();
-            spawn.z = *(f32 *)((u8 *)arg0 + 0x1C) + 100.0f * sinAngle;
+            spawn.x = arg0->x_position + 100.0f * cosAngle;
+            spawn.y = arg0->y_position + 15.0f * func_150ADA68();
+            spawn.z = arg0->z_position + 100.0f * sinAngle;
             spawn.kind = func_150ADA20() % 7U + 3;
             spawn.lifetime = func_150ADA20() % 26U + 0x23;
             motion.size = func_150ADA68() * 6.0f + 2.0f;

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1BFDD0.c
@@ -9,25 +10,25 @@
 
 void *func_10022EC0(void *, const void *, u32);
 typedef struct Game1BFDD0Packet {
-    void *owner;
+    struct127 *owner;
     u8 type;
     u8 pad5[3];
     f32 value;
 } Game1BFDD0Packet;
 
 void func_15192920(void *arg0) {
-    void *result;
+    TimedEffect *result;
     Game1BFDD0Packet packet;
 
     if (arg0 == 0) {
         return;
     }
     packet.owner = arg0;
-    packet.type = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.type = ((struct127 *)arg0)->unique_id;
     packet.value = 0.0f;
     result = func_151491F4(0x23, -1, 0x14, 1, 0x10, 0xC, 0xFF, 1);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &packet, 0xC);
+        func_10022EC0(result + 1, &packet, 0xC);
     }
 }
 typedef struct Game1BFDD0Emitter {
@@ -56,7 +57,7 @@ void *func_15130374(void *, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 
 void func_151929A4(TimedEffect *arg0) {
-    void *result;
+    SpriteEffect *result;
     u8 side;
     f32 scale;
     f32 speed;
@@ -67,7 +68,7 @@ void func_151929A4(TimedEffect *arg0) {
 
     packet = (Game1BFDD0Packet *)(arg0 + 1);
     packet->value += (312.0f + func_150ADA68() * 599.0f) * 0.001f * D_800BE9A4;
-    if ((packet->value > 1.0f) && (func_1515C0F8(packet->owner, (u8 **)&velocity) != 0)) {
+    if ((packet->value > 1.0f) && (func_1515C0F8((void *)packet->owner, (u8 **)&velocity) != 0)) {
         emitter.kind = 0x29;
         emitter.effect = 0xE03;
         emitter.flags = 0x200005;
@@ -106,10 +107,10 @@ void func_151929A4(TimedEffect *arg0) {
             } else {
                 speed = -20.0f;
             }
-            func_15143874((s16)(*(u16 *)((u8 *)packet->owner + 0x7A) >> 8), speed, &emitter.x, &emitter.z);
-            emitter.x += *(f32 *)((u8 *)packet->owner + 0x14);
-            emitter.z += *(f32 *)((u8 *)packet->owner + 0x1C);
-            emitter.y = *(f32 *)((u8 *)packet->owner + 0x180) + 20.0f;
+            func_15143874((s16)(packet->owner->facingAngle >> 8), speed, &emitter.x, &emitter.z);
+            emitter.x += packet->owner->x_position;
+            emitter.z += packet->owner->z_position;
+            emitter.y = packet->owner->groundY + 20.0f;
             emitter.soundFlags &= ~0xC0;
             if (func_150ADA20() & 1) {
                 emitter.soundFlags |= 0x40;
@@ -122,7 +123,7 @@ void func_151929A4(TimedEffect *arg0) {
             emitter.velocityZ = velocity->z * scale;
             result = func_15130374(&emitter, 1, 4, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0xA8, &extra, 4);
+                func_10022EC0(result + 1, &extra, 4);
             }
             packet->value -= 1.0f;
         } while (packet->value > 1.0f);
@@ -131,7 +132,7 @@ void func_151929A4(TimedEffect *arg0) {
 
 
 s32 func_15192D48(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
-    void *result;
+    TimedEffect *result;
     Game1BFDD0Packet packet;
 
     if (arg0 == 0) {
@@ -142,7 +143,7 @@ s32 func_15192D48(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     packet.value = 0.0f;
     result = func_151491F4(arg1, -1, 0x18, 1, 0x16, 0xC, (s32)arg2, arg3);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &packet, 0xC);
+        func_10022EC0(result + 1, &packet, 0xC);
     }
     return (s32)result;
 }

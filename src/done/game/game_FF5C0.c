@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_FF5C0.c
@@ -24,7 +25,7 @@ void *func_10022EC0(void *, const void *, u32);
 void func_150D2110(s16 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
                    u8 arg5, s32 arg6) {
     GameFF5C0Packet packet;
-    void *temp_v0;
+    TimedEffect *temp_v0;
 
     D_800D9900++;
     packet.field8 = arg1;
@@ -36,7 +37,7 @@ void func_150D2110(s16 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
     packet.field15 = arg4;
     temp_v0 = func_15149130(arg0, -1, 0x2F, 2, 1, 0x26, 0x18, arg5, arg6);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)temp_v0 + 0x28, &packet, sizeof(packet));
+        func_10022EC0(temp_v0 + 1, &packet, sizeof(packet));
     }
 }
 void func_1515D4D4(s32, s32, s32, u8);
