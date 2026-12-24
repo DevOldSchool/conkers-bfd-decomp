@@ -159,7 +159,6 @@ join them in source order, so the placement keeps one contiguous range.
 
 These float-only units keep their `extern` declarations:
 
-- `game_14F130`: the literal form changes instructions.
 - `game_173D40`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_209B50`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_476D0`: one word left (`0x800968E0`, `func_1501A220`); the literal form changes instructions.
@@ -532,3 +531,14 @@ local for either product, the frame is 40 bytes and the function compiles to the
 the conversion once and emits one word. A local for the angle alone, or one for the sine product alone, changes the
 stack offsets again. The `register` keyword makes no difference and was dropped. Checked on the object alone (code
 and the word against the ROM).
+
+`game_14F130` left the list above on 2026-12-24 and got a new placement: `0x800A3440`, 24 bytes, six literals of its
+only function `func_15121C80`, in the order it uses them: `0.017453292f` (`lwc1` at `0x15121DEC`), `0.02f`
+(`0x15121E78`), `999.0f` (`0x15121F1C`), `2.8f` (`0x1512204C`), `2.2f` (`0x15122058`) and `0.017453292f` again
+(`0x15122088`; the two branches do not share the word). Order check: no other reference code names the six words;
+they start at a 16-byte address, and two zero words follow up to `game_14F580`'s first word. A plain replacement
+changes one instruction, the comparison of the target's yaw with `999.0f` (`c.eq.s` at `0x15121F24` with its operands
+exchanged), while the yaw and the `999.0f` are held in the locals `speed` and `limit`, and exchanging the operands in
+the source does not change it. With the test, the copy and the store written on the field itself
+(`if (arg0->target->yaw != 999.0f)`), the function compiles to the ROM's code; the two locals keep only their use as
+speed and limit. Checked on the object alone (code and the 24 bytes against the ROM).
