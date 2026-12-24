@@ -102,10 +102,6 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_121A20 | 0x20 | 0x14 | 0x800A1A98 | pool (func_150F4DEC) | `3D50E561 3E1CAC09 3F360B61 43BE8000 3D99999A` |
 | game_100810 | 0x0 | 0x1C | 0x800A09E8 | pool (func_150D3360) | seven words ([record](game_100810_float_constants.md); round-27) |
 | game_100810 | 0x1C | 0x14 | 0x800A0A18 | pool (func_150D4D58) | `43360B61 3F4E147C 3E645A1D 3F256042 BF4B4396` (round-28) |
-| game_156160 | 0x0 | 0x8 | 0x800A35D0 | pool (func_15128CB0) | `4479C000 3C8EFA35` (999.0, 0.017453292; round-37) |
-| game_156160 | 0x8 | 0x28 | 0x800A35D8 | table, sites 0x15C / 0x164 | 10 targets (func_15128CB0 command switch, cases 1..10; round-37) |
-| game_156160 | 0x30 | 0x4 | 0x800A3600 | pool (func_15128CB0) | `C61C4000` (-10000.0; round-37) |
-| game_156160 | 0x34 | 0xC | 0x800A3614 | pool (func_15129934) | `3F99999A C61C4000 C61C4000` (unchanged, [record](game_156160_float_constants.md)) |
 | game_157840 | 0x0 | 0x24 | 0x800A3650 | pool (func_1512A390) | `C61C4000` ×5, `461C4000`, `C61C4000` ×2, `3F59999A` (-10000.0, 10000.0, 0.85; round-44, [record](game_157840_float_constant.md)) |
 | game_157840 | 0x24 | 0x8 | 0x800A3674 | pool (func_1512AD54, func_1512B1B8) | `3F99999A 3D4CCCCD` (1.2, 0.05; grown in round-45, [record](game_157840_float_constant.md)) |
 | game_1EF500 | 0x0 | 0x60 | 0x800AA9D0 | pool (func_151C3B0C const tables) | two `s32[6]` kind tables, two `u8[6][3]` colour tables, one `u8[2][3]` light table + 2 zero bytes ([record](game_1ef500_float_constants.md); round-35) |
@@ -188,8 +184,6 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_173D40 | 0x58 | 0x18 | 0x800A573C | pool (func_15147318, func_15147478, func_151475D8) | `3BFC0FC1 3F360B61` ×3 |
 | game_131F30 | 0x0 | 0xC | 0x800A23B4 | pool (func_151050B0) | `3D23D70B 3D8F5C29 3EA66667` (0.040000003, 0.07, 0.32500002) |
 | game_131F30 | 0xC | 0x18 | 0x800A23EC | pool (func_151058B4) | `3AAA64C3 3AF9096B 40ECCCCC 4122147B 3FBE3540 C043126F` |
-| game_111670 | 0x0 | 0x4 | 0x800A1060 | pool (func_150E42F8) | `C61C4000` (-10000.0) |
-| game_111670 | 0x4 | 0x40 | 0x800A112C | pool (func_150E4E04, func_150E5558, func_150E5810) | unchanged, 16 words ([record](game_111670_float_constants.md)) |
 | game_40490 | 0x0 | 0x64 | 0x80096580 | pool (func_150130B4) | modes initializer, kinds/textures/regionModes tables, 4 literals ([record](game_40490_float_constants.md#func_150130b4-tables-switch-table-and-literals-round-44); round-44) |
 | game_40490 | 0x64 | 0x4C | 0x800965E4 | table, sites 0x3F4 / 0x3FC | 19 targets (func_150130B4 index switch; round-44) |
 | game_40490 | 0xB0 | 0x10 | 0x80096630 | pool (func_150130B4) | `3F79999A 3EA66666 3D741F21 BC4CCCCD` (round-44) |

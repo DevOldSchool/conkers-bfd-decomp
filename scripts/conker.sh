@@ -245,7 +245,10 @@ After the raw base split map is available
   withdraw-source-unit --source <path>
                                  Withdraw a raw game boundary while retaining function work.
   split-source-unit --source <path> --new-source <path> --us-split <offset>
+      [--completed-evidence <docs/evidence/...md> [--rodata-start <address>]]
                                  Split a reviewed raw-ASM unit at a proven original object boundary.
+                                 With --completed-evidence, split a completed GAME C unit: recorded
+                                 only if each half, compiled alone, equals the ROM as a whole object.
   merge-source-units --source <first> --merge-source <next> [--merge-source <next>...]
       --evidence-reference <docs/evidence/...md>
                                  Merge adjacent reviewed units proven to be one original object.
@@ -1650,7 +1653,7 @@ case "$command" in
         python3 "$state_tool" withdraw-source-unit "$@"
         ;;
     split-source-unit)
-        [[ $# -eq 6 ]] || die "usage: ./conker split-source-unit --source <path> --new-source <path> --us-split <offset>"
+        [[ $# -eq 6 || $# -eq 8 || $# -eq 10 ]] || die "usage: ./conker split-source-unit --source <path> --new-source <path> --us-split <offset> [--completed-evidence <docs/evidence/...md> [--rodata-start <address>]]"
         python3 "$state_tool" setup-check --profile us
         split_source=""
         previous_argument=""
@@ -1661,12 +1664,20 @@ case "$command" in
             fi
             previous_argument="$argument"
         done
-        if [[ "$split_source" == src/game/* && ! -d "$repo_root/reference/game/us/asm" ]]; then
+        if [[ ( "$split_source" == src/game/* || "$split_source" == src/done/game/* ) \
+              && ! -d "$repo_root/reference/game/us/asm" ]]; then
             run_in_container make game-asm GAME_REFERENCE_PROFILE=us >&2
-        elif [[ "$split_source" != src/game/* && ! -d "$repo_root/reference/us/asm" ]]; then
+        elif [[ "$split_source" != src/game/* && "$split_source" != src/done/game/* \
+                && ! -d "$repo_root/reference/us/asm" ]]; then
             run_in_container make prepare-reference PROFILE=us >&2
         fi
-        python3 "$state_tool" split-source-unit "$@"
+        if [[ " $* " == *" --completed-evidence "* ]]; then
+            # A completed unit is split only when each half, compiled alone,
+            # equals the ROM: that needs the project compiler.
+            run_in_container_integrating python3 scripts/project_state.py split-source-unit "$@"
+        else
+            python3 "$state_tool" split-source-unit "$@"
+        fi
         ;;
     merge-source-units)
         [[ $# -ge 6 && $(( $# % 2 )) -eq 0 ]] || die "usage: ./conker merge-source-units --source <first> --merge-source <next> [--merge-source <next>...] --evidence-reference <docs/evidence/...md>"

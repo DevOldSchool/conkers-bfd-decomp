@@ -162,7 +162,6 @@ These float-only units keep their `extern` declarations:
 - `game_10D080`: the literal form moves relocation sites.
 - `game_121A20`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_14F130`: the literal form changes instructions.
-- `game_156160`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_15B960`: the literal form changes instructions.
 - `game_173D40`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_188440`: the literal form changes the code size.
@@ -176,3 +175,8 @@ These float-only units keep their `extern` declarations:
 - `game_14EE80`: needs a split layout.
 - `game_14F580`: needs a split layout.
 - `game_FE850`: needs a split layout.
+
+One unit that stood in this list was converted on 2026-12-24, when its word was
+taken as a literal of a second original object
+([boundaries](../boundaries/game/game_object_seams.md)): `game_156160` (a
+literal of `game_156D70`). It needed no split layout.

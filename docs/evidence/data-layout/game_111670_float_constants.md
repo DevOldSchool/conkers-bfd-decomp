@@ -53,3 +53,19 @@ directly after the 0x800A115C word of `func_150E5558`, so the
 object `.rodata` is now 0x50 bytes: `C61C4000`, the 0x40-byte pool and 12 zero
 alignment bytes. The word at 0x800A116C is zero; 0x800A1170 belongs to
 `game_112F90`. The extern declaration of the three words is removed.
+
+## Two objects (2026-12-24)
+
+The unit held two original objects and is now two units, split at
+`func_150E4550` ([boundary](../boundaries/game/game_object_seams.md)).
+`game_111670` keeps `func_150E41C0`, `func_150E42F8` and `func_150E4514`; its
+`.rodata` is the literal at 0x800A1060 and twelve padding bytes, 0x10 in all.
+`game_111A00` holds the other six functions; its `.rodata` is 0x100 bytes at
+0x800A1070: three tables (`D_800A1070[20]`, `D_800A1110[3][2]` and
+`D_800A111C[3]`, whose counts are those that fit, not checked by any code), the
+literal at 0x800A1128, which `func_150E4928` now writes as `-10000.0f` instead
+of reading `extern f32 D_800A1128`, the sixteen literals described above and
+four padding bytes. Each object's whole section equals the ROM, so the split
+layout of `scripts/split_game_rodata.py`, the two `.rodata.111670_*` sections
+and their assertions described above are gone; each unit has one placement and
+one assertion on its whole section.

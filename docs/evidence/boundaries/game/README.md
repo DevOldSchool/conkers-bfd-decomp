@@ -9,6 +9,7 @@ then follow a unit's source comment or inventory reference to its scoped proof.
 | --- | --- |
 | [Structural families](families/README.md) | Callback, resource, state, rendering and lifecycle group reasoning |
 | [Mapping and registration](mapping/README.md) | Span selection, cross-version evidence, reconciliation and search history |
+| [Object boundaries inside completed units](game_object_seams.md) | Units split after completion where `.rodata` shows two original objects |
 
 The `game_raw_*` filenames retain their research identity. “Raw” is not a claim
 about today's match or integration state. New records should name the family

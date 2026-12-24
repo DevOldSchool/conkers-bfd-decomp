@@ -120,7 +120,9 @@ or deferring. For continued groups, follow [sibling selection and reuse](docs/de
   Alignment, a standalone build or a matching function does not prove ownership.
   Keep the evidence comment below the include block. Use `withdraw-source-unit` for
   invalidated boundaries, `split-source-unit` when a reviewed raw span proves to
-  contain an original object boundary and `merge-source-units` when adjacent units
+  contain an original object boundary (a completed GAME unit only with
+  `--completed-evidence`, which records the split when each half alone equals
+  the ROM as a whole object) and `merge-source-units` when adjacent units
   prove to be one original object. See [registration and transitions](docs/decompilation-workflow.md#source-unit-boundaries-and-integration).
 - Follow `post-match-action` immediately: integrate when a reviewed raw unit enters
   mixed mode, then again when all members match. After integration run

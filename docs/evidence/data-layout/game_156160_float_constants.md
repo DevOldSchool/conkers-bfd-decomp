@@ -32,3 +32,16 @@ rodata precedes the follow-camera words: `4479C000 3C8EFA35` (999.0f, 0.01745329
 into `.rodata.156160_0/_8/_30/_34` at `0x800A35D0`, `0x800A35D8`, `0x800A3600` and `0x800A3614`
 ([sub-pool table](game_rodata_literal_sub_pools.md)). `./conker game-build` verified all four linked payloads
 against the US ROM.
+
+## Two objects (2026-12-24)
+
+The unit held two original objects and is now two units, split at
+`func_151298C0` ([boundary](../boundaries/game/game_object_seams.md)).
+`game_156160` keeps `func_15128CB0`; its `.rodata` is 0x40 bytes at
+`0x800A35D0`: two literals, the switch table of ten targets, the literal
+`-10000.0f` and twelve padding bytes. `game_156D70` holds `func_151298C0` and
+`func_15129934`; its `.rodata` is 0x10 bytes at `0x800A3610`: the literal
+`0.011111111f`, which `func_151298C0` now writes instead of reading
+`extern f32 D_800A3610`, and the three constants described above. Each
+object's whole section equals the ROM, so the split layout, the four
+`.rodata.156160_*` sections and their assertions described above are gone.

@@ -149,7 +149,8 @@ only.
 | `game_14F8F0` (partial) | `0x800894C0`-`0x800894E0` | 20 | `f32` pitch, an unreferenced zero word, `Vec3f` offset |
 | `camera/camera_camera` | `0x800894E0`-`0x800894F0` | 12 | `u16[2][3]` ids |
 | `game_155C90` | `0x800894F0`-`0x80089520` | 40 | two five-value `f32` rows |
-| `game_156160` | `0x80089520`-`0x80089560` | 50 (52) | counter, two `s32[4]`, `Vec3f`, `s16` count |
+| `game_156160` | `0x80089520`-`0x80089550` | 48 | counter, two `s32[4]`, `Vec3f` |
+| `game_156D70` | `0x80089550`-`0x80089560` | 2 | `s16` count; the second object of the former `game_156160` ([boundary](../boundaries/game/game_object_seams.md)) |
 | `game_1570E0` (partial) | `0x80089560`-`0x80089590` | 48 | three zero `f32[4]` |
 | `game_157840` (partial) | `0x80089590`-`0x800895C0` | 36 | four 8-byte records, `f32` distance |
 | `game_15D6E0` (partial) | `0x80089670`-`0x80089700` | 144 | 36-entry update table |
@@ -744,7 +745,8 @@ outside. `camera_camera`'s two `u16[3]` rows end at `0x800894EC` and
 `game_155C90` reads `0x800894F0`. `func_151287E0` reads rows of
 `D_800894F0[][5]`; the second ends at `0x80089518`, and `game_156160`, the next
 unit, reads `0x80089520`, so both rows are `game_155C90`'s and `game_156160`
-starts at `0x80089520`. `game_1570E0`'s placed extent ends `game_156160`;
+starts at `0x80089520`. `game_1570E0`'s placed extent ends `game_156D70` (the second object of the
+former `game_156160`);
 `game_32740` and `game_C3E20` read or write globals inside it (bounded).
 `game_157840` starts at `game_1570E0`'s placed end; its four records and the
 `f32` at `0x800895B0` (also read by `camera_camera`) end at `0x800895B4` and
