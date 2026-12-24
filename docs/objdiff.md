@@ -153,7 +153,9 @@ and that owners agree with the build selectors. Unknown ranges are derived from
 the build partition and have no owner entry. Changing an extent requires editing
 its canonical build placement, without maintaining a second copy in this manifest.
 Unassigned ranges remain separate. Reference grouping preserves section extents
-and relocations; it never creates symbols or absorbs padding. The final grouped
+and relocations; it never creates symbols or absorbs padding. Zeros after a
+payload are not part of the unit; the report may count them as
+[object padding](#object-padding). The final grouped
 objects must also relink at their original addresses and reproduce all six
 main/GAME/debugger code and data images byte for byte.
 
@@ -321,6 +323,41 @@ linked through canonical archive placements is eligible, and so is main data
 linked from its owner's own object. Debugger source data
 requires candidate/linked-object equivalence and a full runtime-image ROM proof.
 GAME placements qualify through the [linked GAME data image](#linked-game-data-image).
+
+### Object padding
+
+IDO pads every object's `.data` and `.rodata` to 16 bytes. When the ROM holds
+zeros from the end of a unit's placed data to the end of that section, the
+unit's rebuilt object produces exactly those bytes, so the report counts them as
+matched. They are proved from the object and the ROM at every report run
+([`objdiff_padding.py`](../scripts/objdiff_padding.py)); there is no list of
+addresses. An open GAME range counts only if:
+
+- it starts where a placed, ROM-verified piece of a completed C unit ends;
+- the source, compiled again with the build's command, gives the linked object
+  (debug information apart) after the build's split, trim and weak-definition steps;
+- the compiled section holds only zeros from there to its end, fewer than 16, and
+  the range is exactly that tail; the section stands on a 16-byte address, the
+  next placement starts where the range ends, and the ROM bytes are zero;
+- a second compile with extra words after the unit's own data fills the whole
+  tail without the section growing or moving. A trailing `0.0f`, empty string or
+  zero table entry belongs to a declared object and fails this test;
+- no symbol, relocation, code operand or data word refers to an address in the
+  range. If a disassembly file, symbol file or data image is missing, nothing counts.
+
+Everything else stays open: zeros beyond the object's section, a tail that
+differs from the range, seams between pieces of split units, and zeros in
+assembly sources. Ranges after data-only files (original object unknown) and
+after SDK members are measured in `coverage.json` but not counted.
+
+Each counted range keeps its unit `game/data/<ADDRESS>`, in the category
+**Object padding**. It is matched, never fully linked. The summary prints
+"matched X, of which object padding Y (without it Z)", and `validation.json`
+holds `object_padding` with the refusal reasons and
+`matched_data_without_padding`, the figure to compare with reports made before
+this rule. The placements, the linked image and total data are unchanged. That
+the original objects had the same padding rests on the same compiler having
+produced them: the ROM cannot tell end padding from alignment before the next object.
 
 ### Linked GAME data image
 
@@ -737,7 +774,8 @@ This separate, ROM-validated audit partitions the loaded US main, game and
 debugger data images into existing mappings and explicit unassigned ranges.
 It validates the checked-in ownership manifest against SDK placements,
 private-data mappings and external linker payload contracts; shared backing is counted once, and explicit compiler padding does
-not claim neighboring ROM data. BSS and RSP remain outside its scope.
+not claim neighboring ROM data. The audit's totals do not change when the report
+counts a range as [object padding](#object-padding). BSS and RSP remain outside its scope.
 
 The command writes `build/us/data-boundaries/audit.json` without building,
 installing objdiff or changing native report credit. Mapped ranges are placement

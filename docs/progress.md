@@ -9,7 +9,9 @@ RSP or EU/PAL.
 
 The README also shows **US Data**, using `matched_data_percent` from the same
 published report. It covers tracked data and stored assets; see the
-[data matching rules](objdiff.md#published-code-and-data-report).
+[data matching rules](objdiff.md#published-code-and-data-report). It includes the zero
+end padding of the units' own objects, which `validation.json` also totals apart
+([object padding](objdiff.md#object-padding)).
 
 Local and public numbers come from the same generator. The approved-main workflow
 runs `./conker build --all` and `./conker objdiff report`, then uploads the

@@ -557,7 +557,7 @@ def prepare(units: list[dict], config: list[dict], *, output: Path, root: Path) 
     import trim_game_rodata
 
     started = time.perf_counter()
-    if not any(unit.get('overlay') == 'game' and unit['kind'] == 'unassigned' for unit in units):
+    if not any(unit.get('overlay') == 'game' and unit.get('kind') == 'unassigned' for unit in units):
         return {}
     image, base, _ = rom_span.game_data(root)
     items = {unit['key']: item for unit, item in zip(units, config, strict=True)}
