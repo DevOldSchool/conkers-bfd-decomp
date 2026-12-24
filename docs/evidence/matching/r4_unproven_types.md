@@ -17,8 +17,7 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | `func_150EC3D4`, actor | `game_119370.c` | Offsets only |
 | `AttachedEffect.object` | `include/game_effects.h` | Which kinds of object it may hold |
 | `func_15194FF4`, second argument | `game_1C1150.c` | `game_83300.c` declares it with another type |
-| Sprite rows of `D_80089760` | `game_15D730.c` | Makers of the bounce rows not traced |
-| `Game15D730FallPayload` | `game_15D730.c` | Maker not traced |
+| Sprite rows of `D_80089760` | `game_15D730.c` | Only row 0x1D has a traced maker, `func_151C5F44`; the other bounce rows, 0x1C among them, have none |
 | Effects of `game_1E6B10.c` | `game_1E6B10.c` | Makers not traced |
 | `Game12F400PuffPayload` | `game_12F400.c` | Offsets only |
 | `Game15F680TexturePayload` | `game_15F680.c` | Offsets only |
@@ -53,6 +52,9 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | `Game1C0840Effect` for `func_150B9D8C` | `game_E6A10.c` | No reference to the function in code, data or tables; the type fits every read and the maker `func_150BBB5C` of the same class |
 | `BloodScreenDrip` for `func_15134CEC` | `effects/blood.c` | The effect class is proven by the dispatcher `func_15154C90`; no call asks for row 1 of `D_8008ACC8` |
 | The parameters in `D_800891D8` | `include/globals.h` | Fit `func_15111AF4` only; the other rows take fewer |
+| `struct127` for `func_15142444` | `game_16EE20.c` | No caller; it returns its parameter or the actor of `func_15083E90` and compares `unique_id` |
+| `struct127` for `func_151C2E4C`, `func_151C2E94` | `game_1EF500.c` | No caller or table row; offsets 0 and 4 only |
+| Local `target` of `func_150641D8` | `game_90840.c` | The ROM shows one more word in the frame, not what it held |
 
 ## Meaning of a member
 
@@ -70,6 +72,9 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | `struct197.unk_20` | `include/types.h` | Meaning |
 | `struct126.unk_5A`, `struct127.unk_1DC` | `include/types.h` | Only stored to; sign and meaning |
 | `Game83300Move.side` | `include/game_objects.h` | Stored into `gravity` at both uses, so the older name is wrong |
+| `Game1EF500TrailExt.accel`, `drift` | `game_1EF500.c` | The tail of the shot and the value it moves towards; the older names say something else |
+| `Game1F1F60Hit.normal` | `include/game_collision.h` | `func_1508114C` stores the centre of the sphere there |
+| `BloodA24CHeader.tag` | `effects/blood.c` | A count of events 0x45; the older name says something else |
 
 ## Structures that are probably one
 
@@ -81,8 +86,9 @@ prove that they are the same object.
 - `Game16DC80Reach`, `Game36680LightAttachment` and `LightPendulum`
   (`effects/light.c`), and `Game40490ObjectExtra`.
 - `GameE4070Effect` and `Game196DB0RenderEffect`: the same picture.
-- `Game1114C0Payload` and `Game1F1F60Payload`: parts of
-  `Game1EF500TrailExt`.
+- `Game1F1F60Payload` is `Game1EF500TrailExt`: the trail has callback set 4,
+  row 8 of `D_80089F64`, `func_151C4AB0`. `Game1114C0Payload` is probably
+  another part of it.
 - `SoundSource`, `SoundArrayRecord` and `Game1E73B0SoundRecord`: one sound
   record.
 - `Game12F400Animation` and `Game12DAB0BeamState`: one beam payload.

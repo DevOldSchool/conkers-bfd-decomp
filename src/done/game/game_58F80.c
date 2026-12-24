@@ -1628,18 +1628,18 @@ extern void func_10023A10(void *arg0, void *arg1, s32 arg2);
 
 void func_1502F948(struct127 *arg0) {
     s32 temp_v1;
-    void *temp_v0;
+    struct255 *temp_v0;
 
     if ((arg0->unkF8 & 0x4000) == 0 ||
-        arg0->unk_264 == 0 ||
+        arg0->unk_264 == NULL ||
         arg0->jointMatrices == NULL) {
         return;
     }
     temp_v1 = arg0->id;
-    if (arg0->unk_1D8 == 0) {
+    if (arg0->unk_1D8 == NULL) {
         temp_v0 = func_10003C40(D_800C4ED0[temp_v1] << 6, 1, 1, 2);
         arg0->unk_1D8 = temp_v0;
-        if (temp_v0 == 0) {
+        if (temp_v0 == NULL) {
             return;
         }
     }

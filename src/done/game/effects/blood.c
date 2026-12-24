@@ -2880,7 +2880,7 @@ typedef struct BloodA24CDescriptor {
 } BloodA24CDescriptor;
 
 typedef struct BloodA24CHeader {
-    s32 tag;
+    s32 tag;                // events 0x45 left, counted down by func_1513B0B8
     u16 value;
     u8 kind, pad7;
     s32 mode;
@@ -3306,7 +3306,7 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
 }
 
 void func_1513B0B8(ModelEffect *arg0, s32 arg1, u8 arg2) {
-    s32 *counter = (s32 *)(arg0 + 1);
+    s32 *counter = &((BloodA24CHeader *)(arg0 + 1))->tag;
 
     if (arg2 == 0x45) {
         if (--*counter < 0) {

@@ -198,7 +198,7 @@ void func_151419B0(void **arg0) {
     func_15141970(arg0);
 }
 
-/* The payload of the timed effect that func_15141E38 makes and attaches to the actor with id 0x1A. */
+/* The payload of the timed effect that func_15141E38 makes and attaches to the actor as kind 0x1A. */
 typedef struct Game16EE20ActorTimer {
     s32 handlerIndex;       // row of D_8008A0B4
     EffectOwner owner;

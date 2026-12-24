@@ -629,7 +629,8 @@ typedef struct FlareBeamEffect {
     u8 unk_16C[4];
 } FlareBeamEffect;          // size 0x170
 
-/* What func_151AF6D4 and func_150CBF80 make through func_1513D668: a beam that grows after `duration`. */
+/* What func_151AF6D4 and func_150CBF80 make through func_1513D668: a beam that grows until its timer has
+ * come down to `duration`. */
 typedef struct BeamSprayTail {
     s16 duration;
     f32 scale;
@@ -1038,7 +1039,8 @@ typedef struct Game15D730Bounce {
     f32 speed;              // factor for the velocity after it
 } Game15D730Bounce;
 
-/* The payload of the sprites that func_15131AFC slows down and func_151319C4 lets hit the ground. */
+/* The payload of the sprites that func_15131AFC and func_15131B3C slow down and func_151319C4 lets hit the ground
+ * (update rows 0x1C and 0x1D). func_151C5F44 makes one with row 0x1D. */
 typedef struct Game15D730FallPayload {
     f32 damping;
     u8 unk_04[4];
