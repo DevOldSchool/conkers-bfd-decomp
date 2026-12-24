@@ -4246,16 +4246,7 @@ void func_1505F298(struct127 *arg0, Game83300Input *input) {
                         arg0->y_velocity *= 0.55f;
                     }
                     if (D_800CC27C != 0) {
-                        mode = 0x82;
-                        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no
-                        // test here, so its wording and position are a guess; `started` is always 1 at this point.
-                        // `mode = 2; if (started) { mode = 0x82; }` and `started ? 0x82 : 2` give the same bytes.
-                        // Without it 0x1505FC10 li $v0,0x82 loads $t9 instead and the scratch registers after
-                        // it shift (score 1195).
-                        if (started) {
-                        } else {
-                            mode = 2;
-                        }
+                        mode = started ? 0x82 : 2;
                         arg0->unk81 = mode;
                     } else {
                         arg0->unk81 = 2;

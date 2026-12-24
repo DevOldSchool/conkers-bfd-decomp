@@ -2134,7 +2134,7 @@ void func_150FDCD8(void *);
 void func_15102D50(s32, s32, u8);
 void func_151C86AC(BeamEffect *, void *, u8);
 void func_151416E8(u8 *, u8 *, u8);
-void func_150EF910(u8 *, u8 *, u8);
+void func_150EF910(BeamEffect *, EffectEvent *, u8);
 void func_151BE604(s32, s32, u8);
 void func_151C4AB0(BeamEffect *, EffectEvent *, u8);
 void func_150FDB0C(u8 *, u8 *, u8);

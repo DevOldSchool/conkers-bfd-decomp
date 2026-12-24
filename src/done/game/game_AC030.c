@@ -636,7 +636,6 @@ void func_1507F640(void) {
     }
 }
 
-typedef struct GameFC2CSequence { u8 pad0[4]; u8 id; u8 frame; u8 flags; u8 pad7; } GameFC2CSequence;
 void func_1000E7A0(u32, s32);
 void func_1000E8C4(s32);
 void func_1000D96C(s32, s32, s32);
@@ -648,16 +647,16 @@ void func_1507FC2C(void *arg0) {
     u8 group;
     s32 flags;
     s32 old;
-    GameFC2CSequence *sequence;
+    GameAC030AnimationState *animation;
     s32 index;
     f32 fade;
     struct197 *light;
     s32 changed;
 
-    sequence = (GameFC2CSequence *)((u8 *)((struct127 *)arg0)->extension + 0x58);
-    if (sequence->id != 0) {
-        group = sequence->id;
-        index = sequence->frame;
+    animation = &((GameAC030NestedState *)((struct127 *)arg0)->extension)->animation;
+    if (animation->sequence != 0) {
+        group = animation->sequence;
+        index = animation->frame;
         frame = &D_8009B8B0[D_80086BA0[group][index]];
         flags = frame->flags;
     } else {
@@ -670,7 +669,7 @@ void func_1507FC2C(void *arg0) {
             light->animationTime = light->duration * (32768.0f - fade) / 32768.0f;
         }
     }
-    old = sequence->flags;
+    old = animation->unk_6;
     if (flags != old) {
         changed = flags ^ old;
         if ((changed & flags & 1) == 1) {
@@ -696,7 +695,7 @@ void func_1507FC2C(void *arg0) {
         if ((changed & flags & 8) != 8 && (changed & old & 8) == 8) {
             func_100109D0((s32)arg0);
         }
-        sequence->flags = flags;
+        animation->unk_6 = flags;
     }
 }
 

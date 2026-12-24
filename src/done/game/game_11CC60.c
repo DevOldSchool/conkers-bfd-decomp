@@ -10,7 +10,8 @@
 
 /* The payload of a beam that owns other effects. */
 typedef struct Game11CC60Children {
-    u8 unk_00[0x1C];
+    EffectOwner owners[2];
+    u8 unk_10[0xC];
     void *unk_1C[2];
     void *unk_24;
     void *unk_28;
@@ -57,41 +58,48 @@ void func_150EF860(BeamEffect *arg0) {
     }
     func_1513CAA0(arg0);
 }
-void func_150EF910(u8 *arg0, u8 *arg1, u8 arg2) {
-    u8 *p = arg0 + 0x110;
+/* Event 0x43: an actor and one of its effects. */
+typedef struct Game11CC60SlotEvent {
+    struct struct127 *actor;
+    u8 actorKey;
+    u8 slot;
+} Game11CC60SlotEvent;
+
+void func_150EF910(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    Game11CC60Children *children = (Game11CC60Children *)(arg0 + 1);
 
     if (arg2 == 0) {
-        s32 a;
-        s32 b;
-        s32 c;
-        s32 d;
+        s32 actor;
+        s32 subject;
+        s32 actorKey;
+        s32 subjectKey;
 
-        a = *(s32 *)p;
-        b = *(s32 *)arg1;
-        c = p[4];
-        d = arg1[4];
-        if ((a == b) || (d == c)) {
+        actor = (s32)children->owners[0].actor;
+        subject = arg1->subject.address;
+        actorKey = children->owners[0].actorKey;
+        subjectKey = arg1->unk_04.key;
+        if ((actor == subject) || (subjectKey == actorKey)) {
             func_1516972C(arg0);
         }
     } else if (arg2 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)p) {
-            *(s32 *)p = *(s32 *)(arg1 + 4);
-            p[4] = arg1[9];
-        } else if (*(s32 *)(arg1 + 4) == *(s32 *)p) {
-            *(s32 *)p = *(s32 *)arg1;
-            p[4] = arg1[8];
+        if ((s32)children->owners[0].actor == arg1->subject.address) {
+            children->owners[0].actor = (struct127 *)arg1->unk_04.address;
+            children->owners[0].actorKey = arg1->unk_09;
+        } else if ((s32)children->owners[0].actor == arg1->unk_04.address) {
+            children->owners[0].actor = (struct127 *)arg1->subject.address;
+            children->owners[0].actorKey = arg1->unk_08;
         }
-        if (*(s32 *)arg1 == *(s32 *)(p + 8)) {
-            *(s32 *)(p + 8) = *(s32 *)(arg1 + 4);
-            p[0xC] = arg1[9];
-        } else if (*(s32 *)(arg1 + 4) == *(s32 *)(p + 8)) {
-            s32 id = *(s32 *)arg1;
+        if ((s32)children->owners[1].actor == arg1->subject.address) {
+            children->owners[1].actor = (struct127 *)arg1->unk_04.address;
+            children->owners[1].actorKey = arg1->unk_09;
+        } else if ((s32)children->owners[1].actor == arg1->unk_04.address) {
+            s32 actor = arg1->subject.address;
 
-            *(s32 *)(p + 8) = id;
-            p[0xC] = arg1[8];
+            children->owners[1].actor = (struct127 *)actor;
+            children->owners[1].actorKey = arg1->unk_08;
         }
     } else if (arg2 == 0x43) {
-        if (((*(s32 *)arg1 == *(s32 *)p) || (arg1[4] == p[4])) && (arg1[5] == p[0xD])) {
+        if ((((s32)children->owners[0].actor == arg1->subject.address) || (children->owners[0].actorKey == arg1->unk_04.key)) && (children->owners[1].unk_05[0] == ((Game11CC60SlotEvent *)arg1)->slot)) {
             func_1516972C(arg0);
         }
     }

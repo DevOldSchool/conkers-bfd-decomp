@@ -167,7 +167,7 @@ typedef struct {
 } Game15F680Owner;
 
 void func_100043B4(void *, s32);
-void func_151325C8(void *);
+void func_151325C8(ModelEffect *);
 
 void func_15132444(u8 *arg0) {
     Game15F680Owner *owner;
@@ -202,7 +202,7 @@ void func_15132444(u8 *arg0) {
             func_100043B4(owner->node, 4);
         }
     }
-    func_151325C8(owner);
+    func_151325C8((ModelEffect *)owner);
 }
 void func_15132444(u8 *arg0);
 
@@ -216,16 +216,16 @@ void func_1513259C(void *arg0) {
 }
 void func_100043B4(void *, s32);
 
-void func_151325C8(void *arg0) {
+void func_151325C8(ModelEffect *arg0) {
     s32 i;
 
     for (i = 0; i <= D_80082FA0; i++) {
-        if (((s32 *)((u8 *)arg0 + 0x154))[i] != 0) {
-            func_100043B4((void *)((s32 *)((u8 *)arg0 + 0x154))[i], 4);
+        if ((s32)arg0->lights.lights[i] != 0) {
+            func_100043B4((void *)(s32)arg0->lights.lights[i], 4);
         }
     }
-    if (*(s32 *)((u8 *)arg0 + 0x164) != 0) {
-        func_100043B4((void *)*(s32 *)((u8 *)arg0 + 0x164), 4);
+    if ((s32)arg0->lights.ambient != 0) {
+        func_100043B4((void *)(s32)arg0->lights.ambient, 4);
     }
 }
 typedef struct Game15F680Source {
