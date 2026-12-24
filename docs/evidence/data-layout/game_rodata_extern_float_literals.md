@@ -231,3 +231,8 @@ bytes). The object's `.rodata` is the array, the three literals and twelve zero 
 `0x800A0FA0` (20 bytes). Measured on the compiled object (`romcheck`): the code of the three functions and the 20
 bytes equal the ROM. The words stand after two tables that only `game_10D7B0` reads (`0x800A0F70`-`0x800A0FA0`) and
 before that unit's literals, so the two units' functions were compiled in one object; the units are not merged here.
+
+`light`, which was not among the units the method above covered, was converted on 2026-12-24:
+sixteen literals at `0x800A6AD4`-`0x800A6B14`, one reader per word, in function order after the switch tables of
+`func_151604A0`; its placement grew from `0x800A6690`-`0x800A6AD4` to `0x800A6690`-`0x800A6B14`
+([record](effects_light_jump_tables.md)). Checked on the object alone (code and whole `.rodata` against the ROM).

@@ -1955,7 +1955,7 @@ ASSERT(SIZEOF(.game_rodata_1e9820) == 0x14, "game_1E9820 constant pool extent ch
 
 ASSERT(SIZEOF(.game_rodata_48fd0) == 0x3C, "game_48FD0 .rodata extent changed")
 
-ASSERT(SIZEOF(.game_rodata_light) == 0x444, "light table and literal extent changed")
+ASSERT(SIZEOF(.game_rodata_light) == 0x484, "light table and literal extent changed")
 
 ASSERT(SIZEOF(.game_rodata_185560_data) == 0x200, "game_185560 .data extent changed")
 __game_rodata_185560_data_payload_size = 0x1FC;

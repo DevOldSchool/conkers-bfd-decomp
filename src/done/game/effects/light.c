@@ -269,7 +269,7 @@ s32 func_151607A4(LightEffect *arg0) {
         } else {
             spark->delay = limit - D_800BE9A4;
         }
-    } else if (func_150ADA68() < D_800A6AD4) {
+    } else if (func_150ADA68() < 0.0050000004f) {
         spark->count = (func_150ADA20() % 5U) + 1;
         func_15160954(&spark->value, &spark->peak, &spark->speed, &spark->delay, arg0);
     }
@@ -545,12 +545,12 @@ LightEffect *func_1516127C(PointLight *arg0, u8 arg1, s32 arg2) {
 
     values[0] = 50.0f;
     values[1] = 40.0f;
-    values[2] = func_150ADA68() * D_800A6AD8;
+    values[2] = func_150ADA68() * 6.2831855f;
     descriptor.flags = 0;
     descriptor.updateCallback = 1;
     descriptor.timer = 0x12C;
     descriptor.callbackSet = 5;
-    values[3] = D_800A6ADC;
+    values[3] = 0.1021f;
     result = func_1516037C(&descriptor, arg0, 0x10, arg1, arg2);
     if (result != 0) {
         func_10022EC0(result + 1, values, 0x10);
@@ -572,7 +572,7 @@ LightEffect *func_15161334(PointLight *arg0, u8 arg1, s32 arg2) {
     values[2] = 50.0f;
     values[4] = 0.0f;
     values[5] = 10.0f;
-    values[6] = D_800A6AE0;
+    values[6] = 0.2489f;
     values[7] = 127.0f;
     result = func_1516037C(&descriptor, arg0, 0x20, arg1, arg2);
     if (result != 0) {
@@ -608,7 +608,7 @@ LightEffect *func_15161494(PointLight *arg0, u8 arg1, s32 arg2) {
     values[0] = 127.0f;
     values[1] = 100.0f;
     values[2] = 0.0f;
-    values[3] = D_800A6AE4;
+    values[3] = 0.08f;
     result = func_1516037C(&descriptor, arg0, 0x10, arg1, arg2);
     if (result != 0) {
         func_10022EC0(result + 1, values, 0x10);
@@ -622,12 +622,12 @@ LightEffect *func_15161540(PointLight *arg0, u8 arg1, s32 arg2) {
 
     values[0] = 28.0f;
     values[1] = 27.0f;
-    values[2] = func_150ADA68() * D_800A6AE8;
+    values[2] = func_150ADA68() * 6.2831855f;
     descriptor.flags = 0;
     descriptor.updateCallback = 1;
     descriptor.timer = 0x12C;
     descriptor.callbackSet = 5;
-    values[3] = D_800A6AEC;
+    values[3] = 0.0766f;
     result = func_1516037C(&descriptor, arg0, 0x10, arg1, arg2);
     if (result != 0) {
         func_10022EC0(result + 1, values, 0x10);
@@ -863,7 +863,7 @@ LightEffect *func_15162034(PointLight *arg0, u8 arg1, s32 arg2) {
     values[3] = 1.0f;
     values[4] = 0.0f;
     values[5] = 10.0f;
-    values[6] = D_800A6AF0;
+    values[6] = 0.2489f;
     values[7] = 127.0f;
     result = func_1516037C(&descriptor, arg0, 0x20, arg1, arg2);
     if (result != 0) {
@@ -885,7 +885,7 @@ void func_15162110(s32 arg0) {
     payload.values[6] = 0.0f;
     payload.values[0] = 42.5f;
     payload.values[3] = 37.5f;
-    payload.values[7] = D_800A6AF4;
+    payload.values[7] = 0.0761f;
     temp_v0 = func_15149130(0x12C, -1, 0x1E, -1, 0, 0, 0x20, 0xFF, 1);
     if (temp_v0 != 0) {
         func_10022EC0((u8 *)temp_v0 + 0x28, payload.values, 0x20);
@@ -962,7 +962,7 @@ LightEffect *func_15162740(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4
     values[3] = 1.0f;
     values[4] = 0.0f;
     values[5] = 10.0f;
-    values[6] = D_800A6AF8;
+    values[6] = 0.2489f;
     values[7] = 127.0f;
     descriptor.flags = arg3;
     descriptor.updateCallback = arg5;
@@ -991,7 +991,7 @@ LightEffect *func_1516284C(LightSettings *arg0, s32 *arg1, s32 arg2, s32 arg3, s
     values[3] = 1.0f;
     values[4] = 0.0f;
     values[5] = 10.0f;
-    values[6] = D_800A6AFC;
+    values[6] = 0.2489f;
     values[7] = 127.0f;
     result = func_151602C0(arg0, arg1, 0, arg2, arg3, arg4,
                             (s32)arg5, (s32)arg6, arg7 + 0x20,
@@ -1298,7 +1298,7 @@ LightEffect *func_15163604(PointLight *arg0, u8 arg1, u8 arg2, s16 arg3, u8 arg4
     }
     values[0] = D_800A6964[arg1];
     values[1] = D_800A699C[arg1];
-    values[2] = func_150ADA68() * D_800A6B00;
+    values[2] = func_150ADA68() * 6.2831855f;
     values[3] = D_800A69D4[arg1];
     descriptor.flags = arg4;
     descriptor.updateCallback = 1;
@@ -1323,7 +1323,7 @@ s32 func_15163704(LightEffect *arg0) {
     state->angle += state->speed * D_800BE9A4;
     angle = func_15144B68(state->angle);
     state->angle = angle;
-    if (D_800A6B04 < angle) {
+    if (3.1415927f < angle) {
         return 0;
     }
     return 1;
@@ -1400,7 +1400,7 @@ LightEffect *func_15163A60(u8 arg0, u8 arg1, s32 arg2) {
     }
     values[0] = D_800A6964[6];
     values[1] = D_800A699C[6];
-    values[2] = func_150ADA68() * D_800A6B08;
+    values[2] = func_150ADA68() * 6.2831855f;
     values[3] = D_800A69D4[6];
     position[0] = sp48->x;
     position[1] = sp48->y;
@@ -1437,7 +1437,7 @@ LightEffect *func_15163BE8(struct127 *arg0, u8 arg1, s32 arg2) {
 
     values[0] = D_800A6964[6];
     values[1] = D_800A699C[6];
-    values[2] = func_150ADA68() * D_800A6B0C;
+    values[2] = func_150ADA68() * 6.2831855f;
     values[3] = D_800A69D4[6];
     var_v1 = func_15160A58(arg0, 1, &D_800A6A0C, 2, 0x12C, 0x64, 0, 0xFF, 0, 0xFF, 0, 0, 0x10, 1, arg1, arg2);
     if (var_v1 != 0) {
@@ -1624,7 +1624,7 @@ s32 func_1516429C(LightEffect *arg0) {
 
     arg0->light->range = (s8)(u32)((LightFade *)(arg0 + 1))->value;
     value = ((LightFade *)(arg0 + 1))->value;
-    ((LightFade *)(arg0 + 1))->value = value - (value * D_800A6B10);
+    ((LightFade *)(arg0 + 1))->value = value - (value * 0.70000005f);
     return 1;
 }
 void func_1516434C(LightEffect *arg0, LightFadeEvent *arg1, u8 arg2) {
