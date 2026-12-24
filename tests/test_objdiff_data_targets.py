@@ -744,6 +744,8 @@ class MainLinkedDataTests(unittest.TestCase):
                          targets.ROOT / 'build/us/asm/us/6240.o')
         self.assertEqual(targets.main_linked_object({'source': 'src/done/main/init_EB00.c'}),
                          targets.ROOT / 'build/us/src/done/main/init_EB00.o')
+        self.assertEqual(targets.main_linked_object({'source': 'src/done/main/data/main_data_8002C930.c'}),
+                         targets.ROOT / 'build/us/src/done/main/data/main_data_8002C930.o')
 
 
 class RunLoggedTests(unittest.TestCase):

@@ -125,8 +125,9 @@ def main_image(root: Path, rom: bytes) -> tuple[bytes, int, list[dict]]:
                           'input': section['input'], 'evidence_reference': unit['evidence_reference'],
                           **({'linker_mode': 'allocated'} if unit.get('linked') else {})})
     # A section the map links from a unit's own object, and no manifest entry
-    # records: a jump-table pool of a C unit, or the data of a maintained
-    # assembly file (named by its ROM offset, as the map names its object).
+    # records: a jump-table pool of a C unit, the data of a maintained
+    # assembly file (named by its ROM offset, as the map names its object), or
+    # a data-only file under done/main/data, whose original file is unknown.
     for index, entry in enumerate(entries):
         if entry.get('type') not in ('.data', '.rodata') or not start <= entry['start'] < end:
             continue
@@ -134,12 +135,7 @@ def main_image(root: Path, rom: bytes) -> tuple[bytes, int, list[dict]]:
         if address in private:
             continue
         name, section = str(entry.get('name', '')), entry['type']
-        if re.fullmatch(r'done/main/\w+', name):
-            source = 'src/' + name + '.c'
-        elif re.fullmatch(r'[0-9A-F]+', name):
-            source = f'src/main/init_{name}.s'
-        else:
-            raise ValueError('unsupported main source data owner')
+        source = main_section_source(name)
         stop = next(e['start'] for e in entries[index + 1:] if e['start'] > entry['start'])
         owned.append({'start': address, 'end': 0x80000000 + stop, 'kind': 'source_placement',
                       'input': section, 'input_selector': '*' + object_stem(source) + '.o(' + section + ')',
@@ -147,6 +143,20 @@ def main_image(root: Path, rom: bytes) -> tuple[bytes, int, list[dict]]:
                       'emitted_size': stop - entry['start'], 'compiler_padding_bytes': 0,
                       'evidence_reference': 'config/profiles/us.yaml'})
     return rom[start:end], 0x80000000 + start, owned
+
+
+def main_section_source(name: str) -> str:
+    """Source of a section the canonical map links from an object of main.
+
+    A C unit (``done/main/<unit>``), a data-only file whose original file is
+    unknown (``done/main/data/<file>``), or a maintained assembly file, which
+    the map names by its ROM offset. Any other name is refused.
+    """
+    if re.fullmatch(r'done/main/(data/)?\w+', name):
+        return 'src/' + name + '.c'
+    if re.fullmatch(r'[0-9A-F]+', name):
+        return f'src/main/init_{name}.s'
+    raise ValueError('unsupported main source data owner')
 
 
 def debugger_source_mappings(root: Path) -> list[dict]:
