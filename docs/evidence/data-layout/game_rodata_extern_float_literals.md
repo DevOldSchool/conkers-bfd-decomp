@@ -507,9 +507,9 @@ words against the ROM).
 `func_150B5950` (two comparisons; the compiler emits both words), `10.08f`, `-1.353f`, `0.731f` in `func_150B5A3C`
 and `15.88f`, `36.1f`, `-3.6030002f`, `2.1660001f` in `func_150B5C38`. Order check: only this unit's reference code
 reads the words, one function each, in function order. The object's `.rodata` is the 36 bytes and twelve zero
-bytes; `game_E35C0`'s literals follow directly at `0x8009FCBC`. With the literals placed, the tables in front of
-them (`0x8009FC30`-`0x8009FC98`, until then a data-only file) are defined in the unit, and its `.rodata` is one
-placement at `0x8009FC30`, 0x8C bytes ([tables](game_rodata_tables.md#tables)).
+bytes; `game_E35C0`'s literals follow directly at `0x8009FCBC`. With the literals placed, the five tables in
+front of them (`0x8009FC60`-`0x8009FC98`, until then in a data-only file) are defined in the unit, and its `.rodata`
+is one placement at `0x8009FC60`, 0x5C bytes ([tables](game_rodata_tables.md#tables)).
 
 `game_15B5F0` got a new placement on 2026-12-24: `0x800A3720`, 4 bytes, one literal (`-10000.0f`), read only by
 `func_1512E140` (`lwc1` at `0x1512E45C`, a comparison with `actor->unk360`); the word is a plain read, not an

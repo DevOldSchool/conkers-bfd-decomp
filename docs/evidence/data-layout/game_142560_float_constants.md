@@ -9,9 +9,9 @@ across the first `func_15047D60` call and the candidate scores CURRENT 1966; wit
 `CURRENT (0)`.
 
 The generated `game_142560.o` has 0x10 bytes of `.rodata`: the 0x8-byte payload and 8 zero alignment bytes, with no
-data relocations; no other member of the unit emits rodata (`func_151152A8` still reads `0.05f` at `0x800A2F8C`
-through the `D_800A2F8C` extern). `config/game/us-rodata.ld` maps it as an INFO section at `0x800A2F90` with a 0x8
-extent assertion; `config/data/us.json` records the owner. The following word `0x800A2F98` starts the
+data relocations; no other member of the unit emitted rodata then (`func_151152A8` read `0.05f` at `0x800A2F8C`
+through an extern; it is a literal since). `config/game/us-rodata.ld` mapped it as an INFO section at `0x800A2F90`
+with a 0x8 extent assertion (now `0x800A2F70` and 0x28, see below); `config/data/us.json` records the owner. The following word `0x800A2F98` starts the
 [game_142A70](game_142a70_float_constants.md) pool; only the payload is compared. No reference assembly, compiler flag or verifier
 change is involved.
 
@@ -25,7 +25,8 @@ change is involved.
 | `0x800A2F84` | `const Game1483E0SoundSet D_800A2F84`: three `u16` ids | `func_1511C638` copies the six bytes to a local (address at `0x1511C7C8`/`0x1511C7CC`) |
 
 They are defined in `game_142560`, whose literals follow them. What this rests on is that the run from
-`0x800A2F70` is one original object that ends in this unit's literals:
+`0x800A2F70` is one original object that holds this unit's literals (and runs on through those of
+`game_142A70` at `0x800A2F98` and `game_1435C0` at `0x800A2FA8`, neither on a 16-byte address):
 
 - An object's `.rodata` starts on a 16-byte address
   ([evidence](game_rodata_tables.md#which-object-a-table-that-the-unit-does-not-read-belongs-to)). The literal

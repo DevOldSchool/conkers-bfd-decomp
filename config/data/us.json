@@ -4090,6 +4090,16 @@
         "section": ".rodata",
         "owner": {
           "sources": [
+            "src/game/data/game_data_8009FC30.c",
+            "src/done/game/data/game_data_8009FC30.c"
+          ]
+        }
+      },
+      {
+        "address": "0x8009FC60",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
             "src/game/game_E2E00.c",
             "src/done/game/game_E2E00.c"
           ]
