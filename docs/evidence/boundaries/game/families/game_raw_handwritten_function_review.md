@@ -134,7 +134,8 @@ page record. None of them is `raw_asm` now.
 
 On 2026-12-22 the maintainer decided to record `func_150A7BC0`, `func_150A7DA0`,
 `func_150AD8B0`, `func_150AD900` and `func_150AD930` provisionally as `original_asm`,
-without an accepted marker and pending a recheck; see
+without an accepted marker. Since 2026-12-24 they count as original assembly, likely
+rather than proven, by maintainer decision; see
 [float matrix and vector leaves](game_float_leaf_function_review.md). The markers
 above are unchanged. `func_150A7CB0` is now matched C (`MATCH-PENDING`).
 

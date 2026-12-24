@@ -5424,7 +5424,7 @@
     },
     {
       "original_asm": {
-        "reason": "Provisional, maintainer decision 2026-12-22, no accepted marker, to be rechecked: translation matrix holds literal 1.0 in $f4 for four stores through $a0 while $f0, $f2 and $f12-$f18 stay free.",
+        "reason": "Likely original assembly rather than proven, maintainer decision 2026-12-24, no accepted marker, no C match known, other compilers not excluded: translation matrix holds literal 1.0 in $f4 for four stores through $a0 while $f0, $f2 and $f12-$f18 stay free, which none of the 1,505 IDO objects compiled for the two matrix leaves does.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_float_leaf_function_review.md"
       },
@@ -89352,7 +89352,7 @@
     },
     {
       "original_asm": {
-        "reason": "Provisional, maintainer decision 2026-12-22, no accepted marker, to be rechecked: dot product uses in-place mul.s on $f4 and $f8 with $f12-$f18 never named.",
+        "reason": "Likely original assembly rather than proven, maintainer decision 2026-12-24, no accepted marker, no C match known, other compilers not excluded: dot product uses in-place mul.s on $f4 and $f8 with $f12-$f18 never named, which none of 822 IDO objects compiled for it with the normal register options does.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_float_leaf_function_review.md"
       },
@@ -89376,7 +89376,7 @@
     },
     {
       "original_asm": {
-        "reason": "Provisional, maintainer decision 2026-12-22, no accepted marker, to be rechecked: vector length uses an in-place mul.s on $f4 with $f6-$f18 never named.",
+        "reason": "Likely original assembly rather than proven, maintainer decision 2026-12-24, no accepted marker, no C match known, other compilers not excluded: vector length squares $f4 in place with $f6-$f18 never named, which none of 1,305 IDO objects compiled for it does; GCC and IDO's assembler together can give its words.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_float_leaf_function_review.md"
       },
@@ -92310,7 +92310,7 @@
     },
     {
       "original_asm": {
-        "reason": "Provisional, maintainer decision 2026-12-22, no accepted marker, to be rechecked: identity matrix holds literal 1.0 in $f4 for four stores through $a0 while $f0, $f2 and $f12-$f18 stay free.",
+        "reason": "Likely original assembly rather than proven, maintainer decision 2026-12-24, no accepted marker, no C match known, other compilers not excluded: identity matrix holds literal 1.0 in $f4 for four stores through $a0 while $f0, $f2 and $f12-$f18 stay free, which none of the 1,505 IDO objects compiled for the two matrix leaves does.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_float_leaf_function_review.md"
       },
@@ -92394,7 +92394,7 @@
     },
     {
       "original_asm": {
-        "reason": "Provisional, maintainer decision 2026-12-22, no accepted marker, to be rechecked: cross product reads four pointer loads in $f4-$f10 twice each with no reload or stack store; as1 renaming, as measured, does not give these registers.",
+        "reason": "Likely original assembly rather than proven, maintainer decision 2026-12-24, no accepted marker, no C match known, other compilers not excluded: cross product reads four pointer loads in $f4-$f10 twice each and three of them after a store through a pointer; none of 2,027 IDO objects compiled for it keeps such a load over such a store.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_float_leaf_function_review.md"
       },

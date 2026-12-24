@@ -14,9 +14,12 @@ changed no state, boundary, hash or checker. With the maintainer's approval of
 | Verdict | Routines | Bytes | Meaning |
 | --- | ---: | ---: | --- |
 | proven | 86 | 51,536 | A marker that no compiler tested produces for any C, or membership of an assembly object, or identity with a known assembly source |
-| likely | 8 | 1,008 | Every marker found is impossible for IDO at the game's flags, but another option set or GCC can produce it |
-| not proven | 5 | 336 | No marker; the five provisional float helpers |
+| likely | 13 | 1,344 | For eight, every marker found is impossible for IDO at the game's flags, but another option set or GCC can produce it. The five float helpers have no marker and are likely by maintainer decision of 2026-12-24 |
+| not proven | 0 | 0 | The five float helpers (336 bytes) until 2026-12-24 |
 | padding | 1 | 64 | `func_151EF000`: sixteen zero words, not a routine. Retired on 2026-12-24: the range is the text of SDK `parameters.o`, placed from the archive ([record](../data-layout/main_text_zero_tail_226b0.md)) |
+
+Bytes are registered spans, padding included. The 336 bytes of the float helpers hold 16
+bytes of zero padding, and the progress report counts the other 320.
 
 No routine was matched in C, so no flag is shown to be wrong. The 13 routines
 below "proven" are listed in [Doubtful routines](#doubtful-routines) with what is
@@ -213,10 +216,10 @@ with other games are after masking address fields.
 | `func_150A7A14` | 52 | proven | NR×1 (`0x150A7A14`), XR×1 (`0x150A7A40`), R×4 (`0x150A7A1C`) |
 | `func_150A7A48` | 312 | proven | KB×1 (`0x150A7A48`); also F×26, GO×1 |
 | `func_150A7B80` | 64 | likely | D×8 (`0x150A7B84`), GO×1 (`0x150A7B80`); D needs only `-mips3`; GO is 2 of 551 at `-O3` |
-| `func_150A7BC0` | 80 | not proven | no marker; provisional |
+| `func_150A7BC0` | 80 | likely | no marker; maintainer decision of 2026-12-24 |
 | `func_150A7C10` | 160 | likely | D×8 (`0x150A7C20`), GO×1 (`0x150A7C10`); D needs only `-mips3`; GO is 2 of 551 at `-O3` |
 | `func_150A7D00` | 160 | likely | D×8 (`0x150A7D10`), GO×1 (`0x150A7D00`); D needs only `-mips3`; GO is 2 of 551 at `-O3` |
-| `func_150A7DA0` | 80 | not proven | no marker; provisional |
+| `func_150A7DA0` | 80 | likely | no marker; maintainer decision of 2026-12-24 |
 | `func_150A7DF0` | 608 | proven | KA×1 (`0x150A7DF4`); also KM×16, GO×1 |
 | `func_150A8050` | 336 | proven | KB×1 (`0x150A8050`); also KM×3 |
 | `func_150A81A0` | 48 | proven | D×2 (`0x150A81A4`); entered by `beqz` from `func_150A81D0` at `0x150A81FC`, so both are one assembly unit |
@@ -240,9 +243,9 @@ with other games are after masking address fields.
 | `func_150AD770` | 16 | proven | S×1 (`0x150AD770`), NR×1 (`0x150AD770`) |
 | `func_150AD780` | 12 | proven | NR×1 (`0x150AD780`); same object as `150AD78C`; 3 of 3 words match GoldenEye `cosf` |
 | `func_150AD78C` | 292 | proven | C×1 (`0x150AD818`); also J×1, GO×1; same object as `150AD780`; 63 of 69 words match GoldenEye `sinf` |
-| `func_150AD8B0` | 80 | not proven | no marker; provisional |
-| `func_150AD900` | 48 | not proven | no marker; provisional |
-| `func_150AD930` | 48 | not proven | no marker; provisional |
+| `func_150AD8B0` | 80 | likely | no marker; maintainer decision of 2026-12-24 |
+| `func_150AD900` | 48 | likely | no marker; maintainer decision of 2026-12-24 |
+| `func_150AD930` | 48 | likely | no marker; maintainer decision of 2026-12-24 |
 | `func_150AD960` | 64 | proven | T×6 (`0x150AD960`); also J×1, GO×1 |
 | `func_150AD9A0` | 128 | proven | T×5 (`0x150AD9A8`) |
 | `func_150ADA20` | 72 | likely | D×11 (`0x150ADA24`); 14 of 18 words match Perfect Dark `random`; D needs only `-mips3`; `func_150ADAF0` keeps `$t2` live across its call (`0x150AE198`-`0x150AE1A0`) |
@@ -466,19 +469,19 @@ matched C.
 - **Proposal:** keep `original_asm`. Correct the reasons: "cannot emit under
   the unit's `-mips2` flags" is true but does not exclude a `-mips3` unit.
 
-### Not proven: the five float helpers (336 bytes)
+### Likely by decision: the five float helpers (336 bytes)
 
 `func_150A7BC0`, `func_150A7DA0`, `func_150AD8B0`, `func_150AD900`,
 `func_150AD930`. None has any marker in this audit. The compiler tests in the
 [float leaf review](game/families/game_float_leaf_function_review.md) were not
-repeated. New evidence only:
+repeated for the audit, which put them under "not proven". Its new evidence only:
 
 - **The object rule says nothing about them.** Each starts and ends on a 16-byte
   boundary; all but `func_150AD900`, which fills its 48 bytes, are padded to
   it. `func_150AD900` and `func_150AD930` share the source unit `game_DADB0`;
   whether they shared an object is not known. The other three are each alone
   in their unit.
-- **Callers:** 14, 6, 5, 10 and 8 call sites, all in matched C, all through the
+- **Callers:** 16, 6, 5, 7 and 6 `jal` words, all in matched C, all through the
   plain o32 interface. No assembly routine calls them.
 - **Perfect Dark has the identity helper as assembly:** `mtx4_load_identity` in
   `src/lib/mtxasm.s` uses the same idiom as `func_150A7BC0` (`lui $at`, `mtc1`,
@@ -488,8 +491,12 @@ repeated. New evidence only:
   not the same code.
 - **No sibling was found** for the cross product, dot product or vector length
   in the Perfect Dark or GoldenEye assembly files.
-- **Proposal:** leave them provisional, as decided on 2026-12-22. Nothing here
-  strengthens or weakens that decision enough to change it.
+- **Decision of 2026-12-24:** they count as original assembly, likely rather than
+  proven. It rests on the float leaf review: the assembly routines around them, no
+  C form tried that matches with one compiler's own tools, and a register use that
+  further IDO trials showed only for the dot product and only with changed register
+  options. Other compilers are not excluded, so they are not proven. The decision covers
+  these five only and adds no marker.
 
 ### Padding: `func_151EF000` (64 bytes)
 
