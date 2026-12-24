@@ -87,42 +87,42 @@ s32 func_1518A094(Game18A094Actor *arg0) {
     return 1;
 }
 
-s32 func_1518A214(void *arg0, s8 *arg1) {
+s32 func_1518A214(FlareBeamEffect *arg0, s8 *arg1) {
     s32 mode;
-    u8 *scale = (u8 *)arg0 + 0x110;
+    Game16DC80Inner *scale = &arg0->flare;
     f32 value;
 
-    mode = *(u8 *)(*(u8 **)((u8 *)arg0 + 0x188) + 0x68) - 0xF;
+    mode = ((Game18A094Inner *)(arg0 + 1))->target->textureIndex[0] - 0xF;
     switch (mode) {
     default:
         value = 0.6f;
-        *(f32 *)(scale + 0x18) = value;
-        *(f32 *)(scale + 0x1C) = value;
-        *(u8 *)((u8 *)arg0 + 0x2A) = 0;
-        *(u8 *)((u8 *)arg0 + 0x29) = 0;
-        *(u8 *)((u8 *)arg0 + 0x28) = 0xFF;
+        scale->tint_near = value;
+        scale->tint_far = value;
+        arg0->beam.blue = 0;
+        arg0->beam.green = 0;
+        arg0->beam.red = 0xFF;
         *(u8 *)arg1 = 1;
         break;
     case 0:
-        *(s32 *)((u8 *)arg0 + 0x58) &= ~2;
+        arg0->beam.flags &= ~2;
         *(u8 *)arg1 = 0;
         break;
     case 1:
         value = 0.3f;
-        *(f32 *)(scale + 0x18) = value;
-        *(f32 *)(scale + 0x1C) = value;
-        *(u8 *)((u8 *)arg0 + 0x28) = 0x80;
-        *(u8 *)((u8 *)arg0 + 0x29) = 0;
-        *(u8 *)((u8 *)arg0 + 0x2A) = 0;
+        scale->tint_near = value;
+        scale->tint_far = value;
+        arg0->beam.red = 0x80;
+        arg0->beam.green = 0;
+        arg0->beam.blue = 0;
         *(u8 *)arg1 = 1;
         break;
     case 2:
         value = 0.6f;
-        *(f32 *)(scale + 0x18) = value;
-        *(f32 *)(scale + 0x1C) = value;
-        *(u8 *)((u8 *)arg0 + 0x28) = 0xFF;
-        *(u8 *)((u8 *)arg0 + 0x29) = 0;
-        *(u8 *)((u8 *)arg0 + 0x2A) = 0;
+        scale->tint_near = value;
+        scale->tint_far = value;
+        arg0->beam.red = 0xFF;
+        arg0->beam.green = 0;
+        arg0->beam.blue = 0;
         *(u8 *)arg1 = 1;
         break;
     }
@@ -156,21 +156,21 @@ s32 func_1518A324(Game18A094Actor *arg0, s8 *arg1) {
     }
     return var_v0;
 }
-void func_1518A360(u8 *arg0, u8 *arg1, u8 arg2) {
-    s32 temp_v1;
-    u8 *temp_v0;
+void func_1518A360(FlareBeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    struct127 *temp_v1;
+    Game18A094Inner *temp_v0;
 
-    temp_v0 = (void *)(arg0 + 0x170);
+    temp_v0 = (Game18A094Inner *)(arg0 + 1);
     if (arg2 == 0x2D) {
-        temp_v1 = *(s32 *)((u8 *)arg1 + 0);
-        if (temp_v1 == *(s32 *)((u8 *)temp_v0 + 0x18)) {
-            *(s32 *)((u8 *)temp_v0 + 0x18) = (s32) *(s32 *)((u8 *)arg1 + 4);
-            *(u8 *)((u8 *)temp_v0 + 0x1D) = (u8) *(u8 *)((u8 *)arg1 + 9);
+        temp_v1 = arg1->subject.actor;
+        if (temp_v1 == temp_v0->target) {
+            temp_v0->target = arg1->unk_04.actor;
+            temp_v0->id = arg1->unk_09;
             return;
         }
-        if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)((u8 *)temp_v0 + 0x18)) {
-            *(s32 *)((u8 *)temp_v0 + 0x18) = temp_v1;
-            *(u8 *)((u8 *)temp_v0 + 0x1D) = (u8) *(u8 *)((u8 *)arg1 + 8);
+        if (temp_v0->target == arg1->unk_04.actor) {
+            temp_v0->target = temp_v1;
+            temp_v0->id = arg1->unk_08;
         }
     }
 }

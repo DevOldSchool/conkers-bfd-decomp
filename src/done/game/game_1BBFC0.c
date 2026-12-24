@@ -160,40 +160,40 @@ s32 func_1518EF54(Game1BBFC0Beam *arg0) {
     return 1;
 }
 
-s32 func_1518F058(void *arg0) {
-    u8 *base = arg0;
+s32 func_1518F058(BeamEffect *arg0) {
+    BeamEffect *base = arg0;
     f32 temp_fa0;
     f32 temp_fa1;
     f32 temp_ft4;
     f32 temp_fv0;
 
-    temp_fv0 = *(f32 *)(base + 0x150);
-    *(f32 *)(base + 0x140) = (f32) (*(f32 *)(base + 0x140) * temp_fv0);
-    *(f32 *)(base + 0x144) = (f32) ((*(f32 *)(base + 0x14C) * D_800BE9A4) + *(f32 *)(base + 0x144));
-    *(f32 *)(base + 0x148) = (f32) (*(f32 *)(base + 0x148) * temp_fv0);
-    temp_fa0 = *(f32 *)(base + 0x140) * D_800BE9A4;
-    temp_fa1 = *(f32 *)(base + 0x144) * D_800BE9A4;
-    temp_ft4 = *(f32 *)(base + 0x148) * D_800BE9A4;
-    *(f32 *)(base + 0x34) = (f32) (*(f32 *)(base + 0x34) + temp_fa0);
-    *(f32 *)(base + 0x38) = (f32) (*(f32 *)(base + 0x38) + temp_fa1);
-    *(f32 *)(base + 0x3C) = (f32) (*(f32 *)(base + 0x3C) + temp_ft4);
-    *(f32 *)(base + 0x40) = (f32) (*(f32 *)(base + 0x40) + temp_fa0);
-    *(f32 *)(base + 0x44) = (f32) (*(f32 *)(base + 0x44) + temp_fa1);
-    *(f32 *)(base + 0x48) = (f32) (*(f32 *)(base + 0x48) + temp_ft4);
+    temp_fv0 = ((Game1BBFC0Motion *)(base + 1))->drag;
+    ((Game1BBFC0Motion *)(base + 1))->velocity.x = (((Game1BBFC0Motion *)(base + 1))->velocity.x * temp_fv0);
+    ((Game1BBFC0Motion *)(base + 1))->velocity.y = (((Game1BBFC0Motion *)(base + 1))->velocity.y + (((Game1BBFC0Motion *)(base + 1))->gravity * D_800BE9A4));
+    ((Game1BBFC0Motion *)(base + 1))->velocity.z = (((Game1BBFC0Motion *)(base + 1))->velocity.z * temp_fv0);
+    temp_fa0 = ((Game1BBFC0Motion *)(base + 1))->velocity.x * D_800BE9A4;
+    temp_fa1 = ((Game1BBFC0Motion *)(base + 1))->velocity.y * D_800BE9A4;
+    temp_ft4 = ((Game1BBFC0Motion *)(base + 1))->velocity.z * D_800BE9A4;
+    base->position.x = base->position.x + temp_fa0;
+    base->position.y = base->position.y + temp_fa1;
+    base->position.z = base->position.z + temp_ft4;
+    base->unk_40.x = base->unk_40.x + temp_fa0;
+    base->unk_40.y = base->unk_40.y + temp_fa1;
+    base->unk_40.z = base->unk_40.z + temp_ft4;
     return 1;
 }
-s32 func_1518F108(void *arg0) {
+s32 func_1518F108(BeamEffect *arg0) {
     f32 temp_fa0;
     f32 temp_fv0;
     f32 temp_fv1;
 
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x30);
-    temp_fv1 = *(f32 *)((u8 *)arg0 + 0x154);
-    temp_fa0 = *(f32 *)((u8 *)arg0 + 0x2C);
-    *(f32 *)((u8 *)arg0 + 0x30) = (f32) (temp_fv0 - (temp_fv0 * temp_fv1));
-    *(f32 *)((u8 *)arg0 + 0x2C) = (f32) (temp_fa0 - (temp_fa0 * temp_fv1));
-    if (*(s16 *)((u8 *)arg0 + 0x1C) < *(s16 *)((u8 *)arg0 + 0x158)) {
-        *(s8 *)((u8 *)arg0 + 0x5C) = (s8) (*(s16 *)((u8 *)arg0 + 0x15A) * *(s16 *)((u8 *)arg0 + 0x1C));
+    temp_fv0 = arg0->height;
+    temp_fv1 = ((Game1BBFC0Motion *)(arg0 + 1))->unk_44;
+    temp_fa0 = arg0->width;
+    arg0->height = (f32) (temp_fv0 - (temp_fv0 * temp_fv1));
+    arg0->width = (f32) (temp_fa0 - (temp_fa0 * temp_fv1));
+    if (arg0->timer < ((Game1BBFC0Motion *)(arg0 + 1))->unk_48) {
+        arg0->alpha = (s8)(arg0->timer * ((Game1BBFC0Motion *)(arg0 + 1))->unk_4A);
     }
     return 1;
 }

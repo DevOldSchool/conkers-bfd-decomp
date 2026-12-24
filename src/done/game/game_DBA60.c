@@ -275,14 +275,14 @@ void func_150AEB9C(void *arg0) {
 void func_150AECCC(void *arg0) {
     Game1C0840Effect *effect = arg0;
 
-    effect->packet.field86 += effect->packet.field84 * D_800BE9E4;
-    if (effect->packet.field86 >= 0x1401) {
-        effect->packet.field86 = 0x1400;
+    effect->packet.unk_86 += effect->packet.unk_84 * D_800BE9E4;
+    if (effect->packet.unk_86 >= 0x1401) {
+        effect->packet.unk_86 = 0x1400;
     }
-    effect->packet.field8E -= (effect->packet.field86 >> 8);
-    effect->packet.field94 += D_800BE9E4;
-    if (effect->packet.field94 >= 0x1A) {
-        effect->packet.field94 = 0x19;
+    effect->packet.y -= (effect->packet.unk_86 >> 8);
+    effect->packet.halfHeight += D_800BE9E4;
+    if (effect->packet.halfHeight >= 0x1A) {
+        effect->packet.halfHeight = 0x19;
     }
 }
 

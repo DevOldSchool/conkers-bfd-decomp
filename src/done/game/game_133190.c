@@ -831,7 +831,7 @@ void func_15107A20(struct127 *arg0, s16 arg1, s16 arg2, Vec3f *arg3, void *arg4)
     f32 sp28;
     f32 sp24;
 
-    func_1515C244(arg0, sp2C, &sp28, &sp24);
+    func_1515C244(arg0, (Vec3f *)sp2C, &sp28, &sp24);
     func_15143794(arg1, arg2, sp28, arg3);
     arg3->y *= arg0->collisionHeightOverRadius;
     arg3->x += sp2C[0];
@@ -871,7 +871,7 @@ void func_15107B78(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, s32 arg4) {
     f32 temp_2;
 
     if (arg0->jointMatrices != 0) {
-        func_1515C244(arg0, offsets, &temp_1, &temp_2);
+        func_1515C244(arg0, (Vec3f *)offsets, &temp_1, &temp_2);
         func_15143794(arg1, arg2, temp_1, result);
         result[1] = arg0->collisionHeightOverRadius * result[1];
         result[0] = offsets[0] + result[0];

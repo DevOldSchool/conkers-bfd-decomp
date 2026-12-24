@@ -1415,9 +1415,6 @@ typedef struct Game19A8B0Motion {
     struct TriggerVolume *link;
 } Game19A8B0Motion;
 
-
-
-
 /* What follows the TimedEffect that holds the ropes of `actor`, some of them to `other`: func_151B2060 makes it. */
 typedef struct Game1DF510Grip {
     struct struct127 *actor;
@@ -1437,7 +1434,6 @@ typedef struct Game1DF510Anchor {
     u8 pad6[2];
     Vec3f offset;
 } Game1DF510Anchor;
-
 
 /* The payload of a rope between two anchors, on one actor or two, from HoltenRopeEffect.link on. */
 typedef struct Game1DF510Pair {
@@ -1613,38 +1609,6 @@ typedef struct Game200930EventPayload {
     u8 pad19[3];
 } Game200930EventPayload;   // size 0x1C
 
-/* Argument of func_15168800, which copies it behind the first 0x10 bytes. The callers use descriptions of their own. */
-typedef struct Game1C0840Packet {
-    u8 pad00[0x84];
-    s16 field84;
-    s16 field86;
-    s16 field88;            // what func_15168870 advances, 8.8 frames; -1 at the end
-    u8 pad8A[2];
-    s16 field8C;
-    s16 field8E;
-    s16 field90;
-    s16 field92;
-    s16 field94;
-    s16 field96;
-    s16 field98;
-    s16 field9A;
-    u8 pad9C[4];
-    s8 fieldA0;
-    u8 padA1;
-    s8 fieldA2;
-    s8 fieldA3;
-    u8 fieldA4;
-    u8 padA5[3];
-} Game1C0840Packet;
-
-/* Type 0xE: what func_15168800 makes of the packet. */
-typedef struct Game1C0840Effect {
-    EffectLink link;
-    u8 unk_0C;
-    u8 unk_0D[3];
-    Game1C0840Packet packet;
-} Game1C0840Effect;         // size 0xB8
-
 /* Argument of func_150C0AC0. */
 typedef struct AttachedEffectPacket {
     Vec3f *field_0;         // where the sprites start; used with bit 1 of field_18
@@ -1664,5 +1628,46 @@ typedef struct GameFC9E0Motion {
     f32 z;                  // added to the velocity y
     f32 height;             // the y at which the picture bounces
 } GameFC9E0Motion;          // size 0x10
+
+/* How func_15157DEC turns and scales an AnimatedModelEffect; the payload of the ones that use func_15157DC8. */
+typedef struct Game1844C0Transform {
+    Vec3f angles;
+    f32 scale;              // of the first and third axis
+    f32 scaleY;
+} Game1844C0Transform;
+
+/*
+ * What func_15168800 copies behind the link header of a type 0xE effect, one
+ * upright textured sprite; func_150A6860 draws it and func_15168870 steps it.
+ */
+typedef struct Game1944C0SpritePacket {
+    Vtx vertices[2][4];     // by D_800BE9C0
+    s32 unk_80;
+    s16 unk_84;
+    s16 unk_86;
+    s16 frame;              // 1/256 of a frame, -1 at the end
+    s16 frameSpeed;
+    s16 x, y, z;
+    s16 halfWidth, halfHeight;
+    s16 unk_96;
+    u16 flags;
+    s16 unk_9A;
+    s16 unk_9C;             // two angles, of which the high byte is used
+    s16 unk_9E;
+    u8 texture;             // row of D_8008CA4C
+    u8 unk_A1;
+    s8 callback;            // row of D_8008C9C8, -1 for none
+    s8 unk_A3;
+    u8 alpha;
+    u8 unk_A5[3];
+} Game1944C0SpritePacket;   // size 0xA8
+
+/* Type 0xE: what func_15168800 makes of the packet. */
+typedef struct Game1C0840Effect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    Game1944C0SpritePacket packet;
+} Game1C0840Effect;         // size 0xB8
 
 #endif

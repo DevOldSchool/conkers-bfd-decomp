@@ -557,8 +557,8 @@ original source.
 
 | Old | New | Meaning | Evidence |
 |---|---|---|---|
-| `unk_14` | `spriteScaleX` | size of 2D drawing in this view, 1 for the full screen layout | game_476D0.c:195; game_182140.c:119-121; game_6EA90.c:165, 367; game_C2350.c:251 |
-| `unk_18` | `spriteScaleY` | the same for y | game_476D0.c:196; game_182140.c:120-122; game_6EA90.c:166, 369; game_C2350.c:252 |
+| `unk_14` | `spriteScaleX` | size of 2D drawing in this view, 1 for the full screen layout | game_476D0.c:195; game_182140.c:120-122; game_6EA90.c:165, 367; game_C2350.c:251 |
+| `unk_18` | `spriteScaleY` | the same for y | game_476D0.c:196; game_182140.c:121-123; game_6EA90.c:166, 369; game_C2350.c:252 |
 | `unk_1C` | `zoomedSpriteScaleX` | spriteScaleX * tan(base field of view / 2) / tan(field of view / 2) * scale of the projection matrix; for sprites in the world, whose size is divided by w | game_138520.c:41-42; game_15D730.c:302; game_C2350.c:248. Check: game_138520.c:38-42 also multiplies by arg3 (field84, down to 0.06 in the first-person zoom, camera_camera.c:1657-1659), so the member itself need not grow as the field of view shrinks; size / w does, as func_15047F00 scales w by the same factor |
 | `unk_20` | `zoomedSpriteScaleY` | the same for y | game_138520.c:46-47; game_15D730.c:303; game_C2350.c:249. Check: as unk_1C (game_138520.c:43-47); stays right with the new comment of unk_1C |
 | `unk_7C` | `tangentPerPixelX` | tangent of half the base field of view / half the width | game_476D0.c:199-201; game_138520.c:42 |

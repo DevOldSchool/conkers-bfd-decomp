@@ -168,43 +168,43 @@ void func_1515C158(void) {
         }
     }
 }
-void func_1515C1A0(void *arg0, void *arg1, f32 *arg2, f32 *arg3) {
+void func_1515C1A0(struct127 *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3) {
     u8 temp_v0;
     f32 fallback;
 
-    temp_v0 = *(u8 *)((u8 *)arg0 + 4);
+    temp_v0 = arg0->id;
     if (((s32) temp_v0 < 0xBB) && (temp_v0 != 0xFF)) {
-        *arg2 = (f32) *(s16 *)((u8 *)arg0 + 0xD2);
-        *arg3 = (f32) *(s16 *)((u8 *)arg0 + 0xD4);
-        *(f32 *)((u8 *)arg1 + 0) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-        *(f32 *)((u8 *)arg1 + 4) = (f32) ((f32) *(s16 *)((u8 *)arg0 + 0xD6) + *(f32 *)((u8 *)arg0 + 0x18));
-        *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
+        *arg2 = (f32)arg0->hitRadius;
+        *arg3 = (f32)arg0->hitHalfHeight;
+        arg1->x = arg0->x_position;
+        arg1->y = arg0->y_position + (f32)arg0->hitCenterY;
+        arg1->z = arg0->z_position;
         return;
     }
     fallback = 1.0f;
     *arg2 = fallback;
     *arg3 = fallback;
-    *(f32 *)((u8 *)arg1 + 0) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)arg1 + 4) = (f32) *(f32 *)((u8 *)arg0 + 0x18);
-    *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
+    arg1->x = arg0->x_position;
+    arg1->y = arg0->y_position;
+    arg1->z = arg0->z_position;
 }
-void func_1515C244(void *arg0, void *arg1, f32 *arg2, f32 *arg3) {
+void func_1515C244(void *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3) {
     u8 temp_v0;
     f32 fallback;
 
-    temp_v0 = *(u8 *)((u8 *)arg0 + 4);
+    temp_v0 = ((struct127 *)arg0)->id;
     if (((s32) temp_v0 < 0xBB) && (temp_v0 != 0xFF)) {
-        *arg2 = (f32) *(s16 *)((u8 *)arg0 + 0xE4);
-        *arg3 = (f32) *(s16 *)((u8 *)arg0 + 0xE6);
-        *(f32 *)((u8 *)arg1 + 0) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-        *(f32 *)((u8 *)arg1 + 4) = (f32) ((f32) *(s16 *)((u8 *)arg0 + 0xE8) + *(f32 *)((u8 *)arg0 + 0x18));
-        *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
+        *arg2 = (f32)((struct127 *)arg0)->collisionRadius;
+        *arg3 = (f32)((struct127 *)arg0)->collisionHalfHeight;
+        arg1->x = ((struct127 *)arg0)->x_position;
+        arg1->y = ((struct127 *)arg0)->y_position + (f32)((struct127 *)arg0)->collisionCenterY;
+        arg1->z = ((struct127 *)arg0)->z_position;
         return;
     }
     fallback = 1.0f;
     *arg2 = fallback;
     *arg3 = fallback;
-    *(f32 *)((u8 *)arg1 + 0) = (f32) *(f32 *)((u8 *)arg0 + 0x14);
-    *(f32 *)((u8 *)arg1 + 4) = (f32) *(f32 *)((u8 *)arg0 + 0x18);
-    *(f32 *)((u8 *)arg1 + 8) = (f32) *(f32 *)((u8 *)arg0 + 0x1C);
+    arg1->x = ((struct127 *)arg0)->x_position;
+    arg1->y = ((struct127 *)arg0)->y_position;
+    arg1->z = ((struct127 *)arg0)->z_position;
 }

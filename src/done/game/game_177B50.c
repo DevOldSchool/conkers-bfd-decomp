@@ -646,36 +646,36 @@ void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 arg2, u8 arg3,
     return result;
 }
 
-s32 func_1514BC08(void *arg0, void *arg1) {
+s32 func_1514BC08(BeamEffect *arg0, Game177B50Motion *arg1) {
     f32 temp_fv0;
     f32 temp_fv0_2;
     f32 temp_fv0_3;
 
-    *(f32 *)((u8 *)arg1 + 0x1C) = (f32) (*(f32 *)((u8 *)arg1 + 0x1C) - D_800BE9A4);
-    if (*(f32 *)((u8 *)arg1 + 0x1C) < 0.0f) {
-        *(f32 *)((u8 *)arg1 + 0x1C) = (f32) (func_150ADA68() * 4.0f);
-        *(f32 *)((u8 *)arg1 + 0x10) = (f32) (*(f32 *)((u8 *)arg1 + 0) + *(f32 *)((u8 *)arg1 + 8) * func_150ADA68());
+    arg1->values[7] = arg1->values[7] - D_800BE9A4;
+    if (arg1->values[7] < 0.0f) {
+        arg1->values[7] = (f32) (func_150ADA68() * 4.0f);
+        arg1->values[4] = arg1->values[0] + arg1->values[2] * func_150ADA68();
     }
-    temp_fv0 = *(f32 *)((u8 *)arg0 + 0x2C);
-    *(f32 *)((u8 *)arg0 + 0x2C) += (*(f32 *)((u8 *)arg1 + 0x10) - temp_fv0) * 0.35f;
-    *(f32 *)((u8 *)arg1 + 0x20) = (f32) (*(f32 *)((u8 *)arg1 + 0x20) - D_800BE9A4);
-    if (*(f32 *)((u8 *)arg1 + 0x20) < 0.0f) {
-        *(f32 *)((u8 *)arg1 + 0x20) = (f32) (func_150ADA68() * 9.0f);
+    temp_fv0 = arg0->width;
+    arg0->width += (arg1->values[4] - temp_fv0) * 0.35f;
+    arg1->values[8] = arg1->values[8] - D_800BE9A4;
+    if (arg1->values[8] < 0.0f) {
+        arg1->values[8] = (f32) (func_150ADA68() * 9.0f);
         if (func_150ADA20() & 1) {
-            *(f32 *)((u8 *)arg1 + 0x14) = (f32) (*(f32 *)((u8 *)arg1 + 4) + *(f32 *)((u8 *)arg1 + 0xC) * func_150ADA68());
+            arg1->values[5] = arg1->values[1] + arg1->values[3] * func_150ADA68();
         } else {
-            *(f32 *)((u8 *)arg1 + 0x14) = (f32) (*(f32 *)((u8 *)arg1 + 4) + *(f32 *)((u8 *)arg1 + 0x18) * func_150ADA68());
+            arg1->values[5] = arg1->values[1] + arg1->values[6] * func_150ADA68();
         }
     }
-    temp_fv0_2 = *(f32 *)((u8 *)arg0 + 0x30);
-    *(f32 *)((u8 *)arg0 + 0x30) += (*(f32 *)((u8 *)arg1 + 0x14) - temp_fv0_2) * 0.4f;
-    *(f32 *)((u8 *)arg1 + 0x30) = (f32) (*(f32 *)((u8 *)arg1 + 0x30) - D_800BE9A4);
-    if (*(f32 *)((u8 *)arg1 + 0x30) < 0.0f) {
-        *(f32 *)((u8 *)arg1 + 0x30) = (f32) (func_150ADA68() * 7.0f);
-        *(f32 *)((u8 *)arg1 + 0x2C) = (f32) (*(f32 *)((u8 *)arg1 + 0x24) + *(f32 *)((u8 *)arg1 + 0x28) * func_150ADA68());
+    temp_fv0_2 = arg0->height;
+    arg0->height += (arg1->values[5] - temp_fv0_2) * 0.4f;
+    arg1->values[12] = arg1->values[12] - D_800BE9A4;
+    if (arg1->values[12] < 0.0f) {
+        arg1->values[12] = (f32) (func_150ADA68() * 7.0f);
+        arg1->values[11] = arg1->values[9] + arg1->values[10] * func_150ADA68();
     }
-    temp_fv0_3 = *(f32 *)((u8 *)arg1 + 0x34);
-    *(f32 *)((u8 *)arg1 + 0x34) += (*(f32 *)((u8 *)arg1 + 0x2C) - temp_fv0_3) * 0.4f;
-    *(s32 *)((u8 *)arg0 + 0x24) = (s32) *(f32 *)((u8 *)arg1 + 0x34);
+    temp_fv0_3 = arg1->values[13];
+    arg1->values[13] += (arg1->values[11] - temp_fv0_3) * 0.4f;
+    arg0->frameSpeed = (s32)arg1->values[13];
     return 1;
 }
