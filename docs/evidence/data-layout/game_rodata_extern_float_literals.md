@@ -262,3 +262,21 @@ are literals of its first function, `func_1515AF90`; the placement now starts at
 `0x800A646C`. As in `game_1C0B10`, the code size changed because `195.0f * 0.001f` folds; written
 `(func_150ADA68() * 0.0f + 195.0f) * 0.001f` the function compiles to the ROM's code
 ([record](game_188440_float_constants.md)).
+
+`blood` (effects/blood), a split-layout unit that reads tables too and so never stood in the list, was converted on
+2026-12-24. Its 38 extern floats were the words between its placed pieces: `0x800A45B0`, `0x800A45B4`,
+`0x800A461C`-`0x800A4630`, `0x800A481C`-`0x800A4870`, `0x800A48F8`, `0x800A48FC` and `0x800A4938`-`0x800A494C`.
+Order check: only the unit's code reads them, each word has one reading function, every function's words are
+contiguous, and the functions stand in code order between the literals and switch tables the unit already owned
+(`func_15134CEC`, `func_15135670`, then the owned words of `func_151356D4`, `func_15135DD0` and `func_15136404`;
+`func_15136A50` before the owned words of `func_15136F50`; `func_1513783C`, `func_15137E10`, `func_15137F30`,
+`func_151382E0` and `func_15138424` between the two switch tables; the last two words of `func_15138E98` after
+its owned ones; the last six of `func_15139D74` after its owned ones). Equal words inside one function
+(`0.001f` twice in `func_1513783C`; in `func_15138424` `0.001f` in three statements and `24496.0f` and
+`-12248.0f` in two)
+are separate uses and the compiler emits each. Every use took the shortest literal that gives the ROM word and
+no function's code changed. The object's `.rodata` is 0xC50 bytes; its ranges from offset 0x840 on are now two
+switch tables and three literal ranges, each equal to the ROM, and together with the tables in front the compiled
+`.rodata` equals the ROM from `0x800A4118` to `0x800A49B8`
+([placements](game_rodata_literal_sub_pools.md)). The unit keeps its split layout: the 20 fragment profiles at
+`0x800A3FD8`-`0x800A4118` are still not defined in it.

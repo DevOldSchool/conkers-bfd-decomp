@@ -568,7 +568,7 @@ s32 func_15134CEC(void *arg0) {
 
     temp_v1 = *(u8 *)((u8 *)arg0 + 0x2E);
     *(f32 *)((u8 *)arg0 + 0x70) = (f32) (*(f32 *)((u8 *)arg0 + 0x70) + (0.125f * D_800BE9A4));
-    *(f32 *)((u8 *)arg0 + 0x74) = (f32) (*(f32 *)((u8 *)arg0 + 0x74) + (D_800A45B0 * D_800BE9A4));
+    *(f32 *)((u8 *)arg0 + 0x74) = (f32) (*(f32 *)((u8 *)arg0 + 0x74) + (0.08f * D_800BE9A4));
     *(f32 *)((u8 *)arg0 + 0x14) += *(f32 *)((u8 *)arg0 + 0x70) * D_800BE9A4;
     *(f32 *)((u8 *)arg0 + 0x1C) += *(f32 *)((u8 *)arg0 + 0x74) * D_800BE9A4;
     if (*(f32 *)((u8 *)arg0 + 0x14) > 130.0f) {
@@ -913,7 +913,7 @@ s32 func_15135658(f32 *arg0) {
 
 f32 func_15135670(s32 arg0) {
     return (f32)func_151422DC(0, "power", 0, 0x7D0, 0x3E8,
-                             "../Effects/Blood/blood.c", 0xB7A) * D_800A45B4;
+                             "../Effects/Blood/blood.c", 0xB7A) * 0.001f;
 }
 
 /* Second run of tables. In the ROM it stands after the strings of func_15135670 and the fragment
@@ -1489,8 +1489,8 @@ void func_15136A50(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 arg5) {
     packet.x = arg0;
     packet.y = arg1;
     packet.z = arg2;
-    packet.scale = D_800A461C;
-    packet.speed = D_800A4620;
+    packet.scale = 10.3f;
+    packet.speed = 0.5009f;
     packet.amount = arg3;
     packet.kind = 5;
     packet.count = 5;
@@ -1516,7 +1516,7 @@ void func_15136AE4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp6C[0] = arg0;
     sp6C[1] = arg1;
     sp6C[2] = arg2;
-    temp_fv1 = ((func_150ADA68() * 112.0f) + 247.0f) * D_800A4624;
+    temp_fv1 = ((func_150ADA68() * 112.0f) + 247.0f) * 0.001f;
     sp60[0] = -arg3 * temp_fv1;
     sp60[1] = -arg4 * temp_fv1;
     sp60[2] = -arg5 * temp_fv1;
@@ -1524,7 +1524,7 @@ void func_15136AE4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp50 = func_150ADA20();
     sp54 = func_150ADA20();
     random_float = func_150ADA68();
-    func_151D9014(sp6C, sp60, 0, (sp4C * D_800A4628) + D_800A462C,
+    func_151D9014(sp6C, sp60, 0, (sp4C * 0.27f) + -0.31f,
                    (sp50 & 0xF) + 0x19, (sp54 % 101U) + 0x9B,
                    (random_float * 119.0f) + 129.0f, 0, 1.0f, 1.0f,
                    1, 0, 1, 0, *(u8 *)((u8 *)arg6 + 0xC),
@@ -1609,7 +1609,7 @@ void func_15136C3C(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
         spray.pitchRange = 0x45;
         spray.lifeBase = 0x96;
         spray.lifeRange = 0x64;
-        spray.maxDistance = D_800A4630;
+        spray.maxDistance = 998.0f;
         spray.sizeBase = 25.0f;
         spray.sizeRange = 10.0f;
         if ((&D_800A3FF8 == &D_800A3FD8[kind]) || (&D_800A40C8 == &D_800A3FD8[kind]) ||
@@ -1899,8 +1899,8 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 arg2) {
     if (D_800A3FD8[kind].variant != 2) {
         func_1513A48C((Vec3i *)&position, arg1, arg2);
         if (heavy != 0) {
-            func_15136698(((func_150ADA68() * 25.0f) + 75.0f) * D_800A481C,
-                          ((func_150ADA68() * 106.0f) + 75.0f) * D_800A4820,
+            func_15136698(((func_150ADA68() * 25.0f) + 75.0f) * 0.001f,
+                          ((func_150ADA68() * 106.0f) + 75.0f) * 0.00001f,
                           (func_150ADA20() % 101U) + 0x9B,
                           (func_150ADA20() % 101U) + 0x64,
                           (func_150ADA20() % 56U) + 0xCB, (s32)hit.geometry,
@@ -1923,7 +1923,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 arg2) {
             spin.y = 0.0f;
             spin.z = 0.0f;
             spawn(&origin, &velocity,
-                  ((func_150ADA68() * 101.0f) + 600.0f) * D_800A4824, &rotation,
+                  ((func_150ADA68() * 101.0f) + 600.0f) * 0.001f, &rotation,
                   &spin, 0.0f, 1000, 0xFF, 0xFF, 1.0f, 3, 0, arg1, arg2);
         }
     }
@@ -1968,7 +1968,7 @@ s32 func_15137C64(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2,
 f32 func_150ADA68();                                /* extern */
 
 s32 func_15137E10(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x74) = (f32) (((func_150ADA68() * 50.0f) + 580.0f) * D_800A4828);
+    *(f32 *)((u8 *)arg0 + 0x74) = (f32) (((func_150ADA68() * 50.0f) + 580.0f) * 0.001f);
     return 1;
 }
 typedef struct BloodStruct259 { u8 pad0[0x74]; f32 unk74; } struct259;
@@ -2010,7 +2010,7 @@ void func_15137F30(
     arg8[1] = (arg7[1] - arg6[1]) * arg5->unk74;
     arg8[2] = (arg7[2] - arg6[2]) * arg5->unk74;
 
-    *arg9 = ((func_150ADA68() * 217.0f) + (-456.0f)) * D_800A482C;
+    *arg9 = ((func_150ADA68() * 217.0f) + (-456.0f)) * 0.001f;
     *argA = (func_150ADA20() % 31U) + 0x1E;
     *argB = (func_150ADA20() % 156U) + 0x64;
     *argC = (func_150ADA68() * 35.0f) + 40.0f;
@@ -2153,7 +2153,7 @@ void func_151382E0(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32 arg4) {
     kind = D_800A3FD8[arg1].variant;
     if (kind != 2) {
         packet.position = *(Vec3i *)arg0;
-        packet.field_14 = D_800A4830;
+        packet.field_14 = 1.9799999f;
         packet.field_2C = 0x12;
         packet.field_2E = 7;
         packet.field_02 = 0xFF;
@@ -2169,12 +2169,12 @@ void func_151382E0(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32 arg4) {
         packet.field_44 = 0x10;
         packet.field_46 = 0xF;
         packet.field_48 = 0;
-        packet.field_18 = D_800A4834;
-        packet.field_1C = D_800A4838;
-        packet.field_20 = D_800A483C;
+        packet.field_18 = 2.01f;
+        packet.field_1C = 0.202f;
+        packet.field_20 = 0.646f;
         packet.field_24 = 4.0f;
         packet.field_28 = 9.0f;
-        packet.field_40 = D_800A4840;
+        packet.field_40 = 0.3f;
         if (kind == 1) {
             packet.field_3C = 1;
         } else {
@@ -2216,7 +2216,7 @@ void func_15138424(Blood1380B4State *arg0, f32 *arg1, s32 arg2, void *arg3, u8 a
                   (s32)&second.y, (s32)&second.z);
     burst.scale.x = 1.0f;
     burst.first = 20.0f;
-    burst.second = D_800A4844;
+    burst.second = 0.56100005f;
     if (D_800A3FD8[arg2].variant == 1) {
         burst.scale.y = 1.0f;
     } else {
@@ -2231,15 +2231,15 @@ void func_15138424(Blood1380B4State *arg0, f32 *arg1, s32 arg2, void *arg3, u8 a
     burst.life = (func_150ADA20() % 51U) + 0xFA;
     burst.kind = D_800A3FD8[arg2].kind;
     burst.height = ((*(f32 *)((u8 *)arg0 + 0x14C) + *(f32 *)((u8 *)arg0 + 0x150)) * 0.5f) *
-                   ((&D_800A40C8 == &D_800A3FD8[arg2]) ? D_800A4848 : 1.0f);
+                   ((&D_800A40C8 == &D_800A3FD8[arg2]) ? 0.6f : 1.0f);
     burst.width = burst.height;
-    burst.field4C = ((func_150ADA68() * 292.0f) + D_800A484C) * D_800A4850;
+    burst.field4C = ((func_150ADA68() * 292.0f) + -1099.0f) * 0.001f;
     burst.position = *(Vec3f *)arg1;
     func_15143794(func_150ADA20() & 0xFF, (func_150ADA20() % 21U) - 0x53,
                   (func_150ADA68() * 8.0f) + 9.0f, &burst.velocity);
     burst.angles = angles;
-    burst.field40 = ((func_150ADA68() * D_800A4854) + D_800A4858) * D_800A485C;
-    burst.field48 = ((func_150ADA68() * D_800A4860) + D_800A4864) * D_800A4868;
+    burst.field40 = ((func_150ADA68() * 24496.0f) + -12248.0f) * 0.001f;
+    burst.field48 = ((func_150ADA68() * 24496.0f) + -12248.0f) * 0.001f;
     burst.byte58 = 0;
     burst.word5C = 0;
     burst.colors[0] = 0xFF;
@@ -2361,7 +2361,7 @@ s32 func_151389A8(Blood39578Particle *arg0, s32 arg1, s32 arg2,
         randomScale = func_150ADA68();
         random = func_150ADA20();
         func_151D9B8C((u8)mode,
-            ((randomScale * D_800A486C) + D_800A4870) *
+            ((randomScale * 25.4f) + 39.8f) *
                 ((arg0->size0 + arg0->size1) * 0.5f),
             (random % 101U) + 0x64, (void *)arg5, &position.x,
             (func_150ADA20() % 101U) + 0x50, 1, 1, 0,
@@ -2689,7 +2689,7 @@ s32 func_15139578(Blood39578Particle *arg0, s32 arg1, s32 arg2,
         randomScale = func_150ADA68();
         random = func_150ADA20();
         func_151D9B8C((u8)mode,
-            ((randomScale * D_800A48F8) + D_800A48FC) *
+            ((randomScale * 27.6f) + 19.7f) *
                 ((arg0->size0 + arg0->size1) * 0.5f),
             (random % 101U) + 100, (void *)arg5, &position.x,
             (func_150ADA20() % 144U) + 80, 1, 1, 0, arg0->kind, arg0->color);
@@ -2999,9 +2999,9 @@ void func_1513A24C(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
     descriptor.magnitudeRange = 5.0f;
     descriptor.probability = 1.0f;
     descriptor.magnitude = 13.0f;
-    descriptor.field24 = D_800A4938;
-    descriptor.field28 = D_800A493C;
-    descriptor.spread = D_800A4940;
+    descriptor.field24 = -1.0070001f;
+    descriptor.field28 = 0.252f;
+    descriptor.spread = 16.102001f;
     if (arg5 != 1) {
         if (arg5 != 0xD) {
             if (arg5 == 0x13 && D_800BE9F0 == 0x3C) {
@@ -3012,9 +3012,9 @@ void func_1513A24C(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
             descriptor.pitchRange = 0x14;
             descriptor.magnitude = 15.0f;
             descriptor.magnitudeRange = 8.0f;
-            descriptor.field24 = D_800A4944;
-            descriptor.field28 = D_800A4948;
-            descriptor.spread = D_800A494C;
+            descriptor.field24 = -1.2620001f;
+            descriptor.field28 = 0.49f;
+            descriptor.spread = 12.911f;
         }
     } else {
         BloodA24CLookup lookup;
