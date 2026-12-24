@@ -15,7 +15,7 @@ void func_150DDED0(void *arg0) {
     if (object == 0) {
         return;
     }
-    tag = *(u8 *)((u8 *)arg0 + 0x72);
+    tag = ((PlacedObject *)arg0)->objectId;
     switch (tag) {
     case 0xFB:
         *(s8 *)(object + 1) = 1;

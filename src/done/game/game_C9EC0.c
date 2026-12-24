@@ -537,6 +537,12 @@ typedef struct GameC9EC0Reloc {
     u32 flags;
 } GameC9EC0Reloc;
 
+/* One entry of the list D_800D2FB0. The first holds the number of the others. */
+typedef struct GameC9EC0Resource {
+    void *data;
+    s32 unk_04;
+} GameC9EC0Resource;
+
 u8 func_1509CF28(s32 arg0, s32 *arg1) {
     u8 *base;
     u32 index;
@@ -551,7 +557,7 @@ u8 func_1509CF28(s32 arg0, s32 *arg1) {
         *arg1 = 0;
         return 0;
     }
-    *(s32 *)(base + 4) = count - 1;
+    ((GameC9EC0Resource *)base)->unk_04 = count - 1;
     *arg1 = count - 1;
     for (index = 1; index < count; index++) {
         done = 0;
@@ -564,8 +570,8 @@ u8 func_1509CF28(s32 arg0, s32 *arg1) {
             reloc->flags &= 0x0FFFFFFF;
             reloc++;
         }
-        resource = *(void **)(((u8 (*)[8])base)[index - 1] + 8);
-        *(u32 *)((u8 *)resource + 0xC) = (*(u32 *)((u8 *)resource + 0xC) & 0x0FFFFFFF) >> 1;
+        resource = (&((GameC9EC0Resource *)base)[index - 1])[1].data;
+        ((u32 *)resource)[3] = (((u32 *)resource)[3] & 0x0FFFFFFF) >> 1;
     }
     return 1;
 }

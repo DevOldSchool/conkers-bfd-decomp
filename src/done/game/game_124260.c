@@ -246,20 +246,19 @@ void func_150F7310(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 void func_150F739C(TimedEffect *arg0) {
     s32 var_s0;
     void *temp_a0;
-    u8 *state;
+    Game124260Spawn *state;
 
-    state = (u8 *)arg0;
-    state += 0x28;
+    state = (Game124260Spawn *)(arg0 + 1);
     var_s0 = 0;
     do {
-        temp_a0 = ((void **)(state + 8))[var_s0];
+        temp_a0 = state->children[var_s0];
         if (temp_a0 != 0) {
             func_1516972C(temp_a0);
         }
         var_s0++;
         var_s0 &= 0xFF;
     } while (var_s0 < 2);
-    func_1514EDF0(arg0, *(void **)state);
+    func_1514EDF0(arg0, state->owner);
 }
 void func_150F740C(void *arg0) {
     func_150F739C(arg0);

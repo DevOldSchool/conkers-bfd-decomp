@@ -492,10 +492,10 @@ void func_150548E4(struct127 *arg0) {
     }
 }
 void func_15054A0C(struct127 *arg0) {
-    void *temp_v0;
+    struct197 *temp_v0;
 
     temp_v0 = arg0->animation;
-    if ((temp_v0 != 0) && ((*(f32 *)((u8 *)temp_v0 + 0x18) - 1.0f) <= *(f32 *)((u8 *)temp_v0 + 8))) {
+    if ((temp_v0 != 0) && ((temp_v0->duration - 1.0f) <= temp_v0->animationTime)) {
         func_15060F28((u8 *)arg0, 0);
     }
 }

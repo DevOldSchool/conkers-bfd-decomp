@@ -165,7 +165,7 @@ void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
     u8 kind;
     f32 copy[3];
 
-    if (*(s32 *)((u8 *)arg0 + 0x1D4) == 0) {
+    if ((s32)((struct127 *)arg0)->jointMatrices == 0) {
         return;
     }
     if (func_15146890(work.position, arg0,

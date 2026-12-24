@@ -5,11 +5,27 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_13AE20.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_type4b_framebuffer_groups.md
  */
+
+/* Type 0x4B: the shadow of an actor or a placed object. */
+typedef struct Game13AE20Shadow {
+    EffectLink link;
+    u8 unk_0C[0x84];
+    u8 vertices[2][0x40];
+    s32 owner;
+    u8 unk_114[0xC];
+    u8 kind;                // 0: owner is an actor, 1: a placed object
+    u8 unk_121;
+    u8 unk_122[2];
+    u8 unk_124;
+    u8 unk_125[3];
+    s16 points[9];          // only with flag 1
+} Game13AE20Shadow;
 
 void *func_1510D970(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *result;
@@ -36,13 +52,13 @@ void *func_1510D970(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             *(s16 *)(result + i * 0x40 + 0xC8) = 0x800;
             *(s16 *)(result + i * 0x40 + 0xCA) = 0x800;
         }
-        result[0x120] = arg0;
-        *(s32 *)(result + 0x110) = arg1;
-        result[0x121] = arg2;
-        result[0x124] = arg4;
+        ((Game13AE20Shadow *)result)->kind = arg0;
+        ((Game13AE20Shadow *)result)->owner = arg1;
+        ((Game13AE20Shadow *)result)->unk_121 = arg2;
+        ((Game13AE20Shadow *)result)->unk_124 = arg4;
         if (arg3 & 1) {
             for (i = 0; i < 9; i++) {
-                ((s16 *)(result + 0x128))[i] = 0x7FFF;
+                ((Game13AE20Shadow *)result)->points[i] = 0x7FFF;
             }
         }
     }

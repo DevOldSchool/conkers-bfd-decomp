@@ -696,39 +696,29 @@ void func_1516D2D8(void) {
 
 }
 
-typedef struct {
-    u8 field_0;
-    u8 pad_1[0xF];
-    TextDescriptor *field_10;
-    u8 pad_14;
-    s8 field_15;
-    u8 pad_16[0xA];
-    u8 field_20;
-} Game197F20State;
-
 void func_1516D2E0(void *arg0) {
-    Game197F20State *box = arg0;
+    TextBoxEffect *box = arg0;
 
-    if ((box != 0) && (box->field_0 == 0x51)) {
-        box->field_10->count = 0;
+    if ((box != 0) && (box->type == 0x51)) {
+        box->text->count = 0;
         func_1516972C(box);
-        box->field_15 = 0;
+        box->unk_15 = 0;
     }
 }
-void func_1516D328(Game197F20State *arg0) {
-    if ((arg0 != 0) && (arg0->field_0 == 0x51)) {
-        arg0->field_10->flags |= 0x100;
-        arg0->field_10->flags &= ~0x400;
-        arg0->field_20 = arg0->field_10->count;
+void func_1516D328(TextBoxEffect *arg0) {
+    if ((arg0 != 0) && (arg0->type == 0x51)) {
+        arg0->text->flags |= 0x100;
+        arg0->text->flags &= ~0x400;
+        arg0->unk_20 = arg0->text->count;
     }
 }
 void *func_1516D378(void *arg0) {
     s32 *temp_v1;
 
-    if ((arg0 != 0) && (*(u8 *)((u8 *)arg0 + 0) == 0x51)) {
-        temp_v1 = *(s32 **)((u8 *)arg0 + 0x10);
+    if ((arg0 != 0) && (((TextBoxEffect *)arg0)->type == 0x51)) {
+        temp_v1 = (s32 *)&((TextBoxEffect *)arg0)->text->flags;
         *temp_v1 |= 0x100;
-        temp_v1 = *(s32 **)((u8 *)arg0 + 0x10);
+        temp_v1 = (s32 *)&((TextBoxEffect *)arg0)->text->flags;
         *temp_v1 &= ~0x400;
         return arg0;
     }
@@ -737,8 +727,8 @@ void *func_1516D378(void *arg0) {
 void *func_1516D3C4(void *arg0) {
     s32 *temp_v1;
 
-    if ((arg0 != 0) && (*(u8 *)((u8 *)arg0 + 0) == 0x51)) {
-        temp_v1 = *(s32 **)((u8 *)arg0 + 0x10);
+    if ((arg0 != 0) && (((TextBoxEffect *)arg0)->type == 0x51)) {
+        temp_v1 = (s32 *)&((TextBoxEffect *)arg0)->text->flags;
         *temp_v1 |= 0x500;
         return arg0;
     }

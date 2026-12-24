@@ -96,11 +96,11 @@ void *func_15130280(void *arg0, u8 arg1, Game15D730CopyBlock *arg2,
     if (sp24 == 0) {
         return 0;
     }
-    func_10022EC0((u8 *)sp24 + 0x10, arg0, 0x70);
+    func_10022EC0(&((SpriteEffect *)sp24)->unk_10, arg0, 0x70);
     if (arg2 != 0) {
-        *(Game15D730CopyBlock *)((u8 *)sp24 + 0x80) = *arg2;
+        *(Game15D730CopyBlock *)(&((SpriteEffect *)sp24)->ground) = *arg2;
     } else {
-        *(s8 *)((u8 *)sp24 + 0x9C) = 0;
+        ((SpriteEffect *)sp24)->ground.flags = 0;
     }
     return sp24;
 }

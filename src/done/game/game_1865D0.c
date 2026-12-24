@@ -346,7 +346,7 @@ void *func_15159890(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
 }
 void *func_15159890(f32 *, f32 *, u8, u8);
 
-void func_15159BB0(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, void *arg6) {
+void func_15159BB0(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, BloodTrailEffect *arg6) {
     f32 position[3];
     f32 velocity[3];
 
@@ -356,7 +356,7 @@ void func_15159BB0(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, v
     velocity[1] = 0.0f;
     velocity[2] = 0.0f;
     position[2] = arg2;
-    func_15159890(&position[0], &velocity[0], *(u8 *)((u8 *)arg6 + 0xC), *(u8 *)((u8 *)arg6 + 1));
+    func_15159890(&position[0], &velocity[0], arg6->unk_0C, arg6->link.group);
 }
 typedef struct {
     f32 size;
@@ -542,7 +542,7 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3,
     if (((u8 *)&arg8)[3] != 0) particle.field62 = 0x15;
     else particle.field62 = 0x14;
     particle.field63 = -1;
-    ((s8 *)particle.pad64)[0] = -1;
+    *(s8 *)particle.pad64 = -1;
     particle.position = *(Vec3f *)arg0;
     particle.zero3C = 0.0f;
     particle.zero40 = 0.0f;
@@ -575,7 +575,7 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3,
         motion.limit = -99999.9f;
     } else {
         if (arg4 != 0) collision = *arg4;
-        else ((u8 *)&collision)[0x1C] = 0;
+        else ((Game71820Hit *)&collision)->flags = 0;
         if (func_1514672C(arg0) != 0) {
             if (func_15046C00(arg0, 0, 19500.0, (u8 *)&collision) != 0) {
                 arg4 = &collision;

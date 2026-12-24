@@ -145,12 +145,12 @@ void func_15116BAC(u8 *arg0) {
     }
 }
 
-void func_15116D7C(f32 *arg0) {
-    f32 step = *(s32 *)((u8 *)arg0 + 0x3C) * 0.00390625f;
+void func_15116D7C(PlacedObject *arg0) {
+    f32 step = arg0->settings.w * 0.00390625f;
     f32 rate = D_800BE9E4;
-    f32 *vel = (f32 *)((u8 *)arg0 + 0x60);
-    f32 *target = (f32 *)((u8 *)arg0 + 0x7C);
-    f32 *rot = arg0;
+    f32 *vel = &arg0->spinX;
+    f32 *target = &arg0->unk_7C.f;
+    f32 *rot = &arg0->angleX;
     s32 i;
 
     for (i = 0; i < 3; i++) {

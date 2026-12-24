@@ -189,8 +189,8 @@ void func_1503D45C(s32 *arg0, s32 arg1) {
     if (var_v0 != 0) {
         do {
             *arg0 = var_v0 + arg1;
-            var_v0 = *(s32 *)((u8 *)arg0 + 8);
-            arg0 = (s32 *)((u8 *)arg0 + 8);
+            var_v0 = arg0[2];
+            arg0 = arg0 + 2;
         } while (var_v0 != 0);
     }
 }
@@ -414,7 +414,7 @@ s32 func_1503DA9C(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         result = func_1503CF20(arg1, 0, node, arg3, arg0->unk_AC);
     } else {
         result = 0;
-        if (((node != 0 && (*(s32 *)(node + 0x18) & 0x4000)) || (arg0->unk_AC & 1)) && D_800C5C08[arg1] == 0) {
+        if (((node != 0 && (((SpawnRecord *)node)->flags & 0x4000)) || (arg0->unk_AC & 1)) && D_800C5C08[arg1] == 0) {
             func_150028BC(arg1);
         }
         if (arg3 != 0 && D_800C5628[arg1] != 0 && D_800C5338[arg1]->address < 0x10000000U) {

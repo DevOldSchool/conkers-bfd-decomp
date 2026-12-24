@@ -16,6 +16,18 @@ void func_1517E05C(s32, s32, s32);
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_15043E68(s32, f32, f32, f32, f32, f32, f32);
 
+/* Type 0xD: three spinning quads. */
+typedef struct Game193E50Effect {
+    EffectLink link;
+    u8 unk_0C;
+    u8 unk_0D[3];
+    f32 matrices[3][4][4];
+    u8 timer;               // goes down by 1 for each update
+    u8 unk_D1[7];
+    f32 scale;
+    u8 unk_DC[4];
+} Game193E50Effect;         // size 0xE0
+
 void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 arg3, u8 arg4, s32 arg5) {
     u8 *object;
     u8 *cursor;
@@ -105,8 +117,8 @@ void func_15166B50(void *arg0) {
         effect.kind = 5;
         effect.field20 = 0;
         effect.field22 = 0;
-        effect.field24 = (s32) (*(f32 *) (object + 0xD8) * scale);
-        effect.field26 = (s32) (*(f32 *) (object + 0xD8) * scale);
+        effect.field24 = (s32) (((Game193E50Effect *)object)->scale * scale);
+        effect.field26 = (s32) (((Game193E50Effect *)object)->scale * scale);
         effect.field28 = 0x200;
         effect.field2A = 0;
         effect.field2B = 0;

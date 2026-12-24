@@ -833,12 +833,12 @@ void func_1514DCAC(struct127 *parentActor) {
 }
 void *func_15083568(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 
-void func_1514DCF4(void *arg0) {
-    void *temp_v0;
+void func_1514DCF4(struct127 *arg0) {
+    struct126 *temp_v0;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x31C);
+    temp_v0 = arg0->extension;
     if (temp_v0 != 0) {
-        *(s8 *)((u8 *)temp_v0 + 0x94) = 1;
+        temp_v0->unk94 = 1;
     }
     func_15083568(arg0, 0x17, 0x3F800000, 0);
 }

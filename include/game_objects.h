@@ -330,6 +330,17 @@ typedef struct TextDescriptor {
     void (*callback)(struct TextDescriptor *, s32, s32);
 } TextDescriptor;
 
+/* Type 0x51: the box that func_1516A7B0 makes for a TextDescriptor. */
+typedef struct TextBoxEffect {
+    u8 type;
+    u8 unk_01[0xF];
+    TextDescriptor *text;
+    u8 unk_14;
+    s8 unk_15;
+    u8 unk_16[0xA];
+    u8 unk_20;              // counts down from text->count
+} TextBoxEffect;
+
 typedef void (*TextCallback)(TextDescriptor *, s32, s32);
 
 /* Entry of the text banks D_800DD254 and D_800DD258. */

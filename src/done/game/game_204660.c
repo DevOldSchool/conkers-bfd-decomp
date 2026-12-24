@@ -98,10 +98,21 @@ void func_151D7264(void *arg0) {
     }
 }
 
+/* The payload of what func_151D71B0 makes. The actor is what its callers add. */
+typedef struct Game204660Follow {
+    s32 unk_00;
+    u8 callbackSet;         // row of D_8008FCA4
+    u8 flags;
+    u8 unk_06[2];
+    Vec3f position;
+    f32 unk_14;
+    EffectOwner owner;
+} Game204660Follow;
+
 void func_151D73A8(void *arg0, s32 arg1, u8 arg2) {
     u8 *selector;
 
-    selector = (u8 *)arg0 + 0x2C;
+    selector = &((Game204660Follow *)((TimedEffect *)arg0 + 1))->callbackSet;
     if (D_8008FCA4[*selector] != 0) {
         D_8008FCA4[*selector](arg0, arg1, arg2);
     }
@@ -158,20 +169,20 @@ void func_151D74B0(struct127 *arg0, u8 arg1, s8 arg2, u8 arg3, s32 arg4) {
 }
 void func_15149514(s32, u8, s32, s32, s32);
 
-void func_151D7538(void *arg0, void *arg1, u8 arg2) {
-    u8 *temp_a2;
+void func_151D7538(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    EffectOwner *temp_a2;
 
-    temp_a2 = (u8 *)arg0 + 0x40;
+    temp_a2 = &((Game204660Follow *)(arg0 + 1))->owner;
     if (arg2 == 0x3D) {
-        if (*(s32 *)temp_a2 == *(s32 *)arg1) {
+        if (arg1->subject.address == (s32)temp_a2->actor) {
             goto hit;
         }
-        if (temp_a2[4] == ((u8 *)arg1)[4]) {
+        if (arg1->unk_04.key == temp_a2->actorKey) {
         hit:
             func_1516972C(arg0);
         }
     } else {
-        func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) (temp_a2 + 4), (s32) arg0);
+        func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->actorKey, (s32) arg0);
     }
 }
 void func_15143134(const f32 *, f32 *, s32);
@@ -224,13 +235,13 @@ s32 func_151D75C4(void *arg0) {
     }
     return 1;
 }
-s32 func_151D7724(u8 *arg0) {
-    u8 *state = arg0 + 0x28;
-    struct127 *owner = *(struct127 **)(arg0 + 0x40);
+s32 func_151D7724(TimedEffect *arg0) {
+    Game204660Follow *state = (Game204660Follow *)(arg0 + 1);
+    struct127 *owner = ((Game204660Follow *)(arg0 + 1))->owner.actor;
 
     if ((owner->hiddenParts & 2) || (owner->animationId.uh == 4) ||
         (owner->animationId.uh == 0xA) || (owner->animationId.uh == 0xC)) {
-        state[5] &= ~1;
+        state->flags &= ~1;
     }
     return 1;
 }
@@ -757,7 +768,7 @@ void func_151D8764(TrailEffect *arg0) {
     register void *leaf = *link;
 
     if (leaf) {
-        *(s32 *)((u8 *)leaf + 0x28) = 0;
+        *(s32 *)((TimedEffect *)leaf + 1) = 0;
     }
 }
 /* Call context: func_151D8764: unique active project prototype */

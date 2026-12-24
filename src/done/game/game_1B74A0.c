@@ -14,7 +14,7 @@ s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
 s32 func_15189FF0(void *arg0, void *arg1, void *arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6) {
     s32 result;
 
-    ((u8 *)arg1)[0x58] = 0xB;
+    ((Game16DC80Inner *)arg1)->pad58 = 0xB;
     result = func_151407D0(arg1, 0x80, arg0, arg3, arg4, arg5, arg6, -1, 0xFF, 1);
     if (result != 0) {
         FlareBeamEffect *inner = (FlareBeamEffect *)result + 1;

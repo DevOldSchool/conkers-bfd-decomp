@@ -106,7 +106,7 @@ typedef struct {
     u8  pad53;
     /* 0x54 */ s8  noCollisionTicks;  // while above 0 the map collision check func_15044380 is skipped; in 1/30 s
     /* 0x55 */ s8  jumpGraceUpdates;  // set to 4 on the ground, 1 less each update; a jump can still start until it reaches 0
-    u8  pad56;
+    u8  unk_56;
     u8  unk57;
     u8  unk58;   // used
     u8  unk59;   // used
@@ -122,7 +122,9 @@ typedef struct {
     /* 0x75 */ u8  availableAction;  // action the actor can start: number in the low 7 bits; with 0x80 zones neither replace nor clear it
     u8  pad76[0x2];
     /* 0x78 */ u8  currentAction;  // number of the action in progress, 0 for none; numbered as availableAction without 0x80, already 0 while the end animation plays
-    u8  pad79[0x4];
+    u8  pad79;
+    u8  unk_7A;
+    u8  pad7B[0x2];
     /* 0x7D */  u8  matrix_physics; //unk7D;
     u8  pad7E[0x2];
     s16 unk80;
@@ -205,7 +207,8 @@ typedef struct {
     u8  pad1AD[0x2];
     s8  unk_1AF;
     s8  unk_1B0;
-    u8  pad1B1[0x2];
+    u8  unk_1B1;
+    u8  pad1B2;
     /* 0x1B3 */ u8  strafing;  // 1 when the C buttons moved the actor in this update
     u8  pad1B4[0x4];
     /* 0x1B8 */ f32 turretPitch;  // degrees relative to the vehicle, -20 to 80, positive is up

@@ -16,31 +16,6 @@ typedef struct Game16DC80Descriptor {
     u32 flags40;
 } Game16DC80Descriptor;
 
-typedef struct Game16DC80Light {
-    u8 pad0[0x30];
-    u8 alpha;
-} Game16DC80Light;
-
-typedef struct Game16DC80Inner {
-    f32 width_near;
-    f32 height_near;
-    f32 width_far;
-    f32 height_far;
-    f32 offset_near;
-    f32 offset_far;
-    f32 tint_near;
-    f32 tint_far;
-    f32 falloff;
-    s32 x[4];
-    s32 y[4];
-    Game16DC80Light *field_44;
-    f32 size;
-    u16 value[4];
-    u8 alpha[4];
-    u8 pad58;
-    s8 field59;
-} Game16DC80Inner;
-
 typedef struct Game16DC80Object {
     EffectLink link;
     u8 padC[0x1F];
@@ -386,7 +361,7 @@ f32 func_150ADA68();                                /* extern */
 
 s32 func_15141478(FlareBeamEffect *arg0) {
     struct Game16DC80Drift { f32 base, low, high, target, timer, period, rate; };
-    Game16DC80Inner *out = (Game16DC80Inner *)arg0->flare;
+    Game16DC80Inner *out = &arg0->flare;
     struct Game16DC80Drift *range = (struct Game16DC80Drift *)(arg0 + 1);
 
     range->timer -= D_800BE9A4;
@@ -418,7 +393,7 @@ s32 func_15141564(FlareBeamEffect *arg0) {
 
     temp_v1 = (Game16DC80Oscillation *)(arg0 + 1);
     factor = func_15047D60(temp_v1->value);
-    ((Game16DC80Inner *)arg0->flare)->size =
+    arg0->flare.size =
         temp_v1->base + temp_v1->scale * factor;
     temp_v1->value = temp_v1->value + temp_v1->velocity * D_800BE9A4;
     sp18 = temp_v1;
@@ -460,26 +435,26 @@ s32 func_151415D4(void *arg0) {
 }
 typedef void (*Game16DC80Callback)(u8 *, u8 *, u8);
 
-void func_151416E8(u8 *arg0, u8 *arg1, u8 arg2) {
+void func_151416E8(FlareBeamEffect *arg0, u8 *arg1, u8 arg2) {
     u8 *selector;
-    s8 *state;
+    Game16DC80Inner *state;
 
-    selector = arg0 + 0x168;
+    selector = &arg0->flare.pad58;
     if (D_8008A02C[*selector] != 0) {
-        D_8008A02C[*selector](arg0, arg1, arg2);
+        D_8008A02C[*selector]((u8 *)arg0, arg1, arg2);
     }
-    state = (s8 *)arg0 + 0x110;
+    state = &arg0->flare;
     if ((arg2 == 0x22) || (arg2 == 0x24) || (arg2 == 0x25)) {
-        if (*arg1 == (u8)state[0x58]) {
+        if (state->pad58 == ((EffectEvent *)arg1)->subject.key) {
             switch (arg2) {
                 case 0x22:
                     func_1516972C(arg0);
                     return;
                 case 0x24:
-                    state[0x59] = -1;
+                    state->field59 = -1;
                     return;
                 case 0x25:
-                    state[0x59] = 2;
+                    state->field59 = 2;
                     break;
             }
         }

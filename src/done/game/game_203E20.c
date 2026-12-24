@@ -1,5 +1,6 @@
 #include "types.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_203E20.c
@@ -221,7 +222,7 @@ void func_151D6BFC(struct127 *arg0, u8 arg1, s32 arg2) {
         work.payload.weight = func_150859AC(0, 6);
         state = func_1509B570(0x83);
         if (state != 0) {
-            amount = *(s32 *)((u8 *)state + 0x64) + 1;
+            amount = ((s32 *)state)[25] + 1;
             if (amount == 0xFF) {
                 work.payload.weight += 100;
             } else if (amount == 0) {
@@ -236,7 +237,7 @@ void func_151D6BFC(struct127 *arg0, u8 arg1, s32 arg2) {
         }
         object = func_150CFF10(0x63, (u8 *)&work, 0x96, 0x10, 3, 1, arg1, arg2);
         if (object != 0) {
-            func_10022EC0(*(void **)((u8 *)object + 0x48), &work.payload, 0x10);
+            func_10022EC0(((void **)((TimedEffect *)object + 1))[8], &work.payload, 0x10);
         }
     }
 }

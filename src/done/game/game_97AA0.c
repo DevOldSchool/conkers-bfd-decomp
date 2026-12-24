@@ -116,9 +116,9 @@ void func_1506A864(void *arg0, s32 arg1) {
     LightEffect *result;
     Game97AA0Spawn spawn;
 
-    spawn.position[0] = (s32)*(f32 *)((u8 *)arg0 + 0x14);
-    spawn.position[1] = (s32)(*(f32 *)((u8 *)arg0 + 0x18) + 50.0f);
-    spawn.position[2] = (s32)*(f32 *)((u8 *)arg0 + 0x1C);
+    spawn.position[0] = (s32)((struct127 *)arg0)->x_position;
+    spawn.position[1] = (s32)(((struct127 *)arg0)->y_position + 50.0f);
+    spawn.position[2] = (s32)((struct127 *)arg0)->z_position;
     spawn.values[0] = 0.0f;
     spawn.values[2] = 0.0f;
     spawn.descriptor.flags = 2;
@@ -166,7 +166,7 @@ void func_1506AA48(void *arg0, void *arg1) {
     Game97AA0Packet packet;
 
     packet.arg0 = arg0;
-    packet.byte = *(u8 *)((u8 *)arg0 + 0x3B);
+    packet.byte = ((struct127 *)arg0)->unique_id;
     *(Copy2 *)packet.values = *(Copy2 *)arg1;
     temp_v0 = func_15149130(0xA, 7, 0x23, -1, 1, 0x21, 0x10, 0xFF, 1);
     if (temp_v0 != 0) {

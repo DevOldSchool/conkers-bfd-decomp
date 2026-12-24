@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1CC440.c
@@ -901,12 +902,12 @@ void func_151A0950(Game1CC440State *arg0, Game1CC440Lookup *arg1, u8 arg2) {
     }
 }
 
-void func_151A09B4(void *arg0, void *arg1, u8 arg2) {
-    void *temp_v0;
+void func_151A09B4(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    struct127 *temp_v0;
 
-    temp_v0 = *(void **)(*(u8 **)((u8 *)arg0 + 0x28) + 0x18);
-    if ((arg2 == 0) && ((temp_v0 == *(void **)arg1) ||
-        (*(u8 *)((u8 *)temp_v0 + 0x3B) == *(u8 *)((u8 *)arg1 + 4)))) {
+    temp_v0 = (*(ActorStateEffect **)(arg0 + 1))->actor;
+    if ((arg2 == 0) && ((temp_v0 == arg1->subject.actor) ||
+        (arg1->unk_04.key == temp_v0->unique_id))) {
         func_151A0928(arg0);
         func_1516972C(arg0);
     }

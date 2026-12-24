@@ -446,8 +446,8 @@ s16 *func_15001B10(void) {
     D_800B0DE0 = (s8 *)(((s32)D_800B0DE0 + 3) & ~3);
     temp_v0 = (s16 *)D_800B0DE0;
     D_800B0DCC += 1;
-    *(s16 *)((u8 *)temp_v0 + 0xC) = 0;
-    *(s16 *)((u8 *)temp_v0 + 4) = 0;
+    temp_v0[6] = 0;
+    temp_v0[2] = 0;
     D_800B0DE0 += 0xE;
     return temp_v0;
 }

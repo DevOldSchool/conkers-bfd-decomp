@@ -602,10 +602,36 @@ typedef struct ScatterEffect {
     ScatterState scatter;
 } ScatterEffect;            // size 0x80
 
+typedef struct Game16DC80Light {
+    u8 pad0[0x30];
+    u8 alpha;
+} Game16DC80Light;
+
+typedef struct Game16DC80Inner {
+    f32 width_near;
+    f32 height_near;
+    f32 width_far;
+    f32 height_far;
+    f32 offset_near;
+    f32 offset_far;
+    f32 tint_near;
+    f32 tint_far;
+    f32 falloff;
+    s32 x[4];
+    s32 y[4];
+    Game16DC80Light *field_44;
+    f32 size;
+    u16 value[4];
+    u8 alpha[4];
+    u8 pad58;
+    s8 field59;
+} Game16DC80Inner;
+
 /* game_16DC80.c: func_151407D0 makes it from a BeamEffect. */
 typedef struct FlareBeamEffect {
     BeamEffect beam;
-    u8 flare[0x60];         // starts with Game16DC80Inner (0x5C) of game_16DC80.c; callers ask for at least 0x60
+    Game16DC80Inner flare;
+    u8 unk_16C[4];
 } FlareBeamEffect;          // size 0x170
 
 /* Type 0x28, effects/blood.c: func_1513418C(params, payload size, ...). Drips from a joint of an actor. */

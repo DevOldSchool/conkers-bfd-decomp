@@ -824,7 +824,7 @@ void func_151C1860(Vec3f *arg0, u8 arg1, s32 arg2) {
 s32 func_151C02E4(struct127 *arg0, struct127 *arg1, s32 arg2, void **arg3);
 
 void func_151C1940(struct127 *arg0, struct127 *arg1, s32 *arg2) {
-    func_151C02E4(arg0, arg1, *arg2, (void **)((u8 *)arg2 + 4));
+    func_151C02E4(arg0, arg1, *arg2, (void **)&arg2[1]);
 }
 
 void func_151C1D5C(void *, Vec3f *, Vec3f *, Game1ED0F0Trace *, f32, s32, s32, s32,

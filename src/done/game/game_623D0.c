@@ -164,8 +164,8 @@ s32 func_15035714(s32 arg0, struct127 *arg1, u8 *arg2, f32 arg3) {
         var_fv1 = arg1->y_position + temp_fa0;
     }
     if (func_150A6360(sp28, &D_800D9C10,
-                      *(f32 *)(arg2 + 0x30), var_fv1,
-                      *(f32 *)(arg2 + 0x38), temp_ft4, temp_ft5,
+                      ((f32 (*)[4])arg2)[3][0], var_fv1,
+                      ((f32 (*)[4])arg2)[3][2], temp_ft4, temp_ft5,
                       20000.0f) == 0) {
         return 1;
     }

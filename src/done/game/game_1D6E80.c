@@ -91,7 +91,15 @@ void func_151A9BA0(ActorStateEffect *arg0) {
         }
     }
 }
-void func_151AA264(struct127 *, void *);
+/* What the state effects of this unit keep for an actor. */
+typedef struct Game1D6E80Slot {
+    u8 pad00[0x14];
+    u8 *effectA;
+    u8 pad18[4];
+    u8 *effectB;
+} Game1D6E80Slot;
+
+void func_151AA264(struct127 *, Game71820Hit *);
 
 void func_151A9CA0(ActorStateEffect *arg0) {
     struct127 *object;
@@ -142,7 +150,7 @@ void func_151A9DC0(ActorStateEffect *arg0) {
         }
     }
 }
-void func_151AA264(struct127 *, void *);
+void func_151AA264(struct127 *, Game71820Hit *);
 
 void func_151A9EC0(ActorStateEffect *arg0) {
     struct127 *object;
@@ -249,7 +257,7 @@ void func_151AA210(ActorStateEffect *arg0) {
     func_1519F3B8(arg0);
 }
 
-void func_151AA264(struct127 *arg0, void *arg1) {
+void func_151AA264(struct127 *arg0, Game71820Hit *arg1) {
     struct {
         s32 field00;
         s32 field04;
@@ -266,7 +274,7 @@ void func_151AA264(struct127 *arg0, void *arg1) {
         s8 field2D;
     } packet;
 
-    if (*(u8 *)((u8 *)arg1 + 0x1C) & 1) {
+    if (arg1->flags & 1) {
         packet.field00 = 0;
         packet.field04 = 0;
         packet.field08 = arg0->unique_id;
@@ -520,13 +528,6 @@ f32 func_151AAA4C(u8 *arg0) {
 void *func_151AA48C(struct127 *, struct ActorStateEffect *);
 s32 func_151AB2C4(s32, struct ActorStateEffect *);
 
-typedef struct Game1D6E80Slot {
-    u8 pad00[0x14];
-    u8 *effectA;
-    u8 pad18[4];
-    u8 *effectB;
-} Game1D6E80Slot;
-
 void func_151AAABC(ActorStateEffect *arg0) {
     s32 id;
     Game1D6E80Slot *slot;
@@ -550,18 +551,18 @@ void func_151AAABC(ActorStateEffect *arg0) {
 }
 
 void func_151AAB50(BloodSprayEffect *arg0) {
-    u8 *temp_v0;
+    Game1D6E80Slot *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 1) + 0x58;
-    *(s32 *)(temp_v0 + 0x14) = 0;
+    temp_v0 = (Game1D6E80Slot *)(*(ActorStateEffect **)(arg0 + 1) + 1);
+    temp_v0->effectA = 0;
     func_151352EC(arg0);
 }
 
 void func_151AAB78(BloodSprayEffect *arg0) {
-    u8 *temp_v0;
+    Game1D6E80Slot *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 1) + 0x58;
-    *(s32 *)(temp_v0 + 0x14) = 0;
+    temp_v0 = (Game1D6E80Slot *)(*(ActorStateEffect **)(arg0 + 1) + 1);
+    temp_v0->effectA = 0;
     func_1513530C(arg0);
 }
 s32 func_151AABA0(BloodSprayEffect *arg0) {

@@ -1366,7 +1366,7 @@ void *func_1513EAD8(void *arg0, s32 arg1, s16 arg2) {
     if (vertices != 0) {
         if (fresh != 0) {
             func_10022EC0((u8 *)((BeamEffect *)arg0)->vertexBuffers[arg2], ((BeamEffect *)arg0)->templateVertices, 0x40);
-            func_10022EC0((u8 *)((BeamEffect *)arg0)->vertexBuffers[arg2] + 0x40, ((BeamEffect *)arg0)->templateVertices, 0x40);
+            func_10022EC0((Vtx *)((BeamEffect *)arg0)->vertexBuffers[arg2] + 4, ((BeamEffect *)arg0)->templateVertices, 0x40);
         }
     } else {
         return 0;
@@ -1908,7 +1908,7 @@ s32 func_15140410(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
         if (vertices != 0) {
             if (fresh != 0) {
                 func_10022EC0((u8 *)((BeamEffect *)arg0)->vertexBuffers[arg3], ((BeamEffect *)arg0)->templateVertices, 0x40);
-                func_10022EC0((u8 *)((BeamEffect *)arg0)->vertexBuffers[arg3] + 0x40, ((BeamEffect *)arg0)->templateVertices, 0x40);
+                func_10022EC0((Vtx *)((BeamEffect *)arg0)->vertexBuffers[arg3] + 4, ((BeamEffect *)arg0)->templateVertices, 0x40);
             }
         } else {
             return 0;

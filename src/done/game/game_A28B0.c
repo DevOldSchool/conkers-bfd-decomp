@@ -2237,7 +2237,7 @@ void func_1507B630(void) {
         }
         if (D_800D1890 != 0) {
             temp_v1 = (GameA28B0NestedState *)D_800D154C->extension;
-            *(u16 *)((u8 *) temp_v1 + 0x8C) = (u16) (*(u16 *)((u8 *) temp_v1 + 0x8C) | 0x4000);
+            ((struct126 *)temp_v1)->pressedButtons = (u16) (((struct126 *)temp_v1)->pressedButtons | 0x4000);
             D_800D154C->extension->pressedButtonsTicks = 0;
         }
     } else {
@@ -2351,6 +2351,14 @@ typedef struct GameA28B0ScriptEntry {
 
 extern GameA28B0ScriptEntry D_80086A88[];
 
+/* What stands before the animation routes of a model. */
+typedef struct GameA28B0RouteHeader {
+    GameA28B0ScriptEntry *entries;
+    void *unk_04;
+    void *records;
+    s32 recordsSize;
+} GameA28B0RouteHeader;
+
 s32 func_1507BB28(s32 arg0, s32 arg1) {
     AnimationRoute *data;
     GameA28B0ScriptEntry *entries;
@@ -2360,7 +2368,7 @@ s32 func_1507BB28(s32 arg0, s32 arg1) {
     if (data == NULL) {
         return (s32)D_8009A120;
     }
-    entries = *(GameA28B0ScriptEntry **)((u8 *)data - 0x10);
+    entries = ((GameA28B0RouteHeader *)data - 1)->entries;
     if (entries == NULL) {
         return (s32)D_8009A120;
     }

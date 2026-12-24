@@ -537,8 +537,8 @@ void func_1000E17C(void);
 
 void func_1501DF04(s32 arg0) {
     u8 *temp_v0;
-    u8 *var_v0;
-    u8 *end_v1;
+    struct127 *var_v0;
+    struct127 *end_v1;
     u8 temp_s0;
     u8 temp_s0_2;
 
@@ -560,12 +560,12 @@ void func_1501DF04(s32 arg0) {
     if ((D_800C35A9 == 0) && (D_800C3C8A != 1) && (D_800C3C8D == 0)) {
         func_1517EE40(0, 0, 0, 0x1E, 0, 0);
     }
-    end_v1 = (var_v0 = (u8 *)D_800CC2D0, (u8 *)&D_800D121C);
+    end_v1 = (var_v0 = D_800CC2D0, (struct127 *)&D_800D121C);
     do {
-        if (*(s32 *)var_v0 != 0) {
-            *(s8 *)(var_v0 + 0xA4) = 0;
+        if (var_v0->interaction_state != 0) {
+            var_v0->unk_A4 = 0;
         }
-        var_v0 += 0x32C;
+        var_v0++;
     } while (var_v0 != end_v1);
     D_800C3663 = 0;
     func_1000E17C();
@@ -2360,7 +2360,7 @@ s32 func_15023264(s32 arg0, s32 arg1) {
                 dist = func_15023BB0((u32)entry + 0x18, 3, i, &found, 0, 0, 0, 0, 0, 0, arg0);
                 if (found != 0 && dist < bestDist) {
                     bestDist = dist;
-                    best = *(s16 *)((u8 *)found + 2);
+                    best = ((s16 *)found)[1];
                 }
             }
             count = D_800C363A[arg0];
@@ -2531,25 +2531,25 @@ void func_150627D4(void *);
 s32 func_150229E4(struct127 *);
 
 void func_1502378C(void) {
-    u8 *actor = (u8 *)D_800CC2D0;
+    struct127 *actor = D_800CC2D0;
     s32 i;
 
     if (D_800C3654[0] != 0) {
         func_1504A730();
         return;
     }
-    for (i = 0; i < 25; i++, actor += 0x32C) {
-        if (*(s32 *)actor == 0) {
+    for (i = 0; i < 25; i++, actor++) {
+        if (actor->interaction_state == 0) {
             continue;
         }
         D_800C3E78 = i;
         func_15022998((s32 *)actor);
-        func_1507E73C((struct127 *)actor);
-        if (func_150229E4((struct127 *)actor) != 0) {
-            func_1502178C(actor, 0, -1);
-            func_150627D4(actor);
+        func_1507E73C(actor);
+        if (func_150229E4(actor) != 0) {
+            func_1502178C((u8 *)actor, 0, -1);
+            func_150627D4((u8 *)actor);
             func_1507FEA0((s32 *)actor);
-            *(s8 *)(actor + 0x2FF) = 1;
+            actor->hasUpdated = 1;
         }
     }
     func_15061B4C();

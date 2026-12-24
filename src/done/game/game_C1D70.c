@@ -7,6 +7,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_reconciled_empty_stub_splits.md
  */
 
+/* A display list command that loads vertices. */
+typedef struct GameC1D70Load {
+    u8 command;
+    u8 range;               // count - 1, first
+    u16 length;
+    u8 *vertices;
+} GameC1D70Load;
+
 void func_1509499C(u8 *, u8 *);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
@@ -30,8 +38,8 @@ void func_1509499C(u8 *arg0, u8 *arg1) {
     s32 var_a3;
     u8 *var_v0;
 
-    var_v0 = *(u8 **)(arg0 + 4);
-    temp_v1 = arg0[1];
+    var_v0 = ((GameC1D70Load *)arg0)->vertices;
+    temp_v1 = ((GameC1D70Load *)arg0)->range;
     temp_a2 = temp_v1 & 0xF;
     temp_v1 = (temp_v1 >> 4) + 1;
     for (var_a3 = 0; var_a3 < temp_a2; var_a3++) {

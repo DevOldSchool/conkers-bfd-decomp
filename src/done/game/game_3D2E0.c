@@ -56,7 +56,7 @@ void func_1500FFCC(void) {
         second[1] = 0.0f;
         D_80088870 = (s32)func_15149130(0x12C, -1, 0x17, -1, 0, 0x14, 8, 0xFF, 1);
         if (D_80088870 != 0) {
-            func_10022EC0((u8 *)D_80088870 + 0x28, second, 8);
+            func_10022EC0((TimedEffect *)D_80088870 + 1, second, 8);
         }
     }
 }

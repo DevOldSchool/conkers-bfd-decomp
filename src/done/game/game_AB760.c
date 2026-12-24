@@ -95,6 +95,17 @@ void func_1507E3C0(struct127 *actor) {
 }
 void func_150302F0(void *, s32);
 void func_1507E5C8(struct127 *, s32);
+/* One expression of a model. */
+typedef struct GameAB760Expression {
+    u8 blinkCode[2];
+    u8 morph;               // to struct127.unk_134
+    u8 morphDuration;
+    u8 unk_04;
+    u8 unk_05;
+    u16 unk_06;
+    u8 texture[2];          // 0 for the model's own
+} GameAB760Expression;
+
 u8 *func_1507E908(struct127 *, s32);
 void func_1507EA44(struct127 *, s32, s32);
 s32 func_1507E968(struct127 *);
@@ -133,7 +144,7 @@ void func_1507E5C8(struct127 *actor, s32 morphDurationOverride) {
 
     expressionRecord = func_1507E908(actor, actor->expression);
     if (expressionRecord != 0) {
-        func_1507EA44(actor, expressionRecord[4], *(u16 *)(expressionRecord + 6));
+        func_1507EA44(actor, ((GameAB760Expression *)expressionRecord)->unk_04, ((GameAB760Expression *)expressionRecord)->unk_06);
         value = expressionRecord[2];
         if (actor->unk_134 != value) {
             actor->unk_134 = value;

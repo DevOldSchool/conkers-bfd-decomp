@@ -54,7 +54,7 @@ void func_1500EE94(void *arg0) {
 
     packet.owner = arg0;
     packet.value = 0.0f;
-    packet.type = *(u8 *)((u8 *)arg0 + 0x14);
+    packet.type = ((struct178 *)arg0)->disabled;
     temp_v0 = func_15149130(0x12C, -1, 0x46, -1, 0, 0x39, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
         func_10022EC0(temp_v0 + 1, &packet, 0xC);

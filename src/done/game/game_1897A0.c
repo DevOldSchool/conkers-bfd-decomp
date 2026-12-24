@@ -21,7 +21,7 @@ void *func_1515C2F0(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg
     TrailEffect *sp3C;
 
     ((TrailEffectParams *)arg0)->callbackSet = 0xA;
-    temp_v0 = func_15147A80(arg0, (u8 *)arg1 + 0x40, 0x10, 8, 8, 8, 0, 0,
+    temp_v0 = func_15147A80(arg0, (void *)((s32)arg1 + 0x40), 0x10, 8, 8, 8, 0, 0,
                             arg3, arg4, arg5);
     if (temp_v0 == 0) {
         return 0;

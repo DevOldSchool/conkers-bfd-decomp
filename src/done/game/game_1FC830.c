@@ -909,7 +909,7 @@ void func_151D0F60(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
     packet.type = arg1;
     result = func_15149130(0x12C, -1, 0x5F, -1, 0, 0x48, 0x38, arg2, arg3);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x28, &packet, 0x38);
+        func_10022EC0((TimedEffect *)result + 1, &packet, 0x38);
     }
 }
 s32 func_151D1074(struct127 *arg0, Vec3f *arg1) {
@@ -937,7 +937,7 @@ s32 func_151D10E4(s32 arg0, s32 arg1, u8 arg2) {
 }
 s32 func_1510F8CC(s32);
 void func_151D13E0();
-void func_151D1448(u8 *);
+void func_151D1448(struct TimedEffect *);
 
 void func_151D1138(void *arg0) {
     Game1FC830ParticlePacket *packet;
@@ -1036,8 +1036,8 @@ void func_151D13E0(Game1FC830ActorContext *arg0) {
 }
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-void func_151D1448(u8 *arg0) {
-    u8 *link;
+void func_151D1448(TimedEffect *arg0) {
+    Game1FC830ParticlePacket *link;
     struct {
         Vec3f position;
         s16 type;
@@ -1057,15 +1057,15 @@ void func_151D1448(u8 *arg0) {
         f32 extent;
         f32 source_value;
     } packet;
-    u8 *state;
+    struct127 *state;
     TrailEffect *result;
 
-    link = arg0 + 0x28;
-    state = *(u8 **)link;
-    packet.object = arg0;
+    link = (Game1FC830ParticlePacket *)(arg0 + 1);
+    state = link->object;
+    packet.object = (u8 *)arg0;
     packet.color = 0xFF;
     packet.zero = 0.0f;
-    if (state[4] == 0x25) {
+    if (state->id == 0x25) {
         packet.range = 800.0f;
         packet.width = 36.0f;
         packet.height = 50.0f;
@@ -1080,18 +1080,18 @@ void func_151D1448(u8 *arg0) {
         packet.height = 40.0f;
         packet.extent = 180.0f;
     }
-    packet.source_value = *(f32 *)(*(u8 **)link + 0x14C);
+    packet.source_value = ((struct127 *)link->object)->xz_scale;
     packet.value = 0x19;
-    packet.position = *(Vec3f *)(link + 0x18);
+    packet.position = link->callback_position;
     packet.type = 0x12C;
     packet.subtype = 0x36;
     packet.mode = 0x13;
     packet.flag = 6;
     packet.reserved = 0;
-    result = func_15147A80(&packet, (void *)0x20, 0x28, 0, 0x11, 0x12, 0, 0, 0, arg0[0xC], arg0[1]);
+    result = func_15147A80(&packet, (void *)0x20, 0x28, 0, 0x11, 0x12, 0, 0, 0, arg0->unk_0C, arg0->link.group);
     if (result != 0) {
         func_10022EC0(result->data, &packet.object, 0x20);
-        *(TrailEffect **)(link + 8) = result;
+        link->field_08 = (s32)result;
     }
 }
 

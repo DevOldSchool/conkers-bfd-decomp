@@ -522,25 +522,33 @@ s32 func_1519187C(Game1BDC20Particle *arg0) {
     return 1;
 }
 
+/* The payload of the timed effect that func_151918BC ticks. */
+typedef struct Game1BDC20Wait {
+    struct127 *actor;
+    u8 actorKey;            // the actor's unique_id
+    s16 timer;
+    u8 flags;               // 1: the timer counts
+} Game1BDC20Wait;
+
 void func_151918BC(TimedEffect *arg0) {
-    u8 *temp_v1;
-    u8 *temp_a0;
+    struct127 *temp_v1;
+    Game1BDC20Wait *temp_a0;
     u8 var_v0;
 
-    temp_a0 = (u8 *)(arg0 + 1);
-    temp_v1 = *(u8 **)temp_a0;
+    temp_a0 = (Game1BDC20Wait *)(arg0 + 1);
+    temp_v1 = temp_a0->actor;
     var_v0 = 0;
-    if (*(s32 *)temp_v1 == 0) {
+    if (temp_v1->interaction_state == 0) {
         var_v0 = 1;
-    } else if (temp_a0[4] != temp_v1[0x3B]) {
+    } else if (temp_v1->unique_id != temp_a0->actorKey) {
         var_v0 = 1;
     }
-    if (!var_v0 && (*(s32 *)(temp_v1 + 0x1D4) != 0)) {
+    if (!var_v0 && ((s32)temp_v1->jointMatrices != 0)) {
         if ((arg0->flags & 1) != 0) {
-            *(s16 *)(temp_a0 + 6) = arg0->timer;
-            temp_a0[8] |= 1;
+            temp_a0->timer = arg0->timer;
+            temp_a0->flags |= 1;
         } else {
-            *(s16 *)(temp_a0 + 6) = 0x12C;
+            temp_a0->timer = 0x12C;
         }
         var_v0 = 1;
         func_15190770(temp_a0, 0, arg0->unk_0C, arg0->link.group);

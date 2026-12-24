@@ -166,7 +166,7 @@ void *func_15147A80(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
     if (allocation == NULL) {
         return NULL;
     }
-    allocation->start = (u8 *)allocation + 0xA0;
+    allocation->start = (TrailEffect *)allocation + 1;
     allocation->end = (u8 *)allocation->start + arg1;
     func_10022EC0(allocation->header, arg0, 0x1C);
     allocation->state2C = 0;
@@ -178,7 +178,7 @@ void *func_15147A80(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
     if (arg8 != NULL) {
         allocation->packet = *arg8;
     } else {
-        *((u8 *)&allocation->packet + 0x1C) = 0;
+        ((Game71820Hit *)&allocation->packet)->flags = 0;
     }
     allocation->parameter34 = arg6;
     allocation->parameter50 = arg7;

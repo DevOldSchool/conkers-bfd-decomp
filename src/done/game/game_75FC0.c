@@ -179,8 +179,8 @@ s32 func_150490A8(void *arg0) {
     s32 temp_ft3;
     s32 var_v1;
 
-    temp_fa1 = *(f32 *)((u8 *)arg0 + 0);
-    temp_fv1 = *(f32 *)((u8 *)arg0 + 8);
+    temp_fa1 = ((Vec3f *)arg0)->x;
+    temp_fv1 = ((Vec3f *)arg0)->z;
     temp_fa0 = sqrtf((temp_fa1 * temp_fa1) + (temp_fv1 * temp_fv1));
     if (temp_fa0 == 0.0f) {
         return 0;
@@ -188,7 +188,7 @@ s32 func_150490A8(void *arg0) {
     temp_fa0 = temp_fa1 / temp_fa0;
     temp_ft3 = (s32) func_15048864(temp_fa0, temp_fa1);
     var_v1 = temp_ft3;
-    if (*(f32 *)((u8 *)arg0 + 8) > 0.0f) {
+    if (((Vec3f *)arg0)->z > 0.0f) {
         if (temp_ft3 < 0x40) {
             var_v1 = 0x80 - temp_ft3;
         } else {

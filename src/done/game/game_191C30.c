@@ -425,7 +425,7 @@ void *func_15165628(Game191C30Motion *arg0, u8 arg1, s8 arg2, s32 arg3, s32 arg4
     payload.elapsed = 0.0f;
     result = func_15164780((u8 *)&header, arg3 + 0xA0, (u8)arg4, arg5);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0x68, &payload, 0xA0);
+        func_10022EC0(&((Game191C30Object *)result)->payload, &payload, 0xA0);
     }
     return result;
 }

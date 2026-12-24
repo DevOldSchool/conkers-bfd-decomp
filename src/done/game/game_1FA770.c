@@ -570,19 +570,19 @@ void func_151CE47C(Game1FA770Object *arg0) {
 }
 void func_151CE49C(TrailEffect *arg0) {
     s32 sp1C;
-    u8 *state;
+    Game1CD4C0Data *state;
 
     state = arg0->data;
-    sp1C = *(s32 *)(state + 0x48);
+    sp1C = state->id;
     func_151494E0(&sp1C, 0x23);
     func_151478F4(arg0);
 }
 void func_151CE4DC(TrailEffect *arg0) {
     s32 sp1C;
-    u8 *state;
+    Game1CD4C0Data *state;
 
     state = arg0->data;
-    sp1C = *(s32 *)(state + 0x48);
+    sp1C = state->id;
     func_151494E0(&sp1C, 0x23);
     func_15147928(arg0);
 }

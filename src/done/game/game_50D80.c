@@ -93,7 +93,7 @@ s32 func_150238D8(Game50D80FadeOwner *arg0, s32 arg1, u32 *arg2,
     return 0;
 }
 
-typedef struct {
+typedef struct Game50D80Record {
     s8 kind;
     u8 step;
     s16 value;
@@ -241,13 +241,21 @@ void func_15023DE0(void **arg0, void **arg1, s32 *arg2, s32 *arg3,
 
 void func_1502A8A0(void *, s32, s32, s32, s32);
 
+/* One entry of the list D_800C3D50. */
+typedef struct Game50D80QueuedCall {
+    void *unk_00;
+    s32 unk_04;
+    u8 unk_08;
+    u16 unk_0A;
+} Game50D80QueuedCall;
+
 void func_15024130(s32 arg0, s32 arg1) {
     s32 i;
-    u8 *entry;
+    Game50D80QueuedCall *entry;
 
     for (i = 0; i < arg0; i++) {
-        entry = (u8 *)D_800C3D50 + i * 0xC;
-        func_1502A8A0(*(void **)entry, entry[8], *(u16 *)(entry + 0xA), *(s32 *)(entry + 4), arg1);
+        entry = (Game50D80QueuedCall *)D_800C3D50 + i;
+        func_1502A8A0(entry->unk_00, entry->unk_08, entry->unk_0A, entry->unk_04, arg1);
     }
 }
 
@@ -2846,7 +2854,7 @@ s32 func_150265CC(Game50D80CommandFields *, s32, s32, s32, s32, struct127 *, voi
 s32 func_15029BB8(Game50D80Record *, s32, s32, s32, s32, struct127 *, void *, f32 *, s32, s32);
 
 void func_1502A8A0(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    void *actor;
+    struct127 *actor;
     void *object;
     void *state;
     GameTrackChannel *entry;
@@ -2862,7 +2870,7 @@ void func_1502A8A0(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if (actor == 0) {
             return;
         }
-        state = (u8 *)actor + 0x14;
+        state = &actor->x_position;
     } else if (entry->kind == 3) {
         object = func_151149AC(entry->index);
         if (object == 0) {
