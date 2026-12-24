@@ -128,21 +128,22 @@ class ResidualAnimationCodecTests(unittest.TestCase):
                    (dict(record, separate_frame_decode=None), variant),
                    (dict(record, separate_frame_decode='not recoverable'), variant),
                    (dict(record, root_bit_widths=[3, 0, 15]), variant),
+                   (dict(record, root_bit_widths=[3, 0, 17]), variant),
+                   (dict(record, root_bit_widths=[3, 0, 21]), variant),
                    (dict(record, root_bit_widths=[3, 0, 32]), variant),
                    (dict(record, root_bit_widths=[16, 0, 16]), variant),
+                   (dict(record, root_bit_widths=[3, 16, 16]), variant),
                    (dict(record, header_variant=codec.SHORT_HEADER), variant), (record, codec.SHORT_HEADER)]
         for index, (source, name) in enumerate(refused):
             with self.assertRaises(ValueError, msg=str(index)):
                 codec.encode_clip(source, header_variant=name)
-        # Widths 17..31 use the low bits as well; a header without the shared bit is not this variant.
-        wider = clip(root_bit_widths=[3, 0, 21], optional_words={'flag_40': 31248}, translation_joints=None,
-                     separate_frame_decode=codec.UNKNOWN, header_variant=variant)
-        packed = codec.encode_clip(wider, header_variant=variant)
-        self.assertEqual(packed[0][7], 0x55)
-        self.assertEqual(codec.decode_clip(*packed, 5, header_variant=variant), wider)
+        # Only 16 was measured: a header whose five bits say anything else is not this variant.
+        for low_bits in (0x00, 0x09, 0x11, 0x15, 0x1f):
+            other = bytearray(descriptor); other[7] = 0x40 | low_bits
+            with self.assertRaisesRegex(ValueError, 'five-bit root Z width of 16'):
+                codec.decode_descriptor(bytes(other), header_variant=variant)
         ordinary = codec.encode_descriptor(clip(root_bit_widths=[3, 0, 9]))
-        self.assertEqual(ordinary[7] & 0x10, 0)
-        with self.assertRaisesRegex(ValueError, 'five-bit root Z width'):
+        with self.assertRaisesRegex(ValueError, 'five-bit root Z width of 16'):
             codec.decode_descriptor(ordinary, header_variant=variant)
         # An edited travel value changes the bytes and still reparses under the variant only.
         changed = deepcopy(record); changed['frames'][1]['root_offsets'][2] = 0xffff

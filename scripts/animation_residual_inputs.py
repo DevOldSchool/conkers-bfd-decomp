@@ -26,11 +26,13 @@ Entry 83 pair 18 of the same object is credited by a second maintainer ruling
 of 2026-12-24, with the header variant ``five_bit_root_z_width`` pinned to this
 clip.  No route of the two models that use entry 83 selects it, and no game code
 parses the layout.  Measured from the stored data: every frame holds 16 bits
-between root Y and the first rotation, and with them frame 0 is the starting
-pose of the credited clips 83/2 and 83/6.  Inferred: the 16 bits are one root Z
-(travel) field, and byte 7 stores its width in five bits.  The source gives the
-separate-decode flag as ``unknown``: the width sets that bit, and whether the
-flag is also meant cannot be recovered.  Object 00D3CBA0 is then complete.
+more than its channels need; read between root Y and the first rotation, they
+make frame 0 equal to frame 0 of the credited clips 83/2 and 83/6 in every
+rotation channel that moves in this clip (55) and in root X and Y.  Inferred:
+the 16 bits are one root Z (travel) field at that place in every frame, and
+byte 7 stores its width in five bits.  The source gives the separate-decode
+flag as ``unknown``: the width sets that bit, and whether the flag is also meant
+cannot be recovered.  Object 00D3CBA0 is then complete.
 """
 from __future__ import annotations
 
@@ -83,9 +85,11 @@ VARIANT_NOTE = ('Nothing plays this clip: no route selects it. The eight-byte he
 # Written to the manifest of the clip with the five-bit root Z width (ruling of 2026-12-24).
 WIDE_ROOT_Z_NOTE = (
     'Nothing plays this clip: no route of the models that use its entry selects it, and no game code parses this '
-    'layout. Measured: every frame holds 16 bits between root Y and the first rotation, and with them frame 0 is '
-    'the starting pose of the credited clips named in start_pose_pairs. Inferred: the 16 bits are one root Z '
-    '(travel) field, and header byte 7 stores its width in five bits, for this clip only; the game\'s parser '
+    'layout. Measured: every frame holds 16 bits more than its channels need; read between root Y and the first '
+    'rotation, they make frame 0 equal to frame 0 of the credited clips named in start_pose_pairs in every '
+    'rotation channel that moves in this clip and in root X and Y. Inferred: the 16 bits are one root Z '
+    '(travel) field at that place in every frame, and header byte 7 stores its width in five bits, for this '
+    'clip only; the game\'s parser '
     'func_150A8A18 reads four bits, would take the width as 0 and misread the clip. separate_frame_decode is '
     '"unknown": bit 0x10 of byte 7 is set by the width, and whether the flag is also meant is not recoverable. '
     'The root Z value of frame 6 is 0 as stored; nothing explains it.')
@@ -220,7 +224,7 @@ def _checked_variant_clip(descriptor, stream, row, segments=()):
         raise ValueError('animation header variant is pinned to a clip that nothing plays')
     record = codec.decode_clip(descriptor, stream, count, header_variant=variant)
     if variant == codec.WIDE_ROOT_Z:
-        _check_wide_root_z_clip(record, row, segments)
+        _check_wide_root_z_clip(record, row, segments, descriptor, stream)
     else:
         _check_short_header_clip(record, stream)
     return record
@@ -241,7 +245,32 @@ def _check_short_header_clip(record, stream):
         raise ValueError('residual animation frames disagree with the accepted clip codec')
 
 
-def _check_wide_root_z_clip(record, row, segments):
+def _without_root_z_field(descriptor, stream, record):
+    """The stored clip with the root Z field cut out, by bit arithmetic on the stored bytes.
+
+    Byte 7 keeps its flags 0x80, 0x40 and 0x20 and gets a root Z width of 0; byte 5 gets the
+    stride that is left.  Nothing here goes through the residual codec's frame reader.
+    """
+    stride, width = descriptor[5], record['root_bit_widths'][2]
+    translated = 0 if record['translation_joints'] is None else len(record['translation_joints'])
+    start = translated * 48 + sum(record['root_bit_widths'][:2])
+    channel_bits = sum(codec._channel_widths(record)) - width
+    plain_stride = translated * 6 + (channel_bits + 7) // 8
+    tail = stride * 8 - start - width                     # bits after the field, alignment included
+    drop = stride * 8 - width - plain_stride * 8          # alignment bits the shorter frame loses
+    frames = bytearray()
+    for index in range(len(record['frames'])):
+        bits = int.from_bytes(stream[index * stride:(index + 1) * stride], 'big')
+        kept = bits >> (tail + width) << tail | bits & ((1 << tail) - 1)
+        if drop < 0 or kept & ((1 << drop) - 1):
+            raise ValueError('animation frame cannot lose its root Z field')
+        frames.extend((kept >> drop).to_bytes(plain_stride, 'big'))
+    plain = bytearray(descriptor)
+    plain[5], plain[7] = plain_stride, descriptor[7] & 0xe0
+    return bytes(plain), bytes(frames) + bytes(-len(frames) % codec.SEGMENT_ALIGNMENT)
+
+
+def _check_wide_root_z_clip(record, row, segments, descriptor, stream):
     """What the stored data says about the clip with a five-bit root Z width (entry 83 pair 18)."""
     count = len(record['frames'])
     # The header's own duration and step give the stored frame count.
@@ -250,16 +279,16 @@ def _check_wide_root_z_clip(record, row, segments):
     # The header says the clip travels and gives a total; that is why a root Z field is expected.
     if not record['optional_words'].get('flag_40'):
         raise ValueError('animation with a five-bit root Z width has no travel total')
-    # Independent agreement on everything but the field: with the root Z field taken out of
-    # the descriptor and of every frame, the accepted clip codec reads the same values.
-    plain = {key: value for key, value in record.items() if key != 'header_variant'}
-    plain.update(separate_frame_decode=False, root_bit_widths=[*record['root_bit_widths'][:2], 0],
-                 frames=[{**frame, 'root_offsets': [*frame['root_offsets'][:2], 0]} for frame in record['frames']])
-    descriptor, stream = codec.encode_clip(plain)
+    # Agreement of a second parser on everything but the field: with the 16 bits cut out of
+    # every stored frame, the accepted clip codec reads the same root X, root Y, rotations,
+    # scales and translations from the stored bytes.  This does not test where the field lies
+    # in the frames after the first; the starting pose below fixes its place in frame 0.
+    plain_descriptor, plain_stream = _without_root_z_field(descriptor, stream, record)
     duration = record['duration']
-    accepted = model_animation_build.clip_records(descriptor, stream, runtime_duration=duration)
-    if (accepted['frames'] != plain['frames']
-            or model_animation_build.encode_clip(accepted, runtime_duration=duration) != (descriptor, stream)):
+    accepted = model_animation_build.clip_records(plain_descriptor, plain_stream, runtime_duration=duration)
+    expected = [{**frame, 'root_offsets': [*frame['root_offsets'][:2], 0]} for frame in record['frames']]
+    if (accepted['frames'] != expected or model_animation_build.encode_clip(accepted, runtime_duration=duration)
+            != (plain_descriptor, plain_stream)):
         raise ValueError('residual animation frames disagree with the accepted clip codec')
     # The place and width of the field: frame 0 is the starting pose of credited clips of the
     # same entry, in every moving rotation channel and in root X and Y.  The values compared are
@@ -371,13 +400,21 @@ def input_hashes(directory, expected):
     return asset_inputs.manifest_hashes(directory / DIRECTORY, manifest, FILES, 'residual animation clips')
 
 
+def _unique_keys(pairs):
+    """A source object states each field once; a second value for a key would be read past."""
+    keys = [key for key, _ in pairs]
+    if len(keys) != len(set(keys)):
+        raise ValueError('residual animation source repeats a field')
+    return dict(pairs)
+
+
 def packed_spans(directory, expected):
     """Encode every reviewed clip from clips.json only; offsets are relative to the object."""
     before = input_hashes(directory, expected)
     if not has_clips(expected):
         return []
     manifest, _ = reviewed((directory / 'backing.bin').read_bytes(), expected)
-    records = json.loads((directory / DIRECTORY / 'clips.json').read_text())
+    records = json.loads((directory / DIRECTORY / 'clips.json').read_text(), object_pairs_hook=_unique_keys)
     if type(records) is not dict or set(records) != {str(c['entry']) for c in manifest['clips']}:
         raise ValueError('residual animation source entry set changed')
     spans = []

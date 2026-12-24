@@ -276,7 +276,7 @@ record when extending the same claim.
 
 - [US native character animation reconstruction](us_animation_reconstruction.md)
 
-- [US residual bank-02 animation clips](us_residual_animation_clips.md) · [JSON](us_residual_animation_clips.json): two clips whose frame segment outlasts the runtime duration, and the unrouted clips 82/0 and 83/18, each with a data-derived header variant pinned to it (maintainer rulings of 2026-12-24).
+- [US residual bank-02 animation clips](us_residual_animation_clips.md) · [JSON](us_residual_animation_clips.json): two clips whose frame segment outlasts the runtime duration, and the unrouted clips 82/0 and 83/18, each with a header variant pinned to it (maintainer rulings of 2026-12-24); for 83/18 a 16-bit field is measured and its width rule is inferred.
 
 - [Extended US scene-model reconstruction](us_model_extended_reconstruction.md)
 

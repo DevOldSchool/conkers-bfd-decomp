@@ -254,6 +254,7 @@ class WideRootZInputsTests(unittest.TestCase):
                  lambda c: c.pop('separate_frame_decode'),
                  lambda c: c['root_bit_widths'].__setitem__(2, 15),
                  lambda c: c['root_bit_widths'].__setitem__(2, 17),
+                 lambda c: c['root_bit_widths'].__setitem__(1, 16),
                  lambda c: c['optional_words'].__setitem__('flag_40', 101),
                  lambda c: c.__setitem__('keyframe_step', 1),
                  lambda c: c.pop('header_variant'),
@@ -264,6 +265,13 @@ class WideRootZInputsTests(unittest.TestCase):
             with self.assertRaises(ValueError, msg=str(index)):
                 residual.packed_spans(self.directory, self.expected)
             self.assertEqual(json.loads(self.source.read_text()), changed)       # the edit is kept, not replaced
+        text = json.dumps(original)
+        flag = '"separate_frame_decode": "unknown"'
+        self.source.write_text(text.replace(flag, '"separate_frame_decode": false, ' + flag))
+        with self.assertRaisesRegex(ValueError, 'repeats a field'):
+            residual.packed_spans(self.directory, self.expected)
+        self.source.write_text(text)
+        self.assertEqual(len(residual.packed_spans(self.directory, self.expected)), 1)
 
     def test_the_data_checks_behind_the_variant(self):
         segments = accepted.animation_segments(self.backing)
@@ -283,6 +291,22 @@ class WideRootZInputsTests(unittest.TestCase):
                              'separate_frame_decode': codec.UNKNOWN, 'header_variant': variant, **changes})
             with self.assertRaisesRegex(ValueError, message):
                 check(self.row, *codec.encode_clip(record, header_variant=variant))
+        # A second parser reads the stored bytes with the field cut out; its disagreement is fatal.
+        plain = residual._without_root_z_field(*self.fresh, self.record)
+        self.assertEqual((plain[0][5], plain[0][7]), (12, 0xc0))
+        ordinary = {key: value for key, value in self.record.items() if key != 'header_variant'}
+        ordinary.update(separate_frame_decode=False, root_bit_widths=[3, 0, 0], frames=[
+            {**frame, 'root_offsets': [*frame['root_offsets'][:2], 0]} for frame in self.record['frames']])
+        self.assertEqual(codec.decode_clip(*plain, 5), ordinary)
+        read = accepted.clip_records
+
+        def misread(*args, **options):
+            result = read(*args, **options)
+            result['frames'][3]['rotation_offsets'][0] ^= 1
+            return result
+        with patch.object(residual.model_animation_build, 'clip_records', side_effect=misread):
+            with self.assertRaisesRegex(ValueError, 'disagree with the accepted clip codec'):
+                check(self.row)
         moved = deepcopy(self.record); moved['frames'][0]['rotation_offsets'][0] ^= 1
         with self.assertRaisesRegex(ValueError, 'starting pose'):
             check(self.row, *codec.encode_clip(moved, header_variant=variant))
@@ -421,7 +445,7 @@ class ResidualAnimationRomTests(unittest.TestCase):
         segments = accepted.animation_segments(self.rom[entry['rom_start']:entry['rom_end']])
         return expected, segments, segments[36].data, segments[37].data
 
-    def test_five_bit_root_z_width_of_clip_83_18_comes_from_the_data(self):
+    def test_sixteen_bit_field_closes_the_stride_of_clip_83_18(self):
         expected, segments, descriptor, stream = self.clip_83_18()
         variant = codec.WIDE_ROOT_Z
         self.assertEqual((len(descriptor), len(stream), descriptor[7]), (248, 488, 0x50))
@@ -464,12 +488,34 @@ class ResidualAnimationRomTests(unittest.TestCase):
         for change in ({'start_pose_pairs': [3]}, {'start_pose_pairs': [2, 6, 3]}, {'start_pose_pairs': []},
                        {'start_pose_pairs': [18]}, {'start_pose_pairs': [37]}, {'moving_rotation_channels': 54}):
             with self.assertRaisesRegex(ValueError, 'start(ing)? pose'):
-                residual._check_wide_root_z_clip(record, dict(row, **change), segments)
+                residual._check_wide_root_z_clip(record, dict(row, **change), segments, descriptor, stream)
+        # The measurement is about the 55 channels that move in this clip and root X and Y.  The
+        # clip holds its other 62 channels at zero, and 32 of those differ from the siblings.
+        for pair in (2, 6):
+            other = segments[pair * 2].data
+            size = residual.model_assets.parse_character_animation_descriptor(other).frame_byte_size
+            pose = residual.model_assets.decode_character_animation_frame(other, segments[pair * 2 + 1].data[:size])
+            flat = [value for joint in pose.encoded_rotations for value in joint]
+            mine = [(c['base'] + (o << 5)) & 0xffff
+                    for c, o in zip(record['rotation_channels'], record['frames'][0]['rotation_offsets'])]
+            still = [i for i, c in enumerate(record['rotation_channels']) if not c['bit_width']]
+            self.assertEqual((len(still), sum(mine[i] != flat[i] for i in still), {mine[i] for i in still},
+                              sum(a == b for a, b in zip(mine, flat))), (62, 32, {0}, 85))
         # The 16 bits anywhere else in the frame, or any other frame first, is a different pose.
         moved = deepcopy(record)
         moved['frames'][0], moved['frames'][1] = moved['frames'][1], moved['frames'][0]
         with self.assertRaisesRegex(ValueError, 'starting pose'):
-            residual._check_wide_root_z_clip(moved, row, segments)
+            residual._check_wide_root_z_clip(moved, row, segments,
+                                             *codec.encode_clip(moved, header_variant=codec.WIDE_ROOT_Z))
+        # With the field cut out of the stored bytes the accepted codec reads the other values.
+        plain_descriptor, plain_stream = residual._without_root_z_field(descriptor, stream, record)
+        self.assertEqual((len(plain_descriptor), plain_descriptor[5], plain_descriptor[7], len(plain_stream)),
+                         (248, 59, 0x40, 8 * 59))
+        old = accepted.clip_records(plain_descriptor, plain_stream, runtime_duration=27)
+        self.assertEqual([f['rotation_offsets'] for f in old['frames']],
+                         [f['rotation_offsets'] for f in record['frames']])
+        self.assertEqual([f['root_offsets'] for f in old['frames']],
+                         [[*f['root_offsets'][:2], 0] for f in record['frames']])
         bits = int.from_bytes(stream[:61], 'big')
         field = bits >> (488 - 37) & 0xffff                                  # bits 21..36 of frame 0
         self.assertEqual(field, record['frames'][0]['root_offsets'][2])
@@ -516,7 +562,15 @@ class ResidualAnimationRomTests(unittest.TestCase):
                 (child / 'clips.json').write_text(json.dumps(changed, indent=2) + '\n')
                 with self.assertRaises(ValueError, msg=str(index)):
                     residual.packed_spans(directory, expected)
-            (child / 'clips.json').write_text(json.dumps(original, indent=2) + '\n')
+            # A field given twice is refused, whichever value comes last.
+            text = json.dumps(original, indent=2) + '\n'
+            flag = '"separate_frame_decode": "unknown"'
+            self.assertEqual(text.count(flag), 1)
+            for repeated in (flag.replace('"unknown"', 'true') + ', ' + flag, flag + ', ' + flag):
+                (child / 'clips.json').write_text(text.replace(flag, repeated))
+                with self.assertRaisesRegex(ValueError, 'repeats a field'):
+                    residual.packed_spans(directory, expected)
+            (child / 'clips.json').write_text(text)
             self.assertEqual(dict(residual.packed_spans(directory, expected)), spans)
 
     def test_five_bit_root_z_width_is_pinned_to_clip_83_18(self):
@@ -543,6 +597,27 @@ class ResidualAnimationRomTests(unittest.TestCase):
             with patch.dict(residual.REVIEWED, {83: dict(row, pair=pair)}):
                 with self.assertRaisesRegex(ValueError, 'a route selects'):
                     residual.verify_runtime(self.rom, self.layout, self.game)
+        # Also a route in the table of one model alone: the two tables are read separately.
+        payload, parse = residual._route_payload, residual.model_assets.parse_character_animation_route_table
+        for model in (83, 165):
+            seen = []
+
+            def routed(rom, entry):
+                seen.append(entry.index)
+                return payload(rom, entry)
+
+            def table(data):
+                rows = parse(data)
+                return [*rows, dict(rows[0], pair_index=18)] if seen[-1] == model else rows
+            with patch.object(residual, '_route_payload', side_effect=routed), \
+                    patch.object(residual.model_assets, 'parse_character_animation_route_table', side_effect=table):
+                with self.assertRaisesRegex(ValueError, 'a route selects'):
+                    residual.verify_runtime(self.rom, self.layout, self.game)
+            self.assertIn(model, seen)
+        # And the entry must still be among the models that use its clips.
+        with patch.object(residual, 'clip_model_users', return_value=[165]):
+            with self.assertRaisesRegex(ValueError, 'no longer uses its own clips'):
+                residual.verify_runtime(self.rom, self.layout, self.game)
         backing = self.rom[expected['rom_start']:expected['rom_end']]
         for change in ({'stored_frames': 7}, {'frame_stride': 59}, {'descriptor_size': 240}, {'runtime_frames': 8},
                        {'runtime_duration': 27}, {'logical_indices': [18]}, {'header_variant': codec.SHORT_HEADER},

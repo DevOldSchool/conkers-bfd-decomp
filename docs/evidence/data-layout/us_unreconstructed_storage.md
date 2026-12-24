@@ -247,8 +247,9 @@ pinned to entry 83 pair 18, in the checked form of the other approved groups (ha
 the rebuilt bytes; a changed value is refused). This changes two earlier answers: the
 round-43 exclusion in the residual-clip record, and the row "its place is chosen by
 fit" in the table above. The new basis is that frame 0, read with 16 bits between root Y
-and the first rotation, is the starting pose of the credited clips 83/2 and 83/6 in 55
-of 55 moving rotation channels and in root X and Y; at the frame end it is 1 of 55.
+and the first rotation, equals frame 0 of the credited clips 83/2 and 83/6 in the 55
+rotation channels that move in this clip and in root X and Y; at the frame end it is 1
+of 55. For frames 1 to 7 the place of the 16 bits is not measured.
 
 The ruling has six conditions. The evidence and the place where each is met are in
 [residual clips](us_residual_animation_clips.md#entry-83-pair-18-736-bytes-credited-by-the-second-ruling-of-2026-12-24):
@@ -299,5 +300,12 @@ one: the static code already excludes every direct reader a trace could show.
 
 ### Checks
 
-The change was written by one agent and read by a second that had not written it.
-Validation: see below.
+The change was written by one agent and then read by a second that had not written it
+and was asked to refute it. The second reader re-derived the frame 0 comparison with a
+parser of their own, decoded all 2,682 clips of bank 02 under the new variant (only
+83/18 is accepted), compared the old and the new codec on 600,000 inputs (no
+difference outside the variant), and made 1,334 single edits to the clip's source (none
+accepted). It did not refute the change. Its fixes are a separate commit: the variant
+accepts a width of exactly 16, the second-parser check now reads the stored bytes, a
+field given twice in the source is refused, the route table of model 165 has its own
+test, and several sentences say more exactly what was measured.

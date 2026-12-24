@@ -24,7 +24,7 @@ complete.
 | `0xF11867:0xF118F8` | 145 | 146 / 21 | `models/raw/00EEC120` | frame 293 + 6 zero bytes | rebuilt (ruling of 2026-12-23); never fetched by the game |
 | `0xE8F84A:0xE8FA98` | 590 | 124 / 36 | `models/raw/00E86CF8` | frames 65–78 + 2 zero bytes | rebuilt (ruling of 2026-12-23); never fetched by the game |
 | `0xD3CC80:0xD3D1C0` | 1,344 | 82 / 0 | `models/raw/00D3CBA0` | 64-byte descriptor + 75 frames (17 bytes each) + 5 zero bytes | rebuilt (ruling of 2026-12-24); nothing plays it, layout derived from the data |
-| `0xD42D88:0xD43068` | 736 | 83 / 18 | `models/raw/00D3CBA0` | 248-byte descriptor + 8 frames (61 bytes each) | rebuilt (second ruling of 2026-12-24); nothing plays it, layout derived from the data, one header bit named unknown |
+| `0xD42D88:0xD43068` | 736 | 83 / 18 | `models/raw/00D3CBA0` | 248-byte descriptor + 8 frames (61 bytes each) | rebuilt (second ruling of 2026-12-24); nothing plays it; a 16-bit field is measured, its width rule is inferred, and one header bit is named unknown |
 
 The original US ROM SHA-1 is `4cbadd3c4e0729dec46af64ad018050eada4f47a`. The research audit
 script reproduces every number below and wrote [the JSON record](us_residual_animation_clips.json);
@@ -244,14 +244,20 @@ clip it would report no travel and read every rotation 16 bits early.
 
 The pose comparison is between the values the game would compute (base plus offset, as
 `model_assets.decode_character_animation_frame` does), not between stored words: the channel words
-of the three clips differ. It fixes the place and the width of the field through frame 0. Frames 1
-to 7 are held by the fixed stride and the zero spare bits; they resemble no sibling pose.
+of the three clips differ. It covers the 55 channels that move in 83/18, and root X and Y. The
+clip holds its other 62 rotation channels at zero; 30 of those equal the siblings and 32 (joints
+22 to 32) differ, so 85 of all 117 channels are equal. Root Z differs too: it is the field.
+
+The comparison fixes the place and the width of the field in frame 0 only. For frames 1 to 7 the
+place is not measured: they hold 16 bits more than their channels need (fixed stride, zero spare
+bit), resemble no sibling pose, and the layout puts the field at the same place in every frame.
 83/18 is the only one of 2,637 parsed bank-02 clips whose channel widths do not give its stride.
 
 **Inferred, not measured.**
 
-* That the 16 bits are one field, and that it is root Z (travel). The header sets the travel flag
-  `0x40` and gives a total of 31,248; the series runs 32,256 from the first to the last frame.
+* That the 16 bits are one field, that it is root Z (travel), and that it lies at the same place
+  in the frames after the first. The header sets the travel flag `0x40` and gives a total of
+  31,248; the series runs 32,256 from the first to the last frame.
 * The width rule: byte 7 would store the width in five bits, so that 16 is `0x10` and
   `0x40 | 16 = 0x50`. The game reads four bits. No exporter is known; that a tool overflowed the
   field is a guess and is stated nowhere as fact.
@@ -260,8 +266,10 @@ to 7 are held by the fixed stride and the zero spare bits; they resemble no sibl
 
 * Whether flag `0x10` (decode the two frames separately) is also meant. `0x50` results either way,
   and the frames rebuild identically with the flag taken as set or as clear.
-* Why the travel value of frame 6 is 0, between the two largest values of the series. No other
-  travelling clip has such a drop. The rotations of frame 6 are continuous with their neighbours.
+* Why the travel value of frame 6 is 0, between the two largest values of the series. None of
+  the 54 travelling clips the ordinary layout reads has a zero between nonzero neighbours (five
+  have an interior value below half of both neighbours). The rotations of frame 6 are continuous
+  with their neighbours.
 
 **The six conditions of the ruling, and where each is met.**
 
@@ -272,18 +280,20 @@ to 7 are held by the fixed stride and the zero spare bits; they resemble no sibl
 | 3 | Measured and inferred are kept apart | the two lists above; the `note` has a "Measured:" and an "Inferred:" sentence |
 | 4 | The travel value of frame 6 is 0 as stored, unexplained | the `note`; the value is an ordinary typed number in frame 6, and a test pins that it is 0 |
 | 5 | No route reaches the clip and no game code parses the layout | `verify_runtime` reads the route tables of both models that use entry 83 (83 and 165, by the groups of `func_15084D00`) and fails if one names pair 18; the `note` |
-| 6 | The form is pinned to entry 83 pair 18; widths stay 0 to 15 everywhere else | only the `REVIEWED` row of entry 83 names the variant; the codec accepts a root Z width above 15 only under it; of the 37 clips of entry 83 only pair 18 decodes under it |
+| 6 | The form is pinned to entry 83 pair 18; widths stay 0 to 15 everywhere else | only the `REVIEWED` row of entry 83 names the variant; the codec accepts a root Z width above 15 only under it, and then only 16; of the 2,682 descriptor and frame pairs of bank 02 only 83/18 decodes under it |
 
 **Source form.** The ordinary typed clip with `header_variant: "five_bit_root_z_width"`,
 `root_bit_widths: [7, 14, 16]` and `separate_frame_decode: "unknown"`. Every stored byte is a typed
 value or a derived zero. The encoder writes byte 7 as the flags `0x80`, `0x40`, `0x20` plus the
-width; under this variant the width must be 16 to 31, so it always supplies bit `0x10`.
+width; under this variant the width must be exactly 16, the one width that was measured, so it
+always supplies bit `0x10`. A field given twice in `clips.json` is refused.
 
 **Checks in `reviewed()`.** Besides the exact rebuild: the ordinary layout must refuse the
 descriptor; the header's duration and step must give the stored frame count; the travel total must
-be nonzero; with the root Z field taken out of the descriptor and of every frame, the accepted clip
-codec must read the same values; and frame 0 must equal frame 0 of pairs 2 and 6 as described
-above. A changed value in `clips.json` fails the hash of the rebuilt bytes.
+be nonzero; with the 16 bits cut out of every stored frame by bit arithmetic, the accepted clip
+codec, a second parser, must read the same root X, root Y and rotations from the stored bytes (this
+does not test the place of the field in frames 1 to 7); and frame 0 must equal frame 0 of pairs 2
+and 6 as described above. A changed value in `clips.json` fails the hash of the rebuilt bytes.
 
 **Reach.** The bank-0F route tables of models 83 and 165 have 58 routes each and select pairs 0 to
 17 and 19 to 36. `func_1505E650` bounds the animation number by the route count. Not excluded:
@@ -346,3 +356,6 @@ and links the byte-identical US ROM. The native objdiff report gains exactly 43,
 bytes with the Data denominator unchanged; `animations/partial/00D3CBA0`, `00E86CF8` and
 `00EEC120` match fully and `assets/storage/bank02/unreconstructed` keeps 2,815 bytes in the
 four ranges above.
+
+That checkpoint is history. The rulings of 2026-12-23 and 2026-12-24 credited all four ranges
+(590 + 145, then 1,344, then 736 bytes), and the bank02 remainder unit no longer exists.

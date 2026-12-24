@@ -23,16 +23,17 @@ It is derived from the stored data of clip 82/0 (maintainer ruling 2026-12-24).
 No game code parses it, and ``func_150A8A18`` would misread such a clip.  The
 record then names the variant and has no ``keyframe_step``.
 
-A second named variant, ``five_bit_root_z_width``, is derived from the stored
-data of clip 83/18 (maintainer ruling 2026-12-24).  Measured: every frame of that
-clip holds 16 bits between root Y and the first rotation, and no four-bit width
-can say 16.  Inferred: the 16 bits are one root Z (travel) field, and its width
-is stored in five bits of byte 7, so that bit ``0x10`` is the top bit of the
-width.  The game reads that bit as the separate-decode flag and four bits of
-width, and would misread such a clip.  Whether the flag is also meant cannot be
-recovered: the stored byte is the same either way.  The record therefore names
-the variant, has a root Z width of 16 to 31 and gives ``separate_frame_decode``
-as the string ``unknown``, never as true or false.
+A second named variant, ``five_bit_root_z_width``, is accepted for clip 83/18
+(maintainer ruling 2026-12-24).  Measured: every frame of that clip holds 16 bits
+more than its channels need, and in frame 0 they lie between root Y and the
+first rotation; no four-bit width can say 16.  Inferred: the 16 bits are one
+root Z (travel) field at that place in every frame, and its width is stored in
+five bits of byte 7, so that bit ``0x10`` is the top bit of the width.  The game
+reads that bit as the separate-decode flag and four bits of width, and would
+misread such a clip.  Whether the flag is also meant cannot be recovered: the
+stored byte is the same either way.  The record therefore names the variant, has
+a root Z width of exactly 16, the one width that was measured, and gives
+``separate_frame_decode`` as the string ``unknown``, never as true or false.
 """
 from __future__ import annotations
 
@@ -43,10 +44,11 @@ HEADER_SIZE = 10         # func_150A8A18: channel table at descriptor + 10 (0x15
 # Data-derived, see the module docstring: descriptor bytes 8 and 9 are absent.
 SHORT_HEADER = 'without_step_and_reserved'
 SHORT_HEADER_SIZE = 8
-# Data-derived, see the module docstring: byte 7 bits 0..4 are the root Z width, so a
-# width of 16..31 sets the bit the game reads as the separate-decode flag.
+# Inferred, see the module docstring: byte 7 bits 0..4 are the root Z width, so the
+# width 16 sets the bit the game reads as the separate-decode flag.  Only 16 is accepted:
+# no other width above 15 was measured in any clip.
 WIDE_ROOT_Z = 'five_bit_root_z_width'
-WIDE_ROOT_Z_BIT = 0x10
+WIDE_ROOT_Z_WIDTH = 16
 # The only value of ``separate_frame_decode`` under WIDE_ROOT_Z: the header cannot say it.
 UNKNOWN = 'unknown'
 CLIP_FIELDS = {'joint_count', 'root_base', 'duration', 'keyframe_step',
@@ -149,9 +151,8 @@ def _checked_descriptor_fields(record: dict, header_variant) -> tuple[int, list[
     if not short:
         _integer(record['keyframe_step'], 1, 256, 'keyframe step')
     for axis, value in zip('XYZ', record['root_bit_widths']):
-        # Only the named five-bit variant may exceed the nibble, and then it must: a width
-        # below 16 would leave the shared bit clear and is the ordinary layout.
-        low, high = (WIDE_ROOT_Z_BIT, 31) if wide and axis == 'Z' else (0, 15)
+        # Only the named five-bit variant may exceed the nibble, and then it is exactly 16.
+        low, high = (WIDE_ROOT_Z_WIDTH, WIDE_ROOT_Z_WIDTH) if wide and axis == 'Z' else (0, 15)
         _integer(value, low, high, f'root {axis} width')
     if wide:
         # Not a string compared loosely: true and false are both claims the header cannot back.
@@ -199,7 +200,7 @@ def encode_descriptor(record: dict, *, header_variant=None) -> bytes:
                  | (0x40 if 'flag_40' in record['optional_words'] else 0)
                  | (0x20 if 'flag_20' in record['optional_words'] else 0)
                  | (0x10 if record['separate_frame_decode'] is True else 0))
-        # Under the five-bit variant the root Z width (16..31) supplies bit 0x10 below.
+        # Under the five-bit variant the root Z width (16) supplies bit 0x10 below.
         x, y, z = record['root_base']
         out = bytearray(struct.pack('>bBbBbBBB', x, record['joint_count'] + 1, y, record['duration'], z,
                                     stride, record['root_bit_widths'][0] << 4 | record['root_bit_widths'][1],
@@ -283,9 +284,9 @@ def decode_descriptor(descriptor: bytes, *, header_variant=None) -> dict:
         raise ValueError('animation reserved header byte is nonzero')
     flags = flag_byte & 0xf0
     if wide:
-        if not flag_byte & WIDE_ROOT_Z_BIT:
-            raise ValueError('animation header does not set the bit a five-bit root Z width of 16 or more needs')
-        flags &= ~WIDE_ROOT_Z_BIT
+        if flag_byte & 0x1f != WIDE_ROOT_Z_WIDTH:
+            raise ValueError('animation header does not hold the five-bit root Z width of 16')
+        flags &= ~WIDE_ROOT_Z_WIDTH
     joints = joints_plus_one - 1
     if not 1 <= joints <= MAX_JOINTS:
         raise ValueError('animation joint count is outside the mask window')
