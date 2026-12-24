@@ -13,6 +13,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_connected_controller_groups.md
  */
 
+/* The four team colours of the multiplayer score display (four bytes each; the readers use the first three as
+ * red, green and blue) and the printf formats and one-character labels that game_215960 prints through func_15042D94.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const u8 D_800ABA90[4][4] = { { 255, 0, 0, 255 }, { 0, 0, 255, 255 }, { 0, 255, 0, 255 }, { 255, 255, 0, 255 } };
+
 typedef void *(*Game215960Dispatch)(void *);
 
 typedef struct Game215960Command Game215960Command;
@@ -559,8 +565,8 @@ Game215960Command *func_151E9D18(Game215960Command *arg0, s32 arg1, s32 arg2) {
     arg0 = func_151E86E4(arg0, 0x108, y, 0x148, y + 0x40, 0, leftS, t, 0x400, 0x400);
     arg0 = func_151E86E4(arg0, 0x318, y, 0x358, y + 0x40, 0, 0, t + rightS, 0x400, 0x400);
     func_1504332C(0xC0, 0xC0, 0xC0, 0xFF);
-    func_15042D94(0x4F, (y >> 2) + 1, 0x80, D_800ABAA0, blue);
-    func_15042D94(0xD3, (y >> 2) + 1, 0x80, D_800ABAA4, red);
+    func_15042D94(0x4F, (y >> 2) + 1, 0x80, " %d", blue);
+    func_15042D94(0xD3, (y >> 2) + 1, 0x80, " %d", red);
     return arg0;
 }
 Game215960Command *func_151E966C(Game215960Command *, s32, s32, s8, u8);
@@ -705,25 +711,25 @@ Game215960Command *func_151EA15C(Game215960Command *arg0, s32 arg1, s32 arg2, s3
                 if (rank < 0) {
                     rank = 0;
                 }
-                func_15042D94(column + 0x3C, y, 0x81, D_800ABAA8, D_800E0BD8[rank + base]);
+                func_15042D94(column + 0x3C, y, 0x81, "%s", D_800E0BD8[rank + base]);
                 if (D_8008FDC0 & 1) {
-                    func_15042D94(column + 0x54, y, 0x81, D_800ABAAC, D_800E0AA0[team]);
+                    func_15042D94(column + 0x54, y, 0x81, "%d", D_800E0AA0[team]);
                     column = x + 0x1E;
                 }
                 column += 0x58;
-                func_15042D94(column, y, 0x81, D_800ABAB0, percent);
+                func_15042D94(column, y, 0x81, "%d%%", percent);
                 column += 0x1A;
-                func_15042D94(column, y, 0x81, D_800ABAB8, D_8008FDD4->scores[i]);
+                func_15042D94(column, y, 0x81, "%d", D_8008FDD4->scores[i]);
                 column += 0x1E;
                 if (D_8008FDD4->rules != 1) {
                     if (D_80087270[i] == 9 || (i == 0 && D_8008FD7C == 9)) {
-                        func_15042D94(column, y, 0x81, D_800ABABC);
+                        func_15042D94(column, y, 0x81, "X");
                     } else {
-                        func_15042D94(column, y, 0x81, D_800ABAC0, D_8008FDD4->players[i].unk_04);
+                        func_15042D94(column, y, 0x81, "%d", D_8008FDD4->players[i].unk_04);
                     }
                     column += 0x1E;
                 }
-                func_15042D94(column, y, 0x81, D_800ABAC4, D_800E0AD0[i]);
+                func_15042D94(column, y, 0x81, "%d", D_800E0AD0[i]);
                 y += 0xF;
             }
         }
@@ -1443,11 +1449,11 @@ Game215960Command *func_151EC648(Game215960Command *arg0) {
                 arg0 = func_151ED430(arg0, &D_80090060, x, 0x82, 1, 1, 1.0f, 0);
             }
             func_1504332C(0xFF, 0xFF, 0xFF, D_800E0A95);
-            func_15042D94(x, 0x41, 0x80, D_800ABAC8, i + 1);
+            func_15042D94(x, 0x41, 0x80, "#", i + 1);
             if (remaining != 0 && found >= 0 && D_8008FE44[found] >= 0) {
                 remaining--;
-                func_15042D94(x, 0xA8, 0, D_800ABACC, 0x38);
-                func_15042D94(x, 0xA2, 0x81, D_800ABAD0, scores[index] + 1);
+                func_15042D94(x, 0xA8, 0, "#", 0x38);
+                func_15042D94(x, 0xA2, 0x81, "%d", scores[index] + 1);
                 index++;
             }
         }
@@ -2094,7 +2100,7 @@ Game215960Command *func_151EE184(Game215960Command *arg0) {
     if ((D_800BE9AC & 0x1F) >= 10) {
         width = i + width + 2;
         func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
-        func_15042D94(width, 0xB4, 0x80, D_800ABAD4);
+        func_15042D94(width, 0xB4, 0x80, "-");
     }
     return arg0;
 }

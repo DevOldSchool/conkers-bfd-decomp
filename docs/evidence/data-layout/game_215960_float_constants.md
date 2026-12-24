@@ -26,11 +26,12 @@ game-data base `0x80082B20`) holds:
 source spells it `0.26999998f`.
 
 The compiler emits exactly these thirteen words, in this order, as the unit's
-only `.rodata`: the other float operands are built with `lui`, and the colour table
-and format strings before the pool (`0x800ABA90..0x800ABAD7`) are still read
-through externs, so they add nothing to the section. `config/game/us-rodata.ld`
-maps the section as an INFO placement at `0x800ABAD8` with a 0x34 extent
-assertion; `scripts/trim_game_rodata.py` drops the assembler's zero padding and
+literals: the other float operands are built with `lui`. Since 2026-12-24 the
+unit also defines the colour table and writes the format strings before the
+pool (`0x800ABA90..0x800ABAD7`), which it used to read through externs, so its
+`.rodata` is those 72 bytes and then the thirteen words.
+`config/game/us-rodata.ld` maps the section as an INFO placement at
+`0x800ABA90` with a 0x7C extent assertion; `scripts/trim_game_rodata.py` drops the assembler's zero padding and
 `config/data/us.json` records the owner.
 
 The following word `0x800ABB0C` is zero, has no HI16/LO16 reference in the image

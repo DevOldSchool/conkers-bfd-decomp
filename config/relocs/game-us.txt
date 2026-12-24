@@ -41,3 +41,23 @@ rom:0x1DE184 reloc:MIPS_LO16 symbol:D_8008FDCC addend:0x1
 rom:0x4D08C reloc:MIPS_HI16 symbol:D_800CC284
 rom:0x4DBC4 reloc:MIPS_NONE symbol:D_800D0000
 rom:0x4DBD4 reloc:MIPS_NONE symbol:D_800D0000
+
+// US game func_150489B0 (game_75E60) mirrors its index into the quarter-wave
+// table D_8009A220 (f32[65]): table[0x100 - i], -table[i - 0x80] and
+// -table[0x80 - i]. The three base addresses the code builds are the table
+// plus a constant, as the object's relocations had them, not objects:
+// 0x8009A020 lies inside game_981E0's switch table, 0x8009A420 and 0x8009A620
+// inside other data.
+rom:0x489E8 reloc:MIPS_HI16 symbol:D_8009A220 addend:0x400
+rom:0x489F4 reloc:MIPS_LO16 symbol:D_8009A220 addend:0x400
+rom:0x489F8 reloc:MIPS_HI16 symbol:D_8009A220 addend:-0x200
+rom:0x48A00 reloc:MIPS_LO16 symbol:D_8009A220 addend:-0x200
+rom:0x48A10 reloc:MIPS_HI16 symbol:D_8009A220 addend:0x200
+rom:0x48A18 reloc:MIPS_LO16 symbol:D_8009A220 addend:0x200
+
+// US game func_1505E0C4 (game_83300) reads D_80099420[animationId - 20]: the
+// u16 lengths of the animations of character 0x92 from number 20 on. The base
+// address the code builds, 0x800993F8, lies inside game_80B80's switch table
+// (its last word, a code address).
+rom:0x5E4EC reloc:MIPS_HI16 symbol:D_80099420 addend:-0x28
+rom:0x5E4FC reloc:MIPS_LO16 symbol:D_80099420 addend:-0x28

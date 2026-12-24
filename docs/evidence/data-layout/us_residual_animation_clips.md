@@ -70,7 +70,7 @@ this record takes no credit from that rounding.
 **Limit.** `func_1505E0C4` (`0x1505E0C4`, `src/done/game/game_83300.c:3515`, lines 3615–3630;
 `reference/game/us/asm/55E50.s`) copies the descriptor to state `+0x40` and stores descriptor
 byte 3 as the limit at `+0x18` (`0x1505E484:0x1505E4AC`). Only when that byte is `0xFF` and the
-actor's model index is `0x92` (`0x1505E4E8:0x1505E51C`, `D_800993F8[logical ID]`) or `0xB7..0xB9`
+actor's model index is `0x92` (`0x1505E4E8:0x1505E51C`, `D_80099420[logical ID - 20]`) or `0xB7..0xB9`
 (`0x1505E520:0x1505E528`, `D_8009953C`) is it replaced.
 
 **Segments.** `func_1502AF04`/`func_1502B110` read the eight-byte segment records that bound
@@ -85,7 +85,7 @@ only.
 
 | Clip | Duration byte | Step | Runtime limit and source | Frames fetched | Stored frames | Frame segment |
 | --- | ---: | ---: | --- | ---: | ---: | --- |
-| 146/21 | `0xFF` | 2 | 585 = `D_800993F8[23]` at `0x80099426` (model `0x92`, logical ID 23) | 0–292 (293) | 294 | 294 × 139 + 6 zero bytes = 40,872 |
+| 146/21 | `0xFF` | 2 | 585 = `D_80099420[23 - 20]` at `0x80099426` (model `0x92`, logical ID 23) | 0–292 (293) | 294 | 294 × 139 + 6 zero bytes = 40,872 |
 | 124/36 | `0xFF` | 4 | 255 = descriptor byte 3; model `0x7C` has no override | 0–64 (65) | 79 | 79 × 42 + 2 zero bytes = 3,320 |
 
 ## What is rebuilt (43,817 bytes)
