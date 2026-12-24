@@ -163,7 +163,6 @@ These float-only units keep their `extern` declarations:
 - `game_15B960`: the literal form changes instructions.
 - `game_173D40`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_188440`: the literal form changes the code size.
-- `game_1C0B10`: the literal form changes the code size.
 - `game_209B50`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_7FC10`: the literal form moves relocation sites.
 - `game_C1D70`: the literal form changes instructions.
@@ -246,3 +245,9 @@ stack slot or gets a smaller frame ([record](game_19f150_jump_table.md)).
 `0.017453292f`) are read only by `func_15174690`, in order of use; they start at a 16-byte address and eight zero
 bytes follow up to `game_1A20A0`'s tables at `0x800A7170`. The function's code is unchanged with the literals.
 
+`game_1C0B10` left the list above on 2026-12-24. Its ten remaining words, `0x800A81E4`-`0x800A820C`, are literals of
+`func_151937F4` (1), `func_151938E4` (1) and `func_151938FC` (8), in function order after the nine it owned; the
+placement grew from `0x800A81C0`-`0x800A81E4` to `0x800A81C0`-`0x800A820C`. The code size changed because
+`340.0f * 0.001f` folds into one constant; written with a random range of zero,
+`(func_150ADA68() * 0.0f + 340.0f) * 0.001f`, the function compiles to the ROM's code
+([record](game_1c0b10_float_constants.md)).
