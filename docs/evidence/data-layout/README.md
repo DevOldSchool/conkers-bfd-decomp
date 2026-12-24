@@ -43,7 +43,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US game_1FC830 impact burst and debris constants](game_1fc830_float_constants.md)
 - [US game_1FEA80 trail constants](game_1fea80_float_constants.md)
 - [US game_1FF760 emitter constants](game_1ff760_float_constants.md)
-- [US game_1368C0 emitter constants](game_1368c0_float_constants.md)
+- [US game_1368C0 emitter tables and constants](game_1368c0_float_constants.md)
 - [US game_11FF10 emitter constants](game_11ff10_float_constants.md)
 - [US game_39750 float constants](game_39750_float_constants.md)
 - [US game_3DF10 spawn tables and constants](game_3df10_spawn_constants.md)

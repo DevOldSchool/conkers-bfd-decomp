@@ -7,6 +7,67 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
+/*
+ * The unit's const tables, 0x800A24B0-0x800A2634, in ROM order. The float literals of func_15109848,
+ * func_15109C20, func_1510A344 and func_1510A40C follow them at 0x800A2634-0x800A2698, so the unit's .rodata
+ * is one piece.
+ * Extent: docs/evidence/data-layout/game_1368c0_float_constants.md
+ */
+
+/* Joint-space line of seven points; func_151094FC draws a spawn position on one of its six segments. */
+const Vec3f D_800A24B0[7] = {
+    { 10.0f, -2.0f, 73.0f },
+    { 10.0f, 7.0f, 211.0f },
+    { 10.0f, 0.0f, 231.0f },
+    { 10.0f, -17.0f, 238.0f },
+    { 10.0f, -36.0f, 231.0f },
+    { 10.0f, -41.0f, 209.0f },
+    { 10.0f, -34.0f, 78.0f },
+};
+
+/* Six segment weights, then their total: the lengths of the segments of D_800A24B0. func_15109FB8 uses them
+ * for the segments of D_800A2568 as well. */
+const f32 D_800A2504[7] = {
+    138.29312f, 21.189621f, 18.384777f, 20.248457f,
+    22.561028f, 131.18689f, 351.8639f,
+};
+
+/* The third corner func_151094FC hands the spawn callback with each segment of D_800A24B0. */
+const Vec3f D_800A2520[6] = {
+    { 10.0f, 22.0f, 211.0f },
+    { 10.0f, 7.0f, 236.0f },
+    { 10.0f, -19.0f, 248.0f },
+    { 10.0f, -40.0f, 243.0f },
+    { 10.0f, -50.0f, 213.0f },
+    { 10.0f, -47.0f, 79.0f },
+};
+
+/* The line and third corners of func_15109FB8, in the same form. */
+const Vec3f D_800A2568[7] = {
+    { 0.0f, 6.765f, -3.0f },
+    { 0.0f, 10.824f, 79.8f },
+    { 0.0f, 7.6670003f, 91.8f },
+    { 0.0f, 0.0f, 96.0f },
+    { 0.0f, -8.569f, 91.8f },
+    { 0.0f, -10.824f, 78.600006f },
+    { 0.0f, -7.6670003f, 0.0f },
+};
+
+const Vec3f D_800A25BC[6] = {
+    { 0.0f, 17.589f, 79.8f },
+    { 0.0f, 10.824f, 94.8f },
+    { 0.0f, -0.902f, 102.00001f },
+    { 0.0f, -10.373f, 99.00001f },
+    { 0.0f, -14.883f, 81.0f },
+    { 0.0f, -13.53f, 0.6f },
+};
+
+/* Two origins and two targets that func_1510A40C transforms; a spawn leaves one origin toward its target. */
+const Vec3f D_800A2604 = { -11.0f, -24.0f, 43.0f };
+const Vec3f D_800A2610 = { 31.0f, -24.0f, 43.0f };
+const Vec3f D_800A261C = { -51.0f, -24.0f, 43.0f };
+const Vec3f D_800A2628 = { 81.0f, -24.0f, 43.0f };
+
 void *func_10022EC0(void *, const void *, u32);
 
 typedef struct Game1368C0Spawn9410 {
@@ -81,7 +142,7 @@ void func_151094FC(Game1368C0Effect *arg0) {
     Vec3f local;
     f32 random;
     s32 index;
-    Vec3f *segment;
+    const Vec3f *segment;
     s32 transform;
     Game1368C0Spawn9410 *state;
     f32 remaining;
@@ -212,7 +273,7 @@ void func_15109848(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
     s32 flag80;
     s32 flag40;
 
-    speed = (func_150ADA68() * D_800A2634 + D_800A2638) * D_800A263C;
+    speed = (func_150ADA68() * 851.0f + 525.0f) * 0.001f;
     spawn.field1D = 0x2B;
     spawn.field8 = 0x4401;
     spawn.field0 = 0x200005;
@@ -263,10 +324,10 @@ void func_15109848(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
     descriptor.field0 = 1;
     descriptor.field4 = 4;
     descriptor.position8 = *arg1;
-    descriptor.field14 = D_800A2640;
-    descriptor.field18 = D_800A2644;
-    descriptor.field1C = D_800A2648;
-    descriptor.field20 = D_800A264C;
+    descriptor.field14 = 1.05f;
+    descriptor.field18 = 1.89f;
+    descriptor.field1C = -0.81500006f;
+    descriptor.field20 = 0.577f;
     descriptor.field24 = 2.0f;
     descriptor.field28 = 6.0f;
     descriptor.field2C = 0;
@@ -344,12 +405,11 @@ void func_15109C20(Game1368C0BurstOwner *arg0, Vec3f *arg1,
     Game1368C0Burst burst;
 
     parent = arg0->parent;
-    speed = (func_150ADA68() * D_800A2650 + D_800A2654) * D_800A2658;
+    speed = (func_150ADA68() * 4611.0f + 1581.0f) * 0.001f;
     burst.first = 1.0f;
     burst.second = 1.0f;
-    size = (func_150ADA68() * D_800A265C + D_800A2660) * D_800A2664;
-    burst.width = size;
-    burst.height = size;
+    size = func_150ADA68() * 3522.0f + 4599.0f;
+    burst.width = burst.height = size * 0.000001f;
     burst.angles.x = func_150ADA68() * 360.0f;
     burst.angles.y = func_150ADA68() * 360.0f;
     burst.angles.z = func_150ADA68() * 360.0f;
@@ -360,10 +420,10 @@ void func_15109C20(Game1368C0BurstOwner *arg0, Vec3f *arg1,
     burst.velocity.x = arg5->x * speed;
     burst.velocity.y = arg5->y * speed;
     burst.velocity.z = arg5->z * speed;
-    burst.acceleration.x = (func_150ADA68() * D_800A2668 + D_800A266C) * D_800A2670;
+    burst.acceleration.x = (func_150ADA68() * 24546.0f + -12273.0f) * 0.001f;
     burst.acceleration.y = 0.0f;
-    burst.acceleration.z = (func_150ADA68() * D_800A2674 + D_800A2678) * D_800A267C;
-    burst.scalar4C = (func_150ADA68() * 124.0f + -231.0f) * D_800A2680;
+    burst.acceleration.z = (func_150ADA68() * 24546.0f + -12273.0f) * 0.001f;
+    burst.scalar4C = (func_150ADA68() * 124.0f + -231.0f) * 0.001f;
     burst.flags = 0x29E8;
     burst.life = ((u32)func_150ADA20() % 15U) + 20;
     if (func_150ADA20() & 1) burst.kind = 0x23;
@@ -450,7 +510,7 @@ void func_15109FB8(Game1368C0Owner9FB8 *arg0) {
     f32 z;
     f32 random;
     s32 index;
-    Vec3f *segment;
+    const Vec3f *segment;
     Game1368C0Spawn *state;
 
     state = &arg0->spawn;
@@ -526,8 +586,8 @@ void *func_1510A344(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     locals.source = arg0;
     locals.type = arg0->unique_id;
     locals.zero = 0.0f;
-    locals.value_1 = D_800A2684;
-    locals.value_2 = D_800A2688;
+    locals.value_1 = 0.20400001f;
+    locals.value_2 = 0.822f;
     value = func_15149130(arg1, -1, 0x1C, -1, 1, 0x1C, 0x14, arg2, arg3);
     if (value != 0) {
         func_10022EC0((u8 *) value + 0x28, &locals.source, 0x14);

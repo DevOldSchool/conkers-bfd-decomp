@@ -200,3 +200,8 @@ uses in one function and the compiler emits both.
 `func_151B0B88` without a change to any function's code, together with the definition of its three tables in
 front of them, and its whole placement grew from `0x800AA2F0`-`0x800AA300` to `0x800AA120`-`0x800AA300`
 ([record](game_1dd500_float_constant.md)).
+
+`game_1368C0`, which was not a float-only unit (it reads tables too), was converted on 2026-12-24: the 22 words
+`0x800A2634`-`0x800A268C` are literals of `func_15109848`, `func_15109C20` and `func_1510A344`, and the unit defines
+the tables before them, so its `.rodata` is one whole placement at `0x800A24B0`. `func_15109C20` keeps the ROM's code
+only with its size statement written another way ([record](game_1368c0_float_constants.md)).
