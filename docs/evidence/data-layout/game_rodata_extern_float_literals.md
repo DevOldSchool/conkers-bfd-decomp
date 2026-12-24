@@ -373,3 +373,8 @@ two words.
 2026-12-24. The word stands between the literal of `func_15174BF0` and the pool of `func_15175958`, in function
 order, and the function's code is unchanged. The unit's `.rodata` is now one piece, `0x800A7170`-`0x800A71BC`, and
 it left the split tool ([record](game_1a20a0_float_constants.md)).
+
+`game_20B0D0`'s three extern words, `0x800ABA2C`-`0x800ABA38` (`0.87f`, `0.000001f`, `0.011111111f`), became
+literals of their only reader `func_151E4EE8` on 2026-12-24, between the pool of `func_151E3344` and the table of
+`func_151E565C`, in function order; the function's code is unchanged. The unit's `.rodata` is now one piece,
+`0x800AB570`-`0x800ABA90`, and it left the split tool ([record](game_20b0d0_jump_table.md)).
