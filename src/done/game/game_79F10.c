@@ -2039,14 +2039,14 @@ f32 func_1505210C(struct127 *arg0, f32 arg1, f32 arg2, f32 *arg3, f32 arg4) {
     f32 rotated_x;
 
     arg2 = -arg2;
-    temp_fa0 = arg0->yaw * D_80099330;
+    temp_fa0 = arg0->yaw * 0.017453292f;
     sp2C = temp_fa0;
     sp34 = func_150AD780(temp_fa0);
     temp_fv0 = func_150AD78C(temp_fa0);
     rotated_x = (arg1 * sp34) + (arg2 * temp_fv0);
     arg2 = (-arg1 * temp_fv0) + (arg2 * sp34);
-    arg1 = func_150484A0(rotated_x, 1.0f) * D_80099334;
-    temp_fv1 = func_150484A0(arg2, 1.0f) * D_80099338;
+    arg1 = func_150484A0(rotated_x, 1.0f) * 57.295776f;
+    temp_fv1 = func_150484A0(arg2, 1.0f) * 57.295776f;
     arg2 = temp_fv1;
     if (arg1 >= 180.0f) {
         arg1 -= 360.0f;

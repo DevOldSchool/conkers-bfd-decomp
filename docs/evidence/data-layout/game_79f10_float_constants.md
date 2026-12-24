@@ -1,6 +1,6 @@
 # US game_79F10 player actor update, tilt and drift constants
 
-`game_79F10.c` owns the 75 literal words 0x80099204..0x8009932F of three functions, in
+`game_79F10.c` owns the 78 literal words 0x80099204..0x8009933B of four functions, in
 function order. The checksum-validated US game-data archive (ROM SHA1
 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base 0x80082B20) supplies the
 values below.
@@ -45,9 +45,24 @@ word. They hold `3E4CCCCD 3FB33333 418F3333 3E19999A 3C1374BC 3E4CCCCD 3C656042 
 3F4CCCCD 3ECCCCCD 3C23D70A`, exactly `0.2f`, `1.4f`, `17.9f`, `0.15f`, `0.009f`, `0.2f`,
 `0.014f`, `0.2f`, `0.8f`, `0.4f` and `0.01f`, the literals of the C source in that order.
 
-The generated `game_79F10.o` has 0x12C bytes of `.rodata` payload: the 75 constants in ROM
-order with no data relocations (the compiler pads the section to 0x130;
+`func_1505210C`, the unit's last function, turns two offsets by an actor's yaw and converts
+the two arctangent results to degrees. Its raw HI16/LO16 pairs in the reference assembly
+(`4CA60.s`; the loads at `1505212C`, `15052188` and `150521AC`) address the three words
+0x80099330..0x8009933B, one load per word; the reference map names no other unit for them
+and no other function of the unit reads them. They hold `3C8EFA35 42652EE0 42652EE0`,
+exactly `0.017453292f` (pi / 180) and `57.295776f` (180 / pi) twice. The source read them
+through `extern f32 D_80099330`, `D_80099334` and `D_80099338`; with the three literals in
+place of the symbols the function keeps the ROM's code, and the object emits `57.295776f`
+once per use (a call stands between the two), as the ROM has it. The words follow the
+literals of `func_15051558` directly, in order of use.
+
+The generated `game_79F10.o` has 0x138 bytes of `.rodata` payload: the 78 constants in ROM
+order with no data relocations (the compiler pads the section to 0x140;
 `scripts/trim_game_rodata.py` drops the zero tail). `config/game/us-rodata.ld` maps it as
-an INFO section at 0x80099204 with a 0x12C extent assertion; `config/data/us.json` records
-the owner. The words 0x80099330..0x80099338 stay external symbols of
-`func_1505210C`. No reference assembly, compiler flag or verifier change is involved.
+an INFO section at 0x80099204 with a 0x138 extent assertion; `config/data/us.json` records
+the owner. The section ends at 0x8009933C, where `game_7F710`'s literals start. No reference
+assembly, compiler flag or verifier change is involved.
+
+Checked per object, no link, for the 0x138 extent: all five functions of the unit equal the
+ROM's code with every relocation resolved at the placement, and the `.rodata` equals the ROM
+at 0x80099204 (`romcheck`).

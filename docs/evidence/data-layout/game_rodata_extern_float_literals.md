@@ -209,3 +209,7 @@ only with its size statement written another way ([record](game_1368c0_float_con
 `func_1501A8C0` and join the unit's placement, which now starts at `0x800968E4`. The word at `0x800968E0` (`0.8f`)
 is not a literal: `func_1501A220` does not keep the ROM's code with it in the three spellings tried
 ([record](game_476d0_float_constants.md)).
+
+`game_79F10`, which was not in the list, was extended on 2026-12-24: the three words `0x80099330`-`0x8009933C` are
+literals of `func_1505210C`, its last function, and its placement runs `0x80099204`-`0x8009933C`
+([record](game_79f10_float_constants.md)).
