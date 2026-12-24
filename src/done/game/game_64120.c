@@ -161,20 +161,16 @@ typedef struct Game64120Link {
 } Game64120Link;
 
 void func_15036C70(Game64120InitState *arg0) {
-    f32 value;
-    s32 offset;
+    s32 i;
     Game64120InitBlock *block;
 
     block = func_10003C40(sizeof(*block), 1, 0, 0);
     arg0->block = block;
     func_100226F0(block, sizeof(*block));
-    value = D_80098250;
-    offset = 0;
-    do {
-        *(f32 *)((u8 *)arg0->block + offset) = value;
-        *(f32 *)((u8 *)arg0->block + offset + 0xC) = value;
-        offset += 4;
-    } while (offset != 0xC);
+    for (i = 0; i < 3; i++) {
+        arg0->block->first[i] = -99999.0f;
+        arg0->block->second[i] = -99999.0f;
+    }
 }
 void func_150379DC(f32 *, s32, s32, s32, f32, s32, s32);
 void func_15038620(s32, s32, f32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);

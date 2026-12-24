@@ -400,3 +400,9 @@ changes the frame as a plain replacement, and the function compiles to the ROM's
 the stores, `packet.size0 = packet.size1 = size * 0.001f;`. The word `0x800A06CC` (`401.0f`, `func_150CC6B8`)
 keeps its `extern` declaration: five literal forms change register numbers in ten or twelve words
 ([record](game_f9430_float_constants.md)).
+
+`game_64120`'s extern word `0x80098250` (`-99999.0f`) became the literal of its only reader `func_15036C70` on
+2026-12-24. The word stands after the unit's tables and before the jump table of `func_15036CE8`, where the first
+literal of the unit's first function falls. A plain replacement moves the constant's load by one instruction; the
+loop written over the block's two arrays compiles to the ROM's code. The unit's `.rodata` is now one piece,
+`0x80097D90`-`0x800986F0`, and it left the split tool ([record](game_64120_float_constant.md)).

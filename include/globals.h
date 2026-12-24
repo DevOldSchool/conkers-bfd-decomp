@@ -1285,7 +1285,6 @@ extern const u16 D_8009803C[2];
 extern const u16 D_80098040[4];
 extern const u16 D_80098048[4];
 extern const u8 D_80098050[24];
-extern f32 D_80098250;
 extern const f32 D_800986F0[4];
 extern const f32 D_80098700[4];
 extern const f32 D_80098710[4];
