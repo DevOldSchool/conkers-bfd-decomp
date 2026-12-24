@@ -1297,6 +1297,8 @@ def validate_report(report: dict, coverage: dict, config: dict, *, root: Path | 
         raise ValueError('native data total differs from audited data and storage ranges')
     by_name = {u['name']: u['measures'] for u in report['units']}
     padding = 0
+    placed = {part['end']: part for spec in coverage['units'] for part in spec.get('data_ranges', [spec])
+              if part.get('overlay') == 'game' and part.get('kind') == 'external_payload'}
     for item, spec in zip(config['units'], coverage['units']):
         measures = by_name[item['name']]
         if 'complete' in item:
@@ -1312,7 +1314,7 @@ def validate_report(report: dict, coverage: dict, config: dict, *, root: Path | 
                 if matched != total:
                     raise ValueError('object padding differs from the independent ROM reference')
                 if root is not None:
-                    objdiff_padding.verify_recorded(spec, item, root, OUTPUT)
+                    objdiff_padding.verify_recorded(spec, item, root, OUTPUT, placed)
                 padding += total
         if spec.get('kind') == 'unreconstructed_asset' and (item.get('base_path') or
                 spec.get('base_path') or spec.get('complete') or item.get('metadata', {}).get('complete')):

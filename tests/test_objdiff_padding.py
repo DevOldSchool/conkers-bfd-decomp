@@ -230,13 +230,17 @@ class ReferenceScanTests(unittest.TestCase):
         self.files = {}
         for overlay in padding.OVERLAYS:
             path = self.root / f'{overlay}.s'
-            path.write_text('lw $v0, %lo(D_80082B34 + 0x8)($v0)\nlw $v0, %lo(named - 0x4)($v0)\n')
+            path.write_text('/* 4 10000004 8C420000 */ lw $v0, %lo(D_80082B34 + 0x8)($v0)\n'
+                            '/* 8 10000008 8C420004 */ lw $v0, %lo(named - 0x4)($v0)\n')
             self.files[overlay] = [path]
         self.symbols = {'us.txt': 'named = 0x80010000; // size:4\n'}
         self.images = {overlay: struct.pack('>I', 0x80090000) for overlay in padding.OVERLAYS}
+        # The first word precedes the disassembly, as main's entry code does.
+        self.codes = {overlay: (struct.pack('>III', 0x3C028009, 0x8C420000, 0x8C420004), 0x10000000)
+                      for overlay in padding.OVERLAYS}
 
     def test_collects_code_symbols_and_data_words_and_lists_them(self):
-        found, scanned = padding.scan_references(self.symbols, self.files, self.images)
+        found, scanned = padding.scan_references(self.symbols, self.files, self.images, self.codes)
         self.assertLessEqual({0x80082B3C, 0x8000FFFC, 0x80010000, 0x80090000}, found)
         self.assertEqual(scanned['disassembly_files'], dict.fromkeys(padding.OVERLAYS, 1))
         self.assertEqual(scanned['data_image_words'], dict.fromkeys(padding.OVERLAYS, 1))
@@ -248,13 +252,25 @@ class ReferenceScanTests(unittest.TestCase):
                 arguments = (self.symbols, short if field is self.files else self.files,
                              short if field is self.images else self.images)
                 with self.assertRaises(Refused):
-                    padding.scan_references(*arguments)
+                    padding.scan_references(*arguments, self.codes)
         with self.assertRaisesRegex(Refused, 'read nothing'):
-            padding.scan_references(self.symbols, self.files, {**self.images, 'main': b''})
+            padding.scan_references(self.symbols, self.files, {**self.images, 'main': b''}, self.codes)
         with self.assertRaisesRegex(Refused, 'read nothing'):
-            padding.scan_references(self.symbols, {**self.files, 'game': []}, self.images)
+            padding.scan_references(self.symbols, {**self.files, 'game': []}, self.images, self.codes)
         with self.assertRaisesRegex(Refused, 'no declared symbol'):
-            padding.scan_references({'us.txt': ''}, self.files, self.images)
+            padding.scan_references({'us.txt': ''}, self.files, self.images, self.codes)
+
+    def test_refuses_a_shortened_or_changed_disassembly(self):
+        path = self.files['game'][0]
+        text = path.read_text()
+        for changed in (text.splitlines()[0], text.replace('8C420004', '8C420008')):
+            path.write_text(changed)
+            with self.assertRaisesRegex(Refused, 'does not show the ROM word at 0x10000008'):
+                padding.scan_references(self.symbols, self.files, self.images, self.codes)
+
+    def test_reads_the_entry_code_in_front_of_the_disassembly(self):
+        code = struct.pack('>IIII', 0x3C088009, 0x2508FFF0, 0x3C098008, 0x35292B34)
+        self.assertEqual(padding.entry_references(code), {0x8008FFF0, 0x80082B34})
 
     def test_refuses_an_operand_it_cannot_read(self):
         for line in ('lw $v0, %lo(unknown)($v0)', 'lw $v0, %lo(D_80082B34 + 8)($v0)'):
@@ -330,6 +346,7 @@ class PrepareTests(unittest.TestCase):
               patch.object(game_defined_globals, 'manifest', return_value={}),
               patch.object(game_defined_globals, 'static_storage', return_value={})):
             self.scanned = padding.prepare([before, unit, after], config, output=self.output, root=self.root)
+        self.placed = {before['end']: before}
         return unit, config[1]
 
     def assert_open(self, reason, **changes):
@@ -346,20 +363,37 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual((summary['ranges'], summary['bytes']), (1, 12))
         self.assertEqual(summary['reference_scan']['read'], 'all')
         item['metadata']['progress_categories'].append(padding.CATEGORY)
-        padding.verify_recorded(unit, item, self.root, self.output)
+        padding.verify_recorded(unit, item, self.root, self.output, self.placed)
         proof = unit['padding_proof']
         for path in (self.root / proof['object'], self.root / proof['probe'], self.output / unit['base_path']):
             kept = path.read_bytes()
             path.write_bytes(kept + b'\0')
             with self.assertRaises(ValueError):
-                padding.verify_recorded(unit, item, self.root, self.output)
+                padding.verify_recorded(unit, item, self.root, self.output, self.placed)
             path.write_bytes(kept)
+        for change in ({'source': 'src/done/game/game_2.c'}, {'size': 16}, {'section': '.rodata'},
+                       {'complete': False}, {'kind': 'unassigned'}, {'input_selector': '*game_2.o(.data)'}):
+            placed = {unit['start']: {**self.placed[unit['start']], **change}}
+            with self.assertRaisesRegex(ValueError, 'does not belong'):
+                padding.verify_recorded(unit, item, self.root, self.output, placed)
+        moved = {**unit, 'start': unit['start'] + 16, 'end': unit['end'] + 16}
+        with self.assertRaisesRegex(ValueError, 'does not belong'):
+            padding.verify_recorded(moved, item, self.root, self.output, self.placed)
+        source = self.root / self.source
+        source.write_text('int changed;')
+        with self.assertRaisesRegex(ValueError, 'changed source'):
+            padding.verify_recorded(unit, item, self.root, self.output, self.placed)
+        source.write_text(self.text)
+        source.with_suffix('.s').write_text('')
+        with self.assertRaisesRegex(ValueError, 'changed source'):
+            padding.verify_recorded(unit, item, self.root, self.output, self.placed)
+        source.with_suffix('.s').unlink()
         # The recorded hash is not enough: a grown object fails its proof again.
         grown = make_object(PADDED + bytes(16), name='.data')
         (self.root / proof['object']).write_bytes(grown)
         proof['object_sha256'] = hashlib.sha256(grown).hexdigest()
         with self.assertRaisesRegex(ValueError, 'no longer holds'):
-            padding.verify_recorded(unit, item, self.root, self.output)
+            padding.verify_recorded(unit, item, self.root, self.output, self.placed)
 
     def test_stays_open_when_the_compile_differs_from_the_link(self):
         self.fresh = make_object(PADDED, name='.data', text=bytes(4))

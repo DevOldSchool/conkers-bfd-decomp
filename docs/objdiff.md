@@ -343,7 +343,8 @@ addresses. An open GAME range counts only if:
   tail without the section growing or moving. A trailing `0.0f`, empty string or
   zero table entry belongs to a declared object and fails this test;
 - no symbol, relocation, code operand or data word refers to an address in the
-  range. If a disassembly file, symbol file or data image is missing, nothing counts.
+  range. The disassembly must show every word of the ROM code; if a file, symbol
+  list or data image is missing or incomplete, nothing counts.
 
 Everything else stays open: zeros beyond the object's section, a tail that
 differs from the range, seams between pieces of split units, and zeros in
@@ -358,6 +359,8 @@ holds `object_padding` with the refusal reasons and
 this rule. The placements, the linked image and total data are unchanged. That
 the original objects had the same padding rests on the same compiler having
 produced them: the ROM cannot tell end padding from alignment before the next object.
+The extra-words test sees what our source declares: an original array with one more
+`0.0f` than ours, which nothing refers to, compiles to the same section and counts.
 
 ### Linked GAME data image
 

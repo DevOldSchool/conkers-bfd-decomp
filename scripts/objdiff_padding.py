@@ -64,6 +64,7 @@ SPLIT_PIECE = re.compile(r'\.rodata\.\w+?_([0-9a-f]+)')
 LOW_REFERENCE = re.compile(r'%lo\(([A-Za-z_.$][\w.$]*)(?: ([+-]) 0x([0-9A-Fa-f]+))?\)')
 ADDRESS_NAME = re.compile(r'(?:D|jtbl|func|L|B)_([0-9A-F]{1,8})(?:_\w+)?')
 TARGET_OBJECT = re.compile(r'"([^"]+)\.o"')
+ROM_ROW = re.compile(r'/\* [0-9A-F]+ ([0-9A-F]{8}) ([0-9A-F]{8}) \*/')
 DECLARED = re.compile(r'^\s*([A-Za-z_.$][\w.$]*)\s*=\s*(0x[0-9A-Fa-f]+)\s*;', re.M)
 
 
@@ -295,16 +296,47 @@ def disassembly_files(directory: Path) -> list[Path]:
     return files
 
 
+def entry_references(code: bytes) -> set[int]:
+    """Addresses a short run of raw instructions forms from `lui` and a signed or `ori` low half."""
+    result, high = set(), {}
+    for word, in struct.iter_unpack('>I', code):
+        operation, source, target = word >> 26, word >> 21 & 31, word >> 16 & 31
+        if operation == 15:  # lui
+            high[target] = (word & 0xFFFF) << 16
+        elif source in high and (operation in (8, 9, 13) or operation >= 32):
+            low = word & 0xFFFF if operation == 13 else signed16(word)
+            result.add((high[source] + low) & 0xFFFFFFFF)
+    return result
+
+
+def uncovered_code(overlay: str, texts: list[str], code: bytes, base: int) -> bytes:
+    """Require the disassembly to show every ROM code word; return what precedes its first row.
+
+    An emptied or shortened file would otherwise lose its references unnoticed.
+    Only the entry code in front of the first disassembled unit may be absent.
+    """
+    rows = {int(address, 16): word for text in texts for address, word in ROM_ROW.findall(text)}
+    inside = [address for address in rows if base <= address < base + len(code)]
+    if not inside:
+        raise Refused(f'the reference scan read nothing from {overlay}')
+    first = min(inside)
+    for offset in range(first - base, len(code), 4):
+        if rows.get(base + offset) != code[offset:offset + 4].hex().upper():
+            raise Refused(f'the {overlay} disassembly does not show the ROM word at 0x{base + offset:08X}')
+    return code[:first - base]
+
+
 def scan_references(symbols: dict[str, str], assemblies: dict[str, list[Path]],
-                    images: dict[str, bytes]) -> tuple[set[int], dict]:
+                    images: dict[str, bytes], codes: dict[str, tuple[bytes, int]]) -> tuple[set[int], dict]:
     """Every address the ROM's code and data may refer to, and a list of what was read.
 
     Refuses when an input is missing or empty: an address nobody looked for is
     not an unreferenced address.
     """
     import data_owners
-    if set(assemblies) != set(OVERLAYS) or set(images) != set(OVERLAYS) or not symbols:
-        raise Refused('the reference scan needs the symbols, disassembly and data image of every overlay')
+    if (set(assemblies) != set(OVERLAYS) or set(images) != set(OVERLAYS) or not symbols
+            or set(codes) != set(OVERLAYS)):
+        raise Refused('the reference scan needs the symbols, disassembly, code and data image of every overlay')
     names: dict[str, int] = {}
     for file, text in symbols.items():
         declared = declared_addresses(text)
@@ -316,8 +348,9 @@ def scan_references(symbols: dict[str, str], assemblies: dict[str, list[Path]],
                'disassembly_files': {}, 'code_references': {}, 'data_image_words': {}}
     for overlay in OVERLAYS:
         found: set[int] = set()
-        for path in assemblies[overlay]:
-            text = path.read_text()
+        texts = [path.read_text() for path in assemblies[overlay]]
+        found |= entry_references(uncovered_code(overlay, texts, *codes[overlay]))
+        for text in texts:
             found |= code_references(text, names)
             found.update(data_owners.raw_base_references(text.splitlines()))
         words = data_words(images[overlay])
@@ -338,11 +371,14 @@ def referenced_addresses(root: Path, targets: Path) -> tuple[set[int], dict]:
     try:
         symbols = {name: (root / 'config/symbols' / name).read_text() for name in ('us.txt', 'game-us.txt')}
         assemblies = {overlay: disassembly_files(targets / overlay) for overlay in OVERLAYS}
+        debugger = rom_span.debugger_image(root)
+        codes = {'main': rom_span.main_code(root)[:2], 'game': rom_span.game_code(root)[:2],
+                 'debugger': (debugger[0], debugger[2])}
         images = {'main': data_boundaries.main_image(root, main_private_data.validated_rom(root))[0],
-                  'game': rom_span.game_data(root)[0], 'debugger': rom_span.debugger_image(root)[1]}
+                  'game': rom_span.game_data(root)[0], 'debugger': debugger[1]}
     except OSError as error:
         raise Refused(f'a reference input is missing: {error.filename}') from error
-    return scan_references(symbols, assemblies, images)
+    return scan_references(symbols, assemblies, images, codes)
 
 
 def probe_words(section: bytes, count: int) -> list[int]:
@@ -612,6 +648,7 @@ def prepare(units: list[dict], config: list[dict], *, output: Path, root: Path) 
         unit['base_sha256'] = hashlib.sha256(candidate).hexdigest()
         unit['candidate_origin'] = 'object_padding'
         unit['padding_proof'] = proof
+        unit['source_inputs'] = {before['source']: hashlib.sha256((root / before['source']).read_bytes()).hexdigest()}
         items[unit['key']]['base_path'] = unit['base_path']
     return {**scanned, 'seconds': round(time.perf_counter() - started, 1)}
 
@@ -657,10 +694,23 @@ def check_recorded(spec: dict, item: dict) -> None:
         raise ValueError('object padding must be proved, labelled and cannot be fully linked')
 
 
-def verify_recorded(spec: dict, item: dict, root: Path, output: Path) -> None:
-    """Re-check a recorded padding credit from the files on disk (report validation)."""
+def verify_recorded(spec: dict, item: dict, root: Path, output: Path, placed: dict[int, dict]) -> None:
+    """Re-check a recorded padding credit from the files on disk (report validation).
+
+    `placed` maps the end of every placed GAME range of this report to its record.
+    """
     check_recorded(spec, item)
     proof = spec['padding_proof']
+    owner = placed.get(spec['start'], {})
+    if (owner.get('kind') != 'external_payload' or not owner.get('complete')
+            or owner.get('source') != proof['owner_source'] or owner.get('size') != proof['piece_size']
+            or owner.get('input_selector') != proof['owner_input_selector']
+            or not owner.get('section', '').startswith(proof['section']) or spec['end'] % ALIGNMENT):
+        raise ValueError('object padding proof does not belong to the piece placed before the range')
+    source = root / proof['owner_source']
+    if (set(spec.get('source_inputs', {})) != {proof['owner_source']} or source.with_suffix('.s').exists()
+            or hashlib.sha256(source.read_bytes()).hexdigest() != spec['source_inputs'][proof['owner_source']]):
+        raise ValueError('object padding proof names a changed source')
     size = spec['end'] - spec['start']
     candidate = (output / spec['base_path']).read_bytes()
     parsed = sections(candidate, 1)
