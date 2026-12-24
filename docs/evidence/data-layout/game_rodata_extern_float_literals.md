@@ -299,3 +299,8 @@ floats (`0x80096640`-`0x80096684` and `0x800966B4`) are literals of seven functi
 was; `func_150142EC` needed its two reads of `arg0->unk_20` written directly instead of through a local copy
 (with the copy, the literal form moves two products behind a call). The object's `.rodata` is then one piece
 equal to the ROM and the unit has a whole placement again ([record](game_40490_float_constants.md)).
+
+`game_1EF500`, a split-layout unit, was converted in part on 2026-12-24: 13 of its 14 extern floats
+(`0x800AAA34`, `0x800AAA3C`-`0x800AAA60`, `0x800AAA80` and `0x800AAA84`) are literals of five functions without
+a change to any function's code. `0x800AAA30` (0.1) stays an extern read of `func_151C2050`, where the literal
+grows the frame by 8 bytes ([record](game_1ef500_float_constants.md)).

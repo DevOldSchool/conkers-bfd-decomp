@@ -49,7 +49,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
             if (playerScene == 0x24 || playerScene == 0x13) {
                 intensity = 255.0f - arg4 * D_800AAA30;
                 if (intensity > 16.0f) {
-                    direction = func_1000B060(arg2->x, arg2->z, (u32)(player->angle * D_800AAA34));
+                    direction = func_1000B060(arg2->x, arg2->z, (u32)(player->angle * 40.743664f));
                     func_1000E7A0(8, (func_1510F8CC(arg3) + 1) | ((s32)intensity << 8) | (direction << 16));
                 }
             }
@@ -542,7 +542,7 @@ void func_151C2F48(Game1EF500EmitterOwner *arg0) {
     func_15102920(func_150ADA68() * 30.0f + 8.0f, 0xFF, &state->vector6C, &state->position30,
                  (func_150ADA20() % 46U) + 0x19, 1, 1, state->field88,
                  arg0->fieldC, arg0->field1);
-    if (func_150ADA68() < D_800AAA3C * D_800DCA24) {
+    if (func_150ADA68() < 0.25300002f * D_800DCA24) {
         light.flags = 3;
         light.updateCallback = -1;
         light.timer = (func_150ADA20() % 7U) + 4;
@@ -559,7 +559,7 @@ void func_151C2F48(Game1EF500EmitterOwner *arg0) {
             descriptor.field4 = 4 >> D_800DCA20;
             descriptor.position8 = state->position30;
             descriptor.field14 = 8.25f;
-            descriptor.field18 = D_800AAA40;
+            descriptor.field18 = 5.8599997f;
             descriptor.field1C = 0.0f;
             descriptor.field20 = 0.0f;
             descriptor.field24 = 7.0f;
@@ -650,10 +650,10 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 arg2) {
     descriptor.field0 = 5;
     descriptor.field4 = 7;
     descriptor.position8 = *arg0;
-    descriptor.field14 = D_800AAA44;
-    descriptor.field18 = D_800AAA48;
-    descriptor.field1C = D_800AAA4C;
-    descriptor.field20 = D_800AAA50;
+    descriptor.field14 = 3.07f;
+    descriptor.field18 = 6.2f;
+    descriptor.field1C = -0.96900004f;
+    descriptor.field20 = 0.71800005f;
     descriptor.field24 = 15.0f;
     descriptor.field28 = 30.0f;
     descriptor.field2C = 0;
@@ -756,10 +756,10 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 arg2) {
     descriptor.field0 = 8;
     descriptor.field4 = 6;
     descriptor.position8 = *arg0;
-    descriptor.field14 = D_800AAA54;
-    descriptor.field18 = D_800AAA58;
-    descriptor.field1C = D_800AAA5C;
-    descriptor.field20 = D_800AAA60;
+    descriptor.field14 = 2.6f;
+    descriptor.field18 = 2.1699998f;
+    descriptor.field1C = -0.96900004f;
+    descriptor.field20 = 0.71800005f;
     descriptor.field24 = 10.0f;
     descriptor.field28 = 8.0f;
     descriptor.field2C = 0;
@@ -1190,8 +1190,8 @@ void func_151C4644(Game1EF500TimedOwner *arg0) {
         values[1] = emitter->field20;
         values[2] = func_150ADA68() * emitter->spread;
         values[3] = func_150ADA68() * emitter->spread;
-        values[4] = func_150ADA68() * D_800AAA80;
-        values[5] = func_150ADA68() * D_800AAA84;
+        values[4] = func_150ADA68() * 6.2831855f;
+        values[5] = func_150ADA68() * 6.2831855f;
         values[6] = emitter->field28;
         values[7] = emitter->field28;
         values[8] = 0.0f;
