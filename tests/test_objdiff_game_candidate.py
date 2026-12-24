@@ -957,5 +957,71 @@ class SplitSectionTests(unittest.TestCase):
         self.assertEqual(game.canonicalize(raw, game.Layout.placed({'.text': TEXT_BASE}, {}))[0], raw)
 
 
+class OwnTableOperandTests(unittest.TestCase):
+    """A code operand against the unit's own source-named table, with an offset below the table.
+
+    game_83300 reads ``D_80099420[id - 20]``: the object relocates ``lui``/``lhu`` against
+    D_80099420 with the in-place addend -0x28, and the address the code builds is the last word
+    of another unit's switch table. The copy leaves such an operand exactly as the object has
+    it, whatever the symbol file declares about the other table. Nothing here proves the address:
+    the report's function comparison requires only a relocation of the same type at that place
+    and compares neither its symbol nor its addend, so only the integrated build's code image,
+    compared with the ROM, proves it.
+    """
+    BASES = {'.text': TEXT_BASE, '.rodata.test_0': RODATA_BASE, '.rodata.test_8': RODATA_BASE + 8}
+    EXTENTS = {'.rodata.test_0': 8, '.rodata.test_8': 4}
+    LHU_T8 = 37 << 26 | 24 << 21 | 24 << 16 | 0xFFD8  # lhu t8, -0x28(t8)
+
+    def setUp(self):
+        text = [0x3C180000, self.LHU_T8, LUI_AT, lwc1(8), NOP, NOP]  # lui t8, 0; ...; the unit's own float
+        symbols = [('', 0, 0, 3, '.text'), ('', 0, 0, 3, '.rodata'),
+                   ('__game_rodata_test_0_base', 0, 0, 0x10, ''), ('__game_rodata_test_8_base', 0, 0, 0x10, ''),
+                   ('D_800A0100', 0, 8, 0x11, '.rodata.test_0')]
+        relocations = {'.text': [(0, 5, 5), (4, 6, 5), (8, 5, 4), (12, 6, 4)]}
+        self.raw = elf([('.text', struct.pack('>6I', *text), 6), ('.rodata', b'', 2),
+                        ('.rodata.test_0', struct.pack('>4H', 533, 270, 264, 585), 2),
+                        ('.rodata.test_8', struct.pack('>f', 1.5), 2)], symbols, relocations)
+        self.image = (bytes(RODATA_BASE - IMAGE_BASE) + struct.pack('>4H', 533, 270, 264, 585)
+                      + struct.pack('>f', 1.5) + bytes(16))
+        self.layout = game.Layout.placed(self.BASES, self.EXTENTS)
+
+    def test_the_operand_is_left_as_the_object_has_it(self):
+        result, proof = game.canonicalize(self.raw, self.layout)
+        self.assertEqual([(s['section'], s['kind'], s['name']) for s in proof['symbols']],
+                         [('.rodata.test_8', 'float', 'D_800A0108')])
+        before, after = common.Elf(self.raw), common.Elf(result)
+        text = before.names.index('.text')
+        self.assertEqual(after.payload(text), before.payload(text))
+        for site, kind in ((0, 5), (4, 6)):
+            self.assertEqual(after.relocations[(text, site)][0], kind)
+            name, value, size, _, _, section = after.symbols[after.relocations[(text, site)][1]]
+            self.assertEqual((name, value, size, after.names[section]), ('D_800A0100', 0, 8, '.rodata.test_0'))
+        self.assertEqual(after.word(text, 4) & 0xFFFF, 0xFFD8)
+        game.verify(self.raw, result, self.layout, self.image, IMAGE_BASE)
+
+    def test_a_declared_size_of_the_table_the_address_lies_in_changes_nothing(self):
+        # The other unit's switch table, 0x3C bytes, whose last word is at D_800A0100 - 0x28.
+        declared = {'jtbl_800A00A0': (0x800A00A0, 0x3C)}
+        self.assertEqual(0x800A0100 - 0x28, 0x800A00A0 + 0x3C - 4)
+        sized = game.Layout.placed(self.BASES, self.EXTENTS, declared_extents=declared)
+        self.assertEqual(game.canonicalize(self.raw, sized)[0], game.canonicalize(self.raw, self.layout)[0])
+        game.verify(self.raw, game.canonicalize(self.raw, sized)[0], sized, self.image, IMAGE_BASE)
+
+    def test_a_copy_that_changes_the_operand_is_refused(self):
+        result, _ = game.canonicalize(self.raw, self.layout)
+        obj = common.Elf(result)
+        text = obj.names.index('.text')
+        moved = bytearray(result)  # lhu t8, -0x24(t8): another address than the object states
+        struct.pack_into('>I', moved, obj.headers[text][4] + 4, self.LHU_T8 + 4)
+        with self.assertRaisesRegex(common.AnnotationError, 'unapproved section/header byte change'):
+            game.verify(self.raw, bytes(moved), self.layout, self.image, IMAGE_BASE)
+        renamed = bytearray(result)  # the same instruction against the unit's float instead of its table
+        relocations = next(h for h in obj.headers if h[1] == 9 and h[7] == text)
+        added = next(i for i, symbol in enumerate(obj.symbols) if symbol[0] == 'D_800A0108')
+        struct.pack_into('>I', renamed, relocations[4] + 8 + 4, added << 8 | 6)
+        with self.assertRaisesRegex(common.AnnotationError, 'unrelated relocation changed'):
+            game.verify(self.raw, bytes(renamed), self.layout, self.image, IMAGE_BASE)
+
+
 if __name__ == '__main__':
     unittest.main()
