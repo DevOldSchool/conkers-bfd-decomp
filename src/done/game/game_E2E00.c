@@ -33,6 +33,22 @@ f32 func_150ADA68(void);
 void func_150B5A3C(void *, u8, s32);
 void func_150B60E0(struct127 *, f32 *);
 
+/* A point in a joint's space that func_150B60E0 passes to func_15143134. */
+const Vec3f D_8009FC30 = { 0.0f, -205.0f, 0.0f };
+/* One value for each spawn kind of func_150B648C of game_E3900, in six tables: the position (not read for kind
+ * 0, which that function builds in code), three factors, and two integers. The reader does not bound the kind;
+ * three rows each are what fits up to the next table. No function of this unit reads them; they are defined
+ * here because they stand between D_8009FC30 and this unit's literals, off a 16-byte address.
+ * Evidence: docs/evidence/data-layout/game_rodata_tables.md
+ */
+const Vec3f D_8009FC3C[3] = { { 0.0f, 0.0f, 0.0f }, { 2325.0f, 2915.0f, 904.0f }, { -1815.0f, 1412.0f, -3192.0f } };
+const f32 D_8009FC60[3] = { -3.71f, -1.302f, -1.302f };
+const f32 D_8009FC6C[3] = { 1.84f, 1.5430001f, 1.5430001f };
+const f32 D_8009FC78[3] = { 47.0f, 130.0f, 130.0f };
+const s16 D_8009FC84[3] = { 30, 70, 70 };
+/* The reader passes the low half of the word. */
+const s32 D_8009FC8C[3] = { 20, 50, 50 };
+
 void func_150B5950(GameE2E00Owner5950 *arg0) {
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x34 that no instruction touches; without this local the frame is 0x30 not 0x38 (score 61); an unused or once-used roll also scores 0
     f32 roll;

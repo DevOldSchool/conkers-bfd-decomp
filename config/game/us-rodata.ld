@@ -970,8 +970,8 @@ SECTIONS
     .game_rodata_df260 0x8009F8D0 (INFO) : SUBALIGN(4) { *game_DF260.o(.rodata) }
     .game_rodata_df930 0x8009F900 (INFO) : SUBALIGN(4) { *game_DF930.o(.rodata) }
     .game_rodata_e2880 0x8009FC20 (INFO) : SUBALIGN(4) { *game_E2880.o(.rodata) }
-    /* Literals: docs/evidence/data-layout/game_rodata_extern_float_literals.md. */
-    .game_rodata_e2e00 0x8009FC98 (INFO) : SUBALIGN(4) { *game_E2E00.o(.rodata) }
+    /* Tables and literals: docs/evidence/data-layout/game_rodata_tables.md. */
+    .game_rodata_e2e00 0x8009FC30 (INFO) : SUBALIGN(4) { *game_E2E00.o(.rodata) }
     .game_rodata_e7380 0x8009FE10 (INFO) : SUBALIGN(4) { *game_E7380.o(.rodata) }
     .game_rodata_e7de0 0x8009FE60 (INFO) : SUBALIGN(4) { *game_E7DE0.o(.rodata) }
     .game_rodata_e8090 0x8009FE70 (INFO) : SUBALIGN(4) { *game_E8090.o(.rodata) }
@@ -1233,7 +1233,6 @@ SECTIONS
     /* Data-only file, original file unknown: two callback tables of the fire on a character effect. docs/evidence/data-layout/game_data_files.md. */
     .game_rodata_data_8008D680_data 0x8008D680 (INFO) : SUBALIGN(4) { *game_data_8008D680.o(.data) }
     /* Data-only file, original file unknown: a joint point and six tables by spawn kind. docs/evidence/data-layout/game_data_files.md. */
-    .game_rodata_data_8009FC30 0x8009FC30 (INFO) : SUBALIGN(4) { *game_data_8009FC30.o(.rodata) }
     /* Data-only file, original file unknown: model ids and scales of the bee cavern bursts. docs/evidence/data-layout/game_data_files.md. */
     .game_rodata_data_800A0010 0x800A0010 (INFO) : SUBALIGN(4) { *game_data_800A0010.o(.rodata) }
     /* Data-only file, original file unknown: the tables of the six-beam light effect. docs/evidence/data-layout/game_data_files.md. */
@@ -2147,7 +2146,7 @@ __game_rodata_dae50_payload_size = 0x4;
 ASSERT(SIZEOF(.game_rodata_df260) == 0x10, "game_DF260 .rodata extent changed")
 ASSERT(SIZEOF(.game_rodata_df930) == 0x18, "game_DF930 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e2880) == 0x10, "game_E2880 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_e2e00) == 0x24, "game_E2E00 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_e2e00) == 0x8C, "game_E2E00 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e7380) == 0x20, "game_E7380 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e7de0) == 0x8, "game_E7DE0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e8090) == 0xC, "game_E8090 literal extent changed")
@@ -2332,7 +2331,6 @@ ASSERT(SIZEOF(.game_rodata_data_800A6060) == 0x10, "game_data_800A6060 table ext
 ASSERT(SIZEOF(.game_rodata_data_800A7230) == 0x10, "game_data_800A7230 table extent changed")
 ASSERT(SIZEOF(.game_rodata_data_8008D680_data) == 0x10, "game_data_8008D680 .data extent changed")
 __game_rodata_data_8008D680_data_payload_size = 0xC;
-ASSERT(SIZEOF(.game_rodata_data_8009FC30) == 0x68, "game_data_8009FC30 table extent changed")
 ASSERT(SIZEOF(.game_rodata_data_800A0010) == 0x58, "game_data_800A0010 table extent changed")
 ASSERT(SIZEOF(.game_rodata_data_800A08F0) == 0xA0, "game_data_800A08F0 table extent changed")
 ASSERT(SIZEOF(.game_rodata_data_800A1C00) == 0x60, "game_data_800A1C00 table extent changed")

@@ -146,7 +146,6 @@ relocation.
 | `game_data_800A6060.c` | `0x800A6060`-`0x800A606C` (placed to `0x800A6070`) | 12 | `game_1844C0`, `game_CA630` | three effect kinds |
 | `game_data_800A7230.c` | `0x800A7230`-`0x800A7240` | 16 | `game_1A8060`, `game_AEB40` | two morph vertex sets |
 | `game_data_8008D680.c` | `.data 0x8008D680`-`0x8008D68C` (placed to `0x8008D690`) | 12 | `game_1BC650`, `game_1BDA00` | two callback tables of one and two entries |
-| `game_data_8009FC30.c` | `0x8009FC30`-`0x8009FC98` | 104 | `game_E2E00`, `game_E3900` | a joint point and six tables of three values by spawn kind |
 | `game_data_800A0010.c` | `0x800A0010`-`0x800A0068` | 88 | `effects/sfx_w1_bee_cavern` | ten and one model ids with their scales |
 | `game_data_800A08F0.c` | `0x800A08F0`-`0x800A0990` | 160 | `game_FF0E0`, `game_40490`, `game_CA630` | six beam ends, six light colours, six colours without a reader, three placements |
 | `game_data_800A1C00.c` | `0x800A1C00`-`0x800A1C60` | 96 | `game_3F1F0`, `game_126BD0` | an 8 by 8 table of object ids, four selector pairs, two beam ends |
@@ -910,24 +909,23 @@ boundary of the one-end ruling, and the point records of
 `game_1BDA00`; `game_1BD880`, `game_1BD8B0` and `game_1BD940` link between
 the two readers and refer to nothing here.
 
-`game_data_8009FC30.c`: `func_150B60E0` of `game_E2E00` passes the point at
-`0x8009FC30` to `func_15143134`, which transforms three floats.
+`game_data_8009FC30.c` is no longer in this list. `func_150B60E0` of
+`game_E2E00` passes the point at `0x8009FC30` to `func_15143134`, and
 `func_150B648C` of `game_E3900` reads the six tables after it with its spawn
-kind: a 12-byte position (taken only for a kind other than 0), three `f32`,
-one `s16` and the low half of one `s32`, which it passes as an `s16`. The
-kind is a byte of a level record, and the code branches on 0, 1 and anything
-else; three rows are the space from each table to the next. The name
-`D_8009FC8E` for the low halves is gone, and the reader names the words.
-The tables stand in front of `game_E2E00`'s nine literals
-(`0x8009FC98`-`0x8009FCBC`), which run on into the placed literals of
-`game_E35C0` and `game_E3900` with no 16-byte start, up to `0x8009FCE8`. Tables
-of `game_E3900` in front of literals of `game_E2E00` can stand in one object
-only if both units' code was in it, so the three units are parts of one
-original object. `game_E2E00`'s literals are still read through `extern`s
-and have no placement, so there is no placed data for the tables to join;
-once those literals are placed, the alignment test gives the tables to that
-unit's object (the literal at `0x8009FC98` does not start on a 16-byte
-address).
+kind (a 12-byte position, three `f32`, one `s16` and the low half of one
+`s32`, which it passes as an `s16`). The kind is a byte of a level record and
+the code branches on 0, 1 and anything else; three rows are the space from
+each table to the next. Since `game_E2E00`'s nine literals at
+`0x8009FC98`-`0x8009FCBC` are literals of its functions and placed, the
+alignment test of [GAME constant tables](game_rodata_tables.md) gives the
+tables to that unit's object: the point starts on a 16-byte address and is
+read by `game_E2E00`, none of the six tables after it starts on one, and the
+literal `0x8009FC98` directly after them, which `func_150B5950` loads, does
+not either. `game_E2E00` defines the seven objects in front of its literals,
+and its `.rodata` is one placement, `0x8009FC30`-`0x8009FCBC`. The literals
+run on into the placed literals of `game_E35C0` and `game_E3900` with no
+16-byte start, up to `0x8009FCE8`, so the three units are parts of one
+original object; their boundaries are not changed.
 
 `game_data_800A0010.c`: `func_150BE494` of `effects/sfx_w1_bee_cavern` passes
 `D_800A0010` and `D_800A0038` with a count of 10 to `func_1515080C`, and
