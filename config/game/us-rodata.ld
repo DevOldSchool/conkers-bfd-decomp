@@ -1719,7 +1719,7 @@ ASSERT(SIZEOF(.game_rodata_blood_5e0) == 0x204, "effects/blood first table exten
 ASSERT(SIZEOF(.game_rodata_blood_7e4) == 0x5C, "effects/blood second table extent changed")
 ASSERT(SIZEOF(.game_rodata_blood_840) == 0xA0, "effects/blood func_15134CEC to func_15136F50 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_blood_8e0) == 0x1CC, "effects/blood func_15137610 table extent changed")
-ASSERT(SIZEOF(.game_rodata_blood_aac) == 0x58, "effects/blood func_1513783C to func_15138424 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_blood_aac) == 0x58, "effects/blood func_1513783C to func_151389A8 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_blood_b04) == 0x50, "effects/blood func_15138C80 table extent changed")
 ASSERT(SIZEOF(.game_rodata_blood_b54) == 0xF4, "effects/blood func_15138E98 to func_1513B0F8 literal extent changed")
 

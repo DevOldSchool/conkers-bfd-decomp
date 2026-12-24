@@ -269,9 +269,10 @@ are literals of its first function, `func_1515AF90`; the placement now starts at
 Order check: only the unit's code reads them, each word has one reading function, every function's words are
 contiguous, and the functions stand in code order between the literals and switch tables the unit already owned
 (`func_15134CEC`, `func_15135670`, then the owned words of `func_151356D4`, `func_15135DD0` and `func_15136404`;
-`func_15136A50` before the owned words of `func_15136F50`; `func_1513783C`, `func_15137E10`, `func_15137F30`,
-`func_151382E0` and `func_15138424` between the two switch tables; the last two words of `func_15138E98` after
-its owned ones; the last six of `func_15139D74` after its owned ones). Equal words inside one function
+`func_15136A50`, `func_15136AE4` and `func_15136C3C` before the owned words of `func_15136F50`; `func_1513783C`,
+`func_15137E10`, `func_15137F30`, `func_151382E0`, `func_15138424` and `func_151389A8` between the two switch
+tables; the two words of `func_15139578` after the owned ones of `func_15138E98`; the six of `func_1513A24C`
+after the owned ones of `func_15139D74`). Equal words inside one function
 (`0.001f` twice in `func_1513783C`; in `func_15138424` `0.001f` in three statements and `24496.0f` and
 `-12248.0f` in two)
 are separate uses and the compiler emits each. Every use took the shortest literal that gives the ROM word and
@@ -290,7 +291,8 @@ literal changes the float register numbering). The object's `.rodata` is then on
 unit has a whole placement again ([record](game_f5d80_float_constants.md)).
 
 `game_1483E0`, a split-layout unit with two switch tables, was converted on 2026-12-24: its 20 extern floats and
-one extern double (22 words at `0x800A3188`, `0x800A31BC`, `0x800A31D0`-`0x800A31F4` and `0x800A3208`-`0x800A3214`)
+one extern double (22 words at `0x800A3188`-`0x800A3194`, `0x800A31BC`-`0x800A31C8`, `0x800A31D0`-`0x800A31F4` and
+`0x800A3208`-`0x800A3214`)
 are literals of nine functions without a change to any function's code; `0x800A3208` is the double `0.01` of
 `func_1511D9E4`. The object's `.rodata` is then one piece equal to the ROM and the unit has a whole placement
 again ([record](game_1483e0_jump_table.md)).

@@ -36,7 +36,14 @@ Thirteen are literals now, the shortest that give the ROM words, with no change 
 fourteenth is `0x800AAA30` (`0.1f`): with `intensity = 255.0f - arg4 * 0.1f;` the frame of `func_151C2050` is
 88 bytes instead of 80 and every stack offset is 8 higher (18 code words), with no other instruction change;
 `40.743664f` in the same function has no such effect. Forms measured with the same 18 words:
-`255.0f - 0.1f * arg4`, and the product and the difference as two statements; `arg4 *= 0.1f` first gives 36.
+`255.0f - 0.1f * arg4`, `(f32)0.1`, a compound `-=`, the assignment inside the `if`, and the product and the
+difference as two statements; `arg4 *= 0.1f` first gives 36, a local for the product 20, `/ 10.0f` 42 (the ROM
+multiplies, `mul.s` at `0x151C2188`). With the literal the compiler keeps the value in a temporary below the
+locals, so the home of `intensity` is unused weight in the frame. Two forms without the local do give the ROM's
+code, and with them the object's `.rodata` would be one piece equal to the ROM at `0x800AA9D0`-`0x800AAA88`: the
+expression `255.0f - arg4 * 0.1f` written in both of its uses (the comparison and the shifted cast), with either
+one scene local for both branches or the two scene locals declared next to each other. Both write the
+expression twice and change other declarations to make the frame fit, so they are recorded and not used.
 So that statement keeps its extern read (`D_800AAA30`), and the unit keeps a split layout with two ranges:
 `.rodata.1ef500_0` (the 0x60 bytes of local tables at `0x800AA9D0`) and `.rodata.1ef500_60` (0x54 bytes of
 literals at `0x800AAA34`), with the one open word between them. The object's `.rodata` is 0xC0 bytes, 0xB4 of
