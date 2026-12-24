@@ -11,18 +11,24 @@ void func_15143134(const f32 *, f32 *, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 
+/* The two attachment points of func_151AF5C0, for arg3 2 and 1.
+ * Extent: docs/evidence/data-layout/game_rodata_tables.md
+ */
+static const f32 D_800AA0F0[3] = { -19.0f, 0.0f, 25.0f };
+static const f32 D_800AA0FC[3] = { 19.0f, 0.0f, 25.0f };
+
 s32 func_151AF5C0(f32 *arg0, void *arg1, s32 arg2, u8 arg3) {
     f32 position[3];
-    f32 *var_a0;
+    const f32 *var_a0;
     s32 var_a2;
 
     if ((arg3 != 1) && (arg3 != 2)) {
         return 0;
     }
     if (arg3 == 1) {
-        var_a0 = &D_800AA0FC;
+        var_a0 = D_800AA0FC;
     } else {
-        var_a0 = &D_800AA0F0;
+        var_a0 = D_800AA0F0;
     }
     if (arg3 == 1) {
         var_a2 = *(s32 *)((u8 *)arg1 + 0x1D4) + 0x800;
@@ -139,7 +145,7 @@ void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
     packet.color[1] = 0xFF;
     packet.color[2] = 0xFF;
     packet.color[3] = 0xFF;
-    packet.size0 = packet.size1 = ((func_150ADA68() * 21.0f) + 91.0f) * D_800AA108;
+    packet.size0 = packet.size1 = ((func_150ADA68() * 21.0f) + 91.0f) * 0.001f;
     packet.flags = 0x401C0001;
     packet.scale[0] = 1.0f;
     packet.scale[1] = 1.0f;
@@ -153,7 +159,7 @@ void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
     packet.field44 = (func_150ADA20() % 41U) + 0x50;
     packet.field45 = 0xFF;
     tail.duration = packet.duration - (func_150ADA20() % 6U) - 8;
-    tail.scale = ((func_150ADA68() * 40.0f) + 51.0f) * packet.size0 * D_800AA10C;
+    tail.scale = ((func_150ADA68() * 40.0f) + 51.0f) * packet.size0 * 0.001f;
     packet.field46 = 0;
     packet.field47 = 6;
     {
@@ -264,7 +270,7 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.size0 = size;
     sp24 = func_150ADA20();
     fraction = func_150ADA68();
-    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x14), ((fraction * D_800AA110) + 500.0f) * D_800AA114, &packet.direction);
+    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x14), ((fraction * 301.0f) + 500.0f) * 0.01f, &packet.direction);
     packet.flags58 = 0xE05;
     packet.field54 = 0.0f;
     if (func_150ADA20() & 1) {
@@ -278,8 +284,8 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field1E = 0xF;
     packet.field20 = 0x11;
     packet.field22 = 0x19;
-    packet.field24 = D_800AA118;
-    sp2C = D_800AA11C;
+    packet.field24 = 1.04f;
+    sp2C = 0.94900006f;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
         func_10022EC0((u8 *)temp_v0 + 0xA8, &sp2C, 4U);

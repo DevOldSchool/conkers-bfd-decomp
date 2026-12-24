@@ -6516,6 +6516,16 @@
         }
       },
       {
+        "address": "0x800AA0F0",
+        "section": ".rodata",
+        "owner": {
+          "sources": [
+            "src/game/game_1DCA70.c",
+            "src/done/game/game_1DCA70.c"
+          ]
+        }
+      },
+      {
         "address": "0x800AA2F0",
         "section": ".rodata",
         "owner": {

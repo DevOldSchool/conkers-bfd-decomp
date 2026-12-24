@@ -188,3 +188,9 @@ split layout ([record](game_121a20_float_constants.md)).
 `0x800AA848`-`0x800AA864` became literals of `func_151BC794`, `func_151BD2F8`, `func_151BD43C` and `func_151BD750`
 on 2026-12-24, and its whole placement grew from `0x800AA868`-`0x800AA89C` to `0x800AA848`-`0x800AA89C`
 ([record](game_1e9a30_float_constants.md)). `func_151BD750` needed its counter read written in the expression.
+
+`game_1DCA70` was not in this list either: it takes the address of two of its symbols. On 2026-12-24 its six extern
+floats `0x800AA108`-`0x800AA11C` became literals of `func_151AF6D4` and `func_151AFC08` without a change to either
+function's code, together with the definition of its two tables in front of them
+([tables](game_rodata_tables.md#tables)); the two equal words `0x800AA108` and `0x800AA10C` (`0.001f`) are two
+uses in one function and the compiler emits both.
