@@ -2007,7 +2007,7 @@ extern f32 D_800A190C;
 extern f32 D_800A1910;
 extern f32 D_800A1914;
 extern f32 D_800A1918;
-extern f32 D_800A1920;
+extern const f32 D_800A1920[3];
 extern const Vec3f D_800A1950;
 extern const Vec3f D_800A195C;
 extern s32 D_800A19E0;

@@ -20,6 +20,8 @@ void func_151C329C(Game11F780Work *, u8, s32);
 
 void func_15143134(const f32 *, f32 *, s32);
 
+const f32 D_800A1920[3] = { 0.0f, -45.0f, 0.0f };
+
 s32 func_150F22D0(Game11F780Work *arg0, void *arg1, u8 arg2) {
     s32 var_v0;
 
@@ -45,7 +47,7 @@ s32 func_150F22D0(Game11F780Work *arg0, void *arg1, u8 arg2) {
     default:
         return 0;
     }
-    func_15143134(&D_800A1920, (f32 *)arg0,
+    func_15143134(D_800A1920, (f32 *)arg0,
                   ((Game11F780State *)arg1)->field_1D4 + (var_v0 << 6));
     return 1;
 }
