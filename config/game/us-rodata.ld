@@ -162,8 +162,8 @@ SECTIONS
     .game_rodata_1b8b60 0x800A7400 (INFO) : SUBALIGN(4) { *game_1B8B60.o(.rodata) }
     /* Debris burst literals: docs/evidence/data-layout/game_e4ff0_float_constants.md. */
     .game_rodata_e4ff0 0x8009FD30 (INFO) : SUBALIGN(4) { *game_E4FF0.o(.rodata) }
-    /* Splash follow literal: docs/evidence/data-layout/game_e6a10_float_constant.md. */
-    .game_rodata_e6a10 0x8009FE00 (INFO) : SUBALIGN(4) { *game_E6A10.o(.rodata) }
+    /* Twelve literals of two functions: docs/evidence/data-layout/game_e6a10_float_constant.md. */
+    .game_rodata_e6a10 0x8009FDD4 (INFO) : SUBALIGN(4) { *game_E6A10.o(.rodata) }
     /* ROM-verified constant: docs/evidence/data-layout/game_20a290_float_constant.md. */
     .game_rodata_20a290 0x800AB550 (INFO) : SUBALIGN(4)
     {
@@ -1659,8 +1659,8 @@ ASSERT(SIZEOF(.game_rodata_1ff760) == 0x90, "game_1FF760 table and literal exten
 ASSERT(SIZEOF(.game_rodata_188440) == 0x34, "game_188440 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1b8b60) == 0x10, "game_1B8B60 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_e4ff0) == 0x74, "game_E4FF0 table and literal extent changed")
-ASSERT(SIZEOF(.game_rodata_e6a10) == 0x10, "game_E6A10 func_150B963C literal extent changed")
-__game_rodata_e6a10_payload_size = 0x4;
+ASSERT(SIZEOF(.game_rodata_e6a10) == 0x30, "game_E6A10 literal extent changed")
+__game_rodata_e6a10_payload_size = 0x30;
 ASSERT(SIZEOF(.game_rodata_1cbe20) == 0x1C, "game_1CBE20 .rodata extent changed")
 
 ASSERT(SIZEOF(.game_rodata_f15d0) == 0xA4, "game_F15D0 table and literal extent changed")

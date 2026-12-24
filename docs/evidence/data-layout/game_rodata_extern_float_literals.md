@@ -213,3 +213,7 @@ is not a literal: `func_1501A220` does not keep the ROM's code with it in the th
 `game_79F10`, which was not in the list, was extended on 2026-12-24: the three words `0x80099330`-`0x8009933C` are
 literals of `func_1505210C`, its last function, and its placement runs `0x80099204`-`0x8009933C`
 ([record](game_79f10_float_constants.md)).
+
+`game_E6A10`, which was not a float-only unit and so stood in neither list, was converted on 2026-12-24: the eleven
+words at `0x8009FDD4`-`0x8009FE00` are literals of `func_150B9560` and `func_150B963C`, and the unit's placement grew
+from `0x8009FE00`-`0x8009FE04` to `0x8009FDD4`-`0x8009FE04` ([record](game_e6a10_float_constant.md)).
