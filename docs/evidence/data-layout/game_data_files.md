@@ -56,6 +56,8 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `D_8008ED80` | `Game1BA670Emitter[24]` | 0x540 | pointers enter it past its start |
 | `D_8008F728`, `D_8008F730`, `D_8008F734`, `D_8008F73C`, `D_8008F748`, `D_8008F74C` | `u8[7]`, `u8[1]`, `u8[6]`, `u8[10]`, `u8[2]`, `u8[1]` | 0x7, 0x1, 0x6, 0xA, 0x2, 0x1 | padding follows each |
 | `D_8009A42C` | `Game83300Rule[157]` | 0x274 | `D_80086AA0` points into it |
+| `D_80084230` | `const u8 *[51]` | 0xCC | no code names it by its own address; `game_58F80` indexes it from the word before it |
+| `D_80097B70` to `D_80097C70` (51 symbols) | `u8[3]` (38), `u8[5]` (10), `u8[7]` (2), `u8[11]` (1) | 0x3, 0x5, 0x7, 0xB | padding follows each |
 | `D_8009CDD0`, `D_8009CDD8`, `D_8009CDE0`, `D_8009CDE8`, `D_8009CDEC`, `D_8009D910` | `u8[7]`, `u8[6]`, `u8[6]`, `u8[2]`, `u8[3]`, `u8[5]` | 0x7, 0x6, 0x6, 0x2, 0x3, 0x5 | padding follows each |
 | `D_800A2248` | `u8[7]` | 0x7 | one padding byte follows |
 | `D_800A5E60`, `D_800A5E74`, `D_800A5E78`, `D_800A5E7C`, `D_800A5E80`, `D_800A5E88` to `D_800A5EBC` (14 symbols) | `u8[1]` each | 0x1 | three padding bytes follow each |
@@ -292,10 +294,17 @@ the last padding word of `game_5D2C0`'s `.data`, so a `jointTable` of N names
 entry N - 1 of the list at `0x80084230`; the reader's declaration is unchanged.
 No other code names either run.
 
-- `0x80084230`: 51 pointers. The count rests on the data: all 51 words point
-  into `0x80097B70`-`0x80097C70`, each at a different list, and the word after
-  them is zero; no code bounds the index, and the largest `jointTable` among
-  the models was not read from the assets.
+- `0x80084230`: 51 pointers. All 51 words point into
+  `0x80097B70`-`0x80097C70`, each at a different list, and the word after them
+  is zero. No code bounds the index; the models do. `jointTable` is byte
+  `0x29` of a model's defaults record in bank `0x11`
+  ([record](us_character_defaults.md)): over the 186 records the largest
+  value is 51 (one model) and 77 are not zero. Nine values occur in no model
+  (1, 4, 7, 8, 15, 17, 19, 29, 34), so nine pointers and their lists
+  (`D_80097BAC`, `D_80097B80`, `D_80097BA8`, `D_80097B8C`, `D_80097BC0`,
+  `D_80097BCC`, `D_80097BD8`, `D_80097BA4`, `D_80097C14`; 36 and 33 bytes) are
+  selected by nothing in the ROM. They are elements inside the indexed list
+  and stay defined with it.
 - `0x80097B70`: 51 lists, each defined through its `0xFF` byte: 38 of 3 bytes,
   10 of 5, two of 7 and one of 11.
   Each list starts where exactly one pointer names it, the 51 lists with their
@@ -303,21 +312,29 @@ No other code names either run.
   byte is 44, inside the reader's table. The bytes after a list's `0xFF` are
   taken as alignment; nothing reads them.
 - Owner: the lists start on the 16-byte address after `game_5D2C0`'s last
-  literal (`0x80097B68`) and a zero word, so they are not that object's tables
-  (the compiler writes tables before literals), and twelve zero bytes follow
+  literal (`0x80097B68`) and a zero word, so they are not the tables of the
+  object that holds those literals (the compiler writes tables before
+  literals), and twelve zero bytes follow
   them up to `game_61490`'s jump table at `0x80097C80`, so they are not that
   object's tables either (its table would follow them directly). The pointers
   start on the 16-byte address after `game_5D2C0`'s `.data`. The compiled
   file's sections, padded to 16 bytes by the assembler (`.rodata` `0x110`,
   `.data` `0xD0`), equal the ROM over their whole length, as the sections of an
-  object of its own would. Which source file that object was, and whether it
-  had code, is not known; no unit boundary is changed. The five vertices at
+  object of its own would. Which source file that object was is not known.
+  Fifteen functions of `game_5D2C0` follow the last one that reads a literal
+  (`0x15033440`-`0x15033FE0`); none reads `.rodata`, and three start on a
+  16-byte address with no padding before them (`0x15033440`, `0x15033E00`,
+  `0x15033F70`), so a second object beginning at one of them, with these
+  tables and this `.data`, can be neither shown nor excluded. The other
+  candidate is an object without code. No unit boundary is changed. The five vertices at
   `0x80084300`, which `game_32200` reads, follow the pointers and are not
   defined here.
+- The reader still names the list by the word before it
+  (`D_8008422C[jointTable]`, declared `extern u8 *D_8008422C[]`), so it does
+  not see the definition through a header. `D_80084230[jointTable - 1]` gives
+  the same code (the compiler folds the `- 1` into the relocation's addend).
 - Checked on the object alone: `.rodata` against the ROM, `.data` with its 51
-  relocations resolved against the ROM, and the trim tool. No link and no
-  report has run with this file, and no size lines were added for the
-  report's reference.
+  relocations resolved against the ROM, and the trim tool.
 
 `game_data_8009A220.c` and `game_data_8009A42C.c` are two parts of one run,
 `0x8009A210`-`0x8009B498`, between `game_A28B0`'s last literal (which ends at

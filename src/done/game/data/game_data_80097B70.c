@@ -9,9 +9,16 @@
  * bytes follow it up to the jump table of game_61490 (0x80097C80); the .data
  * starts on the 16-byte address after the .data of game_5D2C0 and a zero word
  * follows it up to the vertices at 0x80084300, which game_32200 reads. Both
- * runs are padded as an object of their own is, so they are neither the
- * tables of game_5D2C0 nor of game_61490; which file's object it is, and
- * whether it has code, is not known.
+ * runs are padded as an object of their own is, so they do not belong to the
+ * object that holds game_5D2C0's literals, nor to game_61490's.
+ * Candidates: the tail of game_5D2C0, if a second object starts at one of the
+ * three functions after func_150333A8 that begin on a 16-byte address
+ * (0x15033440, 0x15033E00, 0x15033F70; none of the fifteen functions there
+ * reads .rodata, so such a seam can be neither shown nor excluded), or an
+ * object without code. No unit is linked between game_5D2C0 and game_61490.
+ * Count: the largest jointTable among the 186 models of bank 0x11 is 51; nine
+ * values (1, 4, 7, 8, 15, 17, 19, 29, 34) occur in no model, so nine of the
+ * lists are selected by no model in the ROM.
  * Read by: game_58F80 (func_1502DB84 takes D_8008422C[jointTable] for a
  * model whose jointTable is not 0; D_8008422C is the word before the
  * pointer list, so a jointTable of N names entry N - 1 here).

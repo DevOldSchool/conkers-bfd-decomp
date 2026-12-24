@@ -1155,7 +1155,8 @@ are zero. The 51 pointers at `0x80084230` (counted as 50 here before) that
 `0x80097B70`-`0x80097C74`, between this unit's last `.rodata` word (`0x80097B68`,
 its literal since 2026-12-24) and `game_61490`'s first (`0x80097C80`). Both the
 lists and the pointers are padded to 16-byte addresses in front and behind, so
-they are the tables of neither object, and they have the data-only file
+they belong neither to the object that holds this unit's literals nor to
+`game_61490`'s, and they have the data-only file
 `game_data_80097B70.c` ([GAME data files](game_data_files.md)); the extent of
 this unit ends at `0x80084230`.
 
