@@ -292,7 +292,7 @@ one: the static code already excludes every direct reader a trace could show.
 * bank0C child 7, "C loads children 2, 3, 4, 5, 6, 8, 9 and 10 by literal number, never
   7": two loader call sites were open when that was written. Both are closed now. The
   call at `0x1513B63C` builds a path of depth 2 and its callers pass bank 9; the load at
-  `src/done/game/game_83300.c:3602` uses bank 2 or bank 10. The statement is now checked
+  `src/done/game/game_83300.c:3571` uses bank 2 or bank 10. The statement is now checked
   for all 61 path-loader call sites.
 * flat 2687, "bytes 0-1391 fit the chain exactly" in the follow-up: they fit the sizes of
   a five-level chain, but only bytes 0 to 1023 are a picture (the recoloured copy named
@@ -309,3 +309,20 @@ accepted). It did not refute the change. Its fixes are a separate commit: the va
 accepts a width of exactly 16, the second-parser check now reads the stored bytes, a
 field given twice in the source is refused, the route table of model 165 has its own
 test, and several sentences say more exactly what was measured.
+
+### Validation (2026-12-24)
+
+At the code state of `d22b1dc1` (the commit before this section), in the pinned toolchain
+container, one job at a time. The checks ran before the branch was moved onto main
+`7b159f05`; the commit was `547f5a32` then, and the first commit `e9ad969b`. The move
+changed no file of the clip's builder, and the changed test files were run again after it.
+
+| Check | Result |
+| --- | --- |
+| `./conker build --all --assets` | pass: every family builder reproduced its bytes and the rebuilt ROM checks (`build/us/conker.us.z64: OK`); the animation-clip builder verified 268,232 bytes, all of its three objects |
+| animation tests (`test_animation*.py`), in the container | 75 pass |
+| the two changed test files on the host | 30 pass with the ROM; without ROM, `lib/ultralib` and build tree 19 pass and the 11 ROM tests skip |
+| evidence-path and read-watch tests | pass |
+| `./conker objdiff report` | not completed. One run, at the first commit, was stopped during preparation because free disk fell below the 4 GB limit of this machine; it was not repeated |
+| units that run had prepared | remainder units for flat (1,820 bytes) and bank0C (240) only, none for bank02; base and target objects of the three animation-clip units equal over all their bytes (`00D3CBA0` 52,624, `00E86CF8` 44,392, `00EEC120` 171,216) |
+| native report totals | open: Data matched is expected to rise by 736 against the report of `348c6271` (65,042,660), with nothing else moved; this is to be confirmed by a report of the combined branches |

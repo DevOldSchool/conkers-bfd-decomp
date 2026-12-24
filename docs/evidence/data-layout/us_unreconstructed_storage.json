@@ -112,7 +112,8 @@
       "bank0C-child7: the two loader call sites that were open are closed; the literal-children statement holds for all 61 path-loader call sites",
       "flat-blank 2687: bytes 0..1023 are a recoloured copy of credited flats 2684, 2685 and 2777; only the sizes of the lower levels fit a chain"
     ],
-    "status": "implemented; read by a second agent that was asked to refute it (not refuted, fixes committed); validation pending"
+    "status": "implemented; read by a second agent that was asked to refute it (not refuted, fixes committed); asset build and tests pass at d22b1dc1 (547f5a32 before the move onto main 7b159f05); native report totals open",
+    "validation": {"commit": "d22b1dc1", "commit_before_rebase": "547f5a32", "date": "2026-12-24", "asset_build": "pass", "animation_clip_bytes_verified": 268232, "tests": {"animation_container": 75, "changed_files_host_with_rom": 30, "changed_files_host_without_rom": {"run": 19, "skipped": 11}}, "objdiff_report": "not completed: one run at the first commit was stopped during preparation when free disk fell below 4 GB", "prepared_units_of_that_run": {"remainder_units": {"flat": 1820, "bank0C": 240}, "animation_clip_objects_base_equals_target": {"00D3CBA0": 52624, "00E86CF8": 44392, "00EEC120": 171216}}, "expected_data_matched_change": 736}
   },
   "followup_2026_12_23": {
     "base_commit": "5ab84c3b",
