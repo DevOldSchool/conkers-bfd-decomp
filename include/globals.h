@@ -1339,14 +1339,14 @@ extern const u16 D_800996A0[4][4];
 extern const u16 D_800996C0[4];
 extern const u16 D_800996C8[4];
 extern const u16 D_800996D0[3];
-extern u8 D_80099A30[];
-extern u8 D_80099A3C[12][10];
-extern u8 D_80099A3E;
-extern u8 D_80099A43;
-extern u8 D_80099AB4[];
-extern u8 D_80099ABC[];
-extern u8 D_80099AC4[];
-extern u8 D_80099AD1[];
+extern const u8 D_80099A30[9];
+extern const u8 D_80099A3C[12][10];
+extern const u8 D_80099A3E; /* D_80099A3C[0][2], named on its own (see src/done/game/game_981E0.c) */
+extern const u8 D_80099A43; /* D_80099A3C[0][7] */
+extern const u8 D_80099AB4[8];
+extern const u8 D_80099ABC[8];
+extern const u8 D_80099AC4[19];
+extern const u8 D_80099AD1[]; /* D_80099AC4[13] */
 extern const Vec3f D_80099B70;
 extern const Vec3f D_80099B7C;
 extern const Vec3f D_80099B88;

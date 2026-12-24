@@ -53,8 +53,9 @@ What this is not. The names are not objects of their own: nothing but the
 table's definition supplies their bytes. One object has more than one name
 here, and a source with one array would say `&D_800A3FD8[2]`. The form is a
 stand-in to replace if a natural one is found that gives the ROM's address
-loads. It is used for this table and for no other without a separate
-decision, and no name is added beyond the eight the code already used.
+loads. It is used for this table and for `game_981E0`'s front tables
+([record](game_981e0_front_tables.md)) and nowhere else, and no name is added
+beyond the eight the code already used.
 
 ## Check
 

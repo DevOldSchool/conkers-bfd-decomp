@@ -319,6 +319,13 @@ D_80087430 = 0x80087430; // size:0xFF0
 // See docs/evidence/data-layout/game_blood_fragment_profiles.md.
 D_800A3FD8 = 0x800A3FD8; // size:0x140
 
+// Byte tables of game_981E0 (src/done/game/game_981E0.c): two hold elements
+// that the code also names by their own addresses, and padding follows the
+// first and the last. See docs/evidence/data-layout/game_981e0_front_tables.md.
+D_80099A30 = 0x80099A30; // size:0x9
+D_80099A3C = 0x80099A3C; // size:0x78
+D_80099AC4 = 0x80099AC4; // size:0x13
+
 // Objects of the data-only files under src/done/game/data whose extent the
 // reference would otherwise read differently: a symbol padded up to the next
 // one, an array that pointers enter past its start, or a word that code also
