@@ -26,7 +26,7 @@ typedef struct Game174BF0Actor {
     f32 pitch, yaw, roll, velocity, yawStep, fieldBC, scale;
     u8 padC4[4];
     f32 baseHeight;
-    u8 padCC[4];
+    f32 fieldCC;
     s16 homeX, homeY, homeZ, range, minRange, heightRange, turnTimer, climbTimer;
     f32 targetYaw, targetHeight;
     u32 surfaceFlags;
@@ -171,15 +171,15 @@ void func_15174FA4(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                 } else {
                     actor->phase = 2;
                     actor->flags = 4;
-                    *(f32 *)((u8 *)actor + 0xE4) = (f32)((s32)(func_150ADA20() & 0x7F) + minimum + 300);
+                    actor->targetHeight = (f32)((s32)(func_150ADA20() & 0x7F) + minimum + 300);
                     actor->y = (f32)((s32)(func_150ADA20() & 0x7F) + minimum + 300);
                 }
-                *(f32 *)((u8 *)actor + 0xCC) = 0;
-                *(s16 *)((u8 *)actor + 0xD0) = initialX;
-                *(s16 *)((u8 *)actor + 0xD4) = arg4;
-                *(s16 *)((u8 *)actor + 0xD6) = radius;
-                *(f32 *)((u8 *)actor + 0xE0) = 0;
-                *(s16 *)((u8 *)actor + 0xDC) = 0;
+                actor->fieldCC = 0;
+                actor->homeX = initialX;
+                actor->homeZ = arg4;
+                actor->range = radius;
+                actor->targetYaw = 0;
+                actor->turnTimer = 0;
                 actor->surfaceFlags = 0;
                 actor->brightness = 0;
                 actor->opacity = 0;
@@ -829,22 +829,22 @@ void func_150A7790(void *, s32);
 void func_150A8050(void *, f32, f32, f32);
 s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
 
-void *func_151770C8(u32 *gdl, u8 *arg1, s16 arg2) {
+void *func_151770C8(u32 *gdl, Game174BF0Actor *arg1, s16 arg2) {
     Game1770C8Packet packet;
     s32 culled;
 
     culled = func_1510AEE0((f32 *)(D_800D9C10 + (arg2 << 6)),
-                      *(f32 *)(arg1 + 0x98), *(f32 *)(arg1 + 0x9C), *(f32 *)(arg1 + 0xA0),
+                      arg1->x, arg1->y, arg1->z,
                       D_800D9B20, 4000.0f, D_800D35E0, D_800D35E4, 0, 0);
     if (culled == 0) {
-        switch (arg1[0x91]) {
+        switch (arg1->phase) {
         case 0:
-            func_150A8050(&packet, *(f32 *)(arg1 + 0xA8), *(f32 *)(arg1 + 0xAC), *(f32 *)(arg1 + 0xB0));
-            packet.m[3][0] = *(f32 *)(arg1 + 0x98);
-            packet.m[3][1] = *(f32 *)(arg1 + 0x9C);
-            packet.m[3][2] = *(f32 *)(arg1 + 0xA0);
-            func_150A7790(&packet, (s32)((arg1 + 0x10) + (D_800BE9C0 << 6)));
-            { u32 *g = gdl; gdl += 2; g[0] = 0xDA380003; g[1] = (u32)((arg1 + 0x10) + (D_800BE9C0 << 6)); }
+            func_150A8050(&packet, arg1->pitch, arg1->yaw, arg1->roll);
+            packet.m[3][0] = arg1->x;
+            packet.m[3][1] = arg1->y;
+            packet.m[3][2] = arg1->z;
+            func_150A7790(&packet, (s32)arg1->matrices[D_800BE9C0]);
+            { u32 *g = gdl; gdl += 2; g[0] = 0xDA380003; g[1] = (u32)arg1->matrices[D_800BE9C0]; }
             { u32 *g = gdl; gdl += 2; g[0] = 0xDB060004; g[1] = (u32)D_800DDE80[10].upVertices; }
             { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)D_800DDE80[10].displayList; }
             break;
@@ -852,7 +852,7 @@ void *func_151770C8(u32 *gdl, u8 *arg1, s16 arg2) {
         case 2:
         case 3:
         default:
-            gdl = func_15176DF0(gdl, (Game174BF0Actor *)arg1, arg2);
+            gdl = func_15176DF0(gdl, arg1, arg2);
             break;
         }
     }

@@ -1257,7 +1257,7 @@ typedef struct Game108320Payload {
     f32 *alpha;             // 0 to 255
 } Game108320Payload;
 
-/* The burst of func_150F9BB0 (game_127060; game_1E9A30 keeps its own copies): a timed effect that lists two
+/* The bursts of func_150F9BB0 (game_127060) and func_151BD828 (game_1E9A30): a timed effect that lists two
  * flickering beams and two flares, and what each of those keeps. */
 typedef struct Game127060BurstData {
     void *owner;

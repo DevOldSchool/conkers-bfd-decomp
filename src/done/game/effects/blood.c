@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/effects/blood.c
@@ -126,8 +127,8 @@ enum {
  * profile, or 99 when unsupported. The profile indexes D_800A3FD8,
  * D_80089A20 and D_800A3F14; it is not a bank or model ID.
  */
-s32 func_15134070(void *arg0) {
-    switch (*((u8 *)arg0 + 4)) {
+s32 func_15134070(struct127 *arg0) {
+    switch (arg0->id) {
     case MODEL_SHC_SOLDIER_DECORATED_UNIFORM:
     case MODEL_SHC_SOLDIER_DECORATED_UNIFORM_VARIANT:
         return 0xE;
@@ -204,10 +205,10 @@ void func_15143134(const f32 *, f32 *, s32);
 
 void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     void *temp_v0;
-    void *sp24;
-    u8 *temp_v1;
+    BloodDripEffect *sp24;
+    struct255 *temp_v1;
     u8 temp_a0;
-    void *temp_v0_2;
+    struct127 *temp_v0_2;
     f32 one;
     f32 denominator;
     f32 zero;
@@ -217,62 +218,41 @@ void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
         return (void *)0;
     }
     sp24 = temp_v0;
-    func_10022EC0((u8 *)sp24 + 0x10, arg0, 0x30);
-    temp_a0 = *(u8 *)((u8 *)sp24 + 0x3A);
+    func_10022EC0(sp24->unk_10, arg0, 0x30);
+    temp_a0 = sp24->flags;
     if (temp_a0 & 2) {
-        temp_v0_2 = *(void **)((u8 *)sp24 + 0x1C);
-        if ((*(s32 *)temp_v0_2 == 0) ||
-            (*(u8 *)((u8 *)sp24 + 0x18) != *(u8 *)((u8 *)temp_v0_2 + 0x3B))) {
+        temp_v0_2 = sp24->actor;
+        if ((temp_v0_2->interaction_state == 0) ||
+            (temp_v0_2->unique_id != sp24->actorKey)) {
             func_1516972C(sp24);
             return (void *)0;
         }
-        temp_v1 = *(u8 **)((u8 *)temp_v0_2 + 0x1D4);
-        if ((temp_v1 != 0) && ((*(u8 *)((u8 *)temp_v0_2 + 0x74) & 0xF) != 0xF)) {
-            func_15143134((f32 *)((u8 *)sp24 + 0x24),
-                          (f32 *)((u8 *)sp24 + 0x40),
-                          (s32)((u8 (*)[0x40])temp_v1)[*(u8 *)((u8 *)sp24 + 0x20)]);
+        temp_v1 = temp_v0_2->jointMatrices;
+        if ((temp_v1 != 0) && ((temp_v0_2->hiddenViews & 0xF) != 0xF)) {
+            func_15143134(&sp24->offset.x,
+                          &sp24->previous.x,
+                          (s32)((f32 (*)[4][4])temp_v1)[sp24->joint]);
         } else {
-            *(u8 *)((u8 *)sp24 + 0x3A) = temp_a0 | 8;
+            sp24->flags = temp_a0 | 8;
         }
     } else {
-        *(u8 *)((u8 *)sp24 + 0x3A) = temp_a0 | 0x18;
+        sp24->flags = temp_a0 | 0x18;
     }
-    *(f32 *)((u8 *)sp24 + 0x4C) = 1.0f / (*(f32 *)((u8 *)sp24 + 0x30) + *(f32 *)((u8 *)sp24 + 0x30));
-    *(f32 *)((u8 *)sp24 + 0x50) = 0.0f;
+    sp24->inverseDiameter = 1.0f / (sp24->radius + sp24->radius);
+    sp24->accumulator = 0.0f;
     return sp24;
 }
-typedef struct BloodDrip {
-    u8 pad0[0x10];
-    s32 target[2];
-    u8 field18;
-    u8 pad19[3];
-    void *field1C;
-    u8 field20;
-    u8 pad21[3];
-    f32 offset[3];
-    f32 radius;
-    f32 rate;
-    s16 lifetime;
-    u8 flags;
-    u8 emitter;
-    s8 callback;
-    u8 pad3D[3];
-    Vec3f previous;
-    f32 inverseDiameter;
-    f32 accumulator;
-} BloodDrip;
-
 f32 func_150ADA68(void);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_151342BC(BloodDrip *drip) {
+void func_151342BC(BloodDripEffect *drip) {
     f32 *source;
     u8 dead;
     u8 flags;
     f32 position[3];
     s32 target;
-    u8 *bones;
+    struct255 *bones;
     f32 deltaZ;
     f32 deltaY;
     f32 deltaX;
@@ -284,36 +264,36 @@ void func_151342BC(BloodDrip *drip) {
 
     dead = 0;
     if (drip->flags & 4) {
-        drip->lifetime -= D_800BE9E4;
-        if (drip->lifetime < 0) {
+        drip->timer -= D_800BE9E4;
+        if (drip->timer < 0) {
             dead = 1;
         }
     }
     flags = drip->flags;
     source = (flags & 8) ? position : &drip->previous.x;
     if (flags & 1) {
-        position[0] = *(f32 *)((u8 *)drip->field1C + 0x14);
-        position[1] = *(f32 *)((u8 *)drip->field1C + 0x18);
-        position[2] = *(f32 *)((u8 *)drip->field1C + 0x1C);
+        position[0] = drip->actor->x_position;
+        position[1] = drip->actor->y_position;
+        position[2] = drip->actor->z_position;
     } else {
         if (flags & 2) {
-            if ((*(s32 *)drip->field1C == 0) || (*(s32 *)drip->field1C == 8) || (drip->field18 != *((u8 *)drip->field1C + 0x3B))) {
+            if ((drip->actor->interaction_state == 0) || (drip->actor->interaction_state == 8) || (drip->actor->unique_id != drip->actorKey)) {
                 func_1516972C(drip);
                 return;
             }
-            bones = *(u8 **)((u8 *)drip->field1C + 0x1D4);
-            if ((bones == NULL) || ((*((u8 *)drip->field1C + 0x74) & 0xF) == 0xF)) {
+            bones = drip->actor->jointMatrices;
+            if ((bones == NULL) || ((drip->actor->hiddenViews & 0xF) == 0xF)) {
                 drip->flags = flags | 8;
                 return;
             }
-            target = (s32)((u8 (*)[0x40])bones)[drip->field20];
+            target = (s32)((f32 (*)[4][4])bones)[drip->joint];
         } else if (!(flags & 0x10)) {
             index = D_800BE9C0 ? 0 : 1;
-            target = drip->target[index];
+            target = drip->unk_10[index];
         } else {
             return;
         }
-        func_15143134(drip->offset, position, target);
+        func_15143134(&drip->offset.x, position, target);
     }
     deltaX = source[0] - position[0];
     deltaY = source[1] - position[1];
@@ -350,7 +330,7 @@ void func_151342BC(BloodDrip *drip) {
     drip->previous = *(Vec3f *)position;
     drip->flags &= ~8;
     if (!dead) {
-        if ((drip->callback != -1) && (D_80089AA0[drip->callback](drip) == 0)) {
+        if ((drip->updateCallback != -1) && (D_80089AA0[drip->updateCallback](drip) == 0)) {
             dead = 1;
         }
     }
@@ -358,9 +338,8 @@ void func_151342BC(BloodDrip *drip) {
         func_1516972C(drip);
     }
 }
-s32 func_151346D0(s32 arg0, void *arg1, s32 arg2) {
-    *((unsigned char *)arg1 + 0x3A) =
-        (unsigned char)(*((unsigned char *)arg1 + 0x3A) & 0xFFEF);
+s32 func_151346D0(s32 arg0, BloodDripEffect *arg1, s32 arg2) {
+    arg1->flags = (u8)(arg1->flags & 0xFFEF);
     return arg0;
 }
 void func_151346EC(void *arg0) {
@@ -474,27 +453,9 @@ void *func_15134908(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     return v0;
 }
 
-typedef struct BloodTrail {
-    u8 pad0[0x10];
-    f32 *x;
-    f32 *y;
-    f32 *z;
-    f32 radius;
-    f32 rate;
-    s16 lifetime;
-    u8 flags;
-    u8 emitter;
-    u8 field28;
-    s8 callback;
-    u8 pad2A[2];
-    Vec3f previous;
-    f32 inverseDiameter;
-    f32 accumulator;
-} BloodTrail;
-
 f32 func_150ADA68(void);
 f32 sqrtf(f32);
-void func_151349D0(BloodTrail *trail) {
+void func_151349D0(BloodTrailEffect *trail) {
     u8 flags;
     f32 position[3];
     f32 deltaZ;
@@ -563,22 +524,28 @@ void func_15134CD4(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
 
 }
 
-s32 func_15134CEC(void *arg0) {
+/* Payload of update row 1 of the screen sprites (D_8008ACC8). No call that asks for the row was found. */
+typedef struct BloodScreenDrip {
+    f32 velocityY;
+    f32 heightSpeed;
+} BloodScreenDrip;
+
+s32 func_15134CEC(ScreenEffect *arg0) {
     s32 temp_v1;
 
-    temp_v1 = *(u8 *)((u8 *)arg0 + 0x2E);
-    *(f32 *)((u8 *)arg0 + 0x70) = (f32) (*(f32 *)((u8 *)arg0 + 0x70) + (0.125f * D_800BE9A4));
-    *(f32 *)((u8 *)arg0 + 0x74) = (f32) (*(f32 *)((u8 *)arg0 + 0x74) + (0.08f * D_800BE9A4));
-    *(f32 *)((u8 *)arg0 + 0x14) += *(f32 *)((u8 *)arg0 + 0x70) * D_800BE9A4;
-    *(f32 *)((u8 *)arg0 + 0x1C) += *(f32 *)((u8 *)arg0 + 0x74) * D_800BE9A4;
-    if (*(f32 *)((u8 *)arg0 + 0x14) > 130.0f) {
+    temp_v1 = arg0->env[3];
+    ((BloodScreenDrip *)(arg0 + 1))->velocityY = (f32) (((BloodScreenDrip *)(arg0 + 1))->velocityY + (0.125f * D_800BE9A4));
+    ((BloodScreenDrip *)(arg0 + 1))->heightSpeed = (f32) (((BloodScreenDrip *)(arg0 + 1))->heightSpeed + (0.08f * D_800BE9A4));
+    arg0->y += ((BloodScreenDrip *)(arg0 + 1))->velocityY * D_800BE9A4;
+    arg0->halfHeight += ((BloodScreenDrip *)(arg0 + 1))->heightSpeed * D_800BE9A4;
+    if (arg0->y > 130.0f) {
         return 0;
     }
     temp_v1 -= D_800BE9E4 * 2;
     if (temp_v1 < 0) {
         return 0;
     }
-    *(u8 *)((u8 *)arg0 + 0x2E) = (u8) temp_v1;
+    arg0->env[3] = (u8) temp_v1;
     return 1;
 }
 /* Call context: func_10022EC0: unique active declaration in the allowed source */
@@ -825,7 +792,7 @@ void func_15135424(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     sp18[1] = arg4;
     func_15145EA4(sp20, sp18, arg0, 2);
 }
-void func_1513555C(void *, void *, u8);
+void func_1513555C(BloodSprayEffect *, EffectEvent *, u8);
 void func_151355B8(struct102 *, s32 *, u8);
 
 /* The first five bytes of a Blood347CCEvent, as event 0 reads them below. */
@@ -862,7 +829,7 @@ void func_15135480(void *arg0, s32 *arg1, u8 arg2) {
         func_151355B8(arg0, arg1, arg2);
         break;
     case 2:
-        func_1513555C(arg0, arg1, arg2);
+        func_1513555C(arg0, (EffectEvent *)arg1, arg2);
         break;
     default:
         if (arg2 == 0) {
@@ -879,10 +846,10 @@ void func_15135480(void *arg0, s32 *arg1, u8 arg2) {
     }
 }
 
-void func_1513555C(void *arg0, void *arg1, u8 arg2) {
+void func_1513555C(BloodSprayEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (((arg2 == 0) || (arg2 == 0x12)) &&
-        ((*(void **)arg1 == *(void **)((u8 *)arg0 + 0x1C)) ||
-         (*(u8 *)((u8 *)arg1 + 4) == *(u8 *)((u8 *)arg0 + 0x18)))) {
+        ((arg0->actor == arg1->subject.actor) ||
+         (arg0->actorKey == arg1->unk_04.key))) {
         func_1516972C(arg0);
     }
 }
@@ -1501,7 +1468,7 @@ void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
                    f32, u8, s32, u8, u8, u8, s32);
 
 void func_15136AE4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   f32 arg5, void *arg6) {
+                   f32 arg5, BloodTrailEffect *arg6) {
     f32 sp6C[3];
     f32 sp60[3];
     f32 temp_fv1;
@@ -1524,8 +1491,8 @@ void func_15136AE4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     func_151D9014(sp6C, sp60, 0, (sp4C * 0.27f) + -0.31f,
                    (sp50 & 0xF) + 0x19, (sp54 % 101U) + 0x9B,
                    (random_float * 119.0f) + 129.0f, 0, 1.0f, 1.0f,
-                   1, 0, 1, 0, *(u8 *)((u8 *)arg6 + 0xC),
-                   *(u8 *)((u8 *)arg6 + 1));
+                   1, 0, 1, 0, arg6->unk_0C,
+                   arg6->link.group);
 }
 typedef struct Blood36C3CActor {
     u8 pad0[4];
@@ -1556,7 +1523,6 @@ typedef struct Blood36C3CSpray {
     u8 kind;
 } Blood36C3CSpray;
 
-s32 func_15134070();
 void func_1513A24C(Vec3f *, const s32 *, const f32 *, s32, f32, u8, u8, u8 *, void *,
                    u8, s32);
 void func_15150D1C(Blood36C3CSpray *, u8, s32);
@@ -1866,7 +1832,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 arg2) {
     if (arg0 == NULL) {
         return;
     }
-    kind = func_15134070(arg0);
+    kind = func_15134070((struct127 *)arg0);
     if (kind == 0x63) {
         return;
     }
@@ -1964,8 +1930,8 @@ s32 func_15137C64(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2,
 }
 f32 func_150ADA68();                                /* extern */
 
-s32 func_15137E10(void *arg0) {
-    *(f32 *)((u8 *)arg0 + 0x74) = (f32) (((func_150ADA68() * 50.0f) + 580.0f) * 0.001f);
+s32 func_15137E10(BloodSprayEffect *arg0) {
+    arg0->unk_74 = (f32) (((func_150ADA68() * 50.0f) + 580.0f) * 0.001f);
     return 1;
 }
 typedef struct BloodStruct259 { u8 pad0[0x74]; f32 unk74; } struct259;
@@ -2012,18 +1978,6 @@ void func_15137F30(
     *argB = (func_150ADA20() % 156U) + 0x64;
     *argC = (func_150ADA68() * 35.0f) + 40.0f;
 }
-typedef struct {
-    u8 pad_0[0x3B];
-    u8 field_3B;
-    u8 pad_3C[0x38];
-    u8 field_74;
-    u8 pad_75[0xD7];
-    f32 field_14C;
-    f32 field_150;
-    u8 pad_154[0x80];
-    u8 *field_1D4;
-} Blood1380B4State;
-
 void func_15143134(const f32 *, f32 *, s32);
 
 /*
@@ -2033,14 +1987,14 @@ void func_15143134(const f32 *, f32 *, s32);
  * (+0x74 & 0xF) is 0xF; otherwise returns one. The descriptor's fourth word
  * contains packed selector/variant data, not another offset component.
  */
-s32 func_151380B4(Blood1380B4State *actor, s32 effectProfileIndex, f32 *outPosition) {
+s32 func_151380B4(struct127 *actor, s32 effectProfileIndex, f32 *outPosition) {
     u8 *actorMatrices;
 
-    actorMatrices = actor->field_1D4;
+    actorMatrices = (u8 *)actor->jointMatrices;
     if (actorMatrices == 0) {
         return 0;
     }
-    if ((actor->field_74 & 0xF) == 0xF) {
+    if ((actor->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
     func_15143134(D_800A3FD8[effectProfileIndex].offset, outPosition, (s32)(actorMatrices + 0x300));
@@ -2048,11 +2002,11 @@ s32 func_151380B4(Blood1380B4State *actor, s32 effectProfileIndex, f32 *outPosit
 }
 void *func_15134DAC(void *, s32);
 
-void func_15138120(Blood1380B4State *arg0, s32 arg1, u8 arg2) {
+void func_15138120(struct127 *arg0, s32 arg1, u8 arg2) {
     struct {
         u8 color;
         u8 pad01[3];
-        Blood1380B4State *owner;
+        struct127 *owner;
         s8 type;
         u8 pad09[3];
         f32 values[6];
@@ -2074,7 +2028,7 @@ void func_15138120(Blood1380B4State *arg0, s32 arg1, u8 arg2) {
     if (D_800A3FD8[arg1].variant == 2) {
         return;
     }
-    packet.color = arg0->pad_0[0x3B];
+    packet.color = arg0->unique_id;
     packet.owner = arg0;
     if (arg2) {
         packet.type = 0xC;
@@ -2091,7 +2045,7 @@ void func_15138120(Blood1380B4State *arg0, s32 arg1, u8 arg2) {
     packet.values[5] = 0.0f;
     packet.values[4] = 20.0f;
     if (&D_800A4058 == &D_800A3FD8[arg1] || &D_800A4068 == &D_800A3FD8[arg1]) {
-        packet.alpha = (*(s32 *)((u8 *)arg0 + 0x94) & 0xE) ? 0x78 : 0xF0;
+        packet.alpha = (arg0->hiddenParts & 0xE) ? 0x78 : 0xF0;
     } else {
         packet.alpha = 0x258;
     }
@@ -2106,9 +2060,9 @@ void func_15138120(Blood1380B4State *arg0, s32 arg1, u8 arg2) {
     packet.byte39 = -1;
     packet.scale = 1.0f;
     packet.sound = (s16)func_1000FA64(0x4FE,
-        (s16)(s32)*(f32 *)((u8 *)arg0 + 0x14),
-        (s16)(s32)*(f32 *)((u8 *)arg0 + 0x18),
-        (s16)(s32)*(f32 *)((u8 *)arg0 + 0x1C),
+        (s16)(s32)arg0->x_position,
+        (s16)(s32)arg0->y_position,
+        (s16)(s32)arg0->z_position,
         0x5DC0, 0x258, 0x12C, &D_1000EBC4, 0x78, 0, 0, 0);
     func_15134DAC(&packet.color, 0);
 }
@@ -2191,7 +2145,7 @@ typedef struct {
     u8 byte58, pad59[3];
     s32 word5C;
     u8 colors[9], pad69, variant, pad6B;
-    Blood1380B4State *parent;
+    struct127 *parent;
     u8 parentKind, pad71;
     s16 value72, value74;
     u8 pad76[6];
@@ -2202,13 +2156,13 @@ void *func_1503195C(void *, s32, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-void func_15138424(Blood1380B4State *arg0, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 arg5) {
+void func_15138424(struct127 *arg0, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 arg5) {
     Vec3f angles;
     Blood38424Burst burst;
     Vec3f first;
     Vec3f second;
 
-    func_1503F404((s32)(arg0->field_1D4 + 0x300), (s32)&first.x, (s32)&first.y, (s32)&first.z,
+    func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first.x, (s32)&first.y, (s32)&first.z,
                   (s32)&angles.x, (s32)&angles.y, (s32)&angles.z, (s32)&second.x,
                   (s32)&second.y, (s32)&second.z);
     burst.scale.x = 1.0f;
@@ -2227,7 +2181,7 @@ void func_15138424(Blood1380B4State *arg0, f32 *arg1, s32 arg2, void *arg3, u8 a
     burst.field44 = 0.0f;
     burst.life = (func_150ADA20() % 51U) + 0xFA;
     burst.kind = D_800A3FD8[arg2].kind;
-    burst.height = ((*(f32 *)((u8 *)arg0 + 0x14C) + *(f32 *)((u8 *)arg0 + 0x150)) * 0.5f) *
+    burst.height = ((arg0->xz_scale + arg0->y_scale) * 0.5f) *
                    ((&D_800A40C8 == &D_800A3FD8[arg2]) ? 0.6f : 1.0f);
     burst.width = burst.height;
     burst.field4C = ((func_150ADA68() * 292.0f) + -1099.0f) * 0.001f;
@@ -2250,7 +2204,7 @@ void func_15138424(Blood1380B4State *arg0, f32 *arg1, s32 arg2, void *arg3, u8 a
     burst.colors[8] = 2;
     burst.variant = 1;
     burst.parent = arg0;
-    burst.parentKind = arg0->pad_0[0x3B];
+    burst.parentKind = arg0->unique_id;
     burst.value72 = 0xC;
     burst.value74 = 0x15;
     func_1513264C(&burst, 3, 0xFF, (s32)arg3, 0, arg4, arg5);
@@ -2280,7 +2234,7 @@ void func_15138424(Blood1380B4State *arg0, f32 *arg1, s32 arg2, void *arg3, u8 a
         Blood38424Ids4 kinds = D_800A4140;
 
         for (i = 0; i < 4; i++) {
-            if (!(*(s32 *)((u8 *)arg0 + 0x94) & masks.value[i])) {
+            if (!(arg0->hiddenParts & masks.value[i])) {
                 burst.kind = kinds.value[i];
                 func_15132A4C(&burst, 3, 0xFF, 0, arg4, arg5);
             }
@@ -2291,36 +2245,16 @@ void func_15138424(Blood1380B4State *arg0, f32 *arg1, s32 arg2, void *arg3, u8 a
         Blood38424Ids2 kinds = D_800A4158;
 
         for (i = 0; i < 2; i++) {
-            if (!(*(s32 *)((u8 *)arg0 + 0x94) & masks.value[i])) {
+            if (!(arg0->hiddenParts & masks.value[i])) {
                 burst.kind = kinds.value[i];
                 func_15132A4C(&burst, 3, 0xFF, 0, arg4, arg5);
             }
         }
     }
 }
-typedef struct Blood39578Particle {
-    u8 pad0;
-    u8 color;
-    u8 pad2[0xA];
-    u8 kind;
-    u8 padD[3];
-    f32 height;
-    f32 bounce;
-    f32 size0;
-    f32 size1;
-    u8 pad20[0x10];
-    f32 mode;
-    u8 pad34[4];
-    Vec3f position;
-    Vec3f velocity;
-    Vec3f rotation;
-    f32 acceleration;
-    s32 flags;
-} Blood39578Particle;
-
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
-s32 func_151389A8(Blood39578Particle *arg0, s32 arg1, s32 arg2,
+s32 func_151389A8(ModelEffect *arg0, s32 arg1, s32 arg2,
                   s32 arg3, f32 arg4, s32 arg5) {
     Vec3f position;
     f32 bounce;
@@ -2328,29 +2262,29 @@ s32 func_151389A8(Blood39578Particle *arg0, s32 arg1, s32 arg2,
     f32 randomScale;
     s32 mode;
 
-    bounce = arg0->bounce;
-    arg0->position.y = arg0->height + arg4;
+    bounce = arg0->unk_14;
+    arg0->position.y = arg0->unk_10 + arg4;
     arg0->velocity.x *= bounce;
     arg0->velocity.y *= -bounce;
     arg0->velocity.z *= bounce;
-    arg0->rotation.x *= bounce;
-    arg0->rotation.y *= bounce;
-    arg0->rotation.z *= bounce;
+    arg0->rotationSpeed.x *= bounce;
+    arg0->rotationSpeed.y *= bounce;
+    arg0->rotationSpeed.z *= bounce;
     if (fabsf(arg0->velocity.y) < 4.0f) {
         arg0->velocity.x = 0.0f;
         arg0->flags &= ~0x69;
         arg0->velocity.y = 0.0f;
         arg0->velocity.z = 0.0f;
-        arg0->rotation.x = 0.0f;
-        arg0->rotation.y = 0.0f;
-        arg0->rotation.z = 0.0f;
-        arg0->acceleration = 0.0f;
+        arg0->rotationSpeed.x = 0.0f;
+        arg0->rotationSpeed.y = 0.0f;
+        arg0->rotationSpeed.z = 0.0f;
+        arg0->gravity = 0.0f;
     }
-    if (arg0->mode != 2.0f) {
+    if (arg0->scale.y != 2.0f) {
         position.x = arg0->position.x;
         position.y = arg4;
         position.z = arg0->position.z;
-        if (arg0->mode) {
+        if (arg0->scale.y) {
             mode = 1;
         } else {
             mode = 0;
@@ -2359,32 +2293,32 @@ s32 func_151389A8(Blood39578Particle *arg0, s32 arg1, s32 arg2,
         random = func_150ADA20();
         func_151D9B8C((u8)mode,
             ((randomScale * 25.4f) + 39.8f) *
-                ((arg0->size0 + arg0->size1) * 0.5f),
+                ((arg0->unk_18 + arg0->unk_1C) * 0.5f),
             (random % 101U) + 0x64, (void *)arg5, &position.x,
             (func_150ADA20() % 101U) + 0x50, 1, 1, 0,
-            arg0->kind, arg0->color);
-        *(f32 *)((u8 *)arg0 + 0x2C) = 0.0f;
+            arg0->unk_0C, arg0->link.group);
+        arg0->scale.x = 0.0f;
     }
     return 1;
 }
-s32 func_15134070(void *);
-void func_15138120(Blood1380B4State *, s32, u8);
+s32 func_15134070(struct127 *);
+void func_15138120(struct127 *, s32, u8);
 void func_151382E0(f32 *, s32, void *, u8, s32);
-void func_15138424(Blood1380B4State *, f32 *, s32, void *, u8, s32);
+void func_15138424(struct127 *, f32 *, s32, void *, u8, s32);
 
 void func_15138BC0(s32 arg0, u8 arg1, s32 arg2) {
     s32 sp50[4];
     u8 sp28[0x20];
     s32 temp_v0;
     u8 *a1p = &arg1;
-    temp_v0 = func_15134070((void *)arg0);
+    temp_v0 = func_15134070((struct127 *)arg0);
     if (temp_v0 != 0x63) {
-        sp28[0x1F] = func_151380B4((Blood1380B4State *)arg0, temp_v0, (f32 *)sp50);
-        func_15138120((Blood1380B4State *)arg0, temp_v0, 1);
+        sp28[0x1F] = func_151380B4((struct127 *)arg0, temp_v0, (f32 *)sp50);
+        func_15138120((struct127 *)arg0, temp_v0, 1);
         if (sp28[0x1F] != 0) {
             func_1504715C(sp28 - 8, (void *)arg0);
             func_151382E0((f32 *)sp50, temp_v0, (void *)(sp28 - 8), *a1p, arg2);
-            func_15138424((Blood1380B4State *)arg0, (f32 *)sp50, temp_v0, sp28 - 8, *a1p, arg2);
+            func_15138424((struct127 *)arg0, (f32 *)sp50, temp_v0, sp28 - 8, *a1p, arg2);
         }
     }
 }
@@ -2395,15 +2329,15 @@ typedef struct {
 
 void func_1504715C(void *, void *);
 void func_151382E0(f32 *, s32, void *, u8, s32);
-void func_15138E98(Blood1380B4State *, f32 *, u8, void *, u8, s32);
-void func_15139768(Blood1380B4State *, f32 *, f32, void *, u8, s32);
-void func_15139D74(Blood1380B4State *, f32 *, void *, u8, s32);
-void func_1513A6E0(Blood1380B4State *, f32 *, void *, u8, s32);
-void func_1513ABB8(Blood1380B4State *, f32 *, u8, void *, u8, s32);
-void func_1513B0F8(Blood1380B4State *, f32 *, void *, u8, s32);
-void func_1513A594(Blood1380B4State *, f32 *, void *, u8, s32);
+void func_15138E98(struct127 *, f32 *, u8, void *, u8, s32);
+void func_15139768(struct127 *, f32 *, f32, void *, u8, s32);
+void func_15139D74(struct127 *, f32 *, void *, u8, s32);
+void func_1513A6E0(struct127 *, f32 *, void *, u8, s32);
+void func_1513ABB8(struct127 *, f32 *, u8, void *, u8, s32);
+void func_1513B0F8(struct127 *, f32 *, void *, u8, s32);
+void func_1513A594(struct127 *, f32 *, void *, u8, s32);
 
-void func_15138C80(Blood1380B4State *arg0, u8 arg1, s32 arg2) {
+void func_15138C80(struct127 *arg0, u8 arg1, s32 arg2) {
     s32 kind;
     Vec3f position;
     u8 valid;
@@ -2485,7 +2419,7 @@ void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 
-void func_15138E98(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 arg5) {
+void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 arg5) {
     u8 index;
     Vec3f position;
 
@@ -2500,7 +2434,7 @@ void func_15138E98(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
         tag[0] = 0xC;
         burst.field0 = 1.0f;
         burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (arg0->field_14C + arg0->field_150) * 0.5f;
+        burst.field8 = burst.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
         burst.angles.x = 0.0f;
         burst.angles.y = 0.0f;
         burst.angles.z = 0.0f;
@@ -2532,7 +2466,7 @@ void func_15138E98(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
         burst.field68 = 5;
         burst.field6A = 1;
         burst.owner = arg0;
-        burst.field70 = arg0->field_3B;
+        burst.field70 = arg0->unique_id;
         burst.field72 = 0xC;
         burst.field74 = 0x15;
         for (i = 0, mask = 1; i < 4; i++, mask <<= 1) {
@@ -2546,10 +2480,10 @@ void func_15138E98(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
             }
         }
     }
-    if (arg0->field_1D4 == NULL) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
-    if ((arg0->field_74 & 0xF) == 0xF) {
+    if ((arg0->hiddenViews & 0xF) == 0xF) {
         return;
     }
     func_1513A5E0((s32)arg1, arg4, arg5);
@@ -2563,12 +2497,12 @@ void func_15138E98(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
         u32 yaw;
         u32 pitch;
 
-        func_1503F404((s32)(arg0->field_1D4 + 0x300), (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
         packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (arg0->field_14C + arg0->field_150) * 0.5f;
+        packet.field8 = packet.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
         packet.angles = position;
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
@@ -2584,7 +2518,7 @@ void func_15138E98(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
         packet.field67 = 0;
         packet.field6A = 1;
         packet.owner = arg0;
-        packet.field70 = arg0->field_3B;
+        packet.field70 = arg0->unique_id;
         packet.field72 = 0xC;
         packet.field74 = 0x15;
         packet.field50 = 0x1039E9;
@@ -2594,7 +2528,7 @@ void func_15138E98(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
             if (!(D_800A4160[index] & bit)) {
                 packet.field56 = D_800A4178[j];
-                func_15143134(&D_800A4188[j].x, &packet.position.x, (s32)(arg0->field_1D4 + 0x300));
+                func_15143134(&D_800A4188[j].x, &packet.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
                 func_15143794((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
@@ -2611,7 +2545,7 @@ void func_15138E98(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
         }
         spray.field0 = 1.0f;
         spray.field4 = 0.64900005f;
-        spray.field8 = spray.fieldC = (arg0->field_14C + arg0->field_150) * 0.5f;
+        spray.field8 = spray.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
         spray.angles = position;
         spray.scale.x = 1.0f;
         spray.scale.y = 1.0f;
@@ -2627,7 +2561,7 @@ void func_15138E98(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
         spray.field67 = 0;
         spray.field6A = 1;
         spray.owner = arg0;
-        spray.field70 = arg0->field_3B;
+        spray.field70 = arg0->unique_id;
         spray.field72 = 0xC;
         spray.field74 = 0x15;
         spray.field50 = 0x1039E9;
@@ -2635,7 +2569,7 @@ void func_15138E98(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
         spray.field68 = 2;
         spray.field63 = 0xB;
         spray.field56 = 0x48;
-        func_15143134(&D_800A41B8.x, &spray.position.x, (s32)(arg0->field_1D4 + 0x300));
+        func_15143134(&D_800A41B8.x, &spray.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
         yaw = func_150ADA20();
         pitch = func_150ADA20();
         func_15143794((u8)yaw, (s16)(pitch % 16U - 0x3C), func_150ADA68() * 7.1499996f + 10.889999f,
@@ -2648,7 +2582,7 @@ void func_15138E98(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
     }
 }
 
-s32 func_15139578(Blood39578Particle *arg0, s32 arg1, s32 arg2,
+s32 func_15139578(ModelEffect *arg0, s32 arg1, s32 arg2,
                    s32 arg3, f32 arg4, s32 arg5) {
     Vec3f position;
     f32 bounce;
@@ -2656,29 +2590,29 @@ s32 func_15139578(Blood39578Particle *arg0, s32 arg1, s32 arg2,
     f32 randomScale;
     s32 mode;
 
-    bounce = arg0->bounce;
-    arg0->position.y = arg0->height + arg4;
+    bounce = arg0->unk_14;
+    arg0->position.y = arg0->unk_10 + arg4;
     arg0->velocity.x *= bounce;
     arg0->velocity.y *= -bounce;
     arg0->velocity.z *= bounce;
-    arg0->rotation.x *= bounce;
-    arg0->rotation.y *= bounce;
-    arg0->rotation.z *= bounce;
+    arg0->rotationSpeed.x *= bounce;
+    arg0->rotationSpeed.y *= bounce;
+    arg0->rotationSpeed.z *= bounce;
     if (fabsf(arg0->velocity.y) < 4.0f) {
         arg0->velocity.x = 0.0f;
         arg0->flags &= ~0x69;
         arg0->velocity.y = 0.0f;
         arg0->velocity.z = 0.0f;
-        arg0->rotation.x = 0.0f;
-        arg0->rotation.y = 0.0f;
-        arg0->rotation.z = 0.0f;
-        arg0->acceleration = 0.0f;
+        arg0->rotationSpeed.x = 0.0f;
+        arg0->rotationSpeed.y = 0.0f;
+        arg0->rotationSpeed.z = 0.0f;
+        arg0->gravity = 0.0f;
     }
-    if (arg0->mode != 2.0f) {
+    if (arg0->scale.y != 2.0f) {
         position.x = arg0->position.x;
         position.y = arg4;
         position.z = arg0->position.z;
-        if (arg0->mode) {
+        if (arg0->scale.y) {
             mode = 1;
         } else {
             mode = 0;
@@ -2687,16 +2621,16 @@ s32 func_15139578(Blood39578Particle *arg0, s32 arg1, s32 arg2,
         random = func_150ADA20();
         func_151D9B8C((u8)mode,
             ((randomScale * 27.6f) + 19.7f) *
-                ((arg0->size0 + arg0->size1) * 0.5f),
+                ((arg0->unk_18 + arg0->unk_1C) * 0.5f),
             (random % 101U) + 100, (void *)arg5, &position.x,
-            (func_150ADA20() % 144U) + 80, 1, 1, 0, arg0->kind, arg0->color);
+            (func_150ADA20() % 144U) + 80, 1, 1, 0, arg0->unk_0C, arg0->link.group);
     }
     return 1;
 }
 
 s32 func_151C5F44(f32 *, Vec3f *, f32, f32, u8, s16, f32, u8, void *, u8, s32);
 
-void func_15139768(Blood1380B4State *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 arg5) {
+void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 arg5) {
     u8 index;
     Vec3f position;
 
@@ -2711,7 +2645,7 @@ void func_15139768(Blood1380B4State *arg0, f32 *arg1, f32 arg2, void *arg3, u8 a
         tag[0] = 0xC;
         burst.field0 = 1.0f;
         burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (arg0->field_14C + arg0->field_150) * 0.5f * arg2;
+        burst.field8 = burst.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f * arg2;
         burst.angles.x = 0.0f;
         burst.angles.y = 0.0f;
         burst.angles.z = 0.0f;
@@ -2743,7 +2677,7 @@ void func_15139768(Blood1380B4State *arg0, f32 *arg1, f32 arg2, void *arg3, u8 a
         burst.scale.x = 1.0f;
         burst.scale.y = 1.0f;
         burst.scale.z = 1.0f;
-        burst.field70 = arg0->field_3B;
+        burst.field70 = arg0->unique_id;
         burst.field72 = 0xC;
         burst.field74 = 0x15;
         for (i = 0, mask = 1; i < 4; i++, mask <<= 1) {
@@ -2756,10 +2690,10 @@ void func_15139768(Blood1380B4State *arg0, f32 *arg1, f32 arg2, void *arg3, u8 a
             }
         }
     }
-    if (arg0->field_1D4 == NULL) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
-    if ((arg0->field_74 & 0xF) == 0xF) {
+    if ((arg0->hiddenViews & 0xF) == 0xF) {
         return;
     }
     {
@@ -2784,12 +2718,12 @@ void func_15139768(Blood1380B4State *arg0, f32 *arg1, f32 arg2, void *arg3, u8 a
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)(arg0->field_1D4 + 0x300), (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
         packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (arg0->field_14C + arg0->field_150) * 0.5f * arg2;
+        packet.field8 = packet.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f * arg2;
         packet.angles = position;
         packet.field40.y = 0.0f;
         packet.field58 = 0;
@@ -2805,7 +2739,7 @@ void func_15139768(Blood1380B4State *arg0, f32 *arg1, f32 arg2, void *arg3, u8 a
         packet.scale.x = 1.0f;
         packet.scale.y = 1.0f;
         packet.scale.z = 1.0f;
-        packet.field70 = arg0->field_3B;
+        packet.field70 = arg0->unique_id;
         packet.field72 = 0xC;
         packet.field74 = 0x15;
         packet.field50 = 0x1039E9;
@@ -2815,7 +2749,7 @@ void func_15139768(Blood1380B4State *arg0, f32 *arg1, f32 arg2, void *arg3, u8 a
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
             if (!(D_800A41C4[index] & bit)) {
                 packet.field56 = D_800A41D8[j];
-                func_15143134(&D_800A41E8[j].x, &packet.position.x, (s32)(arg0->field_1D4 + 0x300));
+                func_15143134(&D_800A41E8[j].x, &packet.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
                 func_15143794(func_150ADA20() & 0xFF, func_150ADA20() % 35U - 0x54, func_150ADA68() * 6.12f + 3.0f,
                               &packet.velocity);
                 packet.field40.x = func_150ADA68() * 30.746002f + -15.373001f;
@@ -2828,7 +2762,7 @@ void func_15139768(Blood1380B4State *arg0, f32 *arg1, f32 arg2, void *arg3, u8 a
     }
 }
 
-void func_15139D74(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
+void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
     u8 index;
     Vec3f position;
 
@@ -2843,7 +2777,7 @@ void func_15139D74(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
         tag[0] = 0xC;
         burst.field0 = 1.0f;
         burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (arg0->field_14C + arg0->field_150) * 0.5f;
+        burst.field8 = burst.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
         burst.angles.x = 0.0f;
         burst.angles.y = 0.0f;
         burst.angles.z = 0.0f;
@@ -2875,7 +2809,7 @@ void func_15139D74(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
         burst.field68 = 5;
         burst.field6A = 1;
         burst.owner = arg0;
-        burst.field70 = arg0->field_3B;
+        burst.field70 = arg0->unique_id;
         burst.field72 = 0xC;
         burst.field74 = 0x15;
         for (i = 0, mask = 1; i < 3; i++, mask <<= 1) {
@@ -2889,10 +2823,10 @@ void func_15139D74(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
             }
         }
     }
-    if (arg0->field_1D4 == NULL) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
-    if ((arg0->field_74 & 0xF) == 0xF) {
+    if ((arg0->hiddenViews & 0xF) == 0xF) {
         return;
     }
     func_1513A5E0((s32)arg1, arg3, arg4);
@@ -2905,12 +2839,12 @@ void func_15139D74(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)(arg0->field_1D4 + 0x300), (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
         packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (arg0->field_14C + arg0->field_150) * 0.5f;
+        packet.field8 = packet.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
         packet.angles = position;
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
@@ -2926,7 +2860,7 @@ void func_15139D74(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
         packet.field67 = 0;
         packet.field6A = 1;
         packet.owner = arg0;
-        packet.field70 = arg0->field_3B;
+        packet.field70 = arg0->unique_id;
         packet.field72 = 0xC;
         packet.field74 = 0x15;
         packet.field50 = 0x1039E9;
@@ -2936,7 +2870,7 @@ void func_15139D74(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
         for (j = 0, bit = 1; j < 3; j++, bit <<= 1) {
             if (!(D_800A4218[index] & bit)) {
                 packet.field56 = D_800A4228[j];
-                func_15143134(&D_800A4234[j].x, &packet.position.x, (s32)(arg0->field_1D4 + 0x300));
+                func_15143134(&D_800A4234[j].x, &packet.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
                 func_15143794((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
@@ -3084,16 +3018,16 @@ void func_1513A48C(Vec3i *arg0, u8 arg1, s32 arg2) {
     func_15152190(&config, D_800A4260, D_800A4264, 1, 0.0f, 1,
                   (s32)arg1, arg2);
 }
-void func_1513A594(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
+void func_1513A594(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
     func_1513A5E0((s32)arg1, arg3, arg4);
-    // RULE-EXCEPTION: return-only guard, the reference tests field_1D4 at 0x1513A5CC/0x1513A5D0 (lw, beqz) with an empty branch
-    if (arg0->field_1D4 == NULL) {
+    // RULE-EXCEPTION: return-only guard, the reference tests jointMatrices at 0x1513A5CC/0x1513A5D0 (lw, beqz) with an empty branch
+    if (arg0->jointMatrices == NULL) {
         return;
     }
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
     // so its purpose, wording and position are a guess, copied from the twin guard pair in func_15138E98. It changes the
     // argument homing and reloads before 0x1513A5C4; without it 789; `arg0 == NULL` also scores 0.
-    if ((arg0->field_74 & 0xF) == 0xF) {
+    if ((arg0->hiddenViews & 0xF) == 0xF) {
         return;
     }
 }
@@ -3142,7 +3076,7 @@ void func_1513A5E0(s32 arg0, u8 arg1, s32 arg2) {
                   arg1, arg2);
 }
 
-void func_1513A6E0(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
+void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
     u8 index;
     Vec3f position;
 
@@ -3157,7 +3091,7 @@ void func_1513A6E0(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
         tag[0] = 0xC;
         burst.field0 = 1.0f;
         burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (arg0->field_14C + arg0->field_150) * 0.5f;
+        burst.field8 = burst.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
         burst.angles.x = 0.0f;
         burst.angles.y = 0.0f;
         burst.angles.z = 0.0f;
@@ -3189,7 +3123,7 @@ void func_1513A6E0(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
         burst.field68 = 5;
         burst.field6A = 1;
         burst.owner = arg0;
-        burst.field70 = arg0->field_3B;
+        burst.field70 = arg0->unique_id;
         burst.field72 = 0xC;
         burst.field74 = 0x15;
         for (i = 0, mask = 1; i < 4; i++, mask <<= 1) {
@@ -3203,10 +3137,10 @@ void func_1513A6E0(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
             }
         }
     }
-    if (arg0->field_1D4 == NULL) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
-    if ((arg0->field_74 & 0xF) == 0xF) {
+    if ((arg0->hiddenViews & 0xF) == 0xF) {
         return;
     }
     func_1513A5E0((s32)arg1, arg3, arg4);
@@ -3219,12 +3153,12 @@ void func_1513A6E0(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)(arg0->field_1D4 + 0x300), (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
         packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (arg0->field_14C + arg0->field_150) * 0.5f;
+        packet.field8 = packet.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
         packet.angles = position;
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
@@ -3240,7 +3174,7 @@ void func_1513A6E0(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
         packet.field67 = 0;
         packet.field6A = 1;
         packet.owner = arg0;
-        packet.field70 = arg0->field_3B;
+        packet.field70 = arg0->unique_id;
         packet.field72 = 0xC;
         packet.field74 = 0x15;
         packet.field50 = 0x1039E9;
@@ -3250,7 +3184,7 @@ void func_1513A6E0(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
             if (!(D_800A4278[index] & bit)) {
                 packet.field56 = D_800A4290[j];
-                func_15143134(&D_800A42A0[j].x, &packet.position.x, (s32)(arg0->field_1D4 + 0x300));
+                func_15143134(&D_800A42A0[j].x, &packet.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
                 func_15143794((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
@@ -3265,7 +3199,7 @@ void func_1513A6E0(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
     }
 }
 
-void func_1513ABB8(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 arg5) {
+void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 arg5) {
     u8 index;
     Vec3f position;
 
@@ -3280,7 +3214,7 @@ void func_1513ABB8(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
         tag[0] = 0xC;
         burst.field0 = 1.0f;
         burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (arg0->field_14C + arg0->field_150) * 0.5f;
+        burst.field8 = burst.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
         burst.angles.x = 0.0f;
         burst.angles.y = 0.0f;
         burst.angles.z = 0.0f;
@@ -3312,7 +3246,7 @@ void func_1513ABB8(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
         burst.field68 = 5;
         burst.field6A = 1;
         burst.owner = arg0;
-        burst.field70 = arg0->field_3B;
+        burst.field70 = arg0->unique_id;
         burst.field72 = 0xC;
         burst.field74 = 0x15;
         for (i = 0, mask = 1; i < 2; i++, mask <<= 1) {
@@ -3326,10 +3260,10 @@ void func_1513ABB8(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
             }
         }
     }
-    if (arg0->field_1D4 == NULL) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
-    if ((arg0->field_74 & 0xF) == 0xF) {
+    if ((arg0->hiddenViews & 0xF) == 0xF) {
         return;
     }
     func_1513A5E0((s32)arg1, arg4, arg5);
@@ -3342,12 +3276,12 @@ void func_1513ABB8(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)(arg0->field_1D4 + 0x300), (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
         packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (arg0->field_14C + arg0->field_150) * 0.5f;
+        packet.field8 = packet.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
         packet.angles = position;
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
@@ -3363,7 +3297,7 @@ void func_1513ABB8(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
         packet.field67 = 0;
         packet.field6A = 1;
         packet.owner = arg0;
-        packet.field70 = arg0->field_3B;
+        packet.field70 = arg0->unique_id;
         packet.field72 = 0xC;
         packet.field74 = 0x15;
         packet.field50 = 0x1039E9;
@@ -3373,7 +3307,7 @@ void func_1513ABB8(Blood1380B4State *arg0, f32 *arg1, u8 arg2, void *arg3, u8 ar
         for (j = 0, bit = 1; j < 2; j++, bit <<= 1) {
             if (!(D_800A42D0[index] & bit)) {
                 packet.field56 = D_800A42E4[arg2][j];
-                func_15143134(&D_800A42F4[arg2][j].x, &packet.position.x, (s32)(arg0->field_1D4 + 0x300));
+                func_15143134(&D_800A42F4[arg2][j].x, &packet.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
                 func_15143794((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
@@ -3398,7 +3332,7 @@ void func_1513B0B8(BloodState *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-void func_1513B0F8(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
+void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
     u8 index;
     Vec3f rotation;
     BloodParticlePacket spawn;
@@ -3421,7 +3355,7 @@ void func_1513B0F8(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
     tag = 0xC;
     spawn.field0 = 1.0f;
     spawn.field4 = 1.0f;
-    spawn.field8 = spawn.fieldC = (arg0->field_14C + arg0->field_150) * 0.5f;
+    spawn.field8 = spawn.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
     spawn.angles.x = 0.0f;
     spawn.angles.y = 0.0f;
     spawn.angles.z = 0.0f;
@@ -3453,7 +3387,7 @@ void func_1513B0F8(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
     spawn.field68 = 5;
     spawn.field6A = 1;
     spawn.owner = arg0;
-    spawn.field70 = arg0->field_3B;
+    spawn.field70 = arg0->unique_id;
     spawn.field72 = 0xC;
     spawn.field74 = 0x15;
     for (i = 0, mask = 1; i < 2; i++, mask <<= 1) {
@@ -3467,18 +3401,18 @@ void func_1513B0F8(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
             }
         }
     }
-    if (arg0->field_1D4 == NULL) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
-    if ((arg0->field_74 & 0xF) == 0xF) {
+    if ((arg0->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    func_1503F404((s32)(arg0->field_1D4 + 0x300), (s32)&first[0], (s32)&first[1], (s32)&first[2],
+    func_1503F404((s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                   (s32)&rotation.x, (s32)&rotation.y, (s32)&rotation.z,
                   (s32)&second[0], (s32)&second[1], (s32)&second[2]);
     drop.field0 = 1.0f;
     drop.field4 = 0.64900005f;
-    drop.field8 = drop.fieldC = (arg0->field_14C + arg0->field_150) * 0.5f;
+    drop.field8 = drop.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
     drop.angles = rotation;
     drop.scale.x = 1.0f;
     drop.scale.y = 2.0f;
@@ -3494,7 +3428,7 @@ void func_1513B0F8(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
     drop.field67 = 0;
     drop.field6A = 1;
     drop.owner = arg0;
-    drop.field70 = arg0->field_3B;
+    drop.field70 = arg0->unique_id;
     drop.field72 = 0xC;
     drop.field74 = 0x15;
     drop.field50 = 0x1039E9;
@@ -3506,7 +3440,7 @@ void func_1513B0F8(Blood1380B4State *arg0, f32 *arg1, void *arg2, u8 arg3, s32 a
             u32 random;
 
             drop.field56 = D_800A4330[i];
-            func_15143134(D_800A4338[i], &drop.position.x, (s32)(arg0->field_1D4 + 0x300));
+            func_15143134(D_800A4338[i], &drop.position.x, (s32)((f32 (*)[4][4])arg0->jointMatrices)[0xC]);
             yaw = func_150ADA20();
             pitch = func_150ADA20();
             func_15143794((u8)yaw, (pitch % 35U) - 0x54, (func_150ADA68() * 6.12f) + 3.0f, &drop.velocity);

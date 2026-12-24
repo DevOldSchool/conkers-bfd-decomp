@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1F2730.c
@@ -27,7 +28,7 @@ typedef struct Game1F2730InputPair {
 void func_15145740(void *, void *, void *, void *, f32);
 s32 func_1514654C(void *, s32, s32, const Vec3f **, void **, s32);
 void *func_1503195C(void *, s32, s32);
-void func_151C56A4(void *, u8, s32);
+void func_151C56A4(Vec3f *, u8, s32);
 void func_151C5588(s32, s32, s16, u8, s32);
 s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 func_150ADA68(void);
@@ -116,7 +117,7 @@ void func_151C5588(s32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4) {
                   arg1, 0xFF, 0, arg2, arg3, arg4);
 }
 
-void func_151C56A4(void *arg0, u8 arg1, s32 arg2) {
+void func_151C56A4(Vec3f *arg0, u8 arg1, s32 arg2) {
     LightSettings descriptor;
     s32 position[3];
 
@@ -124,9 +125,9 @@ void func_151C56A4(void *arg0, u8 arg1, s32 arg2) {
     descriptor.updateCallback = -1;
     descriptor.timer = (func_150ADA20() % 3U) + 3;
     descriptor.callbackSet = 0;
-    position[0] = (s32)*(f32 *)arg0;
-    position[1] = (s32)*(f32 *)((u8 *)arg0 + 4);
-    position[2] = (s32)*(f32 *)((u8 *)arg0 + 8);
+    position[0] = (s32)arg0->x;
+    position[1] = (s32)arg0->y;
+    position[2] = (s32)arg0->z;
     func_151602C0(&descriptor, position,
                   (func_150ADA20(arg0) & 1) + 6,
                   0xFF, 0xE8, 0xAB, 0xFF, 0, 0, arg1, arg2);
@@ -167,7 +168,7 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
     s16 i;
     f32 dist;
     Vec3f velocity;
-    void *result;
+    SpriteEffect *result;
     Game1F2730Spawn577C packet;
     f32 value;
     s32 k;
@@ -246,7 +247,7 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
             packet.field28 = packet.field2C = func_150ADA68() * 122.0f + 77.0f;
             result = func_15130280(&packet, 1, NULL, 4, arg6, arg7);
             if (result != NULL) {
-                func_10022EC0((u8 *)result + 0xA8, &value, 4U);
+                func_10022EC0(result + 1, &value, 4U);
             }
         }
     }
@@ -292,6 +293,13 @@ typedef struct {
 } Game1F2730SpawnExtra;
 
 void *func_10022EC0(void *, const void *, u32);
+
+/* What follows the SpriteEffect that func_151C5F44 makes. */
+typedef struct Game1F2730SpawnPayload {
+    f32 value;
+    u8 unk_04[4];
+    Game1F2730SpawnExtra extra;
+} Game1F2730SpawnPayload;
 
 s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, f32 arg3, u8 arg4, s16 arg5,
@@ -356,8 +364,8 @@ s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
     packet.field28 = arg6;
     result = func_15130280(&packet, 1, arg8, 0x10, arg9, arg10);
     if (result != 0) {
-        func_10022EC0((u8 *)result + 0xA8, &value, 4U);
-        func_10022EC0((u8 *)result + 0xB0, &extra, 8U);
+        func_10022EC0(&((Game1F2730SpawnPayload *)((SpriteEffect *)result + 1))->value, &value, 4U);
+        func_10022EC0(&((Game1F2730SpawnPayload *)((SpriteEffect *)result + 1))->extra, &extra, 8U);
     }
     return result;
 }

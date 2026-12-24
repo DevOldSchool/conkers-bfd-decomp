@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1A1B40.c
@@ -78,21 +79,21 @@ void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s
     }
 }
 
-void func_15174920(void *arg0) {
+void func_15174920(Game1944C0MovingEffect *arg0) {
     s32 temp_v1;
     s32 value;
 
-    value = *(u8 *)((u8 *)arg0 + 0x3F);
+    value = arg0->alpha;
     if (value >= 0xC9) {
         value = 0xC8;
     }
-    value -= D_800BE9E4 * *(s32 *)((u8 *)arg0 + 0x18);
+    value -= D_800BE9E4 * arg0->unk_18;
     if (value < 0) {
-        *(s16 *)((u8 *)arg0 + 0x38) = 0;
+        arg0->lifetime = 0;
         return;
     }
-    temp_v1 = *(s32 *)((u8 *)arg0 + 0x14);
-    *(u8 *)((u8 *)arg0 + 0x3F) = (u8) value;
-    *(s16 *)((u8 *)arg0 + 0x34) = (s16) (*(s16 *)((u8 *)arg0 + 0x34) + temp_v1);
-    *(s16 *)((u8 *)arg0 + 0x36) = (s16) (*(s16 *)((u8 *)arg0 + 0x36) + ((s32) (temp_v1 * 8) / 7));
+    temp_v1 = arg0->unk_14;
+    arg0->alpha = (u8) value;
+    arg0->scaleX = (s16) (arg0->scaleX + temp_v1);
+    arg0->scaleY = (s16) (arg0->scaleY + ((s32) (temp_v1 * 8) / 7));
 }

@@ -595,6 +595,6 @@ void (*D_8008F94C[])(s32) = { NULL, (void (*)(s32))func_150F0260, NULL };
 void (*D_8008F958[])(s32) = { NULL, (void (*)(s32))func_150F0280, NULL };
 void (*D_8008F964[])(void *, s32, u8) = {
     NULL,
-    func_150F07E4,
+    (Game1D4E00Callback)func_150F07E4,
     (Game1D4E00Callback)func_151A8A78,
 };
