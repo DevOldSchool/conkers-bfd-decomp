@@ -637,6 +637,7 @@ SECTIONS
     .game_rodata_5d2c0_388 0x800972CC (INFO) : SUBALIGN(4) { *game_5D2C0.o(.rodata.5d2c0_388) }
     .game_rodata_5d2c0_ac4 0x80097A08 (INFO) : SUBALIGN(4) { *game_5D2C0.o(.rodata.5d2c0_ac4) }
     .game_rodata_5d2c0_bfc 0x80097B40 (INFO) : SUBALIGN(4) { *game_5D2C0.o(.rodata.5d2c0_bfc) }
+    .game_rodata_5d2c0_c24 0x80097B68 (INFO) : SUBALIGN(4) { *game_5D2C0.o(.rodata.5d2c0_c24) }
     /* Literal pool before the table: docs/evidence/data-layout/game_1bf090_literal_pool.md. */
     .game_rodata_1bf090 0x800A8030 (INFO) : SUBALIGN(4) { *game_1BF090.o(.rodata) }
     /* Five switch targets after the 1BF090 table: docs/evidence/data-layout/game_1bfcb0_jump_table.md. */
@@ -1270,6 +1271,7 @@ __game_rodata_5d2c0_348_base = ADDR(.game_rodata_5d2c0_348) - 0x348;
 __game_rodata_5d2c0_388_base = ADDR(.game_rodata_5d2c0_388) - 0x388;
 __game_rodata_5d2c0_ac4_base = ADDR(.game_rodata_5d2c0_ac4) - 0xAC4;
 __game_rodata_5d2c0_bfc_base = ADDR(.game_rodata_5d2c0_bfc) - 0xBFC;
+__game_rodata_5d2c0_c24_base = ADDR(.game_rodata_5d2c0_c24) - 0xC24;
 __game_rodata_16ee20_0_base = ADDR(.game_rodata_16ee20_0);
 __game_rodata_16ee20_18_base = ADDR(.game_rodata_16ee20_18) - 0x18;
 __game_rodata_16ee20_41c_base = ADDR(.game_rodata_16ee20_41c) - 0x41C;
@@ -1402,6 +1404,7 @@ ASSERT(SIZEOF(.game_rodata_5d2c0_348) == 0x40, "game_5D2C0 func_15031FC8 table a
 ASSERT(SIZEOF(.game_rodata_5d2c0_388) == 0x73C, "game_5D2C0 func_15031FC8 table at 800972CC extent changed")
 ASSERT(SIZEOF(.game_rodata_5d2c0_ac4) == 0x138, "game_5D2C0 func_15031FC8 table at 80097A08 extent changed")
 ASSERT(SIZEOF(.game_rodata_5d2c0_bfc) == 0x28, "game_5D2C0 func_15031FC8 table at 80097B40 extent changed")
+ASSERT(SIZEOF(.game_rodata_5d2c0_c24) == 0x4, "game_5D2C0 func_150333A8 literal at 80097B68 extent changed")
 ASSERT(SIZEOF(.game_rodata_1bf090) == 0x130, "game_1BF090 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_61950) == 0x20,
        "game_61950 external rodata extent changed")

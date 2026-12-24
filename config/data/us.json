@@ -2918,6 +2918,16 @@
         }
       },
       {
+        "address": "0x80097B68",
+        "section": ".rodata.5d2c0_c24",
+        "owner": {
+          "sources": [
+            "src/game/game_5D2C0.c",
+            "src/done/game/game_5D2C0.c"
+          ]
+        }
+      },
+      {
         "address": "0x80097C80",
         "section": ".rodata",
         "owner": {

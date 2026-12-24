@@ -1258,7 +1258,6 @@ extern const ColorRgb D_80096934[3];
 extern const ColorRgb D_80096940[3];
 extern const ColorRgb D_8009694C[2];
 extern f32 D_800970DC;
-extern f32 D_80097B68;
 extern const u16 D_80097D90[117];
 extern const u8 D_80097E7C[187];
 extern const u16 D_80097F38[7];

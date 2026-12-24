@@ -406,3 +406,10 @@ keeps its `extern` declaration: five literal forms change register numbers in te
 literal of the unit's first function falls. A plain replacement moves the constant's load by one instruction; the
 loop written over the block's two arrays compiles to the ROM's code. The unit's `.rodata` is now one piece,
 `0x80097D90`-`0x800986F0`, and it left the split tool ([record](game_64120_float_constant.md)).
+
+`game_5D2C0`'s extern word `0x80097B68` (`-10000.0f`) became the literal of its only reader `func_150333A8` on
+2026-12-24, after the unit's last jump table; the function's code is unchanged and the unit's split layout gained
+an eleventh range. Its other extern word, `0x800970DC` (`0.008333334f`, `func_15031E7C`), keeps its declaration:
+the literal and `(1.0f / 120.0f)` change ten words (the two statements of the computation are joined and the
+registers change), and a division changes the function's size
+([record](blocked_switch_jump_tables.md)).
