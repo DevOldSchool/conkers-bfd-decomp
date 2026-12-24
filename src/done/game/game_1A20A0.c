@@ -265,7 +265,7 @@ void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
             }
             actor->roll = 0.0f;
             actor->yaw = (f32)angle;
-            actor->yawStep = (f32)((s32)(func_150ADA20() & 0xFF) - 0x80) * D_800A7178;
+            actor->yawStep = (f32)((s32)(func_150ADA20() & 0xFF) - 0x80) * 0.01f;
             actor->fieldBC = 0.0f;
             actor->scale = (f32)(s32)(func_150ADA20() & 0xFFFF) * 0.000030517578125f * arg16 + arg15;
             if (arg13 != -1) {

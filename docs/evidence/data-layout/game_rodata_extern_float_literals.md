@@ -368,3 +368,8 @@ a block the function's code needs, and `0x8009A0F4` in `func_15074A94`, which re
 changes its float registers with `0.3f` written in the two places (two forms tried). The unit's layout has fifteen
 ranges ([placements](game_rodata_literal_sub_pools.md#placements)) and covers `0x80099AD8`-`0x8009A114` except those
 two words.
+
+`game_1A20A0`'s last extern word, `0x800A7178` (`0.01f`), became the literal of its only reader `func_15175390` on
+2026-12-24. The word stands between the literal of `func_15174BF0` and the pool of `func_15175958`, in function
+order, and the function's code is unchanged. The unit's `.rodata` is now one piece, `0x800A7170`-`0x800A71BC`, and
+it left the split tool ([record](game_1a20a0_float_constants.md)).
