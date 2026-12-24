@@ -973,7 +973,6 @@ s32 func_15031E7C(ActorAttachment *arg0, struct127 *arg1) {
     struct197 *object;
     Game5D2C0Command *commands;
     f32 factor;
-    f32 progress;
     u32 index;
     s32 count;
 
@@ -990,9 +989,8 @@ s32 func_15031E7C(ActorAttachment *arg0, struct127 *arg1) {
     } else if (arg1->animationId.uh == 0x56) {
         factor = 0.0f;
     } else {
-        progress = object->animationTime;
-        if ((progress >= 0.0f) && (progress <= 120.0f)) {
-            factor = progress * D_800970DC;
+        if ((object->animationTime >= 0.0f) && (object->animationTime <= 120.0f)) {
+            factor = object->animationTime * 0.008333334f;
             factor = 1.0f - factor;
         } else {
             factor = 0.0f;

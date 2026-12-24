@@ -161,7 +161,6 @@ These float-only units keep their `extern` declarations:
 
 - `game_173D40`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_209B50`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
-- `game_476D0`: one word left (`0x800968E0`, `func_1501A220`); the literal form changes instructions.
 - `game_7FC10`: one word left (`0x80099360`, `func_150528C8`); the literal form changes instructions.
 
 
@@ -196,10 +195,9 @@ front of them, and its whole placement grew from `0x800AA2F0`-`0x800AA300` to `0
 the tables before them, so its `.rodata` is one whole placement at `0x800A24B0`. `func_15109C20` keeps the ROM's code
 only with its size statement written another way ([record](game_1368c0_float_constants.md)).
 
-`game_476D0` was converted in part on 2026-12-24 and stays in the list for one word: the four words
-`0x800968E4`-`0x800968F4` are literals of `func_1501A8C0` and join the unit's placement, which now starts at
-`0x800968E4`. The word at `0x800968E0` (`0.8f`) is not a literal: `func_1501A220` does not keep the ROM's code with
-it in any spelling tried ([record](game_476d0_float_constants.md)).
+`game_476D0` was converted in two steps on 2026-12-24, the second [below](#words-that-needed-another-source-form): the four words
+`0x800968E4`-`0x800968F4` are literals of `func_1501A8C0` and join the unit's placement, which then started at
+`0x800968E4` ([record](game_476d0_float_constants.md)).
 
 `game_79F10`, which was not in the list, was extended on 2026-12-24: the three words `0x80099330`-`0x8009933C` are
 literals of `func_1505210C`, its last function, and its placement runs `0x80099204`-`0x8009933C`
@@ -236,8 +234,7 @@ sixteen literals at `0x800A6AD4`-`0x800A6B14`, one reader per word, in function 
 
 `game_19F150` was converted in part on 2026-12-24: the three words at `0x800A7144`-`0x800A7150` are literals of
 `func_151725FC` and its placement grew from `0x800A6FD0`-`0x800A7144` to `0x800A6FD0`-`0x800A7150`. The next three
-words keep their `extern` declarations: with `0x800A7150` as a literal `func_151725FC` saves the angle in another
-stack slot or gets a smaller frame ([record](game_19f150_jump_table.md)).
+words followed the same day ([below](#words-that-needed-another-source-form)).
 
 `game_1A1B40` got a new placement on 2026-12-24: `0x800A7160`, 8 bytes, 2 literals. Both words (`-10000.0f`,
 `0.017453292f`) are read only by `func_15174690`, in order of use; they start at a 16-byte address and eight zero
@@ -299,8 +296,8 @@ equal to the ROM and the unit has a whole placement again ([record](game_40490_f
 
 `game_1EF500`, a split-layout unit, was converted in part on 2026-12-24: 13 of its 14 extern floats
 (`0x800AAA34`, `0x800AAA3C`-`0x800AAA60`, `0x800AAA80` and `0x800AAA84`) are literals of five functions without
-a change to any function's code. `0x800AAA30` (0.1) stays an extern read of `func_151C2050`, where the literal
-grows the frame by 8 bytes ([record](game_1ef500_float_constants.md)).
+a change to any function's code. `0x800AAA30` (0.1, `func_151C2050`) followed the same day
+([below](#words-that-needed-another-source-form)).
 
 `game_B4080`, a split-layout unit, was converted on 2026-12-24: its six extern floats (`0x8009DA00`-`0x8009DA10`
 and `0x8009DA8C`) are literals of `func_150883B0`, `func_15088D58`, `func_150891E8`, `func_150896EC` and
@@ -360,12 +357,12 @@ of that word the unit's `.rodata` is not one piece.
 `game_981E0` (split layout, reads tables) had 56 extern floats between its ranges, in five runs:
 `0x80099C34`-`0x80099C48`, `0x80099D44`-`0x80099D50`, `0x80099E98`-`0x80099EA8`, `0x80099F2C`-`0x80099F4C` and
 `0x8009A094`-`0x8009A110`. On 2026-12-24 fifty-four became literals of the 28 functions that read them, as plain
-replacements that leave every instruction as it was; the order check passes for all five runs. Two words stay
-extern reads: `0x8009A0DC` in `func_15073FA0`, where the block-scope `extern` declaration of the symbol is what opens
-a block the function's code needs, and `0x8009A0F4` in `func_15074A94`, which reads it through a pointer local and
-changes its float registers with `0.3f` written in the two places (two forms tried). The unit's layout has fifteen
-ranges ([placements](game_rodata_literal_sub_pools.md#placements)) and covers `0x80099AD8`-`0x8009A114` except those
-two words.
+replacements that leave every instruction as it was; the order check passes for all five runs. One word stays an
+extern read: `0x8009A0DC` in `func_15073FA0`, where the block-scope `extern` declaration of the symbol is what opens
+a block the function's code needs. `0x8009A0F4` in `func_15074A94` followed the same day
+([below](#words-that-needed-another-source-form)). The unit's layout has fourteen
+ranges ([placements](game_rodata_literal_sub_pools.md#placements)) and covers `0x80099AD8`-`0x8009A114` except that
+word.
 
 `game_1A20A0`'s last extern word, `0x800A7178` (`0.01f`), became the literal of its only reader `func_15175390` on
 2026-12-24. The word stands between the literal of `func_15174BF0` and the pool of `func_15175958`, in function
@@ -410,10 +407,8 @@ loop written over the block's two arrays compiles to the ROM's code. The unit's 
 
 `game_5D2C0`'s extern word `0x80097B68` (`-10000.0f`) became the literal of its only reader `func_150333A8` on
 2026-12-24, after the unit's last jump table; the function's code is unchanged and the unit's split layout gained
-an eleventh range. Its other extern word, `0x800970DC` (`0.008333334f`, `func_15031E7C`), keeps its declaration:
-the literal and `(1.0f / 120.0f)` change ten words (the two statements of the computation are joined and the
-registers change), and a division changes the function's size
-([record](blocked_switch_jump_tables.md)).
+an eleventh range. Its other extern word, `0x800970DC` (`0.008333334f`, `func_15031E7C`), followed the same day
+([below](#words-that-needed-another-source-form)).
 
 `game_FE850` left the list above on 2026-12-24. Its four words are literals now: `0x800A08B0`-`0x800A08BC`
 (`0.99f`, `0.97f`, `0.95f`, in order of use in `func_150D13A0`) and `0x800A08C0` (`0.2489f`, an argument of
@@ -564,3 +559,49 @@ Six more units were converted on 2026-12-24, each compared on its own object:
   expression in both calls, the function compiles to the ROM's code. The word is not on a 16-byte address, so its
   object starts at the 17 bytes of `0xFF` at `0x800A6C80`; no code reads those and they are not defined.
 - `game_B21B0`: two literals behind its model groups ([record](game_b21b0_jump_table.md)).
+
+## Words that needed another source form
+
+A plain replacement changed the code of these functions. On 2026-12-24 another form of the function was found for
+each, and the words are literals now. In each the earlier source held a value in a local, or a literal behind a
+pointer, that the new form reads where it is used.
+
+| Unit | Words | Function | Form that keeps the ROM's code |
+| --- | --- | --- | --- |
+| `game_EF410` | `0x800A0268` (`8500.0f`) | `func_150C2424` | the literal in both arguments, in place of a pointer to the word |
+| `game_19F150` | `0x800A7150` (`0.017453292f`) | `func_151725FC` | the loop multiplies by `size` itself, without a float copy; the angle's local stands where the copy was |
+| `game_19F150` | `0x800A7154` (`0.017453292f`) | `func_15172B20` | the conversion written in both calls, without a local |
+| `game_1EF500` | `0x800AAA30` (`0.1f`) | `func_151C2050` | the scene id read from the track in each comparison, without the two scene locals |
+| `game_476D0` | `0x800968E0` (`0.8f`) | `func_1501A220` | `D_800BE63C - 2.0f` written in both uses, without a local |
+| `game_5D2C0` | `0x800970DC` (`0.008333334f`) | `func_15031E7C` | `animationTime` read from the object in each use, without a local |
+| `game_981E0` | `0x8009A0F4` (`0.3f`) | `func_15074A94` | a local for `unk148 - 0.3f`, in place of a pointer to the word and a copy of `unk148` |
+
+Where a local's position among the declarations matters (`game_19F150`, `game_1EF500`), only the position that gives
+the ROM's stack offsets is shown to fit; its name is not known. `game_19F150`'s third word, `0x800A7158`
+(`-10000.0f`), is a plain replacement in `func_15172B20`.
+
+The placements that follow from these words:
+
+- `game_EF410` had one placement for the twenty literals of `func_150C2C00`. Its other 42 float words are plain
+  replacements except the one above, and the unit has a split layout of three pieces
+  ([record](game_ef410_float_constants.md)).
+- `game_5D2C0` and `game_1EF500` are one piece now, `0x80096F40`-`0x80097B6C` and `0x800AA9D0`-`0x800AAA88`, and left
+  the split tool.
+- `game_19F150` ends at `0x800A715C`, `game_476D0` starts at `0x800968E0`, and `game_981E0`'s last two ranges are one.
+- `effects/effects_sfx_w1_bee_cavern` got a split layout of two pieces: the two literals of `func_150BDF0C` at
+  `0x800A0000` and the fourteen of `func_150BE494` at `0x800A006C`, all plain replacements.
+
+Three words are still read through an `extern`, 12 bytes in all:
+
+- `0x800A0068` (`0.128f`), `func_150BE2E8` of `effects/effects_sfx_w1_bee_cavern`. With the literal the compiler
+  allocates the clamped factor first and shares one register for the two loads of `1.0f`, which the ROM performs
+  separately. About 1,000 forms were compiled (coordinates in locals, some of them or none, statement order, spelling
+  of the product, the clamp and the conversions); the closest differs in 25 words. A one-element `const` array or a
+  `const` struct with one member gives the ROM's code, but neither is a form the source is likely to have had.
+- `0x80099360` (`0.1f`), `func_150528C8` of `game_7FC10`. The ROM computes the width before it moves the first
+  argument, the literal form after it. About 130 forms (locals for the height, the width and the range in every
+  order, a shared local, other prototypes, the product in the call) differ in the same words or in more.
+- `0x8009A0DC` (`182.04445f`), `func_15073FA0` of `game_981E0`. The ROM shows a block that ends after the store of
+  `y_velocity`. A local in that block gives the block but moves the stack slots after it. A block-scope `typedef`,
+  `enum` or `static` declaration that nothing needs gives the ROM's code; none is used, because it would be there for
+  the compiler alone.

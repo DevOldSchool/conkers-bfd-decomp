@@ -34,14 +34,14 @@ the switch table, one reader each, in function order:
 | `0x800A7144` | `3A83126F` | `0.001f` | `func_151725FC` | literal |
 | `0x800A7148` | `4CBEBC20` | `100000000.0f` | `func_151725FC` | literal |
 | `0x800A714C` | `4CBEBC20` | `100000000.0f` | `func_151725FC` | literal |
-| `0x800A7150` | `3C8EFA35` | `0.017453292f` | `func_151725FC` | still `extern f32 D_800A7150` |
-| `0x800A7154` | `3C8EFA35` | `0.017453292f` | `func_15172B20` | still `extern f32 D_800A7154` |
-| `0x800A7158` | `C61C4000` | `-10000.0f` | `func_15172B20` | still `extern f32 D_800A7158` |
+| `0x800A7150` | `3C8EFA35` | `0.017453292f` | `func_151725FC` | literal |
+| `0x800A7154` | `3C8EFA35` | `0.017453292f` | `func_15172B20` | literal |
+| `0x800A7158` | `C61C4000` | `-10000.0f` | `func_15172B20` | literal |
 
 With the first three written as literals the unit compiles to the ROM's code and its `.rodata` is `0x180` bytes,
 equal to the ROM at `0x800A6FD0`-`0x800A7150`; the placement's extent assertion is `0x180`.
 
-The fourth word does not convert. `func_151725FC` computes `(yaw - 225.0f) * 0.017453292f` once, saves it at
+The fourth word does not convert by replacement alone. `func_151725FC` computes `(yaw - 225.0f) * 0.017453292f` once, saves it at
 `0x40($sp)` across the first of two calls and reloads it for the second; that slot is the home of the last local,
 `angle`. Forms tried:
 
@@ -57,7 +57,10 @@ reads a global that the first call could change, so `angle` stays a variable and
 literal the product is carried to both calls and saved in the first temporary slot. Under that reading the ROM
 frame, taken with a literal, needs 25 local words, the product's temporary and one more word below it than this
 source produces; where that word would come from is not established.
-Because a unit's literals are one run, the two words of `func_15172B20` cannot be placed while `0x800A7150` is
-read through an `extern`.
+The word below it comes from the loop that scales the axes. The source multiplied by a float copy of `size`; with
+`size` itself in both products the compiler adds its own temporary for the converted value. The local for the angle
+then stands where the copy was declared, every local of the function has a use, and the function compiles to the
+ROM's code with the literal ([form](game_rodata_extern_float_literals.md#words-that-needed-another-source-form)). `func_15172B20` writes the conversion in both calls, as measured above. The
+unit's `.rodata` is `0x18C` bytes at `0x800A6FD0`-`0x800A715C`.
 
 Measured on the object alone. No link, integrated build or report has run on this state.

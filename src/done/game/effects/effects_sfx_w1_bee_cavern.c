@@ -93,7 +93,7 @@ void func_150BDF0C(TimedEffect *arg0) {
         payload.owner = (void *)state->value;
         payload.fieldD = 0;
         payload.fieldC = 0;
-        payload.field10 = func_150ADA68() * D_800A0000 + D_800A0004;
+        payload.field10 = func_150ADA68() * 4.064f + 2.513f;
         effect = func_1515548C(&spawn, 10, 0, 0, 0x58, arg0->unk_0C, 0);
         if (effect != 0) {
             func_10022EC0(effect + 1, &payload, 0x58);
@@ -267,13 +267,13 @@ void func_150BE494(void *arg0, u8 arg1, s32 arg2) {
         primary.pitchRange = 0x32;
         primary.speed = 13.0f;
         primary.speedRange = 9.0f;
-        primary.field24 = D_800A006C;
-        primary.field28 = D_800A0070;
+        primary.field24 = -1.3260001f;
+        primary.field28 = 0.441f;
         primary.timer = 0x4B;
         primary.timerRange = 0x28;
         primary.radius = radius;
         primary.field34 = 0.0f;
-        primary.field38 = D_800A0074;
+        primary.field38 = 14.098001f;
         primary.field3C = 1.0f;
         primary.kind = 0xB;
         func_1515080C(&primary, D_800A0010, D_800A0038, 10, NULL, 0, 0, 1, -1, &hit, 55.0f, 0, 0, arg1, arg2);
@@ -288,18 +288,18 @@ void func_150BE494(void *arg0, u8 arg1, s32 arg2) {
         secondary.pitchRange = 0x4B;
         secondary.timer = 0x28;
         secondary.timerRange = 0x14;
-        secondary.field24 = D_800A0078;
-        secondary.field28 = D_800A007C;
-        secondary.field30 = D_800A0080;
-        secondary.field34 = D_800A0084;
-        secondary.field38 = D_800A0088;
+        secondary.field24 = -0.8f;
+        secondary.field28 = 0.303f;
+        secondary.field30 = 0.15100001f;
+        secondary.field34 = 0.15900001f;
+        secondary.field38 = 29.787f;
         func_15152190(&secondary, D_800A0060, D_800A0064, 1, 10.0f, 0, arg1, arg2);
         {
             BeeCavernParticles particles;
             s16 angles[4];
 
             particles.position = position;
-            particles.fieldC = D_800A008C;
+            particles.fieldC = 6.9f;
             particles.count = 4;
             particles.countRange = 3;
             angles[0] = 0;
@@ -316,11 +316,11 @@ void func_150BE494(void *arg0, u8 arg1, s32 arg2) {
             particles.field3E = 0xF;
             particles.field40 = 0;
             particles.kind = 0;
-            particles.field10 = D_800A0090;
-            particles.field14 = D_800A0094;
-            particles.field18 = D_800A0098;
-            particles.field1C = D_800A009C;
-            particles.field20 = D_800A00A0;
+            particles.field10 = 14.900001f;
+            particles.field14 = 1.281f;
+            particles.field18 = 0.54300004f;
+            particles.field1C = 15.7f;
+            particles.field20 = 18.9f;
             particles.field38 = 0.5f;
             func_15153F18(angles, &particles, &hit, arg1, arg2);
             particles.kind = 2;

@@ -4306,9 +4306,8 @@ void func_15074A6C(void) {
 
 void func_15074A94(void) {
     f32 temp_f0;
-    f32 temp_f14;
     f32 var_f2;
-    f32 *new_var = &D_8009A0F4;
+    f32 range;
 
     temp_f0 = func_1505A72C(D_800CC2D0, D_800D154C);
     if (D_800D154C->unk148 < 0.2f) {
@@ -4316,17 +4315,11 @@ void func_15074A94(void) {
     }
     if (temp_f0 < 200.0f) {
         var_f2 = 0.3f;
+    } else if (temp_f0 > 1500.0f) {
+        var_f2 = D_800D154C->unk148;
     } else {
-        temp_f14 = D_800D154C->unk148;
-        if (1500.0f < temp_f0) {
-            var_f2 = temp_f14;
-        } else {
-            f32 temp_f12;
-            temp_f12 = temp_f14 - *new_var;
-            var_f2 = *new_var;
-            var_f2 = var_f2 + (((temp_f0 - 200.0f) / 1300.0f) * temp_f12);
-            temp_f14 = D_800D154C->unk148;
-        }
+        range = D_800D154C->unk148 - 0.3f;
+        var_f2 = 0.3f + (temp_f0 - 200.0f) / 1300.0f * range;
     }
     D_800D154C->targetYScale = var_f2;
     D_800D154C->targetXzScale = D_800D154C->targetYScale;

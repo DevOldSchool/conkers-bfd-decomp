@@ -52,8 +52,9 @@ as the ROM has it. The words stand in order of use and before the literals of `f
 `func_1501B22C`, which follow `func_1501A8C0` in the source.
 
 `func_1501A220`, the unit's first function, multiplies by the word at `0x800968E0` (`3F4CCCCD`,
-`0.8f`), which stands directly before these. It still reads it through `extern f32 D_800968E0`:
-with the literal `0.8f` the function does not keep the ROM's code. The ROM holds the product in
+`0.8f`), which stands directly before these. It read it through `extern f32 D_800968E0` until
+the form at the end of this section was found: with the literal `0.8f` in place of the symbol the function does not
+keep the ROM's code. The ROM holds the product in
 `$f2` (`mul.s $f2,$f0,$f10; trunc.w.s $f16,$f2`); the literal form computes it in `$f16` and
 shifts the registers of the five float instructions after it (seven words differ, no other
 change). Three spellings were compiled, all with that result: the literal in place of the symbol;
@@ -63,8 +64,7 @@ local.
 
 The word is not defined as a const object either: a scratch `const f32 D_800968E0 = 0.8f;` before
 the functions leaves the function's code as it is, but the compiler puts a const scalar in `.data`
-(the object then has 0x10 bytes of `.data` and no such word in `.rodata`). What the original source
-held at `0x800968E0` is not shown.
+(the object then has 0x10 bytes of `.data` and no such word in `.rodata`).
 
 A second pass compiled twelve spellings of the literal form (the literal on either side, `*=`, the
 local reassigned, `(f32)0.8`, block-scope declarations with and without initialisers, a nested
@@ -74,15 +74,18 @@ are exchanged). A `const` struct that holds the one value gives the ROM's code a
 shows that the word behaves as an object at the head of the object's `.rodata`; a struct around
 one scalar is not a form the source is likely to have had, and it is not used.
 
-The generated `game_476D0.o` has 0x30 bytes of `.rodata`: the nine constants in this order and 12
+The form in use has no local for `D_800BE63C - 2.0f`: the expression is written in the product and in the quotient,
+the compiler computes it once, and the function compiles to the ROM's code with `0.8f` ([form](game_rodata_extern_float_literals.md#words-that-needed-another-source-form)). The word is the
+unit's first literal.
+
+The generated `game_476D0.o` has 0x30 bytes of `.rodata`: the ten constants in this order and 8
 zero alignment bytes, with no data relocations. `config/game/us-rodata.ld` maps it as an INFO
-section at `0x800968E4` with a 0x24 extent assertion; `config/data/us.json` records the owner. Only
-the 0x24 payload bytes are claimed: the ROM words at `0x80096908..0x8009690F` are zero, and
+section at `0x800968E0` with a 0x28 extent assertion; `config/data/us.json` records the owner. Only
+the 0x28 payload bytes are claimed: the ROM words at `0x80096908..0x8009690F` are zero, and
 `0x80096910` holds `3DCCCCCD` (`0.1f`), which belongs to the next unit (`func_1501B320` in
-`game_487D0` loads it with the HI16/LO16 pair at `1501B374`/`1501B378`). The word below the mapping,
-`0x800968E0`, is not part of it. No reference assembly, compiler flag or verifier change is
+`game_487D0` loads it with the HI16/LO16 pair at `1501B374`/`1501B378`). No reference assembly, compiler flag or verifier change is
 involved.
 
 Checked per object, no link: all eleven functions of the unit equal the ROM's code with every
-relocation resolved at the placement, and the `.rodata` equals the ROM at `0x800968E4`
+relocation resolved at the placement, and the `.rodata` equals the ROM at `0x800968E0`
 (`romcheck`).

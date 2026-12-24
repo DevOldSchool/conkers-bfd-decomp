@@ -44,7 +44,9 @@ code, and with them the object's `.rodata` would be one piece equal to the ROM a
 expression `255.0f - arg4 * 0.1f` written in both of its uses (the comparison and the shifted cast), with either
 one scene local for both branches or the two scene locals declared next to each other. Both write the
 expression twice and change other declarations to make the frame fit, so they are recorded and not used.
-So that statement keeps its extern read (`D_800AAA30`), and the unit keeps a split layout with two ranges:
-`.rodata.1ef500_0` (the 0x60 bytes of local tables at `0x800AA9D0`) and `.rodata.1ef500_60` (0x54 bytes of
-literals at `0x800AAA34`), with the one open word between them. The object's `.rodata` is 0xC0 bytes, 0xB4 of
-payload.
+
+The form in use keeps `intensity` and drops the two scene locals instead: each comparison reads
+`D_800B0DF0->music.tracks[0].id`, which the compiler loads once per branch, as the ROM does. With `intensity`
+declared between `volume` and `direction` the function has the ROM's frame and code with `0.1f` ([form](game_rodata_extern_float_literals.md#words-that-needed-another-source-form)). The
+object's `.rodata` is then one piece equal to the ROM at `0x800AA9D0`-`0x800AAA88`, 0xB8 bytes of payload, and the
+unit left the split tool.

@@ -290,11 +290,8 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw, s32 size, u8 format) {
-    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0xA4 that no instruction touches; without this local the frame is 0xA0 not 0xA8 (score 169)
     s32 found;
-    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0xA0 that no instruction touches; without this local the frame is 0xA0 not 0xA8 (score 169)
     f32 yawDelta;
-    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x9C that no instruction touches; without this local the frame is 0xA0 not 0xA8 (score 169); other named temps (maxSqB) also score 0
     f32 maxLenSq;
     const s16 (*uvTable)[2];
     f32 lenA;
@@ -302,7 +299,7 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
     f32 minSq;
     f32 axes[2][3];
     f32 denom;
-    f32 scale;
+    f32 yawAngle;
     f32 slopeZ;
     f32 slopeX;
     f32 centerU;
@@ -313,7 +310,6 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
     f32 lenSqB;
     s32 half;
     s32 i;
-    f32 angle;
 
     half = size / 16;
     if (half == 0) {
@@ -356,19 +352,18 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
         lenSqB = minSq;
     }
     lenB = sqrtf(lenSqB);
-    scale = size;
     for (i = 0; i < 3; i++) {
-        axes[0][i] = (axes[0][i] * scale) / lenA;
-        axes[1][i] = (axes[1][i] * scale) / lenB;
+        axes[0][i] = (axes[0][i] * size) / lenA;
+        axes[1][i] = (axes[1][i] * size) / lenB;
         vtx[0].ob[i] = axes[0][i];
         vtx[1].ob[i] = axes[1][i];
         vtx[2].ob[i] = -axes[0][i];
         vtx[3].ob[i] = -axes[1][i];
     }
     yawDelta = yaw - 225.0f;
-    angle = yawDelta * D_800A7150;
-    rotCos = func_15047C00(angle);
-    rotSin = func_15047D60(angle);
+    yawAngle = yawDelta * 0.017453292f;
+    rotCos = func_15047C00(yawAngle);
+    rotSin = func_15047D60(yawAngle);
     if (format == 0x10) {
         centerV = centerU = 256.0f;
         uvTable = D_800A6FF0;
@@ -398,11 +393,9 @@ s32 func_15172B20(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     s32 sp48;
     f32 sp44;
     s32 sp40;
-    f32 angle;
 
-    angle = (arg4 - 90.0f) * D_800A7154;
-    sp50 = func_15047C00(angle);
-    cosv = func_15047D60(angle);
+    sp50 = func_15047C00((arg4 - 90.0f) * 0.017453292f);
+    cosv = func_15047D60((arg4 - 90.0f) * 0.017453292f);
     scale = (f32)arg5;
     arg1 += scale * cosv;
     arg3 += scale * sp50;
@@ -411,7 +404,7 @@ s32 func_15172B20(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     if (sp40 == 0) {
         return 0;
     }
-    if (sp44 == D_800A7158) {
+    if (sp44 == -10000.0f) {
         return 0;
     }
     return func_151725FC((Vtx_t *)arg0, sp40, arg1, sp44, arg3, arg4, arg6, arg7);

@@ -27,16 +27,13 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
                     Vec3f *arg2, s32 arg3, f32 arg4) {
     s32 pan;
     s32 volume;
-    s16 scene;
-    s32 direction;
-    s16 playerScene;
-    Game1C2050Player *player;
     f32 intensity;
+    s32 direction;
+    Game1C2050Player *player;
 
     if (arg0 != 0) {
         if (D_800BE616 != 0 || (player = arg0->player) == 0) {
-            scene = D_800B0DF0->music.tracks[0].id;
-            if (scene == 0x24 || scene == 0x13 || scene == 0x4D || scene == 0x85 || scene == 0x93) {
+            if (D_800B0DF0->music.tracks[0].id == 0x24 || D_800B0DF0->music.tracks[0].id == 0x13 || D_800B0DF0->music.tracks[0].id == 0x4D || D_800B0DF0->music.tracks[0].id == 0x85 || D_800B0DF0->music.tracks[0].id == 0x93) {
                 func_100114D0((s32)arg1->x, (s32)arg1->y, (s32)arg1->z,
                     0x7FFF, 0x3E8, 0x64, &pan, &volume, 0);
                 if ((u32)volume >= 0x1001U) {
@@ -45,9 +42,8 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
                 }
             }
         } else {
-            playerScene = D_800B0DF0->music.tracks[0].id;
-            if (playerScene == 0x24 || playerScene == 0x13) {
-                intensity = 255.0f - arg4 * D_800AAA30;
+            if (D_800B0DF0->music.tracks[0].id == 0x24 || D_800B0DF0->music.tracks[0].id == 0x13) {
+                intensity = 255.0f - arg4 * 0.1f;
                 if (intensity > 16.0f) {
                     direction = func_1000B060(arg2->x, arg2->z, (u32)(player->angle * 40.743664f));
                     func_1000E7A0(8, (func_1510F8CC(arg3) + 1) | ((s32)intensity << 8) | (direction << 16));
