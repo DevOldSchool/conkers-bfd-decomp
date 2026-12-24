@@ -351,3 +351,10 @@ uses `0x800AAC7C` (`0.4f`) twice and the compiler emits one word for both, as th
 became five ([placements](game_rodata_literal_sub_pools.md#placements)); it stays split because its second run of
 tables (`0x800AAC80`) follows the first literal range. The zero word `0x800AAEDC` is read by no code and stays
 unplaced.
+
+`game_AEB40` (split layout): on 2026-12-24 its five extern floats became literals without a change to any function's
+code: `0x8009CBE0` (`func_15081690`, the unit's first function, in front of the `func_15081E78` table) and
+`0x8009CC30`-`0x8009CC3C` (`func_150825C0`, between the `func_15081E78` literal and the `func_150829D8` table). The
+unit now has six ranges ([placements](game_rodata_literal_sub_pools.md#placements)) covering
+`0x8009CBE0`-`0x8009CDCC` except the zero word `0x8009CC2C`, which no code reads and which stays unplaced; because
+of that word the unit's `.rodata` is not one piece.
