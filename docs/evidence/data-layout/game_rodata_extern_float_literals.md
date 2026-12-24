@@ -393,3 +393,10 @@ has one reader, the groups stand in function order around the literals the unit 
 functions keep their code. The comparison in `func_150F1B48` is written `(f32)value > -6553.6f`; the earlier
 constant-first order gives the same code. The unit keeps a split layout, three ranges, because its
 `func_150F1D10` tables stand between its literals ([placements](game_rodata_literal_sub_pools.md)).
+
+`game_F9430`'s eight extern words `0x800A06DC`-`0x800A06FC` became literals of their only reader `func_150CCA7C` on
+2026-12-24, directly after the three words of `func_150CC6B8`. Seven are plain replacements; the last `0.001f`
+changes the frame as a plain replacement, and the function compiles to the ROM's code with the product written at
+the stores, `packet.size0 = packet.size1 = size * 0.001f;`. The word `0x800A06CC` (`401.0f`, `func_150CC6B8`)
+keeps its `extern` declaration: five literal forms change register numbers in ten or twelve words
+([record](game_f9430_float_constants.md)).

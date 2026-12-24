@@ -1723,8 +1723,8 @@ ASSERT(SIZEOF(.game_rodata_f9430_0) == 0x84,
        "game_F9430 tables at 800A0640 extent changed")
 ASSERT(SIZEOF(.game_rodata_f9430_84) == 0x8,
        "game_F9430 ring literal extent changed")
-ASSERT(SIZEOF(.game_rodata_f9430_8c) == 0xC,
-       "game_F9430 particle literal extent changed")
+ASSERT(SIZEOF(.game_rodata_f9430_8c) == 0x2C,
+       "game_F9430 func_150CC6B8 and func_150CCA7C literal extent changed")
 ASSERT(SIZEOF(.game_rodata_64120_0) == 0x4C0,
        "game_64120 tables at 80097D90 extent changed")
 ASSERT(SIZEOF(.game_rodata_64120_4c0) == 0x100,
