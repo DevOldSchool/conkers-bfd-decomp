@@ -71,7 +71,9 @@ void *func_15101F50(u8 *arg0, s32 arg1) {
 }
 typedef struct Game12F400Animation {
     u8 pad0[0x24];
-    u8 *linked24, *linked28, *linked2C;
+    u8 *linked24;
+    BeamEffect *linked28;
+    u8 *linked2C;
     u8 pad30[4];
     u8 *linked34;
     f32 field38, field3C, field40;
@@ -86,7 +88,7 @@ f32 func_150ADA68(void);
 
 s32 func_151022AC(u8 *arg0) {
     Game12F400Animation *state;
-    u8 *scaleLink;
+    BeamEffect *scaleLink;
     LightEffect *particleLink;
     Game12F400Animation *child;
 
@@ -109,7 +111,7 @@ s32 func_151022AC(u8 *arg0) {
     state->field38 += (state->field3C - state->field38) * state->field40;
     if (state->linked28 != NULL) {
         scaleLink = state->linked28;
-        *(f32 *)(scaleLink + 0x2C) = *(f32 *)(scaleLink + 0x30) =
+        scaleLink->width = scaleLink->height =
             (func_150ADA68() * 0.2f + 0.4f) * state->field38;
     }
     state->alphaTimer -= D_800BE9A4;
@@ -120,7 +122,7 @@ s32 func_151022AC(u8 *arg0) {
     state->alpha += (state->targetAlpha - state->alpha) * state->alphaBlend;
     arg0[0x5C] = state->alpha;
     if (state->linked28 != NULL) {
-        state->linked28[0x5C] = arg0[0x5C];
+        state->linked28->alpha = arg0[0x5C];
     }
     if (state->linked24 != NULL) {
         state->linked24[0x2B] = arg0[0x5C];

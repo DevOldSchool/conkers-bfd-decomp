@@ -64,14 +64,37 @@ void func_150B6C90(void) {
     }
 }
 
+/* The effect allocator reserves 0x4C bytes and copies its 0x3C-byte payload at +0x10. */
+typedef struct GameE4070Effect {
+    u8 unknown00[0x10];
+    void *resource;
+    u8 unknown14[4];
+    s32 target_phase;
+    s32 target_y;
+    s32 cycles;
+    s16 lifetime;
+    s16 phase;
+    u8 unknown28[4];
+    f32 x;
+    f32 y;
+    u8 unknown34[8];
+    s16 width;
+    s16 height;
+    s8 callback;
+    u8 frame_count;
+    u8 unknown42[3];
+    u8 opacity;
+    u8 unknown46[6];
+} GameE4070Effect;
+
 void func_150B6D34(void) {
     s32 i;
-    void *temp_v0;
+    GameE4070Effect *temp_v0;
 
     for (i = 0; i < 3; i++) {
         temp_v0 = D_800D9898[i + 5];
         if (temp_v0 != 0) {
-            *(s32 *)((u8 *)temp_v0 + 0x20) = 1;
+            temp_v0->cycles = 1;
         }
     }
     D_800D9890 = 3;
@@ -98,35 +121,12 @@ void func_150B6D78(void) {
     D_800D9890 = 3;
 }
 
-void func_150B6DFC(void *arg0) {
-    *(s16 *)((u8 *)arg0 + 0x34) = (s16) (*(s16 *)((u8 *)arg0 + 0x34) + (D_800BE9E4 * 0x30));
-    if (*(s16 *)((u8 *)arg0 + 0x34) >= 0x801) {
-        *(s16 *)((u8 *)arg0 + 0x34) = -0xC00;
+void func_150B6DFC(Game1944C0MovingEffect *arg0) {
+    arg0->scaleX = (s16)(arg0->scaleX + (D_800BE9E4 * 0x30));
+    if (arg0->scaleX >= 0x801) {
+        arg0->scaleX = -0xC00;
     }
 }
-/* The effect allocator reserves 0x4C bytes and copies its 0x3C-byte payload at +0x10. */
-typedef struct GameE4070Effect {
-    u8 unknown00[0x10];
-    void *resource;
-    u8 unknown14[4];
-    s32 target_phase;
-    s32 target_y;
-    s32 cycles;
-    s16 lifetime;
-    s16 phase;
-    u8 unknown28[4];
-    f32 x;
-    f32 y;
-    u8 unknown34[8];
-    s16 width;
-    s16 height;
-    s8 callback;
-    u8 frame_count;
-    u8 unknown42[3];
-    u8 opacity;
-    u8 unknown46[6];
-} GameE4070Effect;
-
 void func_150B6E3C(GameE4070Effect *effect) {
     s32 distance;
     s32 opacity;
@@ -313,6 +313,20 @@ void func_150B7220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     descriptor.scale_x = arg0 + extent;
     func_15169900(&descriptor, arg3);
 }
+/* The moving picture of func_15169968 as callback 7 of D_8008CA20 uses it. */
+typedef struct GameE4070Slide {
+    u8 unk_00[0x18];
+    s16 startX;
+    s16 startY;
+    s32 duration;
+    s16 targetX;
+    s16 targetY;
+    s16 time;
+    u8 unk_26[6];
+    f32 x;
+    f32 y;
+} GameE4070Slide;
+
 void func_150B73F0(void *arg0) {
     s16 target_y;
     s16 target_x;
@@ -322,15 +336,15 @@ void func_150B73F0(void *arg0) {
     s16 start_x;
     s32 temp_lo;
 
-    start_x = *(s16 *)((u8 *)arg0 + 0x18);
-    start_y = *(s16 *)((u8 *)arg0 + 0x1A);
-    target_x = *(s16 *)((u8 *)arg0 + 0x20);
-    target_y = *(s16 *)((u8 *)arg0 + 0x22);
-    divisor = *(s32 *)((u8 *)arg0 + 0x1C);
-    scale = *(s16 *)((u8 *)arg0 + 0x24);
+    start_x = ((GameE4070Slide *)arg0)->startX;
+    start_y = ((GameE4070Slide *)arg0)->startY;
+    target_x = ((GameE4070Slide *)arg0)->targetX;
+    target_y = ((GameE4070Slide *)arg0)->targetY;
+    divisor = ((GameE4070Slide *)arg0)->duration;
+    scale = ((GameE4070Slide *)arg0)->time;
     temp_lo = (scale * 0x10000) / divisor;
-    *(f32 *)((u8 *)arg0 + 0x2C) = (f32) (((s32) ((target_x - start_x) * temp_lo) >> 0x10) + start_x);
-    *(f32 *)((u8 *)arg0 + 0x30) = (f32) (((s32) ((target_y - start_y) * temp_lo) >> 0x10) + start_y);
+    ((GameE4070Slide *)arg0)->x = (f32) (((s32) ((target_x - start_x) * temp_lo) >> 0x10) + start_x);
+    ((GameE4070Slide *)arg0)->y = (f32) (((s32) ((target_y - start_y) * temp_lo) >> 0x10) + start_y);
 }
 
 

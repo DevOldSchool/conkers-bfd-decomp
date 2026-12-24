@@ -387,12 +387,19 @@ s32 func_151CD7BC(Game1FA770Trail *arg0) {
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
 
+typedef struct Game1FA770FadePoint {
+    Vec3f position;
+    u8 unk_0C[8];
+    s16 alpha;
+    u8 unk_16[6];
+} Game1FA770FadePoint;
+
 s32 func_151CDB94(TrailEffect *arg0) {
-    u8 *base;
+    Game1FA770FadePoint *base;
     s32 prev;
     s32 i;
-    u8 *first;
-    u8 *entry;
+    Game1FA770FadePoint *first;
+    Game1FA770FadePoint *entry;
     f32 span;
     f32 inv;
     f32 diff;
@@ -407,8 +414,8 @@ s32 func_151CDB94(TrailEffect *arg0) {
     if (prev < 0) {
         prev = arg0->capacity - 1;
     }
-    first = arg0->tail * 0x1C + base;
-    span = fabsf(*(f32 *)(prev * 0x1C + base + 4) - *(f32 *)(first + 4));
+    first = &base[arg0->tail];
+    span = fabsf((prev + base)->position.y - first->position.y);
     if (span == 0.0f) {
         return 1;
     }
@@ -416,14 +423,14 @@ s32 func_151CDB94(TrailEffect *arg0) {
     scale = inv * 10.0f;
     i = arg0->tail;
     do {
-        entry = i * 0x1C + base;
-        diff = *(f32 *)(entry + 4) - *(f32 *)(first + 4);
-        *(s16 *)(entry + 0x14) = 0xFF;
+        entry = &base[i];
+        diff = entry->position.y - first->position.y;
+        entry->alpha = 0xFF;
         if (diff < span * 0.19700001f) {
             ratio = inv * 5.076142f;
-            *(s16 *)(entry + 0x14) = (u32)(diff * ratio * 255.0f) & 0xFF;
+            entry->alpha = (u32)(diff * ratio * 255.0f) & 0xFF;
         } else if (span - span * 0.1f < diff) {
-            *(s16 *)(entry + 0x14) = (u32)((span - diff) * scale * 255.0f) & 0xFF;
+            entry->alpha = (u32)((span - diff) * scale * 255.0f) & 0xFF;
         }
         i++;
         if (i >= arg0->capacity) {

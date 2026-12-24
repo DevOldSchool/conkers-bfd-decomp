@@ -652,7 +652,7 @@ void func_1507FC2C(void *arg0) {
     GameFC2CSequence *sequence;
     s32 index;
     f32 fade;
-    u8 *light;
+    struct197 *light;
     s32 changed;
 
     sequence = (GameFC2CSequence *)((u8 *)((struct127 *)arg0)->extension + 0x58);
@@ -667,17 +667,17 @@ void func_1507FC2C(void *arg0) {
     if (flags & 0x10) {
         fade = D_800418B0[D_800419A0][0];
         if (fade >= 0.0f) {
-            light = *(u8 **)((u8 *)arg0 + 0x2D0);
-            *(f32 *)(light + 8) = *(f32 *)(light + 0x18) * (32768.0f - fade) / 32768.0f;
+            light = ((struct127 *)arg0)->animation;
+            light->animationTime = light->duration * (32768.0f - fade) / 32768.0f;
         }
     }
     old = sequence->flags;
     if (flags != old) {
         changed = flags ^ old;
         if ((changed & flags & 1) == 1) {
-            *(u16 *)((u8 *)arg0 + 0x2F8) |= 1;
+            ((struct127 *)arg0)->unk2F8 |= 1;
         } else if ((changed & old & 1) == 1) {
-            *(u16 *)((u8 *)arg0 + 0x2F8) &= 0xFFFE;
+            ((struct127 *)arg0)->unk2F8 &= 0xFFFE;
         }
         if ((changed & flags & 2) == 2) {
             func_1000E7A0(1, 0);

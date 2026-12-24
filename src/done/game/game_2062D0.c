@@ -174,7 +174,7 @@ s32 func_151D8FE0(void) {
     sp1C = *(s32 *)D_800AB34C;
     return ((u8 *)&sp1C)[func_150ADA20() & 3];
 }
-typedef struct {
+typedef struct Game1DC034Packet {
     s32 field00;
     s32 field04;
     s16 field08;
@@ -1115,18 +1115,18 @@ void func_151DB004(void *arg0) {
     ((Game1DC034Packet *)arg0)->field19 = 0;
     ((Game1DC034Packet *)arg0)->field1A = 0;
 }
-void func_151DB068(void *arg0) {
-    s8 temp_v1;
-    s8 temp_v1_2;
+void func_151DB068(Game1DC034Packet *arg0) {
+    u8 temp_v1;
+    u8 temp_v1_2;
 
     temp_v1 = (func_150ADA20() % 56U) + 0x64;
-    *(s8 *)((u8 *)arg0 + 0x15) = temp_v1;
-    *(s8 *)((u8 *)arg0 + 0x14) = temp_v1;
-    *(s8 *)((u8 *)arg0 + 0x16) = 0;
+    arg0->field15 = temp_v1;
+    arg0->field14 = temp_v1;
+    arg0->field16 = 0;
     temp_v1_2 = (func_150ADA20(arg0) % 46U) + 0xB4;
-    *(s8 *)((u8 *)arg0 + 0x19) = temp_v1_2;
-    *(s8 *)((u8 *)arg0 + 0x18) = temp_v1_2;
-    *(s8 *)((u8 *)arg0 + 0x1A) = 0;
+    arg0->field19 = temp_v1_2;
+    arg0->field18 = temp_v1_2;
+    arg0->field1A = 0;
 }
 void func_151DB0CC(void *arg0) {
     ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0x50);
@@ -1184,18 +1184,18 @@ void func_151DB330(void *arg0) {
     ((Game1DC034Packet *)arg0)->field19 = (s8) ((func_150ADA20() & 0xF) + 0x3C);
     ((Game1DC034Packet *)arg0)->field1A = (s8) ((func_150ADA20() % 11U) + 0x19);
 }
-void func_151DB3D8(void *arg0) {
-    s8 temp_v1;
-    s8 temp_v1_2;
+void func_151DB3D8(Game1DC034Packet *arg0) {
+    u8 temp_v1;
+    u8 temp_v1_2;
 
-    *(s8 *)((u8 *)arg0 + 0x14) = 0;
+    arg0->field14 = 0;
     temp_v1 = (func_150ADA20() % 56U) + 0x50;
-    *(s8 *)((u8 *)arg0 + 0x16) = temp_v1;
-    *(s8 *)((u8 *)arg0 + 0x15) = temp_v1;
-    *(s8 *)((u8 *)arg0 + 0x18) = 0;
+    arg0->field16 = temp_v1;
+    arg0->field15 = temp_v1;
+    arg0->field18 = 0;
     temp_v1_2 = (func_150ADA20(arg0) % 46U) + 0xB4;
-    *(s8 *)((u8 *)arg0 + 0x1A) = temp_v1_2;
-    *(s8 *)((u8 *)arg0 + 0x19) = temp_v1_2;
+    arg0->field1A = temp_v1_2;
+    arg0->field19 = temp_v1_2;
 }
 void func_151DB43C(void *arg0) {
     ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0x50);
@@ -1773,7 +1773,7 @@ s32 (*D_8008FD04[])(void) = {
 };
 void (*D_8008FD38[])(void *) = {
     func_151DB004,
-    func_151DB068,
+    (void ( *)(void*))func_151DB068,
     func_151DB0CC,
     func_151DB15C,
     func_151DB1EC,
@@ -1781,8 +1781,8 @@ void (*D_8008FD38[])(void *) = {
     func_151DB2A8,
     func_151DB2CC,
     func_151DB330,
-    func_151DB3D8,
+    (void ( *)(void*))func_151DB3D8,
     func_151DB43C,
-    func_151DB068,
+    (void ( *)(void*))func_151DB068,
     func_151DB4CC,
 };

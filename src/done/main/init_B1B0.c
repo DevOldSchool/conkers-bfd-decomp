@@ -1145,7 +1145,7 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     record = *slot;
     if (record != 0) {
         if (record->field24 != 0 &&
-            func_8000CDA0(((u8 *)record)[0x23], record->owner)) {
+            func_8000CDA0((u8)record->field20, record->owner)) {
             func_80008C6C(((u8 *)&channel)[3], (u8)((*slot)->field24 - 1));
             record = *slot;
             if (((u32)record->volumeOverride) != 0) {
@@ -1167,7 +1167,7 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
         child = record->state;
         if (child != 0) {
             if (record->id == 0) {
-                if (func_8000CDA0(((u8 *)child)[0x1B], child->owner)) {
+                if (func_8000CDA0((u8)child->startMask, child->owner)) {
                     (*slot)->id = -1;
                     func_8000B294(*slot);
                     child = (*slot)->state;
@@ -1218,7 +1218,7 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
                         *slot = 0;
                     }
                 }
-            } else if (func_8000CDA0(((u8 *)child)[0x1B], child->owner)) {
+            } else if (func_8000CDA0((u8)child->startMask, child->owner)) {
                 (*slot)->pauseMode = 0;
                 func_80008F24(((u8 *)&channel)[3]);
             }
@@ -1238,7 +1238,7 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
                     record = *slot;
                 }
             }
-            if (func_8000CDA0(((u8 *)record)[0x1F], record->owner)) {
+            if (func_8000CDA0((u8)record->fadeMask, record->owner)) {
                 record = *slot;
                 (*slot)->current4C = func_8000CD40(record->current4C, record->value, (u16)record->duration);
                 record = *slot;

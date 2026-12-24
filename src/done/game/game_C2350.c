@@ -56,7 +56,9 @@ s32 func_15094FE8(s32 arg0, TextureSource *arg1, s32 arg2, struct GameC2350Owner
 }
 
 typedef struct GameC2350Owner {
-    u8 pad0[0xA];
+    u8 pad0[6];
+    s16 field_6;
+    s16 field_8;
     u8 field_A;
     u8 field_B;
     u8 field_C;
@@ -242,9 +244,9 @@ void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5
     ResolvedTexture *tex;
 
     *arg5 = 0;
-    if (*(s16 *)((u8 *)arg0 + 6) != 0 && *(s16 *)((u8 *)arg0 + 8) != 0) {
-        scaleX = *(s16 *)((u8 *)arg0 + 6);
-        scaleY = *(s16 *)((u8 *)arg0 + 8);
+    if (((GameC2350Owner *)arg0)->field_6 != 0 && ((GameC2350Owner *)arg0)->field_8 != 0) {
+        scaleX = ((GameC2350Owner *)arg0)->field_6;
+        scaleY = ((GameC2350Owner *)arg0)->field_8;
     } else {
         return;
     }
@@ -257,7 +259,7 @@ void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5
         scaleX *= D_800BE628[D_80082FA4].spriteScaleX;
         scaleY *= D_800BE628[D_80082FA4].spriteScaleY;
     }
-    tex = *(ResolvedTexture **)((u8 *)arg0 + 0x10);
+    tex = ((GameC2350Owner *)arg0)->field_10;
     inv = 1.0f / arg3;
     w = (u32)tex->width * scaleX * inv;
     h = (u32)tex->height * scaleY * inv;

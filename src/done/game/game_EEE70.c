@@ -7,12 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-typedef struct GameEEE70State {
-    u8 pad0[0x1D4];
-    void *field_1D4;
-} GameEEE70State;
-
-s32 func_150C19C0(void *arg0, GameEEE70State *arg1, u8 arg2) {
+s32 func_150C19C0(void *arg0, struct127 *arg1, u8 arg2) {
     s32 index;
 
     switch (arg2) {
@@ -23,7 +18,7 @@ s32 func_150C19C0(void *arg0, GameEEE70State *arg1, u8 arg2) {
         index = 0x15;
         break;
     }
-    func_15142314(arg1->field_1D4, index, arg0);
+    func_15142314(arg1->jointMatrices, index, arg0);
     return 1;
 }
 s32 func_150C1A2C(s32 arg0, s32 arg1) {
@@ -47,7 +42,7 @@ typedef struct GameEEE70SpawnPacket {
     u8 pad69;
     u8 field6A;
     u8 pad6B;
-    GameEEE70State *owner;
+    struct127 *owner;
     u8 layer;
     u8 pad71;
     s16 field72, field74;
@@ -58,7 +53,7 @@ void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void func_1514C2F0(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
 f32 func_150ADA68(void);
 
-void func_150C1A40(GameEEE70State *arg0, s32 arg1, s32 arg2) {
+void func_150C1A40(struct127 *arg0, s32 arg1, s32 arg2) {
     Vec3f position;
     f32 average;
     f32 radius;
@@ -72,16 +67,16 @@ void func_150C1A40(GameEEE70State *arg0, s32 arg1, s32 arg2) {
     ModelEffect *result;
     u8 angle;
 
-    if (arg0->field_1D4 != NULL) {
-        average = (*(f32 *)((u8 *)arg0 + 0x150) + *(f32 *)((u8 *)arg0 + 0x14C)) * 0.5f;
+    if (arg0->jointMatrices != NULL) {
+        average = (arg0->xz_scale + arg0->y_scale) * 0.5f;
         func_150C19C0(&position, arg0, arg1);
-        arg2 = ((s32)*(u16 *)((u8 *)arg0 + 0x76) >> 8) + 0x40;
+        arg2 = ((s32)arg0->moveAngle >> 8) + 0x40;
         arg2 &= 0xFF;
         radius = average * 70.0f;
-        func_1514C2F0(position.x, *(f32 *)((u8 *)arg0 + 0x180), position.z,
+        func_1514C2F0(position.x, arg0->groundY, position.z,
                       radius, arg2, arg1 == 1 ? 0x10 : -0x10, 8, 0, 0, radius * 4.04f, 0, 0xFF);
         func_15165F80(-1, (s32)position.x,
-                      (s32)((f32)(s32)*(f32 *)((u8 *)arg0 + 0x180) + 2.0f),
+                      (s32)((f32)(s32)arg0->groundY + 2.0f),
                       (s32)position.z, 8, 0x15, 0, 0xFF, 0);
         packet.type = 5;
         packet.flags = 0x29E9;
@@ -104,7 +99,7 @@ void func_150C1A40(GameEEE70State *arg0, s32 arg1, s32 arg2) {
         packet.field04 = 0.4f;
         packet.angularVelocity.z = 0.0f;
         packet.field4C = -0.9f;
-        packet.layer = arg0->pad0[0x3B];
+        packet.layer = arg0->unique_id;
         packet.field72 = 0x10;
         packet.field74 = 0xF;
         count = (func_150ADA20() & 7) + 5;
@@ -117,7 +112,7 @@ void func_150C1A40(GameEEE70State *arg0, s32 arg1, s32 arg2) {
                 sine = func_151423D8(angle);
                 packet.lifetime = (func_150ADA20() & 0xF) + 0x1E;
                 packet.position.x = radius * cosine + position.x;
-                packet.position.y = *(f32 *)((u8 *)arg0 + 0x180) + 2.0f;
+                packet.position.y = arg0->groundY + 2.0f;
                 packet.position.z = radius * sine + position.z;
                 packet.velocity.x = speed * cosine;
                 packet.velocity.y = 2.0f * speed;
@@ -133,7 +128,7 @@ void func_150C1A40(GameEEE70State *arg0, s32 arg1, s32 arg2) {
                 packet.angularVelocity.y = 25.0f - func_150ADA68() * 50.0f;
                 result = func_15132A4C(&packet, 3, 0xFF, 4, 0xFF, 0);
                 if (result != NULL) {
-                    *(f32 *)(result + 1) = *(f32 *)((u8 *)arg0 + 0x180);
+                    *(f32 *)(result + 1) = arg0->groundY;
                 }
             } while (direction--);
         }

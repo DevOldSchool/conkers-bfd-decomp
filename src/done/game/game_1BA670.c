@@ -550,11 +550,11 @@ void func_1518D6E0(void *arg0) {
 s32 func_1518E298(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     struct127 *temp_v1;
 
-    temp_v1 = *(void **)((u8 *)arg0 + 0x1C);
+    temp_v1 = (struct127 *)((SoundSource *)arg0)->state;
     if ((temp_v1 != 0) && (temp_v1->interaction_state != 0)) {
-        *(s16 *)((u8 *)arg0 + 2) = (s16)(s32)temp_v1->x_position;
-        *(s16 *)((u8 *)arg0 + 4) = (s16)(s32)temp_v1->y_position;
-        *(s16 *)((u8 *)arg0 + 6) = (s16)(s32)temp_v1->z_position;
+        ((SoundSource *)arg0)->x = (s16)(s32)temp_v1->x_position;
+        ((SoundSource *)arg0)->y = (s16)(s32)temp_v1->y_position;
+        ((SoundSource *)arg0)->z = (s16)(s32)temp_v1->z_position;
         return 0;
     }
     return 1;

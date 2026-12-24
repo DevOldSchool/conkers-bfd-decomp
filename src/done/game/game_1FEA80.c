@@ -321,12 +321,12 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
     u16 firstAlpha;
     Game1FEA80RibbonVertex *vtx;
 
-    if (*(s8 *)(arg0 + 0x2C) < 2) {
+    if (((TrailEffect *)arg0)->count < 2) {
         return arg1;
     }
-    state = *(Game1FEA80RibbonState **)(arg0 + 0x98);
-    points = *(Game1FEA80TrailPoint **)(arg0 + 0x94);
-    func_151D5D60(arg0 + 0x84, arg2, (arg0[0x25] * 2 + 10) * sizeof(Game1FEA80RibbonVertex), (void **)&vtx, NULL);
+    state = ((TrailEffect *)arg0)->data;
+    points = ((TrailEffect *)arg0)->points;
+    func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (((TrailEffect *)arg0)->capacity * 2 + 10) * sizeof(Game1FEA80RibbonVertex), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return arg1;
     }
@@ -335,13 +335,13 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
     arg1 = func_15142B7C(arg1, 0x220005, 0x1D0600);
     arg1 = func_1513F4E4(arg1, 0x4C, &flag);
     arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
-    previous = *(s8 *)(arg0 + 0x2E) - 1;
+    previous = ((TrailEffect *)arg0)->head - 1;
     if (previous < 0) {
-        previous = arg0[0x25] - 1;
+        previous = ((TrailEffect *)arg0)->capacity - 1;
     }
     index = previous - 1;
     if (index < 0) {
-        index = arg0[0x25] - 1;
+        index = ((TrailEffect *)arg0)->capacity - 1;
     }
     first = points[previous].position;
     firstX = points[previous].width * points[previous].direction.x;
@@ -398,9 +398,9 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
         previous = index;
         index--;
         if (index < 0) {
-            index = arg0[0x25] - 1;
+            index = ((TrailEffect *)arg0)->capacity - 1;
         }
-        if (previous != *(s8 *)(arg0 + 0x2D)) {
+        if (previous != ((TrailEffect *)arg0)->tail) {
             next = points[index].position;
             nextX = points[index].width * points[index].direction.x;
             firstTexture = points[previous].texture;
@@ -408,7 +408,7 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
             nextTexture = points[index].texture;
             nextAlpha = (points[index].alpha * state->alpha) >> 8;
         }
-    } while (previous != *(s8 *)(arg0 + 0x2D));
+    } while (previous != ((TrailEffect *)arg0)->tail);
     return arg1;
 }
 typedef struct Game1FEA80Leaf {

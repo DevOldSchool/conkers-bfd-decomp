@@ -50,13 +50,13 @@ s32 func_151A6600(u8 *arg0) {
 
     state = (Game1D3AB0State *)((BeamEffect *)arg0 + 1);
     if (arg0[0x127] != 0) {
-        func_1508B20C(*(f32 *)(arg0 + 0x34), *(f32 *)(arg0 + 0x38), *(f32 *)(arg0 + 0x3C), 500.0f);
+        func_1508B20C(((BeamEffect *)arg0)->position.x, ((BeamEffect *)arg0)->position.y, ((BeamEffect *)arg0)->position.z, 500.0f);
     }
     state->angle += state->speed * D_800BE9A4;
     state->angle = func_15144528(state->angle, 2048.0f, 0.0f);
     state->phase += state->phaseRate * D_800BE9E4;
     state->alpha = func_151423D8(state->phase - 0x40) * 63.0f + 192.0f;
-    if (!func_151464B8(*(s16 **)(arg0 + 0x60))) {
+    if (!func_151464B8(((BeamEffect *)arg0)->visibility)) {
         state->pending += (0.393f + func_150ADA68() * 0.437f) * D_800BE9A4;
         if (1.0f < state->pending) {
             packet.field1D = 0x28;

@@ -5,6 +5,7 @@
 #include "game_render_view.h"
 #include <PR/gbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_13F9D0.c
@@ -24,7 +25,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-typedef struct {
+typedef struct Game13F9D0Transform {
     u8 transform[0x30];
     f32 position_x;
     f32 position_y;
@@ -842,12 +843,12 @@ void func_15114B94(u32 arg0) {
 s32 func_15114CC4(void *arg0, s32 arg1, s32 *arg2, s32 arg3) {
     PlacedObject *temp_v1;
 
-    temp_v1 = *(PlacedObject **)((u8 *)arg0 + 0x18);
-    if ((temp_v1 != 0) && ((*arg2 != 0) || (*(s32 *)((u8 *)arg0 + 0x1C) == 0))) {
-        *(s32 *)((u8 *)arg0 + 0x1C) = 1;
-        *(s16 *)((u8 *)arg0 + 2) = temp_v1->x;
-        *(s16 *)((u8 *)arg0 + 4) = temp_v1->y;
-        *(s16 *)((u8 *)arg0 + 6) = temp_v1->z;
+    temp_v1 = ((SoundSource *)arg0)->owner;
+    if ((temp_v1 != 0) && ((*arg2 != 0) || (((SoundSource *)arg0)->state == 0))) {
+        ((SoundSource *)arg0)->state = 1;
+        ((SoundSource *)arg0)->x = temp_v1->x;
+        ((SoundSource *)arg0)->y = temp_v1->y;
+        ((SoundSource *)arg0)->z = temp_v1->z;
         return 0;
     }
     return 1;

@@ -27,6 +27,38 @@ typedef struct Game1CC440Node {
     Game1CC440NodeData data58;
 } Game1CC440Node;
 
+typedef struct Game1CC440Config {
+    void *owner;
+    u8 type;
+    u8 pad5[3];
+    f32 field8;
+    f32 fieldC;
+    Vec3f position;
+    f32 field1C;
+    f32 field20;
+    f32 field24;
+    s16 field28;
+    u8 color[3];
+    u8 pad2D;
+    s16 field2E;
+    s16 field30;
+    s16 field32;
+    s16 field34;
+    u8 pad36[2];
+    f32 field38;
+    f32 field3C;
+    u8 field40;
+    u8 field41;
+    u8 field42;
+    u8 field43;
+    u8 field44;
+    u8 field45;
+    s16 field46;
+    s16 field48;
+    s16 field4A;
+    f32 field4C;
+} Game1CC440Config;
+
 typedef struct Game1CC440State {
     u8 pad0[0x10];
     Vec3f position;
@@ -83,7 +115,7 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
 s32 func_1519EF90(u8 *arg0, u8 arg1, u8 *arg2) {
-    f32 *state;
+    struct127 *state;
     f32 *data;
     f32 dx;
     f32 dz;
@@ -91,13 +123,13 @@ s32 func_1519EF90(u8 *arg0, u8 arg1, u8 *arg2) {
     f32 dirZ;
     f32 dist;
 
-    data = (f32 *)(*(u8 **)arg0 + 0x58);
-    state = *(f32 **)(*(u8 **)arg0 + 0x18);
-    if (*(s32 *)((u8 *)state + 0x1D4) == 0) {
+    data = (f32 *)&((Game1CC440Node *)((Game1CC440Config *)arg0)->owner)->data58;
+    state = ((Game1CC440Node *)((Game1CC440Config *)arg0)->owner)->field18;
+    if ((s32)state->jointMatrices == 0) {
         return 0;
     }
-    dx = state[5] - *(f32 *)(arg0 + 0x20);
-    dz = state[7] - *(f32 *)(arg0 + 0x24);
+    dx = state->x_position - ((Game1CC440Config *)arg0)->field20;
+    dz = state->z_position - ((Game1CC440Config *)arg0)->field24;
     if ((0.0001f < fabsf(dx)) || (0.0001f < fabsf(dz))) {
         f32 inv;
 
@@ -116,12 +148,12 @@ s32 func_1519EF90(u8 *arg0, u8 arg1, u8 *arg2) {
     } else {
         dist = -data[4];
     }
-    *(f32 *)(arg2 + 0) = state[5] + (dist * dirX);
-    *(f32 *)(arg2 + 8) = state[7] - (dist * dirZ);
-    if (state[0x46] < -9500.0f) {
-        *(f32 *)(arg2 + 4) = state[6];
+    ((Vec3f *)arg2)->x = state->x_position + (dist * dirX);
+    ((Vec3f *)arg2)->z = state->z_position - (dist * dirZ);
+    if (state->waterY < -9500.0f) {
+        ((Vec3f *)arg2)->y = state->y_position;
     } else {
-        *(f32 *)(arg2 + 4) = state[0x46];
+        ((Vec3f *)arg2)->y = state->waterY;
     }
     return 1;
 }
@@ -167,38 +199,6 @@ typedef struct Game1CC440Spawn {
     u8 field15;
     u8 pad16[2];
 } Game1CC440Spawn;
-
-typedef struct Game1CC440Config {
-    void *owner;
-    u8 type;
-    u8 pad5[3];
-    f32 field8;
-    f32 fieldC;
-    Vec3f position;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    s16 field28;
-    u8 color[3];
-    u8 pad2D;
-    s16 field2E;
-    s16 field30;
-    s16 field32;
-    s16 field34;
-    u8 pad36[2];
-    f32 field38;
-    f32 field3C;
-    u8 field40;
-    u8 field41;
-    u8 field42;
-    u8 field43;
-    u8 field44;
-    u8 field45;
-    s16 field46;
-    s16 field48;
-    s16 field4A;
-    f32 field4C;
-} Game1CC440Config;
 
 void *func_10022EC0(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);

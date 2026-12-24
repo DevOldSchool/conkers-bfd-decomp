@@ -105,18 +105,18 @@ void func_15191D54(u8 *arg0) {
     s32 enabled;
     Vec3i direction;
     s32 transform;
-    u8 *owner;
+    struct127 *owner;
     Game1BF090Payload *payload;
 
-    owner = *(u8 **)((TimedEffect *)arg0 + 1);
+    owner = *(struct127 **)((TimedEffect *)arg0 + 1);
     payload = (Game1BF090Payload *)((TimedEffect *)arg0 + 1);
-    if (*(s32 *)owner == 0 || ((u8 *)payload)[4] != owner[0x3B]) {
-        *(s16 *)(arg0 + 0xE) = -1;
+    if (owner->interaction_state == 0 || owner->unique_id != payload->mode) {
+        ((TimedEffect *)arg0)->timer = -1;
         return;
     }
     payload->zero += (payload->start + func_150ADA68() * payload->end) * D_800BE9A4;
     if (payload->zero > 1.0f) {
-        transform = *(s32 *)(owner + 0x1D4);
+        transform = (s32)owner->jointMatrices;
         if (transform != 0) {
             func_15143134((f32 *)&payload->origin, (f32 *)&position, (s32)((u8 *)transform + payload->radius));
             if (payload->field60 > 0.0f) {

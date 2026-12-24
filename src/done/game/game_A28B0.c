@@ -981,17 +981,17 @@ void func_15077C1C(void) {
 void func_15077C38(void) {
     f32 distance;
     f32 best;
-    s32 *entry;
+    struct127 *entry;
     s32 i;
 
     best = 9999999.0f;
     D_800D154C->unk222 = 0;
-    for (i = 0, entry = (s32 *)D_800CC2D0; i != 25; i++, entry = (s32 *)((u8 *)entry + 0x32C)) {
-        if (*entry != 0 && *(u8 *)((u8 *)entry + 0x1CA) != 0 &&
-            (*(u8 *)((u8 *)entry + 0x125) == 0 || *(u8 *)((u8 *)entry + 0x125) == 0xFF) &&
-            (*(u8 *)((u8 *)entry + 0x65) == 0 || D_800D1892 != 0) &&
-            (D_800D1890 == *(u8 *)((u8 *)entry + 4) ||
-             (D_800D1891 == *entry && *(u8 *)((u8 *)entry + 0x104) == 0))) {
+    for (i = 0, entry = D_800CC2D0; i != 25; i++, entry++) {
+        if (entry->interaction_state != 0 && entry->health != 0 &&
+            (entry->immune == 0 || entry->immune == 0xFF) &&
+            (entry->parentIndexPlusOne == 0 || D_800D1892 != 0) &&
+            (entry->id == D_800D1890 ||
+             (entry->interaction_state == D_800D1891 && entry->stunned == 0))) {
             if (D_800D1893 == 0) {
                 D_800D154C->unk222 = i;
                 return;

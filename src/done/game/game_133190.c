@@ -567,6 +567,12 @@ typedef struct Game133190ChainObject {
 void *func_10022EC0(void *, const void *, u32);
 void func_151070F8(struct Game133190ChainObject *, s16, s16, f32);
 
+typedef struct Game133190BeamPayload {
+    Game133190SpawnPacket packet;
+    s32 unk_44;
+    Vec3i points[1];        // packet.count of them
+} Game133190BeamPayload;
+
 // arg4 is f32: forwarded in a3 to func_151070F8 (mtc1 a3 at 0x1510712C);
 // callers in game_131F30.c and game_E35C0.c pass float literals.
 s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
@@ -574,7 +580,7 @@ s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
                   u8 arg5, u8 arg6, s32 arg7) {
     s32 result;
     Game133190SpawnPacket packet;
-    u8 *object;
+    Game133190BeamChain *object;
 
     packet.count = (1 << arg2) + 1;
     packet.field48 = 0;
@@ -584,11 +590,11 @@ s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
     result = func_15149130(0, -1, 0x3E, -1, 0, 0x30,
                            (packet.count * 0xC) + 0x48, arg6, arg7);
     if (result != 0) {
-        object = (u8 *)result + 0x28;
+        object = &((Game133190ChainObject *)result)->chain;
         func_10022EC0(object, &packet, 0x44);
-        *(Vec3i **)(object + 0xC) = (Vec3i *)(object + 0x48);
-        (*(Vec3i **)(object + 0xC))[0] = *arg0;
-        (*(Vec3i **)(object + 0xC))[packet.count - 1] = *arg1;
+        object->points = (Vec3f *)((Game133190BeamPayload *)object)->points;
+        ((Vec3i *)object->points)[0] = *arg0;
+        ((Vec3i *)object->points)[packet.count - 1] = *arg1;
         func_151070F8((Game133190ChainObject *)result, 0, (s16)(packet.count - 1), arg4);
     }
     return result;

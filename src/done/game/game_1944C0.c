@@ -313,16 +313,6 @@ void func_15167AD8(void *arg0, u8 arg1, s32 arg2) {
 }
 typedef void (*Game1944C0EffectCallback)(void);
 
-typedef struct Game1944C0AnimatedEffect {
-    u8 pad0[0x10];
-    u8 *data;
-    s16 frame;
-    s16 step;
-    u8 pad18[0xA];
-    s8 fade;
-    u8 alpha;
-    u8 callback;
-} Game1944C0AnimatedEffect;
 void func_15167B44(void *arg0) {
     Game1944C0AnimatedEffect *effect = arg0;
 

@@ -111,23 +111,23 @@ void func_150B5814(void *arg0) {
 
 void func_150B5840(u8 *arg0, u8 *arg1, u8 arg2) {
     s32 temp_t6;
-    u8 *temp_v0;
+    EffectOwner *temp_v0;
 
     temp_t6 = arg2;
-    temp_v0 = arg0 + 0x28;
+    temp_v0 = (EffectOwner *)((TimedEffect *)arg0 + 1);
     if (temp_t6 == 0) {
-        s32 temp_v1 = *(s32 *)arg1;
+        s32 temp_v1 = ((EffectEvent *)arg1)->subject.address;
 
-        if ((temp_v1 == *(s32 *)temp_v0) || (temp_v0[4] == *(u8 *)((u8 *)arg1 + 4))) {
+        if ((temp_v1 == (s32)temp_v0->actor) || (((EffectEvent *)arg1)->unk_04.key == temp_v0->actorKey)) {
             func_1516972C(arg0);
         }
     } else if (temp_t6 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)(arg1 + 4);
-            *(u8 *)(temp_v0 + 4) = *(u8 *)(arg1 + 9);
-        } else if (*(s32 *)(arg1 + 4) == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)arg1;
-            *(u8 *)(temp_v0 + 4) = *(u8 *)(arg1 + 8);
+        if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->subject.address) {
+            temp_v0->actor = (struct127 *)((EffectEvent *)arg1)->unk_04.address;
+            temp_v0->actorKey = ((EffectEvent *)arg1)->unk_09;
+        } else if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->unk_04.address) {
+            temp_v0->actor = (struct127 *)((EffectEvent *)arg1)->subject.address;
+            temp_v0->actorKey = ((EffectEvent *)arg1)->unk_08;
         }
     }
 }

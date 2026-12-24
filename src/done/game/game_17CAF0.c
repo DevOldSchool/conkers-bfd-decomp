@@ -17,14 +17,30 @@ f32 func_15144A74(Vec3f *, Vec3f *);                  /* extern */
 s32 func_15144E80(void *, void *, void *, void *);  /* extern */
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);      /* extern */
 
+typedef struct Game17CAF0SpawnArea {
+    Vec3f position;
+    s16 points[9];          // as in Game71820Hit
+    u8 unk_1E[2];
+    f32 unk_20;
+} Game17CAF0SpawnArea;
+
+typedef struct Game17CAF0Plane {
+    s8 kind;
+    u8 unk_01[3];
+    Vec3f normal;
+    Vec3f unk_10;
+    Vec3f unk_1C;
+    f32 unk_28;
+} Game17CAF0Plane;
+
 void func_1514F640(s32 arg0, u8 *arg1) {
 
-    *(s8 *)((u8 *)arg1 + 0) = 2;
-    *(f32 *)((u8 *)arg1 + 0x28) = (f32) *(f32 *)(arg0 + 0x20);
-    if ((func_15144E80((void *)(arg0 + 0xC), arg1 + 0x10, arg1 + 0x1C, (arg1 + 4)) != 0) && (func_15144A74((arg1 + 4), (void *)arg0) < 0.0f)) {
-        *(f32 *)((u8 *)arg1 + 4) = (f32) -*(f32 *)((u8 *)arg1 + 4);
-        *(f32 *)((u8 *)arg1 + 8) = (f32) -*(f32 *)((u8 *)arg1 + 8);
-        *(f32 *)((u8 *)arg1 + 0xC) = (f32) -*(f32 *)((u8 *)arg1 + 0xC);
+    ((Game17CAF0Plane *)arg1)->kind = 2;
+    ((Game17CAF0Plane *)arg1)->unk_28 = (f32) ((Game17CAF0SpawnArea *)arg0)->unk_20;
+    if ((func_15144E80(((Game17CAF0SpawnArea *)arg0)->points, &((Game17CAF0Plane *)arg1)->unk_10, &((Game17CAF0Plane *)arg1)->unk_1C, &((Game17CAF0Plane *)arg1)->normal) != 0) && (func_15144A74(&((Game17CAF0Plane *)arg1)->normal, &((Game17CAF0SpawnArea *)arg0)->position) < 0.0f)) {
+        ((Game17CAF0Plane *)arg1)->normal.x = (f32) -((Game17CAF0Plane *)arg1)->normal.x;
+        ((Game17CAF0Plane *)arg1)->normal.y = (f32) -((Game17CAF0Plane *)arg1)->normal.y;
+        ((Game17CAF0Plane *)arg1)->normal.z = (f32) -((Game17CAF0Plane *)arg1)->normal.z;
     }
 }
 s32 func_15146078(void *, void *, void *);
@@ -210,7 +226,7 @@ void func_1514FCE8(s16 *arg0, u8 arg1, s32 arg2) {
     }
 }
 void func_1514F640(s32, u8 *);
-typedef struct {
+typedef struct Game17CAF0ParticleConfig {
     Vec3f position;
     s16 countBase;
     s16 countRange;
@@ -619,7 +635,7 @@ void func_15150F90(ParticleBurstConfig *arg0, u8 arg1, u8 arg2, s32 arg3) {
         } while (count != 0);
     }
 }
-typedef struct {
+typedef struct Game1511FCConfig {
     s16 countBase;
     s16 countRange;
     Vec3f position;
@@ -786,7 +802,7 @@ typedef struct {
     s16 field1C, field1E;
 } Game151A38Motion;
 
-typedef struct {
+typedef struct Game151670Config {
     Vec3f position;
     Vec3f normal;
     s16 triangle[9];
@@ -866,7 +882,7 @@ void func_15151670(Game151670Config *arg0, u8 arg1, s32 arg2) {
     }
 }
 
-typedef struct {
+typedef struct Game151A38Config {
     Vec3f position;
     f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
@@ -1124,14 +1140,14 @@ void func_15152190(Game152190Config *arg0, const s32 *arg1, const f32 *arg2, u32
     }
 }
 
-typedef struct {
+typedef struct Game17CAF0Color {
     u8 red;
     u8 green;
     u8 blue;
     u8 alpha;
 } Game17CAF0Color;
 
-typedef struct {
+typedef struct Game152520Config {
     s32 countBase, countRange;
     Vec3f position;
     s16 yawBase, yawRange, pitchBase, pitchRange;
@@ -1231,7 +1247,7 @@ void func_15152520(Game152520Config *arg0, u8 arg1, s32 arg2) {
     }
 }
 
-typedef struct {
+typedef struct Game152874Config {
     s32 countBase, countRange;
     Vec3f position;
     s16 angleBase, angleRange, pitchBase, pitchRange;
@@ -1308,7 +1324,7 @@ void func_15152ABC(Game17CAF0Color *arg0) {
     arg0->green = locals.color[1];
     arg0->blue = locals.color[2];
 }
-typedef struct {
+typedef struct Game152B38Config {
     s32 countBase, countRange;
     Vec3f position;
     f32 sizeBase, sizeRange, spreadBase, spreadRange, speedBase, speedRange;
@@ -1400,7 +1416,7 @@ void func_15152B38(Game152B38Config *arg0, u8 arg1, s32 arg2) {
         } while (count != 0);
     }
 }
-typedef struct {
+typedef struct Game152F70Config {
     Vec3f position;
     f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
@@ -1482,7 +1498,7 @@ void func_15152F70(Game152F70Config *arg0, u8 arg1) {
         } while (count != 0);
     }
 }
-typedef struct {
+typedef struct Game153298Config {
     Vec3f position;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
     f32 speedBase, speedRange;
@@ -1565,7 +1581,7 @@ void func_15153298(Game153298Config *arg0, u8 arg1, s32 arg2) {
         } while (count != 0);
     }
 }
-typedef struct {
+typedef struct Game153634Config {
     s16 countBase, countRange;
     u8 kind, pad05;
     u16 variant;
@@ -1672,7 +1688,7 @@ void func_15153634(Game153634Config *arg0, u8 arg1, u8 arg2, s32 arg3) {
         } while (count != 0);
     }
 }
-typedef struct {
+typedef struct Game1539B4Config {
     s16 countBase, countRange;
     Vec3f position;
     s16 yawBase, pitchBase, yawRange, pitchRange;
@@ -1745,7 +1761,7 @@ void func_151539B4(Game1539B4Config *arg0, u8 arg1) {
     }
 }
 void func_1514F640(s32, u8 *);
-typedef struct {
+typedef struct Game153CCCConfig {
     Vec3f position;
     f32 magnitudeBase, magnitudeRange;
     f32 scaleBase, scaleRange;

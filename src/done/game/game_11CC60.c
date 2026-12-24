@@ -57,14 +57,6 @@ void func_150EF860(BeamEffect *arg0) {
     }
     func_1513CAA0(arg0);
 }
-typedef struct Game11CC60Pair {
-    struct127 *actor;
-    u8 actorKey;            // the unique_id of the actor
-    struct127 *target;
-    u8 targetKey;
-    u8 slot;
-} Game11CC60Pair;
-
 void func_150EF910(u8 *arg0, u8 *arg1, u8 arg2) {
     u8 *p = arg0 + 0x110;
 

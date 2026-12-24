@@ -24,11 +24,11 @@ s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32
 
 void func_150D1C30(u8 *arg0) {
     GameFF0E0Motion *state;
-    u8 *child;
+    LightEffect *child;
     f32 matrix[4][4];
     s32 index;
 
-    state = (GameFF0E0Motion *)(arg0 + 0x28);
+    state = (GameFF0E0Motion *)((TimedEffect *)arg0 + 1);
     if (arg0[0x6C] & 1) {
         state->rotation[0] += state->velocity.x * D_800BE9A4;
         state->rotation[1] += state->velocity.y * D_800BE9A4;
@@ -46,21 +46,21 @@ void func_150D1C30(u8 *arg0) {
                 if (func_150AC9C0(state->position[0], state->position[1], state->position[2],
                                   targetX, targetY, targetZ, NULL, NULL,
                                   &pointX, &pointY, &pointZ, &fraction, NULL, NULL, 0.0f)) {
-                    (*(u8 **)(child + 0x14))[9] = 0;
-                    *(s16 *)(*(u8 **)(child + 0x14) + 0xE) = (s32)pointX;
-                    *(s16 *)(*(u8 **)(child + 0x14) + 0x10) = (s32)pointY;
-                    *(s16 *)(*(u8 **)(child + 0x14) + 0x12) = (s32)pointZ;
-                    (*(u8 **)(child + 0x14))[0x2F] = (u32)(state->intensity * fraction);
+                    child->light->disabled = 0;
+                    child->light->position[0] = (s32)pointX;
+                    child->light->position[1] = (s32)pointY;
+                    child->light->position[2] = (s32)pointZ;
+                    child->light->range = (u32)(state->intensity * fraction);
                 } else {
-                    (*(u8 **)(child + 0x14))[9] = 1;
+                    child->light->disabled = 1;
                 }
             }
         }
     } else {
         for (index = 0; index < 6; index++) {
-            u8 *disabledChild = state->children[index];
+            LightEffect *disabledChild = state->children[index];
             if (disabledChild != NULL) {
-                (*(u8 **)(disabledChild + 0x14))[9] = 1;
+                disabledChild->light->disabled = 1;
             }
         }
     }

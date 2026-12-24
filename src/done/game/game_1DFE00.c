@@ -15,11 +15,11 @@
  */
 
 void func_151B2950(u8 *arg0) {
-    u8 *temp_v0;
+    Game1DF510EffectOwner *temp_v0;
 
-    temp_v0 = *(u8 **)(arg0 + 0x178);
+    temp_v0 = ((Game1DF510Pair *)&((HoltenRopeEffect *)arg0)->link)->owner;
     if (temp_v0 != 0) {
-        *(s32 *)(temp_v0 + (*(u8 *)(arg0 + 0x17C) * 4) + 0x38) = 0;
+        temp_v0->slots.effects[((Game1DF510Pair *)&((HoltenRopeEffect *)arg0)->link)->active] = 0;
     }
 }
 f32 sqrtf(f32);
@@ -156,30 +156,30 @@ void func_151B2F04(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_a2;
     s32 temp_v1;
     s32 replacement;
-    u8 *temp_v0;
+    EffectOwner *temp_v0;
 
-    temp_v0 = (u8 *)(arg0 + 1);
+    temp_v0 = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0x2D) {
         temp_v1 = arg1->subject.address;
-        temp_a2 = *(s32 *)temp_v0;
+        temp_a2 = (s32)temp_v0[0].actor;
         if (temp_v1 == temp_a2) {
-            *(s32 *)temp_v0 = arg1->unk_04.address;
-            *(u8 *)((u8 *)temp_v0 + 4) = arg1->unk_09;
+            temp_v0[0].actor = (struct127 *)arg1->unk_04.address;
+            temp_v0[0].actorKey = arg1->unk_09;
         } else if ((replacement = arg1->unk_04.address) == temp_a2) {
-            *(s32 *)temp_v0 = temp_v1;
-            *(u8 *)((u8 *)temp_v0 + 4) = arg1->unk_08;
+            temp_v0[0].actor = (struct127 *)temp_v1;
+            temp_v0[0].actorKey = arg1->unk_08;
         }
         replacement = arg1->unk_04.address;
         temp_v1 = arg1->subject.address;
-        temp_a2 = *(s32 *)((u8 *)temp_v0 + 8);
+        temp_a2 = (s32)temp_v0[1].actor;
         if (temp_v1 == temp_a2) {
-            *(s32 *)((u8 *)temp_v0 + 8) = replacement;
-            *(u8 *)((u8 *)temp_v0 + 0xC) = arg1->unk_09;
+            temp_v0[1].actor = (struct127 *)replacement;
+            temp_v0[1].actorKey = arg1->unk_09;
             return;
         }
         if (replacement == temp_a2) {
-            *(s32 *)((u8 *)temp_v0 + 8) = temp_v1;
-            *(u8 *)((u8 *)temp_v0 + 0xC) = arg1->unk_08;
+            temp_v0[1].actor = (struct127 *)temp_v1;
+            temp_v0[1].actorKey = arg1->unk_08;
         }
     }
 }

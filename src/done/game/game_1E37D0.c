@@ -727,19 +727,19 @@ typedef struct {
 } Game1E37D0State;
 
 s32 func_151B7678(TrailEffect *arg0, f32 *arg1) {
-    u8 *container;
-    void *temp_v1;
-    void *temp_a2;
+    Game1E37D0RingState *container;
+    EffectOwner *temp_v1;
+    struct127 *temp_a2;
 
     container = arg0->data;
-    temp_v1 = *(void **)(container + 4);
-    temp_a2 = *(void **)temp_v1;
-    if ((*(s32 *)temp_a2 == 0) || (*(u8 *)((u8 *)temp_v1 + 4) != *(u8 *)((u8 *)temp_a2 + 0x3B))) {
+    temp_v1 = (EffectOwner *)container->data;
+    temp_a2 = temp_v1->actor;
+    if ((temp_a2->interaction_state == 0) || (temp_a2->unique_id != temp_v1->actorKey)) {
         return 0;
     }
-    arg1[0] = *(f32 *)((u8 *)temp_a2 + 0x14);
-    arg1[1] = *(f32 *)((u8 *)temp_a2 + 0x18);
-    arg1[2] = *(f32 *)((u8 *)temp_a2 + 0x1C);
+    arg1[0] = temp_a2->x_position;
+    arg1[1] = temp_a2->y_position;
+    arg1[2] = temp_a2->z_position;
     return 1;
 }
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);

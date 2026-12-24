@@ -608,13 +608,13 @@ void func_151C0698(Game1ED0F0Object *arg0, Game1ED0F0Object *arg1, Game1ED0F0Que
     }
 }
 s32 func_151C110C(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6) {
-    void *temp_v1;
+    ModelEffect *temp_v1;
 
-    temp_v1 = *(void **)((u8 *)arg0 + 0x18);
+    temp_v1 = ((SoundSource *)arg0)->owner;
     if ((temp_v1 != 0) && (*arg2 != 0)) {
-        *(s16 *)((u8 *)arg0 + 2) = (s16) (s32) *(f32 *)((u8 *)temp_v1 + 0x38);
-        *(s16 *)((u8 *)arg0 + 4) = (s16) (s32) *(f32 *)((u8 *)temp_v1 + 0x3C);
-        *(s16 *)((u8 *)arg0 + 6) = (s16) (s32) *(f32 *)((u8 *)temp_v1 + 0x40);
+        ((SoundSource *)arg0)->x = (s16) (s32) temp_v1->position.x;
+        ((SoundSource *)arg0)->y = (s16) (s32) temp_v1->position.y;
+        ((SoundSource *)arg0)->z = (s16) (s32) temp_v1->position.z;
         return 0;
     }
     *arg6 = 0;
@@ -792,17 +792,17 @@ void func_151C1798(Game1ED0F0Object *arg0, f32 *arg1) {
 }
 void func_151C1814(u8 *arg0, u8 *arg1, u8 arg2) {
     s32 temp_v1;
-    u8 *temp_v0;
+    Game1ED0F0UpdateState *temp_v0;
 
-    temp_v0 = (void *)(arg0 + 0x170);
+    temp_v0 = (Game1ED0F0UpdateState *)((ModelEffect *)arg0 + 1);
     if (arg2 == 0x2D) {
-        temp_v1 = *(s32 *)((u8 *)arg1 + 0);
-        if (temp_v1 == *(s32 *)((u8 *)temp_v0 + 0x6C)) {
-            *(s32 *)((u8 *)temp_v0 + 0x6C) = (s32) *(s32 *)((u8 *)arg1 + 4);
+        temp_v1 = ((EffectEvent *)arg1)->subject.address;
+        if (temp_v1 == (s32)temp_v0->object) {
+            temp_v0->object = (void *)((EffectEvent *)arg1)->unk_04.address;
             return;
         }
-        if (*(s32 *)((u8 *)arg1 + 4) == *(s32 *)((u8 *)temp_v0 + 0x6C)) {
-            *(s32 *)((u8 *)temp_v0 + 0x6C) = temp_v1;
+        if ((s32)temp_v0->object == ((EffectEvent *)arg1)->unk_04.address) {
+            temp_v0->object = (void *)temp_v1;
         }
     }
 }

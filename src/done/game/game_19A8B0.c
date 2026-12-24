@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_19A8B0.c
@@ -36,32 +37,6 @@ const s16 D_800A6E30[6][7] = {
     { 0, 0, 0, 0, 0, 0, 0 },
     { 0, 50, -30, 0, -260, 390, 127 },
 };
-
-typedef struct Game19A8B0Motion {
-    u8 pad0[0xE];
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 scaleX;
-    s16 scaleY;
-    s16 velocityY;
-    u8 pad1A[5];
-    u8 alpha;
-    u8 pad20[3];
-    u8 kind;
-    u8 active;
-    u8 yFraction;
-    s8 velocityXHigh;
-    u8 velocityXLow;
-    s8 velocityZHigh;
-    u8 velocityZLow;
-    u8 xFraction;
-    u8 zFraction;
-    u8 sizeHigh;
-    u8 sizeLow;
-    u8 pad2E[2];
-    TriggerVolume *link;
-} Game19A8B0Motion;
 
 void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 

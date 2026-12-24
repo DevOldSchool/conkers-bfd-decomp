@@ -603,20 +603,27 @@ void func_150B0348(struct127 *arg0, s32 arg1, s32 arg2) {
 
 /* Call context: func_151149AC: unique active project prototype */
 
+typedef struct GameDC6B0Reach {
+    f32 unk_00;
+    f32 unk_04;
+    PlacedObject *object;
+    Vec3f position;
+} GameDC6B0Reach;
+
 s32 func_150B060C(u8 arg0, void *arg1) {
     PlacedObject *temp_v0;
     PlacedObject *temp_v1;
 
     temp_v0 = func_151149AC(arg0);
-    *(void **)((u8 *)arg1 + 8) = temp_v0;
+    ((GameDC6B0Reach *)arg1)->object = temp_v0;
     if (temp_v0 == 0) {
         return 0;
     }
-    temp_v1 = *(void **)((u8 *)arg1 + 8);
-    *(f32 *)((u8 *)arg1 + 0) = -150.0f;
-    *(f32 *)((u8 *)arg1 + 4) = 4.5f;
-    *(f32 *)((u8 *)arg1 + 0xC) = (f32)temp_v1->x;
-    *(f32 *)((u8 *)arg1 + 0x10) = (f32)temp_v1->y;
-    *(f32 *)((u8 *)arg1 + 0x14) = (f32)temp_v1->z;
+    temp_v1 = ((GameDC6B0Reach *)arg1)->object;
+    ((GameDC6B0Reach *)arg1)->unk_00 = -150.0f;
+    ((GameDC6B0Reach *)arg1)->unk_04 = 4.5f;
+    ((GameDC6B0Reach *)arg1)->position.x = (f32)temp_v1->x;
+    ((GameDC6B0Reach *)arg1)->position.y = (f32)temp_v1->y;
+    ((GameDC6B0Reach *)arg1)->position.z = (f32)temp_v1->z;
     return 1;
 }

@@ -593,19 +593,19 @@ s32 func_150BC488(u8 *arg0) {
         }
     }
 }
-s32 func_150BCBBC(u8 *arg0) {
+s32 func_150BCBBC(struct127 *arg0) {
     f32 width;
     f32 height;
     s32 count;
     s32 ok;
     GameE8C10Particle particle;
 
-    if (arg0[4] != 0x20) {
+    if (arg0->id != 0x20) {
         return 1;
     }
-    if (arg0 != NULL && *(s32 *)arg0 != 0) {
-        width = *(s16 *)(arg0 + 0xE4);
-        height = *(s16 *)(arg0 + 0xE6);
+    if (arg0 != NULL && arg0->interaction_state != 0) {
+        width = arg0->collisionRadius;
+        height = arg0->collisionHalfHeight;
         count = func_150ADA20() & 1;
         particle.field56 = 1;
         particle.field54 = 0x96;
@@ -657,9 +657,9 @@ s32 func_150BCBBC(u8 *arg0) {
             distance = func_150ADA68() * 0.03f + 0.01f;
             sizeA = func_150ADA68() * 0.03f + 0.01f;
             if (func_150ADA20() & 1) {
-                heading = (u8)((*(u16 *)(arg0 + 0x76) >> 8) + (s32)(8 - (func_150ADA20() & 0xF)));
+                heading = (u8)((arg0->moveAngle >> 8) + (s32)(8 - (func_150ADA20() & 0xF)));
             } else {
-                heading = (u8)((*(u16 *)(arg0 + 0x76) >> 8) + (s32)(8 - (func_150ADA20() & 0xF)) - 0x80);
+                heading = (u8)((arg0->moveAngle >> 8) + (s32)(8 - (func_150ADA20() & 0xF)) - 0x80);
             }
             headingSine = func_151423D8(heading);
             headingCosine = func_151423D8(heading - 0x40);
@@ -672,9 +672,9 @@ s32 func_150BCBBC(u8 *arg0) {
             particle.field10 = func_150ADA68() * 360.0f;
             particle.field14 = func_150ADA68() * 360.0f;
             particle.field18 = func_150ADA68() * 360.0f;
-            particle.field28 = *(f32 *)(arg0 + 0x14) + spreadX;
-            particle.field2C = *(f32 *)(arg0 + 0x18) + func_150ADA68() * height + 4.0f;
-            particle.field30 = *(f32 *)(arg0 + 0x1C) + spreadZ;
+            particle.field28 = arg0->x_position + spreadX;
+            particle.field2C = arg0->y_position + func_150ADA68() * height + 4.0f;
+            particle.field30 = arg0->z_position + spreadZ;
             particle.field34 = velocityX;
             particle.field38 = func_150ADA68() * 5.0f + 3.0f;
             particle.field3C = velocityZ;

@@ -116,7 +116,7 @@ s32 func_151600D8(u8 *arg0) {
     s32 selector;
 
     selector = 0;
-    values = (f32 *)((u8 *)arg0 + 0x18);
+    values = (f32 *)((ColourFramebufferEffect *)arg0 + 1);
     index = func_151422DC(selector++, "pos s", -0x7D0, 0x7D0, 0, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1C4);
     values[0] = (f32)index * 0.001f;
     index = func_151422DC(selector++, "pos t", -0x7D0, 0x7D0, 0, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1C9);

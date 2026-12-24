@@ -198,9 +198,9 @@ s32 func_150490A8(void *arg0) {
     return var_v1;
 }
 void func_15049148(void *arg0, f32 arg1, void *arg2) {
-    *(f32 *)((u8 *)arg2 + 0) = (f32) (*(f32 *)((u8 *)arg0 + 0) * arg1);
-    *(f32 *)((u8 *)arg2 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) * arg1);
-    *(f32 *)((u8 *)arg2 + 8) = (f32) (*(f32 *)((u8 *)arg0 + 8) * arg1);
+    ((Vec3f *)arg2)->x = (f32) (((Vec3f *)arg0)->x * arg1);
+    ((Vec3f *)arg2)->y = (f32) (((Vec3f *)arg0)->y * arg1);
+    ((Vec3f *)arg2)->z = (f32) (((Vec3f *)arg0)->z * arg1);
 }
 f32 func_150AD930();                                /* extern */
 
@@ -213,9 +213,9 @@ void func_1504917C(void *arg0, void *arg1) {
     if (temp_fv0 != 0.0f) {
         var_fv1 = 1.0f / temp_fv0;
     }
-    *(f32 *)((u8 *)arg1 + 0) = (f32) (*(f32 *)((u8 *)arg0 + 0) * var_fv1);
-    *(f32 *)((u8 *)arg1 + 4) = (f32) (*(f32 *)((u8 *)arg0 + 4) * var_fv1);
-    *(f32 *)((u8 *)arg1 + 8) = (f32) (*(f32 *)((u8 *)arg0 + 8) * var_fv1);
+    ((Vec3f *)arg1)->x = (f32) (((Vec3f *)arg0)->x * var_fv1);
+    ((Vec3f *)arg1)->y = (f32) (((Vec3f *)arg0)->y * var_fv1);
+    ((Vec3f *)arg1)->z = (f32) (((Vec3f *)arg0)->z * var_fv1);
 }
 void func_150491EC(void *arg0, void *arg1, void *arg2) {
     *(f32 *)((u8 *)arg2 + 0) = (f32) (*(f32 *)((u8 *)arg1 + 0) - *(f32 *)((u8 *)arg0 + 0));

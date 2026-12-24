@@ -15,7 +15,10 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 typedef struct {
-    s32 values[8];
+    s32 values[7];
+    s8 unk_1C;
+    s8 unk_1D;
+    u8 unk_1E[2];
 } Struct15147DA0;
 
 void *func_15147DA0(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4,
@@ -535,8 +538,8 @@ void func_15148F1C(u8 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
     colors.values[4] = 0x10;
     colors.values[5] = 0x80;
     colors.values[6] = 0x20;
-    ((u8 *)&colors)[0x1C] = 0;
-    ((u8 *)&colors)[0x1D] = 9;
+    colors.unk_1C = 0;
+    colors.unk_1D = 9;
     func_15147DA0(&primary, &secondary, 0, 1, 0, 0, 0, 0, 0, 0, 0,
                   &colors, 0, arg11, 1);
 }

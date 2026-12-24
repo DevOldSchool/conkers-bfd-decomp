@@ -1077,7 +1077,7 @@ typedef struct Game1944C0MovingEffect {
     s16 frame, step;
     s16 x, y, z;
     s16 vx, vz;
-    u8 unk_2A[2];
+    s16 unk_2A;             // an update callback's own
     u8 fx, fz, fy;
     s8 callback;
     s16 vy, gravity;
@@ -1370,5 +1370,97 @@ typedef struct GameE3900Spawn {
     u8 pad39[3];
     f32 field3C;
 } GameE3900Spawn;
+
+/* The record of a playing sound that its callback gets: the position it is heard from, and the arguments that
+ * func_1000FA64 was given for the callback. */
+typedef struct SoundSource {
+    u16 unk_00;
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 unk_08[0x10];
+    void *owner;
+    s32 state;
+} SoundSource;
+
+typedef struct Game19A8B0Motion {
+    u8 pad0[0xE];
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 scaleX;
+    s16 scaleY;
+    s16 velocityY;
+    u8 pad1A[5];
+    u8 alpha;
+    u8 pad20[3];
+    u8 kind;
+    u8 active;
+    u8 yFraction;
+    s8 velocityXHigh;
+    u8 velocityXLow;
+    s8 velocityZHigh;
+    u8 velocityZLow;
+    u8 xFraction;
+    u8 zFraction;
+    u8 sizeHigh;
+    u8 sizeLow;
+    u8 pad2E[2];
+    struct TriggerVolume *link;
+} Game19A8B0Motion;
+
+typedef struct Game1DF510EffectSlots {
+    u8 pad0[0x10];
+    void *effects[3];
+    void *field_1C;
+} Game1DF510EffectSlots;
+
+
+typedef struct Game1DF510EffectOwner {
+    u8 pad0[0x28];
+    Game1DF510EffectSlots slots;
+} Game1DF510EffectOwner;
+
+
+typedef struct Game1DF510Actor {
+    u8 pad0[0x14];
+    Vec3f position;
+    u8 pad20[0x1B];
+    u8 generation;
+} Game1DF510Actor;
+
+
+typedef struct Game1DF510Anchor {
+    Game1DF510Actor *actor;
+    u8 generation;
+    u8 mode;
+    u8 pad6[2];
+    Vec3f offset;
+} Game1DF510Anchor;
+
+
+/* The raw copy spans are 0x30, 0x28 and 0x38 bytes. */
+typedef struct Game1DF510Pair {
+    Game1DF510Anchor first;
+    Game1DF510Anchor second;
+    Game1DF510EffectOwner *owner;
+    u8 active;
+    u8 pad2D[3];
+} Game1DF510Pair;
+
+typedef struct Game1944C0AnimatedEffect {
+    u8 pad0[0x10];
+    u8 *data;
+    s16 frame;
+    s16 step;
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad1E[4];
+    s8 fade;
+    u8 alpha;
+    u8 callback;            // row of D_8008CA20
+    u8 unk_25;
+} Game1944C0AnimatedEffect;
 
 #endif

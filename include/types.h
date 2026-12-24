@@ -96,12 +96,15 @@ typedef struct {
     s32 unk38;
     u8  pad3C[0x8];
     s8  unk44;
-    u8  pad45[0x5];
+    u8  pad45;
+    s16 unk_46;
+    u8  pad48[0x2];
     /* 0x4A */ s8  chased; //unk4A;
     /* 0x4B */ s8  chasing; //unk4B;
     /* 0x4C */ u16 wantedHeading;  // direction the actor is asked to move in (stick, C buttons or computer), facingAngle without input; 65536 per turn
     u8  unk4E;
-    u8  pad4F[0x3];
+    u8  unk_4F;
+    u8  pad50[0x2];
     /* 0x52 */ u8  strafeUpdates;  // set to 2 while C buttons are held, halved each update
     u8  pad53;
     /* 0x54 */ s8  noCollisionTicks;  // while above 0 the map collision check func_15044380 is skipped; in 1/30 s

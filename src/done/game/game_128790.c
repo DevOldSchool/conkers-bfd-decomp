@@ -8,8 +8,8 @@
  */
 
 
-s32 func_150FB2E0(void *arg0) {
-    func_150FB240((u8 *) arg0 + 0x2E, *(s16 *)((u8 *) arg0 + 0x22), *(s16 *)((u8 *) arg0 + 0x70), *(s16 *)((u8 *) arg0 + 0x26), *(s16 *)((u8 *) arg0 + 0x28));
+s32 func_150FB2E0(ScreenEffect *arg0) {
+    func_150FB240(&arg0->env[3], arg0->timer, *(s16 *)(arg0 + 1), arg0->fadeTime, arg0->fadeRate);
     return 1;
 }
 

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_197120.c
@@ -240,13 +241,13 @@ void func_1516A538(u8 *arg0) {
     u32 type;
     s32 alpha;
 
-    if (*(s16 *)(arg0 + 0x14) >= 0x300) {
+    if (((Game1944C0AnimatedEffect *)arg0)->frame >= 0x300) {
         type = func_150ADA20(arg0) % 3U;
-        alpha = arg0[0x25];
+        alpha = ((Game1944C0AnimatedEffect *)arg0)->unk_25;
         angle = func_150ADA20(arg0) % 360U;
-        func_15171D4C((f32)*(s16 *)(arg0 + 0x18),
-                      (f32)(*(s16 *)(arg0 + 0x1A) - 0xA),
-                      (f32)*(s16 *)(arg0 + 0x1C), 0x64, 0,
+        func_15171D4C((f32)((Game1944C0AnimatedEffect *)arg0)->x,
+                      (f32)(((Game1944C0AnimatedEffect *)arg0)->y - 0xA),
+                      (f32)((Game1944C0AnimatedEffect *)arg0)->z, 0x64, 0,
                       type + 0x20, (f32)angle, 0,
                       ((alpha * 0x19) / 0xFF) + 0x19, 0, 0x100, 0,
                       arg0[0xC], arg0[1]);
@@ -259,35 +260,35 @@ s32 func_1516A648(u8 *arg0) {
     s32 value;
     s32 height;
 
-    value = arg0[0x1F];
-    if (arg0[0x24] != 0) {
+    value = ((Game19A8B0Motion *)arg0)->alpha;
+    if (((Game19A8B0Motion *)arg0)->active != 0) {
         if (value != 0xFF) {
             value = (s32)((u32)value + (u32)D_800BE9E4 * 0x10U);
             if (value >= 0x100) {
                 value = 0xFF;
             }
-            arg0[0x1F] = value;
+            ((Game19A8B0Motion *)arg0)->alpha = value;
         }
     } else if (value != 0) {
         value = (s32)((u32)value - (u32)D_800BE9E4 * 4U);
         if (value < 0) {
             value = 0;
         }
-        arg0[0x1F] = value;
+        ((Game19A8B0Motion *)arg0)->alpha = value;
     }
-    if ((arg0[0x24] == 0) && (value == 0)) {
+    if ((((Game19A8B0Motion *)arg0)->active == 0) && (value == 0)) {
         return 1;
     }
-    *(s16 *)(arg0 + 0x18) -= 0x12C;
-    func_1516F864((struct Game19A8B0Motion *)arg0);
-    height = (s32)((u32)func_1510F8D8(*(s16 *)(arg0 + 0xE), *(s16 *)(arg0 + 0x10),
-                           *(s16 *)(arg0 + 0x12), 0) + 0xAU);
-    arg0[0x2C] = height >> 8;
+    ((Game19A8B0Motion *)arg0)->velocityY -= 0x12C;
+    func_1516F864((Game19A8B0Motion *)arg0);
+    height = (s32)((u32)func_1510F8D8(((Game19A8B0Motion *)arg0)->x, ((Game19A8B0Motion *)arg0)->y,
+                           ((Game19A8B0Motion *)arg0)->z, 0) + 0xAU);
+    ((Game19A8B0Motion *)arg0)->sizeHigh = height >> 8;
     /* Redundant for u8 storage; omitting it shifts IDO's later scratch registers. */
-    arg0[0x2D] = height & 0xFFFF;
-    if (*(s16 *)(arg0 + 0x10) < height) {
-        *(s16 *)(arg0 + 0x10) = height;
-        *(s16 *)(arg0 + 0x18) = (s32)((f32)*(s16 *)(arg0 + 0x18) * -0.5f);
+    ((Game19A8B0Motion *)arg0)->sizeLow = height & 0xFFFF;
+    if (((Game19A8B0Motion *)arg0)->y < height) {
+        ((Game19A8B0Motion *)arg0)->y = height;
+        ((Game19A8B0Motion *)arg0)->velocityY = (s32)((f32)((Game19A8B0Motion *)arg0)->velocityY * -0.5f);
         func_1516F94C((s32)arg0, 0xE6);
     }
     return 0;
