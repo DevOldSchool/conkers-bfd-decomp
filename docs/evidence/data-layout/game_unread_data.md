@@ -12,8 +12,8 @@ code reads, in one of two ways:
 
 Four 16-byte blocks of zeros were left open, because giving them to a unit would
 have been a guess: `0x800848C0`, `0x800888F0`, `0x80088B70` and `0x80091A20`. The
-last one has an owner since 2026-12-25; [the other three](#three-zero-blocks-still-open)
-do not.
+last one has an owner since 2026-12-25; [the other three](#three-zero-blocks-in-data-only-files)
+are defined in data-only files by a ruling of the same day.
 
 ## How a reader was looked for
 
@@ -67,6 +67,7 @@ bound to main's copies, as in the ROM.
 | `game_data_800A6DF0.c` | `0x800A6DF0`-`0x800A6DFF` (placed to `0x800A6E00`) | 15 | five RGB colours | `game_19A8B0`, `game_197F20` |
 | `game_data_800895C0.c` | `.data 0x800895C0`-`0x800895D0` | 16 | the words 0, 1, 0, 0 | `game_159940` to `game_15ABA0` |
 | `game_data_80088530.c` | `.data 0x80088530`-`0x80088534` (placed to `0x80088540`) | 4 | the string `"%d\n"` | `game_CD5A0` to `game_D5650` |
+| `game_data_800848C0.c`, `game_data_800888F0.c`, `game_data_80088B70.c` | `.data`, 16 bytes at the address in the name | 48 | zeros | [below](#three-zero-blocks-in-data-only-files) |
 
 ## Two ranges that are read after all
 
@@ -79,7 +80,11 @@ Both were listed as unread before this review.
   not proven: the word fills a 16-byte block of its own, and the unit links
   between the neighbours and defines the function.
 
-## Three zero blocks, still open
+## Three zero blocks in data-only files
+
+A maintainer ruling of 2026-12-25 defines these blocks like the other unread data:
+"Original file unknown. Not read." It replaces the part of the ruling of 2026-12-24 that
+left them open. No owner is claimed.
 
 The order of `.data` follows the order of `.text` in all 202 placements, without an
 exception. That limits each block to the units between its neighbours, and the
@@ -94,31 +99,30 @@ reads any of them.
 
 In front of each block stand 12 more zeros that fill the unit before it up to a 16-byte
 address (`0x800848B4`, `0x800888E4`, `0x80088B64`). That unit's own object ends with
-exactly those 12. They stay open with the blocks: the padding check asks for the next
-placement at the end of the range, and as long as the unit before is a candidate for the
-block, all 28 zeros could be one declared run of its data. Only for `0x800888E4` does
-another build speak against that: the debug build has the 16-byte block without
+exactly those 12, so with the block placed the [padding check](../../objdiff.md#object-padding)
+counts them as that unit's end padding. What this does not settle: where the unit before
+is itself a candidate for the block, all 28 zeros could be one run of its data. For
+`0x800888E4` the debug build speaks against that: it has the 16-byte block without
 `game_FDD70`'s floats before it.
 
-## Zeros that are padding but do not count
+## Zeros the unit's own object does not end with
 
-508 of the open bytes are zeros, 1 to 15 at a time, that the unit's own object does not end
-with. The [padding check](../../objdiff.md#object-padding) proves 504 of them in other ways at
-every report run and prints them as "not counted":
+504 bytes are padding that the check proves in two other ways at every report run. The
+ruling of 2026-12-24 covers only zeros that "our own compiled object produces"; the ruling
+of 2026-12-25 counts these too, each group under its own label:
 
 | Group | Ranges | Bytes | Why the unit's object does not show them |
 | --- | ---: | ---: | --- |
 | behind a literal or switch table | 50 | 380 | the original files divide differently from ours |
 | maintained assembly | 12 | 124 | a `.balign 16` in our file writes them, not a compiler |
 
-The last four are `0x8009D95C`, behind the `u8` tables at the end of a unit's constants. In
-US nothing excludes an unread zero there. The ECTS and debug builds have one more small
-table (`54 68`) and its count at that place and no zeros, so the length changes with the
-contents as padding does.
-
 Six of the twelve assembly sections were assembled with IDO's own assembler and no
-alignment directive; it wrote the same zeros. The ruling of 2026-12-24 covers zeros that
-"our own compiled object produces", so counting any of these needs a new one.
+alignment directive; it wrote the same zeros.
+
+Four zeros stay open at `0x8009D95C`, behind the `u8` tables at the end of a unit's
+constants. In US nothing excludes an unread zero there. The ECTS and debug builds have one
+more small table (`54 68`) and its count at that place and no zeros, so the length changes
+with the contents as padding does.
 
 ## Two addresses that are no data
 
@@ -161,11 +165,11 @@ Measured at `7dbaf9ec`. The commit after it changes only this section.
 | `./conker objdiff report` | no compile error; code 100%; Data matched 65,118,326 of 65,120,512, up 20 |
 
 The 20 bytes are the literal at `0x800AAAD8` ([record](game_rodata_literal_sub_pools.md)) and
-the MP3 block at `0x80091A20`. 2,186 bytes stay open, each waiting for a maintainer ruling:
+the MP3 block at `0x80091A20`. 2,186 bytes were open then and were put to the maintainer:
 
 | Bytes | What |
 | ---: | --- |
 | 1,594 | [stored assets](us_unreconstructed_followup.md#follow-up-of-2026-12-25) |
-| 504 | [zeros proven to be padding](#zeros-that-are-padding-but-do-not-count), not counted |
-| 84 | [three zero blocks](#three-zero-blocks-still-open), 48, and the 36 zeros in front of them |
+| 504 | [zeros proven to be padding](#zeros-the-units-own-object-does-not-end-with), not counted then |
+| 84 | [three zero blocks](#three-zero-blocks-in-data-only-files), 48, and the 36 zeros in front of them |
 | 4 | `0x8009D95C`, zeros behind a table, not proven |
