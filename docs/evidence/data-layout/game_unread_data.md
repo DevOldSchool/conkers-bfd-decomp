@@ -173,3 +173,18 @@ the MP3 block at `0x80091A20`. 2,186 bytes were open then and were put to the ma
 | 504 | [zeros proven to be padding](#zeros-the-units-own-object-does-not-end-with), not counted then |
 | 84 | [three zero blocks](#three-zero-blocks-in-data-only-files), 48, and the 36 zeros in front of them |
 | 4 | `0x8009D95C`, zeros behind a table, not proven |
+
+## State after the second ruling of 2026-12-25
+
+The maintainer read a table of twelve items and answered "Count 1 to 8". Of the 2,186 open
+bytes, 2,077 are counted since:
+
+| Bytes | What | How |
+| ---: | --- | --- |
+| 504 | [zeros proven to be padding](#zeros-the-units-own-object-does-not-end-with) | under two labels of their own, 380 and 124 |
+| 48 | [three zero blocks](#three-zero-blocks-in-data-only-files) | data-only files, original file unknown |
+| 36 | the zeros in front of these blocks | object padding by the rule that existed before, now that a placement follows |
+| 1,489 | [stored assets](us_unreconstructed_storage.md#second-ruling-of-2026-12-25-maintainer) | bank 0C child 7, flats 2687, 1759, 1586 and five empty texture slots |
+
+**109 bytes stay open**, as recommended: flats 3811 (53), 3312 (28) and 2647 (24), and the
+four zeros at `0x8009D95C`, which fail the padding proof.

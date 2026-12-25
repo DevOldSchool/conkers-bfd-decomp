@@ -43,8 +43,9 @@ DEFAULT_MAP = "docs/evidence/data-layout/us_unreconstructed_storage.json"
 # bank0C-child2-1C, bank0C-child4-00, bank0C-child4-0C, bank0C-child8-06, bank15-header,
 # bank17-marker, bank16-title and both clips of bank02-unrouted; the ruling of 2026-12-24
 # credited those without a reader, and --include-credited brings them back.  A second
-# ruling of 2026-12-24 credited the last clip of bank02-unrouted (83/18) the same way.
-DEFAULT_WATCH_GROUPS = "bank0C-child7"
+# ruling of 2026-12-24 credited the last clip of bank02-unrouted (83/18) the same way, and
+# the second ruling of 2026-12-25 bank0C-child7 and flat-placeholder.
+DEFAULT_WATCH_GROUPS = "flat-blank,flat-unknown"
 
 # Debugger addresses in the US game.  Main code runs at 0x10000000 + ROM offset.
 PI_RAW_START_DMA = 0x10023850    # osPiRawStartDma(direction, rom, ram, size)

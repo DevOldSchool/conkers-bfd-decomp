@@ -798,7 +798,8 @@ keep their `extern`.
 2026-12-12): `game_FDD70` starts at `game_FD1D0`'s placed end and its nine
 `f32` end at `0x800888E4`; `game_104AE0`'s pointer pair at `0x80088900` ends
 at `game_108320`'s placed start. The zero block `0x800888F0`-`0x800888FF` is
-not referenced and stays outside both.
+not referenced and stays outside both, in a
+[data-only file](game_unread_data.md#three-zero-blocks-in-data-only-files).
 
 `game_10C170` starts at `game_10B7D0`'s placed end. `func_150DECC0` indexes
 `D_80088960` and `D_8008896C` with the values of `D_800A0EC8`, which are 0.0 to
@@ -856,7 +857,7 @@ links after `game_122650` and keeps its `extern`.
 
 `game_127060` starts at `game_126BD0`'s placed end with its flag byte; the end
 is the nearest boundary and the zero block `0x80088B70`-`0x80088B7F` stays
-outside. `game_12B250` reads `0x80088B80` and `game_12B7D0` reads
+outside, in a [data-only file](game_unread_data.md#three-zero-blocks-in-data-only-files). `game_12B250` reads `0x80088B80` and `game_12B7D0` reads
 `0x80088B94`; the only boundary in (`0x80088B80`, `0x80088B94`] is
 `0x80088B90`, which ends `game_12B250` (start at the nearest boundary) and
 starts `game_12B7D0`, which `game_12BD10`'s placed extent ends. `game_981E0`

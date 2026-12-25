@@ -311,7 +311,7 @@ Result: **reader for 20 bytes, rule for the other 15.** Each of flats 1035, 1036
   the start of every flat entry and stores this prefix in `D_800B87A0[id]`:
   `150035F8 lbu t8,0(v0)`, `15003600 lbu t1,1(v0)`, `15003604 lbu t4,2(v0)`,
   `150035FC lbu t7,3(v0)`.
-- Run time: with the group watched (`--watch-groups flat-placeholder`), those four
+- Run time: with the group watched (`--watch-groups flat-placeholder`, with `--include-credited` since the group is credited), those four
   instructions read bytes 0, 1, 2 and 3 of each of the five stored ranges, once each, 20
   reads, during the boot scan. These are the only reads of uncredited bytes that any
   traced run reported.
@@ -330,8 +330,11 @@ value, as the generated zeros under RULING 4 are.
 
 ## Follow-up of 2026-12-25
 
-Nothing in this section is credited. Each finding was derived by one reader and then
-attacked by a second one with their own unpackers and scans.
+Each finding was derived by one reader and then attacked by a second one with their own
+unpackers and scans. The findings credit nothing by themselves. The
+[second ruling of 2026-12-25](us_unreconstructed_storage.md#second-ruling-of-2026-12-25-maintainer)
+counts bank 0C child 7, the five placeholders and flats 2687, 1759 and 1586, in the forms
+named here under "Ruling needed"; flats 3811, 3312 and 2647 stay out.
 
 ### bank 0C child 7 had a loader (240 bytes)
 
@@ -403,7 +406,7 @@ these reproduces the 915 stored bytes.
 
 | Flat | Bytes | Best reading | For | Against |
 | ---: | ---: | --- | --- | --- |
-| 1759 | 240 | I4, stored 64 wide, the picture 62x62 | all 322 value changes are one step (204 F/E, 118 E/D), a soft spot; read as IA4, 37% of the steps would change alpha with intensity, against 3.2% at most in 15 credited IA4 textures and 27.9% in 148 IA8; 42 of 66 I4 textures reach 30% | no credited I4 texture stays at 8 or above; no consumer |
+| 1759 | 240 | I4, stored 64 wide, the picture 62x62 | all 322 value changes are one step (204 F/E, 118 E/D), a soft spot; read as IA4, 36.6% of the edges would change alpha and intensity in a step of one, against at most 9.1% in 25 credited IA4 images and 5.0% in 164 IA8; 44 of the 82 other I4 images reach 30% (numbers [corrected](us_texture_row_pitch.md#1759-and-1586-supported-not-proven)) | no credited I4 texture stays at 8 or above; no consumer |
 | 1586 | 59 | RGBA16 16x16 | 33 credited RGBA16 textures have this size; 8x32 would double every row, which one of 6,967 credited pictures does | other widths are unlikely, not excluded; no consumer |
 | 3312 | 28 | RGBA16 8x16 | bands of 1, 3, 3, 3, 3, 3 rows; 4x32 would double every row; stands before the HUD pictures 3313-3315 | no RGBA16 texture or tile that narrow is known; no consumer |
 | 3811 | 53 | CI8 32x16, four levels | level 2 is level 1 reduced; the four credited 32x16 chains of 1,216 bytes have four levels; the common 16x32 layout is excluded by its row padding | level 0 (three lines) is another picture than level 1 (two blobs): correlation 0.06, no credited chain is below 0.4; bytes 672-703 are zero, so the level count is convention |
