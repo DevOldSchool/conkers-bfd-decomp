@@ -372,7 +372,7 @@ void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
     s32 mode;
     u32 texture;
 
-    // RULE-EXCEPTION: dead image lookup (no ruling yet, MATCH-PENDING): nothing reads texture, so the compiler deletes the
+    // RULE-EXCEPTION: dead image lookup (ruling of 2026-12-26): nothing reads texture, so the compiler deletes the
     // lookup. func_15168118 runs the same lookup before the same call. Without it every temporary from 0x15167C6C
     // addiu $t7,$zero,1 on is numbered one lower (score 270).
     texture = arg1->source->image.id;
@@ -552,9 +552,10 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
     if (arg1->flags & 8) {
         params.flags |= 2;
     }
-    // RULE-EXCEPTION: dead image lookup (no ruling yet, MATCH-PENDING): nothing reads image, so the compiler deletes this
-    // copy of the lookup below; the index 0 is a guess. Without it gdl loses $s1 (0x1516811C sw $s1,0x38($sp)) and
-    // 0x1516813C lui $v1,0x1000 leaves the entry block for the compare at 0x15168190.
+    // RULE-EXCEPTION: dead image lookup (maintainer ruling 2026-12-26, MATCH-PENDING): nothing reads image, so the compiler
+    // deletes this copy of the lookup below. The ruling keeps it pending because the index 0 is a guess. Without it gdl
+    // loses $s1 (0x1516811C sw $s1,0x38($sp)) and 0x1516813C lui $v1,0x1000 leaves the entry block for the compare at
+    // 0x15168190.
     image = arg1->source->image.id;
     if (image >= 0x10000000U) {
         image = arg1->source->image.table[0];

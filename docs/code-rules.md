@@ -293,7 +293,27 @@ so check both in review. The note covers an empty block, not invented code:
 pending because the code written for it is made up.
 
 The [second pass](evidence/matching/pending_functions_20261225.md) records what was
-tried on the 44, and new ROM evidence for seven of them.
+tried on the 44, and new ROM evidence for seven of them. The
+[ruling of 2026-12-26](#ruling-of-2026-12-26) accepts three of those seven.
+
+## Ruling of 2026-12-26
+
+The maintainer accepted three of the 44 functions left pending on 2026-12-25; 41
+stay `MATCH-PENDING`. Each accepted form keeps its `RULE-EXCEPTION` note with the
+evidence.
+
+| Function | Ground |
+|---|---|
+| `func_1506E46C` | **Reused variable, shown by the debug build's code.** `id` holds the masked id and then the table entry. With `chance` rolled first, this source gives the debug function's code (0x1506E334), apart from linked addresses and one member offset, only when `id` is reused; a separate local grows its stack frame from 48 to 56 bytes. |
+| `func_1516D738` | **Unused image lookup that the ECTS build runs at the same place** (0x1515C6D0). |
+| `func_15167C58` | **Unused image lookup that `func_15168118` runs before the same call.** |
+
+The ruling covers these three functions only. Any further dead statement needs a
+ruling of its own, also where another build or a twin function runs it.
+
+`func_15168118` stays pending: its unused lookup needs an index, and the 0 written
+there is a guess. `func_15122440`, `func_150379DC` and `func_150A7CB0` stay pending
+too.
 
 ## Clearing MATCH-PENDING functions
 

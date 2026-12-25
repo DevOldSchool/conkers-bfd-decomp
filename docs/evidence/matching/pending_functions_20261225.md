@@ -3,8 +3,9 @@
 A record of the attempts on the 44 functions left `MATCH-PENDING` by the
 [ruling of 2026-12-25](../../code-rules.md#ruling-of-2026-12-25). Every function
 matches the ROM; the question is whether C without the marked trick gives the same
-bytes. None passed: all 44 stay pending. Seven have new ROM evidence and need a
-maintainer's ruling.
+bytes. None passed. Seven have new ROM evidence, and the
+[ruling of 2026-12-26](../../code-rules.md#ruling-of-2026-12-26) accepted three of
+them, so 41 stay pending.
 
 ## Method
 
@@ -17,17 +18,17 @@ maintainer's ruling.
   evidence only ([beta evidence](../../beta-evidence.md)).
 - Scores are for the best form without a trick; 0 is a match.
 
-## Needs a ruling
+## New ROM evidence
 
-| Function | New evidence |
-|---|---|
-| `func_1506E46C` | Reuse of `id`. With `chance` rolled first and masked with 0xFF, this source gives the debug function's exact code (0x1506E334), apart from linked addresses and one member offset (0x284, 0x288 in retail). A separate `entry` was tried in all 24 local orders and never does (best 23 differing instructions); in the debug build's home order it grows the stack frame from 48 to 56 bytes. |
-| `func_1516D738` | The empty test is now a dead image lookup, which `game_19F150.c` runs before `func_15094F70`. The ECTS build runs it at this place (0x1515C6D0) and compares the image with the last one drawn. |
-| `func_15167C58` | The empty test is now the image lookup that `func_15168118` runs before the same call. |
-| `func_15168118` | One dead copy of its own image lookup replaces three guessed tests. The index 0 in the copy is a guess. |
-| `func_15122440` | The ECTS build has a real test where the source needs `if (1)` (0x151141D8): halfword 0x290, `*arg0->field36C & 0x10` or `arg0->owner->unk102`, around the same three statements in the same order. |
-| `func_150379DC` | The ROM sets `state` to 3 (0x15037FD8) and never tests for it, so an arm for state 3 existed. The empty arm also explains the branch at 0x15038074. |
-| `func_150A7CB0` | Probably assembly. It stores `$a1` to `$a3` raw although its callers pass floats, and 384 plain C forms, with `-O1` and `-O2` and without `-g3`, do not give its last three instructions. |
+| Function | Ruling of 2026-12-26 | New evidence |
+|---|---|---|
+| `func_1506E46C` | Accepted | Reuse of `id`. With `chance` rolled first and masked with 0xFF, this source gives the debug function's exact code (0x1506E334), apart from linked addresses and one member offset (0x284, 0x288 in retail). A separate `entry` was tried in all 24 local orders and never does (best 23 differing instructions); in the debug build's home order it grows the stack frame from 48 to 56 bytes. |
+| `func_1516D738` | Accepted | The empty test is now a dead image lookup, which `game_19F150.c` runs before `func_15094F70`. The ECTS build runs it at this place (0x1515C6D0) and compares the image with the last one drawn. |
+| `func_15167C58` | Accepted | The empty test is now the image lookup that `func_15168118` runs before the same call. |
+| `func_15168118` | Pending: the index is a guess | One dead copy of its own image lookup replaces three guessed tests. The index 0 in the copy is a guess. |
+| `func_15122440` | Pending | The ECTS build has a real test where the source needs `if (1)` (0x151141D8): halfword 0x290, `*arg0->field36C & 0x10` or `arg0->owner->unk102`, around the same three statements in the same order. |
+| `func_150379DC` | Pending | The ROM sets `state` to 3 (0x15037FD8) and never tests for it, so an arm for state 3 existed. The empty arm also explains the branch at 0x15038074. |
+| `func_150A7CB0` | Pending | Probably assembly. It stores `$a1` to `$a3` raw although its callers pass floats, and 384 plain C forms, with `-O1` and `-O2` and without `-g3`, do not give its last three instructions. |
 
 ## No natural form found
 
