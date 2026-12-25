@@ -12,6 +12,10 @@ Map of the 131,325 bytes in the ten `assets/storage/*/unreconstructed` units at
 | Unknown | 601 | 601 | 28 | 28 | 28 |
 | **Total** | **131,325** | **131,325** | **131,325** | **131,325** | **131,325** |
 
+The [follow-up of 2026-12-25](us_unreconstructed_followup.md#follow-up-of-2026-12-25) found a
+loader for bank 0C child 7, a layout for flat 2687 and better readings for four more flats. It
+credits nothing; where it differs from the tables below, it is the newer state.
+
 **1,594 bytes stay unreconstructed and uncredited** (2,060 before the
 [ruling of 2026-12-25](#ruling-of-2026-12-25-maintainer-flat-1692), 2,796 before the
 [second ruling of 2026-12-24](#second-ruling-of-2026-12-24-maintainer-clip-8318), 27,642
