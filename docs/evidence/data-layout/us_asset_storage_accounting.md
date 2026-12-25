@@ -39,11 +39,11 @@ match those original bytes exactly. The coverage proof records every physical
 span; concatenation does not claim contiguous storage or original object ownership.
 These remainder units (33 when this accounting landed; 3 since the ruling of
 2026-12-24: flat, bank02 and bank0C; 2 since the second ruling of that day, which
-completed bank02) have no base object and are explicitly incomplete.
+completed bank02; 1, flat, since the second ruling of 2026-12-25; none since the fourth) have no base object and are explicitly incomplete.
 Native objdiff measures their bytes; the generator never patches native totals.
 Validation rejects any credit, candidate or completion for these remainder units.
 
-The existing reconstructed font (5,440 bytes), textures (9,493,061 bytes) and
+The existing reconstructed font (5,440 bytes), textures (9,494,881 bytes) and
 models (28,216 bytes) retain their actual linker-input, fresh encode, independent
 reference and source-stability checks. A copied raw asset or rewrapped encoded
 MP3 stream does not automatically earn reconstruction credit. Model storage

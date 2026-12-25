@@ -54,10 +54,8 @@ class AssetReadWatchTest(unittest.TestCase):
         groups = {item[2] for item in ranges}
         for name in watch.DEFAULT_WATCH_GROUPS.split(","):
             self.assertIn(name, groups)
-        # Flats that are still held are targets; flats that the rulings of 2026-12-24 and 2026-12-25 credited are not.
-        self.assertIn(1759, flats)
-        self.assertNotIn(2873, flats)
-        self.assertNotIn(1692, flats)
+        # The unidentified flat stays a target; flats that the rulings of 2026-12-24 and 2026-12-25 credited otherwise do not.
+        self.assertEqual({2647}, flats)
         self.assertNotIn("bank15-header", groups)
 
     def test_credited_groups_can_be_watched_again(self) -> None:
@@ -65,7 +63,7 @@ class AssetReadWatchTest(unittest.TestCase):
         groups = {item[2] for item in ranges}
         # Groups credited by a ruling without a known reader, as traced on 2026-12-23.
         for name in ("bank0C-child2-1C", "bank0C-child4-00", "bank0C-child4-0C", "bank0C-child8-06", "bank15-header",
-                     "bank17-marker", "bank16-title", "bank02-clip-82-0"):
+                     "bank17-marker", "bank16-title", "bank02-clip-82-0", "bank0C-child7", "flat-placeholder"):
             self.assertIn(name, groups)
         self.assertIn(2873, flats)
         # The 58 textures rebuilt on measured evidence carry no ruling and stay out.

@@ -97,7 +97,7 @@ only.
 | `game_AC030` | `0x80086BA0`-`0x80086C60` | 188 | 33 frame-sequence pointers, 11 byte-string pointers and `s32[3]` target groups |
 | `game_AE1D0` | `0x80086C60`-`0x80086C90` | 48 | 12 collision-sphere list pointers |
 | `game_AEB40` | `0x80086C90`-`0x80087240` | 1452 | five hit filters, two unreferenced zero words, six model-list pointers and 175 command-list records |
-| `game_B21B0` (partial) | `0x80087240`-`0x80087260` | 28 | seven model-group pointers |
+| `game_B21B0` | `0x80087240`-`0x80087260` | 28 | seven model-group pointers |
 | `game_B3020` (partial) | `0x80087290`-`0x800872A0` | 13 (16) | two `s16` image sizes and two `u8` point indices |
 | `game_B4080` (partial) | `0x800872A0`-`0x80087390` | 228 | record pointer, eight five-entry tables indexed by `D_800E0BD0`, a 5x3 range table, `func_1508DC24`'s counter, two byte tables and a count |
 | `game_BC510` (partial) | `0x80087390`-`0x800873D0` | 60 | one display list, the four-byte initializer of the local `bars` array in `func_150918EC` (`0x800873B0`) and four byte tables |
@@ -402,9 +402,10 @@ entry for each display-list command's opcode byte, and every entry is one of
 this unit's functions (`0x15040748`-`0x15040D78`). `func_15040350`,
 `func_150403C8` and `func_15040CC8` use the word at `0x800848B0` (zero in the
 ROM); no other unit references the extent. `game_6E240`, which links between this unit and `game_6E770`, is
-matched C without `.data`, so the zero block `0x800848C0`-`0x800848CF` belongs
-to `game_6D800` or to `game_6E770`; the end is placed at `0x800848C0`, the
-nearest boundary after the unit's last object, and the block stays preserved.
+matched C without `.data`. That does not exclude it as the owner of the zero block
+`0x800848C0`-`0x800848CF`: a variable nothing reads leaves no trace in matched code.
+The block has a data-only file since 2026-12-25, with all three units as candidates
+([record](game_unread_data.md#three-zero-blocks-in-data-only-files)).
 
 `game_6E770` has only its end fixed, by content (maintainer ruling 2026-12-12,
 one end fixed). `func_150412C0` loads the texture at `0x80084930` with
@@ -701,8 +702,10 @@ pointers name the unit's `.rodata` groups at `0x8009D920`-`0x8009D953`
 (sizes in `D_8009D954`). The bytes from `0x80087260` to `0x8008728F` are read
 only by other units (`game_447B0`, `game_A9D90`, `game_20B0D0`, `game_215960`,
 `game_BC510`, `game_CCD00` and `game_34F20`), so whether they
-belong to this unit or to `game_B3020` stays open, and the extent ends at the
-first boundary, `0x80087260`.
+belonged to this unit or to `game_B3020` stayed open, and the extent ends at the
+first boundary, `0x80087260`. Since 2026-12-25 the unit is `func_15084D00` alone,
+and these 32 bytes are its whole `.data`
+([boundary](../boundaries/game/game_object_seams.md)); the unit behind it is `game_B2220`.
 
 `game_B3020` has only its end fixed (maintainer ruling 2026-12-12, one end
 fixed): `game_B4080`'s placed extent starts at `0x800872A0`. Its first
@@ -797,7 +800,8 @@ keep their `extern`.
 2026-12-12): `game_FDD70` starts at `game_FD1D0`'s placed end and its nine
 `f32` end at `0x800888E4`; `game_104AE0`'s pointer pair at `0x80088900` ends
 at `game_108320`'s placed start. The zero block `0x800888F0`-`0x800888FF` is
-not referenced and stays outside both.
+not referenced and stays outside both, in a
+[data-only file](game_unread_data.md#three-zero-blocks-in-data-only-files).
 
 `game_10C170` starts at `game_10B7D0`'s placed end. `func_150DECC0` indexes
 `D_80088960` and `D_8008896C` with the values of `D_800A0EC8`, which are 0.0 to
@@ -855,7 +859,7 @@ links after `game_122650` and keeps its `extern`.
 
 `game_127060` starts at `game_126BD0`'s placed end with its flag byte; the end
 is the nearest boundary and the zero block `0x80088B70`-`0x80088B7F` stays
-outside. `game_12B250` reads `0x80088B80` and `game_12B7D0` reads
+outside, in a [data-only file](game_unread_data.md#three-zero-blocks-in-data-only-files). `game_12B250` reads `0x80088B80` and `game_12B7D0` reads
 `0x80088B94`; the only boundary in (`0x80088B80`, `0x80088B94`] is
 `0x80088B90`, which ends `game_12B250` (start at the nearest boundary) and
 starts `game_12B7D0`, which `game_12BD10`'s placed extent ends. `game_981E0`

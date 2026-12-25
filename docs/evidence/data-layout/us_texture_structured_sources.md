@@ -82,7 +82,8 @@ first two on every build (it raises, it never skips):
    single-level TMEM textures it agrees with 1,052 of 1,095 consumer-backed and
    178 of 183 reviewed contracts (`calibration.json`, CI8 sampled every 10th
    ID), so it is a consistency check, not an identification rule. All 31
-   property rows pass, and so do the eight RULING 7 rows; 3185 and 1586 (same RGBA16 property) fail it and are not claimed.
+   property rows pass, and so do the eight RULING 7 rows; 3185 and 1586 (same RGBA16 property) fail it and are not claimed here
+   (1586 is credited on [its own basis](us_texture_row_pitch.md#1759-and-1586-supported-not-proven) since 2026-12-25).
 
 3. **An image review** of the committed reading and its alternatives,
    recorded per row in `REVIEW` (module) and `review_table.md` (with the
@@ -157,7 +158,8 @@ in GAME data are not evidence. One unexplored lead: `func_150311C4`
 (`src/game/game_5D2C0.c`) loads flat resources named by u16 fields at +0x18
 and +0x1A of runtime attachment objects into segment 6 (`DB060018`,
 `DB06001C`); where those fields come from was not traced. 184 also needs GNU
-gzip. One-byte entries 4018 (and 1035, 1036): unchanged since round 43.
+gzip. One-byte entries 4018 (and 1035, 1036): unchanged since round 43; credited since
+2026-12-25 ([record](us_texture_row_pitch.md#the-five-one-byte-resources-empty_texture_slot)).
 
 ## RULING 5 rows (maintainer, 2026-12-21)
 

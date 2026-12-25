@@ -29,7 +29,9 @@ as informational data with `SUBALIGN(4)`, an exact 160-byte size assertion and
 a 156-byte payload-size symbol, so the verifier compares the relocated payload
 and checks that the alignment bytes are zero; `config/data/us.json` records the
 owner. It ends at `0x80091AF0`. Before it, the MP3 decoder `.data` ends at
-`0x80091A20`, followed by zero words and an unowned five-word table at
+`0x80091A20`, followed by the 16 zero bytes of the MP3 `main.o`'s `.data`
+([record](../libraries/libultrare_us_mp3_stream_reconstruction.md#data-section-the-call-count-2026-12-25))
+and a five-word table at
 `0x80091A30` whose targets (`0x150001AC` to `0x150001C4`) belong to code before
 this unit. After it, `D_80091AF0` (words `15000`, `10000`, `20000`, `30000`, ...)
 is loaded by this unit's `func_15001A08`, and `D_80091C04` by `func_15001970`,

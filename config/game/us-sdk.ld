@@ -213,6 +213,13 @@ SECTIONS
         build/game-libs/us/libultrare.a:decoder.o(.data);
     }
     ASSERT(SIZEOF(.sdk_mp3_decoder_data) == 0x90, "unexpected MP3 decoder data size")
+    /* The count of a start function that only the ECTS build has; nothing reads it here.
+     * See docs/evidence/libraries/libultrare_us_mp3_stream_reconstruction.md. */
+    .sdk_mp3_main_data 0x80091A20 (INFO) :
+    {
+        build/game-libs/us/libultrare.a:main.o(.data);
+    }
+    ASSERT(SIZEOF(.sdk_mp3_main_data) == 0x10, "unexpected MP3 main data size")
     .sdk_mp3_decoder_rodata 0x800ABB20 (INFO) :
     {
         build/game-libs/us/libultrare.a:decoder.o(.rodata);

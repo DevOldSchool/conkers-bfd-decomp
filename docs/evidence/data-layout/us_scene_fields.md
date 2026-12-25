@@ -99,3 +99,6 @@ and counts are recorded in the adjacent JSON for base commit
 
 The subsequent [model-control extension](us_scene_model_controls.md) preserves this
 checkpoint and documents the version-2 child-2 schema and its additional coverage.
+
+The [ruling of 2026-12-25](us_scene_record_layout.md#child-7-approved-2026-12-25) adds
+child 7, ten records of 24 bytes that no build reads.

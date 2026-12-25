@@ -994,10 +994,15 @@ def prepare_texture(rom: bytes, expected: dict, *, output: Path, receipts=None) 
     packed, hashes, provenance = asset_candidate(
         receipts, name, hashes=texture_build.input_hashes(inputs, expected), extent=expected,
         encode=lambda: texture_build.packed_texture(inputs, expected))
-    return prepare_rebuilt_asset(
+    unit, item = prepare_rebuilt_asset(
         rom, key=f'texture-{index:04d}', name=name, extent=expected, packed=packed, hashes=hashes,
         source_directory=source, read_hashes=partial(texture_build.input_hashes, inputs, expected),
         label=f'texture {index} RZIP storage', output=output, provenance=provenance)
+    if expected.get('source_contract', {}).get('form') == 'unidentified_data':
+        # The report must not show described bytes as a recovered picture.
+        unit['content'] = 'unidentified: format and purpose unknown'
+        item['name'] += '-unidentified'
+    return unit, item
 
 
 def prepare_textures(rom: bytes, *, output: Path) -> tuple[list[dict], list[dict]]:

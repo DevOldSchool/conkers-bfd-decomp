@@ -91,7 +91,7 @@ cedilla. They read when odd rows exchange the 16-bit halves of each 32-bit word;
 usual exchange of the two halves of a 64-bit word and the linear reading both give broken
 glyphs, which is why the "images with 8-byte rows" attempt failed. The equal byte pairs
 noted below are the repeated last column (column 7 equals column 6 in every row). Only
-flat 3312 (28 bytes) stays unknown.
+flat 3312 (28 bytes) stayed unknown; it counts since 2026-12-25 in an inferred form.
 
 Loader: `func_1510D0EC` is the only code that fetches a flat payload (64 `jal` sites, no
 pointer to it in data; its miss path at `1510D1D8` is the only caller of
@@ -154,9 +154,9 @@ was inflated.
 | 1586 | 59 | RGBA16, width open | 16 uniform 32-byte blocks stepping by at most one per 5-bit field; widths 4, 8 and 16 give the same picture | not reviewed separately |
 | 1759 | 240 | 4-bit 64x62; I4 or IA4 | edge test 74 of 74; pitch 50 of 50; three nested regions of nibbles F, E, D fit both formats | still unknown |
 | 890 | 426 | RGBA16 32x32, 5 levels | see below | see below |
-| 3811 | 53 | CI8, geometry open | TLUT byte-identical to proven 3436 and 3264; seven chain tables fit 1,216 bytes and none regenerates | still unknown |
-| 2687 | 915 | partly CI8 32x32 x5 | bytes 0-1391 fit the chain exactly; bytes 1392-1519 are unexplained; the rest is zero | still unknown |
-| 2647 | 24 | none | three non-zero bytes in 1,024 | still unknown |
+| 3811 | 53 | CI8, geometry open | TLUT byte-identical to proven 3436 and 3264; seven chain tables fit 1,216 bytes and none regenerates | still unknown. Since 2026-12-25 counted [in an inferred form](us_texture_row_pitch.md#3811-ci8-32x16-with-four-levels-inferred) |
+| 2687 | 915 | partly CI8 32x32 x5 | bytes 0-1391 fit the chain exactly; bytes 1392-1519 are unexplained; the rest is zero | still unknown. Since 2026-12-25 the 128 bytes are [explained](#flat-2687-has-a-layout-from-the-ects-build-915-bytes) |
+| 2647 | 24 | none | three non-zero bytes in 1,024 | still unknown; since 2026-12-25 counted [as unidentified](us_texture_row_pitch.md#2647-an-unidentified-resource-fourth-ruling-of-2026-12-25) |
 
 The map's phrase "the rows do not measure one width" overstates 1706, 2951 and 4679:
 each measures its claimed width as the clear best and only misses the 2^-10 limit, which
@@ -311,7 +311,7 @@ Result: **reader for 20 bytes, rule for the other 15.** Each of flats 1035, 1036
   the start of every flat entry and stores this prefix in `D_800B87A0[id]`:
   `150035F8 lbu t8,0(v0)`, `15003600 lbu t1,1(v0)`, `15003604 lbu t4,2(v0)`,
   `150035FC lbu t7,3(v0)`.
-- Run time: with the group watched (`--watch-groups flat-placeholder`), those four
+- Run time: with the group watched (`--watch-groups flat-placeholder`, with `--include-credited` since the group is credited), those four
   instructions read bytes 0, 1, 2 and 3 of each of the five stored ranges, once each, 20
   reads, during the boot scan. These are the only reads of uncredited bytes that any
   traced run reported.
@@ -327,3 +327,93 @@ record; the stream equality was run once and not reviewed again.
 
 Ruling needed: whether a one-byte zero payload that nothing inflates may be a generated
 value, as the generated zeros under RULING 4 are.
+
+## Follow-up of 2026-12-25
+
+Each finding was derived by one reader and then attacked by a second one with their own
+unpackers and scans. The findings credit nothing by themselves. The
+[second ruling of 2026-12-25](us_unreconstructed_storage.md#second-ruling-of-2026-12-25-maintainer)
+counts bank 0C child 7, the five placeholders and flats 2687, 1759 and 1586, in the forms
+named here under "Ruling needed". The
+[third ruling of that day](us_unreconstructed_storage.md#third-ruling-of-2026-12-25-maintainer) counts flats 3811 and
+3312, marked as inferred, and the
+[fourth](us_unreconstructed_storage.md#fourth-ruling-of-2026-12-25-maintainer) flat 2647 as unidentified.
+
+### bank 0C child 7 had a loader (240 bytes)
+
+The map said no loader, stride or reader is known. The ECTS build has the loader, and it
+gives the stride; a reader still does not exist in any build.
+
+- ECTS `func_15014B54`, called once from `15006EC8`, loads the path
+  `{0xD, scene, 7}` (the scene bank is `0D` there), stores the pointer at `800B9310`
+  and `size / 0x18` as a byte at `800B9314`. So child 7 is a list of 24-byte records
+  and its length gives the count.
+- Those two addresses are used by that function only. The debug build has the path
+  loader but neither the call nor the two variables, and the EU and US builds are the
+  same in that respect.
+- 44 of 65 ECTS scenes, 12 debug scenes and the ten US and EU scenes (3, 8, 13, 21, 22,
+  24, 33, 34, 37, 42) hold it. Every one is a single record with the same 24 bytes:
+  -263, 1007, -371, 100 and 0.8 as `f32`, then a zero word. No copy of them exists
+  elsewhere in the four ROMs.
+
+Not known: what the members mean. That they are five floats and a word is read from the
+values, not from code. The zero word can be a float, an integer or padding.
+
+Ruling needed: a typed list with `f32 unconsumed_00` to `unconsumed_10` and a zero word
+`unconsumed_14`, pinned to the ten scenes, with the count taken from the loader's rule.
+
+### The placeholder flats in the other builds (35 bytes)
+
+The same seven bytes stand in all four builds. IDs in this order are US 1035, 1036, 1208,
+3062, 4018; EU 1035, 1036, 1208, 3064, 4020; debug 1044, 1045, 1225, 3097, 4056; ECTS 990,
+991, 1162, 2980, 3946. ECTS has five more: 2902, 2904, 2913, 2914 and 3530. They are the
+only flats that decode to one byte.
+
+Five ECTS stubs are named by texture descriptors that declare whole pictures: 1162 as IA8
+64x64 (the counterpart of US 1208), 2902 and 2904 as RGBA16 32x64, 2913 and 2914 as RGBA32
+32x32. So a stub stands in the slot of a picture that is not there. No reference to those
+five descriptors was found, so "drawn" is not shown.
+
+Against a simple rule: flats 1767 and 1768 are empty in another way, with a stored size
+of 0, so the tool had two forms and nothing says when it wrote which.
+
+Ruling needed: a named "empty texture slot" for these five IDs, whose one zero byte the
+builder generates and whose seven stored bytes follow from the pinned encoder.
+
+### Flat 2687 has a layout, from the ECTS build (915 bytes)
+
+The table above calls bytes 1392-1519 unexplained. They are a detail plane, and ECTS
+model bank 5 shows it. US 2687 is ECTS 2622, equal in stored and decoded bytes; IDs in the
+other builds come from each build's own flat size table (ECTS ROM `0x220030`).
+
+- Bank 5 entry 3 (stream `0xFDBD90`, commands `0x15C0..0x1640`) loads 2622 with dxt 0, so
+  TMEM offsets are payload offsets. Tiles 1-5 are CI8 at words 0, 128, 160, 168 and 172:
+  32x32 and four smaller levels. Tile 0 is `F56002AE 00013C4F`: IA4, line 1, word 174 =
+  byte 1392, masks 4/4, 16x16. That is exactly the 128 bytes. Triangles follow.
+- The same class as credited 2689. Of 133 flats with the five-level row padding only these
+  two have data directly behind byte 1392.
+- Entry 9 names the same ID with the same sizes and detail tile, but as RGBA16, which reads
+  3,248 of 3,072 bytes: stale in format, in agreement on the geometry. Entry 13 loads only
+  level 0. Neither the debug nor the US build has a consumer.
+
+Against: 1,040 zeros stand between the detail plane and the palette (2689 has 16) and
+912 of them are explained by nothing. The palette is all zero, so ECTS would draw it
+invisible unless code replaces the palette, which was not searched. Levels 1-4 hold only
+index 57. The 128 bytes show no 16x16 picture of their own; the size rests on the tile.
+
+Ruling needed: geometry from a consumer that only the ECTS build has, and a pinned fill of
+1,040 zeros with a zero palette. Source: five CI8 PNGs and one IA4 PNG. A rebuild from
+these reproduces the 915 stored bytes.
+
+### Flats 1759, 1586, 3312, 3811 and 2647
+
+| Flat | Bytes | Best reading | For | Against |
+| ---: | ---: | --- | --- | --- |
+| 1759 | 240 | I4, stored 64 wide, the picture 62x62 | all 322 value changes are one step (204 F/E, 118 E/D), a soft spot; read as IA4, 36.6% of the edges would change alpha and intensity in a step of one, against at most 9.1% in 25 credited IA4 images and 5.0% in 164 IA8; 44 of the 82 other I4 images reach 30% (numbers [corrected](us_texture_row_pitch.md#1759-and-1586-supported-not-proven)) | no credited I4 texture stays at 8 or above; no consumer |
+| 1586 | 59 | RGBA16 16x16 | 33 credited RGBA16 textures have this size; 8x32 would double every row, which one of 6,967 credited pictures does | other widths are unlikely, not excluded; no consumer |
+| 3312 | 28 | RGBA16 8x16 | bands of 1, 3, 3, 3, 3, 3 rows; 4x32 would double every row; stands before the HUD pictures 3313-3315 | no RGBA16 texture or tile that narrow is known; no consumer |
+| 3811 | 53 | CI8 32x16, four levels | level 2 resembles level 1 reduced, but no simple filter gives it; the four credited 32x16 chains of 1,216 bytes have four levels; the common 16x32 layout is excluded by its row padding | level 0 (three lines) is another picture than level 1 (two blobs): correlation 0.06, no credited chain is below 0.4; bytes 672-703 are zero, so the level count is convention |
+| 2647 | 24 | none; I8 32x32 is a guess | three credited I8 32x32 grid tiles are nearly as empty | three non-zero bytes in 1,024, which lie apart; I8 32x32 and CI8 16x32 with a palette both fit |
+
+For 1759, 1586, 3312 and 3811 a rebuild from PNGs in that reading reproduces the stored
+bytes. That does not choose the reading: 1759 rebuilds from IA4 as well.

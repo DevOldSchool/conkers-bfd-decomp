@@ -223,5 +223,33 @@
     "still_raw": {
       "child_7": 240
     }
+  },
+  "ruling_2026_12_25": {
+    "basis": "maintainer ruling of 2026-12-25; credits the 240 bytes listed under ruling_2026_12_24.still_raw",
+    "child_7": {
+      "scenes": [3, 8, 13, 21, 22, 24, 33, 34, 37, 42],
+      "records": 10,
+      "stride": 24,
+      "bytes": 240,
+      "format": "conker-scene-unread-records-v1",
+      "typed": {
+        "unit": "assets/scenes/fields",
+        "fields": ["unconsumed_00", "unconsumed_04", "unconsumed_08", "unconsumed_0C", "unconsumed_10"],
+        "type": "f32",
+        "bytes": 200,
+        "unit_bytes_after": 45285
+      },
+      "generated_zero": {
+        "unit": "assets/scenes/unconsumed-zero-members",
+        "name": "unconsumed_14",
+        "record_bytes": [20, 24],
+        "bytes": 40,
+        "unit_ranges_after": 1195,
+        "unit_bytes_after": 3432
+      },
+      "evidence": "ECTS func_15014B54 loads {0xD, scene, 7} and stores size / 0x18 as the count; no US code loads the child",
+      "not_proved": "any reader, the purpose and the types of the members, which are read from their values"
+    },
+    "still_raw": {}
   }
 }

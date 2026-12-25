@@ -3,8 +3,10 @@
 Evidence record for `scripts/texture_row_pitch.py` and the `PITCH_FORCED` rows of
 `scripts/texture_authored_chains.py` (2026-12-23). US ROM SHA-1
 `4cbadd3c4e0729dec46af64ad018050eada4f47a`. IDs are runtime resource IDs.
-It also covers `scripts/texture_pinned_sources.py`, the
-[rows of the ruling of 2026-12-24](#rows-of-the-ruling-of-2026-12-24).
+It also covers `scripts/texture_pinned_sources.py` and `scripts/texture_pinned_storage.py`:
+the [rows of the ruling of 2026-12-24](#rows-of-the-ruling-of-2026-12-24),
+[1692](#flat-1692-ruling-of-2026-12-25) and the
+[eight resources](#eight-more-resources-ruling-of-2026-12-25) of 2026-12-25.
 
 61 flat resources, **101,594 stored bytes**, are rebuilt from PNG sources by the
 measured row pitch: 51 single
@@ -303,11 +305,202 @@ change to scene 34 made at 2900.
 is strongly supported, not proven. That it is an earlier version of 4035 and 4036 which
 was left in the ROM is inference. The trace covers one run of one scene.
 
-## Not rebuilt
+## Eight more resources (ruling of 2026-12-25)
 
-11 flat resources (1,354 bytes) remain: the one-byte entries 1035, 1036, 1208, 3062
-and 4018, and 1586, 1759, 2647, 2687, 3312 and 3811. The ruling of 2026-12-24
-leaves them out.
+The maintainer counted these eight, 1,249 stored bytes, after seeing the evidence for and
+against each. All use zlib level 9. **No consumer is known for any of them in the US
+build.** Each form is limited to the IDs named here; every other ID or reading is refused.
+
+| ID | Stream | Stored | Decoded | Form |
+| ---: | ---: | ---: | ---: | --- |
+| 1586 | 1586 | 59 | 512 | RGBA16 16x16 (format and size inferred) |
+| 1759 | 1759 | 240 | 1,984 | I4 64x62 |
+| 2687 | 2685 | 915 | 3,072 | five CI8 levels, IA4 16x16 detail plane, 1,040 zeros, zero palette |
+| 1035, 1036, 1208, 3062, 4018 | 1035, 1036, 1208, 3060, 4016 | 7 each | 1 each | `empty_texture_slot` |
+
+### 1759 and 1586: supported, not proven
+
+Both are rows of `texture_pinned_sources`; `load` recomputes the evidence marked "checked".
+
+**1759**, basis `single-step-discs`: a soft spot of two discs, one and two steps darker
+than the white ground.
+
+- Checked: four-bit order in 74 bytes, exchanged in none; 64 texels wide in 50 of 50 rows.
+- Checked: the only values are 15, 14 and 13. Neighbouring texels differ 322 times, 204 times
+  from 15 to 14 and 118 times from 14 to 13. Every edge is one step, a brightness ramp in I4.
+- In IA4 the step from 15 to 14 would switch the alpha alone, and the step from 14 to 13 intensity
+  and alpha at once: 118 of 322 edges, 36.6%. Measured over the credited images, levels included, as
+  the share of edges between neighbouring texels where the stored value moves by exactly one and
+  both fields change: at most 9.1% in 25 IA4 images and 5.0% in 164 IA8 images, while 44 of the 82
+  other I4 images reach 30% when read as IA4. No IA4 image with more than two values moves by
+  single steps only; IA8 2632 does, but only its alpha changes. (The table the maintainer saw had
+  the claim without numbers. An earlier version of this record gave 3.2% and 27.9%, which no single
+  definition reproduces.) Without the single-step condition the comparison shows nothing: a shape on
+  clear ground changes both fields at its rim, up to 100% of the edges in IA8.
+- Checked: the discs span 6 to 55 and 17 to 44 in both directions, so they are centred in a
+  picture of 62x62. That the last two columns are padding is inference.
+- Against it: no other credited I4 texture stays at 8 or above.
+
+**1586**, basis `uniform-row-band`: a band of dark blue, lighter towards its middle.
+**The RGBA16 format is inferred and the 16x16 size is inferred.** No consumer was found, and
+other widths are not excluded. The maintainer counted it on the condition that this is stated.
+
+- Checked: 16 blocks of 32 bytes, each one RGBA16 colour, and no channel moves by more than one
+  step from a block to the next. At 16 wide each block is a row.
+- Read as 8x32 every row is doubled. One of 6,967 credited images (3316) does that; 33 credited
+  images are RGBA16 16x16.
+- `texture_structured_sources` refuses the row, because its guard prefers 8 wide, and still does.
+
+### 2687: the layout is known from the ECTS build
+
+`texture_pinned_storage`, kind `unshipped-consumer-detail`. Flat 2622 of the ECTS build has the same stored and
+decoded bytes. Entry 3 of ECTS model bank 5 (stream at `0xFDBD90`) loads it at `0x15C0..0x1640`:
+1,648 bytes with `F3000000 07337000`, a 256-colour TLUT, and six tiles.
+
+| Tile | SetTile | Plane | Payload offset | Bytes |
+| ---: | --- | --- | ---: | ---: |
+| 1 | `F5480800 01014050` | CI8 32x32 | 0 | 1,024 |
+| 2 | `F5480480 02010441` | CI8 16x16 | 1,024 | 256 |
+| 3 | `F54802A0 0300C832` | CI8 8x8 | 1,280 | 64 |
+| 4 | `F54802A8 04008C23` | CI8 4x4, stored 8 wide | 1,344 | 32 |
+| 5 | `F54802AC 05005014` | CI8 2x2, stored 8 wide | 1,376 | 16 |
+| 0 | `F56002AE 00013C4F` | IA4 16x16, detail | 1,392 | 128 |
+
+The module derives the planes from these words, which are constants in it. The ECTS ROM is not a
+build input, so nothing checks them against it. US 2689 is stored the same way and
+[its layout is proven by US models](../assets/materials/us_detail_indexed_textures.md).
+
+**Not explained or against it:**
+
+- Levels 1 to 4 hold one index only, 57, and zeros in the unused row ends. Level 0 uses 57 different
+  indices, so the lower levels are no reduced picture of it.
+- Behind the planes stand 1,040 zero bytes. The load covers the first 128; the other 912 have no
+  explanation. The builder generates them, for this ID, offset and size only. The gate for all
+  other textures still allows fewer than 64 (128 for RGBA32).
+- The palette is 512 zero bytes, so the colours are not known.
+- The 128 bytes of the detail plane show no 16x16 picture by themselves; its size rests on the tile.
+- Entry 9 of the same ECTS bank loads the resource as RGBA16. Its tiles give the same geometry.
+
+### The five one-byte resources: `empty_texture_slot`
+
+Each is `00000001 630000`: the size 1 and a deflate stream of one zero byte. The bundle in
+`build/assets` holds a manifest and no picture; the builder generates the byte and the pinned encoder
+gives the seven bytes.
+
+An earlier rebuild of 1035 and 1036 was
+[withdrawn](us_texture_ci8_factored.md#runtime-ids-1035-and-1036-7-stored-bytes-each-0x33a57b0x33a589),
+because nothing gave the byte a meaning. **This ruling reverses that**, on evidence that was not
+known then:
+
+- The five resources have these seven bytes in all four builds. The ECTS build has five more.
+- Five stubs of the ECTS build stand where a texture descriptor declares a whole picture: 1162 (IA8 64x64,
+  the counterpart of US 1208), 2902 and 2904 (RGBA16 32x64), 2913 and 2914 (RGBA32 32x32). US
+  descriptor `0x80090CE0` still names 1208 as IA8 64x64. So the stub stands for a picture that is
+  not there.
+
+**Not known:** no reference to those descriptors was found, so no draw of a stub is shown. That
+1035, 1036, 3062 and 4018 were pictures too is inference from the same bytes. Against
+the reading: slots 1767 and 1768 are empty in another way, with a stored size of 0.
+
+### Check (2026-12-25)
+
+`texture_build.reviewed_textures` accepts the YAML with 7,757 textures. `initialize_inputs` and
+`packed_texture` rebuilt all eight stored streams byte for byte on the host. The full asset build
+was not part of this check.
+
+## Two resources in an inferred form (third ruling of 2026-12-25)
+
+The maintainer read the state of the last 109 open bytes and answered "All but 2647": 3811 and 3312
+count, marked as inferred. Each form is limited to its ID. **Neither reading is proven.** No model
+command, no word of the GAME data and no literal of the GAME code names either ID in the US build;
+the IDs of the same bytes in the EU build (3813, 3314), the debug build (3845, 3347) and the ECTS build
+(3735, 3224) stand behind no texture load either.
+
+| ID | Stream | Stored | Decoded | Form |
+| ---: | ---: | ---: | ---: | --- |
+| 3811 | 3809 | 53 | 1,216 | CI8 32x16 with four levels (format, size and number of levels inferred) |
+| 3312 | 3310 | 28 | 256 | RGBA16 8x16 (format and size inferred) |
+
+### 3811: CI8 32x16 with four levels, inferred
+
+`texture_pinned_storage`, kind `inferred-level-chain`: four CI8 PNGs with one palette, and the 16 zeros
+that align the pixels to 64 bytes. The payload holds 704 bytes of texels, all 0 or 1, and a
+512-byte palette.
+
+For it:
+
+- The palette is byte for byte that of credited 3264 (CI8 64x32) and 3436 (CI8 32x16), and no other flat
+  has it. Both are white drawings of one index on a clear ground, as this is.
+- All 22 other flats of 1,216 bytes are CI8 chains: 18 at 16x32 with three levels, four at 32x16
+  with four (615, 1614, 2336 and 2727).
+- Seven CI8 layouts with sides that are powers of two have this size: 16x32 with three levels,
+  32x16 with three, four or five, 64x8 with three or four, 128x4 with three. The common 16x32
+  has two non-zero texels in the row padding of its lower levels, where every credited chain has none.
+- At 32x16 level 0 is three straight lines at stored rows 3, 8 and 13, two with a gap of one texel. At
+  64x8 and 128x4 they lie beside each other and break off: 7 and 8 changes along the rows against 4.
+
+Against it:
+
+- Level 0 is another picture than level 1, which shows two small blobs. No credited chain has levels
+  that agree so little ([numbers](us_unreconstructed_followup.md#flats-1759-1586-3312-3811-and-2647)).
+- Level 2 only resembles level 1 reduced. Of eight simple filters (at least one, two, three or
+  four of the four texels set; each of the four corners) none gives it; the nearest differs in one
+  texel of 32. So the levels are kept as authored.
+- The number of levels is not measured: level 3 and the 16 bytes behind it are zero, so
+  three, four and five levels read the same bytes. The four credited 32x16 chains of this size have
+  four; six others (761, 1706, 1707, 1922, 3125, 3521) have three and hold 1,184 bytes, without the 32 zeros
+  that three levels would need here.
+
+### 3312: RGBA16 8x16, inferred
+
+A row of `texture_pinned_sources`, basis `uniform-row-strip`; `load` recomputes the bands.
+
+For it:
+
+- 16 blocks of 16 equal bytes: one transparent row (`39CE`), then green, lime, yellow, orange
+  and red (`05C1`, `4F81`, `F781`, `FD01`, `F801`), three rows each and opaque. As RGBA5551 the
+  alpha bit and the order of the colours both make sense.
+- Read wider than 8, two colours share a row, because the first band is one block and the others three.
+- Read as 4x32 every row is doubled. Of 7,703 other credited textures with at least four different
+  rows one does that (3316, IA8 32x32).
+- It stands in front of the HUD pictures 3313 to 3315.
+
+Against it:
+
+- No other credited RGBA16 texture is 8 wide or less, apart from the reduced levels of nine chains
+  (890 and 1112 to 1119).
+- No consumer is known. The number 3312 stands once in the GAME data, at `0x800ADC1C`, in a table of
+  8-byte rows that [does not name textures](us_unreferenced_grid_artwork.md). In the model banks it
+  occurs as an offset or a size, never in a texture load.
+
+## 2647: an unidentified resource (fourth ruling of 2026-12-25)
+
+Asked "Count flat 2647 as an unidentified texture?", the maintainer answered "Count as unidentified".
+Its 24 stored bytes at `0x56D126` count since. **This is not a recovered picture: the format and the
+purpose are unknown.**
+
+`texture_pinned_storage`, kind `unidentified_data`: 1,024 bytes, all zero except 5 at offset
+979, 14 at 988 and 3 at 1000. The source has no PNG, no width, no height and no format. The builder
+generates the bytes from this description and the pinned GNU gzip encoder gives the stored ones. Other
+content and other IDs are refused, and the report calls the unit `assets/flat/textures/2645-unidentified`
+(2645 is the stream number).
+
+What was looked for:
+
+- No texture load, no word of the GAME data and no literal of the GAME code names it in the US build. The
+  same bytes are 2649 in the EU build, 2681 in the debug build and 2582 in the ECTS build, and no model
+  there loads them either.
+- The resources in front of it belong to one model, attachment 25 (bank 9). Its display list loads 2641, 2642 and
+  2643, in all four builds, and segment 6. The frame list at `0x800902BC` holds 2644, 2645 and 2646, and
+  goes on with 1956.
+- It is not like the credited blank CI8 pictures 1525, 2784 and 4747. As CI8 16x32 its three values
+  would be the palette words 233 (`0005`), 238 (`0E00`) and 244 (`0300`); those palettes are empty after
+  word 0. No other stream of the four builds has the three values at these distances from its end.
+- I8 and IA8 at 32x32 and I4 and IA4 at 64x32 are all possible. Three credited I8 32x32 grid tiles are nearly as
+  empty (2484 has 8 non-zero texels, 2490 has 3, 2491 has 1), but theirs lie together in a corner, where a
+  neighbouring tile continues, and those of 2647 lie apart.
+
+No flat resource is left without a source.
 
 ## Validation (2026-12-23)
 

@@ -335,6 +335,8 @@ D_800A2F84 = 0x800A2F84; // size:0x6
 // Two data-only files and the odd-sized model groups of game_B21B0; padding
 // follows each. See docs/evidence/data-layout/game_data_files.md and
 // game_b21b0_jump_table.md.
+// The last one, D_8009D954 (7 bytes), has no size here: it reaches the end of its
+// object's .rodata with the zeros behind it, like D_80087240 in .data.
 D_80084300 = 0x80084300; // size:0x50
 D_800A19E0 = 0x800A19E0; // size:0xC
 D_8009D920 = 0x8009D920; // size:0x15
@@ -343,7 +345,6 @@ D_8009D940 = 0x8009D940; // size:0x2
 D_8009D944 = 0x8009D944; // size:0x3
 D_8009D948 = 0x8009D948; // size:0x2
 D_8009D94C = 0x8009D94C; // size:0x2
-D_8009D954 = 0x8009D954; // size:0x7
 
 // Objects of the data-only files under src/done/game/data whose extent the
 // reference would otherwise read differently: a symbol padded up to the next
@@ -642,8 +643,11 @@ D_800A925C = 0x800A925C; // size:0xC
 
 // Objects no code reads (docs/evidence/data-layout/game_unread_data.md): the
 // disassembly alone has no symbol for them. Sizes are those of the definitions.
+D_800848C0 = 0x800848C0; // size:0x10
 D_80085CE0 = 0x80085CE0; // size:0x1A0
 D_80088530 = 0x80088530; // size:0x4
+D_800888F0 = 0x800888F0; // size:0x10
+D_80088B70 = 0x80088B70; // size:0x10
 D_80088C70 = 0x80088C70; // size:0x20
 D_80089200 = 0x80089200; // size:0x34
 D_800895C0 = 0x800895C0; // size:0x10

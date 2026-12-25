@@ -8,7 +8,8 @@
  * 16-byte address after the placed .data of game_B21B0, whose 16-byte block ends there, and eight zero
  * bytes after them reach the placed .data of game_B3020. Neither of those two units reads them, and every
  * reader links elsewhere.
- * Candidates: game_B21B0 or game_B3020; the zero bytes after the last table favour game_B21B0.
+ * Candidates: game_B21B0 or game_B3020; the zero bytes after the last table favour game_B21B0
+ * as it was before its split at 0x15084D70, so now game_B2220, the unit behind the split.
  * Read by: game_20B0D0 (it writes them), game_447B0, game_A9D90, game_215960, game_BC510, game_CCD00,
  * game_34F20.
  * Evidence: docs/evidence/data-layout/game_data_files.md

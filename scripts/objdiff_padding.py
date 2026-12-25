@@ -35,8 +35,11 @@ that differs from the range, a seam between the pieces of a split unit, zeros
 written by a maintained assembly file, and units that still hold GLOBAL_ASM.
 The bytes after a data-only file (`src/done/game/data`) need the same proof and
 have a label and a total of their own, because the original object is unknown
-(maintainer ruling of 2026-12-24). The bytes after an SDK archive member are
-measured but not counted: this tool has no source compile to probe.
+(maintainer ruling of 2026-12-24). Two more kinds that the unit's own object does
+not end with are proved in another way (objdiff_padding_runs) and also counted
+under labels of their own (maintainer ruling of 2026-12-25). The bytes after an
+SDK archive member are measured but not counted: this tool has no source compile
+to probe.
 
 A range that passes keeps its own report unit. Its candidate is a small object
 holding the tail bytes read from the compiled object, so objdiff measures it
@@ -62,6 +65,16 @@ CATEGORY = 'object_padding'
 CATEGORY_NAME = 'Object padding'
 DATA_FILE_CATEGORY = 'data_file_padding'
 DATA_FILE_CATEGORY_NAME = 'Padding after data-only files'
+POOL_CATEGORY = 'literal_padding'
+POOL_CATEGORY_NAME = 'Padding behind literals'
+ASSEMBLY_CATEGORY = 'assembly_padding'
+ASSEMBLY_CATEGORY_NAME = 'Alignment in maintained assembly'
+CATEGORIES = ((CATEGORY, CATEGORY_NAME), (DATA_FILE_CATEGORY, DATA_FILE_CATEGORY_NAME),
+              (POOL_CATEGORY, POOL_CATEGORY_NAME), (ASSEMBLY_CATEGORY, ASSEMBLY_CATEGORY_NAME))
+# The groups objdiff_padding_runs proves, and where the summary keeps each label's total.
+GROUP_CATEGORIES = {'literal_pool_end': POOL_CATEGORY, 'maintained_assembly': ASSEMBLY_CATEGORY}
+TOTALS = {DATA_FILE_CATEGORY: 'after_data_only_files', POOL_CATEGORY: 'behind_literals',
+          ASSEMBLY_CATEGORY: 'in_maintained_assembly'}
 DATA_ONLY_DIRECTORY = 'src/done/game/data/'
 SPLIT_PIECE = re.compile(r'\.rodata\.\w+?_([0-9a-f]+)')
 LOW_REFERENCE = re.compile(r'%lo\(([A-Za-z_.$][\w.$]*)(?: ([+-]) 0x([0-9A-Fa-f]+))?\)')
@@ -76,7 +89,11 @@ class Refused(ValueError):
 
 
 def category(proof: dict) -> str:
-    """The report label of a proved range: its own for a data-only file's padding."""
+    """The report label of a proved range; every kind but a unit's own end padding has its own."""
+    if 'group' in proof:
+        if proof['group'] not in GROUP_CATEGORIES:
+            raise ValueError(f'unknown padding group {proof["group"]!r}')
+        return GROUP_CATEGORIES[proof['group']]
     return (DATA_FILE_CATEGORY if (proof.get('owner_source') or '').startswith(DATA_ONLY_DIRECTORY)
             else CATEGORY)
 
@@ -635,6 +652,7 @@ def prepare(units: list[dict], config: list[dict], *, output: Path, root: Path) 
     steps = {'layouts': split_game_rodata.LAYOUTS, 'pins': pins,
              'sizes': trim_game_rodata.reviewed_sizes((root / 'config/game/us-rodata.ld').read_text()),
              'storage': game_defined_globals.static_storage(root, pins)}
+    position = {id(unit): index for index, unit in enumerate(units)}
     ranges = [(unit, before, limit, image[unit['start'] - base:unit['end'] - base])
               for unit, before, limit in candidate_ranges(units, base + len(image))]
     ranges = [item for item in ranges if not any(item[3])]
@@ -660,10 +678,22 @@ def prepare(units: list[dict], config: list[dict], *, output: Path, root: Path) 
 
     with ThreadPoolExecutor(max_workers=job_count()) as pool:
         results = list(pool.map(prove, ranges))
+    other = prove_other_kinds(units, [(position[id(unit)], limit) for (unit, _, limit, _), result
+                                      in zip(ranges, results, strict=True) if isinstance(result, Refused)],
+                              image, base, output=output, root=root, directory=directory, steps=steps,
+                              referenced=referenced)
     for (unit, before, _, _), result in zip(ranges, results, strict=True):
         if isinstance(result, Refused):
-            unit['padding_refusal'] = str(result)
-            continue
+            proof = other[position[id(unit)]]
+            if isinstance(proof, Refused):
+                unit['padding_refusal'], unit['padding_unproved'] = str(result), str(proof)
+                continue
+            try:
+                result = bytes(unit['size']), proof, reference_labels(
+                    (output / unit['target_path']).read_bytes(), unit['section'], unit['start'], unit['size'])
+            except Refused as reason:
+                unit['padding_refusal'] = str(reason)
+                continue
         tail, proof, labels = result
         if not before.get('source'):
             unit['padding_uncounted'] = {**proof, 'group': 'sdk_member'}
@@ -676,9 +706,37 @@ def prepare(units: list[dict], config: list[dict], *, output: Path, root: Path) 
         unit['base_sha256'] = hashlib.sha256(candidate).hexdigest()
         unit['candidate_origin'] = 'object_padding'
         unit['padding_proof'] = proof
-        unit['source_inputs'] = {before['source']: hashlib.sha256((root / before['source']).read_bytes()).hexdigest()}
+        source = proof['owner_source']
+        unit['source_inputs'] = {source: hashlib.sha256((root / source).read_bytes()).hexdigest()}
         items[unit['key']]['base_path'] = unit['base_path']
     return {**scanned, 'seconds': round(time.perf_counter() - started, 1)}
+
+
+def prove_other_kinds(units: list[dict], refused: list[tuple[int, int]], image: bytes, base: int, *,
+                      output: Path, root: Path, directory: Path, steps: dict,
+                      referenced: set[int]) -> dict[int, dict | Refused]:
+    """Try the proofs of objdiff_padding_runs on the ranges the unit's own object does not end with."""
+    if not refused:
+        return {}
+    import objdiff_padding_runs as runs
+    from build_jobs import job_count
+    try:
+        ranges = runs.linked_ranges(root)
+    except (OSError, ValueError):  # Without it no assembly piece passes.
+        ranges = {}
+
+    def attempt(item: tuple[int, int]) -> dict | Refused:
+        index, limit = item
+        try:
+            return runs.prove(units, index, limit, image, base, output=output, root=root, directory=directory,
+                              steps=steps, ranges=ranges, referenced=referenced)
+        except Refused as reason:
+            return reason
+        except (OSError, ValueError) as error:
+            return Refused(f'the proof failed: {error}')
+
+    with ThreadPoolExecutor(max_workers=job_count()) as pool:
+        return {index: result for (index, _), result in zip(refused, pool.map(attempt, refused), strict=True)}
 
 
 def summary(units: list[dict], scanned: dict | None = None) -> dict:
@@ -694,7 +752,8 @@ def summary(units: list[dict], scanned: dict | None = None) -> dict:
     proved = [unit for unit in units if unit.get('padding_proof')]
     counted = [unit for unit in proved if category(unit['padding_proof']) == CATEGORY]
     return {**total(counted),
-            'after_data_only_files': total([unit for unit in proved if unit not in counted]),
+            **{key: total([unit for unit in proved if category(unit['padding_proof']) == label])
+               for label, key in TOTALS.items()},
             'by_section': {name: total([unit for unit in counted if unit['padding_proof']['section'] == name])
                            for name in sorted({unit['padding_proof']['section'] for unit in counted})},
             'uncounted': {group: total([unit for unit in units
@@ -704,11 +763,17 @@ def summary(units: list[dict], scanned: dict | None = None) -> dict:
             'reference_scan': scanned or {}}
 
 
+def recorded_bytes(recorded: dict) -> dict[str, int]:
+    """The bytes a summary records under each report label."""
+    return {CATEGORY: recorded.get('bytes', 0),
+            **{label: recorded.get(key, {}).get('bytes', 0) for label, key in TOTALS.items()}}
+
+
 def check_recorded(spec: dict, item: dict) -> None:
     """Refuse a candidate for an open range unless a padding proof stands behind it."""
     proof = spec.get('padding_proof')
     labels = [name for name in item.get('metadata', {}).get('progress_categories', [])
-              if name in (CATEGORY, DATA_FILE_CATEGORY)]
+              if name in dict(CATEGORIES)]
     labelled = bool(labels)
     if not (item.get('base_path') or spec.get('base_path') or proof or labelled):
         return
@@ -719,9 +784,11 @@ def check_recorded(spec: dict, item: dict) -> None:
             or item.get('base_path') != spec['base_path'] or labels != [category(proof)]
             or item.get('metadata', {}).get('complete') or spec.get('complete')
             or spec.get('report_data_bytes') != size or proof.get('bytes') != size
-            or not 0 < size < ALIGNMENT
-            or proof.get('piece_offset', 0) + proof.get('piece_size', 0) + size != proof.get('section_size')
-            or proof['section_size'] % ALIGNMENT or not proof.get('owner_source') or not proof.get('probe')):
+            or not 0 < size < ALIGNMENT or not proof.get('owner_source') or not proof.get('probe')
+            # Behind a literal our section goes on or ends elsewhere; every other tail ends it.
+            or ('group' not in proof or proof['group'] == 'maintained_assembly')
+            and (proof.get('piece_offset', 0) + proof.get('piece_size', 0) + size != proof.get('section_size')
+                 or proof['section_size'] % ALIGNMENT)):
         raise ValueError('object padding must be proved, labelled and cannot be fully linked')
 
 
@@ -733,13 +800,21 @@ def verify_recorded(spec: dict, item: dict, root: Path, output: Path, placed: di
     check_recorded(spec, item)
     proof = spec['padding_proof']
     owner = placed.get(spec['start'], {})
-    if (owner.get('kind') != 'external_payload' or not owner.get('complete')
-            or owner.get('source') != proof['owner_source'] or owner.get('size') != proof['piece_size']
+    assembly = proof.get('group') == 'maintained_assembly'
+    owned = owner.get('source') or ''
+    if assembly:  # The placement names the C path of the unit; the file is the .s beside it.
+        owned = Path(owned).with_suffix('.s').as_posix() if owned else ''
+    if (owner.get('kind') != 'external_payload'
+            or not (assembly or owner.get('complete') and owner.get('data_completion_verified'))
+            or owned != proof['owner_source'] or owner.get('size') != proof['piece_size']
             or owner.get('input_selector') != proof['owner_input_selector']
             or not owner.get('section', '').startswith(proof['section']) or spec['end'] % ALIGNMENT):
         raise ValueError('object padding proof does not belong to the piece placed before the range')
+    if spec['end'] not in {part['start'] for part in placed.values()} and spec['end'] < max(placed):
+        raise ValueError('object padding does not end at the next placement or the image end')
     source = root / proof['owner_source']
-    if (set(spec.get('source_inputs', {})) != {proof['owner_source']} or source.with_suffix('.s').exists()
+    if (set(spec.get('source_inputs', {})) != {proof['owner_source']}
+            or not assembly and source.with_suffix('.s').exists()
             or hashlib.sha256(source.read_bytes()).hexdigest() != spec['source_inputs'][proof['owner_source']]):
         raise ValueError('object padding proof names a changed source')
     size = spec['end'] - spec['start']
@@ -756,7 +831,13 @@ def verify_recorded(spec: dict, item: dict, root: Path, output: Path, placed: di
     if (hashlib.sha256(compiled).hexdigest() != proof['object_sha256']
             or hashlib.sha256(probed).hexdigest() != proof['probe_sha256']):
         raise ValueError('object padding proof names a changed object')
+    import objdiff_padding_runs as runs
     try:
+        if proof.get('group') == 'literal_pool_end':
+            runs.same_pool_piece(owner, proof, compiled, probed, (output / owner['base_path']).read_bytes())
+            return
+        if assembly and runs.linked_piece(owner, runs.linked_ranges(root))['object_sha256'] != proof['object_sha256']:
+            raise Refused('the recorded object is not the linked one')
         tail = section_tail(compiled, proof['section'], proof['piece_offset'], proof['piece_size'])
         tail_is_free(compiled, probed, proof['section'], proof['piece_offset'] + proof['piece_size'],
                      proof['probe_words'])

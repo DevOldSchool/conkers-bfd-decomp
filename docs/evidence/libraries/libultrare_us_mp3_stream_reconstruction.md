@@ -40,8 +40,8 @@ The source retains Conker's additional synchronization-byte check, which
 accepts only `0xFF` or `0xF3` before applying the frame mask. The stream is an
 external static instance at `0x800E1880`, rather than the reference's allocated
 stream pointer. Initialization returns null if the initial frame read fails.
-The separate reference-only initialization wrapper and counters are not
-included in this four-function Conker interval.
+The separate reference-only initialization wrapper is not included in this
+four-function Conker interval; its counter is in the data section (below).
 
 Continuation follows the six-buffer frame ring and invokes the decoder
 callback. When the frame's copyright bit is set, it reads a null-terminated
@@ -53,11 +53,12 @@ external MP3 state to 3 and returns zero.
 
 ## Object and external dependencies
 
-Compiler-object MD5: `dbbda4bbbb4b5d5cc983d37e5fd42bb4`.
+Compiler-object MD5: `22d320dcf8752bad3630d45ae615ba57` (`dbbda4bbbb4b5d5cc983d37e5fd42bb4` before the
+object had its [`.data`](#data-section-the-call-count-2026-12-25)).
 Resolved full-text SHA-1: `5c73afefeda51d0af7c8796ee6617fe71f51f706`.
 
-The reconstructed object emits only `.text` of size `0x910`; it has no data,
-rodata, BSS or COMMON allocation. All 32 relocations are resolved and checked:
+The reconstructed object emits `.text` of size `0x910` and, since 2026-12-25, 16 zero bytes
+of `.data`; it has no rodata, BSS or COMMON allocation. All 32 relocations are resolved and checked:
 20 calls and six HI/LO pairs. No instruction rewriting, copied ROM payload,
 or data-pointer staging is used for this object.
 
@@ -135,3 +136,27 @@ state at `+0x84`, volume at `+0x88`, current pan at `+0x94`, target pan at
 `+0x96`, and the state timer at `+0x98`. The envelope update still uses the
 reference's initial `0x30`-byte prefix. This is a partial layout observation,
 not proof of the original object's BSS allocation or complete block size.
+
+## Data section: the call count (2026-12-25)
+
+The 16 zero bytes at US GAME data `0x80091A20:0x80091A30` are this object's `.data`. No US code reads them. They
+were open as a block without a proven owner; the
+[ruling of 2026-12-24](../data-layout/game_unread_data.md) allows unread bytes in an owner that evidence supports.
+
+- **ECTS build.** The same block, `0x80079090`, is read and written at `0x151E4974` and `0x151E4988` by the
+  function at `0x151E4964`: `if (count++) return 2; mp3dec_init(); return 0;`. That address is not a 16-byte
+  address and `mp3main_read_frame` ends there, so the function is inside `main.o`.
+- **Perfect Dark**, same revision and file: `mp3main_init`, also between `mp3main_read_frame` and
+  `mp3main_start_file`, does the same with one of two `u32` counters set to 0 in the source.
+- **The block outlives the function.** The debug build (`baserom.us.beta.v64`), EU and US run from the frame reader
+  straight into `mp3main_start_file`, and all three still have 16 zeros behind the decoder's `.data`: debug
+  `0x8006AB40`, EU `0x80091DD0`, US `0x80091A20`.
+- **No other owner.** The decoder's `.data` is exactly `0x90` bytes in all four builds and nothing in it reaches
+  further. In debug and ECTS the block is followed by `n_drvrNew`'s data, so it is no padding at a section end, and
+  `util`, `lib_46650` and `lib_47550`, which link behind that, have no `.data`. In US those three are the only
+  objects behind `main.o`. The address is a multiple of 32, so alignment does not ask for the bytes either.
+
+In US the ownership rests on elimination and on the ECTS build; no US instruction shows it. Not known for US: the
+name, the type, and whether a second zero word stood beside the count, as in Perfect Dark. One to four zero words
+give the same 16 bytes. IDO keeps an unread `static` with an initial value, and `.text` is unchanged by it. The
+finding was made by one reader and confirmed by a second with their own unpacker and reference scan.

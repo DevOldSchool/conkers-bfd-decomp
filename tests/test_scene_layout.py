@@ -287,6 +287,7 @@ class RecordLayoutCodecTests(unittest.TestCase):
     def test_unread_zero_members_are_named_generated_and_shared_with_bank_0b(self):
         self.assertEqual(fields.ZERO_MEMBERS[2], (('unconsumed_word_1C', 0x1C, 4),))
         self.assertEqual(fields.ZERO_MEMBERS[8], (('unconsumed_06', 6, 2), ('unconsumed_08', 8, 2)))
+        self.assertEqual(fields.ZERO_MEMBERS[7], (('unconsumed_14', 0x14, 4),))
         self.assertEqual(codec.encode_zero_members(2, 2), [(0x1C, bytes(4)), (68 + 0x1C, bytes(4))])
         self.assertTrue(set(range(0x1C, 0x20)) <= set(model_placement_codec.ZERO_OFFSETS))
         for child in fields.ZERO_MEMBERS:
@@ -435,11 +436,12 @@ class CylinderTerminatorOriginalTests(unittest.TestCase):
             manifest, _ = inputs.reviewed(backing, expected, family)
             self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (ranges, size))
         # Ruling of 2026-12-24: child 2 word 1C (511) and child 8 members 06 and 08 (337 each), generated zero.
+        # Ruling of 2026-12-25: the last word of the ten child 7 records.
         manifest, _ = inputs.reviewed(backing, expected, 'unconsumed-zero-members')
-        self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (511 + 2 * 337, 2044 + 1348))
+        self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (511 + 2 * 337 + 10, 2044 + 1348 + 40))
         self.assertEqual(sum(row['record_count'] for row in expected['entries'] if row['child'] == 8), 337)
-        # The scene-field unit after the typed 0A halfword of the 337 view positions.
-        self.assertEqual(sum(b - a for a, b in expected['rom_ranges']), 44411 + 674)
+        # The scene-field unit after the typed 0A halfword of the 337 view positions and the ten child 7 records.
+        self.assertEqual(sum(b - a for a, b in expected['rom_ranges']), 44411 + 674 + 200)
         manifest, sources = inputs.reviewed(backing, expected, 'group-model-halfword')
         self.assertEqual((len(manifest['ranges']), sum(b - a for a, b in manifest['ranges'])), (511, 1022))
         selected = []

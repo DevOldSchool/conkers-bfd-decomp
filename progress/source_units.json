@@ -15535,7 +15535,27 @@
         }
       },
       "functions": [
-        "func_15084D00",
+        "func_15084D00"
+      ],
+      "integration": "c",
+      "regions": {
+        "us": {
+          "end": "0x84D70",
+          "start": "0x84D00",
+          "state": "complete"
+        }
+      },
+      "source": "src/done/game/game_B21B0.c"
+    },
+    {
+      "boundary_evidence": {
+        "us": {
+          "kind": "structural_analysis",
+          "reference": "docs/evidence/boundaries/game/game_object_seams.md",
+          "reviewed": true
+        }
+      },
+      "functions": [
         "func_15084D70",
         "func_15085410",
         "func_15085420",
@@ -15548,11 +15568,11 @@
       "regions": {
         "us": {
           "end": "0x85B70",
-          "start": "0x84D00",
+          "start": "0x84D70",
           "state": "complete"
         }
       },
-      "source": "src/done/game/game_B21B0.c"
+      "source": "src/done/game/game_B2220.c"
     },
     {
       "boundary_evidence": {

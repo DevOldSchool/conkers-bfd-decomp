@@ -1,5 +1,9 @@
 # US switch tables for game_B21B0
 
+Since 2026-12-25 the unit ends in front of `func_15084D70`
+([boundary](../boundaries/game/game_object_seams.md)). The switch tables and the two literals on this
+page belong to `game_B2220`, the model groups to `game_B21B0`.
+
 The unit's `.rodata` holds two adjacent word-sized jump tables in source order,
 identified by the raw HI16/LO16 address pairs of their dispatches.
 
@@ -58,5 +62,5 @@ reads them, the lists through the unit's own pointer table `D_80087240`, and the
 count is the reader's. The lists fill the bytes from a 16-byte address with alignment only. The unit's literals
 `0x8009D960` (`1e8f`) and `0x8009D964` (pi) start on the next 16-byte address, not directly after the sizes, and the
 switch tables start on the one after that: compiled as one file the object has no such gaps, so the unit holds more
-than one original object. It has a split layout of four pieces ([placements](game_rodata_literal_sub_pools.md)); no
-code boundary changes. The tables, the pointer table and their declarations are `const u8` now.
+than one original object. It had a split layout of four pieces ([placements](game_rodata_literal_sub_pools.md)) and
+no code boundary changed then. The tables, the pointer table and their declarations are `const u8` now.

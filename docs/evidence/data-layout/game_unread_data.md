@@ -10,8 +10,10 @@ code reads, in one of two ways:
 - Everything else goes in a data-only file ([GAME data files](game_data_files.md))
   marked "Original file unknown. Not read." Its header lists the candidates.
 
-Four 16-byte blocks of zeros stay open, because giving them to a unit would be a
-guess: `0x800848C0`, `0x800888F0`, `0x80088B70` and `0x80091A20`.
+Four 16-byte blocks of zeros were left open, because giving them to a unit would
+have been a guess: `0x800848C0`, `0x800888F0`, `0x80088B70` and `0x80091A20`. The
+last one has an owner since 2026-12-25; [the other three](#three-zero-blocks-in-data-only-files)
+are defined in data-only files by a ruling of the same day.
 
 ## How a reader was looked for
 
@@ -29,6 +31,7 @@ that is computed from another object. "Not read" means no more than that.
 | `0x800A6C80`-`0x800A6C94` | 20 | `game_193430` | runs into the unit's literal at `0x800A6C94`, not a 16-byte address | proven for the last 4 bytes, strong for the first 16 |
 | `0x80089200`-`0x80089230` | 48 | `game_13F9D0` | with the two half-words behind it, exactly the unit's `Game13F9D0CameraParams`, with fitting values | strong; `game_13D350` also links there |
 | `0x80091960`, `0x80091980`, `0x800ABB10` | 48 | `controller.o`, `siacs.o`, `libm_vals.o` | see below | proven |
+| `0x80091A20`-`0x80091A30` | 16 | `main.o` of the MP3 decoder | the ECTS copy is the call count of a function inside that object ([record](../libraries/libultrare_us_mp3_stream_reconstruction.md#data-section-the-call-count-2026-12-25)) | very strong: from ECTS and by elimination, no US instruction shows it |
 
 The 264 bytes are the arctangent of `i / 32` in degrees and 45 times the tangent
 of `i * 45 / 32` degrees, 33 entries each. All follow the formula except entry 2
@@ -64,6 +67,7 @@ bound to main's copies, as in the ROM.
 | `game_data_800A6DF0.c` | `0x800A6DF0`-`0x800A6DFF` (placed to `0x800A6E00`) | 15 | five RGB colours | `game_19A8B0`, `game_197F20` |
 | `game_data_800895C0.c` | `.data 0x800895C0`-`0x800895D0` | 16 | the words 0, 1, 0, 0 | `game_159940` to `game_15ABA0` |
 | `game_data_80088530.c` | `.data 0x80088530`-`0x80088534` (placed to `0x80088540`) | 4 | the string `"%d\n"` | `game_CD5A0` to `game_D5650` |
+| `game_data_800848C0.c`, `game_data_800888F0.c`, `game_data_80088B70.c` | `.data`, 16 bytes at the address in the name | 48 | zeros | [below](#three-zero-blocks-in-data-only-files) |
 
 ## Two ranges that are read after all
 
@@ -75,6 +79,55 @@ Both were listed as unread before this review.
   calls it as `D_80084100[arg3 - 1]`. `game_50D20` defines it, which is strong,
   not proven: the word fills a 16-byte block of its own, and the unit links
   between the neighbours and defines the function.
+
+## Three zero blocks in data-only files
+
+A maintainer ruling of 2026-12-25 defines these blocks like the other unread data:
+"Original file unknown. Not read." It replaces the part of the ruling of 2026-12-24 that
+left them open. No owner is claimed.
+
+The order of `.data` follows the order of `.text` in all 202 placements, without an
+exception. That limits each block to the units between its neighbours, and the
+EU, debug and ECTS builds, which keep the blocks, narrow it further. No build
+reads any of them.
+
+| Block | Candidates left | Excluded |
+| --- | --- | --- |
+| `0x800848C0` | `game_6E240` is the likely one, the only unit between the neighbours in every build; the end of `game_6D800` or the start of `game_6E770` | |
+| `0x800888F0` | fourteen units, `game_FE340` to `game_1048D0`, or the start of `game_104AE0` | `game_FDD70`, `game_FD1D0` |
+| `0x80088B70` | eleven units, `game_1286F0` to `game_12B1C0`, the end of `game_127060`, or the start of `game_12B250` | |
+
+In front of each block stand 12 more zeros that fill the unit before it up to a 16-byte
+address (`0x800848B4`, `0x800888E4`, `0x80088B64`). That unit's own object ends with
+exactly those 12, so with the block placed the [padding check](../../objdiff.md#object-padding)
+counts them as that unit's end padding. What this does not settle: where the unit before
+is itself a candidate for the block, all 28 zeros could be one run of its data. For
+`0x800888E4` the debug build speaks against that: it has the 16-byte block without
+`game_FDD70`'s floats before it.
+
+## Zeros the unit's own object does not end with
+
+504 bytes are padding that the check proves in two other ways at every report run. The
+ruling of 2026-12-24 covers only zeros that "our own compiled object produces"; the ruling
+of 2026-12-25 counts these too, each group under its own label:
+
+| Group | Ranges | Bytes | Why the unit's object does not show them |
+| --- | ---: | ---: | --- |
+| behind a literal or switch table | 50 | 380 | the original files divide differently from ours |
+| maintained assembly | 12 | 124 | a `.balign 16` in our file writes them, not a compiler |
+
+Six of the twelve assembly sections were assembled with IDO's own assembler and no
+alignment directive; it wrote the same zeros.
+
+The four zeros at `0x8009D95C`, behind the `u8` tables of `func_15084D00`, belong to neither
+group. This page said that nothing could prove them, because it took `game_B21B0` for one
+object. The unit's literals follow on the next 16-byte address, where one object would have
+put them directly behind the tables. `func_15084D00` compiled alone gives these
+tables and these four zeros, and since the
+[split of 2026-12-25](../boundaries/game/game_object_seams.md) they are matched as the end of
+that object. The ECTS and debug builds fit: they have one more small table (`54 68`) and its
+count at that place and no zeros. As with all padding, the bytes alone cannot exclude a
+zero in the source that nothing reads.
 
 ## Two addresses that are no data
 
@@ -101,9 +154,102 @@ The commit after it changes only this section.
 | `./conker rules` | 5,337 of 5,415 matched functions pass, 78 are `MATCH-PENDING` |
 | `./conker objdiff report` | no compile error; code 100%; Data matched 65,118,306 of 65,120,512, up 2,106 from main `f57c1de1` |
 
-2,206 bytes stay open: 612 bytes of GAME data and 1,594 bytes of
+2,206 bytes were open at that point: 612 of GAME data and 1,594 of
 [stored assets](us_unreconstructed_storage.md#ruling-of-2026-12-25-maintainer-flat-1692).
-Of the GAME bytes 608 are zeros: the four zero blocks and padding the report cannot
-prove. The other four are the word `0x800AAAD8` (`3DCCCCCD`, `0.1f`). No code reads it; it
-stands among the literals of `func_151C577C` in `game_1F2730`, and no C form tried makes
-the compiler emit it ([record](game_rodata_literal_sub_pools.md)).
+
+## State after the open bytes were searched again, 2026-12-25
+
+Measured at `7dbaf9ec`. The commit after it changes only this section.
+
+| Check | Result |
+| --- | --- |
+| `./conker build`, `./conker build --assets` | both images equal the ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) |
+| `./conker game-build --refresh` | equal to the ROM |
+| `verify-batch --full-tests func_151C577C` | `BATCH_COMPLETE`; 4,353 tests run, 44 skipped, none failed |
+| `./conker rules` | 5,337 of 5,415 matched functions pass, 78 are `MATCH-PENDING`, as before |
+| `./conker objdiff report` | no compile error; code 100%; Data matched 65,118,326 of 65,120,512, up 20 |
+
+The 20 bytes are the literal at `0x800AAAD8` ([record](game_rodata_literal_sub_pools.md)) and
+the MP3 block at `0x80091A20`. 2,186 bytes were open then and were put to the maintainer:
+
+| Bytes | What |
+| ---: | --- |
+| 1,594 | [stored assets](us_unreconstructed_followup.md#follow-up-of-2026-12-25) |
+| 504 | [zeros proven to be padding](#zeros-the-units-own-object-does-not-end-with), not counted then |
+| 84 | [three zero blocks](#three-zero-blocks-in-data-only-files), 48, and the 36 zeros in front of them |
+| 4 | `0x8009D95C`, zeros behind a table, not proven |
+
+## State after the second ruling of 2026-12-25
+
+The maintainer read a table of twelve items and answered "Count 1 to 8". Of the 2,186 open
+bytes, 2,077 are counted since:
+
+| Bytes | What | How |
+| ---: | --- | --- |
+| 504 | [zeros proven to be padding](#zeros-the-units-own-object-does-not-end-with) | under two labels of their own, 380 and 124 |
+| 48 | [three zero blocks](#three-zero-blocks-in-data-only-files) | data-only files, original file unknown |
+| 36 | the zeros in front of these blocks | object padding by the rule that existed before, now that a placement follows |
+| 1,489 | [stored assets](us_unreconstructed_storage.md#second-ruling-of-2026-12-25-maintainer) | bank 0C child 7, flats 2687, 1759, 1586 and five empty texture slots |
+
+**109 bytes stayed open** until the [third ruling](#state-after-the-third-ruling-of-2026-12-25), as
+recommended: flats 3811 (53), 3312 (28) and 2647 (24), and the four zeros at `0x8009D95C`, which
+failed the padding proof while `game_B21B0` was one unit.
+
+Measured at `dd58b35f`. The commit after it changes only this section.
+
+| Check | Result |
+| --- | --- |
+| `./conker build`, `./conker build --assets` | both images equal the ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) |
+| `./conker game-build --refresh` | equal to the ROM |
+| `verify-batch --full-tests func_151C577C` | `BATCH_COMPLETE`; 4,372 tests run, 44 skipped, none failed |
+| `./conker rules` | 5,337 of 5,415 matched functions pass, 78 are `MATCH-PENDING`, as before |
+| `./conker objdiff report` | no compile error; code 100%; Data matched 65,120,403 of 65,120,512, up 2,077 |
+
+Of the matched data 3,632 bytes are padding: object padding 2,944, after data-only files 184,
+behind literals 380, in maintained assembly 124. Without them 65,116,771 bytes are matched.
+
+The asset build and the report first failed in the checkout this was made in: its unpacked folder
+for flat 2687 had been written by an earlier state of the change. They passed once the folder was
+written again. No checkout without that state is affected.
+
+## State after the third ruling of 2026-12-25
+
+Asked about the last 109 bytes, the maintainer answered "All but 2647". 85 of them are counted since:
+
+| Bytes | What | How |
+| ---: | --- | --- |
+| 4 | the zeros at `0x8009D95C` | `game_B21B0` is split at `0x15084D70`; the unit's own object now ends with them, and its whole `.rodata` section is placed and compared, as in `game_111670` and `game_156160` |
+| 81 | [flats 3811 and 3312](us_unreconstructed_storage.md#third-ruling-of-2026-12-25-maintainer) | rebuilt from PNGs in a form marked as inferred |
+
+The last 24 bytes, flat 2647, count since the
+[fourth ruling](us_unreconstructed_storage.md#fourth-ruling-of-2026-12-25-maintainer) as an unidentified resource.
+
+Measured at `f4e5d298`, with `main` at `1154266b` merged in. The commit after it changes only this
+section.
+
+| Check | Result |
+| --- | --- |
+| `./conker build`, `./conker build --assets` | both images equal the ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) |
+| `./conker game-build --refresh` | equal to the ROM |
+| `verify-batch --full-tests`, the eight functions of `game_B21B0` and `game_B2220` | `BATCH_COMPLETE`; 4,380 tests run, 44 skipped, none failed |
+| `./conker rules` | 5,337 of 5,415 matched functions pass, 78 are `MATCH-PENDING`, as before |
+| `./conker objdiff report` | no compile error; code 100%; Data matched 65,120,512 of 65,120,512, up 109 |
+
+Every data byte is matched. That does not say that every byte is understood:
+
+| Bytes | What |
+| ---: | --- |
+| 380 | inferred, not proven: flats 1586 (59), 1759 (240), 3312 (28) and 3811 (53) |
+| 24 | unidentified: flat 2647, format and purpose unknown |
+| 35 | five empty texture slots; that they are slots is a reading |
+| 240 | bank 0C child 7: read by no code, the meaning of its members is unknown |
+| 915 | flat 2687: its layout is known from the ECTS build only |
+| 3,628 | zero padding under a label: object padding 2,940, behind literals 380, after data-only files 184, in maintained assembly 124 |
+
+Units whose whole section is placed hold their end padding without a label, such as the four zeros at
+`0x8009D95C` and the four at `0x8008725C`, which were object padding before the split. Without the
+labelled padding 65,116,884 bytes are matched. 65,116,368 bytes are in units that count as complete.
+
+The first run, at `ecb2f451`, reported 64 bytes less: the reference ended `D_8009D954` at its declared
+7 bytes and the comparison copy at the end of the section. The declared size was removed; the bytes
+were equal in both runs.

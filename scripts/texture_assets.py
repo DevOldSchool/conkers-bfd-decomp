@@ -62,6 +62,13 @@ ROW_LAYOUTS = frozenset((ROW_LAYOUT_TMEM, ROW_LAYOUT_LINEAR))
 # codec refuses it except the I8 one, and texture_build refuses other IDs.
 ROW_LAYOUT_HALFWORD = "odd-row-16bit-swap"
 HALFWORD_ROW_RESOURCES = frozenset((2, 3, 4, 5, 6, 184))
+# Forms approved for named resources only (texture_pinned_storage, ruling of 2026-12-25);
+# texture_build refuses them for any other ID.
+ZERO_FILL_RESOURCES = {2687: (1520, 1040)}  # offset and size of zeros longer than an alignment
+EMPTY_SLOT_RESOURCES = frozenset((1035, 1036, 1208, 3062, 4018))
+EMPTY_SLOT_PAYLOAD = b'\0'
+# Size and non-zero bytes (offset, value) of a resource whose format and purpose are unknown.
+UNIDENTIFIED_RESOURCES = {2647: (1024, ((979, 5), (988, 14), (1000, 3)))}
 SOURCE_ORIGIN = "bottom-left"
 PNG_ORIGIN = "top-left"
 SQUARE_FAMILY = "flat-ci4-64x64-rgba5551"

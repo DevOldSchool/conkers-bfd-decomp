@@ -147,6 +147,15 @@ class StorageTests(unittest.TestCase):
             with self.subTest(regions=bad), self.assertRaises(ValueError):
                 storage.partition(bad, [])
 
+    def test_complete_regions_leave_no_remainder_unit(self):
+        rom, layout = fixture()
+        selected = [rebuilt(r['rom_start'], r['rom_end']) for r in storage.regions(rom, layout)]
+        configs = [{'metadata': {'complete': True}} for _ in selected]
+        with tempfile.TemporaryDirectory() as tmp:
+            units, items, proof = storage.prepare(rom, layout, selected, configs, output=Path(tmp))
+        self.assertEqual((units, items, proof['unreconstructed_asset_bytes']), ([], [], 0))
+        self.assertEqual(proof['rebuilt_asset_bytes'], proof['stored_asset_bytes'])
+
     @unittest.skipUnless(shutil.which('mips-linux-gnu-ld'), 'requires MIPS binutils')
     def test_independent_targets_retain_every_uncredited_byte_without_candidates(self):
         rom, layout = fixture()

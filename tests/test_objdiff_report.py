@@ -210,6 +210,8 @@ class CoveragePlanTests(unittest.TestCase):
                 {'id': 'original_assembly', 'name': 'Original assembly'},
                 {'id': 'object_padding', 'name': 'Object padding'},
                 {'id': 'data_file_padding', 'name': 'Padding after data-only files'},
+                {'id': 'literal_padding', 'name': 'Padding behind literals'},
+                {'id': 'assembly_padding', 'name': 'Alignment in maintained assembly'},
             ])
             self.assertEqual(coverage['mapped_code_bytes'], 12)
             self.assertEqual(coverage['expected_code_bytes'], 12)
@@ -318,13 +320,25 @@ class NativeReportValidationTests(unittest.TestCase):
         report.validate_report(native, after, labelled)
         with self.assertRaisesRegex(ValueError, 'padding total'):
             report.validate_report(native, {**after, 'object_padding': {'bytes': 12}}, labelled)
+        # So do the two groups of the ruling of 2026-12-25.
+        for group, category, key in (('literal_pool_end', 'literal_padding', 'behind_literals'),
+                                     ('maintained_assembly', 'assembly_padding', 'in_maintained_assembly')):
+            grouped = {**coverage, 'units': [{**spec, 'padding_proof': {**spec['padding_proof'], 'group': group}}],
+                       'object_padding': {'bytes': 0, key: {'ranges': 1, 'bytes': 12}}}
+            labelled['units'][0]['metadata']['progress_categories'][-1] = category
+            report.validate_report(native, grouped, labelled)
+            self.assertEqual(report.padding_bytes(grouped), 12)
+            with self.assertRaisesRegex(ValueError, 'padding total'):
+                report.validate_report(native, {**grouped, 'object_padding': {'bytes': 12}}, labelled)
+            with self.assertRaisesRegex(ValueError, 'labelled'):
+                report.validate_report(native, grouped, config)
         # The figure without padding stays readable next to the total.
         validation = {'profile': 'us', 'git_revision': 'a' * 40, 'native_toolchain': {},
                       'preparation_seconds': 0, 'report_and_validation_seconds': 0, 'report_sha256': ''}
         native['measures']['matched_data'] = '112'
         text = '\n'.join(report.summary_lines(validation, coverage, native))
-        self.assertIn('matched 112 / 12 bytes, of which object padding 12 and padding after data-only files 0 '
-                      '(without both 100)', text)
+        self.assertIn('matched 112 / 12 bytes, of which object padding 12, padding after data-only files 0, '
+                      'padding behind literals 0 and alignment in maintained assembly 0 (without all four 100)', text)
 
     def test_original_assembly_credit_requires_maintained_source_and_native_match(self):
         import copy

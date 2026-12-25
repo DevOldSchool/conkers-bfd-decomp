@@ -350,12 +350,14 @@ class PrepareTests(unittest.TestCase):
             return data
 
         import game_defined_globals
+        import link_game_data
         import rom_span
         scan = ({'return_value': (self.referenced, {'read': 'all'})} if self.referenced is not None
                 else {'side_effect': Refused('no main disassembly')})
         with (patch.object(padding, 'compile_unit', compile_unit),
               patch.object(padding, 'referenced_addresses', **scan),
               patch.object(rom_span, 'game_data', return_value=(self.image, self.base, '')),
+              patch.object(link_game_data, 'load_manifest', return_value={'ranges': []}),
               patch.object(game_defined_globals, 'manifest', return_value={}),
               patch.object(game_defined_globals, 'static_storage', return_value={})):
             self.scanned = padding.prepare([before, unit, after], config, output=self.output, root=self.root)
@@ -365,6 +367,7 @@ class PrepareTests(unittest.TestCase):
     def assert_open(self, reason, **changes):
         unit, item = self.run_prepare(**changes)
         self.assertRegex(unit['padding_refusal'], reason)
+        self.assertNotIn('padding_proof', unit)
         self.assertNotIn('base_path', unit)
         self.assertNotIn('base_path', item)
 

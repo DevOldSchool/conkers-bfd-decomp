@@ -70,8 +70,8 @@ This builds the mapped SDK archives and active C implementations, prepares
 independent splat targets for every range in `config/overlays.json`, and
 invokes the pinned native `objdiff-cli report generate`. It covers tracked
 main/game/debugger US CPU code and initialized data, including raw/unassigned ranges,
-plus all bounded asset storage. The font, 7,749 reviewed textures and 914 reviewed
-assets in model banks, 149 compact audio sequences, 52 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 19 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates; remaining asset storage stays unmatched.
+plus all bounded asset storage. The font, 7,760 reviewed textures and 914 reviewed
+assets in model banks, 149 compact audio sequences, 52 sound-bank parts, three MP3 decoder tables, the complete character morph and event banks, reviewed frames from 453 MP3 streams, 56 sprite entries, 20 visibility codebooks, 19 visibility bitmaps, 69 actor path tables, 31 navigation graphs, bounded scene fields and volumes, 29 native-format bank-0A animation bundles, the complete 483-script bank, 82 animation-control entries and 2,258 complete ADPCM samples have reconstructed candidates. Asset storage without one stays unmatched; since 2026-12-25 there is none.
 The command uses four object-preparation workers and validates cached base object hashes before
 reuse. The first run requires the pinned `lib/ultralib` submodule (`git
 submodule update --init lib/ultralib`).
@@ -349,10 +349,27 @@ addresses. An open GAME range counts only if:
   disassembly must show every word of the ROM code; if a file, symbol list or
   data image is missing or incomplete, nothing counts.
 
-Everything else stays open: zeros beyond the object's section, a tail that
-differs from the range, seams between pieces of split units, and zeros in
-assembly sources. Ranges after SDK members are measured in `coverage.json` but
-not counted.
+Two kinds of range fail this, because our object does not end there or a directive
+writes the zeros. They have proofs of their own in
+[`objdiff_padding_runs.py`](../scripts/objdiff_padding_runs.py) and count under labels of
+their own (maintainer ruling of 2026-12-25):
+
+- **Padding behind literals** (`behind_literals`): the original sources divide
+  differently from ours, so our object ends elsewhere, but the last thing before the
+  range is a literal or switch table. IDO writes those behind a unit's constants and
+  never puts an all-zero entry among them, so what follows is more of them or zeros from the
+  assembler: alignment in front of an eight-byte entry, or end padding. One more
+  constant in the source shows where this pool starts. The zeros in a row up to the
+  end of the range must be fewer than 16. A piece that ends in a constant or string
+  fails, because an unread zero constant could follow it.
+- **Alignment in maintained assembly** (`in_maintained_assembly`): the object of a
+  maintained assembly file holds the zeros because of its closing `.balign 16`. Extra
+  words in front of that directive must fill the tail without the section growing.
+
+Everything else stays open: zeros beyond the object's section, seams between pieces of
+split units, and every range that fails both proofs; `padding_unproved` in
+`coverage.json` says why. Ranges after SDK members are measured there as
+`padding_uncounted` but not counted.
 
 Ranges after data-only files need the same proof. Because the original object is
 unknown they count under a label of their own, **Padding after data-only files**
@@ -361,8 +378,8 @@ unknown they count under a label of their own, **Padding after data-only files**
 
 Each counted range keeps its unit `game/data/<ADDRESS>`, in the category
 **Object padding**. It is matched, never fully linked. The summary prints
-"matched X, of which object padding Y and padding after data-only files W
-(without both Z)", and `validation.json`
+"matched X, of which object padding A, padding after data-only files B, padding
+behind literals C and alignment in maintained assembly D (without all four Z)", and `validation.json`
 holds `object_padding` with the refusal reasons and
 `matched_data_without_padding`, the figure to compare with reports made before
 this rule. The placements, the linked image and total data are unchanged. That
@@ -738,15 +755,19 @@ Canonical YAML boundaries must agree. Changed glyphs remain in the denominator
 but cannot retain completion when their rebuilt bytes differ. This does
 not change function match records or certify original source-object boundaries.
 
-[The 7,749 selected textures](evidence/data-layout/us_texture_reconstruction.md) are independently
+[The 7,760 selected textures](evidence/data-layout/us_texture_reconstruction.md) are independently
 rebuilt from indexed or truecolor PNGs through fresh RZIP compression.
 Mipmap bundles require every declared level and a consistent shared palette.
 Explicitly verified zero alignment is regenerated; opaque tails are unsupported.
+Seven flat resources are exceptions, for their IDs only: five empty texture slots have no PNG, the
+builder generates their one zero byte; 2647 is unidentified, the builder generates it from its size and three
+non-zero bytes, and its unit is named `2645-unidentified`; and 2687 has a generated fill of 1,040 zeros
+([record](evidence/data-layout/us_texture_row_pitch.md#eight-more-resources-ruling-of-2026-12-25)).
 Independent texture references use four bounded workers with unchanged byte and source-hash gates.
 Each candidate is the actual ROM link object, checked against a fresh encode;
 each target comes from the checksum-validated ROM. Changed texture pixels,
 palette, metadata or compressed output fail this exact-reconstruction pilot.
-The 9,493,527 reconstructed stored bytes enter Data once; decoded bytes do not
+The 9,494,881 reconstructed stored bytes enter Data once; decoded bytes do not
 add storage, and adjacent raw storage remains in the denominator without credit. Native matching and source/link-input verification gate completion.
 
 [The 914 selected assets in banks 01, 02, 03, 04 and 09](evidence/data-layout/us_model_reconstruction.md)

@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 ROM_SHA1 = '4cbadd3c4e0729dec46af64ad018050eada4f47a'
 PART = 'asset_bank_0c'
 INPUT_DIRECTORY = Path('build/assets/scene-fields/us')
+# (scene, child) of every typed child. Child 7 is approved for these ten scenes only
+# (maintainer ruling of 2026-12-25); one more or one less is refused.
 SELECTION = (
     (0, 2),
     (0, 4),
@@ -37,6 +39,7 @@ SELECTION = (
     (2, 8),
     (2, 10),
     (3, 6),
+    (3, 7),
     (3, 10),
     (4, 2),
     (4, 4),
@@ -54,6 +57,7 @@ SELECTION = (
     (7, 8),
     (7, 10),
     (8, 6),
+    (8, 7),
     (8, 10),
     (10, 2),
     (10, 4),
@@ -71,6 +75,7 @@ SELECTION = (
     (12, 8),
     (12, 10),
     (13, 6),
+    (13, 7),
     (13, 10),
     (14, 2),
     (14, 4),
@@ -101,8 +106,10 @@ SELECTION = (
     (20, 6),
     (20, 10),
     (21, 6),
+    (21, 7),
     (21, 10),
     (22, 6),
+    (22, 7),
     (22, 10),
     (23, 6),
     (23, 8),
@@ -110,6 +117,7 @@ SELECTION = (
     (24, 2),
     (24, 4),
     (24, 6),
+    (24, 7),
     (24, 10),
     (25, 2),
     (25, 4),
@@ -142,8 +150,10 @@ SELECTION = (
     (33, 2),
     (33, 4),
     (33, 6),
+    (33, 7),
     (33, 10),
     (34, 6),
+    (34, 7),
     (34, 10),
     (35, 2),
     (35, 4),
@@ -154,6 +164,7 @@ SELECTION = (
     (36, 6),
     (36, 10),
     (37, 6),
+    (37, 7),
     (37, 10),
     (38, 2),
     (38, 4),
@@ -173,6 +184,7 @@ SELECTION = (
     (41, 8),
     (41, 10),
     (42, 6),
+    (42, 7),
     (42, 10),
     (43, 2),
     (43, 4),

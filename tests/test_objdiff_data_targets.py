@@ -518,6 +518,18 @@ class DataTargetTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'current editable inputs'):
                     targets.prepare_texture(rom, expected, output=root)
 
+    def test_an_unidentified_resource_says_so_in_the_report(self):
+        for form, name in (('unidentified_data', 'assets/flat/textures/0007-unidentified'),
+                           ('empty_texture_slot', 'assets/flat/textures/0007')):
+            expected = {'flat_index': 7, 'source_contract': {'form': form, 'runtime_resource_id': 7}}
+            with self.subTest(form=form), patch.object(targets.texture_build, 'input_hashes', return_value={}), \
+                    patch.object(targets, 'asset_candidate', return_value=(b'', {}, None)), \
+                    patch.object(targets, 'prepare_rebuilt_asset',
+                                 side_effect=lambda rom, *, name, **_: ({}, {'name': 'assets/' + name})):
+                unit, item = targets.prepare_texture(b'', expected, output=Path('unused'), receipts={})
+            self.assertEqual(item['name'], name)
+            self.assertEqual('content' in unit, form == 'unidentified_data')
+
     def test_texture_references_are_bounded_parallel_and_keep_catalog_order(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

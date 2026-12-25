@@ -17,7 +17,8 @@ group; that a group has eight slots is inferred from its stride, not proved.
 It derives halfword 0 of every child 4 group from the scene-field records alone:
 the group's one kind-2 member and the model source of the child 2 record it selects.
 ``unconsumed-zero-members``, under the same ruling, generates the named members that no
-code reads and that are zero in every record (``scene_field_codec.ZERO_MEMBERS``).
+code reads and that are zero in every record (``scene_field_codec.ZERO_MEMBERS``);
+the ruling of 2026-12-25 adds the last word of child 7.
 """
 from __future__ import annotations
 
@@ -67,6 +68,7 @@ CONSUMERS = {
         (0x1508EDBC, 80, 'a94080d9fa4e6d3e12d95a8f3e87a553265d2b87'),
     ),
     # The record readers (children 2 and 8), which load the members around the unread ones.
+    # Child 7 has none: no US code loads it (see scene_field_codec).
     'unconsumed-zero-members': (
         (0x150039E0, 2964, 'b7b5ae00e5b5a3c5a0d28ad82582a25479a3bc66'),
         (0x15096A68, 672, '9f22ef86dcd8c6bb0e93b949475704c6d0ec8207'),
