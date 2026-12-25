@@ -355,11 +355,11 @@ s32 func_151D3D50(u8 *arg0) {
 void func_15143134(const f32 *, f32 *, s32);
 
 void func_151D3E04(struct127 *arg0, Vec3f *arg1, f32 *arg2, u8 arg3, f32 arg4) {
-    u8 *temp_v0;
+    f32 (*temp_v0)[4][4];
 
-    temp_v0 = (u8 *)arg0->jointMatrices;
-    if (temp_v0 != 0) {
-        func_15143134(arg2, (f32 *)arg1, (s32)((u8 (*)[0x40])temp_v0)[arg3]);
+    temp_v0 = arg0->jointMatrices;
+    if (temp_v0 != NULL) {
+        func_15143134(arg2, (f32 *)arg1, (s32)temp_v0[arg3]);
         return;
     }
     arg1->x = arg0->x_position;
@@ -1049,12 +1049,12 @@ void func_151D5714(struct127 *arg0, s32 arg1, s32 arg2, u8 arg3,
     Game200930RayLocals locals;
 
     {
-        s32 transforms = (s32)arg0->jointMatrices;
+        f32 (*transforms)[4][4] = arg0->jointMatrices;
 
-        if ((transforms == 0) || ((arg0->hiddenViews & 0xF) == 0xF)) {
+        if ((transforms == NULL) || ((arg0->hiddenViews & 0xF) == 0xF)) {
             return;
         }
-        locals.transform = (s32)((u8 *)transforms + (arg3 << 6));
+        locals.transform = (s32)transforms[arg3];
         locals.input[0] = arg1;
         locals.input[1] = arg2;
         locals.second_ptr = &locals.second;
@@ -1133,7 +1133,7 @@ void func_151D5A18(struct127 *arg0, s32 arg1, void *arg2, void *arg3, void *arg4
     if (arg0->jointMatrices != NULL) {
         sp40 = arg1;
         sp44 = arg5;
-        func_15145EA4(&sp44, &sp40, (s32)((f32 (*)[4][4])arg0->jointMatrices)[arg6], 1);
+        func_15145EA4(&sp44, &sp40, (s32)&arg0->jointMatrices[arg6], 1);
     } else {
         f32 x;
 

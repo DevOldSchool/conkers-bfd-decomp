@@ -167,7 +167,7 @@ typedef struct {
 } Game15F680Owner;
 
 void func_100043B4(void *, s32);
-void func_151325C8(void *);
+void func_151325C8(ModelEffect *);
 
 void func_15132444(u8 *arg0) {
     Game15F680Owner *owner;
@@ -202,7 +202,7 @@ void func_15132444(u8 *arg0) {
             func_100043B4(owner->node, 4);
         }
     }
-    func_151325C8(owner);
+    func_151325C8((ModelEffect *)owner);
 }
 void func_15132444(u8 *arg0);
 
@@ -216,16 +216,16 @@ void func_1513259C(void *arg0) {
 }
 void func_100043B4(void *, s32);
 
-void func_151325C8(void *arg0) {
+void func_151325C8(ModelEffect *arg0) {
     s32 i;
 
     for (i = 0; i <= D_80082FA0; i++) {
-        if (((s32 *)((u8 *)arg0 + 0x154))[i] != 0) {
-            func_100043B4((void *)((s32 *)((u8 *)arg0 + 0x154))[i], 4);
+        if ((s32)arg0->lights.lights[i] != 0) {
+            func_100043B4((void *)(s32)arg0->lights.lights[i], 4);
         }
     }
-    if (*(s32 *)((u8 *)arg0 + 0x164) != 0) {
-        func_100043B4((void *)*(s32 *)((u8 *)arg0 + 0x164), 4);
+    if ((s32)arg0->lights.ambient != 0) {
+        func_100043B4((void *)(s32)arg0->lights.ambient, 4);
     }
 }
 typedef struct Game15F680Source {
@@ -777,7 +777,7 @@ void func_150A7790(void *, s32);
 
 s32 func_15133A94(void *arg0, ModelEffect *arg1) {
     f32 matrix[18];
-    u8 *temp_v1;
+    f32 (*temp_v1)[4][4];
     struct127 *temp_v0;
 
     temp_v0 = arg1->actor;
@@ -786,8 +786,8 @@ s32 func_15133A94(void *arg0, ModelEffect *arg1) {
         (temp_v0->unique_id != arg1->actorKey)) {
         return -1;
     }
-    temp_v1 = (u8 *)temp_v0->jointMatrices;
-    if (temp_v1 == 0) {
+    temp_v1 = temp_v0->jointMatrices;
+    if (temp_v1 == NULL) {
         return 0;
     }
     if ((temp_v0->hiddenViews & 0xF) == 0xF) {
@@ -795,11 +795,11 @@ s32 func_15133A94(void *arg0, ModelEffect *arg1) {
     }
     if (D_800C3E90 != 0) {
         func_10022EC0(arg0,
-                      ((u8 (*)[0x40])temp_v1)[*(u8 *)(arg1 + 1)],
+                      temp_v1[*(u8 *)(arg1 + 1)],
                       0x40);
     } else {
         func_10022EC0(matrix,
-                      ((u8 (*)[0x40])temp_v1)[*(u8 *)(arg1 + 1)],
+                      temp_v1[*(u8 *)(arg1 + 1)],
                       0x40);
         matrix[3] = 0.0f;
         matrix[7] = 0.0f;

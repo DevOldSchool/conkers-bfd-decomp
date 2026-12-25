@@ -12,11 +12,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
  */
 
-/* This unit's .data from 0x80089230 (maintainer ruling 2026-12-12, one end fixed).
- * The two half-words at 0x80089230 are not referenced by native code; the
- * definition only reproduces the bytes. */
-s16 D_80089230[2] = { 27, 0 };
-
 f32 func_150484A0(f32, f32);
 f32 func_15048A70(f32, f32);
 void func_10010F30(s32, s32, s32, s32, s32);
@@ -49,6 +44,15 @@ typedef struct Game13F9D0CameraParams {
     u16 sound;
     u16 delay;
 } Game13F9D0CameraParams;
+
+/* This unit's .data from 0x80089200. Not read: no code or data word refers to
+ * the record. That it is this unit's is strong, not proven: the values fill
+ * this structure and suit its members, but game_13D350 links here too.
+ * Evidence: docs/evidence/data-layout/game_unread_data.md
+ */
+Game13F9D0CameraParams D_80089200 = {
+    0.1f, 0.05f, 15.0f, 90.0f, -90.0f, 30.0f, 40.0f, -20.0f, 20.0f, 145.0f, -10.0f, 1000.0f, 27, 0,
+};
 
 typedef struct Game13F9D0Camera {
     f32 pitch;
@@ -327,7 +331,7 @@ void func_15113218(void) {
     PlacedObject *motion;
     s32 view;
     struct127 *actor;
-    Game13F9D0Transform *parent;
+    f32 (*parent)[4];
     f32 translation[3];
 
     for (view = 0; view <= D_80082FA0; view++) {
@@ -370,11 +374,11 @@ void func_15113218(void) {
 
                     translation[0] = translation[2] = 0.0f;
                     translation[1] = actor->unk90;
-                    parent = (Game13F9D0Transform *)actor->jointMatrices;
+                    parent = actor->jointMatrices[0];
                     func_150A7CB0((Game13F9D0Matrix *)&matrix, motion->scaleX, motion->scaleY, motion->scaleZ);
-                    matrix.position_x = parent->position_x;
-                    matrix.position_y = parent->position_y;
-                    matrix.position_z = parent->position_z;
+                    matrix.position_x = parent[3][0];
+                    matrix.position_y = parent[3][1];
+                    matrix.position_z = parent[3][2];
                     func_150442C0((f32 (*)[4])&matrix, translation[0], translation[1], translation[2]);
                     motion->x = matrix.position_x;
                     motion->y = matrix.position_y;

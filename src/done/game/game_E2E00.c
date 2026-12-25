@@ -329,5 +329,5 @@ void func_150B6000(Vec3f *arg0, u8 arg1, s32 arg2) {
 void func_15143134(const f32 *, f32 *, s32);
 
 void func_150B60E0(struct127 *arg0, f32 *arg1) {
-    func_15143134(&D_8009FC30.x, arg1, (s32)((f32 (*)[4][4])arg0->jointMatrices)[5]);
+    func_15143134(&D_8009FC30.x, arg1, (s32)&arg0->jointMatrices[5]);
 }

@@ -126,12 +126,11 @@ relocation.
 | `game_data_800A21A0.c` | `0x800A21A0`-`0x800A224F` (placed to `0x800A2250`) | 175 | `game_12F400` | seven start points, seven end points, seven styles |
 | `game_data_800A5E60.c` | `0x800A5E60`-`0x800A5FD4` (placed to `0x800A5FE0`) | 372 | `game_179F30`, `game_50D80` | 22 rows of action numbers, two action lists of 22 and 28, 28 effect kind records |
 | `game_data_800A6080.c` | `0x800A6080`-`0x800A6200` | 384 | display lists of `game_185560` | 24 vertices in five arrays |
-| `game_data_8009A220.c` | `0x8009A220`-`0x8009A324` | 260 | `game_75E60`, `game_16EE20`, `game_D4450` | a quarter wave of 65 `f32` |
+| `game_data_8009A220.c` | `.rodata 0x8009A220`-`0x8009B498`, `.data 0x80086AA0`-`0x80086B80` | 4,728 + 224 | `game_75E60`, `game_16EE20`, `game_D4450`, `game_83300` | a quarter wave of 65 `f32`, two tables of 33 `f32` that nothing reads, 157 hit rules, 56 rule counts, move sets of 20 and 68 moves, 56 rule set pointers |
 | `game_data_80084300.c` | `.data 0x80084300`-`0x80084350` | 80 | `game_32200` | `Vtx[5]`; starts and ends on a 16-byte address between the pointers of `game_data_80097B70.c` and `game_63A20`'s `.data`, so whether it is one object with either is not shown |
 | `game_data_8009FC30.c` | `0x8009FC30`-`0x8009FC60` | 48 | `game_E2E00`, `game_E3900` | a joint-space point and three positions by spawn kind |
 | `game_data_800A19E0.c` | `0x800A19E0`-`0x800A19EC` | 12 | `game_200930` | one `Vec3f`; `D_8008FC8C` names it beside `game_12CCF0`'s `Vec3f D_800A2130` and `func_151D5A18` takes either, which fixes the type |
 | `game_data_80097B70.c` | `.rodata 0x80097B70`-`0x80097C74`, `.data 0x80084230`-`0x800842FC` | 260 + 204 | `game_58F80` | 51 joint remap lists of byte pairs and 51 pointers to them. The count: the pointers end where the next object starts (the word after them is zero, then the vertices at `0x80084300`), the largest `jointTable` among the 186 models is 51, and the reader indexes from 1. `D_8008422C` was the zero word before the list and is no longer named by code |
-| `game_data_8009A42C.c` | `.rodata 0x8009A42C`-`0x8009B498`, `.data 0x80086AA0`-`0x80086B80` | 4,204 + 224 | `game_83300` | 157 hit rules, 56 rule counts, move sets of 20 and 68 moves, 56 rule set pointers |
 | `game_data_8009CDD0.c` | `0x8009CDD0`-`0x8009D915` (placed to `0x8009D918`) | 2,885 | `game_AEB40`, `game_5D2C0`, `game_981E0`, `game_58F80`, `game_AB760` | five model index lists, 178 sixteen-byte entries behind 175 lists, five list numbers |
 | `game_data_800A26C0.c` | `0x800A26C0`-`0x800A2C18` | 1,368 | `game_30E90` | 114 `PlacedObjectType` rows: shadow, size, range and flag defaults of each placed-object type |
 | `game_data_800A3880.c` | `0x800A3880`-`0x800A3C24` | 932 | `game_15F680` | 233 `s32` bank 09 asset indices, one per model resource number |
@@ -344,14 +343,14 @@ No other code names either run.
 - Checked on the object alone: `.rodata` against the ROM, `.data` with its 51
   relocations resolved against the ROM, and the trim tool.
 
-`game_data_8009A220.c` and `game_data_8009A42C.c` are two parts of one run,
-`0x8009A210`-`0x8009B498`, between `game_A28B0`'s last literal (which ends at
+`game_data_8009A220.c` holds one run, `0x8009A220`-`0x8009B498`, between `game_A28B0`'s last literal (which ends at
 `0x8009A210`) and `game_A9820`'s first (`0x8009B4A0`, after eight zero bytes).
 `game_A9260` is linked between those two units and has no `.rodata` or `.data`
-placement; it does not refer to the run. Two parts of the run are not defined,
-because no code or data word reaches them and their layout is not proven: the
-16 bytes at `0x8009A210` and the 264 bytes at `0x8009A324`-`0x8009A42B`, which
-read as 66 floats.
+placement; it does not refer to the run. The run was two files,
+`game_data_8009A220.c` and `game_data_8009A42C.c`, until 2026-12-24. The 264
+bytes between them have no reader, but neither `0x8009A324` nor `0x8009A42C` is
+a 16-byte address and no padding stands there, so all of it is one object
+([unread data](game_unread_data.md)). The 16 bytes at `0x8009A210` have a file of their own.
 
 - `0x8009A220`: 65 `f32`. `func_150489B0` of `game_75E60` and `func_151423D8`
   of `game_16EE20` index it with 0 to `0x40` and mirror the index for the
@@ -420,7 +419,7 @@ four frequencies, four times and two levels of a `CameraShake`. Callers pass 0,
 6, 7 and 8 as constants and other values from data; nine presets fit before
 the depth table, and a tenth would run into it. Six zero bytes follow the
 ninth. The 16 bytes before the presets (`0x800895C0`, four words 0, 1, 0, 0)
-are read by no code and are not defined.
+are read by no code; they have a file of their own ([unread data](game_unread_data.md)).
 
 `game_data_80089630.c`: eight `DepthEncoding` rows (`shift`, `base`).
 `func_1512B1B8` of `game_157840`, `func_151408A4` of `game_16DC80`,
@@ -521,7 +520,7 @@ before, so only entry 1 of each table is read. The count of the first table is
 the space up to the second. The count of the second rests on the first table's
 size and on the values, which change from 1.0 to 0.75 at `0x80099100`; no code
 bounds it. The 64 bytes from there to `0x80099140`, which read as sixteen floats,
-have no reader and are not defined. The tables follow the literals of the library
+have no reader and a file of their own ([unread data](game_unread_data.md)). The tables follow the literals of the library
 function `logf` (`0x800990B0`-`0x800990C0`). `game_77BE0`, linked directly after it,
 reads its own table from `0x80099140`, a 16-byte address, so nothing ties the
 range to it. Either its object starts here or an object of its own stood between
@@ -933,8 +932,8 @@ follow, then the tables, then fifteen literals of `func_150BE2E8` and
 `func_150BE494`. Tables cannot follow literals inside one object, so the unit
 is two original objects, split at `func_150BE150` or `func_150BE210`; the data
 does not say which, and neither has padding before it. The unit is not split
-here; since 2026-12-24 its literals are placed in two pieces around the tables,
-except `0x800A0068`. With a split, the tables are the second object's own.
+here; since 2026-12-24 its literals are placed in two pieces around the tables.
+With a split, the tables are the second object's own.
 
 `game_data_800A08F0.c`: the tables of the six-beam light effect of
 `game_FF0E0`. `func_150D1C30` of that unit reads the six beam ends,
@@ -1162,8 +1161,8 @@ rule gives the range to neither neighbour.
 
 The file starts at the table. The two identical 16-byte records in front of
 it, at `0x80088C70` and `0x80088C80`
-(`E7 FF FF 00 86 6B 1C 00 7D 00 00 00 32 00 00 00`), have no reader and are
-not defined; the placement does not need them.
+(`E7 FF FF 00 86 6B 1C 00 7D 00 00 00 32 00 00 00`), have no reader and a
+file of their own ([unread data](game_unread_data.md)); the placement does not need them.
 
 22 of the 82 update functions (83 entries; `func_150BFA7C` fills two) are
 defined with a unit-local type for the object (a struct of their own,
@@ -1222,8 +1221,8 @@ second is written with six like it. Its sixth entry is zero, and the eight
 zero bytes after it could be four more entries. The fifth period, 20864, is
 `0x5180`.
 
-The string at `0x80088530` and the zero bytes around it are not defined and
-stay unowned. The file's section is padded from `0x80088528` to `0x80088530`,
+The string at `0x80088530` has a file of its own ([unread data](game_unread_data.md)).
+The file's section is padded from `0x80088528` to `0x80088530`,
 over zero bytes only, so the link check has no need of the string. The
 compared payload is 264 bytes.
 

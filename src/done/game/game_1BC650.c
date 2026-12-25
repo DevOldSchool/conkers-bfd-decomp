@@ -258,14 +258,14 @@ void func_1518F8E0(void *arg0) {
     source = ((CharacterFireEffect *)arg0)->list.actor;
     if (((CharacterFireEffect *)arg0)->packet.zero > 1.0f) {
         state = &((CharacterFireEffect *)arg0)->packet;
-        if (((s32)source->jointMatrices != 0) && ((source->hiddenViews & 15) != 15)) {
+        if ((source->jointMatrices != NULL) && ((source->hiddenViews & 15) != 15)) {
             do {
                 if (((CharacterFireEffect *)arg0)->list.count < state->record.limit) {
                     model = state->record.model;
                     entry = (Game1BC650JointPoint *)D_800E0990[model] + func_150ADA20() % (u16)D_800E0968[model];
                     sizes[0] = state->record.width + state->record.widthRange * func_150ADA68();
                     sizes[1] = state->record.height + state->record.heightRange * func_150ADA68();
-                    func_15143134(&entry->position.x, (f32 *)&position, (s32)source->jointMatrices + (entry->joint << 6));
+                    func_15143134(&entry->position.x, (f32 *)&position, (s32)&source->jointMatrices[entry->joint]);
                     effect = func_1514B8E4(&position, sizes, -1,
                         state->record.frame + func_150ADA20() % (u32)(state->record.frameRange + 1),
                         &D_800A5480, 0.0f, 1.0f, state->record.unk_4C,

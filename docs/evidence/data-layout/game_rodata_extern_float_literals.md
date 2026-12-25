@@ -161,7 +161,6 @@ These float-only units keep their `extern` declarations:
 
 - `game_173D40`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
 - `game_209B50`: the unit already has a reviewed split layout; its remaining constants need new split ranges.
-- `game_7FC10`: one word left (`0x80099360`, `func_150528C8`); the literal form changes instructions.
 
 
 One unit that stood in this list was converted on 2026-12-24, when its word was
@@ -357,12 +356,10 @@ of that word the unit's `.rodata` is not one piece.
 `game_981E0` (split layout, reads tables) had 56 extern floats between its ranges, in five runs:
 `0x80099C34`-`0x80099C48`, `0x80099D44`-`0x80099D50`, `0x80099E98`-`0x80099EA8`, `0x80099F2C`-`0x80099F4C` and
 `0x8009A094`-`0x8009A110`. On 2026-12-24 fifty-four became literals of the 28 functions that read them, as plain
-replacements that leave every instruction as it was; the order check passes for all five runs. One word stays an
-extern read: `0x8009A0DC` in `func_15073FA0`, where the block-scope `extern` declaration of the symbol is what opens
-a block the function's code needs. `0x8009A0F4` in `func_15074A94` followed the same day
-([below](#words-that-needed-another-source-form)). The unit's layout has fourteen
-ranges ([placements](game_rodata_literal_sub_pools.md#placements)) and covers `0x80099AD8`-`0x8009A114` except that
-word.
+replacements that leave every instruction as it was; the order check passes for all five runs. `0x8009A0F4` in
+`func_15074A94` and `0x8009A0DC` in `func_15073FA0` followed the same day with another form of each function
+([below](#words-that-needed-another-source-form)). The unit's layout has thirteen
+ranges ([placements](game_rodata_literal_sub_pools.md#placements)) and covers `0x80099AD8`-`0x8009A114`.
 
 `game_1A20A0`'s last extern word, `0x800A7178` (`0.01f`), became the literal of its only reader `func_15175390` on
 2026-12-24. The word stands between the literal of `func_15174BF0` and the pool of `func_15175958`, in function
@@ -551,13 +548,13 @@ Six more units were converted on 2026-12-24, each compared on its own object:
 - `game_E8C10`: six literals of `func_150BD954` (`0x8009FFD0`), plain replacements. They start a second object after
   the data-only file at `0x8009FF40`, so the unit has two pieces.
 - `game_14F580`: five literals, plain replacements, in two pieces (`0x800A3460`, `0x800A3470`).
-- `game_7FC10`: seven of eight literals, plain replacements, in two pieces. `0x80099360` (`0.1f`) stays an extern read
-  of `func_150528C8`: `width = count * 0.1f` changes eleven words from `0x15052D5C` on (the order of the multiply among
-  the argument moves), and ten other forms gave the same eleven or more.
+- `game_7FC10`: seven of eight literals, plain replacements. `0x80099360` (`0.1f`) of `func_150528C8` followed the same
+  day with another form of the function ([below](#words-that-needed-another-source-form)). The unit's `.rodata` is one
+  piece, `0x80099348`-`0x80099368`, and is not in the split tool.
 - `game_193430`: `0x800A6C94` of `func_15165F80`. With the literal, the raw cursor loops give a frame eight bytes off.
   Written with the unit's own vertex type and one loop counter, as `func_15166118` beside it is, and with the angle
   expression in both calls, the function compiles to the ROM's code. The word is not on a 16-byte address, so its
-  object starts at the 17 bytes of `0xFF` at `0x800A6C80`; no code reads those and they are not defined.
+  object starts at the 17 bytes of `0xFF` at `0x800A6C80`; no code reads those; the unit defines them since 2026-12-24 ([unread data](game_unread_data.md)).
 - `game_B21B0`: two literals behind its model groups ([record](game_b21b0_jump_table.md)).
 
 ## Words that needed another source form
@@ -575,6 +572,9 @@ pointer, that the new form reads where it is used.
 | `game_476D0` | `0x800968E0` (`0.8f`) | `func_1501A220` | `D_800BE63C - 2.0f` written in both uses, without a local |
 | `game_5D2C0` | `0x800970DC` (`0.008333334f`) | `func_15031E7C` | `animationTime` read from the object in each use, without a local |
 | `game_981E0` | `0x8009A0F4` (`0.3f`) | `func_15074A94` | a local for `unk148 - 0.3f`, in place of a pointer to the word and a copy of `unk148` |
+| `game_981E0` | `0x8009A0DC` (`182.04445f`) | `func_15073FA0` | `D_800CC2D0[index]` in each use, without the pointer `obj`; a local for the extension around the call |
+| `game_7FC10` | `0x80099360` (`0.1f`) | `func_150528C8` | `actor->unk226` in each use, without the copy `count`; `width` stands where the copy was |
+| `effects/effects_sfx_w1_bee_cavern` | `0x800A0068` (`0.128f`) | `func_150BE2E8` | the new position in three locals before the three stores |
 
 Where a local's position among the declarations matters (`game_19F150`, `game_1EF500`), only the position that gives
 the ROM's stack offsets is shown to fit; its name is not known. `game_19F150`'s third word, `0x800A7158`
@@ -587,21 +587,29 @@ The placements that follow from these words:
   ([record](game_ef410_float_constants.md)).
 - `game_5D2C0` and `game_1EF500` are one piece now, `0x80096F40`-`0x80097B6C` and `0x800AA9D0`-`0x800AAA88`, and left
   the split tool.
-- `game_19F150` ends at `0x800A715C`, `game_476D0` starts at `0x800968E0`, and `game_981E0`'s last two ranges are one.
+- `game_19F150` ends at `0x800A715C`, `game_476D0` starts at `0x800968E0`, and `game_981E0`'s
+  last three ranges are one, `0x8009A094`-`0x8009A114`.
 - `effects/effects_sfx_w1_bee_cavern` got a split layout of two pieces: the two literals of `func_150BDF0C` at
-  `0x800A0000` and the fourteen of `func_150BE494` at `0x800A006C`, all plain replacements.
+  `0x800A0000`, and the one of `func_150BE2E8` with the fourteen of `func_150BE494` at `0x800A0068`. All but the one of
+  `func_150BE2E8` are plain replacements.
+- `game_7FC10` is one piece, `0x80099348`-`0x80099368`, and left the split tool.
 
-Three words are still read through an `extern`, 12 bytes in all:
+The forms of the last three functions rest on what the compiler does with each (`./conker uopt-listing show` prints it):
 
-- `0x800A0068` (`0.128f`), `func_150BE2E8` of `effects/effects_sfx_w1_bee_cavern`. With the literal the compiler
-  allocates the clamped factor first and shares one register for the two loads of `1.0f`, which the ROM performs
-  separately. About 1,000 forms were compiled (coordinates in locals, some of them or none, statement order, spelling
-  of the product, the clamp and the conversions); the closest differs in 25 words. A one-element `const` array or a
-  `const` struct with one member gives the ROM's code, but neither is a form the source is likely to have had.
-- `0x80099360` (`0.1f`), `func_150528C8` of `game_7FC10`. The ROM computes the width before it moves the first
-  argument, the literal form after it. About 130 forms (locals for the height, the width and the range in every
-  order, a shared local, other prototypes, the product in the call) differ in the same words or in more.
-- `0x8009A0DC` (`182.04445f`), `func_15073FA0` of `game_981E0`. The ROM shows a block that ends after the store of
-  `y_velocity`. A local in that block gives the block but moves the stack slots after it. A block-scope `typedef`,
-  `enum` or `static` declaration that nothing needs gives the ROM's code; none is used, because it would be there for
-  the compiler alone.
+- `func_150528C8` (`game_7FC10`): the ROM computes the width before it moves the first argument. uopt puts
+  `count * 0.1f` in place of `width` at its first use, after that move, when the expression reads only locals and
+  constants; it keeps the assignment where it stands when the expression reads memory. The `extern` read had supplied
+  that memory read; `actor->unk226 * 0.1f` does too. The test `mode != 2 && actor->unk226` has no `!= 0`: with it the
+  compiler keeps the byte in a second register.
+- `func_15073FA0` (`game_981E0`): the ROM shows a block that ends after the store of `y_velocity`. A local declared in
+  that block gives the block and takes one stack word, and the frame has no word left for it. Without `obj` it fits:
+  the compiler keeps the address of `D_800CC2D0[index]` in the same register by itself. The unit writes
+  `D_800CC2D0[index].` in other functions as well. `model` stands among the function's locals before the six
+  coordinates, where the offsets of those need one more word than `actor`. Which value the block's local held is not
+  shown: the extension pointer and `height * 4` both give the ROM's code.
+- `func_150BE2E8` (`effects/effects_sfx_w1_bee_cavern`): the ROM loads `1.0f` twice. uopt splits a long run of
+  statements into blocks; with the products written in the three stores the split falls between the second and the
+  third store, and the comparison lies in a block with free registers, so both uses of `1.0f` share one. With the
+  position in locals before the stores, all six coordinates live into the block of the comparison, no register is
+  free there, and `1.0f` is loaded at each use. `s32` locals, or further locals for the three differences, give the
+  same code; the plain `f32` form is used.

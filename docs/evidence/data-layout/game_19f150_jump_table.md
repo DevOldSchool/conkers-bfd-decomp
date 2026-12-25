@@ -38,8 +38,9 @@ the switch table, one reader each, in function order:
 | `0x800A7154` | `3C8EFA35` | `0.017453292f` | `func_15172B20` | literal |
 | `0x800A7158` | `C61C4000` | `-10000.0f` | `func_15172B20` | literal |
 
-With the first three written as literals the unit compiles to the ROM's code and its `.rodata` is `0x180` bytes,
-equal to the ROM at `0x800A6FD0`-`0x800A7150`; the placement's extent assertion is `0x180`.
+With only the first three written as literals the unit compiled to the ROM's code and its `.rodata` was `0x180` bytes,
+equal to the ROM at `0x800A6FD0`-`0x800A7150`. That was the state before the fourth word; the extent now is `0x18C`
+(end of this section).
 
 The fourth word does not convert by replacement alone. `func_151725FC` computes `(yaw - 225.0f) * 0.017453292f` once, saves it at
 `0x40($sp)` across the first of two calls and reloads it for the second; that slot is the home of the last local,
@@ -60,7 +61,9 @@ source produces; where that word would come from is not established.
 The word below it comes from the loop that scales the axes. The source multiplied by a float copy of `size`; with
 `size` itself in both products the compiler adds its own temporary for the converted value. The local for the angle
 then stands where the copy was declared, every local of the function has a use, and the function compiles to the
-ROM's code with the literal ([form](game_rodata_extern_float_literals.md#words-that-needed-another-source-form)). `func_15172B20` writes the conversion in both calls, as measured above. The
+ROM's code with the literal ([form](game_rodata_extern_float_literals.md#words-that-needed-another-source-form)). The ROM's
+`0xA8` frame still depends on `found`, `yawDelta` and `maxLenSq`, whose homes no instruction touches: without any one of
+them it is `0xA0`, without all three `0x98` (measured 2026-12-25). `func_15172B20` writes the conversion in both calls, as measured above. The
 unit's `.rodata` is `0x18C` bytes at `0x800A6FD0`-`0x800A715C`.
 
 Measured on the object alone. No link, integrated build or report has run on this state.

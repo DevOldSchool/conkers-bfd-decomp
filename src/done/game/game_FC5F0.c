@@ -43,7 +43,7 @@ void func_150CF140(u8 *arg0) {
         ((TimedEffect *)arg0)->timer = -1;
         return;
     }
-    if ((s32)owner->jointMatrices != 0) {
+    if (owner->jointMatrices != NULL) {
         state->pending += (0.06f + func_150ADA68() * 0.0704f) * D_800BE9A4;
         func_1515C244(owner, &origin, &upper, &lower);
         radius = (upper + lower) * 0.5f;

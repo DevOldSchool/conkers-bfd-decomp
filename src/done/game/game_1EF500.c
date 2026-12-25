@@ -64,7 +64,7 @@ typedef struct Game1EF500TrailExt {
     u8 flags;
     u8 pad1[3];
     Vec3f velocity;
-    Vec3f accel;            // from the point of the shot back to the end of its tail (func_151C2AD0)
+    Vec3f accel;            // from the end of the tail to the point of the shot (func_151C2AD0)
     Vec3f drift;            // what accel moves towards (func_151C436C)
     Game1F1F60Hit path;     // what lies ahead: path.start is the start and path.end the direction
     f32 lifetime;           // func_151C455C ends the effect when it is used up

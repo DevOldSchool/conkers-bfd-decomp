@@ -888,7 +888,7 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
         return;
     }
     func_1502FD70(&D_800CC2D0[arg1]);
-    D_800CC2D0[arg1].jointMatrices = (struct255 *)D_800C3E88;
+    D_800CC2D0[arg1].jointMatrices = D_800C3E88;
     // RULE-EXCEPTION: block, the boundary keeps the jointMatrices store at 0x1502DCF4 before the reload at 0x1502DCF8; both buffers at function scope score 1260. The ROM does not fix where the block ends: closing it at the end of the function also scores 0
     {
         u8 output[0x320];
@@ -1011,7 +1011,7 @@ void func_1502DF38(s32 arg0, s32 arg1) {
     if (actor->parentIndexPlusOne != 0 && !(actor->unk101 & 0x10)) {
         s32 index;
         index = actor->parentIndexPlusOne - 1;
-        pose = (f32 (*)[4][4])D_800CC2D0[index].jointMatrices;
+        pose = D_800CC2D0[index].jointMatrices;
         if (pose == NULL) {
             return;
         }
@@ -1050,7 +1050,7 @@ void func_1502DF38(s32 arg0, s32 arg1) {
         func_150A9B0C(mtx[0], actor->pitch, actor->yaw, actor->roll,
                       actor->xz_scale, actor->y_scale, actor->xz_scale);
         if (actor->unk101 & 0x10) {
-            pose = (f32 (*)[4][4])D_800CC2D0[actor->parentIndexPlusOne - 1].jointMatrices;
+            pose = D_800CC2D0[actor->parentIndexPlusOne - 1].jointMatrices;
             owner = (&D_800CC2D0[actor->parentIndexPlusOne - 1]);
             if (pose == NULL) {
                 mtx[3][0] = 0;
@@ -1073,7 +1073,7 @@ void func_1502DF38(s32 arg0, s32 arg1) {
         }
     }
     if (arg1 != 0) {
-        D_800CC2D0[arg0].jointMatrices = (struct255 *)D_800C3E88;
+        D_800CC2D0[arg0].jointMatrices = D_800C3E88;
         func_10023A10(mtx, D_800CC2D0[arg0].jointMatrices, 0x40);
         D_800C3E88++;
         D_800C3E7A++;
@@ -1477,7 +1477,7 @@ void func_1502F264(s32 arg0) {
     if (actor->parentIndexPlusOne != 0) {
         parent = &D_800CC2D0[actor->parentIndexPlusOne - 1];
         if ((actor->unk101 & 2) != 2) {
-            transform = (f32 (*)[4][4])parent->jointMatrices;
+            transform = parent->jointMatrices;
             if (transform == NULL) {
                 actor->x_position = parent->x_position;
                 actor->y_position = parent->y_position;
@@ -1543,7 +1543,7 @@ void func_1502F490(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
     s32 k;
     s32 found;
     s32 model;
-    u8 *mtx;
+    f32 (*mtx)[4][4];
     Vtx *verts[3];
     f32 tri[2][3][3];
     f32 e1[2][3];
@@ -1576,16 +1576,16 @@ void func_1502F490(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
         }
         j++;
     } while (found != 7);
-    if ((u8 *)arg0->unk_1D8 == NULL || (u8 *)arg0->jointMatrices == NULL) {
+    if (arg0->unk_1D8 == NULL || arg0->jointMatrices == NULL) {
         return;
     }
-    mtx = (u8 *)arg0->unk_1D8;
+    mtx = arg0->unk_1D8;
     for (i = 0; i < 2; i++) {
         if (i == 1) {
-            mtx = (u8 *)arg0->jointMatrices;
+            mtx = arg0->jointMatrices;
         }
         for (k = 0; k < 3; k++) {
-            func_150A7960(mtx + (idx[k] << 6), verts[k]->v.ob[0], verts[k]->v.ob[1], verts[k]->v.ob[2],
+            func_150A7960(&mtx[idx[k]], verts[k]->v.ob[0], verts[k]->v.ob[1], verts[k]->v.ob[2],
                           &tri[i][k][0], &tri[i][k][1], &tri[i][k][2]);
         }
     }
@@ -1628,7 +1628,7 @@ extern void func_10023A10(void *arg0, void *arg1, s32 arg2);
 
 void func_1502F948(struct127 *arg0) {
     s32 temp_v1;
-    struct255 *temp_v0;
+    f32 (*temp_v0)[4][4];
 
     if ((arg0->unkF8 & 0x4000) == 0 ||
         arg0->unk_264 == NULL ||

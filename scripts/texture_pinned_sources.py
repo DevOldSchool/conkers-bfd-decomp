@@ -1,7 +1,7 @@
 """Flat source images admitted row by row, each on its own named basis.
 
-IDs are runtime compressed-size-table IDs.  The maintainer's ruling of
-2026-12-24 approved these resources one by one.  Each of them is refused by a
+IDs are runtime compressed-size-table IDs.  The maintainer's rulings of
+2026-12-24 and, for 1692, 2026-12-25 approved these resources one by one.  Each of them is refused by a
 check of the other flat families, or cannot be judged by it: its row names the
 check it misses and the basis used instead.  A basis applies only to the
 resources KINDS lists for it; nothing here is a rule for other payloads, and no
@@ -19,6 +19,9 @@ limit of another family changes.
   in most positions; the geometry is taken from that twin's contract.
 * ``nibble-order-and-rim`` (3580): the nibbles are in four-bit order, and the
   soft rim is a brightness ramp in I4 but broken dots in IA4.
+* ``drawn-silhouette`` (1692): the game draws the same picture from the two IA8
+  textures 4035 and 4036, which are black with the shape in the alpha alone; read
+  as IA4, 1692 is built the same way.  No loader of 1692 itself is known.
 
 Every number the evidence record quotes is recomputed by ``load``, which raises
 when one differs.  Evidence: docs/evidence/data-layout/us_texture_row_pitch.md.
@@ -42,6 +45,7 @@ except ModuleNotFoundError:
 
 FAMILY = 'pinned-source-image'
 RULING = 'maintainer ruling of 2026-12-24, for this resource only'
+RULINGS = {1692: 'maintainer ruling of 2026-12-25, for this resource only'}
 SCOPE = 'complete-stored-source-image-only; no-runtime-selection-placement-or-appearance-claim'
 TMEM, HALFWORD, LINEAR = t.ROW_LAYOUT_TMEM, t.ROW_LAYOUT_HALFWORD, t.ROW_LAYOUT_LINEAR
 KINDS = {
@@ -50,6 +54,7 @@ KINDS = {
     'image-review': frozenset((304, 3352, 4679)),
     'near-twin': frozenset((2951,)),
     'nibble-order-and-rim': frozenset((3580,)),
+    'drawn-silhouette': frozenset((1692,)),
 }
 
 # resource, kind, format, width, height, row layout, source origin, SHA-1 of the payload
@@ -61,6 +66,7 @@ RECORDS = (
     (6, 'halfword-glyph', 'i8', 8, 15, HALFWORD, 'top-left', '5c9a0229435362c6c17e29f550145f6603d8d0e0'),
     (184, 'halfword-glyph', 'i8', 8, 11, HALFWORD, 'top-left', '84a7f36f9614c366bdc30c74674f561134f69f80'),
     (304, 'image-review', 'rgba32', 32, 32, TMEM, 'bottom-left', 'ab6abd5396596e8db23fa321c3c1f610813bf2bc'),
+    (1692, 'drawn-silhouette', 'ia4', 64, 128, TMEM, 'bottom-left', '8fc600ea9b20bf8c49d4fae6ce9ed814764776db'),
     (2873, 'descriptor', 'i4', 256, 1, LINEAR, 'bottom-left', 'f9e83064ec08edca79c9be44ba0391dd932e98a9'),
     (2951, 'near-twin', 'ci8', 16, 32, TMEM, 'bottom-left', '14b129158eaa4fc3050a2e51dda2ce431eaba235'),
     (3352, 'image-review', 'ci4', 16, 16, TMEM, 'bottom-left', '1c99df1988ed4c8e58992bd96d544d28860e4039'),
@@ -79,6 +85,7 @@ REVIEW = {
     6: 'anti-aliased capital A with dieresis',
     184: 'anti-aliased capital C with cedilla',
     304: 'opening between two grey posts above an orange plank floor; soft alpha edge around the opening',
+    1692: 'black hooded figure with a scythe, hard edged; the mirror image of 4035 and 4036',
     2873: 'grey ramp up and down, an exact palindrome of 256 four-bit texels',
     2951: 'green vertical gradient, as 3064 without its light line',
     3352: 'small green grenade or bottle with a grey top on a transparent ground',
@@ -91,6 +98,7 @@ MISSES = {
     'halfword-glyph': 'no landed row layout: the linear and the 32-bit-swap readings are broken letters',
     304: 'row_pitch refuses it (sign test, 23 of 32 rows); texture_tmem_structure dropped it earlier '
          '(layout margin 1.267, below 1.3)',
+    1692: 'texture_row_pitch holds it: the nibbles are 0 and 1 only, which I4 and IA4 both read',
     2873: 'one stored row has no row pitch; the descriptor uploads 256 bytes, the payload holds 128',
     2951: 'row_pitch refuses it (sign test, 14 of 18 rows); the picture looks alike at 8, 16 and 32 wide',
     3352: 'the CI4 palette-order test cannot judge a palette with eleven empty slots; it stays unchanged',
@@ -101,9 +109,12 @@ MISSES = {
 }
 # (rows that agree, rows with evidence) of the committed width, which must also
 # be the strict best of every pitch that divides the payload.
-ROWS_AGREEING = {304: (23, 32), 2951: (14, 18), 3580: (49, 51), 3775: (121, 122), 4679: (14, 16)}
+ROWS_AGREEING = {304: (23, 32), 1692: (126, 126), 2951: (14, 18), 3580: (49, 51), 3775: (121, 122), 4679: (14, 16)}
 # resource: (consumer-proven twin, the family that proves the twin, equal colours at the same positions)
 TWINS = {2951: (3064, 'ci8-proven', 405)}
+# resource: (the drawn IA8 textures with the families that prove them, in stored row order,
+#            texels set in both pictures, texels set in either)
+DRAWN = {1692: (((4036, 'model-material'), (4035, 'native-proven')), 3394, 3682)}
 # descriptor address, declared width, height, format, size
 DESCRIPTORS = {2873: (0x80091100, 256, 1, 4, 1), 3775: (0x80091858, 64, 64, 4, 0)}
 POINTER_3775 = 0x8008CA4C + 66 * 4
@@ -111,6 +122,8 @@ POINTER_3775 = 0x8008CA4C + 66 * 4
 DRAWS_2873 = ((0x150D4300, 1728, '006de98781a29f955a016a8872840e45ee011833'),
               (0x151B7C38, 1684, 'bf01745bc8d1d36403ba4a1368e6de9619add2da'))
 SCOPES = {
+    1692: 'the IA4 format rests on the drawn textures 4035 and 4036; no loader or load command of 1692 '
+          'is known, and that it is an unused earlier version of them is inference',
     2873: 'stored as I4 256x1; the game samples the same 128 bytes as I8 128x1 and its descriptor '
           'uploads 256 bytes, past the payload',
     3775: 'the descriptor declares and uploads only the first 64 stored rows (2,048 of 4,096 bytes); '
@@ -202,8 +215,38 @@ def rim_evidence(resource: int, payload: bytes) -> dict:
     return measured
 
 
+def silhouette_evidence(resource: int, payload: bytes, drawn) -> dict:
+    """The drawn IA8 halves are black with the shape in the alpha, and it is this picture mirrored."""
+    halves, both, either = DRAWN[resource]
+    drawn_rows = []
+    for (half, family), (data, contract) in zip(halves, drawn, strict=True):
+        require(isinstance(contract, Mapping) and data is not None and len(data) == 4096
+                and contract.get('family') == family
+                and [contract.get(key) for key in ('format', 'width', 'height', 'row_layout')]
+                == ['ia8', 64, 64, TMEM], resource, f'drawn texture {half} has no IA8 64x64 contract')
+        require(all(value < 16 for value in data), resource, f'drawn texture {half} is no longer black')
+        drawn_rows += swap_rows(data, 64, 4)
+    rows = [[nibble for byte in row for nibble in (byte >> 4, byte & 15)] for row in swap_rows(payload, 32, 4)]
+    # IA4 nibble 1 is intensity 0 with the alpha bit set, nibble 0 is fully transparent.
+    require({nibble for row in rows for nibble in row} == {0, 1}, resource, 'its nibbles are not 0 and 1 only')
+    # Pairs of (set here, at least half opaque in the mirrored drawn picture), in place and moved by one texel.
+    counts = {}
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            pairs = [(row[x], 0 <= y + dy < 128 and 0 <= x + dx < 64 and drawn_rows[y + dy][63 - x - dx] >= 8)
+                     for y, row in enumerate(rows) for x in range(64)]
+            counts[dx, dy] = sum(bool(a and b) for a, b in pairs), sum(bool(a or b) for a, b in pairs)
+    found = counts.pop((0, 0))
+    require(found == (both, either) and max(value[0] for value in counts.values()) < both, resource,
+            'it no longer matches the drawn textures')
+    return {'nibble_order': list(nibble_order(payload, 64)), 'drawn_textures': [half for half, _ in halves],
+            'drawn_intensity': 0, 'texels_set': sum(map(sum, rows)), 'set_in_both': both, 'set_in_either': either,
+            'set_in_both_when_moved_one_texel': max(value[0] for value in counts.values())}
+
+
 # The one reading the nibble-order-and-rim basis supports, whatever a record states.
 RIM_READINGS = {3580: ('i4', 64, 64)}
+SILHOUETTE_READINGS = {1692: ('ia4', 64, 128)}
 
 
 def shapes(rows: list[list[int]]) -> int:
@@ -293,6 +336,9 @@ def storage_evidence(record, payload: bytes, game, layout: dict) -> dict:
         # Before any measurement: the landed checks prefer a wrong I8 32x64 reading of 3580.
         require(RIM_READINGS.get(resource) == (fmt, width, height), resource,
                 'the nibble order and rim test support I4 64x64 only')
+    if kind == 'drawn-silhouette':
+        require(SILHOUETTE_READINGS.get(resource) == (fmt, width, height), resource,
+                'the drawn textures support IA4 64x128 only')
     if kind == 'halfword-glyph':
         return {'rows': glyph_evidence(resource, payload)}
     if resource == 2873:
@@ -330,7 +376,7 @@ def reversible(contract: dict, payload: bytes) -> bool:
 
 
 def record_contract(record, payload: bytes | None, game, layout: dict,
-                    twin_payload: bytes | None = None, twin_contract=None) -> dict:
+                    twin_payload: bytes | None = None, twin_contract=None, drawn=()) -> dict:
     """Prove one record against its payload, or raise."""
     resource, kind, fmt, width, height, row, origin, digest = record
     require(kind in KINDS and resource in KINDS[kind], resource, f'the {kind} basis is not approved for it')
@@ -341,6 +387,8 @@ def record_contract(record, payload: bytes | None, game, layout: dict,
     contract = {'format': fmt, 'width': width, 'height': height, 'row_layout': row, 'source_origin': origin}
     if resource in TWINS:
         evidence.update(twin_evidence(resource, payload, contract, twin_payload, twin_contract))
+    if resource in DRAWN:
+        evidence.update(silhouette_evidence(resource, payload, drawn))
     require(reversible(contract, payload), resource, 'no exact PNG inverse')
     if resource in IMAGE_NAMES:
         contract['image_name'] = IMAGE_NAMES[resource]
@@ -349,7 +397,7 @@ def record_contract(record, payload: bytes | None, game, layout: dict,
         consumer = {'descriptor': '0x80091100',
                     'native_consumers': {f'func_{address:08X}': sha1 for address, _, sha1 in DRAWS_2873}}
     return dict(contract, family=FAMILY, consumer=consumer, storage_evidence={
-        'kind': kind, 'ruling': RULING, 'misses': MISSES.get(resource, MISSES.get(kind)), **evidence,
+        'kind': kind, 'ruling': RULINGS.get(resource, RULING), 'misses': MISSES.get(resource, MISSES.get(kind)), **evidence,
         'review': REVIEW[resource], 'payload_sha1': digest, 'scope': SCOPES.get(resource, SCOPE)})
 
 
@@ -357,7 +405,7 @@ def load(root, rom: bytes, entries, classified) -> dict[int, dict]:
     """Contracts for the catalog; a record any other family classifies raises.
 
     ``classified`` maps every resource classified so far to its contract, which
-    a near-twin row needs.
+    the near-twin and drawn-silhouette rows need.
     """
     _, layout = h.resolve_rom('us', root / 'roms/baserom.us.z64')
     if hashlib.sha1(rom).hexdigest() not in layout['normalized_sha1']:
@@ -370,8 +418,9 @@ def load(root, rom: bytes, entries, classified) -> dict[int, dict]:
         require(record[0] not in classified, record[0], 'already has a contract; remove its record')
     result = {}
     for record in RECORDS:
+        known = classified if isinstance(classified, Mapping) else {}
         twin = TWINS.get(record[0], (None,))[0]
-        contract = classified.get(twin) if isinstance(classified, Mapping) else None
+        drawn = [(payloads.get(half), known.get(half)) for half, _ in DRAWN.get(record[0], ((),))[0]]
         result[record[0]] = record_contract(record, payloads.get(record[0]), game, layout,
-                                            payloads.get(twin), contract)
+                                            payloads.get(twin), known.get(twin), drawn)
     return result

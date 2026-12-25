@@ -882,6 +882,31 @@ class AssembledTableTests(unittest.TestCase):
         self.assertEqual(loaded.stdout.strip(), '[]')
 
 
+class DataOnlyTests(unittest.TestCase):
+    """A source without code: a pointer table that names the string literals."""
+
+    RAW = elf([('.data', struct.pack('>2I', 0, 4), 3), ('.rodata', b'ab\0\0cd\0\0', 2)],
+              [('', 0, 0, 3, '.rodata'), ('D_80083000', 0, 8, 0x11, '.data')],
+              {'.data': [(0, 2, 1), (4, 2, 1)]})
+    DATA, STRINGS = 0x80083000, 0x80083010
+
+    def layout(self, **more):
+        return game.Layout.placed({'.data': self.DATA, '.rodata': self.STRINGS, **more},
+                                  {'.data': 8, '.rodata': 8})
+
+    def test_names_the_literals_without_a_code_section(self):
+        copy, proof = game.canonicalize(self.RAW, self.layout())
+        self.assertEqual([(s['name'], s['size']) for s in proof['symbols']], [('D_80083010', 4), ('D_80083014', 4)])
+        image = struct.pack('>2I', self.STRINGS, self.STRINGS + 4) + bytes(8) + b'ab\0\0cd\0\0'
+        game.verify(self.RAW, copy, self.layout(), image, self.DATA)
+        with self.assertRaises(common.AnnotationError):
+            game.verify(self.RAW, copy, self.layout(), image[:4] + bytes(4) + image[8:], self.DATA)
+
+    def test_a_layout_with_code_still_needs_the_section(self):
+        with self.assertRaisesRegex(common.AnnotationError, 'no code section'):
+            game.canonicalize(self.RAW, self.layout(**{'.text': 0x15000000}))
+
+
 class PiecewiseLayoutTests(unittest.TestCase):
     """A C-only candidate: unsplit .rodata, text laid out without the assembly functions."""
 

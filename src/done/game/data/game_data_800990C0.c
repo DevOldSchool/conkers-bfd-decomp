@@ -5,7 +5,7 @@
  * Data-only source file: US GAME .rodata 0x800990C0-0x80099100 (64 bytes).
  * Original file unknown. The tables follow the literals of the library
  * function logf, whose object ends at 0x800990C0. The 64 bytes after them, up to
- * game_77BE0's table at 0x80099140, have no reader and are not defined here.
+ * game_77BE0's table at 0x80099140, have no reader and are in game_data_80099100.c.
  * Candidates: game_77BE0, linked directly after logf, which does not read them,
  * or an object of its own. Their reader links later.
  * Read by: game_79F10 (func_15051558).

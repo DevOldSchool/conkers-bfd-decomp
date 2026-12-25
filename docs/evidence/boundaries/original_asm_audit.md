@@ -13,15 +13,15 @@ changed no state, boundary, hash or checker. With the maintainer's approval of
 
 | Verdict | Routines | Bytes | Meaning |
 | --- | ---: | ---: | --- |
-| proven | 86 | 51,536 | A marker that no compiler tested produces for any C, or membership of an assembly object, or identity with a known assembly source |
-| likely | 13 | 1,344 | For eight, every marker found is impossible for IDO at the game's flags, but another option set or GCC can produce it. The five float helpers have no marker and are likely by maintainer decision of 2026-12-24 |
+| proven | 90 | 52,000 | A marker that no compiler tested produces for any C, or membership of an assembly object, or identity with a known assembly source |
+| likely | 9 | 880 | For four, every marker found is impossible for IDO at the game's flags, but another option set or GCC can produce it. The five float helpers have no marker and are likely by maintainer decision of 2026-12-24 |
 | not proven | 0 | 0 | The five float helpers (336 bytes) until 2026-12-24 |
 | padding | 1 | 64 | `func_151EF000`: sixteen zero words, not a routine. Retired on 2026-12-24: the range is the text of SDK `parameters.o`, placed from the archive ([record](../data-layout/main_text_zero_tail_226b0.md)) |
 
 Bytes are registered spans, padding included. The 336 bytes of the float helpers hold 16
 bytes of zero padding, and the progress report counts the other 320.
 
-No routine was matched in C, so no flag is shown to be wrong. The 13 routines
+No routine was matched in C, so no flag is shown to be wrong. The nine routines
 below "proven" are listed in [Doubtful routines](#doubtful-routines) with what is
 missing and what is proposed.
 
@@ -42,6 +42,11 @@ its recorded proof. The same pass runs over three controls:
   This sample is small. It shows what GCC can emit, not what it never emits.
 
 A marker counts as proof only if it is absent from all three.
+
+On 2026-12-24 the maintainer accepted two more markers, JA and ZD. They move four routines
+from "likely" to "proven": see [Two markers added](#two-markers-added-2026-12-24). The counts of
+86, 13 and "100 routines" further down, and the sections on those four routines, are the audit
+as first written.
 
 ### Markers
 
@@ -201,7 +206,7 @@ with other games are after masking address fields.
 | `func_150A6354` | 12 | proven | R×2 (`0x150A6354`), W×2 (`0x150A6354`); also GO×1 |
 | `func_150A6360` | 416 | proven | C×1 (`0x150A6494`); also J×1, F×26, GO×1 |
 | `func_150A6500` | 608 | proven | XB×1 (`0x150A6578`), W×18 (`0x150A65C8`); also J×1, KM×4 |
-| `func_150A6760` | 256 | likely | J×1 (`0x150A6804`); GCC also emits J; no compiler-independent marker |
+| `func_150A6760` | 256 | proven | JA×1 (`slt $at` with `j` at `0x150A6804`); also J×1 |
 | `func_150A6860` | 1856 | proven | C×12 (`0x150A6B98`); also J×8, F×70, D×16 |
 | `func_150A6FA0` | 288 | proven | T×10 (`0x150A6FEC`), C×1 (`0x150A706C`); also J×4 |
 | `func_150A70C0` | 264 | proven | T×10 (`0x150A7108`), C×1 (`0x150A7180`), KB×1 (`0x150A70C0`); also J×3, F×1 |
@@ -248,9 +253,9 @@ with other games are after masking address fields.
 | `func_150AD930` | 48 | likely | no marker; maintainer decision of 2026-12-24 |
 | `func_150AD960` | 64 | proven | T×6 (`0x150AD960`); also J×1, GO×1 |
 | `func_150AD9A0` | 128 | proven | T×5 (`0x150AD9A8`) |
-| `func_150ADA20` | 72 | likely | D×11 (`0x150ADA24`); 14 of 18 words match Perfect Dark `random`; D needs only `-mips3`; `func_150ADAF0` keeps `$t2` live across its call (`0x150AE198`-`0x150AE1A0`) |
-| `func_150ADA68` | 100 | likely | D×11 (`0x150ADA6C`); D needs only `-mips3`; first 15 words match `func_150ADA20` |
-| `func_150ADACC` | 36 | likely | D×2 (`0x150ADACC`); 4 of 5 words match Perfect Dark `rng_set_seed`; D needs only `-mips3`; dead `addiu $a0, $zero, 0` at `0x150ADAD8` |
+| `func_150ADA20` | 72 | proven | same object as `150ADA68`, `150ADACC`, which has ZD; also D×11 (`0x150ADA24`); 14 of 18 words match Perfect Dark `random`; D needs only `-mips3`; `func_150ADAF0` keeps `$t2` live across its call (`0x150AE198`-`0x150AE1A0`) |
+| `func_150ADA68` | 100 | proven | same object as `150ADA20`, `150ADACC`, which has ZD; also D×11 (`0x150ADA6C`); first 16 words match `func_150ADA20` |
+| `func_150ADACC` | 36 | proven | ZD×1 (`0x150ADAD8`, dead `addiu $a0, $zero, 0`); same object as `150ADA20`, `150ADA68`; also D×2 (`0x150ADACC`); 4 of 5 words match Perfect Dark `rng_set_seed` |
 | `func_150ADAF0` | 1936 | proven | T×11 (`0x150ADE24`), RC×1 (`0x150AE1A0`), WG×1 (`0x150AE0D0`), KA×1; also KM×6, D×4 |
 | `func_150AE280` | 32 | proven | NR×1 (`0x150AE280`), XB×1 (`0x150AE290`); also KM×1, GO×1 |
 | `func_150B1DB0` | 112 | proven | T×2 (`0x150B1E08`); also D×10 |
@@ -392,6 +397,10 @@ Not as things stand.
 
 ## Doubtful routines
 
+Four routines in this part are proven since 2026-12-24 by the
+[two markers added](#two-markers-added-2026-12-24): `func_150A6760`, `func_150ADA20`,
+`func_150ADA68` and `func_150ADACC`. Their sections and proposals below are kept as written.
+
 ### Likely: `func_150A6760` (256 bytes)
 
 - **Found:** one absolute `j` loop back-edge at `0x150A6804`. IDO never emits
@@ -401,8 +410,8 @@ Not as things stand.
   up, and repeats that routine's bit-walk loop: the last eight instructions
   (`0x150A67EC`-`0x150A6808` and `0x15018498`-`0x150184B4`) are the same but for
   registers and the `j` target; the ones before differ in instructions and order.
-  It doubles an index with two `addu` (`0x150A678C`, `0x150A6790`) where both
-  compilers shift.
+  It doubles an index with two `addu` (`0x150A678C`, `0x150A6790`). This is no
+  sign of assembly: GCC adds twice when the C does (corrected 2026-12-24).
 - **C attempt:** one form. IDO differs in 57 of 62 words at best; GCC at
   `-O2` in 58 of 62 (26 by mnemonic).
 - **Proposal:** keep `original_asm`. Add to its reason that J is proof against
@@ -583,7 +592,44 @@ Closing `nop` words are left out. A form longer than the routine can score above
   twice. All 1,006 objects compare with the constant itself, and none adds twice. The C
   given to them did not ask for either, and it shifted signed values (`srav`) where the
   ROM has `srlv`, so the scores in the table are not a fair lower bound.
+- Neither detail points to assembly (corrected 2026-12-24). In 1,188 later objects from C that
+  asks for them, 180 of 648 from GCC add twice, and 72 of 540 from IDO compare two registers.
 - **Proposal:** keep "likely". It has the weakest evidence of the eight.
+
+### Two markers added, 2026-12-24
+
+Accepted as proof by maintainer decision of 2026-12-24.
+
+| Code | Marker | Matched | Routines |
+| --- | --- | ---: | ---: |
+| JA | Absolute `j` inside the span together with a compare into `$at` (`slt`, `slti`) | 0 of 5,414 | 27 |
+| ZD | `addiu rX, $zero, 0` whose value is never read | 0 of 5,414 | 7 |
+
+**JA.** IDO never emits the `j`; GCC never compares into `$at`, which belongs to the assembler.
+
+- GCC 2.7.2: no compare into `$at` in 2,581 functions of this project's sources at three option
+  sets, nor in samples of 443 to 683 at ten, from `-O0` to `-O3` and `-mips1` to `-mips3`.
+- IDO 5.3: no absolute `j` in samples of 162 to 770 functions at twelve option sets.
+- 108 C forms written for `func_150A6760`: all 648 GCC objects have the `j` and all 540 IDO
+  objects compare into `$at`; none has both.
+
+**ZD.** Each compiler writes a dead clear another way: IDO as `or`, GCC as `addu`.
+
+- 13 dead clears in matched C, all `or`. 624 forms written for `func_150ADACC` gave 408 in IDO
+  objects, all `or`, and 12 in GCC objects, all `addu`.
+- No case in IDO samples of 323 and 770 functions at seven option sets, or in 683 GCC functions
+  at four.
+- The instruction alone is no marker: 61 matched functions have it with a value that is used.
+- It rests on one instruction, so it is thinner evidence than JA. Six routines proven by other
+  markers have it too.
+
+**What follows.** `func_150A6760` has JA and `func_150ADACC` has ZD. `func_150ADA20` and
+`func_150ADA68` share the object of `func_150ADACC` by [the object rule](#the-object-rule). In 1,215
+more GCC objects from 135 plain forms of `func_150ADA20`, 675 have its operations in order and none
+its registers.
+
+**Limits.** The samples overlap. Other GCC releases and other compilers were not tested. GNU C with
+inline assembly could give any instruction; nothing in the game points to it.
 
 ### Padding: `func_151EF000` (64 bytes)
 

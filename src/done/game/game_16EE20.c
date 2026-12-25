@@ -2405,7 +2405,7 @@ s32 func_1514654C(struct127 *arg0, ActorAttachment *arg1, s32 arg2,
     f32 transform[4][4];
 
     if ((arg0 == 0) || (arg1 == 0) ||
-        ((base = (f32 (*)[4][4])arg0->jointMatrices) == 0)) {
+        ((base = arg0->jointMatrices) == 0)) {
         return 0;
     }
     if (arg1->model != 0) {

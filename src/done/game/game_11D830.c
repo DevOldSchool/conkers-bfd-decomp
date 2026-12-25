@@ -726,7 +726,7 @@ void func_150F1A00(struct127 *arg0) {
     *angle += weight * D_800BE9E4;
     scale = ((func_15047C00((f32)*angle * 0.0000958738f) + 1.0f)
              * 0.5f * 0.35000002f) + 0.9f;
-    base = (f32 (*)[4][4])arg0->jointMatrices;
+    base = arg0->jointMatrices;
     for (i = 0, row = base[0x3E][0]; i != 3; i++, row += 4) {
         for (j = 0; j != 3; j++) {
             row[j] *= scale;

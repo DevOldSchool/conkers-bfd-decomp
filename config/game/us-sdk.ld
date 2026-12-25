@@ -101,6 +101,27 @@ SECTIONS
     }
     ASSERT(SIZEOF(.sdk_random_data) == 0x10, "unexpected SDK random data size")
 
+    /* The overlay image's own copies of three SDK sections. No US code reads
+     * them: it uses main's copies, to which controller.o is bound below. Each
+     * member holds that one section of the library object (Makefile), with its
+     * symbol made local. See docs/evidence/data-layout/game_unread_data.md.
+     */
+    .sdk_controller_copy_data 0x80091960 (INFO) :
+    {
+        build/game-libs/us/libultra_2_0G.a:controller_data.o(.data);
+    }
+    ASSERT(SIZEOF(.sdk_controller_copy_data) == 0x10, "unexpected SDK controller data copy size")
+    .sdk_siacs_copy_data 0x80091980 (INFO) :
+    {
+        build/game-libs/us/libultra_2_0G.a:siacs_data.o(.data);
+    }
+    ASSERT(SIZEOF(.sdk_siacs_copy_data) == 0x10, "unexpected SDK SI access data copy size")
+    .sdk_libm_vals_copy_rodata 0x800ABB10 (INFO) :
+    {
+        build/game-libs/us/libultra_2_0G.a:libm_vals_rodata.o(.rodata);
+    }
+    ASSERT(SIZEOF(.sdk_libm_vals_copy_rodata) == 0x10, "unexpected SDK NaN constant copy size")
+
     /* Complete initialized rotation data, preserved in the RZIP data payload
      * at offset 0x162A0. See game_sdk_rotation_variant.md for byte evidence.
      */

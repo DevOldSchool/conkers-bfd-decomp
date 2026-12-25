@@ -761,32 +761,37 @@ void func_150DA4E0(void *arg0) {
     func_15147928(arg0);
 }
 
-void func_150DA50C(TrailEffect *arg0, u8 *arg1, u8 arg2) {
-    s32 temp_v1;
-    u8 *temp_v0;
+/* Event 0x44: the new length of the trails of one actor. */
+typedef struct Game105FC0LengthEvent {
+    void *owner;
+    u8 kind;
+    f32 length;
+} Game105FC0LengthEvent;
 
-    temp_v0 = arg0->data;
-    temp_v1 = arg2;
-    if (temp_v1 == 0x44) {
-        if ((*(s32 *)temp_v0 == *(s32 *)arg1) || (temp_v0[4] == arg1[4])) {
-            u8 *dst = temp_v0;
+void func_150DA50C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
+    s32 value;
+    Game105FC0Payload *data;
 
-            *(f32 *)(dst + 0x3C) = *(f32 *)(arg1 + 8);
+    data = arg0->data;
+    value = arg2;
+    if (value == 0x44) {
+        if ((arg1->subject.address == (s32)data->owner) || (arg1->unk_04.key == data->kind)) {
+            Game105FC0LengthEvent *event = (Game105FC0LengthEvent *)arg1;
+
+            data->value3C = event->length;
         }
-    } else if (temp_v1 == 0) {
-        temp_v1 = *(s32 *)arg1;
-        if ((temp_v1 == *(s32 *)temp_v0) || (arg1[4] == temp_v0[4])) {
+    } else if (value == 0) {
+        value = arg1->subject.address;
+        if (((s32)data->owner == value) || (data->kind == arg1->unk_04.key)) {
             func_1516972C(arg0);
         }
-    } else if (temp_v1 == 0x2D) {
-        if (*(s32 *)arg1 == *(s32 *)temp_v0) {
-            *(s32 *)temp_v0 = *(s32 *)(arg1 + 4);
-            temp_v0[4] = arg1[9];
-        } else if (*(s32 *)(arg1 + 4) == *(s32 *)temp_v0) {
-            u8 *dst = temp_v0;
-
-            *(s32 *)dst = *(s32 *)arg1;
-            dst[4] = arg1[8];
+    } else if (value == 0x2D) {
+        if ((s32)data->owner == arg1->subject.address) {
+            data->owner = (void *)arg1->unk_04.address;
+            data->kind = arg1->unk_09;
+        } else if ((s32)data->owner == arg1->unk_04.address) {
+            data->owner = (void *)arg1->subject.address;
+            data->kind = arg1->unk_08;
         }
     }
 }

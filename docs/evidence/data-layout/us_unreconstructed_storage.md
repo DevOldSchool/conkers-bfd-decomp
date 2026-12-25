@@ -4,20 +4,21 @@ Map of the 131,325 bytes in the ten `assets/storage/*/unreconstructed` units at
 `f8d461e6` (2026-12-23). Every range has one label. Offsets, sizes and reasons are in
 [us_unreconstructed_storage.json](us_unreconstructed_storage.json); it stores no content.
 
-| Label | Bytes at `f8d461e6` | After the ruling of 2026-12-23 | After the ruling of 2026-12-24 | After the second ruling of 2026-12-24 |
-| --- | ---: | ---: | ---: | ---: |
-| Explained and rebuildable (now rebuilt) | 98,146 | 103,683 | 128,529 | 129,265 |
-| Read by no code we can find | 20,037 | 18,332 | 1,011 | 275 |
-| Explained but blocked | 12,541 | 8,709 | 1,757 | 1,757 |
-| Unknown | 601 | 601 | 28 | 28 |
-| **Total** | **131,325** | **131,325** | **131,325** | **131,325** |
+| Label | Bytes at `f8d461e6` | After the ruling of 2026-12-23 | After the ruling of 2026-12-24 | After the second ruling of 2026-12-24 | After the ruling of 2026-12-25 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Explained and rebuildable (now rebuilt) | 98,146 | 103,683 | 128,529 | 129,265 | 129,731 |
+| Read by no code we can find | 20,037 | 18,332 | 1,011 | 275 | 275 |
+| Explained but blocked | 12,541 | 8,709 | 1,757 | 1,757 | 1,291 |
+| Unknown | 601 | 601 | 28 | 28 | 28 |
+| **Total** | **131,325** | **131,325** | **131,325** | **131,325** | **131,325** |
 
-**2,060 bytes stay unreconstructed and uncredited** (2,796 before the
+**1,594 bytes stay unreconstructed and uncredited** (2,060 before the
+[ruling of 2026-12-25](#ruling-of-2026-12-25-maintainer-flat-1692), 2,796 before the
 [second ruling of 2026-12-24](#second-ruling-of-2026-12-24-maintainer-clip-8318), 27,642
 before the first). The group tables below show the state before the ruling of 2026-12-23.
 Its six items (5,537 bytes), the six groups of the
-[ruling of 2026-12-24](#ruling-of-2026-12-24-maintainer) (24,846 bytes) and animation
-clip 83/18 (736 bytes, second ruling) are rebuilt since. A range that a ruling credited keeps the label that describes it in the JSON
+[ruling of 2026-12-24](#ruling-of-2026-12-24-maintainer) (24,846 bytes), animation
+clip 83/18 (736 bytes, second ruling) and flat 1692 (466 bytes) are rebuilt since. A range that a ruling credited keeps the label that describes it in the JSON
 only as history: there it is labelled rebuilt and names its ruling.
 
 Corrections of 2026-12-24 are marked in the tables. An independent check found that
@@ -266,11 +267,11 @@ The ruling has six conditions. The evidence and the place where each is met are 
 6. The form is pinned to entry 83 pair 18; root Z widths stay 0 to 15 for every other
    clip.
 
-### Still out (2,060 bytes)
+### Still out (2,060 bytes at that ruling)
 
 | Item | Bytes | What it most probably is | Why it stays out |
 | --- | ---: | --- | --- |
-| flat 1692 | 466 | a 4-bit 64x128 silhouette next to the textures of model 1/112 | the bytes read as I4 and as IA4, and no stored byte depends on the choice; IA4 is inferred from the neighbouring IDs only. The maintainer left a format that is only inferred uncounted |
+| flat 1692 | 466 | a 4-bit 64x128 silhouette next to the textures of model 1/112 | the bytes read as I4 and as IA4, and no stored byte depends on the choice; IA4 is inferred from the neighbouring IDs only. The maintainer left a format that is only inferred uncounted (superseded: counted by the [ruling of 2026-12-25](#ruling-of-2026-12-25-maintainer-flat-1692)) |
 | flat 1586 | 59 | a 16-step colour ramp, RGBA16 | every width from 1 to 16 and 256x1 reads cleanly; a pair test that seemed to favour 16x16 was refuted by the second reader. Not decidable |
 | flat 3312 | 28 | a six-colour strip, RGBA16 | 4x32, 8x16 and 128x1 fit equally; the same refuted test was its only support |
 | flat 1759 | 240 | two concentric discs, 62x62 stored 64 wide | I4 and IA4 give different pictures and nothing chooses between them. Not decidable |
@@ -326,3 +327,33 @@ changed no file of the clip's builder, and the changed test files were run again
 | `./conker objdiff report` | not completed. One run, at the first commit, was stopped during preparation because free disk fell below the 4 GB limit of this machine; it was not repeated |
 | units that run had prepared | remainder units for flat (1,820 bytes) and bank0C (240) only, none for bank02; base and target objects of the three animation-clip units equal over all their bytes (`00D3CBA0` 52,624, `00E86CF8` 44,392, `00EEC120` 171,216) |
 | native report totals | open: Data matched is expected to rise by 736 against the report of `348c6271` (65,042,660), with nothing else moved; this is to be confirmed by a report of the combined branches |
+
+## Ruling of 2026-12-25 (maintainer): flat 1692
+
+**Answer: count flat 1692 (466 bytes) as IA4.** The earlier reason to leave it out was
+that its bytes read as I4 and as IA4 and only neighbouring IDs spoke for IA4. New
+evidence: a trace of the scene that shows the same figure found that the game draws it
+from 4035 and 4036, two IA8 textures that are black with the shape in the alpha alone.
+Mirrored, they are the picture of 1692, and read as IA4 it is built the same way. 1692
+itself was not loaded in the traced scene. The
+[record](us_texture_row_pitch.md#flat-1692-ruling-of-2026-12-25) holds the measurements, the trace
+and what stays unknown: no loader of 1692 is known, so IA4 is strongly supported, not
+proven.
+
+This also corrects "no run-time trace is expected to settle one" above. That held for
+readers of the items themselves; here the trace showed other textures of the same picture.
+
+**1,594 bytes stay out**: flat 1,354 (1035, 1036, 1208, 3062, 4018, 1586, 1759, 2647, 2687,
+3312 and 3811) and bank0C child 7, 240. The reasons in the table above are unchanged.
+
+### Validation (2026-12-25)
+
+At `ef39af14`, in the pinned toolchain container; the commit after it changes only this
+record.
+
+| Check | Result |
+| --- | --- |
+| `./conker build --assets` | pass; the rebuilt US ROM has SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, equal to the original. Run on the same files just before they were committed |
+| full test suite, in three parts | 4,330 run, 44 skipped, none failed |
+| `./conker objdiff report` | no compile error; Data matched 65,116,666 of 65,120,512, up 466 from main `f57c1de1` (65,116,200); `assets/flat/textures/1692` 466 of 466; code 100% |
+| uncredited asset units | flat 1,354 and bank0C 240 bytes |

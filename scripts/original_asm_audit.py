@@ -56,6 +56,8 @@ MARKERS = {
     'KA': '$ra saved below the 16-byte o32 argument area of a calling function',
     'KM': '$sp adjusted other than one allocate and matching releases',
     'KB': 'store below $sp',
+    'JA': 'absolute j inside the span together with a compare into $at',
+    'ZD': 'addiu rX, $zero, 0 whose value is never read',
     'KR': '$ra written other than by a call or a stack reload',
     'KC': '$ra or a callee-saved register stored at or above the allocated frame',
     'DW': 'register written, never read and not a result (dead write)',
@@ -468,6 +470,12 @@ def analyse(start, words, table_targets=()):
         dead = {r for r in i.d if r not in after[k] and r not in (HI, LO, FCC)}
         if dead and dead == i.d - {HI, LO, FCC} and i.n not in CALLS:
             hit('DW', i, ' '.join('$' + (GPR[r] if r < 32 else f'f{r - 32}') for r in sorted(dead)))
+            if i.n == 'addiu' and i.rs == 0 and i.imm == 0:
+                hit('ZD', i, '$' + GPR[i.rt])
+    # IDO never emits the j; GCC never compares into $at, the assembler's register
+    compares = [i for i in code if i.n in ('slt', 'sltu', 'slti', 'sltiu') and 1 in i.d]
+    if 'J' in hits and compares:
+        hit('JA', compares[0], 'with ' + hits['J'][0][1])
     order, _ = flow(code, start, table_targets)
     allowed = ARGS | {0, SP, RA, FCC}
     for k, i in enumerate(code):
@@ -618,7 +626,7 @@ def groups(image):
     print(f'chains mixing matched C and original_asm: {mixed}')
 
 
-PROOF = ('P', 'S', 'T', 'C', 'NR', 'XJ', 'XB', 'XR', 'FM', 'R', 'RC', 'W', 'WG', 'WK', 'KA', 'KB')
+PROOF = ('P', 'S', 'T', 'C', 'NR', 'XJ', 'XB', 'XR', 'FM', 'R', 'RC', 'W', 'WG', 'WK', 'KA', 'KB', 'JA', 'ZD')
 OTHER = ('J', 'F', 'KM', 'GO', 'D')
 
 

@@ -265,8 +265,8 @@ record when extending the same claim.
 - [US 64x127 CI8 source image without a recovered consumer](us_texture_ci8_factored.md)
 - [US flat textures of the flat-referenced remainder (descriptor, twin, heading, split and storage contracts)](us_texture_referenced_sources.md)
 - [US mip chains with authored reduced levels: indexed (RULING 6) and RGBA16 flat 890 (ruling of 2026-12-24)](us_texture_authored_chains.md)
-- [US flat textures read by their measured row pitch (RULINGS 1, 6 and 7), and the rows of the ruling of 2026-12-24](us_texture_row_pitch.md)
-- [US asset storage map of what was and is still unreconstructed, with labels, reasons and the rulings of 2026-12-23 and 2026-12-24](us_unreconstructed_storage.md)
+- [US flat textures read by their measured row pitch (RULINGS 1, 6 and 7), and the rows of the rulings of 2026-12-24 and 2026-12-25](us_texture_row_pitch.md)
+- [US asset storage map of what was and is still unreconstructed, with labels, reasons and the rulings of 2026-12-23, 2026-12-24 and 2026-12-25](us_unreconstructed_storage.md)
 - [US unreconstructed storage: run-time read watch of bank 0C, 15, 16 and 17 (documented negative)](us_unreconstructed_runtime_reads.md) · [JSON](us_unreconstructed_runtime_reads.json)
 - [US unreconstructed storage: follow-up findings on the flats, bank 0F, bank 16, bank 17 and bank 02 (evidence for the ruling of 2026-12-24)](us_unreconstructed_followup.md)
 - [US structured flat source images (storage property plus image review; RULING 7 image-review-only rows; no recovered consumer)](us_texture_structured_sources.md)
@@ -336,6 +336,7 @@ record when extending the same claim.
 - [US GAME unit-owned initialized data](game_unit_data.md)
 - [US GAME unit-owned constant tables](game_rodata_tables.md)
 - [US GAME data files of unknown origin](game_data_files.md)
+- [US GAME data that no code reads](game_unread_data.md)
 - [US GAME complete literal pools](game_rodata_complete_pools.md)
 - [US GAME unit-defined globals](game_unit_defined_globals.md): reviewed addresses for uninitialised globals and statics a unit defines itself.
 - [US GAME .rodata word packing](game_rodata_word_packing.md)

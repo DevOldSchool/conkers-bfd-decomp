@@ -1,0 +1,23 @@
+#include "types.h"
+
+/*
+ * Data-only source file: US GAME .rodata 0x800A6DF0-0x800A6DFF (15 bytes, placed
+ * with the zero byte up to 0x800A6E00).
+ * Original file unknown. Not read.
+ * Candidates: game_19A8B0, which has another table of RGB colours directly behind it,
+ * and game_197F20.
+ * No US code or data word refers to the colours, and no reader was found in the EU,
+ * debug or ECTS builds.
+ * game_19A8B0 reads the entry before a given one of D_800A6E00; for entry 0 that would
+ * be the zero byte at 0x800A6DFF, which is not one of these.
+ * Evidence: docs/evidence/data-layout/game_unread_data.md
+ */
+
+/* Red, yellow, green, blue and magenta. */
+const u8 D_800A6DF0[5][3] = {
+    { 255, 0, 0 },
+    { 255, 255, 0 },
+    { 0, 255, 0 },
+    { 0, 0, 255 },
+    { 255, 0, 255 },
+};

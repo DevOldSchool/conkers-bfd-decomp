@@ -194,7 +194,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                     srcs[1] = &D_800A195C.x;
                     dsts[0] = &spawn.position1C.x;
                     dsts[1] = &dir.x;
-                    func_15145EA4(srcs, dsts, (s32)target->jointMatrices + 0x3C0, 2);
+                    func_15145EA4(srcs, dsts, (s32)&target->jointMatrices[15], 2);
                     dir.x -= spawn.position1C.x;
                     dir.y -= spawn.position1C.y;
                     dir.z -= spawn.position1C.z;
@@ -262,7 +262,7 @@ s32 func_150F3214(BeamEffect *owner) {
         link->jointMatrices == 0) {
         return 0;
     }
-    func_15143134(&D_800A1950.x, &owner->position.x, (s32)link->jointMatrices + 0x3C0);
+    func_15143134(&D_800A1950.x, &owner->position.x, (s32)&link->jointMatrices[15]);
     scale = slot->field10 * sqrtf(slot->field8);
     owner->height = scale;
     owner->width = scale;

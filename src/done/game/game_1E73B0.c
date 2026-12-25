@@ -131,13 +131,10 @@ typedef struct Game1E73B0Point {
     s16 v;
     u8 pad0C[4];
 } Game1E73B0Point;
-typedef struct Game1E73B0Mtx {
-    s32 m[4][4];
-} Game1E73B0Mtx;
 s32 func_151BA084(MeshEffect *actor, s16 viewport) {
     Game1E73B0Bound *head;
     struct127 *source;
-    Game1E73B0Mtx *transforms;
+    f32 (*transforms)[4][4];
     f32 matrix[4][4];
     s32 i;
     f32 camera[4][4];
@@ -147,7 +144,7 @@ s32 func_151BA084(MeshEffect *actor, s16 viewport) {
     if (source->interaction_state == 0 || source->unique_id != head->actorKey) {
         func_1516972C(actor);
     }
-    transforms = (Game1E73B0Mtx *)source->jointMatrices;
+    transforms = source->jointMatrices;
     if (transforms == NULL) {
         return 0;
     }
@@ -356,7 +353,7 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
     func_1514FCE8(&effect.field00, arg1, arg2);
     if (arg0->jointMatrices != NULL && (arg0->hiddenViews & 0xF) != 0xF) {
         func_1504715C(&hit, arg0);
-        transform = (s32)arg0->jointMatrices + 0x40;
+        transform = (s32)&arg0->jointMatrices[1];
         {
             f32 unit;
 

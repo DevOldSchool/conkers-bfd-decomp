@@ -8,12 +8,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-typedef struct { f32 values[16]; } Game637C0Matrix;
-
 void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Game637C0Matrix *matrix;
+    f32 (*matrix)[4];
     f32 up[3];
     f32 position[3];
     f32 direction[3];
@@ -23,10 +21,10 @@ void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     actor = &D_800CC2D0[arg1];
     if (actor->jointMatrices != 0) {
-        matrix = &((Game637C0Matrix *)actor->jointMatrices)[arg2];
-        position[0] = matrix->values[12];
-        position[1] = matrix->values[13];
-        position[2] = matrix->values[14];
+        matrix = actor->jointMatrices[arg2];
+        position[0] = matrix[3][0];
+        position[1] = matrix[3][1];
+        position[2] = matrix[3][2];
         direction[0] = D_800DBFF0->position.x - position[0];
         direction[1] = D_800DBFF0->position.y - position[1];
         direction[2] = D_800DBFF0->position.z - position[2];
@@ -48,17 +46,17 @@ void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
                        position[0] - direction[0], position[1] - direction[1],
                        position[2] - direction[2], up[0], up[1], up[2]);
         if (actor->xz_scale != 1.0f) {
-            matrix->values[0] *= actor->xz_scale;
-            matrix->values[4] *= actor->xz_scale;
-            matrix->values[8] *= actor->xz_scale;
-            matrix->values[2] *= actor->xz_scale;
-            matrix->values[6] *= actor->xz_scale;
-            matrix->values[10] *= actor->xz_scale;
+            matrix[0][0] *= actor->xz_scale;
+            matrix[1][0] *= actor->xz_scale;
+            matrix[2][0] *= actor->xz_scale;
+            matrix[0][2] *= actor->xz_scale;
+            matrix[1][2] *= actor->xz_scale;
+            matrix[2][2] *= actor->xz_scale;
         }
         if (actor->y_scale != 1.0f) {
-            matrix->values[1] *= actor->y_scale;
-            matrix->values[5] *= actor->y_scale;
-            matrix->values[9] *= actor->y_scale;
+            matrix[0][1] *= actor->y_scale;
+            matrix[1][1] *= actor->y_scale;
+            matrix[2][1] *= actor->y_scale;
         }
     }
 }

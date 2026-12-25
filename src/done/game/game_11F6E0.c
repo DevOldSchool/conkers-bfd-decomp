@@ -23,6 +23,6 @@ void func_150F2230(struct127 *arg0, u8 arg1, s32 arg2) {
     func_15143874((s16)(func_150ADA20() & 0xFF), 100.0f,
                   &vector[0], &vector[2]);
     func_15143134(&vector[0], &transformed[0],
-                  (s32)((f32 (*)[4][4])arg0->jointMatrices)[0x13]);
+                  (s32)&arg0->jointMatrices[0x13]);
     func_151C329C(&transformed[0], arg1, arg2);
 }

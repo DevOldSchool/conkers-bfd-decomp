@@ -48,10 +48,6 @@ typedef struct Game68C70Nested {
     Game68C70Leaf *field_11C;
 } Game68C70Nested;
 
-typedef struct Game68C70Joint {
-    f32 m[4][4];
-} Game68C70Joint;
-
 typedef struct Game68C70Target {
     u8 pad0[0x2C];
     s32 field_2C;
@@ -162,7 +158,7 @@ void func_1503B9BC(s32 arg0) {
     Game68C70Target *target;
     f32 *lengths;
     f32 *table;
-    Game68C70Joint *mtx;
+    f32 (*mtx)[4][4];
     f32 heading;
     s32 k;
     s32 first;
@@ -211,24 +207,25 @@ void func_1503B9BC(s32 arg0) {
                 leaf->field_4E = 0;
             }
         }
-        mtx = (Game68C70Joint *)actor->jointMatrices;
-        D_800C4008[0] = mtx->m[3][0];
-        D_800C4008[1] = mtx->m[3][1];
-        D_800C4008[2] = mtx->m[3][2];
+        mtx = actor->jointMatrices;
+        D_800C4008[0] = (*mtx)[3][0];
+        D_800C4008[1] = (*mtx)[3][1];
+        D_800C4008[2] = (*mtx)[3][2];
         if (state == 0) {
             for (k = first; k < 28; k++) {
-                offset = k * sizeof(Game68C70Joint);
-                mtx = (Game68C70Joint *)((u8 *)actor->jointMatrices + offset);
-                leaf->points[k - first][0] = mtx->m[3][0];
-                leaf->points[k - first][1] = mtx->m[3][1];
-                leaf->points[k - first][2] = mtx->m[3][2];
+                // RULE-EXCEPTION: byte offset, &actor->jointMatrices[k] renames the temporaries from the start of the function (0x1503B9DC lw $t8,0x150($sp) becomes $t7)
+                offset = k * sizeof(f32 [4][4]);
+                mtx = (f32 (*)[4][4])((u8 *)actor->jointMatrices + offset);
+                leaf->points[k - first][0] = (*mtx)[3][0];
+                leaf->points[k - first][1] = (*mtx)[3][1];
+                leaf->points[k - first][2] = (*mtx)[3][2];
             }
             return;
         }
-        mtx = &((Game68C70Joint *)actor->jointMatrices)[24];
-        leaf->points[0][0] = mtx->m[3][0];
-        leaf->points[0][1] = mtx->m[3][1];
-        leaf->points[0][2] = mtx->m[3][2];
+        mtx = &actor->jointMatrices[24];
+        leaf->points[0][0] = (*mtx)[3][0];
+        leaf->points[0][1] = (*mtx)[3][1];
+        leaf->points[0][2] = (*mtx)[3][2];
         if (actor->id == 0x80 || actor->id == 0xB0) {
             lengths = (f32 *)D_80098700;
         } else {
@@ -473,11 +470,11 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
     struct127 *body;
     f32 inverse;
     f32 scale;
-    Game68C70Joint *bones;
-    Game68C70Joint matrix;
+    f32 (*bones)[4][4];
+    f32 matrix[4][4];
     f32 positions[5][3];
-    Game68C70Joint *bone;
-    Game68C70Joint *prev;
+    f32 (*bone)[4][4];
+    f32 (*prev)[4][4];
     s32 i;
     // RULE-EXCEPTION: second counter, joint always equals i. The evidence is the score: one counter for both scores 1922.
     // The separate steps at 0x1503CEB4 ($s2 += 1) and 0x1503CEBC ($s4 += 12) fit two counters but do not prove them.
@@ -486,21 +483,22 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
     s32 offset;
 
     body = &D_800CC2D0[arg0];
-    func_150A9B0C(matrix.m[0], body->pitch, body->yaw, body->roll, 1.0f, 1.0f, 1.0f);
-    offset = 24 * sizeof(Game68C70Joint);
+    func_150A9B0C(matrix[0], body->pitch, body->yaw, body->roll, 1.0f, 1.0f, 1.0f);
+    // RULE-EXCEPTION: byte offset, the reference steps it in its own register (0x1503CC50 li $s1,0x600); indexing by joint + 24 drops it
+    offset = 24 * sizeof(f32 [4][4]);
     joint = 0;
     i = 0;
     do {
-        bone = (Game68C70Joint *)((u8 *)body->jointMatrices + offset);
-        bones = (Game68C70Joint *)body->jointMatrices;
+        bone = (f32 (*)[4][4])((u8 *)body->jointMatrices + offset);
+        bones = body->jointMatrices;
         if (joint == 0) {
             prev = &matrix;
         } else {
-            prev = (Game68C70Joint *)((u8 *)bones + offset) - 1;
+            prev = (f32 (*)[4][4])((u8 *)bones + offset) - 1;
         }
-        normal[0] = prev->m[1][0];
-        normal[1] = prev->m[1][1];
-        normal[2] = prev->m[1][2];
+        normal[0] = (*prev)[1][0];
+        normal[1] = (*prev)[1][1];
+        normal[2] = (*prev)[1][2];
         length = sqrtf(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
         if (length != 0.0f) {
             inverse = 1.0f / length;
@@ -519,14 +517,14 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
             // variable's register (0x1503CD20 addiu $v0,$v1,0x600; 0x1503CD24 lwc1 0x30($v0)); one `src = &bones[24]` at
             // the fill scores 285. The copy's position is a guess: before the chain->points loads it also scores 0, as do
             // k running from 24 and stepping src with `bones + 24 + k`.
-            Game68C70Joint *src = bones;
+            f32 (*src)[4][4] = bones;
 
             if (joint == 0) {
                 src += 24;
                 for (k = 0; k < 4; k++, src = &bones[k + 24]) {
-                    positions[k][0] = src->m[3][0];
-                    positions[k][1] = src->m[3][1];
-                    positions[k][2] = src->m[3][2];
+                    positions[k][0] = (*src)[3][0];
+                    positions[k][1] = (*src)[3][1];
+                    positions[k][2] = (*src)[3][2];
                 }
                 positions[4][0] = (positions[3][0] - positions[2][0]) + positions[3][0];
                 positions[4][1] = (positions[3][1] - positions[2][1]) + positions[3][1];
@@ -545,7 +543,7 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
         func_150440A0(bone, x, y, z, nextX, nextY, nextZ, normal[0], normal[1], normal[2]);
         scale = body->xz_scale;
         func_15043EC8(bone, scale, body->y_scale, scale, x, y, z);
-        offset += sizeof(Game68C70Joint);
+        offset += sizeof(f32 [4][4]);
         joint++;
         i++;
     } while (&chain->points[i] < &chain->points[4]);

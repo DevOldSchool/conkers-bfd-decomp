@@ -141,7 +141,7 @@ void func_150E06D8(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
     source = (s32 *)((u8 *)D_800A0F70 + arg1 * sizeof(Vec3f));
     target = position;
     func_15145EA4((s32 *)&source, (s32 *)&target,
-                  (s32)((f32 (*)[4][4])arg0->jointMatrices)[D_80088988], 1);
+                  (s32)&arg0->jointMatrices[D_80088988], 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
     func_15102B38((s32)arg0, D_80088988,

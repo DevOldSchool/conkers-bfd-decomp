@@ -42,7 +42,7 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_151EFEB8(void *, s32);
 
 f32 func_150ED298(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
-    s32 transform;
+    f32 (*transform)[4][4];
     f32 dx;
     f32 discriminant;
     f32 x;
@@ -63,8 +63,8 @@ f32 func_150ED298(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 a
 
     if (arg0->jointMatrices != 0) {
         // RULE-EXCEPTION: reread, the reference keeps the field in $v1 with $v0 unused (0x150ED2AC lw $v1,0x1D4($a0)); copying before the test, or using the field directly, scores 15
-        transform = (s32)arg0->jointMatrices;
-        func_151EFEB8(matrix, transform + 0xC0);
+        transform = arg0->jointMatrices;
+        func_151EFEB8(matrix, (s32)&transform[3]);
         func_150A7960(matrix, 0.0f, 0.0f, 1.0f, &x, &y, &z);
         x -= matrix[12];
         y -= matrix[13];

@@ -193,7 +193,7 @@ void func_15190898(void *arg0) {
         done = 1;
     }
     if (done == 0) {
-        if ((s32)self->spawn.actor->jointMatrices != 0) {
+        if (self->spawn.actor->jointMatrices != NULL) {
             emitter = &D_8008FA70[self->spawn.emitter];
             head = NULL;
             tail = NULL;
@@ -202,7 +202,7 @@ void func_15190898(void *arg0) {
                 if (slot->particle != NULL) {
                     slot->particle->previous = slot->particle->position;
                     func_15143134((f32 *)&emitter->points[i].offset[0], &slot->particle->position.x,
-                                  (emitter->points[i].joint << 6) + (s32)self->spawn.actor->jointMatrices);
+                                  (s32)&self->spawn.actor->jointMatrices[emitter->points[i].joint]);
                     slot->timer -= D_800BE9E4;
                     if (slot->timer < 0) {
                         f32 vx;
@@ -291,7 +291,7 @@ void func_15190898(void *arg0) {
                             motion.sizeA = (func_150ADA20() % 5) + 4;
                             motion.sizeB = (func_150ADA20() % 5) + 4;
                             func_15143134((f32 *)&emitter->points[index].offset[0], &packet.position.x,
-                                          (emitter->points[index].joint << 6) + (s32)self->spawn.actor->jointMatrices);
+                                          (s32)&self->spawn.actor->jointMatrices[emitter->points[index].joint]);
                             packet.direction = packet.position;
                             if (self->spawn.actor->waterY < packet.position.y - motion.low.y - motion.high.y) {
                                 flags = ((func_150ADA20() % 1) ? 1 : 0) | (D_800AB404[self->owner] ? 0 : 2);
@@ -526,7 +526,7 @@ void func_151918BC(TimedEffect *arg0) {
     } else if (temp_v1->unique_id != temp_a0->id) {
         var_v0 = 1;
     }
-    if (!var_v0 && ((s32)temp_v1->jointMatrices != 0)) {
+    if (!var_v0 && (temp_v1->jointMatrices != NULL)) {
         if ((arg0->flags & 1) != 0) {
             temp_a0->life = arg0->timer;
             temp_a0->flags |= 1;

@@ -7356,7 +7356,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine, likely rather than proven, on 64-bit integer instructions alone: 11 ld/dsll32/dsrl-class operations, which IDO emits only at -mips3; it rewrites $a0-$a2 in place with no temporaries, IDO C at -mips3 differs in 15 of 18 words at best, plain C with GCC 2.7.2 at -mips3 in 8 (registers only), and GNU C matches only with its three variables bound to named registers; func_150ADAF0 keeps $t2 live across its call.",
+        "reason": "Reviewed handwritten routine, proven by the object rule: func_150ADACC, in the same object, holds a dead addiu $a0, $zero, 0 that no compiler tested emits (audit marker ZD, accepted by the maintainer 2026-12-24). Its own words hold no marker: 11 64-bit operations need only -mips3, and plain C with GCC 2.7.2 differs in 8 of 18 words (registers only), matching only with three variables bound to named registers; func_150ADAF0 keeps $t2 live across its call.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -7380,7 +7380,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine, likely rather than proven: 11 64-bit integer instructions, which IDO emits only at -mips3, with a first 15 instructions identical to func_150ADA20; it starts off a 16-byte boundary in that routine's object.",
+        "reason": "Reviewed handwritten routine, proven by the object rule: it starts off a 16-byte boundary in func_150ADA20's object, which also holds func_150ADACC and its dead addiu $a0, $zero, 0 (audit marker ZD, accepted by the maintainer 2026-12-24). Its first 16 instructions are identical to func_150ADA20.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -7404,7 +7404,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine, likely rather than proven: daddiu applied directly to the o32 argument register and a 64-bit sd store, which IDO emits only at -mips3, then a dead addiu $a0, $zero, 0 at 0x150ADAD8 that optimised C would drop; it starts off a 16-byte boundary in func_150ADA20's object.",
+        "reason": "Reviewed handwritten routine, proven by a dead addiu $a0, $zero, 0 at 0x150ADAD8: IDO writes a dead clear as or and GCC as addu, and no compiler tested emits this form (audit marker ZD, accepted by the maintainer 2026-12-24). It also applies daddiu directly to the o32 argument register and starts off a 16-byte boundary in func_150ADA20's object.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },
@@ -93732,7 +93732,7 @@
     },
     {
       "original_asm": {
-        "reason": "Reviewed handwritten routine, likely rather than proven: one absolute j loop back-edge to 0x150A67D0 at 0x150A6804, which IDO never emits at any option set but GCC does; no compiler-independent marker. It reads the globals func_150183D0 sets up and shares the last eight instructions of its bit-walk loop, registers and jump target aside.",
+        "reason": "Reviewed handwritten routine, proven by two instructions no single compiler tested emits together: an absolute j loop back-edge to 0x150A67D0 at 0x150A6804, which IDO never emits, and slt $at, $t3, $t9, which GCC never emits because $at belongs to the assembler (audit marker JA, accepted by the maintainer 2026-12-24). It reads the globals func_150183D0 sets up and shares the last eight instructions of its bit-walk loop, registers and jump target aside.",
         "recorded_revision": "working-tree",
         "reference": "docs/evidence/boundaries/game/families/game_raw_handwritten_function_review.md"
       },

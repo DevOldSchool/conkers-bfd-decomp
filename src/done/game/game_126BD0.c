@@ -53,7 +53,7 @@ void func_150F97EC(struct127 *arg0, u8 arg1, s32 arg2) {
     }
     source = &D_800A1C48;
     target = position;
-    matrix = (s32)((f32 (*)[4][4])arg0->jointMatrices)[D_80088B50];
+    matrix = (s32)arg0->jointMatrices[D_80088B50];
     func_15145EA4((s32 *)&source, (s32 *)&target, matrix, 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
@@ -84,7 +84,7 @@ void func_150F9950(struct127 *arg0, u8 arg1, s32 arg2) {
                           workspace.vectors[0], arg0, (s32)lookup) != 0) {
             func_151D3F14((Vec3f *)workspace.vectors[3], arg1, arg2);
             func_151D4408(workspace.vectors[2], workspace.vectors[1],
-                          (s32)((f32 (*)[4][4])arg0->jointMatrices)[lookup[2]], arg0,
+                          (s32)arg0->jointMatrices[lookup[2]], arg0,
                           1.0f, arg1, arg2);
             func_150FF474(workspace.vectors[3], workspace.vectors[4], arg1,
                           arg2);

@@ -97,7 +97,7 @@ void func_15192DF0(TimedEffect *arg0) {
                 packet.duration = (func_150ADA20() % 11U) + 0x1E;
                 packet.color1[3] = (func_150ADA20() % 101U) + 0x64;
                 packet.size0 = packet.size1 = func_150ADA68() * 150.0f + 100.0f;
-                func_15143134(offset, packet.position, (s32)((f32 (*)[4][4])data->owner.actor->jointMatrices)[1]);
+                func_15143134(offset, packet.position, (s32)&data->owner.actor->jointMatrices[1]);
                 random = func_150ADA20();
                 func_15143794(angle, (s16)((random % 28U) - 0x19),
                               func_150ADA68() * 3998.0f * 0.001f, packet.direction);

@@ -121,8 +121,12 @@ It leaves the states on this page as they are and corrects these claims:
   `cvt.w.s`, not by its odd FP registers.
 - **`func_150A7960`**: likely, not proven. It rests on the register contract
   and on failed C attempts.
+- **Since 2026-12-24** `func_150A6760`, `func_150ADA20`, `func_150ADA68` and
+  `func_150ADACC` are proven, by two markers the maintainer accepted; see
+  [the audit](../../original_asm_audit.md#two-markers-added-2026-12-24). The two points
+  above that call them likely are superseded.
 - **U and `addiu`-from-zero** occur in matched C (1,256 and 60 functions) and
-  support nothing.
+  support nothing. A dead `addiu`-from-zero is the exception, marker ZD.
 
 ## Not proven handwritten
 

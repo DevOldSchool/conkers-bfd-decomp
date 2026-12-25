@@ -104,7 +104,7 @@ void func_15191D54(u8 *arg0) {
     Vec3i position;
     s32 enabled;
     Vec3i direction;
-    s32 transform;
+    f32 (*transform)[4][4];
     struct127 *owner;
     Game1BF090Payload *payload;
 
@@ -116,8 +116,8 @@ void func_15191D54(u8 *arg0) {
     }
     payload->zero += (payload->start + func_150ADA68() * payload->end) * D_800BE9A4;
     if (payload->zero > 1.0f) {
-        transform = (s32)owner->jointMatrices;
-        if (transform != 0) {
+        transform = owner->jointMatrices;
+        if (transform != NULL) {
             func_15143134((f32 *)&payload->origin, (f32 *)&position, (s32)((u8 *)transform + payload->radius));
             if (payload->field60 > 0.0f) {
                 if (func_1514672C((f32 *)&position) == 0) {

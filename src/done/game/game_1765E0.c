@@ -367,7 +367,7 @@ void func_150FC818(TimedEffect *, EffectEvent *, u8);
 void func_150AEDF8(void *, void *, u8);
 void func_150D596C(void *, void *, u8);
 void func_150D1F6C(u8 *, u8 *, u8);
-void func_150D32FC(void *, u8 *, u8);
+void func_150D32FC(TimedEffect *, EffectEvent *, u8);
 void func_150CF484(void *, u8 *, u8);
 void func_151A5F70(u8 *, void *, u8);
 void func_15104FF8(void *, s32, u8);

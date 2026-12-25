@@ -172,10 +172,7 @@ void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
     f32 yaw;
     f32 angle;
     f32 distance;
-    struct {
-        Vec3f position;
-        f32 extra;
-    } effect;
+    GameAF328State effect;
     TimedEffect *result;
 
     entity = arg0->camera;
@@ -190,7 +187,7 @@ void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
         if (func_15046C80(&position, 0, arg2, &D_800D9860) != 0) {
             position.y = D_800D9860.height;
             effect.position = position;
-            effect.extra = 0.0f;
+            effect.counter = 0.0f;
             result = func_15149130((s16)((func_150ADA20() % 131U) + 0x33), -1, 0x20, -1, 1, 0, 0x10, 0xFF, 1);
             if (result != 0) {
                 func_10022EC0(result + 1, &effect, 0x10);
@@ -492,7 +489,7 @@ Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
         arg1->unk_0E = -1;
         return gdl;
     }
-    if ((s32)owner->jointMatrices == 0) {
+    if (owner->jointMatrices == NULL) {
         return gdl;
     }
     func_151D5D60(arg1->unk_14, arg2, 0x1C0, (void **)&vtx, NULL);
@@ -500,8 +497,8 @@ Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
         return gdl;
     }
     changed = 1;
-    func_15143134(&D_800AAF5C[state->index].x, &start.x, (s32)owner->jointMatrices + 0x80);
-    func_15143134(&D_800AAF74.x, &end.x, (s32)owner->jointMatrices + (D_800AAF80[state->index] << 6));
+    func_15143134(&D_800AAF5C[state->index].x, &start.x, (s32)&owner->jointMatrices[2]);
+    func_15143134(&D_800AAF74.x, &end.x, (s32)&owner->jointMatrices[D_800AAF80[state->index]]);
     pos = func_15144B34(arg2);
     gdl = func_15142B7C(gdl, 0x200005, 0x60600);
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[127], 0, 0, 0, 0, 0x7F, 0, 0, &changed, 3);

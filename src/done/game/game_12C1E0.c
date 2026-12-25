@@ -182,7 +182,7 @@ void func_150FF084(struct127 *arg0, s32 arg1, s32 arg2) {
         if (valid != 0) {
             func_151D3F14((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), arg2);
             func_151D4408(hit, normal,
-                            (s32)((f32 (*)[4][4])arg0->jointMatrices)[*(u8 *)(lookup + 2)],
+                            (s32)arg0->jointMatrices[*(u8 *)(lookup + 2)],
                             arg0, 1.0f, *(u8 *)((u8 *)&arg1 + 3), arg2);
             func_150FF474(position, points, *(u8 *)((u8 *)&arg1 + 3), arg2);
         }

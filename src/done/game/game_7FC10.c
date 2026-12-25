@@ -63,7 +63,7 @@ void func_150D7790(u8 *, s32);
 void func_150528C8(struct127 *actor) {
     f32 targetY;
     f32 scale;
-    u32 count;
+    f32 width;
     s16 angle;
     f32 limit;
     s32 flag;
@@ -129,8 +129,7 @@ void func_150528C8(struct127 *actor) {
             actor->gravity = 0.0f;
         }
     }
-    count = actor->unk226;
-    if (count == 0xFF) {
+    if (actor->unk226 == 0xFF) {
         f32 speed;
 
         if (actor->extension != NULL) {
@@ -153,10 +152,8 @@ void func_150528C8(struct127 *actor) {
         }
         actor->pitch += (speed - actor->pitch) * 0.4f;
     } else {
-        if (mode != 2 && count != 0) {
-            f32 width;
-
-            width = count * D_80099360;
+        if (mode != 2 && actor->unk226) {
+            width = actor->unk226 * 0.1f;
             func_15058EA4(actor, targetY, width, targetY, -width, scale, -scale);
         }
         if (flag != 0 && actor->id != 0x49 && !(actor->unk22C & 8)) {

@@ -89,7 +89,7 @@ void func_151B01B8(struct127 *arg0, struct127 *arg1) {
         if (effectProfileIndex != 0x63) {
             if (D_800A3FD8[effectProfileIndex].variant != 2) {
                 shade = (arg0->facingAngle >> 8) + 0x40;
-                func_15143134(D_800AA120, &packet.position[0], (s32)((f32 (*)[4][4])arg0->jointMatrices)[6]);
+                func_15143134(D_800AA120, &packet.position[0], (s32)&arg0->jointMatrices[6]);
                 packet.field2C = 0xA;
                 packet.field2E = 0x14;
                 packet.field00 = shade - 0x68;
@@ -404,7 +404,7 @@ void func_151B0B88(TimedEffect *arg0) {
                     node->object->unk_40 = node->object->position;
                     func_15143134(list->owner->id == 0x36 ? &D_800AA1DC[i].offset : &D_800AA12C[i].offset,
                                   &node->object->position,
-                                  list->owner->id == 0x36 ? (D_800AA1DC[i].joint << 6) + (s32)list->owner->jointMatrices : (D_800AA12C[i].joint << 6) + (s32)list->owner->jointMatrices);
+                                  list->owner->id == 0x36 ? (s32)&list->owner->jointMatrices[D_800AA1DC[i].joint] : (s32)&list->owner->jointMatrices[D_800AA12C[i].joint]);
                     node->state -= D_800BE9E4;
                     if (node->state < 0) {
                         Vec3f *velocity = &((Game1DD500SparkMotion *)(node->object + 1))->velocity;
@@ -481,7 +481,7 @@ void func_151B0B88(TimedEffect *arg0) {
                         motion.field12 = func_150ADA20() % 5 + 4;
                         motion.field13 = func_150ADA20() % 5 + 4;
                         motion.fieldC = (func_150ADA68() * 506.0f + -703.0f) * 0.001f;
-                        func_15143134(&D_800AA12C[index].offset, &packet.position, (D_800AA12C[index].joint << 6) + (s32)list->owner->jointMatrices);
+                        func_15143134(&D_800AA12C[index].offset, &packet.position, (s32)&list->owner->jointMatrices[D_800AA12C[index].joint]);
                         packet.direction = packet.position;
                         result = func_1513D524(&packet, 0x11, 0, 0, 0x10, ((func_150ADA20() % 1) ? 1 : 0) | 2, 0x28, arg0->unk_0C, arg0->link.group);
                         head->object = result;

@@ -69,7 +69,8 @@ only.
 | `game_45B80` (partial) | `0x80082F90`-`0x80082FA0` | 1 (4) | `func_150198FC`'s static `s8` frame counter, 0 |
 | `game_48B10` | `0x80084040`-`0x80084060` | 20 | five colour-ramp pointers into its `.rodata` |
 | `game_48FD0` | `0x80084060`-`0x80084070` | 9 (12) | `u8[4]` `{0, 1, 2, 3}` and two flag bytes |
-| `game_49D30` (partial) | `0x80084070`-`0x80084100` | 144 | two `s8` load keys, eight ROM-range records and two zero words |
+| `game_49D30` | `0x80084070`-`0x80084100` | 136 | two `s8` load keys and eight ROM-range records |
+| `game_50D20` | `0x80084100`-`0x80084110` | 4 | one callback of `func_1501D348`; the owner is strong, not proven |
 | `game_50D80` (partial) | `0x80084110`-`0x80084160` | 74 (76) | two RGB colours, four local initializers of `func_1502460C` and one of `func_150265CC` |
 | `game_58F80` | `0x80084160`-`0x800841C0` | 88 | two display lists |
 | `game_5D2C0` (partial) | `0x800841C0`-`0x80084230` | 100 | 25-entry node callback table |
@@ -150,7 +151,7 @@ only.
 | `game_13AE20` (partial) | `0x800890C0`-`0x80089120` | 96 | one unreferenced display list |
 | `game_13BB20` | `0x80089120`-`0x80089130` | 4 | `u8[4]` flags |
 | `game_13D350` (partial) | `0x80089130`-`0x80089200` | 206 (208) | `s32[7][5]` id table, its seven row pointers, five view callbacks, `func_15111AF4`'s five local array initializers |
-| `game_13F9D0` (partial) | `0x80089230`-`0x80089260` | 40 | two unreferenced half-words, `func_15112520`'s static `s16` sound delay, two unreferenced zero words, four per-view draw-list pointers and two per-frame matrix pointers |
+| `game_13F9D0` | `0x80089200`-`0x80089260` | 88 | a camera record that nothing reads (the owner is strong, not proven), `func_15112520`'s static `s16` sound delay, two unreferenced zero words, four per-view draw-list pointers and two per-frame matrix pointers |
 | `game_143DE0` (partial) | `0x80089260`-`0x80089320` | 192 | sixteen rows of six `s16`: the sounds of each sound set |
 | `game_14F8F0` (partial) | `0x800894C0`-`0x800894E0` | 20 | `f32` pitch, an unreferenced zero word, `Vec3f` offset |
 | `camera/camera_camera` | `0x800894E0`-`0x800894F0` | 12 | `u16[2][3]` ids |
@@ -273,16 +274,17 @@ fixed): its last referenced address is `0x80089250` and
 `0x80089230`. `func_15112520` keeps its sound delay at `0x80089234` as a
 function-scope static (`lh`/`sh` in the reference; the static scores 0, the
 `extern` form 3545), so the object starts at or before `0x80089230`, the
-nearest boundary, where the extent is placed. The words at `0x80089230`
+nearest boundary. The words at `0x80089230`
 (`0x001B0000`) and `0x80089238`-`0x8008923F` (zero) are not referenced by native
 code; their variable boundaries are not known and the C definitions only
 reproduce the bytes (IDO places each object on a 4-byte boundary, so the
 pointer table cannot start at `0x80089238`). The twelve unreferenced `f32` values at
-`0x80089200`-`0x8008922F` stay outside under the nearest-boundary rule. Together
-with the two half-words at `0x80089230` they have the shape of one
+`0x80089200`-`0x8008922F` stayed outside under the nearest-boundary rule until
+2026-12-24. Together with the two half-words at `0x80089230` they have the shape of one
 `Game13F9D0CameraParams` record (twelve `f32`, then `u16` sound 27 and delay 0),
-so the extent may start inside an object; whether the record belongs to this
-unit is open, since no code or data word refers to `0x80089200`. `game_1B5CC0` reads `0x80089240` and
+so the extent started inside an object. The unit now defines the whole record.
+That it is this unit's is strong, not proven, since no code or data word refers
+to it ([unread data](game_unread_data.md)). `game_1B5CC0` reads `0x80089240` and
 `0x80089250`, and `game_30E90` reads `0x80089250`; both keep their `extern`.
 
 `game_143DE0` has only its start fixed (maintainer ruling 2026-12-12, one end
@@ -441,7 +443,7 @@ static scores 0, a file-scope static 690 and the `extern` form 700. The ROM word
 the rest is object alignment. At `0x80085CE0` a 52-entry table of
 `{ char *, u32 }` records starts whose strings are the `.rodata` at
 `0x80098C70`-`0x80098D3F`; that `.rodata` begins on a 16-byte boundary after
-this unit's (`0x80098B98`-`0x80098C67`, then 8 zero bytes), so the table
+this unit's (`0x80098B90`-`0x80098C67`, then 8 zero bytes), so the table
 belongs to a later object and this unit's `.data` ends at `0x80085CE0`. The
 start is placed at the unit's first referenced object, `0x800859E0`: the
 92 eight-byte HUD selector records that `func_15043384` indexes by
@@ -880,7 +882,7 @@ it, `0x8008C3F4`, is in a record that carries the `game_13AE20` callbacks
 `0x80088C70` and the behaviour table from `0x80088C90` that `game_30E90` and
 `game_CBDB0` read stay outside. The table is defined in the data file
 `game_data_80088C90.c` ([GAME data files](game_data_files.md)); the two records
-have no reader and stay unowned. `game_13BB20`'s four flag bytes are also used
+have no reader and a file of their own. `game_13BB20`'s four flag bytes are also used
 by `game_71820` and `game_157840` (bounded). The seven row pointers at
 `0x800891BC` point into the `s32[7][5]` id table at `0x80089130`, so the table
 is `game_13D350`'s and ends `game_13BB20`. `func_15111AF4` copies the five
@@ -888,8 +890,8 @@ small arrays at `0x800891EC`-`0x800891FD` whole into its frame (`lhu`/`lw` at
 `0x15111B10`-`0x15111B38`); in the matched C they are its local array
 initializers. IDO emits `.data` in definition order, so the three tables are
 defined before the function. `game_13D350`'s end is the nearest boundary,
-`0x80089200` (maintainer ruling 2026-12-12); the values at `0x80089200` stay
-open as described for `game_13F9D0`. `game_2DF70` and `game_215960` read
+`0x80089200` (maintainer ruling 2026-12-12); the values at `0x80089200` are
+described for `game_13F9D0`. `game_2DF70` and `game_215960` read
 `0x800891BC`.
 
 `game_14F8F0` reads `0x800894C0` and the `Vec3f` at `0x800894C8`;
@@ -906,7 +908,7 @@ former `game_156160`);
 `game_157840` starts at `game_1570E0`'s placed end; its four records and the
 `f32` at `0x800895B0` (also read by `camera_camera`) end at `0x800895B4` and
 the extent at the nearest boundary. `0x800895C0`-`0x800895CF` (the word 1 at
-`0x800895C4`) is not referenced and stays outside.
+`0x800895C4`) is not referenced and has a data file of its own.
 
 `game_15D6E0` has only its end fixed: its 36-entry update table at
 `0x80089670` (indexed by `D_800B0DF0->field_F`) ends at `0x80089700`, where
@@ -1121,12 +1123,13 @@ referenced address. `func_1501CC3C` keeps the last loaded index and adjustment
 in the bytes at `0x80084070` and `0x80084074` (`lb`/`sb`, both `0xFF` in the
 ROM) and reads the eight 16-byte ROM-range records at `0x80084078`
 (`index << 4`). The two words at `0x800840F8` are zero. `func_1501D348` calls
-`D_800840FC[arg3]` only for a non-zero `arg3`, so the word it addresses at
-`0x800840FC` is never read, and the first entry it can read is
-`0x80084100`, `func_15023870` of `game_50D20`, which links between this unit and
-`game_50D80`. The extent ends at `0x80084100`, the nearest boundary that keeps
-only this unit's objects; whether the table at `0x80084100` belongs to this
-unit, to `game_50D20` or to `game_50D80` is open.
+entry `arg3` from `0x800840FC` only for a non-zero `arg3`, so it never reads
+that word, and the first entry it can read is `0x80084100`, `func_15023870` of
+`game_50D20`, which links between this unit and `game_50D80`. That is a table
+counted from 1, `D_80084100[arg3 - 1]`, which compiles to the same code, and the
+two zero words are this unit's end padding. An earlier version defined them as
+eight bytes of data. `game_50D20` defines the entry: it fills a 16-byte block of
+its own ([unread data](game_unread_data.md)). That owner is strong, not proven.
 
 `game_50D80` has only its end fixed: its last reference is `0x80084148`, the
 18-byte aggregate `func_150265CC` copies into its frame (`lw` x4 and `lhu 0x10`),
@@ -1384,7 +1387,8 @@ declares `D_8008FD04` as the array it is.
 ## Deferred
 
 - The `{ char *, u32 }` table at `0x80085CE0`-`0x80085E7F`: `game_71240`,
-  `game_71770` or `game_71820` (see `game_71820`).
+  `game_71770` or `game_71820` (see `game_71820`). It has a data file since
+  2026-12-24 ([unread data](game_unread_data.md)).
 - `game_1865D0`, `game_188440` and `game_188F90`: the unreferenced display
   lists at `0x8008B050`-`0x8008B077` could belong to any of these units.
 - `0x80086AA0`-`0x80086B7F`: the 56 script pointers `game_83300` reads could
@@ -1400,20 +1404,18 @@ declares `D_8008FD04` as the array it is.
 - `0x80088530`-`0x8008853F`: the string `"%d\n"` and twelve zero bytes that
   no code or data word refers to. They could be `game_D5650`'s or an earlier
   unit's; the earliest is `game_CD5A0` if it defines the `u16` tables, which
-  is not shown either. They stay unowned.
+  is not shown either. The string has a data file ([unread data](game_unread_data.md)).
 
 - `0x80088C70`-`0x80088C8F`: two identical 16-byte records that no code or
   data word refers to. The behaviour table after them
   (`0x80088C90`-`0x800890BF`, read by `game_30E90` and `game_CBDB0`) is defined
   in the data file `game_data_80088C90.c`; no owner among
-  `game_1368C0`-`game_13AE20` is fixed for either.
-- `0x800895C0`-`0x800895CF`: four words (0, 1, 0, 0) that no code reads. The
-  camera shake presets at `0x800895D0` and the depth-encoding table at
+  `game_1368C0`-`game_13AE20` is fixed for either. The records have a data file
+  too ([unread data](game_unread_data.md)).
+- `0x800895C0`-`0x800895CF`: four words (0, 1, 0, 0) that no code reads, in a
+  data file ([unread data](game_unread_data.md)). The camera shake presets at `0x800895D0` and the depth-encoding table at
   `0x80089630` after them have data files of their own
   ([GAME data files](game_data_files.md)).
-- `game_49D30`, `game_50D20` and `game_50D80`: `0x80084100`-`0x8008410F`, the
-  entry `func_15023870` (`game_50D20`) that `func_1501D348` reads as
-  `D_800840FC[1]`, then zero.
 - `game_5D2C0` to `game_63A20`: `0x80084300`-`0x8008434F`, five vertices read
   only by `game_32200`. The 51 byte-list pointers in front of them,
   `0x80084230`-`0x800842FB`, which `game_58F80` reads, have the data file

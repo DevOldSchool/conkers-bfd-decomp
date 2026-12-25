@@ -28,7 +28,7 @@ s32 func_150BEC30(f32 *arg0, struct127 *arg1, Game71820Hit *arg2, u8 arg3) {
         var_a1 = 0x10;
         break;
     }
-    func_15142314((void *)arg1->jointMatrices, var_a1, arg0);
+    func_15142314(arg1->jointMatrices, var_a1, arg0);
     if (arg2 == 0) {
         return 1;
     }

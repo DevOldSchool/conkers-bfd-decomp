@@ -5,8 +5,8 @@
   "base_commit": "f8d461e6",
   "bytes": 131325,
   "labels": {
-    "explained and rebuildable": 129265,
-    "explained but blocked": 1757,
+    "explained and rebuildable": 129731,
+    "explained but blocked": 1291,
     "read by no code we can find": 275,
     "unknown": 28
   },
@@ -115,6 +115,15 @@
     "status": "implemented; read by a second agent that was asked to refute it (not refuted, fixes committed); asset build and tests pass at d22b1dc1 (547f5a32 before the move onto main 7b159f05); native report totals open",
     "validation": {"commit": "d22b1dc1", "commit_before_rebase": "547f5a32", "date": "2026-12-24", "asset_build": "pass", "animation_clip_bytes_verified": 268232, "tests": {"animation_container": 75, "changed_files_host_with_rom": 30, "changed_files_host_without_rom": {"run": 19, "skipped": 11}}, "objdiff_report": "not completed: one run at the first commit was stopped during preparation when free disk fell below 4 GB", "prepared_units_of_that_run": {"remainder_units": {"flat": 1820, "bank0C": 240}, "animation_clip_objects_base_equals_target": {"00D3CBA0": 52624, "00E86CF8": 44392, "00EEC120": 171216}}, "expected_data_matched_change": 736}
   },
+  "ruling_2026_12_25": {
+    "bytes": 466,
+    "items": ["flat-ruling-2026-12-25"],
+    "answer": "count flat 1692 as IA4",
+    "basis": "the game draws the same picture, mirrored, from 4035 and 4036, two IA8 textures with intensity 0 and the shape in the alpha; no loader of 1692 is known, so IA4 is strongly supported, not proven",
+    "left_unreconstructed": 1594,
+    "left": ["bank0C-child7", "flat-blank", "flat-format", "flat-placeholder", "flat-unknown"],
+    "regrouped": "flat-format holds 1759 only; 1692 moved to flat-ruling-2026-12-25"
+  },
   "followup_2026_12_23": {
     "base_commit": "5ab84c3b",
     "bytes_still_unreconstructed": 27642,
@@ -218,7 +227,8 @@
   },
   "groups": {
     "flat-rebuilt": {"unit": "flat", "label": "explained and rebuildable", "what": "58 textures; see us_texture_row_pitch.md", "reason": "rebuilt", "bytes": 98146, "ranges": [[1718377, 1720579], [1837942, 1840331], [2299372, 2302253], [2509807, 2511993], [2987254, 2988225], [2994019, 2995555], [3014327, 3015287], [3070977, 3073910], [3073910, 3076972], [3076972, 3079568], [3079568, 3082310], [3164973, 3168573], [3224342, 3225912], [3309350, 3311010], [3311010, 3312184], [3312184, 3313351], [3313351, 3314388], [3583118, 3584549], [3682959, 3683263], [3796368, 3796989], [4054785, 4056955], [4204467, 4205675], [4299333, 4299930], [4442224, 4442559], [4504951, 4505769], [4528184, 4528680], [4640531, 4641665], [5699819, 5701025], [5701025, 5703371], [5704078, 5705575], [5935343, 5936549], [6123607, 6125264], [6125264, 6126960], [6344025, 6344995], [6475445, 6478586], [6622569, 6625423], [6628066, 6628432], [6714882, 6717337], [6717337, 6719867], [6719867, 6722269], [6722269, 6724681], [6995416, 6996779], [7215895, 7216178], [7216178, 7216723], [7643099, 7643806], [7718432, 7719314], [7838719, 7839898], [7916693, 7919601], [8387177, 8389943], [8389943, 8391183], [10713722, 10716199], [10716199, 10718611], [10718611, 10721045], [10765370, 10766935], [10766935, 10767937], [11071301, 11072620], [11115012, 11117090], [11132870, 11135338]]},
-    "flat-format": {"unit": "flat", "label": "explained but blocked", "what": "4-bit pictures whose row width is measured but whose format is not decided", "reason": "I4 or IA4 (1692, 1759); not approved on 2026-12-24", "bytes": 706, "ranges": [[4295021, 4295487], [4370341, 4370581]], "resources": [1692, 1759]},
+    "flat-format": {"unit": "flat", "label": "explained but blocked", "what": "4-bit picture whose row width is measured but whose format is not decided", "reason": "I4 or IA4 (1759); not approved on 2026-12-24", "bytes": 240, "ranges": [[4370341, 4370581]], "resources": [1759]},
+    "flat-ruling-2026-12-25": {"unit": "flat", "label": "explained and rebuildable", "what": "4-bit 64x128 silhouette of a hooded figure with a scythe", "reason": "rebuilt from an IA4 PNG; the game draws the same picture from the IA8 textures 4035 and 4036, black with the shape in the alpha", "bytes": 466, "ranges": [[4295021, 4295487]], "resources": [1692], "ruling": "2026-12-25"},
     "flat-ruling-5": {"unit": "flat", "label": "explained and rebuildable", "what": "RGBA16 32x64 wood grain; measured width 32", "reason": "rebuilt from a PNG; the measured row pitch answered the RULING 5 hold", "bytes": 2673, "ranges": [[6784942, 6787615]], "resources": [3425], "ruling": "2026-12-23"},
     "flat-blank": {"unit": "flat", "label": "explained but blocked", "what": "nearly blank or partly explained pictures", "reason": "several readings fit (1586, 3811), an unexplained 128-byte block (2687), three non-zero bytes (2647); not approved on 2026-12-24", "bytes": 1051, "ranges": [[4143224, 4143283], [5689638, 5689662], [5741886, 5742801], [7299552, 7299605]], "resources": [1586, 2647, 2687, 3811]},
     "flat-placeholder": {"unit": "flat", "label": "read by no code we can find", "what": "one zero byte each, stored as seven", "reason": "no literal or table names the IDs; CPU texture descriptor 32 at 80090CE0 names 1208 and no selector of it is known; not approved on 2026-12-24 (an earlier rebuild was withdrawn as the byte under a name)", "bytes": 35, "ranges": [[3384699, 3384706], [3384706, 3384713], [3624461, 3624468], [6326998, 6327005], [7623459, 7623466]], "resources": [1035, 1036, 1208, 3062, 4018]},

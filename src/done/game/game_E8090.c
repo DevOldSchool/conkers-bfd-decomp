@@ -58,7 +58,7 @@ void func_150BABE0(struct127 *arg0, u8 arg1, u8 arg2) {
     if (arg0->interaction_state == 0 || arg0->interaction_state == 8) {
         return;
     }
-    if ((s32)arg0->jointMatrices == 0) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
     switch (arg1) {
@@ -69,6 +69,7 @@ void func_150BABE0(struct127 *arg0, u8 arg1, u8 arg2) {
         type = 0x1A;
         break;
     }
+    // RULE-EXCEPTION: cast, the reference tests the field in $v1 and copies it to $a0 (0x150BAC70 or $a0,$v1,$zero); without the (s32) it is loaded into $a0
     func_15142314((void *)(s32)arg0->jointMatrices, type, position);
     position[1] = arg0->groundY;
     func_15143E94(5, 0x4022);

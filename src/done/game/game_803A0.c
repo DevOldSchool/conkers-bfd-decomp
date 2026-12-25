@@ -109,7 +109,7 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
 }
 
 void func_1505327C(struct127 *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4) {
-    u8 *source;
+    f32 (*source)[4];
     struct127 *actor;
     Vec3f position;
     struct126 *object;
@@ -133,7 +133,7 @@ void func_1505327C(struct127 *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4) {
         D_800CC2D0[arg0->unk124].extension->pullX = arg0->x_position;
         D_800CC2D0[arg0->unk124].extension->pullZ = arg0->z_position;
         if (arg0->jointMatrices != NULL && arg4 != -1) {
-            source = (u8 *)arg0->jointMatrices + (arg4 << 6);
+            source = arg0->jointMatrices[arg4];
             func_15043FF0(&position, (struct Game71240TransformSource *)source);
             D_800CC2D0[arg0->unk124].extension->pullX = position.x;
             D_800CC2D0[arg0->unk124].extension->pullZ = position.z;

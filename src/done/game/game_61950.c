@@ -7,10 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct Game61950Matrix {
-    f32 values[16];
-} Game61950Matrix;
-
 void func_1503B9BC(void);
 
 s16 *func_150344A0(s16 *arg0, s32 arg1) {
@@ -76,22 +72,22 @@ void func_15034728(struct127 *arg0) {
     s32 i;
     s32 row;
     s32 column;
-    Game61950Matrix *matrices;
-    u8 *matrix;
+    f32 (*matrices)[4][4];
+    f32 (*matrix)[4];
 
     if (arg0->jointMatrices != 0 && arg0->hiddenJoints != 0) {
         count = func_1502DB20(arg0->id) - 1;
-        matrices = (Game61950Matrix *)arg0->jointMatrices;
+        matrices = arg0->jointMatrices;
         i = 31;
         if (count < 31) {
             i = count;
         }
         for (; i >= 0; i--) {
             if (arg0->hiddenJoints & (1U << i)) {
-                matrix = (i << 6) + (u8 *)matrices;
+                matrix = &matrices[i][0];
                 for (row = 0; row < 3; row++) {
                     for (column = 0; column < 3; column++) {
-                        *(f32 *)(matrix + (row << 4) + column * 4) = 0.0f;
+                        matrix[row][column] = 0.0f;
                     }
                 }
             }

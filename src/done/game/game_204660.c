@@ -199,7 +199,7 @@ s32 func_151D75C4(void *arg0) {
     if (object->interaction_state == 0 || object->unique_id != packet->actorKey) {
         return 0;
     }
-    if ((s32)object->jointMatrices == 0) {
+    if (object->jointMatrices == NULL) {
         link->flags &= ~1;
         return 1;
     }
@@ -214,7 +214,7 @@ s32 func_151D75C4(void *arg0) {
         return 1;
     }
     func_15143134((f32 *)D_800AB280[packet->point], &link->position.x,
-                  (s32)object->jointMatrices + (D_800AB2D4[packet->point] << 6));
+                  (s32)&object->jointMatrices[D_800AB2D4[packet->point]]);
     link->flags |= 1;
     if (packet->check != -1) {
         return D_8008FCA8[packet->check](arg0);

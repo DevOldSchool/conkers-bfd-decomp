@@ -39,10 +39,6 @@ void func_150AF2E0(void *arg0, struct178 *arg1) {
     temp_v0 = arg1->y;
     func_151CF898(arg0, (f32)(arg1->y + arg1->height), (f32)temp_v0);
 }
-typedef struct GameAF328State {
-    Vec3i position;
-    f32 counter;
-} GameAF328State;
 typedef struct GameAF328Packet {
     u32 flags;
     s32 field4;
@@ -52,7 +48,7 @@ typedef struct GameAF328Packet {
     u8 field1A, field1B, field1C, kind;
     s16 field1E, field20, field22;
     f32 field24, scaleX, scaleY;
-    Vec3i position;
+    Vec3f position;
     f32 field3C, field40, field44, field48, field4C, field50;
     f32 speed;
     u32 spriteFlags;
@@ -349,16 +345,16 @@ void func_150AFE64(s32 arg0) {
     s32 index;
     /* Keep the matrix snapshot in its local home across the transform call. */
     void *matrix[1];
-    u8 *matrices;
+    f32 (*matrices)[4][4];
 
-    matrices = (u8 *)D_800D154C->jointMatrices;
-    if (matrices != 0) {
+    matrices = D_800D154C->jointMatrices;
+    if (matrices != NULL) {
         if (arg0 == 0) {
             index = 3;
         } else {
             index = 2;
         }
-        matrix[0] = (void *)((u32)matrices + ((u32)index << 6));
+        matrix[0] = matrices[index];
         near_x = 0.0f;
         near_y = 0.0f;
         near_z = -20.0f;

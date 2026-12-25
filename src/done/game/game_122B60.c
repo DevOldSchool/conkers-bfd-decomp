@@ -220,7 +220,7 @@ void func_150F5C98(TimedEffect *arg0) {
         arg0->timer = -1;
         return;
     }
-    if ((s32)actor->jointMatrices != 0) {
+    if (actor->jointMatrices != NULL) {
         state->pending += (0.26000002f + func_150ADA68() * 0.19500001f) * D_800BE9A4;
         if (state->pending > 1.0f) {
             packet.colors[0] = 0xFF;
@@ -233,7 +233,7 @@ void func_150F5C98(TimedEffect *arg0) {
             sources[1] = (u8 *)&D_800A1B0C;
             targets[0] = &start;
             targets[1] = &end;
-            func_15145EA4((s32 *)sources, (s32 *)targets, (s32)((f32 (*)[4][4])actor->jointMatrices)[0x5], 2);
+            func_15145EA4((s32 *)sources, (s32 *)targets, (s32)&actor->jointMatrices[0x5], 2);
             packet.colors[9] = 0x6C;
             packet.kind = 0x5103;
             packet.config = 0x200005;

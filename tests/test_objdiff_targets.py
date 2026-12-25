@@ -74,6 +74,13 @@ class TargetValidationTests(unittest.TestCase):
             with self.subTest(data=data[:20]), self.assertRaises(ValueError):
                 targets.text_extent(data)
 
+    def test_a_table_only_reviewed_relocations_name_gets_its_address(self):
+        text = ('// rom:0x0 reloc:MIPS_HI16 symbol:D_80000000\n'
+                'rom:0x2DD34 reloc:MIPS_HI16 symbol:D_80084230 addend:-0x4\n'
+                'rom:0x2DD50 reloc:MIPS_LO16 symbol:D_80084230 addend:-0x4\n'
+                'rom:0x4 reloc:MIPS_HI16 symbol:named\n')
+        self.assertEqual(targets.reviewed_relocation_symbols(text), 'D_80084230 = 0x80084230;')
+
     def test_link_uses_actual_definitions_and_asserts_each_range(self):
         units=[{'start':0,'end':8,'overlay':'game','key':'game/0'},
                {'start':8,'end':16,'overlay':'game','key':'game/8'}]
@@ -215,7 +222,9 @@ class TargetValidationTests(unittest.TestCase):
                 digest = hashlib.sha1(rom).hexdigest()
                 (root / 'roms').mkdir()
                 (root / 'roms/baserom.us.z64').write_bytes(rom)
-                (root / 'config').mkdir()
+                (root / 'config/relocs').mkdir(parents=True)
+                for name in ('us.txt', 'game-us.txt'):
+                    (root / 'config/relocs' / name).write_text('')
                 (root / 'config/roms.json').write_text(json.dumps({'profiles': {'us': {
                     'size_bytes': len(rom), 'sha1': digest}}}))
                 (root / 'config/overlays.json').write_text(json.dumps({'overlays': {'game': {

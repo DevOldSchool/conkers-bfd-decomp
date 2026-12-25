@@ -265,10 +265,48 @@ none.
 rows give probability 0.002, above the limit. The CI8 palette rule holds (48
 indices, one filler). The review found 16 and 64 wide visibly torn.
 
+## Flat 1692 (ruling of 2026-12-25)
+
+466 stored bytes, IA4 64x128, zlib, `1692.ia4.png`: a black hooded figure with a
+scythe. The ruling of 2026-12-24 had left it out, because its nibbles are only 0 and 1
+and nothing chose between I4 and IA4. A trace of the scene that shows this figure then
+found the textures the game draws it with, and the maintainer counted 1692 as IA4 on
+that evidence. The row is in `texture_pinned_sources`, basis `drawn-silhouette`, which
+covers 1692 only.
+
+**Measured, and checked by `load`:**
+
+- Width 64: 126 of 126 rows agree (0.896, next 0.023). Four-bit texels: 202 bytes in
+  nibble order, none exchanged.
+- 4035 and 4036 are IA8 64x64 under contracts of their own (`native-proven` and
+  `model-material`). Every texel of both has intensity 0; the shape is in the alpha.
+- Stacked and mirrored left to right they are the picture of 1692. It has 3,682 texels
+  set. 3,394 of them are at least half opaque in the drawn pair, and the drawn pair has no
+  such texel outside them (92.2%). No move by one texel gives more.
+- Read as IA4, nibble 1 is intensity 0 with the alpha bit set, so 1692 is built like the
+  pair the game draws. Read as I4 it would be a grey of 1 in 15 on black.
+
+**Trace (2026-12-25).** On the pinned emulator, with a local copy of
+`scripts/asset_read_watch.py` that also logs every inflated flat and can store at a given
+frame what `func_1501C730(1, 0x22, 0, 0, 0)` stores. That is the call `func_1507D4F8`
+makes when a first death leads to scene 34. Scene 41 was forced at interrupt 2200 and the
+change to scene 34 made at 2900.
+
+| Observation | Result |
+| --- | --- |
+| 4035 and 4036 | inflated at interrupt 2922, both in scene 34 |
+| screen | the hooded shadow crosses the ground at about 3450 to 4250 |
+| display list at 4050 | both drawn as IA8 64x64 (load `FD700000`, tile `F5681000`), one quad each |
+| 1692 | never inflated up to interrupt 18,343, the last one logged; at 4050 its slot in `D_800B0E58` was `FFFFFFFF` and RAM held no copy of its bytes |
+
+**Not known.** Nothing is known to load 1692, so no load command states its format: IA4
+is strongly supported, not proven. That it is an earlier version of 4035 and 4036 which
+was left in the ROM is inference. The trace covers one run of one scene.
+
 ## Not rebuilt
 
-12 flat resources (1,820 bytes) remain: the one-byte entries 1035, 1036, 1208, 3062
-and 4018, and 1586, 1692, 1759, 2647, 2687, 3312 and 3811. The ruling of 2026-12-24
+11 flat resources (1,354 bytes) remain: the one-byte entries 1035, 1036, 1208, 3062
+and 4018, and 1586, 1759, 2647, 2687, 3312 and 3811. The ruling of 2026-12-24
 leaves them out.
 
 ## Validation (2026-12-23)

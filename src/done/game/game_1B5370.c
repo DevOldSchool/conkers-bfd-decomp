@@ -20,8 +20,8 @@ typedef union Game1B5370FadeWord {
 } Game1B5370FadeWord;
 
 typedef struct Game1B5370Fade {
-    u8 color[6];
-    u8 start[3];
+    u8 color[6];            // the two ends, red, green and blue of each
+    u8 current[3];          // between them by t; func_151880C0 writes it every update
     u8 pad9[3];
     f32 t;
     u32 type;
@@ -37,9 +37,9 @@ s32 func_15187EC0(s32 arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg
     if (D_800DF7B4 < 5) {
         D_800DF700[D_800DF7B4].type = arg0;
         D_800DF700[D_800DF7B4].rate = arg1;
-        D_800DF700[D_800DF7B4].color[0] = D_800DF700[D_800DF7B4].start[0] = arg2;
-        D_800DF700[D_800DF7B4].color[1] = D_800DF700[D_800DF7B4].start[1] = arg3;
-        D_800DF700[D_800DF7B4].color[2] = D_800DF700[D_800DF7B4].start[2] = arg4;
+        D_800DF700[D_800DF7B4].color[0] = D_800DF700[D_800DF7B4].current[0] = arg2;
+        D_800DF700[D_800DF7B4].color[1] = D_800DF700[D_800DF7B4].current[1] = arg3;
+        D_800DF700[D_800DF7B4].color[2] = D_800DF700[D_800DF7B4].current[2] = arg4;
         D_800DF700[D_800DF7B4].color[3] = arg5;
         D_800DF700[D_800DF7B4].color[4] = arg6;
         D_800DF700[D_800DF7B4].color[5] = arg7;
@@ -60,9 +60,9 @@ void func_15187FC0(s32 arg0, s32 *arg1) {
 
     if ((arg0 < D_800DF7B4) && (arg0 >= 0)) {
         fade = &D_800DF700[arg0];
-        arg1[0] = fade->start[0];
-        arg1[1] = fade->start[1];
-        arg1[2] = fade->start[2];
+        arg1[0] = fade->current[0];
+        arg1[1] = fade->current[1];
+        arg1[2] = fade->current[2];
     }
 }
 
@@ -167,8 +167,8 @@ void func_151880C0(void) {
             }
             break;
         }
-        D_800DF700[i].start[0] = (u32)((u32)D_800DF700[i].color[0] + (D_800DF700[i].color[3] - D_800DF700[i].color[0]) * D_800DF700[i].t);
-        D_800DF700[i].start[1] = (u32)((u32)D_800DF700[i].color[1] + (D_800DF700[i].color[4] - D_800DF700[i].color[1]) * D_800DF700[i].t);
-        D_800DF700[i].start[2] = (u32)((u32)D_800DF700[i].color[2] + (D_800DF700[i].color[5] - D_800DF700[i].color[2]) * D_800DF700[i].t);
+        D_800DF700[i].current[0] = (u32)((u32)D_800DF700[i].color[0] + (D_800DF700[i].color[3] - D_800DF700[i].color[0]) * D_800DF700[i].t);
+        D_800DF700[i].current[1] = (u32)((u32)D_800DF700[i].color[1] + (D_800DF700[i].color[4] - D_800DF700[i].color[1]) * D_800DF700[i].t);
+        D_800DF700[i].current[2] = (u32)((u32)D_800DF700[i].color[2] + (D_800DF700[i].color[5] - D_800DF700[i].color[2]) * D_800DF700[i].t);
     }
 }

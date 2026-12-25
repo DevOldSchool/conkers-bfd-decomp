@@ -100,6 +100,12 @@ class SectionTailTests(unittest.TestCase):
                     make_object(PADDED, text=struct.pack('>I', 24), text_relocations=[(0, 2, 2)]))
         padding.section_tail(make_object(PADDED, text=text(0, 16), text_relocations=pair), '.rodata', 0, 20)
 
+    def test_a_reference_before_the_section_is_a_biased_index_not_the_padding(self):
+        # table[index - 8] on words: the address is the section start less 0x20.
+        text = struct.pack('>II', 0x3C010000, 0xC420FFE0)
+        padding.section_tail(make_object(PADDED, text=text, text_relocations=[(0, 5, 2), (4, 6, 2)]),
+                             '.rodata', 0, 20)
+
     def test_refuses_references_it_cannot_resolve(self):
         word = struct.pack('>I', 0)
         self.refuse('no HI16', make_object(PADDED, text=word, text_relocations=[(0, 6, 2)]))
@@ -241,7 +247,9 @@ class ReferenceScanTests(unittest.TestCase):
 
     def test_collects_code_symbols_and_data_words_and_lists_them(self):
         found, scanned = padding.scan_references(self.symbols, self.files, self.images, self.codes)
-        self.assertLessEqual({0x80082B3C, 0x8000FFFC, 0x80010000, 0x80090000}, found)
+        # `named - 0x4` is a biased index into `named`, not a use of the word before it.
+        self.assertLessEqual({0x80082B3C, 0x80010000, 0x80090000}, found)
+        self.assertNotIn(0x8000FFFC, found)
         self.assertEqual(scanned['disassembly_files'], dict.fromkeys(padding.OVERLAYS, 1))
         self.assertEqual(scanned['data_image_words'], dict.fromkeys(padding.OVERLAYS, 1))
 
@@ -271,6 +279,11 @@ class ReferenceScanTests(unittest.TestCase):
     def test_reads_the_entry_code_in_front_of_the_disassembly(self):
         code = struct.pack('>IIII', 0x3C088009, 0x2508FFF0, 0x3C098008, 0x35292B34)
         self.assertEqual(padding.entry_references(code), {0x8008FFF0, 0x80082B34})
+
+    def test_a_reviewed_bias_refers_to_the_table_not_to_the_bytes_before_it(self):
+        self.assertEqual(padding.code_references('lw $v0, %lo(D_80084230 - 0x4)($v0)', {}), {0x80084230})
+        self.assertEqual(padding.code_references('lw $v0, %lo(D_8008422C)($v0)', {}), {0x8008422C})
+        self.assertEqual(padding.code_references('lw $v0, %lo(D_80084230 + 0x4)($v0)', {}), {0x80084234})
 
     def test_refuses_an_operand_it_cannot_read(self):
         for line in ('lw $v0, %lo(unknown)($v0)', 'lw $v0, %lo(D_80082B34 + 8)($v0)'):
@@ -323,7 +336,7 @@ class PrepareTests(unittest.TestCase):
         self.output.mkdir(exist_ok=True)
         (self.output / 'before.o').write_bytes(self.linked)
         (self.output / 'target.o').write_bytes(
-            padding.padding_object('.data', bytes(12), 'D_80082B34'))
+            padding.padding_object('.data', bytes(12), [('D_80082B34', 0, 12)]))
         config = [{'metadata': {'progress_categories': []}} for _ in range(3)]
 
         def compile_unit(source, text, target, root):
@@ -440,22 +453,37 @@ class PrepareTests(unittest.TestCase):
         self.assertNotIn('padding_refusal', unit)
         self.assertNotIn('base_path', item)
 
-    def test_data_only_files_and_sdk_members_are_measured_but_not_counted(self):
+    def test_padding_after_a_data_only_file_is_counted_under_its_own_label(self):
         self.source = 'src/done/game/data/game_data_1.c'
         unit, item = self.run_prepare()
-        self.assertEqual(unit['padding_uncounted']['group'], 'data_only_file')
-        self.assertNotIn('base_path', item)
+        self.assertEqual(unit['base_path'], item['base_path'])
+        self.assertEqual(padding.category(unit['padding_proof']), padding.DATA_FILE_CATEGORY)
+        summary = padding.summary([unit], self.scanned)
+        self.assertEqual((summary['ranges'], summary['bytes']), (0, 0))
+        self.assertEqual(summary['after_data_only_files'], {'ranges': 1, 'bytes': 12})
+        item['metadata']['progress_categories'] = [padding.CATEGORY]
+        with self.assertRaisesRegex(ValueError, 'labelled'):
+            padding.verify_recorded(unit, item, self.root, self.output, self.placed)
+        item['metadata']['progress_categories'] = [padding.DATA_FILE_CATEGORY]
+        padding.verify_recorded(unit, item, self.root, self.output, self.placed)
+
+    def test_padding_after_sdk_members_is_measured_but_not_counted(self):
         unit, item = self.run_prepare(source=None, owner={'archive': 'a', 'member': 'b.o'})
         self.assertEqual(unit['padding_uncounted']['group'], 'sdk_member')
         self.assertNotIn('base_path', item)
 
     def test_the_reference_must_hold_the_range_under_its_address(self):
-        good = padding.padding_object('.data', bytes(12), 'D_80082B34')
-        padding.reference_symbol(good, '.data', 0x80082B34, 12)
-        for other in (padding.padding_object('.data', bytes(12), 'reviewed_name'),
-                      padding.padding_object('.data', bytes(8), 'D_80082B34')):
-            with self.assertRaises(Refused):
-                padding.reference_symbol(other, '.data', 0x80082B34, 12)
+        # A second label is where code indexes the table behind the range with a bias.
+        for labels in ([('D_80082B34', 0, 12)], [('D_80082B34', 0, 8), ('D_80082B3C', 8, 4)],
+                       [('D_80082B34', 0, 11), ('D_80082B3F', 11, 1)]):
+            good = padding.padding_object('.data', bytes(12), labels)
+            self.assertEqual(padding.reference_labels(good, '.data', 0x80082B34, 12), labels)
+        for size, labels in ((12, [('reviewed_name', 0, 12)]), (8, [('D_80082B34', 0, 8)]), (12, []),
+                             (12, [('D_80082B34', 0, 8)]), (12, [('D_80082B34', 0, 8), ('D_80082B3D', 9, 3)]),
+                             (12, [('D_80082B34', 0, 8), ('reviewed_name', 8, 4)])):
+            with self.subTest(size=size, labels=labels), self.assertRaises(Refused):
+                padding.reference_labels(padding.padding_object('.data', bytes(size), labels),
+                                         '.data', 0x80082B34, 12)
 
 
 class BuildStepTests(unittest.TestCase):
@@ -485,7 +513,7 @@ class BuildStepTests(unittest.TestCase):
     def test_unreadable_objects_and_inputs_are_refusals(self):
         good, bad = make_object(PADDED), b'\x7fELF'
         for call in (lambda: padding.same_placed_piece(bad, '.rodata', 0, 20, good, '.rodata'),
-                     lambda: padding.reference_symbol(bad, '.rodata', 0, 4),
+                     lambda: padding.reference_labels(bad, '.rodata', 0, 4),
                      lambda: padding.tail_is_free(good, bad, '.rodata', 20, [1, 2, 3]),
                      lambda: padding.section_tail(make_object(PADDED, text_relocations=[(64, 2, 2)]),
                                                   '.rodata', 0, 20)):
@@ -517,7 +545,7 @@ class RecordedTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 padding.check_recorded({**spec, **spec_change}, {**item, **item_change})
         for change in ({'bytes': 8}, {'section_size': 48}, {'owner_source': None}, {'probe': None},
-                       {'owner_source': 'src/done/game/data/game_data_1.c'}):
+                       {'owner_source': 'src/done/game/data/game_data_1.c'}):  # needs the other label
             spec, item = self.fixture()
             spec['padding_proof'].update(change)
             with self.assertRaises(ValueError):

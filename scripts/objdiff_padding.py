@@ -33,9 +33,10 @@ An open (unassigned) GAME data range counts only if all of this holds:
 Every other zero range stays open: zeros beyond the object's section, a tail
 that differs from the range, a seam between the pieces of a split unit, zeros
 written by a maintained assembly file, and units that still hold GLOBAL_ASM.
-Two groups are measured but not counted: the bytes after a data-only file
-(`src/done/game/data`), whose original object is unknown, and those after an
-SDK archive member, for which this tool has no source compile to probe.
+The bytes after a data-only file (`src/done/game/data`) need the same proof and
+have a label and a total of their own, because the original object is unknown
+(maintainer ruling of 2026-12-24). The bytes after an SDK archive member are
+measured but not counted: this tool has no source compile to probe.
 
 A range that passes keeps its own report unit. Its candidate is a small object
 holding the tail bytes read from the compiled object, so objdiff measures it
@@ -59,6 +60,8 @@ ALIGNMENT = 16
 OVERLAYS = ('main', 'game', 'debugger')
 CATEGORY = 'object_padding'
 CATEGORY_NAME = 'Object padding'
+DATA_FILE_CATEGORY = 'data_file_padding'
+DATA_FILE_CATEGORY_NAME = 'Padding after data-only files'
 DATA_ONLY_DIRECTORY = 'src/done/game/data/'
 SPLIT_PIECE = re.compile(r'\.rodata\.\w+?_([0-9a-f]+)')
 LOW_REFERENCE = re.compile(r'%lo\(([A-Za-z_.$][\w.$]*)(?: ([+-]) 0x([0-9A-Fa-f]+))?\)')
@@ -70,6 +73,12 @@ DECLARED = re.compile(r'^\s*([A-Za-z_.$][\w.$]*)\s*=\s*(0x[0-9A-Fa-f]+)\s*;', re
 
 class Refused(ValueError):
     """The range does not qualify; the message is the recorded reason."""
+
+
+def category(proof: dict) -> str:
+    """The report label of a proved range: its own for a data-only file's padding."""
+    return (DATA_FILE_CATEGORY if (proof.get('owner_source') or '').startswith(DATA_ONLY_DIRECTORY)
+            else CATEGORY)
 
 
 def signed16(value: int) -> int:
@@ -90,7 +99,8 @@ def pointed_offsets(obj: Object32, index: int) -> list[int]:
 
     REL addends live in the relocated words. A HI16 pairs with the LO16 rows
     that follow it for the same symbol. Any relocation type against the
-    section that this cannot resolve is refused, never skipped.
+    section that this cannot resolve is refused, never skipped. An offset may
+    be negative: `table[index - 8]` puts the bias in the address.
     """
     result = []
     high: dict[tuple, int] = {}
@@ -115,7 +125,8 @@ def pointed_offsets(obj: Object32, index: int) -> list[int]:
             addend = high[key] + signed16(word)
         else:
             raise Refused(f'unsupported relocation type {kind} against the section')
-        result.append((symbol[1] + addend) & 0xFFFFFFFF)
+        target = (symbol[1] + addend) & 0xFFFFFFFF
+        result.append(target - (1 << 32) if target & 0x80000000 else target)
     if waiting:
         raise Refused('a HI16 relocation against the section has no LO16')
     return result
@@ -211,18 +222,19 @@ def prove_range(*, piece_start: int, piece_size: int, start: int, end: int, limi
         raise Refused(f'address 0x{hits[0]:08X} inside the range is referenced')
 
 
-def padding_object(name: str, payload: bytes, symbol: str) -> bytes:
-    """A relocatable ELF32 big-endian MIPS object: one section of the given bytes under one symbol.
+def padding_object(name: str, payload: bytes, labels: list[tuple[str, int, int]]) -> bytes:
+    """A relocatable ELF32 big-endian MIPS object: one section of the given bytes under the given labels.
 
-    objdiff measures data through symbols, so the bytes carry the name of the
-    address they link at, as the anonymous data of a unit's comparison copy does.
+    objdiff measures data through symbols, so the bytes carry the names of the
+    addresses they link at, as the anonymous data of a unit's comparison copy does.
     """
     names = b'\0' + name.encode() + b'\0.symtab\0.strtab\0.shstrtab\0'
     at = {text: names.index(b'\0' + text.encode() + b'\0') + 1
           for text in (name, '.symtab', '.strtab', '.shstrtab')}
-    strings = b'\0' + symbol.encode() + b'\0'
-    symbols = (bytes(16) + struct.pack('>IIIBBH', 0, 0, 0, 3, 0, 1)
-               + struct.pack('>IIIBBH', 1, 0, len(payload), 0x11, 0, 1))
+    strings, symbols = b'\0', bytes(16) + struct.pack('>IIIBBH', 0, 0, 0, 3, 0, 1)
+    for label, offset, size in labels:
+        symbols += struct.pack('>IIIBBH', len(strings), offset, size, 0x11, 0, 1)
+        strings += label.encode() + b'\0'
     body = bytearray(52)
     offsets = []
     for part in (payload, symbols, strings, names):
@@ -245,17 +257,31 @@ def address_name(address: int) -> str:
     return f'D_{address:08X}'
 
 
-def reference_symbol(target: bytes, section: str, address: int, size: int) -> None:
-    """Require the independent reference to hold the range as one unnamed-by-review symbol."""
+def reference_labels(target: bytes, section: str, address: int, size: int) -> list[tuple[str, int, int]]:
+    """The labels of the range in the independent reference: address names that cover it without a gap.
+
+    Usually that is one. Where code indexes the table behind the range with a
+    bias, the reference has a second label at `table - bias`. The caller has
+    then already proved that nothing refers to an address in the range, with
+    `code_references` counting such an operand for the table.
+    """
     try:
         index, header, _ = section_index(target, section)
-        held = [symbol for symbol in Object32(target).non_section_symbols if symbol[3] == index]
+        held = sorted((symbol[1], symbol[2], symbol[0])
+                      for symbol in Object32(target).non_section_symbols if symbol[3] == index)
     except Refused:
         raise
     except ValueError as error:
         raise Refused(f'unreadable reference object: {error}') from error
-    if header[5] != size or held != [(address_name(address), 0, size, index)]:
-        raise Refused('the reference does not hold the range as one address-named symbol')
+    end = 0
+    for offset, extent, name in held:
+        if offset != end or not extent or name != address_name(address + offset):
+            break
+        end += extent
+    else:
+        if held and header[5] == size == end:
+            return [(name, offset, extent) for offset, extent, name in held]
+    raise Refused('the reference does not hold the range as address-named symbols')
 
 
 def declared_addresses(text: str) -> dict[str, int]:
@@ -264,7 +290,13 @@ def declared_addresses(text: str) -> dict[str, int]:
 
 
 def code_references(assembly: str, names: dict[str, int]) -> set[int]:
-    """Addresses the `%lo` operands of a disassembly form, by number or declared name."""
+    """Addresses the `%lo` operands of a disassembly form, by number or declared name.
+
+    `NAME - 0x4` counts as a reference to NAME. The disassembly writes it only
+    where config/relocs records that the code indexes the table NAME with a
+    bias, as in `NAME[index - 1]`. The compiled function carries the same
+    relocation, or it would not match its reference.
+    """
     result = set()
     operands = LOW_REFERENCE.findall(assembly)
     if len(operands) != assembly.count('%lo('):
@@ -275,7 +307,7 @@ def code_references(assembly: str, names: dict[str, int]) -> set[int]:
             raise Refused(f'the address of {name} in the disassembly is unknown')
         base = int(numbered[1], 16) if numbered else names[name]
         delta = int(offset, 16) if offset else 0
-        result.add((base - delta if sign == '-' else base + delta) & 0xFFFFFFFF)
+        result.add(base if sign == '-' else (base + delta) & 0xFFFFFFFF)
     return result
 
 
@@ -614,16 +646,15 @@ def prepare(units: list[dict], config: list[dict], *, output: Path, root: Path) 
             unit['padding_refusal'] = f'no complete reference scan: {error}'
         return {'refused': str(error)}
 
-    def prove(item: tuple) -> tuple[bytes, dict] | Refused:
+    def prove(item: tuple) -> tuple[bytes, dict, list] | Refused:
         unit, before, limit, rom = item
         try:
             tail, proof = prove_tail(unit, before, limit, rom, output=output, root=root,
                                      directory=directory, steps=steps)
             prove_range(piece_start=before['start'], piece_size=before['size'], start=unit['start'],
                         end=unit['end'], limit=limit, tail=tail, rom=rom, referenced=referenced)
-            reference_symbol((output / unit['target_path']).read_bytes(), unit['section'],
-                             unit['start'], unit['size'])
-            return tail, proof
+            return tail, proof, reference_labels((output / unit['target_path']).read_bytes(), unit['section'],
+                                                 unit['start'], unit['size'])
         except Refused as reason:
             return reason
 
@@ -633,14 +664,11 @@ def prepare(units: list[dict], config: list[dict], *, output: Path, root: Path) 
         if isinstance(result, Refused):
             unit['padding_refusal'] = str(result)
             continue
-        tail, proof = result
-        if (before.get('source') or '').startswith(DATA_ONLY_DIRECTORY):
-            unit['padding_uncounted'] = {**proof, 'group': 'data_only_file'}
-            continue
+        tail, proof, labels = result
         if not before.get('source'):
             unit['padding_uncounted'] = {**proof, 'group': 'sdk_member'}
             continue
-        candidate = padding_object(unit['section'], tail, address_name(unit['start']))
+        candidate = padding_object(unit['section'], tail, labels)
         target = output / unit['key'] / 'base.o'
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(candidate)
@@ -663,13 +691,15 @@ def summary(units: list[dict], scanned: dict | None = None) -> dict:
         if unit.get('padding_refusal'):
             reason = re.sub(r'0x[0-9A-F]{8}|\b\d+\b', 'N', unit['padding_refusal'])
             refused.setdefault(reason, []).append(unit)
-    counted = [unit for unit in units if unit.get('padding_proof')]
+    proved = [unit for unit in units if unit.get('padding_proof')]
+    counted = [unit for unit in proved if category(unit['padding_proof']) == CATEGORY]
     return {**total(counted),
+            'after_data_only_files': total([unit for unit in proved if unit not in counted]),
             'by_section': {name: total([unit for unit in counted if unit['padding_proof']['section'] == name])
                            for name in sorted({unit['padding_proof']['section'] for unit in counted})},
             'uncounted': {group: total([unit for unit in units
                                         if (unit.get('padding_uncounted') or {}).get('group') == group])
-                          for group in ('data_only_file', 'sdk_member')},
+                          for group in ('sdk_member',)},
             'open_zero_ranges': {reason: total(selected) for reason, selected in sorted(refused.items())},
             'reference_scan': scanned or {}}
 
@@ -677,20 +707,21 @@ def summary(units: list[dict], scanned: dict | None = None) -> dict:
 def check_recorded(spec: dict, item: dict) -> None:
     """Refuse a candidate for an open range unless a padding proof stands behind it."""
     proof = spec.get('padding_proof')
-    labelled = CATEGORY in item.get('metadata', {}).get('progress_categories', [])
+    labels = [name for name in item.get('metadata', {}).get('progress_categories', [])
+              if name in (CATEGORY, DATA_FILE_CATEGORY)]
+    labelled = bool(labels)
     if not (item.get('base_path') or spec.get('base_path') or proof or labelled):
         return
     if spec.get('kind') != 'unassigned' or spec.get('overlay') != 'game' or not proof:
         raise ValueError('a candidate for an unowned range requires a padding proof')
     size = spec['end'] - spec['start']
     if (spec.get('candidate_origin') != 'object_padding' or not spec.get('base_path')
-            or item.get('base_path') != spec['base_path'] or not labelled
+            or item.get('base_path') != spec['base_path'] or labels != [category(proof)]
             or item.get('metadata', {}).get('complete') or spec.get('complete')
             or spec.get('report_data_bytes') != size or proof.get('bytes') != size
             or not 0 < size < ALIGNMENT
             or proof.get('piece_offset', 0) + proof.get('piece_size', 0) + size != proof.get('section_size')
-            or proof['section_size'] % ALIGNMENT or not proof.get('owner_source') or not proof.get('probe')
-            or proof['owner_source'].startswith(DATA_ONLY_DIRECTORY)):
+            or proof['section_size'] % ALIGNMENT or not proof.get('owner_source') or not proof.get('probe')):
         raise ValueError('object padding must be proved, labelled and cannot be fully linked')
 
 
@@ -712,12 +743,13 @@ def verify_recorded(spec: dict, item: dict, root: Path, output: Path, placed: di
             or hashlib.sha256(source.read_bytes()).hexdigest() != spec['source_inputs'][proof['owner_source']]):
         raise ValueError('object padding proof names a changed source')
     size = spec['end'] - spec['start']
+    labels = reference_labels((output / spec['target_path']).read_bytes(), spec['section'], spec['start'], size)
     candidate = (output / spec['base_path']).read_bytes()
     parsed = sections(candidate, 1)
     held = [(name, payload) for name, (header, payload) in parsed.items() if header[1] == 1 and header[2] & 2]
     if (hashlib.sha256(candidate).hexdigest() != spec.get('base_sha256')
             or held != [(spec['section'], bytes(size))]
-            or candidate != padding_object(spec['section'], bytes(size), address_name(spec['start']))):
+            or candidate != padding_object(spec['section'], bytes(size), labels)):
         raise ValueError('object padding candidate differs from its recorded proof')
     compiled = (root / proof['object']).read_bytes()
     probed = (root / proof['probe']).read_bytes()

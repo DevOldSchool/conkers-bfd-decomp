@@ -137,18 +137,6 @@ typedef struct Game64120InitState {
 void *func_10003C40(s32, s32, s32, s32);
 void func_100226F0(void *, s32);
 
-typedef struct Game64120OutputBlock {
-    u8 pad0[0x30];
-    f32 x;
-    f32 y;
-    f32 z;
-} Game64120OutputBlock;
-
-typedef struct Game64120Output {
-    u8 pad0[0x40];
-    Game64120OutputBlock block;
-} Game64120Output;
-
 typedef struct Game64120Link {
     u8 unk_00[0x2C];
     s32 unk_2C;
@@ -639,8 +627,8 @@ s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     if (record->jointMatrices == NULL) {
         return 0;
     }
-    first = (f32 *)((u8 *)record->jointMatrices + (arg1 << 6));
-    second = (f32 *)((u8 *)record->jointMatrices + (arg2 << 6));
+    first = record->jointMatrices[arg1][0];
+    second = record->jointMatrices[arg2][0];
     first[3] = second[3] = second[7] = second[11] = 0.0f;
     first[7] = first[11] = 0.0f;
     first[15] = second[15] = 1.0f;
@@ -1202,8 +1190,8 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
         up[1] = -1.0f;
         break;
     }
-    m0 = ((f32 (*)[4][4])record->jointMatrices)[arg0];
-    m1 = ((f32 (*)[4][4])record->jointMatrices)[arg1];
+    m0 = record->jointMatrices[arg0];
+    m1 = record->jointMatrices[arg1];
     m1[0][3] = m1[1][3] = m1[2][3] = 0.0f;
     m0[0][3] = m0[1][3] = m0[2][3] = 0.0f;
     m1[3][3] = 1.0f;
@@ -1593,25 +1581,12 @@ void func_15039ED0(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3,
         }
     }
 }
-typedef struct Game64120Motion {
-    f32 a[3];
-    f32 zero0;
-    f32 b[3];
-    f32 zero1;
-    f32 c[3];
-    f32 zero2;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 one;
-} Game64120Motion;
-
 s32 func_1503D774(s32 arg0, void *arg1);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 
 void func_1503A08C(struct127 *arg0) {
     f32 inv;
-    Game64120Motion *v;
+    f32 (*v)[4][4];
     f32 x;
     f32 y;
     f32 z;
@@ -1637,13 +1612,13 @@ void func_1503A08C(struct127 *arg0) {
             return;
         }
         // RULE-EXCEPTION: in-place update, v takes jointMatrices and then steps by block; one expression scores 365 (register-only from 0x1503A0CC sll $t6,$v0,2; 0x1503A0F8 lw $v0,0x1D4($s0) loads jointMatrices into $t4)
-        v = (Game64120Motion *)arg0->jointMatrices;
+        v = arg0->jointMatrices;
         v += D_800D1C90[arg0->id]->boxMatrix;
         len = D_800D1C90[arg0->id]->boxHalfWidth * arg0->y_scale;
         if (len) {
-            x = v->a[0];
-            y = v->a[1];
-            z = v->a[2];
+            x = (*v)[0][0];
+            y = (*v)[0][1];
+            z = (*v)[0][2];
             // RULE-EXCEPTION: in-place update, m holds the squared length and the reference tests it before the square root (0x1503A17C c.eq.s $ft2,$ft5; 0x1503A18C sqrt.s $fv1,$ft5); sqrtf of the sum directly scores 2635
             m = x * x + y * y + z * z;
             if (m) {
@@ -1662,9 +1637,9 @@ void func_1503A08C(struct127 *arg0) {
         k = D_800D1C90[arg0->id]->boxHeight * arg0->y_scale;
         if (k) {
             // RULE-EXCEPTION: reuse, x/y/z hold each axis vector in turn; separate components for this vector grow the frame to 0x80 (addiu sp,sp,-0x70 at 0x1503A08C) and score 1235
-            x = v->b[0];
-            y = v->b[1];
-            z = v->b[2];
+            x = (*v)[1][0];
+            y = (*v)[1][1];
+            z = (*v)[1][2];
             m = sqrtf(x * x + y * y + z * z);
             if (m) {
                 m = k / m;
@@ -1676,9 +1651,9 @@ void func_1503A08C(struct127 *arg0) {
             bx = by = bz = 0.0f;
         }
         // RULE-EXCEPTION: reuse and in-place update, x/y/z hold the third vector and then the scaled offset added below; separate components score 1578 and separate offset locals 9059, both with frame 0x80
-        x = v->c[0];
-        y = v->c[1];
-        z = v->c[2];
+        x = (*v)[2][0];
+        y = (*v)[2][1];
+        z = (*v)[2][2];
         // RULE-EXCEPTION: reuse, k holds the radius length after the height length; a separate local grows the frame to 0x78 (addiu sp,sp,-0x70 at 0x1503A08C) and scores 261, holding it in len scores 1350 and in inv 1500
         k = D_800D1C90[arg0->id]->boxFront * arg0->y_scale;
         if (k) {
@@ -1703,10 +1678,10 @@ void func_1503A08C(struct127 *arg0) {
             arg0->unk_1B8[2] = z * m;
             x = y = z = 0.0f;
         }
-        arg0->unk_1A4 = v->x + x;
-        arg0->unk1A6 = v->y + y;
-        arg0->unk_1A8 = v->z + z;
-        arg0->unk_1AA = v->y + by;
+        arg0->unk_1A4 = (*v)[3][0] + x;
+        arg0->unk1A6 = (*v)[3][1] + y;
+        arg0->unk_1A8 = (*v)[3][2] + z;
+        arg0->unk_1AA = (*v)[3][1] + by;
         arg0->unk_1AC = arg0->unk_1A4 + ax + bx;
         arg0->unk_1AE = arg0->unk1A6 + ay + by;
         arg0->unk_1B0 = arg0->unk_1A8 + az + bz;
@@ -1731,14 +1706,14 @@ void func_1503A08C(struct127 *arg0) {
 }
 
 void func_1503A60C(void) {
-    Game64120OutputBlock *temp_v0;
+    f32 (*temp_v0)[4];
     struct127 *temp_v1;
 
-    temp_v0 = &((Game64120Output *)D_800CC2D0[D_800C3E78].jointMatrices)->block;
+    temp_v0 = D_800CC2D0[D_800C3E78].jointMatrices[1];
     temp_v1 = &D_800CC2D0[D_800C3E78];
-    temp_v0->x = temp_v1->unk_174;
-    temp_v0->y = D_800CC2D0[D_800C3E78].y_position;
-    temp_v0->z = D_800CC2D0[D_800C3E78].unk_178;
+    temp_v0[3][0] = temp_v1->unk_174;
+    temp_v0[3][1] = D_800CC2D0[D_800C3E78].y_position;
+    temp_v0[3][2] = D_800CC2D0[D_800C3E78].unk_178;
 }
 
 void func_150A7BC0(void *);
@@ -1751,7 +1726,7 @@ void func_1503A678(void) {
     f32 inverse;
     f32 scale[3];
     struct127 *record;
-    Game64120Motion *motion;
+    f32 (*motion)[4][4];
     u8 transform[0x40];
     u8 transformed[0x40];
     f32 original[3];
@@ -1774,21 +1749,21 @@ void func_1503A678(void) {
         scale[1] = 1.0f;
         scale[2] = inverse;
     }
-    motion = ((Game64120Motion *)D_800CC2D0[D_800C3E78].jointMatrices) + D_80084404[D_800C3FFA];
-    motion->one = 1.0f;
-    motion->zero0 = 0.0f;
-    motion->zero1 = 0.0f;
-    motion->zero2 = 0.0f;
-    original[0] = motion->x;
-    original[1] = motion->y;
-    original[2] = motion->z;
+    motion = D_800CC2D0[D_800C3E78].jointMatrices + D_80084404[D_800C3FFA];
+    (*motion)[3][3] = 1.0f;
+    (*motion)[0][3] = 0.0f;
+    (*motion)[1][3] = 0.0f;
+    (*motion)[2][3] = 0.0f;
+    original[0] = (*motion)[3][0];
+    original[1] = (*motion)[3][1];
+    original[2] = (*motion)[3][2];
     func_150A7BC0(transform);
     func_150A7CB0(transform, scale[0], scale[1], scale[2]);
     func_150A7A48(motion, transform, transformed);
     func_10023A10(transformed, motion, 0x40);
-    motion->x = original[0];
-    motion->y = original[1];
-    motion->z = original[2];
+    (*motion)[3][0] = original[0];
+    (*motion)[3][1] = original[1];
+    (*motion)[3][2] = original[2];
     D_800C3FFA++;
 }
 
@@ -1822,7 +1797,7 @@ void func_1503A830(struct127 *record) {
     s32 joint;
     s32 mode;
     s32 findTarget;
-    Game64120Motion *motion;
+    f32 (*motion)[4][4];
     f32 diff[3];
     f32 yaw[2];
     f32 pitch[2];
@@ -1904,11 +1879,11 @@ void func_1503A830(struct127 *record) {
     if (findTarget) {
         func_150379DC(D_800C3FE8, joint, joint, record - D_800CC2D0, 90.0f, mode, 0);
     }
-    motion = (Game64120Motion *)D_800CC2D0[record - D_800CC2D0].jointMatrices + joint;
-    motion->one = 1.0f;
-    motion->zero2 = 0.0f;
-    motion->zero1 = 0.0f;
-    motion->zero0 = 0.0f;
+    motion = D_800CC2D0[record - D_800CC2D0].jointMatrices + joint;
+    (*motion)[3][3] = 1.0f;
+    (*motion)[2][3] = 0.0f;
+    (*motion)[1][3] = 0.0f;
+    (*motion)[0][3] = 0.0f;
     yaw[0] = pitch[0] = 0.0f;
     if (!record->unk282) {
         record->unk278 = 0;
@@ -1986,13 +1961,13 @@ void func_1503A830(struct127 *record) {
         } else if (record->tileMotion == 3) {
             // Always true for the u16 unk278; the ROM still compares it with -1 (0x1503AD80, beql at 0x1503AD84).
             if (record->unk278 != -1) {
-                Game64120Motion *target = (Game64120Motion *)record->jointMatrices;
+                f32 (*target)[4][4] = record->jointMatrices;
 
                 if (target != NULL) {
                     target += record->unk278;
-                    D_800C3FE8[0] = target->x;
-                    D_800C3FE8[1] = target->y;
-                    D_800C3FE8[2] = target->z;
+                    D_800C3FE8[0] = (*target)[3][0];
+                    D_800C3FE8[1] = (*target)[3][1];
+                    D_800C3FE8[2] = (*target)[3][2];
                 }
             }
         } else if (record->tileMotion == 4) {
@@ -2064,12 +2039,12 @@ void func_1503A830(struct127 *record) {
                     yaw[0] = D_800C3FE0;
                     pitch[0] = D_800C3FE4;
                 } else {
-                    diff[0] = D_800C3FE8[0] - motion->x;
-                    diff[1] = D_800C3FE8[1] - motion->y;
-                    diff[2] = D_800C3FE8[2] - motion->z;
-                    localX = diff[0] * motion->a[0] + diff[1] * motion->a[1] + diff[2] * motion->a[2];
-                    localY = diff[0] * motion->b[0] + diff[1] * motion->b[1] + diff[2] * motion->b[2];
-                    localZ = diff[0] * motion->c[0] + diff[1] * motion->c[1] + diff[2] * motion->c[2];
+                    diff[0] = D_800C3FE8[0] - (*motion)[3][0];
+                    diff[1] = D_800C3FE8[1] - (*motion)[3][1];
+                    diff[2] = D_800C3FE8[2] - (*motion)[3][2];
+                    localX = diff[0] * (*motion)[0][0] + diff[1] * (*motion)[0][1] + diff[2] * (*motion)[0][2];
+                    localY = diff[0] * (*motion)[1][0] + diff[1] * (*motion)[1][1] + diff[2] * (*motion)[1][2];
+                    localZ = diff[0] * (*motion)[2][0] + diff[1] * (*motion)[2][1] + diff[2] * (*motion)[2][2];
                     yaw[0] = func_150484A0(localX, localZ);
                     pitch[0] = func_150484A0(localY, sqrtf(localX * localX + localZ * localZ));
                     yaw[0] *= 57.295776f;

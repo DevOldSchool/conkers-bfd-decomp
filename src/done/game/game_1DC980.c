@@ -54,14 +54,14 @@ void func_151AF4D0(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
     f32 sp44[3];
     f32 sp38[3];
     s32 temp_a2;
-    u8 *temp_v1;
+    f32 (*temp_v1)[4][4];
     const JointLine *line;
 
     if (arg0 != 0) {
-        temp_v1 = (u8 *)arg0->jointMatrices;
-        if ((temp_v1 != 0) && ((arg0->hiddenViews & 0xF) != 0xF)) {
+        temp_v1 = arg0->jointMatrices;
+        if ((temp_v1 != NULL) && ((arg0->hiddenViews & 0xF) != 0xF)) {
             line = &D_800A9DF0[arg1];
-            temp_a2 = (s32)((u8 (*)[0x40])temp_v1)[line->joint];
+            temp_a2 = (s32)temp_v1[line->joint];
             func_15143134((f32 *)line->start, sp44, temp_a2);
             func_15143134((f32 *)line->end, sp38, temp_a2);
             func_15135DD0(sp44, sp38,

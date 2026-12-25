@@ -127,7 +127,7 @@ s32 func_1519EF90(u8 *arg0, u8 arg1, u8 *arg2) {
 
     data = (f32 *)&((Game1CC440Node *)((Game1CC440Config *)arg0)->owner)->data58;
     state = ((Game1CC440Node *)((Game1CC440Config *)arg0)->owner)->field18;
-    if ((s32)state->jointMatrices == 0) {
+    if (state->jointMatrices == NULL) {
         return 0;
     }
     dx = state->x_position - ((Game1CC440Config *)arg0)->field20;

@@ -1394,6 +1394,7 @@ void func_1512623C(struct127 *arg0, struct126 *arg1, s32 arg2, f32 *arg3, f32 *a
             result = 1;
         }
         if (result == 0) {
+            // RULE-EXCEPTION: byte offset, the reference loads the field into $a2 and adds to it there (0x151262D0 lw $a2,0x1D4($s0); 0x151262EC addu $a2,$a2,$t1); &jointMatrices[mode] in one step loads it into $t0
             arg2 = (s32)arg0->jointMatrices;
             arg2 += mode << 6;
             func_15143134(&input.x, &output.x, (saved_result = result, arg2));
