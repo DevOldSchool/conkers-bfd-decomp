@@ -2470,6 +2470,16 @@ typedef struct SightPanelSpawn {
 
 extern SightPanelColors D_8008FC28;
 
+/*
+ * The names are the original ones. The ECTS build of func_151CCF08 (0x151B82D0) asks its tuning menu for
+ * each value and gives it the text "#define WIDTH %f\n" and so on, with this file's name; the retail
+ * values stand in the same places.
+ */
+#define WIDTH 286.0f
+#define HEIGHT 32.0f
+#define TOP_POSITION -90.0f
+#define BOTTOM_POSITION 92.0f
+
 void func_151CCF08(struct108 *arg0, u8 arg1, s8 arg2, u8 arg3) {
     SightPanelSpawn spawn;
     ScreenEffect *object;
@@ -2517,14 +2527,14 @@ void func_151CCF08(struct108 *arg0, u8 arg1, s8 arg2, u8 arg3) {
     spawn.field4C = 1.0f;
     spawn.field50 = 0.0f;
     spawn.field54 = 0.0f;
-    spawn.width = 35.75f;
-    spawn.height = 16.0f;
+    spawn.width = WIDTH * 0.25f * 0.5f;
+    spawn.height = HEIGHT * 0.5f;
     for (side = 0; side < 2; side++) {
         colors = D_8008FC28;
         if (side) {
-            spawn.y = 92.0f;
+            spawn.y = BOTTOM_POSITION;
         } else {
-            spawn.y = -90.0f;
+            spawn.y = TOP_POSITION;
         }
         spawn.flags |= side ? 4 : 0;
         if (side) {
@@ -2533,7 +2543,7 @@ void func_151CCF08(struct108 *arg0, u8 arg1, s8 arg2, u8 arg3) {
             payload.side = 4;
         }
         for (slot = 0; slot < 4; slot++) {
-            spawn.x = slot * 71.5f + 35.75f - 143.0f;
+            spawn.x = slot * (WIDTH * 0.25f) + WIDTH * 0.25f * 0.5f - WIDTH * 0.5f;
             spawn.type = colors.values[slot];
             object = func_1515548C(&spawn, 0xB, 0, 0, 0x58, arg3, 1);
             if (object != NULL) {
