@@ -12,7 +12,7 @@ void __osSiRelAccess(void);
 s32 __osSiRawStartDma(s32, void *);
 s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
 s32 __osEepStatus(OSMesgQueue *, OSContStatus *);
-void func_151DD65C(u8, const u8 *);
+void __osPackEepWriteData(u8, const u8 *);
 
 s32 func_151DD4E0(OSMesgQueue *arg0, u8 arg1, u8 *arg2) {
     typedef struct { u8 bytes[12]; } Packet12;
@@ -23,7 +23,7 @@ s32 func_151DD4E0(OSMesgQueue *arg0, u8 arg1, u8 *arg2) {
     Packet12 packet;
     Status sdata;
 
-    ptr = D_800E0A30;
+    ptr = __osEepPifRam;
     __osSiGetAccess();
     ret = __osEepStatus(arg0, (OSContStatus *)&sdata);
     if (ret == 0) {
@@ -50,10 +50,10 @@ s32 func_151DD4E0(OSMesgQueue *arg0, u8 arg1, u8 *arg2) {
     while (sdata.status & 0x80) {
         __osEepStatus(arg0, (OSContStatus *)&sdata);
     }
-    func_151DD65C(arg1, arg2);
-    __osSiRawStartDma(1, D_800E0A30);
+    __osPackEepWriteData(arg1, arg2);
+    __osSiRawStartDma(1, __osEepPifRam);
     func_10023440(arg0, NULL, 1);
-    __osSiRawStartDma(0, D_800E0A30);
+    __osSiRawStartDma(0, __osEepPifRam);
     __osContLastCmd = 5;
     func_10023440(arg0, NULL, 1);
     ptr += 4;
@@ -63,7 +63,7 @@ s32 func_151DD4E0(OSMesgQueue *arg0, u8 arg1, u8 *arg2) {
     return ret;
 }
 
-void func_151DD65C(u8 arg0, const u8 *arg1) {
+void __osPackEepWriteData(u8 arg0, const u8 *arg1) {
     typedef struct {
         u8 txsize;
         u8 rxsize;
@@ -71,11 +71,11 @@ void func_151DD65C(u8 arg0, const u8 *arg1) {
         u8 address;
         u8 data[8];
     } EepromPacket;
-    u8 *dst = D_800E0A30;
+    u8 *dst = __osEepPifRam;
     EepromPacket packet;
     s32 i;
 
-    *(s32 *)(D_800E0A30 + 0x3C) = 1;
+    *(s32 *)(__osEepPifRam + 0x3C) = 1;
     packet.txsize = 0xA;
     packet.rxsize = 1;
     packet.command = 5;
@@ -109,10 +109,10 @@ s32 __osEepStatus(OSMesgQueue *arg0, OSContStatus *arg1) {
     Game20A990Request request;
 
     for (i = 0; i < 16; i++) {
-        ((u32 *)D_800E0A30)[i] = 0;
+        ((u32 *)__osEepPifRam)[i] = 0;
     }
-    *(u32 *)(D_800E0A30 + 0x3C) = 1;
-    ptr = D_800E0A30;
+    *(u32 *)(__osEepPifRam + 0x3C) = 1;
+    ptr = __osEepPifRam;
     for (i = 0; i < 4; i++) {
         *ptr++ = 0;
     }
@@ -127,18 +127,18 @@ s32 __osEepStatus(OSMesgQueue *arg0, OSContStatus *arg1) {
     *(Game20A990Request *)ptr = request;
     ptr += sizeof(request);
     *ptr = 0xFE;
-    result = __osSiRawStartDma(1, D_800E0A30);
+    result = __osSiRawStartDma(1, __osEepPifRam);
     func_10023440(arg0, NULL, 1);
     __osContLastCmd = 0xFE;
     if (result != 0) {
         return result;
     }
-    result = __osSiRawStartDma(0, D_800E0A30);
+    result = __osSiRawStartDma(0, __osEepPifRam);
     func_10023440(arg0, NULL, 1);
     if (result != 0) {
         return result;
     }
-    ptr = D_800E0A30;
+    ptr = __osEepPifRam;
     for (i = 0; i < 4; i++) {
         *ptr++ = 0;
     }

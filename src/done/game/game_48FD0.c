@@ -10,7 +10,7 @@
  */
 
 u64 __ll_mul(u64, u64);
-u64 func_10026868(u64, u64);
+u64 __ull_div(u64, u64);
 s32 osSetTimer(void *, u64, u64, void *, void *);
 void func_1501C0F0(u8, f32, f32);
 
@@ -19,7 +19,7 @@ void func_1501BB20(void) {
 
     if (D_80084064 != 0) {
         temp_ret = __ll_mul(25ULL, osClockRate);
-        temp_ret = func_10026868(temp_ret, 1000000ULL);
+        temp_ret = __ull_div(temp_ret, 1000000ULL);
         osSetTimer(D_800BE6E0, temp_ret, 0ULL, &D_8003B218, (void *)6);
         D_80084064 = 0;
     }

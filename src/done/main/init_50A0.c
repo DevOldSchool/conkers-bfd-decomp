@@ -95,7 +95,7 @@ void func_800052A0(void *argument) {
         osRecvMesg(&D_8003B9D0, &message, 1);
     }
     D_8002AC5C = 1;
-    osStopThread(&D_80035910);
+    osStopThread(&piThread);
     osStopThread(&D_80031AE0);
     func_800093CC();
     resetTime = osGetTime();

@@ -9,10 +9,10 @@
 void bcopy(const void *, void *, s32);
 u32 osVirtualToPhysical(void *);
 
-OSTask *func_80003220(OSTask *arg0) {
-    /* D_80036B70 to D_80036B98 are linked aliases of the pointer members of D_80036B60. */
+OSTask *_VirtualToPhysicalTask(OSTask *arg0) {
+    /* D_80036B70 to D_80036B98 are linked aliases of the pointer members of tmp_task. */
 
-    bcopy(arg0, &D_80036B60, sizeof(OSTask));
+    bcopy(arg0, &tmp_task, sizeof(OSTask));
     if (D_80036B70 != 0) {
         D_80036B70 = (u64 *)osVirtualToPhysical(D_80036B70);
     }
@@ -34,19 +34,19 @@ OSTask *func_80003220(OSTask *arg0) {
     if (D_80036B98 != 0) {
         D_80036B98 = (u64 *)osVirtualToPhysical(D_80036B98);
     }
-    return &D_80036B60;
+    return &tmp_task;
 }
-OSTask *func_80003220(OSTask *);
+OSTask *_VirtualToPhysicalTask(OSTask *);
 void osWritebackDCache(void *, s32);
 void __osSpSetStatus(u32);
 s32 __osSpSetPc(u32);
 s32 __osSpRawStartDma(s32, u32, void *, u32);
 s32 __osSpDeviceBusy(void);
 
-void func_80003330(OSTask *arg0) {
+void osSpTaskLoad(OSTask *arg0) {
     OSTask *task;
 
-    task = func_80003220(arg0);
+    task = _VirtualToPhysicalTask(arg0);
     if (task->t.flags & 1) {
         task->t.ucode_data = task->t.yield_data_ptr;
         task->t.ucode_data_size = task->t.yield_data_size;
@@ -69,7 +69,7 @@ void func_80003330(OSTask *arg0) {
 void __osSpSetStatus(u32);
 s32 __osSpDeviceBusy(void);
 
-void func_8000349C(OSTask *arg0) {
+void osSpTaskStartGo(OSTask *arg0) {
     while (__osSpDeviceBusy() != 0) {
     }
     __osSpSetStatus(0x125);

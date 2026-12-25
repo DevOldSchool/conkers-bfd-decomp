@@ -8,7 +8,7 @@
 s32 __osAiDeviceBusy(void);
 u32 osVirtualToPhysical(void *);
 
-s32 func_80002DB0(void *arg0, u32 arg1) {
+s32 osAiSetNextBuffer(void *arg0, u32 arg1) {
     static u8 D_8002AB40 = 0;
     u8 *buffer;
 

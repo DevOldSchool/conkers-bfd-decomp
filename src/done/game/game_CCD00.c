@@ -14,7 +14,7 @@ void func_151E4DC4(void);
 void func_151E53E8(s32);
 void func_151E8214(void);
 void func_100226F0(void *, s32);
-s32 func_10024770(void);
+s32 osGetCount(void);
 EventScript *func_1509B5AC(s32, s32);
 void func_150AE280(void);
 
@@ -116,12 +116,12 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         return 0;
     case 12:
         if (arg2[2] < 0) {
-            value = func_10024770();
+            value = osGetCount();
             D_800D3000 = value;
             D_800D3004 = value;
         } else {
-            func_10024770();
-            D_800D3000 = func_10024770();
+            osGetCount();
+            D_800D3000 = osGetCount();
             return 0;
         }
         break;

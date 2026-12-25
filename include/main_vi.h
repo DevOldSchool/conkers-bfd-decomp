@@ -13,7 +13,7 @@
 
 /* 0x230 bytes in the ROM: the context saves f0 to f31 as 32 doubles (sdc1 at 0x800073E8). The SDK's
  * OSThread is 0x1B0 bytes and matches only up to context.fp0: do not use its sizeof or fp2 to fp30. */
-extern OSThread D_80036BA0;
+extern OSThread viThread;
 extern u64 __osCurrentTime;
 extern u32 __osBaseCounter;
 extern u32 __osViIntrCount;

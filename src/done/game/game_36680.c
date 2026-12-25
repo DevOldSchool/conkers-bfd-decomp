@@ -529,7 +529,7 @@ void func_1500A94C(PointLight *arg0, s32 arg1) {
         }
     }
 }
-s32 func_10024770(void);
+s32 osGetCount(void);
 
 void func_1500A990(s32 arg0) {
     f32 parameters[12];
@@ -543,13 +543,13 @@ void func_1500A990(s32 arg0) {
     parameters[3] = 34.0f;
     parameters[4] = 30.0f;
     parameters[5] = 50.0f;
-    seed = func_10024770();
+    seed = osGetCount();
     fraction = (f32)((func_150ADA20() * seed) & 0xFFFFU) * 1.5259022e-05f;
     parameters[6] = (fraction + fraction) * 3.1415927f;
-    seed = func_10024770();
+    seed = osGetCount();
     fraction = (f32)((func_150ADA20() * seed) & 0xFFFFU) * 1.5259022e-05f;
     parameters[7] = (fraction + fraction) * 3.1415927f;
-    seed = func_10024770();
+    seed = osGetCount();
     fraction = (f32)((func_150ADA20() * seed) & 0xFFFFU) * 1.5259022e-05f;
     parameters[8] = (fraction + fraction) * 3.1415927f;
     parameters[9] = -0.13700001f;

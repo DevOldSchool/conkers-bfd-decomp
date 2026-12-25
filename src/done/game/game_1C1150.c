@@ -17,7 +17,7 @@ void func_1504715C(void *, void *);
 void func_151C329C(f32 *, u8, s32);
 void func_151DC260(f32 *, void *, u8, u8, s32);
 void func_151DC484(f32 *, void *, u8, u8, s32);
-u32 func_10024770(void);
+u32 osGetCount(void);
 void func_150A11C4(void *);
 s32 func_150A1DA0(struct127 *, struct178 *, s32);
 
@@ -44,8 +44,8 @@ void func_15193CA0(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 arg3) {
         }
         if (sum != 0xA3C35D52) {
             // RULE-EXCEPTION: reuse, p holds the checksum cursor then the tamper target; the reference keeps both in $v1 and spills the target to p's home (0x15193D48 sw $v1,0x38($sp)); a separate dst local scores 144, reusing end or sum instead scores 86 / 58
-            p = (u32)D_80043B40[(func_10024770() & 0xFF) * 4];
-            *(s32 *)p = func_10024770() & 0x3FFFF7;
+            p = (u32)D_80043B40[(osGetCount() & 0xFF) * 4];
+            *(s32 *)p = osGetCount() & 0x3FFFF7;
         }
     }
     // RULE-EXCEPTION: redundant tests, the reference compares 0x6, 0x5 and 0x25 twice (0x15193D74/0x15193D7C, 0x15193FB4/0x15193FBC, 0x1519421C/0x15194224 beq $v1,$v0); dropping the repeats scores 710 / 685 / 615

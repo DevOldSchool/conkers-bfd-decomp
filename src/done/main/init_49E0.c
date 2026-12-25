@@ -33,8 +33,8 @@ void func_80005020(void);
 
 void func_80004DB0(void);
 void func_80004FE0(void);
-void func_80003330(OSTask *);
-void func_8000349C(OSTask *);
+void osSpTaskLoad(OSTask *);
+void osSpTaskStartGo(OSTask *);
 u32 osAiGetStatus(void);
 s32 osSetTimer(void *, u64, u64, OSMesgQueue *, void *);
 u32 osSpTaskYielded(OSTask *);
@@ -90,14 +90,14 @@ void func_800049E0(void *arg0) {
         case 2:
             if (D_8003A582 == 3) {
                 if (osSpTaskYielded(&D_8002AC50->task) == 1) {
-                    func_80003330(&D_8002AC54->task);
-                    func_8000349C(&D_8002AC54->task);
+                    osSpTaskLoad(&D_8002AC54->task);
+                    osSpTaskStartGo(&D_8002AC54->task);
                     D_8003A581 = 1;
                     D_8003A582 = 4;
                 } else {
                     D_8003A582 = 1;
-                    func_80003330(&D_8002AC54->task);
-                    func_8000349C(&D_8002AC54->task);
+                    osSpTaskLoad(&D_8002AC54->task);
+                    osSpTaskStartGo(&D_8002AC54->task);
                     D_8003A581 = 1;
                     D_8003A583 = 0;
                 }
@@ -105,8 +105,8 @@ void func_800049E0(void *arg0) {
                 osSendMesg(D_8002AC54->completionQueue, D_8002AC54->completionMessage, 1);
                 D_8003A581 = 0;
                 if (D_8003A582 == 4) {
-                    func_80003330(&D_8002AC50->task);
-                    func_8000349C(&D_8002AC50->task);
+                    osSpTaskLoad(&D_8002AC50->task);
+                    osSpTaskStartGo(&D_8002AC50->task);
                     D_8003A580 = 1;
                     D_8003A582 = 1;
                 }
@@ -129,8 +129,8 @@ void func_800049E0(void *arg0) {
                 osSpTaskYield();
                 D_8003A582 = 3;
             } else {
-                func_80003330(&D_8002AC54->task);
-                func_8000349C(&D_8002AC54->task);
+                osSpTaskLoad(&D_8002AC54->task);
+                osSpTaskStartGo(&D_8002AC54->task);
                 D_8003A581 = 1;
             }
             break;
@@ -170,13 +170,13 @@ void func_80004DB0(void) {
         func_80004FE0();
     }
 }
-void func_80003330(OSTask *);
-void func_8000349C(OSTask *);
+void osSpTaskLoad(OSTask *);
+void osSpTaskStartGo(OSTask *);
 
 void func_80004F00(void) {
     if (D_8002AC5C == 0) {
-        func_80003330(&D_8002AC50->task);
-        func_8000349C(&D_8002AC50->task);
+        osSpTaskLoad(&D_8002AC50->task);
+        osSpTaskStartGo(&D_8002AC50->task);
         D_8003A580 = 0;
         D_8002AC58 = D_8002AC50;
         D_8003A583 = 1;

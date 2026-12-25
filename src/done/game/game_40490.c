@@ -839,7 +839,7 @@ s32 func_1501474C(struct178 *arg) {
     }
     return 1;
 }
-u32 func_10024770(void);
+u32 osGetCount(void);
 
 typedef struct Game4049014B60Packet {
     f32 position[3];
@@ -863,9 +863,9 @@ s32 func_15014B60(struct178 *arg0) {
     packet.position[0] = arg0->x;
     packet.position[1] = arg0->y;
     packet.position[2] = arg0->z;
-    packet.angle[0] = (f32)((func_10024770() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
-    packet.angle[1] = (f32)((func_10024770() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
-    packet.angle[2] = (f32)((func_10024770() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
+    packet.angle[0] = (f32)((osGetCount() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
+    packet.angle[1] = (f32)((osGetCount() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
+    packet.angle[2] = (f32)((osGetCount() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
     packet.scale[0] = (f32)(arg0->unk_18.w & 0xFFFF) * 0.15258789f * 0.001f;
     packet.scale[1] = (f32)((arg0->unk_18.w >> 16) & 0xFFFF) * 0.15258789f * 0.001f;
     packet.scale[2] = (f32)(arg0->unk_1C.w & 0xFFFF) * 0.15258789f * 0.001f;

@@ -43941,7 +43941,7 @@
           },
           "size_bytes": 180,
           "state": "matched",
-          "symbol": "func_151DD65C",
+          "symbol": "__osPackEepWriteData",
           "vram": "0x151DD65C"
         }
       },
@@ -94623,7 +94623,7 @@
           },
           "size_bytes": 160,
           "state": "matched",
-          "symbol": "func_80002DB0",
+          "symbol": "osAiSetNextBuffer",
           "vram": "0x80002DB0"
         }
       },
@@ -94641,7 +94641,7 @@
           },
           "size_bytes": 592,
           "state": "matched",
-          "symbol": "func_80002E50",
+          "symbol": "__osDevMgrMain",
           "vram": "0x80002E50"
         }
       },
@@ -94677,7 +94677,7 @@
           },
           "size_bytes": 272,
           "state": "matched",
-          "symbol": "func_80003220",
+          "symbol": "_VirtualToPhysicalTask",
           "vram": "0x80003220"
         }
       },
@@ -94695,7 +94695,7 @@
           },
           "size_bytes": 364,
           "state": "matched",
-          "symbol": "func_80003330",
+          "symbol": "osSpTaskLoad",
           "vram": "0x80003330"
         }
       },
@@ -94713,7 +94713,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_8000349C",
+          "symbol": "osSpTaskStartGo",
           "vram": "0x8000349C"
         }
       },
@@ -94731,7 +94731,7 @@
           },
           "size_bytes": 376,
           "state": "matched",
-          "symbol": "func_800034E0",
+          "symbol": "osCreateViManager",
           "vram": "0x800034E0"
         }
       },
@@ -94749,7 +94749,7 @@
           },
           "size_bytes": 408,
           "state": "matched",
-          "symbol": "func_80003658",
+          "symbol": "viMgrMain",
           "vram": "0x80003658"
         }
       },

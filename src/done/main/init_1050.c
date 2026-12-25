@@ -47,7 +47,7 @@ u16 *D_8002AAE8[2] = { 0, 0 };
 
 void queue_message(OSThread *, s32, void *, s32, void *, s32);
 void configure_task(s32, s32);
-void func_800034E0(s32);
+void osCreateViManager(s32);
 void func_80003920(void);
 void func_80003930(void);
 void func_80003BD0(void);
@@ -127,7 +127,7 @@ void func_80001194(s32 arg0) {
     framebufferSize = 0x1ECC0;
     D_8002AAE8[0] = (u16 *)func_80003C6C(framebufferSize, 0xFF, 3, 1, 0);
     D_8002AAE8[1] = (u16 *)func_80003C6C(framebufferSize, 0xFF, 3, 1, 0);
-    func_800034E0(0xFE);
+    osCreateViManager(0xFE);
     offset = (s32)&D_42450;
     func_80004514(offset, D_80082B20, 0x10U, 1);
     /* The game .data address holds the ROM offset table until func_80006240 unpacks the section there. */

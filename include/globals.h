@@ -47,8 +47,8 @@ extern u8 D_8002D8B0[0x4000];
 /* The three threads are 0x230 bytes each in the ROM: the context saves f0 to f31 as 32 doubles (sdc1 at 0x800073E8). The SDK's
  * OSThread is 0x1B0 bytes and matches only up to context.fp0: do not use its sizeof or fp2 to fp30. */
 extern OSThread D_800318B0;
-extern OSMesgQueue D_80036B40;
-extern OSTask D_80036B60;
+extern OSMesgQueue piEventQueue;
+extern OSTask tmp_task;
 extern OSMesgQueue D_800388B0;
 extern OSMesgQueue D_800388C8;
 extern OSIoMesg D_800388E0;
@@ -943,7 +943,7 @@ extern u8 D_80032B30;
 extern u8 D_80033330;
 extern s32 D_800354F8;
 extern s32 D_800354FC;
-extern void *D_80036B58[1];
+extern void *piEventBuf[1];
 extern u64 *D_80036B70;
 extern u64 *D_80036B78;
 extern u64 *D_80036B80;
@@ -3064,7 +3064,7 @@ extern u8 D_800E0A10;
 extern u8 D_800E0A24;
 extern s32 D_800E0A28;
 extern s32 D_800E0A2C;
-extern u8 D_800E0A30[];
+extern u8 __osEepPifRam[];
 extern u8 D_800E0A31[];
 extern u8 *D_800E0A70;
 extern s32 D_800E0A74;

@@ -168,6 +168,6 @@ void func_8000480C(u32 source, void *destination, u32 size) {
     }
     D_8003A572 = 0;
     if (D_8003A575 != 0) {
-        osStartThread(&D_80035910);
+        osStartThread(&piThread);
     }
 }

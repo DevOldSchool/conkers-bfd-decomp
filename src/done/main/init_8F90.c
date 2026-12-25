@@ -259,7 +259,7 @@ void func_80009400(s32 arg0) {
     }
 }
 u32 osVirtualToPhysical(void *);
-s32 func_80002DB0(void *, u32);
+s32 osAiSetNextBuffer(void *, u32);
 void func_800099BC(void);
 void func_8000A03C(void);
 Acmd *func_80019498(Acmd *, s32 *, s16 *, s32);
@@ -278,7 +278,7 @@ s32 func_800095A0(AudioTaskRecord *info, AudioTaskRecord *lastInfo) {
     func_8000A03C();
     samplesLeft = *(volatile u32 *)0xA4500004 >> 2;
     if (lastInfo != NULL) {
-        func_80002DB0(lastInfo->adjustedBuffer, lastInfo->samples << 2);
+        osAiSetNextBuffer(lastInfo->adjustedBuffer, lastInfo->samples << 2);
     }
     if (samplesLeft >= 0xF9 && D_80040F84 == 0) {
         info->samples = D_80040F88;

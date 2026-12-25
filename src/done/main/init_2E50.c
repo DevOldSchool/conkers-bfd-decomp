@@ -9,7 +9,7 @@
 
 void osStopThread(OSThread *);
 
-void func_80002E50(void *argument) {
+void __osDevMgrMain(void *argument) {
     OSIoMesg *message;
     void *event;
     void *dummy;
@@ -24,7 +24,7 @@ void func_80002E50(void *argument) {
         case 0xB:
             if (D_8003A572 != 0) {
                 D_8003A575 = 1;
-                osStopThread(&D_80035910);
+                osStopThread(&piThread);
                 D_8003A575 = 0;
             }
             D_8003A573 = 1;

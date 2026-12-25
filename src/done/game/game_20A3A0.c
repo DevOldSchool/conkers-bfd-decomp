@@ -7,7 +7,7 @@
  */
 
 u64 __ll_mul(u64, u64);
-u64 func_10026868(u64, u64);
+u64 __ull_div(u64, u64);
 s32 osSetTimer(void *, u64, u64, void *, void *);
 s32 func_151DCFD8(s32);
 
@@ -23,7 +23,7 @@ s32 func_151DCEF0(OSMesgQueue *arg0, u8 arg1, s32 arg2, s32 arg3) {
     D_800E0A28 = arg2;
     D_800E0A2C = arg3;
     value = __ll_mul(12000ULL, osClockRate);
-    value = func_10026868(value, 1000000ULL);
+    value = __ull_div(value, 1000000ULL);
     return osSetTimer(&__osEepromTimer, value, 0ULL, &__osEepromTimerQ, &__osEepromTimerMsg);
 }
 s32 func_10023440(u8 *, s32, s32);
@@ -50,7 +50,7 @@ s32 func_151DCFD8(s32 arg0) {
         D_800E0A24++;
         D_800E0A28 += 8;
         value = __ll_mul(12000ULL, osClockRate);
-        value = func_10026868(value, 1000000ULL);
+        value = __ull_div(value, 1000000ULL);
         osSetTimer(&__osEepromTimer, value, 0ULL, &__osEepromTimerQ, &__osEepromTimerMsg);
         return 1;
     }
