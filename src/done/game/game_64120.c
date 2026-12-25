@@ -1093,7 +1093,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     f32 foundAngles[2];
     f32 totalYaw;
     f32 totalPitch;
-    // RULE-EXCEPTION: frame-only pointer local (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM frame of 0x268 holds one more
+    // RULE-EXCEPTION: frame-only pointer local (ruling of 2026-12-25): the ROM frame of 0x268 holds one more
     // local word that no instruction touches, so its name and type are a guess and another used one-word local also fits;
     // without it the frame is 0x260 (score 2301).
     const Game64120Rate *rate;
@@ -1120,7 +1120,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     }
     blendMode = 0;
     D_800C3FDC = 0;
-    // RULE-EXCEPTION: integer zeros for floats (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM makes a separate zero for each of
+    // RULE-EXCEPTION: integer zeros for floats (ruling of 2026-12-25): the ROM makes a separate zero for each of
     // these (0x150386E0 and 0x150386E4 mtc1 $zero) although $f18 already holds 0.0f; with 0.0f the score is 3825.
     clampPitch = 0;
     clampYaw = 0;
@@ -1226,7 +1226,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
         func_15039ED0(arg4, &yaw, &pitch, &clampYaw, &clampPitch, origYaw, origPitch, arg3, arg6);
         block->yawSpeed[arg6] = 0.0f;
         block->pitchSpeed[arg6] = 0.0f;
-        // RULE-EXCEPTION: compiler-deleted dead store (maintainer ruling 2026-12-22, MATCH-PENDING): second[arg6] = pitch is overwritten
+        // RULE-EXCEPTION: compiler-deleted dead store (ruling of 2026-12-25): second[arg6] = pitch is overwritten
         // below and leaves nothing in the ROM; the ROM does keep the equally dead first[arg6] = yaw at 0x15038CF8, which
         // 0x15038D04 overwrites. Without the second[] store the first[] store disappears too (score 9317).
         block->first[arg6] = yaw;
@@ -1300,7 +1300,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
             factor = 10 - block->field30[arg6];
             factor /= 10.0f;
         } else {
-            // RULE-EXCEPTION: compiler-deleted same-value store (maintainer ruling 2026-12-22, MATCH-PENDING): blendMode is already 0 here
+            // RULE-EXCEPTION: compiler-deleted same-value store (ruling of 2026-12-25): blendMode is already 0 here
             // and the ROM shows no store; without this arm the score is 5347.
             blendMode = 0;
         }

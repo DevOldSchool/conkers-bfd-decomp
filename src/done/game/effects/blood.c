@@ -3011,8 +3011,8 @@ void func_1513A594(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
     if (arg0->jointMatrices == NULL) {
         return;
     }
-    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
-    // so its purpose, wording and position are a guess, copied from the twin guard pair in func_15138E98. It changes the
+    // RULE-EXCEPTION: test of twin func_15138E98 (ruling of 2026-12-25): the ROM shows no test here,
+    // but it runs the same guard pair in the twin (0x1513909C-0x151390AC). It changes the
     // argument homing and reloads before 0x1513A5C4; without it 789; `arg0 == NULL` also scores 0.
     if ((arg0->hiddenViews & 0xF) == 0xF) {
         return;

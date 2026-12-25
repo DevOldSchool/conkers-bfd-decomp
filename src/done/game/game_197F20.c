@@ -260,7 +260,7 @@ Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
     s32 scale;
     s32 full;
     Gfx *original = arg0;
-    // RULE-EXCEPTION: compiler-deleted reads (maintainer ruling 2026-12-22, MATCH-PENDING): texWidth and texHeight are read here
+    // RULE-EXCEPTION: compiler-deleted reads (ruling of 2026-12-25): texWidth and texHeight are read here
     // and never used. The ROM has no instruction for these reads; it only reserves two homes that no instruction touches
     // (frame 0x98) and keeps the converted D_8009055C[0].width and .height in $f0 and $f2 and the camera width in $f14. The same reads
     // next to the D_800D2DA8 store give the same bytes, so the names and the position are a guess. Without them the frame is

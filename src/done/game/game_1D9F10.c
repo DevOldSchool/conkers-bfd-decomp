@@ -81,7 +81,9 @@ void func_151ACB60(Game1D9F10Owner *record) {
     if (model != NULL) {
         func_151AE3A8((s32)record);
     }
-    // RULE-EXCEPTION: empty test, the test itself emits no instruction; it keeps record live past the call, which only the reference's $a0 home spill to 0x18($sp) in the jal delay slot at 0x151ACB80 shows; without it the score is 200, a volatile record parameter scores 485
+    // RULE-EXCEPTION: empty test (ruling of 2026-12-25), its wording is a guess; it keeps record live past the call. Without it the
+    // score is 200, a volatile record parameter scores 485.
+    // rom-leftover: 0x151ACB80 sw $a0,0x18($sp) in the jal delay slot saves record to its home, which nothing reads
     if (record != NULL) {
     }
 }
@@ -350,9 +352,9 @@ void func_151AD174(void *arg0) {
             } else {
                 height = 0.0f;
             }
-            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): length holds the distance to the
-            // next point, then the push factor: div.s $f14,$f20,$f14 at 0x151AD5E4 overwrites the distance register, which
-            // does not prove one shared local; without the reuse (separate factor local or inline quotient) 2454 or more
+            // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): length holds the distance to the
+            // next point, then the push factor: div.s $f14,$f20,$f14 at 0x151AD5E4 overwrites the distance register, and
+            // a separate factor local grows the 0x308 frame to 0x310; that or an inline quotient scores 2454 or more
             length = height / length;
             push[0] = dx * length;
             push[1] = dy * length;

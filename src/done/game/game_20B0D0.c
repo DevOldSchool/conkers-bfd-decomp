@@ -242,7 +242,7 @@ void func_151DDC20(void) {
         if (D_8008FEEC != 0) {
             D_800E0B9A = 0;
         }
-        // RULE-EXCEPTION: unneeded pointer local (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows
+        // RULE-EXCEPTION: unneeded pointer local (ruling of 2026-12-25): the ROM shows
         // only its size, an untouched home at 0x7C-0x83(sp) between seconds (0x78) and sound (0x84) in the 0x98 frame.
         // An unused declaration also scores 0; without it the frame is 0x90 and the score 303.
         pad = &D_800BE918[player];
@@ -274,7 +274,7 @@ void func_151DDC20(void) {
         D_800E0A85 = stickY;
         func_1504332C(0xFF, 0xFF, 0xFF, D_8008FDCC);
         y = offset + 0x73;
-        // RULE-EXCEPTION: mask without effect on a u8 (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM has
+        // RULE-EXCEPTION: mask without effect on a u8 (ruling of 2026-12-25): the ROM has
         // no andi; the lbu at 0x151DE188 takes $t9 instead of $t7, so one more temporary was used before it.
         // The mask value is a guess (0x1FF and 0xFFFF also score 0); without it 760.
         if (single & 0xFF) {
@@ -295,7 +295,7 @@ void func_151DDC20(void) {
         func_150432FC(0x53, y);
         if (D_8008FE2C < count) {
             if (!single) {
-                // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): i holds the
+                // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): i holds the
                 // pad index, then the menu row; the ROM keeps the row in $v0 with the loop counter's home 0x90(sp)
                 // (sw 0x151DE324, lw 0x151DE348). A separate local takes $s0 and scores 535.
                 i = 1;
@@ -486,7 +486,7 @@ void func_151DE8F0(void) {
             func_15007684();
         }
         D_8008FDA4++;
-        // RULE-EXCEPTION: goto (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM jumps from here past the
+        // RULE-EXCEPTION: goto (ruling of 2026-12-25): the ROM jumps from here past the
         // D_8008FE30 test (b at 0x151DE974) and leaves the delay slot of the branch at 0x151DE904 empty.
         // Without it (else if) that slot is filled and the score is 1575.
         goto loaded;
@@ -619,7 +619,7 @@ loaded:
                 }
                 D_800E0A94 = value;
             }
-            // RULE-EXCEPTION: second spelling of 0.5f (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM loads the
+            // RULE-EXCEPTION: second spelling of 0.5f (ruling of 2026-12-25): the ROM loads the
             // constant again (lui 0x3F00 at 0x151DEFAC) after its use at 0x151DEF58; the source spelling is a guess.
             // Without it (0.5f in both places) one register holds it and the score is 880.
             if (D_8008FDD4->travel >= .5f) {
@@ -3325,7 +3325,7 @@ s32 func_151E565C(void) {
         totals[team + 12] += ((Game20F9A0ActorState *)D_800CC2D0[i].extension)->unk_1AA;
     }
     category = 8;
-    // RULE-EXCEPTION: constant-only local (maintainer ruling 2026-12-22, MATCH-PENDING): the tie-break row is always 0. The ROM
+    // RULE-EXCEPTION: constant-only local (ruling of 2026-12-25): the tie-break row is always 0. The ROM
     // shares &totals[i] and &totals[j] between the first two compares ($v1/$a1 at 0x151E5C84 and 0x151E5C94) and computes them
     // again for the third (0x151E5CF8); without it, reading totals[i] and totals[j] directly scores 4730.
     tiebreak = 0;
@@ -3351,9 +3351,9 @@ s32 func_151E565C(void) {
     }
     if (threshold > 0) {
         for (i = 0; i < D_800E0BB0; i++) {
-            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): j holds the loop index then the team
+            // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): j holds the loop index then the team
             // total; the ROM loads the total into $t0 (0x151E5BF4 lw $t0,0($v0)), the register of j. $t0 is caller-saved, so the
-            // ROM does not show which local was shared; a separate local scores 2148, or 2035 at the same 0xC0 frame without k.
+            // ROM does not show which local was shared; a separate local grows the 0xC0 frame to 0xC8 (2148), and scores 2035 without k.
             j = totals[i + category];
             if (j >= threshold) {
                 result = 1;
@@ -3383,9 +3383,9 @@ s32 func_151E565C(void) {
         }
     }
     mask = 0;
-    // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): j holds the loop index then the count of teams
+    // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): j holds the loop index then the count of teams
     // still playing; the ROM clears and increments it in $t0 (0x151E5D54, 0x151E5E44), the register of j. $t0 is caller-saved, so
-    // the ROM does not show which local was shared; a separate local scores 2773, or 2660 at the same 0xC0 frame without k.
+    // the ROM does not show which local was shared; a separate local grows the 0xC0 frame to 0xC8 (2773), and scores 2660 without k.
     j = 0;
     for (i = 0; i < D_8008FD8C; i++) {
         if (D_80087270[i] != 10) {

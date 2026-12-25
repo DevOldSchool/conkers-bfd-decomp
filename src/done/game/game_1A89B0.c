@@ -346,7 +346,7 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
                     v[3].v.flag = D_800DDD18[i].height;
                 }
                 v[2].v.flag = D_800DDD18[i].width;
-                // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dist holds the distance, then
+                // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): dist holds the distance, then
                 // the alpha fade; the ROM computes it in place, subu $s6,$t9,$s6 at 0x1517C67C; a separate local grows the
                 // 0xD8 frame to 0xE0 and scores 12722.
                 dist = (u32)(radius - dist) >> 1;
@@ -388,7 +388,7 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
             if (limit > 256) {
                 if ((1 << i) & D_800DDC04) {
                     if ((1 << i) & D_800DDC08) {
-                        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): speed holds the
+                        // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): speed holds the
                         // random roll, then the step; the ROM keeps both in $a3 (0x1517CA44, 0x1517CAFC); a separate local
                         // grows the 0xD8 frame to 0xE0 and scores 2624.
                         speed = func_151EF610() % 10;
@@ -431,9 +431,9 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
     i = func_151EF610() % D_800DDD0C;
     if (i < D_800DDD58) {
         i <<= 2;
-        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): count holds the loop counter, then
-        // the vertex frame number; the ROM loads it into count's register, lhu $s2,6($v0) at 0x1517CCB0; every other
-        // variable tried scores at least 15 more.
+        // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): count holds the loop counter, then
+        // the vertex frame number; the ROM loads it into count's register, lhu $s2,6($v0) at 0x1517CCB0; a separate
+        // local grows the 0xD8 frame to 0xE0, every other variable tried scores at least 15 more.
         count = VTX(D_800BE9C0)[i].v.flag;
         if (count % 26 == 0 && D_800DDBC0[count / 26] == 0) {
             func_15170500(VTX(D_800BE9C0)[i].v.ob[0], VTX(D_800BE9C0)[i].v.ob[1] + 0x44, VTX(D_800BE9C0)[i].v.ob[2], 0, 1, 0xFF, 0);

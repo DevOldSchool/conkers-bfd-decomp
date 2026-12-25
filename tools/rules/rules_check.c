@@ -22,7 +22,11 @@
  *        self-assignment, `+ 0` and `* 1`; an empty if block or statement and
  *        a self-assignment are exempt when a `rom-evidence:` note sits on the
  *        same line or the line above (the ROM performs the test or the
- *        reload and store; ruling of 2026-12-17)
+ *        reload and store; ruling of 2026-12-17); an empty if or else block
+ *        is exempt when a `rom-leftover:` note that starts with a US address
+ *        sits on the line above, the same line or inside the block (the ROM
+ *        keeps an instruction only deleted code explains; ruling of
+ *        2026-12-25)
  *   R18  inline assembly
  *   NOTE a RULE-EXCEPTION note marked MATCH-PENDING inside the body or directly
  *        above the function: a ruling keeps the function pending although no
@@ -62,6 +66,7 @@
 #define PARKING_MARKER "CONKER_DEFERRED_CANDIDATE"
 #define VOLATILE_NOTE  "volatile:"
 #define ROM_NOTE       "rom-evidence:"
+#define LEFTOVER_NOTE  "rom-leftover:"
 #define EXCEPTION_NOTE "RULE-EXCEPTION"
 #define PENDING_MARK   "MATCH-PENDING"
 #define PENDING_NOTE   "note marked MATCH-PENDING: "
@@ -998,6 +1003,48 @@ the ROM proves the original performed the test or the reload and store.
 */
 static int NearHasRomNote( const unit_t *unit, int line ) {
     return LineHasNote( unit, line, ROM_NOTE ) || LineHasNote( unit, line - 1, ROM_NOTE );
+}
+
+/*
+================
+BlockHasLeftoverNote
+
+True when a `rom-leftover:` note followed by a US address (0x and eight hex
+digits) sits on the line above an empty block, on its first line or inside it.
+The 2026-12-25 ruling accepts an empty if or else block in the functions it
+names, where the ROM keeps an instruction that only deleted code explains.
+================
+*/
+static int BlockHasLeftoverNote( const unit_t *unit, int firstLine, int lastLine ) {
+    int i;
+
+    for ( i = 0; i < unit->numTokens; i++ ) {
+        const token_t *token = &unit->tokens[i];
+        const char    *note;
+        int            digits;
+
+        if ( token->kind != TOK_COMMENT || token->line < firstLine - 1 || token->line > lastLine ) {
+            continue;
+        }
+        note = strstr( token->text, LEFTOVER_NOTE );
+        if ( !note ) {
+            continue;
+        }
+        note += strlen( LEFTOVER_NOTE );
+        while ( *note == ' ' ) {
+            note++;
+        }
+        if ( strncmp( note, "0x", 2 ) ) {
+            continue;
+        }
+        note += 2;
+        for ( digits = 0; isxdigit( (unsigned char)note[digits] ); digits++ ) {
+        }
+        if ( digits == 8 ) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 /*
@@ -2532,7 +2579,8 @@ static void CheckStatements( unit_t *unit, function_t *func ) {
         }
 
         // empty if/else blocks
-        if ( Is( token, "{" ) && next < func->bodyEnd && Is( &unit->tokens[next], "}" ) ) {
+        if ( Is( token, "{" ) && next < func->bodyEnd && Is( &unit->tokens[next], "}" )
+            && !BlockHasLeftoverNote( unit, token->line, unit->tokens[next].line ) ) {
             if ( Is( &unit->tokens[prev], "else" ) ) {
                 AddFinding( func, RULE_R17, token->line, FormatString( "empty else block" ) );
             } else if ( Is( &unit->tokens[prev], ")" ) ) {

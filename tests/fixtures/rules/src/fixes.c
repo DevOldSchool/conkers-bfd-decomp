@@ -150,3 +150,32 @@ int fix_rom_evidence_missing(int *size, int flag) {
     }
     return *size;
 }
+
+/* Empty blocks that explain a leftover ROM instruction (ruling of 2026-12-25) are exempt with a note. */
+int fix_rom_leftover(int *size, int flag) {
+    // rom-leftover: 0x80001000 stores the flag and nothing reads it
+    if (flag) {
+    }
+    if (*size) {
+        flag = 1;
+    } else {
+        // the note may sit inside the block
+        // rom-leftover: 0x80001010 branches to the next instruction
+    }
+    return flag;
+}
+
+/* A leftover note needs an address and covers empty blocks only; rom-evidence does not cover an else. */
+int fix_rom_leftover_missing(int *size, int flag) {
+    // rom-leftover: no address
+    if (flag) {
+    }
+    if (*size) {
+        flag = 1;
+    } else {
+        // rom-evidence: 0x80001010 branches to the next instruction
+    }
+    // rom-leftover: 0x80001020 stores the field again
+    *size = *size;
+    return flag;
+}

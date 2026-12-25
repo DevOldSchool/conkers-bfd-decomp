@@ -860,8 +860,8 @@ void func_80010630(u16 sound, SoundOwnerState *owner, u32 volume,
         } else {
             s32 flags = 0;
 
-            // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no
-            // test here, so its wording and position are a guess; without it 0x80010634 (sw $s1, 0x38($sp)) changes,
+            // RULE-EXCEPTION: test of twin func_80010344 (ruling of 2026-12-25): the ROM shows no
+            // test here; without it 0x80010634 (sw $s1, 0x38($sp)) changes,
             // because volume stays in its stack home instead of $s1. The block is copied from func_80010344, which
             // tests (s32)volume; here volume is unsigned without the cast, so the test is always false and the
             // compiler deletes the block (the ROM passes $zero for flags).
