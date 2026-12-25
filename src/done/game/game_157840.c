@@ -490,7 +490,7 @@ void func_1512B100(struct108 *arg0) {
                 }
             }
         }
-        base->unk_5F8 = 1;
+        base->SideHitsClear = 1;
         base->clearDepthFrames = 2;
         base->blockedTicksLeft = 0x3C;
     }
@@ -550,7 +550,7 @@ s32 func_1512B53C(struct108 *arg0) {
     if (arg0->clearDepthFrames != 0) {
         s32 i;
 
-        arg0->unk_5F8 = 1;
+        arg0->SideHitsClear = 1;
         for (i = 0; i < D_800BE628[arg0->viewIndex].width; i++) {
             arg0->rowDepths[i] = 0xFFFC;
         }
@@ -815,10 +815,10 @@ void func_1512BB10(struct108 *arg0) {
         D_80089120[1] = savedFlag1;
         if (flags != 0) {
             arg0->collisionFree = 0;
-            arg0->unk26C = 0.005f;
+            arg0->SlackenK = 0.005f;
         } else {
             arg0->collisionFree = 1;
-            arg0->unk26C += (1.0f - arg0->unk26C) * 0.1f;
+            arg0->SlackenK += (1.0f - arg0->SlackenK) * 0.1f;
         }
         arg0->position.x = probe.x;
         if (arg0->movementMode != 0x100) {
@@ -870,7 +870,7 @@ void func_1512C068(struct108 *arg0) {
             arg0->controlYaw = arg0->yaw - 45.0f * var_fa1;
             arg0->controlYawFraction = 0.0f;
             func_15123A54((u8 *)arg0);
-            arg0->unk240 |= 2;
+            arg0->SpecialMove |= 2;
         }
     }
     func_1512C150(arg0);
@@ -889,7 +889,7 @@ void func_1512C150(struct108 *arg0) {
     }
     if (arg0->controlYawFraction == 1.0f) {
         arg0->controlYaw = (f32) 999.0f;
-        arg0->unk240 = (arg0->unk240 & ~2);
+        arg0->SpecialMove = (arg0->SpecialMove & ~2);
         return;
     }
     temp_fv0 = func_15048A70(arg0->controlYaw,

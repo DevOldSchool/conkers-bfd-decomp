@@ -45,7 +45,7 @@ void func_15122170(struct108 *arg0) {
         func_15122980(arg0);
         return;
     }
-    arg0->unk_5DC -= arg0->unk_5DC * 0.08f;
+    arg0->PanButtonAddOn -= arg0->PanButtonAddOn * 0.08f;
     arg0->unk_6C4 = 0.0f;
     func_15125330(arg0);
     point = (f32 *)arg0->activeFacedPoint;
@@ -66,7 +66,7 @@ void func_15122170(struct108 *arg0) {
     } else {
         heading = angle * 57.295776f + 90.0f;
     }
-    heading += -90.0f + arg0->unk_5DC;
+    heading += -90.0f + arg0->PanButtonAddOn;
     while (heading < 0.0f) {
         heading += 360.0f;
     }
@@ -75,18 +75,18 @@ void func_15122170(struct108 *arg0) {
     }
     if (arg0->unk698 == 0) {
         if (arg0->snapUpdates != 0) {
-            arg0->unk_630 = 0.0f;
+            arg0->AutoRotateAngleVel = 0.0f;
             arg0->yaw = heading;
         } else {
             flags = arg0->unk84;
             if (flags & 0x40000000) {
-                func_15049688(&arg0->yaw, heading, &arg0->unk_630,
+                func_15049688(&arg0->yaw, heading, &arg0->AutoRotateAngleVel,
                     3.0f, 6.0f, arg0->timeStep);
             } else if (flags & 0x04000000) {
-                func_15049688(&arg0->yaw, heading, &arg0->unk_630,
+                func_15049688(&arg0->yaw, heading, &arg0->AutoRotateAngleVel,
                     3.0f, 6.0f, arg0->timeStep);
             } else {
-                func_15049688(&arg0->yaw, heading, &arg0->unk_630,
+                func_15049688(&arg0->yaw, heading, &arg0->AutoRotateAngleVel,
                     1.5f, 2.0f, arg0->timeStep);
             }
         }

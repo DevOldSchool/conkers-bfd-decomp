@@ -274,7 +274,7 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         actor->snapUpdates = 1;
         break;
     case 23:
-        actor->unk_7C0 = (f32)arg2[2] * (1.0f / 65536.0f);
+        actor->CentreBiasTarget = (f32)arg2[2] * (1.0f / 65536.0f);
         break;
     case 24:
         if (D_800D3840 == 5) {
