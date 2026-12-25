@@ -235,6 +235,17 @@ class CoveragePlanTests(unittest.TestCase):
                 report.validate_report(native, coverage, config)
 
 
+class SymbolMappingTests(unittest.TestCase):
+    def test_a_weak_alias_maps_to_the_sized_function(self):
+        def symbol(address, size):
+            return {'address': address, 'size': size, 'type': 2, 'hidden': False}
+        target = {'bzero': symbol(0, 156), 'func_80022E00': symbol(160, 8), 'osGetTime': symbol(176, 8)}
+        member = {'bzero': symbol(0, 0), '_bzero': symbol(0, 156), 'blkclr': symbol(0, 0),
+                  'osStopThread': symbol(160, 8), 'osGetTime': symbol(176, 8), '__osGetTime': symbol(176, 8)}
+        self.assertEqual(report.symbol_mappings(target, member),
+                         {'bzero': '_bzero', 'func_80022E00': 'osStopThread'})
+
+
 class NativeReportValidationTests(unittest.TestCase):
     def test_generation_uses_canonical_progress_without_any_saved_summary(self):
         with tempfile.TemporaryDirectory() as temporary:

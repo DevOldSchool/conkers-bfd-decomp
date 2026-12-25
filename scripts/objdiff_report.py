@@ -117,6 +117,24 @@ def plan() -> list[dict]:
     return result
 
 
+def symbol_mappings(target: dict, candidates: dict) -> dict:
+    """Pair each target function with the member's symbol at the same address.
+
+    A candidate of the same name needs no entry, unless it is a zero-size weak
+    alias: bzero.s defines bzero as an alias of _bzero, and objdiff cannot
+    compare a function with a symbol of no size.
+    """
+    mappings = {}
+    for name, symbol in target.items():
+        if candidates.get(name, {}).get('size') or not symbol['size']:
+            continue
+        names = [n for n, s in candidates.items() if s['address'] == symbol['address']
+                 and s['size'] > 0 and not s['hidden']]
+        if len(names) == 1:
+            mappings[name] = names[0]
+    return mappings
+
+
 def elf_text_symbols(path: Path) -> dict:
     data = path.read_bytes()
     if data[:6] != b'\x7fELF\x01\x02' or struct.unpack_from('>HH', data, 16) != (1, 8):
@@ -1178,15 +1196,7 @@ def prepare(*, fresh: bool = False) -> None:
                 # Canonical archive placement supplies the symbol-address mapping.
                 # Names are mapped only at the identical within-object address.
                 candidates = elf_text_symbols(directory / 'base.o')
-                mappings = {}
-                for name, symbol in target_symbols.items():
-                    if name in candidates or not symbol['size']:
-                        continue
-                    names = [n for n, s in candidates.items() if s['address'] == symbol['address']
-                             and s['size'] > 0 and not s['hidden']]
-                    if len(names) == 1:
-                        mappings[name] = names[0]
-                unit['symbol_mappings'] = mappings
+                unit['symbol_mappings'] = symbol_mappings(target_symbols, candidates)
             files = [directory/'base.o'] if unit.get('base_path') else []
             unit['object_sha256'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
             objdiff.write_json(cache, unit)
