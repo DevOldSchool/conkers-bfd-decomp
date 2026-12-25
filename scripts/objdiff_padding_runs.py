@@ -1,9 +1,9 @@
-"""Prove, without counting, the zero tails that no single C object of ours emits.
+"""Prove the zero tails that no single C object of ours emits.
 
-`objdiff_padding` counts a tail only when the unit's own compiled object
-produces it at its place. Two kinds of open range fail that and can still be
-shown to be toolchain padding. This module proves them at every report run and
-records them as `padding_uncounted`; whether they count is a maintainer ruling.
+`objdiff_padding` counts a tail when the unit's own compiled object produces it
+at its place. Two kinds of open range fail that and can still be shown to be
+toolchain padding. This module proves them at every report run. They count under
+labels of their own (maintainer ruling of 2026-12-25), only while the proof holds.
 
 `maintained_assembly`: the piece before the range is data of a maintained
 assembly file. The object the GAME link takes holds the zeros, but a `.balign`
@@ -81,6 +81,14 @@ def only_alignment_behind(piece: dict, payload: bytes, end: int) -> None:
         raise Refused('the compiled section holds more than alignment behind the piece')
 
 
+def ends_in_pool(piece: dict, fresh: bytes, probed: bytes, offset: int, words: list[int]) -> None:
+    """Require the piece at `offset` to end in the pool, with alignment alone behind it."""
+    end = offset + piece['size']
+    only_alignment_behind(piece, padding.section_index(fresh, '.rodata')[2], end)
+    if end <= pool_start(fresh, probed, words):
+        raise Refused('the piece before ends in a constant or string, not in the literal pool')
+
+
 def prove_pool_end(units: list[dict], index: int, limit: int, image: bytes, base: int, *, output: Path,
                    root: Path, directory: Path, steps: dict) -> dict:
     """The object side of the proof for a range behind a literal or switch table of a C unit."""
@@ -103,9 +111,6 @@ def prove_pool_end(units: list[dict], index: int, limit: int, image: bytes, base
         raise Refused('the fresh compile does not reproduce the linked object')
     padding.same_placed_piece(fresh, section, offset, piece['size'], linked, piece['section'])
     payload = padding.section_index(fresh, section)[2]
-    end = offset + piece['size']
-    only_alignment_behind(piece, payload, end)
-
     words = padding.probe_words(payload, ALIGNMENT // 4)
     probe = stem.with_suffix('.constant.c')
     probe.write_text(f'{text}\nconst unsigned int conker_padding_constant[{len(words)}] = '
@@ -113,8 +118,7 @@ def prove_pool_end(units: list[dict], index: int, limit: int, image: bytes, base
     probed = padding.compile_unit(probe.relative_to(root), probe.read_text(), probe.with_suffix('.o'), root)
     if probed is None:
         raise Refused('the source does not compile with one more constant')
-    if end <= pool_start(fresh, probed, words):
-        raise Refused('the piece before ends in a constant or string, not in the literal pool')
+    ends_in_pool(piece, fresh, probed, offset, words)
 
     held = image[piece['start'] - base:unit['end'] - base]
     if len(held) - len(held.rstrip(b'\0')) >= ALIGNMENT:
@@ -122,8 +126,19 @@ def prove_pool_end(units: list[dict], index: int, limit: int, image: bytes, base
     padding.prove_range(piece_start=piece['start'], piece_size=piece['size'], start=unit['start'],
                         end=unit['end'], limit=limit, tail=bytes(unit['size']),
                         rom=image[unit['start'] - base:unit['end'] - base], referenced=set())
-    return {'group': POOL, 'bytes': unit['size'], 'owner_source': name,
-            'owner_input_selector': piece['input_selector']}
+    return record(POOL, unit, piece, name, section, offset, stem, fresh, probe.with_suffix('.o'), probed, words,
+                  root, len(payload))
+
+
+def record(group: str, unit: dict, piece: dict, source: str, section: str, offset: int, path: Path,
+           compiled: bytes, probe: Path, probed: bytes, words: list[int], root: Path, section_size: int) -> dict:
+    """What report validation needs to repeat the object side of the proof."""
+    return {'group': group, 'bytes': unit['size'], 'owner': piece['key'], 'owner_source': source,
+            'owner_input_selector': piece['input_selector'], 'section': section,
+            'piece_offset': offset, 'piece_size': piece['size'], 'section_size': section_size,
+            'object': path.relative_to(root).as_posix(), 'object_sha256': hashlib.sha256(compiled).hexdigest(),
+            'probe': probe.relative_to(root).as_posix(), 'probe_sha256': hashlib.sha256(probed).hexdigest(),
+            'probe_words': words}
 
 
 def probe_assembly(text: str, section: str, words: list[int]) -> str:
@@ -165,24 +180,27 @@ def prove_assembly(units: list[dict], index: int, limit: int, image: bytes, base
     if hashlib.sha256(linked).hexdigest() != placed['object_sha256']:
         raise Refused('the linked object changed after the GAME data link')
     name = piece['section']
-    fresh = assemble(source, directory / f'{source.stem}.{unit["key"]}.asm.o', root)
+    path = directory / f'{source.stem}.{unit["key"]}.asm.o'
+    fresh = assemble(source, path, root)
     if fresh != linked:
         raise Refused('the assembly file does not reproduce the linked object')
     tail = padding.section_tail(linked, name, 0, piece['size'])
     padding.prove_range(piece_start=piece['start'], piece_size=piece['size'], start=unit['start'],
                         end=unit['end'], limit=limit, tail=tail,
                         rom=image[unit['start'] - base:unit['end'] - base], referenced=set())
-    words = padding.probe_words(padding.section_index(linked, name)[2], len(tail) // 4)
+    payload = padding.section_index(linked, name)[2]
+    words = padding.probe_words(payload, len(tail) // 4)
     probe = directory / f'{source.stem}.{unit["key"]}.probe.s'
     probe.write_text(probe_assembly(source.read_text(), name, words))
-    padding.tail_is_free(linked, assemble(probe, probe.with_suffix('.o'), root), name, piece['size'], words)
-    return {'group': ASSEMBLY, 'bytes': unit['size'], 'owner_source': source.relative_to(root).as_posix(),
-            'owner_input_selector': piece['input_selector']}
+    probed = assemble(probe, probe.with_suffix('.o'), root)
+    padding.tail_is_free(linked, probed, name, piece['size'], words)
+    return record(ASSEMBLY, unit, piece, source.relative_to(root).as_posix(), name, 0, path, fresh,
+                  probe.with_suffix('.o'), probed, words, root, len(payload))
 
 
-def measure(units: list[dict], index: int, limit: int, image: bytes, base: int, *, output: Path,
-            root: Path, directory: Path, steps: dict, linked_ranges: dict, referenced: set[int]) -> dict:
-    """Prove one refused range as padding of either kind, or refuse it."""
+def prove(units: list[dict], index: int, limit: int, image: bytes, base: int, *, output: Path,
+          root: Path, directory: Path, steps: dict, linked_ranges: dict, referenced: set[int]) -> dict:
+    """Prove one range as padding of either kind, or refuse it."""
     unit, piece = units[index], units[index - 1]
     if unit['size'] >= ALIGNMENT:
         raise Refused('the range is not shorter than the alignment')

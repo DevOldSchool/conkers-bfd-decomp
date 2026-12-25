@@ -349,28 +349,27 @@ addresses. An open GAME range counts only if:
   disassembly must show every word of the ROM code; if a file, symbol list or
   data image is missing or incomplete, nothing counts.
 
-Everything else stays open: zeros beyond the object's section, a tail that
-differs from the range, seams between pieces of split units, and zeros in
-assembly sources. Three groups are measured, printed as "not counted" and recorded
-as `padding_uncounted` in `coverage.json`:
+Two kinds of range fail this, because our object does not end there or a directive
+writes the zeros. They have proofs of their own in
+[`objdiff_padding_runs.py`](../scripts/objdiff_padding_runs.py) and count under labels of
+their own (maintainer ruling of 2026-12-25):
 
-- `sdk_member`: after SDK members, which this tool cannot compile with a probe.
-- `maintained_assembly`: the object of a maintained assembly file holds the zeros
-  because of its closing `.balign 16`. Extra words in front of that directive must
-  fill the tail without the section growing.
-- `literal_pool_end`: the original sources divide differently from ours, so our
-  object ends elsewhere, but the last thing before the range is a literal or switch
-  table. IDO writes those behind a unit's constants and never puts a zero among them,
-  so what follows is more of them or zeros from the assembler: alignment in front of
-  an eight-byte entry, or end padding. One more constant in the source shows where
-  this pool starts. The zeros in a row up to the end of the range must be fewer
-  than 16. A piece that ends in a constant or string fails, because an unread zero
-  constant could follow it.
+- **Padding behind literals** (`behind_literals`): the original sources divide
+  differently from ours, so our object ends elsewhere, but the last thing before the
+  range is a literal or switch table. IDO writes those behind a unit's constants and
+  never puts a zero among them, so what follows is more of them or zeros from the
+  assembler: alignment in front of an eight-byte entry, or end padding. One more
+  constant in the source shows where this pool starts. The zeros in a row up to the
+  end of the range must be fewer than 16. A piece that ends in a constant or string
+  fails, because an unread zero constant could follow it.
+- **Alignment in maintained assembly** (`in_maintained_assembly`): the object of a
+  maintained assembly file holds the zeros because of its closing `.balign 16`. Extra
+  words in front of that directive must fill the tail without the section growing.
 
-[`objdiff_padding_runs.py`](../scripts/objdiff_padding_runs.py) holds the last two
-proofs and their limits. Counting them needs a maintainer ruling: the ruling of
-2026-12-24 asks for zeros that the unit's own compiled object produces. The reason a
-range fails them too is recorded as `padding_unproved`.
+Everything else stays open: zeros beyond the object's section, seams between pieces of
+split units, and every range that fails both proofs; `padding_unproved` in
+`coverage.json` says why. Ranges after SDK members are measured there as
+`padding_uncounted` but not counted.
 
 Ranges after data-only files need the same proof. Because the original object is
 unknown they count under a label of their own, **Padding after data-only files**
@@ -379,8 +378,8 @@ unknown they count under a label of their own, **Padding after data-only files**
 
 Each counted range keeps its unit `game/data/<ADDRESS>`, in the category
 **Object padding**. It is matched, never fully linked. The summary prints
-"matched X, of which object padding Y and padding after data-only files W
-(without both Z)", and `validation.json`
+"matched X, of which object padding A, padding after data-only files B, padding
+behind literals C and alignment in maintained assembly D (without all four Z)", and `validation.json`
 holds `object_padding` with the refusal reasons and
 `matched_data_without_padding`, the figure to compare with reports made before
 this rule. The placements, the linked image and total data are unchanged. That

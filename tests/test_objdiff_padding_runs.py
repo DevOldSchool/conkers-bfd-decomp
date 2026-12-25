@@ -1,4 +1,4 @@
-"""Guards of the proofs for padding no single C object emits, on synthetic objects."""
+"""Guards of the proofs for padding our own C object does not end with, on synthetic objects."""
 import hashlib
 from pathlib import Path
 import sys
@@ -43,6 +43,20 @@ class Case(unittest.TestCase):
              'start': BASE + 20, 'end': BASE + 32, 'size': 12}]
         self.referenced = set()
 
+    def recheck(self, proof, **changes):
+        """What report validation does with a recorded proof."""
+        unit, piece = self.units[1], self.units[0]
+        labels = [('D_80082B34', 0, 12)]
+        candidate = padding.padding_object(unit['section'], bytes(12), labels)
+        (self.root / 'candidate.o').write_bytes(candidate)
+        source = proof['owner_source']
+        spec = {**unit, 'padding_proof': proof, 'candidate_origin': 'object_padding', 'report_data_bytes': 12,
+                'base_path': 'candidate.o', 'base_sha256': hashlib.sha256(candidate).hexdigest(),
+                'target_path': 'candidate.o',
+                'source_inputs': {source: hashlib.sha256((self.root / source).read_bytes()).hexdigest()}, **changes}
+        item = {'base_path': 'candidate.o', 'metadata': {'progress_categories': [padding.category(proof)]}}
+        padding.verify_recorded(spec, item, self.root, self.root, {unit['start']: piece})
+
 
 class PoolTests(Case):
     pool = 8  # Where the literals of the twenty bytes start.
@@ -52,27 +66,38 @@ class PoolTests(Case):
         self.fresh = self.linked = PADDED
         self.probed = None
 
-    def measure(self):
+    def prove(self):
         words = b''.join(word.to_bytes(4, 'big') for word in padding.probe_words(self.fresh, 4))
         probed = self.probed or self.fresh[:self.pool] + words + self.fresh[self.pool:]
         (self.root / 'linked.o').write_bytes(make_object(self.linked))
 
         def compile_unit(source, text, target, root):
-            return make_object(probed if '.constant.' in target.name else self.fresh)
+            data = make_object(probed if '.constant.' in target.name else self.fresh)
+            target.write_bytes(data)
+            return data
 
         with patch.object(padding, 'compile_unit', compile_unit):
-            return runs.measure(self.units, 1, BASE + 32, self.image, BASE, output=self.root, root=self.root,
+            return runs.prove(self.units, 1, BASE + 32, self.image, BASE, output=self.root, root=self.root,
                                 directory=self.directory, steps=STEPS, linked_ranges={},
                                 referenced=self.referenced)
 
     def refuse(self, reason):
         with self.assertRaisesRegex(Refused, reason):
-            self.measure()
+            self.prove()
 
-    def test_measures_the_zeros_behind_a_literal(self):
-        proof = self.measure()
+    def test_proves_the_zeros_behind_a_literal(self):
+        proof = self.prove()
         self.assertEqual((proof['group'], proof['bytes']), (runs.POOL, 12))
         self.assertEqual(proof['owner_source'], self.source)
+        self.assertEqual(padding.category(proof), padding.POOL_CATEGORY)
+        self.recheck(proof)
+        # Validation repeats the pool test: a recorded hash alone is not enough.
+        stored = self.root / proof['probe']
+        stored.write_bytes(make_object(PADDED + bytes(16)))
+        with self.assertRaisesRegex(ValueError, 'changed object'):
+            self.recheck(proof)
+        with self.assertRaisesRegex(ValueError, 'no longer holds'):
+            self.recheck({**proof, 'probe_sha256': hashlib.sha256(stored.read_bytes()).hexdigest()})
 
     def test_refuses_a_piece_that_ends_in_a_constant(self):
         # An unread zero constant could follow it: nothing in the ROM would show that.
@@ -150,23 +175,31 @@ class AssemblyTests(Case):
         self.probed = make_object(words_after(PLACED, 3, 32), name='.data')
         self.fresh = self.linked
 
-    def measure(self):
+    def prove(self):
         def assemble(source, target, root):
-            return self.probed if '.probe.' in source.name else self.fresh
+            data = self.probed if '.probe.' in source.name else self.fresh
+            target.write_bytes(data)
+            return data
 
         with patch.object(runs, 'assemble', assemble):
-            return runs.measure(self.units, 1, BASE + 32, self.image, BASE, output=self.root, root=self.root,
+            return runs.prove(self.units, 1, BASE + 32, self.image, BASE, output=self.root, root=self.root,
                                 directory=self.directory, steps=STEPS, referenced=self.referenced,
                                 linked_ranges={(self.placed['start'], self.placed['output']): self.placed})
 
     def refuse(self, reason):
         with self.assertRaisesRegex(Refused, reason):
-            self.measure()
+            self.prove()
 
-    def test_measures_the_aligned_tail_of_assembly_data(self):
-        proof = self.measure()
+    def test_proves_the_aligned_tail_of_assembly_data(self):
+        proof = self.prove()
         self.assertEqual((proof['group'], proof['bytes']), (runs.ASSEMBLY, 12))
         self.assertEqual(proof['owner_source'], 'src/done/game/game_2.s')
+        self.assertEqual(padding.category(proof), padding.ASSEMBLY_CATEGORY)
+        self.units[0]['complete'] = False  # An assembly unit has no completed C source.
+        self.recheck(proof)
+        for change in ({'section_size': 48}, {'piece_size': 16}, {'owner_source': 'src/done/game/game_3.s'}):
+            with self.subTest(change=change), self.assertRaises((ValueError, OSError)):
+                self.recheck({**proof, **change})
 
     def test_refuses_zeros_the_file_declares(self):
         self.probed = make_object(PADDED + bytes(16), name='.data')
