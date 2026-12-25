@@ -1,4 +1,4 @@
-"""Flats 2687 and 3811 and the five empty slots: forms of the ruling of 2026-12-25, for the named resources only."""
+"""Flats 2647, 2687 and 3811 and the five empty slots: forms of the ruling of 2026-12-25, for the named resources only."""
 import copy
 import hashlib
 import json
@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts import (texture_assets as t, texture_build as build, texture_catalog,
+from scripts import (rzip_gzip, texture_assets as t, texture_build as build, texture_catalog,
                      texture_pinned_storage as storage)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +15,14 @@ ROM_SHA1 = '4cbadd3c4e0729dec46af64ad018050eada4f47a'
 SLOTS = (1035, 1036, 1208, 3062, 4018)
 SLOT_BYTES = bytes.fromhex('00000001630000')
 ZLIB = build.ENCODERS['zlib']
+
+
+def gnu_gzip():
+    try:
+        rzip_gzip.require_gnu_gzip()
+    except ValueError:
+        return False
+    return True
 
 
 def named(resource, contract):
@@ -97,24 +105,28 @@ class RomTests(unittest.TestCase):
         cls.contracts = storage.load(ROOT, cls.rom, cls.entries, {})
         cls.payload = cls.by_id[2687][1].data
 
-    def expected(self, resource):
+    def expected(self, resource, encoder='zlib'):
         ordinal, entry = self.by_id[resource]
         start = self.layout['flat_assets_start']
         texture = t.TextureAsset(ordinal, start + entry.start, start + entry.end, entry.data)
-        return texture, build.describe_texture(self.rom, texture, encoder=ZLIB, rom_sha1=ROM_SHA1,
+        return texture, build.describe_texture(self.rom, texture, encoder=build.ENCODERS[encoder], rom_sha1=ROM_SHA1,
                                                contract=named(resource, self.contracts[resource]))
 
     def test_real_build_path_reproduces_every_stored_stream(self):
+        gnu = gnu_gzip()
         encoders = json.loads((ROOT / build.ENCODER_CONTRACT).read_text())['encoders']
-        self.assertEqual(set(self.contracts), {2687, 3811, *SLOTS})
+        self.assertEqual(set(self.contracts), {2647, 2687, 3811, *SLOTS})
         for resource in self.contracts:
-            texture, expected = self.expected(resource)
+            encoder = 'gzip' if resource == 2647 else 'zlib'
+            texture, expected = self.expected(resource, encoder)
             stored = self.rom[texture.rom_start:texture.rom_end]
-            self.assertEqual(encoders[f'{texture.flat_index:04d}'], 'zlib')
-            self.assertEqual(len(stored), {2687: 915, 3811: 53}.get(resource, 7))
+            self.assertEqual(encoders[f'{texture.flat_index:04d}'], encoder)
+            self.assertEqual(len(stored), {2647: 24, 2687: 915, 3811: 53}.get(resource, 7))
             with self.subTest(resource=resource), tempfile.TemporaryDirectory() as parent:
                 directory = Path(parent) / 'inputs'
                 build.initialize_inputs(directory, expected, texture.payload)
+                if encoder == 'gzip' and not gnu:
+                    continue  # The pinned container runs this encoder.
                 self.assertEqual(build.packed_texture(directory, expected)[0], stored)
 
     def test_2687_states_what_is_not_known(self):
@@ -199,6 +211,41 @@ class RomTests(unittest.TestCase):
         for other in (None, bytes(1024)):
             with self.assertRaisesRegex(ValueError, 'no longer that of 3436'):
                 storage.chain_contract(payload, {**payloads, 3436: other})
+
+    def test_2647_claims_no_format_and_no_picture(self):
+        texture, expected = self.expected(2647)
+        contract = self.contracts[2647]
+        self.assertEqual([contract[key] for key in ('form', 'format', 'purpose', 'consumer')],
+                         ['unidentified_data', None, None, None])
+        self.assertFalse({'width', 'height', 'levels', 'row_layout'} & contract.keys())
+        for text in ('unidentified', 'format is unknown', 'purpose is unknown', 'no picture'):
+            self.assertIn(text, contract['storage_evidence']['scope'])
+        self.assertEqual((expected['schema_version'], expected['files']), (6, []))
+        self.assertEqual([(i, value) for i, value in enumerate(texture.payload) if value],
+                         [(979, 5), (988, 14), (1000, 3)])
+        self.assertEqual(build.unidentified_payload(contract), texture.payload)
+        with tempfile.TemporaryDirectory() as parent:
+            directory = Path(parent) / 'inputs'
+            build.initialize_inputs(directory, expected, texture.payload)
+            self.assertEqual([path.name for path in directory.iterdir()], ['manifest.json'])
+
+    def test_the_unidentified_form_is_refused_for_other_content_and_resources(self):
+        self.assertEqual(set(t.UNIDENTIFIED_RESOURCES), {2647})
+        texture, expected = self.expected(2647)
+        contract = expected['source_contract']
+        with self.assertRaisesRegex(ValueError, 'approved for 2647 only'):
+            storage.unidentified_contract(2484, texture.payload)
+        for payload in (None, bytes(1024), texture.payload[:-1], b'\1' + texture.payload[1:]):
+            with self.subTest(payload=payload and payload[:1]), self.assertRaises(ValueError):
+                storage.unidentified_contract(2647, payload)
+        for change in ({'runtime_resource_id': 2484}, {'decoded_size': 1025}, {'format': 'i8'},
+                       {'width': 32, 'height': 32}, {'nonzero_bytes': contract['nonzero_bytes'][:2]},
+                       {'nonzero_bytes': [{'offset': 979, 'value': 6}, *contract['nonzero_bytes'][1:]]}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'one named resource'):
+                build.source_images({**expected, 'source_contract': {**contract, **change}})
+        blank = t.TextureAsset(texture.flat_index, texture.rom_start, texture.rom_end, bytes(1024))
+        with self.assertRaisesRegex(ValueError, 'one named resource'):
+            build.describe_texture(self.rom, blank, encoder=ZLIB, contract=contract)
 
     def test_the_slots_are_not_the_two_empty_table_entries(self):
         self.assertFalse({1767, 1768} & set(self.by_id))

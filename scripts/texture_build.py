@@ -102,6 +102,8 @@ def describe_texture(rom: bytes, texture: texture_assets.TextureAsset, *, encode
     if contract is not None:
         if contract.get('form') == 'empty_texture_slot':
             return empty_slot(expected, contract)
+        if contract.get('form') == 'unidentified_data':
+            return unidentified_data(expected, contract)
         if (contract['row_layout'] == texture_assets.ROW_LAYOUT_HALFWORD
                 and contract.get('runtime_resource_id') not in texture_assets.HALFWORD_ROW_RESOURCES):
             raise ValueError('the halfword row layout is reviewed for named resources only')
@@ -125,6 +127,32 @@ def empty_slot(expected: dict, contract: dict) -> dict:
     result = {**expected, 'schema_version': 5, 'source_contract': contract, 'files': []}
     del result['file'], result['row_layout']
     return result
+
+
+def unidentified_data(expected: dict, contract: dict) -> dict:
+    """The manifest of a resource nobody could read: its size and few non-zero bytes, no format and no picture."""
+    size, values = texture_assets.UNIDENTIFIED_RESOURCES.get(contract.get('runtime_resource_id'), (None, ()))
+    stored = [{'offset': offset, 'value': value} for offset, value in values]
+    if (size is None or contract.get('decoded_size') != size or contract.get('nonzero_bytes') != stored
+            or contract.get('format') is not None or {'width', 'height', 'levels'} & contract.keys()
+            or expected['decoded_size'] != size
+            or expected['original_decoded_sha256'] != sha256(unidentified_payload(contract))):
+        raise ValueError('the unidentified form is reviewed for one named resource and its bytes only')
+    result = {**expected, 'schema_version': 6, 'source_contract': contract, 'files': []}
+    del result['file'], result['row_layout']
+    return result
+
+
+def unidentified_payload(contract: dict) -> bytes:
+    payload = bytearray(contract['decoded_size'])
+    for item in contract['nonzero_bytes']:
+        payload[item['offset']] = item['value']
+    return bytes(payload)
+
+
+# Forms without a PNG, by manifest schema: the check that also describes them, and the payload.
+GENERATED_FORMS = {5: (empty_slot, lambda contract: texture_assets.EMPTY_SLOT_PAYLOAD),
+                   6: (unidentified_data, unidentified_payload)}
 
 
 def encode_payload(payload: bytes, expected: dict) -> bytes:
@@ -306,9 +334,10 @@ def source_images(expected: dict) -> tuple[list[tuple[str, dict, int, int]], int
     """Return complete image planes; all shared palette bytes are PNG sources."""
     if expected['schema_version'] == 1:
         return [(expected['file'], expected, 0, expected['decoded_size'])], 0
-    if expected['schema_version'] == 5:
-        if expected != empty_slot({**expected, 'file': '', 'row_layout': ''}, expected['source_contract']):
-            raise ValueError('invalid empty texture slot')
+    if expected['schema_version'] in GENERATED_FORMS:
+        describe, _ = GENERATED_FORMS[expected['schema_version']]
+        if expected != describe({**expected, 'file': '', 'row_layout': ''}, expected['source_contract']):
+            raise ValueError('invalid texture source without a picture')
         return [], 0
     if expected['schema_version'] not in (2, 3, 4):
         raise ValueError('unsupported texture source schema')
@@ -374,8 +403,10 @@ def packed_texture(directory: Path, expected: dict) -> tuple[bytes, dict[str, st
             palette = current
         planes.append(decoded[:size])
     pixels = b''.join(planes)
-    payload = (texture_assets.EMPTY_SLOT_PAYLOAD if expected['schema_version'] == 5
-               else pixels + alignment_padding(expected, len(pixels)) + (palette or b''))
+    if expected['schema_version'] in GENERATED_FORMS:
+        payload = GENERATED_FORMS[expected['schema_version']][1](expected['source_contract'])
+    else:
+        payload = pixels + alignment_padding(expected, len(pixels)) + (palette or b'')
     if (len(payload) != expected['decoded_size']
             or sha256(payload) != expected['original_decoded_sha256']):
         raise ValueError('texture PNG no longer reconstructs the original payload')

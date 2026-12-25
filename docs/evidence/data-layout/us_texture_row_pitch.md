@@ -430,7 +430,7 @@ that align the pixels to 64 bytes. The payload holds 704 bytes of texels, all 0 
 For it:
 
 - The palette is byte for byte that of credited 3264 (CI8 64x32) and 3436 (CI8 32x16), and no other flat
-  has it. Both are white line art on a clear ground, as this is.
+  has it. Both are white drawings of one index on a clear ground, as this is.
 - All 22 other flats of 1,216 bytes are CI8 chains: 18 at 16x32 with three levels, four at 32x16
   with four (615, 1614, 2336 and 2727).
 - Seven CI8 layouts with sides that are powers of two have this size: 16x32 with three levels,
@@ -447,7 +447,9 @@ Against it:
   four of the four texels set; each of the four corners) none gives it; the nearest differs in one
   texel of 32. So the levels are kept as authored.
 - The number of levels is not measured: level 3 and the 16 bytes behind it are zero, so
-  three, four and five levels read the same bytes. Four is what the other 32x16 chains have.
+  three, four and five levels read the same bytes. The four credited 32x16 chains of this size have
+  four; six others (761, 1706, 1707, 1922, 3125, 3521) have three and hold 1,184 bytes, without the 32 zeros
+  that three levels would need here.
 
 ### 3312: RGBA16 8x16, inferred
 
@@ -471,14 +473,34 @@ Against it:
   8-byte rows that [does not name textures](us_unreferenced_grid_artwork.md). In the model banks it
   occurs as an offset or a size, never in a texture load.
 
-## Not rebuilt
+## 2647: an unidentified resource (fourth ruling of 2026-12-25)
 
-One flat resource remains: 2647, 24 stored bytes. The ruling leaves it open, because nothing chooses
-a reading. Of its 1,024 bytes three are not zero, the last two rows at 32 wide: 5 at column
-19 and 14 at column 28 of row 30, 3 at column 12 of row 31. I8 32x32 is the best **guess**; CI8 16x32
-with a palette that would hold these bytes fits as well. For the guess: three credited I8 32x32 grid tiles
-are nearly as empty (2484 has 8 non-zero texels, 2490 has 3, 2491 has 1). Against it: theirs lie
-together in a corner, where a neighbouring tile continues, and those of 2647 lie apart.
+Asked "Count flat 2647 as an unidentified texture?", the maintainer answered "Count as unidentified".
+Its 24 stored bytes at `0x56D126` count since. **This is not a recovered picture: the format and the
+purpose are unknown.**
+
+`texture_pinned_storage`, kind `unidentified_data`: 1,024 bytes, all zero except 5 at offset
+979, 14 at 988 and 3 at 1000. The source has no PNG, no width, no height and no format. The builder
+generates the bytes from this description and the pinned GNU gzip encoder gives the stored ones. Other
+content and other IDs are refused, and the report calls the unit `assets/flat/textures/2645-unidentified`
+(2645 is the stream number).
+
+What was looked for:
+
+- No texture load, no word of the GAME data and no literal of the GAME code names it in the US build. The
+  same bytes are 2649 in the EU build, 2681 in the debug build and 2582 in the ECTS build, and no model
+  there loads them either.
+- The resources in front of it belong to one model, attachment 25 (bank 9). Its display list loads 2641, 2642 and
+  2643, in all four builds, and segment 6. The frame list at `0x800902BC` holds 2644, 2645 and 2646, and
+  goes on with 1956.
+- It is not like the credited blank CI8 pictures 1525, 2784 and 4747. As CI8 16x32 its three values
+  would be the palette words 233 (`0005`), 238 (`0E00`) and 244 (`0300`); those palettes are empty after
+  word 0. No other stream of the four builds has the three values at these distances from its end.
+- I8 and IA8 at 32x32 and I4 and IA4 at 64x32 are all possible. Three credited I8 32x32 grid tiles are nearly as
+  empty (2484 has 8 non-zero texels, 2490 has 3, 2491 has 1), but theirs lie together in a corner, where a
+  neighbouring tile continues, and those of 2647 lie apart.
+
+No flat resource is left without a source.
 
 ## Validation (2026-12-23)
 

@@ -19,7 +19,8 @@ CONSUMER_LESS = ('hud-additional-artwork', 'ci8-source-image', 'ci8-factored-sou
                  'unreferenced-grid-artwork', 'unreferenced-source-image',
                  'cpu-glyph-twin', 'menu-heading-artwork', 'structured-source-image',
                  'row-pitch-source-image', 'authored-mip-chain', 'pinned-source-image',
-                 'pinned-detail-storage', 'pinned-inferred-chain', 'pinned-empty-slot', tmem.FAMILY)
+                 'pinned-detail-storage', 'pinned-inferred-chain', 'pinned-empty-slot', 'pinned-unidentified-data',
+                 tmem.FAMILY)
 
 
 def picture(width, height, phase=0, swapped=True):

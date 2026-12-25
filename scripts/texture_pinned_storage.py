@@ -1,6 +1,6 @@
 """Flat resources whose stored form is no single picture, pinned one by one.
 
-The maintainer's rulings of 2026-12-25 approved these seven resources by ID.  Each
+The maintainer's rulings of 2026-12-25 approved these eight resources by ID.  Each
 form below belongs to the resources named with it; nothing here is a rule for
 other payloads, and no gate of another texture family changes.
 
@@ -17,6 +17,8 @@ other payloads, and no gate of another texture family changes.
   one zero byte.  In the ECTS build five such stubs stand where a texture
   descriptor declares a whole picture, so the form is read as a slot without a
   picture.  The builder generates the byte; no source holds it.
+* ``unidentified_data`` (2647): 1,024 bytes, zero but for three.  Format and purpose are
+  unknown, so the source states the size and the three bytes, and no picture.
 
 IDs are runtime compressed-size-table IDs.
 Evidence: docs/evidence/data-layout/us_texture_row_pitch.md.
@@ -47,6 +49,8 @@ TILES = (((0xF5480800, 0x01014050), (0xF2402402, 0x0147E47E)),
          ((0xF54802A8, 0x04008C23), (0xF2082082, 0x0408E08E)),
          ((0xF54802AC, 0x05005014), (0xF2042042, 0x05046046)),
          ((0xF56002AE, 0x00013C4F), (0xF2802802, 0x0083E83E)))
+UNIDENTIFIED_FAMILY = 'pinned-unidentified-data'
+UNIDENTIFIED_SHA1 = {2647: 'a223033a36146fc61c0fabb0e6b26f07189e8715'}
 CHAIN, CHAIN_FAMILY = 3811, 'pinned-inferred-chain'
 CHAIN_SHA1 = '47810d3279e8c1378d1f7fd39751373a86899adc'
 CHAIN_READING = (32, 16, 4)
@@ -63,6 +67,8 @@ SCOPES = {
             'level 0; entry 9 of the same bank reads the planes as RGBA16',
     'empty_texture_slot': 'one zero byte; "empty slot" is a reading, no build is known to draw one of these five, '
                           'and the US slots 1767 and 1768 are empty in another way, with a stored size of 0',
+    'unidentified_data': 'unidentified: the format is unknown, the purpose is unknown and no consumer is known; the '
+                         'source describes the stored bytes and recovers no picture',
 }
 
 
@@ -163,15 +169,30 @@ def slot_contract(resource: int, payload: bytes | None) -> dict:
         'kind': 'empty_texture_slot', 'ruling': RULING, 'scope': SCOPES['empty_texture_slot']}}
 
 
+def unidentified_contract(resource: int, payload: bytes | None) -> dict:
+    require(resource in t.UNIDENTIFIED_RESOURCES, resource, 'the unidentified_data form is approved for 2647 only')
+    require(payload is not None, resource, 'missing from the flat archive')
+    require(hashlib.sha1(payload).hexdigest() == UNIDENTIFIED_SHA1[resource], resource,
+            'differs from its reviewed payload')
+    size, values = t.UNIDENTIFIED_RESOURCES[resource]
+    return {'form': 'unidentified_data', 'family': UNIDENTIFIED_FAMILY, 'format': None, 'purpose': None,
+            'consumer': None, 'decoded_size': size,
+            'nonzero_bytes': [{'offset': offset, 'value': value} for offset, value in values],
+            'storage_evidence': {'kind': 'unidentified_data', 'ruling': RULING,
+                                 'payload_sha1': UNIDENTIFIED_SHA1[resource], 'scope': SCOPES['unidentified_data']}}
+
+
 def load(root, rom: bytes, entries, classified) -> dict[int, dict]:
     """Contracts for the catalog; a resource any other family classifies raises."""
     _, layout = h.resolve_rom('us', root / 'roms/baserom.us.z64')
     if hashlib.sha1(rom).hexdigest() not in layout['normalized_sha1']:
         raise ValueError('pinned storage reference ROM changed')
     payloads = {entry.index: entry.data for entry in entries}
-    for resource in (DETAIL, CHAIN, *sorted(t.EMPTY_SLOT_RESOURCES)):
+    for resource in (DETAIL, CHAIN, *sorted(t.EMPTY_SLOT_RESOURCES), *sorted(t.UNIDENTIFIED_RESOURCES)):
         require(resource not in classified, resource, 'already has a contract; remove it here')
     return {DETAIL: detail_contract(DETAIL, payloads.get(DETAIL)),
             CHAIN: chain_contract(payloads.get(CHAIN), payloads),
             **{resource: slot_contract(resource, payloads.get(resource))
-               for resource in sorted(t.EMPTY_SLOT_RESOURCES)}}
+               for resource in sorted(t.EMPTY_SLOT_RESOURCES)},
+            **{resource: unidentified_contract(resource, payloads.get(resource))
+               for resource in sorted(t.UNIDENTIFIED_RESOURCES)}}
