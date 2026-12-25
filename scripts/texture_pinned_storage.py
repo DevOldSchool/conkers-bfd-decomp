@@ -1,6 +1,6 @@
 """Flat resources whose stored form is no single picture, pinned one by one.
 
-The maintainer's ruling of 2026-12-25 approved these six resources by ID.  Each
+The maintainer's rulings of 2026-12-25 approved these seven resources by ID.  Each
 form below belongs to the resources named with it; nothing here is a rule for
 other payloads, and no gate of another texture family changes.
 
@@ -10,6 +10,9 @@ other payloads, and no gate of another texture family changes.
   bank 5, entry 3 loads it.  The six tile commands of that model are cited here as
   constants; the ECTS ROM is no input of the build and nothing checks them against
   it.  Behind the planes stand 1,040 zero bytes and an all-zero palette.
+* ``inferred-level-chain`` (3811): CI8 32x16 with four stored levels, each its own PNG.
+  The format, the size and the number of levels are inferred: seven layouts have
+  this size, and no consumer was found.
 * ``empty_texture_slot`` (1035, 1036, 1208, 3062, 4018): the resource decodes to
   one zero byte.  In the ECTS build five such stubs stand where a texture
   descriptor declares a whole picture, so the form is read as a slot without a
@@ -23,10 +26,13 @@ from __future__ import annotations
 import hashlib
 
 try:
-    from scripts import hud_assets as h, texture_assets as t
+    from scripts import (hud_assets as h, texture_assets as t, texture_authored_chains as authored,
+                         texture_mip_chain as chain)
 except ModuleNotFoundError:
     import hud_assets as h
     import texture_assets as t
+    import texture_authored_chains as authored
+    import texture_mip_chain as chain
 
 RULING = 'maintainer ruling of 2026-12-25, for this resource only'
 DETAIL, DETAIL_FAMILY, SLOT_FAMILY = 2687, 'pinned-detail-storage', 'pinned-empty-slot'
@@ -41,7 +47,16 @@ TILES = (((0xF5480800, 0x01014050), (0xF2402402, 0x0147E47E)),
          ((0xF54802A8, 0x04008C23), (0xF2082082, 0x0408E08E)),
          ((0xF54802AC, 0x05005014), (0xF2042042, 0x05046046)),
          ((0xF56002AE, 0x00013C4F), (0xF2802802, 0x0083E83E)))
+CHAIN, CHAIN_FAMILY = 3811, 'pinned-inferred-chain'
+CHAIN_SHA1 = '47810d3279e8c1378d1f7fd39751373a86899adc'
+CHAIN_READING = (32, 16, 4)
+# Every CI8 layout of the payload's size: level-0 width, height and number of levels.
+CHAIN_FITS = [(16, 32, 3), (32, 16, 3), (32, 16, 4), (32, 16, 5), (64, 8, 3), (64, 8, 4), (128, 4, 3)]
+CHAIN_PALETTES = (3264, 3436)  # Credited CI8 textures, white line art, with the same 512 palette bytes.
 SCOPES = {
+    CHAIN: 'supported, not proven: the CI8 format is inferred, the 32x16 size is inferred and the number of levels '
+           'is inferred (level 3 and the 16 bytes behind it are zero); no consumer is known, and other layouts are '
+           'not excluded; level 0 shows another picture than level 1',
     DETAIL: 'complete stored planes only; the geometry rests on ECTS model bank 5 entry 3, no US consumer is known; '
             '912 of the 1,040 zero bytes are explained by nothing, the load covers the other 128; the palette is '
             'all zero, so the colours are not known; levels 1 to 4 hold one index only and are no reduction of '
@@ -110,6 +125,37 @@ def detail_contract(resource: int, payload: bytes | None) -> dict:
                 'palette': 'all zero', 'payload_sha1': DETAIL_SHA1, 'scope': SCOPES[DETAIL]}}
 
 
+def chain_contract(payload: bytes | None, palettes: dict[int, bytes | None]) -> dict:
+    """3811 in its inferred layout; ``palettes`` holds the payloads of the textures with its palette."""
+    require(payload is not None, CHAIN, 'missing from the flat archive')
+    require(hashlib.sha1(payload).hexdigest() == CHAIN_SHA1, CHAIN, 'differs from its reviewed payload')
+    require(authored.size_forced('ci8', len(payload), None) == CHAIN_FITS, CHAIN, 'the layouts of its size changed')
+    shape = authored.layout('ci8', *CHAIN_READING, alignment=authored.ALIGNMENT)
+    levels = chain.levels(shape)
+    end = levels[-1]['offset'] + levels[-1]['bytes']
+    require(chain.payload_size(shape) == len(payload) and not any(payload[end:-PALETTE_SIZE]), CHAIN,
+            'its layout or its zero alignment changed')
+    # Raises when a texel stands in the row padding, as two do at 16x32.
+    grids = authored.level_grids(payload, 'ci8', levels)
+    for resource in CHAIN_PALETTES:
+        other = palettes.get(resource)
+        require(other is not None and other[-PALETTE_SIZE:] == payload[-PALETTE_SIZE:], CHAIN,
+                f'its palette is no longer that of {resource}')
+    contract = {'format': 'ci8', 'width': levels[0]['width'], 'height': levels[0]['height'],
+                'row_layout': t.ROW_LAYOUT_TMEM, 'source_origin': 'bottom-left', 'levels': levels,
+                'palette_size': PALETTE_SIZE, 'family': CHAIN_FAMILY, 'consumer': None,
+                'zero_alignment': {'offset': end, 'size': len(payload) - PALETTE_SIZE - end,
+                                   'alignment': authored.ALIGNMENT}}
+    contract['storage_evidence'] = {
+        'kind': 'inferred-level-chain', 'ruling': RULING,
+        'misses': 'texture_authored_chains needs a size that admits one layout only; this one admits seven',
+        'layouts_of_this_size': [list(fit) for fit in CHAIN_FITS],
+        'same_palette_as': list(CHAIN_PALETTES),
+        'texels_set': [sum(value != 0 for row in grid for value in row) for grid in grids],
+        'payload_sha1': CHAIN_SHA1, 'scope': SCOPES[CHAIN]}
+    return contract
+
+
 def slot_contract(resource: int, payload: bytes | None) -> dict:
     require(resource in t.EMPTY_SLOT_RESOURCES, resource, 'the empty_texture_slot form is approved for five IDs only')
     require(payload == t.EMPTY_SLOT_PAYLOAD, resource, 'an empty texture slot decodes to one zero byte')
@@ -123,8 +169,9 @@ def load(root, rom: bytes, entries, classified) -> dict[int, dict]:
     if hashlib.sha1(rom).hexdigest() not in layout['normalized_sha1']:
         raise ValueError('pinned storage reference ROM changed')
     payloads = {entry.index: entry.data for entry in entries}
-    for resource in (DETAIL, *sorted(t.EMPTY_SLOT_RESOURCES)):
+    for resource in (DETAIL, CHAIN, *sorted(t.EMPTY_SLOT_RESOURCES)):
         require(resource not in classified, resource, 'already has a contract; remove it here')
     return {DETAIL: detail_contract(DETAIL, payloads.get(DETAIL)),
+            CHAIN: chain_contract(payloads.get(CHAIN), payloads),
             **{resource: slot_contract(resource, payloads.get(resource))
                for resource in sorted(t.EMPTY_SLOT_RESOURCES)}}

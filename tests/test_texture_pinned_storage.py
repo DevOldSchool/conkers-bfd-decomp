@@ -1,4 +1,4 @@
-"""Flat 2687 and the five empty slots: forms of the ruling of 2026-12-25, for the named resources only."""
+"""Flats 2687 and 3811 and the five empty slots: forms of the ruling of 2026-12-25, for the named resources only."""
 import copy
 import hashlib
 import json
@@ -106,12 +106,12 @@ class RomTests(unittest.TestCase):
 
     def test_real_build_path_reproduces_every_stored_stream(self):
         encoders = json.loads((ROOT / build.ENCODER_CONTRACT).read_text())['encoders']
-        self.assertEqual(set(self.contracts), {2687, *SLOTS})
+        self.assertEqual(set(self.contracts), {2687, 3811, *SLOTS})
         for resource in self.contracts:
             texture, expected = self.expected(resource)
             stored = self.rom[texture.rom_start:texture.rom_end]
             self.assertEqual(encoders[f'{texture.flat_index:04d}'], 'zlib')
-            self.assertEqual(len(stored), 915 if resource == 2687 else 7)
+            self.assertEqual(len(stored), {2687: 915, 3811: 53}.get(resource, 7))
             with self.subTest(resource=resource), tempfile.TemporaryDirectory() as parent:
                 directory = Path(parent) / 'inputs'
                 build.initialize_inputs(directory, expected, texture.payload)
@@ -164,6 +164,41 @@ class RomTests(unittest.TestCase):
             (directory / name).write_bytes(build.source_png(bytes(changed), plane))
             with self.assertRaisesRegex(ValueError, 'no longer reconstructs'):
                 build.packed_texture(directory, expected)
+
+    def test_3811_states_what_is_inferred_and_what_speaks_against_it(self):
+        contract = self.contracts[3811]
+        self.assertIsNone(contract['consumer'])
+        for text in ('CI8 format is inferred', '32x16 size is inferred', 'number of levels is inferred',
+                     'no consumer is known', 'other layouts are not excluded', 'another picture than level 1'):
+            self.assertIn(text, contract['storage_evidence']['scope'])
+        self.assertEqual([(p['visible_width'], p['visible_height'], p['offset']) for p in contract['levels']],
+                         [(32, 16, 0), (16, 8, 512), (8, 4, 640), (4, 2, 672)])
+        self.assertEqual(contract['storage_evidence']['texels_set'], [94, 11, 3, 0])
+
+    def test_3811_the_common_16x32_layout_leaves_texels_in_the_row_padding(self):
+        payload = self.by_id[3811][1].data
+        self.assertEqual(len(storage.CHAIN_FITS), 7)
+        for reading in storage.CHAIN_FITS:
+            levels = storage.chain.levels(storage.authored.layout('ci8', *reading, alignment=64))
+            with self.subTest(reading=reading):
+                if reading == (16, 32, 3):
+                    with self.assertRaisesRegex(ValueError, 'row padding'):
+                        storage.authored.level_grids(payload, 'ci8', levels)
+                else:
+                    storage.authored.level_grids(payload, 'ci8', levels)
+
+    def test_3811_refuses_other_bytes_and_another_palette(self):
+        payloads = {resource: entry.data for resource, (_, entry) in self.by_id.items()}
+        payload = payloads[3811]
+        self.assertEqual(storage.chain_contract(payload, payloads), self.contracts[3811])
+        for changed in (payload[:-1] + b'\0', payload + b'\0', b'\1' + payload[1:]):
+            with self.assertRaisesRegex(ValueError, 'reviewed payload'):
+                storage.chain_contract(changed, payloads)
+        with self.assertRaisesRegex(ValueError, 'missing'):
+            storage.chain_contract(None, payloads)
+        for other in (None, bytes(1024)):
+            with self.assertRaisesRegex(ValueError, 'no longer that of 3436'):
+                storage.chain_contract(payload, {**payloads, 3436: other})
 
     def test_the_slots_are_not_the_two_empty_table_entries(self):
         self.assertFalse({1767, 1768} & set(self.by_id))

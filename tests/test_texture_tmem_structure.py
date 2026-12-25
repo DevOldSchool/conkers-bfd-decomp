@@ -19,7 +19,7 @@ CONSUMER_LESS = ('hud-additional-artwork', 'ci8-source-image', 'ci8-factored-sou
                  'unreferenced-grid-artwork', 'unreferenced-source-image',
                  'cpu-glyph-twin', 'menu-heading-artwork', 'structured-source-image',
                  'row-pitch-source-image', 'authored-mip-chain', 'pinned-source-image',
-                 'pinned-detail-storage', 'pinned-empty-slot', tmem.FAMILY)
+                 'pinned-detail-storage', 'pinned-inferred-chain', 'pinned-empty-slot', tmem.FAMILY)
 
 
 def picture(width, height, phase=0, swapped=True):
@@ -200,6 +200,8 @@ class TmemStructureLoadTests(unittest.TestCase):
 
     def check_2687_against_consumer_proven_2689(self, contracts):
         """Belongs to texture_pinned_storage; it is here because loading every contract takes a minute."""
+        self.assertEqual([(contracts[r]['format'], contracts[r]['width'], contracts[r]['height'])
+                          for r in (3264, 3436)], [('ci8', 64, 32), ('ci8', 32, 16)])  # The palettes of 3811.
         pinned, proven = contracts[2687], contracts[2689]
         self.assertEqual((pinned['consumer'], proven['consumer']['status']), (None, 'direct-detail-indexed-base'))
         self.assertEqual((len(pinned['levels']), pinned['levels'][:5]), (6, proven['levels'][:5]))

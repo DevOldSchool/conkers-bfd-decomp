@@ -408,9 +408,49 @@ the reading: slots 1767 and 1768 are empty in another way, with a stored size of
 `packed_texture` rebuilt all eight stored streams byte for byte on the host. The full asset build
 was not part of this check.
 
+## Two resources in an inferred form (third ruling of 2026-12-25)
+
+The maintainer read the state of the last 109 open bytes and answered "All but 2647": 3811 and 3312
+count, marked as inferred. Each form is limited to its ID. **Neither reading is proven.** No model
+command, no word of the GAME data and no literal of the GAME code names either ID in the US build;
+the IDs of the same bytes in the EU build (3813, 3314), the debug build (3845, 3347) and the ECTS build
+(3735, 3224) stand behind no texture load either.
+
+| ID | Stream | Stored | Decoded | Form |
+| ---: | ---: | ---: | ---: | --- |
+| 3811 | 3809 | 53 | 1,216 | CI8 32x16 with four levels (format, size and number of levels inferred) |
+
+### 3811: CI8 32x16 with four levels, inferred
+
+`texture_pinned_storage`, kind `inferred-level-chain`: four CI8 PNGs with one palette, and the 16 zeros
+that align the pixels to 64 bytes. The payload holds 704 bytes of texels, all 0 or 1, and a
+512-byte palette.
+
+For it:
+
+- The palette is byte for byte that of credited 3264 (CI8 64x32) and 3436 (CI8 32x16), and no other flat
+  has it. Both are white line art on a clear ground, as this is.
+- All 22 other flats of 1,216 bytes are CI8 chains: 18 at 16x32 with three levels, four at 32x16
+  with four (615, 1614, 2336 and 2727).
+- Seven CI8 layouts with sides that are powers of two have this size: 16x32 with three levels,
+  32x16 with three, four or five, 64x8 with three or four, 128x4 with three. The common 16x32
+  has two non-zero texels in the row padding of its lower levels, where every credited chain has none.
+- At 32x16 level 0 is three straight lines at stored rows 3, 8 and 13, two with a gap of one texel. At
+  64x8 and 128x4 they lie beside each other and break off: 7 and 8 changes along the rows against 4.
+
+Against it:
+
+- Level 0 is another picture than level 1, which shows two small blobs. No credited chain has levels
+  that agree so little ([numbers](us_unreconstructed_followup.md#flats-1759-1586-3312-3811-and-2647)).
+- Level 2 only resembles level 1 reduced. Of eight simple filters (at least one, two, three or
+  four of the four texels set; each of the four corners) none gives it; the nearest differs in one
+  texel of 32. So the levels are kept as authored.
+- The number of levels is not measured: level 3 and the 16 bytes behind it are zero, so
+  three, four and five levels read the same bytes. Four is what the other 32x16 chains have.
+
 ## Not rebuilt
 
-Three flat resources (105 bytes) remain: 2647 (24), 3312 (28) and 3811 (53). No ruling covers them.
+Two flat resources (52 bytes) remain: 2647 (24) and 3312 (28).
 
 ## Validation (2026-12-23)
 
