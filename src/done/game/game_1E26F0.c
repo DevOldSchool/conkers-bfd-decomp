@@ -44,18 +44,18 @@ s32 func_151B5240(s16 arg0, u8 arg1, s32 arg2) {
     return temp_v0;
 }
 typedef struct {
-    s32 first;
-    s32 second;
+    struct127 *first;
+    struct127 *second;
     u8 firstFlag;
     u8 secondFlag;
 } Game1E26F0Pair;
 
 typedef struct {
     Vtx_t vertices[2][44];
-    s32 first;
+    struct127 *first;
     u8 firstFlag;
     u8 pad585[3];
-    s32 second;
+    struct127 *second;
     u8 secondFlag;
     u8 pad58D[3];
     f32 width;
@@ -102,15 +102,15 @@ Gfx *func_151B5328(Gfx *gdl, TimedEffect *arg1, s16 arg2) {
 
     failed = 0;
     state = (Game1E26F0State *)(arg1 + 1);
-    if (*(s32 *)state->first == 0 || state->firstFlag != *(u8 *)(state->first + 0x3B)) {
+    if (state->first->interaction_state == 0 || state->first->unique_id != state->firstFlag) {
         failed = 1;
     }
-    if (*(s32 *)state->second == 0 || state->secondFlag != *(u8 *)(state->second + 0x3B)) {
+    if (state->second->interaction_state == 0 || state->second->unique_id != state->secondFlag) {
         failed = 1;
     }
-    if (!failed && *(s32 *)(state->first + 0x1D4) != 0 && *(s32 *)(state->second + 0x1D4) != 0) {
-        func_15143134(D_800AA400, &start.x, *(s32 *)(state->first + 0x1D4) + (D_8008FB80 << 6));
-        func_15143134(D_800AA40C, &end.x, *(s32 *)(state->second + 0x1D4) + (D_8008FB84 << 6));
+    if (!failed && state->first->jointMatrices != NULL && state->second->jointMatrices != NULL) {
+        func_15143134(D_800AA400, &start.x, (s32)&state->first->jointMatrices[D_8008FB80]);
+        func_15143134(D_800AA40C, &end.x, (s32)&state->second->jointMatrices[D_8008FB84]);
         changed = 1;
         vtx = state->vertices[D_800BE9C0];
         pos = &D_800DBFF0[arg2].position;
@@ -241,7 +241,7 @@ void func_151B5A9C(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     } else if (arg2 == 0) {
         s32 current = arg1->subject.address;
 
-        if (current == state->first || current == state->second ||
+        if (current == (s32)state->first || current == (s32)state->second ||
             arg1->unk_04.key == state->firstFlag || arg1->unk_04.key == state->secondFlag) {
             func_1516972C(arg0);
         }

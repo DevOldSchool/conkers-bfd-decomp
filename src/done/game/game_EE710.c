@@ -53,17 +53,6 @@ typedef struct {
     u8 pad76[0x6];
 } FootParticle;
 
-typedef struct {
-    u8 pad0[0x3B];
-    u8 channel;
-    u8 pad3C[0x110];
-    f32 scaleX, scaleY;
-    u8 pad154[0x2C];
-    f32 height;
-    u8 pad184[0x50];
-    s32 transform;
-} FootActor;
-
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void func_1514C2F0(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
 f32 func_150ADA68(void);
@@ -74,7 +63,7 @@ typedef struct FootSpawned {
 } FootSpawned;
 
 /* Raw callers select foot 0 or 1 and supply the active actor. */
-void func_150C1260(FootActor *arg0, u8 arg1) {
+void func_150C1260(struct127 *arg0, u8 arg1) {
     Vec3f position;
     s32 joint;
     f32 scale;
@@ -88,11 +77,11 @@ void func_150C1260(FootActor *arg0, u8 arg1) {
     FootSpawned *spawned;
     f32 radius;
 
-    scale = (arg0->scaleX + arg0->scaleY) * 0.5f;
+    scale = (arg0->xz_scale + arg0->y_scale) * 0.5f;
     if (arg0 == NULL) {
         return;
     }
-    if (arg0->transform == 0) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
     // RULE-EXCEPTION: uninitialised read, the reference stores joint only for feet 0 and 1 (0x150C12F0, 0x150C12F4) and loads its slot for every foot at 0x150C12FC
@@ -104,10 +93,10 @@ void func_150C1260(FootActor *arg0, u8 arg1) {
         joint = 0x11;
         break;
     }
-    func_15142314((void *)arg0->transform, joint, &position.x);
+    func_15142314((void *)(s32)arg0->jointMatrices, joint, &position.x);
     radius = scale * 80.0f;
-    func_1514C2F0(position.x, arg0->height, position.z, radius, 0, 0x10, 0x10, 0, 0, radius * 4.0f, 0, 0xFF);
-    func_15165F80(-1, (s32)position.x, (s32)((f32)(s32)arg0->height + 2.0f), (s32)position.z, 0xB, 0x13, 0, 0xFF, 0);
+    func_1514C2F0(position.x, arg0->groundY, position.z, radius, 0, 0x10, 0x10, 0, 0, radius * 4.0f, 0, 0xFF);
+    func_15165F80(-1, (s32)position.x, (s32)((f32)(s32)arg0->groundY + 2.0f), (s32)position.z, 0xB, 0x13, 0, 0xFF, 0);
     particle.field56 = 5;
     particle.field50 = 0x29E8;
     particle.field58 = 0;
@@ -129,7 +118,7 @@ void func_150C1260(FootActor *arg0, u8 arg1) {
     particle.field4 = 0.4f;
     particle.field48 = 0.0f;
     particle.field4C = -0.9f;
-    particle.field70 = arg0->channel;
+    particle.field70 = arg0->unique_id;
     particle.field72 = 0x10;
     particle.field74 = 0xF;
     count = (func_150ADA20() & 7) + 5;
@@ -140,7 +129,7 @@ void func_150C1260(FootActor *arg0, u8 arg1) {
         sinv = func_151423D8(angle);
         particle.field54 = (func_150ADA20() & 0x1F) + 0xF;
         particle.field28 = (radius * cosv) + position.x;
-        particle.field2C = arg0->height + 2.0f;
+        particle.field2C = arg0->groundY + 2.0f;
         particle.field38 = speed;
         particle.field30 = (radius * sinv) + position.z;
         particle.field34 = speed * cosv;
@@ -156,7 +145,7 @@ void func_150C1260(FootActor *arg0, u8 arg1) {
         particle.field44 = 25.0f - (func_150ADA68() * 50.0f);
         spawned = func_15132A4C(&particle, 3, 0xFF, 4, 0xFF, 0);
         if (spawned != NULL) {
-            spawned->height = arg0->height;
+            spawned->height = arg0->groundY;
         }
     }
 }

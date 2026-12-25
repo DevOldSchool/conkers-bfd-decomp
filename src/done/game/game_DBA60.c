@@ -67,17 +67,6 @@ void func_150AE5B0(GameDBA60Camera *arg0) {
     }
     arg0->flags84 &= 0xFFFEFFFF;
 }
-typedef struct GameDBA60Owner {
-    s32 field00;
-    u8 pad04[0x37];
-    u8 field3B;
-    u8 pad3C[0x144];
-    f32 field180;
-    u32 flags184;
-    u8 pad188[0x4C];
-    s32 field1D4;
-} GameDBA60Owner;
-
 typedef struct GameDBA60Emitter {
     u8 pad00;
     u8 field01;
@@ -85,7 +74,7 @@ typedef struct GameDBA60Emitter {
     u8 field0C;
     u8 pad0D[0x1B];
     struct GameDBA60Link {
-        GameDBA60Owner *owner;
+        struct127 *owner;
         u8 ownerId;
         u8 attachPoint;
     } link;
@@ -133,7 +122,7 @@ f32 func_150ADA68(void);
 
 void func_150AE790(GameDBA60Emitter *arg0) {
     struct GameDBA60Link *link;
-    GameDBA60Owner *owner;
+    struct127 *owner;
     GameDBA60Spawn spawn;
     GameDBA60Motion motion;
     s32 count;
@@ -150,14 +139,14 @@ void func_150AE790(GameDBA60Emitter *arg0) {
     link = &arg0->link;
     if (arg0->link.owner != NULL) {
         owner = link->owner;
-        if (owner->field00 != 0) {
-            if (owner->field1D4 != 0 && owner->field3B == link->ownerId) {
-                func_15142314((void *)owner->field1D4, link->attachPoint, &spawn.x);
+        if (owner->interaction_state != 0) {
+            if (owner->jointMatrices != NULL && owner->unique_id == link->ownerId) {
+                func_15142314((void *)(s32)owner->jointMatrices, link->attachPoint, &spawn.x);
                 spawn.field10 = 1;
                 spawn.field0E = 1;
                 motion.field19 = 0;
-                motion.field1A = 0xFF - ((link->owner->flags184 >> 5) & 3) * 64;
-                motion.field14 = link->owner->field180;
+                motion.field1A = 0xFF - ((link->owner->groundMaterial >> 5) & 3) * 64;
+                motion.field14 = link->owner->groundY;
                 motion.field18 = 8;
                 motion.alpha = 0xFF;
                 count = func_150ADA20() % 9U + 12;
@@ -235,7 +224,7 @@ void func_15001A08(void);
 void func_15001B08(void);
 extern GameDBA60EntryList D_800886E0[];
 
-void func_150AEB9C(void *arg0) {
+void func_150AEB9C(struct127 *arg0) {
     u32 *cursor;
     u32 end;
     u32 checksum;
@@ -262,7 +251,7 @@ void func_150AEB9C(void *arg0) {
                 struct GameDBA60Link *link = &effect->link;
 
                 link->owner = arg0;
-                link->ownerId = ((GameDBA60Owner *)arg0)->field3B;
+                link->ownerId = arg0->unique_id;
                 link->attachPoint = D_800886E0[set].entries[i].field_0;
             } else {
                 // RULE-EXCEPTION: branch order, the stores sit in the taken arm; if (effect == NULL) return; scores 1420 (s3 for set is dropped, sw s2,44(sp) at 0x150AEBA0 moves)

@@ -7,16 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_owner_particle_cores.md
  */
 
-typedef struct GameE2E00Target5950 {
-    s32 active;
-    u8 pad4[0x10];
-    f32 position[3];
-    u8 pad20[0x1B];
-    u8 type;
-    u8 pad3C[0x198];
-    s32 field_1D4;
-} GameE2E00Target5950;
-
 typedef struct GameE2E00Owner5950 {
     u8 pad0;
     u8 field_1;
@@ -25,7 +15,7 @@ typedef struct GameE2E00Owner5950 {
     u8 padD;
     s16 result;
     u8 pad10[0x18];
-    GameE2E00Target5950 *target;
+    struct127 *target;
     u8 field_2C;
 } GameE2E00Owner5950;
 
@@ -49,24 +39,24 @@ void func_150B5950(GameE2E00Owner5950 *arg0) {
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x34 that no instruction touches; without this local the frame is 0x30 not 0x38 (score 61); an unused or once-used roll also scores 0
     f32 roll;
     f32 position[3];
-    GameE2E00Target5950 *target;
+    struct127 *target;
 
     target = arg0->target;
-    if ((target->active == 0) || (target->type != arg0->field_2C)) {
+    if ((target->interaction_state == 0) || (target->unique_id != arg0->field_2C)) {
         arg0->result = -1;
         return;
     }
-    if (target->field_1D4 != 0) {
+    if (target->jointMatrices != NULL) {
         roll = func_150ADA68();
         if (roll < 0.10824f) {
-            position[0] = target->position[0];
-            position[1] = target->position[1];
-            position[2] = target->position[2];
+            position[0] = target->x_position;
+            position[1] = target->y_position;
+            position[2] = target->z_position;
             func_150B5A3C(position, arg0->field_C, arg0->field_1);
         }
         roll = func_150ADA68();
         if (roll < 0.10824f) {
-            func_150B60E0((struct127 *)target, position);
+            func_150B60E0(target, position);
             func_150B5A3C(position, arg0->field_C, arg0->field_1);
         }
     }

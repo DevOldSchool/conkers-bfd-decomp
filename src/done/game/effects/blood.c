@@ -557,23 +557,13 @@ void *func_15134DAC(void *arg0, s32 arg1) {
     *((f32 *)(((s32)v0) + 0x78)) = f0;
     return v0;
 }
-typedef struct BloodSprayOwner {
-    s32 unk0;
-    u8 unk_4[0x37];
-    u8 unk3B;
-    u8 unk_3C[0x38];
-    u8 unk74;
-    u8 unk_75[0x15F];
-    u8 *unk1D4;
-} BloodSprayOwner;
-
 typedef struct BloodSpray {
     u8 unk_0[0x10];
     s32 flags;
     u8 unk_14[4];
     u8 unk18;
     u8 unk_19[3];
-    BloodSprayOwner *owner;
+    struct127 *owner;
     u8 unk20;
     u8 unk_21[3];
     Vec3f unk24;
@@ -617,13 +607,13 @@ void func_15134E48(void *arg0) {
     u8 *bone;
 
     remove = 0;
-    if ((spray->owner->unk0 == 0) || (spray->owner->unk3B != spray->unk18)) {
+    if ((spray->owner->interaction_state == 0) || (spray->owner->unique_id != spray->unk18)) {
         remove = 1;
     }
     if (spray->flags & 1) {
         if (remove == 0) {
-            if ((spray->owner->unk1D4 != NULL) && ((spray->owner->unk74 & 0xF) != 0xF)) {
-                bone = spray->owner->unk1D4 + (spray->unk20 << 6);
+            if ((spray->owner->jointMatrices != NULL) && ((spray->owner->hiddenViews & 0xF) != 0xF)) {
+                bone = (u8 *)&spray->owner->jointMatrices[spray->unk20];
                 spray->unk54 -= D_800BE9E4;
                 if (spray->unk54 < -spray->unk40) {
                     spray->unk54 = spray->unk3E;
@@ -1707,35 +1697,20 @@ void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 
     }
 }
 
-typedef struct BloodImpactActor {
-    u8 pad0[4];
-    u8 kind;
-    u8 pad5[0x6F];
-    u8 flags74;
-    u8 pad75[0x8F];
-    u8 state104;
-    u8 pad105[0x20];
-    u8 state125;
-    u8 pad126[0xA4];
-    u8 count;
-    u8 pad1CB[9];
-    void *transforms;
-} BloodImpactActor;
-
 void func_15136F50(Vec3f *, Vec3f *, Vec3f *, u8, u8, s32);
 void func_151C329C(void *, u8, s32);
 void func_151C577C(Vec3f *, Vec3f *, Vec3f *, u8, u8, u8, u8, s32);
 
-void func_15137610(BloodImpactActor *arg0, Vec3f *arg1, Vec3f *arg2,
+void func_15137610(struct127 *arg0, Vec3f *arg1, Vec3f *arg2,
                    Vec3f *arg3, u8 arg4, s32 arg5) {
     s32 mode;
 
     if (arg0 != 0) {
-        if (arg0->transforms == 0 || (arg0->flags74 & 0xF) == 0xF ||
-            (s32)arg0->count <= 0) {
+        if (arg0->jointMatrices == NULL || (arg0->hiddenViews & 0xF) == 0xF ||
+            (s32)arg0->health <= 0) {
             return;
         }
-        mode = arg0->kind;
+        mode = arg0->id;
         switch (mode) {
             case 5:
             case 0xAD:
@@ -1773,19 +1748,19 @@ void func_15137610(BloodImpactActor *arg0, Vec3f *arg1, Vec3f *arg2,
             case 0x7A:
             case 0x8D:
             case 0xB1:
-                mode = arg0->state125;
+                mode = arg0->immune;
                 if (mode == 0xFF) {
                     if ((func_150ADA20() & 0x1F) == 0) {
                         mode = 1;
                         break;
                     }
-                } else if (mode == 0 && arg0->state104 == 0) {
+                } else if (mode == 0 && arg0->stunned == 0) {
                     mode = 1;
                     break;
                 }
                 return;
             default:
-                if (arg0->state125 == 0 && arg0->state104 == 0) {
+                if (arg0->immune == 0 && arg0->stunned == 0) {
                     mode = 0;
                 } else {
                     return;

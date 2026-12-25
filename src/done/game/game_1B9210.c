@@ -37,21 +37,6 @@ typedef struct {
     u8 unknown1E[2];
 } Game1B9210Setup;
 
-typedef struct Game1B9210Model {
-    s32 unk_0;
-    u8 unk_4[0x37];
-    u8 unk_3B;
-    u8 unk_3C[0x148];
-    u32 unk_184;
-    u8 unk_188[0x24];
-    s16 joints[2][3];
-    s8 unk_1B8;
-    u8 unk_1B9;
-    s8 unk_1BA;
-    u8 unk_1BB[0x19];
-    s32 unk_1D4;
-} Game1B9210Model;
-
 typedef struct Game1B9210Emitter {
     u8 unk_0;
     u8 unk_1;
@@ -64,7 +49,7 @@ typedef struct Game1B9210Emitter {
     f32 riseRange;
     s16 countRange;
     s16 angleRange;
-    Game1B9210Model *model;
+    struct127 *model;
     u8 unk_28;
     u8 unk_29;
     u8 unk_2A;
@@ -97,12 +82,12 @@ void func_1518BD60(u8 *arg0) {
     u8 index;
     TrailEffect *trail;
     Game1B9210TrailLink *link;
-    Game1B9210Model *model;
+    struct127 *model;
 
     for (index = 0; index < 2; index++) {
         emitter->timers[index] -= D_800BE9E4;
         model = emitter->model;
-        if (model != NULL && model->unk_0 != 0 && model->unk_1D4 != 0 && model->unk_3B == emitter->unk_28) {
+        if (model != NULL && model->interaction_state != 0 && model->jointMatrices != NULL && model->unique_id == emitter->unk_28) {
             if (emitter->timers[index] < 0) {
                 angle = func_150ADA20() % (u32)(emitter->angleRange + 1);
                 sine = func_151423D8(angle);
@@ -129,7 +114,7 @@ void func_1518BD60(u8 *arg0) {
                 motion.x = speed * cosine;
                 motion.z = speed * sine;
                 motion.flags = emitter->unk_2A | 8;
-                motion.alpha = 0xFF - ((emitter->model->unk_184 >> 5) & 3) * 64;
+                motion.alpha = 0xFF - ((emitter->model->groundMaterial >> 5) & 3) * 64;
                 motion.opacity = 0xFF;
                 trail = func_15147DA0(&spawn, &motion, spawn.count * 12 + 8, 5, 1, 0, 2, 1, 0, 0, 0, &setup, 0, emitter->unk_C, emitter->unk_1);
                 // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
@@ -145,8 +130,8 @@ void func_1518BD60(u8 *arg0) {
                 }
                 model = emitter->model;
             }
-            emitter->x[index] = model->joints[index][0];
-            emitter->z[index] = emitter->model->joints[index][2];
+            emitter->x[index] = ((s16 (*)[3])&model->unk_1AC)[index][0];
+            emitter->z[index] = ((s16 (*)[3])&emitter->model->unk_1AC)[index][2];
         }
     }
 }
@@ -178,15 +163,15 @@ s32 func_1518C0B8(TrailEffect *arg0) {
     link = &payload->link;
     velocities = payload->velocities;
     i = arg0->tail;
-    if (link->owner->model == NULL || link->owner->model->unk_0 == 0 ||
-        link->owner->model->unk_1D4 == 0 || link->owner->model->unk_3B != link->owner->unk_28) {
+    if (link->owner->model == NULL || link->owner->model->interaction_state == 0 ||
+        link->owner->model->jointMatrices == NULL || link->owner->model->unique_id != link->owner->unk_28) {
         return 0;
     }
-    base.x = link->owner->model->joints[link->index][0];
-    base.y = link->owner->model->joints[link->index][1];
-    base.z = link->owner->model->joints[link->index][2];
-    dx = link->owner->model->unk_1B8 * 0.00390625f;
-    dz = link->owner->model->unk_1BA * 0.00390625f;
+    base.x = ((s16 (*)[3])&link->owner->model->unk_1AC)[link->index][0];
+    base.y = ((s16 (*)[3])&link->owner->model->unk_1AC)[link->index][1];
+    base.z = ((s16 (*)[3])&link->owner->model->unk_1AC)[link->index][2];
+    dx = link->owner->model->unk_1B8[0] * 0.00390625f;
+    dz = link->owner->model->unk_1B8[2] * 0.00390625f;
     if (dx * dx + dz * dz != 0.0f) {
         f32 inverse;
 

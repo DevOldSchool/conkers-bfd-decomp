@@ -43,16 +43,7 @@ void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_151D5148(void *);
 void *func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, f32 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-typedef struct Game12C1E0EmissionOwner {
-    u8 pad0[4];
-    u8 kind;
-    u8 pad5[0x6F];
-    u8 flags74;
-    u8 pad75[0x15F];
-    u8 (*resource1D4)[0x40];
-} Game12C1E0EmissionOwner;
-
-void func_150FED30(f32 *arg0, s32 arg1, s32 arg2) {
+void func_150FED30(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     f32 endpoint[3];
     f32 direction[3];
@@ -77,15 +68,15 @@ void func_150FED30(f32 *arg0, s32 arg1, s32 arg2) {
     if (lookup != 0) {
         func_151D5148(arg0);
         func_150FF2AC(arg0, direction, axis0, axis1);
-        if (((Game12C1E0EmissionOwner *)arg0)->resource1D4 != 0 &&
-            (((Game12C1E0EmissionOwner *)arg0)->flags74 & 0xF) != 0xF) {
+        if (arg0->jointMatrices != NULL &&
+            (arg0->hiddenViews & 0xF) != 0xF) {
             valid = 1;
         } else {
             valid = 0;
         }
         func_150FF2D4(&valid, points, position, hit, normal, direction,
                      (s32)axis0, (s32)axis1, (s32)output0, (s32)output1,
-                     (s32)&value0, (s32)&value1, endpoint, arg0, lookup);
+                     (s32)&value0, (s32)&value1, endpoint, (f32 *)arg0, lookup);
         random0 = func_150ADA68();
         random1 = func_150ADA68();
         randomWord = func_150ADA20();
@@ -94,7 +85,7 @@ void func_150FED30(f32 *arg0, s32 arg1, s32 arg2) {
         } else {
             kind = 0x1A;
         }
-        if (((Game12C1E0EmissionOwner *)arg0)->kind == 0x98) {
+        if (arg0->id == 0x98) {
             directionSign = 1;
         } else {
             directionSign = -1;
@@ -102,13 +93,13 @@ void func_150FED30(f32 *arg0, s32 arg1, s32 arg2) {
         func_151C229C(endpoint, direction, value0, value1, 1, 0,
                      300.0f, 0.0033333334f, random0 * 10.0f + 25.0f,
                      random1 * 200.0f + 600.0f, 50.0f,
-                     ((u32)randomWord % 156U) + 0x64, arg0,
+                     ((u32)randomWord % 156U) + 0x64, (f32 *)arg0,
                      0x63, 1, 1, 1, 0, 1, 0, kind, 0.0f, 0xFF,
                      directionSign, 0, *(u8 *)((u8 *)&arg1 + 3), arg2);
         if (valid != 0) {
             func_151D3F14((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), arg2);
             func_151D4408(hit, normal,
-                (s32)((Game12C1E0EmissionOwner *)arg0)->resource1D4[*(u8 *)(lookup + 2)], arg0, 1.0f, *(u8 *)((u8 *)&arg1 + 3), arg2);
+                (s32)arg0->jointMatrices[*(u8 *)(lookup + 2)], arg0, 1.0f, *(u8 *)((u8 *)&arg1 + 3), arg2);
             func_150FF474(position, points, *(u8 *)((u8 *)&arg1 + 3), arg2);
         }
     }

@@ -8,33 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-typedef struct Game128D70Player {
-    u8 pad0[0x23D];
-    u8 index;
-} Game128D70Player;
-
-typedef struct Game128D70State {
-    u8 pad0[0x130];
-    Vec3f normal;
-    Vec3f point;
-    u8 pad148[0x4F];
-    u8 aiming;
-} Game128D70State;
-
-typedef struct Game128D70Actor {
-    s32 id;
-    u8 kind;
-    u8 pad5[0x36];
-    u8 type;
-    u8 pad3C[0x38];
-    u8 flags;
-    u8 pad75[0x15F];
-    s32 matrices;
-    u8 pad1D8[0x140];
-    Game128D70Player *player;
-    Game128D70State *state;
-} Game128D70Actor;
-
 typedef struct Game128D70Sprite {
     f32 x;
     f32 y;
@@ -64,7 +37,7 @@ typedef struct Game128D70Sprite {
 
 typedef struct Game128D70Target {
     u8 side;
-    Game128D70Player *player;
+    struct108 *player;
 } Game128D70Target;
 
 s32 *func_1507515C(s32);
@@ -76,7 +49,7 @@ void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void func_1515572C(s32, u8);
 
-void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s32 arg5) {
+void func_150FB8C0(struct127 *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s32 arg5) {
     static const u8 D_800A1DD0[2] = { 5, 7 };
     static const Vec3f D_800A1DD4[2] = { { 13.0f, 0.0f, 200.0f }, { -13.0f, 0.0f, 200.0f } };
     static const Vec3f D_800A1DEC[2] = { { 13.0f, 0.0f, 300.0f }, { -13.0f, 0.0f, 300.0f } };
@@ -87,7 +60,7 @@ void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s
     static const Vec3f D_800A1E50[2] = { { 0.0f, 0.0f, 300.0f }, { 0.0f, 0.0f, 300.0f } };
     static const Vec3f D_800A1E68[2] = { { 50.0f, 0.0f, 200.0f }, { -50.0f, 0.0f, 200.0f } };
     static const Vec3f D_800A1E80[2] = { { 0.0f, 50.0f, 220.0f }, { 0.0f, 50.0f, 220.0f } };
-    Game128D70Actor *actor;
+    struct127 *actor;
     u8 aiming;
     Vec3f position;
     Vec3f target;
@@ -109,20 +82,20 @@ void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s
         actor = NULL;
         aiming = 0;
     } else {
-        actor = (Game128D70Actor *)func_1507515C((s32)arg0);
-        if (actor == NULL || actor->state == NULL) {
+        actor = (struct127 *)func_1507515C((s32)arg0);
+        if (actor == NULL || actor->extension == NULL) {
             return;
         }
-        if (actor->state->aiming) {
+        if (actor->extension->firstPersonView) {
             aiming = 1;
         } else {
             aiming = 0;
         }
     }
-    if (arg0->matrices == 0) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
-    if (arg0->kind == 0x23) {
+    if (arg0->id == 0x23) {
         inputs[0] = (f32 *)&D_800A1E38[arg1];
         if (aiming) {
             inputs[1] = (f32 *)&D_800A1E68[arg1];
@@ -130,7 +103,7 @@ void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s
             inputs[1] = (f32 *)&D_800A1E50[arg1];
         }
         inputs[2] = (f32 *)&D_800A1E80[arg1];
-        transform = (D_800A1E34[arg1] << 6) + arg0->matrices;
+        transform = (s32)&arg0->jointMatrices[D_800A1E34[arg1]];
     } else {
         offset.x = (13.0f - (1.0f + func_150ADA68() * 6.0f)) * (arg1 ? -1 : 1);
         offset.y = D_800A1DEC[arg1].y;
@@ -142,7 +115,7 @@ void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s
             inputs[1] = &offset.x;
         }
         inputs[2] = (f32 *)&D_800A1E1C[arg1];
-        transform = (D_800A1DD0[arg1] << 6) + arg0->matrices;
+        transform = (s32)&arg0->jointMatrices[D_800A1DD0[arg1]];
     }
     outputs[0] = &position.x;
     if (aiming) {
@@ -160,7 +133,7 @@ void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s
         f32 t;
         Vec3f *point;
 
-        point = &actor->state->point;
+        point = &actor->extension->viewOrigin;
         start.x -= position.x;
         start.y -= position.y;
         start.z -= position.z;
@@ -172,14 +145,14 @@ void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s
         dy = position.y - point->y;
         dz = position.z - point->z;
         t = (normal.x * dx + normal.y * dy + normal.z * dz) /
-            (normal.x * actor->state->normal.x + normal.y * actor->state->normal.y +
-             normal.z * actor->state->normal.z);
-        hit.x = point->x + t * actor->state->normal.x;
-        hit.y = point->y + t * actor->state->normal.y;
-        hit.z = point->z + t * actor->state->normal.z;
-        direction.x = actor->state->normal.x;
-        direction.y = actor->state->normal.y;
-        direction.z = actor->state->normal.z;
+            (normal.x * actor->extension->viewDirection.x + normal.y * actor->extension->viewDirection.y +
+             normal.z * actor->extension->viewDirection.z);
+        hit.x = point->x + t * actor->extension->viewDirection.x;
+        hit.y = point->y + t * actor->extension->viewDirection.y;
+        hit.z = point->z + t * actor->extension->viewDirection.z;
+        direction.x = actor->extension->viewDirection.x;
+        direction.y = actor->extension->viewDirection.y;
+        direction.z = actor->extension->viewDirection.z;
     } else {
         target.x -= position.x;
         target.y -= position.y;
@@ -191,12 +164,12 @@ void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s
         u8 mask;
         s8 kind;
 
-        if (!aiming || actor->player == NULL) {
+        if (!aiming || actor->camera == NULL) {
             mask = 0xFF;
         } else {
             // RULE-EXCEPTION: compiler-deleted & 0xFF (as in func_150FC368), without it here and for flashMask below
             // the temporaries are renumbered and the score is 1695
-            mask = ~(1U << actor->player->index) & 0xFF;
+            mask = ~(1U << actor->camera->viewIndex) & 0xFF;
         }
         if (D_800BE9F0 == 0x34 || D_800BE9F0 == 0x26) {
             kind = 5;
@@ -209,7 +182,7 @@ void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s
                       func_150ADA20() % 31U + 0xE1, actor != NULL ? (u8 *)actor : (u8 *)arg0, 1, 1,
                       D_800BE616 ? 0 : 1, 0x32, 0, 1, kind, 0x2C, arg2, mask, 0, 0, arg4, arg5);
     }
-    if ((arg0->flags & 0xF) != 0xF) {
+    if ((arg0->hiddenViews & 0xF) != 0xF) {
         if (!(func_150ADA20() & 7)) {
             LightSettings light;
             s32 lightPosition[3];
@@ -230,21 +203,21 @@ void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s
 
             values[1] = func_150ADA68() * 2.4350002f + 3.5340002f;
             values[0] = func_150ADA68() * 43.4f + 48.4f;
-            if (!aiming || actor->player == NULL) {
+            if (!aiming || actor->camera == NULL) {
                 flashMask = 0xFF;
             } else {
-                flashMask = ~(1U << actor->player->index) & 0xFF;
+                flashMask = ~(1U << actor->camera->viewIndex) & 0xFF;
             }
             func_15102B38((s32)arg0,
-                          arg0->kind == 0x23 ? D_800A1E34[arg1] : D_800A1DD0[arg1],
-                          (Vec3f *)(arg0->kind == 0x23 ? &D_800A1E38[arg1] : &D_800A1DD4[arg1]),
-                          (Vec3f *)(arg0->kind == 0x23 ? &D_800A1E50[arg1] : &D_800A1DEC[arg1]),
+                          arg0->id == 0x23 ? D_800A1E34[arg1] : D_800A1DD0[arg1],
+                          (Vec3f *)(arg0->id == 0x23 ? &D_800A1E38[arg1] : &D_800A1DD4[arg1]),
+                          (Vec3f *)(arg0->id == 0x23 ? &D_800A1E50[arg1] : &D_800A1DEC[arg1]),
                           values, func_150ADA20() % 3U + 4, func_150ADA20() % 101U + 0x9B,
                           func_150ADA68() * 1012.0f + 1497.0f, (s32)&position, flashMask, 0, -1,
                           arg4, arg5);
         }
     }
-    if (aiming && actor->player != NULL) {
+    if (aiming && actor->camera != NULL) {
         Game128D70Sprite sprite;
         Game128D70Target pair;
 
@@ -282,10 +255,10 @@ void func_150FB8C0(Game128D70Actor *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s
         sprite.field3C = 0x20;
         sprite.field40 = 0;
         sprite.field41 = 7;
-        sprite.player = actor->player->index;
+        sprite.player = actor->camera->viewIndex;
         func_1515548C(&sprite, 0, 0, 0, 0, 0, arg5);
         pair.side = arg1;
-        pair.player = actor->player;
+        pair.player = actor->camera;
         func_1515572C((s32)&pair, 0x37);
     }
 }
@@ -316,7 +289,7 @@ void func_150FC368(BeamEffect *arg0) {
 }
 
 typedef struct Game128D70Owner {
-    Game128D70Actor *owner;
+    struct127 *owner;
     u8 type;
     u8 pad5[3];
     f32 value;
@@ -327,7 +300,7 @@ typedef struct Game128D70Owner {
     s16 field14;
     s8 player;
     u8 pad17;
-    Game128D70Actor *other;
+    struct127 *other;
     u8 otherType;
     u8 field1D;
     u8 pad1E[2];
@@ -348,29 +321,29 @@ typedef struct Game128D70Effect {
 void *func_10022EC0(void *, const void *, u32);
 void *func_15164780(u8 *, s32, u8, s32);
 
-void func_150FC438(Game128D70Actor *arg0, Game128D70Actor *arg1, u8 arg2, u8 arg3) {
+void func_150FC438(struct127 *arg0, struct127 *arg1, u8 arg2, u8 arg3) {
     Game128D70Owner owner;
     u8 *object;
-    Game128D70Player *player;
+    struct108 *player;
     Game128D70Effect effect;
     Game128D70Owner *result;
 
     owner.owner = arg0;
-    owner.type = arg0->type;
+    owner.type = arg0->unique_id;
     owner.value = 0.0f;
     owner.fieldC = 0;
     owner.mode = arg2;
     owner.effect = 0;
     owner.field14 = 0;
     owner.field1D = arg3;
-    if (arg1 != 0 && (player = arg1->player) != 0) {
-        owner.player = player->index;
+    if (arg1 != 0 && (player = arg1->camera) != 0) {
+        owner.player = player->viewIndex;
     } else {
         owner.player = -1;
     }
     owner.other = arg1;
     if (arg1 != 0) {
-        owner.otherType = arg1->type;
+        owner.otherType = arg1->unique_id;
     } else {
         owner.otherType = 0xFF;
     }
@@ -378,12 +351,12 @@ void func_150FC438(Game128D70Actor *arg0, Game128D70Actor *arg1, u8 arg2, u8 arg
     result = (Game128D70Owner *)((u32)object + 0x28U);
     if (object != 0) {
         func_10022EC0(result, &owner, 0x20);
-        if (arg1 != 0 && arg1->player != 0) {
+        if (arg1 != 0 && arg1->camera != 0) {
             effect.kind = 4;
             effect.field1 = -1;
             effect.field2 = -1;
             effect.lifetime = 0x12C;
-            effect.player = arg1->player->index;
+            effect.player = arg1->camera->viewIndex;
             effect.field8 = 12.0f;
             effect.fieldC = 20.0f;
             effect.field10 = 19.0f;
@@ -422,11 +395,11 @@ void func_150FC614(TimedEffect *arg0) {
     owner->value -= D_800BE9A4;
     if (owner->value < 0.0f) {
         do {
-            func_150FB8C0((Game128D70Actor *)actor, owner->fieldC, -owner->value, owner->mode,
+            func_150FB8C0(actor, owner->fieldC, -owner->value, owner->mode,
                            arg0->unk_0C, arg0->link.group);
             owner->fieldC ^= 1;
             if (owner->other != 0) {
-                state = (struct126 *)owner->other->state;
+                state = owner->other->extension;
                 if (state != 0) {
                     state->attackCount += 1;
                 }
@@ -477,25 +450,25 @@ void func_150FC818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         first = arg1->subject.address;
         current = (s32)state->owner;
         if (first == current) {
-            state->owner = (Game128D70Actor *)arg1->unk_04.address;
+            state->owner = (struct127 *)arg1->unk_04.address;
             state->type = arg1->unk_09;
             return;
         }
         second = arg1->unk_04.address;
         if (second == current) {
-            state->owner = (Game128D70Actor *)first;
+            state->owner = (struct127 *)first;
             state->type = arg1->unk_08;
             return;
         }
         current = (s32)state->other;
         if (current != 0) {
             if (first == current) {
-                state->other = (Game128D70Actor *)second;
+                state->other = (struct127 *)second;
                 state->otherType = arg1->unk_09;
                 return;
             }
             if (second == current) {
-                state->other = (Game128D70Actor *)first;
+                state->other = (struct127 *)first;
                 state->otherType = arg1->unk_08;
             }
         }

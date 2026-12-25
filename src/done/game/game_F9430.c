@@ -8,13 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_radial_particle_composite.md
  */
 
-typedef struct GameF9430Actor {
-    u8 unk_000[0x7A];
-    u16 unk_07A;
-    u8 unk_07C[0x158];
-    s32 unk_1D4;
-} GameF9430Actor;
-
 typedef struct GameF9430Emitter {
     u8 unk_00;
     u8 unk_01;
@@ -88,7 +81,7 @@ void *func_10022EC0(void *, const void *, u32);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_150C88D0(GameF9430RadialDesc *, s32, u8, s32);
 
-void func_150CBF80(GameF9430Actor *arg0, u8 arg1, s32 arg2, u8 arg3) {
+void func_150CBF80(struct127 *arg0, u8 arg1, s32 arg2, u8 arg3) {
     Vec3f position;
     const GameF9430Emitter *entry;
     f32 red;
@@ -103,12 +96,12 @@ void func_150CBF80(GameF9430Actor *arg0, u8 arg1, s32 arg2, u8 arg3) {
     if (arg0 == NULL) {
         return;
     }
-    if (arg0->unk_1D4 == 0) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
     func_1504715C(&ground, arg0);
     entry = &D_800A0640[arg1];
-    func_15143134(entry->unk_04, &position.x, arg0->unk_1D4 + (entry->unk_01 << 6));
+    func_15143134(entry->unk_04, &position.x, (s32)&arg0->jointMatrices[entry->unk_01]);
     {
         f32 probe[3];
 
@@ -178,7 +171,7 @@ void func_150CBF80(GameF9430Actor *arg0, u8 arg1, s32 arg2, u8 arg3) {
         tail.duration = packet.duration - (func_150ADA20() % (entry->unk_14 + 1)) - entry->unk_12;
         tail.scale = ((func_150ADA68() * entry->unk_24) + entry->unk_20) * packet.size0;
         result = func_1513D668((s32)&packet, (s32)colors, 0, 0x18, 0, 0,
-                               (arg0->unk_07A >> 8) + entry->unk_28, 500.0f, 500.0f, 0,
+                               (arg0->facingAngle >> 8) + entry->unk_28, 500.0f, 500.0f, 0,
                                (s32)buffer, 1, 8, arg3, arg2);
         if (result != NULL) {
             func_10022EC0(&result->tail, &tail, 8);

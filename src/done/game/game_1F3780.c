@@ -45,24 +45,6 @@ const Vec3f D_800AAB80[10] = {
     { -37.780003f, 44.479797f, 33.052002f },
 };
 
-typedef struct Game1F3780Owner {
-    u8 unk_00[0x23D];
-    u8 unk_23D;
-} Game1F3780Owner;
-
-typedef struct Game1F3780Actor {
-    u8 unk_00[0x14];
-    Vec3f position;
-    u8 unk_20[0x54];
-    u8 unk_74;
-    u8 unk_75[0x15F];
-    s32 unk_1D4;
-    u8 unk_1D8[0x11C];
-    void *unk_2F4;
-    u8 unk_2F8[0x20];
-    Game1F3780Owner *unk_318;
-} Game1F3780Actor;
-
 typedef struct Game1F3780EventPacket {
     u8 type;
     u8 pad1;
@@ -89,7 +71,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void *func_151C62D0(Game1F3780Actor *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg4, u8 arg5, s32 arg6) {
+void *func_151C62D0(struct127 *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg4, u8 arg5, s32 arg6) {
     Vec3f position;
     Vec3f direction;
     Vec3f start;
@@ -117,7 +99,7 @@ void *func_151C62D0(Game1F3780Actor *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg
     if (!arg2) {
         func_15145740(arg0, &direction, &side, &up, 0.81100005f);
     }
-    matrix = arg0->unk_1D4;
+    matrix = (s32)arg0->jointMatrices;
     if (matrix != 0) {
         Vec3f *inputs[5];
         Vec3f *outputs[5];
@@ -170,23 +152,23 @@ void *func_151C62D0(Game1F3780Actor *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg
         } else {
             scale = -34.0f;
         }
-        position.x = arg0->position.x + (scale * sinv);
-        position.y = arg0->position.y + 49.0f;
-        position.z = arg0->position.z + (scale * cosv);
+        position.x = arg0->x_position + (scale * sinv);
+        position.y = arg0->y_position + 49.0f;
+        position.z = arg0->z_position + (scale * cosv);
         start = position;
     }
     func_151D5174(arg0, &position, &direction, &side, &up, &second, &third, &outA, &outB, &start);
-    if (arg0->unk_318 != NULL) {
+    if (arg0->camera != NULL) {
         Game1F3780EventPacket packet;
 
         packet.type = 1;
         packet.duration = (func_150ADA20() % 11U) + 11;
-        packet.field5 = 1 << arg0->unk_318->unk_23D;
+        packet.field5 = 1 << arg0->camera->viewIndex;
         packet.field4 = (func_150ADA20() % 1U) + 8;
         packet.field6 = -1;
         func_151D8868(&packet, 0, 0xFF, 1);
     }
-    if ((arg0->unk_1D4 != 0) && ((arg0->unk_74 & 0xF) != 0xF)) {
+    if ((arg0->jointMatrices != NULL) && ((arg0->hiddenViews & 0xF) != 0xF)) {
         s32 mask;
         u32 i;
 
@@ -212,23 +194,23 @@ void *func_151C62D0(Game1F3780Actor *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg
 }
 void func_151C69CC();
 
-void func_151C6974(s32 arg0, s32 arg1, s32 arg2) {
+void func_151C6974(struct127 *arg0, s32 arg1, s32 arg2) {
     func_151C69CC(arg0, arg2, 0, arg2);
 }
-void func_151C69A0(s32 arg0, s32 arg1, s32 arg2) {
+void func_151C69A0(struct127 *arg0, s32 arg1, s32 arg2) {
     func_151C69CC(arg0, arg2, 1, arg2);
 }
 void func_15143134(const f32 *, f32 *, s32);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void func_151C69CC(arg0, arg1, arg2)
-s32 arg0;
+struct127 *arg0;
 s32 arg1;
 u8 arg2;
 {
     s32 matrixAddress;
 
-    matrixAddress = *(s32 *)((u8 *)arg0 + 0x1D4) + D_800AAB00[arg2];
+    matrixAddress = (s32)arg0->jointMatrices + D_800AAB00[arg2];
     func_15143134((f32 *)((u8 *)D_800AAB08 + (arg2 * 0xC)), (f32 *)arg1,
                    matrixAddress);
 }
@@ -263,7 +245,7 @@ typedef struct Game1F3780EffectEntry {
 } Game1F3780EffectEntry;
 
 
-void func_151C6A28(Game1F3780Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_151C6A28(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
     Vec3f first;
     Vec3f second;
     Vec3f third;
@@ -284,7 +266,7 @@ void func_151C6A28(Game1F3780Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
         Vec3f *outputs[3];
         s32 matrix;
 
-        matrix = arg0->unk_1D4;
+        matrix = (s32)arg0->jointMatrices;
         if (matrix == 0) {
             goto end;
         }
@@ -309,7 +291,7 @@ void func_151C6A28(Game1F3780Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
         Game1F3780EffectState *state;
         Game1F3780EffectPacket *original;
 
-        if (func_1514ECE0(arg0->unk_2F4, 0x1B, (void **)&entry) == 0) {
+        if (func_1514ECE0(arg0->attachedEffects, 0x1B, (void **)&entry) == 0) {
             goto end;
         }
         if (!(entry->object->state.unk_74 & 1)) {

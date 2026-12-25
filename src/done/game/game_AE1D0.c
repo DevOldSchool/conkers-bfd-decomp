@@ -7,26 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_preserved_helper_groups.md
  */
 
-typedef struct GameAE1D0Actor {
-    u8 pad0[4];
-    u8 model;
-    u8 pad5[0xF];
-    f32 x, y, z;
-    u8 pad20[0x20];
-    f32 yaw;
-    u8 pad44[0x58];
-    s32 unk_9C;
-    u8 unk_A0[0x18];
-    f32 pitch;
-    u8 padBC[0x69];
-    u8 suppressEffect;
-    u8 pad126[0x26];
-    f32 scale;
-    f32 heightScale;
-    u8 pad154[0x80];
-    s32 transform;
-} GameAE1D0Actor;
-
 typedef struct GameAE1D0Sphere {
     u8 joint;
     u8 unk_01;
@@ -217,7 +197,7 @@ const u8 D_8009CBCC[12] = {
 
 extern const GameAE1D0Sphere *D_80086C60[];
 
-s32 func_15080D20(s32 arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4, s32 arg5) {
+s32 func_15080D20(struct127 *arg0, struct127 *arg1, s32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     f32 dx;
     f32 dy;
     f32 dz;
@@ -238,36 +218,36 @@ s32 func_15080D20(s32 arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4, s32 arg5) 
     f32 (*transform)[4][4];
     const GameAE1D0Sphere *spheres;
 
-    arg3 *= ((GameAE1D0Actor *)arg0)->scale;
-    arg4 *= ((GameAE1D0Actor *)arg0)->scale;
-    angle = ((GameAE1D0Actor *)arg0)->pitch * 0.017453292f;
+    arg3 *= arg0->xz_scale;
+    arg4 *= arg0->xz_scale;
+    angle = arg0->pitch * 0.017453292f;
     sine = func_15047D60(angle);
     cosine = func_15047C00(angle);
     position[0] = 0.0f;
     position[1] = -arg3 * sine;
     position[2] = arg3 * cosine;
-    angle = ((GameAE1D0Actor *)arg0)->yaw * 0.017453292f;
+    angle = arg0->yaw * 0.017453292f;
     sine = func_15047D60(angle);
     cosine = func_15047C00(angle);
     savedX = position[0] * cosine + position[2] * sine;
     position[2] = -position[0] * sine + position[2] * cosine;
     position[0] = savedX;
-    position[0] += ((GameAE1D0Actor *)arg0)->x;
-    position[1] += ((GameAE1D0Actor *)arg0)->y;
-    position[2] += ((GameAE1D0Actor *)arg0)->z;
-    model = ((GameAE1D0Actor *)arg1)->model;
-    bounds = D_800D1C90[model]->radius * ((GameAE1D0Actor *)arg1)->scale;
-    height = D_800D1C90[model]->height * ((GameAE1D0Actor *)arg1)->heightScale;
-    dx = position[0] - ((GameAE1D0Actor *)arg1)->x;
-    dy = position[1] - (((GameAE1D0Actor *)arg1)->y + height);
-    dz = position[2] - ((GameAE1D0Actor *)arg1)->z;
+    position[0] += arg0->x_position;
+    position[1] += arg0->y_position;
+    position[2] += arg0->z_position;
+    model = arg1->id;
+    bounds = D_800D1C90[model]->radius * arg1->xz_scale;
+    height = D_800D1C90[model]->height * arg1->y_scale;
+    dx = position[0] - arg1->x_position;
+    dy = position[1] - (arg1->y_position + height);
+    dz = position[2] - arg1->z_position;
     distance = dx * dx + dy * dy + dz * dz;
     if (bounds * bounds < distance) {
         return 0;
     }
     spheres = D_80086C60[arg2];
     count = D_8009CBCC[arg2];
-    transform = (f32 (*)[4][4])((GameAE1D0Actor *)arg1)->transform;
+    transform = arg1->jointMatrices;
     for (index = 0; index < count; index++) {
         local[0] = spheres[index].x;
         local[1] = spheres[index].y;
@@ -276,13 +256,13 @@ s32 func_15080D20(s32 arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4, s32 arg5) 
         dx = position[0] - world[0];
         dy = position[1] - world[1];
         dz = position[2] - world[2];
-        radius = spheres[index].radius * ((GameAE1D0Actor *)arg1)->scale + arg4;
+        radius = spheres[index].radius * arg1->xz_scale + arg4;
         if (radius * radius < dx * dx + dy * dy + dz * dz) {
             continue;
         }
-        if (((GameAE1D0Actor *)arg1)->suppressEffect == 0) {
-            func_1505D1C4(((GameAE1D0Actor *)arg1)->x, ((GameAE1D0Actor *)arg1)->y, ((GameAE1D0Actor *)arg1)->z, arg5,
-                (arg0 - (s32)D_800CC2D0) / 0x32C, 0, 0, 0);
+        if (arg1->immune == 0) {
+            func_1505D1C4(arg1->x_position, arg1->y_position, arg1->z_position, arg5,
+                arg0 - D_800CC2D0, 0, 0, 0);
         }
         return spheres[index].joint + 1;
     }
@@ -300,7 +280,7 @@ s32 func_1508108C(struct127 *arg0) {
 }
 s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
-s32 func_1508114C(GameAE1D0Actor *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec3f *arg4,
+s32 func_1508114C(struct127 *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec3f *arg4,
                   Vec3f *arg5, f32 *arg6, s32 *arg7, s32 *arg8, s32 *arg9,
                   s16 *arg10) {
     s32 index;
@@ -321,34 +301,34 @@ s32 func_1508114C(GameAE1D0Actor *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec
     f32 radius;
     f32 (*transform)[4][4];
 
-    if (arg0->transform == 0) {
+    if (arg0->jointMatrices == NULL) {
         return -1;
     }
-    index = func_1508108C((struct127 *)arg0);
+    index = func_1508108C(arg0);
     if (index == -1) {
         return -1;
     }
     spheres = D_80086C60[D_8009BD30[index].sphereSet];
     count = D_8009CBCC[D_8009BD30[index].sphereSet];
     *arg6 = -1.0f;
-    pos.x = arg0->x;
-    pos.y = D_800D1C90[arg0->model]->height * arg0->heightScale + arg0->y;
-    pos.z = arg0->z;
-    radius = D_800D1C90[arg0->model]->radius * arg0->heightScale;
+    pos.x = arg0->x_position;
+    pos.y = D_800D1C90[arg0->id]->height * arg0->y_scale + arg0->y_position;
+    pos.z = arg0->z_position;
+    radius = D_800D1C90[arg0->id]->radius * arg0->y_scale;
     if (func_151452C4(arg1, arg2, &pos, radius, &hit, &normal, &t, &t2) == 0) {
         return 0;
     }
     priority = -1;
     for (i = 0; i < count; i++) {
-        if (arg0->unk_9C & (1 << spheres[i].joint)) {
+        if (arg0->hiddenJoints & (1 << spheres[i].joint)) {
             continue;
         }
-        transform = (f32 (*)[4][4])arg0->transform;
+        transform = arg0->jointMatrices;
         local[0] = spheres[i].x;
         local[1] = spheres[i].y;
         local[2] = spheres[i].z;
         func_15143134(local, &pos.x, (s32)transform[spheres[i].joint]);
-        if (func_151452C4(arg1, arg2, &pos, spheres[i].radius * arg0->scale, &hit, &normal, &t, &t2) == 0) {
+        if (func_151452C4(arg1, arg2, &pos, spheres[i].radius * arg0->xz_scale, &hit, &normal, &t, &t2) == 0) {
             continue;
         }
         if (*arg6 == -1.0f || (t < *arg6 && spheres[i].unk_01 >= priority)) {
@@ -377,7 +357,7 @@ s32 func_1508114C(GameAE1D0Actor *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec
     }
     return 1;
 }
-s32 func_15080D20(s32, void *, s32, f32, f32, s32);
+s32 func_15080D20(struct127 *, struct127 *, s32, f32, f32, s32);
 s32 func_1508108C(struct127 *);
 
 s32 func_15081574(s32 arg0, f32 arg1, f32 arg2, void **arg3, s32 arg4, s32 arg5) {
@@ -392,7 +372,7 @@ s32 func_15081574(s32 arg0, f32 arg1, f32 arg2, void **arg3, s32 arg4, s32 arg5)
         if ((var_s0->interaction_state == 0) || (var_s0->jointMatrices == 0) || (arg5 != var_s0->id)) continue;
         temp_v0_2 = func_1508108C(var_s0);
         if (temp_v0_2 != -1) {
-            temp_v0 = func_15080D20(arg0, var_s0, D_8009BD30[temp_v0_2].sphereSet, arg1, arg2, arg4);
+            temp_v0 = func_15080D20((struct127 *)arg0, var_s0, D_8009BD30[temp_v0_2].sphereSet, arg1, arg2, arg4);
             if (temp_v0 != 0) {
                 *arg3 = var_s0;
                 return temp_v0;
