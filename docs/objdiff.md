@@ -357,7 +357,7 @@ their own (maintainer ruling of 2026-12-25):
 - **Padding behind literals** (`behind_literals`): the original sources divide
   differently from ours, so our object ends elsewhere, but the last thing before the
   range is a literal or switch table. IDO writes those behind a unit's constants and
-  never puts a zero among them, so what follows is more of them or zeros from the
+  never puts an all-zero entry among them, so what follows is more of them or zeros from the
   assembler: alignment in front of an eight-byte entry, or end padding. One more
   constant in the source shows where this pool starts. The zeros in a row up to the
   end of the range must be fewer than 16. A piece that ends in a constant or string

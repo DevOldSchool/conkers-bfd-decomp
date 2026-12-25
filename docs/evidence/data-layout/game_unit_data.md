@@ -402,9 +402,10 @@ entry for each display-list command's opcode byte, and every entry is one of
 this unit's functions (`0x15040748`-`0x15040D78`). `func_15040350`,
 `func_150403C8` and `func_15040CC8` use the word at `0x800848B0` (zero in the
 ROM); no other unit references the extent. `game_6E240`, which links between this unit and `game_6E770`, is
-matched C without `.data`, so the zero block `0x800848C0`-`0x800848CF` belongs
-to `game_6D800` or to `game_6E770`; the end is placed at `0x800848C0`, the
-nearest boundary after the unit's last object, and the block stays preserved.
+matched C without `.data`. That does not exclude it as the owner of the zero block
+`0x800848C0`-`0x800848CF`: a variable nothing reads leaves no trace in matched code.
+The block has a data-only file since 2026-12-25, with all three units as candidates
+([record](game_unread_data.md#three-zero-blocks-in-data-only-files)).
 
 `game_6E770` has only its end fixed, by content (maintainer ruling 2026-12-12,
 one end fixed). `func_150412C0` loads the texture at `0x80084930` with

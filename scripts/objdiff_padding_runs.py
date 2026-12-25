@@ -15,7 +15,7 @@ whole tail without the section growing, so the file declares nothing there.
 our object ends elsewhere and pads differently. What decides is the last thing
 before the range: a literal or switch table of the unit. IDO writes a unit's
 constants and strings first and the literals and switch tables behind them, and
-it never puts a zero into that pool (`0.0f` comes from register zero). Behind a
+it never puts an all-zero entry into that pool (`0.0f` comes from register zero). Behind a
 pool entry an object therefore holds more pool or zeros the assembler wrote:
 alignment in front of an eight-byte entry, or the end padding to 16. The proof
 requires
@@ -85,8 +85,28 @@ def ends_in_pool(piece: dict, fresh: bytes, probed: bytes, offset: int, words: l
     """Require the piece at `offset` to end in the pool, with alignment alone behind it."""
     end = offset + piece['size']
     only_alignment_behind(piece, padding.section_index(fresh, '.rodata')[2], end)
-    if end <= pool_start(fresh, probed, words):
+    # Without a pool the end padding moves like one, so the piece must hold an entry of it.
+    payload = padding.section_index(fresh, '.rodata')[2]
+    if not any(payload[pool_start(fresh, probed, words):end]):
         raise Refused('the piece before ends in a constant or string, not in the literal pool')
+
+
+def few_zeros_in_a_row(piece_payload: bytes, size: int) -> None:
+    """Require the zeros at the end of the piece and the range together to be fewer than 16."""
+    if len(piece_payload) - len(piece_payload.rstrip(b'\0')) + size >= ALIGNMENT:
+        raise Refused('the zeros up to the end of the range are more than alignment')
+
+
+def same_pool_piece(piece: dict, proof: dict, compiled: bytes, probed: bytes, linked: bytes) -> None:
+    """Repeat the object side of a recorded `literal_pool_end` proof."""
+    section, offset = padding.piece_in_object(piece)
+    if ((section, offset) != (proof['section'], proof['piece_offset']) or section != '.rodata'
+            or len(padding.section_index(compiled, section)[2]) != proof['section_size']):
+        raise Refused('the recorded piece is not the placed one')
+    padding.same_placed_piece(compiled, section, offset, piece['size'], linked, piece['section'])
+    ends_in_pool(piece, compiled, probed, offset, proof['probe_words'])
+    few_zeros_in_a_row(padding.section_index(compiled, section)[2][offset:offset + piece['size']],
+                       proof['bytes'])
 
 
 def prove_pool_end(units: list[dict], index: int, limit: int, image: bytes, base: int, *, output: Path,
@@ -120,9 +140,7 @@ def prove_pool_end(units: list[dict], index: int, limit: int, image: bytes, base
         raise Refused('the source does not compile with one more constant')
     ends_in_pool(piece, fresh, probed, offset, words)
 
-    held = image[piece['start'] - base:unit['end'] - base]
-    if len(held) - len(held.rstrip(b'\0')) >= ALIGNMENT:
-        raise Refused('the zeros up to the end of the range are more than alignment')
+    few_zeros_in_a_row(image[piece['start'] - base:piece['end'] - base], unit['size'])
     padding.prove_range(piece_start=piece['start'], piece_size=piece['size'], start=unit['start'],
                         end=unit['end'], limit=limit, tail=bytes(unit['size']),
                         rom=image[unit['start'] - base:unit['end'] - base], referenced=set())
@@ -167,15 +185,27 @@ def assemble(source: Path, target: Path, root: Path) -> bytes:
     return target.read_bytes()
 
 
+def linked_ranges(root: Path) -> dict[tuple, dict]:
+    """The ranges the last GAME data link took from objects, by address and output section."""
+    import link_game_data
+    return {(item['start'], item['output']): item
+            for item in link_game_data.load_manifest(root)['ranges'] if item['provenance'] == 'linked'}
+
+
+def linked_piece(piece: dict, ranges: dict[tuple, dict]) -> dict:
+    """The record of the GAME data link for a placed piece."""
+    placed = ranges.get((piece['start'], piece.get('output')))
+    if placed is None or any(placed[key] != piece[key] for key in ('sha256', 'size', 'input_selector')):
+        raise Refused('the piece before is not a verified range of the linked GAME data')
+    return placed
+
+
 def prove_assembly(units: list[dict], index: int, limit: int, image: bytes, base: int, *,
-                   root: Path, directory: Path, linked_ranges: dict) -> dict:
+                   root: Path, directory: Path, ranges: dict) -> dict:
     """The object side of the proof for a range behind maintained assembly data."""
     unit, piece = units[index], units[index - 1]
     source = (root / piece['source']).with_suffix('.s')
-    placed = linked_ranges.get((piece['start'], piece.get('output')))
-    if (placed is None or placed['sha256'] != piece['sha256'] or placed['size'] != piece['size']
-            or placed['input_selector'] != piece['input_selector']):
-        raise Refused('the piece before is not a verified range of the linked GAME data')
+    placed = linked_piece(piece, ranges)
     linked = (root / placed['object']).read_bytes()
     if hashlib.sha256(linked).hexdigest() != placed['object_sha256']:
         raise Refused('the linked object changed after the GAME data link')
@@ -199,7 +229,7 @@ def prove_assembly(units: list[dict], index: int, limit: int, image: bytes, base
 
 
 def prove(units: list[dict], index: int, limit: int, image: bytes, base: int, *, output: Path,
-          root: Path, directory: Path, steps: dict, linked_ranges: dict, referenced: set[int]) -> dict:
+          root: Path, directory: Path, steps: dict, ranges: dict, referenced: set[int]) -> dict:
     """Prove one range as padding of either kind, or refuse it."""
     unit, piece = units[index], units[index - 1]
     if unit['size'] >= ALIGNMENT:
@@ -209,6 +239,6 @@ def prove(units: list[dict], index: int, limit: int, image: bytes, base: int, *,
         raise Refused(f'address 0x{hits[0]:08X} inside the range is referenced')
     if piece.get('source') and (root / piece['source']).with_suffix('.s').is_file():
         return prove_assembly(units, index, limit, image, base, root=root, directory=directory,
-                              linked_ranges=linked_ranges)
+                              ranges=ranges)
     return prove_pool_end(units, index, limit, image, base, output=output, root=root,
                           directory=directory, steps=steps)

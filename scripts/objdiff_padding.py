@@ -91,6 +91,8 @@ class Refused(ValueError):
 def category(proof: dict) -> str:
     """The report label of a proved range; every kind but a unit's own end padding has its own."""
     if 'group' in proof:
+        if proof['group'] not in GROUP_CATEGORIES:
+            raise ValueError(f'unknown padding group {proof["group"]!r}')
         return GROUP_CATEGORIES[proof['group']]
     return (DATA_FILE_CATEGORY if (proof.get('owner_source') or '').startswith(DATA_ONLY_DIRECTORY)
             else CATEGORY)
@@ -716,20 +718,18 @@ def prove_other_kinds(units: list[dict], refused: list[tuple[int, int]], image: 
     """Try the proofs of objdiff_padding_runs on the ranges the unit's own object does not end with."""
     if not refused:
         return {}
-    import link_game_data
     import objdiff_padding_runs as runs
     from build_jobs import job_count
     try:
-        linked_ranges = {(item['start'], item['output']): item
-                         for item in link_game_data.load_manifest(root)['ranges'] if item['provenance'] == 'linked'}
+        ranges = runs.linked_ranges(root)
     except (OSError, ValueError):  # Without it no assembly piece passes.
-        linked_ranges = {}
+        ranges = {}
 
     def attempt(item: tuple[int, int]) -> dict | Refused:
         index, limit = item
         try:
             return runs.prove(units, index, limit, image, base, output=output, root=root, directory=directory,
-                              steps=steps, linked_ranges=linked_ranges, referenced=referenced)
+                              steps=steps, ranges=ranges, referenced=referenced)
         except Refused as reason:
             return reason
         except (OSError, ValueError) as error:
@@ -804,11 +804,14 @@ def verify_recorded(spec: dict, item: dict, root: Path, output: Path, placed: di
     owned = owner.get('source') or ''
     if assembly:  # The placement names the C path of the unit; the file is the .s beside it.
         owned = Path(owned).with_suffix('.s').as_posix() if owned else ''
-    if (owner.get('kind') != 'external_payload' or not (assembly or owner.get('complete'))
+    if (owner.get('kind') != 'external_payload'
+            or not (assembly or owner.get('complete') and owner.get('data_completion_verified'))
             or owned != proof['owner_source'] or owner.get('size') != proof['piece_size']
             or owner.get('input_selector') != proof['owner_input_selector']
             or not owner.get('section', '').startswith(proof['section']) or spec['end'] % ALIGNMENT):
         raise ValueError('object padding proof does not belong to the piece placed before the range')
+    if spec['end'] not in {part['start'] for part in placed.values()} and spec['end'] < max(placed):
+        raise ValueError('object padding does not end at the next placement or the image end')
     source = root / proof['owner_source']
     if (set(spec.get('source_inputs', {})) != {proof['owner_source']}
             or not assembly and source.with_suffix('.s').exists()
@@ -828,11 +831,13 @@ def verify_recorded(spec: dict, item: dict, root: Path, output: Path, placed: di
     if (hashlib.sha256(compiled).hexdigest() != proof['object_sha256']
             or hashlib.sha256(probed).hexdigest() != proof['probe_sha256']):
         raise ValueError('object padding proof names a changed object')
+    import objdiff_padding_runs as runs
     try:
         if proof.get('group') == 'literal_pool_end':
-            import objdiff_padding_runs
-            objdiff_padding_runs.ends_in_pool(owner, compiled, probed, proof['piece_offset'], proof['probe_words'])
+            runs.same_pool_piece(owner, proof, compiled, probed, (output / owner['base_path']).read_bytes())
             return
+        if assembly and runs.linked_piece(owner, runs.linked_ranges(root))['object_sha256'] != proof['object_sha256']:
+            raise Refused('the recorded object is not the linked one')
         tail = section_tail(compiled, proof['section'], proof['piece_offset'], proof['piece_size'])
         tail_is_free(compiled, probed, proof['section'], proof['piece_offset'] + proof['piece_size'],
                      proof['probe_words'])

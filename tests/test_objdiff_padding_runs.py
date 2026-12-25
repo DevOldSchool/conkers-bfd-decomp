@@ -43,7 +43,7 @@ class Case(unittest.TestCase):
              'start': BASE + 20, 'end': BASE + 32, 'size': 12}]
         self.referenced = set()
 
-    def recheck(self, proof, **changes):
+    def recheck(self, proof, *following):
         """What report validation does with a recorded proof."""
         unit, piece = self.units[1], self.units[0]
         labels = [('D_80082B34', 0, 12)]
@@ -53,9 +53,10 @@ class Case(unittest.TestCase):
         spec = {**unit, 'padding_proof': proof, 'candidate_origin': 'object_padding', 'report_data_bytes': 12,
                 'base_path': 'candidate.o', 'base_sha256': hashlib.sha256(candidate).hexdigest(),
                 'target_path': 'candidate.o',
-                'source_inputs': {source: hashlib.sha256((self.root / source).read_bytes()).hexdigest()}, **changes}
+                'source_inputs': {source: hashlib.sha256((self.root / source).read_bytes()).hexdigest()}}
         item = {'base_path': 'candidate.o', 'metadata': {'progress_categories': [padding.category(proof)]}}
-        padding.verify_recorded(spec, item, self.root, self.root, {unit['start']: piece})
+        padding.verify_recorded(spec, item, self.root, self.root,
+                                {part['end']: part for part in (piece, *following)})
 
 
 class PoolTests(Case):
@@ -78,7 +79,7 @@ class PoolTests(Case):
 
         with patch.object(padding, 'compile_unit', compile_unit):
             return runs.prove(self.units, 1, BASE + 32, self.image, BASE, output=self.root, root=self.root,
-                                directory=self.directory, steps=STEPS, linked_ranges={},
+                                directory=self.directory, steps=STEPS, ranges={},
                                 referenced=self.referenced)
 
     def refuse(self, reason):
@@ -92,6 +93,21 @@ class PoolTests(Case):
         self.assertEqual(padding.category(proof), padding.POOL_CATEGORY)
         self.recheck(proof)
         # Validation repeats the pool test: a recorded hash alone is not enough.
+        for change in ({'piece_offset': 4}, {'section': '.data'}, {'section_size': 48}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'does not belong|not the placed one'):
+                self.recheck({**proof, **change})
+        self.units[0]['data_completion_verified'] = False
+        with self.assertRaisesRegex(ValueError, 'does not belong'):
+            self.recheck(proof)
+        self.units[0]['data_completion_verified'] = True
+        (self.root / 'linked.o').write_bytes(make_object(b'\7' + PADDED[1:]))
+        with self.assertRaisesRegex(ValueError, 'no longer holds'):
+            self.recheck(proof)
+        (self.root / 'linked.o').write_bytes(make_object(PADDED))
+        following = {'start': BASE + 48, 'end': BASE + 64}
+        with self.assertRaisesRegex(ValueError, 'next placement'):
+            self.recheck(proof, following)
+        self.recheck(proof, {**following, 'start': BASE + 32})
         stored = self.root / proof['probe']
         stored.write_bytes(make_object(PADDED + bytes(16)))
         with self.assertRaisesRegex(ValueError, 'changed object'):
@@ -103,6 +119,23 @@ class PoolTests(Case):
         # An unread zero constant could follow it: nothing in the ROM would show that.
         for self.pool in (20, 32):
             self.refuse('ends in a constant or string')
+
+    def test_refuses_padding_of_our_own_inside_the_piece(self):
+        # No pool at all: the end padding moves behind one more constant as a pool would.
+        self.units[0].update(size=24, end=BASE + 24)
+        self.units[1].update(start=BASE + 24, size=8)
+        self.pool = 20
+        self.refuse('ends in a constant or string')
+
+    def test_validation_counts_the_zeros_in_a_row(self):
+        piece = {**self.units[0], 'size': 24, 'end': BASE + 24}
+        payload = PLACED[:12] + bytes(20)
+        words = padding.probe_words(payload, 4)
+        probed = payload[:4] + b''.join(word.to_bytes(4, 'big') for word in words) + payload[4:]
+        proof = {'section': '.rodata', 'piece_offset': 0, 'section_size': 32, 'probe_words': words}
+        data = make_object(payload)
+        with self.assertRaisesRegex(Refused, 'more than alignment'):
+            runs.same_pool_piece(piece, {**proof, 'bytes': 8}, data, make_object(probed), data)
 
     def test_refuses_a_constant_that_changes_more_than_the_place_of_the_pool(self):
         words = b''.join(word.to_bytes(4, 'big') for word in padding.probe_words(PADDED, 4))
@@ -184,7 +217,7 @@ class AssemblyTests(Case):
         with patch.object(runs, 'assemble', assemble):
             return runs.prove(self.units, 1, BASE + 32, self.image, BASE, output=self.root, root=self.root,
                                 directory=self.directory, steps=STEPS, referenced=self.referenced,
-                                linked_ranges={(self.placed['start'], self.placed['output']): self.placed})
+                              ranges={(self.placed['start'], self.placed['output']): self.placed})
 
     def refuse(self, reason):
         with self.assertRaisesRegex(Refused, reason):
@@ -196,10 +229,22 @@ class AssemblyTests(Case):
         self.assertEqual(proof['owner_source'], 'src/done/game/game_2.s')
         self.assertEqual(padding.category(proof), padding.ASSEMBLY_CATEGORY)
         self.units[0]['complete'] = False  # An assembly unit has no completed C source.
-        self.recheck(proof)
+        self.recheck_linked(proof)
+        with self.assertRaises(OSError):  # No link manifest.
+            self.recheck(proof)
+        self.placed['object_sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'not the linked one'):
+            self.recheck_linked(proof)
         for change in ({'section_size': 48}, {'piece_size': 16}, {'owner_source': 'src/done/game/game_3.s'}):
             with self.subTest(change=change), self.assertRaises((ValueError, OSError)):
                 self.recheck({**proof, **change})
+        with self.assertRaisesRegex(ValueError, 'unknown padding group'):
+            padding.category({'group': 'other'})
+
+    def recheck_linked(self, proof):
+        with patch.object(runs, 'linked_ranges',
+                          return_value={(self.placed['start'], self.placed['output']): self.placed}):
+            self.recheck(proof)
 
     def test_refuses_zeros_the_file_declares(self):
         self.probed = make_object(PADDED + bytes(16), name='.data')
