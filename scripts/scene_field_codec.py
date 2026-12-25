@@ -1,7 +1,7 @@
 """Native typed fields within bounded US scene records.
 
 A byte no code reads is either left to another unit or, where a maintainer ruling names it,
-a stored `unconsumed_XX` field whose purpose is unknown (child 8 halfword 0A).
+a stored `unconsumed_XX` field whose purpose is unknown (child 8 halfword 0A, child 7).
 """
 from __future__ import annotations
 import struct
@@ -11,18 +11,25 @@ except ModuleNotFoundError:
     from scene_volume_codec import integer, floats, vector16, records
 
 FORMATS = {2: 'conker-scene-model-transforms-v2', 4: 'conker-scene-group-references-v2', 6: 'conker-scene-spawn-fields-v1',
-           8: 'conker-scene-view-pose-fields-v2', 10: 'conker-scene-sprite-choices-v1'}
-STRIDES = {2: 68, 4: 24, 6: 24, 8: 24, 10: 4}
+           7: 'conker-scene-unread-records-v1', 8: 'conker-scene-view-pose-fields-v2', 10: 'conker-scene-sprite-choices-v1'}
+# Child 7 (maintainer ruling of 2026-12-25). No US code loads it and no build reads its
+# members. The ECTS build has the loader: func_15014B54 loads {0xD, scene, 7}, keeps the
+# pointer and `size / 0x18`, which gives the 24-byte record and its count. That the members
+# are five floats and a word is read from the values, not from code.
+UNREAD_FLOATS = ('unconsumed_00', 'unconsumed_04', 'unconsumed_08', 'unconsumed_0C', 'unconsumed_10')
+STRIDES = {2: 68, 4: 24, 6: 24, 7: 24, 8: 24, 10: 4}
 FIELDS = {2: {'position', 'rotation', 'scale', 'model_source', 'update_handler', 'script_selector', 'initial_state', 'transform_flags'}, 4: {'members', 'unconsumed_state_04'},
           6: {'position', 'view_position', 'view_selector', 'heading', 'spawn_option', 'transition', 'alternate_spawn'},
+          7: set(UNREAD_FLOATS),
           8: {'position', 'unconsumed_0A', 'view_parameters'}, 10: {'sprite', 'flags'}}
 # (name, offset, width) of members that no code reads and that are zero in every record.
-# Maintainer ruling of 2026-12-24: they are generated as zero, never stored in a source, and
+# Maintainer rulings of 2026-12-24 and, for child 7, 2026-12-25: they are generated as zero, never stored in a source, and
 # a nonzero stored value is refused. Their purpose is unknown and they are not padding.
 # func_150039E0 loads 24 members of the 68-byte record around 1C..1F and never these four
 # bytes; the bank 0B records of the same type (model_placement_codec) share the member.
 # func_15096A68 reads child 8 halfwords 0/2/4 and floats 0C/10/14, and nothing between them.
 ZERO_MEMBERS = {2: (('unconsumed_word_1C', 0x1C, 4),),
+                7: (('unconsumed_14', 0x14, 4),),
                 8: (('unconsumed_06', 6, 2), ('unconsumed_08', 8, 2))}
 
 
@@ -66,6 +73,8 @@ def encode(source, child):
                 + struct.pack('>Bbb', integer(record['spawn_option'], 0, 255),
                     integer(record['transition'], -128, 127), integer(record['alternate_spawn'], -128, 127)))
             output.append((at, payload))
+        elif child == 7:
+            output.append((at, floats([record[name] for name in UNREAD_FLOATS], len(UNREAD_FLOATS))))
         elif child == 8:
             # No code reads bytes 06..0B and the purpose of the stored value at 0A is unknown
             # (maintainer ruling of 2026-12-24). Its width is open: that it is a u16 at 0A rather
@@ -105,6 +114,8 @@ def decode(data, child):
             record = {'position': list(struct.unpack_from('>3h', data, at)), 'view_selector': selector,
                       'heading': heading, 'view_position': list(struct.unpack_from('>3f', data, at + 8)),
                       'spawn_option': option, 'transition': transition, 'alternate_spawn': alternate}
+        elif child == 7:
+            record = dict(zip(UNREAD_FLOATS, struct.unpack_from('>5f', data, at)))
         elif child == 8:
             record = {'position': list(struct.unpack_from('>3h', data, at)),
                       'unconsumed_0A': struct.unpack_from('>H', data, at + 10)[0],

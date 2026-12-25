@@ -101,6 +101,25 @@ class SceneFieldCodecTests(unittest.TestCase):
         legacy = dict(pose, format='conker-scene-view-pose-fields-v1')
         with self.assertRaises(ValueError): codec.encode(legacy, 8)
 
+    def test_child_7_is_a_list_of_unread_floats_with_a_generated_zero_word(self):
+        from scripts import scene_layout_codec as layout
+        values = dict(zip(codec.UNREAD_FLOATS, (-263.0, 1007.0, -371.0, 100.0, 0.5)))
+        unread = source(7, values)
+        self.assertEqual(codec.encode(unread, 7), [(0, struct.pack('>5f', -263, 1007, -371, 100, 0.5))])
+        packed = put_fields(b'\xA5' * 48, codec.encode({**unread, 'records': [values] * 2}, 7)
+                            + layout.encode_zero_members(2, 7))
+        self.assertEqual(packed[20:24] + packed[44:], bytes(8))
+        # The record count is the extent divided by 0x18, as in the ECTS loader.
+        self.assertEqual(codec.decode(packed, 7), {**unread, 'records': [values] * 2})
+        layout.check_zero_members(packed, 7)
+        for at in (*range(20, 24), 47):
+            bad = bytearray(packed); bad[at] = 1
+            with self.assertRaisesRegex(ValueError, 'unconsumed_14 is not zero'): layout.check_zero_members(bytes(bad), 7)
+        for record in ({**values, 'unconsumed_14': 0}, {k: v for k, v in values.items() if k != 'unconsumed_10'},
+                       {**values, 'unconsumed_08': float('inf')}, {**values, 'unconsumed_08': '1'}):
+            with self.assertRaises(ValueError): codec.encode(source(7, record), 7)
+        with self.assertRaises(ValueError): codec.decode(packed[:-4], 7)
+
     def test_invalid_schema_fields_and_unbounded_reference_lists_fail(self):
         for bad in ([], {}, None, dict(transform(), raw='00')):
             with self.assertRaises(ValueError): codec.encode(bad, 2)
@@ -134,6 +153,30 @@ class SceneFieldCodecTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from('>I', actual, 12)[0], kind)
         source['format'] = 'conker-scene-model-transforms-v1'
         with self.assertRaises(ValueError): codec.encode(source, 2)
+
+
+class UnreadRecordSelectionTests(unittest.TestCase):
+    """Child 7 is approved for ten scenes (maintainer ruling of 2026-12-25)."""
+
+    def test_the_selection_names_exactly_the_ten_scenes(self):
+        self.assertEqual([scene for scene, child in build.SELECTION if child == 7],
+                         [3, 8, 13, 21, 22, 24, 33, 34, 37, 42])
+        self.assertEqual(list(build.SELECTION), sorted(set(build.SELECTION)))
+
+    def test_original_bank_refuses_one_scene_more_or_less(self):
+        try:
+            rom, expected, decoded = build.reviewed_bank()
+        except (OSError, ValueError) as error:
+            self.skipTest(f'US reference unavailable: {error}')
+        rows = [row for row in expected['entries'] if row['child'] == 7]
+        self.assertEqual([(row['record_count'], row['rom_end'] - row['rom_start']) for row in rows], [(1, 24)] * 10)
+        self.assertEqual(len({rom[row['rom_start']:row['rom_end']] for row in rows}), 1)
+        self.assertTrue(all(decoded[row['key']]['records'][0]['unconsumed_04'] == 1007.0 for row in rows))
+        more = tuple(sorted((*build.SELECTION, (0, 7))))
+        less = tuple(row for row in build.SELECTION if row != (42, 7))
+        for selection, reason in ((more, 'differ from reviewed inventory'), (less, 'selection or flags differ')):
+            with patch.object(build, 'SELECTION', selection), self.assertRaisesRegex(ValueError, reason):
+                build.reviewed_bank()
 
 
 class SceneFieldBuildTests(unittest.TestCase):

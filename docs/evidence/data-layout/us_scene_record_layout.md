@@ -11,8 +11,10 @@ their role. Machine-readable facts: [us_scene_record_layout.json](us_scene_recor
 **Update, maintainer ruling of 2026-12-24.** Later sections marked "2026-12-24"
 credit bytes that RULING 4 left raw. Those credits reverse the exclusions
 recorded here on 2026-12-20; the older text did not allow them. After them, the
-only bytes of bank `0C` without a typed source are the 240 bytes of child 7 (ten
-identical 24-byte records), which stay raw: no loader, stride or reader is known.
+only bytes of bank `0C` without a typed source were the 240 bytes of child 7.
+
+**Update, maintainer ruling of 2026-12-25.** [Child 7](#child-7-approved-2026-12-25)
+is credited too. Every byte of bank `0C` now has a typed source.
 
 RULING 4 covers exactly candidates A, B1 and C of the round-43 request
 (`build/us/manual-attempts/round-43/bank0C/ruling-candidates/RULING-REQUESTS.md`,
@@ -179,6 +181,33 @@ The width is open: that the value is a `u16` at `0A` and not a `u32` at `08` is
 inference, because bytes `08..09` are always zero. The bytes are the same under
 both readings.
 
+## Child 7 (approved 2026-12-25)
+
+240 bytes: one 24-byte record in each of ten scenes (3, 8, 13, 21, 22, 24, 33, 34, 37 and
+42), all ten equal. Approved 2026-12-25; until then the record said that no loader,
+stride or reader was known.
+
+No US code loads the child. The ECTS build has the loader: `func_15014B54` loads the
+path `{0xD, scene, 7}` (the scene bank is `0D` there), stores the pointer at
+`800B9310` and `size / 0x18` as a byte at `800B9314`. That gives the record size
+and the rule for the count. Both addresses are used by that function only, and no
+build reads the members.
+
+- `unconsumed_00`, `_04`, `_08`, `_0C`, `_10`: five `f32` stored per record in
+  `records.json` (-263, 1007, -371, 100 and 0.8; 200 bytes in
+  `assets/scenes/fields`, 45,085 -> 45,285). Format `conker-scene-unread-records-v1`.
+- `unconsumed_14`: a named zero member (40 bytes in
+  `assets/scenes/unconsumed-zero-members`, 3,392 -> 3,432), generated, and refused
+  if nonzero.
+
+The count comes from the extent of the child, as in the ECTS loader. The credit is
+pinned to the ten scenes: a child 7 in another scene, or a missing one, is refused.
+
+**Not proved:** any reader, hence the purpose of the members. That they are five
+floats and a word is read from the values, not from code; the zero word can be a
+float, an integer or padding. Evidence:
+[follow-up of 2026-12-25](us_unreconstructed_followup.md#bank-0c-child-7-had-a-loader-240-bytes).
+
 ## Reconstruction
 
 - `scripts/scene_field_codec.py`: child-4 records carry
@@ -213,7 +242,8 @@ backups).
 The ruling of 2026-12-24 needs the same recovery once more: the child 8 format and
 its field ranges changed, so an existing `build/assets/scene-fields/us/` is refused
 until `./conker scene-fields recover` has run. Only `records.json` and
-`manifest.json` change.
+`manifest.json` change. The ruling of 2026-12-25 adds child 7 to the same two files
+and needs the same recovery.
 
 ## Verification
 
