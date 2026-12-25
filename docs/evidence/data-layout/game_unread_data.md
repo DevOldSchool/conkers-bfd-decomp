@@ -188,3 +188,20 @@ bytes, 2,077 are counted since:
 
 **109 bytes stay open**, as recommended: flats 3811 (53), 3312 (28) and 2647 (24), and the
 four zeros at `0x8009D95C`, which fail the padding proof.
+
+Measured at `dd58b35f`. The commit after it changes only this section.
+
+| Check | Result |
+| --- | --- |
+| `./conker build`, `./conker build --assets` | both images equal the ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) |
+| `./conker game-build --refresh` | equal to the ROM |
+| `verify-batch --full-tests func_151C577C` | `BATCH_COMPLETE`; 4,372 tests run, 44 skipped, none failed |
+| `./conker rules` | 5,337 of 5,415 matched functions pass, 78 are `MATCH-PENDING`, as before |
+| `./conker objdiff report` | no compile error; code 100%; Data matched 65,120,403 of 65,120,512, up 2,077 |
+
+Of the matched data 3,632 bytes are padding: object padding 2,944, after data-only files 184,
+behind literals 380, in maintained assembly 124. Without them 65,116,771 bytes are matched.
+
+The asset build and the report first failed in the checkout this was made in: its unpacked folder
+for flat 2687 had been written by an earlier state of the change. They passed once the folder was
+written again. No checkout without that state is affected.
