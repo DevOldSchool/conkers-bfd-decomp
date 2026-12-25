@@ -44,7 +44,7 @@ void func_15010880(void) {
     if (temp_v0 != 0) {
         func_10022EC0(&temp_v0->unk28, &tmp, 12);
     }
-    if ((D_800D2E4C[D_TASKS_CANYON_LOCK >> 3] & (1 << (D_TASKS_CANYON_LOCK & 7))) != 0) {
+    if ((D_800D2E4C[TASK_CANYON_LOCK >> 3] & (1 << (TASK_CANYON_LOCK & 7))) != 0) {
         func_15149130(5, 9, -1, -1, 1, 0, 0, 255, 1);
     }
 }

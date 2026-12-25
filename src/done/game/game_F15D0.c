@@ -229,7 +229,7 @@ void func_150C44A4(TimedEffect *arg0) {
         state->child->position = pos;
     }
     enabled = 1;
-    if (D_800BE9F0 == D_BACKGROUNDS_W1_BRONTO_CAVERN && func_150A29C8(owner - D_800CC2D0, 0x4065) == 0) {
+    if (D_800BE9F0 == LEVEL_W1_BRONTO_CAVERN && func_150A29C8(owner - D_800CC2D0, 0x4065) == 0) {
         enabled = 0;
     }
     if (enabled) {

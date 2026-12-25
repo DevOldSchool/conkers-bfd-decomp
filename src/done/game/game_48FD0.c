@@ -59,7 +59,7 @@ OSContPad **func_1501BBB8(void) {
             D_800BE740 |= 1 << i;
         }
     }
-    playerCount = (D_800BE9F0 != D_BACKGROUNDS_FRONTEND) ? D_8008FD90 : 4;
+    playerCount = (D_800BE9F0 != LEVEL_FRONTEND) ? D_8008FD90 : 4;
     for (channel = 0; channel < 4; channel++) {
         i = D_80084060[channel];
         if (i < 4 && channel < playerCount) {

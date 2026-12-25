@@ -46,7 +46,7 @@ void func_150C7E00(GameF52B0Camera *arg0) {
     sp34 = func_1509BE40(0, func_1509BE40(0, 0x2010, 0xB7) | 0x2000, 0xBC);
     sp30 = func_1509BE40(0, 0x2000, 0xBB);
     sp2C = func_1509BE40(0, func_1509BE40(0, 0x2010, 0xB7) | 0x2000, 0xBB);
-    if (func_1509BE40(0, 0x5000 | D_TASKS_DINING_DINO, 0x1A) == 0) {
+    if (func_1509BE40(0, 0x5000 | TASK_DINING_DINO, 0x1A) == 0) {
         if ((sp30 != -1) && (sp34 == 0)) {
             if (func_15123934(arg0, arg0->mode, 0, arg0->player, 3) != 0) {
                 arg0->flags = (s32) (arg0->flags | 0x01000000);
@@ -80,7 +80,7 @@ void func_150C7E00(GameF52B0Camera *arg0) {
             arg0->flags5F0 = (s32) (arg0->flags5F0 & ~0x200);
         }
     } else {
-        if (func_1509BE40(0, 0x5000 | D_TASKS_UGGA_BOSS, 0x1A) == 0) {
+        if (func_1509BE40(0, 0x5000 | TASK_UGGA_BOSS, 0x1A) == 0) {
             f32 temp_fv0;
             if (*arg0->buttons & 4) {
                 arg0->distance = 20.0f;

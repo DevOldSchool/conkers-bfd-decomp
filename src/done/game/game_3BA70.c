@@ -49,7 +49,7 @@ void func_1500E5C0(void) {
     D_80088B40 = 0;
 }
 void func_1500E70C(s32 arg0) {
-    if (arg0 == D_BACKGROUNDS_WMP_BEACH) {
+    if (arg0 == LEVEL_WMP_BEACH) {
         func_15011C70();
     }
 }
@@ -163,7 +163,7 @@ void func_1500E8C0(void) {
         descriptor.depth = 900.0f - descriptor.z;
         func_15189900(&descriptor, 1);
     }
-    func_1000FA64(0x61F, (D_800BE9F0 == D_BACKGROUNDS_THE_WINDMILL) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, D_1000EF40, 0, 0, 0x48, 0);
+    func_1000FA64(0x61F, (D_800BE9F0 == LEVEL_THE_WINDMILL) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, D_1000EF40, 0, 0, 0x48, 0);
 }
 /* Call context: func_15195AA8: unique active project prototype */
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);

@@ -137,31 +137,31 @@ void func_15007B3C(void) {
     func_10004308();
     func_15002FB4(D_800BE9F4);
     switch (D_800BE9F4) {
-    case D_BACKGROUNDS_WMP_HEIST:
-    case D_BACKGROUNDS_WMP_TANK:
-    case D_BACKGROUNDS_WMP_BEACH:
-    case D_BACKGROUNDS_WMP_MAIN_WAR:
-    case D_BACKGROUNDS_WMP_BEACH_WAR:
-    case D_BACKGROUNDS_WMP_VOLCANO_RACE:
-    case D_BACKGROUNDS_WMP_TUNNELS:
-    case D_BACKGROUNDS_WMP_RAPTOR:
+    case LEVEL_WMP_HEIST:
+    case LEVEL_WMP_TANK:
+    case LEVEL_WMP_BEACH:
+    case LEVEL_WMP_MAIN_WAR:
+    case LEVEL_WMP_BEACH_WAR:
+    case LEVEL_WMP_VOLCANO_RACE:
+    case LEVEL_WMP_TUNNELS:
+    case LEVEL_WMP_RAPTOR:
         value = 0x103;
-        if (D_800BE9F4 == D_BACKGROUNDS_WMP_TANK) {
+        if (D_800BE9F4 == LEVEL_WMP_TANK) {
             value = 0xF3;
         }
-        if (D_800BE9F4 == D_BACKGROUNDS_WMP_VOLCANO_RACE) {
+        if (D_800BE9F4 == LEVEL_WMP_VOLCANO_RACE) {
             value -= 8;
         }
-        if (D_800BE9F4 == D_BACKGROUNDS_WMP_RAPTOR) {
+        if (D_800BE9F4 == LEVEL_WMP_RAPTOR) {
             value -= 8;
         }
-        if (D_800BE9F4 == D_BACKGROUNDS_WMP_TUNNELS) {
+        if (D_800BE9F4 == LEVEL_WMP_TUNNELS) {
             value += 8;
         }
         break;
-    case D_BACKGROUNDS_W2_HARBOUR:
+    case LEVEL_W2_HARBOUR:
         value = 0xEB;
-        if (!(D_800D2E4C[D_TASKS_BEACH_ASSAULT >> 3] & (1 << (D_TASKS_BEACH_ASSAULT & 7)))) {
+        if (!(D_800D2E4C[TASK_BEACH_ASSAULT >> 3] & (1 << (TASK_BEACH_ASSAULT & 7)))) {
             value = D_800B0DF0->unk_11 + 0xEB;
         }
         break;
@@ -196,7 +196,7 @@ void func_15007B3C(void) {
     } else {
         func_10003ACC(0, 0, 0);
     }
-    if ((D_800BE616 == 0) && !(D_800D2E4C[D_TASKS_THE_TABLE_PROBLEM >> 3] & (1 << (D_TASKS_THE_TABLE_PROBLEM & 7)))) {
+    if ((D_800BE616 == 0) && !(D_800D2E4C[TASK_THE_TABLE_PROBLEM >> 3] & (1 << (TASK_THE_TABLE_PROBLEM & 7)))) {
         D_800D2457 = D_800D2456 = 3;
         func_15085710(0, 5, 3);
     }
@@ -250,7 +250,7 @@ void func_15007B3C(void) {
     func_150163D0(D_800BE9F0);
     func_150092DC();
     func_15000AD0(D_800BE9F0);
-    if (D_800BE9F0 == D_BACKGROUNDS_FRONTEND) {
+    if (D_800BE9F0 == LEVEL_FRONTEND) {
         func_151E81EC();
     }
     func_1500E470(D_800BE9F0);
@@ -302,7 +302,7 @@ void func_15007B3C(void) {
             func_150A11C4(&D_800CC2D0[i]);
         }
     }
-    if ((D_800D18A8 != 0) && (D_800BE9F0 != D_BACKGROUNDS_WFRONTEND_HELL)) {
+    if ((D_800D18A8 != 0) && (D_800BE9F0 != LEVEL_WFRONTEND_HELL)) {
         D_800D18A8 = 0;
         func_151BF340(0xFF, 1);
     }

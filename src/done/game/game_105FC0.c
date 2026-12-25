@@ -73,7 +73,7 @@ void func_150D8B88(struct127 *arg0) {
     struct126 *entity;
 
     if (arg0->extension != 0) {
-        if (D_800BE9F0 == D_BACKGROUNDS_W2_BOILERROOM) {
+        if (D_800BE9F0 == LEVEL_W2_BOILERROOM) {
             func_1000D96C(0xA, 0x37, 0);
         }
         func_150D8B10(arg0, &spawn.position);

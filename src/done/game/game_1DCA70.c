@@ -108,7 +108,7 @@ void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
     if (func_151AF5C0(position, arg0, (s32)&ground, (u8)arg1) == 0) {
         return;
     }
-    if (D_800BE9F0 == D_BACKGROUNDS_W1_DINO_ARENA) {
+    if (D_800BE9F0 == LEVEL_W1_DINO_ARENA) {
         func_150CCD90(position[2], &red, &green, &blue);
         r = red;
         g = green;

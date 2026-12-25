@@ -11,7 +11,7 @@
 void func_1511650C(void *, s32, s32, f32);
 
 void func_150C7870(PlacedObject *arg0) {
-    if (!(D_800D2E4C[D_TASKS_TURN_THE_COGS >> 3] & (1 << (D_TASKS_TURN_THE_COGS & 7)))) {
+    if (!(D_800D2E4C[TASK_TURN_THE_COGS >> 3] & (1 << (TASK_TURN_THE_COGS & 7)))) {
         if (!(D_800DBEF4->state & 4)) {
             func_1511650C(arg0, 1, 0x353, 1000.0f);
             return;

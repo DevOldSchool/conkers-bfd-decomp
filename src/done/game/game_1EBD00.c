@@ -66,7 +66,7 @@ s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s3
     if (arg4 >= 3) {
         return 0;
     }
-    if ((D_800D2E4C[D_TASKS_FIRST_DEATH >> 3] & (1 << (D_TASKS_FIRST_DEATH & 7))) || arg4 == 2) {
+    if ((D_800D2E4C[TASK_FIRST_DEATH >> 3] & (1 << (TASK_FIRST_DEATH & 7))) || arg4 == 2) {
         Game1EBD00Packet packet;
         Game1EBD00Trail trail;
         Game1EBD00Shades shades;
@@ -90,7 +90,7 @@ s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s3
         // RULE-EXCEPTION: value-neutral cast, the u8 narrowing of the flag ternary rotates the constant registers from li $t8,1 at 0x151BE974; without it 535, (u16) also scores 0 (interchangeable)
         packet.flags = (u8)(arg3 ? 0x10 : 0) | 0xE;
         packet.field01 = 1;
-        if (D_800BE9F0 == D_BACKGROUNDS_W1_DOG_FISH) {
+        if (D_800BE9F0 == LEVEL_W1_DOG_FISH) {
             packet.field02 = 6;
         } else {
             packet.field02 = 2;

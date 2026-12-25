@@ -575,7 +575,7 @@ void func_1501DF04(s32 arg0) {
 s32 func_1501D2C4(s32, s32);
 
 s32 func_1501E05C(s32 arg0) {
-    if (D_800BE9F0 == D_BACKGROUNDS_FRONTEND) {
+    if (D_800BE9F0 == LEVEL_FRONTEND) {
         if (D_8008FD84 != 0) {
             D_8008FD84 = 0;
             return 1;
@@ -584,7 +584,7 @@ s32 func_1501E05C(s32 arg0) {
             return 0;
         }
     }
-    if (D_800BE9F0 == D_BACKGROUNDS_WFRONTEND_TABLE) {
+    if (D_800BE9F0 == LEVEL_WFRONTEND_TABLE) {
         if ((D_800BE710[0] & 0x1000) && (osResetType == 1) && (D_800C35B0[0] >= 0x12D)) {
             return 1;
         }
@@ -801,15 +801,15 @@ void func_1501E81C(s32 arg0, s32 arg1) {
 
             D_800C35EA[arg1] = 2;
             mode = D_800C35C3;
-            if (D_800C35C3 == D_BACKGROUNDS_GENERIC_CUTSCENES) {
+            if (D_800C35C3 == LEVEL_GENERIC_CUTSCENES) {
                 previousMode = D_800BE9F0;
-                D_800BE9F0 = D_BACKGROUNDS_GENERIC_CUTSCENES;
+                D_800BE9F0 = LEVEL_GENERIC_CUTSCENES;
                 // RULE-EXCEPTION: same-value store, the reference copies 0x25 into $a0 at 0x1501E980 (move a0,t0); without it scores 200
                 mode = 0x25;
             }
             D_800C3671 = 0;
             func_1501D348(mode, D_800C35C2 - 1, arg1, D_800C3C90, D_800C3C94);
-            if (D_800C35C3 == D_BACKGROUNDS_GENERIC_CUTSCENES) {
+            if (D_800C35C3 == LEVEL_GENERIC_CUTSCENES) {
                 D_800BE9F0 = previousMode;
             }
             return;

@@ -226,7 +226,7 @@ void func_1512317C(struct108 *arg0) {
         special != 0 || func_15125490(arg0) != 0 ||
         (target = arg0->actor)->health == 0 ||
         (((other = arg0->unk3D4)->unk4E & 0xF) == 1 && target->xz_velocity > 15.0f) ||
-        other->on_fire != 0;
+        other->onFire != 0;
     if ((arg0->controller->button & 0x10) && blocked == 0) {
         if ((arg0->pressedButtons & 0x10) &&
             func_15123934(arg0, 0x100, 4, arg0->angleOffsetPreset, 1) != 0) {
@@ -238,7 +238,7 @@ void func_1512317C(struct108 *arg0) {
             arg0->unk3D4->unk198 = 0;
             arg0->unk3D4->firstPersonView = 0;
             status = &arg0->controller->button;
-            arg0->SideHitsClear = 1;
+            arg0->sideHitsClear = 1;
             arg0->clearDepthFrames = 2;
             arg0->pressedButtons &= ~0x10;
             *status &= ~0x10;
@@ -275,7 +275,7 @@ void func_15125608(f32 *);
 
 void func_15123568(struct108 *arg0) {
     if (arg0->unk3D4->deathStage == 4 && arg0->movementMode != 0x40 && arg0->pathActive == 0) {
-        arg0->CentreBiasTarget = 999.0f;
+        arg0->targetCenterBias = 999.0f;
         arg0->distancePreset = 1;
         func_15124B18(arg0);
         arg0->targetSideOffset = 0.0f;
@@ -287,7 +287,7 @@ void func_15123568(struct108 *arg0) {
         if (arg0->distanceChangeTicks < 0) {
             arg0->distanceChangeTicks = 0;
         }
-    } else if ((arg0->unk84 & 4) && (arg0->pressedButtons & 8) && arg0->Motion != 4 &&
+    } else if ((arg0->unk84 & 4) && (arg0->pressedButtons & 8) && arg0->motion != 4 &&
                (arg0->zoneCommandApplied == 0 || arg0->zoneSubtype == 4) &&
                // RULE-EXCEPTION: redundant test, the reference tests distancePreset != 1 after the in_water test and again before the loop (0x15123650, 0x1512365C, 0x1512366C)
                (arg0->actor->in_water != 1 || arg0->distancePreset != 1)) {
@@ -388,12 +388,12 @@ s32 func_15123934(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         camera->savedMovementModeIndex[arg4] = camera->movementModeIndex;
         camera->savedMovementMode[arg4] = camera->movementMode;
         camera->unk88[arg4] = camera->unk84;
-        camera->unkE0[arg4] = camera->Motion;
+        camera->unkE0[arg4] = camera->motion;
         camera->savedAngleOffsetPreset[arg4] = camera->angleOffsetPreset;
         camera->savedDistancePreset[arg4] = camera->distancePreset;
         camera->savedAllowedPresets[arg4] = camera->allowedPresets;
         camera->movementMode = arg1;
-        camera->Motion = arg2;
+        camera->motion = arg2;
         camera->angleOffsetPreset = arg3;
         camera->savedSlotUsed[arg4] = 1;
         func_15125394(camera);
@@ -405,7 +405,7 @@ s32 func_151239CC(void *arg0, s32 arg1) {
     if (((struct108 *)arg0)->savedSlotUsed[arg1] != 0) {
         ((struct108 *)arg0)->movementModeIndex = ((struct108 *)arg0)->savedMovementModeIndex[arg1];
         ((struct108 *)arg0)->movementMode = ((struct108 *)arg0)->savedMovementMode[arg1];
-        ((struct108 *)arg0)->Motion = ((struct108 *)arg0)->unkE0[arg1];
+        ((struct108 *)arg0)->motion = ((struct108 *)arg0)->unkE0[arg1];
         ((struct108 *)arg0)->unk84 = ((struct108 *)arg0)->unk88[arg1];
         ((struct108 *)arg0)->angleOffsetPreset = ((struct108 *)arg0)->savedAngleOffsetPreset[arg1];
         ((struct108 *)arg0)->distancePreset = ((struct108 *)arg0)->savedDistancePreset[arg1];
@@ -502,7 +502,7 @@ void func_15123A54(struct108 *arg0) {
         }
         if ((arg0->unk3D4->climbZone != 0) && (arg0->unk5F0 & 0x40)) {
             angle = arg0->actor->yaw + 180.0f;
-            func_15049688(&arg0->yaw, angle, &arg0->LadderAngleVel, 2.0f, 4.0f, arg0->timeStep);
+            func_15049688(&arg0->yaw, angle, &arg0->ladderYawVelocity, 2.0f, 4.0f, arg0->timeStep);
             angle = arg0->yawRadians = arg0->yaw * 0.017453292f;
             arg0->targetDistance = 530.0f;
         }
@@ -769,7 +769,7 @@ void func_15124B18(struct108 *arg0) {
     }
     if ((temp_t8 != 0) &&
         (arg0->actor->unk102 == 0) &&
-        (D_800BE9F0 != D_BACKGROUNDS_W1_DOG_FISH_NURSERY_PART1)) {
+        (D_800BE9F0 != LEVEL_W1_DOG_FISH_NURSERY_PART1)) {
         arg0->targetHeight = 40.0f;
         arg0->defaultHeight = 40.0f;
         arg0->targetDistance = 150.0f;
@@ -937,7 +937,7 @@ void func_1512523C(struct108 *arg0) {
     }
     arg0->pitch = -arg0->pitch;
     arg0->pitch = arg0->pitch - arg0->pitchOffset;
-    arg0->pitch = arg0->pitch + arg0->AddOnPitch;
+    arg0->pitch = arg0->pitch + arg0->addedPitch;
     arg0->pitchRadians = arg0->pitch * 0.017453292f;
 }
 
@@ -983,7 +983,7 @@ s32 func_151253CC(struct108 *arg0) {
         value = 0.0f;
         arg0->pitchOffset = value;
         arg0->yawOffset = value;
-        arg0->AddOnPitch = value;
+        arg0->addedPitch = value;
         func_15125330(arg0);
         func_1512523C(arg0);
         scale = 0.017453292f;
@@ -1158,7 +1158,7 @@ void func_15125924(struct108 *arg0) {
     target = arg0->unk3D4;
     if (target != 0) {
         type = target->unk4E;
-        value = (s32)target->water_up;
+        value = (s32)target->waterRiseSpeed;
     } else {
         value = 0;
         type = 0;
@@ -1313,7 +1313,7 @@ void func_15125DB4(struct108 *arg0) {
         arg0->pressedButtons &= ~0x1F;
         arg0->controller->button &= ~0x1F;
     }
-    if (arg0->unk3D4->matrix_physics != 0 || arg0->unk3D4->on_fire != 0 || arg0->unk3D4->unk27 != 0) {
+    if (arg0->unk3D4->matrix_physics != 0 || arg0->unk3D4->onFire != 0 || arg0->unk3D4->unk27 != 0) {
         arg0->pressedButtons &= ~0x10;
         arg0->controller->button &= ~0x10;
     }
@@ -1350,8 +1350,8 @@ void func_15126138(struct108 *arg0) {
          (target->z_position != arg0->previousActorPosition.z)) &&
         (arg0->movementMode & ~0x100)) {
         arg0->actorMoved = 1;
-        arg0->AlignBehindCounter = 0x3C;
-        arg0->DontMoveTilCharacterDoes = 0;
+        arg0->alignBehindCounter = 0x3C;
+        arg0->holdUntilActorMoves = 0;
     } else {
         arg0->actorMoved = 0;
     }
@@ -1548,7 +1548,7 @@ s32 func_15126378(struct108 *arg0) {
                       arg0->unk5F0 & 0x10);
         ratio = arg0->fovOffsetX / min_zoom;
         ratio = (ratio < 0.0f) ? 0.0f : ((ratio > 1.0f) ? 1.0f : ratio);
-        if (!(buttons & 0x10) || mode == 0 || state->on_fire != 0 ||
+        if (!(buttons & 0x10) || mode == 0 || state->onFire != 0 ||
             (arg0->actor->health == 0 && mode != 0x29) ||
             (arg0->actor->stunned != 0 && arg0->actor->parentIndexPlusOne == 0 && (s32)arg0->actor->heightAboveGround != 0 && mode != 0x1F &&
              mode != 0x29)) {
@@ -2123,7 +2123,7 @@ void func_1512868C(struct108 *arg0) {
         arg0->savedSlotUsed[var_v1] = 0;
     }
     arg0->movementMode = 1;
-    arg0->Motion = 0;
+    arg0->motion = 0;
     arg0->angleOffsetPreset = 1;
     arg0->unk84 = 0xE;
     arg0->distancePreset = 3;
@@ -2131,7 +2131,7 @@ void func_1512868C(struct108 *arg0) {
     temp_v0 = arg0->viewIndex;
     temp_v1 = &D_800CC2D0[temp_v0];
     arg0->actor = temp_v1;
-    arg0->CharIndex = (s16) temp_v0;
+    arg0->actorIndex = (s16) temp_v0;
     arg0->controllerIndex = (s16) temp_v0;
     arg0->unk3D4 = temp_v1->extension;
     arg0->targetVerticalOffset = 0.0f;

@@ -65,29 +65,29 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
         func_151239CC(view, i);
         state->savedDistancePreset[i] = 0x3E7;
     }
-    state->ClampYTop = ((f32)D_800BE624 * 60.0f) / 216.0f;
-    state->ClampYBottom = ((f32)D_800BE624 * 40.0f) / 216.0f;
+    state->clampYTop = ((f32)D_800BE624 * 60.0f) / 216.0f;
+    state->clampYBottom = ((f32)D_800BE624 * 40.0f) / 216.0f;
     actorIndex = state->viewIndex;
     actor = &D_800CC2D0[actorIndex];
     state->movementMode = 1;
-    state->Motion = 0;
+    state->motion = 0;
     state->actor = actor;
-    state->DistSpeedXZ = 1.0f;
-    state->DistSpeedY = 1.0f;
-    state->CharIndex = actorIndex;
+    state->distanceSpeedXZ = 1.0f;
+    state->distanceSpeedY = 1.0f;
+    state->actorIndex = actorIndex;
     actor->camera = view;
     state->angleOffsetPreset = 1;
     state->unk84 = 0xE;
-    state->SpecialMove = 0;
+    state->specialMoveFlags = 0;
     state->allowedPresets = 0xD;
     state->distancePreset = 3;
     state->controlYawFraction = 1.0f;
     state->pitchOffset = 0.0f;
     func_15124B18(view);
     state->cameraPointIndex = -1;
-    state->UDHitsCounter = 1;
+    state->verticalHitsCounter = 1;
     state->collisionFree = 1;
-    state->NearPlane = (f32)(u32)D_800B0DF0->nearPlane;
+    state->nearPlane = (f32)(u32)D_800B0DF0->nearPlane;
     state->previousActorPosition.x = state->focus.x;
     state->previousActorPosition.y = state->focus.y;
     state->previousActorPosition.z = state->focus.z;
@@ -96,11 +96,11 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     func_15124AB4(view);
     func_15125394(view);
     state->clearDepthFrames = 0xA;
-    state->SlackenK = 1.0;
+    state->slackenFactor = 1.0;
     func_1512D66C(view);
     actorIndex = state->viewIndex;
-    state->LastFrame = -1;
-    state->CharIndex = actorIndex;
+    state->lastFrame = -1;
+    state->actorIndex = actorIndex;
     state->controllerIndex = actorIndex;
     actor = &D_800CC2D0[actorIndex];
     state->actor = actor;
@@ -109,8 +109,8 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     state->forcedButtonDelay = 2;
     state->distanceBeforeCloseUp = -1.0f;
     state->heightBeforeCloseUp = -1.0f;
-    state->CentreBias = 999.0f;
-    state->FZoneAdjustAngleRad = state->viewYawRadians;
+    state->centerBias = 999.0f;
+    state->fixedZoneAngleRadians = state->viewYawRadians;
     state->unk3D4->unk_18C = 999.0f;
     func_1512D6F0(view);
     func_15125924(view);
@@ -120,7 +120,7 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     state->waterYOverride = -10000.0f;
     state->savedLookAt = state->lookAt;
     state->savedPosition = state->position;
-    state->CameraRadius = 50.0f;
+    state->cameraRadius = 50.0f;
     state->pitchOverride = 999.0f;
     state->rowDepths = D_800BE2B0[state->viewIndex];
     D_80089520 = 0;
@@ -150,7 +150,7 @@ void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
     view->unk_27C = view->position;
     view->previousPosition = view->position;
     func_1510E7A4((s32)&view->floorTriangle, (s32)&view->floorVertices, &view->baseY, (s32)&view->waterY,
-                  (s32)&view->Attributes, 0, view->position.x, view->position.y, view->position.z,
+                  (s32)&view->attributes, 0, view->position.x, view->position.y, view->position.z,
                   view->position.y, 0, 0, -10000.0f, view->position.y);
     view->unk358 = view->baseY;
     view->unk35C = view->baseY;
@@ -171,7 +171,7 @@ void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
     func_1512523C(view);
     func_15123070(view);
     view->unk5F0 |= 4;
-    if (D_800BE9F0 != D_BACKGROUNDS_WFRONTEND_TABLE && D_800C35EA[0] != 1) {
+    if (D_800BE9F0 != LEVEL_WFRONTEND_TABLE && D_800C35EA[0] != 1) {
         func_1512D560(view, 5, NULL);
         D_800C3600.returnYaw = view->yaw;
         func_1512D560(view, 8, &D_800C3600);

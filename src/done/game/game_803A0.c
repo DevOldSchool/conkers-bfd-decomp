@@ -76,7 +76,7 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
                 arg0->y_scale = 0.75f;
                 actor->y_position = arg0->y_position;
                 mode = 1;
-                if (D_800BE9F0 == D_BACKGROUNDS_THE_WINDMILL) {
+                if (D_800BE9F0 == LEVEL_THE_WINDMILL) {
                     mode = 0x81;
                 }
             }

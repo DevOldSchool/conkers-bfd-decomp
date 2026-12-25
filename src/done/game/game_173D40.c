@@ -49,7 +49,7 @@ s32 func_15146970(u32 arg0, void *arg1) {
     case 0:
         return 0;
     case 1:
-        if (D_800BE9F0 == D_BACKGROUNDS_W2_OUTSIDE_MOLEHOLE) {
+        if (D_800BE9F0 == LEVEL_W2_OUTSIDE_MOLEHOLE) {
             if (func_151420F8(arg1) != 0) {
                 return 6;
             }

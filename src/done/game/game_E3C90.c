@@ -53,7 +53,7 @@ void func_150B67E0(ScriptCameraActor *arg0) {
     /* The unit's .data word at 0x80088710 (evidence: docs/evidence/data-layout/game_unit_data.md). */
     static s32 D_80088710 = 999;
 
-    if (func_1509BE40(0, 0x5000 | D_TASKS_POKE_THE_STACKS, 0x1A) == 0) {
+    if (func_1509BE40(0, 0x5000 | TASK_POKE_THE_STACKS, 0x1A) == 0) {
         if (func_15123934(arg0, arg0->mode, 0, 0, 0) != 0) {
             arg0->flags |= 0x20000;
             arg0->flags &= ~4;

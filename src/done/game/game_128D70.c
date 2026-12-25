@@ -171,7 +171,7 @@ void func_150FB8C0(struct127 *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s32 arg
             // the temporaries are renumbered and the score is 1695
             mask = ~(1U << actor->camera->viewIndex) & 0xFF;
         }
-        if (D_800BE9F0 == D_BACKGROUNDS_WMP_TUNNELS || D_800BE9F0 == D_BACKGROUNDS_W2_MACHINEGUNNEST) {
+        if (D_800BE9F0 == LEVEL_WMP_TUNNELS || D_800BE9F0 == LEVEL_W2_MACHINEGUNNEST) {
             kind = 5;
         } else {
             kind = 4;

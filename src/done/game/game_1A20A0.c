@@ -347,7 +347,7 @@ void func_15175958(Game174BF0Actor *actor) {
     }
     alpha = actor->opacity;
     model = actor->modelIndex;
-    if ((model == 8 || model == 9) && D_800BE9F0 == D_BACKGROUNDS_THE_WINDMILL && D_800C35EA[0] != 0 && D_800C35E8[0] == 0xF) {
+    if ((model == 8 || model == 9) && D_800BE9F0 == LEVEL_THE_WINDMILL && D_800C35EA[0] != 0 && D_800C35E8[0] == 0xF) {
         actor->flags &= ~8;
         if (D_800C35EA[0] == 0 || D_800C35E8[0] != 0xF) {
             func_1516972C(actor);

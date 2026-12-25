@@ -46,14 +46,14 @@ void *func_15102920(f32 arg0, u8 arg1, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, u
     temp_v0 = func_1510F8CC(arg7);
     particle.kind = 0x5C;
     switch (D_800BE9F0) {
-    case D_BACKGROUNDS_W5_BANK:
+    case LEVEL_W5_BANK:
         if (temp_v0 == 9) {
             return 0;
         }
         particle.kind = 0x85;
         arg0 *= 0.6f;
         break;
-    case D_BACKGROUNDS_W2_MACHINEGUNNEST:
+    case LEVEL_W2_MACHINEGUNNEST:
         if (temp_v0 == 2) {
             return 0;
         }
@@ -68,7 +68,7 @@ void *func_15102920(f32 arg0, u8 arg1, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, u
     }
     particle.field8 = 0;
     particle.fieldC = 0;
-    if (D_800BE9F0 == D_BACKGROUNDS_W5_BANK) {
+    if (D_800BE9F0 == LEVEL_W5_BANK) {
         particle.field10 = (s32)arg1 >> 1;
     } else {
         particle.field10 = arg1;

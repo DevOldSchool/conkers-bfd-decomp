@@ -619,7 +619,7 @@ void func_15194FF4(struct127 *arg0, s32 arg1, u8 arg2) {
                 func_10022EC0((CharacterFireEffect *)result + 1, &info, sizeof(info));
                 state = *(struct126 **)(arg1 + 0x31C);
                 if (state != 0) {
-                    state->on_fire = 1;
+                    state->onFire = 1;
                 }
             }
         } else {

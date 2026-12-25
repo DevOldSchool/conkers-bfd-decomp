@@ -49,6 +49,6 @@ void func_151906C4(CharacterFireEffect *arg0) {
     struct126 *leaf = arg0->list.actor->extension;
 
     if (leaf) {
-        leaf->on_fire = 0;
+        leaf->onFire = 0;
     }
 }

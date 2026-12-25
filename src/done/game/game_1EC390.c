@@ -94,7 +94,7 @@ void *func_151BEEE0(f32 arg0, Vec3f *arg1, s32 arg2,
         spawn.selector = selectors.values[arg4];
         spawn.owner = arg6;
         spawn.alpha = 0xFF;
-        if (D_800BE9F0 == D_BACKGROUNDS_W1_DOG_FISH) {
+        if (D_800BE9F0 == LEVEL_W1_DOG_FISH) {
             spawn.state = 0x18;
         } else {
             spawn.state = 0;

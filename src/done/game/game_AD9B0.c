@@ -27,14 +27,14 @@ void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
         if (arg2 == 0) {
             temp_v0 = ((struct127 *)arg0)->extension;
-            if (!(temp_v0->context_a & 0x80)) {
-                temp_v0->context_a = arg3;
+            if (!(temp_v0->contextA & 0x80)) {
+                temp_v0->contextA = arg3;
             }
         } else {
             temp_v0 = ((struct127 *)arg0)->extension;
             if (!(temp_v0->availableAction & 0x80)) {
                 temp_v0->availableAction = arg3;
-                ((struct127 *)arg0)->extension->cont_zone_ind = arg1 - D_800D3098;
+                ((struct127 *)arg0)->extension->contextZoneIndex = arg1 - D_800D3098;
             }
         }
     }
@@ -45,7 +45,7 @@ void func_15080620(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg2 |= 0x80;
     }
     if (arg1 == 0) {
-        (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->context_a = arg2;
+        (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->contextA = arg2;
         return;
     }
     (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->availableAction = arg2;
@@ -226,7 +226,7 @@ void func_15080BE8(void);
 void func_15080C64(void) {
     if ((D_800D1941 != 0) && (((TextBoxEffect *)D_800D1950)->state == 0)) {
         func_15080BE8();
-        if ((D_800BE9F0 != D_BACKGROUNDS_W1_TRAINING) && (D_800BE9F0 != D_BACKGROUNDS_W1_TRAINING_CAVE)) {
+        if ((D_800BE9F0 != LEVEL_W1_TRAINING) && (D_800BE9F0 != LEVEL_W1_TRAINING_CAVE)) {
             D_800D2E60[8] = (u8)(D_800D2E60[8] | 0x10);
         }
         if (D_800D199C != 0) {

@@ -65,14 +65,14 @@ void func_150169A0(s32 arg0) {
 
     func_15004F30();
     switch (arg0) {
-    case D_BACKGROUNDS_WMP_HEIST:
-    case D_BACKGROUNDS_WMP_TANK:
-    case D_BACKGROUNDS_WMP_BEACH:
-    case D_BACKGROUNDS_WMP_MAIN_WAR:
-    case D_BACKGROUNDS_WMP_BEACH_WAR:
-    case D_BACKGROUNDS_WMP_VOLCANO_RACE:
-    case D_BACKGROUNDS_WMP_TUNNELS:
-    case D_BACKGROUNDS_WMP_RAPTOR:
+    case LEVEL_WMP_HEIST:
+    case LEVEL_WMP_TANK:
+    case LEVEL_WMP_BEACH:
+    case LEVEL_WMP_MAIN_WAR:
+    case LEVEL_WMP_BEACH_WAR:
+    case LEVEL_WMP_VOLCANO_RACE:
+    case LEVEL_WMP_TUNNELS:
+    case LEVEL_WMP_RAPTOR:
         start = (s32)D_1A34E0;
         end = (s32)D_1A37E0;
         break;
@@ -107,7 +107,7 @@ void func_150169A0(s32 arg0) {
                 D_800D20FC[i].inactive = 0;
                 switch (kind) {
                 case 0:
-                    if (D_800BE9F0 == D_BACKGROUNDS_W5_BANK || D_800BE9F0 == D_BACKGROUNDS_W5_BANK_END || D_800BE9F0 == D_BACKGROUNDS_W5_END_ARENA) {
+                    if (D_800BE9F0 == LEVEL_W5_BANK || D_800BE9F0 == LEVEL_W5_BANK_END || D_800BE9F0 == LEVEL_W5_END_ARENA) {
                         D_800D20FC[i].kind = 0x96;
                     } else {
                         D_800D20FC[i].kind = 0;
@@ -223,7 +223,7 @@ void func_150169A0(s32 arg0) {
                     D_800D20FC[i].flags |= 1;
                     break;
                 }
-                if (D_800BE9F0 == D_BACKGROUNDS_WMP_VOLCANO_RACE || D_800BE9F0 == D_BACKGROUNDS_W1_VOLCANO_RACE) {
+                if (D_800BE9F0 == LEVEL_WMP_VOLCANO_RACE || D_800BE9F0 == LEVEL_W1_VOLCANO_RACE) {
                     D_800D20FC[i].flags |= 0x4000000;
                 }
                 // RULE-EXCEPTION: value-neutral mask (ruling of 2026-12-25): the ROM has no AND, so

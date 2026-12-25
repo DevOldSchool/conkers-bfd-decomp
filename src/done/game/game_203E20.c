@@ -16,7 +16,7 @@ const u8 D_800AB254[5] = "$ %d";
 extern void func_150D6730(s32 arg0, u8 arg1, s32 arg2);
 
 void func_151D6970(s32 arg0, s32 arg1) {
-    if ((D_800BE9F0 == D_BACKGROUNDS_W1_VOLCANO_RACE) || (D_800BE9F0 == D_BACKGROUNDS_WMP_VOLCANO_RACE)) {
+    if ((D_800BE9F0 == LEVEL_W1_VOLCANO_RACE) || (D_800BE9F0 == LEVEL_WMP_VOLCANO_RACE)) {
         func_150D6730(arg0, 0xFF, 1);
     }
 }

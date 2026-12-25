@@ -1718,13 +1718,13 @@ void func_151645C4(u8 arg0) {
     D_800DCDD0 = arg0;
     if (arg0 != 0) {
         switch (D_800BE9F0) {
-        case D_BACKGROUNDS_W1_COG_LAND:
+        case LEVEL_W1_COG_LAND:
             func_1511172C(4);
             return;
-        case D_BACKGROUNDS_THE_WINDMILL:
+        case LEVEL_THE_WINDMILL:
             func_1515F170(0xA, 1);
             func_1511172C(4);
-        case D_BACKGROUNDS_W5_BANK_ENTRANCE:
+        case LEVEL_W5_BANK_ENTRANCE:
             D_800DCD20[0] = D_800886F0[0];
             D_800DCD20[1] = D_800886F0[1];
             D_800DCD20[2] = D_800886F0[2];
@@ -1732,18 +1732,18 @@ void func_151645C4(u8 arg0) {
             D_800B0DF0->color[1] = D_800886F4[1];
             D_800B0DF0->color[2] = D_800886F4[2];
             return;
-        case D_BACKGROUNDS_W1_DOG_FISH:
-        case D_BACKGROUNDS_W1_BARN_OUTSIDE:
+        case LEVEL_W1_DOG_FISH:
+        case LEVEL_W1_BARN_OUTSIDE:
         default:
             return;
         }
     }
     switch (D_800BE9F0) {
-    case D_BACKGROUNDS_THE_WINDMILL:
+    case LEVEL_THE_WINDMILL:
         func_1515F170(0xA, 0);
-    case D_BACKGROUNDS_W1_DOG_FISH:
-    case D_BACKGROUNDS_W1_BARN_OUTSIDE:
-    case D_BACKGROUNDS_W5_BANK_ENTRANCE:
+    case LEVEL_W1_DOG_FISH:
+    case LEVEL_W1_BARN_OUTSIDE:
+    case LEVEL_W5_BANK_ENTRANCE:
         func_1511172C(6);
         D_800DCD20[0] = D_800886F8[0];
         D_800DCD20[1] = D_800886F8[1];
@@ -1752,10 +1752,10 @@ void func_151645C4(u8 arg0) {
         D_800B0DF0->color[1] = 0xFF;
         D_800B0DF0->color[2] = 0xFF;
         return;
-    case D_BACKGROUNDS_W1_COG_LAND:
+    case LEVEL_W1_COG_LAND:
         func_1511172C(6);
         return;
-    case D_BACKGROUNDS_W1_TRAINING:
+    case LEVEL_W1_TRAINING:
         func_1511172C(1);
         return;
     default:

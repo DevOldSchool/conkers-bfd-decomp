@@ -19,15 +19,15 @@ void func_151177C0(PlacedObject *arg0) {
     s16 base;
     s16 target;
 
-    if (arg0->modelIndex == 0x800B && D_800BE9F0 == D_BACKGROUNDS_W1_BARN_OUTSIDE) {
+    if (arg0->modelIndex == 0x800B && D_800BE9F0 == LEVEL_W1_BARN_OUTSIDE) {
         step = 0x22;
-    } else if (D_800BE9F0 == D_BACKGROUNDS_W1_ROCK_SOLID) {
+    } else if (D_800BE9F0 == LEVEL_W1_ROCK_SOLID) {
         step = 0x14;
         boost = 1;
-    } else if (D_800BE9F0 == D_BACKGROUNDS_W2_BOILERROOM) {
+    } else if (D_800BE9F0 == LEVEL_W2_BOILERROOM) {
         step = 0x14;
         boost = 1;
-    } else if (D_800BE9F0 == D_BACKGROUNDS_WMP_TUNNELS) {
+    } else if (D_800BE9F0 == LEVEL_WMP_TUNNELS) {
         step = 0xA;
         boost = 1;
         drop = 6;
@@ -220,7 +220,7 @@ void func_15117DA4(PlacedObject *arg0, f32 arg1, f32 arg2, f32 arg3,
     f32 cosine;
     f32 x;
 
-    if (arg0->modelIndex == 0x8006 && D_800BE9F0 == D_BACKGROUNDS_W1_POO_BOSS) {
+    if (arg0->modelIndex == 0x8006 && D_800BE9F0 == LEVEL_W1_POO_BOSS) {
         arg0 = func_151149AC(0xFD);
         func_1511F31C(arg0);
         arg2 = -555.0f;
@@ -281,39 +281,39 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     flag4 = arg0->motion & 4;
     flag8 = arg0->motion & 8;
     switch (D_800BE9F0) {
-        case D_BACKGROUNDS_W1_BARN_INSIDE:
-        case D_BACKGROUNDS_W1_TRAINING:
+        case LEVEL_W1_BARN_INSIDE:
+        case LEVEL_W1_TRAINING:
             x = -13.0f;
             y = 76.0f;
             z = 354.0f;
             radius = 10000.0f;
             break;
-        case D_BACKGROUNDS_W1_COG_LAND:
+        case LEVEL_W1_COG_LAND:
             x = 70.0f;
             y = 120.0f;
             z = 329.0f;
             sound = 0x4BA;
             flag8 = 8;
             break;
-        case D_BACKGROUNDS_W1_DOG_FISH_NURSERY_PART1:
+        case LEVEL_W1_DOG_FISH_NURSERY_PART1:
             x = 0.0f;
             y = 125.0f;
             z = 322.0f;
             break;
-        case D_BACKGROUNDS_W2_TANKTUNNEL:
+        case LEVEL_W2_TANKTUNNEL:
             open = 55;
             x = 0.0f;
             y = 99.0f;
             z = 168.0f;
             flag8 = 8;
             break;
-        case D_BACKGROUNDS_W1_POO_BOSS:
+        case LEVEL_W1_POO_BOSS:
             open = 20;
             x = 0.0f;
             y = -328.0f;
             z = 549.0f;
             break;
-        case D_BACKGROUNDS_W2_LAB:
+        case LEVEL_W2_LAB:
             open = 90;
             radius = 5625.0f;
             x = 0.0f;
@@ -321,7 +321,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             z = 104.0f;
             flag8 = 8;
             break;
-        case D_BACKGROUNDS_W3_HAUNTED_HOUSE:
+        case LEVEL_W3_HAUNTED_HOUSE:
             open = 30;
             radius = 10000.0f;
             x = 22.0f;
@@ -329,7 +329,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             z = 419.0f;
             flag8 = 8;
             break;
-        case D_BACKGROUNDS_W3_HORROR_INTRO:
+        case LEVEL_W3_HORROR_INTRO:
             open = 45;
             if (flag4 == 4) {
                 radius = -1.0f;
@@ -339,7 +339,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             z = 336.0f;
             flag8 = 8;
             break;
-        case D_BACKGROUNDS_W5_END_ARENA:
+        case LEVEL_W5_END_ARENA:
             open = 45;
             x = 0.0f;
             y = 47.0f;
@@ -655,7 +655,7 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
             arg0->angleY = angle;
         }
         index = (arg0->settings.w >> 24) & 0xFF;
-        if (D_800BE9F0 == D_BACKGROUNDS_W1_BRONTO_CAVERN) {
+        if (D_800BE9F0 == LEVEL_W1_BRONTO_CAVERN) {
             func_1000E75C(255.0f - fabsf(((angle - (f32)openAngle) * 255.0f) / (f32)openAngle));
             return;
         }
@@ -663,7 +663,7 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
             scale = 1.0f - fabsf((fabsf(angle) - (openAngle < 0 ? -openAngle : openAngle)) / (f32)openAngle);
             func_1518804C(index - 1, scale);
             func_15173C60(scale * 255.0f, index - 1);
-            if (D_800BE9F0 == D_BACKGROUNDS_W1_BARN_INSIDE && index - 1 == 0) {
+            if (D_800BE9F0 == LEVEL_W1_BARN_INSIDE && index - 1 == 0) {
                 func_15173C90(scale * 255.0f, 0, 0xF8);
             }
         }

@@ -311,8 +311,8 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
             node->prev = NULL;
             node->index = src->index;
             if (src->flags & 0x100000) {
-                if (D_800BE9F0 == D_BACKGROUNDS_W1_WINDMILL_EXPLODED || D_800BE9F0 == D_BACKGROUNDS_THE_WINDMILL || D_800BE9F0 == D_BACKGROUNDS_W2_HARBOUR || D_800BE616 != 0 ||
-                    D_800BE9F0 == D_BACKGROUNDS_W1_BRONTO_CAVERN) {
+                if (D_800BE9F0 == LEVEL_W1_WINDMILL_EXPLODED || D_800BE9F0 == LEVEL_THE_WINDMILL || D_800BE9F0 == LEVEL_W2_HARBOUR || D_800BE616 != 0 ||
+                    D_800BE9F0 == LEVEL_W1_BRONTO_CAVERN) {
                     node->keepLoaded = 0;
                 } else {
                     node->keepLoaded = 1;

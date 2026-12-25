@@ -142,7 +142,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
                       arg0->unk_2F8, arg0->unk_35C, arg0->unk_300, arg0->unk_308,
                       0, 0, -10000.0f, arg0->unk_2FC, 1);
     }
-    if (D_800BE9F0 == D_BACKGROUNDS_W2_TANKTUNNEL) {
+    if (D_800BE9F0 == LEVEL_W2_TANKTUNNEL) {
         arg0->unk_360 = arg0->unk_364 = -10000.0f;
     }
     if (arg0->unk_364 != -10000.0f) {
@@ -319,7 +319,7 @@ void func_1512ABF8(void) {
                 D_800DC200[row][column].unk_00 = D_800DC200[row][column].unk_00 * 0.5f;
                 D_800DC200[row][column].unk_02 = D_800DC200[row][column].unk_02 * 0.5f;
             }
-            if ((D_800BE9F0 == D_BACKGROUNDS_W2_LIFTTUNNEL) || (D_800BE9F0 == D_BACKGROUNDS_W2_FLAMETUNNEL)) {
+            if ((D_800BE9F0 == LEVEL_W2_LIFTTUNNEL) || (D_800BE9F0 == LEVEL_W2_FLAMETUNNEL)) {
                 D_800DC200[row][column].unk_00 = D_800DC200[row][column].unk_00 * 0.75f;
                 D_800DC200[row][column].unk_02 = D_800DC200[row][column].unk_02 * 0.75f;
             }
@@ -490,7 +490,7 @@ void func_1512B100(struct108 *arg0) {
                 }
             }
         }
-        base->SideHitsClear = 1;
+        base->sideHitsClear = 1;
         base->clearDepthFrames = 2;
         base->blockedTicksLeft = 0x3C;
     }
@@ -550,7 +550,7 @@ s32 func_1512B53C(struct108 *arg0) {
     if (arg0->clearDepthFrames != 0) {
         s32 i;
 
-        arg0->SideHitsClear = 1;
+        arg0->sideHitsClear = 1;
         for (i = 0; i < D_800BE628[arg0->viewIndex].width; i++) {
             arg0->rowDepths[i] = 0xFFFC;
         }
@@ -742,7 +742,7 @@ void func_1512BB10(struct108 *arg0) {
         } else if (arg0->targetDistance > 580.0f) {
             arg0->unk_94C = 70.0f;
             arg0->unk_950 = 140.0f;
-        } else if (D_800BE9F0 == D_BACKGROUNDS_W1_ROCK_SOLID && arg0->unk23E == 3) {
+        } else if (D_800BE9F0 == LEVEL_W1_ROCK_SOLID && arg0->unk23E == 3) {
             flag = 1;
             arg0->unk_94C = 20.0f;
             arg0->unk_950 = 50.0f;
@@ -788,7 +788,7 @@ void func_1512BB10(struct108 *arg0) {
         probe.floor180 = arg0->baseY;
         probe.field20 = 0.0f;
         probe.field40 = arg0->yaw;
-        if ((arg0->unk84 & 0x80000000) || D_800BE9F0 == D_BACKGROUNDS_W1_U_BEND) {
+        if ((arg0->unk84 & 0x80000000) || D_800BE9F0 == LEVEL_W1_U_BEND) {
             D_80089120[2] = 0;
         }
         if (arg0->unk84 & 0x10000) {
@@ -815,10 +815,10 @@ void func_1512BB10(struct108 *arg0) {
         D_80089120[1] = savedFlag1;
         if (flags != 0) {
             arg0->collisionFree = 0;
-            arg0->SlackenK = 0.005f;
+            arg0->slackenFactor = 0.005f;
         } else {
             arg0->collisionFree = 1;
-            arg0->SlackenK += (1.0f - arg0->SlackenK) * 0.1f;
+            arg0->slackenFactor += (1.0f - arg0->slackenFactor) * 0.1f;
         }
         arg0->position.x = probe.x;
         if (arg0->movementMode != 0x100) {
@@ -829,7 +829,7 @@ void func_1512BB10(struct108 *arg0) {
             }
         }
         arg0->position.z = probe.z;
-        if (D_800BE9F0 != D_BACKGROUNDS_W2_LIFTTUNNEL && flags != 0 && arg0->movementMode != 0x100) {
+        if (D_800BE9F0 != LEVEL_W2_LIFTTUNNEL && flags != 0 && arg0->movementMode != 0x100) {
             f32 height;
             func_1510E8BC(0, 0, &height, 0, 0, 0, arg0->position.x, arg0->position.y,
                           arg0->position.z, arg0->previousPosition.y, 0, 0, -10000.0f,
@@ -870,7 +870,7 @@ void func_1512C068(struct108 *arg0) {
             arg0->controlYaw = arg0->yaw - 45.0f * var_fa1;
             arg0->controlYawFraction = 0.0f;
             func_15123A54((u8 *)arg0);
-            arg0->SpecialMove |= 2;
+            arg0->specialMoveFlags |= 2;
         }
     }
     func_1512C150(arg0);
@@ -889,7 +889,7 @@ void func_1512C150(struct108 *arg0) {
     }
     if (arg0->controlYawFraction == 1.0f) {
         arg0->controlYaw = (f32) 999.0f;
-        arg0->SpecialMove = (arg0->SpecialMove & ~2);
+        arg0->specialMoveFlags = (arg0->specialMoveFlags & ~2);
         return;
     }
     temp_fv0 = func_15048A70(arg0->controlYaw,

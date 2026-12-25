@@ -307,7 +307,7 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
     descriptor.field18 = 20.0f;
     descriptor.position = *(Sight8FCCVector *)start;
     descriptor.direction = *(Sight8FCCVector *)end;
-    descriptor.options = (D_800BE9F0 == D_BACKGROUNDS_W5_BANK ? 0 : 0x02000000) | 0x6C0000 | 0x40000000;
+    descriptor.options = (D_800BE9F0 == LEVEL_W5_BANK ? 0 : 0x02000000) | 0x6C0000 | 0x40000000;
     descriptor.channels[0] = 0xFF;
     descriptor.channels[1] = 0xFF;
     descriptor.channels[2] = 0;
@@ -1174,7 +1174,7 @@ void func_151C9BA0(struct108 *arg0, s32 arg1) {
         func_151CCE94(arg0);
         break;
     case 0x1B:
-        if (D_800BE9F0 == D_BACKGROUNDS_W1_BEE_CAVERN) {
+        if (D_800BE9F0 == LEVEL_W1_BEE_CAVERN) {
             func_151C9DE8(arg0, 1, -1, 0xFF, 1);
             break;
         }
@@ -1212,7 +1212,7 @@ void func_151C9DE8(struct108 *arg0, u8 arg1, s8 arg2, u8 arg3, s32 arg4) {
     func_151CCF08(arg0, arg1, arg2, arg3);
     func_150BDE90((s32)arg0, arg3, arg4);
     func_151CB5FC(arg0, 2, arg1, arg2, arg3);
-    if (D_800BE9F0 == D_BACKGROUNDS_W1_BEE_CAVERN) {
+    if (D_800BE9F0 == LEVEL_W1_BEE_CAVERN) {
         D_8008CD00 = 1;
     }
 }

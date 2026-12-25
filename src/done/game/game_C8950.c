@@ -38,7 +38,7 @@ void *func_1509B570(s32 arg0) {
 
     node = func_1509B704((s16)arg0);
     if (node != NULL) {
-        return (u8 *)node + node->BssOffset;
+        return (u8 *)node + node->bssOffset;
     }
     return NULL;
 }
@@ -62,12 +62,12 @@ EventScript *func_1509B5AC(s32 arg0, s32 arg1) {
             func_150ADAF0(&node->key, 0);
             D_8003C8E0 = 0;
         }
-        if ((arg1 == 0) || (node->key & RUN_INIT_ONCE_ONLY)) {
-            node->key |= INIT_BIT_MASK;
+        if ((arg1 == 0) || (node->key & TASK_FLAG_RUN_INIT_ONCE)) {
+            node->key |= TASK_FLAG_INIT;
         }
     } else if (arg1 != 0) {
-        if ((node->key & PURGE_BETWEEN_SECTIONS) && !(node->key & DO_NOT_CLEAR_BSS)) {
-            func_100226F0((u8 *)node + node->BssOffset, node->BSSSize);
+        if ((node->key & TASK_FLAG_PURGE_BETWEEN_SECTIONS) && !(node->key & TASK_FLAG_KEEP_BSS)) {
+            func_100226F0((u8 *)node + node->bssOffset, node->bssSize);
         }
     }
     return node;
@@ -180,8 +180,8 @@ void *func_1509B950(void *arg) {
     s32 align;
 
     align = 8 - (((s32)arg0 + arg0->size) & 7);
-    arg0->BssOffset = arg0->size + align;
-    arg0->size = arg0->BssOffset + arg0->BSSSize;
+    arg0->bssOffset = arg0->size + align;
+    arg0->size = arg0->bssOffset + arg0->bssSize;
     arg0->size = (arg0->size - (((s32)arg0 + arg0->size) & 7)) + 8;
     new = func_10003C40(arg0->size, 0xFF, 2, 0);
     if (new == NULL) {
@@ -189,7 +189,7 @@ void *func_1509B950(void *arg) {
         }
     }
     func_10023A10(arg0, new, arg0->size);
-    func_100226F0((u8 *)new + new->BssOffset, new->BSSSize);
+    func_100226F0((u8 *)new + new->bssOffset, new->bssSize);
     func_10004074((s32)arg0);
     return new;
 }
@@ -222,8 +222,8 @@ void func_1509BA04(s32 arg0) {
             if ((*(index + D_800D2E4C) & mask) && arg0 == 0) {
                 func_1509B764(node);
                 D_800D2E70[key] = 3;
-            } else if (arg0 != 0 || (original & PURGE_BIT_MASK) ||
-                       ((original & PURGE_BETWEEN_SECTIONS) && D_800BE9F0 != node->scene)) {
+            } else if (arg0 != 0 || (original & TASK_FLAG_PURGE) ||
+                       ((original & TASK_FLAG_PURGE_BETWEEN_SECTIONS) && D_800BE9F0 != node->scene)) {
                 D_8003C8E0 = 0x06000001;
                 func_150ADAF0(&node->key, 3);
                 D_8003C8E0 = 0;
@@ -252,7 +252,7 @@ void func_1509BBA0(s32 mode) {
 
     node = D_800D2F48.head;
     func_15096D08();
-    if ((D_800BE616 == 0) && (D_800BE9F0 != D_BACKGROUNDS_W1_VOLCANO_RACE) &&
+    if ((D_800BE616 == 0) && (D_800BE9F0 != LEVEL_W1_VOLCANO_RACE) &&
         (func_1509BE40(0, 0x2000, 0x93) == 0) && (mode == 2)) {
         return;
     }
@@ -263,7 +263,7 @@ void func_1509BBA0(s32 mode) {
             key = node->key & 0x3FF;
             D_800D2E48 = key;
             flags = node->key;
-            marked = flags & PURGE_BIT_MASK;
+            marked = flags & TASK_FLAG_PURGE;
             if (marked != 0) {
                 node = node->next;
                 goto loop_tail;
@@ -274,23 +274,23 @@ void func_1509BBA0(s32 mode) {
                     func_150ADAF0(&node->key, 4);
                     D_8003C8E0 = 0;
                     D_800D2E70[key] = 3;
-                    node->key |= PURGE_BIT_MASK;
+                    node->key |= TASK_FLAG_PURGE;
                     node = node->next;
                     goto loop_tail;
                 }
             } else if (!(D_800D2E4C[key >> 3] & (1 << (key & 7)))) {
-                if (flags & INIT_BIT_MASK) {
+                if (flags & TASK_FLAG_INIT) {
                     D_8003C8E0 = 0x06000003;
                     func_150ADAF0(&node->key, 1);
                     D_8003C8E0 = 0;
-                    marked = (flags = node->key &= 0xBFFF) & PURGE_BIT_MASK;
+                    marked = (flags = node->key &= 0xBFFF) & TASK_FLAG_PURGE;
                 }
                 if (marked != 0) {
                     node = node->next;
                     goto loop_tail;
                 }
-                if (!(flags & SUSPEND_BETWEEN_SECTIONS) || (D_800BE9F0 == node->scene)) {
-                    if (mode == 2 || ((mode == 1) && !(flags & RUN_INIT_ONCE_ONLY))) {
+                if (!(flags & TASK_FLAG_SUSPEND_BETWEEN_SECTIONS) || (D_800BE9F0 == node->scene)) {
+                    if (mode == 2 || ((mode == 1) && !(flags & TASK_FLAG_RUN_INIT_ONCE))) {
                         D_8003C8E0 = 0x06000004;
                         func_150ADAF0(&node->key, mode);
                         D_8003C8E0 = 0;
@@ -411,7 +411,7 @@ s32 func_1509BFB0(s32, s32, s32, ...);
 
 void func_1509C228(void) {
     if ((D_800D2E68 & 8) ||
-        (D_800D2E4C[D_TASKS_LEAVE_POO_CABIN >> 3] & (1 << (D_TASKS_LEAVE_POO_CABIN & 7)))) {
+        (D_800D2E4C[TASK_LEAVE_POO_CABIN >> 3] & (1 << (TASK_LEAVE_POO_CABIN & 7)))) {
         func_1509BFB0(2, 0x2000, 0x36, 0, 1);
         return;
     }
@@ -419,7 +419,7 @@ void func_1509C228(void) {
 }
 
 s32 func_1509C2A4(void) {
-    if ((D_800BE9F0 == D_BACKGROUNDS__W2_MOLEHOLE) || (D_800BE9F0 == D_BACKGROUNDS_INTRO_CUTSCENE) || (D_800BE9F0 == D_BACKGROUNDS__HITS_TEST) || (D_800BE9F0 == D_BACKGROUNDS__W2_WARZONE) || (D_800BE9F0 == D_BACKGROUNDS__W2_MISSILE_SILO) || (D_800BE9F0 == D_BACKGROUNDS__W1_DOG_FISH_NURSERY) || (D_800BE9F0 == D_BACKGROUNDS__W3_ED_TEST) || (D_800BE9F0 == D_BACKGROUNDS__MARK_TEST) || (D_800BE9F0 == D_BACKGROUNDS_W5_THRONE_ROOM) || (D_800BE9F0 == D_BACKGROUNDS_WMP_HEIST) || (D_800BE9F0 == D_BACKGROUNDS_FRONTEND) || (D_800BE9F0 == D_BACKGROUNDS__PRESENT_CUTSCENE) || (D_800BE9F0 == D_BACKGROUNDS_FRONTEND_CUTSCENE) || (D_800BE9F0 == D_BACKGROUNDS_WFRONTEND_TABLE) || (D_800BE9F0 == D_BACKGROUNDS_WFRONTEND_HELL) || (D_800BE9F0 == D_BACKGROUNDS_WMP_TANK) || (D_800BE9F0 == D_BACKGROUNDS_GENERIC_CUTSCENES) || (D_800BE9F0 == D_BACKGROUNDS_WMP_ARENA) || (D_800BE9F0 == D_BACKGROUNDS_WMP_BEACH) || (D_800BE9F0 == D_BACKGROUNDS_WMP_MAIN_WAR) || (D_800BE9F0 == D_BACKGROUNDS_WMP_BEACH_WAR) || (D_800BE9F0 == D_BACKGROUNDS_WMP_VOLCANO_RACE) || (D_800BE9F0 == D_BACKGROUNDS_WMP_TUNNELS) || (D_800BE9F0 == D_BACKGROUNDS_W5_BLADE_BOARDROOM) || (D_800BE9F0 == D_BACKGROUNDS__WMP_HAUNTED_HOUSE) || (D_800BE9F0 == D_BACKGROUNDS_WMP_RAPTOR) || (D_800D2E44 != 0)) {
+    if ((D_800BE9F0 == LEVEL_W2_MOLEHOLE) || (D_800BE9F0 == LEVEL_INTRO_CUTSCENE) || (D_800BE9F0 == LEVEL_HITS_TEST) || (D_800BE9F0 == LEVEL_W2_WARZONE) || (D_800BE9F0 == LEVEL_W2_MISSILE_SILO) || (D_800BE9F0 == LEVEL_W1_DOG_FISH_NURSERY) || (D_800BE9F0 == LEVEL_W3_ED_TEST) || (D_800BE9F0 == LEVEL_MARK_TEST) || (D_800BE9F0 == LEVEL_W5_THRONE_ROOM) || (D_800BE9F0 == LEVEL_WMP_HEIST) || (D_800BE9F0 == LEVEL_FRONTEND) || (D_800BE9F0 == LEVEL_PRESENT_CUTSCENE) || (D_800BE9F0 == LEVEL_FRONTEND_CUTSCENE) || (D_800BE9F0 == LEVEL_WFRONTEND_TABLE) || (D_800BE9F0 == LEVEL_WFRONTEND_HELL) || (D_800BE9F0 == LEVEL_WMP_TANK) || (D_800BE9F0 == LEVEL_GENERIC_CUTSCENES) || (D_800BE9F0 == LEVEL_WMP_ARENA) || (D_800BE9F0 == LEVEL_WMP_BEACH) || (D_800BE9F0 == LEVEL_WMP_MAIN_WAR) || (D_800BE9F0 == LEVEL_WMP_BEACH_WAR) || (D_800BE9F0 == LEVEL_WMP_VOLCANO_RACE) || (D_800BE9F0 == LEVEL_WMP_TUNNELS) || (D_800BE9F0 == LEVEL_W5_BLADE_BOARDROOM) || (D_800BE9F0 == LEVEL_WMP_HAUNTED_HOUSE) || (D_800BE9F0 == LEVEL_WMP_RAPTOR) || (D_800D2E44 != 0)) {
         return 0;
     }
     return 1;
@@ -436,5 +436,5 @@ void func_1509C3A0(void) {
     }
 }
 s32 func_1509C414(s32 arg0) {
-    return ((D_800D2E4C[D_TASKS_GAS_MASK >> 3] & (1 << (D_TASKS_GAS_MASK & 7))) << 0xA) + arg0 + 0x1400;
+    return ((D_800D2E4C[TASK_GAS_MASK >> 3] & (1 << (TASK_GAS_MASK & 7))) << 0xA) + arg0 + 0x1400;
 }

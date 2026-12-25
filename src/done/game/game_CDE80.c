@@ -360,7 +360,7 @@ void func_150A11C4(struct127 *arg0) {
                     case 5:
                         rider = (GameCDE80Rider *)arg0->extension;
                         if (rider->zone == 0 && arg0->stunned == 0 && arg0->health != 0 && arg0->disable_run == 0 &&
-                            (rider->unk11A == 0 || D_800BE9F0 == D_BACKGROUNDS_THE_WINDMILL) && arg0->unk44 > 8.0f) {
+                            (rider->unk11A == 0 || D_800BE9F0 == LEVEL_THE_WINDMILL) && arg0->unk44 > 8.0f) {
                             f32 height;
 
                             height = D_800D3098[i].y + D_800D3098[i].height;

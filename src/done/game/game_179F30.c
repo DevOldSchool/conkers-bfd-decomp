@@ -147,7 +147,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
             break;
     }
     switch (D_800BE9F0) {
-        case D_BACKGROUNDS_WMP_BEACH:
+        case LEVEL_WMP_BEACH:
             *arg2 = 0x15;
             flags |= 2;
             if (arg0->id == 0x9C || arg0->id == 0x9D) {
@@ -155,7 +155,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_FRONTEND:
+        case LEVEL_FRONTEND:
             *arg2 = 0x14;
             flags |= 2;
             if (arg0->unique_id == 9) {
@@ -163,7 +163,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W1_BULL_PADDOCK:
+        case LEVEL_W1_BULL_PADDOCK:
             *arg2 = 0x10;
             flags |= 2;
             if (arg0->unique_id == 1) {
@@ -171,7 +171,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W1_POO_CABIN:
+        case LEVEL_W1_POO_CABIN:
             *arg2 = 0x11;
             flags |= 2;
             if (arg0->unique_id == 1) {
@@ -179,7 +179,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W2_WARBOSS:
+        case LEVEL_W2_WARBOSS:
             *arg2 = 0xF;
             flags |= 2;
             if (arg0->unique_id == 1) {
@@ -187,7 +187,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W2_LAB:
+        case LEVEL_W2_LAB:
             *arg2 = 0x12;
             flags |= 2;
             if (arg0->unique_id == 1) {
@@ -195,7 +195,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W1_POO_BOSS:
+        case LEVEL_W1_POO_BOSS:
             *arg2 = 0x13;
             flags |= 2;
             if (arg0->unique_id == 1) {
@@ -203,7 +203,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W2_TANKTUNNEL:
+        case LEVEL_W2_TANKTUNNEL:
             *arg2 = 0xE;
             flags |= 2;
             if (arg0->unique_id == 1) {
@@ -211,7 +211,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W2_LIFTTUNNEL:
+        case LEVEL_W2_LIFTTUNNEL:
             *arg2 = 0xA;
             flags |= 2;
             if (arg0->unique_id == 1) {
@@ -219,7 +219,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W2_FLAMETUNNEL:
+        case LEVEL_W2_FLAMETUNNEL:
             *arg2 = 0xB;
             flags |= 2;
             if (arg0->unique_id == 1) {
@@ -227,7 +227,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W2_MACHINEGUNNEST:
+        case LEVEL_W2_MACHINEGUNNEST:
             *arg2 = 0xC;
             flags |= 2;
             if (arg0->unique_id == 1) {
@@ -235,7 +235,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W2_CANYON:
+        case LEVEL_W2_CANYON:
             *arg2 = 0xD;
             flags |= 2;
             if (arg0->unique_id == 1) {
@@ -243,7 +243,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W2_TANK_FACTORY:
+        case LEVEL_W2_TANK_FACTORY:
             *arg2 = 7;
             flags |= 2;
             switch (arg0->unique_id) {
@@ -257,7 +257,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                     break;
             }
             break;
-        case D_BACKGROUNDS_W2_OUTSIDE_MOLEHOLE:
+        case LEVEL_W2_OUTSIDE_MOLEHOLE:
             *arg2 = 6;
             flags |= 2;
             if (arg0->unique_id == 1) {
@@ -265,7 +265,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W1_DOG_FISH:
+        case LEVEL_W1_DOG_FISH:
             *arg2 = 5;
             flags |= 2;
             if (arg0->unique_id == 0x10) {
@@ -273,11 +273,11 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W1_BARN_OUTSIDE:
+        case LEVEL_W1_BARN_OUTSIDE:
             *arg2 = 3;
             flags |= 2;
             break;
-        case D_BACKGROUNDS_W1_BRONTO_CAVERN:
+        case LEVEL_W1_BRONTO_CAVERN:
             *arg2 = 0;
             flags |= 2;
             switch (arg0->unique_id) {
@@ -302,7 +302,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                     break;
             }
             break;
-        case D_BACKGROUNDS_W2_BOILERROOM:
+        case LEVEL_W2_BOILERROOM:
             *arg2 = 1;
             flags |= 2;
             switch (arg0->unique_id) {
@@ -344,11 +344,11 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                     break;
             }
             break;
-        case D_BACKGROUNDS_THE_WINDMILL:
+        case LEVEL_THE_WINDMILL:
             *arg2 = 2;
             flags |= 2;
             break;
-        case D_BACKGROUNDS_W1_BARN_ARENA:
+        case LEVEL_W1_BARN_ARENA:
             *arg2 = 4;
             flags |= 2;
             if (arg0->unique_id == 6) {
@@ -356,7 +356,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W1_DINO_ARENA:
+        case LEVEL_W1_DINO_ARENA:
             *arg2 = 8;
             flags |= 2;
             if (arg0->unique_id == 0x10) {
@@ -364,7 +364,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
                 flags |= 1;
             }
             break;
-        case D_BACKGROUNDS_W1_DOG_FISH_NURSERY_PART1:
+        case LEVEL_W1_DOG_FISH_NURSERY_PART1:
             *arg2 = 9;
             flags |= 2;
             if (arg0->unique_id == 1) {
@@ -794,7 +794,7 @@ void func_1514DB58(s32 arg0) {
 void func_1514F194();
 
 void func_1514DB64(void *arg0) {
-    if (D_800BE9F0 == D_BACKGROUNDS_W1_DINO_ARENA) {
+    if (D_800BE9F0 == LEVEL_W1_DINO_ARENA) {
         func_151B2060(arg0);
     }
 }
@@ -877,7 +877,7 @@ void func_1514DE44(s32 arg0) {
 }
 
 void func_1514DE50(void *arg0) {
-    if (D_800D2E4C[D_TASKS_BUNKER_PADLOCK >> 3] & (1 << (D_TASKS_BUNKER_PADLOCK & 7))) {
+    if (D_800D2E4C[TASK_BUNKER_PADLOCK >> 3] & (1 << (TASK_BUNKER_PADLOCK & 7))) {
         func_1514DCAC(arg0);
     }
 }

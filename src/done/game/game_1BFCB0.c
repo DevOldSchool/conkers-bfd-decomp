@@ -30,7 +30,7 @@ void func_15192800(struct127 *arg0, s32 arg1) {
             var_v0 = 1;
             break;
         case 5:
-            if (D_800BE9F0 == D_BACKGROUNDS_W1_DINO_ARENA) {
+            if (D_800BE9F0 == LEVEL_W1_DINO_ARENA) {
                 var_v0 = 2;
             } else {
                 var_v0 = 1;

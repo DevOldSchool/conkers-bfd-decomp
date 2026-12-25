@@ -735,34 +735,33 @@ typedef struct PipePoint {
     u8 padC[4];
 } PipePoint;
 
-/* Flags in the key of an EventScript. The names are the debug ROM's: its task lister prints them for these bits
- * (debugger 0x16007B70 to 0x16007C58, string table 0x1600AEF0). It has the first two strings in the same order but does
- * not print them; the uses in game_C8950 agree. With neither 0x2000 nor 0x1000 it prints RUN_BETWEEN_SECTIONS. */
-#define PURGE_BIT_MASK 0x8000
-#define INIT_BIT_MASK 0x4000
-#define SUSPEND_BETWEEN_SECTIONS 0x2000
-#define PURGE_BETWEEN_SECTIONS 0x1000
-#define DO_NOT_CLEAR_BSS 0x800
-#define RUN_INIT_ONCE_ONLY 0x400
+/* Flags in the key of an EventScript. The debug ROM's task lister prints a label for each of these bits (debugger
+ * 0x16007B70 to 0x16007C58, string table 0x1600AEF0). It has labels for the first two in the same order but does not
+ * print them; the uses in game_C8950 agree. With neither 0x2000 nor 0x1000 the task runs between sections. */
+#define TASK_FLAG_PURGE 0x8000
+#define TASK_FLAG_INIT 0x4000
+#define TASK_FLAG_SUSPEND_BETWEEN_SECTIONS 0x2000
+#define TASK_FLAG_PURGE_BETWEEN_SECTIONS 0x1000
+#define TASK_FLAG_KEEP_BSS 0x800
+#define TASK_FLAG_RUN_INIT_ONCE 0x400
 
 /* One loaded event script: this header, then its code, constants and data. The list at D_800D2F48 is sorted by key.
- * The debug ROM lists the same record as "Task Working Set" (debugger 0x16007B1C); the capitalized members and the
- * names in quotes are its labels. */
+ * The debug ROM lists the same record as "Task Working Set" (debugger 0x16007B1C). */
 typedef struct EventScript {
-    u16 key;  // "TaskID" in the low ten bits (task_ids.h), flags above
-    u16 scene;  // the level that loaded it, "LoadSection"
-    u16 size;  // of the whole block, "TaskSize"
-    u16 BSSSize;
-    u16 DataOffset;  // of the constants
-    u16 BssOffset;  // of the data cleared at the start, from this header
+    u16 key;  // task number in the low ten bits (task_ids.h), flags above
+    u16 scene;  // the level that loaded it
+    u16 size;  // of the whole block
+    u16 bssSize;
+    u16 dataOffset;  // of the constants
+    u16 bssOffset;  // of the data cleared at the start, from this header
     u16 unk_C;
-    u16 InitOffset;  // the entries for the commands of func_150ADAF0
-    u16 RunOffset;
-    u16 PurgeOffset;
-    u16 DoneOffset;
+    u16 initOffset;  // the entries for the commands of func_150ADAF0
+    u16 runOffset;
+    u16 purgeOffset;
+    u16 doneOffset;
     u8 pad16[2];
-    struct EventScript *next;  // "NextTaskPtr"
-    struct EventScript *prev;  // "PrevTaskPtr"
+    struct EventScript *next;
+    struct EventScript *prev;
 } EventScript;
 
 typedef struct EventScriptList {

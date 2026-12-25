@@ -189,7 +189,7 @@ s32 func_8000EDA0(SoundQueuedState *state, s32 arg1, s32 arg2,
     state->packed = (state->packed & 0xFFFF0000) | remaining;
     return 0;
 }
-/* sample and pan are labels of the debug ROM's sound listing, docs/evidence/names/README.md. */
+/* The debug ROM's sound listing labels sample and pan: docs/evidence/names/README.md. */
 typedef struct {
     u16 sample;
     s16 positionX;
@@ -571,7 +571,7 @@ void func_8000F9D4(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
     func_8000F85C((u16)((u32 *)&arg0)[0], 4, value & 0x7F);
     func_8000F85C((u16)((u32 *)&arg0)[0], 0x100, value & 0x80);
 }
-extern SoundArrayRecord dynamicSounds[];
+extern SoundArrayRecord gSoundDynamicSounds[];
 void func_80011624(SoundArrayRecord *, s32 *, s32, s32);
 s32 func_85083E0C(s32);
 
@@ -588,9 +588,9 @@ u16 func_8000FA64(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, // volati
         return 0;
     }
     if (callback != 0) {
-        dynamicSounds[index].flags = flags | 0x12;
+        gSoundDynamicSounds[index].flags = flags | 0x12;
     } else {
-        dynamicSounds[index].flags = (flags & 0x108) | 2;
+        gSoundDynamicSounds[index].flags = (flags & 0x108) | 2;
     }
     if (flags & 0x40) {
         s16 height;
@@ -601,28 +601,28 @@ u16 func_8000FA64(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, // volati
             return 0;
         }
     }
-    dynamicSounds[index].handle = 0;
-    dynamicSounds[index].field23 = 0;
-    dynamicSounds[index].pan = 0;
-    dynamicSounds[index].sample = sound;
-    dynamicSounds[index].positionX = x;
-    dynamicSounds[index].positionY = y;
-    dynamicSounds[index].positionZ = z;
-    dynamicSounds[index].field8 = farDistance;
-    dynamicSounds[index].fieldA = nearDistance;
-    dynamicSounds[index].valueC = volume;
-    dynamicSounds[index].callback = callback;
-    dynamicSounds[index].owner = (void *)owner;
-    dynamicSounds[index].key = key;
-    dynamicSounds[index].pitch = alCents2Ratio(cents);
-    dynamicSounds[index].field26 = 0;
-    dynamicSounds[index].field28 = 0;
-    dynamicSounds[index].cents = cents;
+    gSoundDynamicSounds[index].handle = 0;
+    gSoundDynamicSounds[index].field23 = 0;
+    gSoundDynamicSounds[index].pan = 0;
+    gSoundDynamicSounds[index].sample = sound;
+    gSoundDynamicSounds[index].positionX = x;
+    gSoundDynamicSounds[index].positionY = y;
+    gSoundDynamicSounds[index].positionZ = z;
+    gSoundDynamicSounds[index].field8 = farDistance;
+    gSoundDynamicSounds[index].fieldA = nearDistance;
+    gSoundDynamicSounds[index].valueC = volume;
+    gSoundDynamicSounds[index].callback = callback;
+    gSoundDynamicSounds[index].owner = (void *)owner;
+    gSoundDynamicSounds[index].key = key;
+    gSoundDynamicSounds[index].pitch = alCents2Ratio(cents);
+    gSoundDynamicSounds[index].field26 = 0;
+    gSoundDynamicSounds[index].field28 = 0;
+    gSoundDynamicSounds[index].cents = cents;
     count = D_80042760;
-    func_80011624(dynamicSounds, &D_80042760, index, index + 1);
+    func_80011624(gSoundDynamicSounds, &D_80042760, index, index + 1);
     if (count == D_80042760) {
-        dynamicSounds[index].flags |= 0x1000;
-        return dynamicSounds[index].handle;
+        gSoundDynamicSounds[index].flags |= 0x1000;
+        return gSoundDynamicSounds[index].handle;
     }
     return 0;
 }
@@ -633,15 +633,15 @@ void func_8000FC18(u16 sound, s16 x, s16 y, s16 z, u16 arg4) {
 
     soundId = sound;
     for (index = 0; index < D_80042760; index++) {
-        if ((soundId == dynamicSounds[index].sample) &&
-            (x == dynamicSounds[index].positionX) &&
-            (y == dynamicSounds[index].positionY) &&
-            (z == dynamicSounds[index].positionZ) &&
-            ((dynamicSounds[index].field8 & 0x7FFF) == arg4)) {
-            if (dynamicSounds[index].handle != 0) {
-                func_800111C8(dynamicSounds[index].handle);
+        if ((soundId == gSoundDynamicSounds[index].sample) &&
+            (x == gSoundDynamicSounds[index].positionX) &&
+            (y == gSoundDynamicSounds[index].positionY) &&
+            (z == gSoundDynamicSounds[index].positionZ) &&
+            ((gSoundDynamicSounds[index].field8 & 0x7FFF) == arg4)) {
+            if (gSoundDynamicSounds[index].handle != 0) {
+                func_800111C8(gSoundDynamicSounds[index].handle);
             }
-            dynamicSounds[index].flags |= 0x80;
+            gSoundDynamicSounds[index].flags |= 0x80;
         }
     }
 }
@@ -650,12 +650,12 @@ void func_8000FD38(void *callback, void *owner, s32 key) {
     s32 index;
 
     for (index = 0; index < D_80042760; index++) {
-        if ((callback == dynamicSounds[index].callback) &&
-            (owner == dynamicSounds[index].owner) && (key == dynamicSounds[index].key)) {
-            if (dynamicSounds[index].handle != 0) {
-                func_800111C8(dynamicSounds[index].handle);
+        if ((callback == gSoundDynamicSounds[index].callback) &&
+            (owner == gSoundDynamicSounds[index].owner) && (key == gSoundDynamicSounds[index].key)) {
+            if (gSoundDynamicSounds[index].handle != 0) {
+                func_800111C8(gSoundDynamicSounds[index].handle);
             }
-            dynamicSounds[index].flags |= 0x80;
+            gSoundDynamicSounds[index].flags |= 0x80;
         }
     }
 }
@@ -665,11 +665,11 @@ void func_8000FDF4(u16 arg0) {
     s32 handleId = arg0;
 
     for (index = 0; index < D_80042760; index++) {
-        if ((u32)dynamicSounds[index].handle == (u32)handleId) {
-            if (dynamicSounds[index].handle != 0) {
-                func_800111C8(dynamicSounds[index].handle);
+        if ((u32)gSoundDynamicSounds[index].handle == (u32)handleId) {
+            if (gSoundDynamicSounds[index].handle != 0) {
+                func_800111C8(gSoundDynamicSounds[index].handle);
             }
-            dynamicSounds[index].flags |= 0x80;
+            gSoundDynamicSounds[index].flags |= 0x80;
         }
     }
 }
@@ -695,8 +695,8 @@ s32 key;
         return -1;
     }
     for (i = 0; i < D_80042760; i++) {
-        if ((dynamicSounds[i].handle == arg0) && (dynamicSounds[i].owner == owner) &&
-            (dynamicSounds[i].key == key) && !(dynamicSounds[i].flags & 0x80)) {
+        if ((gSoundDynamicSounds[i].handle == arg0) && (gSoundDynamicSounds[i].owner == owner) &&
+            (gSoundDynamicSounds[i].key == key) && !(gSoundDynamicSounds[i].flags & 0x80)) {
             return i;
         }
     }
@@ -706,17 +706,17 @@ s32 func_8000FF90(void *callback, void *owner, s32 key) {
     s32 index;
 
     for (index = 0; index < D_80042760; index++) {
-        if ((callback == dynamicSounds[index].callback) &&
-            ((owner == dynamicSounds[index].owner) || (owner == (void *)-1)) &&
-            ((key == dynamicSounds[index].key) || (key == -1)) &&
-            !(dynamicSounds[index].flags & 0x80)) {
+        if ((callback == gSoundDynamicSounds[index].callback) &&
+            ((owner == gSoundDynamicSounds[index].owner) || (owner == (void *)-1)) &&
+            ((key == gSoundDynamicSounds[index].key) || (key == -1)) &&
+            !(gSoundDynamicSounds[index].flags & 0x80)) {
             return index;
         }
     }
     return -1;
 }
 void func_8001001C(void *callback, void *owner, s32 key, s32 value, s32 cents) {
-    SoundArrayRecord *record = dynamicSounds;
+    SoundArrayRecord *record = gSoundDynamicSounds;
     s32 index;
 
     for (index = 0; index < D_80042760; index++, record++) {
@@ -732,12 +732,12 @@ void func_800100E0(void *callback, void *owner, s32 key,
     s32 index;
 
     for (index = 0; index < D_80042760; index++) {
-        if ((callback == dynamicSounds[index].callback) &&
-            (owner == dynamicSounds[index].owner) &&
-            (key == dynamicSounds[index].key)) {
-            dynamicSounds[index].callback = newCallback;
-            dynamicSounds[index].owner = newOwner;
-            dynamicSounds[index].key = newKey;
+        if ((callback == gSoundDynamicSounds[index].callback) &&
+            (owner == gSoundDynamicSounds[index].owner) &&
+            (key == gSoundDynamicSounds[index].key)) {
+            gSoundDynamicSounds[index].callback = newCallback;
+            gSoundDynamicSounds[index].owner = newOwner;
+            gSoundDynamicSounds[index].key = newKey;
         }
     }
 }
@@ -983,7 +983,7 @@ void func_80010AA8(SoundOwnerState *owner) {
             if (func_8000F44C(owner->handle8C) != 0) {
                 func_800111C8(owner->handle8C);
             }
-            record = &dynamicSounds[index];
+            record = &gSoundDynamicSounds[index];
             record->flags |= 0x80;
         }
         index = func_8000FEF0(owner->handle8E, owner, owner->field3B);
@@ -991,7 +991,7 @@ void func_80010AA8(SoundOwnerState *owner) {
             if (func_8000F44C(owner->handle8E) != 0) {
                 func_800111C8(owner->handle8E);
             }
-            record = &dynamicSounds[index];
+            record = &gSoundDynamicSounds[index];
             record->flags |= 0x80;
         }
     }
@@ -1461,10 +1461,10 @@ void func_80011BB8(void) {
             D_80041F68[index].field18 = current->viewYaw;
         }
         func_80011310();
-        func_80011624(dynamicSounds, &D_80042760, 0, D_80042760);
+        func_80011624(gSoundDynamicSounds, &D_80042760, 0, D_80042760);
         for (index = 0, kept = 0; index < D_80042760; index++) {
-            dynamicSounds[kept] = dynamicSounds[index];
-            if (!(dynamicSounds[kept].flags & 0x80)) {
+            gSoundDynamicSounds[kept] = gSoundDynamicSounds[index];
+            if (!(gSoundDynamicSounds[kept].flags & 0x80)) {
                 kept++;
             }
         }

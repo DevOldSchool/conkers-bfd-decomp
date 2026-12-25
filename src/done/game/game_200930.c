@@ -1170,7 +1170,7 @@ s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
         if (actor->unk5 == 3) {
             continue;
         }
-        if (D_800BE9F0 != D_BACKGROUNDS_W2_WARBOSS && actor->id == 0xFF) {
+        if (D_800BE9F0 != LEVEL_W2_WARBOSS && actor->id == 0xFF) {
             continue;
         }
         if (actor == arg2) {

@@ -379,6 +379,6 @@ viCounterMsg = 0x80037E18; // size:0x18
 retrace = 0x80037E30; // size:0x2
 __osEepPifRam = 0x800E0A30; // size:0x40
 
-// Names from strings in the debug ROM.
-tuneArray = 0x800419A8; // size:0x4B0
-dynamicSounds = 0x80041FE0; // size:0x600
+// Named after labels in the debug ROM, docs/evidence/names/README.md.
+gSoundTunes = 0x800419A8; // size:0x4B0
+gSoundDynamicSounds = 0x80041FE0; // size:0x600

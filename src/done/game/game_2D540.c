@@ -46,7 +46,7 @@ void func_150000B0(void) {
     D_80041F04 = 0;
     D_80041F08 = 0;
     D_80041F0C = 0;
-    if (config.tracks[0].id == 1 && (D_800D2E4C[D_TASKS_ROLL_AND_RAT >> 3] & (1 << (D_TASKS_ROLL_AND_RAT & 7)))) {
+    if (config.tracks[0].id == 1 && (D_800D2E4C[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7)))) {
         config.tracks[0].id = 0x46;
         config.tracks[0].fade = 0x10;
     }
@@ -62,7 +62,7 @@ void func_150000B0(void) {
     case 1:
         if (D_800BE9B4 == 2) {
             func_1000DEC4();
-        } else if (D_800BE9F8 != D_BACKGROUNDS_WFRONTEND_HELL) {
+        } else if (D_800BE9F8 != LEVEL_WFRONTEND_HELL) {
             keep = 0;
             config.tracks[0].id = -1;
             config.tracks[1].id = -1;

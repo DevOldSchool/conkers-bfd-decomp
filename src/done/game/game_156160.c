@@ -48,12 +48,12 @@ void func_15128CB0(struct108 *camera) {
 
     camera->zoneCommandReceived = 0;
     if (camera->heldZone != 0 && func_1512D6B0(camera) != 0) {
-        if (func_1509BE40(1, camera->heldZone, 6, 0x9000) != 0 && camera->LastMagsZoneConsider != 0) {
+        if (func_1509BE40(1, camera->heldZone, 6, 0x9000) != 0 && camera->lastMagnitudesZone != 0) {
             func_1512D560(camera, 1, &D_800D3098[camera->heldZone & 0xFFF]);
             camera->zoneIndex = camera->heldZone & 0xFFF;
         } else {
             camera->heldZone = 0;
-            camera->LastMagsZoneConsider = 0;
+            camera->lastMagnitudesZone = 0;
         }
     }
     if (func_1512D6B0(camera) != 0) {
@@ -70,7 +70,7 @@ void func_15128CB0(struct108 *camera) {
                     func_151239CC(camera, 1);
                     camera->unk3D4->unk198 = 0;
                     camera->unk3D4->firstPersonView = 0;
-                    camera->SideHitsClear = 1;
+                    camera->sideHitsClear = 1;
                     camera->clearDepthFrames = 2;
                     camera->unk3D4->unk198 = 0;
                     camera->unk73C = 0;
@@ -159,7 +159,7 @@ void func_15128CB0(struct108 *camera) {
                         camera->unk5F0 |= 4;
                         camera->focusFollowFraction = 0.0f;
                         camera->focusFollowFractionVelocity = 0.0f;
-                        camera->DontMoveTilCharacterDoes = 1;
+                        camera->holdUntilActorMoves = 1;
                         camera->snapUpdates = 1;
                         camera->targetFocusFollowFraction = 1.0f;
                     } else {
@@ -212,7 +212,7 @@ void func_15128CB0(struct108 *camera) {
                     camera->roll = shot->unk_2C;
                     camera->pitchOffset = 0.0f;
                     camera->yawOffset = 0.0f;
-                    camera->AddOnPitch = 0.0f;
+                    camera->addedPitch = 0.0f;
                 } else {
                     offset = D_80089544;
                     while (shot->unk_20 > 180.0f) {
@@ -255,7 +255,7 @@ void func_15128CB0(struct108 *camera) {
                     camera->lookAt = camera->focus;
                     camera->pitchOffset = 0.0f;
                     camera->yawOffset = 0.0f;
-                    camera->AddOnPitch = 0.0f;
+                    camera->addedPitch = 0.0f;
                 }
                 if (D_800C35EA[shot->unk_4] == 1) {
                     D_800C3648 = shot->fovOffset;
@@ -266,7 +266,7 @@ void func_15128CB0(struct108 *camera) {
                 }
                 if (D_800BEAC0 == 0) {
                     func_1510E7A4((s32)&camera->floorTriangle, (s32)&camera->floorVertices, &surface,
-                                 (s32)&camera->waterY, (s32)&camera->Attributes, 0, camera->position.x,
+                                 (s32)&camera->waterY, (s32)&camera->attributes, 0, camera->position.x,
                                  camera->position.y, camera->position.z, camera->position.y, 0, 0, -10000.0f,
                                  camera->position.y);
                     func_151236D0((u8 *)camera);

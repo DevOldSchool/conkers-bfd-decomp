@@ -25,7 +25,7 @@ GameFECC0Command *func_150D1810(GameFECC0Command *arg0, s32 arg1, s32 arg2, s32 
     Vtx *vertices;
     ResolvedTexture sp64;
 
-    if ((D_800BE9F0 == D_BACKGROUNDS_WMP_VOLCANO_RACE) || (D_800BE9F0 == D_BACKGROUNDS_W1_VOLCANO_RACE) || (D_800BE9F0 == D_BACKGROUNDS_WMP_RAPTOR)) {
+    if ((D_800BE9F0 == LEVEL_WMP_VOLCANO_RACE) || (D_800BE9F0 == LEVEL_W1_VOLCANO_RACE) || (D_800BE9F0 == LEVEL_WMP_RAPTOR)) {
         sp7C = -0x62;
         sp78 = 0x27;
     } else {

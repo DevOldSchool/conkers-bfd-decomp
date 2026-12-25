@@ -39,7 +39,7 @@ s32 func_150EAF50(f32 *arg0, struct127 *arg1, Game71820Hit *arg2, u8 arg3) {
 
 s32 func_150EB030(s32 arg0, Game118400Record *arg1) {
     if (arg0 == 1) {
-        if (D_800BE9F0 == D_BACKGROUNDS_W2_OUTSIDE_MOLEHOLE) {
+        if (D_800BE9F0 == LEVEL_W2_OUTSIDE_MOLEHOLE) {
             if (func_151420F8(arg1) != 0) {
                 return 6;
             }

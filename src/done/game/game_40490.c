@@ -446,7 +446,7 @@ s32 func_15013C38(struct178 *state) {
 
     index = state->unk_18.w;
     state->flags |= 4;
-    if ((D_800D2E4C[D_TASKS_BEACH_ASSAULT >> 3] & (1 << (D_TASKS_BEACH_ASSAULT & 7))) && (D_800BE9F0 == D_BACKGROUNDS_W2_HARBOUR)) {
+    if ((D_800D2E4C[TASK_BEACH_ASSAULT >> 3] & (1 << (TASK_BEACH_ASSAULT & 7))) && (D_800BE9F0 == LEVEL_W2_HARBOUR)) {
         return 1;
     }
     if ((D_800C35EA[0] == 1) &&
@@ -700,7 +700,7 @@ s32 func_150142EC(struct178 *arg0) {
     if (D_80082FA0 >= 2) {
         return 1;
     }
-    if ((D_800D2E4C[D_TASKS_BEACH_ASSAULT >> 3] & (1 << (D_TASKS_BEACH_ASSAULT & 7))) && (D_800BE9F0 == D_BACKGROUNDS_W2_HARBOUR)) {
+    if ((D_800D2E4C[TASK_BEACH_ASSAULT >> 3] & (1 << (TASK_BEACH_ASSAULT & 7))) && (D_800BE9F0 == LEVEL_W2_HARBOUR)) {
         return 1;
     }
     low0 = (f32)(arg0->unk_1C.w & 0xFFFF) * 0.001f;
@@ -881,9 +881,9 @@ s32 func_15014B60(struct178 *arg0) {
         light.timer = 0x12C;
         light.callbackSet = 0;
         packet.lights[i] = func_151602C0(&light, lightPosition, 5,
-                                                 (D_800BE9F0 == D_BACKGROUNDS_W5_END_ARENA) ? 0xFF : D_800A0938[i][0],
-                                                 (D_800BE9F0 == D_BACKGROUNDS_W5_END_ARENA) ? 0 : D_800A0938[i][1],
-                                                 (D_800BE9F0 == D_BACKGROUNDS_W5_END_ARENA) ? 0 : D_800A0938[i][2], 0xFF, 0, 0, 0xFF, 0);
+                                                 (D_800BE9F0 == LEVEL_W5_END_ARENA) ? 0xFF : D_800A0938[i][0],
+                                                 (D_800BE9F0 == LEVEL_W5_END_ARENA) ? 0 : D_800A0938[i][1],
+                                                 (D_800BE9F0 == LEVEL_W5_END_ARENA) ? 0 : D_800A0938[i][2], 0xFF, 0, 0, 0xFF, 0);
     }
     result = func_15149130(0x12C, -1, 0x2E, -1, 0, 0x29, 0x48, 0xFF, 0);
     if (result != NULL) {
@@ -1172,15 +1172,15 @@ s32 func_150156F4(struct178 *arg0) {
     f32 matrix[4][4];
     Game40490BoundsRequest request;
 
-    if (D_800BE9F0 == D_BACKGROUNDS_W1_COG_LAND) {
+    if (D_800BE9F0 == LEVEL_W1_COG_LAND) {
         if (arg0->unk_18.w < 6U) {
             return 1;
         }
-    } else if (D_800BE9F0 == D_BACKGROUNDS_W1_POO_CABIN) {
+    } else if (D_800BE9F0 == LEVEL_W1_POO_CABIN) {
         if (arg0->unk_18.w < 7U) {
             return 1;
         }
-    } else if (D_800BE9F0 == D_BACKGROUNDS_W2_MACHINEGUNNEST) {
+    } else if (D_800BE9F0 == LEVEL_W2_MACHINEGUNNEST) {
         if (arg0->unk_18.w < 2U) {
             return 1;
         }
