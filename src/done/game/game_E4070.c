@@ -18,7 +18,7 @@ void func_150B768C(void);
 void func_150B77A8(void);
 void func_150B791C(void);
 
-void func_150B6BC0(s32 arg0) {
+void level_w1_barn_update(s32 arg0) {
     switch ((u8)D_800D9890) {
     case 1:
         func_150B6C90();

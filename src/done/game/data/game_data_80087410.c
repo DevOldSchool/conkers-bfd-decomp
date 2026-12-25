@@ -10,11 +10,11 @@
  * Candidates: game_C2350, if its object goes on after the display lists; game_C3E20, game_C4DC0,
  * game_C8950 or game_C98F0, which link after it and refer to none of this; game_C9EC0, if its object
  * starts before its table. game_CCD00, the one reader, links after game_C9EC0 and cannot own the bytes.
- * Read by: game_CCD00 (func_1509F850; the second byte only).
+ * Read by: game_CCD00 (task_command; the second byte only).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* func_1509F850 tests and clears D_80087410[1]; the other three bytes are not read. */
+/* task_command tests and clears D_80087410[1]; the other three bytes are not read. */
 u8 D_80087410[4] = { 0, 0, 0, 0 };
 /* Not read: no code or data word refers to the string. It is defined because the linked section is padded to
  * 0x80087420 and the link check refuses non-zero ROM bytes under padding; whether unread bytes may be defined

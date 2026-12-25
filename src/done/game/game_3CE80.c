@@ -33,7 +33,7 @@ typedef struct {
     f32 x1, y1, z1, x2, y2, z2;
 } Game3CE80Bounds;
 
-/* The upper and lower end of five hanging lines, which func_1500FA64 copies one by one into the request it
+/* The upper and lower end of five hanging lines, which level_w1_cog_land_init copies one by one into the request it
  * passes to func_151ACBD4 (the fourth is copied and not passed on).
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -54,7 +54,7 @@ void *func_151ACBD4(Game3CE80Descriptor *, void *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_1500FA64(void) {
+void level_w1_cog_land_init(void) {
     Game3CE80Descriptor descriptor;
 
     descriptor.flags = 0;

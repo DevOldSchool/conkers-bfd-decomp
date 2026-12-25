@@ -376,7 +376,7 @@ void func_150AFE64(s32 arg0) {
 void func_15179008(s32);
 void func_150AF200(s32, s32);
 
-void func_150B003C(s32 arg0) {
+void level_the_windmill_update(s32 arg0) {
     if (D_800BE9F0 == LEVEL_THE_WINDMILL) {
         func_15179008(0);
         func_150AF200(0xE2, 0xE1);

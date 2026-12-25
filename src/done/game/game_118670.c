@@ -38,7 +38,7 @@ s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
 void func_151254F4(void *, s32);
 
-void func_150EB1C0(GameEB1C0Actor *arg0) {
+void level_w2_tank_factory_camera_update(GameEB1C0Actor *arg0) {
     s32 enabled;
     s32 other;
 

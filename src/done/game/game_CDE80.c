@@ -208,7 +208,7 @@ void func_150806A8(s32);
 void func_150829D8(struct127 *);
 void func_150A104C(struct108 *, struct178 **, s32);
 void func_150A24C0(struct178 *, s32);
-void func_1512D560(void *, s32, void *);
+void camera_push_command(void *, s32, void *);
 void func_151AE06C(struct127 *, void *);
 
 void func_150A25D4(struct178 *, struct127 *, s32, s64);
@@ -336,7 +336,7 @@ void func_150A11C4(struct127 *arg0) {
                 switch (D_800D3098[i].kindAndShape >> 2) {
                 case 0:
                     if (camera != NULL && D_800D3098[i].unk_17 != 12) {
-                        func_1512D560(camera, 1, (&D_800D3098[i]));
+                        camera_push_command(camera, 1, (&D_800D3098[i]));
                         camera->zone = i;
                     }
                     break;

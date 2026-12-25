@@ -11,7 +11,7 @@ void func_151254F4(void *, s32);
 s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
 
-void func_150BE850(struct108 *arg0) {
+void level_w1_bull_paddock_camera_update(struct108 *arg0) {
     s32 group;
     s32 carriedActor;
     s32 spawnIndex;

@@ -11,7 +11,7 @@ typedef struct Game3D5C0PositionBlock {
     f32 values[6];
 } Game3D5C0PositionBlock;
 
-/* The upper and lower end of six hanging lines, which func_15010110 copies one by one into the request it
+/* The upper and lower end of six hanging lines, which level_w1_poo_cabin_init copies one by one into the request it
  * passes to func_151ACBD4.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -37,7 +37,7 @@ void func_151ACBD4(Game3D5C0Request *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_15010110(void) {
+void level_w1_poo_cabin_init(void) {
     Game3D5C0Request request;
     s32 i;
     func_15195AA8(D_800B0E00[0], D_80090298[0x50 / 4], 0, -1, 0, 0, 0, -8);

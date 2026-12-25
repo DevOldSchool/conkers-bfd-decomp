@@ -54,7 +54,7 @@ void func_80003BD0(void);
 s32 func_80003C40(s32, s32, s32, s32);
 s32 func_80003C6C(s32, s32, s32, s32, s32);
 void func_80004470(void);
-void func_80004514(u32, void *, u32, s32);
+void rom_read(u32, void *, u32, s32);
 void func_80005218(void);
 s32 func_80006240(s32, void *, s32);
 void func_8000709C(void);
@@ -62,7 +62,7 @@ void osInvalICache(void *, s32);
 void osInvalDCache(void *, s32);
 void osSetThreadPri(OSThread *, s32);
 void func_80001420(void);
-void func_80004074(s32);
+void memory_free(s32);
 void func_80005B04(s32);
 void func_80005BE0(void);
 void func_85007830(void);
@@ -129,19 +129,19 @@ void func_80001194(s32 arg0) {
     D_8002AAE8[1] = (u16 *)func_80003C6C(framebufferSize, 0xFF, 3, 1, 0);
     osCreateViManager(0xFE);
     offset = (s32)&D_42450;
-    func_80004514(offset, D_80082B20, 0x10U, 1);
+    rom_read(offset, D_80082B20, 0x10U, 1);
     /* The game .data address holds the ROM offset table until func_80006240 unpacks the section there. */
     sp44 = (s32)D_80082B20[0] + offset;
     sp28 = (u32)&D_19EA88 - sp44;
     sp40 = func_80003C40(sp28, 1, 2, 0);
-    func_80004514(sp44, (void *)sp40, sp28, 1);
+    rom_read(sp44, (void *)sp40, sp28, 1);
     func_80006240(sp40, D_80082B20, D_8003809C);
-    func_80004074(sp40);
+    memory_free(sp40);
     D_800354F8 = ((s32)&D_80033330 + 0xF) & ~0xF;
     block_count = ((u32)&D_151FA130 - (u32)&D_15000000 + 0xFFF) >> 12;
     D_800354FC = ((s32)&D_80032B30 + 0xF) & ~0xF;
     sp28 = block_count + 1;
-    func_80004514(offset + 4, (void *)D_800354FC,
+    rom_read(offset + 4, (void *)D_800354FC,
                   ((((block_count + 2) << 2) + 0xF) | 0xF) ^ 0xF, 1);
     for (i = 0; i < sp28; i++) {
         ((s32 *)D_800354FC)[i] =

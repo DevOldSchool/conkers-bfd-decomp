@@ -232,7 +232,7 @@ f32 D_80088AE8 = 0.0f;
 f32 D_80088AEC = 0.0f;
 f32 D_80088AF0 = 0.0f;
 
-void func_150ECC70(Game1199D0Camera *arg0) {
+void level_w2_warboss_camera_update(Game1199D0Camera *arg0) {
     s32 value;
     s32 width;
     s32 height;

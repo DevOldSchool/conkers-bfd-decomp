@@ -536,7 +536,7 @@ void func_80009BE4(void *arg0) {
     }
 }
 s32 func_80003C40(s32, s32, s32, s32);
-void func_800043B4(void *, s32);
+void memory_set_tag(void *, s32);
 void osInvalDCache(void *, s32);
 void osWritebackDCache(void *, s32);
 
@@ -570,7 +570,7 @@ void *func_80009CBC(void *arg0, s32 mode) {
             if (record != 0) {
                 ownerSlot = record->ownerSlot;
                 *ownerSlot = record->savedValue;
-                func_800043B4(record->buffer, 4);
+                memory_set_tag(record->buffer, 4);
                 record->buffer = 0;
                 record->ownerSlot = 0;
                 if (record == D_800406A0.active) {
@@ -684,7 +684,7 @@ typedef struct {
     AudioBankSound *sounds[1];
 } AudioInstrument;
 
-void func_80004074(s32);
+void memory_free(s32);
 void func_8000A348(void);
 
 void func_8000A03C(void) {
@@ -773,7 +773,7 @@ void func_8000A03C(void) {
             if (busy == 0) {
                 record->count = 0;
                 record->state = 0;
-                func_80004074((s32)record->buffer);
+                memory_free((s32)record->buffer);
                 record->ownerSlot = 0;
                 if (record == D_800406A0.freeAnchor) {
                     D_800406A0.freeAnchor = next;

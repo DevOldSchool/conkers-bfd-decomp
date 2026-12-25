@@ -20,7 +20,7 @@ typedef struct Game32F60State {
     f32 unk374;
 } Game32F60State;
 
-void func_15005AB0(Game32F60State *arg0) {
+void level_w1_cog_land_camera_init(Game32F60State *arg0) {
     arg0->unk1B4 = 1;
     arg0->unk1E0 = 3;
     arg0->unk348 = 230.0f;
@@ -28,6 +28,6 @@ void func_15005AB0(Game32F60State *arg0) {
     arg0->flags84 |= 0x4000;
     arg0->unk374 = 290.0f;
 }
-void func_15005AF0(s32 arg0) {
+void level_the_windmill_camera_init(s32 arg0) {
 
 }

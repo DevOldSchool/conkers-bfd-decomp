@@ -2630,7 +2630,7 @@ extern u8 D_800D2E50[];
 extern u8 D_800D2E60[9];
 extern u8 D_800D2E68;
 extern u8 D_800D2E69;
-extern u8 D_800D2E70[];
+extern u8 gTaskStates[];
 extern u8 D_800D2F3C;
 extern u16 *D_800D2F40;
 extern EventScriptList D_800D2F48;

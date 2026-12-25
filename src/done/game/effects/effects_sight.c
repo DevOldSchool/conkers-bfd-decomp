@@ -937,14 +937,14 @@ void func_151C9198(ModelEffect **arg0, Sight8FCCVector *arg1,
         }
     }
 }
-void func_1000FD38(void *, void *, s32);
+void sound_stop_dynamic(void *, void *, s32);
 
 void func_151C94D4(BeamEffect *arg0) {
     SightBeamState *state = (SightBeamState *)(arg0 + 1);
 
     if (state->light != NULL) {
         func_1516972C(state->light);
-        func_1000FD38((void *)func_151C87AC, state, 0);
+        sound_stop_dynamic((void *)func_151C87AC, state, 0);
     }
     if (state->field34 != NULL) {
         func_1516972C(state->field34);
@@ -978,7 +978,7 @@ void func_151C95D8(BeamEffect *arg0) {
 
     if (state->light != NULL) {
         func_1516972C(state->light);
-        func_1000FD38((void *)func_151C87AC, state, 0);
+        sound_stop_dynamic((void *)func_151C87AC, state, 0);
     }
     if (state->field34 != NULL) {
         func_1516972C(state->field34);

@@ -107,7 +107,7 @@ typedef struct Game104C44Pair { f32 x, z; } Game104C44Pair;
 struct Game133190Object;
 struct Game133190Object *func_15105CE0(Game104C44Beam *, s32, u8, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
-s32 func_1000FD38();
+s32 sound_stop_dynamic();
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 f32 func_150ADA68(void);
 
@@ -127,7 +127,7 @@ void func_15104C44(Game104C44Actor *arg0) {
     if (state->timer >= 0) {
         state->timer -= D_800BE9E4;
         if (state->timer < 0) {
-            func_1000FD38(D_1000EF40, state->owner, 0);
+            sound_stop_dynamic(D_1000EF40, state->owner, 0);
         }
         if (func_151464B8(state->shape) == 0) {
             state->pending += (0.19700001f + func_150ADA68() * 0.3f) * D_800BE9A4;
@@ -187,7 +187,7 @@ void func_15104FF8(struct207 *arg0, s32 arg1, u8 arg2) {
     struct206 *m = (struct206 *)&arg0->unk28;
     if ((arg2 == 0x38) && (m->unk0->unk14 == 1)) {
         m->unk8 = 300;
-        func_1000FD38(D_1000EF40, (struct205 *)((s32)m->unk0), 0);
+        sound_stop_dynamic(D_1000EF40, (struct205 *)((s32)m->unk0), 0);
         func_1000FA64(
             0x236,
             ((s16 *)m->unk0)[0],

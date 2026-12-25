@@ -13,7 +13,7 @@ typedef struct Game129EB0State {
     f32 unk374;
 } Game129EB0State;
 
-void func_150FCA00(Game129EB0State *arg0) {
+void level_wmp_arena_camera_update(Game129EB0State *arg0) {
     arg0->unk348 = 500.0f;
     arg0->unk34C = 500.0f;
     arg0->unk374 = 800.0f;

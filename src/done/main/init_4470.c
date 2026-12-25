@@ -30,7 +30,7 @@ void func_80004470(void) {
 }
 void func_8000480C(u32, void *, u32);
 
-void func_80004514(u32 source, void *destination, u32 size, s32 blocking) {
+void rom_read(u32 source, void *destination, u32 size, s32 blocking) {
     OSMesgQueue *queue;
     OSIoMesg request;
     OSIoMesg *message;

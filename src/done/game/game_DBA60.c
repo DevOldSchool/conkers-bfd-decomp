@@ -33,7 +33,7 @@ s32 func_1509BE40(s32, s32, s32, ...);
 void func_151254F4(void *, s32);
 void func_15124B18(u8 *);
 
-void func_150AE5B0(GameDBA60Camera *arg0) {
+void level_the_windmill_camera_update(GameDBA60Camera *arg0) {
     s32 flags;
 
     if (!(D_800D2E4C[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7)))) {

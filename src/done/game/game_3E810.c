@@ -10,7 +10,7 @@
 void func_15008E00(void);
 void func_15008E10(s32);
 
-void func_15011360(void) {
+void level_w5_bank_entrance_init(void) {
     func_15008E00();
     func_15008E10(2);
     func_15008E10(3);

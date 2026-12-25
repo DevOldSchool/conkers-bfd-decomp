@@ -262,7 +262,7 @@ typedef struct ActorAttachment {
 /* Callback of an attachment type; a non-zero result removes the node. */
 typedef s32 (*AttachmentCallback)(ActorAttachment *, struct127 *);
 
-/* One command for a view; func_1512D560 queues it, func_15128CB0 runs it. */
+/* One command for a view; camera_push_command queues it, func_15128CB0 runs it. */
 typedef struct ViewCommand {
     s32 type;
     union {

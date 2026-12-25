@@ -819,14 +819,14 @@ void func_1514DC84(struct127 *arg0) {
 void func_1514DC98(struct127 *arg0) {
     arg0->hiddenParts |= 0x710;
 }
-void func_1514DCAC(struct127 *arg0);
+void actor_request_attachment_actions_35_and_68(struct127 *arg0);
 
 void *func_15083568(void *, s32, s32, s32);
 
 /* Descriptive role: actor_request_attachment_actions_35_and_68.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
  */
-void func_1514DCAC(struct127 *parentActor) {
+void actor_request_attachment_actions_35_and_68(struct127 *parentActor) {
     parentActor->hiddenJoints = 0x6000;
     func_15083568(parentActor, ACTION_SELECTOR_35, 0x3F800000, 0);
     func_15083568(parentActor, ACTION_SELECTOR_68, 0x3F800000, 0);
@@ -843,28 +843,28 @@ void func_1514DCF4(struct127 *arg0) {
     func_15083568(arg0, 0x17, 0x3F800000, 0);
 }
 void func_1514DD2C(void *arg0) {
-    func_1514DCAC(arg0);
+    actor_request_attachment_actions_35_and_68(arg0);
 }
 void func_1514DD4C(void *arg0) {
-    func_1514DCAC(arg0);
+    actor_request_attachment_actions_35_and_68(arg0);
 }
 void func_1514DD6C(void *arg0) {
-    func_1514DCAC(arg0);
+    actor_request_attachment_actions_35_and_68(arg0);
 }
 void func_1514DD8C(void *arg0) {
-    func_1514DCAC(arg0);
+    actor_request_attachment_actions_35_and_68(arg0);
 }
 void func_1514DDAC(void *arg0) {
-    func_1514DCAC(arg0);
+    actor_request_attachment_actions_35_and_68(arg0);
 }
 void func_1514DDCC(void *arg0) {
-    func_1514DCAC(arg0);
+    actor_request_attachment_actions_35_and_68(arg0);
 }
 void func_1514DDEC(void *arg0) {
-    func_1514DCAC(arg0);
+    actor_request_attachment_actions_35_and_68(arg0);
 }
 void func_1514DE0C(void *arg0) {
-    func_1514DCAC(arg0);
+    actor_request_attachment_actions_35_and_68(arg0);
 }
 void func_1514DE2C(s32 arg0) {
 
@@ -878,7 +878,7 @@ void func_1514DE44(s32 arg0) {
 
 void func_1514DE50(void *arg0) {
     if (D_800D2E4C[TASK_BUNKER_PADLOCK >> 3] & (1 << (TASK_BUNKER_PADLOCK & 7))) {
-        func_1514DCAC(arg0);
+        actor_request_attachment_actions_35_and_68(arg0);
     }
 }
 void func_1514DE88(s32 arg0) {

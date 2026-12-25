@@ -26,7 +26,7 @@ s32 func_150F51BC(void) {
 }
 void func_10010F30(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_150F51E8(s32 arg0) {
+void level_w3_horror_intro_update(s32 arg0) {
     s32 state = D_800CC454 & 0x1F;
 
     if ((state == 3) || (state == 4)) {

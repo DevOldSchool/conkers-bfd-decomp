@@ -1180,7 +1180,7 @@ void func_1514F568(void *);
 void func_151D4668(void *);
 void func_151D469C(void *, u8, s16, u8, s32);
 void func_151D4D58(void *);
-void func_1000FD38(void *, void *, s32);
+void sound_stop_dynamic(void *, void *, s32);
 s32 func_1000FF90(void *, s32, s32);
 void func_10010630(u16, void *, s32, s32, s32);
 void func_10010720(u16, void *, s32, s32, s32, s32);
@@ -1889,7 +1889,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
                             D_800D1580 = 0x53;
                             func_15071D38();
                         }
-                        func_1000FD38(func_151037DC, actor, actor->unique_id);
+                        sound_stop_dynamic(func_151037DC, actor, actor->unique_id);
                         voice = (func_150ADA20() & 1) + 0x2F3;
                         func_1000FA64(voice, actor->x_position, actor->y_position, actor->z_position, 0x7D00, 1500, 500, func_151037DC, (s32)actor,
                                       actor->unique_id, 0, 0);

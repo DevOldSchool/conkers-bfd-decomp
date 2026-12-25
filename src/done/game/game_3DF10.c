@@ -31,7 +31,7 @@ void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
 
 typedef struct { u8 unk_000[0x170]; f32 unk_170[6]; } Game3DF10Owner;
 
-void func_15010A60(void) {
+void level_w2_lab_init(void) {
     static const Vec3f positions[6] = {
         { 3432.0f, 593.0f, -255.0f },
         { 3627.0f, 593.0f, 291.0f },

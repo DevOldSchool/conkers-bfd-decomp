@@ -137,7 +137,7 @@ f32 sqrtf(f32);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_1512523C(void *);
 void func_15125330(void *);
-void func_1512D560(void *, s32, void *);
+void camera_push_command(void *, s32, void *);
 void func_15124B18(struct108 *);
 
 void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
@@ -172,9 +172,9 @@ void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
     func_15123070(view);
     view->unk5F0 |= 4;
     if (D_800BE9F0 != LEVEL_WFRONTEND_TABLE && D_800C35EA[0] != 1) {
-        func_1512D560(view, 5, NULL);
+        camera_push_command(view, 5, NULL);
         D_800C3600.returnYaw = view->yaw;
-        func_1512D560(view, 8, &D_800C3600);
-        func_1512D560(view, 6, NULL);
+        camera_push_command(view, 8, &D_800C3600);
+        camera_push_command(view, 6, NULL);
     }
 }

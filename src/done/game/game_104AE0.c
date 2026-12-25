@@ -11,7 +11,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-void func_150D7630(s32 arg0) {
+void level_wmp_volcano_race_update(s32 arg0) {
     if (arg0 == 0) {
         D_800D9910 += D_800BE9E4 << 6;
     }
@@ -25,7 +25,7 @@ s32 func_1510D0EC(s32, s32 *, s32, s32);
 s32 *D_80088900[2] = { D_80090230, D_80090244 };
 
 typedef struct { s32 *entries[2]; } PointerPair;
-Gfx *func_150D765C(Gfx *gdl) {
+Gfx *level_wmp_volcano_race_draw(Gfx *gdl) {
     s32 temp_v0;
     s32 sp60[3];
     s32 i;

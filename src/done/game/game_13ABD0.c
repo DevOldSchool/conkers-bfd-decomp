@@ -63,7 +63,7 @@ extern Game13ABD0Binding D_800D9ED8[];
  * Clear only the binding count; stored records and texture payloads remain.
  * See docs/evidence/assets/naming/placed_object_helper_semantics.md.
  */
-void func_1510D864(void) {
+void placed_object_reset_texture_binding_count(void) {
     D_800D9ED0 = 0;
 }
 void func_1510D874(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {

@@ -73,11 +73,11 @@ void func_1500E470(s32 arg0) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void (*D_80082D90[])(void) = {
-    NULL, func_1500E8C0, func_15010600, func_1500EB20, func_1500EBC4, func_1500EF20, func_15010680,
-    func_150106A0, func_1500F40C, func_1500ED80, func_150106B0, func_1500FA64, func_1500FFCC,
-    func_150113E0, func_15011C40, func_150104F0, func_15011330, func_15011B94, func_15010780,
-    func_15010110, func_15010880, func_1500E890, func_150109D0, func_15010A60, func_15010240,
-    func_15011CC0, func_15011D40, func_150102C0, func_15011C70, func_15011CA0, func_150102D0,
-    func_15011360, func_150103E0, func_15010FB0, func_1500F210, func_150110F0, func_1500EAA0,
-    func_15011170,
+    NULL, level_the_windmill_init, level_w2_boilerroom_init, level_w1_barn_inside_init, level_w1_barn_outside_init, level_w1_bronto_cavern_init, level_w2_outside_molehole_init,
+    func_150106A0, level_w1_dog_fish_init, level_w1_barn_arena_init, level_w2_tank_factory_init, level_w1_cog_land_init, level_w1_dino_arena_init,
+    level_w5_throne_room_init, level_wmp_heist_init, level_w2_harbour_init, level_w2_lifttunnel_init, level_frontend_init, level_w2_warboss_init,
+    level_w1_poo_cabin_init, level_w2_canyon_init, level_w1_training_init, level_w2_machinegunnest_init, level_w2_lab_init, level_w1_volcano_race_init,
+    level_wmp_volcano_race_init, level_wmp_main_war_init, level_w1_rock_solid_init, func_15011C70, level_wmp_beach_init, level_w1_poo_boss_init,
+    level_w5_bank_entrance_init, level_w1_u_bend_init, level_w3_haunted_house_init, level_w1_bronto_throat_init, level_w3_haunted_outhouse_init, level_w1_bee_cavern_init,
+    level_w3_horror_intro_init,
 };

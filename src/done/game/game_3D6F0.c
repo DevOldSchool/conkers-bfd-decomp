@@ -9,7 +9,7 @@
 
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
-void func_15010240(void) {
+void level_w1_volcano_race_init(void) {
     func_15195AA8(D_800B0E00[0], D_80090298[19], 0, -1, 0, 0, 0, 4);
     func_15195AA8(D_800B0E04, D_80090298[19], 0, -1, 0, 1, 0, 4);
 }

@@ -22,7 +22,7 @@ s32 D_80088894 = 0;
 s32 D_80088898 = 0;
 s32 D_8008889C = 0;
 
-void func_150CF578(s32 arg0) {
+void level_w1_poo_boss_update(s32 arg0) {
     s32 count;
     s32 temp_v1;
 

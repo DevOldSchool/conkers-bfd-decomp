@@ -63,11 +63,11 @@ void func_1510B958(s32 arg0) {
 void func_1510CB10(s32);
 Gfx *func_1510CDB8(Gfx *, s32, s32, s32);
 Gfx *func_151733D8(Gfx *, s32);
-Gfx *func_150C8600(Gfx *);
-Gfx *func_15100464(Gfx *);
-Gfx *func_150DFBD0(Gfx *);
+Gfx *level_w1_dino_arena_draw(Gfx *);
+Gfx *level_wmp_heist_draw(Gfx *);
+Gfx *level_w2_harbour_draw(Gfx *);
 Gfx *func_150CF5E8(Gfx *);
-Gfx *func_150D765C(Gfx *);
+Gfx *level_wmp_volcano_race_draw(Gfx *);
 void func_1510F800(s32);
 s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
 Gfx *func_150A5378(Gfx *, Gfx *, u8 *, s32, s32, s32);
@@ -99,19 +99,19 @@ Gfx *func_1510B9D0(Gfx *gdl, s16 arg1) {
     if (skip == 0) {
         switch (D_800BE9F0) {
         case LEVEL_W1_DINO_ARENA:
-            gdl = func_150C8600(gdl);
+            gdl = level_w1_dino_arena_draw(gdl);
             break;
         case LEVEL_WMP_HEIST:
-            gdl = func_15100464(gdl);
+            gdl = level_wmp_heist_draw(gdl);
             break;
         case LEVEL_W2_HARBOUR:
-            gdl = func_150DFBD0(gdl);
+            gdl = level_w2_harbour_draw(gdl);
             break;
         case LEVEL_W1_POO_BOSS:
             gdl = func_150CF5E8(gdl);
             break;
         case LEVEL_WMP_VOLCANO_RACE:
-            gdl = func_150D765C(gdl);
+            gdl = level_wmp_volcano_race_draw(gdl);
             break;
         }
     }

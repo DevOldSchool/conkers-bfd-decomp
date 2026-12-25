@@ -321,7 +321,7 @@ void func_1501905C(void) {
     }
     func_10012020();
 }
-void func_1510D864(void);
+void placed_object_reset_texture_binding_count(void);
 void func_10004250(void);
 void func_15034F20(void);
 void func_1510B690(void);
@@ -369,7 +369,7 @@ s32 func_15019130(void) {
     s32 index;
     u8 byteIndex;
 
-    func_1510D864();
+    placed_object_reset_texture_binding_count();
     func_1509BA04(0);
     func_1509BBA0(2);
     D_800DCD27 = 0;

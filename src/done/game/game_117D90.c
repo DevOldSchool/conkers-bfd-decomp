@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_code_selected_callback_groups.md
  */
 
-void func_150EA8E0(s32 arg0) {
+void level_w2_outside_molehole_update(s32 arg0) {
     func_150E5AE0();
 }
 

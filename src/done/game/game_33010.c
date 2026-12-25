@@ -6,6 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_32F10_33080.md
  */
 
-void func_15005B60(s32 arg0) {
+void level_w1_dino_arena_camera_init(s32 arg0) {
 
 }

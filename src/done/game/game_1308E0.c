@@ -22,7 +22,7 @@ typedef struct {
 
 s32 func_1509BE40(s32, s32, s32, ...);
 
-void func_15103430(Game1308E0Actor *arg0) {
+void level_wmp_war_camera_update(Game1308E0Actor *arg0) {
     s32 event;
 
     event = arg0->event | 0x9000;

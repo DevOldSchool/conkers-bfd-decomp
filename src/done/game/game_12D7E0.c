@@ -5,6 +5,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_units_up_to_64_bytes.md
  */
 
-void func_15100330(s32 arg0) {
+void level_wmp_heist_camera_update(s32 arg0) {
 
 }

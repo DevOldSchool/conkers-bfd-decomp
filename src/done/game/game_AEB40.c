@@ -559,11 +559,11 @@ void func_150829D8(struct127 *arg0) {
     }
 }
 void func_1505F188(struct127 *);
-void func_15084488(u8 *, s32, s32);
+void actor_load_representation_resources(u8 *, s32, s32);
 void *func_10003C40(s32, s32, s32, s32);
 void func_1506160C(struct127 *, u8, u8, u8, u8);
 s32 func_151E5F64(s32);
-void func_150839B8(struct127 *, s32, SpawnRecord *);
+void actor_apply_character_defaults(struct127 *, s32, SpawnRecord *);
 void func_150837D4(s32, s32, s32);
 s32 func_150838EC(struct127 *, s32, s32, f32);
 s32 func_1503DA9C(struct127 *, s32, s32, s32);
@@ -619,7 +619,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
     }
     actor->spawnRecord = arg0;
-    func_15084488((u8 *)arg0, actor->spawnIndex, arg3);
+    actor_load_representation_resources((u8 *)arg0, actor->spawnIndex, arg3);
     if ((index < D_8008FD8C) || (model == 0x98) || (model == 0x28)) {
         actor->extension = (struct126 *)func_10003C40(0x1C0, 1, 0, 0);
         func_100226F0(actor->extension, 0x1C0);
@@ -697,7 +697,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         actor->acceleration = 0x64;
         actor->deceleration = 0x64;
         actor->motionFlags |= 2;
-        func_150839B8(actor, model, arg0);
+        actor_apply_character_defaults(actor, model, arg0);
         low = arg0->unk_13 & 0x7F;
         actor->unk92 = ((arg0->unk_13 & 0x80) << 8) | low;
         actor->unk90 = arg0->unk_14;
@@ -947,7 +947,7 @@ void func_150836CC(struct127 *arg0, s32 arg1) {
     }
 }
 s32 func_1502B020(s32, s32, ...);
-s32 func_15084D00(void *);
+s32 actor_get_animation_model_representative(void *);
 
 /* Semantic role: actor_assign_model.
  * Writes the mutable model byte at +4, handles model 0xFF, applies related
@@ -978,7 +978,7 @@ void func_150837D4(s32 arg0, s32 arg1, s32 arg2) {
         p = D_800D1C90[arg1];
         state->unk5 = p->unk_12;
     }
-    state->animationModel = func_15084D00(state);
+    state->animationModel = actor_get_animation_model_representative(state);
     if (D_800C5A90[state->animationModel] != 0) {
         state->unk_58 = (u8 *)func_1502B020(0, 2, 2, state->animationModel);
     }
@@ -1011,7 +1011,7 @@ s32 func_150838EC(struct127 *arg0, s32 arg1, s32 arg2, f32 arg3) {
 /* Semantic role: actor_apply_character_defaults (shared, not character-specific).
  * See docs/evidence/assets/naming/character_semantic_naming.md; keep the linked symbol stable.
  */
-void func_150839B8(struct127 *actor, s32 modelIndex, SpawnRecord *spawnRecord) {
+void actor_apply_character_defaults(struct127 *actor, s32 modelIndex, SpawnRecord *spawnRecord) {
     u16 spawnOverride;
     s32 value;
     ModelDescriptor *defaults;
@@ -1128,7 +1128,7 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     if (restore != 0) {
         D_800C3638 = 0;
     }
-    func_150839B8(actor, arg2, 0);
+    actor_apply_character_defaults(actor, arg2, 0);
     func_150837D4(actor - D_800CC2D0, arg2, 1);
     func_150838EC(actor, arg7, mode, arg8);
     if (restore != 0) {
@@ -1348,7 +1348,7 @@ s32 func_1503D774(s32, s32);
  * list. arg1 is unused here; arg2 is forwarded without assigning it a role.
  * See docs/evidence/assets/naming/actor_representation_asset_semantics.md.
  */
-void func_15084488(u8 *spawnRecord, s32 arg1, s32 arg2) {
+void actor_load_representation_resources(u8 *spawnRecord, s32 arg1, s32 arg2) {
     s32 modelCount;
     s32 modelOffset;
     ModelDescriptor *defaults;

@@ -11,7 +11,7 @@ s32 func_1509BE40(s32, s32, s32, ...);
 void func_15124B18(u8 *);
 void func_150F2994(s32, s32);
 
-void func_150F26A0(struct108 *actor) {
+void level_w3_haunted_house_camera_update(struct108 *actor) {
     struct127 *state;
     s32 mode;
 

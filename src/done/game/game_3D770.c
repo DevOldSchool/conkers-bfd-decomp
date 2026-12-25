@@ -6,6 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_units_3D6F0_3FC30.md
  */
 
-void func_150102C0(void) {
+void level_w1_rock_solid_init(void) {
 
 }

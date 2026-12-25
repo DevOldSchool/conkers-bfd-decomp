@@ -21,7 +21,7 @@ void *func_15083E90(u8);
 void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
 
-void func_150F2A60(s32 arg0) {
+void level_w3_haunted_house_update(s32 arg0) {
     PlacedObject *resource;
     s32 i;
     s32 index;

@@ -19,7 +19,7 @@ typedef struct Game33320State {
 
 void func_15124B18(Game33320State *arg0);
 
-void func_15005E70(Game33320State *arg0) {
+void level_w1_training_camera_init(Game33320State *arg0) {
     arg0->unk1B4 = 2;
     func_15124B18(arg0);
     arg0->unk23C = 1;

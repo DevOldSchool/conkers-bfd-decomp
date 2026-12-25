@@ -11,7 +11,7 @@ typedef struct { u8 bytes[5]; } Game12D7F0Copy5;
 extern Game12D7F0Copy5 D_80088BC0;
 
 
-void func_15100340(s32 arg0) {
+void level_wmp_heist_update(s32 arg0) {
     s32 var_s2;
     Game12D7F0Copy5 sp44;
     u32 var_s0;
@@ -47,7 +47,7 @@ typedef struct Game12D7F0Command {
 
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 
-Game12D7F0Command *func_15100464(Game12D7F0Command *arg0) {
+Game12D7F0Command *level_wmp_heist_draw(Game12D7F0Command *arg0) {
     s32 workspace[4];
     s32 phase;
     s32 value;

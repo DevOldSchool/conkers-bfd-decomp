@@ -1355,7 +1355,7 @@ typedef struct ModelDescriptor {
 } ModelDescriptor;
 
 /* 0xC-byte texture entry of a bank-01 model, D_800C5338[model][D_800C5628[model]].
- * func_1503DC3C loads each textureId and stores the result in address; values
+ * model_load_descriptor_flat_textures loads each textureId and stores the result in address; values
  * below 0x10000000 have not been loaded yet. */
 typedef struct ModelTexture {
     /* 0x0 */ u32 address;
@@ -1365,7 +1365,7 @@ typedef struct ModelTexture {
 } ModelTexture;
 
 /* 8-byte animation route, D_800D1588[model][D_800C5A90[model]]; a route whose
- * descriptor is 0x3E7 ends the table (func_1503D484). A 0x10-byte header precedes
+ * descriptor is 0x3E7 ends the table (animation_routes_relocate_event_offsets). A 0x10-byte header precedes
  * the table (func_1503D660): script entries, a second pointer, animation
  * records and the records' byte size. */
 typedef struct AnimationRoute {

@@ -18,7 +18,7 @@ import struct
 import zlib
 
 FORMAT = 'chapter-scenes-native-v1'
-# func_1509CA98 walks 204 resource descriptors at D_80087430.
+# func_1509CA98 walks 204 resource descriptors at gTaskTable.
 DESCRIPTOR_COUNT = 204
 MAX_SCENES = 31
 MAX_DESCRIPTORS = 16

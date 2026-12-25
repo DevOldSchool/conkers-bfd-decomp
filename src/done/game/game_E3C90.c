@@ -46,7 +46,7 @@ s32 func_1509BFB0(s32, s32, s32, ...);
 void func_15124B18(void *);
 void func_151254F4(void *, s32);
 
-void func_150B67E0(ScriptCameraActor *arg0) {
+void level_w1_barn_inside_camera_update(ScriptCameraActor *arg0) {
     s32 found;
     s32 state;
     s32 i;

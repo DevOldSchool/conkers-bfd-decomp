@@ -12,7 +12,7 @@ typedef struct GameE8BB0State {
 
 s32 func_1509BE40(s32, s32, s32, ...);
 
-void func_150BB700(GameE8BB0State *arg0) {
+void level_w1_barn_outside_camera_update(GameE8BB0State *arg0) {
     if (func_1509BE40(1, 0x4047, 6, 0x2000) != 0) {
         arg0->flags |= 0x1000;
     } else {

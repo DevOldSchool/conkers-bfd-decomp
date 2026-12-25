@@ -10,7 +10,7 @@
 
 s32 func_1509BE40(s32, s32, s32, ...);
 
-void func_150B1E20(struct108 *arg0) {
+void level_w1_windmill_exploded_camera_update(struct108 *arg0) {
     struct127 *state;
 
     if (func_1509BE40(1, 0x4054, 6, 0x9000) != 0) {
@@ -136,7 +136,7 @@ void func_150B1F90(TimedEffect *arg0) {
     }
 }
 
-void func_150B2340(struct108 *arg0) {
+void level_w1_barn_arena_camera_update(struct108 *arg0) {
     s32 sp24;
     s32 sp20;
     s32 first;

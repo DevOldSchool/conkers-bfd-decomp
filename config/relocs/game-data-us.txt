@@ -10,7 +10,7 @@
 // Route and checks: docs/objdiff.md. The words of the data-only files are also
 // listed in docs/evidence/data-layout/game_data_files.md.
 
-// D_80087430[117].packed_id of game_C9EC0's resource descriptors: an s32 of
+// gTaskTable[117].packed_id of game_C9EC0's resource descriptors: an s32 of
 // flag bits and a number, as in every other row (func_1509CA78 returns it and
 // func_1509CA98 of game_C9EC0 masks it with 0x1FFFFFFF).
 rom:0x1FF368 vram:0x80087D58 value:0x8000000D reloc:MIPS_NONE symbol:D_8000000D

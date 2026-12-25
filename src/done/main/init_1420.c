@@ -19,7 +19,7 @@
 extern s32 bootstrap_region[508][2];
 #endif
 void func_80001420(void);
-void func_80004074(s32);
+void memory_free(s32);
 void func_80005B04(s32);
 void func_80005BE0(void);
 void func_800061F8(s32, s32);
@@ -65,10 +65,10 @@ void func_800014C4(s32 arg0) {
     saved_mask = func_80022DC0();
     func_800061F8(2, 0x1F);
     if (D_8003BE74 != 0) {
-        func_80004074(D_8003BE74 | 0x80000000);
+        memory_free(D_8003BE74 | 0x80000000);
     }
     if (D_8003BE70 != 0) {
-        func_80004074(D_8003BE70 | 0x80000000);
+        memory_free(D_8003BE70 | 0x80000000);
     }
     func_80005B04(arg0);
     func_80001420();

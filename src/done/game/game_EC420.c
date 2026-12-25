@@ -24,7 +24,7 @@ const GameEC420Scale D_800A0104 = { 1.0f };
 const GameEC420Head D_800A0108 = { 1.0f };
 const GameEC420Head D_800A010C = { 1.0f };
 
-void func_150BEF70(s32 arg0) {
+void level_w1_bronto_cavern_update(s32 arg0) {
 
 }
 /* Call context: func_1516D99C: matched US definition in src/game/game_19A8B0.c */

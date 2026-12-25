@@ -16,7 +16,7 @@
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* The effect names that func_1518E66C and func_1518E6D4 pass to func_1518D1C0. */
+/* The effect names that effect_character_body_fire_to_smoke and effect_character_tail_fire_to_smoke pass to func_1518D1C0. */
 const char D_800A7460[58] = "effects_characterfire_conker_all_over_fire_to_smoke_death";
 const char D_800A749C[54] = "effects_characterfire_conker_tail_fire_to_smoke_death";
 /* One effect kind: func_1518F45C copies the struct to a local and passes that as a list of length 1 to

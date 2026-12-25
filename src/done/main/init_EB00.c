@@ -138,7 +138,7 @@ typedef struct {
 } SoundQueuedState;
 
 s32 func_80010894(SoundOwnerState *);
-s32 func_80010344(u16, void *, u32, s16, u16);
+s32 sound_play_at_actor(u16, void *, u32, s16, u16);
 
 s32 func_8000ECCC(SoundQueuedState *state, s32 arg1, s32 arg2,
                  s32 arg3, s32 arg4, s32 arg5, u16 *output) {
@@ -158,7 +158,7 @@ s32 func_8000ECCC(SoundQueuedState *state, s32 arg1, s32 arg2,
         value = state->packed >> 16;
         state->field0 = *output = value;
         if (func_80010894(state->owner) == 0) {
-            func_80010344(*output, state->owner, state->valueC,
+            sound_play_at_actor(*output, state->owner, state->valueC,
                           state->fieldA, state->field8);
         }
         return 1;
@@ -234,7 +234,7 @@ s32 func_8000EE70(SoundArrayRecord *record, s32 arg1, s32 *active,
     }
     return 1;
 }
-void func_800111C8(u16);
+void sound_stop(u16);
 
 s32 func_8000EF40(SoundArrayRecord *record, s32 arg1, s32 *active,
                  s32 arg3, s32 arg4, s32 arg5, s16 *output) {
@@ -243,7 +243,7 @@ s32 func_8000EF40(SoundArrayRecord *record, s32 arg1, s32 *active,
     }
     if (*active == 0) {
         if (record->handle != 0) {
-            func_800111C8(record->handle);
+            sound_stop(record->handle);
             record->handle = 0;
         }
         *output = 0;
@@ -316,7 +316,7 @@ typedef struct {
     struct sndstate *state;
 } SoundHandleEntry;
 
-extern SoundHandleEntry D_800425E0[];
+extern SoundHandleEntry gSoundHandles[];
 void bzero(void *, s32);
 void func_800176EC(void);
 
@@ -326,9 +326,9 @@ void func_8000F1A8(void) {
     D_80042760 = 0;
     D_80041FD9 = 1;
     D_80041FD8 = 0;
-    bzero(D_800425E0, 0x180);
+    bzero(gSoundHandles, 0x180);
     for (index = 0; index < 0x10; index++) {
-        D_800425E0[index].field2 = index + 0x10;
+        gSoundHandles[index].field2 = index + 0x10;
     }
     D_80041F50 = 0;
     func_800176EC();
@@ -383,7 +383,7 @@ s32 func_8000F3D0(u16 arg0) {
     s32 index;
 
     index = arg0 & 0xF;
-    entry = &D_800425E0[index];
+    entry = &gSoundHandles[index];
     if ((entry->state != 0) &&
         ((entry->id == arg0) || (arg0 == index)) &&
         (func_800173C4(&entry->state) != 0)) {
@@ -402,7 +402,7 @@ s32 func_8000F44C(u16 arg0) {
 
     savedMask = func_80022DC0();
     handle = arg0;
-    entry = &D_800425E0[handle & 0xF];
+    entry = &gSoundHandles[handle & 0xF];
     state = entry->state;
     if ((state != 0) && (entry->id == handle) &&
         (state->flags & 2)) {
@@ -419,15 +419,15 @@ s32 func_8000F4D8(u16 arg0) {
     arg0 &= 0x7FFF;
     index = 0;
     do {
-        if (D_800425E0[index].state != 0) {
-            if ((D_800425E0[index].value & 0x7FFF) == arg0) {
-                if (func_800173C4(&D_800425E0[index].state) != 0) {
+        if (gSoundHandles[index].state != 0) {
+            if ((gSoundHandles[index].value & 0x7FFF) == arg0) {
+                if (func_800173C4(&gSoundHandles[index].state) != 0) {
                     return 1;
                 }
             }
         }
         index++;
-    } while ((SoundHandleEntry *)D_800426A0 != &D_800425E0[index]);
+    } while ((SoundHandleEntry *)D_800426A0 != &gSoundHandles[index]);
     return 0;
 }
 
@@ -544,7 +544,7 @@ void func_8000F85C(u16 arg0, s16 arg1, s32 arg2) {
         } else if (arg1 == 0x11) {
             arg1 = 0x10;
         }
-        func_80017714(D_800425E0[arg0 & 0xF].state, arg1, arg2);
+        func_80017714(gSoundHandles[arg0 & 0xF].state, arg1, arg2);
     }
 }
 
@@ -639,21 +639,21 @@ void func_8000FC18(u16 sound, s16 x, s16 y, s16 z, u16 arg4) {
             (z == gSoundDynamicSounds[index].positionZ) &&
             ((gSoundDynamicSounds[index].field8 & 0x7FFF) == arg4)) {
             if (gSoundDynamicSounds[index].handle != 0) {
-                func_800111C8(gSoundDynamicSounds[index].handle);
+                sound_stop(gSoundDynamicSounds[index].handle);
             }
             gSoundDynamicSounds[index].flags |= 0x80;
         }
     }
 }
 
-void func_8000FD38(void *callback, void *owner, s32 key) {
+void sound_stop_dynamic(void *callback, void *owner, s32 key) {
     s32 index;
 
     for (index = 0; index < D_80042760; index++) {
         if ((callback == gSoundDynamicSounds[index].callback) &&
             (owner == gSoundDynamicSounds[index].owner) && (key == gSoundDynamicSounds[index].key)) {
             if (gSoundDynamicSounds[index].handle != 0) {
-                func_800111C8(gSoundDynamicSounds[index].handle);
+                sound_stop(gSoundDynamicSounds[index].handle);
             }
             gSoundDynamicSounds[index].flags |= 0x80;
         }
@@ -667,7 +667,7 @@ void func_8000FDF4(u16 arg0) {
     for (index = 0; index < D_80042760; index++) {
         if ((u32)gSoundDynamicSounds[index].handle == (u32)handleId) {
             if (gSoundDynamicSounds[index].handle != 0) {
-                func_800111C8(gSoundDynamicSounds[index].handle);
+                sound_stop(gSoundDynamicSounds[index].handle);
             }
             gSoundDynamicSounds[index].flags |= 0x80;
         }
@@ -677,7 +677,7 @@ s32 func_8000FE88(SoundArrayRecord *records, s32 index, s32 *count) {
     if (index < *count) {
         index = (u32)index * sizeof(SoundArrayRecord);
         if (((SoundArrayRecord *)((u8 *)records + (u32)index))->handle != 0) {
-            func_800111C8(((SoundArrayRecord *)((u8 *)records + (u32)index))->handle);
+            sound_stop(((SoundArrayRecord *)((u8 *)records + (u32)index))->handle);
         }
         ((SoundArrayRecord *)((u8 *)records + (u32)index))->flags |= 0x80;
         return 0;
@@ -743,8 +743,8 @@ void func_800100E0(void *callback, void *owner, s32 key,
 }
 u16 func_8000FA64(u16, s16, volatile s16, s16, s32, u16, s16,
                   void *, s32, s32, s32, s32);
-void func_8000FD38(void *, void *, s32);
-u16 func_80010BE8(u16, s32, u16, u8, s16, u8, u8);
+void sound_stop_dynamic(void *, void *, s32);
+u16 sound_start(u16, s32, u16, u8, s16, u8, u8);
 s32 D_1000EE70(SoundArrayRecord *, s32, s32 *, s32, s32, s32 *, s32);
 
 s32 func_80010154(u16 sound, SoundOwnerState *owner, s32 volume,
@@ -758,7 +758,7 @@ s32 func_80010154(u16 sound, SoundOwnerState *owner, s32 volume,
     if (owner->field318 != 0) {
         u32 mixFlags = owner->field184;
 
-        result = func_80010BE8(owner->handle8E, sound, (u16)volume,
+        result = sound_start(owner->handle8E, sound, (u16)volume,
                               0x40, 0, ((mixFlags >> 3) & 0x30) * 2,
                               D_80041FD9);
     } else {
@@ -775,7 +775,7 @@ s32 func_80010154(u16 sound, SoundOwnerState *owner, s32 volume,
                    ((owner->field4 == 0x8A) || (owner->field4 == 0x23))) {
             flags = 0x100;
         }
-        func_8000FD38(D_1000EE70, owner, owner->field3B | 0x10000);
+        sound_stop_dynamic(D_1000EE70, owner, owner->field3B | 0x10000);
         if (owner->field0 != 0) {
             result = func_8000FA64(sound, (s16)(s32)owner->field14,
                                   (s16)(s32)owner->field18,
@@ -788,7 +788,7 @@ s32 func_80010154(u16 sound, SoundOwnerState *owner, s32 volume,
     owner->handle8E = result;
     /* The original falls off the end here without returning result. */
 }
-s32 func_80010344(u16 sound, void *arg1, u32 volume,
+s32 sound_play_at_actor(u16 sound, void *arg1, u32 volume,
                   s16 nearDistance, u16 farDistance) {
     SoundOwnerState *owner = arg1;
     s32 flags = 0;
@@ -810,7 +810,7 @@ s32 func_80010344(u16 sound, void *arg1, u32 volume,
             enabled = 1;
             volume = 0x7FFF;
         }
-        flags = func_80010BE8(owner->handle8C, (u16)sound, (u16)volume,
+        flags = sound_start(owner->handle8C, (u16)sound, (u16)volume,
                               0x40, 0, mix, enabled);
     } else {
         if (owner->field4 == 0x16) {
@@ -823,7 +823,7 @@ s32 func_80010344(u16 sound, void *arg1, u32 volume,
         } else if ((owner->field4 == 0x4F) || (owner->field4 == 0x83)) {
             flags |= 4;
         }
-        func_8000FD38(D_1000EE70, owner, owner->field3B | 0x20000);
+        sound_stop_dynamic(D_1000EE70, owner, owner->field3B | 0x20000);
         flags = func_8000FA64((u16)sound, (s16)(s32)owner->field14,
                               (s16)(s32)owner->field18,
                               (s16)(s32)owner->field1C, volume,
@@ -840,7 +840,7 @@ u16 func_8000FA64(u16, s16, volatile s16, s16, s32, u16, s16,
 void func_80010558(u16 sound, SoundOwnerState *owner, s32 volume,
                   s16 arg3, u16 arg4, s32 delay) {
     if (delay <= 0) {
-        func_80010344(sound, owner, volume, arg3, arg4);
+        sound_play_at_actor(sound, owner, volume, arg3, arg4);
         return;
     }
     func_8000FA64(sound, (s16)(s32)owner->field14,
@@ -861,9 +861,9 @@ void func_80010630(u16 sound, SoundOwnerState *owner, u32 volume,
         } else {
             s32 flags = 0;
 
-            // RULE-EXCEPTION: test of twin func_80010344 (ruling of 2026-12-25): the ROM shows no
+            // RULE-EXCEPTION: test of twin sound_play_at_actor (ruling of 2026-12-25): the ROM shows no
             // test here; without it 0x80010634 (sw $s1, 0x38($sp)) changes,
-            // because volume stays in its stack home instead of $s1. The block is copied from func_80010344, which
+            // because volume stays in its stack home instead of $s1. The block is copied from sound_play_at_actor, which
             // tests (s32)volume; here volume is unsigned without the cast, so the test is always false and the
             // compiler deletes the block (the ROM passes $zero for flags).
             if (volume < 0) {
@@ -889,7 +889,7 @@ void func_80010720(u16 arg0, SoundOwnerState *owner, s32 volume,
                   volume, arg4, arg3, D_1000EDA0,
                   delay, (s32)owner, 0, 0);
 }
-void func_8000FD38(void *, void *, s32);
+void sound_stop_dynamic(void *, void *, s32);
 
 s32 func_8000F3D0(u16);
 s32 func_8000FF90(void *, void *, s32);
@@ -947,20 +947,20 @@ void func_8001091C(SoundOwnerState *owner, s32 value) {
 void func_800109D0(SoundOwnerState *owner) {
     if (owner->field318 != 0) {
         if (owner->handle8E != 0) {
-            func_800111C8(owner->handle8E);
+            sound_stop(owner->handle8E);
         }
     } else {
-        func_8000FD38(D_1000EE70, owner, owner->field3B | 0x10000);
+        sound_stop_dynamic(D_1000EE70, owner, owner->field3B | 0x10000);
     }
     owner->handle8E = 0;
 }
 void func_80010A3C(SoundOwnerState *owner) {
     if (owner->field318 != 0) {
         if (owner->handle8C != 0) {
-            func_800111C8(owner->handle8C);
+            sound_stop(owner->handle8C);
         }
     } else {
-        func_8000FD38(D_1000EE70, owner, owner->field3B | 0x20000);
+        sound_stop_dynamic(D_1000EE70, owner, owner->field3B | 0x20000);
     }
     owner->handle8C = 0;
 }
@@ -972,16 +972,16 @@ void func_80010AA8(SoundOwnerState *owner) {
 
     if (owner->field318 != 0) {
         if ((owner->handle8C != 0) && (func_8000F44C(owner->handle8C) != 0)) {
-            func_800111C8(owner->handle8C);
+            sound_stop(owner->handle8C);
         }
         if ((owner->handle8E != 0) && (func_8000F44C(owner->handle8E) != 0)) {
-            func_800111C8(owner->handle8E);
+            sound_stop(owner->handle8E);
         }
     } else {
         index = func_8000FEF0(owner->handle8C, owner, owner->field3B);
         if (index != -1) {
             if (func_8000F44C(owner->handle8C) != 0) {
-                func_800111C8(owner->handle8C);
+                sound_stop(owner->handle8C);
             }
             record = &gSoundDynamicSounds[index];
             record->flags |= 0x80;
@@ -989,7 +989,7 @@ void func_80010AA8(SoundOwnerState *owner) {
         index = func_8000FEF0(owner->handle8E, owner, owner->field3B);
         if (index != -1) {
             if (func_8000F44C(owner->handle8E) != 0) {
-                func_800111C8(owner->handle8E);
+                sound_stop(owner->handle8E);
             }
             record = &gSoundDynamicSounds[index];
             record->flags |= 0x80;
@@ -1001,27 +1001,27 @@ void func_80010AA8(SoundOwnerState *owner) {
 struct sndstate *func_80017438(void *, s16, u16, u8, f32, u8, u8,
                                struct sndstate **);
 
-u16 func_80010BE8(u16 arg0, s32 sound, u16 volume, u8 pan,
+u16 sound_start(u16 arg0, s32 sound, u16 volume, u8 pan,
                   s16 cents, u8 arg5, u8 bus) {
     u16 result;
     u16 next;
     u32 index;
 
     index = arg0 & 0xF;
-    if ((arg0 == D_800425E0[index].id) && (arg0 != 0)) {
-        if ((D_800425E0[index].state != 0) &&
-            (func_800173C4(&D_800425E0[index].state) != 0)) {
-            func_80017594(D_800425E0[index].state);
-            D_800425E0[index].state = 0;
+    if ((arg0 == gSoundHandles[index].id) && (arg0 != 0)) {
+        if ((gSoundHandles[index].state != 0) &&
+            (func_800173C4(&gSoundHandles[index].state) != 0)) {
+            func_80017594(gSoundHandles[index].state);
+            gSoundHandles[index].state = 0;
         }
-    } else if (((D_800425E0[index].state != 0) &&
-                (func_800173C4(&D_800425E0[index].state) != 0)) ||
-               (D_800425E0[index].value & 0x8000)) {
+    } else if (((gSoundHandles[index].state != 0) &&
+                (func_800173C4(&gSoundHandles[index].state) != 0)) ||
+               (gSoundHandles[index].value & 0x8000)) {
         index = 0;
         while ((index < 0x10) &&
-               (((D_800425E0[index].state != 0) &&
-                 (func_800173C4(&D_800425E0[index].state) != 0)) ||
-                (D_800425E0[index].value & 0x8000))) {
+               (((gSoundHandles[index].state != 0) &&
+                 (func_800173C4(&gSoundHandles[index].state) != 0)) ||
+                (gSoundHandles[index].value & 0x8000))) {
             index++;
         }
     }
@@ -1037,16 +1037,16 @@ u16 func_80010BE8(u16 arg0, s32 sound, u16 volume, u8 pan,
         if ((sound & 0x7FFF) >= 0x6E3) {
             return 0;
         }
-        result = D_800425E0[index].field2;
+        result = gSoundHandles[index].field2;
         next = result + 0x10;
-        D_800425E0[index].id = result;
+        gSoundHandles[index].id = result;
         if (next < 0x10) {
             next += 0x10;
         }
-        D_800425E0[index].field2 = next;
-        D_800425E0[index].value = sound;
-        if (D_800425E0[index].state != 0) {
-            D_800425E0[index].state->state = 5;
+        gSoundHandles[index].field2 = next;
+        gSoundHandles[index].value = sound;
+        if (gSoundHandles[index].state != 0) {
+            gSoundHandles[index].state->state = 5;
         }
         if ((arg5 & 0x7F) + (u8)D_80041FD8 < 0x80) {
             arg5 = (u8)(arg5 + (u8)D_80041FD8);
@@ -1054,11 +1054,11 @@ u16 func_80010BE8(u16 arg0, s32 sound, u16 volume, u8 pan,
             arg5 = (u8)(arg5 | 0x7F);
         }
         func_80017438(D_8003E368, (sound & 0x7FFF), volume, pan,
-                     alCents2Ratio(cents), arg5, bus, &D_800425E0[index].state);
+                     alCents2Ratio(cents), arg5, bus, &gSoundHandles[index].state);
     }
     return result;
 }
-u16 func_80010BE8(u16, s32, u16, u8, s16, u8, u8);
+u16 sound_start(u16, s32, u16, u8, s16, u8, u8);
 
 u16 func_80010E78(u16 arg0, s32 arg1, u16 arg2, s32 arg3, s32 arg4,
                  s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
@@ -1069,7 +1069,7 @@ u16 func_80010E78(u16 arg0, s32 arg1, u16 arg2, s32 arg3, s32 arg4,
                            (s16)arg8, &value, (s16)arg9, (s16)arg10);
     volume = ((u32)arg2 * volume) >> 15;
     if (volume != 0) {
-        return func_80010BE8(arg0, arg1, (u16)volume,
+        return sound_start(arg0, arg1, (u16)volume,
                              value & 0x7F, ((s16 *)&arg3)[1],
                              (value & 0x80) | (u8)arg4, D_80041FD9);
     }
@@ -1082,12 +1082,12 @@ u8 arg2;
 s16 arg3;
 s32 arg4;
 {
-    return func_80010BE8(0, arg0, arg1, arg2,
+    return sound_start(0, arg0, arg1, arg2,
                         arg3, ((u8 *)&arg4)[3], D_80041FD9);
 }
 u16 func_80010E78(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
-s32 func_80010F88(s32 arg0, u16 arg1, s16 arg2, u8 arg3, s32 arg4,
+s32 sound_play(s32 arg0, u16 arg1, s16 arg2, u8 arg3, s32 arg4,
                  s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
     return func_80010E78(0, arg0, arg1, arg2, arg3, arg4,
                         (s16)arg5, (s16)arg6, (s16)arg7, (s16)arg8, (s16)arg9);
@@ -1101,7 +1101,7 @@ s32 func_80010FFC(u16 arg0, s32 arg1, u16 arg2, s16 arg3,
         return 0;
     }
     if (owner->field318 != 0) {
-        arg0 = func_80010BE8(arg0, arg1, arg2, 0x40,
+        arg0 = sound_start(arg0, arg1, arg2, 0x40,
                               arg3, arg4, D_80041FD9);
     } else {
         arg2 = (u16)((arg2 + arg2 + arg2) >> 2);
@@ -1124,10 +1124,10 @@ s32 func_80010FFC(u16 arg0, s32 arg1, u16 arg2, s16 arg3,
     }
     return arg0;
 }
-void func_800111C8(u16 arg0) {
+void sound_stop(u16 arg0) {
     SoundHandleEntry *entry;
 
-    entry = &D_800425E0[arg0 & 0xF];
+    entry = &gSoundHandles[arg0 & 0xF];
     if ((entry->state != 0) && (entry->id == arg0)) {
         entry->id = 0;
         entry->value = 0;
@@ -1139,7 +1139,7 @@ s32 func_800112BC(s32, s32);
 
 void func_8001123C(u16 arg0) {
     SoundHandleEntry *entry;
-    entry = &D_800425E0[arg0 & 0xF];
+    entry = &gSoundHandles[arg0 & 0xF];
     if ((entry->state != 0) && (entry->id == arg0)) {
         if (func_800112BC(arg0, 1) == 0) {
             func_80017594(entry->state);
@@ -1185,14 +1185,14 @@ void func_80011310(void) {
             D_80041F10[i].operation--;
         } else {
             idx = D_80041F10[i].index;
-            if (D_800425E0[idx].id == D_80041F10[i].value) {
-                state = D_800425E0[idx].state;
-                D_800425E0[idx].id = 0;
-                D_800425E0[idx].value = 0;
+            if (gSoundHandles[idx].id == D_80041F10[i].value) {
+                state = gSoundHandles[idx].state;
+                gSoundHandles[idx].id = 0;
+                gSoundHandles[idx].value = 0;
                 if (state != NULL) {
                     func_80017594(state);
                 }
-                D_800425E0[idx].state = NULL;
+                gSoundHandles[idx].state = NULL;
             }
             remaining--;
             flag = 1;
@@ -1212,7 +1212,7 @@ s32 func_8001147C(u16 arg0) {
     SoundHandleEntry *entry;
 
     if (arg0 != 0) {
-        entry = &D_800425E0[arg0 & 0xF];
+        entry = &gSoundHandles[arg0 & 0xF];
         if (entry->id == arg0) {
             return entry->value & 0x7FFF;
         }
@@ -1371,7 +1371,7 @@ void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
                         } else {
                             temporary = D_80041FD9;
                         }
-                        handle = func_80010BE8(0, sound, (u16)volume,
+                        handle = sound_start(0, sound, (u16)volume,
                                              (u8)pan, cents, fxmix, temporary);
                         if (handle != 0) {
                             flags |= 1;
@@ -1416,7 +1416,7 @@ void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
                     record->pitch = pitch.value;
                 } else if (flags & 8) {
                     if (handle != 0) {
-                        func_800111C8(handle);
+                        sound_stop(handle);
                     }
                     handle = 0;
                     flags &= ~1;

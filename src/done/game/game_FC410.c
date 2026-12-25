@@ -12,7 +12,7 @@ f32 func_150AD780(f32);
 f32 func_150AD78C(f32);
 void func_151749A0(s32, s32);
 
-void func_150CEF60(s32 arg0) {
+void level_w1_inside_safe_update(s32 arg0) {
     PlacedObject *source;
     f32 temp_fa0;
     f32 temp_fa0_2;

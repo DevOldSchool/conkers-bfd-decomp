@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
 
-void func_150104F0(void) {
+void level_w2_harbour_init(void) {
     typedef struct {
         u8 unk[3];
     } Col;
@@ -48,7 +48,7 @@ void func_15010538(struct127 *arg0) {
     }
 }
 
-void func_15010600(void) {
+void level_w2_boilerroom_init(void) {
     s32 i;
 
     D_800D9921 = 0;

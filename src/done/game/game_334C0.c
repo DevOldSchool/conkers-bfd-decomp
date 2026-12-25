@@ -34,7 +34,7 @@ typedef struct Game334C0Child {
 
 void func_15124B18(void *);
 
-void func_15006010(Game334C0State *arg0) {
+void level_w1_inside_safe_camera_init(Game334C0State *arg0) {
     if (arg0->child3D0->unk102 != 0) {
         if (func_15123934(arg0, 8, 0, 0, 0) != 0) {
             arg0->flags |= 0x100000;
@@ -65,7 +65,7 @@ void func_15006010(Game334C0State *arg0) {
     }
 }
 
-void func_15006140(Game334C0State *arg0) {
+void level_w1_dog_fish_nursery_part1_camera_init(Game334C0State *arg0) {
     arg0->unk1E0 = 5;
     arg0->unk1B4 = 2;
     func_15124B18(arg0);

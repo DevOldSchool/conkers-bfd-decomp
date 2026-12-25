@@ -9,7 +9,7 @@
 s32 func_150859AC(s16, s16);
 s32 func_1509BE40(s32, s32, s32, ...);
 
-void func_15107FE0(struct108 *arg0) {
+void level_wmp_raptor_camera_update(struct108 *arg0) {
     struct108 *state;
 
     state = arg0;

@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-void func_150D82B0(s32 arg0) {
+void level_w2_boilerroom_update(s32 arg0) {
 
 }
 

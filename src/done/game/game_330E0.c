@@ -17,7 +17,7 @@ typedef struct Game330E0State {
 
 void func_15124B18(void *arg0);
 
-void func_15005C30(Game330E0State *arg0) {
+void level_w2_tunnels_camera_init(Game330E0State *arg0) {
     arg0->unk84 |= 0x100000;
     arg0->unk84 &= ~4;
     arg0->unk1B4 = 2;

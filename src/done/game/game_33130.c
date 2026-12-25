@@ -31,7 +31,7 @@ typedef struct Game33130State {
     u32 field_5F0;
 } Game33130State;
 
-void func_15005C80(Game33130State *arg0) {
+void level_wmp_tank_camera_init(Game33130State *arg0) {
     arg0->field_2C = 8;
     arg0->field_84 |= 0x01300000;
     arg0->field_1B4 = 1;
@@ -45,6 +45,6 @@ void func_15005C80(Game33130State *arg0) {
     arg0->field_23C = 1;
     arg0->field_374 = 370.0f;
 }
-void func_15005CF0(s32 arg0) {
+void level_w2_canyon_camera_init(s32 arg0) {
 
 }

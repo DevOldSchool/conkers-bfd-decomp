@@ -11,7 +11,7 @@
  */
 
 s32 func_1509BE40(s32, s32, s32, ...);
-void func_1512D560(void *, s32, void *);
+void camera_push_command(void *, s32, void *);
 ViewCommand *func_1512D604(u8 *);
 s32 func_1512D6B0(void *);
 void func_1512D6F0(struct108 *);
@@ -49,7 +49,7 @@ void func_15128CB0(struct108 *camera) {
     camera->zoneCommandReceived = 0;
     if (camera->heldZone != 0 && func_1512D6B0(camera) != 0) {
         if (func_1509BE40(1, camera->heldZone, 6, 0x9000) != 0 && camera->lastMagnitudesZone != 0) {
-            func_1512D560(camera, 1, &D_800D3098[camera->heldZone & 0xFFF]);
+            camera_push_command(camera, 1, &D_800D3098[camera->heldZone & 0xFFF]);
             camera->zoneIndex = camera->heldZone & 0xFFF;
         } else {
             camera->heldZone = 0;

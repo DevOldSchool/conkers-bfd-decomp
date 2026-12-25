@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
-void func_1000FD38(void *, void *, s32);
+void sound_stop_dynamic(void *, void *, s32);
 void func_151D2B4C(s32);
 
 void func_15190490(LightEffect *arg0) {
@@ -20,7 +20,7 @@ void func_151904BC(CharacterFireEffect *arg0) {
     if (sp18->child != 0) {
         func_1516972C(sp18->child);
     }
-    func_1000FD38(&func_1518E298, arg0, (s32)arg0->list.actor);
+    sound_stop_dynamic(&func_1518E298, arg0, (s32)arg0->list.actor);
     func_151D2B4C(sp18->record.model);
 }
 /* Call context: func_1516944C: unique active project prototype */

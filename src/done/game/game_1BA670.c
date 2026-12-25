@@ -603,4 +603,4 @@ void (*D_8008D620[])(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *) = {
     func_1518E524,
     (Game1BA670Callback)func_1518E5D8,
 };
-Game1BA670StateCallback D_8008D628[] = { func_1518E66C, func_1518E6D4 };
+Game1BA670StateCallback D_8008D628[] = { effect_character_body_fire_to_smoke, effect_character_tail_fire_to_smoke };

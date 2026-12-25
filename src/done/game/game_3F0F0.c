@@ -9,6 +9,6 @@
 
 void func_100226F0(void *arg0, s32 arg1);
 
-void func_15011C40(void) {
+void level_wmp_heist_init(void) {
     func_100226F0(D_800BE500, 5);
 }

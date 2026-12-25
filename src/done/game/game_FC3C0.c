@@ -16,7 +16,7 @@ typedef struct {
 
 void func_15124B18(void *);
 
-void func_150CEF10(GameFC3C0State *arg0) {
+void level_w1_inside_safe_camera_update(GameFC3C0State *arg0) {
     arg0->field_84 |= 0x10;
     if (arg0->field_1B4 == 3) {
         arg0->field_1E0 = 5;

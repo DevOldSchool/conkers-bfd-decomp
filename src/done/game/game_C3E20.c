@@ -35,7 +35,7 @@ s32 func_150969A0(s32 arg0) {
     }
     return 0;
 }
-void func_1512D560(void *, s32, void *);
+void camera_push_command(void *, s32, void *);
 
 s32 func_15096A68(s32 arg0) {
     CameraPoint *pose;
@@ -60,8 +60,8 @@ s32 func_15096A68(s32 arg0) {
         packet->unk_24 = pose->pitch;
         packet->unk_28 = pose->yaw;
         packet->fovOffset = 0.0f;
-        func_1512D560(actor, 5, 0);
-        func_1512D560(actor, 7, packet);
+        camera_push_command(actor, 5, 0);
+        camera_push_command(actor, 7, packet);
         if (!(((GameC3E20Command *)&D_800D2DC0)[arg0].flags & 1)) {
             actor->actor->opacity = 0;
             actor->actor->unk25C |= 0x200;
@@ -81,7 +81,7 @@ s32 func_15096A68(s32 arg0) {
         if (((GameC3E20Command *)&D_800D2DC0)[arg0].timer <= 0) {
             actor->returnYaw = ((GameC3E20Command *)&D_800D2DC0)[arg0].finalSpeed;
             if (!(((GameC3E20Command *)&D_800D2DC0)[arg0].flags & 2)) {
-                func_1512D560(actor, 6, 0);
+                camera_push_command(actor, 6, 0);
             }
             D_800D2DB4 = 0;
             if (!(((GameC3E20Command *)&D_800D2DC0)[arg0].flags & 1)) {
@@ -191,13 +191,13 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         packet->unk_28 = pose->yaw;
         packet->fovOffset = 0.0f;
         D_800C365C[0] = 0;
-        func_1512D560(actor, 5, 0);
-        func_1512D560(actor, 7, packet);
+        camera_push_command(actor, 5, 0);
+        camera_push_command(actor, 7, packet);
         D_800CC2D0[0].unk25C |= 0x200;
     }
         break;
     case 11:
-        func_1512D560(actor, 6, 0);
+        camera_push_command(actor, 6, 0);
         D_800D2DB4 = 0;
         D_800CC2D0[0].unk25C &= ~0x200;
         break;

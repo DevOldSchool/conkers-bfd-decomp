@@ -9,7 +9,7 @@
 
 void func_15103800(void);
 
-void func_15011D40(void) {
+void level_wmp_main_war_init(void) {
     func_15103800();
 }
 

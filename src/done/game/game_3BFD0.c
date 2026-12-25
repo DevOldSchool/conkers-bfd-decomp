@@ -6,6 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_reconciled_named_singleton_3bfd0.md
  */
 
-void func_1500EB20(void) {
+void level_w1_barn_inside_init(void) {
 
 }

@@ -9,6 +9,6 @@
 
 s32 func_150EB430(Vec3f *, Vec3f *, void *);
 
-void func_150106B0(void) {
+void level_w2_tank_factory_init(void) {
     D_800E0930 = func_150EB430;
 }

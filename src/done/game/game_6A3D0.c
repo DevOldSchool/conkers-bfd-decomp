@@ -22,7 +22,7 @@ const u8 D_80098888[5] = { 20, 3, 2, 5, 4 };
 s32 *func_1502B6BC(u32 *, s32, s32, s32, ...);
 void func_1503D368(s8 *, s32);
 s32 func_150028BC(s32);
-s32 func_1503DC3C(s32);
+s32 model_load_descriptor_flat_textures(s32);
 void func_1510CE60(s32, s32, s32, s32, void *);
 void func_1503D984(s32);
 s32 func_1503D804(s32);
@@ -37,7 +37,7 @@ typedef struct Game6A3D0Node {
     s32 flags;
 } Game6A3D0Node;
 
-void func_1503D438(s32 *, s32);
+void asset_relocate_untagged_offset(s32 *, s32);
 
 /* Semantic role: model_load_bank01_resources.
  * Install model-indexed geometry/draw/texture tables; this is a shared loader.
@@ -77,18 +77,18 @@ s32 func_1503CF20(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
     D_800C57A0[arg0] = (count - (u32)header - 0x38) >> 4;
     D_800C4778[arg0] = header->displayListSize >> 2;
     for (i = 0; i < D_800C4778[arg0]; i++) {
-        func_1503D438((s32 *)&D_800C4488[arg0][i], (s32)header);
+        asset_relocate_untagged_offset((s32 *)&D_800C4488[arg0][i], (s32)header);
         func_1503D368((s8 *)D_800C4488[arg0][i], (s32)header);
     }
     count = header->altDisplayListSize >> 2;
     for (i = 0; i < count; i++) {
-        func_1503D438((s32 *)&D_800C48F0[arg0][i], (s32)header);
+        asset_relocate_untagged_offset((s32 *)&D_800C48F0[arg0][i], (s32)header);
         func_1503D368((s8 *)D_800C48F0[arg0][i], (s32)header);
     }
     D_800C5628[arg0] = header->textureSize / sizeof(ModelTexture);
     D_800C4ED0[arg0] = header->jointSize >> 4;
     if (arg3 != 0) {
-        result |= func_1503DC3C(arg0);
+        result |= model_load_descriptor_flat_textures(arg0);
         if (result == 0) {
             for (i = 0; i < D_800C4778[arg0]; i++) {
                 func_1510CE60((s32)D_800C4488[arg0][i], 0, 0, 0x3E, NULL);
@@ -141,11 +141,11 @@ void func_1503D368(s8 *arg0, s32 arg1) {
             entry = &arg0[i << 3];
             switch (entry[0]) {
             case 1:
-                func_1503D438((s32 *)&entry[4], arg1);
+                asset_relocate_untagged_offset((s32 *)&entry[4], arg1);
                 break;
             case -0x24:
                 if ((u8)entry[3] == 0xE) {
-                    func_1503D438((s32 *)&entry[4], arg1);
+                    asset_relocate_untagged_offset((s32 *)&entry[4], arg1);
                 }
                 break;
             }
@@ -156,7 +156,7 @@ void func_1503D368(s8 *arg0, s32 arg1) {
  * Only nonzero values with (value & 0x0F000000) == 0 receive the base address.
  * See docs/evidence/assets/naming/actor_representation_asset_semantics.md.
  */
-void func_1503D438(s32 *offsetSlot, s32 baseAddress) {
+void asset_relocate_untagged_offset(s32 *offsetSlot, s32 baseAddress) {
     s32 offset;
 
     offset = *offsetSlot;
@@ -182,14 +182,14 @@ void func_1503D45C(s32 *arg0, s32 arg1) {
  * relative to the route-record base. Store the route count by model index.
  * See docs/evidence/assets/naming/actor_representation_asset_semantics.md.
  */
-void func_1503D484(AnimationRoute *routeRecord, s32 modelIndex) {
+void animation_routes_relocate_event_offsets(AnimationRoute *routeRecord, s32 modelIndex) {
     AnimationRoute *routeBase;
 
     routeBase = routeRecord;
     if (routeRecord->descriptor != 0x3E7) {
         do {
             if (routeRecord->events != 0) {
-                func_1503D438(&routeRecord->events, (s32)routeBase);
+                asset_relocate_untagged_offset(&routeRecord->events, (s32)routeBase);
             }
             routeRecord++;
         } while (routeRecord->descriptor != 0x3E7);
@@ -237,7 +237,7 @@ typedef struct Game6A3D0Resource {
 
 Game6A3D0Resource *func_1502B5C8(u32 *, s32, ...);
 void func_1503D45C(s32 *, s32);
-void func_1503D484(AnimationRoute *, s32);
+void animation_routes_relocate_event_offsets(AnimationRoute *, s32);
 void func_1503D510(s32);
 
 s32 func_1503D660(s32 arg0, s32 arg1) {
@@ -269,7 +269,7 @@ s32 func_1503D660(s32 arg0, s32 arg1) {
         (*slot)[2] = (u8 *)*slot + (s32)(*slot)[2];
     }
     *slot = (void **)((u8 *)*slot + 0x10);
-    func_1503D484((AnimationRoute *)*slot, arg0);
+    animation_routes_relocate_event_offsets((AnimationRoute *)*slot, arg0);
     func_1503D510(arg0);
     return 0;
 }
@@ -381,7 +381,7 @@ s32 func_1503DA3C(s32 arg0, s32 arg1) {
 }
 s32 func_1503CF20(s32, s32, void *, s32, s32);
 s32 func_150028BC(s32);
-s32 func_1503DC3C(s32);
+s32 model_load_descriptor_flat_textures(s32);
 s32 func_15084044(void *, s32);
 void func_1510CE60(s32, s32, s32, s32, void *);
 
@@ -400,7 +400,7 @@ s32 func_1503DA9C(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3) {
             func_150028BC(arg1);
         }
         if (arg3 != 0 && D_800C5628[arg1] != 0 && D_800C5338[arg1]->address < 0x10000000U) {
-            result = func_1503DC3C(arg1);
+            result = model_load_descriptor_flat_textures(arg1);
             for (i = 0; i < D_800C4778[arg1]; i++) {
                 dl = D_800C4488[arg1][i];
                 func_1510CE60((s32)dl, 0, 0, 0x3E, 0);
@@ -419,7 +419,7 @@ extern void func_1510D7AC(s32 arg0);
  * Twelve-byte descriptors supply flat IDs at +4 and receive loaded bases at +0.
  * See docs/evidence/assets/naming/actor_representation_asset_semantics.md.
  */
-s32 func_1503DC3C(s32 arg0) {
+s32 model_load_descriptor_flat_textures(s32 arg0) {
     ModelTexture *entry;
     u16 *count;
     ModelTexture **table;

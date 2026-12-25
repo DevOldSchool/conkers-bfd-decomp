@@ -9,7 +9,7 @@
 
 void func_15177410(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);
 
-void func_15010780(void) {
+void level_w2_warboss_init(void) {
     func_15177410(1, 0xFF, 0, 0x6C, 0, 0.0f, 0x3A98, 80.0f,
                   0x4D, 0xF, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F);
     func_15177410(0, 0xFF, 0x19E4, 0x6C, 0, 0.0f, 0x3A98, 80.0f,
@@ -27,7 +27,7 @@ void func_150DE32C(s32, s32, s32);
 
 typedef struct Game3DC30Temp { s16 unk0; s16 pad2; struct178 *unk4; struct178 *unk8; } Game3DC30Temp;
 
-void func_15010880(void) {
+void level_w2_canyon_init(void) {
     Game3DC30Temp tmp;
     struct37 *temp_v0;
 
@@ -52,7 +52,7 @@ typedef struct Game3DC30PositionBlock {
     f32 values[6];
 } Game3DC30PositionBlock;
 
-/* The upper and lower end of one hanging line, which func_150109D0 copies into the request it passes to
+/* The upper and lower end of one hanging line, which level_w2_machinegunnest_init copies into the request it passes to
  * func_151ACBD4.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -71,7 +71,7 @@ void func_151ACBD4(Game3DC30Request *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_150109D0(void) {
+void level_w2_machinegunnest_init(void) {
     Game3DC30Request request;
 
     request.unused = 0;

@@ -38,6 +38,6 @@ void func_150F55C8(void *arg0) {
     }
     ((Game196DB0RenderEffect *)arg0)->alpha = (((Game196DB0RenderEffect *)arg0)->timer * 0xFF) / hi1C;
 }
-void func_150F568C(s32 arg0) {
+void level_w5_throne_room_update(s32 arg0) {
     func_15179008(0);
 }

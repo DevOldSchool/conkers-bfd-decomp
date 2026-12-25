@@ -54,7 +54,7 @@ void func_150C8350(void) {
         }
     }
 }
-void func_150C84F4(s32 arg0) {
+void level_w1_dino_arena_update(s32 arg0) {
     if (arg0 == 0) {
         func_150C8350();
     }
@@ -83,7 +83,7 @@ typedef struct GameF5800Command {
     u32 w1;
 } GameF5800Command;
 
-GameF5800Command *func_150C8600(GameF5800Command *arg0) {
+GameF5800Command *level_w1_dino_arena_draw(GameF5800Command *arg0) {
     typedef struct { s32 *entries[2]; } PointerPair;
     s32 record_offset;
     s32 command_offset;

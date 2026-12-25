@@ -382,3 +382,15 @@ __osEepPifRam = 0x800E0A30; // size:0x40
 // Named after labels in the debug ROM, docs/evidence/names/README.md.
 gSoundTunes = 0x800419A8; // size:0x4B0
 gSoundDynamicSounds = 0x80041FE0; // size:0x600
+
+// Descriptive names, docs/evidence/names/README.md.
+memory_free = 0x80004074; // type:func
+memory_set_tag = 0x800043B4; // type:func
+rom_read = 0x80004514; // type:func
+sound_play = 0x80010F88; // type:func
+sound_start = 0x80010BE8; // type:func
+sound_stop = 0x800111C8; // type:func
+sound_play_at_actor = 0x80010344; // type:func
+sound_stop_dynamic = 0x8000FD38; // type:func
+sequence_set_channel_mask = 0x80008988; // type:func
+gSoundHandles = 0x800425E0;

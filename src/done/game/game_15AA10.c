@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_preserved_helper_groups.md
  */
 
-void func_1512D560(void *arg0, s32 arg1, void *arg2) {
+void camera_push_command(void *arg0, s32 arg1, void *arg2) {
     struct108 *view = arg0;
 
     D_800DC2B0[view->viewIndex].commands[D_800DC2B0[view->viewIndex].writeIndex].type = arg1;

@@ -1128,7 +1128,7 @@ typedef struct {
 u8 func_1508907C(u8, u8, u8, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-void func_1512D560(void *, s32, void *);
+void camera_push_command(void *, s32, void *);
 
 typedef struct {
     u8 pad0[0x19C];
@@ -1204,7 +1204,7 @@ void func_150891E8(RaceEntry *arg0, void *arg1) {
                 arg0->cameraNextNode = next;
             }
         } while (current != first);
-        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 5, NULL);
+        camera_push_command(((GameB4080RailActor *)arg1)->field_318, 5, NULL);
         arg0->state = 3;
     }
     node = &D_800D2350[arg0->cameraNode];
@@ -1247,7 +1247,7 @@ void func_150891E8(RaceEntry *arg0, void *arg1) {
     packet->unk_30 = 30.0f;
     packet->unk_34 = 30.0f;
     packet->unk_2C = 0.0f;
-    func_1512D560(((GameB4080RailActor *)arg1)->field_318, 7, packet);
+    camera_push_command(((GameB4080RailActor *)arg1)->field_318, 7, packet);
     model->field_19C = 30.0f;
     model->field_1A4 = 30.0f;
     model->field_1A0 = 30.0f;
@@ -1276,8 +1276,8 @@ void func_150896EC(RaceEntry *arg0, void *arg1, s32 arg2) {
     if (arg2 != 0) {
         packet->blendDuration = 0x78;
         packet->returnYaw = 999.0f;
-        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 0xA, packet);
-        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 6, (void *)model[0x23D]);
+        camera_push_command(((GameB4080RailActor *)arg1)->field_318, 0xA, packet);
+        camera_push_command(((GameB4080RailActor *)arg1)->field_318, 6, (void *)model[0x23D]);
         arg0->cameraActive = 0;
         return;
     }
@@ -1297,7 +1297,7 @@ void func_150896EC(RaceEntry *arg0, void *arg1, s32 arg2) {
         arg0->cameraY = ((GameB4080RailActor *)arg1)->y;
         arg0->cameraZ = ((GameB4080RailActor *)arg1)->z;
         arg0->cameraPhase = 0.0f;
-        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 5, (void *)model[0x23D]);
+        camera_push_command(((GameB4080RailActor *)arg1)->field_318, 5, (void *)model[0x23D]);
         arg0->cameraActive = 1;
     }
     arg0->cameraPhase += 0.017f * D_800BE9E4;
@@ -1348,7 +1348,7 @@ void func_150896EC(RaceEntry *arg0, void *arg1, s32 arg2) {
     packet->unk_30 = 30.0f;
     packet->unk_34 = 30.0f;
     packet->unk_2C = 0.0f;
-    func_1512D560(((GameB4080RailActor *)arg1)->field_318, 7, packet);
+    camera_push_command(((GameB4080RailActor *)arg1)->field_318, 7, packet);
 }
 
 void func_15089BB0(void) {

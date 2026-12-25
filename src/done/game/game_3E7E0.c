@@ -9,7 +9,7 @@
 
 void func_150E8854(void);
 
-void func_15011330(void) {
+void level_w2_lifttunnel_init(void) {
     func_150E8854();
     D_80041FD8 = 0x10;
 }

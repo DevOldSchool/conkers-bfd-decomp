@@ -1192,7 +1192,7 @@ void func_15125924(struct108 *arg0) {
     }
 }
 
-void func_1512D560(void *, s32, void *);
+void camera_push_command(void *, s32, void *);
 
 void func_15125A6C(struct108 *arg0) {
     u8 mode;
@@ -1207,7 +1207,7 @@ void func_15125A6C(struct108 *arg0) {
     if (mode == 0x2A) {
         yaw = arg0->actor->yaw;
         if (arg0->movementMode != 0x40000) {
-            func_1512D560(arg0, 5, NULL);
+            camera_push_command(arg0, 5, NULL);
             arg0->placedViewActive = 1U;
         }
         *D_800DBFF4 = 3;
@@ -1227,11 +1227,11 @@ void func_15125A6C(struct108 *arg0) {
         D_800C3600.fovOffset = 0.0f;
         D_800C3600.unk_28 = yaw - 180.0f;
         D_800C365C[0] = 0;
-        func_1512D560(arg0, 7, &D_800C3600);
+        camera_push_command(arg0, 7, &D_800C3600);
         return;
     }
     if (arg0->placedViewActive != 0) {
-        func_1512D560(arg0, 6, NULL);
+        camera_push_command(arg0, 6, NULL);
         arg0->placedViewActive = 0U;
     }
 }

@@ -76,7 +76,7 @@ typedef struct Game3C740Descriptor {
 f32 func_150484A0(f32, f32);
 void func_15189900(void *, u8);
 
-void func_1500F40C(void) {
+void level_w1_dog_fish_init(void) {
     func_1500F378(0x1612, -0x553, -0x2DC, -0x69F);
     func_1500F378(0x1633, -0x553, -0x3C2, -0x69F);
     D_800D98D0[0] = func_1500F290(4054.0f, -1692.0f, 0.0f);

@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-/* The two ends of the line that func_150F6B00 projects the actor's position on.
+/* The two ends of the line that level_w5_bank_camera_update projects the actor's position on.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const f32 D_800A1B80[3] = { 0.0f, 98.0f, -5530.0f };
@@ -45,7 +45,7 @@ s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
 
 #define LERP(a, b, t) (((b) - (a)) * (t) + (a))
-void func_150F6B00(Game123FB0Actor *actor) {
+void level_w5_bank_camera_update(Game123FB0Actor *actor) {
     f32 vertical;
     f32 normalized[3];
     f32 offset[3];

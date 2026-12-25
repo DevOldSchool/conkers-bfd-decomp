@@ -33,7 +33,7 @@ void *func_8502B020(s32 *, s32, ...);
 s32 func_8502B8E0(void *, s32, s32, ...);
 s32 func_8502B9B4(s32, ...);
 s32 func_80003C40(s32, s32, s32, s32);
-void func_80004074(void *);
+void memory_free(void *);
 extern SequencePlayer *D_8003C900[];
 
 void func_80008180(void) {
@@ -76,7 +76,7 @@ void func_80008180(void) {
     header = (ALSeqFile *)func_80003C40(0x10, 1, 2, 0);
     func_800046E4(sequenceAddress, header, 0x10);
     sequenceSize = header->seqCount * 8 + 4;
-    func_80004074(header);
+    memory_free(header);
     D_8003CD40 = (ALSeqFile *)func_80003C40(sequenceSize, 0xFF, 2, 0);
     func_800046E4(sequenceAddress, D_8003CD40, (sequenceSize + 0xF) & ~0xF);
     alSeqFileNew(D_8003CD40, (u8 *)sequenceAddress);
@@ -237,7 +237,7 @@ struct SequencePlayer {
     SequenceChannel *channels;
 };
 
-void func_80008988(u8 arg0, s32 channels, s32 enabled) {
+void sequence_set_channel_mask(u8 arg0, s32 channels, s32 enabled) {
     s32 channel;
     s32 player;
 
@@ -294,7 +294,7 @@ void func_80008C6C(u8 arg0, u8 marker) {
                   &D_8003CD48[arg0][marker]);
 }
 
-void func_80004514(u32, void *, u32, s32);
+void rom_read(u32, void *, u32, s32);
 void func_80017B30(SequencePlayer *);
 void func_80017F80(ALCSeq *, u8 *);
 void func_80018C60(SequencePlayer *);
@@ -317,7 +317,7 @@ s32 func_80008CE8(u8 arg0, s32 sequence) {
     }
     if (sequence != D_8003CA3C[arg0]) {
         if (D_8003CA48[arg0] != 0) {
-            func_80004074((void *)D_8003CA48[arg0]);
+            memory_free((void *)D_8003CA48[arg0]);
             D_8003CA48[arg0] = 0;
         }
         address = (s32)D_8003CD40->seqArray[sequence].offset;
@@ -325,7 +325,7 @@ s32 func_80008CE8(u8 arg0, s32 sequence) {
         if (D_8003CA48[arg0] == 0) {
             return -1;
         }
-        func_80004514(address, (void *)D_8003CA48[arg0],
+        rom_read(address, (void *)D_8003CA48[arg0],
                       (D_8003C910[sequence] + 0xF) & ~0xF, 1);
         D_8003CA3C[arg0] = sequence;
     }

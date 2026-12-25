@@ -35,7 +35,7 @@ void *func_15083E90(u8);
 s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
 
-void func_150C7E00(GameF52B0Camera *arg0) {
+void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
     s32 sp34;
     s32 sp30;
     s32 sp2C;

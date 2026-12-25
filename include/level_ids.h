@@ -5,7 +5,7 @@
  * Level numbers, as held by D_800BE9F0 (the current level) and D_800BE9F4 (the
  * next one). The meaning and order come from the debug ROM, whose task lister
  * prints a label per level from the string table at debugger address
- * 0x1600B238. The level column of the retail task table (D_80087430) gives the
+ * 0x1600B238. The level column of the retail task table (gTaskTable) gives the
  * same numbers.
  * Evidence: docs/evidence/names/README.md
  */

@@ -21,7 +21,7 @@ typedef struct Game130B40Scale {
 const Game130B40Word D_800A2350 = { 226 };
 const Game130B40Scale D_800A2354 = { 1.0f };
 
-void func_15103690(s32 arg0) {
+void level_wmp_main_war_update(s32 arg0) {
     func_15103828();
 }
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);

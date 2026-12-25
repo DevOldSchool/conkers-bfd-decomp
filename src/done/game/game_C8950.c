@@ -221,7 +221,7 @@ void func_1509BA04(s32 arg0) {
             next = node->next;
             if ((*(index + D_800D2E4C) & mask) && arg0 == 0) {
                 func_1509B764(node);
-                D_800D2E70[key] = 3;
+                gTaskStates[key] = 3;
             } else if (arg0 != 0 || (original & TASK_FLAG_PURGE) ||
                        ((original & TASK_FLAG_PURGE_BETWEEN_SECTIONS) && D_800BE9F0 != node->scene)) {
                 D_8003C8E0 = 0x06000001;
@@ -229,9 +229,9 @@ void func_1509BA04(s32 arg0) {
                 D_8003C8E0 = 0;
                 func_1509B764(node);
                 if (!(*(index + D_800D2E4C) & mask)) {
-                    D_800D2E70[key] = 0;
+                    gTaskStates[key] = 0;
                 } else {
-                    D_800D2E70[key] = 3;
+                    gTaskStates[key] = 3;
                 }
             }
             i++;
@@ -273,7 +273,7 @@ void func_1509BBA0(s32 mode) {
                     D_8003C8E0 = 0x06000002;
                     func_150ADAF0(&node->key, 4);
                     D_8003C8E0 = 0;
-                    D_800D2E70[key] = 3;
+                    gTaskStates[key] = 3;
                     node->key |= TASK_FLAG_PURGE;
                     node = node->next;
                     goto loop_tail;
@@ -296,13 +296,13 @@ void func_1509BBA0(s32 mode) {
                         D_8003C8E0 = 0;
                     }
                     if (mode == 2) {
-                        D_800D2E70[key] = 1;
+                        gTaskStates[key] = 1;
                     }
                 } else {
-                    D_800D2E70[key] = 2;
+                    gTaskStates[key] = 2;
                 }
             } else {
-                D_800D2E70[key] = 3;
+                gTaskStates[key] = 3;
             }
             node = node->next;
 loop_tail:
@@ -348,8 +348,8 @@ s32 func_1509BE40(s32 count, s32 descriptor, s32 first, ...) {
 
 // descriptor and first are named parameters: the reference re-reads both with va_arg
 // and keeps first in the a2 home (sw t4,0x38(sp) at 0x1509C018, lw a1,0x38(sp) at 0x1509C0FC).
-// Returns the handler's result: the frame keeps its home at 0x2C, and callers func_150C7E00 and
-// func_150E0D90 reproduce the ROM only with an s32 return (void changes 0x150C7E84 and 0x150E0E70).
+// Returns the handler's result: the frame keeps its home at 0x2C, and callers level_w1_dino_arena_camera_update and
+// level_w2_tunnels_camera_update reproduce the ROM only with an s32 return (void changes 0x150C7E84 and 0x150E0E70).
 s32 func_1509BFB0(s32 count, s32 descriptor, s32 first, ...) {
     s32 result;
     va_list args;

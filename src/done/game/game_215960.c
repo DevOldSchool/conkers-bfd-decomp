@@ -787,7 +787,7 @@ typedef struct Game215960Progress {
 
 s8 func_151E564C(void);
 Game215960Command *func_151E89A0(Game215960Command *, s32, s32);
-void func_151EDB58(void *);
+void ui_release_model_resources(void *);
 void func_1510D694(s32);
 s32 func_1509BE40(s32, s32, s32, ...);
 void *func_1509B570(s32);
@@ -815,8 +815,8 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
     }
     if (D_800BEAC0 == 0 || D_8008FEF0 != 0) {
         if (D_80090058 != 0) {
-            func_151EDB58(D_80090058);
-            func_151EDB58(D_8009005C);
+            ui_release_model_resources(D_80090058);
+            ui_release_model_resources(D_8009005C);
             D_80090058 = 0;
         }
         D_8008FDCC = 0;
@@ -1662,7 +1662,7 @@ void func_100043B4(void *, s32);
 /* Descriptive role: ui_release_model_resources.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
  */
-void func_151EDB58(void *uiModel) {
+void ui_release_model_resources(void *uiModel) {
     s32 displayListIndex;
 
     if (uiModel != 0) {

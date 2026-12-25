@@ -962,7 +962,7 @@ void func_8000CBF0(s32 arg0, s32 arg1, s32 arg2) {
         }
     }
 }
-void func_80008988(u8, s32, s32);
+void sequence_set_channel_mask(u8, s32, s32);
 void func_80008EE0(u8, s32);
 
 void func_8000CC54(s32 arg0) {
@@ -976,9 +976,9 @@ void func_8000CC54(s32 arg0) {
                  * record->target >> 15;
         if (value != record->current) {
             if (record->current == 0) {
-                func_80008988((u8)arg0, record->tuneOffChannels ^ 0xFFFF, 1);
+                sequence_set_channel_mask((u8)arg0, record->tuneOffChannels ^ 0xFFFF, 1);
             } else if (value == 0) {
-                func_80008988((u8)arg0, record->tuneOffChannels ^ 0xFFFF, 0);
+                sequence_set_channel_mask((u8)arg0, record->tuneOffChannels ^ 0xFFFF, 0);
             }
             record->current = value;
             func_80008EE0((u8)arg0, value);

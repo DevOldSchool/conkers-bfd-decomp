@@ -682,7 +682,7 @@ s32 func_151C1180(ModelEffect *arg0) {
     }
     return 1;
 }
-void func_1000FD38(s32 (*)(void *, s32, s32 *, s32, s32, s32, s16 *), s32, s32);
+void sound_stop_dynamic(s32 (*)(void *, s32, s32 *, s32, s32, s32, s16 *), s32, s32);
 
 typedef struct { u8 pad0[0x110]; s32 unk110; } Game1ED0F0Obj88;
 typedef struct { u8 pad0[0x80]; void *unk80; void *unk84; Game1ED0F0Obj88 *unk88; void *unk8C; } Game1ED0F0Sub170;
@@ -703,7 +703,7 @@ void func_151C1570(ModelEffect *arg0) {
     if (sub->unk8C != NULL) {
         func_1516972C(sub->unk8C);
     }
-    func_1000FD38(func_151C110C, (s32)arg0, 0);
+    sound_stop_dynamic(func_151C110C, (s32)arg0, 0);
 }
 void func_151C1570(ModelEffect *arg0);
 

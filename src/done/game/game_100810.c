@@ -788,17 +788,17 @@ void func_150D4C00(void *arg0) {
     func_150D4C2C(arg0);
     func_15147928(arg0);
 }
-void func_1000FD38(void *, void *, s32);
+void sound_stop_dynamic(void *, void *, s32);
 
 void func_150D4C2C(TrailEffect *arg0) {
     Game100810Link *temp_s0;
 
     temp_s0 = arg0->data;
     if (D_8008FD8C < 5) {
-        func_1000FD38((void *)&func_150D5124, temp_s0, 0x5B3);
+        sound_stop_dynamic((void *)&func_150D5124, temp_s0, 0x5B3);
     }
-    func_1000FD38((void *)&func_150D5124, temp_s0, 0x5B4);
-    func_1000FD38((void *)&func_150D5124, temp_s0, 0x5BC);
+    sound_stop_dynamic((void *)&func_150D5124, temp_s0, 0x5B4);
+    sound_stop_dynamic((void *)&func_150D5124, temp_s0, 0x5BC);
     if (temp_s0->effects[0] != 0) {
         func_1516972C(temp_s0->effects[0]);
     }

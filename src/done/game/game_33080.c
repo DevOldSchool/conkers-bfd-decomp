@@ -8,7 +8,7 @@
 
 void func_15124B18(void *arg0);
 
-void func_15005BD0(struct108 *arg0) {
+void level_wmp_heist_camera_init(struct108 *arg0) {
     arg0->movementMode = 8;
     arg0->unk84 |= 0x300000;
     arg0->unk84 &= ~4;

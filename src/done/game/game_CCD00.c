@@ -18,7 +18,7 @@ s32 osGetCount(void);
 EventScript *func_1509B5AC(s32, s32);
 void func_150AE280(void);
 
-s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
+s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
     EventScript *node3;
     EventScript *node5;
     EventScript *node4;

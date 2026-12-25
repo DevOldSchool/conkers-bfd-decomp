@@ -6,6 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_330E0_33460.md
  */
 
-void func_15005FA0(s32 arg0) {
+void level_w3_horror_intro_camera_init(s32 arg0) {
 
 }

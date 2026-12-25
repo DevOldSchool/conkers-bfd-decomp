@@ -831,7 +831,7 @@ typedef struct {
 extern Game49D30Position D_800C358C;
 
 CameraPacket D_800C3600;
-void func_1512D560(void *, s32, void *);
+void camera_push_command(void *, s32, void *);
 void func_150228E4(s32);
 void func_150227BC(s32);
 
@@ -848,20 +848,20 @@ void func_1501EA18(s32 arg0) {
     D_800C3600.unk_24 = owner->pitch;
     D_800C3600.unk_28 = owner->yaw;
     if (D_800C3671 == 0) {
-        func_1512D560(owner, 7, &D_800C3600);
+        camera_push_command(owner, 7, &D_800C3600);
         if (D_800C3674 != 999.0f) {
             D_800C3600.returnYaw = D_800C3674;
-            func_1512D560(owner, 8, &D_800C3600);
+            camera_push_command(owner, 8, &D_800C3600);
         }
         if (D_800C3678 != 999.0f) {
             D_800C3600.returnYaw = D_800C3678;
             D_800C3600.blendDuration = D_800C367C;
-            func_1512D560(owner, 0xA, &D_800C3600);
+            camera_push_command(owner, 0xA, &D_800C3600);
         }
     }
     if (D_800C35C2 == 0 && D_800C3671 == 0) {
         if (D_800C3680 == 0) {
-            func_1512D560(owner, 6, (void *)arg0);
+            camera_push_command(owner, 6, (void *)arg0);
         } else {
             D_800C3680 = 0;
         }
@@ -1526,7 +1526,7 @@ void func_15020EC4(s32 arg0) {
                 }
                 if (!(owner->movementMode & 0x40000)) {
                     if (D_800C3671 == 0) {
-                        func_1512D560(owner, 5, (void *)arg0);
+                        camera_push_command(owner, 5, (void *)arg0);
                     }
                     func_15128CB0(owner);
                 }
@@ -1621,7 +1621,7 @@ void func_15020EC4(s32 arg0) {
                     D_800C3600.unk_30 = field40;
                 }
                 if (D_800C3671 == 0) {
-                    func_1512D560(owner, 7, &D_800C3600);
+                    camera_push_command(owner, 7, &D_800C3600);
                 }
             } else if (D_800C35F0[arg0][i].kind == 3) {
                 model = func_151149AC(D_800C35F0[arg0][i].index);

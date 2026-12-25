@@ -7,7 +7,7 @@
  */
 
 
-void func_15104520(struct108 *arg0) {
+void level_wmp_tank_camera_update(struct108 *arg0) {
     f32 temp_fv0;
     struct127 *temp_a1;
 

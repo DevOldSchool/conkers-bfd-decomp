@@ -10,7 +10,7 @@ s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
 void func_15124B18(void *);
 
-void func_150F43F0(struct108 *arg0) {
+void level_w3_horror_intro_camera_update(struct108 *arg0) {
     if (arg0->unk23E == 0x3B) {
         func_1509BFB0(0, 0x405C, 1);
         if (arg0->movementMode != 0x100 && arg0->zoneCommandApplied == 0) {

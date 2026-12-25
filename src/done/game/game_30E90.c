@@ -45,7 +45,7 @@ s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 s32 func_1502B7F0(s32 *, s32, ...);
 s32 func_1510CE60(s8 *, s32, s32, s32, s16 **);
 void func_15004AAC(PlacedObject *, s32);
-s32 func_15004BF0(s32);
+s32 placed_object_choose_id(s32);
 void func_15004CE0(s8 *, s32);
 
 
@@ -192,7 +192,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
                 if (id != 0) {
                     object->objectId = id;
                 } else {
-                    object->objectId = func_15004BF0(1);
+                    object->objectId = placed_object_choose_id(1);
                 }
             }
             if (type == 0x71) {
@@ -256,7 +256,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
             if (id != 0) {
                 object->objectId = id;
             } else {
-                object->objectId = func_15004BF0(1);
+                object->objectId = placed_object_choose_id(1);
             }
         }
         func_15004AAC(object, (s32)&list[index]);
@@ -303,7 +303,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
     }
     for (index = D_800DBF00; index < D_800DBEF0; index++) {
         if (D_800DBEF4[index].objectId == 0) {
-            D_800DBEF4[index].objectId = func_15004BF0(0);
+            D_800DBEF4[index].objectId = placed_object_choose_id(0);
         }
     }
 }
@@ -318,7 +318,7 @@ void func_15004574(void) {
 void func_150045BC(void) {
 }
 void func_10023A10(void *, void *, s32);
-void func_15004A4C(void);
+void placed_object_reset_vertex_cache_slots(void);
 void func_150A44F0(s32, void *, s32);
 void func_150A7790(void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -341,7 +341,7 @@ void func_150045C4(s32 arg0) {
     f32 x, y, z;
     s32 other;
 
-    func_15004A4C();
+    placed_object_reset_vertex_cache_slots();
     func_150A7BC0(D_800DBF08);
     func_150A7BC0(D_800DBF48);
     for (index = 0; index < D_800DBEF0; index++) {
@@ -429,7 +429,7 @@ void func_150049A4(s8 *arg0, s32 arg1, s32 arg2) {
  * Clear per-object cache-pointer/countdown slots without freeing payloads.
  * See docs/evidence/assets/naming/placed_object_helper_semantics.md.
  */
-void func_15004A4C(void) {
+void placed_object_reset_vertex_cache_slots(void) {
     s32 objectIndex;
 
     for (objectIndex = 0; objectIndex < D_800DBEF0; objectIndex++) {
@@ -474,7 +474,7 @@ void func_15004AAC(PlacedObject *arg0, s32 arg1) {
  * mode; uniqueness is not guaranteed. arg0 is reused as start/fallback.
  * See docs/evidence/assets/naming/placed_object_helper_semantics.md.
  */
-s32 func_15004BF0(s32 arg0) {
+s32 placed_object_choose_id(s32 arg0) {
     s32 objectIndex;
     s32 candidateObjectId;
 

@@ -8,7 +8,7 @@
  */
 
 /*
- * The seven model groups that func_15084D00 scans and their sizes: this object's
+ * The seven model groups that actor_get_animation_model_representative scans and their sizes: this object's
  * whole .rodata, 0x8009D920-0x8009D95B plus end-of-object padding to 0x8009D960.
  * Evidence: docs/evidence/boundaries/game/game_object_seams.md
  */
@@ -32,7 +32,7 @@ const u8 *D_80087240[7] = {
  * this bank-02 animation-resource model index separately at actor +6.
  * See docs/evidence/assets/naming/actor_animation_model_group_semantics.md.
  */
-s32 func_15084D00(struct127 *arg0) {
+s32 actor_get_animation_model_representative(struct127 *arg0) {
     s32 i;
     s32 j;
     s32 value;

@@ -12,7 +12,7 @@ typedef struct Game10ECB0State {
 
 s32 func_1509BE40(s32, s32, s32, ...);
 
-void func_150E1800(Game10ECB0State *arg0) {
+void level_w2_machinegunnest_camera_update(Game10ECB0State *arg0) {
     if (func_1509BE40(1, 0x403E, 6, 0x2000) != 0) {
         arg0->flags |= 0x20;
     } else {

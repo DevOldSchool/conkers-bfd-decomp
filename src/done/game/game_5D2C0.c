@@ -879,7 +879,7 @@ typedef struct {
     u8 id;
 } GameCoreMessage;
 
-void func_1000FD38(void *, void *, s32);
+void sound_stop_dynamic(void *, void *, s32);
 s32 func_15033BDC();
 void func_15100180(void *);
 void func_151027E8(void *);
@@ -910,7 +910,7 @@ void func_15031C14(ActorAttachment *arg0) {
         case 0x37:
         case 0x4B:
         case 0x4C:
-            func_1000FD38((void *)&func_15033BDC, arg0, (s32)object);
+            sound_stop_dynamic((void *)&func_15033BDC, arg0, (s32)object);
             if (arg0->type == 0x37) {
                 func_15100180(object);
             }
@@ -2519,7 +2519,7 @@ s32 func_15033838(ActorAttachment *arg0, struct127 *arg1) {
     return 0;
 }
 s32 func_150334B8(ActorAttachment *, struct127 *);
-void func_1000FD38(void *, void *, s32);
+void sound_stop_dynamic(void *, void *, s32);
 s32 func_15033BDC();
 
 s32 func_150339C8(ActorAttachment *arg0, struct127 *arg1) {
@@ -2527,7 +2527,7 @@ s32 func_150339C8(ActorAttachment *arg0, struct127 *arg1) {
     if (D_800C35EA[0] != 1) {
         if (D_800BEA0C != 0) {
             if (arg0->unk_3C != 0) {
-                func_1000FD38((void *)&func_15033BDC, arg0, (s32)arg1);
+                sound_stop_dynamic((void *)&func_15033BDC, arg0, (s32)arg1);
             }
             arg0->unk_3C = 0;
         } else if (arg0->unk_3C == 0) {

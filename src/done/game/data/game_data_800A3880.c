@@ -9,11 +9,11 @@
  * is not part of game_15F680's object as that unit stands.
  * Candidates: an object of its own between those two in link order, or a
  * second object holding game_15F680's later functions, which the table opens.
- * Read by: game_15F680 (func_151336A8).
+ * Read by: game_15F680 (model_resource_load_by_lookup_selector).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Bank 09 asset index of each model resource number. func_151336A8 passes the
+/* Bank 09 asset index of each model resource number. model_resource_load_by_lookup_selector passes the
  * entry to func_1502B6BC without a bounds check; the count is the extent. */
 const s32 D_800A3880[233] = {
     190, 191, 192, 193, 194, 195, 196, 198, 197, 417, 418, 419,

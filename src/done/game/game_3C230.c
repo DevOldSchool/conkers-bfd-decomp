@@ -10,7 +10,7 @@
 void func_15177410(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);
 void func_150124A0(void);
 
-void func_1500ED80(void) {
+void level_w1_barn_arena_init(void) {
     func_15177410(1, 0xD8, -0xDAC, 0, 0x4BB, 0.0f, 0x3A98, 30.0f,
                   0x4D, 0xF, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F);
     func_150124A0();

@@ -263,7 +263,7 @@ const u16 D_8009E830[] = { TASK_INTRODUCTION, 0xFFFF };
  * 0xCC assets func_1509CA98 searches. Names identify tasks and scenes; an
  * asset without a name has NULL.
  */
-ResourceDescriptor D_80087430[204] = {
+ResourceDescriptor gTaskTable[204] = {
     { "Training - Scarecrow", 0xA0000002, LEVEL_W1_TRAINING, 0xD000, D_8009E474, D_8009E470 },
     { NULL, 0x60000000, LEVEL_W1_TRAINING, 0xD000, D_8009E480, D_8009E470 },
     { NULL, 0x60000000, LEVEL_W1_TRAINING, 0xD000, D_8009E484, D_8009E470 },
@@ -472,22 +472,22 @@ ResourceDescriptor D_80087430[204] = {
 
 /* Resource descriptor name accessor; unnamed records return NULL. */
 const char *func_1509CA10(s32 descriptor_index) {
-    return D_80087430[descriptor_index].name;
+    return gTaskTable[descriptor_index].name;
 }
 u16 func_1509CA30(s32 arg0) {
-    return D_80087430[arg0].field_8;
+    return gTaskTable[arg0].field_8;
 }
 s32 func_1509CA50(s32 arg0) {
-    return D_80087430[arg0].field_A & 0xFFF;
+    return gTaskTable[arg0].field_A & 0xFFF;
 }
 s32 func_1509CA78(s32 arg0) {
-    return D_80087430[arg0].packed_id;
+    return gTaskTable[arg0].packed_id;
 }
 s32 func_1509CA98(s32 arg0) {
     s32 i = 0;
 
     for (; i < 204; i++) {
-        if ((D_80087430[i].name != 0) && (arg0 == ((D_80087430[i].packed_id & 0x1FFFFFFF) + 1))) {
+        if ((gTaskTable[i].name != 0) && (arg0 == ((gTaskTable[i].packed_id & 0x1FFFFFFF) + 1))) {
             return i;
         }
     }
@@ -500,7 +500,7 @@ s32 func_1509CB68(void) {
 
     count = 0;
     for (i = 0; i < 204; i++) {
-        if (D_80087430[i].name != 0) {
+        if (gTaskTable[i].name != 0) {
             count++;
         }
     }
@@ -508,7 +508,7 @@ s32 func_1509CB68(void) {
 }
 
 s32 func_1509CBD4(s32 arg0) {
-    const u16 *deps = D_80087430[arg0].dependencies;
+    const u16 *deps = gTaskTable[arg0].dependencies;
     s32 i;
     s32 r;
 
@@ -528,7 +528,7 @@ void func_1509CC94(void) {
 }
 
 void func_1509CCB4(s32 arg0) {
-    func_1509CE64((s32)D_80087430[arg0].dependencies, func_1509CCB4);
+    func_1509CE64((s32)gTaskTable[arg0].dependencies, func_1509CCB4);
 }
 
 s32 func_1509CCF4(s32 arg0) {
@@ -539,10 +539,10 @@ s32 func_1509CCF4(s32 arg0) {
     u16 var_v1;
     u8 *temp_v0;
 
-    var_s0 = D_80087430[arg0].related_dependencies;
+    var_s0 = gTaskTable[arg0].related_dependencies;
     var_s1 = 0;
     var_v1 = *var_s0;
-    var_s4 = D_800D2E70;
+    var_s4 = gTaskStates;
     var_s3 = 3;
     if (var_v1 != 0xFFFF) {
         do {
@@ -568,7 +568,7 @@ void func_1509CDDC(s32 arg0) {
     do {
         count = 0;
         for (i = 0; i < 0xCC; i++) {
-            if (D_800D2E70[i] == 3) {
+            if (gTaskStates[i] == 3) {
                 count += func_1509CCF4(i);
             }
         }
@@ -579,7 +579,7 @@ void func_1509CE64(s32 arg0, void (*arg1)(s32)) {
 
     for (; *deps != 0xFFFF; deps++) {
         arg1(*deps);
-        D_800D2E70[*deps] = 3;
+        gTaskStates[*deps] = 3;
         D_800D2E4C[*deps >> 3] |= 1 << (*deps & 7);
     }
 }

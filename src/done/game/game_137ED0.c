@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-void func_1510AA20(s32 arg0) {
+void level_frontend_update(s32 arg0) {
     func_15179008(0);
 }
 /* Call context: func_15114D24: unique active declaration in the allowed source */

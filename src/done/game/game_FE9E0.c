@@ -45,7 +45,7 @@ typedef struct GameFE9E0Actor {
     s32 unk_5F0;
 } GameFE9E0Actor;
 
-void func_150D1530(GameFE9E0Actor *actor) {
+void level_volcano_race_camera_update(GameFE9E0Actor *actor) {
     f32 fraction;
 
     if (actor->state != 0x40) {

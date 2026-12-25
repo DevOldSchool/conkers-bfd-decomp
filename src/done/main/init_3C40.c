@@ -187,7 +187,7 @@ s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     osSetIntMask(interruptMask);
     return (s32)(allocated + 1);
 }
-void func_80004074(void *arg0) {
+void memory_free(void *arg0) {
     AllocatorFreeBlock *block;
     AllocatorFreeBlock *neighbor;
     AllocatorFreeBlock *cursor;
@@ -273,7 +273,7 @@ void func_80004074(void *arg0) {
         osSetIntMask(mask);
     }
 }
-void func_80004074(void *);
+void memory_free(void *);
 s32 osSetIntMask(s32);
 void func_85042D50(void);
 
@@ -288,7 +288,7 @@ void func_80004250(void) {
         do {
             tag = block->taggedSize >> 24;
             if (tag == 2) {
-                func_80004074(block + 1);
+                memory_free(block + 1);
             } else if ((tag == 3) || (tag == 4)) {
                 block->taggedSize = ((tag - 1) << 24) |
                     (block->taggedSize & 0xFFFFFF);
@@ -310,7 +310,7 @@ void func_80004308(void) {
         do {
             tag = block->taggedSize >> 24;
             if ((tag == 1) || (tag == 2) || (tag == 3) || (tag == 4)) {
-                func_80004074(block + 1);
+                memory_free(block + 1);
             }
             block = block->next;
         } while (block != 0);
@@ -319,7 +319,7 @@ void func_80004308(void) {
 }
 s32 osSetIntMask(s32);
 
-void func_800043B4(void *arg0, s32 arg1) {
+void memory_set_tag(void *arg0, s32 arg1) {
     s32 mask;
     AllocatorBlock *block;
 

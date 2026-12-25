@@ -4359,7 +4359,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_15005AB0",
+          "symbol": "level_w1_cog_land_camera_init",
           "vram": "0x15005AB0"
         }
       },
@@ -4377,7 +4377,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15005AF0",
+          "symbol": "level_the_windmill_camera_init",
           "vram": "0x15005AF0"
         }
       },
@@ -4395,7 +4395,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15005B00",
+          "symbol": "level_w1_dog_fish_camera_init",
           "vram": "0x15005B00"
         }
       },
@@ -4413,7 +4413,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_15005B10",
+          "symbol": "level_w2_tank_factory_camera_init",
           "vram": "0x15005B10"
         }
       },
@@ -4431,7 +4431,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15005B50",
+          "symbol": "level_w1_barn_outside_camera_init",
           "vram": "0x15005B50"
         }
       },
@@ -4449,7 +4449,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15005B60",
+          "symbol": "level_w1_dino_arena_camera_init",
           "vram": "0x15005B60"
         }
       },
@@ -4467,7 +4467,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_15005B70",
+          "symbol": "level_w1_barn_inside_camera_init",
           "vram": "0x15005B70"
         }
       },
@@ -4485,7 +4485,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_15005BD0",
+          "symbol": "level_wmp_heist_camera_init",
           "vram": "0x15005BD0"
         }
       },
@@ -4503,7 +4503,7 @@
           },
           "size_bytes": 80,
           "state": "matched",
-          "symbol": "func_15005C30",
+          "symbol": "level_w2_tunnels_camera_init",
           "vram": "0x15005C30"
         }
       },
@@ -4521,7 +4521,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_15005C80",
+          "symbol": "level_wmp_tank_camera_init",
           "vram": "0x15005C80"
         }
       },
@@ -4539,7 +4539,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15005CF0",
+          "symbol": "level_w2_canyon_camera_init",
           "vram": "0x15005CF0"
         }
       },
@@ -4557,7 +4557,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_15005D00",
+          "symbol": "level_wmp_war_camera_init",
           "vram": "0x15005D00"
         }
       },
@@ -4575,7 +4575,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_15005D60",
+          "symbol": "level_w1_poo_cabin_camera_init",
           "vram": "0x15005D60"
         }
       },
@@ -4593,7 +4593,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15005DA0",
+          "symbol": "level_w2_warboss_camera_init",
           "vram": "0x15005DA0"
         }
       },
@@ -4611,7 +4611,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_15005DB0",
+          "symbol": "level_wmp_arena_camera_init",
           "vram": "0x15005DB0"
         }
       },
@@ -4629,7 +4629,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_15005E30",
+          "symbol": "level_volcano_race_camera_init",
           "vram": "0x15005E30"
         }
       },
@@ -4647,7 +4647,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_15005E70",
+          "symbol": "level_w1_training_camera_init",
           "vram": "0x15005E70"
         }
       },
@@ -4719,7 +4719,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_15005F60",
+          "symbol": "level_w1_u_bend_camera_init",
           "vram": "0x15005F60"
         }
       },
@@ -4737,7 +4737,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15005FA0",
+          "symbol": "level_w3_horror_intro_camera_init",
           "vram": "0x15005FA0"
         }
       },
@@ -4755,7 +4755,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_15005FB0",
+          "symbol": "level_wmp_raptor_camera_init",
           "vram": "0x15005FB0"
         }
       },
@@ -4773,7 +4773,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_15010240",
+          "symbol": "level_w1_volcano_race_init",
           "vram": "0x15010240"
         }
       },
@@ -4791,7 +4791,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_150102C0",
+          "symbol": "level_w1_rock_solid_init",
           "vram": "0x150102C0"
         }
       },
@@ -4809,7 +4809,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_15010680",
+          "symbol": "level_w2_outside_molehole_init",
           "vram": "0x15010680"
         }
       },
@@ -4845,7 +4845,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_150106B0",
+          "symbol": "level_w2_tank_factory_init",
           "vram": "0x150106B0"
         }
       },
@@ -4881,7 +4881,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_150110F0",
+          "symbol": "level_w3_haunted_outhouse_init",
           "vram": "0x150110F0"
         }
       },
@@ -4899,7 +4899,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_15011330",
+          "symbol": "level_w2_lifttunnel_init",
           "vram": "0x15011330"
         }
       },
@@ -4917,7 +4917,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_15011360",
+          "symbol": "level_w5_bank_entrance_init",
           "vram": "0x15011360"
         }
       },
@@ -4935,7 +4935,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_15011C40",
+          "symbol": "level_wmp_heist_init",
           "vram": "0x15011C40"
         }
       },
@@ -5253,7 +5253,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_150DE310",
+          "symbol": "level_w2_canyon_camera_update",
           "vram": "0x150DE310"
         }
       },
@@ -5289,7 +5289,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_150FCA00",
+          "symbol": "level_wmp_arena_camera_update",
           "vram": "0x150FCA00"
         }
       },
@@ -5307,7 +5307,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15100330",
+          "symbol": "level_wmp_heist_camera_update",
           "vram": "0x15100330"
         }
       },
@@ -5457,7 +5457,7 @@
           },
           "size_bytes": 80,
           "state": "matched",
-          "symbol": "func_150CEF10",
+          "symbol": "level_w1_inside_safe_camera_update",
           "vram": "0x150CEF10"
         }
       },
@@ -5493,7 +5493,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_150E1800",
+          "symbol": "level_w2_machinegunnest_camera_update",
           "vram": "0x150E1800"
         }
       },
@@ -5529,7 +5529,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_150EC4B0",
+          "symbol": "level_w2_tanktunnel_camera_update",
           "vram": "0x150EC4B0"
         }
       },
@@ -5565,7 +5565,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_1500F210",
+          "symbol": "level_w1_bronto_throat_init",
           "vram": "0x1500F210"
         }
       },
@@ -5895,7 +5895,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_15011CA0",
+          "symbol": "level_wmp_beach_init",
           "vram": "0x15011CA0"
         }
       },
@@ -5913,7 +5913,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_15011CC0",
+          "symbol": "level_wmp_volcano_race_init",
           "vram": "0x15011CC0"
         }
       },
@@ -6039,7 +6039,7 @@
           },
           "size_bytes": 200,
           "state": "matched",
-          "symbol": "func_150F51E8",
+          "symbol": "level_w3_horror_intro_update",
           "vram": "0x150F51E8"
         }
       },
@@ -6075,7 +6075,7 @@
           },
           "size_bytes": 172,
           "state": "matched",
-          "symbol": "func_15011B94",
+          "symbol": "level_frontend_init",
           "vram": "0x15011B94"
         }
       },
@@ -6129,7 +6129,7 @@
           },
           "size_bytes": 304,
           "state": "matched",
-          "symbol": "func_15006010",
+          "symbol": "level_w1_inside_safe_camera_init",
           "vram": "0x15006010"
         }
       },
@@ -6147,7 +6147,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_15006140",
+          "symbol": "level_w1_dog_fish_nursery_part1_camera_init",
           "vram": "0x15006140"
         }
       },
@@ -6309,7 +6309,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_15011D40",
+          "symbol": "level_wmp_main_war_init",
           "vram": "0x15011D40"
         }
       },
@@ -6399,7 +6399,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_150104F0",
+          "symbol": "level_w2_harbour_init",
           "vram": "0x150104F0"
         }
       },
@@ -6435,7 +6435,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_15010600",
+          "symbol": "level_w2_boilerroom_init",
           "vram": "0x15010600"
         }
       },
@@ -6453,7 +6453,7 @@
           },
           "size_bytes": 152,
           "state": "matched",
-          "symbol": "func_1500ED80",
+          "symbol": "level_w1_barn_arena_init",
           "vram": "0x1500ED80"
         }
       },
@@ -6669,7 +6669,7 @@
           },
           "size_bytes": 304,
           "state": "matched",
-          "symbol": "func_15010110",
+          "symbol": "level_w1_poo_cabin_init",
           "vram": "0x15010110"
         }
       },
@@ -6687,7 +6687,7 @@
           },
           "size_bytes": 304,
           "state": "matched",
-          "symbol": "func_150C4BF0",
+          "symbol": "level_w1_dog_fish_camera_update",
           "vram": "0x150C4BF0"
         }
       },
@@ -6705,7 +6705,7 @@
           },
           "size_bytes": 320,
           "state": "matched",
-          "symbol": "func_15010FB0",
+          "symbol": "level_w3_haunted_house_init",
           "vram": "0x15010FB0"
         }
       },
@@ -6855,7 +6855,7 @@
           },
           "size_bytes": 448,
           "state": "matched",
-          "symbol": "func_15011170",
+          "symbol": "level_w3_horror_intro_init",
           "vram": "0x15011170"
         }
       },
@@ -6927,7 +6927,7 @@
           },
           "size_bytes": 688,
           "state": "matched",
-          "symbol": "func_150F6B00",
+          "symbol": "level_w5_bank_camera_update",
           "vram": "0x150F6B00"
         }
       },
@@ -6945,7 +6945,7 @@
           },
           "size_bytes": 752,
           "state": "matched",
-          "symbol": "func_1500EF20",
+          "symbol": "level_w1_bronto_cavern_init",
           "vram": "0x1500EF20"
         }
       },
@@ -6963,7 +6963,7 @@
           },
           "size_bytes": 272,
           "state": "matched",
-          "symbol": "func_150102D0",
+          "symbol": "level_w1_poo_boss_init",
           "vram": "0x150102D0"
         }
       },
@@ -6981,7 +6981,7 @@
           },
           "size_bytes": 272,
           "state": "matched",
-          "symbol": "func_150103E0",
+          "symbol": "level_w1_u_bend_init",
           "vram": "0x150103E0"
         }
       },
@@ -7053,7 +7053,7 @@
           },
           "size_bytes": 444,
           "state": "matched",
-          "symbol": "func_1500EBC4",
+          "symbol": "level_w1_barn_outside_init",
           "vram": "0x1500EBC4"
         }
       },
@@ -7071,7 +7071,7 @@
           },
           "size_bytes": 256,
           "state": "matched",
-          "symbol": "func_15010780",
+          "symbol": "level_w2_warboss_init",
           "vram": "0x15010780"
         }
       },
@@ -7089,7 +7089,7 @@
           },
           "size_bytes": 336,
           "state": "matched",
-          "symbol": "func_15010880",
+          "symbol": "level_w2_canyon_init",
           "vram": "0x15010880"
         }
       },
@@ -7107,7 +7107,7 @@
           },
           "size_bytes": 144,
           "state": "matched",
-          "symbol": "func_150109D0",
+          "symbol": "level_w2_machinegunnest_init",
           "vram": "0x150109D0"
         }
       },
@@ -7509,7 +7509,7 @@
           },
           "size_bytes": 892,
           "state": "matched",
-          "symbol": "func_150113E0",
+          "symbol": "level_w5_throne_room_init",
           "vram": "0x150113E0"
         }
       },
@@ -16455,7 +16455,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_1500E890",
+          "symbol": "level_w1_training_init",
           "vram": "0x1500E890"
         }
       },
@@ -16473,7 +16473,7 @@
           },
           "size_bytes": 480,
           "state": "matched",
-          "symbol": "func_1500E8C0",
+          "symbol": "level_the_windmill_init",
           "vram": "0x1500E8C0"
         }
       },
@@ -16491,7 +16491,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_1500EAA0",
+          "symbol": "level_w1_bee_cavern_init",
           "vram": "0x1500EAA0"
         }
       },
@@ -16509,7 +16509,7 @@
           },
           "size_bytes": 1360,
           "state": "matched",
-          "symbol": "func_15010A60",
+          "symbol": "level_w2_lab_init",
           "vram": "0x15010A60"
         }
       },
@@ -17463,7 +17463,7 @@
           },
           "size_bytes": 636,
           "state": "matched",
-          "symbol": "func_1502AC88",
+          "symbol": "asset_read_table_entry",
           "vram": "0x1502AC88"
         }
       },
@@ -29739,7 +29739,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_15004A4C",
+          "symbol": "placed_object_reset_vertex_cache_slots",
           "vram": "0x15004A4C"
         }
       },
@@ -29775,7 +29775,7 @@
           },
           "size_bytes": 240,
           "state": "matched",
-          "symbol": "func_15004BF0",
+          "symbol": "placed_object_choose_id",
           "vram": "0x15004BF0"
         }
       },
@@ -31845,7 +31845,7 @@
           },
           "size_bytes": 480,
           "state": "matched",
-          "symbol": "func_150AE5B0",
+          "symbol": "level_the_windmill_camera_update",
           "vram": "0x150AE5B0"
         }
       },
@@ -35499,7 +35499,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_1514DCAC",
+          "symbol": "actor_request_attachment_actions_35_and_68",
           "vram": "0x1514DCAC"
         }
       },
@@ -38145,7 +38145,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_1503D438",
+          "symbol": "asset_relocate_untagged_offset",
           "vram": "0x1503D438"
         }
       },
@@ -38181,7 +38181,7 @@
           },
           "size_bytes": 140,
           "state": "matched",
-          "symbol": "func_1503D484",
+          "symbol": "animation_routes_relocate_event_offsets",
           "vram": "0x1503D484"
         }
       },
@@ -38343,7 +38343,7 @@
           },
           "size_bytes": 224,
           "state": "matched",
-          "symbol": "func_1503DC3C",
+          "symbol": "model_load_descriptor_flat_textures",
           "vram": "0x1503DC3C"
         }
       },
@@ -43005,7 +43005,7 @@
           },
           "size_bytes": 272,
           "state": "matched",
-          "symbol": "func_150839B8",
+          "symbol": "actor_apply_character_defaults",
           "vram": "0x150839B8"
         }
       },
@@ -43185,7 +43185,7 @@
           },
           "size_bytes": 208,
           "state": "matched",
-          "symbol": "func_15084488",
+          "symbol": "actor_load_representation_resources",
           "vram": "0x15084488"
         }
       },
@@ -43509,7 +43509,7 @@
           },
           "size_bytes": 164,
           "state": "matched",
-          "symbol": "func_1512D560",
+          "symbol": "camera_push_command",
           "vram": "0x1512D560"
         }
       },
@@ -44679,7 +44679,7 @@
           },
           "size_bytes": 208,
           "state": "matched",
-          "symbol": "func_150B6BC0",
+          "symbol": "level_w1_barn_update",
           "vram": "0x150B6BC0"
         }
       },
@@ -45363,7 +45363,7 @@
           },
           "size_bytes": 132,
           "state": "matched",
-          "symbol": "func_151EDB58",
+          "symbol": "ui_release_model_resources",
           "vram": "0x151EDB58"
         }
       },
@@ -52275,7 +52275,7 @@
           },
           "size_bytes": 184,
           "state": "matched",
-          "symbol": "func_151336A8",
+          "symbol": "model_resource_load_by_lookup_selector",
           "vram": "0x151336A8"
         }
       },
@@ -56847,7 +56847,7 @@
           },
           "size_bytes": 756,
           "state": "matched",
-          "symbol": "func_150F26A0",
+          "symbol": "level_w3_haunted_house_camera_update",
           "vram": "0x150F26A0"
         }
       },
@@ -63525,7 +63525,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_150C84F4",
+          "symbol": "level_w1_dino_arena_update",
           "vram": "0x150C84F4"
         }
       },
@@ -63561,7 +63561,7 @@
           },
           "size_bytes": 304,
           "state": "matched",
-          "symbol": "func_150C8600",
+          "symbol": "level_w1_dino_arena_draw",
           "vram": "0x150C8600"
         }
       },
@@ -63669,7 +63669,7 @@
           },
           "size_bytes": 1476,
           "state": "matched",
-          "symbol": "func_1500F40C",
+          "symbol": "level_w1_dog_fish_init",
           "vram": "0x1500F40C"
         }
       },
@@ -63705,7 +63705,7 @@
           },
           "size_bytes": 972,
           "state": "matched",
-          "symbol": "func_1500FA64",
+          "symbol": "level_w1_cog_land_init",
           "vram": "0x1500FA64"
         }
       },
@@ -63759,7 +63759,7 @@
           },
           "size_bytes": 324,
           "state": "matched",
-          "symbol": "func_1500FFCC",
+          "symbol": "level_w1_dino_arena_init",
           "vram": "0x1500FFCC"
         }
       },
@@ -65811,7 +65811,7 @@
           },
           "size_bytes": 1468,
           "state": "matched",
-          "symbol": "func_1509F850",
+          "symbol": "task_command",
           "vram": "0x1509F850"
         }
       },
@@ -66603,7 +66603,7 @@
           },
           "size_bytes": 688,
           "state": "matched",
-          "symbol": "func_150DF920",
+          "symbol": "level_w2_harbour_update",
           "vram": "0x150DF920"
         }
       },
@@ -68385,7 +68385,7 @@
           },
           "size_bytes": 724,
           "state": "matched",
-          "symbol": "func_150C79BC",
+          "symbol": "level_w1_cog_land_update",
           "vram": "0x150C79BC"
         }
       },
@@ -68709,7 +68709,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_150D1BD0",
+          "symbol": "level_w1_rock_solid_camera_update",
           "vram": "0x150D1BD0"
         }
       },
@@ -68943,7 +68943,7 @@
           },
           "size_bytes": 1376,
           "state": "matched",
-          "symbol": "func_150ECC70",
+          "symbol": "level_w2_warboss_camera_update",
           "vram": "0x150ECC70"
         }
       },
@@ -68961,7 +68961,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_150F52B0",
+          "symbol": "level_w5_bank_entrance_camera_update",
           "vram": "0x150F52B0"
         }
       },
@@ -68979,7 +68979,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_150F5310",
+          "symbol": "level_w5_bank_entrance_update",
           "vram": "0x150F5310"
         }
       },
@@ -69771,7 +69771,7 @@
           },
           "size_bytes": 192,
           "state": "matched",
-          "symbol": "func_150B1E20",
+          "symbol": "level_w1_windmill_exploded_camera_update",
           "vram": "0x150B1E20"
         }
       },
@@ -69825,7 +69825,7 @@
           },
           "size_bytes": 320,
           "state": "matched",
-          "symbol": "func_150B2340",
+          "symbol": "level_w1_barn_arena_camera_update",
           "vram": "0x150B2340"
         }
       },
@@ -69879,7 +69879,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_150D82B0",
+          "symbol": "level_w2_boilerroom_update",
           "vram": "0x150D82B0"
         }
       },
@@ -70095,7 +70095,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_1510AA20",
+          "symbol": "level_frontend_update",
           "vram": "0x1510AA20"
         }
       },
@@ -70887,7 +70887,7 @@
           },
           "size_bytes": 556,
           "state": "matched",
-          "symbol": "func_150F2A60",
+          "symbol": "level_w3_haunted_house_update",
           "vram": "0x150F2A60"
         }
       },
@@ -71049,7 +71049,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_150F568C",
+          "symbol": "level_w5_throne_room_update",
           "vram": "0x150F568C"
         }
       },
@@ -72279,7 +72279,7 @@
           },
           "size_bytes": 992,
           "state": "matched",
-          "symbol": "func_150B67E0",
+          "symbol": "level_w1_barn_inside_camera_update",
           "vram": "0x150B67E0"
         }
       },
@@ -72315,7 +72315,7 @@
           },
           "size_bytes": 1360,
           "state": "matched",
-          "symbol": "func_150C7E00",
+          "symbol": "level_w1_dino_arena_camera_update",
           "vram": "0x150C7E00"
         }
       },
@@ -72351,7 +72351,7 @@
           },
           "size_bytes": 1488,
           "state": "matched",
-          "symbol": "func_150D08C0",
+          "symbol": "level_w1_u_bend_camera_update",
           "vram": "0x150D08C0"
         }
       },
@@ -72369,7 +72369,7 @@
           },
           "size_bytes": 736,
           "state": "matched",
-          "symbol": "func_150D1530",
+          "symbol": "level_volcano_race_camera_update",
           "vram": "0x150D1530"
         }
       },
@@ -72405,7 +72405,7 @@
           },
           "size_bytes": 720,
           "state": "matched",
-          "symbol": "func_150E0D90",
+          "symbol": "level_w2_tunnels_camera_update",
           "vram": "0x150E0D90"
         }
       },
@@ -72477,7 +72477,7 @@
           },
           "size_bytes": 352,
           "state": "matched",
-          "symbol": "func_150BE850",
+          "symbol": "level_w1_bull_paddock_camera_update",
           "vram": "0x150BE850"
         }
       },
@@ -72513,7 +72513,7 @@
           },
           "size_bytes": 256,
           "state": "matched",
-          "symbol": "func_150C7770",
+          "symbol": "level_w1_cog_land_camera_update",
           "vram": "0x150C7770"
         }
       },
@@ -72549,7 +72549,7 @@
           },
           "size_bytes": 400,
           "state": "matched",
-          "symbol": "func_150D0730",
+          "symbol": "level_w1_training_update",
           "vram": "0x150D0730"
         }
       },
@@ -72603,7 +72603,7 @@
           },
           "size_bytes": 592,
           "state": "matched",
-          "symbol": "func_150E1860",
+          "symbol": "level_w2_outside_molehole_camera_update",
           "vram": "0x150E1860"
         }
       },
@@ -72621,7 +72621,7 @@
           },
           "size_bytes": 624,
           "state": "matched",
-          "symbol": "func_150EB1C0",
+          "symbol": "level_w2_tank_factory_camera_update",
           "vram": "0x150EB1C0"
         }
       },
@@ -72639,7 +72639,7 @@
           },
           "size_bytes": 320,
           "state": "matched",
-          "symbol": "func_150F20F0",
+          "symbol": "level_w2_warboss_update",
           "vram": "0x150F20F0"
         }
       },
@@ -72657,7 +72657,7 @@
           },
           "size_bytes": 384,
           "state": "matched",
-          "symbol": "func_150F43F0",
+          "symbol": "level_w3_horror_intro_camera_update",
           "vram": "0x150F43F0"
         }
       },
@@ -72693,7 +72693,7 @@
           },
           "size_bytes": 608,
           "state": "matched",
-          "symbol": "func_15103430",
+          "symbol": "level_wmp_war_camera_update",
           "vram": "0x15103430"
         }
       },
@@ -72711,7 +72711,7 @@
           },
           "size_bytes": 320,
           "state": "matched",
-          "symbol": "func_15107FE0",
+          "symbol": "level_wmp_raptor_camera_update",
           "vram": "0x15107FE0"
         }
       },
@@ -72837,7 +72837,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_1500EB20",
+          "symbol": "level_w1_barn_inside_init",
           "vram": "0x1500EB20"
         }
       },
@@ -72873,7 +72873,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_150BB700",
+          "symbol": "level_w1_barn_outside_camera_update",
           "vram": "0x150BB700"
         }
       },
@@ -72891,7 +72891,7 @@
           },
           "size_bytes": 192,
           "state": "matched",
-          "symbol": "func_150BEEB0",
+          "symbol": "level_w1_bronto_cavern_camera_update",
           "vram": "0x150BEEB0"
         }
       },
@@ -72909,7 +72909,7 @@
           },
           "size_bytes": 144,
           "state": "matched",
-          "symbol": "func_150C7350",
+          "symbol": "level_w1_dog_fish_nursery_part1_camera_update",
           "vram": "0x150C7350"
         }
       },
@@ -72927,7 +72927,7 @@
           },
           "size_bytes": 224,
           "state": "matched",
-          "symbol": "func_150CEF60",
+          "symbol": "level_w1_inside_safe_update",
           "vram": "0x150CEF60"
         }
       },
@@ -72945,7 +72945,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_150CF080",
+          "symbol": "level_w1_poo_cabin_camera_update",
           "vram": "0x150CF080"
         }
       },
@@ -72999,7 +72999,7 @@
           },
           "size_bytes": 224,
           "state": "matched",
-          "symbol": "func_150D0650",
+          "symbol": "level_w1_training_camera_update",
           "vram": "0x150D0650"
         }
       },
@@ -73017,7 +73017,7 @@
           },
           "size_bytes": 160,
           "state": "matched",
-          "symbol": "func_150DF820",
+          "symbol": "level_w2_harbour_camera_update",
           "vram": "0x150DF820"
         }
       },
@@ -73071,7 +73071,7 @@
           },
           "size_bytes": 144,
           "state": "matched",
-          "symbol": "func_150F9A20",
+          "symbol": "level_w5_end_arena_camera_update",
           "vram": "0x150F9A20"
         }
       },
@@ -73107,7 +73107,7 @@
           },
           "size_bytes": 144,
           "state": "matched",
-          "symbol": "func_150FDD10",
+          "symbol": "level_wmp_beach_update",
           "vram": "0x150FDD10"
         }
       },
@@ -73143,7 +73143,7 @@
           },
           "size_bytes": 192,
           "state": "matched",
-          "symbol": "func_15104520",
+          "symbol": "level_wmp_tank_camera_update",
           "vram": "0x15104520"
         }
       },
@@ -74043,7 +74043,7 @@
           },
           "size_bytes": 104,
           "state": "matched",
-          "symbol": "func_1518E66C",
+          "symbol": "effect_character_body_fire_to_smoke",
           "vram": "0x1518E66C"
         }
       },
@@ -74061,7 +74061,7 @@
           },
           "size_bytes": 104,
           "state": "matched",
-          "symbol": "func_1518E6D4",
+          "symbol": "effect_character_tail_fire_to_smoke",
           "vram": "0x1518E6D4"
         }
       },
@@ -75537,7 +75537,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_150EA8E0",
+          "symbol": "level_w2_outside_molehole_update",
           "vram": "0x150EA8E0"
         }
       },
@@ -76617,7 +76617,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_15103690",
+          "symbol": "level_wmp_main_war_update",
           "vram": "0x15103690"
         }
       },
@@ -78309,7 +78309,7 @@
           },
           "size_bytes": 216,
           "state": "matched",
-          "symbol": "func_150DFBD0",
+          "symbol": "level_w2_harbour_draw",
           "vram": "0x150DFBD0"
         }
       },
@@ -78471,7 +78471,7 @@
           },
           "size_bytes": 292,
           "state": "matched",
-          "symbol": "func_15100340",
+          "symbol": "level_wmp_heist_update",
           "vram": "0x15100340"
         }
       },
@@ -78489,7 +78489,7 @@
           },
           "size_bytes": 412,
           "state": "matched",
-          "symbol": "func_15100464",
+          "symbol": "level_wmp_heist_draw",
           "vram": "0x15100464"
         }
       },
@@ -78759,7 +78759,7 @@
           },
           "size_bytes": 596,
           "state": "matched",
-          "symbol": "func_150D0E90",
+          "symbol": "level_w1_u_bend_update",
           "vram": "0x150D0E90"
         }
       },
@@ -79029,7 +79029,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_150CF578",
+          "symbol": "level_w1_poo_boss_update",
           "vram": "0x150CF578"
         }
       },
@@ -79677,7 +79677,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_150D7630",
+          "symbol": "level_wmp_volcano_race_update",
           "vram": "0x150D7630"
         }
       },
@@ -79695,7 +79695,7 @@
           },
           "size_bytes": 308,
           "state": "matched",
-          "symbol": "func_150D765C",
+          "symbol": "level_wmp_volcano_race_draw",
           "vram": "0x150D765C"
         }
       },
@@ -81009,7 +81009,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_15084D00",
+          "symbol": "actor_get_animation_model_representative",
           "vram": "0x15084D00"
         }
       },
@@ -85401,7 +85401,7 @@
           },
           "size_bytes": 88,
           "state": "matched",
-          "symbol": "func_150B003C",
+          "symbol": "level_the_windmill_update",
           "vram": "0x150B003C"
         }
       },
@@ -86769,7 +86769,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_150BEF70",
+          "symbol": "level_w1_bronto_cavern_update",
           "vram": "0x150BEF70"
         }
       },
@@ -92043,7 +92043,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_1510D864",
+          "symbol": "placed_object_reset_texture_binding_count",
           "vram": "0x1510D864"
         }
       },
@@ -94911,7 +94911,7 @@
           },
           "size_bytes": 476,
           "state": "matched",
-          "symbol": "func_80004074",
+          "symbol": "memory_free",
           "vram": "0x80004074"
         }
       },
@@ -94965,7 +94965,7 @@
           },
           "size_bytes": 88,
           "state": "matched",
-          "symbol": "func_800043B4",
+          "symbol": "memory_set_tag",
           "vram": "0x800043B4"
         }
       },
@@ -95019,7 +95019,7 @@
           },
           "size_bytes": 352,
           "state": "matched",
-          "symbol": "func_80004514",
+          "symbol": "rom_read",
           "vram": "0x80004514"
         }
       },
@@ -96873,7 +96873,7 @@
           },
           "size_bytes": 188,
           "state": "matched",
-          "symbol": "func_8000FD38",
+          "symbol": "sound_stop_dynamic",
           "vram": "0x8000FD38"
         }
       },
@@ -97017,7 +97017,7 @@
           },
           "size_bytes": 532,
           "state": "matched",
-          "symbol": "func_80010344",
+          "symbol": "sound_play_at_actor",
           "vram": "0x80010344"
         }
       },
@@ -97197,7 +97197,7 @@
           },
           "size_bytes": 656,
           "state": "matched",
-          "symbol": "func_80010BE8",
+          "symbol": "sound_start",
           "vram": "0x80010BE8"
         }
       },
@@ -97251,7 +97251,7 @@
           },
           "size_bytes": 116,
           "state": "matched",
-          "symbol": "func_80010F88",
+          "symbol": "sound_play",
           "vram": "0x80010F88"
         }
       },
@@ -97287,7 +97287,7 @@
           },
           "size_bytes": 116,
           "state": "matched",
-          "symbol": "func_800111C8",
+          "symbol": "sound_stop",
           "vram": "0x800111C8"
         }
       },
@@ -97755,7 +97755,7 @@
           },
           "size_bytes": 196,
           "state": "matched",
-          "symbol": "func_80008988",
+          "symbol": "sequence_set_channel_mask",
           "vram": "0x80008988"
         }
       },

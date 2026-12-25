@@ -15,17 +15,17 @@ typedef void (*Game32F10Callback)(void *);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Game32F10Callback D_80082B40[] = {
-    NULL, (Game32F10Callback)func_15005AB0, (Game32F10Callback)func_15005AF0,
-    (Game32F10Callback)func_15005B00, (Game32F10Callback)func_15005B10,
-    (Game32F10Callback)func_15005B50, (Game32F10Callback)func_15005B60,
-    (Game32F10Callback)func_15005B70, (Game32F10Callback)func_15005BD0, (Game32F10Callback)func_15005C30,
-    (Game32F10Callback)func_15005C80, (Game32F10Callback)func_15005CF0, (Game32F10Callback)func_15005D00,
-    (Game32F10Callback)func_15005D60, (Game32F10Callback)func_15005DA0,
-    (Game32F10Callback)func_15005DB0, (Game32F10Callback)func_15005E30,
-    (Game32F10Callback)func_15005E70, (Game32F10Callback)func_15005EA0,
+    NULL, (Game32F10Callback)level_w1_cog_land_camera_init, (Game32F10Callback)level_the_windmill_camera_init,
+    (Game32F10Callback)level_w1_dog_fish_camera_init, (Game32F10Callback)level_w2_tank_factory_camera_init,
+    (Game32F10Callback)level_w1_barn_outside_camera_init, (Game32F10Callback)level_w1_dino_arena_camera_init,
+    (Game32F10Callback)level_w1_barn_inside_camera_init, (Game32F10Callback)level_wmp_heist_camera_init, (Game32F10Callback)level_w2_tunnels_camera_init,
+    (Game32F10Callback)level_wmp_tank_camera_init, (Game32F10Callback)level_w2_canyon_camera_init, (Game32F10Callback)level_wmp_war_camera_init,
+    (Game32F10Callback)level_w1_poo_cabin_camera_init, (Game32F10Callback)level_w2_warboss_camera_init,
+    (Game32F10Callback)level_wmp_arena_camera_init, (Game32F10Callback)level_volcano_race_camera_init,
+    (Game32F10Callback)level_w1_training_camera_init, (Game32F10Callback)func_15005EA0,
     (Game32F10Callback)func_15005EE0, (Game32F10Callback)func_15005F20,
-    (Game32F10Callback)func_15005F60, (Game32F10Callback)func_15005FA0, (Game32F10Callback)func_15005FB0,
-    (Game32F10Callback)func_15006010, (Game32F10Callback)func_15006140,
+    (Game32F10Callback)level_w1_u_bend_camera_init, (Game32F10Callback)level_w3_horror_intro_camera_init, (Game32F10Callback)level_wmp_raptor_camera_init,
+    (Game32F10Callback)level_w1_inside_safe_camera_init, (Game32F10Callback)level_w1_dog_fish_nursery_part1_camera_init,
     (Game32F10Callback)func_15006170,
 };
 

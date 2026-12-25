@@ -36,7 +36,7 @@ void *func_10022EC0(void *, const void *, u32);
 void func_1500FE30(void);
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
-void func_1500FFCC(void) {
+void level_w1_dino_arena_init(void) {
     f32 first;
     TimedEffect *object;
 

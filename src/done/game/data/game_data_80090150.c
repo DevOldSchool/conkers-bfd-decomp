@@ -119,7 +119,7 @@ s32 D_80090318 = 0x182;
 s32 D_8009031C = 0x127;
 s32 D_80090320 = 0xB09;
 
-/* One object of 13 texture ids. func_15100464 of game_12D7F0 reads elements 0 to 4 and func_150DFBD0 of
+/* One object of 13 texture ids. level_wmp_heist_draw of game_12D7F0 reads elements 0 to 4 and level_w2_harbour_draw of
  * game_10D080 elements 8 to 12, both from the object's address. Elements 5 to 7 are a list of D_80089324,
  * the table game_1478C0 reads. */
 s32 D_80090324[13] = {

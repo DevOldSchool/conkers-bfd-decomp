@@ -16,7 +16,7 @@ void func_15017790(void) {
     func_100226F0(D_800D2E4C, 0x1B);
     func_100226F0(D_800D2E50, 0x10);
     func_100226F0(D_800D2E60, 9);
-    func_100226F0(D_800D2E70, 0xCC);
+    func_100226F0(gTaskStates, 0xCC);
     D_800D2E44 = 0;
 }
 void func_150177F8(void) {

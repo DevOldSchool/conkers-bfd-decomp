@@ -68,7 +68,7 @@ void func_15179FE0(u8, s16, s16, s16, s8, u16, u16, u8, u8, u8, s32);
 u32 D_800887F0[1] = { 0 };
 s32 D_800887F4 = 0;
 
-void func_150C79BC(s32 arg0) {
+void level_w1_cog_land_update(s32 arg0) {
     s32 x;
     s32 z;
     s32 dy;

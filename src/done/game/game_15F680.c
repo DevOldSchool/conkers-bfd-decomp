@@ -276,7 +276,7 @@ f32 sqrtf(f32);
 void *func_10003C40(s32, s32, s32, s32);
 void func_10004074(void *);
 void *func_10022EC0(void *, const void *, u32);
-s32 func_151336A8(s32, struct ModelResourceNode *, void *);
+s32 model_resource_load_by_lookup_selector(s32, struct ModelResourceNode *, void *);
 void *func_1515D480(s32);
 void func_15168A9C(void *);
 
@@ -300,7 +300,7 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
             func_10004074(obj);
             return NULL;
         }
-        if (func_151336A8(src->index, node, obj) != 0) {
+        if (model_resource_load_by_lookup_selector(src->index, node, obj) != 0) {
             node->next = D_800DC460;
             if (node->next != NULL) {
                 node->next->prev = node;
@@ -684,7 +684,7 @@ void func_15168E54(s8 *, s32);
  * list. Returns zero for a null load, otherwise one; downstream allocation
  * success is not checked here. No local selector bounds check is performed.
  */
-s32 func_151336A8(s32 arg0, ModelResourceNode *arg1, void *arg2) {
+s32 model_resource_load_by_lookup_selector(s32 arg0, ModelResourceNode *arg1, void *arg2) {
     u32 sp2C;
     s32 sp28;
 

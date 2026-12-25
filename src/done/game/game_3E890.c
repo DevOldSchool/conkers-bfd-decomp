@@ -34,7 +34,7 @@ void *func_10022EC0(void *, const void *, u32);
 s32 func_151407D0(void *, u32, Game3E890SceneDescriptor *,
                   u8, u8, u8, u8, s8, u8, s32);
 
-void func_150113E0(void) {
+void level_w5_throne_room_init(void) {
     Game3E890SceneParameters parameters;
     Game3E890SceneDescriptor descriptor;
     Game3E890SceneExtra extra;
