@@ -189,8 +189,9 @@ s32 func_8000EDA0(SoundQueuedState *state, s32 arg1, s32 arg2,
     state->packed = (state->packed & 0xFFFF0000) | remaining;
     return 0;
 }
+/* sample and pan are labels of the debug ROM's sound listing, docs/evidence/names/README.md. */
 typedef struct {
-    u16 field0;
+    u16 sample;
     s16 positionX;
     s16 positionY;
     s16 positionZ;
@@ -202,7 +203,7 @@ typedef struct {
     void *owner;
     s32 key;
     s16 cents;
-    u8 field22;
+    u8 pan;
     u8 field23;
     u16 handle;
     s16 field26;
@@ -602,8 +603,8 @@ u16 func_8000FA64(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, // volati
     }
     dynamicSounds[index].handle = 0;
     dynamicSounds[index].field23 = 0;
-    dynamicSounds[index].field22 = 0;
-    dynamicSounds[index].field0 = sound;
+    dynamicSounds[index].pan = 0;
+    dynamicSounds[index].sample = sound;
     dynamicSounds[index].positionX = x;
     dynamicSounds[index].positionY = y;
     dynamicSounds[index].positionZ = z;
@@ -632,7 +633,7 @@ void func_8000FC18(u16 sound, s16 x, s16 y, s16 z, u16 arg4) {
 
     soundId = sound;
     for (index = 0; index < D_80042760; index++) {
-        if ((soundId == dynamicSounds[index].field0) &&
+        if ((soundId == dynamicSounds[index].sample) &&
             (x == dynamicSounds[index].positionX) &&
             (y == dynamicSounds[index].positionY) &&
             (z == dynamicSounds[index].positionZ) &&
@@ -766,7 +767,7 @@ s32 func_80010154(u16 sound, SoundOwnerState *owner, s32 volume,
             if (farDistance < arg3) {
                 arg3 = farDistance - 0xC8;
             }
-        } else if ((owner->field4 == 5U) || /* 5U reuses the earlier field0 == 5 register. */
+        } else if ((owner->field4 == 5U) || /* 5U reuses the earlier sample == 5 register. */
                    (owner->field4 == 0x4F) ||
                    (owner->field4 == 0x83)) {
             flags = 4;
@@ -1302,10 +1303,10 @@ void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
             flags &= ~1;
             if (!(flags & 8)) {
                 flags |= 0x80;
-                record->field0 = 0;
+                record->sample = 0;
             }
             record->field26 = 0;
-            record->field22 = 0;
+            record->pan = 0;
             record->handle = 0;
             record->flags = flags;
             record->pitch = 1.0f;
@@ -1335,7 +1336,7 @@ void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
             }
             cents = record->cents;
             mix = record->field23;
-            sound = record->field0;
+            sound = record->sample;
             if ((flags & 0x10) && (record->callback != 0)) {
                 record->flags = flags;
                 if (((SoundRecordCallback)record->callback)((void *)(offset + (u32)records),
@@ -1374,16 +1375,16 @@ void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
                                              (u8)pan, cents, fxmix, temporary);
                         if (handle != 0) {
                             flags |= 1;
-                            record->field0 = sound;
+                            record->sample = sound;
                         }
                     } else {
                         if (volume != (u16)record->field26) {
                             func_8000F85C(handle, 8, volume);
                         }
-                        if (pan != (record->field22 & 0x7F)) {
+                        if (pan != (record->pan & 0x7F)) {
                             func_8000F85C(handle, 4, pan);
                         }
-                        if (fxmix != (record->field23 | (record->field22 & 0x80))) {
+                        if (fxmix != (record->field23 | (record->pan & 0x80))) {
                             func_8000F85C(handle, 0x100, fxmix);
                         }
                         if (flags & 4) {
@@ -1410,7 +1411,7 @@ void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
                     }
                     record->field28 = distance;
                     record->field26 = volume;
-                    record->field22 = pan | fxmix;
+                    record->pan = pan | fxmix;
                     record->field23 = mix;
                     record->pitch = pitch.value;
                 } else if (flags & 8) {

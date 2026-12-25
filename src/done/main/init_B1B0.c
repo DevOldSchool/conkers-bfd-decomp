@@ -8,6 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_audio_driver_sequence_boundaries.md
  */
 
+/* jumpSync, jumpPoint and tuneOffChannels are labels of the debug ROM's tune listing,
+ * docs/evidence/names/README.md. */
 typedef struct SequenceRecordState {
     s32 index;
     s32 id;
@@ -19,13 +21,13 @@ typedef struct SequenceRecordState {
     u8 pad16[2];
     s32 startMask;
     s32 fadeMask;
-    s32 field20;
-    s32 field24;
+    s32 jumpSync;
+    s32 jumpPoint;
     s32 volumeOverride;
     s32 target;
     s32 current;
     s32 callbackState;
-    s32 flags38;
+    s32 tuneOffChannels;
     u8 pad3C[0x10];
     u16 current4C;
     u16 value;
@@ -974,9 +976,9 @@ void func_8000CC54(s32 arg0) {
                  * record->target >> 15;
         if (value != record->current) {
             if (record->current == 0) {
-                func_80008988((u8)arg0, record->flags38 ^ 0xFFFF, 1);
+                func_80008988((u8)arg0, record->tuneOffChannels ^ 0xFFFF, 1);
             } else if (value == 0) {
-                func_80008988((u8)arg0, record->flags38 ^ 0xFFFF, 0);
+                func_80008988((u8)arg0, record->tuneOffChannels ^ 0xFFFF, 0);
             }
             record->current = value;
             func_80008EE0((u8)arg0, value);
@@ -1144,9 +1146,9 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     slot = (SequenceRecordState **)&(*(u8 (*)[])D_800417B0)[offset];
     record = *slot;
     if (record != 0) {
-        if (record->field24 != 0 &&
-            func_8000CDA0((u8)record->field20, record->owner)) {
-            func_80008C6C(((u8 *)&channel)[3], (u8)((*slot)->field24 - 1));
+        if (record->jumpPoint != 0 &&
+            func_8000CDA0((u8)record->jumpSync, record->owner)) {
+            func_80008C6C(((u8 *)&channel)[3], (u8)((*slot)->jumpPoint - 1));
             record = *slot;
             if (((u32)record->volumeOverride) != 0) {
                 record->current = ((u32)record->volumeOverride);
@@ -1156,8 +1158,8 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
             record->current4C = 0x7FFF;
             (*slot)->value = 0x7FFF;
             func_8000CC54((s32)((u32 *)&arg0)[0]);
-            (*slot)->field24 = 0;
-            (*slot)->field20 = 0;
+            (*slot)->jumpPoint = 0;
+            (*slot)->jumpSync = 0;
         }
         record = *slot;
         if (status == 0) {
@@ -1190,16 +1192,16 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
                                 func_80008C04(((u8 *)&channel)[3], D_8002B074[record->id].markerCount, 0x64);
                                 record = *slot;
                             }
-                            if (record->field24 != 0) {
-                                func_80008C6C(((u8 *)&channel)[3], (u8)(record->field24 - 1));
-                                (*slot)->field24 = 0;
+                            if (record->jumpPoint != 0) {
+                                func_80008C6C(((u8 *)&channel)[3], (u8)(record->jumpPoint - 1));
+                                (*slot)->jumpPoint = 0;
                                 record = *slot;
                             }
                             record->current = 0;
                             func_8000CC54((s32)((u32 *)&arg0)[0]);
                             func_800084D8(((u8 *)&channel)[3]);
-                            if ((*slot)->flags38 != 0) {
-                                func_800088F0(((u8 *)&channel)[3], (*slot)->flags38, 0);
+                            if ((*slot)->tuneOffChannels != 0) {
+                                func_800088F0(((u8 *)&channel)[3], (*slot)->tuneOffChannels, 0);
                             }
                             i = 0;
                             do {
@@ -1727,9 +1729,9 @@ s32 func_8000E46C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             return 1;
         }
         if (arg1 == 0) {
-            record->flags38 |= arg2;
+            record->tuneOffChannels |= arg2;
         } else if (arg1 > 0) {
-            record->flags38 &= ~arg2;
+            record->tuneOffChannels &= ~arg2;
         }
         i = 0;
         while (arg2 != 0) {
@@ -1760,11 +1762,11 @@ s32 func_8000E588(s32 arg0, s32 arg1, s32 arg2) {
             return 1;
         }
         if (arg1 <= 0) {
-            record->flags38 |= arg2;
+            record->tuneOffChannels |= arg2;
             return 1;
         }
         if (arg1 > 0) {
-            record->flags38 &= ~arg2;
+            record->tuneOffChannels &= ~arg2;
             return 1;
         }
     }
@@ -1786,8 +1788,8 @@ s32 func_8000E654(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             func_80008C6C(record->index, arg1 - 1);
             return 1;
         }
-        record->field24 = arg1;
-        record->field20 = arg2;
+        record->jumpPoint = arg1;
+        record->jumpSync = arg2;
         if (owner != 0) {
             record->owner = owner;
         }
