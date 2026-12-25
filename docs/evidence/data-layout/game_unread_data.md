@@ -223,3 +223,33 @@ Asked about the last 109 bytes, the maintainer answered "All but 2647". 85 of th
 
 The last 24 bytes, flat 2647, count since the
 [fourth ruling](us_unreconstructed_storage.md#fourth-ruling-of-2026-12-25-maintainer) as an unidentified resource.
+
+Measured at `f4e5d298`, with `main` at `1154266b` merged in. The commit after it changes only this
+section.
+
+| Check | Result |
+| --- | --- |
+| `./conker build`, `./conker build --assets` | both images equal the ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) |
+| `./conker game-build --refresh` | equal to the ROM |
+| `verify-batch --full-tests`, the eight functions of `game_B21B0` and `game_B2220` | `BATCH_COMPLETE`; 4,380 tests run, 44 skipped, none failed |
+| `./conker rules` | 5,337 of 5,415 matched functions pass, 78 are `MATCH-PENDING`, as before |
+| `./conker objdiff report` | no compile error; code 100%; Data matched 65,120,512 of 65,120,512, up 109 |
+
+Every data byte is matched. That does not say that every byte is understood:
+
+| Bytes | What |
+| ---: | --- |
+| 380 | inferred, not proven: flats 1586 (59), 1759 (240), 3312 (28) and 3811 (53) |
+| 24 | unidentified: flat 2647, format and purpose unknown |
+| 35 | five empty texture slots; that they are slots is a reading |
+| 240 | bank 0C child 7: read by no code, the meaning of its members is unknown |
+| 915 | flat 2687: its layout is known from the ECTS build only |
+| 3,628 | zero padding under a label: object padding 2,940, behind literals 380, after data-only files 184, in maintained assembly 124 |
+
+Units whose whole section is placed hold their end padding without a label, such as the four zeros at
+`0x8009D95C` and the four at `0x8008725C`, which were object padding before the split. Without the
+labelled padding 65,116,884 bytes are matched. 65,116,368 bytes are in units that count as complete.
+
+The first run, at `ecb2f451`, reported 64 bytes less: the reference ended `D_8009D954` at its declared
+7 bytes and the comparison copy at the end of the section. The declared size was removed; the bytes
+were equal in both runs.
