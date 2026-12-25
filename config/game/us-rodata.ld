@@ -1009,10 +1009,10 @@ SECTIONS
     .game_rodata_193430 0x800A6C80 (INFO) : SUBALIGN(4) { *game_193430.o(.rodata) }
     /* Model groups, literals, and twelve setter and seven selector targets:
      * docs/evidence/data-layout/game_b21b0_jump_table.md. */
-    .game_rodata_b21b0_0 0x8009D920 (INFO) : SUBALIGN(4) { *game_B21B0.o(.rodata.b21b0_0) }
-    .game_rodata_b21b0_3c 0x8009D960 (INFO) : SUBALIGN(4) { *game_B21B0.o(.rodata.b21b0_3c) }
-    .game_rodata_b21b0_44 0x8009D970 (INFO) : SUBALIGN(4) { *game_B21B0.o(.rodata.b21b0_44) }
-    .game_rodata_b21b0_74 0x8009D9A0 (INFO) : SUBALIGN(4) { *game_B21B0.o(.rodata.b21b0_74) }
+    .game_rodata_b21b0 0x8009D920 (INFO) : SUBALIGN(4) { *game_B21B0.o(.rodata) }
+    .game_rodata_b2220_0 0x8009D960 (INFO) : SUBALIGN(4) { *game_B2220.o(.rodata.b2220_0) }
+    .game_rodata_b2220_8 0x8009D970 (INFO) : SUBALIGN(4) { *game_B2220.o(.rodata.b2220_8) }
+    .game_rodata_b2220_38 0x8009D9A0 (INFO) : SUBALIGN(4) { *game_B2220.o(.rodata.b2220_38) }
     /* Data-only files: docs/evidence/data-layout/game_data_files.md. */
     .game_rodata_data_800A19E0 0x800A19E0 (INFO) : SUBALIGN(4) { *game_data_800A19E0.o(.rodata) }
     .game_rodata_data_80084300_data 0x80084300 (INFO) : SUBALIGN(4) { *game_data_80084300.o(.data) }
@@ -1368,10 +1368,9 @@ __game_rodata_effects_sfx_w1_bee_cavern_0_base = ADDR(.game_rodata_effects_sfx_w
 __game_rodata_effects_sfx_w1_bee_cavern_8_base = ADDR(.game_rodata_effects_sfx_w1_bee_cavern_8) - 0x8;
 __game_rodata_14f8f0_0_base = ADDR(.game_rodata_14f8f0_0);
 __game_rodata_14f8f0_1c_base = ADDR(.game_rodata_14f8f0_1c) - 0x1C;
-__game_rodata_b21b0_0_base = ADDR(.game_rodata_b21b0_0);
-__game_rodata_b21b0_3c_base = ADDR(.game_rodata_b21b0_3c) - 0x3C;
-__game_rodata_b21b0_44_base = ADDR(.game_rodata_b21b0_44) - 0x44;
-__game_rodata_b21b0_74_base = ADDR(.game_rodata_b21b0_74) - 0x74;
+__game_rodata_b2220_0_base = ADDR(.game_rodata_b2220_0);
+__game_rodata_b2220_8_base = ADDR(.game_rodata_b2220_8) - 0x8;
+__game_rodata_b2220_38_base = ADDR(.game_rodata_b2220_38) - 0x38;
 __game_rodata_14f580_0_base = ADDR(.game_rodata_14f580_0);
 __game_rodata_14f580_4_base = ADDR(.game_rodata_14f580_4) - 0x4;
 __game_rodata_e8c10_0_base = ADDR(.game_rodata_e8c10_0);
@@ -1870,8 +1869,7 @@ ASSERT(SIZEOF(.game_rodata_AE1D0_data) == 0x30, "game_AE1D0 .data extent changed
 __game_rodata_AE1D0_data_payload_size = 0x30;
 ASSERT(SIZEOF(.game_rodata_AEB40_data) == 0x5B0, "game_AEB40 .data extent changed")
 __game_rodata_AEB40_data_payload_size = 0x5AC;
-ASSERT(SIZEOF(.game_rodata_B21B0_data) == 0x20, "game_B21B0 .data extent changed")
-__game_rodata_B21B0_data_payload_size = 0x1C;
+ASSERT(SIZEOF(.game_rodata_B21B0_data) == 0x20, "game_B21B0 whole .data section changed")
 ASSERT(SIZEOF(.game_rodata_B3020_data) == 0x10, "game_B3020 .data extent changed")
 __game_rodata_B3020_data_payload_size = 0x10;
 ASSERT(SIZEOF(.game_rodata_B4080_data) == 0xF0, "game_B4080 .data extent changed")
@@ -2214,10 +2212,10 @@ ASSERT(SIZEOF(.game_rodata_143de0) == 0x8, "game_143DE0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_14c3f0) == 0x4, "game_14C3F0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_14f130) == 0x18, "game_14F130 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_193430) == 0x18, "game_193430 colour and literal extent changed")
-ASSERT(SIZEOF(.game_rodata_b21b0_0) == 0x3C, "game_B21B0 literals at 8009D920 extent changed")
-ASSERT(SIZEOF(.game_rodata_b21b0_3c) == 0x8, "game_B21B0 literals at 8009D960 extent changed")
-ASSERT(SIZEOF(.game_rodata_b21b0_44) == 0x30, "game_B21B0 literals at 8009D970 extent changed")
-ASSERT(SIZEOF(.game_rodata_b21b0_74) == 0x1C, "game_B21B0 literals at 8009D9A0 extent changed")
+ASSERT(SIZEOF(.game_rodata_b21b0) == 0x40, "game_B21B0 whole .rodata section changed")
+ASSERT(SIZEOF(.game_rodata_b2220_0) == 0x8, "game_B2220 literals at 8009D960 extent changed")
+ASSERT(SIZEOF(.game_rodata_b2220_8) == 0x30, "game_B2220 literals at 8009D970 extent changed")
+ASSERT(SIZEOF(.game_rodata_b2220_38) == 0x1C, "game_B2220 literals at 8009D9A0 extent changed")
 ASSERT(SIZEOF(.game_rodata_data_800A19E0) == 0xC, "game_data_800A19E0 table extent changed")
 ASSERT(SIZEOF(.game_rodata_data_80084300_data) == 0x50, "game_data_80084300 .data extent changed")
 ASSERT(SIZEOF(.game_rodata_7fc10) == 0x20, "game_7FC10 literal extent changed")

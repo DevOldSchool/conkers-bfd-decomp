@@ -163,10 +163,9 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_EF410 | 0xDC | 0x1C | 0x800A0320 | pool (func_150C3574, func_150C3994, func_150C3D5C) | 7 words; literals since 2026-12-24 ([record](game_ef410_float_constants.md)) |
 | effects_sfx_w1_bee_cavern | 0x0 | 0x8 | 0x800A0000 | pool (func_150BDF0C) | `40820C4A 4020D4FE` (4.064, 2.513); literals since 2026-12-24 |
 | effects_sfx_w1_bee_cavern | 0x8 | 0x3C | 0x800A0068 | pool (func_150BE2E8, func_150BE494) | 15 words: `3E03126F` (0.128; `func_150BE2E8`, [form](game_rodata_extern_float_literals.md#words-that-needed-another-source-form)), then the 14 of `func_150BE494`; literals since 2026-12-24 |
-| game_B21B0 | 0x0 | 0x3C | 0x8009D920 | named `const` objects | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |
-| game_B21B0 | 0x3C | 0x8 | 0x8009D960 | pool | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |
-| game_B21B0 | 0x44 | 0x30 | 0x8009D970 | table, sites 0xA3C / 0xA44 | twelve setter targets |
-| game_B21B0 | 0x74 | 0x1C | 0x8009D9A0 | table, sites 0xCE4 / 0xCEC | seven selector targets |
+| game_B2220 | 0x0 | 0x8 | 0x8009D960 | pool | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |
+| game_B2220 | 0x8 | 0x30 | 0x8009D970 | table, sites 0x9CC / 0x9D4 | twelve setter targets |
+| game_B2220 | 0x38 | 0x1C | 0x8009D9A0 | table, sites 0xC74 / 0xC7C | seven selector targets |
 | game_14F580 | 0x0 | 0x4 | 0x800A3460 | pool | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |
 | game_14F580 | 0x4 | 0x10 | 0x800A3470 | pool | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |
 | game_E8C10 | 0x0 | 0xAC | 0x8009FE90 | pool | literals since 2026-12-24 ([record](game_rodata_extern_float_literals.md)) |

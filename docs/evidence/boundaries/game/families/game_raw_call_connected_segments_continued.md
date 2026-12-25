@@ -29,6 +29,11 @@ The local relationships are:
 - `func_15085430` calls `func_15084D70`, while closing `func_15085ABC`
   calls `func_15085710`.
 
+Later (2026-12-25) the constants showed another original object in front of
+`func_15084D70`; see
+[object boundaries inside completed units](../game_object_seams.md). The row of
+`game_B21B0.c` gives the range as first registered.
+
 ## Excluded membership disagreements
 
 Two otherwise plausible call-connected candidates remain unmapped. The

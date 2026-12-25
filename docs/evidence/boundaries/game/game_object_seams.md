@@ -7,7 +7,8 @@ does not show. The splits were registered with
 [workflow](../../../decompilation-workflow.md#source-unit-boundaries-and-integration)).
 Extending that command to completed units and registering these boundaries was
 decided by the coordinating session on 2026-12-24 under the user's mandate; it
-is not a maintainer ruling.
+is not a maintainer ruling. The boundary of `game_B21B0` came later and is one
+(2026-12-25).
 
 ## Rule
 
@@ -77,6 +78,7 @@ the table shows.
 | --- | --- | --- | --- | --- | --- |
 | `game_111670` (`0xE41C0:0xE4550`, 3 functions) | `game_111A00` (`0xE4550:0xE5AE0`, 6 functions) | `func_150E4550` | `0x800A1060`, 0x10: the literal `-10000.0f` that `func_150E42F8` loads, then twelve zero bytes | `0x800A1070`, 0x100: three tables (`0x800A1070`-`0x800A1128`), seventeen literals, then four zero bytes up to `game_112F90`'s data at `0x800A1170` | `func_150E4550` only: `func_150E42F8` is the last function that loads the first object's literal, `func_150E4550` the first that reads the second object's data (the table at `0x800A1070`), and the one function between them, `func_150E4514`, does not start on a 16-byte address |
 | `game_156160` (`0x128CB0:0x1298C0`, 1 function) | `game_156D70` (`0x1298C0:0x129C30`, 2 functions) | `func_151298C0` | `0x800A35D0`, 0x40: two literals, a switch table of ten targets and the literal `-10000.0f`, all of `func_15128CB0`, then twelve zero bytes | `0x800A3610`, 0x10: four literals that `func_151298C0` and `func_15129934` load, with no padding; `game_1570E0`'s data follows at `0x800A3620` | `func_151298C0` only: it follows `func_15128CB0` directly and loads the first literal of the second object |
+| `game_B21B0` (`0x84D00:0x84D70`, 1 function) | `game_B2220` (`0x84D70:0x85B70`, 7 functions) | `func_15084D70` | `0x8009D920`, 0x40: eight `const u8` tables that only `func_15084D00` reads, then four zero bytes | `0x8009D960`: two literals of `func_15084D70`, eight zero bytes, two switch tables. Not one object, see below | `func_15084D70`, as `func_15084D00` is the only reader of the tables |
 
 Notes on the rows:
 
@@ -114,6 +116,26 @@ Notes on the rows:
   functions are its only readers in the pair; `game_32740` writes it from
   outside either way.
 
+- `game_B21B0`: registered on the maintainer's ruling of 2026-12-25, not by the
+  command, which refuses it. The first half passes the check as a whole object:
+  `func_15084D00` compiled alone gives 0x70 bytes of `.text`, 0x20 of `.data` at
+  `0x80087240` and 0x40 of `.rodata` at `0x8009D920`, all equal to the ROM with
+  their padding. The second half does not. Its literals end at `0x8009D968` and
+  its first switch table stands at `0x8009D970`, a gap no single object leaves,
+  so it holds at least one more object and keeps a split layout
+  (`scripts/split_game_rodata.py`). That later seam is in the table below; the
+  ruling does not cover it.
+
+  For the seam: a compiled object with the tables and the literals in one file
+  puts the first literal at `0x8009D95C`, and the ROM has it at `0x8009D960`, a
+  16-byte address. One object could leave that gap only with a word of zeros in
+  its constants that nothing reads; the bytes cannot exclude that, but the later
+  gap shows that the old unit held more than one object. The second object holds `func_15084D70`, which loads those
+  literals. That it does not also hold `func_15084D00` rests on that function
+  being the only reader of the tables and of `D_80087240`, not on the bytes: a
+  data-only object with the tables would leave the same image, and the four zeros
+  at `0x8009D95C` would be its end padding as well.
+
 ## Seams not registered
 
 The ROM shows these by the same reading. None is registered; a seam whose
@@ -130,7 +152,7 @@ halves link is not registered for that reason alone.
 | `game_13F9D0` | `0x800A2F58`, zero bytes to `0x800A2F60` | `func_15112A80`, `func_15113180`, `func_15114050` | three starts fit |
 | `game_18A8F0` | `0x800A6528`, zero bytes to `0x800A6530` | `func_1515F170`, `func_1515F1B0`, `func_1515F270`, `func_1515F850` | four starts fit |
 | `game_16EE20` | `0x800A5478`, zero bytes to `0x800A5480` | `func_151422C0`, `func_15142600`, `func_151429E0`, `func_15142A80` | four starts fit |
-| `game_B21B0` | `0x8009D968`, zero bytes to `0x8009D970` | `func_15085410`, `func_15085420`, `func_15085430`, `func_15085710` | four starts fit; the second part starts with a switch table, so this seam rests on the eight zero bytes alone |
+| `game_B2220` (part of `game_B21B0` until 2026-12-25) | `0x8009D968`, zero bytes to `0x8009D970` | `func_15085410`, `func_15085420`, `func_15085430`, `func_15085710` | four starts fit; the second part starts with a switch table, so this seam rests on the eight zero bytes alone |
 
 An object whose `.rodata` is already a multiple of 16 bytes long leaves no
 zero bytes, so this reading does not find every boundary. One such candidate

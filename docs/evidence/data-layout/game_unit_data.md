@@ -97,7 +97,7 @@ only.
 | `game_AC030` | `0x80086BA0`-`0x80086C60` | 188 | 33 frame-sequence pointers, 11 byte-string pointers and `s32[3]` target groups |
 | `game_AE1D0` | `0x80086C60`-`0x80086C90` | 48 | 12 collision-sphere list pointers |
 | `game_AEB40` | `0x80086C90`-`0x80087240` | 1452 | five hit filters, two unreferenced zero words, six model-list pointers and 175 command-list records |
-| `game_B21B0` (partial) | `0x80087240`-`0x80087260` | 28 | seven model-group pointers |
+| `game_B21B0` | `0x80087240`-`0x80087260` | 28 | seven model-group pointers |
 | `game_B3020` (partial) | `0x80087290`-`0x800872A0` | 13 (16) | two `s16` image sizes and two `u8` point indices |
 | `game_B4080` (partial) | `0x800872A0`-`0x80087390` | 228 | record pointer, eight five-entry tables indexed by `D_800E0BD0`, a 5x3 range table, `func_1508DC24`'s counter, two byte tables and a count |
 | `game_BC510` (partial) | `0x80087390`-`0x800873D0` | 60 | one display list, the four-byte initializer of the local `bars` array in `func_150918EC` (`0x800873B0`) and four byte tables |
@@ -702,8 +702,10 @@ pointers name the unit's `.rodata` groups at `0x8009D920`-`0x8009D953`
 (sizes in `D_8009D954`). The bytes from `0x80087260` to `0x8008728F` are read
 only by other units (`game_447B0`, `game_A9D90`, `game_20B0D0`, `game_215960`,
 `game_BC510`, `game_CCD00` and `game_34F20`), so whether they
-belong to this unit or to `game_B3020` stays open, and the extent ends at the
-first boundary, `0x80087260`.
+belonged to this unit or to `game_B3020` stayed open, and the extent ends at the
+first boundary, `0x80087260`. Since 2026-12-25 the unit is `func_15084D00` alone,
+and these 32 bytes are its whole `.data`
+([boundary](../boundaries/game/game_object_seams.md)); the unit behind it is `game_B2220`.
 
 `game_B3020` has only its end fixed (maintainer ruling 2026-12-12, one end
 fixed): `game_B4080`'s placed extent starts at `0x800872A0`. Its first

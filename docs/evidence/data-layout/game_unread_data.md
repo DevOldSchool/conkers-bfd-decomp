@@ -119,10 +119,15 @@ of 2026-12-25 counts these too, each group under its own label:
 Six of the twelve assembly sections were assembled with IDO's own assembler and no
 alignment directive; it wrote the same zeros.
 
-Four zeros stay open at `0x8009D95C`, behind the `u8` tables at the end of a unit's
-constants. In US nothing excludes an unread zero there. The ECTS and debug builds have one
-more small table (`54 68`) and its count at that place and no zeros, so the length changes
-with the contents as padding does.
+The four zeros at `0x8009D95C`, behind the `u8` tables of `func_15084D00`, belong to neither
+group. This page said that nothing could prove them, because it took `game_B21B0` for one
+object. The unit's literals follow on the next 16-byte address, where one object would have
+put them directly behind the tables. `func_15084D00` compiled alone gives these
+tables and these four zeros, and since the
+[split of 2026-12-25](../boundaries/game/game_object_seams.md) they are matched as the end of
+that object. The ECTS and debug builds fit: they have one more small table (`54 68`) and its
+count at that place and no zeros. As with all padding, the bytes alone cannot exclude a
+zero in the source that nothing reads.
 
 ## Two addresses that are no data
 

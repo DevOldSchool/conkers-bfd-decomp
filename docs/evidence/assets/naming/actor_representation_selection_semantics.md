@@ -179,7 +179,8 @@ costume, appearance, enum or asset name is introduced.
 
 `struct127.id` (`include/types.h`) names the unsigned byte at `+4`. The shared
 structure is `0x32C` bytes, the pool stride, and replaced the source-local views
-in `game_83300.c`, `game_A28B0.c` and `game_B21B0.c`, which called this byte
+in `game_83300.c`, `game_A28B0.c` and `game_B21B0.c` (the functions are in `game_B2220.c` since
+2026-12-25), which called this byte
 `modelIndex`. The value is mutable and includes sentinel `0xFF`, separate from
 actor slot, kind, override selector, ordinal and byte `+6`.
 

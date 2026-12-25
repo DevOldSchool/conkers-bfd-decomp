@@ -25,15 +25,15 @@
  * these are game_215960 and 37 units that link before game_20B050:
  *   D_8008FD7C: game_215960.  D_8008FD84: game_49D30.  D_8008FDA4: game_20B050.
  *   D_8008FD8C (29 units): game_3BA70, game_43820, game_43D00, game_71820, game_77BE0, game_80B80, game_83300,
- *     game_981E0, game_A9820, game_A9D90, game_AC030, game_AEB40, game_B21B0, game_B4080, game_BC510, game_C4DC0,
+ *     game_981E0, game_A9820, game_A9D90, game_AC030, game_AEB40, game_B2220, game_B4080, game_BC510, game_C4DC0,
  *     game_CCD00, game_FBBF0, game_100810, game_1028F0, game_11A680, game_144C70, game_147470, game_1483E0,
  *     game_14EE80, game_1E73B0, game_1ED0F0, game_20B050, game_215960.
  *   D_8008FD90 (14 units): game_2DF70, game_43D00, game_48FD0, game_70200, game_7FC10, game_B4080, game_BC510,
  *     game_C4DC0, game_CCD00, game_CD860, game_1C1150, game_1E73B0, game_20B050, game_215960.
  *   D_8008FD94: game_A9D90, game_B4080.  D_8008FDA8: game_A9D90, game_C8950, game_1E30A0, game_215960.
- *   D_8008FDBC: game_77BE0, game_80B80, game_A9D90, game_B21B0, game_B4080, game_BC510, game_C4DC0, game_CB3D0,
+ *   D_8008FDBC: game_77BE0, game_80B80, game_A9D90, game_B2220, game_B4080, game_BC510, game_C4DC0, game_CB3D0,
  *     game_CCD00, game_215960.  D_8008FDC0, D_8008FDCC: game_BC510, game_215960.  D_8008FDC8: game_215960.
- *   D_8008FDD4: game_B21B0, game_B4080, game_BC510, game_215960.
+ *   D_8008FDD4: game_B2220, game_B4080, game_BC510, game_215960.
  * From 0x8008FDE0 on, besides game_20B0D0: D_8008FDE8, D_8008FE2C and D_8008FE40: game_215960.
  *   D_8008FE1C: game_70200, game_BC510, game_215960.  D_8008FE20: game_70200, game_215960.
  *   D_8008FE30: game_33990.  D_8008FE44: game_AEB40, game_215960.
