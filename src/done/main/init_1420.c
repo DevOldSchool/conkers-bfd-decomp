@@ -23,10 +23,10 @@ void func_80004074(s32);
 void func_80005B04(s32);
 void func_80005BE0(void);
 void func_800061F8(s32, s32);
-void func_80022C90(void *, s32);
+void osInvalICache(void *, s32);
 s32 func_80022DC0(void);
 void func_80022DE0(s32);
-void func_80022E00(OSThread *);
+void osStopThread(OSThread *);
 
 void clear_bootstrap_region(void) {
     s32 a = 0;
@@ -51,12 +51,12 @@ void func_80001444(void) {
     func_800061F8(2, 0x1F);
     func_80001420();
     func_80005BE0();
-    func_80022C90(&D_1002AAD0, 0x80400000 - (s32)&D_1002AAD0);
+    osInvalICache(&D_1002AAD0, 0x80400000 - (s32)&D_1002AAD0);
     func_80022DE0(saved_mask);
 }
 
 void func_800014A0(void) {
-    func_80022E00(&D_80031AE0);
+    osStopThread(&D_80031AE0);
 }
 
 void func_800014C4(s32 arg0) {

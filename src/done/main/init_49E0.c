@@ -27,7 +27,7 @@ s16 D_8002AC64 = 800;
 s32 D_8002AC68 = -1;
 s8 D_8002AC6C = 0;
 void func_8515FDA0(s32);
-void func_80024830(void *);
+void osViSwapBuffer(void *);
 
 void func_80005020(void);
 
@@ -35,10 +35,10 @@ void func_80004DB0(void);
 void func_80004FE0(void);
 void func_80003330(OSTask *);
 void func_8000349C(OSTask *);
-u32 func_80024A30(void);
-s32 func_80024A40(void *, u64, u64, OSMesgQueue *, void *);
-u32 func_80024B20(OSTask *);
-void func_80024BA0(void);
+u32 osAiGetStatus(void);
+s32 osSetTimer(void *, u64, u64, OSMesgQueue *, void *);
+u32 osSpTaskYielded(OSTask *);
+void osSpTaskYield(void);
 void func_80024BC0(OSMesgQueue *);
 
 void func_800049E0(void *arg0) {
@@ -55,13 +55,13 @@ void func_800049E0(void *arg0) {
     arg0 = 0;
     D_8003A5C8 = 4;
     while (1) {
-        func_80023440(&D_8003B218, &message, 1);
+        osRecvMesg(&D_8003B218, &message, 1);
         switch ((s32)message) {
         case 0:
             client = D_8003B234;
             while (client != 0) {
                 if ((client->flags & 1) == 0) {
-                    func_80023580(client->queue, D_8003B240, 0);
+                    osSendMesg(client->queue, D_8003B240, 0);
                 }
                 client = client->next;
             }
@@ -73,12 +73,12 @@ void func_800049E0(void *arg0) {
             }
             arg0 = (void *)(u32)D_8003A581;
             if ((arg0 == 0) && (D_8002AC6C == 0)) {
-                if (func_80023440(&D_8003B200, (void **)&D_8002AC54, 0) == 0) {
+                if (osRecvMesg(&D_8003B200, (void **)&D_8002AC54, 0) == 0) {
                     delay = 200000;
-                    if ((D_8003A582 != 0) || ((func_80024A30() & 0x80000000U) == 0)) {
+                    if ((D_8003A582 != 0) || ((osAiGetStatus() & 0x80000000U) == 0)) {
                         delay = 20000;
                     }
-                    func_80024A40(&D_8003A588, delay, 0, &D_8003B218, (void *)3);
+                    osSetTimer(&D_8003A588, delay, 0, &D_8003B218, (void *)3);
                     D_8002AC6C = 1;
                 }
             }
@@ -89,7 +89,7 @@ void func_800049E0(void *arg0) {
             break;
         case 2:
             if (D_8003A582 == 3) {
-                if (func_80024B20(&D_8002AC50->task) == 1) {
+                if (osSpTaskYielded(&D_8002AC50->task) == 1) {
                     func_80003330(&D_8002AC54->task);
                     func_8000349C(&D_8002AC54->task);
                     D_8003A581 = 1;
@@ -102,7 +102,7 @@ void func_800049E0(void *arg0) {
                     D_8003A583 = 0;
                 }
             } else if (D_8003A581 != 0) {
-                func_80023580(D_8002AC54->completionQueue, D_8002AC54->completionMessage, 1);
+                osSendMesg(D_8002AC54->completionQueue, D_8002AC54->completionMessage, 1);
                 D_8003A581 = 0;
                 if (D_8003A582 == 4) {
                     func_80003330(&D_8002AC50->task);
@@ -126,7 +126,7 @@ void func_800049E0(void *arg0) {
         case 3:
             D_8002AC6C = (s32)arg0;
             if (D_8003A583 != 0) {
-                func_80024BA0();
+                osSpTaskYield();
                 D_8003A582 = 3;
             } else {
                 func_80003330(&D_8002AC54->task);
@@ -144,14 +144,14 @@ void func_800049E0(void *arg0) {
 }
 void func_80004F00(void);
 void func_80004FE0(void);
-void *func_80024E20(void);
-void *func_80024E60(void);
+void *osViGetCurrentFramebuffer(void);
+void *osViGetNextFramebuffer(void);
 
 void func_80004DB0(void) {
     if (D_8003A582 == 0) {
-        if (func_80023440(&D_8003B1E8, (void **)&D_8002AC50, 0) == 0) {
-            if ((func_80024E20() != D_8002AC50->framebuffer) &&
-                (func_80024E60() != D_8002AC50->framebuffer) &&
+        if (osRecvMesg(&D_8003B1E8, (void **)&D_8002AC50, 0) == 0) {
+            if ((osViGetCurrentFramebuffer() != D_8002AC50->framebuffer) &&
+                (osViGetNextFramebuffer() != D_8002AC50->framebuffer) &&
                 ((D_8003B23A == 0) || (D_8003B238 >= D_8003B239))) {
                 if ((D_8003B238 != 0xFF) &&
                     ((D_8003B238 >= D_8003B239) || (D_8003B23A == 0))) {
@@ -187,7 +187,7 @@ void func_80004F00(void) {
         D_800BE9E4 = D_8003B238;
         D_8003B238 = 0;
         D_8003A582 = 1;
-        func_80023580(D_8003B230, D_8003B240, 0);
+        osSendMesg(D_8003B230, D_8003B240, 0);
     }
 }
 void func_80004FE0(void) {
@@ -204,7 +204,7 @@ void func_80005020(void) {
     framebuffer = D_8002AC50->framebuffer;
     if ((D_8002AC50->flags & 0x40) && (D_8002AC5C == 0)) {
         func_8515FDA0((s32)framebuffer);
-        func_80024830(framebuffer);
+        osViSwapBuffer(framebuffer);
     }
-    func_80023580(D_8002AC50->completionQueue, D_8002AC50->completionMessage, 1);
+    osSendMesg(D_8002AC50->completionQueue, D_8002AC50->completionMessage, 1);
 }

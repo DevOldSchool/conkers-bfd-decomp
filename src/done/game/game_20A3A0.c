@@ -22,9 +22,9 @@ s32 func_151DCEF0(OSMesgQueue *arg0, u8 arg1, s32 arg2, s32 arg3) {
     D_800E0A24 = arg1;
     D_800E0A28 = arg2;
     D_800E0A2C = arg3;
-    value = func_10026968(12000ULL, D_8002BD10);
+    value = func_10026968(12000ULL, osClockRate);
     value = func_10026868(value, 1000000ULL);
-    return func_10024A40(&D_80042A58, value, 0ULL, &D_80042A78, &D_80042A90);
+    return func_10024A40(&__osEepromTimer, value, 0ULL, &__osEepromTimerQ, &__osEepromTimerMsg);
 }
 s32 func_10023440(u8 *, s32, s32);
 s32 func_151DD4E0(OSMesgQueue *, u8, u8 *);
@@ -35,7 +35,7 @@ s32 func_151DCFD8(s32 arg0) {
     if (D_800E0A20 == 0) {
         return 0;
     }
-    if (func_10023440(&D_80042A78, 0, arg0) != -1) {
+    if (func_10023440(&__osEepromTimerQ, 0, arg0) != -1) {
         if (D_800E0A2C <= 0) {
             D_800E0A20 = 0;
             D_800E0A2C = 0;
@@ -49,9 +49,9 @@ s32 func_151DCFD8(s32 arg0) {
         D_800E0A2C -= 8;
         D_800E0A24++;
         D_800E0A28 += 8;
-        value = func_10026968(12000ULL, D_8002BD10);
+        value = func_10026968(12000ULL, osClockRate);
         value = func_10026868(value, 1000000ULL);
-        func_10024A40(&D_80042A58, value, 0ULL, &D_80042A78, &D_80042A90);
+        func_10024A40(&__osEepromTimer, value, 0ULL, &__osEepromTimerQ, &__osEepromTimerMsg);
         return 1;
     }
     return 0;

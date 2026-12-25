@@ -10,15 +10,15 @@
 s32 func_80022DC0(void);
 void func_80022DE0(s32);
 void func_800037F0(OSThread *, s32, void (*)(void *), void *, void *, s32);
-void func_80022A60(OSThread *);
-void func_80022BB0(OSThread *, s32);
-void func_800236D0(void);
-s32 func_80023830(OSThread *);
+void osStartThread(OSThread *);
+void osSetThreadPri(OSThread *, s32);
+void __osPiCreateAccessQueue(void);
+s32 osGetThreadPri(OSThread *);
 void D_10002E50(void *);
 s32 D_10023850(s32, u32, void *, u32);
 s32 D_10023930(OSPiHandle *, s32, u32, void *, u32);
-OSDevMgr D_8002AB50 = { 0 };
-OSPiHandle *D_8002AB6C = 0;
+OSDevMgr __osPiDevMgr = { 0 };
+OSPiHandle *__osPiTable = 0;
 
 void osCreatePiManager(s32 priority, OSMesgQueue *commandQueue,
                        void **commandBuffer, s32 commandCount) {
@@ -26,34 +26,34 @@ void osCreatePiManager(s32 priority, OSMesgQueue *commandQueue,
     s32 oldPriority;
     s32 currentPriority;
 
-    if (D_8002AB50.active != 0) {
+    if (__osPiDevMgr.active != 0) {
         return;
     }
-    func_80023790(commandQueue, commandBuffer, commandCount);
-    func_80023790(&D_80036B40, D_80036B58, 1);
-    if (D_8002BD60 == 0) {
-        func_800236D0();
+    osCreateMesgQueue(commandQueue, commandBuffer, commandCount);
+    osCreateMesgQueue(&D_80036B40, D_80036B58, 1);
+    if (__osPiAccessQueueEnabled == 0) {
+        __osPiCreateAccessQueue();
     }
     func_800237C0(8, &D_80036B40, (void *) 0x22222222);
     oldPriority = -1;
-    currentPriority = func_80023830(0);
+    currentPriority = osGetThreadPri(0);
     if (currentPriority < priority) {
         oldPriority = currentPriority;
-        func_80022BB0(0, priority);
+        osSetThreadPri(0, priority);
     }
     savedMask = func_80022DC0();
-    D_8002AB50.active = 1;
-    D_8002AB50.thread = &D_80035910;
-    D_8002AB50.cmdQueue = commandQueue;
-    D_8002AB50.evtQueue = &D_80036B40;
-    D_8002AB50.acsQueue = &D_800428F8;
-    D_8002AB50.dma = D_10023850;
-    D_8002AB50.edma = D_10023930;
-    func_800037F0(&D_80035910, 0, D_10002E50, &D_8002AB50,
+    __osPiDevMgr.active = 1;
+    __osPiDevMgr.thread = &D_80035910;
+    __osPiDevMgr.cmdQueue = commandQueue;
+    __osPiDevMgr.evtQueue = &D_80036B40;
+    __osPiDevMgr.acsQueue = &__osPiAccessQueue;
+    __osPiDevMgr.dma = D_10023850;
+    __osPiDevMgr.edma = D_10023930;
+    func_800037F0(&D_80035910, 0, D_10002E50, &__osPiDevMgr,
                   &D_80036B40, priority);
-    func_80022A60(&D_80035910);
+    osStartThread(&D_80035910);
     func_80022DE0(savedMask);
     if (oldPriority != -1) {
-        func_80022BB0(0, oldPriority);
+        osSetThreadPri(0, oldPriority);
     }
 }

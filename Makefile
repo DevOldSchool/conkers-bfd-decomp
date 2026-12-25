@@ -412,8 +412,10 @@ endif
 $(ROM_BUILD_DIR)/$(ROM_NAME): $(ROM_BUILD_DIR)/conker.$(PROFILE).elf
 	$(OBJCOPY) -O binary $< $@
 
-$(BOOTSTRAP_SYMBOLS): $(ASM_SRCS) $(C_SRCS) config/symbols/$(PROFILE).txt scripts/create_bootstrap_symbols.py
-	python3 scripts/create_bootstrap_symbols.py --output $@ --symbols config/symbols/$(PROFILE).txt asm/$(PROFILE) $(C_SRCS)
+# The maintained exception code calls SDK functions by address label, which the
+# split assembly it replaces no longer uses once config/symbols names them.
+$(BOOTSTRAP_SYMBOLS): $(ASM_SRCS) $(C_SRCS) src/main/init_71D0.s config/symbols/$(PROFILE).txt scripts/create_bootstrap_symbols.py
+	python3 scripts/create_bootstrap_symbols.py --output $@ --symbols config/symbols/$(PROFILE).txt asm/$(PROFILE) $(C_SRCS) src/main/init_71D0.s
 
 # Selection can change through supported integration; regenerate cheaply and
 # preserve the file timestamp when the reviewed active mappings are unchanged.

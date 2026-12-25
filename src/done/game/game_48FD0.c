@@ -18,7 +18,7 @@ void func_1501BB20(void) {
     u64 temp_ret;
 
     if (D_80084064 != 0) {
-        temp_ret = func_10026968(25ULL, D_8002BD10);
+        temp_ret = func_10026968(25ULL, osClockRate);
         temp_ret = func_10026868(temp_ret, 1000000ULL);
         func_10024A40(D_800BE6E0, temp_ret, 0ULL, &D_8003B218, (void *)6);
         D_80084064 = 0;

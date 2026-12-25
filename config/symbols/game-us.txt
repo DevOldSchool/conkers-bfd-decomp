@@ -671,3 +671,23 @@ __conker_game_libm_qnan_f = 0x800ABB10; // size:0x4
 // Names from the SDK headers in lib/ultralib/include and the sources in
 // lib/ultralib/src. docs/evidence/names/README.md lists the file of each.
 __osEepStatus = 0x151DD710; // type:func
+osResetType = 0x8000030C;
+osCicId = 0x80000310;
+__osPiDevMgr = 0x8002AB50;
+__osPiTable = 0x8002AB6C;
+osClockRate = 0x8002BD10;
+__osPiAccessQueueEnabled = 0x8002BD60;
+__osViCurr = 0x8002BDE0;
+__osActiveQueue = 0x8002BDFC;
+__osRunningThread = 0x8002BE00;
+__osPiAccessQueue = 0x800428F8;
+__osCurrentTime = 0x800429B0;
+__osBaseCounter = 0x800429B8;
+__osViIntrCount = 0x800429BC;
+__osPfsPifRam = 0x800429D0;
+__osContPifRam = 0x80042A10;
+__osContLastCmd = 0x80042A50;
+__osMaxControllers = 0x80042A51;
+__osEepromTimer = 0x80042A58;
+__osEepromTimerQ = 0x80042A78;
+__osEepromTimerMsg = 0x80042A90;

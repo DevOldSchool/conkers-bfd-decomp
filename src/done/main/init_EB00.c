@@ -316,7 +316,7 @@ typedef struct {
 } SoundHandleEntry;
 
 extern SoundHandleEntry D_800425E0[];
-void func_800226F0(void *, s32);
+void bzero(void *, s32);
 void func_800176EC(void);
 
 void func_8000F1A8(void) {
@@ -325,7 +325,7 @@ void func_8000F1A8(void) {
     D_80042760 = 0;
     D_80041FD9 = 1;
     D_80041FD8 = 0;
-    func_800226F0(D_800425E0, 0x180);
+    bzero(D_800425E0, 0x180);
     for (index = 0; index < 0x10; index++) {
         D_800425E0[index].field2 = index + 0x10;
     }
@@ -361,7 +361,7 @@ void func_8000F248(s32 mode) {
         D_80041FD8 = 0x3C;
     }
     D_80041F5C = (u8 *)func_80003C40(0x6E2, 1, 0, 0);
-    func_800226F0(D_80041F5C, 0x6E2);
+    bzero(D_80041F5C, 0x6E2);
     if (mode == 0x31) {
         D_80041FDC = 0x36B0;
     } else {
@@ -531,14 +531,14 @@ s32 func_8000F6B8(s32 arg0, s16 arg1, s16 arg2, s16 arg3,
     return result;
 }
 s32 func_8000F3D0(u16);
-f32 func_80019AB0(s32);
+f32 alCents2Ratio(s32);
 void func_80017714(struct sndstate *, s16, s32);
 
 void func_8000F85C(u16 arg0, s16 arg1, s32 arg2) {
     if ((arg0 >= 0x10) && (func_8000F3D0(arg0) != 0)) {
         if (arg1 == 0x10) {
             f32 pitch;
-            pitch = func_80019AB0(arg2);
+            pitch = alCents2Ratio(arg2);
             arg2 = *(s32 *)&pitch;
         } else if (arg1 == 0x11) {
             arg1 = 0x10;
@@ -613,7 +613,7 @@ u16 func_8000FA64(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, // volati
     D_80041FE0[index].callback = callback;
     D_80041FE0[index].owner = (void *)owner;
     D_80041FE0[index].key = key;
-    D_80041FE0[index].pitch = func_80019AB0(cents);
+    D_80041FE0[index].pitch = alCents2Ratio(cents);
     D_80041FE0[index].field26 = 0;
     D_80041FE0[index].field28 = 0;
     D_80041FE0[index].cents = cents;
@@ -721,7 +721,7 @@ void func_8001001C(void *callback, void *owner, s32 key, s32 value, s32 cents) {
     for (index = 0; index < D_80042760; index++, record++) {
         if ((callback == record->callback) &&
             (owner == record->owner) && (key == record->key)) {
-            record->pitch = func_80019AB0(cents);
+            record->pitch = alCents2Ratio(cents);
             record->valueC = value;
         }
     }
@@ -1053,7 +1053,7 @@ u16 func_80010BE8(u16 arg0, s32 sound, u16 volume, u8 pan,
             arg5 = (u8)(arg5 | 0x7F);
         }
         func_80017438(D_8003E368, (sound & 0x7FFF), volume, pan,
-                     func_80019AB0(cents), arg5, bus, &D_800425E0[index].state);
+                     alCents2Ratio(cents), arg5, bus, &D_800425E0[index].state);
     }
     return result;
 }
@@ -1348,7 +1348,7 @@ void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
             }
             if (sound != 0) {
                 if (volume != 0) {
-                    f32 func_80019AB0(s32);
+                    f32 alCents2Ratio(s32);
 
                     fxmix = (pan & 0x80) | mix;
                     pan &= 0x7F;
@@ -1359,7 +1359,7 @@ void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
                         }
                         fxmix ^= 0x80;
                     }
-                    pitch.value = func_80019AB0(cents);
+                    pitch.value = alCents2Ratio(cents);
                     if (handle == 0) {
                         if (flags & 0xC00) {
                             if ((flags & 0xC00) == 0x400) {

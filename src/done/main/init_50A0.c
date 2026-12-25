@@ -28,13 +28,13 @@ void func_800039C0(void);
 void func_80005570(OSPfs *);
 s32 func_800057E0(OSMesgQueue *, OSPfs *, s32);
 void func_800093CC(void);
-void func_80022A60(OSThread *);
-void func_80022BB0(OSThread *, s32);
-void func_80022E00(OSThread *);
-void func_800242B0(void);
-void func_80024EA0(OSMesgQueue *, OSMesg, u32);
-void func_80024F10(void);
-u64 func_80024F40(void);
+void osStartThread(OSThread *);
+void osSetThreadPri(OSThread *, s32);
+void osStopThread(OSThread *);
+void __osViInit(void);
+void osViSetEvent(OSMesgQueue *, OSMesg, u32);
+void osWritebackDCacheAll(void);
+u64 osGetTime(void);
 void D_100049E0(void *);
 void D_100052A0(void *);
 
@@ -55,15 +55,15 @@ void func_800050A0(OSMesgQueue *queue) {
     D_8003B238 = 0xFF;
     D_8003B239 = 0;
     D_8003B23A = 0;
-    func_80023790(&D_8003B1E8, D_8003B660, 3);
-    func_80023790(&D_8003B200, D_8003B670, 1);
-    func_80023790(&D_8003B218, D_8003B680, 8);
+    osCreateMesgQueue(&D_8003B1E8, D_8003B660, 3);
+    osCreateMesgQueue(&D_8003B200, D_8003B670, 1);
+    osCreateMesgQueue(&D_8003B218, D_8003B680, 8);
     func_800039C0();
-    func_80024EA0(&D_8003B218, 0, 1);
+    osViSetEvent(&D_8003B218, 0, 1);
     func_800237C0(9, &D_8003B218, (OSMesg)1);
     func_800237C0(4, &D_8003B218, (OSMesg)2);
     func_800037F0(&D_8003B6A0.thread, 0x14, D_100049E0, 0, &D_8003B260[0x80], 13);
-    func_80022A60(&D_8003B6A0.thread);
+    osStartThread(&D_8003B6A0.thread);
 }
 
 void func_800051C8(SchedulerClient *client, OSMesgQueue *queue) {
@@ -73,14 +73,14 @@ void func_800051C8(SchedulerClient *client, OSMesgQueue *queue) {
 }
 
 void func_800051E8(void) {
-    func_80023580(D_8003B230, D_8003B240, 0);
+    osSendMesg(D_8003B230, D_8003B240, 0);
 }
 
 void func_80005218(void) {
-    func_80023790(&D_8003B9D0, D_8003B9E8, 2);
+    osCreateMesgQueue(&D_8003B9D0, D_8003B9E8, 2);
     func_800237C0(14, &D_8003B9D0, (OSMesg)5);
     func_800037F0(&D_8003B9F0.thread, 0x15, D_100052A0, 0, &D_8003B8D0[0x20], 250);
-    func_80022A60(&D_8003B9F0.thread);
+    osStartThread(&D_8003B9F0.thread);
 }
 
 void func_80005298(void) {
@@ -92,19 +92,19 @@ void func_800052A0(void *argument) {
     s32 i;
 
     if (__osShutdown == 0) {
-        func_80023440(&D_8003B9D0, &message, 1);
+        osRecvMesg(&D_8003B9D0, &message, 1);
     }
     D_8002AC5C = 1;
-    func_80022E00(&D_80035910);
-    func_80022E00(&D_80031AE0);
+    osStopThread(&D_80035910);
+    osStopThread(&D_80031AE0);
     func_800093CC();
-    resetTime = func_80024F40();
-    func_800242B0();
+    resetTime = osGetTime();
+    __osViInit();
     D_8002AAE0 = 1;
-    func_80022BB0(0, 11);
+    osSetThreadPri(0, 11);
     if (D_8002AAE4 != 0) {
         if (D_80084064 == 0) {
-            func_80023440(&D_800BE900, &D_800BE990, 1);
+            osRecvMesg(&D_800BE900, &D_800BE990, 1);
         }
         for (i = 0; i < 4; i++) {
             if (D_800BE944[i] != 0) {
@@ -114,11 +114,11 @@ void func_800052A0(void *argument) {
             }
         }
     }
-    while (func_80024F40() < resetTime + 0x22ADD7) {
+    while (osGetTime() < resetTime + 0x22ADD7) {
     }
-    while (func_80024F40() < resetTime + 0x7270E0) {
+    while (osGetTime() < resetTime + 0x7270E0) {
     }
-    func_80024F10();
+    osWritebackDCacheAll();
     while (1) {
     }
 }

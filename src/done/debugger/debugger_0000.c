@@ -400,7 +400,7 @@ s32 func_16000B14(struct OSThread_s *thread) {
     if ((((u32)D_8003C8E0 >> 24) & 0xFF) == 0xC) {
         thread = &D_80031AE0;
     }
-    frame = (u32 *)D_8002BDE0->framep; /* the SDK __osViCurr */
+    frame = (u32 *)__osViCurr->framep; /* the SDK __osViCurr */
     if ((saved = frame) == (u32 *)D_8002AAE8[1]) {
         *(s8 *)&D_16003888 = 1;
     }
@@ -679,9 +679,9 @@ s32 func_16001700(void) {
     u32 *cursor;
     u32 *end;
 
-    if (D_80042A50 != 1) {
+    if (__osContLastCmd != 1) {
         func_160018BC();
-        func_160019A8(1, D_80042A10);
+        func_160019A8(1, __osContPifRam);
         dummy = 0;
         deadline = func_10024770() + 0x30D40;
         while ((u32)func_10024770() < deadline) {
@@ -689,13 +689,13 @@ s32 func_16001700(void) {
         }
         func_160016F4(dummy);
     }
-    cursor = (u32 *)D_80042A10, end = (u32 *)&D_80042A50;
+    cursor = (u32 *)__osContPifRam, end = (u32 *)&__osContLastCmd;
     do {
         *cursor++ = 0xFF;
     } while (cursor < end);
     D_80042A4C = 0;
-    result = func_160019A8(0, D_80042A10);
-    D_80042A50 = 1;
+    result = func_160019A8(0, __osContPifRam);
+    __osContLastCmd = 1;
     read_dummy = 0;
     read_deadline = func_10024770() + 0xC3500;
     while ((u32)func_10024770() < read_deadline) {
@@ -719,11 +719,11 @@ typedef struct {
 } DebuggerControllerRead;
 
 void func_16001830(OSContPad *data) {
-    u8 *ptr = D_80042A10;
+    u8 *ptr = __osContPifRam;
     DebuggerControllerRead packet;
     s32 i;
 
-    for (i = 0; i < D_80042A51; i++, ptr += sizeof(packet), data++) {
+    for (i = 0; i < __osMaxControllers; i++, ptr += sizeof(packet), data++) {
         packet = *(DebuggerControllerRead *)ptr;
         data->errno = (packet.rxsize & 0xC0) >> 4;
         if (data->errno != 0) {
@@ -736,14 +736,14 @@ void func_16001830(OSContPad *data) {
 }
 
 void func_160018BC(void) {
-    u8 *ptr = D_80042A10;
+    u8 *ptr = __osContPifRam;
     DebuggerControllerRead packet;
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        ((u32 *)D_80042A10)[i] = 0;
+        ((u32 *)__osContPifRam)[i] = 0;
     }
-    ((u32 *)D_80042A10)[15] = 1;
+    ((u32 *)__osContPifRam)[15] = 1;
     packet.dummy = 0xFF;
     packet.txsize = 1;
     packet.rxsize = 4;
@@ -751,7 +751,7 @@ void func_160018BC(void) {
     packet.button = 0xFFFF;
     packet.stick_x = -1;
     packet.stick_y = -1;
-    for (i = 0; i < D_80042A51; i++, ptr += sizeof(packet)) {
+    for (i = 0; i < __osMaxControllers; i++, ptr += sizeof(packet)) {
         *(DebuggerControllerRead *)ptr = packet;
     }
     *ptr = 0xFE;

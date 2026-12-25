@@ -27,8 +27,8 @@ typedef struct VideoMode {
 } VideoMode;
 s32 func_80003C40(s32, s32, s32, s32);
 void func_80003ACC(s32, s32, s32);
-void func_800247C0(VideoMode *);
-void func_80024830(void *);
+void osViSetMode(VideoMode *);
+void osViSwapBuffer(void *);
 void func_85015FBC(s32, s32);
 VideoMode D_8002AB90 = {
     0, 0x3116, 0x124, 0x03E52239, 0x20D, 0xC15, 0x0C150C15, 0x008C02D5, 0x200, 0,
@@ -47,8 +47,8 @@ void func_800039C0(void) {
     D_800BE9C4 = (u16 *)func_80003C40(D_800BE620 * D_800BE624 * 2, 0xFF, 3, 0);
     func_80003ACC(0, 0, 0);
     func_85015FBC(D_800BE620, D_800BE624);
-    func_800247C0(D_80000300 == 2 ? &D_8002ABE0 : &D_8002AB90);
-    func_80024830(D_8002AAE8[D_800BE9C0 ^ 1]);
+    osViSetMode(D_80000300 == 2 ? &D_8002ABE0 : &D_8002AB90);
+    osViSwapBuffer(D_8002AAE8[D_800BE9C0 ^ 1]);
 }
 
 void func_80003ACC(s32 red, s32 green, s32 blue) {

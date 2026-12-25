@@ -25,9 +25,9 @@ typedef struct PakReply {
     u8 dataCrc;
 } PakReply;
 
-void func_80025750(void);
-void func_80025794(void);
-s32 func_800257C0(s32, void *);
+void __osSiGetAccess(void);
+void __osSiRelAccess(void);
+s32 __osSiRawStartDma(s32, void *);
 
 s32 func_80005570(PakDevice *device) {
     u8 *ptr;
@@ -35,13 +35,13 @@ s32 func_80005570(PakDevice *device) {
     s32 i;
     PakReply reply;
 
-    func_80025750();
-    D_80042A50 = 3;
-    func_800257C0(1, D_8003BC30[device->channel]);
-    func_80023440(device->queue, 0, 1);
-    func_800257C0(0, D_800429D0);
-    func_80023440(device->queue, 0, 1);
-    ptr = D_800429D0;
+    __osSiGetAccess();
+    __osContLastCmd = 3;
+    __osSiRawStartDma(1, D_8003BC30[device->channel]);
+    osRecvMesg(device->queue, 0, 1);
+    __osSiRawStartDma(0, __osPfsPifRam);
+    osRecvMesg(device->queue, 0, 1);
+    ptr = __osPfsPifRam;
     if (device->channel != 0) {
         for (i = 0; i < device->channel; i++) {
             ptr++;
@@ -52,7 +52,7 @@ s32 func_80005570(PakDevice *device) {
     if (result == 0 && reply.dataCrc != 0) {
         result = 4;
     }
-    func_80025794();
+    __osSiRelAccess();
     return result;
 }
 
@@ -62,13 +62,13 @@ s32 func_800056A0(PakDevice *device) {
     s32 i;
     PakReply reply;
 
-    func_80025750();
-    D_80042A50 = 3;
-    func_800257C0(1, D_8003BD30[device->channel]);
-    func_80023440(device->queue, 0, 1);
-    func_800257C0(0, D_800429D0);
-    func_80023440(device->queue, 0, 1);
-    ptr = D_800429D0;
+    __osSiGetAccess();
+    __osContLastCmd = 3;
+    __osSiRawStartDma(1, D_8003BD30[device->channel]);
+    osRecvMesg(device->queue, 0, 1);
+    __osSiRawStartDma(0, __osPfsPifRam);
+    osRecvMesg(device->queue, 0, 1);
+    ptr = __osPfsPifRam;
     if (device->channel != 0) {
         for (i = 0; i < device->channel; i++) {
             ptr++;
@@ -79,6 +79,6 @@ s32 func_800056A0(PakDevice *device) {
     if (result == 0 && reply.dataCrc != 0xEB) {
         result = 4;
     }
-    func_80025794();
+    __osSiRelAccess();
     return result;
 }

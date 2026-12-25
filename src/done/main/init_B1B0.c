@@ -289,7 +289,7 @@ SequenceVolumeEntry D_8002B074[150] = {
 s32 D_8002B9D4[8] = { 1, 0, 0, 0, 0, 0, 0, 0 };
 u16 D_8002B9F4[8] = { 1, 3, 4, 8, 16, 32, 0, 0 };
 extern SequenceRecordState tuneArray[];
-void func_800226F0(void *, s32);
+void bzero(void *, s32);
 
 SequenceRecordState *func_8000B2F4(s32 arg0) {
     s32 index;
@@ -297,7 +297,7 @@ SequenceRecordState *func_8000B2F4(s32 arg0) {
     index = 0;
     for (;;) {
         if (tuneArray[index].id == -1) {
-            func_800226F0(&tuneArray[index], 0x64);
+            bzero(&tuneArray[index], 0x64);
             tuneArray[index].index = -1;
             if (arg0 < 0x96) {
                 tuneArray[index].target = D_8002B074[arg0].volume;
@@ -1045,7 +1045,7 @@ void func_8000CEAC(s32 arg0) {
         modes = D_800417B0[arg0]->field8;
         masks = D_800417B0[arg0]->fieldC;
         D_800418AC[arg0] = 0;
-        while (func_80023440((OSMesgQueue *)(D_80041E58 + arg0 * 0x18), &message, 0) == 0) {
+        while (osRecvMesg((OSMesgQueue *)(D_80041E58 + arg0 * 0x18), &message, 0) == 0) {
             index = (s32)message & 7;
             if ((s32)message & 0x10) {
                 if (index < 2) {
@@ -1453,7 +1453,7 @@ fallback_lookup:
         outgoing = func_8000B1FC(arg1);
         if (outgoing != 0) {
             if (arg0 != 0) {
-                func_800226F0(outgoing, 0x64);
+                bzero(outgoing, 0x64);
                 outgoing->index = -1;
                 if (arg0 < 0x96) {
                     outgoing->target = D_8002B074[arg0].volume;
@@ -1877,7 +1877,7 @@ void func_8000E934(void) {
         D_80041890[i] = 0;
         D_80041880[i] = 0;
     }
-    func_800226F0(tuneArray, 0x4B0);
+    bzero(tuneArray, 0x4B0);
     D_800419A0 = 0;
     for (index = 0; index < 12; index++) {
         tuneArray[index].id = -1;

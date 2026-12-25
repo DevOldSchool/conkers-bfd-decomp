@@ -8,14 +8,14 @@
  */
 
 #if PROFILE_US
-#define queue_start func_800226F0
+#define queue_start bzero
 #define configure_task func_800061F8
-#define reset_task func_80022790
-#define set_interrupt_mask func_80022A30
-#define get_interrupt_mask func_80022A40
-#define enable_interrupts func_80022A50
+#define reset_task osInitialize
+#define set_interrupt_mask __osSetSR
+#define get_interrupt_mask __osGetSR
+#define enable_interrupts __osSetFpcCsr
 #define queue_message func_800037F0
-#define start_task func_80022A60
+#define start_task osStartThread
 #define bss_start D_8002D4B0
 #define task_stack D_8002D8B0
 #define task_queue D_800318B0
@@ -58,9 +58,9 @@ void func_80004514(u32, void *, u32, s32);
 void func_80005218(void);
 s32 func_80006240(s32, void *, s32);
 void func_8000709C(void);
-void func_80022C90(void *, s32);
-void func_80022D10(void *, s32);
-void func_80022BB0(OSThread *, s32);
+void osInvalICache(void *, s32);
+void osInvalDCache(void *, s32);
+void osSetThreadPri(OSThread *, s32);
 void func_80001420(void);
 void func_80004074(s32);
 void func_80005B04(s32);
@@ -93,10 +93,10 @@ void func_80001050(void) {
 void func_800010F8(s32 arg0) {
     func_80004470();
     queue_message(&D_80031AE0, 3, &D_10001194, arg0, &task_queue, 10);
-    if ((D_8002AC5C == 0) && (D_80000310 == 0x17D9)) {
+    if ((D_8002AC5C == 0) && (osCicId == 0x17D9)) {
         start_task(&D_80031AE0);
     }
-    func_80022BB0(&task_queue, 0);
+    osSetThreadPri(&task_queue, 0);
     for (;;) {
     }
 }
@@ -113,13 +113,13 @@ void func_80001194(s32 arg0) {
 
     func_80005218();
     clear_size = 0x80400000 - (s32)queue_end;
-    if (D_8000030C == 0) {
+    if (osResetType == 0) {
         queue_start(queue_end, clear_size);
     } else {
         queue_start(&D_800E9D10, 0x80400000 - (s32)&D_800E9D10);
     }
-    func_80022C90(queue_end, clear_size);
-    func_80022D10(queue_end, clear_size);
+    osInvalICache(queue_end, clear_size);
+    osInvalDCache(queue_end, clear_size);
     func_80003920();
     func_80003930();
     func_80003BD0();

@@ -93,10 +93,10 @@ AudioEffectParameters D_8002AE54 = { {
 } };
 
 void func_80012588(s32);
-void *func_80012844(u8 *, s32, ALHeap *, s32, s32);
+void *alHeapDBAlloc(u8 *, s32, ALHeap *, s32, s32);
 void func_80018DA0(void *, AudioDriverConfig *);
-void func_80022A60(OSThread *);
-s32 func_800263D0(u32);
+void osStartThread(OSThread *);
+s32 osAiSetFrequency(u32);
 void func_800037F0(OSThread *, s32, void (*)(void *), void *, void *, s32);
 void D_10009400(void *);
 ALDMAproc D_10009980(void *);
@@ -104,7 +104,7 @@ ConkerBankFetch D_10009FFC(void);
 void D_10009B2C(void *);
 void D_10009B90(void *);
 void D_10009B4C(void *);
-void func_800226F0(void *, s32);
+void bzero(void *, s32);
 extern AudioTaskRecord *D_8003E390[3];
 extern AudioDmaNode D_800406B8[];
 extern AudioBufferState D_80040AC8[];
@@ -130,7 +130,7 @@ void func_80008F90(AudioDriverConfig *c, s32 pri, AudioDeviceConfig *amc) {
 
     func_80012588((s32)&D_8003E370);
     c->dma = D_10009980;
-    c->outputRate = func_800263D0(amc->frequency);
+    c->outputRate = osAiSetFrequency(amc->frequency);
     c->fetch = D_10009FFC;
     c->release = D_10009B2C;
     c->retain = D_10009B90;
@@ -161,10 +161,10 @@ void func_80008F90(AudioDriverConfig *c, s32 pri, AudioDeviceConfig *amc) {
 
             AUDIO_LINK(ln, to);
         }
-        D_800406B8[i].buffer = func_80012844(0, 0, c->heap, 1, 0x800);
+        D_800406B8[i].buffer = alHeapDBAlloc(0, 0, c->heap, 1, 0x800);
     }
-    D_800406B8[i].buffer = func_80012844(0, 0, c->heap, 1, 0x800);
-    func_800226F0(D_80040AC8, 0x4B0);
+    D_800406B8[i].buffer = alHeapDBAlloc(0, 0, c->heap, 1, 0x800);
+    bzero(D_80040AC8, 0x4B0);
     D_80040AC8[0].prev = NULL;
     D_80040AC8[0].next = NULL;
     for (i = 0; i < 49; i++) {
@@ -179,28 +179,28 @@ void func_80008F90(AudioDriverConfig *c, s32 pri, AudioDeviceConfig *amc) {
     D_80040AC8[i].buffer = NULL;
     for (i = 0; i < 2; i++) {
         ((AudioWorkSlots *)D_8003E388)->commands[i] =
-            func_80012844(0, 0, c->heap, 1, amc->maxCommands * sizeof(Acmd));
+            alHeapDBAlloc(0, 0, c->heap, 1, amc->maxCommands * sizeof(Acmd));
     }
     D_80040F94 = amc->maxCommands;
     for (i = 0; i < 3; i++) {
-        ((AudioWorkSlots *)D_8003E388)->tasks[i] = func_80012844(0, 0, c->heap, 1, 0x90);
+        ((AudioWorkSlots *)D_8003E388)->tasks[i] = alHeapDBAlloc(0, 0, c->heap, 1, 0x90);
         ((AudioWorkSlots *)D_8003E388)->tasks[i]->completion.type = 2;
         ((AudioWorkSlots *)D_8003E388)->tasks[i]->completion.record = ((AudioWorkSlots *)D_8003E388)->tasks[i];
-        ((AudioWorkSlots *)D_8003E388)->tasks[i]->buffer = func_80012844(0, 0, c->heap, 1, D_80040F90 * 4);
+        ((AudioWorkSlots *)D_8003E388)->tasks[i]->buffer = alHeapDBAlloc(0, 0, c->heap, 1, D_80040F90 * 4);
     }
-    func_80023790(&D_8003E608, D_8003E620, 8);
-    func_80023790(&D_8003E5D0, D_8003E5E8, 8);
-    func_80023790(&D_80041298, D_800412B0, 0x20);
-    func_80023790(&D_800416F0, D_80041708, 0x28);
+    osCreateMesgQueue(&D_8003E608, D_8003E620, 8);
+    osCreateMesgQueue(&D_8003E5D0, D_8003E5E8, 8);
+    osCreateMesgQueue(&D_80041298, D_800412B0, 0x20);
+    osCreateMesgQueue(&D_800416F0, D_80041708, 0x28);
     func_800037F0((OSThread *)D_8003E3A0, 4, D_10009400, 0, &D_800406A0, pri);
     D_8002AE40 = 1;
-    func_80022A60((OSThread *)D_8003E3A0);
+    osStartThread((OSThread *)D_8003E3A0);
 }
-void func_80022E00(OSThread *);
+void osStopThread(OSThread *);
 
 void func_800093CC(void) {
     if (D_8002AE40 != 0) {
-        func_80022E00((OSThread *)D_8003E3A0);
+        osStopThread((OSThread *)D_8003E3A0);
     }
 }
 
@@ -225,7 +225,7 @@ void func_80009400(s32 arg0) {
     client.flags = 0;
     func_800051C8(&client, &D_8003E5D0);
     while (done == 0) {
-        func_80023440(&D_8003E5D0, &message, 1);
+        osRecvMesg(&D_8003E5D0, &message, 1);
         if (D_8002AC5C != 0) {
             *(s16 *)message = 4;
         }
@@ -238,7 +238,7 @@ void func_80009400(s32 arg0) {
             if (cadence == 0 &&
                 func_800095A0(D_8003E390[D_8002AE44 % 3U], previous) != 0) {
                 if (first == 0) {
-                    func_80023440(&D_8003E608, &message, 1);
+                    osRecvMesg(&D_8003E608, &message, 1);
                     previous = ((AudioCompletionMessage *)message)->record;
                 }
                 first = 0;
@@ -255,15 +255,15 @@ void func_80009400(s32 arg0) {
     }
     func_80018E0C(D_8003E640);
     for (;;) {
-        func_80023440(&D_8003E5D0, &message, 1);
+        osRecvMesg(&D_8003E5D0, &message, 1);
     }
 }
-u32 func_800233C0(void *);
+u32 osVirtualToPhysical(void *);
 s32 func_80002DB0(void *, u32);
 void func_800099BC(void);
 void func_8000A03C(void);
 Acmd *func_80019498(Acmd *, s32 *, s16 *, s32);
-void func_80024F10(void);
+void osWritebackDCacheAll(void);
 
 s32 func_800095A0(AudioTaskRecord *info, AudioTaskRecord *lastInfo) {
     s16 *audioPtr;
@@ -273,7 +273,7 @@ s32 func_800095A0(AudioTaskRecord *info, AudioTaskRecord *lastInfo) {
     AudioSchedulerTask *t;
     u32 end;
 
-    audioPtr = (s16 *)func_800233C0(info->buffer);
+    audioPtr = (s16 *)osVirtualToPhysical(info->buffer);
     func_800099BC();
     func_8000A03C();
     samplesLeft = *(volatile u32 *)0xA4500004 >> 2;
@@ -318,8 +318,8 @@ s32 func_800095A0(AudioTaskRecord *info, AudioTaskRecord *lastInfo) {
     t->task.t.ucode_data_size = 0x800;
     t->task.t.yield_data_ptr = NULL;
     t->task.t.yield_data_size = 0x400;
-    func_80024F10();
-    func_80023580(&D_8003B200, t, 1);
+    osWritebackDCacheAll();
+    osSendMesg(&D_8003B200, t, 1);
     D_8002AE4C ^= 1;
     return 1;
 }
@@ -335,7 +335,7 @@ typedef struct {
 extern AudioDmaManager D_80040F78;
 s32 D_100097CC(s32, s32, void *);
 
-s32 func_80024920(OSIoMesg *, s32, s32, u32, void *, u32,
+s32 osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32,
                  OSMesgQueue *);
 
 s32 func_800097CC(s32 addr, s32 len, void *state) {
@@ -356,7 +356,7 @@ s32 func_800097CC(s32 addr, s32 len, void *state) {
         } else if (addrEnd <= buffEnd) {
             dmaPtr->frame = D_8002AE44;
             foundBuffer = dmaPtr->buffer + addr - dmaPtr->address;
-            return (s32)func_800233C0(foundBuffer);
+            return (s32)osVirtualToPhysical(foundBuffer);
         }
         lastDmaPtr = dmaPtr;
         dmaPtr = dmaPtr->next;
@@ -398,9 +398,9 @@ s32 func_800097CC(s32 addr, s32 len, void *state) {
     addr -= delta;
     dmaPtr->address = addr;
     dmaPtr->frame = D_8002AE44;
-    func_80024920(&D_80040F98[D_8002AE48++], 1, 0, addr, foundBuffer, 0x800,
+    osPiStartDma(&D_80040F98[D_8002AE48++], 1, 0, addr, foundBuffer, 0x800,
                   &D_80041298);
-    return (s32)(func_800233C0(foundBuffer) + delta);
+    return (s32)(osVirtualToPhysical(foundBuffer) + delta);
 }
 
 ALDMAproc func_80009980(void *state) {
@@ -422,8 +422,8 @@ void func_800099BC(void) {
     i = 0;
     if (D_8002AE48 != 0) {
         do {
-            if (func_80023440(&D_80041298, &message, 0) == -1) {
-                func_80023440(&D_80041298, &message, 1);
+            if (osRecvMesg(&D_80041298, &message, 0) == -1) {
+                osRecvMesg(&D_80041298, &message, 1);
             }
             i++;
         } while (i < D_8002AE48);
@@ -537,8 +537,8 @@ void func_80009BE4(void *arg0) {
 }
 s32 func_80003C40(s32, s32, s32, s32);
 void func_800043B4(void *, s32);
-void func_80022D10(void *, s32);
-void func_80023D20(void *, s32);
+void osInvalDCache(void *, s32);
+void osWritebackDCache(void *, s32);
 
 void *func_80009CBC(void *arg0, s32 mode) {
     AudioBufferState *record;
@@ -626,14 +626,14 @@ void *func_80009CBC(void *arg0, s32 mode) {
             if (D_8002AE50 < 0x28U) {
                 alignedSize = (size + 0xF) & ~0xF;
                 record->buffer = (void *)func_80003C40(alignedSize, 0xFF, 2, 0);
-                func_800226F0(record->buffer, alignedSize);
+                bzero(record->buffer, alignedSize);
             } else {
                 record->buffer = 0;
             }
             if (record->buffer != 0) {
-                func_80023D20(record->buffer, alignedSize);
-                func_80022D10(record->buffer, alignedSize);
-                func_80024920(&D_80041330[D_8002AE50++], 1, 0,
+                osWritebackDCache(record->buffer, alignedSize);
+                osInvalDCache(record->buffer, alignedSize);
+                osPiStartDma(&D_80041330[D_8002AE50++], 1, 0,
                              (value >> 5) & ~7U, record->buffer, alignedSize,
                              &D_800416F0);
                 *(u32 *)arg0 = (u32)record;
@@ -702,7 +702,7 @@ void func_8000A03C(void) {
     received = 0;
     message = 0;
     for (i = 0; i < D_8002AE50; i++) {
-        if (func_80023440(&D_800416F0, &message, 0) != -1) {
+        if (osRecvMesg(&D_800416F0, &message, 0) != -1) {
             record = D_800406A0.pending;
             received++;
             found = 0;

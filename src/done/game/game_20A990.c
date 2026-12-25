@@ -54,7 +54,7 @@ s32 func_151DD4E0(OSMesgQueue *arg0, u8 arg1, u8 *arg2) {
     func_100257C0(1, D_800E0A30);
     func_10023440(arg0, NULL, 1);
     func_100257C0(0, D_800E0A30);
-    D_80042A50 = 5;
+    __osContLastCmd = 5;
     func_10023440(arg0, NULL, 1);
     ptr += 4;
     packet = *(Packet12 *)ptr;
@@ -129,7 +129,7 @@ s32 __osEepStatus(OSMesgQueue *arg0, OSContStatus *arg1) {
     *ptr = 0xFE;
     result = func_100257C0(1, D_800E0A30);
     func_10023440(arg0, NULL, 1);
-    D_80042A50 = 0xFE;
+    __osContLastCmd = 0xFE;
     if (result != 0) {
         return result;
     }

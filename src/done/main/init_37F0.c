@@ -28,7 +28,7 @@ void func_800037F0(OSThread *thread, s32 id, void (*entry)(void *),
     thread->state = 1;
     thread->flags = 0;
     mask = func_80022DC0();
-    thread->tlnext = D_8002BDFC;
-    D_8002BDFC = thread;
+    thread->tlnext = __osActiveQueue;
+    __osActiveQueue = thread;
     func_80022DE0(mask);
 }
