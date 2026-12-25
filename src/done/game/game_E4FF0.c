@@ -54,7 +54,7 @@ typedef struct GameE4FF0Packet {
     s32 words58[9];
     u8 bytes7C[4];
     s16 shorts80[2];
-    s32 field84;
+    s32 groundMaterial;
 } GameE4FF0Packet;
 
 void func_150B82D0(f32 *, f32 *, f32 *, f32 *, u8, s32);
@@ -70,7 +70,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void func_150B7B40(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_150B7B40(struct127 *arg0, u8 arg1, s32 group) {
     Vec3f targets[2];
     Vec3f origin;
     f32 speed;
@@ -142,8 +142,8 @@ void func_150B7B40(struct127 *arg0, u8 arg1, s32 arg2) {
     } else {
         ratio = 1.0f;
     }
-    func_150B82D0(&pos, &height, &radius, &ratio, arg1, arg2);
-    func_150B85C0(&pos, &height, &radius, arg1, arg2);
+    func_150B82D0(&pos, &height, &radius, &ratio, arg1, group);
+    func_150B85C0(&pos, &height, &radius, arg1, group);
     {
         s16 yaw;
         s16 pitch;
@@ -264,8 +264,8 @@ void func_150B7B40(struct127 *arg0, u8 arg1, s32 arg2) {
             packet.bytes7C[1] = 7;
             packet.shorts80[0] = 0xA;
             packet.shorts80[1] = 0x19;
-            packet.field84 = arg0->groundMaterial;
-            func_15151A38(&packet, arg1, arg2);
+            packet.groundMaterial = arg0->groundMaterial;
+            func_15151A38(&packet, arg1, group);
         }
     }
 }
@@ -346,7 +346,7 @@ typedef struct GameE4FF0Descriptor {
 
 void *func_15130374(s32, u8, s32, u8, s32);
 
-void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
+void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     GameE4FF0Descriptor descriptor;
     s32 second;
     s32 first;
@@ -390,7 +390,7 @@ void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
     descriptor.drawCallback = -1;
     descriptor.callbackSet = 0;
     descriptor.field24 = 1.009518f;
-    func_15130374((s32)&descriptor, 1, 0, arg3, arg4);
+    func_15130374((s32)&descriptor, 1, 0, arg3, group);
 }
 f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);

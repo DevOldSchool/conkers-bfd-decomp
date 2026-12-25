@@ -195,12 +195,12 @@ void func_150CB1F4(struct127 *arg0, s32 arg1, s32 arg2) {
                   0, 0xFF, sparks, 0xF, 0, 0.0f, sparkColor, 0xFF);
 }
 s32 func_150CB7CC(QuadEffect *arg0) {
-    s16 temp_v0;
+    s16 timer;
     s32 temp_v1;
 
-    temp_v0 = arg0->timer;
-    if (temp_v0 < 0x20) {
-        temp_v1 = temp_v0 * 8;
+    timer = arg0->timer;
+    if (timer < 0x20) {
+        temp_v1 = timer * 8;
         if (temp_v1 < (s32)arg0->alpha) {
             arg0->alpha = (u8) temp_v1;
         }
@@ -259,16 +259,16 @@ typedef struct GameF8590EffectPacket {
 
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-s32 func_150CB800(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
+s32 func_150CB800(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
     GameF8590EffectPacket packet;
     f32 fraction;
     u32 random;
 
-    packet.positionX = arg2;
-    packet.positionY = arg3;
-    packet.positionZ = arg4;
+    packet.positionX = positionX;
+    packet.positionY = positionY;
+    packet.positionZ = positionZ;
     packet.scaleZ = packet.scaleY = packet.scaleX = 1.0f;
     packet.flags = 0x29E8;
     packet.rotationZ = packet.rotationY = packet.rotationX = 0.0f;
@@ -307,7 +307,7 @@ s32 func_150CB800(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
 
 s32 func_150CBA30(GameF8590SprayEffect *arg0) {
     f32 temp_fv0;
-    s16 temp_v0;
+    s16 timer;
     s32 temp_v1;
 
     arg0->tail.duration = (s16) (arg0->tail.duration - D_800BE9E4);
@@ -317,9 +317,9 @@ s32 func_150CBA30(GameF8590SprayEffect *arg0) {
         arg0->beam.height = arg0->beam.height + temp_fv0;
     }
     if (arg0->beam.flags & 1) {
-        temp_v0 = arg0->beam.timer;
-        if (temp_v0 < 0x20) {
-            temp_v1 = temp_v0 * 8;
+        timer = arg0->beam.timer;
+        if (timer < 0x20) {
+            temp_v1 = timer * 8;
             if (temp_v1 < (s32) arg0->beam.alpha) {
                 arg0->beam.alpha = (u8) temp_v1;
             }

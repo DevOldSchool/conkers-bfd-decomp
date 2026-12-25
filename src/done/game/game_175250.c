@@ -21,25 +21,25 @@ typedef struct {
     u8 unk_1E[2];
 } Struct15147DA0;
 
-void *func_15147DA0(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4,
-                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                    s32 arg10, void *arg11, s32 arg12, u8 arg13, s32 arg14) {
+void *func_15147DA0(void *arg0, void *arg1, s32 arg2, s32 update, s32 callback,
+                    s32 endCallback, s32 hitCallback, s32 hitCallback3, s32 arg8, s32 arg9,
+                    s32 arg10, void *arg11, s32 arg12, u8 arg13, s32 group) {
     TrailEffect *effect;
     TrailMotion *motion;
 
     ((TrailEffectParams *)arg0)->callbackSet = 1;
     effect = func_15147A80(arg0, (void *)(arg2 + 0x48), 0x14, 1, 0, 1,
-                           arg9, arg10, arg12, arg13, arg14);
+                           arg9, arg10, arg12, arg13, group);
     if (effect == 0) {
         return 0;
     }
     motion = effect->data;
     func_10022EC0(motion, arg1, 0x20);
-    motion->update = arg3;
-    motion->callback = arg4;
-    motion->endCallback = arg5;
-    motion->hitCallback = arg6;
-    motion->hitCallback3 = arg7;
+    motion->update = update;
+    motion->callback = callback;
+    motion->endCallback = endCallback;
+    motion->hitCallback = hitCallback;
+    motion->hitCallback3 = hitCallback3;
     motion->unk_25 = arg8;
     *(Struct15147DA0 *)&motion->renderFlags = *(Struct15147DA0 *)arg11;
     return effect;
@@ -119,7 +119,7 @@ Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_1514803C(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
+Gfx *func_1514803C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     TrailMotion *motion;
     Game175250Vertex *vtx;
     u8 flag;
@@ -141,7 +141,7 @@ Gfx *func_1514803C(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
     if (arg0->count >= 2) {
         func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 - 2) * sizeof(Game175250Vertex), (void **)&vtx, NULL);
         if (vtx == NULL) {
-            return arg1;
+            return gdl;
         }
         // RULE-EXCEPTION: redundant test, the reference tests vtx again after the early return (0x151480CC beqz $v0); without it scores 1840
         if (vtx != NULL) {
@@ -154,18 +154,18 @@ Gfx *func_1514803C(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
             texture = func_1514306C(0, motion->texture, 0, 2);
             if (texture != D_800DD1B0) {
                 D_800915A4.image = D_80091564[motion->texture];
-                arg1 = (Gfx *)func_150950D4(arg1, &D_800915A4, 0, 0, 0, 0, 2, 0x100, 0x100, (motion->flags & 0x80) ? 0x3E : 3);
+                gdl = (Gfx *)func_150950D4(gdl, &D_800915A4, 0, 0, 0, 0, 2, 0x100, 0x100, (motion->flags & 0x80) ? 0x3E : 3);
                 D_800DD1B0 = texture;
             }
             func_151441A4(&first.red, &first.green, &first.blue, &first.alpha, 0, 0, 0, 0, 0, 0, 0,
                           motion->alpha, motion->intensity, motion->primMode);
             func_151442FC(&second.red, &second.green, &second.blue, &second.alpha, 0, 0, 0, 0, 0, 0, 0,
                           motion->alpha, motion->intensity, motion->envMode);
-            arg1 = func_15142B7C(arg1, motion->geometrySet, motion->geometryClear);
-            arg1 = func_15142C10(arg1, second.red, second.green, second.blue, second.alpha, &flag);
-            arg1 = func_15142CF0(arg1, 0, 0, first.red, first.green, first.blue, first.alpha, &flag);
-            arg1 = func_1513F4E4(arg1, motion->combineMode, &flag);
-            arg1 = func_15142FBC(arg1, motion->renderFlags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | motion->renderFlags2 | motion->renderFlags3,
+            gdl = func_15142B7C(gdl, motion->geometrySet, motion->geometryClear);
+            gdl = func_15142C10(gdl, second.red, second.green, second.blue, second.alpha, &flag);
+            gdl = func_15142CF0(gdl, 0, 0, first.red, first.green, first.blue, first.alpha, &flag);
+            gdl = func_1513F4E4(gdl, motion->combineMode, &flag);
+            gdl = func_15142FBC(gdl, motion->renderFlags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | motion->renderFlags2 | motion->renderFlags3,
                                  D_800A4AC8[motion->renderMode][0] | D_800A4AC8[motion->renderMode][1], &flag);
             previous = arg0->head - 1;
             if (previous < 0) {
@@ -265,9 +265,9 @@ Gfx *func_1514803C(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
                 vtx->a = 0xFF;
                 vtx->flag = 0;
                 vtx++;
-                gSPVertex(arg1++, vtx - 4, 4, 0);
-                gSP1Triangle(arg1++, 0, 1, 2, 0);
-                gSP1Triangle(arg1++, 1, 3, 2, 0);
+                gSPVertex(gdl++, vtx - 4, 4, 0);
+                gSP1Triangle(gdl++, 0, 1, 2, 0);
+                gSP1Triangle(gdl++, 1, 3, 2, 0);
                 previous = index;
                 index--;
                 if (index < 0) {
@@ -278,7 +278,7 @@ Gfx *func_1514803C(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
             } while (previous != arg0->tail);
         }
     }
-    return arg1;
+    return gdl;
 }
 
 s32 func_151488C4(TrailEffect *arg0) {
@@ -492,9 +492,9 @@ typedef struct Game175250SecondaryPacket {
     u8 pad1C[4];
 } Game175250SecondaryPacket;
 
-void func_15148F1C(u8 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
-                    s32 arg5, s32 arg6, f32 arg7, s16 arg8, f32 arg9,
-                    f32 arg10, u8 arg11) {
+void func_15148F1C(u8 texture, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
+                    s32 arg5, s32 arg6, f32 arg7, s16 timer, f32 width,
+                    f32 gravity, u8 arg11) {
     f32 amount;
     Game175250PrimaryPacket primary;
     Game175250SecondaryPacket secondary;
@@ -513,23 +513,23 @@ void func_15148F1C(u8 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
     primary.flags = 1;
     secondary.intensity = 0xFF;
     secondary.flags = 8;
-    secondary.texture = arg0;
-    if (arg0 == 0xA) {
+    secondary.texture = texture;
+    if (texture == 0xA) {
         secondary.flags = 0x28;
     }
 
     primary.x = arg1;
     primary.y = arg2;
     primary.z = arg3;
-    secondary.width = arg9;
-    secondary.gravity = arg10;
+    secondary.width = width;
+    secondary.gravity = gravity;
     amount = arg7 * channel0;
     secondary.velocityX = amount * channel3;
     secondary.velocityY = -arg7 * channel1;
     secondary.alpha = 0xFF;
     secondary.velocityZ = amount * channel2;
     primary.capacity = arg4 + 3;
-    primary.timer = arg8;
+    primary.timer = timer;
 
     colors.values[0] = 0;
     colors.values[1] = 1;

@@ -240,7 +240,7 @@ typedef struct Game1188E0Event {
 
 void *func_151D8868(void *, s32, u8, s32);
 
-void func_150EBC80(void *arg0, u8 arg1, s32 arg2) {
+void func_150EBC80(void *arg0, u8 arg1, s32 group) {
     Vec3f position;
     f32 random;
     f32 step;
@@ -253,22 +253,22 @@ void func_150EBC80(void *arg0, u8 arg1, s32 arg2) {
     position.z = ((s16 *)arg0)[2];
     step = ((s16 *)arg0)[4] * 0.5f;
     func_150E83AC(&position, (s16)((func_150ADA20() % 101U) + 0x12C),
-                  arg1, arg2);
+                  arg1, group);
     event.flags = 1;
     event.duration = (func_150ADA20() % 21U) + 0xF;
     event.strength = 0;
     event.updateCallback = -1;
     event.viewMask = 1;
-    func_151D8868(&event, 0, arg1, arg2);
-    func_15164F0C(0, 0, 0, arg1, arg2);
+    func_151D8868(&event, 0, arg1, group);
+    func_15164F0C(0, 0, 0, arg1, group);
     scale = 1.6409999f;
     index = 0;
     do {
-        func_151D3FF4(&position, arg1, arg2);
-        func_151D5514(&position, arg1, arg2);
+        func_151D3FF4(&position, arg1, group);
+        func_151D5514(&position, arg1, group);
         random = func_150ADA68();
         func_151541B8(&position, random * 4.0f + 12.0f, scale,
-                     (f32)((func_150ADA20() % 56U) + 0xC8), 0.0f, arg1, arg2);
+                     (f32)((func_150ADA20() % 56U) + 0xC8), 0.0f, arg1, group);
         index++;
         position.y += step;
     } while (index < 2);

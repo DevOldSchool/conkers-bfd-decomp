@@ -33,19 +33,19 @@ void func_151D40D4(void *, s32, s32, s32, s32, s32, s32, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 void func_151D5514(void *, u8, s32);
 
-void func_150E0870(Game10DD20Object *arg0, u8 arg1, s32 arg2) {
+void func_150E0870(Game10DD20Object *actor, u8 arg1, s32 group) {
     Vec3f origin;
     Vec3f impact;
     u8 hitValid;
 
-    if (arg0 != NULL) {
+    if (actor != NULL) {
         if (D_800C35EA[0] != 1) {
-            func_10010630(0x2BB, arg0, 0x7FFF, 0x3E8, 0x7D0);
-            func_10010630(0x2BA, arg0, 0x7FFF, 0x3E8, 0x7D0);
+            func_10010630(0x2BB, actor, 0x7FFF, 0x3E8, 0x7D0);
+            func_10010630(0x2BA, actor, 0x7FFF, 0x3E8, 0x7D0);
         }
-        origin.x = arg0->position.x;
-        origin.y = arg0->position.y + 20.0f;
-        origin.z = arg0->position.z;
+        origin.x = actor->position.x;
+        origin.y = actor->position.y + 20.0f;
+        origin.z = actor->position.z;
         hitValid = 0;
         {
             Vec3f top;
@@ -54,7 +54,7 @@ void func_150E0870(Game10DD20Object *arg0, u8 arg1, s32 arg2) {
             top.x = origin.x;
             top.y = origin.y + 100.0f;
             top.z = origin.z;
-            func_1504715C(&hit, arg0);
+            func_1504715C(&hit, actor);
             if (func_15046C80(&top, 0, origin.y - 200.0f, &hit) && (hit.flags & 1)) {
                 impact.x = top.x;
                 hitValid = 1;
@@ -64,14 +64,14 @@ void func_150E0870(Game10DD20Object *arg0, u8 arg1, s32 arg2) {
                               hit.vertices, &impact, func_150ADA20() % 302U + 500, 0, 1, 0, 0, 0, arg1, 0);
             }
         }
-        func_151D5404(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, arg1, arg2);
-        func_151D5334(&origin, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, arg2);
-        func_151D5514(&origin, arg1, arg2);
-        func_151D3FF4(&origin.x, arg1, arg2);
-        func_150E83AC(hitValid ? &impact : &origin, func_150ADA20() % 62U + 0x78, arg1, arg2);
+        func_151D5404(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, arg1, group);
+        func_151D5334(&origin, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
+        func_151D5514(&origin, arg1, group);
+        func_151D3FF4(&origin.x, arg1, group);
+        func_150E83AC(hitValid ? &impact : &origin, func_150ADA20() % 62U + 0x78, arg1, group);
         func_151541B8(&origin, func_150ADA68() * 4.0f + 12.0f, 1.6409999f,
-                      func_150ADA20() % 56U + 200, 0.0f, arg1, arg2);
-        func_15136C3C((struct127 *)arg0, 1, 1, 1, 1, 0, arg1, arg2);
-        func_151D40D4(&origin, 0, (s32)arg0, (s32)arg0, 0, 0x16, 0x15, 0);
+                      func_150ADA20() % 56U + 200, 0.0f, arg1, group);
+        func_15136C3C((struct127 *)actor, 1, 1, 1, 1, 0, arg1, group);
+        func_151D40D4(&origin, 0, (s32)actor, (s32)actor, 0, 0x16, 0x15, 0);
     }
 }

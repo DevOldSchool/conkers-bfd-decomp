@@ -81,7 +81,7 @@ void *func_10022EC0(void *, const void *, u32);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_150C88D0(GameF9430RadialDesc *, s32, u8, s32);
 
-void func_150CBF80(struct127 *arg0, u8 arg1, s32 arg2, u8 arg3) {
+void func_150CBF80(struct127 *arg0, u8 arg1, s32 group, u8 arg3) {
     Vec3f position;
     const GameF9430Emitter *entry;
     f32 red;
@@ -172,7 +172,7 @@ void func_150CBF80(struct127 *arg0, u8 arg1, s32 arg2, u8 arg3) {
         tail.scale = ((func_150ADA68() * entry->unk_24) + entry->unk_20) * packet.size0;
         result = func_1513D668((s32)&packet, (s32)colors, 0, 0x18, 0, 0,
                                (arg0->facingAngle >> 8) + entry->unk_28, 500.0f, 500.0f, 0,
-                               (s32)buffer, 1, 8, arg3, arg2);
+                               (s32)buffer, 1, 8, arg3, group);
         if (result != NULL) {
             func_10022EC0(&result->tail, &tail, 8);
         }

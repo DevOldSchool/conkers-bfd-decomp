@@ -41,8 +41,8 @@ void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 f32 func_15144A74(Vec3f *, Vec3f *);
 s32 func_15145C90(s32);
 
-void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, s32 arg6, u8 arg7, u8 arg8,
-                    s16 arg9, s8 arg10) {
+void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 width, f32 height, u8 arg5, s32 group, u8 arg7, u8 alpha,
+                    s16 life, s8 arg10) {
     BeamEffect *result;
     Game113480Packet packet;
     Game113480Impact impact;
@@ -53,17 +53,17 @@ void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, u8 a
 
     packet.texture = 0x41;
     packet.modes = 0x2301;
-    packet.life = arg9;
+    packet.life = life;
     packet.frame = 0;
     packet.frameSpeed = 0;
     packet.color[0] = 0;
     packet.color[1] = 0;
     packet.color[2] = 0;
     packet.color[3] = 0xFF;
-    packet.alpha = arg8;
+    packet.alpha = alpha;
     packet.intensity = 0xFF;
-    packet.width = arg3;
-    packet.height = arg4;
+    packet.width = width;
+    packet.height = height;
     packet.position = *arg0;
     packet.direction = *arg1;
     packet.scale.x = 0.0f;
@@ -96,7 +96,7 @@ void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, u8 a
     } else {
         flipX = 0;
     }
-    result = func_1513D524(&packet, 0xF, 0x15, 0, 0xF, flipX | flipY, 0x30, arg5, arg6);
+    result = func_1513D524(&packet, 0xF, 0x15, 0, 0xF, flipX | flipY, 0x30, arg5, group);
     if (result != NULL) {
         func_10022EC0((u8 *)(result + 1), &impact, 0x30);
     }

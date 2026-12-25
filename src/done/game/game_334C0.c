@@ -10,19 +10,19 @@ typedef struct Game334C0State {
     u8 pad0[0x84];
     s32 flags;
     u8 pad1[0x104];
-    f32 unk18C;
-    f32 unk190;
+    f32 verticalOffset;
+    f32 targetVerticalOffset;
     u8 pad2[0x20];
-    s16 unk1B4;
+    s16 distancePreset;
     u8 pad3[0x2A];
-    s16 unk1E0;
+    s16 allowedPresets;
     u8 pad4[0x5C];
     u8 unk23E;
     u8 pad5[0x109];
-    f32 unk348;
-    f32 unk34C;
+    f32 targetHeight;
+    f32 defaultHeight;
     u8 pad6[0x24];
-    f32 unk374;
+    f32 targetDistance;
     u8 pad7[0x58];
     struct Game334C0Child *child3D0;
 } Game334C0State;
@@ -39,14 +39,14 @@ void level_w1_inside_safe_camera_init(Game334C0State *arg0) {
         if (func_15123934(arg0, 8, 0, 0, 0) != 0) {
             arg0->flags |= 0x100000;
             arg0->flags &= ~4;
-            arg0->unk1B4 = 1;
-            arg0->unk1E0 = 3;
+            arg0->distancePreset = 1;
+            arg0->allowedPresets = 3;
             func_15124B18(arg0);
         }
-        arg0->unk348 = 143.0f;
-        arg0->unk34C = 143.0f;
-        arg0->unk374 = 150.0f;
-        arg0->unk190 = -38.0f;
+        arg0->targetHeight = 143.0f;
+        arg0->defaultHeight = 143.0f;
+        arg0->targetDistance = 150.0f;
+        arg0->targetVerticalOffset = -38.0f;
         return;
     }
 
@@ -54,11 +54,11 @@ void level_w1_inside_safe_camera_init(Game334C0State *arg0) {
         if (func_15123934(arg0, 8, 0, 0, 0) != 0) {
             arg0->flags |= 0x100000;
             arg0->flags &= ~4;
-            arg0->unk348 = 155.0f;
-            arg0->unk34C = 155.0f;
-            arg0->unk190 = 30.0f;
-            arg0->unk18C = 30.0f;
-            arg0->unk374 = 178.0f;
+            arg0->targetHeight = 155.0f;
+            arg0->defaultHeight = 155.0f;
+            arg0->targetVerticalOffset = 30.0f;
+            arg0->verticalOffset = 30.0f;
+            arg0->targetDistance = 178.0f;
         }
     } else {
         func_151239CC(arg0, 0);
@@ -66,7 +66,7 @@ void level_w1_inside_safe_camera_init(Game334C0State *arg0) {
 }
 
 void level_w1_dog_fish_nursery_part1_camera_init(Game334C0State *arg0) {
-    arg0->unk1E0 = 5;
-    arg0->unk1B4 = 2;
+    arg0->allowedPresets = 5;
+    arg0->distancePreset = 2;
     func_15124B18(arg0);
 }

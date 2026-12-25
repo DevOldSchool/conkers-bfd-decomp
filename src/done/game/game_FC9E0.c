@@ -45,7 +45,7 @@ GameFC9E0Command *func_150CF5E8(GameFC9E0Command *arg0) {
 }
 void *func_10022EC0(void *, const void *, u32);
 
-void func_150CF680(s16 arg0, u8 arg1, s32 arg2) {
+void func_150CF680(s16 arg0, u8 arg1, s32 group) {
     struct {
         struct {
             u8 mode;
@@ -100,7 +100,7 @@ void func_150CF680(s16 arg0, u8 arg1, s32 arg2) {
     spawn.packet.field44 = D_80082FA0;
     spawn.packet.field48 = spawn.packet.field4C = 1.0f;
     spawn.packet.field50 = spawn.packet.field54 = 0.0f;
-    result = func_1515548C(&spawn.packet, 0xC, 0, 0, 0x10, arg1, arg2);
+    result = func_1515548C(&spawn.packet, 0xC, 0, 0, 0x10, arg1, group);
     if (result != NULL) {
         func_10022EC0(result + 1, &spawn.motion, sizeof(spawn.motion));
     }
@@ -136,7 +136,7 @@ typedef struct GameFC9E0State {
 
 typedef struct GameFC9E0Actor {
     u8 unk_0;
-    u8 unk_1;
+    u8 group;
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D[3];
@@ -204,7 +204,7 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
                 random = (func_150ADA20() & 1) ? 4 : 0;
                 // RULE-EXCEPTION: flag spelling, | 0x38 renumbers the temporaries from 0x150CFAF4 (or t9,t4,s1; ori t7,t9,0x38) and scores 60; | 8 | 0x30 and | 0x18 | 0x20 also 60
                 packet.flags = random | 1 | flags | 8 | 0x10 | 0x20;
-                result = func_1515548C(&packet, 0xD, 0, 0, 0x10, arg0->unk_C, arg0->unk_1);
+                result = func_1515548C(&packet, 0xD, 0, 0, 0x10, arg0->unk_C, arg0->group);
                 if (result != NULL) {
                     func_10022EC0(result + 1, &motion, 0x10);
                 }

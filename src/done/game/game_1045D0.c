@@ -25,12 +25,12 @@ typedef struct Game1045D0Effect {
 
 void func_1514FCE8(s16 *, u8, s32);
 
-void func_150D7120(Vec3f *arg0, u8 arg1, s32 arg2) {
+void func_150D7120(Vec3f *arg0, u8 arg1, s32 group) {
     Game1045D0Effect effect;
 
-    func_151C04F8((f32 *)arg0, arg1, arg2);
-    func_151C05A4((f32 *)arg0, arg1, arg2);
-    func_151C05F0((f32 *)arg0, arg1, arg2);
+    func_151C04F8((f32 *)arg0, arg1, group);
+    func_151C05A4((f32 *)arg0, arg1, group);
+    func_151C05F0((f32 *)arg0, arg1, group);
     effect.control0 = 0;
     effect.control1 = 0xFF;
     effect.control2 = -0x40;
@@ -57,20 +57,20 @@ void func_150D7120(Vec3f *arg0, u8 arg1, s32 arg2) {
     effect.values2[1] = 0.87200004f;
     effect.values2[2] = -0.39800003f;
     effect.values2[3] = 0.36400002f;
-    func_1514FCE8((s16 *)&effect, arg1, arg2);
+    func_1514FCE8((s16 *)&effect, arg1, group);
 }
 void func_151BFC40(ParticleSpreadConfig *, f32 *);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 void func_1514FB98(ParticleEmitter *, u8, s32);
 
 void func_150D728C(ParticleTriangle *arg0, Vec3f *arg1,
-                   f32 *arg2, u8 arg3, s32 arg4) {
+                   f32 *arg2, u8 arg3, s32 group) {
     ParticleSurfaceEmitter upper;
     ParticleEmitter lower;
 
-    func_151C04F8((f32 *)arg1, arg3, arg4);
-    func_151C05A4((f32 *)arg1, arg3, arg4);
-    func_151C05F0((f32 *)arg1, arg3, arg4);
+    func_151C04F8((f32 *)arg1, arg3, group);
+    func_151C05A4((f32 *)arg1, arg3, group);
+    func_151C05F0((f32 *)arg1, arg3, group);
     if (arg0 != 0) {
         upper.axis.x = -arg2[0];
         upper.axis.y = -arg2[1];
@@ -78,7 +78,7 @@ void func_150D728C(ParticleTriangle *arg0, Vec3f *arg1,
         upper.triangle = *arg0;
         upper.config.position = *arg1;
         func_151BFC40(&upper.config, &upper.spread);
-        func_1514FBFC(&upper, arg3, arg4);
+        func_1514FBFC(&upper, arg3, group);
         return;
     }
     lower.axis.x = -arg2[0];
@@ -86,5 +86,5 @@ void func_150D728C(ParticleTriangle *arg0, Vec3f *arg1,
     lower.axis.z = -arg2[2];
     func_151BFC40(&lower.config, &lower.spread);
     lower.config.position = *arg1;
-    func_1514FB98(&lower, arg3, arg4);
+    func_1514FB98(&lower, arg3, group);
 }

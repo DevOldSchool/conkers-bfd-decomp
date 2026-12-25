@@ -118,9 +118,9 @@ typedef struct Game1EF500TrailSpawn {
 } Game1EF500TrailSpawn;
 
 void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, void *sourcePath,
-                    f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, u8 arg11, struct127 *arg12,
+                    f32 scale, f32 arg7, f32 width, f32 height, f32 arg10, u8 alpha, struct127 *owner,
                     u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17, u8 arg18, s8 arg19,
-                    s32 arg20, f32 arg21, u8 arg22, s8 arg23, s32 arg24, u8 arg25, s32 arg26) {
+                    s32 arg20, f32 arg21, u8 viewMask, s8 arg23, s32 arg24, u8 arg25, s32 group) {
     BeamEffect *result;
     Game1EF500TrailSpawn spawn;
     Game1EF500TrailExt ext;
@@ -166,26 +166,26 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
         from = arg0;
         dir = &sourceDir;
     }
-    ext.handle = arg14 ? func_151D5B6C(from, dir, arg12, arg23, 0) : -1;
+    ext.handle = arg14 ? func_151D5B6C(from, dir, owner, arg23, 0) : -1;
     if (func_151C4B0C((Game1F1F60Hit *)sourcePath, &ext.path, arg0,
                       useSource ? &sourceDir : NULL, &ext.lifetime, arg7, arg13, (Vec3f *)arg2,
-                      useTarget ? &targetDir : NULL, &ext.flags, 3, arg10, arg12, arg23, arg14, arg15,
+                      useTarget ? &targetDir : NULL, &ext.flags, 3, arg10, owner, arg23, arg14, arg15,
                       ext.handle, 0) == 0) {
         return NULL;
     }
-    ext.velocity.x = ext.path.end.x * arg6;
-    ext.velocity.y = ext.path.end.y * arg6;
-    ext.velocity.z = ext.path.end.z * arg6;
+    ext.velocity.x = ext.path.end.x * scale;
+    ext.velocity.y = ext.path.end.y * scale;
+    ext.velocity.z = ext.path.end.z * scale;
     ext.accel.x = 0.0f;
     ext.accel.y = 0.0f;
     ext.accel.z = 0.0f;
-    ext.drift.x = ext.path.end.x * arg9;
-    ext.drift.y = ext.path.end.y * arg9;
-    ext.drift.z = ext.path.end.z * arg9;
-    ext.owner = arg12;
-    ext.ownerId = (arg12 != NULL) ? arg12->unique_id : 0x63;
+    ext.drift.x = ext.path.end.x * height;
+    ext.drift.y = ext.path.end.y * height;
+    ext.drift.z = ext.path.end.z * height;
+    ext.owner = owner;
+    ext.ownerId = (owner != NULL) ? owner->unique_id : 0x63;
     spawn.texture = 0x41;
-    ext.scale = arg6;
+    ext.scale = scale;
     spawn.callbackSet = 4;
     spawn.modes = 0x4503;
     spawn.timer = 0x12C;
@@ -195,10 +195,10 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
     spawn.green = 0;
     spawn.blue = 0;
     spawn.colorAlpha = 0xFF;
-    spawn.alpha = arg11;
+    spawn.alpha = alpha;
     spawn.intensity = 0xFF;
-    spawn.height = arg9;
-    spawn.width = arg8;
+    spawn.height = height;
+    spawn.width = width;
     spawn.position = *arg0;
     spawn.field28[0] = 0.0f;
     spawn.field28[1] = 0.0f;
@@ -209,8 +209,8 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
     spawn.flags = 0xC04C0008;
     spawn.field46 = 0;
     spawn.field47 = 0;
-    spawn.viewMask = arg22;
-    result = func_1513D2F0((s32)&spawn, (s32)D_800A4AA0, 0x16, 0, 0, 0x14, 0, 0, 0, arg24 + 0xB0, arg25, arg26);
+    spawn.viewMask = viewMask;
+    result = func_1513D2F0((s32)&spawn, (s32)D_800A4AA0, 0x16, 0, 0, 0x14, 0, 0, 0, arg24 + 0xB0, arg25, group);
     if (result != NULL) {
         u8 failed;
 
@@ -431,8 +431,8 @@ s32 func_151C2E94(struct127 *arg0, struct127 *arg1) {
 void func_151D4DAC(s32, s32, s32, s32, s32, s32, void *, s32, s32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
-void func_151C2EF0(s32 arg0, s32 arg1, BeamEffect *arg2, s32 arg3, s32 arg4, s32 arg5) {
-    func_151D4DAC(arg0, arg1, arg3, arg4, arg5, ((Game1EF500TrailExt *)(arg2 + 1))->fieldA4, &((Game1EF500TrailExt *)(arg2 + 1))->path.end, arg2->unk_0C, arg2->link.group);
+void func_151C2EF0(s32 actor, s32 arg1, BeamEffect *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    func_151D4DAC(actor, arg1, arg3, arg4, arg5, ((Game1EF500TrailExt *)(arg2 + 1))->fieldA4, &((Game1EF500TrailExt *)(arg2 + 1))->path.end, arg2->unk_0C, arg2->link.group);
 }
 
 typedef struct Game1EF500EmitterParticle {
@@ -577,7 +577,7 @@ typedef struct Game1EF500EmitterSpawn {
     u8 fields66[0xA];
 } Game1EF500EmitterSpawn;
 
-void func_151C329C(Vec3f *arg0, u8 arg1, s32 arg2) {
+void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
     Game1EF500EmitterParticle descriptor;
     Game1EF500EmitterSpawn spawn;
     LightSettings light;
@@ -635,7 +635,7 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 arg2) {
     descriptor.fields70[1] = 0;
     descriptor.fields70[2] = -1;
     descriptor.fields70[3] = -1;
-    func_15152B38(&descriptor, arg1, arg2);
+    func_15152B38(&descriptor, arg1, group);
     spawn.texture = 0x2B;
     spawn.modes = 0x4403;
     spawn.geometrySet = 0x200005;
@@ -672,7 +672,7 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 arg2) {
     spawn.fields60[3] = -1;
     spawn.fields60[4] = -1;
     spawn.fields60[5] = 4;
-    func_15130280(&spawn, 1, 0, 0, arg1, arg2);
+    func_15130280(&spawn, 1, 0, 0, arg1, group);
     light.flags = 3;
     light.updateCallback = -1;
     light.timer = (func_150ADA20() % 7U) + 6;
@@ -681,9 +681,9 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 arg2) {
     coordinates[1] = (s32)arg0->y;
     coordinates[2] = (s32)arg0->z;
     func_151602C0(&light, coordinates, (func_150ADA20() & 1) + 5,
-                 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, arg2);
+                 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, group);
 }
-void func_151C36D8(Vec3f *arg0, u8 arg1, s32 arg2) {
+void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
     Game1EF500EmitterParticle descriptor;
     Game1EF500EmitterSpawn spawn;
     LightSettings light;
@@ -741,7 +741,7 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 arg2) {
     descriptor.fields70[1] = 0;
     descriptor.fields70[2] = -1;
     descriptor.fields70[3] = -1;
-    func_15152B38(&descriptor, arg1, arg2);
+    func_15152B38(&descriptor, arg1, group);
     spawn.texture = 0x2B;
     spawn.modes = 0x4403;
     spawn.geometrySet = 0x200005;
@@ -778,7 +778,7 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 arg2) {
     spawn.fields60[3] = -1;
     spawn.fields60[4] = -1;
     spawn.fields60[5] = 4;
-    func_15130280(&spawn, 1, 0, 0, arg1, arg2);
+    func_15130280(&spawn, 1, 0, 0, arg1, group);
     light.flags = 3;
     light.updateCallback = -1;
     light.timer = (func_150ADA20() % 7U) + 6;
@@ -787,7 +787,7 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 arg2) {
     coordinates[1] = (s32)arg0->y;
     coordinates[2] = (s32)arg0->z;
     func_151602C0(&light, coordinates, (func_150ADA20() & 1) + 5,
-                 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, arg2);
+                 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, group);
 }
 typedef struct Game1EF500ImpactEffect {
     s32 flags;
@@ -831,7 +831,7 @@ typedef struct Game1EF500ImpactBurst {
 void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 void func_15153634(Game1EF500ImpactBurst *, u8, u8, s32);
 
-void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 arg6, u8 arg7) {
+void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 priority, u8 arg7) {
     Game1EF500TrailExt *state;
     s32 kind;
     s32 type;
@@ -980,7 +980,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         burst.field63 = 6;
         burst.field64 = 1;
         burst.field68 = 0.870207f;
-        func_15153634(&burst, arg6, arg0->unk_0C, arg0->link.group);
+        func_15153634(&burst, priority, arg0->unk_0C, arg0->link.group);
     }
     if (func_150ADA68() < arg4) {
         LightSettings light;

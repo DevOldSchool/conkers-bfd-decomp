@@ -48,88 +48,88 @@ typedef struct Game15BD90Actor {
     u8 pad30[0x54];
     s32 flags;
     u8 pad88[0xAC];
-    s32 field134;
+    s32 angleOffsetPreset;
     u8 pad138[0x58];
-    f32 field190;
+    f32 targetVerticalOffset;
     u8 unk194[0x20];
-    s16 unk1B4;
+    s16 distancePreset;
     u8 unk1B6[0xE];
     s16 unk1C4;
     u8 unk1C6[0x1A];
-    s16 unk1E0;
+    s16 allowedPresets;
     u8 unk1E2[0xE];
     s16 unk1F0;
     u8 unk1F2[0x4A];
-    u8 unk23C;
-    u8 unk23D;
+    u8 snapUpdates;
+    u8 viewIndex;
     u8 unk23E[0x34];
-    s16 unk272;
-    s16 unk274;
+    s16 cameraPointIndex;
+    s16 fixedTransitionStatus;
     u8 unk276[2];
-    f32 unk278;
+    f32 fixedMaxDistance;
     Vec3f unk27C;
-    Vec3f unk288;
+    Vec3f fixedPosition;
     u8 unk294[0x10];
-    Vec3f unk2A4;
+    Vec3f focus;
     u8 unk2B0[0x48];
-    Vec3f unk2F8;
+    Vec3f position;
     u8 unk304[0x44];
-    f32 unk348;
-    f32 unk34C;
+    f32 targetHeight;
+    f32 defaultHeight;
     u8 unk350[0x1C];
-    u16 *unk36C;
-    f32 unk370;
-    f32 unk374;
+    u16 *controller;
+    f32 distance;
+    f32 targetDistance;
     u8 unk378[4];
-    f32 unk37C;
+    f32 yaw;
     u8 unk380[4];
-    f32 unk384;
+    f32 controlYaw;
     u8 unk388[0x14];
-    f32 unk39C;
+    f32 yawRadians;
     u8 unk3A0[0x30];
     struct127 *target;
     struct126 *unk3D4;
     u8 unk3D8[0x204];
-    f32 unk5DC;
+    f32 panButtonYaw;
     u8 unk5E0[0x10];
     s32 unk5F0;
     u8 unk5F4[0x20];
-    Vec3f *unk614;
-    Vec3f unk618;
+    Vec3f *activeFacedPoint;
+    Vec3f facedPoint;
     u8 unk624[4];
     s32 unk628;
     f32 unk62C;
     u8 unk630[0x40];
-    f32 unk670;
+    f32 focusFollowFraction;
     u8 unk674[0x54];
-    s32 unk6C8;
+    s32 zoneCommandApplied;
     Game15BD90State state;
     Game15BD90Command command;
-    s32 unk734;
-    s32 unk738;
+    s32 heldZone;
+    s32 lastMagnitudesZone;
     s16 unk73C;
     u8 unk73E[0x76];
-    f32 unk7B4;
+    f32 timeStep;
     u8 unk7B8[0x138];
-    f32 unk8F0;
-    f32 unk8F4;
-    f32 unk8F8;
-    f32 unk8FC;
-    f32 unk900;
-    f32 unk904;
-    f32 unk908;
-    f32 unk90C;
-    f32 unk910;
-    f32 unk914;
-    f32 unk918;
-    f32 unk91C;
-    u16 unk920;
+    f32 railTargetX;
+    f32 pathVelocityX;
+    f32 railTargetY;
+    f32 pathVelocityY;
+    f32 railTargetZ;
+    f32 pathVelocityZ;
+    f32 pathFollowRate;
+    f32 pathFollowResponse;
+    f32 targetPathFollowRate;
+    f32 targetPathFollowResponse;
+    f32 pathFollowRateVelocity;
+    f32 pathFollowResponseVelocity;
+    u16 pathFlags;
     u8 unk922[2];
-    f32 unk924;
-    f32 unk928;
-    u8 unk92C;
+    f32 pathDistance;
+    f32 railMagnitudeY;
+    u8 pathActive;
     u8 unk92D[0x1B];
-    s8 unk948;
+    s8 keepOutActive;
 } Game15BD90Actor;
 
 f32 sqrtf(f32);
@@ -154,48 +154,48 @@ void func_1512DD50(u8 *);
 void func_1512E140(void *);
 void func_1512FE00(Game15BD90Actor *arg0, s32 arg1);
 
-void func_1512E8E0(Game15BD90Actor *arg0) {
+void func_1512E8E0(Game15BD90Actor *actor) {
     Game15BD90Command *command;
     Game15BD90State *state;
     s32 id;
 
-    if (arg0->mode & 0x100) {
+    if (actor->mode & 0x100) {
         return;
     }
-    if (arg0->unk73C != 0) {
+    if (actor->unk73C != 0) {
         return;
     }
-    func_151239CC(arg0, 0xD);
-    command = &arg0->command;
-    state = &arg0->state;
-    if (arg0->mode & 0x40000) {
+    func_151239CC(actor, 0xD);
+    command = &actor->command;
+    state = &actor->state;
+    if (actor->mode & 0x40000) {
         return;
     }
     if (state->unk2 != command->unk4) {
-        arg0->unk92C = 0;
+        actor->pathActive = 0;
         state->unk2 = command->unk4;
         state->unk6 = 0;
-        func_151239CC(arg0, 0xC);
-        func_151239CC(arg0, 0xD);
-        func_151239CC(arg0, 2);
-        func_151239CC(arg0, 7);
+        func_151239CC(actor, 0xC);
+        func_151239CC(actor, 0xD);
+        func_151239CC(actor, 2);
+        func_151239CC(actor, 7);
     }
-    if (command->type != 4 && arg0->unk3D4->deathStage != 0 && arg0->unk92C == 0) {
+    if (command->type != 4 && actor->unk3D4->deathStage != 0 && actor->pathActive == 0) {
         state->unk6 = 1;
     }
     if (state->unk6 != 0) {
-        func_151239CC(arg0, 0xC);
+        func_151239CC(actor, 0xC);
     }
-    if (arg0->state.unk0 != 0 && state->unk6 == 0 && state->unk8 == 0) {
+    if (actor->state.unk0 != 0 && state->unk6 == 0 && state->unk8 == 0) {
         state->unk4 = command->type;
         if (command->type != 10) {
-            func_1512FE00(arg0, command->unk8);
+            func_1512FE00(actor, command->unk8);
         }
         if (command->type == 4) {
-            arg0->unk272 = -1;
-            arg0->unk6C8 = 1;
-            arg0->unk1C4 = arg0->unk1B4;
-            arg0->unk1F0 = arg0->unk1E0;
+            actor->cameraPointIndex = -1;
+            actor->zoneCommandApplied = 1;
+            actor->unk1C4 = actor->distancePreset;
+            actor->unk1F0 = actor->allowedPresets;
             return;
         }
         if (command->type == 7) {
@@ -213,16 +213,16 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
             PathNode *node;
             s32 index;
 
-            index = func_15085DF8(arg0->unk2F8.x, arg0->unk2F8.y, arg0->unk2F8.z, 7, 0);
+            index = func_15085DF8(actor->position.x, actor->position.y, actor->position.z, 7, 0);
             node = &D_800D2350[index];
             bestDist = 1e14f;
-            if (arg0->mode & 0x100) {
+            if (actor->mode & 0x100) {
                 return;
             }
             pos.x = node->pos[0];
             pos.y = node->pos[1];
             pos.z = node->pos[2];
-            func_15048F90(&pos, &arg0->unk2F8, &offset);
+            func_15048F90(&pos, &actor->position, &offset);
             for (i = 0; i < 5; i++) {
                 u8 next = node->links[i];
 
@@ -233,128 +233,128 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
                     func_150491EC(&pos, &other, &edge);
                     func_15049148(&edge, func_150AD900(&edge, &offset), &projection);
                     func_15048F20(&pos, &projection, &point);
-                    dist = (arg0->unk2F8.x - point.x) * (arg0->unk2F8.x - point.x) +
-                           (arg0->unk2F8.y - point.y) * (arg0->unk2F8.y - point.y) +
-                           (arg0->unk2F8.z - point.z) * (arg0->unk2F8.z - point.z);
+                    dist = (actor->position.x - point.x) * (actor->position.x - point.x) +
+                           (actor->position.y - point.y) * (actor->position.y - point.y) +
+                           (actor->position.z - point.z) * (actor->position.z - point.z);
                     if (dist < bestDist) {
                         bestDist = dist;
                         best = point;
                     }
                 }
             }
-            if (func_15123934(arg0, arg0->mode, 0, arg0->field134, 0xC) != 0) {
-                arg0->unk6C8 = 1;
-                arg0->flags &= 0x7FFFFFF9;
-                arg0->unk920 = command->unk8;
-                arg0->unk924 = command->unk1C;
-                arg0->unk928 = command->unk20;
-                if (arg0->unk920 & 1) {
-                    arg0->flags |= 4;
+            if (func_15123934(actor, actor->mode, 0, actor->angleOffsetPreset, 0xC) != 0) {
+                actor->zoneCommandApplied = 1;
+                actor->flags &= 0x7FFFFFF9;
+                actor->pathFlags = command->unk8;
+                actor->pathDistance = command->unk1C;
+                actor->railMagnitudeY = command->unk20;
+                if (actor->pathFlags & 1) {
+                    actor->flags |= 4;
                 }
-                if (arg0->unk920 & 2) {
-                    arg0->flags |= 2;
+                if (actor->pathFlags & 2) {
+                    actor->flags |= 2;
                 }
-                if (arg0->unk920 & 7) {
-                    arg0->flags |= 0x20000;
+                if (actor->pathFlags & 7) {
+                    actor->flags |= 0x20000;
                 }
-                arg0->unk92C = 1;
+                actor->pathActive = 1;
             }
-            if (arg0->unk920 & 0x20) {
-                arg0->flags |= 8;
+            if (actor->pathFlags & 0x20) {
+                actor->flags |= 8;
             } else {
-                arg0->flags &= ~8;
+                actor->flags &= ~8;
             }
-            arg0->unk910 = 1.5f;
-            arg0->unk914 = 2.5f;
-            if ((arg0->unk920 & 2) && (*arg0->unk36C & 7)) {
-                arg0->flags |= 8;
-                arg0->unk910 *= 0.25f;
-                arg0->unk914 *= 0.25f;
-            } else if (arg0->unk920 & 0x40) {
-                if (arg0->target->xz_velocity > 30.0f) {
-                    arg0->unk910 *= 7.0f;
-                    arg0->unk914 *= 7.0f;
+            actor->targetPathFollowRate = 1.5f;
+            actor->targetPathFollowResponse = 2.5f;
+            if ((actor->pathFlags & 2) && (*actor->controller & 7)) {
+                actor->flags |= 8;
+                actor->targetPathFollowRate *= 0.25f;
+                actor->targetPathFollowResponse *= 0.25f;
+            } else if (actor->pathFlags & 0x40) {
+                if (actor->target->xz_velocity > 30.0f) {
+                    actor->targetPathFollowRate *= 7.0f;
+                    actor->targetPathFollowResponse *= 7.0f;
                 } else {
-                    arg0->unk910 *= 4.0f;
-                    arg0->unk914 *= 4.0f;
+                    actor->targetPathFollowRate *= 4.0f;
+                    actor->targetPathFollowResponse *= 4.0f;
                 }
-                arg0->flags |= 0x20000;
+                actor->flags |= 0x20000;
             }
-            if (arg0->unk23C) {
-                arg0->unk918 = 0.0f;
-                arg0->unk908 = arg0->unk910;
-                arg0->unk91C = 0.0f;
-                arg0->unk90C = arg0->unk914;
+            if (actor->snapUpdates) {
+                actor->pathFollowRateVelocity = 0.0f;
+                actor->pathFollowRate = actor->targetPathFollowRate;
+                actor->pathFollowResponseVelocity = 0.0f;
+                actor->pathFollowResponse = actor->targetPathFollowResponse;
             } else {
-                func_150495B0(&arg0->unk908, arg0->unk910, &arg0->unk918, 1.5f, 2.0f, arg0->unk7B4);
-                func_150495B0(&arg0->unk90C, arg0->unk914, &arg0->unk91C, 1.5f, 2.0f, arg0->unk7B4);
+                func_150495B0(&actor->pathFollowRate, actor->targetPathFollowRate, &actor->pathFollowRateVelocity, 1.5f, 2.0f, actor->timeStep);
+                func_150495B0(&actor->pathFollowResponse, actor->targetPathFollowResponse, &actor->pathFollowResponseVelocity, 1.5f, 2.0f, actor->timeStep);
             }
-            if (!(arg0->unk920 & 0x10)) {
-                if (arg0->unk23C) {
-                    arg0->unk8F4 = 0.0f;
-                    arg0->unk904 = 0.0f;
-                    arg0->unk2F8.x = best.x;
-                    arg0->unk2F8.z = best.z;
+            if (!(actor->pathFlags & 0x10)) {
+                if (actor->snapUpdates) {
+                    actor->pathVelocityX = 0.0f;
+                    actor->pathVelocityZ = 0.0f;
+                    actor->position.x = best.x;
+                    actor->position.z = best.z;
                 } else {
-                    func_150495B0(&arg0->unk2F8.x, best.x, &arg0->unk8F4, arg0->unk908, arg0->unk90C, arg0->unk7B4);
-                    func_150495B0(&arg0->unk2F8.z, best.z, &arg0->unk904, arg0->unk908, arg0->unk90C, arg0->unk7B4);
+                    func_150495B0(&actor->position.x, best.x, &actor->pathVelocityX, actor->pathFollowRate, actor->pathFollowResponse, actor->timeStep);
+                    func_150495B0(&actor->position.z, best.z, &actor->pathVelocityZ, actor->pathFollowRate, actor->pathFollowResponse, actor->timeStep);
                 }
             }
-            if (!(arg0->unk920 & 8)) {
-                if (arg0->unk23C) {
-                    arg0->unk2F8.y = best.y;
-                    arg0->unk8FC = 0.0f;
+            if (!(actor->pathFlags & 8)) {
+                if (actor->snapUpdates) {
+                    actor->position.y = best.y;
+                    actor->pathVelocityY = 0.0f;
                 } else {
-                    func_150495B0(&arg0->unk2F8.y, best.y, &arg0->unk8FC, arg0->unk908, arg0->unk90C, arg0->unk7B4);
+                    func_150495B0(&actor->position.y, best.y, &actor->pathVelocityY, actor->pathFollowRate, actor->pathFollowResponse, actor->timeStep);
                 }
             }
-            func_15125594(arg0);
-            arg0->unk924 = command->unk1C;
-            arg0->unk928 = command->unk20;
-            arg0->unk374 = arg0->unk924;
-            arg0->unk348 = arg0->unk928;
-            if (arg0->unk920 & 4) {
-                arg0->unk734 = command->unk4 | 0x4000;
-                arg0->unk738 = 1;
+            func_15125594(actor);
+            actor->pathDistance = command->unk1C;
+            actor->railMagnitudeY = command->unk20;
+            actor->targetDistance = actor->pathDistance;
+            actor->targetHeight = actor->railMagnitudeY;
+            if (actor->pathFlags & 4) {
+                actor->heldZone = command->unk4 | 0x4000;
+                actor->lastMagnitudesZone = 1;
             }
             return;
         }
         if (command->type == 5) {
-            if (func_15123934(arg0, 0x40, 0, 0, 0xC) != 0) {
-                arg0->flags &= ~0xE;
-                arg0->flags |= 0x200;
-                arg0->unk27C = arg0->unk2F8;
+            if (func_15123934(actor, 0x40, 0, 0, 0xC) != 0) {
+                actor->flags &= ~0xE;
+                actor->flags |= 0x200;
+                actor->unk27C = actor->position;
             }
             if (command->unk8 == 5 || command->unk8 == 0x11) {
-                if (arg0->unk272 != command->unk1C) {
-                    arg0->unk272 = command->unk1C;
+                if (actor->cameraPointIndex != command->unk1C) {
+                    actor->cameraPointIndex = command->unk1C;
                     D_800DC024 = D_800DC020;
-                    D_800DC024 = &D_800DC024[arg0->unk272];
-                    arg0->unk278 = command->unk20;
-                    arg0->unk288.x = D_800DC024->x;
-                    arg0->unk288.y = D_800DC024->y;
-                    arg0->unk288.z = D_800DC024->z;
-                    arg0->unk5F0 |= 4;
-                    arg0->unk2F8.x = arg0->unk288.x;
-                    arg0->unk2F8.y = arg0->unk288.y;
-                    arg0->unk2F8.z = arg0->unk288.z;
-                    arg0->unk27C.x = arg0->unk288.x;
-                    arg0->unk27C.y = arg0->unk288.y;
-                    arg0->unk27C.z = arg0->unk288.z;
-                    func_15128774((struct108 *)arg0, arg0->target);
-                    arg0->unk23C = 1;
+                    D_800DC024 = &D_800DC024[actor->cameraPointIndex];
+                    actor->fixedMaxDistance = command->unk20;
+                    actor->fixedPosition.x = D_800DC024->x;
+                    actor->fixedPosition.y = D_800DC024->y;
+                    actor->fixedPosition.z = D_800DC024->z;
+                    actor->unk5F0 |= 4;
+                    actor->position.x = actor->fixedPosition.x;
+                    actor->position.y = actor->fixedPosition.y;
+                    actor->position.z = actor->fixedPosition.z;
+                    actor->unk27C.x = actor->fixedPosition.x;
+                    actor->unk27C.y = actor->fixedPosition.y;
+                    actor->unk27C.z = actor->fixedPosition.z;
+                    func_15128774((struct108 *)actor, actor->target);
+                    actor->snapUpdates = 1;
                 }
             } else {
-                arg0->unk272 = command->unk1C;
+                actor->cameraPointIndex = command->unk1C;
                 D_800DC024 = D_800DC020;
-                D_800DC024 = &D_800DC024[arg0->unk272];
-                arg0->unk288.x = D_800DC024->x;
-                arg0->unk288.y = D_800DC024->y;
-                arg0->unk288.z = D_800DC024->z;
-                arg0->unk278 = command->unk20;
+                D_800DC024 = &D_800DC024[actor->cameraPointIndex];
+                actor->fixedPosition.x = D_800DC024->x;
+                actor->fixedPosition.y = D_800DC024->y;
+                actor->fixedPosition.z = D_800DC024->z;
+                actor->fixedMaxDistance = command->unk20;
             }
-            arg0->unk274 = command->unk8;
-            arg0->unk6C8 = 1;
+            actor->fixedTransitionStatus = command->unk8;
+            actor->zoneCommandApplied = 1;
             return;
         }
         if (command->type == 0xB) {
@@ -372,180 +372,180 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
             if (target == NULL) {
                 return;
             }
-            if (func_15123934(arg0, 0x400, 0, arg0->field134, 2) != 0) {
+            if (func_15123934(actor, 0x400, 0, actor->angleOffsetPreset, 2) != 0) {
                 if (command->type == 0xE) {
-                    func_151254F4(arg0, target - D_800CC2D0);
+                    func_151254F4(actor, target - D_800CC2D0);
                 }
-                arg0->flags &= ~8;
-                arg0->unk628 = 0;
-                arg0->unk614 = &arg0->unk618;
-                arg0->unk6C8 = 1;
-                arg0->unk62C = 0.0f;
-                arg0->unk5DC = 0.0f;
-                dist = sqrtf((arg0->unk2F8.x - target->x_position) * (arg0->unk2F8.x - target->x_position) +
-                             (arg0->unk2F8.z - target->z_position) * (arg0->unk2F8.z - target->z_position));
-                arg0->unk618.x = -func_15047D60(arg0->unk37C * 0.017453292f) * dist + arg0->unk2A4.x;
-                arg0->unk618.y = arg0->unk2A4.y;
-                arg0->unk618.z = -func_15047C00(arg0->unk37C * 0.017453292f) * dist + arg0->unk2A4.z;
-                arg0->unk384 = arg0->unk37C;
+                actor->flags &= ~8;
+                actor->unk628 = 0;
+                actor->activeFacedPoint = &actor->facedPoint;
+                actor->zoneCommandApplied = 1;
+                actor->unk62C = 0.0f;
+                actor->panButtonYaw = 0.0f;
+                dist = sqrtf((actor->position.x - target->x_position) * (actor->position.x - target->x_position) +
+                             (actor->position.z - target->z_position) * (actor->position.z - target->z_position));
+                actor->facedPoint.x = -func_15047D60(actor->yaw * 0.017453292f) * dist + actor->focus.x;
+                actor->facedPoint.y = actor->focus.y;
+                actor->facedPoint.z = -func_15047C00(actor->yaw * 0.017453292f) * dist + actor->focus.z;
+                actor->controlYaw = actor->yaw;
             }
             if (command->type == 0xE) {
-                arg0->unk618.x = D_800CC2D0[arg0->unk23D].x_position;
-                arg0->unk618.y = D_800CC2D0[arg0->unk23D].y_position;
-                arg0->unk618.z = D_800CC2D0[arg0->unk23D].z_position;
-            } else if (arg0->unk23C) {
-                arg0->unk618.x = target->x_position;
-                arg0->unk618.y = target->y_position;
-                arg0->unk618.z = target->z_position;
+                actor->facedPoint.x = D_800CC2D0[actor->viewIndex].x_position;
+                actor->facedPoint.y = D_800CC2D0[actor->viewIndex].y_position;
+                actor->facedPoint.z = D_800CC2D0[actor->viewIndex].z_position;
+            } else if (actor->snapUpdates) {
+                actor->facedPoint.x = target->x_position;
+                actor->facedPoint.y = target->y_position;
+                actor->facedPoint.z = target->z_position;
             } else {
-                arg0->unk618.x += (target->x_position - arg0->unk618.x) * 0.04f;
-                arg0->unk618.y += (target->y_position - arg0->unk618.y) * 0.04f;
-                arg0->unk618.z += (target->z_position - arg0->unk618.z) * 0.04f;
+                actor->facedPoint.x += (target->x_position - actor->facedPoint.x) * 0.04f;
+                actor->facedPoint.y += (target->y_position - actor->facedPoint.y) * 0.04f;
+                actor->facedPoint.z += (target->z_position - actor->facedPoint.z) * 0.04f;
             }
             if (command->unk8 != 0) {
-                arg0->unk374 = command->unk20;
+                actor->targetDistance = command->unk20;
             }
             if (command->unk8 != 0) {
                 f32 height;
 
-                height = (f32)command->unk8 - (arg0->unk2A4.y - arg0->unk618.y);
-                arg0->unk34C = height;
+                height = (f32)command->unk8 - (actor->focus.y - actor->facedPoint.y);
+                actor->defaultHeight = height;
                 command->unk34 = command->unk8;
             }
             return;
         }
         if (command->type == 0xF) {
-            if (func_15123934(arg0, 0x800000, 0, arg0->field134, 2) != 0) {
-                arg0->field134 = 0;
-                arg0->flags |= 0x200;
-                arg0->flags &= ~8;
-                func_1512DD50((u8 *)arg0);
+            if (func_15123934(actor, 0x800000, 0, actor->angleOffsetPreset, 2) != 0) {
+                actor->angleOffsetPreset = 0;
+                actor->flags |= 0x200;
+                actor->flags &= ~8;
+                func_1512DD50((u8 *)actor);
             }
             return;
         }
         if (command->type == 3) {
-            if (func_15123934(arg0, 0x400, 0, arg0->field134, 2) != 0) {
-                arg0->unk628 = 0;
-                arg0->flags |= 8;
-                arg0->unk614 = &arg0->unk618;
+            if (func_15123934(actor, 0x400, 0, actor->angleOffsetPreset, 2) != 0) {
+                actor->unk628 = 0;
+                actor->flags |= 8;
+                actor->activeFacedPoint = &actor->facedPoint;
 
-                arg0->unk62C = 0.0f;
-                arg0->unk5DC = 0.0f;
-                arg0->unk374 = command->unk1C;
-                arg0->unk34C = command->unk20;
+                actor->unk62C = 0.0f;
+                actor->panButtonYaw = 0.0f;
+                actor->targetDistance = command->unk1C;
+                actor->defaultHeight = command->unk20;
                 command->unk34 = command->unk20;
-                arg0->unk6C8 = 1;
+                actor->zoneCommandApplied = 1;
             }
-            arg0->unk618.x = command->unk10;
-            arg0->unk618.y = command->unk12;
-            arg0->unk618.z = command->unk14;
-            arg0->unk374 = command->unk1C;
+            actor->facedPoint.x = command->unk10;
+            actor->facedPoint.y = command->unk12;
+            actor->facedPoint.z = command->unk14;
+            actor->targetDistance = command->unk1C;
             return;
         }
         if (command->type == 2) {
             f32 step;
 
-            if (func_15123934(arg0, 0x2000, 0, arg0->field134, 2) != 0) {
-                arg0->unk374 = command->unk1C;
-                arg0->unk34C = command->unk20;
+            if (func_15123934(actor, 0x2000, 0, actor->angleOffsetPreset, 2) != 0) {
+                actor->targetDistance = command->unk1C;
+                actor->defaultHeight = command->unk20;
                 command->unk34 = command->unk20;
             }
-            arg0->unk6C8 = 1;
-            func_1512E140(arg0);
-            arg0->unk370 = sqrtf((arg0->unk2F8.x - arg0->unk2A4.x) * (arg0->unk2F8.x - arg0->unk2A4.x) +
-                                 (arg0->unk2F8.z - arg0->unk2A4.z) * (arg0->unk2F8.z - arg0->unk2A4.z));
-            if (arg0->unk370 < arg0->unk374) {
-                step = arg0->unk374 - arg0->unk370;
-                arg0->unk2F8.x += step * state->unk14 * func_150AD78C(arg0->unk39C);
-                arg0->unk2F8.z += step * state->unk14 * func_150AD780(arg0->unk39C);
+            actor->zoneCommandApplied = 1;
+            func_1512E140(actor);
+            actor->distance = sqrtf((actor->position.x - actor->focus.x) * (actor->position.x - actor->focus.x) +
+                                 (actor->position.z - actor->focus.z) * (actor->position.z - actor->focus.z));
+            if (actor->distance < actor->targetDistance) {
+                step = actor->targetDistance - actor->distance;
+                actor->position.x += step * state->unk14 * func_150AD78C(actor->yawRadians);
+                actor->position.z += step * state->unk14 * func_150AD780(actor->yawRadians);
                 state->unk14 += 0.005f;
                 state->unk14 = (state->unk14 > 0.04f) ? 0.04f : state->unk14;
             }
-            func_151287E0(arg0, NULL, NULL);
+            func_151287E0(actor, NULL, NULL);
             return;
         }
         if (command->type == 1 || command->type == 0) {
             f32 dist;
             f32 step;
 
-            dist = sqrtf((arg0->unk2F8.x - command->unk10) * (arg0->unk2F8.x - command->unk10) +
-                         (arg0->unk2F8.z - command->unk14) * (arg0->unk2F8.z - command->unk14));
-            if (arg0->unk6C8 == 0 || command->type == 0) {
-                if (func_15123934(arg0, arg0->mode, 0, arg0->field134, 2) != 0) {
-                    arg0->unk6C8 = 1;
-                    arg0->unk374 = command->unk1C;
-                    arg0->unk34C = command->unk20;
+            dist = sqrtf((actor->position.x - command->unk10) * (actor->position.x - command->unk10) +
+                         (actor->position.z - command->unk14) * (actor->position.z - command->unk14));
+            if (actor->zoneCommandApplied == 0 || command->type == 0) {
+                if (func_15123934(actor, actor->mode, 0, actor->angleOffsetPreset, 2) != 0) {
+                    actor->zoneCommandApplied = 1;
+                    actor->targetDistance = command->unk1C;
+                    actor->defaultHeight = command->unk20;
                     command->unk34 = command->unk20;
-                    arg0->flags &= ~4;
+                    actor->flags &= ~4;
                     if (command->type == 0) {
-                        arg0->unk734 = command->unk4 | 0x4000;
-                        arg0->unk738 = 1;
+                        actor->heldZone = command->unk4 | 0x4000;
+                        actor->lastMagnitudesZone = 1;
                     }
                 }
             }
-            arg0->unk374 = command->unk1C;
-            arg0->unk34C = arg0->unk348 = command->unk20;
+            actor->targetDistance = command->unk1C;
+            actor->defaultHeight = actor->targetHeight = command->unk20;
             command->unk34 = command->unk20;
-            if (dist < arg0->unk374 && command->type == 1) {
-                step = arg0->unk374 - dist;
-                arg0->unk2F8.x += step * state->unk14 * func_150AD78C(arg0->unk39C);
-                arg0->unk2F8.z += step * state->unk14 * func_150AD780(arg0->unk39C);
+            if (dist < actor->targetDistance && command->type == 1) {
+                step = actor->targetDistance - dist;
+                actor->position.x += step * state->unk14 * func_150AD78C(actor->yawRadians);
+                actor->position.z += step * state->unk14 * func_150AD780(actor->yawRadians);
                 state->unk14 += 0.0025f;
                 state->unk14 = (state->unk14 > 0.04f) ? 0.04f : state->unk14;
             }
             if (command->type == 1) {
                 state->unk18 += (command->unk10 - state->unk18) * 0.04f;
                 state->unk20 += (command->unk14 - state->unk20) * 0.04f;
-                arg0->unk2A4.x += (state->unk18 - arg0->unk2A4.x) * 0.5f;
-                arg0->unk2A4.z += (state->unk20 - arg0->unk2A4.z) * 0.5f;
+                actor->focus.x += (state->unk18 - actor->focus.x) * 0.5f;
+                actor->focus.z += (state->unk20 - actor->focus.z) * 0.5f;
             }
             if (command->type != 0) {
-                func_1512E140(arg0);
-                func_15124C38(arg0, NULL);
+                func_1512E140(actor);
+                func_15124C38(actor, NULL);
                 state->unk10 = 0.0f;
             }
             return;
         }
         if (command->type == 0xD) {
-            func_15123934(arg0, arg0->mode, 0, arg0->field134, 2);
+            func_15123934(actor, actor->mode, 0, actor->angleOffsetPreset, 2);
             return;
         }
     }
     state->unk24 = 0.0f;
     state->unk28 = 0.0f;
     state->unk2C = 0.0f;
-    if (arg0->state.unk0 == 0) {
+    if (actor->state.unk0 == 0) {
         state->unk6 = 0;
     }
-    if (arg0->unk6C8 == 1 && state->unk4 == 1) {
-        state->unk18 = arg0->unk2A4.x + (state->unk18 - arg0->unk2A4.x) * 0.5f;
-        state->unk20 = arg0->unk2A4.z + (state->unk20 - arg0->unk2A4.z) * 0.5f;
+    if (actor->zoneCommandApplied == 1 && state->unk4 == 1) {
+        state->unk18 = actor->focus.x + (state->unk18 - actor->focus.x) * 0.5f;
+        state->unk20 = actor->focus.z + (state->unk20 - actor->focus.z) * 0.5f;
         state->unk14 = 0.0f;
     }
-    if (arg0->mode == 0x40) {
-        arg0->unk272 = -1;
-        func_151239CC(arg0, 0xC);
+    if (actor->mode == 0x40) {
+        actor->cameraPointIndex = -1;
+        func_151239CC(actor, 0xC);
     }
-    if (arg0->unk6C8 == 1) {
+    if (actor->zoneCommandApplied == 1) {
         if (state->unk4 == 0) {
-            state->unk18 = arg0->unk2A4.x;
-            state->unk20 = arg0->unk2A4.z;
+            state->unk18 = actor->focus.x;
+            state->unk20 = actor->focus.z;
         }
         if (state->unk4 == 0xE) {
-            arg0->unk670 = 0.01f;
-            func_151254F4(arg0, arg0->unk23D);
+            actor->focusFollowFraction = 0.01f;
+            func_151254F4(actor, actor->viewIndex);
         }
     }
-    if (arg0->unk23C) {
-        state->unk18 = arg0->unk2A4.x;
-        state->unk20 = arg0->unk2A4.z;
+    if (actor->snapUpdates) {
+        state->unk18 = actor->focus.x;
+        state->unk20 = actor->focus.z;
         state->unk10 = 1.0f;
     } else {
-        state->unk18 += (arg0->unk2A4.x - state->unk18) * state->unk10;
-        state->unk20 += (arg0->unk2A4.z - state->unk20) * state->unk10;
+        state->unk18 += (actor->focus.x - state->unk18) * state->unk10;
+        state->unk20 += (actor->focus.z - state->unk20) * state->unk10;
     }
-    arg0->unk2A4.x = state->unk18;
-    arg0->unk2A4.z = state->unk20;
+    actor->focus.x = state->unk18;
+    actor->focus.z = state->unk20;
     state->unk10 += 0.015f;
     state->unk10 = (state->unk10 > 1.0f) ? 1.0f : state->unk10;
     if (state->unk10 != 1.0f && state->unk4 == 1) {
@@ -553,35 +553,35 @@ void func_1512E8E0(Game15BD90Actor *arg0) {
     } else {
         state->unk8 = 0;
     }
-    if (arg0->unk6C8 == 1) {
-        arg0->unk272 = -1;
-        arg0->unk614 = NULL;
-        arg0->unk6C8 = 0;
+    if (actor->zoneCommandApplied == 1) {
+        actor->cameraPointIndex = -1;
+        actor->activeFacedPoint = NULL;
+        actor->zoneCommandApplied = 0;
         command->unk34 = 0;
         command->type = 0xD;
-        arg0->unk8F0 = 0.0f;
-        arg0->unk8F4 = 0.0f;
-        arg0->unk8F8 = 0.0f;
-        arg0->unk8FC = 0.0f;
-        arg0->unk900 = 0.0f;
-        arg0->unk904 = 0.0f;
-        arg0->unk910 = 0.0f;
-        arg0->unk908 = 0.0f;
-        arg0->unk918 = 0.0f;
-        arg0->unk914 = 0.0f;
-        arg0->unk90C = 0.0f;
-        arg0->unk91C = 0.0f;
-        arg0->unk920 = 0;
-        arg0->unk92C = 0;
-        arg0->unk948 = 0;
-        arg0->unk384 = arg0->unk37C;
-        arg0->unk924 = 0;
-        arg0->unk928 = 0;
-        func_151239CC(arg0, 1);
-        func_151239CC(arg0, 0xC);
-        func_151239CC(arg0, 0xD);
-        func_151239CC(arg0, 2);
-        func_151239CC(arg0, 7);
+        actor->railTargetX = 0.0f;
+        actor->pathVelocityX = 0.0f;
+        actor->railTargetY = 0.0f;
+        actor->pathVelocityY = 0.0f;
+        actor->railTargetZ = 0.0f;
+        actor->pathVelocityZ = 0.0f;
+        actor->targetPathFollowRate = 0.0f;
+        actor->pathFollowRate = 0.0f;
+        actor->pathFollowRateVelocity = 0.0f;
+        actor->targetPathFollowResponse = 0.0f;
+        actor->pathFollowResponse = 0.0f;
+        actor->pathFollowResponseVelocity = 0.0f;
+        actor->pathFlags = 0;
+        actor->pathActive = 0;
+        actor->keepOutActive = 0;
+        actor->controlYaw = actor->yaw;
+        actor->pathDistance = 0;
+        actor->railMagnitudeY = 0;
+        func_151239CC(actor, 1);
+        func_151239CC(actor, 0xC);
+        func_151239CC(actor, 0xD);
+        func_151239CC(actor, 2);
+        func_151239CC(actor, 7);
     }
 }
 
@@ -591,84 +591,84 @@ void func_1512FE00(Game15BD90Actor *arg0, s32 arg1) {
         func_15123934(arg0, arg0->mode, 0, 0, 7);
         break;
     case 2:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags &= ~8;
         break;
     case 3:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x10000000;
         break;
     case 8:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x80;
         break;
     case 9:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags &= ~8;
         arg0->flags |= 0x80;
         break;
     case 11:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x4000;
         break;
     case 12:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x8000;
         break;
     case 13:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x20000;
         break;
     case 16:
-        func_15123934(arg0, 8, 0, arg0->field134, 7);
+        func_15123934(arg0, 8, 0, arg0->angleOffsetPreset, 7);
         break;
     case 14:
-        func_15123934(arg0, 2, 0, arg0->field134, 7);
+        func_15123934(arg0, 2, 0, arg0->angleOffsetPreset, 7);
         break;
     case 18:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x100000;
         break;
     case 19:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x400000;
         break;
     case 21:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
-        arg0->field190 = 0.0f;
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        arg0->targetVerticalOffset = 0.0f;
         break;
     case 22:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x800;
-        arg0->field190 = -30.0f;
+        arg0->targetVerticalOffset = -30.0f;
         break;
     case 25:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x40;
         break;
     case 23:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x01000000;
         break;
     case 24:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x80000000;
         break;
     case 26:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x10;
         break;
     case 27:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x20;
         break;
     case 28:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x10;
         arg0->flags &= ~8;
         break;
     case 29:
-        func_15123934(arg0, arg0->mode, 0, arg0->field134, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
         arg0->flags |= 0x01000010;
         arg0->flags &= ~8;
         break;

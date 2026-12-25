@@ -9,7 +9,7 @@
 
 typedef struct GameE2E00Owner5950 {
     u8 pad0;
-    u8 field_1;
+    u8 group;
     u8 pad2[0xA];
     u8 field_C;
     u8 padD;
@@ -52,12 +52,12 @@ void func_150B5950(GameE2E00Owner5950 *arg0) {
             position[0] = target->x_position;
             position[1] = target->y_position;
             position[2] = target->z_position;
-            func_150B5A3C(position, arg0->field_C, arg0->field_1);
+            func_150B5A3C(position, arg0->field_C, arg0->group);
         }
         roll = func_150ADA68();
         if (roll < 0.10824f) {
             func_150B60E0(target, position);
-            func_150B5A3C(position, arg0->field_C, arg0->field_1);
+            func_150B5A3C(position, arg0->field_C, arg0->group);
         }
     }
 }
@@ -96,7 +96,7 @@ void func_150B5E34(void *, u8, s32);
 void func_150B6000(Vec3f *, u8, s32);
 void func_15152B38(void *, u8, s32);
 
-void func_150B5A3C(void *arg0, u8 arg1, s32 arg2) {
+void func_150B5A3C(void *arg0, u8 arg1, s32 group) {
     GameE2E00Particle descriptor;
 
     descriptor.countBase = 5;
@@ -151,12 +151,12 @@ void func_150B5A3C(void *arg0, u8 arg1, s32 arg2) {
     descriptor.fields70[1] = 0;
     descriptor.fields70[2] = -1;
     descriptor.fields70[3] = -1;
-    func_15152B38(&descriptor, arg1, arg2);
-    func_150B5E34(arg0, arg1, arg2);
-    func_150B6000(arg0, arg1, arg2);
+    func_15152B38(&descriptor, arg1, group);
+    func_150B5E34(arg0, arg1, group);
+    func_150B6000(arg0, arg1, group);
 }
 
-void func_150B5C38(void *arg0, u8 arg1, s32 arg2) {
+void func_150B5C38(void *arg0, u8 arg1, s32 group) {
     GameE2E00Particle descriptor;
 
     descriptor.countBase = 0xD;
@@ -211,9 +211,9 @@ void func_150B5C38(void *arg0, u8 arg1, s32 arg2) {
     descriptor.fields70[1] = 0;
     descriptor.fields70[2] = -1;
     descriptor.fields70[3] = -1;
-    func_15152B38(&descriptor, arg1, arg2);
-    func_150B5E34(arg0, arg1, arg2);
-    func_150B6000(arg0, arg1, arg2);
+    func_15152B38(&descriptor, arg1, group);
+    func_150B5E34(arg0, arg1, group);
+    func_150B6000(arg0, arg1, group);
 }
 
 typedef struct GameE2E00Spawn {
@@ -247,7 +247,7 @@ typedef struct GameE2E00Spawn {
 } GameE2E00Spawn;
 
 
-void func_150B5E34(void *arg0, u8 arg1, s32 arg2) {
+void func_150B5E34(void *arg0, u8 arg1, s32 group) {
     GameE2E00Spawn spawn;
     s32 var_v0;
     s32 var_v1;
@@ -298,10 +298,10 @@ void func_150B5E34(void *arg0, u8 arg1, s32 arg2) {
     spawn.fields60[3] = -1;
     spawn.fields60[4] = -1;
     spawn.fields60[5] = 4;
-    func_15130280(&spawn, 1, 0, 0, arg1, arg2);
+    func_15130280(&spawn, 1, 0, 0, arg1, group);
 }
 
-void func_150B6000(Vec3f *arg0, u8 arg1, s32 arg2) {
+void func_150B6000(Vec3f *arg0, u8 arg1, s32 group) {
     LightSettings descriptor;
     s32 position[3];
 
@@ -313,7 +313,7 @@ void func_150B6000(Vec3f *arg0, u8 arg1, s32 arg2) {
     position[1] = (s32)arg0->y;
     position[2] = (s32)arg0->z;
     func_151602C0(&descriptor, position, (func_150ADA20(arg0) % 201U) + 0x37,
-                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, arg2);
+                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, group);
 }
 /* Call context: func_15143134: unique active project prototype */
 void func_15143134(const f32 *, f32 *, s32);

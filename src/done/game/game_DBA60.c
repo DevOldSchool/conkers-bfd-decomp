@@ -9,9 +9,9 @@
  */
 
 typedef struct GameDBA60Entry {
-    u8 field_0;
+    u8 attachPoint;
     u8 pad_1;
-    s16 field_2;
+    s16 initialTimer;
 } GameDBA60Entry;
 
 /* The five emitters func_150AEB9C attaches to a character: the attachment point and the emitter's kind.
@@ -25,7 +25,7 @@ typedef struct GameDBA60Camera {
     u8 pad30[0x54];
     u32 flags84;
     u8 pad88[0xAC];
-    s32 field134;
+    s32 angleOffsetPreset;
     u8 pad138[0x7C];
     s16 mode1B4;
 } GameDBA60Camera;
@@ -38,7 +38,7 @@ void level_the_windmill_camera_update(GameDBA60Camera *arg0) {
 
     if (!(D_800D2E4C[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7)))) {
         if (func_1509BE40(0, 0x2000, 0xBB) != -1) {
-            if (func_15123934(arg0, arg0->flags2C, 0, arg0->field134, 8) != 0) {
+            if (func_15123934(arg0, arg0->flags2C, 0, arg0->angleOffsetPreset, 8) != 0) {
                 arg0->flags84 |= 0x01000000;
                 func_151254F4(arg0, D_800CC335 - 1);
             }
@@ -51,7 +51,7 @@ void level_the_windmill_camera_update(GameDBA60Camera *arg0) {
         if (func_1509BE40(1, 0x2000, 0x95, func_1509BE40(0, 0x2014, 0xB7) | 0x2000) != 0) {
             arg0->flags84 |= 0x01000000;
             flags = arg0->flags2C;
-            if ((flags & 1) && (func_15123934(arg0, flags, 0, arg0->field134, 0) != 0)) {
+            if ((flags & 1) && (func_15123934(arg0, flags, 0, arg0->angleOffsetPreset, 0) != 0)) {
                 arg0->mode1B4 = 3;
                 arg0->flags84 &= ~4;
                 func_15124B18((u8 *)arg0);
@@ -69,7 +69,7 @@ void level_the_windmill_camera_update(GameDBA60Camera *arg0) {
 }
 typedef struct GameDBA60Emitter {
     u8 pad00;
-    u8 field01;
+    u8 group;
     u8 pad02[0xA];
     u8 field0C;
     u8 pad0D[0x1B];
@@ -176,7 +176,7 @@ void func_150AE790(GameDBA60Emitter *arg0) {
                     motion.vy = -speed * cosPitch;
                     motion.vz = horizontal * sinAngle;
                     func_15147DA0(&spawn, &motion, 0, 1, 2, 0, 0, 0, 0, 0, 0,
-                                  &options, 0, arg0->field0C, arg0->field01);
+                                  &options, 0, arg0->field0C, arg0->group);
                 }
                 duration = func_150ADA68() + 2.5f;
                 distance = func_150ADA68() * 200.0f + 600.0f;
@@ -210,7 +210,7 @@ void func_150AE790(GameDBA60Emitter *arg0) {
                 particle.flags = 0;
                 particle.field2B = 0;
                 particle.field08 = 0;
-                func_15167D84(&particle, 0, 0, -1, arg0->field0C, arg0->field01);
+                func_15167D84(&particle, 0, 0, -1, arg0->field0C, arg0->group);
             }
         }
     }
@@ -224,7 +224,7 @@ void func_15001A08(void);
 void func_15001B08(void);
 extern GameDBA60EntryList D_800886E0[];
 
-void func_150AEB9C(struct127 *arg0) {
+void func_150AEB9C(struct127 *owner) {
     u32 *cursor;
     u32 end;
     u32 checksum;
@@ -233,7 +233,7 @@ void func_150AEB9C(struct127 *arg0) {
 
     // RULE-EXCEPTION: constant-only local, the reference keeps set in s3 (or s3,zero,zero at 0x150AEBBC; sll t8,s3,3 at 0x150AEC68); indexing [0] scores 2308
     set = 0;
-    if (arg0 != NULL) {
+    if (owner != NULL) {
         // RULE-EXCEPTION: constant-only local, the bound gets its own register (addiu a0,a1,%lo(func_15001B08) at 0x150AEBC8); an inline bound scores 45
         end = (u32)func_15001B08;
         checksum = 0;
@@ -246,13 +246,13 @@ void func_150AEB9C(struct127 *arg0) {
             D_800DCE50[1][35] = NULL;
         }
         for (i = 0; i < D_800886E0[set].count; i++) {
-            GameDBA60Emitter *effect = func_151491F4(D_800886E0[set].entries[i].field_2, 0, -1, 1, 0x27, 8, 0xFF, 0);
+            GameDBA60Emitter *effect = func_151491F4(D_800886E0[set].entries[i].initialTimer, 0, -1, 1, 0x27, 8, 0xFF, 0);
             if (effect != NULL) {
                 struct GameDBA60Link *link = &effect->link;
 
-                link->owner = arg0;
-                link->ownerId = arg0->unique_id;
-                link->attachPoint = D_800886E0[set].entries[i].field_0;
+                link->owner = owner;
+                link->ownerId = owner->unique_id;
+                link->attachPoint = D_800886E0[set].entries[i].attachPoint;
             } else {
                 // RULE-EXCEPTION: branch order, the stores sit in the taken arm; if (effect == NULL) return; scores 1420 (s3 for set is dropped, sw s2,44(sp) at 0x150AEBA0 moves)
                 return;

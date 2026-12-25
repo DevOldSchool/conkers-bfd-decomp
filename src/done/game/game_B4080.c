@@ -502,19 +502,19 @@ void func_15087CC0(void) {
 }
 u8 func_150888A8(u8, u8, s8);
 
-void func_15087DCC(s32 arg0, s32 arg1) {
+void func_15087DCC(s32 arg0, s32 group) {
     RaceEntry *temp_v1;
     u8 temp_v0;
 
     if (D_800872A0 != NULL) {
         temp_v1 = &D_800872A0[arg0];
-        if (arg1 != temp_v1->group) {
-            if (arg1 != 0) {
+        if (group != temp_v1->group) {
+            if (group != 0) {
                 temp_v0 = func_150888A8((s32)temp_v1->nodes[0], temp_v1->nodes[1], 1);
                 temp_v1->nodes[2] = temp_v0;
                 temp_v1->nodes[3] = func_150888A8((s32)temp_v1->nodes[1], temp_v0, 1);
             }
-            temp_v1->group = (s8) arg1;
+            temp_v1->group = (s8) group;
         }
     }
 }
@@ -567,12 +567,12 @@ void func_15087EF0(s32 arg0, struct127 *arg1) {
     }
 }
 
-void func_15087FC4(s32 arg0, s32 arg1) {
+void func_15087FC4(s32 arg0, s32 actor) {
     RaceEntry *entry;
 
     if (D_800872A0 != NULL) {
         entry = &D_800872A0[arg0];
-        entry->actor = arg1;
+        entry->actor = actor;
     }
 }
 
@@ -586,7 +586,7 @@ void func_15087FEC(s32 arg0, s32 arg1) {
 }
 s32 func_1507BB28(s32, s32);
 
-s32 func_1508802C(RaceEntry *arg0, struct127 *arg1, s32 arg2) {
+s32 func_1508802C(RaceEntry *arg0, struct127 *arg1, s32 scriptKey) {
     struct126 *object;
 
     object = arg1->extension;
@@ -598,17 +598,17 @@ s32 func_1508802C(RaceEntry *arg0, struct127 *arg1, s32 arg2) {
     }
     object->computerControlled = 1;
     arg1->interaction_state = 0xC;
-    arg1->scriptKey = arg2;
+    arg1->scriptKey = scriptKey;
     D_800D154C = arg1;
     D_800C3E78 = arg0->actor;
-    arg1->scriptCommand = (struct216 *)func_1507BB28(0, arg2);
+    arg1->scriptCommand = (struct216 *)func_1507BB28(0, scriptKey);
     arg1->unk21C = 0;
     arg1->immune = 0xFF;
     arg0->state = 2;
     return 0;
 }
 
-s32 func_150880F8(s32 arg0, s32 arg1) {
+s32 func_150880F8(s32 arg0, s32 scriptKey) {
     RaceEntry *entry;
     struct127 *actor;
     s32 result;
@@ -622,7 +622,7 @@ s32 func_150880F8(s32 arg0, s32 arg1) {
     state = entry->state;
     actor = &D_800CC2D0[entry->actor];
     if (state == 0) {
-        result = func_1508802C(entry, actor, arg1);
+        result = func_1508802C(entry, actor, scriptKey);
     } else if (state == 1) {
         entry->state = 2;
         actor->immune = 0xFF;
@@ -644,15 +644,15 @@ s32 func_150881CC(u8 *arg0) {
 
 s32 func_15088218(s32 arg0) {
     RaceEntry *temp_a0;
-    s32 temp_a2;
+    s32 steps;
     s32 temp_v0;
 
     if (D_800872A0 == NULL) {
         return 0;
     }
     temp_a0 = &D_800872A0[arg0];
-    temp_a2 = temp_a0->steps;
-    temp_v0 = temp_a2 * 0x10;
+    steps = temp_a0->steps;
+    temp_v0 = steps * 0x10;
     temp_v0 += (s32) (temp_a0->phase * 16.0f);
     return temp_v0;
 }
@@ -781,14 +781,14 @@ s32 func_1508855C(s32 arg0) {
 void func_10023A10(void *, void *, s32);
 
 void func_150885EC(s32 arg0, s32 arg1) {
-    s32 sp24;
+    s32 actor;
     s32 sp20;
 
     if (D_800872A0 != NULL) {
-        sp24 = D_800872A0[arg1].actor;
+        actor = D_800872A0[arg1].actor;
         sp20 = D_800872A0[arg1].state;
         func_10023A10(&D_800872A0[arg0], &D_800872A0[arg1], sizeof(RaceEntry));
-        D_800872A0[arg1].actor = sp24;
+        D_800872A0[arg1].actor = actor;
         D_800872A0[arg1].state = sp20;
     }
 }

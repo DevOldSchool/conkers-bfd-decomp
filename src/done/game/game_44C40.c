@@ -57,14 +57,14 @@ void *func_10003C40(s32, s32, s32, s32);
 void func_15017B20(struct178 *, s32);
 s32 func_1502B7F0(s32 *, s32, ...);
 
-void func_15017930(s32 arg0) {
+void func_15017930(s32 level) {
     s32 offset;
     u32 index;
     s32 type;
     struct178 *entry;
     u32 count;
 
-    D_800D3094 = func_1502B7F0((s32 *)&D_800D3098, 3, 12, arg0, 5);
+    D_800D3094 = func_1502B7F0((s32 *)&D_800D3098, 3, 12, level, 5);
     count = D_800D3094 / sizeof(struct178);
     D_800D3094 = count;
     func_15017B20(D_800D3098, count);

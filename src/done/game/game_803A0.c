@@ -16,13 +16,13 @@ void func_15052EF0(struct127 *arg0) {
     func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 
-void func_15052F58(s32 arg0, s32 arg1) {
+void func_15052F58(s32 arg0, s32 scriptKey) {
     struct127 *temp_v0;
 
     temp_v0 = &D_800CC2D0[arg0];
     temp_v0->carriedActor = 0;
     temp_v0->scriptCommand = 0;
-    temp_v0->scriptKey = arg1;
+    temp_v0->scriptKey = scriptKey;
 }
 ActorAttachment *func_15033E84(struct127 *);
 void func_1506E5FC(void);
@@ -30,8 +30,8 @@ s32 func_15083568(s32, s32, f32, s32);
 void func_15060F28(u8 *, s32);
 void func_1506160C(struct127 *, u8, u8, u8, u8);
 
-s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
-                  s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
+s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 parentJoint, s32 arg3, s32 arg4,
+                  s32 scriptKey, s32 immune, s32 hitRuleSet, s32 arg8, s32 arg9) {
     struct127 *actor;
     s32 subtype;
     s32 removeOwner;
@@ -66,7 +66,7 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
             if (arg0->id == 0x48) {
                 if (subtype == 0x7A) {
                     arg0->parentIndexPlusOne = arg0->unk124 + 1;
-                    arg0->parentJoint = arg2;
+                    arg0->parentJoint = parentJoint;
                     arg0->unk101 |= arg3;
                     func_1505E650((u8 *)actor, 5, 1.0f, 0.0f, 0.0f, 0.0f, 0);
                     func_15083568((s32)actor, 0x79, 1.0f, 0);
@@ -88,14 +88,14 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
             actor->disable_run = 0;
         } else {
             actor->parentIndexPlusOne = D_800C3E78 + 1;
-            actor->parentJoint = arg2;
+            actor->parentJoint = parentJoint;
             actor->unk101 |= arg3;
             actor->disable_run = 0;
         }
-        actor->immune = arg6;
-        actor->hitRuleSet = arg7;
+        actor->immune = immune;
+        actor->hitRuleSet = hitRuleSet;
         actor->extension->unk27 = 0;
-        arg0->scriptKey = arg5;
+        arg0->scriptKey = scriptKey;
         arg0->scriptCommand = 0;
         if (arg4 != 0) {
             func_1506160C(actor, 1, 0, 0, 0);
@@ -108,7 +108,7 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4,
     // RULE-EXCEPTION: falls off the end, the reference sets no return value before its epilogue at 0x1505326C, but func_150D7928 tests $v0 right after the call (beql at 0x150D7CC0)
 }
 
-void func_1505327C(struct127 *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4) {
+void func_1505327C(struct127 *arg0, f32 arg1, f32 gravity, s32 scriptKey, s32 arg4) {
     f32 (*source)[4];
     struct127 *actor;
     Vec3f position;
@@ -122,11 +122,11 @@ void func_1505327C(struct127 *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4) {
     if (object == NULL || object->unk6B == 0) {
         actor->immune = 0xFF;
         actor->y_velocity = arg1;
-        actor->gravity = arg2;
+        actor->gravity = gravity;
         actor->unk83 = 0xFF;
         actor->disable_run = 0xFF;
         actor->moveAngle = arg0->facingAngle;
-        arg0->scriptKey = arg3;
+        arg0->scriptKey = scriptKey;
         arg0->scriptCommand = 0;
         func_1505E650((u8 *)actor, 0x32, 1.3f, 4.0f, 0.0f, 0.0f, 0);
         D_800CC2D0[arg0->unk124].extension->pullTicks = 0x46;

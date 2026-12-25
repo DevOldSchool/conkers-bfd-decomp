@@ -98,8 +98,8 @@ typedef struct {
     u8 pad_26[2];
 } GameFD1D0Packet;
 
-struct GameFD1D0Object *func_150CFF10(u8 arg0, u8 *arg1, s16 arg2, s32 arg3,
-                                      s8 arg4, u8 arg5, u8 arg6, s32 arg7) {
+struct GameFD1D0Object *func_150CFF10(u8 arg0, u8 *arg1, s16 initialTimer, s32 arg3,
+                                      s8 arg4, u8 arg5, u8 arg6, s32 group) {
     GameFD1D0Packet packet;
     GameFD1D0State *obj;
     s32 len1;
@@ -117,7 +117,7 @@ struct GameFD1D0Object *func_150CFF10(u8 arg0, u8 *arg1, s16 arg2, s32 arg3,
     packet.field_1C = 0;
     packet.field_20 = 0;
     len1 = func_150CFDB8(arg1) + 1;
-    obj = func_15149130(arg2, -1, -1, 5, 3, 0x47, arg3 + 0x28 + len1 * 2, arg6, arg7);
+    obj = func_15149130(initialTimer, -1, -1, 5, 3, 0x47, arg3 + 0x28 + len1 * 2, arg6, group);
     if (obj != NULL) {
         text = &obj->text;
         func_10022EC0(text, &packet, 0x28);
@@ -183,12 +183,12 @@ typedef struct GameFD1D0SmallByteSlot {
 
 GameFD1D0Object *func_150CFF10(u8, u8 *, s16, s32, s8, u8, u8, s32);
 
-void func_150D0134(u8 arg0, u8 *arg1, s16 arg2, u8 arg3, s32 arg4) {
+void func_150D0134(u8 arg0, u8 *arg1, s16 initialTimer, u8 arg3, s32 group) {
     GameFD1D0Object *object;
     GameFD1D0ByteSlot slot;
 
     slot.value = 0;
-    object = func_150CFF10(arg0, arg1, arg2, 8, 0, 0, arg3, arg4);
+    object = func_150CFF10(arg0, arg1, initialTimer, 8, 0, 0, arg3, group);
     if (object != 0) {
         func_10022EC0(object->field_48, &slot.value, 1);
     }
@@ -223,17 +223,17 @@ s32 func_150D01A0(GameFD1D0State *arg0) {
 }
 typedef struct {
     f32 value;
-    s16 field_4;
+    s16 width;
     u8 pad6[2];
 } GameFD1D0ValuePacket;
 
-void func_150D02B4(u8 arg0, u8 *arg1, s16 arg2, u8 arg3, s32 arg4) {
+void func_150D02B4(u8 arg0, u8 *arg1, s16 initialTimer, u8 arg3, s32 group) {
     GameFD1D0Object *object;
     GameFD1D0ValuePacket packet;
 
-    packet.field_4 = 0;
+    packet.width = 0;
     packet.value = 0.0f;
-    object = func_150CFF10(arg0, arg1, arg2, 8, 1, 0, arg3, arg4);
+    object = func_150CFF10(arg0, arg1, initialTimer, 8, 1, 0, arg3, group);
     if (object != 0) {
         func_10022EC0(object->field_48, &packet, sizeof(packet));
     }
@@ -248,34 +248,34 @@ s32 func_150D032C(GameFD1D0State *arg0) {
     view = &arg0->text;
     state = view->state;
     if (view->flags & 1) {
-        state->field_4 = 0;
+        state->width = 0;
         state->value = 0.0f;
     }
     if (state->value < view->width) {
         state->value += 0.437f * D_800BE9A4;
         while (state->value > 1.0f) {
-            state->field_4++;
-            if (view->width < state->field_4) {
-                state->field_4 = view->width;
+            state->width++;
+            if (view->width < state->width) {
+                state->width = view->width;
             }
             state->value -= 1.0f;
         }
     }
     func_10022EC0(text, prompt, 4);
-    func_10022EC0(text + 4, view->buffers[view->page], state->field_4);
-    text[4 + state->field_4] = 0x20;
-    text[5 + state->field_4] = 0xBB;
-    text[6 + state->field_4] = 0;
+    func_10022EC0(text + 4, view->buffers[view->page], state->width);
+    text[4 + state->width] = 0x20;
+    text[5 + state->width] = 0xBB;
+    text[6 + state->width] = 0;
     func_1504332C(0, 0xFF, 0, 0x96);
     func_15042D94(0xF, 0xBE, 0x80, text);
     return 1;
 }
-void func_150D04C4(u8 arg0, u8 *arg1, s16 arg2, u8 arg3, s32 arg4) {
+void func_150D04C4(u8 arg0, u8 *arg1, s16 initialTimer, u8 arg3, s32 group) {
     GameFD1D0SmallByteSlot slot;
     GameFD1D0Object *object;
 
     slot.value = 0;
-    object = func_150CFF10(arg0, arg1, arg2, 8, 2, 0, arg3, arg4);
+    object = func_150CFF10(arg0, arg1, initialTimer, 8, 2, 0, arg3, group);
     if (object != 0) {
         func_10022EC0(object->field_48, &slot.value, 1);
     }

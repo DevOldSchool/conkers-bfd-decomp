@@ -34,8 +34,8 @@ void func_1500310C(void);
 
 void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, Vec3f *arg3, Vec3f *arg4,
-                   f32 arg5, s16 arg6, u8 arg7, s32 arg8, f32 arg9,
-                   u8 arg10, u8 arg11, u8 arg12, s32 arg13) {
+                   f32 gravity, s16 arg6, u8 alpha, s32 arg8, f32 arg9,
+                   u8 arg10, u8 arg11, u8 arg12, s32 group) {
     ModelEffect *result;
     Game1E30A0Spawn spawn;
     f32 extra[2];
@@ -53,7 +53,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
     spawn.scale.z = 1.0f;
     spawn.position = *arg0;
     spawn.flags = 0xB908;
-    spawn.gravity = arg5;
+    spawn.gravity = gravity;
     if (arg6 == -1) {
         spawn.lifetime = 300;
         step = 0x100 >> arg10;
@@ -98,7 +98,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
         spawn.flags |= 1;
     }
     spawn.resource = 2;
-    spawn.alpha = arg7;
+    spawn.alpha = alpha;
     spawn.callbackSet = 0;
     spawn.visibility = 0;
     spawn.updateCallback = 5;
@@ -114,7 +114,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
     spawn.actorKey = 0;
     spawn.fadeTime = step;
     spawn.fadeRate = 0xFF / step;
-    result = func_15132A4C(&spawn, 3, 0xFF, 8, arg12, arg13);
+    result = func_15132A4C(&spawn, 3, 0xFF, 8, arg12, group);
     if (result != 0) {
         func_10022EC0((u8 *)(result + 1), extra, sizeof(extra));
     }
@@ -154,11 +154,11 @@ void func_151B5E94(Game1E30A0Actor *arg0) {
 void func_100111C8(s32, void *);
 
 void func_151B5FCC(ModelEffect *arg0) {
-    s32 temp_v0;
+    s32 soundHandle;
 
-    temp_v0 = arg0->soundHandle;
-    if (temp_v0 != 0) {
-        func_100111C8(temp_v0 & 0xFFFF, arg0);
+    soundHandle = arg0->soundHandle;
+    if (soundHandle != 0) {
+        func_100111C8(soundHandle & 0xFFFF, arg0);
         arg0->soundHandle = 0;
     }
 }

@@ -20,8 +20,8 @@ typedef struct Game176A00Emitter {
     s16 life;
     u8 color[4];
     u16 mode;
-    u8 field44;
-    u8 field45;
+    u8 alpha;
+    u8 intensity;
     u8 kindArg;
     u8 layerArg;
     s32 size;
@@ -79,7 +79,7 @@ void func_1510F800(s32);
 s32 func_1510FD20(s32, s32);
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 
-void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
+void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 group) {
     BeamEffect *result;
     Game176A00Packet packet;
     Game176A00Motion motion;
@@ -117,8 +117,8 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     packet.color[1] = arg0->color[1];
     packet.color[2] = arg0->color[2];
     packet.color[3] = arg0->color[3];
-    packet.alpha = arg0->field44;
-    packet.intensity = arg0->field45;
+    packet.alpha = arg0->alpha;
+    packet.intensity = arg0->intensity;
     packet.direction.x = 0.0f;
     packet.direction.y = 0.0f;
     packet.direction.z = 0.0f;
@@ -158,7 +158,7 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
         flip = 0;
     }
     result = func_1513D524(&packet, arg0->kindArg, 0xE, arg0->layerArg, arg1, flip | 2,
-                           arg0->size + 0x50, arg4, arg5);
+                           arg0->size + 0x50, arg4, group);
     if (result != NULL) {
         func_10022EC0((u8 *)(result + 1), &motion, 0x50);
     }
@@ -246,15 +246,15 @@ s32 func_15149BF4(BeamEffect *arg0) {
 }
 
 s32 func_15149C58(BeamEffect *arg0) {
-    f32 temp_fa0;
-    f32 temp_fv0;
+    f32 height;
+    f32 width;
     f32 temp_fv1;
 
-    temp_fv0 = arg0->width;
+    width = arg0->width;
     temp_fv1 = ((Game176A00Motion *)(arg0 + 1))->field40;
-    temp_fa0 = arg0->height;
-    arg0->width = (f32) (temp_fv0 - (temp_fv0 * temp_fv1));
-    arg0->height = (f32) (temp_fa0 - (temp_fa0 * temp_fv1));
+    height = arg0->height;
+    arg0->width = (f32) (width - (width * temp_fv1));
+    arg0->height = (f32) (height - (height * temp_fv1));
     arg0->unk_4C.y += arg0->unk_4C.x * D_800BE9A4;
     arg0->position.y += arg0->unk_4C.y * D_800BE9A4;
     if (((Game176A00Motion *)(arg0 + 1))->field4C < arg0->position.y) {

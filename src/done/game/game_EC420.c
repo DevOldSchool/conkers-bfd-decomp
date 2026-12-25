@@ -703,7 +703,7 @@ typedef struct GameEC420Packet {
 
 void func_15150400(s32 *, s16 *, u8, s32);
 
-void func_150C04C0(void *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s32 arg5) {
+void func_150C04C0(void *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s32 group) {
     GameEC420Packet packet;
     s8 enabled;
 
@@ -744,7 +744,7 @@ void func_150C04C0(void *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s32 arg5) {
     packet.config[1] = 0xFF;
     packet.config[2] = -0x32;
     packet.config[3] = 0x23;
-    func_15150400(&packet.count, packet.config, arg4, arg5);
+    func_15150400(&packet.count, packet.config, arg4, group);
 }
 typedef struct GameEC420CollisionPacket {
     GameEC420Head head;

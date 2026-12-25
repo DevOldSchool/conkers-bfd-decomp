@@ -66,11 +66,11 @@ void func_15173C60(s32 arg0, s32 arg1) {
 /* Call context: func_151149AC: unique active project prototype */
 /* Call context: func_151739B0: unique active project prototype */
 
-void func_15173C90(s32 arg0, s32 arg1, s32 arg2) {
+void func_15173C90(s32 arg0, s32 arg1, s32 objectId) {
     PlacedObject *temp_v0;
     s32 temp_a0;
 
-    temp_v0 = func_151149AC(arg2);
+    temp_v0 = func_151149AC(objectId);
     if (temp_v0 != 0) {
         temp_a0 = temp_v0->modelIndex & 0xFFFF7FFF;
         func_151739B0(temp_a0, 1, arg0, arg1, temp_v0 - D_800DBEF4);

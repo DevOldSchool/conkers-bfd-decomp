@@ -11,7 +11,7 @@ typedef struct Game357F0Region {
     s16 radiusX, radiusY, radiusZ;
     u8 pad0C[4];
     f32 angle;
-    u8 byte14, flags;
+    u8 disabled, flags;
 } Game357F0Region;
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);

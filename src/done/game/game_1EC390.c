@@ -47,9 +47,9 @@ typedef struct Game1EC390Spawn {
 
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-void *func_151BEEE0(f32 arg0, Vec3f *arg1, s32 arg2,
-                   u8 arg3, u8 arg4, u8 arg5, s32 arg6,
-                   u8 arg7, s32 arg8) {
+void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
+                   u8 arg3, u8 arg4, u8 arg5, s32 visibility,
+                   u8 arg7, s32 group) {
     f32 scale;
     Game10CD70Indices selectors;
     u8 *object;
@@ -70,7 +70,7 @@ void *func_151BEEE0(f32 arg0, Vec3f *arg1, s32 arg2,
         spawn.scaleC = scale;
         spawn.scale8 = scale;
         spawn.rotationX = 0.0f;
-        spawn.rotationY = arg0;
+        spawn.rotationY = rotationY;
         spawn.rotationZ = 0.0f;
         spawn.scaleX = 1.0f;
         spawn.scale20 = 1.0f;
@@ -92,7 +92,7 @@ void *func_151BEEE0(f32 arg0, Vec3f *arg1, s32 arg2,
         spawn.lifetime = 0x12C;
         spawn.kind = 0x26;
         spawn.callbackSet = selectors.values[arg4];
-        spawn.visibility = arg6;
+        spawn.visibility = visibility;
         spawn.alpha = 0xFF;
         if (D_800BE9F0 == LEVEL_W1_DOG_FISH) {
             spawn.updateCallback = 0x18;
@@ -111,7 +111,7 @@ void *func_151BEEE0(f32 arg0, Vec3f *arg1, s32 arg2,
         spawn.actorKey = 0;
         spawn.fadeTime = 1;
         spawn.fadeRate = 0xFF;
-        object = func_15132A4C(&spawn, arg2, arg3, 0, arg7, arg8);
+        object = func_15132A4C(&spawn, arg2, arg3, 0, arg7, group);
         if (object != 0) {
             for (i = 0; i < 2; i++) {
                 transform = object + 0x90 + i * 0x40;
@@ -271,7 +271,7 @@ void *func_10022EC0(void *, const void *, u32);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 f32 func_15047D60(f32);
 
-void func_151BF340(u8 arg0, s32 arg1) {
+void func_151BF340(u8 arg0, s32 group) {
     Game1EC390Animation animation;
     s32 count;
     Game1EC390AnimationOwner *object;
@@ -293,7 +293,7 @@ void func_151BF340(u8 arg0, s32 arg1) {
     animation.timer = 110.0f;
     animation.amount = func_15047D60(1.9050001f);
     animation.flags = 0;
-    object = func_15149130(300, -1, 0x60, -1, 0, 0x49, 0x18, arg0, arg1);
+    object = func_15149130(300, -1, 0x60, -1, 0, 0x49, 0x18, arg0, group);
     if (object == NULL) {
         return;
     }
@@ -344,7 +344,7 @@ void func_151BF340(u8 arg0, s32 arg1) {
         placement.position = D_800A5480;
         placement.scaleX = 0.30100003f;
         placement.scaleY = 0.30100003f;
-        resources->primary = (void *)func_15157010((s32)&model, 0, 1, 0, 0, 0x14, arg0, arg1);
+        resources->primary = (void *)func_15157010((s32)&model, 0, 1, 0, 0, 0x14, arg0, group);
         if (resources->primary != NULL) {
             func_10022EC0(&((Game1EC390ModelObject *)resources->primary)->placement, &placement, 0x14);
         }
@@ -392,13 +392,13 @@ void func_151BF340(u8 arg0, s32 arg1) {
             sprite.scaleT = 1.0f;
             if (digits[0] == 0) {
                 sprite.texture = kinds.values[digits[1]];
-                resources->secondary[0] = func_1515548C(&sprite, 0, 0, 0, 0, arg0, arg1);
+                resources->secondary[0] = func_1515548C(&sprite, 0, 0, 0, 0, arg0, group);
                 resources->secondary[1] = NULL;
                 return;
             }
             for (i = 0; i < 2; i++) {
                 sprite.texture = kinds.values[digits[i]];
-                resources->secondary[i] = func_1515548C(&sprite, 0, 0, 0, 0, arg0, arg1);
+                resources->secondary[i] = func_1515548C(&sprite, 0, 0, 0, 0, arg0, group);
             }
         }
     }
@@ -482,7 +482,7 @@ void func_151BFBA4(void *arg0) {
 
 /*
  * This unit's complete .data section, 0x8008FBC0-0x8008FBC3 plus end-of-object
- * padding to 0x8008FBD0: the three callbackSet bytes func_151BEEE0 copies whole.
+ * padding to 0x8008FBD0: the three selector bytes func_151BEEE0 copies whole.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Game10CD70Indices D_8008FBC0 = { { 4, 2, 3 } };

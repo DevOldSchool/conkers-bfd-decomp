@@ -45,7 +45,7 @@ typedef struct Game130B40Params {
     f32 spinRange;
 } Game130B40Params;
 
-void func_151036B4(Vec3i *arg0, u8 arg1, s32 arg2) {
+void func_151036B4(Vec3i *arg0, u8 arg1, s32 group) {
     Game130B40Params params;
     Game130B40Word word1;
     Game130B40Scale word2;
@@ -68,7 +68,7 @@ void func_151036B4(Vec3i *arg0, u8 arg1, s32 arg2) {
     params.sizeBase = 0.25100002f;
     params.sizeRange = 0.19900002f;
     params.spinRange = 30.696001f;
-    func_15152190(&params, &word1, &word2, 1, 0.0f, 1, arg1, arg2);
+    func_15152190(&params, &word1, &word2, 1, 0.0f, 1, arg1, group);
 }
 s32 func_151037DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return 0;

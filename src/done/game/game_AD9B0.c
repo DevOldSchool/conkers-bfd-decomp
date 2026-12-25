@@ -10,7 +10,7 @@
 s32 func_15080738(s32);
 
 void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    struct126 *temp_v0;
+    struct126 *extension;
 
     if ((arg0 != 0) && (((struct127 *)arg0)->interaction_state != 0) && (((struct127 *)arg0)->playerIndex != 0xFF)) {
         if ((arg3 == 0x2B) || (arg3 == 0x2C)) {
@@ -26,14 +26,14 @@ void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             }
         }
         if (arg2 == 0) {
-            temp_v0 = ((struct127 *)arg0)->extension;
-            if (!(temp_v0->contextA & 0x80)) {
-                temp_v0->contextA = arg3;
+            extension = ((struct127 *)arg0)->extension;
+            if (!(extension->contextA & 0x80)) {
+                extension->contextA = arg3;
             }
         } else {
-            temp_v0 = ((struct127 *)arg0)->extension;
-            if (!(temp_v0->availableAction & 0x80)) {
-                temp_v0->availableAction = arg3;
+            extension = ((struct127 *)arg0)->extension;
+            if (!(extension->availableAction & 0x80)) {
+                extension->availableAction = arg3;
                 ((struct127 *)arg0)->extension->contextZoneIndex = arg1 - D_800D3098;
             }
         }

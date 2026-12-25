@@ -156,7 +156,7 @@ s32 func_150229E4(void *);
 void func_1507C22C(s32 arg0) {
     s32 i;
     struct127 *entry;
-    s32 temp_a0;
+    s32 animation;
 
     for (i = 0; i < 25; i++) {
         entry = &D_800CC2D0[i];
@@ -164,24 +164,24 @@ void func_1507C22C(s32 arg0) {
         if (entry->unk25C & 0x200) continue;
         if ((arg0 != 0) && (entry->unk5 != 4)) continue;
         if ((D_800C3638 != 0) && (D_800C3654[0] == 0) && (func_150229E4(entry) == 0)) continue;
-        temp_a0 = (s32)entry->animation;
-        if ((temp_a0 != 0) && (entry->visibleFlags != 0)) {
-            func_1507BDB0((GameA9260Anim *)temp_a0, entry->timeScale, entry, arg0);
+        animation = (s32)entry->animation;
+        if ((animation != 0) && (entry->visibleFlags != 0)) {
+            func_1507BDB0((GameA9260Anim *)animation, entry->timeScale, entry, arg0);
         }
     }
 }
 void func_1507C324(struct127 *arg0, struct127 *arg1) {
     f32 temp_fv0;
-    struct197 *temp_v0;
+    struct197 *animation;
     struct197 *temp_v1;
 
-    temp_v0 = arg0->animation;
+    animation = arg0->animation;
     temp_v1 = arg1->animation;
-    if ((temp_v0 != 0) && (temp_v1 != 0)) {
-        temp_v0->animationTime = temp_v1->animationTime;
-        temp_fv0 = temp_v0->duration - 1.0f;
-        if (temp_fv0 <= temp_v0->animationTime) {
-            temp_v0->animationTime = temp_fv0;
+    if ((animation != 0) && (temp_v1 != 0)) {
+        animation->animationTime = temp_v1->animationTime;
+        temp_fv0 = animation->duration - 1.0f;
+        if (temp_fv0 <= animation->animationTime) {
+            animation->animationTime = temp_fv0;
         }
     }
 }

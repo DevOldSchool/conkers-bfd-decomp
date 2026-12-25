@@ -83,7 +83,7 @@ void func_151511FC(GameE7380Spray *, u8, s32);
 void func_151E7EF8(void);
 void func_151E7F60(s32, s32);
 
-void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
+void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
     GameE7380Actor *actor;
     s32 *cursor;
     s32 *end;
@@ -148,7 +148,7 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
                 result = func_1513C650((s32)&particle, 0, 0, (s32)&triangle, hit.x, hit.y, hit.z,
                     func_150ADA68() * 20.0f + 40.0f, func_150ADA68() * 20.0f + 40.0f,
                     func_150ADA20() & 0xFF,
-                    (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1), 3, 0xFF, 0, arg3, arg4);
+                    (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1), 3, 0xFF, 0, arg3, group);
             }
             spray.countBase = 0xF;
             spray.countRange = 0xA;
@@ -180,7 +180,7 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
             spray.speedRange = 0.0235f;
             spray.field6C = 0.940404f;
             spray.jitter = 1.0840001f;
-            func_151511FC(&spray, arg3, arg4);
+            func_151511FC(&spray, arg3, group);
         }
     }
 }

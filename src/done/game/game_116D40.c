@@ -52,7 +52,7 @@ void func_15143794(s16, s16, f32, void *);
 void *func_15130374(s32, u8, s32, u8, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 arg4) {
+void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 group) {
     Game116D40Spawn spawn;
     Game116D40Burst burst;
     LightSettings flash;
@@ -95,7 +95,7 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 arg4) {
     spawn.position30 = *(Vec3f *)arg0;
     spawn.velocity = *(Vec3f *)arg1;
     spawn.gravity = 0.0f;
-    func_15130374((s32)&spawn, 0, 0, arg3, arg4);
+    func_15130374((s32)&spawn, 0, 0, arg3, group);
     i = (func_150ADA20() & 7) + 5;
     burst.flags = 0x21E8;
     burst.kind = 0x1B;
@@ -133,7 +133,7 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 arg4) {
         burst.gravity = (func_150ADA68() * 99.0f + -206.0f) * 0.01f;
         burst.rotationSpeed.x = func_150ADA68() * 101.0f + -49.0f;
         burst.rotationSpeed.z = func_150ADA68() * 101.0f + -49.0f;
-        func_15132A4C(&burst, 3, 0xFF, 0, arg3, arg4);
+        func_15132A4C(&burst, 3, 0xFF, 0, arg3, group);
     }
     flash.flags = 3;
     flash.updateCallback = -1;
@@ -142,7 +142,7 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 arg4) {
     pos.x = ((Vec3f *)arg0)->x;
     pos.y = ((Vec3f *)arg0)->y;
     pos.z = ((Vec3f *)arg0)->z;
-    func_151602C0(&flash, &pos.x, (func_150ADA20() % 31U) + 70, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg3, arg4);
+    func_151602C0(&flash, &pos.x, (func_150ADA20() % 31U) + 70, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg3, group);
 }
 typedef struct Game116D40EmitterState {
     struct178 *target;

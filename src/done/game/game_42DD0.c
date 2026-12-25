@@ -17,17 +17,17 @@ void func_10004514(s32, s32, s32, s32);
 void func_10004074(s32);
 void func_15015A38(void *, s32, s32);
 
-void func_15015920(s16 arg0) {
+void func_15015920(s16 bank) {
     u8 *buffer;
     u8 *cursor;
     s32 index;
 
     buffer = func_10003C6C(0x2800, 1, 2, 1, 0);
-    func_10004514((s32)D_80082F80[arg0].start, (s32)buffer, (s32)D_80082F80[arg0].end - (s32)D_80082F80[arg0].start, 1);
+    func_10004514((s32)D_80082F80[bank].start, (s32)buffer, (s32)D_80082F80[bank].end - (s32)D_80082F80[bank].start, 1);
     cursor = buffer;
     index = 0;
-    while ((u32)(cursor + 0xF) < (u32)buffer + (u32)D_80082F80[arg0].end - (u32)D_80082F80[arg0].start) {
-        func_15015A38(cursor, index, arg0);
+    while ((u32)(cursor + 0xF) < (u32)buffer + (u32)D_80082F80[bank].end - (u32)D_80082F80[bank].start) {
+        func_15015A38(cursor, index, bank);
         cursor += (cursor[4] << 24) + (cursor[5] << 16) + (cursor[6] << 8) + cursor[7];
         index++;
     }

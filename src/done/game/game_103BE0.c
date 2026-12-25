@@ -38,7 +38,7 @@ typedef struct {
 
 typedef struct Game103BE0Owner {
     u8 unk_00[0x3B];
-    u8 unk_3B;
+    u8 uniqueId;
 } Game103BE0Owner;
 
 typedef struct {
@@ -51,7 +51,7 @@ void func_150D6C98(struct127 *, Vec3f *);
 void func_15143794(s16, s16, f32, void *);
 void *func_10022EC0(void *, const void *, u32);
 
-void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
+void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
     s32 count;
     Game103BE0Descriptor packet;
     Game103BE0LinkA linkA;
@@ -62,8 +62,8 @@ void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
     u32 random0;
 
     count = func_150ADA20() % 11U + 15;
-    linkA.owner = arg0;
-    linkA.id = arg0->unk_3B;
+    linkA.owner = owner;
+    linkA.id = owner->uniqueId;
     linkA.value = 0.871118f;
     packet.field1D = 0x6C;
     packet.field08 = 0x5103;
@@ -79,7 +79,7 @@ void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
     packet.colors[1] = 0x4B;
     packet.colors[2] = 0x4B;
     packet.field1C = 0xFF;
-    func_150D6C98((struct127 *)arg0, &packet.position);
+    func_150D6C98((struct127 *)owner, &packet.position);
     packet.field1E = 0xF;
     packet.field20 = 0x11;
     packet.flags = 0x84DE01;
@@ -108,7 +108,7 @@ void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
         random1 = (func_150ADA20() & 1) ? 0x80 : 0;
         random0 = (func_150ADA20() & 1) ? 0x40 : 0;
         packet.flags |= (s32)(random0 | random1);
-        p = func_15130280(&packet, 1, 0, 0xC, arg1, arg2);
+        p = func_15130280(&packet, 1, 0, 0xC, arg1, group);
         if (p != 0) {
             func_10022EC0(&p->link, &linkA, 0xC);
         }
@@ -117,8 +117,8 @@ void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
     {
         Game103BE0Particle *particle;
 
-        linkB.owner = arg0;
-        linkB.id = arg0->unk_3B;
+        linkB.owner = owner;
+        linkB.id = owner->uniqueId;
         linkB.f8 = 0.0f;
         linkB.f10 = 2392.16f;
         linkB.fC = func_150ADA68() * 3.0f + 9.0f;
@@ -139,7 +139,7 @@ void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
         packetB.colors[1] = 0xFF;
         packetB.colors[2] = 0xFF;
         packetB.field1C = 0xFF;
-        func_150D6C98((struct127 *)arg0, &packetB.position);
+        func_150D6C98((struct127 *)owner, &packetB.position);
         packetB.base = D_800A5480;
         packetB.field1E = 1;
         packetB.field20 = 0xFF;
@@ -161,7 +161,7 @@ void func_150D6730(Game103BE0Owner *arg0, u8 arg1, s32 arg2) {
         packetB.size2 = 0.0f;
         packetB.size1 = 0.0f;
         packetB.field54 = 0.0f;
-        particle = func_15130280(&packetB, 1, 0, 0x1C, arg1, arg2);
+        particle = func_15130280(&packetB, 1, 0, 0x1C, arg1, group);
         if (particle != 0) {
             func_10022EC0(&particle->link, &linkB, 0x1C);
         }
@@ -237,15 +237,15 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 s32 func_150D6F0C(SpriteEffect *arg0, s32 arg1) {
-    struct127 *temp_a3;
+    struct127 *owner;
     Game103BE0LinkB *link;
 
-    temp_a3 = ((Game103BE0LinkB *)(arg0 + 1))->owner;
+    owner = ((Game103BE0LinkB *)(arg0 + 1))->owner;
     link = (Game103BE0LinkB *)(arg0 + 1);
-    if ((temp_a3->interaction_state == 0) || (temp_a3->unique_id != link->id)) {
+    if ((owner->interaction_state == 0) || (owner->unique_id != link->id)) {
         return 0;
     }
-    func_150D6C98(temp_a3, &arg0->position);
+    func_150D6C98(owner, &arg0->position);
     arg0->halfWidth =
         arg0->halfHeight =
         link->f10 * sqrtf(link->f8);

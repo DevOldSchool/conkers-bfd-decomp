@@ -20,12 +20,12 @@ typedef struct Game7F710MotionObject {
     f32 y;
     f32 z;
     f32 speed;
-    f32 field24;
+    f32 gravity;
     f32 timer;
     u8 pad2C[0x57];
     s8 field83;
     u8 pad84[0x29];
-    s8 fieldAD;
+    s8 inWater;
     u8 padAE[0x6A];
     f32 threshold;
     u8 pad11C[0xB0];
@@ -62,13 +62,13 @@ void func_15052260(Game7F710MotionObject *arg0) {
         }
         func_1505A770(arg0);
     }
-    arg0->field24 = 6.2f;
+    arg0->gravity = 6.2f;
     if (arg0->y < arg0->threshold) {
-        arg0->field24 = 0.0f;
+        arg0->gravity = 0.0f;
         arg0->speed = 0.0f;
         arg0->controller->mode = 0;
         arg0->field83 = 0;
-        arg0->fieldAD = 1;
+        arg0->inWater = 1;
     }
 }
 typedef struct {
@@ -124,12 +124,12 @@ void func_15052464(u8 *arg0) {
 }
 
 void func_15052490(struct127 *arg0, u16 arg1, f32 arg2, f32 arg3) {
-    u16 temp_v0;
+    u16 facingAngle;
 
-    temp_v0 = arg0->facingAngle;
+    facingAngle = arg0->facingAngle;
     arg3 *= D_800D1550;
-    arg0->yaw = (f32) ((f32) (temp_v0 + 0x4000) * 0.005493164f);
-    if (((arg1 - temp_v0) + 0x4000) & 0x8000) {
+    arg0->yaw = (f32) ((f32) (facingAngle + 0x4000) * 0.005493164f);
+    if (((arg1 - facingAngle) + 0x4000) & 0x8000) {
         arg0->pitch = (arg0->pitch - (arg2 * arg3));
         return;
     }
@@ -137,18 +137,18 @@ void func_15052490(struct127 *arg0, u16 arg1, f32 arg2, f32 arg3) {
 }
 void func_1505250C(struct127 *arg0, s32 arg1) {
     s16 temp_v0;
-    s16 temp_v1;
+    s16 rootOffsetY;
 
     temp_v0 = arg0->targetRootOffsetY;
-    temp_v1 = arg0->rootOffsetY;
-    if (temp_v0 != temp_v1) {
-        if (temp_v1 < temp_v0) {
-            arg0->rootOffsetY = (s16) (temp_v1 + ((s32) (temp_v0 - temp_v1) / 12) + 1);
+    rootOffsetY = arg0->rootOffsetY;
+    if (temp_v0 != rootOffsetY) {
+        if (rootOffsetY < temp_v0) {
+            arg0->rootOffsetY = (s16) (rootOffsetY + ((s32) (temp_v0 - rootOffsetY) / 12) + 1);
             if (temp_v0 < arg0->rootOffsetY) {
                 arg0->rootOffsetY = temp_v0;
             }
         } else {
-            arg0->rootOffsetY = (s16) ((temp_v1 + ((s32) (temp_v0 - temp_v1) / 12)) - 1);
+            arg0->rootOffsetY = (s16) ((rootOffsetY + ((s32) (temp_v0 - rootOffsetY) / 12)) - 1);
             if (arg0->rootOffsetY < temp_v0) {
                 arg0->rootOffsetY = temp_v0;
             }

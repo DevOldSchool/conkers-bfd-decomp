@@ -13,11 +13,11 @@ void func_1504715C(void *, void *);
 
 s32 func_150BA930(f32 *arg0, struct127 *arg1, Game71820Hit *arg2, s32 arg3) {
     f32 position[3];
-    f32 value;
+    f32 groundY;
 
     arg0[0] = arg1->x_position;
-    if (-9500.0f < (value = arg1->groundY)) {
-        arg0[1] = value;
+    if (-9500.0f < (groundY = arg1->groundY)) {
+        arg0[1] = groundY;
     } else {
         arg0[1] = arg1->y_position;
     }

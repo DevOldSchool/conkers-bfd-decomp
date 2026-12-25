@@ -76,24 +76,24 @@ Gfx *func_1512E5F0(Gfx *, struct108 *);
 u32 *func_1515E544(u32 *, s32, u8, u8, s32);
 Gfx *func_151742EC(Gfx *, s32);
 
-Gfx *func_1510B9D0(Gfx *gdl, s16 arg1) {
+Gfx *func_1510B9D0(Gfx *gdl, s16 viewport) {
     struct108 *player;
     s32 skip;
 
-    player = &D_800DBFF0[arg1];
+    player = &D_800DBFF0[viewport];
     D_800BEBA0 = 1;
     skip = 0;
     if (D_800C35EA[0] == 1 && D_800C3662 != 0) {
         skip = 1;
     }
-    if (D_800D18A0 & (1 << arg1)) {
+    if (D_800D18A0 & (1 << viewport)) {
         skip = 1;
     }
-    gdl = (Gfx *)func_1510B7B4((Game138B40Command *)gdl, arg1);
+    gdl = (Gfx *)func_1510B7B4((Game138B40Command *)gdl, viewport);
     gSPLookAtX(gdl++, &D_800D9B90[D_800BE9C0].l[0]);
     gSPLight(gdl++, &D_800D9B90[D_800BE9C0].l[1], 1);
-    func_1510CB10(arg1);
-    gdl = func_1510CDB8(gdl, 0xFF, 0xFF, arg1);
+    func_1510CB10(viewport);
+    gdl = func_1510CDB8(gdl, 0xFF, 0xFF, viewport);
     gdl = func_151733D8(gdl, 1);
     gSPMatrix(gdl++, &D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
     if (skip == 0) {
@@ -117,25 +117,25 @@ Gfx *func_1510B9D0(Gfx *gdl, s16 arg1) {
     }
     func_1510F800(0);
     if (D_800DCD7C == 0) {
-        gDma2p(gdl++, G_MOVEMEM, &D_800D9BD0[arg1][D_800BE9C0], 48, G_MV_LIGHT, G_MVO_L2);
+        gDma2p(gdl++, G_MOVEMEM, &D_800D9BD0[viewport][D_800BE9C0], 48, G_MV_LIGHT, G_MVO_L2);
     }
-    gdl = (Gfx *)func_1515D914((s32)gdl, arg1, (s32)D_800DBFF0[arg1].position.x,
-                               (s32)D_800DBFF0[arg1].position.y,
-                               (s32)D_800DBFF0[arg1].position.z, 0, D_800D9E10[arg1], D_800D9E20,
-                               (s32)&D_800D9BD0[arg1][D_800BE9C0], &D_800D9E21, 1, 0, 0x25, (s32)D_800D9E28);
+    gdl = (Gfx *)func_1515D914((s32)gdl, viewport, (s32)D_800DBFF0[viewport].position.x,
+                               (s32)D_800DBFF0[viewport].position.y,
+                               (s32)D_800DBFF0[viewport].position.z, 0, D_800D9E10[viewport], D_800D9E20,
+                               (s32)&D_800D9BD0[viewport][D_800BE9C0], &D_800D9E21, 1, 0, 0x25, (s32)D_800D9E28);
     if (skip == 0) {
         if (D_800BE9F0 != LEVEL_INTRO_CUTSCENE) {
             if (D_800BEAAA != 0) {
                 gDPPipeSync(gdl++);
                 if (D_800DBE62 != 0) {
                     if (D_800BE9F0 != LEVEL_W1_DINO_ARENA && D_800BE9F0 != LEVEL_WMP_VOLCANO_RACE && D_800BE9F0 != LEVEL_W1_VOLCANO_RACE) {
-                        gdl = func_150A5378(D_800B0E00[0], gdl, D_800D9C10 + arg1 * 64, 0, 0, 1 << arg1);
+                        gdl = func_150A5378(D_800B0E00[0], gdl, D_800D9C10 + viewport * 64, 0, 0, 1 << viewport);
                     } else {
                         gSPDisplayList(gdl++, D_800B0E00[0]);
                     }
                     if (D_800B0E04 != NULL) {
                         gDPPipeSync(gdl++);
-                        gdl = func_1510CDB8(gdl, 0xFF, 0xFF, arg1);
+                        gdl = func_1510CDB8(gdl, 0xFF, 0xFF, viewport);
                         gdl = func_151733D8(gdl, 1);
                         if (D_800BE9F0 == LEVEL_W1_POO_BOSS) {
                             gdl = func_150CF5E8(gdl);
@@ -151,19 +151,19 @@ Gfx *func_1510B9D0(Gfx *gdl, s16 arg1) {
                     gSPDisplayList(gdl++, D_800B0E00[0]);
                 }
             } else if (D_800BEAAA != 0) {
-                gdl = func_150A50C0(D_800B0E00[0], gdl, D_800D9C10 + arg1 * 64, 0, 0, 0);
+                gdl = func_150A50C0(D_800B0E00[0], gdl, D_800D9C10 + viewport * 64, 0, 0, 0);
             } else {
                 gSPDisplayList(gdl++, D_800B0E00[0]);
             }
         }
-        gdl = (Gfx *)func_1515E544((u32 *)gdl, D_800D9E10[arg1], D_800D9E20, D_800D9E21, (s32)&D_800D9BD0[arg1][D_800BE9C0]);
+        gdl = (Gfx *)func_1515E544((u32 *)gdl, D_800D9E10[viewport], D_800D9E20, D_800D9E21, (s32)&D_800D9BD0[viewport][D_800BE9C0]);
         if (D_800B0E08 != NULL) {
             gDPPipeSync(gdl++);
-            gdl = func_1510CDB8(gdl, 0xFF, 0xFF, arg1);
+            gdl = func_1510CDB8(gdl, 0xFF, 0xFF, viewport);
             gSPDisplayList(gdl++, D_800B0E08);
         }
     }
-    gdl = func_151742EC(gdl, arg1);
+    gdl = func_151742EC(gdl, viewport);
     gDPPipeSync(gdl++);
     return gdl;
 }

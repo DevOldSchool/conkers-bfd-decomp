@@ -57,7 +57,7 @@ typedef struct GameE8C10Particle {
 f32 func_150ADA68(void);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-s32 func_150BB760(struct127 *arg0) {
+s32 func_150BB760(struct127 *actor) {
     GameE8C10Particle particle;
     f32 width;
     f32 height;
@@ -66,16 +66,16 @@ s32 func_150BB760(struct127 *arg0) {
     f32 offsetX;
     f32 offsetZ;
 
-    if (arg0->id != 0x20) {
+    if (actor->id != 0x20) {
         return 1;
     }
-    if (arg0 != NULL && *(s32 *)arg0 != 0 && arg0->jointMatrices != 0) {
-        width = arg0->collisionRadius;
-        height = arg0->collisionHalfHeight;
-        sine = func_151423D8(arg0->moveAngle >> 8);
-        cosine = func_151423D8((arg0->moveAngle >> 8) + 0x40);
-        offsetX = arg0->xz_velocity * sine * 0.5f;
-        offsetZ = arg0->xz_velocity * cosine * 0.5f;
+    if (actor != NULL && *(s32 *)actor != 0 && actor->jointMatrices != 0) {
+        width = actor->collisionRadius;
+        height = actor->collisionHalfHeight;
+        sine = func_151423D8(actor->moveAngle >> 8);
+        cosine = func_151423D8((actor->moveAngle >> 8) + 0x40);
+        offsetX = actor->xz_velocity * sine * 0.5f;
+        offsetZ = actor->xz_velocity * cosine * 0.5f;
         particle.field56 = 1;
         particle.flags = 0x29E9;
         particle.callbackSet = 0;
@@ -90,13 +90,13 @@ s32 func_150BB760(struct127 *arg0) {
         particle.field67 = 0;
         particle.matrixCallback = 0;
         particle.field6A = 1;
-        particle.actor = (s32)arg0;
+        particle.actor = (s32)actor;
         particle.scaleX = 1.0f;
         particle.scaleY = 1.0f;
         particle.scaleZ = 1.0f;
         particle.rotationSpeedZ = 0.0f;
         particle.gravity = -1.0f;
-        particle.actorKey = arg0->unique_id;
+        particle.actorKey = actor->unique_id;
         particle.fadeTime = 0x20;
         particle.fadeRate = 7;
         {
@@ -120,7 +120,7 @@ s32 func_150BB760(struct127 *arg0) {
             distance = func_150ADA68() * width;
             spreadX = spreadSine * distance;
             spreadZ = -spreadCosine * distance;
-            heading = (arg0->moveAngle >> 8) - (func_150ADA20() & 0x3F) - 0x20;
+            heading = (actor->moveAngle >> 8) - (func_150ADA20() & 0x3F) - 0x20;
             headingSine = func_151423D8(heading);
             headingCosine = func_151423D8(heading - 0x40);
             speed = func_150ADA68() * 5.0f + 3.0f;
@@ -134,9 +134,9 @@ s32 func_150BB760(struct127 *arg0) {
             particle.rotationX = func_150ADA68() * 360.0f;
             particle.rotationY = func_150ADA68() * 360.0f;
             particle.rotationZ = func_150ADA68() * 360.0f;
-            particle.positionX = arg0->x_position + spreadX;
-            particle.positionY = arg0->y_position + func_150ADA68() * height + 4.0f;
-            particle.positionZ = arg0->z_position + spreadZ;
+            particle.positionX = actor->x_position + spreadX;
+            particle.positionY = actor->y_position + func_150ADA68() * height + 4.0f;
+            particle.positionZ = actor->z_position + spreadZ;
             particle.velocityX = velocityX + offsetX;
             particle.velocityY = func_150ADA68() * 5.0f + 3.0f;
             particle.velocityZ = velocityZ + offsetZ;
@@ -159,7 +159,7 @@ typedef struct GameE8C10EffectPacket {
     s16 field90;
     s16 field92;
     s16 field94;
-    s16 field96;
+    s16 groundY;
     s16 field98;
     u8 pad9A[6];
     s8 fieldA0;
@@ -210,7 +210,7 @@ s32 func_150BBB5C(struct127 *arg0) {
         packet.field90 = arg0->z_position;
         packet.field92 = width;
         packet.field94 = height;
-        packet.field96 = arg0->groundY;
+        packet.groundY = arg0->groundY;
         packet.fieldA2 = -1;
         packet.fieldA0 = 0x2E;
         packet.field98 = 0x34;
@@ -948,7 +948,7 @@ typedef struct GameE8C10Emission {
     u8 variant;
 } GameE8C10Emission;
 
-s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
+s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 height, f32 arg4,
                    f32 arg5, f32 arg6, f32 arg7, s32 arg8, s32 arg9,
                    f32 arg10, s32 arg11, f32 arg12, f32 *arg13, u8 arg14) {
     f32 *direction;
@@ -967,8 +967,8 @@ s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     emission.active = 1;
     emission.one = 1;
     emission.x = arg2;
-    emission.y = arg3;
-    emission.height = arg3;
+    emission.y = height;
+    emission.height = height;
     emission.category = 9;
     emission.alpha = 0xFF;
     emission.mode = 8;

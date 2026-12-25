@@ -100,60 +100,60 @@ void func_15031C14(ActorAttachment *);
 void func_100043B4(s32, s32);
 void func_1518CA04(s32);
 
-void func_15030158(ActorAttachment *arg0, s32 arg1) {
+void func_15030158(ActorAttachment *attachment, s32 arg1) {
     if (arg1 == 0) {
-        func_15031C14(arg0);
+        func_15031C14(attachment);
     }
-    if (arg0->loaded != 0) {
-        if (arg0->ownsVertices != 0) {
+    if (attachment->loaded != 0) {
+        if (attachment->ownsVertices != 0) {
             if (arg1 != 0) {
-                func_10004074((s32)arg0->vertices[0]);
-                func_10004074((s32)arg0->vertices[1]);
+                func_10004074((s32)attachment->vertices[0]);
+                func_10004074((s32)attachment->vertices[1]);
             } else {
-                func_100043B4((s32)arg0->vertices[0], 4);
-                func_100043B4((s32)arg0->vertices[1], 4);
+                func_100043B4((s32)attachment->vertices[0], 4);
+                func_100043B4((s32)attachment->vertices[1], 4);
             }
         }
-        if (arg0->model != NULL) {
-            func_1503F7B8(arg0->model);
+        if (attachment->model != NULL) {
+            func_1503F7B8(attachment->model);
         }
-        func_1518CA04(arg0->type);
+        func_1518CA04(attachment->type);
     }
     // RULE-EXCEPTION: value-neutral casts on matrices and reflections, the reference tests and passes one copy in $a0, but loads placement twice; with pointers all three are loaded once
-    if ((s32)arg0->matrices != 0) {
+    if ((s32)attachment->matrices != 0) {
         if (arg1 != 0) {
-            func_10004074((s32)arg0->matrices);
+            func_10004074((s32)attachment->matrices);
         } else {
-            func_100043B4((s32)arg0->matrices, 4);
+            func_100043B4((s32)attachment->matrices, 4);
         }
     }
-    if (arg0->placement != NULL) {
-        func_10004074((s32)arg0->placement);
+    if (attachment->placement != NULL) {
+        func_10004074((s32)attachment->placement);
     }
-    if ((s32)arg0->reflections[0] != 0) {
+    if ((s32)attachment->reflections[0] != 0) {
         if (arg1 != 0) {
-            func_10004074((s32)arg0->reflections[0]);
+            func_10004074((s32)attachment->reflections[0]);
         } else {
-            func_100043B4((s32)arg0->reflections[0], 4);
+            func_100043B4((s32)attachment->reflections[0], 4);
         }
     }
-    if ((s32)arg0->reflections[1] != 0) {
+    if ((s32)attachment->reflections[1] != 0) {
         if (arg1 != 0) {
-            func_10004074((s32)arg0->reflections[1]);
+            func_10004074((s32)attachment->reflections[1]);
         } else {
-            func_100043B4((s32)arg0->reflections[1], 4);
+            func_100043B4((s32)attachment->reflections[1], 4);
         }
     }
-    if (arg0 == D_800C3EE0) {
-        D_800C3EE0 = arg0->next;
+    if (attachment == D_800C3EE0) {
+        D_800C3EE0 = attachment->next;
     }
-    if (arg0->previous != NULL) {
-        arg0->previous->next = arg0->next;
+    if (attachment->previous != NULL) {
+        attachment->previous->next = attachment->next;
     }
-    if (arg0->next != NULL) {
-        arg0->next->previous = arg0->previous;
+    if (attachment->next != NULL) {
+        attachment->next->previous = attachment->previous;
     }
-    func_10004074((s32)arg0);
+    func_10004074((s32)attachment);
 }
 s32 func_15030310(struct127 *arg0, s32 arg1, s32 arg2);
 
@@ -422,10 +422,10 @@ void func_15030468(void) {
 s32 func_1502FFD8(ActorAttachment *, struct127 *);
 void func_15031A50(ActorAttachment *, struct127 *);
 
-ActorAttachment *func_15030AF4(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3,
-                           s32 arg4, s32 arg5, s32 arg6, s32 arg7,
-                           s32 arg8, u16 *arg9, s32 arg10, s32 arg11,
-                           s32 arg12) {
+ActorAttachment *func_15030AF4(struct127 *arg0, s32 arg1, s32 joint, s32 flags,
+                           s32 arg4, s32 arg5, s32 lifetime, s32 arg7,
+                           s32 callback, u16 *arg9, s32 animationSet, s32 parentId,
+                           s32 parentJoint) {
     ActorAttachment *node;
     ActorAttachment *next;
     s32 failed;
@@ -435,7 +435,7 @@ ActorAttachment *func_15030AF4(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3,
     if (owner == 0) {
         return 0;
     }
-    if (!(arg3 & 8)) {
+    if (!(flags & 8)) {
         node = D_800C3EE0;
         while (node != 0) {
             next = node->next;
@@ -459,17 +459,17 @@ ActorAttachment *func_15030AF4(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3,
     D_800C3EE0 = node;
     node->actorId = arg0->unique_id;
     node->type = arg1;
-    node->joint = arg2;
+    node->joint = joint;
     node->displayLists = 0;
     node->vertices[0] = 0;
     node->vertices[1] = 0;
     node->unk_30 = 0;
     node->opacity = 0xFF;
     node->placement = 0;
-    node->flags = arg3;
+    node->flags = flags;
     node->id = arg7;
     node->scale = 1.0f;
-    node->callback = arg8;
+    node->callback = callback;
     node->unk_38 = 0;
     node->unk_3C = 0;
     node->ownsVertices = 0;
@@ -479,18 +479,18 @@ ActorAttachment *func_15030AF4(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3,
     node->animations[0] = arg9[0];
     node->animations[1] = arg9[1];
     node->animations[2] = arg9[2];
-    node->animationSet = arg10;
+    node->animationSet = animationSet;
     node->model = 0;
     node->unk_15 = arg4;
     node->unk_16 = arg5;
-    node->parentId = arg11;
-    node->parentJoint = arg12;
+    node->parentId = parentId;
+    node->parentJoint = parentJoint;
     node->hiddenParts = 0;
     node->reflections[0] = 0;
     node->reflections[1] = 0;
     node->matrixReady = 0;
     node->angleZ = 0;
-    if ((arg5 == 4) || (arg3 & 4)) {
+    if ((arg5 == 4) || (flags & 4)) {
         node->matrices = func_10003C40(0x80, 1, 2, 2);
         if (node->matrices == 0) {
             failed = 1;
@@ -498,10 +498,10 @@ ActorAttachment *func_15030AF4(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3,
     } else {
         node->matrices = 0;
     }
-    if (arg6 == 0) {
+    if (lifetime == 0) {
         node->lifetime = 0xFFFF;
     } else {
-        node->lifetime = arg6;
+        node->lifetime = lifetime;
     }
     if (failed == 0) {
         failed |= func_1502FFD8(node, arg0);
@@ -515,7 +515,7 @@ ActorAttachment *func_15030AF4(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3,
 }
 extern void *func_10003C40(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-void func_15030D54(ActorAttachment *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+void func_15030D54(ActorAttachment *arg0, f32 arg1, f32 arg2, f32 arg3, f32 angleX, f32 angleY, f32 angleZ) {
     AttachmentPlacement *temp_v0;
 
     temp_v0 = func_10003C40(0x18, 1, 0, 2);
@@ -524,9 +524,9 @@ void func_15030D54(ActorAttachment *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4
         arg0->placement->x = arg1;
         arg0->placement->y = arg2;
         arg0->placement->z = arg3;
-        arg0->placement->angleX = arg4;
-        arg0->placement->angleY = arg5;
-        arg0->placement->angleZ = arg6;
+        arg0->placement->angleX = angleX;
+        arg0->placement->angleY = angleY;
+        arg0->placement->angleZ = angleZ;
         if (arg0->matrices == 0) {
             arg0->matrices = func_10003C40(0x80, 1, 2, 2);
         }
@@ -540,7 +540,7 @@ typedef struct Game5D2C0Command {
 } Game5D2C0Command;
 s32 func_150311C4(Game5D2C0Command *, ActorAttachment *, struct127 *, s32, s32);
 
-s32 func_15030E08(s32 arg0, s32 arg1, s32 arg2) {
+s32 func_15030E08(s32 gdl, s32 viewport, s32 arg2) {
     s32 temp_v0_2;
     s32 temp_v1;
     ActorAttachment *temp_s2;
@@ -555,7 +555,7 @@ s32 func_15030E08(s32 arg0, s32 arg1, s32 arg2) {
             continue;
         }
         temp_v0 = func_15083E90(var_s0->actorId);
-        if ((temp_v0 == 0) || (temp_v0->jointMatrices == 0) || (temp_v1 = 1 << arg1, (temp_v1 == (temp_v0->hiddenViews & temp_v1)))) {
+        if ((temp_v0 == 0) || (temp_v0->jointMatrices == 0) || (temp_v1 = 1 << viewport, (temp_v1 == (temp_v0->hiddenViews & temp_v1)))) {
             var_s0 = temp_s2;
             continue;
         }
@@ -565,7 +565,7 @@ s32 func_15030E08(s32 arg0, s32 arg1, s32 arg2) {
                 continue;
             }
         } else {
-            temp_v0_2 = func_1506196C(temp_v0, arg1);
+            temp_v0_2 = func_1506196C(temp_v0, viewport);
             if (arg2 == 1) {
                 if (!(var_s0->flags & 2) && (temp_v0_2 == 0xFF) && (temp_v0->unk5 != 1)) {
                     var_s0 = temp_s2;
@@ -576,19 +576,19 @@ s32 func_15030E08(s32 arg0, s32 arg1, s32 arg2) {
                 continue;
             }
         }
-        arg0 = func_150311C4((Game5D2C0Command *)arg0, var_s0, temp_v0, arg1, 0);
+        gdl = func_150311C4((Game5D2C0Command *)gdl, var_s0, temp_v0, viewport, 0);
         var_s0 = temp_s2;
     }
-    return arg0;
+    return gdl;
 }
 /* Call context: func_150311C4: unique active project prototype */
 
-s32 func_15030F94(s32 arg0, struct127 *arg1, s32 arg2, s32 arg3) {
+s32 func_15030F94(s32 gdl, struct127 *arg1, s32 viewport, s32 arg3) {
     ActorAttachment *temp_s1;
     ActorAttachment *var_s0;
 
     if ((arg1 == 0) || (arg1->jointMatrices == 0) || (arg1->unique_id == 0)) {
-        return arg0;
+        return gdl;
     }
     var_s0 = D_800C3EE0;
     while (var_s0 != 0) {
@@ -597,10 +597,10 @@ s32 func_15030F94(s32 arg0, struct127 *arg1, s32 arg2, s32 arg3) {
             var_s0 = temp_s1;
             continue;
         }
-        arg0 = func_150311C4((Game5D2C0Command *)arg0, var_s0, arg1, arg2, arg3);
+        gdl = func_150311C4((Game5D2C0Command *)gdl, var_s0, arg1, viewport, arg3);
         var_s0 = temp_s1;
     }
-    return arg0;
+    return gdl;
 }
 ActorAttachment *func_1503195C(struct127 *, s32, s32);
 
@@ -642,7 +642,7 @@ s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32,
 u32 *func_1515E544(u32 *, s32, u8, u8, s32);
 Game5D2C0Command *func_15035D6C(Game5D2C0Command *, ActorAttachment *, s32, s32, s32);
 
-s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, s32 arg3, s32 arg4) {
+s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, s32 viewport, s32 arg4) {
     s32 matrix;
     s32 parent;
     s32 scale;
@@ -668,7 +668,7 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
     }
     { Game5D2C0Command *g = dl++; g->w0 = 0xE7000000; g->w1 = 0; }
     alpha = arg1->opacity;
-    scale = func_1506196C(arg2, arg3);
+    scale = func_1506196C(arg2, viewport);
     if (scale != 0xFF) {
         alpha = (scale * alpha) >> 8;
     }
@@ -682,11 +682,11 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
     }
     func_1502D54C(arg2 - D_800CC2D0, color);
     if (D_800B0DF0->fogEnd != 0) {
-        func_1502D630((u8 *)&D_800CC2D0[arg2 - D_800CC2D0], color, arg3);
+        func_1502D630((u8 *)&D_800CC2D0[arg2 - D_800CC2D0], color, viewport);
     } else {
         color[3] = 0xFF;
     }
-    func_1502CC34(arg2, arg3, alpha, color, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
+    func_1502CC34(arg2, viewport, alpha, color, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
     enabled = 1;
     fogMode = D_800B0DF0->fogEnd;
     kind = arg2->unk_66 & 0xC;
@@ -704,18 +704,18 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
     }
     if (enabled) {
         // RULE-EXCEPTION: value-neutral casts on the light, the reference keeps the loaded value at 0x50($sp) (0x150314A8, 0x150314C8); with pointer tests it stays in $v1 and gets no stack home
-        if ((s32)arg2->viewLights[arg3] == 0) {
+        if ((s32)arg2->viewLights[viewport] == 0) {
             func_150832AC((u8 *)arg2);
             created = 1;
         } else {
             created = 0;
         }
-        if ((s32)arg2->viewLights[arg3] != 0) {
+        if ((s32)arg2->viewLights[viewport] != 0) {
             flags = (arg2->snapUpdates != 0 || created) ? 0xA : 2;
             if (arg2->unk5 != 5 && arg2->lightCounts[1] != 0 && (arg2->unk_66 & 0xC) && !created) {
-                dl = (Game5D2C0Command *)func_1515E544((u32 *)dl, (s32)arg2->viewLights[arg3], arg2->lightCounts[0], arg2->lightCounts[1], (s32)arg2->ambientLight + D_800BE9C0 * 8);
+                dl = (Game5D2C0Command *)func_1515E544((u32 *)dl, (s32)arg2->viewLights[viewport], arg2->lightCounts[0], arg2->lightCounts[1], (s32)arg2->ambientLight + D_800BE9C0 * 8);
             } else {
-                dl = (Game5D2C0Command *)func_1515D914((s32)dl, arg3, (s32)arg2->x_position, (s32)arg2->y_position, (s32)arg2->z_position, arg2->groundMaterial, (s32)arg2->viewLights[arg3], arg2->lightCounts[0], (s32)arg2->ambientLight + D_800BE9C0 * 8, &arg2->lightCounts[1], 2, (s32)(arg2->ambientColor), flags, (s32)D_800D9E28);
+                dl = (Game5D2C0Command *)func_1515D914((s32)dl, viewport, (s32)arg2->x_position, (s32)arg2->y_position, (s32)arg2->z_position, arg2->groundMaterial, (s32)arg2->viewLights[viewport], arg2->lightCounts[0], (s32)arg2->ambientLight + D_800BE9C0 * 8, &arg2->lightCounts[1], 2, (s32)(arg2->ambientColor), flags, (s32)D_800D9E28);
             }
         }
     }
@@ -756,12 +756,12 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
 }
 ActorAttachment *func_1503195C(struct127 *arg0, s32 arg1, s32 arg2);
 
-void func_1503192C(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_1503192C(struct127 *arg0, s32 arg1, s32 opacity, s32 arg3) {
     ActorAttachment *temp_v0;
 
     temp_v0 = func_1503195C(arg0, arg1, arg3);
     if (temp_v0 != 0) {
-        temp_v0->opacity = (u8) arg2;
+        temp_v0->opacity = (u8) opacity;
     }
 }
 
@@ -888,14 +888,14 @@ void func_151BD7F4(void *);
 void func_151D4668(void *);
 void func_151D747C(void *);
 
-void func_15031C14(ActorAttachment *arg0) {
+void func_15031C14(ActorAttachment *attachment) {
     struct127 *object;
     GameCoreMessage first;
     GameCoreMessage second;
 
-    object = func_15083E90(arg0->actorId);
+    object = func_15083E90(attachment->actorId);
     if (object != 0) {
-        switch (arg0->type) {
+        switch (attachment->type) {
         case 0x5A:
             if (object->extension != 0) {
                 object->extension->extraHeight -= 0xAA;
@@ -910,8 +910,8 @@ void func_15031C14(ActorAttachment *arg0) {
         case 0x37:
         case 0x4B:
         case 0x4C:
-            sound_stop_dynamic((void *)&func_15033BDC, arg0, (s32)object);
-            if (arg0->type == 0x37) {
+            sound_stop_dynamic((void *)&func_15033BDC, attachment, (s32)object);
+            if (attachment->type == 0x37) {
                 func_15100180(object);
             }
             break;
@@ -945,7 +945,7 @@ void func_15031C14(ActorAttachment *arg0) {
             object->hiddenJoints &= ~0x6000;
             break;
         }
-        switch (arg0->id) {
+        switch (attachment->id) {
         case 0x16:
         case 0x63:
         case 0x89:
@@ -2235,12 +2235,12 @@ s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
 }
 
 s32 func_150331B8(ActorAttachment *arg0, struct127 *arg1) {
-    struct197 *temp_v0;
+    struct197 *animation;
     AttachedModel *state;
     s32 temp_t7;
-    f32 temp_fv0;
+    f32 duration;
 
-    temp_v0 = arg1->animation;
+    animation = arg1->animation;
     state = arg0->model;
     if (state == NULL) {
         return 0;
@@ -2249,29 +2249,29 @@ s32 func_150331B8(ActorAttachment *arg0, struct127 *arg1) {
     if (temp_t7 != 0xFF) {
         func_1503F5B8(state, 0, temp_t7, 1.0f, 0.0f, 1);
     }
-    if (temp_v0 != NULL) {
-        arg0->model->animation.animationTime = temp_v0->animationTime;
+    if (animation != NULL) {
+        arg0->model->animation.animationTime = animation->animationTime;
         state = arg0->model;
-        temp_fv0 = state->animation.duration;
-        if (temp_fv0 <= state->animation.animationTime) {
-            state->animation.animationTime = temp_fv0 - 1.0f;
+        duration = state->animation.duration;
+        if (duration <= state->animation.animationTime) {
+            state->animation.animationTime = duration - 1.0f;
         }
     }
     return 0;
 }
 
 s32 func_1503327C(ActorAttachment *arg0, struct127 *arg1) {
-    AttachedModel *var_s0;
+    AttachedModel *model;
 
-    var_s0 = arg0->model;
-    if (var_s0 == 0) {
+    model = arg0->model;
+    if (model == 0) {
         return 0;
     }
-    if ((var_s0->animation.animationId & 0x8000) != 0x8000) {
-        func_1503F5B8(var_s0, 0, 0, 1.0f, 0.0f, 1);
-        var_s0 = arg0->model;
+    if ((model->animation.animationId & 0x8000) != 0x8000) {
+        func_1503F5B8(model, 0, 0, 1.0f, 0.0f, 1);
+        model = arg0->model;
     }
-    if ((var_s0->animation.duration - 1.0f) <= var_s0->animation.animationTime) {
+    if ((model->animation.duration - 1.0f) <= model->animation.animationTime) {
         return 1;
     }
     return 0;
@@ -2293,15 +2293,15 @@ s32 func_15033328(ActorAttachment *arg0, struct127 *arg1) {
 }
 
 s32 func_150333A8(ActorAttachment *arg0, struct127 *arg1) {
-    struct126 *temp_v0;
+    struct126 *extension;
 
     if (D_800C35EA[0] == 1) {
         return 0;
     }
     if (arg1->in_water != 0) {
-        temp_v0 = arg1->extension;
-        if (temp_v0 != 0) {
-            temp_v0->actionStage = 0;
+        extension = arg1->extension;
+        if (extension != 0) {
+            extension->actionStage = 0;
         }
         return 1;
     }
@@ -2334,7 +2334,7 @@ s32 func_15033440(ActorAttachment *arg0, struct127 *arg1) {
     return 0;
 }
 s32 func_150334B8(ActorAttachment *arg0, struct127 *arg1) {
-    s32 temp_a3;
+    s32 w1;
     s32 temp_t0;
     s32 temp_t2;
     s32 temp_t4;
@@ -2372,8 +2372,8 @@ s32 func_150334B8(ActorAttachment *arg0, struct127 *arg1) {
         }
         temp_a2 = (Gfx *)var_v0 + var_a0;
         var_v1 = temp_a2->words.w0;
-        temp_a3 = temp_a2->words.w1;
-        temp_t0 = ((temp_a3 >> 0xC) & 0xFFF) + 2;
+        w1 = temp_a2->words.w1;
+        temp_t0 = ((w1 >> 0xC) & 0xFFF) + 2;
         temp_t2 = var_t1 = ((var_v1 >> 0xC) & 0xFFF) + var_a1;
         temp_t4 = var_t3 = var_v1 & 0xFFF;
         if (temp_t2 >= temp_t0) {
@@ -2382,7 +2382,7 @@ s32 func_150334B8(ActorAttachment *arg0, struct127 *arg1) {
         if (var_t1 < 0) {
             var_t1 += temp_t0;
         }
-        temp_v0 = (temp_a3 & 0xFFF) + 2;
+        temp_v0 = (w1 & 0xFFF) + 2;
         if (temp_t4 >= temp_v0) {
             var_t3 = temp_t4 - temp_v0;
         }
@@ -2400,7 +2400,7 @@ void func_150A9B0C(void *, f32, f32, f32, f32, f32, f32);
 void func_151EFEB8(void *, s32);
 s32 func_15083568(s32, s32, f32, s32);
 
-void *func_150335C8(struct127 *arg0, struct127 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void *func_150335C8(struct127 *arg0, struct127 *arg1, s32 arg2, s32 joint, s32 arg4, s32 arg5) {
     ActorAttachment *sp164;
     u8 sp124[0x40];
     f32 spE4[16];
@@ -2424,14 +2424,14 @@ void *func_150335C8(struct127 *arg0, struct127 *arg1, s32 arg2, s32 arg3, s32 ar
     temp_v0 = (ActorAttachment *)func_15083568((s32)arg1, arg2, 1.0f, 0);
     sp164 = temp_v0;
     if (temp_v0 != 0) {
-        temp_v0->joint = (s8) arg3;
+        temp_v0->joint = (s8) joint;
         temp_v0->scale = arg0->xz_scale;
         if (arg4 != 0) {
             temp_v0->unk_16 = temp_v0->unk_16 & 0xFFFB;
         } else {
             temp_v0->unk_16 = temp_v0->unk_16 | 4;
         }
-        func_151EFEB8(sp124, (s32)&arg1->jointMatrices[arg3]);
+        func_151EFEB8(sp124, (s32)&arg1->jointMatrices[joint]);
         func_15048B10(sp124, spE4);
         temp_fv0 = arg0->xz_scale;
         func_150A9B0C(spA4, arg0->pitch, arg0->yaw, arg0->roll, temp_fv0, arg0->y_scale, temp_fv0);
@@ -2476,7 +2476,7 @@ s32 func_150337E4(ActorAttachment *arg0, struct127 *arg1) {
 void func_151027E8(void *);
 s32 func_151026BC(void *, s16, s32, u8, u8, s32);
 
-s32 func_15033838(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_15033838(ActorAttachment *arg0, struct127 *owner) {
     s32 mode;
     s32 valid;
     struct126 *object;
@@ -2485,36 +2485,36 @@ s32 func_15033838(ActorAttachment *arg0, struct127 *arg1) {
     valid = 0;
     if (arg0->id == 0x16) {
         mode = 4;
-        if (arg1->animationId.uh == 0x165) {
+        if (owner->animationId.uh == 0x165) {
             valid = 1;
         }
     } else if (arg0->id == 0x89) {
         mode = 6;
-        if ((arg1->animationId.uh == 0x221 || arg1->animationId.uh == 0x223 ||
-             arg1->animationId.uh == 0x31B) &&
-            arg1->extension->unk198 == 2) {
+        if ((owner->animationId.uh == 0x221 || owner->animationId.uh == 0x223 ||
+             owner->animationId.uh == 0x31B) &&
+            owner->extension->unk198 == 2) {
             valid = 1;
         }
     } else {
         mode = 5;
-        if (arg1->animationId.uh == 0x157) {
+        if (owner->animationId.uh == 0x157) {
             valid = 1;
         }
     }
     if (arg0->unk_38 == 0) {
         if ((valid != 0) &&
-            ((object = arg1->extension, object->firstPersonView != 0) || (mode == 6)) &&
+            ((object = owner->extension, object->firstPersonView != 0) || (mode == 6)) &&
             ((object->heldButtons & 0x2000) == 0x2000) &&
             (object->attackDelay == 0)) {
             arg0->unk_38 = 1;
-            func_151026BC(arg1, -1, mode, 1, 0xFF, 1);
+            func_151026BC(owner, -1, mode, 1, 0xFF, 1);
         }
     } else if ((valid == 0) ||
-               (object2 = arg1->extension,
+               (object2 = owner->extension,
                 ((object2->heldButtons & 0x2000) == 0)) ||
                ((object2->firstPersonView == 0) && (mode != 6))) {
         arg0->unk_38 = 0;
-        func_151027E8(arg1);
+        func_151027E8(owner);
     }
     return 0;
 }
@@ -2522,21 +2522,21 @@ s32 func_150334B8(ActorAttachment *, struct127 *);
 void sound_stop_dynamic(void *, void *, s32);
 s32 func_15033BDC();
 
-s32 func_150339C8(ActorAttachment *arg0, struct127 *arg1) {
-    func_150334B8(arg0, arg1);
+s32 func_150339C8(ActorAttachment *attachment, struct127 *arg1) {
+    func_150334B8(attachment, arg1);
     if (D_800C35EA[0] != 1) {
         if (D_800BEA0C != 0) {
-            if (arg0->unk_3C != 0) {
-                sound_stop_dynamic((void *)&func_15033BDC, arg0, (s32)arg1);
+            if (attachment->unk_3C != 0) {
+                sound_stop_dynamic((void *)&func_15033BDC, attachment, (s32)arg1);
             }
-            arg0->unk_3C = 0;
-        } else if (arg0->unk_3C == 0) {
-            arg0->unk_3C = func_1000FA64(
+            attachment->unk_3C = 0;
+        } else if (attachment->unk_3C == 0) {
+            attachment->unk_3C = func_1000FA64(
                 0x448, (s16)(s32)arg1->x_position,
                 (s16)(s32)arg1->y_position,
                 (s16)(s32)arg1->z_position,
                 0x7D00, 0x3E8, 0x1F4, (void *)&func_15033BDC,
-                arg0, arg1, 0, 0) | 0x80000000;
+                attachment, arg1, 0, 0) | 0x80000000;
         }
     }
     return 0;
@@ -2700,30 +2700,30 @@ void func_15033EC4(s32 arg0, s32 arg1) {
 }
 
 s32 func_15033F0C(ActorAttachment *arg0, struct127 *arg1) {
-    struct126 *temp_v1;
+    struct126 *extension;
 
     if (D_800C35EA[0] == 1) {
         return 0;
     }
-    temp_v1 = arg1->extension;
-    if ((temp_v1 != 0) && (temp_v1->currentAction != 9) && (temp_v1->actionStage != 3)) {
-        temp_v1->actionStage = 0U;
+    extension = arg1->extension;
+    if ((extension != 0) && (extension->currentAction != 9) && (extension->actionStage != 3)) {
+        extension->actionStage = 0U;
         return 1;
     }
     return 0;
 }
 s32 func_15033F70(ActorAttachment *arg0, struct127 *arg1) {
-    u8 temp_v0;
-    struct126 *temp_v1;
+    u8 currentAction;
+    struct126 *extension;
 
     if (D_800C35EA[0] == 1) {
         return 0;
     }
-    temp_v1 = arg1->extension;
-    if (temp_v1 != 0) {
-        temp_v0 = temp_v1->currentAction;
-        if ((temp_v0 != 0xC) && (temp_v0 != 0x16) && (temp_v1->actionStage != 3)) {
-            temp_v1->actionStage = 0U;
+    extension = arg1->extension;
+    if (extension != 0) {
+        currentAction = extension->currentAction;
+        if ((currentAction != 0xC) && (currentAction != 0x16) && (extension->actionStage != 3)) {
+            extension->actionStage = 0U;
             return 1;
         }
     }

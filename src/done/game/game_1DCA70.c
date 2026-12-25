@@ -178,12 +178,12 @@ void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
                   (func_150ADA68() * 17.0f) + 29.0f, 0, 0xFF, count, 0x10, 0, 0.0f, 0, 0xFF);
 }
 s32 func_151AFBD4(QuadEffect *arg0) {
-    s16 temp_v0;
+    s16 timer;
     s32 temp_v1;
 
-    temp_v0 = arg0->timer;
-    if (temp_v0 < 0x20) {
-        temp_v1 = temp_v0 * 8;
+    timer = arg0->timer;
+    if (timer < 0x20) {
+        temp_v1 = timer * 8;
         if (temp_v1 < (s32)arg0->alpha) {
             arg0->alpha = (u8) temp_v1;
         }

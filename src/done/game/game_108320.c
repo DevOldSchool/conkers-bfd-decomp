@@ -55,7 +55,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void func_150DAE70(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void func_150DAE70(struct127 *arg0, s32 arg1, u8 arg2, s32 group) {
     s32 transform;
     Vec3f first;
     Vec3f second;
@@ -93,7 +93,7 @@ void func_150DAE70(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
             packet.direction.x = delta.z * inverse;
             packet.direction.y = 0.0f;
             packet.direction.z = delta.x * inverse;
-            result = func_1513D524(&packet, 9, 0, 0, 7, 0, 0x2C, arg2, arg3);
+            result = func_1513D524(&packet, 9, 0, 0, 7, 0, 0x2C, arg2, group);
             if (result != NULL) {
                 result->motion.delta = delta;
                 result->motion.field11C = D_80088934[arg1];
@@ -208,32 +208,32 @@ typedef struct Game108320SpawnConfig {
 
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 
-void func_150DB518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
-                   s16 arg5, u8 arg6, s32 arg7) {
+void func_150DB518(s32 position, s32 yaw, s32 halfWidth, s32 alpha, s32 halfHeight,
+                   s16 timer, u8 arg6, s32 group) {
     Game108320SpawnConfig config;
     BeamEffect *result;
 
-    if ((arg0 != 0) && (arg1 != 0) && (arg2 != 0) && (arg3 != 0) &&
-        (arg4 != 0) && (arg5 != 0)) {
+    if ((position != 0) && (yaw != 0) && (halfWidth != 0) && (alpha != 0) &&
+        (halfHeight != 0) && (timer != 0)) {
         config.texture = 0x17;
         config.frameSpeed = 0x243A;
         config.flags = 0x401;
         config.alpha = 0xFF;
         config.frame = 0;
-        config.timer = arg5;
+        config.timer = timer;
         config.intensity = 0xFF;
         /* Keep this grouping to preserve IDO's t6/t7/t8/t9 constant materialisation order. */
         config.colour[2] = 0xC8, config.colour[1] = 0xC8, config.colour[0] = 0xC8;
         config.colour[3] = 0xC8;
         config.modes = 0x401;
         result = func_1513D524(&config, 0, 0xA, 0, 8, 0, 0x14,
-                               arg6, arg7);
+                               arg6, group);
         if (result != 0) {
-            ((Game108320Payload *)(result + 1))->position = (Vec3f *)arg0;
-            ((Game108320Payload *)(result + 1))->yaw = (f32 *)arg1;
-            ((Game108320Payload *)(result + 1))->halfWidth = (f32 *)arg2;
-            ((Game108320Payload *)(result + 1))->halfHeight = (f32 *)arg4;
-            ((Game108320Payload *)(result + 1))->alpha = (f32 *)arg3;
+            ((Game108320Payload *)(result + 1))->position = (Vec3f *)position;
+            ((Game108320Payload *)(result + 1))->yaw = (f32 *)yaw;
+            ((Game108320Payload *)(result + 1))->halfWidth = (f32 *)halfWidth;
+            ((Game108320Payload *)(result + 1))->halfHeight = (f32 *)halfHeight;
+            ((Game108320Payload *)(result + 1))->alpha = (f32 *)alpha;
         }
     }
 }

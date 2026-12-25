@@ -119,7 +119,7 @@ const f32 D_800A0EC8[15] = {
 f32 D_80088960[] = { 28.0f, 23.0f, 15.0f };
 f32 D_8008896C[] = { 4.0f, 5.0f, 4.0f };
 
-void func_150DECC0(f32 *arg0, u8 arg1, s32 arg2) {
+void func_150DECC0(f32 *arg0, u8 arg1, s32 group) {
     s32 bias;
     Game10C170Effect *result;
 
@@ -174,14 +174,14 @@ void func_150DECC0(f32 *arg0, u8 arg1, s32 arg2) {
             } else {
                 packet.unk_56 = 0xC5;
             }
-            func_1513264C(&packet, 3, 0xFF, 0, 0, arg1, arg2);
+            func_1513264C(&packet, 3, 0xFF, 0, 0, arg1, group);
         }
-        func_15165F80(-1, arg0[0], arg0[1], arg0[2], 0x1E, 0x32, 0, arg1, arg2);
-        func_151D5404(arg0, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, arg1, arg2);
-        func_151D5334(arg0, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, arg2);
-        func_151D5514(arg0, arg1, arg2);
-        func_151D3FF4(arg0, arg1, arg2);
-        func_151541B8(arg0, func_150ADA68() * 4.0f + 12.0f, 1.6409999f, func_150ADA20() % 56U + 0xC8, 0.0f, arg1, arg2);
+        func_15165F80(-1, arg0[0], arg0[1], arg0[2], 0x1E, 0x32, 0, arg1, group);
+        func_151D5404(arg0, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, arg1, group);
+        func_151D5334(arg0, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
+        func_151D5514(arg0, arg1, group);
+        func_151D3FF4(arg0, arg1, group);
+        func_151541B8(arg0, func_150ADA68() * 4.0f + 12.0f, 1.6409999f, func_150ADA20() % 56U + 0xC8, 0.0f, arg1, group);
         smoke.count = (func_150ADA20() & 3) + 3;
         smoke.unk_10 = 0xBE;
         smoke.unk_18 = bias - 0x40;
@@ -207,12 +207,12 @@ void func_150DECC0(f32 *arg0, u8 arg1, s32 arg2) {
         smoke.unk_44 = -0.7f;
         smoke.unk_48 = -0.62f;
         smoke.unk_4C = -5.0f;
-        func_151A6F00(&smoke.count, 0, arg1, arg2);
+        func_151A6F00(&smoke.count, 0, arg1, group);
         {
             Vec3f position;
 
             position = *(Vec3f *)arg0;
-            result = func_15149130(0xF, 8, -1, -1, 1, 0, 0xC, arg1, arg2);
+            result = func_15149130(0xF, 8, -1, -1, 1, 0, 0xC, arg1, group);
             if (result != NULL) {
                 func_10022EC0(&result->position, &position, 0xC);
             }
@@ -280,7 +280,7 @@ typedef struct Game10C170Particle {
 f32 func_150ADA68(void);
 void *func_15149550(f32 *, u8, u8, u8, u8, s32);
 
-void func_150DF4B8(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
+void func_150DF4B8(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 group) {
     Game10C170Particle particle;
     f32 firstScale;
     f32 secondScale;
@@ -311,7 +311,7 @@ void func_150DF4B8(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     particle.field3C = 10000.0f;
     particle.field40 = 0.045f;
     particle.field44 = 0.7f;
-    func_15149550(&particle.position.x, 10, 0, 0, arg3, arg4);
+    func_15149550(&particle.position.x, 10, 0, 0, arg3, group);
     count = func_150ADA20() % 3 + 1;
     for (; count > 0; count--) {
         func_15143874(func_150ADA20() & 0xFF, 30.0f, &particle.position.x, &particle.position.z);
@@ -327,6 +327,6 @@ void func_150DF4B8(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
         particle.field24 = func_150ADA20() % 151 + 150;
         particle.field2C = func_150ADA20() % 156 + 100;
         particle.field2F = 0;
-        func_15149550(&particle.position.x, 10, 0, 0, arg3, arg4);
+        func_15149550(&particle.position.x, 10, 0, 0, arg3, group);
     }
 }

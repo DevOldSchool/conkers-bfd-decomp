@@ -23,7 +23,7 @@ typedef struct Game1A1B40Effect {
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
 
-void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 arg7, s32 arg8) {
+void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s32 vy, u8 arg7, s32 group) {
     f32 angle;
     f32 x;
     f32 y;
@@ -63,7 +63,7 @@ void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s
         effect.vz = 0;
         effect.field1A = 0;
         effect.callback = 5;
-        effect.vy = arg6;
+        effect.vy = vy;
         effect.gravity = 0;
         effect.scaleX = arg4;
         effect.scaleY = arg4;
@@ -75,7 +75,7 @@ void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s
         effect.blue = 0xFF;
         effect.alpha = 0xFF;
         effect.flags = 0;
-        func_15167D84(&effect, 0, 0, -1, arg7, arg8);
+        func_15167D84(&effect, 0, 0, -1, arg7, group);
     }
 }
 

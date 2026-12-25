@@ -31,7 +31,7 @@ typedef struct ColourFramebufferEffect {
 
 ColourFramebufferEffect *func_1515FF74(void *, s32, u8, s32);
 
-void *func_150CE150(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
+void *func_150CE150(struct127 *arg0, s16 arg1, u8 arg2, s32 group) {
     struct {
         s8 field0;
         s8 field1;
@@ -65,7 +65,7 @@ void *func_150CE150(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     payload.state = 0;
     payload.owner = arg0;
     payload.type = arg0->unique_id;
-    effect = func_1515FF74(&descriptor, 0x8F0, arg2, arg3);
+    effect = func_1515FF74(&descriptor, 0x8F0, arg2, group);
     if (effect != NULL) {
         return func_10022EC0(effect + 1, &payload, 0x8F0);
     }

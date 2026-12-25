@@ -31,7 +31,7 @@ typedef struct Game193E50Effect {
     u8 unk_DC[4];
 } Game193E50Effect;         // size 0xE0
 
-void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 arg3, u8 arg4, s32 arg5) {
+void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 scale, u8 arg4, s32 group) {
     Game193E50Effect *object;
     u8 *cursor;
     s32 random_offset;
@@ -40,22 +40,22 @@ void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 arg3, u8 arg4, s32 arg5) {
     f32 y;
     f32 z;
 
-    object = func_15167A68(0xD, arg5, 0xE0, 1, arg4, 1);
+    object = func_15167A68(0xD, group, 0xE0, 1, arg4, 1);
     if (object != 0) {
         object->timer = 0xA;
         object->x = arg0;
         object->y = arg1;
         object->z = arg2;
-        object->scale = arg3;
+        object->scale = scale;
         random_offset = func_150ADA20() & 0x7F;
         x = (f32)arg0;
         y = (f32)arg1;
         z = (f32)arg2;
         for (byte_offset = 0, cursor = (u8 *)object->matrices[0][0]; byte_offset != 0xC0;
              byte_offset += 0x40, cursor += 0x40) {
-            if (arg3 != 1.0f) {
+            if (scale != 1.0f) {
                 func_15043D90((s32)cursor, 0.0f, (f32)random_offset, 0.0f,
-                               arg3, arg3, arg3, x, y, z);
+                               scale, scale, scale, x, y, z);
             } else {
                 func_15043E68((s32)cursor, 0.0f, (f32)random_offset, 0.0f,
                                x, y, z);

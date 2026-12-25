@@ -7,19 +7,19 @@
 
 void func_151717FC(PlacedObject *, f32, f32, f32, f32, f32, s32, s32, s32, s32, f32, u8, s32);
 
-void func_15171600(PlacedObject *arg0, u8 arg1, s32 arg2) {
+void func_15171600(PlacedObject *arg0, u8 arg1, s32 group) {
     switch (arg0->objectId) { /* irregular */
     case 0xEB:
-        func_151717FC(arg0, 400.0f, 500.0f, 0.0f, -1270.0f, 0.0f, 2, 5, 0x14, 0x14, 1.0f, arg1, arg2);
+        func_151717FC(arg0, 400.0f, 500.0f, 0.0f, -1270.0f, 0.0f, 2, 5, 0x14, 0x14, 1.0f, arg1, group);
         return;
     case 0xF6:
-        func_151717FC(arg0, 200.0f, 400.0f, -1800.0f, -1000.0f, -1200.0f, 2, 5, 4, 0xA, 1.0f, arg1, arg2);
+        func_151717FC(arg0, 200.0f, 400.0f, -1800.0f, -1000.0f, -1200.0f, 2, 5, 4, 0xA, 1.0f, arg1, group);
         return;
     case 0xF8:
-        func_151717FC(arg0, 100.0f, 160.0f, -2500.0f, -650.0f, 0.0f, 2, 5, 4, 4, 0.5f, arg1, arg2);
+        func_151717FC(arg0, 100.0f, 160.0f, -2500.0f, -650.0f, 0.0f, 2, 5, 4, 4, 0.5f, arg1, group);
         return;
     case 0xF9:
-        func_151717FC(arg0, 200.0f, 100.0f, 100.0f, -300.0f, 0.0f, 1, 5, 4, 4, 1.0f, arg1, arg2);
+        func_151717FC(arg0, 200.0f, 100.0f, 100.0f, -300.0f, 0.0f, 1, 5, 4, 4, 1.0f, arg1, group);
         return;
     }
 }
@@ -27,7 +27,7 @@ void func_151700D8(f32 *, f32, f32, s32, f32, s32, s32, s32, u8, s32);
 
 void func_151717FC(PlacedObject *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   f32 arg10, u8 arg11, s32 arg12) {
+                   f32 arg10, u8 arg11, s32 group) {
     f32 vertices[4][3];
     f32 x;
     f32 y;
@@ -48,5 +48,5 @@ void func_151717FC(PlacedObject *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     vertices[3][0] = arg1 + x;
     vertices[3][1] = y;
     vertices[3][2] = z - arg2;
-    func_151700D8(vertices[0], x, z, arg7, arg10, arg6, arg8, arg9, arg11, arg12);
+    func_151700D8(vertices[0], x, z, arg7, arg10, arg6, arg8, arg9, arg11, group);
 }

@@ -20,16 +20,16 @@
 const f32 D_800A7260[4] = { 0.8f, 0.9f, 0.9f, 0.9f };
 const f32 D_800A7270[4] = { 0.965f, 0.965f, 0.965f, 0.965f };
 
-void func_1517EE40(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
+void func_1517EE40(s32 red, s32 green, s32 blue, s32 arg3, s8 arg4, s32 arg5) {
     ColorRgb *temp_a0;
     s8 *temp_v0;
 
     temp_v0 = &D_800DDDAC[arg5];
     if ((arg4 != *temp_v0) || (D_800DDDB0[arg5] < D_800DDE28[arg5]) || (D_800DDDC0[arg5] != 0)) {
         temp_a0 = &D_800DDDA0[arg5];
-        temp_a0->green = (u8)arg1;
-        temp_a0->blue = (u8)arg2;
-        temp_a0->red = (u8)arg0;
+        temp_a0->green = (u8)green;
+        temp_a0->blue = (u8)blue;
+        temp_a0->red = (u8)red;
         D_800DDE28[arg5] = arg3;
         D_800DDDB0[arg5] = 0;
         *temp_v0 = arg4;
@@ -128,12 +128,12 @@ void func_1517F448(s32 arg0) {
     }
 }
 
-void func_1517F488(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void func_1517F488(s32 red, s32 green, s32 blue, s32 arg3, s32 arg4, s32 arg5) {
     ColorRgb *color = &D_800DDD90[arg5];
 
-    color->red = arg0;
-    color->green = arg1;
-    color->blue = arg2;
+    color->red = red;
+    color->green = green;
+    color->blue = blue;
     D_800DDD9C[arg5] = arg3;
     D_800DDE10[arg5] = arg4;
 }
@@ -886,8 +886,8 @@ Gfx *func_15181EE0(Gfx *gdl) {
 }
 void *func_10022EC0(void *, const void *, u32);
 
-void func_15182670(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
-                   u8 arg5, u8 arg6, s32 arg7) {
+void func_15182670(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 initialTimer,
+                   u8 arg5, u8 arg6, s32 group) {
     TimedEffect *result;
     struct {
         u8 value0;
@@ -898,7 +898,7 @@ void func_15182670(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
         s16 quotient;
     } payload;
 
-    if (arg4 <= 0) {
+    if (initialTimer <= 0) {
         return;
     }
     payload.value0 = arg0;
@@ -906,8 +906,8 @@ void func_15182670(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
     payload.value2 = arg2;
     payload.value3 = arg3;
     payload.value4 = arg5;
-    payload.quotient = arg3 / arg4;
-    result = func_15149130(arg4, -1, 0x39, 3, 1, 0, 8, arg6, arg7);
+    payload.quotient = arg3 / initialTimer;
+    result = func_15149130(initialTimer, -1, 0x39, 3, 1, 0, 8, arg6, group);
     if (result != 0) {
         func_10022EC0(result + 1, &payload, 8);
     }
@@ -927,10 +927,10 @@ void func_15182748(Game1AC2F0Object *arg0) {
 s32 func_1517F08C(s32, s32, s32, s32, s32, s32);  /* extern */
 
 typedef struct Game1AC2F0Tint {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 alpha;
     u8 view;                // drawn in this view only
 } Game1AC2F0Tint;
 
@@ -939,10 +939,10 @@ s32 func_15182768(s32 arg0, u8 *arg1, s16 arg2) {
 
     temp_v0 = (Game1AC2F0Tint *)((TimedEffect *)arg1 + 1);
     if (arg2 == ((Game1AC2F0Tint *)((TimedEffect *)arg1 + 1))->view) {
-        arg0 = func_1517F08C(arg0, temp_v0->unk_03,
-                                temp_v0->unk_00,
-                                temp_v0->unk_01,
-                                (s32)temp_v0->unk_02,
+        arg0 = func_1517F08C(arg0, temp_v0->alpha,
+                                temp_v0->red,
+                                temp_v0->green,
+                                (s32)temp_v0->blue,
                                 (s32)temp_v0->view);
     }
     return arg0;

@@ -214,7 +214,7 @@ void func_1514AB5C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
     }
 }
 
-void func_1514AD9C(Vec3f *arg0, s32 arg1, s32 arg2) {
+void func_1514AD9C(Vec3f *arg0, s32 arg1, s32 group) {
     Game177B50Particle particle;
     f32 x_scale;
     f32 y_scale;
@@ -246,7 +246,7 @@ void func_1514AD9C(Vec3f *arg0, s32 arg1, s32 arg2) {
     particle.field24 = func_150ADA20() % 17U + 0x10;
     particle.field38 = (func_150ADA68() * 347.0f + 50.0f) * 0.001f;
     particle.field2C = func_150ADA20() % 156U + 0x64;
-    func_15149550(&particle.position.x, 10, 0, 0, ((u8 *)&arg1)[3], arg2);
+    func_15149550(&particle.position.x, 10, 0, 0, ((u8 *)&arg1)[3], group);
 }
 
 typedef struct Game177B50Decay {
@@ -271,7 +271,7 @@ s32 func_1514AF74(Game177B50Decay *arg0) {
     return 1;
 }
 
-void func_1514B034(Vec3f *arg0, u8 arg1, s32 arg2) {
+void func_1514B034(Vec3f *arg0, u8 arg1, s32 group) {
     f32 count;
     Game177B50Particle particle;
     f32 xScale;
@@ -310,7 +310,7 @@ void func_1514B034(Vec3f *arg0, u8 arg1, s32 arg2) {
             particle.field24 = func_150ADA20() % 31U + 0x14;
             particle.field38 = func_150ADA68() * 497.0f * 0.001f;
             particle.field2C = func_150ADA20() % 156U + 0x64;
-            func_15149550(&particle.position.x, 10, 0, 0, arg1, arg2);
+            func_15149550(&particle.position.x, 10, 0, 0, arg1, group);
             count -= 1.0f;
         } while (count > 1.0f);
     }
@@ -383,7 +383,7 @@ s32 func_15046C80(f32 *, u16, f32, void *);
 void func_15152B38(void *, u8, s32);
 void func_15152F70(void *, u8);
 
-void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
     Vec3f position;
 
     position = *arg0;
@@ -449,7 +449,7 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 arg3) {
             burst.field72 = -1;
             burst.field73 = -1;
             burst.position = position;
-            func_15152B38(&burst, arg2, arg3);
+            func_15152B38(&burst, arg2, group);
             debris.position = position;
             debris.sizeBase = 3.99f;
             debris.sizeRange = 8.11f;
@@ -478,7 +478,7 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 arg3) {
             debris.blue = 0xFF;
             debris.alpha = func_150ADA20() % 101U + 0x9B;
             func_15152F70(&debris, 0xFF);
-            func_1514B034(&position, arg2, arg3);
+            func_1514B034(&position, arg2, group);
             {
                 f32 height = position.y + 10.0f;
                 packet.type = 0x38;
@@ -509,20 +509,20 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 arg3) {
                 func_1513D668((s32)&packet, 0, 0x12, 0x1D, 0,
                               (func_150ADA20() & 1) + (func_150ADA20() & 1),
                               func_150ADA20() & 0xFF, 100.0f, 100.0f, 0, arg1 + 4,
-                              0, 0, arg2, arg3);
+                              0, 0, arg2, group);
             }
         }
     }
 }
 s32 func_1514B844(TrailEffect *arg0) {
-    s16 temp_v1;
+    s16 timer;
     s32 temp_a0;
     TrailMotion *motion;
 
     motion = arg0->data;
-    temp_v1 = arg0->timer;
-    if (temp_v1 < 0x10) {
-        temp_a0 = temp_v1 * 0x10;
+    timer = arg0->timer;
+    if (timer < 0x10) {
+        temp_a0 = timer * 0x10;
         if (temp_a0 < motion->alpha) {
             motion->alpha = temp_a0;
         }
@@ -539,12 +539,12 @@ s32 func_1514B87C(BeamEffect *arg0) {
     return 1;
 }
 s32 func_1514B8B0(BeamEffect *arg0) {
-    s16 temp_v0;
+    s16 timer;
     s32 temp_v1;
 
-    temp_v0 = arg0->timer;
-    if (temp_v0 < 0x10) {
-        temp_v1 = temp_v0 * 0x10;
+    timer = arg0->timer;
+    if (timer < 0x10) {
+        temp_v1 = timer * 0x10;
         if (temp_v1 < (s32)arg0->alpha) {
             arg0->alpha = (u8) temp_v1;
         }
@@ -570,10 +570,10 @@ typedef struct {
     s16 field54, field56;
 } Game177B50Descriptor;
 
-void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 arg2, u8 arg3,
+void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 lifetime, u8 arg3,
                      Vec3f *arg4, f32 arg5, f32 arg6, f32 arg7,
                      u8 arg8, u8 arg9, u8 arg10, s32 arg11, u8 arg12,
-                     s16 arg13, s16 arg14, s32 arg15, u8 arg16, s32 arg17) {
+                     s16 arg13, s16 arg14, s32 arg15, u8 arg16, s32 group) {
     BeamEffect *result;
     Game177B50Descriptor particle;
     Game177B50Motion motion;
@@ -611,8 +611,8 @@ void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 arg2, u8 arg3,
     particle.mode = 0;
     particle.kind = arg11;
     particle.texture = 0x2203;
-    if (arg2 == -1) particle.lifetime = 300;
-    else particle.lifetime = arg2;
+    if (lifetime == -1) particle.lifetime = 300;
+    else particle.lifetime = lifetime;
     particle.field8 = 0;
     particle.color[0] = 255;
     particle.color[1] = 255;
@@ -626,7 +626,7 @@ void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 arg2, u8 arg3,
     particle.scale.y = 1.0f;
     particle.scale.z = 1.0f;
     flag1 = (arg12 & 1) ? 0x800000 : 0;
-    timed = (arg2 == -1) ? 0 : 1;
+    timed = (lifetime == -1) ? 0 : 1;
     flag2 = (arg12 & 2) ? 0x2000000 : 0;
     particle.flags = flag2 | timed | 0x40000 | 0x80000 | 0x200000 | 0x400000 | flag1 | 0x40000000;
     particle.field44 = arg3;
@@ -639,7 +639,7 @@ void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 arg2, u8 arg3,
     if (func_150ADA20() & 1) flag2 = 1;
     else flag2 = 0;
     result = func_1513D2F0((s32)&particle, (s32)D_800A4AA0, arg8, arg9, arg10,
-                           0x1C, flag2 | 2, 0, 0, arg15 + 0x50, arg16, arg17);
+                           0x1C, flag2 | 2, 0, 0, arg15 + 0x50, arg16, group);
     if (result != NULL) {
         func_10022EC0((u8 *)(result + 1), &motion, 0x50);
     }
@@ -647,8 +647,8 @@ void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 arg2, u8 arg3,
 }
 
 s32 func_1514BC08(BeamEffect *arg0, Game177B50Motion *arg1) {
-    f32 temp_fv0;
-    f32 temp_fv0_2;
+    f32 width;
+    f32 height;
     f32 temp_fv0_3;
 
     arg1->values[7] = arg1->values[7] - D_800BE9A4;
@@ -656,8 +656,8 @@ s32 func_1514BC08(BeamEffect *arg0, Game177B50Motion *arg1) {
         arg1->values[7] = (f32) (func_150ADA68() * 4.0f);
         arg1->values[4] = arg1->values[0] + arg1->values[2] * func_150ADA68();
     }
-    temp_fv0 = arg0->width;
-    arg0->width += (arg1->values[4] - temp_fv0) * 0.35f;
+    width = arg0->width;
+    arg0->width += (arg1->values[4] - width) * 0.35f;
     arg1->values[8] = arg1->values[8] - D_800BE9A4;
     if (arg1->values[8] < 0.0f) {
         arg1->values[8] = (f32) (func_150ADA68() * 9.0f);
@@ -667,8 +667,8 @@ s32 func_1514BC08(BeamEffect *arg0, Game177B50Motion *arg1) {
             arg1->values[5] = arg1->values[1] + arg1->values[6] * func_150ADA68();
         }
     }
-    temp_fv0_2 = arg0->height;
-    arg0->height += (arg1->values[5] - temp_fv0_2) * 0.4f;
+    height = arg0->height;
+    arg0->height += (arg1->values[5] - height) * 0.4f;
     arg1->values[12] = arg1->values[12] - D_800BE9A4;
     if (arg1->values[12] < 0.0f) {
         arg1->values[12] = (f32) (func_150ADA68() * 7.0f);

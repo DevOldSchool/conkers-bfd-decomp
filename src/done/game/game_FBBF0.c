@@ -32,13 +32,13 @@ void func_15063168(void *);                        /* extern */
 void func_150CE740(struct127 *arg0) {
     GameFBBF0State *owner;
     u16 sp42;
-    u16 sp40;
+    u16 facingAngle;
     u8 var_t0;
     u8 var_a1;
     s16 var_a0;
 
     var_t0 = 0;
-    sp40 = arg0->facingAngle;
+    facingAngle = arg0->facingAngle;
     if (arg0->id == 0x21) {
         var_t0 = 1;
     }
@@ -160,7 +160,7 @@ void func_150CE740(struct127 *arg0) {
     }
     arg0->roll += ((var_a0 * 0.005f) - arg0->roll) * 0.15f;
     if (var_t0) {
-        arg0->unk2E4.w += ((s16)((sp40 - arg0->facingAngle) * 4) - (s16)arg0->unk2E4.w) / 8;
+        arg0->unk2E4.w += ((s16)((facingAngle - arg0->facingAngle) * 4) - (s16)arg0->unk2E4.w) / 8;
         arg0->unk2E8 += (-var_a0 - arg0->unk2E8) / 8;
     }
     if ((D_800BE616 != 0) && (D_800CC268 != 0)) {

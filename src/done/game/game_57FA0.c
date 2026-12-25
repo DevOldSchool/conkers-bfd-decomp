@@ -10,7 +10,7 @@
 void func_1502AAF0(void) {
 
 }
-void func_1502AAF8(s32 arg0) {
+void func_1502AAF8(s32 level) {
 
 }
 typedef struct Game2AB04Pair {

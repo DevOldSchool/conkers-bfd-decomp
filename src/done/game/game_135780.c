@@ -35,7 +35,7 @@ typedef struct Game135780SpawnPacket {
 
 typedef struct Game135780Emitter {
     u8 unk_0;
-    u8 unk_1;
+    u8 group;
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D[0x1B];
@@ -113,7 +113,7 @@ void func_151082D0(Game135780Emitter *arg0) {
                 // RULE-EXCEPTION: split flag bits, the reference's temporaries from 0x15108588 (ori t9,v0,0xc000) need the two constants; | 0xC000 scores 50
                 packet.flags = ((func_150ADA20() & 1) ? 0x40 : 0) | 0x8000 | 0x4000;
                 packet.alpha = (func_150ADA20() & 0x7F) + 0x80;
-                spawned = func_15130280(&packet, 2, 0, 0x14, arg0->unk_C, arg0->unk_1);
+                spawned = func_15130280(&packet, 2, 0, 0x14, arg0->unk_C, arg0->group);
                 if (spawned != NULL) {
                     func_10022EC0(spawned->unk_A8, extra, 0x14);
                 }

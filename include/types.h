@@ -896,7 +896,7 @@ struct struct108 {
     /* 0x710 */ s16 zoneZ;
     /* 0x712 */ s16 zoneRadius;  // radius, half width of a box, or half length of the line of the line camera
     /* 0x714 */ s16 unk_714;
-    /* 0x716 */ s16 unk_716;
+    /* 0x716 */ s16 halfDepth;
     /* 0x718 */ u32 unk_718;
     /* 0x71C */ u32 unk_71C;
     /* 0x720 */ f32 zoneCosPitch;

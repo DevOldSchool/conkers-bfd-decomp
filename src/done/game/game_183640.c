@@ -73,7 +73,7 @@ typedef struct Game183640Particle {
 } Game183640Particle;
 
 
-void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) {
+void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
     Game183640Particle *particle;
     s32 var_a0;
     Game183640ParticleColors *colors;
@@ -90,7 +90,7 @@ void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4)
             var_a0 = 0x2C;
             break;
     }
-    particle = func_15167A68(var_a0, arg4, arg2 + 0x98, 1, arg3, 1);
+    particle = func_15167A68(var_a0, group, arg2 + 0x98, 1, arg3, 1);
     if (particle == NULL) {
         return NULL;
     }
@@ -138,7 +138,7 @@ void func_15156388(s32 arg0, u8 arg1, s32 arg2) {
 }
 
 void func_151563B8(Game183640Particle *arg0) {
-    s32 value;
+    s32 lifetime;
     s16 product;
     s32 expired;
 
@@ -157,8 +157,8 @@ void func_151563B8(Game183640Particle *arg0) {
         arg0->origin.y += arg0->growth.y * D_800BE9A4;
         arg0->origin.z += arg0->growth.z * D_800BE9A4;
         if (arg0->flags & 8) {
-            value = arg0->lifetime;
-            if (value < arg0->fadeStart) {
+            lifetime = arg0->lifetime;
+            if (lifetime < arg0->fadeStart) {
                 product = arg0->lifetime * arg0->fadeRate;
                 if (product < arg0->mode) {
                     arg0->mode = product;

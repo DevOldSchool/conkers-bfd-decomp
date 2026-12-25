@@ -1690,53 +1690,53 @@ void func_8000E2F4(s32 arg0) {
     }
     D_80041F00 = arg0;
 }
-void func_8000E40C(s32 arg0, s32 arg1) {
+void func_8000E40C(s32 arg0, s32 target) {
     SequenceRecordState *record;
 
-    if (arg1 >= 0x8000) {
-        arg1 = 0x7FFF;
-    } else if (arg1 < 0) {
-        arg1 = 0;
+    if (target >= 0x8000) {
+        target = 0x7FFF;
+    } else if (target < 0) {
+        target = 0;
     }
     record = func_8000B1FC(arg0);
     if (record != 0) {
         if (record->index < 0) {
-            record->current = arg1;
+            record->current = target;
         }
-        record->target = arg1;
+        record->target = target;
     }
 }
 void func_8000886C(u8, s32, u8);
 
-s32 func_8000E46C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 func_8000E46C(s32 arg0, s32 volume, s32 arg2, s32 duration) {
     SequenceRecordState *record;
     s32 i;
 
     record = func_8000B1FC(arg0);
-    arg1 = arg1 * 0xFF / 100;
-    if (arg1 >= 0x100) {
-        arg1 = 0xFF;
-    } else if (arg1 < 0) {
-        arg1 = 0;
+    volume = volume * 0xFF / 100;
+    if (volume >= 0x100) {
+        volume = 0xFF;
+    } else if (volume < 0) {
+        volume = 0;
     }
     if (record != 0) {
         if (record->index >= 0) {
-            if (arg3 < 0) {
-                func_8000886C((u8)record->index, arg2, arg1);
+            if (duration < 0) {
+                func_8000886C((u8)record->index, arg2, volume);
                 return 1;
             }
-            func_80008790((u8)record->index, arg2, arg1, arg3);
+            func_80008790((u8)record->index, arg2, volume, duration);
             return 1;
         }
-        if (arg1 == 0) {
+        if (volume == 0) {
             record->tuneOffChannels |= arg2;
-        } else if (arg1 > 0) {
+        } else if (volume > 0) {
             record->tuneOffChannels &= ~arg2;
         }
         i = 0;
         while (arg2 != 0) {
             if (arg2 & 1) {
-                record->pad3C[i] = arg1;
+                record->pad3C[i] = volume;
             }
             i++;
             arg2 >>= 1;
@@ -1774,7 +1774,7 @@ s32 func_8000E588(s32 arg0, s32 arg1, s32 arg2) {
 }
 void func_80008C6C(u8, u8);
 
-s32 func_8000E654(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 func_8000E654(s32 arg0, s32 jumpPoint, s32 jumpSync, s32 arg3) {
     SequenceRecordState *record;
     SequenceRecordState *owner;
 
@@ -1784,12 +1784,12 @@ s32 func_8000E654(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         owner = func_8000B1FC(arg3);
     }
     if (record != 0) {
-        if (arg2 == 0 && record->index >= 0) {
-            func_80008C6C(record->index, arg1 - 1);
+        if (jumpSync == 0 && record->index >= 0) {
+            func_80008C6C(record->index, jumpPoint - 1);
             return 1;
         }
-        record->jumpPoint = arg1;
-        record->jumpSync = arg2;
+        record->jumpPoint = jumpPoint;
+        record->jumpSync = jumpSync;
         if (owner != 0) {
             record->owner = owner;
         }

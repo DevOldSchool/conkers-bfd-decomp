@@ -70,12 +70,12 @@ typedef struct Game11FF10F2C8CPacket {
     u8 padD[3];
 } Game11FF10F2C8CPacket;
 
-void func_150F2C8C(struct127 *arg0) {
+void func_150F2C8C(struct127 *owner) {
     Game11FF10F2C8CPacket packet;
     TimedEffect *temp_v0;
 
-    packet.owner = arg0;
-    packet.type = arg0->unique_id;
+    packet.owner = owner;
+    packet.type = owner->unique_id;
     packet.field5 = 0;
     packet.fieldC = 0;
     packet.value = 0.0f;
@@ -117,7 +117,7 @@ typedef struct Game11FF10Packet {
     f32 field8;
     f32 fieldC;
     f32 field10;
-    f32 field14;
+    f32 alpha;
     f32 field18;
     Vec3f field1C;
     Vec3f field28;
@@ -134,7 +134,7 @@ typedef struct Game11FF10Emitter {
 
 typedef struct Game11FF10Owner {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
     u8 padD;
@@ -183,8 +183,8 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                 packet.field8 = 0.0f;
                 packet.fieldC = func_150ADA68() * 6.0f + 13.0f;
                 packet.field10 = 58.14f;
-                packet.field14 = func_150ADA68() * 40.0f + 60.0f;
-                packet.field18 = packet.field14 / (packet.fieldC * packet.fieldC);
+                packet.alpha = func_150ADA68() * 40.0f + 60.0f;
+                packet.field18 = packet.alpha / (packet.fieldC * packet.fieldC);
                 {
                     f32 *srcs[2];
                     f32 *dsts[2];
@@ -201,7 +201,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                     if (func_15146078(&dir, &packet.field1C, &packet.field28) == 0) {
                         return;
                     }
-                    spawn.alpha = packet.field14;
+                    spawn.alpha = packet.alpha;
                     spawn.texture = 0x79;
                     spawn.callbackSet = 0xC;
                     spawn.modes = 0x4405;
@@ -228,7 +228,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                     spawn.fadeTime = 1;
                     spawn.fadeRate = 0xFF;
                     result = func_1513D2F0((s32)&spawn, (s32)&D_800A4AA0, 0x26, 0, 0, 0x25, 0, 0, 0, 0x34,
-                        arg0->fieldC, arg0->field1);
+                        arg0->fieldC, arg0->group);
                     if (result != NULL) {
                         func_10022EC0(result + 1, &packet, 0x34);
                     }
@@ -266,7 +266,7 @@ s32 func_150F3214(BeamEffect *owner) {
     scale = slot->field10 * sqrtf(slot->field8);
     owner->height = scale;
     owner->width = scale;
-    owner->alpha = (s8)(u32)(slot->field14 -
+    owner->alpha = (s8)(u32)(slot->alpha -
         ((slot->field18 * slot->field8) * slot->field8));
     slot->field8 += D_800BE9A4;
     if (slot->fieldC < slot->field8) {

@@ -56,35 +56,35 @@ typedef struct Game1BF090Payload {
 void func_1504715C(void *, void *);
 void *func_10022EC0(void *, const void *, u32);
 
-s32 func_15191BE0(struct127 *arg0, Vec3i *arg1, u8 arg2,
-                  f32 arg3, f32 arg4, s16 arg5, f32 arg6, f32 arg7,
-                  s16 arg8, s16 arg9, u8 arg10, u8 arg11, f32 arg12,
-                  f32 arg13, f32 arg14, u8 arg15, u8 arg16, s32 arg17) {
+s32 func_15191BE0(struct127 *owner, Vec3i *arg1, u8 arg2,
+                  f32 start, f32 end, s16 arg5, f32 scaleX, f32 scaleY,
+                  s16 arg8, s16 arg9, u8 arg10, u8 arg11, f32 scaleZ,
+                  f32 arg13, f32 arg14, u8 arg15, u8 arg16, s32 group) {
     TimedEffect *effect;
     Game1BF090Payload payload;
 
-    if (arg0 == 0) {
+    if (owner == 0) {
         return 0;
     }
-    payload.owner = arg0;
-    payload.mode = arg0->unique_id;
+    payload.owner = owner;
+    payload.mode = owner->unique_id;
     payload.origin = *arg1;
     payload.radius = arg2 << 6;
     payload.zero = 0.0f;
-    payload.start = arg3;
-    payload.end = arg4;
-    func_1504715C(payload.scratch, arg0);
-    payload.scaleX = arg6;
-    payload.scaleY = arg7;
+    payload.start = start;
+    payload.end = end;
+    func_1504715C(payload.scratch, owner);
+    payload.scaleX = scaleX;
+    payload.scaleY = scaleY;
     payload.field50 = arg8;
     payload.field52 = arg9;
     payload.field54 = arg10;
     payload.field55 = arg11;
-    payload.scaleZ = arg12;
+    payload.scaleZ = scaleZ;
     payload.field5C = arg13;
     payload.field60 = arg14;
     payload.field64 = arg15;
-    effect = func_15149130((arg5 == -1) ? 0x12C : arg5, -1, 0x1D, -1, (arg5 == -1) ? 0 : 1, 0x1D, 0x68, arg16, arg17);
+    effect = func_15149130((arg5 == -1) ? 0x12C : arg5, -1, 0x1D, -1, (arg5 == -1) ? 0 : 1, 0x1D, 0x68, arg16, group);
     if (effect != 0) {
         func_10022EC0(effect + 1, &payload, 0x68);
     }
@@ -369,17 +369,17 @@ s32 func_15191BE0(struct127 *, Vec3i *, u8, f32, f32, s16,
                   f32, f32, s16, s16, u8, u8, f32, f32, f32,
                   u8, u8, s32);
 
-s32 func_151925C4(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
+s32 func_151925C4(struct127 *owner, s16 arg1, u8 arg2, s32 group) {
     s32 kind;
     s32 result;
     u8 mode;
 
-    if (arg0 == 0) {
+    if (owner == 0) {
         return 0;
     }
     kind = -1;
     result = 0;
-    switch (arg0->id) {
+    switch (owner->id) {
     case 0:
     case 1:
     case 2:
@@ -398,14 +398,14 @@ s32 func_151925C4(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         break;
     }
     if (kind != -1) {
-        result = func_15191BE0(arg0, (Vec3i *)&D_800A8030[kind],
+        result = func_15191BE0(owner, (Vec3i *)&D_800A8030[kind],
                                D_800A8060[kind], D_800A8064[kind],
                                D_800A8074[kind], arg1,
                                D_800A8084[kind], D_800A8094[kind],
                                D_800A80A4[kind], D_800A80AC[kind],
                                0x64, 0x9B, D_800A80B4[kind],
                                D_800A80C4[kind], D_800A80D4[kind],
-                               D_800A80E4[kind], arg2, arg3);
+                               D_800A80E4[kind], arg2, group);
     }
     return result;
 }

@@ -48,8 +48,8 @@ void func_1500E5C0(void) {
     D_800BE4F0 = 0;
     D_80088B40 = 0;
 }
-void func_1500E70C(s32 arg0) {
-    if (arg0 == LEVEL_WMP_BEACH) {
+void func_1500E70C(s32 level) {
+    if (level == LEVEL_WMP_BEACH) {
         func_15011C70();
     }
 }

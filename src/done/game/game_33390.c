@@ -8,18 +8,18 @@
 
 typedef struct Game33390State {
     u8 pad0[0x134];
-    s32 unk134;
+    s32 angleOffsetPreset;
     u8 pad138[0x7C];
-    s16 unk1B4;
+    s16 distancePreset;
     u8 pad1B6[0x2A];
-    s16 unk1E0;
+    s16 allowedPresets;
 } Game33390State;
 
 void func_15124B18(void *);
 
 void func_15005EE0(Game33390State *arg0) {
-    arg0->unk1B4 = 2;
-    arg0->unk1E0 = 0xF;
+    arg0->distancePreset = 2;
+    arg0->allowedPresets = 0xF;
     func_15124B18(arg0);
-    arg0->unk134 = 1;
+    arg0->angleOffsetPreset = 1;
 }

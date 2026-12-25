@@ -17,9 +17,9 @@ const f32 D_800A0FFC[2][3] = { { -25.56817f, 28.21346f, 536.2602f }, { 22.96786f
 
 typedef struct Game10E510Object1060 {
     u8 pad0[0x10];
-    s16 field_10;
+    s16 x;
     u8 pad12[2];
-    s16 field_14;
+    s16 z;
 } Game10E510Object1060;
 
 typedef struct Game10E510Payload1060 {
@@ -34,7 +34,7 @@ void *func_10022EC0(void *, const void *, u32);
 void func_1510F800(s32);
 s32 func_1510FD20(s32, s32);
 
-s32 func_150E1060(u8 arg0, u8 arg1, s32 arg2) {
+s32 func_150E1060(u8 arg0, u8 arg1, s32 group) {
     TimedEffect *result;
     Game10E510Payload1060 payload;
 
@@ -50,9 +50,9 @@ s32 func_150E1060(u8 arg0, u8 arg1, s32 arg2) {
         return 0;
     }
     func_1510F800(0);
-    payload.value = func_1510FD20(payload.object->field_10, payload.object->field_14);
+    payload.value = func_1510FD20(payload.object->x, payload.object->z);
     payload.zero = 0.0f;
-    result = func_15149130(0x12C, -1, 0x1F, -1, 0, 0x1F, 0x10, arg1, arg2);
+    result = func_15149130(0x12C, -1, 0x1F, -1, 0, 0x1F, 0x10, arg1, group);
     if (result != 0) {
         func_10022EC0(result + 1, &payload, 0x10U);
     }

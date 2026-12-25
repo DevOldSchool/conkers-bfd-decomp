@@ -60,7 +60,7 @@ void func_15145EA4(f32 **, f32 **, s32, s32);
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 func_150F03F8(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
+s32 func_150F03F8(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
     s32 result;
     Vec3f position;
     Vec3f direction;
@@ -98,7 +98,7 @@ s32 func_150F03F8(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
                                     func_150ADA68() * 363.0f + 149.0f, 50.0f,
                                     func_150ADA20() % 1U + 0xFF,
                                     (u8 *)arg0, 1, 1, 0, 8, 0, 1, 0, 0xA0038, 0.0f,
-                                    255, -1, 0, arg2, arg3);
+                                    255, -1, 0, arg2, group);
         {
             s32 lightPosition[3];
             f32 values[2];
@@ -111,13 +111,13 @@ s32 func_150F03F8(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
             lightPosition[1] = position.y;
             lightPosition[2] = position.z;
             func_151602C0(&light, lightPosition, func_150ADA20() % 51U + 80,
-                          255, 255, 255, 255, 0, 0, arg2, arg3);
+                          255, 255, 255, 255, 0, 0, arg2, group);
             values[1] = (func_150ADA68() * 1906.0f + 969.0f) * 0.001f;
             values[0] = (func_150ADA68() * 911.0f + 628.0f) * 0.1f;
             func_15102B38((s32)arg0, D_800A1670[arg1], &D_800A1640[arg1], &D_800A1658[arg1], values,
                           func_150ADA20() % 3U + 8, func_150ADA20() % 1U + 0xFF,
                           func_150ADA68() * 2000.0f + 2000.0f,
-                          (s32)&position, 255, 0, -1, arg2, arg3);
+                          (s32)&position, 255, 0, -1, arg2, group);
         }
     }
     return result;
@@ -171,10 +171,10 @@ void func_150F088C(FlareBeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-void func_150F0938(struct127 *arg0) {
-    func_15160A58(arg0, 0x25, &D_800A1674, 2, 0x12C, 4, 0, 0xFF,
+void func_150F0938(struct127 *actor) {
+    func_15160A58(actor, 0x25, &D_800A1674, 2, 0x12C, 4, 0, 0xFF,
                   0, 0xFF, 0, -1, 0, 0, 0xFF, 1);
-    func_15160A58(arg0, 2, &D_800A1680, 2, 0x12C, 0xD, 0xFF, 0xFF,
+    func_15160A58(actor, 2, &D_800A1680, 2, 0x12C, 0xD, 0xFF, 0xFF,
                   0xFF, 0xFF, 0, -1, 0, 0, 0xFF, 1);
 }
 
@@ -313,7 +313,7 @@ typedef struct Game11D830SpawnTail {
 f32 func_150ADA68(void);
 void *func_10022EC0(void *, const void *, u32);
 
-void func_150F0BEC(struct127 *arg0) {
+void func_150F0BEC(struct127 *actor) {
     Game11D830EffectInitPacket packet;
     Game11D830SpawnTail tail;
     SpriteEffect *result;
@@ -338,9 +338,9 @@ void func_150F0BEC(struct127 *arg0) {
     packet.colors[8] = 0xFF;
     packet.halfHeight = 250.0f;
     packet.halfWidth = 250.0f;
-    packet.position.x = arg0->x_position;
-    packet.position.y = arg0->y_position;
-    packet.position.z = arg0->z_position;
+    packet.position.x = actor->x_position;
+    packet.position.y = actor->y_position;
+    packet.position.z = actor->z_position;
     packet.offset = D_800A5480;
     packet.velocity = D_800A5480;
     packet.fadeTime = 1;
@@ -368,9 +368,9 @@ void func_150F0BEC(struct127 *arg0) {
     packet.visibility = 0;
     packet.viewMask = 0xFF;
     packet.minSize = 0;
-    tail.actor = arg0;
+    tail.actor = actor;
     packet.maxSize = 10000.0f;
-    tail.actorKey = arg0->unique_id;
+    tail.actorKey = actor->unique_id;
     tail.x = 2.0f * func_150ADA68() * 3.1415927f;
     tail.y = 2.0f * func_150ADA68() * 3.1415927f;
     tail.z = 2.0f * func_150ADA68() * 3.1415927f;
@@ -441,16 +441,16 @@ typedef struct Game11D830SpawnPacket {
     Vec3f position;         // the actor's, as of the last update
 } Game11D830SpawnPacket;
 
-void func_150F10D4(struct127 *arg0) {
+void func_150F10D4(struct127 *actor) {
     Game11D830SpawnPacket packet;
     TimedEffect *temp_v0;
 
-    packet.actor = arg0;
-    packet.actorKey = arg0->unique_id;
+    packet.actor = actor;
+    packet.actorKey = actor->unique_id;
     packet.field_8 = 0.0f;
-    packet.position.x = arg0->x_position;
-    packet.position.y = arg0->y_position;
-    packet.position.z = arg0->z_position;
+    packet.position.x = actor->x_position;
+    packet.position.y = actor->y_position;
+    packet.position.z = actor->z_position;
     temp_v0 = func_15149130(0x12C, -1, 0x4C, -1, 0, 0x3A, 0x18, 0xFF, 1);
     if (temp_v0 != 0) {
         func_10022EC0(temp_v0 + 1, &packet, 0x18);
@@ -604,11 +604,11 @@ void func_150F1684(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void func_150F16DC(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
+void func_150F16DC(struct127 *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
     f32 position[3];
     u8 variant;
 
-    if (arg0 == NULL) {
+    if (actor == NULL) {
         return;
     }
     if (arg2 >= 4) {
@@ -617,17 +617,17 @@ void func_150F16DC(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
     if (arg1 >= 2) {
         return;
     }
-    if (arg0->id == 0x23) {
+    if (actor->id == 0x23) {
         variant = 1;
     } else {
         Game11D830Flags flags = D_800A1810;
 
-        if (arg0->hiddenParts & flags.bytes[arg1]) {
+        if (actor->hiddenParts & flags.bytes[arg1]) {
             return;
         }
         variant = 0;
     }
-    if (arg0->jointMatrices == NULL) {
+    if (actor->jointMatrices == NULL) {
         return;
     }
     {
@@ -636,7 +636,7 @@ void func_150F16DC(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
 
         inputs[0] = &D_800A168C[variant][arg2][arg1].x;
         outputs[0] = position;
-        func_15145EA4(inputs, outputs, (s32)&arg0->jointMatrices[D_800A180C[variant][arg1]], 1);
+        func_15145EA4(inputs, outputs, (s32)&actor->jointMatrices[D_800A180C[variant][arg1]], 1);
     }
     {
         LightSettings light;
@@ -655,18 +655,18 @@ void func_150F16DC(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
         // RULE-EXCEPTION: reuse, random holds the light radius before the lifetime roll; an inline radius call or a separate radius local moves the spills at 0x150F17E8 (sw v1,0x48(sp) / sw v0,0x4C(sp)) one word down (16-41)
         random = func_150ADA20() % 51U + 0x50;
         func_151602C0(&light, lightPosition, random,
-                      255, 255, 255, 255, 0, 0, arg3, arg4);
+                      255, 255, 255, 255, 0, 0, arg3, group);
 
         motion.values[1] = (func_150ADA68() * 701.0f + 1925.0f) * 0.001f;
         motion.values[0] = (func_150ADA68() * 1155.0f + 1526.0f) * 0.1f;
         random = func_150ADA20();
         motion.seed = func_150ADA20();
         angle = func_150ADA68();
-        func_15102B38((s32)arg0, D_800A180C[variant][arg1], &D_800A168C[variant][arg2][arg1],
+        func_15102B38((s32)actor, D_800A180C[variant][arg1], &D_800A168C[variant][arg2][arg1],
                       &D_800A174C[variant][arg2][arg1],
                       motion.values, random % 6U + 8, 255,
                       angle * 1877.0f + 2414.0f,
-                      (s32)position, 255, 0, -1, arg3, arg4);
+                      (s32)position, 255, 0, -1, arg3, group);
     }
 }
 typedef struct Game11D830Weights {
@@ -802,7 +802,7 @@ typedef struct GameF1D10Actor {
     f32 unk_150;
 } GameF1D10Actor;
 
-void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 arg2) {
+void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 group) {
     Vec3f position;
     f32 scale;
 
@@ -811,14 +811,14 @@ void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 arg2) {
         position.y = arg0->position.y + 20.0f;
         position.z = arg0->position.z;
         scale = (arg0->unk_14C + arg0->unk_150) * 0.5f;
-        func_151D5404(&position, 506.0f, 1013.0f, 0.0009871669f, 15, 20, arg1, arg2);
-        func_151D5334(&position, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, arg2);
-        func_151D5514(&position, arg1, arg2);
+        func_151D5404(&position, 506.0f, 1013.0f, 0.0009871669f, 15, 20, arg1, group);
+        func_151D5334(&position, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
+        func_151D5514(&position, arg1, group);
         func_10010F88((func_150ADA20() & 8) + 0x2B6, 0x7FFF, 0, 0, 0,
                      (s32)position.x, (s32)position.y, (s32)position.z, 4000, 6000);
-        func_151D3FF4(&position.x, arg1, arg2);
+        func_151D3FF4(&position.x, arg1, group);
         func_151541B8(&position, func_150ADA68() * 4.0f + 12.0f, 1.6409999f,
-                     (f32)(func_150ADA20() % 56U + 200), 0.0f, arg1, arg2);
+                     (f32)(func_150ADA20() % 56U + 200), 0.0f, arg1, group);
         {
             GameF1D10ExtendedBurst first;
 
@@ -842,7 +842,7 @@ void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 arg2) {
             first.chance = 0.0f;
             first.field40 = 12;
             first.base.spinRange = 8.990001f;
-            func_1515080C(&first, D_800A18C0, D_800A18CC, 3, NULL, 0, 0, 1, -1, NULL, 0.0f, 0, 0, arg1, arg2);
+            func_1515080C(&first, D_800A18C0, D_800A18CC, 3, NULL, 0, 0, 1, -1, NULL, 0.0f, 0, 0, arg1, group);
         }
         {
             GameF1D10Burst second;
@@ -863,7 +863,7 @@ void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 arg2) {
             second.sizeBase = 0.503f;
             second.sizeRange = 0.256f;
             second.spinRange = 13.933001f;
-            func_15152190(&second, D_800A18D8, D_800A18E0, 2, 0.0f, 0, arg1, arg2);
+            func_15152190(&second, D_800A18D8, D_800A18E0, 2, 0.0f, 0, arg1, group);
         }
     }
 }

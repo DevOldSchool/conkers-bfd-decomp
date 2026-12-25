@@ -75,7 +75,7 @@ typedef struct Game1CA420TrailSpec {
     f32 field4;
     u8 field8;
     u8 pad9[3];
-    s32 fieldC;
+    s32 capacity;
     u8 field10;
     u8 pad11[3];
     Vec3f position;
@@ -113,7 +113,7 @@ typedef struct Game1CA420TrailData {
     u8 generation;
     u8 index;
     u8 flags;
-    u8 pad7;
+    u8 shade;
     Vec3f position;
     Vec3f transformed;
     f32 field20;
@@ -126,8 +126,8 @@ typedef struct Game1CA420TrailData {
     f32 field3C;
     u8 field40;
     u8 pad41;
-    s16 field42;
-    s16 field44;
+    s16 fade;
+    s16 delay;
     s16 field46;
     s16 field48;
     s16 field4A;
@@ -155,7 +155,7 @@ s32 func_1519E304(struct Game1CA420Transform *, f32 *, f32, f32, f32, f32);
 void *func_10022EC0(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-s32 func_1519D030(void *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5) {
+s32 func_1519D030(void *owner, s32 arg1, s16 lifetime, u8 arg3, u8 arg4, s32 group) {
     s32 unused;
     struct {
         Game1CA420TrailData data;
@@ -165,31 +165,31 @@ s32 func_1519D030(void *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5) {
     s32 flags;
     const Game1CA420TrailSpec *spec;
 
-    if (arg0 == 0) {
+    if (owner == 0) {
         return 0;
     }
     locals.data.field20 = 0.0f;
-    locals.data.origin.x = ((Game1CA420TrailOwner *)arg0)->position.x;
+    locals.data.origin.x = ((Game1CA420TrailOwner *)owner)->position.x;
     spec = &D_800A8B80[arg1];
-    locals.data.origin.y = ((Game1CA420TrailOwner *)arg0)->position.y;
-    locals.data.origin.z = ((Game1CA420TrailOwner *)arg0)->position.z;
-    locals.data.owner = arg0;
-    locals.data.generation = ((Game1CA420TrailOwner *)arg0)->generation;
+    locals.data.origin.y = ((Game1CA420TrailOwner *)owner)->position.y;
+    locals.data.origin.z = ((Game1CA420TrailOwner *)owner)->position.z;
+    locals.data.owner = owner;
+    locals.data.generation = ((Game1CA420TrailOwner *)owner)->generation;
     locals.data.flags = 2;
-    locals.data.pad7 = 0;
+    locals.data.shade = 0;
     locals.data.field4C = arg1;
-    locals.spawn.lifetime = arg2;
+    locals.spawn.lifetime = lifetime;
     locals.data.field2C = 0.0f;
     flags = arg3 ? 1 : 0;
     locals.spawn.flags = flags | 2;
     locals.data.field24 = spec->field0;
     locals.data.field28 = spec->field4;
     locals.data.field40 = spec->field8;
-    locals.spawn.capacity = spec->fieldC;
+    locals.spawn.capacity = spec->capacity;
     locals.data.index = spec->field10;
     locals.data.position = spec->position;
-    locals.data.field42 = spec->field20;
-    locals.data.field44 = spec->field22;
+    locals.data.fade = spec->field20;
+    locals.data.delay = spec->field22;
     locals.data.field46 = spec->field24;
     locals.data.field38 = spec->field28;
     locals.data.field34 = spec->field2C;
@@ -208,7 +208,7 @@ s32 func_1519D030(void *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5) {
     }
     locals.spawn.callbackSet = 4;
     result = func_15147A80(&locals.spawn, (void *)0x60, 0x24, 3, 3, 3,
-                           0, 0, 0, arg4, arg5);
+                           0, 0, 0, arg4, group);
     if (result != 0) {
         func_10022EC0(result->packet, &locals.data, sizeof(locals.data));
     }
@@ -404,11 +404,11 @@ s32 func_1519D454(Game1CA420Trail *arg0) {
             particle->position.y = position.y;
             particle->position.z = position.z;
             particle->velocity = velocity;
-            particle->shade = data->pad7;
+            particle->shade = data->shade;
             particle->angle = angle;
-            particle->fade = data->field42;
-            particle->delay = data->field44;
-            data->pad7 += data->field48 + func_150ADA20() % (u32)(data->field4A + 1);
+            particle->fade = data->fade;
+            particle->delay = data->delay;
+            data->shade += data->field48 + func_150ADA20() % (u32)(data->field4A + 1);
             particle->active = 0xFF;
             particle->velocity.y += data->field24 * time;
             particle->position.x += particle->velocity.x * time;
@@ -480,7 +480,7 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
-Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *arg1, s16 arg2) {
+Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *gdl, s16 arg2) {
     Game1CA420Vertex *vtx;
     Game1CA420TrailData *data;
     Game1CA420Particle *particles;
@@ -542,11 +542,11 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *arg1, s16 arg2) {
                     remaining--;
                 } while (remaining != 0 && cursor != arg0->tail);
             }
-            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
-            arg1 = func_15142C10(arg1, data->field40, data->field40, data->field40, 0xFF, &flag);
-            arg1 = func_1513F4E4(arg1, 6, &flag);
-            arg1 = func_15142B7C(arg1, 1, 0x160600);
-            arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
+            gdl = func_15142C10(gdl, data->field40, data->field40, data->field40, 0xFF, &flag);
+            gdl = func_1513F4E4(gdl, 6, &flag);
+            gdl = func_15142B7C(gdl, 1, 0x160600);
+            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
             if (arg0->flags & 2) {
                 index = arg0->tail - 1;
                 if (index < 0) {
@@ -622,9 +622,9 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *arg1, s16 arg2) {
                 vtx->a = alpha;
                 vtx->flags = 0;
                 vtx++;
-                gSPVertex(arg1++, vtx - 4, 4, 0);
-                gSP1Triangle(arg1++, 0, 1, 2, 0);
-                gSP1Triangle(arg1++, 1, 3, 2, 0);
+                gSPVertex(gdl++, vtx - 4, 4, 0);
+                gSP1Triangle(gdl++, 0, 1, 2, 0);
+                gSP1Triangle(gdl++, 1, 3, 2, 0);
                 if (previousShade < shade) {
                     func_10022EC0(vtx, vtx - 2, 0x20);
                     vtx[-2].s -= 0x4000;
@@ -649,37 +649,37 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *arg1, s16 arg2) {
             } while (previous != arg0->head);
         }
     }
-    return arg1;
+    return gdl;
 }
 
-void func_1519E1F4(void *arg0, void *arg1, u8 arg2) {
+void func_1519E1F4(void *owner, void *arg1, u8 arg2) {
     s32 temp_v1;
     Game1CA420TrailData *temp_v0;
 
-    temp_v0 = ((TrailEffect *)arg0)->data;
+    temp_v0 = ((TrailEffect *)owner)->data;
     if (arg2 == 0) {
         if ((((EffectEvent *)arg1)->subject.address == (s32)temp_v0->owner) || (((EffectEvent *)arg1)->unk_04.key == temp_v0->generation)) {
-            func_1519CFA0(arg0);
+            func_1519CFA0(owner);
         }
     } else if (arg2 == 6) {
         if (temp_v0->field4C == ((EffectEvent *)arg1)->subject.key) {
-            func_1519CFA0(arg0);
+            func_1519CFA0(owner);
         }
     } else if (arg2 == 7) {
         if ((((EffectEvent *)arg1)->subject.address == (s32)temp_v0->owner) || (((EffectEvent *)arg1)->unk_04.key == temp_v0->generation)) {
-            func_1519CFA0(arg0);
+            func_1519CFA0(owner);
         }
     } else if (arg2 == 0x2D) {
-        arg0 = ((EffectEvent *)arg1)->subject.object;
+        owner = ((EffectEvent *)arg1)->subject.object;
         temp_v1 = (s32)temp_v0->owner;
-        if ((s32)arg0 == temp_v1) {
+        if ((s32)owner == temp_v1) {
             temp_v0->owner = ((EffectEvent *)arg1)->unk_04.object;
             temp_v0->generation = ((EffectEvent *)arg1)->unk_09;
             return;
         }
         temp_v1 = ((EffectEvent *)arg1)->unk_04.address ^ temp_v1;
         if (temp_v1 == 0) {
-            temp_v0->owner = arg0;
+            temp_v0->owner = owner;
             temp_v0->generation = ((EffectEvent *)arg1)->unk_08;
         }
     }
@@ -714,11 +714,11 @@ s32 func_1519E304(Game1CA420Transform *arg0, f32 *arg1,
 void func_1519E688(void);
 s32 func_1519D030(void *, s32, s16, u8, u8, s32);
 
-void func_1519E3BC(void *arg0, s16 arg1, u8 arg2, s32 arg3) {
+void func_1519E3BC(void *owner, s16 initialTimer, u8 arg2, s32 group) {
     func_1519E688();
-    func_1519D030(arg0, 3, 0x12C, 0, arg2, arg3);
-    func_1519D030(arg0, 4, 0x12C, 0, arg2, arg3);
-    func_151491F4(arg1, 6, -1, 1, 3, 0, arg2, arg3);
+    func_1519D030(owner, 3, 0x12C, 0, arg2, group);
+    func_1519D030(owner, 4, 0x12C, 0, arg2, group);
+    func_151491F4(initialTimer, 6, -1, 1, 3, 0, arg2, group);
 }
 typedef struct Game1CA420OwnerLink {
     struct127 *actor;
@@ -796,15 +796,15 @@ void func_1519E688(void) {
 void func_1519E688(void);
 void *func_10022EC0(void *, const void *, u32);
 
-void func_1519E6BC(u8 *arg0) {
+void func_1519E6BC(u8 *actor) {
     Game1CA420Link link;
     TimedEffect *result;
 
     func_1519E688();
     if (D_800E0920 == 0) {
         link.value = 0;
-        link.actor = arg0;
-        link.generation = arg0[0x3B];
+        link.actor = actor;
+        link.generation = actor[0x3B];
         result = func_151491F4(0x12C, -1, 9, 0, 4, 0xC, 0xFF, 0);
         if ((D_800E0920 = result) != 0) {
             func_10022EC0(result + 1, &link, sizeof(link));

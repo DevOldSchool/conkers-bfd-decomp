@@ -20,7 +20,7 @@ f32 func_150ADA68();
 void func_15145740(void *, void *, void *, void *, f32);
 s32 func_151C229C(Vec3f *, Vec3f *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 func_150FE320(void *arg0, u8 arg1, s32 arg2) {
+s32 func_150FE320(void *owner, u8 arg1, s32 group) {
     u32 random;
     struct {
         f32 sp78;
@@ -32,19 +32,19 @@ s32 func_150FE320(void *arg0, u8 arg1, s32 arg2) {
         Vec3f spA8;
     } locals;
 
-    if (arg0 == 0) {
+    if (owner == 0) {
         return 0;
     }
-    func_15145740(arg0, &locals.sp84, &locals.spA8, 0, 0.0f);
-    func_150FE49C(arg0, arg1, arg2, &locals.sp9C, &locals.sp90);
+    func_15145740(owner, &locals.sp84, &locals.spA8, 0, 0.0f);
+    func_150FE49C(owner, arg1, group, &locals.sp9C, &locals.sp90);
     locals.sp78 = func_150ADA68();
     locals.sp7C = func_150ADA68();
     random = func_150ADA20();
     return func_151C229C(&locals.sp90, &locals.sp84, 0, 0, 0, 0, 300.0f, 0.0033333334f,
                           (locals.sp78 * 10.0f) + 25.0f, (locals.sp7C * 200.0f) + 600.0f,
-                          50.0f, (random % 56U) + 0xC8, arg0,
+                          50.0f, (random % 56U) + 0xC8, owner,
                           1, 1, 0, 0xFF, 1, 1, 0, 0x23, 0.0f, 0xFF, -1,
-                          0, arg1, arg2);
+                          0, arg1, group);
 }
 
 void func_15145EA4(s32 *, s32 *, s32, s32);
@@ -58,7 +58,7 @@ void func_150FE7D4(struct127 *);
 u8 D_80088B90 = 9;
 u8 D_80088B94 = 9;
 
-void func_150FE49C(void *arg0, u8 arg1, s32 arg2,
+void func_150FE49C(void *actor, u8 arg1, s32 group,
                    Vec3f *arg3, Vec3f *arg4) {
     struct {
         Vec3f *input_ptr;
@@ -69,26 +69,26 @@ void func_150FE49C(void *arg0, u8 arg1, s32 arg2,
         Vec3f input;
     } locals;
 
-    if (arg0 == 0) {
+    if (actor == 0) {
         return;
     }
-    if (((struct127 *)arg0)->jointMatrices != NULL) {
+    if (((struct127 *)actor)->jointMatrices != NULL) {
         locals.source_ptr = &D_800A1FC8;
         locals.target_ptr = &D_800A1FD4;
         locals.input_ptr = &locals.input;
         locals.output_ptr = &locals.output;
         func_15145EA4((s32 *)&locals.source_ptr, (s32 *)&locals.input_ptr,
-                      (s32)&((struct127 *)arg0)->jointMatrices[D_80088B94], 2);
+                      (s32)&((struct127 *)actor)->jointMatrices[D_80088B94], 2);
     } else {
-        locals.input.x = ((struct127 *)arg0)->x_position;
-        locals.input.y = ((struct127 *)arg0)->y_position + 70.0f;
-        locals.input.z = ((struct127 *)arg0)->z_position;
+        locals.input.x = ((struct127 *)actor)->x_position;
+        locals.input.y = ((struct127 *)actor)->y_position + 70.0f;
+        locals.input.z = ((struct127 *)actor)->z_position;
         locals.output = locals.input;
     }
-    func_151D3E6C(arg0, &locals.input, &locals.output, 0x23);
-    func_151D3F14(&locals.input, arg1, arg2);
-    func_150FE604(arg0, &locals.input, arg1, arg2);
-    func_150FE7D4(arg0);
+    func_151D3E6C(actor, &locals.input, &locals.output, 0x23);
+    func_151D3F14(&locals.input, arg1, group);
+    func_150FE604(actor, &locals.input, arg1, group);
+    func_150FE7D4(actor);
     if (arg3 != 0) {
         *arg3 = locals.input;
     }
@@ -98,32 +98,32 @@ void func_150FE49C(void *arg0, u8 arg1, s32 arg2,
 }
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void func_150FE604(struct127 *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
+void func_150FE604(struct127 *actor, Vec3f *arg1, u8 arg2, s32 group) {
     f32 values[2];
     u8 mask;
     u8 *object;
     u32 random1;
     u32 random0;
 
-    if ((arg0->jointMatrices != 0) && ((arg0->hiddenViews & 0xF) != 0xF)) {
+    if ((actor->jointMatrices != 0) && ((actor->hiddenViews & 0xF) != 0xF)) {
         f32 factor = 2.0f;
 
         values[1] = (func_150ADA68() * factor) + 3.7099998f;
         values[0] = (func_150ADA68() * 15.0f) + 35.0f;
-        object = (u8 *)arg0->extension;
+        object = (u8 *)actor->extension;
         if ((object != 0) && (object[0x197] != 0) &&
-            ((object = (u8 *)arg0->camera) != 0)) {
+            ((object = (u8 *)actor->camera) != 0)) {
             mask = ~(1 << object[0x23D]) & 0xFF;
         } else {
             mask = 0xFF;
         }
         random0 = func_150ADA20();
         random1 = func_150ADA20();
-        func_15102B38((s32)arg0, D_80088B94, (s32)&D_800A1FC8,
+        func_15102B38((s32)actor, D_80088B94, (s32)&D_800A1FC8,
                        (s32)&D_800A1FE0, values,
                        (random0 % 3U) + 4, (random1 % 56U) + 0xC8,
                        (func_150ADA68() * 301.0f) + 500.0f,
-                       (s32)arg1, mask, 0, -1, arg2, arg3);
+                       (s32)arg1, mask, 0, -1, arg2, group);
     }
 }
 void func_151D3E04(void *, f32 *, f32 *, u8, f32);

@@ -15,7 +15,7 @@ void func_100226F0(void *, s32);
 void func_15188A58(MotionTrail *, MotionTrail **);
 void func_10023A10(void *, void *, s32);
 
-void func_15188810(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_15188810(struct127 *actor, s32 timer, s32 maxStep) {
     MotionTrail *var_s0;
     s32 count;
     s32 size;
@@ -23,18 +23,18 @@ void func_15188810(struct127 *arg0, s32 arg1, s32 arg2) {
     s32 sp24;
 
     for (var_s0 = D_800DF7C8[0]; var_s0 != 0; var_s0 = var_s0->next) {
-        if (arg0 == var_s0->owner.actor) {
-            if (var_s0->timer < arg1) {
-                var_s0->timer = arg1;
+        if (actor == var_s0->owner.actor) {
+            if (var_s0->timer < timer) {
+                var_s0->timer = timer;
             }
-            var_s0->maxStep = arg2;
+            var_s0->maxStep = maxStep;
             return;
         }
     }
 
     var_s0 = func_10003C40(0x18, 1, 0, 0);
     if (var_s0 != 0) {
-        count = func_1502DB20(arg0->id);
+        count = func_1502DB20(actor->id);
         if (count == 0) {
             func_10004074((s32)var_s0);
             return;
@@ -49,25 +49,25 @@ void func_15188810(struct127 *arg0, s32 arg1, s32 arg2) {
         var_s0->length = 3;
         var_s0->filled = 0;
         var_s0->fade = 0x14;
-        var_s0->maxStep = arg2;
-        var_s0->timer = arg1;
+        var_s0->maxStep = maxStep;
+        var_s0->timer = timer;
         var_s0->buffer = (s32)buffer;
-        var_s0->owner.actor = arg0;
+        var_s0->owner.actor = actor;
         var_s0->hiddenParts = 0;
         func_100226F0(buffer, size);
         func_15188A58(var_s0, &D_800DF7C8[0]);
     }
 }
-void func_1518894C(s32 arg0, s32 arg1, s32 arg2) {
+void func_1518894C(s32 arg0, s32 timer, s32 maxStep) {
     MotionTrail *node;
     void *buffer;
 
     for (node = D_800DF7C8[1]; node != 0; node = node->next) {
         if (arg0 == (s32)node->owner.object) {
-            if (node->timer < arg1) {
-                node->timer = arg1;
+            if (node->timer < timer) {
+                node->timer = timer;
             }
-            node->maxStep = arg2;
+            node->maxStep = maxStep;
             return;
         }
     }
@@ -82,8 +82,8 @@ void func_1518894C(s32 arg0, s32 arg1, s32 arg2) {
         node->length = 3;
         node->filled = 0;
         node->fade = 0x14;
-        node->maxStep = arg2;
-        node->timer = arg1;
+        node->maxStep = maxStep;
+        node->timer = timer;
         node->buffer = (s32)buffer;
         node->owner.object = (PlacedObject *)arg0;
         func_100226F0(buffer, 0x180);
@@ -406,7 +406,7 @@ s32 func_1502C974(s32, s32, s32, s32, s32);
 s32 func_1503DA9C(void *, s32, s32, s32);
 u8 func_150849CC(void *, s32 *);
 
-s32 func_151895F4(s32 arg0, void *arg1, s16 arg2) {
+s32 func_151895F4(s32 gdl, void *arg1, s16 viewport) {
     // RULE-EXCEPTION: once-used copy, the handler views its void * argument as the item; using the parameter directly, typed or cast, scores 1853 (the reference stores D_800DF7C0 through $at at 0x15189720 and keeps &D_800DF7C4 in $s5; the direct parameter hoists &D_800DF7C0 into $s5)
     MotionTrail *item = arg1;
     s32 filled;
@@ -426,7 +426,7 @@ s32 func_151895F4(s32 arg0, void *arg1, s16 arg2) {
     // RULE-EXCEPTION: once-used local, the reference loads the tested filled count into $v0 (0x1518962C lbu $v0,2($s4)); a direct item->filled test scores 210
     filled = item->filled;
     if (filled == 0) {
-        return arg0;
+        return gdl;
     }
     model = func_150849CC(item->owner.actor, &output);
     func_1503DA9C(item->owner.actor, model, output, 1);
@@ -438,7 +438,7 @@ s32 func_151895F4(s32 arg0, void *arg1, s16 arg2) {
     actor_index = actor - D_800CC2D0;
     total = item->filled;
     if ((actor_index < 0) || (actor_index >= 25)) {
-        return arg0;
+        return gdl;
     }
     previous = actor->hiddenParts;
     actor->hiddenParts = item->hiddenParts;
@@ -446,10 +446,10 @@ s32 func_151895F4(s32 arg0, void *arg1, s16 arg2) {
         phase = step * (count * 0x20 + 0x60);
         D_800DF7C0 = item->buffer + ((stride + count * rate) << 6);
         D_800DF7C4 = phase >> 8;
-        arg0 = func_1502C974(arg0, actor_index, arg2, 4, 1);
+        gdl = func_1502C974(gdl, actor_index, viewport, 4, 1);
     }
     item->owner.actor->hiddenParts = previous;
-    return arg0;
+    return gdl;
 }
 s32 func_151137D4(s32, PlacedObject *, s32, s32, s32, s32);
 
@@ -482,12 +482,12 @@ s32 func_151897A4(s32 arg0, MotionTrail *arg1, s16 arg2) {
     actor->alpha = previous;
     return arg0;
 }
-void func_151898C0(s32 arg0, s32 arg1) {
+void func_151898C0(s32 arg0, s32 hiddenParts) {
     MotionTrail *node;
 
     for (node = D_800DF7C8[0]; node != 0; node = node->next) {
         if (arg0 == (s32)node->owner.actor) {
-            node->hiddenParts = arg1;
+            node->hiddenParts = hiddenParts;
             return;
         }
     }

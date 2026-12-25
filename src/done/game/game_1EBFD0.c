@@ -51,7 +51,7 @@ typedef struct Game1EBFD0Owner {
     u8 mode;
     u8 pad49[0xB];
     f32 position[3];
-    s32 field60;
+    s32 visibility;
     u8 pad64[0x98];
     s32 fieldFC;
     u8 pad100[0x1B];
@@ -116,7 +116,7 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
                     }
                     func_151BEEE0(event->scale, arg0->position, arg0->fieldFC,
                                   arg0->field11B, mode, arg0->flags & 0x10,
-                                  arg0->field60, arg0->group, arg0->category);
+                                  arg0->visibility, arg0->group, arg0->category);
                 }
             }
             actor++;

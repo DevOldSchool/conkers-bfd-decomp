@@ -34,7 +34,7 @@ typedef struct {
     f32 field38;
 } Game20A290Config;
 
-void func_151DCDE0(void *arg0, u8 arg1, s32 arg2) {
+void func_151DCDE0(void *arg0, u8 arg1, s32 group) {
     Game20A290Config config;
     f32 temp_fv0 = 0.2f;
 
@@ -55,5 +55,5 @@ void func_151DCDE0(void *arg0, u8 arg1, s32 arg2) {
     config.field28 = 0.30400002f;
     config.field38 = 25.714f;
     func_15152190(&config, D_800AB550, D_800AB554, 1, 26.0f, 0,
-                  (s32)arg1, arg2);
+                  (s32)arg1, group);
 }

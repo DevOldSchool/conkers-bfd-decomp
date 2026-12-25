@@ -55,7 +55,7 @@ s32 func_15083DA0(void);
 void func_1508295C(s32, s32, s32);
 void func_15172CA8(s32);
 
-void func_150169A0(s32 arg0) {
+void func_150169A0(s32 level) {
     s32 j;
     s32 end;
     s32 start;
@@ -64,7 +64,7 @@ void func_150169A0(s32 arg0) {
     s32 count;
 
     func_15004F30();
-    switch (arg0) {
+    switch (level) {
     case LEVEL_WMP_HEIST:
     case LEVEL_WMP_TANK:
     case LEVEL_WMP_BEACH:
@@ -82,12 +82,12 @@ void func_150169A0(s32 arg0) {
         break;
     }
     size = end - start;
-    D_800D20FC = func_10003C40(func_1502B9B4(2, 0xE, arg0) + size, 1, 2, 0);
+    D_800D20FC = func_10003C40(func_1502B9B4(2, 0xE, level) + size, 1, 2, 0);
     func_10004514(start, (s32)D_800D20FC, size, 1);
     D_800D2100 = size / sizeof(SpawnRecord);
     D_800D2101 = D_800D2100;
-    D_800D2100 += func_1502B8E0((s32)&D_800D20FC[D_800D2100], 0, 2, 0xE, arg0) / sizeof(SpawnRecord);
-    func_15017114(arg0);
+    D_800D2100 += func_1502B8E0((s32)&D_800D20FC[D_800D2100], 0, 2, 0xE, level) / sizeof(SpawnRecord);
+    func_15017114(level);
     count = D_800D2100;
     D_800D210C = func_10003C40(count, 1, 0, 0);
     size = count * 2;
@@ -246,9 +246,9 @@ void func_150169A0(s32 arg0) {
             D_800D20FC[j].id = func_15083DA0();
         }
     }
-    func_1508295C(arg0, 1, 1);
+    func_1508295C(level, 1, 1);
     func_15172CA8(0);
-    func_1508295C(arg0, 1, 0);
+    func_1508295C(level, 1, 0);
 }
 
 typedef struct Game43D00Entry {

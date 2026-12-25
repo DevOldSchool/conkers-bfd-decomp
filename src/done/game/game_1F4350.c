@@ -36,7 +36,7 @@ typedef struct {
 } Game1F4350Packet;
 
 
-void func_151C6EA0(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_151C6EA0(struct127 *arg0, u8 arg1, s32 group) {
     Game1F4350Packet packet;
     ModelEffect *result;
 
@@ -74,7 +74,7 @@ void func_151C6EA0(struct127 *arg0, u8 arg1, s32 arg2) {
     packet.field76 = 1;
     packet.field78 = 0xFF;
     packet.field7C = 0;
-    result = func_1513264C(&packet.field04, 3, 0xFF, 0, 1, arg1, arg2);
+    result = func_1513264C(&packet.field04, 3, 0xFF, 0, 1, arg1, group);
     if (result != 0) {
         func_10022EC0(result + 1, &packet, 1);
     }

@@ -38,8 +38,8 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 /* Register a vertex effect on an object and precompute its per-vertex weights. */
-void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 radius, f32 strength, s8 unk_16,
-                   s8 unk_17, u8 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, u8 arg15) {
+void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 radius, f32 strength, s8 phaseSpeed,
+                   s8 phaseStep, u8 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, u8 arg15) {
     VertexEffect *effect;
     Game1A48C0Object *object;
     s32 i;
@@ -82,8 +82,8 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
         effect->radius = radius;
         effect->amplitude = strength;
         effect->phase = 0;
-        effect->phaseSpeed = unk_16;
-        effect->phaseStep = unk_17;
+        effect->phaseSpeed = phaseSpeed;
+        effect->phaseStep = phaseStep;
         if (radius != 0) {
             scale = 0.01f;
             length = radius * scale;
@@ -137,7 +137,7 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
                     distance = -distance;
                 }
             }
-            effect->vertexPhases[i] = unk_17 * weight;
+            effect->vertexPhases[i] = phaseStep * weight;
             if ((flags & 4) == 4) {
                 distance = distance - radius * scale;
                 if (distance >= 0) {

@@ -68,7 +68,7 @@ typedef struct Game1B81D0RingSpawn {
 
 typedef struct Game1B81D0Splash {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
     u8 padD[3];
@@ -162,7 +162,7 @@ s32 func_1518AD20(Game1B81D0Splash *arg0) {
             } else {
                 particle.updateCallback2 = 4;
             }
-            spawned = func_15132A4C(&particle, 3, 0xFF, 4, arg0->fieldC, arg0->field1);
+            spawned = func_15132A4C(&particle, 3, 0xFF, 4, arg0->fieldC, arg0->group);
             if (spawned != NULL) {
                 *(f32 *)(spawned + 1) = *ground;
             }

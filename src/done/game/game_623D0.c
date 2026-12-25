@@ -25,7 +25,7 @@ void func_150A7BC0(void *);
 void func_150A8050(void *, f32, f32, f32);
 s32 func_150AD960(s32, s32, s32, s32);
 
-void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*arg4)[4][4], s32 arg5,
+void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointMatrices)[4][4], s32 arg5,
                    f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11, f32 arg12,
                    f32 arg13, f32 arg14, f32 arg15, f32 arg16, s32 arg17, s32 arg18) {
     f32 flip[4][4];
@@ -51,11 +51,11 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*arg4)[
                 arg3[i][3][3] = 1.0f;
                 src = (void *)((i << 6) + (u8 *)arg3);
             }
-            func_150A7A48(src, flip, arg4[i]);
-            arg4[i][3][1] = src[3][1] - 2.0f * (src[3][1] - arg7);
+            func_150A7A48(src, flip, jointMatrices[i]);
+            jointMatrices[i][3][1] = src[3][1] - 2.0f * (src[3][1] - arg7);
             if (arg18 != 0) {
-                func_10023A10((i << 6) + (u8 *)arg4, temp, 0x40);
-                guMtxF2L(temp, (i << 6) + (u8 *)arg4);
+                func_10023A10((i << 6) + (u8 *)jointMatrices, temp, 0x40);
+                guMtxF2L(temp, (i << 6) + (u8 *)jointMatrices);
             }
         }
         dist = arg12 - arg7;
@@ -92,19 +92,19 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*arg4)[
                 arg3[i][3][3] = 1.0f;
                 src = (void *)((i << 6) + (u8 *)arg3);
             }
-            func_10023A10(src, arg4[i], 0x40);
-            arg4[i][3][0] -= arg6;
-            arg4[i][3][1] -= arg7;
-            arg4[i][3][2] -= arg8;
-            func_150A7A48(arg4[i], rotA, arg4[i]);
-            func_150A7A48(arg4[i], flip, arg4[i]);
-            func_150A7A48(arg4[i], rotB, arg4[i]);
-            arg4[i][3][0] += arg6;
-            arg4[i][3][1] += arg7;
-            arg4[i][3][2] += arg8;
+            func_10023A10(src, jointMatrices[i], 0x40);
+            jointMatrices[i][3][0] -= arg6;
+            jointMatrices[i][3][1] -= arg7;
+            jointMatrices[i][3][2] -= arg8;
+            func_150A7A48(jointMatrices[i], rotA, jointMatrices[i]);
+            func_150A7A48(jointMatrices[i], flip, jointMatrices[i]);
+            func_150A7A48(jointMatrices[i], rotB, jointMatrices[i]);
+            jointMatrices[i][3][0] += arg6;
+            jointMatrices[i][3][1] += arg7;
+            jointMatrices[i][3][2] += arg8;
             if (arg18 != 0) {
-                func_10023A10((i << 6) + (u8 *)arg4, temp, 0x40);
-                guMtxF2L(temp, (i << 6) + (u8 *)arg4);
+                func_10023A10((i << 6) + (u8 *)jointMatrices, temp, 0x40);
+                guMtxF2L(temp, (i << 6) + (u8 *)jointMatrices);
             }
         }
         dist = func_150AD960(arg6, arg8, arg11, arg13);
@@ -123,7 +123,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*arg4)[
     }
     if (arg0 != NULL && ((struct127 *)arg0)->hiddenJoints != 0) {
         saved = ((struct127 *)arg0)->jointMatrices;
-        ((struct127 *)arg0)->jointMatrices = arg4;
+        ((struct127 *)arg0)->jointMatrices = jointMatrices;
         func_15034728(arg0);
         ((struct127 *)arg0)->jointMatrices = saved;
     }
@@ -143,7 +143,7 @@ s32 func_15035714(s32 arg0, struct127 *arg1, u8 *arg2, f32 arg3) {
     f32 temp_fa0;
     f32 temp_ft4;
     f32 temp_ft5;
-    f32 var_fv0;
+    f32 radius;
     f32 var_fv1;
     GameRenderView *sp28;
     s32 index;
@@ -151,9 +151,9 @@ s32 func_15035714(s32 arg0, struct127 *arg1, u8 *arg2, f32 arg3) {
 
     sp28 = D_800BE628;
     index = arg1->id;
-    var_fv0 = (f32)(u32)D_800D1C90[index]->radius;
-    temp_ft4 = var_fv0;
-    temp_ft5 = var_fv0;
+    radius = (f32)(u32)D_800D1C90[index]->radius;
+    temp_ft4 = radius;
+    temp_ft5 = radius;
     temp_ft4 *= arg1->xz_scale;
     temp_ft5 *= arg1->y_scale;
     temp_fa0 = arg1->y_scale * D_800D1C90[index]->height;
@@ -365,7 +365,7 @@ Gfx *func_15035D6C(Gfx *gdl, ActorAttachment *arg1, s32 r, s32 g, s32 b) {
 
 void *func_1502CCFC(void *, s32, void *, s32, s32, s32 *, s32, s32);
 
-void *func_15035FE8(Game35D6CCommand *gfx, void *arg1) {
+void *func_15035FE8(Game35D6CCommand *gfx, void *viewport) {
     Game623D0Entry *entry;
     s32 colors[4];
     s32 i;
@@ -385,7 +385,7 @@ void *func_15035FE8(Game35D6CCommand *gfx, void *arg1) {
         colors[1] = entry->field6;
         colors[2] = entry->field7;
         colors[3] = 0xFF;
-        gfx = func_1502CCFC(gfx, entry->field8, arg1, entry->word, entry->field4, colors, 0, 1);
+        gfx = func_1502CCFC(gfx, entry->field8, viewport, entry->word, entry->field4, colors, 0, 1);
     }
     return gfx;
 }

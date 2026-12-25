@@ -303,7 +303,7 @@ Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
+Gfx *func_151D1C98(u8 *arg0, Gfx *gdl, s16 arg2) {
     Game1FEA80RibbonState *state;
     Vec3f next;
     Vec3f first;
@@ -322,19 +322,19 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
     Game1FEA80RibbonVertex *vtx;
 
     if (((TrailEffect *)arg0)->count < 2) {
-        return arg1;
+        return gdl;
     }
     state = ((TrailEffect *)arg0)->data;
     points = ((TrailEffect *)arg0)->points;
     func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (((TrailEffect *)arg0)->capacity * 2 + 10) * sizeof(Game1FEA80RibbonVertex), (void **)&vtx, NULL);
     if (vtx == NULL) {
-        return arg1;
+        return gdl;
     }
     flag = 1;
-    arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[188], 0, 0, 0, 0, 0xBC, 0, 0, &flag, 3);
-    arg1 = func_15142B7C(arg1, 0x220005, 0x1D0600);
-    arg1 = func_1513F4E4(arg1, 0x4C, &flag);
-    arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
+    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[188], 0, 0, 0, 0, 0xBC, 0, 0, &flag, 3);
+    gdl = func_15142B7C(gdl, 0x220005, 0x1D0600);
+    gdl = func_1513F4E4(gdl, 0x4C, &flag);
+    gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
     previous = ((TrailEffect *)arg0)->head - 1;
     if (previous < 0) {
         previous = ((TrailEffect *)arg0)->capacity - 1;
@@ -386,8 +386,8 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
         vtx->s = 0;
         vtx->flag = 0;
         vtx++;
-        gSPVertex(arg1++, vtx - 4, 4, 0);
-        gSP2Triangles(arg1++, 0, 1, 2, 0, 1, 3, 2, 0);
+        gSPVertex(gdl++, vtx - 4, 4, 0);
+        gSP2Triangles(gdl++, 0, 1, 2, 0, 1, 3, 2, 0);
         if (firstTexture < nextTexture) {
             func_10022EC0(vtx, vtx - 2, 0x20);
             vtx[-2].t -= 0x2000;
@@ -409,7 +409,7 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *arg1, s16 arg2) {
             nextAlpha = (points[index].alpha * state->alpha) >> 8;
         }
     } while (previous != ((TrailEffect *)arg0)->tail);
-    return arg1;
+    return gdl;
 }
 typedef struct Game1FEA80Leaf {
     u8 pad0[0x30];
@@ -418,11 +418,11 @@ typedef struct Game1FEA80Leaf {
 
 typedef struct Game1FEA80Object {
     u8 pad0[0x98];
-    Game1FEA80Leaf **field_98;
+    Game1FEA80Leaf **data;
 } Game1FEA80Object;
 
 void func_151D223C(Game1FEA80Object *arg0) {
-    register Game1FEA80Leaf **link = arg0->field_98;
+    register Game1FEA80Leaf **link = arg0->data;
     register Game1FEA80Leaf *leaf = *link;
 
     if (leaf) {

@@ -72,11 +72,11 @@ typedef struct GameF5D80RadialEffect {
     f32 unk_368[1][2];
 } GameF5D80RadialEffect;
 
-void *func_150C88D0(GameF5D80RadialDesc *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void *func_150C88D0(GameF5D80RadialDesc *arg0, s32 arg1, u8 arg2, s32 group) {
     GameF5D80RadialEffect *effect;
     s32 index;
 
-    effect = func_15167A68(0x31, arg3,
+    effect = func_15167A68(0x31, group,
                            arg1 + arg0->segments * sizeof(f32[2]) +
                                arg0->segments * 5 * sizeof(GameF5D80RingVertexPair) + 0x408,
                            1, arg2, 1);
@@ -238,7 +238,7 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
 
             dirX = effect->unk_360[0][0];
             dirZ = effect->unk_360[0][1];
-            // RULE-EXCEPTION: statement position, the reference clears the counter here, between the velocity loads and the vertex pointer load (0x150C9150 or $s2,$zero,$zero), not at the loop below; for (segment = 0; ...) there scores 925
+            // RULE-EXCEPTION: statement position, the reference clears the counter here, between the direction loads and the vertex pointer load (0x150C9150 or $s2,$zero,$zero), not at the loop below; for (segment = 0; ...) there scores 925
             segment = 0;
             vertices = effect->vertices[D_800BE9C0];
             {
@@ -279,7 +279,7 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                 offsetX = along * dirX;
                 offsetZ = along * dirZ;
                 x = centerX + offsetX;
-                // RULE-EXCEPTION: in-place updateCallback, the reference adds effect->y to the height register (0x150C9248 add.s $f2,$f16,$f4); height + effect->y scores 30 (operands swapped), here and in the later rings
+                // RULE-EXCEPTION: in-place update, the reference adds effect->y to the height register (0x150C9248 add.s $f2,$f16,$f4); height + effect->y scores 30 (operands swapped), here and in the later rings
                 y = height;
                 y += effect->y;
                 z = centerZ + offsetZ;
@@ -344,7 +344,7 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                 } else {
                     height = 0.0f;
                 }
-                // RULE-EXCEPTION: in-place updateCallback, the reference adds the offsets to the centre registers (0x150C95D4 add.s $f0,$f20,$f4; 0x150C95E4 add.s $f12,$f22,$f10); centerX + along * dirX scores 30 (operands swapped)
+                // RULE-EXCEPTION: in-place update, the reference adds the offsets to the centre registers (0x150C95D4 add.s $f0,$f20,$f4; 0x150C95E4 add.s $f12,$f22,$f10); centerX + along * dirX scores 30 (operands swapped)
                 x = centerX;
                 x += along * dirX;
                 y = height;
@@ -781,12 +781,12 @@ void func_150CA930(Vec3f *arg0) {
                   0, 0xFF, (s32)sp3E, 0x13, 0, 0.0f, 0, 0xFF);
 }
 s32 func_150CA9D0(QuadEffect *arg0) {
-    s16 temp_v0;
+    s16 timer;
     s32 temp_v1;
 
-    temp_v0 = arg0->timer;
-    if (temp_v0 < 0x20) {
-        temp_v1 = temp_v0 * 8;
+    timer = arg0->timer;
+    if (timer < 0x20) {
+        temp_v1 = timer * 8;
         if (temp_v1 < (s32)arg0->alpha) {
             arg0->alpha = (u8) temp_v1;
         }
@@ -919,16 +919,16 @@ typedef struct GameF5D80EffectPacket {
 
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-s32 func_150CADD0(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
+s32 func_150CADD0(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
     GameF5D80EffectPacket packet;
     f32 fraction;
     u32 random;
 
-    packet.positionX = arg2;
-    packet.positionY = arg3;
-    packet.positionZ = arg4;
+    packet.positionX = positionX;
+    packet.positionY = positionY;
+    packet.positionZ = positionZ;
     packet.scaleZ = packet.scaleY = packet.scaleX = 1.0f;
     packet.flags = 0x29E8;
     packet.rotationZ = packet.rotationY = packet.rotationX = 0.0f;

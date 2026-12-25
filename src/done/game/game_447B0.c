@@ -64,11 +64,11 @@ void func_150174C0(s32 arg0) {
 void *func_1502B5C8(u32 *, s32, ...);
 void func_150174C0(s32);
 
-void func_15017578(s32 arg0) {
+void func_15017578(s32 level) {
     u32 sp24;
 
     sp24 = 0;
-    D_800D23C0 = func_1502B5C8(&sp24, 3, 0xC, arg0, 4);
+    D_800D23C0 = func_1502B5C8(&sp24, 3, 0xC, level, 4);
     D_80087380 = sp24 / 24U;
     func_150174C0(D_800DBF00);
 }

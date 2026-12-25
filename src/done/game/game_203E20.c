@@ -15,9 +15,9 @@ const u8 D_800AB254[5] = "$ %d";
 
 extern void func_150D6730(s32 arg0, u8 arg1, s32 arg2);
 
-void func_151D6970(s32 arg0, s32 arg1) {
+void func_151D6970(s32 owner, s32 arg1) {
     if ((D_800BE9F0 == LEVEL_W1_VOLCANO_RACE) || (D_800BE9F0 == LEVEL_WMP_VOLCANO_RACE)) {
-        func_150D6730(arg0, 0xFF, 1);
+        func_150D6730(owner, 0xFF, 1);
     }
 }
 typedef struct Game203E20Primary {
@@ -172,7 +172,7 @@ s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_1509B570(s32);
 void *func_150CFF10(u8, u8 *, s16, s32, s8, u8, u8, s32);
 
-void func_151D6BFC(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_151D6BFC(struct127 *owner, u8 arg1, s32 group) {
     Game203E20Spawn packet;
     void *state;
 
@@ -202,21 +202,21 @@ void func_151D6BFC(struct127 *arg0, u8 arg1, s32 arg2) {
     packet.colors[5] = 0xFF;
     packet.colors[6] = 0xFF;
     packet.colors[7] = 0xFF;
-    packet.owner = arg0;
-    packet.mode = arg0->unique_id;
+    packet.owner = owner;
+    packet.mode = owner->unique_id;
     packet.enabled = 1;
     packet.position = D_800A5480;
     packet.field54 = 8;
     packet.field56 = 0x1F;
-    func_15157010((s32)&packet, 0, 1.0f, 0, 0, 0, arg1, arg2);
+    func_15157010((s32)&packet, 0, 1.0f, 0, 0, 0, arg1, group);
     {
         Game203E20SpawnWork work;
         void *object;
         s32 amount;
 
-        work.payload.owner = arg0;
+        work.payload.owner = owner;
         work.variant = *(s32 *)D_800AB250;
-        work.payload.mode = arg0->unique_id;
+        work.payload.mode = owner->unique_id;
         work.payload.fieldC = 8;
         work.payload.fieldE = 0x1F;
         work.payload.weight = func_150859AC(0, 6);
@@ -235,7 +235,7 @@ void func_151D6BFC(struct127 *arg0, u8 arg1, s32 arg2) {
         } else {
             work.payload.weight = 0;
         }
-        object = func_150CFF10(0x63, (u8 *)&work, 0x96, 0x10, 3, 1, arg1, arg2);
+        object = func_150CFF10(0x63, (u8 *)&work, 0x96, 0x10, 3, 1, arg1, group);
         if (object != 0) {
             func_10022EC0(((GameFD1D0TextCursor *)((TimedEffect *)object + 1))->state, &work.payload, 0x10);
         }

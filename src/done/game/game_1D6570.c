@@ -81,7 +81,7 @@ typedef struct Game1D6570Particle {
 
 typedef struct Game1D6570ParticleOwner {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
     u8 padD[0x4B];
@@ -125,7 +125,7 @@ void func_151A91AC(Game1D6570ParticleOwner *arg0, f32 *arg1, s32 arg2, s32 arg3)
     result = func_1513C650((s32)&particle, 1, 0, (s32)&arg0->field58,
                   arg1[0], arg1[1], arg1[2], size, size,
                   random.first & 0xFF, (random.third & 1) + (random.second & 1),
-                  3, 0xFF, 0, arg0->fieldC, arg0->field1);
+                  3, 0xFF, 0, arg0->fieldC, arg0->group);
 }
 void func_151A931C(void *arg0, u8 *arg1, u8 arg2) {
     if (arg2 == 0x17) {
@@ -144,7 +144,7 @@ void func_151A931C(void *arg0, u8 *arg1, u8 arg2) {
 }
 typedef struct Game1D6570Actor {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
     u8 padD[0x73];
@@ -153,7 +153,7 @@ typedef struct Game1D6570Actor {
 
 
 void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
-                   f32 arg4, f32 arg5, s16 arg6, u8 arg7, s32 arg8) {
+                   f32 arg4, f32 arg5, s16 arg6, u8 arg7, s32 group) {
     Game1D6570Descriptor descriptor;
     s32 result;
     s32 flag0;
@@ -181,7 +181,7 @@ void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
         descriptor.field_26 = 1;
         descriptor.field_1C = arg4;
         descriptor.field_20 = arg5;
-        result = func_151A8B20(&descriptor, arg6, 0x2C, arg7, arg8);
+        result = func_151A8B20(&descriptor, arg6, 0x2C, arg7, group);
         if (result != 0) {
             emitter = &((Game1D6570Actor *)result)->emitter;
             func_10022EC0(emitter, D_8008F9AC[arg1].data, 0x2C);
@@ -196,7 +196,7 @@ void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
             light.flags = (arg6 == -1 ? 0 : 1) | 2;
             light.updateCallback = 2;
             light.timer = arg6 == -1 ? 300 : arg6;
-            light.callbackSet = D_8008F9AC[arg1].fieldB;
+            light.callbackSet = D_8008F9AC[arg1].callbackSet;
             if (arg3 != 0) {
                 position[0] = arg3[0];
                 position[1] = arg3[1];
@@ -260,7 +260,7 @@ void func_151A9634(Game1D6570Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
         (s16)(random1 % (u32)(emitter->field12 + 1) + emitter->field10),
         (random2 % (u32)(emitter->field1A + 1) + emitter->field18) & 0xFF,
         0, 0.0f, 1.0f, 1.0f, 0x21, 0x23, 2, kind, flags,
-        emitter->field1C, emitter->field1E, 8, arg0->fieldC, arg0->field1);
+        emitter->field1C, emitter->field1E, 8, arg0->fieldC, arg0->group);
     if (result != 0) {
         func_10022EC0((Game1D6570RisingBeam *)result + 1, &payload, 8);
     }

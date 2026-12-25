@@ -48,14 +48,14 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_1513D524();
 
 s32 func_151407D0(void *arg0, u32 arg1, Game16DC80Descriptor *arg2,
-    u8 arg3, u8 arg4, u8 arg5, u8 arg6, s8 arg7, u8 arg8, s32 arg9) {
+    u8 arg3, u8 arg4, u8 arg5, u8 arg6, s8 arg7, u8 arg8, s32 group) {
     s32 result;
     s32 unused;
     Game16DC80Inner *inner;
 
     arg2->field1 = 3;
     arg2->flags40 |= 0x40400000;
-    result = (s32) func_1513D524(arg2, arg3, arg4, arg5, 1, arg6, arg1, arg8, arg9);
+    result = (s32) func_1513D524(arg2, arg3, arg4, arg5, 1, arg6, arg1, arg8, group);
     inner = (Game16DC80Inner *)(result + 0x110);
     if (result != 0) {
         func_10022EC0(inner, arg0, arg1);

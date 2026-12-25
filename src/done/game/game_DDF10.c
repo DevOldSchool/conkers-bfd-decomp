@@ -48,8 +48,8 @@ void func_150B0A60(struct127 *arg0, struct127 *arg1, f32 *arg2, f32 *arg3, f32 *
 }
 extern void func_150B0C58(struct127 *arg0, u8 arg1, s32 arg2);
 
-void func_150B0C34(void *arg0) {
-    func_150B0C58(arg0, 0xFF, 1);
+void func_150B0C34(void *owner) {
+    func_150B0C58(owner, 0xFF, 1);
 }
 void *func_10022EC0(void *, const void *, u32);
 typedef struct GameDDF10B0C58Packet {
@@ -59,14 +59,14 @@ typedef struct GameDDF10B0C58Packet {
     f32 value;
 } GameDDF10B0C58Packet;
 
-void func_150B0C58(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_150B0C58(struct127 *owner, u8 arg1, s32 group) {
     GameDDF10B0C58Packet packet;
     TimedEffect *temp_v0;
 
-    packet.owner = arg0;
-    packet.type = arg0->unique_id;
+    packet.owner = owner;
+    packet.type = owner->unique_id;
     packet.value = 0.0f;
-    temp_v0 = func_15149130(0x12C, -1, 0x58, -1, 0, 0x43, 0xC, arg1, arg2);
+    temp_v0 = func_15149130(0x12C, -1, 0x58, -1, 0, 0x43, 0xC, arg1, group);
     if (temp_v0 != 0) {
         func_10022EC0(temp_v0 + 1, &packet, 0xC);
     }

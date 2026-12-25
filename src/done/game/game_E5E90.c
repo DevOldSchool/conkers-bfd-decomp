@@ -9,7 +9,7 @@
 
 typedef struct GameE5E90Object {
     u8 pad00;
-    u8 field01;
+    u8 group;
     u8 pad02[0xA];
     u8 field0C;
     u8 pad0D[3];
@@ -32,9 +32,9 @@ typedef struct GameE5E90Object {
     u8 pad12C[0x14];
     f32 timer;
     u8 pad144[8];
-    s32 field14C;
+    s32 maxLights;
     u8 pad150[0x18];
-    s32 field168;
+    s32 mask;
 } GameE5E90Object;
 
 typedef struct GameE5E90Descriptor {
@@ -131,8 +131,8 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
             object = func_1513D594((s32)&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
                                    (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1),
                                    func_150ADA20() & 0xFF, 500.0f, 500.0f, 0,
-                                   arg5, arg0->field14C, arg0->field168, 0, 8,
-                                   arg0->field0C, arg0->field01);
+                                   arg5, arg0->maxLights, arg0->mask, 0, 8,
+                                   arg0->field0C, arg0->group);
             if (object != NULL) {
                 /* The original copies 8 bytes from the 4-byte rate local. */
                 func_10022EC0(object->field128, &rate, 8);
@@ -171,8 +171,8 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                 burst.blue = 0;
                 burst.alphaBase = 0x9B;
                 burst.alphaRange = 0x64;
-                burst.field58 = arg0->field14C;
-                burst.field5C = arg0->field168;
+                burst.field58 = arg0->maxLights;
+                burst.field5C = arg0->mask;
                 burst.flags[0] = 0;
                 burst.flags[1] = 0x220005;
                 burst.flags[2] = 0x1D0600;
@@ -185,7 +185,7 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                 burst.field80 = 0xA;
                 burst.field82 = 0x19;
                 burst.field84 = arg0->field128;
-                func_15151A38(&burst, arg0->field0C, arg0->field01);
+                func_15151A38(&burst, arg0->field0C, arg0->group);
             }
             func_10010F88(D_80088734[func_150ADA20() & 1], 0x7D00, 0, 0, 0,
                           arg0->origin.x, arg4 + 25.0f, arg0->origin.z, 1000, 4000);
@@ -304,8 +304,8 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     object = func_1513D594((s32)&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
                                            (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1),
                                            func_150ADA20() & 0xFF, 500.0f, 500.0f, 0,
-                                           (s32)&surface, arg0->field14C, arg0->field168, 0, 8,
-                                           arg0->field0C, arg0->field01);
+                                           (s32)&surface, arg0->maxLights, arg0->mask, 0, 8,
+                                           arg0->field0C, arg0->group);
                     if (object != NULL) {
                         /* The original copies 8 bytes from the 4-byte rate local. */
                         func_10022EC0(object->field128, &rate, 8);
@@ -345,8 +345,8 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     burst.blue = 0;
                     burst.alphaBase = 0x9B;
                     burst.alphaRange = 0x64;
-                    burst.field74 = arg0->field14C;
-                    burst.field78 = arg0->field168;
+                    burst.field74 = arg0->maxLights;
+                    burst.field78 = arg0->mask;
                     burst.flags[0] = 0;
                     burst.flags[1] = 0x220005;
                     burst.flags[2] = 0x1D0600;
@@ -359,7 +359,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     burst.field9C = 0xA;
                     burst.field9E = 0x19;
                     burst.fieldA0 = arg0->field128;
-                    func_15151670(&burst, arg0->field0C, arg0->field01);
+                    func_15151670(&burst, arg0->field0C, arg0->group);
                 }
             }
         }

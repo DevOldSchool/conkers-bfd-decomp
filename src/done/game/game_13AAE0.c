@@ -33,21 +33,21 @@ void func_1510D630(Game13AAE0ValueList *arg0) {
 }
 void func_1510D608(s32, s32);
 
-void func_1510D694(s32 arg0) {
+void func_1510D694(s32 resourceIndex) {
     u8 *temp_v0;
 
-    temp_v0 = &D_800D9F68[arg0];
-    if (D_800BC448[arg0] != 0) {
+    temp_v0 = &D_800D9F68[resourceIndex];
+    if (D_800BC448[resourceIndex] != 0) {
         if (*temp_v0 != 0) {
             *temp_v0 -= 1;
             if (*temp_v0 == 0) {
-                if (arg0 < D_800D9F58) {
-                    D_800D9F58 = (s32) arg0;
+                if (resourceIndex < D_800D9F58) {
+                    D_800D9F58 = (s32) resourceIndex;
                 }
-                if (D_800D9F5C < arg0) {
-                    D_800D9F5C = (s32) arg0;
+                if (D_800D9F5C < resourceIndex) {
+                    D_800D9F5C = (s32) resourceIndex;
                 }
-                func_1510D608((s32) arg0, 3);
+                func_1510D608((s32) resourceIndex, 3);
             }
         }
     }

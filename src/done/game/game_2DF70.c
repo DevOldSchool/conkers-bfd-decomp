@@ -30,7 +30,7 @@ s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_15111858(void);
 s32 func_1502B7F0(void **, s32, ...);
 
-void func_15000AD0(s32 arg0) {
+void func_15000AD0(s32 level) {
     s32 mode;
     s32 i;
     s32 k;
@@ -717,19 +717,19 @@ typedef struct Game2DF70Node {
 } Game2DF70Node;
 
 void func_15002560(void *arg0, void *arg1) {
-    s32 var_v0;
+    s32 child;
     u8 *temp_s0;
     u8 *var_s1;
 
 loop_1:
     if (arg0 != 0) {
         if (((Game2DF70Node *)arg0)->next == 0) {
-            var_v0 = arg1 != 0 ? (u8 *)arg1 - (u8 *)arg0 : 0;
-            ((Game2DF70Node *)arg0)->next = var_v0;
+            child = arg1 != 0 ? (u8 *)arg1 - (u8 *)arg0 : 0;
+            ((Game2DF70Node *)arg0)->next = child;
         }
-        var_v0 = ((Game2DF70Node *)arg0)->child;
-        if (var_v0 != 0) {
-            var_s1 = (u8 *)arg0 + var_v0;
+        child = ((Game2DF70Node *)arg0)->child;
+        if (child != 0) {
+            var_s1 = (u8 *)arg0 + child;
             if (((Game2DF70Node *)var_s1)->next != 0) {
                 do {
                     temp_s0 = var_s1;
@@ -970,8 +970,8 @@ s32 func_150028BC(s32 arg0) {
     return 0;
 }
 
-void func_15002F40(s32 arg0) {
-    if ((arg0 == LEVEL_W1_VOLCANO_RACE) || (arg0 == LEVEL_WMP_VOLCANO_RACE)) {
+void func_15002F40(s32 level) {
+    if ((level == LEVEL_W1_VOLCANO_RACE) || (level == LEVEL_WMP_VOLCANO_RACE)) {
         D_800DBE64 = 150.0f;
         return;
     }
@@ -990,7 +990,7 @@ s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 void func_150AD770(void);
 void func_151EF040(s32, s32 *);
 
-void func_15002FB4(s32 arg0) {
+void func_15002FB4(s32 level) {
     Game2DF70SceneRecord *sp3C;
     s32 sp38;
     u32 sp34;
@@ -998,9 +998,9 @@ void func_15002FB4(s32 arg0) {
         s32 value;
         s32 pad;
     } sp2CState;
-    u8 temp_v1;
+    u8 lookupCount;
 
-    sp3C = (Game2DF70SceneRecord *)func_1502B6BC(&sp34, 0, &sp38, 2, 0x15, arg0);
+    sp3C = (Game2DF70SceneRecord *)func_1502B6BC(&sp34, 0, &sp38, 2, 0x15, level);
     if ((sp38 != 0) && ((sp3C->headerSize << 8) != 0)) {
         D_800B0DF0 = sp3C->header;
         if (sp34 == 0) {
@@ -1017,9 +1017,9 @@ void func_15002FB4(s32 arg0) {
     if (sp2CState.value != -0x184FF0F7) {
         D_800B0DF0->lookupCount = (u8)((u32)D_800B0DF0->lookupCount >> 1);
     }
-    temp_v1 = D_800B0DF0->lookupCount;
-    if (temp_v1 != 0) {
-        D_800D2F3C = temp_v1;
+    lookupCount = D_800B0DF0->lookupCount;
+    if (lookupCount != 0) {
+        D_800D2F3C = lookupCount;
         D_800D2F40 = sp3C->lookupIds;
     } else {
         D_800D2F3C = 0;

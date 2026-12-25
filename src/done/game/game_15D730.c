@@ -21,7 +21,7 @@ typedef struct {
     s32 field_8;
 } Game15D730Args;
 
-/* The three texture kinds (0x2B, 0x47, 0x52) that func_15131D4C notifies through func_15169260.
+/* The three effect kinds (0x2B, 0x47, 0x52) that func_15131D4C notifies through func_15169260.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Game15D730Args D_800A37F0 = { 43, 71, 82 };
@@ -74,7 +74,7 @@ typedef struct Game15D730CopyBlock {
 void *func_10022EC0(void *, const void *, u32);
 
 void *func_15130280(void *arg0, u8 arg1, Game15D730CopyBlock *arg2,
-                   s32 arg3, u8 arg4, s32 arg5) {
+                   s32 arg3, u8 arg4, s32 group) {
     void *sp24;
     s32 var_a0;
 
@@ -92,7 +92,7 @@ void *func_15130280(void *arg0, u8 arg1, Game15D730CopyBlock *arg2,
         var_a0 = 0x2B;
         break;
     }
-    sp24 = func_15167A68(var_a0, arg5, arg3 + 0xA8, 1, arg4, 1);
+    sp24 = func_15167A68(var_a0, group, arg3 + 0xA8, 1, arg4, 1);
     if (sp24 == 0) {
         return 0;
     }
@@ -105,8 +105,8 @@ void *func_15130280(void *arg0, u8 arg1, Game15D730CopyBlock *arg2,
     return sp24;
 }
 
-void *func_15130374(void *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) {
-    return func_15130280(arg0, arg1, 0, arg2, arg3, arg4);
+void *func_15130374(void *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
+    return func_15130280(arg0, arg1, 0, arg2, arg3, group);
 }
 
 void *func_15130374(void *, u8, s32, u8, s32);
@@ -757,14 +757,14 @@ f32 sqrtf(f32);
 s32 func_15131DEC(SpriteEffect *arg0, s32 arg1) {
     Game131EE4Fade *fade = (Game131EE4Fade *)(arg0 + 1);
     f32 temp_fa0;
-    f32 temp_fv1;
+    f32 elapsed;
 
-    temp_fv1 = fade->elapsed;
-    temp_fa0 = fade->scale * sqrtf(temp_fv1);
+    elapsed = fade->elapsed;
+    temp_fa0 = fade->scale * sqrtf(elapsed);
     arg0->halfHeight = temp_fa0;
     arg0->halfWidth = temp_fa0;
-    arg0->alpha = (u32)(fade->brightness - (fade->decay * temp_fv1 * temp_fv1));
-    fade->elapsed = temp_fv1 + D_800BE9A4;
+    arg0->alpha = (u32)(fade->brightness - (fade->decay * elapsed * elapsed));
+    fade->elapsed = elapsed + D_800BE9A4;
     if (fade->duration < fade->elapsed) {
         return 0;
     }
@@ -807,7 +807,7 @@ typedef struct Game131EE4Spawn {
 
 f32 func_150ADA68(void);
 
-void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 arg3) {
+void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
     Game131EE4Spawn spawn;
     Game131EE4Fade fade;
     SpriteEffect *result;
@@ -860,7 +860,7 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 arg3) {
     spawn.halfWidth = 0.0f;
     spawn.halfHeight = 0.0f;
     spawn.acceleration = 0.0f;
-    result = func_15130280(&spawn, 1, 0, sizeof(fade), arg2, arg3);
+    result = func_15130280(&spawn, 1, 0, sizeof(fade), arg2, group);
     if (result != 0) {
         func_10022EC0(result + 1, &fade, sizeof(fade));
     }

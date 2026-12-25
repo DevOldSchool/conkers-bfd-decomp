@@ -41,27 +41,27 @@ f32 func_150ADA68(void);
 
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
 
-void func_150F97EC(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_150F97EC(struct127 *actor, u8 arg1, s32 group) {
     s32 position[3];
     s32 matrix;
     f32 dimensions[2];
     const Vec3f *source;
     s32 *target;
 
-    if (arg0->jointMatrices == 0) {
+    if (actor->jointMatrices == 0) {
         return;
     }
     source = &D_800A1C48;
     target = position;
-    matrix = (s32)arg0->jointMatrices[D_80088B50];
+    matrix = (s32)actor->jointMatrices[D_80088B50];
     func_15145EA4((s32 *)&source, (s32 *)&target, matrix, 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
-    func_15102B38((s32)arg0, D_80088B50, (s32)&D_800A1C48, (s32)&D_800A1C54,
+    func_15102B38((s32)actor, D_80088B50, (s32)&D_800A1C48, (s32)&D_800A1C54,
                    dimensions, (func_150ADA20() % 3U) + 4,
                    (func_150ADA20() % 156U) + 0x64,
                    RAND_RANGE(400.0f, 300.0f),
-                   (s32)position, 0xFF, 0, -1, arg1, arg2);
+                   (s32)position, 0xFF, 0, -1, arg1, group);
 }
 typedef struct Game126BD0Workspace {
     f32 vectors[5][3];
@@ -73,21 +73,21 @@ void func_150FF474(void *, void *, u8, s32);
 s32 func_150FF6E0(void *, void *, void *, void *, void *, void *, s32);
 void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 
-void func_150F9950(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_150F9950(struct127 *owner, u8 arg1, s32 group) {
     Game126BD0Workspace workspace;
     u8 *lookup;
 
-    lookup = (u8 *)func_150FF288(arg0);
+    lookup = (u8 *)func_150FF288(owner);
     if (lookup != 0) {
         if (func_150FF6E0(workspace.vectors[4], workspace.vectors[3],
                           workspace.vectors[2], workspace.vectors[1],
-                          workspace.vectors[0], arg0, (s32)lookup) != 0) {
-            func_151D3F14((Vec3f *)workspace.vectors[3], arg1, arg2);
+                          workspace.vectors[0], owner, (s32)lookup) != 0) {
+            func_151D3F14((Vec3f *)workspace.vectors[3], arg1, group);
             func_151D4408(workspace.vectors[2], workspace.vectors[1],
-                          (s32)arg0->jointMatrices[lookup[2]], arg0,
-                          1.0f, arg1, arg2);
+                          (s32)owner->jointMatrices[lookup[2]], owner,
+                          1.0f, arg1, group);
             func_150FF474(workspace.vectors[3], workspace.vectors[4], arg1,
-                          arg2);
+                          group);
         }
     }
 }

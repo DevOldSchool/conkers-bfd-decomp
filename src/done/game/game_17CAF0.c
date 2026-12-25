@@ -182,17 +182,17 @@ typedef struct {
     f32 field30;
     s32 field34;
     s32 field38;
-    f32 field3C;
-    f32 field40;
+    f32 speed;
+    f32 drag;
     f32 field44;
     f32 field48;
-    s16 field4C;
-    s16 field4E;
+    s16 lifeBase;
+    s16 lifeRange;
     s16 field50;
     s16 field52;
-    s16 field54;
-    s16 field56;
-    s8 field58;
+    s16 fadeSteps;
+    s16 trackSteps;
+    s8 eventIndex;
 } Game17CAF0RangeConfig;
 
 void func_151A2A14(s32, s16, s16, f32, f32, f32, s32, f32, f32, f32,
@@ -212,10 +212,10 @@ void func_1514FCE8(s16 *arg0, u8 arg1, s32 arg2) {
             (func_150ADA68() * config->field28) + config->field24,
             (func_150ADA68() * config->field30) + config->field2C,
             (func_150ADA20() % (u32)(config->field38 + 1)) + config->field34,
-            config->field3C, config->field40, config->field44, config->field48,
-            config->field4C, config->field4E, config->field50,
-            config->field52, config->field54, config->field56,
-            config->field58, arg1, arg2);
+            config->speed, config->drag, config->field44, config->field48,
+            config->lifeBase, config->lifeRange, config->field50,
+            config->field52, config->fadeSteps, config->trackSteps,
+            config->eventIndex, arg1, arg2);
         count--;
     }
 }
@@ -245,17 +245,17 @@ typedef struct Game17CAF0ParticleConfig {
 } Game17CAF0ParticleConfig;
 void func_1514FF44(void *, Game17CAF0ParticleConfig *, s32, u8, s32);
 
-void func_1514FEFC(s32 arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3, s32 arg4) {
+void func_1514FEFC(s32 arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3, s32 group) {
     u8 sp24[0x30];
 
     func_1514F640(arg0, sp24 + 4);
-    func_1514FF44(sp24 + 4, arg1, arg2, arg3, arg4);
+    func_1514FF44(sp24 + 4, arg1, arg2, arg3, group);
 }
 
 void func_1514F808(Game17CAF0Plane *, f32, f32 *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
-void func_1514FF44(void *arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3, s32 arg4) {
+void func_1514FF44(void *arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3, s32 group) {
     s32 count;
     f32 direction[3];
 
@@ -273,7 +273,7 @@ void func_1514FF44(void *arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3
                     func_150ADA68() * arg1->sizeRange + arg1->sizeBase,
                     func_150ADA68() < arg1->variantChance,
                     1.4f, 1.4f, 1, (void *)arg2, arg1->flag,
-                    func_150ADA68() < arg1->flagChance, arg3, arg4);
+                    func_150ADA68() < arg1->flagChance, arg3, group);
                 count--;
             } while (count != 0);
         }
@@ -282,7 +282,7 @@ void func_1514FF44(void *arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3
 
 void func_15143794(s16, s16, f32, void *);
 
-void func_15150178(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 arg3, s32 arg4) {
+void func_15150178(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 arg3, s32 group) {
     s32 count;
     Vec3f direction;
 
@@ -301,7 +301,7 @@ void func_15150178(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 arg
                 func_150ADA68() * config->sizeRange + config->sizeBase,
                 func_150ADA68() < config->variantChance,
                 1.4f, 1.4f, 1, (void *)arg2, config->flag,
-                func_150ADA68() < config->flagChance, arg3, arg4);
+                func_150ADA68() < config->flagChance, arg3, group);
             count--;
         } while (count != 0);
     }
@@ -326,7 +326,7 @@ typedef struct Game150400Config {
     u32 kindCount;
     f32 offset;
     u8 flags;
-    u8 field59;
+    u8 groundCallback;
     u32 copySize;
     void *copySource;
 } Game150400Config;
@@ -354,7 +354,7 @@ typedef struct Game150400Particle {
     s32 soundHandle;
 } Game150400Particle;
 
-void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 arg3) {
+void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 group) {
     u8 *result;
     Game150400Particle particle;
     s32 count;
@@ -389,7 +389,7 @@ void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 arg3) {
             pitch = arg1[2] + func_150ADA20() % (arg1[3] + 1);
             if (func_150ADA68() < arg0->chance) {
                 particle.updateCallback = 0xD;
-                particle.groundCallback = arg0->field59;
+                particle.groundCallback = arg0->groundCallback;
             } else {
                 particle.updateCallback = 8;
                 particle.groundCallback = 0;
@@ -415,7 +415,7 @@ void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 arg3) {
                 particle.size = (arg0->sizeBase + func_150ADA68() * arg0->sizeRange) * arg0->scales[index];
                 particle.field08 = particle.size;
                 particle.field00 = arg0->field44 * particle.field08;
-                result = func_1513264C(&particle, (arg0->flags & 1) ? 3 : 0, 0xFF, arg0->field34, arg0->copySize, arg2, arg3);
+                result = func_1513264C(&particle, (arg0->flags & 1) ? 3 : 0, 0xFF, arg0->field34, arg0->copySize, arg2, group);
                 if ((s32)arg0->copySize > 0 && result != NULL) {
                     func_10022EC0(result + 0x170, arg0->copySource, arg0->copySize);
                 }
@@ -439,8 +439,8 @@ typedef struct Game15080CConfig {
 
 void *func_10003C40(s32, s32, s32, s32);
 
-void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32 arg3, void *arg4, u32 arg5, u8 arg6, u8 arg7,
-                   s8 arg8, s32 arg9, f32 arg10, u8 arg11, u8 arg12, u8 arg13, s32 arg14) {
+void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32 arg3, void *arg4, u32 arg5, u8 callbackSet, u8 arg7,
+                   s8 drawCallback, s32 arg9, f32 arg10, u8 arg11, u8 arg12, u8 arg13, s32 group) {
     s32 j;
     Game150400Particle desc;
     u8 *used;
@@ -479,7 +479,7 @@ void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32
             count = arg3;
         }
     }
-    desc.callbackSet = arg6;
+    desc.callbackSet = callbackSet;
     desc.visibility = 0;
     desc.alpha = 0xFF;
     desc.updateCallback2 = 0;
@@ -493,7 +493,7 @@ void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32
     desc.actorKey = 0;
     desc.fadeTime = 0xC;
     desc.fadeRate = 0x15;
-    desc.drawCallback = arg8;
+    desc.drawCallback = drawCallback;
     while (count != 0) {
         yaw = func_150ADA20() % (arg0->yawRange + 1) + arg0->yawBase;
         pitch = func_150ADA20() % (arg0->pitchRange + 1) + arg0->pitchBase;
@@ -544,7 +544,7 @@ void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32
             desc.groundCallback = 0;
             desc.updateCallback = 8;
         }
-        result = func_1513264C(&desc, 3, 0xFF, arg9, arg5, arg13, arg14);
+        result = func_1513264C(&desc, 3, 0xFF, arg9, arg5, arg13, group);
         if (arg4 != NULL && result != NULL) {
             func_10022EC0(result + 0x170, arg4, arg5);
         }
@@ -565,7 +565,7 @@ void func_15143794(s16, s16, f32, void *);
 s32 func_15145C90(s32);
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
-void func_15150D1C(Game150D1CConfig *arg0, u8 arg1, s32 arg2) {
+void func_15150D1C(Game150D1CConfig *arg0, u8 arg1, s32 group) {
     s32 count;
     Vec3f direction;
     s16 triangle[9];
@@ -586,7 +586,7 @@ void func_15150D1C(Game150D1CConfig *arg0, u8 arg1, s32 arg2) {
                 func_151D9B8C(arg0->kind, func_150ADA68() * arg0->sizeRange + arg0->sizeBase,
                     (func_150ADA20() % 156U) + 100, triangle, &point.x,
                     (func_150ADA20() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase,
-                    1, 1, 1, arg1, arg2);
+                    1, 1, 1, arg1, group);
             }
             count--;
         } while (count != 0);
@@ -596,7 +596,7 @@ void func_15150D1C(Game150D1CConfig *arg0, u8 arg1, s32 arg2) {
 void func_15143794(s16, s16, f32, void *);
 void *func_1518A3C0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, f32, u8, s16, u8, s32, u8, s32);
 
-void func_15150F90(ParticleBurstConfig *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_15150F90(ParticleBurstConfig *arg0, u8 arg1, u8 arg2, s32 group) {
     Vec3f spin;
     f32 width;
     s32 count;
@@ -624,7 +624,7 @@ void func_15150F90(ParticleBurstConfig *arg0, u8 arg1, u8 arg2, s32 arg3) {
                 func_150ADA68() * arg0->gravityRange + arg0->gravityBase,
                 arg0->damping, arg0->kind,
                 (func_150ADA20() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase,
-                arg1, 0, arg2, arg3);
+                arg1, 0, arg2, group);
             count--;
         } while (count != 0);
     }
@@ -654,8 +654,8 @@ typedef struct Game1511FCConfig {
     u8 field5C;
     u8 field5D;
     u8 pad5E[2];
-    s32 field60;
-    s32 field64;
+    s32 maxLights;
+    s32 mask;
     s16 field68;
     s16 field6A;
     f32 field6C;
@@ -700,7 +700,7 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 arg2) {
+void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 group) {
     BeamEffect *result;
     Vec3f basis1;
     f32 magnitude1, inverse1;
@@ -770,7 +770,7 @@ void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 arg2) {
                 motion.jitterZ = func_150ADA68() * (2.0f * arg0->jitter) - arg0->jitter;
                 result = func_1513D2F0(&packet, D_800A4AA0, 0x19, 0, 0, 0x17,
                                        (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1),
-                                       arg0->field60, arg0->field64, 0x20, arg1, arg2);
+                                       arg0->maxLights, arg0->mask, 0x20, arg1, group);
                 if (result != NULL) {
                     func_10022EC0((u8 *)(result + 1), &motion, sizeof(motion));
                 }
@@ -813,7 +813,7 @@ typedef struct Game151670Config {
     s32 fieldA0;
 } Game151670Config;
 
-void func_15151670(Game151670Config *arg0, u8 arg1, s32 arg2) {
+void func_15151670(Game151670Config *arg0, u8 arg1, s32 group) {
     Game151A38Spawn spawn;
     Game151A38Motion motion;
     u8 kind;
@@ -869,7 +869,7 @@ void func_15151670(Game151670Config *arg0, u8 arg1, s32 arg2) {
                 func_15147DA0(&spawn, &motion, 0, arg0->callbacks[0], arg0->callbacks[1],
                              arg0->callbacks[2], arg0->callbacks[3], arg0->callbacks[4],
                              arg0->callbacks[5], arg0->field74, arg0->field78,
-                             arg0->flags, 0, kind, arg2);
+                             arg0->flags, 0, kind, group);
                 count--;
             } while (count != 0);
         }
@@ -890,7 +890,7 @@ typedef struct Game151A38Config {
     s32 field84;
 } Game151A38Config;
 
-void func_15151A38(Game151A38Config *arg0, u8 arg1, s32 arg2) {
+void func_15151A38(Game151A38Config *arg0, u8 arg1, s32 group) {
     Game151A38Spawn spawn;
     Game151A38Motion motion;
     f32 speed;
@@ -934,7 +934,7 @@ void func_15151A38(Game151A38Config *arg0, u8 arg1, s32 arg2) {
             func_15147DA0(&spawn, &motion, 0, arg0->callbacks[0], arg0->callbacks[1],
                          arg0->callbacks[2], arg0->callbacks[3], arg0->callbacks[4],
                          arg0->callbacks[5], arg0->field58, arg0->field5C,
-                         arg0->flags, 0, arg1, arg2);
+                         arg0->flags, 0, arg1, group);
             count--;
         } while (count != 0);
     }
@@ -973,7 +973,7 @@ typedef struct Game151D6CConfig {
 
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-void func_15151D6C(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 arg4, s32 arg5) {
+void func_15151D6C(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 arg4, s32 group) {
     s32 count;
     Game154884Descriptor packet;
     Vec3f basis1;
@@ -1049,7 +1049,7 @@ void func_15151D6C(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 ar
             packet.rotationSpeedZ = func_150ADA68() * (2.0f * arg0->spinRange) - arg0->spinRange;
             packet.gravity = func_150ADA68() * arg0->gravityRange + arg0->gravityBase;
             packet.timer = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            func_15132A4C(&packet, 3, 0xFF, 0, arg4, arg5);
+            func_15132A4C(&packet, 3, 0xFF, 0, arg4, group);
             count--;
         } while (count != 0);
     }
@@ -1067,7 +1067,7 @@ typedef struct Game152190Config {
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
 void func_15152190(Game152190Config *arg0, const s32 *arg1, const f32 *arg2, u32 arg3,
-                   f32 arg4, u8 arg5, u8 arg6, s32 arg7) {
+                   f32 arg4, u8 arg5, u8 arg6, s32 group) {
     u32 flags;
     Game154884Descriptor packet;
     s16 yaw;
@@ -1128,7 +1128,7 @@ void func_15152190(Game152190Config *arg0, const s32 *arg1, const f32 *arg2, u32
                 packet.field0C = (arg0->sizeBase + func_150ADA68() * arg0->sizeRange) * arg2[index];
                 packet.field08 = packet.field0C;
             }
-            func_15132A4C(&packet, 3, 0xFF, 0, arg6, arg7);
+            func_15132A4C(&packet, 3, 0xFF, 0, arg6, group);
             count--;
         } while (count != 0);
     }
@@ -1182,7 +1182,7 @@ typedef struct {
 
 s32 func_15157898(void *, void *, s32, f32, s32, s32, s32, u8, s32);
 
-void func_15152520(Game152520Config *arg0, u8 arg1, s32 arg2) {
+void func_15152520(Game152520Config *arg0, u8 arg1, s32 group) {
     s32 count;
     Game152520Descriptor descriptor;
     Game152520Motion motion;
@@ -1235,7 +1235,7 @@ void func_15152520(Game152520Config *arg0, u8 arg1, s32 arg2) {
             motion.size = func_150ADA68() * arg0->sizeRange + arg0->sizeBase;
             func_15157898(&descriptor, &motion, arg0->field3C,
                 func_150ADA68() * arg0->field44 + arg0->field40,
-                0, 0, 0, arg1, arg2);
+                0, 0, 0, arg1, group);
             count--;
         } while (count != 0);
     }
@@ -1362,7 +1362,7 @@ typedef struct {
 
 void *func_1515C2F0(void *, void *, s32, s32, u8, s32);
 
-void func_15152B38(Game152B38Config *arg0, u8 arg1, s32 arg2) {
+void func_15152B38(Game152B38Config *arg0, u8 arg1, s32 group) {
     s32 count;
     Game152B38Spawn spawn;
     Game152B38Motion motion;
@@ -1407,7 +1407,7 @@ void func_15152B38(Game152B38Config *arg0, u8 arg1, s32 arg2) {
             motion.field1D = arg0->fadeBase[2] + func_150ADA20() % (u32)(arg0->fadeRange[2] + 1);
             motion.field1E = arg0->fadeBase[3] + func_150ADA20() % (u32)(arg0->fadeRange[3] + 1);
             motion.field1F = arg0->field55 + func_150ADA20() % (u32)(arg0->field56 + 1);
-            func_1515C2F0(&spawn, NULL, (s32)motionPtr, 0, arg1, arg2);
+            func_1515C2F0(&spawn, NULL, (s32)motionPtr, 0, arg1, group);
             count--;
         } while (count != 0);
     }
@@ -1523,7 +1523,7 @@ typedef struct {
     s16 kind;
 } Game153298Packet;
 
-void func_15153298(Game153298Config *arg0, u8 arg1, s32 arg2) {
+void func_15153298(Game153298Config *arg0, u8 arg1, s32 group) {
     Game153298Packet packet;
     f32 speed;
     f32 cosinePitch;
@@ -1572,7 +1572,7 @@ void func_15153298(Game153298Config *arg0, u8 arg1, s32 arg2) {
             packet.fade = func_150ADA20() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
             packet.field24 = func_150ADA20() % (u32)(arg0->field32 + 1) + arg0->field30;
             packet.field26 = func_150ADA20() % (u32)(arg0->field36 + 1) + arg0->field34;
-            func_15167D84(&packet, 0, 0, -1, arg1, arg2);
+            func_15167D84(&packet, 0, 0, -1, arg1, group);
             count--;
         } while (count != 0);
     }
@@ -1617,7 +1617,7 @@ typedef struct {
 
 void *func_10022EC0(void *, const void *, u32);
 
-void func_15153634(Game153634Config *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_15153634(Game153634Config *arg0, u8 priority, u8 arg2, s32 group) {
     Game153634Packet packet;
     f32 extra;
     f32 speed;
@@ -1656,7 +1656,7 @@ void func_15153634(Game153634Config *arg0, u8 arg1, u8 arg2, s32 arg3) {
     packet.mode61 = arg0->mode63;
     packet.field22 = arg0->field2A;
     packet.size = arg0->size;
-    packet.priority = arg1;
+    packet.priority = priority;
     if (count != 0) {
         do {
             yaw = (func_150ADA20() % (u32) (arg0->yawRange + 1)) + arg0->yawBase;
@@ -1676,7 +1676,7 @@ void func_15153634(Game153634Config *arg0, u8 arg1, u8 arg2, s32 arg3) {
             packet.velocity.z = horizontal * sineYaw;
             packet.growth = (func_150ADA68() * arg0->growthRange) + arg0->growthBase;
             packet.colors[7] = (func_150ADA20() % (u32) (arg0->alphaRange + 1)) + arg0->alphaBase;
-            result = func_15130280(&packet, arg0->spawnKind, NULL, 4, arg2, arg3);
+            result = func_15130280(&packet, arg0->spawnKind, NULL, 4, arg2, group);
             if (result != NULL) {
                 func_10022EC0(result + 1, &extra, 4U);
             }
@@ -1775,16 +1775,16 @@ typedef struct Game153CCCConfig {
 
 void func_15153CCC(void *, Game153CCCConfig *, void *, u8, s32);
 
-void func_15153C84(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 arg4) {
+void func_15153C84(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 group) {
     u8 sp24[0x30];
 
     func_1514F640((s32)arg0, sp24 + 4);
-    func_15153CCC(sp24 + 4, arg1, arg2, arg3, arg4);
+    func_15153CCC(sp24 + 4, arg1, arg2, arg3, group);
 }
 
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, void *, s16, s16, s32, u8, s32);
 
-void func_15153CCC(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 arg4) {
+void func_15153CCC(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 group) {
     s32 count;
     f32 direction[3];
 
@@ -1801,7 +1801,7 @@ void func_15153CCC(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 
                     (func_150ADA20() % (u32)(arg1->variantRange + 1)) + arg1->variantBase,
                     func_150ADA68() < arg1->chance, 1.7f, 1.7f, 1,
                     arg1->kind, arg2, arg1->field3C, arg1->field3E,
-                    arg1->field40, arg3, arg4);
+                    arg1->field40, arg3, group);
                 count--;
             } while (count != 0);
         }
@@ -1816,7 +1816,7 @@ typedef struct Game17CAF0AngleRanges {
 } Game17CAF0AngleRanges;
 
 void func_15153F18(Game17CAF0AngleRanges *arg0, Game153CCCConfig *arg1, void *arg2,
-                   u8 arg3, s32 arg4) {
+                   u8 arg3, s32 group) {
     s32 count;
     f32 direction[3];
 
@@ -1834,7 +1834,7 @@ void func_15153F18(Game17CAF0AngleRanges *arg0, Game153CCCConfig *arg1, void *ar
                 (func_150ADA20() % (u32)(arg1->variantRange + 1)) + arg1->variantBase,
                 func_150ADA68() < arg1->chance, 1.7f, 1.7f, 1,
                 arg1->kind, arg2, arg1->field3C, arg1->field3E, arg1->field40,
-                arg3, arg4);
+                arg3, group);
             count--;
         } while (count != 0);
     }
@@ -1848,21 +1848,21 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-void *func_151541B8(void *arg0, f32 arg1, f32 arg2, f32 arg3,
-                    f32 arg4, u8 arg5, s32 arg6) {
+void *func_151541B8(void *arg0, f32 duration, f32 arg2, f32 alpha,
+                    f32 arg4, u8 arg5, s32 group) {
     ModelEffect *result;
     Game154884Descriptor descriptor;
     Game1541B8Extra extra;
     s8 mode;
 
-    if (arg1 <= 0.0f) {
+    if (duration <= 0.0f) {
         return 0;
     }
     extra.elapsed = 0.0f;
-    extra.duration = arg1;
+    extra.duration = duration;
     extra.size = arg2;
-    extra.alpha = arg3;
-    extra.decay = arg3 / (arg1 * arg1);
+    extra.alpha = alpha;
+    extra.decay = alpha / (duration * duration);
     if (arg4) {
         mode = 1;
     } else {
@@ -1911,7 +1911,7 @@ void *func_151541B8(void *arg0, f32 arg1, f32 arg2, f32 arg3,
     descriptor.field56 = 0x54;
     descriptor.callbackSet = 0;
     descriptor.visibility = 0;
-    descriptor.alpha = (u32)arg3;
+    descriptor.alpha = (u32)alpha;
     descriptor.updateCallback = 0xF;
     descriptor.updateCallback2 = 0;
     descriptor.groundCallback = 0;
@@ -1926,7 +1926,7 @@ void *func_151541B8(void *arg0, f32 arg1, f32 arg2, f32 arg3,
     descriptor.fadeTime = 1;
     descriptor.fadeRate = 0xFF;
     descriptor.timer = 0x12C;
-    result = func_15132A4C(&descriptor, 0, 0, 0x18, arg5, arg6);
+    result = func_15132A4C(&descriptor, 0, 0, 0x18, arg5, group);
     if (result != 0) {
         func_10022EC0((u8 *)(result + 1), &extra, 0x18U);
     }
@@ -1946,8 +1946,8 @@ s32 func_1515452C(ModelEffect *arg0) {
         arg0->unk_1C = temp_fv1;
     }
     {
-        f32 temp_fv0 = temp_v0->elapsed;
-    arg0->alpha = (s8)(u32)(temp_v0->alpha - (temp_v0->decay * temp_fv0 * temp_fv0));
+        f32 elapsed = temp_v0->elapsed;
+    arg0->alpha = (s8)(u32)(temp_v0->alpha - (temp_v0->decay * elapsed * elapsed));
     temp_v0->elapsed += D_800BE9A4;
     if (temp_v0->duration < temp_v0->elapsed) {
         return 0;
@@ -1985,7 +1985,7 @@ typedef struct {
     s32 field38;
 } Game17CAF0Packet;
 
-void func_15154684(s16 *arg0, u8 arg1, s32 arg2) {
+void func_15154684(s16 *arg0, u8 arg1, s32 group) {
     Game17CAF0Packet *packet = (Game17CAF0Packet *)arg0;
     f32 direction[3];
     s32 count;
@@ -2002,7 +2002,7 @@ void func_15154684(s16 *arg0, u8 arg1, s32 arg2) {
                 (func_150ADA20() % (u32)(packet->field25 + 1)) + packet->field24,
                 (func_150ADA20() % (u32)(packet->field28 + 1)) + packet->field26,
                 func_150ADA68() * packet->field30 + packet->field2C,
-                func_150ADA68() < packet->field34, packet->field38, arg1, arg2);
+                func_150ADA68() < packet->field34, packet->field38, arg1, group);
             count--;
         } while (count > 0);
     }
@@ -2019,25 +2019,25 @@ typedef struct Game17CAF0Pulse {
     f32 angleSpeed;
 } Game17CAF0Pulse;
 
-void *func_15154884(Vec3f *arg0, f32 arg1, f32 arg2,
-                    f32 arg3, u8 arg4, s32 arg5) {
+void *func_15154884(Vec3f *arg0, f32 timer, f32 arg2,
+                    f32 alpha, u8 arg4, s32 group) {
     ModelEffect *result;
     Game154884Descriptor descriptor;
     Game17CAF0Pulse payload;
     f32 random;
 
-    if (arg1 <= 0.0f) {
+    if (timer <= 0.0f) {
         return 0;
     }
-    payload.timer = arg1;
+    payload.timer = timer;
     payload.size = arg2;
     payload.angle = 0.0f;
     descriptor.field08 = 0.0f;
     descriptor.field0C = 0.0f;
     descriptor.field00 = 1.0f;
     descriptor.field04 = 1.0f;
-    payload.alpha = arg3;
-    payload.angleSpeed = 3.1415927f / arg1;
+    payload.alpha = alpha;
+    payload.angleSpeed = 3.1415927f / timer;
     descriptor.angles.x = func_150ADA68() * 360.0f;
     descriptor.angles.y = func_150ADA68() * 360.0f;
     random = func_150ADA68();
@@ -2073,7 +2073,7 @@ void *func_15154884(Vec3f *arg0, f32 arg1, f32 arg2,
     descriptor.fadeTime = 1;
     descriptor.fadeRate = 0xFF;
     descriptor.timer = 0x12C;
-    result = func_15132A4C(&descriptor, 0, 0, 0x14, arg4, arg5);
+    result = func_15132A4C(&descriptor, 0, 0, 0x14, arg4, group);
     if (result != 0) {
         func_10022EC0(result + 1, &payload, 0x14);
     }

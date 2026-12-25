@@ -16,13 +16,13 @@
 void *func_10022EC0(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-void *func_1515C2F0(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
+void *func_1515C2F0(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
     TrailEffect *temp_v0;
     TrailEffect *sp3C;
 
     ((TrailEffectParams *)arg0)->callbackSet = 0xA;
     temp_v0 = func_15147A80(arg0, (void *)((s32)arg1 + 0x40), 0x10, 8, 8, 8, 0, 0,
-                            arg3, arg4, arg5);
+                            arg3, arg4, group);
     if (temp_v0 == 0) {
         return 0;
     }
@@ -410,22 +410,22 @@ typedef struct Game1897A0EmitterParticle {
 typedef struct Game1897A0EmitterSettings {
     f32 field0;
     f32 field4;
-    s32 field8;
-    s32 fieldC;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    s32 field28;
-    s32 field2C;
-    s16 field30;
-    s16 field32;
-    s16 field34;
-    s16 field36;
-    s16 field38;
-    f32 field3C;
+    s32 countBase;
+    s32 countRange;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 spreadBase;
+    f32 spreadRange;
+    f32 speedBase;
+    f32 speedRange;
+    s32 burstBase;
+    s32 burstRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    s16 duration;
+    s16 period;
+    s16 repeat;
+    f32 scale;
 } Game1897A0EmitterSettings;
 
 /* The settings of the two emitter kinds: func_1515D130 takes the row of the effect's selector, and
@@ -445,7 +445,7 @@ typedef struct Game1897A0EmitterState {
 
 typedef struct Game1897A0EmitterOwner {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
     u8 padD[0x1B];
@@ -467,22 +467,22 @@ void func_1515D130(Game1897A0EmitterOwner *arg0) {
     state->accumulator += settings->field0 + func_150ADA68() * settings->field4;
     if (state->accumulator > 1.0f) {
         do {
-            descriptor.countBase = settings->field8;
-            descriptor.countRange = settings->fieldC;
-            descriptor.sizeBase = settings->field10;
-            descriptor.sizeRange = settings->field14;
-            descriptor.spreadBase = settings->field18;
-            descriptor.spreadRange = settings->field1C;
-            descriptor.speedBase = settings->field20;
-            descriptor.speedRange = settings->field24;
+            descriptor.countBase = settings->countBase;
+            descriptor.countRange = settings->countRange;
+            descriptor.sizeBase = settings->sizeBase;
+            descriptor.sizeRange = settings->sizeRange;
+            descriptor.spreadBase = settings->spreadBase;
+            descriptor.spreadRange = settings->spreadRange;
+            descriptor.speedBase = settings->speedBase;
+            descriptor.speedRange = settings->speedRange;
             descriptor.yawBase = 0;
             descriptor.yawRange = 0xFF;
             descriptor.pitchBase = -0x3F;
             descriptor.pitchRange = 0x50;
-            descriptor.burstBase = settings->field28;
-            descriptor.burstRange = settings->field2C;
-            descriptor.lifeBase = settings->field30;
-            descriptor.lifeRange = settings->field32;
+            descriptor.burstBase = settings->burstBase;
+            descriptor.burstRange = settings->burstRange;
+            descriptor.lifeBase = settings->lifeBase;
+            descriptor.lifeRange = settings->lifeRange;
             descriptor.kind = 1;
             descriptor.fields42[0] = 0xC;
             descriptor.fields42[1] = 2;
@@ -509,11 +509,11 @@ void func_1515D130(Game1897A0EmitterOwner *arg0) {
             descriptor.fields42[22] = 0x24;
             descriptor.flags = 0x200005;
             descriptor.mode = 0x60600;
-            descriptor.duration = settings->field34;
-            descriptor.period = settings->field36;
-            descriptor.repeat = settings->field38;
+            descriptor.duration = settings->duration;
+            descriptor.period = settings->period;
+            descriptor.repeat = settings->repeat;
             descriptor.field6A = 0;
-            descriptor.scale = settings->field3C;
+            descriptor.scale = settings->scale;
             descriptor.fields70[0] = -1;
             descriptor.fields70[1] = 0;
             random = func_150ADA20();
@@ -523,7 +523,7 @@ void func_1515D130(Game1897A0EmitterOwner *arg0) {
             descriptor.position8.x += (f32)state->origin[0];
             descriptor.position8.y += (f32)state->origin[1];
             descriptor.position8.z += (f32)state->origin[2];
-            func_15152B38(&descriptor, arg0->fieldC, arg0->field1);
+            func_15152B38(&descriptor, arg0->fieldC, arg0->group);
             state->accumulator -= 1.0f;
         } while (state->accumulator > 1.0f);
     }

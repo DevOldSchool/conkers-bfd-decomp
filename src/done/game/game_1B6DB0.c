@@ -11,7 +11,7 @@
 
 typedef struct Game1B6DB0Effect {
     u8 pad0;
-    u8 field01;
+    u8 group;
     u8 pad2[0xA];
     u8 field0C;
     u8 padD[3];
@@ -191,7 +191,7 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
                     flag = 0;
                 }
                 particle = func_15147DA0(&spawn, &motion, 8, 1, flag,
-                                         0, 0, 0, 0, 0, 0, &options, 0, effect->field0C, effect->field01);
+                                         0, 0, 0, 0, 0, 0, &options, 0, effect->field0C, effect->group);
                 if (particle != NULL) {
                     values = particle->data;
                     func_10022EC0(&values[18], &height, 4);

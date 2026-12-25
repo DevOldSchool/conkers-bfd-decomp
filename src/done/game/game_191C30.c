@@ -41,7 +41,7 @@ typedef struct Game191C30Object {
     f32 unk_11C;
 } Game191C30Object;
 
-void *func_15164780(Game191C30Header *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void *func_15164780(Game191C30Header *arg0, s32 arg1, u8 arg2, s32 group) {
     Game191C30Object *sp24;
     struct108 *camera;
     struct127 *actor;
@@ -55,7 +55,7 @@ void *func_15164780(Game191C30Header *arg0, s32 arg1, u8 arg2, s32 arg3) {
             return 0;
         }
     }
-    sp24 = func_15167A68(0x39, arg3, arg1 + 0x68, 1, arg2, 1);
+    sp24 = func_15167A68(0x39, group, arg1 + 0x68, 1, arg2, 1);
     if (sp24 == 0) {
         return 0;
     }
@@ -185,7 +185,7 @@ typedef struct Game191C30Motion {
 
 void *func_15165628(struct Game191C30Motion *, u8, s8, s32, s32, s32);
 
-void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
+void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
     switch (arg0) {
     case 7: {
         Game191C30Motion motion;
@@ -205,7 +205,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
         motion.firstDuration = 4.0f;
         motion.holdDuration = 10.0f;
         motion.secondDuration = 16.0f;
-        return func_15165628(&motion, arg1, -1, 0, arg3, arg4);
+        return func_15165628(&motion, arg1, -1, 0, arg3, group);
     }
     case 0: {
         Game191C30Motion motion;
@@ -225,7 +225,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
         motion.firstDuration = 6.0f;
         motion.holdDuration = 17.0f;
         motion.secondDuration = 48.0f;
-        return func_15165628(&motion, arg1, -1, 0, arg3, arg4);
+        return func_15165628(&motion, arg1, -1, 0, arg3, group);
     }
     case 1: {
         Game191C30Motion motion;
@@ -245,7 +245,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
         motion.firstDuration = 3.0f;
         motion.holdDuration = 5.0f;
         motion.secondDuration = 30.0f;
-        return func_15165628(&motion, arg1, -1, 0, arg3, arg4);
+        return func_15165628(&motion, arg1, -1, 0, arg3, group);
     }
     case 2: {
         Game191C30Motion motion;
@@ -265,7 +265,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
         motion.firstDuration = 2.0f;
         motion.holdDuration = 27.0f;
         motion.secondDuration = 15.0f;
-        return func_15165628(&motion, arg1, -1, 0, arg3, arg4);
+        return func_15165628(&motion, arg1, -1, 0, arg3, group);
     }
     case 3: {
         Game191C30Motion motion;
@@ -285,7 +285,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
         motion.firstDuration = 5.0f;
         motion.holdDuration = 15.0f;
         motion.secondDuration = 12.0f;
-        return func_15165628(&motion, arg1, -1, 0, arg3, arg4);
+        return func_15165628(&motion, arg1, -1, 0, arg3, group);
     }
     case 4: {
         Game191C30Motion motion;
@@ -305,7 +305,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
         motion.firstDuration = 5.0f;
         motion.holdDuration = 3.0f;
         motion.secondDuration = 45.0f;
-        return func_15165628(&motion, arg1, 0, 0, arg3, arg4);
+        return func_15165628(&motion, arg1, 0, 0, arg3, group);
     }
     case 5: {
         Game191C30Motion motion;
@@ -326,7 +326,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
         motion.firstDuration = 5.0f;
         motion.holdDuration = 5.0f;
         motion.secondDuration = 25.0f;
-        result = func_15165628(&motion, arg1, 1, 0x18, arg3, arg4);
+        result = func_15165628(&motion, arg1, 1, 0x18, arg3, group);
 
         if (result != NULL) {
             func_10022EC0(&result->unk_108, arg2, 0x18);
@@ -352,7 +352,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
         motion.firstDuration = 5.0f;
         motion.holdDuration = 5.0f;
         motion.secondDuration = 25.0f;
-        result = func_15165628(&motion, arg1, 1, 0x18, arg3, arg4);
+        result = func_15165628(&motion, arg1, 1, 0x18, arg3, group);
 
         if (result != NULL) {
             func_10022EC0(&result->unk_108, arg2, 0x18);
@@ -365,7 +365,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 arg4) {
 
 void *func_15164780(Game191C30Header *, s32, u8, s32);
 
-void *func_15165628(Game191C30Motion *arg0, u8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void *func_15165628(Game191C30Motion *arg0, u8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 group) {
     Game191C30Header header;
     Game191C30Payload payload;
     f32 firstInverse;
@@ -426,7 +426,7 @@ void *func_15165628(Game191C30Motion *arg0, u8 arg1, s8 arg2, s32 arg3, s32 arg4
     payload.holdDuration = arg0->holdDuration;
     payload.secondDuration = arg0->secondDuration;
     payload.elapsed = 0.0f;
-    result = func_15164780(&header, arg3 + 0xA0, (u8)arg4, arg5);
+    result = func_15164780(&header, arg3 + 0xA0, (u8)arg4, group);
     if (result != 0) {
         func_10022EC0(&((Game191C30Object *)result)->payload, &payload, 0xA0);
     }

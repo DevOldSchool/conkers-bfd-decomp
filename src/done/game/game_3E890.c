@@ -155,16 +155,16 @@ typedef struct Game3E890Object {
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void func_1501175C(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_1501175C(struct127 *owner, u8 arg1, s32 group) {
     Game3E890Object *created;
     Game3E890Controller controller;
     Game3E890Controller *state;
 
-    controller.owner = arg0;
-    controller.id = arg0->unique_id;
+    controller.owner = owner;
+    controller.id = owner->unique_id;
     controller.effect = NULL;
     controller.light = 0;
-    created = func_15149130(0x12C, -1, 0x54, -1, 0, 0x34, 0x10, arg1, arg2);
+    created = func_15149130(0x12C, -1, 0x54, -1, 0, 0x34, 0x10, arg1, group);
     state = &created->controller;
     if (created != NULL) {
         func_10022EC0(state, &controller, 0x10);
@@ -178,9 +178,9 @@ void func_1501175C(struct127 *arg0, u8 arg1, s32 arg2) {
             s32 mode;
 
             motion.active = 0;
-            motion.size = (arg0->xz_scale + arg0->y_scale) * 0.5f;
-            motion.owner = arg0;
-            motion.id = arg0->unique_id;
+            motion.size = (owner->xz_scale + owner->y_scale) * 0.5f;
+            motion.owner = owner;
+            motion.id = owner->unique_id;
             motion.field08 = 15.045272f;
             motion.field10 = 5.8676558f;
             motion.field18 = 12.111444f;
@@ -225,7 +225,7 @@ void func_1501175C(struct127 *arg0, u8 arg1, s32 arg2) {
             effect.visibility = 0;
             mode = (func_150ADA20() & 1) ? 2 : 0;
             state->effect = func_1513D2F0(&effect, &D_800A4AA0, 0, 0x25, 0,
-                                    0x1D, mode + 1, 0, 0, 0x5C, arg1, arg2);
+                                    0x1D, mode + 1, 0, 0, 0x5C, arg1, group);
             if (state->effect != NULL) {
                 func_10022EC0(state->effect + 1, &motion, sizeof(motion));
             }
@@ -237,7 +237,7 @@ void func_1501175C(struct127 *arg0, u8 arg1, s32 arg2) {
             light.position[1] = 0;
             light.position[2] = 0;
             state->light = func_151602C0(&light.settings, light.position, 0x28, 0xFF, 0xFF,
-                                        0xFF, 0xFF, 1, 0, arg1, arg2);
+                                        0xFF, 0xFF, 1, 0, arg1, group);
         }
     }
 }
@@ -250,14 +250,14 @@ typedef struct Game3E890Packet {
     s16 field6;
 } Game3E890Packet;
 
-void func_15011A78(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_15011A78(struct127 *owner, u8 arg1, s32 group) {
     Game3E890Packet packet;
     u8 *temp_v0;
 
-    packet.owner = arg0;
-    packet.type = arg0->unique_id;
+    packet.owner = owner;
+    packet.type = owner->unique_id;
     packet.field6 = 0;
-    temp_v0 = func_15149130(0x12C, -1, 0x55, -1, 0, 0x42, 8, (s32)arg1, arg2);
+    temp_v0 = func_15149130(0x12C, -1, 0x55, -1, 0, 0x42, 8, (s32)arg1, group);
     if (temp_v0 != 0) {
         func_10022EC0(temp_v0 + 0x28, &packet, 8);
     }

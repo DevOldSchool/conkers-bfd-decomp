@@ -14,40 +14,40 @@ void func_15053694(struct127 *);
 void func_150536D0(u8 *);
 void func_15060F28(u8 *, s32);
 
-s32 func_15053430(struct127 *arg0) {
+s32 func_15053430(struct127 *owner) {
     u8 flags;
     u8 index;
 
-    index = arg0->id;
+    index = owner->id;
     if (index == 0xFF) {
-        func_15060F28((u8 *)arg0, 1);
+        func_15060F28((u8 *)owner, 1);
         return 1;
     }
     flags = D_800D1C90[index]->flags;
-    if (arg0->unk10E != 0 && arg0->unk10E < 0xF0) {
-        func_1505D2B8(arg0, 9);
+    if (owner->unk10E != 0 && owner->unk10E < 0xF0) {
+        func_1505D2B8(owner, 9);
     } else {
         s32 result = 0;
 
-        if (arg0->unk10E < 0xF0 && (flags & 0x20)) {
-            func_151669A0(arg0->x_position, arg0->y_position + 50.0f, arg0->z_position, 0.5f, 0xFF, 0);
+        if (owner->unk10E < 0xF0 && (flags & 0x20)) {
+            func_151669A0(owner->x_position, owner->y_position + 50.0f, owner->z_position, 0.5f, 0xFF, 0);
         }
         if (flags & 4) {
-            result = func_1507D754((u8 *)arg0);
+            result = func_1507D754((u8 *)owner);
         }
         if (flags & 2) {
-            arg0->interaction_state = 0x2A;
+            owner->interaction_state = 0x2A;
         } else if (flags & 0x80) {
-            func_15055B0C((u8 *)arg0, 0x4B0);
+            func_15055B0C((u8 *)owner, 0x4B0);
         } else if (flags & 1) {
-            func_15053694(arg0);
+            func_15053694(owner);
         } else if (flags & 0x40) {
-            D_800D2110[arg0->spawnIndex] = 0x4E2;
-            func_15060F28((u8 *)arg0, 1);
+            D_800D2110[owner->spawnIndex] = 0x4E2;
+            func_15060F28((u8 *)owner, 1);
         } else if (result == 1) {
-            func_150536D0((u8 *)arg0);
+            func_150536D0((u8 *)owner);
         } else if (result == 0) {
-            func_15060F28((u8 *)arg0, 1);
+            func_15060F28((u8 *)owner, 1);
         }
         return 1;
     }
@@ -58,21 +58,21 @@ s32 func_15053430(struct127 *arg0) {
 void func_15060F28(u8 *, s32);
 s32 func_15053430(struct127 *);
 
-s32 func_150535F4(struct127 *arg0) {
-    u8 temp_v0;
+s32 func_150535F4(struct127 *owner) {
+    u8 flags;
     u8 temp_v1;
 
-    if (arg0->health == 0) {
-        temp_v1 = arg0->id;
+    if (owner->health == 0) {
+        temp_v1 = owner->id;
         if (temp_v1 == 0xFF) {
-            func_15060F28((u8 *)arg0, 1);
+            func_15060F28((u8 *)owner, 1);
             return 1;
         }
-        temp_v0 = D_800D1C90[temp_v1]->flags;
-        if ((temp_v0 & 0x10) ||
-            ((temp_v0 & 8) && (arg0->heightAboveGround == 0.0f)) ||
-            (arg0->unk10F == 0)) {
-            return func_15053430(arg0);
+        flags = D_800D1C90[temp_v1]->flags;
+        if ((flags & 0x10) ||
+            ((flags & 8) && (owner->heightAboveGround == 0.0f)) ||
+            (owner->unk10F == 0)) {
+            return func_15053430(owner);
         }
     }
     return 0;

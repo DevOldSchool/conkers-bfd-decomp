@@ -212,7 +212,7 @@ void func_150B709C(GameE4070Effect *arg0) {
     arg0->y = (f32) (((s32) (var_v0 * -0x32) / 30) + 0xAA);
 }
 void func_150B71A8(void *arg0) {
-    s32 temp_v0_2;
+    s32 height;
     s32 limit;
 
     limit = 0x1000;
@@ -222,9 +222,9 @@ void func_150B71A8(void *arg0) {
             ((Game196DB0RenderEffect *)arg0)->width = limit;
         }
     } else {
-        temp_v0_2 = ((Game196DB0RenderEffect *)arg0)->height;
-        if (limit != temp_v0_2) {
-            ((Game196DB0RenderEffect *)arg0)->height = (s16) (temp_v0_2 + ((u32)D_800BE9E4 << 8));
+        height = ((Game196DB0RenderEffect *)arg0)->height;
+        if (limit != height) {
+            ((Game196DB0RenderEffect *)arg0)->height = (s16) (height + ((u32)D_800BE9E4 << 8));
             if (((Game196DB0RenderEffect *)arg0)->height >= 0x1001) {
                 ((Game196DB0RenderEffect *)arg0)->height = limit;
             }

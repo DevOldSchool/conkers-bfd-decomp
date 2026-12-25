@@ -37,7 +37,7 @@ typedef struct Game131620Frame {
 } Game131620Frame;
 typedef struct Game131620Camera {
     u8 pad0[0x674];
-    f32 field674;
+    f32 targetFocusFollowFraction;
 } Game131620Camera;
 typedef struct Game131620Actor {
     u8 pad0[0x13F];
@@ -89,7 +89,7 @@ void func_151041E4(Game131620Effect *arg0) {
             func_10010F30(0x5B2, 0x7FFF, 127, -100, 0);
             func_151D66F0(210, 2);
             func_151254F4(owner->camera318, source->index13F);
-            owner->camera318->field674 = 0.0f;
+            owner->camera318->targetFocusFollowFraction = 0.0f;
         }
         break;
     case 1: {
@@ -111,7 +111,7 @@ void func_151041E4(Game131620Effect *arg0) {
             D_800BEA0C = 0;
             func_1000E2F4(0);
             func_151254F4(laterOwner->camera318, laterOwner->index13F);
-            laterOwner->camera318->field674 = 0.0f;
+            laterOwner->camera318->targetFocusFollowFraction = 0.0f;
             arg0->field_1A = 3;
         }
         break;

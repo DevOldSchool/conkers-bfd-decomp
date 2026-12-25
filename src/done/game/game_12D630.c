@@ -20,7 +20,7 @@ void func_15100180(struct127 *arg0) {
 }
 typedef struct Game12D630Actor {
     u8 pad0[0x3B];
-    u8 field3B;
+    u8 uniqueId;
 } Game12D630Actor;
 
 typedef struct {
@@ -32,12 +32,12 @@ typedef struct {
 
 void *func_10022EC0(void *, const void *, u32);
 
-void func_151001B4(Game12D630Actor *arg0) {
+void func_151001B4(Game12D630Actor *actor) {
     Game12D630EffectPacket packet;
     u8 *effect;
 
-    packet.actor = arg0;
-    packet.field4 = arg0->field3B;
+    packet.actor = actor;
+    packet.field4 = actor->uniqueId;
     packet.field6 = 0;
     effect = func_15149130(0x12C, -1, 0x4E, -1, 0, 0x3B, 8, 0xFF, 1);
     if (effect != 0) {
@@ -69,16 +69,16 @@ typedef struct Game12D630Payload {
 } Game12D630Payload;
 
 void func_151002BC(TimedEffect *arg0) {
-    struct127 *temp_v1;
+    struct127 *actor;
     Game12D630Payload *temp_v0;
 
     temp_v0 = (Game12D630Payload *)(arg0 + 1);
-    temp_v1 = temp_v0->actor;
-    if ((temp_v1->interaction_state == 0) || ((temp_v1->id == 0xFF)) || (temp_v1->unique_id != temp_v0->actorKey)) {
+    actor = temp_v0->actor;
+    if ((actor->interaction_state == 0) || ((actor->id == 0xFF)) || (actor->unique_id != temp_v0->actorKey)) {
         arg0->timer = -1;
         return;
     }
-    if ((s32)temp_v1->camera != 0) {
+    if ((s32)actor->camera != 0) {
         temp_v0->timer = (s16) (temp_v0->timer - D_800BE9E4);
     }
 }

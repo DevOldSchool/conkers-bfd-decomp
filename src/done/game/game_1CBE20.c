@@ -36,18 +36,18 @@ typedef struct Game1CBE20Effect {
     u8 field_28;
 } Game1CBE20Effect;
 
-void *func_1519E970(s16 arg0, s32 arg1, u8 arg2, s32 arg3, s32 arg4, u8 arg5, s32 arg6) {
+void *func_1519E970(s16 timer, s32 owner, u8 arg2, s32 arg3, s32 arg4, u8 arg5, s32 group) {
     Game1CBE20Effect *temp_v0;
 
-    temp_v0 = func_15167A68(0x26, arg6, 0x2C, 1, arg5, 1);
+    temp_v0 = func_15167A68(0x26, group, 0x2C, 1, arg5, 1);
     if (temp_v0 == 0) {
         return 0;
     }
     temp_v0->unk_18 = arg3;
     temp_v0->unk_1C = arg4;
-    temp_v0->timer = arg0;
+    temp_v0->timer = timer;
     temp_v0->field_28 = arg2;
-    temp_v0->owner = (Game1CBE20Owner *)arg1;
+    temp_v0->owner = (Game1CBE20Owner *)owner;
     temp_v0->flags = 1;
     temp_v0->unk_14 = 0;
     return temp_v0;
@@ -94,7 +94,7 @@ typedef struct Game1CBE20ParticleConfig {
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_1519EA78(Vec3i *arg0, u16 arg1, f32 arg2, u8 arg3,
-                   s32 arg4) {
+                   s32 group) {
     Game1CBE20ParticleConfig config;
     s32 local_arg1;
     f32 local_arg2;
@@ -118,12 +118,12 @@ void func_1519EA78(Vec3i *arg0, u16 arg1, f32 arg2, u8 arg3,
     config.spinRange = 26.182001f;
     local_arg1 = arg1;
     func_15152190(&config, &local_arg1, &local_arg2, 1, 0.0f, 0, arg3,
-                  arg4);
+                  group);
 }
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 
-void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 arg4) {
+void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 group) {
     struct {
         f32 *owner;
         f32 values[13];
@@ -187,7 +187,7 @@ void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 arg4) {
     packet.field76 = 1;
     packet.field78 = 0xFF;
     packet.field7C = 0;
-    result = func_1513264C(&packet.values[0], 3, 0xFF, 0, 4, arg3, arg4);
+    result = func_1513264C(&packet.values[0], 3, 0xFF, 0, 4, arg3, group);
     if (result != 0) {
         func_10022EC0(result + 1, &packet.owner, 4);
     }
@@ -235,16 +235,16 @@ typedef struct Game1CBE20SpawnPacket {
 void *func_10022EC0(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void func_1519ED84(f32 *arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4) {
+void func_1519ED84(f32 *arg0, s32 texture, s16 timer, u8 arg3, s32 group) {
     Game1CBE20SpawnPacket packet;
     f32 *owner;
     BeamEffect *result;
 
     owner = arg0;
-    packet.texture = arg1;
+    packet.texture = texture;
     packet.callbackSet = 0;
     packet.modes = 0x3B03;
-    packet.timer = arg2;
+    packet.timer = timer;
     packet.frame = 0;
     packet.frameSpeed = 0;
     packet.colour[0] = 0xFF;
@@ -273,7 +273,7 @@ void func_1519ED84(f32 *arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4) {
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
     result = func_1513D2F0((s32)&packet, (s32)&D_800A4AA0, 0x27, 0, 0,
-                          0x17, 0, 3, 0xFF, 4, arg3, arg4);
+                          0x17, 0, 3, 0xFF, 4, arg3, group);
     if (result != 0) {
         func_10022EC0((u8 *)(result + 1), &owner, 4);
     }

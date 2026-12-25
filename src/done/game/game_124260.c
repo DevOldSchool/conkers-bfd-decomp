@@ -86,7 +86,7 @@ typedef struct Game124260Child {
 
 typedef struct Game124260Root {
     u8 unk_0;
-    u8 unk_1;
+    u8 group;
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D;
@@ -95,13 +95,13 @@ typedef struct Game124260Root {
     Game124260Spawn state;
 } Game124260Root;
 
-void *func_150F6DE4(Game124260Owner *arg0) {
+void *func_150F6DE4(Game124260Owner *owner) {
     Game124260Spawn spawn;
     Game124260Root *result;
     u8 i;
 
-    spawn.owner = arg0;
-    spawn.channel = arg0->channel;
+    spawn.owner = owner;
+    spawn.channel = owner->channel;
     for (i = 0; i < 2; i++) {
         spawn.children[i] = 0;
     }
@@ -152,12 +152,12 @@ void *func_150F6DE4(Game124260Owner *arg0) {
             descriptor.gravity = 0.0f;
             descriptor.field24 = 1.0f;
             descriptor.maxSize = 20.0f;
-            target->children[0] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->unk_1);
+            target->children[0] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->group);
             descriptor.secondary[0] = 255;
             descriptor.secondary[1] = 0;
             descriptor.secondary[2] = 0;
             descriptor.secondary[3] = 255;
-            target->children[1] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->unk_1);
+            target->children[1] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->group);
         }
     }
     return result;

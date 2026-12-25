@@ -25,8 +25,8 @@ void func_1500ABA0(s32);
 void func_15012FE0(void);
 void func_15178EB0(void);
 
-void func_1500E470(s32 arg0) {
-    u8 temp_v0;
+void func_1500E470(s32 level) {
+    u8 initializer;
 
     D_800DD190 = -1;
     func_100226F0(D_800DD198, sizeof(D_800DD198));
@@ -46,25 +46,25 @@ void func_1500E470(s32 arg0) {
     }
     func_15012370();
     osViSetSpecialFeatures(0x40);
-    func_151732E0(arg0);
-    func_15004FE0(arg0);
+    func_151732E0(level);
+    func_15004FE0(level);
     func_150127B0();
     func_1519582C();
     func_15008BE0();
     func_15008B90();
     func_1500E5C0();
-    temp_v0 = D_800B0DF0->initializer;
-    if (temp_v0 != 0) {
-        D_80082D90[temp_v0]();
+    initializer = D_800B0DF0->initializer;
+    if (initializer != 0) {
+        D_80082D90[initializer]();
     }
-    func_1500ABA0(arg0);
+    func_1500ABA0(level);
     func_1500BEC0();
     func_1500AC14();
-    func_151872B0(arg0);
+    func_151872B0(level);
     func_15178EB0();
     func_15012FE0();
-    temp_v0 = (D_800D2E4C[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7))) == 0;
-    func_151645C4(temp_v0);
+    initializer = (D_800D2E4C[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7))) == 0;
+    func_151645C4(initializer);
 }
 
 /*

@@ -32,14 +32,14 @@ void func_100226F0(void *, s32);
  * arg7 and arg8 retain their unresolved forwarding roles.
  */
 void *func_15149130(s16 initialTimer, s8 expiryCallbackIndex, s8 tickCallbackIndex, s8 drawCallbackIndex,
-                     u8 flags, u8 callbackSetIndex, s32 extraBytes, u8 arg7, s32 arg8) {
+                     u8 flags, u8 callbackSetIndex, s32 extraBytes, u8 arg7, s32 group) {
     Game1765E0EffectHeader *object;
     u8 objectKind;
     s32 size;
 
     size = extraBytes + 0x28;
     objectKind = (flags & 2) ? 0x5F : 0x23;
-    object = func_15167A68(objectKind, arg8, size, 1, arg7, 1);
+    object = func_15167A68(objectKind, group, size, 1, arg7, 1);
     if (object == 0) {
         return 0;
     }
@@ -59,8 +59,8 @@ void *func_15149130(s16 initialTimer, s8 expiryCallbackIndex, s8 tickCallbackInd
  * callers keep. arg6 and arg7 remain unresolved forwarding arguments.
  */
 void *func_151491F4(s16 initialTimer, s8 expiryCallbackIndex, s8 tickCallbackIndex, u8 flags, u8 callbackSetIndex,
-                    s32 extraBytes, u8 arg6, s32 arg7) {
-    return func_15149130(initialTimer, expiryCallbackIndex, tickCallbackIndex, -1, flags, callbackSetIndex, extraBytes, arg6, arg7);
+                    s32 extraBytes, u8 arg6, s32 group) {
+    return func_15149130(initialTimer, expiryCallbackIndex, tickCallbackIndex, -1, flags, callbackSetIndex, extraBytes, arg6, group);
 }
 typedef struct Game1765E0Effect {
     u8 pad_0[0xD];
@@ -160,11 +160,11 @@ typedef struct Game1765E0DispatchState {
 
 
 s32 func_15149490(s32 arg0, Game1765E0DispatchState *arg1, s16 arg2) {
-    s8 temp_v0;
+    s8 drawCallbackIndex;
 
-    temp_v0 = arg1->drawCallbackIndex;
-    if (temp_v0 != -1) {
-        arg0 = D_8008A670[temp_v0](arg0, arg1, arg2);
+    drawCallbackIndex = arg1->drawCallbackIndex;
+    if (drawCallbackIndex != -1) {
+        arg0 = D_8008A670[drawCallbackIndex](arg0, arg1, arg2);
     }
     return arg0;
 }

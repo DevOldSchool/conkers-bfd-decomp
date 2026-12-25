@@ -109,7 +109,7 @@ typedef struct Game10A350State {
 
 typedef struct Game10A350Actor {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
     u8 padD[3];
@@ -208,7 +208,7 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
                             packet.acceleration = (s16)(func_150ADA68() * state->accelRange + state->accelBase);
                             packet.fade = (func_150ADA20() % (u32)(state->fadeRange + 1)) + state->fadeBase;
                             packet.width = packet.height = (s32)(func_150ADA68() * state->sizeRange + state->sizeBase);
-                            if (func_15167D84(&packet, 0, 0, -1, arg0->fieldC, arg0->field1) == NULL) {
+                            if (func_15167D84(&packet, 0, 0, -1, arg0->fieldC, arg0->group) == NULL) {
                                 ok = 0;
                             }
                             state->spawnCount -= 1.0f;
@@ -288,7 +288,7 @@ Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 // RULE-EXCEPTION: redundant test, the reference tests the axis at every site (beqz t8 at 0x150DDBA4) and stores the same value on both paths; as one macro line, a multi-line if/else scores 60 (0x150DDB44 or a1,a2 moves after sll v0,a2,6) and a plain store scores 21857
 #define RIBBON_SET_TC(v, i, x) if (i) (v)->tc[i] = (x); else (v)->tc[i] = (x)
 
-Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *arg1, s16 arg2) {
+Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *gdl, s16 arg2) {
     Vtx_t *vtx;
     Game10A350Record *points;
     Vec3f next;
@@ -322,11 +322,11 @@ Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *arg1, s16 arg2) {
                 axis[0] = 0;
                 axis[1] = 1;
             }
-            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)(D_80090B60 + state->textureIndex), 0, 0, 0, 0, state->textureIndex, 0, 0, &flag, 3);
-            arg1 = func_15142C10(arg1, state->ribbonColor, state->ribbonColor, state->ribbonColor, 0xFF, &flag);
-            arg1 = func_1513F4E4(arg1, combine, &flag);
-            arg1 = func_15142B7C(arg1, 1, 0x160600);
-            arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &flag);
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)(D_80090B60 + state->textureIndex), 0, 0, 0, 0, state->textureIndex, 0, 0, &flag, 3);
+            gdl = func_15142C10(gdl, state->ribbonColor, state->ribbonColor, state->ribbonColor, 0xFF, &flag);
+            gdl = func_1513F4E4(gdl, combine, &flag);
+            gdl = func_15142B7C(gdl, 1, 0x160600);
+            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &flag);
             if (arg0->flags & 2) {
                 index = arg0->tail - 1;
                 if (index < 0) {
@@ -396,9 +396,9 @@ Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *arg1, s16 arg2) {
                 vtx->cn[3] = points[index].alpha;
                 vtx->flag = 0;
                 vtx++;
-                gSPVertex(arg1++, vtx - 4, 4, 0);
-                gSP1Triangle(arg1++, 0, 1, 2, 0);
-                gSP1Triangle(arg1++, 1, 3, 2, 0);
+                gSPVertex(gdl++, vtx - 4, 4, 0);
+                gSP1Triangle(gdl++, 0, 1, 2, 0);
+                gSP1Triangle(gdl++, 1, 3, 2, 0);
                 if (curTexture < nextTexture) {
                     func_10022EC0(vtx, vtx - 2, 0x20);
                     vtx[-2].tc[axis[0]] -= 0x4000;
@@ -419,5 +419,5 @@ Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *arg1, s16 arg2) {
             } while (previous != arg0->head);
         }
     }
-    return arg1;
+    return gdl;
 }

@@ -59,7 +59,7 @@ void *func_10022EC0(void *, const void *, u32);
 
 typedef struct GameEDE60Emitter {
     u8 pad0;
-    u8 field01;
+    u8 group;
     u8 pad2[0xA];
     u8 field0C;
     u8 padD[3];
@@ -83,7 +83,7 @@ typedef struct GameEDE60Emitter {
     s16 last_index;
 } GameEDE60Emitter;         // size 0x48, the entries follow
 
-void *func_150C0AC0(AttachedEffectPacket *arg0, u8 arg1, s32 arg2) {
+void *func_150C0AC0(AttachedEffectPacket *arg0, u8 arg1, s32 group) {
     GameEDE60Emitter *allocated;
     s32 size;
     s16 index;
@@ -97,7 +97,7 @@ void *func_150C0AC0(AttachedEffectPacket *arg0, u8 arg1, s32 arg2) {
             return 0;
         }
     }
-    allocated = func_15167A68(0x25, arg2, size, 1, arg1, 1);
+    allocated = func_15167A68(0x25, group, size, 1, arg1, 1);
     if (allocated == 0) {
         return 0;
     }
@@ -227,7 +227,7 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
                     packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | flip;
                     packet.timer = packet.field22 = func_150ADA20() % 22U + 0x46;
                     packet.field24 = 1.035227f;
-                    arg0->entries[index].resource = func_15130280(&packet, 1, NULL, 4, arg0->field0C, arg0->field01);
+                    arg0->entries[index].resource = func_15130280(&packet, 1, NULL, 4, arg0->field0C, arg0->group);
                     if (arg0->entries[index].resource != NULL) {
                         func_10022EC0((SpriteEffect *)arg0->entries[index].resource + 1, &owner, 4);
                         arg0->last_index = arg0->entries[index].next_index;

@@ -152,15 +152,15 @@ void func_15108B80(MeshEffect *arg0) {
 }
 
 void func_15108BC0(MeshEffect *arg0) {
-    s32 temp_v1;
+    s32 track;
     Game135D00Parameters *temp_v0;
 
     temp_v0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    temp_v1 = temp_v0->track;
-    if (temp_v1 == 0x3E7) {
+    track = temp_v0->track;
+    if (track == 0x3E7) {
         temp_v0->height = 226.0f;
     } else if (D_800C35EA[0] == 1) {
-        GameTrackState *entry = &D_800C3958[0][temp_v1];
+        GameTrackState *entry = &D_800C3958[0][track];
 
         temp_v0->height = entry->y;
     } else {
@@ -287,13 +287,13 @@ Game135D00DispatchDescriptor D_80088C50 = { 0x38, 0x54 };
 Game135D00DispatchDescriptor D_80088C58 = { 0x38, 0x54 };
 void func_15169260(Game135D00DispatchDescriptor *, s32, Game135D00DispatchMessage *, u8);
 
-void func_15108FFC(s32 arg0, s32 arg1, u8 arg2) {
+void func_15108FFC(s32 track, s32 time, u8 arg2) {
     Game135D00DispatchMessage message;
     Game135D00DispatchDescriptor descriptor;
 
     descriptor = D_80088C50;
-    message.track = arg0;
-    message.time = arg1;
+    message.track = track;
+    message.time = time;
     message.unk_08 = arg2;
     func_15169260(&descriptor, 2, &message, 0x1D);
 }

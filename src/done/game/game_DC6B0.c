@@ -313,8 +313,8 @@ s32 func_150AFBF4(ScreenEffect *arg0) {
 }
 void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
-void func_150AFC68(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
-    func_1516D99C(1, 0, 0, 0xD, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0, 1, 0, 0, 0, 0, 0xAA, 0xAA, 0xAA, 0xAA, arg2, arg3, 0, arg0, 0xF0, 0x50, 0x50, 1, 4, 0, 1, 0, 0, 0, arg1, 0, (u8) (s32) arg4, arg5);
+void func_150AFC68(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
+    func_1516D99C(1, 0, 0, 0xD, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0, 1, 0, 0, 0, 0, 0xAA, 0xAA, 0xAA, 0xAA, arg2, arg3, 0, arg0, 0xF0, 0x50, 0x50, 1, 4, 0, 1, 0, 0, 0, arg1, 0, (u8) (s32) arg4, group);
 }
 
 void func_150AFDB0(void) {
@@ -335,7 +335,7 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8, s32, u8, u8, f32, f32, f32, f32, f32, f32);
 void func_150E2DB4(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
 
-void func_150AFE64(s32 arg0) {
+void func_150AFE64(s32 owner) {
     f32 near_x;
     f32 near_y;
     f32 near_z;
@@ -349,7 +349,7 @@ void func_150AFE64(s32 arg0) {
 
     matrices = D_800D154C->jointMatrices;
     if (matrices != NULL) {
-        if (arg0 == 0) {
+        if (owner == 0) {
             index = 3;
         } else {
             index = 2;
@@ -367,8 +367,8 @@ void func_150AFE64(s32 arg0) {
                      40.0f, 0.0f, 2.0f, 120.0f, 60, 35,
                      0, 0, 0, 0, 0, 0, 0, 0, 0,
                      0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-        arg0 = (s32)D_800D154C;
-        func_150E2DB4(arg0, ((struct127 *)arg0)->unique_id,
+        owner = (s32)D_800D154C;
+        func_150E2DB4(owner, ((struct127 *)owner)->unique_id,
                      (s16)index, -1, 0.0f, 0.0f, -39.0f,
                      0.0f, 0.0f, -150.0f, 3, 255, 4, 0);
     }
@@ -418,7 +418,7 @@ void func_15145974(Vec3f *, f32 *, f32 *);
 void *func_151B7328(void *, u8, u32, u8, s32);
 s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 
-void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
+void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
     GameDC6B0Packet packet;
     Vec3f delta;
     f32 length;
@@ -463,12 +463,12 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
         packet.fadeRate = 0xFF;
         packet.soundHandle = 0;
         packet.gravity = 0.0f;
-        created = func_1513264C(&packet, 3, 0xFF, 0, 4, arg2, arg3);
+        created = func_1513264C(&packet, 3, 0xFF, 0, 4, arg2, group);
         if (created != 0) {
             slot = (void **)(created + 1);
             func_10022EC0(slot, &link.zero, 4);
             link.object = created;
-            *slot = func_151B7328(&link, 1, 8, arg2, arg3);
+            *slot = func_151B7328(&link, 1, 8, arg2, group);
         }
     }
 }
@@ -523,7 +523,7 @@ typedef struct GameDC6B0Emission {
 void func_15153634(GameDC6B0Burst *, u8, u8, s32);
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void func_150B0348(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_150B0348(struct127 *arg0, s32 arg1, s32 group) {
     Vec3f position;
     GameDC6B0Burst burst;
     GameDC6B0Emission emission;
@@ -577,7 +577,7 @@ void func_150B0348(struct127 *arg0, s32 arg1, s32 arg2) {
     burst.field54 = 0.008f;
     burst.field58 = 0.266f;
     burst.field68 = 0.938608f;
-    func_15153634(&burst, 255, *((u8 *) &arg1 + 3), arg2);
+    func_15153634(&burst, 255, *((u8 *) &arg1 + 3), group);
     emission.countBase = 36;
     emission.countRange = 10;
     emission.position = position;
@@ -594,16 +594,16 @@ void func_150B0348(struct127 *arg0, s32 arg1, s32 arg2) {
     emission.sizeBase = 0.30200002f;
     emission.sizeRange = 0.31800002f;
     emission.spinRange = 9.687f;
-    func_15152190(&emission, D_8009F790, D_8009F7A4, 5, 65.0f, 0, *((u8 *) &arg1 + 3), arg2);
+    func_15152190(&emission, D_8009F790, D_8009F7A4, 5, 65.0f, 0, *((u8 *) &arg1 + 3), group);
 }
 
 /* Call context: func_151149AC: unique active project prototype */
 
-s32 func_150B060C(u8 arg0, void *arg1) {
+s32 func_150B060C(u8 objectId, void *arg1) {
     PlacedObject *temp_v0;
     PlacedObject *temp_v1;
 
-    temp_v0 = func_151149AC(arg0);
+    temp_v0 = func_151149AC(objectId);
     ((Game16DC80Reach *)arg1)->object = temp_v0;
     if (temp_v0 == 0) {
         return 0;

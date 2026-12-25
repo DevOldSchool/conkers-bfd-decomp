@@ -22,7 +22,7 @@ const f32 D_800AA40C[3] = { 0.0f, -5.0f, -7.0f };
 void *func_10022EC0(void *, const void *, u32);
 s32 func_15083E90(u8);
 
-s32 func_151B5240(s16 arg0, u8 arg1, s32 arg2) {
+s32 func_151B5240(s16 initialTimer, u8 arg1, s32 group) {
     s32 temp_v0;
     f32 temp_fv0;
     u8 packet[0x5A8];
@@ -37,7 +37,7 @@ s32 func_151B5240(s16 arg0, u8 arg1, s32 arg2) {
     *(f32 *)(packet + 0x594) = 0.0f;
     *(f32 *)(packet + 0x5A0) = 0.9f;
     *(f32 *)(packet + 0x59C) = 1.0f / temp_fv0;
-    temp_v0 = func_15149130(arg0, -1, -1, 1, 1, 0x15, 0x5A8, arg1, arg2);
+    temp_v0 = func_15149130(initialTimer, -1, -1, 1, 1, 0x15, 0x5A8, arg1, group);
     if (temp_v0 != 0) {
         func_10022EC0((void *)(temp_v0 + 0x28), packet, 0x5A8);
     }

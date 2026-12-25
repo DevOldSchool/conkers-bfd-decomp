@@ -110,7 +110,7 @@ typedef struct Game1E6260Linked {
     Game1E6260Link link;
 } Game1E6260Linked;
 
-void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
     Game1E6260Owner *result;
     s32 flags;
     Game1E6260Particle particle;
@@ -169,7 +169,7 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 arg3) {
     particle.actorKey = 0;
     particle.fadeTime = 1;
     particle.fadeRate = 0xFF;
-    result = func_15132A4C(&particle, 3, 0xFF, 0x24, arg2, arg3);
+    result = func_15132A4C(&particle, 3, 0xFF, 0x24, arg2, group);
     if (result != 0) {
         func_10022EC0(&result->osc, &osc, sizeof(osc));
         // RULE-EXCEPTION: block, link is scoped after the osc copy so sw $zero,268($sp) stays after sw $v1,264($sp) (0x151B8FA8); declared in the if body scores 18 (both blocks removed 138)
@@ -184,7 +184,7 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 arg3) {
             desc.updateCallback = 7;
             desc.timer = 0x12C;
             desc.callbackSet = 0x12;
-            object = (Game1E6260Linked *)func_1516037C(&desc, arg0, 0xC, arg2, arg3);
+            object = (Game1E6260Linked *)func_1516037C(&desc, arg0, 0xC, arg2, group);
             if (object != 0) {
                 func_10022EC0(&object->link, &link, sizeof(link));
                 // RULE-EXCEPTION: block, light/beam/target scoped after the link copy (0x151B9010 lw $t4,68($sp)); declared in the if body scores 120
@@ -248,7 +248,7 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 arg3) {
                     beam.color3 = 6;
                     beam.visibility = particle.visibility;
                     beam.viewMask = 0xFF;
-                    target->handle = func_151407D0(&light, 0x60, &beam, 0, 0, 0, 0, -1, arg2, arg3);
+                    target->handle = func_151407D0(&light, 0x60, &beam, 0, 0, 0, 0, -1, arg2, group);
                 }
             }
         }

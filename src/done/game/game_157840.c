@@ -32,22 +32,22 @@ f32 fabsf(f32);
 
 typedef struct Game1512A390Target {
     u8 pad00[0x18];
-    f32 unk_18;
+    f32 yPosition;
     u8 pad1C[0xC];
     f32 height;
     u8 pad2C[0x55];
     u8 unk_81;
     u8 pad82[0x2B];
-    u8 unk_AD;
+    u8 inWater;
     u8 padAE[0x54];
     u8 unk_102;
     u8 pad103[0x15];
-    f32 unk_118;
+    f32 waterY;
     u8 pad11C[0x1B];
     u8 unk_137;
     u8 pad138[0x44];
-    f32 unk_17C;
-    f32 unk_180;
+    f32 ceilingY;
+    f32 groundY;
 } Game1512A390Target;
 
 typedef struct Game1512A390Owner {
@@ -59,59 +59,59 @@ typedef struct Game1512A390Owner {
 
 typedef struct Game1512A390Camera {
     u8 pad000[0x2C];
-    s32 unk_2C;
+    s32 movementMode;
     u8 pad030[0x54];
     s32 unk_84;
     u8 pad088[0x1B4];
-    u8 unk_23C;
+    u8 snapUpdates;
     u8 pad23D[0x6B];
-    f32 unk_2A8;
+    f32 focusY;
     u8 pad2AC[8];
-    f32 unk_2B4;
+    f32 previousActorPositionY;
     u8 pad2B8[0x40];
-    f32 unk_2F8;
-    f32 unk_2FC;
-    f32 unk_300;
+    f32 positionX;
+    f32 positionY;
+    f32 positionZ;
     u8 pad304[4];
-    f32 unk_308;
+    f32 previousPositionY;
     u8 pad30C[0x3C];
-    f32 unk_348;
-    f32 unk_34C;
+    f32 targetHeight;
+    f32 defaultHeight;
     u8 pad350[4];
-    f32 unk_354;
+    f32 baseY;
     u8 pad358[4];
     f32 unk_35C;
-    f32 unk_360;
-    f32 unk_364;
+    f32 waterY;
+    f32 waterYOverride;
     u8 pad368[0x68];
-    Game1512A390Target *unk_3D0;
+    Game1512A390Target *actor;
     Game1512A390Owner *unk_3D4;
     u8 pad3D8[0x218];
     s32 unk_5F0;
     u8 pad5F4[0x4C];
-    s32 unk_640;
-    s32 unk_644;
-    s32 unk_648;
+    s32 attributes;
+    s32 floorTriangle;
+    s32 floorVertices;
     u8 pad64C[0x28];
-    f32 unk_674;
+    f32 targetFocusFollowFraction;
     u8 pad678[0x50];
-    s32 unk_6C8;
+    s32 zoneCommandApplied;
     u8 pad6CC[0x64];
-    s16 unk_730;
+    s16 zoneCameraHeight;
     u8 pad732[0x82];
-    f32 unk_7B4;
+    f32 timeStep;
     u8 pad7B8[0x3C];
-    u16 unk_7F4;
+    u16 blend;
     u8 pad7F6[0x52];
     u8 unk_848;
     u8 pad849[0x7B];
-    f32 unk_8C4;
-    f32 unk_8C8;
-    f32 unk_8CC;
-    s32 unk_8D0;
+    f32 targetBaseYOffset;
+    f32 baseYOffsetVelocity;
+    f32 baseYOffset;
+    s32 ropeDirection;
     u8 pad8D4[0x54];
-    f32 unk_928;
-    u8 unk_92C;
+    f32 railMagnitudeY;
+    u8 pathActive;
 } Game1512A390Camera;
 
 void func_1512A390(Game1512A390Camera *arg0) {
@@ -123,148 +123,148 @@ void func_1512A390(Game1512A390Camera *arg0) {
     f32 ownerYaw;
     f32 height;
 
-    targetHeight = arg0->unk_3D0->height;
+    targetHeight = arg0->actor->height;
     if (arg0->unk_3D4 != NULL) {
         hasOwner = arg0->unk_3D4->unk_4E;
         ownerYaw = arg0->unk_3D4->unk_114;
     } else {
         hasOwner = 0;
-        func_1507C3E0(arg0->unk_3D0, &rotX, &rotY, &rotZ);
+        func_1507C3E0(arg0->actor, &rotX, &rotY, &rotZ);
         ownerYaw = rotX;
     }
     if (!arg0->unk_84 & 0x40) {
-        arg0->unk_35C = arg0->unk_354 = arg0->unk_3D0->unk_180;
+        arg0->unk_35C = arg0->baseY = arg0->actor->groundY;
         return;
     }
-    if (arg0->unk_23C != 0 || (arg0->unk_84 & 0x400000) || (arg0->unk_5F0 & 0x40) ||
-        func_150A3FC4(arg0->unk_2F8, arg0->unk_300, arg0->unk_644, &arg0->unk_648, &arg0->unk_35C) == 0) {
-        func_1510E8BC((s32)&arg0->unk_644, (s32)&arg0->unk_648, &arg0->unk_35C, (s32)&arg0->unk_360, (s32)&arg0->unk_640, 0,
-                      arg0->unk_2F8, arg0->unk_35C, arg0->unk_300, arg0->unk_308,
-                      0, 0, -10000.0f, arg0->unk_2FC, 1);
+    if (arg0->snapUpdates != 0 || (arg0->unk_84 & 0x400000) || (arg0->unk_5F0 & 0x40) ||
+        func_150A3FC4(arg0->positionX, arg0->positionZ, arg0->floorTriangle, &arg0->floorVertices, &arg0->unk_35C) == 0) {
+        func_1510E8BC((s32)&arg0->floorTriangle, (s32)&arg0->floorVertices, &arg0->unk_35C, (s32)&arg0->waterY, (s32)&arg0->attributes, 0,
+                      arg0->positionX, arg0->unk_35C, arg0->positionZ, arg0->previousPositionY,
+                      0, 0, -10000.0f, arg0->positionY, 1);
     }
     if (D_800BE9F0 == LEVEL_W2_TANKTUNNEL) {
-        arg0->unk_360 = arg0->unk_364 = -10000.0f;
+        arg0->waterY = arg0->waterYOverride = -10000.0f;
     }
-    if (arg0->unk_364 != -10000.0f) {
-        arg0->unk_360 = arg0->unk_364;
+    if (arg0->waterYOverride != -10000.0f) {
+        arg0->waterY = arg0->waterYOverride;
     }
     func_151236D0((u8 *)arg0);
     if (!(arg0->unk_84 & 0x10)) {
-        if (arg0->unk_3D0->unk_102 == 0 && D_800C3671 == 0 && arg0->unk_92C == 0 &&
-            arg0->unk_3D0->unk_17C < arg0->unk_35C) {
-            func_15128774((struct108 *)arg0, (struct127 *)arg0->unk_3D0);
+        if (arg0->actor->unk_102 == 0 && D_800C3671 == 0 && arg0->pathActive == 0 &&
+            arg0->actor->ceilingY < arg0->unk_35C) {
+            func_15128774((struct108 *)arg0, (struct127 *)arg0->actor);
         }
     }
     if (arg0->unk_35C == -10000.0f) {
         if (D_800BE616 != 0) {
-            arg0->unk_35C = arg0->unk_3D0->unk_180;
+            arg0->unk_35C = arg0->actor->groundY;
         } else {
             arg0->unk_35C = 10000.0f;
             arg0->unk_84 |= 0x800000;
-            func_1510E8BC((s32)&arg0->unk_644, (s32)&arg0->unk_648, &arg0->unk_35C, (s32)&arg0->unk_360, (s32)&arg0->unk_640, 0,
-                          arg0->unk_2F8, arg0->unk_2FC, arg0->unk_300, arg0->unk_308,
-                          0, 0, -10000.0f, arg0->unk_2FC, 1);
+            func_1510E8BC((s32)&arg0->floorTriangle, (s32)&arg0->floorVertices, &arg0->unk_35C, (s32)&arg0->waterY, (s32)&arg0->attributes, 0,
+                          arg0->positionX, arg0->positionY, arg0->positionZ, arg0->previousPositionY,
+                          0, 0, -10000.0f, arg0->positionY, 1);
         }
     } else {
         arg0->unk_84 &= ~0x800000;
     }
-    if (arg0->unk_364 != -10000.0f) {
-        arg0->unk_360 = arg0->unk_364;
+    if (arg0->waterYOverride != -10000.0f) {
+        arg0->waterY = arg0->waterYOverride;
     }
     // RULE-EXCEPTION: empty test (ruling of 2026-12-25), its wording is a guess; 2800 without it, volatile 1075
     // rom-leftover: 0x1512A3B8 swc1 $ft0,0x7C($sp) stores the target height, which nothing reads
     if (targetHeight == 0.0f) {
     }
-    if (arg0->unk_3D0->unk_137 != 0) {
-        arg0->unk_35C = arg0->unk_354 = arg0->unk_3D0->unk_18;
+    if (arg0->actor->unk_137 != 0) {
+        arg0->unk_35C = arg0->baseY = arg0->actor->yPosition;
     }
-    if (D_800C3671 != 0 || arg0->unk_7F4 != 0) {
-        arg0->unk_35C = arg0->unk_354 = arg0->unk_3D0->unk_180;
+    if (D_800C3671 != 0 || arg0->blend != 0) {
+        arg0->unk_35C = arg0->baseY = arg0->actor->groundY;
         return;
     }
-    if (((arg0->unk_2C & 0x100) || arg0->unk_2C != 0x80) &&
-        arg0->unk_35C < (height = arg0->unk_360) && height < arg0->unk_2FC) {
-        arg0->unk_354 = arg0->unk_35C = height;
+    if (((arg0->movementMode & 0x100) || arg0->movementMode != 0x80) &&
+        arg0->unk_35C < (height = arg0->waterY) && height < arg0->positionY) {
+        arg0->baseY = arg0->unk_35C = height;
     } else {
-        arg0->unk_354 = arg0->unk_35C;
+        arg0->baseY = arg0->unk_35C;
     }
-    if (arg0->unk_92C != 0) {
-        if ((arg0->unk_354 == -10000.0f &&
-             arg0->unk_354 < arg0->unk_3D0->unk_180) ||
-            arg0->unk_928 < fabsf(arg0->unk_354 - arg0->unk_3D0->unk_180)) {
-            arg0->unk_354 = arg0->unk_3D0->unk_180;
+    if (arg0->pathActive != 0) {
+        if ((arg0->baseY == -10000.0f &&
+             arg0->baseY < arg0->actor->groundY) ||
+            arg0->railMagnitudeY < fabsf(arg0->baseY - arg0->actor->groundY)) {
+            arg0->baseY = arg0->actor->groundY;
         }
     } else if (D_800C3671 == 0 && !(arg0->unk_84 & 0x20000000)) {
         if ((arg0->unk_84 & 0x10000000) &&
-            arg0->unk_354 < arg0->unk_3D0->unk_180) {
-            arg0->unk_35C = arg0->unk_354 = arg0->unk_3D0->unk_180;
+            arg0->baseY < arg0->actor->groundY) {
+            arg0->unk_35C = arg0->baseY = arg0->actor->groundY;
         }
-        if (arg0->unk_2C != 0x80 ||
-            ((arg0->unk_5F0 & 0x80) && arg0->unk_3D0->unk_81 != 0) ||
+        if (arg0->movementMode != 0x80 ||
+            ((arg0->unk_5F0 & 0x80) && arg0->actor->unk_81 != 0) ||
             (arg0->unk_84 & 0x800)) {
-            if (arg0->unk_354 < arg0->unk_2A8) {
-                arg0->unk_354 = arg0->unk_2A8;
+            if (arg0->baseY < arg0->focusY) {
+                arg0->baseY = arg0->focusY;
             }
         }
     }
-    if (!(arg0->unk_84 & 0x10000000) && arg0->unk_2C != 0x80) {
+    if (!(arg0->unk_84 & 0x10000000) && arg0->movementMode != 0x80) {
         if ((arg0->unk_5F0 & 1) && hasOwner != 0) {
-            arg0->unk_35C = arg0->unk_3D0->unk_118;
+            arg0->unk_35C = arg0->actor->waterY;
         }
-        if (arg0->unk_2C == 0x80) {
-            if (arg0->unk_2FC < arg0->unk_354 + 30.0f) {
-                arg0->unk_2FC = arg0->unk_354 + 30.0f;
+        if (arg0->movementMode == 0x80) {
+            if (arg0->positionY < arg0->baseY + 30.0f) {
+                arg0->positionY = arg0->baseY + 30.0f;
             }
             func_1512523C(arg0);
             return;
         }
-        if (arg0->unk_6C8 != 0 && arg0->unk_730 != 0) {
-            arg0->unk_348 = arg0->unk_730;
+        if (arg0->zoneCommandApplied != 0 && arg0->zoneCameraHeight != 0) {
+            arg0->targetHeight = arg0->zoneCameraHeight;
         } else {
-            arg0->unk_348 = arg0->unk_34C;
+            arg0->targetHeight = arg0->defaultHeight;
         }
     } else {
-        arg0->unk_354 = arg0->unk_35C;
+        arg0->baseY = arg0->unk_35C;
     }
-    arg0->unk_354 = arg0->unk_35C + (arg0->unk_354 - arg0->unk_35C);
+    arg0->baseY = arg0->unk_35C + (arg0->baseY - arg0->unk_35C);
     if (!(arg0->unk_84 & 0x4000) || func_15125490(arg0) == 0) {
-        if (arg0->unk_3D0->unk_AD == 1 && arg0->unk_2C != 0x80 &&
-            arg0->unk_360 != -10000.0f) {
-            arg0->unk_354 = arg0->unk_360 + 50.0f;
+        if (arg0->actor->inWater == 1 && arg0->movementMode != 0x80 &&
+            arg0->waterY != -10000.0f) {
+            arg0->baseY = arg0->waterY + 50.0f;
         }
     }
-    if ((arg0->unk_5F0 & 0x40) && arg0->unk_3D0->unk_137 == 0) {
+    if ((arg0->unk_5F0 & 0x40) && arg0->actor->unk_137 == 0) {
         f32 delta;
 
-        delta = arg0->unk_2A8 - arg0->unk_2B4;
+        delta = arg0->focusY - arg0->previousActorPositionY;
         if (delta < -5.0f) {
-            arg0->unk_8D0 = 2;
-            arg0->unk_8C4 += 10.0f;
+            arg0->ropeDirection = 2;
+            arg0->targetBaseYOffset += 10.0f;
         } else if (delta > 5.0f) {
-            arg0->unk_8D0 = 1;
-            arg0->unk_8C4 -= 10.0f;
+            arg0->ropeDirection = 1;
+            arg0->targetBaseYOffset -= 10.0f;
         } else {
-            arg0->unk_8D0 = 0;
-            arg0->unk_8C4 = 0.0f;
+            arg0->ropeDirection = 0;
+            arg0->targetBaseYOffset = 0.0f;
         }
-        arg0->unk_8C4 = CLAMP(arg0->unk_8C4, -300.0f, 300.0f);
-        func_150495B0(&arg0->unk_8CC, arg0->unk_8C4, &arg0->unk_8C8, 1.0f, 1.5f, arg0->unk_7B4);
-        arg0->unk_354 = (arg0->unk_2A8 + arg0->unk_8CC) + ownerYaw * 0.85f;
-        arg0->unk_354 = CAMERA_MAX(arg0->unk_354, arg0->unk_3D0->unk_180 + arg0->unk_348);
-        arg0->unk_354 = CAMERA_MAX(arg0->unk_354, arg0->unk_35C + 50.0f);
-        arg0->unk_354 = CAMERA_MAX(arg0->unk_354, arg0->unk_360 + 50.0f);
-        arg0->unk_674 = 0.0f;
+        arg0->targetBaseYOffset = CLAMP(arg0->targetBaseYOffset, -300.0f, 300.0f);
+        func_150495B0(&arg0->baseYOffset, arg0->targetBaseYOffset, &arg0->baseYOffsetVelocity, 1.0f, 1.5f, arg0->timeStep);
+        arg0->baseY = (arg0->focusY + arg0->baseYOffset) + ownerYaw * 0.85f;
+        arg0->baseY = CAMERA_MAX(arg0->baseY, arg0->actor->groundY + arg0->targetHeight);
+        arg0->baseY = CAMERA_MAX(arg0->baseY, arg0->unk_35C + 50.0f);
+        arg0->baseY = CAMERA_MAX(arg0->baseY, arg0->waterY + 50.0f);
+        arg0->targetFocusFollowFraction = 0.0f;
         arg0->unk_84 |= 0x10000000;
         arg0->unk_848 = 1;
     } else if (arg0->unk_848 != 0) {
-        arg0->unk_674 = 1.0f;
+        arg0->targetFocusFollowFraction = 1.0f;
         arg0->unk_84 &= ~0x10000000;
-        arg0->unk_8D0 = 0;
+        arg0->ropeDirection = 0;
         arg0->unk_848 = 0;
     }
-    if (arg0->unk_2C != 0x100 && arg0->unk_3D0->unk_137 == 0) {
-        if (arg0->unk_2FC < arg0->unk_35C + 40.0f) {
-            arg0->unk_2FC = arg0->unk_35C + 40.0f;
+    if (arg0->movementMode != 0x100 && arg0->actor->unk_137 == 0) {
+        if (arg0->positionY < arg0->unk_35C + 40.0f) {
+            arg0->positionY = arg0->unk_35C + 40.0f;
         }
     }
 }
@@ -343,54 +343,54 @@ typedef struct Game157840Controller {
 
 typedef struct Game157840Owner {
     u8 unk_000[0x2C];
-    s32 unk_02C;
+    s32 movementMode;
     u8 unk_030[0x54];
     s32 unk_084;
     u8 unk_088[0x12C];
-    s16 unk_1B4;
+    s16 distancePreset;
     u8 unk_1B6[0x86];
-    u8 unk_23C;
-    u8 unk_23D;
+    u8 snapUpdates;
+    u8 viewIndex;
     u8 unk_23E[2];
-    s32 unk_240;
+    s32 specialMoveFlags;
     u8 unk_244[0x28];
-    f32 unk_26C;
+    f32 slackenFactor;
     u8 unk_270[0x4C];
-    Vec3f unk_2BC;
+    Vec3f lookAt;
     u8 unk_2C8[0x30];
-    Vec3f unk_2F8;
+    Vec3f position;
     u8 unk_304[0x44];
-    f32 unk_348;
+    f32 targetHeight;
     u8 unk_34C[0x20];
-    u16 *unk_36C;
+    u16 *controller;
     u8 unk_370[4];
-    f32 unk_374;
+    f32 targetDistance;
     u8 unk_378[0x58];
-    Game157840ModeInfo *unk_3D0;
+    Game157840ModeInfo *actor;
     Game157840Controller *unk_3D4;
     u8 unk_3D8[0x14];
-    f32 unk_3EC;
-    s16 unk_3F0;
+    f32 swingAngle;
+    s16 closeUpTicks;
     u8 unk_3F2[2];
-    f32 unk_3F4;
-    f32 unk_3F8;
-    Vec3f unk_3FC;
+    f32 distanceBeforeCloseUp;
+    f32 heightBeforeCloseUp;
+    Vec3f swingVelocity;
     u8 unk_408[0x1F0];
-    s16 unk_5F8;
+    s16 sideHitsClear;
     u8 unk_5FA[4];
-    s16 unk_5FE;
-    u8 unk_600[0xC];
-    f32 unk_60C;
+    s16 blockedTicksLeft;
+    u8 distanceBlocked[0xC];
+    f32 depthScanRadius;
     f32 unk_610;
     u8 unk_614[0x84];
     s32 unk_698;
     u8 unk_69C[0x118];
-    f32 unk_7B4;
+    f32 timeStep;
     u8 unk_7B8[0x100];
-    u8 unk_8B8;
+    u8 depthRowValid;
     u8 unk_8B9;
-    s16 unk_8BA;
-    u16 *unk_8BC;
+    s16 depthRow;
+    u16 *rowDepths;
 } Game157840Owner;
 
 s32 func_1512B53C(struct108 *);
@@ -416,58 +416,58 @@ void func_1512AD54(Game157840Owner *arg0) {
     f32 height;
     Vec3f target;
 
-    height = arg0->unk_2BC.y;
+    height = arg0->lookAt.y;
     if (func_1512B53C((struct108 *)arg0) != 0) {
         return;
     }
     if (!(arg0->unk_084 & 0x10)) {
-        if (arg0->unk_3D0->unk_180 < arg0->unk_3D0->unk_17C) {
-            if (arg0->unk_3D0->unk_17C - 40.0f <= height) {
-                height = arg0->unk_3D0->unk_17C - 40.0f;
+        if (arg0->actor->unk_180 < arg0->actor->unk_17C) {
+            if (arg0->actor->unk_17C - 40.0f <= height) {
+                height = arg0->actor->unk_17C - 40.0f;
             }
         }
     }
-    func_1501A764(arg0->unk_23D, arg0->unk_2BC.x, height, arg0->unk_2BC.z, &D_800DC1F0, &D_800DC1F4, &D_800DC1F8);
+    func_1501A764(arg0->viewIndex, arg0->lookAt.x, height, arg0->lookAt.z, &D_800DC1F0, &D_800DC1F4, &D_800DC1F8);
     z = D_800DC1F8;
-    x = ((s32)D_800DC1F0 < (s32)D_800BE628[arg0->unk_23D].left) ? (s32)D_800BE628[arg0->unk_23D].left
-        : (((s32)D_800BE628[arg0->unk_23D].right < (s32)D_800DC1F0) ? (s32)D_800BE628[arg0->unk_23D].right : (s32)D_800DC1F0);
-    y = ((s32)D_800DC1F4 < (s32)D_800BE628[arg0->unk_23D].top) ? (s32)D_800BE628[arg0->unk_23D].top
-        : (((s32)D_800BE628[arg0->unk_23D].bottom < (s32)D_800DC1F4) ? (s32)D_800BE628[arg0->unk_23D].bottom : (s32)D_800DC1F4);
-    if (((f32)x < D_800BE628[arg0->unk_23D].left) || (D_800BE628[arg0->unk_23D].right <= (f32)x) || ((f32)y < D_800BE628[arg0->unk_23D].top) || (D_800BE628[arg0->unk_23D].bottom <= (f32)y)) {
-        arg0->unk_5F8 = 1;
-        arg0->unk_8B8 = 0;
+    x = ((s32)D_800DC1F0 < (s32)D_800BE628[arg0->viewIndex].left) ? (s32)D_800BE628[arg0->viewIndex].left
+        : (((s32)D_800BE628[arg0->viewIndex].right < (s32)D_800DC1F0) ? (s32)D_800BE628[arg0->viewIndex].right : (s32)D_800DC1F0);
+    y = ((s32)D_800DC1F4 < (s32)D_800BE628[arg0->viewIndex].top) ? (s32)D_800BE628[arg0->viewIndex].top
+        : (((s32)D_800BE628[arg0->viewIndex].bottom < (s32)D_800DC1F4) ? (s32)D_800BE628[arg0->viewIndex].bottom : (s32)D_800DC1F4);
+    if (((f32)x < D_800BE628[arg0->viewIndex].left) || (D_800BE628[arg0->viewIndex].right <= (f32)x) || ((f32)y < D_800BE628[arg0->viewIndex].top) || (D_800BE628[arg0->viewIndex].bottom <= (f32)y)) {
+        arg0->sideHitsClear = 1;
+        arg0->depthRowValid = 0;
         return;
     }
-    arg0->unk_8B8 = 1;
-    arg0->unk_8BA = y;
+    arg0->depthRowValid = 1;
+    arg0->depthRow = y;
     func_1512B1B8(arg0, x, y, z);
-    target = arg0->unk_2F8;
-    func_1512B730(arg0, &arg0->unk_3EC, &height_offset);
-    if (fabsf(arg0->unk_3EC) > 3.0f) {
-        func_1508EF80(&target.x, &arg0->unk_2BC.x, arg0->unk_3EC, &target.x);
+    target = arg0->position;
+    func_1512B730(arg0, &arg0->swingAngle, &height_offset);
+    if (fabsf(arg0->swingAngle) > 3.0f) {
+        func_1508EF80(&target.x, &arg0->lookAt.x, arg0->swingAngle, &target.x);
         {
             f32 rate;
             f32 limit;
 
             rate = 6.0f;
             limit = 8.0f;
-            if (*arg0->unk_36C & 3) {
+            if (*arg0->controller & 3) {
                 rate *= 1.2f;
                 limit *= 1.2f;
             }
-            func_150495B0(&arg0->unk_2F8.x, target.x, &arg0->unk_3FC.x, rate, limit, arg0->unk_7B4);
-            func_150495B0(&arg0->unk_2F8.y, target.y, &arg0->unk_3FC.y, rate, limit, arg0->unk_7B4);
-            func_150495B0(&arg0->unk_2F8.z, target.z, &arg0->unk_3FC.z, rate, limit, arg0->unk_7B4);
-            arg0->unk_5F8 = 0;
+            func_150495B0(&arg0->position.x, target.x, &arg0->swingVelocity.x, rate, limit, arg0->timeStep);
+            func_150495B0(&arg0->position.y, target.y, &arg0->swingVelocity.y, rate, limit, arg0->timeStep);
+            func_150495B0(&arg0->position.z, target.z, &arg0->swingVelocity.z, rate, limit, arg0->timeStep);
+            arg0->sideHitsClear = 0;
         }
     } else {
-        arg0->unk_5F8 = 1;
+        arg0->sideHitsClear = 1;
     }
     if (0.0f != height_offset) {
-        arg0->unk_2F8.y -= height_offset;
+        arg0->position.y -= height_offset;
     }
-    if (arg0->unk_240 == 1) {
-        arg0->unk_240 = 0;
+    if (arg0->specialMoveFlags == 1) {
+        arg0->specialMoveFlags = 0;
     }
     arg0->unk_698 = 0;
 }
@@ -507,21 +507,21 @@ void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 start;
     s32 hit;
 
-    record = &D_800DC200[arg0->unk_23D][arg0->unk_1B4];
+    record = &D_800DC200[arg0->viewIndex][arg0->distancePreset];
     radius = record->unk_00;
     targetY = record->unk_02;
-    arg0->unk_60C += ((f32)radius - arg0->unk_60C) * 0.05f;
-    radius = (s16)arg0->unk_60C + 0.5f;
+    arg0->depthScanRadius += ((f32)radius - arg0->depthScanRadius) * 0.05f;
+    radius = (s16)arg0->depthScanRadius + 0.5f;
     arg0->unk_610 += ((f32)targetY - arg0->unk_610) * 0.05f;
     start = radius / 4;
     for (index = start; index < radius; index++) {
-        if (D_800BE628[arg0->unk_23D].left < (f32)(arg1 - index)) {
-            packed = arg0->unk_8BC[arg1 - index];
+        if (D_800BE628[arg0->viewIndex].left < (f32)(arg1 - index)) {
+            packed = arg0->rowDepths[arg1 - index];
             {
                 DepthEncoding *entry = &D_80089630[packed >> 13];
 
                 depths[radius - index] = arg3 - ((u32)(entry->base + (((packed >> 2) & 0x7FF) << entry->shift)) >> 3);
-                hit = func_1512B630(arg0, &D_800DC0C0[arg0->unk_23D].slots[0].state, depths[radius - index], index,
+                hit = func_1512B630(arg0, &D_800DC0C0[arg0->viewIndex].slots[0].state, depths[radius - index], index,
                                     radius * 3 / 4, 0);
             }
             if (hit != 0) {
@@ -530,13 +530,13 @@ void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
     }
     for (index = start; index < radius; index++) {
-        if ((f32)(arg1 + index) < D_800BE628[arg0->unk_23D].right) {
-            packed = arg0->unk_8BC[arg1 + index];
+        if ((f32)(arg1 + index) < D_800BE628[arg0->viewIndex].right) {
+            packed = arg0->rowDepths[arg1 + index];
             {
                 DepthEncoding *entry = &D_80089630[packed >> 13];
 
                 depths[index + radius] = arg3 - ((u32)(entry->base + (((packed >> 2) & 0x7FF) << entry->shift)) >> 3);
-                hit = func_1512B630(arg0, &D_800DC0C0[arg0->unk_23D].slots[1].state, depths[index + radius], index,
+                hit = func_1512B630(arg0, &D_800DC0C0[arg0->viewIndex].slots[1].state, depths[index + radius], index,
                                     radius * 3 / 4, 0);
             }
             if (hit != 0) {
@@ -575,9 +575,9 @@ s32 func_1512B630(void *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) 
     s16 var_v0;
 
     if (arg5 == 0) {
-        var_v0 = D_800DC200[((Game157840Owner *)arg0)->unk_23D][((Game157840Owner *)arg0)->unk_1B4].unk_04;
+        var_v0 = D_800DC200[((Game157840Owner *)arg0)->viewIndex][((Game157840Owner *)arg0)->distancePreset].unk_04;
     } else {
-        var_v0 = D_800DC200[((Game157840Owner *)arg0)->unk_23D][((Game157840Owner *)arg0)->unk_1B4].unk_06;
+        var_v0 = D_800DC200[((Game157840Owner *)arg0)->viewIndex][((Game157840Owner *)arg0)->distancePreset].unk_06;
     }
     if (((Game157840Owner *)arg0)->unk_084 & 0x8000) {
         var_v0 *= 2;
@@ -608,86 +608,86 @@ s32 func_1512B730(Game157840Owner *arg0, f32 *arg1, f32 *arg2) {
     f32 high;
 
     result = 0;
-    first = D_800DC0C0[arg0->unk_23D].slots[0].state;
-    second = D_800DC0C0[arg0->unk_23D].slots[1].state;
-    third = D_800DC0C0[arg0->unk_23D].slots[2].state;
-    fourth = D_800DC0C0[arg0->unk_23D].slots[3].state;
-    low = (f32)D_800DC0C0[arg0->unk_23D].slots[0].value + 1.0f;
-    high = (f32)D_800DC0C0[arg0->unk_23D].slots[1].value + 1.0f;
+    first = D_800DC0C0[arg0->viewIndex].slots[0].state;
+    second = D_800DC0C0[arg0->viewIndex].slots[1].state;
+    third = D_800DC0C0[arg0->viewIndex].slots[2].state;
+    fourth = D_800DC0C0[arg0->viewIndex].slots[3].state;
+    low = (f32)D_800DC0C0[arg0->viewIndex].slots[0].value + 1.0f;
+    high = (f32)D_800DC0C0[arg0->viewIndex].slots[1].value + 1.0f;
     if ((first == 2) && (second != 2)) {
-        D_800DC0C0[arg0->unk_23D].side = 0;
+        D_800DC0C0[arg0->viewIndex].side = 0;
     } else if ((first != 2) && (second == 2)) {
-        D_800DC0C0[arg0->unk_23D].side = 1;
+        D_800DC0C0[arg0->viewIndex].side = 1;
     }
     if ((third == 2) && (fourth != 2)) {
-        D_800DC0C0[arg0->unk_23D].side = 2;
+        D_800DC0C0[arg0->viewIndex].side = 2;
     } else if ((third != 2) && (fourth == 2)) {
-        D_800DC0C0[arg0->unk_23D].side = 3;
+        D_800DC0C0[arg0->viewIndex].side = 3;
     }
     if ((first == 2) || (second == 2)) {
-        f32 base = (f32)(D_800DC200[arg0->unk_23D][arg0->unk_1B4].unk_00 + 1);
+        f32 base = (f32)(D_800DC200[arg0->viewIndex][arg0->distancePreset].unk_00 + 1);
         if ((first == 2) && (second == 2)) {
-            if (arg0->unk_3D0->unk_AD != 1) {
+            if (arg0->actor->unk_AD != 1) {
                 if (arg0->unk_3D4->unk_120 == 0) {
-                    arg0->unk_5FE -= D_800BE9E4;
-                    if (arg0->unk_5FE < 0) {
-                        arg0->unk_5FE = 0;
+                    arg0->blockedTicksLeft -= D_800BE9E4;
+                    if (arg0->blockedTicksLeft < 0) {
+                        arg0->blockedTicksLeft = 0;
                     }
                 }
             }
-            if (arg0->unk_02C != 0x80) {
-                arg0->unk_3F0 = 0x1E;
+            if (arg0->movementMode != 0x80) {
+                arg0->closeUpTicks = 0x1E;
             }
-            if (D_800DC0C0[arg0->unk_23D].slots[1].value < D_800DC0C0[arg0->unk_23D].slots[0].value) {
+            if (D_800DC0C0[arg0->viewIndex].slots[1].value < D_800DC0C0[arg0->viewIndex].slots[0].value) {
                 *arg1 = base - low;
-            } else if (D_800DC0C0[arg0->unk_23D].slots[0].value < D_800DC0C0[arg0->unk_23D].slots[1].value) {
+            } else if (D_800DC0C0[arg0->viewIndex].slots[0].value < D_800DC0C0[arg0->viewIndex].slots[1].value) {
                 *arg1 = high - base;
-            } else if (D_800DC0C0[arg0->unk_23D].side == 0) {
+            } else if (D_800DC0C0[arg0->viewIndex].side == 0) {
                 *arg1 = base - low;
             } else {
                 *arg1 = high - base;
             }
         } else {
-            arg0->unk_3F0 = 0;
-            arg0->unk_5FE = 0x3C;
-            if (D_800DC0C0[arg0->unk_23D].slots[0].state == 2) {
-                // RULE-EXCEPTION: redundant test, the reference tests unk_23C (0x1512B96C lbu $t9,0x23C($a0); 0x1512B970 beql $t9,$zero) and both arms compute base - (value + 1.0f); one plain assignment scores 6588 with an 8-byte frame
-                if (arg0->unk_23C != 0) {
-                    *arg1 = base - ((f32)D_800DC0C0[arg0->unk_23D].slots[0].value + 1.0f);
+            arg0->closeUpTicks = 0;
+            arg0->blockedTicksLeft = 0x3C;
+            if (D_800DC0C0[arg0->viewIndex].slots[0].state == 2) {
+                // RULE-EXCEPTION: redundant test, the reference tests snapUpdates (0x1512B96C lbu $t9,0x23C($a0); 0x1512B970 beql $t9,$zero) and both arms compute base - (value + 1.0f); one plain assignment scores 6588 with an 8-byte frame
+                if (arg0->snapUpdates != 0) {
+                    *arg1 = base - ((f32)D_800DC0C0[arg0->viewIndex].slots[0].value + 1.0f);
                 } else {
-                    *arg1 = base - ((f32)D_800DC0C0[arg0->unk_23D].slots[0].value + 1.0f);
+                    *arg1 = base - ((f32)D_800DC0C0[arg0->viewIndex].slots[0].value + 1.0f);
                 }
-            // RULE-EXCEPTION: redundant test, the reference tests unk_23C again (0x1512B9B8 lbu $t8,0x23C($a0); 0x1512B9BC beql $t8,$zero) and both arms compute (value + 1.0f) - base; a plain else scores 2620
-            } else if (arg0->unk_23C != 0) {
-                *arg1 = ((f32)D_800DC0C0[arg0->unk_23D].slots[1].value + 1.0f) - base;
+            // RULE-EXCEPTION: redundant test, the reference tests snapUpdates again (0x1512B9B8 lbu $t8,0x23C($a0); 0x1512B9BC beql $t8,$zero) and both arms compute (value + 1.0f) - base; a plain else scores 2620
+            } else if (arg0->snapUpdates != 0) {
+                *arg1 = ((f32)D_800DC0C0[arg0->viewIndex].slots[1].value + 1.0f) - base;
             } else {
-                *arg1 = ((f32)D_800DC0C0[arg0->unk_23D].slots[1].value + 1.0f) - base;
+                *arg1 = ((f32)D_800DC0C0[arg0->viewIndex].slots[1].value + 1.0f) - base;
             }
         }
         result = 1;
-        arg0->unk_26C = 0.005f;
+        arg0->slackenFactor = 0.005f;
     } else {
-        D_800DC0C0[arg0->unk_23D].slots[0].state = 4;
-        D_800DC0C0[arg0->unk_23D].slots[1].state = 4;
+        D_800DC0C0[arg0->viewIndex].slots[0].state = 4;
+        D_800DC0C0[arg0->viewIndex].slots[1].state = 4;
         *arg1 = *arg1 - *arg1 * 0.1f;
-        arg0->unk_5FE = 0x3C;
+        arg0->blockedTicksLeft = 0x3C;
     }
-    if (arg0->unk_3F0 != 0) {
-        arg0->unk_3F0 -= D_800BE9E4;
-        if (arg0->unk_3F0 < 0) {
-            arg0->unk_3F0 = 0;
+    if (arg0->closeUpTicks != 0) {
+        arg0->closeUpTicks -= D_800BE9E4;
+        if (arg0->closeUpTicks < 0) {
+            arg0->closeUpTicks = 0;
         }
-        if (arg0->unk_3F4 == -1.0f) {
-            arg0->unk_3F4 = arg0->unk_374;
-            arg0->unk_3F8 = arg0->unk_348;
-            arg0->unk_374 = 150.0f;
-            arg0->unk_348 = 275.0f;
+        if (arg0->distanceBeforeCloseUp == -1.0f) {
+            arg0->distanceBeforeCloseUp = arg0->targetDistance;
+            arg0->heightBeforeCloseUp = arg0->targetHeight;
+            arg0->targetDistance = 150.0f;
+            arg0->targetHeight = 275.0f;
         }
-    } else if (arg0->unk_3F4 != -1.0f) {
-        arg0->unk_374 = arg0->unk_3F4;
-        arg0->unk_348 = arg0->unk_3F8;
-        arg0->unk_3F4 = -1.0f;
-        arg0->unk_3F8 = -1.0f;
+    } else if (arg0->distanceBeforeCloseUp != -1.0f) {
+        arg0->targetDistance = arg0->distanceBeforeCloseUp;
+        arg0->targetHeight = arg0->heightBeforeCloseUp;
+        arg0->distanceBeforeCloseUp = -1.0f;
+        arg0->heightBeforeCloseUp = -1.0f;
     }
     return result;
 }
@@ -698,15 +698,15 @@ typedef struct Game1512BB10Probe {
     f32 x;
     f32 y;
     f32 z;
-    f32 field20;
+    f32 yVelocity;
     u8 pad24[4];
-    f32 field28;
+    f32 heightAboveGround;
     u8 pad2C[0x14];
-    f32 field40;
+    f32 yaw;
     u8 pad44[0x13C];
     f32 floor180;
     u8 pad184[4];
-    s32 field188;
+    s32 groundTriangle;
     u8 pad18C[0x18C];
     struct108 *owner;
     u8 pad31C[0x10];
@@ -717,7 +717,7 @@ void func_1510E8BC(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32,
 void func_151236D0(u8 *);
 s32 func_15044380(f32, f32, f32, void *, s32, s32);
 
-void func_1512BB10(struct108 *arg0) {
+void func_1512BB10(struct108 *camera) {
     s32 savedDD3;
     s32 flag;
     Game1512BB10Probe probe;
@@ -726,122 +726,122 @@ void func_1512BB10(struct108 *arg0) {
     s32 savedFlag1;
     s32 savedDD4;
 
-    flags = arg0->unk84;
+    flags = camera->unk84;
     flag = 0;
-    if (!(flags & 0x40000) && (arg0->unk3D4->climbZone == 0) &&
-        arg0->movementMode != 0x40 && !(flags & 0x80) && !(flags & 0x200)) {
+    if (!(flags & 0x40000) && (camera->unk3D4->climbZone == 0) &&
+        camera->movementMode != 0x40 && !(flags & 0x80) && !(flags & 0x200)) {
         savedFlag2 = D_80089120[2];
         savedFlag1 = D_80089120[1];
-        flags = arg0->unk5F0;
+        flags = camera->unk5F0;
         if (flags & 0x800) {
-            arg0->unk_94C = 20.0f;
-            arg0->unk_950 = 40.0f;
+            camera->unk_94C = 20.0f;
+            camera->unk_950 = 40.0f;
         } else if (flags & 0x10) {
-            arg0->unk_94C = 20.0f;
-            arg0->unk_950 = 72.0f;
-        } else if (arg0->targetDistance > 580.0f) {
-            arg0->unk_94C = 70.0f;
-            arg0->unk_950 = 140.0f;
-        } else if (D_800BE9F0 == LEVEL_W1_ROCK_SOLID && arg0->unk23E == 3) {
+            camera->unk_94C = 20.0f;
+            camera->unk_950 = 72.0f;
+        } else if (camera->targetDistance > 580.0f) {
+            camera->unk_94C = 70.0f;
+            camera->unk_950 = 140.0f;
+        } else if (D_800BE9F0 == LEVEL_W1_ROCK_SOLID && camera->unk23E == 3) {
             flag = 1;
-            arg0->unk_94C = 20.0f;
-            arg0->unk_950 = 50.0f;
+            camera->unk_94C = 20.0f;
+            camera->unk_950 = 50.0f;
         } else {
-            if ((arg0->unk73C != 0 && arg0->unk73C != 1 && arg0->unk73C != 3) ||
-                (arg0->actor->unk102 != 0 &&
-                 (arg0->actor->x_position != arg0->previousActorPosition.x ||
-                  arg0->actor->z_position != arg0->previousActorPosition.z)) ||
-                arg0->unk3D4->strafing != 0) {
-                arg0->unk_94C = 20.0f;
-                arg0->unk_950 = 20.0f;
-            } else if (arg0->actor->unk102 != 0) {
+            if ((camera->unk73C != 0 && camera->unk73C != 1 && camera->unk73C != 3) ||
+                (camera->actor->unk102 != 0 &&
+                 (camera->actor->x_position != camera->previousActorPosition.x ||
+                  camera->actor->z_position != camera->previousActorPosition.z)) ||
+                camera->unk3D4->strafing != 0) {
+                camera->unk_94C = 20.0f;
+                camera->unk_950 = 20.0f;
+            } else if (camera->actor->unk102 != 0) {
                 flag = 1;
-                arg0->unk_94C = 25.0f;
-                arg0->unk_950 = 30.0f;
+                camera->unk_94C = 25.0f;
+                camera->unk_950 = 30.0f;
             } else {
-                arg0->unk_94C = 30.0f;
-                arg0->unk_950 = 60.0f;
+                camera->unk_94C = 30.0f;
+                camera->unk_950 = 60.0f;
             }
         }
-        if (arg0->snapUpdates != 0) {
-            arg0->unk_954 = 0.0f;
-            arg0->unk_95C = arg0->unk_94C;
-            arg0->unk_958 = 0.0f;
-            arg0->unk_960 = arg0->unk_950;
+        if (camera->snapUpdates != 0) {
+            camera->unk_954 = 0.0f;
+            camera->unk_95C = camera->unk_94C;
+            camera->unk_958 = 0.0f;
+            camera->unk_960 = camera->unk_950;
         } else {
-            func_150495B0(&arg0->unk_95C, arg0->unk_94C, &arg0->unk_954, 4.0f, 6.0f,
-                          arg0->timeStep);
-            func_150495B0(&arg0->unk_960, arg0->unk_950, &arg0->unk_958, 4.0f, 6.0f,
-                          arg0->timeStep);
+            func_150495B0(&camera->unk_95C, camera->unk_94C, &camera->unk_954, 4.0f, 6.0f,
+                          camera->timeStep);
+            func_150495B0(&camera->unk_960, camera->unk_950, &camera->unk_958, 4.0f, 6.0f,
+                          camera->timeStep);
         }
         probe.type = 0x2D;
-        probe.owner = arg0;
-        probe.x = arg0->position.x;
-        if (arg0->unk5F0 & 0x800) {
-            probe.y = arg0->position.y + arg0->verticalOffset;
+        probe.owner = camera;
+        probe.x = camera->position.x;
+        if (camera->unk5F0 & 0x800) {
+            probe.y = camera->position.y + camera->verticalOffset;
         } else {
-            probe.y = arg0->position.y;
+            probe.y = camera->position.y;
         }
-        probe.z = arg0->position.z;
-        probe.field188 = arg0->floorTriangle;
-        probe.field28 = probe.y - arg0->baseY;
-        probe.floor180 = arg0->baseY;
-        probe.field20 = 0.0f;
-        probe.field40 = arg0->yaw;
-        if ((arg0->unk84 & 0x80000000) || D_800BE9F0 == LEVEL_W1_U_BEND) {
+        probe.z = camera->position.z;
+        probe.groundTriangle = camera->floorTriangle;
+        probe.heightAboveGround = probe.y - camera->baseY;
+        probe.floor180 = camera->baseY;
+        probe.yVelocity = 0.0f;
+        probe.yaw = camera->yaw;
+        if ((camera->unk84 & 0x80000000) || D_800BE9F0 == LEVEL_W1_U_BEND) {
             D_80089120[2] = 0;
         }
-        if (arg0->unk84 & 0x10000) {
+        if (camera->unk84 & 0x10000) {
             D_80089120[1] = 0;
         }
         D_800CBDD2 = 1;
         savedDD3 = D_800CBDD3;
-        if (arg0->actor->unk102 != 0) {
+        if (camera->actor->unk102 != 0) {
             D_800CBDD3 = 1;
         } else {
             D_800CBDD3 = 0;
         }
         savedDD4 = D_800CBDD4;
-        if (arg0->snapUpdates != 0 || (arg0->movementMode == 0x100 && flag == 0)) {
+        if (camera->snapUpdates != 0 || (camera->movementMode == 0x100 && flag == 0)) {
             D_800CBDD4 = 1;
         } else {
             D_800CBDD4 = 0;
         }
-        flags = func_15044380(arg0->previousPosition.x, arg0->previousPosition.y, arg0->previousPosition.z, &probe, 0, 0);
+        flags = func_15044380(camera->previousPosition.x, camera->previousPosition.y, camera->previousPosition.z, &probe, 0, 0);
         D_800CBDD4 = savedDD4;
         D_800CBDD2 = 0;
         D_800CBDD3 = savedDD3;
         D_80089120[2] = savedFlag2;
         D_80089120[1] = savedFlag1;
         if (flags != 0) {
-            arg0->collisionFree = 0;
-            arg0->slackenFactor = 0.005f;
+            camera->collisionFree = 0;
+            camera->slackenFactor = 0.005f;
         } else {
-            arg0->collisionFree = 1;
-            arg0->slackenFactor += (1.0f - arg0->slackenFactor) * 0.1f;
+            camera->collisionFree = 1;
+            camera->slackenFactor += (1.0f - camera->slackenFactor) * 0.1f;
         }
-        arg0->position.x = probe.x;
-        if (arg0->movementMode != 0x100) {
-            if (arg0->unk5F0 & 0x800) {
-                arg0->position.y = probe.y - arg0->verticalOffset;
+        camera->position.x = probe.x;
+        if (camera->movementMode != 0x100) {
+            if (camera->unk5F0 & 0x800) {
+                camera->position.y = probe.y - camera->verticalOffset;
             } else {
-                arg0->position.y = probe.y;
+                camera->position.y = probe.y;
             }
         }
-        arg0->position.z = probe.z;
-        if (D_800BE9F0 != LEVEL_W2_LIFTTUNNEL && flags != 0 && arg0->movementMode != 0x100) {
+        camera->position.z = probe.z;
+        if (D_800BE9F0 != LEVEL_W2_LIFTTUNNEL && flags != 0 && camera->movementMode != 0x100) {
             f32 height;
-            func_1510E8BC(0, 0, &height, 0, 0, 0, arg0->position.x, arg0->position.y,
-                          arg0->position.z, arg0->previousPosition.y, 0, 0, -10000.0f,
-                          arg0->position.y, 1);
-            if (arg0->position.y < height + 40.0f) {
-                arg0->position.y = height + 40.0f;
+            func_1510E8BC(0, 0, &height, 0, 0, 0, camera->position.x, camera->position.y,
+                          camera->position.z, camera->previousPosition.y, 0, 0, -10000.0f,
+                          camera->position.y, 1);
+            if (camera->position.y < height + 40.0f) {
+                camera->position.y = height + 40.0f;
             }
         }
     } else {
-        arg0->collisionFree = 1;
+        camera->collisionFree = 1;
     }
-    func_151236D0((u8 *)arg0);
+    func_151236D0((u8 *)camera);
 }
 void func_15123A54(u8 *);
 void func_1512C150(struct108 *);
@@ -853,15 +853,15 @@ void func_1512C068(struct108 *arg0) {
     f32 temp_fv0;
     f32 temp_fv1;
     f32 var_fa1;
-    s32 temp_v0;
+    s32 movementMode;
 
     if (arg0->relativeYaw < 180.0f) {
         var_fa1 = 2.0f;
     } else {
         var_fa1 = -2.0f;
     }
-    temp_v0 = arg0->movementMode;
-    if ((temp_v0 != 0x80) && (temp_v0 != 0x40)) {
+    movementMode = arg0->movementMode;
+    if ((movementMode != 0x80) && (movementMode != 0x40)) {
         temp_fv1 = arg0->position.x - arg0->lookAt.x;
         temp_fa0 = arg0->position.z - arg0->lookAt.z;
         temp_fv0 = sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0));

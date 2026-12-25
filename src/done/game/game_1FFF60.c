@@ -50,11 +50,11 @@ void func_151D2B4C(s32 arg0) {
 void *func_10022EC0(void *, const void *, u32);
 void func_151D3308(ListedParticleEffect *);
 
-void *func_151D2BA4(s32 arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
+void *func_151D2BA4(s32 arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
     ListedParticleEffect *temp_v0;
     ListedParticleEffect *sp24;
 
-    temp_v0 = func_15167A68(0x3D, arg4, arg2 + 0x48, 1, arg3, 1);
+    temp_v0 = func_15167A68(0x3D, group, arg2 + 0x48, 1, arg3, 1);
     if (temp_v0 == 0) {
         return 0;
     }
@@ -166,11 +166,11 @@ void func_151D2E5C(void *arg0, void *arg1, u8 arg2) {
         }
     }
 }
-void *func_151D2F00(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void *func_151D2F00(void *arg0, s32 arg1, u8 arg2, s32 group) {
     ParticleListEffect *temp_v0;
     ParticleListEffect *sp24;
 
-    temp_v0 = func_15167A68(0x3E, arg3, arg1 + 0x30, 1, arg2, 1);
+    temp_v0 = func_15167A68(0x3E, group, arg1 + 0x30, 1, arg2, 1);
     if (temp_v0 == 0) {
         return 0;
     }
@@ -282,23 +282,23 @@ void func_151D324C(void *arg0, void *arg1, u8 arg2) {
         callback(arg0, arg1, arg2);
     }
 }
-void func_151D3308(ListedParticleEffect *arg0) {
+void func_151D3308(ListedParticleEffect *tail) {
     ParticleListEffect *temp_v0;
     ListedParticleEffect *temp_v1;
 
-    temp_v0 = arg0->list;
+    temp_v0 = tail->list;
     if (temp_v0 != 0) {
-        arg0->next = temp_v0->head;
+        tail->next = temp_v0->head;
         temp_v1 = temp_v0->head;
         if (temp_v1 != 0) {
-            temp_v1->prev = arg0;
+            temp_v1->prev = tail;
         } else {
-            temp_v0->tail = arg0;
+            temp_v0->tail = tail;
         }
-        arg0->prev = 0;
-        temp_v0->head = arg0;
+        tail->prev = 0;
+        temp_v0->head = tail;
         temp_v0->count = temp_v0->count + 1;
-        arg0->list = temp_v0;
+        tail->list = temp_v0;
     }
 }
 typedef struct Game1FFF60Node Game1FFF60Node;
@@ -347,16 +347,16 @@ void func_151D33B8(ParticleListEffect *arg0) {
 }
 
 void func_151D33FC(ParticleListEffect *arg0, EffectEvent *arg1) {
-    s32 temp_v0;
+    s32 actor;
     s32 temp_v1;
-    u8 temp_a2;
-    u8 temp_a3;
+    u8 actorKey;
+    u8 key;
 
-    temp_v0 = (s32)arg0->actor;
+    actor = (s32)arg0->actor;
     temp_v1 = arg1->subject.address;
-    temp_a2 = arg0->actorKey;
-    temp_a3 = arg1->unk_04.key;
-    if ((temp_v0 == temp_v1) || (temp_a2 == temp_a3)) {
+    actorKey = arg0->actorKey;
+    key = arg1->unk_04.key;
+    if ((actor == temp_v1) || (actorKey == key)) {
         func_1516972C(arg0);
     }
 }

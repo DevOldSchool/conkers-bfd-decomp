@@ -175,15 +175,15 @@ void func_15063628(struct127 *arg0, f32 arg1) {
 }
 
 void func_150636A4(struct127 *arg0) {
-    struct126 *temp_a1;
-    struct127 *temp_v0;
+    struct126 *extension;
+    struct127 *actor;
 
-    temp_v0 = ((Game1F1F60Hit *)arg0->extension->unk_B0)->actor;
-    if (temp_v0 != NULL) {
-        temp_a1 = temp_v0->extension;
-        if (temp_v0->extension != NULL) {
-            temp_a1->snipedTimer = 0x1E;
-            temp_v0->extension->snipedByActorIndex = arg0 - D_800CC2D0;
+    actor = ((Game1F1F60Hit *)arg0->extension->unk_B0)->actor;
+    if (actor != NULL) {
+        extension = actor->extension;
+        if (actor->extension != NULL) {
+            extension->snipedTimer = 0x1E;
+            actor->extension->snipedByActorIndex = arg0 - D_800CC2D0;
         }
     }
 }
@@ -346,33 +346,33 @@ typedef struct Game90840ActionPacket {
     s32 actorIndex;
 } Game90840ActionPacket;
 
-void func_15063B64(struct127 *arg0) {
+void func_15063B64(struct127 *actor) {
     s32 animation;
     Game90840ActionPacket packet;
     s32 count;
 
-    if ((arg0->id == 0x75) || (arg0->id == 0xB1)) {
+    if ((actor->id == 0x75) || (actor->id == 0xB1)) {
         animation = 0x64;
     } else {
         animation = 0x2C;
     }
-    if (func_1503195C(arg0, animation, 0) != 0) {
-        if (arg0->jointMatrices != NULL) {
-            func_15143134(0, packet.position, (s32)&arg0->jointMatrices[4]);
+    if (func_1503195C(actor, animation, 0) != 0) {
+        if (actor->jointMatrices != NULL) {
+            func_15143134(0, packet.position, (s32)&actor->jointMatrices[4]);
         } else {
-            packet.position[0] = arg0->x_position;
-            packet.position[1] = arg0->y_position;
-            packet.position[2] = arg0->z_position;
+            packet.position[0] = actor->x_position;
+            packet.position[1] = actor->y_position;
+            packet.position[2] = actor->z_position;
         }
-        packet.actorIndex = (arg0 - D_800CC2D0) + 1;
-        packet.actor = arg0;
-        func_1506AC8C(arg0, 0xB, &packet);
-        func_150836CC(arg0, animation);
-        count = arg0->extension->grenade_count;
+        packet.actorIndex = (actor - D_800CC2D0) + 1;
+        packet.actor = actor;
+        func_1506AC8C(actor, 0xB, &packet);
+        func_150836CC(actor, animation);
+        count = actor->extension->grenade_count;
         if (count != 0) {
-            arg0->extension->grenade_count = count - 1;
+            actor->extension->grenade_count = count - 1;
         }
-        arg0->extension->actionStage = 0;
+        actor->extension->actionStage = 0;
     }
 }
 struct127 *func_15063C60(struct127 *arg0, s32 arg1) {
@@ -387,7 +387,7 @@ struct127 *func_15063C60(struct127 *arg0, s32 arg1) {
     }
     return 0;
 }
-s32 func_15063E84(struct127 *arg0, u16 arg1, u16 arg2, s32 arg3, s32 arg4) {
+s32 func_15063E84(struct127 *arg0, u16 arg1, u16 arg2, s32 currentAction, s32 arg4) {
     if ((arg4 & 0x4000) &&
         (arg0->heightAboveGround == 0.0f) &&
         (arg0->y_velocity <= 0.0f)) {
@@ -396,13 +396,13 @@ s32 func_15063E84(struct127 *arg0, u16 arg1, u16 arg2, s32 arg3, s32 arg4) {
             ((arg0->extension->actionStage == 0) ||
              (arg0->extension->actionStage == 2)) &&
             (arg0->extension->unk27 == 0)) {
-            if ((arg3 != 0) && (arg0->disable_jump != 0)) {
+            if ((currentAction != 0) && (arg0->disable_jump != 0)) {
                 return 0x3E7;
             }
             if (arg2 & 1) {
                 arg0->disable_jump = 0x14;
             }
-            if (arg3 != 0) {
+            if (currentAction != 0) {
                 if (arg0->extension->actionStage == 2) {
                     return 0x3E7;
                 }
@@ -410,7 +410,7 @@ s32 func_15063E84(struct127 *arg0, u16 arg1, u16 arg2, s32 arg3, s32 arg4) {
             } else {
                 arg0->extension->actionStage = 3;
             }
-            arg0->extension->currentAction = arg3;
+            arg0->extension->currentAction = currentAction;
             arg0->disable_run = 0xFF;
             arg0->unk83 = 0xFF;
             return arg1;

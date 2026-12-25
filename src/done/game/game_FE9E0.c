@@ -21,24 +21,24 @@ typedef struct GameFE9E0Actor {
     u8 pad30[0x54];
     s32 flags;
     u8 pad88[0xAC];
-    s32 unk_134;
+    s32 angleOffsetPreset;
     u8 pad138[0x58];
-    f32 unk_190;
+    f32 targetVerticalOffset;
     u8 pad194[0x10];
     f32 width;
     f32 height;
     u8 pad1AC[8];
-    s16 unk_1B4;
+    s16 distancePreset;
     u8 pad1B6[0x2A];
-    s16 unk_1E0;
+    s16 allowedPresets;
     u8 pad1E2[0x5A];
     u8 mirrored;
-    u8 unk_23D;
+    u8 viewIndex;
     u8 pad23E[0x10A];
-    f32 unk_348;
-    f32 unk_34C;
+    f32 targetHeight;
+    f32 defaultHeight;
     u8 pad350[0x24];
-    f32 unk_374;
+    f32 targetDistance;
     u8 pad378[0x58];
     GameFE9E0Rider *rider;
     u8 pad3D4[0x21C];
@@ -55,26 +55,26 @@ void level_volcano_race_camera_update(GameFE9E0Actor *actor) {
             fraction = actor->rider->speed;
             fraction = (fraction < 0.0f) ? 0.0f : ((fraction > 170.0f) ? 170.0f : fraction);
             fraction *= 0.005882353f;
-            if (func_15123934(actor, 8, 0, actor->unk_134, 3)) {
+            if (func_15123934(actor, 8, 0, actor->angleOffsetPreset, 3)) {
                 actor->flags |= 0x01300080;
                 actor->flags &= ~6;
-                actor->unk_1B4 = 1;
-                actor->unk_1E0 = 2;
+                actor->distancePreset = 1;
+                actor->allowedPresets = 2;
             }
-            actor->unk_374 = -194.0f * fraction + 280.0f;
-            actor->unk_34C = actor->unk_348 = 34.0f * fraction + 75.0f;
+            actor->targetDistance = -194.0f * fraction + 280.0f;
+            actor->defaultHeight = actor->targetHeight = 34.0f * fraction + 75.0f;
             if (D_800BE9F0 == LEVEL_W1_VOLCANO_RACE) {
-                result = func_1509BE40(4, actor->unk_23D | 0x2000, 0xAC, 0x4027, 0x4035, 0x4036, 0x4037);
+                result = func_1509BE40(4, actor->viewIndex | 0x2000, 0xAC, 0x4027, 0x4035, 0x4036, 0x4037);
             } else {
-                result = func_1509BE40(5, actor->unk_23D | 0x2000, 0xAC, 0x400A, 0x400B, 0x400C, 0x400D, 0x400E);
+                result = func_1509BE40(5, actor->viewIndex | 0x2000, 0xAC, 0x400A, 0x400B, 0x400C, 0x400D, 0x400E);
             }
             if (result) {
                 actor->flags |= 0x10000000;
             } else {
                 if (actor->rider->grounded) {
-                    actor->unk_190 = -30.0f;
+                    actor->targetVerticalOffset = -30.0f;
                 } else {
-                    actor->unk_190 = 123.0f;
+                    actor->targetVerticalOffset = 123.0f;
                 }
                 actor->flags &= 0xEFFFFFFF;
             }
@@ -88,7 +88,7 @@ void level_volcano_race_camera_update(GameFE9E0Actor *actor) {
         } else if (func_151239CC(actor, 3)) {
             actor->height = 0.0f;
             actor->width = 0.0f;
-            actor->unk_190 = 0.0f;
+            actor->targetVerticalOffset = 0.0f;
         }
         if (D_800BE9F0 == LEVEL_W1_VOLCANO_RACE) {
             if (func_1509BE40(1, 0x4039, 6, 0x9000)) {

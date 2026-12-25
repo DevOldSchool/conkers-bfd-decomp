@@ -11,8 +11,8 @@ typedef struct Game1B9F30Input {
     f32 x, y, z;
     s16 integer_x, integer_y, integer_z;
     u8 fraction_x, fraction_z, fraction_y, pad15;
-    s16 field16, field18, delta_high, delta_low;
-    s16 field1E, field20, field22, field24, field26;
+    s16 scaleX, scaleY, delta_high, delta_low;
+    s16 vx, vz, vy, gravity, lifetime;
     u8 color0[3];
     u8 color1[3];
     u8 brightness, alpha;
@@ -50,7 +50,7 @@ void func_1518CA80(Game1B9F30Input *arg0, u8 arg1) {
     packet.color1[0] = (arg0->color1[0] * brightness) >> 8;
     packet.color1[1] = (arg0->color1[1] * brightness) >> 8;
     packet.color1[2] = (arg0->color1[2] * brightness) >> 8;
-    packet.lifetime = arg0->field26;
+    packet.lifetime = arg0->lifetime;
     packet.alpha = arg0->alpha;
     packet.fade = arg0->callback;
     packet.resource = D_8008CA4C[0];
@@ -71,14 +71,14 @@ void func_1518CA80(Game1B9F30Input *arg0, u8 arg1) {
         packet.fraction_y = arg0->fraction_y;
         packet.fraction_z = arg0->fraction_z;
     }
-    packet.vx = arg0->field1E;
-    packet.vz = arg0->field20;
-    packet.vy = arg0->field22;
-    packet.gravity = arg0->field24;
+    packet.vx = arg0->vx;
+    packet.vz = arg0->vz;
+    packet.vy = arg0->vy;
+    packet.gravity = arg0->gravity;
     packet.callback = 9;
     packet.flags = 1;
-    packet.scaleX = arg0->field16;
-    packet.scaleY = arg0->field18;
+    packet.scaleX = arg0->scaleX;
+    packet.scaleY = arg0->scaleY;
     packet.packed_delta = arg0->delta_high << 16;
     packet.packed_delta += arg0->delta_low;
     packet.callback_flags = arg0->callback_flags;

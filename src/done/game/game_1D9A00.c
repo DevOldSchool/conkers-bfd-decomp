@@ -137,13 +137,13 @@ s32 func_151AC9EC(BeamEffect *arg0) {
     return 1;
 }
 s32 func_151ACA20(BeamEffect *arg0) {
-    s16 temp_v1;
+    s16 timer;
     s16 var_v0;
 
     var_v0 = 0xFF;
-    temp_v1 = arg0->timer;
-    if (temp_v1 < 0x10) {
-        var_v0 = temp_v1 * 0x10;
+    timer = arg0->timer;
+    if (timer < 0x10) {
+        var_v0 = timer * 0x10;
     }
     if (var_v0 < (s32)arg0->alpha) {
         arg0->alpha = (u8) var_v0;

@@ -27,7 +27,7 @@ typedef struct Game13AE20RenderState {
     s16 floorData[3][3];
 } Game13AE20RenderState;
 
-void *func_1510D970(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void *func_1510D970(s32 arg0, s32 arg1, s32 texture, s32 arg3, s32 flags) {
     u8 *result;
     s32 size;
     s32 i;
@@ -54,8 +54,8 @@ void *func_1510D970(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
         ((Game13AE20RenderState *)result)->mode = arg0;
         ((Game13AE20RenderState *)result)->source = (u8 *)arg1;
-        ((Game13AE20RenderState *)result)->texture = arg2;
-        ((Game13AE20RenderState *)result)->flags = arg4;
+        ((Game13AE20RenderState *)result)->texture = texture;
+        ((Game13AE20RenderState *)result)->flags = flags;
         if (arg3 & 1) {
             for (i = 0; i < 9; i++) {
                 ((Game13AE20RenderState *)result)->floorData[0][i] = 0x7FFF;

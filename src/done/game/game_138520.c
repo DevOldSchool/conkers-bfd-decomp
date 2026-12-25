@@ -21,7 +21,7 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_1510B5F8(s32, void *, f32, f32, f32, f32, f32);
 
-void func_1510B128(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+void func_1510B128(s32 arg0, f32 arg1, f32 arg2, f32 scale, f32 arg4) {
     f32 field_of_view;
     f32 depth;
     u16 *normalization;
@@ -39,12 +39,12 @@ void func_1510B128(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
         cosine = func_15047C00(angle);
         projection = (cosine * D_800BE628[arg0].field0C) / func_15047D60(angle);
         D_800BE628[arg0].zoomedSpriteScaleX = D_800BE628[arg0].spriteScaleX * projection *
-                                                D_800BE628[arg0].tangentPerPixelX * arg3;
+                                                D_800BE628[arg0].tangentPerPixelX * scale;
         angle = D_800BE628[arg0].value_y * 0.008726646f;
         cosine = func_15047C00(angle);
         projection = (cosine * D_800BE628[arg0].field10) / func_15047D60(angle);
         D_800BE628[arg0].zoomedSpriteScaleY = D_800BE628[arg0].spriteScaleY * projection *
-                                                D_800BE628[arg0].tangentPerPixelY * arg3;
+                                                D_800BE628[arg0].tangentPerPixelY * scale;
     }
     if (D_800C364C != 0.0f) {
         field_of_view = D_800C364C;
@@ -62,16 +62,16 @@ void func_1510B128(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     func_1510B5F8(arg0, normalization,
                   D_800BE628[arg0].value_y,
                   D_800BE628[arg0].value_x,
-                  field_of_view, depth, arg3);
+                  field_of_view, depth, scale);
 }
 void func_1510B128(s32, f32, f32, f32, f32);
 
-void func_1510B32C(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+void func_1510B32C(s32 arg0, f32 arg1, f32 arg2, f32 scale) {
     f32 *temp_v0;
 
-    func_1510B128(arg0, arg1, arg2, arg3, 0.0f);
+    func_1510B128(arg0, arg1, arg2, scale, 0.0f);
     temp_v0 = ((f32 (*)[3])D_800D9AC0)[arg0];
-    temp_v0[0] = arg3;
+    temp_v0[0] = scale;
     temp_v0[1] = arg1;
     temp_v0[2] = arg2;
     D_800D9AF0 = 1;
@@ -89,20 +89,20 @@ void func_1510B3B0(void) {
 }
 void func_1510B5F8(s32, void *, f32, f32, f32, f32, f32);
 
-void func_1510B458(s32 arg0, f32 arg1, f32 arg2) {
+void func_1510B458(s32 arg0, f32 near, f32 far) {
     f32 *temp_v0;
 
-    if (arg1 == 0.0f) {
-        arg1 = D_800D9B20;
+    if (near == 0.0f) {
+        near = D_800D9B20;
     }
-    if (arg2 == 0.0f) {
-        arg2 = D_800D9B1C;
+    if (far == 0.0f) {
+        far = D_800D9B1C;
     }
     func_1510B5F8(arg0, &D_800BE628[arg0].normalization, D_800BE628[arg0].value_y,
-        D_800BE628[arg0].value_x, arg1, arg2, D_800BE628[arg0].field84);
+        D_800BE628[arg0].value_x, near, far, D_800BE628[arg0].field84);
     temp_v0 = ((f32 (*)[2])D_800D9AF8)[arg0];
-    temp_v0[0] = arg1;
-    temp_v0[1] = arg2;
+    temp_v0[0] = near;
+    temp_v0[1] = far;
     D_800D9B18 = 1;
 }
 void func_1510B51C(void) {
@@ -124,8 +124,8 @@ void func_1510B51C(void) {
 void func_150A7790(void *, s32);
 void guPerspectiveF(void *, void *, f32, f32, f32, f32, f32);
 
-void func_1510B5F8(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    guPerspectiveF(D_800BE628[arg0].matrix, arg1, arg2, arg3, arg4, arg5, arg6);
+void func_1510B5F8(s32 arg0, void *perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale) {
+    guPerspectiveF(D_800BE628[arg0].matrix, perspNorm, fovy, aspect, near, far, scale);
     func_150A7790(D_800BE628[arg0].matrix,
                   (s32)&D_800BE628[arg0].matrices[D_800BE9C0]);
 }

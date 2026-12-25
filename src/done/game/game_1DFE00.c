@@ -15,11 +15,11 @@
  */
 
 void func_151B2950(u8 *arg0) {
-    TimedEffect *temp_v0;
+    TimedEffect *owner;
 
-    temp_v0 = ((Game1DF510Pair *)&((HoltenRopeEffect *)arg0)->link)->owner;
-    if (temp_v0 != 0) {
-        ((Game1DF510Grip *)(temp_v0 + 1))->effects[((Game1DF510Pair *)&((HoltenRopeEffect *)arg0)->link)->active] = 0;
+    owner = ((Game1DF510Pair *)&((HoltenRopeEffect *)arg0)->link)->owner;
+    if (owner != 0) {
+        ((Game1DF510Grip *)(owner + 1))->effects[((Game1DF510Pair *)&((HoltenRopeEffect *)arg0)->link)->active] = 0;
     }
 }
 f32 sqrtf(f32);
@@ -52,7 +52,7 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151B2974(Gfx *arg0, Game1DFE00Beam *arg1, s16 arg2) {
+Gfx *func_151B2974(Gfx *gdl, Game1DFE00Beam *arg1, s16 arg2) {
     Game1DFE00Link *link;
     u8 done;
     u8 flag;
@@ -75,19 +75,19 @@ Gfx *func_151B2974(Gfx *arg0, Game1DFE00Beam *arg1, s16 arg2) {
     if (!done && link->target->jointMatrices != NULL) {
         func_151D5D60(arg1->buffers, arg2, 4 * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx == NULL) {
-            return arg0;
+            return gdl;
         }
         matrix = (s32)&link->target->jointMatrices[link->bone];
         func_15143134((f32 *)&link->start, (f32 *)&start, matrix);
         func_15143134((f32 *)&link->end, (f32 *)&end, matrix);
         flag = 1;
         camera = &D_800DBFF0[arg2].position;
-        arg0 = func_15142B7C(arg0, 0x200005, 0x60600);
-        arg0 = (Gfx *)func_15142E24((s32)arg0, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
-        arg0 = func_15142C10(arg0, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
-        arg0 = func_15142CF0(arg0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
-        arg0 = func_1513F4E4(arg0, 0x2B, &flag);
-        arg0 = func_15142FBC(arg0, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[5][0] | D_800A4AC8[5][1], &flag);
+        gdl = func_15142B7C(gdl, 0x200005, 0x60600);
+        gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
+        gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
+        gdl = func_15142CF0(gdl, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
+        gdl = func_1513F4E4(gdl, 0x2B, &flag);
+        gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[5][0] | D_800A4AC8[5][1], &flag);
         delta.x = end.x - start.x;
         toCamera.x = delta.x * 0.5f + start.x - camera->x;
         delta.y = end.y - start.y;
@@ -132,20 +132,20 @@ Gfx *func_151B2974(Gfx *arg0, Game1DFE00Beam *arg1, s16 arg2) {
         vtx->tc[0] = 0;
         vtx->tc[1] = 0x3C0;
         vtx++;
-        gSPVertex(arg0++, vtx - 4, 4, 0);
-        gSP1Triangle(arg0++, 0, 1, 2, 0);
-        gSP1Triangle(arg0++, 0, 2, 3, 0);
+        gSPVertex(gdl++, vtx - 4, 4, 0);
+        gSP1Triangle(gdl++, 0, 1, 2, 0);
+        gSP1Triangle(gdl++, 0, 2, 3, 0);
     }
     if (done) {
         arg1->state = -1;
     }
-    return arg0;
+    return gdl;
 }
 void func_151B2EC4(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 void func_151B2F04(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 temp_a2;
+    s32 actor;
     s32 temp_v1;
     s32 replacement;
     EffectOwner *temp_v0;
@@ -153,23 +153,23 @@ void func_151B2F04(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_v0 = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0x2D) {
         temp_v1 = arg1->subject.address;
-        temp_a2 = (s32)temp_v0[0].actor;
-        if (temp_v1 == temp_a2) {
+        actor = (s32)temp_v0[0].actor;
+        if (temp_v1 == actor) {
             temp_v0[0].actor = (struct127 *)arg1->unk_04.address;
             temp_v0[0].actorKey = arg1->unk_09;
-        } else if ((replacement = arg1->unk_04.address) == temp_a2) {
+        } else if ((replacement = arg1->unk_04.address) == actor) {
             temp_v0[0].actor = (struct127 *)temp_v1;
             temp_v0[0].actorKey = arg1->unk_08;
         }
         replacement = arg1->unk_04.address;
         temp_v1 = arg1->subject.address;
-        temp_a2 = (s32)temp_v0[1].actor;
-        if (temp_v1 == temp_a2) {
+        actor = (s32)temp_v0[1].actor;
+        if (temp_v1 == actor) {
             temp_v0[1].actor = (struct127 *)replacement;
             temp_v0[1].actorKey = arg1->unk_09;
             return;
         }
-        if (replacement == temp_a2) {
+        if (replacement == actor) {
             temp_v0[1].actor = (struct127 *)temp_v1;
             temp_v0[1].actorKey = arg1->unk_08;
         }

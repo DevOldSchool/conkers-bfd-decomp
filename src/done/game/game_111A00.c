@@ -59,7 +59,7 @@ void func_150E4E04(f32, f32, f32, s32, s32, s32, s32);
 void func_15171D4C(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
 void func_15171F04(f32, f32, f32, s32, s16, u16, u8, s32, s32, s32, s32, u8, s32);
 
-void func_150E4550(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void func_150E4550(f32 positionX, f32 positionY, f32 positionZ, s32 arg3, s32 arg4, s32 surface, s32 arg6) {
     s32 count;
     s32 lifetime;
     s32 special;
@@ -80,23 +80,23 @@ void func_150E4550(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         }
         count = (s32)(D_800A111C[arg3] * (f32)count);
         if (entry->particle == 0x13) {
-            func_15171D4C(arg0, arg1, arg2, 30, 0, 0x13, 0.0f, 0, count, 0xF, 0x55, 0, 0xFF, 0);
-        } else if (arg5 != 0) {
-            func_15171F04(arg0, arg1, arg2, arg5, lifetime, 0xB5AD, entry->particle, count, 0, 0, 0, 0xFF, 0);
+            func_15171D4C(positionX, positionY, positionZ, 30, 0, 0x13, 0.0f, 0, count, 0xF, 0x55, 0, 0xFF, 0);
+        } else if (surface != 0) {
+            func_15171F04(positionX, positionY, positionZ, surface, lifetime, 0xB5AD, entry->particle, count, 0, 0, 0, 0xFF, 0);
         } else {
-            func_15171D4C(arg0, arg1, arg2, lifetime, 0xB5AD, entry->particle, 0.0f, 0, count, 0, 0, 0, 0xFF, 0);
+            func_15171D4C(positionX, positionY, positionZ, lifetime, 0xB5AD, entry->particle, 0.0f, 0, count, 0, 0, 0, 0xFF, 0);
         }
     }
     if (entry->secondary != 0) {
-        func_150E4E04(arg0, arg1, arg2, entry->secondary | special, arg3, arg5, arg6);
+        func_150E4E04(positionX, positionY, positionZ, entry->secondary | special, arg3, surface, arg6);
     }
     if (arg3 != 0 && func_151EF610() % 100 < entry->chance) {
         {
             f32 position[3];
 
-            position[0] = arg0;
-            position[1] = arg1 + 20.0f;
-            position[2] = arg2;
+            position[0] = positionX;
+            position[1] = positionY + 20.0f;
+            position[2] = positionZ;
             func_151C329C(position, 0xFF, 1);
         }
         if (arg6 != 0xFF) {
@@ -109,9 +109,9 @@ void func_150E4550(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         const u16 *size;
 
         func_100226F0(&packet, 0xA8);
-        packet.x = (s32)arg0;
-        packet.y = (s32)arg1;
-        packet.z = (s32)arg2;
+        packet.x = (s32)positionX;
+        packet.y = (s32)positionY;
+        packet.z = (s32)positionZ;
         packet.type = 0xD;
         packet.kind = entry->object;
         size = D_800A1110[arg3];
@@ -138,7 +138,7 @@ void func_1510F800(s32);
 s32 func_151EF610(void);
 void func_1511490C(void *, void *);
 
-void func_150E4928(PlacedObject *arg0) {
+void func_150E4928(PlacedObject *placedObject) {
     s16 selectedIndex;
     s32 attempts;
     s32 count;
@@ -157,7 +157,7 @@ void func_150E4928(PlacedObject *arg0) {
     f32 matrix[16];
 
     height = -10000.0f;
-    index = arg0 - D_800DBEF4;
+    index = placedObject - D_800DBEF4;
     attempts = 5;
     if (index < D_800DBEF0 && index >= 0) {
         selectedIndex = index;
@@ -165,11 +165,11 @@ void func_150E4928(PlacedObject *arg0) {
         func_1510F800(2);
         func_150A44F0(1, &selectedIndex, 0);
         while (attempts != 0) {
-            x = arg0->x;
-            z = arg0->z;
-            if (arg0->width != 0) {
-                x += (func_151EF610() % arg0->width) * 2 - arg0->width;
-                z += (func_151EF610() % arg0->width) * 2 - arg0->width;
+            x = placedObject->x;
+            z = placedObject->z;
+            if (placedObject->width != 0) {
+                x += (func_151EF610() % placedObject->width) * 2 - placedObject->width;
+                z += (func_151EF610() % placedObject->width) * 2 - placedObject->width;
             }
             count = func_150A43E0(x, z, 1, &selectedIndex);
             if (count != 0) {
@@ -191,24 +191,24 @@ void func_150E4928(PlacedObject *arg0) {
         if (count != 0) {
             s32 offset;
 
-            if (arg0->materials != NULL) {
+            if (placedObject->materials != NULL) {
                 // RULE-EXCEPTION: reuse, index holds the actor index and then the surface index (as in func_150E42F8); a separate surface local scores 152 (frame 0x128)
                 index = selected - D_800DBE3C;
-                material = arg0->materials[index - arg0->firstTriangle];
+                material = placedObject->materials[index - placedObject->firstTriangle];
             } else {
-                material = arg0->material;
+                material = placedObject->material;
             }
-            func_1511490C(matrix, arg0);
+            func_1511490C(matrix, placedObject);
             if (selected != NULL) {
-                // RULE-EXCEPTION: in-place update, offset holds each vertex address in turn (addu $v0,$v0,$t0 at 0x150E4B84); vertices[n] = (GameE4928Vertex *)((u8 *)arg0->vertices[D_800BE9C0] + (s32)(*selected)[n]) scores 200
+                // RULE-EXCEPTION: in-place update, offset holds each vertex address in turn (addu $v0,$v0,$t0 at 0x150E4B84); vertices[n] = (GameE4928Vertex *)((u8 *)placedObject->vertices[D_800BE9C0] + (s32)(*selected)[n]) scores 200
                 offset = (s32)(*selected)[0];
-                offset += (u32)arg0->vertices[D_800BE9C0];
+                offset += (u32)placedObject->vertices[D_800BE9C0];
                 vertices[0] = (GameE4928Vertex *)offset;
                 offset = (s32)(*selected)[1];
-                offset += (u32)arg0->vertices[D_800BE9C0];
+                offset += (u32)placedObject->vertices[D_800BE9C0];
                 vertices[1] = (GameE4928Vertex *)offset;
                 offset = (s32)(*selected)[2];
-                offset += (u32)arg0->vertices[D_800BE9C0];
+                offset += (u32)placedObject->vertices[D_800BE9C0];
                 vertices[2] = (GameE4928Vertex *)offset;
                 for (i = 0; i < 3; i++) {
                     func_150A7960(matrix, vertices[i]->x, vertices[i]->y,
@@ -564,7 +564,7 @@ s32 func_150E5810(Game111670Motion *motion, s32 unused1, s32 unused2, s32 unused
         motion->velocity[1] = 0.0f;
         motion->velocity[2] = 0.0f;
     } else {
-        f32 value;
+        f32 bounce;
 
         if (vertices != NULL) {
             f32 mag;
@@ -591,21 +591,21 @@ s32 func_150E5810(Game111670Motion *motion, s32 unused1, s32 unused2, s32 unused
                 dot = func_150AD900(unit, velocity);
                 func_15049148(unit, 2.0f * dot, &normal);
                 func_15048F58(velocity, &normal, &normal);
-                value = motion->bounce;
-                motion->velocity[0] = value * normal.x * 0.8f;
-                motion->velocity[1] = value * normal.y;
-                motion->velocity[2] = value * normal.z * 0.8f;
+                bounce = motion->bounce;
+                motion->velocity[0] = bounce * normal.x * 0.8f;
+                motion->velocity[1] = bounce * normal.y;
+                motion->velocity[2] = bounce * normal.z * 0.8f;
             }
         } else {
-            value = motion->bounce;
-            motion->velocity[0] *= value;
-            motion->velocity[1] = -motion->velocity[1] * value;
-            motion->velocity[2] *= value;
+            bounce = motion->bounce;
+            motion->velocity[0] *= bounce;
+            motion->velocity[1] = -motion->velocity[1] * bounce;
+            motion->velocity[2] *= bounce;
         }
-        value = motion->bounce;
-        motion->acceleration[0] *= value;
-        motion->acceleration[1] *= value;
-        motion->acceleration[2] *= value;
+        bounce = motion->bounce;
+        motion->acceleration[0] *= bounce;
+        motion->acceleration[1] *= bounce;
+        motion->acceleration[2] *= bounce;
     }
     return 1;
 }

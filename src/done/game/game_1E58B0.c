@@ -133,12 +133,12 @@ s32 func_151B85AC(void *arg0) {
     return 1;
 }
 
-void func_151B863C(void *arg0, s16 arg1) {
-    func_1513FA70(arg0, arg1);
+void func_151B863C(void *owner, s16 arg1) {
+    func_1513FA70(owner, arg1);
 }
 
 // Returns func_15134908's result: v0 is left as that call sets it (jal at 0x151B86DC), and func_151C0698 stores it (sw v0,0x8C at 0x151C0E64).
-void *func_151B8668(s32 arg0, u8 arg1, s32 arg2) {
+void *func_151B8668(s32 arg0, u8 arg1, s32 group) {
     struct {
         s32 x;
         s32 y;
@@ -161,7 +161,7 @@ void *func_151B8668(s32 arg0, u8 arg1, s32 arg2) {
     packet.flag = 0;
     packet.kind = 3;
     packet.extra = 0;
-    return func_15134908(&packet, 0, arg1, arg2);
+    return func_15134908(&packet, 0, arg1, group);
 }
 void func_15143794(s16, s16, f32, void *);
 s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,

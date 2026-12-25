@@ -55,11 +55,11 @@ const u8 D_800A6C80[17] = {
 };
 
 void func_15165F80(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
-                   s32 arg5, s32 arg6, u8 arg7, s32 arg8) {
+                   s32 arg5, s32 arg6, u8 arg7, s32 group) {
     s32 i;
     Game193430State *effect;
 
-    effect = func_15167A68(4, arg8, 0xA8, 1, arg7, 1);
+    effect = func_15167A68(4, group, 0xA8, 1, arg7, 1);
     if (effect == 0) {
         return;
     }
@@ -103,11 +103,11 @@ void func_15165F80(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
 void func_1517E05C(s32, s32, s32);
 
 void func_15166118(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
-                   s32 arg5, s32 arg6, s32 arg7, u8 arg8, s32 arg9) {
+                   s32 arg5, s32 arg6, s32 arg7, u8 arg8, s32 group) {
     s32 i;
     Game193430State *effect;
 
-    effect = func_15167A68(4, arg9, 0xA8, 1, arg8, 1);
+    effect = func_15167A68(4, group, 0xA8, 1, arg8, 1);
     if (effect != 0) {
         effect->field_95 = 2;
         for (i = 0; i < 2; i++) {

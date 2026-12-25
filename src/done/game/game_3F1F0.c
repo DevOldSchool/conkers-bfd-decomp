@@ -45,7 +45,7 @@ void func_100226F0(void *arg0, s32 arg1);
 void *func_10022EC0(void *, const void *, u32);
 struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3);
 
-s32 func_15011D60(void *arg0) {
+s32 func_15011D60(void *owner) {
     Game3F1F0State state;
     Game3F1F0Descriptor descriptor;
     u8 *object;
@@ -55,8 +55,8 @@ s32 func_15011D60(void *arg0) {
     func_100226F0(&state, sizeof(state));
     state.unk8 = 0;
     state.randomValue = (func_150ADA20() % 121U) + 0x12C;
-    state.owner = arg0;
-    state.index = ((s32 *)arg0)[7];
+    state.owner = owner;
+    state.index = ((s32 *)owner)[7];
     if (state.index >= 4) {
         flag = 1;
     } else {

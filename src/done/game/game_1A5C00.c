@@ -40,16 +40,16 @@ typedef struct Game1A5C00Particle {
     Game1A5C00Emitter *emitter;
 } Game1A5C00Particle;
 
-s32 func_15178750(s32 arg0, Game1A5C00Particle *arg1, s16 arg2) {
+s32 func_15178750(s32 gdl, Game1A5C00Particle *arg1, s16 arg2) {
     s32 temp_t0;
-    Game1A5C00Emitter *temp_v0;
+    Game1A5C00Emitter *emitter;
 
-    temp_v0 = arg1->emitter;
+    emitter = arg1->emitter;
     temp_t0 = 1 << arg2;
-    if (temp_v0->mask & temp_t0) {
-        return func_15168118(arg0, arg1, arg2);
+    if (emitter->mask & temp_t0) {
+        return func_15168118(gdl, arg1, arg2);
     }
-    return arg0;
+    return gdl;
 }
 void func_151787A4(void) {
 
@@ -177,26 +177,26 @@ void *func_15178B98(u8 arg0) {
 /* Call context: func_15178B98: unique active project prototype */
 void * func_15178B98(u8);
 
-void func_15178BE4(u8 arg0, void *arg1, s16 arg2) {
+void func_15178BE4(u8 arg0, void *target, s16 offsetY) {
     Game1A5C00Emitter *temp_v0;
 
     temp_v0 = func_15178B98(arg0);
     if (temp_v0 != 0) {
-        temp_v0->source.target = arg1;
+        temp_v0->source.target = target;
         temp_v0->source.words[1] = 0x80000000;
-        temp_v0->offsetY = arg2;
+        temp_v0->offsetY = offsetY;
     }
 }
 /* Call context: func_15178B98: unique active project prototype */
 
-void func_15178C34(u8 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
+void func_15178C34(u8 arg0, s32 arg1, s32 arg2, s32 arg3, s16 offsetY) {
     Game1A5C00Emitter *temp_v0;
 
     temp_v0 = func_15178B98(arg0);
     if (temp_v0 != 0) {
         temp_v0->source.words[0] = (s32) ((arg1 << 0x10) | (arg2 & 0xFFFF));
         temp_v0->source.words[1] = (s32) (arg3 << 0x10);
-        temp_v0->offsetY = arg4;
+        temp_v0->offsetY = offsetY;
     }
 }
 

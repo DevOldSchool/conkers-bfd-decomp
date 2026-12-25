@@ -54,7 +54,7 @@ void func_1504715C(void *, void *);
 void func_15153F18(s16 *, void *, void *, u8, s32);
 void func_151C329C(void *, u8, s32);
 
-void func_150B06B0(GameDDB60Actor *arg0, struct127 *arg1, u8 arg2, s32 arg3) {
+void func_150B06B0(GameDDB60Actor *arg0, struct127 *arg1, u8 arg2, s32 group) {
     Vec3f position;
     s8 angle;
     GameDDB60Hit hit;
@@ -71,7 +71,7 @@ void func_150B06B0(GameDDB60Actor *arg0, struct127 *arg1, u8 arg2, s32 arg3) {
         raised.x = position.x;
         raised.y = position.y + 50.0f;
         raised.z = position.z;
-        func_151C329C(&raised, arg2, arg3);
+        func_151C329C(&raised, arg2, group);
         special.countBase = 10;
         special.countRange = 10;
         special.position = position;
@@ -88,7 +88,7 @@ void func_150B06B0(GameDDB60Actor *arg0, struct127 *arg1, u8 arg2, s32 arg3) {
         special.sizeBase = 0.707f;
         special.sizeRange = 0.507f;
         special.spinRange = 26.411001f;
-        func_15152190(&special, D_8009F810, D_8009F814, 1, 0.0f, 0, arg2, arg3);
+        func_15152190(&special, D_8009F810, D_8009F814, 1, 0.0f, 0, arg2, group);
         return;
     }
     normal.countBase = 10;
@@ -107,7 +107,7 @@ void func_150B06B0(GameDDB60Actor *arg0, struct127 *arg1, u8 arg2, s32 arg3) {
     normal.sizeBase = 0.049000002f;
     normal.sizeRange = 0.102000006f;
     normal.spinRange = 26.411001f;
-    func_15152190(&normal, D_8009F818, D_8009F81C, 1, 0.0f, 0, arg2, arg3);
+    func_15152190(&normal, D_8009F818, D_8009F81C, 1, 0.0f, 0, arg2, group);
     {
         GameDDB60Particles particles;
         s16 direction[4];
@@ -136,8 +136,8 @@ void func_150B06B0(GameDDB60Actor *arg0, struct127 *arg1, u8 arg2, s32 arg3) {
         particles.directionBase = 15.1f;
         particles.directionRange = 20.800001f;
         particles.chance = 0.5f;
-        func_15153F18(direction, &particles, &hit, arg2, arg3);
+        func_15153F18(direction, &particles, &hit, arg2, group);
         particles.kind = 1;
-        func_15153F18(direction, &particles, &hit, arg2, arg3);
+        func_15153F18(direction, &particles, &hit, arg2, group);
     }
 }

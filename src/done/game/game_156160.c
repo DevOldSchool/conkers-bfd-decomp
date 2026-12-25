@@ -282,7 +282,7 @@ void func_15128CB0(struct108 *camera) {
                 camera->zoneZ = command->data.point->z;
                 camera->zoneRadius = command->data.point->halfWidth;
                 camera->unk_714 = command->data.point->height;
-                camera->unk_716 = command->data.point->halfDepth;
+                camera->halfDepth = command->data.point->halfDepth;
                 camera->zoneCosPitch = command->data.point->cosPitch;
                 camera->zoneSinPitch = command->data.point->sinPitch;
                 camera->zoneCosYaw = command->data.point->cosYaw;

@@ -202,20 +202,20 @@ void func_15115E0C(PlacedObject *arg0, struct127 *arg1) {
 }
 void func_15115EDC(PlacedObject *arg0, struct127 *arg1) {
     f32 temp_fa0;
-    f32 temp_fa1;
+    f32 f;
     f32 temp_fv0;
     f32 temp_fv1;
 
     temp_fa0 = arg0->unk_7C.f;
-    temp_fa1 = arg0->unk_80.f;
+    f = arg0->unk_80.f;
     func_15115E0C(arg0, arg1);
     if (arg1->animationId.uh == 0x4B) {
         temp_fv0 = arg0->unk_7C.f;
         temp_fv1 = arg0->unk_80.f;
         temp_fa0 = (temp_fv0 - temp_fa0) * 4.0f;
-        temp_fa1 = (temp_fv1 - temp_fa1) * 4.0f;
+        f = (temp_fv1 - f) * 4.0f;
         arg0->unk_7C.f = temp_fv0 + temp_fa0;
-        arg0->unk_80.f = temp_fv1 + temp_fa1;
+        arg0->unk_80.f = temp_fv1 + f;
     }
 }
 

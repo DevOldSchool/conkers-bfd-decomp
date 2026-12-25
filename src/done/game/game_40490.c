@@ -607,16 +607,16 @@ typedef struct Game4049014094Packet {
     u8 unk_2D[7];
 } Game4049014094Packet;
 
-s32 func_15014094(struct178 *arg0) {
+s32 func_15014094(struct178 *zone) {
     Game4049014094Packet packet;
     u8 *temp_v0;
 
-    arg0->flags |= 4;
-    packet.owner = arg0;
-    packet.value = func_15144598(arg0);
+    zone->flags |= 4;
+    packet.owner = zone;
+    packet.value = func_15144598(zone);
     packet.zero = 0.0f;
     func_1510F800(0);
-    packet.region = func_1510FD20(arg0->x, arg0->z);
+    packet.region = func_1510FD20(zone->x, zone->z);
     packet.flag = 0;
     temp_v0 = func_15149130(0x12C, -1, 0x21, -1, 0, 0, 0x34, 0xFF, 1);
     if (temp_v0 != NULL) {
@@ -652,13 +652,13 @@ typedef struct Game4049014210Packet {
     u8 pad9[3];
 } Game4049014210Packet;
 
-s32 func_15014220(struct178 *arg0) {
+s32 func_15014220(struct178 *zone) {
     Game4049014210Packet packet;
     TimedEffect *temp_v0;
 
-    arg0->flags |= 4;
+    zone->flags |= 4;
     packet.active = 1;
-    packet.owner = arg0;
+    packet.owner = zone;
     packet.value = 0.0f;
     temp_v0 = func_15149130(0x12C, -1, 0x26, -1, 0, 0x24, 0xC, 0xFF, 0);
     if (temp_v0 != NULL) {
@@ -687,7 +687,7 @@ typedef struct Game40490ScaledPacket {
     f32 zero;
 } Game40490ScaledPacket;
 
-s32 func_150142EC(struct178 *arg0) {
+s32 func_150142EC(struct178 *zone) {
     Game40490ScaledPacket packet;
     f32 factor;
     f32 low0;
@@ -696,19 +696,19 @@ s32 func_150142EC(struct178 *arg0) {
     f32 high1;
     u32 first;
 
-    arg0->flags |= 4;
+    zone->flags |= 4;
     if (D_80082FA0 >= 2) {
         return 1;
     }
     if ((D_800D2E4C[TASK_BEACH_ASSAULT >> 3] & (1 << (TASK_BEACH_ASSAULT & 7))) && (D_800BE9F0 == LEVEL_W2_HARBOUR)) {
         return 1;
     }
-    low0 = (f32)(arg0->unk_1C.w & 0xFFFF) * 0.001f;
-    high0 = (f32)((arg0->unk_1C.w >> 16) & 0xFFFF) * 0.001f;
-    low1 = (f32)(arg0->unk_20 & 0xFFFF) * 0.001f;
-    high1 = (f32)((arg0->unk_20 >> 16) & 0xFFFF) * 0.001f;
-    factor = func_1514462C(arg0);
-    packet.owner = arg0;
+    low0 = (f32)(zone->unk_1C.w & 0xFFFF) * 0.001f;
+    high0 = (f32)((zone->unk_1C.w >> 16) & 0xFFFF) * 0.001f;
+    low1 = (f32)(zone->unk_20 & 0xFFFF) * 0.001f;
+    high1 = (f32)((zone->unk_20 >> 16) & 0xFFFF) * 0.001f;
+    factor = func_1514462C(zone);
+    packet.owner = zone;
     packet.scaledX = low0 * factor * 1.271516e-10f;
     packet.scaledY = high0 * factor * 1.271516e-10f;
     packet.x = low1;
@@ -735,34 +735,34 @@ typedef struct Game40490144B8Packet {
 f32 func_150484A0(f32, f32);
 void func_15145974(void *, f32 *, f32 *);
 
-s32 func_150144B8(struct178 *arg0) {
+s32 func_150144B8(struct178 *zone) {
     Game40490144B8Packet packet;
     register u32 value;
     struct { f32 direction[3]; f32 matrix[16]; } scratch;
 
-    arg0->flags |= 4;
+    zone->flags |= 4;
     if (D_80082FA0 >= 2) {
         return 1;
     }
-    func_150A8050(scratch.matrix, arg0->pitch, arg0->yaw, 0.0f);
+    func_150A8050(scratch.matrix, zone->pitch, zone->yaw, 0.0f);
     func_150A7960(scratch.matrix, 0.0f, 100.0f, 0.0f, &scratch.direction[0], &scratch.direction[1], &scratch.direction[2]);
     func_15145974(scratch.direction, &packet.angleX, &packet.angleY);
     packet.angleX *= 0.017453292f;
     packet.angleY *= 0.017453292f;
-    packet.low = arg0->unk_18.w & 0xFFU;
-    packet.range = (arg0->unk_18.w >> 8) & 0xFFU;
+    packet.low = zone->unk_18.w & 0xFFU;
+    packet.range = (zone->unk_18.w >> 8) & 0xFFU;
     value = func_150ADA20();
-    packet.owner = arg0;
+    packet.owner = zone;
     packet.choice = value % (u32)(packet.range + 1) + packet.low;
-    packet.countX = (arg0->unk_18.w >> 16) & 0xFFU;
-    packet.countY = (arg0->unk_18.w >> 24) & 0xFFU;
-    packet.sizeX = (f32)(arg0->unk_1C.w & 0xFFU) * 0.015625f;
-    packet.sizeY = (f32)((arg0->unk_1C.w >> 8) & 0xFFU) * 0.015625f;
-    packet.steps = (f32)((arg0->unk_1C.w >> 24) & 0xFFU);
+    packet.countX = (zone->unk_18.w >> 16) & 0xFFU;
+    packet.countY = (zone->unk_18.w >> 24) & 0xFFU;
+    packet.sizeX = (f32)(zone->unk_1C.w & 0xFFU) * 0.015625f;
+    packet.sizeY = (f32)((zone->unk_1C.w >> 8) & 0xFFU) * 0.015625f;
+    packet.steps = (f32)((zone->unk_1C.w >> 24) & 0xFFU);
     packet.inverse = 1.0f / packet.steps;
-    packet.height = (f32)arg0->height * packet.inverse;
-    packet.arc = func_150484A0((f32)arg0->halfWidth, (f32)arg0->height);
-    packet.factor = (f32)((arg0->unk_1C.w >> 16) & 0xFFU) * 0.00390625f * 0.7853982f;
+    packet.height = (f32)zone->height * packet.inverse;
+    packet.arc = func_150484A0((f32)zone->halfWidth, (f32)zone->height);
+    packet.factor = (f32)((zone->unk_1C.w >> 16) & 0xFFU) * 0.00390625f * 0.7853982f;
     value = (u32)func_15149130(0x12C, -1, 0x2A, -1, 0, 0, 0x38, 0xFF, 0);
     if (value != 0) {
         func_10022EC0((void *)((u32)value + 0x28U), &packet, 0x38);
@@ -851,28 +851,28 @@ typedef struct Game4049014B60Packet {
     s8 active;
 } Game4049014B60Packet;
 
-s32 func_15014B60(struct178 *arg0) {
+s32 func_15014B60(struct178 *zone) {
     Game4049014B60Packet packet;
     TimedEffect *result;
     s32 i;
     s32 lightPosition[3];
 
-    arg0->flags |= 4;
+    zone->flags |= 4;
     packet.active = 1;
-    packet.owner = arg0;
-    packet.position[0] = arg0->x;
-    packet.position[1] = arg0->y;
-    packet.position[2] = arg0->z;
+    packet.owner = zone;
+    packet.position[0] = zone->x;
+    packet.position[1] = zone->y;
+    packet.position[2] = zone->z;
     packet.angle[0] = (f32)((osGetCount() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
     packet.angle[1] = (f32)((osGetCount() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
     packet.angle[2] = (f32)((osGetCount() * func_150ADA20()) & 0xFFFF) * 0.000015259022f * 360.0f;
-    packet.scale[0] = (f32)(arg0->unk_18.w & 0xFFFF) * 0.15258789f * 0.001f;
-    packet.scale[1] = (f32)((arg0->unk_18.w >> 16) & 0xFFFF) * 0.15258789f * 0.001f;
-    packet.scale[2] = (f32)(arg0->unk_1C.w & 0xFFFF) * 0.15258789f * 0.001f;
-    packet.rate = (f32)((arg0->unk_1C.w >> 16) & 0xFFFF) * 0.45776367f * 0.000001f;
-    lightPosition[0] = arg0->x;
-    lightPosition[1] = arg0->y;
-    lightPosition[2] = arg0->z;
+    packet.scale[0] = (f32)(zone->unk_18.w & 0xFFFF) * 0.15258789f * 0.001f;
+    packet.scale[1] = (f32)((zone->unk_18.w >> 16) & 0xFFFF) * 0.15258789f * 0.001f;
+    packet.scale[2] = (f32)(zone->unk_1C.w & 0xFFFF) * 0.15258789f * 0.001f;
+    packet.rate = (f32)((zone->unk_1C.w >> 16) & 0xFFFF) * 0.45776367f * 0.000001f;
+    lightPosition[0] = zone->x;
+    lightPosition[1] = zone->y;
+    lightPosition[2] = zone->z;
     for (i = 0; i < 6; i++) {
         LightSettings light;
 
@@ -952,10 +952,10 @@ s32 func_15014F6C(struct178 *arg0) {
 }
 void func_1515F25C(WeightedZone **, WeightedZone *);
 
-s32 func_150150A4(s32 arg0) {
+s32 func_150150A4(s32 zone) {
     WeightedZone *temp_v0;
 
-    temp_v0 = func_1515F1B0(arg0);
+    temp_v0 = func_1515F1B0(zone);
     if (temp_v0 == 0) {
         return 1;
     }
@@ -1076,7 +1076,7 @@ typedef struct Game15354Packet {
     s32 zero;
 } Game15354Packet;
 
-void func_15015354(struct178 *arg0) {
+void func_15015354(struct178 *zone) {
     Game15354Packet packet;
     TimedEffect *result;
     Vec3f origin;
@@ -1084,26 +1084,26 @@ void func_15015354(struct178 *arg0) {
     f32 matrix[16];
     u8 index;
 
-    packet.owner = arg0;
+    packet.owner = zone;
     packet.index = -1;
     packet.elapsed = 0.0f;
-    arg0->disabled = 1;
-    origin.x = arg0->x;
-    origin.y = arg0->y;
-    origin.z = arg0->z;
-    corners[0].x = arg0->halfWidth;
+    zone->disabled = 1;
+    origin.x = zone->x;
+    origin.y = zone->y;
+    origin.z = zone->z;
+    corners[0].x = zone->halfWidth;
     corners[0].y = 0.0f;
-    corners[0].z = arg0->halfDepth;
-    corners[1].x = arg0->halfWidth;
+    corners[0].z = zone->halfDepth;
+    corners[1].x = zone->halfWidth;
     corners[1].y = 0.0f;
-    corners[1].z = -arg0->halfDepth;
-    corners[2].x = -arg0->halfWidth;
+    corners[1].z = -zone->halfDepth;
+    corners[2].x = -zone->halfWidth;
     corners[2].y = 0.0f;
-    corners[2].z = -arg0->halfDepth;
-    corners[3].x = -arg0->halfWidth;
+    corners[2].z = -zone->halfDepth;
+    corners[3].x = -zone->halfWidth;
     corners[3].y = 0.0f;
-    corners[3].z = arg0->halfDepth;
-    func_150A8050(matrix, arg0->pitch, arg0->yaw, 0.0f);
+    corners[3].z = zone->halfDepth;
+    func_150A8050(matrix, zone->pitch, zone->yaw, 0.0f);
     index = 0;
     matrix[12] = origin.x;
     matrix[13] = origin.y;
@@ -1126,7 +1126,7 @@ void func_15015354(struct178 *arg0) {
     packet.edges[3].y = packet.corners[0].y - packet.corners[3].y;
     packet.edges[3].z = packet.corners[0].z - packet.corners[3].z;
     func_1510F800(0);
-    packet.region = func_1510FD20(arg0->x, arg0->z);
+    packet.region = func_1510FD20(zone->x, zone->z);
     packet.zero = 0;
     result = func_15149130(300, -1, 0x3D, -1, 0, 0x2E, sizeof(packet), 0xFF, 0);
     if (result != NULL) {

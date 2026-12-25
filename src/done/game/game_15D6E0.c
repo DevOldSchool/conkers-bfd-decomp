@@ -89,10 +89,10 @@ Game15D6E0Update D_80089670[] = {
 };
 
 void func_15130230(void *arg0, void *arg1) {
-    u8 temp_v0;
+    u8 cameraUpdateCallback;
 
-    temp_v0 = D_800B0DF0->cameraUpdateCallback;
-    if (temp_v0 != 0) {
-        D_80089670[temp_v0](arg0);
+    cameraUpdateCallback = D_800B0DF0->cameraUpdateCallback;
+    if (cameraUpdateCallback != 0) {
+        D_80089670[cameraUpdateCallback](arg0);
     }
 }

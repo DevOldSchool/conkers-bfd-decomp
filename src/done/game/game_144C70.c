@@ -190,7 +190,7 @@ typedef struct Game144C70MotionState {
     u8 flags;
     u8 pad50[0x23];
     u8 motion;
-    u16 unk74;
+    u16 sound;
     u8 pad76[6];
     s32 unk7C;
     f32 unk80;
@@ -438,7 +438,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                     speed = 30.0f;
                 }
                 accel += 0.03f;
-                if (accel > 0.2f && arg0->unk74 == 0) {
+                if (accel > 0.2f && arg0->sound == 0) {
                     func_15114D24(arg0, sound, 0x7D00, 0x5DC, 0xDAC, 0);
                 }
                 arg0->angle += speed;
@@ -851,7 +851,7 @@ typedef struct Game144C70VertexState {
     s32 active;
 } Game144C70VertexState;
 
-void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
+void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 group) {
     Gfx *cmd;
     u32 word;
     u32 base;
@@ -874,7 +874,7 @@ void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
                 v = &((Game144C70VertexState *)arg0)->vertices[(bits & 0xFF) / 10 + base];
                 if (((Game144C70Vertex *)arg1)->x == v->x && ((Game144C70Vertex *)arg1)->y == v->y && ((Game144C70Vertex *)arg1)->z == v->z) {
                     found = 1;
-                    v->group = arg3;
+                    v->group = group;
                 } else {
                     bits >>= 8;
                 }
@@ -886,8 +886,8 @@ void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
                         x = v->x;
                         z = v->z;
                         if (arg2 < z * z + x * x) {
-                            v->group = arg3;
-                            func_151194D4(arg0, v, arg2, arg3);
+                            v->group = group;
+                            func_151194D4(arg0, v, arg2, group);
                         }
                     }
                     bits >>= 8;

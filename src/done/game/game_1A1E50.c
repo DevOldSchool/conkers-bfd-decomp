@@ -25,7 +25,7 @@ void func_1510C8A8(void);
 void func_1517DE5C(void);
 void func_151880C0(void);
 
-void func_151749F8(s32 arg0, s32 arg1) {
+void func_151749F8(s32 level, s32 arg1) {
     u8 callback;
 
     func_15165F70();
@@ -66,7 +66,7 @@ typedef Game1A1E50DisplayCommand *(*Game1A1E50Callback)(Game1A1E50DisplayCommand
     command->words.word1 = (u32)&D_80089470;                     \
 }
 
-Game1A1E50DisplayCommand *func_15174AA4(Game1A1E50DisplayCommand *arg0, s32 arg1, s32 arg2) {
+Game1A1E50DisplayCommand *func_15174AA4(Game1A1E50DisplayCommand *arg0, s32 level, s32 arg2) {
     GAME1A1E50_PIPE_SYNC(arg0++);
     GAME1A1E50_MATRIX(arg0++);
     if (D_800B0DF0->firstDrawCallback != 0) {
@@ -76,7 +76,7 @@ Game1A1E50DisplayCommand *func_15174AA4(Game1A1E50DisplayCommand *arg0, s32 arg1
     return arg0;
 }
 
-Game1A1E50DisplayCommand *func_15174B48(Game1A1E50DisplayCommand *arg0, s32 arg1, s32 arg2) {
+Game1A1E50DisplayCommand *func_15174B48(Game1A1E50DisplayCommand *arg0, s32 level, s32 arg2) {
     GAME1A1E50_PIPE_SYNC(arg0++);
     GAME1A1E50_MATRIX(arg0++);
     if (D_800B0DF0->secondDrawCallback != 0) {

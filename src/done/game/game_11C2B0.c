@@ -63,7 +63,7 @@ typedef struct Game11C2B0Actor {
 
 void *func_150EEF80(struct Game11C2B0Actor *, u8, u8, s32);
 
-void func_150EEE00(struct127 *arg0, u8 arg1) {
+void func_150EEE00(struct127 *arg0, u8 slot) {
     typedef struct { u8 beforeFlags[0x94]; s32 flags; } ActorFlags;
     struct {
         s32 position[3];
@@ -71,11 +71,11 @@ void func_150EEE00(struct127 *arg0, u8 arg1) {
         f32 transformed[3];
     } work;
 
-    if (!(D_800A163C[arg1] & ((ActorFlags *)arg0)->flags)) {
-        func_150EEF80((Game11C2B0Actor *)arg0, arg1, 0xFF, 1);
+    if (!(D_800A163C[slot] & ((ActorFlags *)arg0)->flags)) {
+        func_150EEF80((Game11C2B0Actor *)arg0, slot, 0xFF, 1);
         if (arg0->jointMatrices != 0) {
-            func_15143134(&D_800A15F0[arg1].x, work.transformed,
-                           (s32)&arg0->jointMatrices[D_800A1638[arg1]]);
+            func_15143134(&D_800A15F0[slot].x, work.transformed,
+                           (s32)&arg0->jointMatrices[D_800A1638[slot]]);
             work.descriptor.flags = 3;
             work.descriptor.updateCallback = -1;
             work.descriptor.timer = (func_150ADA20() % 3U) + 4;
@@ -180,7 +180,7 @@ LightEffect *func_150F0198(u8, u8, u8, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 
-void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
     Game11C2B0Beam *result;
     Game11C2B0Spawn spawn;
     Game11C2B0Link link;
@@ -190,7 +190,7 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
     if (arg0 == NULL) {
         return NULL;
     }
-    if (arg1 >= 2) {
+    if (slot >= 2) {
         return NULL;
     }
     link.phase10 = func_150ADA68() * 6.2831855f;
@@ -199,7 +199,7 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
     link.group = arg0->group;
     link.target = func_15083E90(0x12);
     link.targetGroup = 0x12;
-    link.slot = arg1;
+    link.slot = slot;
     link.direction = D_800A5480;
     link.flags = 0;
     spawn.texture = 0x94;
@@ -231,7 +231,7 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
     spawn.unk_50 = 0;
     spawn.fadeTime = 1;
     spawn.fadeRate = 0xFF;
-    result = func_1513D2F0(&spawn, D_800A4AA0, 0x1D, 0, 0, 0x1C, 0, 0, 0, 0x44, arg2, arg3);
+    result = func_1513D2F0(&spawn, D_800A4AA0, 0x1D, 0, 0, 0x1C, 0, 0, 0, 0x44, arg2, group);
     if (result != NULL) {
         func_10022EC0(&result->link, &link, sizeof(link));
         // RULE-EXCEPTION: block, opened after the link copy so the FP stores are not sunk past it (no block or a block opened before the copy scores 509); dest is declared inside it, reached first as &result->link (dest at function scope scores 13, pair's home moves from 0x64 to 0x60)
@@ -269,19 +269,19 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
             attach.effect = result;
             part.unk_4C = 1;
             for (attach.index = 0; attach.index < 2; attach.index++) {
-                dest->parts[attach.index] = func_151A7950(&part, 0x10, arg2, arg3);
+                dest->parts[attach.index] = func_151A7950(&part, 0x10, arg2, group);
                 if (dest->parts[attach.index] != NULL) {
                     func_10022EC0(dest->parts[attach.index]->unk_60, &attach, sizeof(attach));
                 }
             }
             pair.effect = result;
             pair.value = 0.0f;
-            dest->glow = func_15149130(0x12C, -1, 0x22, -1, 0, 0x20, 8, arg2, arg3);
+            dest->glow = func_15149130(0x12C, -1, 0x22, -1, 0, 0x20, 8, arg2, group);
             if (dest->glow != NULL) {
                 func_10022EC0(&dest->glow->unk_28, &pair, sizeof(pair));
             }
-            dest->unk_28 = func_150EFEC8((u8 *)arg0, arg1, 0xFF, 0xD9, 0xA0, (s32)result, arg2, arg3);
-            dest->light = func_150F0198(0x46, 0xFF, 0x82, 0, (s32)result, arg2, arg3);
+            dest->unk_28 = func_150EFEC8((u8 *)arg0, slot, 0xFF, 0xD9, 0xA0, (s32)result, arg2, group);
+            dest->light = func_150F0198(0x46, 0xFF, 0x82, 0, (s32)result, arg2, group);
         }
     }
     return result;

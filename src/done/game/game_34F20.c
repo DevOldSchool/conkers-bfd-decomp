@@ -330,7 +330,7 @@ void func_15008230(void) {
 }
 void func_1501D044(s32);
 
-void func_15008248(s32 arg0) {
+void func_15008248(s32 level) {
     s32 i;
 
     D_800C3638 = 0;

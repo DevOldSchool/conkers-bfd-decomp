@@ -17,7 +17,7 @@ void func_15145EA4(f32 **, f32 **, s32, s32);
 void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_150FEC28(void *, s32, void *, void *, void *, s32, s32);
 
-void func_150FB324(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_150FB324(struct127 *owner, s32 arg1, s32 group) {
     Vec3f result94;
     Vec3f result88;
     Vec3f result7C;
@@ -29,7 +29,7 @@ void func_150FB324(struct127 *arg0, s32 arg1, s32 arg2) {
     Vec3f vec50 = D_800A1D48;
     Vec3f vec44 = D_800A1D54;
 
-    if (arg0->jointMatrices == NULL) {
+    if (owner->jointMatrices == NULL) {
         return;
     }
     {
@@ -42,13 +42,13 @@ void func_150FB324(struct127 *arg0, s32 arg1, s32 arg2) {
         outputs[0] = &result94.x;
         outputs[1] = &result88.x;
         outputs[2] = &result7C.x;
-        matrix = (s32)&arg0->jointMatrices[14];
+        matrix = (s32)&owner->jointMatrices[14];
         func_15145EA4(inputs, outputs, matrix, 3);
         delta->x -= result88.x;
         delta->y -= result88.y;
         delta->z -= result88.z;
     }
     // RULE-EXCEPTION: byte read of the homed arg1, the reference reloads lbu 0xA7($sp) for each call; (u8)arg1 scores 690
-    func_150FEC28(arg0, 0xE, &vec68, &vec5C, &result94, ((u8 *)&arg1)[3], arg2);
-    func_151D4408(&result88, delta, matrix, arg0, 1.0f, ((u8 *)&arg1)[3], arg2);
+    func_150FEC28(owner, 0xE, &vec68, &vec5C, &result94, ((u8 *)&arg1)[3], group);
+    func_151D4408(&result88, delta, matrix, owner, 1.0f, ((u8 *)&arg1)[3], group);
 }

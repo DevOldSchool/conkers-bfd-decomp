@@ -57,7 +57,7 @@ void *func_151BEEE0(f32, f32 *, s32, u8, u8, u8, s32, u8, s32);
 s32 func_1510FD20(s32, s32);
 
 /* The three ROM callers pass seven arguments (0x15013D38, 0x1502460C, 0x150265CC); arg5 and arg6 are never read. */
-s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s32 arg6) {
+s32 func_151BE850(Vec3f *arg0, f32 rate, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s32 arg6) {
     s32 result;
     s32 surface;
 
@@ -72,7 +72,7 @@ s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s3
         Game1EBD00Shades shades;
 
         shades = D_800AA8B0;
-        trail.rate = arg1;
+        trail.rate = rate;
         packet.field3C = 0;
         packet.field40 = 0;
         packet.field41 = 0;
@@ -81,7 +81,7 @@ s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s3
         {
             Vec3f offset;
 
-            func_151436B4(arg1 * 0.017453292f, 0.0f, 39.0f, &offset);
+            func_151436B4(rate * 0.017453292f, 0.0f, 39.0f, &offset);
             trail.position.x = arg0->x + offset.x;
             trail.position.y = arg0->y + offset.y - 40.0f;
             trail.position.z = arg0->z + offset.z;
@@ -123,7 +123,7 @@ s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s3
             func_10022EC0(&((Game1EBD00Object *)result)->trail, &trail, 0x18);
         }
     } else {
-        result = (s32)func_151BEEE0(arg1, &arg0->x, 3, 0xFF, arg4, arg3, surface, 0xFF, 1);
+        result = (s32)func_151BEEE0(rate, &arg0->x, 3, 0xFF, arg4, arg3, surface, 0xFF, 1);
     }
     return result;
 }

@@ -88,7 +88,7 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
 
-void func_150D3360(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_150D3360(struct127 *actor, u8 arg1, s32 group) {
     Game100810Spawn spawn;
     Game100810Link owner;
     TrailEffect *object;
@@ -105,13 +105,13 @@ void func_150D3360(struct127 *arg0, u8 arg1, s32 arg2) {
     owner.active = 1;
     owner.effects[0] = 0;
     owner.effects[1] = 0;
-    owner.actor = arg0;
-    owner.actorKey = arg0->unique_id;
-    owner.handle = func_1503195C(arg0, (arg0->id == 0x48) ? 0x7A : 0x79, 0);
+    owner.actor = actor;
+    owner.actorKey = actor->unique_id;
+    owner.handle = func_1503195C(actor, (actor->id == 0x48) ? 0x7A : 0x79, 0);
     if (owner.handle == NULL) {
         return;
     }
-    if (func_150D4AE0(&spawn.position.x, &direction.x, arg0, (s32)owner.handle) != 0) {
+    if (func_150D4AE0(&spawn.position.x, &direction.x, actor, (s32)owner.handle) != 0) {
         spawn.flags |= 4;
     } else {
         spawn.position.x = 0.0f;
@@ -121,7 +121,7 @@ void func_150D3360(struct127 *arg0, u8 arg1, s32 arg2) {
         direction.z = 0.0f;
         direction.y = 500.0f;
     }
-    object = func_15147A80(&spawn, (void *)0x20, 0x14, 0, 0xD, 0xD, 0, 0, 0, arg1, arg2);
+    object = func_15147A80(&spawn, (void *)0x20, 0x14, 0, 0xD, 0xD, 0, 0, 0, arg1, group);
     if (object == NULL) {
         return;
     }
@@ -133,7 +133,7 @@ void func_150D3360(struct127 *arg0, u8 arg1, s32 arg2) {
     }
     func_1000FA64(0x5B4, link->actor->x_position, link->actor->y_position,
                   link->actor->z_position, 1000, 1000, 200, func_150D5124, (s32)link, 0x5B4, 0xC, 0);
-    if (D_8008FD8C < 7 || arg0->camera != 0) {
+    if (D_8008FD8C < 7 || actor->camera != 0) {
         func_1000FA64(0x5BC, link->actor->x_position, link->actor->y_position,
                       link->actor->z_position, 1000, 1000, 200, func_150D5124, (s32)link, 0x5BC, 0xC, 0);
     }
@@ -194,7 +194,7 @@ void func_150D3360(struct127 *arg0, u8 arg1, s32 arg2) {
         glow.channels[3] = 6;
         glow.visibility = 0;
         glow.viewMask = 0xFF;
-        link->effects[0] = (struct Game100810Effect *)func_151407D0(&glowParameters, 0x60, &glow, 0, 0, 0, 0, -1, arg1, arg2);
+        link->effects[0] = (struct Game100810Effect *)func_151407D0(&glowParameters, 0x60, &glow, 0, 0, 0, 0, -1, arg1, group);
     }
     {
         Game100810EffectParameters sparkParameters;
@@ -256,7 +256,7 @@ void func_150D3360(struct127 *arg0, u8 arg1, s32 arg2) {
         spark.scales[0] = 1.0f;
         spark.scales[1] = 1.0f;
         spark.scales[2] = 1.0f;
-        link->effects[1] = (struct Game100810Effect *)func_151407D0(&sparkParameters, 0x68, &spark, 0, 0x27, 0, 0, -1, arg1, arg2);
+        link->effects[1] = (struct Game100810Effect *)func_151407D0(&sparkParameters, 0x68, &spark, 0, 0x27, 0, 0, -1, arg1, group);
         if (link->effects[1] != 0) {
             func_10022EC0(&link->effects[1]->effect, &sparkLink, 8);
         }
@@ -282,7 +282,7 @@ typedef struct Game100810TrailVertex {
 
 typedef struct Game100810Trail {
     u8 unk_00;
-    u8 unk_01;
+    u8 group;
     u8 unk_02[0xA];
     u8 unk_0C;
     u8 unk_0D[3];
@@ -421,7 +421,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
                     if (func_1515C0F8((struct Game1890A0State *)actor, &out) == 0) {
                         out = (u8 *)&D_800A5480;
                     }
-                    func_150D4D58(&arg0->position, (Vec3f *)out, actor->yaw, arg0->unk_0C, arg0->unk_01);
+                    func_150D4D58(&arg0->position, (Vec3f *)out, actor->yaw, arg0->unk_0C, arg0->group);
                 }
             } else if (link->active == 2) {
                 if (sub != NULL) {
@@ -846,7 +846,7 @@ typedef struct {
 f32 func_150ADA68(void);
 void func_15143794(s16, s16, f32, void *);
 
-void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 arg4) {
+void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 group) {
     Game100810Descriptor packet;
     u32 random1;
     u32 random0;
@@ -903,7 +903,7 @@ void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 arg4) {
         random1 = (func_150ADA20() & 1) ? 0x80 : 0;
         random0 = (func_150ADA20() & 1) ? 0x40 : 0;
         packet.flags |= (s32)(random0 | random1);
-        func_15130280(&packet, 1, NULL, 0, arg3, arg4);
+        func_15130280(&packet, 1, NULL, 0, arg3, group);
         count--;
     } while (count > 0);
 }

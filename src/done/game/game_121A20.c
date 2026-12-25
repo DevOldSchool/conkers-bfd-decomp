@@ -73,7 +73,7 @@ s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 
 void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
-                   f32 arg3, f32 arg4, f32 arg5, u8 arg6, s32 arg7, u8 arg8, s32 arg9) {
+                   f32 arg3, f32 arg4, f32 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
     Game121A20Descriptor descriptor;
     Vec3f direction;
     Vec3f delta;
@@ -139,7 +139,7 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
         descriptor.field74 = 0xFF;
         descriptor.field4C = 0.0f;
         descriptor.field78 = arg7;
-        result = func_1513264C(&descriptor, 3, 0xFF, 0, 0x28, arg8, arg9);
+        result = func_1513264C(&descriptor, 3, 0xFF, 0, 0x28, arg8, group);
         if (result != NULL) {
             func_10022EC0(result + 0x170, &motion, 0x28U);
         }
@@ -231,7 +231,7 @@ void func_150F4CFC(Game121A20Actor *arg0, u8 arg1, u8 arg2) {
     }
 }
 
-void func_150F4D5C(struct108 *arg0, s8 arg1, u8 arg2, u8 arg3, s32 arg4) {
+void func_150F4D5C(struct108 *arg0, s8 arg1, u8 arg2, u8 arg3, s32 group) {
     struct {
         struct108 *field_0;
         f32 field_4;
@@ -245,7 +245,7 @@ void func_150F4D5C(struct108 *arg0, s8 arg1, u8 arg2, u8 arg3, s32 arg4) {
     packet.field_4 = 0.0f;
     packet.field_8 = arg1;
     packet.field_9 = arg2;
-    temp_v0 = func_15149130(0x12C, -1, 0x56, -1, 0, 0, 0xC, (s32) arg3, arg4);
+    temp_v0 = func_15149130(0x12C, -1, 0x56, -1, 0, 0, 0xC, (s32) arg3, group);
     if (temp_v0 != 0) {
         func_10022EC0(temp_v0 + 0x28, &packet, 0xC);
     }

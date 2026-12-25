@@ -29,7 +29,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(fabsf)
 #pragma intrinsic(sqrtf)
 
-void func_150FE860(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_150FE860(struct127 *owner, s32 arg1, s32 group) {
     Vec3f position;
     Vec3f direction;
     Vec3f right;
@@ -40,13 +40,13 @@ void func_150FE860(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 sideZ;
     s32 matrix;
 
-    func_151D5148(arg0);
-    func_15145740(arg0, &direction, &right, &up, 0.81100005f);
-    if (arg0->jointMatrices != NULL) {
+    func_151D5148(owner);
+    func_15145740(owner, &direction, &right, &up, 0.81100005f);
+    if (owner->jointMatrices != NULL) {
         s32 sources[3];
         s32 destinations[3];
 
-        matrix = (s32)&arg0->jointMatrices[D_80088BA0];
+        matrix = (s32)&owner->jointMatrices[D_80088BA0];
         sources[0] = (s32)&D_800A2000;
         sources[1] = (s32)&D_800A2018;
         sources[2] = (s32)&D_800A2024;
@@ -72,20 +72,20 @@ void func_150FE860(struct127 *arg0, s32 arg1, s32 arg2) {
             sideZ = 1.0f;
             sideX = 0.0f;
         }
-        position.x = arg0->x_position + 34.0f * sideX;
-        position.y = arg0->y_position + 49.0f;
-        position.z = arg0->z_position + 34.0f * sideZ;
+        position.x = owner->x_position + 34.0f * sideX;
+        position.y = owner->y_position + 49.0f;
+        position.z = owner->z_position + 34.0f * sideZ;
     }
     func_151C229C(&position, &direction, 0, 0, 0, 0, 300.0f, 0.0033333334f,
                    func_150ADA68() * 10.0f + 25.0f, func_150ADA68() * 200.0f + 400.0f, 50.0f,
-                   (u32)func_150ADA20() % 156U + 0x64, arg0, 1, 1, 0, 0, 1, 1,
-                   0, 0x35, 0.0f, 0xFF, -1, 0, ((u8 *)&arg1)[3], arg2);
-    if (arg0->jointMatrices != NULL && (arg0->hiddenViews & 0xF) != 0xF) {
-        func_151D3F14(&position, ((u8 *)&arg1)[3], arg2);
-        func_151D4408(&origin, &delta, matrix, arg0, 1.0f, ((u8 *)&arg1)[3], arg2);
+                   (u32)func_150ADA20() % 156U + 0x64, owner, 1, 1, 0, 0, 1, 1,
+                   0, 0x35, 0.0f, 0xFF, -1, 0, ((u8 *)&arg1)[3], group);
+    if (owner->jointMatrices != NULL && (owner->hiddenViews & 0xF) != 0xF) {
+        func_151D3F14(&position, ((u8 *)&arg1)[3], group);
+        func_151D4408(&origin, &delta, matrix, owner, 1.0f, ((u8 *)&arg1)[3], group);
         if (func_150ADA20() & 1) {
-            func_150FEC28(arg0, D_80088BA0, &D_800A2000, &D_800A200C, &position,
-                          ((u8 *)&arg1)[3], arg2);
+            func_150FEC28(owner, D_80088BA0, &D_800A2000, &D_800A200C, &position,
+                          ((u8 *)&arg1)[3], group);
         }
     }
 }
@@ -103,8 +103,8 @@ f32 func_150ADA68(void);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32,
                    u8, s32, s16, s32, s32);
 
-void func_150FEC28(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4,
-                   s32 arg5, s32 arg6) {
+void func_150FEC28(void *actor, s32 arg1, void *arg2, void *arg3, void *arg4,
+                   s32 arg5, s32 group) {
     f32 speed[2];
     s32 unused;
     s32 random[2];
@@ -113,10 +113,10 @@ void func_150FEC28(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4,
     speed[0] = (func_150ADA68() * 5.9f) + 14.1f;
     random[0] = func_150ADA20();
     random[1] = func_150ADA20();
-    func_15102B38((s32)arg0, (u8)arg1, (s32)arg2, (s32)arg3, speed,
+    func_15102B38((s32)actor, (u8)arg1, (s32)arg2, (s32)arg3, speed,
                   (random[0] & 3) + 6, 0xFF,
                   (func_150ADA68() * 270.0f) + 359.0f, (s32)arg4, 0xFF, 0,
-                  -1, (u8)arg5, arg6);
+                  -1, (u8)arg5, group);
 }
 
 /*

@@ -110,12 +110,12 @@ void sound_stop_dynamic(void *, void *, s32, void *);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 void func_151A6AB8(BeamEffect *arg0) {
-    void *temp_a0;
+    void *effect;
 
     ((Game1D3AB0State *)(arg0 + 1))->trigger->disabled = 1;
     sound_stop_dynamic(D_1000EF40, ((Game1D3AB0State *)(arg0 + 1))->trigger, 0, arg0);
-    temp_a0 = ((Game1D3AB0State *)(arg0 + 1))->effect;
-    if (temp_a0 != 0) {
-        func_1516972C(temp_a0);
+    effect = ((Game1D3AB0State *)(arg0 + 1))->effect;
+    if (effect != 0) {
+        func_1516972C(effect);
     }
 }

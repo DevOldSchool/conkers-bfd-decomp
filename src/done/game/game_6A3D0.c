@@ -43,96 +43,96 @@ void asset_relocate_untagged_offset(s32 *, s32);
  * Install model-indexed geometry/draw/texture tables; this is a shared loader.
  * See docs/evidence/assets/naming/actor_representation_asset_semantics.md.
  */
-s32 func_1503CF20(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
+s32 func_1503CF20(s32 model, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
     Game6A3D0StreamHeader *header;
     s32 i;
     u32 size;
     u32 count;
     s32 result;
 
-    if (arg0 == 0xFF) {
+    if (model == 0xFF) {
         return 0;
     }
-    if (arg0 >= 0xBB) {
+    if (model >= 0xBB) {
         return 0;
     }
     result = 0;
-    if (D_800D19A0[arg0] != 0) {
+    if (D_800D19A0[model] != 0) {
         return 0;
     }
-    header = (Game6A3D0StreamHeader *)func_1502B6BC(&size, 7, 0, 2, 1, arg0);
+    header = (Game6A3D0StreamHeader *)func_1502B6BC(&size, 7, 0, 2, 1, model);
     if (header == NULL) {
         return 1;
     }
-    D_800D19A0[arg0] = (Vtx *)(header + 1);
-    D_800C4020[arg0] = header->vertices;
-    D_800C4488[arg0] = header->displayLists;
-    D_800C48F0[arg0] = header->altDisplayLists;
-    D_800C4BE0[arg0] = header->joints;
-    D_800C5338[arg0] = header->textures;
-    D_800C5048[arg0] = header->normals;
-    D_800C4310[arg0] = header->vertexSize >> 2;
+    D_800D19A0[model] = (Vtx *)(header + 1);
+    D_800C4020[model] = header->vertices;
+    D_800C4488[model] = header->displayLists;
+    D_800C48F0[model] = header->altDisplayLists;
+    D_800C4BE0[model] = header->joints;
+    D_800C5338[model] = header->textures;
+    D_800C5048[model] = header->normals;
+    D_800C4310[model] = header->vertexSize >> 2;
     // RULE-EXCEPTION: reuse, count holds the data end then the alt list count; both share home 0x68(sp) (sw 0x1503D09C, sw 0x1503D140); a separate local scores 1927
-    count = D_800C4020[arg0] != NULL ? (u32)D_800C4020[arg0] : (u32)D_800C4488[arg0];
-    D_800C57A0[arg0] = (count - (u32)header - 0x38) >> 4;
-    D_800C4778[arg0] = header->displayListSize >> 2;
-    for (i = 0; i < D_800C4778[arg0]; i++) {
-        asset_relocate_untagged_offset((s32 *)&D_800C4488[arg0][i], (s32)header);
-        func_1503D368((s8 *)D_800C4488[arg0][i], (s32)header);
+    count = D_800C4020[model] != NULL ? (u32)D_800C4020[model] : (u32)D_800C4488[model];
+    D_800C57A0[model] = (count - (u32)header - 0x38) >> 4;
+    D_800C4778[model] = header->displayListSize >> 2;
+    for (i = 0; i < D_800C4778[model]; i++) {
+        asset_relocate_untagged_offset((s32 *)&D_800C4488[model][i], (s32)header);
+        func_1503D368((s8 *)D_800C4488[model][i], (s32)header);
     }
     count = header->altDisplayListSize >> 2;
     for (i = 0; i < count; i++) {
-        asset_relocate_untagged_offset((s32 *)&D_800C48F0[arg0][i], (s32)header);
-        func_1503D368((s8 *)D_800C48F0[arg0][i], (s32)header);
+        asset_relocate_untagged_offset((s32 *)&D_800C48F0[model][i], (s32)header);
+        func_1503D368((s8 *)D_800C48F0[model][i], (s32)header);
     }
-    D_800C5628[arg0] = header->textureSize / sizeof(ModelTexture);
-    D_800C4ED0[arg0] = header->jointSize >> 4;
+    D_800C5628[model] = header->textureSize / sizeof(ModelTexture);
+    D_800C4ED0[model] = header->jointSize >> 4;
     if (arg3 != 0) {
-        result |= model_load_descriptor_flat_textures(arg0);
+        result |= model_load_descriptor_flat_textures(model);
         if (result == 0) {
-            for (i = 0; i < D_800C4778[arg0]; i++) {
-                func_1510CE60((s32)D_800C4488[arg0][i], 0, 0, 0x3E, NULL);
+            for (i = 0; i < D_800C4778[model]; i++) {
+                func_1510CE60((s32)D_800C4488[model][i], 0, 0, 0x3E, NULL);
             }
         }
     }
     if (result == 0) {
-        func_1503D984(arg0);
-        result |= func_1503D804(arg0);
+        func_1503D984(model);
+        result |= func_1503D804(model);
     }
     if (result == 0 && ((arg2 != NULL && (((Game6A3D0Node *)arg2)->flags & 0x4000)) || (arg4 & 1))) {
-        if (func_150028BC(arg0) != 0) {
+        if (func_150028BC(model) != 0) {
             result |= 8;
         }
     }
     if (result == 0) {
-        result |= func_1503D774(arg0, NULL);
+        result |= func_1503D774(model, NULL);
         if (result == 0) {
-            result |= func_1503D660(arg0, 0);
+            result |= func_1503D660(model, 0);
         }
     }
     if (result != 0) {
         // RULE-EXCEPTION: value-neutral cast, the reference loads, tests and passes one copy in $a0 (0x1503D2B0-0x1503D2BC); without it a move $a0,$v0 is added
-        if ((s32)D_800C6360[arg0] != 0) {
-            func_10004074((s32)D_800C6360[arg0]);
+        if ((s32)D_800C6360[model] != 0) {
+            func_10004074((s32)D_800C6360[model]);
         }
-        func_1503DD1C(arg0);
-        if (D_800C5C08[arg0] != 0) {
-            func_10004074((s32)D_800C5C08[arg0]);
-            D_800C5C08[arg0] = 0;
+        func_1503DD1C(model);
+        if (D_800C5C08[model] != 0) {
+            func_10004074((s32)D_800C5C08[model]);
+            D_800C5C08[model] = 0;
         }
-        if (D_800C6070[arg0] != 0) {
-            func_10004074((s32)D_800C6070[arg0]);
-            D_800C6070[arg0] = 0;
+        if (D_800C6070[model] != 0) {
+            func_10004074((s32)D_800C6070[model]);
+            D_800C6070[model] = 0;
         }
-        if (D_800D19A0[arg0] != 0) {
-            func_10004074((s32)((Game6A3D0StreamHeader *)D_800D19A0[arg0] - 1));
-            D_800D19A0[arg0] = 0;
+        if (D_800D19A0[model] != 0) {
+            func_10004074((s32)((Game6A3D0StreamHeader *)D_800D19A0[model] - 1));
+            D_800D19A0[model] = 0;
         }
     }
     return result;
 }
 
-void func_1503D368(s8 *arg0, s32 arg1) {
+void func_1503D368(s8 *arg0, s32 baseAddress) {
     s32 i;
     s8 *entry;
 
@@ -141,11 +141,11 @@ void func_1503D368(s8 *arg0, s32 arg1) {
             entry = &arg0[i << 3];
             switch (entry[0]) {
             case 1:
-                asset_relocate_untagged_offset((s32 *)&entry[4], arg1);
+                asset_relocate_untagged_offset((s32 *)&entry[4], baseAddress);
                 break;
             case -0x24:
                 if ((u8)entry[3] == 0xE) {
-                    asset_relocate_untagged_offset((s32 *)&entry[4], arg1);
+                    asset_relocate_untagged_offset((s32 *)&entry[4], baseAddress);
                 }
                 break;
             }
@@ -240,21 +240,21 @@ void func_1503D45C(s32 *, s32);
 void animation_routes_relocate_event_offsets(AnimationRoute *, s32);
 void func_1503D510(s32);
 
-s32 func_1503D660(s32 arg0, s32 arg1) {
+s32 func_1503D660(s32 modelIndex, s32 arg1) {
     u32 size;
     void ***slot;
     void **data;
 
-    slot = (void ***)&D_800D1588[arg0];
+    slot = (void ***)&D_800D1588[modelIndex];
     if (*slot != 0) {
         return 0;
     }
-    data = (void **)func_1503D5F0(arg0);
+    data = (void **)func_1503D5F0(modelIndex);
     data = (void **)func_1502B5C8(&size, 2, 0xF, data);
     if (data == 0) {
         *slot = 0;
-        D_800C5A90[arg0] = 0;
-        func_1503D510(arg0);
+        D_800C5A90[modelIndex] = 0;
+        func_1503D510(modelIndex);
         return 4;
     }
     *slot = data;
@@ -269,8 +269,8 @@ s32 func_1503D660(s32 arg0, s32 arg1) {
         (*slot)[2] = (u8 *)*slot + (s32)(*slot)[2];
     }
     *slot = (void **)((u8 *)*slot + 0x10);
-    animation_routes_relocate_event_offsets((AnimationRoute *)*slot, arg0);
-    func_1503D510(arg0);
+    animation_routes_relocate_event_offsets((AnimationRoute *)*slot, modelIndex);
+    func_1503D510(modelIndex);
     return 0;
 }
 s32 *func_1502B6BC(u32 *, s32, s32, s32, ...);
@@ -385,24 +385,24 @@ s32 model_load_descriptor_flat_textures(s32);
 s32 func_15084044(void *, s32);
 void func_1510CE60(s32, s32, s32, s32, void *);
 
-s32 func_1503DA9C(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 func_1503DA9C(struct127 *arg0, s32 model, s32 arg2, s32 arg3) {
     u8 *node;
     s32 i;
     s32 result;
     Gfx *dl;
 
     node = (u8 *)arg0->spawnRecord;
-    if (D_800D19A0[arg1] == 0) {
-        result = func_1503CF20(arg1, 0, node, arg3, arg0->unk_AC);
+    if (D_800D19A0[model] == 0) {
+        result = func_1503CF20(model, 0, node, arg3, arg0->unk_AC);
     } else {
         result = 0;
-        if (((node != 0 && (((SpawnRecord *)node)->flags & 0x4000)) || (arg0->unk_AC & 1)) && D_800C5C08[arg1] == 0) {
-            func_150028BC(arg1);
+        if (((node != 0 && (((SpawnRecord *)node)->flags & 0x4000)) || (arg0->unk_AC & 1)) && D_800C5C08[model] == 0) {
+            func_150028BC(model);
         }
-        if (arg3 != 0 && D_800C5628[arg1] != 0 && D_800C5338[arg1]->address < 0x10000000U) {
-            result = model_load_descriptor_flat_textures(arg1);
-            for (i = 0; i < D_800C4778[arg1]; i++) {
-                dl = D_800C4488[arg1][i];
+        if (arg3 != 0 && D_800C5628[model] != 0 && D_800C5338[model]->address < 0x10000000U) {
+            result = model_load_descriptor_flat_textures(model);
+            for (i = 0; i < D_800C4778[model]; i++) {
+                dl = D_800C4488[model][i];
                 func_1510CE60((s32)dl, 0, 0, 0x3E, 0);
             }
         }

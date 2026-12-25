@@ -16,12 +16,12 @@ void func_15016680(void) {
 void *func_10003C40(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_1502B7F0(SpawnPoint **arg0, s32 arg1, ...);
 
-void func_15016690(s32 arg0) {
+void func_15016690(s32 level) {
     u32 count;
 
     D_800D2120 = -1;
     D_800D2124 = -1;
-    count = func_1502B7F0(&D_800D212C, 3, 0xC, arg0, 6) / sizeof(SpawnPoint);
+    count = func_1502B7F0(&D_800D212C, 3, 0xC, level, 6) / sizeof(SpawnPoint);
     D_800D2128 = count;
 
     if (count == 0) {

@@ -653,7 +653,7 @@ void func_15003570(void) {
 void func_150026E8(s32);
 s32 func_15002878(void);
 
-void func_15003668(s32 arg0) {
+void func_15003668(s32 level) {
     s32 size;
     s32 index;
     s32 start;
@@ -728,7 +728,7 @@ s32 func_1500390C(s32 cachedAddress) {
     }
     return -1;
 }
-void func_150039B0(s32 arg0) {
+void func_150039B0(s32 level) {
 
 }
 

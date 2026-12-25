@@ -113,7 +113,7 @@ f32 func_150ADA68(void);
 
 typedef struct Game104C44Actor {
     u8 unk_0;
-    u8 unk_1;
+    u8 group;
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D[0x1B];
@@ -170,7 +170,7 @@ void func_15104C44(Game104C44Actor *arg0) {
                         beam.life = func_150ADA20() % 13U + 8;
                         beam.color[3] = func_150ADA20() % 156U + 0x64;
                         beam.count = func_150ADA20() % 3U + 5;
-                        func_15105CE0(&beam, 0, arg0->unk_C, arg0->unk_1);
+                        func_15105CE0(&beam, 0, arg0->unk_C, arg0->group);
                     }
                     state->pending -= 1.0f;
                 } while (state->pending > 1.0f);
@@ -180,24 +180,24 @@ void func_15104C44(Game104C44Actor *arg0) {
 }
 
 typedef struct struct205 { u8 pad0[0x14]; u8 unk14; } struct205;
-typedef struct struct206 { struct205 *unk0; u16 unk4; u8 pad6[2]; s16 unk8; u8 padA[2]; u8 unkC; u8 padD[0x63]; s32 *unk70; } struct206;
+typedef struct struct206 { struct205 *owner; u16 unk4; u8 pad6[2]; s16 unk8; u8 padA[2]; u8 unkC; u8 padD[0x63]; s32 *unk70; } struct206;
 typedef struct struct207 { u8 pad0[0x28]; struct206 *unk28; } struct207;
 
 void func_15104FF8(struct207 *arg0, s32 arg1, u8 arg2) {
     struct206 *m = (struct206 *)&arg0->unk28;
-    if ((arg2 == 0x38) && (m->unk0->unk14 == 1)) {
+    if ((arg2 == 0x38) && (m->owner->unk14 == 1)) {
         m->unk8 = 300;
-        sound_stop_dynamic(D_1000EF40, (struct205 *)((s32)m->unk0), 0);
+        sound_stop_dynamic(D_1000EF40, (struct205 *)((s32)m->owner), 0);
         func_1000FA64(
             0x236,
-            ((s16 *)m->unk0)[0],
-            ((s16 *)m->unk0)[1],
-            ((s16 *)m->unk0)[2],
+            ((s16 *)m->owner)[0],
+            ((s16 *)m->owner)[1],
+            ((s16 *)m->owner)[2],
             0x4000,
             0x5DC,
             0x3E8,
             D_1000EF40,
-            m->unk0,
+            m->owner,
             0,
             8,
             0);
@@ -488,12 +488,12 @@ void func_151058B4(TimedEffect *arg0) {
 void func_1508B20C(f32, f32, f32, s32);
 
 void func_15105BC8(TimedEffect *arg0) {
-    s16 *temp_v0;
+    s16 *shape;
 
     if (((Game131F30Handle *)(arg0 + 1))->flags & 1) {
-        temp_v0 = ((Game131F30Handle *)(arg0 + 1))->shape;
-        func_1508B20C((f32)temp_v0[0], (f32)temp_v0[1],
-                       (f32)temp_v0[2], 0x43FA0000);
+        shape = ((Game131F30Handle *)(arg0 + 1))->shape;
+        func_1508B20C((f32)shape[0], (f32)shape[1],
+                       (f32)shape[2], 0x43FA0000);
     }
 }
 typedef struct Game131F30Effect {

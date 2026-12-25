@@ -34,7 +34,7 @@ void func_150D26F0(TimedEffect *arg0) {
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 
-void func_150D278C(s32 arg0, void *arg1, u8 arg2, s32 arg3) {
+void func_150D278C(s32 arg0, void *arg1, u8 arg2, s32 group) {
     u8 packet[0x60];
     u8 *object;
 
@@ -58,7 +58,7 @@ void func_150D278C(s32 arg0, void *arg1, u8 arg2, s32 arg3) {
         packet[0x5E] = object[2];
     }
     object = func_15149130((s16)((func_150ADA20() % 101U) + 0x64), -1,
-                           0x32, -1, 1, 0, 0x60, arg2, arg3);
+                           0x32, -1, 1, 0, 0x60, arg2, group);
     if (object != 0) {
         func_10022EC0(object + 0x28, packet, 0x60);
     }

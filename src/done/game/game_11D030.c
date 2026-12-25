@@ -131,18 +131,18 @@ typedef struct Game11D030SpawnOwner {
 void *func_10022EC0(void *, const void *, u32);
 s32 func_151407D0();
 
-s32 func_150EFEC8(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
-                   s32 arg5, u8 arg6, s32 arg7) {
+s32 func_150EFEC8(u8 *actor, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
+                   s32 arg5, u8 arg6, s32 group) {
     s32 value;
     Game11D030SpawnParameters parameters;
     Game11D030SpawnDescriptor descriptor;
     Game11D030SpawnOwner owner;
 
-    owner.actor = arg0;
-    owner.kind = arg0[0x3B];
+    owner.actor = actor;
+    owner.kind = actor[0x3B];
     owner.mode = arg1;
     owner.data = (BeamEffect *)arg5;
-    descriptor.texture = D_8008FD00(arg0, arg1);
+    descriptor.texture = D_8008FD00(actor, arg1);
     descriptor.callbackSet = 3;
     descriptor.modes = 0x2203;
     descriptor.lifetime = 0x12C;
@@ -198,7 +198,7 @@ s32 func_150EFEC8(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     parameters.colors[3] = 0xFF;
     parameters.state = 0xA;
     parameters.mode = -1;
-    value = func_151407D0(&parameters, 0x6C, &descriptor, 0x1E, 0, 0, 0, -1, arg6, arg7);
+    value = func_151407D0(&parameters, 0x6C, &descriptor, 0x1E, 0, 0, 0, -1, arg6, group);
     if (value != 0) {
         func_10022EC0((FlareBeamEffect *)value + 1, &owner, 0xC);
     }
@@ -225,7 +225,7 @@ s32 func_150F00EC(FlareBeamEffect *arg0) {
 }
 void *func_10022EC0(void *, const void *, u32);
 
-LightEffect *func_150F0198(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5, s32 arg6) {
+LightEffect *func_150F0198(u8 range, u8 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5, s32 group) {
     LightEffect *value;
     struct {
         s32 payload;
@@ -241,8 +241,8 @@ LightEffect *func_150F0198(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5
     locals.position[0] = 0;
     locals.position[1] = 0;
     locals.position[2] = 0;
-    value = func_151602C0(&locals.settings, &locals.position[0], arg0, arg1, arg2,
-                          arg3, 0xFF, 0, 4, arg5, arg6);
+    value = func_151602C0(&locals.settings, &locals.position[0], range, arg1, arg2,
+                          arg3, 0xFF, 0, 4, arg5, group);
     if (value != 0) {
         func_10022EC0(value + 1, &locals.payload, 4);
     }

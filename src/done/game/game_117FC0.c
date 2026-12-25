@@ -28,7 +28,7 @@ typedef struct Game117FC0Emitter {
 
 typedef struct Game117FC0Actor {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
     u8 padD[0x1B];
@@ -99,7 +99,7 @@ void func_150EAB10(Game117FC0Actor *arg0) {
                     position[2] = (s32)effect.position.y;
                     result = func_151602C0(&descriptor, position,
                         emitter->colour[3], emitter->colour[0], emitter->colour[1],
-                        emitter->colour[2], 0xFF, 0, 0x40, arg0->fieldC, arg0->field1);
+                        emitter->colour[2], 0xFF, 0, 0x40, arg0->fieldC, arg0->group);
                     if (result != 0) {
                         func_10022EC0(result + 1, &effect, 0x40);
                     }

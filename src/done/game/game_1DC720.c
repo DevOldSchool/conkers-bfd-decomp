@@ -29,11 +29,11 @@ typedef struct Game1DC720EffectPacket {
 
 typedef struct Game1DC720Actor {
     u8 pad0[0x3B];
-    u8 field3B;
+    u8 uniqueId;
 } Game1DC720Actor;
 
 
-void *func_151AF270(Game1DC720Actor *arg0, u8 arg1, s32 arg2) {
+void *func_151AF270(Game1DC720Actor *arg0, u8 arg1, s32 group) {
     void *result;
     Game1DC720EffectPacket packet;
 
@@ -43,7 +43,7 @@ void *func_151AF270(Game1DC720Actor *arg0, u8 arg1, s32 arg2) {
     func_1516962C(0x28, (struct127 *)arg0, 0x16);
     packet.field0 = 0;
     packet.field4 = 0;
-    packet.field8 = arg0->field3B;
+    packet.field8 = arg0->uniqueId;
     packet.field10 = 1;
     packet.field14 = 0.0f;
     packet.field18 = 0.0f;
@@ -56,7 +56,7 @@ void *func_151AF270(Game1DC720Actor *arg0, u8 arg1, s32 arg2) {
     packet.field2C = -1;
     packet.field2D = 9;
     packet.fieldC = arg0;
-    result = func_1513418C(&packet, 0, arg1, arg2);
+    result = func_1513418C(&packet, 0, arg1, group);
     return result;
 }
 typedef struct {

@@ -26,7 +26,7 @@ f32 func_15047C00(f32);
 
 void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f32 arg6, s16 arg7,
                    s16 arg8, s16 arg9, s16 arg10, s16 arg11, s16 arg12, s16 arg13, s16 arg14, u8 arg15,
-                   s32 arg16) {
+                   s32 group) {
     Game1E6B40Packet packet;
     s32 initialHeight;
     f32 deltaX;
@@ -102,7 +102,7 @@ void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f
     packet.blue = blue;
     packet.alpha = 0xFF;
     packet.flags = 0;
-    func_15167D84(&packet, 0, 0, -1, arg15, arg16);
+    func_15167D84(&packet, 0, 0, -1, arg15, group);
 }
 
 typedef struct Game1E6B40Pulse {
@@ -210,27 +210,27 @@ typedef struct Game1E6B40Controller {
     s16 lifetime;
 } Game1E6B40Controller;     // size 0x2C
 
-void func_151B9BF0(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4,
-    s16 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, s16 arg10, s16 arg11,
-    s16 arg12, s32 arg13, u8 arg14, s32 arg15) {
+void func_151B9BF0(s32 resource, s32 arg1, s16 arg2, s16 arg3, s16 arg4,
+    s16 fall, s16 fallRange, s16 speed, s16 speedRange, s16 targetScale, s16 scale, s16 arg11,
+    s16 lifetime, s32 position, u8 arg14, s32 group) {
     Game1E6B40Controller *temp_v0;
 
-    temp_v0 = func_15167A68(7, arg15, 0x2C, 0, (s32)arg14, 1);
+    temp_v0 = func_15167A68(7, group, 0x2C, 0, (s32)arg14, 1);
     if (temp_v0 != 0) {
-        temp_v0->resource = arg0;
+        temp_v0->resource = resource;
         temp_v0->mode = arg1;
         temp_v0->x = arg2;
         temp_v0->y = arg3;
         temp_v0->z = arg4;
-        temp_v0->fall = arg5;
-        temp_v0->fallRange = arg6;
-        temp_v0->speed = arg7;
-        temp_v0->speedRange = arg8;
-        temp_v0->targetScale = arg9;
-        temp_v0->scale = arg10;
+        temp_v0->fall = fall;
+        temp_v0->fallRange = fallRange;
+        temp_v0->speed = speed;
+        temp_v0->speedRange = speedRange;
+        temp_v0->targetScale = targetScale;
+        temp_v0->scale = scale;
         temp_v0->count = arg11;
-        temp_v0->lifetime = arg12;
-        temp_v0->position = (f32 *)arg13;
+        temp_v0->lifetime = lifetime;
+        temp_v0->position = (f32 *)position;
     }
 }
 void func_151B9690(s32, s32, s16, s16, s16, s32, f32, s16, s16, s16, s16, s16, s16, s16, s16, u8, s32);

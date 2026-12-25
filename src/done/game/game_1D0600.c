@@ -38,7 +38,7 @@ typedef struct Game1D0600Particle {
 
 typedef struct Game1D0600Owner {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
     u8 padD[0x2B];
@@ -112,5 +112,5 @@ void func_151A3150(Game1D0600Owner *arg0) {
     descriptor.fields70[1] = 0;
     descriptor.fields70[2] = -1;
     descriptor.fields70[3] = -1;
-    func_15152B38(&descriptor, (s32) arg0->fieldC, (s32) arg0->field1, arg0);
+    func_15152B38(&descriptor, (s32) arg0->fieldC, (s32) arg0->group, arg0);
 }

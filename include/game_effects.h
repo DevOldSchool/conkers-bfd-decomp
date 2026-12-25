@@ -280,7 +280,7 @@ typedef struct LightFlicker {
     f32 timer;
     f32 duration;
     f32 weight;
-    f32 value;
+    f32 range;
 } LightFlicker;
 
 /* Types 0x19 and 0x48, game_15F680.c. A model with its own motion. */
@@ -744,7 +744,7 @@ typedef struct AnimatedModelEffect {
     u8 unk_15;
     s16 timer;
     s32 modelId;            // func_1503F62C loads it, func_1518CA04 releases it
-    s32 unk_1C;
+    s32 animationSet;
     s32 unk_20;
     s32 unk_24;
     s32 unk_28;
@@ -1235,7 +1235,7 @@ typedef struct Game1D6570Emitter {
 
 typedef struct Game1D6570Preset {
     f32 first, second;
-    u8 field8, field9, fieldA, fieldB, fieldC;
+    u8 field8, field9, fieldA, callbackSet, fieldC;
     u8 padD[3];
     const Game1D6570Emitter *data;
 } Game1D6570Preset;
@@ -1321,7 +1321,7 @@ typedef struct Game127060BurstSpark {
     f32 field30;
     f32 field34;
     f32 field38;
-    f32 field3C;
+    f32 alpha;
     f32 field40;
     f32 field44;
     f32 field48;

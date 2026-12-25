@@ -28,7 +28,7 @@ f32 func_150ADA68(void);
 void func_1514373C(f32, f32, f32 *, f32 *);
 void func_15145DB4(void *, Vec3f *, Vec3f *, s32);
 
-void func_1518CD20(void *arg0, u8 arg1, s32 arg2) {
+void func_1518CD20(void *arg0, u8 arg1, s32 group) {
     u8 *result;
     Game1BA1D0Spawn spawn;
     Vec3f *points;
@@ -117,7 +117,7 @@ void func_1518CD20(void *arg0, u8 arg1, s32 arg2) {
             spawn.velocity.z = (transformed[i].z - transformed[count].z) * speed;
             spawn.acceleration = (func_150ADA68() * 880.0f + 13.0f) * 0.001f;
             spawn.color2[3] = func_150ADA20() % 176U + 80;
-            result = func_15130280(&spawn, 1, 0, 4, arg1, arg2);
+            result = func_15130280(&spawn, 1, 0, 4, arg1, group);
             if (result != NULL) {
                 func_10022EC0(result + 0xA8, &extra, 4);
             }

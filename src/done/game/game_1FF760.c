@@ -24,8 +24,8 @@ const f32 D_800AB114[1] = { 1.0f };
 
 typedef struct Game1FF760Owner {
     u8 unk_0[0x14C];
-    f32 unk_14C;
-    f32 unk_150;
+    f32 xzScale;
+    f32 yScale;
 } Game1FF760Owner;
 
 /* func_1515080C config (layout of its Game15080CConfig). */
@@ -72,7 +72,7 @@ void func_1515080C(void *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s
 void func_15152190(void *, const s32 *, const f32 *, u32, f32, u8, u8, s32);
 void func_15151A38(Game1FF760Spray *, u8, s32);
 
-void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 arg2) {
+void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 group) {
     Vec3f position;
     f32 upper;
     f32 lower;
@@ -82,7 +82,7 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 arg2) {
     if (arg0 != NULL) {
         func_10010154(0xAA, arg0, 0x7FFF, 0x3E8, 0xBB8);
         func_10010A3C(arg0);
-        radius = (arg0->unk_14C + arg0->unk_150) * 0.5f;
+        radius = (arg0->xzScale + arg0->yScale) * 0.5f;
         func_1515C244(arg0, &position, &upper, &lower);
         func_1504715C(&hit, arg0);
         {
@@ -107,7 +107,7 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 arg2) {
             burst.spinRange = 20.248001f;
             burst.chance = 1.0f;
             burst.unk_40 = 0xB;
-            func_1515080C(&burst, (s32 *)D_800AB0B0, (f32 *)D_800AB0E0, 0xC, NULL, 0, 0, 1, -1, (s32)&hit, 20.0f, 0, 0, arg1, arg2);
+            func_1515080C(&burst, (s32 *)D_800AB0B0, (f32 *)D_800AB0E0, 0xC, NULL, 0, 0, 1, -1, (s32)&hit, 20.0f, 0, 0, arg1, group);
         }
         {
             Game1FF760Debris debris;
@@ -128,7 +128,7 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 arg2) {
             debris.sizeBase = 0.10700001f;
             debris.sizeRange = 0.3f;
             debris.spinRange = 19.238f;
-            func_15152190(&debris, (s32 *)D_800AB110, (f32 *)D_800AB114, 1, 0.0f, 0, arg1, arg2);
+            func_15152190(&debris, (s32 *)D_800AB110, (f32 *)D_800AB114, 1, 0.0f, 0, arg1, group);
         }
         {
             Game1FF760Spray spray;
@@ -176,7 +176,7 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 arg2) {
             spray.unk_80 = 0xC;
             spray.unk_82 = 0x15;
             // RULE-EXCEPTION: uninitialised read, unk_84 (sp+0xD8) is never stored here, but func_15151A38 forwards it (0x15151ADC lw $t6,0x84($s0)); the matched impact spray in game_1FC830.c leaves it unset the same way
-            func_15151A38(&spray, arg1, arg2);
+            func_15151A38(&spray, arg1, group);
         }
     }
 }

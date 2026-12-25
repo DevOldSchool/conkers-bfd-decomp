@@ -13,14 +13,14 @@ s32 func_1510F8CC(s32);
 
 typedef struct {
     f32 field_0;
-    f32 field_4;
+    f32 groundY;
     f32 field_8;
     u8 field_C;
     u8 pad_D[3];
     f32 field_10;
 } Game1CDEC0Packet;
 
-void func_151A0A10(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
+void func_151A0A10(struct127 *arg0, s16 initialTimer, u8 arg2, s32 group) {
     TimedEffect *temp_v0_2;
     Game1CDEC0Packet packet;
     s32 temp_v0;
@@ -29,7 +29,7 @@ void func_151A0A10(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         packet.field_0 = arg0->x_position;
         packet.field_8 = arg0->z_position;
         if (D_800C35EA[0] != 1) {
-            packet.field_4 = arg0->groundY;
+            packet.groundY = arg0->groundY;
             packet.field_10 = 0.0f;
             temp_v0 = func_1510F8CC(arg0->groundMaterial);
             switch (temp_v0) {
@@ -44,7 +44,7 @@ void func_151A0A10(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
                     packet.field_C = 1;
                     break;
             }
-            temp_v0_2 = func_151491F4(arg1, -1, 1, 1, 0, 0x14, arg2, arg3);
+            temp_v0_2 = func_151491F4(initialTimer, -1, 1, 1, 0, 0x14, arg2, group);
             if (temp_v0_2 != 0) {
                 func_10022EC0(temp_v0_2 + 1, &packet, 0x14);
             }
@@ -69,7 +69,7 @@ void func_151A0AF8(Game1CDEC0Emitter *arg0) {
     if (arg0->packet.field_10 > 1.0f) {
         packet = &arg0->packet;
         do {
-            func_1514C678(packet->field_0, packet->field_4,
+            func_1514C678(packet->field_0, packet->groundY,
                           *(s32 *)&packet->field_8,
                           (func_150ADA68() * 25.0f) + 15.0f, 0, 0xFF, 5, 4,
                           *(u8 *)&packet->field_C, 0.0f, 0, arg0->field_C);

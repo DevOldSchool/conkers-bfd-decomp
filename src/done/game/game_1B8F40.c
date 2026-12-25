@@ -37,28 +37,28 @@ typedef struct Game1B8F40Spawn {
     s8 field1A;
 } Game1B8F40Spawn;
 
-Game1B8F40Effect *func_1518BA90(struct127 *arg0, u8 arg1, s32 arg2) {
+Game1B8F40Effect *func_1518BA90(struct127 *owner, u8 arg1, s32 group) {
     EffectLink *(*block)[104];
     Game1B8F40Spawn spawn;
     Game1B8F40Node *node;
     s32 i;
 
-    if (arg0 == 0) {
+    if (owner == 0) {
         return 0;
     }
     i = 0;
     do {
         block = &D_800DCE50[i];
         for (node = (Game1B8F40Node *)(*block)[31]; node != 0; node = (Game1B8F40Node *)node->link.next) {
-            if (node->owner == arg0 ||
-                node->type == arg0->unique_id) {
+            if (node->owner == owner ||
+                node->type == owner->unique_id) {
                 return (Game1B8F40Effect *)node;
             }
         }
         i++;
     } while ((EffectLink *(*)[104])&D_800DD190 != &D_800DCE50[i]);
 
-    switch (arg0->id + 1) {
+    switch (owner->id + 1) {
     case 0:
         return 0;
     case 8:
@@ -88,16 +88,16 @@ Game1B8F40Effect *func_1518BA90(struct127 *arg0, u8 arg1, s32 arg2) {
     default:
         return 0;
     }
-    spawn.owner = arg0;
-    spawn.type = arg0->unique_id;
-    return func_1518BCD0(&spawn, arg1, arg2);
+    spawn.owner = owner;
+    spawn.type = owner->unique_id;
+    return func_1518BCD0(&spawn, arg1, group);
 }
 
-void func_1518BBF4(struct127 *arg0) {
+void func_1518BBF4(struct127 *owner) {
     EffectLink *(*block)[104];
     EffectLink *(*end)[104];
 
-    if (arg0 != 0) {
+    if (owner != 0) {
         for (block = D_800DCE50, end = D_800DCE50 + 2; block != end; block++) {
             Game1B8F40Node *node;
 
@@ -109,8 +109,8 @@ void func_1518BBF4(struct127 *arg0) {
                 link = &D_800DD198[D_800DD190];
                 do {
                     *link = node->link.next;
-                    node->owner = arg0;
-                    if ((arg0 != 0) || (node->type == arg0->unique_id)) {
+                    node->owner = owner;
+                    if ((owner != 0) || (node->type == owner->unique_id)) {
                         func_1516972C((u8 *)node);
                     }
                     link = &D_800DD198[D_800DD190];
@@ -123,10 +123,10 @@ void func_1518BBF4(struct127 *arg0) {
 }
 void *func_10022EC0(void *, const void *, u32);
 
-Game1B8F40Effect *func_1518BCD0(void *arg0, u8 arg1, s32 arg2) {
+Game1B8F40Effect *func_1518BCD0(void *arg0, u8 arg1, s32 group) {
     Game1B8F40Effect *temp_v0;
 
-    temp_v0 = func_15167A68(0x1F, arg2, 0x44, 1, (s32) arg1, 1);
+    temp_v0 = func_15167A68(0x1F, group, 0x44, 1, (s32) arg1, 1);
     if (temp_v0 == 0) {
         return 0;
     }

@@ -54,7 +54,7 @@ s32 func_150B961C(GameE6A10Object *arg0) {
 }
 typedef struct GameE6A10Splash {
     u8 pad00;
-    u8 field01;
+    u8 group;
     u8 pad02[0xA];
     u8 field0C;
     u8 pad0D[3];
@@ -80,9 +80,9 @@ typedef struct GameE6A10Splash {
     u8 field114[0x14];
     s32 field128;
     u8 pad12C[0x20];
-    s32 field14C;
+    s32 maxLights;
     u8 pad150[0x18];
-    s32 field168;
+    s32 mask;
 } GameE6A10Splash;
 typedef struct GameE6A10Descriptor {
     u8 texture;
@@ -213,8 +213,8 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                     descriptor.field50 = arg0->field128;
                     object = func_1513D594((s32)&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
                                            (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1), func_150ADA20() & 0xFF,
-                                           500.0f, 500.0f, 0, (s32)arg0->field114, arg0->field14C,
-                                           arg0->field168, 0, 8, arg0->field0C, arg0->field01);
+                                           500.0f, 500.0f, 0, (s32)arg0->field114, arg0->maxLights,
+                                           arg0->mask, 0, 8, arg0->field0C, arg0->group);
                     if (object != NULL) {
                         func_10022EC0(object->field128, &rate, 8);
                     }
@@ -253,8 +253,8 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                 burst.growthRange = 0.31f;
                 burst.speedBase = 5.0f;
                 burst.speedRange = 7.0f;
-                burst.field58 = arg0->field14C;
-                burst.field5C = arg0->field168;
+                burst.field58 = arg0->maxLights;
+                burst.field5C = arg0->mask;
                 burst.flags[0] = 0;
                 burst.flags[1] = 0x220005;
                 burst.flags[2] = 0x1D0600;
@@ -267,7 +267,7 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                 burst.field80 = 0xA;
                 burst.field82 = 0x19;
                 burst.field84 = arg0->field128;
-                func_15151A38(&burst, arg0->field0C, arg0->field01);
+                func_15151A38(&burst, arg0->field0C, arg0->group);
             }
             func_10010F88(D_80088740, 25000, 0, 0, 0, arg0->origin.x, arg0->origin.y, arg0->origin.z, 1000, 4000);
             return 0;

@@ -16,12 +16,12 @@ typedef struct Game1DEF60B1AB0Packet {
     f32 value;
 } Game1DEF60B1AB0Packet;
 
-void func_151B1AB0(void *arg0) {
+void func_151B1AB0(void *owner) {
     TimedEffect *temp_v0;
     Game1DEF60B1AB0Packet packet;
 
-    if ((s32)arg0 != 0) {
-        packet.owner = arg0;
+    if ((s32)owner != 0) {
+        packet.owner = owner;
         packet.type = ((struct127 *)packet.owner)->unique_id;
         packet.value = 0.0f;
         temp_v0 = func_151491F4(0x3C, -1, 0x15, 1, 0x11, 0xC, 0xFF, 1);
@@ -32,7 +32,7 @@ void func_151B1AB0(void *arg0) {
 }
 typedef struct Game1DEF60Emitter {
     u8 pad00;
-    u8 field01;
+    u8 group;
     u8 pad02[0xA];
     u8 field0C;
     u8 pad0D[0x1B];
@@ -140,7 +140,7 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
                 if (func_150ADA20() & 1) {
                     descriptor.flags |= 0x80;
                 }
-                result = func_15130374(&descriptor, 1, 4, arg0->field0C, arg0->field01);
+                result = func_15130374(&descriptor, 1, 4, arg0->field0C, arg0->group);
                 if (result != NULL) {
                     func_10022EC0(result + 0xA8, &spin, 4);
                 }

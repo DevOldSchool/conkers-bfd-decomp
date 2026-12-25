@@ -83,7 +83,7 @@ typedef struct Game1368C0Spawn9410 {
 } Game1368C0Spawn9410;
 
 void *func_15109410(struct127 *arg0, s16 arg1, s8 arg2, s8 arg3,
-                   f32 arg4, s32 arg5, u8 arg6, s32 arg7) {
+                   f32 arg4, s32 arg5, u8 arg6, s32 group) {
     TimedEffect *result;
     Game1368C0Spawn9410 spawn;
     s16 type;
@@ -106,7 +106,7 @@ void *func_15109410(struct127 *arg0, s16 arg1, s8 arg2, s8 arg3,
     spawn.source = arg0;
     spawn.type = arg0->unique_id;
     result = func_15149130(type, -1, 0x1A, -1, enabled, 0x1A,
-                          arg5 + 0x14, arg6, arg7);
+                          arg5 + 0x14, arg6, group);
     if (result != 0) {
         func_10022EC0(result + 1, &spawn, 0x14U);
     }
@@ -249,7 +249,7 @@ typedef struct Game1368C0EmitterSpawn {
 
 typedef struct Game1368C0EmitterOwner {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
 } Game1368C0EmitterOwner;
@@ -313,7 +313,7 @@ void func_15109848(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
     spawn.fields60[3] = -1;
     spawn.fields60[4] = -1;
     spawn.fields60[5] = 4;
-    func_15130374((s32)&spawn, 1, 0, arg0->fieldC, arg0->field1);
+    func_15130374((s32)&spawn, 1, 0, arg0->fieldC, arg0->group);
     descriptor.countBase = 1;
     descriptor.countRange = 4;
     descriptor.position8 = *arg1;
@@ -366,7 +366,7 @@ void func_15109848(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
     descriptor.fields70[1] = 0;
     descriptor.fields70[2] = -1;
     descriptor.fields70[3] = -1;
-    func_15152B38(&descriptor, arg0->fieldC, arg0->field1);
+    func_15152B38(&descriptor, arg0->fieldC, arg0->group);
 }
 typedef struct { u8 pad0[0x3B]; u8 kind; } Game1368C0BurstParent;
 typedef struct {
@@ -452,7 +452,7 @@ typedef struct Game1368C0Spawn {
 } Game1368C0Spawn;
 
 s32 func_15109ED4(s32 arg0, s16 arg1, s8 arg2, s8 arg3,
-                   f32 arg4, s32 arg5, u8 arg6, s32 arg7) {
+                   f32 arg4, s32 arg5, u8 arg6, s32 group) {
     TimedEffect *value;
     Game1368C0Spawn spawn;
     s16 var_a0;
@@ -475,7 +475,7 @@ s32 func_15109ED4(s32 arg0, s16 arg1, s8 arg2, s8 arg3,
     spawn.source = (void *)arg0;
     /* The size addition wraps in the 32-bit target; signed overflow is not valid C. */
     value = func_15149130(var_a0, -1, 0x1B, -1, enabled,
-                             0x1B, (s32)((u32)arg5 + 0x10U), arg6, arg7);
+                             0x1B, (s32)((u32)arg5 + 0x10U), arg6, group);
     if (value != 0) {
         func_10022EC0(value + 1, &spawn, 0x10);
     }
@@ -562,7 +562,7 @@ typedef struct Game1368C0Locals {
     s32 saved;
 } Game1368C0Locals;
 
-void *func_1510A344(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
+void *func_1510A344(struct127 *arg0, s16 initialTimer, u8 arg2, s32 group) {
     TimedEffect *value;
     struct {
         void *source;
@@ -581,7 +581,7 @@ void *func_1510A344(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     locals.zero = 0.0f;
     locals.value_1 = 0.20400001f;
     locals.value_2 = 0.822f;
-    value = func_15149130(arg1, -1, 0x1C, -1, 1, 0x1C, 0x14, arg2, arg3);
+    value = func_15149130(initialTimer, -1, 0x1C, -1, 1, 0x1C, 0x14, arg2, group);
     if (value != 0) {
         func_10022EC0(value + 1, &locals.source, 0x14);
     }

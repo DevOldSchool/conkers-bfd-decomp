@@ -110,7 +110,7 @@ void func_1509B764(EventScript *arg0) {
     func_10004074((s32)arg0);
     D_800D2F48.count -= 1;
 }
-void func_1509B810(EventScript *arg0) {
+void func_1509B810(EventScript *tail) {
     EventScript *temp_v0;
     EventScript *var_v0;
     s32 var_a3;
@@ -119,12 +119,12 @@ void func_1509B810(EventScript *arg0) {
 
     mask = 0xFFFF03FF;
     var_v0 = D_800D2F48.tail;
-    key = arg0->key & mask;
+    key = tail->key & mask;
     if (D_800D2F48.count == 0) {
-        D_800D2F48.head = arg0;
-        D_800D2F48.tail = arg0;
-        arg0->next = 0;
-        arg0->prev = 0;
+        D_800D2F48.head = tail;
+        D_800D2F48.tail = tail;
+        tail->next = 0;
+        tail->prev = 0;
         D_800D2F48.count += 1;
         return;
     }
@@ -134,17 +134,17 @@ void func_1509B810(EventScript *arg0) {
         var_a3 += 1;
         if ((var_v0->key & mask) < key) {
             if (var_v0 == D_800D2F48.tail) {
-                arg0->prev = var_v0;
-                arg0->next = 0;
-                var_v0->next = arg0;
-                D_800D2F48.tail = arg0;
+                tail->prev = var_v0;
+                tail->next = 0;
+                var_v0->next = tail;
+                D_800D2F48.tail = tail;
                 D_800D2F48.count += 1;
                 return;
             }
-            arg0->prev = var_v0;
-            arg0->next = var_v0->next;
-            var_v0->next->prev = arg0;
-            var_v0->next = arg0;
+            tail->prev = var_v0;
+            tail->next = var_v0->next;
+            var_v0->next->prev = tail;
+            var_v0->next = tail;
             D_800D2F48.count += 1;
             return;
         }
@@ -152,10 +152,10 @@ void func_1509B810(EventScript *arg0) {
         } while (var_a3 < (s32)D_800D2F48.count);
     }
     temp_v0 = D_800D2F48.head;
-    D_800D2F48.head = arg0;
-    arg0->prev = 0;
-    arg0->next = temp_v0;
-    temp_v0->prev = arg0;
+    D_800D2F48.head = tail;
+    tail->prev = 0;
+    tail->next = temp_v0;
+    temp_v0->prev = tail;
     D_800D2F48.count += 1;
 }
 EventScript *func_1502B5C8(void *, s32, ...);

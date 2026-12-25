@@ -182,11 +182,11 @@ typedef struct Game1D0840TimedObject {
     u8 pad1C[2];
     u16 flags1E;
     u8 pad20[5];
-    u8 field25;
+    u8 capacity;
     u8 pad26[6];
-    s8 field2C;
-    s8 field2D;
-    s8 field2E;
+    s8 count;
+    s8 tail;
+    s8 head;
     u8 pad2F[0x25];
     Vec3f output54;
     u8 pad60[0x34];
@@ -200,16 +200,16 @@ s32 func_151A361C(Game1D0840TimedObject *arg0) {
     Game1D0840TimedEntry *entry;
     s32 index;
 
-    if (arg0->field2C < 2 && (state->flags30 & 1)) {
+    if (arg0->count < 2 && (state->flags30 & 1)) {
         return 0;
     }
     state->field4C = (u32)state->field4C + (u32)(s32)state->field2A * (u32)D_800BE9E4;
-    index = arg0->field2E;
-    if (index != arg0->field2D) {
+    index = arg0->head;
+    if (index != arg0->tail) {
         do {
             index--;
             if (index < 0) {
-                index = arg0->field25 - 1;
+                index = arg0->capacity - 1;
             }
             entry = &entries[index];
             if (entry->field12 > 0) {
@@ -221,19 +221,19 @@ s32 func_151A361C(Game1D0840TimedObject *arg0) {
             entry->fieldC += D_800BE9A4 * state->field24;
             if (entry->field10 < 0) {
                 state->flags30 &= ~2;
-                while (index != arg0->field2D) {
-                    arg0->field2D++;
-                    if (arg0->field2D == arg0->field25) {
-                        arg0->field2D = 0;
+                while (index != arg0->tail) {
+                    arg0->tail++;
+                    if (arg0->tail == arg0->capacity) {
+                        arg0->tail = 0;
                     }
-                    arg0->field2C--;
+                    arg0->count--;
                 }
-                entries[arg0->field2D].field10 = 0;
+                entries[arg0->tail].field10 = 0;
             }
-        } while (index != arg0->field2D);
+        } while (index != arg0->tail);
     }
-    if (arg0->field2C > 0) {
-        arg0->output54 = entries[arg0->field2D].value0;
+    if (arg0->count > 0) {
+        arg0->output54 = entries[arg0->tail].value0;
     } else {
         arg0->output54.x = 0.0f;
         arg0->output54.y = 0.0f;
@@ -320,7 +320,7 @@ s32 func_151A37C0(Game1D0840TimedObject *object) {
         do {
             Game1D0840TimedEntry *entry;
 
-            entry = &entries[object->field2E];
+            entry = &entries[object->head];
             entry->value0 = point;
             entry->fieldC = value;
             entry->field10 = state->field18;
@@ -328,17 +328,17 @@ s32 func_151A37C0(Game1D0840TimedObject *object) {
             entry->field15 = state->field44;
             state->field44 += state->field28 + (u32) func_150ADA20() % (state->field29 + 1);
             entry->field14 = 0xFF;
-            object->field2E++;
-            if (object->field2E == object->field25) {
-                object->field2E = 0;
+            object->head++;
+            if (object->head == object->capacity) {
+                object->head = 0;
             }
-            object->field2C++;
-            if (object->field2E == object->field2D) {
-                object->field2D++;
-                if (object->field2D == object->field25) {
-                    object->field2D = 0;
+            object->count++;
+            if (object->head == object->tail) {
+                object->tail++;
+                if (object->tail == object->capacity) {
+                    object->tail = 0;
                 }
-                object->field2C--;
+                object->count--;
             }
             point.x += xStep;
             point.y += yStep;
@@ -382,7 +382,7 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
+Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     Vtx_t *vtx;
     Game1D0840RibbonPoint *records;
     Game1D0840RibbonSettings *settings;
@@ -449,12 +449,12 @@ Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
                     } while (remaining != 0 && cursor != arg0->head);
                 }
             }
-            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
-            arg1 = func_15142B7C(arg1, 1, 0x160600);
-            arg1 = func_15142C10(arg1, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
-            arg1 = func_15142CF0(arg1, 0, 0, 0, 0, 0, 0, &flag);
-            arg1 = func_1513F4E4(arg1, 6, &flag);
-            arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
+            gdl = func_15142B7C(gdl, 1, 0x160600);
+            gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
+            gdl = func_15142CF0(gdl, 0, 0, 0, 0, 0, 0, &flag);
+            gdl = func_1513F4E4(gdl, 6, &flag);
+            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
             if (arg0->flags & 2) {
                 index = arg0->head - 1;
                 if (index < 0) {
@@ -564,9 +564,9 @@ Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
                 vtx->cn[3] = nextAlpha;
                 vtx->flag = 0;
                 vtx++;
-                gSPVertex(arg1++, vtx - 4, 4, 0);
-                gSP1Triangle(arg1++, 0, 1, 2, 0);
-                gSP1Triangle(arg1++, 1, 3, 2, 0);
+                gSPVertex(gdl++, vtx - 4, 4, 0);
+                gSP1Triangle(gdl++, 0, 1, 2, 0);
+                gSP1Triangle(gdl++, 1, 3, 2, 0);
                 if (curTexture < nextTexture) {
                     func_10022EC0(vtx, vtx - 2, 0x20);
                     vtx[-2].tc[0] -= 0x4000;
@@ -589,7 +589,7 @@ Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
             } while (previous != arg0->tail);
         }
     }
-    return arg1;
+    return gdl;
 }
 
 void func_151A4590(struct127 *arg0, u8 arg1) {
@@ -980,18 +980,18 @@ typedef struct Game1D0840TransformRequest {
 void func_15143134(const f32 *, f32 *, s32);
 
 s32 func_151A4E34(Game1D0840TransformRequest *arg0, f32 *arg1) {
-    f32 (*temp_v1)[4][4];
+    f32 (*jointMatrices)[4][4];
     struct127 *temp_v0;
 
     temp_v0 = arg0->source;
-    temp_v1 = temp_v0->jointMatrices;
-    if (temp_v1 == NULL) {
+    jointMatrices = temp_v0->jointMatrices;
+    if (jointMatrices == NULL) {
         return 0;
     }
     if ((temp_v0->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
-    func_15143134(arg0->input, arg1, (s32)temp_v1 + (arg0->transformIndex << 6));
+    func_15143134(arg0->input, arg1, (s32)jointMatrices + (arg0->transformIndex << 6));
     return 1;
 }
 void func_151A4E9C(TrailEffect *arg0) {

@@ -166,12 +166,12 @@ void *func_150E63A0(Game1136E0Strip *arg0, s16 arg1) {
     return result;
 }
 s32 func_150E679C(BeamEffect *arg0) {
-    s16 temp_v0;
+    s16 timer;
     s32 temp_v1;
 
-    temp_v0 = arg0->timer;
-    if (temp_v0 < 8) {
-        temp_v1 = temp_v0 << 5;
+    timer = arg0->timer;
+    if (timer < 8) {
+        temp_v1 = timer << 5;
         if (temp_v1 < (s32)arg0->alpha) {
             arg0->alpha = (u8) temp_v1;
         }

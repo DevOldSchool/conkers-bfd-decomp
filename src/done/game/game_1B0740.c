@@ -28,8 +28,8 @@ void func_151839F0(s32, s32);
 void func_15183ACC(s32);
 s32 func_15184118(struct127 *);
 
-s32 func_15183290(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8,
-                  s32 arg9, s32 arg10) {
+s32 func_15183290(s32 homeX, s32 homeY, s32 homeZ, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 range, s32 heightRange,
+                  s32 minRange, s32 arg10) {
     s32 i;
     struct127 *target;
 
@@ -41,25 +41,25 @@ s32 func_15183290(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     if (i == 4) {
         return -1;
     }
-    arg7 *= 16;
-    arg8 *= 16;
-    arg9 *= 16;
+    range *= 16;
+    heightRange *= 16;
+    minRange *= 16;
     target = D_800DBFF0[arg6].actor;
     switch (arg4) {
     case 0:
-        func_15177F90(arg3, 0, 0xFE, arg0, arg1, arg2, 0, 0x7FFF, 0xFF, 1, 0);
+        func_15177F90(arg3, 0, 0xFE, homeX, homeY, homeZ, 0, 0x7FFF, 0xFF, 1, 0);
         break;
     case 1:
-        func_15177F90(arg3, (s32)&D_800CC2E4, 0xFE, arg0, arg1, arg2, 0, 0x7FFF, 0xFF, 1, 0);
+        func_15177F90(arg3, (s32)&D_800CC2E4, 0xFE, homeX, homeY, homeZ, 0, 0x7FFF, 0xFF, 1, 0);
         break;
     case 2:
         func_151838B0(0);
-        func_15175390(arg3, i, arg0, arg1, arg2, 0x3F, arg6, 0x1E, 0, 0x30003, 0xA, 0, 0, 1, 2, 0.8f, 0.5f,
+        func_15175390(arg3, i, homeX, homeY, homeZ, 0x3F, arg6, 0x1E, 0, 0x30003, 0xA, 0, 0, 1, 2, 0.8f, 0.5f,
                       arg10);
         break;
     case 3:
         if (func_15184118(target)) {
-            func_15174BF0(arg3, i, arg0, arg1, arg2, arg6, 0.8f, 0.5f, arg10);
+            func_15174BF0(arg3, i, homeX, homeY, homeZ, arg6, 0.8f, 0.5f, arg10);
             break;
         }
         return -1;
@@ -67,18 +67,18 @@ s32 func_15183290(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
         return -1;
     case 4:
         func_151839F0(7, 10);
-        func_15174FA4(arg3, i, arg0, arg1, arg2, arg7 * 4, arg6, 0, 0.8f, 0.5f);
+        func_15174FA4(arg3, i, homeX, homeY, homeZ, range * 4, arg6, 0, 0.8f, 0.5f);
         break;
     case 10:
         func_15183ACC(7);
-        func_15174FA4(arg3, i, arg0, arg1, arg2, arg7 * 4, arg6, 1, 0.8f, 0.5f);
+        func_15174FA4(arg3, i, homeX, homeY, homeZ, range * 4, arg6, 1, 0.8f, 0.5f);
         break;
     case 11:
         func_15183ACC(2);
         func_15183ACC(3);
         func_15183ACC(4);
         func_15183ACC(5);
-        func_15175390(arg3, i, arg0, arg1, arg2, arg7, arg6, arg8, arg9, 0x4D, 0x15, 3, 2, -1, 0, 0.8f, 0.5f,
+        func_15175390(arg3, i, homeX, homeY, homeZ, range, arg6, heightRange, minRange, 0x4D, 0x15, 3, 2, -1, 0, 0.8f, 0.5f,
                       arg10);
         break;
     case 5:
@@ -86,17 +86,17 @@ s32 func_15183290(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
         func_15183ACC(3);
         func_15183ACC(4);
         func_15183ACC(5);
-        func_15175390(arg3, i, arg0, arg1, arg2, arg7, arg6, arg8, arg9, 0x4D, 0x15, 3, 2, -1, 2, 0.8f, 0.5f,
+        func_15175390(arg3, i, homeX, homeY, homeZ, range, arg6, heightRange, minRange, 0x4D, 0x15, 3, 2, -1, 2, 0.8f, 0.5f,
                       arg10);
         break;
     case 6:
         func_15183974(8);
-        func_15175390(arg3, i, arg0, arg1, arg2, arg7, arg6, arg8, arg9, 0x7D, 0x44, 2, 8, -1, 2, 0.8f, 0.5f,
+        func_15175390(arg3, i, homeX, homeY, homeZ, range, arg6, heightRange, minRange, 0x7D, 0x44, 2, 8, -1, 2, 0.8f, 0.5f,
                       arg10);
         break;
     case 7:
         func_15183ACC(6);
-        func_15175390(arg3, i, arg0, arg1, arg2, arg7, arg6, arg8, arg9, 0x4D, 0x14, 0, 6, 0, 2, 0.04f, 0.025f,
+        func_15175390(arg3, i, homeX, homeY, homeZ, range, arg6, heightRange, minRange, 0x4D, 0x14, 0, 6, 0, 2, 0.04f, 0.025f,
                       arg10);
         break;
     case 9:
@@ -288,10 +288,10 @@ void func_15183D28(void) {
     }
 }
 s32 func_15184118(struct127 *arg0) {
-    struct126 *temp_v0;
+    struct126 *extension;
 
-    temp_v0 = arg0->extension;
-    if ((temp_v0 != 0) && (temp_v0->unk57 != 0)) {
+    extension = arg0->extension;
+    if ((extension != 0) && (extension->unk57 != 0)) {
         return 1;
     }
     return 0;

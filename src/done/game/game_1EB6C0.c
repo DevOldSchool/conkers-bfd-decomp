@@ -36,8 +36,8 @@ s32 func_151BE210(BeamEffect *arg0) {
         s->field34 = func_150ADA68() * s->field30 + s->field2C;
     }
     scale = 0.65000004f;
-    s->field3C += (s->field34 - s->field3C) * 0.4f;
-    arg0->alpha = s->field3C;
+    s->alpha += (s->field34 - s->alpha) * 0.4f;
+    arg0->alpha = s->alpha;
     s->field40 += (s->field48 - s->field40) * scale;
     s->field44 += (s->field4C - s->field44) * scale;
     return 1;
@@ -49,15 +49,15 @@ typedef struct Game169510RibbonScale {
 
 void *func_1513FAB4(void *arg0, u8 arg1, Game169510RibbonScale *arg2, s16 arg3);
 
-void *func_151BE4B8(BeamEffect *arg0, s16 arg1) {
+void *func_151BE4B8(BeamEffect *owner, s16 arg1) {
     Game127060BurstSpark *state;
     struct127 *linked;
     Game169510RibbonScale scale;
 
-    linked = ((Game127060BurstSpark *)(arg0 + 1))->owner;
-    if ((linked->unique_id != ((Game127060BurstSpark *)(arg0 + 1))->id) ||
-        (state = (Game127060BurstSpark *)(arg0 + 1), linked->interaction_state == 0)) {
-        func_1516972C(arg0);
+    linked = ((Game127060BurstSpark *)(owner + 1))->owner;
+    if ((linked->unique_id != ((Game127060BurstSpark *)(owner + 1))->id) ||
+        (state = (Game127060BurstSpark *)(owner + 1), linked->interaction_state == 0)) {
+        func_1516972C(owner);
         return 0;
     }
     if (!(state->field58 & 1)) {
@@ -65,7 +65,7 @@ void *func_151BE4B8(BeamEffect *arg0, s16 arg1) {
     }
     scale.width = state->field40 * state->field54;
     scale.length = state->field44 * state->field54;
-    return func_1513FAB4(arg0, 0, &scale, arg1);
+    return func_1513FAB4(owner, 0, &scale, arg1);
 }
 /* What follows the sprites that func_151BD43C makes. */
 typedef struct Game1EB6C0SpritePayload {

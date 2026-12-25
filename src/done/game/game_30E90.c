@@ -10,10 +10,10 @@ typedef struct Game30E90Entry {
     s16 x;
     s16 y;
     s16 z;
-    s16 unk_06;
-    s16 unk_08;
-    s16 unk_0A;
-    s32 unk_0C;
+    s16 angleX;
+    s16 angleY;
+    s16 angleZ;
+    s32 commands;
     s32 type;
     union {
         u32 id;
@@ -21,22 +21,22 @@ typedef struct Game30E90Entry {
     } callback;
     s32 unk_18;
     u8 unk_1C[0x4];
-    f32 unk_20;
-    f32 unk_24;
-    f32 unk_28;
-    u8 unk_2C;
-    u8 unk_2D;
-    u16 unk_2E;
-    u16 unk_30;
-    u8 unk_32;
+    f32 scaleX;
+    f32 scaleY;
+    f32 scaleZ;
+    u8 hasShadow;
+    u8 shadowSize;
+    u16 width;
+    u16 depth;
+    u8 flags;
     u8 unk_33;
-    u8 unk_34;
+    u8 disabled;
     u8 unk_35[0x3];
-    s32 unk_38;
+    s32 material;
     u8 unk_3C;
     u8 unk_3D;
-    u16 unk_3E;
-    u16 unk_40;
+    u16 effectFlags;
+    u16 range;
     u8 unk_42[0x2];
 } Game30E90Entry;
 
@@ -49,7 +49,7 @@ s32 placed_object_choose_id(s32);
 void func_15004CE0(s8 *, s32);
 
 
-void func_150039E0(s32 arg0, s32 arg1) {
+void func_150039E0(s32 level, s32 arg1) {
     s32 index;
     s32 other;
     s32 type;
@@ -72,10 +72,10 @@ void func_150039E0(s32 arg0, s32 arg1) {
     extraEntries = NULL;
     flagged = 0;
     D_800BE2A0 = D_800BE2A2 = D_800BE2A4 = 0;
-    size = func_1502B7F0((s32 *)&entries, 2, 0xB, arg0);
+    size = func_1502B7F0((s32 *)&entries, 2, 0xB, level);
     D_800DBF00 = size / sizeof(Game30E90Entry);
     D_800DBEF0 = D_800DBF00;
-    D_800DBF98 = (u32)func_1502B7F0((s32 *)&extraEntries, 3, 0xC, arg0, 2) / sizeof(Game30E90Entry);
+    D_800DBF98 = (u32)func_1502B7F0((s32 *)&extraEntries, 3, 0xC, level, 2) / sizeof(Game30E90Entry);
     D_800DBEF0 += D_800DBF98;
     D_800DBEF4 = func_10003C40(D_800DBEF0 * sizeof(PlacedObject), 1, 2, 0);
     if (D_800DBEF4 == NULL) {
@@ -95,16 +95,16 @@ void func_150039E0(s32 arg0, s32 arg1) {
         object->x = list[index].x;
         object->y = list[index].y;
         object->z = list[index].z;
-        object->angleX = list[index].unk_06;
-        object->angleY = list[index].unk_08;
-        object->angleZ = list[index].unk_0A;
-        object->scaleX = list[index].unk_20;
-        object->scaleY = list[index].unk_24;
-        object->scaleZ = list[index].unk_28;
-        object->commands = (Gfx *)list[index].unk_0C;
+        object->angleX = list[index].angleX;
+        object->angleY = list[index].angleY;
+        object->angleZ = list[index].angleZ;
+        object->scaleX = list[index].scaleX;
+        object->scaleY = list[index].scaleY;
+        object->scaleZ = list[index].scaleZ;
+        object->commands = (Gfx *)list[index].commands;
         object->flags70 = list[index].unk_3C & 0xFFF7;
         object->fadeRange = 0;
-        object->disabled = list[index].unk_34;
+        object->disabled = list[index].disabled;
         object->settings.w = list[index].unk_18;
         // RULE-EXCEPTION: compiler-deleted statement, this read numbers the list[index].type load before the
         // (s16)0.0f conversion so the conversion spills to 0x54(sp) (+0x184, +0x310, +0x324); 22 without it
@@ -118,7 +118,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
             callbackId = list[index].callback.id;
             object->update = D_80088C90[callbackId].update;
             object->contact = D_80088C90[list[index].callback.id].contact;
-            object->contactForAllActors = D_80088C90[list[index].callback.id].unk_08;
+            object->contactForAllActors = D_80088C90[list[index].callback.id].contactForAllActors;
             if (list[index].callback.id == 0x16) {
                 special = 1;
             }
@@ -126,7 +126,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
             object->update = (void (*)(PlacedObject *))list[index].callback.id;
             object->contact = NULL;
         }
-        object->material = list[index].unk_38;
+        object->material = list[index].material;
         object->unk_7C.w = 0;
         object->unk_80.w = 0;
         object->unk_84.w = 0;
@@ -144,7 +144,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
         if (object->commands == NULL) {
             type = list[index].type;
             for (other = D_800DBF00; other < index; other++) {
-                if (list[other].unk_0C != list[index].unk_0C || list[other].type != list[index].type ||
+                if (list[other].commands != list[index].commands || list[other].type != list[index].type ||
                     D_800DBEF4[other].commands == NULL) {
                     continue;
                 }
@@ -182,12 +182,12 @@ void func_150039E0(s32 arg0, s32 arg1) {
                 object->range = D_800A26C0[type].range;
                 object->objectId = list[index].unk_33;
             } else {
-                object->width = list[index].unk_2E;
-                object->depth = list[index].unk_30;
-                object->flags = list[index].unk_32;
-                object->hasShadow = list[index].unk_2C;
-                object->shadowSize = list[index].unk_2D;
-                object->range = list[index].unk_40;
+                object->width = list[index].width;
+                object->depth = list[index].depth;
+                object->flags = list[index].flags;
+                object->hasShadow = list[index].hasShadow;
+                object->shadowSize = list[index].shadowSize;
+                object->range = list[index].range;
                 id = list[index].unk_33;
                 if (id != 0) {
                     object->objectId = id;
@@ -214,7 +214,7 @@ void func_150039E0(s32 arg0, s32 arg1) {
             // signed 1 of the second loop, which the reference holds in s1 (+0x858, +0x884, +0x88c); 625 without it
             if ((u32)object->commands == 1 || (u32)object->commands == 2) {
                 for (other = 0; other < index; other++) {
-                    if (list[other].unk_0C == list[index].unk_0C && list[other].type == list[index].type &&
+                    if (list[other].commands == list[index].commands && list[other].type == list[index].type &&
                         D_800DBEF4[other].commands != NULL) {
                         match = other + 1;
                         break;
@@ -243,15 +243,15 @@ void func_150039E0(s32 arg0, s32 arg1) {
                 } else {
                     object->commands = D_800DBEF4[match - 1].commands;
                 }
-                object->effectFlags = list[index].unk_3E;
+                object->effectFlags = list[index].effectFlags;
                 object->model = NULL;
             }
-            object->width = list[index].unk_2E;
-            object->depth = list[index].unk_30;
-            object->flags = list[index].unk_32;
-            object->hasShadow = list[index].unk_2C;
-            object->shadowSize = list[index].unk_2D;
-            object->range = list[index].unk_40;
+            object->width = list[index].width;
+            object->depth = list[index].depth;
+            object->flags = list[index].flags;
+            object->hasShadow = list[index].hasShadow;
+            object->shadowSize = list[index].shadowSize;
+            object->range = list[index].range;
             id = list[index].unk_33;
             if (id != 0) {
                 object->objectId = id;
@@ -330,7 +330,7 @@ void func_151150B0(PlacedObject *);
 void func_15116058(PlacedObject *);
 void func_15116110(PlacedObject *);
 
-void func_150045C4(s32 arg0) {
+void func_150045C4(s32 level) {
     s32 index;
     PlacedObject *object;
     f32 matrix[16];

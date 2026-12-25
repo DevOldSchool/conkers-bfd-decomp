@@ -16,14 +16,14 @@ s32 func_15086D48(s32);
 void func_15173C90(s32, s32, s32);
 void func_150E4928(PlacedObject *);
 
-s32 func_1509E900(s32 arg0, s32 arg1, GameCBDB0Query *arg2) {
+s32 func_1509E900(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
     PlacedObject *object;
     f32 x;
     f32 y;
     f32 z;
     s32 *args;
 
-    object = func_151149AC(arg0);
+    object = func_151149AC(objectId);
     if (object == NULL) {
         return 0;
     }
@@ -108,7 +108,7 @@ s32 func_1509E900(s32 arg0, s32 arg1, GameCBDB0Query *arg2) {
     case 10:
         object->update = D_80088C90[args[2]].update;
         object->contact = D_80088C90[args[2]].contact;
-        object->contactForAllActors = D_80088C90[args[2]].unk_08;
+        object->contactForAllActors = D_80088C90[args[2]].contactForAllActors;
         break;
     case 11:
         func_15173C90(args[2], args[3], object->objectId);
@@ -163,12 +163,12 @@ s32 func_15084000(s32);
 s32 func_151140C4(PlacedObject *);
 s32 func_15114050(PlacedObject *, s32);
 
-s32 func_1509ED74(s32 arg0, s32 arg1, GameCBDB0Query *arg2) {
+s32 func_1509ED74(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
     PlacedObject *object;
     s32 i;
     s32 result;
 
-    object = func_151149AC(arg0);
+    object = func_151149AC(objectId);
     if (object == NULL) {
         return 0;
     }

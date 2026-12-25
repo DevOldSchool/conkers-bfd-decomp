@@ -47,10 +47,10 @@ typedef struct Game1D4E00Curve {
     s32 unk_7C;
 } Game1D4E00Curve;
 
-void *func_151A7950(Game1D4E00Descriptor *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void *func_151A7950(Game1D4E00Descriptor *arg0, s32 arg1, u8 arg2, s32 group) {
     Game1D4E00Curve *result;
 
-    result = func_15167A68(0x2D, arg3, arg0->count * sizeof(*result->points) + arg1 + sizeof(*result), 1, arg2, 1);
+    result = func_15167A68(0x2D, group, arg0->count * sizeof(*result->points) + arg1 + sizeof(*result), 1, arg2, 1);
     if (result == NULL) {
         return NULL;
     }
@@ -368,10 +368,10 @@ typedef struct {
     u8 pad26[2];
 } Game1D4E00OwnerData;
 
-void *func_151A8624(u8 *arg0, Vec3f *arg1, u8 arg2, s16 arg3,
+void *func_151A8624(u8 *arg0, Vec3f *arg1, u8 style, s16 lifetime,
                    f32 arg4, f32 arg5, Game1D4E00Colour *arg6, f32 arg7,
                    Vec3f *arg8, u8 arg9, u8 arg10, s8 arg11,
-                   s32 arg12, u8 arg13, s32 arg14) {
+                   s32 arg12, u8 arg13, s32 group) {
     Game1D4E00Curve *result;
     Game1D4E00Descriptor descriptor;
     Game1D4E00OwnerData owner;
@@ -384,7 +384,7 @@ void *func_151A8624(u8 *arg0, Vec3f *arg1, u8 arg2, s16 arg3,
         arg9 = 0;
     }
     owner.position = *arg1;
-    owner.style = arg2;
+    owner.style = style;
     owner.flag25 = 0;
     owner.owner = arg0;
     owner.generation = arg0[0x3B];
@@ -396,15 +396,15 @@ void *func_151A8624(u8 *arg0, Vec3f *arg1, u8 arg2, s16 arg3,
         owner.offset.y = 0.0f;
         owner.offset.z = 0.0f;
     }
-    if (arg3 == -1) {
+    if (lifetime == -1) {
         descriptor.lifetime = 300;
     } else {
-        descriptor.lifetime = arg3;
+        descriptor.lifetime = lifetime;
     }
     descriptor.count = 9;
     descriptor.field04 = arg4;
     descriptor.field08 = arg5;
-    if (arg3 == -1) {
+    if (lifetime == -1) {
         timed = 0;
     } else {
         timed = 1;
@@ -436,7 +436,7 @@ void *func_151A8624(u8 *arg0, Vec3f *arg1, u8 arg2, s16 arg3,
     descriptor.type = arg11;
     descriptor.field48 = 1.0f;
     descriptor.field4C = 2;
-    result = func_151A7950(&descriptor, arg12 + 0x28, arg13, arg14);
+    result = func_151A7950(&descriptor, arg12 + 0x28, arg13, group);
     if (result != 0) {
         func_10022EC0(result->unk_60, &owner, sizeof(owner));
     }

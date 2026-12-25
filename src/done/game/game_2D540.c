@@ -188,7 +188,7 @@ void func_150000B0(void) {
 void func_15000940(s32);
 void *func_1515D480(s32);
 
-void func_150006E0(s32 arg0) {
+void func_150006E0(s32 level) {
     s32 i;
     s32 j;
     u8 *first;
@@ -197,7 +197,7 @@ void func_150006E0(s32 arg0) {
     D_800D9B20 = (f32)(u32)D_800B0DF0->nearPlane;
     D_800D9B1C = (f32)(u32)D_800B0DF0->farPlane;
     D_800D3670 = 100.0f - D_800D9B1C;
-    func_15000940(arg0);
+    func_15000940(level);
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 3; i++) {
             D_800D9B68[j][i] = 0;

@@ -181,12 +181,12 @@ void func_80008744(u8 arg0, u8 channel, u8 value) {
 }
 void func_80008660(u8, u8, u8, s32);
 
-void func_80008790(u8 arg0, s32 channels, u8 arg2, s32 duration) {
+void func_80008790(u8 arg0, s32 channels, u8 volume, s32 duration) {
     s32 channel;
 
     for (channel = 0; channel != 0x10; channel++) {
         if ((1 << channel) & channels) {
-            func_80008660(arg0, channel, arg2, duration);
+            func_80008660(arg0, channel, volume, duration);
         }
     }
 }

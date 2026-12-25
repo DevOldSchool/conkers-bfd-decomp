@@ -8,11 +8,11 @@
 
 s32 func_1502B7F0(ZoneSet **, s32, ...);
 
-void func_150163D0(s32 arg0) {
+void func_150163D0(s32 level) {
     s32 count;
     s32 i;
 
-    if (func_1502B7F0(&D_800D18B0, 3, 0xC, arg0, 9) > 0) {
+    if (func_1502B7F0(&D_800D18B0, 3, 0xC, level, 9) > 0) {
         count = 1;
         i = 0;
         while (D_800D18B0[i].pillars != NULL) {

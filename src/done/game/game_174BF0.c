@@ -154,7 +154,7 @@ typedef struct Game174BF0Allocation {
 
 void *func_15147A80(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7,
-                   Game174BF0Packet *arg8, u8 arg9, s32 arg10) {
+                   Game174BF0Packet *arg8, u8 arg9, s32 group) {
     Game174BF0Allocation *allocation;
     s32 i;
     s32 size;
@@ -162,7 +162,7 @@ void *func_15147A80(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
 
     size = arg0->capacity * arg2;
     type = (arg0->flags & 0x40) ? 0x4D : 0x22;
-    allocation = func_15167A68(type, arg10, arg1 + size + 0xA0, 1, arg9, 1);
+    allocation = func_15167A68(type, group, arg1 + size + 0xA0, 1, arg9, 1);
     if (allocation == NULL) {
         return NULL;
     }
@@ -201,19 +201,19 @@ void *func_15147A80(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
 }
 s32 func_151462C8(s32, void *, u8, s32, u8, s16, void *, u8, s32);
 
-s32 func_15147C4C(s32 arg0, TrailEffect *arg1, s16 arg2) {
+s32 func_15147C4C(s32 gdl, TrailEffect *arg1, s16 viewport) {
     u8 index;
 
-    arg0 = func_151462C8(arg0, &arg1->lights.maxLights, 0, 0, 0, arg2, &arg1->unk_54, 2, (arg1->flags & 0x20) ? arg1->unk_28 : 0);
+    gdl = func_151462C8(gdl, &arg1->lights.maxLights, 0, 0, 0, viewport, &arg1->unk_54, 2, (arg1->flags & 0x20) ? arg1->unk_28 : 0);
     index = arg1->drawCallback;
     if (index >= 0x13) {
         func_1516972C(arg1);
-        return arg0;
+        return gdl;
     }
     if (index != 0) {
-        return D_8008A2A4[index](arg1, arg0, arg2);
+        return D_8008A2A4[index](arg1, gdl, viewport);
     }
-    return arg0;
+    return gdl;
 }
 
 void func_15147D1C(TrailEffect *arg0, s32 arg1, u8 arg2) {

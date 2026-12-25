@@ -142,7 +142,7 @@ s32 func_150F5A54(ActorAttachment *arg0, struct127 *arg1) {
     commands[index].w0 = (value & 0xFFF) | 0xF2002000;
     return 0;
 }
-void func_150F5C08(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
+void func_150F5C08(struct127 *arg0, s16 initialTimer, u8 arg2, s32 group) {
     struct {
         void *field_0;
         u8 field_4;
@@ -154,7 +154,7 @@ void func_150F5C08(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     packet.field_0 = arg0;
     packet.field_4 = arg0->unique_id;
     packet.field_8 = 0.0f;
-    temp_v0 = func_15149130(arg1, -1, 0x51, -1, 1, 0x3E, 0xC, (s32) arg2, arg3);
+    temp_v0 = func_15149130(initialTimer, -1, 0x51, -1, 1, 0x3E, 0xC, (s32) arg2, group);
     if (temp_v0 != 0) {
         func_10022EC0(temp_v0 + 0x28, (void **)&packet, 0xC);
     }

@@ -36,7 +36,7 @@ typedef struct Game1355D0Packet {
     f32 spinRange;
 } Game1355D0Packet;
 
-void func_15108120(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_15108120(struct127 *arg0, u8 arg1, s32 group) {
     Vec3f target;
     Vec3f source;
     Game1355D0Packet packet;
@@ -51,7 +51,7 @@ void func_15108120(struct127 *arg0, u8 arg1, s32 arg2) {
         source.y = arg0->y_position + 30.0f;
         source.z = arg0->z_position;
         r = (func_150ADA20() % 201U) + 0x1F4;
-        func_150E83AC(&target, r, arg1, arg2);
+        func_150E83AC(&target, r, arg1, group);
     }
     packet.countBase = 0xF;
     packet.countRange = 8;
@@ -69,6 +69,6 @@ void func_15108120(struct127 *arg0, u8 arg1, s32 arg2) {
     packet.gravityBase = -0.8f;
     packet.gravityRange = 0.344f;
     packet.spinRange = 26.411001f;
-    func_15152190(&packet, D_800A2430, D_800A2434, 1, 40.0f, 0, arg1, arg2);
-    func_15136C3C(arg0, 1, 1, 1, 0, 0, arg1, arg2);
+    func_15152190(&packet, D_800A2430, D_800A2434, 1, 40.0f, 0, arg1, group);
+    func_15136C3C(arg0, 1, 1, 1, 0, 0, arg1, group);
 }

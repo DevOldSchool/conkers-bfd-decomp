@@ -111,7 +111,7 @@ typedef struct FlyerPreset {
 typedef struct PlacedObjectBehavior {
     void (*update)(PlacedObject *);
     void (*contact)(PlacedObject *, struct127 *);
-    s32 unk_08;         // goes to PlacedObject.contactForAllActors
+    s32 contactForAllActors; // goes to PlacedObject.contactForAllActors
 } PlacedObjectBehavior;
 
 /* Target colors for a set of vertices of a level model, one per index; func_151739B0 blends towards them. */

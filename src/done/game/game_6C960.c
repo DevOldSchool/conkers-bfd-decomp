@@ -25,40 +25,40 @@ typedef struct {
     void *allocation;
 } Game6C960F4B0Locals;
 
-void func_1503F4B0(AttachedModel *arg0) {
+void func_1503F4B0(AttachedModel *model) {
     Game6C960F4B0Locals locals;
     void *temp_v0;
 
     locals.allocation = 0;
-    if (arg0->parentMatrix[D_800BE9C0] != 0) {
+    if (model->parentMatrix[D_800BE9C0] != 0) {
         temp_v0 = func_10003C40(0x320, 1, 2, 2);
         locals.allocation = temp_v0;
-        func_1502D824(arg0, 0, (s32)temp_v0);
+        func_1502D824(model, 0, (s32)temp_v0);
         locals.value = 0x1000;
-        temp_v0 = arg0->parentMatrix[D_800BE9C0];
-        locals.matrices = arg0->matrices[D_800BE9C0];
-        func_150A81D0(&locals.matrices, temp_v0, arg0,
-                       arg0->joints,
-                       arg0->jointCount, &locals.value, 0, 0);
-        func_150A9984(arg0->matrices[D_800BE9C0],
-                      arg0->jointCount);
-        arg0->matricesReady = 1;
+        temp_v0 = model->parentMatrix[D_800BE9C0];
+        locals.matrices = model->matrices[D_800BE9C0];
+        func_150A81D0(&locals.matrices, temp_v0, model,
+                       model->joints,
+                       model->jointCount, &locals.value, 0, 0);
+        func_150A9984(model->matrices[D_800BE9C0],
+                      model->jointCount);
+        model->matricesReady = 1;
     }
-    func_1507BDB0((s32)arg0, D_800BE9A4, 0, 0);
+    func_1507BDB0((s32)model, D_800BE9A4, 0, 0);
     if (locals.allocation != 0) {
         func_10004074((s32)locals.allocation);
     }
 }
 
-void func_1503F5B8(AttachedModel *arg0, s32 arg1, s32 arg2, f32 arg3,
+void func_1503F5B8(AttachedModel *arg0, s32 arg1, s32 arg2, f32 animationSpeed,
                    f32 arg4, s32 arg5) {
-    func_1505E0C4(0, 0, &arg0->animation, 0, arg1, arg2, arg0->animationSet, arg3,
+    func_1505E0C4(0, 0, &arg0->animation, 0, arg1, arg2, arg0->animationSet, animationSpeed,
                   arg4, 0.0f, 0.0f, arg5);
 }
 void func_100226F0(void *, s32);
 s32 func_1502FE10(s32, void *, void *, void **, void *, s32, s32);
 
-s32 func_1503F62C(s32 arg0, s32 arg1, void *arg2, void *arg3,
+s32 func_1503F62C(s32 arg0, s32 animationSet, void *arg2, void *arg3,
                    void **arg4, void *arg5, AttachedModel **arg6) {
     s32 count;
     void *ptr;
@@ -71,7 +71,7 @@ s32 func_1503F62C(s32 arg0, s32 arg1, void *arg2, void *arg3,
     (*arg6)->animation.frameStride = 1;
     func_1502FE10(arg0, arg2, arg3, arg4, arg5, (s32)&(*arg6)->joints, (s32)&count);
     (*arg6)->jointCount = count;
-    (*arg6)->animationSet = arg1;
+    (*arg6)->animationSet = animationSet;
     (*arg6)->matricesReady = 0;
     (*arg6)->matrices[0] = func_10003C40(count << 6, 1, 2, 2);
     (*arg6)->matrices[1] = func_10003C40(count << 6, 1, 2, 2);

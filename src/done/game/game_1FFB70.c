@@ -47,11 +47,11 @@ void func_151D2718(s16 arg0) {
 
 void func_151D275C(void *arg0) {
     Game1FFB70Effect *p = arg0;
-    s8 temp_v0;
+    s8 step;
     u16 temp_v1; // stored as s16 either way, but s32 here changes register allocation
 
-    p->level += D_800BE9E4 * (temp_v0 = p->step);
-    if (temp_v0 > 0 && p->level >= 0xED) {
+    p->level += D_800BE9E4 * (step = p->step);
+    if (step > 0 && p->level >= 0xED) {
         temp_v1 = 0x128 - p->level;
         p->opacity = (s16)(temp_v1 * 4);
         if (p->opacity < 0) {

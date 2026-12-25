@@ -131,7 +131,7 @@ s32 func_15046C80(f32 *, u16, f32, void *);
 void *func_15136698(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
-void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 arg2) {
+void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
     Game1DD500Impact packet;
     Game71820Hit hit;
     s32 count;
@@ -195,9 +195,9 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 arg2) {
             }
             pos.y += 10.0f;
             if (func_150ADA20() & 1) {
-                func_151D9B8C(0, func_150ADA68() * 4.5f + 15.0f, func_150ADA68() * 100 + 155, probe.points, &pos.x, 0x64, 0, 1, 0, arg1, arg2);
+                func_151D9B8C(0, func_150ADA68() * 4.5f + 15.0f, func_150ADA68() * 100 + 155, probe.points, &pos.x, 0x64, 0, 1, 0, arg1, group);
             } else {
-                func_151DAB58(0, func_150ADA68() * 5.9f + 6.1f, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, arg2);
+                func_151DAB58(0, func_150ADA68() * 5.9f + 6.1f, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, group);
             }
             count--;
             if (count == 0) {
@@ -227,7 +227,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 arg2) {
             return;
         }
         base.y += 10.0f;
-        func_15136698((func_150ADA68() * 40.0f + 120.0f) * 0.001f, (func_150ADA68() * 123.0f + 123.0f) * 0.00001f, func_150ADA20() % 101U + 0x9B, func_150ADA20() % 101U + 0x64, func_150ADA20() % 56U + 0x46, (s32)baseProbe.points, &base, 0, 1, arg1, arg2);
+        func_15136698((func_150ADA68() * 40.0f + 120.0f) * 0.001f, (func_150ADA68() * 123.0f + 123.0f) * 0.00001f, func_150ADA20() % 101U + 0x9B, func_150ADA20() % 101U + 0x64, func_150ADA20() % 56U + 0x46, (s32)baseProbe.points, &base, 0, 1, arg1, group);
     }
 }
 void *func_10022EC0(void *, const void *, u32);
@@ -265,7 +265,7 @@ typedef struct Game1DD500Packet {
     u8 kind;
 } Game1DD500Packet;
 
-void *func_151B09BC(struct127 *arg0, struct127 *arg1, s16 arg2, u8 arg3, s32 arg4) {
+void *func_151B09BC(struct127 *arg0, struct127 *arg1, s16 arg2, u8 arg3, s32 group) {
     TimedEffect *result;
     Game1DD500Packet packet;
     s32 classification;
@@ -312,7 +312,7 @@ void *func_151B09BC(struct127 *arg0, struct127 *arg1, s16 arg2, u8 arg3, s32 arg
             packet.nodes[index].next = 0;
         }
     }
-    result = func_151491F4(lifetime, -1, 0x13, timed, 0xF, 0x98, arg3, arg4);
+    result = func_151491F4(lifetime, -1, 0x13, timed, 0xF, 0x98, arg3, group);
     if (result != NULL) {
         func_10022EC0(result + 1, &packet, 0x98);
     }
@@ -566,12 +566,12 @@ s32 func_151B118C(BeamEffect *arg0) {
     return alive;
 }
 s32 func_151B1478(BeamEffect *arg0) {
-    s16 temp_v0;
+    s16 timer;
     s32 temp_v1;
 
-    temp_v0 = arg0->timer;
-    if (temp_v0 < 0x20) {
-        temp_v1 = temp_v0 * 8;
+    timer = arg0->timer;
+    if (timer < 0x20) {
+        temp_v1 = timer * 8;
         if (temp_v1 < arg0->alpha) {
             arg0->alpha = temp_v1;
         }

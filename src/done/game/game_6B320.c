@@ -446,14 +446,14 @@ void func_1503ECA0(s32);
 
 void func_1503EEC0(s32 arg0) {
     DetachedPartSlot *temp_v1;
-    s32 temp_v0;
+    s32 timer;
 
     func_1503ECA0(arg0);
     temp_v1 = &D_800C6660[arg0];
-    temp_v0 = temp_v1->timer;
-    temp_v0 -= D_800BE9E4;
-    temp_v1->timer = temp_v0;
-    if (temp_v0 <= 0) {
+    timer = temp_v1->timer;
+    timer -= D_800BE9E4;
+    temp_v1->timer = timer;
+    if (timer <= 0) {
         func_15060F28((u8 *)&D_800CC2D0[arg0], 1);
     }
 }

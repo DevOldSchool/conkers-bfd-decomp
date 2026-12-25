@@ -10,22 +10,22 @@ typedef struct Game33260Object {
     u8 pad0[0x84];
     s32 flags;
     u8 pad88[0xAC];
-    s32 field_134;
+    s32 angleOffsetPreset;
     u8 pad138[0x210];
-    f32 field_348;
-    f32 field_34C;
+    f32 targetHeight;
+    f32 defaultHeight;
     u8 pad350[0x24];
-    f32 field_374;
+    f32 targetDistance;
     u8 pad378[0x3C4];
     s16 field_73C;
 } Game33260Object;
 
 void level_wmp_arena_camera_init(Game33260Object *arg0) {
-    func_15123934(arg0, 8, 0, arg0->field_134, 3);
+    func_15123934(arg0, 8, 0, arg0->angleOffsetPreset, 3);
     arg0->field_73C = 0;
     arg0->flags |= 0x01000000;
     arg0->flags &= ~4;
-    arg0->field_348 = 500.0f;
-    arg0->field_34C = 500.0f;
-    arg0->field_374 = 800.0f;
+    arg0->targetHeight = 500.0f;
+    arg0->defaultHeight = 500.0f;
+    arg0->targetDistance = 800.0f;
 }

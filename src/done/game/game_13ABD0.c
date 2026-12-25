@@ -12,21 +12,21 @@
 
 void func_1510D608(s32, s32);
 
-void func_1510D720(s32 arg0) {
+void func_1510D720(s32 resourceIndex) {
     u8 *temp_v0;
 
-    temp_v0 = &D_800D9F68[arg0];
-    if (D_800BC448[arg0] != 0) {
+    temp_v0 = &D_800D9F68[resourceIndex];
+    if (D_800BC448[resourceIndex] != 0) {
         if (*temp_v0 != 0) {
             *temp_v0 -= 1;
             if (*temp_v0 == 0) {
-                if (arg0 < D_800D9F58) {
-                    D_800D9F58 = (s32) arg0;
+                if (resourceIndex < D_800D9F58) {
+                    D_800D9F58 = (s32) resourceIndex;
                 }
-                if (D_800D9F5C < arg0) {
-                    D_800D9F5C = (s32) arg0;
+                if (D_800D9F5C < resourceIndex) {
+                    D_800D9F5C = (s32) resourceIndex;
                 }
-                func_1510D608((s32) arg0, 2);
+                func_1510D608((s32) resourceIndex, 2);
             }
         }
     }
@@ -66,13 +66,13 @@ extern Game13ABD0Binding D_800D9ED8[];
 void placed_object_reset_texture_binding_count(void) {
     D_800D9ED0 = 0;
 }
-void func_1510D874(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void func_1510D874(s32 arg0, s32 pixelBase, s32 paletteBase, s32 pixelSegment, s32 paletteSegment) {
     if (D_800D9ED0 < 8) {
         D_800D9ED8[D_800D9ED0].object = arg0;
-        D_800D9ED8[D_800D9ED0].pixelBase = arg1;
-        D_800D9ED8[D_800D9ED0].paletteBase = arg2;
-        D_800D9ED8[D_800D9ED0].pixelSegment = arg3;
-        D_800D9ED8[D_800D9ED0++].paletteSegment = arg4;
+        D_800D9ED8[D_800D9ED0].pixelBase = pixelBase;
+        D_800D9ED8[D_800D9ED0].paletteBase = paletteBase;
+        D_800D9ED8[D_800D9ED0].pixelSegment = pixelSegment;
+        D_800D9ED8[D_800D9ED0++].paletteSegment = paletteSegment;
     }
 }
 Gfx *func_1510D8C0(Gfx *gdl, s32 object) {

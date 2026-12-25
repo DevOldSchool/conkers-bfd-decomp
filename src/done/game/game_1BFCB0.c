@@ -9,7 +9,7 @@
 
 typedef struct Game1BFCB0Record {
     u8 pad0[4];
-    u8 field_4;
+    u8 id;
 } Game1BFCB0Record;
 
 typedef void (*Game1BFCB0Handler)(void *arg0);
@@ -50,7 +50,7 @@ void func_15192800(struct127 *arg0, s32 arg1) {
 s32 func_151928B0(void *arg0, s32 *arg1) {
     s32 result;
 
-    switch (((Game1BFCB0Record *)arg0)->field_4) {
+    switch (((Game1BFCB0Record *)arg0)->id) {
     case 0:
     case 1:
     case 2:

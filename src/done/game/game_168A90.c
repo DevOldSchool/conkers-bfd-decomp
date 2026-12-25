@@ -15,7 +15,7 @@ MeshModel *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 void func_1510CE60(s32, s32, s32, s32, void *);
 void *func_10022EC0(void *, const void *, u32);
 
-void *func_1513B5E0(MeshEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) {
+void *func_1513B5E0(MeshEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
     MeshEffect *result;
     MeshModel *header;
     s32 total;
@@ -33,7 +33,7 @@ void *func_1513B5E0(MeshEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4
         itemSize = header->displayList - (s32)header->vertices;
         total = itemSize * 2 * (D_80082FA0 + 1);
         kind = arg1 ? 0x54 : 0x38;
-        result = func_15167A68(kind, arg4, arg2 + total + sizeof(MeshEffect), 2, arg3, 1);
+        result = func_15167A68(kind, group, arg2 + total + sizeof(MeshEffect), 2, arg3, 1);
         if (result == NULL) {
             return NULL;
         }
