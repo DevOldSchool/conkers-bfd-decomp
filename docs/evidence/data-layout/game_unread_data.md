@@ -10,8 +10,10 @@ code reads, in one of two ways:
 - Everything else goes in a data-only file ([GAME data files](game_data_files.md))
   marked "Original file unknown. Not read." Its header lists the candidates.
 
-Four 16-byte blocks of zeros stay open, because giving them to a unit would be a
-guess: `0x800848C0`, `0x800888F0`, `0x80088B70` and `0x80091A20`.
+Four 16-byte blocks of zeros were left open, because giving them to a unit would
+have been a guess: `0x800848C0`, `0x800888F0`, `0x80088B70` and `0x80091A20`. The
+last one has an owner since 2026-12-25; [the other three](#three-zero-blocks-still-open)
+do not.
 
 ## How a reader was looked for
 
@@ -29,6 +31,7 @@ that is computed from another object. "Not read" means no more than that.
 | `0x800A6C80`-`0x800A6C94` | 20 | `game_193430` | runs into the unit's literal at `0x800A6C94`, not a 16-byte address | proven for the last 4 bytes, strong for the first 16 |
 | `0x80089200`-`0x80089230` | 48 | `game_13F9D0` | with the two half-words behind it, exactly the unit's `Game13F9D0CameraParams`, with fitting values | strong; `game_13D350` also links there |
 | `0x80091960`, `0x80091980`, `0x800ABB10` | 48 | `controller.o`, `siacs.o`, `libm_vals.o` | see below | proven |
+| `0x80091A20`-`0x80091A30` | 16 | `main.o` of the MP3 decoder | the ECTS copy is the call count of a function inside that object ([record](../libraries/libultrare_us_mp3_stream_reconstruction.md#data-section-the-call-count-2026-12-25)) | very strong: from ECTS and by elimination, no US instruction shows it |
 
 The 264 bytes are the arctangent of `i / 32` in degrees and 45 times the tangent
 of `i * 45 / 32` degrees, 33 entries each. All follow the formula except entry 2
@@ -75,6 +78,19 @@ Both were listed as unread before this review.
   calls it as `D_80084100[arg3 - 1]`. `game_50D20` defines it, which is strong,
   not proven: the word fills a 16-byte block of its own, and the unit links
   between the neighbours and defines the function.
+
+## Three zero blocks, still open
+
+The order of `.data` follows the order of `.text` in all 202 placements, without an
+exception. That limits each block to the units between its neighbours, and the
+EU, debug and ECTS builds, which keep the blocks, narrow it further. No build
+reads any of them.
+
+| Block | Candidates left | Excluded |
+| --- | --- | --- |
+| `0x800848C0` | `game_6E240` is the likely one, the only unit between the neighbours in every build; the end of `game_6D800` or the start of `game_6E770` | |
+| `0x800888F0` | fourteen units, `game_FE340` to `game_1048D0`, or the start of `game_104AE0` | `game_FDD70`, `game_FD1D0` |
+| `0x80088B70` | eleven units, `game_1286F0` to `game_12B1C0`, the end of `game_127060`, or the start of `game_12B250` | |
 
 ## Two addresses that are no data
 

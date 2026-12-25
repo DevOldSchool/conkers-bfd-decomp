@@ -68,7 +68,7 @@ d688fe9c84900c33df9815cf61f7700a  build/libultrare/audio/n_cspctrl.o
 53f3e26783a1dab0814ccc0f2b047cf8  build/libultrare/audio/n_csplayer.o
 fddc846f5d5e3ed215468f59db584a3b  build/libultrare/audio/n_cspsetbank.o
 114d7d3cb3ecc34d21b6e667908924ec  build/libultrare/audio/n_sndplayer.o
-dbbda4bbbb4b5d5cc983d37e5fd42bb4  build/libultrare/mp3/main.o
+22d320dcf8752bad3630d45ae615ba57  build/libultrare/mp3/main.o
 7257cd8f7d34bbdc0e6d3fd6f7a09819  build/libultrare/mp3/decoder.o
 074ca7753ad8c4108317692a0652b33c  build/libultrare/gu/expf.o
 56096a3e31b6d20f58365a3816235559  build/libultrare/gu/logf.o

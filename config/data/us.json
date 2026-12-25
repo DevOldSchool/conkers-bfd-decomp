@@ -2544,6 +2544,14 @@
         }
       },
       {
+        "address": "0x80091A20",
+        "section": ".data",
+        "owner": {
+          "archive": "libultrare",
+          "member": "main.o"
+        }
+      },
+      {
         "address": "0x80091A30",
         "section": ".rodata",
         "owner": {

@@ -16,6 +16,15 @@ s32 mp3dec_decode_frame(struct asistream *);
 s32 mp3util_get_bits(u8 *, s32 *, s32);
 s32 mp3main_read_frame(struct asistream *, s32);
 
+/* Not read in the US build. In the ECTS build a fifth function, between
+ * mp3main_read_frame and mp3main_start_file, counts its calls here and
+ * initialises the decoder on the first. The debug, EU and US builds lack the
+ * function but keep the object's 16 bytes of .data. The name is ours, and the
+ * object may have declared more zero words: they would pad to the same 16 bytes.
+ * Evidence: docs/evidence/libraries/libultrare_us_mp3_stream_reconstruction.md
+ */
+static s32 initCount = 0;
+
 s32 mp3main00043dd0(struct asistream *stream)
 {
 	s32 sp1c = 0x1000;
