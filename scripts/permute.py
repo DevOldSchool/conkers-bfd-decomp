@@ -15,6 +15,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -351,11 +352,13 @@ def permuter_revision() -> str | None:
 
 
 def ido_preprocess(profile: str, focused: Path) -> str:
-    """Expand a focused source with the pinned IDO preprocessor and build flags."""
+    """Expand a focused source, without `//` comments, using the pinned IDO flags."""
     command = [str(compile_c.IDO_CC),
                *(flag for flag in compile_c.compiler_flags(profile) if flag != "-c"),
                "-E", str(focused.relative_to(ROOT))]
-    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+    with tempfile.TemporaryDirectory() as scratch:
+        command = m2c_context.comment_free_command(command, focused, ROOT, Path(scratch))
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
     if result.returncode:
         raise PermuteError(f"IDO preprocessing of the permuter base failed: {result.stderr.strip()}")
     return result.stdout

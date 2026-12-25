@@ -375,6 +375,64 @@ class RandomizedPermuteTests(unittest.TestCase):
         self.assertIn("func_test", report["error"])
 
 
+class PermuterPreprocessTests(unittest.TestCase):
+    """The permuter base must survive apostrophes in the project headers' `//` comments."""
+
+    HEADERS = {
+        "types.h": "typedef int s32;  // the actor's id\n"
+                   "#define LIMIT 4  // the view's limit\n"
+                   "/* a block // comment's text */\n",
+        # No comment of its own: it must still include the stripped types.h.
+        "globals.h": "#include \"types.h\"\nextern s32 D_80000000;\n",
+    }
+    FOCUSED = (
+        "#include \"globals.h\"\n"
+        "char *path = \"a//b\";  // the caller's path\n"
+        "s32 limit = LIMIT;\n"
+    )
+
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        (self.root / "include").mkdir()
+        for name, text in self.HEADERS.items():
+            (self.root / "include" / name).write_text(text, encoding="utf-8")
+        self.focused = self.root / "build" / "focused.c"
+        self.focused.parent.mkdir()
+        self.focused.write_text(self.FOCUSED, encoding="utf-8")
+
+    def assert_inputs_untouched(self) -> None:
+        self.assertEqual(self.FOCUSED, self.focused.read_text(encoding="utf-8"))
+        for name, text in self.HEADERS.items():
+            self.assertEqual(text, (self.root / "include" / name).read_text(encoding="utf-8"))
+
+    def test_preprocessor_reads_comment_free_copies(self) -> None:
+        def run(command, **_options):
+            headers = Path(command[command.index("-I") + 1])
+            self.assertEqual("typedef int s32;  \n#define LIMIT 4  \n/* a block // comment's text */\n",
+                             (headers / "types.h").read_text(encoding="utf-8"))
+            self.assertEqual(self.HEADERS["globals.h"], (headers / "globals.h").read_text(encoding="utf-8"))
+            self.assertEqual(self.FOCUSED.replace("// the caller's path", ""),
+                             Path(command[-1]).read_text(encoding="utf-8"))
+            return subprocess.CompletedProcess(command, 0, "# 1 \"focused.c\"\nint x;\n", "")
+
+        with (patch.object(permute_helper, "ROOT", self.root),
+              patch.object(permute_helper.subprocess, "run", side_effect=run)):
+            self.assertEqual("int x;\n", permute_helper.preprocess_for_permuter("us", self.focused))
+        self.assert_inputs_untouched()
+
+    @unittest.skipUnless(permute_helper.compile_c.IDO_CC.is_file(), "requires the pinned IDO compiler")
+    def test_ido_preprocesses_commented_headers(self) -> None:
+        with patch.object(permute_helper, "ROOT", self.root):
+            base = permute_helper.preprocess_for_permuter("us", self.focused)
+        self.assertIn("typedef int s32;", base)
+        self.assertIn('"a//b"', base)
+        self.assertRegex(base, r"s32 limit = 4\s*;")
+        self.assertNotIn("'", base)
+        self.assert_inputs_untouched()
+
+
 class RandomizedShellDispatchTests(unittest.TestCase):
     def run_permute(self, status: int):
         script = (ROOT / "scripts/conker.sh").read_text(encoding="utf-8")
