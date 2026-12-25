@@ -1,7 +1,7 @@
 """Flat source images admitted row by row, each on its own named basis.
 
 IDs are runtime compressed-size-table IDs.  The maintainer's rulings of
-2026-12-24 and, for 1586, 1692 and 1759, 2026-12-25 approved these resources one by one.  Each of them is refused by a
+2026-12-24 and, for 1586, 1692, 1759 and 3312, 2026-12-25 approved these resources one by one.  Each of them is refused by a
 check of the other flat families, or cannot be judged by it: its row names the
 check it misses and the basis used instead.  A basis applies only to the
 resources KINDS lists for it; nothing here is a rule for other payloads, and no
@@ -29,6 +29,9 @@ limit of another family changes.
   colour and at most one step per channel from the next.  Read 16 wide every
   block is a row.  The format and the 16x16 size are inferred: no consumer was
   found, and other widths, 8x32 among them, are not excluded.
+* ``uniform-row-strip`` (3312): 16 blocks of 16 equal bytes: one transparent row, then five
+  opaque bands of three rows each.  Read wider than 8 two colours share a row.  The
+  format and the 8x16 size are inferred: no consumer was found, and 4x32 fits too.
 
 The numbers in ``storage_evidence`` are recomputed by ``load``, which raises
 when one differs.  Evidence: docs/evidence/data-layout/us_texture_row_pitch.md.
@@ -54,7 +57,7 @@ except ModuleNotFoundError:
 
 FAMILY = 'pinned-source-image'
 RULING = 'maintainer ruling of 2026-12-24, for this resource only'
-RULINGS = dict.fromkeys((1586, 1692, 1759), 'maintainer ruling of 2026-12-25, for this resource only')
+RULINGS = dict.fromkeys((1586, 1692, 1759, 3312), 'maintainer ruling of 2026-12-25, for this resource only')
 SCOPE = 'complete-stored-source-image-only; no-runtime-selection-placement-or-appearance-claim'
 TMEM, HALFWORD, LINEAR = t.ROW_LAYOUT_TMEM, t.ROW_LAYOUT_HALFWORD, t.ROW_LAYOUT_LINEAR
 KINDS = {
@@ -66,6 +69,7 @@ KINDS = {
     'drawn-silhouette': frozenset((1692,)),
     'single-step-discs': frozenset((1759,)),
     'uniform-row-band': frozenset((1586,)),
+    'uniform-row-strip': frozenset((3312,)),
 }
 
 # resource, kind, format, width, height, row layout, source origin, SHA-1 of the payload
@@ -82,6 +86,7 @@ RECORDS = (
     (1759, 'single-step-discs', 'i4', 64, 62, TMEM, 'bottom-left', '0583c1f040733151def8889c2490935cddca0f60'),
     (2873, 'descriptor', 'i4', 256, 1, LINEAR, 'bottom-left', 'f9e83064ec08edca79c9be44ba0391dd932e98a9'),
     (2951, 'near-twin', 'ci8', 16, 32, TMEM, 'bottom-left', '14b129158eaa4fc3050a2e51dda2ce431eaba235'),
+    (3312, 'uniform-row-strip', 'rgba16', 8, 16, TMEM, 'bottom-left', 'a262269954067afcc7e99ca6adf85923245ad32a'),
     (3352, 'image-review', 'ci4', 16, 16, TMEM, 'bottom-left', '1c99df1988ed4c8e58992bd96d544d28860e4039'),
     (3580, 'nibble-order-and-rim', 'i4', 64, 64, TMEM, 'bottom-left', '0df3459851235a24d2576abf16e23dd431bb1578'),
     (3775, 'descriptor', 'i4', 64, 128, TMEM, 'bottom-left', 'b7ba17d9d8f90d814818444e268e631dfca92a31'),
@@ -103,6 +108,7 @@ REVIEW = {
     1759: 'soft spot of two concentric discs, one and two steps darker than the white ground',
     2873: 'grey ramp up and down, an exact palindrome of 256 four-bit texels',
     2951: 'green vertical gradient, as 3064 without its light line',
+    3312: 'one transparent row, then green, lime, yellow, orange and red bands of three rows each',
     3352: 'small green grenade or bottle with a grey top on a transparent ground',
     3580: 'white aeroplane silhouette with a soft rim',
     3775: 'one parachutist hanging below an open parachute',
@@ -119,6 +125,7 @@ MISSES = {
     1759: 'texture_row_pitch holds it: the texels are four bits wide, but its checks do not choose between I4 and IA4',
     2873: 'one stored row has no row pitch; the descriptor uploads 256 bytes, the payload holds 128',
     2951: 'row_pitch refuses it (sign test, 14 of 18 rows); the picture looks alike at 8, 16 and 32 wide',
+    3312: 'row_pitch has nothing to measure: every stored row is one colour at 8 wide and at 4 wide',
     3352: 'the CI4 palette-order test cannot judge a palette with eleven empty slots; it stays unchanged',
     3580: 'nibble_evidence refuses I4 64x64 (midpoint ratio 0.930, limit 0.8) and accepts I8 32x64, '
           'which is wrong',
@@ -149,6 +156,8 @@ SCOPES = {
           'hold ground only, so a visible picture 62 wide is inference; no consumer is known',
     2873: 'stored as I4 256x1; the game samples the same 128 bytes as I8 128x1 and its descriptor '
           'uploads 256 bytes, past the payload',
+    3312: 'supported, not proven: the RGBA16 format is inferred and the 8x16 size is inferred; no consumer is '
+          'known, no other RGBA16 texture is this narrow, reduced levels aside, and 4x32 is not excluded (every row doubled)',
     3775: 'the descriptor declares and uploads only the first 64 stored rows (2,048 of 4,096 bytes); '
           'the other 64 rows have no known reader; the I4 format rests on the descriptor',
 }
@@ -303,11 +312,30 @@ def band_evidence(resource: int, payload: bytes) -> dict:
             'also_reads_as': '8x32 with every row doubled'}
 
 
+def strip_evidence(resource: int, payload: bytes) -> dict:
+    """One transparent and five opaque RGBA5551 bands, whose edges allow no row wider than 16 bytes."""
+    blocks = [payload[k:k + 16] for k in range(0, len(payload), 16)]
+    require(len(blocks) == 16 and all(block == block[:2] * 8 for block in blocks)
+            and [block[1] & 1 for block in blocks] == [0] + [1] * 15, resource,
+            'its rows are no longer one transparent and fifteen opaque ones of one colour each')
+    bands = []
+    for block in blocks:
+        if bands and bands[-1][0] == block:
+            bands[-1][1] += 1
+        else:
+            bands.append([block, 1])
+    require([count for _, count in bands] == [1, 3, 3, 3, 3, 3], resource, 'its bands changed')
+    return {'uniform_rows': len(blocks), 'rows_of_each_band': [count for _, count in bands],
+            'colours': [f'0x{band[:2].hex().upper()}' for band, _ in bands],
+            'also_reads_as': '4x32 with every row doubled'}
+
+
 # The one reading each of these bases supports, whatever a record states.
 RIM_READINGS = {3580: ('i4', 64, 64)}
 SILHOUETTE_READINGS = {1692: ('ia4', 64, 128)}
 DISC_READINGS = {1759: ('i4', 64, 62)}
 BAND_READINGS = {1586: ('rgba16', 16, 16)}
+STRIP_READINGS = {3312: ('rgba16', 8, 16)}
 
 
 def shapes(rows: list[list[int]]) -> int:
@@ -405,6 +433,9 @@ def storage_evidence(record, payload: bytes, game, layout: dict) -> dict:
     if kind == 'uniform-row-band':
         require(BAND_READINGS.get(resource) == (fmt, width, height), resource, 'the ruling covers RGBA16 16x16 only')
         return band_evidence(resource, payload)
+    if kind == 'uniform-row-strip':
+        require(STRIP_READINGS.get(resource) == (fmt, width, height), resource, 'the ruling covers RGBA16 8x16 only')
+        return strip_evidence(resource, payload)
     if kind == 'halfword-glyph':
         return {'rows': glyph_evidence(resource, payload)}
     if resource == 2873:

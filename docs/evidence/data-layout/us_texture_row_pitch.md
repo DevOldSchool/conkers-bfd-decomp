@@ -419,6 +419,7 @@ the IDs of the same bytes in the EU build (3813, 3314), the debug build (3845, 3
 | ID | Stream | Stored | Decoded | Form |
 | ---: | ---: | ---: | ---: | --- |
 | 3811 | 3809 | 53 | 1,216 | CI8 32x16 with four levels (format, size and number of levels inferred) |
+| 3312 | 3310 | 28 | 256 | RGBA16 8x16 (format and size inferred) |
 
 ### 3811: CI8 32x16 with four levels, inferred
 
@@ -448,9 +449,36 @@ Against it:
 - The number of levels is not measured: level 3 and the 16 bytes behind it are zero, so
   three, four and five levels read the same bytes. Four is what the other 32x16 chains have.
 
+### 3312: RGBA16 8x16, inferred
+
+A row of `texture_pinned_sources`, basis `uniform-row-strip`; `load` recomputes the bands.
+
+For it:
+
+- 16 blocks of 16 equal bytes: one transparent row (`39CE`), then green, lime, yellow, orange
+  and red (`05C1`, `4F81`, `F781`, `FD01`, `F801`), three rows each and opaque. As RGBA5551 the
+  alpha bit and the order of the colours both make sense.
+- Read wider than 8, two colours share a row, because the first band is one block and the others three.
+- Read as 4x32 every row is doubled. Of 7,703 other credited textures with at least four different
+  rows one does that (3316, IA8 32x32).
+- It stands in front of the HUD pictures 3313 to 3315.
+
+Against it:
+
+- No other credited RGBA16 texture is 8 wide or less, apart from the reduced levels of nine chains
+  (890 and 1112 to 1119).
+- No consumer is known. The number 3312 stands once in the GAME data, at `0x800ADC1C`, in a table of
+  8-byte rows that [does not name textures](us_unreferenced_grid_artwork.md). In the model banks it
+  occurs as an offset or a size, never in a texture load.
+
 ## Not rebuilt
 
-Two flat resources (52 bytes) remain: 2647 (24) and 3312 (28).
+One flat resource remains: 2647, 24 stored bytes. The ruling leaves it open, because nothing chooses
+a reading. Of its 1,024 bytes three are not zero, the last two rows at 32 wide: 5 at column
+19 and 14 at column 28 of row 30, 3 at column 12 of row 31. I8 32x32 is the best **guess**; CI8 16x32
+with a palette that would hold these bytes fits as well. For the guess: three credited I8 32x32 grid tiles
+are nearly as empty (2484 has 8 non-zero texels, 2490 has 3, 2491 has 1). Against it: theirs lie
+together in a corner, where a neighbouring tile continues, and those of 2647 lie apart.
 
 ## Validation (2026-12-23)
 

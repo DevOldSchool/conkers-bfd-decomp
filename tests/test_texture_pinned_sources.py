@@ -11,9 +11,9 @@ from scripts import (rzip_gzip, texture_assets as t, texture_build, texture_cata
 ROOT = Path(__file__).resolve().parents[1]
 ROM = ROOT / 'roms/baserom.us.z64'
 ROM_SHA1 = '4cbadd3c4e0729dec46af64ad018050eada4f47a'
-SEAL = 'f7e4391bab6bac8f6cd0e231edb06ea918b834e2'
+SEAL = '169435262bece6b5fb5f9386491951e077f29071'
 STORED = {2: 97, 3: 96, 4: 100, 5: 98, 6: 94, 184: 88, 304: 1519, 1586: 59, 1692: 466, 1759: 240, 2873: 100,
-          2951: 306, 3352: 51, 3580: 346, 3775: 632, 4679: 441}
+          2951: 306, 3312: 28, 3352: 51, 3580: 346, 3775: 632, 4679: 441}
 TWIN_3064 = {'family': 'ci8-proven', 'format': 'ci8', 'width': 16, 'height': 32,
              'row_layout': t.ROW_LAYOUT_TMEM}
 DRAWN = {resource: {'family': family, 'format': 'ia8', 'width': 64, 'height': 64, 'row_layout': t.ROW_LAYOUT_TMEM}
@@ -230,6 +230,24 @@ class RomTests(unittest.TestCase):
                 pinned.storage_evidence(self.forged(1759, **changes), payload, self.game, self.layout)
         with self.assertRaisesRegex(ValueError, 'steps or discs changed'):
             pinned.disc_evidence(1759, b'\xfd' + payload[1:])
+
+    def test_3312_is_a_strip_of_six_bands(self):
+        contract = self.contracts[3312]
+        evidence = contract['storage_evidence']
+        self.assertEqual((contract['format'], contract['width'], contract['height']), ('rgba16', 8, 16))
+        self.assertEqual((evidence['rows_of_each_band'], evidence['colours']),
+                         ([1, 3, 3, 3, 3, 3], ['0x39CE', '0x05C1', '0x4F81', '0xF781', '0xFD01', '0xF801']))
+        # The condition of the ruling: the manifest names both as inferred.
+        for text in ('format is inferred', '8x16 size is inferred', 'no consumer is known', '4x32 is not excluded'):
+            self.assertIn(text, evidence['scope'])
+        payload = self.by_id[3312][1].data
+        for changes in ({'width': 4, 'height': 32}, {'width': 16, 'height': 8}, {'fmt': 'ia16'}):
+            with self.subTest(**changes), self.assertRaisesRegex(ValueError, 'RGBA16 8x16 only'):
+                pinned.storage_evidence(self.forged(3312, **changes), payload, self.game, self.layout)
+        for changed in (payload[:2] + b'\0\0' + payload[4:], payload[16:32] + payload[16:], payload + payload[:16],
+                        payload[:16] + payload[64:80] + payload[32:]):
+            with self.assertRaisesRegex(ValueError, 'its rows are no longer|its bands changed'):
+                pinned.strip_evidence(3312, changed)
 
     def test_1586_is_sixteen_uniform_rows(self):
         contract = self.contracts[1586]
