@@ -3,6 +3,7 @@
 #include "game_functions.h"
 #include "globals.h"
 #include "game_effects.h"
+#include "game_collision.h"
 
 /*
  * Reviewed source unit: src/game/game_12E540.c
@@ -162,33 +163,6 @@ f32 sqrtf(f32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void func_15143134(const f32 *, f32 *, s32);
 
-typedef struct Game12E540Target {
-    u8 unk_0[0xB4];
-    f32 range;
-    Vec3f point;
-    u8 unk_C4[0xE8 - 0xC4];
-    Vec3f dir;
-    Game12E540Hit hit;
-    u8 unk_106[0x109 - 0x106];
-    u8 locked;
-    u8 unk_10A[0x197 - 0x10A];
-    u8 unk_197;
-} Game12E540Target;
-
-typedef f32 Game12E540Matrix[4][4];
-
-typedef struct Game12E540Owner {
-    s32 active;
-    u8 unk_4[0x3B - 0x4];
-    u8 id;
-    u8 unk_3C[0x74 - 0x3C];
-    u8 flags;
-    u8 unk_75[0x1D4 - 0x75];
-    Game12E540Matrix *model;
-    u8 unk_1D8[0x31C - 0x1D8];
-    Game12E540Target *unk_31C;
-} Game12E540Owner;
-
 typedef struct Game12E540Link {
     u8 unk_0[0x34];
     Vec3f position;
@@ -231,7 +205,7 @@ typedef struct Game12E540Trail {
 } Game12E540Trail;
 
 typedef struct Game12E540BeamState {
-    Game12E540Owner *owner;
+    struct127 *owner;
     u8 id;
     u8 unk_5[3];
     Vec3f start;
@@ -268,7 +242,7 @@ typedef struct Game12E540Beam {
 s8 func_15101378(Game12E540Beam *arg0) {
     s8 result;
     Game12E540BeamState *state;
-    Game12E540Owner *owner;
+    struct127 *owner;
     u8 mode;
     Game12E540Hit hitData;
     Vec3f delta;
@@ -277,20 +251,20 @@ s8 func_15101378(Game12E540Beam *arg0) {
     result = 1;
     owner = arg0->state.owner;
     state = &arg0->state;
-    if (owner->active == 0 || owner->id != state->id) {
+    if (owner->interaction_state == 0 || owner->unique_id != state->id) {
         result = 0;
     } else {
         valid = 1;
-        if (owner->model != NULL && (D_800C35EA[0] != 1 || (owner->flags & 0xF) != 0xF)) {
-            Game12E540Matrix *matrix = &owner->model[state->joint];
+        if (owner->jointMatrices != NULL && (D_800C35EA[0] != 1 || (owner->hiddenViews & 0xF) != 0xF)) {
+            f32 (*matrix)[4][4] = &owner->jointMatrices[state->joint];
 
             func_15143134(&state->start.x, &arg0->start.x, (s32)matrix);
             if (state->flags & 2) {
-                mode = owner->unk_31C->locked;
+                mode = ((Game1F1F60Hit *)owner->extension->unk_B0)->type;
                 if (mode != 0) {
-                    arg0->end = owner->unk_31C->point;
-                    state->maxLength = owner->unk_31C->range;
-                    hitData = owner->unk_31C->hit;
+                    arg0->end = ((Game1F1F60Hit *)owner->extension->unk_B0)->hit;
+                    state->maxLength = ((Game1F1F60Hit *)owner->extension->unk_B0)->dist;
+                    hitData = *(Game12E540Hit *)((Game1F1F60Hit *)owner->extension->unk_B0)->surface;
                     delta.x = arg0->end.x - arg0->start.x;
                     delta.y = arg0->end.y - arg0->start.y;
                     delta.z = arg0->end.z - arg0->start.z;
@@ -298,9 +272,9 @@ s8 func_15101378(Game12E540Beam *arg0) {
                     valid = 0;
                     mode = 2;
                     state->maxLength = 2000.0f;
-                    delta.x = owner->unk_31C->dir.x * 2000.0f;
-                    delta.y = owner->unk_31C->dir.y * 2000.0f;
-                    delta.z = owner->unk_31C->dir.z * 2000.0f;
+                    delta.x = ((Game1F1F60Hit *)owner->extension->unk_B0)->end.x * 2000.0f;
+                    delta.y = ((Game1F1F60Hit *)owner->extension->unk_B0)->end.y * 2000.0f;
+                    delta.z = ((Game1F1F60Hit *)owner->extension->unk_B0)->end.z * 2000.0f;
                     arg0->end.x = arg0->start.x + delta.x;
                     arg0->end.y = arg0->start.y + delta.y;
                     arg0->end.z = arg0->start.z + delta.z;
@@ -456,7 +430,7 @@ Vtx_t *func_151019C4(Game12E540Beam *arg0, s16 arg1) {
     s32 d;
 
     state = &arg0->state;
-    if (arg1 == state->unk_22 && (state->owner == NULL || state->owner->unk_31C->unk_197 != 0)) {
+    if (arg1 == state->unk_22 && (state->owner == NULL || state->owner->extension->firstPersonView != 0)) {
         return NULL;
     }
     if (state->flags & 1) {

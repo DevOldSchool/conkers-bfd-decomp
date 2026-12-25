@@ -24,11 +24,6 @@ typedef struct Game108320BeamPacket {
     u8 pad46[0x12];
 } Game108320BeamPacket;
 
-typedef struct Game108320BeamOwner {
-    u8 pad0[0x1D4];
-    s32 transform;
-} Game108320BeamOwner;
-
 typedef struct Game108320Vertex {
     s16 x, y, z, flag;
     u8 attributes[8];
@@ -60,7 +55,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void func_150DAE70(Game108320BeamOwner *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void func_150DAE70(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     s32 transform;
     Vec3f first;
     Vec3f second;
@@ -70,8 +65,8 @@ void func_150DAE70(Game108320BeamOwner *arg0, s32 arg1, u8 arg2, s32 arg3) {
     f32 squared;
     f32 inverse;
 
-    if (arg0 != NULL && arg0->transform != 0) {
-        transform = arg0->transform + (D_80088928[arg1] << 6);
+    if (arg0 != NULL && arg0->jointMatrices != NULL) {
+        transform = (s32)&arg0->jointMatrices[D_80088928[arg1]];
         func_15143134(D_80088910[arg1], &first.x, transform);
         func_15143134(D_8008891C[arg1], &second.x, transform);
         delta.x = D_8008892C[arg1] * (second.x - first.x);
